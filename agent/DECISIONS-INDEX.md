@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-373`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-375`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **362** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **364** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -376,3 +376,5 @@
 | VD-371 | Mở Sóng 44 (ST-355a/b/c/d) — A0, 2026-11-28 | đã chốt | 4975 |
 | VD-372 | Chốt Sóng 44 (ST-355a/b/c/d DONE, HEAD f9e277e3, gate 3965/3965), đóng #55/#81 kèm caveat, sổ 15/180/3 | đã chốt | 4986 |
 | VD-373 | Mở Sóng 45 (ST-356a/b/c/d) — A0, 2026-11-28 | đã chốt | 4996 |
+| VD-374 | Chốt Sóng 45 (ST-356a/b/c/d DONE, HEAD e67943e1, gate 3965/3965), đóng #91/#95, #57 GIỮ MỞ, 2 link rustdoc thật, sổ 13/182/3 | đã chốt | 5007 |
+| VD-375 | Mở Sóng 46 (ST-357a/b/c/d) — A0, 2026-11-28 | đã chốt | 5017 |
