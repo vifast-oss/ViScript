@@ -5,7 +5,7 @@
 //! VM đã có sẵn ngăn xếp khung **trên heap** (`Th { frames, st, iters }`, mỗi `Frame` giữ `loop_ends`),
 //! nên suspend/resume là dừng vòng `Th::exec` ở đúng instruction `$await` và giữ
 //! nguyên `Th`. Khác biệt duy nhất với runtime mặc định: `CallBuiltin "$await"` đi
-//! qua [`call_builtin_frame`] — khi task chưa xong, trả `Abort::Pending`, driver lưu
+//! qua `call_builtin_frame` — khi task chưa xong, trả `Abort::Pending`, driver lưu
 //! `Th`, đăng ký wait và chạy frame khác. Bytecode/VERSION/cache-key/opcode **không đổi**.
 //! Không reactor, không socket, không `unsafe`, không dependency mới.
 
