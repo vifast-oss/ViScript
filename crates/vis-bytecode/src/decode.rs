@@ -236,7 +236,7 @@ fn decode_func(d: &mut Doc<'_>) -> Result<Func, DecodeError> {
 /// Đọc module; mọi vi phạm ⇒ [`DecodeError`], **không** panic.
 ///
 /// Đường mặc định chỉ nhận [`VERSION`] (2). Artifact có trailer `VFEE` (**yêu cầu** budget mới)
-/// mang [`INSTRUMENTED_VERSION`] (3) ⇒ bị từ chối **tại đây**, kể cả khi nạp trực tiếp không qua cache.
+/// mang [`crate::format::INSTRUMENTED_VERSION`] (3) ⇒ bị từ chối **tại đây**, kể cả khi nạp trực tiếp không qua cache.
 pub fn decode(b: &[u8]) -> Result<Module, DecodeError> {
     decode_for_version(b, VERSION)
 }

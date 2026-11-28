@@ -11,8 +11,8 @@
 //!   `250000000` ns ⇒ `250ms`), không chia hết thì về đơn vị gốc (`b`, `ns`); `percent` in
 //!   `ratio*100` + `pct` (`0.5` ⇒ `50pct`).
 //!
-//! **ST-317b**: tách `mod.rs` (1.415 dòng) — `Name` + bảng tên + singleton sang [`ten`], hiển thị/
-//! đọc literal sang [`lit`]. `mod.rs` giữ `enum Value` + constructor/public API + test layout;
+//! **ST-317b**: tách `mod.rs` (1.415 dòng) — `Name` + bảng tên + singleton sang `ten`, hiển thị/
+//! đọc literal sang `lit`. `mod.rs` giữ `enum Value` + constructor/public API + test layout;
 //! `size_of::<Value>() == 32` (ST-317a) không đổi.
 
 use std::cell::{Cell, OnceCell, RefCell};
