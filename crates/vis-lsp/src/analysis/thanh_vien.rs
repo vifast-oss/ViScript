@@ -17,6 +17,9 @@ use super::phan_tich::{chu_ky_fn, GoiY};
 pub struct ThanhVien {
     /// `(tên biến, kiểu)` — tham số, `let` có nhãn, `let` suy được rẻ.
     pub kieu_bien: Vec<(String, String)>,
+    /// **ST-345b**: `(tên hàm, kiểu trả về)` — để completion sau `f().` mở thành viên của kết quả.
+    /// Chỉ đọc `HFn::ret` qua `TypeTable::show`; **không** sửa HIR hay bảng phương thức.
+    pub fn_kieu: Vec<(String, String)>,
     /// `(tên kiểu, gợi ý trường)` — kind 5.
     pub truong: Vec<(String, GoiY)>,
     /// `(tên kiểu, gợi ý phương thức)` — kind 2.
@@ -196,6 +199,7 @@ pub fn gom(hir: &vis_hir::Hir, syms: &Symbols, tbl: &TypeTable) -> ThanhVien {
                 }
             }
             HItem::Fn(f) => {
+                tv.fn_kieu.push((f.name.clone(), tbl.show(&f.ret)));
                 for pr in &f.params {
                     tv.kieu_bien.push((pr.name.clone(), tbl.show(&pr.ty)));
                 }

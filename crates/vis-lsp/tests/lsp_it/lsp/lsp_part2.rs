@@ -350,6 +350,89 @@ fn lsp_completion_sau_cham_tat_dinh() {
     }
 }
 
+// ---------------------------------------------------------------------------
+// **ST-345b (VD-351)** — completion sau receiver phức tạp (nợ #65, phần receiver):
+// `(p).` / `id(p).` / `a.p.` / generic `list[P]` / `Option[P]` phải cùng member-scoped như `p.`.
+// ---------------------------------------------------------------------------
+
+const RECV_P: &str = "type P:\n    x: int\n    ten: str\nimpl Show for P:\n    fn show(self) -> str:\n        \"P\"\n";
+
+/// Chạy completion ngay sau dấu chấm cuối của `text` (không đếm cột tay).
+fn goi_y_sau_cham(text: &str) -> Vec<(String, u8, Option<String>)> {
+    let lines: Vec<&str> = text.lines().collect();
+    let last = lines.last().expect("có dòng cuối");
+    let ch = last.rfind('.').expect("có dấu chấm") + 1;
+    goi_y(text, (lines.len() - 1) as i64, ch as i64)
+}
+
+/// Kỳ vọng chung: đúng tập thành viên của `P` (trường + phương thức), không fallback.
+fn chi_thanh_vien_p(text: &str) {
+    let ds = goi_y_sau_cham(text);
+    let labels: Vec<&str> = ds.iter().map(|(l, _, _)| l.as_str()).collect();
+    assert_eq!(labels, ["show", "ten", "x"], "phải member-scoped P: {ds:?}");
+    assert!(ds.iter().any(|(l, k, _)| l == "show" && *k == 2), "{ds:?}");
+    assert!(ds.iter().all(|(_, k, _)| [2, 5].contains(k)), "{ds:?}");
+}
+
+/// (a) `(p).` — mở ngoặc rồi vẫn lấy kiểu của `p`.
+#[test]
+fn lsp_completion_receiver_ngoac_don() {
+    let text = format!("{RECV_P}fn main():\n    let p: P = {{x: 1, ten: \"a\"}}\n    (p).\n");
+    chi_thanh_vien_p(&text);
+}
+
+/// (b) `id(p).` — receiver là kết quả gọi hàm (lấy kiểu trả về từ HIR).
+#[test]
+fn lsp_completion_receiver_goi_ham() {
+    let text = format!(
+        "{RECV_P}fn id(v: P) -> P:\n    return v\nfn main():\n    let p: P = {{x: 1, ten: \"a\"}}\n    id(p).\n"
+    );
+    chi_thanh_vien_p(&text);
+}
+
+/// (c) `a.p.` — chain trường: kiểu của `p` trong `a: Q`.
+#[test]
+fn lsp_completion_receiver_chain_truong() {
+    let text = format!(
+        "{RECV_P}type Q:\n    p: P\nfn main():\n    let a: Q = {{p: {{x: 1, ten: \"a\"}}}}\n    a.p.\n"
+    );
+    chi_thanh_vien_p(&text);
+}
+
+/// (d) `xs: list[P]` — generic: mở một lớp lấy thành viên của kiểu con.
+#[test]
+fn lsp_completion_receiver_generic_list() {
+    let text =
+        format!("{RECV_P}fn main():\n    let xs: list[P] = [{{x: 1, ten: \"a\"}}]\n    xs.\n");
+    chi_thanh_vien_p(&text);
+}
+
+/// (e) `o: Option[P]` — `TypeTable::show` in `P?`; mở `?` lấy thành viên của `P`.
+#[test]
+fn lsp_completion_receiver_generic_option() {
+    let text = format!("{RECV_P}fn main():\n    let o: Option[P] = None\n    o.\n");
+    chi_thanh_vien_p(&text);
+}
+
+/// (f) generic mà kiểu con không có bảng thành viên (`list[int]`) ⇒ vẫn rỗng, không fallback.
+#[test]
+fn lsp_completion_receiver_generic_khong_co_thanh_vien() {
+    let text = "fn main():\n    let xs: list[int] = [1, 2]\n    xs.\n";
+    assert!(
+        goi_y_sau_cham(text).is_empty(),
+        "list[int] không có thành viên ⇒ rỗng"
+    );
+}
+
+/// (g) tiền tố sau receiver phức tạp vẫn lọc đúng (chỉ `show` cho `(p).sh`).
+#[test]
+fn lsp_completion_receiver_ngoac_loc_tien_to() {
+    let text = format!("{RECV_P}fn main():\n    let p: P = {{x: 1, ten: \"a\"}}\n    (p).sh\n");
+    let ds = goi_y(&text, 8, 10);
+    let labels: Vec<&str> = ds.iter().map(|(l, _, _)| l.as_str()).collect();
+    assert_eq!(labels, ["show"], "lọc tiền tố `sh`: {ds:?}");
+}
+
 // ===== ST-100: hover trường + didClose/cache =====
 
 /// (a) hover `p.x` ⇒ `**x**: int` + “trường của `P`”.
