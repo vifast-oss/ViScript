@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-389`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-391`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **378** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **380** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -392,3 +392,5 @@
 | VD-387 | Mở Sóng 52 (ST-363a/b/c/d) — A0, 2026-11-29 | đã chốt | 5143 |
 | VD-388 | Chốt Sóng 52 (ST-363a/b/c/d DONE, HEAD b6e4a71c, gate 3965/3965), không đóng nợ, sổ 8/187/3 | đã chốt | 5154 |
 | VD-389 | Mở Sóng 53 (ST-364a/b/c/d) — TÀI TRỢ FIX THẬT #66 cache LSP, A0 2026-11-29 | đã chốt | 5164 |
+| VD-390 | Chốt Sóng 53 (ST-364a/b/c/d DONE, HEAD 6450bb33, gate 3969/3969), đóng #66 FIX THẬT cache ThanhVien (55.73x->1.28x), sổ 7/188/3 | đã chốt | 5175 |
+| VD-391 | Mở Sóng 54 (ST-365a/b/c/d) — A0, 2026-11-29 | đã chốt | 5186 |
