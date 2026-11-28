@@ -5107,3 +5107,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-361c`: docs-only hữu ích (rustdoc crate chưa kiểm gần đây), 0 dep, cấm `#![allow]`.
 4. `ST-361d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
 5. `#9`/`#23`/`#57`/`#66`/`#99` GIỮ mở (VD-332…VD-382). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-384 · Chốt Sóng 50 (`ST-361a/b/c/d` DONE, HEAD `77ae5791`, gate sạch 3965/3965), không đóng nợ — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `77ae5791`, đã push ahead 0; 4 merge: d `03d44a3b` → c `c8c8683d` → a `6ea609df` → b `77ae5791`, nền `a5556a1a` (VD-383). Gate `/home/ps/vislogs/final-main-st361b-journal-gate.log` **3965 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st361a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4 (chỉ repro góc mới, KHÔNG đóng nợ)**: `ST-361a` (tip `8ae3b516`) — #9 góc **thứ tự khoá map** đã xử lý/đúng `SPEC §4.9` (5 ca × 3 chế độ BYTE_EQUAL interp≡VM, `keys`/`values` giữ thứ tự chèn). `ST-361b` (tip `62e1872c`) — #23 góc **doc** đã xử lý (`net.read` 3 đối số `(str,int,int)`, `is_open` đã bỏ). Cả #9/#23 **vẫn GIỮ MỞ** do góc khác chưa fix (`get_or`/`remove` hardcode `Ty::Str`; `net.connect` đầy đủ `VS0501`). `ST-361c` (tip `c42a91dd`) docs-only — 3 crate `vis-bytecode`/`vis-conformance`/`vis-plugin-abi` đã sạch. `ST-361d` (merge `03d44a3b`) docs-only đính chính HEAD stale `2926050c → a5556a1a`.
+2. **Sổ §8 giữ nguyên**: **215 = 8 mở / 187 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (không nợ nào đóng). `#9`/`#23`/`#57`/`#66`/`#99` GIỮ MỞ. Các số trước là lịch sử (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 544 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `77ae5791`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd384.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-385 · Mở Sóng 51 (`ST-362a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-384 chốt Sóng 50 (`77ae5791`), gate 3965/3965, sổ 215 = 8/187/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-362a`: repro-first `#99` góc chưa đo riêng (trap span tổng hợp `(0,0)` về tệp chính) — ca tối thiểu; nếu đúng thiết kế ⇒ docs-only journal; nếu gap ⇒ giữ nợ, KHÔNG tự bump VBC1.
+2. `ST-362b`: repro-first `#66` góc cache invalidate (`didChange` có làm mới cache completion không) — lane disjoint với a; KHÔNG tự đổi LSP.
+3. `ST-362c`: docs-only hữu ích (rustdoc crate chưa kiểm gần đây), 0 dep, cấm `#![allow]`.
+4. `ST-362d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
+5. `#9`/`#23`/`#57`/`#66`/`#99` GIỮ mở (VD-332…VD-384). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
