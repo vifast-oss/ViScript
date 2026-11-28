@@ -12,7 +12,7 @@
 //!
 //! (a) **lossless**: tệp "đã đúng chuẩn" là điểm bất động (`fmt(x) == x` từng byte); (b) **idempotent**
 //! `fmt(fmt(x)) == fmt(x)`; (c) tệp có tab ⇒ đầu ra không còn `\t`, thụt = bội số 4; (d) tệp **lỗi cú
-//! pháp** ⇒ [`format`] trả [`FmtError`], **không** sửa gì.
+//! pháp** ⇒ [`format()`] trả [`FmtError`], **không** sửa gì.
 //!
 //! # Vì sao dùng `Cst::tokens`
 //!
@@ -42,7 +42,7 @@ pub fn format(text: &str) -> Result<String, FmtError> {
     format_mode(text, Mode::Script)
 }
 
-/// **ST-77 (VD-108)**: như [`format`] nhưng nhận **chế độ** — `.vish` dùng [`Mode::Command`].
+/// **ST-77 (VD-108)**: như [`format()`] nhưng nhận **chế độ** — `.vish` dùng [`Mode::Command`].
 /// Cùng một bộ luật lossless/idempotent, không đổi token; chỉ tái tạo thụt lề/CRLF/newline cuối.
 pub fn format_mode(text: &str, mode: Mode) -> Result<String, FmtError> {
     let out = vis_syntax::parse(text, mode);
