@@ -4750,3 +4750,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-344c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
 4. `ST-344d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
 5. `#9`/`#23`/`#57` GIỮ mở (VD-332/334/338/340/342/344/346/348). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-350 · Chốt Sóng 33 (`ST-344a/b/c/d` DONE, HEAD `39392ccb`, gate sạch 3956/3956), KHÔNG đóng nợ — 2 gap thật — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `39392ccb`, đã push ahead 0; 4 merge: d `31dfe665` → c `650f2030` → a `d5caa9ae` → b `39392ccb`, nền `fbc775d4` (VD-349). Gate `/home/ps/vislogs/final-main-st344b-journal-gate.log` **3956 passed / 4 skipped**. **0 dòng mã sản phẩm đổi** ở cả 4 lát (journal + docs). R8 **39/40**, worktree/nhánh `st344a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4 — có gap thật**: `ST-344a` (tip `2459e77c`) **`#25` GIỮ MỞ** — body cap 8 MiB đúng/interp≡VM, `https://` đã hỗ trợ VD-271 (vế cũ hết hạn), ca net/http đúng VD-105; NHƯNG **header cap 64 KiB lọt dải ~64–80 KiB** do `client.rs:152-166`/`async_http.rs:436-441` chỉ so `du.len() > MAX_HEADER` trước khi thấy `\r\n\r\n` (HTTP/2 làm đúng) ⇒ gap thật. `ST-344b` (tip `817f09df`) **`#65` GIỮ MỞ** — LSP completion receiver `(p).`/`f().`/`a.b.` rơi fallback 55 mục, `list[P]`/`Opt[P]` trả `[]`; baseline `p.` đúng member-scoped ⇒ gap thật. `ST-344c` (tip `c4fb02e4`) docs-only — 3 crate `vis-syntax`/`vis-diag`/`vis-core` đã sạch. `ST-344d` (merge `31dfe665`) docs-only đính chính HEAD stale `7336ecdc → fbc775d4`.
+2. **Quyết định**: KHÔNG đóng `#25`/`#65` dạng "đúng thiết kế" — đây là lỗi thật có bằng chứng. Mở Sóng 34 với task fix riêng; `#9`/`#23`/`#57` GIỮ MỞ. Sổ §8 giữ **215 = 36 mở / 159 đóng / 16 VS3 / 3 không làm / 1 điều hướng**.
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 476 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` cập nhật ghi chú gap `#25`/`#65`, `ACTIVE`/`STATE`/`ROADMAP` HEAD `39392ccb`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd350.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-351 · Mở Sóng 34 (`ST-345a/b/c/d`) — FIX 2 gap thật — A0, 2026-11-28
+
+> Căn cứ: VD-350 chốt Sóng 33 (`39392ccb`), gate 3956/3956, sổ 215 = 36/159/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-345a`: **FIX `#25` header cap 64 KiB** — kiểm `i > MAX_HEADER` ngay sau `tim_header` thành công ở `vis-http/src/client.rs:152-166` + `src/async_http.rs:436-441` (giữ HTTP/2 đã đúng); test trong aggregator có sẵn (R8 39/40); cổng gate + `vis-diff 100k lech=0` (chạm protocol dùng chung) + clippy. Không đổi SPEC.
+2. `ST-345b`: **FIX `#65` LSP receiver** — lane tối thiểu `goi_y.rs::nhan_sau_cham` nhận `(p).`/`f().`/`a.b.`, generic `list[P]`/`Opt[P]`; test aggregator có sẵn; gate + diff nếu đụng LSP/compiler; nếu blast radius quá lớn (bảng phương thức/impl alias-enum) ⇒ DỪNG HOLD, giữ nợ.
+3. `ST-345c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại), 0 dep, cấm `#![allow]`.
+4. `ST-345d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
+5. `#9`/`#23`/`#57` GIỮ mở. A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
