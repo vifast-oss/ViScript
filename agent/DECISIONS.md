@@ -5149,3 +5149,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-363c`: docs-only hữu ích (rustdoc crate chưa kiểm gần đây), 0 dep, cấm `#![allow]`.
 4. `ST-363d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
 5. `#9`/`#23`/`#57`/`#66`/`#99` GIỮ mở (VD-332…VD-386). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-388 · Chốt Sóng 52 (`ST-363a/b/c/d` DONE, HEAD `b6e4a71c`, gate sạch 3965/3965), không đóng nợ — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `b6e4a71c`, đã push ahead 0; 4 merge: d `20e8bf9c` → c `9c14a6a7` → a `a10a8abc` → b `b6e4a71c`, nền `177da0de` (VD-387). Gate `/home/ps/vislogs/final-main-st363b-journal-gate.log` **3965 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st363a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4 (chỉ repro góc mới, KHÔNG đóng nợ)**: `ST-363a` (tip `9412d44f`) — #23 góc **lossy read / connect timeout** đã xử lý (`dispatch.rs:151-158` connect 1000 ms, `:205-211` `String::from_utf8_lossy`, đều đúng thiết kế); #23 giữ mở do `net.connect` đầy đủ. `ST-363b` (tip `d752cfe6`) — #9 góc **`sort_by` không hồi quy** sau ST-335a (4/4 ca byte-bằng interp≡VM); #9 giữ mở do `get_or`/`remove` hardcode `Ty::Str`. `ST-363c` (tip `c1ac4eb7`) docs-only — 3 crate `vis-cli`/`vis-fmt`/`vis-loader` đã sạch. `ST-363d` (merge `20e8bf9c`) docs-only đính chính HEAD stale `8ef64287 → 177da0de`.
+2. **Sổ §8 giữ nguyên**: **215 = 8 mở / 187 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (không nợ nào đóng). `#9`/`#23`/`#57`/`#66`/`#99` GIỮ MỞ. Các số trước là lịch sử (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 552 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `b6e4a71c`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd388.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-389 · Mở Sóng 53 (`ST-364a/b/c/d`) — tài trợ FIX THẬT `#66` — A0, 2026-11-29
+
+> Căn cứ: VD-388 chốt Sóng 52 (`b6e4a71c`). Các sóng 49–52 chỉ tái xác nhận gap, đóng 0 nợ — **chuyển sang chế độ Phát triển Kiến trúc (VD-289)**: tài trợ sửa thật thay vì repro journal. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-364a` (**code change**): sửa `#66` — thêm cache `ThanhVien` khoá `(uri, text, byte)` trong `AnalysisHost` (`vis-lsp`), dùng interior mutability (`RefCell`/`Mutex`) để **KHÔNG đổi chữ ký** `tra_loi_completion`/`ds_goi_y` (tránh cascade), invalidate trên `didChange`/`didClose`. Test hit/miss/invalidate **trong aggregator/submodule có sẵn** (R8: KHÔNG tạo `.rs` cấp 1 mới), cấm `#![allow]`. Cổng: `./vis-dev gate --fast` (3965/3965) + `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) nếu đụng compiler/runtime/VM (dự kiến chỉ LSP ⇒ miễn diff). Đo completion trước/sau (mục tiêu giảm 68,64×) và ghi log + sha. Nếu blast radius vượt `vis-lsp` ⇒ DỪNG HOLD, journal giữ nợ.
+2. `ST-364b`: audit rustdoc `vis-lsp` sau sửa (docs-only, disjoint lane, KHÔNG đụng cùng tệp với a) — chạy `cargo doc -p vis-lsp` rc 0; journal + gate (không diff).
+3. `ST-364c`: review document `design-66-cache.md` tóm tắt thiết kế cache + caveat (docs-only), KHÔNG đụng mã của a.
+4. `ST-364d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-388 (HEAD hiện hành sẽ là merge cuối Sóng 53; Builder d đính chính theo HEAD queue tại thời điểm chạy), giữ số lịch sử VD-142.
+5. `#9`/`#23`/`#57`/`#99` GIỮ mở. A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
