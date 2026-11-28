@@ -4,7 +4,7 @@
 //! **ST-312c (VD-289)**: dữ liệu thuần HIR/`Type`/`TypeTable`/bảng chữ ký `stdlib` đã tách sang
 //! crate [`vis_hir`]; crate này chỉ còn:
 //!
-//! - [`lower`] — hạ CST → HIR, giải tên giá trị, điền kiểu literal;
+//! - [`lower()`] — hạ CST → HIR, giải tên giá trị, điền kiểu literal;
 //! - [`tyck`] — kiểm kiểu VS0.
 //!
 //! Thiết kế §14.2: phụ thuộc `vis-hir` + `vis-syntax` + `vis-diag`, **không** phụ thuộc hệ điều
