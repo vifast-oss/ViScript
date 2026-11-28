@@ -16,7 +16,7 @@ use vis_syntax::Span;
 
 use super::Vm;
 
-/// Như [`run`] nhưng gắn **host hệ thống tệp** (ST-33). `None` ⇒ `std.fs.*` ⇒ `VS0604`.
+/// Như [`crate::run`] nhưng gắn **host hệ thống tệp** (ST-33). `None` ⇒ `std.fs.*` ⇒ `VS0604`.
 pub fn run_with_fs<'a>(
     m: &'a Module,
     text: &'a str,
