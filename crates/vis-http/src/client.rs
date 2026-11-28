@@ -150,6 +150,14 @@ fn doc_http_mot(
         du.extend_from_slice(&doc);
         if info.is_none() {
             if let Some(i) = tim_header(&du) {
+                // **ST-345a (VD-351, #25)**: dấu kết có thể nằm ở lần đọc sau 64 KiB — cap phải
+                // chặn cả ở nhánh **đã thấy** `\r\n\r\n`, không chỉ nhánh chưa thấy (dải lọt
+                // ~65 537–80 000 byte với read 16 KiB). HTTP/2 (`h2_core.rs`) đã làm đúng.
+                if i > MAX_HEADER {
+                    return Err(LoiHttp::khong_thu_lai(format!(
+                        "phản hồi HTTP header quá lớn (> {MAX_HEADER} byte)"
+                    )));
+                }
                 h = i + 4;
                 let d = doc_header_day_du(&du[..i])?;
                 if let Some(n) = d.cl {
@@ -313,6 +321,12 @@ fn head_mot(
         }
         du.extend_from_slice(&doc);
         if let Some(i) = tim_header(&du) {
+            // **ST-345a (VD-351, #25)**: cùng cap với GET — dấu kết có thể nằm sau 64 KiB.
+            if i > MAX_HEADER {
+                return Err(LoiHttp::khong_thu_lai(format!(
+                    "phản hồi HTTP header quá lớn (> {MAX_HEADER} byte)"
+                )));
+            }
             let d = doc_header_day_du(&du[..i])?;
             // Byte sau header (server gửi thân cho HEAD) ⇒ không tái dùng để tránh lệch frame.
             let giu = d.giu_ket_noi && du.len() == i + 4;

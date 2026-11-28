@@ -441,6 +441,13 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
             }
             return Ok(Buoc::Cho);
         };
+        // **ST-345a (VD-351, #25)**: dấu kết có thể nằm ở lần đọc sau 64 KiB (đường sync đã chặn
+        // ở `client.rs`) — chặn cả ở đây để interp ≡ VM byte-bằng. HTTP/2 đã đúng, không đổi.
+        if i > MAX_HEADER {
+            return Err(format!(
+                "phản hồi HTTP header quá lớn (> {MAX_HEADER} byte)"
+            ));
+        }
         let d = doc_header_day_du(&st.du[..i])?;
         if d.cl.map(|n| n > MAX_HTTP).unwrap_or(false) {
             return Err(format!("phản hồi vượt giới hạn {MAX_HTTP} byte (8 MiB)"));
