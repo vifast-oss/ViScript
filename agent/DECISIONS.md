@@ -4496,3 +4496,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-332c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
 4. `ST-332d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
 5. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-326 · Chốt Sóng 21 (`ST-332a/b/c/d` DONE, HEAD `0fb8151a`, gate sạch 3955/3955), đóng `#4` + `#5` + `#48` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `0fb8151a`, đã push ahead 0; 4 merge: d `8f179908` → c `1d02c795` → b `80ef72aa` → a `0fb8151a`, nền `2c9e1f17` (VD-325). Gate `/home/ps/vislogs/final-main-st332a-journal-gate.log` **3955 passed / 4 skipped**. **0 dòng mã sản phẩm đổi** ở 3 lát repro (journal-only), d doc-only. R8 **39/40**, worktree/nhánh `st332a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-332a` (tip `4e562b3a`) **`#4` hết hạn** — thân `impl` đã tyck toàn thân từ VD-262/240c2a0b, 3 ca sai kiểu bị `VS0412`/`VS0414` chặn check 1/run 2 byte-bằng. `ST-332b` (tip `34aee1c3`) **`#5` hết hạn** — method C thấy qua A→B→C 0/0/0 byte-bằng, chuỗi hở bị `VS0403` (KHÔNG ghi "đúng thiết kế"). `ST-332c` (tip `48746646`) **`#48` hết hạn** — cờ `pub` đã giữ cho mọi HIR item từ ST-316b/da5590e3, LSP completion chỉ gợi ý item pub, test 1/1. `ST-332d` (merge `8f179908`) docs-only đính chính HEAD stale `fe35b4dd → 2c9e1f17`.
+2. **Sổ §8 cuối**: **215 = 54 mở / 142 đóng / 16 VS3 / 2 không làm / 1 điều hướng** (`57−3=54`, `139+3=142`). Các số trước là lịch sử; gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 428 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` 3 nợ đóng + §8 54/142, `ACTIVE`/`STATE`/`ROADMAP` HEAD `0fb8151a`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd326.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-327 · Mở Sóng 22 (`ST-333a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-326 chốt Sóng 21 (`0fb8151a`), gate 3955/3955, sổ 215 = 54/142. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-333a`: repro-first nợ còn mở trong `SO-NO.md` §4 — ca tất định, lane tối thiểu; không tái lập ⇒ docs-only journal, ghi đúng dạng đóng.
+2. `ST-333b`: repro-first nợ khác, lane disjoint với a.
+3. `ST-333c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
+4. `ST-333d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
+5. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
