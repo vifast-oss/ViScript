@@ -18,6 +18,7 @@ use vis_types::BUILTIN_VALUE_NAMES;
 
 use super::jsonrpc::{m, phan_hoi, s};
 use super::phan_tich::{GoiY, KetQua, Phuong};
+use super::thanh_vien::ThanhVien;
 use super::vi_tri::khoang;
 
 fn la_ident(c: char) -> bool {
@@ -60,8 +61,10 @@ pub(crate) fn tu_tai(text: &str, byte: usize) -> (usize, usize) {
     (start, end)
 }
 
-/// Tên biến **ngay trước dấu chấm** cuối cùng trước con trỏ (chỉ `a.` / `a.xy`, không biểu thức).
-/// `None` ⇒ không phải truy cập thành viên đơn giản ⇒ dùng fallback toàn bộ.
+/// **ST-345b (VD-351)** — **biểu thức receiver** ngay trước dấu chấm cuối cùng trước con trỏ.
+/// Nhận `a`, `(e)`, `f(e)`, `a.b` (và tổ hợp), không chỉ một định danh như trước. `None` ⇒ không
+/// phải truy cập thành viên ⇒ fallback toàn bộ. Việc suy kiểu của biểu thức nằm ở
+/// [`kieu_receiver`]; ở đây chỉ **tách văn bản**, không đoán kiểu.
 fn nhan_sau_cham(text: &str, byte: usize) -> Option<String> {
     let b = byte.min(text.len());
     let before = &text[..b];
@@ -73,36 +76,130 @@ fn nhan_sau_cham(text: &str, byte: usize) -> Option<String> {
     if dot == 0 {
         return None;
     }
-    let mut start = dot;
-    for (i, c) in text[..dot].char_indices().rev() {
-        if la_ident(c) {
-            start = i;
-        } else {
-            break;
+    let recv = &before[..dot];
+    let mut i = recv.len();
+    let mut depth: i32 = 0;
+    let mut bat_dau = false;
+    while i > 0 {
+        let c = recv[..i].chars().next_back()?;
+        if !bat_dau {
+            // Bắt đầu từ cuối: chỉ định danh hoặc `)` mới thuộc receiver.
+            if !(la_ident(c) || c == ')') {
+                break;
+            }
+            bat_dau = true;
+        }
+        match c {
+            ')' => {
+                depth += 1;
+                i -= c.len_utf8();
+            }
+            '(' => {
+                if depth == 0 {
+                    break; // `(` không khớp thuộc ngữ cảnh ngoài receiver.
+                }
+                depth -= 1;
+                i -= c.len_utf8();
+            }
+            _ if depth > 0 => i -= c.len_utf8(), // mọi thứ trong ngoặc (dấu phẩy, khoảng trắng…)
+            _ if la_ident(c) || c == '.' => i -= c.len_utf8(),
+            _ => break,
         }
     }
-    if start == dot {
+    let expr = recv[i..].trim();
+    if !bat_dau || expr.is_empty() {
         return None;
     }
-    Some(text[start..dot].to_string())
+    Some(expr.to_string())
 }
 
-/// **ST-91**: gợi ý **thành viên** theo kiểu tĩnh của biến trước dấu chấm; `None` = không xác định
-/// kiểu ⇒ fallback. Kiểu xác định nhưng **không** có trường/phương thức (vd `str`) ⇒ trả **rỗng**.
-fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
-    let ten = nhan_sau_cham(&kq.text, byte)?;
-    // `p.` một mình là cú pháp dở ⇒ HIR gốc có thể rỗng; phân tích lại với sentinel.
-    let tv = super::thanh_vien::tu_van_ban_sua(&kq.text, byte);
-    let kieu = tv
-        .kieu_bien
-        .iter()
-        .rev()
-        .find(|(n, _)| n == &ten)
-        .map(|(_, k)| k.clone())?;
+/// Định danh cuối của receiver — giữ nguyên hành vi `std.`/`module.` (ST-276/ST-305) khi
+/// `nhan_sau_cham` đã trả về cả biểu thức.
+fn ten_cuoi_sau_cham(text: &str, byte: usize) -> Option<String> {
+    let e = nhan_sau_cham(text, byte)?;
+    let ten = e.rsplit('.').next()?.trim();
+    (!ten.is_empty()).then(|| ten.to_string())
+}
+
+/// Bỏ các lớp ngoặc bao quanh `(expr)` (chỉ khi ngoặc đầu khớp ngoặc cuối).
+fn boc_ngoac(mut e: &str) -> &str {
+    loop {
+        let t = e.trim();
+        if t.len() >= 2 && t.starts_with('(') && t.ends_with(')') {
+            let mut depth = 0i32;
+            let mut khop = true;
+            for (idx, c) in t.char_indices() {
+                match c {
+                    '(' => depth += 1,
+                    ')' => {
+                        depth -= 1;
+                        if depth == 0 && idx + c.len_utf8() != t.len() {
+                            khop = false;
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            if khop && depth == 0 {
+                e = &t[1..t.len() - 1];
+                continue;
+            }
+        }
+        return t;
+    }
+}
+
+/// Kiểu tĩnh của receiver, gom từ `ThanhVien` (HIR đã phân tích lại với sentinel `__vis`):
+/// biến ⇒ `kieu_bien`; gọi hàm ⇒ `fn_kieu`; chain `.truong` ⇒ kiểu trường; generic ⇒ phần trong.
+/// `None` ⇒ không suy được ⇒ fallback.
+fn kieu_receiver(tv: &ThanhVien, expr: &str) -> Option<String> {
+    let mut phan = boc_ngoac(expr).split('.');
+    let goc = boc_ngoac(phan.next()?);
+    let mut kieu = if let Some((_, k)) = tv.kieu_bien.iter().rev().find(|(n, _)| n == goc) {
+        k.clone()
+    } else {
+        let o = goc.find('(')?;
+        if !goc.ends_with(')') {
+            return None;
+        }
+        let ten = goc[..o].trim();
+        let (_, k) = tv.fn_kieu.iter().rev().find(|(n, _)| n == ten)?;
+        k.clone()
+    };
+    for truong in phan {
+        let (_, g) = tv
+            .truong
+            .iter()
+            .rev()
+            .find(|(k, g)| k == &kieu && g.label == truong)?;
+        let detail = g.detail.as_deref()?;
+        let (_, k) = detail.split_once(": ")?;
+        kieu = k.trim().to_string();
+    }
+    Some(kieu)
+}
+
+/// Mở một lớp generic/Option: `list[P]` ⇒ `P`, `P?` ⇒ `P`. Chỉ dùng khi kiểu ngoài **không có**
+/// bảng thành viên, nên không làm đổi hành vi kiểu đã biết (`str`, bản ghi, enum…).
+fn kieu_con(kieu: &str) -> Option<&str> {
+    let k = kieu.trim();
+    if let Some(inner) = k.strip_suffix('?') {
+        return Some(inner.trim());
+    }
+    let i = k.find('[')?;
+    if !k.ends_with(']') {
+        return None;
+    }
+    Some(k[i + 1..k.len() - 1].split(',').next()?.trim())
+}
+
+/// Thành viên thô theo tên kiểu (chưa lọc tiền tố) — để biết kiểu ngoài có bảng hay không.
+fn thanh_vien_cua(tv: &ThanhVien, kieu: &str) -> Vec<GoiY> {
     let mut ds: Vec<GoiY> = tv
         .truong
         .iter()
-        .filter(|(k, _)| k == &kieu)
+        .filter(|(k, _)| k == kieu)
         .map(|(_, g)| GoiY {
             label: g.label.clone(),
             kind: g.kind,
@@ -111,7 +208,7 @@ fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>
         .chain(
             tv.phuong
                 .iter()
-                .filter(|(k, _)| k == &kieu)
+                .filter(|(k, _)| k == kieu)
                 .map(|(_, g)| GoiY {
                     label: g.label.clone(),
                     kind: g.kind,
@@ -119,8 +216,26 @@ fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>
                 }),
         )
         .collect();
-    ds.retain(|g| g.label.starts_with(tien_to));
     ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
+    ds
+}
+
+/// **ST-91 / ST-345b**: gợi ý **thành viên** theo kiểu tĩnh của receiver trước dấu chấm; `None` =
+/// không xác định kiểu ⇒ fallback. Kiểu xác định nhưng **không** có trường/phương thức (vd `str`) ⇒
+/// trả **rỗng**. Với generic (`list[P]`/`P?`) không có bảng riêng ⇒ mở một lớp để lấy thành viên
+/// của kiểu con, nhưng **không** đụng bảng phương thức/impl alias-enum.
+fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
+    let expr = nhan_sau_cham(&kq.text, byte)?;
+    // `p.` một mình là cú pháp dở ⇒ HIR gốc có thể rỗng; phân tích lại với sentinel.
+    let tv = super::thanh_vien::tu_van_ban_sua(&kq.text, byte);
+    let kieu = kieu_receiver(&tv, &expr)?;
+    let mut ds = thanh_vien_cua(&tv, &kieu);
+    if ds.is_empty() {
+        if let Some(con) = kieu_con(&kieu) {
+            ds = thanh_vien_cua(&tv, con);
+        }
+    }
+    ds.retain(|g| g.label.starts_with(tien_to));
     ds.truncate(200);
     Some(ds)
 }
@@ -129,7 +244,7 @@ fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>
 /// Chỉ dùng tiền tố module từ bảng `FUNCS`; biến cùng tên có kiểu đã được `goi_y_thanh_vien`
 /// xử lý trước nên không bị ghi đè.
 fn goi_y_module(byte: usize, tien_to: &str, text: &str) -> Option<Vec<GoiY>> {
-    let ten = nhan_sau_cham(text, byte)?;
+    let ten = ten_cuoi_sau_cham(text, byte)?;
     // **ST-305**: `std.` ⇒ gợi ý **module** (`fs`, `str`, `list`, …), không chỉ hàm sau `fs.`.
     if ten == "std" {
         let mut ds: Vec<GoiY> = Vec::new();
