@@ -226,8 +226,9 @@ fn http_gioi_han() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 6 — sai kiểu `http.get(42)` ⇒ **`VS0412` tĩnh**; thiếu `use std.http` ⇒ `VS0501` lúc chạy.
-/// (Thực tế harness: `vis check` in TAP + **exit 1**; tên cấp tệp **chưa** kiểm tĩnh — nợ có sẵn.)
+/// Ca 6 — sai kiểu `http.get(42)` ⇒ **`VS0412` tĩnh**; thiếu `use std.http` ⇒ **`VS0301` tĩnh**
+/// (**ST-327d/#24**): `vis check` TAP + exit 1, `vis run` (cả `--vm --no-cache`) exit 2, cùng mã.
+/// Trước ST-327d: `check` exit 0 (permissive), `run` trap `VS0501` exit 101.
 #[test]
 fn http_sai_kieu() {
     let _k = kho();
@@ -244,20 +245,31 @@ fn http_sai_kieu() {
         out.contains("VS0412") && out.contains("cần `str`"),
         "phải là lỗi **kiểu** VS0412: {out}"
     );
-    // Thiếu `use`: `vis check` permissive cho tên cấp tệp (nợ có sẵn), nhưng `run` phải đỏ rõ.
+    // **ST-327d/#24**: thiếu `use std.http` ⇒ `VS0301` tĩnh, `check`/`run` cùng chẩn đoán.
     let p2 = ghi(&d, "thieu-use", "print(http.get(\"http://127.0.0.1:1\"))\n");
     let o2 = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .arg("run")
+        .arg("check")
         .arg(&p2)
         .output()
-        .expect("vis run");
-    let err2 = String::from_utf8_lossy(&o2.stderr).to_string();
-    // **R9 (VD-178, C1)**: lỗi chạy có mã ⇒ exit **101** (trước: 1).
-    assert_eq!(o2.status.code(), Some(101), "stderr: {err2}");
+        .expect("vis check");
+    let out2 = String::from_utf8_lossy(&o2.stdout).to_string();
+    assert_eq!(o2.status.code(), Some(1), "stdout: {out2}");
     assert!(
-        err2.contains("VS0501") && err2.contains("http"),
-        "thiếu `use` phải báo tên `http` chưa hỗ trợ (VS0501): {err2}"
+        out2.contains("VS0301") && out2.contains("std.http"),
+        "check phải báo module `std.http` chưa được `use`: {out2}"
     );
+    for flags in [&[][..], &["--vm"][..], &["--vm", "--no-cache"][..]] {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
+        cmd.arg("run").args(flags);
+        let o3 = cmd.arg(&p2).output().expect("vis run");
+        let err3 = String::from_utf8_lossy(&o3.stderr).to_string();
+        // Lỗi tĩnh (có mã VS0301) ⇒ **exit 2** (VD-216), không còn trap VS0501/exit 101.
+        assert_eq!(o3.status.code(), Some(2), "stderr: {err3}");
+        assert!(
+            err3.contains("VS0301") && err3.contains("std.http"),
+            "run phải cùng chẩn đoán `check` (VS0301): {err3}"
+        );
+    }
     let _ = std::fs::remove_dir_all(&d);
 }
 

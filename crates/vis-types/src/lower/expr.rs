@@ -383,6 +383,31 @@ impl<'a> Lowerer<'a> {
                         if self.opts.std_mods.iter().any(|x| x == m) {
                             return self.std_call_named(m.clone(), f.clone(), args, named, span);
                         }
+                        // **ST-327d (#24)**: tiền tố là module std đã biết nhưng tệp **không**
+                        // `use std.<m>` ⇒ báo `VS0301` tĩnh (cùng đường `check`/`run`) thay vì
+                        // âm thầm hạ tên trần rồi trap `VS0501` lúc chạy. Tên đã bind (sym Some)
+                        // là biến/user module thường ⇒ giữ nguyên, không báo oan.
+                        if let HExpr::Var {
+                            name: m,
+                            sym: None,
+                            span: span_m,
+                        } = &**base
+                        {
+                            // Chế độ lệnh (`.vish`) tự phân giải builtin như `time.now()` —
+                            // không áp luật `use std.*` ở đây (ST-327d).
+                            if self.opts.kiem_tra_use_std
+                                && !self.opts.che_do_lenh
+                                && vis_types_stdlib::module_ho_tro(m)
+                            {
+                                self.diag(
+                                    &NAME_CODES[0],
+                                    format!(
+                                        "không thấy tên `{m}`: module `std.{m}` chưa được `use`"
+                                    ),
+                                    *span_m,
+                                );
+                            }
+                        }
                     }
                 }
                 // **R12a (VD-178)**: `Email("a@b")` — newtype **trong suốt** ⇒ hạ thẳng đối số.

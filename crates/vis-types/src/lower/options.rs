@@ -36,6 +36,14 @@ pub struct LowerOptions {
     /// **ST-114a**: chỉ số tệp trong đơn vị nạp (0 = một tệp / tệp chính). Mọi span do tệp này sinh
     /// mang `Span.file = file` (xem `lex_file`/`parse_file`).
     pub file: u16,
+    /// **ST-327d (#24)**: `true` với chế độ lệnh (`.vish`) — nơi tên module như `time.now()`
+    /// là builtin tự phân giải, **không** cần `use std.<module>`. Dùng để không báo oan `VS0301`
+    /// khi kiểm khối `vish-session` trong tài liệu.
+    pub che_do_lenh: bool,
+    /// **ST-327d (#24)**: bật chẩn đoán tĩnh `VS0301` khi gọi `std.<module>.<fn>` mà tệp
+    /// **không** `use std.<module>`. Chỉ đường nạp CLI (`vis check`/`vis run`) bật; gọi thư
+    /// viện `lower()` trực tiếp giữ **0 chẩn đoán** với khối tài liệu (VD-44 #1).
+    pub kiem_tra_use_std: bool,
 }
 
 impl Default for LowerOptions {
@@ -49,6 +57,8 @@ impl Default for LowerOptions {
             std_mods: Vec::new(),
             cho_ngoai: true,
             file: 0,
+            che_do_lenh: false,
+            kiem_tra_use_std: false,
         }
     }
 }
