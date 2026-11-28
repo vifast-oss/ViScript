@@ -150,43 +150,18 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
         | StdId::PathWithStem) => path_d::goi(id, &args, span),
         StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::JsonEncode
         | StdId::JsonEncodePretty | StdId::JsonDecode => dispatch::time_json::goi(id, &args, span),
-        // **ST-314a (VD-290)**: như `path.*` — `StdId` đi thẳng xuống `fs_net`, match vét cạn.
-        id @ (StdId::FsAppend
-        | StdId::FsCanonicalize
-        | StdId::FsCopy
-        | StdId::FsCurrentDir
-        | StdId::FsExists
-        | StdId::FsGlob
-        | StdId::FsIsDir
-        | StdId::FsIsFile
-        | StdId::FsIsSymlink
-        | StdId::FsList
-        | StdId::FsMkdir
-        | StdId::FsMkdirAll
-        | StdId::FsRead
-        | StdId::FsReadBytes
-        | StdId::FsReadLines
-        | StdId::FsReadLink
-        | StdId::FsRemove
-        | StdId::FsRename
-        | StdId::FsSize
-        | StdId::FsWalk
-        | StdId::FsWrite
-        | StdId::FsWriteBytes
-        | StdId::HttpGet
-        | StdId::HttpGetTimeout
-        | StdId::HttpHead
-        | StdId::HttpHeadTimeout
-        | StdId::NetAccept
-        | StdId::NetAcceptTimeout
-        | StdId::NetClose
-        | StdId::NetCloseListen
-        | StdId::NetConnect
-        | StdId::NetConnectTimeout
-        | StdId::NetListen
-        | StdId::NetLocalAddr
-        | StdId::NetRead
-        | StdId::NetWrite) => fs_net::dispatch::goi(host, id, &args, span),
+        StdId::FsRead | StdId::FsWrite | StdId::FsExists | StdId::FsList
+        | StdId::FsReadLines | StdId::FsAppend | StdId::FsMkdir
+        | StdId::FsMkdirAll | StdId::FsRemove | StdId::FsCopy
+        | StdId::FsCurrentDir | StdId::FsRename | StdId::FsWalk
+        | StdId::FsGlob | StdId::FsSize | StdId::FsIsFile | StdId::FsIsDir
+        | StdId::FsIsSymlink | StdId::FsReadLink | StdId::FsCanonicalize
+        | StdId::FsReadBytes | StdId::FsWriteBytes | StdId::NetConnect
+        | StdId::NetConnectTimeout | StdId::NetRead | StdId::NetWrite
+        | StdId::NetClose | StdId::NetListen | StdId::NetLocalAddr
+        | StdId::NetAccept | StdId::NetAcceptTimeout | StdId::NetCloseListen
+        | StdId::HttpGet | StdId::HttpGetTimeout | StdId::HttpHead
+        | StdId::HttpHeadTimeout => dispatch::fsnet::goi(host, id, &args, span),
         // ----- std.sqlite (VD-241, Gate 1) — **chỉ qua `Host::db`**, không backend trong crate này.
         // Thiếu host ⇒ `VS0604`; mọi lỗi host (handle/SQL/params/giới hạn/authorizer/timeout/lỗi
         // SQLite) ⇒ `Err(Error)` dữ liệu (VD-241 pre-merge §1). -----

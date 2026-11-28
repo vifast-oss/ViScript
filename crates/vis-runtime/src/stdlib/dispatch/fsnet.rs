@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+use super::super::*;
+
+pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
+    match id {
+        // **ST-314a (VD-290)**: như `path.*` — `StdId` đi thẳng xuống `fs_net`, match vét cạn.
+        id @ (StdId::FsAppend
+        | StdId::FsCanonicalize
+        | StdId::FsCopy
+        | StdId::FsCurrentDir
+        | StdId::FsExists
+        | StdId::FsGlob
+        | StdId::FsIsDir
+        | StdId::FsIsFile
+        | StdId::FsIsSymlink
+        | StdId::FsList
+        | StdId::FsMkdir
+        | StdId::FsMkdirAll
+        | StdId::FsRead
+        | StdId::FsReadBytes
+        | StdId::FsReadLines
+        | StdId::FsReadLink
+        | StdId::FsRemove
+        | StdId::FsRename
+        | StdId::FsSize
+        | StdId::FsWalk
+        | StdId::FsWrite
+        | StdId::FsWriteBytes
+        | StdId::HttpGet
+        | StdId::HttpGetTimeout
+        | StdId::HttpHead
+        | StdId::HttpHeadTimeout
+        | StdId::NetAccept
+        | StdId::NetAcceptTimeout
+        | StdId::NetClose
+        | StdId::NetCloseListen
+        | StdId::NetConnect
+        | StdId::NetConnectTimeout
+        | StdId::NetListen
+        | StdId::NetLocalAddr
+        | StdId::NetRead
+        | StdId::NetWrite) => fs_net::dispatch::goi(host, id, args, span),
+        _ => unreachable!("dispatch::fsnet::goi chỉ nhận StdId::Fs*/Net*/Http*"),
+    }
+}
