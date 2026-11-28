@@ -4,7 +4,7 @@
 //!
 //! # Hợp đồng
 //!
-//! - Đầu vào: HIR đã hạ ([`vis_hir::hir::Hir`]) + [`crate::lower::Symbols`] + [`crate::TypeTable`].
+//! - Đầu vào: HIR đã hạ ([`vis_hir::hir::Hir`]) + [`crate::lower::Symbols`] + [`vis_hir::TypeTable`].
 //! - **Không** panic trên HIR hợp lệ; `Type::Error` lan truyền **im lặng** (thiết kế §14.3) và
 //!   tương thích với mọi kiểu.
 //! - Mã: `VS0401` sai số/thứ tự đối số, `VS0402` `match` không xét hết, `VS0403` trường/kiểu
@@ -13,7 +13,7 @@
 //!
 //! # Phân tầng
 //!
-//! [`mod`]: khung/môi trường/câu lệnh · [`num`]: bảng toán tử số học/so sánh · [`expr`]: biểu thức · [`pat`]: pattern + **xét hết** · [`hop`]: hợp nhất/so khớp/tự nâng kiểu + phân giải tên kiểu (ST-311d).
+//! `mod`: khung/môi trường/câu lệnh · `num`: bảng toán tử số học/so sánh · `expr`: biểu thức · `pat`: pattern + **xét hết** · `hop`: hợp nhất/so khớp/tự nâng kiểu + phân giải tên kiểu (ST-311d).
 
 mod const_cycle;
 mod expr;
