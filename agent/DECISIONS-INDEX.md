@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-357`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-359`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **346** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **348** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -360,3 +360,5 @@
 | VD-355 | Mở Sóng 36 (ST-347a/b/c/d) — A0, 2026-11-28 | đã chốt | 4807 |
 | VD-356 | Chốt Sóng 36 (ST-347a/b/c/d DONE, HEAD 8d0701a5, gate 3965/3965), đóng #80/#74 (#74 caveat), sổ 30/165/3 | đã chốt | 4818 |
 | VD-357 | Mở Sóng 37 (ST-348a/b/c/d) — A0, 2026-11-28 | đã chốt | 4828 |
+| VD-358 | Chốt Sóng 37 (ST-348a/b/c/d DONE, HEAD c7e66a9f, gate 3965/3965), đóng #93/#75, sổ 28/167/3 | đã chốt | 4839 |
+| VD-359 | Mở Sóng 38 (ST-349a/b/c/d) — A0, 2026-11-28 | đã chốt | 4849 |
