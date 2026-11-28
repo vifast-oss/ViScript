@@ -23,6 +23,7 @@ use vis_loader::modules::LoadState;
 use super::chan_doan;
 use super::module::{self, MucModule};
 use super::phan_tich::KetQua;
+use super::thanh_vien::CacheThanhVien;
 
 /// Thống kê cache của một host — dùng cho test cách ly và chẩn đoán `#81`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,6 +42,10 @@ pub struct AnalysisHost {
     van_ban: HashMap<String, String>,
     kq_cache: HashMap<String, (String, Rc<KetQua>)>,
     mod_cache: HashMap<PathBuf, MucModule>,
+    /// **ST-364a (#66)**: cache `ThanhVien` khoá `(uri, text, byte)` cho completion sau `.`.
+    /// Dùng chung tay cầm với mọi `KetQua` của host (interior mutability) ⇒ không đổi chữ ký
+    /// `ds_goi_y`/`tra_loi_completion`; mỗi host một cache riêng.
+    tv_cache: CacheThanhVien,
     load: LoadState,
     root: Option<PathBuf>,
 }
@@ -96,6 +101,12 @@ impl AnalysisHost {
         }
     }
 
+    /// Số mục cache `ThanhVien` (ST-364a) — dùng để chứng minh hit/miss/invalidate trong test.
+    #[cfg(test)]
+    pub(crate) fn so_cache_thanh_vien(&self) -> usize {
+        self.tv_cache.borrow().len()
+    }
+
     /// Notification chẩn đoán cho tài liệu **đang mở**; `None` nếu chưa mở.
     pub fn chan_doan_tai_lieu(&mut self, uri: &str) -> Option<Vec<u8>> {
         let text = self.van_ban.get(uri)?.clone();
@@ -124,21 +135,27 @@ impl AnalysisHost {
                 return Some(kq.clone());
             }
         }
-        let kq = Rc::new(module::phan_tich_uri(
+        let mut kq = module::phan_tich_uri(
             uri,
             &text,
             super::mode_cua(uri),
             &mut self.mod_cache,
             &mut self.load,
-        ));
+        );
+        // **ST-364a (#66)**: gắn URI + tay cầm cache của host vào kết quả để `ds_goi_y` dùng lại
+        // phân tích sentinel mà không đổi chữ ký (xem `thanh_vien::tu_van_ban_sua_voi_cache`).
+        kq.uri = uri.to_string();
+        kq.tv_cache = self.tv_cache.clone();
+        let kq = Rc::new(kq);
         self.kq_cache.insert(uri.to_string(), (text, kq.clone()));
         Some(kq)
     }
 
-    /// Mọi thay đổi văn bản ⇒ xoá cache phân tích + module + tệp phụ của host này.
+    /// Mọi thay đổi văn bản ⇒ xoá cache phân tích + module + tệp phụ + `ThanhVien` của host này.
     fn xoa_cache(&mut self) {
         self.kq_cache.clear();
         self.mod_cache.clear();
+        self.tv_cache.borrow_mut().clear();
         self.load.xoa_cache_phu();
     }
 
@@ -158,6 +175,8 @@ impl AnalysisHost {
 
 #[cfg(test)]
 mod tests {
+    use super::super::goi_y::ds_goi_y;
+    use super::super::phan_tich::GoiY;
     use super::*;
 
     fn temp_dir(nhan: &str) -> PathBuf {
@@ -227,5 +246,114 @@ mod tests {
         assert!(b.van_ban(&util_uri).is_some(), "B vẫn mở util");
 
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    // ---- ST-364a (#66): cache `ThanhVien` cho completion sau `.` ----
+    const TV_TEXT: &str = "type P:\n    x: int\n    ten: str\n\nimpl P:\n    fn hien(self) -> str:\n        return self.ten\n\nfn main():\n    let p: P = {x: 1, ten: \"a\"}\n    print(p.x)\n";
+
+    /// Byte ngay sau dấu chấm (`p.x` ⇒ +2) hoặc sau tiền tố (`p.x` ⇒ +3).
+    fn tv_byte(text: &str, pat: &str, them: usize) -> usize {
+        text.find(pat).expect("mẫu có trong văn bản") + them
+    }
+
+    fn nhan(ds: &[GoiY]) -> Vec<&str> {
+        ds.iter().map(|g| g.label.as_str()).collect()
+    }
+
+    /// Hit/miss theo `(uri, text, byte)` + `didClose` xoá cache; kết quả không đổi qua hit.
+    #[test]
+    fn cache_thanh_vien_hit_miss_va_dong() {
+        let uri = "file:///tmp/st364a-tv-cache.vis";
+        let b1 = tv_byte(TV_TEXT, "p.x", 2);
+        let b2 = tv_byte(TV_TEXT, "p.x", 3);
+        assert!(b1 < b2);
+        let mut h = AnalysisHost::new();
+        h.mo(uri, TV_TEXT);
+        assert_eq!(h.so_cache_thanh_vien(), 0, "didOpen chưa parse sentinel");
+        let kq = h.phan_tich(uri).expect("phan tich");
+
+        let d1 = ds_goi_y(&kq, b1);
+        assert_eq!(nhan(&d1), vec!["hien", "ten", "x"], "gợi ý đúng kiểu P");
+        assert_eq!(h.so_cache_thanh_vien(), 1, "miss đầu lưu 1 mục");
+
+        let d1b = ds_goi_y(&kq, b1);
+        assert_eq!(nhan(&d1b), nhan(&d1), "hit trả cùng kết quả");
+        assert_eq!(h.so_cache_thanh_vien(), 1, "hit không thêm mục");
+
+        let d2 = ds_goi_y(&kq, b2);
+        assert_eq!(nhan(&d2), vec!["x"], "tiền tố `x` lọc còn 1 gợi ý");
+        assert_eq!(h.so_cache_thanh_vien(), 2, "byte khác ⇒ miss mới");
+
+        assert!(h.dong(uri).is_some(), "didClose");
+        assert_eq!(h.so_cache_thanh_vien(), 0, "didClose xoá cache ThanhVien");
+    }
+
+    /// Ca thật của #66: con trỏ ngay sau `p.` (cú pháp dở) — hit vẫn trả đúng thành viên.
+    #[test]
+    fn cache_thanh_vien_completion_sau_cham_dong() {
+        let uri = "file:///tmp/st364a-tv-dot.vis";
+        let text = "type P:\n    x: int\n    ten: str\n\nimpl P:\n    fn hien(self) -> str:\n        return self.ten\n\nfn main():\n    let p: P = {x: 1, ten: \"a\"}\n    print(p.)\n";
+        let byte = text.find("p.)").expect("dot") + 2;
+        let mut h = AnalysisHost::new();
+        h.mo(uri, text);
+        let kq = h.phan_tich(uri).expect("phan tich");
+        let d1 = ds_goi_y(&kq, byte);
+        let d2 = ds_goi_y(&kq, byte);
+        assert_eq!(
+            nhan(&d1),
+            vec!["hien", "ten", "x"],
+            "sentinel cho đúng thành viên"
+        );
+        assert_eq!(nhan(&d2), nhan(&d1), "hit sau dấu chấm vẫn đúng");
+        assert_eq!(h.so_cache_thanh_vien(), 1, "một byte ⇒ một mục cache");
+    }
+
+    /// `didChange` (full sync) xoá cả cache `KetQua` lẫn `ThanhVien` rồi tính lại từ đầu.
+    #[test]
+    fn cache_thanh_vien_xoa_khi_doi_van_ban() {
+        let uri = "file:///tmp/st364a-tv-change.vis";
+        let mut h = AnalysisHost::new();
+        h.mo(uri, TV_TEXT);
+        let kq = h.phan_tich(uri).expect("phan tich");
+        let _ = ds_goi_y(&kq, tv_byte(TV_TEXT, "p.x", 2));
+        assert_eq!(h.so_cache_thanh_vien(), 1);
+
+        let moi = TV_TEXT.replace("ten: str", "ten: int");
+        h.mo(uri, &moi); // didChange (full sync)
+        assert_eq!(h.so_cache_thanh_vien(), 0, "didChange xoá cache ThanhVien");
+        assert_eq!(
+            h.thong_ke_cache().phan_tich,
+            0,
+            "didChange xoá cache KetQua"
+        );
+
+        let kq2 = h.phan_tich(uri).expect("phan tich moi");
+        let _ = ds_goi_y(&kq2, tv_byte(&moi, "p.x", 2));
+        assert_eq!(h.so_cache_thanh_vien(), 1, "sau đổi tính lại từ đầu");
+    }
+
+    /// Hai host cùng URI nhưng văn bản khác nhau ⇒ cache riêng, `didClose` A không đụng B.
+    #[test]
+    fn cache_thanh_vien_cach_ly_giua_hai_host() {
+        let uri = "file:///tmp/st364a-tv-isolation.vis";
+        let moi = TV_TEXT
+            .replace("fn hien(self)", "fn hien2(self)")
+            .replace("return self.ten", "return \"z\"");
+        let mut a = AnalysisHost::new();
+        let mut b = AnalysisHost::new();
+        a.mo(uri, TV_TEXT);
+        b.mo(uri, &moi);
+        let kq_a = a.phan_tich(uri).expect("A");
+        let kq_b = b.phan_tich(uri).expect("B");
+        let da = ds_goi_y(&kq_a, tv_byte(TV_TEXT, "p.x", 2));
+        let db = ds_goi_y(&kq_b, tv_byte(&moi, "p.x", 2));
+        assert!(nhan(&da).contains(&"hien"), "A thấy phương thức A");
+        assert!(nhan(&db).contains(&"hien2"), "B thấy phương thức B");
+        assert!(!nhan(&db).contains(&"hien"), "B không thấy phương thức A");
+        assert_eq!(a.so_cache_thanh_vien(), 1, "cache A");
+        assert_eq!(b.so_cache_thanh_vien(), 1, "cache B");
+        assert!(a.dong(uri).is_some());
+        assert_eq!(a.so_cache_thanh_vien(), 0, "dong A xoá cache A");
+        assert_eq!(b.so_cache_thanh_vien(), 1, "B giữ cache riêng");
     }
 }

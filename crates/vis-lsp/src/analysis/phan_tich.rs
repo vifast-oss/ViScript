@@ -9,6 +9,7 @@
 //! LSP: **0-based**, đơn vị **UTF-16 code unit**, **tab = 1 cột**. Hàm `modules::vi_tri` của CLI là
 //! 1-based/scalar/tab=4 nên **không dùng** ở đây.
 
+use super::thanh_vien::CacheThanhVien;
 use vis_diag::Severity;
 use vis_hir::{HItem, HPat, HStmt, Symbols, TypeTable};
 use vis_syntax::{Diagnostic, Mode, Span};
@@ -74,6 +75,10 @@ pub struct KetQua {
     /// **VD-270**: token ngữ nghĩa toàn tệp (`textDocument/semanticTokens/full`) — 0-based
     /// UTF-16, đã sắp theo nguồn, không chồng lấn.
     pub sem: Vec<super::semantic_tokens::SemTok>,
+    /// **ST-364a (#66)**: URI + tay cầm cache `ThanhVien` do `AnalysisHost` sở hữu. Cho phép
+    /// `ds_goi_y` dùng lại kết quả parse/lower với sentinel mà **không đổi chữ ký** hàm.
+    pub(crate) uri: String,
+    pub(crate) tv_cache: CacheThanhVien,
 }
 
 /// Chữ ký `fn` cho `detail`/hover: `fn add(a: int, b: int) -> int`.
@@ -231,6 +236,10 @@ pub fn phan_tich(text: &str, mode: Mode) -> KetQua {
         inlay,
         kieu,
         sem,
+        // `AnalysisHost::phan_tich` gắn URI thật + tay cầm cache của host. Giá trị đặt ở đây chỉ
+        // để mọi đường gọi `phan_tich` trực tiếp vẫn có cache rỗng hợp lệ.
+        uri: String::new(),
+        tv_cache: CacheThanhVien::default(),
     }
 }
 

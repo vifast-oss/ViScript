@@ -4,7 +4,9 @@
 //! từ constructor hoặc biến có `sym.ty`). Chỉ đọc HIR + `Symbols` + `TypeTable` — **không** suy kiểu
 //! tổng quát, không đoán khi không chắc.
 
-use std::collections::HashSet;
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
 use vis_hir::{HExpr, HItem, HPat, HStmt, Symbols, TypeTable};
 use vis_syntax::Mode;
@@ -24,6 +26,33 @@ pub struct ThanhVien {
     pub truong: Vec<(String, GoiY)>,
     /// `(tên kiểu, gợi ý phương thức)` — kind 2.
     pub phuong: Vec<(String, GoiY)>,
+}
+
+/// Cache `ThanhVien` của `AnalysisHost` (ST-364a / #66).
+///
+/// Khoá `(uri, text, byte)`: cùng một yêu cầu completion sau `.` lặp lại chỉ lookup thay vì
+/// lex/parse/lower lại toàn bộ văn bản. `AnalysisHost::xoa_cache` xoá nội dung khi `didChange`/
+/// `didClose` ⇒ không bao giờ trả gợi ý của văn bản cũ. Mỗi host một `Rc` riêng ⇒ cách ly phiên.
+pub(crate) type CacheThanhVien = Rc<RefCell<HashMap<(String, String, usize), Rc<ThanhVien>>>>;
+
+/// Lấy `ThanhVien` từ cache, hoặc tính rồi lưu. Dùng **interior mutability** để `ds_goi_y`/
+/// `tra_loi_completion` giữ nguyên chữ ký `(&KetQua, usize, …)`.
+pub(crate) fn tu_van_ban_sua_voi_cache(
+    cache: &CacheThanhVien,
+    uri: &str,
+    text: &str,
+    byte: usize,
+) -> Rc<ThanhVien> {
+    let khoa = (uri.to_string(), text.to_string(), byte);
+    {
+        let borrowed = cache.borrow();
+        if let Some(tv) = borrowed.get(&khoa) {
+            return Rc::clone(tv);
+        }
+    }
+    let tv = Rc::new(tu_van_ban_sua(text, byte));
+    cache.borrow_mut().insert(khoa, Rc::clone(&tv));
+    tv
 }
 
 fn ten_pat(pat: &HPat, out: &mut Vec<String>) {
