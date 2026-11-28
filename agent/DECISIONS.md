@@ -4517,3 +4517,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-333c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
 4. `ST-333d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
 5. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-328 · Chốt Sóng 22 (`ST-333a/b/c/d` DONE, HEAD `a60a9858`, gate sạch 3955/3955), đóng `#15` + `#18`, `#53` → không làm — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `a60a9858`, đã push ahead 0; 4 merge: d `43347af2` → c `a243b2f2` → b `1c12d470` → a `a60a9858`, nền `e1b05e03` (VD-327). Gate `/home/ps/vislogs/final-main-st333a-journal-gate.log` **3955 passed / 4 skipped**; diff 100k `lech=0` cho a/b. **0 dòng mã sản phẩm đổi** ở 3 lát repro (journal-only), d doc-only. R8 **39/40**, worktree/nhánh `st333a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-333a` (tip `bb125731`) **`#15` hết hạn** — task `Moi` đã drain qua frame runtime VD-271/VD-258, spawn + gọi thẳng async fn đều check/run/VM 0/0/0 `Some(1)` byte-bằng, 0 `VS0505` oan. `ST-333b` (tip `259739e7`) **`#18` đúng thiết kế** — `Chan` là giá trị VM nội bộ, biên plugin ABI chặn `VS0501` cả kênh lồng list, interp≡VM byte-bằng. `ST-333c` (tip `67fd5814`) **`#53` tái lập nhưng HOLD** — `khai::tach` vẫn nuốt dòng thụt tại `khai.rs:23-30/104-120`, `VS0201` đã chặn đúng hành vi. `ST-333d` (merge `43347af2`) docs-only đính chính HEAD stale `0fb8151a → e1b05e03`.
+2. **Quyết định `#53`**: A0 chọn **"không làm có lý do"** — dọn gốc đụng **94 fixture `.vish`** + **39 `test/cmd`** + 7 ca `vish_indent.rs` + 6 ca `fmt_indent.rs` + nợ #52, blast radius vượt tầm `VD-289`; giữ chặn `VS0201` đã đúng hành vi. Mở nợ riêng nếu muốn dọn gốc sau này. **Không tự refactor hạ tầng chế độ lệnh** trong đợt này.
+3. **Sổ §8 cuối**: **215 = 51 mở / 144 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`54−3=51`; `142+2=144`; `2+1=3`). Các số trước là lịch sử; gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 432 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#15`/`#18` đóng + `#53` không làm + §8 51/144/3, `ACTIVE`/`STATE`/`ROADMAP` HEAD `a60a9858`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd328.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-329 · Mở Sóng 23 (`ST-334a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-328 chốt Sóng 22 (`a60a9858`), gate 3955/3955, sổ 215 = 51/144/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-334a`: repro-first nợ còn mở trong `SO-NO.md` §4 — ca tất định, lane tối thiểu; không tái lập ⇒ docs-only journal, ghi đúng dạng đóng.
+2. `ST-334b`: repro-first nợ khác, lane disjoint với a.
+3. `ST-334c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
+4. `ST-334d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
+5. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
