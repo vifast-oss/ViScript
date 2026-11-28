@@ -4939,3 +4939,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-353c`: docs-only hữu ích (rustdoc `vis-parse`/`vis-syntax`/`vis-conformance`), 0 dep, cấm `#![allow]`.
 4. `ST-353d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
 5. `#9`/`#23`/`#57` GIỮ mở (VD-332…VD-366). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-368 · Chốt Sóng 42 (`ST-353a/b/c/d` DONE, HEAD `7dc282d3`, gate sạch 3965/3965), đóng `#107`; `#99` GIỮ MỞ — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `7dc282d3`, đã push ahead 0; 4 merge: d `cba5a09b` → c `ceb83983` → a `baac6df9` → b `7dc282d3`, nền `3eaf8343` (VD-367). Gate `/home/ps/vislogs/final-main-st353b-journal-gate.log` **3965 passed / 4 skipped**. **0 dòng mã sản phẩm đổi** ở 4 lát (journal + docs). R8 **39/40**, worktree/nhánh `st353a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-353a` (tip `13cea072`) — repro #99 **4/4 ca**: một module VM/interp cùng `util.vis:3:5` đúng, **hai module trùng byte-span ⇒ VM báo `main.vis:4:5` sai, interp đúng**; `Span` bytecode không có `file` (VBC1=53 cố ý). **A0 quyết: `#99` GIỮ MỞ** — đây là gap thật (VM≠interp), muốn sửa triệt để phải bump format VBC1 (sửa `format::Span`, encode/decode/verify, re-pin cache, golden) ⇒ task riêng, không tự làm. Ghi bằng chứng vào `SO-NO.md` dòng #99. `ST-353b` (tip `b2754654`) **`#107` đóng kèm caveat** — `test/sem` 525 ca/23 nhóm 5 harness một tầng + `vistest::gom`; ca đa tệp có coverage riêng (`test/modules/**`, `cli_it/span_tep.rs`, `audit_span.rs`); đưa vào `test/sem` là đổi định dạng ⇒ blast radius, cần task riêng. `ST-353c` (tip `2c63aa8e`) docs-only — 3 crate `vis-syntax`/`vis-conformance`/`vis-core` đã sạch. `ST-353d` (merge `cba5a09b`) docs-only đính chính HEAD stale `c2e62b26 → 3eaf8343`.
+2. **Sổ §8 cuối**: **215 = 18 mở / 177 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`19−1=18`, `176+1=177`). `#9`/`#23`/`#57`/`#99` GIỮ MỞ. Các số trước là lịch sử; gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 512 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#107` đóng + `#99` giữ mở kèm bằng chứng + §8 18/177, `ACTIVE`/`STATE`/`ROADMAP` HEAD `7dc282d3`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd368.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-369 · Mở Sóng 43 (`ST-354a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-368 chốt Sóng 42 (`7dc282d3`), gate 3965/3965, sổ 215 = 18/177/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-354a`: repro-first `#66` (completion sau `.` parse/lower lại mỗi lần) hoặc `#81` (cache LSP global) — ca tối thiểu, lane tối thiểu; nếu đúng thiết kế/hết hạn ⇒ docs-only journal; nếu gap ⇒ giữ nợ, KHÔNG tự đổi LSP/VM.
+2. `ST-354b`: repro-first `#117` (`@1.2.3` = ghim) hoặc `#55` (bộ sinh fuzz) — lane disjoint với a.
+3. `ST-354c`: docs-only hữu ích (rustdoc `vis-hir`/`vis-types`/`vis-interp`), 0 dep, cấm `#![allow]`.
+4. `ST-354d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
+5. `#9`/`#23`/`#57`/`#99` GIỮ mở (VD-332…VD-368). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
