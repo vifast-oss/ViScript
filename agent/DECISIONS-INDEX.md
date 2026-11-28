@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-331`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-333`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **320** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **322** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -334,3 +334,5 @@
 | VD-329 | Mở Sóng 23 (ST-334a/b/c/d) — A0, 2026-11-28 | đã chốt | 4533 |
 | VD-330 | Chốt Sóng 23 (ST-334a/b/c/d DONE, HEAD f776c89b, gate 3955/3955), đóng #6, giữ #9/#57 mở (gap thật), sổ 50/145/3 | đã chốt | 4544 |
 | VD-331 | Mở Sóng 24 (ST-335a/b/c/d) — fix parity #9 sort_by — A0, 2026-11-28 | đã chốt | 4555 |
+| VD-332 | Chốt Sóng 24 (ST-335a/b/c/d DONE, HEAD f9596953, gate 3956/3956), FIX #9 sort_by arity, giữ #9/#57 mở, sổ 50/145/3 | đã chốt | 4566 |
+| VD-333 | Mở Sóng 25 (ST-336a/b/c/d) — A0, 2026-11-28 | đã chốt | 4576 |
