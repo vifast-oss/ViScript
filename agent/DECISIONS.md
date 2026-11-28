@@ -5023,3 +5023,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-357c`: docs-only hữu ích (rustdoc `vis-runtime`/`vis-loader`/`vis-plugin-host` — đã kiểm nhiều lần, nếu sạch thì journal), 0 dep, cấm `#![allow]`.
 4. `ST-357d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
 5. `#9`/`#23`/`#57`/`#66`/`#99` GIỮ mở (VD-332…VD-374). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-376 · Chốt Sóng 46 (`ST-357a/b/c/d` DONE, HEAD `3334304f`, gate sạch 3965/3965), đóng `#100` + `#102`; `#23` GIỮ MỞ — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `3334304f`, đã push ahead 0; 4 merge: d `caca8cb1` → c `1765841d` → a `0a1a8107` → b `3334304f`, nền `c612a06f` (VD-375). Gate `/home/ps/vislogs/final-main-st357b-journal-gate.log` **3965 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st357a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-357a` (tip `160b6ae6`) **`#100`/`#102` đóng kèm caveat** — `parse/mod.rs` 1452→69 (ST-318f tách 7 module), `main.rs` 591→214, `run_run` 830 dòng nằm `run_cmd.rs` 872, `cache::khoa_multi` vẫn live; 0 tệp >1500 R1. `ST-357b` (tip `7037e3b5`) — repro #23 **gap thật, GIỮ MỞ**: 4/5 vế đã có nhưng `std.net.connect(host, port, timeout)` đầy đủ trap `VS0501` exit 101 trên cả interp lẫn VM; ST-321c/d chỉ test-only/cfg-only; A0 quyết riêng. `ST-357c` (tip `a8e2432b`) docs-only — 3 crate `vis-runtime`/`vis-loader`/`vis-plugin-host` đã sạch. `ST-357d` (merge `caca8cb1`) docs-only đính chính HEAD stale `e67943e1 → c612a06f`.
+2. **Sổ §8 cuối**: **215 = 11 mở / 184 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`13−2=11`, `182+2=184`). `#9`/`#23`/`#57`/`#66`/`#99` GIỮ MỞ. Các số trước là lịch sử (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 528 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#100`/`#102` đóng + §8 11/184, `ACTIVE`/`STATE`/`ROADMAP` HEAD `3334304f`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd376.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-377 · Mở Sóng 47 (`ST-358a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-376 chốt Sóng 46 (`3334304f`), gate 3965/3965, sổ 215 = 11/184/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-358a`: repro-first nợ mở còn lại (`#101` ≤1000, `#154` tầng kiểu Option/Result) — ca tối thiểu; nếu hết hạn/đúng thiết kế ⇒ docs-only journal; nếu gap ⇒ giữ nợ, KHÔNG tự đổi SPEC kiểu.
+2. `ST-358b`: repro-first `#77` (soak chưa đủ 30 phút + phụ thuộc PATH) — VD-289 KHÔNG soak dài; chỉ audit script/bằng chứng có sẵn, KHÔNG chạy soak; nếu hết hạn ⇒ đóng kèm caveat, nếu gap ⇒ giữ nợ.
+3. `ST-358c`: docs-only hữu ích (rustdoc `vis-conformance`/`vis-syntax`/`vis-diag`), 0 dep, cấm `#![allow]`.
+4. `ST-358d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
+5. `#9`/`#23`/`#57`/`#66`/`#99` GIỮ mở (VD-332…VD-376). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
