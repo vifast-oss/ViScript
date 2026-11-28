@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-381`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-383`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **370** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **372** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -384,3 +384,5 @@
 | VD-379 | Mở Sóng 48 (ST-359a/b/c/d) — A0, 2026-11-28 | đã chốt | 5059 |
 | VD-380 | Chốt Sóng 48 (ST-359a/b/c/d DONE, HEAD f585c8e1, gate 3965/3965), đóng #154, #9 GIỮ MỞ, sổ 8/187/3 | đã chốt | 5070 |
 | VD-381 | Mở Sóng 49 (ST-360a/b/c/d) — A0, 2026-11-28 | đã chốt | 5080 |
+| VD-382 | Chốt Sóng 49 (ST-360a/b/c/d DONE, HEAD 2926050c, gate 3965/3965), không đóng nợ, sổ 8/187/3 | đã chốt | 5091 |
+| VD-383 | Mở Sóng 50 (ST-361a/b/c/d) — A0, 2026-11-29 | đã chốt | 5101 |

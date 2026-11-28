@@ -5086,3 +5086,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-360c`: docs-only hữu ích (rustdoc `vis-cli`/`vis-fmt`/`vis-loader`), 0 dep, cấm `#![allow]`.
 4. `ST-360d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
 5. `#9`/`#23`/`#57`/`#66`/`#99` GIỮ mở (VD-332…VD-380). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-382 · Chốt Sóng 49 (`ST-360a/b/c/d` DONE, HEAD `2926050c`, gate sạch 3965/3965), không đóng nợ — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `2926050c`, đã push ahead 0; 4 merge: d `6a531fa4` → c `aca192a1` → a `f1679799` → b `2926050c`, nền `1bdecfc4` (VD-381). Gate `/home/ps/vislogs/final-main-st360b-journal-gate.log` **3965 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st360a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4 (chỉ cập nhật bằng chứng, KHÔNG đóng nợ)**: `ST-360a` (tip `edb13776`) xác minh #66 **vẫn gap thật** — log ST-354a sha khớp, DOT median 63,502 ms vs cache `KetQua` 0,925 ms = 68,64×, scaling tuyến tính, mã `tu_van_ban_sua` vẫn thuần; giữ mở, A0 quyết riêng. `ST-360b` (tip `be058a99`) xác minh #57 **vẫn gap thật** — `VS0208` 1/1/1 dù `.vbc` cache hit, strace 2× mở nguồn trước cache, không có fix từ VD-374; giữ mở. `ST-360c` (tip `b7bb657d`) docs-only — 3 crate `vis-cli`/`vis-fmt`/`vis-loader` đã sạch. `ST-360d` (merge `6a531fa4`) docs-only đính chính HEAD stale `f585c8e1 → 1bdecfc4`.
+2. **Sổ §8 giữ nguyên**: **215 = 8 mở / 187 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (không nợ nào đóng ở Sóng này). `#9`/`#23`/`#57`/`#66`/`#99` GIỮ MỞ. Các số trước là lịch sử (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 540 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `2926050c`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd382.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-383 · Mở Sóng 50 (`ST-361a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-382 chốt Sóng 49 (`2926050c`), gate 3965/3965, sổ 215 = 8/187/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-361a`: repro-first nợ mở chưa từng repro ở các sóng gần đây — ca tối thiểu, lane tối thiểu; nếu hết hạn/đúng thiết kế ⇒ docs-only journal, A0 đóng; nếu gap ⇒ giữ nợ, KHÔNG tự đổi mã.
+2. `ST-361b`: repro-first bằng chứng VS3/correctness còn mở, lane disjoint với a; KHÔNG tự đổi SPEC/runtime nếu gap.
+3. `ST-361c`: docs-only hữu ích (rustdoc crate chưa kiểm gần đây), 0 dep, cấm `#![allow]`.
+4. `ST-361d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
+5. `#9`/`#23`/`#57`/`#66`/`#99` GIỮ mở (VD-332…VD-382). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
