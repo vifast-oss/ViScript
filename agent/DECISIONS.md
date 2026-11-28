@@ -4388,3 +4388,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-327c`: rustdoc crate khác `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` exit 0 (sửa link/code span, cấm `#![allow]`).
 4. `ST-327d`: test/tooling hoặc docs-only có bằng chứng log lặp lại được.
 5. R8 39/40 (không `.rs` cấp 1 mới), R1 cứng ≤1500; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM.
+
+
+### VD-316 · Chốt Sóng 16 (`ST-327a/b/c/d` DONE, HEAD `a9c12470`, gate sạch 3955/3955), đóng `#24` + `#29` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `a9c12470`, đã push ahead 0, worktree chỉ main; 4 merge: c `bc7ba419` → b `93a2a9b4` → d `466d51d4` → a `a9c12470`, nền `52579a63` (VD-315). Gate cuối `/home/ps/vislogs/final-main-st327a-gate.log` **3955 passed / 4 skipped**; diff 100k `/home/ps/vislogs/final-main-st327a-diff.log` **`lech=0`** (a/d/b), clippy 0; doc 5 crate rc 0. R8 **39/40**, 0 binary cấp 1 mới.
+
+1. **Phê chuẩn DONE 4/4**: `ST-327a` (tip `1ec020ed`) R1 `stdlib/sqlite/schema.rs` **853 → 16**, tách 4 module (258/244/97/241), churn 2, move byte-identical, API_STD 167/VBC1/cache không đổi, diff `lech=0`. `ST-327b` (merge `93a2a9b4`) **`#29` không tái lập** — 7 ca parse/lex lỗi + đối chứng: tyck skip có thật (`Nap::tham` return ngay), journal-only, diff `lech=0`. `ST-327c` (merge `bc7ba419`) sửa **17 link rustdoc** 5 crate (`vis-pkg`/`vis-loader`/`vis-cli`/`vis-conformance`/`vis-host-native`), doc -D warnings 101→0, không `#![allow]`. `ST-327d` (merge `466d51d4`) **đóng `#24`** — trước check 0/run 101 `VS0501`; sau `VS0301` tĩnh 1:7, check exit1/run exit2 byte-bằng interp≡VM; 3 tệp mã + test `net_pkg_it/http.rs`, diff `lech=0`.
+2. **Đóng nợ**: **`#24`** ở `ST-327d` (dạng triệu chứng hết hạn — KHÔNG tuyên bố đã hạ tính năng), **`#29`** ở `ST-327b` (không tái lập). Sổ §8 cuối **215 = 71 mở / 125 đóng / 16 VS3 / 2 không làm / 1 điều hướng** (`73−2=71`, `123+2=125`). Các số trước là lịch sử; gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+3. **Caveat ghi rõ**: `#24` — cờ `kiem_tra_use_std` chỉ bật CLI (`check`/`run`), giữ bất biến VD-44 #1 cho `lower()` thư viện; literal `std.http.get(...)` vẫn `VS0501` ⇒ nợ riêng nếu cần. `#29` — ca E (lỗi parse ở module phụ) là lỗi kiểu thật, giữ nguyên; nợ gốc vốn ở nhánh LSP, lát này chỉ repro `check`/`--json`, chưa repro LSP ⇒ mở nợ riêng nếu cần.
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag** `v0.6.0`/`v1.0.0-rc1`, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 408 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#24`/`#29` đóng + §8 71/125, `ACTIVE`/`STATE`/`ROADMAP` HEAD `a9c12470`/gate 3955, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd316.md`. Commit `[ST-00]` riêng (VD-279), 0 tệp `crates/`.
+
+
+### VD-317 · Mở Sóng 17 (`ST-328a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-316 chốt Sóng 16 (`a9c12470`), gate 3955/3955, sổ 215 = 71/125. VD-289 tiếp diễn, không soak/fuzz/tag. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-328a`: R1 headroom ứng viên đo churn trước (ngưỡng >15 ⇒ DỪNG); ưu tiên file >900 chưa tách.
+2. `ST-328b`: repro-first nợ còn mở trong `SO-NO.md` §4 (ca tất định, lane tối thiểu; không repro ⇒ docs-only).
+3. `ST-328c`: rustdoc crate chưa kiểm `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` exit 0 (code span/`crate::`, cấm `#![allow]`).
+4. `ST-328d`: test/tooling hoặc docs-only có bằng chứng log lặp lại được.
+5. R8 39/40 (không `.rs` cấp 1 mới), R1 cứng ≤1500; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM.
