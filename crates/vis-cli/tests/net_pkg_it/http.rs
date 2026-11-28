@@ -226,6 +226,82 @@ fn http_gioi_han() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+// ===== ST-345a (VD-351, #25): cap header 64 KiB — dấu kết có thể nằm sau 64 KiB =====
+
+/// Dựng phản hồi có **khối header đúng `tong` byte** (không gồm `\r\n\r\n`), body `hi`.
+/// `tong` là vị trí `tim_header` trả về ⇒ test sát biên `MAX_HEADER` không phụ thuộc độ dài chuỗi.
+/// HTTP/2 đã chặn đúng ở `h2_core.rs:105` (test `h2_header_sat_cap_va_vuot`); ở đây khoá parity
+/// interp ≡ VM cho HTTP/1.1.
+fn dap_ung_header_co_dung(tong: usize) -> Vec<u8> {
+    let base = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nX-Big: ";
+    let pad = tong.checked_sub(base.len()).expect("header quá ngắn");
+    let mut r = Vec::with_capacity(tong + 6);
+    r.extend_from_slice(base);
+    r.extend(std::iter::repeat_n(b'a', pad));
+    r.extend_from_slice(b"\r\n\r\nhi");
+    debug_assert_eq!(r.windows(4).position(|w| w == b"\r\n\r\n"), Some(tong));
+    r
+}
+
+/// **ST-345a**: header 65 537 / 70 000 byte phải bị chặn dù dấu `\r\n\r\n` nằm ở lần đọc thứ 5
+/// (read 16 KiB ⇒ sau 4 lần `du.len()` đúng 65 536, nhánh `> MAX_HEADER` cũ không chạm).
+/// Header đúng 64 KiB và 60 000 byte vẫn trả body `hi`. `ca()` so interp ≡ VM byte-bằng.
+#[test]
+fn http_header_cap_64kib() {
+    let _k = kho();
+    let d = tam("header-cap");
+    for (tag, tong, vuot) in [
+        ("duoi", 60_000, false),
+        ("sat", 64 * 1024, false),
+        ("vuot-1", 64 * 1024 + 1, true),
+        ("vuot-70000", 70_000, true),
+    ] {
+        let (addr, _log) = server(dap_ung_header_co_dung(tong), 2, 0);
+        let (code, out, err) = ca(&d, tag, &chuong_trinh(&format!("http://{addr}/x")));
+        assert_eq!(code, 0, "{tag}: stderr: {err}");
+        if vuot {
+            assert!(
+                out.contains("header quá lớn") && out.contains("65536"),
+                "{tag}: phải báo cap header 64 KiB, stdout: {out:?}"
+            );
+        } else {
+            assert_eq!(out, "hi\n", "{tag}: header hợp lệ vẫn trả body: {out:?}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-345a**: đường `HEAD` (sync `head_mot`) cùng cap — header vượt 64 KiB phải `Err`, header
+/// đúng cap vẫn trả `200`; không đọc thân giả. `ca()` so interp ≡ VM byte-bằng.
+#[test]
+fn http_head_header_cap_64kib() {
+    let _k = kho();
+    let d = tam("head-header-cap");
+    for (tag, tong, vuot) in [("sat", 64 * 1024, false), ("vuot-1", 64 * 1024 + 1, true)] {
+        let (addr, _log) = server(dap_ung_header_co_dung(tong), 2, 0);
+        let src = format!(
+            "use std.http\n\
+             match http.head(\"http://{addr}/x\"):\n\
+             \x20   Ok(m): print(m[\"status\"])\n\
+             \x20   Err(e): print(e)\n"
+        );
+        let (code, out, err) = ca(&d, &format!("head-{tag}"), &src);
+        assert_eq!(code, 0, "{tag}: stderr: {err}");
+        if vuot {
+            assert!(
+                out.contains("header quá lớn") && out.contains("65536"),
+                "{tag}: HEAD phải báo cap header 64 KiB, stdout: {out:?}"
+            );
+        } else {
+            assert_eq!(
+                out, "200\n",
+                "{tag}: HEAD header hợp lệ vẫn trả 200: {out:?}"
+            );
+        }
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 /// Ca 6 — sai kiểu `http.get(42)` ⇒ **`VS0412` tĩnh**; thiếu `use std.http` ⇒ **`VS0301` tĩnh**
 /// (**ST-327d/#24**): `vis check` TAP + exit 1, `vis run` (cả `--vm --no-cache`) exit 2, cùng mã.
 /// Trước ST-327d: `check` exit 0 (permissive), `run` trap `VS0501` exit 101.
