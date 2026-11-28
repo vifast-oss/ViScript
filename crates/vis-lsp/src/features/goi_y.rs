@@ -227,7 +227,9 @@ fn thanh_vien_cua(tv: &ThanhVien, kieu: &str) -> Vec<GoiY> {
 fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
     let expr = nhan_sau_cham(&kq.text, byte)?;
     // `p.` một mình là cú pháp dở ⇒ HIR gốc có thể rỗng; phân tích lại với sentinel.
-    let tv = super::thanh_vien::tu_van_ban_sua(&kq.text, byte);
+    // **ST-364a (#66)**: cache theo `(uri, text, byte)` trong `AnalysisHost` — cùng một vị trí
+    // lặp lại không lex/parse/lower lại toàn bộ tệp (interior mutability ⇒ giữ nguyên chữ ký).
+    let tv = super::thanh_vien::tu_van_ban_sua_voi_cache(&kq.tv_cache, &kq.uri, &kq.text, byte);
     let kieu = kieu_receiver(&tv, &expr)?;
     let mut ds = thanh_vien_cua(&tv, &kieu);
     if ds.is_empty() {
