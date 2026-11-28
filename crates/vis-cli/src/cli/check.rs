@@ -16,7 +16,7 @@ fn usage_check() -> ExitCode {
 }
 
 /// Kết quả kiểm **một** tệp: `Ok(())` sạch, `Err(<mã> <dòng>:<cột> <thông điệp>)` hoặc
-/// `Err(không đọc được: …)`. Chỉ trả **một** chẩn đoán (lọc tầng như [`chon_chan_doan`]).
+/// `Err(không đọc được: …)`. Chỉ trả **một** chẩn đoán (lọc tầng như `dong_chan_doan`).
 /// Chẩn đoán của `vis check` cho một tệp (ST-25: có thể đến từ tệp **phụ**).
 struct ChanDoanCheck {
     ma: &'static str,
