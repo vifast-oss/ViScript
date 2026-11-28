@@ -4855,3 +4855,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-349c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại), 0 dep, cấm `#![allow]`.
 4. `ST-349d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
 5. `#9`/`#23`/`#57` GIỮ mở (VD-332/334/338/340/342/344/346/348/350/352/354/356/358). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-360 · Chốt Sóng 38 (`ST-349a/b/c/d` DONE, HEAD `ac253fa1`, gate sạch 3965/3965), đóng `#67` + `#82` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `ac253fa1`, đã push ahead 0; 4 merge: d `1ac3fce2` → c `4f45cff5` → b `f975c55d` → a `ac253fa1`, nền `33fe0306` (VD-359). Gate `/home/ps/vislogs/final-main-st349a-journal-gate.log` **3965 passed / 4 skipped**. **0 dòng mã sản phẩm đổi** ở 4 lát (journal + docs). R8 **39/40**, worktree/nhánh `st349a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-349a` (tip `e5206bfa`) **`#67` đúng thiết kế/hết hạn kèm caveat** — hover chủ động bỏ `self: {error}`, VD-270 suy kiểu thật `self` (typeDefinition trúng `Hop`); caveat hover thẳng token `self` vẫn `từ khoá: self`, `signatureHelp` method `null` thiết kế, completion receiver generic user-defined là nợ `#65`. `ST-349b` (tip `c1cb5788`) **`#82` hết hạn/đúng thiết kế kèm caveat** — ST-129/VD-125 resolver+lock v2, ST-288/#142 soft-pin, VD-271 registry `dir|http|https` + `pkg gc`; deps **có** cập nhật, blob cũ không tự GC đúng thiết kế (phải gọi `vis pkg gc`). `ST-349c` (tip `c575cf24`) docs-only — 3 crate `vis-cli`/`vis-http`/`vis-plugin-host` đã sạch. `ST-349d` (merge `1ac3fce2`) docs-only đính chính HEAD stale `c7e66a9f → 33fe0306`.
+2. **Sổ §8 cuối**: **215 = 26 mở / 169 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`28−2=26`, `167+2=169`). `#9`/`#23`/`#57` GIỮ MỞ. Các số trước là lịch sử; gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 496 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#67`/`#82` đóng + §8 26/169, `ACTIVE`/`STATE`/`ROADMAP` HEAD `ac253fa1`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd360.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-361 · Mở Sóng 39 (`ST-350a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-360 chốt Sóng 38 (`ac253fa1`), gate 3965/3965, sổ 215 = 26/169/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-350a`: repro-first nợ còn mở trong `SO-NO.md` §4 — ca tất định, lane tối thiểu; không tái lập ⇒ docs-only journal, ghi đúng dạng đóng.
+2. `ST-350b`: repro-first nợ khác, lane disjoint với a.
+3. `ST-350c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại), 0 dep, cấm `#![allow]`.
+4. `ST-350d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
+5. `#9`/`#23`/`#57` GIỮ mở (VD-332/334/338/340/342/344/346/348/350/352/354/356/358/360). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
