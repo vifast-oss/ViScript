@@ -1,10 +1,12 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Thiết kế: cache `ThanhVien` trong `AnalysisHost` cho fix `#66`
 
-> **Trạng thái: ĐỀ XUẤT (docs-only).** Tài liệu này mô tả thiết kế, **không** chứa mã sản phẩm.
-> Mã do `ST-364a` thực hiện ở lane khác (`crates/vis-lsp/**`); `ST-364c` **không** đụng `crates/`,
-> không merge/push/tag. Nguồn sự thật: `agent/DECISIONS.md` **VD-389** (dòng 5164–5172),
-> `agent/QUEUE.md` dòng 2426–2429, và các log bằng chứng nêu dưới đây.
+> **Trạng thái: ĐÃ FIX (ST-364a / VD-390).** Thiết kế dưới đây đã được hiện thực và merge vào
+> `main` tại `6450bb33`; tài liệu này vẫn là **docs-only**, **không** chứa mã sản phẩm.
+> Mã do `ST-364a` thực hiện ở lane khác (`crates/vis-lsp/**`); `ST-365c` **không** đụng `crates/`,
+> không merge/push/tag. Nguồn sự thật: `agent/DECISIONS.md` **VD-389** (dòng 5164–5172) và
+> **VD-390** (dòng 5175–5184: chốt Sóng 53, HEAD `6450bb33`, gate **3969/3969**, đóng `#66` bằng
+> FIX THẬT), `agent/QUEUE.md`, và các log bằng chứng nêu dưới đây. Phần caveat (§4) giữ nguyên.
 
 ## 1. Vấn đề
 
@@ -47,7 +49,32 @@ dòng: 11 → 161 → 611 → 1211 dòng cho 1,224 → 12,105 → 43,760 → 83,
 không đổi.
 
 Trạng thái nợ: `#66` **GIỮ MỞ** qua VD-370/372/376/378/380/382/386; VD-389 chuyển từ repro
-sang **tài trợ sửa thật** (Sóng 53, chế độ Phát triển Kiến trúc VD-289).
+sang **tài trợ sửa thật** (Sóng 53, chế độ Phát triển Kiến trúc VD-289). **VD-390 đã đóng `#66`
+bằng FIX THẬT** — số đo sau fix ở §1.2.
+
+### 1.2 Số đo thực sau fix (ST-364a, VD-390)
+
+| Ca | Trước fix — baseline `f48930ce` | Sau fix trên branch (`f48930ce` + fix) | Sau fix trên cây gộp (`main` `6450bb33`) |
+|---|---|---|---|
+| `DOT` median | **15,480 ms** | **0,384 ms** | **0,470 ms** |
+| `PLAIN` median | 0,278 ms | **0,239 ms** | 0,366 ms |
+| Tỷ lệ `DOT`/`PLAIN` | **55,73×** | 1,61× | **1,28×** |
+
+**Số chốt**: DOT median **15,48 → 0,384 ms (branch) / 0,470 ms (cây gộp)**; PLAIN **0,239 ms**;
+ratio **55,73 → 1,28**. Kết quả `['hien', 'ten', 'x']` / `['panic', 'print', 'pub']` và
+`all_equal_result=True` không đổi ở mọi ca ⇒ fix hiệu năng, **không đổi ngữ nghĩa**. Mục tiêu §2
+(đưa DOT về xấp xỉ mức `PLAIN`) đã đạt: 0,384/0,470 ms so với 0,239/0,366 ms.
+
+- Baseline trước fix: `/home/ps/vislogs/st364a-baseline-66.log` (sha256
+  `f34fce38c2e792b460c33000cdbdb9ec4aab4d25c530d28d5fe21e17db14f3f3`).
+- Sau fix trên branch: `/home/ps/vislogs/st364a-after-66.log` (sha256
+  `dd7498052ceae62f471ad3767a0a30a4353b0dca19e78bda411a96532ebbc7dc`).
+- Sau fix trên cây gộp (log chốt): `/home/ps/vislogs/final-main-st364a-after-66.log` (sha256 hiện
+  tại `daa57d22bdd1a548de462657c7577e88a14a4aed84b5dcb655903993b49d5f33`).
+- **Merge** `6450bb33`. Gate cuối `/home/ps/vislogs/final-main-st364a-fix-gate.log`:
+  **3969 passed / 4 skipped** (baseline mới theo VD-390; cũ 3965). **vis-diff 100k được miễn** vì
+  fix chỉ đụng `crates/vis-lsp/**`, không compiler/runtime/VM (VD-289); ca `vis-vm::diff_100k`
+  trong gate vẫn chạy và PASS. R8: 39/40 tệp `.rs` cấp 1, **0** `#![allow]`, **0** API công khai đổi.
 
 ## 2. Mục tiêu và bất biến
 
@@ -60,7 +87,13 @@ sang **tài trợ sửa thật** (Sóng 53, chế độ Phát triển Kiến tr�
 5. Invalidate đúng trên `didChange`/`didClose`; không tạo tệp `.rs` cấp 1 mới (R8); không thêm
    `#![allow(...)]`; blast radius chỉ `crates/vis-lsp/**`.
 
-## 3. Thiết kế đề xuất
+## 3. Thiết kế (đã hiện thực bởi ST-364a)
+
+> Phần này giữ nguyên bản đề xuất làm bằng chứng thiết kế. Cách hiện thực cuối cùng (VD-390 §1):
+> `analysis/thanh_vien.rs` định nghĩa `CacheThanhVien = Rc<RefCell<HashMap<(uri, text, byte), Rc<ThanhVien>>>>`
+> với `tu_van_ban_sua_voi_cache`; `analysis/host.rs` để host sở hữu cache và clear trong
+> `xoa_cache()`; `analysis/phan_tich.rs` thêm 2 field `pub(crate)`; `features/goi_y.rs` gọi hàm cache.
+> Đúng nguyên tắc §3.1/§3.2: interior mutability ⇒ **không đổi chữ ký public**.
 
 ### 3.1 Cấu trúc
 
@@ -135,7 +168,7 @@ pub struct AnalysisHost {
 | 7 | **Blast radius** | Chạm duy nhất `crates/vis-lsp/**`; nếu lan sang compiler/runtime/VM ⇒ **DỪNG HOLD**, journal giữ nợ (VD-389 §1) |
 | 8 | **Lợi ích thực tế** | Client thường chỉ gửi một completion mỗi lần gõ ⇒ 68,64× là kịch bản lặp cùng vị trí; vẫn đo log trước/sau + sha256 để A0 đánh giá, không hứa quá mức |
 
-## 5. Kiểm chứng dự kiến (do ST-364a chạy)
+## 5. Kiểm chứng (ST-364a đã chạy; VD-390 chốt)
 
 - **hit**: hai completion cùng `(uri, text, byte)` ⇒ chỉ lex/parse/lower một lần (đếm bằng
   instrumentation hoặc đo thời gian); hai kết quả `GoiY` bằng nhau từng phần.
@@ -143,15 +176,20 @@ pub struct AnalysisHost {
 - **invalidate**: sau `didChange` và `didClose` ⇒ `tv_cache` rỗng; không lấy entry cũ.
 - **isolation**: hai `AnalysisHost` có overlay khác nhau cho cùng `util.vis` (mô phỏng test
   `hai_host_khong_ro_overlay_va_cache` hiện có) ⇒ mỗi host chỉ thấy item của mình.
-- **R8**: số tệp `.rs` cấp 1 không tăng; `./vis-dev gate --fast` 3965/3965; `vis-diff` được miễn
-  vì dự kiến chỉ đụng `vis-lsp` (VD-289).
-- **Đo lường**: log completion trước/sau kèm `sha256sum`, ghi vào `agent/JOURNAL/` theo `R7`.
+- **R8**: số tệp `.rs` cấp 1 không tăng (39/40); gate cuối **3969 passed / 4 skipped**
+  (`/home/ps/vislogs/final-main-st364a-fix-gate.log`, baseline mới VD-390); `vis-diff` 100k **được
+  miễn** vì chỉ đụng `vis-lsp` (VD-289) — ca `vis-vm::diff_100k` trong gate vẫn PASS.
+- **Đo lường**: log completion trước/sau kèm `sha256sum`, ghi vào `agent/JOURNAL/` theo `R7` —
+  đã hoàn tất, số thực ở §1.2.
 
 ## 6. Trách nhiệm và phạm vi
 
-- `ST-364a`: hiện thực mã + test + đo lường (lane `crates/vis-lsp/**`).
-- `ST-364b`: audit rustdoc (docs-only, lane disjoint).
-- `ST-364c` (**tài liệu này**): mô tả đề xuất + caveat; **0** dòng mã, **0** test, **0** dep.
-- Agent 0 chốt riêng `[ST-00]`; **không** tự đóng nợ `#66` trong `SO-NO.md`, không đổi
-  `DECISIONS.md`/`QUEUE.md`/`SPEC.md`, không merge/push/tag. Worktree/nhánh dọn theo VD-288
-  sau khi A0 merge.
+- `ST-364a`: hiện thực mã + test + đo lường (lane `crates/vis-lsp/**`) — **DONE**, merge `6450bb33`.
+- `ST-364b`: audit rustdoc (docs-only, lane disjoint) — **DONE**.
+- `ST-364c` (**bản gốc của tài liệu này**): mô tả đề xuất + caveat — **DONE** (Sóng 53).
+- `ST-365c` (**cập nhật hiện tại**): đổi status sang **ĐÃ FIX**, ghi số đo thực (§1.2), ghi rõ merge
+  `6450bb33` / gate 3969/3969 / vis-diff miễn; **0** dòng mã, **0** test, **0** dep, **không** đụng
+  `crates/` (lane docs-only, disjoint với a/b), không merge/push/tag.
+- Agent 0 đã chốt riêng `[ST-00]` (**VD-390**) và đóng nợ `#66` trong `SO-NO.md`; bản cập nhật này
+  **không** đổi `DECISIONS.md`/`QUEUE.md`/`SPEC.md`/`SO-NO.md`, không merge/push/tag. Worktree/nhánh
+  dọn theo VD-288 sau khi A0 merge.
