@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-353`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-355`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **342** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **344** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -356,3 +356,5 @@
 | VD-351 | Mở Sóng 34 (ST-345a/b/c/d) — FIX gap header cap #25 + LSP receiver #65 — A0, 2026-11-28 | đã chốt | 4765 |
 | VD-352 | Chốt Sóng 34 (ST-345a/b/c/d DONE, HEAD d48abafc, gate 3963/3963), 2 FIX thật #25 header cap + #65 LSP receiver, sổ 34/161/3 | đã chốt | 4776 |
 | VD-353 | Mở Sóng 35 (ST-346a/b/c/d) — A0, 2026-11-28 | đã chốt | 4786 |
+| VD-354 | Chốt Sóng 35 (ST-346a/b/c/d DONE, HEAD fbe9f907, gate 3965/3965), đóng #85/#87, sổ 32/163/3, đính chính gate 3965 | đã chốt | 4797 |
+| VD-355 | Mở Sóng 36 (ST-347a/b/c/d) — A0, 2026-11-28 | đã chốt | 4807 |
