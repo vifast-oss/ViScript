@@ -4645,3 +4645,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-339c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
 4. `ST-339d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
 5. `#9`/`#57` GIỮ mở (VD-332/334/336/338). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-340 · Chốt Sóng 28 (`ST-339a/b/c/d` DONE, HEAD `94e3e6f4`, gate sạch 3956/3956), đóng `#59` + `#61` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `94e3e6f4`, đã push ahead 0; 4 merge: d `deeb15fe` → c `a5d7f5dc` → a `5b574b02` → b `94e3e6f4`, nền `8b536174` (VD-339). Gate `/home/ps/vislogs/final-main-st339b-journal-gate.log` **3956 passed / 4 skipped**. **0 dòng mã sản phẩm đổi** ở cả 4 lát (journal + docs). R8 **39/40**, worktree/nhánh `st339a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-339a` (tip `62af2ff6`) **`#59` đúng thiết kế/hết hạn** — 2 lệnh ngoài chạy tuần tự ~1.03s cả interp/VM, `&` nền bị `VS0605`, SPEC §642 async một luồng logic, VD-123 điều độ song sang #12. `ST-339b` (tip `b002241e`) **`#61` đúng thiết kế** — `vis test` mặc định `--no-cache`, 4/4 exit 0, `SO_TEP_CACHE=0` chứng minh hiệu lực, không có cờ cache ấm. `ST-339c` (tip `750afa82`) docs-only — 3 crate `vis-syntax`/`vis-diag`/`vis-core` đã sạch, `cargo doc -D warnings` rc 0 trước/sau `cargo clean -p`. `ST-339d` (merge `deeb15fe`) docs-only đính chính HEAD stale `ce632ad2 → 8b536174`.
+2. **Sổ §8 cuối**: **215 = 43 mở / 152 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`45−2=43`, `150+2=152`). `#9`/`#57` GIỮ MỞ. Các số trước là lịch sử; gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 456 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#59`/`#61` đóng + §8 43/152, `ACTIVE`/`STATE`/`ROADMAP` HEAD `94e3e6f4`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd340.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-341 · Mở Sóng 29 (`ST-340a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-340 chốt Sóng 28 (`94e3e6f4`), gate 3956/3956, sổ 215 = 43/152/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-340a`: repro-first nợ còn mở trong `SO-NO.md` §4 — ca tất định, lane tối thiểu; không tái lập ⇒ docs-only journal, ghi đúng dạng đóng.
+2. `ST-340b`: repro-first nợ khác, lane disjoint với a.
+3. `ST-340c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
+4. `ST-340d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
+5. `#9`/`#57` GIỮ mở (VD-332/334/336/338/340). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
