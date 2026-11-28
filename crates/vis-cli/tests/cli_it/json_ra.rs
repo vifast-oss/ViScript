@@ -334,3 +334,76 @@ fn check_json_khong_co_tap_khong_doi() {
     assert_eq!(o, mong);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+// ===== ST-326b / #96: `check --json` nhiều đối số dùng chung một module =====
+
+/// (n) **#96 (sạch)**: hai đối số cùng `use ./common` ⇒ `common` chỉ xuất hiện **một** lần,
+/// giữ thứ tự đối số (`a`, `common`, `b`); exit 0, stderr rỗng.
+#[test]
+fn check_json_dedup_module_dung_chung() {
+    let d = tam("dedup");
+    ghi(&d, "common.vis", "pub fn f() -> int:\n    1\n");
+    let a = ghi(&d, "a.vis", "use ./common\nprint(f())\n");
+    let b = ghi(&d, "b.vis", "use ./common\nprint(f())\n");
+    let (ca, cb) = (ps(&a), ps(&b));
+    let (c, o, e) = vis(&["check", "--json", &ca, &cb]);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(e, "");
+    let code = r#"import json,sys
+d=json.load(sys.stdin)
+print(len(d["files"]))
+print([f["file"].replace("\\","/").rsplit("/",1)[-1] for f in d["files"]])
+print(d["ok"])"#;
+    assert_eq!(
+        py_json(code, &o),
+        "3\n['a.vis', 'common.vis', 'b.vis']\nTrue\n",
+        "{o}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// (o) **#96 (có lỗi)**: chẩn đoán trong module dùng chung vẫn gán đúng `phu` (`common.vis`),
+/// **không nhân đôi** dù module được nạp từ cả hai đối số; exit 1.
+#[test]
+fn check_json_dedup_giu_chan_doan_phu() {
+    let d = tam("dedup-loi");
+    ghi(&d, "common.vis", "pub fn f() -> int:\n    return \"s\"\n");
+    let a = ghi(&d, "a.vis", "use ./common\nprint(f())\n");
+    let b = ghi(&d, "b.vis", "use ./common\nprint(f())\n");
+    let (ca, cb) = (ps(&a), ps(&b));
+    let (c, o, e) = vis(&["check", "--json", &ca, &cb]);
+    assert_eq!(c, 1, "{e}");
+    assert_eq!(e, "");
+    let code = r#"import json,sys
+d=json.load(sys.stdin)
+fs=d["files"]
+print(len(fs))
+for f in fs:
+    print(f["file"].replace("\\","/").rsplit("/",1)[-1], len(f["diagnostics"]), [x["code"] for x in f["diagnostics"]])
+print(d["ok"])"#;
+    assert_eq!(
+        py_json(code, &o),
+        "3\na.vis 0 []\ncommon.vis 1 ['VS0412']\nb.vis 0 []\nFalse\n",
+        "{o}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// (p) **#96 (TAP)**: đường không `--json` vẫn báo **hai** dòng `not ok` (mỗi đối số một dòng),
+/// exit 1 — dedup chỉ áp dụng cho `files` của JSON.
+#[test]
+fn check_json_dedup_tap_khong_doi() {
+    let d = tam("dedup-tap");
+    ghi(&d, "common.vis", "pub fn f() -> int:\n    return \"s\"\n");
+    let a = ghi(&d, "a.vis", "use ./common\nprint(f())\n");
+    let b = ghi(&d, "b.vis", "use ./common\nprint(f())\n");
+    let (ca, cb) = (ps(&a), ps(&b));
+    let (c, o, e) = vis(&["check", &ca, &cb]);
+    assert_eq!(c, 1, "{e}");
+    assert_eq!(e, "");
+    let mong = format!(
+        "TAP version 13\n1..2\nnot ok 1 - {ca} (common.vis:2:5)\n# VS0412 2:5 `return`: cần `int`, được `str`\nnot ok 2 - {cb} (common.vis:2:5)\n# VS0412 2:5 `return`: cần `int`, được `str`\n"
+    );
+    assert_eq!(o, mong);
+    let _ = std::fs::remove_dir_all(&d);
+}

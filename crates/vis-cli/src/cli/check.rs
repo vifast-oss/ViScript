@@ -269,7 +269,8 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
 }
 
 /// **ST-101**: `vis check --json` — **một** object nén trên stdout; `line`/`col` **1-based**; thứ tự
-/// `files` = thứ tự đối số, `diagnostics` = thứ tự phát hiện; exit y hệt không cờ.
+/// `files` = thứ tự đối số (**ST-326b/#96**: mỗi `rel` chỉ một lần), `diagnostics` = thứ tự phát
+/// hiện; exit y hệt không cờ.
 pub(crate) fn run_check_json(args: &[&String], cho_ngoai: bool, kiem_kieu: bool) -> ExitCode {
     let kqs: Vec<KetQuaCheck> = args
         .iter()
@@ -279,10 +280,12 @@ pub(crate) fn run_check_json(args: &[&String], cho_ngoai: bool, kiem_kieu: bool)
 }
 
 /// **VD-269**: phần in JSON dùng chung cho đường tệp và `--stdin` (một kết quả ⇒ một tệp `-`).
+/// **ST-326b / #96**: module được `use` ở nhiều đối số chỉ in **một** mục `files` (dedup theo
+/// `rel`, giữ lần gặp đầu); chẩn đoán vẫn lấy từ kết quả đã giới thiệu `rel` đó ⇒ gán đúng `phu`
+/// và không nhân đôi. `ok`/exit (0/1/2) giữ nguyên.
 fn xuat_check_json(kqs: &[KetQuaCheck]) -> ExitCode {
-    let mut files = String::new();
     let mut ok = true;
-    for (i, kq) in kqs.iter().enumerate() {
+    for kq in kqs {
         // **ST-240 / VD-242 §4 (nợ #180)**: khớp TAP — warning mềm vẫn được phát ra nhưng **không**
         // làm đỏ. Ngoại lệ `VS0107` (tab) vẫn là lỗi như TAP/`run --tap`.
         let co_loi = kq
@@ -292,36 +295,44 @@ fn xuat_check_json(kqs: &[KetQuaCheck]) -> ExitCode {
         if co_loi {
             ok = false;
         }
-        if i > 0 {
+    }
+    // Mỗi `rel` một mục, theo thứ tự đối số rồi thứ tự nạp trong đối số đó.
+    let mut cac_tep: Vec<(&TepJson, &KetQuaCheck)> = Vec::new();
+    let mut thay = std::collections::BTreeSet::new();
+    for kq in kqs {
+        for tep in &kq.files {
+            if thay.insert(tep.rel.as_str()) {
+                cac_tep.push((tep, kq));
+            }
+        }
+    }
+    let mut files = String::new();
+    for (j, (tep, kq)) in cac_tep.iter().enumerate() {
+        if j > 0 {
             files.push(',');
         }
-        for (j, tep) in kq.files.iter().enumerate() {
-            if j > 0 {
+        files.push_str(&format!(
+            "{{\"file\":\"{}\",\"diagnostics\":[",
+            json_esc::esc(&tep.hien)
+        ));
+        let cua = kq
+            .diags
+            .iter()
+            .filter(|x| (tep.rel == kq.files[0].rel && x.phu.is_empty()) || x.phu == tep.rel);
+        for (k, x) in cua.enumerate() {
+            if k > 0 {
                 files.push(',');
             }
             files.push_str(&format!(
-                "{{\"file\":\"{}\",\"diagnostics\":[",
-                json_esc::esc(&tep.hien)
+                "{{\"code\":\"{}\",\"line\":{},\"col\":{},\"severity\":\"{}\",\"message\":\"{}\"}}",
+                json_esc::esc(x.ma),
+                x.line,
+                x.col,
+                x.severity,
+                json_esc::esc(&x.msg)
             ));
-            let cua = kq
-                .diags
-                .iter()
-                .filter(|x| (tep.rel == kq.files[0].rel && x.phu.is_empty()) || x.phu == tep.rel);
-            for (k, x) in cua.enumerate() {
-                if k > 0 {
-                    files.push(',');
-                }
-                files.push_str(&format!(
-                    "{{\"code\":\"{}\",\"line\":{},\"col\":{},\"severity\":\"{}\",\"message\":\"{}\"}}",
-                    json_esc::esc(x.ma),
-                    x.line,
-                    x.col,
-                    x.severity,
-                    json_esc::esc(&x.msg)
-                ));
-            }
-            files.push_str("]}");
         }
+        files.push_str("]}");
     }
     let body = format!("{{\"ok\":{},\"files\":[{files}]}}\n", ok);
     if !xuat_stdout(&body) {
