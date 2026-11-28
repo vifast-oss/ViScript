@@ -12,8 +12,8 @@
 //! [`vis_bytecode::source_hash`] (SHA-256 thật, không thêm crate).
 //!
 //! **ST-317b**: tách `pkg.rs` (1.151 dòng) thành `mod.rs` (chỉ khai báo + re-export) và các tệp
-//! chuyên trách: [`manifest`] (manifest + `tree_sha`), [`goi`] (đọc gói/giải đồ thị/ghi cây),
-//! [`khoa`] (lock định dạng 2), [`nguon`] (đối số + registry + khoá ký), [`lenh`] (các lệnh CLI).
+//! chuyên trách: `manifest` (manifest + `tree_sha`), `goi` (đọc gói/giải đồ thị/ghi cây),
+//! `khoa` (lock định dạng 2), `nguon` (đối số + registry + khoá ký), `lenh` (các lệnh CLI).
 //! API công khai và hành vi không đổi.
 
 mod goi;

@@ -554,7 +554,7 @@ impl vis_core::host::FsHost for Runner {
         std::fs::create_dir(p).map_err(|e| format!("không tạo được thư mục `{p}`: {e}"))
     }
 
-    /// **VD-270 (mkdir-all)**: tạo **đệ quy** mọi thư mục thiếu — xem [`tao_thu_muc_de_quy`]
+    /// **VD-270 (mkdir-all)**: tạo **đệ quy** mọi thư mục thiếu — xem `tao_thu_muc_de_quy`
     /// (không đi theo symlink; đích đã là thư mục ⇒ `Ok`; tệp/symlink ⇒ `Err` dữ liệu).
     fn mkdir_all(&mut self, p: &str) -> Result<(), String> {
         self.nhat_ky("mkdir_all", p);
@@ -583,14 +583,14 @@ impl vis_core::host::FsHost for Runner {
             .map_err(|_| "thư mục làm việc hiện tại không phải UTF-8".to_string())
     }
 
-    /// **VD-269**: chép tệp — xem [`chep_tep`] (chỉ tệp thường, không symlink, không ghi đè đích).
+    /// **VD-269**: chép tệp — xem `chep_tep` (chỉ tệp thường, không symlink, không ghi đè đích).
     fn copy(&mut self, from: &str, to: &str) -> Result<(), String> {
         self.nhat_ky("copy", from);
         self.nhat_ky("copy →", to);
         chep_tep(from, to)
     }
 
-    /// **VD-269**: đổi tên tệp cùng hệ tệp — xem [`doi_ten_tep`] (từ chối đích đã tồn tại).
+    /// **VD-269**: đổi tên tệp cùng hệ tệp — xem `doi_ten_tep` (từ chối đích đã tồn tại).
     fn rename(&mut self, from: &str, to: &str) -> Result<(), String> {
         self.nhat_ky("rename", from);
         self.nhat_ky("rename →", to);

@@ -2,14 +2,15 @@
 //! **VS3-W2 (VD-271)** — HTTP/2 **reactor-native** cho đường async, feature `async-h2`
 //! (**default-off**).
 //!
-//! Session dùng chung protocol với client sync qua [`super::h2_core::H2Core`]; module này chỉ
-//! thêm phần **I/O không chặn**: adapter [`IoH2`] trên rustls nonblocking, handshake nhiều bước,
+//! Session dùng chung protocol với client sync qua `H2Core`; module này chỉ
+//! thêm phần **I/O không chặn**: adapter `IoH2` trên rustls nonblocking, handshake nhiều bước,
 //! và vòng chờ `mio` khi driver cần. Không executor tự quay, không thread bridge.
 //!
-//! - [`H2Async::moi_cho_bap`] nhận `KenhTls` đã handshake TLS (ALPN h2) và để h2 handshake ở
+//! - `H2Async::moi_cho_bap` nhận `KenhTls` đã handshake TLS (ALPN h2) và để h2 handshake ở
 //!   trạng thái chờ; `tien()` lái một bước, trả `false` khi cần readiness.
-//! - [`h2_get_async`] là API tối thiểu (`GET`) cho test/embedding. Đường production dùng
-//!   [`H2Async`] qua `AsyncNet` (`h2_ready`/`h2_send`/`h2_poll`).
+//! - [`crate::net::h2_async::h2_get_async`] là API tối thiểu (`GET`) cho test/embedding. Đường
+//!   production dùng [`crate::net::h2_async::H2Async`] qua `AsyncNet` (`h2_ready`/`h2_send`/
+//!   `h2_poll`).
 //! - Feature này **không** đổi API sync/`Net`; sync vẫn dùng `net/h2.rs` trên cùng `H2Core`.
 
 #![cfg(all(

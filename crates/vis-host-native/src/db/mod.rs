@@ -3,9 +3,9 @@
 //!
 //! Hai cấu hình được đặt tên rõ (xem `agent/archive/reports/TARGET-MATRIX-2026-11-20.md`):
 //!
-//! - **`sqlite` (mặc định, cấu hình cũ)** — [`sqlite`] chứa toàn bộ triển khai `rusqlite`
+//! - **`sqlite` (mặc định, cấu hình cũ)** — `sqlite` chứa toàn bộ triển khai `rusqlite`
 //!   bundled nguyên vẹn (VD-241); hành vi không đổi.
-//! - **`core` (`--no-default-features`)** — [`disabled`] vẫn cung cấp cùng chữ ký/host trait
+//! - **`core` (`--no-default-features`)** — `disabled` vẫn cung cấp cùng chữ ký/host trait
 //!   (`Db`, `DbGuard`) để `main.rs` không rẽ nhánh, nhưng **mọi** lời gọi `std.sqlite.*` bị từ
 //!   chối rõ bằng một `Err(String)` có chẩn đoán (trở thành `Err(Error)` dữ liệu ở tầng stdlib,
 //!   `hop_nhat_fs`), **không** panic, **không** hành vi giả.

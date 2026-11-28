@@ -5,8 +5,9 @@
 //!
 //! - Mỗi gói trong đồ thị có **đúng một** phiên bản (VS2 — không có nhiều bản song song).
 //! - Chọn **phiên bản cao nhất thoả mọi ràng buộc**; **quay lui** khi nhánh hiện tại dẫn tới ngõ cụt.
-//! - Không thoả được ⇒ [`LoiXungDot`] nêu **chuỗi ràng buộc** gây xung đột (ai đòi gì), kèm các
-//!   phiên bản registry **có**; `pkg` đổi lỗi này thành mã **`VS0704`** (khối `07xx`, cấp mới).
+//! - Không thoả được ⇒ [`crate::pkg::resolver::LoiXungDot`] nêu **chuỗi ràng buộc** gây xung đột
+//!   (ai đòi gì), kèm các phiên bản registry **có**; `pkg` đổi lỗi này thành mã **`VS0704`**
+//!   (khối `07xx`, cấp mới).
 //! - **Tất định**: mọi tập hợp duyệt theo `BTreeMap`/`BTreeSet` (thứ tự tên byte), ứng viên thử theo
 //!   thứ tự **giảm dần** ⇒ cùng registry + cùng ràng buộc ⇒ cùng lời giải, cùng thứ tự.
 //!
