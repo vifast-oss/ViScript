@@ -154,8 +154,8 @@ std_registry! {
     MapKeys => "map.keys": [Ty::Map(&Ty::Var(1), &Ty::Var(2))] -> Ty::List(&Ty::Var(1)),
     MapValues => "map.values": [Ty::Map(&Ty::Var(1), &Ty::Var(2))] -> Ty::List(&Ty::Var(2)),
     MapMerge => "map.merge": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Map(&Ty::Var(1), &Ty::Var(2)),] -> Ty::Map(&Ty::Var(1), &Ty::Var(2)),
-    MapGetOr => "map.get_or": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Str, Ty::Var(2)] -> Ty::Var(2),
-    MapRemove => "map.remove": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Str] -> Ty::Map(&Ty::Var(1), &Ty::Var(2)),
+    MapGetOr => "map.get_or": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Var(1), Ty::Var(2)] -> Ty::Var(2),
+    MapRemove => "map.remove": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Var(1)] -> Ty::Map(&Ty::Var(1), &Ty::Var(2)),
     // ----- std.time -----
     TimeNowMs => "time.now_ms": [] -> Ty::Int,
     TimeMonotonicMs => "time.monotonic_ms": [] -> Ty::Int,

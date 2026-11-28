@@ -66,11 +66,11 @@ list.unique	(list[T]) -> list[T]
 list.windows	(list[T], int) -> list[list[T]]
 list.zip	(list[T], list[T]) -> list[list[T]]
 map.contains_key	(map[K, V], K) -> bool
-map.get_or	(map[K, V], str, V) -> V
+map.get_or	(map[K, V], K, V) -> V
 map.is_empty	(map[K, V]) -> bool
 map.keys	(map[K, V]) -> list[K]
 map.merge	(map[K, V], map[K, V]) -> map[K, V]
-map.remove	(map[K, V], str) -> map[K, V]
+map.remove	(map[K, V], K) -> map[K, V]
 map.values	(map[K, V]) -> list[V]
 net.accept	(str) -> Result[str, Error]
 net.accept_timeout	(str, int) -> Result[str, Error]

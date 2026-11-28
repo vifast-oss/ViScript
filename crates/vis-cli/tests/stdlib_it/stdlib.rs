@@ -273,3 +273,49 @@ fn str_repeat_am_la_vs0501() {
     assert!(k.err.contains("VS0501"), "stderr: {}", k.err);
     assert!(k.err.contains("str.repeat"), "phải nêu hàm: {}", k.err);
 }
+
+/// **ST-365a (nợ `#9`)** — `map.get_or`/`map.remove` nhận khoá **`int`** như `map.contains_key`
+/// (`Var(1)` = `K` của map), không còn `VS0412 "cần str, được int"`. Hai đường interp/VM phải
+/// cùng exit 0, cùng stdout byte-bằng, và khoá `str` giữ nguyên kết quả cũ.
+#[test]
+fn map_get_or_remove_khoa_int_khong_con_vs0412() {
+    let src = concat!(
+        "use std.map\n",
+        "fn main():\n",
+        "    let m = {1: \"a\", 2: \"b\"}\n",
+        "    print(map.get_or(m, 2, \"z\"))\n",
+        "    print(map.get_or(m, 9, \"z\"))\n",
+        "    print(map.contains_key(m, 2))\n",
+        "    print(map.remove(m, 1))\n",
+        "    print(map.get_or({\"a\": 1}, \"a\", 9))\n",
+        "    print(map.remove({\"a\": 1}, \"a\"))\n",
+    );
+    let tmp = std::env::temp_dir().join(format!("vis-std-map-khoa-int-{}.vis", std::process::id()));
+    std::fs::write(&tmp, src).expect("ghi");
+    let p = tmp.to_str().unwrap();
+    let ck = chay(&["check", p]);
+    let interp = chay(&["run", p]);
+    let vm = chay(&["run", "--vm", "--no-cache", p]);
+    let _ = std::fs::remove_file(&tmp);
+
+    assert_eq!(ck.code, 0, "check phải sạch, stderr: {}", ck.err);
+    assert_eq!(
+        interp.code, 0,
+        "interp phải chạy được, stderr: {}",
+        interp.err
+    );
+    assert_eq!(vm.code, 0, "vm phải chạy được, stderr: {}", vm.err);
+    assert_eq!(interp.out, vm.out, "interp ≡ VM phải byte-bằng");
+    for dong in ["b\n", "z\n", "true\n", "{2: b}\n", "1\n", "{}\n"] {
+        assert!(
+            interp.out.contains(dong),
+            "thiếu dòng {dong:?} trong output: {:?}",
+            interp.out
+        );
+    }
+    assert!(
+        !interp.err.contains("VS0412"),
+        "không được còn VS0412: {}",
+        interp.err
+    );
+}

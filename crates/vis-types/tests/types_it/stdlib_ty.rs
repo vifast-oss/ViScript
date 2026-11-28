@@ -942,8 +942,9 @@ fn muoi_sau_chu_ky_generic_dung_hinh_dang() {
         ("map.keys", &[map_kv], Ty::List(&Ty::Var(1))),
         ("map.values", &[map_kv], Ty::List(&Ty::Var(2))),
         ("map.merge", &[map_kv, map_kv], map_kv),
-        ("map.get_or", &[map_kv, Ty::Str, v], v),
-        ("map.remove", &[map_kv, Ty::Str], map_kv),
+        // **ST-365a**: khoá là `Var(1)` (= `K` của map) như `map.contains_key`, không còn `str`.
+        ("map.get_or", &[map_kv, k, v], v),
+        ("map.remove", &[map_kv, k], map_kv),
         ("json.encode", &[t], Ty::Str),
         ("json.encode_pretty", &[t], Ty::Str),
         ("json.decode", &[Ty::Str], Ty::ResultJsonErr),

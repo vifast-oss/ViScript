@@ -362,7 +362,9 @@ pub(crate) mod chung {
     /// **sở hữu** (CoW tại chỗ khi không chia sẻ), giữ thứ tự chèn Q3 + chỉ mục băm đồng bộ.
     pub(crate) fn map_remove(name: &str, args: &mut [Value], span: Span) -> Result<Value, Abort> {
         let mut a = ban_do_so_huu(name, &mut args[0], 0, span)?;
-        let k = Value::Str(chuoi(name, &args[1], 1, span)?.to_string());
+        // **ST-365a**: khoá là `Var(1)` như `map.contains_key` — nhận mọi `Value`,
+        // không ép `Value::Str` (trước đây `chuoi()` chặn khoá `int`).
+        let k = args[1].clone();
         std::rc::Rc::make_mut(&mut a).remove(&k);
         Ok(Value::Map(a))
     }
@@ -555,6 +557,27 @@ pub(crate) mod chung {
                 "thông điệp sai: {}",
                 e.msg
             );
+        }
+
+        /// **ST-365a**: `map.remove` nhận khoá `int` (Var(1)/K), không ép `Value::Str`;
+        /// xoá đúng entry và giữ thứ tự chèn của các entry còn lại (Q3).
+        #[test]
+        fn remove_khoa_int_va_giu_thu_tu() {
+            let mut args = [tam_khoa(), Value::Int(2)];
+            let out = map_remove("map.remove", &mut args, Span::default()).expect("hợp lệ");
+            let rc = la_map(&out);
+            assert_eq!(rc.len(), 9);
+            assert!(rc.get(&Value::Int(2)).is_none());
+            assert_eq!(
+                rc.get(&Value::Int(3)).map(Value::show),
+                Some("30".to_string())
+            );
+            assert_eq!(
+                rc.keys().map(Value::show).collect::<Vec<_>>(),
+                ["a", "b", "c", "d", "e", "f", "1", "3", "4"],
+                "xoá khoá int giữ nguyên thứ tự chèn (Q3)"
+            );
+            assert!(rc.co_chi_muc(), "remove phải giữ chỉ mục băm đồng bộ");
         }
     }
 }
