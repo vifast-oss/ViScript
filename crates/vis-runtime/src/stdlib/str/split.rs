@@ -375,3 +375,26 @@ pub(crate) mod strsplitonce {
         }
     }
 }
+
+/// **ST-325a** — thân `std.str.split` chuyển nguyên văn từ `stdlib.rs` để giữ
+/// `dispatch/str.rs` dưới 260 dòng. Cùng hợp đồng: `sep` rỗng ⇒ tách theo scalar.
+pub(crate) mod strsplit {
+    use vis_syntax::Span;
+
+    use vis_core::trap::R;
+    use vis_core::value::Value;
+
+    use crate::stdlib::chung::chuoi;
+
+    pub(crate) fn goi(name: &str, args: &[Value], span: Span) -> R<Value> {
+        let s = chuoi(name, &args[0], 0, span)?;
+        let sep = chuoi(name, &args[1], 1, span)?;
+        let ds: Vec<Value> = if sep.is_empty() {
+            // Tách theo **ký tự** (Unicode scalar) khi dấu phân cách rỗng.
+            s.chars().map(|c| Value::Str(c.to_string())).collect()
+        } else {
+            s.split(sep).map(|x| Value::Str(x.to_string())).collect()
+        };
+        Ok(Value::list(ds))
+    }
+}
