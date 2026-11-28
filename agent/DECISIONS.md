@@ -4432,3 +4432,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-329c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
 4. `ST-329d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
 5. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-320 · Chốt Sóng 18 (`ST-329a/b/c/d` DONE, HEAD `3eaa595b`, gate sạch 3955/3955), đóng `#39` + `#45` + `#51`, đính chính `#198`/`#199` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `3eaa595b`, đã push ahead 0; 4 merge: c `0a524222` → d `4884fc59` → b `fe94fa35` → a `3eaa595b`, nền `5ce5738b` (VD-319). Gate `/home/ps/vislogs/final-main-st329a-journal-gate.log` **3955 passed / 4 skipped**. **0 dòng mã sản phẩm đổi** ở 3 lát repro (a/b/c journal-only), c doc-only. R8 **39/40**, worktree/nhánh `st329a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-329a` (tip `39d1d133`) **`#39` hết hạn** — `usage_explain(lang)` theo vi/en/ja (`usage:`/`使い方:`), số khối/mã đếm động 7/57, `--list` severity dịch (ST-316b/ST-318d). `ST-329b` (tip `afa68d1b`) **`#45` hết hạn từ ST-195/R20a/VD-178** — `assert đk, "msg"` đã hỗ trợ, check 0/run 101 `VS0501: ... thong bao` byte-bằng interp≡VM; phần "chưa đếm/nhãn" và `#46` giữ nguyên. `ST-329c` (merge `0a524222`) docs-only đính chính HEAD stale `c158e17a → 5ce5738b`, giữ số liệu lịch sử VD-142. `ST-329d` (tip `f0c1dc95`) **`#51` đúng thiết kế** — `vis fmt --indent-report` fallback đếm theo dòng cho thân `cmd` chỉ là lệnh, CST cho script; 7 ca stable 7/7×3.
+2. **Đính chính sổ stale**: `#198` (flake `worker_leak_it`, merge `2c46cd4e`, REVIEW PASS `review-song5.md`:13) và `#199` (lowering O(N), merge `940f6ac0`, 25k const **1,604→0,196 s**, audit `089b9f4c`) **đã chốt đóng tại VD-293** nhưng §4 vẫn ghi mở. Đính chính theo bằng chứng, KHÔNG mở lại, KHÔNG viết lại VD-293 (VD-142).
+3. **Sổ §8 cuối**: **215 = 63 mở / 133 đóng / 16 VS3 / 2 không làm / 1 điều hướng** (`68−3=65`, `−2=63`; `128+3=131`, `+2=133`). Các số trước là lịch sử; gap `#205` không cấp.
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 416 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` 5 dòng đóng/đính chính + §8 63/133, `ACTIVE`/`STATE`/`ROADMAP` HEAD `3eaa595b`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd320.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-321 · Mở Sóng 19 (`ST-330a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-320 chốt Sóng 18 (`3eaa595b`), gate 3955/3955, sổ 215 = 63/133. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-330a`: repro-first nợ còn mở trong `SO-NO.md` §4 — ca tất định, lane tối thiểu; không tái lập ⇒ docs-only journal, ghi đúng dạng đóng.
+2. `ST-330b`: repro-first nợ khác, lane disjoint với a.
+3. `ST-330c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
+4. `ST-330d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
+5. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
