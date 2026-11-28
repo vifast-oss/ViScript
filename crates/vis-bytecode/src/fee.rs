@@ -3,10 +3,10 @@
 //!
 //! Hai nghĩa vụ được tách rõ (VD-256 §4):
 //!
-//! - **(A) Parity nguồn**: compiler và interpreter cùng dùng [`FeeKind`] ở đây. Bảng phụ **không**
+//! - **(A) Parity nguồn**: compiler và interpreter cùng dùng [`crate::fee::FeeKind`] ở đây. Bảng phụ **không**
 //!   tự nhận là bằng chứng instrumentation nguồn đầy đủ — bằng chứng là **test so dãy sự kiện có
 //!   thứ tự** (`crates/vis-cli/tests/lat256_budget.rs`).
-//! - **(B) An toàn bytecode không đáng tin**: [`verify_fee`] kiểm cấu trúc (kind/site/PC, giới hạn
+//! - **(B) An toàn bytecode không đáng tin**: [`crate::fee::verify_fee`] kiểm cấu trúc (kind/site/PC, giới hạn
 //!   kích thước), ràng buộc suy độc lập từ opcode và CFG (mọi chu trình phải có ít nhất một điểm
 //!   phí; cạnh vào thân vòng không được bỏ điểm phí guard). **Không** tái dựng HIR từ bytecode.
 //!
@@ -17,8 +17,8 @@
 //! **VD-257 (stream B) — bốn trục phiên bản, độc lập:**
 //! 1. **Module format**: `format::VERSION = 2` (cơ sở) / `format::INSTRUMENTED_VERSION = 3`
 //!    (artifact có trailer `VFEE`, **bắt buộc** ngữ nghĩa budget mới).
-//! 2. **Event-table** ([`EVENT_TABLE_VERSION`] = [`VERSION`] = 4): cấu trúc `pc/kind/site` trong `VFEE`.
-//! 3. **Weight-table** ([`WEIGHT_TABLE_VERSION`] = 1): bảng trọng số v1 (thử nghiệm, chưa duyệt).
+//! 2. **Event-table** ([`crate::fee::EVENT_TABLE_VERSION`] = [`VERSION`] = 4): cấu trúc `pc/kind/site` trong `VFEE`.
+//! 3. **Weight-table** ([`crate::fee::WEIGHT_TABLE_VERSION`] = 1): bảng trọng số v1 (thử nghiệm, chưa duyệt).
 //! 4. **Cache key**: `vis-cli::cache::PHIEN_BAN` + cả ba số trên + bảng thẻ + mode + nguồn.
 //!
 //! Hàng rào tương thích nằm ở **trục 1**: artifact instrumented mang module version `3` ⇒ runtime
@@ -88,7 +88,7 @@ pub const MAX_PER_PC: usize = 16;
 
 /// Nối trailer bảng phí vào byte module (kết quả tất định).
 ///
-/// **VD-257**: artifact được đóng dấu [`INSTRUMENTED_VERSION`] (3) ngay trong **trường version của
+/// **VD-257**: artifact được đóng dấu [`crate::format::INSTRUMENTED_VERSION`] (3) ngay trong **trường version của
 /// lõi VBC1** — đây là hàng rào mà runtime cũ (so `VERSION = 2`) cũng thực hiện, nên nó từ chối
 /// artifact mới **mà không cần đọc trailer**. `MAGIC`/opcode/bố cục không đổi; chỉ giá trị version.
 pub fn encode_with_fee(m: &Module, fee: &FeeTable) -> Vec<u8> {

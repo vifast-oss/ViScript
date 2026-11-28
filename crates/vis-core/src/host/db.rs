@@ -9,7 +9,7 @@ use crate::value::Value;
 /// **Host cơ sở dữ liệu** (VD-241, Gate 1) — `vis-interp`/`vis-vm` **không** biết backend native;
 /// `vis-cli` cài (rusqlite bundled). **Không** kiểu native nào rò vào trait: path/handle là **chuỗi**,
 /// params/ô dữ liệu là [`Value`] (`Enum("SqlValue", …)`), kết quả `(columns, rows)` là `Value`.
-/// Thiếu host ⇒ `VS0604` (cùng mẫu [`FsHost`]/[`NetHost`]). Handle là **token mờ** `db:<32 hex>` —
+/// Thiếu host ⇒ `VS0604` (cùng mẫu [`crate::host::FsHost`]/[`crate::host::NetHost`]). Handle là **token mờ** `db:<32 hex>` —
 /// **128 bit từ OS RNG** (Unix: `/dev/urandom`; fallback std `RandomState` được seed từ OS) sinh
 /// mỗi lần mở; tra cứu khớp **toàn bộ** chuỗi; token **không** đoán được từ output, **không tái sử
 /// dụng** trong phiên; chủ sở hữu phiên == host tạo handle. Token là định danh mờ trong phiên,

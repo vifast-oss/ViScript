@@ -73,7 +73,7 @@ pub trait FsHost {
     }
 
     /// **ST-83 (VD-109)**: như [`exists`](Self::exists) nhưng **có thể báo vượt quyền** (chuỗi bắt
-    /// đầu bằng [`DAU_QUYEN`](crate::stdlib::DAU_QUYEN)) ⇒ `VS0604`. Default: gọi `exists` (host cũ
+    /// đầu bằng [`DAU_QUYEN`](crate::host::DAU_QUYEN)) ⇒ `VS0604`. Default: gọi `exists` (host cũ
     /// không đổi chữ ký).
     fn exists_quyen(&mut self, p: &str) -> Result<bool, String> {
         Ok(self.exists(p))
@@ -416,7 +416,7 @@ fn ten_cuoi(muc: &str) -> &str {
 ///   vd `b/**` ⇒ có `b/`). Nhờ vậy `b/*` chọn **con** của `b` chứ không chọn chính `b/`; kết quả
 ///   vẫn in thư mục kèm `/`;
 /// - kết quả **sắp theo byte** (không theo thứ tự DFS của `walk`), **không** trùng;
-/// - mẫu không hợp lệ ⇒ `Err` (lỗi **dữ liệu**, không trap) — xem [`phan_tich_glob`].
+/// - mẫu không hợp lệ ⇒ `Err` (lỗi **dữ liệu**, không trap) — xem `phan_tich_glob`.
 ///
 /// Hàm **thuần**: không chạm hệ thống tệp, không theo symlink (việc đó đã do `walk` quyết định).
 pub fn loc_glob(muc: &[String], mau: &str) -> Result<Vec<String>, String> {
