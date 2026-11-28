@@ -19,6 +19,7 @@ use vis_core::trap::{Abort, Trap, R};
 use vis_core::value::{eq, Value};
 use vis_hir::stdlib::StdId;
 
+mod dispatch;
 mod fs_net;
 mod helper;
 mod list;
@@ -91,264 +92,31 @@ pub fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span) -> R<
 ///
 /// **ST-316a F5**: `args` nhận **sở hữu** (đã là vậy từ trước) — `std.map.remove`/`merge` dùng
 /// quyền sở hữu đó để sửa map tại chỗ khi không chia sẻ (`Rc::make_mut`), không dựng lại map.
+/// **ST-325a**: thân 167 nhánh chuyển sang `dispatch/{str,list,map,time_json,fsnet,sqlite}.rs`;
+/// router này vẫn **vét cạn compile-time** (không `_ =>`) — thêm `StdId` ⇒ rustc bắt sửa ở đây.
+/// Format dày được giữ bằng `#[rustfmt::skip]` để tệp còn ~90 dòng.
+#[rustfmt::skip]
 pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
-        // ----- std.str -----
-        StdId::StrSplit => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let sep = chuoi(name, &args[1], 1, span)?;
-            let ds: Vec<Value> = if sep.is_empty() {
-                // Tách theo **ký tự** (Unicode scalar) khi dấu phân cách rỗng.
-                s.chars().map(|c| Value::Str(c.to_string())).collect()
-            } else {
-                s.split(sep).map(|x| Value::Str(x.to_string())).collect()
-            };
-            Ok(Value::list(ds))
-        }
-        // **VD-270 (split-once)**: tách tại **lần xuất hiện đầu** của `sep`, đúng nghĩa Rust
-        // `str::split_once`: `split_once("a,b,c", ",")` ⇒ `Some(["a", "b,c"])`; không khớp ⇒
-        // `None`; `sep` rỗng ⇒ `Some(["", s])`; `s` rỗng + `sep` khác rỗng ⇒ `None`. `Some`
-        // luôn có **đúng 2** phần, không trap; lõi ở `stdlib/strsplitonce.rs`.
-        StdId::StrSplitOnce => strsplitonce::goi(name, &args, span),
-        // **VD-270 (rsplit)**: tách **phải → trái**, trả các phần theo **thứ tự ngược** (phần
-        // cuối trước), đúng nghĩa Rust `str::rsplit`: `rsplit("a,b,c", ",")` ⇒ `["c", "b", "a"]`.
-        // Không khớp ⇒ `[s]`; `s` rỗng + `sep` khác rỗng ⇒ `[""]`; dấu cuối sinh phần rỗng
-        // **đầu**, dấu đầu sinh phần rỗng **cuối**; chồng lấn không khớp lại (`"aaa"` cắt `"aa"`
-        // ⇒ `["", "a"]`); `sep` rỗng theo **đúng** nghĩa Rust (khác `str.split` của VS); lõi ở
-        // `stdlib/strrsplit.rs`.
-        StdId::StrRsplit => strrsplit::goi(name, &args, span),
-        // **VD-270 (rsplit-once)**: tách tại **lần xuất hiện cuối** của `sep`, đúng nghĩa Rust
-        // `str::rsplit_once`: `rsplit_once("a,b,c", ",")` ⇒ `Some(["a,b", "c"])`; không khớp ⇒
-        // `None`; `sep` rỗng ⇒ `Some([s, ""])`; `s` rỗng + `sep` khác rỗng ⇒ `None`. `Some`
-        // luôn có **đúng 2** phần, không trap; lõi ở `stdlib/strrsplitonce.rs`.
-        StdId::StrRsplitOnce => strrsplitonce::goi(name, &args, span),
-        // **VD-270 (split-inclusive)**: tách tại mỗi lần xuất hiện **không chồng** của `sep`,
-        // **giữ** dấu phân cách ở cuối mỗi phần: `split_inclusive("a,b,c", ",")` ⇒
-        // `["a,", "b,", "c"]`; không khớp ⇒ `[s]`; dấu cuối **không** sinh phần rỗng thêm; `sep`
-        // rỗng theo **đúng** nghĩa Rust (`"abc"` ⇒ `["", "a", "b", "c"]`); `s` rỗng + `sep` khác
-        // rỗng ⇒ `[]` (probe Rust 1.100.0, khác `str.split` của VS); lõi ở
-        // `stdlib/strsplitincl.rs`.
-        StdId::StrSplitInclusive => strsplitincl::goi(name, &args, span),
-        // **VD-270 (split-terminator)**: như `str.split` nhưng **không** sinh phần rỗng cuối
-        // khi `s` kết thúc bằng `sep`: `split_terminator("a,b,", ",")` ⇒ `["a", "b"]`;
-        // chỉ bỏ **một** phần rỗng cuối (`","` ⇒ `[""]`, `",,"` ⇒ `["", ""]`); `s` rỗng +
-        // `sep` khác rỗng ⇒ `[]` (probe Rust 1.100.0); `sep` rỗng theo **đúng** nghĩa Rust
-        // (`"abc"` ⇒ `["", "a", "b", "c"]`, `""` ⇒ `[""]`); không đụng
-        // `str.split`/`str.splitn`/`str.split_inclusive`; lõi ở `stdlib/strsplitterm.rs`.
-        StdId::StrSplitTerminator => strsplitterm::goi(name, &args, span),
-        // **VD-270 (splitn)**: tối đa `n` phần, tách trái→phải; **phần cuối** giữ nguyên phần
-        // còn lại (kể cả dấu phân cách): `splitn("a,b,c", ",", 2)` ⇒ `["a", "b,c"]`.
-        // `n == 0` ⇒ `[]`, `n == 1` ⇒ `[s]`, `n > số phần` ⇒ như `str.split`; `sep` rỗng theo
-        // **đúng** nghĩa Rust `str::splitn` (khác `str.split` của VS: rỗng ⇒ tách theo scalar,
-        // không sinh phần rỗng đầu/cuối). `n < 0` ⇒ trap `VS0501`; lõi ở `stdlib/strsplitn.rs`.
-        StdId::StrSplitn => strsplitn::goi(name, &args, span),
-        // **VD-265**: `lines` theo nghĩa Rust — tách ở `\n`, bỏ `\r` ngay trước `\n`; dấu
-        // xuống dòng cuối **không** sinh dòng rỗng. `split_whitespace` tách theo
-        // `char::is_whitespace` (Unicode), bỏ khoảng trắng đầu/cuối và gộp nhiều khoảng liền.
-        StdId::StrLines => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            Ok(Value::list(
-                s.lines().map(|x| Value::Str(x.to_string())).collect(),
-            ))
-        }
-        StdId::StrSplitWhitespace => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            Ok(Value::list(
-                s.split_whitespace()
-                    .map(|x| Value::Str(x.to_string()))
-                    .collect(),
-            ))
-        }
-        StdId::StrJoin => {
-            let xs = danh_sach(name, &args[0], 0, span)?;
-            let sep = chuoi(name, &args[1], 1, span)?;
-            let mut phan: Vec<String> = Vec::with_capacity(xs.len());
-            for (i, v) in xs.iter().enumerate() {
-                match v {
-                    Value::Str(s) => phan.push(s.clone()),
-                    other => {
-                        return Err(loi(
-                            format!("`{name}`: phần tử {} cần `str`, được `{}`", i, other.show()),
-                            span,
-                        ))
-                    }
-                }
-            }
-            Ok(Value::Str(phan.join(sep)))
-        }
-        StdId::StrTrim
-        | StdId::StrTrimStart
-        | StdId::StrTrimEnd
-        | StdId::StrUpper
-        | StdId::StrLower => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            Ok(Value::Str(match name {
-                "str.trim" => s.trim().to_string(),
-                "str.trim_start" => s.trim_start().to_string(),
-                "str.trim_end" => s.trim_end().to_string(),
-                "str.upper" => s.to_uppercase(),
-                _ => s.to_lowercase(),
-            }))
-        }
-        // **VD-270 (str-title)**: hoa **scalar đầu** mỗi từ, thường phần còn lại; biên từ là
-        // **khoảng trắng Unicode** (giữ nguyên từng scalar), dấu câu không mở từ mới; `ß` ⇒ `SS`.
-        StdId::StrTitle => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            Ok(Value::Str(strtitle::title(s)))
-        }
-        // **VD-270 (strtrim)**: cắt theo **tập** scalar `chars`; rỗng ⇒ giữ nguyên, hết ⇒ `""`.
-        StdId::StrTrimMatches | StdId::StrTrimStartMatches | StdId::StrTrimEndMatches => {
-            strtrim::goi(name, &args, span)
-        }
-        StdId::StrStartsWith | StdId::StrEndsWith | StdId::StrContains => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let p = chuoi(name, &args[1], 1, span)?;
-            let ok = match name {
-                "str.starts_with" => s.starts_with(p),
-                "str.ends_with" => s.ends_with(p),
-                _ => s.contains(p),
-            };
-            Ok(Value::Bool(ok))
-        }
-        // **VD-270 (strstrip)**: bỏ **đúng một lần** tiền tố/hậu tố ở **đầu/cuối**; khớp ⇒
-        // `Some(phần còn lại)`, không khớp ⇒ `None`; affix rỗng ⇒ `Some(s)` (nghĩa Rust
-        // `strip_prefix`/`strip_suffix`). Đơn vị khớp theo byte nhưng biên luôn là ranh giới
-        // scalar Unicode; lõi ở `stdlib/strstrip.rs`.
-        StdId::StrStripPrefix | StdId::StrStripSuffix => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let moc = chuoi(name, &args[1], 1, span)?;
-            Ok(strstrip::goi(name, s, moc))
-        }
-        StdId::StrRepeat => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let n = so(name, &args[1], 1, span)?;
-            if n < 0 {
-                return Err(loi(
-                    format!("`{name}`: số lần lặp phải ≥ 0, được {n}"),
-                    span,
-                ));
-            }
-            // Cap an toàn: 10^7 ký tự (như cap range) — tránh cấp phát khổng lồ.
-            let tong = s.len().saturating_mul(n as usize);
-            if tong > 10_000_000 {
-                return Err(loi(
-                    format!("`{name}`: kết quả quá lớn ({tong} byte > 10^7)"),
-                    span,
-                ));
-            }
-            Ok(Value::Str(s.repeat(n as usize)))
-        }
-        StdId::StrReplace => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let tu = chuoi(name, &args[1], 1, span)?;
-            let den = chuoi(name, &args[2], 2, span)?;
-            Ok(Value::Str(s.replace(tu, den)))
-        }
-        // **VD-270 (replace-first)**: chỉ thay **lần đầu** (Rust `replacen(…, 1)`), cùng đơn vị
-        // scalar Unicode với `str.replace`/`find`; `from` rỗng ⇒ chèn `to` một lần ở đầu;
-        // không khớp ⇒ `s` nguyên vẹn. Lõi ở `stdlib/strreplace.rs`.
-        StdId::StrReplaceFirst => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let tu = chuoi(name, &args[1], 1, span)?;
-            let den = chuoi(name, &args[2], 2, span)?;
-            Ok(Value::Str(strreplace::replace_first(s, tu, den)))
-        }
-        // **VD-270 (replace-last)**: chỉ thay **lần cuối** (Rust `rfind` + ghép), cùng đơn vị
-        // scalar Unicode với `str.replace`/`replace_first`/`rfind`; `from` rỗng ⇒ nối `to`
-        // một lần ở cuối; không khớp ⇒ `s` nguyên vẹn. Lõi ở `stdlib/strreplacelast.rs`.
-        StdId::StrReplaceLast => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let tu = chuoi(name, &args[1], 1, span)?;
-            let den = chuoi(name, &args[2], 2, span)?;
-            Ok(Value::Str(strreplacelast::replace_last(s, tu, den)))
-        }
-        // **VD-270 (replace-n)**: thay tối đa `n` lần khớp **không chồng** đầu tiên (trái →
-        // phải), đúng nghĩa Rust `replacen`; `n == 0` ⇒ `s` nguyên vẹn, `n` quá số lần ⇒ thay
-        // tất cả; `from` rỗng ⇒ chèn tại mọi biên scalar theo `n`; `n < 0` ⇒ trap `VS0501`
-        // (kiểm **trước** khi thay, cùng mẫu `str.splitn`/`str.repeat`). Lõi ở
-        // `stdlib/strreplacen.rs`.
-        StdId::StrReplaceN => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let tu = chuoi(name, &args[1], 1, span)?;
-            let den = chuoi(name, &args[2], 2, span)?;
-            let n = so(name, &args[3], 3, span)?;
-            if n < 0 {
-                return Err(loi(
-                    format!("`{name}`: số lần `n` phải ≥ 0, được {n}"),
-                    span,
-                ));
-            }
-            // Trên nền 32-bit, `i64` vượt `usize` ⇒ coi như vô hạn (mọi lần khớp).
-            let n = usize::try_from(n).unwrap_or(usize::MAX);
-            Ok(Value::Str(strreplacen::replace_n(s, tu, den, n)))
-        }
-        // **VD-270 (parse-int)**: chuỗi thập phân **chặt** → `int?`; sai cú pháp/tràn ⇒ `None`.
-        StdId::StrParseInt => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            Ok(strparse::goi(s))
-        }
-        // **VD-270 (parse-float)**: cú pháp thập phân Rust (`f64::from_str`: dấu, `.5`/`5.`,
-        // mũ) rồi **từ chối non-finite** (`inf`/`NaN`/tràn) ⇒ `None`; underflow `±0.0` vẫn
-        // `Some`; sai cú pháp ⇒ `None`, không trap.
-        StdId::StrParseFloat => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            Ok(strparsefloat::goi(s))
-        }
-        // **VD-270 (strfind)**: offset scalar Unicode; `find`/`rfind` ⇒ `int?`, `count` ⇒ `int`.
-        StdId::StrFind | StdId::StrRfind | StdId::StrCount => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let needle = chuoi(name, &args[1], 1, span)?;
-            Ok(strfind::goi(name, s, needle))
-        }
-        // **VD-270 (matches)**: **các chuỗi con** khớp `pat` theo đúng `str::matches` của Rust —
-        // khớp **không chồng**, trái → phải, `pat` rỗng khớp tại mọi biên scalar; không trap;
-        // lõi ở `stdlib/strmatches.rs`.
-        StdId::StrMatches => strmatches::goi(name, &args, span),
-        // **VD-269**: đệm theo **scalar** Unicode; `fill` rỗng ⇒ trap; `center` dư bên phải.
-        StdId::StrPadLeft | StdId::StrPadRight | StdId::StrCenter => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            let rong = so(name, &args[1], 1, span)?;
-            let fill = chuoi(name, &args[2], 2, span)?;
-            Ok(Value::Str(strpad::dem(name, s, rong, fill, span)?))
-        }
-        // **VD-270 (strlen)**: độ dài **byte UTF-8** (`str::len`), số **scalar Unicode**
-        // (`chars().count()` — không phải grapheme), và rỗng. Không cấp phát.
-        StdId::StrByteLen | StdId::StrCharCount | StdId::StrIsEmpty => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            Ok(strlen::goi(name, s))
-        }
-        // **VD-270 (str-is-ascii)**: `true` ⇔ **mọi byte** thuộc `0x00..=0x7F`; rỗng ⇒
-        // `true`, scalar non-ASCII ⇒ `false`; không trap, O(độ dài byte). Lõi ở
-        // `stdlib/strascii.rs`.
-        StdId::StrIsAscii => {
-            let s = chuoi(name, &args[0], 0, span)?;
-            Ok(strascii::goi(s))
-        }
-        // **VD-270 (ascii-preds)**: bốn vị từ ASCII — `true` ⇔ `s` **không rỗng** và **mọi
-        // scalar** là ASCII thuộc nhóm (`char::is_ascii_*`); rỗng ⇒ `false` (khác
-        // `str.is_ascii("")` ⇒ `true`); không trap, O(số scalar). Lõi ở
-        // `stdlib/strasciipreds.rs`.
-        StdId::StrIsAsciiDigit => Ok(strasciipreds::goi(
-            strasciipreds::Nhom::Digit,
-            chuoi(name, &args[0], 0, span)?,
-        )),
-        StdId::StrIsAsciiAlphabetic => Ok(strasciipreds::goi(
-            strasciipreds::Nhom::Alphabetic,
-            chuoi(name, &args[0], 0, span)?,
-        )),
-        StdId::StrIsAsciiAlphanumeric => Ok(strasciipreds::goi(
-            strasciipreds::Nhom::Alphanumeric,
-            chuoi(name, &args[0], 0, span)?,
-        )),
-        StdId::StrIsAsciiWhitespace => Ok(strasciipreds::goi(
-            strasciipreds::Nhom::Whitespace,
-            chuoi(name, &args[0], 0, span)?,
-        )),
-        // **VD-270 (char-at)**: scalar Unicode thứ `i` (zero-based); âm/quá dài/rỗng ⇒ `None`.
-        StdId::StrCharAt => strcharat::goi(name, &args, span),
-        // **VD-270 (is-blank)**: rỗng hoặc **mọi scalar** `char::is_whitespace` ⇒ `true`.
-        StdId::StrIsBlank => Ok(strisblank::goi(chuoi(name, &args[0], 0, span)?)),
+        StdId::StrSplit | StdId::StrSplitOnce | StdId::StrRsplitOnce
+        | StdId::StrSplitInclusive | StdId::StrSplitTerminator
+        | StdId::StrSplitn | StdId::StrRsplit | StdId::StrLines
+        | StdId::StrSplitWhitespace | StdId::StrJoin | StdId::StrTrim
+        | StdId::StrUpper | StdId::StrLower | StdId::StrTitle
+        | StdId::StrStartsWith | StdId::StrEndsWith | StdId::StrContains
+        | StdId::StrFind | StdId::StrRfind | StdId::StrCount
+        | StdId::StrMatches | StdId::StrStripPrefix | StdId::StrStripSuffix
+        | StdId::StrRepeat | StdId::StrReplace | StdId::StrReplaceFirst
+        | StdId::StrReplaceLast | StdId::StrReplaceN | StdId::StrTrimStart
+        | StdId::StrTrimEnd | StdId::StrTrimMatches
+        | StdId::StrTrimStartMatches | StdId::StrTrimEndMatches
+        | StdId::StrPadLeft | StdId::StrPadRight | StdId::StrCenter
+        | StdId::StrParseInt | StdId::StrParseFloat | StdId::StrByteLen
+        | StdId::StrCharCount | StdId::StrCharAt | StdId::StrIsEmpty
+        | StdId::StrIsAscii | StdId::StrIsAsciiDigit
+        | StdId::StrIsAsciiAlphabetic | StdId::StrIsAsciiAlphanumeric
+        | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank => dispatch::str::goi(id, &args, span),
         // ----- std.list -----
         // **VD-270 (strlen)**: danh sách rỗng (0 phần tử) ⇒ `bool`.
         StdId::ListIsEmpty => {

@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-325a (R1 headroom)** — dispatch `std.*` tách theo miền từ `stdlib.rs`, chuyển
+//! **nguyên văn**, không đổi ngữ nghĩa/opcode/VBC1/cache.
+//!
+//! `stdlib::call_by_id` vẫn là `match` **vét cạn compile-time** (không `_ =>`) — router chuyển
+//! `StdId` tới đúng miền; mỗi `goi` ở đây có nhánh dự phòng `unreachable!()` (lỗi nội bộ rõ,
+//! không im lặng) để bảo vệ khi router lệch. API std vẫn `167` hàm.
+
+pub(crate) mod str;
