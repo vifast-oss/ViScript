@@ -182,7 +182,29 @@ impl Host for Vm<'_> {
 
     fn call(&mut self, f: &Value, args: Vec<Value>, span: Span) -> R<Value> {
         match f {
-            Value::Vm(v) => self.goi_ham_bytecode(v, args, span),
+            Value::Vm(v) => {
+                // **ST-335a**: callback HOF (`sort_by`/`where`/`each`/`map`/`filter`, qua
+                // `Host::call`) luôn truyền **1 đối số**. Trước đây VM đổ đối số thiếu thành
+                // `Value::Unit` rồi trap ở phép toán trong thân (`Sub … ()`), **lệch byte** với
+                // interp (`call_closure_trong` trap arity `VS0501`). Kiểm arity ở chính tầng gọi
+                // closure này để cùng thông điệp/span với interp; lambda 1 đối số (ST-56) và
+                // shell `sort_by` không đổi (số đối số bằng number of params).
+                if let Some(fc) = self.m.funcs.get(v.idx as usize) {
+                    let need = fc.nparams as usize;
+                    if args.len() != need {
+                        let ten = match fc.name.as_str() {
+                            "" | "<closure>" => "<fn>",
+                            n => n,
+                        };
+                        return Err(Abort::Trap(Trap::new(
+                            RT,
+                            format!("hàm `{ten}` cần {need} đối số, được {}", args.len()),
+                            span,
+                        )));
+                    }
+                }
+                self.goi_ham_bytecode(v, args, span)
+            }
             Value::Builtin(n) => builtin::call(self, n, args, span),
             other => Err(Abort::Trap(Trap::new(
                 RT,

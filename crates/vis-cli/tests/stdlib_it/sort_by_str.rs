@@ -176,3 +176,34 @@ fn khoa_khong_goi_duoc_neu_ten_hien_thi_moi() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-335a (#9, VD-331)** — lambda **2 đối số** truyền cho `sort_by` (vốn nhận khoá 1 đối số,
+/// `Ty::FnKhoa`) phải trap **`VS0501 arity` byte-bằng** trên cả hai engine.
+///
+/// Trước: interp `hàm `<fn>` cần 2 đối số, được 1` (exit 101) nhưng VM đổ đối số thiếu thành `()`
+/// rồi trap `Sub … ()` ở thân lambda (exit 101, **khác byte/spans**). `hai_duong` đã so sánh
+/// exit + stdout + stderr byte-bằng; ở đây chỉ khoá thêm nội dung thông điệp arity.
+#[test]
+fn lambda_hai_doi_so_trap_arity_cung_byte() {
+    let d = tam("arity-2");
+    let muon = "hàm `<fn>` cần 2 đối số, được 1";
+    for (tag, src) in [
+        (
+            "lambda",
+            "use std.list\nfn main():\n    print(list.sort_by([3, 1, 2], (a, b) => a - b))\n",
+        ),
+        (
+            "fn",
+            "use std.list\nfn main():\n    print(list.sort_by([3, 1, 2], fn(a, b): a - b))\n",
+        ),
+    ] {
+        let (c, _, e) = hai_duong(&d, tag, src, "vis");
+        assert_eq!(c, 101, "[{tag}] stderr: {e}");
+        assert!(e.contains("VS0501"), "[{tag}] stderr: {e}");
+        assert!(
+            e.contains(muon),
+            "[{tag}] phải cùng thông điệp arity với interp (`{muon}`), được: {e}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
