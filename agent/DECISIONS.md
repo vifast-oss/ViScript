@@ -4539,3 +4539,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-334c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
 4. `ST-334d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
 5. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-330 · Chốt Sóng 23 (`ST-334a/b/c/d` DONE, HEAD `f776c89b`, gate sạch 3955/3955), đóng `#6`; giữ `#9`/`#57` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `f776c89b`, đã push ahead 0; 4 merge: d `d4e249c3` → c `c17fc557` → b `ac77e3d0` → a `f776c89b`, nền `6fb2c239` (VD-329). Gate `/home/ps/vislogs/final-main-st334a-journal-gate.log` **3955 passed / 4 skipped**. **0 dòng mã sản phẩm đổi** ở cả 4 lát (3 journal + 1 doc). R8 **39/40**, worktree/nhánh `st334a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-334a` (tip `292a2870`) **`#6` hết hạn** — VD-270 đưa mọi impl (viết tay lẫn derives) vào bảng chung `Symbols::impls`, derives Eq + impl tệp phụ gọi từ tệp chính ⇒ check/run/VM 0/0/0. `ST-334b` (tip `13758ce7`) **`#9` tái lập gap** — `sort_by` lambda 2 đối số **lệch interp↔VM thật** (interp `VS0501 arity`, VM `Sub … ()`), map `get_or`/`remove` hardcode `Ty::Str`; thứ tự khoá đúng SPEC §4.9. `ST-334c` (tip `34f94dcd`) **`#57` tái lập gap** — frontend chạy lại mỗi lần `--vm` dù `.vbc` cache hit (strace 2× openat nguồn + 1× .vbc, VS0208 cả 3 lần). `ST-334d` (merge `d4e249c3`) docs-only đính chính HEAD stale `a60a9858 → 6fb2c239`.
+2. **Quyết định nợ**: **`#6` đóng** dạng hết hạn. **`#9` và `#57` GIỮ MỞ** — đây là **lỗi/gap thật có bằng chứng**, KHÔNG đóng dạng "hết hạn/đúng thiết kế" như các lát trước. A0 mở Sóng 24 xử lý riêng.
+3. **Sổ §8 cuối**: **215 = 50 mở / 145 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`51−1=50`, `144+1=145`). Các số trước là lịch sử; gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 436 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#6` đóng + §8 50/145, `ACTIVE`/`STATE`/`ROADMAP` HEAD `f776c89b`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd330.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-331 · Mở Sóng 24 (`ST-335a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-330 chốt Sóng 23 (`f776c89b`), gate 3955/3955, sổ 215 = 50/145/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-335a`: **fix parity `#9` phần `sort_by` lambda 2 đối số** — interp trap `VS0501 arity`, VM trap `Sub … ()`; lane tối thiểu codegen/expr hoặc runtime/builtin, **không đổi SPEC**, test trong aggregator có sẵn (KHÔNG `.rs` cấp 1 mới, R8 39/40), gate + `vis-diff 100k lech=0`. Đây là lỗi thật, không phải gap thiết kế.
+2. `ST-335b`: repro-first phần map `#9` (`get_or`/`remove` hardcode `Ty::Str`) — nếu xác nhận gap thiết kế ⇒ giữ mở + journal, KHÔNG tự mở rộng SPEC; nếu đã hỗ trợ generic ⇒ docs-only đóng.
+3. `ST-335c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
+4. `ST-335d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
+5. `#57` (frontend cache) GIỮ mở — refactor loader/diags/tap/LSP blast radius lớn, VD-289 không tự mở. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
