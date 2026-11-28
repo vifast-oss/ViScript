@@ -58,28 +58,64 @@ fn tim_vbc(dir: &Path) -> Vec<PathBuf> {
     ds
 }
 
-/// **ST-87b** — không còn nhánh chết: đường `run` **không** đọc khoá v1, `cache.rs` **không** còn
-/// `khoa` v1; chỉ còn `khoa_multi`. (Ca đỏ trước khi sửa.)
-/// **ST-300b**: `run_run` chuyển sang `cli/run_cmd.rs`; quét cả tệp đó (cùng một đường chạy).
+/// Bản đồ `(đường .vbc, mtime)` — so sánh giữa hai lần chạy để chứng minh khoá **đọc** bằng
+/// khoá **ghi**: cache hit thật thì lần 2 không ghi lại (và không thêm) tệp `.vbc`.
+fn anh_xa_vbc(dir: &Path) -> std::collections::BTreeMap<PathBuf, std::time::SystemTime> {
+    tim_vbc(dir)
+        .into_iter()
+        .map(|p| {
+            let m = std::fs::metadata(&p)
+                .expect("meta .vbc")
+                .modified()
+                .expect("mtime .vbc");
+            (p, m)
+        })
+        .collect()
+}
+
+/// **ST-87b / ST-326d (nợ #58)** — không còn fast-path chết. Thay vì đọc source rồi grep tên hàm
+/// (brittle: đổi tên hàm là đỏ dù hành vi không đổi), ca đo **hành vi quan sát được** đã có ở
+/// `mot_module_lan_hai_byte_y_het_va_nhanh` + khoá cache observable: hai lần chạy phải byte y hệt,
+/// không marker `(cache)` của nhánh cũ, lần 2 nhanh (hit thật, bỏ codegen) và **không ghi lại**
+/// `.vbc` (khoá đọc = khoá ghi). Nếu còn đường đọc khoá v1 / ghi khoá v2 thì lần 2 trượt khoá ⇒
+/// codegen lại + ghi lại `.vbc` ⇒ ca đỏ. Bảo chứng "không còn fast-path chết" được giữ nguyên.
 #[test]
 fn khong_con_fast_path_khoa_v1() {
-    let main = std::fs::read_to_string(goc().join("crates/vis-cli/src/main.rs")).expect("main");
-    let run =
-        std::fs::read_to_string(goc().join("crates/vis-cli/src/cli/run_cmd.rs")).expect("run_cmd");
-    let cache =
-        std::fs::read_to_string(goc().join("crates/vis-loader/src/cache.rs")).expect("cache");
+    let d = thu_muc("kv1");
+    let cache = d.join("cache");
+    std::fs::create_dir_all(&cache).expect("cache");
+    let f = d.join("a.vis");
+    std::fs::write(&f, "print(1 + 2)\n").expect("ghi");
+
+    let (c1, o1, e1, t1) = chay(&cache, &f, &["--vm", "--tap"]);
+    assert_eq!(c1, 0, "lần 1 phải chạy ok: {e1:?}");
+    assert_eq!(o1, b"3\n");
+    let ban1 = anh_xa_vbc(&cache);
+    assert!(!ban1.is_empty(), "phải có .vbc sau lần 1");
+
+    let (c2, o2, e2, t2) = chay(&cache, &f, &["--vm", "--tap"]);
+    // Cùng một đường chạy: không rẽ nhánh khác giữa hai lần.
+    assert_eq!((c1, &o1, &e1), (c2, &o2, &e2), "hai lần phải byte y hệt");
+    // Không còn marker in bởi fast-path chết.
     assert!(
-        !main.contains("cache::khoa(") && !run.contains("cache::khoa("),
-        "đường run còn đọc khoá v1 (fast-path chết)"
+        !e1.windows(7).any(|w| w == b"(cache)"),
+        "đã bỏ fast-path: {e1:?}"
     );
+    // Cache hit thật ⇒ lần 2 nhanh, không codegen lại.
     assert!(
-        !cache.contains("pub fn khoa("),
-        "cache.rs còn `khoa` v1 không ai ghi"
+        t2 < 0.10,
+        "lần 2 phải ~12–20 ms, thật {:.1} ms (lần 1 {:.1} ms)",
+        t2 * 1000.0,
+        t1 * 1000.0
     );
-    assert!(
-        main.contains("cache::khoa_multi(") || run.contains("cache::khoa_multi("),
-        "phải dùng khoá multi"
+    // Khoá observable: đúng khoá ghi ⇒ lần 2 đọc trúng, không thêm và không ghi lại `.vbc`.
+    let ban2 = anh_xa_vbc(&cache);
+    assert_eq!(
+        ban1, ban2,
+        "cache hit phải giữ nguyên tập .vbc + mtime (khoá đọc phải bằng khoá ghi)"
     );
+
+    let _ = std::fs::remove_dir_all(&d);
 }
 
 /// **ST-87b ca (a)** — một tệp **một module**: hai lần `--vm --tap` **byte y hệt**, lần 2 **~12–20 ms**
