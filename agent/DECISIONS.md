@@ -5065,3 +5065,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-359c`: docs-only hữu ích (rustdoc `vis-hir`/`vis-types`/`vis-bytecode`), 0 dep, cấm `#![allow]`.
 4. `ST-359d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
 5. `#9`/`#23`/`#57`/`#66`/`#99` GIỮ mở (VD-332…VD-378). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-380 · Chốt Sóng 48 (`ST-359a/b/c/d` DONE, HEAD `f585c8e1`, gate sạch 3965/3965), đóng `#154`; `#9` GIỮ MỞ — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `f585c8e1`, đã push ahead 0; 4 merge: d `c378afad` → c `abc26a51` → a `9bb6a824` → b `f585c8e1`, nền `aeaedfa3` (VD-379). Gate `/home/ps/vislogs/final-main-st359b-journal-gate.log` **3965 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st359a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-359a` (tip `220b60b5`) **`#154` đóng kèm caveat** — đúng thiết kế VD-208 phương án A: `Type::Opt`/`Result` dựng sẵn, phương án B (bảng kiểu nội hàm + intern lazy) bị bác; 4 ca khoá VD-208 xanh; KHÔNG tự đổi kiểu/SPEC. `ST-359b` (tip `b6f00cb6`) — repro #9 **gap thật, GIỮ MỞ**: `get_or`/`remove` hardcode `Ty::Str` tại `registry.rs:157-158` + `dispatch/map.rs`/`helper.rs`; ca khoá `int` ⇒ `VS0412`, parity interp≡VM byte-bằng nhưng lệch kiểu; trùng ST-334b/335b, tái lập trên HEAD mới; A0 quyết mở rộng `Var(1)` hay chốt `str`-only, KHÔNG tự đổi. `ST-359c` (tip `fe540709`) docs-only — 3 crate `vis-hir`/`vis-types`/`vis-bytecode` đã sạch. `ST-359d` (merge `c378afad`) docs-only đính chính HEAD stale `5e93be79 → aeaedfa3`.
+2. **Sổ §8 cuối**: **215 = 8 mở / 187 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`9−1=8`, `186+1=187`). `#9`/`#23`/`#57`/`#66`/`#99` GIỮ MỞ. Các số trước là lịch sử (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 536 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#154` đóng + §8 8/187, `ACTIVE`/`STATE`/`ROADMAP` HEAD `f585c8e1`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd380.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-381 · Mở Sóng 49 (`ST-360a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-380 chốt Sóng 48 (`f585c8e1`), gate 3965/3965, sổ 215 = 8/187/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-360a`: repro-first `#66` (gap cache LSP 68,64×) — **chỉ cập nhật bằng chứng** cho A0, KHÔNG tự đổi LSP; nếu vẫn gap ⇒ giữ nợ.
+2. `ST-360b`: repro-first `#57` (frontend `--vm` chạy lại trước cache `.vbc`) — chỉ cập nhật bằng chứng, KHÔNG tự đổi VM; nếu vẫn gap ⇒ giữ nợ.
+3. `ST-360c`: docs-only hữu ích (rustdoc `vis-cli`/`vis-fmt`/`vis-loader`), 0 dep, cấm `#![allow]`.
+4. `ST-360d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md`, giữ số lịch sử VD-142.
+5. `#9`/`#23`/`#57`/`#66`/`#99` GIỮ mở (VD-332…VD-380). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
