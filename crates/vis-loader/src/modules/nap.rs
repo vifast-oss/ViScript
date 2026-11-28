@@ -336,6 +336,8 @@ impl Nap<'_> {
             std_mods,
             cho_ngoai: self.cho_ngoai,
             file: file_id,
+            che_do_lenh: mode == vis_syntax::Mode::Command,
+            kiem_tra_use_std: true,
         };
         let out = lower_into(
             &mut self.symbols,
