@@ -9,5 +9,6 @@
 pub(crate) mod fsnet;
 pub(crate) mod list;
 pub(crate) mod map;
+pub(crate) mod sqlite;
 pub(crate) mod str;
 pub(crate) mod time_json;
