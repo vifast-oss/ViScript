@@ -4666,3 +4666,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-340c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
 4. `ST-340d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
 5. `#9`/`#57` GIỮ mở (VD-332/334/336/338/340). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-342 · Chốt Sóng 29 (`ST-340a/b/c/d` DONE, HEAD `c3b34d3e`, gate sạch 3956/3956), đóng `#28`; giữ `#23` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `c3b34d3e`, đã push ahead 0; 4 merge: d `0ac1956c` → c `c993b1fa` → a `337ea380` → b `c3b34d3e`, nền `ef157fd9` (VD-341). Gate `/home/ps/vislogs/final-main-st340b-journal-gate.log` **3956 passed / 4 skipped**. **0 dòng mã sản phẩm đổi** ở cả 4 lát (journal + docs). R8 **39/40**, worktree/nhánh `st340a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-340a` (tip `f9195f58`) **`#23` nợ hỗn hợp GIỮ MỞ** — 4/5 vế xong (`net.read(t,64,500)` 3 đối số + lossy, `is_open` đã bỏ, connect mặc định 1s), chỉ `std.net.connect` dạng đầy đủ là GAP; 12 ca × 2 engine, KHÔNG tự đổi API net/SPEC, chờ A0 chọn hạ hay chốt dạng ngắn. `ST-340b` (tip `23b7fc0d`) **`#28` hết hạn/đã xử lý** — completion sau `.` đúng 2 field, hover field `**x**: int` qua LSP trực tiếp; vế "biến gộp mọi phạm vi" nằm ở #65/#66/#81, KHÔNG tuyên bố completion theo phạm vi. `ST-340c` (tip `a943f97c`) docs-only — 3 crate `vis-lsp`/`vis-plugin-host`/`vis-pkg` đã sạch, `cargo doc -D warnings` rc 0. `ST-340d` (merge `0ac1956c`) docs-only đính chính HEAD stale `94e3e6f4 → ef157fd9`.
+2. **Sổ §8 cuối**: **215 = 42 mở / 153 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`43−1=42`, `152+1=153`). `#9`/`#23`/`#57` GIỮ MỞ. Các số trước là lịch sử; gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 460 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#28` đóng + §8 42/153, `ACTIVE`/`STATE`/`ROADMAP` HEAD `c3b34d3e`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd342.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-343 · Mở Sóng 30 (`ST-341a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-342 chốt Sóng 29 (`c3b34d3e`), gate 3956/3956, sổ 215 = 42/153/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-341a`: repro-first nợ còn mở trong `SO-NO.md` §4 — ca tất định, lane tối thiểu; không tái lập ⇒ docs-only journal, ghi đúng dạng đóng.
+2. `ST-341b`: repro-first nợ khác, lane disjoint với a.
+3. `ST-341c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
+4. `ST-341d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
+5. `#9`/`#23`/`#57` GIỮ mở (VD-332/334/338/340/342). Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
