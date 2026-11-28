@@ -6,4 +6,5 @@
 //! `StdId` tới đúng miền; mỗi `goi` ở đây có nhánh dự phòng `unreachable!()` (lỗi nội bộ rõ,
 //! không im lặng) để bảo vệ khi router lệch. API std vẫn `167` hàm.
 
+pub(crate) mod list;
 pub(crate) mod str;
