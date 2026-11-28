@@ -4344,3 +4344,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-325c` (W3): đính chính chú thích `#145` trong `rt.rs` (`chan(0)` chặn ở đâu), doc-only, cargo doc -D warnings exit 0.
 4. `ST-325d` (W4): repro-first `#2` (`match` value context đẩy `false` vs `VS0501`), docs-only nếu không tái lập; nếu có thì sửa tối thiểu + diff 100k.
 5. R8 39/40 (không `.rs` cấp 1 mới), R1 cứng ≤1500; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-312 · Chốt Sóng 14 (`ST-325a/b/c/d` + `ST-325e`, HEAD `2f330a0f`, gate sạch 3952/3952), đóng `#2` + `#145` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `2f330a0f7a356ddb13c9f307227c9f43c90c3659` (merge cuối `ST-325a`), đã push ahead 0; 5 merge/lát Sóng 14: c `34159a2e` → d `1ac39320` → e `348c1411` → b `9384285d` → a `2f330a0f`, nền `37ae9c35` (VD-311). Gate sạch cuối `/home/ps/vislogs/final-main-st325a-gate.log` sha `624ab31c…`: nextest **3952 passed / 4 skipped**, fmt/clippy/R1..R10/DAG/rules OK; diff 100k `/home/ps/vislogs/final-main-st325a-diff.log` sha `cb575d8e…`: **`lech=0`**, seed `3523158054`; clippy `/home/ps/vislogs/final-main-st325a-clippy.log` sha `b5fd580c…`: **0 warning**. R8 **39/40**, 0 binary test cấp 1 mới, worktree/nhánh `st325a..e` đã dọn.
+
+1. **Phê chuẩn xử lý 5 lát**: `ST-325a` (tip `804eef85`, merge `2f330a0f`) R1 `stdlib.rs` **976 → 182**, tách 6 miền `dispatch/{str,list,map,time_json,fsnet,sqlite}`, router `match id` **không `_ =>`** (exhaustiveness compile-time giữ), API_STD **167**, VBC1/cache không đổi, gate sau mỗi miền + diff 0. `ST-325b` (merge `9384285d`) **DỪNG/churn** `vm_frame.rs` **23 commit/90 ngày > 15**, journal-only, 0 dòng mã, `vm_frame.rs` giữ 958 — KHÔNG nới ngưỡng, KHÔNG tuyên bố đạt <900. `ST-325c` (merge `34159a2e`) `#145` **đã đúng** từ `ST-316b` tại `rt/ops.rs:43-47` (`rt.rs` chỉ 28 dòng, đường dẫn cũ `rt.rs:128-129` trong sổ lỗi thời), journal-only. `ST-325d` (merge `1ac39320`) **đóng `#2`** — VM `codegen/expr.rs` value-fallthrough `Const(false)` → `trap_no_arm(true)` `VS0501`, parity interp≡VM byte-bằng, 3 test `lang_it/st325d.rs`, gate 3952, diff 0. `ST-325e` (merge `348c1411`) doc-only sửa **9 link rustdoc** `vis-runtime` (`rt/sched/mod.rs`, `rt/select.rs`), `cargo doc -D warnings` **101 → 0**, không `#![allow]`.
+2. **Đóng nợ**: **`#2`** ở `ST-325d`; **`#145`** ở `ST-325c` (đã đúng từ `ST-316b`). Sổ §8 cuối **215 = 75 mở / 121 đóng / 16 VS3 / 2 không làm / 1 điều hướng** (`76−1=75`, `120+1=121`). `77/119`, `79/117`, `82/114` là số lịch sử; gap `#205` không cấp; các VD trước giữ nguyên văn (VD-142). **Không tuyên bố** đã siết khe tyck `xet_het` (`Some(1)` được coi là phủ) — nợ riêng nếu cần.
+3. **Caveat / bài học**: `ST-325b` chứng minh ngưỡng churn >15 là điều kiện dừng cứng; 2 ứng viên headroom khác `codegen/than.rs` (19) và `interp/frame/expr.rs` (17) cũng vượt ngưỡng ⇒ chỉ `async_net/conn.rs` (churn 2) đưa vào Sóng 15.
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag** `v0.6.0`/`v1.0.0-rc1`, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 400 hàng QUEUE**.
+5. **Đồng bộ (docs-only)**: `QUEUE` 4 hàng DONE, `SO-NO` `#2`/`#145` đóng + §8 75/121, `ACTIVE`/`STATE`/`ROADMAP` HEAD `2f330a0f`/gate 3952/Sóng 14 xong, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd312.md`. Commit `[ST-00]` riêng (VD-279), 0 tệp `crates/`.
+
+
+### VD-313 · Mở Sóng 15 (`ST-326a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-312 chốt Sóng 14 (`2f330a0f`), gate 3952/3952, sổ 215 = 75/121. VD-289 tiếp diễn, không soak/fuzz/tag. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-326a` (W1): R1 headroom `vis-host-native/src/async_net/conn.rs` **914 → <900**, move khối TLS sang `conn/tls.rs`, churn **2/90 ngày** (duy nhất qua ngưỡng trong 4 ứng viên); gate + clippy, không vis-diff (không chạm compiler/runtime/VM).
+2. `ST-326b` (W2): repro-first **`#96`** (`check --json` lặp module khi nhiều đối số) — lane `cli/check.rs` + `cli_it/json_ra.rs`, dedup theo `rel` giữ thứ tự, diagnostics tệp phụ không mất; gate + test CLI, không diff.
+3. `ST-326c` (W3): rustdoc 3 crate `vis-core`/`vis-bytecode`/`vis-lsp` `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` exit 0; doc-comment/code span, cấm `#![allow]`, 0 dep (DAG 23 crate/5 tầng); không diff.
+4. `ST-326d` (W4): đóng **`#58`** ca brittle `cli_it/cache_fastpath.rs` thay bằng assert hành vi; test-only, 0 dòng sản phẩm, R8 39/40; gate + test CLI đỏ→xanh.
+5. R8 39/40 (không `.rs` cấp 1 mới), R1 cứng ≤1500; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
