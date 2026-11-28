@@ -4410,3 +4410,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-328c`: rustdoc crate chưa kiểm `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` exit 0 (code span/`crate::`, cấm `#![allow]`).
 4. `ST-328d`: test/tooling hoặc docs-only có bằng chứng log lặp lại được.
 5. R8 39/40 (không `.rs` cấp 1 mới), R1 cứng ≤1500; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM.
+
+
+### VD-318 · Chốt Sóng 17 (`ST-328a/b/c/d` DONE, HEAD `c158e17a`, gate sạch 3955/3955), đóng `#3` + `#14` + `#20` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `c158e17a`, đã push ahead 0; 4 merge: d `ba97d602` → c `11ade191` → b `b2cf2f11` → a `c158e17a`, nền `9ee4e781` (QUEUE) / `e834dd88` (VD-316). Gate `/home/ps/vislogs/final-main-st328a-journal-gate.log` **3955 passed / 4 skipped**. **0 dòng mã sản phẩm đổi** ở 3 lát repro (a/b/c journal-only), d doc-only. R8 **39/40**, 0 binary cấp 1 mới.
+
+1. **Phê chuẩn DONE 4/4**: `ST-328a` (tip `f84af8d8`) **`#14` hết hạn từ VD-268** — `p.x += 1` check 0/run 0/VM 0 stdout `2`, gán ghép field đã hạ. `ST-328b` (tip `e153a505`) **`#3` hết hạn từ VD-268** — `x.f[0][1]=9` exit 0 interp≡VM, `VS0412` chỉ cho gốc `let`/kiểu giữa sai. `ST-328c` (tip `c4d594e9`) **`#20` đúng thiết kế** — `chan(-1)` trap `VS0501` exit 101 byte-bằng interp≡VM, `Chan` in `<kênh>`, `check` xanh có chủ đích. `ST-328d` (merge `ba97d602`) sửa **8 link rustdoc** `vis-diag` (0/sạch)/`vis-syntax` (1)/`vis-types` (7), `cargo doc -D warnings` 101→0, không `#![allow]`.
+2. **Cách đóng (chống ghi sai)**: `#3`/`#14` ghi dạng **"đã hết hạn / tính năng có từ VD-268"**, **KHÔNG** viết "`VS0412`/`VS0201` chặn là đúng thiết kế" (sai sau VD-268). `#20` ghi dạng **"đúng thiết kế"**. Sổ §8 cuối **215 = 68 mở / 128 đóng / 16 VS3 / 2 không làm / 1 điều hướng** (`71−3=68`, `125+3=128`). Gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+3. **Đính chính VD-317**: văn phạm VD-317 gán `ST-328a`=R1 headroom/`c`=rustdoc/`d`=test-tooling; **thực tế theo QUEUE (nguồn tiến độ)** là `a`=#14/`b`=#3/`c`=#20/`d`=rustdoc. Ghi nhận tại đây, không rewrite VD-317 (VD-142). R1 headroom không còn ứng viên khả thi: 3 tệp >900 (`vm_frame.rs` 958 churn 23, `codegen/than.rs` 949 churn 19, `frame/expr.rs` 906 churn 17) đều vượt ngưỡng 15 ⇒ DỪNG.
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 412 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` 3 nợ đóng + §8 68/128, `ACTIVE`/`STATE`/`ROADMAP` HEAD `c158e17a`/gate 3955, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd318.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-319 · Mở Sóng 18 (`ST-329a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-318 chốt Sóng 17 (`c158e17a`), gate 3955/3955, sổ 215 = 68/128. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-329a`: repro-first nợ còn mở trong `SO-NO.md` §4 — chọn ca tất định, lane tối thiểu; không tái lập ⇒ docs-only journal. Ghi đúng dạng đóng (hết hạn / đúng thiết kế / đã siết).
+2. `ST-329b`: repro-first nợ khác, lane disjoint với a.
+3. `ST-329c`: docs-only hữu ích (rustdoc/vệ sinh tài liệu có log lặp lại được), 0 dep, cấm `#![allow]`.
+4. `ST-329d`: test/tooling hoặc docs-only có bằng chứng; R8 39/40, 0 `.rs` cấp 1 mới.
+5. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
