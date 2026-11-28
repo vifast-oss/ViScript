@@ -4366,3 +4366,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-326c` (W3): rustdoc 3 crate `vis-core`/`vis-bytecode`/`vis-lsp` `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` exit 0; doc-comment/code span, cấm `#![allow]`, 0 dep (DAG 23 crate/5 tầng); không diff.
 4. `ST-326d` (W4): đóng **`#58`** ca brittle `cli_it/cache_fastpath.rs` thay bằng assert hành vi; test-only, 0 dòng sản phẩm, R8 39/40; gate + test CLI đỏ→xanh.
 5. R8 39/40 (không `.rs` cấp 1 mới), R1 cứng ≤1500; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-314 · Chốt Sóng 15 (`ST-326a/b/c/d` DONE, HEAD `14acff55`, gate sạch 3955/3955), đóng `#96` + `#58` — A0, 2026-11-28
+
+> **Căn cứ**: `main` sạch @ `14acff55` (merge cuối `ST-326a`), đã push ahead 0; 4 merge Sóng 15: d `48b3ad39` → c `e555eaf4` → b `fde6de35` → a `14acff55`, nền `7194bbb6` (VD-313/QUEUE). Gate cuối `/home/ps/vislogs/final-main-st326a-gate-fast.log`: **3955 passed / 4 skipped, RC=0** (+3 test từ b); `cli_it` 527/527, clippy 0. **KHÔNG chạy `vis-diff`** — 4 lát doc/test/CLI/host-native không chạm compiler/runtime/VM (VD-289). R8 **39/40**, 0 binary cấp 1 mới, worktree/nhánh `st326a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4**: `ST-326a` (tip `493e6d68`) R1 `conn.rs` **914 → 236**, khối TLS → `conn/tls.rs` **690**, churn **2/90 ngày**, move byte-exact 6 hunk; caveat hệ quả cơ học: thêm cấp `conn_impl::tls` ⇒ đổi **6 token tầm nhìn** (5 `pub(super)` → `pub(in crate::async_net)` cùng vùng thấy, caller `async_net/mod.rs` không đổi; `try_write_tls` `fn` → `pub(super)`) — **KHÔNG đổi chữ ký/path gọi/API/VBC1/cache**, chấp nhận. `ST-326b` (merge `fde6de35`) **đóng `#96`** — repro `common.vis` lặp 2 → dedup `files[]` theo `rel`, 3 test `cli_it/json_ra.rs`, TAP byte-equal, exit 0/1 giữ. `ST-326c` (merge `e555eaf4`) sửa **16 link rustdoc** hỏng `vis-core`/`vis-bytecode`/`vis-lsp`, `cargo doc -D warnings` 101→0, không `#![allow]`, link resolve thật không sửa. `ST-326d` (merge `48b3ad39`) **đóng `#58`** — thay 3 assert grep source bằng assert hành vi cache, mutation red→xanh, 0 dòng sản phẩm.
+2. **Đóng nợ**: **`#96`**, **`#58`** ở Sóng 15. Sổ §8 cuối **215 = 73 mở / 123 đóng / 16 VS3 / 2 không làm / 1 điều hướng** (`75−2=73`, `121+2=123`). Các số trước là lịch sử; gap `#205` không cấp; VD trước giữ nguyên văn (VD-142).
+3. **Miễn diff có lý do**: cả 4 lát không đụng parser/tyck/codegen/runtime/VM — b là CLI `check --json`, a là host-native `async_net`, c/d doc/test. Nếu fix lan sang engine ⇒ bật lại `vis-diff 100k` bắt buộc.
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag** `v0.6.0`/`v1.0.0-rc1`, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 404 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#96`/`#58` đóng + §8 73/123, `ACTIVE`/`STATE`/`ROADMAP` HEAD `14acff55`/gate 3955, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-28-vd314.md`. Commit `[ST-00]` riêng (VD-279), 0 tệp `crates/`.
+
+
+### VD-315 · Mở Sóng 16 (`ST-327a/b/c/d`) — A0, 2026-11-28
+
+> Căn cứ: VD-314 chốt Sóng 15 (`14acff55`), gate 3955/3955, sổ 215 = 73/123. VD-289 tiếp diễn, không soak/fuzz/tag. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-327a`: R1 headroom ứng viên tiếp theo đo churn trước (ngưỡng >15 ⇒ DỪNG như ST-325b/ST-326a); ưu tiên file >900 chưa tách.
+2. `ST-327b`: repro-first một nợ còn mở trong `SO-NO.md` §4 (chọn ca tất định, lane tối thiểu; không repro ⇒ docs-only).
+3. `ST-327c`: rustdoc crate khác `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` exit 0 (sửa link/code span, cấm `#![allow]`).
+4. `ST-327d`: test/tooling hoặc docs-only có bằng chứng log lặp lại được.
+5. R8 39/40 (không `.rs` cấp 1 mới), R1 cứng ≤1500; A0 chốt riêng `[ST-00]`; `ST-309` BLOCKED, không tag. Mỗi lát gate --fast; diff 100k nếu đụng compiler/runtime/VM.
