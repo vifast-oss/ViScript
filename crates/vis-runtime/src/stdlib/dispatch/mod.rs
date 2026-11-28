@@ -7,4 +7,5 @@
 //! không im lặng) để bảo vệ khi router lệch. API std vẫn `167` hàm.
 
 pub(crate) mod list;
+pub(crate) mod map;
 pub(crate) mod str;

@@ -126,41 +126,9 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
         | StdId::ListSum | StdId::ListProduct | StdId::ListMean
         | StdId::ListMedian | StdId::ListSumFloat | StdId::ListMinFloat
         | StdId::ListMaxFloat => dispatch::list::goi(host, id, &args, span),
-        // ----- std.map -----
-        // **VD-270 (strlen)**: map rỗng (0 cặp) ⇒ `bool`.
-        StdId::MapIsEmpty => {
-            let kv = ban_do(name, &args[0], 0, span)?;
-            Ok(Value::Bool(kv.is_empty()))
-        }
-        // **VD-270 (map-contains-key)**: khoá có mặt theo `eq` cấu trúc như `map.has`.
-        StdId::MapContainsKey => mapcontainskey::goi(name, &args, span),
-        StdId::MapKeys | StdId::MapValues => {
-            let kv = ban_do(name, &args[0], 0, span)?;
-            let out: Vec<Value> = if name == "map.keys" {
-                kv.iter().map(|(k, _)| k.clone()).collect()
-            } else {
-                kv.iter().map(|(_, v)| v.clone()).collect()
-            };
-            Ok(Value::list(out))
-        }
-        StdId::MapMerge => {
-            // **ST-316a F5**: gọi thẳng `VisMap::merge` trên map `a` **sở hữu** — last-wins,
-            // giữ vị trí `a` cho khoá đã có, nối cuối cho khoá mới; không dựng lại `Vec`.
-            chung::map_merge(name, &mut args, span)
-        }
-        StdId::MapGetOr => {
-            let kv = ban_do(name, &args[0], 0, span)?;
-            let k = chuoi(name, &args[1], 1, span)?;
-            let mac_dinh = args[2].clone();
-            let kvk = Value::Str(k.to_string());
-            // **ST-315b**: tra qua `VisMap::get` — dùng chỉ mục băm khi map đủ lớn.
-            Ok(kv.get(&kvk).cloned().unwrap_or(mac_dinh))
-        }
-        StdId::MapRemove => {
-            // **ST-316a F5**: gọi thẳng `VisMap::remove` (xoá tại chỗ khi không chia sẻ, giữ
-            // thứ tự Q3 + chỉ mục băm đồng bộ) thay vì lọc rồi dựng lại `Vec`/`Value::map`.
-            chung::map_remove(name, &mut args, span)
-        }
+        StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
+        | StdId::MapValues | StdId::MapMerge | StdId::MapGetOr
+        | StdId::MapRemove => dispatch::map::goi(id, &mut args, span),
         // **ST-314a (VD-290)**: `StdId` đi thẳng vào dispatch con — không còn `starts_with`
         // chuỗi; thêm biến thể mới mà quên route ⇒ **lỗi biên dịch** (match vét cạn).
         id @ (StdId::PathAncestors
