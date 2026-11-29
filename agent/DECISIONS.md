@@ -5603,3 +5603,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-382c` (W3, **re-verify 3-OS**): sau fix ST-382a, chạy lại 1 chu kỳ gate + vis-targets + WASI trên `ps` và (`mps`/`psvn` nếu có) — ghi exit code thật, KHÔNG giả. Nếu vẫn exit 1 ⇒ báo A0, giữ No-Go.
 4. `ST-382d` (W4, docs): cập nhật hồ sơ Go/No-Go + 4 tiêu chí theo kết quả Sóng 71; KHÔNG tự tag, KHÔNG tự mở `ST-309`, KHÔNG đuổi hash HEAD.
 5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; không tag.
+
+
+### VD-427 · Chốt Sóng 71 (`ST-382a/b/c/d` DONE, merge cuối `e72a9432`, gate sạch **3989**/3989) — FIX lỗi rustdoc 3-OS thật — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `e72a9432`, đã push; 4 merge: d `9a3aa466` → c `bf3c7fcf` → b `feedc463` → a `e72a9432`, nền `63c48f29` (VD-426). Gate cây gộp **fresh** `/home/ps/vislogs/final-s71/gate-fresh.log`: `--- rustdoc: OK`, **3989 passed / 4 skipped**, `GATE_RC=0`. R8 **39/40**. Report-check **38 báo cáo / 628 hàng QUEUE**. Sổ §8 **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**.
+
+1. **`ST-382a` FIX THẬT cross-OS** (`vis-host-linux/src/lib.rs`, path top-level): đổi 5 intra-doc link ``[`Probe::Co`]``/``[`Probe::Khong`]``/``[`Probe::KhongRo`]``/``[`probe`]``/``[`sandbox`]`` thành code span, giữ nội dung/cấu trúc doc, **KHÔNG `#![allow]`/dep/API đổi**. Repro TRƯỚC exit **101** trên cả 3 môi trường (`ps` mô phỏng cfg=windows, `mps` Darwin thật, `psvn` MINGW thật — 5 unresolved link). Verify SAU: `RUSTDOCFLAGS="-D warnings" cargo doc` exit **0 cả 3 OS** (`st382a-doc-{ps,mps,psvn}.log`, exit lấy từ file `.exit` vis-remote, nguồn gửi cùng SHA `d01f39a0…`). Caveat trung thực: mps/psvn dùng **crate tái dựng từ source đã fix**, không phải full gate trên máy đó.
+2. **`ST-382b` audit**: quét mọi `#![cfg(target_os=...)]` + intra-doc link — chỉ 1 ca khớp đúng mẫu (lane a), **0 ca bounded mới**, 0 `#![allow]`, 0 API đổi. `ST-382c` re-verify: `ps` gate/targets/WASI exit 0; `mps`/`psvn` connectivity OK nhưng re-verify = CHỜ; ghi rõ chu kỳ chạy trên nền `bb631b8e` trước fix landed, **KHÔNG tuyên bố 3-OS sạch cho full gate**, KHÔNG tự tuyên bố đủ 4/4. `ST-382d` giữ **No-Go tạm**.
+3. **Tiêu chí thoát `VD-289` vẫn 2/4 trên bằng chứng đầy đủ**: (1) sổ 0 mở ✓, (2) ≥3/4 luồng mã 2 sóng ✓, (3) doc sạch 3 OS ✓ nhưng **full gate 3 OS chưa tươi** ✗, (4) bench chưa đo được ✗. Giữ `ST-309 = BLOCKED`, **không tag**.
+4. **Bất biến**: VD-419 tiếp diễn, không soak/fuzz/3× full gate, **không đuổi hash HEAD**. Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-29-vd427.md`, commit `[ST-00]` riêng.
+
+
+### VD-428 · Mở Sóng 72 (`ST-383a/b/c/d`) — Hoàn tất 2 tiêu chí thoát `VD-289` — A0, 2026-11-29
+
+> Căn cứ: VD-427 chốt Sóng 71 (`e72a9432`), baseline 3989/3989. VD-425/427: 2/4 tiêu chí đạt; còn (3) full gate 3-OS tươi sau fix và (4) bench không hồi quy. Mốc dừng `1796000400`. **KHÔNG tự tag**, KHÔNG tự mở `ST-309` — chỉ thu thập bằng chứng trình A0.
+
+1. `ST-383a` (W1): **full gate thật trên `mps` + `psvn`** sau fix ST-382a — sync đúng `H_code`, chạy `./vis-dev gate --fast` trên 2 máy, ghi exit code THẬT + sha log. Nếu máy không có/ Không sync được ⇒ ghi rõ "chờ", KHÔNG giả xanh. ≤1 journal + log ngoài repo.
+2. `ST-383b` (W2): **bench đo lại máy yên tĩnh** — pin CPU, ≥5 lần lặp, loadavg ghi rõ; so A/B; nếu vẫn nhiễu ⇒ kết luận trung thực "không đo được khác biệt có ý nghĩa", KHÔNG tuyên bố hồi quy/cải thiện. journal + log+sha.
+3. `ST-383c` (W3): cập nhật 4 tiêu chí thoát VD-289 theo kết quả a/b — docs-only, KHÔNG tự nâng Go nếu chưa đủ 4/4 bằng chứng, KHÔNG đuổi hash HEAD.
+4. `ST-383d` (W4): hồ sơ Go/No-Go cuối trình A0 — 2 lựa chọn + khuyến nghị trung thực + phiếu trả lời trống; KHÔNG tự tag, KHÔNG tự mở ST-309.
+5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; VD-419 tiếp diễn (≥3/4 luồng mã), không tag.
