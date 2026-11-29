@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-422`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-424`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **410** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **412** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -425,3 +425,5 @@
 | VD-420 | Chốt Sóng 67 (ST-378a/b/c/d DONE, merge cuối abc26990, gate 3973/3973), #109 HOLD + audit #71/#83 + FIX 7 fence docs, sổ 0/195/16 | đã chốt | 5532 |
 | VD-421 | Mở Sóng 68 (ST-379a/b/c/d) — 3/4 luồng mã thật theo VD-419 — A0, 2026-11-29 | đã chốt | 5541 |
 | VD-422 | Chốt Sóng 68 (ST-379a/b/c/d DONE, HEAD 5f68223d, gate fresh 3974/3974), FIX automation + VM + HOLD measured, sổ 0/195/16 | đã chốt | 5552 |
+| VD-423 | Chốt Sóng 69 (ST-380a/b/c/d DONE, HEAD 2a95c326, gate fresh 3989/3989), 3 FIX thật + R40, 4/4 luồng mã, sổ 0/195/16 | đã chốt | 5564 |
+| VD-424 | Mở Sóng 70 (ST-381a/b/c/d) — Pre-Freeze & tiêu chí thoát VD-289 — A0, 2026-11-29 | đã chốt | 5576 |

@@ -5559,3 +5559,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 4. **`ST-379d`** đồng bộ `docs/SPEC.md` §12: bỏ chữ ký `main` stale (ST-321a), thay cross-ref §9.2 bằng luật tyck thật (`main_sig.rs`, `VS0412`/`VS0401`); thêm §12.1 ranh giới `v1.0` vs `v1.1+` theo VD-419 §5. Giữ hash lịch sử `c4337ce`, **KHÔNG đuổi HEAD** (VD-419 §2.3). R10 + doc-examples 31 khối PASS.
 5. **Luật VD-419 §2.4** (≥3/4 luồng mã thật) **đạt**: a automation ✓ + b mã VM ✓ + c measurement thật (dù HOLD, có baseline/bằng chứng định lượng, không phải VS3-HOLD) + d docs gắn mã. Baseline nâng **3973 → 3974** (1 test mới).
 6. **Bất biến**: **không tag**, `ST-309` **BLOCKED**, VD-289 tiếp diễn (không soak/fuzz/3× full gate). Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-29-vd422.md`, commit `[ST-00]` riêng.
+
+
+### VD-423 · Chốt Sóng 69 (`ST-380a/b/c/d` DONE, merge cuối `2a95c326`, gate sạch **3989**/3989) — 3 FIX thật + R40 — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `2a95c326`, đã push; 4 merge: d `2297aa29` → a `34b75269` → b `773e72bb` → c `2a95c326`, nền `353daa23` (VD-422/VD-419). Gate cây gộp **fresh** `/home/ps/vislogs/final-s69/gate-fresh.log`: `--- rustdoc: OK`, **3989 passed / 4 skipped** (3974 + 7 + 5 + 3), `GATE_RC=0` (sau `cargo clean` 2,2 GiB — bài học VD-422). R8 **39/40**. Report-check **38 báo cáo / 620 hàng QUEUE**. Sổ §8 **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**.
+
+1. **`ST-380a` FIX THẬT** `int(x)`/`float(x)`: trước `vis check` xanh oan nhưng `vis run`/`--vm` đều `VS0501`; thêm `SIGS` 27→29, helper `ep_kieu` dùng chung interp≡VM, nhánh tyck `VS0401`/`VS0412` (gợi ý `str.parse_*`), `la_builtin` nhận 2 tên; `float→int` chặn NaN/∞/`±2^63` bằng `VS0507`. 6 tệp (5 prod + test trong aggregator `lang_it`, 0 `.rs` cấp 1 mới), không đụng VBC1. Gate **3981** (+7), `vis-diff 100k lech=0`. **Lưu ý A0**: `int`/`float` làm giá trị hạng nhất (`let f = int`) nằm ngoài phạm vi, cần đăng ký `BUILTIN_VALUE_NAMES` riêng.
+2. **`ST-380b` FIX THẬT** pattern `Shape.Circle(r)`: trước đỏ `VS0201` ở `match`/`if let`/`while let`; `atom_pattern` nhận `dotted_path` (CST lossless), `lower/pat.rs` gom segment vào `HPat::Ctor.path` (đã là `Vec<String>`, không đổi HIR công khai), 5 ca mới `lang_it/st380b_pattern_prefix.rs` parity interp≡VM byte-for-byte. Gate **3979** (+5), `vis-diff 100k lech=0`.
+3. **`ST-380c` FIX THẬT** LSP completion sau `.`: `goi_y_phuong_loi(module, tien_to)` lấy từ nguồn duy nhất `vis_hir::stdlib::FUNCS` (48 `str`/26 `list`/7 `map`), lọc bằng `phuong_loi::khop_nhan`, ưu tiên thành viên người dùng/impl alias-enum rồi fallback FUNCS; 3 test mới `lsp_it`. Gate **3977** (+3). Không vis-diff (LSP).
+4. **`ST-380d`** nộp `R40-viscript.{md,json,.json.license}` — phủ 620 hàng, `check_report.py --all` **38 báo cáo / 620 hàng**, HEAD lấy `git rev-parse` (KHÔNG gõ hash cứng — VD-419 §2.3), giữ R38/R39.
+5. **Luật VD-419 §2.4 đạt 4/4 luồng mã thật** (a/b/c fix + d report), cao hơn ngưỡng ≥3/4. Baseline **3974 → 3989**.
+6. **Bất biến**: **không tag**, `ST-309` **BLOCKED**. Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-29-vd423.md`, commit `[ST-00]` riêng.
+
+
+### VD-424 · Mở Sóng 70 (`ST-381a/b/c/d`) — Pre-Freeze & Tiêu chí Thoát `VD-289` — A0, 2026-11-29
+
+> Căn cứ: VD-423 chốt Sóng 69 (`2a95c326`), baseline 3989/3989, sổ 0 mở/195 đóng/16 VS3. VD-419 §3 lộ trình Sóng 70. Mốc dừng `1796000400` (30/11 10:00 JST). **Không tự tag** — chỉ chuẩn bị hồ sơ trình A0/người dùng.
+
+1. `ST-381a` (W1): bench A/B toàn diện `bin/vis-bench` release so nền trước Sóng 68 — ghi số đo trung thực (nếu nhiễu thì nói rõ), không tự tuyên bố cải thiện.
+2. `ST-381b` (W2): 1 chu kỳ kiểm đa nền trên cùng `H_code` — `ps` Linux gate + `bin/vis-targets` + WASI `400×2` (hoặc số hiện hành); `psvn`/`mps` chỉ khi có máy (không giả). Ghi log + sha. Chạy ở khung Cao điểm 0-LLM nếu có thể (VD-287).
+3. `ST-381c` (W3): rà soát 4 tiêu chí thoát `VD-289` (§4 VD-419) — (1) sổ 0 mở, (2) ≥3/4 luồng mã thật 2 sóng liên tiếp, (3) gate/clippy/rustdoc sạch 3 OS, (4) bench không hồi quy — docs-only journal đề xuất A0, KHÔNG tự mở `ST-309`.
+4. `ST-381d` (W4): hồ sơ Go/No-Go mở lại `ST-309` trình A0/người dùng chốt tag `v0.6.0` → `v1.0.0-rc1` — KHÔNG tự tag, KHÔNG tự chuyển `ST-309` khỏi `BLOCKED`.
+5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; không đuổi hash HEAD (VD-419 §2.3).
