@@ -210,7 +210,10 @@ fn ten_ty(t: &Ty) -> String {
 
 /// Tham số đầu của hàm `FUNCS` có nhận đúng **loại** người nhận không — cùng luật
 /// `kiem_std_method` (người nhận là `list`/`map`/`str`).
-fn khop_nhan(module: &str, dau: &Ty) -> bool {
+///
+/// **ST-380c**: `pub(super)` để completion trong `goi_y` dùng **chung** luật khớp người nhận
+/// với hover — một nguồn duy nhất, không chép lại bảng điều kiện.
+pub(super) fn khop_nhan(module: &str, dau: &Ty) -> bool {
     match module {
         "list" => matches!(dau, Ty::List(_) | Ty::ListStr),
         "map" => matches!(dau, Ty::Map(..)),

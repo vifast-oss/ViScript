@@ -313,12 +313,31 @@ fn lsp_completion_sau_cham_co_phuong_thuc() {
     assert!(ds.iter().any(|(l, _, _)| l == "x"), "vẫn có trường: {ds:?}");
 }
 
-/// (c) `s: str` (kiểu biết nhưng **không** có bảng thành viên) ⇒ **rỗng**, không fallback.
+/// (c) `s: str` — **ST-380c**: không có bảng thành viên người dùng ⇒ phương thức `std.str.*`
+/// từ nguồn duy nhất `FUNCS` (không fallback, không lẫn `s.join` sai người nhận).
 #[test]
 fn lsp_completion_sau_cham_kieu_khong_ho_tro() {
     let text = "fn f(s: str):\n    s.\n";
     let ds = goi_y(text, 1, 6);
-    assert!(ds.is_empty(), "str không có thành viên ⇒ rỗng: {ds:?}");
+    let labels: Vec<&str> = ds.iter().map(|(l, _, _)| l.as_str()).collect();
+    assert!(labels.contains(&"upper"), "str.upper từ FUNCS: {ds:?}");
+    assert!(labels.contains(&"split"), "str.split từ FUNCS: {ds:?}");
+    assert!(
+        labels.contains(&"is_empty"),
+        "str.is_empty từ FUNCS: {ds:?}"
+    );
+    assert!(
+        !labels.contains(&"join"),
+        "str.join nhận list[str] ⇒ không phải method của s: str: {ds:?}"
+    );
+    assert!(
+        ds.iter().all(|(_, k, _)| *k == 3),
+        "kind function 3: {ds:?}"
+    );
+    assert!(
+        !labels.iter().any(|l| ["print", "let", "fn"].contains(l)),
+        "không fallback: {ds:?}"
+    );
 }
 
 /// (d) biến **không rõ kiểu** (`foo()` chưa biết) ⇒ fallback **toàn bộ** như cũ (51 mục — VD-267).
@@ -414,14 +433,19 @@ fn lsp_completion_receiver_generic_option() {
     chi_thanh_vien_p(&text);
 }
 
-/// (f) generic mà kiểu con không có bảng thành viên (`list[int]`) ⇒ vẫn rỗng, không fallback.
+/// (f) `list[int]` — **ST-380c**: kiểu con không có bảng ⇒ phương thức `std.list.*` từ FUNCS.
 #[test]
 fn lsp_completion_receiver_generic_khong_co_thanh_vien() {
     let text = "fn main():\n    let xs: list[int] = [1, 2]\n    xs.\n";
+    let ds = goi_y_sau_cham(text);
+    let labels: Vec<&str> = ds.iter().map(|(l, _, _)| l.as_str()).collect();
+    assert!(labels.contains(&"sort"), "list.sort từ FUNCS: {ds:?}");
+    assert!(labels.contains(&"reverse"), "list.reverse từ FUNCS: {ds:?}");
     assert!(
-        goi_y_sau_cham(text).is_empty(),
-        "list[int] không có thành viên ⇒ rỗng"
+        labels.contains(&"is_empty"),
+        "list.is_empty từ FUNCS: {ds:?}"
     );
+    assert!(!labels.contains(&"print"), "không fallback: {ds:?}");
 }
 
 /// (g) tiền tố sau receiver phức tạp vẫn lọc đúng (chỉ `show` cho `(p).sh`).
@@ -431,6 +455,58 @@ fn lsp_completion_receiver_ngoac_loc_tien_to() {
     let ds = goi_y(&text, 8, 10);
     let labels: Vec<&str> = ds.iter().map(|(l, _, _)| l.as_str()).collect();
     assert_eq!(labels, ["show"], "lọc tiền tố `sh`: {ds:?}");
+}
+
+// ---------------------------------------------------------------------------
+// **ST-380c (VD-419 / Sóng 69)** — completion phương thức `std.str`/`list`/`map` sau `.` lấy từ
+// nguồn duy nhất `FUNCS`; `impl` alias/enum vẫn đi qua `ThanhVien` (không đổi).
+// ---------------------------------------------------------------------------
+
+/// `detail` lấy thẳng từ chữ ký `FUNCS` (`str.upper(str) -> str`), kind 3 (function).
+#[test]
+fn lsp_completion_sau_cham_std_method_detail() {
+    let text = "fn f(s: str):\n    s.\n";
+    let ds = goi_y(text, 1, 6);
+    let upper = ds
+        .iter()
+        .find(|(l, _, _)| l == "upper")
+        .expect("str.upper phải có trong FUNCS");
+    assert_eq!(upper.1, 3, "kind function: {upper:?}");
+    assert_eq!(
+        upper.2.as_deref(),
+        Some("str.upper(str) -> str"),
+        "detail từ FUNCS: {upper:?}"
+    );
+}
+
+/// Tiền tố sau receiver kiểu lõi vẫn lọc đúng (chỉ `starts_with`/`strip_*` cho `s.st`).
+#[test]
+fn lsp_completion_sau_cham_std_method_loc_tien_to() {
+    let text = "fn f(s: str):\n    s.st\n";
+    let ds = goi_y(text, 1, 8);
+    let labels: Vec<&str> = ds.iter().map(|(l, _, _)| l.as_str()).collect();
+    assert!(
+        labels.contains(&"starts_with") && labels.contains(&"strip_prefix"),
+        "lọc tiền tố `st`: {ds:?}"
+    );
+    assert!(
+        labels.iter().all(|l| l.starts_with("st")),
+        "không lọt method ngoài tiền tố: {ds:?}"
+    );
+}
+
+/// `m: map[str, int]` ⇒ phương thức `std.map.*` từ FUNCS (`keys`, `values`, `contains_key`).
+#[test]
+fn lsp_completion_sau_cham_std_map() {
+    let text = "fn f(m: map[str, int]):\n    m.\n";
+    let ds = goi_y(text, 1, 6);
+    let labels: Vec<&str> = ds.iter().map(|(l, _, _)| l.as_str()).collect();
+    assert!(labels.contains(&"keys"), "map.keys từ FUNCS: {ds:?}");
+    assert!(labels.contains(&"values"), "map.values từ FUNCS: {ds:?}");
+    assert!(
+        labels.contains(&"contains_key"),
+        "map.contains_key từ FUNCS: {ds:?}"
+    );
 }
 
 // ===== ST-100: hover trường + didClose/cache =====
