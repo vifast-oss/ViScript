@@ -5472,3 +5472,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-377c`: docs-only — audit rustdoc crate/module chưa kiểm, 0 dep, cấm `#![allow]`.
 4. `ST-377d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-415.
 5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-417 · Chốt Sóng 66 (`ST-377a/b/c/d` DONE, HEAD `e343e1fa`, gate sạch 3973/3973) — VS3 HOLD/audit — không đóng — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `e343e1fa`, đã push ahead 0; 4 merge: d `3bd3fc22` → c `e6da2b8d` → b `eaeabf60` → a `e343e1fa`, nền `3abe1115` (VD-416). Gate `st377b/c-gate-fast.log` **3973 passed (1 slow) / 4 skipped**. R8 **39/40**, worktree/nhánh `st377a..d` đã dọn. Report-check **37 báo cáo / 608 hàng QUEUE**.
+
+1. **`ST-377a` FIX có điều kiện #119 → HOLD đúng đắn**: gap có thật — `khoa.rs::gia_tri_khoa` (15-61) ghi `name/version/version_req/entry/sha256/files` nhưng không `deps`; `rang_buoc_hieu_luc` gộp AND(root+dep) thành 1 chuỗi, mất danh tính cha→con. Nhưng `GoiKhoa` là `pub struct` trong `pub mod lock_meta`, không `#[non_exhaustive]` ⇒ thêm `deps` là breaking change; đổi định dạng lock làm đổi golden byte, cần migration; >6 tệp. A0 **giữ VS3 #119**; muốn chốt cần VD riêng cho `Option<deps>` + migration.
+2. **`ST-377b` audit #114**: **còn VS3 (thu hẹp một phần)** — repro tamper `source_hash` → `0xAA*32` rồi `vis run --vm` vẫn in `42`, exit 0; `verify.rs` 0 hit `source_hash`. ST-246 chỉ chặn artifact v1 theo `VERSION`, không đối chiếu hash. Đúng VD-405: partial ≠ resolved ⇒ giữ VS3. Đề xuất đính chính diễn đạt "hậu quả tái dùng artifact cũ đã chặn, riêng source_hash là bản sao không ai kiểm".
+3. **`ST-377c`** xác nhận toàn workspace rustdoc/fmt sạch: **727 link** (23/23 crate, 0 hỏng), `cargo fmt --all -- --check` rc 0. `ST-377d` HEAD `4fc9118d → 3abe1115`.
+4. **Sổ §8 giữ nguyên**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**. Baseline **3973 passed / 4 skipped**. Các số trước là lịch sử.
+5. **Bất biến**: `VD-289` tiếp diễn, **không tag**, `ST-309` **BLOCKED**.
+6. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `e343e1fa`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd417.md`. Commit `[ST-00]` riêng.
+
+
+### VD-418 · Mở Sóng 67 (`ST-378a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-417 chốt Sóng 66 (`e343e1fa`), baseline 3973/3973, sổ 0 mở/195 đóng/16 VS3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-378a`: FIX có điều kiện VS3 `#115` (semver "điền 0") / `#109a` (`next_block` trả 801) — chọn 1 mục có blast radius nhỏ nhất; kiểm bounded (≤6 tệp, 0 API công khai đổi) thì sửa + test aggregator, gate 3973 + vis-diff 100k `lech=0` nếu đụng runtime; nếu vượt ⇒ HOLD giữ VS3. KHÔNG tự đóng nợ.
+2. `ST-378b`: audit VS3 còn lại chưa audit gần đây — tự chọn 2 mục từ sổ §8, docs-only journal, KHÔNG tự đổi sổ.
+3. `ST-378c`: docs-only — audit `docs/*.md` (SPEC/thiết kế) link + code-fence nhất quán, 0 dep, cấm `#![allow]`.
+4. `ST-378d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-417.
+5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.

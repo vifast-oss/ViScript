@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-400`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **405** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **407** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -419,3 +419,5 @@
 | VD-414 | Mở Sóng 65 (ST-376a/b/c/d) — A0, 2026-11-29 | đã chốt | 5444 |
 | VD-415 | Chốt Sóng 65 (ST-376a/b/c/d DONE, HEAD 4fc9118d, gate 3973/3973), #12 HOLD + audit #30-82, sổ 0/195/16 | đã chốt | 5455 |
 | VD-416 | Mở Sóng 66 (ST-377a/b/c/d) — A0, 2026-11-29 | đã chốt | 5466 |
+| VD-417 | Chốt Sóng 66 (ST-377a/b/c/d DONE, HEAD e343e1fa, gate 3973/3973), #119 HOLD + audit #114, sổ 0/195/16 | đã chốt | 5477 |
+| VD-418 | Mở Sóng 67 (ST-378a/b/c/d) — A0, 2026-11-29 | đã chốt | 5489 |
