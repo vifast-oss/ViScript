@@ -5291,3 +5291,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-369c`: docs-only — audit rustdoc crate chưa kiểm gần đây (`vis-conformance`/`vis-syntax`/`vis-diag`), 0 dep, cấm `#![allow]`.
 4. `ST-369d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-399, giữ số lịch sử VD-142.
 5. `#31`/`#150`/`#186` GIỮ mở chờ A0. Mỗi lát gate --fast (baseline 3973); diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-401 · Chốt Sóng 58 (`ST-369a/b/c/d` DONE, HEAD `d0ddc11e`, gate sạch 3973/3973), đóng `#186` (stale) — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `d0ddc11e`, đã push ahead 0; 4 merge: d `b7ae2220` → c `eca3e1e4` → b `f7c9e952` → a `d0ddc11e`, nền `6667c2d9` (VD-400). Gate `st369c-gate.log` **3973 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st369a..d` đã dọn. Sự cố: worktree `st369c` bị dọn sớm trong lúc builder chạy — builder đã tự dựng lại từ `6667c2d9`, khôi phục journal, chạy lại doc+fmt+gate, commit `c891bfba`; không mất việc, đã merge.
+
+1. **Đóng `#186` (stale-ledger, không phải fix mới)**: `ST-369b` xác minh ca khoá `lang_it/st316b.rs` (`let` cấp tệp + `fn main` gán lại) — interp lẫn VM đều `VS0413`/exit 2 **byte-bằng**, stdout rỗng ngay cả khi có `print` ở cả 2 chỗ ⇒ không bên nào thực thi, điều kiện nâng mức của A0 **không xảy ra**. `#186` thực chất đã fix từ `ST-316b`/`VD-293` (`da5590e3`), sổ ghi "mở" là stale. Caveat bắt buộc: KHÔNG viết "thiết kế đúng từ đầu" (VM từng có tác dụng phụ thật trước ST-316b); ST-369b chỉ xác minh, **0 dòng mã đổi**.
+2. **A0 defer `#31`**: `ST-369a` (tip `0d62c4aa`) repro xác nhận entry đã lưu đúng (ST-90 xong), vế còn lại là lock chỉ tìm ở `main_dir` nằm ở `vis-loader::modules`, fix đòi đổi public API + parent-walk policy (dừng ở đâu, nhiều lock chọn cái nào, `.vis/pkg` ở root hay `main_dir`, LSP/WASI) — VD-282 ghi "CẦN A0, ưu tiên thấp GĐ 3". **Giữ mở**, chờ VD policy riêng. `ST-369c` (tip `c891bfba`) rustdoc `vis-conformance`/`vis-syntax`/`vis-diag` sạch (67 link, 0 hỏng). `ST-369d` (merge `b7ae2220`) đính chính HEAD stale `81709444 → 6667c2d9`.
+3. **Sổ §8 cuối**: **215 = 2 mở / 193 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`3−1=2`, `192+1=193`). Giữ mở `#31`/`#150`. Baseline **3973 passed / 4 skipped**. Các số trước là lịch sử (VD-142). R5 §4↔§8 khớp.
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 576 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#186` đóng stale + §8 2/193, `ACTIVE`/`STATE`/`ROADMAP` HEAD `d0ddc11e`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd401.md`. Commit `[ST-00]` riêng.
+
+
+### VD-402 · Mở Sóng 59 (`ST-370a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-401 chốt Sóng 58 (`d0ddc11e`), baseline 3973/3973, sổ 215 = 2/193/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-370a`: **A0 chốt `#31`** — dựa repro ST-369a (entry đã lưu ST-90; vế lock parent-walk nằm ở `vis-loader::modules`, fix đòi public API + policy): chọn (a) giữ `main_dir`-only là thiết kế kèm caveat + defer parent-walk sang VD riêng (VD-282 ưu tiên thấp), hay (b) tài trợ task policy riêng. Ghi quyết định + lý do; KHÔNG tự đổi API trong wave này.
+2. `ST-370b`: repro-first `#150` (psvn `audit_span` đỏ, cần log clone sạch) — VD-289 cấm soak/3-OS; nếu có log có sẵn ⇒ phân loại docs-only; nếu không ⇒ giữ nợ, KHÔNG ssh.
+3. `ST-370c`: docs-only — audit rustdoc crate chưa kiểm gần đây, 0 dep, cấm `#![allow]`.
+4. `ST-370d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-401, giữ số lịch sử VD-142.
+5. `#31`/`#150` GIỮ mở đến khi A0 chốt. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
