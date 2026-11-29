@@ -5268,3 +5268,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-368c`: docs-only — cập nhật `docs/audit-conclusion-2026-11-29.md` thêm kết quả #99 FIX THẬT (span file_id, VM đúng tệp), 0 dep, cấm `#![allow]`.
 4. `ST-368d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-397, giữ số lịch sử VD-142.
 5. `#23`/`#57` GIỮ mở đến khi A0 chốt. Mỗi lát gate --fast (baseline 3973); diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-399 · Chốt Sóng 57 (`ST-368a/b/c/d` DONE, HEAD `81709444`, gate sạch 3973/3973), đóng `#57` + `#23` kèm caveat — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `81709444`, đã push ahead 0; 4 merge: d `62f5ff81` → c `9f9e5a44` → a → b, nền `0d2cf7cc` (VD-398). Gate cuối `/home/ps/vislogs/final-main-st368-gate.log` **3973 passed / 4 skipped**, rc 0. R8 **39/40**, worktree/nhánh `st368a..d` đã dọn.
+
+1. **A0 chốt `#57` (đóng kèm caveat đo được)**: `ST-368a`/`ST-367b` bằng chứng đầy đủ — CLI `--vm` parse 1 lần/tiến trình là inherent (fast-path v1 đã bỏ vì nhánh chết), scaling 12/68/250 ms (200/2000/5000 dòng), `VS0208` 1/1/1, `.vbc` cache hit thật (mtime không đổi), strace 2× nguồn rồi `.vbc`; LSP đường dài đã cache `KetQua` (VD-370, FIX VD-390); không hồi quy correctness. **Chấp nhận chi phí đo được** — KHÔNG tuyên bố "đã cache frontend"; nếu muốn xoá nợ thật phải mở task cache liên tiến trình riêng (VD-289: blast radius lớn).
+2. **A0 chốt `#23` (đóng kèm caveat)**: `ST-368b` xác nhận `use std.net; net.connect(addr)` và `net.connect_timeout(addr, ms)` chạy interp≡VM, check 0; `net.read` 3 đối số + lossy `str` + bỏ `is_open` + connect mặc định 1s đều đã có. Chữ ký literal 3 đối số `std.net.connect(host,port,timeout)` trap `VS0501` là **giới hạn phân giải literal `std.<m>.<f>`** (cùng gốc #24 đã đóng), Registry khoá 1 chữ ký/tên; hạ thật đòi SPEC (A0-only) + ≥6 crate + codegen + gate 3 OS ⇒ **deferred**, không gộp wave này.
+3. **Phê chuẩn 2 lát docs**: `ST-368c` cập nhật `docs/audit-conclusion-2026-11-29.md` thêm FIX THẬT #99 (HEAD `45f91b5f`, gate 3973, diff `lech=0`, repro 3 ca VM=interp). `ST-368d` đính chính HEAD stale `45f91b5f → 0d2cf7cc`.
+4. **Sổ §8 cuối**: **215 = 3 mở / 192 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`5−2=3`, `190+2=192`). Giữ mở `#31`/`#150`/`#186`. **Baseline: 3973 passed / 4 skipped**. Các số trước là lịch sử (VD-142). R5 §4↔§8 khớp (verify bằng `./vis-dev rules`).
+5. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 572 hàng QUEUE**.
+6. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#57`/`#23` đóng kèm caveat + §8 3/192, `ACTIVE`/`STATE`/`ROADMAP` HEAD `81709444`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd399.md`. Commit `[ST-00]` riêng.
+
+
+### VD-400 · Mở Sóng 58 (`ST-369a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-399 chốt Sóng 57 (`81709444`), baseline 3973/3973, sổ 215 = 3/192/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-369a`: repro-first `#31` (thu hẹp VD-282, entry+pk đã xong ST-90) — ca tối thiểu, KHÔNG tự đổi API/SPEC; nếu hết hạn ⇒ docs-only journal, A0 đóng.
+2. `ST-369b`: repro-first `#150` (psvn `audit_span` đỏ, cần log clone sạch) — KHÔNG ssh/3-OS (VD-289); nếu có log có sẵn ⇒ phân loại, docs-only journal; nếu không ⇒ giữ nợ.
+3. `ST-369c`: docs-only — audit rustdoc crate chưa kiểm gần đây (`vis-conformance`/`vis-syntax`/`vis-diag`), 0 dep, cấm `#![allow]`.
+4. `ST-369d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-399, giữ số lịch sử VD-142.
+5. `#31`/`#150`/`#186` GIỮ mở chờ A0. Mỗi lát gate --fast (baseline 3973); diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
