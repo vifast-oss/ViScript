@@ -5313,3 +5313,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-370c`: docs-only — audit rustdoc crate chưa kiểm gần đây, 0 dep, cấm `#![allow]`.
 4. `ST-370d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-401, giữ số lịch sử VD-142.
 5. `#31`/`#150` GIỮ mở đến khi A0 chốt. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-403 · Chốt Sóng 59 (`ST-370a/b/c/d` DONE, HEAD `d07b1b63`, gate sạch 3973/3973), đóng `#31` + `#150` — **sổ chính hết nợ mở** — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `d07b1b63`, đã push ahead 0; 4 merge: d `4c4e11e2` → c `9a0fbf5f` → b `837d7594` → a `d07b1b63`, nền `b92db898` (VD-402). Gate `st370c-gate-r2.log` **3973 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st370a..d` đã dọn. LƯU Ý: gate lát a/c từng đỏ oan do race file cố định `/tmp/vrepfx.out` giữa 2 lane chạy đồng thời — chạy riêng fixture xanh, gate lại rc 0; KHÔNG sửa mã để che.
+
+1. **A0 đóng `#31`** (quyết định (a) từ ST-370a): `main_dir`-only là thiết kế hiện hành; `entry` đã lưu đúng từ ST-90; vế parent-walk đòi public API `lock_meta` + policy (dừng ở đâu, nhiều lock chọn nào, `.vis/pkg` root hay `main_dir`, LSP/WASI) ⇒ **defer GĐ 3** theo VD-282. Caveat: KHÔNG tuyên bố đã fix parent-walk; 0 dòng mã đổi.
+2. **A0 đóng `#150`** (từ ST-370b): bằng chứng log có sẵn `win-full-final3.log` @`03a7c0ff` + `peak3-psvn-result-20261127` @`0dc9207a` — 3863 passed / 0 failed, `audit_span ... ok`, exit 0; lỗi phân giải `use "./…"` trong `modules::load_full` trên Windows đã giải trong mã hiện hành (`audit_span.rs` chuyển sang `vis-loader`). KHÔNG phải nền, KHÔNG phải hồi quy ST-171. Caveat: bằng chứng là log có sẵn, KHÔNG chạy 3-OS mới (VD-289 cấm); 0 dòng mã đổi.
+3. **Phê chuẩn 2 lát docs**: `ST-370c` rustdoc `vis-plugin-macros`/`vish-edit`/`vish-term` sạch (47 link, 0 hỏng). `ST-370d` đính chính HEAD stale `d0ddc11e → b92db898`.
+4. **Sổ §8 cuối**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`2−2=0`, `193+2=195`) — **sổ chính hết nợ mở**. Các số trước là lịch sử (VD-142). Baseline **3973 passed / 4 skipped**. R5 §4↔§8 khớp.
+5. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 580 hàng QUEUE**.
+6. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#31`/`#150` đóng + §8 0/195, `ACTIVE`/`STATE`/`ROADMAP` HEAD `d07b1b63`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd403.md`. Commit `[ST-00]` riêng.
+
+
+### VD-404 · Mở Sóng 60 (`ST-371a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-403 chốt Sóng 59 (`d07b1b63`), baseline 3973/3973, **sổ chính 0 nợ mở** (215 = 0/195/16/3/1); 16 VS3 + 3 không làm vẫn là nợ defer thiết kế. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-371a`: audit VS3 #1 — chọn 1 mục VS3 có bằng chứng có sẵn, repro tối thiểu; nếu đã hết hạn ⇒ docs-only journal, A0 đóng ở VD-405; nếu gap thật ⇒ giữ VS3. KHÔNG tự đổi SPEC/runtime nếu blast radius lớn.
+2. `ST-371b`: audit VS3 #2 (lane disjoint), tiêu chí như a.
+3. `ST-371c`: docs-only — audit rustdoc crate chưa kiểm, 0 dep, cấm `#![allow]`.
+4. `ST-371d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-403, giữ số lịch sử VD-142.
+5. **Cổng định kỳ VD-289**: cuối Sóng 60 chạy 1× `cargo clippy --workspace --all-targets -- -D warnings` + `bin/vis-targets` + WASI smoke (không soak/fuzz). Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
