@@ -5235,3 +5235,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-367c`: docs-only — gom kết quả audit Design-66/§4 thành `docs/audit-conclusion-2026-11-29.md` (tổng kết fix thật #66/#9 + các góc đã xử lý), 0 dep, cấm `#![allow]`.
 4. `ST-367d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-394, giữ số lịch sử VD-142.
 5. `#23`/`#57`/`#99` GIỮ mở chờ A0. Mỗi lát gate --fast (baseline 3971); diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-396 · Refine Sóng 56 (`ST-367a/b/c/d`) — tài trợ FIX THẬT `#99`, A0 2026-11-29
+
+> Sửa VD-395 trước khi Sóng 56 bắt đầu. Lý do: các sóng 49–55 chỉ tái xác nhận gap, đóng 0 nợ — chuyển sang việc có giá trị thật. VD-395 giữ nguyên văn; VD-396 tinh chỉnh nội dung 4 lát.
+
+1. `ST-367a` (**code change, FIX THẬT #99**): thêm `file` vào `format::Span` (VBC1 bump) để VM báo đúng tệp nguồn trong ca module trùng byte-span — ca đỏ trước: VM `main.vis:4:5` / interp `util.vis:3:5` (`/home/ps/vislogs/st353a-repro-99.log`). Phạm vi: `vis-bytecode/src/format.rs`, codegen `Gen::push`, `verify`, CLI `vi_tri_runtime`, update golden `.vbc` nếu có. Test trong aggregator có sẵn (R8: 0 `.rs` cấp 1 mới), cấm `#![allow]`. Cổng: `./vis-dev gate --fast` (baseline 3971) + **BẮT BUỘC** `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (đụng bytecode/VM). **HOLD nếu** vượt ~10 tệp hoặc golden churn >20 — journal ghi rõ, giữ nợ.
+2. `ST-367b`: gói bằng chứng A0 cho `#57` — repro scaling trên tệp lớn + kết luận: CLI `--vm` một lần parse là inherent (VD-289 không refactor liên tiến trình), LSP đã cache `KetQua` (ST-354a). Journal-only + gate 3971, KHÔNG đổi VM. A0 sẽ quyết đóng kèm caveat ở chốt.
+3. `ST-367c`: docs-only — `docs/audit-conclusion-2026-11-29.md` tổng kết 2 fix thật (#66/#9) + các góc đã xử lý, 0 dep, cấm `#![allow]`.
+4. `ST-364d`→`ST-367d`: vệ sinh docs HEAD, giữ số lịch sử VD-142.
+5. `#23`/`#57`/`#99` GIỮ mở chờ A0 chốt. Mỗi lát gate --fast; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
