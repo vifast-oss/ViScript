@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-428`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-430`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **416** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **418** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -431,3 +431,5 @@
 | VD-426 | Mở Sóng 71 (ST-382a/b/c/d) — FIX lỗi rustdoc 3-OS thật — A0, 2026-11-29 | đã chốt | 5597 |
 | VD-427 | Chốt Sóng 71 (ST-382a/b/c/d DONE, HEAD e72a9432, gate 3989/3989), FIX lỗi rustdoc 3-OS thật, No-Go 2/4, sổ 0/195/16 | đã chốt | 5608 |
 | VD-428 | Mở Sóng 72 (ST-383a/b/c/d) — hoàn tất 2 tiêu chí thoát VD-289 — A0, 2026-11-29 | đã chốt | 5618 |
+| VD-429 | Chốt Sóng 72 (ST-383a/b/c/d DONE, HEAD 1e77db0c, gate 3989/3989), No-Go 2/4 với bằng chứng tươi, full gate 3-OS đỏ do harness, bench không hồi quy, sổ 0/195/16 | đã chốt | 5629 |
+| VD-430 | Mở Sóng 73 (ST-384a/b/c/d) — FIX 2 lỗi harness đa nền thật — A0, 2026-11-29 | đã chốt | 5639 |

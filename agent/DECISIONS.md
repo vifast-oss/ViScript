@@ -5624,3 +5624,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-383c` (W3): cập nhật 4 tiêu chí thoát VD-289 theo kết quả a/b — docs-only, KHÔNG tự nâng Go nếu chưa đủ 4/4 bằng chứng, KHÔNG đuổi hash HEAD.
 4. `ST-383d` (W4): hồ sơ Go/No-Go cuối trình A0 — 2 lựa chọn + khuyến nghị trung thực + phiếu trả lời trống; KHÔNG tự tag, KHÔNG tự mở ST-309.
 5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; VD-419 tiếp diễn (≥3/4 luồng mã), không tag.
+
+
+### VD-429 · Chốt Sóng 72 (`ST-383a/b/c/d` DONE, merge cuối `1e77db0c`, gate sạch **3989**/3989) — Pre-Freeze: No-Go tạm (2/4) với bằng chứng tươi — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `1e77db0c`, đã push; 4 merge: c `0d6a0298` → d `38d86744` → b `7cdc16d0` → a `1e77db0c`, nền `47b22d5e` (VD-428). Gate `st383b-gate-fast.log` **3989 passed / 4 skipped**, `GATE_RC=0`. R8 **39/40**. Report-check **38 báo cáo / 632 hàng QUEUE**. Sổ §8 **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**.
+
+1. **`ST-383a` full gate 3-OS tươi (kết quả ĐỎ, trung thực)**: sync đúng `H_code` — `mps` `12cf227c → 47b22d5e`, `psvn` `0dc9207aa → 47b22d5e`, cả 2 `DIRTY=0`, exit đọc từ tệp `.exit` trên máy đích (không `$?` giả). `ps`: gate/targets/WASI exit 0. **`mps` gate exit 1**: `vm_main_argv::argv_dau_cap_sau` — `VS0604 thiếu cap[Dir]` cho `/var/folders/…` (macOS symlink → `/private/var/folders`), interp↔VM **không lệch**. **`psvn` gate exit 1**: dừng `--- release: FAIL` (11 mục) — `vis-release` dùng `python3 os.path.realpath` trả `C:\tmp\...`, không khớp `/*` ⇒ từ chối. Các bước fmt/clippy/**rustdoc**/rules/DAG/toolchain đều xanh ⇒ fix ST-382a có hiệu lực cả 3 máy. **2 ca đỏ là lỗi harness đa nền, KHÔNG do fix ST-382a**. Đã restore `mps`/`psvn` về HEAD cũ, DIRTY=0.
+2. **`ST-383b` bench yên tĩnh**: A (`st379b-vis-A`, sha `1d9e9288…`) vs B (`d8c18958`, sha `d104bb94…` trùng B của ST-381a), 6 lượt đan xen A1..B3 pin `taskset -c 6`, `--runs 5`, loadavg phẳng `1.42→1.43` (không spike như ST-381a). 10 ca: **0 ca hồi quy >+1%**, 2 ca −1,4%/−2,3% (1 ms ≈ độ phân giải), 8 ca |Δ|≤1%. Kết luận trung thực: **không có bằng chứng hồi quy**, nhưng cũng **không tuyên bố cải thiện có ý nghĩa**.
+3. **`ST-383c/d`**: 4 tiêu chí vẫn **2/4** trên bằng chứng đầy đủ — (1) sổ 0 mở ✓, (2) ≥3/4 luồng mã 2 sóng ✓, (3) full gate 3-OS ✗ (2 lỗi harness), (4) bench không hồi quy ✓ (ST-383b) nhưng **tiêu chí tổng chưa đủ 4/4**. Khuyến nghị **No-Go tạm (defer có điều kiện)**; quyết định cuối thuộc A0/người dùng.
+4. **Bất biến**: **KHÔNG tag**, `ST-309` giữ **BLOCKED**, không tự mở; không đuổi hash HEAD (VD-419 §2.3). Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-29-vd429.md`, commit `[ST-00]` riêng.
+
+
+### VD-430 · Mở Sóng 73 (`ST-384a/b/c/d`) — FIX 2 lỗi harness đa nền thật — A0, 2026-11-29
+
+> Căn cứ: VD-429 chốt Sóng 72 (`1e77db0c`). ST-383a bắt được **2 lỗi harness thật** chặn tiêu chí (3): `mps` test argv thiếu `cap[Dir]` cho symlink macOS `/private/var/folders`, `psvn` `vis-release` từ chối path `C:\tmp\...`. Đây là lỗi mã/harness, không phải lệch H_code. Luật VD-419 tiếp diễn (≥3/4 luồng mã thật, cấm VS3-HOLD/rustdoc tay/HEAD-chase). Mốc dừng `1796000400`.
+
+1. `ST-384a` (W1, **FIX thật**): `mps` — sửa test `vm_main_argv::argv_dau_cap_sau` (hoặc harness) để `/var/folders/…` symlink được cấp `cap[Dir]` đúng trên Darwin; KHÔNG đổi hành vi interp↔VM (đã parity), KHÔNG `#![allow]`. Verify full gate trên `mps` exit 0; log+sha; ≤2 tệp.
+2. `ST-384b` (W2, **FIX thật**): `psvn` — sửa `vis-release` dùng `os.path.realpath` trả `C:\tmp\...` để khớp rule path trên Windows (hoặc rule chấp nhận drive prefix); KHÔNG nới rule bảo mật một cách không an toàn. Verify `vis-release` + gate trên `psvn` exit 0; log+sha; ≤2 tệp.
+3. `ST-384c` (W3): re-verify 1 chu kỳ full gate 3-OS sau 2 fix — ghi exit code THẬT từ file `.exit` mỗi máy; nếu vẫn đỏ ⇒ báo A0, KHÔNG giả xanh, KHÔNG tự nâng Go.
+4. `ST-384d` (W4): cập nhật 4 tiêu chí + Go/No-Go theo kết quả; KHÔNG tự tag, KHÔNG mở ST-309, KHÔNG đuổi hash HEAD.
+5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; không tag.
