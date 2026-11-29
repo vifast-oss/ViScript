@@ -50,6 +50,9 @@ pub(super) fn builtin_is_value(name: &str) -> bool {
         "print"
             | "len"
             | "str"
+            // **ST-380a**: ép kiểu lõi — đi chung `SIGS` để interp/VM cùng nhận diện.
+            | "int"
+            | "float"
             | "Ok"
             | "Err"
             | "Some"

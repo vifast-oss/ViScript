@@ -36,6 +36,64 @@ fn nha_ket_qua(kq: KetQua) -> Value {
     )
 }
 
+/// **ST-380a** — ép kiểu lõi `int(x)`/`float(x)`, dùng chung cho interp và VM.
+///
+/// Nhận `int`/`float`/`bool`; `str` bị **từ chối rõ ràng** (dùng `str.parse_int`/
+/// `str.parse_float` — VD-270) nên không có trap ngầm. `float → int` cắt về 0 và
+/// chặn `NaN`/∞/vượt miền bằng `VS0507`, không để Rust `as i64` bão hoà im lặng
+/// (cùng nguyên tắc VD-243 #172 ở `pct_nhan_f64`).
+fn ep_kieu(name: &str, args: &[Value], span: Span) -> vis_core::trap::R<Value> {
+    if args.len() != 1 {
+        return Err(trap(RT, format!("`{name}` cần 1 đối số"), span));
+    }
+    let muoi = name == "int";
+    Ok(match &args[0] {
+        Value::Int(i) => {
+            if muoi {
+                Value::Int(*i)
+            } else {
+                Value::Float(*i as f64)
+            }
+        }
+        Value::Float(f) => {
+            if muoi {
+                // 2^63 — `i64::MAX as f64` làm tròn lên chính giá trị này.
+                const GIOI: f64 = 9_223_372_036_854_775_808.0;
+                if !f.is_finite() || *f < i64::MIN as f64 || *f >= GIOI {
+                    return Err(super::overflow(span));
+                }
+                Value::Int(f.trunc() as i64)
+            } else {
+                Value::Float(*f)
+            }
+        }
+        Value::Bool(b) => {
+            if muoi {
+                Value::Int(i64::from(*b))
+            } else {
+                Value::Float(if *b { 1.0 } else { 0.0 })
+            }
+        }
+        Value::Str(_) => {
+            return Err(trap(
+                RT,
+                format!(
+                    "`{name}` không nhận `str` — dùng `str.parse_{}()`",
+                    if muoi { "int" } else { "float" }
+                ),
+                span,
+            ))
+        }
+        other => {
+            return Err(trap(
+                RT,
+                format!("`{name}` không nhận `{}`", other.show()),
+                span,
+            ))
+        }
+    })
+}
+
 pub fn call(
     host: &mut dyn Host,
     name: &str,
@@ -213,6 +271,8 @@ pub fn call(
             }
             Ok(Value::Str(args[0].show()))
         }
+        // **ST-380a** — ép kiểu lõi (tyck đã chặn `str`; runtime phòng thủ bytecode lạ).
+        "int" | "float" => ep_kieu(name, &args, span),
         // **ST-79 (VD-108)**: `assert(điều_kiện)` cho `test fn`; sai ⇒ trap `VS0501` để
         // `vis test` in `not ok` (không thêm mã mới — yêu cầu ST-79).
         "assert" => super::assert::assert_builtin(&args, span),
@@ -505,5 +565,76 @@ pub fn call(
             span,
         )),
         other => Err(trap(RT, format!("tên `{other}` chưa hỗ trợ ở VS0"), span)),
+    }
+}
+
+#[cfg(test)]
+mod ep_kieu_tests {
+    use super::ep_kieu;
+    use vis_core::value::Value;
+    use vis_syntax::Span;
+
+    fn goi(ten: &str, v: Value) -> vis_core::trap::R<Value> {
+        ep_kieu(ten, &[v], Span::new(0, 0))
+    }
+
+    fn ok(ten: &str, v: Value) -> Value {
+        goi(ten, v).expect("không trap")
+    }
+
+    fn err(ten: &str, v: Value) -> (&'static str, String) {
+        match goi(ten, v) {
+            Err(vis_core::trap::Abort::Trap(t)) => (t.code.short, t.msg),
+            other => panic!("trap mong đợi, được {other:?}"),
+        }
+    }
+
+    #[test]
+    fn identity_va_bool() {
+        assert_eq!(ok("int", Value::Int(-7)).show(), "-7");
+        assert_eq!(ok("float", Value::Float(1.5)).show(), "1.5");
+        assert_eq!(ok("int", Value::Bool(true)).show(), "1");
+        assert_eq!(ok("int", Value::Bool(false)).show(), "0");
+        assert_eq!(ok("float", Value::Bool(true)).show(), "1");
+        assert_eq!(ok("float", Value::Bool(false)).show(), "0");
+        assert_eq!(ok("float", Value::Int(3)).show(), "3");
+        assert!(matches!(ok("int", Value::Int(-7)), Value::Int(_)));
+        assert!(matches!(ok("float", Value::Int(3)), Value::Float(_)));
+    }
+
+    #[test]
+    fn float_sang_int_cat_ve_khong() {
+        assert_eq!(ok("int", Value::Float(3.9)).show(), "3");
+        assert_eq!(ok("int", Value::Float(-3.9)).show(), "-3");
+        assert_eq!(
+            ok("int", Value::Float(i64::MIN as f64)).show(),
+            i64::MIN.to_string()
+        );
+        assert!(matches!(ok("int", Value::Float(3.9)), Value::Int(_)));
+    }
+
+    #[test]
+    fn float_sang_int_vuot_mien_la_vs0507() {
+        for f in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            9_223_372_036_854_775_808.0,
+            // làm tròn f64: +1 so với 2^63 vẫn dính biên, phải lùi rõ 1 ULP (2048)
+            -9_223_372_036_854_778_000.0,
+        ] {
+            assert_eq!(err("int", Value::Float(f)).0, "VS0507", "f = {f}");
+        }
+    }
+
+    #[test]
+    fn str_va_kieu_khac_bi_tu_choi_ro() {
+        let (ma, msg) = err("int", Value::Str("42".into()));
+        assert_eq!(ma, "VS0501");
+        assert!(msg.contains("str.parse_int"), "{msg}");
+        let (ma, msg) = err("float", Value::Str("1.5".into()));
+        assert_eq!(ma, "VS0501");
+        assert!(msg.contains("str.parse_float"), "{msg}");
+        assert_eq!(err("int", Value::Unit).0, "VS0501");
     }
 }
