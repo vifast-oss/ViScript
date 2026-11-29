@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-396`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-398`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **385** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **387** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -399,3 +399,5 @@
 | VD-394 | Chốt Sóng 55 (ST-366a/b/c/d DONE, HEAD f32daa0e, gate 3971/3971), không đóng nợ (#23 HOLD, #99 handled), sổ 6/189/3 | đã chốt | 5219 |
 | VD-395 | Mở Sóng 56 (ST-367a/b/c/d) — A0, 2026-11-29 | đã chốt | 5229 |
 | VD-396 | Refine Sóng 56 — tài trợ FIX THẬT #99 (VBC1 Span file), A0 2026-11-29 | đã chốt | 5240 |
+| VD-397 | Chốt Sóng 56 (ST-367a/b/c/d DONE, HEAD 45f91b5f, gate 3973/3973), đóng #99 FIX THẬT bytecode Span file_id + diff lech=0, sổ 5/190/3 | đã chốt | 5251 |
+| VD-398 | Mở Sóng 57 (ST-368a/b/c/d) — A0, 2026-11-29 | đã chốt | 5262 |

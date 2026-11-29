@@ -5246,3 +5246,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-367c`: docs-only — `docs/audit-conclusion-2026-11-29.md` tổng kết 2 fix thật (#66/#9) + các góc đã xử lý, 0 dep, cấm `#![allow]`.
 4. `ST-364d`→`ST-367d`: vệ sinh docs HEAD, giữ số lịch sử VD-142.
 5. `#23`/`#57`/`#99` GIỮ mở chờ A0 chốt. Mỗi lát gate --fast; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-397 · Chốt Sóng 56 (`ST-367a/b/c/d` DONE, HEAD `45f91b5f`, gate sạch **3973/3973**), đóng `#99` bằng FIX THẬT — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `45f91b5f`, đã push ahead 0; 4 merge: d `99156297` → c `996b2010` → b `1b70751b` → a `45f91b5f`, nền `fa6a694d` (VD-396). Gate `/home/ps/vislogs/final-main-st367a-fix99-gate.log` **3973 passed / 4 skipped** (baseline 3971 + 2 test mới). `vis-diff` 100k **lech=0** (`final-main-st367a-fix99-diff.log`). R8 **39/40**, worktree/nhánh `st367a..d` đã dọn.
+
+1. **FIX THẬT `#99`**: `ST-367a` (merge `45f91b5f`, tip `ffddffb7`) thêm `file_id: u16` vào `format::Span` (VBC1 bump) và cập nhật codegen `Gen::push`, encode/decode/verify, CLI `vi_tri_runtime`, cache `PHIEN_BAN`. Repro trên binary cây gộp: `covered` VM=interp=`util.vis:1:23`, `hai-module` VM=interp=`util.vis:3:5`, `mot-module` VM=interp=`util.vis:3:5` — VM giờ báo đúng tệp (trước `main.vis:1:23`/`main.vis:4:5`). **8 tệp sản phẩm** (vis-bytecode/vis-cli/vis-loader/vis-vm) + 17 tệp test cơ học, golden churn **0**, MAGIC/VERSION=2/SO_THE=55/API-VBC1.txt giữ nguyên. 0 crate mới, 0 `.rs` cấp 1 mới (test trong aggregator có sẵn), 0 `#![allow]`. LƯU Ý: log `st367a-repro-after-fix.log` có bảng summary stale từ bản pre-fix (báo "SAI tep, không sửa mã") — đã đối chiếu trực tiếp trên binary `45f91b5f` (`sha 417f002e…`) xác nhận cả 3 ca đúng; dùng log `final-main-st367a-fix99-repro.log` làm nguồn sự thật.
+2. **Phê chuẩn 3 lát còn lại**: `ST-367b` (tip `9a8a27c2`) gói bằng chứng A0 cho `#57` — scaling 200/2000/5000 dòng wall 12→250 ms, `VS0208` 1/1/1, strace 2× nguồn rồi `.vbc`, khuyến nghị (a) chốt "đúng thiết kế/hết hạn kèm caveat" (CLI một lần parse, LSP đã cache `KetQua`); A0 sẽ quyết ở VD-398. `ST-367c` (tip `f2851f1d`) `docs/audit-conclusion-2026-11-29.md` tổng kết 2 fix thật #66/#9. `ST-367d` (merge `99156297`) đính chính HEAD stale `f32daa0e → fa6a694d`.
+3. **Sổ §8 cuối**: **215 = 5 mở / 190 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`6−1=5`, `189+1=190`). `#23`/`#57` GIỮ MỞ. **Baseline test mới: 3973 passed / 4 skipped**. Các số trước là lịch sử (VD-142). R5 §4↔§8 đã đối chiếu khớp sau khi sửa ô trạng thái #99 bị ghi nhầm cột.
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 568 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#99` đóng FIX THẬT + §8 5/190, `ACTIVE`/`STATE`/`ROADMAP` HEAD `45f91b5f`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd397.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-398 · Mở Sóng 57 (`ST-368a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-397 chốt Sóng 56 (`45f91b5f`), baseline 3973/3973, sổ 215 = 5/190/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-368a`: **A0 chốt `#57`** — dựa gói bằng chứng ST-367b (scaling 12→250 ms, `VS0208` 1/1/1, LSP đã cache `KetQua`, CLI một lần parse là inherent): chọn (a) **đóng kèm caveat đo được** hay (b) tài trợ cache frontend liên tiến trình (VD-289: blast radius lớn). Ghi quyết định + lý do vào journal; KHÔNG tự đổi VM nếu chọn (b) trong wave này.
+2. `ST-368b`: repro-first `#23` góc chưa đo (đường `use std.net; net.connect(addr[,timeout])` đã hoạt động, khác góc literal `std.net.connect` HOLD VD-394) — nếu đúng/hết hạn ⇒ docs-only journal; nếu gap ⇒ giữ nợ, KHÔNG tự đổi API/SPEC.
+3. `ST-368c`: docs-only — cập nhật `docs/audit-conclusion-2026-11-29.md` thêm kết quả #99 FIX THẬT (span file_id, VM đúng tệp), 0 dep, cấm `#![allow]`.
+4. `ST-368d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-397, giữ số lịch sử VD-142.
+5. `#23`/`#57` GIỮ mở đến khi A0 chốt. Mỗi lát gate --fast (baseline 3973); diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
