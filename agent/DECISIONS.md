@@ -5192,3 +5192,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-365c`: docs-only — cập nhật `docs/design-66-cache.md` với số đo thực sau fix (ratio 1,28) + status `ĐÃ FIX`, 0 dep.
 4. `ST-365d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-390, giữ số lịch sử VD-142.
 5. `#9`/`#23`/`#57`/`#99` GIỮ mở chờ A0. Mỗi lát gate --fast (baseline 3969); diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-392 · Chốt Sóng 54 (`ST-365a/b/c/d` DONE, HEAD `555ec528`, gate sạch **3971/3971**), đóng `#9` bằng FIX THẬT — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `555ec528`, đã push ahead 0; 4 merge: d `8f5fd16c` → c `ec32c5f1` → b `6812b987` → a `555ec528`, nền `873a78e7` (VD-391). Gate cuối `/home/ps/vislogs/final-main-st365a-fix9-gate.log` **3971 passed / 4 skipped** (baseline 3969 + 2 test mới). `vis-diff` 100k **lech=0** (`final-main-st365a-fix9-diff.log`). R8 **39/40**, worktree/nhánh `st365a..d` đã dọn.
+
+1. **FIX THẬT `#9`**: `ST-365a` (merge `555ec528`, tip `1f30be18`) đổi `get_or`/`remove` từ hardcode `Ty::Str` sang `Var(1)` như `contains_key` — 7 tệp: `vis-hir/src/stdlib/registry.rs`, `vis-runtime/src/stdlib/dispatch/map.rs`, `vis-runtime/src/stdlib/helper.rs`, `agent/API-STD.txt` + 3 tệp test (`stdlib_it/stdlib.rs`, `stdlib_ty.rs`, journal). Repro khoá `int` trước `VS0412`, sau `VS0412_TOTAL_HITS=0` (5 ca × check/run/vm, interp≡VM byte-bằng); đối chứng `str` không hồi quy. **0 API Rust công khai đổi**, 0 crate mới, 0 tệp `.rs` cấp 1 mới (test trong aggregator có sẵn), 0 `#![allow]` mới. Gate lần 1 flake BrokenPipe PTY (không liên quan), chạy riêng ca đó 8/8 PASS rồi gate lại xanh — không sửa mã để che flake.
+2. **Phê chuẩn 3 lát còn lại**: `ST-365b` (tip `2d01d6f2`) #57 góc **cache codegen hit đã xử lý** (fast-path ST-87b bị xoá, `khoa_multi` xây từ output frontend ⇒ luôn chạy frontend trước; #57 giữ mở do chi phí frontend lặp). `ST-365c` (tip `b0372506`) `docs/design-66-cache.md` status **ĐÃ FIX** + số đo ratio 1,28. `ST-365d` (merge `8f5fd16c`) đính chính HEAD stale `6450bb33 → 873a78e7`.
+3. **Sổ §8 cuối**: **215 = 6 mở / 189 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`7−1=6`, `188+1=189`). `#23`/`#57`/`#99` GIỮ MỞ. **Baseline test mới: 3971 passed / 4 skipped**. Các số trước là lịch sử (VD-142).
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 560 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `SO-NO` `#9` đóng FIX THẬT + §8 6/189, `ACTIVE`/`STATE`/`ROADMAP` HEAD `555ec528`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd392.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-393 · Mở Sóng 55 (`ST-366a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-392 chốt Sóng 54 (`555ec528`), baseline mới 3971/3971, sổ 215 = 6/189/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-366a`: FIX có điều kiện `#23` — hạ API `std.net.connect(host, port, timeout)` đầy đủ (hiện trap `VS0501` ở cả interp/VM, ST-357b) nếu bounded; kèm test trong aggregator có sẵn, gate 3971 + vis-diff 100k `lech=0`. Nếu blast radius vượt (API-SPEC + 3 OS) ⇒ DỪNG HOLD, journal giữ nợ.
+2. `ST-366b`: repro-first `#99` góc chưa đo (VM trap span `(0,0)` trong module phụ) — KHÔNG tự bump VBC1 nếu blast radius lớn; nếu hết hạn ⇒ docs-only journal.
+3. `ST-366c`: docs-only — cập nhật `docs/design-*.md` nếu có (hoặc audit rustdoc crate chưa kiểm), 0 dep, cấm `#![allow]`.
+4. `ST-366d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-392, giữ số lịch sử VD-142.
+5. `#23`/`#57`/`#99` GIỮ mở chờ A0. Mỗi lát gate --fast (baseline 3971); diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
