@@ -59,7 +59,20 @@ impl<'a> Lowerer<'a> {
         match first.kind {
             Kind::Ident if first.text == "_" => HPat::Wild { span },
             Kind::Ident => {
-                let name = first.text.clone();
+                // **ST-380b (VD-419 / Sóng 69)**: `Shape.Circle(r)` — `dotted_path` đã được parser
+                // giữ nguyên trong node. Gom thành `HPat::Ctor.path` đầy đủ; mọi consumer hiện tại
+                // dùng `path.last()` nên biến thể vẫn là `Circle` ⇒ **không đổi HIR public**, không
+                // đụng bytecode/interp/VM. `Circle(r)` vẫn cho `path` 1 segment như trước.
+                let mut path = vec![first.text.clone()];
+                let mut seg = 1usize;
+                while seg + 1 < toks.len()
+                    && toks[seg].is_punct(".")
+                    && toks[seg + 1].kind == Kind::Ident
+                {
+                    path.push(toks[seg + 1].text.clone());
+                    seg += 2;
+                }
+                let name = path.last().cloned().unwrap_or_else(|| first.text.clone());
                 // **VD-212 (A0)**: `some`/`ok`/`err` viết thường ⇒ **lỗi** `VS0203` (trước R1a là
                 // cảnh báo `VS0111`; A0 **PHỦ QUYẾT** dạng mềm — sai hoa thường phải là lỗi,
                 // gợi ý dạng đúng; `vis fmt` tự sửa trước khi biên dịch).
@@ -75,23 +88,23 @@ impl<'a> Lowerer<'a> {
                         span,
                     );
                 }
-                // `Ten(...)` — ctor có đối số (Kids = các pattern đối số).
-                if toks.len() >= 2 && toks[1].is_punct("(") {
+                // `Ten(...)` / `Shape.Ten(...)` — ctor có đối số (Kids = các pattern đối số).
+                if seg < toks.len() && toks[seg].is_punct("(") {
                     // **R12a (VD-178)**: `Email(s)` — newtype **trong suốt** ⇒ hạ thẳng pattern con.
-                    if self.newtypes.iter().any(|n| n == &name) && kids.len() == 1 {
+                    if path.len() == 1
+                        && self.newtypes.iter().any(|n| n == &name)
+                        && kids.len() == 1
+                    {
                         return self.lower_pat(kids[0]);
                     }
                     let args = kids.iter().map(|a| self.lower_pat(a)).collect();
-                    return HPat::Ctor {
-                        path: vec![name],
-                        args,
-                        span,
-                    };
+                    return HPat::Ctor { path, args, span };
                 }
-                // Tên viết hoa / biến thể đã khai ⇒ ctor **không đối số** (`Empty`).
-                if self.is_ctor_name(&name) {
+                // Tên viết hoa / biến thể đã khai ⇒ ctor **không đối số** (`Empty` / `Shape.Empty`).
+                // Đường dẫn có tiền tố luôn là ctor (ngay cả khi segment cuối viết thường).
+                if path.len() > 1 || self.is_ctor_name(&name) {
                     return HPat::Ctor {
-                        path: vec![name],
+                        path,
                         args: Vec::new(),
                         span,
                     };
