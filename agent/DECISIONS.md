@@ -5582,3 +5582,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-381c` (W3): rà soát 4 tiêu chí thoát `VD-289` (§4 VD-419) — (1) sổ 0 mở, (2) ≥3/4 luồng mã thật 2 sóng liên tiếp, (3) gate/clippy/rustdoc sạch 3 OS, (4) bench không hồi quy — docs-only journal đề xuất A0, KHÔNG tự mở `ST-309`.
 4. `ST-381d` (W4): hồ sơ Go/No-Go mở lại `ST-309` trình A0/người dùng chốt tag `v0.6.0` → `v1.0.0-rc1` — KHÔNG tự tag, KHÔNG tự chuyển `ST-309` khỏi `BLOCKED`.
 5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; không đuổi hash HEAD (VD-419 §2.3).
+
+
+### VD-425 · Chốt Sóng 70 (`ST-381a/b/c/d` DONE, merge cuối `79b8fdfb`, gate sạch **3989**/3989) — Pre-Freeze: No-Go tạm (2/4 tiêu chí) + phát hiện lỗi rustdoc 3-OS thật — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `79b8fdfb`, đã push; 4 merge: c `ef142d0d` → d `07fe8265` → a `f15543af` → b `79b8fdfb`, nền `166e55b8` (VD-424). Gate `st381a-gate-fast.log` **3989 passed / 4 skipped**, `GATE_RC=0`. R8 **39/40**. Report-check **38 báo cáo / 624 hàng QUEUE**. Sổ §8 **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**.
+
+1. **`ST-381a` bench A/B**: có baseline A thật (`st379b-vis-A`, sha `1d9e9288…`, dựng từ `ea850c59`) và B (`2b79b257`, sha `d104bb94…`); 4 lượt đan xen + lượt pin CPU. **Kết luận trung thực**: Δ đảo chiều giữa các lượt (writebench interp +37,5% lượt chính, −56% lượt pin), load 2,63→9,75 ⇒ **không đo được khác biệt có ý nghĩa**, KHÔNG tuyên bố cải thiện cũng KHÔNG khẳng định hồi quy. Tiêu chí (4) "bench không hồi quy" **chưa đáp ứng** bằng số đo này.
+2. **`ST-381b` 1 chu kỳ đa nền**: `ps` Linux gate **3989/3989**, `vis-targets` exit 0 (core 47/0/0, sqlite 45/2/0), WASI `400×2` (sem 390/390, suite 28/28) — exit 0. `mps`/`psvn`: gate **exit 1** do **5 link rustdoc hỏng** trong `vis-host-linux/src/lib.rs` (`Probe::Co`/`Khong`/`KhongRo`, `probe`, `sandbox`) — crate `#![cfg(target_os="linux")]` nên item bị cfg loại trên Darwin/MINGW, automation `-D warnings` (ST-379a) biến thành lỗi. **Quan trọng**: cả 2 log mang `HEAD=2b79b257`, `DIRTY=0` ⇒ **KHÔNG phải lệch `H_code`**, mà là lỗi mã thật. `psvn vis-targets` exit 0. Tiêu chí (3) "sạch 3 OS" **chưa đạt**.
+3. **`ST-381c`/`ST-381d`**: 4 tiêu chí thoát `VD-289` mới **2/4** — (1) sổ 0 mở ✓, (2) ≥3/4 luồng mã 2 sóng liên tiếp ✓ (Sóng 68 3/4, Sóng 69 4/4), (3) 3-OS sạch ✗, (4) bench không hồi quy ✗. Khuyến nghị **No-Go tạm (defer có điều kiện)** — không phải hệ thống hỏng, mà là khoảng trống bằng chứng tươi.
+4. **Bất biến**: **KHÔNG tag**, `ST-309` giữ **BLOCKED**, không tự mở. Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-29-vd425.md`, commit `[ST-00]` riêng. Không đuổi hash HEAD (VD-419 §2.3).
+
+
+### VD-426 · Mở Sóng 71 (`ST-382a/b/c/d`) — FIX lỗi rustdoc 3-OS thật — A0, 2026-11-29
+
+> Căn cứ: VD-425 chốt Sóng 70 (`79b8fdfb`). Automation rustdoc (ST-379a) + chu kỳ 3-OS (ST-381b) bắt được **lỗi thật**: `vis-host-linux/src/lib.rs` `#![cfg(target_os="linux")]` nhưng doc-comment dùng intra-doc link tới item bị cfg loại trên Darwin/MINGW ⇒ mps/psvn gate exit 1. Đây là lỗi mã, không phải lệch H_code. Luật VD-419 tiếp diễn (≥3/4 luồng mã thật, cấm VS3-HOLD/rustdoc tay/HEAD-chase). Mốc dừng `1796000400`.
+
+1. `ST-382a` (W1, **FIX thật**): sửa 5 intra-doc link trong `vis-host-linux/src/lib.rs` để rustdoc `-D warnings` sạch trên CẢ 3 OS (Linux + Darwin + MINGW) — dùng code span thay link cho item bị cfg loại, hoặc `#[cfg_attr]`/doc(hidden) phù hợp; KHÔNG dùng `#![allow]`. Verify trên `ps` + (`mps`/`psvn` nếu có máy) với exit code thật, log+sha. ≤2 tệp, gate 3989.
+2. `ST-382b` (W2, **audit mã thật**): quét mọi crate có `#![cfg(target_os=...)]` + intra-doc link tới item bị cfg loại — tìm các ca tương tự chưa bị bắt; sửa bounded hoặc journal đề xuất. Gate 3989.
+3. `ST-382c` (W3, **re-verify 3-OS**): sau fix ST-382a, chạy lại 1 chu kỳ gate + vis-targets + WASI trên `ps` và (`mps`/`psvn` nếu có) — ghi exit code thật, KHÔNG giả. Nếu vẫn exit 1 ⇒ báo A0, giữ No-Go.
+4. `ST-382d` (W4, docs): cập nhật hồ sơ Go/No-Go + 4 tiêu chí theo kết quả Sóng 71; KHÔNG tự tag, KHÔNG tự mở `ST-309`, KHÔNG đuổi hash HEAD.
+5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; không tag.
