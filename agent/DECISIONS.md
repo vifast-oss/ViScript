@@ -5358,3 +5358,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-372c`: docs-only — audit rustdoc crate chưa kiểm, 0 dep, cấm `#![allow]`.
 4. `ST-372d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-405, giữ số lịch sử VD-142.
 5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-407 · Chốt Sóng 61 (`ST-372a/b/c/d` DONE, HEAD `7442d9ce`, gate sạch 3973/3973), VS3 HOLD/audit — không đóng — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `7442d9ce`, đã push ahead 0; 4 merge: d `574e1ac1` → c `d6e64b8c` → b `fa20c0b6` → a `7442d9ce`, nền `85960ed7` (VD-406). Gate `st372c-gate-fast.log` **3973 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st372a..d` đã dọn.
+
+1. **`ST-372a` FIX có điều kiện #113 → HOLD đúng đắn**: nợ "`TEN_THE` không ràng buộc lúc biên dịch" — `TEN_THE: [&str;55]` viết tay (`format.rs:386`), `moi_lenh()` 55 phần tử tay (`api_dong_bang.rs:232-293`), test chỉ khoá runtime (quên cả 2 danh sách vẫn xanh). `std::mem::variant_count` cho **E0658/issue #73662** trên toolchain ghim; cách khoá biên dịch thật duy nhất là sinh lại `pub enum Instr` + `tag()` + `TEN_THE` từ 1 nguồn ⇒ **đụng định nghĩa enum công khai** + VBC1/cache key (`SO_THE==55`) ⇒ vượt tiêu chí bounded (≤6 tệp, 0 API công khai đổi). A0 chấp nhận HOLD, **giữ VS3 #113**; muốn chốt cần VD riêng cho phép đổi enum + gate + vis-diff `lech=0`.
+2. **`ST-372b` audit VS3 #12/#16/#17/#19**: #12 (async song song + GC) **còn VS3** (ROADMAP ghi chưa bật default, ST-212 HOÃN); #16/#17/#19 **đã xử lý ở VD-282** (§4 đã ghi đóng, §5 chỉ là lý do chuyển VS3 lịch sử) — KHÔNG đụng sổ. `ST-372c` rustdoc `vis-cli`/`vis-fmt`/`vis-loader` sạch (42 link, 0 hỏng). `ST-372d` đính chính HEAD stale `5497929a → 85960ed7`.
+3. **Sổ §8 giữ nguyên**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**. Baseline **3973 passed / 4 skipped**. Các số trước là lịch sử (VD-142).
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 588 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `7442d9ce`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd407.md`. Commit `[ST-00]` riêng.
+
+
+### VD-408 · Mở Sóng 62 (`ST-373a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-407 chốt Sóng 61 (`7442d9ce`), baseline 3973/3973, sổ 0 mở/195 đóng/16 VS3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-373a`: FIX có điều kiện VS3 `#115` — `vis-loader/src/semver.rs` ghi "điền 0"; kiểm có thể thu hẹp bounded (≤6 tệp, 0 API công khai đổi) thì sửa + test aggregator có sẵn, gate 3973 + vis-diff 100k `lech=0`; nếu vượt ⇒ HOLD giữ VS3. KHÔNG tự đóng nợ.
+2. `ST-373b`: repro-first `#33`/`#43` (siết mặc định toàn cục VD-124) — docs-only journal, KHÔNG tự đổi SPEC; nếu đã xử lý ⇒ đề xuất A0.
+3. `ST-373c`: docs-only — audit rustdoc crate chưa kiểm, 0 dep, cấm `#![allow]`.
+4. `ST-373d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-407, giữ số lịch sử VD-142.
+5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
