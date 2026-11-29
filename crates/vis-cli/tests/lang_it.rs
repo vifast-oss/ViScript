@@ -30,6 +30,8 @@ mod sem;
 mod st316b;
 #[path = "lang_it/st325d.rs"]
 mod st325d;
+#[path = "lang_it/st380b_pattern_prefix.rs"]
+mod st380b_pattern_prefix;
 #[path = "lang_it/stage_dau.rs"]
 mod stage_dau;
 #[path = "lang_it/trait_cli.rs"]

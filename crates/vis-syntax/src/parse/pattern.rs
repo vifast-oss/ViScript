@@ -51,7 +51,16 @@ impl<'a> Parser<'a> {
         match t.kind {
             Kind::Ident => {
                 let mut elems = vec![self.bump()];
-                // biến thể có trường: `Circle(r)`
+                // **ST-380b (VD-419 / Sóng 69)**: nhận `dotted_path` trong pattern —
+                // `Shape.Circle(r)` / `Shape.Empty` (A.4 của thiết kế). Giữ nguyên CST lossless
+                // (mọi token nằm trong node) nên `vis fmt` phát lại nguyên văn. `Circle(r)` vẫn
+                // đi đường cũ ⇒ tương thích ngược 100%. Chỉ nuốt `.` khi sau nó là IDENT để không
+                // bắt nhầm các dấu `.` thuộc cấu trúc khác.
+                while self.at_punct(".") && self.tok_at(1).kind == Kind::Ident {
+                    elems.push(self.bump()); // '.'
+                    elems.push(self.bump()); // IDENT segment kế
+                }
+                // biến thể có trường: `Circle(r)` / `Shape.Circle(r)`
                 if self.at_punct("(") {
                     elems.push(self.bump());
                     while !self.at_punct(")") {
