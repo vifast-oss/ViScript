@@ -366,6 +366,9 @@ pub(crate) fn verify_for_version(m: &Module, expected: u16) -> Result<(), Verify
         if f.code.is_empty() {
             return Err(VerifyError::EmptyCode { func });
         }
+        // **ST-367a (#99)**: mỗi span nay mang thêm `file_id` (3 trường: start/end/file_id) —
+        // bảng song song vẫn phải **đúng độ dài** với `code`; `file_id` chỉ dùng để báo lỗi,
+        // không ảnh hưởng kiểm tra độ sâu/đích nhảy ở dưới.
         if f.code.len() != f.spans.len() {
             return Err(VerifyError::SpanMismatch {
                 func,

@@ -10,7 +10,8 @@
 //!                        xem cảnh báo dưới)
 //! n_const    : u32, rồi từng hằng: tag u8 + độ dài u32 + bytes (xem [`Const`])
 //! n_func     : u32, rồi từng hàm: tên (u32 + bytes), arity u16, nparams u16, nlocals u16,
-//!                        max_stack u16, n_code u32 + lệnh, n_spans u32 + span
+//!                        max_stack u16, n_code u32 + lệnh,
+//!                        n_spans u32 + span (start u32, end u32, file_id u16 — ST-367a)
 //! entry      : u32 (chỉ số hàm `main`)
 //! ```
 //!
@@ -126,14 +127,22 @@ pub struct Func {
     pub spans: Vec<Span>,
 }
 
-/// Vị trí nguồn của một lệnh: **khoảng byte** `[start, end)` trong văn bản đã NFC.
+/// Vị trí nguồn của một lệnh: **khoảng byte** `[start, end)` trong văn bản đã NFC
+/// của tệp `file_id`.
 ///
 /// Vì sao byte chứ không `(dòng, cột)`: VM/verifier nhận **cùng** văn bản nguồn (đã lưu ở cache),
 /// nên tính `dòng:cột` lúc **báo lỗi** là đủ và không phải mã hoá lại bảng dòng.
+///
+/// **ST-367a (VD-396, nợ #99)**: `file_id` khớp `vis_syntax::Span.file` do loader cấp theo thứ tự
+/// nạp (tệp chính `0`, module theo `use`). VM dựng lại `vis_syntax::Span::new_file(file_id, …)`
+/// nên báo đúng tệp ngay cả khi hai module trùng byte-span. Trường này **đổi bố cục artifact**
+/// (mỗi span +2 byte) ⇒ nhãn `PHIEN_BAN` cache đổi; `MAGIC`/`VERSION`/bảng thẻ không đổi (không
+/// thêm opcode, không đụng ngữ nghĩa lệnh).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Span {
     pub start: u32,
     pub end: u32,
+    pub file_id: u16,
 }
 
 /// Tập lệnh **VBC1** — máy ngăn xếp; chú thích ghi `vào→ra` (số giá trị pop → push).

@@ -23,7 +23,14 @@ fn f(name: &str, code: Vec<Instr>, max_stack: u16) -> Func {
         nparams: 0,
         nlocals: 0,
         max_stack,
-        spans: vec![Span { start: 0, end: 0 }; code.len()],
+        spans: vec![
+            Span {
+                start: 0,
+                end: 0,
+                file_id: 0
+            };
+            code.len()
+        ],
         code,
     }
 }

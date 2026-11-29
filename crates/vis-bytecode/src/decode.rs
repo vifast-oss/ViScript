@@ -199,6 +199,8 @@ fn decode_func(d: &mut Doc<'_>) -> Result<Func, DecodeError> {
         spans.push(Span {
             start: d.u32()?,
             end: d.u32()?,
+            // **ST-367a (#99)**: trường thứ ba của mỗi span (xem `encode::encode_func`).
+            file_id: d.u16()?,
         });
     }
     // Đích nhảy phải nằm trong `code` (kiểm sớm; verifier ST-21 kiểm đầy đủ hơn).

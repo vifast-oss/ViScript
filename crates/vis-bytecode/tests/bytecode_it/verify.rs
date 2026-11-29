@@ -16,7 +16,14 @@ fn f(code: Vec<Instr>, nlocals: u16, max_stack: u16) -> Func {
         nlocals,
         max_stack,
         code,
-        spans: vec![Span { start: 0, end: 0 }; n],
+        spans: vec![
+            Span {
+                start: 0,
+                end: 0,
+                file_id: 0
+            };
+            n
+        ],
     }
 }
 
@@ -144,7 +151,14 @@ fn max_stack_khai_nho_hon_bi_tu_choi() {
         Instr::Bin(BinOp::Add),
         Instr::Return,
     ];
-    x.funcs[0].spans = vec![Span { start: 0, end: 0 }; 4];
+    x.funcs[0].spans = vec![
+        Span {
+            start: 0,
+            end: 0,
+            file_id: 0
+        };
+        4
+    ];
     x.funcs[0].max_stack = 1;
     assert_eq!(
         verify(&x),
@@ -165,7 +179,14 @@ fn max_stack_du_thi_qua() {
         Instr::Bin(BinOp::Add),
         Instr::Return,
     ];
-    x.funcs[0].spans = vec![Span { start: 0, end: 0 }; 4];
+    x.funcs[0].spans = vec![
+        Span {
+            start: 0,
+            end: 0,
+            file_id: 0
+        };
+        4
+    ];
     x.funcs[0].max_stack = need_stack(&x.funcs[0].code, 0).expect("need");
     assert_eq!(verify(&x), Ok(()));
 }
@@ -182,7 +203,14 @@ fn code_rong_bi_tu_choi() {
 fn roi_khoi_cuoi_ham_bi_tu_choi() {
     let mut x = hop_le();
     x.funcs[0].code = vec![Instr::Const(0)];
-    x.funcs[0].spans = vec![Span { start: 0, end: 0 }; 1];
+    x.funcs[0].spans = vec![
+        Span {
+            start: 0,
+            end: 0,
+            file_id: 0
+        };
+        1
+    ];
     x.funcs[0].max_stack = 1;
     assert_eq!(verify(&x), Err(VerifyError::FallsOffEnd { func: 0, pc: 0 }));
 }
@@ -237,7 +265,14 @@ fn closure_thieu_bien_bat_bi_tu_choi() {
         vec![],
     );
     x.funcs[0].code.insert(0, Instr::Const(0));
-    x.funcs[0].spans = vec![Span { start: 0, end: 0 }; 3];
+    x.funcs[0].spans = vec![
+        Span {
+            start: 0,
+            end: 0,
+            file_id: 0
+        };
+        3
+    ];
     x.consts = vec![cst("1")];
     assert_eq!(
         verify(&x),
@@ -255,7 +290,14 @@ fn o_cuc_bo_ngoai_pham_vi_bi_tu_choi() {
     let mut x = hop_le();
     x.funcs[0].nlocals = 2;
     x.funcs[0].code = vec![Instr::LoadLocal(5), Instr::Return];
-    x.funcs[0].spans = vec![Span { start: 0, end: 0 }; 2];
+    x.funcs[0].spans = vec![
+        Span {
+            start: 0,
+            end: 0,
+            file_id: 0
+        };
+        2
+    ];
     x.funcs[0].max_stack = 1;
     assert_eq!(
         verify(&x),

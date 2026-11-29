@@ -16,7 +16,14 @@ fn module(code: Vec<Instr>) -> Module {
             nlocals: 1,
             max_stack: 1,
             code,
-            spans: vec![Span { start: 0, end: 0 }; n],
+            spans: vec![
+                Span {
+                    start: 0,
+                    end: 0,
+                    file_id: 0
+                };
+                n
+            ],
         }],
         entry: 0,
     }

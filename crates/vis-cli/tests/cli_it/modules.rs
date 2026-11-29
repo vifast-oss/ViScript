@@ -295,3 +295,59 @@ fn mo_coi_that_bao_vs0403() {
         k.err
     );
 }
+
+/// **ST-367a (VD-396, nợ #99)** — trap runtime trong module phải báo **đúng tệp** ở cả hai góc đã
+/// đo đỏ: (1) hai module trùng byte-span (ST-353a: VM `main.vis:4:5`, interp `util.vis:3:5`),
+/// (2) tệp chính đủ dài che byte-span trap (ST-362a: VM `main.vis:1:23`, interp `util.vis:1:23`).
+/// Trước fix, bytecode `Span` chỉ có `{start,end}` ⇒ VM gán `file=0` ⇒ heuristic `vi_tri_runtime`
+/// bỏ cuộc. Sau fix `file_id` đi cùng span ⇒ VM và interp phải cùng tên tệp.
+#[test]
+fn vm_trap_module_trung_byte_span_bao_dung_tep() {
+    const MAIN_HAI: &str =
+        "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse ./util\nuse ./khac\nprint(snap())\n";
+    const UTIL_HAI: &str =
+        "# SPDX-License-Identifier: MIT OR Apache-2.0\npub fn snap() -> int:\n    5 % 0\n";
+    const KHAC_HAI: &str = "# SPDX-License-Identifier: MIT OR Apache-2.0\npub fn khac() -> int:\n    # du 40+ byte de che cung khoang byte voi util.vis\n    let x: int = 123456789\n    x + 1\n";
+    const MAIN_COVER: &str = "# SPDX-License-Identifier: MIT OR Apache-2.0\n# day comment de main.vis du dai che khoang byte cua trap trong util.vis\n# 0123456789 0123456789 0123456789 0123456789 0123456789\nuse ./util\nprint(snap())\n";
+    const UTIL_COVER: &str = "pub fn snap() -> int: 5 % 0\n";
+
+    fn mot_case(ten: &str, files: &[(&str, &str)], mong: &str) {
+        let d = std::env::temp_dir().join(format!("vis-st367a-{ten}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).expect("tạo thư mục ca");
+        for (name, text) in files {
+            std::fs::write(d.join(name), text).expect("ghi fixture");
+        }
+        let main = d.join("main.vis").to_string_lossy().to_string();
+        let vm = chay(&["run", "--vm", "--no-cache", &main], &[]);
+        let ip = chay(&["run", &main], &[]);
+        assert_eq!(vm.code, 101, "{ten}: VM phải trap VS0502 — {}", vm.err);
+        assert_eq!(ip.code, 101, "{ten}: interp phải trap VS0502 — {}", ip.err);
+        assert!(
+            vm.err.contains(mong) && !vm.err.contains("main.vis:"),
+            "{ten}: VM phải báo `{mong}`, thật: {}",
+            vm.err
+        );
+        assert!(
+            ip.err.contains(mong),
+            "{ten}: interp phải báo `{mong}`, thật: {}",
+            ip.err
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    mot_case(
+        "hai-module",
+        &[
+            ("main.vis", MAIN_HAI),
+            ("util.vis", UTIL_HAI),
+            ("khac.vis", KHAC_HAI),
+        ],
+        "util.vis:3:5",
+    );
+    mot_case(
+        "covered",
+        &[("main.vis", MAIN_COVER), ("util.vis", UTIL_COVER)],
+        "util.vis:1:23",
+    );
+}

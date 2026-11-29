@@ -71,6 +71,8 @@ impl F {
         self.spans.push(crate::format::Span {
             start: span.start as u32,
             end: span.end as u32,
+            // **ST-367a (#99)**: `vis_syntax::Span` mang `file` — giữ lại để VM không đoán tệp.
+            file_id: span.file,
         });
         // Ước lượng trên cho `max_stack`; verifier ST-21 kiểm độ sâu thật từ byte stream.
         self.cur = (self.cur + dang).max(0);

@@ -41,9 +41,21 @@ fn hop_le() -> Module {
         vec![f(
             vec![Instr::Const(0), Instr::CallBuiltin(1, 1), Instr::Return],
             vec![
-                Span { start: 10, end: 20 },
-                Span { start: 20, end: 30 },
-                Span { start: 30, end: 40 },
+                Span {
+                    start: 10,
+                    end: 20,
+                    file_id: 0,
+                },
+                Span {
+                    start: 20,
+                    end: 30,
+                    file_id: 0,
+                },
+                Span {
+                    start: 30,
+                    end: 40,
+                    file_id: 0,
+                },
             ],
             2,
         )],
@@ -157,7 +169,15 @@ fn pc_va_site_sai_bi_tu_choi() {
 fn chu_trinh_cfg_khong_co_phi_bi_tu_choi() {
     // `Jump(0)` tự nhảy ⇒ chu trình, không có điểm phí ⇒ từ chối.
     let m = m(
-        vec![f(vec![Instr::Jump(-1)], vec![Span { start: 0, end: 1 }], 1)],
+        vec![f(
+            vec![Instr::Jump(-1)],
+            vec![Span {
+                start: 0,
+                end: 1,
+                file_id: 0,
+            }],
+            1,
+        )],
         vec![],
     );
     let fee = FeeTable::new(1);
@@ -178,7 +198,14 @@ fn canh_nhay_lui_vao_dau_vong_bo_guard_bi_tu_choi() {
     let m = m(
         vec![f(
             vec![Instr::JumpIfFalse(2), Instr::Jump(-2), Instr::Return],
-            vec![Span { start: 0, end: 3 }; 3],
+            vec![
+                Span {
+                    start: 0,
+                    end: 3,
+                    file_id: 0
+                };
+                3
+            ],
             1,
         )],
         vec![],
@@ -199,7 +226,14 @@ fn de_quy_qua_call_khong_co_phi_bi_tu_choi() {
     let m = m(
         vec![f(
             vec![Instr::Call(0, 0), Instr::Halt],
-            vec![Span { start: 0, end: 2 }; 2],
+            vec![
+                Span {
+                    start: 0,
+                    end: 2,
+                    file_id: 0
+                };
+                2
+            ],
             1,
         )],
         vec![],
@@ -221,7 +255,14 @@ fn nhay_toi_cuoi_code_khong_lam_panic_verifier_phi() {
     let m = m(
         vec![f(
             vec![Instr::Halt, Instr::Jump(2), Instr::Halt],
-            vec![Span { start: 0, end: 1 }; 3],
+            vec![
+                Span {
+                    start: 0,
+                    end: 1,
+                    file_id: 0
+                };
+                3
+            ],
             1,
         )],
         vec![],
