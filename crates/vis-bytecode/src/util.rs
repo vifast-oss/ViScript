@@ -46,6 +46,10 @@ pub fn la_builtin(name: &str) -> bool {
         "print"
             | "len"
             | "str"
+            // **ST-380a**: cùng `SIGS`/`builtin_is_value` — giữ phân loại phí (`FeeKind::Builtin`)
+            // của VM khớp interp, và gọi thẳng `CallBuiltin` thay vì `CallValue`.
+            | "int"
+            | "float"
             | "echo"
             | "lines"
             | "take"

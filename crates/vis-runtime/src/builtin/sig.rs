@@ -14,7 +14,8 @@ pub struct BuiltinSig {
 
 /// Bảng chữ ký: **8 tên dựng sẵn** cũ + **3 lệnh chế độ lệnh** (ST-18) + `assert` + `panic`.
 // **ST-79**: `assert` (dùng cho `test fn`); **VD-267**: `panic`; **ST-293**: 4 `select_*` — 27 mục.
-pub const SIGS: [BuiltinSig; 27] = [
+// **ST-380a**: +`int`/`float` (ép kiểu lõi) — 29 mục.
+pub const SIGS: [BuiltinSig; 29] = [
     BuiltinSig {
         name: "print",
         // **R6d (VD-178)**: `print(a, b, …)` — cách nhau 1 dấu cách; `print()` ⇒ `\n`.
@@ -40,6 +41,18 @@ pub const SIGS: [BuiltinSig; 27] = [
     },
     BuiltinSig {
         name: "str",
+        min: 1,
+        max: 1,
+    },
+    // **ST-380a**: `int(x)`/`float(x)` — chỉ nhận `int`/`float`/`bool`; `str` bị từ chối ở tyck
+    // (`VS0412`, dùng `str.parse_int`/`str.parse_float`), runtime vẫn phòng thủ (xem `goi.rs`).
+    BuiltinSig {
+        name: "int",
+        min: 1,
+        max: 1,
+    },
+    BuiltinSig {
+        name: "float",
         min: 1,
         max: 1,
     },

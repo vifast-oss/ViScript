@@ -255,6 +255,40 @@ impl<'a> Checker<'a> {
                 }
                 Some(Type::Str)
             }
+            // **ST-380a** — ép kiểu lõi `int(x)`/`float(x)`: nhận `int`/`float`/`bool`.
+            // `str` bị **từ chối tĩnh** (`VS0412`) — đã có `str.parse_int`/`str.parse_float`
+            // trả `int?`/`float?` (VD-270) nên không cần trap ngầm ở runtime.
+            "int" | "float" => {
+                if !arity(1) {
+                    self.diag(
+                        ARG_COUNT,
+                        format!("`{name}` cần 1 đối số, được {}", args.len()),
+                        span,
+                    );
+                } else if let Some(t) = tys.first() {
+                    if !matches!(t, Type::Int | Type::Float | Type::Bool | Type::Error) {
+                        let t = t.clone();
+                        let goi_y = if matches!(t, Type::Str) {
+                            format!(" — dùng `str.parse_{name}()`")
+                        } else {
+                            String::new()
+                        };
+                        self.diag(
+                            MISMATCH,
+                            format!(
+                                "`{name}` chỉ nhận `int`/`float`/`bool`, được `{}`{goi_y}",
+                                self.show(&t)
+                            ),
+                            span,
+                        );
+                    }
+                }
+                Some(if name == "int" {
+                    Type::Int
+                } else {
+                    Type::Float
+                })
+            }
             "assert" => {
                 if !arity(1) {
                     self.diag(ARG_COUNT, "`assert` cần 1 đối số", span);

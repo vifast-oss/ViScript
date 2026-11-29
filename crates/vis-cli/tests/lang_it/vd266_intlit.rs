@@ -328,3 +328,70 @@ fn min_chia_nguyen_va_du_voi_tru_1_trap_khong_panic() {
         );
     }
 }
+
+// ── ST-380a: ép kiểu lõi `int(x)` / `float(x)` ───────────────────────────────
+// Nằm trong aggregator `lang_it` có sẵn (R8: 0 tệp `.rs` cấp 1 mới). Mọi ca chạy
+// cả interp lẫn VM, so byte stdout/stderr/exit.
+
+#[test]
+fn st380a_ep_kieu_hop_le_parity() {
+    chay_sach(
+        "ep-hop-le",
+        "fn main():\n    print(int(3.9))\n    print(int(-3.9))\n    print(int(true))\n    print(int(false))\n    print(int(7))\n    print(float(2))\n    print(float(true))\n    print(float(false))\n    print(float(1.5))\n",
+        "3\n-3\n1\n0\n7\n2\n1\n0\n1.5\n",
+    );
+}
+
+#[test]
+fn st380a_ep_kieu_tu_choi_str_tinh() {
+    for (tag, src, hint) in [
+        (
+            "ep-str-int",
+            "fn main():\n    print(int(\"42\"))\n",
+            "str.parse_int",
+        ),
+        (
+            "ep-str-float",
+            "fn main():\n    print(float(\"1.5\"))\n",
+            "str.parse_float",
+        ),
+        (
+            "ep-khac",
+            "fn main():\n    print(int(1kb))\n",
+            "int`/`float`/`bool",
+        ),
+    ] {
+        let (d, p) = ghi(tag, src);
+        let (cc, co, ce) = chay_check(&p);
+        assert_eq!(
+            cc, 1,
+            "{tag}: `vis check` phải đỏ exit 1\nstdout: {co}\nstderr: {ce}"
+        );
+        let ch = format!("{co}{ce}");
+        assert!(ch.contains("VS0412"), "{tag}: thiếu VS0412: {ch}");
+        assert!(ch.contains(hint), "{tag}: thiếu gợi ý `{hint}`: {ch}");
+        assert!(
+            !(ch.contains("VS050")),
+            "{tag}: phải từ chối **tĩnh**, không trap runtime: {ch}"
+        );
+        let a = chay_run(&p, false);
+        let b = chay_run(&p, true);
+        let _ = std::fs::remove_dir_all(&d);
+        assert_eq!(a, b, "{tag}: interp↔VM lệch\n{a:?}\n{b:?}");
+        assert_eq!(a.0, 2, "{tag}: `vis run` phải exit 2, được {a:?}");
+    }
+}
+
+#[test]
+fn st380a_float_sang_int_vuot_mien_trap_parity() {
+    let (d, p) = ghi(
+        "ep-nan",
+        "fn main():\n    let nan = 0.0 / 0.0\n    print(int(nan))\n",
+    );
+    let a = chay_run(&p, false);
+    let b = chay_run(&p, true);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(a, b, "interp↔VM lệch\n{a:?}\n{b:?}");
+    assert_eq!(a.0, 101, "phải trap VS0507, được {a:?}");
+    assert!(a.2.contains("VS0507"), "thiếu VS0507: {}", a.2);
+}
