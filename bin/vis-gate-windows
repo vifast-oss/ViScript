@@ -33,7 +33,9 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 REMOTE="${VIS_GATE_WINDOWS_REMOTE:-psvn}"
 DEST="${VIS_GATE_WINDOWS_REPO:-/c/Users/ps/viscript-moi}"
 TMP="${VIS_GATE_WINDOWS_TMPDIR:-/c/Users/ps/tmp}"
-LOG="${VIS_GATE_WINDOWS_LOG:-/tmp/vis-gate-windows-${MODE#--}-$(date -u +%Y%m%dT%H%M%SZ).log}"
+# **ST-375b (VD-412)**: timestamp UTC chỉ có độ phân giải 1 giây ⇒ 2 lần cùng mode trong cùng
+# giây trùng tên log. Thêm `$$` (PID) để triệt tiêu va chạm; env override vẫn thắng nguyên vẹn.
+LOG="${VIS_GATE_WINDOWS_LOG:-/tmp/vis-gate-windows-${MODE#--}-$(date -u +%Y%m%dT%H%M%SZ)-$$.log}"
 
 if [ "$MODE" = "--quick" ]; then
     # **ST-296a / ST-311c**: `vs3_http_cancel` nay thuộc `vis-host-native --test http2_it`.
