@@ -178,10 +178,10 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
 
 /// **ST-379b (VD-419 §3)** — như [`call`] nhưng nhận `StdId` đã resolve: VM dựng bảng
 /// `ResolvedBuiltin` một lần ở `Vm::new`, nên mỗi lượt gọi không còn `StdId::from_name` +
-/// `sig_of(name)` (hai lần quét chuỗi). Gọi [`kiem`] với `id.as_str()` — **cùng tên** mà
+/// `sig_of(name)` (hai lần quét chuỗi). Gọi `kiem` với `id.as_str()` — **cùng tên** mà
 /// [`call`] truyền sau `trim_start_matches("std.")` — nên thông điệp lỗi không đổi.
 ///
-/// Hàm này **không** thêm/xoá hàm `std.*`: bảng chữ ký [`FUNCS`]/`StdId` vẫn 167, API-STD
+/// Hàm này **không** thêm/xoá hàm `std.*`: bảng chữ ký `FUNCS`/[`StdId`] vẫn 167, API-STD
 /// không đổi. Chỉ là cổng vào đã resolve cho đường VM.
 pub fn call_std_checked(host: &mut dyn Host, id: StdId, args: Vec<Value>, span: Span) -> R<Value> {
     kiem(id.as_str(), &args, span)?;
