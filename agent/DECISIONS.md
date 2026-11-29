@@ -5527,3 +5527,23 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 4. **Tiêu chí thoát `VD-289`** (thay thế *"tạm dừng vô thời hạn"*): đủ 4 điều kiện — (1) `SO-NO.md` giữ `0 mở`; (2) Sóng 68 + Sóng 69 `DONE` (gate PASS, `vis-diff 100k lech=0`, rustdoc trong `bin/vis-dev`, `SPEC.md` §12 đồng bộ); (3) `R40-viscript.{md,json}` PASS `check_report.py --all`; (4) Sóng 70 Pre-Freeze 3-OS + WASI xanh trên cùng `H_code` ⇒ đủ điều kiện mở lại `ST-309` để tag `v0.6.0` và lên chu kỳ ngắn cắt `v1.0.0-rc1`.
 5. **Hoãn chính thức sang `v1.1+` / VS4**: toàn bộ 16 mục VS3 trong `SO-NO.md`, `ref[T]`/`weak[T]`, `dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`, `vis.lock` parent-walk (`#31`).
 6. **Dọn sổ & bảo toàn lịch sử (`VD-142`)**: lưu bản `ACTIVE.md` cũ (Sóng 4–12) tại `agent/archive/state/ACTIVE-2026-11-28.md` và rút gọn `ACTIVE.md` thành bảng điều khiển `≤ 85` dòng; lật `ST-327a..d` (`READY → DONE` theo `VD-316`, hậu `R39` nên không ảnh hưởng `check_report.py`); bổ sung khối trạng thái `VD-419` và đính chính lỗi sed lịch sử `VD-308` tại `ROADMAP.md`/`STATE.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`/`bin/`/`test/`.
+
+
+### VD-420 · Chốt Sóng 67 (`ST-378a/b/c/d` DONE, merge cuối `abc26990`, gate sạch 3973/3973) — A0, 2026-11-29
+
+> **Căn cứ**: 4 merge d `f66f2637` → c `3d2144ff` → b `b72ed6d7` → a `abc26990`, nền `f899b6a3` (VD-418). Sau chốt, `VD-419` (phiên A0 khác) đã integrate ở `08593f05` — luật mới hiệu lực từ Sóng 68. Gate `st378b/c-gate-fast.log` **3973 passed / 4 skipped**. R8 **39/40**. Report-check **37 báo cáo / 612 hàng QUEUE**. Sổ §8 **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**.
+
+1. `ST-378a` #109a/#116 **HOLD** đúng đắn (next_block 801 là API pub `vis-diag`, đổi đụng 2 test + 14 comment + policy cấp mã A0-owned + >6 tệp) — giữ VS3.
+2. `ST-378b` audit #71 **stale** (VD-282 đã đóng cùng bản chất #16/#17/#19, "exit 1" lỗi thời → 101 theo R9/C1) + #83 **thu hẹp** (TLS/HTTP2/keep-alive xong VD-271/282, chỉ còn nén `Content-Encoding`) — đề xuất A0, không tự đổi sổ. `ST-378c` **FIX THẬT** 7 fence không nhãn ngôn ngữ trong `docs/SPEC-lex.md`/`SPEC.md`/`ViScript-thiet-ke.md` (link/anchor sạch). `ST-378d` HEAD `e343e1fa → f899b6a3` (lát cuối trước VD-419 cấm HEAD-chase).
+3. **Bất biến**: baseline 3973, **không tag**, `ST-309` **BLOCKED**. Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-29-vd420.md`, commit `[ST-00]` riêng.
+
+
+### VD-421 · Mở Sóng 68 (`ST-379a/b/c/d`) — 3/4 luồng mã thật.theo `VD-419` — A0, 2026-11-29
+
+> Căn cứ: VD-420 chốt Sóng 67 (`abc26990`), VD-419 (`08593f05`) thiết lập luật mới — cấm VS3-HOLD lặp / rustdoc tay / HEAD-chase; từ Sóng 68 ≥3/4 luồng phải là mã sản phẩm, test thật, tối ưu đo được, hoặc tự động hoá cổng. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-379a` (W1, **automation**): khoá `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` vào `do_check` trong `bin/vis-dev` — tự soát rustdoc vĩnh viễn, thay thế audit tay. ≤2 tệp.
+2. `ST-379b` (W2, **tối ưu VM**): `CallBuiltin` pre-resolved dispatch (`Vec<ResolvedBuiltin>` ánh xạ `StdId` + internal tag 1 lần tại `Vm::new`), bỏ so chuỗi tại `exec.rs:191`; 0 đổi VBC1/API-STD; bench A/B + `vis-diff 100k lech=0`.
+3. `ST-379c` (W3, **tối ưu worker**): pool tái sử dụng `Vm`/`Interp` per-worker; mục tiêu batch 10k ≤1,8× W=1; `worker_leak_it` + `st317b` + diff 100k `lech=0`.
+4. `ST-379d` (W4, docs gắn mã): đồng bộ `docs/SPEC.md` §12, bỏ mục đã xong, chốt ranh giới v1.0/v1.1+, giữ R10 + doc-examples.
+5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
