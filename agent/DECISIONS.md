@@ -5336,3 +5336,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-371c`: docs-only — audit rustdoc crate chưa kiểm, 0 dep, cấm `#![allow]`.
 4. `ST-371d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-403, giữ số lịch sử VD-142.
 5. **Cổng định kỳ VD-289**: cuối Sóng 60 chạy 1× `cargo clippy --workspace --all-targets -- -D warnings` + `bin/vis-targets` + WASI smoke (không soak/fuzz). Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-405 · Chốt Sóng 60 (`ST-371a/b/c/d` DONE, HEAD `5497929a`, gate sạch 3973/3973), audit VS3 — không đóng — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `5497929a`, đã push ahead 0; 4 merge: d `b64caa13` → c `85dd9857` → b `308997c2` → a `5497929a`, nền `d66411ee` (VD-404). Gate `st371c-gate-fast.log` **3973 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st371a..d` đã dọn. Cổng định kỳ VD-289 đã chạy riêng (`JOURNAL/cong-dinh-ky-s60-2026-11-29.md`): clippy fresh exit 0 (89 dòng check), `vis-targets` exit 0 (2 ma trận PASS), WASI `--wasm` exit 0 (sem 390/390, suite 28/28, conformance 400×2).
+
+1. **Audit VS3 (không đóng)**: `ST-371a` (tip `95fdd302`) #109a/#116 **còn VS3** — `JOURNAL/st128-resolver.md` §8 ghi VS3, `tra_cuu.rs:31` vẫn trả `801`, test `messages.rs:482` assert `801`, không VD/A0 nào thu hẹp. `ST-371b` (tip `38eb580a`) audit ST-126..129: **#113 thu hẹp một phần** (`api_dong_bang.rs:229-316` có `moi_lenh()` liệt kê mọi `Instr` + assert `len == TEN_THE.len()`, nhưng danh sách thủ công, chưa sinh tự động), **#114 thu hẹp một phần** (ST-246 đưa `VERSION` vào khoá + `load_verified` chặn artifact v1, nhưng `source_hash` vẫn không đối chiếu), **#118 stale 2/3** (registry HTTP(S)+Ed25519 xong VD-271/273, chỉ `yanked` còn), **#115/#119 còn VS3**. A0 quyết định: **partial ≠ resolved** ⇒ giữ nguyên VS3, KHÔN auto-đóng (cần VD riêng cho phép đổi API/test nếu muốn chốt).
+2. **Phê chuẩn lát docs**: `ST-371c` (tip `ab6dabef`) rustdoc `vis-conformance`/`vis-core`/`vis-plugin-host` sạch (74 link, 0 hỏng). `ST-371d` (merge `b64caa13`) đính chính HEAD stale `d07b1b63 → d66411ee`.
+3. **Sổ §8 giữ nguyên**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**. Baseline **3973 passed / 4 skipped**. Các số trước là lịch sử (VD-142).
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 584 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `5497929a`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd405.md`. Commit `[ST-00]` riêng.
+
+
+### VD-406 · Mở Sóng 61 (`ST-372a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-405 chốt Sóng 60 (`5497929a`), baseline 3973/3973, sổ 0 mở/195 đóng/16 VS3. Cổng định kỳ xanh. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-372a` (**FIX có điều kiện, VS3 #113**): thử thu hẹp `TEN_THE` — sinh tự động từ `Instr` (macro/const) thay danh sách thủ công trong `api_dong_bang.rs`, giữ `moi_lenh()` + test khoá. Nếu bounded (≤6 tệp, 0 API công khai đổi) ⇒ sửa + test aggregator có sẵn, gate 3973 + vis-diff 100k `lech=0`; nếu blast radius vượt ⇒ HOLD, giữ VS3 (lựa chọn hợp lệ). KHÔNG tự đóng nợ.
+2. `ST-372b`: audit VS3 `#12`/`#16`/`#17`/`#19` (async/rendezvous/wait-set) — kiểm stale, docs-only journal; KHÔNG tự đổi sổ.
+3. `ST-372c`: docs-only — audit rustdoc crate chưa kiểm, 0 dep, cấm `#![allow]`.
+4. `ST-372d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-405, giữ số lịch sử VD-142.
+5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.

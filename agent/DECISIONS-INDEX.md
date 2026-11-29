@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-400`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **393** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **395** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -407,3 +407,5 @@
 | VD-402 | Mở Sóng 59 (ST-370a/b/c/d) — A0, 2026-11-29 | đã chốt | 5307 |
 | VD-403 | Chốt Sóng 59 (ST-370a/b/c/d DONE, HEAD d07b1b63, gate 3973/3973), đóng #31/#150 — sổ chính 0 nợ mở (0/195/3) | đã chốt | 5318 |
 | VD-404 | Mở Sóng 60 (ST-371a/b/c/d) — A0, 2026-11-29 | đã chốt | 5330 |
+| VD-405 | Chốt Sóng 60 (ST-371a/b/c/d DONE, HEAD 5497929a, gate 3973/3973), audit VS3 không đóng, cổng định kỳ xanh, sổ 0/195/16 | đã chốt | 5341 |
+| VD-406 | Mở Sóng 61 (ST-372a/b/c/d) — A0, 2026-11-29 | đã chốt | 5352 |
