@@ -47,9 +47,21 @@ fn hop_le() -> Module {
         funcs: vec![f(
             vec![Instr::Const(0), Instr::CallBuiltin(1, 1), Instr::Return],
             vec![
-                Span { start: 10, end: 20 },
-                Span { start: 20, end: 30 },
-                Span { start: 30, end: 40 },
+                Span {
+                    start: 10,
+                    end: 20,
+                    file_id: 0,
+                },
+                Span {
+                    start: 20,
+                    end: 30,
+                    file_id: 0,
+                },
+                Span {
+                    start: 30,
+                    end: 40,
+                    file_id: 0,
+                },
             ],
         )],
         entry: 0,
@@ -182,7 +194,18 @@ fn loop_evading_charges_bi_verifier_chan() {
     let mut m = hop_le();
     // pc 1: Jump(0) tự nhảy về chính nó ⇒ SCC {1} có self-loop; pc 0 nằm ngoài chu trình.
     m.funcs[0].code = vec![Instr::Const(0), Instr::Jump(0)];
-    m.funcs[0].spans = vec![Span { start: 0, end: 10 }, Span { start: 0, end: 10 }];
+    m.funcs[0].spans = vec![
+        Span {
+            start: 0,
+            end: 10,
+            file_id: 0,
+        },
+        Span {
+            start: 0,
+            end: 10,
+            file_id: 0,
+        },
+    ];
     // Bảng chỉ charge pc 0 (ngoài chu trình); pc 1 không có điểm phí.
     let mut fee = FeeTable::new(1);
     fee.push(0, FeeEntry::new(0, FeeKind::Stmt, 1));
@@ -203,7 +226,14 @@ fn loop_evading_charges_bi_verifier_chan() {
     // Cạnh lùi vào đầu vòng mà header không có phí guard ⇒ LoopGuardUncharged.
     let mut m2 = hop_le();
     m2.funcs[0].code = vec![Instr::Const(0), Instr::Pop, Instr::Jump(-2)];
-    m2.funcs[0].spans = vec![Span { start: 0, end: 10 }; 3];
+    m2.funcs[0].spans = vec![
+        Span {
+            start: 0,
+            end: 10,
+            file_id: 0
+        };
+        3
+    ];
     let mut fee2 = FeeTable::new(1);
     fee2.push(0, FeeEntry::new(1, FeeKind::Expr, 2)); // pc 0 (đích nhảy lùi) trống
     assert!(matches!(

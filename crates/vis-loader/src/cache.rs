@@ -45,9 +45,12 @@ use std::path::PathBuf;
 // **ST-319d (#208, 2026-11-27)**: codegen `push` trên `var` ghi lại ô ở **mọi** vị trí (trước đây
 // chỉ câu lệnh, và ghi bừa cả `let`) ⇒ cùng nguồn, bytecode đổi ngữ nghĩa nhưng `VERSION` VBC1
 // không đổi; nhãn buộc cache cũ tự vô hiệu (ca thật: cache pre-fix cho `[1]` thay vì `[1, 2]`).
+// **ST-367a (VD-396, #99, 2026-11-29)**: mỗi `Span` bytecode mang thêm `file_id: u16` ⇒ **bố cục**
+// artifact đổi (+2 byte/span). `VERSION`/bảng thẻ không đổi (không thêm opcode), nhưng cache cũ
+// sinh ra với bố cục 2-field phải tự vô hiệu — nếu không, `decode` đọc `file_id` từ byte của span kế.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27"
+    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -278,9 +281,15 @@ mod tests {
         // **ST-319d (#208, 2026-11-27)**: codegen `push` trên `var` ghi ô ở **mọi** vị trí (trước
         // chỉ câu lệnh, và ghi bừa cả `let`) ⇒ nhãn `st319d-push-mutable` buộc cache pre-fix tự vô
         // hiệu (trước bump, cache cũ vẫn trả `[1]` thay vì `[1, 2]` dù binary đã sửa).
+        // **ST-367a (VD-396, #99, 2026-11-29)**: `Span` bytecode mang thêm `file_id: u16` ⇒ bố cục
+        // artifact đổi (+2 byte/span) ⇒ nhãn `st367a-span-file-id` buộc cache 2-field cũ tự vô hiệu.
         assert_eq!(
-            k, "27a1e2c287e16db790b06b55b196ae05859188e119eda1fc36aaaab2eae8728e",
+            k, "1bbcc054f9ce190b57df51be5f8c7dd4c0a36a3bf41361b70ff35c49916c4143",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
+        );
+        assert_ne!(
+            k, "27a1e2c287e16db790b06b55b196ae05859188e119eda1fc36aaaab2eae8728e",
+            "ST-367a: cache sinh trước khi Span mang file_id không được tái dùng (sai bố cục)"
         );
         assert_ne!(
             k, "de308705a335d3da380dc8ff57b57b50f2ffccbf281af4f1a3bc45eb2e117bba",

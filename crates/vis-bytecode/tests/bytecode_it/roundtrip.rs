@@ -239,3 +239,53 @@ fn code_len_khong_rong_va_co_span() {
         }
     }
 }
+
+/// **ST-367a (VD-396, #99)** — `Span.file_id` là một phần của bố cục artifact: phải sống qua
+/// `encode`/`decode` và **khác biệt** giữa tệp chính (`0`) với module (`1`), ngay cả khi hai span
+/// có cùng byte-span (tình huống gây ra báo sai tệp ở #99).
+#[test]
+fn span_file_id_song_sinh_qua_encode_decode() {
+    use vis_bytecode::encode::span_file;
+    use vis_bytecode::{Const, Func, Instr, Module, HASH_LEN, VERSION};
+
+    let m = Module {
+        version: VERSION,
+        source_hash: [3u8; HASH_LEN],
+        consts: vec![Const {
+            kind: 0,
+            text: "1".into(),
+        }],
+        funcs: vec![Func {
+            name: "main".into(),
+            arity: 0,
+            nparams: 0,
+            nlocals: 1,
+            max_stack: 2,
+            code: vec![Instr::Const(0), Instr::Return],
+            // Cùng byte-span nhưng khác tệp — encoded phải giữ nguyên hai `file_id`.
+            spans: vec![span_file(0, 4, 5), span_file(1, 4, 5)],
+        }],
+        entry: 0,
+    };
+    let bytes = encode(&m);
+    let back = decode(&bytes).expect("decode artifact có file_id");
+    assert_eq!(back, m);
+    assert_eq!(
+        back.funcs[0]
+            .spans
+            .iter()
+            .map(|s| s.file_id)
+            .collect::<Vec<_>>(),
+        vec![0, 1],
+        "file_id phải sống qua round-trip"
+    );
+    // Bố cục mới: mỗi span = start u32 + end u32 + file_id u16 = 10 byte (trước đây 8).
+    let tail = &bytes[bytes.len() - 24..bytes.len() - 4]; // 2 span, bỏ 4 byte `entry`
+    assert_eq!(
+        tail,
+        &[
+            4, 0, 0, 0, 5, 0, 0, 0, 0, 0, // span 0: tệp chính
+            4, 0, 0, 0, 5, 0, 0, 0, 1, 0, // span 1: module, cùng byte-span
+        ]
+    );
+}

@@ -82,7 +82,14 @@ fn artifact_v1_sai() -> Vec<u8> {
             nlocals: 1,
             max_stack: 2,
             code: vec![Instr::Const(0), Instr::CallBuiltin(1, 1), Instr::Return],
-            spans: vec![Span { start: 0, end: 0 }; 3],
+            spans: vec![
+                Span {
+                    start: 0,
+                    end: 0,
+                    file_id: 0
+                };
+                3
+            ],
         }],
         entry: 0,
     };

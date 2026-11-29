@@ -104,6 +104,8 @@ fn encode_func(out: &mut Vec<u8>, f: &Func) {
     for s in &f.spans {
         u32b(out, s.start);
         u32b(out, s.end);
+        // **ST-367a (#99)**: file nguồn đi cùng span để VM báo đúng module.
+        u16b(out, s.file_id);
     }
 }
 
@@ -129,7 +131,20 @@ pub fn encode(m: &Module) -> Vec<u8> {
     out
 }
 
-/// Span rỗng — tiện cho test.
+/// Span rỗng (tệp chính) — tiện cho test.
 pub fn span(start: u32, end: u32) -> Span {
-    Span { start, end }
+    Span {
+        start,
+        end,
+        file_id: 0,
+    }
+}
+
+/// **ST-367a (#99)** — span kèm `file_id` — tiện cho test đa tệp.
+pub fn span_file(file_id: u16, start: u32, end: u32) -> Span {
+    Span {
+        start,
+        end,
+        file_id,
+    }
 }

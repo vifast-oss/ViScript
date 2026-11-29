@@ -12,10 +12,25 @@ fn module_mau() -> Module {
         nlocals: 1,
         max_stack: 2,
         code: vec![Instr::Const(0), Instr::Return],
-        spans: vec![Span { start: 0, end: 1 }, Span { start: 0, end: 1 }],
+        spans: vec![
+            Span {
+                start: 0,
+                end: 1,
+                file_id: 0,
+            },
+            Span {
+                start: 0,
+                end: 1,
+                file_id: 0,
+            },
+        ],
     };
     f.code.push(Instr::Halt);
-    f.spans.push(Span { start: 0, end: 0 });
+    f.spans.push(Span {
+        start: 0,
+        end: 0,
+        file_id: 0,
+    });
     Module {
         version: VERSION,
         source_hash: [7u8; HASH_LEN],
@@ -83,7 +98,11 @@ fn tag_la_bi_tu_choi() {
     // Tag 250 không có trong bảng lệnh.
     g.funcs[0].code[0] = Instr::Halt;
     g.funcs[0].code.push(Instr::Pop);
-    g.funcs[0].spans.push(Span { start: 0, end: 0 });
+    g.funcs[0].spans.push(Span {
+        start: 0,
+        end: 0,
+        file_id: 0,
+    });
     let mut b = encode(&g);
     // Byte cuối cùng trước bảng span là `n_spans` — tìm tag 250 bằng cách thay lệnh `Pop` (tag 5)
     // ở vị trí đã biết: quét từ đầu tệp tới chỗ có `tag=5` cuối cùng.

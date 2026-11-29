@@ -50,7 +50,10 @@ impl<'m> Th<'m> {
             let span = f
                 .spans
                 .get(fr.pc)
-                .map(|s| Span::new(s.start as usize, s.end as usize))
+                // **ST-367a (#99)**: dựng lại `file` từ bytecode để CLI nêu đúng module; trước đây
+                // `Span::new` luôn gán `file = 0` ⇒ heuristic `vi_tri_runtime` đoán sai tệp khi
+                // hai module trùng byte-span.
+                .map(|s| Span::new_file(s.file_id, s.start as usize, s.end as usize))
                 .unwrap_or_else(|| Span::new(0, 0));
             // **ST-276 (VD-256)**: charge bảng phụ TRƯỚC tác dụng phụ; pc đã được tính là điểm
             // sẽ chạy, continuation lưu pc SAU charge ⇒ resume không tính lại cả nhóm.

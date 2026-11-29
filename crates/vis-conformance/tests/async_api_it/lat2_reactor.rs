@@ -409,6 +409,7 @@ fn r11_captured_task_rejected_clearly() {
     let sp = |s: u32| Span {
         start: s,
         end: s + 1,
+        file_id: 0, // ST-367a: bytecode Span nay mang file
     };
     let m = Module {
         version: VERSION,

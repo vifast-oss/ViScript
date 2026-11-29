@@ -7,6 +7,11 @@ use super::*;
 /// `Trap::to_diag` tính `line/col` trên văn bản **tệp chính**. Ánh xạ lại về đúng tệp + văn bản đã
 /// chuẩn hoá CRLF→LF (cùng thứ tự byte với `span`) trước khi in. Với tệp chính, giữ nguyên đường
 /// dẫn người dùng nhập (`tep`) để không đổi định dạng chẩn đoán cũ.
+///
+/// **ST-367a (VD-396, #99)**: bytecode giờ mang `file_id` (`vis_bytecode::Span`) nên VM dựng lại
+/// `Span::new_file` ở `vm/exec.rs` — `d.span.file` là **nguồn sự thật**, không cần đoán theo độ dài
+/// byte nữa. Heuristic dưới chỉ còn là hàng rào cho span **tổng hợp** `(0,0)` (verify-failure,
+/// frame-test) phát ra trước khi có thông tin tệp.
 pub(crate) fn vi_tri_runtime(
     file_rel: &[String],
     files: &[modules::FileUnit],
@@ -18,11 +23,12 @@ pub(crate) fn vi_tri_runtime(
         .get(d.span.file as usize)
         .cloned()
         .unwrap_or_else(|| rel_chinh.clone());
-    // **VM (#177)**: bytecode `Span` chỉ lưu `start/end` (không có `file`), nên trap trong module
-    // mang `file = 0`. Nếu tệp chính **không chứa** được khoảng byte này nhưng đúng **một** module
-    // chứa ⇒ gán về module đó. Điều kiện "duy nhất" tránh đoán sai khi nhiều tệp cùng đủ dài.
+    // **VM (#177, cũ)**: bytecode `Span` từng chỉ lưu `start/end` ⇒ trap trong module mang
+    // `file = 0`. Từ ST-367a, span thật đã có `file_id` ⇒ nhánh này **chỉ** chạy cho span tổng hợp
+    // `(0,0)`; với span thật ta tin `file` và bỏ qua phỏng đoán (hai module có thể trùng byte-span).
+    // Điều kiện "duy nhất" tránh đoán sai khi nhiều tệp cùng đủ dài.
     let mut rel = rel;
-    if d.span.file == 0 {
+    if d.span.file == 0 && d.span.start == 0 && d.span.end == 0 {
         let cover = |t: &str| {
             let n = vis_syntax::lex::normalize_source(t);
             d.span.end <= n.len()

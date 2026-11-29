@@ -113,7 +113,14 @@ fn bytecode_global_ngoai_mien_khong_panic_va_bi_chan() {
             nparams: 0,
             nlocals: 0,
             max_stack: 1,
-            spans: vec![Span { start: 0, end: 0 }; code.len()],
+            spans: vec![
+                Span {
+                    start: 0,
+                    end: 0,
+                    file_id: 0
+                };
+                code.len()
+            ],
             code,
         }],
         entry: 0,

@@ -17,7 +17,14 @@ fn vm() -> Vm<'static> {
             nlocals: 0,
             max_stack: 1,
             code: vec![Instr::PushUnit, Instr::Return],
-            spans: vec![vis_bytecode::Span { start: 0, end: 0 }; 2],
+            spans: vec![
+                vis_bytecode::Span {
+                    start: 0,
+                    end: 0,
+                    file_id: 0
+                };
+                2
+            ],
         }],
         entry: 0,
     });
@@ -90,7 +97,14 @@ fn pop_frame_writeback_ngoai_mien_trap() {
             nlocals: 1,
             max_stack: 1,
             code: vec![Instr::PushUnit, Instr::Return],
-            spans: vec![vis_bytecode::Span { start: 0, end: 0 }; 2],
+            spans: vec![
+                vis_bytecode::Span {
+                    start: 0,
+                    end: 0,
+                    file_id: 0
+                };
+                2
+            ],
         }],
         entry: 0,
     };
@@ -139,7 +153,14 @@ fn iter_init_back_edge_khong_bac_hai_va_deadline() {
                 Instr::PushUnit,
                 Instr::Return,
             ],
-            spans: vec![vis_bytecode::Span { start: 0, end: 0 }; 8],
+            spans: vec![
+                vis_bytecode::Span {
+                    start: 0,
+                    end: 0,
+                    file_id: 0
+                };
+                8
+            ],
         }],
         entry: 0,
     };
@@ -181,7 +202,14 @@ fn iter_init_back_edge_khong_bac_hai_va_deadline() {
                 Instr::PushUnit,
                 Instr::Return,
             ],
-            spans: vec![vis_bytecode::Span { start: 0, end: 0 }; 7],
+            spans: vec![
+                vis_bytecode::Span {
+                    start: 0,
+                    end: 0,
+                    file_id: 0
+                };
+                7
+            ],
         }],
         entry: 0,
     };
@@ -243,7 +271,11 @@ fn record_tach_dich_ghi_tai_cho_va_alias() {
             nlocals: 1,
             max_stack: 2,
             code: vec![Instr::Assign(0)],
-            spans: vec![SpanB { start: 0, end: 0 }],
+            spans: vec![SpanB {
+                start: 0,
+                end: 0,
+                file_id: 0,
+            }],
         }],
         entry: 0,
     };
