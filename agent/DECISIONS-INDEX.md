@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-400`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **401** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **403** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -415,3 +415,5 @@
 | VD-410 | Mở Sóng 63 (ST-374a/b/c/d) — A0, 2026-11-29 | đã chốt | 5396 |
 | VD-411 | Chốt Sóng 63 (ST-374a/b/c/d DONE, HEAD 6d44c165, gate 3973/3973), 2 FIX THẬT (race vrepfx.out + link rustdoc), sổ 0/195/16 | đã chốt | 5407 |
 | VD-412 | Mở Sóng 64 (ST-375a/b/c/d) — A0, 2026-11-29 | đã chốt | 5420 |
+| VD-413 | Chốt Sóng 64 (ST-375a/b/c/d DONE, HEAD c7d2f023, gate 3973/3973), 2 FIX THẬT script cổng + cổng định kỳ xanh, sổ 0/195/16 | đã chốt | 5431 |
+| VD-414 | Mở Sóng 65 (ST-376a/b/c/d) — A0, 2026-11-29 | đã chốt | 5444 |

@@ -5426,3 +5426,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-375c`: **cổng định kỳ VD-289** — clippy fresh (`cargo clippy --workspace --all-targets -- -D warnings`, target dir riêng để tránh cache hit), `bin/vis-targets`, WASI smoke; ghi journal bằng chứng log, KHÔNG soak/fuzz.
 4. `ST-375d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-411.
 5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-413 · Chốt Sóng 64 (`ST-375a/b/c/d` DONE, HEAD `c7d2f023`, gate sạch 3973/3973) — 2 FIX THẬT script cổng + cổng định kỳ xanh — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `c7d2f023`, đã push ahead 0; 4 merge: d `6cd2791b` → c `077901a1` → b `0d2c257d` → a `c7d2f023`, nền `e3a70831` (VD-412). Gate `st375a/b-gate-fast.log` **3973 passed (4 skipped)**, `GATE_RC=0`. R8 **39/40**, worktree/nhánh `st375a..d` đã dọn. Sau merge `bash -n bin/vis-host-suite` + `bash -n bin/vis-gate-windows` OK. Report-check **37 báo cáo / 600 hàng QUEUE**.
+
+1. **`ST-375a` FIX THẬT** (theo đề xuất ST-374b): `bin/vis-host-suite:33` `vis-host-suite-last.log` → `vis-host-suite-last.$$.log` (1 dòng, giữ `2>/dev/null || true` + `exit 1`, 0 đổi exit code cổng). Repro (sha `6163c445…`): 2 PID cùng `cp` → chỉ 1 file, nội dung = B. Verify (sha `4fedba8a…`): 2 PID → 2 file riêng, mỗi file đúng LOG của nó. Gate 3973 (sha `a7d9bdf6…`). Không vis-diff (script cổng).
+2. **`ST-375b` FIX THẬT** (quyết định bounded, KHÔNG HOLD): `bin/vis-gate-windows:36` thêm `-$$` vào tên log mặc định (1 dòng, 2 comment). Repro 2 process cùng giây `20261129T000000Z` → trước: trùng path; sau: `…-3402555.log`/`…-3402556.log`, override `VIS_GATE_WINDOWS_LOG` nguyên vẹn. Gate 3973 (sha `cad6343e…`). Logic cổng/HEAD guard/modes/--require-clean/exit code/API/SPEC đều không đổi.
+3. **`ST-375c` cổng định kỳ VD-289**: clippy fresh (`CARGO_TARGET_DIR=/home/ps/vistmp/s64-clippy-fresh`) exit 0, **89 dòng Checking/Compiling thật** (69+20), 24.27s, 0 warning thật (sha `49f70357…`); `vis-targets` exit 0 (core 20/20, wasm32 17 PASS + `vis-cli EXPECTED_RED`, sqlite 45 PASS/2 RED/0 FAIL — sha `f5d9add4…`); `vis-targets --wasm` exit 0 (sem 390/390, suite 28/28, conformance 400×2, 0 hỏng — sha `945bc635…`). Coverage-note = eligible only, KHÔNG tuyên bố full WASI. Không soak/fuzz/3× full gate.
+4. **`ST-375d`** đính chính HEAD stale `6d44c165 → e3a70831`, giữ số lịch sử VD-142.
+5. **Sổ §8 giữ nguyên**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**. Baseline **3973 passed / 4 skipped**. Các số trước là lịch sử.
+6. **Bất biến**: `VD-289` tiếp diễn, **không tag**, `ST-309` **BLOCKED**.
+7. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `c7d2f023`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd413.md`. Commit `[ST-00]` riêng.
+
+
+### VD-414 · Mở Sóng 65 (`ST-376a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-413 chốt Sóng 64 (`c7d2f023`), baseline 3973/3973, sổ 0 mở/195 đóng/16 VS3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-376a`: FIX có điều kiện VS3 `#12` — async song song + GC (ROADMAP "chưa bật default", ST-212 HOÃN). Kiểm có thể bật bounded (≤6 tệp, 0 API công khai đổi) thì sửa + test aggregator, gate 3973 + vis-diff 100k `lech=0`; nếu vượt ⇒ HOLD giữ VS3. KHÔNG tự đóng nợ.
+2. `ST-376b`: audit VS3 `#30`/`#82` (registry HTTP(S)+Ed25519 đã xong VD-271/273, chỉ `yanked` còn) — repro-first, docs-only journal; nếu stale ⇒ đề xuất A0, nếu còn ⇒ giữ. KHÔNG tự đổi sổ.
+3. `ST-376c`: docs-only — audit rustdoc/format `bin/` script vừa sửa Sóng 64 (`bash -n` + shellcheck nếu có) + crate chưa kiểm; 0 dep, cấm `#![allow]`.
+4. `ST-376d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-413.
+5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
