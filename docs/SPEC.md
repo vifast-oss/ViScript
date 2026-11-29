@@ -864,7 +864,11 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 - `--workers`: xem §5.4; `--max-budget`: xem §5.3.
 - `--dry`: in cap rồi thoát 0; `--sandbox-check`: in 3 dòng chẩn đoán, không chạy.
 - Cache bật mặc định cho đường VM; `--no-cache` tắt; bytecode luôn qua `load_verified`.
-- `main(args: list[str])` nhận các đối số sau `--` (xem §12 cho giới hạn kiểm tra chữ ký).
+- `main(args: list[str])` nhận các đối số sau `--`. Chữ ký entry được tyck tĩnh từ một nguồn
+  (`ST-321a`/`VD-306`, `crates/vis-types/src/tyck/main_sig.rs`), chỉ áp cho tệp chính: không có
+  `cap` ⇒ tham số non-`cap` đầu phải `list[str]`, mỗi tham số sau phải có `default`; có `cap` ⇒
+  tối đa một tham số non-`cap` và phải `list[str]`. Sai ⇒ `VS0412`/`VS0401`, `vis check` exit 2 ở
+  cả interp lẫn VM; 5 ca `test/conformance/lang/main_sig/`.
 
 ### 9.3 `vis check`
 
@@ -1027,7 +1031,7 @@ Bản này **không** thay thế:
 
 ## 12. Phần chưa đặc tả đầy đủ / chỉ có thiết kế
 
-Mục này **không** mô tả tính năng như đã có. Đây là các khoảng trống đã kiểm tra tại `c4337ce` (đồng bộ thêm ở `VD-291`/`VD-292`):
+Mục này **không** mô tả tính năng như đã có. Đây là các khoảng trống đã kiểm tra tại `c4337ce` (đồng bộ thêm ở `VD-291`/`VD-292`; rà soát lại tại `VD-419`/`VD-421` — `ST-379d`):
 
 | Hạng mục | Trạng thái thực tế | Ghi chú |
 |---|---|---|
@@ -1050,7 +1054,6 @@ Mục này **không** mô tả tính năng như đã có. Đây là các khoản
 | Enum pattern có tiền tố `Shape.Circle` | Parser không nhận (`VS0201`) | Dùng tên trần `Circle(r)` |
 | `if let v = x` irrefutable | Được chấp nhận (không báo lỗi) | Khác thiết kế “phải là pattern” |
 | `let xs = []`/`let m = {}` | Được chấp nhận với `{error}` | Không bắt buộc chú thích kiểu như thiết kế |
-| `main` chữ ký | Không kiểm chặt: 0 tham số, hoặc 1 tham số nhận `list[str]`; >1 tham số thiếu đối số runtime | Không dùng làm đặc tả ổn định |
 | `vis fmt` | Chỉ chuẩn hoá thụt lề/NFC/newline, không định dạng lại biểu thức | `.vish` không tự đổi độ sâu khối |
 | `vis plugin` liên kết tĩnh | ABI/macro có, nhưng bản `vis` phát hành không đăng ký plugin tĩnh | Cần bản build tuỳ biến |
 | `vis lsp` chi tiết giao thức | Chỉ mô tả tính năng ở mức CLI; không có đặc tả JSON-RPC đầy đủ | Cần đặc tả riêng nếu làm client khác |
@@ -1059,6 +1062,16 @@ Mục này **không** mô tả tính năng như đã có. Đây là các khoản
 
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Nếu cần dùng, phải kiểm lại mã/test
 tại HEAD và mở quyết định mới (VD-08).
+
+### 12.1 Ranh giới `v1.0` / `v1.1+`
+
+Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5, đã **hoãn
+chính thức sang `v1.1+` / VS4**: toàn bộ **16 mục VS3** trong `agent/SO-NO.md` §5, `ref[T]`/`weak[T]`,
+`dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`/proxy và
+`vis.lock` parent-walk (`#31`). Không mở lại task `FIX có điều kiện VS3` trên 16 mục đó khi chưa có
+ADR duyệt đổi API/SPEC riêng (`VD-419` §2). Các mục còn lại trong bảng — ép kiểu `int(x)`/`float(x)`,
+pattern enum có tiền tố `Shape.Circle(r)` và completion LSP sau `.` — nằm trong Sóng 69
+(`ST-380a/b/c`), **không** thuộc danh sách hoãn nêu trên.
 
 ---
 
