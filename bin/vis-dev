@@ -19,6 +19,23 @@ export PYTHONUTF8=1
 # trừ hoạt động; chỉ đặt khi `LC_ALL`chưa có giá trị — không đè lựa chọn người dùng.
 export LC_ALL="${LC_ALL:-C.UTF-8}"
 
+# **ST-384a (VD-430 §1)** — trên Darwin, `std::env::temp_dir()` của Rust trả
+# `/var/folders/…` (symlink tới `/private/var/folders/…`) khi `TMPDIR` rỗng. `Quyen::tao`
+# canonicalize gốc `cap[Dir]` nhưng `goc_va_tuong_doi` chỉ chuẩn hoá **từ vựng** đường đọc ⇒
+# `/var/…` không khớp `/private/var/…` ⇒ `VS0604` dù interp↔VM đã parity (mps gate đỏ).
+# Ép thư mục tạm **đã canonicalize** cho mọi tiến trình con của cổng. Chỉ khi chạy trên
+# Darwin; không đè lựa chọn của người dùng ngoài việc bỏ symlink; không đổi interp/VM.
+if [ "$(uname -s 2>/dev/null)" = Darwin ]; then
+    tmp_canon_vis="${TMPDIR:-}"
+    if [ -z "$tmp_canon_vis" ]; then
+        export TMPDIR=/private/tmp
+    else
+        tmp_resolved_vis="$(cd "$tmp_canon_vis" 2>/dev/null && pwd -P)" || tmp_resolved_vis=""
+        [ -n "$tmp_resolved_vis" ] && export TMPDIR="$tmp_resolved_vis"
+    fi
+    unset tmp_canon_vis tmp_resolved_vis
+fi
+
 # **ST-296d-tools / VD-282(3)**: tự điều tiết build khi nhiều luồng chạy song song.
 #   - `CARGO_PROFILE_DEV_DEBUG=0` (nếu người dùng chưa đặt): giảm target/, tăng tốc gate;
 #   - `CARGO_BUILD_JOBS = max(2, nproc / active_jobs)` (nếu chưa đặt), active_jobs = số tiến
