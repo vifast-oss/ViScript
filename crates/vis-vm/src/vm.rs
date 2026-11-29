@@ -10,10 +10,13 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use vis_bytecode::fee::{FeeEntry, FeeTable};
-use vis_bytecode::{Func, Instr, Module, GLOBAL_SLOT_BASE};
+use vis_bytecode::{
+    Func, Instr, Module, BI_MATCH_NO_ARM, BI_MAU_LIST_GE, BI_MAU_LIST_TAIL, GLOBAL_SLOT_BASE,
+};
 use vis_core::trap::{Abort, Trap, R};
 use vis_core::value::{self, Value, VmFunc};
 use vis_core::RunOutput;
+use vis_hir::stdlib::StdId;
 use vis_runtime::builtin::Host;
 use vis_runtime::codes::RT;
 use vis_runtime::ForIter;
@@ -23,6 +26,26 @@ use crate::vm_frame::MethodLoop;
 
 /// **VD-267** — cặp `(tên enum, tên biến thể)` đã nội bộ hoá cho cache `MakeEnum`.
 type EnumTag = (value::Name, value::Name);
+
+/// **ST-379b (VD-419 §3 / VD-421)** — builtin đã **phân loại sẵn** tại [`Vm::new`], đánh
+/// chỉ số theo hằng của bytecode. Mỗi `CallBuiltin` chỉ index O(1): không cấp phát `String`,
+/// không `StdId::from_name`, không so chuỗi lặp ở `exec`.
+///
+/// `Other` mượn nguyên chuỗi từ const pool để đường cũ (`builtin::call`) vẫn báo **y hệt**
+/// thông điệp/span cho tên lạ; ba tag nội bộ được tách riêng để `exec` xử lý trực tiếp.
+#[derive(Clone, Copy)]
+pub(crate) enum ResolvedBuiltin<'a> {
+    /// Tên thường / tag không đặc biệt — đi nguyên đường `builtin::call` cũ.
+    Other(&'a str),
+    /// `std.<tên>` — đã resolve `StdId`, gọi dispatcher enum có kiểm chữ ký.
+    Std(StdId),
+    /// `$vis_match_no_arm` — `match` rơi nhánh (trap ngay tại `exec`).
+    MatchNoArm,
+    /// `$mau:list-ge` — pattern list `[a, ..]`.
+    MauListGe,
+    /// `$mau:list-duoi` — pattern list `[a, ..r]`.
+    MauListTail,
+}
 
 /// Chạy một module VBC1 (đường tắt tiện dụng).
 pub fn run(m: &Module, text: &str, args: &[String]) -> RunOutput {
@@ -115,6 +138,8 @@ pub struct Vm<'a> {
     /// chỉ tách + nội bộ hoá tên một lần; các lần dựng sau chỉ clone `Name` (refcount), hết cảnh
     /// `ten_str → String` + hai `String` mỗi giá trị enum.
     pub(crate) enum_tags: Vec<std::cell::OnceCell<EnumTag>>,
+    /// **ST-379b** — bảng builtin đã resolve theo **chỉ số hằng**, dựng **một lần** ở [`Self::new`].
+    pub(crate) resolved_builtins: Vec<ResolvedBuiltin<'a>>,
     // ST-276/VD-256 — ngân sách ngữ nghĩa; `None` ⇒ KHÔNG charge (khi `--unlimited-budget`
     // hoặc đường API thấp không kèm bảng phí).
     pub(crate) budget_fee: Option<FeeTable>,
@@ -164,6 +189,31 @@ impl<'a> Vm<'a> {
             closure_cells: HashMap::new(),
             enum_tags: (0..m.consts.len())
                 .map(|_| std::cell::OnceCell::new())
+                .collect(),
+            // **ST-379b**: resolve tên builtin một lần cho toàn bộ const pool. Dùng cùng phép
+            // đọc tên với `ten_str` (kind 5 = chuỗi, bỏ cặp nháy) để không đổi ngữ nghĩa.
+            resolved_builtins: m
+                .consts
+                .iter()
+                .map(|c| {
+                    let ten = if c.kind == 5 {
+                        c.text.trim_matches('"')
+                    } else {
+                        c.text.as_str()
+                    };
+                    match ten {
+                        BI_MATCH_NO_ARM => ResolvedBuiltin::MatchNoArm,
+                        BI_MAU_LIST_GE => ResolvedBuiltin::MauListGe,
+                        BI_MAU_LIST_TAIL => ResolvedBuiltin::MauListTail,
+                        ten => match ten.strip_prefix("std.") {
+                            // `builtin::call` dùng `trim_start_matches("std.")` — giữ y hệt
+                            // (kể cả bytecode đột biến có tiền tố lặp).
+                            Some(_) => StdId::from_name(ten.trim_start_matches("std."))
+                                .map_or(ResolvedBuiltin::Other(ten), ResolvedBuiltin::Std),
+                            None => ResolvedBuiltin::Other(ten),
+                        },
+                    }
+                })
                 .collect(),
             budget_fee: None,
             budget_remaining: 0,
@@ -471,6 +521,15 @@ impl<'a> Vm<'a> {
             5 => c.text.trim_matches('"'),
             _ => c.text.as_str(),
         })
+    }
+
+    /// **ST-379b** — builtin đã resolve theo chỉ số hằng: O(1), không so chuỗi. Chỉ số lạ
+    /// vẫn trap `VmError::BadIdx` như `ten`/`ten_str` (phòng thủ bytecode đột biến).
+    fn resolved_builtin(&self, i: u32, span: Span) -> R<ResolvedBuiltin<'a>> {
+        self.resolved_builtins
+            .get(i as usize)
+            .copied()
+            .ok_or_else(|| self.hong(VmError::BadIdx(i), span))
     }
 }
 

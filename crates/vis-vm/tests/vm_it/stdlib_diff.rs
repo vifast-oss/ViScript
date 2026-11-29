@@ -371,3 +371,28 @@ fn stdlib_thuan_dang_phuong_thuc_khop_interp_vm() {
         "quá nhiều chương trình dạng phương thức bị bỏ ({da_chay}/{n})"
     );
 }
+
+/// **ST-379b (VD-419 §3 / VD-421)** — bảng `ResolvedBuiltin` dựng **một lần** ở `Vm::new`
+/// phải giữ nguyên hành vi của đường so chuỗi cũ: `std.*` (đã resolve `StdId`), builtin
+/// thường (`Other`), và ba tag nội bộ (`MatchNoArm` / `MauListGe` / `MauListTail`).
+/// So byte-by-byte interp ↔ VM như các differential khác trong aggregator này.
+#[test]
+fn goi_builtin_da_resolve_khop_interp_vm() {
+    const NGUON: [&str; 4] = [
+        // `std.*` đi `call_std_checked`; `str`/`len` đi nguyên đường `builtin::call`.
+        "use std.str\nuse std.list\n\nfn main():\n    print(str.upper(\"abç\"))\n    print(str.join([\"a\", \"b\"], \"-\"))\n    print(list.sum([1, 2, 3]))\n    print(str(42))\n    print(len([1, 2]))\n",
+        // Tag `MatchNoArm` — trap `VS0501` y hệt interp.
+        "fn main():\n    let o: int? = Some(2)\n    match o:\n        Some(1): print(\"one\")\n        None: print(\"none\")\n    print(\"after\")\n",
+        // Tag `MauListGe` / `MauListTail` — pattern list `[a, ..r]` / `[a, ..]`.
+        "fn main():\n    for xs in [[], [7], [1, 2], [1, 2, 3]]:\n        match xs:\n            []: print(\"empty\")\n            [a, ..r]: print(\"{a}|{r}\")\n            _: print(\"other\")\n    let ys = [1, 2]\n    if let [a, ..] = ys:\n        print(\"head {a}\")\n    let zs = []\n    if let [a, ..r] = zs:\n        print(\"bad\")\n    else:\n        print(\"no-empty\")\n",
+        // Gọi lặp cùng tên: resolve 1 lần không đổi kết quả qua 20 lượt.
+        "use std.str\n\nfn main():\n    var i = 0\n    var s = \"\"\n    while i < 20:\n        s = s + str.upper(\"ab\")\n        i += 1\n    print(str.char_count(s))\n",
+    ];
+    for (k, src) in NGUON.iter().enumerate() {
+        let Some((a, b)) = chay_hai(src) else {
+            panic!("#{k}: frontend từ chối chương trình:\n{src}");
+        };
+        assert_eq!(a.exit, b.exit, "#{k}: exit lệch\n{src}");
+        assert_eq!(mo_ta(&a), mo_ta(&b), "#{k}: interp ↔ VM lệch\n{src}");
+    }
+}
