@@ -28,11 +28,12 @@ pub(crate) fn goi(id: StdId, args: &mut [Value], span: Span) -> R<Value> {
         }
         StdId::MapGetOr => {
             let kv = ban_do(name, &args[0], 0, span)?;
-            let k = chuoi(name, &args[1], 1, span)?;
+            // **ST-365a**: khoá là `Var(1)` như `map.contains_key` — nhận mọi `Value`,
+            // không ép `str` (trước đây `chuoi()` dựng `Value::Str` và chặn khoá `int`).
+            let k = args[1].clone();
             let mac_dinh = args[2].clone();
-            let kvk = Value::Str(k.to_string());
             // **ST-315b**: tra qua `VisMap::get` — dùng chỉ mục băm khi map đủ lớn.
-            Ok(kv.get(&kvk).cloned().unwrap_or(mac_dinh))
+            Ok(kv.get(&k).cloned().unwrap_or(mac_dinh))
         }
         StdId::MapRemove => {
             // **ST-316a F5**: gọi thẳng `VisMap::remove` (xoá tại chỗ khi không chia sẻ, giữ
