@@ -5450,3 +5450,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-376c`: docs-only — audit rustdoc/format `bin/` script vừa sửa Sóng 64 (`bash -n` + shellcheck nếu có) + crate chưa kiểm; 0 dep, cấm `#![allow]`.
 4. `ST-376d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-413.
 5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-415 · Chốt Sóng 65 (`ST-376a/b/c/d` DONE, HEAD `4fc9118d`, gate sạch 3973/3973) — VS3 HOLD/audit — không đóng — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `4fc9118d`, đã push ahead 0; 4 merge: d `39be0381` → c `a8ef668b` → b `789c2fc2` → a `4fc9118d`, nền `71820f2b` (VD-414). Gate `st376b/c-gate-fast.log` **3973 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st376a..d` đã dọn. Report-check **37 báo cáo / 604 hàng QUEUE**.
+
+1. **`ST-376a` FIX có điều kiện #12 → HOLD đúng đắn**: nợ "async song song + GC" là **quyết định thiết kế A0-owned**, không phải lỗi — VD-240 (A0) chọn hướng (b) giữ một luồng; `ST-292 P4` "không đổi default"; `ST-339a` điều độ sang VS3; `VD-372b` "#12 còn VS3"; `docs/SPEC.md:641` "không song song mặc định". Hạ tầng song song **đã có nhưng opt-in** (`workers=1` default, `#[doc(hidden)]`, không có công tắc GC). Blast radius vượt bounded: đụng điều độ đã thiết kế + ~28 golden + SPEC công khai + >6 tệp. A0 **giữ VS3 #12**; muốn bật cần VD riêng ghi đè VD-240/ST-292 P4/ST-339a + định nghĩa spawn-output semantics trong SPEC + re-record golden + đo CPU.
+2. **`ST-376b`** audit #30/#82: **còn VS3** — registry HTTP(S)+Ed25519 xong VD-271/273 nhưng `yanked` chưa xử lý. `ST-376c` audit docs-only: `bash -n` cả 2 script cổng OK (shellcheck vắng mặt), 2 doc-comment liên quan đúng, 0 link hỏng, 0 sửa. `ST-376d` HEAD `c7d2f023 → 71820f2b`.
+3. **Sổ §8 giữ nguyên**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**. Baseline **3973 passed / 4 skipped**. Các số trước là lịch sử.
+4. **Bất biến**: `VD-289` tiếp diễn, **không tag**, `ST-309` **BLOCKED**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `4fc9118d`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd415.md`. Commit `[ST-00]` riêng.
+
+
+### VD-416 · Mở Sóng 66 (`ST-377a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-415 chốt Sóng 65 (`4fc9118d`), baseline 3973/3973, sổ 0 mở/195 đóng/16 VS3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-377a`: FIX có điều kiện VS3 `#119` — `khoa.rs` lock v2 chỉ `version_req` gộp, không có `deps` (name→req); kiểm bounded (≤6 tệp, 0 API công khai đổi) thì sửa + test aggregator, gate 3973 + vis-diff 100k `lech=0`; nếu vượt ⇒ HOLD giữ VS3. KHÔNG tự đóng nợ.
+2. `ST-377b`: audit VS3 `#114` (source_hash ≠ khoá cache) — ST-246 đã chặn artifact v1 nhưng `source_hash` vẫn không đối chiếu; docs-only journal, KHÔNG tự đổi sổ.
+3. `ST-377c`: docs-only — audit rustdoc crate/module chưa kiểm, 0 dep, cấm `#![allow]`.
+4. `ST-377d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-415.
+5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
