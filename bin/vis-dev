@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # vis-dev — cổng của dòng ViScript (ST-01).
-#   check      : fmt + clippy + luật R1..R10 + self-test case âm + build
+#   check      : fmt + clippy + rustdoc (-D warnings) + luật R1..R10 + self-test case âm + build
 #   gate --fast: check + L0 test
 #   nightly    : gate --fast + fuzz parser (--fuzz-minutes, mặc định 2) + vòng tròn fmt (idempotent)
 set -u
@@ -559,6 +559,15 @@ do_check() {
         echo "--- clippy: FAIL" >&2; return 1
     fi
     echo "--- clippy: OK"
+    # **ST-379a (VD-419 §2 / VD-421 §1)** — khoá rustdoc vào cổng vĩnh viễn: mọi
+    # `check` / `gate --fast` tự soát link rustdoc, thay thế audit tay theo nhóm 3 crate
+    # (VD-419 cấm mở task mới). Dùng chung `$CARGO` đã chọn ở đầu script ⇒ cùng toolchain
+    # với fmt/clippy/build. `RUSTDOCFLAGS=-D warnings` biến link hỏng thành exit ≠ 0;
+    # `--no-deps` giới hạn phạm vi ở 23 crate workspace (không kéo doc dependency ngoài).
+    if ! RUSTDOCFLAGS="-D warnings" "$CARGO" doc --manifest-path "$MANIFEST" --workspace --no-deps; then
+        echo "--- rustdoc: FAIL" >&2; return 1
+    fi
+    echo "--- rustdoc: OK"
     if ! run_rules "$VIS_ROOT"; then
         echo "--- luật R1..R10: FAIL" >&2; return 1
     fi
