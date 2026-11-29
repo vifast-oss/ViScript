@@ -24,7 +24,7 @@ use vis_runtime::codes::RT;
 use vis_runtime::rt::{self, Waiter};
 use vis_syntax::{Diagnostic, Span};
 
-use crate::vm::{Frame, Th, Vm, MAX_FRAMES};
+use crate::vm::{Frame, ResolvedBuiltin, Th, Vm, MAX_FRAMES};
 
 mod budget;
 pub use budget::*;
@@ -249,14 +249,26 @@ impl<'m> Th<'m> {
 pub(crate) fn call_builtin_frame(
     th: &mut Th<'_>,
     vm: &mut Vm<'_>,
-    ten: &str,
+    res: ResolvedBuiltin<'_>,
     args: Vec<Value>,
     span: Span,
 ) -> vis_core::R<Value> {
+    // **ST-379b**: `Std` đi thẳng vào dispatcher enum (đã kiểm chữ ký như `stdlib::call`);
+    // `Other` giữ nguyên đường `builtin::call` cũ — kể cả thông điệp lỗi của tên lạ.
+    // Ba tag nội bộ đã được `exec` xử lý; fallback này chỉ để không panic nếu lọt tới đây.
+    let goi = |vm: &mut Vm<'_>, args: Vec<Value>| match res {
+        ResolvedBuiltin::Std(id) => vis_runtime::stdlib::call_std_checked(vm, id, args, span),
+        ResolvedBuiltin::Other(ten) => builtin::call(vm, ten, args, span),
+        ResolvedBuiltin::MatchNoArm => builtin::call(vm, vis_bytecode::BI_MATCH_NO_ARM, args, span),
+        ResolvedBuiltin::MauListGe => builtin::call(vm, vis_bytecode::BI_MAU_LIST_GE, args, span),
+        ResolvedBuiltin::MauListTail => {
+            builtin::call(vm, vis_bytecode::BI_MAU_LIST_TAIL, args, span)
+        }
+    };
     if !vm.sched.borrow().frame.enabled {
-        return builtin::call(vm, ten, args, span);
+        return goi(vm, args);
     }
-    match builtin::call(vm, ten, args.clone(), span) {
+    match goi(vm, args.clone()) {
         Ok(v) => Ok(v),
         Err(Abort::Pending(p)) => {
             // `CallBuiltin` đã pop `n` đối số và `exec` đã tăng `pc`. Khôi phục cả hai.

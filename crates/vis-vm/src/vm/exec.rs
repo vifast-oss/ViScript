@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use vis_bytecode::{Instr, BI_MATCH_NO_ARM, BI_MAU_LIST_GE, BI_MAU_LIST_TAIL, GLOBAL_SLOT_BASE};
+use vis_bytecode::{Instr, GLOBAL_SLOT_BASE};
 use vis_core::trap::{Abort, Trap, R};
 use vis_core::value::{self, Value, VmFunc};
 use vis_runtime::builtin::{self, Host};
@@ -16,7 +16,10 @@ use vis_runtime::codes::RT;
 use vis_syntax::Span;
 
 use super::vm_helpers::*;
-use super::{Frame, Th, Vm, VmError, DEADLINE_CODE, MAX_FRAMES, MAX_ITER_DEPTH, SAFETY_FUEL_CODE};
+use super::{
+    Frame, ResolvedBuiltin, Th, Vm, VmError, DEADLINE_CODE, MAX_FRAMES, MAX_ITER_DEPTH,
+    SAFETY_FUEL_CODE,
+};
 use crate::vm_frame::{MethodKind, MethodLoop};
 
 impl<'m> Th<'m> {
@@ -192,40 +195,47 @@ impl<'m> Th<'m> {
                     });
                 }
                 Instr::CallBuiltin(i, n) => {
-                    let ten = vm.ten(i, span)?;
+                    // **ST-379b (VD-419 §3)**: resolve theo chỉ số hằng đã dựng ở `Vm::new` —
+                    // thay `vm.ten(i, span)?` (cấp phát `String`) + chuỗi so lặp. Trật tự giữ
+                    // nguyên: kiểm chỉ số → pop đối số → xử lý tag → gọi builtin.
+                    let res = vm.resolved_builtin(i, span)?;
                     let args = self.pop_n(vm, n as usize, span)?;
                     // **ST-238 (VD-242, ca 7)**: builtin giả do codegen phát ở nhánh `match` rơi —
                     // trap `VS0501` với cùng thông điệp/span của interp, không im lặng đi tiếp.
-                    if ten == BI_MATCH_NO_ARM {
-                        return Err(Abort::Trap(Trap::new(
-                            RT,
-                            "`match` không khớp nhánh nào (không xét hết bị lọt)",
-                            span,
-                        )));
-                    }
-                    // ST-267/VD-251: hook frame-only (default = `builtin::call` cũ).
-                    // **VD-260** — builtin **nội bộ** của pattern list `[a, ..]`/`[a, ..r]`:
-                    // `TestList(n)` chỉ đúng `n`; rest cần `len ≥ n` và bản sao `xs[n..]`.
-                    // Xử lý ngay tại đây (không thêm opcode/tag/VERSION); interp có bộ khớp
-                    // pattern riêng nên chỉ VM chạm hai tên này.
-                    if ten == BI_MAU_LIST_GE {
-                        let ok = match args.as_slice() {
-                            [Value::List(xs), Value::Int(n)] => *n >= 0 && xs.len() >= *n as usize,
-                            _ => false,
-                        };
-                        self.st.push(Value::Bool(ok));
-                    } else if ten == BI_MAU_LIST_TAIL {
-                        let v = match args.as_slice() {
-                            [Value::List(xs), Value::Int(n)] => {
-                                let n = (*n).max(0) as usize;
-                                Value::list(xs.iter().skip(n).cloned().collect())
-                            }
-                            _ => Value::Unit,
-                        };
-                        self.st.push(v);
-                    } else {
-                        let v = crate::vm_frame::call_builtin_frame(self, vm, &ten, args, span)?;
-                        self.st.push(v);
+                    // **VD-260** — pattern list `[a, ..]`/`[a, ..r]` cũng nằm ngay đây (không thêm
+                    // opcode/tag/VERSION); interp có bộ khớp riêng nên chỉ VM chạm hai tên này.
+                    match res {
+                        ResolvedBuiltin::MatchNoArm => {
+                            return Err(Abort::Trap(Trap::new(
+                                RT,
+                                "`match` không khớp nhánh nào (không xét hết bị lọt)",
+                                span,
+                            )));
+                        }
+                        ResolvedBuiltin::MauListGe => {
+                            let ok = match args.as_slice() {
+                                [Value::List(xs), Value::Int(n)] => {
+                                    *n >= 0 && xs.len() >= *n as usize
+                                }
+                                _ => false,
+                            };
+                            self.st.push(Value::Bool(ok));
+                        }
+                        ResolvedBuiltin::MauListTail => {
+                            let v = match args.as_slice() {
+                                [Value::List(xs), Value::Int(n)] => {
+                                    let n = (*n).max(0) as usize;
+                                    Value::list(xs.iter().skip(n).cloned().collect())
+                                }
+                                _ => Value::Unit,
+                            };
+                            self.st.push(v);
+                        }
+                        // ST-267/VD-251: hook frame-only cho mọi tên còn lại (mặc định = cũ).
+                        res => {
+                            let v = crate::vm_frame::call_builtin_frame(self, vm, res, args, span)?;
+                            self.st.push(v);
+                        }
                     }
                 }
                 Instr::CallMethod(i, n) => {
