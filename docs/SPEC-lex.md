@@ -118,7 +118,7 @@ Mọi mã có `vis explain VSxxxx`; bảng đầy đủ ở ST-02b.
 
 Mỗi dòng: `input => kind(text) ...` hoặc `input => !VSxxxx`. 60 ca tối thiểu:
 
-```
+```text
 42 => INT(42)
 1_000_000 => INT(1000000)
 0xff => INT(255)

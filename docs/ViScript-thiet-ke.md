@@ -670,7 +670,7 @@ pub cmd ls(path: path = p".", --all: bool = false, --long: bool = false) -> stre
 
 ### 9.3 Phân tích một dòng lệnh
 
-```
+```ebnf
 pipeline   := stage ('|' stage)*  ['&']
 stage      := command arg*   |   '(' expr ')'
 command    := ten_cmd | bien_ham | chuong_trinh_ngoai | '^' ten_cmd
@@ -884,7 +884,7 @@ Viết bằng ViScript nhiều nhất có thể; phần cần nhanh (regex, hash
 
 ### 14.1 Đường xử lý
 
-```
+```text
 nguồn (.vis / .vish / dòng lệnh)
   └─ chuẩn hoá NFC (2.1)
        └─ lexer (2 chế độ, trạng thái thụt lề, VS0107)
@@ -961,7 +961,7 @@ nguồn (.vis / .vish / dòng lệnh)
 
 ### 14.6 Chẩn đoán
 
-```
+```text
 error[VS0412]: kiểu không khớp
   ┌─ app.vis:12:18
 12│     let n: int = user.email
@@ -975,7 +975,7 @@ Mã lỗi ổn định (`VS` + 4 chữ số, quy tắc cấp ở `ST-02b`), `vis
 
 ## 15. Kiến trúc ViShell
 
-```
+```text
 ┌────────────────────────────────────────────────────────────┐
 │ ViShell                                                     │
 │  vish-edit: soạn dòng, tô màu theo CST, gợi ý theo kiểu,     │
@@ -1245,7 +1245,7 @@ Nhãn task đổi **VT → ST** (QD §2.1); cột Trạng thái dùng `READY | B
 
 Đây là **bản EBNF gốc v1** (`ST-05`/`ST-06`, giữ nguyên để bảo toàn chỉ mục khối mẫu tài liệu); **văn phạm chuẩn tắc hiện hành `0.6.0`** (gồm `stmt` cấp tệp, `use ./`, `async cmd`, `spawn`, `while let`, `let … else`, `shell_item` mở rộng, bỏ `alias`/`newtype`) nằm tại **`docs/SPEC.md` §3**. Token viết HOA do `vis-syntax` sinh theo `SPEC-lex.md`.
 
-```
+```ebnf
 (* ===== A.1 Khung tệp và item ===== *)
 
 file            := NEWLINE* item* EOF
