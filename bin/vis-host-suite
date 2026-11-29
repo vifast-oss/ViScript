@@ -30,7 +30,7 @@ esac
 if ! "$CARGO" test --manifest-path "$ROOT/Cargo.toml" -p vis-cli --test host_conformance -- --nocapture >"$LOG" 2>&1; then
   grep -E '^not ok' "$LOG" | sed 's/^/  /' >&2
   echo "vis-host-suite: HỎNG (log: $LOG)" >&2
-  cp "$LOG" "${TMPDIR:-/tmp}/vis-host-suite-last.log" 2>/dev/null || true
+  cp "$LOG" "${TMPDIR:-/tmp}/vis-host-suite-last.$$.log" 2>/dev/null || true
   exit 1
 fi
 printf '%-28s %s\n' ca ket-qua
