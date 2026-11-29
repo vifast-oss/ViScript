@@ -2,14 +2,14 @@
 //! **ST-73 (VD-107)** — khung host Linux cho ViScript: **chỉ probe Landlock bằng đọc tệp**.
 //!
 //! **Không** gọi syscall, **không** `unsafe`, **không** dependency. Trên Linux đọc
-//! `/sys/kernel/security/lsm`; tập LSM chứa `landlock` ⇒ [`Probe::Co`], không ⇒ [`Probe::Khong`],
-//! lỗi đọc ⇒ [`Probe::KhongRo`].
+//! `/sys/kernel/security/lsm`; tập LSM chứa `landlock` ⇒ `Probe::Co`, không ⇒ `Probe::Khong`,
+//! lỗi đọc ⇒ `Probe::KhongRo`.
 //!
-//! **Giới hạn bằng chứng**: [`probe`] chỉ **đọc** LSM; **chưa** cưỡng chế gì.
+//! **Giới hạn bằng chứng**: `probe` chỉ **đọc** LSM; **chưa** cưỡng chế gì.
 //!
 //! **ST-132 (VD-120)** đã đóng giới hạn đó bằng nhánh (a) của VD-107 (4): crate `landlock`
 //! (MIT OR Apache-2.0, ghim `=0.4.7`) được duyệt **chỉ trong crate này**, và mô-đun
-//! [`sandbox`] **tạo ruleset + `restrict_self()`** để kernel chặn thật trên hệ tệp.
+//! `sandbox` **tạo ruleset + `restrict_self()`** để kernel chặn thật trên hệ tệp.
 
 #![cfg(target_os = "linux")]
 
