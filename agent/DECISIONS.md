@@ -5380,3 +5380,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-373c`: docs-only — audit rustdoc crate chưa kiểm, 0 dep, cấm `#![allow]`.
 4. `ST-373d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-407, giữ số lịch sử VD-142.
 5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-409 · Chốt Sóng 62 (`ST-373a/b/c/d` DONE, HEAD `cf45daf6`, gate sạch 3973/3973), VS3 HOLD/audit — không đóng — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `cf45daf6`, đã push ahead 0; 4 merge: d `df4c89ce` → c `6a9aa686` → b `a8b3606b` → a `cf45daf6`, nền `d05aa349` (VD-408). Gate `st373c-gate-fast.log` **3973 passed / 4 skipped** (2 slow). R8 **39/40**, worktree/nhánh `st373a..d` đã dọn.
+
+1. **`ST-373a` FIX có điều kiện #115 → HOLD đúng đắn**: `semver.rs:174-176` "điền 0" là quy ước Agent 2 tự chọn ở ST-127 (VD-125 không đổi), mã khớp đúng, `git log` chỉ 1 commit rebase. Đổi = đổi API công khai `pub fn Khoang::khop` / `VersionReq::khop` + registry/resolver (`khoa.rs:120`, `resolver.rs:259,294`) ⇒ vượt bounded. A0 chấp nhận **giữ VS3 #115**; muốn chốt cần VD mới.
+2. **`ST-373b` repro-first #33/#43**: **còn VS3** — build binary @ `514d382a`, ca A (không pkg, không cờ) exit **0**/`true` (chưa siết mặc định toàn cục), B/C exit 2 `VS0604`, D exit 0; khớp `run_cmd.rs:326-335`. `ST-373c` rustdoc `vis-bytecode`/`vis-vm`/`vis-host-native` sạch (184 link, 0 hỏng). `ST-373d` HEAD `7442d9ce → d05aa349`.
+3. **Sổ §8 giữ nguyên**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**. Baseline **3973 passed / 4 skipped**.
+4. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 592 hàng QUEUE**.
+5. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `cf45daf6`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd409.md`. Commit `[ST-00]` riêng.
+
+
+### VD-410 · Mở Sóng 63 (`ST-374a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-409 chốt Sóng 62 (`cf45daf6`), baseline 3973/3973, sổ 0 mở/195 đóng/16 VS3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-374a` (**FIX THẬT hạ tầng**): `test/report/run_fixtures.sh` ghi kết quả 5 fixture vào **đường cố định** `/tmp/vrepfx.out` ⇒ race giữa các gate song song (đã gây fail oan ở ST-370a/c, ST-372a/b). Sửa bằng `mktemp` + `trap` dọn, giữ nguyên 5 ca + output TAP + mã thoát. ≤1 tệp, 0 API/SPEC, 0 tệp `.rs` cấp 1. Repro race trước (mô phỏng 2 tiến trình ghi cùng path), verify sau (2 tiến trình đồng thời vẫn PASS), gate 3973. Không cần vis-diff (test-harness, không chạm compiler/runtime/VM).
+2. `ST-374b`: audit **cùng lớp lỗi** — quét mọi script `test/**`, `bin/**` dùng path cố định trong `/tmp` có thể race; docs-only journal + đề xuất A0 nếu phát hiện. KHÔNG tự sửa ngoài phạm vi nếu vượt bounded.
+3. `ST-374c`: docs-only — audit rustdoc các crate chưa kiểm (tự xác định từ `Cargo.toml`), 0 dep, cấm `#![allow]`.
+4. `ST-374d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-409.
+5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
