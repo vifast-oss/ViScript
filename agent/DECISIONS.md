@@ -5495,3 +5495,35 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-378c`: docs-only — audit `docs/*.md` (SPEC/thiết kế) link + code-fence nhất quán, 0 dep, cấm `#![allow]`.
 4. `ST-378d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-417.
 5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-419 · Điều chỉnh Kế hoạch Phát triển Hậu-0-Nợ-Mở: Ngưng Vòng lặp VS3-HOLD/HEAD-Chase, Mở Lộ trình Kiến trúc Sóng 68–70 & Tiêu chí Thoát `VD-289` — A0, 2026-11-29
+
+> **Căn cứ**: `main` @ `f899b6a` (`[ST-00] QUEUE: them 4 hang ST-378a..d (VD-418)`), baseline gate **3973 passed / 4 skipped**, sổ nợ `SO-NO.md` **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`VD-403`), DAG **23 crate / 5 tầng** (`vis-dag-check` OK, 0 cạnh cấm), **0 `unsafe`**, R1 max **958** (`vm_frame.rs`), R8 **39/40**, **23/23 crate rustdoc sạch** (727 link, 0 hỏng — `VD-417`). Nhật ký: [`JOURNAL/quyet-dinh-a0-2026-11-29-vd419.md`](JOURNAL/quyet-dinh-a0-2026-11-29-vd419.md).
+
+1. **Chẩn đoán điểm nghẽn (Sóng 60–67)**:
+   - Sau khi Sóng 53–59 đóng sạch toàn bộ nợ mở (3 FIX thật `#66` `55,73× → 1,28×`, `#9` `Var(1)`, `#99` `Span.file_id` + đóng `#57/#23/#186/#31/#150`) và Sóng 63–64 vá 3 race hạ tầng + 1 link rustdoc, vòng tự trị rơi lại vào quỹ đạo ROI thấp do thiếu backlog kiến trúc mới: (a) liên tiếp mở `FIX có điều kiện VS3` với trần `≤ 6 tệp, 0 API công khai đổi` dẫn tới HOLD liên tục (`#113`, `#115`, `#12`, `#119`); (b) lặp tay audit rustdoc từng nhóm 3 crate dù workspace đã 0 warning (thiếu bước CI trong `bin/vis-dev`); (c) mở `ST-XXXd` đuổi hash `HEAD` tạo vòng lặp tự cũ và từng ghi đè nhầm trích dẫn lịch sử `VD-308`; (d) chưa có báo cáo `R40` (R39 dừng ở 386 hàng QUEUE, nay 612 hàng) và chưa có tiêu chí thoát cho `VD-289`.
+2. **Luật vận hành mới (hiệu lực từ Sóng 68 / `ST-379`; giữ nguyên Sóng 67 `ST-378a..d` đang chạy để đóng gọn)**:
+   - **CẤM** mở task `FIX có điều kiện VS3` lặp lại trên 16 mục VS3 (`#12`, `#33`, `#43`, `#71`, `#72`, `#83`, `#109a`, `#113`–`#120`, `#127`, `#143`) khi chưa có ADR duyệt đổi API/SPEC riêng.
+   - **CẤM** mở `ST-XXXc` kiểm rustdoc thủ công theo nhóm 3 crate sau khi `ST-379a` khoá `cargo doc -D warnings` vào `bin/vis-dev`.
+   - **CẤM** mở `ST-XXXd` chỉ để cập nhật hash `HEAD` stale trong `agent/{ACTIVE,STATE,ROADMAP}.md` (`git rev-parse --short HEAD` là nguồn sự thật, đúng tinh thần `AGENTS.md` §3).
+   - **Ngưỡng giá trị Sóng**: mọi Sóng từ Sóng 68 trở đi phải có **≥ 3/4 luồng** là mã sản phẩm, test thật, tối ưu hiệu năng đo được, hoặc tự động hoá cổng.
+3. **Lộ trình 3 Sóng Trọng tâm thay thế (Sóng 68 → 70, các luồng disjoint tệp)**:
+   - **Sóng 68 (`ST-379a..d`) — Tự động hoá Cổng + Tối ưu VM/Worker Lõi**:
+     - `ST-379a` (W1): đưa `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` vào `bin/vis-dev` (`do_check`); khoá rustdoc vĩnh viễn.
+     - `ST-379b` (W2): VM `CallBuiltin` pre-resolved dispatch (`Vec<ResolvedBuiltin>` ánh xạ `StdId` + internal tag 1 lần tại `Vm::new`, bỏ so chuỗi lặp tại `crates/vis-vm/src/vm/exec.rs:191`); **0 đổi VBC1/API-STD**, `vis-diff 100k lech=0` + bench A/B.
+     - `ST-379c` (W3): Worker Pool tái sử dụng `Vm`/`Interp` theo worker thread (P2b-3/4, `ST-291` follow-up tại `vis-vm/src/vm/worker.rs:429` & `vis-interp/src/frame/worker.rs`); mục tiêu batch 10k `≤ 1,8×` W=1; `worker_leak_it` + `st317b` + `vis-diff 100k lech=0`.
+     - `ST-379d` (W4): đồng bộ `docs/SPEC.md` §12 với mã thật (bỏ mục đã xong: chữ ký `main` `ST-321a`, `#9`/`#66`/`#99`), chốt ranh giới `v1.0` vs `v1.1+`; giữ R10 + `doc-examples` PASS.
+   - **Sóng 69 (`ST-380a..d`) — Đóng 3 Khoảng trống DX Đắt giá nhất (`SPEC.md` §12) + Nộp `R40`**:
+     - `ST-380a` (W1): ép kiểu lõi `int(x)` / `float(x)` cho `int`/`float`/`bool` (không nhận `str` vì đã có `str.parse_int`/`str.parse_float` ⇒ an toàn, không trap ngầm), parity interp≡VM + `vis-diff 100k lech=0`.
+     - `ST-380b` (W2): pattern enum có tiền tố `Shape.Circle(r)` trong `match`/`if let`/`while let` (tương thích ngược 100% với `Circle(r)`), kiểm phủ đầy đủ, parity interp≡VM + `vis-diff 100k lech=0`.
+     - `ST-380c` (W3): LSP `#65` follow-up — completion sau `.` cho phương thức `std.str`/`list`/`map` từ nguồn duy nhất `vis_hir::stdlib::FUNCS` + `impl` alias/enum (`crates/vis-lsp/src/features/goi_y.rs`, `lsp_it`).
+     - `ST-380d` (W4): nộp báo cáo **`R40-viscript.{md,json,.json.license}`** phủ 100% hàng `QUEUE.md` mới sau `R39`, `check_report.py --all` PASS.
+   - **Sóng 70 (`ST-381a..d`) — Pre-Freeze 3-OS & Chuẩn bị Mốc `v0.6.0` (chạy phần nặng ở khung Cao điểm 0-LLM `VD-287`)**:
+     - `ST-381a` (W1): bench A/B toàn diện (`bin/vis-bench` release so nền trước Sóng 68).
+     - `ST-381b` (W2): 1 chu kỳ 3-OS (`ps` Linux + `psvn` Windows + `mps` macOS + WASI `400×2` + `vis-targets`) trên cùng `H_code`, exit 0.
+     - `ST-381c` (W3): cập nhật `CHANGELOG.md` / `README.md` / `R40` final khớp mốc `0.6.0`.
+     - `ST-381d` (W4): hồ sơ Go/No-Go mở lại `ST-309` trình A0/người dùng chốt tag `v0.6.0` → `v1.0.0-rc1` (**không tự tag**).
+4. **Tiêu chí thoát `VD-289`** (thay thế *"tạm dừng vô thời hạn"*): đủ 4 điều kiện — (1) `SO-NO.md` giữ `0 mở`; (2) Sóng 68 + Sóng 69 `DONE` (gate PASS, `vis-diff 100k lech=0`, rustdoc trong `bin/vis-dev`, `SPEC.md` §12 đồng bộ); (3) `R40-viscript.{md,json}` PASS `check_report.py --all`; (4) Sóng 70 Pre-Freeze 3-OS + WASI xanh trên cùng `H_code` ⇒ đủ điều kiện mở lại `ST-309` để tag `v0.6.0` và lên chu kỳ ngắn cắt `v1.0.0-rc1`.
+5. **Hoãn chính thức sang `v1.1+` / VS4**: toàn bộ 16 mục VS3 trong `SO-NO.md`, `ref[T]`/`weak[T]`, `dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`, `vis.lock` parent-walk (`#31`).
+6. **Dọn sổ & bảo toàn lịch sử (`VD-142`)**: lưu bản `ACTIVE.md` cũ (Sóng 4–12) tại `agent/archive/state/ACTIVE-2026-11-28.md` và rút gọn `ACTIVE.md` thành bảng điều khiển `≤ 85` dòng; lật `ST-327a..d` (`READY → DONE` theo `VD-316`, hậu `R39` nên không ảnh hưởng `check_report.py`); bổ sung khối trạng thái `VD-419` và đính chính lỗi sed lịch sử `VD-308` tại `ROADMAP.md`/`STATE.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`/`bin/`/`test/`.

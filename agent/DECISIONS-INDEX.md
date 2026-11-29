@@ -421,3 +421,4 @@
 | VD-416 | Mở Sóng 66 (ST-377a/b/c/d) — A0, 2026-11-29 | đã chốt | 5466 |
 | VD-417 | Chốt Sóng 66 (ST-377a/b/c/d DONE, HEAD e343e1fa, gate 3973/3973), #119 HOLD + audit #114, sổ 0/195/16 | đã chốt | 5477 |
 | VD-418 | Mở Sóng 67 (ST-378a/b/c/d) — A0, 2026-11-29 | đã chốt | 5489 |
+| VD-419 | Điều chỉnh kế hoạch hậu-0-nợ-mở: ngưng VS3-HOLD/HEAD-chase, mở lộ trình Sóng 68–70 & tiêu chí thoát VD-289 — A0, 2026-11-29 | đã chốt | 5500 |
