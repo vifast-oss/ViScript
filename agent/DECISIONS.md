@@ -5402,3 +5402,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-374c`: docs-only — audit rustdoc các crate chưa kiểm (tự xác định từ `Cargo.toml`), 0 dep, cấm `#![allow]`.
 4. `ST-374d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-409.
 5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-411 · Chốt Sóng 63 (`ST-374a/b/c/d` DONE, HEAD `6d44c165`, gate sạch 3973/3973) — 2 FIX THẬT — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `6d44c165`, đã push ahead 0; 4 merge: d `b89a6f03` → c `6faff945` → b `ed685eb6` → a `6d44c165`, nền `e3e29767` (VD-410). Gate `st374a-gate-fast.log` **3973 passed (1 slow) / 4 skipped**, `GATE_RC=0`. R8 **39/40**, worktree/nhánh `st374a..d` đã dọn. Report-check **37 báo cáo / 596 hàng QUEUE**.
+
+1. **`ST-374a` FIX THẬT hạ tầng —race `/tmp/vrepfx.out`** (`test/report/run_fixtures.sh`, +10/−3, 1 tệp): thay đường cố định bằng `mktemp "${TMPDIR:-/tmp}/vrepfx.XXXXXX"` + `trap 'rm -f "$TMP"' EXIT`; giữ nguyên 5 ca/TAP/mã thoát. Repro TRƯỚC (`st374a-race-before.log`, sha `d24f950a…`): 2 tiến trình ghi/grep chung file ⇒ B `rc=1`, `not ok 1 - fixture bad-head … sai lý do`. Verify SAU (`st374a-race-after.log`, sha `5ef3685c…`): đơn lẻ rc=0 / 5 ok; 2 song song rc=0/rc=0; kịch bản race cũ rc=0/rc=0; negative control vẫn rc=1 (mã thoát không nới); 0 temp sót. Sau merge A0 chạy lại `bash test/report/run_fixtures.sh` → `# fixtures: PASS`, 2 tiến trình song song `P1=0 P2=0`. Không vis-diff (test-harness, 0 dòng compiler/runtime/VM).
+2. **`ST-374c` FIX THẬT docs**: baseline `cargo doc` 14 crate còn lại → **rc 101, 1 link hỏng** `vis-host-linux/src/sandbox.rs:16` `[`RestrictionStatus`]` không trong scope. Sửa tối thiểu thành `[`landlock::RestrictionStatus`]` (re-export công khai landlock 0.4.7) → rc 0 / 0 warning, 391 link trên 291 tệp hợp lệ. 0 `#![allow]`, 0 code/API/dep đổi.
+3. **`ST-374b` audit cùng lớp lỗi**: ngoài `vrepfx.out` (đã sửa) phát hiện `bin/vis-host-suite:33` `cp "$LOG" "${TMPDIR:-/tmp}/vis-host-suite-last.log"` — snapshot chẩn đoán khi `host_conformance` fail (`|| true`, không đổi kết quả gate) nhưng 2 gate cùng fail sẽ đè nhau. `bin/vis-gate-windows:36` dùng timestamp giây + env override (xếp an toàn, đề xuất hardening `$$`). **Đề xuất A0, không tự sửa** (đúng lane journal-only).
+4. **`ST-374d`** đính chính HEAD stale `cf45daf6 → e3e29767`, giữ số lịch sử VD-142.
+5. **Sổ §8 giữ nguyên**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**. Baseline **3973 passed / 4 skipped**. Các số trước là lịch sử.
+6. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**.
+7. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `6d44c165`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd411.md`. Commit `[ST-00]` riêng.
+
+
+### VD-412 · Mở Sóng 64 (`ST-375a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-411 chốt Sóng 63 (`6d44c165`), baseline 3973/3973, sổ 0 mở/195 đóng/16 VS3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-375a` (**FIX THẬT theo đề xuất ST-374b**): `bin/vis-host-suite:33` thêm `$$` vào tên snapshot `vis-host-suite-last.log` (1 dòng, `|| true`, không đổi kết quả gate) ⇒ 2 gate cùng fail không đè nhau. Repro trước + verify 2 tiến trình, gate 3973. ≤1 tệp, 0 API/SPEC. Không vis-diff (script cổng).
+2. `ST-375b`: hardening `bin/vis-gate-windows:36` (timestamp giây + env override) thêm `$$` nếu bounded; nếu vượt ⇒ journal HOLD giữ nguyên. Gate 3973.
+3. `ST-375c`: **cổng định kỳ VD-289** — clippy fresh (`cargo clippy --workspace --all-targets -- -D warnings`, target dir riêng để tránh cache hit), `bin/vis-targets`, WASI smoke; ghi journal bằng chứng log, KHÔNG soak/fuzz.
+4. `ST-375d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-411.
+5. Mỗi lát gate --fast (baseline 3973); A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
