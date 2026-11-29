@@ -220,10 +220,11 @@ fn thanh_vien_cua(tv: &ThanhVien, kieu: &str) -> Vec<GoiY> {
     ds
 }
 
-/// **ST-91 / ST-345b**: gợi ý **thành viên** theo kiểu tĩnh của receiver trước dấu chấm; `None` =
-/// không xác định kiểu ⇒ fallback. Kiểu xác định nhưng **không** có trường/phương thức (vd `str`) ⇒
-/// trả **rỗng**. Với generic (`list[P]`/`P?`) không có bảng riêng ⇒ mở một lớp để lấy thành viên
-/// của kiểu con, nhưng **không** đụng bảng phương thức/impl alias-enum.
+/// **ST-91 / ST-345b / ST-380c**: gợi ý **thành viên** theo kiểu tĩnh của receiver trước dấu
+/// chấm; `None` = không xác định kiểu ⇒ fallback. Ưu tiên trường/phương thức người dùng
+/// (`impl` alias/enum) qua `ThanhVien`; generic (`list[P]`/`P?`) mở một lớp lấy thành viên kiểu con.
+/// **ST-380c**: khi vẫn rỗng và kiểu là `str`/`list`/`map`, lấy phương thức sugar từ `FUNCS`
+/// (nguồn duy nhất) — không đụng receiver/HIR/bảng phương thức.
 fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
     let expr = nhan_sau_cham(&kq.text, byte)?;
     // `p.` một mình là cú pháp dở ⇒ HIR gốc có thể rỗng; phân tích lại với sentinel.
@@ -235,6 +236,12 @@ fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>
     if ds.is_empty() {
         if let Some(con) = kieu_con(&kieu) {
             ds = thanh_vien_cua(&tv, con);
+        }
+    }
+    // **ST-380c**: kiểu lõi không có bảng thành viên người dùng ⇒ phương thức từ `FUNCS`.
+    if ds.is_empty() {
+        if let Some(module) = super::phuong_loi::module_cua_kieu(&kieu) {
+            ds = goi_y_phuong_loi(module, tien_to);
         }
     }
     ds.retain(|g| g.label.starts_with(tien_to));
@@ -289,6 +296,33 @@ fn goi_y_module(byte: usize, tien_to: &str, text: &str) -> Option<Vec<GoiY>> {
     ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
     ds.truncate(200);
     Some(ds)
+}
+
+/// **ST-380c (#65 follow-up)** — phương thức `std.str`/`list`/`map` sau `.` trên biến có kiểu
+/// tĩnh tương ứng. Nguồn **duy nhất**: `vis_hir::stdlib::FUNCS` (cùng bảng với hover), lọc bằng
+/// chung luật `super::phuong_loi::khop_nhan` để không gợi ý sugar sai người nhận (vd `s.join`).
+fn goi_y_phuong_loi(module: &str, tien_to: &str) -> Vec<GoiY> {
+    let mut ds: Vec<GoiY> = vis_hir::stdlib::FUNCS
+        .iter()
+        .filter_map(|f| {
+            let (m, ham) = f.name.split_once('.')?;
+            if m != module || !ham.starts_with(tien_to) {
+                return None;
+            }
+            if !super::phuong_loi::khop_nhan(module, f.params.first()?) {
+                return None;
+            }
+            let ps: Vec<&str> = f.params.iter().map(|t| t.ten()).collect();
+            Some(GoiY {
+                label: ham.to_string(),
+                kind: 3,
+                detail: Some(format!("{}({}) -> {}", f.name, ps.join(", "), f.ret.ten())),
+            })
+        })
+        .collect();
+    ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
+    ds.truncate(200);
+    ds
 }
 
 /// Danh sách gợi ý tại `byte` — đã khử trùng, lọc tiền tố, sắp theo byte, cap 200.
