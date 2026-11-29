@@ -5214,3 +5214,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-366c`: docs-only — cập nhật `docs/design-*.md` nếu có (hoặc audit rustdoc crate chưa kiểm), 0 dep, cấm `#![allow]`.
 4. `ST-366d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-392, giữ số lịch sử VD-142.
 5. `#23`/`#57`/`#99` GIỮ mở chờ A0. Mỗi lát gate --fast (baseline 3971); diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
+
+
+### VD-394 · Chốt Sóng 55 (`ST-366a/b/c/d` DONE, HEAD `f32daa0e`, gate sạch 3971/3971), không đóng nợ — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `f32daa0e`, đã push ahead 0; 4 merge: d `1edc8600` → c `da4310b5` → b `3eb7a954` → a `f32daa0e`, nền `10a7f651` (VD-393). Gate `/home/ps/vislogs/final-main-st366a-hold-gate.log` **3971 passed / 4 skipped**. R8 **39/40**, worktree/nhánh `st366a..d` đã dọn.
+
+1. **Phê chuẩn DONE 4/4 (không đóng nợ)**: `ST-366a` (tip `059a0328`) — FIX có điều kiện #23 **DỪNG HOLD đúng đắn**: `std.net.connect(host,port,timeout)` trap `VS0501` do nợ phân giải literal `std.<m>.<f>` (cùng #24), registry khoá 1 chữ ký/tên (đổi phá VD-129), muốn hết `VS0501` phải đổi codegen/SPEC + API ≥6 crate + gate 3 OS ⇒ blast radius vượt bounded; A0 chưa chọn (a) hạ API thật vs (b) chốt dạng ngắn. `ST-366b` (tip `51959d0f`) — #99 góc **VM trap span `(0,0)` module phụ đã xử lý** (4 ca/11 lệnh, `mot-module` đúng `util.vis:3:5`, `covered` VM≠interp do byte-span bị che, closure trap span thật; 7 site `(0,0)` là verify-failure/frame-test); #99 giữ mở do gốc module trùng byte-span. `ST-366c` (tip `8b39baab`) docs-only — `vis-diag`/`vis-loader`/`vis-plugin-abi` rustdoc sạch (58 link resolve thật). `ST-366d` (merge `1edc8600`) docs-only đính chính HEAD stale `555ec528 → 10a7f651`.
+2. **Sổ §8 giữ nguyên**: **215 = 6 mở / 189 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (không nợ nào đóng). `#23`/`#57`/`#99` GIỮ MỞ. Baseline **3971 passed / 4 skipped**. Các số trước là lịch sử (VD-142).
+3. **Bất biến**: `VD-289` tiếp diễn — không soak/fuzz, không 3× full gate, **không tag**, `ST-309` **BLOCKED**. Report-check **37 báo cáo / 564 hàng QUEUE**.
+4. **Đồng bộ**: `QUEUE` 4 hàng DONE, `ACTIVE`/`STATE`/`ROADMAP` HEAD `f32daa0e`, `DECISIONS-INDEX`, journal `quyet-dinh-a0-2026-11-29-vd394.md`. Commit `[ST-00]` riêng, 0 tệp `crates/`.
+
+
+### VD-395 · Mở Sóng 56 (`ST-367a/b/c/d`) — A0, 2026-11-29
+
+> Căn cứ: VD-394 chốt Sóng 55 (`f32daa0e`), baseline 3971/3971, sổ 215 = 6/189/3. VD-289 tiếp diễn. Mốc dừng `1796000400` (30/11 10:00 JST).
+
+1. `ST-367a`: repro-first `#57` góc CHƯA đo (frontend `--vm` parse/lower trên tệp lớn, scaling) — chỉ đo/đối chứng, KHÔNG tự đổi VM (blast radius lớn); nếu đã có bằng chứng ST-354a ⇒ docs-only journal.
+2. `ST-367b`: repro-first `#99` góc CHƯA đo (VM trap `end=0` heuristic `vi_tri_runtime` trong module phụ) — KHÔNG tự bump VBC1; nếu hết hạn ⇒ docs-only journal.
+3. `ST-367c`: docs-only — gom kết quả audit Design-66/§4 thành `docs/audit-conclusion-2026-11-29.md` (tổng kết fix thật #66/#9 + các góc đã xử lý), 0 dep, cấm `#![allow]`.
+4. `ST-367d`: vệ sinh docs HEAD `agent/{ACTIVE,STATE,ROADMAP}.md` sau VD-394, giữ số lịch sử VD-142.
+5. `#23`/`#57`/`#99` GIỮ mở chờ A0. Mỗi lát gate --fast (baseline 3971); diff 100k nếu đụng compiler/runtime/VM; A0 chót riêng `[ST-00]`; `ST-309` BLOCKED, không tag.
