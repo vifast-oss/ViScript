@@ -73,16 +73,36 @@ while [ "$#" -gt 0 ]; do
     esac
 done
 
+# **ST-384b (VD-430 §2)**: trên Windows/MINGW, `python3 os.path.realpath` trả
+# `C:\...` / `C:/...` thay vì `/c/...`. Chuẩn hoá drive prefix về dạng `/c/...`
+# (và `\` → `/`) — và dùng **cùng một hàm canonical hoá cho cả 3 đường** (out-dir,
+# repo, $HOME) để mọi guard bên dưới so sánh trên cùng một biểu diễn. KHÔNG bỏ
+# kiểm tra, KHÔNG nới rule: `C:foo` (drive-relative) và UNC `\\server\...` giữ
+# nguyên, vẫn bị rule `/*` từ chối. Nếu chỉ thêm `[A-Za-z]:*` vào rule mà không
+# chuẩn hoá, guard "gốc repo/tổ tiên" sẽ vô hiệu ⇒ `rm -rf` mất cây nguồn.
+vis_release_canon() {
+    _vr_path="$1"
+    if command -v python3 >/dev/null 2>&1; then
+        _vr_path="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1" 2>/dev/null || printf '%s' "$1")"
+    elif [ -d "$1" ]; then
+        _vr_path="$(cd "$1" && pwd -P)"
+    fi
+    case "$_vr_path" in
+        [A-Za-z]:/* | [A-Za-z]:\\*)
+            _vr_drive="$(printf '%s' "${_vr_path:0:1}" | tr '[:upper:]' '[:lower:]')"
+            _vr_rest="${_vr_path:3}"
+            printf '/%s/%s' "$_vr_drive" "${_vr_rest//\\//}"
+            ;;
+        *)
+            printf '%s' "$_vr_path"
+            ;;
+    esac
+}
 # **ST-314a (hậu-kiểm low-peak)**: chặn `--out-dir` trỏ vào **gốc repo hoặc tổ tiên** của repo.
 # Trước đây chỉ loại `'' | '/' | '.' | '..'`, nên `--out-dir "$VIS_ROOT"` (hoặc `"$HOME"` khi repo
 # nằm trong HOME) lọt tới `rm -rf` và xoá cả cây nguồn/`$HOME`. Canonical hoá rồi từ chối sớm.
-out_abs="$OUT_DIR"
-if command -v python3 >/dev/null 2>&1; then
-    out_abs="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$OUT_DIR" 2>/dev/null || printf '%s' "$OUT_DIR")"
-elif [ -d "$OUT_DIR" ]; then
-    out_abs="$(cd "$OUT_DIR" && pwd -P)"
-fi
-repo_abs="$(cd "$VIS_ROOT" && pwd -P)"
+out_abs="$(vis_release_canon "$OUT_DIR")"
+repo_abs="$(vis_release_canon "$VIS_ROOT")"
 case "$out_abs" in
     /*) ;;
     *)
@@ -100,7 +120,10 @@ case "$repo_abs/" in
         exit 1
         ;;
 esac
-home_abs="$(cd "$HOME" 2>/dev/null && pwd -P || true)"
+home_abs=""
+if [ -n "${HOME:-}" ] && [ -d "$HOME" ]; then
+    home_abs="$(vis_release_canon "$HOME")"
+fi
 if [ -n "$home_abs" ]; then
     if [ "$out_abs" = "$home_abs" ]; then
         echo "vis-release: --out-dir '$OUT_DIR' là \$HOME — từ chối" >&2
@@ -124,8 +147,10 @@ case "$out_abs/" in
         ;;
 esac
 # Thư mục hệ thống: không bao giờ là đích stage (tránh `rm -rf /tmp` khi repo ngoài /tmp).
+# **ST-384b**: sau khi chuẩn hoá drive prefix, `/tmp` trên Windows thành `/c/tmp` — chặn
+# cả dạng đó để guard này không bị lỏng trên MINGW.
 for _d in /tmp /var /var/tmp /usr /usr/local /etc /opt /root /dev /proc /sys /boot /srv /mnt /media /run /home; do
-    if [ "$out_abs" = "$_d" ]; then
+    if [ "$out_abs" = "$_d" ] || [ "$out_abs" = "/c$_d" ]; then
         echo "vis-release: --out-dir '$OUT_DIR' là thư mục hệ thống ($_d) — từ chối" >&2
         exit 1
     fi
