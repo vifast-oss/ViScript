@@ -11,14 +11,21 @@ else
 fi
 echo "1..5"
 n=0; bad=0
+# **SỬA KÈM LÝ DO (VD-410 / ST-374a)**: bản cũ ghi cả 5 fixture vào `/tmp/vrepfx.out` cố định.
+# Hai gate chạy song song ở hai worktree ghi đè file của nhau giữa lúc `run()` ghi xong và
+# `grep` → đọc nhầm nội dung → `not ok ... sai lý do` oan (đã thấy ở ST-370a/c, ST-372a/b).
+# Mỗi lần gọi lấy một file tạm riêng (tôn trọng TMPDIR) và dọn khi thoát; mọi ca, TAP,
+# nội dung grep và mã thoát (0 PASS / 1 FAIL) giữ nguyên.
+TMP=$(mktemp "${TMPDIR:-/tmp}/vrepfx.XXXXXX") || exit 1
+trap 'rm -f "$TMP"' EXIT
 run() {
     n=$((n + 1))
-    if "$PY" test/report/check_report.py --file "test/report/fixtures/$1.json" --json-only >/tmp/vrepfx.out 2>&1; then
+    if "$PY" test/report/check_report.py --file "test/report/fixtures/$1.json" --json-only >"$TMP" 2>&1; then
         echo "not ok $n - fixture $1 KHÔNG bị bắt"; bad=$((bad + 1))
-    elif grep -q "$2" /tmp/vrepfx.out; then
+    elif grep -q "$2" "$TMP"; then
         echo "ok $n - fixture $1 bị bắt"
     else
-        echo "not ok $n - fixture $1 bị bắt nhưng sai lý do"; sed 's/^/    /' /tmp/vrepfx.out; bad=$((bad + 1))
+        echo "not ok $n - fixture $1 bị bắt nhưng sai lý do"; sed 's/^/    /' "$TMP"; bad=$((bad + 1))
     fi
 }
 run bad-head "head"
