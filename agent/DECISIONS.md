@@ -5645,3 +5645,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-384c` (W3): re-verify 1 chu kỳ full gate 3-OS sau 2 fix — ghi exit code THẬT từ file `.exit` mỗi máy; nếu vẫn đỏ ⇒ báo A0, KHÔNG giả xanh, KHÔNG tự nâng Go.
 4. `ST-384d` (W4): cập nhật 4 tiêu chí + Go/No-Go theo kết quả; KHÔNG tự tag, KHÔNG mở ST-309, KHÔNG đuổi hash HEAD.
 5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; không tag.
+
+
+### VD-431 · Chốt Sóng 73 (`ST-384a/b/c/d` DONE, merge cuối `f354867f`, gate sạch **3989**/3989) — 2 FIX thật đa nền; **4/4 tiêu chí thoát `VD-289` đạt trên bằng chứng** — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `f354867f`, đã push; 4 merge: d `08d9da9d` → c `313437f2` → b `5195441c` → a `f354867f`, nền `adc1d621` (VD-430). Gate cây gộp **fresh** `/home/ps/vislogs/final-s73/gate-fresh.log`: `--- rustdoc: OK`, `--- release: OK`, **3989 passed / 4 skipped**, `GATE_RC=0` (sau `cargo clean` 2,2 GiB). R8 **39/40**. Report-check **38 báo cáo / 636 hàng QUEUE**. Sổ §8 **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**.
+
+1. **`ST-384a` FIX THẬT** (`bin/vis-dev`, 1 tệp sản phẩm): trên Darwin đặt `TMPDIR` tới đường **canonicalize** (`pwd -P`, rỗng → `/private/tmp`) trước khi cổng chạy tiến trình con — sửa `VS0604 thiếu cap[Dir]` cho `/var/folders/…` symlink. Repro exit **101** → verify exit từ tệp `.exit` máy đích **0**, gate `mps` **3960 passed / 3 skipped**. Đã thử và **loại** phương án vá riêng test (lộ thêm 2 ca cùng gốc) — revert, chọn fix harness một điểm. Không đụng `crates/`, `#![allow]`, API, interp↔VM parity.
+2. **`ST-384b` FIX THẬT** (`bin/vis-release`, 1 tệp): thêm `vis_release_canon()` dùng chung 3 đường `out_abs`/`repo_abs`/`home_abs` — `C:\`/`C:/` → `/c/`, `\` → `/`, hạ chữ ổ đĩa; chặn `/c$_d`. **Không bỏ `exit 1` nào**, không nới rule bừa (đã giải thích tại sao thêm `[A-Za-z]:*` làm guard gốc repo vô hiệu ⇒ nguy cơ `rm -rf`). Repro 11 mục sai → verify trên `psvn` **exit 0**, `release: PASS`, full gate **3903 passed / 3 skipped** (baseline Windows), exit đọc từ tệp `.exit` máy đích bằng ssh riêng. Đã restore `mps`/`psvn` HEAD/ORIGIN/DIRTY sạch.
+3. **`ST-384c/d`** chạy trên nền trước khi fix landed nên ghi trung thực "CHỜ, không tuyên bố 3-OS sạch" và giữ No-Go 2/4 — đúng quy trình, không giả xanh. Bằng chứng **sau** fix landed nằm ở 2 log verify của a/b + gate cây gộp fresh này.
+4. **4 tiêu chí thoát `VD-289` — ĐẠT 4/4 trên bằng chứng**: (1) sổ **0 mở** ✓; (2) **≥3/4 luồng mã thật** 2 sóng liên tiếp (Sóng 68 3/4, 69 4/4, 70/71/72 ≥3/4, 73 2 fix mã + 2 journal) ✓; (3) **full gate 3-OS tươi** ✓ — `ps` 3989/3989 + `mps` 3960/3 exit 0 + `psvn` 3903/3 exit 0, rustdoc/release OK cả 3; (4) **bench không hồi quy** ✓ — ST-383b 10 ca, 0 ca >+1%, load phẳng 1.43 (độc lập với 2 fix script cổng, không đổi mã runtime).
+5. **Bất biến Quan trọng**: A0 **KHÔNG tự tag** `v0.6.0`/`v1.0.0-rc1`, **KHÔNG tự chuyển `ST-309` khỏi `BLOCKED`** — quyết định phát hành thuộc **A0/người dùng**. Sóng 74 chỉ lập **hồ sơ Go** trình duyệt; không hành động tag/tự mở nợ. Không đuổi hash HEAD (VD-419 §2.3). Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-29-vd431.md`, commit `[ST-00]` riêng.
+
+
+### VD-432 · Mở Sóng 74 (`ST-385a/b/c/d`) — Hồ sơ Go trình A0/người dùng — A0, 2026-11-29
+
+> Căn cứ: VD-431 chốt Sóng 73 (`f354867f`), 4/4 tiêu chí thoát VD-289 đạt trên bằng chứng. Mốc dừng `1796000400`. **KHÔNG tự tag**, **KHÔNG tự mở `ST-309`** — chỉ lập hồ sơ để A0/người dùng quyết.
+1. `ST-385a`: tổng hợp bằng chứng 4/4 vào 1 bảng (sổ, luồng mã, 3-OS exit thật + sha, bench) — docs-only journal, KHÔNG gõ hash cứng.
+2. `ST-385b`: phương án phát hành — `v0.6.0` (tag đầu) → `v1.0.0-rc1`; nêu rõ rủi ro/điều kiện, KHÔNG tự thực hiện. docs-only.
+3. `ST-385c`: phiếu quyết định A0/người dùng (Q1–Q6 trống) + khuyến nghị trung thực (Go có điều kiện / giữ nguyên). docs-only.
+4. `ST-385d`: cập nhật ACTIVE/ROADMAP trạng thái "sẵn sàng trình Go, chờ A0" — KHÔNG đuổi hash HEAD (VD-419 §2.3).
+5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; KHÔNG tag.
