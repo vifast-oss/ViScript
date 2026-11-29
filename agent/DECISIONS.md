@@ -5666,3 +5666,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 3. `ST-385c`: phiếu quyết định A0/người dùng (Q1–Q6 trống) + khuyến nghị trung thực (Go có điều kiện / giữ nguyên). docs-only.
 4. `ST-385d`: cập nhật ACTIVE/ROADMAP trạng thái "sẵn sàng trình Go, chờ A0" — KHÔNG đuổi hash HEAD (VD-419 §2.3).
 5. Mỗi lát gate --fast (baseline 3989); A0 chót riêng `[ST-00]`; KHÔNG tag.
+
+
+### VD-433 · Chốt Sóng 74 (`ST-385a/b/c/d` DONE, merge cuối `5c0b9414`, docs-only) — Hồ sơ Go hoàn tất, CHỜ A0/người dùng quyết — A0, 2026-11-29
+
+> **Căn cứ**: `main` sạch @ `5c0b9414`, đã push; 4 merge: a `f4930ce0` → b `080efcb2` → c `a51a7934` → d `5c0b9414`, nền `8871dca2` (VD-432). Report-check **38 báo cáo / 640 hàng QUEUE**, rules OK. Sổ §8 **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**. `git tag --list` cuối vẫn **v0.5.5**; `ST-309` = **BLOCKED**.
+
+1. **`ST-385a`** bảng chứng 4/4 thoát `VD-289` (đã chốt VD-431): sổ 0 mở · ≥3/4 luồng mã 2 sóng · full gate 3-OS tươi (ps 3989 / mps 3960 / psvn 3903, exit thật từ `.exit`) · bench 0 ca hồi quy. `ST-385b` phương án phát hành (`v0.6.0` → `v1.0.0-rc1`) **chỉ đề xuất**, nêu rõ rủi ro (16 VS3 hoãn v1.1+, `ST-309` vẫn BLOCKED, nhảy version cần A0 chốt). `ST-385c` phiếu Q1–Q6 **ô trả lời để trống**, khuyến nghị "Go có điều kiện (đã đủ 4/4 bằng chứng, chờ ký)". `ST-385d` ACTIVE/ROADMAP trình trạng thái "sẵn sàng trình Go, chờ A0".
+2. **Điểm dừng có chủ đích**: mọi tiêu chí kỹ thuật đã đạt; bước tiếp theo — tạo tag `v0.6.0`/`v1.0.0-rc1` và chuyển `ST-309` khỏi `BLOCKED` — **thuộc thẩm quyền A0/người dùng**, bị cấm tự thực hiện trong cơ chế tự trị (x Requirement gốc). VD-419 §2.4/§2.3 tiếp tục cấm mở VS3-HOLD lặp / rustdoc tay / HEAD-chase ⇒ **KHÔNG tự mở Sóng 75** để tránh vòng lặp ROI thấp. Trình phiếu Q1–Q6 cho A0/người dùng; chờ chỉ thị trước khi có hành động phát hành.
+3. **Bất biến**: KHÔNG tag, `ST-309` **BLOCKED**, baseline **3989**, không đuổi hash HEAD. Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-29-vd433.md`, commit `[ST-00]` riêng.
