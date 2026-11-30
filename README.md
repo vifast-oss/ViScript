@@ -317,6 +317,17 @@ fn main():
     # enum mang dữ liệu vị trí + nhiều biến thể cùng dòng
     print(Shape.Circle(2.0))   # Circle(2)
 
+    # Sóng 69 — ép kiểu lõi `int()`/`float()` (nhận int/float/bool, không nhận str)
+    print(int(3.9))            # 3 (float → int cắt về 0; vượt miền ⇒ VS0507)
+    print(float(3))            # 3
+    print(int(true))           # 1
+
+    # Sóng 69 — pattern enum tiền tố `Shape.Circle(r)`
+    let hinh = Shape.Circle(2.0)
+    match hinh:
+        Shape.Circle(r): print(r)   # 2
+        Shape.Empty: print(0)
+
     # `xs[i]?` — chỉ số an toàn, trả `T?` thay vì panic
     let xs = [10, 20, 30]
     print(xs[9]?)     # None
@@ -334,6 +345,7 @@ fn main():
 ```
 
 > Đây là các cải tiến của **pha 1 công thái học** (R3, R5a, R6, R7, R8, R11, R12a, R16, R17) — mỗi cái đều có ca test trong `test/sem/`.
+> **Sóng 69 (`VD-423`)** bổ sung `int()`/`float()`, pattern enum tiền tố `Shape.Circle(r)` và completion LSP sau `.` (xem bảng lệnh bên dưới).
 
 ## Bẫy thường gặp (đọc trước khi viết)
 
@@ -620,7 +632,7 @@ Danh sách đầy đủ 24 quy tắc công thái học: [`agent/archive/journal-
 | `./vis fmt --indent-report <tệp…>` | báo cáo số dòng lệch thụt lề (`.vish`) |
 | `./vis test [--vm] [--json] [--json-out <tệp>] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] <tệp\|thư-mục…>` | chạy/lọc/liệt kê/lặp/xáo/chia phần/chạy song song `test fn` và fixture; báo N ca chậm nhất |
 | `./vis explain [--json] [--lang vi\|en\|ja] <mã>` | giải thích mã lỗi; `--list` in toàn bộ sổ mã |
-| `./vis lsp --stdio` | LSP: completion, hover, definition, references, rename/prepareRename, documentSymbol, workspace/symbol, signatureHelp, foldingRange, selectionRange, documentHighlight, formatting, codeLens, inlayHint, typeDefinition, implementation, semanticTokens/full |
+| `./vis lsp --stdio` | LSP: completion (kể cả **sau dấu `.`** — gợi ý method std từ `FUNCS`, vd `xs.` → `sort`/`map`/…), hover, definition, references, rename/prepareRename, documentSymbol, workspace/symbol, signatureHelp, foldingRange, selectionRange, documentHighlight, formatting, codeLens, inlayHint, typeDefinition, implementation, semanticTokens/full |
 | `./vis new <thư-mục> [--template bin\|lib]` | tạo dự án mới từ mẫu |
 | `./vis doc <đường-dẫn> [--format md\|json]` | sinh tài liệu từ chú thích `##` |
 | `./vis repl` | REPL tương tác |
@@ -653,7 +665,7 @@ resources/ tài nguyên thương hiệu: icon ViScript + ViShell (brand/)
 infra/     hạ tầng: host Linux/Windows, sync, setup, runbooks
 ```
 
-> Toàn bộ crate đã merge vào `main` (**23 crate** workspace, `0.6.0`), gồm `vish-edit`,
+> Toàn bộ crate đã merge vào `main` (**23 crate** workspace, `1.0.0-rc1`), gồm `vish-edit`,
 > `vish-term`, `vis-plugin-abi`, `vis-plugin-host`, `vis-plugin-macros`, `vis-core`, `vis-hir`,
 > `vis-http`, `vis-runtime`, `vis-conformance` và `vis-host-linux`. Chỉ `vis-host-wasm` là
 > workspace riêng (target `wasm32-wasip1`).

@@ -3,13 +3,14 @@
 
 > **Đây là tài liệu HỌC, không phải nguồn sự thật của dự án.**
 > Sinh ngày **2026-11-16** (repo ViFastOs), **chép sang repo ViScript ngày 2026-11-17** (ST-178); cập nhật
-> **2026-11-21** (VD-270: CLI/LSP/`std.*` mới, API-STD cập nhật). Các ô ✔ cũ giữ nguyên từ lần kiểm chứng
+> **2026-11-21** (VD-270: CLI/LSP/`std.*` mới, API-STD cập nhật) và **2026-11-29** (Sóng 69 / `VD-423`:
+> `int()`/`float()`, pattern enum tiền tố `Shape.Circle(r)`, completion LSP sau `.`). Các ô ✔ cũ giữ nguyên từ lần kiểm chứng
 > `target/debug/vis` @ `f4005aed` (111 lượt chạy snippet); mục thêm sau được khoá bởi test Rust tương ứng.
 > Nguồn sự thật của ngôn ngữ: code + `test/sem/**`,
 > [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 >
 > **Doc-test (P0-3)**: ✔ = đã chạy thật, **tự động** bởi
-> [`crates/vis-cli/tests/cheatsheet.rs`](crates/vis-cli/tests/cheatsheet.rs) (**11 ca** — `test/cheatsheet/*.vis`).
+> [`crates/vis-cli/tests/cli_it/cheatsheet.rs`](crates/vis-cli/tests/cli_it/cheatsheet.rs) (module trong aggregator `cli_it`, **11 ca** — `test/cheatsheet/*.vis`).
 
 **Quy ước**
 
@@ -72,6 +73,7 @@ var while with`
 | `var x = 1`<br>`x += 1` ✔ | `x = 1` | `let mut x = 1;` | `let x = 1` | biến đổi được |
 | `const N: int = 10` ✔ | — | `const N: i64 = 10;` | `const N = 10` | **bắt buộc ghi kiểu** (`const N = 10` ⇒ `VS0201`) |
 | `let x: int = 1` ✔ | `x: int = 1` | `let x: i64 = 1;` | `const x: number = 1` | kiểu đặt sau `:` |
+| `int(3.9)` → `3`<br>`float(3)` → `3`<br>`int(true)` → `1` **[ĐÃ CÓ]** | `int(3.9)` / `float(3)` | `3.9 as i64` / `3.0f64` | `Math.trunc(3.9)` / `Number(3)` | **Sóng 69 / ST-380a**: builtin lõi, **đúng 1 đối số**, nhận `int`/`float`/`bool`; `str` ⇒ `VS0412` (dùng `str.parse_int`/`str.parse_float`); float → int cắt về 0, vượt miền/`NaN` ⇒ `VS0507` |
 | `7 / 2` → `3.5`<br>`7 // 2` → `3`<br>`x //= 2` ✔ | `7 / 2` → `3.5`<br>`7 // 2` → `3`<br>`x //= 2` | `7 / 2` → `3` (int)<br>`7.0 / 2.0` → `3.5` | `7 / 2` → `3.5` | **R7**: `/` **luôn** `float`; `//` chia lấy phần nguyên (làm tròn **xuống**); `%` khớp `//` (`-7 % 2` = `1`); `//=` gán ghép |
 | `let x = 1` → `let x = 2` (cùng phạm vi) ✔ | OK | OK | OK | **R16**: `let` **được che tên** trong cùng phạm vi; `var x = 1` → `var x = 2` ⇒ `VS0302` |
 | `# chú thích` | `#` | `//` | `//` | `##` là doc-comment |
@@ -110,6 +112,7 @@ var while with`
 | `match s:`<br>`    Circle(r): "tròn {r}"`<br>`    Empty: "rỗng"` ✔ | `match s:`<br>`    case Circle(r): ...` | `match s {`<br>`    Shape::Circle(r) => ...,`<br>`    Shape::Empty => ... }` | `switch (s.kind)` | **phải xét hết**; thiếu nhánh ⇒ `VS0402` ("`match` thiếu nhánh: B") |
 | `Circle(r) if r > 100.0: "lớn"` ✔ | `case Circle(r) if r > 100:` | `Shape::Circle(r) if r > 100.0 => ...` | — | guard **không** tính vào coverage |
 | `A(x) \| B(x): x` ✔ | `case A(x) \| B(x):` | `A(x) \| B(x) => x` | — | or-pattern; `\|` **không** phải bit-or |
+| `match s:`<br>`    Shape.Circle(r): ...` **[ĐÃ CÓ]** | `case Circle(r):` | `Shape::Circle(r) => ...` | `switch (s.kind)` | **Sóng 69 / ST-380b**: pattern enum viết được với **đường dẫn tiền tố** `Shape.Circle(r)` (5 ca parity interp↔VM); vẫn nhận `Circle(r)` không tiền tố |
 | `[first, ..rest]` ✔<br>`[first, ..]` ✔<br>`[..]` / `[..rest]` ✔ | `case [first, *rest]:` | `[first, ..]` | — | **VD-260**: rest-pattern list; `[first, ..]`/`[first, ..rest]` cần **≥ 1** phần tử, `[..]`/`[..rest]` khớp **mọi** list kể cả rỗng; `..` phải ở cuối (hậu tố `[.., z]` ⇒ `VS0201`); `rest` là bản sao; không phải list/thiếu phần tử ⇒ không khớp, không trap |
 | `_` | `case _:` | `_ =>` | `default:` | bắt buộc với kiểu vô hạn (`int`, `str`…) |
 | `if let Some(v) = x:`<br>`    print(v)` ✔ | `if (v := x) is not None:` | `if let Some(v) = x {` | `if (x != null)` | có `else:` ✔; **R3a**: `if let`/`while let` nhận **pattern** (`Some(v)`/`Ok(v)`/`Err(e)`); dạng `if let v = x:` (luôn khớp) ⇒ **lỗi + gợi ý `Some(v)`** |
@@ -243,7 +246,7 @@ Method trên giá trị (không cần `use`):
 
 | Nhóm | Method / việc |
 |---|---|
-| Soạn thảo | `completion` (kể cả module `std.*`), `hover` (biến, trường, biến thể enum, phương thức người dùng, phương thức lõi + builtin), `signatureHelp`, `documentHighlight`, `selectionRange` |
+| Soạn thảo | `completion` (kể cả module `std.*` và **sau dấu `.`** — Sóng 69 / ST-380c: gợi ý method std từ `FUNCS`, vd `xs.` → `sort`/`map`/…, `s.` → `upper`/`trim`/…), `hover` (biến, trường, biến thể enum, phương thức người dùng, phương thức lõi + builtin), `signatureHelp`, `documentHighlight`, `selectionRange` |
 | Tô màu ngữ nghĩa | `semanticTokens/full` — legend 9 loại `keyword,type,function,variable,string,number,comment,operator,parameter`; mã hoá 5 số/token, **UTF-16**, không chồng lấn; chỉ full (chưa delta/range) |
 | Điều hướng | `definition` (trong tệp + qua `rootUri`), `references`, `documentSymbol`, `workspace/symbol`, `foldingRange` |
 | Sửa | `rename` + `prepareRename`, `formatting` (dùng `vis fmt`) |
@@ -284,8 +287,10 @@ Method trên giá trị (không cần `use`):
 
 - **Cách kiểm**: mỗi ô ✔ là một snippet độc lập chạy `vis run`; ✖ là snippet trả mã lỗi, đã đọc thông điệp.
   Tổng **111 lượt chạy** tại thời điểm 2026-11-16 (`vis test` tại HEAD hiện tại — xem `test/cheatsheet/`).
-- **Doc-test (P0-3)**: `cargo test -p vis-cli --test cheatsheet` chạy **11 ca** `test/cheatsheet/*.vis`
+- **Doc-test (P0-3)**: `cargo test -p vis-cli --test cli_it cheatsheet` chạy **11 ca** `test/cheatsheet/*.vis`
   (mỗi ca = một chương trình hoàn chỉnh ghép từ ô ✔; so **stdout** nếu tệp có dòng `# kỳ vọng:`).
+  Doc-test đã dời từ binary `--test cheatsheet` riêng vào module `cli_it/cheatsheet.rs` trong aggregator
+  `cli_it` (R8); `cheatsheet` ở cuối lệnh là **bộ lọc tên test**, không phải tên binary nữa.
 - **Chênh lệch thiết kế ↔ code đã gặp** (theo thứ tự nguồn sự thật, **code thắng**):
   `User(name: "An")` **đã có** (R5a/R11: dựng bản ghi theo **tên kiểu** + trường có tên; **không** nhận đối số vị trí);
   `AnyError` **nay là alias bản ghi `Error` (VD-231)** — dùng được; sai kiểu báo `VS0412`; format spec `{x:.2}` **đã có** (R6);
