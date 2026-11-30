@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-433`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-437`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **421** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **423** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -438,3 +438,5 @@
 | VD-433 | Chốt Sóng 74 (ST-385a/b/c/d DONE, HEAD 5c0b9414, docs-only), hồ sơ Go hoàn tất — CHỜ A0/người dùng quyết, KHÔNG tự tag | đã chốt | 5671 |
 | VD-434 | Ký phiếu Go Q1–Q6 (ST-385c), đồng bộ CHANGELOG/SPEC §12, chốt & tag annotated v0.6.0, lộ trình v1.0.0-rc1 → v1.0.0 GA — A0, 2026-11-30 | đã chốt | 5680 |
 | VD-435 | Mở Sóng 75 (ST-386a/b/c/d — chuẩn bị & gia cố v1.0.0-rc1: version/cache bump, fuzz Span.file_id + diff, README/CHEAT-SHEET/vscode, docs/COMPATIBILITY-v1.md) — A0, 2026-11-30 | đã chốt | 5700 |
+| VD-436 | Chốt Sóng 75 (ST-386a/b/c/d DONE, merge cuối f198e6e7, gate 3997), bump 1.0.0-rc1 + fuzz Span.file_id, sổ 0/195/16 | đã chốt | 5727 |
+| VD-437 | Mở Sóng 76 (ST-387a/b/c/d) — RC1 verification & R41 — A0, 2026-11-30 | đã chốt | 5737 |

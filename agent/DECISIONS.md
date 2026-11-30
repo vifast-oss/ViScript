@@ -5722,3 +5722,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
    - Ghép tuần tự `ST-386a → ST-386b → ST-386c → ST-386d` (tránh tranh chấp `Cargo.lock` nếu có; W1..W4 đã rời tệp 100%).
    - Sau khi đủ 4/4 `DONE` trên `main`, Builder tổng kết Sóng 75 (`VD-436`) và **có thể mở ngay Sóng 76 (`ST-387a..d`)** theo đúng khung đã duyệt ở `VD-434` & `ACTIVE.md` §3 (xếp phần 3-OS / fuzz 15 phút / bench vào khung Cao điểm 0-LLM `VD-287`), rồi **dừng trước thao tác tag `v1.0.0-rc1` & đóng `ST-309`** để A0 ký chốt cuối.
 3. **Bất biến**: `ST-309` giữ `BLOCKED` suốt Sóng 75–76; **KHÔNG** tự cắt tag `v1.0.0-rc1`; `SO-NO.md` giữ `215 = 0/195/16/3/1`; 0 `unsafe`; **R8 = 39/40** (0 `.rs` cấp 1 mới); luật cấm `VD-419` §2 hiệu lực vĩnh viễn.
+
+
+### VD-436 · Chốt Sóng 75 (`ST-386a/b/c/d` DONE, merge cuối `f198e6e7`, gate sạch) — `1.0.0-rc1` sẵn sàng — A0, 2026-11-30
+
+> **Căn cứ**: `main` sạch @ `f198e6e7`, đã push; 4 merge: a `c38f9c5b` → b `a92a52da` → c `80f15371` → d `f198e6e7`, nền `8bed3768` (VD-435 sau tag `v0.6.0`). Gate cây gộp fresh `/home/ps/vislogs/final-s75/gate-fresh.log`: `--- rustdoc: OK`, `--- release: OK`, `GATE_RC=0`; `vis --version == vis 1.0.0-rc1`, `vis version --json == {"name":"vis","version":"1.0.0-rc1"}`. Baseline nextest **3997 passed / 4 skipped** (3989 + 8 ca mới của ST-386b). R8 **39/40**. Report-check **38 báo cáo / 644 hàng QUEUE**. Sổ §8 **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**.
+
+1. **`ST-386a` MÃ THẬT**: bump workspace `0.6.0 → 1.0.0-rc1` (`Cargo.toml` + 2 `Cargo.lock` regenerate bằng `cargo update -w`), `cache::PHIEN_BAN` thêm `+v100-rc1-2026-11-30` (bắt đầu `1.0.0-rc1+`), re-pin `khoa_cache_ghim` + `assert_ne!` khoá 0.6.0 ⇒ cache cũ tự vô hiệu. Giữ nguyên `VERSION` VBC1/`API-STD`/`API-CODES`/`VIS_PLUGIN_ABI_V1`; diff 100k `lech=0`.
+2. **`ST-386b` TEST/FUZZ THẬT**: 5 ca crafted/truncated VBC1 bảng tệp + `Span.file_id` (#99) decode/verify **0 panic** (đăng ký `#[path]` trong aggregator `bytecode_it`, 0 `.rs` cấp 1 mới); diff generator phủ `int(x)`/`float(x)` (bool, biên tràn/NaN `VS0507`) + `Shape.Circle(r)`, parity interp≡VM. Gate **3997** (+8), diff 100k `lech=0`.
+3. **`ST-386c`** docs README/CHEAT-SHEET/VS Code `1.0.0-rc1` (readme-examples 20/20, doc-examples 31). **`ST-386d`** `docs/COMPATIBILITY-v1.md` hợp đồng ổn định `1.x` — API-STD **167** hàm, API-CODES **56** mã, API-VBC1 **53 opcode nền + 2 phép cộng** (55 thẻ hiện tại), `VIS_PLUGIN_ABI_V1`, `LOCK_PHIEN_BAN=2`, exit `0/1/2/101/130`, `cap[*]`; `BLOCK_COUNT=31` giữ nguyên (0 khối `vis` mới).
+4. **Bất biến**: `ST-309` giữ **BLOCKED**; **KHÔNG** tự tag `v1.0.0-rc1`; sổ/R8/luật VD-419 §2 giữ nguyên. Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-30-vd436.md`, commit `[ST-00]` riêng.
+
+
+### VD-437 · Mở Sóng 76 (`ST-387a/b/c/d`) — RC1 Verification & `R41` — A0, 2026-11-30
+
+> Căn cứ: VD-436 chốt Sóng 75 (`f198e6e7`), VD-434 lộ trình Bước 2. Cùng `H_code` 1.0.0-rc1. Mốc dừng `1796605200` (07/12 10:00 JST). Chu kỳ ngắn, chế độ cổng gọn VD-289; phần 3-OS/fuzz/bench xếp khung Cao điểm 0-LLM VD-287. **Dừng trước tag `v1.0.0-rc1` & đóng `ST-309` để A0 ký chốt cuối.**
+
+1. `ST-387a` (W1): 3-OS full gate (`ps`/`mps`/`psvn`, exit thật từ `.exit`) + WASI `400×2` + `bin/vis-release` packaging dry-run & SHA256SUMS.
+2. `ST-387b` (W2): RC1 security/resilience smoke ~15p — `st309_fuzz_verify` (`Span.file_id`), `fuzz_mutate` 5p (0 vi phạm), `worker_leak_it`, security smoke; exit thật + sha.
+3. `ST-387c` (W3): bench yên tĩnh A/B `1.0.0-rc1` vs `v0.6.0` (pin CPU, 0 hồi quy >+1%, không tuyên bố cải thiện) + `CHANGELOG.md` mục `v1.0.0-rc1`.
+4. `ST-387d` (W4): nộp `R41-viscript.{md,json,.json.license}` phủ 100% QUEUE (`check_report.py --all` PASS) + hồ sơ `agent/JOURNAL/tag-v100-rc1.md` trình A0. **KHÔNG tự tag rc1, KHÔNG đóng ST-309.**
+5. Mỗi lát gate --fast (baseline **3997**); A0 chót riêng `[ST-00]`; không gõ hash HEAD (VD-419 §2.3).
