@@ -16,6 +16,10 @@
 #   ./bin/vis-release --target TRIPLE      # cross-build (artifact target/TRIPLE/release)
 #   ./bin/vis-release --dry-run            # chỉ in lệnh, không build
 #
+# **ST-388b (VD-440 §1 W2)**: trên Windows/MINGW (`uname -s` = MINGW*/MSYS*/CYGWIN*)
+# hoặc khi `--target *-windows-*`, Cargo sinh `${bin}.exe`. Script nhận diện hậu tố
+# `$EXE_EXT` và dùng nó cho tìm/copy artifact + sinh/tự verify `SHA256SUMS` (portable).
+#
 # Tương đương thủ công (chỉ `vis`, không bao giờ `test-child`):
 #   cargo build --release -p vis-cli --bin vis
 #   cargo install --path crates/vis-cli --bin vis
@@ -72,6 +76,17 @@ while [ "$#" -gt 0 ]; do
             ;;
     esac
 done
+
+# **ST-388b**: hậu tố thực thi của nền tảng đích. Một nguồn `$EXE_EXT` cho mọi bước
+# (tìm artifact, copy, allowlist, SHA256SUMS) — không hardcode `.exe` rời rạc.
+# Host MINGW/MSYS/CYGWIN hoặc `--target *-windows-*` ⇒ `.exe`; Linux/macOS ⇒ rỗng.
+EXE_EXT=""
+case "$(uname -s 2>/dev/null || true)" in
+    MINGW* | MSYS* | CYGWIN*) EXE_EXT=".exe" ;;
+esac
+case "$TARGET" in
+    *-windows-*) EXE_EXT=".exe" ;;
+esac
 
 # **ST-384b (VD-430 §2)**: trên Windows/MINGW, `python3 os.path.realpath` trả
 # `C:\...` / `C:/...` thay vì `/c/...`. Chuẩn hoá drive prefix về dạng `/c/...`
@@ -224,7 +239,7 @@ for a in "${build_args[@]}"; do echo -n " $a"; done
 echo
 
 if [ "$DRY_RUN" -eq 1 ]; then
-    echo "vis-release: dry-run — release-bins: ${BINS[*]}; KHÔNG có test-child"
+    echo "vis-release: dry-run — release-bins: ${BINS[*]}; KHÔNG có test-child; EXE_EXT='${EXE_EXT}'"
     exit 0
 fi
 
@@ -249,6 +264,73 @@ if [ -n "$TARGET" ]; then
 fi
 BIN_DIR="$BIN_DIR/release"
 
+# **ST-388b**: một nguồn cho danh sách tên tệp hợp lệ trong artifact. Dùng chung cho
+# allowlist `--force` VÀ kiểm artifact cuối: binary kèm `$EXE_EXT` + 2 giấy phép + SHA256SUMS.
+vis_release_expected_name() {
+    case "$1" in
+        LICENSE-APACHE | LICENSE-MIT | SHA256SUMS) return 0 ;;
+    esac
+    for _b in "${BINS[@]}"; do
+        [ "$1" = "$_b$EXE_EXT" ] && return 0
+    done
+    return 1
+}
+
+# **ST-388b**: hash dòng "`<hex>`  `<tên tương đối>`" theo thứ tự portable
+# sha256sum → shasum -a 256 → python3. Gọi với cwd = $OUT_DIR.
+vis_release_hash_line() {
+    _f="$1"
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$_f"
+    elif command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$_f"
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 -c 'import hashlib, sys
+p = sys.argv[1]
+d = hashlib.sha256()
+with open(p, "rb") as fh:
+    for chunk in iter(lambda: fh.read(1 << 20), b""):
+        d.update(chunk)
+print("%s  %s" % (d.hexdigest(), p))' "$_f"
+    else
+        echo "vis-release: không có công cụ sha256 (sha256sum/shasum/python3)" >&2
+        return 1
+    fi
+}
+
+# Tự verify ngay sau khi stage: sha256sum -c / shasum -c / python3 so từng dòng.
+vis_release_hash_verify() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum -c SHA256SUMS
+    elif command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 -c SHA256SUMS
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 - <<'PY'
+import hashlib, sys
+bad = 0
+with open("SHA256SUMS", "r", encoding="utf-8") as fh:
+    for line in fh:
+        line = line.rstrip("\n")
+        if not line:
+            continue
+        want, name = line.split("  ", 1)
+        if name.startswith("*"):
+            name = name[1:]
+        d = hashlib.sha256()
+        with open(name, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                d.update(chunk)
+        if d.hexdigest() != want:
+            print("SHA256SUMS: KHÔNG KHỚP: " + name, file=sys.stderr)
+            bad += 1
+sys.exit(1 if bad else 0)
+PY
+    else
+        echo "vis-release: không có công cụ verify sha256" >&2
+        return 1
+    fi
+}
+
 case "$OUT_DIR" in
     '' | '/' | '.' | '..')
         echo "vis-release: --out-dir không hợp lệ: \`$OUT_DIR\`" >&2
@@ -264,19 +346,13 @@ if [ -e "$OUT_DIR" ]; then
         echo "vis-release: $OUT_DIR không trống — dùng --force để tạo lại" >&2
         exit 1
     fi
-    # **ST-314a (W4 F1)**: `--force` chỉ được xoá **thư mục release cũ** (chỉ chứa binary trong
-    # `release-bins` + 2 giấy phép). Trước đây `--force` xoá bất kỳ thư mục nào (source, home…).
+    # **ST-314a (W4 F1)** + **ST-388b**: `--force` chỉ được xoá thư mục release cũ
+    # (release-bins kèm .exe + 2 giấy phép + SHA256SUMS). Re-run sau khi sinh checksum
+    # vẫn thẳng, nhưng `test-child`/`test-child.exe` và tệp lạ vẫn bị từ chối.
     if [ "$FORCE" -eq 1 ] && [ -n "$(ls -A "$OUT_DIR" 2>/dev/null)" ]; then
         while IFS= read -r _ten; do
             [ -n "$_ten" ] || continue
-            case "$_ten" in
-                LICENSE-APACHE | LICENSE-MIT) continue ;;
-            esac
-            _ok=0
-            for _b in "${BINS[@]}"; do
-                [ "$_ten" = "$_b" ] && _ok=1
-            done
-            if [ "$_ok" -eq 0 ]; then
+            if ! vis_release_expected_name "$_ten"; then
                 echo "vis-release: $OUT_DIR chứa '$_ten' — không phải thư mục release cũ; từ chối --force" >&2
                 exit 1
             fi
@@ -287,41 +363,57 @@ fi
 mkdir -p "$OUT_DIR" || exit 1
 
 for b in "${BINS[@]}"; do
-    src="$BIN_DIR/$b"
+    src="$BIN_DIR/$b$EXE_EXT"
+    dst="$OUT_DIR/$b$EXE_EXT"
     if [ ! -f "$src" ]; then
         echo "vis-release: không thấy artifact $src (build xong nhưng thiếu?)" >&2
         exit 1
     fi
-    cp "$src" "$OUT_DIR/$b" || exit 1
-    chmod 755 "$OUT_DIR/$b" || exit 1
+    cp "$src" "$dst" || exit 1
+    chmod 755 "$dst" || exit 1
 done
 for f in LICENSE-APACHE LICENSE-MIT; do
     [ -f "$VIS_ROOT/$f" ] && cp "$VIS_ROOT/$f" "$OUT_DIR/$f"
 done
 
-# Artifact cuối chỉ được chứa release-bins + giấy phép. Nếu `test-child` lọt vào ⇒ đỏ.
+# Artifact cuối chỉ chứa release-bins (kèm .exe) + giấy phép + SHA256SUMS.
 for f in "$OUT_DIR"/*; do
     [ -e "$f" ] || continue
     name="${f##*/}"
-    case "$name" in
-        LICENSE-APACHE | LICENSE-MIT) continue ;;
-    esac
-    ok=0
-    for b in "${BINS[@]}"; do
-        if [ "$name" = "$b" ]; then ok=1; break; fi
-    done
-    if [ "$ok" -eq 0 ]; then
-        echo "vis-release: tệp lạ trong artifact: $name (chỉ cho phép: ${BINS[*]} + giấy phép)" >&2
+    if ! vis_release_expected_name "$name"; then
+        echo "vis-release: tệp lạ trong artifact: $name (chỉ cho phép: ${BINS[*]}$EXE_EXT + giấy phép + SHA256SUMS)" >&2
         exit 1
     fi
 done
-if [ -e "$OUT_DIR/test-child" ]; then
+if [ -e "$OUT_DIR/test-child" ] || [ -e "$OUT_DIR/test-child.exe" ]; then
     echo "vis-release: test-child có trong artifact phát hành — sai đóng gói" >&2
     exit 1
 fi
 
+# **ST-388b**: sinh SHA256SUMS thật cho MỌI artifact đã stage (tên tương đối trong
+# $OUT_DIR), rồi tự đối chiếu ngay. Tệp tạm cùng thư mục để `mv` nguyên tử.
+sums_tmp="$OUT_DIR/SHA256SUMS.tmp.$$"
+: >"$sums_tmp" || exit 1
+for f in "$OUT_DIR"/*; do
+    [ -f "$f" ] || continue
+    name="${f##*/}"
+    case "$name" in
+        SHA256SUMS | SHA256SUMS.tmp.*) continue ;;
+    esac
+    (cd "$OUT_DIR" && vis_release_hash_line "$name") >>"$sums_tmp" || {
+        echo "vis-release: không hash được $name" >&2
+        exit 1
+    }
+done
+mv "$sums_tmp" "$OUT_DIR/SHA256SUMS" || exit 1
+(cd "$OUT_DIR" && vis_release_hash_verify) || {
+    echo "vis-release: tự verify SHA256SUMS THẤT BẠI" >&2
+    exit 1
+}
+
 echo "vis-release: artifact ${OUT_DIR}:"
 for b in "${BINS[@]}"; do
-    echo "  $b ($(wc -c <"$OUT_DIR/$b" | tr -d ' ') byte)"
+    echo "  $b$EXE_EXT ($(wc -c <"$OUT_DIR/$b$EXE_EXT" | tr -d ' ') byte)"
 done
-echo "vis-release: PASS (không có test-child)"
+echo "  SHA256SUMS ($(wc -l <"$OUT_DIR/SHA256SUMS" | tr -d ' ') dòng; tự verify OK)"
+echo "vis-release: PASS (không có test-child; SHA256SUMS verified)"
