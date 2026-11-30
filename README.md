@@ -665,7 +665,7 @@ resources/ tài nguyên thương hiệu: icon ViScript + ViShell (brand/)
 infra/     hạ tầng: host Linux/Windows, sync, setup, runbooks
 ```
 
-> Toàn bộ crate đã merge vào `main` (**23 crate** workspace, `1.0.0-rc1`), gồm `vish-edit`,
+> Toàn bộ crate đã merge vào `main` (**23 crate** workspace, `1.0.0`), gồm `vish-edit`,
 > `vish-term`, `vis-plugin-abi`, `vis-plugin-host`, `vis-plugin-macros`, `vis-core`, `vis-hir`,
 > `vis-http`, `vis-runtime`, `vis-conformance` và `vis-host-linux`. Chỉ `vis-host-wasm` là
 > workspace riêng (target `wasm32-wasip1`).
