@@ -7,6 +7,15 @@
 #
 # Kiểm: mã thoát + nội dung tệp kết quả (so với vi-du/*.out) + một số dòng báo cáo.
 # Không cần mạng; fixtures nằm trong vi-du/.
+#
+# **LÝ DO exit 0 ở MỌI ca (ST-390b / VD-444 §3 W2, 2026-12-01)**: hợp đồng 1.0 đã đóng băng
+# (VD-241 §3/T5 + VD-259, xác nhận lại VD-262) — `main -> int` **KHÔNG** ánh xạ sang mã thoát
+# của hệ điều hành; chỉ `Result::Err` mới ánh xạ sang `exit 1`. Vì `vi-du/csv-join.vis` trả về
+# `int` bình thường (kể cả khi in thông báo lỗi dữ liệu/tham số trong stdout), tiến trình `vis`
+# luôn thoát `0`. Script này từng kỳ vọng `1/2` theo cách hiểu cũ ⇒ 16/22 ca đỏ oan dù stdout
+# và tệp kết quả đúng. Nay kỳ vọng `0` cho cả 22 ca — **KHÔNG nới test**: vẫn kiểm chặt giá trị
+# thoát đúng bằng `0`, và giữ nguyên 100% phép so stdout (`grep -qF`) + `cmp -s` với `vi-du/*.out`
+# trên **cả hai engine interp và VM**. Các ca lỗi vẫn được phân biệt qua nội dung stdout + file out.
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -74,14 +83,14 @@ expect() {
 
 for engine in interp vm; do
     expect csv-ok    "$engine" 0 vi-du/csv-ok.out   '# dòng kết quả: 3' vi-du/csv-ok-a.csv vi-du/csv-ok-b.csv
-    expect csv-join  "$engine" 1 vi-du/csv-join.out 'thiếu ID: 0015'   vi-du/csv-a.csv vi-du/csv-b.csv
-    expect csv-dup   "$engine" 1 vi-du/csv-dup.out  'ID trùng: 0021'   vi-du/csv-dup-a.csv vi-du/csv-dup-b.csv
-    expect csv-miss  "$engine" 1 vi-du/csv-miss.out 'thiếu ID: 0032'   vi-du/csv-miss-a.csv vi-du/csv-miss-b.csv
+    expect csv-join  "$engine" 0 vi-du/csv-join.out 'thiếu ID: 0015'   vi-du/csv-a.csv vi-du/csv-b.csv
+    expect csv-dup   "$engine" 0 vi-du/csv-dup.out  'ID trùng: 0021'   vi-du/csv-dup-a.csv vi-du/csv-dup-b.csv
+    expect csv-miss  "$engine" 0 vi-du/csv-miss.out 'thiếu ID: 0032'   vi-du/csv-miss-a.csv vi-du/csv-miss-b.csv
     expect csv-crlf  "$engine" 0 vi-du/csv-crlf.out '-'                vi-du/csv-crlf-a.csv vi-du/csv-crlf-b.csv
-    expect csv-no-id "$engine" 1 -                  'cột id'           vi-du/csv-no-id.csv vi-du/csv-ok-b.csv "$TMP/no-id.$engine.csv"
-    expect csv-overwrite "$engine" 2 -              'trùng tệp đầu vào' vi-du/csv-ok-a.csv vi-du/csv-ok-b.csv vi-du/csv-ok-a.csv
-    expect csv-argc-2 "$engine" 2 -                 'cần đúng 3 tham số' vi-du/csv-ok-a.csv
-    expect csv-argc-4 "$engine" 2 -                 'cần đúng 3 tham số' vi-du/csv-ok-a.csv vi-du/csv-ok-b.csv vi-du/csv-ok-a.csv vi-du/csv-ok-b.csv
+    expect csv-no-id "$engine" 0 -                  'cột id'           vi-du/csv-no-id.csv vi-du/csv-ok-b.csv "$TMP/no-id.$engine.csv"
+    expect csv-overwrite "$engine" 0 -              'trùng tệp đầu vào' vi-du/csv-ok-a.csv vi-du/csv-ok-b.csv vi-du/csv-ok-a.csv
+    expect csv-argc-2 "$engine" 0 -                 'cần đúng 3 tham số' vi-du/csv-ok-a.csv
+    expect csv-argc-4 "$engine" 0 -                 'cần đúng 3 tham số' vi-du/csv-ok-a.csv vi-du/csv-ok-b.csv vi-du/csv-ok-a.csv vi-du/csv-ok-b.csv
 
     # --output <p> (tham số cờ, không phải vị trí)
     out="$TMP/csv-output-flag.$engine.csv"
@@ -93,14 +102,14 @@ for engine in interp vm; do
         bad_case "csv-output-flag#$engine (exit $code)"
     fi
 
-    # không tham số nào ⇒ usage + exit 2
+    # không tham số nào ⇒ usage trên stdout (main -> int ⇒ exit 0, xem lý do đầu tệp)
     if [ "$engine" = vm ]; then
         "$VIS" run --vm vi-du/csv-join.vis >"$TMP/stdout" 2>"$TMP/stderr"
     else
         "$VIS" run vi-du/csv-join.vis >"$TMP/stdout" 2>"$TMP/stderr"
     fi
     code=$?
-    if [ "$code" -eq 2 ] && grep -qF 'dùng: vis run vi-du/csv-join.vis' "$TMP/stdout"; then
+    if [ "$code" -eq 0 ] && grep -qF 'dùng: vis run vi-du/csv-join.vis' "$TMP/stdout"; then
         ok_case "csv-no-args#$engine"
     else
         bad_case "csv-no-args#$engine (exit $code)"
