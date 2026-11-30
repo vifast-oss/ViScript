@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Hợp đồng Ổn định & Tương thích SemVer `1.x`
 
-> **Trạng thái**: sản phẩm của `ST-386d` (Sóng 75) theo `VD-435` §1 W4; nộp cùng `R41`, trước khi A0 cắt tag `v1.0.0-rc1`.
+> **Trạng thái**: sản phẩm của `ST-386d` (Sóng 75) theo `VD-435` §1 W4; nộp cùng `R41`. A0 đã cắt & đẩy tag annotated `v1.0.0-rc1` trên origin (`VD-439`), `ST-309` = `DONE`; hợp đồng có hiệu lực trong feature-freeze `1.x`.
 > **Phạm vi**: dòng phát hành `1.x` của ViScript (ngôn ngữ `.vis`, lệnh `vis`). ViShell (`.vish`, lệnh `vish`) giữ tên riêng theo `VD-434` Q4 nhưng **dùng chung hợp đồng này**.
 > **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC`/`SPEC-lex` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Bảng dưới đây **không định nghĩa lại** hành vi — nó chỉ cam kết cái gì được phép thay đổi và cái gì không. Mọi mở rộng hợp đồng phải có VD/ADR nêu đích danh.
 
@@ -144,11 +144,13 @@ Luật cấm của `VD-419` §2 — **cấm** mở task `FIX có điều kiện 
 
 ## 4. Chính sách tương thích & nâng cấp
 
+> Hướng dẫn nâng cấp thực dụng từ `v0.6`: [`MIGRATION-v06-to-v1.md`](MIGRATION-v06-to-v1.md).
+
 ### 4.1 Ma trận `1.0.0-rc1 → 1.0.0 → 1.x`
 
 | Giai đoạn | Trạng thái hợp đồng | Điều được phép | Điều bị cấm |
 |---|---|---|---|
-| `1.0.0-rc1` | Hợp đồng §1 đã có hiệu lực; đang kiểm chứng phát hành | Sửa lỗi chặn release; làm sạch gate/clippy/rustdoc; cập nhật docs; vẫn có thể tinh chỉnh chi tiết §2 | Thêm API std / mã / opcode mới; đổi nghĩa mục §1; tự cắt tag (A0 quyết) |
+| `1.0.0-rc1` | Đã tag trên origin (`VD-439`); hợp đồng §1 có hiệu lực, đang kiểm chứng phát hành | Sửa lỗi chặn release; làm sạch gate/clippy/rustdoc; cập nhật docs; vẫn có thể tinh chỉnh chi tiết §2 | Thêm API std / mã / opcode mới; đổi nghĩa mục §1; tự cắt tag (A0 quyết) |
 | `1.0.0` (GA) | §1 là chuẩn tắc; §2 là chi tiết nội bộ; §3 là hoãn | Bản patch sửa lỗi trong khuôn khổ §1 | Phá vỡ bất kỳ mục §1; dùng tính năng §3 như thể có từ `1.0` |
 | `1.x` (`x ≥ 1`) | Giữ nguyên §1; chỉ **cộng** thêm | Thêm hàm/mã/opcode được VD nêu đích danh; đưa mục §3 vào minor **nếu không phá §1** | Xoá/đổi tên/đổi nghĩa/tái dùng số; nâng `LOCK_PHIEN_BAN`, `VIS_PLUGIN_ABI_V1`, `VERSION` VBC1 lõi |
 
@@ -169,10 +171,10 @@ Luật cấm của `VD-419` §2 — **cấm** mở task `FIX có điều kiện 
 ### 4.4 Danh sách kiểm tra khi nâng bản
 
 1. `vis --version` đúng phiên bản đích; `vis version --json` khớp (`VD-435` W1).
-2. `./vis-dev gate --fast` xanh (baseline `3989/3989` tại nền `8bed3768`), `./vis-dev doc-examples` giữ `BLOCK_COUNT = 31`, `./vis-dev rules` PASS R1..R10.
+2. `./vis-dev gate --fast` xanh (baseline `3997/3997` tại mốc `v1.0.0-rc1`), `./vis-dev doc-examples` giữ `BLOCK_COUNT = 31`, `./vis-dev rules` PASS R1..R10.
 3. 167 hàm / 56 mã / 53 opcode nền + `Span.file_id` / `VIS_PLUGIN_ABI_V1` / `LOCK_PHIEN_BAN = 2` / `0,1,2,101,130` / `cap[Dir/Net/Env/Proc]` — **không đổi**.
 4. Nếu chạm compiler/runtime/VM: `VIS_DIFF_N=100000 ./bin/vis-diff` ⇒ `lech=0`. Bản docs-only như tệp này thì bỏ qua bước 4.
-5. Không tự tag; `ST-309` giữ `BLOCKED` cho tới khi A0 ký chốt.
+5. `v1.0.0-rc1` đã được A0 cắt & đẩy trên origin, `ST-309` = `DONE` (`VD-439`); Builder **không** tự tag — mốc `v1.0.0` GA chỉ do A0 ký chốt.
 
 ---
 

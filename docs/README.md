@@ -7,6 +7,7 @@
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ đầy đủ: cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng (ST-309) | người dùng/người viết công cụ cần hành vi chuẩn tắc |
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, đơn vị đo, hàm, module, lỗi, thư viện chuẩn | người đóng góp, người muốn hiểu “vì sao” |
 | [`COMPATIBILITY-v1.md`](COMPATIBILITY-v1.md) | Hợp đồng ổn định & tương thích SemVer `1.x`: cái đóng băng, cái không cam kết, cái hoãn `v1.1+`/VS4, lộ trình `1.0.0-rc1 → 1.0.0 → 1.x` | người dùng, người viết công cụ, người phát hành (ST-386d / VD-435) |
+| [`MIGRATION-v06-to-v1.md`](MIGRATION-v06-to-v1.md) | Hướng dẫn nâng cấp `v0.5.5`/`v0.6.0` → `v1.0.0`: cache tự vô hiệu, API đóng băng, tính năng Sóng 69, mục hoãn `v1.1+`, build & cài VS Code | người dùng nâng cấp từ `0.6`, người phát hành (ST-388d / VD-440) |
 | [`doc-examples-allow.txt`](doc-examples-allow.txt) | Danh sách khối ví dụ trong thiết kế **chưa chạy được** (có lý do từng dòng) | người bảo trì `doc-examples` |
 
 Quy ước: mọi khối ```vis trong `ViScript-thiet-ke.md` phải **chạy được** (kiểm bằng `./vis-dev doc-examples`), trừ khối có tên trong `doc-examples-allow.txt`.
