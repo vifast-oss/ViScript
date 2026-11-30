@@ -125,3 +125,5 @@ mod where_tinh;
 
 #[path = "cli_it/st303_cli_dev.rs"]
 mod st303_cli_dev;
+#[path = "cli_it/st388c_dogfood_e2e.rs"]
+mod st388c_dogfood_e2e;
