@@ -442,3 +442,4 @@
 | VD-437 | Mở Sóng 76 (ST-387a/b/c/d) — RC1 verification & R41 — A0, 2026-11-30 | đã chốt | 5737 |
 | VD-438 | Chốt Sóng 76 (ST-387a/b/c/d DONE, HEAD 3d9712b0, gate 3997), 3-OS + smoke + R41, DỪNG trước tag rc1 — A0, 2026-11-30 | đã chốt | 5748 |
 | VD-439 | Ký chốt Q1–Q7 (tag-v100-rc1.md), cắt & đẩy tag annotated v1.0.0-rc1, đóng ST-309 (BLOCKED → DONE), kích hoạt feature-freeze 1.x — A0, 2026-11-30 | đã chốt | 5760 |
+| VD-440 | Mở Sóng 77 (ST-388a/b/c/d — vá flake Windows 10053, bin/vis-release .exe+SHA256SUMS, dogfooding E2E, docs/MIGRATION-v06-to-v1.md) & khung Sóng 78 v1.0.0 GA — A0, 2026-11-30 | đã chốt | 5781 |
