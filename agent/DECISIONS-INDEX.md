@@ -446,3 +446,4 @@
 | VD-441 | Chốt Sóng 77 (ST-388a/b/c/d DONE, HEAD bb6981a3, gate 4002), FIX flake 10053 + packaging + dogfooding + docs GA, sổ 0/195/16 | đã chốt | 5813 |
 | VD-442 | Mở Sóng 78 (ST-389a/b/c/d) — v1.0.0 GA Pre-Freeze — A0, 2026-11-30 | đã chốt | 5824 |
 | VD-443 | Chốt Sóng 78 (ST-389a/b/c/d DONE, HEAD 0680830e, gate 4002), bump v1.0.0 + R42, 2 caveat (psvn release / bench +1.5%), DỪNG trước tag GA | đã chốt | 5834 |
+| VD-444 | Phán quyết NO-GO tạm v1.0.0 GA (Q1–Q6 Sóng 78), ban hành Luật 2 Pha Pre-Freeze & mở Sóng 79 (ST-390a..d: fix MINGW run.sh, csv-join-smoke, Pre-Freeze 3-OS trên 1.0.0 thật, R43) — A0, 2026-12-01 | đã chốt | 5846 |
