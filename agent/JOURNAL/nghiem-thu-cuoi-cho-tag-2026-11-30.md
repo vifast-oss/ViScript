@@ -23,6 +23,13 @@
 
 Toolchain 1.100.0 (`/home/ps/scripture/bin/cargo`), `TMPDIR=/tmp/opencode`, jobs=2. Không soak/fuzz/3× full gate (VD-289). Đĩa 16 G (> ngưỡng 5 G).
 
+## 2b. Kiểm chứng Gatekeeper bổ sung (2026-11-30): nợ `#195` không phải nợ mở
+
+- `SO-NO.md:285` mục `#195` (DoS `O(n²)` VM) ghi rõ **"đóng ở ST-311a/H4"** — không phải nợ mở. Fix có thật trên `main`: `crates/vis-vm/src/vm.rs` có `MAX_ITER_DEPTH = 1_024` (dòng 59), `loop_ends: HashMap` (dòng 95), `deadline` monotonic + `set_deadline()` (dòng 107/235).
+- Log watchdog được trích dẫn có thật: `/home/ps/vislogs/v060/watchdog2h-h4.log` sha256 **`df24613e802793a63…`** (khớp `df24613e…` trong sổ), nội dung `tong=74.811.821 … vi_pham=0 max_case_ms=23355 giay=7200.2`.
+- Dòng *"Đề nghị nợ mới #195 (chưa thêm vào SO-NO.md, chờ A0 duyệt)"* trong `st309-qa.md:195` là **văn bản lịch sử** viết trước khi `ST-311a` đóng nợ; không được hiểu là nợ còn mở. Kết luận: claim **"0 mở / 4/4" trung thực**, không có nợ ẩn cần xử lý trước khi tag.
+- Nhánh `origin/plan/st309-qa` **chưa merge** (chỉ có journal QA + 4 tệp test fuzz; `#195` đã đóng trên `main`) ⇒ giữ nguyên theo VD-288, **không xóa nhầm** cũng không merge làm đổi `H_code` khi đang HOLD.
+
 ## 3. Điểm dừng & điều kiện tiếp tục
 
 - Mọi tiêu chí kỹ thuật đã xanh và có bằng chứng lặp lại được; quyết định phát hành thuộc **A0/người dùng** (phiếu Q1–Q6 tại `agent/JOURNAL/st385c-phieu-quyet-dinh.md`).
