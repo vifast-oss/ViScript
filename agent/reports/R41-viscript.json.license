@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# R41 — ViScript, vòng 41 (Sóng 76 · nộp báo cáo + hồ sơ tag rc1) — sinh từ QUEUE@HEAD; lane docs/report disjoint a/b/c; không gõ hash cứng vào docs (VD-419 §2.3).
