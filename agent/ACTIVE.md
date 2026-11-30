@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # agent/ACTIVE.md — Bảng điều khiển tác chiến hiện hành (`v1.0.0-rc1` ĐÃ TAG · `ST-309` DONE → `v1.0.0` GA, `VD-439`/`VD-440`, 2026-11-30)
 
-> **Quyết định mới nhất**: [`DECISIONS.md`](DECISIONS.md) (**`VD-439`** ký chốt Q1–Q7, cắt & đẩy tag `v1.0.0-rc1`, đóng `ST-309` · **`VD-440`** mở Sóng 77 · **`VD-441`** chốt Sóng 77 (gate 4002) · **`VD-442`** mở Sóng 78 `ST-389a..d` GA) · Nhật ký: [`JOURNAL/quyet-dinh-a0-2026-11-30-vd439.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd439.md), [`JOURNAL/quyet-dinh-a0-2026-11-30-vd440.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd440.md), [`JOURNAL/tag-v100-rc1.md`](JOURNAL/tag-v100-rc1.md) · Hợp đồng `1.x`: [`docs/COMPATIBILITY-v1.md`](../docs/COMPATIBILITY-v1.md) · Bản lưu lịch sử (`VD-142`): [`archive/state/ACTIVE-2026-11-28.md`](archive/state/ACTIVE-2026-11-28.md).
+> **Quyết định mới nhất**: [`DECISIONS.md`](DECISIONS.md) (**`VD-439`** ký chốt Q1–Q7, cắt & đẩy tag `v1.0.0-rc1`, đóng `ST-309` · **`VD-440`** mở Sóng 77 · **`VD-441`** chốt Sóng 77 (gate 4002) · **`VD-442`** mở Sóng 78 · **`VD-443`** chốt Sóng 78 (gate 4002, `v1.0.0`), DỪNG trước tag GA) · Nhật ký: [`JOURNAL/quyet-dinh-a0-2026-11-30-vd439.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd439.md), [`JOURNAL/quyet-dinh-a0-2026-11-30-vd440.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd440.md), [`JOURNAL/tag-v100-rc1.md`](JOURNAL/tag-v100-rc1.md) · Hợp đồng `1.x`: [`docs/COMPATIBILITY-v1.md`](../docs/COMPATIBILITY-v1.md) · Bản lưu lịch sử (`VD-142`): [`archive/state/ACTIVE-2026-11-28.md`](archive/state/ACTIVE-2026-11-28.md).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
 
 ## 1. Mốc Hiện hành — **`v1.0.0-rc1` ĐÃ TAG** & **Feature-Freeze `1.x`** hướng tới **`v1.0.0` GA**
