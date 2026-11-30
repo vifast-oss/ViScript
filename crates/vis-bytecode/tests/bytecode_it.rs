@@ -22,6 +22,8 @@ mod st245_boundary;
 mod st246_version_compat;
 #[path = "bytecode_it/st247_global_domain.rs"]
 mod st247_global_domain;
+#[path = "bytecode_it/st386b_file_id.rs"]
+mod st386b_file_id;
 #[path = "bytecode_it/tin_tyck.rs"]
 mod tin_tyck;
 #[path = "bytecode_it/verify.rs"]
