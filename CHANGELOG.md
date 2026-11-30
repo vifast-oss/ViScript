@@ -3,6 +3,40 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
+## v1.0.0-rc1 — 2026-11-30 (Sóng 75–76 — RC1 Verification, chờ A0 ký tag; `VD-435`..`VD-437`)
+
+- **Bump phiên bản & vô hiệu cache (`ST-386a`)**: workspace `0.6.0 → 1.0.0-rc1` (`Cargo.toml` +
+  cả 2 `Cargo.lock`); `cache::PHIEN_BAN = "1.0.0-rc1+v100-rc1-2026-11-30"`, re-pin
+  `khoa_cache_ghim` + `assert_ne!` với khoá `0.6.0` ⇒ cache cũ tự vô hiệu. `vis --version`
+  và `vis version --json` đều trả `1.0.0-rc1`; giữ nguyên `VERSION` VBC1, `API-STD`,
+  `API-CODES`, `VIS_PLUGIN_ABI_V1`.
+- **Gia cố fuzz/diff hậu-`ST-311` (`ST-386b`)**: 5 ca crafted/boundary/truncated VBC1 cho bảng
+  tệp nguồn + `Span.file_id` (`#99`) decode/verify **0 panic** (đăng ký `#[path]` trong
+  aggregator `bytecode_it`, **0 `.rs` cấp 1 mới**, giữ R8 **39/40**); sinh ngẫu nhiên phủ
+  `int(x)`/`float(x)` (gồm `bool`, biên tràn/NaN `VS0507`) và pattern `Shape.Circle(r)`,
+  xác nhận `interp ≡ VM`. `vis-diff 100k lech=0`.
+- **Tài liệu người dùng & editor (`ST-386c`)**: đồng bộ `README.md`, `CHEAT-SHEET-ViScript.md`,
+  `editors/vscode/package.json` (`0.1.0 → 1.0.0-rc1`) cho `int()`/`float()`, `Shape.Circle(r)`,
+  LSP completion sau `.`; `readme-examples` 20/20, `doc-examples` giữ `BLOCK_COUNT = 31`.
+- **Hợp đồng ổn định dòng `1.x` (`ST-386d`, `docs/COMPATIBILITY-v1.md`)**: đóng băng
+  `API-STD` **167** hàm, `API-CODES` **56** mã, `API-VBC1` **53 opcode nền + mở rộng
+  `Span.file_id`** (55 thẻ hiện tại), `VIS_PLUGIN_ABI_V1`, `LOCK_PHIEN_BAN = 2`, mã thoát
+  `0/1/2/101/130`, mô hình `cap[Dir/Net/Env/Proc]`; tách biệt chi tiết nội bộ không cam kết
+  (cache `.visc`, lời nhắn chẩn đoán phi-mã, thứ tự `Map`, `vis fmt`) và danh sách hoãn
+  `v1.1+`/VS4. `doc-examples` PASS (`BLOCK_COUNT = 31`), `rules` R1..R10 OK.
+- **Kiểm chứng RC1 (Sóng 76, `ST-387a..d`)**: 3-OS full gate + WASI `400×2` + packaging
+  dry-run (`ST-387a`); smoke bảo mật/khả năng chống chịu ~15 phút — `st309_fuzz_verify`,
+  `fuzz_mutate` 5 phút, `worker_leak_it`, security/landlock, `vis-diff 100k ×3` (`ST-387b`);
+  bench A/B yên tĩnh `1.0.0-rc1` vs `v0.6.0` + mục CHANGELOG này (`ST-387c`); báo cáo
+  **`R41-viscript.{md,json,.json.license}`** phủ 100% `QUEUE.md` (`check_report.py --all`)
+  và hồ sơ tag trình A0 (`ST-387d`). Bench `ST-387c` nhận **caveat nhiễu**: các luồng
+  `ST-387a/b` chạy đồng thời nên không dùng để chốt "không hồi quy"/tuyên bố cải thiện.
+- **Bất biến & điểm dừng**: baseline gate **3997 passed / 4 skipped** (3989 + 8 ca `ST-386b`),
+  `SO-NO.md` **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**, 0 `unsafe`,
+  DAG 23 crate / 5 tầng, R8 **39/40**. `ST-309` giữ **`BLOCKED`**; **không tự tag
+  `v1.0.0-rc1`** — A0 ký chốt cuối sau khi đủ 4/4 Sóng 76 và `R41` được nộp. Tag trước:
+  **`v0.6.0`** (`VD-434`).
+
 ## v0.6.0 — 2026-11-30 (Kiến trúc 5 Tầng DAG, 0 Nợ Mở, 3-OS Xanh — **ĐÃ TAG `v0.6.0`**, `VD-434`)
 
 - **Kiến trúc 5 Tầng DAG & Vệ sinh kho (`ST-312a..ST-327d`, `VD-289`..`VD-316`)**:
