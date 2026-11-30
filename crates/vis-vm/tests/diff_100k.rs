@@ -5,6 +5,11 @@
 //! `let`/`var`, `if`/`while`/`for`, `match` (lồng ≤ 3), list/map/bản ghi/enum/`T?`/`Result`,
 //! hàm + closure + đệ quy **có base**, nội suy, `with`, `?.`/`??`/`?`/`|>`, `push`, phương thức lõi.
 //!
+//! **ST-386b (VD-435 §1 W2 / Sóng 75)**: bổ sung hai nhóm — ép kiểu lõi `int(x)`/`float(x)`
+//! (ST-380a: `bool`, cắt về 0, biên `NaN`/∞ ⇒ trap `VS0507`) và pattern enum có tiền tố
+//! `Shape.Circle(r)` (ST-380a/b: `match`/`if let`/`while let`, trộn nhánh trần). Cả hai so đủ
+//! stdout/exit/chẩn đoán giữa interp và VM — là mặt kiểm chứng #99 ở tầng chương trình.
+//!
 //! Giới hạn: không vòng lặp vô hạn (mọi `while` có biến đếm), đệ quy có base (≤ 20), ≤ **200 token**.
 //!
 //! Số chương trình: `VIS_DIFF_N` (mặc định **1.000** cho cổng); `bin/vis-diff` chạy **100.000**.
@@ -249,9 +254,13 @@ enum Nhom {
     /// **ST-319a (#206)**: closure đọc/ghi **biến cấp tệp** — bắt buộc **by-value** tại điểm tạo
     /// closure (SPEC §4.7); trước đây VM đọc ô global live nên lệch interp (không mẫu nào bắt).
     ClosureCapTep,
+    /// **ST-386b**: ép kiểu lõi `int(x)`/`float(x)` — `bool`, cắt về 0, biên `NaN`/∞ ⇒ `VS0507`.
+    EpKieu,
+    /// **ST-386b**: pattern enum tiền tố `Shape.Circle(r)` trong `match`/`if let`/`while let`.
+    ShapeCircle,
 }
 
-const DS_NHOM: [Nhom; 9] = [
+const DS_NHOM: [Nhom; 11] = [
     Nhom::Async,
     Nhom::Chan,
     Nhom::Cap,
@@ -261,6 +270,8 @@ const DS_NHOM: [Nhom; 9] = [
     Nhom::LoiChay,
     Nhom::LoiTinh,
     Nhom::ClosureCapTep,
+    Nhom::EpKieu,
+    Nhom::ShapeCircle,
 ];
 
 impl Gen {
@@ -409,6 +420,61 @@ fn main():
         }
     }
 
+    /// **ST-386b / ST-380a** — `int(x)`/`float(x)`: nhận `int`/`float`/`bool`; float → int cắt
+    /// về 0; `NaN`/∞ (từ `0.0/0.0`, `1.0/0.0`) ⇒ trap `VS0507`. Luôn kết thúc bằng một ca biên
+    /// để hai đường interp/VM cùng chẩn đoán (kể cả dòng/cột — mặt kiểm chứng #99).
+    fn nhom_ep_kieu(&mut self) -> String {
+        let cac: &[&str] = &[
+            "    print(int(true))\n",
+            "    print(float(false))\n",
+            "    print(int(3.9))\n",
+            "    print(float(7))\n",
+            "    print(int(-3.9))\n",
+            "    print(int(5))\n",
+        ];
+        // Hai ca đầu cố định để MỖI chương trình đều phủ `int(`/`float(` + `bool`.
+        let mut s = String::from("fn main():\n    print(int(true))\n    print(float(7))\n");
+        let n = 1 + self.rng.duoi(2);
+        for _ in 0..n {
+            s.push_str(self.rng.chon(cac));
+        }
+        if self.rng.duoi(2) == 0 {
+            s.push_str("    let nan = 0.0 / 0.0\n    print(int(nan))\n");
+        } else {
+            s.push_str("    let inf = 1.0 / 0.0\n    print(int(inf))\n");
+        }
+        s
+    }
+
+    /// **ST-386b / ST-380a/b** — pattern tiền tố `Shape.Circle(r)` trong ba dạng, trộn nhánh
+    /// trần (`Rect`) để chứng minh tương thích ngược; r lấy từ `int(x)`/`float(x)`.
+    fn nhom_shape_circle(&mut self) -> String {
+        let r = 1 + self.rng.duoi(9);
+        match self.rng.duoi(3) {
+            0 => format!(
+                "enum Shape:\n    Circle(r: int)\n    Rect(w: int, h: int)\n    Empty\n\n\
+                 fn main():\n    let s: Shape = Shape.Circle({r})\n    match s:\n\
+                 \x20       Shape.Circle(x): print(int(x) + 1)\n\
+                 \x20       Rect(w, h): print(w * h)\n\
+                 \x20       Shape.Empty: print(0)\n"
+            ),
+            1 => format!(
+                "enum Shape:\n    Circle(r: int)\n    Empty\n\n\
+                 fn main():\n    let s: Shape = Shape.Circle({r})\n\
+                 \x20   if let Shape.Circle(x) = s:\n        print(float(x))\n\
+                 \x20   else:\n        print(0.0)\n"
+            ),
+            _ => {
+                let _ = r;
+                "enum Shape:\n    Circle(r: int)\n    Empty\n\n\
+                 fn main():\n    var xs: list[Shape] = [Shape.Circle(1), Shape.Circle(2), Shape.Empty]\n\
+                 \x20   var i = 0\n    while let Shape.Circle(x) = xs[i]:\n\
+                 \x20       print(int(x))\n        i = i + 1\n    print(\"xong\")\n"
+                    .to_string()
+            }
+        }
+    }
+
     fn theo_nhom(&mut self, nhom: Nhom) -> String {
         match nhom {
             Nhom::Async => self.nhom_async(),
@@ -420,6 +486,8 @@ fn main():
             Nhom::LoiChay => self.nhom_loi_chay(),
             Nhom::LoiTinh => self.nhom_loi_tinh(),
             Nhom::ClosureCapTep => self.nhom_closure_cap_tep(),
+            Nhom::EpKieu => self.nhom_ep_kieu(),
+            Nhom::ShapeCircle => self.nhom_shape_circle(),
         }
     }
 
@@ -631,11 +699,11 @@ fn bo_sinh_sinh_du_nhom_cu_phap_moi() {
     assert_eq!(dem(Nhom::Assert, "assert "), 100);
 }
 
-/// **ST-86** ca 2: bộ sinh **hỗn hợp** chạm đủ 8 nhóm trong 2.000 seed; mọi chương trình parse được
-/// (không sinh cú pháp rác).
+/// **ST-86 / ST-386b** ca 2: bộ sinh **hỗn hợp** chạm đủ 11 nhóm trong 2.000 seed; mọi chương
+/// trình parse được (không sinh cú pháp rác).
 #[test]
 fn bo_sinh_hon_hop_du_nhom() {
-    let mut gap = [0usize; 8];
+    let mut gap = [0usize; 11];
     for seed in 0..2_000u64 {
         let mut g = Gen::moi(seed);
         let src = g.chuong_trinh();
@@ -650,6 +718,9 @@ fn bo_sinh_hon_hop_du_nhom() {
             "assert ",
             "use pkg.khong_co",
             "await 5",
+            "int(",
+            "float(",
+            "Shape.Circle(",
         ];
         for (i, d) in danh_dau.iter().enumerate() {
             if src.contains(d) {
@@ -728,6 +799,97 @@ fn hai_nghin_chuong_trinh_khong_phai_20k() {
     assert_eq!(lech, 0, "2.000 chương trình phải 0 lệch: {vi_du:?}");
     assert!(chay > 1_500, "phần lớn phải chạy được ({chay}/2000)");
     assert!(giay < 60.0, "2.000 chương trình chạy {giay:.1} s (≥ 60 s)");
+}
+
+/// **ST-386b** — nhóm ép kiểu sinh ra đủ `int`/`float`/`bool` + ca biên, parse sạch và
+/// **interp == VM** trên 300 seed (mỗi ca có một trap `VS0507` ở cuối).
+#[test]
+fn bo_sinh_ep_kieu_hai_duong_bang_vs0507() {
+    for seed in 0..300u64 {
+        let mut g = Gen::moi(seed);
+        let src = g.theo_nhom(Nhom::EpKieu);
+        assert!(src.contains("int(") && src.contains("float("), "{src}");
+        assert!(src.contains("true") || src.contains("false"), "{src}");
+        let p = vis_syntax::parse(&src, vis_syntax::Mode::Script);
+        assert!(p.diagnostics.is_empty(), "seed {seed} parse lỗi: {src}");
+        let (a, b) = chay_hai(&src).expect("frontend phải sạch");
+        assert_eq!(
+            a, b,
+            "ep kieu lệch ở seed {seed}:\ninterp {a}\nvm     {b}\n{src}"
+        );
+        assert!(
+            a.contains("VS0507"),
+            "phải trap VS0507 ở seed {seed}: {a}\n{src}"
+        );
+    }
+}
+
+/// **ST-386b** — nhóm `Shape.Circle(r)` sinh ra ba dạng pattern, parse sạch và **interp == VM**
+/// trên 300 seed; biến thể trần (`Rect`) vẫn đi cùng nhánh tiền tố.
+#[test]
+fn bo_sinh_shape_circle_hai_duong_bang() {
+    let mut gap = [0usize; 3];
+    for seed in 0..300u64 {
+        let mut g = Gen::moi(seed);
+        let src = g.theo_nhom(Nhom::ShapeCircle);
+        assert!(src.contains("Shape.Circle("), "{src}");
+        let p = vis_syntax::parse(&src, vis_syntax::Mode::Script);
+        assert!(p.diagnostics.is_empty(), "seed {seed} parse lỗi: {src}");
+        let (a, b) = chay_hai(&src).expect("frontend phải sạch");
+        assert_eq!(
+            a, b,
+            "shape lệch ở seed {seed}:\ninterp {a}\nvm     {b}\n{src}"
+        );
+        if src.contains("match s:") {
+            gap[0] += 1;
+        }
+        if src.contains("if let") {
+            gap[1] += 1;
+        }
+        if src.contains("while let") {
+            gap[2] += 1;
+        }
+    }
+    println!("SHAPE_CIRCLE_HON_HOP {gap:?}");
+    for (i, n) in gap.iter().enumerate() {
+        assert!(*n > 0, "dạng pattern {i} không xuất hiện");
+    }
+}
+
+/// **ST-386b / #99** — ca biên `int(x)`: `bool`, cắt về 0, `NaN`/∞ ⇒ `VS0507`. Hai đường phải
+/// cùng stdout/exit/chẩn đoán (so cả dòng/cột để chứng minh span/file_id đúng).
+#[test]
+fn ep_kieu_bien_va_tran_hai_duong_cung_ma() {
+    let cac = [
+        (
+            "fn main():\n    print(int(true))\n    print(float(false))\n    print(int(3.9))\n    print(float(7))\n",
+            "1\n0\n3\n7\n",
+            false,
+        ),
+        (
+            "fn main():\n    let nan = 0.0 / 0.0\n    print(int(nan))\n",
+            "",
+            true,
+        ),
+        (
+            "fn main():\n    let inf = 1.0 / 0.0\n    print(int(inf))\n",
+            "",
+            true,
+        ),
+    ];
+    for (src, mong_stdout, trap) in cac {
+        let (a, b) = chay_hai(src).expect("frontend sạch");
+        assert_eq!(a, b, "lệch hai đường:\ninterp {a}\nvm     {b}\n{src}");
+        if trap {
+            assert!(a.contains("VS0507"), "phải VS0507: {a}\n{src}");
+        } else {
+            assert!(
+                a.contains(&format!("{:?}", mong_stdout)),
+                "stdout phải {:?}, được {a}\n{src}",
+                mong_stdout
+            );
+        }
+    }
 }
 
 /// Giữ `goc()` được dùng (đường dẫn nguồn cho tài liệu/log).
