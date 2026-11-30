@@ -313,7 +313,9 @@ with open("SHA256SUMS", "r", encoding="utf-8") as fh:
         line = line.rstrip("\n")
         if not line:
             continue
-        want, name = line.split("  ", 1)
+        # ST-390a: sha256sum trên MINGW in `<hash> *<tên>` (một dấu cách + dấu sao),
+        # Linux in `<hash>  <tên>` (hai dấu cách). split(None, 1) nhận cả hai; cắt '*' đầu tên.
+        want, name = line.split(None, 1)
         if name.startswith("*"):
             name = name[1:]
         d = hashlib.sha256()
