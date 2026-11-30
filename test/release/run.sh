@@ -14,6 +14,23 @@
 #   7. ST-388b: `--target *-windows-*` ⇒ stage `vis.exe`, SHA256SUMS dùng tên tương đối;
 #   8. ST-388b: host MINGW (`uname -s`) ⇒ stage `vis.exe`; allowlist vẫn cấm `test-child.exe`.
 set -u
+
+# ST-390a (VD-444 §3 W1): `vis-release` đặt EXE_EXT=".exe" khi `uname -s` khớp
+# MINGW*/MSYS*/CYGWIN* — kể cả khi KHÔNG truyền `--target` (Cargo trên host Windows
+# sinh `vis.exe`). Phép kiểm phải dùng **cùng** hậu tố cho bước staging "thường"
+# (5/6), nếu không sẽ so nhầm `vis` với `vis.exe` (3 mục sai trên psvn, ST-389b).
+HOST_EXE=""
+case "$(uname -s 2>/dev/null || true)" in
+    MINGW* | MSYS* | CYGWIN*) HOST_EXE=".exe" ;;
+esac
+HOST_BIN="vis${HOST_EXE}"
+# `sha256sum` của Git Bash in `<hash> *<tên>` (binary mode), Linux in `<hash>  <tên>`.
+# Regex dưới chấp nhận cả hai separator: một dấu cách + [dấu cách | dấu sao].
+case "$HOST_BIN" in
+    *.exe) HOST_BIN_RE='vis\.exe' ;;
+    *) HOST_BIN_RE='vis' ;;
+esac
+
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 REL="$ROOT/bin/vis-release"
 CLI="$ROOT/crates/vis-cli/Cargo.toml"
@@ -136,20 +153,20 @@ printf '%s' "$out" | grep -q 'test-child'; check $? 'thông báo từ chối nê
 out="$(CARGO_TARGET_DIR="$TMP/target" PATH="$FAKE_PATH" "$REL" --out-dir "$TMP/out" --force 2>&1)"
 rc=$?
 [ "$rc" -eq 0 ]; check $? "staging exit 0 (thật: $rc; $out)"
-[ -x "$TMP/out/vis" ]; check $? 'artifact có vis'
+[ -x "$TMP/out/$HOST_BIN" ]; check $? "artifact có $HOST_BIN"
 [ ! -e "$TMP/out/test-child" ]; check $? 'artifact KHÔNG có test-child'
 [ ! -e "$TMP/out/test-child.exe" ]; check $? 'artifact KHÔNG có test-child.exe'
 [ -e "$TMP/target/release/test-child" ]; check $? 'cargo giả đã tạo test-child trong target (phép kiểm có răng)'
 la="$(ls -A "$TMP/out" 2>/dev/null | sort | paste -sd, -)"
-[ "$la" = "LICENSE-APACHE,LICENSE-MIT,SHA256SUMS,vis" ]; check $? "artifact chỉ có vis + giấy phép + SHA256SUMS (thật: $la)"
+[ "$la" = "LICENSE-APACHE,LICENSE-MIT,SHA256SUMS,$HOST_BIN" ]; check $? "artifact chỉ có $HOST_BIN + giấy phép + SHA256SUMS (thật: $la)"
 
 # 6) SHA256SUMS thật + tự verify; ca âm sửa 1 byte ⇒ verify phải đỏ.
 [ -f "$TMP/out/SHA256SUMS" ]; check $? 'artifact có SHA256SUMS'
-grep -q '  vis$' "$TMP/out/SHA256SUMS"; check $? 'SHA256SUMS chứa dòng cho vis (tên tương đối)'
+grep -qE " [ *]${HOST_BIN_RE}\$" "$TMP/out/SHA256SUMS"; check $? "SHA256SUMS chứa dòng cho $HOST_BIN (tên tương đối)"
 sha="$(cd "$TMP/out" && sha256sum -c SHA256SUMS 2>&1)"; rc=$?
 [ "$rc" -eq 0 ]; check $? "sha256sum -c SHA256SUMS exit 0 (thật: $rc; $sha)"
-printf '%s' "$sha" | grep -q 'vis: OK'; check $? 'verify báo vis: OK'
-printf '# van-ban-bi-sua-1-byte\n' >>"$TMP/out/vis"
+printf '%s' "$sha" | grep -q "${HOST_BIN}: OK"; check $? "verify báo $HOST_BIN: OK"
+printf '# van-ban-bi-sua-1-byte\n' >>"$TMP/out/$HOST_BIN"
 (cd "$TMP/out" && sha256sum -c SHA256SUMS >/dev/null 2>&1); rc=$?
 [ "$rc" -ne 0 ]; check $? "ca âm: sửa 1 byte ⇒ verify đỏ (thật: $rc)"
 
@@ -164,11 +181,12 @@ out="$(CARGO_TARGET_DIR="$TMP/target-win" PATH="$FAKE_PATH" "$REL" --target x86_
 rc=$?
 [ "$rc" -eq 0 ]; check $? "staging --target windows exit 0 (thật: $rc; $out)"
 [ -x "$TMP/out-win/vis.exe" ]; check $? 'artifact windows có vis.exe'
-[ ! -e "$TMP/out-win/vis" ]; check $? 'artifact windows KHÔNG có vis thường'
+# ST-390a: MSYS `stat("vis")` tự resolve sang `vis.exe` ⇒ `-e` nói dối. So tên thật bằng ls.
+! ls -A "$TMP/out-win" 2>/dev/null | grep -qx 'vis'; check $? 'artifact windows KHÔNG có vis thường'
 [ ! -e "$TMP/out-win/test-child.exe" ]; check $? 'artifact windows KHÔNG có test-child.exe'
 la="$(ls -A "$TMP/out-win" 2>/dev/null | sort | paste -sd, -)"
 [ "$la" = "LICENSE-APACHE,LICENSE-MIT,SHA256SUMS,vis.exe" ]; check $? "artifact windows đúng danh sách (thật: $la)"
-grep -q '  vis.exe$' "$TMP/out-win/SHA256SUMS"; check $? 'SHA256SUMS windows chứa vis.exe (tên tương đối)'
+grep -qE ' [ *]vis\.exe$' "$TMP/out-win/SHA256SUMS"; check $? 'SHA256SUMS windows chứa vis.exe (tên tương đối)'
 (cd "$TMP/out-win" && sha256sum -c SHA256SUMS >/dev/null 2>&1); check $? 'SHA256SUMS windows tự verify exit 0'
 
 # 8) Đường .exe #2: host MINGW (uname giả) — không cần --target.
@@ -182,7 +200,8 @@ out="$(CARGO_TARGET_DIR="$TMP/target-mingw" PATH="$TMP/mingw:$FAKE_PATH" "$REL" 
 rc=$?
 [ "$rc" -eq 0 ]; check $? "staging host MINGW exit 0 (thật: $rc; $out)"
 [ -x "$TMP/out-mingw/vis.exe" ]; check $? 'artifact MINGW có vis.exe'
-[ ! -e "$TMP/out-mingw/vis" ]; check $? 'artifact MINGW KHÔNG có vis thường'
+# ST-390a: cùng lý do — `stat("vis")` trên MSYS resolve sang `vis.exe`.
+! ls -A "$TMP/out-mingw" 2>/dev/null | grep -qx 'vis'; check $? 'artifact MINGW KHÔNG có vis thường'
 (cd "$TMP/out-mingw" && sha256sum -c SHA256SUMS >/dev/null 2>&1); check $? 'SHA256SUMS MINGW tự verify exit 0'
 
 # 9) Ca âm: --force với test-child.exe trong out-dir phải bị từ chối (không xoá).
