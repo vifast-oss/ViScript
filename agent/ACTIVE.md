@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # agent/ACTIVE.md — Bảng điều khiển tác chiến hiện hành (`v0.6.0` ĐÃ TAG → `v1.0.0-rc1`, `VD-434`/`VD-435`, 2026-11-30)
 
-> **Quyết định mới nhất**: [`DECISIONS.md`](DECISIONS.md) (**`VD-434`** ký Go Q1–Q6 & tag `v0.6.0` · **`VD-435`** mở Sóng 75 · **`VD-436`** chốt Sóng 75 `1.0.0-rc1` · **`VD-437`** mở Sóng 76 `ST-387a..d`) · Nhật ký: [`JOURNAL/quyet-dinh-a0-2026-11-30-vd434.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd434.md), [`JOURNAL/quyet-dinh-a0-2026-11-30-vd437.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd437.md), [`JOURNAL/tag-v060.md`](JOURNAL/tag-v060.md) · Bản lưu lịch sử (`VD-142`): [`archive/state/ACTIVE-2026-11-28.md`](archive/state/ACTIVE-2026-11-28.md).
+> **Quyết định mới nhất**: [`DECISIONS.md`](DECISIONS.md) (**`VD-434`** ký Go Q1–Q6 & tag `v0.6.0` · **`VD-435`** mở Sóng 75 · **`VD-436`** chốt Sóng 75 `1.0.0-rc1` · **`VD-437`** mở Sóng 76 · **`VD-438`** chốt Sóng 76, DỪNG trước tag `v1.0.0-rc1`) · Nhật ký: [`JOURNAL/quyet-dinh-a0-2026-11-30-vd434.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd434.md), [`JOURNAL/quyet-dinh-a0-2026-11-30-vd438.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd438.md), [`JOURNAL/tag-v060.md`](JOURNAL/tag-v060.md) · Bản lưu lịch sử (`VD-142`): [`archive/state/ACTIVE-2026-11-28.md`](archive/state/ACTIVE-2026-11-28.md).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
 
 ## 1. Mốc Hiện hành — **`v0.6.0` ĐÃ TAG** (`VD-434`) & Pha Cắt **`v1.0.0-rc1`**
