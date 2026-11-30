@@ -5695,3 +5695,30 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      - **Bước 4 (Hậu `v1.0.0` GA — Track `v1.1.0`, ADR-gated)**: mở có chọn lọc bằng ADR riêng: P2b-4b chunk-local worker envelope (`ST-379c`), `vis.lock` parent-walk (`#31`) + `deps` graph (`#119`), `set[T]` thật, `cmd --help` tự sinh, và các mục VS3 có ROI cao nhất.
 2. **Đồng bộ `docs/SPEC.md` §12 & `CHANGELOG.md`**: gỡ `int(x)`/`float(x)` và `Shape.Circle(r)` khỏi bảng "chưa hỗ trợ" của `SPEC.md` §12 (đã xong ở `ST-380a/b`), bổ sung mục `v0.6.0` đầy đủ Sóng 1–74 vào `CHANGELOG.md`, giữ nguyên lịch sử `VD-142` và `BLOCK_COUNT = 31` (`doc-examples`).
 3. **Bất biến**: `SO-NO.md` giữ `215 = 0/195/16/3/1`, R1..R10 PASS, DAG 23 crate / 5 tầng OK, 0 `unsafe`, R8 **39/40**, baseline **3989**. Commit `[ST-00]` tách riêng khỏi mở Sóng 75 (`VD-435`) để tag `v0.6.0` nằm trên mốc đóng gọn.
+
+
+### VD-435 · Mở Sóng 75 (`ST-386a/b/c/d` — Chuẩn bị & Gia cố `v1.0.0-rc1`) — A0, 2026-11-30
+
+> **Căn cứ**: `VD-434` (ký Go Q1–Q6, cắt & đẩy tag annotated **`v0.6.0`** trên commit `[ST-00]` `VD-434`), lộ trình 2 Sóng ngắn (`Sóng 75 ST-386 → Sóng 76 ST-387`) cắt **`v1.0.0-rc1`**, nộp **`R41`** và chuyển `ST-309: BLOCKED → DONE`. Nhật ký điều phối: [`JOURNAL/quyet-dinh-a0-2026-11-30-vd435.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd435.md).
+
+1. **Mở Sóng 75 — 4 luồng song song, tệp hoàn toàn rời nhau (disjoint), 100% giá trị trực tiếp cho `v1.0.0-rc1` (`≥3/4` mã/test/đặc tả thật)**:
+   - **W1 · `ST-386a` (MÃ THẬT — Bump phiên bản `0.6.0 → 1.0.0-rc1` & vô hiệu cache cũ)**:
+     - **Phạm vi tệp**: `Cargo.toml`, `Cargo.lock`, `vis-host-wasm/Cargo.lock`, `crates/vis-loader/src/cache.rs`, `crates/vis-cli/tests/cli_it/st289_version.rs`, `crates/vis-conformance/tests/misc_api_it/version_workspace.rs`.
+     - **Mục tiêu**: đổi `[workspace.package] version = "1.0.0-rc1"` (giữ `vis-host-wasm/Cargo.toml` độc lập, cập nhật cả 2 `Cargo.lock`); thêm `+v100-rc1-2026-11-30` vào `cache::PHIEN_BAN` (bắt đầu bằng `"1.0.0-rc1+"`), re-pin `khoa_cache_ghim` + `assert_ne!` với khoá `0.6.0` để cache cũ tự vô hiệu; cập nhật hằng `BAN = "1.0.0-rc1"` trong `st289_version.rs` & `version_workspace.rs`. **Không đổi** `VERSION` VBC1, `API-STD`, `API-CODES`, `VIS_PLUGIN_ABI_V1`.
+     - **KPI**: `vis --version == vis 1.0.0-rc1`, `vis version --json == {"name":"vis","version":"1.0.0-rc1"}`, `./vis-dev gate --fast` PASS (0 cảnh báo clippy/rustdoc), `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`.
+   - **W2 · `ST-386b` (TEST/FUZZ THẬT — Gia cố verifier VBC1 `Span.file_id` & diff `int`/`float`/`Shape.Circle`)**:
+     - **Phạm vi tệp**: `crates/vis-bytecode/tests/st309_fuzz_verify.rs`, `crates/vis-bytecode/tests/bytecode_it/**`, `crates/vis-vm/tests/diff_100k.rs`.
+     - **Mục tiêu**: bổ sung lớp biên/crafted/truncated VBC1 cho bảng tệp nguồn & `Span.file_id` (`#99`, không panic khi decode/verify); mở rộng sinh chương trình ngẫu nhiên trong `diff_100k.rs` phủ `int(x)`/`float(x)` (gồm `bool`, biên tràn/NaN `VS0507`) và pattern enum có tiền tố `Shape.Circle(r)` (`ST-380a/b`) xác nhận `interp == VM`. **Cấm tạo `.rs` cấp 1 mới** (giữ R8 **39/40**).
+     - **KPI**: toàn bộ ca mới PASS, `./vis-dev gate --fast` PASS, `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`.
+   - **W3 · `ST-386c` (TÀI LIỆU NGƯỜI DÙNG & EDITOR — Đồng bộ `README`, `CHEAT-SHEET`, VS Code cho `1.0.0-rc1`)**:
+     - **Phạm vi tệp**: `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/package.json`, `vi-du/**` (nếu cần cập nhật ví dụ).
+     - **Mục tiêu**: đồng bộ `README.md` (dòng 656 `0.6.0 → 1.0.0-rc1` & các tính năng Sóng 69), cập nhật `CHEAT-SHEET-ViScript.md` (`int()`/`float()`, `Shape.Circle(r)`, LSP completion sau `.`, sửa lệnh `cargo test -p vis-cli --test cheatsheet` đã chuyển vào `cli_it`), bump `editors/vscode/package.json` `version: "0.1.0" → "1.0.0-rc1"`. **Không chạm** `docs/*.md` (tránh xung đột W4 và giữ `BLOCK_COUNT = 31`).
+     - **KPI**: `python3 test/readme-examples.py` PASS, `./vis-dev doc-examples` PASS, `./vis-dev gate --fast` PASS.
+   - **W4 · `ST-386d` (ĐẶC TẢ PHÁT HÀNH — Hợp đồng Ổn định & Tương thích SemVer `1.x`)**:
+     - **Phạm vi tệp**: `docs/COMPATIBILITY-v1.md` (mới, kèm SPDX header), `docs/README.md`.
+     - **Mục tiêu**: lập hợp đồng ổn định chính thức cho dòng `1.x`: (a) **Đóng băng trong `1.x`** (`API-STD.txt` 167 hàm, `API-CODES.txt` 56 mã lỗi, `API-VBC1.txt` 53 opcode + phần mở rộng `Span.file_id`, `VIS_PLUGIN_ABI_V1`, `LOCK_PHIEN_BAN = 2`, mã thoát CLI `0/1/2/101/130`, mô hình quyền `cap[Dir/Net/Env/Proc]`); (b) **Bất định/không cam kết ổn định** (định dạng nội bộ cache `.visc`, chi tiết lời nhắn chẩn đoán phi-mã, thứ tự duyệt `Map` nội bộ ngoài chuẩn, `vis fmt` chi tiết); (c) **Hoãn sang `v1.1+`/VS4** (16 mục VS3 + danh sách `VD-419` §5 / `VD-434` Q4); (d) Chính sách tương thích ngược & nâng cấp (`1.0.0-rc1 → 1.0.0 → 1.x`). **Bắt buộc không thêm khối ` ```vis `** (dùng ` ```text ` hoặc bảng Markdown) để giữ `BLOCK_COUNT = 31` của `doc_examples.py`.
+     - **KPI**: `./vis-dev doc-examples` PASS (`BLOCK_COUNT = 31`), `./vis-dev rules` PASS (R1..R10), `./vis-dev gate --fast` PASS.
+2. **Thứ tự ghép khuyến nghị & Hậu-kiểm Sóng 75**:
+   - Ghép tuần tự `ST-386a → ST-386b → ST-386c → ST-386d` (tránh tranh chấp `Cargo.lock` nếu có; W1..W4 đã rời tệp 100%).
+   - Sau khi đủ 4/4 `DONE` trên `main`, Builder tổng kết Sóng 75 (`VD-436`) và **có thể mở ngay Sóng 76 (`ST-387a..d`)** theo đúng khung đã duyệt ở `VD-434` & `ACTIVE.md` §3 (xếp phần 3-OS / fuzz 15 phút / bench vào khung Cao điểm 0-LLM `VD-287`), rồi **dừng trước thao tác tag `v1.0.0-rc1` & đóng `ST-309`** để A0 ký chốt cuối.
+3. **Bất biến**: `ST-309` giữ `BLOCKED` suốt Sóng 75–76; **KHÔNG** tự cắt tag `v1.0.0-rc1`; `SO-NO.md` giữ `215 = 0/195/16/3/1`; 0 `unsafe`; **R8 = 39/40** (0 `.rs` cấp 1 mới); luật cấm `VD-419` §2 hiệu lực vĩnh viễn.

@@ -437,3 +437,4 @@
 | VD-432 | Mở Sóng 74 (ST-385a/b/c/d) — hồ sơ Go trình A0/người dùng — A0, 2026-11-29 | đã chốt | 5661 |
 | VD-433 | Chốt Sóng 74 (ST-385a/b/c/d DONE, HEAD 5c0b9414, docs-only), hồ sơ Go hoàn tất — CHỜ A0/người dùng quyết, KHÔNG tự tag | đã chốt | 5671 |
 | VD-434 | Ký phiếu Go Q1–Q6 (ST-385c), đồng bộ CHANGELOG/SPEC §12, chốt & tag annotated v0.6.0, lộ trình v1.0.0-rc1 → v1.0.0 GA — A0, 2026-11-30 | đã chốt | 5680 |
+| VD-435 | Mở Sóng 75 (ST-386a/b/c/d — chuẩn bị & gia cố v1.0.0-rc1: version/cache bump, fuzz Span.file_id + diff, README/CHEAT-SHEET/vscode, docs/COMPATIBILITY-v1.md) — A0, 2026-11-30 | đã chốt | 5700 |
