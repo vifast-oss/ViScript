@@ -3,6 +3,43 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
+## v1.0.0 — 2026-11-30 (GA — Sóng 77–78, **CHƯA TAG — chờ A0 ký**, `VD-440`..`VD-442`)
+
+> Feature-freeze `1.x` từ `VD-439`: **0 đổi** `API-STD` (167 hàm), `API-CODES` (56 mã),
+> `API-VBC1` (53 opcode nền + `Span.file_id`), `VIS_PLUGIN_ABI_V1`, `LOCK_PHIEN_BAN = 2`,
+> exit `0/1/2/101/130`, `cap[Dir/Net/Env/Proc]`; `BLOCK_COUNT = 31`, R8 **39/40**.
+> **Điểm dừng cứng `VD-442`: KHÔNG tự tag `v1.0.0` GA** — trình hồ sơ + `R42` để A0 ký.
+
+- **Sóng 77 (`ST-388a..d`, `VD-440`/`VD-441`, gate **4002**, không P0/P1 ở mã lõi)**:
+  - `ST-388a`: vá dứt điểm flake loopback Windows `os error 10053` với `set_nonblocking(false)`
+    ở `net_http.rs` (2 chỗ) — lượt 1 `psvn` trước đó từng fail.
+  - `ST-388b`: `bin/vis-release` đóng gói đúng `.exe` Windows + `SHA256SUMS` trên cả 3 OS.
+  - `ST-388c`: dogfooding end-to-end `v1.0.0` (chạy chính toolchain phát hành).
+  - `ST-388d`: `docs/MIGRATION-v06-to-v1.md` + dọn `COMPATIBILITY-v1.md`.
+- **Sóng 78 (`ST-389a..d`, `VD-442`, Pre-Freeze `v1.0.0` GA)**:
+  - `ST-389a`: bump `1.0.0-rc1 → 1.0.0` (`Cargo.toml`, 2 `Cargo.lock`, `cache::PHIEN_BAN`
+    `1.0.0+` re-pin + `assert_ne!` rc1, version tests, README/vscode); diff 100k `lech=0`.
+  - `ST-389b` (khung 0-LLM, 1 chu kỳ — không soak 24h / fuzz 8h / lặp 3× gate): Pre-Freeze
+    3-OS — `ps` **4002/4002** exit `0`, `mps` **3973/3973** exit `0`, `psvn` **lượt 1 FAIL**
+    (`--- release: FAIL`, **6 mục** trong `test/release/run.sh`, exit `1` từ `.exit` thật —
+    **chưa xanh**, phải đo lại khi `ST-389a` landed); WASI `400 ca × 2 engine` / sem `390/390`;
+    staging thật `SHA256SUMS` verify exit `0` trên `ps`.
+  - `ST-389c` (bench yên tĩnh tuần tự, **`loadavg < 2.0`**, pin `taskset -c 6`, `A1,B1..A10,B10`):
+    A `v0.6.0` (`st379b-vis-A`, sha `1d9e9288…`) vs B dựng từ nền **`d0ea3dbc` = `1.0.0-rc1`**
+    (sha `476c1a7b…`, `ST-389a` **chưa landed** trên nhánh này; GA khác nhau ở version/cache,
+    **0 dòng mã engine**). **10 lượt đan xen / 50 mẫu mỗi ô**, 20 lượt `rc=0`, loadavg phẳng
+    (`1,56 → 0,66`; không job nặng đồng thời). **1/10 ca runtime `Δ > +1%`** — `mapbench/interp`
+    `+1 ms` = **+1,5%**, lặp lại được ở cả 2 set 5 lượt; đây là **1 tick ở độ phân giải ms**,
+    wall `+1,5%` cùng chiều. ⇒ **không chứng nhận được tiêu chí "0 ca >+1%"**; cũng **KHÔNG tuyên
+    bố cải thiện có nghĩa** (`mapbench/vm −2 ms = −3%` cũng chỉ 1–2 tick). A0 quyết chốt.
+    Smoke: `fuzz_mutate` 5 phút **1.256.990 ca `vi_pham=0`** (không 8h), `security_it` **79/79**
+    sau `cargo build -p vis-cli --bins` (tránh exit 101 như `ST-387b`).
+  - `ST-389c` CHANGELOG mục `v1.0.0` này; `ST-389d`: `R42-viscript.{md,json,.json.license}`
+    + `agent/JOURNAL/tag-v100.md` (hồ sơ trình A0, **không tự tag**).
+- **Bất biến giữ qua Sóng 77–78**: `SO-NO.md` **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm /
+  1 điều hướng**, `ST-309 = DONE`, 0 `unsafe`, DAG 23 crate / 5 tầng, R8 **39/40**;
+  `check_report.py --all` **PASS 39 báo cáo / 656 hàng QUEUE** (sẽ 40/656 sau khi `R42` landed).
+
 ## v1.0.0-rc1 — 2026-11-30 (Release Candidate dòng `1.x`, Hợp đồng Ổn định `1.x`, **ĐÃ TAG `v1.0.0-rc1`**, `VD-435`..`VD-439`)
 
 - **Bump phiên bản & vô hiệu cache (`ST-386a`)**: workspace `0.6.0 → 1.0.0-rc1` (`Cargo.toml` +
