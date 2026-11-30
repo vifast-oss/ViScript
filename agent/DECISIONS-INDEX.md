@@ -436,3 +436,4 @@
 | VD-431 | Chốt Sóng 73 (ST-384a/b/c/d DONE, HEAD f354867f, gate 3989/3989), 2 FIX thật đa nền (mps cap + psvn realpath), 4/4 tiêu chí VD-289 đạt, sổ 0/195/16 | đã chốt | 5650 |
 | VD-432 | Mở Sóng 74 (ST-385a/b/c/d) — hồ sơ Go trình A0/người dùng — A0, 2026-11-29 | đã chốt | 5661 |
 | VD-433 | Chốt Sóng 74 (ST-385a/b/c/d DONE, HEAD 5c0b9414, docs-only), hồ sơ Go hoàn tất — CHỜ A0/người dùng quyết, KHÔNG tự tag | đã chốt | 5671 |
+| VD-434 | Ký phiếu Go Q1–Q6 (ST-385c), đồng bộ CHANGELOG/SPEC §12, chốt & tag annotated v0.6.0, lộ trình v1.0.0-rc1 → v1.0.0 GA — A0, 2026-11-30 | đã chốt | 5680 |

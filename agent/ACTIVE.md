@@ -1,53 +1,46 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# agent/ACTIVE.md — Bảng điều khiển tác chiến hiện hành (`VD-289` / `VD-419`, 2026-11-29)
+# agent/ACTIVE.md — Bảng điều khiển tác chiến hiện hành (`v0.6.0` ĐÃ TAG → `v1.0.0-rc1`, `VD-434`/`VD-435`, 2026-11-30)
 
-> **Quyết định mới nhất**: [`DECISIONS.md`](DECISIONS.md) (**`VD-419`** — Điều chỉnh Kế hoạch Hậu-0-Nợ-Mở) · Nhật ký: [`JOURNAL/quyet-dinh-a0-2026-11-29-vd419.md`](JOURNAL/quyet-dinh-a0-2026-11-29-vd419.md) · Bản lưu lịch sử Sóng 4–12 (`VD-142`): [`archive/state/ACTIVE-2026-11-28.md`](archive/state/ACTIVE-2026-11-28.md).
-> **Lưu ý nguồn HEAD**: Không ghi hash `HEAD` dễ cũ vào tài liệu này (`VD-419` §2.3); dùng `git rev-parse --short HEAD` làm nguồn sự thật.
+> **Quyết định mới nhất**: [`DECISIONS.md`](DECISIONS.md) (**`VD-434`** ký Go Q1–Q6 & tag `v0.6.0` · **`VD-435`** mở Sóng 75 `ST-386a..d`) · Nhật ký: [`JOURNAL/quyet-dinh-a0-2026-11-30-vd434.md`](JOURNAL/quyet-dinh-a0-2026-11-30-vd434.md), [`JOURNAL/tag-v060.md`](JOURNAL/tag-v060.md) · Bản lưu lịch sử (`VD-142`): [`archive/state/ACTIVE-2026-11-28.md`](archive/state/ACTIVE-2026-11-28.md).
+> **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
 
-## 1. Trạng thái Hiện hành (Nền tảng Đã Đạt)
+## 1. Mốc Hiện hành — **`v0.6.0` ĐÃ TAG** (`VD-434`) & Pha Cắt **`v1.0.0-rc1`**
 
-- **Kiến trúc & Chất lượng**: **23 crate / 5 tầng DAG** (`./bin/vis-dag-check` OK, 0 cạnh cấm) + `vis-host-wasm`; **~121k LOC**; **0 `unsafe`** (R2); R1..R10 PASS (**0 tệp > 1.000 dòng**, max `vm_frame.rs` 958); **R8 = 39/40** (`vis-cli/tests` 8/15); **23/23 crate rustdoc sạch** (727 link, 0 hỏng — `VD-417`).
-- **Kiểm thử & Đa nền tảng**: Gate **3.973 passed / 4 skipped** (`VD-397`..`VD-417`); **3-OS Tier 1 xanh** (`ps` Linux, `psvn` Windows 3.863/0, `mps` macOS 3.913/0 — `VD-307`); WASI `400×2` / sem `390/390` (`VD-413`).
-- **Sổ nợ [`SO-NO.md`](SO-NO.md)**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`VD-403`). Các bản vá lớn gần nhất: `#66` cache LSP `ThanhVien` (`55,73× → 1,28×`, `VD-390`), `#9` map `Var(1)` (`VD-392`), `#99` `Span.file_id` VBC1 (`VD-397`), 3 fix race script cổng (`VD-411`/`VD-413`).
-- **Sóng đang chạy**: Sóng 67 **DONE** (`VD-420`), Sóng 68 **DONE** (`VD-422`, gate **3974**), Sóng 69 **DONE** (`VD-423`, gate **3989**), Sóng 70 **DONE** (`VD-425`, gate **3989**, No-Go tạm 2/4), Sóng 71 **DONE** (`VD-427`, gate **3989**), Sóng 72 **DONE** (`VD-429`, gate **3989**), Sóng 73 **DONE** (`VD-431`, gate **3989** — 2 FIX thật đa nền: mps cap[Dir] + psvn vis-release; **4/4 tiêu chí thoát VD-289 đạt**), Sóng 74 **DONE** (`VD-433`, `ST-385a..d`: hồ sơ Go lập xong, trình A0/người dùng). Baseline test **3989**.
-- **Trạng thái phát hành: SẴN SÀNG TRÌNH GO — CHỜ A0/NGƯỜI DÙNG QUYẾT** (`VD-433` §4). Cả **4/4 tiêu chí thoát `VD-289` đạt trên bằng chứng** (`VD-431`: sổ `0 mở`; `≥3/4` luồng mã thật 2 sóng liên tiếp; full gate 3-OS tươi `ps`/`mps`/`psvn` exit thật; bench không hồi quy). Builder **KHÔNG tự tag** `v0.6.0`/`v1.0.0-rc1`, **KHÔNG tự mở `ST-309`** (giữ `BLOCKED`), **KHÔNG đuổi hash `HEAD`** (`VD-419` §2.3 — dùng `git rev-parse --short HEAD` khi cần). Chi tiết: [`JOURNAL/st385d-active-roadmap-san-sang-go.md`](JOURNAL/st385d-active-roadmap-san-sang-go.md).
+- **Tag mới nhất**: **`v0.6.0`** (annotated, trên commit `[ST-00]` `VD-434`, cùng `H_code` với cây 3-OS đã verify `f354867f`; tag trước `v0.5.5`).
+- **Kiến trúc & Chất lượng**: **23 crate / 5 tầng DAG** (`./bin/vis-dag-check` OK, 0 cạnh cấm) + `vis-host-wasm`; **~122k LOC**; **0 `unsafe`** (R2); R1..R10 PASS (**0 tệp > 1.000 dòng**, max `vm_frame.rs` 958); **R8 = 39/40** (`vis-cli/tests` 8/15); **23/23 crate rustdoc sạch** và đã khoá vĩnh viễn vào [`bin/vis-dev`](../bin/vis-dev) (`ST-379a`, vá 3-OS `ST-382a`).
+- **Kiểm thử 3-OS tươi (`VD-431` / `ST-385a`)**: Linux `ps` **3.989 passed / 4 skipped** (`GATE_RC=0`, `rustdoc: OK`, `release: OK`), macOS `mps` **3.960/3** (`ST-384a`, `.exit=0`), Windows `psvn` **3.903/3** + `release: PASS` (`ST-384b`, `.exit=0`); WASI `400×2` / sem `390/390`; bench yên tĩnh `ST-383b` 10 ca **0 hồi quy `> +1%`** (load phẳng `1.42 → 1.43`, không tuyên bố cải thiện); `vis-diff 100k lech=0`.
+- **Sổ nợ [`SO-NO.md`](SO-NO.md)**: **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng** (`VD-403`..`VD-434`). Báo cáo mới nhất: **`R40-viscript.{md,json}`** (PASS, 38 báo cáo).
+- **`ST-309`**: giữ **`BLOCKED`** trong Bước 2 (`v1.0.0-rc1`); A0 chuyển `BLOCKED → DONE` ngay sau khi Sóng 75–76 hoàn tất, `R41` nộp và tag **`v1.0.0-rc1`** được ký.
 
-## 2. Lệnh Vận hành Bắt buộc (`VD-419` §2 — Chấm dứt Vòng lặp 0-ROI)
+## 2. Luật Vận hành Vĩnh viễn (`VD-419` §2 + `VD-434` Q4)
 
-1. **CẤM mở task VS3-HOLD lặp** dạng *"FIX có điều kiện ≤ 6 tệp, 0 API công khai đổi"* trên 16 mục VS3 (`#12`, `#33`, `#43`, `#71`, `#72`, `#83`, `#109a`, `#113`–`#120`, `#127`, `#143`). Các mục này hoãn chính thức sang `v1.1+`/VS4 tới khi có ADR riêng.
-2. **CẤM mở `ST-XXXc` kiểm rustdoc thủ công theo từng nhóm 3 crate** — thay bằng 1 bước CI vĩnh viễn trong `bin/vis-dev` (`ST-379a`).
-3. **CẤM mở `ST-XXXd` chỉ để cập nhật hash `HEAD` stale** trong `agent/{ACTIVE,STATE,ROADMAP}.md`.
-4. **Ngưỡng giá trị Sóng**: Từ Sóng 68 trở đi, mỗi Sóng phải có **≥ 3/4 luồng** tạo mã sản phẩm, test thật, tối ưu hiệu năng đo được, hoặc tự động hoá cổng.
+1. **CẤM mở task `FIX có điều kiện VS3` lặp** trên 16 mục VS3 khi chưa có ADR duyệt đổi API/SPEC riêng.
+2. **CẤM mở `ST-XXXc` kiểm rustdoc thủ công** (đã tự động hoá vĩnh viễn trong `bin/vis-dev`).
+3. **CẤM mở `ST-XXXd` đuổi hash `HEAD`** trong `agent/{ACTIVE,STATE,ROADMAP}.md`.
+4. **Ngưỡng giá trị Sóng**: mỗi Sóng phải có **≥ 3/4 luồng** là mã sản phẩm, test thật, fuzz/bench/verify đo được, hoặc tài liệu đặc tả/phát hành gắn trực tiếp mốc mục tiêu.
+5. **Chế độ cổng `VD-289`**: dùng 1 chu kỳ ngắn có mục tiêu cho `v1.0.0-rc1` (không soak 24h, không fuzz 8h, không lặp 3× full gate).
 
-## 3. Lộ trình Trọng tâm — Sóng 68 → 70 (`ST-379`..`ST-381`, Đề cương `VD-419`)
+## 3. Lộ trình Trọng tâm — **`v1.0.0-rc1`** (Sóng 75–76) → **`v1.0.0` GA** (Sóng 77–78)
 
 | Sóng | Luồng / Task | Phạm vi tệp (disjoint) | Mục tiêu & KPI nghiệm thu |
 |---|---|---|---|
-| **68** | **W1 · `ST-379a`** | `bin/vis-dev`, `test/fixtures/**` | Đưa `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` vào `bin/vis-dev` (`do_check`); tự động khoá rustdoc vĩnh viễn (triệt tiêu mọi task `ST-XXXc` thủ công). |
-| **68** | **W2 · `ST-379b`** | `crates/vis-vm/src/vm/{mod.rs,exec.rs,host.rs}` (trừ `worker.rs`) | Pre-resolve `CallBuiltin(u32)` → `Vec<ResolvedBuiltin>` (`Std(StdId)` + internal tag) 1 lần trong `Vm::new`; **0 đổi VBC1/API-STD**; `vis-diff 100k lech=0` + bench A/B. |
-| **68** | **W3 · `ST-379c`** | `crates/vis-vm/src/vm/worker.rs`, `crates/vis-interp/src/frame/worker.rs` | Tái sử dụng instance `Vm`/`Interp` theo worker thread (P2b-3/4, `ST-291` follow-up) thay vì dựng mới mỗi task; mục tiêu batch 10k **`≤ 1,8×` W=1**; `worker_leak_it` + `st317b` + `vis-diff 100k lech=0`. |
-| **68** | **W4 · `ST-379d`** | `docs/SPEC.md`, `test/doc-examples/**` | Đồng bộ `docs/SPEC.md` §12 với mã thật (bỏ các mục đã xong: chữ ký `main` `ST-321a`, `#9`/`#66`/`#99`), chốt ranh giới `v1.0` vs `v1.1+`; giữ R10 + `doc-examples` PASS. |
-| **69** | **W1 · `ST-380a`** | `crates/vis-types/**`, `vis-runtime/**`, `vis-vm/**`, `tests/lang_it/**` | Ép kiểu lõi `int(x)` / `float(x)` (`int`/`float`/`bool`, không nhận `str` vì đã có `str.parse_*` ⇒ không trap ngầm); parity interp≡VM + `vis-diff 100k lech=0`. |
-| **69** | **W2 · `ST-380b`** | `crates/vis-syntax/**`, `crates/vis-types/**`, `tests/lang_it/**` | Pattern enum có tiền tố `Shape.Circle(r)` trong `match`/`if let`/`while let` (tương thích ngược 100% với `Circle(r)`), kiểm phủ đầy đủ, parity interp≡VM + `vis-diff 100k lech=0`. |
-| **69** | **W3 · `ST-380c`** | `crates/vis-lsp/src/features/goi_y.rs`, `crates/vis-lsp/tests/lsp_it/**` | Tiếp nối `#65`: completion sau `.` cho phương thức dựng sẵn `std.str`/`list`/`map` từ nguồn duy nhất `vis_hir::stdlib::FUNCS` + `impl` cho type alias/enum; `lsp_it` xanh. |
-| **69** | **W4 · `ST-380d`** | `agent/reports/R40-viscript.{md,json,.json.license}` | Nộp báo cáo **`R40`** phủ 100% hàng `QUEUE.md` mới sau `R39` (386 → hiện hành); `python3 test/report/check_report.py --all` PASS. |
-| **70** | **W1..W4 · `ST-381a..d`** | Khung Cao điểm 0-LLM (`VD-287`) | Bench A/B toàn diện + **Pre-Freeze 3-OS** (`ps` + `psvn` + `mps` + WASI `400×2` trên cùng `H_code`) + cập nhật `CHANGELOG.md`/`README.md` + hồ sơ Go/No-Go mở lại `ST-309`. |
+| **75** | **W1 · `ST-386a`** | `Cargo.toml`, `Cargo.lock`, `vis-host-wasm/Cargo.lock`, `crates/vis-loader/src/cache.rs` | Bump workspace version **`0.6.0 → 1.0.0-rc1`**; thêm `+v100-rc1-2026-11-30` vào `cache::PHIEN_BAN`, re-pin `khoa_cache_ghim` + `assert_ne` khoá `0.6.0`; `vis --version == vis 1.0.0-rc1`; gate + `vis-diff 100k lech=0`. |
+| **75** | **W2 · `ST-386b`** | `crates/vis-bytecode/tests/st309_fuzz_verify.rs`, `crates/vis-bytecode/tests/bytecode_it/**`, `crates/vis-vm/tests/diff_100k.rs` | Gia cố fuzz & diff hậu-`ST-311`: crafted/boundary/truncated VBC1 cho `Span.file_id` (`#99`) + sinh ngẫu nhiên `int(x)`/`float(x)` (gồm `NaN`/tràn `VS0507`) và `Shape.Circle(r)` trong `diff_100k`; **0 `.rs` cấp 1 mới (giữ R8 39/40)**; `vis-diff 100k lech=0` + gate. |
+| **75** | **W3 · `ST-386c`** | `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/package.json`, `vi-du/**` | Đồng bộ tài liệu người dùng & VS Code extension cho `v1.0.0-rc1`: cập nhật `int()`/`float()`, `Shape.Circle`, LSP std-method, sửa đường dẫn test cũ trong `CHEAT-SHEET`, bump `editors/vscode` `0.1.0 → 1.0.0-rc1`; `readme-examples.py` + `doc-examples.py` + gate PASS. |
+| **75** | **W4 · `ST-386d`** | `docs/COMPATIBILITY-v1.md`, `docs/README.md` | Soạn hợp đồng ổn định & tương thích SemVer `1.x` (đóng băng: `API-STD` 167, `API-CODES` 56, `API-VBC1` 53 + `Span.file_id`, `VIS_PLUGIN_ABI_V1`, `LOCK_PHIEN_BAN=2`, exit codes `0/1/2/101/130` vs thử nghiệm/hoãn `v1.1+`); giữ `BLOCK_COUNT=31` (`doc-examples` PASS) + `rules` OK. |
+| **76** | **W1 · `ST-387a`** | Khung Cao điểm 0-LLM (`VD-287`) | **3-OS Full Gate + Packaging Dry-Run** trên cây `1.0.0-rc1` (`ps` + `mps` + `psvn` + WASI `400×2` + `bin/vis-release` kiểm gói & SHA256SUMS, đọc `.exit` thật). |
+| **76** | **W2 · `ST-387b`** | Khung Cao điểm 0-LLM (`VD-287`) | **RC1 Targeted Security & Resilience Smoke** (~15 phút): `st309_fuzz_verify` (`Span.file_id`), `fuzz_mutate` 5 phút (0 vi phạm), `worker_leak_it`, `security_it` + `landlock`, `vis-diff 100k ×3` seed `lech=0`. |
+| **76** | **W3 · `ST-387c`** | `CHANGELOG.md` + bench yên tĩnh | Bench yên tĩnh A/B (`1.0.0-rc1` vs `v0.6.0`, pin CPU, 0 hồi quy `> +1%`) + cập nhật `CHANGELOG.md` mục `v1.0.0-rc1`. |
+| **76** | **W4 · `ST-387d`** | `agent/reports/R41-viscript.{md,json,.json.license}`, `agent/JOURNAL/tag-v100-rc1.md` | Nộp **`R41`** phủ 100% hàng `QUEUE.md` (`check_report.py --all` PASS) + hồ sơ tag `v1.0.0-rc1` trình A0 cắt tag và chuyển `ST-309` `BLOCKED → DONE`. |
+| **77–78** | **`v1.0.0` GA** | Feature-freeze (bugfix-only) | Dogfooding thực tế (CLI/ViShell/LSP/packaging 3-OS), chỉ vá P0/P1 (cắt `rc2` nếu cần) → 1 lượt Pre-Freeze 3-OS đầy đủ → tag **`v1.0.0`** GA. |
 
-## 4. Tiêu chí Thoát `VD-289` & Mốc `v0.6.0` → `v1.0.0-rc1`
+## 4. Danh sách HOÃN chính thức sang **`v1.1+` / VS4** (`VD-419` §5 + `VD-434` Q4, ADR-gated)
 
-Thay cho *"tạm dừng vô thời hạn"*, **`ST-309` đủ điều kiện mở lại** ngay khi đạt đủ 4 tiêu chí:
-1. `SO-NO.md` giữ **`0 mở`** (đã đạt từ `VD-403`).
-2. **Sóng 68 + Sóng 69 `DONE`** (`gate --fast` PASS, `vis-diff 100k lech=0`, rustdoc khoá cứng trong `bin/vis-dev`, `SPEC.md` §12 đồng bộ).
-3. **`R40-viscript.{md,json}`** đã nộp và `check_report.py --all` PASS.
-4. **Sóng 70 Pre-Freeze 3-OS + WASI** PASS 100% trên cùng `H_code` → trình A0/người dùng chốt tag **`v0.6.0`** (khớp `Cargo.toml = 0.6.0`), rồi chạy 1 chu kỳ ngắn cắt **`v1.0.0-rc1`**.
-
-**Cập nhật `VD-433` (Sóng 74 `DONE`)**: 4 tiêu chí trên **đạt 4/4 trên bằng chứng** (`VD-431`; chi tiết ở §1). Hồ sơ Go đã lập xong — **sẵn sàng trình, chờ A0/người dùng**. Builder **không tự tag** `v0.6.0`/`v1.0.0-rc1`, **không tự chuyển `ST-309`** khỏi `BLOCKED`; quyết định phát hành thuộc A0/người dùng. Không đuổi hash `HEAD` (`VD-419` §2.3).
-
-**Danh sách HOÃN chính thức sang `v1.1+` / VS4** (không mở sóng tranh chấp): 16 mục VS3 trong `SO-NO.md`, `ref[T]`/`weak[T]`, `dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`, `vis.lock` parent-walk (`#31`).
+- 16 mục VS3 trong [`SO-NO.md`](SO-NO.md) (`#12`, `#33`, `#43`, `#71`, `#72`, `#83`, `#109a`, `#113`–`#120`, `#127`, `#143`).
+- `ref[T]`/`weak[T]`, `dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`, `vis.lock` parent-walk (`#31`), redesign envelope worker P2b-4b (`ST-379c`), `set[T]` thật, `cmd --help` tự sinh.
 
 ## 5. Cổng & Luật cứng (Áp cho mọi Sóng)
 
-- **Cổng mỗi lát**: `./vis-dev gate --fast` PASS; thêm `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) cho lát chạm compiler/runtime/VM; thêm `bin/vis-bench` A/B cho lát tối ưu hiệu năng (`ST-379b`/`ST-379c`).
-- **Luật cứng**: **0 `unsafe`** (R2), R1 ≤ 1.500 (mềm < 1.000), R5 (`SO-NO`), R7 (log ≤ 50 KB trong repo, log cổng ra `/home/ps/vislogs/`), **R8 = 39/40 — CẤM TẠO `.rs` CẤP 1 MỚI** (mọi test mới vào `tests/<domain>/` + `#[path]`), R9, R10 (`API-CODES.txt` ↔ `SPEC.md`), không `.github/workflows/`.
-- **Quản trị nhánh (`AGENTS.md` §6)**: merge xong dọn worktree + nhánh local (`-d`) + `origin` trong 24h; ≤ 8 worktree; `CARGO_BUILD_JOBS=3 CARGO_PROFILE_DEV_DEBUG=0`; đĩa trống > 10 GB.
-- **Khung giờ DeepSeek (`VD-287`, `AGENTS.md` §5)**: Thấp điểm (`04:00–06:00`, `10:00–01:00 UTC` + cuối tuần) chạy Sóng 68–69 viết mã thật; Cao điểm (`01:00–04:00`, `06:00–10:00 UTC` T2–T6) **0-LLM**, chỉ chạy Sóng 70 3-OS gate / WASI / `vis-diff` / `vis-bench`.
+- **Cổng mỗi lát**: `./vis-dev gate --fast` PASS (đã gồm `rustdoc -D warnings`); thêm `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) khi chạm compiler/runtime/VM/cache.
+- **Luật cứng**: **0 `unsafe`** (R2), R1 ≤ 1.500 (mềm < 1.000), R5 (`SO-NO`), R7 (log ≤ 50 KB trong repo, log cổng ra `/home/ps/vislogs/`), **R8 = 39/40 — CẤM TẠO `.rs` CẤP 1 MỚI**, R9, R10 (`API-CODES.txt` ↔ `SPEC.md`), không `.github/workflows/`.
+- **Quản trị nhánh (`AGENTS.md` §6)** & **Lịch DeepSeek (`VD-287`, `AGENTS.md` §5)**: merge xong dọn worktree/nhánh trong 24h; ≤ 8 worktree; đĩa > 10 GB; Thấp điểm (`0,5×` + cuối tuần) chạy Sóng 75 viết mã thật; Cao điểm (`2×`, `01:00–04:00`/`06:00–10:00 UTC` T2–T6) **0-LLM** chạy Sóng 76 3-OS / fuzz smoke / bench.

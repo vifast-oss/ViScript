@@ -1031,7 +1031,7 @@ Bản này **không** thay thế:
 
 ## 12. Phần chưa đặc tả đầy đủ / chỉ có thiết kế
 
-Mục này **không** mô tả tính năng như đã có. Đây là các khoảng trống đã kiểm tra tại `c4337ce` (đồng bộ thêm ở `VD-291`/`VD-292`; rà soát lại tại `VD-419`/`VD-421` — `ST-379d`):
+Mục này **không** mô tả tính năng như đã có. Đây là các khoảng trống đã kiểm tra tại `c4337ce` (đồng bộ thêm ở `VD-291`/`VD-292`, `VD-419`/`VD-421` — `ST-379d`, và `VD-434` sau Sóng 69 `ST-380a/b/c`):
 
 | Hạng mục | Trạng thái thực tế | Ghi chú |
 |---|---|---|
@@ -1045,13 +1045,12 @@ Mục này **không** mô tả tính năng như đã có. Đây là các khoản
 | `async`/`Future` lười | Không có `Future`; gọi `async fn` trả `Task[T]` ngay | Task chạy theo scheduler một luồng |
 | `spawn` biểu thức phức tạp | Chỉ nhận lời gọi hàm/phương thức `async` | `spawn f` không gọi là lỗi cú pháp/kiểu |
 | `async` trait method | Bị từ chối `VS0415` | Chỉ `fn` cấp tệp/`impl`/`cmd` |
-| `int(x)`, `float(x)`, `path(x)` | Không có; `VS0501` “chưa hỗ trợ” | Chỉ `str(x)`; dùng `str.parse_int`/`str.parse_float` |
+| `path(x)` | Không có; `VS0501` “chưa hỗ trợ” | `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`, `ST-380a`) đã có; chuyển từ chuỗi dùng `str.parse_int`/`str.parse_float` |
 | `std.text`, `std.coll`, `std.stream`, `std.proc`, `std.fmt`, `std.crypto`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi, không phải module |
 | `std.fs`/`std.path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh |
 | `vis.toml`, MVS, `sum.vifast.org`, proxy | Chưa có | `vis pkg` dùng `vis.lock` + registry hiện tại (§8.2) |
 | `cmd` tự sinh `--help` | Chưa có | `cmd` vẫn là hàm + cờ; không có help tự động |
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi `std.*` |
-| Enum pattern có tiền tố `Shape.Circle` | Parser không nhận (`VS0201`) | Dùng tên trần `Circle(r)` |
 | `if let v = x` irrefutable | Được chấp nhận (không báo lỗi) | Khác thiết kế “phải là pattern” |
 | `let xs = []`/`let m = {}` | Được chấp nhận với `{error}` | Không bắt buộc chú thích kiểu như thiết kế |
 | `vis fmt` | Chỉ chuẩn hoá thụt lề/NFC/newline, không định dạng lại biểu thức | `.vish` không tự đổi độ sâu khối |
@@ -1065,13 +1064,14 @@ tại HEAD và mở quyết định mới (VD-08).
 
 ### 12.1 Ranh giới `v1.0` / `v1.1+`
 
-Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5, đã **hoãn
-chính thức sang `v1.1+` / VS4**: toàn bộ **16 mục VS3** trong `agent/SO-NO.md` §5, `ref[T]`/`weak[T]`,
-`dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`/proxy và
-`vis.lock` parent-walk (`#31`). Không mở lại task `FIX có điều kiện VS3` trên 16 mục đó khi chưa có
-ADR duyệt đổi API/SPEC riêng (`VD-419` §2). Các mục còn lại trong bảng — ép kiểu `int(x)`/`float(x)`,
-pattern enum có tiền tố `Shape.Circle(r)` và completion LSP sau `.` — nằm trong Sóng 69
-(`ST-380a/b/c`), **không** thuộc danh sách hoãn nêu trên.
+Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5 và `VD-434`
+(Q4), đã **hoãn chính thức sang `v1.1+` / VS4**: toàn bộ **16 mục VS3** trong `agent/SO-NO.md` §5,
+`ref[T]`/`weak[T]`, `dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`,
+`vis.toml`/MVS/`sum.vifast.org`/proxy, `vis.lock` parent-walk (`#31`) và thiết kế lại envelope
+worker P2b-4b (`ST-379c`). Không mở lại task `FIX có điều kiện VS3` trên 16 mục đó khi chưa có
+ADR duyệt đổi API/SPEC riêng (`VD-419` §2). Ba hạng mục Sóng 69 (`ST-380a`: `int(x)`/`float(x)`,
+`ST-380b`: pattern enum có tiền tố `Shape.Circle(r)`, `ST-380c`: completion LSP sau `.` cho
+`std.str`/`list`/`map`) đã hoàn tất trong mốc **`v0.6.0`** (`VD-423`/`VD-434`).
 
 ---
 

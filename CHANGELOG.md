@@ -3,7 +3,39 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
-## v0.6.0 — 2026-11-24 (Tiền nghiệm thu: ST-311a–d)
+## v0.6.0 — 2026-11-30 (Kiến trúc 5 Tầng DAG, 0 Nợ Mở, 3-OS Xanh — **ĐÃ TAG `v0.6.0`**, `VD-434`)
+
+- **Kiến trúc 5 Tầng DAG & Vệ sinh kho (`ST-312a..ST-327d`, `VD-289`..`VD-316`)**:
+  **23 crate / 5 tầng DAG** (`./bin/vis-dag-check` OK, 0 cạnh cấm) + `vis-host-wasm`; **0 `unsafe`**
+  toàn workspace; **0 tệp > 1.000 dòng** (R1 max 958); **R8 = 39/40** (`vis-cli/tests` 8/15);
+  `vis-host-linux` vào chung workspace chính (`Landlock ABI::V3`, đóng `#197`); `Value` nén
+  **64 → 32 B** + true O(1) CoW `Rc::ptr_eq` (**writebench ~240×**, **listbench 13–21×**);
+  `vis-runtime::value_ops` & `worker::orchestrate` một nguồn; `StdId` đóng băng **167** hàm;
+  lowering `O(N²) → O(N)` (`#199`, 25k `const` 1,604 → 0,196 s); đóng `#193`/`#195`/`#196`/`#198`–`#215`.
+- **Đóng sạch 100% nợ mở (`ST-328..ST-375`, `VD-318`..`VD-413`)**: sổ `SO-NO.md` đạt
+  **`215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng`** (`VD-403`); gồm các bản vá lớn:
+  `#66` cache `ThanhVien` trong `AnalysisHost` (DOT completion **`55,73× → 1,28×`**, `VD-390`),
+  `#9` `map.get_or`/`remove` `Var(1)` (`VD-392`), `#99` `Span.file_id` trong VBC1 (`VD-397`,
+  trap VM đa tệp chính xác `util.vis:3:5`), `#25` HTTP header cap 64 KiB + `#65` LSP receiver (`VD-352`),
+  và 3 bản vá race đường dẫn tạm trong script cổng (`VD-411`/`VD-413`).
+- **Tối ưu & Công thái học Ngôn ngữ Sóng 68–69 (`ST-379..ST-380`, `VD-419`..`VD-423`)**:
+  - `ST-379a`: khoá vĩnh viễn `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` vào `bin/vis-dev`.
+  - `ST-379b`: VM `CallBuiltin` pre-resolved `StdId`/tag 1 lần trong `Vm::new` (0 đổi VBC1/API-STD).
+  - `ST-380a`: ép kiểu lõi `int(x)` / `float(x)` cho `int`/`float`/`bool` (`VS0412` cho `str`, `VS0507` cho `NaN`/tràn).
+  - `ST-380b`: pattern enum có tiền tố `Shape.Circle(r)` trong `match`/`if let`/`while let` (tương thích ngược 100%).
+  - `ST-380c`: LSP completion sau `.` cho phương thức `std.str`/`list`/`map` từ `vis_hir::stdlib::FUNCS`.
+  - `ST-379d`/`VD-434`: đồng bộ `docs/SPEC.md` §12 và ranh giới `v1.0` vs `v1.1+` (16 mục VS3 hoãn `v1.1+`).
+- **Kiểm chứng 3-OS tươi & Báo cáo (`ST-381..ST-385`, `R40`, `VD-425`..`VD-434`)**:
+  - Vá 3 lỗi cross-OS thật: 5 doc-link `vis-host-linux` (`ST-382a`), `TMPDIR` canonicalize Darwin cho `cap[Dir]` (`ST-384a`), `vis_release_canon()` trên Windows (`ST-384b`).
+  - **4/4 tiêu chí thoát `VD-289` ĐẠT** (`VD-431`): sổ `0 mở`; 3-OS full gate tươi — Linux `ps`
+    **3989/3989 (4 skip)**, macOS `mps` **3960/3960 (3 skip)**, Windows `psvn` **3903/3903 (3 skip)**
+    (`rustdoc: OK`, `release: PASS`, exit `0` từ tệp `.exit` thật) + WASI `400×2` / sem `390/390`;
+    bench yên tĩnh `ST-383b` 10 ca **0 hồi quy `> +1%`** (load phẳng `1.42 → 1.43`, không tuyên bố cải thiện);
+    `vis-diff 100k lech=0`; `R40-viscript.{md,json}` PASS (`38 báo cáo / 640 hàng QUEUE`).
+- **Phiên bản**: `0.6.0` (`Cargo.toml` workspace một nguồn, `PHIEN_BAN` `0.6.0+...`); tag trước **`v0.5.5`** @ `3d85bd2`.
+  Mốc kế tiếp: **`v1.0.0-rc1`** (Sóng 75–76, `VD-434`/`VD-435`).
+
+## v0.6.0 — 2026-11-24 (Tiền nghiệm thu: ST-311a–d — lịch sử trước VD-289)
 
 - **ST-311a** `525f5054`: vá `#195` — `Frame::loop_ends` O(1) + `MAX_ITER_DEPTH=1.024` +
   `Vm::deadline` `VS0501-TIME` + watchdog `fuzz_mutate`; đóng `#190`; tách `vm/exec.rs`.
