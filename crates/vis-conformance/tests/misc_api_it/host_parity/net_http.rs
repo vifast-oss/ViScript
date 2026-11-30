@@ -185,6 +185,11 @@ fn tcp_server(
         while nhan.len() < n && !stop2.load(Ordering::Relaxed) && Instant::now() < han {
             match l.accept() {
                 Ok((mut s, _)) => {
+                    // **ST-388a**: trên Windows, socket từ `accept()` thừa hưởng chế độ
+                    // non-blocking của listener ⇒ `read` trả `WouldBlock` ngay, server đọc
+                    // rỗng/đóng sớm ⇒ client thấy `os error 10053`. Đặt lại blocking (khớp
+                    // `net_cookie_it.rs` / `vs3_http*`).
+                    let _ = s.set_nonblocking(false);
                     let _ = s.set_read_timeout(Some(Duration::from_millis(500)));
                     // Client gửi 3–4 byte một lần ⇒ đọc **một** khối là đủ; đừng chờ thêm
                     // (mỗi vòng chờ thêm 500 ms chỉ làm test chậm vô ích).
@@ -292,6 +297,10 @@ fn http_server(
         while thay.len() < n && !stop2.load(Ordering::Relaxed) && Instant::now() < han {
             match l.accept() {
                 Ok((mut s, _)) => {
+                    // **ST-388a**: Windows — socket `accept()` thừa hưởng non-blocking của
+                    // listener ⇒ `read` trả `WouldBlock`, server đóng sớm ⇒ client `os error
+                    // 10053`. Đặt lại blocking (khớp `net_cookie_it.rs` / `vs3_http*`).
+                    let _ = s.set_nonblocking(false);
                     // **Đọc request ngay trong vòng accept** (nhanh) rồi mới trả lời ở thread
                     // riêng: endpoint `/cham` ngủ 300 ms; nếu ngủ ngay trong vòng accept thì kết
                     // nối kế tiếp còn trong backlog có thể bị kernel huỷ khi client kịp thoát
