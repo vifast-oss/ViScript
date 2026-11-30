@@ -3,7 +3,7 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
-## v1.0.0-rc1 — 2026-11-30 (Sóng 75–76 — RC1 Verification, chờ A0 ký tag; `VD-435`..`VD-437`)
+## v1.0.0-rc1 — 2026-11-30 (Release Candidate dòng `1.x`, Hợp đồng Ổn định `1.x`, **ĐÃ TAG `v1.0.0-rc1`**, `VD-435`..`VD-439`)
 
 - **Bump phiên bản & vô hiệu cache (`ST-386a`)**: workspace `0.6.0 → 1.0.0-rc1` (`Cargo.toml` +
   cả 2 `Cargo.lock`); `cache::PHIEN_BAN = "1.0.0-rc1+v100-rc1-2026-11-30"`, re-pin
@@ -24,18 +24,23 @@ Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent
   `0/1/2/101/130`, mô hình `cap[Dir/Net/Env/Proc]`; tách biệt chi tiết nội bộ không cam kết
   (cache `.visc`, lời nhắn chẩn đoán phi-mã, thứ tự `Map`, `vis fmt`) và danh sách hoãn
   `v1.1+`/VS4. `doc-examples` PASS (`BLOCK_COUNT = 31`), `rules` R1..R10 OK.
-- **Kiểm chứng RC1 (Sóng 76, `ST-387a..d`)**: 3-OS full gate + WASI `400×2` + packaging
-  dry-run (`ST-387a`); smoke bảo mật/khả năng chống chịu ~15 phút — `st309_fuzz_verify`,
-  `fuzz_mutate` 5 phút, `worker_leak_it`, security/landlock, `vis-diff 100k ×3` (`ST-387b`);
-  bench A/B yên tĩnh `1.0.0-rc1` vs `v0.6.0` + mục CHANGELOG này (`ST-387c`); báo cáo
-  **`R41-viscript.{md,json,.json.license}`** phủ 100% `QUEUE.md` (`check_report.py --all`)
-  và hồ sơ tag trình A0 (`ST-387d`). Bench `ST-387c` nhận **caveat nhiễu**: các luồng
-  `ST-387a/b` chạy đồng thời nên không dùng để chốt "không hồi quy"/tuyên bố cải thiện.
-- **Bất biến & điểm dừng**: baseline gate **3997 passed / 4 skipped** (3989 + 8 ca `ST-386b`),
-  `SO-NO.md` **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**, 0 `unsafe`,
-  DAG 23 crate / 5 tầng, R8 **39/40**. `ST-309` giữ **`BLOCKED`**; **không tự tag
-  `v1.0.0-rc1`** — A0 ký chốt cuối sau khi đủ 4/4 Sóng 76 và `R41` được nộp. Tag trước:
-  **`v0.6.0`** (`VD-434`).
+- **Kiểm chứng RC1 (Sóng 76, `ST-387a..d`, `VD-438`/`VD-439`)**:
+  - `ST-387a` 3-OS full gate (`.exit` thật): Linux `ps` **3997/4** exit `0`, macOS `mps`
+    **3968/3** exit `0`, Windows `psvn` **3911/3** exit `0` (sau 1 re-run; lượt 1 flake
+    loopback `os error 10053`, đã xác định root cause `set_nonblocking(false)` ở `net_http.rs`
+    để vá dứt điểm ở Sóng 77); WASI `400×2` / sem `390/390`; `vis-release --dry-run` exit `0`
+    (`SHA256SUMS` + `.exe` Windows chuyển Sóng 77).
+  - `ST-387b` smoke bảo mật/độ bền: `st309_fuzz_verify` **200.000 ca `vi_pham=0`**,
+    `fuzz_mutate` 5 phút **636.997 ca `vi_pham=0`**, `worker_leak_it` 2/2 (50k task, 0 rò),
+    `landlock` 20/20 (ABI::V3 kernel-enforced), `security_it` 79/79 (sau `cargo build -p vis-cli --bins`).
+  - `ST-387c` bench: lượt đo chịu nhiễu tải nền (`ST-387a/b` chạy đồng thời, load `6,68 → 10,56`)
+    nên không dùng chứng nhận 0 hồi quy; `rc1` kế thừa `ST-383b` (0 dòng mã engine đổi từ `v0.6.0`),
+    và bench yên tĩnh tuần tự bắt buộc chạy lại ở Pre-Freeze **`v1.0.0` GA** (Sóng 78).
+  - `ST-387d`: nộp **`R41-viscript.{md,json,.json.license}`** PASS (`39 báo cáo / 648 hàng QUEUE`).
+- **Chốt mốc (`VD-439`)**: A0 ký Go Q1–Q7, cắt & đẩy tag annotated **`v1.0.0-rc1`** trên commit
+  `[ST-00]` `VD-439` (0 byte mã đổi từ `e5294ccd`), chuyển **`ST-309`: `BLOCKED → DONE`**;
+  giữ bất biến `SO-NO.md` **215 = 0/195/16/3/1**, 0 `unsafe`, DAG 23 crate / 5 tầng, R8 **39/40**.
+  Kích hoạt feature-freeze dòng `1.x` cho **`v1.0.0` GA** (Sóng 77–78). Tag trước: **`v0.6.0`**.
 
 ## v0.6.0 — 2026-11-30 (Kiến trúc 5 Tầng DAG, 0 Nợ Mở, 3-OS Xanh — **ĐÃ TAG `v0.6.0`**, `VD-434`)
 
