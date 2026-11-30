@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-438`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-442`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **424** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **426** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -443,3 +443,5 @@
 | VD-438 | Chốt Sóng 76 (ST-387a/b/c/d DONE, HEAD 3d9712b0, gate 3997), 3-OS + smoke + R41, DỪNG trước tag rc1 — A0, 2026-11-30 | đã chốt | 5748 |
 | VD-439 | Ký chốt Q1–Q7 (tag-v100-rc1.md), cắt & đẩy tag annotated v1.0.0-rc1, đóng ST-309 (BLOCKED → DONE), kích hoạt feature-freeze 1.x — A0, 2026-11-30 | đã chốt | 5760 |
 | VD-440 | Mở Sóng 77 (ST-388a/b/c/d — vá flake Windows 10053, bin/vis-release .exe+SHA256SUMS, dogfooding E2E, docs/MIGRATION-v06-to-v1.md) & khung Sóng 78 v1.0.0 GA — A0, 2026-11-30 | đã chốt | 5781 |
+| VD-441 | Chốt Sóng 77 (ST-388a/b/c/d DONE, HEAD bb6981a3, gate 4002), FIX flake 10053 + packaging + dogfooding + docs GA, sổ 0/195/16 | đã chốt | 5813 |
+| VD-442 | Mở Sóng 78 (ST-389a/b/c/d) — v1.0.0 GA Pre-Freeze — A0, 2026-11-30 | đã chốt | 5824 |

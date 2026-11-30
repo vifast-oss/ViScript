@@ -5808,3 +5808,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
    - **Nếu Sóng 77 phát hiện bug P0/P1 ở mã lõi**: **DỪNG** sau Sóng 77 và trình A0 để cắt `v1.0.0-rc2` trước khi mở Sóng 78.
    - **Điểm dừng cứng sau Sóng 78**: **KHÔNG** tự cắt/đẩy tag `v1.0.0` GA — trình `R42` + bằng chứng 3-OS + bench yên tĩnh sạch để A0 ký chốt phát hành `v1.0.0` GA.
 3. **Bất biến**: Feature-Freeze `1.x` (0 đổi `API-STD`/`API-CODES`/`API-VBC1`/`VIS_PLUGIN_ABI_V1`/`LOCK_PHIEN_BAN`), `SO-NO.md = 215 = 0/195/16/3/1`, 0 `unsafe`, **R8 = 39/40**, `BLOCK_COUNT = 31`, cấm chạy bench song song tải nặng (`VD-439` Q4), luật cấm `VD-419` §2 hiệu lực vĩnh viễn.
+
+
+### VD-441 · Chốt Sóng 77 (`ST-388a/b/c/d` DONE, merge cuối `bb6981a3`, gate sạch **4002**/4002) — GA hardening xong, không P0/P1 — A0, 2026-11-30
+
+> **Căn cứ**: `main` sạch @ `bb6981a3`, đã push; 4 merge: a `bcd579f7` → b `8071d87a` → c `f1e3d074` → d `bb6981a3`, nền `602f54c6` (VD-440). Gate cây gộp fresh `/home/ps/vislogs/final-s77/gate-fresh.log`: `--- rustdoc: OK`, `--- release: OK`, `GATE_RC=0`, nextest **4002 passed / 4 skipped** (3997 + 5 dogfooding; tổng log 4007 gồm doc-test). R8 **39/40**. Report-check **39 báo cáo / 652 hàng QUEUE** (+4 hàng `ST-388`, không phải lỗi — planner đã đối chiếu). Sổ §8 **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**. Version `1.0.0-rc1`; `ST-309 = DONE`; tag cuối `v1.0.0-rc1`.
+
+1. **`ST-388a` FIX THẬT cross-OS**: thêm `let _ = s.set_nonblocking(false);` sau `Ok((mut s, _))` ở `tcp_server`/`http_server` của `net_http.rs` — triệt root cause `os error 10053` (socket accept thừa kế non-blocking từ listener). Lặp 20/20 PASS trên Linux **và psvn Windows thật** (exit từ `.exit`, cây psvn restore sạch); gate 3997. Không đổi runtime/VM ⇒ không vis-diff.
+2. **`ST-388b` FIX THẬT packaging**: `bin/vis-release` nhận diện `.exe` (MINGW/MSYS/CYGWIN hoặc `--target *-windows-*`) + sinh & verify `SHA256SUMS` thật cho mọi artifact. `test/release/run.sh` **47/47**, staging thật exit 0 (`vis`/2 license/`SHA256SUMS`, `sha256sum -c` exit 0), `.exe` thật trên psvn exit 0. Khắc phục `SHA256SUMS = N/A` của ST-387a.
+3. **`ST-388c` TEST THẬT**: 5 ca dogfooding E2E trong aggregator `cli_it` (0 `.rs` cấp 1 mới) — `vis run`/`--vm`(literal)/`check`/`fmt --check` trên `vi-du/*.vis` + 11 kịch bản csv-join, stdout/stderr/exit interp≡VM. Gate **4002**. **Finding cho A0** (không phải bug lõi P0/P1): `test/csv-join-smoke.sh`仍 đỏ 6/22 chỉ vì kỳ vọng `exit 1/2` stale — `main -> int` cố tình không ánh xạ exit code (VD-241 §3/T5 + VD-259); stdout/kết quả đúng, gate không chạy script này. Không sửa script ngoài phạm vi, không nới test.
+4. **`ST-388d`** docs GA: `MIGRATION-v06-to-v1.md` (SPDX), dọn hash cứng `8bed3768` trong `COMPATIBILITY-v1.md` (VD-419 §2.3), cập nhật `docs/README.md`/`editors/vscode/README.md`; `BLOCK_COUNT=31` giữ nguyên.
+5. **Không P0/P1 ở mã lõi** ⇒ VD-440 ủy quyền mở Sóng 78. **Bất biến**: feature-freeze `1.x`, sổ 215=0/195/16/3/1, R8 39/40, 0 `unsafe`. Đồng bộ QUEUE 4 hàng DONE, journal `quyet-dinh-a0-2026-11-30-vd441.md`, commit `[ST-00]` riêng.
+
+
+### VD-442 · Mở Sóng 78 (`ST-389a/b/c/d`) — `v1.0.0` GA Pre-Freeze — A0, 2026-11-30
+
+> Căn cứ: VD-441 chốt Sóng 77 (`bb6981a3`, gate 4002, không P0/P1), VD-440 khung Sóng 78. Mốc dừng `1796605200` (07/12 10:00 JST). Feature-freeze `1.x`: 0 đổi API/VBC1 đóng băng. **Điểm dừng cứng: KHÔNG tự tag `v1.0.0` GA** — trình `R42` + 3-OS + bench sạch để A0 ký.
+1. `ST-389a` (W1): bump `1.0.0-rc1 → 1.0.0` (`Cargo.toml`, 2 `Cargo.lock`, `cache::PHIEN_BAN` `1.0.0+` + re-pin `khoa_cache_ghim` + `assert_ne!` rc1, version tests, README/vscode); `vis --version == vis 1.0.0`; gate 4002 + diff 100k `lech=0`.
+2. `ST-389b` (W2, khung 0-LLM, **chạy độc lập trước c**): Pre-Freeze 3-OS full gate (ps/mps/psvn, kỳ vọng lượt 1 PASS 0 flake `10053`) + WASI `400×2` + `bin/vis-release` thật staging + `SHA256SUMS` verify; exit từ `.exit`, không giả.
+3. `ST-389c` (W3, **tuần tự sau b**, loadavg < 2.0): bench yên tĩnh A/B `1.0.0` vs `v0.6.0` (pin CPU, 0 hồi quy >+1%, không tuyên bố cải thiện) + smoke `fuzz_mutate` 5p + `security_it`; `CHANGELOG.md` mục `1.0.0`.
+4. `ST-389d` (W4): nộp `R42-viscript.{md,json,.json.license}` (check_report PASS 100% QUEUE) + `agent/JOURNAL/tag-v100.md`; **KHÔNG tự tag GA**.
+5. Mỗi lát gate --fast (baseline **4002**); A0 chót riêng `[ST-00]`; không gõ hash HEAD (VD-419 §2.3).
