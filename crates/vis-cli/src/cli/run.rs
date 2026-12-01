@@ -121,11 +121,22 @@ pub(crate) fn probe_landlock() -> (String, u8) {
                 .filter(|s| !s.is_empty())
                 .collect();
             let co = lsm.iter().any(|x| x == "landlock");
+            #[cfg(target_os = "linux")]
+            let abi_str = if co {
+                vis_host_linux::sandbox::abi_toi_da()
+                    .map(|v| format!(", ABI=V{v}"))
+                    .unwrap_or_default()
+            } else {
+                String::new()
+            };
+            #[cfg(not(target_os = "linux"))]
+            let abi_str = String::new();
             (
                 format!(
-                    "landlock: {} (LSM: {})",
+                    "landlock: {} (LSM: {}{})",
                     if co { "có" } else { "không" },
-                    lsm.join(",")
+                    lsm.join(","),
+                    abi_str
                 ),
                 if co { 0 } else { 3 },
             )

@@ -53,10 +53,14 @@ fn doc_trong_thu_muc_duoc_phep() {
         ghi: false,
         la_tep: false,
     }]);
-    assert_eq!(kq.abi, 3, "abi thực: {}", kq.dong());
+    assert!((3..=5).contains(&kq.abi), "abi thực: {}", kq.dong());
     assert_eq!(kq.so_luat, 1);
     assert_eq!(doc(&f).expect("đọc trong phạm vi phải được"), "xin chao\n");
-    assert!(kq.dong().starts_with("sandbox: landlock ABI=3 mức=đầy đủ"));
+    assert!(
+        kq.dong().starts_with("sandbox: landlock ABI=") && kq.dong().contains("mức=đầy đủ"),
+        "{}",
+        kq.dong()
+    );
     let _ = fs::remove_dir_all(&d);
 }
 
@@ -145,7 +149,7 @@ fn tep_don_ghi_truncate_duoc_con_chi_doc_thi_khong() {
             la_tep: true,
         },
     ]);
-    assert_eq!(kq.abi, 3);
+    assert!((3..=5).contains(&kq.abi));
     assert_eq!(kq.so_luat, 2);
     // (1) `fs::write` dùng `O_TRUNC` ⇒ cần cả `WriteFile` + `Truncate`.
     fs::write(&f_ghi, "moi\n").expect("tệp đơn (write) phải ghi + truncate được");
@@ -943,4 +947,13 @@ fn luat_thu_vien_chi_doc_chan_ghi() {
         "không được ghi vào /lib"
     );
     let _ = fs::remove_dir_all(&d);
+}
+
+#[test]
+fn dam_phan_abi_tra_v3_den_v5() {
+    let v = vis_host_linux::sandbox::abi_toi_da().expect("kernel phải hỗ trợ Landlock ABI >= V3");
+    assert!(
+        (3..=5).contains(&v),
+        "abi_toi_da phải trả 3..=5, thực tế {v}"
+    );
 }

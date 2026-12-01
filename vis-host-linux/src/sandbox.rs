@@ -19,8 +19,8 @@
 use std::path::PathBuf;
 
 use landlock::{
-    Access, AccessFs, PathBeneath, PathFd, Ruleset, RulesetAttr, RulesetCreatedAttr, RulesetStatus,
-    ABI,
+    Access, AccessFs, CompatLevel, Compatible, PathBeneath, PathFd, Ruleset, RulesetAttr,
+    RulesetCreatedAttr, RulesetStatus, ABI,
 };
 
 /// Một mục được phép truy cập sau khi áp sandbox.
@@ -131,6 +131,27 @@ fn quyen(c: &ChoPhep, abi: ABI, execute: bool) -> landlock::BitFlags<AccessFs> {
     q
 }
 
+/// **ST-395c (Sóng 84)** — đàm phán mềm ABI: trả ABI cao nhất kernel hỗ trợ (V5→V3),
+/// hoặc `None` nếu không có Landlock ABI ≥ V3. Chỉ tạo rồi drop fd, **không** `restrict_self()`.
+pub fn chon_abi() -> Option<ABI> {
+    for cand in [ABI::V5, ABI::V4, ABI::V3] {
+        let ok = Ruleset::default()
+            .set_compatibility(CompatLevel::HardRequirement)
+            .handle_access(AccessFs::from_all(cand))
+            .and_then(|r| r.create())
+            .is_ok();
+        if ok {
+            return Some(cand);
+        }
+    }
+    None
+}
+
+/// **ST-395c (Sóng 84)** — số ABI tối đa kernel hỗ trợ (3..=5), hoặc `None`.
+pub fn abi_toi_da() -> Option<u8> {
+    chon_abi().map(|a| a as u8)
+}
+
 /// Áp **một** ruleset Landlock cho **luồng hiện tại** (và mọi tiến trình con kế tiếp).
 ///
 /// Gọi **sau** khi đã đọc xong mọi tệp cần đọc (nạp chương trình, module) và **trước** khi chạy
@@ -142,8 +163,10 @@ pub fn ap_dung(cho: &[ChoPhep]) -> Result<KetQua, LoiSandbox> {
 /// **ST-295 (VD-276 §3)** — như [`ap_dung`] nhưng có/không **xử lý `Execute`**. `vis run --sandbox`
 /// bật `true` **chỉ khi** có `cap[Proc]` + `--grant`; đường cũ/test giữ `false`.
 pub fn ap_dung_voi_execute(cho: &[ChoPhep], execute: bool) -> Result<KetQua, LoiSandbox> {
-    // **ST-314a (W3 C1)**: V3 xử lý `Truncate` (+`Refer`); V1 bỏ sót ⇒ lỗ hổng ghi tệp chỉ-đọc.
-    let abi = ABI::V3;
+    // **ST-395c (Sóng 84)**: đàm phán mềm ABI::V5→V3; fail-closed nếu kernel < V3.
+    let abi = chon_abi().ok_or_else(|| {
+        LoiSandbox::KhongHoTro("kernel không hỗ trợ Landlock ABI >= V3".to_string())
+    })?;
     let mut ruleset = Ruleset::default();
     // Bắt buộc: chỉ định rõ tập quyền **xử lý**; quyền không xử lý vẫn theo quyền cũ của tiến trình.
     ruleset = ruleset
