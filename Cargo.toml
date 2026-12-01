@@ -41,7 +41,8 @@ members = [
 # **ST-386a (VD-435 §1 W1)**: bump 0.6.0 → 1.0.0-rc1 cho mốc rc1; mọi crate thành viên
 # dùng `version.workspace = true` nên tự theo; `vis-host-wasm/Cargo.toml` giữ độc lập.
 # **ST-389a (VD-442 §1 / Sóng 78)**: bump 1.0.0-rc1 → 1.0.0 (GA); mọi crate thành viên tự theo.
-version = "1.0.0"
+# **ST-391a (VD-447 §3 W1 / Sóng 80)**: mở nhánh phát triển `1.1.0-dev` hậu v1.0.0 GA; mọi crate tự theo.
+version = "1.1.0-dev"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 rust-version = "1.100.0"
