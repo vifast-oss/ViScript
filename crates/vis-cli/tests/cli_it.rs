@@ -135,3 +135,6 @@ mod strict_caps_v12;
 
 #[path = "cli_it/cache_integrity_v12.rs"]
 mod cache_integrity_v12;
+
+#[path = "cli_it/v12_e2e.rs"]
+mod v12_e2e;
