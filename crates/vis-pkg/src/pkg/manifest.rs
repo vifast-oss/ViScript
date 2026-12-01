@@ -36,6 +36,7 @@ pub(crate) struct Manifest {
     pub(crate) entry: String,
     pub(crate) deps: Vec<(String, String)>,
     pub(crate) files: Vec<TepManifest>,
+    pub(crate) yanked: bool,
 }
 
 pub(crate) fn doc_manifest(duong: &Path, entry_override: Option<&str>) -> Result<Manifest, String> {
@@ -122,12 +123,18 @@ pub(crate) fn manifest_tu_gia_tri(
             deps.push((dn.to_string(), dver.to_string()));
         }
     }
+    let yanked = match lay(kv, "yanked") {
+        None => false,
+        Some(Value::Bool(b)) => *b,
+        Some(_) => return Err(format!("{nguon}: `yanked` phải là boolean")),
+    };
     Ok(Manifest {
         name,
         version,
         entry,
         deps,
         files,
+        yanked,
     })
 }
 

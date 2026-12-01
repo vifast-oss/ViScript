@@ -75,6 +75,8 @@ impl std::error::Error for LoiXungDot {}
 #[derive(Debug, Clone)]
 struct Muc {
     version: Version,
+    /// **ST-396b**: bản bị yank ⇒ resolver bỏ qua trừ khi nằm trong `uu_tien`.
+    yanked: bool,
     /// `(tên gói, ràng buộc)` — giữ **thứ tự** trong manifest rồi sắp theo tên để tất định.
     deps: Vec<(String, VersionReq)>,
 }
@@ -174,7 +176,7 @@ impl<'a> Resolver<'a> {
                     }
                 }
                 deps.sort_by(|a, b| a.0.cmp(&b.0));
-                ds.push(Muc { version, deps });
+                ds.push(Muc { version, yanked: m.yanked, deps });
             }
         }
         // Giảm dần: ứng viên **cao nhất** được thử trước ⇒ "chọn cao nhất thoả" (VD-125).
@@ -256,7 +258,13 @@ impl<'a> Resolver<'a> {
             .get(&ten)
             .map(|ds| {
                 ds.iter()
-                    .filter(|m| ds_req.iter().all(|(_, r)| r.khop(&m.version)))
+                    .filter(|m| {
+                        // **ST-396b**: bỏ qua bản bị yank trừ khi là bản ưu tiên (uu_tien).
+                        if m.yanked && self.uu_tien.get(&ten) != Some(&m.version) {
+                            return false;
+                        }
+                        ds_req.iter().all(|(_, r)| r.khop(&m.version))
+                    })
                     .cloned()
                     .collect()
             })
@@ -274,7 +282,13 @@ impl<'a> Resolver<'a> {
             let co: Vec<Version> = self
                 .chi_muc
                 .get(&ten)
-                .map(|ds| ds.iter().map(|m| m.version).rev().collect())
+                .map(|ds| {
+                    ds.iter()
+                        .filter(|m| !m.yanked || self.uu_tien.get(&ten) == Some(&m.version))
+                        .map(|m| m.version)
+                        .rev()
+                        .collect()
+                })
                 .unwrap_or_default();
             self.ghi_nho(LoiXungDot {
                 ten: ten.clone(),
@@ -773,6 +787,48 @@ mod tests {
         let cao = co.iter().rev().find(|x| req("^1").khop(x)).unwrap();
         assert_eq!(*cao, v("1.4.0"), "cao nhất thoả ^1");
         assert!(co.iter().all(|x| !req("^3").khop(x)), "^3 không có bản nào");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn yanked_ban_cao_bi_bo_qua_chon_ban_thap() {
+        let d = tam("yanked-high");
+        let reg = d.join("registry");
+        goi(&reg, "lib", "1.0.0", &[]);
+        // write 1.1.0 manifest with yanked:true
+        let dir = reg.join("lib").join("1.1.0");
+        fs::create_dir_all(dir.join("src")).unwrap();
+        let noi_dung = "# SPDX-License-Identifier: MIT OR Apache-2.0\n\npub fn f() -> int:\n    1\n";
+        fs::write(dir.join("src/main.vis"), noi_dung).unwrap();
+        let sha = super::super::bam(noi_dung);
+        let m = format!(
+            "{{\"deps\":{{}},\"entry\":\"src/main.vis\",\"files\":[{{\"path\":\"src/main.vis\",\"sha256\":\"{sha}\"}}],\"name\":\"lib\",\"version\":\"1.1.0\",\"yanked\":true}}"
+        );
+        fs::write(dir.join("manifest.json"), m).unwrap();
+        let goc = [("lib".into(), req("^1"))];
+        let g = Resolver::moi(&reg).giai(&goc).unwrap();
+        assert_eq!(g["lib"], v("1.0.0"));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn yanked_trong_uu_tien_van_duoc_giu() {
+        let d = tam("yanked-uu");
+        let reg = d.join("registry");
+        goi(&reg, "lib", "1.0.0", &[]);
+        let dir = reg.join("lib").join("1.1.0");
+        fs::create_dir_all(dir.join("src")).unwrap();
+        let noi_dung = "# SPDX-License-Identifier: MIT OR Apache-2.0\n\npub fn f() -> int:\n    1\n";
+        fs::write(dir.join("src/main.vis"), noi_dung).unwrap();
+        let sha = super::super::bam(noi_dung);
+        let m = format!(
+            "{{\"deps\":{{}},\"entry\":\"src/main.vis\",\"files\":[{{\"path\":\"src/main.vis\",\"sha256\":\"{sha}\"}}],\"name\":\"lib\",\"version\":\"1.1.0\",\"yanked\":true}}"
+        );
+        fs::write(dir.join("manifest.json"), m).unwrap();
+        let uu: BTreeMap<String, Version> = [("lib".to_string(), v("1.1.0"))].into_iter().collect();
+        let goc = [("lib".into(), req("^1"))];
+        let g = Resolver::moi(&reg).voi_uu_tien(uu).giai(&goc).unwrap();
+        assert_eq!(g["lib"], v("1.1.0"));
         let _ = fs::remove_dir_all(&d);
     }
 }
