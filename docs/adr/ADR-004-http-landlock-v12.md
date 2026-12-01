@@ -1,8 +1,10 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ADR-004 — HTTP keep-alive/gzip/TLS & Landlock `ABI::V5` cho `v1.2.0` (`#83`, `#127`)
 
-**Trạng thái**: `PROPOSED` (soạn bởi Builder `ST-392d`, Sóng 82 — chờ Agent 0 phê duyệt trước Sóng 84).
-**Căn cứ**: `VD-450` §2 (W4), `VD-449` §3 (Sóng 84–88), `docs/ROADMAP-LONG-TERM.md` §3.
-**Phạm vi**: chỉ thiết kế, không chạm mã sản phẩm/SPEC ở Sóng 82.
+**Trạng thái**: **`REWRITE REQUIRED` (`VD-451`, Agent 0, 2026-12-01 — giao `ST-393f` Sóng 82b viết lại có kiểm chứng `tệp:dòng` thật; KHÔNG triển khai trước khi A0 ký `ACCEPTED`)**.
+- **Lý do bác bản nháp 24 dòng (`8da0edf9`)**: (1) thiếu dẫn chứng `tệp:dòng` thật; (2) sai hiện trạng mã nguồn — **TLS (`rustls` + `webpki-roots`), HTTP/1.1 keep-alive pool (`connect_http`/`tra_http`) và spike HTTP/2 (`h2_async.rs`) ĐÃ CÓ SẴN** tại `crates/vis-host-native/src/net/{tls.rs,h2_async.rs,quyen.rs}` và `crates/vis-http/src/{lib.rs,request.rs,header.rs,client.rs}`; (3) phần còn thiếu thật của `#83` là **`Content-Encoding: gzip` giải nén có trần chống zip-bomb** + **async HTTP/1.1 keep-alive** (`crates/vis-http/src/async_http.rs:669` đang cứng `Connection: close`), **không** bịa cú pháp `cap[Net]` mới (`http.keep_alive`/`http.gzip`) và không thêm mã lỗi tuỳ tiện; (4) `vis-host-linux/src/sandbox.rs:146` đang cố định **`ABI::V3`** (`Truncate` + `Refer` đã có) — phần còn thiếu thật của `#127` (`SO-NO.md:215`) là **đàm phán mềm `ABI::V5` (`IOCTL_DEV`)** trên Linux ≥ 6.10, tự lùi duyên dáng về `ABI::V3` (fail-closed `< V3`) và hiển thị mức ABI trong `--sandbox-check` (`crates/vis-cli/src/cli/run.rs:110-140`).
+**Căn cứ**: `VD-451`, `VD-450` §2 (W4), `VD-449` §3 (Sóng 84–88), `docs/ROADMAP-LONG-TERM.md` §3.
+**Phạm vi**: chỉ thiết kế, không chạm mã sản phẩm/SPEC cho `v1.2.0` trước khi A0 ký `ACCEPTED`.
 
 ## 1. Bối cảnh
 
