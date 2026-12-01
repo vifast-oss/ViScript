@@ -60,7 +60,7 @@ use std::path::PathBuf;
 // (additive-only SemVer 1.x).
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29+v100-rc1-2026-11-30+v100-ga-2026-11-30+v110-dev-2026-12-01"
+    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29+v100-rc1-2026-11-30+v100-ga-2026-11-30+v110-2026-12-01"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -300,8 +300,13 @@ mod tests {
         // **ST-391a (VD-447 §3 W1 / Sóng 80, 2026-12-01)**: mở nhánh `1.1.0-dev` + nhãn
         // `v110-dev-2026-12-01` ⇒ ghim lại khoá mới; khoá 1.0.0 GA phải tự vô hiệu.
         assert_eq!(
-            k, "005a12c92fd2086f53453a2a9cf8a1a8ca75308a8011eedb72c86431ca1c7d46",
+            k, "f9a2b2b206b33d700775467fc88c33a8579ca354a63aa8c5cc590f596cd4eed1",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
+        );
+        // **ST-394a**: khoá của bản 1.1.0-dev (trước bump GA) phải KHÔNG còn trùng.
+        assert_ne!(
+            k, "005a12c92fd2086f53453a2a9cf8a1a8ca75308a8011eedb72c86431ca1c7d46",
+            "v1.1.0-dev: cache sinh trước bump 1.1.0 không được tái dùng"
         );
         // **ST-391a (VD-447 §3 W1 / Sóng 80)**: khoá của bản 1.0.0 GA (trước mở nhánh
         // `1.1.0-dev`) phải KHÔNG còn trùng — nếu trùng thì cache 1.0.0 vẫn được nạp dù
@@ -473,12 +478,17 @@ mod tests {
             "v1.0.0 GA: cache phải mang nhãn phát hành GA"
         );
         assert!(
-            PHIEN_BAN.contains("v110-dev-2026-12-01"),
-            "v1.1.0-dev: cache phải mang nhãn mở nhánh phát triển hậu GA"
+            PHIEN_BAN.contains("v110-2026-12-01"),
+            "v1.1.0: cache phải mang nhãn phát hành v1.1.0"
         );
         assert!(
-            PHIEN_BAN.starts_with("1.1.0-dev+"),
-            "PHIEN_BAN phải bắt đầu 1.1.0-dev"
+            PHIEN_BAN.starts_with("1.1.0+"),
+            "PHIEN_BAN phải bắt đầu 1.1.0"
+        );
+        // **ST-394a**: nhãn dev cũ không còn.
+        assert!(
+            !PHIEN_BAN.contains("v110-dev-2026-12-01"),
+            "v1.1.0-dev: nhãn dev phải bị thay thế"
         );
         assert_eq!(vis_bytecode::fee::WEIGHT_TABLE_VERSION, 1);
         assert_eq!(vis_bytecode::INSTRUMENTED_VERSION, 3);
