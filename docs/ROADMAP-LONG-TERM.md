@@ -50,40 +50,40 @@ flowchart LR
 
 ---
 
-### Chân trời 2 — `v1.2.0`: Mạng Production, Siết Bảo mật & Độ tin cậy Gói *(Sóng 84–88 · SemVer `1.x` Additive · **Đang mở Sóng 84 trên nhánh cách ly `track/v1.2`**, `VD-457`)*
+### Chân trời 2 — `v1.2.0`: Mạng Production, Siết Bảo mật & Độ tin cậy Gói *(Sóng 84–88 · SemVer `1.x` Additive · **Hoàn tất trọn tính năng + SPEC + SO-NO trên `track/v1.2`**, `VD-461`)*
 
-**Mục tiêu**: đưa lớp mạng, sandbox Linux và quản trị gói lên chuẩn vận hành sản xuất lâu dài, đóng thêm **6 mục VS3** (toàn phần hoặc pha additive `1.x`) mà vẫn bảo toàn 100% hành vi mặc định của `v1.0.0`. *(Nhánh `track/v1.2` cách ly hoàn toàn — CHỈ merge vào `main` sau khi tag `v1.1.0` được A0 cắt.)*
+**Mục tiêu**: đưa lớp mạng, sandbox Linux và quản trị gói lên chuẩn vận hành sản xuất lâu dài, đóng thêm **6 mục VS3 (`#43`, `#83`, `#114`, `#118`, `#120`, `#127`)** (và thu hẹp `#33` bằng `--audit-caps`) mà vẫn bảo toàn 100% hành vi mặc định của `v1.0.0`. *(Nhánh `track/v1.2` giữ sạch chờ merge vào `main` sau khi tag `v1.1.0` được A0 cắt.)*
 
 | Khối công việc | ADR | Mục tiêu kỹ thuật & Ràng buộc tương thích |
 |---|---|---|
-| **Mạng HTTP/TLS production (`#83`)** | `ADR-004` | HTTP/1.1 keep-alive pool theo phiên host (tự đóng sạch khi kết thúc phiên như `VD-241` §9); hỗ trợ `Content-Encoding: gzip` có giới hạn giải nén chống bom nén; rà soát tối ưu `rustls` (0 `unsafe`, 0 đổi chữ ký `std.net.*`, test hermetic trên loopback 3 OS). |
-| **Landlock kernel hiện đại (`#127`)** | `ADR-004` | Đàm phán mềm `ABI::V5` (`IOCTL_DEV`) trên Linux kernel ≥ 6.10, tự lùi duyên dáng về `V3`/`V4` trên kernel cũ; hiển thị rõ mức ABI trong `vis run --sandbox-check`. |
-| **Kiểm toán quyền opt-in (`#43`, `#120`, `#33` pha 1)** | `ADR-005` | Giữ mặc định `1.0` cho `vis run` thường; bổ sung cờ tường minh `--strict-caps` cho `--sandbox-check`, `--dry` (`#43`) và `vis test --strict-caps` (`#120`), kèm chế độ báo cáo vi phạm tiềm ẩn giúp người dùng chuẩn bị trước cho `v2.0.0`. |
-| **Toàn vẹn Cache & Gói (`#114`, `#118` pha cục bộ)** | `ADR-006` | Đối chiếu `source_hash` VBC1 với khoá cache khi nạp `.visc` (`#114`, nội bộ §2); thêm siêu dữ liệu tuỳ chọn `yanked` trong manifest, lệnh `vis pkg tree` / `vis pkg verify` khai thác `GoiKhoa.deps`, và kiểm chứng chữ ký tuỳ chọn bằng khoá công khai cục bộ (`#118` pha 1 — giữ `LOCK_PHIEN_BAN = 2`, 0 phụ thuộc mạng trong test). |
+| **Mạng HTTP/TLS production (`#83` — `DONE`)** | `ADR-004` | HTTP/1.1 keep-alive pool theo phiên cả sync lẫn async (`ST-397b`/`d`, tự đóng sạch khi kết thúc phiên, retry stale 1 lần); `Content-Encoding: gzip` có trần chống zip-bomb `8 MiB` trên sync H1 + async H1 + H2 (`ST-397a`, `flate2` `rust_backend`); `http_v12` 7/7 + `vis-http` 12/12 PASS `ps`+`psvn`. |
+| **Landlock kernel hiện đại (`#127` — `DONE`)** | `ADR-004` | Đàm phán mềm `[ABI::V5, ABI::V3]` (`IOCTL_DEV` + `Truncate`/`Refer`) trên Linux (`ST-395c`/`d`), báo `ABI=V<n>` ở `--sandbox-check`, đo thật `ABI=V5` trên `ps` kernel `7.0` (`landlock` 21/21 PASS). |
+| **Kiểm toán quyền opt-in (`#43`/`#120` `DONE`, `#33` pha 1)** | `ADR-005` | Giữ mặc định `1.0` cho `vis run`; `--sandbox-check`/`--dry` nhận `--strict-caps`/`--no-strict-caps`, `vis test --strict-caps`, và cờ opt-in `--audit-caps` ghi nhận thiếu quyền không chặn (`ST-395a`/`b`/`d`, `security_it` 85/85 PASS `ps`+`psvn`). |
+| **Toàn vẹn Cache & Gói (`#114`/`#118` — `DONE`)** | `ADR-006` | Đối chiếu `m.source_hash` VBC1 khi nạp cache (`ST-396a`); trường `"yanked": bool` trong manifest/resolver, lệnh ngoại tuyến `vis pkg tree [--json]` & `vis pkg verify` kiểm toàn vẹn 3 phía (`ST-396b`/`c`, giữ `LOCK_PHIEN_BAN = 2`). |
 
-**Nhịp sóng dự kiến**:
-- **Sóng 84 (`ST-395a..c` · `READY` trên `track/v1.2`, `VD-457`)**: triển khai `ADR-005` trọn bộ (`#43`, `#120`, `#33` pha 1 `--audit-caps`) + `ADR-004` `#127` (Landlock `ABI::V5` đàm phán mềm) — 0 phụ thuộc Cargo mới, kiểm chứng `ps` + `psvn`.
-- **Sóng 85**: triển khai `ADR-004` `#83` (`gzip` có trần chống bom nén + async HTTP/1.1 keep-alive) + nối engine `ADR-002` Bước 2 (`exec.rs`/`vm/worker.rs`, tách `pool.rs ≤ 700`) + soạn `ADR-006`.
-- **Sóng 86**: triển khai `ADR-006` (`#114`, `#118` pha cục bộ, `vis pkg tree`/`verify`).
-- **Sóng 87**: E2E tích hợp bảo mật/mạng/gói, đồng bộ `SPEC.md` §12 + `SO-NO.md`, soạn `ADR-007` (LSP v2 cho `v1.3.0`).
-- **Sóng 88**: Pre-Freeze 2 Pha 3-OS + security/fuzz smoke + **`R45`** → **DỪNG trình A0 cắt tag `v1.2.0`**.
+**Nhịp sóng thực tế**:
+- **Sóng 84 (`ST-395a..d` — `DONE` 4/4, `VD-459`)**: trọn `ADR-005` + `ADR-004 #127` Landlock `ABI::V5`.
+- **Sóng 85 (`ST-396a..c` — `DONE` 3/3, `VD-459`)**: trọn `ADR-006` (`#114` cache `source_hash` + `#118` `yanked`/`vis pkg tree`/`verify`).
+- **Sóng 86 (`ST-397a..d` — `DONE` 4/4, `VD-460`/`VD-461`)**: trọn `ADR-004 #83` (`gzip` zip-bomb cap + async HTTP/1.1 keep-alive) + `ADR-002` tách `worker/pool.rs = 687 ≤ 700` + dọn 2 nit Sóng 85.
+- **Sóng 87 (`ST-398a`/`b` — `DONE` 2/2, `VD-461`)**: E2E liên chuỗi `v12_e2e` 3/3 + WASI `400×2` + `csv-join-smoke 22/22` + `psvn` Windows PASS; A0 trực tiếp đồng bộ `docs/SPEC.md`, đóng 6 mục VS3 trong `agent/SO-NO.md` (`202/9`) và ký `ACCEPTED` `ADR-007`.
+- **Sóng 88** *(chờ sau tag `v1.1.0` & `mps` rảnh)*: rebase/merge `track/v1.2` vào `main` + Pre-Freeze 2 Pha 3-OS + **`R45`** → A0 cắt tag `v1.2.0`.
 
 ---
 
-### Chân trời 3 — `v1.3.0`: Trải nghiệm Lập trình viên, LSP v2 & Mở rộng Thư viện Chuẩn *(Sóng 89–93 · SemVer `1.x` Additive)*
+### Chân trời 3 — `v1.3.0`: Trải nghiệm Lập trình viên, LSP v2 & Mở rộng Thư viện Chuẩn *(Sóng 89–93 · SemVer `1.x` Additive · **Đang mở Sóng 89 trên nhánh cách ly `track/v1.3`**, `VD-461`)*
 
 **Mục tiêu**: hoàn thiện hệ công cụ cho lập trình viên sử dụng ViScript hằng ngày ở quy mô dự án nhiều module, mở rộng thư viện chuẩn theo đúng quy trình VD đích danh của `COMPATIBILITY-v1.md` §1.8.
 
 | Khối công việc | ADR | Mục tiêu kỹ thuật & Ràng buộc tương thích |
 |---|---|---|
-| **LSP v2 & Đóng gói VS Code** | `ADR-007` | Xây dựng trên `AnalysisHost` sẵn có: go-to-definition xuyên module (`use`), find-references, rename symbol an toàn, inlay type hints, quick-fix cho mã `VS04xx`/`VS03xx`; quy trình đóng gói `.vsix` tái lập + kiểm thử giao thức LSP 3 OS. |
+| **LSP v2 & Kiểm định VS Code** | `ADR-007` *(`ACCEPTED`, `VD-461`)* | Xây dựng trên `AnalysisHost` sẵn có (0 phụ thuộc mới, 0 `unsafe`): `references` tôn trọng phạm vi hàm & xuyên workspace (`ST-399a`), `rename` tôn trọng phạm vi hàm & đổi tên đa tệp (`ST-399b`), `codeAction` `quickfix` cho `use std.*` & script kiểm định ngoại tuyến `bin/vis-vscode-check` (`ST-399c`). |
 | **Mở rộng `API-STD` thuần cộng** | `ADR-008` | **Mỗi hàm được VD nêu đích danh** và cộng vào `API-STD.txt` + `StdId` (0 sửa 167 hàm nền `1.0`): `std.time` (`datetime`/`instant` đơn điệu, ISO-8601 UTC chạy cả native lẫn WASI), `std.crypto` (SHA-256, HMAC-SHA256, so sánh hằng thời gian, CSPRNG qua host — 0 `unsafe`), tiện ích định dạng/phân tích dữ liệu (`std.csv`/`std.toml` an toàn). |
 | **Công cụ `vis fmt` & `vis doc` thế hệ mới** | `ADR-009` | `vis fmt` định dạng sâu mức biểu thức/pipeline (giữ idempotent và hợp đồng exit `0`/`2` theo `COMPATIBILITY-v1.md` §2); hoàn thiện `vis doc --format md\|json` có liên kết chéo module và tự trích dẫn tài liệu `cmd`. |
 
 **Nhịp sóng dự kiến**:
-- **Sóng 89**: Mở `1.3.0-dev` + triển khai `ADR-007` (LSP v2 lõi).
+- **Sóng 89 (`ST-399a..c` · `READY` trên `track/v1.3`, `VD-461`)**: triển khai trọn `ADR-007` (LSP v2 `references`/`rename`/`quickfix` + `bin/vis-vscode-check`), kiểm chứng `ps` + `psvn` Windows.
 - **Sóng 90**: Triển khai `ADR-008` (`std.time`/`datetime`, `std.crypto`, cập nhật `API-STD.txt` + WASI parity + `vis-diff 100k lech=0`).
-- **Sóng 91**: Triển khai `ADR-009` (`vis fmt` nâng cao + `vis doc`) + `.vsix` tái lập.
+- **Sóng 91**: Triển khai `ADR-009` (`vis fmt` nâng cao + `vis doc`) + kiểm định `.vsix` tái lập.
 - **Sóng 92**: Dogfooding dự án đa module thực tế + đồng bộ `SPEC.md` + soạn hồ sơ định hướng **`v2.0.0` (VS4)** & công cụ cảnh báo di trú (`vis check --v2-compat`).
 - **Sóng 93**: Pre-Freeze 2 Pha 3-OS + **`R46`** → **DỪNG trình A0 cắt tag `v1.3.0`**.
 

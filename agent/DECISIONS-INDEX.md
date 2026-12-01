@@ -463,3 +463,4 @@
 | VD-458 | Kiểm toán từng dòng Sóng 84 (5 lỗi thật ⇒ ST-395d), ký ACCEPTED ADR-006 (#114/#118 cục bộ) & mở Sóng 85 (ST-396a..c) trên nhánh cách ly track/v1.2 (giữ main đóng băng 176926ba) — A0, 2026-12-01 | đã chốt | 6180 |
 | VD-459 | Nghiệm thu chốt Sóng 84 (ST-395a..d DONE 4/4) & Sóng 85 (ST-396a..c DONE 3/3), mở Sóng 86 (ST-397a..c: ADR-004 #83 gzip + async keep-alive + pool.rs <= 700) trên track/v1.2 — A0, 2026-12-01 | đã chốt | 6197 |
 | VD-460 | Kiểm toán từng dòng Sóng 86 (ST-397a/c DONE, bắt 4 lỗi nghiêm trọng ST-397b ⇒ ST-397d) & mở ST-398a E2E liên chuỗi v1.2.0 trên track/v1.2 — A0, 2026-12-01 | đã chốt | 6211 |
+| VD-461 | Nghiệm thu chốt 100% Track v1.2.0 (ST-397b/d + ST-398a/b DONE), đồng bộ SPEC.md & SO-NO.md (202/9), ký ACCEPTED ADR-007 & mở Sóng 89 (ST-399a..c) trên track/v1.3 — A0, 2026-12-01 | đã chốt | 6229 |

@@ -663,19 +663,26 @@ fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write), net: cap[N
   string. `(write)` chỉ cho `Dir`/`File`; `cap[Net] (write)` là `VS0412`.
 - `--grant tên=đường-dẫn` **thay root** của cap đã khai, không thêm quyền mới; tên không khai là
   lỗi dùng (exit 2). `cap[Proc]` nhận nhiều `--grant` làm allowlist lệnh.
-- `--dry` in danh sách cap (stdout) rồi thoát 0, không chạy.
+- `--dry` in danh sách cap (stderr) rồi thoát 0, không chạy.
 
 ### 6.3 Cưỡng chế
 
 - Mặc định: chỉ cưỡng chế khi chương trình khai báo `cap`; `--strict-caps` siết **mọi** truy cập
   fs/net/proc, kể cả khi không khai.
+- `--audit-caps` (`v1.2.0`, `ADR-005`, opt-in): ghi nhận ra stderr (`[audit-caps] thiếu cap[...]`)
+  mọi truy cập FS/`mkdir_all`/SQLite file-backed/Net/Proc thiếu `cap` mà **không** chặn thực thi;
+  mâu thuẫn với `--strict-caps` (exit **2**).
 - Chương trình dùng gói `use pkg.*` **mặc định siết** (VD-124); `--no-strict-caps` thoát và in
   cảnh báo stderr.
 - Vi phạm quyền ở biên host ⇒ message có dấu `[quyền]`, mã `VS0604`, exit **2**.
-- `--sandbox` áp Landlock trên Linux cho **hệ tệp**; `cap[Net]`/`cap[Proc]` vẫn cưỡng chế runtime.
-  Nền khác Linux: `--sandbox` không cưỡng chế được ⇒ exit **3**.
-- `--sandbox-check` in 3 dòng (landlock / cưỡng chế runtime / cap điều kiện) và thoát `0` (Linux có
-  Landlock), `3` (không có/nền khác), `4` (không đọc được LSM), không chạy chương trình.
+- `--sandbox` áp Landlock trên Linux cho **hệ tệp** (đàm phán mềm `[ABI::V5, ABI::V3]`, xử lý
+  `REFER`/`TRUNCATE`/`IOCTL_DEV` trên kernel ≥ 6.10, fail-closed nếu `< V3`); `cap[Net]`/`cap[Proc]`
+  vẫn cưỡng chế runtime. Nền khác Linux: `--sandbox` không cưỡng chế được ⇒ exit **3**.
+- `--sandbox-check` in 3 dòng (landlock kèm `ABI=V<n>` trên Linux / cưỡng chế runtime / cap điều
+  kiện; thêm dòng `strict-caps: bật|tắt` khi truyền tường minh `--strict-caps`/`--no-strict-caps`)
+  và thoát `0` (Linux có Landlock), `3` (không có/nền khác), `4` (không đọc được LSM), không chạy.
+- `--dry`: giữ nguyên đầu ra stderr mặc định; khi truyền tường minh `--strict-caps`/`--no-strict-caps`
+  in thêm dòng cuối `strict-caps: bật|tắt`.
 - Đường đọc, ghi và truy vấn siêu dữ liệu (`size`/`list`/`exists`/`walk`/`read_link`/`canonicalize`)
   trên Unix dùng `openat`/`openat2` + `statat`/`readlinkat` theo `fd` (`ST-295`/`ST-311b`, `#194` đóng);
   Windows chỉ kiểm theo đường dẫn (`FsGuard`), không có danh tính tệp.
@@ -684,10 +691,10 @@ fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write), net: cap[N
 
 | Nền | Cưỡng chế runtime | Kernel sandbox | Trạng thái |
 |---|---|---|---|
-| Linux (`ps`) | `FsGuard`/`NetGuard` (`openat2`/`statat`), `VS0604` | Landlock `ABI::V3` (`--sandbox`, `vis-host-linux` trong workspace; `ReadFile\|WriteFile\|Truncate` cho tệp đơn `(write)`, `#197` đóng ở `ST-315c`) | chạy thật, host suite 54/54; `vis-host-linux` 19/19 |
+| Linux (`ps`) | `FsGuard`/`NetGuard` (`openat2`/`statat`), `VS0604`, `--audit-caps` | Landlock đàm phán mềm `[ABI::V5, ABI::V3]` (`--sandbox`, `vis-host-linux` trong workspace; `IOCTL_DEV` + `Truncate`/`Refer`, `#127` đóng ở `ST-395c`/`d`) | chạy thật, `vis-host-linux` 21/21 (`ABI=V5` trên kernel `7.0`), `security_it` 85/85 |
 | Windows x86_64 | cùng mã, **chỉ theo đường dẫn** | không | **Tier 1** từ `v0.4.5`; caveat `FsGuard` |
 | macOS arm64 | cùng mã (`openat`/`statat`, `FsGuard`/`NetGuard`) | không (Darwin không có Landlock) | **Tier 1 đã công bố** từ `v0.5.0` (`ST-300m3`: 3× full + soak 4 h 1.878 vòng, host 54/54); chỉ arm64; clippy **PASS @`311d2288`**; **chưa chạy lại full gate trên `0.6.0`** (`mps` bỏ qua theo chỉ đạo, bù ở `ST-316c`) |
-| `wasm32-wasip1` | `WasiHost` preopen; từ chối net/proc/sqlite | preopen của runtime | runner thật (runtime có phạm vi); suite 28/28, `vis-wasm-sem` **390/390** (`#193` đóng với `-zstack-size=12 MiB` + `node --stack-size=4096`), `vis-wasm-conformance` **393×2** |
+| `wasm32-wasip1` | `WasiHost` preopen; từ chối net/proc/sqlite | preopen của runtime | runner thật (runtime có phạm vi); suite 28/28, `vis-wasm-sem` **390/390** (`#193` đóng với `-zstack-size=12 MiB` + `node --stack-size=4096`), `vis-wasm-conformance` **400×2** |
 | `wasm32-unknown-unknown` | — | — | **chỉ `cargo check` biên dịch chéo**, không chạy |
 
 Không được viết "macOS/Windows có Landlock" hoặc "wasm32-unknown-unknown chạy được".
@@ -801,19 +808,24 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 ### 8.2 Gói (`vis pkg`)
 
 - Mô hình **đang chạy**: registry thư mục cục bộ (mặc định `./registry`) hoặc HTTP(S); mỗi gói có
-  `manifest.json` khai `name`, `version`, `entry`, `deps`, `files[{path, sha256}]`.
+  `manifest.json` khai `name`, `version`, `entry`, `deps`, `files[{path, sha256}]` và trường tuỳ
+  chọn `"yanked": bool` (mặc định `false`, sai kiểu ⇒ lỗi; `#118`, `v1.2.0`).
 - Nội dung tệp được chuẩn hoá (bỏ BOM, CRLF→LF, đúng một LF cuối) khi ingest; hash cây theo
   `vispkg1` + danh sách `(path, sha256)` sắp theo byte.
 - `vis.lock` định dạng 2 (`LOCK_PHIEN_BAN = 2`) ghi `roots` + `version_req` hiệu lực + mọi gói đã
   cài + trường tuỳ chọn `deps` theo từng gói trong `packages[]` (ẩn khi rỗng để tương thích
   byte-for-byte với `v1.0.0` — `#119`, `v1.1.0`); `install` chỉ đọc lock + `.vis/store/<sha256>`,
-  không cần registry.
-- Resolver semver chọn **một** phiên bản cho mỗi gói, cao nhất thoả mọi ràng buộc; xung đột ⇒
+  không cần registry (giữ khả năng tái lập ngay cả với bản đã đánh dấu `yanked` trong lock).
+- Resolver semver chọn **một** phiên bản cho mỗi gói, cao nhất thoả mọi ràng buộc, bỏ qua bản
+  `"yanked": true` trừ khi đang được giữ mềm (`uu_tien`) hoặc đã khoá trong `vis.lock`; xung đột ⇒
   `VS0704`. Không phải MVS.
 - HTTP(S): tải `index.json`, chọn phiên bản, tải tarball; kiểm SHA-256 tarball và từng tệp trước khi
   ghi `.vis`; hash sai ⇒ `VS0707`. `--registry-key`/`VIS_REGISTRY_KEY` bật kiểm **Ed25519**
   (thông điệp `vispkg-sig1`); sai/thiếu ⇒ `VS0708`.
-- `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ lên định dạng 2.
+- Lệnh ngoại tuyến bổ sung (`v1.2.0`, `ADR-006`): `tree [--json]` in cây phụ thuộc từ `GoiKhoa.deps`
+  (tất định, chống vòng); `verify` đối chiếu toàn vẹn 3 phía `vis.lock` ↔ `.vis/store` ↔ `.vis/pkg`
+  (cấm symlink, kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock;
+  `migrate` nâng lock cũ lên định dạng 2.
 - **Chưa** có: `vis.toml` làm nguồn phụ thuộc, MVS, `sum.vifast.org`, proxy, tải theo đường dẫn.
 
 ### 8.3 Thư viện chuẩn (mặt API đóng băng)
@@ -831,7 +843,7 @@ các nhóm hiện có:
 | `std.json` | `encode decode encode_pretty` |
 | `std.time` | `now_ms monotonic_ms` |
 | `std.net` | `listen connect read write accept close close_listen local_addr accept_timeout connect_timeout` |
-| `std.http` | `get head get_timeout head_timeout` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên theo `VD-292`, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô) |
+| `std.http` | `get head get_timeout head_timeout` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; hỗ trợ giải nén `Content-Encoding: gzip` có trần chống zip-bomb `MAX_HTTP` trên cả sync H1, async H1 & H2 + HTTP/1.1 keep-alive pool theo phiên trên cả sync và async (`#83`, `v1.2.0`); `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên theo `VD-292`, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô) |
 | `std.sqlite` | `open open_with close execute execute_batch query query_one explain tables table_exists index_exists columns indexes index_columns primary_keys schema_sql data_version schema_version user_version application_id journal_mode database_list last_insert_rowid changes begin commit rollback in_transaction` |
 
 Method sugar (`s.f(args)` ≡ `str.f(s, args)` cho hàm nhận `str` đầu) có cho `str`, `list`, `map`;
@@ -858,14 +870,20 @@ vis doctor [--json] | vis version [--json]
 
 Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget N`,
 `--unlimited-budget`, `--dump-bytecode`, `--dump-deps`, `--dry`, `--sandbox`, `--sandbox-check`,
-`--strict-caps`, `--no-strict-caps`, `--grant tên=path`, `--no-cache`, `--sqlite-debug`.
+`--strict-caps`, `--no-strict-caps`, `--audit-caps`, `--grant tên=path`, `--no-cache`,
+`--sqlite-debug`.
 
 - `--stdin`: đọc UTF-8 từ stdin như tệp ảo `-`; không đọc/ghi cache; không đi với `--dump-*`/`--dry`.
 - `--time`: một dòng `# time: <ms> ms` (hoặc `us`) ra stderr, chỉ khi runtime đã chạy.
 - `--tap`: `TAP version 13`, `1..1`, `ok|not ok 1 - <tên> (steps=…)`.
 - `--workers`: xem §5.4; `--max-budget`: xem §5.3.
-- `--dry`: in cap rồi thoát 0; `--sandbox-check`: in 3 dòng chẩn đoán, không chạy.
-- Cache bật mặc định cho đường VM; `--no-cache` tắt; bytecode luôn qua `load_verified`.
+- `--dry`: in cap ra stderr (thêm `strict-caps: bật|tắt` khi truyền tường minh `--strict-caps`/
+  `--no-strict-caps`) rồi thoát 0; `--sandbox-check`: in 3 dòng chẩn đoán (kèm `ABI=V<n>` trên
+  Linux và dòng `strict-caps` khi truyền tường minh), không chạy.
+- `--audit-caps` (`v1.2.0`, opt-in): ghi cảnh báo thiếu `cap` ra stderr mà không chặn thực thi;
+  mâu thuẫn với `--strict-caps` (exit 2).
+- Cache bật mặc định cho đường VM; `--no-cache` tắt; bytecode luôn qua `load_verified` và đối
+  chiếu `source_hash` VBC1 với nguồn hiện hành (`#114`, `v1.2.0`), lệch ⇒ tự biên dịch lại.
 - `main(args: list[str])` nhận các đối số sau `--`. Chữ ký entry được tyck tĩnh từ một nguồn
   (`ST-321a`/`VD-306`, `crates/vis-types/src/tyck/main_sig.rs`), chỉ áp cho tệp chính: không có
   `cap` ⇒ tham số non-`cap` đầu phải `list[str]`, mỗi tham số sau phải có `default`; có `cap` ⇒
@@ -903,8 +921,8 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 ```text
 vis pkg add <tên>[@<req>] [--entry <path>] [--registry <dir|http://…|https://…>] [--registry-key <64-hex>]…
 vis pkg install | update [<tên>] [--registry …] [--registry-key …]…
-vis pkg list [--json] | remove <tên> | gc [--dry-run] [--lock <path>]… [--root <dir>]…
-vis pkg migrate
+vis pkg list [--json] | tree [--json] | verify | remove <tên>
+vis pkg gc [--dry-run] [--lock <path>]… [--root <dir>]… | migrate
 ```
 
 Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ `VS07xx` khi nạp).
@@ -914,7 +932,9 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 - `vis cache --path` in thư mục cache (`$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`).
 - `vis cache --clear` xoá tệp cache; in số tệp đã xoá ra stderr.
 - Cache khoá theo **hash closure**: nội dung tệp chính + phụ thuộc + phiên bản compiler + VBC1 +
-  bảng thẻ + chế độ; bytecode hỏng/lệch được biên dịch lại, không bao giờ chạy chưa xác minh.
+  bảng thẻ + chế độ; khi nạp luôn xác minh qua `load_verified` **và** đối chiếu trường
+  `source_hash` của VBC1 với nguồn hiện hành (`#114`, `v1.2.0`) để chặn tráo artifact `.vbc` —
+  bytecode hỏng/lệch tự biên dịch lại, không bao giờ chạy chưa xác minh.
 
 ### 9.8 `vis plugin`
 
@@ -1064,19 +1084,26 @@ Mục này **không** mô tả tính năng như đã có. Đây là các khoản
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Nếu cần dùng, phải kiểm lại mã/test
 tại HEAD và mở quyết định mới (VD-08).
 
-### 12.1 Ranh giới `v1.0` / `v1.1+`
+### 12.1 Ranh giới `v1.0` / `v1.1+` / `v1.2+`
 
-Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5, `VD-434` (Q4)
-và `VD-452`, đã **hoãn chính thức sang `v1.2+` / VS4**: toàn bộ **15 mục VS3** còn lại trong
-`agent/SO-NO.md` §5 (sau khi `v1.1.0` đóng `#119` ở `ST-392c`/`VD-452`), `ref[T]`/`weak[T]`,
-`dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`/proxy
-và phần nối engine của worker envelope P2b-4b (`ADR-002` Bước 2). Không mở lại task
-`FIX có điều kiện VS3` trên 15 mục đó khi chưa có ADR duyệt đổi API/SPEC riêng (`VD-419` §2).
-Ba hạng mục Sóng 69 (`ST-380a`: `int(x)`/`float(x)`, `ST-380b`: pattern enum có tiền tố
-`Shape.Circle(r)`, `ST-380c`: completion LSP sau `.` cho `std.str`/`list`/`map`) đã hoàn tất
-trong mốc **`v0.6.0`** (`VD-423`/`VD-434`); ba hạng mục additive **`v1.1.0`** (`#31` `vis.lock`
-parent-walk, `cmd` tự sinh `--help`/`-h`, `#119` `GoiKhoa.deps` per-package giữ `LOCK_PHIEN_BAN = 2`)
-đã hoàn tất trên nhánh `1.1.0-dev` (`VD-448`–`VD-452`).
+Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5, `VD-434` (Q4),
+`VD-452` và `VD-461`, đã **hoãn chính thức sang `v1.3+` / `v2.0.0` (VS4)**: **9 mục VS3** còn lại
+trong `agent/SO-NO.md` (`#33` đổi mặc định toàn cục, `#71`, `#72`, `#109a`, `#113`, `#115`, `#116`,
+`#143`, `#155` — sau khi `v1.1.0` đóng `#119` ở `ST-392c`/`VD-452` và `v1.2.0` đóng 6 mục `#43`,
+`#83`, `#114`, `#118`, `#120`, `#127` ở `ST-395a..398b`/`VD-461`), `ref[T]`/`weak[T]`, `dyn Trait`,
+`stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`/proxy và phần nối
+engine của worker envelope P2b-4b (`ADR-002` Bước 2). Không mở lại task `FIX có điều kiện VS3`
+trên các mục đó khi chưa có ADR duyệt đổi API/SPEC riêng (`VD-419` §2).
+Các mốc additive đã hoàn tất theo lộ trình:
+- **`v0.6.0`** (`VD-423`/`VD-434`): `int(x)`/`float(x)`, pattern enum `Shape.Circle(r)`, LSP
+  completion sau `.` cho `std.str`/`list`/`map`.
+- **`v1.1.0`** (`VD-448`–`VD-456`, `main` đóng băng `H_code = f42c6c08`): `#31` `vis.lock`
+  parent-walk, `cmd` tự sinh `--help`/`-h`, `#119` `GoiKhoa.deps` per-package (`LOCK_PHIEN_BAN = 2`).
+- **`v1.2.0`** (`VD-457`–`VD-461`, hoàn tất trên `track/v1.2`): `ADR-004` (`#83` HTTP `gzip` chống
+  zip-bomb + async HTTP/1.1 keep-alive pool, `#127` Landlock `[ABI::V5, ABI::V3]`), `ADR-005`
+  (`#43`/`#120` `--strict-caps` trên `--sandbox-check`/`--dry`/`vis test`, `#33` pha 1
+  `--audit-caps`), `ADR-006` (`#114` đối chiếu `source_hash` VBC1 khi nạp cache, `#118` `"yanked"`
+  manifest/resolver + `vis pkg tree [--json]` & `vis pkg verify`).
 
 ---
 
