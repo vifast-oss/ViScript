@@ -1,6 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-01 (`VD-456` — ĐÓNG BĂNG TUYỆT ĐỐI `H_code 1.1.0 = f42c6c08` & BAN HÀNH RUNBOOK CHI TIẾT PHA 2 ĐỢT 2A/2B). Đọc khối này, [`ACTIVE.md`](ACTIVE.md) và [`JOURNAL/huong-dan-song83-pha2.md`](JOURNAL/huong-dan-song83-pha2.md) trước.**
+> - **`H_code 1.1.0` chính thức = `f42c6c08`** (comment-only diff ở `cmd_help.rs:88`, 0 đổi logic) — **CẤM TUYỆT ĐỐI** mọi commit sửa thêm mã nguồn cho đến khi xong Sóng 83 Pha 2.
+> - **Tách Pha 2 thành 2 đợt tại [`JOURNAL/huong-dan-song83-pha2.md`](JOURNAL/huong-dan-song83-pha2.md)**: **Đợt 2A** (Bước 1–9: `ps` + WASI `400×2` + diff 100k + staging + `csv-join-smoke` 22/22 + 4 security smoke + `psvn` Windows lượt 1 + bench tuần tự `loadavg < 2,0`) **chạy NGAY không cần chờ `mps`**; **Đợt 2B** (Bước 10–13: `mps` macOS lượt 1 + `st394c-prefreeze-v110.md` + `R44` + `tag-v110.md`) chạy ngay khi `mps` rảnh → **DỪNG CỨNG trình A0 ký GO & cắt tag annotated `v1.1.0`**.
+>
+> *(Khối lịch sử `VD-455`, 2026-12-01, giữ nguyên theo `VD-142`)*
 > **TRẠNG THÁI HIỆN HÀNH — 2026-12-01 (`VD-455` — NGHIỆM THU CHỐT SÓNG 83 PHA 1 `DONE` 2/2, ĐÓNG BĂNG `H_code 1.1.0 = 9feb4d82` & MỞ ĐÈN XANH PHA 2 KHI `mps` RẢNH). Đọc khối này, [`ACTIVE.md`](ACTIVE.md) và [`docs/ROADMAP-LONG-TERM.md`](../docs/ROADMAP-LONG-TERM.md) trước.**
 > - **Nghiệm thu Pha 1 (`ST-394a` `9feb4d82` + `ST-394b` `bab7c912`) — ĐẠT 2/2**: toàn bộ workspace + 2×`Cargo.lock` (đủ 12 crate `vis-host-wasm`, 0 sót `1.1.0-dev`) + `cache::PHIEN_BAN` (`v110-2026-12-01`) + tài liệu `v1.1.0` + vá kiểm toán `cmd_help.rs`/`pkg_lock.rs`/`pool.rs` đã hoàn tất sạch (`vis --version == vis 1.1.0`, `gate --fast` PASS, `vis-diff 100k lech=0`, `clippy` PASS, `rules` OK, R8 39/40, `BLOCK_COUNT = 31`).
 > - **Đóng băng `H_code 1.1.0 = 9feb4d82` & Đèn xanh Pha 2 (`ST-394c` + `ST-394d`)**: **KHÔNG** sửa mã nguồn thêm; ngay khi `mps` rảnh, chạy tuần tự Pre-Freeze 3-OS lượt 1 + staging + WASI + bench yên tĩnh (`ST-394c`) và nộp `R44` + `tag-v110.md` (`ST-394d`) → **DỪNG CỨNG trình A0 ký GO & cắt tag annotated `v1.1.0`** (`ADR-004`/`ADR-005` đã `ACCEPTED` từ `VD-452`, sẽ mở Track `v1.2.0` ngay sau tag). Chi tiết: [`JOURNAL/quyet-dinh-a0-2026-12-01-vd455.md`](JOURNAL/quyet-dinh-a0-2026-12-01-vd455.md).
