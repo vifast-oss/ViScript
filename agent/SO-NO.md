@@ -375,7 +375,7 @@ R23 chuẩn hoá lại một dãy duy nhất theo thứ tự hợp nhất.” B�
 | 111 | yanked/registry mạng/chữ ký (`JOURNAL/st128` §8) | #118 |
 | 111 | `vish_cmd_body.rs:312` đường dẫn thư mục tạm (`JOURNAL/st131` §5) | #124 |
 | 112 | `Command::new(tên)` phân giải `PATH` lần nữa (`JOURNAL/st123-va-grant.md` §8) | #108 |
-| 112 | lock không ghi quan hệ phụ thuộc (`JOURNAL/st129-lock.md` §9) | #119 |
+| 112 | lock không ghi quan hệ phụ thuộc (`JOURNAL/st129-lock.md` §9) | #119 — **đóng ở ST-393c** (VD-450: `GoiKhoa.deps` per-package, ẩn khi rỗng, byte-identical `v1.0.0`, `LOCK_PHIEN_BAN = 2`) |
 | 113 | VM không đưa `argv` vào tham số `main` (`JOURNAL/st124-review.md` §7) | #110 |
 | 113 | `pkg update` ghim mọi gói khác (`JOURNAL/st129` §9) | **#113b → #142** (VD-149; §7.3) |
 | 114 | tyck chấp nhận `let e: cap[Dir] = json.decode(…)` (`JOURNAL/st124` §7) | #111 |
