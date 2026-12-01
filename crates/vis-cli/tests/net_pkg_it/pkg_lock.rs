@@ -488,3 +488,26 @@ fn deps_cua_goi_sai_kieu_va_req_hong_bi_tu_choi() {
     assert!(e2.contains("`deps.x`"), "{e2}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Gói **không có** `deps` (util) không ghi khoá `deps` (ẩn khi rỗng ⇒ byte-identical v1.0).
+#[test]
+fn goi_khong_co_deps_khong_ghi_khoa_deps() {
+    let d = tmp_dir("deps-goi-rong");
+    let (c, _o, e) = vis(
+        &d,
+        &[
+            "pkg",
+            "add",
+            "util@^0.1",
+            "--registry",
+            fixture().to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "stderr: {e}");
+    let lock = doc(&d.join("vis.lock"));
+    assert!(
+        !lock.contains("\"deps\""),
+        "gói 0 deps không được ghi khoá deps: {lock}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}

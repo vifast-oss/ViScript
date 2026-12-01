@@ -693,13 +693,30 @@ impl WorkerPool {
 
         // Công bố nốt kết quả cho proxy (W=1, task huỷ trước khi chạy, hoặc task đã xong
         // trước khi caller kịp chờ); `publish` là first-wins nên không ghi đè.
+        // **VD-452**: fast tasks đã publish trong worker_loop ⇒ bỏ qua ở đây để tránh double-publish.
         if let Some(board) = &self.wait_board {
-            for o in &outcomes {
+            for (i, o) in outcomes.iter().enumerate() {
+                if self
+                    .fast_slot_of
+                    .get(i)
+                    .map(|x| x.is_some())
+                    .unwrap_or(false)
+                {
+                    continue;
+                }
                 board.publish(o.id, o.result.clone());
             }
         }
         if let Some(board) = &self.outcome_board {
-            for o in &outcomes {
+            for (i, o) in outcomes.iter().enumerate() {
+                if self
+                    .fast_slot_of
+                    .get(i)
+                    .map(|x| x.is_some())
+                    .unwrap_or(false)
+                {
+                    continue;
+                }
                 board.publish(o.clone());
             }
         }
@@ -854,14 +871,15 @@ fn worker_loop(
                             value: Err("tác vụ bị huỷ".to_string()),
                             cancelled: true,
                         });
-                        // **VD-450**: publish outcome_board/wait_board đúng 1 lần (first-wins),
-                        // đồng bộ với đường general (pump có thể rút outcome trong lúc chạy).
-                        let outcome = cancelled_outcome(id);
-                        if let Some(board) = &wait_board {
-                            board.publish(id, outcome.result.clone());
-                        }
-                        if let Some(board) = &outcome_board {
-                            board.publish(outcome.clone());
+                        // **VD-452**: chỉ publish khi có board.
+                        if wait_board.is_some() || outcome_board.is_some() {
+                            let outcome = cancelled_outcome(id);
+                            if let Some(board) = &wait_board {
+                                board.publish(id, outcome.result.clone());
+                            }
+                            if let Some(board) = &outcome_board {
+                                board.publish(outcome.clone());
+                            }
                         }
                         continue;
                     }
@@ -871,19 +889,22 @@ fn worker_loop(
                         value: result.clone(),
                         cancelled,
                     });
-                    let outcome = TaskOutcome {
-                        id,
-                        result,
-                        output: String::new(),
-                        cancelled,
-                        dirty: Vec::new(),
-                        budget_used: 0,
-                    };
-                    if let Some(board) = &wait_board {
-                        board.publish(id, outcome.result.clone());
-                    }
-                    if let Some(board) = &outcome_board {
-                        board.publish(outcome.clone());
+                    // **VD-452**: chỉ cấp phát/publish khi có board (tránh cấp phát thừa khi không pump).
+                    if wait_board.is_some() || outcome_board.is_some() {
+                        let outcome = TaskOutcome {
+                            id,
+                            result,
+                            output: String::new(),
+                            cancelled,
+                            dirty: Vec::new(),
+                            budget_used: 0,
+                        };
+                        if let Some(board) = &wait_board {
+                            board.publish(id, outcome.result.clone());
+                        }
+                        if let Some(board) = &outcome_board {
+                            board.publish(outcome.clone());
+                        }
                     }
                 }
             }

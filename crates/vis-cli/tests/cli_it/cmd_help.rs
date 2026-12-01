@@ -84,10 +84,18 @@ fn help_tham_so_bat_buoc_van_in_duoc() {
 fn opt_out_cmd_khai_help_khong_tu_sinh() {
     let d = tam("optout");
     let src = "cmd baz(--help: bool = false) -> int:\n  1\n\nbaz --help\n";
-    let (c, _o, e) = chay(&d, "o", src, false);
-    // opt-out: cmd tự khai --help ⇒ không sinh; --help được xử lý như cờ thường (true) ⇒ chạy thân ⇒ in nothing, exit 0.
-    // Ở đây thân trả 1 nhưng không print ⇒ stdout rỗng, exit 0.
+    let (c, o, e) = chay(&d, "o", src, false);
+    // opt-out: cmd tự khai --help ⇒ không sinh help text; thân trả 1 (không print) ⇒ stdout "1", exit 0.
     assert_eq!(c, 0, "stderr: {e}");
+    assert_eq!(
+        o.trim(),
+        "1",
+        "stdout phải là giá trị thân (1), không phải help text: {o}"
+    );
+    assert!(
+        !o.contains("Tham số vị trí:"),
+        "không được sinh help text khi opt-out: {o}"
+    );
     let _ = std::fs::remove_dir_all(&d);
 }
 
