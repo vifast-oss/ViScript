@@ -129,3 +129,6 @@ mod where_tinh;
 mod st303_cli_dev;
 #[path = "cli_it/st388c_dogfood_e2e.rs"]
 mod st388c_dogfood_e2e;
+
+#[path = "cli_it/strict_caps_v12.rs"]
+mod strict_caps_v12;

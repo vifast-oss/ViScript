@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-395a** (Sóng 84, Track v1.2) — `--strict-caps` cho `--sandbox-check`, `--dry`, `usage vis test`.
+
+use std::path::PathBuf;
+use std::process::Command;
+
+fn tam(tag: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("vis-sc12-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    d
+}
+
+fn chay(args: &[&str]) -> (i32, String, String) {
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .args(args)
+        .output()
+        .expect("chạy");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+#[test]
+fn sandbox_check_voi_strict_caps() {
+    let d = tam("sc");
+    let f = d.join("a.vis");
+    std::fs::write(&f, "fn main():\n    print(\"x\")\n").expect("ghi");
+    let (c, o, e) = chay(&[
+        "run",
+        "--sandbox-check",
+        "--strict-caps",
+        f.to_str().unwrap(),
+    ]);
+    assert!(o.contains("cưỡng chế runtime: bật"), "stdout: {o}");
+    assert!(o.contains("strict-caps: bật"), "stdout: {o}");
+    assert!(c == 0 || c == 3, "exit: {c}, stderr: {e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn sandbox_check_voi_no_strict_caps() {
+    let d = tam("scn");
+    let f = d.join("a.vis");
+    std::fs::write(&f, "fn main():\n    print(\"x\")\n").expect("ghi");
+    let (c, o, e) = chay(&[
+        "run",
+        "--sandbox-check",
+        "--no-strict-caps",
+        f.to_str().unwrap(),
+    ]);
+    assert!(o.contains("strict-caps: tắt"), "stdout: {o}");
+    let _ = c;
+    let _ = e;
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn dry_voi_strict_caps_va_mac_dinh() {
+    let d = tam("dry");
+    let f = d.join("a.vis");
+    std::fs::write(&f, "fn main():\n    print(\"x\")\n").expect("ghi");
+    let (c, o, e) = chay(&["run", "--dry", "--strict-caps", f.to_str().unwrap()]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.is_empty(), "stdout phải rỗng: {o}");
+    assert!(e.contains("(không khai báo quyền)"), "stderr: {e}");
+    assert!(e.contains("strict-caps: bật"), "stderr: {e}");
+    let (c2, o2, e2) = chay(&["run", "--dry", f.to_str().unwrap()]);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert!(o2.is_empty(), "stdout phải rỗng: {o2}");
+    assert_eq!(e2, "(không khai báo quyền)\n", "stderr: {e2:?}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn usage_liet_ke_vis_test_strict_caps() {
+    let (c, _o, e) = chay(&[]);
+    assert_eq!(c, 2);
+    assert!(e.contains("vis test"), "stderr: {e}");
+    assert!(e.contains("[--strict-caps]"), "stderr: {e}");
+}
+
+#[test]
+fn vis_test_strict_caps_conformance_mau() {
+    let d = tam("vt");
+    let clean = d.join("clean.vis");
+    std::fs::write(&clean, "test fn ok():\n    assert true\n").expect("ghi");
+    let (c, _o, e) = chay(&["test", "--strict-caps", clean.to_str().unwrap()]);
+    assert_eq!(c, 0, "stderr: {e}");
+    let dirty = d.join("dirty.vis");
+    std::fs::write(
+        &dirty,
+        "test fn bad():\n    let s = std.fs.read_text(\"/etc/hostname\")\n    assert true\n",
+    )
+    .expect("ghi");
+    let (c2, _o2, e2) = chay(&["test", "--strict-caps", dirty.to_str().unwrap()]);
+    assert_ne!(c2, 0, "stderr: {e2}");
+    let _ = std::fs::remove_dir_all(&d);
+}

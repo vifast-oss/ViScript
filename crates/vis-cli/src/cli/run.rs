@@ -135,12 +135,20 @@ pub(crate) fn probe_landlock() -> (String, u8) {
 }
 
 /// `vis run --sandbox-check`: in **stdout** 3 dòng chẩn đoán, exit theo probe, **không** chạy.
-pub(crate) fn in_sandbox_check(caps: &[quyen::CapKhai]) -> ExitCode {
+pub(crate) fn in_sandbox_check(
+    caps: &[quyen::CapKhai],
+    strict_caps: bool,
+    no_strict_caps: bool,
+) -> ExitCode {
     let (dong_landlock, ma) = probe_landlock();
     println!("{dong_landlock}");
     println!(
         "cưỡng chế runtime: {}",
-        if caps.is_empty() { "tắt" } else { "bật" }
+        if caps.is_empty() && !strict_caps {
+            "tắt"
+        } else {
+            "bật"
+        }
     );
     let mut dk: Vec<&str> = Vec::new();
     if caps.iter().any(|c| c.kind == "Dir" || c.kind == "File") {
@@ -157,6 +165,9 @@ pub(crate) fn in_sandbox_check(caps: &[quyen::CapKhai]) -> ExitCode {
             dk.join(",")
         }
     );
+    if strict_caps || no_strict_caps {
+        println!("strict-caps: {}", if strict_caps { "bật" } else { "tắt" });
+    }
     ExitCode::from(ma)
 }
 
@@ -164,11 +175,20 @@ pub(crate) fn in_sandbox_check(caps: &[quyen::CapKhai]) -> ExitCode {
 ///
 /// Định dạng cố định (stdout **rỗng**; danh sách ra **stderr** như `--dump-deps`):
 /// `tên: cap[Loại] đường-dẫn (write)`. Không có quyền ⇒ `(không khai báo quyền)`.
-pub(crate) fn run_dry(tep: &str, text: &str, mode: Mode) -> ExitCode {
+pub(crate) fn run_dry(
+    tep: &str,
+    text: &str,
+    mode: Mode,
+    strict_caps: bool,
+    no_strict_caps: bool,
+) -> ExitCode {
     let caps = quyen::ds_cap(text, mode);
     let _ = tep;
     if caps.is_empty() {
         eprintln!("(không khai báo quyền)");
+        if strict_caps || no_strict_caps {
+            eprintln!("strict-caps: {}", if strict_caps { "bật" } else { "tắt" });
+        }
         return ExitCode::SUCCESS;
     }
     for c in &caps {
@@ -178,6 +198,9 @@ pub(crate) fn run_dry(tep: &str, text: &str, mode: Mode) -> ExitCode {
         } else {
             eprintln!("{}: cap[{}] {}{quyen}", c.name, c.kind, c.path);
         }
+    }
+    if strict_caps || no_strict_caps {
+        eprintln!("strict-caps: {}", if strict_caps { "bật" } else { "tắt" });
     }
     ExitCode::SUCCESS
 }

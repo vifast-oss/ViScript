@@ -251,14 +251,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             return ma;
         }
         let caps = quyen::ds_cap(&text, che_do);
-        return in_sandbox_check(&caps);
+        return in_sandbox_check(&caps, strict_caps, no_strict_caps);
     }
     // **ST-72 (VD-106 (2))**: `--dry` — chỉ in quyền từ CST của `main`, exit 0, **không** chạy.
     if dry {
         if let Some(ma) = kiem_cu_phap_probe(&tep, &text, che_do) {
             return ma;
         }
-        return run_dry(&tep, &text, che_do);
+        return run_dry(&tep, &text, che_do, strict_caps, no_strict_caps);
     }
     // **ST-72b (VD-103/VD-106)**: quyền theo `cap` của `main` + `--grant`.
     // **ST-130 (VD-124)**: khối `quyen::tao` **dời xuống sau** `modules::load_with` — chế độ siết mặc
