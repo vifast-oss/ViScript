@@ -122,7 +122,37 @@ pub struct Khoa {
     pub phien_ban: u16,
     /// Ràng buộc **gốc** người dùng đòi (`pkg add`), đã chuẩn hoá — chỉ có ở định dạng 2.
     pub roots: BTreeMap<String, String>,
+    /// **ST-392a / ADR-003-B (`#119`)**: cạnh phụ thuộc `name → req` giữa các gói, đã chuẩn hoá
+    /// bằng **cùng bộ** với `roots`. Trường tuỳ chọn, nằm trong định dạng `2` (`LOCK_PHIEN_BAN`
+    /// giữ nguyên); vắng ⇒ map rỗng. `vis 1.0.0` bỏ qua khoá lạ này nên đọc lock mới vẫn y hệt.
+    pub deps: BTreeMap<String, String>,
     pub goi: Vec<GoiKhoa>,
+}
+
+/// Đọc một map `tên → ràng buộc` (`roots` hoặc `deps`) từ JSON lock bằng **cùng** bộ chuẩn hoá.
+/// Khoá vắng ⇒ map rỗng (tương thích ngược); sai kiểu / req hỏng ⇒ lỗi rõ, không đổi mã cũ.
+fn doc_map_req(kv: &[(Value, Value)], field: &str) -> Result<BTreeMap<String, String>, String> {
+    let mut out = BTreeMap::new();
+    if let Some(rv) = lay(kv, field) {
+        let Value::Map(rm) = rv else {
+            return Err(format!("`vis.lock` hỏng: `{field}` phải là object"));
+        };
+        for (k, v) in rm.iter() {
+            let Some(ten) = chuoi(k) else {
+                return Err(format!(
+                    "`vis.lock` hỏng: tên trong `{field}` phải là chuỗi"
+                ));
+            };
+            let Some(req) = chuoi(v) else {
+                return Err(format!("`vis.lock` hỏng: `{field}.{ten}` phải là chuỗi"));
+            };
+            let chuan = VersionReq::parse(req)
+                .map_err(|e| format!("`vis.lock` hỏng: `{field}.{ten}`: {e}"))?
+                .chuan_hoa();
+            out.insert(ten.to_string(), chuan);
+        }
+    }
+    Ok(out)
 }
 
 impl Khoa {
@@ -155,6 +185,7 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
             return Ok(Khoa {
                 phien_ban: LOCK_PHIEN_BAN,
                 roots: BTreeMap::new(),
+                deps: BTreeMap::new(),
                 goi: Vec::new(),
             })
         }
@@ -176,24 +207,10 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
         }
     };
     // **ST-129**: `roots` chỉ có ở định dạng 2; vắng ⇒ map rỗng (không phải lỗi).
-    let mut roots: BTreeMap<String, String> = BTreeMap::new();
-    if let Some(rv) = lay(kv, "roots") {
-        let Value::Map(rm) = rv else {
-            return Err("`vis.lock` hỏng: `roots` phải là object".to_string());
-        };
-        for (k, v) in rm.iter() {
-            let Some(ten) = chuoi(k) else {
-                return Err("`vis.lock` hỏng: tên trong `roots` phải là chuỗi".to_string());
-            };
-            let Some(req) = chuoi(v) else {
-                return Err(format!("`vis.lock` hỏng: `roots.{ten}` phải là chuỗi"));
-            };
-            let chuan = VersionReq::parse(req)
-                .map_err(|e| format!("`vis.lock` hỏng: `roots.{ten}`: {e}"))?
-                .chuan_hoa();
-            roots.insert(ten.to_string(), chuan);
-        }
-    }
+    let roots = doc_map_req(kv, "roots")?;
+    // **ST-392a / ADR-003-B (`#119`)**: `deps` — cạnh phụ thuộc giữa các gói. Cùng bộ chuẩn hoá
+    // với `roots`, vắng ⇒ rỗng. Không nằm trong `can_migrate`/`nang_cap_lock` (giữ `LOCK=2`).
+    let deps = doc_map_req(kv, "deps")?;
     let Some(Value::List(ps)) = lay(kv, "packages") else {
         return Err("`vis.lock` hỏng: thiếu `packages`".to_string());
     };
@@ -263,6 +280,7 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
     Ok(Khoa {
         phien_ban,
         roots,
+        deps,
         goi: out,
     })
 }
