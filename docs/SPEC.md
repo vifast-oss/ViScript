@@ -1049,7 +1049,7 @@ Mục này **không** mô tả tính năng như đã có. Đây là các khoản
 | `std.text`, `std.coll`, `std.stream`, `std.proc`, `std.fmt`, `std.crypto`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi, không phải module |
 | `std.fs`/`std.path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh |
 | `vis.toml`, MVS, `sum.vifast.org`, proxy | Chưa có | `vis pkg` dùng `vis.lock` + registry hiện tại (§8.2) |
-| `cmd` tự sinh `--help` | Chưa có | `cmd` vẫn là hàm + cờ; không có help tự động |
+| `cmd` tự sinh `--help` | Đã có (`ST-392b`, `VD-449`/`VD-450`) | `cmdsig::help_text` + seam `ha_stage` ⇒ `HExpr::Lit(Str(...))`, parity interp/VM/WASI, exit 0; opt-out nếu cmd tự khai `--help`/`-h` |
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi `std.*` |
 | `if let v = x` irrefutable | Được chấp nhận (không báo lỗi) | Khác thiết kế “phải là pattern” |
 | `let xs = []`/`let m = {}` | Được chấp nhận với `{error}` | Không bắt buộc chú thích kiểu như thiết kế |
@@ -1065,7 +1065,7 @@ tại HEAD và mở quyết định mới (VD-08).
 ### 12.1 Ranh giới `v1.0` / `v1.1+`
 
 Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5 và `VD-434`
-(Q4), đã **hoãn chính thức sang `v1.1+` / VS4**: toàn bộ **16 mục VS3** trong `agent/SO-NO.md` §5,
+(Q4), đã **hoãn chính thức sang `v1.1+` / VS4**: toàn bộ **15 mục VS3** còn lại trong `agent/SO-NO.md` §5 (đóng `#119` ở `ST-393c`/`VD-451`),
 `ref[T]`/`weak[T]`, `dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`,
 `vis.toml`/MVS/`sum.vifast.org`/proxy, `vis.lock` parent-walk (`#31`) và thiết kế lại envelope
 worker P2b-4b (`ST-379c`). Không mở lại task `FIX có điều kiện VS3` trên 16 mục đó khi chưa có
