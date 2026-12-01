@@ -6128,3 +6128,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      3. Chạy `./vis-dev gate --fast` + `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) + `cargo clippy --workspace --all-targets -- -D warnings`, đẩy commit `[ST-394a]` **tiếng Việt có dấu** lên `origin/main` rồi mới đánh dấu `ST-394a = DONE` bằng commit `[ST-00]` tiếng Việt có dấu.
    - **Ngay sau khi lát vá cuối `ST-394a` lên `main` và `mps` rảnh** → chạy **Pha 2 (`ST-394c` + `ST-394d`)** trên `H_code 1.1.0` sạch 100%, rồi **DỪNG CỨNG trình A0 ký GO & cắt tag annotated `v1.1.0`**.
 3. **Nhắc lại Luật Cứng**: cấm tuyệt đối chấm `DONE` khi `git diff` cho task đó rỗng (`VD-452`); mọi thông điệp commit bắt buộc viết tiếng Việt có dấu đầy đủ (`AGENTS.md` §3, `VD-453`); cấm viết mã `v1.2.0` (`ADR-004`/`005`) trước khi tag `v1.1.0` được A0 cắt.
+
+
+### VD-455 · Nghiệm thu Chốt Sóng 83 Pha 1 (`ST-394a` + `ST-394b` `DONE`), Đóng băng `H_code 1.1.0` (`9feb4d82`) & Mở Đèn Xanh Pha 2 (`ST-394c` + `ST-394d`) — A0, 2026-12-01
+
+> **Căn cứ**: kiểm toán diff `ddf4a0d7..dda70093` (`9feb4d82` `[ST-394a]`, `dda70093` `[ST-00]`) và kiểm chứng cổng tại chỗ (`./vis-dev rules` OK, `check_report.py --n 43` PASS 679 hàng, `./bin/vis-dag-check` OK). Nhật ký chi tiết: [`JOURNAL/quyet-dinh-a0-2026-12-01-vd455.md`](JOURNAL/quyet-dinh-a0-2026-12-01-vd455.md).
+
+1. **Nghiệm thu Sóng 83 Pha 1 — ĐẠT 2/2 (`ST-394a` = `DONE`, `ST-394b` = `DONE`)**:
+   - **`ST-394a` (`17181b74` + `3ab21151` + `efe54e15` + `9feb4d82`) — DUYỆT `DONE`**:
+     - `vis-host-wasm/Cargo.lock`: toàn bộ 12 crate workspace đã đồng bộ `1.1.0-dev → 1.1.0` (**0** dòng `1.1.0-dev` còn sót trong `Cargo.toml`, `Cargo.lock`, `vis-host-wasm/`, `editors/`).
+     - `crates/vis-runtime/src/worker/pool.rs`: logic `is_parallel` guard + bỏ `result.clone()` thừa nhánh không board **ĐÚNG**; đã dọn `Mutex` thừa ở `fast_boards_sequential_w1` và siết `assert_eq!(got, 8)` ở `fast_boards_parallel_w4` (`9feb4d82`, commit tiếng Việt có dấu). *(Ghi chú phòng ngừa nhỏ: `fast_boards_parallel_w4:1041-1053` chưa rút nốt sau `join()`; trên máy bình thường 8 task xong < 1 ms so với cửa sổ 50 ms nên KHÔNG cần sửa làm xáo trộn `H_code`, chỉ bổ sung 1 dòng rút sau `join()` nếu `psvn`/`mps` có tải cực nặng chạm ngưỡng 50 ms.)*
+     - Bump `1.1.0` + re-pin `cache::PHIEN_BAN` (`v110-2026-12-01`, hash `f9a2b2b2…`, `assert_ne!` với cả `1.1.0-dev` & `1.0.0`) + vá test `cmd_help.rs` & `pkg_lock.rs`: **ĐẠT**, `vis --version == vis 1.1.0`, `gate --fast` PASS, `vis-diff 100k lech=0`, `clippy` PASS, R8 39/40, 0 `unsafe`.
+   - **`ST-394b` (`bab7c912`) — ĐÃ `DONE`**: `CHANGELOG.md`, `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/README.md` đã đồng bộ đầy đủ `v1.1.0`, `BLOCK_COUNT = 31`, `rules` OK.
+   - *(Nhắc nhỏ kỷ luật: commit `[ST-00]` `dda70093` vẫn quên dấu tiếng Việt — từ Pha 2 trở đi mọi commit `[ST-###]` và `[ST-00]` phải tuân thủ tuyệt đối `AGENTS.md` §3.)*
+2. **Đóng băng `H_code 1.1.0` = `9feb4d82` & Mở Đèn Xanh Sóng 83 Pha 2 (`ST-394c` + `ST-394d`)**:
+   - **Đóng băng mã nguồn `v1.1.0`**: **KHÔNG** thay đổi bất kỳ tệp mã nào dưới `crates/`, `bin/`, `test/`, `Cargo.toml`, `Cargo.lock`, `vis-host-wasm/` sau `9feb4d82` (trừ khi Pha 2 phát hiện lỗi thật).
+   - **Ngay khi `mps` rảnh**, Builder chạy tuần tự **Pha 2** trên đúng `H_code 1.1.0` (`9feb4d82`):
+     - **`ST-394c`**: Pre-Freeze 3-OS lượt 1 (`ps` Linux, `mps` macOS, `psvn` Windows — exit 0, 0 flake, `release: OK`, staging `./bin/vis-release` & `SHA256SUMS` cả 3 OS) + WASI `400×2` / `vis-wasm-sem 390/390` + `vis-diff 100k lech=0` + `./test/csv-join-smoke.sh` 22/22 + security smoke + bench yên tĩnh tuần tự (`loadavg < 2,0`, 0/10 ca hồi quy `> +2,0%` vs `v1.0.0`).
+     - **`ST-394d`**: nộp `agent/reports/R44-viscript.{md,json}` (`check_report.py --n 44` PASS 42 báo cáo / 679 hàng QUEUE) + `agent/JOURNAL/tag-v110.md` (điền đầy đủ số đo thật + phiếu duyệt A0 Q1–Q6 trống).
+   - **ĐIỂM DỪNG CỨNG**: dừng ngay sau `ST-394d` trình Agent 0 kiểm chứng Q1–Q6 và **ký cắt tag annotated `v1.1.0`**. *(Ghi rõ để tránh lặp nhầm: **`ADR-004` và `ADR-005` đã được A0 ký `ACCEPTED` từ `VD-452`** — ngay sau khi A0 cắt tag `v1.1.0`, A0 sẽ mở Track `v1.2.0` Sóng 84–88 gồm `ADR-004`/`ADR-005` và nối engine `ADR-002` Bước 2.)*

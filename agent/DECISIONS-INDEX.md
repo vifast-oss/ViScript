@@ -457,3 +457,4 @@
 | VD-452 | Kiểm toán logic toàn diện Sóng 81–82b (894864c2), A0 chốt SPEC/SO-NO & biên soạn ACCEPTED ADR-004/005 (cho v1.2.0 sau tag v1.1.0), dời nối engine ADR-002 sang v1.2.0 & mở Sóng 83 (ST-394a..d) Pre-Freeze 2 Pha v1.1.0 — A0, 2026-12-01 | đã chốt | 6058 |
 | VD-453 | Kiểm toán 17181b74 (ST-394a bán phần), yêu cầu vá lỗi hồi quy pool.rs (Sequential W=1 + clone thừa + 2 board tests), uỷ quyền rõ trọn Pha 1 v1.1.0 (ST-394a+b) cho Builder & ban hành luật commit tiếng Việt có dấu — A0, 2026-12-01 | đã chốt | 6088 |
 | VD-454 | Kiểm toán Sóng 83 Pha 1 (3ab21151..9d283515), A0 trực tiếp hoàn tất ST-394b (bab7c912) & yêu cầu khép 2 điểm nhỏ cuối ST-394a (vis-host-wasm/Cargo.lock + fast_boards_parallel_w4) trước Pha 2 — A0, 2026-12-01 | đã chốt | 6112 |
+| VD-455 | Nghiệm thu chốt Sóng 83 Pha 1 (ST-394a+b DONE 2/2), đóng băng H_code 1.1.0 = 9feb4d82 & mở đèn xanh Pha 2 (ST-394c+d) khi mps rảnh — A0, 2026-12-01 | đã chốt | 6133 |
