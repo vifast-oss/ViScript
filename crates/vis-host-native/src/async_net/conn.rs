@@ -40,6 +40,7 @@ impl AsyncNet {
             h2_idle: HashMap::new(),
             #[cfg(feature = "async-h2")]
             next_h2: 0,
+            http1_idle: HashMap::new(),
             poll,
             events: Events::with_capacity(128),
             waker,

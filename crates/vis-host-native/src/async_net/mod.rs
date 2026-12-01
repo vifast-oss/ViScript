@@ -107,6 +107,8 @@ pub struct AsyncNet {
     /// Thời điểm phiên h2 rảnh (0 user); tái dùng nếu < 15 s như sync pool.
     #[cfg(feature = "async-h2")]
     h2_idle: HashMap<String, Instant>,
+    /// **ST-397b** pool HTTP/1.1 keep-alive theo phiên.
+    http1_idle: HashMap<(bool, String), Vec<(Instant, String)>>,
     #[cfg(feature = "async-h2")]
     next_h2: u32,
     poll: Poll,
@@ -562,6 +564,63 @@ impl FrameReactorBackend for AsyncNet {
             }
         }
         Ok(out)
+    }
+
+    fn http1_pool_ho_tro(&self) -> bool { true }
+
+    fn http1_pool_lay(&mut self, tls: bool, dia_chi: &str) -> Option<String> {
+        let key = (tls, dia_chi.to_string());
+        let bucket = self.http1_idle.get_mut(&key)?;
+        // dọn mục quá 15s
+        let now = Instant::now();
+        bucket.retain(|(t, h)| now.duration_since(*t) < Duration::from_secs(15) && if tls { #[cfg(feature = "tls")] { self.tls.contains_key(h) } #[cfg(not(feature = "tls"))] { false } } else { self.streams.contains_key(h) });
+        bucket.pop().map(|(_, h)| h)
+    }
+
+    fn http1_pool_tra(&mut self, tls: bool, dia_chi: &str, handle: &str) -> bool {
+        if !handle.starts_with('C') {
+            return false;
+        }
+        let exists = if tls {
+            #[cfg(feature = "tls")]
+            { self.tls.contains_key(handle) }
+            #[cfg(not(feature = "tls"))]
+            { false }
+        } else {
+            self.streams.contains_key(handle)
+        };
+        if !exists {
+            return false;
+        }
+        // deregister tokens
+        let keys: Vec<u64> = self
+            .tokens
+            .iter()
+            .filter(|(_, k)| k.as_str() == handle)
+            .map(|(t, _)| *t)
+            .collect();
+        for t in keys {
+            let _ = <Self as FrameReactorBackend>::deregister(self, t, handle, ReactorOp::Read);
+        }
+        self.writes.retain(|_, w| w.tay != handle);
+        // bo_sach_nguon
+        self.xoa_so_tay(handle);
+        // keep handle in streams/tls; store in idle
+        let key = (tls, dia_chi.to_string());
+        let bucket = self.http1_idle.entry(key).or_default();
+        if bucket.len() >= 4 {
+            // close oldest
+            if let Some((_, old)) = bucket.first().cloned() {
+                bucket.remove(0);
+                // close old handle
+                self.streams.remove(&old);
+                self.listeners.remove(&old);
+                #[cfg(feature = "tls")]
+                self.tls.remove(&old);
+            }
+        }
+        bucket.push((Instant::now(), handle.to_string()));
+        true
     }
 
     fn close(&mut self, handle: &str) -> Result<(), String> {

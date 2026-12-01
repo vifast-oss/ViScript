@@ -125,6 +125,12 @@ pub trait FrameReactorBackend {
     /// frame `frame_id` (`H2Async::dong()` + `RST_STREAM` cho h2, đóng socket cho h1).
     /// Backend mặc định no-op để adapter scripted/test cũ không phải sửa.
     fn cancel_task_handles(&mut self, _frame_id: u32) {}
+    /// **ST-397b (ADR-004 #83)** — backend có hỗ trợ pool HTTP/1.1 keep-alive theo phiên?
+    fn http1_pool_ho_tro(&self) -> bool { false }
+    /// **ST-397b (ADR-004 #83)** — lấy handle idle từ pool; `None` nếu không có.
+    fn http1_pool_lay(&mut self, _tls: bool, _dia_chi: &str) -> Option<String> { None }
+    /// **ST-397b (ADR-004 #83)** — trả handle về pool; `true` nếu chấp nhận.
+    fn http1_pool_tra(&mut self, _tls: bool, _dia_chi: &str, _handle: &str) -> bool { false }
 }
 
 impl std::fmt::Debug for dyn FrameReactorBackend {
