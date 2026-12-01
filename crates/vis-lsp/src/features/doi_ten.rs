@@ -51,7 +51,7 @@ fn sua_tep(
         let ok = if let Some(fs) = fn_span {
             fs.start <= t.span.start && t.span.end <= fs.end
         } else if let Some(h) = hir {
-            !super::dinh_nghia::bi_che_khuat_cuc_bo(h, ten_cu, t.span)
+            !super::dinh_nghia::bi_che_khuat_cuc_bo(h, text, ten_cu, t.span)
         } else {
             true
         };
@@ -96,7 +96,7 @@ pub fn tra_loi_rename_ws(
     if ten_cu == ten_moi {
         return phan_hoi(id, Value::none());
     }
-    let pham_vi = super::dinh_nghia::pham_vi_cuc_bo(&kq.hir, ten_cu, byte);
+    let pham_vi = super::dinh_nghia::pham_vi_cuc_bo(&kq.hir, &kq.text, ten_cu, byte);
     let mut changes: BTreeMap<String, Vec<Value>> = BTreeMap::new();
 
     let edits_hien_tai = sua_tep(&kq.text, ten_cu, ten_moi, mode, pham_vi, Some(&kq.hir));

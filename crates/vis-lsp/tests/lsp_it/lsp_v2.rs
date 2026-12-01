@@ -372,7 +372,7 @@ fn rename_ky_hieu_cap_tep_da_tep_workspace() {
 fn code_action_quickfix_them_use_std_fs() {
     let d = tmp("ca-fs");
     let f = d.join("a.vis");
-    let text = "fn main():\n    fs.read(\"x\")\n";
+    let text = "# SPDX-License-Identifier: MIT OR Apache-2.0\nfn main():\n    fs.read(\"x\")\n";
     std::fs::write(&f, text).unwrap();
     let uri = uri_file(&f);
     let root_uri = uri_file(&d);
@@ -401,15 +401,26 @@ fn code_action_quickfix_them_use_std_fs() {
         body.contains("\"kind\":\"quickfix\""),
         "thiếu quickfix: {body}"
     );
-    assert!(body.contains("use std.fs"), "thiếu use std.fs: {body}");
+    assert!(
+        body.contains("\"newText\":\"use std.fs\\n\""),
+        "thiếu chèn đúng dòng: {body}"
+    );
+    assert!(
+        body.contains("\"start\":{\"line\":1,\"character\":0}"),
+        "sai start: {body}"
+    );
+    assert!(
+        body.contains("\"end\":{\"line\":1,\"character\":0}"),
+        "sai end: {body}"
+    );
 }
 
 #[test]
 fn code_action_ton_trong_context_only() {
     let d = tmp("ca-only");
     let f = d.join("a.vis");
-    // has formatting issue (extra spaces) and missing std.fs
-    let text = "fn main():  \n    fs.read(\"x\")  \n";
+    // has formatting issue (\t indent) and missing std.fs
+    let text = "fn main():\n\tfs.read(\"x\")\n";
     std::fs::write(&f, text).unwrap();
     let uri = uri_file(&f);
     let root_uri = uri_file(&d);
@@ -463,8 +474,159 @@ fn code_action_ton_trong_context_only() {
     assert_eq!(code, 0, "stderr: {err}");
     let body = frame_id(&out, 2);
     assert!(
+        body.contains("source.fixAll"),
+        "thiếu source.fixAll khi only=source.fixAll: {body}"
+    );
+    assert!(
         !body.contains("\"quickfix\""),
         "lọc only fixAll thất bại: {body}"
     );
-    // fixAll may or may not be present depending on formatting; just ensure no quickfix
+}
+
+#[test]
+fn code_action_quickfix_tep_chua_luu_virtual_uri() {
+    let root_uri = "file:///tmp/vis-lsp-v2-virtual-root";
+    let uri = "file:///khong-ton-tai-st399d.vis";
+    let text = "fn main():\n    fs.read(\"x\")\n";
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(uri, text)),
+        khung(&code_action_req(2, uri, None)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(
+        body.contains("\"kind\":\"quickfix\""),
+        "thiếu quickfix: {body}"
+    );
+    assert!(
+        body.contains("\"newText\":\"use std.fs\\n\""),
+        "thiếu chèn use std.fs: {body}"
+    );
+}
+
+#[test]
+fn references_bo_qua_chuoi_va_chu_thich() {
+    let d = tmp("refs-skip");
+    let f = d.join("a.vis");
+    let text = "pub fn cong() -> int:\n    tra 1\n\nfn main():\n    # cong\n    print(\"cong\")\n    print(cong())\n";
+    std::fs::write(&f, text).unwrap();
+    let uri = uri_file(&f);
+    let root_uri = uri_file(&d);
+    // cursor on cong declaration (line 0, char 7)
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&uri, text)),
+        khung(&refs_req(2, &uri, 0, 7)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    // should include decl line 0 and call line 6, not comment line 4, not string line 5
+    assert!(body.contains("\"line\":0"), "thiếu khai báo: {body}");
+    assert!(body.contains("\"line\":6"), "thiếu lời gọi: {body}");
+    assert!(!body.contains("\"line\":4"), "lẫn chú thích: {body}");
+    assert!(!body.contains("\"line\":5"), "lẫn chuỗi: {body}");
+}
+
+#[test]
+fn references_va_rename_ten_ham_trung_tham_so() {
+    let d = tmp("refs-fnparam");
+    let util = d.join("util.vis");
+    let main = d.join("main.vis");
+    std::fs::write(&util, "pub fn dem(dem: int) -> int:\n    dem\n").unwrap();
+    std::fs::write(&main, "use ./util\n\nfn main():\n    print(dem(1))\n").unwrap();
+    let util_uri = uri_file(&util);
+    let main_uri = uri_file(&main);
+    let root_uri = uri_file(&d);
+    let util_text = std::fs::read_to_string(&util).unwrap();
+    // references on function name dem (line 0, char 7)
+    let vao_ref = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&util_uri, &util_text)),
+        khung(&refs_req(2, &util_uri, 0, 7)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao_ref);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(body.contains(&util_uri), "thiếu util: {body}");
+    assert!(body.contains(&main_uri), "thiếu main: {body}");
+    // should not include param use in body (line 1) - only decl line 0 and main call line 3
+    assert!(body.contains("\"line\":0"), "thiếu khai báo: {body}");
+    assert!(
+        !body.contains("\"line\":1"),
+        "chạm tham số thân hàm: {body}"
+    );
+
+    // rename function name dem -> dem2
+    let vao_ren = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&util_uri, &util_text)),
+        khung(&rename_req(2, &util_uri, 0, 7, "dem2")),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao_ren);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(body.contains(&util_uri), "thiếu util: {body}");
+    assert!(body.contains(&main_uri), "thiếu main: {body}");
+    assert!(
+        body.contains("\"newText\":\"dem2\""),
+        "thiếu newText: {body}"
+    );
+    // must not rename param/body usage on line 1
+    assert!(
+        !body.contains("\"line\":1"),
+        "chạm tham số/thân hàm: {body}"
+    );
 }
