@@ -178,6 +178,9 @@ impl<'a> Lowerer<'a> {
             if !opt_out {
                 let mut seen_ddash = false;
                 let mut co_help = false;
+                // **VD-450**: chỉ quét **con trực tiếp** (token + CmdWord cờ), **không** đệ quy vào
+                // `CmdGroup`/`CmdClosure` (tránh bắt nhầm `echo (foo --help)` hay `where (x => x == "-h")`),
+                // và dừng ở `--` (kết thúc cờ).
                 fn thu_thap_token<'a>(node: &'a Node, toks: &'a [Token], out: &mut Vec<&'a Token>) {
                     for e in &node.elems {
                         match e {
@@ -186,7 +189,13 @@ impl<'a> Lowerer<'a> {
                                     out.push(t);
                                 }
                             }
-                            Elem::Node(n) => thu_thap_token(n, toks, out),
+                            Elem::Node(n) if n.kind == NodeKind::CmdWord => {
+                                for t in n.tokens(toks) {
+                                    out.push(t);
+                                }
+                            }
+                            // CmdGroup / CmdClosure / giá trị cờ: bỏ qua (không quét).
+                            Elem::Node(_) => {}
                         }
                     }
                 }

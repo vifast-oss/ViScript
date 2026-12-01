@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{mpsc, Arc};
+use std::sync::{mpsc, Arc, OnceLock};
 
 use crate::rt::fee::{BudgetSnapshot, SharedBudget};
 
@@ -57,7 +57,16 @@ pub struct PoolResult {
 #[derive(Clone)]
 pub struct TaskHandle {
     id: TaskId,
-    cancel: Arc<AtomicBool>,
+    cancel: CancelRef,
+}
+
+#[derive(Clone)]
+enum CancelRef {
+    Single(Arc<AtomicBool>),
+    Chunk {
+        chunk: Arc<[AtomicBool]>,
+        index: usize,
+    },
 }
 
 impl TaskHandle {
@@ -66,11 +75,18 @@ impl TaskHandle {
     }
 
     pub fn cancel(&self) {
-        self.cancel.store(true, Ordering::Release);
+        self.cancel_flag().store(true, Ordering::Release);
     }
 
     pub fn is_cancelled(&self) -> bool {
-        self.cancel.load(Ordering::Acquire)
+        self.cancel_flag().load(Ordering::Acquire)
+    }
+
+    fn cancel_flag(&self) -> &AtomicBool {
+        match &self.cancel {
+            CancelRef::Single(a) => a,
+            CancelRef::Chunk { chunk, index } => &chunk[*index],
+        }
     }
 }
 
@@ -106,7 +122,11 @@ enum JobKind {
         task: TaskFn,
     },
     Batch(Vec<BatchItem>),
+    /// **ADR-002 Step1**: lô task CPU thuần, không WorkerCtx/TaskOutcome per task.
+    FastBatch(FastJob),
 }
+
+use super::fast::*;
 
 struct Job {
     kind: JobKind,
@@ -159,6 +179,8 @@ pub struct WorkerPool {
     mode: Option<PoolMode>,
     next: u64,
     order: Vec<TaskId>,
+    fast_slot_of: Vec<Option<FastSlotRef>>,
+    fast_batches: Vec<FastBatch>,
 }
 
 impl WorkerPool {
@@ -214,6 +236,8 @@ impl WorkerPool {
             mode: Some(mode),
             next: 0,
             order: Vec::new(),
+            fast_slot_of: Vec::new(),
+            fast_batches: Vec::new(),
         })
     }
 
@@ -299,7 +323,11 @@ impl WorkerPool {
             }
         }
         self.order.push(id);
-        Ok(TaskHandle { id, cancel })
+        self.fast_slot_of.push(None);
+        Ok(TaskHandle {
+            id,
+            cancel: CancelRef::Single(cancel),
+        })
     }
 
     /// **Move payload**: chuyển hẳn `payload` vào task, không copy trên producer.
@@ -409,7 +437,11 @@ impl WorkerPool {
                         task,
                     });
                     self.order.push(id);
-                    handles.push(TaskHandle { id, cancel });
+                    self.fast_slot_of.push(None);
+                    handles.push(TaskHandle {
+                        id,
+                        cancel: CancelRef::Single(cancel),
+                    });
                 }
             }
             PoolMode::Parallel { txs, .. } => {
@@ -432,7 +464,11 @@ impl WorkerPool {
                         f,
                     });
                     self.order.push(id);
-                    handles.push(TaskHandle { id, cancel });
+                    self.fast_slot_of.push(None);
+                    handles.push(TaskHandle {
+                        id,
+                        cancel: CancelRef::Single(cancel),
+                    });
                 }
                 for (ci, items) in chunks.into_iter().enumerate() {
                     if items.is_empty() {
@@ -452,16 +488,132 @@ impl WorkerPool {
         Ok(handles)
     }
 
+    /// **ADR-002 Step1** — lô task CPU thuần, không `WorkerCtx`/`TaskOutcome` per task.
+    /// Additive, `#[doc(hidden)]`; đường general vẫn là mặc định.
+    #[doc(hidden)]
+    pub fn spawn_cpu_batch<F>(
+        &mut self,
+        jobs: Vec<(Arc<SendValue>, F)>,
+        cancelled: bool,
+    ) -> Result<Vec<TaskHandle>, WorkerError>
+    where
+        F: FnOnce(&SendValue) -> Result<SendValue, String> + Send + 'static,
+    {
+        let mut handles = Vec::with_capacity(jobs.len());
+        match self.mode.as_mut().ok_or(WorkerError::ChannelClosed)? {
+            PoolMode::Sequential { .. } => {
+                let njobs = jobs.len();
+                let slots: Arc<[OnceLock<Slot>]> = (0..njobs)
+                    .map(|_| OnceLock::new())
+                    .collect::<Vec<_>>()
+                    .into();
+                let cancel: Arc<[AtomicBool]> = (0..njobs)
+                    .map(|_| AtomicBool::new(cancelled))
+                    .collect::<Vec<_>>()
+                    .into();
+                let mut items = Vec::with_capacity(njobs);
+                for (i, (payload, f)) in jobs.into_iter().enumerate() {
+                    let id = TaskId(self.next);
+                    self.next += 1;
+                    items.push(FastItem {
+                        id,
+                        payload,
+                        f: Box::new(f),
+                    });
+                    self.order.push(id);
+                    self.fast_slot_of.push(Some((Arc::clone(&slots), i)));
+                    handles.push(TaskHandle {
+                        id,
+                        cancel: CancelRef::Chunk {
+                            chunk: Arc::clone(&cancel),
+                            index: i,
+                        },
+                    });
+                }
+                self.fast_batches.push(FastBatch {
+                    items,
+                    slots,
+                    cancel,
+                    dispatched: false,
+                });
+            }
+            PoolMode::Parallel { txs, .. } => {
+                let n = txs.len();
+                let wait_board = self.wait_board.clone();
+                let outcome_board = self.outcome_board.clone();
+                let mut worker_items: Vec<Vec<FastItem>> = (0..n).map(|_| Vec::new()).collect();
+                let mut worker_slots: Vec<Vec<OnceLock<Slot>>> =
+                    (0..n).map(|_| Vec::new()).collect();
+                let mut worker_cancel: Vec<Vec<AtomicBool>> = (0..n).map(|_| Vec::new()).collect();
+                let fast_base = self.fast_slot_of.len();
+                let mut task_info: Vec<(TaskId, usize, usize)> = Vec::with_capacity(jobs.len());
+                for (ti, (payload, f)) in jobs.into_iter().enumerate() {
+                    let id = TaskId(self.next);
+                    self.next += 1;
+                    let worker = (ti / BATCH_CHUNK) % n;
+                    let local = worker_items[worker].len();
+                    worker_items[worker].push(FastItem {
+                        id,
+                        payload,
+                        f: Box::new(f),
+                    });
+                    worker_slots[worker].push(OnceLock::new());
+                    worker_cancel[worker].push(AtomicBool::new(cancelled));
+                    task_info.push((id, worker, local));
+                    self.order.push(id);
+                    self.fast_slot_of.push(None);
+                }
+                let worker_slot_arcs: Vec<Arc<[OnceLock<Slot>]>> =
+                    worker_slots.into_iter().map(|v| v.into()).collect();
+                let worker_cancel_arcs: Vec<Arc<[AtomicBool]>> =
+                    worker_cancel.into_iter().map(|v| v.into()).collect();
+                for (ti, (id, worker, local)) in task_info.iter().enumerate() {
+                    self.fast_slot_of[fast_base + ti] =
+                        Some((Arc::clone(&worker_slot_arcs[*worker]), *local));
+                    handles.push(TaskHandle {
+                        id: *id,
+                        cancel: CancelRef::Chunk {
+                            chunk: Arc::clone(&worker_cancel_arcs[*worker]),
+                            index: *local,
+                        },
+                    });
+                }
+                for (wi, items) in worker_items.into_iter().enumerate() {
+                    if items.is_empty() {
+                        continue;
+                    }
+                    let slots = Arc::clone(&worker_slot_arcs[wi]);
+                    let cancel = Arc::clone(&worker_cancel_arcs[wi]);
+                    txs[wi]
+                        .send(Job {
+                            kind: JobKind::FastBatch(FastJob {
+                                items,
+                                slots,
+                                cancel,
+                            }),
+                            snapshot: EnvMap::new(),
+                            wait_board: wait_board.clone(),
+                            outcome_board: outcome_board.clone(),
+                        })
+                        .map_err(|_| WorkerError::ChannelClosed)?;
+                }
+            }
+        }
+        Ok(handles)
+    }
+
     /// Join tất cả task; merge output theo **spawn order**. W>1 có ghi chéo ⇒ `CrossWrite`.
     pub fn join(mut self) -> Result<PoolResult, WorkerError> {
         let mode = self.mode.take().ok_or(WorkerError::ChannelClosed)?;
         let mut outcomes = Vec::with_capacity(self.order.len());
         let mut env = self.root.clone();
+        let fast_batches = std::mem::take(&mut self.fast_batches);
         match mode {
             PoolMode::Sequential { queue } => {
+                let mut general_outcomes: HashMap<TaskId, TaskOutcome> = HashMap::new();
                 for q in queue {
                     if q.cancel.load(Ordering::Acquire) {
-                        outcomes.push(cancelled_outcome(q.id));
+                        general_outcomes.insert(q.id, cancelled_outcome(q.id));
                         continue;
                     }
                     let mut ctx = WorkerCtx::new(
@@ -472,7 +624,44 @@ impl WorkerPool {
                     );
                     let result = (q.task)(&mut ctx);
                     env = ctx.globals().clone();
-                    outcomes.push(ctx.into_outcome(q.id, result));
+                    general_outcomes.insert(q.id, ctx.into_outcome(q.id, result));
+                }
+                // Chạy các lô CPU thuần (W=1) trước khi đọc slot.
+                for batch in fast_batches {
+                    if batch.dispatched {
+                        continue;
+                    }
+                    let items = batch.items;
+                    for (i, item) in items.into_iter().enumerate() {
+                        if batch.cancel[i].load(Ordering::Acquire) {
+                            let _ = batch.slots[i].set(Slot {
+                                value: Err("tác vụ bị huỷ".to_string()),
+                                cancelled: true,
+                            });
+                            continue;
+                        }
+                        let result = (item.f)(&item.payload);
+                        let cancelled = batch.cancel[i].load(Ordering::Acquire);
+                        let _ = batch.slots[i].set(Slot {
+                            value: result,
+                            cancelled,
+                        });
+                    }
+                }
+                for (idx, id) in self.order.iter().enumerate() {
+                    if let Some(Some((slots, slot_idx))) = self.fast_slot_of.get(idx) {
+                        let slot = slots[*slot_idx].get().expect("fast slot filled");
+                        outcomes.push(TaskOutcome {
+                            id: *id,
+                            result: slot.value.clone(),
+                            output: String::new(),
+                            cancelled: slot.cancelled,
+                            dirty: Vec::new(),
+                            budget_used: 0,
+                        });
+                    } else if let Some(o) = general_outcomes.remove(id) {
+                        outcomes.push(o);
+                    }
                 }
             }
             PoolMode::Parallel {
@@ -481,11 +670,23 @@ impl WorkerPool {
                 workers,
             } => {
                 drop(txs);
-                for id in &self.order {
-                    outcomes.push(board.wait(*id)?);
-                }
                 for h in workers {
                     h.join().map_err(|_| WorkerError::ChannelClosed)?;
+                }
+                for (idx, id) in self.order.iter().enumerate() {
+                    if let Some(Some((slots, slot_idx))) = self.fast_slot_of.get(idx) {
+                        let slot = slots[*slot_idx].get().expect("fast slot filled");
+                        outcomes.push(TaskOutcome {
+                            id: *id,
+                            result: slot.value.clone(),
+                            output: String::new(),
+                            cancelled: slot.cancelled,
+                            dirty: Vec::new(),
+                            budget_used: 0,
+                        });
+                    } else {
+                        outcomes.push(board.wait(*id)?);
+                    }
                 }
             }
         }
@@ -640,6 +841,123 @@ fn worker_loop(
                     }
                 }
             }
+            JobKind::FastBatch(job) => {
+                let FastJob {
+                    items,
+                    slots,
+                    cancel,
+                } = job;
+                for (i, item) in items.into_iter().enumerate() {
+                    let FastItem { id, payload, f } = item;
+                    if cancel[i].load(Ordering::Acquire) {
+                        let _ = slots[i].set(Slot {
+                            value: Err("tác vụ bị huỷ".to_string()),
+                            cancelled: true,
+                        });
+                        // **VD-450**: publish outcome_board/wait_board đúng 1 lần (first-wins),
+                        // đồng bộ với đường general (pump có thể rút outcome trong lúc chạy).
+                        let outcome = cancelled_outcome(id);
+                        if let Some(board) = &wait_board {
+                            board.publish(id, outcome.result.clone());
+                        }
+                        if let Some(board) = &outcome_board {
+                            board.publish(outcome.clone());
+                        }
+                        continue;
+                    }
+                    let result = f(&payload);
+                    let cancelled = cancel[i].load(Ordering::Acquire);
+                    let _ = slots[i].set(Slot {
+                        value: result.clone(),
+                        cancelled,
+                    });
+                    let outcome = TaskOutcome {
+                        id,
+                        result,
+                        output: String::new(),
+                        cancelled,
+                        dirty: Vec::new(),
+                        budget_used: 0,
+                    };
+                    if let Some(board) = &wait_board {
+                        board.publish(id, outcome.result.clone());
+                    }
+                    if let Some(board) = &outcome_board {
+                        board.publish(outcome.clone());
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+    use std::sync::Arc;
+
+    #[test]
+    fn fast_slot_order() {
+        let mut pool = WorkerPool::new(4, HashMap::new()).expect("pool");
+        let jobs: Vec<(Arc<SendValue>, _)> = (0..100)
+            .map(|i| {
+                let p = Arc::new(SendValue::Int(i as i64));
+                let f = move |v: &SendValue| {
+                    if let SendValue::Int(n) = v {
+                        Ok(SendValue::Int(n + 1))
+                    } else {
+                        Err("bad".to_string())
+                    }
+                };
+                (p, f)
+            })
+            .collect();
+        let handles = pool.spawn_cpu_batch(jobs, false).expect("spawn");
+        assert_eq!(handles.len(), 100);
+        let r = pool.join().expect("join");
+        assert_eq!(r.outcomes.len(), 100);
+        for (i, o) in r.outcomes.iter().enumerate() {
+            assert_eq!(o.result, Ok(SendValue::Int(i as i64 + 1)));
+        }
+    }
+
+    #[test]
+    fn fast_cancel() {
+        let mut pool = WorkerPool::new(1, HashMap::new()).expect("pool");
+        let jobs: Vec<(Arc<SendValue>, _)> = (0..10)
+            .map(|i| {
+                let p = Arc::new(SendValue::Int(i as i64));
+                let f = move |v: &SendValue| Ok(v.clone());
+                (p, f)
+            })
+            .collect();
+        let handles = pool.spawn_cpu_batch(jobs, false).expect("spawn");
+        handles[3].cancel();
+        let r = pool.join().expect("join");
+        assert!(r.outcomes[3].cancelled);
+        assert_eq!(r.outcomes[3].result, Err("tác vụ bị huỷ".to_string()));
+    }
+
+    #[test]
+    fn fast_pre_cancelled() {
+        let mut pool = WorkerPool::new(4, HashMap::new()).expect("pool");
+        let jobs: Vec<(Arc<SendValue>, _)> = (0..8)
+            .map(|i| {
+                let p = Arc::new(SendValue::Int(i as i64));
+                let f = move |v: &SendValue| Ok(v.clone());
+                (p, f)
+            })
+            .collect();
+        let handles = pool.spawn_cpu_batch(jobs, true).expect("spawn");
+        for h in &handles {
+            assert!(h.is_cancelled());
+        }
+        let r = pool.join().expect("join");
+        assert_eq!(r.outcomes.len(), 8);
+        for o in &r.outcomes {
+            assert!(o.cancelled);
+            assert_eq!(o.result, Err("tác vụ bị huỷ".to_string()));
         }
     }
 }

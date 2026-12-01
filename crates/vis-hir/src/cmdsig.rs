@@ -390,7 +390,6 @@ pub fn help_text(sig: &CmdSig) -> String {
                 Some(d) => s.push_str(&format!(" = {}", d.sexp())),
                 None => s.push_str(" (bắt buộc)"),
             }
-            out.push('\n');
             out.push_str(&s);
             out.push('\n');
         }

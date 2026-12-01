@@ -138,15 +138,27 @@ fn do_pool(workers: usize, n: usize, board: bool, print: bool, kind: Kind) -> f6
         pool.attach_outcome_board(Arc::new(OutcomeBoard::new()));
     }
     let t = Instant::now();
-    for _ in 0..n {
-        let kind = kind.clone();
-        pool.spawn(move |ctx: &mut WorkerCtx| {
-            if print {
-                ctx.print("x");
-            }
-            run_kind(&kind, ctx)
-        })
-        .expect("spawn");
+    // **ADR-002 Step1**: đường CPU thuần (`Kind::None`, không print) đo fast path
+    // additive `spawn_cpu_batch`; các ca còn lại giữ đường general.
+    if !print && matches!(kind, Kind::None) {
+        let jobs: Vec<(Arc<SendValue>, _)> = (0..n)
+            .map(|_| {
+                let payload = Arc::new(SendValue::Int(0));
+                (payload, |_v: &SendValue| Ok(SendValue::Int(1)))
+            })
+            .collect();
+        pool.spawn_cpu_batch(jobs, false).expect("spawn");
+    } else {
+        for _ in 0..n {
+            let kind = kind.clone();
+            pool.spawn(move |ctx: &mut WorkerCtx| {
+                if print {
+                    ctx.print("x");
+                }
+                run_kind(&kind, ctx)
+            })
+            .expect("spawn");
+        }
     }
     let r = pool.join().expect("join");
     let ms = t.elapsed().as_secs_f64() * 1000.0;

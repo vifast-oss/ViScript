@@ -20,12 +20,14 @@
 
 mod board;
 mod ctx;
+mod fast;
 mod orchestrate;
 mod pool;
 mod proto;
 
 pub use board::*;
 pub use ctx::*;
+pub use fast::*;
 pub use orchestrate::*;
 pub use pool::*;
 pub use proto::*;
