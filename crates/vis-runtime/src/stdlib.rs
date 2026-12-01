@@ -147,7 +147,8 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
         | StdId::PathWithExtension
         | StdId::PathWithFileName
         | StdId::PathWithStem) => path_d::goi(id, &args, span),
-        StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::JsonEncode
+        StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc
+        | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::JsonEncode
         | StdId::JsonEncodePretty | StdId::JsonDecode => dispatch::time_json::goi(id, &args, span),
         StdId::FsRead | StdId::FsWrite | StdId::FsExists | StdId::FsList
         | StdId::FsReadLines | StdId::FsAppend | StdId::FsMkdir

@@ -159,6 +159,9 @@ std_registry! {
     // ----- std.time -----
     TimeNowMs => "time.now_ms": [] -> Ty::Int,
     TimeMonotonicMs => "time.monotonic_ms": [] -> Ty::Int,
+    TimeFormatUtc => "time.format_utc": [Ty::Int] -> Ty::ResultStrErr,
+    TimeParseUtc => "time.parse_utc": [Ty::Str] -> Ty::ResultIntErr,
+    TimeFromUtc => "time.from_utc": [Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int] -> Ty::ResultIntErr,
     // ----- std.json -----
     JsonEncode => "json.encode": [Ty::Var(0)] -> Ty::Str,
     JsonEncodePretty => "json.encode_pretty": [Ty::Var(0)] -> Ty::Str,

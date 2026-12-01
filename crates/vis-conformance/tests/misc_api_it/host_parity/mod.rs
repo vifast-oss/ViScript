@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 66 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_66_ham_host`.
-pub const HOST_66: [&str; 66] = [
+/// 69 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_69_ham_host`.
+pub const HOST_69: [&str; 69] = [
     // fs (22)
     "fs.append",
     "fs.canonicalize",
@@ -93,9 +93,12 @@ pub const HOST_66: [&str; 66] = [
     "http.get_timeout",
     "http.head",
     "http.head_timeout",
-    // time (2)
-    "time.now_ms",
+    // time (5)
+    "time.format_utc",
+    "time.from_utc",
     "time.monotonic_ms",
+    "time.now_ms",
+    "time.parse_utc",
 ];
 
 /// **Mọi script thật sự được chạy** trong harness (tag, nguồn) — nguồn duy nhất cho test khoá
@@ -302,7 +305,7 @@ fn bo_chu_thich_vis(s: &str) -> String {
 
 /// **ST-315d** — bảng 66 tên phải khớp đúng tập host của `StdId::ALL`.
 #[test]
-fn phu_du_66_ham_host() {
+fn phu_du_69_ham_host() {
     use vis_hir::stdlib::StdId;
     let mut tu_all: Vec<&str> = StdId::ALL
         .iter()
@@ -314,13 +317,13 @@ fn phu_du_66_ham_host() {
         })
         .collect();
     tu_all.sort_unstable();
-    let mut bang = HOST_66.to_vec();
+    let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 66, "StdId host phải đúng 66: {tu_all:?}");
-    assert_eq!(bang, tu_all, "bảng HOST_66 lệch StdId::ALL");
+    assert_eq!(tu_all.len(), 69, "StdId host phải đúng 69: {tu_all:?}");
+    assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 
-/// **ST-315d** — khoá **66/66 có lời gọi trong script được chạy thật** (không phải tìm chuỗi
+/// **ST-315d** — khoá **69/69 có lời gọi trong script được chạy thật** (không phải tìm chuỗi
 /// trong cả tệp): chỉ xét các `const SRC_*` nằm trong bảng [`SRC_PHU`] mà test dùng để chạy, sau
 /// khi **bỏ chú thích ViScript** (`#`). Vì vậy đổi lời gọi thật thành chú thích `# fs.read_bytes(`
 /// (cú pháp ViScript) sẽ làm test **đỏ**. Bộ bóc **không** hiểu `//` — đó không phải cú pháp chú
@@ -331,7 +334,7 @@ fn moi_ham_host_co_loi_goi_trong_harness() {
         .iter()
         .map(|(tag, src)| (*tag, bo_chu_thich_vis(src)))
         .collect();
-    let thieu: Vec<&str> = HOST_66
+    let thieu: Vec<&str> = HOST_69
         .iter()
         .copied()
         .filter(|n| {
@@ -345,7 +348,7 @@ fn moi_ham_host_co_loi_goi_trong_harness() {
     );
     for (tag, src) in &da_boc {
         assert!(
-            HOST_66.iter().any(|n| src.contains(&format!("{n}("))),
+            HOST_69.iter().any(|n| src.contains(&format!("{n}("))),
             "script `{tag}` không gọi hàm host nào (rỗng/sai tham chiếu)"
         );
     }
@@ -377,12 +380,26 @@ fn main():
     print(b >= 0)
     print(c >= b)
     print(d >= a)
+    let ms = match time.from_utc(2026, 12, 1, 0, 0, 0, 0):
+        Ok(v): v
+        Err(_): -1
+    let s = match time.format_utc(ms):
+        Ok(v): v
+        Err(_): ""
+    print(s)
+    let ms2 = match time.parse_utc("2026-12-01T00:00:00.000Z"):
+        Ok(v): v
+        Err(_): -1
+    print(ms2 == ms)
 "#;
 
-/// **ST-315d** — 2 hàm `time` chỉ so **kiểu + bất biến** (đồng hồ thật, không tất định).
+/// **ST-315d / ST-400a** — hàm `time` parity + bất biến đồng hồ + 3 hàm UTC thuần.
 #[test]
 fn time_hai_ham_parity_bat_bien() {
     let d = tam("time");
     let (out, err) = hai_duong(&d, "time", SRC_TIME);
-    assert_eq!(out, "true\ntrue\ntrue\ntrue\n", "time: {err}");
+    assert_eq!(
+        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\ntrue\n",
+        "time: {err}"
+    );
 }
