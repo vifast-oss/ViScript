@@ -6,7 +6,7 @@
 
 ## 1. Mốc Hiện hành — Chuẩn bị Phát hành **`v1.1.0`** (**Sóng 83 `ST-394a..d`**, 2 Pha)
 
-- **Tag mới nhất**: **`v1.0.0`** GA (`VD-446`); workspace hiện tại: **`1.1.0-dev`** (`vis --version == vis 1.1.0-dev`). **`ST-309` = `DONE`**. **0 lỗi P0/P1 mở**.
+- **Tag mới nhất**: **`v1.0.0`** GA (`VD-446`); workspace hiện tại: **`1.1.0`** (`vis --version == vis 1.1.0` sau bump `ST-394a`). **`ST-309` = `DONE`**. **0 lỗi P0/P1 mở**.
 - **Nội dung đã chốt trên `main` cho `v1.1.0` (100% SemVer `1.x` Additive-Only)**:
   1. **`#31` `vis.lock` parent-walk an toàn** (`ST-391b`, +12 test, `ADR-001`).
   2. **`cmd` tự sinh `--help` / `-h`** (`ST-392b` + `ST-393b` + vá assertion `17181b74`, seam `ha_stage` + `hop.rs` `Type::Str` + 8 test E2E interp/VM `cmd_help.rs`, opt-out tĩnh — **ĐẠT**).
@@ -28,8 +28,8 @@
 
 | Pha | Luồng / Task | Phạm vi tệp (disjoint) | Mục tiêu & KPI nghiệm thu |
 |---|---|---|---|
-| **Pha 1** *(chạy ngay trên `ps`)* | **W1 · `ST-394a`** *(còn phần vá `pool.rs` + bump `1.1.0`)* | `pool.rs`, `Cargo.toml`, 2×`Cargo.lock`, `cache.rs`, 2 version tests, `editors/vscode/package.json` | **(1) Vá hồi quy `17181b74` ở `pool.rs`**: lưu `let is_parallel = matches!(mode, PoolMode::Parallel { .. });` trước `match mode` (`:611`), chỉ skip fast task ở `:697-722` khi `is_parallel && ...`; bỏ `result.clone()` thừa ở `:889` khi không có board; thêm 2 unit test gọn `fast_boards_sequential_w1` + `fast_boards_parallel_w4` trong `pool.rs`. **(2) Bump `1.1.0-dev → 1.1.0` (uỷ quyền rõ cho Builder)**: `Cargo.toml`, 2×`Cargo.lock`, `cache.rs` (`PHIEN_BAN = 1.1.0+v110-release-2026-12-01`, re-pin `khoa_cache_ghim`, `assert_ne!` vs `1.1.0-dev` & `1.0.0`), 2 version tests, `editors/vscode/package.json`. KPI: `vis --version == vis 1.1.0`, `gate --fast`, `vis-diff 100k lech=0`, `clippy --all-targets -D warnings`, R8 39/40, commit tiếng Việt có dấu. |
-| **Pha 1** *(chạy ngay trên `ps`)* | **W2 · `ST-394b`** | `CHANGELOG.md`, `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/README.md` | **Tài liệu `v1.1.0` (uỷ quyền rõ cho Builder)**: mục `v1.1.0` trong `CHANGELOG.md` (`#31` parent-walk, `cmd --help`/`-h`, `#119` `GoiKhoa.deps`, hợp đồng `1.x` §1 giữ nguyên) + đồng bộ `README`/`CHEAT-SHEET`/`vscode`; `doc-examples` (`BLOCK_COUNT = 31`) + `rules` (R6/R10) + `readme` tests + `gate --fast`. **Merge xong `a+b` lên `main` rồi mới sang Pha 2.** |
+| **Pha 1** *(đã xong trên `ps`)* | **W1 · `ST-394a`** *(DONE)* | `pool.rs`, `Cargo.toml`, 2×`Cargo.lock`, `cache.rs`, 2 version tests, `editors/vscode/package.json` | **DONE** (commit `3ab21151` + `efe54e15`): vá hồi quy `pool.rs` (`is_parallel` guard + clone guard + 2 test boards) + bump `1.1.0-dev → 1.1.0` + cache re-pin (`PHIEN_BAN` `v110-2026-12-01`); `vis --version == vis 1.1.0`, gate PASS, diff 100k `lech=0`, clippy PASS, R8 39/40. |
+| **Pha 1** *(đã xong trên `ps`)* | **W2 · `ST-394b`** | `CHANGELOG.md`, `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/README.md` | **DONE** (commit `efe54e15`): mục `v1.1.0` trong `CHANGELOG.md` (Sóng 80–82b, ADR-002/003/004/005, hợp đồng `1.x`); gate PASS, rules R6/R10, doc-examples 31. |
 | **Pha 2** *(tuần tự khi `mps` rảnh)* | **W3 · `ST-394c`** | Chỉ chạy cổng & log ngoài repo `/home/ps/vislogs/st394c-*` | **Pre-Freeze 3-OS lượt 1 trên đúng `H_code 1.1.0`**: `ps` Linux + `mps` macOS + `psvn` Windows (lượt 1 exit 0, 0 flake, `release: OK` + staging `./bin/vis-release` & `SHA256SUMS` 3 OS) + WASI `400×2` / `vis-wasm-sem 390/390` + `vis-diff 100k lech=0` + `csv-join-smoke` 22/22 + security smoke + bench yên tĩnh tuần tự (`loadavg < 2,0`, 0/10 ca hồi quy `> +2,0%` vs `v1.0.0`). |
 | **Pha 2** *(sau `c`)* | **W4 · `ST-394d`** | `agent/reports/R44-viscript.{md,json}`, `agent/JOURNAL/tag-v110.md` | Nộp **`R44`** (42 báo cáo / 679 hàng QUEUE) + hồ sơ **`tag-v110.md`** (điền số đo thật + phiếu duyệt A0 Q1–Q6 trống). **DỪNG CỨNG trình A0 ký cắt tag annotated `v1.1.0`.** |
 
