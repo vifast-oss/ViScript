@@ -336,11 +336,6 @@ fn vi_tri_trong_tep(text: &str, ten: &str, fn_span: Option<Span>, hir: Option<&H
     spans
 }
 
-/// Phản hồi `textDocument/references` (đơn tệp, giữ tương thích).
-pub fn tra_loi_references(kq: &KetQua, uri: &str, byte: usize, id: &Value) -> Vec<u8> {
-    tra_loi_references_ws(kq, uri, byte, vis_syntax::Mode::Script, None, &[], id)
-}
-
 /// **ST-399a (ADR-007)** — references tôn trọng phạm vi cục bộ và tìm xuyên workspace.
 pub fn tra_loi_references_ws(
     kq: &KetQua,
@@ -364,7 +359,7 @@ pub fn tra_loi_references_ws(
             ("character", Value::Int(character as i64)),
         ])
     };
-    let mut day = |u: &str, text: &str, spans: &[Span], locs: &mut Vec<Value>| {
+    let day = |u: &str, text: &str, spans: &[Span], locs: &mut Vec<Value>| {
         for span in spans {
             let ((l0, c0), (l1, c1)) = khoang(text, *span);
             locs.push(m(vec![

@@ -202,6 +202,38 @@ pub(crate) fn phan_tich_module(
             });
         }
     }
+    // Gộp chẩn đoán module-aware (l.diags) vào kq.ds nếu thiếu (ST-399c).
+    let ten_chinh = path
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    for (rel, d) in &l.diags {
+        if rel != &ten_chinh {
+            continue;
+        }
+        let da_co = kq.ds.iter().any(|x| {
+            x.ma == d.code.short && x.span.start == d.span.start && x.span.end == d.span.end
+        });
+        if da_co {
+            continue;
+        }
+        kq.ds.push(phan_tich::ChanDoan {
+            span: d.span,
+            ma: d.code.short,
+            severity: match d.code.severity {
+                vis_diag::Severity::Error => 1,
+                vis_diag::Severity::Warning => 2,
+            },
+            message: d
+                .message
+                .replace('\n', "\\n")
+                .replace('\r', "\\r")
+                .replace('\t', "\\t"),
+        });
+    }
+    kq.ds
+        .sort_by(|a, b| a.span.start.cmp(&b.span.start).then(a.ma.cmp(b.ma)));
+
     cache.insert(
         khoa,
         MucModule {

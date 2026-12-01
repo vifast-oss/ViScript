@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+vscode="$root/editors/vscode"
+fail() { echo "vis-vscode-check: $*" >&2; exit 2; }
+
+[ -d "$vscode" ] || fail "thiếu thư mục editors/vscode"
+
+python3 - "$root" "$vscode" <<'PY'
+import json, os, re, subprocess, sys
+root, vscode = sys.argv[1], sys.argv[2]
+
+def fail(msg):
+    print(f"vis-vscode-check: {msg}", file=sys.stderr)
+    raise SystemExit(2)
+
+# package.json
+pkg_path = os.path.join(vscode, "package.json")
+try:
+    pkg = json.load(open(pkg_path, encoding="utf-8"))
+except Exception as e:
+    fail(f"package.json không parse được: {e}")
+for k in ["name","version","engines","contributes","main"]:
+    if k not in pkg:
+        fail(f"package.json thiếu khoá {k}")
+
+# language-configuration.json
+lc_path = os.path.join(vscode, "language-configuration.json")
+try:
+    lc = json.load(open(lc_path, encoding="utf-8"))
+except Exception as e:
+    fail(f"language-configuration.json không parse được: {e}")
+for k in ["comments","brackets","autoClosingPairs"]:
+    if k not in lc:
+        fail(f"language-configuration.json thiếu khoá {k}")
+
+# tmLanguage
+tm_path = os.path.join(vscode, "syntaxes", "viscript.tmLanguage.json")
+try:
+    tm = json.load(open(tm_path, encoding="utf-8"))
+except Exception as e:
+    fail(f"viscript.tmLanguage.json không parse được: {e}")
+for k in ["name","scopeName","patterns"]:
+    if k not in tm:
+        fail(f"viscript.tmLanguage.json thiếu khoá {k}")
+
+# extension.js
+ext = os.path.join(vscode, "extension.js")
+if not os.path.isfile(ext):
+    fail("thiếu extension.js")
+txt = open(ext, encoding="utf-8").read()
+if "lsp" not in txt or "--stdio" not in txt:
+    fail("extension.js thiếu 'lsp' hoặc '--stdio'")
+node = subprocess.run(["bash","-lc","command -v node"], capture_output=True, text=True)
+if node.returncode == 0:
+    r = subprocess.run(["node","--check",ext], capture_output=True, text=True)
+    if r.returncode != 0:
+        fail(f"node --check extension.js lỗi: {r.stderr.strip()}")
+
+# 3 .license files
+lics = [f for f in os.listdir(vscode) if f.endswith('.license')]
+if len(lics) < 3:
+    # also check subdirs common? spec says "3 tệp .license"
+    all_lics=[]
+    for dp,_,fs in os.walk(vscode):
+        for f in fs:
+            if f.endswith('.license'):
+                all_lics.append(os.path.join(dp,f))
+    if len(all_lics) < 3:
+        fail(f"cần >=3 tệp .license, thấy {len(all_lics)}")
+
+# version match Cargo.toml [workspace.package].version
+cargo = open(os.path.join(root,"Cargo.toml"), encoding="utf-8").read()
+m = re.search(r'(?ms)^\[workspace\.package\].*?^version\s*=\s*"([^"]+)"', cargo)
+if not m:
+    fail("không tìm thấy [workspace.package].version trong Cargo.toml")
+ver = m.group(1)
+if pkg.get("version") != ver:
+    fail(f"version lệch: package.json={pkg.get('version')} Cargo.toml={ver}")
+
+print(f"vis-vscode-check: OK (viscript v{ver})")
+PY

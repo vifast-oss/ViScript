@@ -73,19 +73,8 @@ fn sua_tep(
     edits
 }
 
-/// Phản hồi `textDocument/rename` (đơn tệp, giữ tương thích).
-pub fn tra_loi_rename(
-    kq: &KetQua,
-    uri: &str,
-    byte: usize,
-    ten_moi: &str,
-    mode: Mode,
-    id: &Value,
-) -> Vec<u8> {
-    tra_loi_rename_ws(kq, uri, byte, ten_moi, mode, None, &[], id)
-}
-
 /// **ST-399b (ADR-007)** — rename tôn trọng phạm vi cục bộ và đa tệp workspace.
+#[allow(clippy::too_many_arguments)]
 pub fn tra_loi_rename_ws(
     kq: &KetQua,
     uri: &str,
@@ -134,7 +123,18 @@ pub fn tra_loi_rename_ws(
         .into_iter()
         .map(|(u, ed)| (u, Value::list(ed)))
         .collect();
-    phan_hoi(id, m(vec![("changes", Value::map(entries.into_iter().map(|(k,v)|(Value::Str(k),v)).collect()))]))
+    phan_hoi(
+        id,
+        m(vec![(
+            "changes",
+            Value::map(
+                entries
+                    .into_iter()
+                    .map(|(k, v)| (Value::Str(k), v))
+                    .collect(),
+            ),
+        )]),
+    )
 }
 
 /// **ST-280**: `textDocument/prepareRename` — trả `{range, placeholder}` nếu từ tại con trỏ là

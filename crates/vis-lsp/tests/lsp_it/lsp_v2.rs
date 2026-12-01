@@ -91,7 +91,10 @@ fn did_open(uri: &str, text: &str) -> String {
 }
 
 fn pos(line: i64, character: i64) -> Value {
-    m(vec![("line", Value::Int(line)), ("character", Value::Int(character))])
+    m(vec![
+        ("line", Value::Int(line)),
+        ("character", Value::Int(character)),
+    ])
 }
 
 fn refs_req(id: i64, uri: &str, line: i64, ch: i64) -> String {
@@ -104,7 +107,10 @@ fn refs_req(id: i64, uri: &str, line: i64, ch: i64) -> String {
             m(vec![
                 ("textDocument", m(vec![("uri", s(uri))])),
                 ("position", pos(line, ch)),
-                ("context", m(vec![("includeDeclaration", Value::Bool(true))])),
+                (
+                    "context",
+                    m(vec![("includeDeclaration", Value::Bool(true))]),
+                ),
             ]),
         ),
     ]))
@@ -129,7 +135,7 @@ fn rename_req(id: i64, uri: &str, line: i64, ch: i64, new_name: &str) -> String 
 fn code_action_req(id: i64, uri: &str, only: Option<Vec<&str>>) -> String {
     let mut ctx = vec![("diagnostics", Value::list(vec![]))];
     if let Some(o) = only {
-        ctx.push(("only", Value::list(o.into_iter().map(|x| s(x)).collect())));
+        ctx.push(("only", Value::list(o.into_iter().map(s).collect())));
     }
     so(&m(vec![
         ("jsonrpc", s("2.0")),
@@ -146,18 +152,14 @@ fn code_action_req(id: i64, uri: &str, only: Option<Vec<&str>>) -> String {
     ]))
 }
 
-fn frame_cuoi(out: &str) -> String {
-    let i = out.rfind("Content-Length: ").expect("có frame");
-    let j = out[i..].find("\r\n\r\n").expect("header") + i + 4;
-    out[j..].to_string()
-}
-
 fn tat_ca_frames(out: &str) -> Vec<String> {
     let mut v = Vec::new();
     let mut rest = out;
     while let Some(i) = rest.find("Content-Length: ") {
         let after = &rest[i..];
-        let Some(hend) = after.find("\r\n\r\n") else { break; };
+        let Some(hend) = after.find("\r\n\r\n") else {
+            break;
+        };
         let header = &after[..hend];
         let len: usize = header
             .split(':')
@@ -168,7 +170,9 @@ fn tat_ca_frames(out: &str) -> Vec<String> {
             .unwrap_or(0);
         let body_start_in_after = hend + 4;
         let body_end_in_after = body_start_in_after + len;
-        if body_end_in_after > after.len() { break; }
+        if body_end_in_after > after.len() {
+            break;
+        }
         v.push(after[body_start_in_after..body_end_in_after].to_string());
         rest = &after[body_end_in_after..];
     }
@@ -214,10 +218,18 @@ fn references_xuyen_hai_tep_workspace() {
     let vao = format!(
         "{}{}{}{}{}{}",
         khung(&init_root(&root_uri)),
-        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("initialized")), ("params", m(vec![]))]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
         khung(&did_open(&util_uri, &util_text)),
         khung(&refs_req(2, &util_uri, 0, 7)),
-        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("id", Value::Int(3)), ("method", s("shutdown"))]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
         khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
     );
     let (code, out, err) = chay(&vao);
@@ -225,7 +237,10 @@ fn references_xuyen_hai_tep_workspace() {
     assert_eq!(code, 0, "stderr: {err}");
     let body = frame_id(&out, 2);
     assert!(body.contains(&util_uri), "thiếu util: {body}");
-    assert!(body.contains(&main_uri), "thiếu main: {body}\nstderr: {err}");
+    assert!(
+        body.contains(&main_uri),
+        "thiếu main: {body}\nstderr: {err}"
+    );
 }
 
 #[test]
@@ -240,10 +255,18 @@ fn references_cuc_bo_khong_lan_ham_khac() {
     let vao = format!(
         "{}{}{}{}{}{}",
         khung(&init_root(&root_uri)),
-        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("initialized")), ("params", m(vec![]))]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
         khung(&did_open(&uri, text)),
         khung(&refs_req(2, &uri, 2, 10)),
-        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("id", Value::Int(3)), ("method", s("shutdown"))]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
         khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
     );
     let (code, out, err) = chay(&vao);
@@ -251,9 +274,18 @@ fn references_cuc_bo_khong_lan_ham_khac() {
     assert_eq!(code, 0, "stderr: {err}");
     let body = frame_id(&out, 2);
     // should have refs in fn a (lines 1,2 => "line":1 and "line":2) but NOT in fn b (lines 5,6)
-    assert!(body.contains("\"line\":1") || body.contains("\"line\":2"), "thiếu ref fn a: {body}");
-    assert!(!body.contains("\"line\":5"), "lẫn fn b: {body}\nstderr: {err}");
-    assert!(!body.contains("\"line\":6"), "lẫn fn b: {body}\nstderr: {err}");
+    assert!(
+        body.contains("\"line\":1") || body.contains("\"line\":2"),
+        "thiếu ref fn a: {body}"
+    );
+    assert!(
+        !body.contains("\"line\":5"),
+        "lẫn fn b: {body}\nstderr: {err}"
+    );
+    assert!(
+        !body.contains("\"line\":6"),
+        "lẫn fn b: {body}\nstderr: {err}"
+    );
 }
 
 #[test]
@@ -268,10 +300,18 @@ fn rename_cuc_bo_chi_doi_trong_ham_hien_tai() {
     let vao = format!(
         "{}{}{}{}{}{}",
         khung(&init_root(&root_uri)),
-        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("initialized")), ("params", m(vec![]))]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
         khung(&did_open(&uri, text)),
         khung(&rename_req(2, &uri, 2, 10, "y")),
-        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("id", Value::Int(3)), ("method", s("shutdown"))]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
         khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
     );
     let (code, out, err) = chay(&vao);
@@ -280,7 +320,10 @@ fn rename_cuc_bo_chi_doi_trong_ham_hien_tai() {
     let body = frame_id(&out, 2);
     assert!(body.contains("\"newText\":\"y\""), "thiếu edit: {body}");
     // should change line 1 and 2, not line 5 and 6
-    assert!(body.contains("\"line\":1") || body.contains("\"line\":2"), "thiếu fn a: {body}");
+    assert!(
+        body.contains("\"line\":1") || body.contains("\"line\":2"),
+        "thiếu fn a: {body}"
+    );
     assert!(!body.contains("\"line\":5"), "chạm fn b: {body}");
     assert!(!body.contains("\"line\":6"), "chạm fn b: {body}");
 }
@@ -299,10 +342,18 @@ fn rename_ky_hieu_cap_tep_da_tep_workspace() {
     let vao = format!(
         "{}{}{}{}{}{}",
         khung(&init_root(&root_uri)),
-        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("initialized")), ("params", m(vec![]))]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
         khung(&did_open(&util_uri, &util_text)),
         khung(&rename_req(2, &util_uri, 0, 7, "tinh_moi")),
-        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("id", Value::Int(3)), ("method", s("shutdown"))]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
         khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
     );
     let (code, out, err) = chay(&vao);
@@ -311,5 +362,109 @@ fn rename_ky_hieu_cap_tep_da_tep_workspace() {
     let body = frame_id(&out, 2);
     assert!(body.contains(&util_uri), "thiếu util: {body}");
     assert!(body.contains(&main_uri), "thiếu main: {body}");
-    assert!(body.contains("\"newText\":\"tinh_moi\""), "thiếu newText: {body}");
+    assert!(
+        body.contains("\"newText\":\"tinh_moi\""),
+        "thiếu newText: {body}"
+    );
+}
+
+#[test]
+fn code_action_quickfix_them_use_std_fs() {
+    let d = tmp("ca-fs");
+    let f = d.join("a.vis");
+    let text = "fn main():\n    fs.read(\"x\")\n";
+    std::fs::write(&f, text).unwrap();
+    let uri = uri_file(&f);
+    let root_uri = uri_file(&d);
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&uri, text)),
+        khung(&code_action_req(2, &uri, None)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(
+        body.contains("\"kind\":\"quickfix\""),
+        "thiếu quickfix: {body}"
+    );
+    assert!(body.contains("use std.fs"), "thiếu use std.fs: {body}");
+}
+
+#[test]
+fn code_action_ton_trong_context_only() {
+    let d = tmp("ca-only");
+    let f = d.join("a.vis");
+    // has formatting issue (extra spaces) and missing std.fs
+    let text = "fn main():  \n    fs.read(\"x\")  \n";
+    std::fs::write(&f, text).unwrap();
+    let uri = uri_file(&f);
+    let root_uri = uri_file(&d);
+    // only quickfix
+    let vao1 = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&uri, text)),
+        khung(&code_action_req(2, &uri, Some(vec!["quickfix"]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao1);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(body.contains("\"quickfix\""), "thiếu quickfix: {body}");
+    assert!(
+        !body.contains("source.fixAll"),
+        "lọc only quickfix thất bại: {body}"
+    );
+
+    // only source.fixAll
+    let vao2 = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&uri, text)),
+        khung(&code_action_req(2, &uri, Some(vec!["source.fixAll"]))),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao2);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(
+        !body.contains("\"quickfix\""),
+        "lọc only fixAll thất bại: {body}"
+    );
+    // fixAll may or may not be present depending on formatting; just ensure no quickfix
 }

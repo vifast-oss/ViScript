@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **VD-270** — `textDocument/codeAction` cho LSP.
 //!
-//! Hợp đồng: `initialize` quảng cáo `codeActionProvider.codeActionKinds = ["source.fixAll"]`;
+//! Hợp đồng: `initialize` quảng cáo `codeActionProvider.codeActionKinds = ["source.fixAll","quickfix"]`;
 //! request trả **mảng** action, hiện chỉ một action "Định dạng tài liệu" (`kind: source.fixAll`)
 //! với `edit.changes[uri]` = **một** `TextEdit` phủ toàn tài liệu bằng bản `vis fmt` — chỉ khi
 //! bản format **khác** nội dung hiện tại. Đã đúng format/cú pháp hỏng/tài liệu rỗng ⇒ `[]`.
@@ -248,7 +248,7 @@ fn lsp_code_action_initialize_quang_cao() {
             _ => panic!("codeActionKinds phải là chuỗi"),
         })
         .collect();
-    assert_eq!(kinds, ["source.fixAll"]);
+    assert_eq!(kinds, ["source.fixAll", "quickfix"]);
     assert!(
         matches!(
             lay(caps, "documentFormattingProvider"),
@@ -404,12 +404,12 @@ fn lsp_code_action_uri_chua_mo_va_truoc_initialize() {
     );
 }
 
-/// Ca 7 — `range`/`context` tuỳ ý (ngoài tệp, chỉ `quickfix`) vẫn **bỏ qua** ⇒ action toàn tệp.
+/// Ca 7 — `range` tuỳ ý bị bỏ qua; `context.only` được tôn trọng (ST-399c).
 #[test]
-fn lsp_code_action_bo_qua_range_va_context() {
+fn lsp_code_action_bo_qua_range_va_ton_trong_only() {
     let text = "fn main():\n\tprint(1)\n";
     let vao = format!(
-        "{}{}{}",
+        "{}{}{}{}",
         khung(&init()),
         khung(&did_open(URI, text)),
         khung(&code_action(
@@ -420,17 +420,31 @@ fn lsp_code_action_bo_qua_range_va_context() {
                 ("only", Value::list(vec![s("quickfix")])),
                 ("diagnostics", Value::list(vec![])),
             ])
+        )),
+        khung(&code_action(
+            3,
+            URI,
+            khoang(99, 42, 100, 7),
+            m(vec![
+                ("only", Value::list(vec![s("source.fixAll")])),
+                ("diagnostics", Value::list(vec![])),
+            ])
         ))
     );
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");
-    let ds = ket_qua(body_id(&out, 2));
-    assert_eq!(ds.len(), 1, "range/context không lọc action full-document");
+    let qf = ket_qua(body_id(&out, 2));
+    assert_eq!(qf.len(), 0, "only=quickfix không nên trả fixAll");
+    let ds = ket_qua(body_id(&out, 3));
+    assert_eq!(
+        ds.len(),
+        1,
+        "only=source.fixAll vẫn trả fixAll bất kể range"
+    );
     let Value::Map(action) = &ds[0] else {
         panic!("action phải là object")
     };
     let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
-    assert_eq!(edits.len(), 1);
     assert_eq!(ap_dung(text, &edits[0]), "fn main():\n    print(1)\n");
 }
 

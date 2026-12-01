@@ -565,8 +565,7 @@ pub fn run(args: &[String]) -> ExitCode {
                     }
                 }
             }
-            // **VD-270**: code action toàn tài liệu — hiện chỉ `source.fixAll` = bản đã format.
-            // `range`/`context` bị bỏ qua có tài liệu hoá; URI chưa mở ⇒ `-32602` như semanticTokens.
+            // **VD-270 / ST-399c (ADR-007)**: codeAction (source.fixAll + quickfix use std.*).
             "textDocument/codeAction" => {
                 if let Some(id) = id {
                     if !da_khoi_tao {
@@ -577,6 +576,40 @@ pub fn run(args: &[String]) -> ExitCode {
                             Value::none()
                         ));
                     } else if let Some(uri) = jsonrpc::uri_cua(kv) {
+                        let (only, ctx_diags): (Option<Vec<String>>, Vec<Value>) =
+                            match jsonrpc::lay_params(kv) {
+                                Some(Value::Map(m)) => {
+                                    let only = jsonrpc::lay(m, "context").and_then(|c| match c {
+                                        Value::Map(cm) => {
+                                            jsonrpc::lay(cm, "only").and_then(|o| match o {
+                                                Value::List(xs) => Some(
+                                                    xs.iter()
+                                                        .filter_map(|v| match v {
+                                                            Value::Str(s) => Some(s.clone()),
+                                                            _ => None,
+                                                        })
+                                                        .collect(),
+                                                ),
+                                                _ => None,
+                                            })
+                                        }
+                                        _ => None,
+                                    });
+                                    let diags = jsonrpc::lay(m, "context")
+                                        .and_then(|c| match c {
+                                            Value::Map(cm) => jsonrpc::lay(cm, "diagnostics")
+                                                .and_then(|d| match d {
+                                                    Value::List(xs) => Some(xs.as_ref().clone()),
+                                                    _ => None,
+                                                }),
+                                            _ => None,
+                                        })
+                                        .unwrap_or_default();
+                                    (only, diags)
+                                }
+                                _ => (None, Vec::new()),
+                            };
+                        let only_ref = only.as_deref();
                         match host.phan_tich(&uri) {
                             None => gui!(jsonrpc::loi(
                                 &id,
@@ -585,7 +618,14 @@ pub fn run(args: &[String]) -> ExitCode {
                                 Value::Str(uri),
                             )),
                             Some(kq) => {
-                                gui!(code_action::tra_loi(&kq, &uri, mode_cua(&uri), &id));
+                                gui!(code_action::tra_loi(
+                                    &kq,
+                                    &uri,
+                                    mode_cua(&uri),
+                                    only_ref,
+                                    &ctx_diags,
+                                    &id
+                                ));
                             }
                         }
                     }
