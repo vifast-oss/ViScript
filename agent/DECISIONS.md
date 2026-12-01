@@ -5908,3 +5908,38 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
    - **Q6 (Head & thực thi)**: **[x] A. A0 tự cắt & đẩy tag annotated `v1.0.0`** trên commit `[ST-00]` `VD-446`, tách riêng khỏi commit `[ST-00]` `VD-447` mở track `v1.1.0`.
 2. **Hợp đồng `1.x` chính thức có hiệu lực GA (`docs/COMPATIBILITY-v1.md`)**: từ mốc tag **`v1.0.0`** trở đi, mọi phát hành `1.x` (`1.0.z`, `1.1.0`, …) cam kết tương thích ngược 100% bề mặt §1 (`API-STD` 167, `API-CODES` 56, `API-VBC1` 53+2 + `Span.file_id`, `VIS_PLUGIN_ABI_V1 = 1`, `LOCK_PHIEN_BAN = 2`, exit `0/1/2/101/130`, `cap[*]`).
 3. **Bất biến**: `SO-NO.md = 215 = 0/195/16/3/1`, R1..R10 PASS, DAG 23 crate / 5 tầng OK, 0 `unsafe`, R8 **39/40**, baseline **4002**, `BLOCK_COUNT = 31`, `R43` PASS (`41 báo cáo / 660 hàng QUEUE`).
+
+
+### VD-447 · Mở Track **`v1.1.0`** (SemVer `1.x` Additive-Only, ADR-Gated), Duyệt **`ADR-001`** (`#31` `vis.lock` Parent-Walk) & Mở Sóng 80 (`ST-391a..d`) — A0, 2026-12-01
+
+> **Căn cứ**: `VD-446` (đã cắt & đẩy tag annotated **`v1.0.0` GA** trên commit `[ST-00]` `VD-446`), hợp đồng tương thích [`docs/COMPATIBILITY-v1.md`](../docs/COMPATIBILITY-v1.md) §1/§3/§4 (mọi phát hành `1.x` là **additive-only**, mọi mục `v1.1+`/VS3 phải có ADR do A0 duyệt trước khi chạm mã sản phẩm hoặc SPEC). Nhật ký điều phối: [`JOURNAL/quyet-dinh-a0-2026-12-01-vd447.md`](JOURNAL/quyet-dinh-a0-2026-12-01-vd447.md).
+
+1. **Định hướng Track `v1.1.0` (SemVer `1.x` Additive-Only)**:
+   - Toàn bộ bề mặt đóng băng ở `docs/COMPATIBILITY-v1.md` §1 (`API-STD` 167 hàm, `API-CODES` 56 mã, `API-VBC1` 53+2 + `Span.file_id`, `VIS_PLUGIN_ABI_V1 = 1`, `LOCK_PHIEN_BAN = 2`, exit CLI `0/1/2/101/130`, `cap[*]`) **tuyệt đối giữ nguyên** — chỉ cho phép phép cộng tương thích ngược 100% có ADR duyệt.
+   - Ba trụ cột ROI cao nhất cho `v1.1.0`: (1) **`#31` `vis.lock` parent-walk** an toàn có biên (duyệt ngay `ADR-001` bên dưới); (2) **Worker envelope `P2b-4b`** (profile thật + `ADR-002`, không đổi API/VBC1, 0 `unsafe`); (3) **Tự sinh `cmd --help`/`-h`** + trường tuỳ chọn `deps` trong `vis.lock` (`#119`, giữ `LOCK_PHIEN_BAN = 2`) + đánh giá `set[T]` thật (`ADR-003`).
+2. **Phê duyệt `ADR-001` — `#31` `vis.lock` Parent-Walk An Toàn (áp ngay cho `ST-391b`)**:
+   - Khi `vis-loader` nạp `use pkg.<tên>[.<module>]` (tại `crates/vis-loader/src/modules/nap.rs`), tìm `vis.lock` bắt đầu từ `main_dir` đi ngược lên cha (`ancestors()`) và **DỪNG** ở điều kiện sớm nhất:
+     1. Thấy tệp thường `vis.lock` (không phải symlink thoát ra ngoài `lock_dir`; kiểm bằng `symlink_metadata`/canonicalize) ⇒ dùng chính `lock_dir` làm gốc cho `vis.lock` và `.vis/pkg/` tương ứng.
+     2. Chạm thư mục có `.git` (tệp hoặc thư mục `.git`) — kiểm tra `vis.lock` tại chính thư mục chứa `.git` đó rồi **KHÔNG leo vượt ra ngoài gốc repo**.
+     3. Đạt trần tối đa **8 bậc cha** kể từ `main_dir`.
+     4. Chạm `$HOME` (`USERPROFILE` trên Windows) hoặc gốc hệ tệp `/` / ổ đĩa — kiểm tại đó nếu chính `main_dir` nằm đúng mức này, **KHÔNG leo qua `$HOME`**.
+   - **Tương thích ngược `1.0` 100%**: nếu `main_dir/vis.lock` tồn tại thì hành vi đồng nhất từng byte với `v1.0.0`; `LOCK_PHIEN_BAN` giữ nguyên `= 2`; không thêm mã lỗi hay hàm std mới.
+3. **Mở Sóng 80 (`ST-391a..d` — 4 luồng song song rời tệp 100%, chuẩn bị nền & kiến trúc `v1.1.0`)**:
+   - **W1 · `ST-391a` (MÃ THẬT — Mở nhánh phát triển `1.1.0-dev` hậu `v1.0.0` GA)**:
+     - **Phạm vi tệp**: `Cargo.toml`, `Cargo.lock`, `vis-host-wasm/Cargo.lock`, `crates/vis-loader/src/cache.rs`, `crates/vis-cli/tests/cli_it/st289_version.rs`, `crates/vis-conformance/tests/misc_api_it/version_workspace.rs`, `editors/vscode/package.json`.
+     - **Mục tiêu**: bump `[workspace.package] version = "1.1.0-dev"` (regenerate cả 2 `Cargo.lock` bằng `cargo update -w`); `cache::PHIEN_BAN` thêm `+v110-dev-2026-12-01` (bắt đầu bằng `"1.1.0-dev+"`), re-pin `khoa_cache_ghim` + `assert_ne!` với khoá `1.0.0` (`1804dbea…`); cập nhật `BAN = "1.1.0-dev"` ở 2 version test và `editors/vscode/package.json`. Giữ nguyên 100% `API-*`/`VBC1`/`VIS_PLUGIN_ABI_V1`/`LOCK_PHIEN_BAN`.
+     - **KPI**: `vis --version == vis 1.1.0-dev`, `./vis-dev gate --fast` PASS (**≥ 4002**), `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`.
+   - **W2 · `ST-391b` (MÃ THẬT + TEST — Triển khai `#31` `vis.lock` parent-walk theo `ADR-001`)**:
+     - **Phạm vi tệp**: `crates/vis-loader/src/modules/nap.rs`, `crates/vis-loader/src/modules/duong_dan.rs` (nếu cần), và unit/integration test trong `crates/vis-loader/src/` hoặc thư mục con `crates/vis-cli/tests/net_pkg_it/**` (**0 `.rs` cấp 1 mới — giữ R8 = 39/40**).
+     - **Mục tiêu**: hiện thực đúng 4 điều kiện dừng + chống symlink thoát biên của `ADR-001`; viết đủ test cho: (a) `main_dir/vis.lock` cũ giữ nguyên; (b) `src/app/main.vis` nạp được `use pkg.*` từ `vis.lock` ở cha (2–3 bậc); (c) dừng đúng tại ranh giới `.git` (không leo ra `vis.lock` ngoài repo); (d) dừng đúng tại trần 8 bậc; (e) từ chối symlink `vis.lock` trỏ ngoài biên.
+     - **KPI**: toàn bộ ca test mới PASS, `./vis-dev gate --fast` PASS, `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`, R8 giữ **39/40**, 0 `unsafe`.
+   - **W3 · `ST-391c` (PROFILE THẬT + `ADR-002` — Thiết kế Worker Envelope `P2b-4b`)**:
+     - **Phạm vi tệp**: `docs/adr/ADR-002-worker-p2b-4b.md` (mới, SPDX, tuân R6), `docs/README.md` (thêm mục `docs/adr/`), và log profile ngoài repo `/home/ps/vislogs/st391c-*`.
+     - **Mục tiêu**: chạy đo phân rã chi phí thực tế (trên máy yên tĩnh `loadavg < 2,0`, **KHÔNG chạy song song với gate/fuzz nặng**) cho `crates/vis-runtime/src/worker/{pool.rs,ctx.rs,board.rs,orchestrate.rs}` để thiết kế cụ thể **P2b-4b** (chunk-local pure-CPU fast path + outcome slot nhẹ không cấp `WorkerCtx` đầy cho task CPU thuần, giữ nguyên 100% hành vi `VS0506`/`VS0509`, `worker_leak_it`, `st317b`, 0 `unsafe`, 0 đổi API/VBC1), nêu rõ tệp đụng, cắt lát Sóng 81 và tiêu chí nghiệm thu `≤ 1,8×` W=1.
+     - **KPI**: `docs/adr/ADR-002-worker-p2b-4b.md` có số đo thật + sha log ngoài repo, `./vis-dev doc-examples` (`BLOCK_COUNT = 31`) + `./vis-dev rules` (R1..R10, gồm R6) + `./vis-dev gate --fast` PASS.
+   - **W4 · `ST-391d` (`ADR-003` — Thiết kế Additive `cmd --help`, `vis.lock` `deps` `#119` & Đánh giá `set[T]`)**:
+     - **Phạm vi tệp**: `docs/adr/ADR-003-cmd-help-and-v11-scope.md` (mới, SPDX, tuân R6; không chạm `docs/README.md` để rời tệp 100% với W3).
+     - **Mục tiêu**: đối chiếu mã nguồn thật (`crates/vis-syntax`, `crates/vis-hir`, `crates/vis-cli/src/cli/run_cmd.rs`, `crates/vis-loader/src/lock_meta.rs`) để lập thiết kế **100% additive SemVer `1.x`** cho: (1) `cmd` tự sinh `--help`/`-h` (liệt kê tên, tham số, cờ, mặc định, exit `0`, tôn trọng `cmd` đã tự khai cờ `-h`/`--help`); (2) trường tuỳ chọn `"deps": [...]` trong `vis.lock` giữ nguyên `LOCK_PHIEN_BAN = 2` (`#119`, tương thích ngược 100%); (3) đánh giá phạm vi & rủi ro `set[T]` thật (nếu đụng `API-STD` hoặc VBC1 thì nêu đích danh phép cộng).
+     - **KPI**: dẫn chứng `tệp:dòng` thật, `./vis-dev doc-examples` (`BLOCK_COUNT = 31`) + `./vis-dev rules` (R1..R10, gồm R6) + `./vis-dev gate --fast` PASS.
+4. **Điểm dừng bắt buộc sau Sóng 80**: sau khi 4/4 `ST-391a..d` `DONE` trên `main`, Builder tổng kết Sóng 80 (`VD-448`) và **DỪNG trình A0 phê duyệt `ADR-002` & `ADR-003`** trước khi mở Sóng 81 triển khai (`docs/COMPATIBILITY-v1.md` §3.3). **KHÔNG** tự mở Sóng 81, **KHÔNG** tự tag.
+5. **Bất biến**: SemVer `1.x` additive-only (0 phá vỡ `docs/COMPATIBILITY-v1.md` §1), 0 `unsafe`, **R8 = 39/40**, `BLOCK_COUNT = 31`, `SO-NO.md = 215 = 0/195/16/3/1` (không tự sửa số mở/VS3 khi chưa có duyệt A0), luật cấm `VD-419` §2 & `VD-439` Q4 & `VD-444` §2 hiệu lực vĩnh viễn.
