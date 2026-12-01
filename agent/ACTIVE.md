@@ -22,7 +22,7 @@
 
 ## 3. Lộ trình Hậu GA — Track **`v1.1.0`** (**Sóng 80 `ST-391a..d`**, Dừng trình A0 duyệt `ADR-002`/`ADR-003`)
 
-> **Sóng 81 đã mở** (chỉ thị A0 mới: A0 review sau, `mps` bận): **`ST-392a` DONE** (commit `97948cb8` — ADR-003-B `deps` trong `vis.lock`, additive, `LOCK_PHIEN_BAN = 2`, gate 4017, diff 100k `lech=0`); **`ST-392b`** (ADR-002 Step 1, envelope fast path) và **`ST-392c`** (ADR-003-A, `cmd --help`) đang chạy trong worktree riêng (`/home/ps/vis-wt/st392b-fast`, `/home/ps/vis-wt/st392c-help`), chưa merge vào `main`. ADR-002/ADR-003 vẫn chờ A0 phê duyệt chính thức.
+> **Sóng 81** (chỉ thị A0 mới: A0 review sau, `mps` bận): **`ST-392a` DONE** (commit `97948cb8` — ADR-003-B `deps`, additive, `LOCK=2`, gate 4017, diff 100k `lech=0`); **`ST-392b` HOLD** (commit `4f4e626a`, nhánh `st392b-fast` — pool4_none 15.0→3.5 ms đạt, W4/W1 2.75× chưa đạt ≤1.8× ⇒ HOLD theo ADR-002 ngưỡng dừng; gate PASS, 3 test); **`ST-392c` DONE** (commit `23d76f62`, nhánh `st392c-help` — `cmd` tự sinh `--help`/`-h`, additive, gate PASS, 2 test). ADR-002/ADR-003 vẫn chờ A0 phê duyệt chính thức; các nhánh chưa merge vào `main`.
 
 | Sóng | Luồng / Task | Phạm vi tệp (disjoint) | Mục tiêu & KPI nghiệm thu |
 |---|---|---|---|
