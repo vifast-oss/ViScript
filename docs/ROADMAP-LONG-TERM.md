@@ -40,7 +40,7 @@ flowchart LR
 | **Sóng 81** (`ST-392a..c`) | **`DONE` 3/4** (`VD-450`) | **W1 (`ST-392a`)**: `ADR-002` Bước 1 `spawn_cpu_batch` đạt **`pool4_none 15,0 → 3,5 ms`** (`4f4e626a`, A0 tháo HOLD tại `VD-450`). **W2 (`ST-392b`)**: `cmdsig::help_text` + seam `ha_stage` đã lên `main` (`bfcde4b1`, 3 điểm tinh chỉnh giao `ST-393b`). **W3 (`ST-392c`)**: **`#119`** `GoiKhoa.deps` per-package (ẩn khi rỗng, `LOCK_PHIEN_BAN = 2`, +3 test, `DONE` trên `main`). **W4 (`ST-392d`)**: chuyển chạy đồng bộ cùng Sóng 82. | `ADR-002` & `ADR-003` (`ACCEPTED` `VD-449`, tháo HOLD `VD-450`) |
 | **Sóng 82** (`ST-393a..c` + `ST-392d`) | **Chốt 1/4 trọn vẹn (`ST-393b`), còn 4 khoảng hở sang Sóng 82b** (`VD-451`) | **`ST-393b` (`8afcd3f7`) DUYỆT SẠCH**: vá `cmdsig.rs:393`, `stage.rs` chỉ quét con trực tiếp, `hop.rs` ưu tiên `Type::Str`, +8 test E2E `cmd_help.rs`, xoá nhánh `st392b-fast`/`st392c-help`. `ST-393a` mới land Bước 1 (`pool.rs` 963 dòng + `OutcomeBoard`, chưa nối `exec.rs`/`vm/worker.rs`); `ST-393c` sửa nhầm dòng 375 `SO-NO.md` (chưa đóng dòng #119:207 & §8) và thiếu E2E `net_pkg_it`; `ST-392d` chưa cập nhật `SPEC.md`/`docs/README.md`; `ADR-004`/`005` bị bác viết lại. | `VD-451` kiểm toán mã nguồn trực tiếp |
 | **Sóng 82b** (`ST-393d..g`) | **Đóng gọn tại `VD-452`** (A0 trực tiếp chốt `ADR-004`/`005` + `SPEC` §8.2/§12.1 + `SO-NO` §8) | Sóng 82b đóng `#119` ở `SO-NO.md` (`196/15`), đo corpus thật `vis test --strict-caps` (**`conformance` 573/573, `sem` 518/525**), cập nhật `SPEC` §12 & `docs/README.md`. Tại `VD-452`, A0 kiểm toán logic toàn bộ mã Sóng 81–82, **tự biên soạn & ký `ACCEPTED` `ADR-004`/`ADR-005`** (chỉ mở mã cho Track `v1.2.0` sau tag `v1.1.0`), và dời nối engine `ADR-002` Bước 2 (`exec.rs`/`vm/worker.rs`) sang `v1.2.0` để `v1.1.0` ổn định tuyệt đối. | `ADR-004`/`ADR-005` `ACCEPTED` (`VD-452`, áp cho `v1.2.0`) |
-| **Sóng 83** (`ST-394a..d`) | **Pha 1 `DONE` 2/2 (`H_code 1.1.0 = f42c6c08` đóng băng); Pha 2 tách Đợt 2A (`ps`+`psvn` chạy ngay) / Đợt 2B (`mps`+`R44`)** (`VD-456`) | **Pha 1 (`DONE` 2/2)**: **`ST-394a`** (`17181b74`, `3ab21151`, `efe54e15`, `9feb4d82`, `f42c6c08`) bump trọn `1.1.0` (đủ `Cargo.toml`, 2×`Cargo.lock` gồm `vis-host-wasm`, `PHIEN_BAN` `v110-2026-12-01`, `vscode`) + vá kiểm toán `cmd_help.rs`/`pkg_lock.rs`/`pool.rs`; **`ST-394b`** (`bab7c912`) đồng bộ `CHANGELOG.md`/`README.md`/`CHEAT-SHEET-ViScript.md`/`editors/vscode/README.md`. **Pha 2 (`READY`, runbook `agent/JOURNAL/huong-dan-song83-pha2.md`)**: Đợt 2A (`ps`+`psvn`+WASI+staging+bảo mật+bench tuần tự `loadavg < 2,0`) chạy NGAY trên `f42c6c08`; Đợt 2B (`mps` lượt 1 + `st394c-prefreeze-v110.md` + `R44` + `tag-v110.md`) chạy khi `mps` rảnh → **DỪNG CỨNG trình A0 cắt tag `v1.1.0`**. | Luật 2 Pha `VD-444` §2 + A0 ký tag `v1.1.0` |
+| **Sóng 83** (`ST-394a..d`) | **Pha 1 `DONE` 2/2 · Đợt 2A (`ps`+`psvn`) PASS 9/9 (`H_code 1.1.0 = f42c6c08` đóng băng); chờ `mps` rảnh chạy Đợt 2B** (`VD-457`) | **Pha 1 (`DONE` 2/2)**: `ST-394a` (`f42c6c08`) + `ST-394b` (`bab7c912`). **Pha 2A (`PASS 9/9` trên `ps`+`psvn`)**: gate `ps`, WASI `400×2`, `vis-diff 100k lech=0`, staging `vis 1.1.0` `SHA256SUMS` 3/3, `csv-join-smoke 22/22`, security (`landlock 20/20`, `security_it 79/79`), `psvn` Windows lượt 1 xanh, bench `loadavg 0,19` Q4 `0/10`. **Pha 2B (`READY` khi `mps` rảnh)**: `mps` lượt 1 + `st394c-prefreeze-v110.md` + `R44` + `tag-v110.md` → A0 cắt tag `v1.1.0`. | Luật 2 Pha `VD-444` §2 + A0 ký tag `v1.1.0` |
 
 **Tiêu chí thoát `v1.1.0`**:
 - `vis --version == vis 1.1.0`, 3-OS lượt 1 xanh 100%, 0 flake, `vis-diff 100k lech=0`.
@@ -50,9 +50,9 @@ flowchart LR
 
 ---
 
-### Chân trời 2 — `v1.2.0`: Mạng Production, Siết Bảo mật & Độ tin cậy Gói *(Sóng 84–88 · SemVer `1.x` Additive)*
+### Chân trời 2 — `v1.2.0`: Mạng Production, Siết Bảo mật & Độ tin cậy Gói *(Sóng 84–88 · SemVer `1.x` Additive · **Đang mở Sóng 84 trên nhánh cách ly `track/v1.2`**, `VD-457`)*
 
-**Mục tiêu**: đưa lớp mạng, sandbox Linux và quản trị gói lên chuẩn vận hành sản xuất lâu dài, đóng thêm **6 mục VS3** (toàn phần hoặc pha additive `1.x`) mà vẫn bảo toàn 100% hành vi mặc định của `v1.0.0`.
+**Mục tiêu**: đưa lớp mạng, sandbox Linux và quản trị gói lên chuẩn vận hành sản xuất lâu dài, đóng thêm **6 mục VS3** (toàn phần hoặc pha additive `1.x`) mà vẫn bảo toàn 100% hành vi mặc định của `v1.0.0`. *(Nhánh `track/v1.2` cách ly hoàn toàn — CHỈ merge vào `main` sau khi tag `v1.1.0` được A0 cắt.)*
 
 | Khối công việc | ADR | Mục tiêu kỹ thuật & Ràng buộc tương thích |
 |---|---|---|
@@ -62,9 +62,9 @@ flowchart LR
 | **Toàn vẹn Cache & Gói (`#114`, `#118` pha cục bộ)** | `ADR-006` | Đối chiếu `source_hash` VBC1 với khoá cache khi nạp `.visc` (`#114`, nội bộ §2); thêm siêu dữ liệu tuỳ chọn `yanked` trong manifest, lệnh `vis pkg tree` / `vis pkg verify` khai thác `GoiKhoa.deps`, và kiểm chứng chữ ký tuỳ chọn bằng khoá công khai cục bộ (`#118` pha 1 — giữ `LOCK_PHIEN_BAN = 2`, 0 phụ thuộc mạng trong test). |
 
 **Nhịp sóng dự kiến**:
-- **Sóng 84**: Mở `1.2.0-dev` + triển khai `ADR-004` (`#83`, `#127`) sau khi A0 duyệt.
-- **Sóng 85**: Triển khai `ADR-005` (`#43`, `#120`, `#33` audit opt-in) + soạn `ADR-006`.
-- **Sóng 86**: Triển khai `ADR-006` (`#114`, `#118` pha cục bộ, `vis pkg tree`/`verify`).
+- **Sóng 84 (`ST-395a..c` · `READY` trên `track/v1.2`, `VD-457`)**: triển khai `ADR-005` trọn bộ (`#43`, `#120`, `#33` pha 1 `--audit-caps`) + `ADR-004` `#127` (Landlock `ABI::V5` đàm phán mềm) — 0 phụ thuộc Cargo mới, kiểm chứng `ps` + `psvn`.
+- **Sóng 85**: triển khai `ADR-004` `#83` (`gzip` có trần chống bom nén + async HTTP/1.1 keep-alive) + nối engine `ADR-002` Bước 2 (`exec.rs`/`vm/worker.rs`, tách `pool.rs ≤ 700`) + soạn `ADR-006`.
+- **Sóng 86**: triển khai `ADR-006` (`#114`, `#118` pha cục bộ, `vis pkg tree`/`verify`).
 - **Sóng 87**: E2E tích hợp bảo mật/mạng/gói, đồng bộ `SPEC.md` §12 + `SO-NO.md`, soạn `ADR-007` (LSP v2 cho `v1.3.0`).
 - **Sóng 88**: Pre-Freeze 2 Pha 3-OS + security/fuzz smoke + **`R45`** → **DỪNG trình A0 cắt tag `v1.2.0`**.
 

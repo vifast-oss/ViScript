@@ -1,6 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-01 (`VD-457` — ĐỢT 2A `ps`+`psvn` PASS 9/9, `main` ĐÓNG BĂNG `v1.1.0` CHỜ `mps` & MỞ SÓNG 84 `ST-395a..c` TRÊN NHÁNH CÁCH LY `track/v1.2`). Đọc khối này, [`ACTIVE.md`](ACTIVE.md) và [`JOURNAL/huong-dan-song84-v12.md`](JOURNAL/huong-dan-song84-v12.md) trước.**
+> - **Trục A (`main`, `H_code 1.1.0 = f42c6c08` ĐÓNG BĂNG TUYỆT ĐỐI)**: Đợt 2A (`ST-394c` Bước 1–9) đã **PASS 9/9 exit 0** trên `ps` + `psvn` (`psvn` lượt 1 xanh, bench Q4 `0/10` `loadavg 0,19`, `origin/main` nguyên vẹn); chờ `mps` rảnh chạy nốt Đợt 2B (Bước 10–13) → A0 cắt tag **`v1.1.0`**.
+> - **Trục B (`track/v1.2`, chạy NGAY trên `ps` + kiểm chứng chéo `psvn`)**: mở **Sóng 84 (`ST-395a..c`, QUEUE 682 hàng, 0 phụ thuộc Cargo mới, 0 `unsafe`, R8 39/40)** triển khai trọn `ADR-005` (`#43`, `#120`, `#33` pha 1 `--audit-caps`) + `ADR-004` `#127` (Landlock `ABI::V5` đàm phán mềm) theo [`JOURNAL/huong-dan-song84-v12.md`](JOURNAL/huong-dan-song84-v12.md). **CẤM push/merge `track/v1.2` vào `main` trước khi A0 cắt tag `v1.1.0`.**
+>
+> *(Khối lịch sử `VD-456`, 2026-12-01, giữ nguyên theo `VD-142`)*
 > **TRẠNG THÁI HIỆN HÀNH — 2026-12-01 (`VD-456` — ĐÓNG BĂNG TUYỆT ĐỐI `H_code 1.1.0 = f42c6c08` & BAN HÀNH RUNBOOK CHI TIẾT PHA 2 ĐỢT 2A/2B). Đọc khối này, [`ACTIVE.md`](ACTIVE.md) và [`JOURNAL/huong-dan-song83-pha2.md`](JOURNAL/huong-dan-song83-pha2.md) trước.**
 > - **`H_code 1.1.0` chính thức = `f42c6c08`** (comment-only diff ở `cmd_help.rs:88`, 0 đổi logic) — **CẤM TUYỆT ĐỐI** mọi commit sửa thêm mã nguồn cho đến khi xong Sóng 83 Pha 2.
 > - **Tách Pha 2 thành 2 đợt tại [`JOURNAL/huong-dan-song83-pha2.md`](JOURNAL/huong-dan-song83-pha2.md)**: **Đợt 2A** (Bước 1–9: `ps` + WASI `400×2` + diff 100k + staging + `csv-join-smoke` 22/22 + 4 security smoke + `psvn` Windows lượt 1 + bench tuần tự `loadavg < 2,0`) **chạy NGAY không cần chờ `mps`**; **Đợt 2B** (Bước 10–13: `mps` macOS lượt 1 + `st394c-prefreeze-v110.md` + `R44` + `tag-v110.md`) chạy ngay khi `mps` rảnh → **DỪNG CỨNG trình A0 ký GO & cắt tag annotated `v1.1.0`**.

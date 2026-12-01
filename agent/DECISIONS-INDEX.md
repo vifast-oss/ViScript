@@ -459,3 +459,4 @@
 | VD-454 | Kiểm toán Sóng 83 Pha 1 (3ab21151..9d283515), A0 trực tiếp hoàn tất ST-394b (bab7c912) & yêu cầu khép 2 điểm nhỏ cuối ST-394a (vis-host-wasm/Cargo.lock + fast_boards_parallel_w4) trước Pha 2 — A0, 2026-12-01 | đã chốt | 6112 |
 | VD-455 | Nghiệm thu chốt Sóng 83 Pha 1 (ST-394a+b DONE 2/2), đóng băng H_code 1.1.0 = 9feb4d82 & mở đèn xanh Pha 2 (ST-394c+d) khi mps rảnh — A0, 2026-12-01 | đã chốt | 6133 |
 | VD-456 | Cập nhật H_code 1.1.0 = f42c6c08 (đóng băng tuyệt đối) & ban hành hướng dẫn từng bước Sóng 83 Pha 2 (Đợt 2A ps+psvn chạy ngay / Đợt 2B mps+R44) — A0, 2026-12-01 | đã chốt | 6152 |
+| VD-457 | Ghi nhận Đợt 2A ST-394c PASS 9/9 (ps+psvn), giữ main đóng băng cho v1.1.0 & mở Sóng 84 (ST-395a..c: ADR-005 + #127 Landlock V5) trên nhánh cách ly track/v1.2 — A0, 2026-12-01 | đã chốt | 6165 |
