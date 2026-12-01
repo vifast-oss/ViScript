@@ -3,8 +3,9 @@
 
 > **Đây là tài liệu HỌC, không phải nguồn sự thật của dự án.**
 > Sinh ngày **2026-11-16** (repo ViFastOs), **chép sang repo ViScript ngày 2026-11-17** (ST-178); cập nhật
-> **2026-11-21** (VD-270: CLI/LSP/`std.*` mới, API-STD cập nhật) và **2026-11-29** (Sóng 69 / `VD-423`:
-> `int()`/`float()`, pattern enum tiền tố `Shape.Circle(r)`, completion LSP sau `.`). Các ô ✔ cũ giữ nguyên từ lần kiểm chứng
+> **2026-11-21** (VD-270: CLI/LSP/`std.*` mới, API-STD cập nhật), **2026-11-29** (Sóng 69 / `VD-423`:
+> `int()`/`float()`, pattern enum tiền tố `Shape.Circle(r)`, completion LSP sau `.`), và **2026-12-01**
+> (`v1.1.0` / `ST-394b`: `cmd --help`/`-h`, `#31` `vis.lock` parent-walk, `#119` `GoiKhoa.deps`). Các ô ✔ cũ giữ nguyên từ lần kiểm chứng
 > `target/debug/vis` @ `f4005aed` (111 lượt chạy snippet); mục thêm sau được khoá bởi test Rust tương ứng.
 > Nguồn sự thật của ngôn ngữ: code + `test/sem/**`,
 > [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
@@ -236,7 +237,7 @@ Method trên giá trị (không cần `use`):
 | Viết | Ghi chú |
 |---|---|
 | `ls ./photos \| where size > 5mb \| sort_by size --desc \| take 10` | pipeline trong `.vish` / ViShell |
-| `pub cmd ls(path: path = p".") -> stream[FileEntry]:` | `cmd` = hàm + cờ `--x`; tự sinh `--help` **[DỰ KIẾN]** — chưa có ở HEAD (P0-3) |
+| `pub cmd ls(path: path = p".") -> stream[FileEntry]:` | `cmd` = hàm + cờ `--x`; tự sinh `--help`/`-h` **[ĐÃ CÓ]** (`v1.1.0` / `ST-392b`+`ST-393b`, opt-out tĩnh khi `cmd` tự khai `--help`/`-h`, parity interp ≡ VM) |
 | `cmd { ls (dir) \| where size > 5mb }` | dùng pipeline ngay trong `.vis` |
 | `extern cmd git(sub: GitSub, --oneline: bool, ...rest: str)` | khai chữ ký cho chương trình ngoài |
 | `^ten` | ép gọi chương trình **ngoài** |

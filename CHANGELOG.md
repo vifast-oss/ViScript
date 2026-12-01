@@ -3,6 +3,28 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
+## v1.1.0 — 2026-12-01 (Sóng 80–83 · Pre-Freeze, chờ Pha 2 3-OS & A0 cắt tag `v1.1.0`, `VD-447`..`VD-454`)
+
+> **Bản phát hành additive `v1.1.0` (SemVer `1.x` Additive-Only)**: bảo toàn **100%** hợp đồng ổn định
+> [`docs/COMPATIBILITY-v1.md`](docs/COMPATIBILITY-v1.md) §1 (**0 đổi** `API-STD` 167 hàm, `API-CODES` 56 mã,
+> `API-VBC1` 53+2 + `Span.file_id`, `VIS_PLUGIN_ABI_V1 = 1`, `LOCK_PHIEN_BAN = 2`, exit `0/1/2/101/130`,
+> `cap[*]`). Mọi thay đổi đều qua cổng ADR (`ADR-001`..`ADR-003`). Sổ nợ đóng thêm `#119` ⇒
+> **`0 mở / 196 đóng / 15 VS3 / 3 không làm / 1 điều hướng = 215`**.
+
+- **Sóng 80 (`ST-391a..d`, `VD-447`/`VD-448`)**:
+  - `ST-391a`: mở nhánh `1.1.0-dev` + vô hiệu hoá cache `1.0.0`.
+  - `ST-391b`: triển khai **`#31` `vis.lock` parent-walk an toàn** theo [`ADR-001`](docs/adr/ADR-001-lock-parent-walk.md) (4 điều kiện dừng + kiểm biên symlink, +12 test trong `net_pkg_it/lock_parent_walk.rs`, 0 `unsafe`).
+  - `ST-391c`/`ST-391d`: profile yên tĩnh worker `P2b-4b` & soạn [`ADR-002`](docs/adr/ADR-002-worker-p2b-4b.md), [`ADR-003`](docs/adr/ADR-003-cmd-help-and-v11-scope.md).
+- **Sóng 81–82b (`ST-392a..d`, `ST-393a..g`, `VD-449`..`VD-452`)**:
+  - **`cmd` tự sinh `--help` / `-h`** (`ST-392b`, `ST-393b`, vá assertion `17181b74`, [`ADR-003`](docs/adr/ADR-003-cmd-help-and-v11-scope.md)): dùng `vis_hir::cmdsig::help_text` qua seam `lower/cmd/stage.rs::ha_stage` + `hop.rs` ưu tiên `Type::Str` (`foo --help | lines`), opt-out tĩnh khi `cmd` tự khai `--help`/`-h`, dừng ở `--`, không quét vào `CmdGroup`/`CmdClosure`, parity 100% interp ≡ VM (+8 test E2E `cli_it/cmd_help.rs`).
+  - **`#119` `GoiKhoa.deps` per-package trong `vis.lock`** (`ST-392c`, test 0-deps `17181b74`, [`ADR-003`](docs/adr/ADR-003-cmd-help-and-v11-scope.md)): lưu phụ thuộc từng gói vào `packages[].deps`, ẩn hoàn toàn khi rỗng (byte-identical `v1.0.0` cho gói 0 phụ thuộc), giữ nguyên `LOCK_PHIEN_BAN = 2` (+4 test trong `net_pkg_it/pkg_lock.rs`); đóng `#119` trong `agent/SO-NO.md`.
+  - **Nền nội bộ `ADR-002` `spawn_cpu_batch`** (`ST-392a`, `ST-393a`, vá `is_parallel`/clone `3ab21151`): `#[doc(hidden)]`, 0 `unsafe`, đo `pool4_none 15,0 → 3,5 ms` (−77%); **chưa nối** vào `vis-interp`/`vis-vm` (dời sang Track `v1.2.0` để bảo vệ độ ổn định `v1.1.0`).
+  - **Chuẩn bị Track `v1.2.0`**: đồng bộ `docs/SPEC.md` §8.2/§12.1; A0 biên soạn & ký `ACCEPTED` [`ADR-004`](docs/adr/ADR-004-http-landlock-v12.md) (`#83`/`#127`) và [`ADR-005`](docs/adr/ADR-005-strict-caps-audit-v12.md) (`#43`/`#120`/`#33` opt-in, kèm số đo corpus thật `conformance` 573/573, `sem` 518/525) — chỉ mở mã sau khi cắt tag `v1.1.0`.
+- **Sóng 83 (`ST-394a..d`, Luật 2 Pha Pre-Freeze `VD-444` §2)**:
+  - `ST-394a` (`17181b74`, `3ab21151`, `efe54e15`): bump `1.1.0-dev → 1.1.0`, re-pin `cache::PHIEN_BAN` (`v110-2026-12-01`) + `assert_ne!` với `1.1.0-dev`/`1.0.0`, vá kiểm toán `cmd_help.rs`/`pkg_lock.rs`/`pool.rs`.
+  - `ST-394b`: đồng bộ `CHANGELOG.md`, `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/README.md` cho `v1.1.0`.
+  - `ST-394c`/`ST-394d` *(Pha 2 — đang chờ `mps` rảnh)*: Pre-Freeze 3-OS lượt 1 + staging `SHA256SUMS` + WASI + bench yên tĩnh + `R44` + `tag-v110.md`.
+
 ## v1.0.0 — 2026-12-01 (GA — Sóng 77–79, **ĐÃ TAG `v1.0.0` GA**, `VD-440`..`VD-446`)
 
 > **Phát hành chính thức `v1.0.0` GA (`VD-446`, 2026-12-01)**: A0 ký GO Q1–Q6 trên bằng chứng
