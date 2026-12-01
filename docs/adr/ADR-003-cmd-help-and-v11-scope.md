@@ -3,11 +3,11 @@
 
 | Trường | Giá trị |
 |---|---|
-| Trạng thái | **ĐỀ XUẤT — chờ Agent 0 phê duyệt** (VD-447 §4: dừng sau Sóng 80 trước Sóng 81) |
-| Phạm vi | Sóng 80 · W4 · `ST-391d` — **docs-only**, không chạm mã sản phẩm / SPEC |
-| Căn cứ | VD-447 §1/§3 W4/§4; `docs/COMPATIBILITY-v1.md` §1/§3/§4; `docs/SPEC.md` §12/§12.1 |
-| Bằng chứng đối chiếu | `/home/ps/vislogs/st391d-audit.log` (mọi dẫn chứng `tệp:dòng` thật, có `SHA256`) |
-| Tệp bị cấm chạm | `docs/README.md` (rời tệp 100% cho `ST-391c`), `docs/COMPATIBILITY-v1.md`, `MIGRATION-v06-to-v1.md` |
+| Trạng thái | **`ACCEPTED` có hiệu đính kỹ thuật (`VD-449`, Agent 0, 2026-12-01)** — xem §7 (Quyết định A & B phê duyệt vào Sóng 81 `ST-392b`/`ST-392c`; Quyết định C `set[T]` giữ nguyên hoãn `v2.0.0`/VS4) |
+| Phạm vi | Sóng 80 · W4 · `ST-391d` (đề xuất gốc) → Sóng 81 `ST-392b`/`ST-392c` (triển khai sau `VD-449`) |
+| Căn cứ | `VD-449` §2; `VD-447` §1/§3 W4/§4; `docs/COMPATIBILITY-v1.md` §1/§3/§4; `docs/SPEC.md` §12/§12.1 |
+| Bằng chứng đối chiếu | `/home/ps/vislogs/st391d-audit.log` (mọi dẫn chứng `tệp:dòng` thật, có `SHA256`) + kiểm chứng mã trực tiếp của Agent 0 (`stage.rs`, `hop.rs`, `khoa.rs`, `goi.rs`, `lock_meta.rs`) |
+| Tệp bị cấm chạm | `docs/COMPATIBILITY-v1.md` §1 (bất biến đóng băng), `MIGRATION-v06-to-v1.md` |
 
 ## 1. Bối cảnh và tiêu chí quyết định
 
@@ -60,7 +60,7 @@ Ba tiêu chí bắt buộc cho mỗi đề xuất dưới đây:
 | Hằng khóa phiên bản = `2` (frozen) | `crates/vis-loader/src/lock_meta.rs:117`; hợp đồng `docs/COMPATIBILITY-v1.md:54` (§1.5: "không tăng ... trong bản patch/minor") |
 | `#119` nằm trong danh sách **hoãn** `v1.1+` | `docs/COMPATIBILITY-v1.md:120` (§3.1), `:149` (§4.1: minor được cộng nếu không phá §1) |
 | Cấu trúc đọc hiện tại: `Khoa { phien_ban, roots, goi }` | `crates/vis-loader/src/lock_meta.rs:119-126`; `GoiKhoa` tại `:104-114` |
-| Reader **bỏ qua trường lạ** — chấp nhận `lock = 1` hoặc `2`; `roots` vắng ⇒ map rỗng; `entry` và `version_req` vắng ⇒ `None` | `crates/vis-loader/src/lock_meta.rs:151-177`, `:178-196`, `:237-252` |
+| Reader **bỏ qua trường lạ** — chấp nhận `lock = 1` hoặc `2`; `roots` vắng ⇒ map rỗng; `entry` và `version_req` vắng ⇒ `Option::None` | `crates/vis-loader/src/lock_meta.rs:151-177`, `:178-196`, `:237-252` |
 | `roots` đã là map `name → req`, chuẩn hoá bằng `VersionReq::parse(..).chuan_hoa()` | `crates/vis-loader/src/lock_meta.rs:184-195` (cụ thể `:191-194`) |
 | Writer ghi cố định `[lock, roots, packages]` theo thứ tự deterministic | `crates/vis-pkg/src/pkg/khoa.rs:15-62` (đặc biệt `:48-60`), `:73-80` (`ghi_lock`) |
 | Cơ chế nâng cấp an toàn cũ (không cần sửa) | `crates/vis-loader/src/lock_meta.rs:128-133` (`can_migrate`), `:135-149` (`nang_cap_lock`); hợp đồng `docs/COMPATIBILITY-v1.md:172` (§4.3) |
@@ -129,3 +129,24 @@ Ba tiêu chí bắt buộc cho mỗi đề xuất dưới đây:
 | Đối chiếu `tệp:dòng` thật + verdict + `SHA256` | `/home/ps/vislogs/st391d-audit.log` |
 | Kết quả `doc-examples` / `rules` / `gate --fast` | `/home/ps/vislogs/st391d-doc-examples.log`, `st391d-rules.log`, `st391d-gate.log` |
 | Toolchain | `rustc 1.100.0`, `RUSTUP_TOOLCHAIN=1.100.0`, `CARGO_BUILD_JOBS=2`, `TMPDIR` riêng |
+
+---
+
+## 7. Phụ lục Phê duyệt & Hiệu đính Kỹ thuật của Agent 0 (`VD-449`, 2026-12-01)
+
+Sau khi kiểm chứng trực tiếp trên mã nguồn (`stage.rs`, `hop.rs`, `run_cmd.rs`, `lock_meta.rs`, `khoa.rs`, `goi.rs`), **Agent 0 phê duyệt `ADR-003`** với **2 hiệu đính kỹ thuật bắt buộc** trước khi triển khai ở Sóng 81 (`ST-392b`, `ST-392c`):
+
+1. **Hiệu đính Quyết định A (`cmd --help`/`-h`) — Đúng seam hạ lệnh (`ST-392b`)**:
+   - **Phát hiện**: `crates/vis-cli/src/cli/run_cmd.rs:60-170` phân tích cờ của chính lệnh CLI `vis run`, **không** phải lời gọi một `cmd` bên trong chương trình `.vish`/`cmd { … }`. Seam đúng là **`crates/vis-types/src/lower/cmd/stage.rs::ha_stage`** (ngay sau khi tìm được `sig` ở dòng 156–169, trước các nhánh sugar `get`/`select`/`sort_by`/`where` và vòng đối số/cờ `466-487`).
+   - **Quy chuẩn bắt buộc**:
+     - Giữ hàm thuần `pub fn help_text(sig: &CmdSig) -> String` trong `crates/vis-hir/src/cmdsig.rs`.
+     - Trong `ha_stage`: nếu stage gọi lệnh `sig` có chứa cờ exact `--help` hoặc `-h` (đứng trước dấu chấm dứt cờ `--`, không có `=`) **và** `sig.params` **không** tự khai tham số `named` tên `help` hay `h` (tôn trọng opt-out tĩnh), hạ toàn bộ stage thành `HExpr::Lit { ty: Type::Str, lit: Lit { kind: LitKind::Str, text: help_text(&sig) }, span: node.span }` và đặt `self.last_stage_ty = Type::Str`.
+     - **Lợi ích kiến trúc**: mọi pipeline trong `.vish` vốn đã đi qua `boc_render` (`hop.rs:57-97`), nên `foo --help` đứng độc lập tự in ra stdout + exit `0`, `foo --help | lines` nối ống tự nhiên như chuỗi, `cmd` có tham số vị trí bắt buộc vẫn in được `--help` không vấp `VS0602`, chương trình ngoài (`ngoai_call`) giữ nguyên `--help` riêng, và **interp / VM / WASI tự động đồng nhất 100%** với `0` thay đổi ở `vis-interp`/`vis-vm`/VBC1/`vis run` CLI!
+2. **Hiệu đính Quyết định B (`#119` `vis.lock` `deps`) — Đúng đồ thị phụ thuộc theo gói (`ST-392c`)**:
+   - **Phát hiện**: map phẳng `"deps": { "<pkg>": "<req>" }` ở cấp cao nhất như §3.2 không biểu diễn được **gói nào phụ thuộc vào gói nào** (`#119`), và luôn ghi `"deps": {}` sẽ làm đổi byte của lock `v1.0.0` không có deps. Trong khi đó `GoiCai` (`crates/vis-pkg/src/pkg/goi.rs:33`) vốn đã giữ sẵn `deps: Vec<(String, String)>` theo từng gói, và `GoiKhoa` (`lock_meta.rs:104-114`) đã có tiền lệ trường tuỳ chọn `entry: Option<String>` ẩn khi vắng (`khoa.rs:40-42`).
+   - **Quy chuẩn bắt buộc**:
+     - Thêm `pub deps: BTreeMap<String, String>` vào **`GoiKhoa`** (`crates/vis-loader/src/lock_meta.rs`) — **giữ nguyên `LOCK_PHIEN_BAN = 2`**, giữ nguyên `can_migrate`/`nang_cap_lock`.
+     - `doc_lock` đọc khoá tuỳ chọn `"deps"` bên trong từng phần tử của `packages[]` (object `{ "<dep>": "<req>" }`, chuẩn hoá từng `<req>` qua `VersionReq::parse(..).chuan_hoa()`, vắng ⇒ `BTreeMap::new()`).
+     - `tao_khoa` (`crates/vis-pkg/src/pkg/khoa.rs`) điền `GoiKhoa.deps` từ `GoiCai.deps`; `gia_tri_khoa` chỉ xuất khoá `"deps"` (đã sắp theo `BTreeMap`, ngay sau `"entry"` / `"version_req"`) **khi `!p.deps.is_empty()`**.
+     - Kết quả: biểu diễn đầy đủ đồ thị có hướng `A → { B: "^1.0" }`, gói 0 deps giữ **nguyên byte-for-byte với `v1.0.0`**, đọc tương thích 2 chiều `v1.0.0 ↔ v1.1.0` không lỗi.
+3. **Quyết định C (`set[T]`)**: **CHẤP THUẬN KHUYẾN NGHỊ** — giữ `set{…} = list[T]` xuyên suốt dòng `1.x`, hoãn chính thức `set[T]` tách biệt sang **`v2.0.0` / VS4** (xem [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md)).

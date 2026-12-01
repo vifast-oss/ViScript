@@ -451,3 +451,4 @@
 | VD-446 | Ký GO Q1–Q6 Sóng 79 (tag-v100.md), cắt & đẩy tag annotated v1.0.0 GA (3-OS lượt 1 xanh trên H_code 1.0.0, R43 41/660) — A0, 2026-12-01 | đã chốt | 5894 |
 | VD-447 | Mở Track v1.1.0 (SemVer 1.x additive-only, ADR-gated), duyệt ADR-001 (#31 vis.lock parent-walk) & mở Sóng 80 (ST-391a..d) — A0, 2026-12-01 | đã chốt | 5913 |
 | VD-448 | Chốt Sóng 80 (ST-391a/b/c/d DONE, HEAD 8ce5213a, gate 4002), 1.1.0-dev + #31 parent-walk + ADR-002/003, DỪNG chờ A0 duyệt ADR | đã chốt | 5948 |
+| VD-449 | Duyệt ADR-002/003 (hiệu đính seam cmd --help & schema GoiKhoa.deps), ban hành kế hoạch dài hạn v1.1–v2.0 (docs/ROADMAP-LONG-TERM.md), mở Sóng 81 (ST-392a..d) & hành lang tự trị Sóng 82–83 tới Pre-Freeze v1.1.0 — A0, 2026-12-01 | đã chốt | 5960 |

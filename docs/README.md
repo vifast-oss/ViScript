@@ -8,7 +8,8 @@
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, đơn vị đo, hàm, module, lỗi, thư viện chuẩn | người đóng góp, người muốn hiểu “vì sao” |
 | [`COMPATIBILITY-v1.md`](COMPATIBILITY-v1.md) | Hợp đồng ổn định & tương thích SemVer `1.x`: cái đóng băng, cái không cam kết, cái hoãn `v1.1+`/VS4, lộ trình `1.0.0-rc1 → 1.0.0 → 1.x` | người dùng, người viết công cụ, người phát hành (ST-386d / VD-435) |
 | [`MIGRATION-v06-to-v1.md`](MIGRATION-v06-to-v1.md) | Hướng dẫn nâng cấp `v0.5.5`/`v0.6.0` → `v1.0.0`: cache tự vô hiệu, API đóng băng, tính năng Sóng 69, mục hoãn `v1.1+`, build & cài VS Code | người dùng nâng cấp từ `0.6`, người phát hành (ST-388d / VD-440) |
-| [`adr/`](adr/ADR-002-worker-p2b-4b.md) | ADR thiết kế: `ADR-002` Worker Envelope `P2b-4b` — phân rã chi phí bằng số đo thật & chunk-local fast path (VD-447, Sóng 80) | người đóng góp runtime/worker, Agent 0 trước khi mở Sóng 81 |
+| [`ROADMAP-LONG-TERM.md`](ROADMAP-LONG-TERM.md) | Lộ trình phát triển dài hạn 4 chân trời (`v1.1.0` → `v1.2.0` → `v1.3.0` → `v2.0.0`/VS4), phân bổ toàn bộ 16 mục VS3, cổng ADR & mô hình vận hành tự trị (`VD-449`) | kiến trúc sư, người đóng góp, người lập kế hoạch phát hành |
+| [`adr/`](adr/ADR-002-worker-p2b-4b.md) | Sổ ADR thiết kế hậu `v1.0.0`: [`ADR-002`](adr/ADR-002-worker-p2b-4b.md) (`P2b-4b` `ACCEPTED`), [`ADR-003`](adr/ADR-003-cmd-help-and-v11-scope.md) (`cmd --help`, `#119` `vis.lock` `deps`, `set[T]` `ACCEPTED` có hiệu đính `VD-449`) | người đóng góp runtime/CLI/pkg, Agent 0 & Builder |
 | [`doc-examples-allow.txt`](doc-examples-allow.txt) | Danh sách khối ví dụ trong thiết kế **chưa chạy được** (có lý do từng dòng) | người bảo trì `doc-examples` |
 
 Quy ước: mọi khối ```vis trong `ViScript-thiet-ke.md` phải **chạy được** (kiểm bằng `./vis-dev doc-examples`), trừ khối có tên trong `doc-examples-allow.txt`.
