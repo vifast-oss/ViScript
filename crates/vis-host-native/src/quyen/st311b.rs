@@ -55,6 +55,7 @@ fn quyen_dir(root: &Path) -> Quyen {
         }],
         bat: true,
         siet: true,
+        audit: false,
         goc: root.to_path_buf(),
         allow_proc: None,
     }

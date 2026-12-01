@@ -30,3 +30,6 @@ mod st309;
 mod st83_no_nho;
 #[path = "security_it/strict_caps.rs"]
 mod strict_caps;
+
+#[path = "security_it/audit_caps.rs"]
+mod audit_caps;

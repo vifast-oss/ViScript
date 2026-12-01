@@ -44,6 +44,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // **ST-130 (VD-124)**: thoát **tường minh** khỏi chế độ siết mặc định khi chương trình dùng gói
     // (`use pkg.*`) — khi đó in **một** dòng cảnh báo ra stderr.
     let mut no_strict_caps = false;
+    // **ST-395b (Sóng 84)**: `--audit-caps` — chỉ ghi nhận thiếu quyền, không chặn.
+    let mut audit_caps = false;
     // `vis run --no-extern`: tắt chương trình ngoài (lệnh lạ ⇒ `VS0601`).
     let mut co_no_extern = false;
     // **VD-270**: nguồn chương trình là **stdin** (tệp ảo `-`), không phải đường tệp.
@@ -89,6 +91,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             "--dry" => dry = true,
             "--strict-caps" => strict_caps = true,
             "--no-strict-caps" => no_strict_caps = true,
+            "--audit-caps" => audit_caps = true,
             "--sandbox-check" => sandbox_check = true,
             "--sandbox" => sandbox = true,
             "--grant" => {
@@ -194,6 +197,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // **ST-130 (VD-124)**: hai cờ mâu thuẫn nhau ⇒ lỗi rõ, không đoán ý người dùng.
     if strict_caps && no_strict_caps {
         eprintln!("vis run: `--strict-caps` và `--no-strict-caps` mâu thuẫn nhau");
+        return ExitCode::from(2);
+    }
+    if audit_caps && strict_caps {
+        eprintln!("vis run: `--audit-caps` và `--strict-caps` mâu thuẫn nhau");
         return ExitCode::from(2);
     }
     // **ST-290 (VD-273)**: áp ngân sách phiên **một lần** cho cả interp lẫn VM.
@@ -332,13 +339,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             "vis run: cảnh báo: chương trình dùng gói nhưng chạy với `--no-strict-caps` — KHÔNG siết quyền (VD-124)"
         );
     }
-    let quyen = match quyen::tao(&ds_cap, &grants, &goc, siet) {
+    let mut quyen = match quyen::tao(&ds_cap, &grants, &goc, siet) {
         Ok(q) => q,
         Err(e) => {
             eprintln!("vis run: {e}");
             return ExitCode::from(2);
         }
     };
+    quyen.dat_audit(audit_caps);
     // ST-240 (#177): giữ bảng `file_id → rel` trước khi partial-move `loaded` vào `h`.
     let file_rel = loaded.file_rel.clone();
     let mut h = vis_types::HirOutput {

@@ -133,6 +133,7 @@ mod tests {
                 .collect(),
             bat: true,
             siet: true,
+            audit: false,
             goc: PathBuf::new(),
             allow_proc: None,
         }

@@ -312,6 +312,7 @@ fn strict_caps_tu_choi_file_backed_nhung_cho_mem() {
         }],
         bat: true,
         siet: true,
+        audit: false,
         goc: dir.clone(),
         allow_proc: None,
     };

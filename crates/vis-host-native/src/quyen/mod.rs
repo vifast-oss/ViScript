@@ -64,6 +64,8 @@ pub struct Quyen {
     /// **ST-81 (VD-108)**: `--strict-caps` — mọi truy cập fs/net phải nằm trong `cap` đã khai;
     /// **không** khai `cap` nào mà chạm fs/net ⇒ `VS0604`. Mặc định `false` (tương thích).
     pub siet: bool,
+    /// **ST-395b (Sóng 84)**: `--audit-caps` — chỉ ghi nhận thiếu quyền, không chặn. Mặc định `false`.
+    pub audit: bool,
     pub goc: PathBuf,
     /// **ST-97**: `Some(ds)` = có ≥1 `--grant` cho cap `Proc` ⇒ chỉ chạy lệnh khớp `ds`.
     pub allow_proc: Option<Vec<String>>,
@@ -292,6 +294,7 @@ pub fn tao(
         moc,
         bat: siet || !ds.is_empty(),
         siet,
+        audit: false,
         goc: goc.to_path_buf(),
         allow_proc: if allow_proc.is_empty() {
             None
@@ -305,6 +308,11 @@ impl Quyen {
     /// **ST-97**: allowlist `cap[Proc]` (nếu người dùng đã `--grant`).
     pub fn allow_proc(&self) -> Option<Vec<String>> {
         self.allow_proc.clone()
+    }
+
+    /// **ST-395b (Sóng 84)**: bật/tắt chế độ `--audit-caps`.
+    pub fn dat_audit(&mut self, audit: bool) {
+        self.audit = audit;
     }
 
     /// Giá trị `Value::Cap` cho từng tham số (đưa vào interp/VM).
@@ -335,6 +343,10 @@ impl Quyen {
     /// kiểm** (`None` = chưa bật quyền) để bước sau xác nhận "tệp đã mở" vẫn đúng đường dẫn đó.
     pub fn kiem_fs_canon(&self, p: &str, can_write: bool) -> Result<Option<PathBuf>, String> {
         if !self.bat {
+            if self.audit {
+                let ghi = if can_write { " (write)" } else { "" };
+                eprintln!("[audit-caps] thiếu cap[Dir]{ghi} cho `{p}`");
+            }
             return Ok(None);
         }
         let c = chuan(&self.tuyet_doi(p));
@@ -511,12 +523,18 @@ impl Quyen {
     /// **ST-93 (VD-111)**: `--strict-caps` + **không** khai `cap[Proc]` ⇒ **không** cho chạy tiến
     /// trình ngoài. Mặc định (`siet=false`) vẫn cho (tương thích).
     pub fn cho_phep_proc(&self) -> bool {
+        if !self.siet && self.audit && !self.moc.iter().any(|c| c.kind == "Proc") {
+            eprintln!("[audit-caps] thiếu cap[Proc]");
+        }
         !self.siet || self.moc.iter().any(|c| c.kind == "Proc")
     }
 
     /// Kiểm thao tác mạng: host khớp `cap[Net]` đã khai **hoặc** loopback khi có `cap[Net]`.
     pub fn kiem_net(&self, dia_chi: &str) -> Result<(), String> {
         if !self.bat {
+            if self.audit {
+                eprintln!("[audit-caps] thiếu cap[Net] cho `{dia_chi}`");
+            }
             return Ok(());
         }
         let host = crate::net_quyen::host_cua(dia_chi);
