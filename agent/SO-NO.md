@@ -204,7 +204,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 116 | `next_block()` trả 801 trong khi khối 07xx còn chỗ ⇒ cấp số mã mới phải chọn tay | R23 §6 · ST-128 · JOURNAL/st128-resolver.md §8 | chuyển VS3 |
 | 117 | `@1.2.3` = ghim, khác "không toán tử ⇒ `^`" | R23 §6 · ST-128 | **đóng ở ST-354b** (`VD-370`, đúng thiết kế/hết hạn kèm caveat — 4/4 ca ổn: CLI `@1.0.0` ⇒ `=1.0.0` ghim, bare ⇒ `^1.0.0` caret, `@1.0` ⇒ `^1.0`, không `@` ⇒ `^1.10.0`; `doc_req_cli` tách lớp với `VersionReq`; thống nhất cần VD mới; 0 dòng mã) 
 | 118 | yanked, registry mạng, chữ ký (VS3) | R23 §6 · ST-128/129 · JOURNAL/st128-resolver.md §8 | chuyển VS3 |
-| 119 | lock không ghi quan hệ phụ thuộc giữa gói | R23 §6 · ST-129 · JOURNAL/st129-lock.md §9 | chuyển VS3 |
+| 119 | lock không ghi quan hệ phụ thuộc giữa gói | R23 §6 · ST-129 · JOURNAL/st129-lock.md §9 | **đóng ở ST-393c** (VD-451: `GoiKhoa.deps` per-package, ẩn khi rỗng, byte-identical `v1.0.0`, `LOCK_PHIEN_BAN = 2`) |
 | 120 | `vis test`/host suite chưa áp strict-caps | R23 §6 · ST-130 · VD-133 | chuyển VS3 |
 | 121 | `pipeline.rs` bám tiền tố thông điệp grep (lệch 1 §4.4) (ST-134: `pipeline` 16/16 hai nền) | R23 §6 · ST-131 · R23 §4.4 · QUEUE ST-134 | đóng ở ST-134 |
 | 122 | `sandbox.rs:59` chưa `cfg` theo nền (lệch 3) (ST-134: `sandbox` 6/6 hai nền) | R23 §6 · ST-131 · R23 §4.4 · QUEUE ST-134 | đóng ở ST-134 |
@@ -419,8 +419,8 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 |---|---|
 | Tổng dòng bảng chính | **215** (1..215; thiếu `#205`; #109 tách `a`/`b`) |
 | `mở` | **0** |
-| `đóng` | **195** |
-| `chuyển VS3` | **16** |
+| `đóng` | **196** |
+| `chuyển VS3` | **15** |
 | `không làm có lý do` | **3** |
 | Không phải nợ (điều hướng `#141`) | **1** |
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
