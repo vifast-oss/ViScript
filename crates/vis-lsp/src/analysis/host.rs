@@ -87,6 +87,17 @@ impl AnalysisHost {
         self.van_ban.get(uri).map(String::as_str)
     }
 
+    /// **ST-399a (ADR-007)** — danh sách `(uri, text)` đang mở, sắp tăng dần theo `uri` để tất định.
+    pub(crate) fn cac_tai_lieu_mo(&self) -> Vec<(String, String)> {
+        let mut ds: Vec<(String, String)> = self
+            .van_ban
+            .iter()
+            .map(|(u, t)| (u.clone(), t.clone()))
+            .collect();
+        ds.sort_by(|a, b| a.0.cmp(&b.0));
+        ds
+    }
+
     /// Số tài liệu đang mở.
     pub fn so_tai_lieu(&self) -> usize {
         self.van_ban.len()

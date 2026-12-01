@@ -75,6 +75,8 @@ pub struct KetQua {
     /// **VD-270**: token ngữ nghĩa toàn tệp (`textDocument/semanticTokens/full`) — 0-based
     /// UTF-16, đã sắp theo nguồn, không chồng lấn.
     pub sem: Vec<super::semantic_tokens::SemTok>,
+    /// **ST-399a (ADR-007)** — HIR để phân tích phạm vi references/rename.
+    pub hir: vis_hir::hir::Hir,
     /// **ST-364a (#66)**: URI + tay cầm cache `ThanhVien` do `AnalysisHost` sở hữu. Cho phép
     /// `ds_goi_y` dùng lại kết quả parse/lower với sentinel mà **không đổi chữ ký** hàm.
     pub(crate) uri: String,
@@ -236,6 +238,7 @@ pub fn phan_tich(text: &str, mode: Mode) -> KetQua {
         inlay,
         kieu,
         sem,
+        hir: out.hir,
         // `AnalysisHost::phan_tich` gắn URI thật + tay cầm cache của host. Giá trị đặt ở đây chỉ
         // để mọi đường gọi `phan_tich` trực tiếp vẫn có cache rỗng hợp lệ.
         uri: String::new(),

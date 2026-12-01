@@ -420,7 +420,15 @@ pub fn run(args: &[String]) -> ExitCode {
                             None => gui!(jsonrpc::phan_hoi(&id, Value::list(Vec::new()))),
                             Some(kq) => {
                                 let byte = vi_tri::byte_tu_vi_tri(&kq.text, line, ch);
-                                gui!(dinh_nghia::tra_loi_references(&kq, &uri, byte, &id));
+                                gui!(dinh_nghia::tra_loi_references_ws(
+                                    &kq,
+                                    &uri,
+                                    byte,
+                                    mode_cua(&uri),
+                                    host.root(),
+                                    &host.cac_tai_lieu_mo(),
+                                    &id
+                                ));
                             }
                         }
                     }

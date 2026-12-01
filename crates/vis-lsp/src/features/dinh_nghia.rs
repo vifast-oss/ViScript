@@ -144,6 +144,92 @@ fn stmt(st: &HStmt, out: &mut Vec<DinhNghia>) {
     }
 }
 
+fn gom_cuc_bo_fn(f: &vis_hir::hir::HFn, out: &mut Vec<DinhNghia>) {
+    for p in &f.params {
+        them(out, &p.name, p.span);
+    }
+    for st in &f.body {
+        stmt(st, out);
+    }
+}
+
+/// **ST-399a (ADR-007)** — xác định phạm vi cục bộ của tên tại `byte`.
+/// Nếu `ten` là tham số/binder cục bộ của hàm chứa `byte`, trả `Some(fn_span)`.
+pub(crate) fn pham_vi_cuc_bo(hir: &Hir, ten: &str, byte: usize) -> Option<Span> {
+    for it in &hir.items {
+        let f = match it {
+            HItem::Fn(f) => f,
+            HItem::Trait(t) => {
+                if let Some(sp) = t.methods.iter().find_map(|me| {
+                    if me.span.start <= byte && byte <= me.span.end {
+                        let mut ds = Vec::new();
+                        gom_cuc_bo_fn(me, &mut ds);
+                        if ds.iter().any(|d| d.ten == ten) {
+                            Some(me.span)
+                        } else {
+                            None
+                        }
+                    } else {
+                        None
+                    }
+                }) {
+                    return Some(sp);
+                }
+                continue;
+            }
+            HItem::Impl(i) => {
+                if let Some(sp) = i.methods.iter().find_map(|me| {
+                    if me.span.start <= byte && byte <= me.span.end {
+                        let mut ds = Vec::new();
+                        gom_cuc_bo_fn(me, &mut ds);
+                        if ds.iter().any(|d| d.ten == ten) {
+                            Some(me.span)
+                        } else {
+                            None
+                        }
+                    } else {
+                        None
+                    }
+                }) {
+                    return Some(sp);
+                }
+                continue;
+            }
+            _ => continue,
+        };
+        if f.span.start <= byte && byte <= f.span.end {
+            let mut ds = Vec::new();
+            gom_cuc_bo_fn(f, &mut ds);
+            if ds.iter().any(|d| d.ten == ten) {
+                return Some(f.span);
+            }
+        }
+    }
+    None
+}
+
+/// Tên có bị biến cục bộ cùng tên che khuất tại `span` trong bất kỳ hàm nào của `hir`?
+pub(crate) fn bi_che_khuat_cuc_bo(hir: &Hir, ten: &str, span: Span) -> bool {
+    for it in &hir.items {
+        let fs: Vec<&vis_hir::hir::HFn> = match it {
+            HItem::Fn(f) => vec![f],
+            HItem::Trait(t) => t.methods.iter().collect(),
+            HItem::Impl(i) => i.methods.iter().collect(),
+            _ => Vec::new(),
+        };
+        for f in fs {
+            if f.span.start <= span.start && span.end <= f.span.end {
+                let mut ds = Vec::new();
+                gom_cuc_bo_fn(f, &mut ds);
+                if ds.iter().any(|d| d.ten == ten) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
 /// Gom mọi khai báo của một HIR (giữ thứ tự nguồn).
 pub fn gom(hir: &Hir) -> Vec<DinhNghia> {
     let mut out = Vec::new();
@@ -220,49 +306,94 @@ fn thu_hep(text: &str, d: &DinhNghia) -> Span {
     thu_hep_ten(text, &d.ten, d.span)
 }
 
-/// Phản hồi `textDocument/references`: mọi lần xuất hiện **trọn từ** trong tệp (kể cả khai báo),
-/// sắp theo vị trí, cap 200; không thấy ⇒ mảng rỗng.
+fn vi_tri_trong_tep(text: &str, ten: &str, fn_span: Option<Span>, hir: Option<&Hir>) -> Vec<Span> {
+    let mut spans: Vec<Span> = Vec::new();
+    let mut at = 0usize;
+    while let Some(i) = text[at..].find(ten) {
+        let a = at + i;
+        let b = a + ten.len();
+        let truoc = text[..a].chars().next_back();
+        let sau = text[b..].chars().next();
+        let ria = |c: Option<char>| c.is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
+        if ria(truoc) && ria(sau) {
+            let sp = Span::new(a, b);
+            let ok = if let Some(fs) = fn_span {
+                fs.start <= sp.start && sp.end <= fs.end
+            } else if let Some(h) = hir {
+                !bi_che_khuat_cuc_bo(h, ten, sp)
+            } else {
+                true
+            };
+            if ok {
+                spans.push(sp);
+                if spans.len() >= 200 {
+                    break;
+                }
+            }
+        }
+        at = b;
+    }
+    spans
+}
+
+/// Phản hồi `textDocument/references` (đơn tệp, giữ tương thích).
 pub fn tra_loi_references(kq: &KetQua, uri: &str, byte: usize, id: &Value) -> Vec<u8> {
+    tra_loi_references_ws(kq, uri, byte, vis_syntax::Mode::Script, None, &[], id)
+}
+
+/// **ST-399a (ADR-007)** — references tôn trọng phạm vi cục bộ và tìm xuyên workspace.
+pub fn tra_loi_references_ws(
+    kq: &KetQua,
+    uri: &str,
+    byte: usize,
+    _mode: vis_syntax::Mode,
+    root: Option<&std::path::Path>,
+    tai_lieu_mo: &[(String, String)],
+    id: &Value,
+) -> Vec<u8> {
     let (start, end) = super::goi_y::tu_tai(&kq.text, byte);
     if start == end {
         return phan_hoi(id, Value::list(Vec::new()));
     }
     let ten = &kq.text[start..end];
-    let mut spans: Vec<Span> = Vec::new();
-    let mut at = 0usize;
-    while let Some(i) = kq.text[at..].find(ten) {
-        let a = at + i;
-        let b = a + ten.len();
-        let truoc = kq.text[..a].chars().next_back();
-        let sau = kq.text[b..].chars().next();
-        let ria = |c: Option<char>| c.is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
-        if ria(truoc) && ria(sau) {
-            spans.push(Span::new(a, b));
-            if spans.len() >= 200 {
-                break;
-            }
-        }
-        at = b;
-    }
+    let pham_vi = pham_vi_cuc_bo(&kq.hir, ten, byte);
+    let mut locs: Vec<Value> = Vec::new();
     let pos = |line: u32, character: u32| {
         m(vec![
             ("line", Value::Int(line as i64)),
             ("character", Value::Int(character as i64)),
         ])
     };
-    let locs: Vec<Value> = spans
-        .iter()
-        .map(|span| {
-            let ((l0, c0), (l1, c1)) = khoang(&kq.text, *span);
-            m(vec![
-                ("uri", s(uri)),
+    let mut day = |u: &str, text: &str, spans: &[Span], locs: &mut Vec<Value>| {
+        for span in spans {
+            let ((l0, c0), (l1, c1)) = khoang(text, *span);
+            locs.push(m(vec![
+                ("uri", s(u)),
                 (
                     "range",
                     m(vec![("start", pos(l0, c0)), ("end", pos(l1, c1))]),
                 ),
-            ])
-        })
-        .collect();
+            ]));
+            if locs.len() >= 200 {
+                break;
+            }
+        }
+    };
+
+    let spans_hien_tai = vi_tri_trong_tep(&kq.text, ten, pham_vi, Some(&kq.hir));
+    day(uri, &kq.text, &spans_hien_tai, &mut locs);
+
+    if pham_vi.is_none() && locs.len() < 200 {
+        let khac = super::workspace::thu_thap_van_ban_workspace(root, tai_lieu_mo, uri);
+        for (u, text) in khac {
+            if locs.len() >= 200 {
+                break;
+            }
+            let hir_khac = super::phan_tich::phan_tich(&text, super::mode_cua(&u)).hir;
+            let spans = vi_tri_trong_tep(&text, ten, None, Some(&hir_khac));
+            day(&u, &text, &spans, &mut locs);
+        }
+    }
     phan_hoi(id, Value::list(locs))
 }
 

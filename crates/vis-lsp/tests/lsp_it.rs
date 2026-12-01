@@ -38,3 +38,5 @@ mod lsp_semantic_tokens;
 mod lsp_type_definition;
 #[path = "lsp_it/lsp_workspace.rs"]
 mod lsp_workspace;
+#[path = "lsp_it/lsp_v2.rs"]
+mod lsp_v2;

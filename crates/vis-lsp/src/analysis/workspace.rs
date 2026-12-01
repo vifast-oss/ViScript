@@ -123,6 +123,58 @@ pub fn tra_loi_symbol(root: Option<&Path>, query: &str, id: &Value) -> Vec<u8> {
     phan_hoi(id, Value::list(out))
 }
 
+/// **ST-399a (ADR-007)** — thu thập `(uri, text)` workspace cho references/rename xuyên tệp.
+/// Ưu tiên overlay tài liệu đang mở, bỏ `.git`/`target`/`.vis`, giới hạn 200 tệp.
+pub(crate) fn thu_thap_van_ban_workspace(
+    root: Option<&Path>,
+    tai_lieu_mo: &[(String, String)],
+    uri_hien_tai: &str,
+) -> Vec<(String, String)> {
+    let mut da_co: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    let mut out: Vec<(String, String)> = Vec::new();
+    da_co.insert(uri_hien_tai.to_string());
+    for (u, t) in tai_lieu_mo {
+        if u == uri_hien_tai || !da_co.insert(u.clone()) {
+            continue;
+        }
+        let chuan = if t.contains('\r') {
+            t.replace("\r\n", "\n").replace('\r', "\n")
+        } else {
+            t.clone()
+        };
+        out.push((u.clone(), chuan));
+    }
+    let Some(root) = root else {
+        out.sort_by(|a, b| a.0.cmp(&b.0));
+        return out;
+    };
+    let mut files = Vec::new();
+    gom(root, &mut files, 0);
+    for p in files {
+        if out.len() >= 200 {
+            break;
+        }
+        let uri = super::duong_thanh_uri(&p, cfg!(windows));
+        if !da_co.insert(uri.clone()) {
+            continue;
+        }
+        let Ok(text) = std::fs::read_to_string(&p) else {
+            continue;
+        };
+        let chuan = if text.contains('\r') {
+            text.replace("\r\n", "\n").replace('\r', "\n")
+        } else {
+            text
+        };
+        out.push((uri, chuan));
+    }
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    if out.len() > 200 {
+        out.truncate(200);
+    }
+    out
+}
+
 /// **ST-278**: fallback định nghĩa xuyên tệp — quét `*.vis`/`*.vish` dưới `root` tìm item cấp tệp
 /// trùng tên (tối đa 20 vị trí). Không có ⇒ `result:null`.
 pub fn tra_loi_definition(root: Option<&Path>, ten: &str, id: &Value) -> Vec<u8> {

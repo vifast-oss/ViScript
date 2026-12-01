@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-399a/b/c** (Sóng 89, Track v1.3) — references/rename phạm vi + xuyên workspace, codeAction quickfix.
+
+use std::io::Write;
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::{Duration, Instant};
+
+use vis_core::value::Value;
+
+static DEM: AtomicU32 = AtomicU32::new(0);
+
+fn khung(body: &str) -> String {
+    format!("Content-Length: {}\r\n\r\n{body}", body.len())
+}
+
+fn chay(dau_vao: &str) -> (i32, String, String) {
+    let mut con = Command::new(crate::common::vis_bin())
+        .args(["lsp", "--stdio"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn `vis lsp`");
+    con.stdin
+        .take()
+        .expect("stdin")
+        .write_all(dau_vao.as_bytes())
+        .expect("bơm stdin");
+    let han = Instant::now() + Duration::from_secs(8);
+    loop {
+        if con.try_wait().expect("try_wait").is_some() {
+            break;
+        }
+        if Instant::now() > han {
+            let _ = con.kill();
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let o = con.wait_with_output().expect("đọc output");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+fn s(x: &str) -> Value {
+    Value::Str(x.to_string())
+}
+fn m(kv: Vec<(&str, Value)>) -> Value {
+    Value::map(
+        kv.into_iter()
+            .map(|(k, v)| (Value::Str(k.to_string()), v))
+            .collect(),
+    )
+}
+fn so(v: &Value) -> String {
+    let mut o = String::new();
+    vis_core::json::json(v, false, &mut o);
+    o
+}
+
+fn init_root(uri: &str) -> String {
+    so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(1)),
+        ("method", s("initialize")),
+        ("params", m(vec![("rootUri", s(uri))])),
+    ]))
+}
+
+fn did_open(uri: &str, text: &str) -> String {
+    so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("method", s("textDocument/didOpen")),
+        (
+            "params",
+            m(vec![(
+                "textDocument",
+                m(vec![
+                    ("uri", s(uri)),
+                    ("languageId", s("viscript")),
+                    ("version", Value::Int(1)),
+                    ("text", s(text)),
+                ]),
+            )]),
+        ),
+    ]))
+}
+
+fn pos(line: i64, character: i64) -> Value {
+    m(vec![("line", Value::Int(line)), ("character", Value::Int(character))])
+}
+
+fn refs_req(id: i64, uri: &str, line: i64, ch: i64) -> String {
+    so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(id)),
+        ("method", s("textDocument/references")),
+        (
+            "params",
+            m(vec![
+                ("textDocument", m(vec![("uri", s(uri))])),
+                ("position", pos(line, ch)),
+                ("context", m(vec![("includeDeclaration", Value::Bool(true))])),
+            ]),
+        ),
+    ]))
+}
+
+fn rename_req(id: i64, uri: &str, line: i64, ch: i64, new_name: &str) -> String {
+    so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(id)),
+        ("method", s("textDocument/rename")),
+        (
+            "params",
+            m(vec![
+                ("textDocument", m(vec![("uri", s(uri))])),
+                ("position", pos(line, ch)),
+                ("newName", s(new_name)),
+            ]),
+        ),
+    ]))
+}
+
+fn code_action_req(id: i64, uri: &str, only: Option<Vec<&str>>) -> String {
+    let mut ctx = vec![("diagnostics", Value::list(vec![]))];
+    if let Some(o) = only {
+        ctx.push(("only", Value::list(o.into_iter().map(|x| s(x)).collect())));
+    }
+    so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(id)),
+        ("method", s("textDocument/codeAction")),
+        (
+            "params",
+            m(vec![
+                ("textDocument", m(vec![("uri", s(uri))])),
+                ("range", m(vec![("start", pos(0, 0)), ("end", pos(0, 0))])),
+                ("context", m(ctx)),
+            ]),
+        ),
+    ]))
+}
+
+fn frame_cuoi(out: &str) -> String {
+    let i = out.rfind("Content-Length: ").expect("có frame");
+    let j = out[i..].find("\r\n\r\n").expect("header") + i + 4;
+    out[j..].to_string()
+}
+
+fn tat_ca_frames(out: &str) -> Vec<String> {
+    let mut v = Vec::new();
+    let mut rest = out;
+    while let Some(i) = rest.find("Content-Length: ") {
+        let after = &rest[i..];
+        let Some(hend) = after.find("\r\n\r\n") else { break; };
+        let header = &after[..hend];
+        let len: usize = header
+            .split(':')
+            .nth(1)
+            .unwrap_or("0")
+            .trim()
+            .parse()
+            .unwrap_or(0);
+        let body_start_in_after = hend + 4;
+        let body_end_in_after = body_start_in_after + len;
+        if body_end_in_after > after.len() { break; }
+        v.push(after[body_start_in_after..body_end_in_after].to_string());
+        rest = &after[body_end_in_after..];
+    }
+    v
+}
+
+fn frame_id(out: &str, id: i64) -> String {
+    let needle = format!("\"id\":{id}");
+    tat_ca_frames(out)
+        .into_iter()
+        .find(|f| f.contains(&needle))
+        .unwrap_or_else(|| panic!("không thấy frame id {id}: {out}"))
+}
+
+fn uri_file(p: &std::path::Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    if s.starts_with('/') {
+        format!("file://{s}")
+    } else {
+        format!("file:///{s}")
+    }
+}
+
+fn tmp(tag: &str) -> std::path::PathBuf {
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-lsp-v2-{tag}-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    d
+}
+
+#[test]
+fn references_xuyen_hai_tep_workspace() {
+    let d = tmp("refs-ws");
+    let util = d.join("util.vis");
+    let main = d.join("main.vis");
+    std::fs::write(&util, "pub fn cong(a: int) -> int:\n    tra a\n").unwrap();
+    std::fs::write(&main, "use ./util\n\nfn main():\n    print(cong(1))\n").unwrap();
+    let util_uri = uri_file(&util);
+    let main_uri = uri_file(&main);
+    let root_uri = uri_file(&d);
+    let util_text = std::fs::read_to_string(&util).unwrap();
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("initialized")), ("params", m(vec![]))]))),
+        khung(&did_open(&util_uri, &util_text)),
+        khung(&refs_req(2, &util_uri, 0, 7)),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("id", Value::Int(3)), ("method", s("shutdown"))]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(body.contains(&util_uri), "thiếu util: {body}");
+    assert!(body.contains(&main_uri), "thiếu main: {body}\nstderr: {err}");
+}
+
+#[test]
+fn references_cuc_bo_khong_lan_ham_khac() {
+    let d = tmp("refs-local");
+    let f = d.join("a.vis");
+    let text = "fn a():\n    let x = 1\n    print(x)\n\nfn b():\n    let x = 2\n    print(x)\n";
+    std::fs::write(&f, text).unwrap();
+    let uri = uri_file(&f);
+    let root_uri = uri_file(&d);
+    // x in fn a is at line 2, char 10
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("initialized")), ("params", m(vec![]))]))),
+        khung(&did_open(&uri, text)),
+        khung(&refs_req(2, &uri, 2, 10)),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("id", Value::Int(3)), ("method", s("shutdown"))]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    // should have refs in fn a (lines 1,2 => "line":1 and "line":2) but NOT in fn b (lines 5,6)
+    assert!(body.contains("\"line\":1") || body.contains("\"line\":2"), "thiếu ref fn a: {body}");
+    assert!(!body.contains("\"line\":5"), "lẫn fn b: {body}\nstderr: {err}");
+    assert!(!body.contains("\"line\":6"), "lẫn fn b: {body}\nstderr: {err}");
+}
+
