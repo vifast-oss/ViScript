@@ -796,7 +796,7 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 - Nạp đa tệp: DFS hậu duyệt theo thứ tự `use`, mỗi tệp một lần; cấm vòng (`VS0702`), `use` trùng
   (`VS0703`), thiếu tệp (`VS0701`).
 - `std.*` chỉ là các module chuẩn có trong §8.3; module khác là `VS0705`.
-- `pkg.*` đọc `.vis/pkg` theo `vis.lock`, kiểm SHA-256 nội dung; lệch ⇒ `VS0701` (gói bị sửa).
+- `pkg.*` đọc `.vis/pkg` theo `vis.lock` (tìm từ thư mục tệp chính đi ngược tối đa 8 bậc cha tới `vis.lock` thường, dừng ở `.git`/`$HOME`/gốc, cấm symlink thoát biên — `#31`, `v1.1.0`), kiểm SHA-256 nội dung; lệch ⇒ `VS0701` (gói bị sửa).
 
 ### 8.2 Gói (`vis pkg`)
 
@@ -804,8 +804,10 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   `manifest.json` khai `name`, `version`, `entry`, `deps`, `files[{path, sha256}]`.
 - Nội dung tệp được chuẩn hoá (bỏ BOM, CRLF→LF, đúng một LF cuối) khi ingest; hash cây theo
   `vispkg1` + danh sách `(path, sha256)` sắp theo byte.
-- `vis.lock` định dạng 2 ghi `roots` + `version_req` hiệu lực + mọi gói đã cài; `install` chỉ đọc
-  lock + `.vis/store/<sha256>`, không cần registry.
+- `vis.lock` định dạng 2 (`LOCK_PHIEN_BAN = 2`) ghi `roots` + `version_req` hiệu lực + mọi gói đã
+  cài + trường tuỳ chọn `deps` theo từng gói trong `packages[]` (ẩn khi rỗng để tương thích
+  byte-for-byte với `v1.0.0` — `#119`, `v1.1.0`); `install` chỉ đọc lock + `.vis/store/<sha256>`,
+  không cần registry.
 - Resolver semver chọn **một** phiên bản cho mỗi gói, cao nhất thoả mọi ràng buộc; xung đột ⇒
   `VS0704`. Không phải MVS.
 - HTTP(S): tải `index.json`, chọn phiên bản, tải tarball; kiểm SHA-256 tarball và từng tệp trước khi
@@ -1064,14 +1066,17 @@ tại HEAD và mở quyết định mới (VD-08).
 
 ### 12.1 Ranh giới `v1.0` / `v1.1+`
 
-Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5 và `VD-434`
-(Q4), đã **hoãn chính thức sang `v1.1+` / VS4**: toàn bộ **15 mục VS3** còn lại trong `agent/SO-NO.md` §5 (đóng `#119` ở `ST-393c`/`VD-451`),
-`ref[T]`/`weak[T]`, `dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`,
-`vis.toml`/MVS/`sum.vifast.org`/proxy, `vis.lock` parent-walk (`#31`) và thiết kế lại envelope
-worker P2b-4b (`ST-379c`). Không mở lại task `FIX có điều kiện VS3` trên 16 mục đó khi chưa có
-ADR duyệt đổi API/SPEC riêng (`VD-419` §2). Ba hạng mục Sóng 69 (`ST-380a`: `int(x)`/`float(x)`,
-`ST-380b`: pattern enum có tiền tố `Shape.Circle(r)`, `ST-380c`: completion LSP sau `.` cho
-`std.str`/`list`/`map`) đã hoàn tất trong mốc **`v0.6.0`** (`VD-423`/`VD-434`).
+Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5, `VD-434` (Q4)
+và `VD-452`, đã **hoãn chính thức sang `v1.2+` / VS4**: toàn bộ **15 mục VS3** còn lại trong
+`agent/SO-NO.md` §5 (sau khi `v1.1.0` đóng `#119` ở `ST-392c`/`VD-452`), `ref[T]`/`weak[T]`,
+`dyn Trait`, `stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`/proxy
+và phần nối engine của worker envelope P2b-4b (`ADR-002` Bước 2). Không mở lại task
+`FIX có điều kiện VS3` trên 15 mục đó khi chưa có ADR duyệt đổi API/SPEC riêng (`VD-419` §2).
+Ba hạng mục Sóng 69 (`ST-380a`: `int(x)`/`float(x)`, `ST-380b`: pattern enum có tiền tố
+`Shape.Circle(r)`, `ST-380c`: completion LSP sau `.` cho `std.str`/`list`/`map`) đã hoàn tất
+trong mốc **`v0.6.0`** (`VD-423`/`VD-434`); ba hạng mục additive **`v1.1.0`** (`#31` `vis.lock`
+parent-walk, `cmd` tự sinh `--help`/`-h`, `#119` `GoiKhoa.deps` per-package giữ `LOCK_PHIEN_BAN = 2`)
+đã hoàn tất trên nhánh `1.1.0-dev` (`VD-448`–`VD-452`).
 
 ---
 
