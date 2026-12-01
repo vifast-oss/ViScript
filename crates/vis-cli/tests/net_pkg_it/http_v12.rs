@@ -34,10 +34,10 @@ fn vis(cwd: &PathBuf, args: &[&str]) -> (i32, String, String) {
 fn server_gzip(body: &str) -> String {
     let gz_path = tmp_dir("gz").join("x.gz");
     let body_py = format!("{:?}", body);
+    let gz_s = gz_path.display().to_string().replace('\\', "/");
     let script = format!(
         "import gzip; open('{}','wb').write(gzip.compress({}.encode()))",
-        gz_path.display(),
-        body_py
+        gz_s, body_py
     );
     let status = Command::new("python3")
         .args(["-c", &script])
@@ -109,15 +109,13 @@ fn http_gzip_zip_bomb_tra_err_sach() {
     // server sends gzip of MAX+64KiB zeros -> should error
     let gz_path = tmp_dir("zb").join("bomb.gz");
     let raw_size = 8388608 + 64 * 1024;
+    let gz_s = gz_path.display().to_string().replace('\\', "/");
+    let script = format!(
+        "import gzip; open('{}','wb').write(gzip.compress(bytes({})))",
+        gz_s, raw_size
+    );
     let status = Command::new("python3")
-        .args([
-            "-c",
-            &format!(
-                "import gzip; open('{}','wb').write(gzip.compress(bytes({})))",
-                gz_path.display(),
-                raw_size
-            ),
-        ])
+        .args(["-c", &script])
         .status()
         .expect("python");
     assert!(status.success());
