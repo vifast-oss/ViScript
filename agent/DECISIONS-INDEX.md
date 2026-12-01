@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-445`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-448`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **428** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **429** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -450,3 +450,4 @@
 | VD-445 | Chốt Sóng 79 (ST-390a/b/c/d DONE, HEAD c3ec1cb1, gate 4002), 2 Pha tuân thủ + R43, DỪNG trước tag GA | đã chốt | 5883 |
 | VD-446 | Ký GO Q1–Q6 Sóng 79 (tag-v100.md), cắt & đẩy tag annotated v1.0.0 GA (3-OS lượt 1 xanh trên H_code 1.0.0, R43 41/660) — A0, 2026-12-01 | đã chốt | 5894 |
 | VD-447 | Mở Track v1.1.0 (SemVer 1.x additive-only, ADR-gated), duyệt ADR-001 (#31 vis.lock parent-walk) & mở Sóng 80 (ST-391a..d) — A0, 2026-12-01 | đã chốt | 5913 |
+| VD-448 | Chốt Sóng 80 (ST-391a/b/c/d DONE, HEAD 8ce5213a, gate 4002), 1.1.0-dev + #31 parent-walk + ADR-002/003, DỪNG chờ A0 duyệt ADR | đã chốt | 5948 |
