@@ -997,7 +997,7 @@ mod tests {
     // **VD-453**: fast tasks phải publish outcome_board/wait_board khi chạy Sequential (W=1).
     #[test]
     fn fast_boards_sequential_w1() {
-        use std::sync::{Arc, Mutex};
+        use std::sync::Arc;
         let mut pool = WorkerPool::new(1, HashMap::new()).expect("pool");
         let board = Arc::new(OutcomeBoard::new());
         pool.attach_outcome_board(Arc::clone(&board));
@@ -1019,7 +1019,6 @@ mod tests {
                 "outcome phải publish ở join (Sequential)"
             );
         }
-        let _ = Mutex::new(());
     }
 
     // **VD-453**: fast tasks publish outcome_board trong worker (Parallel, W=4) — pump có thể rút.
@@ -1051,6 +1050,6 @@ mod tests {
         let r = pool.join().expect("join");
         assert_eq!(r.outcomes.len(), 8);
         // Tổng pump + join phải cover đủ (first-wins ⇒ không double-count).
-        assert!(got <= 8, "pump không được rút quá số task");
+        assert_eq!(got, 8, "pump phải rút đủ 8 outcome trong Parallel");
     }
 }
