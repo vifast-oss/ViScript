@@ -219,5 +219,8 @@ fn gzip_none_hoac_identity_giu_nguyen_byte() {
     let raw = b"abc".to_vec();
     assert_eq!(crate::header::giai_nen_than(&raw, None).unwrap(), raw);
     assert_eq!(crate::header::giai_nen_than(&raw, Some("")).unwrap(), raw);
-    assert_eq!(crate::header::giai_nen_than(&raw, Some("identity")).unwrap(), raw);
+    assert_eq!(
+        crate::header::giai_nen_than(&raw, Some("identity")).unwrap(),
+        raw
+    );
 }

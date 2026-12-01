@@ -566,14 +566,30 @@ impl FrameReactorBackend for AsyncNet {
         Ok(out)
     }
 
-    fn http1_pool_ho_tro(&self) -> bool { true }
+    fn http1_pool_ho_tro(&self) -> bool {
+        true
+    }
 
     fn http1_pool_lay(&mut self, tls: bool, dia_chi: &str) -> Option<String> {
         let key = (tls, dia_chi.to_string());
         let bucket = self.http1_idle.get_mut(&key)?;
         // dọn mục quá 15s
         let now = Instant::now();
-        bucket.retain(|(t, h)| now.duration_since(*t) < Duration::from_secs(15) && if tls { #[cfg(feature = "tls")] { self.tls.contains_key(h) } #[cfg(not(feature = "tls"))] { false } } else { self.streams.contains_key(h) });
+        bucket.retain(|(t, h)| {
+            now.duration_since(*t) < Duration::from_secs(15)
+                && if tls {
+                    #[cfg(feature = "tls")]
+                    {
+                        self.tls.contains_key(h)
+                    }
+                    #[cfg(not(feature = "tls"))]
+                    {
+                        false
+                    }
+                } else {
+                    self.streams.contains_key(h)
+                }
+        });
         bucket.pop().map(|(_, h)| h)
     }
 
@@ -583,9 +599,13 @@ impl FrameReactorBackend for AsyncNet {
         }
         let exists = if tls {
             #[cfg(feature = "tls")]
-            { self.tls.contains_key(handle) }
+            {
+                self.tls.contains_key(handle)
+            }
             #[cfg(not(feature = "tls"))]
-            { false }
+            {
+                false
+            }
         } else {
             self.streams.contains_key(handle)
         };

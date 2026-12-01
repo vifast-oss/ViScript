@@ -33,3 +33,6 @@ mod vs3_registry;
 
 #[path = "net_pkg_it/pkg_v12.rs"]
 mod pkg_v12;
+
+#[path = "net_pkg_it/http_v12.rs"]
+mod http_v12;

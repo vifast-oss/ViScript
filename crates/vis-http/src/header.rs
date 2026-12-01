@@ -164,7 +164,6 @@ pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
     }
 }
 
-
 /// **ST-397a (ADR-004 #83)** — giải nén thân HTTP theo `Content-Encoding` (chỉ gzip supported).
 /// Trần chống zip-bomb: thân sau giải nén không vượt `MAX_HTTP`.
 #[doc(hidden)]

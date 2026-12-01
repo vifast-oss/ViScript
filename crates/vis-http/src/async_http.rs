@@ -72,13 +72,18 @@ pub trait AsyncHttpEnv {
     fn h2_cancel(&mut self, handle: &str, id: u64);
     fn net(&mut self) -> Option<&mut dyn NetHost>;
     fn http1_pool_ho_tro(&self) -> bool {
-        self.frame_backend().map(|b| b.borrow().http1_pool_ho_tro()).unwrap_or(false)
+        self.frame_backend()
+            .map(|b| b.borrow().http1_pool_ho_tro())
+            .unwrap_or(false)
     }
     fn http1_pool_lay(&mut self, tls: bool, dia_chi: &str) -> Option<String> {
-        self.frame_backend().and_then(|b| b.borrow_mut().http1_pool_lay(tls, dia_chi))
+        self.frame_backend()
+            .and_then(|b| b.borrow_mut().http1_pool_lay(tls, dia_chi))
     }
     fn http1_pool_tra(&mut self, tls: bool, dia_chi: &str, handle: &str) -> bool {
-        self.frame_backend().map(|b| b.borrow_mut().http1_pool_tra(tls, dia_chi, handle)).unwrap_or(false)
+        self.frame_backend()
+            .map(|b| b.borrow_mut().http1_pool_tra(tls, dia_chi, handle))
+            .unwrap_or(false)
     }
 }
 
@@ -332,7 +337,14 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
             let (auth, cookie) = thong_tin(host, &u);
             ghi_log(host, st.phuong_thuc, &u);
             let keep_alive = host.http1_pool_ho_tro();
-            let req = yeu_cau(st.phuong_thuc, &u.target, &u.authority(), auth, cookie, keep_alive);
+            let req = yeu_cau(
+                st.phuong_thuc,
+                &u.target,
+                &u.authority(),
+                auth,
+                cookie,
+                keep_alive,
+            );
             let wk = format!("{FRAME_NET_WRITE}{handle}");
             frame_net_set_write(&wk, req.as_bytes());
             let Some(con) = con_lai_ms(st.han) else {
@@ -550,11 +562,17 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
     if chunked {
         if let Some((body, dung)) = ghep_chunked(&st.du[h..])? {
             let clean = h + dung == st.du.len();
-            if (200..300).contains(&status) && clean && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false) {
+            if (200..300).contains(&status)
+                && clean
+                && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false)
+            {
                 st.giu_ket_noi = true;
             }
             let body = if (200..300).contains(&status) {
-                crate::header::giai_nen_than(&body, st.dau.as_ref().and_then(|d| d.content_encoding.as_deref()))?
+                crate::header::giai_nen_than(
+                    &body,
+                    st.dau.as_ref().and_then(|d| d.content_encoding.as_deref()),
+                )?
             } else {
                 body
             };
@@ -566,12 +584,18 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
     } else if let Some(n) = cl {
         if st.du.len() >= h + n {
             let clean = h + n == st.du.len();
-            if (200..300).contains(&status) && clean && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false) {
+            if (200..300).contains(&status)
+                && clean
+                && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false)
+            {
                 st.giu_ket_noi = true;
             }
             let raw = &st.du[h..h + n];
             let body = if (200..300).contains(&status) {
-                crate::header::giai_nen_than(raw, st.dau.as_ref().and_then(|d| d.content_encoding.as_deref()))?
+                crate::header::giai_nen_than(
+                    raw,
+                    st.dau.as_ref().and_then(|d| d.content_encoding.as_deref()),
+                )?
             } else {
                 raw.to_vec()
             };

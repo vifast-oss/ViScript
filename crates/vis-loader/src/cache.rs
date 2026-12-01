@@ -65,7 +65,7 @@ pub const PHIEN_BAN: &str = concat!(
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
 pub fn thu_muc() -> Option<PathBuf> {
-    if let Some(d) = std::env::var_os("VIS_CACHE_DIR") {
+    if let Some(d) = std::env::var_os("VIS_CACHE_DIR").filter(|s| !s.is_empty()) {
         return Some(PathBuf::from(d));
     }
     let goc = std::env::var_os("XDG_CACHE_HOME")
@@ -167,18 +167,20 @@ pub fn duong_dan(k: &[u8; 32]) -> Option<PathBuf> {
 pub fn nap_co_phi(k: &[u8; 32]) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
     let p = duong_dan(k)?;
     let bytes = std::fs::read(&p).ok()?;
-    nap_tu_bytes_kiem(&bytes, &[0u8; 32])
+    nap_tu_bytes_kiem(&bytes, None)
 }
 
 /// **ST-396a (ADR-006 #114)** — helper nội bộ: nạp artifact từ bytes và đối chiếu `m.source_hash`
 /// với băm nguồn mong đợi. Lệch ⇒ trả `None` để biên dịch lại từ nguồn thật.
 pub(crate) fn nap_tu_bytes_kiem(
     bytes: &[u8],
-    nguon_hash: &[u8; 32],
+    nguon_hash: Option<&[u8; 32]>,
 ) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
     let (mut m, fee) = vis_bytecode::load_verified_with_fee(bytes).ok()?;
-    if m.source_hash != *nguon_hash && *nguon_hash != [0u8; 32] {
-        return None;
+    if let Some(expected) = nguon_hash {
+        if m.source_hash != *expected {
+            return None;
+        }
     }
     m.version = vis_bytecode::VERSION;
     Some((m, fee))
@@ -192,7 +194,7 @@ pub fn nap_co_phi_kiem(
 ) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
     let p = duong_dan(k)?;
     let bytes = std::fs::read(&p).ok()?;
-    nap_tu_bytes_kiem(&bytes, nguon_hash)
+    nap_tu_bytes_kiem(&bytes, Some(nguon_hash))
 }
 
 /// **ST-290 (VD-273)** — ghi module + bảng phí thành artifact có trailer (cache cho đường VM
@@ -663,12 +665,12 @@ mod tests {
         let bytes = fs::read(&p).unwrap();
         let nguon = vis_bytecode::format::source_hash(&text);
         // correct hash => Some
-        let r_ok = nap_tu_bytes_kiem(&bytes, &nguon);
+        let r_ok = nap_tu_bytes_kiem(&bytes, Some(&nguon));
         assert!(r_ok.is_some(), "khop phai Some");
         // wrong hash (flip 1 byte) => None
         let mut wrong = nguon;
         wrong[0] ^= 1;
-        let r_bad = nap_tu_bytes_kiem(&bytes, &wrong);
+        let r_bad = nap_tu_bytes_kiem(&bytes, Some(&wrong));
         assert!(r_bad.is_none(), "lech phai None");
         let _ = fs::remove_dir_all(&dir);
     }

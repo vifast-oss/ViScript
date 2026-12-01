@@ -137,20 +137,15 @@ fn doc_http_mot(
                 return match ghep_chunked(&du[h..])? {
                     Some((body, _)) => {
                         let body_str = if (200..300).contains(&d.status) {
-                            match crate::header::giai_nen_than(&body, d.content_encoding.as_deref()) {
+                            match crate::header::giai_nen_than(&body, d.content_encoding.as_deref())
+                            {
                                 Ok(b) => String::from_utf8_lossy(&b).into_owned(),
                                 Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
                             }
                         } else {
                             String::from_utf8_lossy(&body).into_owned()
                         };
-                        Ok((
-                            d.status,
-                            d.location,
-                            body_str,
-                            false,
-                            set,
-                        ))
+                        Ok((d.status, d.location, body_str, false, set))
                     }
                     None => Err(LoiHttp::ket_noi("chunked: kết nối đóng khi chưa đủ chunk")),
                 };
@@ -170,13 +165,7 @@ fn doc_http_mot(
                     } else {
                         String::from_utf8_lossy(raw).into_owned()
                     };
-                    Ok((
-                        d.status,
-                        d.location,
-                        body_str,
-                        false,
-                        set.clone(),
-                    ))
+                    Ok((d.status, d.location, body_str, false, set.clone()))
                 }
                 None => {
                     let raw = &du[h..];
@@ -188,13 +177,7 @@ fn doc_http_mot(
                     } else {
                         String::from_utf8_lossy(raw).into_owned()
                     };
-                    Ok((
-                        d.status,
-                        d.location,
-                        body_str,
-                        false,
-                        set.clone(),
-                    ))
+                    Ok((d.status, d.location, body_str, false, set.clone()))
                 }
             };
         }

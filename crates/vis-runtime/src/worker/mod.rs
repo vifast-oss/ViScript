@@ -22,7 +22,7 @@ mod board;
 mod ctx;
 mod fast;
 mod orchestrate;
-mod pool;
+pub(crate) mod pool;
 mod proto;
 
 pub use board::*;
