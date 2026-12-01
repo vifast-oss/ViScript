@@ -6,6 +6,8 @@
 
 #[path = "net_pkg_it/http.rs"]
 mod http;
+#[path = "net_pkg_it/lock_parent_walk.rs"]
+mod lock_parent_walk;
 #[path = "net_pkg_it/net.rs"]
 mod net;
 #[path = "net_pkg_it/net_server.rs"]

@@ -12,7 +12,8 @@ use vis_types::{check, lower_into, LowerOptions, NamePolicy, TraitSig};
 use crate::lock_meta::doc_khoa_cua;
 
 use super::duong_dan::{
-    chon_tep_pkg, chua_cai, chuan_hoa, doc_tep_goi, rel_cua, span_cua, tach_pkg, ung_vien, vi_tri,
+    chon_tep_pkg, chua_cai, chuan_hoa, co_khoa_hop_le, doc_tep_goi, rel_cua, span_cua, tach_pkg,
+    tim_goc_khoa, ung_vien, vi_tri,
 };
 use super::kieu::{FileUnit, LoadError, Loaded};
 use super::state::LoadState;
@@ -27,6 +28,9 @@ struct Nap<'a> {
     mode: Mode,
     main: PathBuf,
     main_dir: PathBuf,
+    /// **ST-391b (VD-447 §2 / ADR-001)**: thư mục chứa `vis.lock` — có thể là cha của `main_dir`.
+    /// Bằng `main_dir` khi lock nằm ngay tại gốc nạp (tương thích ngược v1.0).
+    goc_khoa: PathBuf,
     symbols: Symbols,
     types: TypeTable,
     files: Vec<FileUnit>,
@@ -60,7 +64,7 @@ impl Nap<'_> {
             .find(|f| f.rel == rel)
             .map(|f| f.text.clone())
             .or_else(|| {
-                if rel == rel_cua(&self.main_dir, &self.main) {
+                if rel == rel_cua(&self.main_dir, &self.goc_khoa, &self.main) {
                     std::fs::read_to_string(&self.main).ok()
                 } else {
                     None
@@ -115,16 +119,18 @@ impl Nap<'_> {
                 "`use pkg.<tên>` thiếu tên gói".to_string(),
             ));
         };
-        if !self.main_dir.join("vis.lock").is_file() {
+        // **ST-391b (VD-447 §2 / ADR-001)**: `goc_khoa` đã được `tim_goc_khoa` xác định —
+        // bằng `main_dir` nếu lock nằm ngay đó (đồng nhất từng byte với v1.0).
+        if !co_khoa_hop_le(&self.goc_khoa) {
             return Err((&MODULE_CODES[5], chua_cai(ten)));
         }
-        let khoa = doc_khoa_cua(&self.main_dir).map_err(|e| (&MODULE_CODES[5], e))?;
+        let khoa = doc_khoa_cua(&self.goc_khoa).map_err(|e| (&MODULE_CODES[5], e))?;
         let Some(goi) = khoa.iter().find(|g| &g.name == ten) else {
             return Err((&MODULE_CODES[5], chua_cai(ten)));
         };
         let relpath = chon_tep_pkg(goi, &seg[2..]).map_err(|e| (&MODULE_CODES[5], e))?;
         Ok(self
-            .main_dir
+            .goc_khoa
             .join(".vis")
             .join("pkg")
             .join(&goi.name)
@@ -134,13 +140,13 @@ impl Nap<'_> {
 
     fn tham(&mut self, path: &Path) {
         let path = chuan_hoa(path);
-        let rel = rel_cua(&self.main_dir, &path);
+        let rel = rel_cua(&self.main_dir, &self.goc_khoa, &path);
         if self.mau.contains_key(&rel) {
             return;
         }
-        let text = match tach_pkg(&self.main_dir, &path) {
+        let text = match tach_pkg(&self.goc_khoa, &path) {
             // **ST-71**: tệp gói — đọc **nội dung đã chuẩn hoá** rồi so `file_sha` với lock.
-            Some((ten, ver, relpath)) => match doc_tep_goi(&self.main_dir, &ten, &ver, &relpath) {
+            Some((ten, ver, relpath)) => match doc_tep_goi(&self.goc_khoa, &ten, &ver, &relpath) {
                 Ok(t) => t,
                 Err((ma, msg)) => {
                     self.bao(&rel, ma, msg, Span::new(0, 0));
@@ -276,7 +282,7 @@ impl Nap<'_> {
             }
             match self.giai_use(&seg, &tu_dir) {
                 Ok(dich) => {
-                    let d_rel = rel_cua(&self.main_dir, &dich);
+                    let d_rel = rel_cua(&self.main_dir, &self.goc_khoa, &dich);
                     if da_co.contains(&d_rel) {
                         self.bao(
                             &rel,
@@ -425,7 +431,7 @@ impl Nap<'_> {
             self.item_rel.push(rel.clone());
             self.items.push(it);
         }
-        if rel == rel_cua(&self.main_dir, &self.main) {
+        if rel == rel_cua(&self.main_dir, &self.goc_khoa, &self.main) {
             self.stmts = out.hir.stmts;
             self.span = out.hir.span;
         }
@@ -460,10 +466,13 @@ pub(super) fn load_full_voi(
         .map(|p| p.to_path_buf())
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or_else(|| PathBuf::from("."));
+    // **ST-391b (VD-447 §2 / ADR-001)**: đi ngược cha tìm `vis.lock` (có biên).
+    let goc_khoa = tim_goc_khoa(&main_dir);
     let mut n = Nap {
         mode,
         main: chuan_hoa(&main_path),
         main_dir: main_dir.clone(),
+        goc_khoa: goc_khoa.clone(),
         symbols: Symbols::default(),
         types: TypeTable::new(),
         files: Vec::new(),
@@ -484,7 +493,7 @@ pub(super) fn load_full_voi(
         trang_thai,
     };
     n.tham(&main_path);
-    let rel_chinh = rel_cua(&main_dir, &n.main);
+    let rel_chinh = rel_cua(&main_dir, &n.goc_khoa, &n.main);
     let hir = Hir {
         items: std::mem::take(&mut n.items),
         stmts: std::mem::take(&mut n.stmts),
