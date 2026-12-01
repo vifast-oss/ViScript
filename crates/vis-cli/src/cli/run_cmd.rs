@@ -444,8 +444,9 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     // ST-20: đường **VM** — cùng `Show`/builtin/bảng ngữ nghĩa với interp.
                     // ST-23: cache theo hash closure; **luôn** nạp qua `load_verified`.
                     let khoa = cache::khoa_multi(&loaded.files, che_do);
+                    let nguon_hash = vis_bytecode::format::source_hash(&text);
                     let tu_cache = if dung_cache {
-                        cache::nap_co_phi(&khoa)
+                        cache::nap_co_phi_kiem(&khoa, &nguon_hash)
                     } else {
                         None
                     };

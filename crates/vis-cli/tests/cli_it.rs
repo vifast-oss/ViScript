@@ -132,3 +132,6 @@ mod st388c_dogfood_e2e;
 
 #[path = "cli_it/strict_caps_v12.rs"]
 mod strict_caps_v12;
+
+#[path = "cli_it/cache_integrity_v12.rs"]
+mod cache_integrity_v12;

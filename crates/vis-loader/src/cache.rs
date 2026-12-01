@@ -65,6 +65,9 @@ pub const PHIEN_BAN: &str = concat!(
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
 pub fn thu_muc() -> Option<PathBuf> {
+    if let Some(d) = std::env::var_os("VIS_CACHE_DIR") {
+        return Some(PathBuf::from(d));
+    }
     let goc = std::env::var_os("XDG_CACHE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?;
@@ -164,9 +167,35 @@ pub fn duong_dan(k: &[u8; 32]) -> Option<PathBuf> {
 pub fn nap_co_phi(k: &[u8; 32]) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
     let p = duong_dan(k)?;
     let bytes = std::fs::read(&p).ok()?;
-    let (mut m, fee) = vis_bytecode::load_verified_with_fee(&bytes).ok()?;
+    nap_tu_bytes_kiem(&bytes, &[0u8; 32]).map(|(m, fee)| {
+        // backwards-compat: không có nguon_hash mong đợi ⇒ chỉ kiểm VBC1, không kiểm source_hash.
+        (m, fee)
+    })
+}
+
+/// **ST-396a (ADR-006 #114)** — helper nội bộ: nạp artifact từ bytes và đối chiếu `m.source_hash`
+/// với băm nguồn mong đợi. Lệch ⇒ trả `None` để biên dịch lại từ nguồn thật.
+pub(crate) fn nap_tu_bytes_kiem(
+    bytes: &[u8],
+    nguon_hash: &[u8; 32],
+) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
+    let (mut m, fee) = vis_bytecode::load_verified_with_fee(bytes).ok()?;
+    if m.source_hash != *nguon_hash && *nguon_hash != [0u8; 32] {
+        return None;
+    }
     m.version = vis_bytecode::VERSION;
     Some((m, fee))
+}
+
+/// **ST-396a (ADR-006 #114)** — nạp artifact từ cache và đối chiếu `m.source_hash` với băm
+/// nguồn mong đợi. Lệch ⇒ trả `None` để biên dịch lại từ nguồn thật.
+pub fn nap_co_phi_kiem(
+    k: &[u8; 32],
+    nguon_hash: &[u8; 32],
+) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
+    let p = duong_dan(k)?;
+    let bytes = std::fs::read(&p).ok()?;
+    nap_tu_bytes_kiem(&bytes, nguon_hash)
 }
 
 /// **ST-290 (VD-273)** — ghi module + bảng phí thành artifact có trailer (cache cho đường VM
@@ -606,4 +635,52 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn nap_tu_bytes_kiem_khop_va_lech_source_hash() {
+        use std::fs;
+        let dir = std::env::temp_dir().join(format!("vis-cacheunit-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let main = dir.join("a.vis");
+        let text = "fn main():\n    print(\"A\")\n".to_string();
+        fs::write(&main, &text).unwrap();
+        use crate::modules;
+        let loaded = modules::load_full(main.to_str().unwrap(), false, true).expect("load");
+        let chan: Vec<vis_syntax::Diagnostic> = loaded.diags.iter().map(|(_, d)| d.clone()).collect();
+        let (m, fee) = vis_bytecode::compile_kiem_voi_bang_co_phi(
+            &loaded.hir,
+            &loaded.symbols,
+            Some(&loaded.types),
+            &text,
+            &chan,
+        )
+        .expect("compile");
+        // build a khoa
+        let k = khoa_multi(&loaded.files, vis_syntax::Mode::Script);
+        // save
+        assert!(luu_co_phi(&k, &m, &fee));
+        // read bytes
+        let p = duong_dan(&k).unwrap();
+        let bytes = fs::read(&p).unwrap();
+        let nguon = vis_bytecode::format::source_hash(&text);
+        // correct hash => Some
+        let r_ok = nap_tu_bytes_kiem(&bytes, &nguon);
+        assert!(r_ok.is_some(), "khop phai Some");
+        // wrong hash (flip 1 byte) => None
+        let mut wrong = nguon;
+        wrong[0] ^= 1;
+        let r_bad = nap_tu_bytes_kiem(&bytes, &wrong);
+        assert!(r_bad.is_none(), "lech phai None");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn nap_co_phi_kiem_thieu_tep_tra_none() {
+        // khoa ngau nhien khong ton tai trong cache ⇒ None
+        let k = [7u8; 32];
+        let h = [9u8; 32];
+        assert!(nap_co_phi_kiem(&k, &h).is_none());
+    }
+
 }
