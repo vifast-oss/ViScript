@@ -452,3 +452,4 @@
 | VD-447 | Mở Track v1.1.0 (SemVer 1.x additive-only, ADR-gated), duyệt ADR-001 (#31 vis.lock parent-walk) & mở Sóng 80 (ST-391a..d) — A0, 2026-12-01 | đã chốt | 5913 |
 | VD-448 | Chốt Sóng 80 (ST-391a/b/c/d DONE, HEAD 8ce5213a, gate 4002), 1.1.0-dev + #31 parent-walk + ADR-002/003, DỪNG chờ A0 duyệt ADR | đã chốt | 5948 |
 | VD-449 | Duyệt ADR-002/003 (hiệu đính seam cmd --help & schema GoiKhoa.deps), ban hành kế hoạch dài hạn v1.1–v2.0 (docs/ROADMAP-LONG-TERM.md), mở Sóng 81 (ST-392a..d) & hành lang tự trị Sóng 82–83 tới Pre-Freeze v1.1.0 — A0, 2026-12-01 | đã chốt | 5960 |
+| VD-450 | Nghiệm thu Sóng 81 (bfcde4b1/4f4e626a), tháo HOLD ADR-002 sang Bước 2 (cherry-pick + fast.rs + OutcomeBoard), vá 3 điểm ST-392b, xoá st392b-fast/st392c-help, mở Sóng 82 (ST-393a..c + ST-392d) → Sóng 83 Pre-Freeze v1.1.0 — A0, 2026-12-01 | đã chốt | 5987 |

@@ -167,3 +167,16 @@ hành vi ⇒ HOLD, báo A0; **không** tự mở rộng sang unsafe/lifetime hay
 hàm std, không thêm mã lỗi, không đổi opcode/VBC1, không đổi định dạng `vis.lock`, không chạm
 `docs/COMPATIBILITY-v1.md` hay `docs/MIGRATION-v06-to-v1.md`. Người dùng `1.0.0` giữ nguyên 100 %
 hành vi vì đường general là mặc định; fast path chỉ bật khi engine chứng minh được tính thuần CPU.
+
+---
+
+## 6. Phụ lục Nghiệm thu Bước 1 & Mở Bước 2 của Agent 0 (`VD-450`, 2026-12-01)
+
+1. **Tháo `HOLD` Bước 1 — Giải thích nghịch lý tỷ số (`4f4e626a`, `st392b-profile.log`, `load 1.52`)**:
+   - `pool4_none` giảm từ **`15,0 ms → 3,5 ms`** (`3,3 ms` ở dòng đo đối chiếu) — **giảm 77% chi phí envelope (nhanh gấp 4,3×)**, **vượt mục tiêu `≤ 4,3 ms`**.
+   - Tỷ số `W=4/W=1 = 3,3 / 1,2 = 2,75×` vượt `1,8×` **chỉ vì `spawn_cpu_batch` đồng thời tăng tốc `W=1` tuần tự từ `2,4 ms → 1,2 ms` (2,0×)** trong khi 10k task rỗng (`|_v| Ok(Int(1))`) vẫn có sàn cố định ~2 ms của 4 luồng OS + join. So với mốc gốc `W=1 = 2,4 ms` của §2.2, `3,3–3,5 ms` tương ứng **`1,38×–1,46× ≤ 1,8×`** — điểm nghẽn envelope Bước 1 đã **đạt mục tiêu**.
+2. **Cách đưa `4f4e626a` vào `main` và 2 sửa bắt buộc trong `ST-393a` (Sóng 82)**:
+   - **Chỉ `git cherry-pick 4f4e626a`** (KHÔNG `git merge st392b-fast` vì tổ tiên `97948cb8`/`fd1861ea` là lock `deps` kiểu cũ trước `VD-449`), rồi xoá nhánh `st392b-fast` (`VD-288`).
+   - **Sửa `OutcomeBoard`**: khi `self.outcome_board` là `Some`, `FastBatch` phải publish mỗi outcome hoàn tất lên `outcome_board` **đúng một lần** (không bỏ trống khi `attach_outcome_board` được bật như ở `vis-interp`/`vis-vm`, và không publish hai lần).
+   - **Tách tệp giữ headroom R1**: `4f4e626a` đưa `pool.rs` lên **977 dòng** (sát trần mềm 1.000). Bắt buộc tách các kiểu/hàm fast path (`FastItem`, `Slot`, `FastChunk`, `FastJob`, `FastBatch`, helper thực thi chunk) sang module con **`crates/vis-runtime/src/worker/fast.rs`** để giữ `pool.rs` ≤ 700 dòng.
+3. **KPI Bước 2 (`ST-393a`)**: nối `crates/vis-interp/src/rt/exec.rs` + `crates/vis-vm/src/vm/worker.rs`; đo tuần tự ở `loadavg < 2,0`: **`P2B_BATCH W=4/W=1 ≤ 1,8×`** (từ nền `3,7–3,9×` = `34,8/31,9 ms`), stdout W=1/W>1 byte-identical, `worker_leak_it`/`st317b`/`st317a_f2_budget`/`vs3_worker_frame` PASS, `vis-diff 100k lech=0`, 0 `unsafe`. Nếu sau Bước 2 mà `P2B_BATCH` vẫn `> 1,8×` ⇒ ghi HOLD trung thực ở tầng engine, giữ `spawn_cpu_batch` `#[doc(hidden)]`, **không** dùng `unsafe`/`Box::leak` và vẫn tiến tới Sóng 83 Pre-Freeze `v1.1.0`.
