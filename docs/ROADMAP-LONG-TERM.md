@@ -76,13 +76,13 @@ flowchart LR
 
 | Khối công việc | ADR | Mục tiêu kỹ thuật & Ràng buộc tương thích |
 |---|---|---|
-| **LSP v2 & Kiểm định VS Code** | `ADR-007` *(`ACCEPTED`, `VD-461`)* | Xây dựng trên `AnalysisHost` sẵn có (0 phụ thuộc mới, 0 `unsafe`): `references` tôn trọng phạm vi hàm & xuyên workspace (`ST-399a`), `rename` tôn trọng phạm vi hàm & đổi tên đa tệp (`ST-399b`), `codeAction` `quickfix` cho `use std.*` & script kiểm định ngoại tuyến `bin/vis-vscode-check` (`ST-399c`). |
-| **Mở rộng `API-STD` thuần cộng** | `ADR-008` | **Mỗi hàm được VD nêu đích danh** và cộng vào `API-STD.txt` + `StdId` (0 sửa 167 hàm nền `1.0`): `std.time` (`datetime`/`instant` đơn điệu, ISO-8601 UTC chạy cả native lẫn WASI), `std.crypto` (SHA-256, HMAC-SHA256, so sánh hằng thời gian, CSPRNG qua host — 0 `unsafe`), tiện ích định dạng/phân tích dữ liệu (`std.csv`/`std.toml` an toàn). |
+| **LSP v2 & Kiểm định VS Code** | `ADR-007` *(`ACCEPTED`, `VD-461`)* | Xây dựng trên `AnalysisHost` sẵn có (0 phụ thuộc mới, 0 `unsafe`): `references` tôn trọng phạm vi hàm & xuyên workspace (`ST-399a`), `rename` tôn trọng phạm vi hàm & đổi tên đa tệp (`ST-399b`), `codeAction` `quickfix` cho `use std.*` & script kiểm định ngoại tuyến `bin/vis-vscode-check` (`ST-399c`), vá kiểm toán A0 (`ST-399d`, `VD-462`). |
+| **Mở rộng `API-STD` thuần cộng** | `ADR-008` *(`ACCEPTED`, `VD-462`)* | Phê duyệt đích danh **9 hàm thuần cộng (`167 → 176`, `MODULES` `10 → 11`, 0 crate ngoài mới, 0 `unsafe`)**: `std.time` (+3: `format_utc`, `parse_utc`, `from_utc`) & `std.crypto` (+6: `sha256`, `sha256_bytes`, `hmac_sha256`, `ct_eq`, `hex_encode`, `hex_decode`), đồng bộ `API-STD.txt` + WASI parity (`ST-400a..c`). |
 | **Công cụ `vis fmt` & `vis doc` thế hệ mới** | `ADR-009` | `vis fmt` định dạng sâu mức biểu thức/pipeline (giữ idempotent và hợp đồng exit `0`/`2` theo `COMPATIBILITY-v1.md` §2); hoàn thiện `vis doc --format md\|json` có liên kết chéo module và tự trích dẫn tài liệu `cmd`. |
 
 **Nhịp sóng dự kiến**:
-- **Sóng 89 (`ST-399a..c` · `READY` trên `track/v1.3`, `VD-461`)**: triển khai trọn `ADR-007` (LSP v2 `references`/`rename`/`quickfix` + `bin/vis-vscode-check`), kiểm chứng `ps` + `psvn` Windows.
-- **Sóng 90**: Triển khai `ADR-008` (`std.time`/`datetime`, `std.crypto`, cập nhật `API-STD.txt` + WASI parity + `vis-diff 100k lech=0`).
+- **Sóng 89 (`ST-399a..d` trên `track/v1.3`, `VD-461`/`VD-462`)**: đã nạp `ST-399a..c` (`8272685f..a2fe89e7`, `vis-lsp` 174/174 xanh `ps`+`psvn`), đang khép 4 lỗi kiểm toán A0 ở `ST-399d`.
+- **Sóng 90 (`ST-400a..c` · `READY` trên `track/v1.3`, `VD-462`)**: triển khai trọn `ADR-008` (`std.time` UTC + `std.crypto`, `API-STD.txt` `167 → 176`, WASI `400×2`, `vis-diff 100k lech=0`, `ps` + `psvn` Windows).
 - **Sóng 91**: Triển khai `ADR-009` (`vis fmt` nâng cao + `vis doc`) + kiểm định `.vsix` tái lập.
 - **Sóng 92**: Dogfooding dự án đa module thực tế + đồng bộ `SPEC.md` + soạn hồ sơ định hướng **`v2.0.0` (VS4)** & công cụ cảnh báo di trú (`vis check --v2-compat`).
 - **Sóng 93**: Pre-Freeze 2 Pha 3-OS + **`R46`** → **DỪNG trình A0 cắt tag `v1.3.0`**.
