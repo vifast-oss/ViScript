@@ -12,6 +12,8 @@ mod chan_doan_da_tep;
 mod cheatsheet;
 #[path = "cli_it/check.rs"]
 mod check;
+#[path = "cli_it/cmd_help.rs"]
+mod cmd_help;
 #[path = "cli_it/cmd_run.rs"]
 mod cmd_run;
 #[path = "cli_it/crlf.rs"]

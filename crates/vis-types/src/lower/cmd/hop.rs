@@ -109,8 +109,16 @@ impl<'a> Lowerer<'a> {
         let mut ket: Option<(HExpr, Type)> = None;
         self.last_stage_ty = Type::Error;
         for st in &stage {
+            // **ADR-003-A (VD-449/VD-450)**: nếu `ha_stage` đã đặt `last_stage_ty` (ví dụ seam
+            // `--help`/`-h` ⇒ `Type::Str`), ưu tiên giá trị đó thay vì `kieu_stage` (tránh type
+            // upstream bị suy thành kiểu tham số của cmd, ví dụ `int`).
+            self.last_stage_ty = Type::Error;
             let e = self.ha_stage(st, truoc.take(), sigs)?;
-            let ty = self.kieu_stage(st, sigs);
+            let ty = if !matches!(self.last_stage_ty, Type::Error) {
+                self.last_stage_ty.clone()
+            } else {
+                self.kieu_stage(st, sigs)
+            };
             truoc = Some((e, ty));
             ket = truoc.clone();
         }
