@@ -176,7 +176,11 @@ impl<'a> Resolver<'a> {
                     }
                 }
                 deps.sort_by(|a, b| a.0.cmp(&b.0));
-                ds.push(Muc { version, yanked: m.yanked, deps });
+                ds.push(Muc {
+                    version,
+                    yanked: m.yanked,
+                    deps,
+                });
             }
         }
         // Giảm dần: ứng viên **cao nhất** được thử trước ⇒ "chọn cao nhất thoả" (VD-125).
@@ -798,7 +802,8 @@ mod tests {
         // write 1.1.0 manifest with yanked:true
         let dir = reg.join("lib").join("1.1.0");
         fs::create_dir_all(dir.join("src")).unwrap();
-        let noi_dung = "# SPDX-License-Identifier: MIT OR Apache-2.0\n\npub fn f() -> int:\n    1\n";
+        let noi_dung =
+            "# SPDX-License-Identifier: MIT OR Apache-2.0\n\npub fn f() -> int:\n    1\n";
         fs::write(dir.join("src/main.vis"), noi_dung).unwrap();
         let sha = super::super::bam(noi_dung);
         let m = format!(
@@ -818,7 +823,8 @@ mod tests {
         goi(&reg, "lib", "1.0.0", &[]);
         let dir = reg.join("lib").join("1.1.0");
         fs::create_dir_all(dir.join("src")).unwrap();
-        let noi_dung = "# SPDX-License-Identifier: MIT OR Apache-2.0\n\npub fn f() -> int:\n    1\n";
+        let noi_dung =
+            "# SPDX-License-Identifier: MIT OR Apache-2.0\n\npub fn f() -> int:\n    1\n";
         fs::write(dir.join("src/main.vis"), noi_dung).unwrap();
         let sha = super::super::bam(noi_dung);
         let m = format!(

@@ -27,7 +27,7 @@ pub fn run(args: &[String], net: &mut dyn vis_core::host::NetHost) -> ExitCode {
 }
 
 pub(crate) fn dung() -> &'static str {
-    "dùng: vis pkg add <tên>[@<ver>] [--entry <path>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]... | vis pkg install | vis pkg update [<tên>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]... | vis pkg list [--json] | vis pkg remove <tên> | vis pkg gc [--dry-run] [--lock <path>]... [--root <dir>]... | vis pkg migrate"
+    "dùng: vis pkg add <tên>[@<ver>] [--entry <path>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]... | vis pkg install | vis pkg update [<tên>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]... | vis pkg list [--json] | vis pkg remove <tên> | vis pkg gc [--dry-run] [--lock <path>]... [--root <dir>]... | vis pkg migrate | vis pkg tree [--json] | vis pkg verify"
 }
 
 pub(crate) fn chay(args: &[String], net: &mut dyn vis_core::host::NetHost) -> Result<(), String> {
@@ -42,6 +42,8 @@ pub(crate) fn chay(args: &[String], net: &mut dyn vis_core::host::NetHost) -> Re
         "remove" => lenh_remove(&args[1..]),
         "gc" => gc::lenh(&args[1..]),
         "migrate" => lenh_migrate(&args[1..]),
+        "tree" => lenh_tree(&args[1..]),
+        "verify" => lenh_verify(&args[1..]),
         khac => Err(format!("lệnh lạ `{khac}` — {}", dung())),
     }
 }
@@ -373,5 +375,200 @@ pub(crate) fn lenh_migrate(args: &[String]) -> Result<(), String> {
     }
     ghi_lock(&lock_path, &khoa)?;
     println!("đã nâng cấp vis.lock lên định dạng {LOCK_PHIEN_BAN}");
+    Ok(())
+}
+
+/// `vis pkg tree [--json]`.
+pub(crate) fn lenh_tree(args: &[String]) -> Result<(), String> {
+    let mut json = false;
+    for a in args {
+        if a == "--json" {
+            json = true;
+        } else {
+            return Err(format!("`tree` chỉ nhận `--json` — {}", dung()));
+        }
+    }
+    let cwd = cwd()?;
+    let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
+    // map name -> GoiKhoa
+    let mut map: BTreeMap<&str, &GoiKhoa> = BTreeMap::new();
+    for g in &khoa.goi {
+        map.insert(g.name.as_str(), g);
+    }
+    // roots list
+    let roots: Vec<String> = if khoa.roots.is_empty() {
+        khoa.goi.iter().map(|g| g.name.clone()).collect()
+    } else {
+        khoa.roots.keys().cloned().collect()
+    };
+    if json {
+        // roots array
+        let roots_json: Vec<String> = roots
+            .iter()
+            .map(|r| format!("\"{}\"", crate::json_esc::esc(r)))
+            .collect();
+        let mut pkgs: Vec<String> = Vec::new();
+        for g in &khoa.goi {
+            // sort deps by name
+            let mut sorted_deps: Vec<(&String, &String)> = g.deps.iter().collect();
+            sorted_deps.sort_by(|a, b| a.0.cmp(b.0));
+            let deps: Vec<String> = sorted_deps
+                .iter()
+                .map(|(k, v)| {
+                    format!(
+                        "[\"{}\",\"{}\"]",
+                        crate::json_esc::esc(k),
+                        crate::json_esc::esc(v)
+                    )
+                })
+                .collect();
+            pkgs.push(format!(
+                "{{\"name\":\"{}\",\"version\":\"{}\",\"deps\":[{}]}}",
+                crate::json_esc::esc(&g.name),
+                crate::json_esc::esc(&g.version),
+                deps.join(",")
+            ));
+        }
+        println!(
+            "{{\"roots\":[{}],\"packages\":[{}]}}",
+            roots_json.join(","),
+            pkgs.join(",")
+        );
+        return Ok(());
+    }
+    // text mode
+    let da_tham_global: BTreeSet<String> = BTreeSet::new();
+    for r in &roots {
+        if let Some(g) = map.get(r.as_str()) {
+            println!("{} {}", g.name, g.version);
+            // recursive
+            fn in_deps(
+                g: &GoiKhoa,
+                map: &BTreeMap<&str, &GoiKhoa>,
+                prefix: &str,
+                _is_last: bool,
+                da_tham: &mut BTreeSet<String>,
+            ) {
+                let mut deps: Vec<(&String, &String)> = g.deps.iter().collect();
+                deps.sort_by(|a, b| a.0.cmp(b.0));
+                let n = deps.len();
+                for (i, (dep_name, _req)) in deps.iter().enumerate() {
+                    let last = i + 1 == n;
+                    let connector = if last { "└── " } else { "├── " };
+                    let child_prefix = if last { "    " } else { "│   " };
+                    if let Some(cg) = map.get(dep_name.as_str()) {
+                        let key = format!("{}@{}", cg.name, cg.version);
+                        if da_tham.contains(&key) {
+                            println!("{}{}{} {} (*)", prefix, connector, cg.name, cg.version);
+                        } else {
+                            println!("{}{}{} {}", prefix, connector, cg.name, cg.version);
+                            da_tham.insert(key);
+                            in_deps(
+                                cg,
+                                map,
+                                &format!("{}{}", prefix, child_prefix),
+                                last,
+                                da_tham,
+                            );
+                            // remove? keep cycle detection per branch; spec says per ancestor branch
+                        }
+                    } else {
+                        println!("{}{}{}", prefix, connector, dep_name);
+                    }
+                }
+            }
+            let mut branch_set: BTreeSet<String> = BTreeSet::new();
+            branch_set.insert(format!("{}@{}", g.name, g.version));
+            in_deps(g, &map, "", true, &mut branch_set);
+        }
+    }
+    let _ = da_tham_global;
+    Ok(())
+}
+
+/// `vis pkg verify`.
+pub(crate) fn lenh_verify(args: &[String]) -> Result<(), String> {
+    if !args.is_empty() {
+        return Err(format!("`verify` không nhận đối số — {}", dung()));
+    }
+    let cwd = cwd()?;
+    let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
+    lock_con_thoa(&khoa)?;
+    let mut so_tep = 0usize;
+    for g in &khoa.goi {
+        let mut cap: Vec<(String, String)> = Vec::new();
+        for f in &g.files {
+            // 1. blob .vis/store/<sha256>
+            let blob = cwd.join(".vis").join("store").join(&f.sha256);
+            let bytes = std::fs::read(&blob).map_err(|e| {
+                format!(
+                    "thiếu blob `{}` của `{}`@{}: {e}",
+                    f.sha256, g.name, g.version
+                )
+            })?;
+            let text = std::str::from_utf8(&bytes).map_err(|e| {
+                format!(
+                    "blob `{}` của `{}`@{} không phải UTF-8: {e}",
+                    f.sha256, g.name, g.version
+                )
+            })?;
+            if bam(text) != f.sha256 {
+                return Err(format!(
+                    "băm lệch blob `{}` của `{}`@{}",
+                    f.sha256, g.name, g.version
+                ));
+            }
+            // 2. tệp cài .vis/pkg/<name>/<version>/<path>
+            let cai = cwd
+                .join(".vis")
+                .join("pkg")
+                .join(&g.name)
+                .join(&g.version)
+                .join(&f.path);
+            let meta = std::fs::symlink_metadata(&cai).map_err(|e| {
+                format!("thiếu tệp `{}` của `{}`@{}: {e}", f.path, g.name, g.version)
+            })?;
+            if meta.file_type().is_symlink() {
+                return Err(format!(
+                    "tệp `{}` của `{}`@{} là symlink",
+                    f.path, g.name, g.version
+                ));
+            }
+            if !meta.is_file() {
+                return Err(format!(
+                    "`{}` của `{}`@{} không phải tệp",
+                    f.path, g.name, g.version
+                ));
+            }
+            let bytes2 = std::fs::read(&cai).map_err(|e| {
+                format!(
+                    "không đọc được `{}` của `{}`@{}: {e}",
+                    f.path, g.name, g.version
+                )
+            })?;
+            let text2 = std::str::from_utf8(&bytes2).map_err(|e| {
+                format!(
+                    "`{}` của `{}`@{} không phải UTF-8: {e}",
+                    f.path, g.name, g.version
+                )
+            })?;
+            if bam(text2) != f.sha256 {
+                return Err(format!(
+                    "băm lệch tệp `{}` của `{}`@{}",
+                    f.path, g.name, g.version
+                ));
+            }
+            cap.push((f.path.clone(), f.sha256.clone()));
+            so_tep += 1;
+        }
+        if super::manifest::bam_cay(&cap) != g.sha256 {
+            return Err(format!("tree_sha lệch của gói `{}`@{}", g.name, g.version));
+        }
+    }
+    println!(
+        "vis pkg verify: OK ({} gói, {} tệp)",
+        khoa.goi.len(),
+        so_tep
+    );
     Ok(())
 }

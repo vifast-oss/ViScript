@@ -30,3 +30,6 @@ mod vs3_pkg_gc;
 mod vs3_pkg_gc_multi;
 #[path = "net_pkg_it/vs3_registry.rs"]
 mod vs3_registry;
+
+#[path = "net_pkg_it/pkg_v12.rs"]
+mod pkg_v12;

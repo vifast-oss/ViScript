@@ -167,10 +167,7 @@ pub fn duong_dan(k: &[u8; 32]) -> Option<PathBuf> {
 pub fn nap_co_phi(k: &[u8; 32]) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
     let p = duong_dan(k)?;
     let bytes = std::fs::read(&p).ok()?;
-    nap_tu_bytes_kiem(&bytes, &[0u8; 32]).map(|(m, fee)| {
-        // backwards-compat: không có nguon_hash mong đợi ⇒ chỉ kiểm VBC1, không kiểm source_hash.
-        (m, fee)
-    })
+    nap_tu_bytes_kiem(&bytes, &[0u8; 32])
 }
 
 /// **ST-396a (ADR-006 #114)** — helper nội bộ: nạp artifact từ bytes và đối chiếu `m.source_hash`
@@ -647,7 +644,8 @@ mod tests {
         fs::write(&main, &text).unwrap();
         use crate::modules;
         let loaded = modules::load_full(main.to_str().unwrap(), false, true).expect("load");
-        let chan: Vec<vis_syntax::Diagnostic> = loaded.diags.iter().map(|(_, d)| d.clone()).collect();
+        let chan: Vec<vis_syntax::Diagnostic> =
+            loaded.diags.iter().map(|(_, d)| d.clone()).collect();
         let (m, fee) = vis_bytecode::compile_kiem_voi_bang_co_phi(
             &loaded.hir,
             &loaded.symbols,
@@ -682,5 +680,4 @@ mod tests {
         let h = [9u8; 32];
         assert!(nap_co_phi_kiem(&k, &h).is_none());
     }
-
 }
