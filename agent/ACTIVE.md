@@ -8,6 +8,7 @@
 
 - **Tag mới nhất**: **`v1.0.0`** GA (annotated, `VD-446`); workspace hiện tại: **`1.1.0-dev`** (`vis --version == vis 1.1.0-dev`). **`ST-309` = `DONE`**. **0 lỗi P0/P1 mở**.
 - **Sóng 81 (`VD-450`)**: **`ST-392c`** (`#119` `GoiKhoa.deps` per-package, ẩn khi rỗng, `LOCK_PHIEN_BAN = 2`, +3 test, `bfcde4b1`) **DUYỆT SẠCH `DONE`**; **`ST-392a`** (`ADR-002` Bước 1 `4f4e626a`, `pool4_none 15,0 → 3,5 ms` = **-77%**, `1,46×` so với nền W=1 cũ `2,4 ms`) **A0 THÁO HOLD → `DONE` Bước 1**, giao Bước 2 cho `ST-393a`; **`ST-392b`** (`cmd --help`/`-h`, `bfcde4b1`) `DONE` có **3 điểm vá/test giao `ST-393b`**; **`ST-392d`** (SPEC + `ADR-004`) chạy làm luồng W4 Sóng 82.
+- **Sóng 82 (đang chạy)**: **`ST-393a` DONE** (commit `f8a0cd3f` — cherry-pick `4f4e626a` + OutcomeBoard 1-lần + tách `worker/fast.rs` (`pool.rs` 963 dòng) + cmdsig blank line + stage.rs over-scan fix; OutcomeBoard publish trong FastBatch; gate PASS, `vis-diff 100k lech=0`, clippy PASS; `st392b-fast`/`st392c-help` đã xoá). **`ST-393b`/`ST-393c`/`ST-392d`** đang `READY`.
 - **Lệnh dọn nhánh BẮT BUỘC (`VD-288`, `VD-450` §1)**:
   - **`st392b-fast`**: **CHỈ `git cherry-pick 4f4e626a`** (CẤM `git merge` vì chứa commit `deps` cũ `97948cb8`/`fd1861ea`), rồi xoá nhánh cục bộ & trên `origin`.
   - **`st392c-help` (`23d76f62`)**: **CẤM MERGE** (thiết kế cũ sửa `cli/run_cmd.rs` đã lỗi thời), xoá ngay cục bộ & trên `origin`.
