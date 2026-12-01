@@ -30,6 +30,7 @@ QD thắng tài liệu thiết kế.
 
 **Trạng thái dòng ViScript**: không ghi ở tệp này. Đọc theo thứ tự: `agent/ROADMAP.md` (8 hạng mục × mức thật), báo cáo mới nhất `ls agent/reports/ | sort -V | tail -1`, rồi `agent/QUEUE.md`. Tệp luật không chứa số đếm (số vòng, số test, VD mới nhất) để không lỗi thời.
 **Quy trình hiện hành**: **VD-279** (mở rộng VD-119/VD-137) — phân vai theo quyền hạn (`Architect`/`Agent 0`, `Builder`/`Agent 2`, `Gatekeeper`/`Agent 1`), độc lập môi trường: Agent 0 có repo ghi trực tiếp commit `[ST-00]` và đẩy lên `origin`; Agent 0 chỉ trò chuyện dùng khuôn dán nguyên văn `VD-119`; một tác nhân kiêm nhiệm cả 3 vai vẫn phải tách riêng commit `[ST-00]` khỏi `[ST-###]` và nghiệm thu bằng cổng máy tái lập được.
+**Quy ước thông điệp commit**: mọi thông điệp commit (`[ST-00]`, `[ST-###]`, `[REVIEW]`) bắt buộc viết **tiếng Việt có dấu đầy đủ** (UTF-8), rõ nghĩa, không viết tiếng Việt không dấu.
 
 ## 4. Lệnh
 

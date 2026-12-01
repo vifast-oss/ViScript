@@ -6083,3 +6083,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      - **W4 · `ST-394d` (Báo cáo `R44` + Hồ sơ `tag-v110.md`)**: nộp `agent/reports/R44-viscript.{md,json}` (42 báo cáo, phủ đủ 679 hàng QUEUE) + `agent/JOURNAL/tag-v110.md` (điền số đo thật + phiếu duyệt A0 Q1–Q6 trống).
    - **Điểm dừng cứng**: **DỪNG CỨNG sau Sóng 83 (`R44`)** trình Agent 0 kiểm chứng và ký cắt tag annotated **`v1.1.0`**. *(Nếu `mps` vẫn bận sau Pha 1, dừng sạch tại đó trên `main` ở trạng thái `1.1.0` đóng băng chờ `mps` rảnh; **CẤM** tự tag và **CẤM** viết mã `v1.2.0` trước khi tag `v1.1.0` được cắt.)*
 4. **Bất biến**: SemVer `1.x` additive-only, 0 `unsafe`, **R8 = 39/40**, `BLOCK_COUNT = 31`, `SO-NO.md = 215 = 0/196/15/3/1` (R5), tách `[ST-00]` khỏi `[ST-###]` (`VD-279`), bench tuần tự `loadavg < 2,0` (`VD-439` Q4), không tự chấm `DONE` nếu chưa có diff thực tương ứng.
+
+
+### VD-453 · Kiểm toán `17181b74` (`ST-394a` bán phần), Vá Hồi quy `pool.rs` (`W=1` `Sequential`), Uỷ quyền Trọn Pha 1 `v1.1.0` & Luật Commit Tiếng Việt Có Dấu — A0, 2026-12-01
+
+> **Căn cứ**: kiểm toán từng dòng diff `f2af532c..17181b74` (`cmd_help.rs`, `pkg_lock.rs`, `pool.rs`) và chỉ thị của chủ dự án về chuẩn thông điệp commit tiếng Việt có dấu. Nhật ký chi tiết: [`JOURNAL/quyet-dinh-a0-2026-12-01-vd453.md`](JOURNAL/quyet-dinh-a0-2026-12-01-vd453.md).
+
+1. **Kết quả Kiểm toán Diff `17181b74` (`ST-394a` chưa hoàn tất — giữ trạng thái `READY`)**:
+   - [`crates/vis-cli/tests/cli_it/cmd_help.rs`](../crates/vis-cli/tests/cli_it/cmd_help.rs) (`opt_out_cmd_khai_help_khong_tu_sinh`): **ĐẠT** — đã kiểm `assert_eq!(o.trim(), "1")` và `assert!(!o.contains("Tham số vị trí:"))` (chú thích dòng 88 còn typo `(không print)` có thể dọn kèm).
+   - [`crates/vis-cli/tests/net_pkg_it/pkg_lock.rs`](../crates/vis-cli/tests/net_pkg_it/pkg_lock.rs) (`goi_khong_co_deps_khong_ghi_khoa_deps`): **ĐẠT** — khẳng định gói 0-deps (`util@^0.1`) không ghi khoá `"deps"`.
+   - [`crates/vis-runtime/src/worker/pool.rs`](../crates/vis-runtime/src/worker/pool.rs): **PHÁT HIỆN LỖI HỒI QUY LOGIC MỚI — KHÔNG DUYỆT `ST-394a` TRƯỚC KHI VÁ**:
+     - **Lỗi hồi quy `join()` (`pool.rs:697-722`)**: nhánh bỏ qua fast task (`self.fast_slot_of.get(i).map(|x| x.is_some()).unwrap_or(false)`) chạy **vô điều kiện cho cả `Sequential` (`W=1`) lẫn `Parallel` (`W>1`)**, bỏ sót điều kiện *"nhánh `Parallel`"* của `VD-452`. Ở `PoolMode::Sequential`, `worker_loop` không hề chạy (fast batch chạy trực tiếp tại `pool.rs:630-650` chỉ điền `batch.slots[i]`), nên sau `17181b74`, caller gắn `wait_board`/`outcome_board` với `W=1` + `spawn_cpu_batch` bị **rớt im lặng 100% kết quả fast task trên board**!
+     - **Clone thừa trên hot path (`pool.rs:888-893`)**: `Slot { value: result.clone(), cancelled }` vẫn clone `result` kể cả khi cả `wait_board` lẫn `outcome_board` đều `None`.
+     - **Bắt buộc vá ngay trong `ST-394a`**:
+       1. Lưu `let is_parallel = matches!(mode, PoolMode::Parallel { .. });` ngay trước `match mode` (`pool.rs:611`); tại `pool.rs:697-722` chỉ `continue` khi `is_parallel && self.fast_slot_of.get(i).and_then(|x| x.as_ref()).is_some()`.
+       2. Tại `pool.rs:888-908`: nếu `wait_board.is_some() || outcome_board.is_some()` mới clone `result` cho `Slot` và dựng `TaskOutcome`; nhánh `else` move thẳng `Slot { value: result, cancelled }`.
+       3. Bổ sung 2 unit test gọn trong `pool.rs` (`mod tests`, không tạo file test mới — giữ R8 39/40): `fast_boards_sequential_w1` và `fast_boards_parallel_w4`, kiểm chứng cả `W=1` và `W=4` có `wait_board` + `outcome_board` đều nhận đủ kết quả `spawn_cpu_batch`.
+2. **Làm rõ Uỷ quyền Pha 1 Sóng 83 (`ST-394a` + `ST-394b`) trên `ps`**:
+   - Builder (`Agent 2`) **ĐƯỢC PHÉP VÀ BẮT BUỘC** hoàn tất trọn **Pha 1** trên `ps` (tương tự `ST-389a`/`db69bdb4` và `ST-391a`/`3477422c` trước đây):
+     - **`ST-394a`** (phần còn lại): vá lỗi hồi quy `pool.rs` + 2 board tests ở mục 1 **VÀ** bump `1.1.0-dev → 1.1.0` (`Cargo.toml`, `Cargo.lock`, `vis-host-wasm/Cargo.lock`, `crates/vis-loader/src/cache.rs` đặt `PHIEN_BAN = "1.1.0+v110-release-2026-12-01"` + re-pin `khoa_cache_ghim` + `assert_ne!` với khoá `1.1.0-dev` & `1.0.0`, 2 version tests `st289_version.rs`/`version_workspace.rs`, `editors/vscode/package.json`).
+     - **`ST-394b`**: đồng bộ `CHANGELOG.md` (thêm mục `v1.1.0` tổng hợp `#31`, `cmd --help`/`-h`, `#119` `GoiKhoa.deps`, hợp đồng `1.x` §1 giữ nguyên), `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/README.md`.
+   - Sau khi chạy đủ `./vis-dev gate --fast`, `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`), `cargo clippy --workspace --all-targets -- -D warnings`, `doc-examples` (`BLOCK_COUNT = 31`), `./vis-dev rules` và đẩy lên `origin/main`, mới ghi nhận `ST-394a`/`ST-394b` → `DONE` (commit `[ST-00]` riêng theo `VD-279`).
+   - **CHỈ** bước cắt & đẩy `git tag -a v1.1.0` (sau khi có `R44` + `tag-v110.md` ở Pha 2) mới thuộc quyền cứng của Agent 0.
+3. **Quy ước Commit Vĩnh viễn (Chỉ thị Chủ dự án, áp dụng từ `VD-453`)**:
+   - **Mọi thông điệp commit** (`[ST-00]`, `[ST-###]`, `[REVIEW]`) từ nay trở đi **bắt buộc viết tiếng Việt có dấu đầy đủ** (UTF-8), rõ ràng, không viết tiếng Việt không dấu. Đã đồng bộ vào [`AGENTS.md`](../AGENTS.md) §3 và [`agent/ACTIVE.md`](ACTIVE.md) §2.
