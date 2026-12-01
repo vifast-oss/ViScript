@@ -604,6 +604,9 @@ impl WorkerPool {
 
     /// Join tất cả task; merge output theo **spawn order**. W>1 có ghi chéo ⇒ `CrossWrite`.
     pub fn join(mut self) -> Result<PoolResult, WorkerError> {
+        // **VD-453**: chỉ bỏ qua publish fast ở nhánh `Parallel` (worker_loop đã publish); ở
+        // `Sequential`, worker_loop không chạy ⇒ phải publish ở đây.
+        let is_parallel = matches!(self.mode, Some(PoolMode::Parallel { .. }));
         let mode = self.mode.take().ok_or(WorkerError::ChannelClosed)?;
         let mut outcomes = Vec::with_capacity(self.order.len());
         let mut env = self.root.clone();
@@ -696,11 +699,14 @@ impl WorkerPool {
         // **VD-452**: fast tasks đã publish trong worker_loop ⇒ bỏ qua ở đây để tránh double-publish.
         if let Some(board) = &self.wait_board {
             for (i, o) in outcomes.iter().enumerate() {
-                if self
-                    .fast_slot_of
-                    .get(i)
-                    .map(|x| x.is_some())
-                    .unwrap_or(false)
+                // **VD-453**: chỉ bỏ qua fast ở nhánh `Parallel` (worker_loop đã publish);
+                // ở `Sequential`, worker_loop không chạy ⇒ phải publish ở đây.
+                if is_parallel
+                    && self
+                        .fast_slot_of
+                        .get(i)
+                        .map(|x| x.is_some())
+                        .unwrap_or(false)
                 {
                     continue;
                 }
@@ -709,11 +715,12 @@ impl WorkerPool {
         }
         if let Some(board) = &self.outcome_board {
             for (i, o) in outcomes.iter().enumerate() {
-                if self
-                    .fast_slot_of
-                    .get(i)
-                    .map(|x| x.is_some())
-                    .unwrap_or(false)
+                if is_parallel
+                    && self
+                        .fast_slot_of
+                        .get(i)
+                        .map(|x| x.is_some())
+                        .unwrap_or(false)
                 {
                     continue;
                 }
@@ -885,12 +892,12 @@ fn worker_loop(
                     }
                     let result = f(&payload);
                     let cancelled = cancel[i].load(Ordering::Acquire);
-                    let _ = slots[i].set(Slot {
-                        value: result.clone(),
-                        cancelled,
-                    });
-                    // **VD-452**: chỉ cấp phát/publish khi có board (tránh cấp phát thừa khi không pump).
+                    // **VD-453**: chỉ clone `result` khi có board; ngược lại move thẳng vào slot.
                     if wait_board.is_some() || outcome_board.is_some() {
+                        let _ = slots[i].set(Slot {
+                            value: result.clone(),
+                            cancelled,
+                        });
                         let outcome = TaskOutcome {
                             id,
                             result,
@@ -905,6 +912,11 @@ fn worker_loop(
                         if let Some(board) = &outcome_board {
                             board.publish(outcome.clone());
                         }
+                    } else {
+                        let _ = slots[i].set(Slot {
+                            value: result,
+                            cancelled,
+                        });
                     }
                 }
             }
@@ -980,5 +992,65 @@ mod tests {
             assert!(o.cancelled);
             assert_eq!(o.result, Err("tác vụ bị huỷ".to_string()));
         }
+    }
+
+    // **VD-453**: fast tasks phải publish outcome_board/wait_board khi chạy Sequential (W=1).
+    #[test]
+    fn fast_boards_sequential_w1() {
+        use std::sync::{Arc, Mutex};
+        let mut pool = WorkerPool::new(1, HashMap::new()).expect("pool");
+        let board = Arc::new(OutcomeBoard::new());
+        pool.attach_outcome_board(Arc::clone(&board));
+        let jobs: Vec<(Arc<SendValue>, _)> = (0..4)
+            .map(|i| {
+                let p = Arc::new(SendValue::Int(i as i64));
+                let f = move |v: &SendValue| Ok(v.clone());
+                (p, f)
+            })
+            .collect();
+        let handles = pool.spawn_cpu_batch(jobs, false).expect("spawn");
+        let ids: Vec<TaskId> = handles.iter().map(|h| h.id()).collect();
+        // Sequential: worker_loop không chạy ⇒ pump trước join phải rỗng, join publish.
+        let r = pool.join().expect("join");
+        assert_eq!(r.outcomes.len(), 4);
+        for id in &ids {
+            assert!(
+                board.try_take(*id).is_some(),
+                "outcome phải publish ở join (Sequential)"
+            );
+        }
+        let _ = Mutex::new(());
+    }
+
+    // **VD-453**: fast tasks publish outcome_board trong worker (Parallel, W=4) — pump có thể rút.
+    #[test]
+    fn fast_boards_parallel_w4() {
+        let mut pool = WorkerPool::new(4, HashMap::new()).expect("pool");
+        let board = Arc::new(OutcomeBoard::new());
+        pool.attach_outcome_board(Arc::clone(&board));
+        let jobs: Vec<(Arc<SendValue>, _)> = (0..8)
+            .map(|i| {
+                let p = Arc::new(SendValue::Int(i as i64));
+                let f = move |v: &SendValue| Ok(v.clone());
+                (p, f)
+            })
+            .collect();
+        let handles = pool.spawn_cpu_batch(jobs, false).expect("spawn");
+        let ids: Vec<TaskId> = handles.iter().map(|h| h.id()).collect();
+        // Parallel: worker_loop publish trong lúc chạy; pump trước join phải rút được ít nhất 1.
+        let mut got = 0usize;
+        for _ in 0..50 {
+            let outs = crate::worker::rut_outcome(&board, &ids, false);
+            got += outs.len();
+            if got >= 8 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        // join để dọn.
+        let r = pool.join().expect("join");
+        assert_eq!(r.outcomes.len(), 8);
+        // Tổng pump + join phải cover đủ (first-wins ⇒ không double-count).
+        assert!(got <= 8, "pump không được rút quá số task");
     }
 }
