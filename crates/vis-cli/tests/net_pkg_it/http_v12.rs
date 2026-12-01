@@ -17,19 +17,6 @@ fn tmp_dir(tag: &str) -> PathBuf {
     d
 }
 
-fn vis(cwd: &PathBuf, args: &[&str]) -> (i32, String, String) {
-    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .current_dir(cwd)
-        .args(args)
-        .output()
-        .expect("chạy vis");
-    (
-        o.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&o.stdout).to_string(),
-        String::from_utf8_lossy(&o.stderr).to_string(),
-    )
-}
-
 #[cfg(any(unix, windows))]
 fn server_gzip(body: &str) -> String {
     let gz_path = tmp_dir("gz").join("x.gz");
@@ -68,10 +55,9 @@ fn http_gzip_sync_va_async_giai_nen_dung() {
     let d = tmp_dir("gzip");
     let addr = server_gzip("hello gzip");
     let url = format!("http://{}/", addr);
-    // sync
-    let (c, out, err) = vis(&d, &["run", "--no-cache", "-"]);
-    // use stdin
+    use std::io::Write as _;
     use std::process::Command;
+    // sync
     let mut child = Command::new(env!("CARGO_BIN_EXE_vis"))
         .current_dir(&d)
         .args(["run", "--stdin"])
@@ -80,7 +66,6 @@ fn http_gzip_sync_va_async_giai_nen_dung() {
         .stderr(std::process::Stdio::piped())
         .spawn()
         .expect("spawn");
-    use std::io::Write as _;
     let src = format!("use std.http\n\nfn main():\n    match http.get(\"{}\"):\n        Ok(s): print(s)\n        Err(e): print(\"ERR {{e}}\")\n", url);
     child
         .stdin
@@ -92,15 +77,45 @@ fn http_gzip_sync_va_async_giai_nen_dung() {
     assert_eq!(
         o.status.code().unwrap_or(-1),
         0,
-        "stderr: {}",
+        "sync stderr: {}",
         String::from_utf8_lossy(&o.stderr)
     );
     assert!(
         String::from_utf8_lossy(&o.stdout).contains("hello gzip"),
-        "stdout: {}",
+        "sync stdout: {}",
         String::from_utf8_lossy(&o.stdout)
     );
-    let _ = (c, out, err);
+
+    // async
+    let addr2 = server_gzip("hello gzip");
+    let url2 = format!("http://{}/", addr2);
+    let mut child2 = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .current_dir(&d)
+        .args(["run", "--stdin"])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .expect("spawn");
+    let src2 = format!("use std.http\n\nasync fn lay(url: str) -> str:\n    match http.get(url):\n        Ok(s): s\n        Err(e): \"loi-http: {{e}}\"\n\nfn main():\n    print(await spawn lay(\"{}\"))\n", url2);
+    child2
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(src2.as_bytes())
+        .unwrap();
+    let o2 = child2.wait_with_output().unwrap();
+    assert_eq!(
+        o2.status.code().unwrap_or(-1),
+        0,
+        "async stderr: {}",
+        String::from_utf8_lossy(&o2.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&o2.stdout).contains("hello gzip"),
+        "async stdout: {}",
+        String::from_utf8_lossy(&o2.stdout)
+    );
 }
 
 #[test]
@@ -144,7 +159,7 @@ fn http_gzip_zip_bomb_tra_err_sach() {
         .spawn()
         .expect("spawn");
     use std::io::Write as _;
-    let src = format!("use std.http\n\nfn main():\n    match http.get(\"{}\"):\n        Ok(s): print(\"OK\")\n        Err(e): print(\"ERR\")\n", url);
+    let src = format!("use std.http\n\nfn main():\n    match http.get(\"{}\"):\n        Ok(s): print(\"OK\")\n        Err(e): print(\"ERR {{e}}\")\n", url);
     child
         .stdin
         .as_mut()
@@ -154,8 +169,12 @@ fn http_gzip_zip_bomb_tra_err_sach() {
     let o = child.wait_with_output().unwrap();
     let stderr = String::from_utf8_lossy(&o.stderr);
     let stdout = String::from_utf8_lossy(&o.stdout);
-    // Should not be OK (zip bomb blocked)
-    assert!(!stdout.contains("OK"), "stdout: {stdout}, stderr: {stderr}");
+    assert_eq!(o.status.code().unwrap_or(-1), 0, "stderr: {stderr}");
+    assert!(stdout.contains("ERR"), "stdout: {stdout}, stderr: {stderr}");
+    assert!(
+        stdout.contains("vượt giới hạn") || stderr.contains("vượt giới hạn"),
+        "stdout: {stdout}, stderr: {stderr}"
+    );
 }
 
 #[test]
@@ -374,8 +393,11 @@ fn async_http1_stale_idle_tu_thu_lai_mot_lan() {
     let o = child.wait_with_output().unwrap();
     let stderr = String::from_utf8_lossy(&o.stderr);
     let stdout = String::from_utf8_lossy(&o.stdout);
-    // request 2 should still succeed via retry
+    assert_eq!(o.status.code().unwrap_or(-1), 0, "stderr: {stderr}");
     assert!(stdout.contains("ok"), "stdout: {stdout}, stderr: {stderr}");
-    // accept_count could be 2 (retry) - that's expected
-    let _ = count;
+    assert_eq!(
+        count.load(std::sync::atomic::Ordering::SeqCst),
+        2,
+        "accept_count should be 2"
+    );
 }

@@ -345,6 +345,52 @@ impl NetHost for AsyncNet {
     }
 }
 
+impl AsyncNet {
+    /// **ST-397b (ADR-004 #83)** — dọn mục HTTP/1.1 idle quá 15s, đóng handle hết hạn.
+    fn don_http1_idle(&mut self) {
+        let now = Instant::now();
+        let keys: Vec<(bool, String)> = self.http1_idle.keys().cloned().collect();
+        for key in keys {
+            if let Some(bucket) = self.http1_idle.get_mut(&key) {
+                let mut het_han = Vec::new();
+                bucket.retain(|(t, h)| {
+                    if now.duration_since(*t) >= Duration::from_secs(15) {
+                        het_han.push(h.clone());
+                        false
+                    } else {
+                        let tls = key.0;
+                        let con = if tls {
+                            #[cfg(feature = "tls")]
+                            {
+                                self.tls.contains_key(h)
+                            }
+                            #[cfg(not(feature = "tls"))]
+                            {
+                                false
+                            }
+                        } else {
+                            self.streams.contains_key(h)
+                        };
+                        if !con {
+                            het_han.push(h.clone());
+                            false
+                        } else {
+                            true
+                        }
+                    }
+                });
+                for h in het_han {
+                    self.streams.remove(&h);
+                    self.listeners.remove(&h);
+                    #[cfg(feature = "tls")]
+                    self.tls.remove(&h);
+                }
+            }
+        }
+        self.http1_idle.retain(|_, v| !v.is_empty());
+    }
+}
+
 impl FrameReactorBackend for AsyncNet {
     fn try_read(&mut self, handle: &str, max: usize) -> ReactorIoOutcome {
         #[cfg(feature = "tls")]
@@ -571,25 +617,9 @@ impl FrameReactorBackend for AsyncNet {
     }
 
     fn http1_pool_lay(&mut self, tls: bool, dia_chi: &str) -> Option<String> {
+        self.don_http1_idle();
         let key = (tls, dia_chi.to_string());
         let bucket = self.http1_idle.get_mut(&key)?;
-        // dọn mục quá 15s
-        let now = Instant::now();
-        bucket.retain(|(t, h)| {
-            now.duration_since(*t) < Duration::from_secs(15)
-                && if tls {
-                    #[cfg(feature = "tls")]
-                    {
-                        self.tls.contains_key(h)
-                    }
-                    #[cfg(not(feature = "tls"))]
-                    {
-                        false
-                    }
-                } else {
-                    self.streams.contains_key(h)
-                }
-        });
         bucket.pop().map(|(_, h)| h)
     }
 
@@ -612,6 +642,7 @@ impl FrameReactorBackend for AsyncNet {
         if !exists {
             return false;
         }
+        self.don_http1_idle();
         // deregister tokens
         let keys: Vec<u64> = self
             .tokens
@@ -623,16 +654,14 @@ impl FrameReactorBackend for AsyncNet {
             let _ = <Self as FrameReactorBackend>::deregister(self, t, handle, ReactorOp::Read);
         }
         self.writes.retain(|_, w| w.tay != handle);
-        // bo_sach_nguon
         self.xoa_so_tay(handle);
+        self.bo_sach_nguon(handle);
         // keep handle in streams/tls; store in idle
         let key = (tls, dia_chi.to_string());
         let bucket = self.http1_idle.entry(key).or_default();
         if bucket.len() >= 4 {
-            // close oldest
             if let Some((_, old)) = bucket.first().cloned() {
                 bucket.remove(0);
-                // close old handle
                 self.streams.remove(&old);
                 self.listeners.remove(&old);
                 #[cfg(feature = "tls")]

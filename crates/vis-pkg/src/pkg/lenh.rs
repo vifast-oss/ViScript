@@ -437,7 +437,6 @@ pub(crate) fn lenh_tree(args: &[String]) -> Result<(), String> {
         return Ok(());
     }
     // text mode
-    let da_tham_global: BTreeSet<String> = BTreeSet::new();
     for r in &roots {
         if let Some(g) = map.get(r.as_str()) {
             println!("{} {}", g.name, g.version);
@@ -446,7 +445,6 @@ pub(crate) fn lenh_tree(args: &[String]) -> Result<(), String> {
                 g: &GoiKhoa,
                 map: &BTreeMap<&str, &GoiKhoa>,
                 prefix: &str,
-                _is_last: bool,
                 da_tham: &mut BTreeSet<String>,
             ) {
                 let mut deps: Vec<(&String, &String)> = g.deps.iter().collect();
@@ -463,13 +461,7 @@ pub(crate) fn lenh_tree(args: &[String]) -> Result<(), String> {
                         } else {
                             println!("{}{}{} {}", prefix, connector, cg.name, cg.version);
                             da_tham.insert(key);
-                            in_deps(
-                                cg,
-                                map,
-                                &format!("{}{}", prefix, child_prefix),
-                                last,
-                                da_tham,
-                            );
+                            in_deps(cg, map, &format!("{}{}", prefix, child_prefix), da_tham);
                             // remove? keep cycle detection per branch; spec says per ancestor branch
                         }
                     } else {
@@ -479,10 +471,9 @@ pub(crate) fn lenh_tree(args: &[String]) -> Result<(), String> {
             }
             let mut branch_set: BTreeSet<String> = BTreeSet::new();
             branch_set.insert(format!("{}@{}", g.name, g.version));
-            in_deps(g, &map, "", true, &mut branch_set);
+            in_deps(g, &map, "", &mut branch_set);
         }
     }
-    let _ = da_tham_global;
     Ok(())
 }
 

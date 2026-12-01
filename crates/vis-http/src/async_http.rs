@@ -243,6 +243,7 @@ impl HttpAsync {
         self.than_bat_dau = 0;
         self.h2_id = None;
         self.pool_key = None;
+        self.giu_ket_noi = false;
     }
 
     /// Đóng handle/kết nối đang treo; huỷ mọi đăng ký reactor còn lại (timeout/lỗi).
@@ -293,6 +294,7 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
                 if let Some(h) = host.http1_pool_lay(tls, &u.dia_chi()) {
                     st.handle = Some(h);
                     st.tai_su_dung = true;
+                    st.giu_ket_noi = false;
                     st.pool_key = Some((tls, u.dia_chi()));
                     st.dat_lai_sau_chuyen_huong();
                     continue 'ngoai;
@@ -320,6 +322,7 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
             host.note_handle(h);
             let tls = u.giao_thuc == GiaoThuc::Https;
             st.pool_key = Some((tls, u.dia_chi()));
+            st.giu_ket_noi = false;
             st.dat_lai_sau_chuyen_huong();
         }
         let handle = st.handle.clone().expect("handle vừa có");
@@ -358,6 +361,18 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
                 if la_het_gio(&v) {
                     return Ok(Some(het_gio(st)));
                 }
+                if st.tai_su_dung && !st.da_thu_lai && st.du.is_empty() {
+                    if let Some(h) = st.handle.take() {
+                        host.cancel_handle(&h);
+                        host.cancel_handle(&format!("{FRAME_NET_WRITE}{h}"));
+                    }
+                    st.da_thu_lai = true;
+                    st.tai_su_dung = false;
+                    st.giu_ket_noi = false;
+                    st.pool_key = None;
+                    st.dat_lai_sau_chuyen_huong();
+                    continue 'ngoai;
+                }
                 return Ok(Some(v));
             }
             st.da_gui = true;
@@ -391,7 +406,20 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
                     st.du.extend_from_slice(&bytes);
                 }
                 Ok(Err(e)) if e.contains("quá thời gian") => return Ok(Some(het_gio(st))),
-                Ok(Err(e)) => return Ok(Some(loi_http(e))),
+                Ok(Err(e)) => {
+                    if st.tai_su_dung && !st.da_thu_lai && st.du.is_empty() {
+                        if let Some(h) = st.handle.take() {
+                            host.cancel_handle(&h);
+                        }
+                        st.da_thu_lai = true;
+                        st.tai_su_dung = false;
+                        st.giu_ket_noi = false;
+                        st.pool_key = None;
+                        st.dat_lai_sau_chuyen_huong();
+                        continue 'ngoai;
+                    }
+                    return Ok(Some(loi_http(e)));
+                }
                 Err(p) => return Err(p),
             }
         }
@@ -562,12 +590,9 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
     if chunked {
         if let Some((body, dung)) = ghep_chunked(&st.du[h..])? {
             let clean = h + dung == st.du.len();
-            if (200..300).contains(&status)
+            let should_keep = (200..300).contains(&status)
                 && clean
-                && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false)
-            {
-                st.giu_ket_noi = true;
-            }
+                && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false);
             let body = if (200..300).contains(&status) {
                 crate::header::giai_nen_than(
                     &body,
@@ -576,6 +601,9 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
             } else {
                 body
             };
+            if should_keep {
+                st.giu_ket_noi = true;
+            }
             return Ok(Buoc::Xong(ok_body(&body)));
         }
         if st.du.len().saturating_sub(h) > MAX_HTTP {
@@ -584,12 +612,9 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
     } else if let Some(n) = cl {
         if st.du.len() >= h + n {
             let clean = h + n == st.du.len();
-            if (200..300).contains(&status)
+            let should_keep = (200..300).contains(&status)
                 && clean
-                && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false)
-            {
-                st.giu_ket_noi = true;
-            }
+                && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false);
             let raw = &st.du[h..h + n];
             let body = if (200..300).contains(&status) {
                 crate::header::giai_nen_than(
@@ -599,6 +624,9 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
             } else {
                 raw.to_vec()
             };
+            if should_keep {
+                st.giu_ket_noi = true;
+            }
             return Ok(Buoc::Xong(ok_body(&body)));
         }
         if st.du.len().saturating_sub(h) > MAX_HTTP {
