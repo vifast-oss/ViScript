@@ -162,6 +162,13 @@ std_registry! {
     TimeFormatUtc => "time.format_utc": [Ty::Int] -> Ty::ResultStrErr,
     TimeParseUtc => "time.parse_utc": [Ty::Str] -> Ty::ResultIntErr,
     TimeFromUtc => "time.from_utc": [Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int] -> Ty::ResultIntErr,
+    // ----- std.crypto -----
+    CryptoSha256 => "crypto.sha256": [Ty::Str] -> Ty::Str,
+    CryptoSha256Bytes => "crypto.sha256_bytes": [Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
+    CryptoHmacSha256 => "crypto.hmac_sha256": [Ty::Str, Ty::Str] -> Ty::Str,
+    CryptoCtEq => "crypto.ct_eq": [Ty::Str, Ty::Str] -> Ty::Bool,
+    CryptoHexEncode => "crypto.hex_encode": [Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
+    CryptoHexDecode => "crypto.hex_decode": [Ty::Str] -> Ty::ResultListIntErr,
     // ----- std.json -----
     JsonEncode => "json.encode": [Ty::Var(0)] -> Ty::Str,
     JsonEncodePretty => "json.encode_pretty": [Ty::Var(0)] -> Ty::Str,
@@ -265,8 +272,8 @@ std_registry! {
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 10] = [
-    "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite",
+pub const MODULES: [&str; 11] = [
+    "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto",
 ];
 
 /// `std.io` **chưa** làm — giữ tên để thông điệp rõ (ST-33: `std.fs` **đã có**).

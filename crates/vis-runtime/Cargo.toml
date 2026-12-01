@@ -21,3 +21,4 @@ vis-http = { path = "../vis-http" }
 vis-diag = { path = "../vis-diag" }
 vis-syntax = { path = "../vis-syntax" }
 vish-term = { path = "../vish-term" }
+sha2 = { workspace = true }

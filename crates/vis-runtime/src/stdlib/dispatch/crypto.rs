@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+use sha2::{Digest, Sha256};
+
+use super::super::*;
+
+fn hex_lower(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut s = String::with_capacity(bytes.len() * 2);
+    for &b in bytes {
+        s.push(HEX[(b >> 4) as usize] as char);
+        s.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    s
+}
+
+fn err_res(msg: String) -> R<Value> {
+    Ok(Value::err(Value::ban_ghi_error(msg, None)))
+}
+
+fn bytes_tu_list_result(v: &Value) -> Result<Vec<u8>, String> {
+    let xs = match v {
+        Value::List(xs) => xs.as_ref(),
+        other => return Err(format!("cần list[int], được `{}`", other.show())),
+    };
+    let mut out = Vec::with_capacity(xs.len());
+    for (j, x) in xs.iter().enumerate() {
+        match x {
+            Value::Int(n) if (0..=255).contains(n) => out.push(*n as u8),
+            Value::Int(n) => return Err(format!("phần tử {} ngoài biên byte: {n}", j + 1)),
+            other => {
+                return Err(format!(
+                    "phần tử {} cần int 0..=255, được `{}`",
+                    j + 1,
+                    other.show()
+                ))
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn hmac_sha256(key: &[u8], msg: &[u8]) -> [u8; 32] {
+    let mut k = if key.len() > 64 {
+        Sha256::digest(key).to_vec()
+    } else {
+        key.to_vec()
+    };
+    k.resize(64, 0u8);
+    let mut ipad = [0x36u8; 64];
+    let mut opad = [0x5cu8; 64];
+    for i in 0..64 {
+        ipad[i] ^= k[i];
+        opad[i] ^= k[i];
+    }
+    let mut inner_hasher = Sha256::new();
+    inner_hasher.update(ipad);
+    inner_hasher.update(msg);
+    let inner = inner_hasher.finalize();
+    let mut outer_hasher = Sha256::new();
+    outer_hasher.update(opad);
+    outer_hasher.update(inner);
+    let out = outer_hasher.finalize();
+    let mut arr = [0u8; 32];
+    arr.copy_from_slice(&out);
+    arr
+}
+
+fn ct_eq_bytes(a: &[u8], b: &[u8]) -> bool {
+    let n = a.len().min(b.len());
+    let mut diff: u8 = if a.len() == b.len() { 0 } else { 1 };
+    for i in 0..n {
+        diff |= a[i] ^ b[i];
+    }
+    diff == 0
+}
+
+fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
+    let bytes = s.as_bytes();
+    if !bytes.len().is_multiple_of(2) {
+        return Err("chuỗi hex có độ dài lẻ".to_string());
+    }
+    let mut out = Vec::with_capacity(bytes.len() / 2);
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let hi = hex_val(bytes[i]).ok_or_else(|| "ký tự hex không hợp lệ".to_string())?;
+        let lo = hex_val(bytes[i + 1]).ok_or_else(|| "ký tự hex không hợp lệ".to_string())?;
+        out.push((hi << 4) | lo);
+        i += 2;
+    }
+    Ok(out)
+}
+
+fn hex_val(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        _ => None,
+    }
+}
+
+pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
+    let name = id.as_str();
+    match id {
+        StdId::CryptoSha256 => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let d = Sha256::digest(s.as_bytes());
+            Ok(Value::Str(hex_lower(&d)))
+        }
+        StdId::CryptoSha256Bytes => match bytes_tu_list_result(&args[0]) {
+            Ok(bs) => {
+                let d = Sha256::digest(&bs);
+                Ok(Value::ok(Value::Str(hex_lower(&d))))
+            }
+            Err(e) => err_res(format!("crypto.sha256_bytes: {e}")),
+        },
+        StdId::CryptoHmacSha256 => {
+            let key = chuoi(name, &args[0], 0, span)?;
+            let msg = chuoi(name, &args[1], 1, span)?;
+            let mac = hmac_sha256(key.as_bytes(), msg.as_bytes());
+            Ok(Value::Str(hex_lower(&mac)))
+        }
+        StdId::CryptoCtEq => {
+            let a = chuoi(name, &args[0], 0, span)?;
+            let b = chuoi(name, &args[1], 1, span)?;
+            Ok(Value::Bool(ct_eq_bytes(a.as_bytes(), b.as_bytes())))
+        }
+        StdId::CryptoHexEncode => match bytes_tu_list_result(&args[0]) {
+            Ok(bs) => Ok(Value::ok(Value::Str(hex_lower(&bs)))),
+            Err(e) => err_res(format!("crypto.hex_encode: {e}")),
+        },
+        StdId::CryptoHexDecode => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            match hex_decode(s) {
+                Ok(bs) => Ok(Value::ok(Value::list(
+                    bs.into_iter().map(|b| Value::Int(b as i64)).collect(),
+                ))),
+                Err(e) => err_res(format!("crypto.hex_decode: {e}")),
+            }
+        }
+        _ => unreachable!("dispatch::crypto::goi chỉ nhận StdId::Crypto*"),
+    }
+}

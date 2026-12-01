@@ -174,6 +174,10 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
         | StdId::SqliteSchemaVersion | StdId::SqliteUserVersion
         | StdId::SqliteApplicationId | StdId::SqliteDataVersion
         | StdId::SqliteJournalMode | StdId::SqliteDatabaseList => dispatch::sqlite::goi(host, id, &args, span),
+        StdId::CryptoSha256 | StdId::CryptoSha256Bytes | StdId::CryptoHmacSha256
+        | StdId::CryptoCtEq | StdId::CryptoHexEncode | StdId::CryptoHexDecode => {
+            dispatch::crypto::goi(id, &args, span)
+        }
     }
 }
 
