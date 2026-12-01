@@ -15,12 +15,97 @@ pub(super) fn chuan_hoa(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
-pub(super) fn rel_cua(main_dir: &Path, p: &Path) -> String {
+/// **ST-391b (VD-447 §2 / ADR-001)**: tối đa **8 bậc cha** tính từ `main_dir` (bậc 0).
+const TOI_DA_BAC_CHA: usize = 8;
+
+/// `vis.lock` tại `lock_dir` có được dùng không? Chỉ nhận **tệp thường**; symlink chỉ được nhận
+/// khi đích (sau `canonicalize`) vẫn nằm **trong chính `lock_dir`** — chặn symlink thoát biên.
+pub(super) fn co_khoa_hop_le(lock_dir: &Path) -> bool {
+    let tep = lock_dir.join("vis.lock");
+    let md = match std::fs::symlink_metadata(&tep) {
+        Ok(m) => m,
+        Err(_) => return false,
+    };
+    let kieu = md.file_type();
+    if !kieu.is_symlink() {
+        return kieu.is_file();
+    }
+    // Symlink: canonicalize cả gốc lẫn đích rồi bắt buộc đích nằm trong gốc.
+    let goc = match std::fs::canonicalize(lock_dir) {
+        Ok(p) => p,
+        Err(_) => return false,
+    };
+    let dich = match std::fs::canonicalize(&tep) {
+        Ok(p) => p,
+        Err(_) => return false,
+    };
+    dich.strip_prefix(goc).is_ok() && dich.is_file()
+}
+
+/// Có `.git` (tệp hoặc thư mục — worktree dùng tệp) tại `dir` không? Dùng `symlink_metadata`
+/// để không đi theo symlink: sự tồn tại là đủ để đánh dấu ranh giới repo.
+fn co_repo_git(dir: &Path) -> bool {
+    dir.join(".git").symlink_metadata().is_ok()
+}
+
+/// Chạm `$HOME`/`USERPROFILE` hoặc gốc hệ tệp (không còn cha) — dừng, **không leo qua**.
+fn la_bien(dir: &Path, home: Option<&Path>) -> bool {
+    matches!(home, Some(h) if h == dir) || dir.parent().is_none()
+}
+
+/// **ST-391b (VD-447 §2 / ADR-001)**: tìm gốc `vis.lock` bằng cách đi ngược cha từ `main_dir`
+/// qua `ancestors()`, dừng ở điều kiện **sớm nhất**:
+/// 1. tệp thường `vis.lock` (không symlink thoát khỏi thư mục chứa) ⇒ dùng thư mục đó;
+/// 2. thư mục có `.git` ⇒ đã kiểm `vis.lock` tại đây, không leo vượt gốc repo;
+/// 3. trần 8 bậc cha;
+/// 4. chạm `$HOME`/`USERPROFILE` hoặc gốc `/`/ổ đĩa ⇒ đã kiểm tại đây, không leo qua.
+///
+/// **Tương thích ngược 100%**: nếu `main_dir/vis.lock` tồn tại thì trả ngay `main_dir` ở bậc 0
+/// (hành vi đồng nhất từng byte với v1.0.0). Không tìm thấy ⇒ trả **đúng** `main_dir` ban đầu
+/// (đường dẫn thô như cũ), không đổi chữ ký API hay mã lỗi.
+pub(super) fn tim_goc_khoa(main_dir: &Path) -> PathBuf {
+    let goc = match std::fs::canonicalize(main_dir) {
+        Ok(p) => p,
+        Err(_) => return main_dir.to_path_buf(),
+    };
+    let home = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(|h| chuan_hoa(Path::new(&h)));
+
+    for (bac, ancestor) in goc.ancestors().enumerate() {
+        // (1) vis.lock hợp lệ tại bậc hiện tại — ưu tiên bậc gần nhất.
+        if co_khoa_hop_le(ancestor) {
+            // Giữ nguyên đường dẫn thô khi lock nằm ngay tại main_dir (bậc 0).
+            return if bac == 0 {
+                main_dir.to_path_buf()
+            } else {
+                ancestor.to_path_buf()
+            };
+        }
+        // (2) gốc repo: đã kiểm vis.lock ở đây ⇒ dừng.
+        if co_repo_git(ancestor) {
+            break;
+        }
+        // (4) HOME / gốc hệ tệp: đã kiểm ở đây ⇒ dừng.
+        if la_bien(ancestor, home.as_deref()) {
+            break;
+        }
+        // (3) trần 8 bậc cha (bậc 8 vẫn được kiểm ở đầu vòng lặp).
+        if bac >= TOI_DA_BAC_CHA {
+            break;
+        }
+    }
+    main_dir.to_path_buf()
+}
+
+/// Đường dẫn tương đối của `p` so với `main_dir` (gốc nạp). `goc_khoa` là nơi chứa `vis.lock`
+/// (ST-391b: có thể là **cha** của `main_dir`) ⇒ tệp gói `.vis/pkg/<tên>/<ver>/…` vẫn có rel
+/// tổng hợp `pkg/<tên>/<ver>/…`, không va chạm giữa các gói cùng tên tệp.
+pub(super) fn rel_cua(main_dir: &Path, goc_khoa: &Path, p: &Path) -> String {
     let c = chuan_hoa(p);
     let goc = chuan_hoa(main_dir);
-    // **ST-71**: tệp trong gói cài (`.vis/pkg/<tên>/<ver>/…`) ⇒ rel tổng hợp `pkg/<tên>/<ver>/…`
-    // (không dùng `file_name` trần: hai gói cùng `src/main.vis` phải khác khoá cache + chẩn đoán).
-    if let Ok(r) = c.strip_prefix(goc.join(".vis").join("pkg")) {
+    let goc_pkg = chuan_hoa(goc_khoa).join(".vis").join("pkg");
+    if let Ok(r) = c.strip_prefix(&goc_pkg) {
         return format!("pkg/{}", r.to_string_lossy().replace('\\', "/"));
     }
     match c.strip_prefix(&goc) {
@@ -208,5 +293,119 @@ pub(super) fn span_cua(it: &HItem) -> Span {
         HItem::Use(u) => u.span,
         HItem::Trait(t) => t.span,
         HItem::Impl(i) => i.span,
+    }
+}
+
+// ===========================================================================
+// **ST-391b (VD-447 §2 / ADR-001)** — unit test cho bốn điều kiện dừng của parent-walk.
+// ===========================================================================
+
+#[cfg(test)]
+mod tests_tim_goc_khoa {
+    use super::{co_khoa_hop_le, la_bien, tim_goc_khoa};
+    use std::path::{Path, PathBuf};
+
+    fn tmp(tag: &str) -> PathBuf {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static DEM: AtomicUsize = AtomicUsize::new(0);
+        let n = DEM.fetch_add(1, Ordering::Relaxed);
+        let d =
+            std::env::temp_dir().join(format!("vis-lock-walk-{tag}-{}-{}", std::process::id(), n));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).expect("thư mục tạm");
+        d
+    }
+
+    fn ghi(p: &Path) {
+        if let Some(d) = p.parent() {
+            std::fs::create_dir_all(d).expect("mkdir");
+        }
+        std::fs::write(p, "{}").expect("ghi lock");
+    }
+
+    fn symlink(tu: &Path, den: &Path) {
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(tu, den).expect("symlink");
+        #[cfg(windows)]
+        std::os::windows::fs::symlink_file(tu, den).expect("symlink");
+    }
+
+    /// (1) Lock ngay tại `main_dir` ⇒ trả **đúng đường dẫn thô** (tương thích v1.0 byte-byte).
+    #[test]
+    fn lock_tai_main_dir_giu_nguyen() {
+        let d = tmp("tai-main");
+        ghi(&d.join("vis.lock"));
+        let raw = d.join("."); // đường dẫn thô, không canonical
+        assert_eq!(tim_goc_khoa(&raw), raw);
+        assert!(co_khoa_hop_le(&d));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// (1) Lock ở cha bậc 2–3 ⇒ tìm thấy gốc canonical, không lấy nhầm bậc khác.
+    #[test]
+    fn lock_cha_bac_2_3() {
+        let d = tmp("cha-3");
+        ghi(&d.join("vis.lock"));
+        let app = d.join("a").join("b").join("c");
+        std::fs::create_dir_all(&app).expect("mkdir");
+        assert_eq!(tim_goc_khoa(&app), std::fs::canonicalize(&d).unwrap());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// (2) Có `.git` ⇒ dừng đúng tại gốc repo, bỏ qua lock ở cha ngoài repo.
+    #[test]
+    fn dung_tai_git_khong_leo_qua() {
+        let ngoai = tmp("ngoai-git");
+        ghi(&ngoai.join("vis.lock"));
+        let repo = ngoai.join("repo");
+        std::fs::create_dir_all(repo.join(".git")).expect("mkdir .git");
+        let app = repo.join("src").join("app");
+        std::fs::create_dir_all(&app).expect("mkdir app");
+        assert_eq!(tim_goc_khoa(&app), app, "không leo qua .git");
+        let _ = std::fs::remove_dir_all(&ngoai);
+    }
+
+    /// (1) Symlink `vis.lock` thoát khỏi thư mục chứa ⇒ bị từ chối (dù đích là lock hợp lệ).
+    #[test]
+    fn symlink_thoat_bien_bi_tu_choi() {
+        let ngoai = tmp("dich-symlink");
+        ghi(&ngoai.join("vis.lock"));
+        let repo = tmp("symlink-repo");
+        std::fs::create_dir_all(repo.join(".git")).expect("mkdir .git");
+        let app = repo.join("app");
+        std::fs::create_dir_all(&app).expect("mkdir app");
+        symlink(&ngoai.join("vis.lock"), &app.join("vis.lock"));
+        assert!(!co_khoa_hop_le(&app), "symlink thoát biên phải bị loại");
+        assert_eq!(tim_goc_khoa(&app), app);
+        let _ = std::fs::remove_dir_all(&ngoai);
+        let _ = std::fs::remove_dir_all(&repo);
+    }
+
+    /// (3) Trần 8 bậc cha: bậc 8 vẫn được kiểm, bậc 9 thì không.
+    #[test]
+    fn tran_8_bac_cha() {
+        let base = tmp("tran-8");
+        ghi(&base.join("vis.lock"));
+        let mut p = base.clone();
+        let mut cac: Vec<PathBuf> = Vec::new();
+        for i in 1..=9 {
+            p = p.join(format!("d{i}"));
+            std::fs::create_dir_all(&p).expect("mkdir");
+            cac.push(p.clone());
+        }
+        // main = d9 ⇒ base là bậc 9 ⇒ vượt trần ⇒ không tìm thấy.
+        assert_eq!(tim_goc_khoa(&cac[8]), cac[8]);
+        // main = d8 ⇒ base là bậc 8 ⇒ vẫn tìm thấy.
+        assert_eq!(tim_goc_khoa(&cac[7]), std::fs::canonicalize(&base).unwrap());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// (4) Ranh giới `$HOME`/gốc hệ tệp — hàm thuần, không đụng đĩa.
+    #[test]
+    fn bien_home_va_goc() {
+        let home = Path::new("/home/ps");
+        assert!(la_bien(home, Some(home)));
+        assert!(la_bien(Path::new("/"), None));
+        assert!(!la_bien(Path::new("/home/ps/app"), Some(home)));
     }
 }
