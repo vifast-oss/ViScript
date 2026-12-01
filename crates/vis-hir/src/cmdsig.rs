@@ -330,3 +330,95 @@ pub fn same_cmd(a: &Type, b: &Type) -> bool {
         _ => false,
     }
 }
+
+/// In help tự sinh cho một chữ ký lệnh (`ADR-003-A`, additive).
+///
+/// Đọc **chỉ** các trường có sẵn của `CmdSig`/`HParam` (không thêm trường HIR):
+/// tên, generic, tham số vị trí, cờ `--tên`, `default`, `variadic`, kiểu trả.
+pub fn help_text(sig: &CmdSig) -> String {
+    let ten = if sig.generics.is_empty() {
+        sig.name.clone()
+    } else {
+        format!("{}[{}]", sig.name, sig.generics.join(", "))
+    };
+
+    let vi_tri: Vec<&crate::hir::HParam> = sig.params.iter().filter(|p| !p.named).collect();
+    let co: Vec<&crate::hir::HParam> = sig.params.iter().filter(|p| p.named).collect();
+
+    let mut out = String::new();
+    // Dòng chữ ký gọn.
+    let mut tham_so: Vec<String> = Vec::new();
+    for p in &vi_tri {
+        let mut s = if p.variadic {
+            format!("...{}: {}", p.name, p.ty)
+        } else {
+            format!("{}: {}", p.name, p.ty)
+        };
+        match &p.default {
+            Some(d) => s.push_str(&format!(" = {}", d.sexp())),
+            None => s.push_str(" (bắt buộc)"),
+        }
+        tham_so.push(s);
+    }
+    for p in &co {
+        if p.ty == Type::Bool {
+            match &p.default {
+                Some(d) if d.sexp() == "false" => tham_so.push(format!("--{}", p.name)),
+                Some(d) => tham_so.push(format!("--{}: {} = {}", p.name, p.ty, d.sexp())),
+                None => tham_so.push(format!("--{}: {} (bắt buộc)", p.name, p.ty)),
+            }
+        } else {
+            match &p.default {
+                Some(d) => tham_so.push(format!("--{}: {} = {}", p.name, p.ty, d.sexp())),
+                None => tham_so.push(format!("--{}: {} (bắt buộc)", p.name, p.ty)),
+            }
+        }
+    }
+    out.push_str(&format!("{}({}) -> {}\n", ten, tham_so.join(", "), sig.ret));
+
+    // Chi tiết tham số vị trí.
+    out.push_str("Tham số vị trí:\n");
+    if vi_tri.is_empty() {
+        out.push_str("  (không có)\n");
+    } else {
+        for p in &vi_tri {
+            let mut s = format!("  {}: {}", p.name, p.ty);
+            if p.variadic {
+                s.push_str(" (variadic)");
+            }
+            match &p.default {
+                Some(d) => s.push_str(&format!(" = {}", d.sexp())),
+                None => s.push_str(" (bắt buộc)"),
+            }
+            out.push('\n');
+            out.push_str(&s);
+            out.push('\n');
+        }
+    }
+    // Chi tiết cờ.
+    out.push_str("Cờ:\n");
+    if co.is_empty() {
+        out.push_str("  (không có)\n");
+    } else {
+        for p in &co {
+            let mut s = if p.ty == Type::Bool {
+                match &p.default {
+                    Some(d) if d.sexp() == "false" => format!("  --{}", p.name),
+                    Some(d) => format!("  --{}: {} = {}", p.name, p.ty, d.sexp()),
+                    None => format!("  --{}: {} (bắt buộc)", p.name, p.ty),
+                }
+            } else {
+                match &p.default {
+                    Some(d) => format!("  --{}: {} = {}", p.name, p.ty, d.sexp()),
+                    None => format!("  --{}: {} (bắt buộc)", p.name, p.ty),
+                }
+            };
+            if p.variadic {
+                s.push_str(" (variadic)");
+            }
+            out.push_str(&s);
+            out.push('\n');
+        }
+    }
+    out
+}

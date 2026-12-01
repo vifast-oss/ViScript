@@ -167,6 +167,58 @@ impl<'a> Lowerer<'a> {
             }
             return Some(self.ngoai_call(&ten, node, truoc.map(|(e, _)| e)));
         };
+        // **ADR-003-A (VD-449 W2)**: seam `--help`/`-h` ⇒ hạ toàn stage thành `HExpr::Lit(Str(help_text))`.
+        // Quét token của node (kể cả node con) theo thứ tự văn bản, dừng ở `--` (kết thúc cờ).
+        // Tôn trọng opt-out tĩnh: nếu `sig` tự khai tham số `named` tên `help`/`h` thì đi đường cũ.
+        {
+            let opt_out = sig
+                .params
+                .iter()
+                .any(|p| p.named && (p.name == "help" || p.name == "h"));
+            if !opt_out {
+                let mut seen_ddash = false;
+                let mut co_help = false;
+                fn thu_thap_token<'a>(node: &'a Node, toks: &'a [Token], out: &mut Vec<&'a Token>) {
+                    for e in &node.elems {
+                        match e {
+                            Elem::Token(i) => {
+                                if let Some(t) = toks.get(*i as usize) {
+                                    out.push(t);
+                                }
+                            }
+                            Elem::Node(n) => thu_thap_token(n, toks, out),
+                        }
+                    }
+                }
+                let mut toks_all: Vec<&Token> = Vec::new();
+                thu_thap_token(node, &self.cst.tokens, &mut toks_all);
+                for t in &toks_all {
+                    let txt = t.text.as_str();
+                    if txt == "--" {
+                        seen_ddash = true;
+                        continue;
+                    }
+                    if seen_ddash {
+                        continue;
+                    }
+                    if (txt == "--help" || txt == "-h") && !txt.contains('=') {
+                        co_help = true;
+                        break;
+                    }
+                }
+                if co_help {
+                    self.last_stage_ty = Type::Str;
+                    return Some(HExpr::Lit {
+                        ty: Type::Str,
+                        lit: Lit {
+                            kind: vis_hir::hir::LitKind::Str,
+                            text: vis_hir::cmdsig::help_text(&sig),
+                        },
+                        span: node.span,
+                    });
+                }
+            }
+        }
         // ST-40b: `get name` / `select pid, name` — chiếu trường của `it` (VD-71/73).
         if sig.name == "get" || sig.name == "select" {
             if let Some((up, up_ty)) = &truoc {

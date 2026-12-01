@@ -111,6 +111,10 @@ pub struct GoiKhoa {
     /// **ST-129 (VD-125)**: ràng buộc đã chọn ra phiên bản này (dạng **chuẩn hoá**);
     /// `None` = lock **định dạng cũ** (không có trường) ⇒ khi ghi lại phải sinh `=<version>`.
     pub version_req: Option<String>,
+    /// **ADR-003-B / `#119` (VD-449 W3)**: cạnh phụ thuộc `name → req` của **gói này**
+    /// (đọc từ manifest `deps`), đã chuẩn hoá bằng cùng bộ với `roots`. Tuỳ chọn: vắng/`{}` ⇒
+    /// không ghi khoá (byte-identical với lock `1.0.0`). `LOCK_PHIEN_BAN` vẫn `2`.
+    pub deps: BTreeMap<String, String>,
 }
 
 /// Định dạng **hiện tại** của `vis.lock` (ST-129).
@@ -122,10 +126,6 @@ pub struct Khoa {
     pub phien_ban: u16,
     /// Ràng buộc **gốc** người dùng đòi (`pkg add`), đã chuẩn hoá — chỉ có ở định dạng 2.
     pub roots: BTreeMap<String, String>,
-    /// **ST-392a / ADR-003-B (`#119`)**: cạnh phụ thuộc `name → req` giữa các gói, đã chuẩn hoá
-    /// bằng **cùng bộ** với `roots`. Trường tuỳ chọn, nằm trong định dạng `2` (`LOCK_PHIEN_BAN`
-    /// giữ nguyên); vắng ⇒ map rỗng. `vis 1.0.0` bỏ qua khoá lạ này nên đọc lock mới vẫn y hệt.
-    pub deps: BTreeMap<String, String>,
     pub goi: Vec<GoiKhoa>,
 }
 
@@ -185,7 +185,6 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
             return Ok(Khoa {
                 phien_ban: LOCK_PHIEN_BAN,
                 roots: BTreeMap::new(),
-                deps: BTreeMap::new(),
                 goi: Vec::new(),
             })
         }
@@ -208,9 +207,6 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
     };
     // **ST-129**: `roots` chỉ có ở định dạng 2; vắng ⇒ map rỗng (không phải lỗi).
     let roots = doc_map_req(kv, "roots")?;
-    // **ST-392a / ADR-003-B (`#119`)**: `deps` — cạnh phụ thuộc giữa các gói. Cùng bộ chuẩn hoá
-    // với `roots`, vắng ⇒ rỗng. Không nằm trong `can_migrate`/`nang_cap_lock` (giữ `LOCK=2`).
-    let deps = doc_map_req(kv, "deps")?;
     let Some(Value::List(ps)) = lay(kv, "packages") else {
         return Err("`vis.lock` hỏng: thiếu `packages`".to_string());
     };
@@ -267,6 +263,8 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
             ),
             None => None,
         };
+        // **ADR-003-B / `#119` (VD-449 W3)**: `deps` của gói (vắng/`{}` ⇒ rỗng).
+        let deps = doc_map_req(p, "deps")?;
         out.push(GoiKhoa {
             name,
             version,
@@ -274,13 +272,13 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
             entry,
             files,
             version_req,
+            deps,
         });
     }
     out.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));
     Ok(Khoa {
         phien_ban,
         roots,
-        deps,
         goi: out,
     })
 }

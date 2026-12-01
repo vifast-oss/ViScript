@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # agent/ACTIVE.md — Bảng điều khiển tác chiến hiện hành (**`v1.0.0` GA ĐÃ PHÁT HÀNH** → Track `v1.1.0` Sóng 80, `VD-446`/`VD-447`, 2026-12-01)
 
-> **Quyết định mới nhất**: [`DECISIONS.md`](DECISIONS.md) (**`VD-446`** ký GO Q1–Q6, cắt & đẩy tag annotated **`v1.0.0` GA** · **`VD-447`** mở Track `v1.1.0` ADR-gated, duyệt `ADR-001` & mở **Sóng 80 `ST-391a..d`**) · Nhật ký: [`JOURNAL/quyet-dinh-a0-2026-12-01-vd446.md`](JOURNAL/quyet-dinh-a0-2026-12-01-vd446.md), [`JOURNAL/quyet-dinh-a0-2026-12-01-vd447.md`](JOURNAL/quyet-dinh-a0-2026-12-01-vd447.md), [`JOURNAL/tag-v100.md`](JOURNAL/tag-v100.md) · Hợp đồng `1.x` (hiệu lực GA): [`docs/COMPATIBILITY-v1.md`](../docs/COMPATIBILITY-v1.md) · Nâng cấp: [`docs/MIGRATION-v06-to-v1.md`](../docs/MIGRATION-v06-to-v1.md) · Bản lưu lịch sử (`VD-142`): [`archive/state/ACTIVE-2026-11-28.md`](archive/state/ACTIVE-2026-11-28.md).
+> **Quyết định mới nhất**: [`DECISIONS.md`](DECISIONS.md) (**`VD-446`** ký GO Q1–Q6, cắt & đẩy tag annotated **`v1.0.0` GA** · **`VD-447`** mở Track `v1.1.0` ADR-gated, duyệt `ADR-001` & mở **Sóng 80 `ST-391a..d`** · **`VD-449`** duyệt ADR-002/003 (ACCEPTED, hiệu đính §7) + kế hoạch dài hạn `v1.1`–`v2.0` + mở **Sóng 81 `ST-392a..d`**) · Nhật ký: [`JOURNAL/quyet-dinh-a0-2026-12-01-vd446.md`](JOURNAL/quyet-dinh-a0-2026-12-01-vd446.md), [`JOURNAL/quyet-dinh-a0-2026-12-01-vd447.md`](JOURNAL/quyet-dinh-a0-2026-12-01-vd447.md), [`JOURNAL/tag-v100.md`](JOURNAL/tag-v100.md) · Hợp đồng `1.x` (hiệu lực GA): [`docs/COMPATIBILITY-v1.md`](../docs/COMPATIBILITY-v1.md) · Nâng cấp: [`docs/MIGRATION-v06-to-v1.md`](../docs/MIGRATION-v06-to-v1.md) · Bản lưu lịch sử (`VD-142`): [`archive/state/ACTIVE-2026-11-28.md`](archive/state/ACTIVE-2026-11-28.md).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
 
 ## 1. Mốc Hiện hành — **`v1.0.0` GA ĐÃ PHÁT HÀNH** (`VD-446`) & Khởi động Track **`v1.1.0`** (`VD-447`)
@@ -20,9 +20,9 @@
 4. **CẤM chạy bench/profile (`vis-bench`) đồng thời với gate/fuzz trên cùng máy `ps`** (`VD-439` Q4); luôn chạy tuần tự khi `loadavg < 2,0`.
 5. **CẤM VS3-HOLD lặp / rustdoc tay / đuổi hash `HEAD`** (`VD-419` §2).
 
-## 3. Lộ trình Hậu GA — Track **`v1.1.0`** (**Sóng 80 `ST-391a..d`**, Dừng trình A0 duyệt `ADR-002`/`ADR-003`)
+## 3. Lộ trình Hậu GA — Track **`v1.1.0`** (**Sóng 81 `ST-392a..d`**, VD-449; ADR-002/003 ACCEPTED)
 
-> **Sóng 81** (chỉ thị A0 mới: A0 review sau, `mps` bận): **`ST-392a` DONE** (commit `97948cb8` — ADR-003-B `deps`, additive, `LOCK=2`, gate 4017, diff 100k `lech=0`); **`ST-392b` HOLD** (commit `4f4e626a`, nhánh `st392b-fast` — pool4_none 15.0→3.5 ms đạt, W4/W1 2.75× chưa đạt ≤1.8× ⇒ HOLD theo ADR-002 ngưỡng dừng; gate PASS, 3 test); **`ST-392c` DONE** (commit `23d76f62`, nhánh `st392c-help` — `cmd` tự sinh `--help`/`-h`, additive, gate PASS, 2 test). ADR-002/ADR-003 vẫn chờ A0 phê duyệt chính thức; các nhánh chưa merge vào `main`.
+> **Sóng 81 đã mở** (`VD-449`, A0 duyệt ADR-002/003 + kế hoạch dài hạn `v1.1`–`v2.0`): **`ST-392a` HOLD** (commit `4f4e626a` — ADR-002 Bước 1 envelope: pool4_none 15.0→3.5 ms đạt, W4/W1 2.75× chưa đạt ≤1.8× ⇒ HOLD theo ADR-002 ngưỡng dừng; gate PASS); **`ST-392b` DONE** (seam `ha_stage` → `HExpr::Lit(Str(help_text))` + `help_text` trong `cmdsig`, parity interp/VM, gate PASS); **`ST-392c` DONE** (ADR-003-B: `GoiKhoa.deps` per-package, hidden khi rỗng, roundtrip byte-identical, gate PASS); **`ST-392d`** (SPEC `#31` + ADR-004) chưa làm. ADR-002/ADR-003 ACCEPTED (VD-449 §7 errata). Kế hoạch dài hạn: [`docs/ROADMAP-LONG-TERM.md`](../docs/ROADMAP-LONG-TERM.md).
 
 | Sóng | Luồng / Task | Phạm vi tệp (disjoint) | Mục tiêu & KPI nghiệm thu |
 |---|---|---|---|

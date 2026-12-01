@@ -42,18 +42,21 @@ pub(crate) fn gia_tri_khoa(khoa: &Khoa) -> Value {
             }
             kv.push((Value::Str("sha256".into()), Value::Str(p.sha256.clone())));
             kv.push((Value::Str("files".into()), Value::list(fs)));
+            // **ADR-003-B / `#119` (VD-449 W3)**: ghi `deps` **chỉ khi không rỗng** để lock không
+            // có deps byte-identical với lock `1.0.0` (ẩn khi rỗng).
+            if !p.deps.is_empty() {
+                let dm: Vec<(Value, Value)> = p
+                    .deps
+                    .iter()
+                    .map(|(k, v)| (Value::Str(k.clone()), Value::Str(v.clone())))
+                    .collect();
+                kv.push((Value::Str("deps".into()), Value::map(dm)));
+            }
             Value::map(kv)
         })
         .collect();
     let rm: Vec<(Value, Value)> = khoa
         .roots
-        .iter()
-        .map(|(k, v)| (Value::Str(k.clone()), Value::Str(v.clone())))
-        .collect();
-    // **ST-392a / ADR-003-B (`#119`)**: `deps` nằm sau `roots`, trước `packages`, dùng `BTreeMap`
-    // đã sắp xếp như `roots` ⇒ ghi hai lần cùng byte. Khoá vắng ⇒ map rỗng (không đổi output cũ).
-    let dm: Vec<(Value, Value)> = khoa
-        .deps
         .iter()
         .map(|(k, v)| (Value::Str(k.clone()), Value::Str(v.clone())))
         .collect();
@@ -63,7 +66,6 @@ pub(crate) fn gia_tri_khoa(khoa: &Khoa) -> Value {
             Value::Int(i64::from(LOCK_PHIEN_BAN)),
         ),
         (Value::Str("roots".into()), Value::map(rm)),
-        (Value::Str("deps".into()), Value::map(dm)),
         (Value::Str("packages".into()), Value::list(ps)),
     ])
 }
@@ -207,6 +209,18 @@ pub(crate) fn tao_khoa(
                     .cloned()
                     .unwrap_or_else(|| format!("={}", g.version)),
             ),
+            // **ADR-003-B / `#119`**: copy cạnh dep từ lời giải (manifest `deps`), chuẩn hoá req
+            // bằng cùng bộ với `roots` (VD-125).
+            deps: g
+                .deps
+                .iter()
+                .map(|(k, v)| {
+                    let chuan = VersionReq::parse(v)
+                        .map(|r| r.chuan_hoa())
+                        .unwrap_or_else(|_| v.clone());
+                    (k.clone(), chuan)
+                })
+                .collect(),
         })
         .collect();
     goi.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));
@@ -216,9 +230,6 @@ pub(crate) fn tao_khoa(
             .iter()
             .map(|(k, v)| (k.clone(), v.chuan_hoa()))
             .collect(),
-        // Lời giải mới chưa gán cạnh dep (`#119` là thông tin bổ sung, không tham gia resolve).
-        // `install` đọc lock cũ ⇒ giữ nguyên `deps`; `add`/`update` dựng lại ⇒ để trống.
-        deps: BTreeMap::new(),
         goi,
     }
 }

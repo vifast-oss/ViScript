@@ -379,13 +379,13 @@ fn update_lock_cu_ghi_dinh_dang_moi_mot_lan() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-// ---- ST-392a / ADR-003-B (#119): `deps` trong `vis.lock` (additive, giữ LOCK_PHIEN_BAN = 2) ----
+// ---- ADR-003-B / `#119` (VD-449 W3): `deps` là trường tuỳ chọn của **từng gói** trong `packages[]`
+// (ẩn khi rỗng ⇒ byte-identical với lock `1.0.0`; `LOCK_PHIEN_BAN` vẫn `2`). ----
 
-/// `deps` là map bổ sung: đọc được, `install` giữ nguyên byte, mọi lệnh cũ chạy y hệt.
-/// Reader `1.0.0` vốn bỏ qua khoá lạ ⇒ lock có `deps` vẫn đọc được bởi bản cũ.
+/// `deps` của gói: đọc được (chuẩn hoá req), `install` giữ nguyên byte.
 #[test]
-fn deps_duoc_doc_va_giu_nguyen_qua_install() {
-    let d = tmp_dir("deps-giu");
+fn deps_cua_goi_duoc_doc_va_giu_nguyen_qua_install() {
+    let d = tmp_dir("deps-goi-giu");
     let (c, _o, e) = vis(
         &d,
         &[
@@ -398,20 +398,13 @@ fn deps_duoc_doc_va_giu_nguyen_qua_install() {
     );
     assert_eq!(c, 0, "stderr: {e}");
     let truoc = doc(&d.join("vis.lock"));
-    assert!(
-        truoc.contains("\"deps\":{}"),
-        "lock định dạng 2 phải có deps rỗng: {truoc}"
-    );
-    assert!(
-        truoc.find("\"deps\"").unwrap() > truoc.find("\"roots\"").unwrap()
-            && truoc.find("\"deps\"").unwrap() < truoc.find("\"packages\"").unwrap(),
-        "thứ tự khoá phải lock/roots/deps/packages: {truoc}"
-    );
+    // Chèn `deps` vào object của gói `http` (ghi đè deps hiện có).
     let co_deps = truoc.replacen(
-        "\"deps\":{}",
-        "\"deps\":{\"alpha\":\"=1.2.0\",\"util\":\"^0.1\"}",
+        r#""deps":{"util":"^0.1.0"}"#,
+        r#""deps":{"alpha":"=1.2.0","util":"^0.1"}"#,
         1,
     );
+    assert_ne!(co_deps, truoc, "phải ghi đè được deps");
     ghi(&d.join("vis.lock"), &co_deps);
 
     let (c2, o2, e2) = vis(&d, &["pkg", "list", "--json"]);
@@ -423,16 +416,15 @@ fn deps_duoc_doc_va_giu_nguyen_qua_install() {
     assert_eq!(
         doc(&d.join("vis.lock")),
         co_deps,
-        "install (lock còn thoả) phải giữ nguyên byte, kể cả deps"
+        "install (lock còn thoả) phải giữ nguyên byte, kể cả deps của gói"
     );
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Lock **không có** `deps` (đúng byte của `1.0.0`) vẫn đọc được; khi ghi lại thì thêm `deps:{}`
-/// mà không đổi nghĩa các trường khác — chứng minh tương thích ngược 100%.
+/// Lock **không có** `deps` (đúng byte của `1.0.0`) vẫn đọc được; update thành công.
 #[test]
-fn lock_1_0_khong_co_deps_van_doc_va_ghi_lai() {
-    let d = tmp_dir("deps-khong-co");
+fn lock_1_0_khong_co_deps_van_doc_va_update() {
+    let d = tmp_dir("deps-goi-khong-co");
     let (c, _o, e) = vis(
         &d,
         &[
@@ -444,7 +436,8 @@ fn lock_1_0_khong_co_deps_van_doc_va_ghi_lai() {
         ],
     );
     assert_eq!(c, 0, "stderr: {e}");
-    let khuong_dang_1 = ve_dinh_dang_cu(&doc(&d.join("vis.lock"))).replace("\"deps\":{},", "");
+    // Xoá khoá deps của http để mô phỏng lock 1.0.0 (kèm dấu phẩy trước).
+    let khuong_dang_1 = doc(&d.join("vis.lock")).replace(r#","deps":{"util":"^0.1.0"}"#, "");
     assert!(!khuong_dang_1.contains("\"deps\""), "{khuong_dang_1}");
     ghi(&d.join("vis.lock"), &khuong_dang_1);
 
@@ -452,7 +445,6 @@ fn lock_1_0_khong_co_deps_van_doc_va_ghi_lai() {
     assert_eq!(c2, 0, "đọc lock 1.0.0: {e2}");
     assert!(o2.contains("http"), "{o2}");
 
-    // `install` trên lock còn thoả không ghi lại (hành vi cũ) ⇒ dùng `update` để ép ghi định dạng 2.
     let (c3, _o3, e3) = vis(
         &d,
         &["pkg", "update", "--registry", fixture().to_str().unwrap()],
@@ -460,18 +452,14 @@ fn lock_1_0_khong_co_deps_van_doc_va_ghi_lai() {
     assert_eq!(c3, 0, "update lock 1.0.0: {e3}");
     let moi = doc(&d.join("vis.lock"));
     assert!(moi.contains("\"lock\":2"), "{moi}");
-    assert!(
-        moi.contains("\"deps\":{}"),
-        "ghi lại phải thêm deps rỗng: {moi}"
-    );
     assert!(moi.contains("\"roots\":{\"http\":\"^1\"}"), "{moi}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// `deps` sai kiểu / req hỏng ⇒ lỗi rõ, **không** cấp mã `VS*` mới (giữ `API-CODES` 56 mã).
+/// `deps` sai kiểu / req hỏng ⇒ lỗi rõ, không cấp mã `VS*` mới.
 #[test]
-fn deps_sai_kieu_va_req_hong_bi_tu_choi() {
-    let d = tmp_dir("deps-loi");
+fn deps_cua_goi_sai_kieu_va_req_hong_bi_tu_choi() {
+    let d = tmp_dir("deps-goi-loi");
     let (c, _o, e) = vis(
         &d,
         &[
@@ -485,18 +473,16 @@ fn deps_sai_kieu_va_req_hong_bi_tu_choi() {
     assert_eq!(c, 0, "stderr: {e}");
     let truoc = doc(&d.join("vis.lock"));
 
-    ghi(
-        &d.join("vis.lock"),
-        &truoc.replacen("\"deps\":{}", "\"deps\":[]", 1),
-    );
+    // sai kiểu: deps là mảng
+    let co_sai_kieu = truoc.replace(r#""deps":{"util":"^0.1.0"}"#, r#""deps":[]"#);
+    ghi(&d.join("vis.lock"), &co_sai_kieu);
     let (c1, _o1, e1) = vis(&d, &["pkg", "list", "--json"]);
     assert_ne!(c1, 0, "deps phải là object");
     assert!(e1.contains("`deps` phải là object"), "{e1}");
 
-    ghi(
-        &d.join("vis.lock"),
-        &truoc.replacen("\"deps\":{}", "\"deps\":{\"x\":\"???\"}", 1),
-    );
+    // req hỏng
+    let co_req_hong = truoc.replace(r#""deps":{"util":"^0.1.0"}"#, r#""deps":{"x":"???"}"#);
+    ghi(&d.join("vis.lock"), &co_req_hong);
     let (c2, _o2, e2) = vis(&d, &["pkg", "list", "--json"]);
     assert_ne!(c2, 0, "req trong deps hỏng phải bị từ chối");
     assert!(e2.contains("`deps.x`"), "{e2}");
