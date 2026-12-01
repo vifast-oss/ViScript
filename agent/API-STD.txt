@@ -10,6 +10,12 @@
 # CAM KẾT TƯƠNG THÍCH (VD-129): KHÔNG xoá, KHÔNG đổi tên, KHÔNG đổi nghĩa,
 # KHÔNG tái dùng số mã/số thẻ. Thêm mới CHỈ khi có VD nêu đích danh tên được thêm.
 # Tệp thuộc Agent 0 sau lần tạo đầu (ST-126). Định dạng: <khoá><TAB><giá trị>.
+crypto.ct_eq	(str, str) -> bool
+crypto.hex_decode	(str) -> Result[list[int], Error]
+crypto.hex_encode	(list[int]) -> Result[str, Error]
+crypto.hmac_sha256	(str, str) -> str
+crypto.sha256	(str) -> str
+crypto.sha256_bytes	(list[int]) -> Result[str, Error]
 fs.append	(str, str) -> Result[(), Error]
 fs.canonicalize	(str) -> Result[str, Error]
 fs.copy	(str, str) -> Result[(), Error]
@@ -175,5 +181,8 @@ str.trim_matches	(str, str) -> str
 str.trim_start	(str) -> str
 str.trim_start_matches	(str, str) -> str
 str.upper	(str) -> str
+time.format_utc	(int) -> Result[str, Error]
+time.from_utc	(int, int, int, int, int, int, int) -> Result[int, Error]
 time.monotonic_ms	() -> int
 time.now_ms	() -> int
+time.parse_utc	(str) -> Result[int, Error]

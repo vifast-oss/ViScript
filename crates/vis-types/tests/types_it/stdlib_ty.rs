@@ -55,7 +55,11 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     }
     // Bảng chữ ký `std.*` mở rộng qua nhiều VD-270; mỗi hàm mới có test chữ ký riêng và mốc
     // chi tiết trong `CHANGELOG.md` / `agent/archive/journal-pre-v040/vd260-report.md`. Assertion dưới khoá tổng.
-    assert_eq!(FUNCS.len(), 167, "bảng chữ ký phải đủ 167 hàm");
+    assert_eq!(
+        FUNCS.len(),
+        176,
+        "bảng chữ ký phải đủ 176 hàm (VD-462/ADR-008)"
+    );
 }
 
 #[test]

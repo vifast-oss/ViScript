@@ -484,6 +484,45 @@ fn code_action_ton_trong_context_only() {
 }
 
 #[test]
+fn code_action_quickfix_them_use_std_crypto() {
+    let d = tmp("ca-crypto");
+    let f = d.join("a.vis");
+    let text = "fn main():\n    crypto.sha256(\"abc\")\n";
+    std::fs::write(&f, text).unwrap();
+    let uri = uri_file(&f);
+    let root_uri = uri_file(&d);
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&uri, text)),
+        khung(&code_action_req(2, &uri, None)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(
+        body.contains("\"kind\":\"quickfix\""),
+        "thiếu quickfix: {body}"
+    );
+    assert!(
+        body.contains("\"newText\":\"use std.crypto\\n\""),
+        "thiếu chèn use std.crypto: {body}"
+    );
+}
+
+#[test]
 fn code_action_quickfix_tep_chua_luu_virtual_uri() {
     let root_uri = "file:///tmp/vis-lsp-v2-virtual-root";
     let uri = "file:///khong-ton-tai-st399d.vis";

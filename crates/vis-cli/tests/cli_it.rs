@@ -138,3 +138,6 @@ mod cache_integrity_v12;
 
 #[path = "cli_it/v12_e2e.rs"]
 mod v12_e2e;
+
+#[path = "cli_it/stdlib_v13.rs"]
+mod stdlib_v13;
