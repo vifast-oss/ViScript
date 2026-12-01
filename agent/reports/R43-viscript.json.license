@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# R43 — ViScript, vòng 43 (Sóng 79 · nộp báo cáo + hoàn thiện hồ sơ tag v1.0.0 GA, phủ 660 hàng QUEUE) — sinh từ QUEUE@HEAD bằng git rev-parse; lane docs/report disjoint a/b/c; không gõ hash cứng vào docs (VD-419 §2.3); exit 3-OS đọc từ tệp .exit thật (ST-390c).

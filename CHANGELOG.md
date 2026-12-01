@@ -3,12 +3,14 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
-## v1.0.0 — 2026-11-30 (GA — Sóng 77–78, **CHƯA TAG — chờ A0 ký**, `VD-440`..`VD-442`)
+## v1.0.0 — 2026-12-01 (GA — Sóng 77–79, **CHƯA TAG — chờ A0 ký**, `VD-440`..`VD-444`)
 
 > Feature-freeze `1.x` từ `VD-439`: **0 đổi** `API-STD` (167 hàm), `API-CODES` (56 mã),
 > `API-VBC1` (53 opcode nền + `Span.file_id`), `VIS_PLUGIN_ABI_V1`, `LOCK_PHIEN_BAN = 2`,
 > exit `0/1/2/101/130`, `cap[Dir/Net/Env/Proc]`; `BLOCK_COUNT = 31`, R8 **39/40**.
-> **Điểm dừng cứng `VD-442`: KHÔNG tự tag `v1.0.0` GA** — trình hồ sơ + `R42` để A0 ký.
+> **Điểm dừng cứng: KHÔNG tự tag `v1.0.0` GA** — `VD-442` trình `R42` để A0 ký; `VD-444` Q1
+> **NO-GO TẠM** / Q6 **HOLD đúng 1 Sóng (Sóng 79)**; Sóng 79 xanh 4/4, `R43` nộp hồ sơ lại,
+> phiếu Q1–Q6 vẫn để trống chờ A0. Tag mới nhất vẫn là `v1.0.0-rc1`.
 
 - **Sóng 77 (`ST-388a..d`, `VD-440`/`VD-441`, gate **4002**, không P0/P1 ở mã lõi)**:
   - `ST-388a`: vá dứt điểm flake loopback Windows `os error 10053` với `set_nonblocking(false)`
@@ -36,9 +38,38 @@ Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent
     sau `cargo build -p vis-cli --bins` (tránh exit 101 như `ST-387b`).
   - `ST-389c` CHANGELOG mục `v1.0.0` này; `ST-389d`: `R42-viscript.{md,json,.json.license}`
     + `agent/JOURNAL/tag-v100.md` (hồ sơ trình A0, **không tự tag**).
-- **Bất biến giữ qua Sóng 77–78**: `SO-NO.md` **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm /
-  1 điều hướng**, `ST-309 = DONE`, 0 `unsafe`, DAG 23 crate / 5 tầng, R8 **39/40**;
-  `check_report.py --all` **PASS 39 báo cáo / 656 hàng QUEUE** (sẽ 40/656 sau khi `R42` landed).
+- **Sóng 79 (`ST-390a..d`, `VD-444`, Luật 2 Pha tuần tự — PHA 1 merge xong mới chạy PHA 2 trên
+  đúng `H_code vis 1.0.0`; baseline gate 4002, 0 lỗi P0/P1 ở mã lõi)**:
+  - `ST-390a` (PHA 1, W1 — FIX THẬT): `test/release/run.sh` nhận `HOST_EXE=".exe"` trên MINGW
+    cho bước 5/6, thay `[ ! -e ]` bằng `ls -A | grep -qx 'vis'` (tránh MSYS `stat` trả `vis.exe`),
+    regex `SHA256SUMS` chấp nhận cờ `*`; `bin/vis-release:316` dùng `split(None,1)` + bỏ `*` đầu
+    tên tệp. KPI: `run.sh` PASS **100%** trên `ps` **và** `psvn`, `--- release: OK` **0 mục sai**, gate **4002**.
+  - `ST-390b` (PHA 1, W2 — FIX THẬT): đồng bộ `test/csv-join-smoke.sh` theo hợp đồng exit `1.0`
+    (`main -> int` không ánh xạ mã thoát OS); giữ 100% kiểm stdout + `cmp -s` trên interp/VM;
+    `./test/csv-join-smoke.sh` **22/22** trên `vis 1.0.0`, gate **4002**.
+  - `ST-390c` (PHA 2, W3 — khung 0-LLM `VD-287`, **1 chu kỳ**, không soak 4h/24h, không fuzz 8h,
+    không lặp 3× full gate, **không re-run để che lỗi**): Pre-Freeze 3-OS **lượt 1 exit thật**
+    đọc từ tệp `.exit` trên máy đích — `ps` **4002/4**, `mps` **3973/3**, `psvn` **3916/3**,
+    tất cả **`[exit=0]`** (`mps`/`psvn` đọc riêng qua `*-exit-read.log`), `psvn` **0 lần `10053`**,
+    **0 mục sai**, `--- release: OK`, `--- L0 test: OK`. `vis-targets` core **47 PASS** /
+    sqlite **45 PASS** (+2 đỏ đúng nợ #156); WASI **400 ca × 2 engine** (373 `.out` + 27 `.trap`)
+    / sem **390/390** eligible; `VIS_DIFF_N=100000` `lech=0`. Staging `bin/vis-release` thật sinh
+    `vis` + 2 license + `SHA256SUMS`, `sha256sum -c` **3/3 OK**, artifact `--version == vis 1.0.0`
+    trên cả 3 OS. Bench xác nhận **tuần tự sau 3-OS**, `loadavg 0,12..0,48` (< 2,0), pin
+    `taskset -c 6`, 5 vòng đan xen A `v0.6.0` vs B `vis 1.0.0` thật: **0/10 ca** vi phạm ngưỡng
+    `VD-444` Q4 (`>+2,0%` **và** `>+2 ms`); **1/10 ca** `trim-matches/interp` `42→43` `= +1 ms /
+    +2,4%` (đúng 1 tick, `≤2 ms`) **nằm trong ngưỡng**; `mapbench/vm −1 ms/−1,5%` cũng 1 tick ⇒
+    **KHÔNG tuyên bố cải thiện**. Log/sha: `/home/ps/vislogs/st390c-*` +
+    `agent/JOURNAL/st390c-prefreeze-v100.md`.
+  - `ST-390d` (PHA 2, W4): nộp `R43-viscript.{md,json,.json.license}` — `check_report.py --all`
+    **PASS 41 báo cáo / 660 hàng QUEUE**, `./vis-dev rules` OK, `git diff --check` sạch; head lấy
+    `git rev-parse HEAD` (không gõ hash cứng vào docs; SHA ở `R43-viscript.json:head`). Cập nhật
+    `agent/JOURNAL/tag-v100.md` (điền số thật `ST-390c`, nêu HOLD đúng 1 Sóng, **phiếu Q1–Q6 trống**)
+    và mục `v1.0.0` này. **KHÔNG tự tag GA, KHÔNG mở Sóng 80** — dừng trình A0.
+- **Bất biến giữ qua Sóng 77–79**: `SO-NO.md` **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm /
+  1 điều hướng**, `ST-309 = DONE` (`VD-439`/`VD-444` Q5), 0 `unsafe`, DAG 23 crate / 5 tầng,
+  R8 **39/40**; `check_report.py --all` **PASS 41 báo cáo / 660 hàng QUEUE** (`R42` 40/656,
+  `R43` 41/660); feature-freeze `1.x` giữ nguyên API/VBC1/ABI, 0 `.rs` cấp 1 mới.
 
 ## v1.0.0-rc1 — 2026-11-30 (Release Candidate dòng `1.x`, Hợp đồng Ổn định `1.x`, **ĐÃ TAG `v1.0.0-rc1`**, `VD-435`..`VD-439`)
 
