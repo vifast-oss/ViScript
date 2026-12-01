@@ -3,73 +3,47 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
-## v1.0.0 — 2026-12-01 (GA — Sóng 77–79, **CHƯA TAG — chờ A0 ký**, `VD-440`..`VD-444`)
+## v1.0.0 — 2026-12-01 (GA — Sóng 77–79, **ĐÃ TAG `v1.0.0` GA**, `VD-440`..`VD-446`)
 
-> Feature-freeze `1.x` từ `VD-439`: **0 đổi** `API-STD` (167 hàm), `API-CODES` (56 mã),
-> `API-VBC1` (53 opcode nền + `Span.file_id`), `VIS_PLUGIN_ABI_V1`, `LOCK_PHIEN_BAN = 2`,
-> exit `0/1/2/101/130`, `cap[Dir/Net/Env/Proc]`; `BLOCK_COUNT = 31`, R8 **39/40**.
-> **Điểm dừng cứng: KHÔNG tự tag `v1.0.0` GA** — `VD-442` trình `R42` để A0 ký; `VD-444` Q1
-> **NO-GO TẠM** / Q6 **HOLD đúng 1 Sóng (Sóng 79)**; Sóng 79 xanh 4/4, `R43` nộp hồ sơ lại,
-> phiếu Q1–Q6 vẫn để trống chờ A0. Tag mới nhất vẫn là `v1.0.0-rc1`.
+> **Phát hành chính thức `v1.0.0` GA (`VD-446`, 2026-12-01)**: A0 ký GO Q1–Q6 trên bằng chứng
+> Sóng 79 (Pre-Freeze 3-OS lượt 1 xanh 3/3 OS trên đúng `H_code 1.0.0` `015bcd18`, **`R43`** PASS
+> 41/660) và cắt & đẩy tag annotated **`v1.0.0`** (0 byte mã đổi từ `015bcd18`). Hợp đồng ổn định
+> SemVer `1.x` ([`docs/COMPATIBILITY-v1.md`](docs/COMPATIBILITY-v1.md)) chính thức có hiệu lực:
+> **0 đổi** `API-STD` (167 hàm), `API-CODES` (56 mã), `API-VBC1` (53 opcode nền + `Span.file_id`),
+> `VIS_PLUGIN_ABI_V1` (`= 1`), `LOCK_PHIEN_BAN = 2`, exit `0/1/2/101/130`, `cap[*]`; `BLOCK_COUNT = 31`,
+> R8 **39/40**, `ST-309 = DONE`. Tag trước: `v1.0.0-rc1`. Mốc kế tiếp: track **`v1.1.0`** (ADR-gated).
 
 - **Sóng 77 (`ST-388a..d`, `VD-440`/`VD-441`, gate **4002**, không P0/P1 ở mã lõi)**:
   - `ST-388a`: vá dứt điểm flake loopback Windows `os error 10053` với `set_nonblocking(false)`
-    ở `net_http.rs` (2 chỗ) — lượt 1 `psvn` trước đó từng fail.
-  - `ST-388b`: `bin/vis-release` đóng gói đúng `.exe` Windows + `SHA256SUMS` trên cả 3 OS.
-  - `ST-388c`: dogfooding end-to-end `v1.0.0` (chạy chính toolchain phát hành).
-  - `ST-388d`: `docs/MIGRATION-v06-to-v1.md` + dọn `COMPATIBILITY-v1.md`.
-- **Sóng 78 (`ST-389a..d`, `VD-442`, Pre-Freeze `v1.0.0` GA)**:
+    ở `net_http.rs` (2 chỗ) — 20/20 PASS trên Linux và `psvn` Windows thật.
+  - `ST-388b`: `bin/vis-release` hỗ trợ `.exe` Windows/MINGW + sinh & tự verify `SHA256SUMS`.
+  - `ST-388c`: +5 ca dogfooding end-to-end `v1.0.0` trong aggregator `cli_it` (interp ≡ VM).
+  - `ST-388d`: `docs/MIGRATION-v06-to-v1.md` + dọn `docs/COMPATIBILITY-v1.md`.
+- **Sóng 78 (`ST-389a..d`, `VD-442`/`VD-443` → NO-GO tạm `VD-444`)**:
   - `ST-389a`: bump `1.0.0-rc1 → 1.0.0` (`Cargo.toml`, 2 `Cargo.lock`, `cache::PHIEN_BAN`
     `1.0.0+` re-pin + `assert_ne!` rc1, version tests, README/vscode); diff 100k `lech=0`.
-  - `ST-389b` (khung 0-LLM, 1 chu kỳ — không soak 24h / fuzz 8h / lặp 3× gate): Pre-Freeze
-    3-OS — `ps` **4002/4002** exit `0`, `mps` **3973/3973** exit `0`, `psvn` **lượt 1 FAIL**
-    (`--- release: FAIL`, **6 mục** trong `test/release/run.sh`, exit `1` từ `.exit` thật —
-    **chưa xanh**, phải đo lại khi `ST-389a` landed); WASI `400 ca × 2 engine` / sem `390/390`;
-    staging thật `SHA256SUMS` verify exit `0` trên `ps`.
-  - `ST-389c` (bench yên tĩnh tuần tự, **`loadavg < 2.0`**, pin `taskset -c 6`, `A1,B1..A10,B10`):
-    A `v0.6.0` (`st379b-vis-A`, sha `1d9e9288…`) vs B dựng từ nền **`d0ea3dbc` = `1.0.0-rc1`**
-    (sha `476c1a7b…`, `ST-389a` **chưa landed** trên nhánh này; GA khác nhau ở version/cache,
-    **0 dòng mã engine**). **10 lượt đan xen / 50 mẫu mỗi ô**, 20 lượt `rc=0`, loadavg phẳng
-    (`1,56 → 0,66`; không job nặng đồng thời). **1/10 ca runtime `Δ > +1%`** — `mapbench/interp`
-    `+1 ms` = **+1,5%**, lặp lại được ở cả 2 set 5 lượt; đây là **1 tick ở độ phân giải ms**,
-    wall `+1,5%` cùng chiều. ⇒ **không chứng nhận được tiêu chí "0 ca >+1%"**; cũng **KHÔNG tuyên
-    bố cải thiện có nghĩa** (`mapbench/vm −2 ms = −3%` cũng chỉ 1–2 tick). A0 quyết chốt.
-    Smoke: `fuzz_mutate` 5 phút **1.256.990 ca `vi_pham=0`** (không 8h), `security_it` **79/79**
-    sau `cargo build -p vis-cli --bins` (tránh exit 101 như `ST-387b`).
-  - `ST-389c` CHANGELOG mục `v1.0.0` này; `ST-389d`: `R42-viscript.{md,json,.json.license}`
-    + `agent/JOURNAL/tag-v100.md` (hồ sơ trình A0, **không tự tag**).
-- **Sóng 79 (`ST-390a..d`, `VD-444`, Luật 2 Pha tuần tự — PHA 1 merge xong mới chạy PHA 2 trên
-  đúng `H_code vis 1.0.0`; baseline gate 4002, 0 lỗi P0/P1 ở mã lõi)**:
-  - `ST-390a` (PHA 1, W1 — FIX THẬT): `test/release/run.sh` nhận `HOST_EXE=".exe"` trên MINGW
-    cho bước 5/6, thay `[ ! -e ]` bằng `ls -A | grep -qx 'vis'` (tránh MSYS `stat` trả `vis.exe`),
-    regex `SHA256SUMS` chấp nhận cờ `*`; `bin/vis-release:316` dùng `split(None,1)` + bỏ `*` đầu
-    tên tệp. KPI: `run.sh` PASS **100%** trên `ps` **và** `psvn`, `--- release: OK` **0 mục sai**, gate **4002**.
-  - `ST-390b` (PHA 1, W2 — FIX THẬT): đồng bộ `test/csv-join-smoke.sh` theo hợp đồng exit `1.0`
-    (`main -> int` không ánh xạ mã thoát OS); giữ 100% kiểm stdout + `cmp -s` trên interp/VM;
-    `./test/csv-join-smoke.sh` **22/22** trên `vis 1.0.0`, gate **4002**.
-  - `ST-390c` (PHA 2, W3 — khung 0-LLM `VD-287`, **1 chu kỳ**, không soak 4h/24h, không fuzz 8h,
-    không lặp 3× full gate, **không re-run để che lỗi**): Pre-Freeze 3-OS **lượt 1 exit thật**
-    đọc từ tệp `.exit` trên máy đích — `ps` **4002/4**, `mps` **3973/3**, `psvn` **3916/3**,
-    tất cả **`[exit=0]`** (`mps`/`psvn` đọc riêng qua `*-exit-read.log`), `psvn` **0 lần `10053`**,
-    **0 mục sai**, `--- release: OK`, `--- L0 test: OK`. `vis-targets` core **47 PASS** /
-    sqlite **45 PASS** (+2 đỏ đúng nợ #156); WASI **400 ca × 2 engine** (373 `.out` + 27 `.trap`)
-    / sem **390/390** eligible; `VIS_DIFF_N=100000` `lech=0`. Staging `bin/vis-release` thật sinh
-    `vis` + 2 license + `SHA256SUMS`, `sha256sum -c` **3/3 OK**, artifact `--version == vis 1.0.0`
-    trên cả 3 OS. Bench xác nhận **tuần tự sau 3-OS**, `loadavg 0,12..0,48` (< 2,0), pin
-    `taskset -c 6`, 5 vòng đan xen A `v0.6.0` vs B `vis 1.0.0` thật: **0/10 ca** vi phạm ngưỡng
-    `VD-444` Q4 (`>+2,0%` **và** `>+2 ms`); **1/10 ca** `trim-matches/interp` `42→43` `= +1 ms /
-    +2,4%` (đúng 1 tick, `≤2 ms`) **nằm trong ngưỡng**; `mapbench/vm −1 ms/−1,5%` cũng 1 tick ⇒
-    **KHÔNG tuyên bố cải thiện**. Log/sha: `/home/ps/vislogs/st390c-*` +
-    `agent/JOURNAL/st390c-prefreeze-v100.md`.
-  - `ST-390d` (PHA 2, W4): nộp `R43-viscript.{md,json,.json.license}` — `check_report.py --all`
-    **PASS 41 báo cáo / 660 hàng QUEUE**, `./vis-dev rules` OK, `git diff --check` sạch; head lấy
-    `git rev-parse HEAD` (không gõ hash cứng vào docs; SHA ở `R43-viscript.json:head`). Cập nhật
-    `agent/JOURNAL/tag-v100.md` (điền số thật `ST-390c`, nêu HOLD đúng 1 Sóng, **phiếu Q1–Q6 trống**)
-    và mục `v1.0.0` này. **KHÔNG tự tag GA, KHÔNG mở Sóng 80** — dừng trình A0.
-- **Bất biến giữ qua Sóng 77–79**: `SO-NO.md` **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm /
-  1 điều hướng**, `ST-309 = DONE` (`VD-439`/`VD-444` Q5), 0 `unsafe`, DAG 23 crate / 5 tầng,
-  R8 **39/40**; `check_report.py --all` **PASS 41 báo cáo / 660 hàng QUEUE** (`R42` 40/656,
-  `R43` 41/660); feature-freeze `1.x` giữ nguyên API/VBC1/ABI, 0 `.rs` cấp 1 mới.
+  - `ST-389b` phát hiện 6 mục kỳ vọng MINGW lỗi thời ở `test/release/run.sh` trên `psvn` (chưa chạy
+    trên `H_code 1.0.0`); `ST-389c` smoke `fuzz_mutate` 5p **1.256.990 ca `vi_pham=0`** +
+    `security_it` **79/79**; `ST-389d` nộp `R42` (40/656) ⇒ A0 chốt NO-GO tạm 1 Sóng & ban hành
+    **Luật 2 Pha Pre-Freeze (`VD-444` §2)**.
+- **Sóng 79 (`ST-390a..d`, `VD-444`/`VD-445`, Luật 2 Pha tuần tự trên đúng `H_code 1.0.0` `015bcd18`)**:
+  - `ST-390a` (PHA 1 — FIX THẬT): sửa `test/release/run.sh` (`HOST_EXE`, `! ls -A | grep -qx 'vis'`,
+    regex `SHA256SUMS` `' [ *]'`) & fallback Python `bin/vis-release:316` (`split(None,1)` + strip `*`);
+    PASS 100% trên `ps` và `psvn` (`--- release: OK`, **0 mục sai**).
+  - `ST-390b` (PHA 1 — FIX THẬT): đồng bộ `test/csv-join-smoke.sh` theo hợp đồng exit `1.0`
+    (`VD-241 §3/T5` & `VD-259`), giữ 100% stdout + `cmp -s`; **22/22 PASS** trên `vis 1.0.0`.
+  - `ST-390c` (PHA 2 — Pre-Freeze 3-OS lượt 1 duy nhất, `.exit` thật, không re-run):
+    - Linux `ps` **4002/4** (`exit 0`, `release: OK`, `rustdoc: OK`); staging `./bin/vis-release`
+      thật sinh `vis` (12.071.712 B) + 2 license + `SHA256SUMS` verify **3/3 OK**, `vis --version == vis 1.0.0`.
+    - macOS `mps` **3973/3** (`exit 0`, `release: OK`, `st289_version` PASS).
+    - Windows `psvn` **3916/3** (`exit 0` lượt 1, `release: OK` **0 mục sai**, `st289_version` PASS, **0 flake `10053`**).
+    - `vis-targets` core 47 + sqlite 45 PASS; WASI **400 ca × 2 engine** / sem **390/390**; `vis-diff 100k lech=0`.
+    - Bench yên tĩnh tuần tự (`loadavg 0,12..0,48`, pin `taskset -c 6`, 5 vòng A `v0.6.0` vs B
+      `vis 1.0.0` thật): **0/10 ca vi phạm ngưỡng `VD-444` Q4** (8/10 ca `0,0%`, `mapbench/vm −1 ms`,
+      `trim-matches/interp +1 ms` nhưng wall giảm `48,215→48,183 ms`); không tuyên bố cải thiện.
+  - `ST-390d` (PHA 2): nộp **`R43-viscript.{md,json,.json.license}`** PASS (**41 báo cáo / 660 hàng QUEUE**).
+- **Chốt GA (`VD-446`)**: `SO-NO.md` **215 = 0 mở / 195 đóng / 16 VS3 / 3 không làm / 1 điều hướng**,
+  `ST-309 = DONE`, 0 `unsafe`, DAG 23 crate / 5 tầng, R8 **39/40**, `BLOCK_COUNT = 31`.
 
 ## v1.0.0-rc1 — 2026-11-30 (Release Candidate dòng `1.x`, Hợp đồng Ổn định `1.x`, **ĐÃ TAG `v1.0.0-rc1`**, `VD-435`..`VD-439`)
 
