@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-443`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-445`, 2026-11-28). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **427** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **428** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -447,3 +447,4 @@
 | VD-442 | Mở Sóng 78 (ST-389a/b/c/d) — v1.0.0 GA Pre-Freeze — A0, 2026-11-30 | đã chốt | 5824 |
 | VD-443 | Chốt Sóng 78 (ST-389a/b/c/d DONE, HEAD 0680830e, gate 4002), bump v1.0.0 + R42, 2 caveat (psvn release / bench +1.5%), DỪNG trước tag GA | đã chốt | 5834 |
 | VD-444 | Phán quyết NO-GO tạm v1.0.0 GA (Q1–Q6 Sóng 78), ban hành Luật 2 Pha Pre-Freeze & mở Sóng 79 (ST-390a..d: fix MINGW run.sh, csv-join-smoke, Pre-Freeze 3-OS trên 1.0.0 thật, R43) — A0, 2026-12-01 | đã chốt | 5846 |
+| VD-445 | Chốt Sóng 79 (ST-390a/b/c/d DONE, HEAD c3ec1cb1, gate 4002), 2 Pha tuân thủ + R43, DỪNG trước tag GA | đã chốt | 5883 |
