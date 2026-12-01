@@ -343,12 +343,14 @@ pub fn run(args: &[String]) -> ExitCode {
                         match (ten_moi, host.phan_tich(&uri)) {
                             (Some(ten_moi), Some(kq)) => {
                                 let byte = vi_tri::byte_tu_vi_tri(&kq.text, line, ch);
-                                gui!(doi_ten::tra_loi_rename(
+                                gui!(doi_ten::tra_loi_rename_ws(
                                     &kq,
                                     &uri,
                                     byte,
                                     ten_moi,
                                     mode_cua(&uri),
+                                    host.root(),
+                                    &host.cac_tai_lieu_mo(),
                                     &id
                                 ));
                             }

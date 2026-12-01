@@ -5,6 +5,8 @@
 //! Tên mới phải là định danh hợp lệ và không phải từ khoá; nếu không ⇒ `result:null`.
 //! Trả `WorkspaceEdit` dạng `changes: { uri: TextEdit[] }`, cap 200.
 
+use std::collections::BTreeMap;
+
 use vis_core::value::Value;
 use vis_syntax::{is_keyword, lex, Kind, Mode, Span};
 
@@ -26,13 +28,72 @@ fn ten_hop_le(ten: &str) -> bool {
     it.all(|c| c.is_alphanumeric() || c == '_')
 }
 
-/// Phản hồi `textDocument/rename` (`WorkspaceEdit`) hoặc `result:null`.
+fn sua_tep(
+    text: &str,
+    ten_cu: &str,
+    ten_moi: &str,
+    mode: Mode,
+    fn_span: Option<Span>,
+    hir: Option<&vis_hir::hir::Hir>,
+) -> Vec<Value> {
+    let lexed = lex(text, mode);
+    let pos = |line: u32, character: u32| {
+        m(vec![
+            ("line", Value::Int(line as i64)),
+            ("character", Value::Int(character as i64)),
+        ])
+    };
+    let mut edits: Vec<Value> = Vec::new();
+    for t in &lexed.tokens {
+        if t.kind != Kind::Ident || t.text != ten_cu {
+            continue;
+        }
+        let ok = if let Some(fs) = fn_span {
+            fs.start <= t.span.start && t.span.end <= fs.end
+        } else if let Some(h) = hir {
+            !super::dinh_nghia::bi_che_khuat_cuc_bo(h, ten_cu, t.span)
+        } else {
+            true
+        };
+        if !ok {
+            continue;
+        }
+        let ((l0, c0), (l1, c1)) = khoang(text, t.span);
+        edits.push(m(vec![
+            (
+                "range",
+                m(vec![("start", pos(l0, c0)), ("end", pos(l1, c1))]),
+            ),
+            ("newText", s(ten_moi)),
+        ]));
+        if edits.len() >= 200 {
+            break;
+        }
+    }
+    edits
+}
+
+/// Phản hồi `textDocument/rename` (đơn tệp, giữ tương thích).
 pub fn tra_loi_rename(
     kq: &KetQua,
     uri: &str,
     byte: usize,
     ten_moi: &str,
     mode: Mode,
+    id: &Value,
+) -> Vec<u8> {
+    tra_loi_rename_ws(kq, uri, byte, ten_moi, mode, None, &[], id)
+}
+
+/// **ST-399b (ADR-007)** — rename tôn trọng phạm vi cục bộ và đa tệp workspace.
+pub fn tra_loi_rename_ws(
+    kq: &KetQua,
+    uri: &str,
+    byte: usize,
+    ten_moi: &str,
+    mode: Mode,
+    root: Option<&std::path::Path>,
+    tai_lieu_mo: &[(String, String)],
     id: &Value,
 ) -> Vec<u8> {
     if !ten_hop_le(ten_moi) {
@@ -46,34 +107,34 @@ pub fn tra_loi_rename(
     if ten_cu == ten_moi {
         return phan_hoi(id, Value::none());
     }
-    let lexed = lex(&kq.text, mode);
-    let pos = |line: u32, character: u32| {
-        m(vec![
-            ("line", Value::Int(line as i64)),
-            ("character", Value::Int(character as i64)),
-        ])
-    };
-    let mut edits: Vec<Value> = Vec::new();
-    for t in &lexed.tokens {
-        if t.kind != Kind::Ident || t.text != ten_cu {
-            continue;
-        }
-        let ((l0, c0), (l1, c1)) = khoang(&kq.text, t.span);
-        edits.push(m(vec![
-            (
-                "range",
-                m(vec![("start", pos(l0, c0)), ("end", pos(l1, c1))]),
-            ),
-            ("newText", s(ten_moi)),
-        ]));
-        if edits.len() >= 200 {
-            break;
+    let pham_vi = super::dinh_nghia::pham_vi_cuc_bo(&kq.hir, ten_cu, byte);
+    let mut changes: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+
+    let edits_hien_tai = sua_tep(&kq.text, ten_cu, ten_moi, mode, pham_vi, Some(&kq.hir));
+    if !edits_hien_tai.is_empty() {
+        changes.insert(uri.to_string(), edits_hien_tai);
+    }
+
+    if pham_vi.is_none() {
+        let khac = super::workspace::thu_thap_van_ban_workspace(root, tai_lieu_mo, uri);
+        for (u, text) in khac {
+            let mode_khac = super::mode_cua(&u);
+            let hir_khac = super::phan_tich::phan_tich(&text, mode_khac).hir;
+            let edits = sua_tep(&text, ten_cu, ten_moi, mode_khac, None, Some(&hir_khac));
+            if !edits.is_empty() {
+                changes.insert(u, edits);
+            }
         }
     }
-    if edits.is_empty() {
+
+    if changes.is_empty() {
         return phan_hoi(id, Value::none());
     }
-    phan_hoi(id, m(vec![("changes", m(vec![(uri, Value::list(edits))]))]))
+    let entries: Vec<(String, Value)> = changes
+        .into_iter()
+        .map(|(u, ed)| (u, Value::list(ed)))
+        .collect();
+    phan_hoi(id, m(vec![("changes", Value::map(entries.into_iter().map(|(k,v)|(Value::Str(k),v)).collect()))]))
 }
 
 /// **ST-280**: `textDocument/prepareRename` — trả `{range, placeholder}` nếu từ tại con trỏ là

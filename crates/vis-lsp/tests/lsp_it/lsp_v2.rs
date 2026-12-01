@@ -256,3 +256,60 @@ fn references_cuc_bo_khong_lan_ham_khac() {
     assert!(!body.contains("\"line\":6"), "lẫn fn b: {body}\nstderr: {err}");
 }
 
+#[test]
+fn rename_cuc_bo_chi_doi_trong_ham_hien_tai() {
+    let d = tmp("rename-local");
+    let f = d.join("a.vis");
+    let text = "fn a():\n    let x = 1\n    print(x)\n\nfn b():\n    let x = 2\n    print(x)\n";
+    std::fs::write(&f, text).unwrap();
+    let uri = uri_file(&f);
+    let root_uri = uri_file(&d);
+    // rename x in fn a (line 2, char 10) to y
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("initialized")), ("params", m(vec![]))]))),
+        khung(&did_open(&uri, text)),
+        khung(&rename_req(2, &uri, 2, 10, "y")),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("id", Value::Int(3)), ("method", s("shutdown"))]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(body.contains("\"newText\":\"y\""), "thiếu edit: {body}");
+    // should change line 1 and 2, not line 5 and 6
+    assert!(body.contains("\"line\":1") || body.contains("\"line\":2"), "thiếu fn a: {body}");
+    assert!(!body.contains("\"line\":5"), "chạm fn b: {body}");
+    assert!(!body.contains("\"line\":6"), "chạm fn b: {body}");
+}
+
+#[test]
+fn rename_ky_hieu_cap_tep_da_tep_workspace() {
+    let d = tmp("rename-ws");
+    let util = d.join("util.vis");
+    let main = d.join("main.vis");
+    std::fs::write(&util, "pub fn tinh(n: int) -> int:\n    tra n\n").unwrap();
+    std::fs::write(&main, "use ./util\n\nfn main():\n    print(tinh(3))\n").unwrap();
+    let util_uri = uri_file(&util);
+    let main_uri = uri_file(&main);
+    let root_uri = uri_file(&d);
+    let util_text = std::fs::read_to_string(&util).unwrap();
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("initialized")), ("params", m(vec![]))]))),
+        khung(&did_open(&util_uri, &util_text)),
+        khung(&rename_req(2, &util_uri, 0, 7, "tinh_moi")),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("id", Value::Int(3)), ("method", s("shutdown"))]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(body.contains(&util_uri), "thiếu util: {body}");
+    assert!(body.contains(&main_uri), "thiếu main: {body}");
+    assert!(body.contains("\"newText\":\"tinh_moi\""), "thiếu newText: {body}");
+}
