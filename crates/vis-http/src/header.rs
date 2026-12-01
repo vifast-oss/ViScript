@@ -192,3 +192,14 @@ pub fn giai_nen_than(raw: &[u8], content_encoding: Option<&str>) -> Result<Vec<u
         Ok(raw.to_vec())
     }
 }
+
+/// **ST-397d** — nén gzip thuần Rust (dùng cho test tích hợp không phụ thuộc `python3`).
+#[doc(hidden)]
+pub fn nen_gzip(raw: &[u8]) -> Vec<u8> {
+    use flate2::write::GzEncoder;
+    use flate2::Compression;
+    use std::io::Write;
+    let mut enc = GzEncoder::new(Vec::new(), Compression::default());
+    let _ = enc.write_all(raw);
+    enc.finish().unwrap_or_default()
+}

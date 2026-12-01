@@ -35,6 +35,8 @@ mod request;
 mod url;
 
 pub use client::{http_get, http_head};
+#[doc(hidden)]
+pub use header::nen_gzip;
 
 #[cfg(test)]
 pub(crate) use header::doc_header;
