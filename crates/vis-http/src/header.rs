@@ -38,6 +38,8 @@ pub struct DauHttp {
     pub giu_ket_noi: bool,
     /// Header đã hạ **chữ thường**, giữ thứ tự; dùng cho `http.head`.
     pub headers: Vec<(String, String)>,
+    /// **ST-397a (ADR-004 #83)**: `Content-Encoding` đã chuẩn hoá (lowercase, trim).
+    pub content_encoding: Option<String>,
 }
 
 /// Đọc status + `Content-Length` + `Transfer-Encoding` + `Location` + `Connection` từ khối header
@@ -75,6 +77,8 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
                 out.location = Some(v.to_string());
             } else if k.eq_ignore_ascii_case("connection") {
                 ket_noi = v.to_ascii_lowercase();
+            } else if k.eq_ignore_ascii_case("content-encoding") {
+                out.content_encoding = Some(v.trim().to_ascii_lowercase());
             }
             out.headers.push((k.to_ascii_lowercase(), v.to_string()));
         }
@@ -157,5 +161,35 @@ pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
             return Err("chunk thiếu `\\r\\n` sau dữ liệu".to_string());
         }
         i += 2;
+    }
+}
+
+
+/// **ST-397a (ADR-004 #83)** — giải nén thân HTTP theo `Content-Encoding` (chỉ gzip supported).
+/// Trần chống zip-bomb: thân sau giải nén không vượt `MAX_HTTP`.
+#[doc(hidden)]
+pub fn giai_nen_than(raw: &[u8], content_encoding: Option<&str>) -> Result<Vec<u8>, String> {
+    let ce = content_encoding.unwrap_or("").trim().to_ascii_lowercase();
+    if ce.is_empty() || ce == "identity" {
+        return Ok(raw.to_vec());
+    }
+    if ce == "gzip" || ce == "x-gzip" {
+        use flate2::read::GzDecoder;
+        use std::io::Read;
+        let dec = GzDecoder::new(raw);
+        let mut out = Vec::new();
+        match dec.take((MAX_HTTP as u64) + 1).read_to_end(&mut out) {
+            Ok(_) => {}
+            Err(e) => return Err(format!("lỗi giải nén gzip HTTP: {e}")),
+        }
+        if out.len() > MAX_HTTP {
+            return Err(format!(
+                "phản hồi gzip sau giải nén vượt giới hạn {MAX_HTTP} byte (8 MiB)"
+            ));
+        }
+        Ok(out)
+    } else {
+        // Mã nén lạ ⇒ giữ nguyên (không giải).
+        Ok(raw.to_vec())
     }
 }

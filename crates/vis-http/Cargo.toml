@@ -14,3 +14,4 @@ description = "HTTP/1.1 sans-IO cho ViScript: client sync/async, cookie qua NetH
 vis-core = { path = "../vis-core" }
 vis-diag = { path = "../vis-diag" }
 vis-syntax = { path = "../vis-syntax" }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

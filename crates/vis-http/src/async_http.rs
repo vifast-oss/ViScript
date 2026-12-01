@@ -71,6 +71,15 @@ pub trait AsyncHttpEnv {
     ) -> R<Result<ReactorH2Response, String>>;
     fn h2_cancel(&mut self, handle: &str, id: u64);
     fn net(&mut self) -> Option<&mut dyn NetHost>;
+    fn http1_pool_ho_tro(&self) -> bool {
+        self.frame_backend().map(|b| b.borrow().http1_pool_ho_tro()).unwrap_or(false)
+    }
+    fn http1_pool_lay(&mut self, tls: bool, dia_chi: &str) -> Option<String> {
+        self.frame_backend().and_then(|b| b.borrow_mut().http1_pool_lay(tls, dia_chi))
+    }
+    fn http1_pool_tra(&mut self, tls: bool, dia_chi: &str, handle: &str) -> bool {
+        self.frame_backend().map(|b| b.borrow_mut().http1_pool_tra(tls, dia_chi, handle)).unwrap_or(false)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -109,6 +118,14 @@ struct HttpAsync {
     than_bat_dau: usize,
     /// **VS3-W2** — id stream h2 khi handle là `H<n>`; `None` ở đường HTTP/1.1.
     h2_id: Option<u64>,
+    /// **ST-397b (ADR-004 #83)** — có tái dùng kết nối idle từ pool?
+    tai_su_dung: bool,
+    /// **ST-397b** — đã thử retry một lần trên kết nối mới?
+    da_thu_lai: bool,
+    /// **ST-397b** — giữ kết nối về pool khi kết thúc sạch?
+    giu_ket_noi: bool,
+    /// **ST-397b** — khoá pool (tls, dia_chi).
+    pool_key: Option<(bool, String)>,
 }
 
 thread_local! {
@@ -207,6 +224,10 @@ impl HttpAsync {
             dau: None,
             than_bat_dau: 0,
             h2_id: None,
+            tai_su_dung: false,
+            da_thu_lai: false,
+            giu_ket_noi: false,
+            pool_key: None,
         }
     }
 
@@ -216,6 +237,7 @@ impl HttpAsync {
         self.dau = None;
         self.than_bat_dau = 0;
         self.h2_id = None;
+        self.pool_key = None;
     }
 
     /// Đóng handle/kết nối đang treo; huỷ mọi đăng ký reactor còn lại (timeout/lỗi).
@@ -235,7 +257,15 @@ impl HttpAsync {
             let wk = format!("{FRAME_NET_WRITE}{h}");
             host.cancel_handle(&h);
             host.cancel_handle(&wk);
-            let _ = b.borrow_mut().close(&h);
+            let mut tra_pool = false;
+            if self.giu_ket_noi && !h.starts_with('H') {
+                if let Some((tls, addr)) = self.pool_key.clone() {
+                    tra_pool = b.borrow_mut().http1_pool_tra(tls, &addr, &h);
+                }
+            }
+            if !tra_pool {
+                let _ = b.borrow_mut().close(&h);
+            }
         }
         if let Some(k) = self.dang_noi.take() {
             host.cancel_handle(&k);
@@ -252,6 +282,17 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
                 Err(e) => return Ok(Some(loi_http(e))),
             };
             kiem_quyen(host, &u.dia_chi(), span)?;
+            // **ST-397b**: thử tái dùng kết nối idle từ pool trước khi mở mới.
+            if host.http1_pool_ho_tro() && !st.da_thu_lai {
+                let tls = u.giao_thuc == GiaoThuc::Https;
+                if let Some(h) = host.http1_pool_lay(tls, &u.dia_chi()) {
+                    st.handle = Some(h);
+                    st.tai_su_dung = true;
+                    st.pool_key = Some((tls, u.dia_chi()));
+                    st.dat_lai_sau_chuyen_huong();
+                    continue 'ngoai;
+                }
+            }
             let Some(con) = con_lai_ms(st.han) else {
                 return Ok(Some(het_gio(st)));
             };
@@ -272,6 +313,8 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
             st.dang_noi = None;
             st.handle = Some(h.to_string());
             host.note_handle(h);
+            let tls = u.giao_thuc == GiaoThuc::Https;
+            st.pool_key = Some((tls, u.dia_chi()));
             st.dat_lai_sau_chuyen_huong();
         }
         let handle = st.handle.clone().expect("handle vừa có");
@@ -288,7 +331,8 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
             };
             let (auth, cookie) = thong_tin(host, &u);
             ghi_log(host, st.phuong_thuc, &u);
-            let req = yeu_cau(st.phuong_thuc, &u.target, &u.authority(), auth, cookie);
+            let keep_alive = host.http1_pool_ho_tro();
+            let req = yeu_cau(st.phuong_thuc, &u.target, &u.authority(), auth, cookie, keep_alive);
             let wk = format!("{FRAME_NET_WRITE}{handle}");
             frame_net_set_write(&wk, req.as_bytes());
             let Some(con) = con_lai_ms(st.han) else {
@@ -319,6 +363,17 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
             match host.poll_bytes(&handle, 16 * 1024, con.clamp(1, 2_000) as i64, span) {
                 Ok(Ok(bytes)) => {
                     if bytes.is_empty() {
+                        if st.tai_su_dung && !st.da_thu_lai && st.du.is_empty() {
+                            // retry once on new connection
+                            if let Some(h) = st.handle.take() {
+                                host.cancel_handle(&h);
+                            }
+                            st.da_thu_lai = true;
+                            st.tai_su_dung = false;
+                            st.giu_ket_noi = false;
+                            st.pool_key = None;
+                            continue 'ngoai;
+                        }
                         return Ok(Some(ket_thuc_eof(st)));
                     }
                     st.du.extend_from_slice(&bytes);
@@ -408,7 +463,12 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
     if !(200..300).contains(&resp.status) {
         return Ok(H2Buoc::Xong(loi_http(format!("HTTP {}", resp.status))));
     }
-    Ok(H2Buoc::Xong(ok_body(&resp.body)))
+    let ce = tim_header_gia_tri(&resp.headers, "content-encoding");
+    let body = match crate::header::giai_nen_than(&resp.body, ce.as_deref()) {
+        Ok(b) => b,
+        Err(e) => return Ok(H2Buoc::Xong(loi_http(e))),
+    };
+    Ok(H2Buoc::Xong(ok_body(&body)))
 }
 
 fn tim_header_gia_tri(headers: &[(String, String)], ten: &str) -> Option<String> {
@@ -488,7 +548,16 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
     }
     let h = st.than_bat_dau;
     if chunked {
-        if let Some((body, _)) = ghep_chunked(&st.du[h..])? {
+        if let Some((body, dung)) = ghep_chunked(&st.du[h..])? {
+            let clean = h + dung == st.du.len();
+            if (200..300).contains(&status) && clean && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false) {
+                st.giu_ket_noi = true;
+            }
+            let body = if (200..300).contains(&status) {
+                crate::header::giai_nen_than(&body, st.dau.as_ref().and_then(|d| d.content_encoding.as_deref()))?
+            } else {
+                body
+            };
             return Ok(Buoc::Xong(ok_body(&body)));
         }
         if st.du.len().saturating_sub(h) > MAX_HTTP {
@@ -496,7 +565,17 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
         }
     } else if let Some(n) = cl {
         if st.du.len() >= h + n {
-            return Ok(Buoc::Xong(ok_body(&st.du[h..h + n])));
+            let clean = h + n == st.du.len();
+            if (200..300).contains(&status) && clean && st.dau.as_ref().map(|d| d.giu_ket_noi).unwrap_or(false) {
+                st.giu_ket_noi = true;
+            }
+            let raw = &st.du[h..h + n];
+            let body = if (200..300).contains(&status) {
+                crate::header::giai_nen_than(raw, st.dau.as_ref().and_then(|d| d.content_encoding.as_deref()))?
+            } else {
+                raw.to_vec()
+            };
+            return Ok(Buoc::Xong(ok_body(&body)));
         }
         if st.du.len().saturating_sub(h) > MAX_HTTP {
             return Err(format!("phản hồi vượt giới hạn {MAX_HTTP} byte (8 MiB)"));
@@ -517,7 +596,16 @@ fn ket_thuc_eof(st: &HttpAsync) -> Value {
     let h = st.than_bat_dau;
     if d.chunked {
         return match ghep_chunked(&st.du[h..]) {
-            Ok(Some((body, _))) => ok_body(&body),
+            Ok(Some((body, _))) => {
+                if (200..300).contains(&d.status) {
+                    match crate::header::giai_nen_than(&body, d.content_encoding.as_deref()) {
+                        Ok(b) => ok_body(&b),
+                        Err(e) => loi_http(e),
+                    }
+                } else {
+                    ok_body(&body)
+                }
+            }
             _ => loi_http("chunked: kết nối đóng khi chưa đủ chunk"),
         };
     }
@@ -528,7 +616,20 @@ fn ket_thuc_eof(st: &HttpAsync) -> Value {
                 st.du.len().saturating_sub(h)
             ));
         }
-        return ok_body(&st.du[h..h + n]);
+        let raw = &st.du[h..h + n];
+        if (200..300).contains(&d.status) {
+            return match crate::header::giai_nen_than(raw, d.content_encoding.as_deref()) {
+                Ok(b) => ok_body(&b),
+                Err(e) => loi_http(e),
+            };
+        }
+        return ok_body(raw);
+    }
+    if (200..300).contains(&d.status) {
+        return match crate::header::giai_nen_than(&st.du[h..], d.content_encoding.as_deref()) {
+            Ok(b) => ok_body(&b),
+            Err(e) => loi_http(e),
+        };
     }
     ok_body(&st.du[h..])
 }
@@ -664,11 +765,16 @@ fn yeu_cau(
     authority: &str,
     auth: Option<String>,
     cookie: Option<String>,
+    keep_alive: bool,
 ) -> String {
+    let conn = if keep_alive { "keep-alive" } else { "close" };
     let mut req = format!(
-        "{} {target} HTTP/1.1\r\nHost: {authority}\r\nConnection: close\r\n",
+        "{} {target} HTTP/1.1\r\nHost: {authority}\r\nConnection: {conn}\r\n",
         phuong_thuc.ten()
     );
+    if phuong_thuc == PhuongThuc::Get {
+        req.push_str("Accept-Encoding: gzip\r\n");
+    }
     if let Some(a) = auth {
         req.push_str("Authorization: ");
         req.push_str(&a);

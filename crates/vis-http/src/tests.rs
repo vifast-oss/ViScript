@@ -178,3 +178,46 @@ fn chunked_doc_trailer_va_byte_da_dung() {
     assert_eq!(body, b"abc");
     assert_eq!(dung, du.len());
 }
+
+#[test]
+fn gzip_giai_nen_hop_le() {
+    use flate2::write::GzEncoder;
+    use flate2::Compression;
+    use std::io::Write;
+    let raw = b"hello gzip".repeat(10);
+    let mut enc = GzEncoder::new(Vec::new(), Compression::default());
+    enc.write_all(&raw).unwrap();
+    let gz = enc.finish().unwrap();
+    let out = crate::header::giai_nen_than(&gz, Some("gzip")).unwrap();
+    assert_eq!(out, raw);
+}
+
+#[test]
+fn gzip_du_lieu_hong_tra_loi() {
+    let bad = b"not a gzip stream";
+    let r = crate::header::giai_nen_than(bad, Some("gzip"));
+    assert!(r.is_err(), "{r:?}");
+}
+
+#[test]
+fn gzip_zip_bomb_bi_chan_tai_tran_max_http() {
+    use flate2::write::GzEncoder;
+    use flate2::Compression;
+    use std::io::Write;
+    // compress crate::MAX_HTTP + 64KiB zeros
+    let raw = vec![0u8; crate::MAX_HTTP + 64 * 1024];
+    let mut enc = GzEncoder::new(Vec::new(), Compression::best());
+    enc.write_all(&raw).unwrap();
+    let gz = enc.finish().unwrap();
+    let r = crate::header::giai_nen_than(&gz, Some("gzip"));
+    assert!(r.is_err(), "{r:?}");
+    assert!(r.unwrap_err().contains("vượt giới hạn"), "msg");
+}
+
+#[test]
+fn gzip_none_hoac_identity_giu_nguyen_byte() {
+    let raw = b"abc".to_vec();
+    assert_eq!(crate::header::giai_nen_than(&raw, None).unwrap(), raw);
+    assert_eq!(crate::header::giai_nen_than(&raw, Some("")).unwrap(), raw);
+    assert_eq!(crate::header::giai_nen_than(&raw, Some("identity")).unwrap(), raw);
+}

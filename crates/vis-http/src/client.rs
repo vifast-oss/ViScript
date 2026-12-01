@@ -50,7 +50,9 @@ fn xu_ly_h2(
     if !(200..300).contains(&kq.status) {
         return Err(format!("HTTP {}", kq.status));
     }
-    Ok(Some(String::from_utf8_lossy(&kq.body).into_owned()))
+    let ce = header_gia_tri(&kq.headers, "content-encoding");
+    let body = crate::header::giai_nen_than(&kq.body, ce.as_deref())?;
+    Ok(Some(String::from_utf8_lossy(&body).into_owned()))
 }
 
 /// Gửi GET + đọc **một** phản hồi (đã nối). Trả `(status, Location, body, giữ_kết_nối, set-cookie)`.
@@ -77,10 +79,18 @@ fn doc_http_mot(
                 if let Some((body, dung)) = ghep_chunked(&du[h..])? {
                     // Còn byte lạ sau chunk cuối ⇒ không tái dùng (tránh lệch frame).
                     let giu = d.giu_ket_noi && h + dung == du.len();
+                    let body_str = if (200..300).contains(&d.status) {
+                        match crate::header::giai_nen_than(&body, d.content_encoding.as_deref()) {
+                            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+                            Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
+                        }
+                    } else {
+                        String::from_utf8_lossy(&body).into_owned()
+                    };
                     return Ok((
                         d.status,
                         d.location.clone(),
-                        String::from_utf8_lossy(&body).into_owned(),
+                        body_str,
                         giu,
                         set_cookie_cua(d),
                     ));
@@ -89,10 +99,19 @@ fn doc_http_mot(
                 if du.len() >= h + n {
                     let cuoi = (h + n).min(du.len());
                     let giu = d.giu_ket_noi && cuoi == du.len();
+                    let raw = &du[h..cuoi];
+                    let body_str = if (200..300).contains(&d.status) {
+                        match crate::header::giai_nen_than(raw, d.content_encoding.as_deref()) {
+                            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+                            Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
+                        }
+                    } else {
+                        String::from_utf8_lossy(raw).into_owned()
+                    };
                     return Ok((
                         d.status,
                         d.location.clone(),
-                        String::from_utf8_lossy(&du[h..cuoi]).into_owned(),
+                        body_str,
                         giu,
                         set_cookie_cua(d),
                     ));
@@ -116,13 +135,23 @@ fn doc_http_mot(
             let set = set_cookie_cua(&d);
             if d.chunked {
                 return match ghep_chunked(&du[h..])? {
-                    Some((body, _)) => Ok((
-                        d.status,
-                        d.location,
-                        String::from_utf8_lossy(&body).into_owned(),
-                        false,
-                        set,
-                    )),
+                    Some((body, _)) => {
+                        let body_str = if (200..300).contains(&d.status) {
+                            match crate::header::giai_nen_than(&body, d.content_encoding.as_deref()) {
+                                Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+                                Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
+                            }
+                        } else {
+                            String::from_utf8_lossy(&body).into_owned()
+                        };
+                        Ok((
+                            d.status,
+                            d.location,
+                            body_str,
+                            false,
+                            set,
+                        ))
+                    }
                     None => Err(LoiHttp::ket_noi("chunked: kết nối đóng khi chưa đủ chunk")),
                 };
             }
@@ -131,20 +160,42 @@ fn doc_http_mot(
                     "Content-Length {n} nhưng mới đọc {} byte (kết nối đóng sớm)",
                     du.len() - h
                 ))),
-                Some(n) => Ok((
-                    d.status,
-                    d.location,
-                    String::from_utf8_lossy(&du[h..h + n]).into_owned(),
-                    false,
-                    set.clone(),
-                )),
-                None => Ok((
-                    d.status,
-                    d.location,
-                    String::from_utf8_lossy(&du[h..]).into_owned(),
-                    false,
-                    set.clone(),
-                )),
+                Some(n) => {
+                    let raw = &du[h..h + n];
+                    let body_str = if (200..300).contains(&d.status) {
+                        match crate::header::giai_nen_than(raw, d.content_encoding.as_deref()) {
+                            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+                            Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
+                        }
+                    } else {
+                        String::from_utf8_lossy(raw).into_owned()
+                    };
+                    Ok((
+                        d.status,
+                        d.location,
+                        body_str,
+                        false,
+                        set.clone(),
+                    ))
+                }
+                None => {
+                    let raw = &du[h..];
+                    let body_str = if (200..300).contains(&d.status) {
+                        match crate::header::giai_nen_than(raw, d.content_encoding.as_deref()) {
+                            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+                            Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
+                        }
+                    } else {
+                        String::from_utf8_lossy(raw).into_owned()
+                    };
+                    Ok((
+                        d.status,
+                        d.location,
+                        body_str,
+                        false,
+                        set.clone(),
+                    ))
+                }
             };
         }
         du.extend_from_slice(&doc);

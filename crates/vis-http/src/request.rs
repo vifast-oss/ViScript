@@ -120,6 +120,9 @@ pub(crate) fn yeu_cau_http(
 ) -> String {
     let mut req =
         format!("{method} {target} HTTP/1.1\r\nHost: {authority}\r\nConnection: keep-alive\r\n");
+    if method == "GET" {
+        req.push_str("Accept-Encoding: gzip\r\n");
+    }
     if let Some(a) = them.auth {
         req.push_str("Authorization: ");
         req.push_str(a);
