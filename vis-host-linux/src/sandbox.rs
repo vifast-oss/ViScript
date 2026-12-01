@@ -134,7 +134,8 @@ fn quyen(c: &ChoPhep, abi: ABI, execute: bool) -> landlock::BitFlags<AccessFs> {
 /// **ST-395c (Sóng 84)** — đàm phán mềm ABI: trả ABI cao nhất kernel hỗ trợ (V5→V3),
 /// hoặc `None` nếu không có Landlock ABI ≥ V3. Chỉ tạo rồi drop fd, **không** `restrict_self()`.
 pub fn chon_abi() -> Option<ABI> {
-    for cand in [ABI::V5, ABI::V4, ABI::V3] {
+    for cand in [ABI::V5, ABI::V3] {
+        // ABI::V4 chỉ thêm AccessNet, không đổi AccessFs
         let ok = Ruleset::default()
             .set_compatibility(CompatLevel::HardRequirement)
             .handle_access(AccessFs::from_all(cand))

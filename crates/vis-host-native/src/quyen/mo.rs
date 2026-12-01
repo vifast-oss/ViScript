@@ -63,10 +63,6 @@ pub(crate) fn goc_va_tuong_doi(
     can_write: bool,
 ) -> Result<Option<(PathBuf, PathBuf)>, String> {
     if !q.bat {
-        if q.audit {
-            let ghi = if can_write { " (write)" } else { "" };
-            eprintln!("[audit-caps] thiếu cap[Dir]{ghi} cho `{p}`");
-        }
         return Ok(None);
     }
     let abs = chuan_tu_van(&q.tuyet_doi(p));

@@ -35,7 +35,7 @@ fn chay(d: &Path, args: &[&str]) -> (i32, String, String) {
     )
 }
 
-fn ca(d: &Path, them: &[&str]) -> (i32, String, String) {
+fn ca(d: &Path, them: &[&str]) -> ((i32, String, String), (i32, String, String)) {
     let mut a = vec!["run"];
     a.extend_from_slice(them);
     a.push("f.vis");
@@ -46,7 +46,7 @@ fn ca(d: &Path, them: &[&str]) -> (i32, String, String) {
     let r2 = chay(d, &b);
     assert_eq!(r1.0, r2.0, "exit lệch: {r1:?} vs {r2:?}");
     assert_eq!(r1.1, r2.1, "stdout lệch: {r1:?} vs {r2:?}");
-    r1
+    (r1, r2)
 }
 
 #[test]
@@ -55,10 +55,31 @@ fn audit_caps_fs_doc_ghi_log_nhung_khong_chan() {
     ghi(&d.join("in.txt"), "xin chào\n");
     let src = "use std.fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
     ghi(&d.join("f.vis"), src);
-    let (c, o, e) = ca(&d, &["--audit-caps"]);
-    assert_eq!(c, 0, "stderr: {e}");
-    assert_eq!(o, "xin chào\n\n", "stdout: {o}");
-    assert!(e.contains("[audit-caps] thiếu cap[Dir]"), "stderr: {e}");
+    let (r1, r2) = ca(&d, &["--audit-caps"]);
+    assert_eq!(r1.0, 0, "stderr: {}", r1.2);
+    assert_eq!(r1.1, "xin chào\n\n", "stdout: {}", r1.1);
+    assert_eq!(
+        r1.2.matches("[audit-caps] thiếu cap[Dir]").count(),
+        1,
+        "stderr: {}",
+        r1.2
+    );
+    assert!(
+        !r1.2.contains("[audit-caps] thiếu cap[Proc]"),
+        "stderr: {}",
+        r1.2
+    );
+    assert_eq!(
+        r2.2.matches("[audit-caps] thiếu cap[Dir]").count(),
+        1,
+        "stderr: {}",
+        r2.2
+    );
+    assert!(
+        !r2.2.contains("[audit-caps] thiếu cap[Proc]"),
+        "stderr: {}",
+        r2.2
+    );
 }
 
 #[test]
@@ -67,10 +88,31 @@ fn audit_caps_fs_vm_parity() {
     ghi(&d.join("in.txt"), "par\n");
     let src = "use std.fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
     ghi(&d.join("f.vis"), src);
-    let (c, o, e) = ca(&d, &["--audit-caps"]);
-    assert_eq!(c, 0, "stderr: {e}");
-    assert_eq!(o, "par\n\n", "stdout: {o}");
-    assert!(e.contains("[audit-caps] thiếu cap[Dir]"), "stderr: {e}");
+    let (r1, r2) = ca(&d, &["--audit-caps"]);
+    assert_eq!(r1.0, 0, "stderr: {}", r1.2);
+    assert_eq!(r1.1, "par\n\n", "stdout: {}", r1.1);
+    assert_eq!(
+        r1.2.matches("[audit-caps] thiếu cap[Dir]").count(),
+        1,
+        "stderr: {}",
+        r1.2
+    );
+    assert!(
+        !r1.2.contains("[audit-caps] thiếu cap[Proc]"),
+        "stderr: {}",
+        r1.2
+    );
+    assert_eq!(
+        r2.2.matches("[audit-caps] thiếu cap[Dir]").count(),
+        1,
+        "stderr: {}",
+        r2.2
+    );
+    assert!(
+        !r2.2.contains("[audit-caps] thiếu cap[Proc]"),
+        "stderr: {}",
+        r2.2
+    );
 }
 
 #[test]
@@ -126,8 +168,26 @@ fn mac_dinh_khong_co_audit_caps_im_lang() {
     ghi(&d.join("in.txt"), "xin chào\n");
     let src = "use std.fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
     ghi(&d.join("f.vis"), src);
-    let (c, o, e) = ca(&d, &[]);
-    assert_eq!(c, 0, "stderr: {e}");
-    assert_eq!(o, "xin chào\n\n", "stdout: {o}");
-    assert!(!e.contains("[audit-caps]"), "stderr: {e}");
+    let (r1, r2) = ca(&d, &[]);
+    assert_eq!(r1.0, 0, "stderr: {}", r1.2);
+    assert_eq!(r1.1, "xin chào\n\n", "stdout: {}", r1.1);
+    assert!(!r1.2.contains("[audit-caps]"), "stderr: {}", r1.2);
+    assert!(!r2.2.contains("[audit-caps]"), "stderr: {}", r2.2);
+}
+
+#[test]
+fn audit_caps_script_thuan_khong_in_gi() {
+    let d = tam("pure");
+    let src = "fn main():\n    print(\"ok\")\n";
+    ghi(&d.join("f.vis"), src);
+    // interp
+    let (c1, o1, e1) = chay(&d, &["run", "--audit-caps", "f.vis"]);
+    assert_eq!(c1, 0, "stderr: {e1}");
+    assert_eq!(o1, "ok\n", "stdout: {o1}");
+    assert!(!e1.contains("[audit-caps]"), "stderr: {e1}");
+    // vm
+    let (c2, o2, e2) = chay(&d, &["run", "--vm", "--no-cache", "--audit-caps", "f.vis"]);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert_eq!(o2, "ok\n", "stdout: {o2}");
+    assert!(!e2.contains("[audit-caps]"), "stderr: {e2}");
 }

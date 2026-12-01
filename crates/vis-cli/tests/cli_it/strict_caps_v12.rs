@@ -85,17 +85,29 @@ fn usage_liet_ke_vis_test_strict_caps() {
 #[test]
 fn vis_test_strict_caps_conformance_mau() {
     let d = tam("vt");
+    let data = d.join("in.txt");
+    std::fs::write(&data, "ok").expect("ghi");
+    let path = data.to_string_lossy().replace('\\', "/");
     let clean = d.join("clean.vis");
     std::fs::write(&clean, "test fn ok():\n    assert true\n").expect("ghi");
     let (c, _o, e) = chay(&["test", "--strict-caps", clean.to_str().unwrap()]);
     assert_eq!(c, 0, "stderr: {e}");
     let dirty = d.join("dirty.vis");
-    std::fs::write(
-        &dirty,
-        "test fn bad():\n    let s = std.fs.read_text(\"/etc/hostname\")\n    assert true\n",
-    )
-    .expect("ghi");
-    let (c2, _o2, e2) = chay(&["test", "--strict-caps", dirty.to_str().unwrap()]);
+    let src = format!(
+        "use std.fs\n\ntest fn bad():\n    match fs.read(\"{}\"):\n        Ok(s):\n            assert s == \"ok\"\n        Err(_):\n            assert false\n",
+        path
+    );
+    std::fs::write(&dirty, src).expect("ghi");
+    // 1. không --strict-caps ⇒ exit 0 (script hợp lệ + đọc được tệp)
+    let (c0, _o0, e0) = chay(&["test", dirty.to_str().unwrap()]);
+    assert_eq!(c0, 0, "stderr: {e0}");
+    // 2. --strict-caps ⇒ exit != 0 và output chứa "quyền"/"cap[Dir]"/"VS0604"
+    let (c2, o2, e2) = chay(&["test", "--strict-caps", dirty.to_str().unwrap()]);
     assert_ne!(c2, 0, "stderr: {e2}");
+    let hop = format!("{o2}{e2}");
+    assert!(
+        hop.contains("quyền") || hop.contains("cap[Dir]") || hop.contains("VS0604"),
+        "output: {hop}"
+    );
     let _ = std::fs::remove_dir_all(&d);
 }

@@ -22,6 +22,8 @@ pub struct Runner {
     pub timeout_ms: u64,
     /// **ST-93 (VD-111)**: `--strict-caps` ⇒ chỉ chạy khi `main` khai `cap[Proc]`; `true` ngoài strict.
     pub cho_phep_proc: bool,
+    /// **ST-395d (VD-458)**: ghi nhận thiếu `cap[Proc]` tại thời điểm thực sự gọi lệnh ngoài.
+    pub audit_proc: bool,
     /// **ST-97 (VD-112)**: `Some(ds)` ⇒ chỉ chạy lệnh khớp allowlist `--grant` của `cap[Proc]`.
     pub allow_proc: Option<Vec<String>>,
 }
@@ -35,6 +37,7 @@ impl Default for Runner {
                 .and_then(|s| s.parse().ok())
                 .unwrap_or(10_000),
             cho_phep_proc: true,
+            audit_proc: false,
             allow_proc: None,
         }
     }
@@ -68,6 +71,9 @@ impl Runner {
                 format!("[quyền] cần khai `cap[Proc]` cho `{ten}`"),
                 span,
             ));
+        }
+        if self.audit_proc {
+            eprintln!("[audit-caps] thiếu cap[Proc] cho `{ten}`");
         }
         // **ST-97 (VD-112)**: allowlist chỉ áp khi người dùng đã `--grant` cho `cap[Proc]`; không grant
         // ⇒ không giới hạn (tương thích).

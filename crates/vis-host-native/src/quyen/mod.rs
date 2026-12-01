@@ -359,6 +359,10 @@ impl Quyen {
     /// đuôi **từ vựng**; `root/../ngoai/...` không lọt chỉ vì đuôi chưa tồn tại. `(write)` như `mkdir`.
     fn kiem_fs_de_quy(&self, p: &str, can_write: bool) -> Result<(), String> {
         if !self.bat {
+            if self.audit {
+                let ghi = if can_write { " (write)" } else { "" };
+                eprintln!("[audit-caps] thiếu cap[Dir]{ghi} cho `{p}`");
+            }
             return Ok(());
         }
         let c = chuan_de_quy(&self.tuyet_doi(p));
@@ -523,10 +527,12 @@ impl Quyen {
     /// **ST-93 (VD-111)**: `--strict-caps` + **không** khai `cap[Proc]` ⇒ **không** cho chạy tiến
     /// trình ngoài. Mặc định (`siet=false`) vẫn cho (tương thích).
     pub fn cho_phep_proc(&self) -> bool {
-        if !self.siet && self.audit && !self.moc.iter().any(|c| c.kind == "Proc") {
-            eprintln!("[audit-caps] thiếu cap[Proc]");
-        }
         !self.siet || self.moc.iter().any(|c| c.kind == "Proc")
+    }
+
+    /// **ST-395d (VD-458)**: `true` khi cần ghi nhận thiếu `cap[Proc]` tại thời điểm thực sự gọi lệnh ngoài.
+    pub fn audit_proc(&self) -> bool {
+        !self.siet && self.audit && !self.moc.iter().any(|c| c.kind == "Proc")
     }
 
     /// Kiểm thao tác mạng: host khớp `cap[Net]` đã khai **hoặc** loopback khi có `cap[Net]`.

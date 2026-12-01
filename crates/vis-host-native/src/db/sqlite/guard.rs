@@ -22,6 +22,9 @@ impl DbHost for DbGuard<'_> {
                 "{DAU_QUYEN}[quyền] std.sqlite file-backed chưa có bằng chứng kiểm soát I/O (journal/WAL/temp) \u{2014} từ chối khi có `cap` khai báo hoặc `--strict-caps`; chỉ `:memory:` được phép (VD-241 §8)"
             ));
         }
+        if path != ":memory:" && !self.quyen.bat && self.quyen.audit {
+            eprintln!("[audit-caps] thiếu cap[Dir] (sqlite) cho `{path}`");
+        }
         self.trong.db_open(path, create, busy_ms)
     }
     fn db_close(&mut self, h: &str) -> Result<(), String> {

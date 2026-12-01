@@ -401,6 +401,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                 let mut runner = ngoai::Runner {
                     giai_thich: explain_perms,
                     cho_phep_proc: quyen.cho_phep_proc(),
+                    audit_proc: quyen.audit_proc(),
                     allow_proc: quyen.allow_proc(),
                     ..ngoai::Runner::default()
                 };
