@@ -76,7 +76,7 @@ fn make_tar_gz_py(out: &Path, entries: &[(&str, &[u8], u32)]) {
         .unwrap()
         .join(format!(".tgz-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&td);
-    for (name, data, mode) in entries {
+    for (name, data, _mode) in entries {
         let p = td.join(name);
         if let Some(par) = p.parent() {
             std::fs::create_dir_all(par).unwrap();
@@ -85,7 +85,7 @@ fn make_tar_gz_py(out: &Path, entries: &[(&str, &[u8], u32)]) {
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(*mode));
+            let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(*_mode));
         }
     }
     let status = Command::new("python3").arg("-c").arg(
@@ -101,7 +101,7 @@ fn make_zip_py(out: &Path, entries: &[(&str, &[u8], u32)]) {
         .unwrap()
         .join(format!(".zip-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&td);
-    for (name, data, mode) in entries {
+    for (name, data, _mode) in entries {
         let p = td.join(name);
         if let Some(par) = p.parent() {
             std::fs::create_dir_all(par).unwrap();
@@ -110,7 +110,7 @@ fn make_zip_py(out: &Path, entries: &[(&str, &[u8], u32)]) {
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(*mode));
+            let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(*_mode));
         }
     }
     let status = Command::new("python3").arg("-c").arg(
