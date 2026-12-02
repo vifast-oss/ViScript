@@ -841,7 +841,8 @@ các nhóm hiện có:
 | `std.list` | `sort sort_by take drop chunk chunks_exact windows concat flatten reverse unique zip min max sum product mean median sum_float min_float max_float is_empty index_of last_index_of contains binary_search` |
 | `std.map` | `keys values merge remove get_or is_empty contains_key` |
 | `std.json` | `encode decode encode_pretty` |
-| `std.time` | `now_ms monotonic_ms` |
+| `std.time` | `now_ms monotonic_ms format_utc parse_utc from_utc` (`format_utc`/`parse_utc`/`from_utc` thuần UTC, lịch Gregory dương lịch dải `0000..=9999`, ISO-8601 + offset `±HH:MM` — `ADR-008`, `v1.3.0`) |
+| `std.crypto` | `sha256 sha256_bytes hmac_sha256 ct_eq hex_encode hex_decode` (SHA-256 + RFC 2104 HMAC-SHA256 + so sánh thời gian hằng — `ADR-008`, `v1.3.0`) |
 | `std.net` | `listen connect read write accept close close_listen local_addr accept_timeout connect_timeout` |
 | `std.http` | `get head get_timeout head_timeout` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; hỗ trợ giải nén `Content-Encoding: gzip` có trần chống zip-bomb `MAX_HTTP` trên cả sync H1, async H1 & H2 + HTTP/1.1 keep-alive pool theo phiên trên cả sync và async (`#83`, `v1.2.0`); `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên theo `VD-292`, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô) |
 | `std.sqlite` | `open open_with close execute execute_batch query query_one explain tables table_exists index_exists columns indexes index_columns primary_keys schema_sql data_version schema_version user_version application_id journal_mode database_list last_insert_rowid changes begin commit rollback in_transaction` |
@@ -862,7 +863,7 @@ vis run [cờ] <tệp.vis> [-- args…]
 vis check [cờ] <tệp…> | vis check --stdin
 vis test [cờ] [thư mục|tệp]
 vis fmt ... | vis lsp --stdio | vis pkg ... | vis cache ... | vis plugin ...
-vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] | vis repl
+vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl
 vis doctor [--json] | vis version [--json]
 ```
 
@@ -893,7 +894,10 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 ### 9.3 `vis check`
 
 - `--syntax`: chỉ lex/parse/hạ cấu trúc, bỏ kiểm kiểu; `--no-extern`: tắt chương trình ngoài;
-  `--json`: một object JSON nén; `--stdin`: đọc stdin như `-`.
+  `--json`: một object JSON nén; `--stdin`: đọc stdin như `-`; `--v2-compat` (`v1.3.0`, opt-in,
+  `ADR-010`): quét cảnh báo di trú `v2.0.0` (`V2-CAPS`, `V2-CHAN0`, `V2-ERRSPAN`, `V2-SET`) trên
+  token (bỏ chuỗi/chú thích), in `[v2-compat]` ra `stderr` ở đường TAP hoặc thêm `"v2_compat"` vào
+  JSON, **không** đổi mã thoát và **không** đổi đầu ra khi không truyền cờ.
 - Exit: `0` sạch, `1` có chẩn đoán, `2` dùng sai/không đọc được/không phải UTF-8.
 
 ### 9.4 `vis test`
@@ -909,8 +913,11 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 
 ### 9.5 `vis fmt`
 
-- Đọc CST, chuẩn hoá: NFC, CRLF→LF, tab→4 dấu cách, bỏ khoảng trắng cuối dòng, đúng một newline
-  cuối; **không** đổi token/chú thích; `.vish` chỉ chuẩn hoá an toàn (không tự đổi độ sâu khối).
+- Đọc CST, chuẩn hoá mặc định: NFC, CRLF→LF, tab→4 dấu cách, bỏ khoảng trắng cuối dòng, đúng một
+  newline cuối; **không** đổi token/chú thích; `.vish` chỉ chuẩn hoá an toàn (không tự đổi độ sâu khối).
+- `--normalize-space` (`v1.3.0`, opt-in, `ADR-009`): chuẩn hoá thêm khoảng trắng biểu thức an toàn
+  và gom tối đa 1 dòng trống liên tiếp (bảo toàn chuỗi/chú thích/`list[T]`/`-1`/`0..10`/`.`/`?`,
+  idempotent); khi không truyền cờ giữ byte-identical 100% với hành vi cũ.
 - `vis fmt <tệp|thư-mục>` in ra stdout; `--write` ghi đè; `--check` exit 0/1/2;
   `--json`, `--list`, `--diff`, `--stat`; `--stdin [--check] [--mode script|command]`;
   `--indent-report`.
@@ -949,19 +956,23 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 
 - `vis new <dir> [--template bin|lib]`: tạo dự án chạy được (`main.vis`, `test/sem/smoke.vis`,
   README); từ chối thư mục đã có; exit 2 khi lỗi.
-- `vis doc <path> [--format md|json]`: trích `##` gắn với item cấp tệp bằng CST; JSON gồm
-  `path` + `items[{line, signature, doc[]}]`; lỗi parse ⇒ exit 2.
+- `vis doc <path> [--format md|json] [--public-only]` (`v1.3.0`, `ADR-009`): trích `##` gắn với
+  item cấp tệp bằng CST (kể cả `cmd` cắt chuẩn trước `NodeKind::Suite` không nuốt thân lệnh); hỗ
+  trợ cả tệp đơn (`path` + `items`) lẫn thư mục đệ quy (mục lục, liên kết chéo `use ./`, JSON
+  `dir` + `files[{path, uses[], items[]}]`); `--public-only` lọc mục công khai; lỗi parse ⇒ exit 2.
 - `vis repl`: đọc từng dòng; chỉ commit khi nạp + kiểm kiểu + chạy sạch; lệnh `:help`, `:type <expr>`,
   `:reset`, `:quit`; lỗi không làm mất trạng thái trước.
 
 ### 9.10 `vis lsp`, `vis doctor`, `vis version`, `vis explain`
 
-- `vis lsp --stdio`: JSON-RPC, incremental sync UTF-16; completion/hover/definition/references/
-  rename/signatureHelp/foldingRange/workspace symbol/highlight/selectionRange/formatting/
-  typeDefinition/implementation/semanticTokens (theo README).
+- `vis lsp --stdio`: JSON-RPC, incremental sync UTF-16; completion/hover/definition/references
+  (phạm vi cục bộ + xuyên workspace, `v1.3.0` `ADR-007`)/rename (phạm vi cục bộ + đa tệp)/
+  codeAction `quickfix` chèn `use std.*`/signatureHelp/foldingRange/workspace symbol/highlight/
+  selectionRange/formatting/typeDefinition/implementation/semanticTokens (kèm `bin/vis-vscode-check`
+  và `bin/vis-vscode-pack` đóng gói `.vsix` ngoại tuyến tái lập SHA-256).
 - `vis doctor [--json]`: 5 dòng tất định `vis/os/arch/sqlite/features` hoặc object JSON 5 khoá
   `version/os/arch/sqlite/features`; không đọc môi trường/tệp/mạng.
-- `vis version [--json]`: `vis 0.6.0` hoặc `{"name":"vis","version":"0.6.0"}`.
+- `vis version [--json]`: `vis <version>` hoặc `{"name":"vis","version":"<version>"}`.
 - `vis explain`: xem §7.1.
 
 ---
@@ -1045,15 +1056,15 @@ Xem §6.4. Tóm tắt: Linux chạy thật + Landlock (`vis-host-linux` trong wo
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký std đóng băng (167 hàm tại mốc này); §8.3 chỉ liệt kê tên nhóm.
+- `agent/API-STD.txt` — chữ ký std đóng băng (`176` hàm tại Track `v1.3.0` — 167 hàm nền `v1.0` + 9 hàm thuần cộng `ADR-008`/`VD-462`); §8.3 chỉ liệt kê tên nhóm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1; định dạng nhị phân không thuộc đặc tả ngôn ngữ.
-- `agent/DECISIONS.md` — lịch sử quyết định (`VD-01..VD-292`, `R1..R37`) và các nợ đã biết.
+- `agent/DECISIONS.md` — lịch sử quyết định (`VD-01` trở đi) và các nợ đã biết.
 
 ---
 
 ## 12. Phần chưa đặc tả đầy đủ / chỉ có thiết kế
 
-Mục này **không** mô tả tính năng như đã có. Đây là các khoảng trống đã kiểm tra tại `c4337ce` (đồng bộ thêm ở `VD-291`/`VD-292`, `VD-419`/`VD-421` — `ST-379d`, và `VD-434` sau Sóng 69 `ST-380a/b/c`):
+Mục này **không** mô tả tính năng như đã có. Đây là các khoảng trống đã kiểm tra tại `c4337ce` (đồng bộ thêm ở `VD-291`/`VD-292`, `VD-419`/`VD-421` — `ST-379d`, `VD-434`, `VD-461` và `VD-465`):
 
 | Hạng mục | Trạng thái thực tế | Ghi chú |
 |---|---|---|
@@ -1061,21 +1072,21 @@ Mục này **không** mô tả tính năng như đã có. Đây là các khoản
 | `set[T]`, `set{…}` | `set{…}` là **list** đã khử trùng; không có kiểu `set` | `let s: set[int]` ⇒ `VS0303` |
 | `stream[T]`, `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `for` trên range **được tối ưu lười**, nhưng không có kiểu iterator |
 | `dyn Trait`, trait object | Không có; `dyn` là từ khoá nhưng parser báo `VS0201` | Không có `impl Trait` động |
-| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` chỉ có `now_ms`/`monotonic_ms` |
+| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`from_utc` (`v1.3.0`, `ADR-008`) bên cạnh `now_ms`/`monotonic_ms` (biểu diễn epoch `int` ms, chưa có kiểu riêng) |
 | `scope` structured concurrency | `scope` chỉ là khối có nhãn; task không bị huỷ theo scope | Có timeout kênh + `select_recv*`/`select_send*`; không có `select` tổng quát/cancel cây |
 | `chan(0)` rendezvous | Đường thường bị từ chối `VS0505`; đường frame `async` hỗ trợ rendezvous | Kênh đường đồng bộ phải có dung lượng ≥ 1 |
 | `async`/`Future` lười | Không có `Future`; gọi `async fn` trả `Task[T]` ngay | Task chạy theo scheduler một luồng |
 | `spawn` biểu thức phức tạp | Chỉ nhận lời gọi hàm/phương thức `async` | `spawn f` không gọi là lỗi cú pháp/kiểu |
 | `async` trait method | Bị từ chối `VS0415` | Chỉ `fn` cấp tệp/`impl`/`cmd` |
 | `path(x)` | Không có; `VS0501` “chưa hỗ trợ” | `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`, `ST-380a`) đã có; chuyển từ chuỗi dùng `str.parse_int`/`str.parse_float` |
-| `std.text`, `std.coll`, `std.stream`, `std.proc`, `std.fmt`, `std.crypto`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi, không phải module |
+| `std.text`, `std.coll`, `std.stream`, `std.proc`, `std.fmt`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi, không phải module (`std.crypto` đã có ở `v1.3.0` / `ADR-008`) |
 | `std.fs`/`std.path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh |
 | `vis.toml`, MVS, `sum.vifast.org`, proxy | Chưa có | `vis pkg` dùng `vis.lock` + registry hiện tại (§8.2) |
 | `cmd` tự sinh `--help` | Đã có (`ST-392b`, `VD-449`/`VD-450`) | `cmdsig::help_text` + seam `ha_stage` ⇒ `HExpr::Lit(Str(...))`, parity interp/VM/WASI, exit 0; opt-out nếu cmd tự khai `--help`/`-h` |
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi `std.*` |
 | `if let v = x` irrefutable | Được chấp nhận (không báo lỗi) | Khác thiết kế “phải là pattern” |
 | `let xs = []`/`let m = {}` | Được chấp nhận với `{error}` | Không bắt buộc chú thích kiểu như thiết kế |
-| `vis fmt` | Chỉ chuẩn hoá thụt lề/NFC/newline, không định dạng lại biểu thức | `.vish` không tự đổi độ sâu khối |
+| `vis fmt` | Mặc định chỉ chuẩn hoá thụt lề/NFC/newline; cờ opt-in `--normalize-space` (`v1.3.0`, `ADR-009`) chuẩn hoá khoảng trắng biểu thức an toàn + gom dòng trống | `.vish` không tự đổi độ sâu khối |
 | `vis plugin` liên kết tĩnh | ABI/macro có, nhưng bản `vis` phát hành không đăng ký plugin tĩnh | Cần bản build tuỳ biến |
 | `vis lsp` chi tiết giao thức | Chỉ mô tả tính năng ở mức CLI; không có đặc tả JSON-RPC đầy đủ | Cần đặc tả riêng nếu làm client khác |
 | `Error.span` | Kiểu `str?` và **không ổn định** (VD-231) | Có thể đổi sang kiểu có cấu trúc |
@@ -1084,15 +1095,15 @@ Mục này **không** mô tả tính năng như đã có. Đây là các khoản
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Nếu cần dùng, phải kiểm lại mã/test
 tại HEAD và mở quyết định mới (VD-08).
 
-### 12.1 Ranh giới `v1.0` / `v1.1+` / `v1.2+`
+### 12.1 Ranh giới `v1.0` / `v1.1+` / `v1.2+` / `v1.3+`
 
 Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5, `VD-434` (Q4),
-`VD-452` và `VD-461`, đã **hoãn chính thức sang `v1.3+` / `v2.0.0` (VS4)**: **9 mục VS3** còn lại
+`VD-452`, `VD-461` và `VD-465`, đã **hoãn chính thức sang `v2.0.0` (VS4)**: **9 mục VS3** còn lại
 trong `agent/SO-NO.md` (`#33` đổi mặc định toàn cục, `#71`, `#72`, `#109a`, `#113`, `#115`, `#116`,
 `#143`, `#155` — sau khi `v1.1.0` đóng `#119` ở `ST-392c`/`VD-452` và `v1.2.0` đóng 6 mục `#43`,
 `#83`, `#114`, `#118`, `#120`, `#127` ở `ST-395a..398b`/`VD-461`), `ref[T]`/`weak[T]`, `dyn Trait`,
-`stream`/`Future` lười, `datetime`/`instant`, `vis.toml`/MVS/`sum.vifast.org`/proxy và phần nối
-engine của worker envelope P2b-4b (`ADR-002` Bước 2). Không mở lại task `FIX có điều kiện VS3`
+`stream`/`Future` lười, kiểu `datetime`/`instant` riêng, `vis.toml`/MVS/`sum.vifast.org`/proxy và
+phần nối engine của worker envelope P2b-4b (`ADR-002` Bước 2). Không mở lại task `FIX có điều kiện VS3`
 trên các mục đó khi chưa có ADR duyệt đổi API/SPEC riêng (`VD-419` §2).
 Các mốc additive đã hoàn tất theo lộ trình:
 - **`v0.6.0`** (`VD-423`/`VD-434`): `int(x)`/`float(x)`, pattern enum `Shape.Circle(r)`, LSP
@@ -1104,6 +1115,12 @@ Các mốc additive đã hoàn tất theo lộ trình:
   (`#43`/`#120` `--strict-caps` trên `--sandbox-check`/`--dry`/`vis test`, `#33` pha 1
   `--audit-caps`), `ADR-006` (`#114` đối chiếu `source_hash` VBC1 khi nạp cache, `#118` `"yanked"`
   manifest/resolver + `vis pkg tree [--json]` & `vis pkg verify`).
+- **`v1.3.0`** (`VD-461`–`VD-465`, hoàn tất trên `track/v1.3`): `ADR-007` (LSP v2 cross-file
+  `references`/`rename` theo phạm vi, `quickfix` `use std.*`, `bin/vis-vscode-check`), `ADR-008`
+  (`std.time` UTC + `std.crypto`, `API-STD` `167 → 176`, `HOST_69`), `ADR-009` (`vis fmt
+  --normalize-space` opt-in & `vis doc` thư mục/`--public-only`/trích `cmd` theo CST `Suite`),
+  `ADR-010` (`vis check --v2-compat`, dogfooding đa module `v13_e2e`, `bin/vis-vscode-pack` `.vsix`
+  ngoại tuyến tái lập SHA-256, `docs/MIGRATION-v1-to-v13.md`).
 
 ---
 

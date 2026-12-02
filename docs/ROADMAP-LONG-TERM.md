@@ -70,29 +70,47 @@ flowchart LR
 
 ---
 
-### Chân trời 3 — `v1.3.0`: Trải nghiệm Lập trình viên, LSP v2 & Mở rộng Thư viện Chuẩn *(Sóng 89–93 · SemVer `1.x` Additive · **Đang mở Sóng 89 trên nhánh cách ly `track/v1.3`**, `VD-461`)*
+### Chân trời 3 — `v1.3.0`: Trải nghiệm Lập trình viên, LSP v2 & Mở rộng Thư viện Chuẩn *(Sóng 89–93 · SemVer `1.x` Additive · **HOÀN TẤT 100% TÍNH NĂNG + ĐẶC TẢ & ĐÓNG BĂNG trên `track/v1.3`**, `VD-465`)*
 
 **Mục tiêu**: hoàn thiện hệ công cụ cho lập trình viên sử dụng ViScript hằng ngày ở quy mô dự án nhiều module, mở rộng thư viện chuẩn theo đúng quy trình VD đích danh của `COMPATIBILITY-v1.md` §1.8.
 
 | Khối công việc | ADR | Mục tiêu kỹ thuật & Ràng buộc tương thích |
 |---|---|---|
-| **LSP v2 & Kiểm định VS Code** | `ADR-007` *(`ACCEPTED`, `VD-461`)* | Xây dựng trên `AnalysisHost` sẵn có (0 phụ thuộc mới, 0 `unsafe`): `references` tôn trọng phạm vi hàm & xuyên workspace (`ST-399a`), `rename` tôn trọng phạm vi hàm & đổi tên đa tệp (`ST-399b`), `codeAction` `quickfix` cho `use std.*` & script kiểm định ngoại tuyến `bin/vis-vscode-check` (`ST-399c`), vá kiểm toán A0 (`ST-399d`, `VD-462`). |
-| **Mở rộng `API-STD` thuần cộng** | `ADR-008` *(`ACCEPTED`, `VD-462`)* | Phê duyệt đích danh **9 hàm thuần cộng (`167 → 176`, `MODULES` `10 → 11`, 0 crate ngoài mới, 0 `unsafe`)**: `std.time` (+3: `format_utc`, `parse_utc`, `from_utc`) & `std.crypto` (+6: `sha256`, `sha256_bytes`, `hmac_sha256`, `ct_eq`, `hex_encode`, `hex_decode`), đồng bộ `API-STD.txt` + WASI parity (`ST-400a..c`). |
-| **Công cụ `vis fmt` & `vis doc` thế hệ mới** | `ADR-009` *(`ACCEPTED`, `VD-463`)* | `vis fmt --normalize-space` opt-in (0 đổi hành vi mặc định, lossless token + idempotent); `vis doc <dir>` hỗ trợ thư mục đa module, `--public-only`, trích tài liệu `cmd` & liên kết chéo `use ./` (`ST-401a..d`, 0 crate mới, 0 `unsafe`). |
-| **Di trú `v2`, `.vsix` tái lập & Dogfooding** | `ADR-010` *(`ACCEPTED`, `VD-464`)* | `vis check --v2-compat` (4 quy tắc `V2-CAPS`/`V2-CHAN0`/`V2-ERRSPAN`/`V2-SET`, 0 đổi mặc định/exit), `bin/vis-vscode-pack` đóng gói `.vsix` ngoại tuyến tái lập SHA-256, E2E dự án đa module `cli_it/v13_e2e.rs`, `docs/MIGRATION-v1-to-v13.md` (`ST-402a..d`). |
+| **LSP v2 & Kiểm định VS Code** | `ADR-007` *(`ACCEPTED`, `VD-461` · `DONE`)* | Xây dựng trên `AnalysisHost` sẵn có (0 phụ thuộc mới, 0 `unsafe`): `references` tôn trọng phạm vi hàm & xuyên workspace (`ST-399a`), `rename` tôn trọng phạm vi hàm & đổi tên đa tệp (`ST-399b`), `codeAction` `quickfix` cho `use std.*` & script kiểm định ngoại tuyến `bin/vis-vscode-check` (`ST-399c`), vá kiểm toán A0 (`ST-399d`, `VD-462`). |
+| **Mở rộng `API-STD` thuần cộng** | `ADR-008` *(`ACCEPTED`, `VD-462` · `DONE`)* | Phê duyệt đích danh **9 hàm thuần cộng (`167 → 176`, `MODULES` `10 → 11`, 0 crate ngoài mới, 0 `unsafe`)**: `std.time` (+3: `format_utc`, `parse_utc`, `from_utc`) & `std.crypto` (+6: `sha256`, `sha256_bytes`, `hmac_sha256`, `ct_eq`, `hex_encode`, `hex_decode`), đồng bộ `API-STD.txt` + WASI parity (`ST-400a..d`). |
+| **Công cụ `vis fmt` & `vis doc` thế hệ mới** | `ADR-009` *(`ACCEPTED`, `VD-463` · `DONE`)* | `vis fmt --normalize-space` opt-in (0 đổi hành vi mặc định, lossless token + idempotent); `vis doc <dir>` hỗ trợ thư mục đa module, `--public-only`, trích tài liệu `cmd` theo CST `Suite` & liên kết chéo `use ./` (`ST-401a..d`, 0 crate mới, 0 `unsafe`). |
+| **Di trú `v2`, `.vsix` tái lập & Dogfooding** | `ADR-010` *(`ACCEPTED`, `VD-464` · `DONE`)* | `vis check --v2-compat` (4 quy tắc `V2-CAPS`/`V2-CHAN0`/`V2-ERRSPAN`/`V2-SET`, 0 đổi mặc định/exit), `bin/vis-vscode-pack` đóng gói `.vsix` ngoại tuyến tái lập SHA-256, E2E dự án đa module `cli_it/v13_e2e.rs`, `docs/MIGRATION-v1-to-v13.md` (`ST-402a..d`). |
 
 **Nhịp sóng thực tế & dự kiến**:
 - **Sóng 89 (`ST-399a..d` — `DONE` 4/4, `VD-464`)**: trọn `ADR-007` LSP v2 (`179/179` xanh cả `ps` + `psvn`, `lsp_v2` 11/11) + `bin/vis-vscode-check`.
 - **Sóng 90 (`ST-400a..d` — `DONE` 4/4, `VD-464`)**: trọn `ADR-008` (`std.time` UTC + `std.crypto`, `API-STD.txt` `176`, `HOST_69`, `stdlib_v13` 9/9 xanh cả `ps` + `psvn`, WASI `400×2`, `vis-diff 100k lech=0`, `ps` `gate --fast` PASS).
-- **Sóng 91 (`ST-401a`/`c` `DONE`, `ST-401b`/`d` khép ở hành lang `VD-464`)**: `vis fmt --normalize-space` (`25/25`) + `vis doc` đa tệp (`fmt_doc_v13` 6/6 xanh cả `ps` + `psvn`), vá CST `chu_ky_cmd` & `bin/vis-release` Windows ở `ST-401d`.
-- **Sóng 92 (`ST-402a..d` · Hành lang Tự trị `READY` trên `track/v1.3`, `VD-464`)**: `ADR-010` (`vis check --v2-compat`, dogfooding đa module `v13_e2e`, `bin/vis-vscode-pack` `.vsix` tái lập, `MIGRATION-v1-to-v13.md`) → sau đó A0 trực tiếp đồng bộ `docs/SPEC.md` khép trọn Track `v1.3.0`.
-- **Sóng 93**: Pre-Freeze 2 Pha 3-OS + **`R46`** → **DỪNG trình A0 cắt tag `v1.3.0`**.
+- **Sóng 91 (`ST-401a..d` — `DONE` 4/4, `VD-464`/`VD-465`)**: trọn `ADR-009` (`vis fmt --normalize-space` `25/25`, `vis doc` đa tệp + vá CST `chu_ky_cmd`, `fmt_doc_v13` 7/7) & vá `bin/vis-release` Windows mở xanh 100% `psvn` `gate --fast`.
+- **Sóng 92 (`ST-402a..d` — `DONE` 4/4, `VD-465`)**: trọn `ADR-010` (`vis check --v2-compat`, dogfooding đa module `v13_e2e` 8/8, `bin/vis-vscode-pack` `.vsix` tái lập SHA-256, `MIGRATION-v1-to-v13.md`), PASS trọn vẹn `ps` + WASI `400×2` + `csv-join-smoke 22/22` + `diff 100k lech=0` + **`psvn` Windows `gate --fast` exit `0` trọn vẹn**; A0 đã đồng bộ `docs/SPEC.md` khép trọn Track `v1.3.0`.
+- **Sóng 93** *(chờ sau tag `v1.2.0` & `mps` rảnh)*: ghép `track/v1.3` lên `main` + Pre-Freeze 2 Pha 3-OS + **`R46`** → A0 cắt tag `v1.3.0`.
+
+---
+
+### Chân trời 3.5 — `v1.4.0`: `visup` Trình Quản lý Đa Phiên bản & Chuỗi cung ứng *(Sóng 94–97 · SemVer `1.x` Additive · **Đang mở Sóng 94 trên nhánh cách ly `track/v1.4`**, `VD-465`)*
+
+**Mục tiêu**: xây dựng trình quản lý nhiều phiên bản **`visup`** (tương đương `rustup` của Rust) làm **hạ tầng cầu nối chiến lược ngay trước `v2.0.0` (VS4)** — cho phép cài song song `1.x` và `2.0.0-alpha`, ghim phiên bản theo dự án (`vis-toolchain.toml`/`.vis-version`), phân phối qua GitHub Releases (+ `VISUP_DIST_SERVER`) kèm xác thực SHA-256 & Ed25519 đa khoá.
+
+| Khối công việc | ADR | Mục tiêu kỹ thuật & Ràng buộc tương thích |
+|---|---|---|
+| **Pha 1 · Lõi Ngoại tuyến + Multi-Call Proxy (`Sóng 94`)** | `ADR-011` *(`ACCEPTED`, `VD-465`)* | Crate `crates/vis-up` ở Tầng 4 DAG (`24 crate / 5 tầng`, `#![forbid(unsafe_code)]`, 0 crate ngoài mới — chỉ `std` + `sha2`), `$VISUP_HOME`, cài `--from-dir` xác thực `SHA256SUMS` + rename nguyên tử, multi-call proxy 5 bậc (`+spec`, `VIS_TOOLCHAIN`, `override`, `vis-toolchain.toml`/`.vis-version` parent-walk có biên, `default`), Unix `exec()` / Windows hardlink+spawn, `crates/vis-up/tests/visup_it.rs` (`R8 = 40/40`) (`ST-403a..c`). |
+| **Pha 2 · Archive Phát hành, HTTPS & Ed25519 (`Sóng 95`)** | `ADR-011` *(`ACCEPTED`, `VD-465`)* | Nâng `bin/vis-release` xuất `.tar.gz`/`.zip` + `channel-<name>.json` + ký Ed25519 (`visup-sig1`); giải nén chống path-traversal/zip-slip + tải HTTPS GitHub Releases (`VISUP_DIST_SERVER`) tái dùng `vis-http`/`rustls`/`ring`; `visup update`, `self update`, `self uninstall`, `cache clean` (`ST-404a..c`). |
+| **Pha 3 · Bootstrap 1 dòng, VS Code & CI (`Sóng 96`)** | `ADR-011` *(`ACCEPTED`, `VD-465`)* | `install.sh` (Linux/macOS) & `install.ps1` (Windows) có `--dry-run`/`--no-modify-path`; `editors/vscode/extension.js` nhận diện `visup`/`vis-toolchain.toml` mở đúng `vis lsp`; thành phần `components` (`wasm-runtime`, `vscode-ext`), `docs/VISUP.md` + mẫu CI (`ST-405a..c`). |
+
+**Nhịp sóng dự kiến**:
+- **Sóng 94 (`ST-403a..c` · Hành lang Tự trị `READY` trên `track/v1.4`, `VD-465`)**: Pha 1 lõi ngoại tuyến + proxy 5 bậc + CLI + E2E 3 OS (`ps` + `vis-targets --wasm` + `psvn` Windows).
+- **Sóng 95 (`ST-404a..c`)**: Pha 2 archive `bin/vis-release` + HTTPS + Ed25519 + `update`/`self update`.
+- **Sóng 96 (`ST-405a..c`)**: Pha 3 `install.sh`/`install.ps1` + VS Code + `components` + `docs/VISUP.md`.
+- **Sóng 97**: Pre-Freeze 2 Pha 3-OS + **`R47`** → **DỪNG trình A0 cắt tag `v1.4.0`**.
 
 ---
 
 ### Chân trời 4 — `v2.0.0` / VS4: Runtime Thế hệ Mới, Đồng thời Thật & Hệ sinh thái Manifest *(Dài hạn · Major Breaking Track)*
 
-**Nguyên tắc kích hoạt**: **KHÔNG** mở trong dòng `1.x`. Chỉ mở khi dòng `1.3.x` ổn định, có **Major ADR** được A0 + người dùng phê duyệt rõ phạm vi phá vỡ §1, và có công cụ hỗ trợ nâng cấp (`vis migrate` + hướng dẫn `MIGRATION-v1-to-v2.md`).
+**Nguyên tắc kích hoạt**: **KHÔNG** mở trong dòng `1.x`. Chỉ mở khi dòng `1.4.x` (gồm `visup` hỗ trợ cài song song `1.x` ↔ `2.0`) ổn định, có **Major ADR** được A0 + người dùng phê duyệt rõ phạm vi phá vỡ §1, và có công cụ hỗ trợ nâng cấp (`vis migrate` + hướng dẫn `MIGRATION-v1-to-v2.md`).
 
 4 trụ cột kiến trúc của **`v2.0.0` (VS4)**:
 

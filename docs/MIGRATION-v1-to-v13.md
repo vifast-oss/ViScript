@@ -15,36 +15,37 @@
 - Các cờ/đường mới trong `1.x` đều **opt-in** (mặc định giữ hành vi cũ): `--strict-caps`,
   `--audit-caps`, `--normalize-space`, `--v2-compat`.
 
-## 2. `v1.0.0` → `v1.1.0` (Sóng 70-75, Track `v1.1`)
+## 2. `v1.0.0` → `v1.1.0` (Sóng 80–82, Track `v1.1`)
 
 | Hạng mục | Thay đổi | Ghi chú |
 |---|---|---|
-| `#31` `vis.lock` parent-walk | `vis build/run/test` tìm `vis.lock` từ thư mục hiện tại đi lên cha cho đến gốc VCS/filesystem; `vis pkg add/remove` vẫn thao tác ở gốc gói. | Giảm “chạy sai thư mục con”. |
-| `cmd --help` / `-h` | Lệnh `cmd` có thể khai báo trợ giúp; CLI nhận `--help`/`-h` theo cú pháp cmd. | Theo ADR-003. |
-| `#119` `GoiKhoa.deps` | Khoá phụ thuộc trong `vis.lock` mang thông tin deps phục vụ giải quyết đồ thị. | Additive trong lock/schema. |
+| `#31` `vis.lock` parent-walk | `vis run`/`check`/`test` tìm `vis.lock` từ thư mục hiện tại đi lên cha có biên an toàn; `vis pkg add/remove` thao tác ở thư mục làm việc hiện tại. | Giảm lỗi chạy từ thư mục con. |
+| `cmd --help` / `-h` | Lệnh `cmd` tự sinh trợ giúp từ chữ ký tham số/cờ; CLI nhận `--help`/`-h` (thoát `0`). | Theo ADR-003. |
+| `#119` `GoiKhoa.deps` | Khoá phụ thuộc trong `vis.lock` (`LOCK_PHIEN_BAN = 2`) ghi quan hệ phụ thuộc giữa các gói. | Additive trong lock/schema. |
 
 Kiểm tra nhanh:
 
 ```bash
-vis build
-vis run --help
+vis check main.vis
+vis run main.vis -- --help
 ```
 
-## 3. `v1.1.0` → `v1.2.0` (Sóng 76-87, Track `v1.2`)
+## 3. `v1.1.0` → `v1.2.0` (Sóng 84–87, Track `v1.2`)
 
 | Hạng mục | Thay đổi | Ghi chú |
 |---|---|---|
-| `#83` HTTP | Bật `gzip` tự động và async keep-alive/pool cho `std.net.http`. | ADR-004, opt-in theo khả năng máy chủ/transport. |
-| `#127` Landlock | Nâng Landlock lên `ABI::V5` (Linux) với degrade có kiểm soát khi kernel cũ hơn. | ADR-004, không đổi API ViScript. |
-| `#43`/`#120` Strict caps | `--strict-caps` áp dụng cho `vis run`, `--sandbox-check`, `--dry-run`, `vis test`. | ADR-005, opt-in; mặc định 1.x chưa bật strict. |
-| `#33` pha 1 `--audit-caps` | Báo cáo quyền/cap mà chương trình thực sự chạm (audit), không chặn mặc định. | ADR-005, chuẩn bị cho v2.0.0. |
-| `#114` Cache integrity | Cache nạp module gắn `source_hash`; tự vô hiệu khi nguồn đổi. | ADR-006. |
-| `#118` pha 1 pkg | Hỗ trợ `yanked`, `vis pkg tree`, `vis pkg verify` (pha 1). | ADR-006. |
+| `#83` HTTP | Hỗ trợ giải nén `Content-Encoding: gzip` có trần chống zip-bomb và HTTP/1.1 keep-alive pool theo phiên cho `std.http` (sync + async). | ADR-004, 0 đổi API ViScript. |
+| `#127` Landlock | Nâng Landlock đàm phán mềm `[ABI::V5, ABI::V3]` (Linux ≥ 6.10, `IOCTL_DEV`) và hiển thị `ABI=V<n>` ở `--sandbox-check`. | ADR-004, không đổi API ViScript. |
+| `#43`/`#120` Strict caps | `--strict-caps` hỗ trợ tường minh cho `vis run`, `--sandbox-check`, `--dry`, `vis test`. | ADR-005, opt-in; mặc định 1.x chỉ siết khi có `use pkg.*`. |
+| `#33` pha 1 `--audit-caps` | Ghi nhận ra stderr các truy cập thiếu `cap` mà không chặn thực thi (mâu thuẫn với `--strict-caps`). | ADR-005, chuẩn bị cho v2.0.0. |
+| `#114` Cache integrity | Đối chiếu `source_hash` VBC1 khi nạp cache để chặn tráo artifact `.vbc`; lệch ⇒ tự biên dịch lại. | ADR-006. |
+| `#118` pha 1 pkg | Hỗ trợ trường tuỳ chọn `"yanked"` trong manifest/resolver và lệnh ngoại tuyến `vis pkg tree [--json]`, `vis pkg verify`. | ADR-006. |
 
 Kiểm tra nhanh:
 
 ```bash
-vis run --strict-caps --audit-caps main.vis
+vis run --audit-caps main.vis
+vis run --strict-caps main.vis
 vis pkg tree
 vis pkg verify
 ```
@@ -119,7 +120,7 @@ vis doc . --format json --public-only
 | `V2-SET` | Thấy `set{...}`. | Định hướng tách kiểu `set[T]` khỏi `list[T]` ở `v2.0.0`. |
 
 ```bash
-vis check --v2-compat src/
+vis check --v2-compat src/main.vis
 vis check --json --v2-compat src/main.vis
 vis run --audit-caps main.vis
 ```
@@ -136,6 +137,6 @@ vis run --audit-caps main.vis
 Trước khi nâng lên `v2.0.0` (khi phát hành):
 
 1. Chạy `vis check --v2-compat` trên toàn bộ mã nguồn và xử lý cảnh báo.
-2. Chạy `vis run --audit-caps`/`vis test --audit-caps` để rà quyền thực tế.
+2. Chạy `vis run --audit-caps` và `vis test --strict-caps` để rà quyền thực tế.
 3. Rà các chỗ dùng `chan(0)`, `.span` trên Error, và `set{...}` theo cảnh báo V2.
 4. Xem `docs/COMPATIBILITY-v1.md` và `docs/ROADMAP-LONG-TERM.md` để biết ranh giới cam kết.
