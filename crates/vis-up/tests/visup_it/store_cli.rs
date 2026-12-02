@@ -19,13 +19,12 @@ fn tmp(tag: &str) -> PathBuf {
 }
 
 fn run_visup(home: &Path, args: &[&str]) -> (i32, String, String) {
-    let out = Command::new(visup_bin())
-        .env("VISUP_HOME", home)
+    let mut cmd = Command::new(visup_bin());
+    cmd.env("VISUP_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
-        .args(args)
-        .output()
-        .expect("chạy visup");
+        .args(args);
+    let out = crate::run_cmd(&mut cmd).expect("chạy visup");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stdout).to_string(),
@@ -364,7 +363,7 @@ fn a3_sha256sums_chan_colon_va_phai_phu_vis_binary() {
     // SHA256SUMS có tên tệp chứa ':' => bị chặn
     let bad = home.join("src-colon");
     std::fs::create_dir_all(&bad).unwrap();
-    std::fs::copy(src.join(vis_name), bad.join(vis_name)).unwrap();
+    crate::copy_exec(&src.join(vis_name), &bad.join(vis_name)).unwrap();
     std::fs::write(bad.join("SHA256SUMS"), "0".repeat(64) + "  C:foo\n").unwrap();
     let (c, _o, _e) = run_visup(
         &home,
@@ -381,7 +380,7 @@ fn a3_sha256sums_chan_colon_va_phai_phu_vis_binary() {
     // SHA256SUMS hợp lệ nhưng không phủ vis binary => từ chối
     let bad2 = home.join("src-nocover");
     std::fs::create_dir_all(&bad2).unwrap();
-    std::fs::copy(src.join(vis_name), bad2.join(vis_name)).unwrap();
+    crate::copy_exec(&src.join(vis_name), &bad2.join(vis_name)).unwrap();
     std::fs::write(bad2.join("LICENSE-MIT"), "mit\n").unwrap();
     let h = {
         use sha2::{Digest, Sha256};

@@ -205,15 +205,111 @@ fn get_https(_u: &Url, _req: &[u8], _limit: usize) -> Result<Vec<u8>, String> {
 }
 
 #[cfg(feature = "net-sig")]
+fn doc_pem_certs(pem: &str) -> Result<Vec<rustls::pki_types::CertificateDer<'static>>, String> {
+    const BEGIN: &str = "-----BEGIN CERTIFICATE-----";
+    const END: &str = "-----END CERTIFICATE-----";
+    let mut out = Vec::new();
+    let mut rest = pem;
+    while let Some(b) = rest.find(BEGIN) {
+        rest = &rest[b + BEGIN.len()..];
+        let e = rest
+            .find(END)
+            .ok_or_else(|| "visup: PEM thiếu END CERTIFICATE".to_string())?;
+        let b64: String = rest[..e].chars().filter(|c| !c.is_whitespace()).collect();
+        rest = &rest[e + END.len()..];
+        let der = base64_decode_std(&b64)
+            .ok_or_else(|| "visup: PEM base64 không hợp lệ trong VISUP_CA_CERT".to_string())?;
+        out.push(rustls::pki_types::CertificateDer::from(der));
+    }
+    if out.is_empty() {
+        return Err("visup: VISUP_CA_CERT không chứa chứng chỉ PEM hợp lệ".to_string());
+    }
+    Ok(out)
+}
+
+#[cfg(feature = "net-sig")]
+fn base64_decode_std(s: &str) -> Option<Vec<u8>> {
+    fn val(c: u8) -> Option<u8> {
+        match c {
+            b'A'..=b'Z' => Some(c - b'A'),
+            b'a'..=b'z' => Some(c - b'a' + 26),
+            b'0'..=b'9' => Some(c - b'0' + 52),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    }
+    let bytes: Vec<u8> = s
+        .bytes()
+        .filter(|b| *b != b'=' && !b.is_ascii_whitespace())
+        .collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i + 4 <= bytes.len() {
+        let a = val(bytes[i])?;
+        let b = val(bytes[i + 1])?;
+        let c = val(bytes[i + 2])?;
+        let d = val(bytes[i + 3])?;
+        let n = ((a as u32) << 18) | ((b as u32) << 12) | ((c as u32) << 6) | (d as u32);
+        out.push(((n >> 16) & 0xff) as u8);
+        out.push(((n >> 8) & 0xff) as u8);
+        out.push((n & 0xff) as u8);
+        i += 4;
+    }
+    let rem = bytes.len() - i;
+    if rem == 1 {
+        return None;
+    }
+    if rem == 2 {
+        let a = val(bytes[i])?;
+        let b = val(bytes[i + 1])?;
+        let n = ((a as u32) << 18) | ((b as u32) << 12);
+        out.push(((n >> 16) & 0xff) as u8);
+    } else if rem == 3 {
+        let a = val(bytes[i])?;
+        let b = val(bytes[i + 1])?;
+        let c = val(bytes[i + 2])?;
+        let n = ((a as u32) << 18) | ((b as u32) << 12) | ((c as u32) << 6);
+        out.push(((n >> 16) & 0xff) as u8);
+        out.push(((n >> 8) & 0xff) as u8);
+    }
+    Some(out)
+}
+
+#[cfg(feature = "net-sig")]
+fn server_name_tls(host: &str) -> Result<rustls::pki_types::ServerName<'static>, String> {
+    let h = host.trim_start_matches('[').trim_end_matches(']');
+    if let Ok(ip) = h.parse::<std::net::IpAddr>() {
+        return Ok(rustls::pki_types::ServerName::IpAddress(
+            rustls::pki_types::IpAddr::from(ip),
+        ));
+    }
+    rustls::pki_types::ServerName::try_from(host.to_string())
+        .map_err(|e| format!("visup: tên server TLS không hợp lệ `{host}`: {e}"))
+}
+
+#[cfg(feature = "net-sig")]
 fn get_https(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
     use std::sync::Arc;
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    if let Ok(ca_path) = std::env::var("VISUP_CA_CERT") {
+        let ca_path = ca_path.trim().to_string();
+        if !ca_path.is_empty() {
+            let pem = std::fs::read_to_string(&ca_path)
+                .map_err(|e| format!("visup: không đọc VISUP_CA_CERT `{ca_path}`: {e}"))?;
+            let certs = doc_pem_certs(&pem)?;
+            for c in certs {
+                roots.add(c).map_err(|e| {
+                    format!("visup: chứng chỉ VISUP_CA_CERT không hợp lệ `{ca_path}`: {e}")
+                })?;
+            }
+        }
+    }
     let config = rustls::ClientConfig::builder()
         .with_root_certificates(roots)
         .with_no_client_auth();
-    let server_name = rustls::pki_types::ServerName::try_from(u.host.clone())
-        .map_err(|e| format!("visup: tên server TLS không hợp lệ `{}`: {e}", u.host))?;
+    let server_name = server_name_tls(&u.host)?;
     let addr = format!("{}:{}", u.host, u.port);
     let mut sock =
         TcpStream::connect(&addr).map_err(|e| format!("visup: không kết nối {addr}: {e}"))?;

@@ -60,14 +60,14 @@ fn compile_vis_stub(dir: &Path, tag: &str) -> PathBuf {
 }}"#
     );
     std::fs::write(&src, code).expect("write stub src");
-    let status = Command::new("rustc")
-        .arg("-O")
-        .arg("-o")
-        .arg(&bin)
-        .arg(&src)
-        .status()
-        .expect("chạy rustc");
-    assert!(status.success(), "rustc biên dịch stub thất bại");
+    let mut rustc = Command::new("rustc");
+    rustc.arg("-O").arg("-o").arg(&bin).arg(&src);
+    let out = crate::run_cmd(&mut rustc).expect("chạy rustc");
+    assert!(
+        out.status.success(),
+        "rustc biên dịch stub thất bại: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     bin
 }
 
@@ -91,7 +91,7 @@ fn install_stub_toolchain(home: &Path, spec: &str, stub_bin: &Path) {
     let bin_dir = tc.join("bin");
     std::fs::create_dir_all(&bin_dir).expect("mkdir bin");
     let dst = bin_dir.join(vis_name());
-    std::fs::copy(stub_bin, &dst).expect("copy stub");
+    crate::copy_exec(stub_bin, &dst).expect("copy stub");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -122,7 +122,7 @@ fn run_visup(
     for (k, v) in envs {
         cmd.env(k, v);
     }
-    let out = cmd.output().expect("chạy visup");
+    let out = crate::run_cmd(&mut cmd).expect("chạy visup");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stdout).to_string(),
@@ -135,7 +135,7 @@ fn make_proxy_shim(dir: &Path) -> PathBuf {
     let src = visup_bin();
     // hardlink rồi fallback copy
     if std::fs::hard_link(&src, &shim).is_err() {
-        std::fs::copy(&src, &shim).expect("copy visup->vis shim");
+        crate::copy_exec(&src, &shim).expect("copy visup->vis shim");
     }
     #[cfg(unix)]
     {
@@ -163,7 +163,7 @@ fn run_proxy(
     for (k, v) in envs {
         cmd.env(k, v);
     }
-    let out = cmd.output().expect("chạy proxy");
+    let out = crate::run_cmd(&mut cmd).expect("chạy proxy");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stdout).to_string(),
@@ -381,7 +381,7 @@ fn parent_walk_dung_tai_bien_home() {
         .env_remove("VISUP_RECURSION_DEPTH")
         .current_dir(&work)
         .arg("--version");
-    let out = cmd.output().expect("run");
+    let out = crate::run_cmd(&mut cmd).expect("run");
     let c = out.status.code().unwrap_or(-1);
     let o = String::from_utf8_lossy(&out.stdout).to_string();
     let e = String::from_utf8_lossy(&out.stderr).to_string();

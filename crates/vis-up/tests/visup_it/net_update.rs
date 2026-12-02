@@ -22,15 +22,14 @@ fn tmp(tag: &str) -> PathBuf {
 }
 
 fn run_visup(home: &Path, args: &[&str]) -> (i32, String, String) {
-    let out = Command::new(visup_bin())
-        .env("VISUP_HOME", home)
+    let mut cmd = Command::new(visup_bin());
+    cmd.env("VISUP_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
         .env_remove("VISUP_DIST_SERVER")
         .env_remove("VISUP_DIST_KEY")
-        .args(args)
-        .output()
-        .expect("chạy visup");
+        .args(args);
+    let out = crate::run_cmd(&mut cmd).expect("chạy visup");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stdout).to_string(),
@@ -387,19 +386,16 @@ fn self_uninstall_can_yes_va_self_update_from_file() {
     // self uninstall thiếu --yes
     let bin = home.join(if cfg!(windows) { "visup.exe" } else { "visup" });
     std::fs::create_dir_all(&home).unwrap();
-    std::fs::copy(visup_bin(), &bin).unwrap();
+    crate::copy_exec(&visup_bin(), &bin).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755));
     }
 
-    let out = Command::new(&bin)
-        .env("VISUP_HOME", &home)
-        .arg("self")
-        .arg("uninstall")
-        .output()
-        .unwrap();
+    let mut cmd = Command::new(&bin);
+    cmd.env("VISUP_HOME", &home).arg("self").arg("uninstall");
+    let out = crate::run_cmd(&mut cmd).unwrap();
     assert_eq!(
         out.status.code().unwrap_or(-1),
         2,
@@ -409,14 +405,13 @@ fn self_uninstall_can_yes_va_self_update_from_file() {
     // self update --from-file
     let new_bin_src = visup_bin();
     let (c, o, e) = {
-        let out = Command::new(&bin)
-            .env("VISUP_HOME", &home)
+        let mut cmd = Command::new(&bin);
+        cmd.env("VISUP_HOME", &home)
             .arg("self")
             .arg("update")
             .arg("--from-file")
-            .arg(&new_bin_src)
-            .output()
-            .unwrap();
+            .arg(&new_bin_src);
+        let out = crate::run_cmd(&mut cmd).unwrap();
         (
             out.status.code().unwrap_or(-1),
             String::from_utf8_lossy(&out.stdout).to_string(),
@@ -433,13 +428,12 @@ fn self_uninstall_can_yes_va_self_update_from_file() {
     assert!(shim.exists(), "shim phải được sync sau self update");
 
     // self uninstall --yes
-    let out = Command::new(&bin)
-        .env("VISUP_HOME", &home)
+    let mut cmd = Command::new(&bin);
+    cmd.env("VISUP_HOME", &home)
         .arg("self")
         .arg("uninstall")
-        .arg("--yes")
-        .output()
-        .unwrap();
+        .arg("--yes");
+    let out = crate::run_cmd(&mut cmd).unwrap();
     assert_eq!(
         out.status.code().unwrap_or(-1),
         0,
@@ -624,23 +618,22 @@ fn self_update_sha256_khong_khop_bi_tu_choi() {
     let home = tmp("self-sha");
     let bin = home.join(if cfg!(windows) { "visup.exe" } else { "visup" });
     std::fs::create_dir_all(&home).unwrap();
-    std::fs::copy(visup_bin(), &bin).unwrap();
+    crate::copy_exec(&visup_bin(), &bin).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755));
     }
     let src = visup_bin();
-    let out = Command::new(&bin)
-        .env("VISUP_HOME", &home)
+    let mut cmd = Command::new(&bin);
+    cmd.env("VISUP_HOME", &home)
         .arg("self")
         .arg("update")
         .arg("--from-file")
         .arg(&src)
         .arg("--sha256")
-        .arg("00".repeat(32))
-        .output()
-        .unwrap();
+        .arg("00".repeat(32));
+    let out = crate::run_cmd(&mut cmd).unwrap();
     assert_ne!(
         out.status.code().unwrap_or(-1),
         0,
@@ -779,19 +772,18 @@ fn s3_self_uninstall_don_sach_va_khong_xoa_binary_ngoai_home_bin() {
     } else {
         "visup-out"
     });
-    std::fs::copy(visup_bin(), &bin_outside).unwrap();
+    crate::copy_exec(&visup_bin(), &bin_outside).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&bin_outside, std::fs::Permissions::from_mode(0o755));
     }
-    let out = Command::new(&bin_outside)
-        .env("VISUP_HOME", &home)
+    let mut cmd = Command::new(&bin_outside);
+    cmd.env("VISUP_HOME", &home)
         .arg("self")
         .arg("uninstall")
-        .arg("--yes")
-        .output()
-        .unwrap();
+        .arg("--yes");
+    let out = crate::run_cmd(&mut cmd).unwrap();
     assert_eq!(
         out.status.code().unwrap_or(-1),
         0,
@@ -995,23 +987,22 @@ fn s3_self_update_from_file_voi_key_fail_closed_khi_tat_net_sig() {
     let home = tmp("s3-fc");
     let bin = home.join(if cfg!(windows) { "visup.exe" } else { "visup" });
     std::fs::create_dir_all(&home).unwrap();
-    std::fs::copy(visup_bin(), &bin).unwrap();
+    crate::copy_exec(&visup_bin(), &bin).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755));
     }
     let src = visup_bin();
-    let out = Command::new(&bin)
-        .env("VISUP_HOME", &home)
+    let mut cmd = Command::new(&bin);
+    cmd.env("VISUP_HOME", &home)
         .arg("self")
         .arg("update")
         .arg("--from-file")
         .arg(&src)
         .arg("--key")
-        .arg("11".repeat(32))
-        .output()
-        .unwrap();
+        .arg("11".repeat(32));
+    let out = crate::run_cmd(&mut cmd).unwrap();
     assert_ne!(
         out.status.code().unwrap_or(-1),
         0,
@@ -1035,7 +1026,7 @@ fn s3_self_update_from_file_voi_key_xac_minh_that() {
     let home = tmp("s3-sig");
     let bin = home.join(if cfg!(windows) { "visup.exe" } else { "visup" });
     std::fs::create_dir_all(&home).unwrap();
-    std::fs::copy(visup_bin(), &bin).unwrap();
+    crate::copy_exec(&visup_bin(), &bin).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -1057,8 +1048,8 @@ fn s3_self_update_from_file_voi_key_xac_minh_that() {
     let sig_path = home.join("visup.sig");
     std::fs::write(&sig_path, format!("visup-sig1\n{sig_hex}\n")).unwrap();
 
-    let out = Command::new(&bin)
-        .env("VISUP_HOME", &home)
+    let mut cmd = Command::new(&bin);
+    cmd.env("VISUP_HOME", &home)
         .arg("self")
         .arg("update")
         .arg("--from-file")
@@ -1066,9 +1057,8 @@ fn s3_self_update_from_file_voi_key_xac_minh_that() {
         .arg("--sig")
         .arg(&sig_path)
         .arg("--key")
-        .arg(&pk_hex)
-        .output()
-        .unwrap();
+        .arg(&pk_hex);
+    let out = crate::run_cmd(&mut cmd).unwrap();
     assert_eq!(
         out.status.code().unwrap_or(-1),
         0,
@@ -1162,8 +1152,8 @@ fn s4_lien_thong_vis_release_pack_dir_cai_bang_visup() {
     } else {
         target_dir.to_string_lossy().to_string()
     };
-    let out2 = Command::new("bash")
-        .arg(&vis_release)
+    let mut cmd2 = Command::new("bash");
+    cmd2.arg(&vis_release)
         .arg("--out-dir")
         .arg(home.join("out2"))
         .arg("--pack-dir")
@@ -1173,9 +1163,8 @@ fn s4_lien_thong_vis_release_pack_dir_cai_bang_visup() {
         .arg("--force")
         .env("CARGO_TARGET_DIR", &cargo_target_dir_env)
         .env("PATH", &path_env)
-        .current_dir(&repo)
-        .output()
-        .unwrap();
+        .current_dir(&repo);
+    let out2 = crate::run_cmd(&mut cmd2).unwrap();
     assert_eq!(
         out2.status.code().unwrap_or(-1),
         0,
@@ -1247,7 +1236,7 @@ fn write_fake_vis_exe(path: &Path, ver: &str) {
         let _ = std::fs::remove_file(&src);
         if !ok {
             // fallback: copy visup binary (sẽ chạy proxy; caller cần tránh vòng lặp)
-            let _ = std::fs::copy(visup_bin(), path);
+            let _ = crate::copy_exec(&visup_bin(), path);
         }
     } else {
         std::fs::write(path, format!("#!/bin/sh\necho vis {ver}\n")).unwrap();
@@ -1392,19 +1381,18 @@ fn st405c_e2e_lien_chuoi_130_140_pin_plus_component_verify() {
 
     // chuyển qua vis +1.3.0 (proxy)
     let vis_proxy = home.join(if cfg!(windows) { "vis.exe" } else { "vis" });
-    std::fs::copy(visup_bin(), &vis_proxy).unwrap();
+    crate::copy_exec(&visup_bin(), &vis_proxy).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&vis_proxy, std::fs::Permissions::from_mode(0o755));
     }
-    let out = Command::new(&vis_proxy)
-        .env("VISUP_HOME", &home)
+    let mut cmd = Command::new(&vis_proxy);
+    cmd.env("VISUP_HOME", &home)
         .current_dir(&proj)
         .arg("+1.3.0")
-        .arg("--version")
-        .output()
-        .unwrap();
+        .arg("--version");
+    let out = crate::run_cmd(&mut cmd).unwrap();
     let code = out.status.code().unwrap_or(-1);
     let stdout = String::from_utf8_lossy(&out.stdout).to_string();
     let stderr = String::from_utf8_lossy(&out.stderr).to_string();
@@ -1473,4 +1461,181 @@ fn st405c_component_remove_khong_ton_tai_bao_loi() {
     assert_ne!(c, 0, "remove component chưa cài phải lỗi");
     assert!(e.contains("chưa cài") || e.contains("component"), "{e}");
     let _ = std::fs::remove_dir_all(&home);
+}
+
+#[cfg(feature = "net-sig")]
+mod tls_test {
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::sync::{Arc, Mutex};
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    const CERT_LOCALHOST: &[u8] =
+        include_bytes!("../../../../test/fixtures/vs3_tls/localhost.cert.der");
+    const KEY_LOCALHOST: &[u8] =
+        include_bytes!("../../../../test/fixtures/vs3_tls/localhost.key.der");
+
+    fn der_to_pem(der: &[u8]) -> String {
+        const B64: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let mut b64 = String::new();
+        let mut i = 0;
+        while i + 3 <= der.len() {
+            let n = ((der[i] as u32) << 16) | ((der[i + 1] as u32) << 8) | (der[i + 2] as u32);
+            b64.push(B64[((n >> 18) & 63) as usize] as char);
+            b64.push(B64[((n >> 12) & 63) as usize] as char);
+            b64.push(B64[((n >> 6) & 63) as usize] as char);
+            b64.push(B64[(n & 63) as usize] as char);
+            i += 3;
+        }
+        let rem = der.len() - i;
+        if rem == 1 {
+            let n = (der[i] as u32) << 16;
+            b64.push(B64[((n >> 18) & 63) as usize] as char);
+            b64.push(B64[((n >> 12) & 63) as usize] as char);
+            b64.push('=');
+            b64.push('=');
+        } else if rem == 2 {
+            let n = ((der[i] as u32) << 16) | ((der[i + 1] as u32) << 8);
+            b64.push(B64[((n >> 18) & 63) as usize] as char);
+            b64.push(B64[((n >> 12) & 63) as usize] as char);
+            b64.push(B64[((n >> 6) & 63) as usize] as char);
+            b64.push('=');
+        }
+        let mut out = String::from("-----BEGIN CERTIFICATE-----\n");
+        for (idx, ch) in b64.chars().enumerate() {
+            out.push(ch);
+            if (idx + 1).is_multiple_of(64) {
+                out.push('\n');
+            }
+        }
+        if !b64.is_empty() && !b64.len().is_multiple_of(64) {
+            out.push('\n');
+        }
+        out.push_str("-----END CERTIFICATE-----\n");
+        out
+    }
+
+    fn tls_server_n(response: Vec<u8>, n: usize) -> (String, std::thread::JoinHandle<()>) {
+        let cert = rustls::pki_types::CertificateDer::from(CERT_LOCALHOST.to_vec());
+        let key = rustls::pki_types::PrivateKeyDer::Pkcs8(
+            rustls::pki_types::PrivatePkcs8KeyDer::from(KEY_LOCALHOST.to_vec()),
+        );
+        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let cfg = Arc::new(
+            rustls::ServerConfig::builder_with_provider(provider)
+                .with_safe_default_protocol_versions()
+                .expect("tls versions")
+                .with_no_client_auth()
+                .with_single_cert(vec![cert], key)
+                .expect("cert"),
+        );
+        let l = TcpListener::bind("127.0.0.1:0").expect("bind");
+        let addr = l.local_addr().unwrap().to_string();
+        let h = std::thread::spawn(move || {
+            for _ in 0..n {
+                let Ok((tcp, _)) = l.accept() else {
+                    break;
+                };
+                let _ = tcp.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                let cfg2 = Arc::clone(&cfg);
+                let resp2 = response.clone();
+                // handle inline; handshake may fail if client rejects CA
+                let conn = match rustls::ServerConnection::new(cfg2) {
+                    Ok(c) => c,
+                    Err(_) => continue,
+                };
+                let mut tls = rustls::StreamOwned::new(conn, tcp);
+                let mut req = [0u8; 4096];
+                let _ = tls.read(&mut req);
+                let _ = tls.write_all(&resp2);
+                tls.conn.send_close_notify();
+                let _ = tls.flush();
+            }
+        });
+        (addr, h)
+    }
+
+    #[test]
+    fn https_tls_that_voi_ca_tin_cay_va_tu_choi_ca_la() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let body = b"{\"version\":\"1.4.0\",\"channel\":\"stable\"}";
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            body.len(),
+            std::str::from_utf8(body).unwrap()
+        )
+        .into_bytes();
+        let (addr, h) = tls_server_n(resp, 2);
+        let url = format!("https://{addr}/channel-stable.json");
+
+        // Không đặt VISUP_CA_CERT => bị từ chối TLS
+        std::env::remove_var("VISUP_CA_CERT");
+        let err = vis_up::net::get(&url).expect_err("phải từ chối TLS khi không tin CA");
+        let em = err.to_ascii_lowercase();
+        assert!(
+            em.contains("tls") || em.contains("certificate") || em.contains("unknownissuer"),
+            "lỗi phải liên quan TLS/cert: {err}"
+        );
+
+        // Đặt VISUP_CA_CERT tới CA PEM tin cậy => thành công
+        let ca_pem = der_to_pem(CERT_LOCALHOST);
+        let ca_path = std::env::temp_dir().join(format!(
+            "visup-ca-{}-{}.pem",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::write(&ca_path, ca_pem.as_bytes()).unwrap();
+        std::env::set_var("VISUP_CA_CERT", &ca_path);
+        let r = vis_up::net::get(&url).expect("phải thành công khi tin CA");
+        std::env::remove_var("VISUP_CA_CERT");
+        let _ = std::fs::remove_file(&ca_path);
+        h.join().unwrap();
+        assert_eq!(r.status, 200);
+        // vis_up::net::parse_json
+        let j = vis_up::net::parse_json(std::str::from_utf8(&r.body).unwrap()).expect("parse");
+        let ver = j
+            .as_obj()
+            .and_then(|o| o.get("version"))
+            .and_then(|v| v.as_str())
+            .unwrap();
+        assert_eq!(ver, "1.4.0");
+        let ch = j
+            .as_obj()
+            .and_then(|o| o.get("channel"))
+            .and_then(|v| v.as_str())
+            .unwrap();
+        assert_eq!(ch, "stable");
+    }
+
+    #[test]
+    fn https_redirect_ha_cap_sang_http_bi_chan_tren_tls_that() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let resp = b"HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:1/evil\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec();
+        let (addr, h) = tls_server_n(resp, 1);
+        let url = format!("https://{addr}/redirect");
+
+        let ca_pem = der_to_pem(CERT_LOCALHOST);
+        let ca_path = std::env::temp_dir().join(format!(
+            "visup-ca-redir-{}-{}.pem",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::write(&ca_path, ca_pem.as_bytes()).unwrap();
+        std::env::set_var("VISUP_CA_CERT", &ca_path);
+        let err = vis_up::net::get(&url).expect_err("redirect hạ cấp phải bị chặn");
+        std::env::remove_var("VISUP_CA_CERT");
+        let _ = std::fs::remove_file(&ca_path);
+        h.join().unwrap();
+        assert!(
+            err.contains("hạ cấp") || err.contains("https -> http") || err.contains("https->http"),
+            "lỗi phải nêu hạ cấp: {err}"
+        );
+    }
 }
