@@ -90,6 +90,26 @@ if node:
     r = subprocess.run([node, "--check", ext], capture_output=True, text=True)
     if r.returncode != 0:
         fail(f"node --check extension.js lỗi: {r.stderr.strip()}")
+    # ST-405b: smoke resolveVisCommand (3 nhánh)
+    smoke = r"""
+const fs=require('fs'); const os=require('os'); const path=require('path');
+const m=require(process.argv[1]);
+// nhánh 1: configuredPath tường minh
+if(m.resolveVisCommand('/usr/bin/vis-custom', {}, '/home/u', ()=>false)!=='/usr/bin/vis-custom') process.exit(2);
+// nhánh 2: shim VISUP_HOME/bin/vis tồn tại
+const td=fs.mkdtempSync(path.join(os.tmpdir(),'visup-smoke-'));
+const bin=path.join(td,'bin'); fs.mkdirSync(bin,{recursive:true});
+const shim=path.join(bin, process.platform==='win32'?'vis.exe':'vis');
+fs.writeFileSync(shim,'x');
+const got=m.resolveVisCommand('vis', {VISUP_HOME: td}, '/home/u', fs.existsSync);
+if(got!==shim) { console.error(got); process.exit(3); }
+// nhánh 3: fallback
+if(m.resolveVisCommand('vis', {VISUP_HOME: path.join(td,'nope')}, '/home/u', ()=>false)!=='vis') process.exit(4);
+process.exit(0);
+"""
+    r2 = subprocess.run([node, "-e", smoke, ext], capture_output=True, text=True)
+    if r2.returncode != 0:
+        fail(f"smoke resolveVisCommand lỗi: {r2.stdout.strip()} {r2.stderr.strip()}")
 
 # exact 3 .license files
 required_lics = [

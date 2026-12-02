@@ -1,23 +1,64 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// **ST-305**: extension mỏng — chỉ khởi động `vis lsp --stdio` và nối JSON-RPC.
-// Không build/publish trong repo; cần `npm install` trong editors/vscode để có
-// `vscode-languageclient`.
-const { workspace } = require('vscode');
-const { LanguageClient, TransportKind } = require('vscode-languageclient/node');
+// **ST-305/ST-405b**: extension mỏng — khởi động `vis lsp --stdio`.
+// Ưu tiên shim visup theo workspace (ADR-011 Pha 3) khi người dùng chưa đặt serverPath tường minh.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+let vscode;
+let LanguageClient;
+let TransportKind;
+try {
+  vscode = require('vscode');
+  ({ LanguageClient, TransportKind } = require('vscode-languageclient/node'));
+} catch (_) {
+  // Cho phép node --check / smoke test resolveVisCommand ngoài VS Code.
+}
 
 let client;
 
+function resolveVisCommand(configuredPath, env, homeDir, existsSyncFn) {
+  const cfg = typeof configuredPath === 'string' ? configuredPath.trim() : '';
+  if (cfg && cfg !== 'vis') {
+    return cfg;
+  }
+  const visupHome =
+    (env && env.VISUP_HOME) || path.join(homeDir || os.homedir(), '.visup');
+  const shim = path.join(
+    visupHome,
+    'bin',
+    process.platform === 'win32' ? 'vis.exe' : 'vis',
+  );
+  const exists = existsSyncFn || fs.existsSync;
+  if (exists(shim)) {
+    return shim;
+  }
+  return 'vis';
+}
+
 function activate(context) {
-  const command = workspace.getConfiguration('viscript').get('serverPath') || 'vis';
+  const workspace = vscode.workspace;
+  const configured = workspace.getConfiguration('viscript').get('serverPath');
+  const command = resolveVisCommand(configured, process.env, os.homedir(), fs.existsSync);
+  const workspaceFolder =
+    workspace.workspaceFolders && workspace.workspaceFolders.length > 0
+      ? workspace.workspaceFolders[0]
+      : undefined;
   const serverOptions = {
     command,
     args: ['lsp', '--stdio'],
     transport: TransportKind.stdio,
+    options: workspaceFolder ? { cwd: workspaceFolder.uri.fsPath } : undefined,
   };
   const clientOptions = {
     documentSelector: [{ scheme: 'file', language: 'viscript' }],
   };
-  client = new LanguageClient('viscript', 'ViScript Language Server', serverOptions, clientOptions);
+  client = new LanguageClient(
+    'viscript',
+    'ViScript Language Server',
+    serverOptions,
+    clientOptions,
+  );
   context.subscriptions.push(client.start());
 }
 
@@ -25,4 +66,4 @@ function deactivate() {
   return client ? client.stop() : undefined;
 }
 
-module.exports = { activate, deactivate };
+module.exports = { activate, deactivate, resolveVisCommand };
