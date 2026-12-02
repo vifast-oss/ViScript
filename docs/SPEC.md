@@ -975,6 +975,20 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 - `vis version [--json]`: `vis <version>` hoặc `{"name":"vis","version":"<version>"}`.
 - `vis explain`: xem §7.1.
 
+### 9.11 `visup` — Trình quản lý đa phiên bản (`v1.4.0`, `ADR-011`)
+
+- Binary đồng hành `visup` (`crates/vis-up`, Tầng 4 DAG, `#![forbid(unsafe_code)]`) quản lý nhiều
+  phiên bản `vis` trong `$VISUP_HOME` (mặc định `~/.visup` / `%USERPROFILE%\.visup`) và cung cấp
+  shim multi-call `bin/vis(.exe)` phân giải 5 bậc (`+<spec>` > `VIS_TOOLCHAIN` > `override` >
+  `vis-toolchain.toml`/`.vis-version` parent-walk có biên kiểu `#31` > `default`).
+- Lệnh chính: `toolchain install|uninstall|list` (`--from-dir`/`--from-archive`), `default`,
+  `override set|unset|list`, `show`, `which vis`, `run`, `verify`, `update`, `self update|uninstall`,
+  `cache clean`, `component list|add|remove` (`wasm-runtime`, `vscode-ext`), `shim sync`.
+- Hỗ trợ xác thực SHA-256 + Ed25519 đa khoá (`visup-sig1`) và HTTPS (`rustls` + `webpki-roots`)
+  dưới feature `net-sig` (**fail-closed** khi tắt `net-sig`), cùng `install.sh`/`install.ps1` và
+  tích hợp VS Code (`resolveVisCommand` ưu tiên shim `visup` theo workspace). Chi tiết tại
+  [`docs/VISUP.md`](VISUP.md).
+
 ---
 
 ## 10. ABI plugin
@@ -1095,10 +1109,10 @@ Mục này **không** mô tả tính năng như đã có. Đây là các khoản
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Nếu cần dùng, phải kiểm lại mã/test
 tại HEAD và mở quyết định mới (VD-08).
 
-### 12.1 Ranh giới `v1.0` / `v1.1+` / `v1.2+` / `v1.3+`
+### 12.1 Ranh giới `v1.0` / `v1.1+` / `v1.2+` / `v1.3+` / `v1.4+`
 
 Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5, `VD-434` (Q4),
-`VD-452`, `VD-461` và `VD-465`, đã **hoãn chính thức sang `v2.0.0` (VS4)**: **9 mục VS3** còn lại
+`VD-452`, `VD-461`, `VD-465` và `VD-468`, đã **hoãn chính thức sang `v2.0.0` (VS4)**: **9 mục VS3** còn lại
 trong `agent/SO-NO.md` (`#33` đổi mặc định toàn cục, `#71`, `#72`, `#109a`, `#113`, `#115`, `#116`,
 `#143`, `#155` — sau khi `v1.1.0` đóng `#119` ở `ST-392c`/`VD-452` và `v1.2.0` đóng 6 mục `#43`,
 `#83`, `#114`, `#118`, `#120`, `#127` ở `ST-395a..398b`/`VD-461`), `ref[T]`/`weak[T]`, `dyn Trait`,
@@ -1121,6 +1135,11 @@ Các mốc additive đã hoàn tất theo lộ trình:
   --normalize-space` opt-in & `vis doc` thư mục/`--public-only`/trích `cmd` theo CST `Suite`),
   `ADR-010` (`vis check --v2-compat`, dogfooding đa module `v13_e2e`, `bin/vis-vscode-pack` `.vsix`
   ngoại tuyến tái lập SHA-256, `docs/MIGRATION-v1-to-v13.md`).
+- **`v1.4.0`** (`VD-465`–`VD-468`, hoàn tất trên `track/v1.4`): `ADR-011` **`visup`** — trình quản
+  lý đa phiên bản kiểu `rustup` (`crates/vis-up` Tầng 4 DAG `24 crate / 5 tầng`, `#![forbid(unsafe_code)]`,
+  0 crate ngoài mới, `R8 = 40/40`), multi-call proxy 5 bậc, `vis-toolchain.toml`/`.vis-version`,
+  archive `.tar.gz`/`.zip` tái lập + Ed25519 `visup-sig1` + HTTPS `net-sig` fail-closed,
+  `install.sh`/`install.ps1`, tích hợp VS Code `resolveVisCommand`, `components` & `docs/VISUP.md`.
 
 ---
 

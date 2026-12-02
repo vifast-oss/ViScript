@@ -74,7 +74,7 @@ Nếu không xác định được, `visup` báo lỗi rõ và gợi ý lệnh c
 [toolchain]
 channel = "stable"
 # hoặc
-# version = "1.4.0"
+# channel = "1.4.0"
 ```
 
 `.vis-version`:
