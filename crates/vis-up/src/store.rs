@@ -54,20 +54,33 @@ pub fn install_from_dir(
     // Xác thực SHA256SUMS nếu có
     let src_sums = src_dir.join("SHA256SUMS");
     let vis_sha256 = if src_sums.is_file() {
-        sha::verify_dir_sums(src_dir)?;
+        let da_xac_thuc = sha::verify_dir_sums(src_dir)?;
+        let rel = src_vis
+            .strip_prefix(src_dir)
+            .unwrap_or(&src_vis)
+            .to_string_lossy()
+            .replace('\\', "/");
+        let rel_root = vis_name.clone();
+        let rel_bin = format!("bin/{vis_name}");
+        let co_vis = da_xac_thuc
+            .iter()
+            .any(|n| n == &rel || n == &rel_root || n == &rel_bin);
+        if !co_vis {
+            return Err(format!(
+                "visup: SHA256SUMS trong `{}` không phủ binary vis `{rel}`",
+                src_dir.display()
+            ));
+        }
         sha::sha256_file(&src_vis)?
     } else {
         sha::sha256_file(&src_vis)?
     };
 
     let dst_dir = home::duong_dan_toolchain(home, spec, target)?;
-    if dst_dir.exists() {
-        if !force {
-            return Err(format!(
-                "visup: toolchain `{spec}` ({target}) đã tồn tại; dùng --force để cài lại"
-            ));
-        }
-        remove_dir_safe(&dst_dir)?;
+    if dst_dir.exists() && !force {
+        return Err(format!(
+            "visup: toolchain `{spec}` ({target}) đã tồn tại; dùng --force để cài lại"
+        ));
     }
 
     let tmp_root = home.join("tmp");
@@ -235,22 +248,60 @@ fn remove_dir_safe(p: &Path) -> Result<(), String> {
 }
 
 fn atomic_dir_swap(stage: &Path, dst: &Path) -> Result<(), String> {
-    if dst.exists() {
-        remove_dir_safe(dst)?;
+    // A1 (ST-403d): không xoá dst trước khi stage sẵn sàng; backup + rollback.
+    let backup = dst.with_file_name(format!(
+        "{}.old.{}",
+        dst.file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("toolchain"),
+        std::process::id()
+    ));
+    let had_dst = dst.exists();
+    if had_dst {
+        if backup.exists() {
+            let _ = std::fs::remove_dir_all(&backup);
+        }
+        std::fs::rename(dst, &backup).map_err(|e| {
+            format!(
+                "visup: không di chuyển backup `{}` -> `{}`: {e}",
+                dst.display(),
+                backup.display()
+            )
+        })?;
     }
-    match std::fs::rename(stage, dst) {
-        Ok(()) => Ok(()),
+
+    let rename_result = std::fs::rename(stage, dst);
+    match rename_result {
+        Ok(()) => {
+            if had_dst {
+                let _ = std::fs::remove_dir_all(&backup);
+            }
+            Ok(())
+        }
         Err(e) => {
             // fallback copy tree
-            copy_dir_recursive(stage, dst).map_err(|e2| {
-                format!(
-                    "visup: không đổi tên `{}` -> `{}`: {e}; copy fallback: {e2}",
-                    stage.display(),
-                    dst.display()
-                )
-            })?;
-            let _ = std::fs::remove_dir_all(stage);
-            Ok(())
+            let copy_result = copy_dir_recursive(stage, dst);
+            match copy_result {
+                Ok(()) => {
+                    let _ = std::fs::remove_dir_all(stage);
+                    if had_dst {
+                        let _ = std::fs::remove_dir_all(&backup);
+                    }
+                    Ok(())
+                }
+                Err(e2) => {
+                    // rollback
+                    let _ = std::fs::remove_dir_all(dst);
+                    if had_dst {
+                        let _ = std::fs::rename(&backup, dst);
+                    }
+                    Err(format!(
+                        "visup: không đổi tên `{}` -> `{}`: {e}; copy fallback: {e2}",
+                        stage.display(),
+                        dst.display()
+                    ))
+                }
+            }
         }
     }
 }

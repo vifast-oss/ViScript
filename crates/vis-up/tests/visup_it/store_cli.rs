@@ -313,3 +313,100 @@ fn shim_sync_va_version_help() {
     );
     let _ = std::fs::remove_dir_all(&home);
 }
+
+#[test]
+fn a1_force_install_nguon_hong_giu_nguyen_toolchain_cu() {
+    let home = tmp("a1-rollback");
+    let src = home.join("src-1.3.0");
+    write_fake_release(&src, "1.3.0");
+    let (c, _o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.3.0",
+            "--from-dir",
+            src.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "install: {e}");
+
+    // Nguồn hỏng: không có binary vis
+    let bad = home.join("src-bad");
+    std::fs::create_dir_all(&bad).unwrap();
+    std::fs::write(bad.join("LICENSE-APACHE"), "a\n").unwrap();
+    let (c, _o, _e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.3.0",
+            "--from-dir",
+            bad.to_str().unwrap(),
+            "--force",
+        ],
+    );
+    assert_ne!(c, 0, "nguồn hỏng phải thất bại");
+
+    // Toolchain cũ phải còn nguyên và verify pass
+    let (c, o, e) = run_visup(&home, &["verify", "1.3.0"]);
+    assert_eq!(c, 0, "toolchain cũ phải còn nguyên sau rollback: {e}\n{o}");
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn a3_sha256sums_chan_colon_va_phai_phu_vis_binary() {
+    let home = tmp("a3-sha");
+    let src = home.join("src-1.3.0");
+    write_fake_release(&src, "1.3.0");
+    let vis_name = if cfg!(windows) { "vis.exe" } else { "vis" };
+
+    // SHA256SUMS có tên tệp chứa ':' => bị chặn
+    let bad = home.join("src-colon");
+    std::fs::create_dir_all(&bad).unwrap();
+    std::fs::copy(src.join(vis_name), bad.join(vis_name)).unwrap();
+    std::fs::write(bad.join("SHA256SUMS"), "0".repeat(64) + "  C:foo\n").unwrap();
+    let (c, _o, _e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "9.9.9",
+            "--from-dir",
+            bad.to_str().unwrap(),
+        ],
+    );
+    assert_ne!(c, 0, "SHA256SUMS chứa ':' phải bị từ chối");
+
+    // SHA256SUMS hợp lệ nhưng không phủ vis binary => từ chối
+    let bad2 = home.join("src-nocover");
+    std::fs::create_dir_all(&bad2).unwrap();
+    std::fs::copy(src.join(vis_name), bad2.join(vis_name)).unwrap();
+    std::fs::write(bad2.join("LICENSE-MIT"), "mit\n").unwrap();
+    let h = {
+        use sha2::{Digest, Sha256};
+        let b = std::fs::read(bad2.join("LICENSE-MIT")).unwrap();
+        let mut hasher = Sha256::new();
+        hasher.update(&b);
+        let d = hasher.finalize();
+        let mut s = String::new();
+        for x in d {
+            use std::fmt::Write;
+            let _ = write!(s, "{x:02x}");
+        }
+        s
+    };
+    std::fs::write(bad2.join("SHA256SUMS"), format!("{h}  LICENSE-MIT\n")).unwrap();
+    let (c, _o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "9.9.8",
+            "--from-dir",
+            bad2.to_str().unwrap(),
+        ],
+    );
+    assert_ne!(c, 0, "SHA256SUMS không phủ vis phải bị từ chối: {e}");
+    let _ = std::fs::remove_dir_all(&home);
+}

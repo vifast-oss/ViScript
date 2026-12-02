@@ -90,8 +90,7 @@ pub fn giai_quyet_khong_plus(home: &Path, cwd: &Path) -> Result<KetQuaChon, Stri
 }
 
 fn ket_qua_tu_spec(home: &Path, spec: String, nguon: NguonChon) -> Result<KetQuaChon, String> {
-    home::kiem_spec(&spec)?;
-    let resolved = giai_kenh(home, &spec);
+    let resolved = giai_kenh(home, &spec)?;
     let target = home::host_target();
     let thu_muc = home::duong_dan_toolchain(home, &resolved, target)?;
     let vis_bin = thu_muc.join("bin").join(home::vis_bin_name());
@@ -103,15 +102,19 @@ fn ket_qua_tu_spec(home: &Path, spec: String, nguon: NguonChon) -> Result<KetQua
     })
 }
 
-fn giai_kenh(home: &Path, spec: &str) -> String {
+/// Giải kênh toolchain: nếu `<home>/channels/<spec>` tồn tại, trả về nội dung đã trim.
+/// Có kiểm tra `kiem_spec` và trả về lỗi rõ ràng.
+pub fn giai_kenh(home: &Path, spec: &str) -> Result<String, String> {
+    home::kiem_spec(spec)?;
     let p = home.join("channels").join(spec);
     if let Ok(s) = std::fs::read_to_string(&p) {
-        let t = s.trim();
+        let t = cat_comment_ngoai_ngoac(s.trim()).trim();
         if !t.is_empty() {
-            return t.to_string();
+            home::kiem_spec(t)?;
+            return Ok(t.to_string());
         }
     }
-    spec.to_string()
+    Ok(spec.to_string())
 }
 
 fn canon(p: &Path) -> PathBuf {
@@ -199,11 +202,31 @@ pub fn tim_tep_ghim(cwd: &Path) -> Option<(String, PathBuf, bool)> {
     None
 }
 
+fn cat_comment_ngoai_ngoac(line: &str) -> &str {
+    let mut in_double = false;
+    let mut in_single = false;
+    let mut escape = false;
+    for (i, ch) in line.char_indices() {
+        if escape {
+            escape = false;
+            continue;
+        }
+        match ch {
+            '\\' if in_double => escape = true,
+            '"' if !in_single => in_double = !in_double,
+            '\'' if !in_double => in_single = !in_single,
+            '#' if !in_double && !in_single => return &line[..i],
+            _ => {}
+        }
+    }
+    line
+}
+
 fn doc_channel_toml(path: &Path) -> Option<String> {
     let s = std::fs::read_to_string(path).ok()?;
     let mut in_toolchain = false;
     for raw in s.lines() {
-        let line = raw.trim();
+        let line = cat_comment_ngoai_ngoac(raw).trim();
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
@@ -218,7 +241,8 @@ fn doc_channel_toml(path: &Path) -> Option<String> {
         if in_toolchain {
             if let Some((k, v)) = line.split_once('=') {
                 if k.trim() == "channel" {
-                    let val = v.trim().trim_matches('"').trim_matches('\'').trim();
+                    let v = cat_comment_ngoai_ngoac(v).trim();
+                    let val = v.trim_matches('"').trim_matches('\'').trim();
                     if !val.is_empty() {
                         return Some(val.to_string());
                     }
@@ -232,7 +256,7 @@ fn doc_channel_toml(path: &Path) -> Option<String> {
 fn doc_version_file(path: &Path) -> Option<String> {
     let s = std::fs::read_to_string(path).ok()?;
     for raw in s.lines() {
-        let line = raw.trim();
+        let line = cat_comment_ngoai_ngoac(raw).trim();
         if line.is_empty() || line.starts_with('#') {
             continue;
         }

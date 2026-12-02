@@ -295,13 +295,16 @@ fn cmd_default(args: &[String]) -> ExitCode {
             }
         }
     } else if args.len() == 1 {
-        let spec = &args[0];
-        if let Err(e) = home::kiem_spec(spec) {
-            eprintln!("{e}");
-            return ExitCode::from(2);
-        }
+        let spec_raw = &args[0];
+        let spec = match resolve::giai_kenh(&home, spec_raw) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("{e}");
+                return ExitCode::from(2);
+            }
+        };
         let target = home::host_target();
-        let dir = match home::duong_dan_toolchain(&home, spec, target) {
+        let dir = match home::duong_dan_toolchain(&home, &spec, target) {
             Ok(d) => d,
             Err(e) => {
                 eprintln!("{e}");
@@ -563,21 +566,23 @@ fn cmd_run(args: &[String]) -> ExitCode {
         eprintln!("visup: dùng `visup run <spec> [--] <args...>`");
         return ExitCode::from(2);
     }
-    let spec = &args[0];
-    if let Err(e) = home::kiem_spec(spec) {
-        eprintln!("{e}");
-        return ExitCode::from(2);
-    }
-    let mut fwd: Vec<String> = args[1..].to_vec();
-    if fwd.first().map(|s| s.as_str()) == Some("--") {
-        fwd.remove(0);
-    }
     let home = match lay_home() {
         Ok(h) => h,
         Err(c) => return c,
     };
+    let spec = match resolve::giai_kenh(&home, &args[0]) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(2);
+        }
+    };
+    let mut fwd: Vec<String> = args[1..].to_vec();
+    if fwd.first().map(|s| s.as_str()) == Some("--") {
+        fwd.remove(0);
+    }
     let target = home::host_target();
-    let vis_bin = match home::vis_trong_toolchain(&home, spec, target) {
+    let vis_bin = match home::vis_trong_toolchain(&home, &spec, target) {
         Ok(p) => p,
         Err(e) => {
             eprintln!("{e}");
@@ -625,8 +630,14 @@ fn cmd_verify(args: &[String]) -> ExitCode {
             }
         }
     } else if args.len() == 1 {
-        let spec = &args[0];
-        match store::verify_installed(&home, spec) {
+        let spec = match resolve::giai_kenh(&home, &args[0]) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("{e}");
+                return ExitCode::from(2);
+            }
+        };
+        match store::verify_installed(&home, &spec) {
             Ok(files) => {
                 println!("ok - {spec} ({} tệp)", files.len());
                 ExitCode::SUCCESS

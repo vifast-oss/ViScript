@@ -63,6 +63,7 @@ pub fn parse_sha256sums(content: &str) -> Result<Vec<(String, String)>, String> 
         if name.is_empty()
             || name.contains('\\')
             || name.contains("..")
+            || name.contains(':')
             || name.starts_with('/')
             || name == "."
         {

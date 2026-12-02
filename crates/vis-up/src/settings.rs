@@ -171,6 +171,10 @@ fn parse_settings(content: &str) -> Result<Settings, String> {
 }
 
 fn atomic_rename(tmp: &Path, dst: &Path) -> Result<(), String> {
+    // A2 (ST-403d): thử rename trước (Unix nguyên tử, không tạo cửa sổ mất tệp).
+    if std::fs::rename(tmp, dst).is_ok() {
+        return Ok(());
+    }
     // Windows: rename có thể thất bại nếu đích tồn tại.
     if dst.exists() {
         let _ = std::fs::remove_file(dst);

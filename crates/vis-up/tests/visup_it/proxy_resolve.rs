@@ -480,3 +480,101 @@ fn visup_run_ephemeral_khong_doi_default() {
 
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn a4_inline_comment_trong_toolchain_toml_va_version_file() {
+    let root = tmp("a4-comment");
+    let home = root.join("home");
+    let b130 = root.join("build-130");
+    let b140 = root.join("build-140");
+    std::fs::create_dir_all(&b130).unwrap();
+    std::fs::create_dir_all(&b140).unwrap();
+    let stub130 = compile_vis_stub(&b130, "1.3.0");
+    let stub140 = compile_vis_stub(&b140, "1.4.0");
+    install_stub_toolchain(&home, "1.3.0", &stub130);
+    install_stub_toolchain(&home, "1.4.0", &stub140);
+    write_settings(&home, Some("1.4.0"), &[]);
+
+    let proj = root.join("proj");
+    let sub = proj.join("sub");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(
+        proj.join("vis-toolchain.toml"),
+        "[toolchain]\nchannel = \"1.3.0\" # ghi chú\n",
+    )
+    .unwrap();
+
+    let shim_dir = root.join("bin");
+    std::fs::create_dir_all(&shim_dir).unwrap();
+    let shim = make_proxy_shim(&shim_dir);
+    let (c, o, e) = run_proxy(&shim, &home, &sub, &["--version"], &[]);
+    assert_eq!(c, 0, "toml comment: {e}\n{o}");
+    assert!(o.contains("vis-stub 1.3.0"), "phải bỏ comment toml: {o}");
+
+    std::fs::remove_file(proj.join("vis-toolchain.toml")).unwrap();
+    std::fs::write(proj.join(".vis-version"), "1.3.0 # ghi chú\n").unwrap();
+    let (c, o, e) = run_proxy(&shim, &home, &sub, &["--version"], &[]);
+    assert_eq!(c, 0, "version comment: {e}\n{o}");
+    assert!(
+        o.contains("vis-stub 1.3.0"),
+        "phải bỏ comment .vis-version: {o}"
+    );
+
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a5_visup_run_chong_de_quy() {
+    let root = tmp("a5-run-recur");
+    let home = root.join("home");
+    let b130 = root.join("build-130");
+    std::fs::create_dir_all(&b130).unwrap();
+    let stub130 = compile_vis_stub(&b130, "1.3.0");
+    install_stub_toolchain(&home, "1.3.0", &stub130);
+    write_settings(&home, Some("1.3.0"), &[]);
+    let cwd = root.join("cwd");
+    std::fs::create_dir_all(&cwd).unwrap();
+
+    let (c, _o, e) = run_visup(
+        &home,
+        &cwd,
+        &["run", "1.3.0", "--", "--version"],
+        &[("VISUP_RECURSION_DEPTH", "8")],
+    );
+    assert_eq!(c, 2, "run depth 8 phải thoát 2: {e}");
+    assert!(
+        e.contains("đệ quy") || e.contains("VISUP_RECURSION_DEPTH"),
+        "thông báo rõ: {e}"
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a6_giai_kenh_thong_nhat_cho_default_run_verify() {
+    let root = tmp("a6-channel");
+    let home = root.join("home");
+    let b130 = root.join("build-130");
+    std::fs::create_dir_all(&b130).unwrap();
+    let stub130 = compile_vis_stub(&b130, "1.3.0");
+    install_stub_toolchain(&home, "1.3.0", &stub130);
+    std::fs::create_dir_all(home.join("channels")).unwrap();
+    std::fs::write(home.join("channels").join("stable"), "1.3.0\n").unwrap();
+    let cwd = root.join("cwd");
+    std::fs::create_dir_all(&cwd).unwrap();
+
+    let (c, _o, e) = run_visup(&home, &cwd, &["default", "stable"], &[]);
+    assert_eq!(c, 0, "default stable: {e}");
+    let (c, o, _e) = run_visup(&home, &cwd, &["default"], &[]);
+    assert_eq!(c, 0);
+    assert_eq!(o.trim(), "1.3.0", "default phải giải kênh: {o}");
+
+    let (c, o, e) = run_visup(&home, &cwd, &["run", "stable", "--", "--version"], &[]);
+    assert_eq!(c, 0, "run stable: {e}\n{o}");
+    assert!(o.contains("vis-stub 1.3.0"), "run qua kênh: {o}");
+
+    let (c, o, e) = run_visup(&home, &cwd, &["verify", "stable"], &[]);
+    assert_eq!(c, 0, "verify stable: {e}\n{o}");
+    assert!(o.contains("ok - 1.3.0"), "verify qua kênh: {o}");
+
+    let _ = std::fs::remove_dir_all(&root);
+}
