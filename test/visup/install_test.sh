@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# test/visup/install_test.sh — kiểm thử ngoại tuyến install.sh/install.ps1 (ST-405a).
+# test/visup/install_test.sh — kiểm thử ngoại tuyến + mock HTTP install.sh/install.ps1 (ST-405a/ST-406a).
 
 set -u
 
@@ -8,7 +8,8 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 INSTALL_SH="$ROOT/install.sh"
 INSTALL_PS1="$ROOT/install.ps1"
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+MOCK_PID=""
+trap 'if [ -n "$MOCK_PID" ]; then kill "$MOCK_PID" >/dev/null 2>&1 || true; wait "$MOCK_PID" >/dev/null 2>&1 || true; fi; rm -rf "$TMP"' EXIT
 fail=0
 check() {
   if [ "$1" -eq 0 ]; then printf 'ok - %s\n' "$2"; else printf 'not ok - %s\n' "$2"; fail=$((fail + 1)); fi
@@ -28,8 +29,8 @@ printf '%s' "$out" | grep -q "target="; check $? "dry-run in target"
 printf '%s' "$out" | grep -q "home="; check $? "dry-run in home"
 printf '%s' "$out" | grep -q "source="; check $? "dry-run in source"
 printf '%s' "$out" | grep -q "modify_path="; check $? "dry-run in modify_path"
+printf '%s' "$out" | grep -q "url="; check $? "dry-run in url"
 
-# 3) cài ngoại tuyến từ --from-dir với visup vừa build
 # build visup
 if command -v cargo >/dev/null 2>&1; then
   (cd "$ROOT" && cargo build -p vis-up --quiet) >/dev/null 2>&1
@@ -38,7 +39,7 @@ else
 fi
 
 VISUP_BIN="$ROOT/target/debug/visup"
-if [ -x "$VISUP_BIN" ]; then
+if [ -x "$VISUP_BIN" ] || [ -f "$VISUP_BIN" ]; then
   SRC_DIR="$TMP/from"
   HOME_DIR="$TMP/home"
   mkdir -p "$SRC_DIR"
@@ -53,10 +54,7 @@ if [ -x "$VISUP_BIN" ]; then
     printf 'not ok - không có sha256sum/shasum\n'; fail=$((fail+1))
   fi
 
-  # đảm bảo không đụng $HOME thật: chạy với HOME tạm
-  REAL_HOME_SNAP="$TMP/real-home-snap"
-  ls -la "$HOME" > "$REAL_HOME_SNAP" 2>/dev/null || true
-
+  # 3) cài ngoại tuyến từ --from-dir với visup vừa build
   out="$(HOME="$TMP/fakehome" sh "$INSTALL_SH" --from-dir "$SRC_DIR" --home "$HOME_DIR" --no-modify-path 2>&1)"
   rc=$?
   [ "$rc" -eq 0 ]; check $? "install.sh --from-dir offline exit 0 (thật: $rc; $out)"
@@ -76,7 +74,6 @@ if [ -x "$VISUP_BIN" ]; then
   cp "$VISUP_BIN" "$BAD_SRC/visup"
   chmod 755 "$BAD_SRC/visup"
   cp "$SRC_DIR/SHA256SUMS" "$BAD_SRC/SHA256SUMS"
-  # sửa 1 byte trong hash
   python3 -c "
 p='$BAD_SRC/SHA256SUMS'
 b=bytearray(open(p,'rb').read())
@@ -91,18 +88,155 @@ open(p,'wb').write(b)
   [ "$rc" -ne 0 ]; check $? "SHA256SUMS tamper 1 byte bị từ chối (thật: $rc)"
   [ ! -x "$BAD_HOME/bin/visup" ]; check $? "tamper không cài visup"
 
-  # 5) không đụng $HOME thật (không tạo ~/.visup)
+  # 5) không đụng $HOME thật (sentinel)
   [ ! -e "$HOME/.visup-installed-by-test" ]; check $? "không đụng $HOME thật (sentinel)"
+
+  # 7) mock HTTP server cục bộ cho chế độ mạng
+  MOCK_PORT_FILE="$TMP/mock.port"
+  MOCK_LOG="$TMP/mock.log"
+  python3 - "$VISUP_BIN" "$MOCK_PORT_FILE" >"$MOCK_LOG" 2>&1 <<'PYMOCK' &
+import http.server, os, sys, hashlib
+visup_bin = sys.argv[1]
+port_file = sys.argv[2]
+data = open(visup_bin,'rb').read()
+sha = hashlib.sha256(data).hexdigest()
+
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+    def do_GET(self):
+        p = self.path
+        if p == '/channel-stable.json':
+            body = b'{"version":"1.4.0","channel":"stable"}'
+            self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if p == '/channel-beta.json':
+            body = b'{"version":"1.4.0","channel":"beta"}'
+            self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if p.endswith('/SHA256SUMS'):
+            # tạo SHA256SUMS bao gồm tên được yêu cầu nếu có trước đó? đơn giản: trả nhiều dòng khả dĩ
+            # client sẽ tìm theo tên file trong URL tải
+            # nhưng ta không biết tên; trả cho các target phổ biến
+            names = [
+                'visup-1.4.0-x86_64-unknown-linux-gnu',
+                'visup-1.4.0-aarch64-unknown-linux-gnu',
+                'visup-1.4.0-x86_64-apple-darwin',
+                'visup-1.4.0-aarch64-apple-darwin',
+                'visup-1.4.0-x86_64-pc-windows-msvc.exe',
+                'visup-1.4.0-aarch64-pc-windows-msvc.exe',
+                'visup-1.4.0-x86_64-pc-windows-msvc',
+            ]
+            body = ''.join(f'{sha}  {n}\n' for n in names).encode()
+            self.send_response(200); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if p.startswith('/v1.4.0/visup-1.4.0-'):
+            self.send_response(200); self.send_header('Content-Type','application/octet-stream'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data); return
+        if p == '/direct/visup' or p == '/direct/visup.exe':
+            self.send_response(200); self.send_header('Content-Type','application/octet-stream'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data); return
+        if p == '/direct/visup.sha256' or p == '/direct/visup.exe.sha256':
+            body = (sha + '  visup\n').encode()
+            self.send_response(200); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        self.send_response(404); self.end_headers()
+
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
+with open(port_file, 'w') as f:
+    f.write(str(srv.server_address[1]))
+srv.serve_forever()
+PYMOCK
+  MOCK_PID=$!
+  # đợi port
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [ -f "$MOCK_PORT_FILE" ] && break
+    sleep 0.1
+  done
+  MOCK_PORT="$(cat "$MOCK_PORT_FILE" 2>/dev/null || true)"
+  if [ -n "$MOCK_PORT" ]; then
+    # 7a) tải bản cụ thể 1.4.0 qua mock HTTP
+    NET_HOME="$TMP/net-v"
+    out="$(HOME="$TMP/fakehome-net1" sh "$INSTALL_SH" --version 1.4.0 --dist-server "http://127.0.0.1:$MOCK_PORT" --home "$NET_HOME" --no-modify-path 2>&1)"
+    rc=$?
+    [ "$rc" -eq 0 ]; check $? "mock HTTP bản cụ thể 1.4.0 exit 0 (thật: $rc; $out)"
+    [ -x "$NET_HOME/bin/visup" ]; check $? "mock HTTP bản cụ thể cài <home>/bin/visup"
+    [ -e "$NET_HOME/bin/vis" ]; check $? "mock HTTP bản cụ thể có shim bin/vis"
+    vout="$("$NET_HOME/bin/visup" --version 2>&1)"; rc=$?
+    [ "$rc" -eq 0 ]; check $? "mock HTTP bản cụ thể visup --version exit 0 (thật: $rc; $vout)"
+
+    # 7b) tải theo kênh stable qua mock HTTP
+    NET_HOME2="$TMP/net-ch"
+    out="$(HOME="$TMP/fakehome-net2" sh "$INSTALL_SH" --version stable --dist-server "http://127.0.0.1:$MOCK_PORT" --home "$NET_HOME2" --no-modify-path 2>&1)"
+    rc=$?
+    [ "$rc" -eq 0 ]; check $? "mock HTTP kênh stable exit 0 (thật: $rc; $out)"
+    [ -x "$NET_HOME2/bin/visup" ]; check $? "mock HTTP kênh stable cài <home>/bin/visup"
+    vout="$("$NET_HOME2/bin/visup" --version 2>&1)"; rc=$?
+    [ "$rc" -eq 0 ]; check $? "mock HTTP kênh stable visup --version exit 0 (thật: $rc; $vout)"
+
+    # 7c) SHA256SUMS bị sửa 1 byte -> từ chối, không tạo bin/visup
+    # tạo mock server riêng phục vụ SHA256SUMS sai
+    BAD_PORT_FILE="$TMP/mock-bad.port"
+    python3 - "$VISUP_BIN" "$BAD_PORT_FILE" >"$TMP/mock-bad.log" 2>&1 <<'PYMOCK2' &
+import http.server, os, sys, hashlib
+visup_bin = sys.argv[1]
+port_file = sys.argv[2]
+data = open(visup_bin,'rb').read()
+sha = hashlib.sha256(data).hexdigest()
+# flip 1 hex char
+bad = list(sha)
+for i,c in enumerate(bad):
+    if c in '0123456789abcdef':
+        bad[i] = '0' if c!='0' else '1'
+        break
+badsha = ''.join(bad)
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+    def do_GET(self):
+        p = self.path
+        if p.endswith('/SHA256SUMS'):
+            names = [
+                'visup-1.4.0-x86_64-unknown-linux-gnu','visup-1.4.0-aarch64-unknown-linux-gnu',
+                'visup-1.4.0-x86_64-apple-darwin','visup-1.4.0-aarch64-apple-darwin',
+                'visup-1.4.0-x86_64-pc-windows-msvc.exe','visup-1.4.0-aarch64-pc-windows-msvc.exe',
+                'visup-1.4.0-x86_64-pc-windows-msvc',
+            ]
+            body = ''.join(f'{badsha}  {n}\n' for n in names).encode()
+            self.send_response(200); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if p.startswith('/v1.4.0/visup-1.4.0-'):
+            self.send_response(200); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data); return
+        self.send_response(404); self.end_headers()
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
+with open(port_file, 'w') as f:
+    f.write(str(srv.server_address[1]))
+srv.serve_forever()
+PYMOCK2
+    BAD_MOCK_PID=$!
+    for _ in 1 2 3 4 5 6 7 8 9 10; do [ -f "$BAD_PORT_FILE" ] && break; sleep 0.1; done
+    BAD_PORT="$(cat "$BAD_PORT_FILE" 2>/dev/null || true)"
+    if [ -n "$BAD_PORT" ]; then
+      BAD_NET_HOME="$TMP/net-bad"
+      out="$(HOME="$TMP/fakehome-netbad" sh "$INSTALL_SH" --version 1.4.0 --dist-server "http://127.0.0.1:$BAD_PORT" --home "$BAD_NET_HOME" --no-modify-path 2>&1)"
+      rc=$?
+      [ "$rc" -ne 0 ]; check $? "mock HTTP SHA256SUMS tamper bị từ chối (thật: $rc)"
+      [ ! -x "$BAD_NET_HOME/bin/visup" ]; check $? "mock HTTP tamper không tạo <home>/bin/visup"
+    else
+      printf 'not ok - không khởi động được mock server tamper\n'; fail=$((fail+1))
+    fi
+    kill "$BAD_MOCK_PID" >/dev/null 2>&1 || true; wait "$BAD_MOCK_PID" >/dev/null 2>&1 || true
+  else
+    printf 'not ok - không khởi động được mock HTTP server\n'; fail=$((fail+1))
+  fi
+  kill "$MOCK_PID" >/dev/null 2>&1 || true; wait "$MOCK_PID" >/dev/null 2>&1 || true; MOCK_PID=""
 else
   printf 'not ok - không tìm thấy visup binary để test offline\n'; fail=$((fail+1))
 fi
 
 # 6) install.ps1 có đủ tham số
 [ -f "$INSTALL_PS1" ]; check $? "install.ps1 tồn tại"
-grep -q '\-DryRun' "$INSTALL_PS1" || grep -q 'DryRun' "$INSTALL_PS1"; check $? "install.ps1 có tham số DryRun"
+grep -q 'DryRun' "$INSTALL_PS1"; check $? "install.ps1 có tham số DryRun"
 grep -q 'NoModifyPath' "$INSTALL_PS1"; check $? "install.ps1 có tham số NoModifyPath"
 grep -q 'FromDir' "$INSTALL_PS1"; check $? "install.ps1 có tham số FromDir"
 grep -q 'Get-FileHash' "$INSTALL_PS1"; check $? "install.ps1 dùng Get-FileHash"
+grep -q 'Invoke-WebRequest' "$INSTALL_PS1"; check $? "install.ps1 dùng Invoke-WebRequest"
+grep -q 'Tls12' "$INSTALL_PS1"; check $? "install.ps1 bật Tls12"
+grep -q '\-Url' "$INSTALL_PS1" || grep -q '\[string\]\$Url' "$INSTALL_PS1"; check $? "install.ps1 có tham số Url"
+grep -q '\-Sha256' "$INSTALL_PS1" || grep -q '\[string\]\$Sha256' "$INSTALL_PS1"; check $? "install.ps1 có tham số Sha256"
 
 if [ "$fail" -ne 0 ]; then
   printf '# %s mục sai\n' "$fail" >&2

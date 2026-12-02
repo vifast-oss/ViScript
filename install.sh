@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# install.sh — trình cài đặt 1 dòng cho visup (ADR-011 Pha 3, ST-405a).
+# install.sh — trình cài đặt 1 dòng cho visup (ADR-011 Pha 3, ST-405a/ST-406a).
 # POSIX sh, chạy được trên Linux & macOS.
 
 set -eu
@@ -13,6 +13,8 @@ dùng: install.sh [tùy chọn]
   --home <dir>           Thư mục cài (mặc định: ${VISUP_HOME:-$HOME/.visup})
   --key <64-hex>         Khoá Ed25519 hex (có thể lặp lại)
   --from-dir <dir>       Cài ngoại tuyến từ thư mục cục bộ (không tải mạng)
+  --url <url>            Tải trực tiếp binary visup từ URL
+  --sha256 <64-hex>      SHA-256 bắt buộc khi dùng --url
   --dry-run              In kế hoạch rồi thoát 0, không đụng đĩa
   --no-modify-path       Không sửa PATH trong profile shell
   -h, --help             Trợ giúp
@@ -23,6 +25,8 @@ VERSION="stable"
 DIST_SERVER="${VISUP_DIST_SERVER:-https://github.com/vifast-oss/ViScript/releases/download}"
 HOME_DIR="${VISUP_HOME:-${HOME:-}/.visup}"
 FROM_DIR=""
+URL_DL=""
+SHA256_EXPECT=""
 DRY_RUN=0
 NO_MODIFY_PATH=0
 KEYS=""
@@ -44,6 +48,12 @@ while [ "$#" -gt 0 ]; do
     --from-dir)
       [ "$#" -ge 2 ] || { echo "install.sh: --from-dir cần đường dẫn" >&2; exit 2; }
       FROM_DIR="$2"; shift 2 ;;
+    --url)
+      [ "$#" -ge 2 ] || { echo "install.sh: --url cần giá trị" >&2; exit 2; }
+      URL_DL="$2"; shift 2 ;;
+    --sha256)
+      [ "$#" -ge 2 ] || { echo "install.sh: --sha256 cần giá trị" >&2; exit 2; }
+      SHA256_EXPECT="$2"; shift 2 ;;
     --dry-run)
       DRY_RUN=1; shift ;;
     --no-modify-path)
@@ -70,18 +80,22 @@ detect_target() {
   esac
 }
 
-sha256_check() {
+sha256_file() {
   file="$1"
-  want="$2"
-  got=""
   if command -v sha256sum >/dev/null 2>&1; then
-    got="$(sha256sum "$file" | awk '{print $1}')"
+    sha256sum "$file" | awk '{print $1}'
   elif command -v shasum >/dev/null 2>&1; then
-    got="$(shasum -a 256 "$file" | awk '{print $1}')"
+    shasum -a 256 "$file" | awk '{print $1}'
   else
     echo "install.sh: không tìm thấy sha256sum/shasum để kiểm tra SHA-256" >&2
     exit 1
   fi
+}
+
+sha256_check() {
+  file="$1"
+  want="$2"
+  got="$(sha256_file "$file")"
   got_l="$(printf '%s' "$got" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz')"
   want_l="$(printf '%s' "$want" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz')"
   if [ "$got_l" != "$want_l" ]; then
@@ -90,9 +104,45 @@ sha256_check() {
   fi
 }
 
+download_file() {
+  url="$1"
+  out="$2"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL -o "$out" "$url"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO "$out" "$url"
+  else
+    echo "install.sh: cần curl hoặc wget để tải mạng" >&2
+    exit 1
+  fi
+}
+
+sha256_from_sums() {
+  sums_file="$1"
+  name="$2"
+  awk -v b="$name" '{
+    n=$2; sub(/^\*/, "", n);
+    if (n==b || n=="bin/"b) { print $1; exit }
+  }' "$sums_file"
+}
+
+is_channel() {
+  case "$1" in
+    stable|beta|nightly) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+parse_channel_version() {
+  json_file="$1"
+  # trích "version":"..." bằng sed/awk thuần POSIX, không dùng jq
+  sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$json_file" | head -n 1
+}
+
 TARGET="$(detect_target)"
 SOURCE="network"
 [ -n "$FROM_DIR" ] && SOURCE="from-dir:$FROM_DIR"
+[ -n "$URL_DL" ] && SOURCE="url:$URL_DL"
 
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "plan:"
@@ -100,14 +150,34 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "  home=$HOME_DIR"
   echo "  source=$SOURCE"
   echo "  version=$VERSION"
+  if [ -n "$FROM_DIR" ]; then
+    echo "  url="
+  elif [ -n "$URL_DL" ]; then
+    echo "  url=$URL_DL"
+  else
+    base="${DIST_SERVER%/}"
+    if is_channel "$VERSION"; then
+      echo "  url=${base}/channel-${VERSION}.json -> v<ver>/visup-<ver>-${TARGET}"
+    else
+      ver="${VERSION#v}"
+      echo "  url=${base}/v${ver}/visup-${ver}-${TARGET}"
+    fi
+  fi
   echo "  modify_path=$([ "$NO_MODIFY_PATH" -eq 1 ] && echo no || echo yes)"
   exit 0
 fi
 
+TMP_DL=""
+cleanup_tmp() {
+  if [ -n "$TMP_DL" ] && [ -d "$TMP_DL" ]; then
+    rm -rf "$TMP_DL"
+  fi
+}
+trap cleanup_tmp EXIT INT TERM
+
 mkdir -p "$HOME_DIR/bin"
 
 VISUP_SRC=""
-VISUP_SHA=""
 if [ -n "$FROM_DIR" ]; then
   # ngoại tuyến: tìm visup trong from-dir
   if [ -f "$FROM_DIR/visup" ]; then
@@ -115,7 +185,6 @@ if [ -n "$FROM_DIR" ]; then
   elif [ -f "$FROM_DIR/visup.exe" ]; then
     VISUP_SRC="$FROM_DIR/visup.exe"
   else
-    # thử tên có target
     for f in "$FROM_DIR"/visup-* "$FROM_DIR"/visup; do
       [ -f "$f" ] || continue
       VISUP_SRC="$f"
@@ -125,14 +194,59 @@ if [ -n "$FROM_DIR" ]; then
   [ -n "$VISUP_SRC" ] || { echo "install.sh: không tìm thấy visup trong $FROM_DIR" >&2; exit 1; }
   if [ -f "$FROM_DIR/SHA256SUMS" ]; then
     base="$(basename "$VISUP_SRC")"
-    VISUP_SHA="$(awk -v b="$base" '{n=$2; sub(/^\*/, "", n); if(n==b || n=="bin/"b) print $1}' "$FROM_DIR/SHA256SUMS" | head -n 1)"
-    [ -n "$VISUP_SHA" ] || VISUP_SHA="$(awk '{print $1; exit}' "$FROM_DIR/SHA256SUMS")"
+    VISUP_SHA="$(sha256_from_sums "$FROM_DIR/SHA256SUMS" "$base")"
+    [ -n "$VISUP_SHA" ] || VISUP_SHA="$(awk 'NF>=1{print $1; exit}' "$FROM_DIR/SHA256SUMS")"
     sha256_check "$VISUP_SRC" "$VISUP_SHA"
   fi
 else
-  echo "install.sh: chế độ mạng chưa được triển khai đầy đủ trong script POSIX tối giản; dùng --from-dir hoặc cài visup thủ công." >&2
-  echo "install.sh: gợi ý: tải visup từ $DIST_SERVER và chạy lại với --from-dir" >&2
-  exit 1
+  TMP_DL="$(mktemp -d)"
+  if [ -n "$URL_DL" ]; then
+    VISUP_SRC="$TMP_DL/visup"
+    download_file "$URL_DL" "$VISUP_SRC"
+    if [ -n "$SHA256_EXPECT" ]; then
+      sha256_check "$VISUP_SRC" "$SHA256_EXPECT"
+    else
+      # thử tải .sha256 hoặc SHA256SUMS cùng thư mục
+      url_dir="$(dirname "$URL_DL")"
+      name="$(basename "$URL_DL")"
+      got_hash=""
+      if download_file "$url_dir/$name.sha256" "$TMP_DL/file.sha256" 2>/dev/null; then
+        got_hash="$(awk 'NF>=1{print $1; exit}' "$TMP_DL/file.sha256")"
+      elif download_file "$url_dir/SHA256SUMS" "$TMP_DL/SHA256SUMS" 2>/dev/null; then
+        got_hash="$(sha256_from_sums "$TMP_DL/SHA256SUMS" "$name")"
+        [ -n "$got_hash" ] || got_hash="$(awk 'NF>=1{print $1; exit}' "$TMP_DL/SHA256SUMS")"
+      fi
+      [ -n "$got_hash" ] || { echo "install.sh: tải mạng yêu cầu --sha256 hoặc SHA256SUMS/.sha256 cùng URL để xác thực" >&2; exit 1; }
+      sha256_check "$VISUP_SRC" "$got_hash"
+    fi
+  else
+    base="${DIST_SERVER%/}"
+    if is_channel "$VERSION"; then
+      download_file "${base}/channel-${VERSION}.json" "$TMP_DL/channel.json"
+      VER="$(parse_channel_version "$TMP_DL/channel.json")"
+      [ -n "$VER" ] || { echo "install.sh: không đọc được version từ channel-${VERSION}.json" >&2; exit 1; }
+    else
+      VER="${VERSION#v}"
+    fi
+    NAME="visup-${VER}-${TARGET}"
+    BIN_URL="${base}/v${VER}/${NAME}"
+    SUM_URL="${base}/v${VER}/SHA256SUMS"
+    VISUP_SRC="$TMP_DL/$NAME"
+    download_file "$BIN_URL" "$VISUP_SRC"
+    download_file "$SUM_URL" "$TMP_DL/SHA256SUMS"
+    WANT="$(sha256_from_sums "$TMP_DL/SHA256SUMS" "$NAME")"
+    [ -n "$WANT" ] || { echo "install.sh: không tìm thấy SHA-256 cho $NAME trong SHA256SUMS" >&2; exit 1; }
+    if [ -n "$SHA256_EXPECT" ]; then
+      # nếu người dùng truyền --sha256, ưu tiên và vẫn phải khớp
+      want_l="$(printf '%s' "$SHA256_EXPECT" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz')"
+      sum_l="$(printf '%s' "$WANT" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz')"
+      if [ "$want_l" != "$sum_l" ]; then
+        echo "install.sh: --sha256 không khớp SHA256SUMS từ dist" >&2
+        exit 1
+      fi
+    fi
+    sha256_check "$VISUP_SRC" "$WANT"
+  fi
 fi
 
 DEST="$HOME_DIR/bin/visup"

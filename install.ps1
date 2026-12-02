@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# install.ps1 — trình cài đặt 1 dòng cho visup trên Windows (ADR-011 Pha 3, ST-405a).
+# install.ps1 — trình cài đặt 1 dòng cho visup trên Windows (ADR-011 Pha 3, ST-405a/ST-406a).
 
 [CmdletBinding()]
 param(
@@ -8,12 +8,15 @@ param(
   [string]$HomeDir = $(if ($env:VISUP_HOME) { $env:VISUP_HOME } else { Join-Path $env:USERPROFILE ".visup" }),
   [string[]]$Key = @(),
   [string]$FromDir = "",
+  [string]$Url = "",
+  [string]$Sha256 = "",
   [switch]$DryRun,
   [switch]$NoModifyPath,
   [switch]$Help
 )
 
 $ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 function Show-Usage {
   @"
@@ -23,6 +26,8 @@ dùng: install.ps1 [tùy chọn]
   -HomeDir <dir>        Thư mục cài (mặc định: %USERPROFILE%\.visup)
   -Key <64-hex>         Khoá Ed25519 hex (có thể lặp lại)
   -FromDir <dir>        Cài ngoại tuyến từ thư mục cục bộ
+  -Url <url>            Tải trực tiếp binary visup từ URL
+  -Sha256 <64-hex>      SHA-256 bắt buộc khi dùng -Url
   -DryRun               In kế hoạch rồi thoát 0
   -NoModifyPath         Không sửa PATH người dùng
   -Help                 Trợ giúp
@@ -38,8 +43,32 @@ function Get-TargetTriple {
   throw "install.ps1: kiến trúc không hỗ trợ: $arch"
 }
 
+function Get-Sha256Hex([string]$Path) {
+  return (Get-FileHash -Algorithm SHA256 -Path $Path).Hash.ToLower()
+}
+
+function Assert-Sha256([string]$Path, [string]$Want) {
+  $got = Get-Sha256Hex $Path
+  $wantL = $Want.Trim().ToLower()
+  if ($got -ne $wantL) {
+    throw "install.ps1: SHA-256 không khớp cho $Path (mong $wantL, có $got)"
+  }
+}
+
+function Find-Sha256InSums([string]$SumsPath, [string]$Name) {
+  Get-Content $SumsPath | ForEach-Object {
+    $line = $_.Trim()
+    if (-not $line) { return }
+    $parts = $line -split '\s+', 2
+    if ($parts.Length -ge 2) {
+      $n = $parts[1].TrimStart('*')
+      if ($n -eq $Name -or $n -eq "bin/$Name") { return $parts[0].ToLower() }
+    }
+  } | Select-Object -First 1
+}
+
 $target = Get-TargetTriple
-$source = if ($FromDir) { "from-dir:$FromDir" } else { "network" }
+$source = if ($FromDir) { "from-dir:$FromDir" } elseif ($Url) { "url:$Url" } else { "network" }
 
 if ($DryRun) {
   Write-Output "plan:"
@@ -47,6 +76,19 @@ if ($DryRun) {
   Write-Output "  home=$HomeDir"
   Write-Output "  source=$source"
   Write-Output "  version=$Version"
+  if ($FromDir) {
+    Write-Output "  url="
+  } elseif ($Url) {
+    Write-Output "  url=$Url"
+  } else {
+    $base = $DistServer.TrimEnd('/')
+    if ($Version -in @('stable','beta','nightly')) {
+      Write-Output "  url=$base/channel-$Version.json -> v<ver>/visup-<ver>-$target.exe"
+    } else {
+      $ver = $Version.TrimStart('v')
+      Write-Output "  url=$base/v$ver/visup-$ver-$target.exe"
+    }
+  }
   Write-Output ("  modify_path=" + ($(if ($NoModifyPath) { "no" } else { "yes" })))
   exit 0
 }
@@ -54,62 +96,111 @@ if ($DryRun) {
 $binDir = Join-Path $HomeDir "bin"
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
 
-if (-not $FromDir) {
-  Write-Error "install.ps1: chế độ mạng chưa được triển khai đầy đủ trong script tối giản; dùng -FromDir hoặc cài visup thủ công."
-  exit 1
-}
-
-$visupSrc = Join-Path $FromDir "visup.exe"
-if (-not (Test-Path $visupSrc)) { $visupSrc = Join-Path $FromDir "visup" }
-if (-not (Test-Path $visupSrc)) {
-  $cand = Get-ChildItem -Path $FromDir -File -Filter "visup*" | Select-Object -First 1
-  if ($cand) { $visupSrc = $cand.FullName }
-}
-if (-not (Test-Path $visupSrc)) { throw "install.ps1: không tìm thấy visup trong $FromDir" }
-
-$sumsPath = Join-Path $FromDir "SHA256SUMS"
-if (Test-Path $sumsPath) {
-  $base = [System.IO.Path]::GetFileName($visupSrc)
-  $want = ""
-  Get-Content $sumsPath | ForEach-Object {
-    $line = $_.Trim()
-    if (-not $line) { return }
-    $parts = $line -split '\s+', 2
-    if ($parts.Length -ge 2) {
-      $name = $parts[1].TrimStart('*')
-      if ($name -eq $base -or $name -eq "bin/$base") { $want = $parts[0].ToLower() }
-    }
-  }
-  if (-not $want) {
-    $first = (Get-Content $sumsPath | Where-Object { $_.Trim() } | Select-Object -First 1)
-    if ($first) { $want = ($first -split '\s+')[0].ToLower() }
-  }
-  if ($want) {
-    $got = (Get-FileHash -Algorithm SHA256 -Path $visupSrc).Hash.ToLower()
-    if ($got -ne $want) {
-      throw "install.ps1: SHA-256 không khớp cho $visupSrc (mong $want, có $got)"
-    }
-  }
-}
-
-$dest = Join-Path $binDir "visup.exe"
-Copy-Item -Force -Path $visupSrc -Destination $dest
-
-$oldVisupHome = $env:VISUP_HOME
+$tmpDl = $null
 try {
-  $env:VISUP_HOME = $HomeDir
-  try { & $dest shim sync | Out-Null } catch { try { & $dest shim sync } catch {} }
-} finally {
-  $env:VISUP_HOME = $oldVisupHome
-}
+  $visupSrc = $null
 
-if (-not $NoModifyPath) {
-  $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-  if (-not $userPath) { $userPath = "" }
-  if ($userPath -notlike "*$binDir*") {
-    $newPath = if ($userPath) { "$binDir;$userPath" } else { $binDir }
-    [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
+  if ($FromDir) {
+    $visupSrc = Join-Path $FromDir "visup.exe"
+    if (-not (Test-Path $visupSrc)) { $visupSrc = Join-Path $FromDir "visup" }
+    if (-not (Test-Path $visupSrc)) {
+      $cand = Get-ChildItem -Path $FromDir -File -Filter "visup*" | Select-Object -First 1
+      if ($cand) { $visupSrc = $cand.FullName }
+    }
+    if (-not (Test-Path $visupSrc)) { throw "install.ps1: không tìm thấy visup trong $FromDir" }
+
+    $sumsPath = Join-Path $FromDir "SHA256SUMS"
+    if (Test-Path $sumsPath) {
+      $baseName = [System.IO.Path]::GetFileName($visupSrc)
+      $want = Find-Sha256InSums $sumsPath $baseName
+      if (-not $want) {
+        $first = (Get-Content $sumsPath | Where-Object { $_.Trim() } | Select-Object -First 1)
+        if ($first) { $want = ($first -split '\s+')[0].ToLower() }
+      }
+      if ($want) { Assert-Sha256 $visupSrc $want }
+    }
+  } else {
+    $tmpDl = Join-Path ([System.IO.Path]::GetTempPath()) ("visup-install-" + [System.Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Force -Path $tmpDl | Out-Null
+
+    if ($Url) {
+      $out = Join-Path $tmpDl "visup.exe"
+      Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $out
+      if ($Sha256) {
+        Assert-Sha256 $out $Sha256
+      } else {
+        $urlDir = $Url.Substring(0, $Url.LastIndexOf('/'))
+        $name = $Url.Substring($Url.LastIndexOf('/') + 1)
+        $want = $null
+        try {
+          $shaUrl = "$urlDir/$name.sha256"
+          $shaOut = Join-Path $tmpDl "file.sha256"
+          Invoke-WebRequest -UseBasicParsing -Uri $shaUrl -OutFile $shaOut
+          $want = ((Get-Content $shaOut | Where-Object { $_.Trim() } | Select-Object -First 1) -split '\s+')[0].ToLower()
+        } catch {
+          try {
+            $sumsUrl = "$urlDir/SHA256SUMS"
+            $sumsOut = Join-Path $tmpDl "SHA256SUMS"
+            Invoke-WebRequest -UseBasicParsing -Uri $sumsUrl -OutFile $sumsOut
+            $want = Find-Sha256InSums $sumsOut $name
+            if (-not $want) { $want = ((Get-Content $sumsOut | Where-Object { $_.Trim() } | Select-Object -First 1) -split '\s+')[0].ToLower() }
+          } catch {}
+        }
+        if (-not $want) { throw "install.ps1: tải mạng yêu cầu -Sha256 hoặc SHA256SUMS/.sha256 cùng URL để xác thực" }
+        Assert-Sha256 $out $want
+      }
+      $visupSrc = $out
+    } else {
+      $base = $DistServer.TrimEnd('/')
+      if ($Version -in @('stable','beta','nightly')) {
+        $chOut = Join-Path $tmpDl "channel-$Version.json"
+        Invoke-WebRequest -UseBasicParsing -Uri "$base/channel-$Version.json" -OutFile $chOut
+        $ch = Get-Content $chOut -Raw | ConvertFrom-Json
+        $ver = [string]$ch.version
+        if (-not $ver) { throw "install.ps1: không đọc được version từ channel-$Version.json" }
+      } else {
+        $ver = $Version.TrimStart('v')
+      }
+      $name = "visup-$ver-$target.exe"
+      $binUrl = "$base/v$ver/$name"
+      $sumUrl = "$base/v$ver/SHA256SUMS"
+      $out = Join-Path $tmpDl $name
+      $sumsOut = Join-Path $tmpDl "SHA256SUMS"
+      Invoke-WebRequest -UseBasicParsing -Uri $binUrl -OutFile $out
+      Invoke-WebRequest -UseBasicParsing -Uri $sumUrl -OutFile $sumsOut
+      $want = Find-Sha256InSums $sumsOut $name
+      if (-not $want) { throw "install.ps1: không tìm thấy SHA-256 cho $name trong SHA256SUMS" }
+      if ($Sha256) {
+        if ($Sha256.Trim().ToLower() -ne $want.Trim().ToLower()) { throw "install.ps1: -Sha256 không khớp SHA256SUMS từ dist" }
+      }
+      Assert-Sha256 $out $want
+      $visupSrc = $out
+    }
+  }
+
+  $dest = Join-Path $binDir "visup.exe"
+  Copy-Item -Force -Path $visupSrc -Destination $dest
+
+  $oldVisupHome = $env:VISUP_HOME
+  try {
+    $env:VISUP_HOME = $HomeDir
+    try { & $dest shim sync | Out-Null } catch { try { & $dest shim sync } catch {} }
+  } finally {
+    $env:VISUP_HOME = $oldVisupHome
+  }
+
+  if (-not $NoModifyPath) {
+    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    if (-not $userPath) { $userPath = "" }
+    if ($userPath -notlike "*$binDir*") {
+      $newPath = if ($userPath) { "$binDir;$userPath" } else { $binDir }
+      [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
+    }
+  }
+
+  Write-Output "visup đã được cài vào $dest"
+} finally {
+  if ($tmpDl -and (Test-Path $tmpDl)) {
+    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tmpDl
   }
 }
-
-Write-Output "visup đã được cài vào $dest"

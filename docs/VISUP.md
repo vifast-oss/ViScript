@@ -14,20 +14,41 @@ sh install.sh --dry-run
 # cài ngoại tuyến từ thư mục có visup + SHA256SUMS
 sh install.sh --from-dir ./dist --home "$HOME/.visup" --no-modify-path
 
-# tuỳ chọn thường dùng
-sh install.sh --from-dir ./dist --version stable --no-modify-path
+# cài trực tuyến (tải kênh stable, xác thực SHA-256 bắt buộc)
+sh install.sh --version stable --dist-server https://github.com/vifast-oss/ViScript/releases/download
+
+# cài trực tuyến từ URL trực tiếp (bắt buộc --sha256 hoặc .sha256/SHA256SUMS cùng URL)
+sh install.sh --url https://example.invalid/visup --sha256 <64-hex>
 ```
 
-Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--dry-run`, `--no-modify-path`, `-h|--help`.
+Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--url`, `--sha256`, `--dry-run`, `--no-modify-path`, `-h|--help`.
 
 ### Windows (`install.ps1`)
 
 ```powershell
 .\install.ps1 -DryRun
 .\install.ps1 -FromDir .\dist -HomeDir $env:USERPROFILE\.visup -NoModifyPath
+
+# cài trực tuyến (TLS 1.2, xác thực SHA-256 bắt buộc)
+.\install.ps1 -Version stable -DistServer https://github.com/vifast-oss/ViScript/releases/download
+
+# cài từ URL trực tiếp
+.\install.ps1 -Url https://example.invalid/visup.exe -Sha256 <64-hex>
 ```
 
-Tuỳ chọn: `-Version`, `-DistServer`, `-HomeDir`, `-Key`, `-FromDir`, `-DryRun`, `-NoModifyPath`, `-Help`.
+Tuỳ chọn: `-Version`, `-DistServer`, `-HomeDir`, `-Key`, `-FromDir`, `-Url`, `-Sha256`, `-DryRun`, `-NoModifyPath`, `-Help`.
+
+### Cài trực tuyến 1 dòng (curl / irm)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vifast-oss/ViScript/main/install.sh | sh -s -- --version stable
+```
+
+```powershell
+irm https://raw.githubusercontent.com/vifast-oss/ViScript/main/install.ps1 | iex
+```
+
+> Chế độ mạng bắt buộc xác thực SHA-256 trước khi cài (`SHA256SUMS` từ dist hoặc `--sha256`/`-Sha256`). Nếu không có hash tin cậy, trình cài sẽ từ chối.
 
 ## Bố cục `$VISUP_HOME`
 
@@ -112,6 +133,8 @@ channel = "stable"
 - Archive/toolchain có `SHA256SUMS`; `visup verify` và luồng cài đặt kiểm tra hash.
 - Xác thực chữ ký Ed25519 (`visup-sig1`) dùng cờ `--key <64-hex>` (lặp lại để xoay khoá) hoặc biến môi trường `VISUP_DIST_KEY`.
 - Build có feature `net-sig` bật HTTPS (`rustls` + `webpki-roots`) và xác minh Ed25519. Khi tắt `net-sig`, các luồng yêu cầu HTTPS/xác minh chữ ký sẽ **fail-closed** với thông báo rõ ràng.
+- Biến môi trường `VISUP_CA_CERT` (chỉ khi build có `net-sig`) nạp thêm chứng chỉ CA PEM tin cậy cho mirror nội bộ/kiểm thử TLS; lỗi đọc hoặc PEM sai bị từ chối rõ ràng (không im lặng).
+- Trình tải HTTP/HTTPS từ chối redirect hạ cấp `https -> http`, từ chối URL có CRLF/NUL/whitespace, và giới hạn kích thước phản hồi.
 - Bộ giải nén archive chặn path traversal, symlink/hardlink/device, zip-bomb, và giới hạn kích thước/tệp.
 
 ## Tích hợp VS Code
