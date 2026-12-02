@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-401c** (Sóng 91, Track v1.3, ADR-009) — E2E cho `vis fmt --normalize-space` và `vis doc`.
+
+use std::io::Write;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+fn tmp_dir(tag: &str) -> PathBuf {
+    static DEM: AtomicUsize = AtomicUsize::new(0);
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-fmtdoc-v13-{tag}-{}-{}", std::process::id(), n));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    d
+}
+
+fn vis(cwd: &PathBuf, args: &[&str]) -> (i32, String, String) {
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .current_dir(cwd)
+        .args(args)
+        .output()
+        .expect("chạy vis");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+fn vis_stdin(cwd: &PathBuf, args: &[&str], stdin: &str) -> (i32, String, String) {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .current_dir(cwd)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn vis");
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(stdin.as_bytes())
+        .unwrap();
+    let o = child.wait_with_output().expect("wait");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+#[test]
+fn fmt_mac_dinh_giu_nguyen_khoang_trang_trong_dong() {
+    let d = tmp_dir("def");
+    let f = d.join("a.vis");
+    let src = "let x  =  1\n";
+    std::fs::write(&f, src).unwrap();
+    let (c, o, e) = vis(&d, &["fmt", f.to_str().unwrap()]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert_eq!(o, src, "mặc định phải giữ byte-identical");
+}
+
+#[test]
+fn fmt_normalize_space_bieu_thuc_va_idempotent() {
+    let d = tmp_dir("norm");
+    let f = d.join("a.vis");
+    let src = "fn  f( a :  int , b : int ) -> int:\n    let  x  =  1 + 2\n    print( \"a   =   b\" )  # c  =  d\n\n\n\n    x\n";
+    std::fs::write(&f, src).unwrap();
+    let (c, o, e) = vis(&d, &["fmt", "--normalize-space", f.to_str().unwrap()]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("fn f(a: int, b: int) -> int:"), "chữ ký: {o}");
+    assert!(o.contains("let x = 1 + 2"), "biểu thức: {o}");
+    assert!(o.contains("\"a   =   b\""), "chuỗi phải giữ nguyên: {o}");
+    assert!(o.contains("# c  =  d"), "comment phải giữ nguyên: {o}");
+    assert!(!o.contains("\n\n\n"), "không được quá 1 dòng trống: {o}");
+    // idempotent qua --stdin
+    let (c2, o2, e2) = vis_stdin(&d, &["fmt", "--stdin", "--normalize-space"], &o);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert_eq!(o2, o, "idempotent");
+    // --check
+    std::fs::write(&f, &o).unwrap();
+    let (c3, _o3, _e3) = vis(
+        &d,
+        &["fmt", "--check", "--normalize-space", f.to_str().unwrap()],
+    );
+    assert_eq!(c3, 0, "đã chuẩn thì check pass");
+    let bad = "let  x=1\n";
+    std::fs::write(&f, bad).unwrap();
+    let (c4, _o4, _e4) = vis(
+        &d,
+        &["fmt", "--check", "--normalize-space", f.to_str().unwrap()],
+    );
+    assert_eq!(c4, 1, "chưa chuẩn thì check exit 1");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn fmt_normalize_space_khong_pha_generic_va_so_am() {
+    let d = tmp_dir("safe");
+    let f = d.join("a.vis");
+    let src = "fn f(a: list[int], b: Result[int, Error]) -> int:\n    let x = -1\n    let r = 0..10\n    f(x)\n    a.b\n    x?\n    0\n";
+    std::fs::write(&f, src).unwrap();
+    let (c, o, e) = vis(&d, &["fmt", "--normalize-space", f.to_str().unwrap()]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert_eq!(o, src, "không được phá cú pháp/token nhạy cảm");
+}
+
+#[test]
+fn doc_thu_muc_md_va_json_lien_ket_use() {
+    let d = tmp_dir("docdir");
+    std::fs::write(
+        d.join("util.vis"),
+        "## Tiện ích\npub fn cong(a: int, b: int) -> int:\n    a + b\n\nfn noi_bo() -> int:\n    1\n",
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("main.vis"),
+        "use ./util\n\n## Lệnh chạy\ncmd run():\n    print(cong(1, 2))\n",
+    )
+    .unwrap();
+    let (c, o, e) = vis(&d, &["doc", d.to_str().unwrap()]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("## Mục lục"), "thiếu mục lục: {o}");
+    assert!(
+        o.contains("./util") || o.contains("util.vis"),
+        "thiếu liên kết util: {o}"
+    );
+    assert!(o.contains("cmd run"), "thiếu cmd: {o}");
+    let (c2, o2, e2) = vis(&d, &["doc", d.to_str().unwrap(), "--format", "json"]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert!(o2.contains("\"files\""), "json thiếu files: {o2}");
+    assert!(o2.contains("\"uses\""), "json thiếu uses: {o2}");
+    assert!(o2.contains("./util"), "json thiếu use ./util: {o2}");
+}
+
+#[test]
+fn doc_public_only_an_ham_noi_bo() {
+    let d = tmp_dir("docpub");
+    let f = d.join("a.vis");
+    std::fs::write(
+        &f,
+        "## Tiện ích\npub fn cong(a: int, b: int) -> int:\n    a + b\n\nfn noi_bo() -> int:\n    1\n\n## Lệnh\ncmd run():\n    print(1)\n",
+    )
+    .unwrap();
+    let (c, o, e) = vis(&d, &["doc", f.to_str().unwrap(), "--public-only"]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("pub fn cong"), "thiếu pub fn: {o}");
+    assert!(o.contains("cmd run"), "thiếu cmd: {o}");
+    assert!(!o.contains("noi_bo"), "lộ hàm nội bộ: {o}");
+    // thư mục
+    let (c2, o2, e2) = vis(&d, &["doc", d.to_str().unwrap(), "--public-only"]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert!(o2.contains("pub fn cong"), "dir thiếu pub fn: {o2}");
+    assert!(!o2.contains("noi_bo"), "dir lộ hàm nội bộ: {o2}");
+}
+
+#[test]
+fn doc_thu_muc_loi_cu_phap_exit_2() {
+    let d = tmp_dir("docerr");
+    std::fs::write(d.join("ok.vis"), "pub fn a() -> int:\n    1\n").unwrap();
+    std::fs::write(d.join("bad.vis"), "fn a(\n").unwrap();
+    let (c, _o, e) = vis(&d, &["doc", d.to_str().unwrap()]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c, 2, "phải exit 2 khi có lỗi cú pháp: {e}");
+}
