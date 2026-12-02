@@ -286,15 +286,19 @@ fn update_qua_mock_http_redirect_va_tu_choi_archive_tamper() {
     let ver = "1.4.0";
     let entries = archive_entries_for_release(ver);
     let refs = entries_as_refs(&entries);
-    let tgz_path = home.join(format!("vis-{ver}-{target}.tar.gz"));
-    if target.contains("windows") {
-        make_zip_py(&tgz_path, &refs);
+    let archive_name = if target.contains("windows") {
+        format!("vis-{ver}-{target}.zip")
     } else {
-        make_tar_gz_py(&tgz_path, &refs);
+        format!("vis-{ver}-{target}.tar.gz")
+    };
+    let arc_path = home.join(&archive_name);
+    if target.contains("windows") {
+        make_zip_py(&arc_path, &refs);
+    } else {
+        make_tar_gz_py(&arc_path, &refs);
     }
-    let archive_bytes = std::fs::read(&tgz_path).unwrap();
+    let archive_bytes = std::fs::read(&arc_path).unwrap();
     let sha = sha256_hex_bytes(&archive_bytes);
-    let archive_name = tgz_path.file_name().unwrap().to_str().unwrap().to_string();
 
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
@@ -523,7 +527,12 @@ fn net_sig_ed25519_xac_minh_xoay_khoa_va_tu_choi_tamper_manifest() {
     let ver = "1.4.0";
     let entries = archive_entries_for_release(ver);
     let refs = entries_as_refs(&entries);
-    let arc_path = home.join(format!("vis-{ver}-{target}.tar.gz"));
+    let archive_name = if target.contains("windows") {
+        format!("vis-{ver}-{target}.zip")
+    } else {
+        format!("vis-{ver}-{target}.tar.gz")
+    };
+    let arc_path = home.join(&archive_name);
     if target.contains("windows") {
         make_zip_py(&arc_path, &refs);
     } else {
@@ -531,7 +540,6 @@ fn net_sig_ed25519_xac_minh_xoay_khoa_va_tu_choi_tamper_manifest() {
     }
     let archive_bytes = std::fs::read(&arc_path).unwrap();
     let sha = sha256_hex_bytes(&archive_bytes);
-    let archive_name = arc_path.file_name().unwrap().to_str().unwrap().to_string();
 
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
