@@ -161,3 +161,70 @@ fn main():
     let out = chay_hai_duong("hex-rt", src);
     assert_eq!(out, "010203feff\n5\n1\n255\n");
 }
+
+#[test]
+fn crypto_hmac_rfc4231_va_key_dai() {
+    let src = r#"use std.crypto
+
+fn main():
+    print(crypto.hmac_sha256("Jefe", "what do ya want for nothing?"))
+    let k = "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+    print(crypto.hmac_sha256(k, "msg"))
+"#;
+    let out = chay_hai_duong("hmac-rfc", src);
+    let case2 = "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843";
+    let key80 = "6c0ef9343f64d60e10e393142e97ab0ffb0d1a472a1339a52db76104cf88da1e";
+    assert_eq!(out, format!("{case2}\n{key80}\n"));
+}
+
+#[test]
+fn time_truoc_1970_va_nam_nhuan() {
+    let src = r#"use std.time
+
+fn main():
+    match time.format_utc(-86400000):
+        Ok(v): print(v)
+        Err(_): print("err")
+    match time.parse_utc("1969-12-31T00:00:00.000Z"):
+        Ok(v): print(v)
+        Err(_): print("err")
+    match time.parse_utc("2000-02-29T00:00:00Z"):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.parse_utc("2024-02-29T00:00:00Z"):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.parse_utc("1900-02-29T00:00:00Z"):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.parse_utc("2025-02-29T00:00:00Z"):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.from_utc(1900, 2, 29, 0, 0, 0, 0):
+        Ok(_): print("ok")
+        Err(_): print("err")
+    match time.from_utc(2000, 2, 29, 0, 0, 0, 0):
+        Ok(_): print("ok")
+        Err(_): print("err")
+"#;
+    let out = chay_hai_duong("time-leap", src);
+    assert_eq!(
+        out,
+        "1969-12-31T00:00:00.000Z\n-86400000\nok\nok\nerr\nerr\nerr\nok\n"
+    );
+}
+
+#[test]
+fn crypto_sha256_rong_va_byte_sai() {
+    let src = r#"use std.crypto
+
+fn main():
+    print(crypto.sha256(""))
+    match crypto.sha256_bytes([-1]):
+        Ok(_): print("ok")
+        Err(_): print("err")
+"#;
+    let out = chay_hai_duong("sha256-empty", src);
+    let rong = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+    assert_eq!(out, format!("{rong}\nerr\n"));
+}

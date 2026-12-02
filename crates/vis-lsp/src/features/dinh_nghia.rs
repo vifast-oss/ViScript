@@ -170,7 +170,7 @@ pub(crate) fn pham_vi_cuc_bo(hir: &Hir, text: &str, ten: &str, byte: usize) -> O
                 let mut ds = Vec::new();
                 gom_cuc_bo_fn(f, &mut ds);
                 if ds.iter().any(|d| d.ten == ten) {
-                    return Some(f.span);
+                    return Some(Span::new(sau_ten, f.span.end));
                 }
             }
         }

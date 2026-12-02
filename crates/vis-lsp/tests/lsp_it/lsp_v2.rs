@@ -669,3 +669,53 @@ fn references_va_rename_ten_ham_trung_tham_so() {
         "chạm tham số/thân hàm: {body}"
     );
 }
+
+#[test]
+fn rename_tham_so_trung_ten_ham_khong_cham_ten_ham() {
+    let d = tmp("ren-fnparam");
+    let util = d.join("util.vis");
+    let main = d.join("main.vis");
+    std::fs::write(&util, "pub fn dem(dem: int) -> int:\n    dem\n").unwrap();
+    std::fs::write(&main, "use ./util\n\nfn main():\n    print(dem(1))\n").unwrap();
+    let util_uri = uri_file(&util);
+    let main_uri = uri_file(&main);
+    let root_uri = uri_file(&d);
+    let util_text = std::fs::read_to_string(&util).unwrap();
+    // con trỏ trên tham số `dem` trong thân hàm (dòng 1, cột 4)
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&util_uri, &util_text)),
+        khung(&rename_req(2, &util_uri, 1, 4, "x")),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(3)),
+            ("method", s("shutdown"))
+        ]))),
+        khung(&so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(body.contains(&util_uri), "thiếu util: {body}");
+    assert!(!body.contains(&main_uri), "chạm main.vis: {body}");
+    assert!(body.contains("\"newText\":\"x\""), "thiếu newText: {body}");
+    // đổi tham số dòng 0 (cột >= 11) và thân dòng 1, không đổi tên hàm dòng 0 cột 7
+    assert!(body.contains("\"line\":1"), "thiếu đổi thân hàm: {body}");
+    assert!(
+        body.contains("\"line\":0,\"character\":11")
+            || body.contains("\"line\":0, \"character\":11"),
+        "thiếu đổi tham số: {body}"
+    );
+    assert!(
+        !body.contains("\"line\":0,\"character\":7")
+            && !body.contains("\"line\":0, \"character\":7"),
+        "đổi nhầm tên hàm: {body}"
+    );
+}
