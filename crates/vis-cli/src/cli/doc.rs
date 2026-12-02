@@ -348,7 +348,7 @@ fn gom_tep_thu_muc(dir: &Path) -> Vec<PathBuf> {
         }
     }
     walk(dir, &mut out);
-    out.sort_by(|a, b| rel_slash(dir, a).cmp(&rel_slash(dir, b)));
+    out.sort_by_key(|a| rel_slash(dir, a));
     out
 }
 

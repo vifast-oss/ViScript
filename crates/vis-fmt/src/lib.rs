@@ -211,11 +211,9 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
             push_indent(&mut dst, dong);
         } else if opts.normalize_space
             && !la_chu_thich
-            && prev_tok.map_or(false, |p| {
-                !matches!(p.kind, Kind::Comment | Kind::DocComment)
-            })
+            && prev_tok.is_some_and(|p| !matches!(p.kind, Kind::Comment | Kind::DocComment))
         {
-            dst.push_str(&khoang_chuan(prev_tok, t, gap));
+            dst.push_str(khoang_chuan(prev_tok, t, gap));
         } else {
             // Khoảng trắng **trong dòng**: giữ nguyên văn, kể cả tab (VD-39 chỉ sửa tab thụt lề).
             dst.push_str(gap);
