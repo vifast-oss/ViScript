@@ -78,12 +78,12 @@ flowchart LR
 |---|---|---|
 | **LSP v2 & Kiểm định VS Code** | `ADR-007` *(`ACCEPTED`, `VD-461`)* | Xây dựng trên `AnalysisHost` sẵn có (0 phụ thuộc mới, 0 `unsafe`): `references` tôn trọng phạm vi hàm & xuyên workspace (`ST-399a`), `rename` tôn trọng phạm vi hàm & đổi tên đa tệp (`ST-399b`), `codeAction` `quickfix` cho `use std.*` & script kiểm định ngoại tuyến `bin/vis-vscode-check` (`ST-399c`), vá kiểm toán A0 (`ST-399d`, `VD-462`). |
 | **Mở rộng `API-STD` thuần cộng** | `ADR-008` *(`ACCEPTED`, `VD-462`)* | Phê duyệt đích danh **9 hàm thuần cộng (`167 → 176`, `MODULES` `10 → 11`, 0 crate ngoài mới, 0 `unsafe`)**: `std.time` (+3: `format_utc`, `parse_utc`, `from_utc`) & `std.crypto` (+6: `sha256`, `sha256_bytes`, `hmac_sha256`, `ct_eq`, `hex_encode`, `hex_decode`), đồng bộ `API-STD.txt` + WASI parity (`ST-400a..c`). |
-| **Công cụ `vis fmt` & `vis doc` thế hệ mới** | `ADR-009` | `vis fmt` định dạng sâu mức biểu thức/pipeline (giữ idempotent và hợp đồng exit `0`/`2` theo `COMPATIBILITY-v1.md` §2); hoàn thiện `vis doc --format md\|json` có liên kết chéo module và tự trích dẫn tài liệu `cmd`. |
+| **Công cụ `vis fmt` & `vis doc` thế hệ mới** | `ADR-009` *(`ACCEPTED`, `VD-463`)* | `vis fmt --normalize-space` opt-in (0 đổi hành vi mặc định, lossless token + idempotent); `vis doc <dir>` hỗ trợ thư mục đa module, `--public-only`, trích tài liệu `cmd` & liên kết chéo `use ./` (`ST-401a..c`, 0 crate mới, 0 `unsafe`). |
 
 **Nhịp sóng dự kiến**:
-- **Sóng 89 (`ST-399a..d` trên `track/v1.3`, `VD-461`/`VD-462`)**: đã nạp `ST-399a..c` (`8272685f..a2fe89e7`, `vis-lsp` 174/174 xanh `ps`+`psvn`), đang khép 4 lỗi kiểm toán A0 ở `ST-399d`.
-- **Sóng 90 (`ST-400a..c` · `READY` trên `track/v1.3`, `VD-462`)**: triển khai trọn `ADR-008` (`std.time` UTC + `std.crypto`, `API-STD.txt` `167 → 176`, WASI `400×2`, `vis-diff 100k lech=0`, `ps` + `psvn` Windows).
-- **Sóng 91**: Triển khai `ADR-009` (`vis fmt` nâng cao + `vis doc`) + kiểm định `.vsix` tái lập.
+- **Sóng 89 (`ST-399a..d` trên `track/v1.3`, `VD-461`–`VD-463`)**: mã `ST-399a..d` (`17ec5db2`) đã nạp đủ; chờ dọn đĩa `ps` chạy `gate --fast` + `psvn` & 1 dòng vá biên tham số ở `ST-400d` để chốt 4/4 `DONE`.
+- **Sóng 90 (`ST-400a..d` trên `track/v1.3`, `VD-462`/`VD-463`)**: mã `ST-400a..c` (`9ea303ab`, `176` hàm `API-STD`, `HOST_69`, WASI `400×2`, `vis-diff 100k lech=0`) đã nạp; đang bổ sung `ST-400d` + khép cổng `gate --fast` & `psvn` sau khi dọn đĩa `ps`.
+- **Sóng 91 (`ST-401a..c` · `READY` trên `track/v1.3`, `VD-463`)**: triển khai trọn `ADR-009` (`vis fmt --normalize-space` + `vis doc` thư mục/`--public-only`/`cmd`), kiểm chứng `ps` + WASI + `psvn` Windows.
 - **Sóng 92**: Dogfooding dự án đa module thực tế + đồng bộ `SPEC.md` + soạn hồ sơ định hướng **`v2.0.0` (VS4)** & công cụ cảnh báo di trú (`vis check --v2-compat`).
 - **Sóng 93**: Pre-Freeze 2 Pha 3-OS + **`R46`** → **DỪNG trình A0 cắt tag `v1.3.0`**.
 
