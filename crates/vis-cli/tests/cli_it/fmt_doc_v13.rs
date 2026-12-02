@@ -174,7 +174,11 @@ fn doc_thu_muc_loi_cu_phap_exit_2() {
 fn doc_cmd_khong_nuot_than_lenh() {
     let d = tmp_dir("doccmd");
     let f = d.join("a.vis");
-    std::fs::write(&f, "cmd build(--release: bool = false):\n    print(\"hello\")\n").unwrap();
+    std::fs::write(
+        &f,
+        "cmd build(--release: bool = false):\n    print(\"hello\")\n",
+    )
+    .unwrap();
     let (c, o, e) = vis(&d, &["doc", f.to_str().unwrap(), "--public-only"]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(c, 0, "stderr: {e}");

@@ -45,7 +45,9 @@ pub(crate) fn quet_nguon(file: &str, text: &str, mode: Mode) -> Vec<CanhBaoV2> {
         if !co_cap && !da_caps {
             let la_use_std_nhay_cam = t.kind == Kind::Kw
                 && t.text == "use"
-                && toks.get(i + 1).is_some_and(|a| a.kind == Kind::Ident && a.text == "std")
+                && toks
+                    .get(i + 1)
+                    .is_some_and(|a| a.kind == Kind::Ident && a.text == "std")
                 && toks.get(i + 2).is_some_and(|a| a.is_punct("."))
                 && toks.get(i + 3).is_some_and(|a| {
                     a.kind == Kind::Ident
@@ -72,7 +74,9 @@ pub(crate) fn quet_nguon(file: &str, text: &str, mode: Mode) -> Vec<CanhBaoV2> {
         if (t.kind == Kind::Ident || t.kind == Kind::Kw)
             && t.text == "chan"
             && toks.get(i + 1).is_some_and(|a| a.is_punct("("))
-            && toks.get(i + 2).is_some_and(|a| a.kind == Kind::Int && a.text == "0")
+            && toks
+                .get(i + 2)
+                .is_some_and(|a| a.kind == Kind::Int && a.text == "0")
             && toks.get(i + 3).is_some_and(|a| a.is_punct(")"))
         {
             out.push(CanhBaoV2 {
@@ -109,7 +113,8 @@ pub(crate) fn quet_nguon(file: &str, text: &str, mode: Mode) -> Vec<CanhBaoV2> {
                 line: t.line,
                 col: t.col,
                 rule: "V2-SET",
-                message: "`set{...}` dự kiến tách kiểu `set[T]` khỏi `list[T]` ở v2.0.0".to_string(),
+                message: "`set{...}` dự kiến tách kiểu `set[T]` khỏi `list[T]` ở v2.0.0"
+                    .to_string(),
             });
         }
     }

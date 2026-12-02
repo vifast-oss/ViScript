@@ -12,9 +12,7 @@ fn usage_check() -> ExitCode {
     eprintln!(
         "  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)"
     );
-    eprintln!(
-        "  --v2-compat: in cảnh báo di trú v2.0.0 (không đổi mã thoát, opt-in)"
-    );
+    eprintln!("  --v2-compat: in cảnh báo di trú v2.0.0 (không đổi mã thoát, opt-in)");
     ExitCode::from(2)
 }
 
@@ -274,7 +272,12 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
 /// **ST-101**: `vis check --json` — **một** object nén trên stdout; `line`/`col` **1-based**; thứ tự
 /// `files` = thứ tự đối số (**ST-326b/#96**: mỗi `rel` chỉ một lần), `diagnostics` = thứ tự phát
 /// hiện; exit y hệt không cờ.
-pub(crate) fn run_check_json(args: &[&String], cho_ngoai: bool, kiem_kieu: bool, v2_compat: bool) -> ExitCode {
+pub(crate) fn run_check_json(
+    args: &[&String],
+    cho_ngoai: bool,
+    kiem_kieu: bool,
+    v2_compat: bool,
+) -> ExitCode {
     let kqs: Vec<KetQuaCheck> = args
         .iter()
         .map(|path| check_all(path.as_str(), cho_ngoai, kiem_kieu))
@@ -306,7 +309,11 @@ fn thu_v2_canh_bao(args: &[&String]) -> Vec<crate::cli::v2_compat::CanhBaoV2> {
 /// **ST-326b / #96**: module được `use` ở nhiều đối số chỉ in **một** mục `files` (dedup theo
 /// `rel`, giữ lần gặp đầu); chẩn đoán vẫn lấy từ kết quả đã giới thiệu `rel` đó ⇒ gán đúng `phu`
 /// và không nhân đôi. `ok`/exit (0/1/2) giữ nguyên.
-fn xuat_check_json(kqs: &[KetQuaCheck], v2_compat: bool, v2_canh_bao: &[crate::cli::v2_compat::CanhBaoV2]) -> ExitCode {
+fn xuat_check_json(
+    kqs: &[KetQuaCheck],
+    v2_compat: bool,
+    v2_canh_bao: &[crate::cli::v2_compat::CanhBaoV2],
+) -> ExitCode {
     let mut ok = true;
     for kq in kqs {
         // **ST-240 / VD-242 §4 (nợ #180)**: khớp TAP — warning mềm vẫn được phát ra nhưng **không**
@@ -457,7 +464,10 @@ fn run_check_stdin(
     }
     if v2_compat {
         for w in &v2_canh_bao {
-            eprintln!("[v2-compat] {}:{}:{} {}: {}", w.file, w.line, w.col, w.rule, w.message);
+            eprintln!(
+                "[v2-compat] {}:{}:{} {}: {}",
+                w.file, w.line, w.col, w.rule, w.message
+            );
         }
     }
     if failed {
@@ -541,7 +551,10 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     }
     if v2_compat {
         for w in &v2_canh_bao {
-            eprintln!("[v2-compat] {}:{}:{} {}: {}", w.file, w.line, w.col, w.rule, w.message);
+            eprintln!(
+                "[v2-compat] {}:{}:{} {}: {}",
+                w.file, w.line, w.col, w.rule, w.message
+            );
         }
     }
     if failed {
