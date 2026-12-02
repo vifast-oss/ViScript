@@ -212,6 +212,51 @@ rc=$?
 [ "$rc" -ne 0 ]; check $? '--force với test-child.exe ⇒ bị từ chối'
 [ -e "$TMP/foreign-exe/test-child.exe" ]; check $? 'test-child.exe trong out-dir còn nguyên'
 
+# 10) ST-404a: --pack-dir + --channel stable + tái lập SHA-256 2 lần.
+out="$(CARGO_TARGET_DIR="$TMP/target-pack" PATH="$FAKE_PATH" "$REL" --out-dir "$TMP/out-pack" --pack-dir "$TMP/pack1" --channel stable --url-base https://example.invalid/dl --force 2>&1)"
+rc=$?
+[ "$rc" -eq 0 ]; check $? "pack-dir+channel stable exit 0 (thật: $rc; $out)"
+[ -f "$TMP/pack1/channel-stable.json" ]; check $? 'channel-stable.json được sinh'
+if [ -n "$HOST_EXE" ]; then
+    _pack_glob="$TMP/pack1/vis-"*"-"*.zip
+else
+    _pack_glob="$TMP/pack1/vis-"*"-"*.tar.gz
+fi
+_pack_file="$(ls $_pack_glob 2>/dev/null | head -n 1)"
+[ -n "$_pack_file" ] && [ -f "$_pack_file" ]; check $? 'archive phát hành được sinh'
+_pack_sha1=""
+if [ -n "$_pack_file" ] && [ -f "$_pack_file" ]; then
+    _pack_sha1="$(sha256sum "$_pack_file" | awk '{print $1}')"
+fi
+# đóng gói lần 2 sang pack2, so sha256
+out="$(CARGO_TARGET_DIR="$TMP/target-pack" PATH="$FAKE_PATH" "$REL" --out-dir "$TMP/out-pack2" --pack-dir "$TMP/pack2" --channel stable --url-base https://example.invalid/dl --force 2>&1)"
+rc=$?
+[ "$rc" -eq 0 ]; check $? "pack-dir lần 2 exit 0 (thật: $rc)"
+_pack_file2="$(ls "$TMP/pack2"/vis-* 2>/dev/null | head -n 1)"
+_pack_sha2=""
+if [ -n "$_pack_file2" ] && [ -f "$_pack_file2" ]; then
+    _pack_sha2="$(sha256sum "$_pack_file2" | awk '{print $1}')"
+fi
+[ -n "$_pack_sha1" ] && [ "$_pack_sha1" = "$_pack_sha2" ]; check $? "archive tái lập: sha256 giống nhau ($_pack_sha1)"
+# kiểm schema tối thiểu channel json
+python3 - "$TMP/pack1/channel-stable.json" <<'PY'
+import json, sys
+d=json.load(open(sys.argv[1],encoding='utf-8'))
+assert d.get('format')=='visup-channel1'
+assert d.get('channel')=='stable'
+assert isinstance(d.get('version'), str) and d['version']
+tg=d.get('targets')
+assert isinstance(tg, dict) and tg
+for k,v in tg.items():
+    assert isinstance(v.get('url'), str) and v['url'].startswith('https://example.invalid/dl/')
+    assert isinstance(v.get('archive'), str)
+    assert isinstance(v.get('sha256'), str) and len(v['sha256'])==64
+    assert isinstance(v.get('size'), int) and v['size']>0
+print('ok')
+PY
+rc=$?
+[ "$rc" -eq 0 ]; check $? 'channel-stable.json đúng schema visup-channel1 tối thiểu'
+
 if [ "$fail" -ne 0 ]; then
     printf '# %s mục sai\n' "$fail" >&2
     exit 1

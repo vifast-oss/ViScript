@@ -40,9 +40,12 @@ OUT_DIR="$VIS_ROOT/target/vis-release"
 TARGET=""
 DRY_RUN=0
 FORCE=0
+PACK_DIR=""
+CHANNEL=""
+URL_BASE=""
 
 usage() {
-    echo "dùng: vis-release [--out-dir DIR] [--target TRIPLE] [--dry-run] [--force]" >&2
+    echo "dùng: vis-release [--out-dir DIR] [--target TRIPLE] [--dry-run] [--force] [--pack-dir DIR] [--channel NAME] [--url-base URL]" >&2
 }
 
 while [ "$#" -gt 0 ]; do
@@ -55,6 +58,21 @@ while [ "$#" -gt 0 ]; do
         --target)
             [ "$#" -ge 2 ] || { echo "vis-release: --target cần triple" >&2; usage; exit 2; }
             TARGET="$2"
+            shift 2
+            ;;
+        --pack-dir)
+            [ "$#" -ge 2 ] || { echo "vis-release: --pack-dir cần thư mục" >&2; usage; exit 2; }
+            PACK_DIR="$2"
+            shift 2
+            ;;
+        --channel)
+            [ "$#" -ge 2 ] || { echo "vis-release: --channel cần tên kênh" >&2; usage; exit 2; }
+            CHANNEL="$2"
+            shift 2
+            ;;
+        --url-base)
+            [ "$#" -ge 2 ] || { echo "vis-release: --url-base cần URL" >&2; usage; exit 2; }
+            URL_BASE="$2"
             shift 2
             ;;
         --dry-run)
@@ -183,6 +201,63 @@ for _d in /tmp /var /var/tmp /usr /usr/local /etc /opt /root /dev /proc /sys /bo
         exit 1
     fi
 done
+
+# **ST-404a (ADR-011 Pha 2)**: tham số đóng gói kênh.
+PACK_DIR_ABS=""
+if [ -n "$PACK_DIR" ]; then
+    PACK_DIR_ABS="$(vis_release_canon "$PACK_DIR")"
+    case "$PACK_DIR_ABS" in
+        /*) ;;
+        *)
+            echo "vis-release: không canonical hoá được --pack-dir '$PACK_DIR' — từ chối" >&2
+            exit 1
+            ;;
+    esac
+    if [ "$PACK_DIR_ABS" = "/" ]; then
+        echo "vis-release: --pack-dir '$PACK_DIR' là gốc hệ thống — từ chối" >&2
+        exit 1
+    fi
+    case "$repo_abs/" in
+        "$PACK_DIR_ABS/"*)
+            echo "vis-release: --pack-dir '$PACK_DIR' là gốc repo hoặc tổ tiên của repo — từ chối" >&2
+            exit 1
+            ;;
+    esac
+fi
+if [ -n "$CHANNEL" ]; then
+    case "$CHANNEL" in
+        *[!A-Za-z0-9._+-]* | '' )
+            echo "vis-release: --channel '$CHANNEL' chứa ký tự không hợp lệ" >&2
+            exit 1
+            ;;
+    esac
+fi
+if [ -n "$CHANNEL" ] && [ -z "$PACK_DIR_ABS" ]; then
+    echo "vis-release: --channel cần đi kèm --pack-dir" >&2
+    exit 1
+fi
+if [ -n "$URL_BASE" ] && [ -z "$PACK_DIR_ABS" ]; then
+    echo "vis-release: --url-base cần đi kèm --pack-dir" >&2
+    exit 1
+fi
+
+vis_release_version() {
+    awk '
+        /^[[:space:]]*\[workspace\.package\][[:space:]]*$/ { in_ws=1; next }
+        in_ws && /^[[:space:]]*\[/ { in_ws=0 }
+        in_ws && /^[[:space:]]*version[[:space:]]*=/ {
+            s=$0; sub(/^[^=]*=[[:space:]]*"/, "", s); sub(/".*$/, "", s); print s; exit
+        }
+    ' "$MANIFEST"
+}
+VIS_RELEASE_VERSION="$(vis_release_version)"
+if [ -z "$VIS_RELEASE_VERSION" ]; then
+    echo "vis-release: không đọc được version từ $MANIFEST" >&2
+    exit 1
+fi
+if [ -z "$URL_BASE" ]; then
+    URL_BASE="https://github.com/vifast-oss/ViScript/releases/download/v${VIS_RELEASE_VERSION}"
+fi
 
 # Đọc mảng `release-bins = ["vis"]` trong `[package.metadata.vis]` (một nguồn sự thật).
 release_bins() {
@@ -346,6 +421,129 @@ PY
     fi
 }
 
+# **ST-404a**: đóng gói archive tái lập + channel json.
+vis_release_host_target() {
+    if command -v rustc >/dev/null 2>&1; then
+        rustc -vV 2>/dev/null | sed -n 's/^host: //p' | head -n 1
+        return
+    fi
+    if command -v python3 >/dev/null 2>&1; then
+        python3 -c 'import platform; m=platform.machine().lower(); s=platform.system().lower();
+m={"amd64":"x86_64","x64":"x86_64","arm64":"aarch64"}.get(m,m)
+if s=="linux": print(f"{m}-unknown-linux-gnu")
+elif s=="darwin": print(f"{m}-apple-darwin")
+elif s=="windows": print(f"{m}-pc-windows-msvc")
+else: print(f"{m}-unknown-{s}")'
+        return
+    fi
+    echo "unknown-unknown-unknown"
+}
+
+vis_release_pack() {
+    _out="$1"
+    _pack="$2"
+    _ver="$3"
+    _target="$4"
+    _exe="$5"
+    _channel="$6"
+    _urlbase="$7"
+    mkdir -p "$_pack" || return 1
+    python3 - "$_out" "$_pack" "$_ver" "$_target" "$_exe" "$_channel" "$_urlbase" <<'PY'
+import hashlib, json, os, sys, tarfile, zipfile, io
+out, pack, ver, target, exe, channel, urlbase = sys.argv[1:8]
+vis_name = "vis" + exe
+if exe == ".exe":
+    archive = f"vis-{ver}-{target}.zip"
+else:
+    archive = f"vis-{ver}-{target}.tar.gz"
+archive_path = os.path.join(pack, archive)
+
+# Thu thập file theo thứ tự tái lập
+entries = []  # (arcname, src_path, mode)
+bin_src = os.path.join(out, vis_name)
+entries.append((f"bin/{vis_name}", bin_src, 0o755))
+for name in ["LICENSE-APACHE", "LICENSE-MIT", "SHA256SUMS"]:
+    p = os.path.join(out, name)
+    if os.path.isfile(p):
+        entries.append((name, p, 0o644))
+entries.sort(key=lambda x: x[0])
+
+if archive.endswith(".tar.gz"):
+    import gzip
+    with open(archive_path, "wb") as f:
+        gz = gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0)
+        with tarfile.open(fileobj=gz, mode="w", format=tarfile.USTAR_FORMAT) as tf:
+            for arcname, src, mode in entries:
+                data = open(src, "rb").read()
+                ti = tarfile.TarInfo(name=arcname)
+                ti.size = len(data)
+                ti.mtime = 0
+                ti.mode = mode
+                ti.uid = 0
+                ti.gid = 0
+                ti.uname = ""
+                ti.gname = ""
+                tf.addfile(ti, io.BytesIO(data))
+        gz.close()
+else:
+    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for arcname, src, mode in entries:
+            data = open(src, "rb").read()
+            zi = zipfile.ZipInfo(filename=arcname, date_time=(1980, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.create_system = 3  # Unix
+            zi.external_attr = (mode & 0xFFFF) << 16
+            zf.writestr(zi, data)
+
+# sha256 + size
+h = hashlib.sha256()
+with open(archive_path, "rb") as f:
+    for chunk in iter(lambda: f.read(1 << 20), b""):
+        h.update(chunk)
+sha = h.hexdigest()
+size = os.path.getsize(archive_path)
+
+if channel:
+    ch_path = os.path.join(pack, f"channel-{channel}.json")
+    doc = None
+    if os.path.isfile(ch_path):
+        try:
+            doc = json.loads(open(ch_path, "r", encoding="utf-8").read())
+        except Exception:
+            doc = None
+    if not isinstance(doc, dict) or doc.get("format") != "visup-channel1" or doc.get("channel") != channel or doc.get("version") != ver:
+        doc = {
+            "format": "visup-channel1",
+            "channel": channel,
+            "version": ver,
+            "date": "1970-01-01",
+            "targets": {},
+        }
+    if not (doc.get("version") == ver and isinstance(doc.get("date"), str)):
+        import datetime
+        doc["date"] = datetime.datetime.utcnow().strftime("%Y-%m-%d")
+    if not isinstance(doc.get("targets"), dict):
+        doc["targets"] = {}
+    url = urlbase.rstrip("/") + "/" + archive
+    doc["targets"][target] = {
+        "url": url,
+        "archive": archive,
+        "sha256": sha,
+        "size": size,
+    }
+    doc["targets"] = {k: doc["targets"][k] for k in sorted(doc["targets"].keys())}
+    tmp = ch_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2, sort_keys=False)
+        f.write("\n")
+    os.replace(tmp, ch_path)
+
+print(archive)
+print(sha)
+print(size)
+PY
+}
+
 case "$OUT_DIR" in
     '' | '/' | '.' | '..')
         echo "vis-release: --out-dir không hợp lệ: \`$OUT_DIR\`" >&2
@@ -431,4 +629,27 @@ for b in "${BINS[@]}"; do
     echo "  $b$EXE_EXT ($(wc -c <"$OUT_DIR/$b$EXE_EXT" | tr -d ' ') byte)"
 done
 echo "  SHA256SUMS ($(wc -l <"$OUT_DIR/SHA256SUMS" | tr -d ' ') dòng; tự verify OK)"
+
+if [ -n "$PACK_DIR_ABS" ]; then
+    REL_TARGET="$TARGET"
+    if [ -z "$REL_TARGET" ]; then
+        REL_TARGET="$(vis_release_host_target)"
+    fi
+    if [ -z "$REL_TARGET" ]; then
+        echo "vis-release: không xác định được target triple cho --pack-dir" >&2
+        exit 1
+    fi
+    pack_out="$(vis_release_pack "$OUT_DIR" "$PACK_DIR_ABS" "$VIS_RELEASE_VERSION" "$REL_TARGET" "$EXE_EXT" "$CHANNEL" "$URL_BASE")" || {
+        echo "vis-release: đóng gói --pack-dir THẤT BẠI" >&2
+        exit 1
+    }
+    pack_archive="$(printf '%s\n' "$pack_out" | sed -n '1p')"
+    pack_sha="$(printf '%s\n' "$pack_out" | sed -n '2p')"
+    pack_size="$(printf '%s\n' "$pack_out" | sed -n '3p')"
+    echo "  archive: $PACK_DIR_ABS/$pack_archive (sha256=$pack_sha, size=$pack_size)"
+    if [ -n "$CHANNEL" ]; then
+        echo "  channel: $PACK_DIR_ABS/channel-$CHANNEL.json"
+    fi
+fi
+
 echo "vis-release: PASS (không có test-child; SHA256SUMS verified)"
