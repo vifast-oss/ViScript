@@ -256,3 +256,47 @@ fn dogfood_lsp_tren_du_an_v13() {
     assert!(out.contains(&auth_uri) && out.contains(&main_uri), "references phải có cả 2 URI: {out}");
     assert!(out.contains("ky_moi"), "rename phải có ky_moi: {out}");
 }
+
+#[test]
+fn vscode_pack_tai_lap_sha256() {
+    let bash = "bash";
+    // Trên Windows MINGW không có bash trong PATH thì bỏ qua sạch thay vì flake.
+    if Command::new(bash).arg("--version").output().is_err() {
+        eprintln!("skip vscode_pack_tai_lap_sha256: không có bash");
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let d = tmp_dir("vsix");
+    let out1 = d.join("a.vsix");
+    let out2 = d.join("b.vsix");
+    let run = |out: &std::path::Path| {
+        Command::new(bash)
+            .current_dir(&root)
+            .args([
+                "bin/vis-vscode-pack",
+                "--out",
+                out.to_str().unwrap(),
+                "--verify",
+            ])
+            .output()
+            .expect("chạy vis-vscode-pack")
+    };
+    let o1 = run(&out1);
+    let o2 = run(&out2);
+    let s1 = String::from_utf8_lossy(&o1.stdout).to_string();
+    let s2 = String::from_utf8_lossy(&o2.stdout).to_string();
+    let e1 = String::from_utf8_lossy(&o1.stderr).to_string();
+    let e2 = String::from_utf8_lossy(&o2.stderr).to_string();
+    let c1 = o1.status.code().unwrap_or(-1);
+    let c2 = o2.status.code().unwrap_or(-1);
+    let b1 = std::fs::read(&out1).unwrap_or_default();
+    let b2 = std::fs::read(&out2).unwrap_or_default();
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c1, 0, "pack1: {e1}
+{s1}");
+    assert_eq!(c2, 0, "pack2: {e2}
+{s2}");
+    assert!(s1.contains("vis-vscode-pack: OK"), "out1: {s1}");
+    assert!(s2.contains("vis-vscode-pack: OK"), "out2: {s2}");
+    assert_eq!(b1, b2, "vsix không tái lập từng byte");
+}
