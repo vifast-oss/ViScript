@@ -9,4 +9,5 @@ pub(crate) mod new;
 pub(crate) mod plugin;
 pub(crate) mod run;
 pub(crate) mod run_cmd;
+pub(crate) mod v2_compat;
 pub(crate) mod version;

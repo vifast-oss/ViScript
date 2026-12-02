@@ -144,3 +144,6 @@ mod stdlib_v13;
 
 #[path = "cli_it/fmt_doc_v13.rs"]
 mod fmt_doc_v13;
+
+#[path = "cli_it/v13_e2e.rs"]
+mod v13_e2e;
