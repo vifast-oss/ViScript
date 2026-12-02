@@ -7,7 +7,16 @@ fail() { echo "vis-vscode-check: $*" >&2; exit 2; }
 
 [ -d "$vscode" ] || fail "thiếu thư mục editors/vscode"
 
-python3 - "$root" "$vscode" <<'PY'
+# Cùng mẫu bin/vis-dag-check; hỗ trợ Windows/MINGW (python thay vì python3).
+PYTHON="${PYTHON:-}"
+if [ -z "$PYTHON" ]; then
+    for c in python3.12 python3.11 python3 python; do
+        if command -v "$c" >/dev/null 2>&1; then PYTHON="$c"; break; fi
+    done
+fi
+[ -n "$PYTHON" ] || fail "không thấy python3/python"
+
+"$PYTHON" - "$root" "$vscode" <<'PY'
 import json, os, re, shutil, subprocess, sys
 root, vscode = sys.argv[1], sys.argv[2]
 

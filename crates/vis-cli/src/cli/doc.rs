@@ -193,51 +193,21 @@ fn trich_uses(text: &str, root: &vis_syntax::Node) -> Vec<String> {
 }
 
 fn chu_ky_cmd(text: &str, n: &vis_syntax::Node) -> String {
-    // Gom header cmd đa dòng đến trước thân khối (nếu có). Lấy phần trước dòng đầu có indent thân
-    // hoặc lấy dòng đầu làm fallback.
-    let seg = text.get(n.span.start..n.span.end).unwrap_or("");
-    let mut lines: Vec<&str> = Vec::new();
-    for (i, line) in seg.lines().enumerate() {
-        let t = line.trim_end();
-        if i == 0 {
-            lines.push(t.trim());
-            if t.trim_end().ends_with(':') {
-                // header có thể tiếp tục với dòng thụt lề là tham số/cờ của cmd; gom tới khi gặp dòng rỗng hoặc thân
-                continue;
-            } else {
-                break;
-            }
-        } else {
-            let raw = line;
-            let ind = raw.len() - raw.trim_start_matches([' ', '\t']).len();
-            let tr = raw.trim();
-            if tr.is_empty() {
-                break;
-            }
-            // dòng thụt lề trong header cmd: thường là `--flag ...` hoặc `ten: kieu`
-            // dừng khi gặp từ khoá thân hay câu lệnh rõ ràng
-            if ind == 0 {
-                break;
-            }
-            if tr.starts_with("let ")
-                || tr.starts_with("var ")
-                || tr.starts_with("return")
-                || tr.starts_with("if ")
-                || tr.starts_with("for ")
-                || tr.starts_with("while ")
-                || tr.starts_with("match ")
-                || tr.starts_with("print(")
-            {
-                break;
-            }
-            // gom dòng header cmd (cờ/tham số)
-            lines.push(tr);
-            if lines.len() >= 6 {
-                break;
-            }
-        }
-    }
-    mot_dong(&lines.join(" "))
+    // Lấy phần header trước Suite thân lệnh theo CST (ADR-010/ST-401d), tránh nuốt
+    // câu lệnh thân cmd khi heuristic từ khoá không nhận ra.
+    let suite_start = n.elems.iter().find_map(|e| match e {
+        Elem::Node(c) if c.kind == NodeKind::Suite => Some(c.span.start),
+        _ => None,
+    });
+    let end = suite_start.unwrap_or(n.span.end);
+    let header = text.get(n.span.start..end).unwrap_or("");
+    let gop = header
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    mot_dong(&gop)
 }
 
 fn chu_ky_item(text: &str, n: &vis_syntax::Node) -> String {

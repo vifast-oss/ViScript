@@ -169,3 +169,21 @@ fn doc_thu_muc_loi_cu_phap_exit_2() {
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(c, 2, "phải exit 2 khi có lỗi cú pháp: {e}");
 }
+
+#[test]
+fn doc_cmd_khong_nuot_than_lenh() {
+    let d = tmp_dir("doccmd");
+    let f = d.join("a.vis");
+    std::fs::write(&f, "cmd build(--release: bool = false):\n    print(\"hello\")\n").unwrap();
+    let (c, o, e) = vis(&d, &["doc", f.to_str().unwrap(), "--public-only"]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(
+        o.contains("cmd build(--release: bool = false):"),
+        "thiếu chữ ký cmd: {o}"
+    );
+    assert!(
+        !o.contains("print(\"hello\")"),
+        "không được nuốt thân lệnh: {o}"
+    );
+}

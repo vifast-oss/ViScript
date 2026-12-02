@@ -88,19 +88,32 @@ case "$TARGET" in
     *-windows-*) EXE_EXT=".exe" ;;
 esac
 
-# **ST-384b (VD-430 §2)**: trên Windows/MINGW, `python3 os.path.realpath` trả
-# `C:\...` / `C:/...` thay vì `/c/...`. Chuẩn hoá drive prefix về dạng `/c/...`
-# (và `\` → `/`) — và dùng **cùng một hàm canonical hoá cho cả 3 đường** (out-dir,
-# repo, $HOME) để mọi guard bên dưới so sánh trên cùng một biểu diễn. KHÔNG bỏ
-# kiểm tra, KHÔNG nới rule: `C:foo` (drive-relative) và UNC `\\server\...` giữ
-# nguyên, vẫn bị rule `/*` từ chối. Nếu chỉ thêm `[A-Za-z]:*` vào rule mà không
-# chuẩn hoá, guard "gốc repo/tổ tiên" sẽ vô hiệu ⇒ `rm -rf` mất cây nguồn.
+# **ST-384b (VD-430 §2)** + **ST-401d (VD-464)**: trên Windows/MINGW, Python có thể
+# là `python`/`py -3` thay vì `python3`, và `os.path.realpath` trả `C:\...` / `C:/...`
+# thay vì `/c/...`. Chuẩn hoá drive prefix về dạng `/c/...` (và `\` → `/`) — và dùng
+# **cùng một hàm canonical hoá cho cả 3 đường** (out-dir, repo, $HOME) để mọi guard
+# bên dưới so sánh trên cùng một biểu diễn. KHÔNG bỏ kiểm tra, KHÔNG nới rule:
+# `C:foo` (drive-relative) và UNC `\\server\...` giữ nguyên, vẫn bị rule `/*` từ chối.
 vis_release_canon() {
     _vr_path="$1"
+    _vr_py=""
     if command -v python3 >/dev/null 2>&1; then
-        _vr_path="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1" 2>/dev/null || printf '%s' "$1")"
+        _vr_py="python3"
+    elif command -v python >/dev/null 2>&1; then
+        _vr_py="python"
+    elif command -v py >/dev/null 2>&1; then
+        _vr_py="py -3"
+    fi
+    if [ -n "$_vr_py" ]; then
+        _vr_path="$($_vr_py -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1" 2>/dev/null | tr -d '\r' || printf '%s' "$1")"
+        [ -n "$_vr_path" ] || _vr_path="$1"
+    elif command -v realpath >/dev/null 2>&1; then
+        _vr_path="$(realpath -m "$1" 2>/dev/null | tr -d '\r' || printf '%s' "$1")"
+        [ -n "$_vr_path" ] || _vr_path="$1"
     elif [ -d "$1" ]; then
         _vr_path="$(cd "$1" && pwd -P)"
+    elif [ -d "$(dirname "$1")" ]; then
+        _vr_path="$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")"
     fi
     case "$_vr_path" in
         [A-Za-z]:/* | [A-Za-z]:\\*)
