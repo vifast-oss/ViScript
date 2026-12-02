@@ -472,3 +472,4 @@
 | VD-467 | Kiểm toán bảo mật Sóng 95 (ST-403d DONE, bắt 7 lỗi S1..S7 ⇒ ST-404d) & mở Hành lang Tự trị Sóng 96 Pha 3 (ST-405a..c) khép trọn Track v1.4.0 trên track/v1.4 — A0, 2026-12-01 | đã chốt | 6327 |
 | VD-468 | Nghiệm thu chốt 100% Track v1.4.0 (visup: ST-404a..d + ST-405a..c DONE), đồng bộ SPEC.md & đóng băng track/v1.4 — khép trọn toàn bộ lộ trình tính năng dòng 1.x — A0, 2026-12-01 | đã chốt | 6342 |
 | VD-469 | Mở Sóng 97 Đánh bóng & Hoàn thiện Thực chiến Track v1.4.0 (ST-406a..c: tải mạng install.sh/ps1, triệt ETXTBSY + test HTTPS TLS rustls, show/list --json & test PowerShell thật trên psvn) trên track/v1.4 — A0 + Người dùng, 2026-12-01 | đã chốt | 6357 |
+| VD-470 | Nghiệm thu Sóng 97 Đánh bóng Thực chiến v1.4.0 (ST-406a..c DONE: tải mạng SHA-256, triệt ETXTBSY 10/10+6/6+3/3, VISUP_CA_CERT/TLS rustls, show/list --json, install.ps1 thật trên psvn), đồng bộ SPEC.md & tái đóng băng track/v1.4 — A0, 2026-12-01 | đã chốt | 6366 |
