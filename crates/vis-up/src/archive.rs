@@ -144,6 +144,7 @@ enum TarKind {
 struct TarEntry {
     name: String,
     size: u64,
+    #[cfg_attr(not(unix), allow(dead_code))]
     mode: u32,
     kind: TarKind,
 }
