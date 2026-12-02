@@ -13,6 +13,7 @@ pub mod home;
 pub mod net;
 pub mod proxy;
 pub mod resolve;
+pub mod self_cmd;
 pub mod settings;
 pub mod sha;
 pub mod sig;
