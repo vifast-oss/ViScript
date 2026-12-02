@@ -430,7 +430,10 @@ pub fn verify_all(home: &Path) -> Result<Vec<KetQuaVerify>, String> {
     let mut out = Vec::new();
     for e in entries {
         let ket_qua = sha::verify_dir_sums(&e.path);
-        out.push(KetQuaVerify { spec: e.spec, ket_qua });
+        out.push(KetQuaVerify {
+            spec: e.spec,
+            ket_qua,
+        });
     }
     Ok(out)
 }
