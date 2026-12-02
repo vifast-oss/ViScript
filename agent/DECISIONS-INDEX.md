@@ -469,3 +469,4 @@
 | VD-464 | Nghiệm thu chốt Sóng 89-90 DONE (8/8) + ST-401a/c DONE, ký ACCEPTED ADR-010 & mở hành lang tự trị dài hạn khép trọn Track v1.3.0 (ST-401d + Sóng 92 ST-402a..d) trên track/v1.3 — A0, 2026-12-01 | đã chốt | 6283 |
 | VD-465 | Nghiệm thu chốt 100% Track v1.3.0 (ST-401b/d + Sóng 92 DONE), đồng bộ SPEC.md & đóng băng track/v1.3; ký ACCEPTED ADR-011 (visup) & mở Sóng 94 (ST-403a..c) trên track/v1.4 — A0 + Người dùng, 2026-12-01 | đã chốt | 6299 |
 | VD-466 | Kiểm toán Sóng 94 Pha 1 visup (ST-403a..c DONE + 6 điểm gia cố ST-403d), chốt kiến trúc feature net-sig & mở Hành lang Tự trị Sóng 95 Pha 2 (ST-404a..c) trên track/v1.4 — A0, 2026-12-01 | đã chốt | 6312 |
+| VD-467 | Kiểm toán bảo mật Sóng 95 (ST-403d DONE, bắt 7 lỗi S1..S7 ⇒ ST-404d) & mở Hành lang Tự trị Sóng 96 Pha 3 (ST-405a..c) khép trọn Track v1.4.0 trên track/v1.4 — A0, 2026-12-01 | đã chốt | 6327 |
