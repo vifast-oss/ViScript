@@ -466,3 +466,4 @@
 | VD-461 | Nghiệm thu chốt 100% Track v1.2.0 (ST-397b/d + ST-398a/b DONE), đồng bộ SPEC.md & SO-NO.md (202/9), ký ACCEPTED ADR-007 & mở Sóng 89 (ST-399a..c) trên track/v1.3 — A0, 2026-12-01 | đã chốt | 6229 |
 | VD-462 | Kiểm toán từng dòng Sóng 89 (4 lỗi L1..L4 ⇒ ST-399d), ký ACCEPTED ADR-008 (đích danh +9 hàm std.* 167→176: std.time UTC + std.crypto) & mở Sóng 90 (ST-400a..c) trên track/v1.3 — A0, 2026-12-01 | đã chốt | 6251 |
 | VD-463 | Kiểm toán ST-399d + Sóng 90 (mã sạch, ps đầy đĩa chặn gate/psvn ⇒ gỡ chặn + ST-400d), ký ACCEPTED ADR-009 (vis fmt --normalize-space & vis doc) & mở Sóng 91 (ST-401a..c) trên track/v1.3 — A0, 2026-12-01 | đã chốt | 6268 |
+| VD-464 | Nghiệm thu chốt Sóng 89-90 DONE (8/8) + ST-401a/c DONE, ký ACCEPTED ADR-010 & mở hành lang tự trị dài hạn khép trọn Track v1.3.0 (ST-401d + Sóng 92 ST-402a..d) trên track/v1.3 — A0, 2026-12-01 | đã chốt | 6283 |
