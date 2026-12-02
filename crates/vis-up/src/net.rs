@@ -1,0 +1,644 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-404b (ADR-011 Pha 2)** — bộ tải HTTP/1.1 gọn (HTTPS qua `net-sig`).
+
+use std::io::{Read, Write};
+use std::net::TcpStream;
+use std::time::Duration;
+
+pub const GIOI_HAN_TAI: usize = 64 * 1024 * 1024;
+pub const DEFAULT_DIST: &str = "https://github.com/vifast-oss/ViScript/releases/download";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HttpResp {
+    pub status: u16,
+    pub headers: Vec<(String, String)>,
+    pub body: Vec<u8>,
+}
+
+impl HttpResp {
+    pub fn header(&self, name: &str) -> Option<&str> {
+        let n = name.to_ascii_lowercase();
+        self.headers
+            .iter()
+            .find(|(k, _)| k.to_ascii_lowercase() == n)
+            .map(|(_, v)| v.as_str())
+    }
+}
+
+/// GET URL, theo redirect tối đa 5 lần.
+pub fn get(url: &str) -> Result<HttpResp, String> {
+    get_gioi_han(url, GIOI_HAN_TAI)
+}
+
+pub fn get_gioi_han(url: &str, limit: usize) -> Result<HttpResp, String> {
+    let mut cur = url.to_string();
+    for _ in 0..=5 {
+        let resp = get_mot_lan(&cur, limit)?;
+        if matches!(resp.status, 301 | 302 | 303 | 307 | 308) {
+            let loc = resp
+                .header("location")
+                .ok_or_else(|| format!("visup: redirect thiếu Location: {cur}"))?;
+            cur = giai_url(&cur, loc)?;
+            continue;
+        }
+        return Ok(resp);
+    }
+    Err("visup: quá nhiều redirect (tối đa 5)".to_string())
+}
+
+fn get_mot_lan(url: &str, limit: usize) -> Result<HttpResp, String> {
+    let u = parse_url(url)?;
+    let req = format!(
+        "GET {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: visup/{}\r\nAccept: */*\r\nConnection: close\r\n\r\n",
+        u.path_q, u.host_header, env!("CARGO_PKG_VERSION")
+    );
+    let bytes = if u.scheme == "https" {
+        get_https(&u, req.as_bytes(), limit)?
+    } else if u.scheme == "http" {
+        get_http(&u, req.as_bytes(), limit)?
+    } else {
+        return Err(format!("visup: scheme không hỗ trợ `{}`", u.scheme));
+    };
+    parse_http_response(&bytes, limit)
+}
+
+struct Url {
+    scheme: String,
+    host: String,
+    port: u16,
+    path_q: String,
+    host_header: String,
+}
+
+fn parse_url(url: &str) -> Result<Url, String> {
+    let (scheme, rest) = if let Some(r) = url.strip_prefix("https://") {
+        ("https".to_string(), r)
+    } else if let Some(r) = url.strip_prefix("http://") {
+        ("http".to_string(), r)
+    } else {
+        return Err(format!("visup: URL không hợp lệ `{url}`"));
+    };
+    let (auth, path_q) = match rest.find('/') {
+        Some(i) => (&rest[..i], &rest[i..]),
+        None => (rest, "/"),
+    };
+    let (host, port) = if let Some(i) = auth.rfind(':') {
+        if auth[i + 1..].chars().all(|c| c.is_ascii_digit()) {
+            let p: u16 = auth[i + 1..]
+                .parse()
+                .map_err(|_| format!("visup: port không hợp lệ: {url}"))?;
+            (auth[..i].to_string(), p)
+        } else {
+            (auth.to_string(), if scheme == "https" { 443 } else { 80 })
+        }
+    } else {
+        (auth.to_string(), if scheme == "https" { 443 } else { 80 })
+    };
+    if host.is_empty() {
+        return Err(format!("visup: URL thiếu host: {url}"));
+    }
+    let host_header = if (scheme == "https" && port == 443) || (scheme == "http" && port == 80) {
+        host.clone()
+    } else {
+        format!("{host}:{port}")
+    };
+    Ok(Url {
+        scheme,
+        host,
+        port,
+        path_q: path_q.to_string(),
+        host_header,
+    })
+}
+
+fn giai_url(base: &str, loc: &str) -> Result<String, String> {
+    if loc.starts_with("https://") || loc.starts_with("http://") {
+        return Ok(loc.to_string());
+    }
+    let b = parse_url(base)?;
+    if loc.starts_with('/') {
+        return Ok(format!("{}://{}{}", b.scheme, b.host_header, loc));
+    }
+    // relative
+    let base_path = &b.path_q;
+    let dir = match base_path.rfind('/') {
+        Some(i) => &base_path[..=i],
+        None => "/",
+    };
+    Ok(format!("{}://{}{}{}", b.scheme, b.host_header, dir, loc))
+}
+
+fn get_http(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
+    let addr = format!("{}:{}", u.host, u.port);
+    let mut stream =
+        TcpStream::connect(&addr).map_err(|e| format!("visup: không kết nối {addr}: {e}"))?;
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
+    stream
+        .write_all(req)
+        .map_err(|e| format!("visup: lỗi gửi HTTP: {e}"))?;
+    doc_toan_bo(&mut stream, limit)
+}
+
+fn doc_toan_bo<R: Read>(r: &mut R, limit: usize) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    let mut buf = [0u8; 8192];
+    loop {
+        let n = r
+            .read(&mut buf)
+            .map_err(|e| format!("visup: lỗi đọc HTTP: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        if out.len() + n > limit {
+            return Err(format!("visup: phản hồi vượt giới hạn {limit} byte"));
+        }
+        out.extend_from_slice(&buf[..n]);
+    }
+    Ok(out)
+}
+
+#[cfg(not(feature = "net-sig"))]
+fn get_https(_u: &Url, _req: &[u8], _limit: usize) -> Result<Vec<u8>, String> {
+    Err("visup: tải HTTPS yêu cầu build với feature `net-sig` (fail-closed)".to_string())
+}
+
+#[cfg(feature = "net-sig")]
+fn get_https(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
+    use std::sync::Arc;
+    let mut roots = rustls::RootCertStore::empty();
+    roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    let config = rustls::ClientConfig::builder()
+        .with_root_certificates(roots)
+        .with_no_client_auth();
+    let server_name = rustls::pki_types::ServerName::try_from(u.host.clone())
+        .map_err(|e| format!("visup: tên server TLS không hợp lệ `{}`: {e}", u.host))?;
+    let addr = format!("{}:{}", u.host, u.port);
+    let mut sock =
+        TcpStream::connect(&addr).map_err(|e| format!("visup: không kết nối {addr}: {e}"))?;
+    let _ = sock.set_read_timeout(Some(Duration::from_secs(30)));
+    let _ = sock.set_write_timeout(Some(Duration::from_secs(30)));
+    let mut conn = rustls::ClientConnection::new(Arc::new(config), server_name)
+        .map_err(|e| format!("visup: lỗi TLS: {e}"))?;
+    let mut tls = rustls::Stream::new(&mut conn, &mut sock);
+    tls.write_all(req)
+        .map_err(|e| format!("visup: lỗi gửi HTTPS: {e}"))?;
+    doc_toan_bo(&mut tls, limit)
+}
+
+fn parse_http_response(raw: &[u8], limit: usize) -> Result<HttpResp, String> {
+    let sep = tim_crlfcrlf(raw).ok_or_else(|| "visup: phản hồi HTTP không hợp lệ".to_string())?;
+    let head = &raw[..sep];
+    let mut body = raw[sep + 4..].to_vec();
+    let head_str = String::from_utf8_lossy(head);
+    let mut lines = head_str.lines();
+    let status_line = lines
+        .next()
+        .ok_or_else(|| "visup: thiếu status line".to_string())?;
+    let status = status_line
+        .split_whitespace()
+        .nth(1)
+        .ok_or_else(|| "visup: status line không hợp lệ".to_string())?
+        .parse::<u16>()
+        .map_err(|_| "visup: status code không hợp lệ".to_string())?;
+    let mut headers = Vec::new();
+    for line in lines {
+        if let Some((k, v)) = line.split_once(':') {
+            headers.push((k.trim().to_string(), v.trim().to_string()));
+        }
+    }
+    // handle chunked
+    let te = headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case("transfer-encoding"))
+        .map(|(_, v)| v.to_ascii_lowercase());
+    if te.as_deref().unwrap_or("").contains("chunked") {
+        body = decode_chunked(&body, limit)?;
+    } else if let Some(cl) = headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case("content-length"))
+    {
+        let n: usize =
+            cl.1.trim()
+                .parse()
+                .map_err(|_| "visup: Content-Length không hợp lệ".to_string())?;
+        if n > limit {
+            return Err(format!("visup: phản hồi vượt giới hạn {limit} byte"));
+        }
+        if body.len() < n {
+            return Err("visup: phản hồi bị cắt ngắn".to_string());
+        }
+        body.truncate(n);
+    }
+    if body.len() > limit {
+        return Err(format!("visup: phản hồi vượt giới hạn {limit} byte"));
+    }
+    Ok(HttpResp {
+        status,
+        headers,
+        body,
+    })
+}
+
+fn tim_crlfcrlf(b: &[u8]) -> Option<usize> {
+    b.windows(4).position(|w| w == b"\r\n\r\n")
+}
+
+fn decode_chunked(mut data: &[u8], limit: usize) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    loop {
+        let line_end = data
+            .windows(2)
+            .position(|w| w == b"\r\n")
+            .ok_or_else(|| "visup: chunked không hợp lệ".to_string())?;
+        let line = &data[..line_end];
+        let size_str = String::from_utf8_lossy(line);
+        let size_str = size_str.split(';').next().unwrap_or("").trim();
+        let size = usize::from_str_radix(size_str, 16)
+            .map_err(|_| "visup: chunk size không hợp lệ".to_string())?;
+        data = &data[line_end + 2..];
+        if size == 0 {
+            break;
+        }
+        if out.len() + size > limit {
+            return Err(format!("visup: phản hồi vượt giới hạn {limit} byte"));
+        }
+        if data.len() < size + 2 {
+            return Err("visup: chunk bị cắt ngắn".to_string());
+        }
+        out.extend_from_slice(&data[..size]);
+        data = &data[size + 2..];
+    }
+    Ok(out)
+}
+
+/// Chọn dist server: VISUP_DIST_SERVER > settings.dist_server > mặc định GitHub Releases.
+pub fn dist_server(st: &crate::settings::Settings) -> String {
+    if let Ok(v) = std::env::var("VISUP_DIST_SERVER") {
+        let t = v.trim().to_string();
+        if !t.is_empty() {
+            return t;
+        }
+    }
+    if let Some(v) = &st.dist_server {
+        let t = v.trim();
+        if !t.is_empty() {
+            return t.to_string();
+        }
+    }
+    DEFAULT_DIST.to_string()
+}
+
+/// Mục tiêu trong channel manifest.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChannelTarget {
+    pub url: String,
+    pub archive: String,
+    pub sha256: String,
+    pub size: u64,
+}
+
+/// Manifest kênh `visup-channel1`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChannelManifest {
+    pub format: String,
+    pub channel: String,
+    pub version: String,
+    pub targets: std::collections::BTreeMap<String, ChannelTarget>,
+}
+
+/// Parse JSON tối giản cho `visup-channel1` (đủ cho schema đã định).
+pub fn parse_channel_manifest(json: &str) -> Result<ChannelManifest, String> {
+    let v = parse_json(json)?;
+    let obj = v
+        .as_obj()
+        .ok_or_else(|| "visup: channel manifest phải là object JSON".to_string())?;
+    let format = obj
+        .get("format")
+        .and_then(|x| x.as_str())
+        .unwrap_or("")
+        .to_string();
+    if format != "visup-channel1" {
+        return Err(format!("visup: format channel không hỗ trợ `{format}`"));
+    }
+    let channel = obj
+        .get("channel")
+        .and_then(|x| x.as_str())
+        .unwrap_or("")
+        .to_string();
+    let version = obj
+        .get("version")
+        .and_then(|x| x.as_str())
+        .unwrap_or("")
+        .to_string();
+    if channel.is_empty() || version.is_empty() {
+        return Err("visup: channel manifest thiếu channel/version".to_string());
+    }
+    let targets_v = obj
+        .get("targets")
+        .and_then(|x| x.as_obj())
+        .ok_or_else(|| "visup: channel manifest thiếu targets".to_string())?;
+    let mut targets = std::collections::BTreeMap::new();
+    for (k, tv) in targets_v {
+        let to = tv
+            .as_obj()
+            .ok_or_else(|| format!("visup: target `{k}` không hợp lệ"))?;
+        let url = to
+            .get("url")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string();
+        let archive = to
+            .get("archive")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string();
+        let sha256 = to
+            .get("sha256")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string();
+        let size = to.get("size").and_then(|x| x.as_u64()).unwrap_or(0);
+        if url.is_empty() || archive.is_empty() || sha256.len() != 64 {
+            return Err(format!("visup: target `{k}` thiếu url/archive/sha256"));
+        }
+        targets.insert(
+            k.clone(),
+            ChannelTarget {
+                url,
+                archive,
+                sha256,
+                size,
+            },
+        );
+    }
+    Ok(ChannelManifest {
+        format,
+        channel,
+        version,
+        targets,
+    })
+}
+
+// ---- minimal JSON parser ----
+#[derive(Debug, Clone, PartialEq)]
+pub enum JVal {
+    Null,
+    Bool(bool),
+    Num(f64),
+    Str(String),
+    Arr(Vec<JVal>),
+    Obj(std::collections::BTreeMap<String, JVal>),
+}
+impl JVal {
+    pub fn as_str(&self) -> Option<&str> {
+        if let JVal::Str(s) = self {
+            Some(s)
+        } else {
+            None
+        }
+    }
+    pub fn as_obj(&self) -> Option<&std::collections::BTreeMap<String, JVal>> {
+        if let JVal::Obj(m) = self {
+            Some(m)
+        } else {
+            None
+        }
+    }
+    pub fn as_u64(&self) -> Option<u64> {
+        if let JVal::Num(n) = self {
+            if *n >= 0.0 {
+                Some(*n as u64)
+            } else {
+                None
+            }
+        } else {
+            None
+        }
+    }
+}
+
+struct Jp<'a> {
+    b: &'a [u8],
+    i: usize,
+}
+impl<'a> Jp<'a> {
+    fn skip_ws(&mut self) {
+        while self.i < self.b.len() && matches!(self.b[self.i], b' ' | b'\n' | b'\r' | b'\t') {
+            self.i += 1;
+        }
+    }
+    fn peek(&mut self) -> Option<u8> {
+        self.skip_ws();
+        self.b.get(self.i).copied()
+    }
+    fn parse_val(&mut self) -> Result<JVal, String> {
+        self.skip_ws();
+        match self.peek().ok_or_else(|| "visup: JSON rỗng".to_string())? {
+            b'"' => Ok(JVal::Str(self.parse_str()?)),
+            b'{' => self.parse_obj(),
+            b'[' => self.parse_arr(),
+            b't' => {
+                self.expect(b"true")?;
+                Ok(JVal::Bool(true))
+            }
+            b'f' => {
+                self.expect(b"false")?;
+                Ok(JVal::Bool(false))
+            }
+            b'n' => {
+                self.expect(b"null")?;
+                Ok(JVal::Null)
+            }
+            b'-' | b'0'..=b'9' => self.parse_num(),
+            c => Err(format!("visup: JSON ký tự không hợp lệ `{}`", c as char)),
+        }
+    }
+    fn expect(&mut self, s: &[u8]) -> Result<(), String> {
+        self.skip_ws();
+        if self.b.get(self.i..self.i + s.len()) == Some(s) {
+            self.i += s.len();
+            Ok(())
+        } else {
+            Err("visup: JSON token không hợp lệ".to_string())
+        }
+    }
+    fn parse_str(&mut self) -> Result<String, String> {
+        self.expect(b"\"")?;
+        let mut out = String::new();
+        while self.i < self.b.len() {
+            let c = self.b[self.i];
+            self.i += 1;
+            match c {
+                b'"' => return Ok(out),
+                b'\\' => {
+                    let e = *self
+                        .b
+                        .get(self.i)
+                        .ok_or_else(|| "visup: JSON string bị cắt".to_string())?;
+                    self.i += 1;
+                    match e {
+                        b'"' => out.push('"'),
+                        b'\\' => out.push('\\'),
+                        b'/' => out.push('/'),
+                        b'b' => out.push('\u{0008}'),
+                        b'f' => out.push('\u{000C}'),
+                        b'n' => out.push('\n'),
+                        b'r' => out.push('\r'),
+                        b't' => out.push('\t'),
+                        b'u' => {
+                            if self.i + 4 > self.b.len() {
+                                return Err("visup: JSON \\u không hợp lệ".to_string());
+                            }
+                            let hex =
+                                std::str::from_utf8(&self.b[self.i..self.i + 4]).unwrap_or("");
+                            let cp = u16::from_str_radix(hex, 16)
+                                .map_err(|_| "visup: JSON \\u không hợp lệ".to_string())?;
+                            self.i += 4;
+                            if (0xD800..=0xDBFF).contains(&cp) {
+                                // surrogate pair
+                                if self.b.get(self.i..self.i + 2) == Some(b"\\u") {
+                                    self.i += 2;
+                                    let hex2 = std::str::from_utf8(&self.b[self.i..self.i + 4])
+                                        .unwrap_or("");
+                                    let lo = u16::from_str_radix(hex2, 16)
+                                        .map_err(|_| "visup: JSON surrogate".to_string())?;
+                                    self.i += 4;
+                                    let cp = 0x10000
+                                        + (((cp as u32 - 0xD800) << 10) | (lo as u32 - 0xDC00));
+                                    if let Some(ch) = char::from_u32(cp) {
+                                        out.push(ch);
+                                    }
+                                }
+                            } else if let Some(ch) = char::from_u32(cp as u32) {
+                                out.push(ch);
+                            }
+                        }
+                        _ => return Err("visup: JSON escape không hợp lệ".to_string()),
+                    }
+                }
+                _ => {
+                    // utf-8 byte
+                    if c < 0x80 {
+                        out.push(c as char);
+                    } else {
+                        // decode utf8 sequence
+                        let w = if c & 0xE0 == 0xC0 {
+                            2
+                        } else if c & 0xF0 == 0xE0 {
+                            3
+                        } else if c & 0xF8 == 0xF0 {
+                            4
+                        } else {
+                            1
+                        };
+                        let end = (self.i - 1 + w).min(self.b.len());
+                        let s = std::str::from_utf8(&self.b[self.i - 1..end])
+                            .map_err(|_| "visup: JSON UTF-8 lỗi".to_string())?;
+                        for ch in s.chars() {
+                            out.push(ch);
+                        }
+                        self.i = end;
+                    }
+                }
+            }
+        }
+        Err("visup: JSON string chưa đóng".to_string())
+    }
+    fn parse_obj(&mut self) -> Result<JVal, String> {
+        self.expect(b"{")?;
+        let mut m = std::collections::BTreeMap::new();
+        self.skip_ws();
+        if self.peek() == Some(b'}') {
+            self.i += 1;
+            return Ok(JVal::Obj(m));
+        }
+        loop {
+            let k = self.parse_str()?;
+            self.skip_ws();
+            self.expect(b":")?;
+            let v = self.parse_val()?;
+            m.insert(k, v);
+            self.skip_ws();
+            match self.peek() {
+                Some(b',') => {
+                    self.i += 1;
+                }
+                Some(b'}') => {
+                    self.i += 1;
+                    break;
+                }
+                _ => return Err("visup: JSON object lỗi cú pháp".to_string()),
+            }
+        }
+        Ok(JVal::Obj(m))
+    }
+    fn parse_arr(&mut self) -> Result<JVal, String> {
+        self.expect(b"[")?;
+        let mut a = Vec::new();
+        self.skip_ws();
+        if self.peek() == Some(b']') {
+            self.i += 1;
+            return Ok(JVal::Arr(a));
+        }
+        loop {
+            a.push(self.parse_val()?);
+            self.skip_ws();
+            match self.peek() {
+                Some(b',') => {
+                    self.i += 1;
+                }
+                Some(b']') => {
+                    self.i += 1;
+                    break;
+                }
+                _ => return Err("visup: JSON array lỗi cú pháp".to_string()),
+            }
+        }
+        Ok(JVal::Arr(a))
+    }
+    fn parse_num(&mut self) -> Result<JVal, String> {
+        self.skip_ws();
+        let start = self.i;
+        if self.peek() == Some(b'-') {
+            self.i += 1;
+        }
+        while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
+            self.i += 1;
+        }
+        if self.i < self.b.len() && self.b[self.i] == b'.' {
+            self.i += 1;
+            while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
+                self.i += 1;
+            }
+        }
+        if self.i < self.b.len() && (self.b[self.i] == b'e' || self.b[self.i] == b'E') {
+            self.i += 1;
+            if self.i < self.b.len() && (self.b[self.i] == b'+' || self.b[self.i] == b'-') {
+                self.i += 1;
+            }
+            while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
+                self.i += 1;
+            }
+        }
+        let s = std::str::from_utf8(&self.b[start..self.i])
+            .map_err(|_| "visup: JSON number lỗi".to_string())?;
+        let n: f64 = s
+            .parse()
+            .map_err(|_| "visup: JSON number lỗi".to_string())?;
+        Ok(JVal::Num(n))
+    }
+}
+
+pub fn parse_json(s: &str) -> Result<JVal, String> {
+    let mut p = Jp {
+        b: s.as_bytes(),
+        i: 0,
+    };
+    let v = p.parse_val()?;
+    p.skip_ws();
+    if p.i != p.b.len() {
+        return Err("visup: JSON thừa dữ liệu sau giá trị".to_string());
+    }
+    Ok(v)
+}

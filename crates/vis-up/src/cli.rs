@@ -65,7 +65,9 @@ fn in_tro_giup() {
     );
     eprintln!();
     eprintln!("Cách dùng:");
-    eprintln!("  visup toolchain install <spec> --from-dir <dir> [--force]");
+    eprintln!(
+        "  visup toolchain install <spec> (--from-dir <dir> | --from-archive <file>) [--force]"
+    );
     eprintln!("  visup toolchain uninstall <spec> [--force]");
     eprintln!("  visup toolchain list");
     eprintln!("  visup default [<spec>]");
@@ -110,6 +112,7 @@ fn cmd_toolchain(args: &[String]) -> ExitCode {
 fn cmd_toolchain_install(args: &[String]) -> ExitCode {
     let mut spec: Option<String> = None;
     let mut from_dir: Option<PathBuf> = None;
+    let mut from_archive: Option<PathBuf> = None;
     let mut force = false;
     let mut i = 0;
     while i < args.len() {
@@ -122,11 +125,15 @@ fn cmd_toolchain_install(args: &[String]) -> ExitCode {
                 }
                 from_dir = Some(PathBuf::from(&args[i]));
             }
-            "--force" => force = true,
             "--from-archive" => {
-                eprintln!("visup: --from-archive chưa được hỗ trợ ở Pha 1");
-                return ExitCode::from(2);
+                i += 1;
+                if i >= args.len() {
+                    eprintln!("visup: --from-archive thiếu đường dẫn");
+                    return ExitCode::from(2);
+                }
+                from_archive = Some(PathBuf::from(&args[i]));
             }
+            "--force" => force = true,
             s if s.starts_with('-') => {
                 eprintln!("visup: cờ không hỗ trợ `{s}`");
                 return ExitCode::from(2);
@@ -150,15 +157,23 @@ fn cmd_toolchain_install(args: &[String]) -> ExitCode {
         eprintln!("{e}");
         return ExitCode::from(2);
     }
-    let Some(from_dir) = from_dir else {
-        eprintln!("visup: Pha 1 yêu cầu `--from-dir <dir>`");
-        return ExitCode::from(2);
-    };
     let home = match lay_home() {
         Ok(h) => h,
         Err(c) => return c,
     };
-    match store::install_from_dir(&home, &spec, &from_dir, force) {
+    let ket_qua = if let Some(archive) = from_archive {
+        if from_dir.is_some() {
+            eprintln!("visup: chỉ dùng một trong --from-dir hoặc --from-archive");
+            return ExitCode::from(2);
+        }
+        store::install_from_archive(&home, &spec, &archive, force)
+    } else if let Some(from_dir) = from_dir {
+        store::install_from_dir(&home, &spec, &from_dir, force)
+    } else {
+        eprintln!("visup: cần `--from-dir <dir>` hoặc `--from-archive <file>`");
+        return ExitCode::from(2);
+    };
+    match ket_qua {
         Ok(info) => {
             println!(
                 "visup: đã cài {} ({}) tại {}",

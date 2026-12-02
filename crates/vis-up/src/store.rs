@@ -30,6 +30,41 @@ pub struct ToolchainEntry {
     pub path: PathBuf,
 }
 
+/// Cài toolchain từ archive `.tar.gz`/`.zip` (ST-404b).
+pub fn install_from_archive(
+    home: &Path,
+    spec: &str,
+    archive: &Path,
+    force: bool,
+) -> Result<InstalledInfo, String> {
+    home::kiem_spec(spec)?;
+    if !archive.is_file() {
+        return Err(format!(
+            "visup: archive không tồn tại: `{}`",
+            archive.display()
+        ));
+    }
+    let tmp_root = home.join("tmp");
+    home::dam_bao_thu_muc(&tmp_root)?;
+    let unpack = tmp_root.join(format!(
+        "unpack-{}-{}",
+        std::process::id(),
+        safe_file_name(spec)
+    ));
+    if unpack.exists() {
+        let _ = std::fs::remove_dir_all(&unpack);
+    }
+    home::dam_bao_thu_muc(&unpack)?;
+    let r = crate::archive::giai_nen(archive, &unpack);
+    if let Err(e) = r {
+        let _ = std::fs::remove_dir_all(&unpack);
+        return Err(e);
+    }
+    let r = install_from_dir(home, spec, &unpack, force);
+    let _ = std::fs::remove_dir_all(&unpack);
+    r
+}
+
 /// Cài toolchain từ thư mục ngoại tuyến (tương thích output `bin/vis-release`).
 pub fn install_from_dir(
     home: &Path,

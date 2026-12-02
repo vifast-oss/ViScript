@@ -13,8 +13,16 @@ path = "src/lib.rs"
 name = "visup"
 path = "src/main.rs"
 
+[features]
+default = []
+net-sig = ["dep:ring", "dep:rustls", "dep:webpki-roots"]
+
 [dependencies]
 sha2 = { workspace = true }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+ring = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }
+webpki-roots = { workspace = true, optional = true }
 
 [dev-dependencies]
 sha2 = { workspace = true }

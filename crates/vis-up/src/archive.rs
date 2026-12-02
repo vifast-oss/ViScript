@@ -1,0 +1,457 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-404b (ADR-011 Pha 2)** — giải nén an toàn `.tar.gz` / `.zip`.
+//!
+//! Chặn symlink/hardlink/device, path traversal (`..`, `/`, `\`, `:`),
+//! giới hạn 64 MiB tổng và 256 tệp.
+
+use std::fs;
+use std::io::{self, Read};
+use std::path::{Path, PathBuf};
+
+const GIOI_HAN_TONG: u64 = 64 * 1024 * 1024;
+const GIOI_HAN_TEP: usize = 256;
+
+/// Giải nén archive (`.tar.gz` hoặc `.zip`) vào `dst_dir`.
+pub fn giai_nen(archive: &Path, dst_dir: &Path) -> Result<(), String> {
+    let name = archive
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    if name.ends_with(".tar.gz") || name.ends_with(".tgz") {
+        giai_nen_tar_gz(archive, dst_dir)
+    } else if name.ends_with(".zip") {
+        giai_nen_zip(archive, dst_dir)
+    } else {
+        Err(format!(
+            "visup: định dạng archive không hỗ trợ `{}` (chỉ .tar.gz/.zip)",
+            archive.display()
+        ))
+    }
+}
+
+fn kiem_ten_an_toan(name: &str) -> Result<PathBuf, String> {
+    if name.is_empty() {
+        return Err("visup: archive chứa tên tệp rỗng".to_string());
+    }
+    if name.contains('\\') || name.contains(':') || name.starts_with('/') {
+        return Err(format!(
+            "visup: archive chứa đường dẫn không an toàn `{name}`"
+        ));
+    }
+    let mut rel = PathBuf::new();
+    for seg in name.split('/') {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        if seg == ".." {
+            return Err(format!("visup: archive chứa path traversal `{name}`"));
+        }
+        rel.push(seg);
+    }
+    if rel.as_os_str().is_empty() {
+        return Err(format!("visup: archive chứa đường dẫn rỗng `{name}`"));
+    }
+    Ok(rel)
+}
+
+fn dam_bao_cha(dst_dir: &Path, rel: &Path) -> Result<PathBuf, String> {
+    let full = dst_dir.join(rel);
+    if let Some(parent) = full.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("visup: không tạo thư mục `{}`: {e}", parent.display()))?;
+    }
+    Ok(full)
+}
+
+struct GioiHanR<'a, R: Read> {
+    inner: &'a mut R,
+    con_lai: u64,
+}
+
+impl<'a, R: Read> Read for GioiHanR<'a, R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        if self.con_lai == 0 {
+            return Ok(0);
+        }
+        let muon = buf.len().min(self.con_lai as usize);
+        let n = self.inner.read(&mut buf[..muon])?;
+        self.con_lai = self.con_lai.saturating_sub(n as u64);
+        Ok(n)
+    }
+}
+
+fn giai_nen_tar_gz(archive: &Path, dst_dir: &Path) -> Result<(), String> {
+    let f = fs::File::open(archive)
+        .map_err(|e| format!("visup: không mở archive `{}`: {e}", archive.display()))?;
+    let gz = flate2::read::GzDecoder::new(f);
+    let mut tar = TarReader { r: gz };
+    let mut tong: u64 = 0;
+    let mut dem: usize = 0;
+    while let Some(ent) = tar.next_entry()? {
+        dem += 1;
+        if dem > GIOI_HAN_TEP {
+            return Err(format!("visup: archive vượt quá {GIOI_HAN_TEP} tệp"));
+        }
+        let rel = kiem_ten_an_toan(&ent.name)?;
+        match ent.kind {
+            TarKind::Directory => {
+                fs::create_dir_all(dst_dir.join(&rel))
+                    .map_err(|e| format!("visup: không tạo thư mục `{}`: {e}", rel.display()))?;
+            }
+            TarKind::Regular => {
+                if tong.saturating_add(ent.size) > GIOI_HAN_TONG {
+                    return Err("visup: archive vượt quá giới hạn 64 MiB".to_string());
+                }
+                let full = dam_bao_cha(dst_dir, &rel)?;
+                let mut out = fs::File::create(&full)
+                    .map_err(|e| format!("visup: không ghi `{}`: {e}", full.display()))?;
+                let mut limited = GioiHanR {
+                    inner: &mut tar.r,
+                    con_lai: ent.size,
+                };
+                let n = io::copy(&mut limited, &mut out)
+                    .map_err(|e| format!("visup: lỗi giải nén `{}`: {e}", ent.name))?;
+                if n != ent.size {
+                    return Err(format!("visup: kích thước tệp `{}` không khớp", ent.name));
+                }
+                tar.skip_pad(ent.size)?;
+                tong += ent.size;
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    let mode = if ent.mode & 0o111 != 0 { 0o755 } else { 0o644 };
+                    let _ = fs::set_permissions(&full, fs::Permissions::from_mode(mode));
+                }
+            }
+            TarKind::Unsupported => {
+                return Err(format!(
+                    "visup: archive chứa mục không hỗ trợ (symlink/hardlink/device): `{}`",
+                    ent.name
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TarKind {
+    Regular,
+    Directory,
+    Unsupported,
+}
+struct TarEntry {
+    name: String,
+    size: u64,
+    mode: u32,
+    kind: TarKind,
+}
+struct TarReader<R: Read> {
+    r: R,
+}
+
+impl<R: Read> TarReader<R> {
+    fn read_exact_or_eof(&mut self, buf: &mut [u8]) -> Result<bool, String> {
+        let mut off = 0;
+        while off < buf.len() {
+            let n = self
+                .r
+                .read(&mut buf[off..])
+                .map_err(|e| format!("visup: lỗi đọc tar: {e}"))?;
+            if n == 0 {
+                if off == 0 {
+                    return Ok(false);
+                }
+                return Err("visup: tar header bị cắt ngắn".to_string());
+            }
+            off += n;
+        }
+        Ok(true)
+    }
+
+    fn skip_pad(&mut self, size: u64) -> Result<(), String> {
+        let pad = (512 - (size % 512)) % 512;
+        if pad == 0 {
+            return Ok(());
+        }
+        let mut buf = [0u8; 512];
+        self.r
+            .read_exact(&mut buf[..pad as usize])
+            .map_err(|e| format!("visup: lỗi đọc tar pad: {e}"))
+    }
+
+    fn next_entry(&mut self) -> Result<Option<TarEntry>, String> {
+        let mut header = [0u8; 512];
+        loop {
+            if !self.read_exact_or_eof(&mut header)? {
+                return Ok(None);
+            }
+            if header.iter().all(|&b| b == 0) {
+                return Ok(None);
+            }
+            // checksum
+            let mut sum: u32 = 0;
+            for (i, &b) in header.iter().enumerate() {
+                if (148..156).contains(&i) {
+                    sum += b' ' as u32;
+                } else {
+                    sum += b as u32;
+                }
+            }
+            let chks = parse_octal(&header[148..156]);
+            if chks != sum as u64 {
+                return Err("visup: tar checksum không hợp lệ".to_string());
+            }
+            let name = parse_name(&header);
+            let mode = parse_octal(&header[100..108]) as u32;
+            let size = parse_octal(&header[124..136]);
+            let typeflag = header[156];
+            let kind = match typeflag {
+                b'0' | 0 => TarKind::Regular,
+                b'5' => TarKind::Directory,
+                b'x' | b'g' => {
+                    // pax extended/global - skip data
+                    self.skip_data(size)?;
+                    continue;
+                }
+                b'1' | b'2' | b'3' | b'4' | b'6' => TarKind::Unsupported,
+                _ => TarKind::Unsupported,
+            };
+            if matches!(kind, TarKind::Directory) {
+                self.skip_data(size)?;
+                return Ok(Some(TarEntry {
+                    name,
+                    size: 0,
+                    mode,
+                    kind,
+                }));
+            }
+            if matches!(kind, TarKind::Unsupported) {
+                self.skip_data(size)?;
+                return Ok(Some(TarEntry {
+                    name,
+                    size,
+                    mode,
+                    kind,
+                }));
+            }
+            return Ok(Some(TarEntry {
+                name,
+                size,
+                mode,
+                kind,
+            }));
+        }
+    }
+
+    fn skip_data(&mut self, size: u64) -> Result<(), String> {
+        let mut left = size;
+        let mut buf = [0u8; 8192];
+        while left > 0 {
+            let take = left.min(buf.len() as u64) as usize;
+            self.r
+                .read_exact(&mut buf[..take])
+                .map_err(|e| format!("visup: lỗi đọc tar: {e}"))?;
+            left -= take as u64;
+        }
+        self.skip_pad(size)
+    }
+}
+
+fn parse_octal(field: &[u8]) -> u64 {
+    let mut v: u64 = 0;
+    for &b in field {
+        if b == 0 || b == b' ' {
+            if v == 0 {
+                continue;
+            } else {
+                break;
+            }
+        }
+        if !(b'0'..=b'7').contains(&b) {
+            break;
+        }
+        v = v.saturating_mul(8).saturating_add((b - b'0') as u64);
+    }
+    // some tar uses base-256 for large values; rare, treat as 0-safe fallback
+    v
+}
+
+fn parse_name(header: &[u8; 512]) -> String {
+    let name = parse_cstr(&header[0..100]);
+    let magic = &header[257..263];
+    let prefix = parse_cstr(&header[345..500]);
+    if (magic.starts_with(b"ustar")) && !prefix.is_empty() {
+        format!("{prefix}/{name}")
+    } else {
+        name
+    }
+}
+
+fn parse_cstr(buf: &[u8]) -> String {
+    let len = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
+    String::from_utf8_lossy(&buf[..len]).trim().to_string()
+}
+
+fn giai_nen_zip(archive: &Path, dst_dir: &Path) -> Result<(), String> {
+    let data = fs::read(archive)
+        .map_err(|e| format!("visup: không đọc archive `{}`: {e}", archive.display()))?;
+    let eocd = tim_eocd(&data)?;
+    let mut off = eocd.cd_off as usize;
+    let cd_end = off.saturating_add(eocd.cd_size as usize);
+    if cd_end > data.len() {
+        return Err("visup: zip central directory vượt quá tệp".to_string());
+    }
+    let mut tong: u64 = 0;
+    let mut dem: usize = 0usize;
+    for _ in 0..eocd.cd_count {
+        if off + 46 > cd_end {
+            return Err("visup: zip CD bị cắt ngắn".to_string());
+        }
+        let sig = u32_le(&data[off..off + 4]);
+        if sig != 0x02014b50 {
+            return Err("visup: zip CD signature không hợp lệ".to_string());
+        }
+        let flags = u16_le(&data[off + 8..off + 10]);
+        let method = u16_le(&data[off + 10..off + 12]);
+        let comp_size = u32_le(&data[off + 20..off + 24]) as u64;
+        let uncomp_size = u32_le(&data[off + 24..off + 28]) as u64;
+        let name_len = u16_le(&data[off + 28..off + 30]) as usize;
+        let extra_len = u16_le(&data[off + 30..off + 32]) as usize;
+        let comment_len = u16_le(&data[off + 32..off + 34]) as usize;
+        let ext_attr = u32_le(&data[off + 38..off + 42]);
+        let lh_off = u32_le(&data[off + 42..off + 46]) as usize;
+        let name_start = off + 46;
+        let name_end = name_start + name_len;
+        if name_end > data.len() {
+            return Err("visup: zip name vượt biên".to_string());
+        }
+        let name = String::from_utf8_lossy(&data[name_start..name_end]).to_string();
+        let next = name_end + extra_len + comment_len;
+        off = next;
+
+        if flags & 0x1 != 0 {
+            return Err(format!("visup: zip mục mã hoá không được hỗ trợ: `{name}`"));
+        }
+        // symlink detection via Unix mode in upper 16 bits
+        let unix_mode = (ext_attr >> 16) as u32;
+        let file_type = unix_mode & 0o170000;
+        if file_type == 0o120000 {
+            return Err(format!(
+                "visup: zip chứa symlink không được hỗ trợ: `{name}`"
+            ));
+        }
+
+        let is_dir = name.ends_with('/');
+        let rel_name = name.trim_end_matches('/').to_string();
+        if rel_name.is_empty() {
+            continue;
+        }
+        let rel = kiem_ten_an_toan(&rel_name)?;
+        dem += 1;
+        if dem > GIOI_HAN_TEP {
+            return Err(format!("visup: archive vượt quá {GIOI_HAN_TEP} tệp"));
+        }
+
+        if is_dir || file_type == 0o040000 {
+            fs::create_dir_all(dst_dir.join(&rel))
+                .map_err(|e| format!("visup: không tạo thư mục `{}`: {e}", rel.display()))?;
+            continue;
+        }
+        // regular file (or unknown mode - treat as regular)
+        if file_type != 0 && file_type != 0o100000 {
+            return Err(format!("visup: zip chứa loại tệp không hỗ trợ: `{name}`"));
+        }
+        if tong.saturating_add(uncomp_size) > GIOI_HAN_TONG {
+            return Err("visup: archive vượt quá giới hạn 64 MiB".to_string());
+        }
+
+        // read local file header
+        if lh_off + 30 > data.len() {
+            return Err("visup: zip LFH vượt biên".to_string());
+        }
+        if u32_le(&data[lh_off..lh_off + 4]) != 0x04034b50 {
+            return Err("visup: zip LFH signature không hợp lệ".to_string());
+        }
+        let lh_name_len = u16_le(&data[lh_off + 26..lh_off + 28]) as usize;
+        let lh_extra_len = u16_le(&data[lh_off + 28..lh_off + 30]) as usize;
+        let data_start = lh_off + 30 + lh_name_len + lh_extra_len;
+        let data_end = data_start.saturating_add(comp_size as usize);
+        if data_end > data.len() {
+            return Err("visup: zip data vượt biên".to_string());
+        }
+        let comp_data = &data[data_start..data_end];
+
+        let out_bytes = match method {
+            0 => {
+                if comp_size != uncomp_size {
+                    return Err(format!("visup: zip stored size không khớp: `{name}`"));
+                }
+                comp_data.to_vec()
+            }
+            8 => {
+                let mut dec = flate2::read::DeflateDecoder::new(comp_data);
+                let mut out = Vec::with_capacity(uncomp_size.min(GIOI_HAN_TONG) as usize);
+                dec.read_to_end(&mut out)
+                    .map_err(|e| format!("visup: lỗi giải nén zip `{name}`: {e}"))?;
+                out
+            }
+            _ => {
+                return Err(format!(
+                    "visup: zip compression method {method} không hỗ trợ: `{name}`"
+                ))
+            }
+        };
+        if out_bytes.len() as u64 != uncomp_size {
+            return Err(format!(
+                "visup: zip kích thước giải nén không khớp: `{name}`"
+            ));
+        }
+
+        let full = dam_bao_cha(dst_dir, &rel)?;
+        fs::write(&full, &out_bytes)
+            .map_err(|e| format!("visup: không ghi `{}`: {e}", full.display()))?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = if unix_mode & 0o111 != 0 { 0o755 } else { 0o644 };
+            let _ = fs::set_permissions(&full, fs::Permissions::from_mode(mode));
+        }
+        tong += uncomp_size;
+    }
+    Ok(())
+}
+
+struct Eocd {
+    cd_off: u32,
+    cd_size: u32,
+    cd_count: u32,
+}
+
+fn tim_eocd(data: &[u8]) -> Result<Eocd, String> {
+    if data.len() < 22 {
+        return Err("visup: zip quá nhỏ".to_string());
+    }
+    let max_back = data.len().min(22 + 65535);
+    for i in (data.len() - max_back..=data.len() - 22).rev() {
+        if u32_le(&data[i..i + 4]) == 0x06054b50 {
+            let cd_count = u16_le(&data[i + 10..i + 12]) as u32;
+            let cd_size = u32_le(&data[i + 12..i + 16]);
+            let cd_off = u32_le(&data[i + 16..i + 20]);
+            return Ok(Eocd {
+                cd_off,
+                cd_size,
+                cd_count,
+            });
+        }
+    }
+    Err("visup: không tìm thấy EOCD trong zip".to_string())
+}
+
+fn u16_le(b: &[u8]) -> u16 {
+    u16::from_le_bytes([b[0], b[1]])
+}
+fn u32_le(b: &[u8]) -> u32 {
+    u32::from_le_bytes([b[0], b[1], b[2], b[3]])
+}
