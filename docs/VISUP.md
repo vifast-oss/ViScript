@@ -110,12 +110,12 @@ channel = "stable"
 |---|---|
 | `visup toolchain install <spec> (--from-dir <dir> \| --from-archive <file>) [--force]` | Cài toolchain từ thư mục hoặc archive `.tar.gz`/`.zip` |
 | `visup toolchain uninstall <spec> [--force]` | Gỡ toolchain (chặn gỡ default nếu thiếu `--force`) |
-| `visup toolchain list` | Liệt kê toolchain đã cài |
+| `visup toolchain list [--json]` | Liệt kê toolchain đã cài (JSON khi có `--json`) |
 | `visup default [<spec>]` | Xem/đặt toolchain mặc định |
 | `visup override set <spec> [--path <dir>]` | Ghim override theo thư mục |
 | `visup override unset [--path <dir>]` | Gỡ override |
 | `visup override list` | Liệt kê override |
-| `visup show` | Hiển thị trạng thái visup/toolchain đang hoạt động |
+| `visup show [--json]` | Hiển thị trạng thái visup/toolchain đang hoạt động (JSON khi có `--json`) |
 | `visup which vis` | In đường dẫn `vis` đang được chọn |
 | `visup run <spec> [--] <args...>` | Chạy tạm với toolchain chỉ định |
 | `visup verify [<spec>]` | Kiểm tra SHA256SUMS toolchain |

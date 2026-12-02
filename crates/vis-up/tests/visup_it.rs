@@ -53,3 +53,6 @@ mod proxy_resolve;
 
 #[path = "visup_it/net_update.rs"]
 mod net_update;
+
+#[path = "visup_it/net_tls.rs"]
+mod net_tls;

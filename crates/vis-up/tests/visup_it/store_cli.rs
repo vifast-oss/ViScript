@@ -409,3 +409,126 @@ fn a3_sha256sums_chan_colon_va_phai_phu_vis_binary() {
     assert_ne!(c, 0, "SHA256SUMS không phủ vis phải bị từ chối: {e}");
     let _ = std::fs::remove_dir_all(&home);
 }
+
+#[test]
+fn st406c_list_json_parse_duoc_va_giu_text_mac_dinh() {
+    let home = tmp("json-list");
+    let src1 = home.join("src-1.3.0");
+    let src2 = home.join("src-1.4.0");
+    write_fake_release(&src1, "1.3.0");
+    write_fake_release(&src2, "1.4.0");
+    let (c, _, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.3.0",
+            "--from-dir",
+            src1.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "install 1.3.0: {e}");
+    let (c, _, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.4.0",
+            "--from-dir",
+            src2.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "install 1.4.0: {e}");
+    let (c, _, e) = run_visup(&home, &["default", "1.4.0"]);
+    assert_eq!(c, 0, "default: {e}");
+
+    // text mặc định giữ nguyên
+    let (c, o, e) = run_visup(&home, &["list"]);
+    assert_eq!(c, 0, "list text: {e}");
+    assert!(o.contains("1.3.0") && o.contains("1.4.0"), "text list: {o}");
+    assert!(o.contains("default"), "text list default: {o}");
+
+    // --json parse được
+    let (c, o, e) = run_visup(&home, &["list", "--json"]);
+    assert_eq!(c, 0, "list json: {e}\n{o}");
+    let j = vis_up::net::parse_json(o.trim()).expect("parse list json");
+    let obj = j.as_obj().expect("list json obj");
+    assert_eq!(obj.get("default").and_then(|v| v.as_str()), Some("1.4.0"));
+    let tcs = obj.get("toolchains").expect("toolchains");
+    let arr = match tcs {
+        vis_up::net::JVal::Arr(a) => a,
+        _ => panic!("toolchains not array"),
+    };
+    assert_eq!(arr.len(), 2);
+    let has_130 = arr.iter().any(|it| {
+        it.as_obj()
+            .and_then(|o| o.get("spec"))
+            .and_then(|v| v.as_str())
+            == Some("1.3.0")
+    });
+    let has_140 = arr.iter().any(|it| {
+        it.as_obj()
+            .and_then(|o| o.get("spec"))
+            .and_then(|v| v.as_str())
+            == Some("1.4.0")
+    });
+    assert!(has_130 && has_140, "thiếu spec: {o}");
+
+    // toolchain list --json cũng hoạt động
+    let (c, o2, e) = run_visup(&home, &["toolchain", "list", "--json"]);
+    assert_eq!(c, 0, "toolchain list json: {e}");
+    let j2 = vis_up::net::parse_json(o2.trim()).expect("parse toolchain list json");
+    assert!(j2.as_obj().is_some());
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn st406c_show_json_parse_duoc_va_giu_text_mac_dinh() {
+    let home = tmp("json-show");
+    let src = home.join("src-1.4.0");
+    write_fake_release(&src, "1.4.0");
+    let (c, _, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.4.0",
+            "--from-dir",
+            src.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "install: {e}");
+    let (c, _, e) = run_visup(&home, &["default", "1.4.0"]);
+    assert_eq!(c, 0, "default: {e}");
+
+    let (c, o, e) = run_visup(&home, &["show"]);
+    assert_eq!(c, 0, "show text: {e}");
+    assert!(o.contains("VISUP_HOME="), "show text home: {o}");
+    assert!(
+        o.contains("default_toolchain=1.4.0"),
+        "show text default: {o}"
+    );
+
+    let (c, o, e) = run_visup(&home, &["show", "--json"]);
+    assert_eq!(c, 0, "show json: {e}\n{o}");
+    let j = vis_up::net::parse_json(o.trim()).expect("parse show json");
+    let obj = j.as_obj().expect("show json obj");
+    assert_eq!(
+        obj.get("default_toolchain").and_then(|v| v.as_str()),
+        Some("1.4.0")
+    );
+    assert!(obj.get("visup_home").and_then(|v| v.as_str()).is_some());
+    let inst = obj
+        .get("installed_toolchains")
+        .expect("installed_toolchains");
+    let arr = match inst {
+        vis_up::net::JVal::Arr(a) => a,
+        _ => panic!("installed_toolchains not array"),
+    };
+    assert!(!arr.is_empty());
+    let active = obj.get("active").expect("active");
+    let aobj = active.as_obj().expect("active obj");
+    assert_eq!(aobj.get("spec").and_then(|v| v.as_str()), Some("1.4.0"));
+    assert!(aobj.get("vis_bin").and_then(|v| v.as_str()).is_some());
+    let _ = std::fs::remove_dir_all(&home);
+}

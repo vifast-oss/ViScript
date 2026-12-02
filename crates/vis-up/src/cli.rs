@@ -62,6 +62,26 @@ pub fn main_entry() -> ExitCode {
     }
 }
 
+fn json_escape(s: &str) -> String {
+    let mut o = String::with_capacity(s.len() + 2);
+    o.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => o.push_str("\\\""),
+            '\\' => o.push_str("\\\\"),
+            '\n' => o.push_str("\\n"),
+            '\r' => o.push_str("\\r"),
+            '\t' => o.push_str("\\t"),
+            c if c < '\u{20}' => {
+                use std::fmt::Write;
+                let _ = write!(o, "\\u{:04x}", c as u32);
+            }
+            c => o.push(c),
+        }
+    }
+    o.push('"');
+    o
+}
 fn in_tro_giup() {
     eprintln!(
         "visup {} — trình quản lý đa phiên bản ViScript (ADR-011)",
@@ -73,12 +93,12 @@ fn in_tro_giup() {
         "  visup toolchain install <spec> (--from-dir <dir> | --from-archive <file>) [--force]"
     );
     eprintln!("  visup toolchain uninstall <spec> [--force]");
-    eprintln!("  visup toolchain list");
+    eprintln!("  visup toolchain list [--json]");
     eprintln!("  visup default [<spec>]");
     eprintln!("  visup override set <spec> [--path <dir>]");
     eprintln!("  visup override unset [--path <dir>]");
     eprintln!("  visup override list");
-    eprintln!("  visup show");
+    eprintln!("  visup show [--json]");
     eprintln!("  visup which vis");
     eprintln!("  visup run <spec> [--] <args...>");
     eprintln!("  visup verify [<spec>]");
@@ -250,9 +270,15 @@ fn cmd_toolchain_list(args: &[String]) -> ExitCode {
         in_tro_giup();
         return ExitCode::SUCCESS;
     }
-    if !args.is_empty() {
-        eprintln!("visup: toolchain list không nhận tham số");
-        return ExitCode::from(2);
+    let mut json = false;
+    for a in args {
+        match a.as_str() {
+            "--json" => json = true,
+            s => {
+                eprintln!("visup: toolchain list không nhận tham số `{s}`");
+                return ExitCode::from(2);
+            }
+        }
     }
     let home = match lay_home() {
         Ok(h) => h,
@@ -268,6 +294,37 @@ fn cmd_toolchain_list(args: &[String]) -> ExitCode {
     let st = settings::Settings::load(&settings::settings_path(&home)).unwrap_or_default();
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let active = resolve::giai_quyet_khong_plus(&home, &cwd).ok();
+    if json {
+        let default_s = st
+            .default_toolchain
+            .as_deref()
+            .map(json_escape)
+            .unwrap_or_else(|| "null".to_string());
+        let active_s = active
+            .as_ref()
+            .map(|a| json_escape(&a.spec))
+            .unwrap_or_else(|| "null".to_string());
+        let mut items = Vec::new();
+        for e in &entries {
+            let is_default = st.default_toolchain.as_deref() == Some(e.spec.as_str());
+            let is_active = active.as_ref().map(|a| a.spec.as_str()) == Some(e.spec.as_str());
+            items.push(format!(
+                "{{\"dir_name\":{},\"spec\":{},\"target\":{},\"default\":{},\"active\":{}}}",
+                json_escape(&e.dir_name),
+                json_escape(&e.spec),
+                json_escape(&e.target),
+                if is_default { "true" } else { "false" },
+                if is_active { "true" } else { "false" },
+            ));
+        }
+        println!(
+            "{{\"default\":{},\"active\":{},\"toolchains\":[{}]}}",
+            default_s,
+            active_s,
+            items.join(",")
+        );
+        return ExitCode::SUCCESS;
+    }
     if entries.is_empty() {
         println!("(không có toolchain nào được cài)");
         return ExitCode::SUCCESS;
@@ -512,27 +569,60 @@ fn cmd_override_list(args: &[String]) -> ExitCode {
 }
 
 fn cmd_show(args: &[String]) -> ExitCode {
-    if !args.is_empty() {
-        eprintln!("visup: show không nhận tham số");
-        return ExitCode::from(2);
+    let mut json = false;
+    for a in args {
+        match a.as_str() {
+            "--json" => json = true,
+            s => {
+                eprintln!("visup: show không nhận tham số `{s}`");
+                return ExitCode::from(2);
+            }
+        }
     }
     let home = match lay_home() {
         Ok(h) => h,
         Err(c) => return c,
     };
-    println!("VISUP_HOME={}", home.display());
     let st = settings::Settings::load(&settings::settings_path(&home)).unwrap_or_default();
+    let entries = store::list(&home).unwrap_or_default();
+    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let active = resolve::giai_quyet_khong_plus(&home, &cwd);
+    if json {
+        let default_s = st
+            .default_toolchain
+            .as_deref()
+            .map(json_escape)
+            .unwrap_or_else(|| "null".to_string());
+        let installed: Vec<String> = entries.iter().map(|e| json_escape(&e.dir_name)).collect();
+        let active_s = match &active {
+            Ok(a) => format!(
+                "{{\"spec\":{},\"source\":{},\"vis_bin\":{},\"installed\":{}}}",
+                json_escape(&a.spec),
+                json_escape(&mo_ta_nguon(&a.nguon)),
+                json_escape(&a.vis_bin.display().to_string()),
+                if a.vis_bin.is_file() { "true" } else { "false" }
+            ),
+            Err(_) => "null".to_string(),
+        };
+        println!(
+            "{{\"visup_home\":{},\"default_toolchain\":{},\"installed_toolchains\":[{}],\"active\":{}}}",
+            json_escape(&home.display().to_string()),
+            default_s,
+            installed.join(","),
+            active_s
+        );
+        return ExitCode::SUCCESS;
+    }
+    println!("VISUP_HOME={}", home.display());
     println!(
         "default_toolchain={}",
         st.default_toolchain.as_deref().unwrap_or("(chưa đặt)")
     );
-    let entries = store::list(&home).unwrap_or_default();
     println!("installed_toolchains={}", entries.len());
     for e in &entries {
         println!("  - {}", e.dir_name);
     }
-    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
-    match resolve::giai_quyet_khong_plus(&home, &cwd) {
+    match active {
         Ok(a) => {
             println!("active_spec={}", a.spec);
             println!("active_source={}", mo_ta_nguon(&a.nguon));
