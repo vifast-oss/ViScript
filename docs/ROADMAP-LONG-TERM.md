@@ -90,7 +90,7 @@ flowchart LR
 
 ---
 
-### Chân trời 3.5 — `v1.4.0`: `visup` Trình Quản lý Đa Phiên bản & Chuỗi cung ứng *(Sóng 94–97 · SemVer `1.x` Additive · **HOÀN TẤT 100% TÍNH NĂNG + BẢO MẬT + ĐẶC TẢ & ĐÓNG BĂNG trên `track/v1.4`**, `VD-468`)*
+### Chân trời 3.5 — `v1.4.0`: `visup` Trình Quản lý Đa Phiên bản & Chuỗi cung ứng *(Sóng 94–98 · SemVer `1.x` Additive · **Đang chạy Sóng 97 đánh bóng thực chiến trên `track/v1.4`**, `VD-469`)*
 
 **Mục tiêu**: xây dựng trình quản lý nhiều phiên bản **`visup`** (tương đương `rustup` của Rust) làm **hạ tầng cầu nối chiến lược ngay trước `v2.0.0` (VS4)** — cho phép cài song song `1.x` và `2.0.0-alpha`, ghim phiên bản theo dự án (`vis-toolchain.toml`/`.vis-version`), phân phối qua GitHub Releases (+ `VISUP_DIST_SERVER`) kèm xác thực SHA-256 & Ed25519 đa khoá.
 
@@ -99,12 +99,14 @@ flowchart LR
 | **Pha 1 · Lõi Ngoại tuyến + Multi-Call Proxy (`Sóng 94`)** | `ADR-011` *(`ACCEPTED`, `VD-465` · `DONE`)* | Crate `crates/vis-up` ở Tầng 4 DAG (`24 crate / 5 tầng`, `#![forbid(unsafe_code)]`, 0 crate ngoài mới — chỉ `std` + `sha2`), `$VISUP_HOME`, cài `--from-dir` xác thực `SHA256SUMS` + rename nguyên tử có rollback, multi-call proxy 5 bậc (`+spec`, `VIS_TOOLCHAIN`, `override`, `vis-toolchain.toml`/`.vis-version` parent-walk có biên, `default`), Unix `exec()` / Windows hardlink+spawn, `crates/vis-up/tests/visup_it.rs` (`R8 = 40/40`) (`ST-403a..d`). |
 | **Pha 2 · Archive Phát hành, HTTPS & Ed25519 (`Sóng 95`)** | `ADR-011` *(`ACCEPTED`, `VD-465` · `DONE`)* | Nâng `bin/vis-release` xuất `.tar.gz`/`.zip` tái lập + `SHA256SUMS` archive + `channel-<name>.json`; giải nén an toàn chống zip-bomb/PAX-DoS/path-traversal/symlink (`flate2` `rust_backend`), Ed25519 `visup-sig1` đa khoá & tải HTTP/HTTPS (feature `net-sig` fail-closed, cấm redirect downgrade/CRLF/JSON sâu); `visup update`, `self update`, `self uninstall --yes`, `cache clean` (`ST-404a..d`). |
 | **Pha 3 · Bootstrap 1 dòng, VS Code & CI (`Sóng 96`)** | `ADR-011` *(`ACCEPTED`, `VD-465` · `DONE`)* | `install.sh` (POSIX sh) & `install.ps1` (Windows) có `--dry-run`/`--no-modify-path`/`--from-dir` + `test/visup/install_test.sh`; `editors/vscode/extension.js` ưu tiên shim `visup` theo workspace (`resolveVisCommand`); `visup component list|add|remove` (`wasm-runtime`, `vscode-ext`), `docs/VISUP.md` + mẫu CI (`ST-405a..c`). |
+| **Đánh bóng Thực chiến (`Sóng 97`)** | `ADR-011` *(`VD-469` · `READY`)* | Chế độ tải mạng thật + mock HTTP cho `install.sh`/`install.ps1` (+ chạy `install.ps1` thật trên `psvn` Windows); triệt tiêu `ETXTBSY` đa luồng trong `visup_it` bằng `RwLock`; hỗ trợ `VISUP_CA_CERT` & test HTTPS TLS `rustls` cục bộ; `visup show --json` & `visup list --json` (`ST-406a..c`). |
 
 **Nhịp sóng thực tế & dự kiến**:
 - **Sóng 94 (`ST-403a..d` — `DONE` 4/4, `VD-466`/`VD-467`)**: Pha 1 lõi ngoại tuyến + proxy 5 bậc + CLI + trọn 6 điểm gia cố `A1..A6` (`crates/vis-up`, `24 crate / 5 tầng`, `R8 = 40/40`, `vis-targets --wasm` PASS `windows-msvc` + `wasm32-unknown-unknown`).
 - **Sóng 95 (`ST-404a..d` — `DONE` 4/4, `VD-468`)**: Pha 2 archive `bin/vis-release` (liên thông `visup --from-archive`), giải nén `.tar.gz`/`.zip`, Ed25519 `visup-sig1`, HTTP/HTTPS `net-sig`, `update`/`self update`/`cache clean` + vá sạch toàn bộ 7 điểm bảo mật `S1..S7`.
-- **Sóng 96 (`ST-405a..c` — `DONE` 3/3, `VD-468`)**: Pha 3 `install.sh`/`install.ps1` + `test/visup/install_test.sh` + VS Code `resolveVisCommand` + `visup component` + `docs/VISUP.md`, `39/39` test xanh default & `net-sig` trên cả `ps` + `psvn` Windows (`gate --fast` exit `0`), `vis-targets --wasm` PASS; A0 đã đồng bộ `docs/SPEC.md` §9.11 & §12.1 khép trọn Track `v1.4.0`.
-- **Sóng 97** *(chờ sau tag `v1.3.0` & `mps` rảnh)*: ghép `track/v1.4` lên `main` + Pre-Freeze 2 Pha 3-OS + **`R47`** → A0 cắt tag `v1.4.0`.
+- **Sóng 96 (`ST-405a..c` — `DONE` 3/3, `VD-468`)**: Pha 3 `install.sh`/`install.ps1` + `test/visup/install_test.sh` + VS Code `resolveVisCommand` + `visup component` + `docs/VISUP.md`, `39/39` test xanh default & `net-sig` trên cả `ps` + `psvn` Windows (`gate --fast` exit `0`), `vis-targets --wasm` PASS; A0 đã đồng bộ `docs/SPEC.md` §9.11 & §12.1.
+- **Sóng 97 (`ST-406a..c` · Hành lang Tự trị `READY` trên `track/v1.4`, `VD-469`)**: đánh bóng thực chiến (tải mạng `install.sh`/`install.ps1`, triệt `ETXTBSY` song song, `VISUP_CA_CERT` + test TLS `rustls`, `visup show/list --json`, chạy `install.ps1` thật trên Windows `psvn`).
+- **Sóng 98** *(chờ sau tag `v1.3.0` & `mps` rảnh)*: ghép `track/v1.4` lên `main` + Pre-Freeze 2 Pha 3-OS + **`R47`** → A0 cắt tag `v1.4.0`.
 
 ---
 
