@@ -92,6 +92,9 @@ fn usage_fmt() -> ExitCode {
     eprintln!(
         "  --stat: chỉ đi với --check (tệp/thư mục hoặc --stdin --check); in đúng một dòng stdout `fmt-check: <N> tệp, <M> cần sửa, <K> lỗi` (N tệp đã kiểm, M tệp cần sửa, K lỗi đọc/cú pháp), không in gì khác; lỗi chi tiết ra stderr; không đi với --json/--list/--diff/--write/--indent-report; thoát 0 (M=K=0) / 1 (M>0, K=0) / 2 (K>0 hoặc dùng sai)"
     );
+    eprintln!(
+        "  --normalize-space: opt-in (ST-401a/ADR-009); chuẩn hoá khoảng trắng biểu thức và gom dòng trống (chỉ Mode::Script); mặc định tắt, không đổi hành vi cũ"
+    );
     ExitCode::from(2)
 }
 
@@ -183,6 +186,7 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
     let mut diff_ra = false;
     // **VD-270**: `--stat` — một dòng tổng hợp của stdin khi `--check`.
     let mut stat_ra = false;
+    let mut normalize_space = false;
     let mut che_do = Mode::Script;
     let mut da_mode = false;
     let mut i = 0;
@@ -196,6 +200,7 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
             "--list" => list_ra = true,
             "--diff" => diff_ra = true,
             "--stat" => stat_ra = true,
+            "--normalize-space" => normalize_space = true,
             "--mode" => {
                 let Some(v) = args.get(i + 1) else {
                     eprintln!("vis fmt: --mode thiếu giá trị (script|command)");
@@ -307,7 +312,8 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
         }
         return ExitCode::SUCCESS;
     }
-    match vis_fmt::format_mode(&src, che_do) {
+    let opts = vis_fmt::FmtOptions { normalize_space };
+    match vis_fmt::format_mode_opts(&src, che_do, opts) {
         Err(e) => {
             if stat_ra {
                 eprintln!("# {}", dong_chan_doan(e.code, e.line, e.col, &e.message));
@@ -385,7 +391,7 @@ enum KetQuaDoc {
 }
 
 /// Đọc **một** tệp và gọi đúng formatter hiện có: `.vish` = chế độ lệnh, còn lại = script.
-fn doc_va_dinh_dang(path: &std::path::Path) -> KetQuaDoc {
+fn doc_va_dinh_dang(path: &std::path::Path, opts: vis_fmt::FmtOptions) -> KetQuaDoc {
     let src = match std::fs::read_to_string(path) {
         Ok(s) => s,
         Err(e) => return KetQuaDoc::DocLoi(e.to_string()),
@@ -395,7 +401,7 @@ fn doc_va_dinh_dang(path: &std::path::Path) -> KetQuaDoc {
     } else {
         Mode::Script
     };
-    match vis_fmt::format_mode(&src, che_do) {
+    match vis_fmt::format_mode_opts(&src, che_do, opts) {
         Ok(moi) => KetQuaDoc::Xong { src, moi, che_do },
         Err(e) => KetQuaDoc::ParseLoi(e),
     }
@@ -403,13 +409,13 @@ fn doc_va_dinh_dang(path: &std::path::Path) -> KetQuaDoc {
 
 /// **VD-270**: `vis fmt --check --json` trên danh sách đã gom/sắp — một entry mỗi tệp theo đúng
 /// thứ tự đó; thoát 2 nếu có lỗi đọc/cú pháp, ngược lại 1 nếu còn tệp cần sửa, 0 nếu sạch.
-fn xuat_fmt_json_tep(ds: &[std::path::PathBuf]) -> ExitCode {
+fn xuat_fmt_json_tep(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCode {
     let mut entries: Vec<String> = Vec::with_capacity(ds.len());
     let mut co_loi = false;
     let mut can_sua = false;
     for path in ds {
         let hien = path.display().to_string();
-        match doc_va_dinh_dang(path) {
+        match doc_va_dinh_dang(path, opts) {
             KetQuaDoc::Xong { src, moi, .. } => {
                 let formatted = moi == src;
                 if !formatted {
@@ -446,12 +452,12 @@ fn xuat_fmt_json_tep(ds: &[std::path::PathBuf]) -> ExitCode {
 /// mỗi dòng cho tệp cần sửa, không in gì khác; lỗi đọc/cú pháp ra stderr (luôn kèm tên tệp) và
 /// làm mã thoát thành 2. Thứ tự do nơi gom quyết định: đối số theo thứ tự người dùng, trong mỗi
 /// thư mục đã sắp đệ quy.
-fn xuat_fmt_list(ds: &[std::path::PathBuf]) -> ExitCode {
+fn xuat_fmt_list(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCode {
     let mut ra = String::new();
     let mut co_loi = false;
     let mut can_sua = false;
     for path in ds {
-        match doc_va_dinh_dang(path) {
+        match doc_va_dinh_dang(path, opts) {
             KetQuaDoc::Xong { src, moi, .. } => {
                 if moi != src {
                     can_sua = true;
@@ -493,11 +499,11 @@ fn dong_fmt_stat(so_tep: usize, can_sua: usize, loi: usize) -> String {
 /// **VD-270**: `vis fmt --check --stat` trên danh sách đã gom/sắp — đếm **N** tệp đã kiểm,
 /// **M** tệp cần sửa, **K** lỗi đọc/cú pháp. Chỉ in đúng một dòng tổng hợp ra stdout; chi tiết
 /// lỗi ra stderr (luôn kèm tên tệp). Exit 0 (M=K=0) / 1 (M>0, K=0) / 2 (K>0).
-fn xuat_fmt_stat(ds: &[std::path::PathBuf]) -> ExitCode {
+fn xuat_fmt_stat(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCode {
     let mut can_sua = 0usize;
     let mut loi = 0usize;
     for path in ds {
-        match doc_va_dinh_dang(path) {
+        match doc_va_dinh_dang(path, opts) {
             KetQuaDoc::Xong { src, moi, .. } => {
                 if moi != src {
                     can_sua += 1;
@@ -552,6 +558,8 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
     if args.iter().any(|a| a == "--stdin") {
         return run_fmt_stdin(args);
     }
+    let normalize_space = args.iter().any(|a| a == "--normalize-space");
+    let opts = vis_fmt::FmtOptions { normalize_space };
     // **VD-269**: đường tệp tự suy chế độ từ đuôi (`.vish` = command, còn lại = script);
     // `--mode` ở đây là nhầm lẫn ⇒ từ chối rõ thay vì coi là tên tệp.
     if args
@@ -644,20 +652,21 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             return usage_fmt();
         }
     }
-    let loc: Vec<String> = if json_ra || list_ra || diff_ra || stat_ra {
+    let loc: Vec<String> = if json_ra || list_ra || diff_ra || stat_ra || normalize_space {
         args.iter()
             .filter(|a| {
                 a.as_str() != "--json"
                     && a.as_str() != "--list"
                     && a.as_str() != "--diff"
                     && a.as_str() != "--stat"
+                    && a.as_str() != "--normalize-space"
             })
             .cloned()
             .collect()
     } else {
         Vec::new()
     };
-    let args: &[String] = if json_ra || list_ra || diff_ra || stat_ra {
+    let args: &[String] = if json_ra || list_ra || diff_ra || stat_ra || normalize_space {
         &loc
     } else {
         args
@@ -712,7 +721,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             nhom.sort_by(|a, b| a.0.cmp(&b.0));
             ds.extend(nhom.into_iter().map(|(p, _)| p));
         }
-        return xuat_fmt_stat(&ds);
+        return xuat_fmt_stat(&ds, opts);
     }
     if diff_ra {
         let mut ds: Vec<std::path::PathBuf> = Vec::new();
@@ -721,7 +730,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             nhom.sort_by(|a, b| a.0.cmp(&b.0));
             ds.extend(nhom.into_iter().map(|(p, _)| p));
         }
-        return xuat_fmt_diff(&ds);
+        return xuat_fmt_diff(&ds, opts);
     }
     if list_ra {
         let mut ds: Vec<std::path::PathBuf> = Vec::new();
@@ -730,7 +739,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             nhom.sort_by(|a, b| a.0.cmp(&b.0));
             ds.extend(nhom.into_iter().map(|(p, _)| p));
         }
-        return xuat_fmt_list(&ds);
+        return xuat_fmt_list(&ds, opts);
     }
     if json_ra {
         let mut ds: Vec<std::path::PathBuf> = Vec::new();
@@ -739,7 +748,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             nhom.sort_by(|a, b| a.0.cmp(&b.0));
             ds.extend(nhom.into_iter().map(|(p, _)| p));
         }
-        return xuat_fmt_json_tep(&ds);
+        return xuat_fmt_json_tep(&ds, opts);
     }
     let mut ds: Vec<(std::path::PathBuf, bool)> =
         gom_theo_doi_so(files).into_iter().flatten().collect();
@@ -775,7 +784,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
     let mut co_loi = false;
     for path in &ds {
         // **VD-270**: đọc + chọn chế độ + định dạng nằm trong một helper dùng chung với `--json`.
-        let (src, moi, che_do) = match doc_va_dinh_dang(path) {
+        let (src, moi, che_do) = match doc_va_dinh_dang(path, opts) {
             KetQuaDoc::DocLoi(e) => {
                 // **ST-240 / VD-242 §4 (nợ #183)**: chạy nhiều tệp phải nêu tên tệp.
                 let tien = if nhieu_tep {

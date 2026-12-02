@@ -77,12 +77,12 @@ pub(super) fn diff_dong(src: &str, moi: &str) -> Option<String> {
 }
 
 /// **VD-270**: `vis fmt --check --diff` — in unified diff cho từng tệp cần sửa.
-pub(super) fn xuat_fmt_diff(ds: &[std::path::PathBuf]) -> ExitCode {
+pub(super) fn xuat_fmt_diff(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCode {
     let mut ra = String::new();
     let mut co_loi = false;
     let mut can_sua = false;
     for path in ds {
-        match doc_va_dinh_dang(path) {
+        match doc_va_dinh_dang(path, opts) {
             KetQuaDoc::Xong { src, moi, .. } => {
                 if let Some(h) = diff_dong(&src, &moi) {
                     can_sua = true;

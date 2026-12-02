@@ -34,6 +34,13 @@ pub struct FmtError {
 /// Mã `VS0107` = tab (cảnh báo-lỗi) — **không** chặn format vì `vis fmt` chính là chỗ sửa tab.
 const VS0107: u16 = 107;
 
+/// Tuỳ chọn định dạng bổ sung (ST-401a/ADR-009). Mặc định `false` — giữ byte-identical với v1.0.0.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct FmtOptions {
+    /// Chuẩn hoá khoảng trắng biểu thức và gom dòng trống (chỉ `Mode::Script`, opt-in).
+    pub normalize_space: bool,
+}
+
 /// Định dạng `text` (mã nguồn ViScript, chế độ script). Trả về bản đã chuẩn hoá hoặc [`FmtError`].
 ///
 /// Chọn lỗi "đầu tiên" theo **tầng** (VD-38 mục 8): lỗi từ vựng `01xx` (trừ tab `VS0107`) trước, rồi
@@ -45,6 +52,12 @@ pub fn format(text: &str) -> Result<String, FmtError> {
 /// **ST-77 (VD-108)**: như [`format()`] nhưng nhận **chế độ** — `.vish` dùng [`Mode::Command`].
 /// Cùng một bộ luật lossless/idempotent, không đổi token; chỉ tái tạo thụt lề/CRLF/newline cuối.
 pub fn format_mode(text: &str, mode: Mode) -> Result<String, FmtError> {
+    format_mode_opts(text, mode, FmtOptions::default())
+}
+
+/// **ST-401a/ADR-009**: như [`format_mode()`] nhưng nhận [`FmtOptions`].
+/// Khi `normalize_space=false` (mặc định) hành vi byte-identical với [`format_mode()`].
+pub fn format_mode_opts(text: &str, mode: Mode, opts: FmtOptions) -> Result<String, FmtError> {
     let out = vis_syntax::parse(text, mode);
     // **ST-77**: chế độ lệnh có thể phát mã **không** phải 01xx/02xx (vd `VS0602` cờ lệnh sai);
     // mọi chẩn đoán **khác tab** đều chặn format — nếu không, render một CST dở dang sẽ **mất
@@ -64,7 +77,7 @@ pub fn format_mode(text: &str, mode: Mode) -> Result<String, FmtError> {
         // (sẽ làm lệch 50 fixture `.vish` đang đúng). Vẫn lossless token + idempotent.
         return Ok(render_command(&out));
     }
-    Ok(render(&out))
+    Ok(render(&out, opts))
 }
 
 /// Dựng lại `.vish` (chế độ lệnh) từ văn bản đã chuẩn hoá: giữ nguyên thụt lề gốc (chỉ tab → 4
@@ -103,7 +116,7 @@ fn render_command(out: &ParseOutput) -> String {
 /// tab ở phần thụt lề): dòng nối là dòng nằm **trong ngoặc** (`() [] {}`, nơi SPEC-lex §4 bỏ NEWLINE)
 /// hoặc bắt đầu bằng `|>` (§4.5 nối với dòng trước). Mọi chỗ khác là dòng câu lệnh — kể cả dòng
 /// **chỉ có chú thích** (khi đó độ sâu lấy theo token thật kế tiếp, xem `dong_truoc` bên dưới).
-fn render(out: &ParseOutput) -> String {
+fn render(out: &ParseOutput, opts: FmtOptions) -> String {
     let src = &out.text; // đã NFC + CRLF→LF (SPEC-lex §1/§4)
     let toks = &out.cst.tokens;
 
@@ -140,6 +153,7 @@ fn render(out: &ParseOutput) -> String {
     let mut last_end = 0usize;
     let mut at_line_start = true;
     let mut bracket_depth = 0usize;
+    let mut prev_tok: Option<&vis_syntax::Token> = None;
 
     for (i, t) in toks.iter().enumerate() {
         match t.kind {
@@ -154,6 +168,12 @@ fn render(out: &ParseOutput) -> String {
         };
         if t.kind == Kind::Newline {
             // Bỏ khoảng trắng trước NEWLINE = "khoảng trắng cuối dòng".
+            if opts.normalize_space && dst.ends_with("\n\n") {
+                // gom dòng trống: tối đa 1 dòng trống (2 newline liên tiếp)
+                last_end = t.span.end;
+                at_line_start = true;
+                continue;
+            }
             dst.push('\n');
             at_line_start = true;
             last_end = t.span.end;
@@ -168,7 +188,15 @@ fn render(out: &ParseOutput) -> String {
         }
         let n = gap.bytes().filter(|b| *b == b'\n').count();
         if n > 0 {
-            for _ in 0..n {
+            let already = if !dst.is_empty() { 1usize } else { 0usize };
+            let total = already + n;
+            let capped = if opts.normalize_space && total >= 3 {
+                2
+            } else {
+                total
+            };
+            let extra = capped.saturating_sub(already);
+            for _ in 0..extra {
                 dst.push('\n');
             }
             // Dòng nối: trong ngoặc hoặc bắt đầu bằng `|>` ⇒ giữ thụt lề gốc (chỉ đổi tab ở
@@ -181,6 +209,13 @@ fn render(out: &ParseOutput) -> String {
             }
         } else if at_line_start {
             push_indent(&mut dst, dong);
+        } else if opts.normalize_space
+            && !la_chu_thich
+            && prev_tok.map_or(false, |p| {
+                !matches!(p.kind, Kind::Comment | Kind::DocComment)
+            })
+        {
+            dst.push_str(&khoang_chuan(prev_tok, t, gap));
         } else {
             // Khoảng trắng **trong dòng**: giữ nguyên văn, kể cả tab (VD-39 chỉ sửa tab thụt lề).
             dst.push_str(gap);
@@ -214,6 +249,7 @@ fn render(out: &ParseOutput) -> String {
         }
         at_line_start = false;
         last_end = t.span.end;
+        prev_tok = Some(t);
     }
 
     // Đúng **một** newline cuối tệp (kể cả tệp rỗng ⇒ "\n").
@@ -222,6 +258,54 @@ fn render(out: &ParseOutput) -> String {
     }
     dst.push('\n');
     dst
+}
+
+fn khoang_chuan(
+    prev: Option<&vis_syntax::Token>,
+    cur: &vis_syntax::Token,
+    gap: &str,
+) -> &'static str {
+    let Some(prev) = prev else {
+        return if gap.is_empty() { "" } else { " " };
+    };
+    let pt = prev.text.as_str();
+    let ct = cur.text.as_str();
+    // Sau mở ngoặc / trước đóng ngoặc, dấu phẩy, chấm phẩy, hai chấm
+    if matches!(pt, "(" | "[" | "{") {
+        return "";
+    }
+    if matches!(ct, ")" | "]" | "}" | "," | ";" | ":") {
+        return "";
+    }
+    // Sau dấu phẩy hoặc hai chấm
+    if matches!(pt, "," | ":") {
+        return " ";
+    }
+    // Toán tử hai ngôi/mũi tên rõ ràng (ADR-009): không ép -, *, /, <, >, + để tránh -1, list[int], a..b
+    const OPS: &[&str] = &[
+        "=", "+=", "-=", "*=", "/=", "%=", "==", "!=", "<=", ">=", "&&", "||", "|>", "->", "=>",
+        "??",
+    ];
+    if OPS.contains(&pt) || OPS.contains(&ct) {
+        return " ";
+    }
+    // Từ khoá cấu trúc
+    const KWS: &[&str] = &[
+        "let", "var", "fn", "pub", "cmd", "type", "enum", "alias", "const", "trait", "impl", "use",
+        "if", "elif", "for", "while", "match", "return", "and", "or", "in", "not", "as", "with",
+        "async", "await", "spawn",
+    ];
+    if prev.kind == Kind::Kw
+        && KWS.contains(&pt)
+        && !matches!(ct, "(" | ")" | "," | ":" | ";" | "]")
+    {
+        return " ";
+    }
+    if gap.is_empty() {
+        ""
+    } else {
+        " "
+    }
 }
 
 fn push_indent(dst: &mut String, depth: usize) {
@@ -264,5 +348,66 @@ mod tests {
     fn idempotent() {
         let f = format("fn f():\n\t1\n").expect("format được");
         assert_eq!(format(&f).expect("format lại được"), f);
+    }
+
+    #[test]
+    fn normalize_space_bieu_thuc_co_ban() {
+        let src = "let  x  =  1 + 2\n";
+        let got = crate::format_mode_opts(
+            src,
+            vis_syntax::Mode::Script,
+            crate::FmtOptions {
+                normalize_space: true,
+            },
+        )
+        .unwrap();
+        assert_eq!(got, "let x = 1 + 2\n");
+    }
+
+    #[test]
+    fn normalize_space_giu_chuoi_va_comment() {
+        let src = "let x = \"a   =   b\"  # c  =  d\n";
+        let got = crate::format_mode_opts(
+            src,
+            vis_syntax::Mode::Script,
+            crate::FmtOptions {
+                normalize_space: true,
+            },
+        )
+        .unwrap();
+        assert_eq!(got, "let x = \"a   =   b\"  # c  =  d\n");
+    }
+
+    #[test]
+    fn normalize_space_khong_pha_generic_so_am_pham_vi() {
+        let src = "fn f(a: list[int], b: Result[int, Error]) -> int:\n    let x = -1\n    let r = 0..10\n    f(x)\n    a.b\n    x?\n    0\n";
+        let got = crate::format_mode_opts(
+            src,
+            vis_syntax::Mode::Script,
+            crate::FmtOptions {
+                normalize_space: true,
+            },
+        )
+        .unwrap();
+        assert_eq!(got, src);
+    }
+
+    #[test]
+    fn normalize_space_gom_dong_trong_va_idempotent() {
+        let src = "fn f():\n    1\n\n\n\n    2\n";
+        let opts = crate::FmtOptions {
+            normalize_space: true,
+        };
+        let got = crate::format_mode_opts(src, vis_syntax::Mode::Script, opts).unwrap();
+        assert_eq!(got, "fn f():\n    1\n\n    2\n");
+        let got2 = crate::format_mode_opts(&got, vis_syntax::Mode::Script, opts).unwrap();
+        assert_eq!(got2, got);
+    }
+
+    #[test]
+    fn normalize_space_mac_dinh_khong_doi() {
+        let src = "let x  =  1\n";
+        let got = crate::format_mode(src, vis_syntax::Mode::Script).unwrap();
+        assert_eq!(got, src);
     }
 }
