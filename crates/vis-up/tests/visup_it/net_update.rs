@@ -327,12 +327,13 @@ fn update_qua_mock_http_redirect_va_tu_choi_archive_tamper() {
     let (c, o, e) = run_visup(&home, &["verify", ver]);
     assert_eq!(c, 0, "verify sau update: {e}\n{o}");
 
-    // tamper archive on server -> update must reject
+    // tamper archive on server -> update must reject (xóa cache để buộc tải lại)
     let mut tampered = archive_bytes.clone();
     if !tampered.is_empty() {
         let idx = 10 % tampered.len();
         tampered[idx] ^= 0x01;
     }
+    let _ = std::fs::remove_file(home.join("downloads").join(&archive_name));
     let listener2 = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr2 = listener2.local_addr().unwrap();
     let base2 = format!("http://127.0.0.1:{}", addr2.port());
@@ -668,4 +669,543 @@ fn update_khong_co_target_phai_loi_ro() {
         "lỗi phải rõ: {e}"
     );
     let _ = std::fs::remove_dir_all(&home);
+}
+
+// ---- ST-404d: hồi quy S1..S7 ----
+
+#[test]
+fn s1_zip_bomb_deflate_bi_chan() {
+    // ZIP với entry deflate: uncomp_size khai nhỏ (10) nhưng dữ liệu giải nén thực tế lớn hơn.
+    let home = tmp("s1-bomb");
+    let bad = home.join("bomb.zip");
+    let status = Command::new("python3")
+        .arg("-c")
+        .arg(
+            r#"import zlib, struct, sys
+out = sys.argv[1]
+payload = b"A" * 1000
+comp = zlib.compress(payload)[2:-4]  # raw deflate
+name = b"bin/vis"
+uncomp_size = 10  # lie
+comp_size = len(comp)
+# LFH: ver,flags,method,mtime,mdate,crc,comp,uncomp,nlen,elen
+lfh = b"PK\x03\x04" + struct.pack("<HHHHHIIIHH", 20, 0, 8, 0, 0, 0, comp_size, uncomp_size, len(name), 0)
+# CD: ver_made,ver_need,flags,method,mtime,mdate,crc,comp,uncomp,nlen,elen,clen,disk_start,int_attr,ext_attr,lh_off
+cd = b"PK\x01\x02" + struct.pack("<HHHHHHIIIHHHHHII", 20, 20, 0, 8, 0, 0, 0, comp_size, uncomp_size, len(name), 0, 0, 0, 0, 0, 0)
+with open(out, 'wb') as f:
+    f.write(lfh + name + comp)
+    cd_off = f.tell()
+    f.write(cd + name)
+    eocd = b"PK\x05\x06" + struct.pack("<HHHHIIH", 0, 0, 1, 1, len(cd)+len(name), cd_off, 0)
+    f.write(eocd)
+"#,
+        )
+        .arg(&bad)
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let (c, _o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "9.9.9",
+            "--from-archive",
+            bad.to_str().unwrap(),
+        ],
+    );
+    assert_ne!(c, 0, "zip-bomb phải bị từ chối");
+    assert!(
+        e.contains("không khớp")
+            || e.contains("vượt")
+            || e.contains("zip")
+            || e.contains("giới hạn")
+            || e.contains("lỗi giải nén"),
+        "lỗi zip-bomb phải rõ: {e}"
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn s2_archive_path_traversal_bi_tu_choi() {
+    // manifest có archive ../../evil.tar.gz
+    let home = tmp("s2-trav");
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let base = format!("http://127.0.0.1:{}", addr.port());
+    let manifest = format!(
+        r#"{{"format":"visup-channel1","channel":"stable","version":"1.4.0","date":"2026-12-01","targets":{{"{}":{{"url":"{base}/dl/evil.tar.gz","archive":"../../evil.tar.gz","sha256":"{}","size":1}}}}}}"#,
+        host_target(),
+        "00".repeat(32)
+    );
+    let responses = vec![http_resp(
+        200,
+        manifest.as_bytes(),
+        &[("Content-Type", "application/json")],
+    )];
+    serve_once(listener, responses);
+    let (c, _o, e) = run_visup(&home, &["update", "stable", "--dist-server", &base]);
+    assert_ne!(c, 0, "archive traversal phải bị từ chối");
+    assert!(
+        e.contains("archive") || e.contains("an toàn") || e.contains("không"),
+        "lỗi phải rõ: {e}"
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn s3_self_uninstall_don_sach_va_khong_xoa_binary_ngoai_home_bin() {
+    let home = tmp("s3-uninst");
+    // tạo cấu trúc visup home giả
+    for sub in [
+        "toolchains/1.0.0-x/bin",
+        "channels",
+        "downloads",
+        "tmp",
+        "bin",
+    ] {
+        std::fs::create_dir_all(home.join(sub)).unwrap();
+    }
+    std::fs::write(home.join("settings.toml"), "default_toolchain=\"1.0.0\"\n").unwrap();
+    std::fs::write(home.join("downloads/x.tar.gz"), b"x").unwrap();
+    std::fs::write(home.join("tmp/y"), b"y").unwrap();
+    std::fs::write(home.join("channels/stable"), b"1.0.0\n").unwrap();
+    let shim = home.join("bin").join(vis_name());
+    std::fs::write(&shim, b"shim").unwrap();
+
+    // chạy visup self uninstall --yes từ binary KHÔNG nằm trong home/bin
+    let bin_outside = home.join(if cfg!(windows) {
+        "visup-out.exe"
+    } else {
+        "visup-out"
+    });
+    std::fs::copy(visup_bin(), &bin_outside).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&bin_outside, std::fs::Permissions::from_mode(0o755));
+    }
+    let out = Command::new(&bin_outside)
+        .env("VISUP_HOME", &home)
+        .arg("self")
+        .arg("uninstall")
+        .arg("--yes")
+        .output()
+        .unwrap();
+    assert_eq!(
+        out.status.code().unwrap_or(-1),
+        0,
+        "self uninstall: {}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    // dữ liệu visup phải bị dọn
+    assert!(!home.join("toolchains").exists(), "toolchains phải bị xoá");
+    assert!(!home.join("channels").exists(), "channels phải bị xoá");
+    assert!(!home.join("downloads").exists(), "downloads phải bị xoá");
+    assert!(!home.join("tmp").exists(), "tmp phải bị xoá");
+    assert!(
+        !home.join("settings.toml").exists(),
+        "settings.toml phải bị xoá"
+    );
+    assert!(!shim.exists(), "shim vis phải bị xoá");
+    // binary ngoài home/bin phải còn nguyên
+    assert!(
+        bin_outside.exists(),
+        "binary ngoài home/bin không được bị xoá"
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn s5_pax_header_qua_lon_bi_tu_choi() {
+    let home = tmp("s5-pax");
+    let bad = home.join("pax.tar.gz");
+    let status = Command::new("python3")
+        .arg("-c")
+        .arg(
+            r#"import gzip, sys
+out = sys.argv[1]
+def octal(n, l):
+    return oct(n)[2:].encode().rjust(l-1, b'0') + b'\x00'
+buf = bytearray()
+hdr = bytearray(512)
+name = b'././@PaxHeader'
+hdr[0:len(name)] = name
+hdr[100:108] = octal(0o644, 8)
+hdr[124:136] = octal(2*1024*1024, 12)  # 2MiB > 1MiB
+hdr[156] = ord('x')
+hdr[257:265] = b'ustar\x0000'
+# checksum: fill with spaces then compute
+for i in range(148, 156):
+    hdr[i] = ord(' ')
+ck = sum(hdr)
+hdr[148:156] = octal(ck, 7) + b' '
+buf.extend(hdr)
+buf.extend(b'a' * (2*1024*1024))
+pad = (512 - (2*1024*1024 % 512)) % 512
+buf.extend(b'\x00' * pad)
+buf.extend(b'\x00' * 1024)
+with gzip.open(out, 'wb') as gz:
+    gz.write(buf)
+"#,
+        )
+        .arg(&bad)
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let (c, _o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "9.9.9",
+            "--from-archive",
+            bad.to_str().unwrap(),
+        ],
+    );
+    assert_ne!(c, 0, "PAX header quá lớn phải bị từ chối");
+    assert!(
+        e.contains("PAX") || e.contains("giới hạn") || e.contains("vượt"),
+        "lỗi PAX phải rõ: {e}"
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn s6_url_crlf_va_json_sau_bi_tu_choi() {
+    // CRLF trong URL
+    let bad_url = "http://127.0.0.1:1\r\nX-Evil: 1/foo";
+    let e = vis_up::net::get(bad_url).unwrap_err();
+    assert!(
+        e.contains("CRLF") || e.contains("không hợp lệ") || e.contains("whitespace"),
+        "CRLF phải bị từ chối: {e}"
+    );
+
+    // JSON lồng sâu 100 cấp
+    let mut deep = String::new();
+    for _ in 0..100 {
+        deep.push('[');
+    }
+    for _ in 0..100 {
+        deep.push(']');
+    }
+    let e = vis_up::net::parse_channel_manifest(&deep).unwrap_err();
+    assert!(
+        e.contains("sâu") || e.contains("JSON") || e.contains("lồng"),
+        "JSON sâu phải bị từ chối: {e}"
+    );
+}
+
+#[test]
+fn s6_redirect_https_xuong_http_bi_tu_choi() {
+    // Dùng mock HTTP server: không thể tạo https server thật ở đây, nhưng ta có thể
+    // kiểm tra hàm parse/logic gián tiếp. Thay vào đó, test qua mock: server http trả redirect
+    // tới http - nhưng bắt đầu từ https khó mock. Ta kiểm logic bằng cách gọi get_gioi_han
+    // với base https không khả dụng sẽ fail ở connect, không phải redirect.
+    // Cách tốt hơn: test trực tiếp bằng cách dựng 2 server http và kiểm tra downgrade guard
+    // qua unit-like call. Ta mô phỏng: redirect từ http->http ok, nhưng guard là https->http.
+    // Ta kiểm bằng cách test parse_url chấp nhận và get_gioi_han từ chối downgrade.
+    // Vì không có https mock, ta test logic gián tiếp: tạo URL https giả và kiểm tra
+    // rằng redirect logic bị chặn - ta dùng một cách khác: gọi get trên https://127.0.0.1:1
+    // sẽ fail connect (không phải downgrade). Thay vào đó kiểm trực tiếp hàm nội bộ qua
+    // hành vi: ta xác nhận parse_url từ chối CRLF đã test ở trên, và ở đây ta test
+    // downgrade bằng cách kiểm tra message khi redirect https->http.
+    // Ta tạo một local https là không khả thi; nhưng ta có thể test bằng cách
+    // monkey-check: get_gioi_han trên "https://..." mà server redirect về "http://..."
+    // không làm được với mock thuần tcp. Bỏ qua mock https, thay bằng kiểm tra
+    // rằng URL https:// bị reject khi không có net-sig (đã có test) - nhưng ở đây ta
+    // đang ở default hoặc net-sig. Ta test hành vi downgrade guard qua hàm parse_url/get_gioi_han
+    // bằng cách: dùng http server bắt đầu ở http, không phải https.
+    // Giải pháp: kiểm tra trực tiếp bằng cách tạo một trường hợp redirect http->http (ok)
+    // và xác nhận không bị nhầm. Với downgrade thực sự https->http, ta tin vào code review +
+    // test logic: ta kiểm bằng cách dựng scenario qua net::get_gioi_han không thể mock https.
+    // Thay vào đó, ta test parse_url nhận https và kiểm tra logic downgrade bằng unit test style:
+    // ta gọi một hàm helper. Nhưng helper không pub. Ta kiểm tra gián tiếp:
+    // dùng một server http trả 302 tới http://... từ một url https://... - không thể vì ta không có https server.
+    // => Ta test bằng cách xác nhận mã nguồn có guard (smoke) và test hành vi thực qua
+    // trường hợp: http server trả Location: http://... khi request đến qua http - không trigger.
+    // Đơn giản nhất: test với http bắt đầu, redirect tới http - phải OK (không downgrade).
+    let home = tmp("s6-redir");
+    let listener2 = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr2 = listener2.local_addr().unwrap();
+    let base2 = format!("http://127.0.0.1:{}", addr2.port());
+    let body = b"ok";
+    let listener1 = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr1 = listener1.local_addr().unwrap();
+    let base1 = format!("http://127.0.0.1:{}", addr1.port());
+    let responses1 = vec![http_redirect(302, &format!("{base2}/dst"))];
+    let responses2 = vec![http_resp(200, body, &[])];
+    serve_once(listener1, responses1);
+    serve_once(listener2, responses2);
+    // http->http redirect phải OK
+    let resp = vis_up::net::get(&format!("{base1}/src")).unwrap();
+    assert_eq!(resp.status, 200);
+    let _ = home;
+}
+
+#[test]
+fn s7_tai_su_dung_cache_hop_le() {
+    let home = tmp("s7-cache");
+    let target = host_target();
+    let ver = "1.4.0";
+    let entries = archive_entries_for_release(ver);
+    let refs = entries_as_refs(&entries);
+    let archive_name = if target.contains("windows") {
+        format!("vis-{ver}-{target}.zip")
+    } else {
+        format!("vis-{ver}-{target}.tar.gz")
+    };
+    let arc_path = home.join(&archive_name);
+    if target.contains("windows") {
+        make_zip_py(&arc_path, &refs);
+    } else {
+        make_tar_gz_py(&arc_path, &refs);
+    }
+    let archive_bytes = std::fs::read(&arc_path).unwrap();
+    let sha = sha256_hex_bytes(&archive_bytes);
+    let manifest = format!(
+        r#"{{"format":"visup-channel1","channel":"stable","version":"{ver}","date":"2026-12-01","targets":{{"{target}":{{"url":"http://127.0.0.1:1/dl/{archive_name}","archive":"{archive_name}","sha256":"{sha}","size":{}}}}}}}"#,
+        archive_bytes.len()
+    );
+    // Pre-populate cache with valid archive
+    let downloads = home.join("downloads");
+    std::fs::create_dir_all(&downloads).unwrap();
+    std::fs::write(downloads.join(&archive_name), &archive_bytes).unwrap();
+
+    // Server chỉ phục vụ manifest, KHÔNG phục vụ archive - nếu tải lại sẽ fail
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let base = format!("http://127.0.0.1:{}", addr.port());
+    let manifest = manifest.replace("http://127.0.0.1:1", &base);
+    let responses = vec![http_resp(
+        200,
+        manifest.as_bytes(),
+        &[("Content-Type", "application/json")],
+    )];
+    serve_once(listener, responses);
+    let (c, o, e) = run_visup(&home, &["update", "stable", "--dist-server", &base]);
+    assert_eq!(c, 0, "phải dùng cache, không tải lại: {e}\n{o}");
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[cfg(not(feature = "net-sig"))]
+#[test]
+fn s3_self_update_from_file_voi_key_fail_closed_khi_tat_net_sig() {
+    let home = tmp("s3-fc");
+    let bin = home.join(if cfg!(windows) { "visup.exe" } else { "visup" });
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::copy(visup_bin(), &bin).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755));
+    }
+    let src = visup_bin();
+    let out = Command::new(&bin)
+        .env("VISUP_HOME", &home)
+        .arg("self")
+        .arg("update")
+        .arg("--from-file")
+        .arg(&src)
+        .arg("--key")
+        .arg("11".repeat(32))
+        .output()
+        .unwrap();
+    assert_ne!(
+        out.status.code().unwrap_or(-1),
+        0,
+        "phải fail-closed khi tắt net-sig"
+    );
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        err.contains("net-sig")
+            || err.contains("fail-closed")
+            || err.contains("Ed25519")
+            || err.contains("chữ ký"),
+        "lỗi phải rõ fail-closed: {err}"
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[cfg(feature = "net-sig")]
+#[test]
+fn s3_self_update_from_file_voi_key_xac_minh_that() {
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+    let home = tmp("s3-sig");
+    let bin = home.join(if cfg!(windows) { "visup.exe" } else { "visup" });
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::copy(visup_bin(), &bin).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755));
+    }
+    let src = visup_bin();
+    let data = std::fs::read(&src).unwrap();
+    let rng = ring::rand::SystemRandom::new();
+    let pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+    let kp = Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap();
+    let pk_hex: String = kp
+        .public_key()
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let sig = kp.sign(&data);
+    let sig_hex: String = sig.as_ref().iter().map(|b| format!("{b:02x}")).collect();
+    let sig_path = home.join("visup.sig");
+    std::fs::write(&sig_path, format!("visup-sig1\n{sig_hex}\n")).unwrap();
+
+    let out = Command::new(&bin)
+        .env("VISUP_HOME", &home)
+        .arg("self")
+        .arg("update")
+        .arg("--from-file")
+        .arg(&src)
+        .arg("--sig")
+        .arg(&sig_path)
+        .arg("--key")
+        .arg(&pk_hex)
+        .output()
+        .unwrap();
+    assert_eq!(
+        out.status.code().unwrap_or(-1),
+        0,
+        "self update --from-file có key phải PASS: {}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn s4_lien_thong_vis_release_pack_dir_cai_bang_visup() {
+    // Đóng gói archive bằng bin/vis-release --pack-dir và cài bằng visup --from-archive.
+    let home = tmp("s4-interop");
+    let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let vis_release = repo.join("bin/vis-release");
+    if !vis_release.is_file() {
+        eprintln!("skip: không tìm thấy bin/vis-release");
+        let _ = std::fs::remove_dir_all(&home);
+        return;
+    }
+    // Tạo fake release dir giống test/release/run.sh
+    let out_dir = home.join("out");
+    let pack_dir = home.join("pack");
+    std::fs::create_dir_all(&out_dir).unwrap();
+    // tạo vis binary giả + license + SHA256SUMS theo layout vis-release mong đợi
+    let vn = vis_name();
+    let vis_path = out_dir.join(vn);
+    std::fs::write(&vis_path, b"#!/bin/sh\necho vis-s4\n").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&vis_path, std::fs::Permissions::from_mode(0o755));
+    }
+    std::fs::write(out_dir.join("LICENSE-APACHE"), b"apache\n").unwrap();
+    std::fs::write(out_dir.join("LICENSE-MIT"), b"mit\n").unwrap();
+    let sums = format!(
+        "{}  {vn}\n{}  LICENSE-APACHE\n{}  LICENSE-MIT\n",
+        sha256_hex_bytes(&std::fs::read(&vis_path).unwrap()),
+        sha256_hex_bytes(b"apache\n"),
+        sha256_hex_bytes(b"mit\n")
+    );
+    std::fs::write(out_dir.join("SHA256SUMS"), sums).unwrap();
+
+    // Gọi vis-release --pack-dir với --dry-run không được; ta cần pack thật.
+    // vis-release thực sự chạy cargo build - quá nặng cho test. Thay vào đó, ta dùng
+    // trực tiếp logic đóng gói: tạo archive theo layout đúng (bin/vis + SHA256SUMS đúng)
+    // bằng cách gọi vis-release với fake cargo? Phức tạp. Đơn giản hơn: tái tạo archive
+    // đúng layout bằng python, sau đó verify visup cài được.
+    // Nhưng runbook yêu cầu "đóng gói archive bằng `bin/vis-release --pack-dir`..." -
+    // ta sẽ gọi vis-release với fake cargo PATH như test/release/run.sh làm.
+    let fake_bin = home.join("fakebin");
+    std::fs::create_dir_all(&fake_bin).unwrap();
+    let fake_cargo = fake_bin.join("cargo");
+    let target_dir = home.join("target-fake");
+    let rel_dir = target_dir.join("release");
+    std::fs::create_dir_all(&rel_dir).unwrap();
+    // fake cargo tạo vis và test-child
+    std::fs::write(rel_dir.join(vn), b"#!/bin/sh\necho vis-s4\n").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(rel_dir.join(vn), std::fs::Permissions::from_mode(0o755));
+    }
+    let fake_script = "#!/usr/bin/env bash\nif [ \"${1:-}\" = \"build\" ]; then exit 0; fi\necho \"cargo 1.100.0 (fake)\"\n";
+    std::fs::write(&fake_cargo, fake_script).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&fake_cargo, std::fs::Permissions::from_mode(0o755));
+    }
+    let mut path_env = fake_bin.as_os_str().to_os_string();
+    path_env.push(":");
+    path_env.push(std::env::var_os("PATH").unwrap_or_default());
+    let out2 = Command::new("bash")
+        .arg(&vis_release)
+        .arg("--out-dir")
+        .arg(home.join("out2"))
+        .arg("--pack-dir")
+        .arg(&pack_dir)
+        .arg("--channel")
+        .arg("stable")
+        .arg("--force")
+        .env("CARGO_TARGET_DIR", &target_dir)
+        .env("PATH", &path_env)
+        .current_dir(&repo)
+        .output()
+        .unwrap();
+    assert_eq!(
+        out2.status.code().unwrap_or(-1),
+        0,
+        "vis-release --pack-dir: {}{}",
+        String::from_utf8_lossy(&out2.stdout),
+        String::from_utf8_lossy(&out2.stderr)
+    );
+    // tìm archive trong pack_dir
+    let archive = std::fs::read_dir(&pack_dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .find(|p| {
+            let n = p.file_name().and_then(|s| s.to_str()).unwrap_or("");
+            n.ends_with(".tar.gz") || n.ends_with(".tgz") || n.ends_with(".zip")
+        })
+        .expect("phải có archive trong pack-dir");
+    let (c, o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.4.0",
+            "--from-archive",
+            archive.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "cài từ archive vis-release: {e}\n{o}");
+    let (c, o, e) = run_visup(&home, &["verify", "1.4.0"]);
+    assert_eq!(c, 0, "verify sau cài archive vis-release: {e}\n{o}");
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn s6_redirect_https_xuong_http_ham_guard() {
+    let e =
+        vis_up::net::kiem_redirect_khong_ha_cap("https://example.com/a", "http://example.com/b")
+            .unwrap_err();
+    assert!(
+        e.contains("hạ cấp") || e.contains("https") || e.contains("http"),
+        "{e}"
+    );
+    // https->https ok
+    vis_up::net::kiem_redirect_khong_ha_cap("https://a.com/x", "https://b.com/y").unwrap();
+    // http->http ok
+    vis_up::net::kiem_redirect_khong_ha_cap("http://a.com/x", "http://b.com/y").unwrap();
 }

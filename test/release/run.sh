@@ -40,6 +40,13 @@ fail=0
 check() {
     if [ "$1" -eq 0 ]; then printf 'ok - %s\n' "$2"; else printf 'not ok - %s\n' "$2"; fail=$((fail + 1)); fi
 }
+# S4 (ST-404d): dò Python theo thứ tự python3/python/py -3.
+find_py() {
+    if command -v python3 >/dev/null 2>&1; then echo "python3"; return 0; fi
+    if command -v python >/dev/null 2>&1; then echo "python"; return 0; fi
+    if command -v py >/dev/null 2>&1; then echo "py -3"; return 0; fi
+    return 1
+}
 
 # 1) `[package.metadata.vis] release-bins` phải đúng ["vis"].
 meta="$(awk '
@@ -239,7 +246,9 @@ if [ -n "$_pack_file2" ] && [ -f "$_pack_file2" ]; then
 fi
 [ -n "$_pack_sha1" ] && [ "$_pack_sha1" = "$_pack_sha2" ]; check $? "archive tái lập: sha256 giống nhau ($_pack_sha1)"
 # kiểm schema tối thiểu channel json
-python3 - "$TMP/pack1/channel-stable.json" <<'PY'
+PY_BIN="$(find_py 2>/dev/null)" || PY_BIN="python3"
+# shellcheck disable=SC2086
+$PY_BIN - "$TMP/pack1/channel-stable.json" <<'PY'
 import json, sys
 d=json.load(open(sys.argv[1],encoding='utf-8'))
 assert d.get('format')=='visup-channel1'

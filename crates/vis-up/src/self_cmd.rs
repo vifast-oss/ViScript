@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-404c (ADR-011 Pha 2)** — update, self update/uninstall, cache clean.
 
-use crate::{home, net, settings, sig, store};
+use crate::{home, net, settings, sha, sig, store};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -127,42 +127,66 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
         }
     };
 
+    // S2: kiểm phòng thủ tên archive từ manifest.
+    if let Err(e) = net::kiem_ten_archive_an_toan(&t.archive) {
+        eprintln!("{e}");
+        return ExitCode::from(1);
+    }
     let downloads = home.join("downloads");
     if let Err(e) = home::dam_bao_thu_muc(&downloads) {
         eprintln!("{e}");
         return ExitCode::from(1);
     }
     let archive_path = downloads.join(&t.archive);
-    let ar_resp = match net::get(&t.url) {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("{e}");
+
+    // S7: tái sử dụng cache hợp lệ.
+    let mut dung_cache = false;
+    if archive_path.is_file() {
+        let size_ok = t.size == 0
+            || std::fs::metadata(&archive_path)
+                .map(|m| m.len() == t.size)
+                .unwrap_or(false);
+        if size_ok {
+            if let Ok(got) = sha::sha256_file(&archive_path) {
+                if got.eq_ignore_ascii_case(&t.sha256) {
+                    dung_cache = true;
+                }
+            }
+        }
+    }
+
+    if !dung_cache {
+        let ar_resp = match net::get(&t.url) {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!("{e}");
+                return ExitCode::from(1);
+            }
+        };
+        if ar_resp.status != 200 {
+            eprintln!("visup: tải archive thất bại: HTTP {}", ar_resp.status);
             return ExitCode::from(1);
         }
-    };
-    if ar_resp.status != 200 {
-        eprintln!("visup: tải archive thất bại: HTTP {}", ar_resp.status);
-        return ExitCode::from(1);
-    }
-    if ar_resp.body.len() as u64 != t.size && t.size != 0 {
-        eprintln!(
-            "visup: kích thước archive không khớp (mong {}, có {})",
-            t.size,
-            ar_resp.body.len()
-        );
-        return ExitCode::from(1);
-    }
-    let got_sha = sha256_bytes(&ar_resp.body);
-    if !got_sha.eq_ignore_ascii_case(&t.sha256) {
-        eprintln!(
-            "visup: SHA-256 archive không khớp (mong {}, có {got_sha})",
-            t.sha256
-        );
-        return ExitCode::from(1);
-    }
-    if let Err(e) = std::fs::write(&archive_path, &ar_resp.body) {
-        eprintln!("visup: không ghi cache `{}`: {e}", archive_path.display());
-        return ExitCode::from(1);
+        if ar_resp.body.len() as u64 != t.size && t.size != 0 {
+            eprintln!(
+                "visup: kích thước archive không khớp (mong {}, có {})",
+                t.size,
+                ar_resp.body.len()
+            );
+            return ExitCode::from(1);
+        }
+        let got_sha = sha256_bytes(&ar_resp.body);
+        if !got_sha.eq_ignore_ascii_case(&t.sha256) {
+            eprintln!(
+                "visup: SHA-256 archive không khớp (mong {}, có {got_sha})",
+                t.sha256
+            );
+            return ExitCode::from(1);
+        }
+        if let Err(e) = std::fs::write(&archive_path, &ar_resp.body) {
+            eprintln!("visup: không ghi cache `{}`: {e}", archive_path.display());
+            return ExitCode::from(1);
+        }
     }
 
     let ver = manifest.version.clone();
@@ -220,6 +244,7 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
     let mut from_file: Option<PathBuf> = None;
     let mut url: Option<String> = None;
     let mut sha256_want: Option<String> = None;
+    let mut sig_path: Option<PathBuf> = None;
     let mut keys: Vec<String> = Vec::new();
     let mut i = 0;
     while i < args.len() {
@@ -248,6 +273,14 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
                 }
                 sha256_want = Some(args[i].clone());
             }
+            "--sig" => {
+                i += 1;
+                if i >= args.len() {
+                    eprintln!("visup: --sig thiếu đường dẫn");
+                    return ExitCode::from(2);
+                }
+                sig_path = Some(PathBuf::from(&args[i]));
+            }
             "--key" => {
                 i += 1;
                 if i >= args.len() {
@@ -272,14 +305,35 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
         return ExitCode::from(2);
     }
     let keys = sig::thu_thap_khoa(&keys);
-    let data: Vec<u8> = if let Some(p) = from_file {
-        match std::fs::read(&p) {
+    let data: Vec<u8> = if let Some(ref p) = from_file {
+        let b = match std::fs::read(p) {
             Ok(b) => b,
             Err(e) => {
                 eprintln!("visup: không đọc `{}`: {e}", p.display());
                 return ExitCode::from(1);
             }
+        };
+        // S3: --from-file kèm --key/VISUP_DIST_KEY bắt buộc xác minh Ed25519 (fail-closed).
+        if !keys.is_empty() {
+            let sp = sig_path
+                .clone()
+                .unwrap_or_else(|| PathBuf::from(format!("{}.sig", p.display())));
+            let sig_content = match std::fs::read_to_string(&sp) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!(
+                        "visup: cần chữ ký `{}` để xác minh --from-file (fail-closed): {e}",
+                        sp.display()
+                    );
+                    return ExitCode::from(1);
+                }
+            };
+            if let Err(e) = sig::xac_minh_ed25519(&keys, &sig_content, &b) {
+                eprintln!("{e}");
+                return ExitCode::from(1);
+            }
         }
+        b
     } else if let Some(u) = url {
         if !keys.is_empty() {
             let sig_url = format!("{u}.sig");
@@ -294,7 +348,6 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
                 eprintln!("visup: tải chữ ký thất bại: HTTP {}", sig_resp.status);
                 return ExitCode::from(1);
             }
-            // verify against data? need to fetch data first; get below
             let resp = match net::get(&u) {
                 Ok(r) => r,
                 Err(e) => {
@@ -365,14 +418,12 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
     if cur.exists() {
         let _ = std::fs::remove_file(&old);
         if let Err(e) = std::fs::rename(&cur, &old) {
-            // try copy fallback: not ideal on Windows for running exe, but attempt
             let _ = std::fs::remove_file(&tmp);
             eprintln!("visup: không đổi tên binary cũ sang .old: {e}");
             return ExitCode::from(1);
         }
     }
     if let Err(e) = std::fs::rename(&tmp, &cur) {
-        // rollback
         let _ = std::fs::rename(&old, &cur);
         let _ = std::fs::remove_file(&tmp);
         eprintln!("visup: không thay thế binary: {e}");
@@ -383,7 +434,6 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&cur, std::fs::Permissions::from_mode(0o755));
     }
-    // sync shim
     if let Ok(home) = home::visup_home() {
         let _ = store::sync_shim(&home);
     }
@@ -412,6 +462,48 @@ fn cmd_self_uninstall(args: &[String]) -> ExitCode {
         );
         return ExitCode::from(2);
     }
+    let home = match home::visup_home() {
+        Ok(h) => h,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(2);
+        }
+    };
+    // S3: guard an toàn - không được xoá / hoặc $HOME/%USERPROFILE%.
+    let home_canon = std::fs::canonicalize(&home).unwrap_or_else(|_| home.clone());
+    let la_goc = home_canon == Path::new("/");
+    let la_home_user = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .filter(|p| !p.as_os_str().is_empty())
+        .and_then(|p| std::fs::canonicalize(&p).ok())
+        .map(|p| p == home_canon)
+        .unwrap_or(false)
+        || std::env::var_os("USERPROFILE")
+            .map(PathBuf::from)
+            .filter(|p| !p.as_os_str().is_empty())
+            .and_then(|p| std::fs::canonicalize(&p).ok())
+            .map(|p| p == home_canon)
+            .unwrap_or(false);
+    if la_goc || la_home_user {
+        eprintln!(
+            "visup: từ chối self uninstall trên đường dẫn nguy hiểm `{}`",
+            home.display()
+        );
+        return ExitCode::from(1);
+    }
+
+    // Dọn sạch nội dung visup trong home.
+    for sub in ["toolchains", "channels", "downloads", "tmp"] {
+        let p = home.join(sub);
+        if p.exists() {
+            let _ = std::fs::remove_dir_all(&p);
+        }
+    }
+    let _ = std::fs::remove_file(home.join("settings.toml"));
+    let shim = home.join("bin").join(home::vis_bin_name());
+    let _ = std::fs::remove_file(&shim);
+
+    // S3: CHỈ xoá/đổi tên .old cho current_exe() khi nó nằm trong home/bin.
     let cur = match std::env::current_exe() {
         Ok(p) => p,
         Err(e) => {
@@ -419,21 +511,28 @@ fn cmd_self_uninstall(args: &[String]) -> ExitCode {
             return ExitCode::from(1);
         }
     };
-    // remove shim and current exe best-effort
-    if let Ok(home) = home::visup_home() {
-        let shim = home.join("bin").join(home::vis_bin_name());
-        let _ = std::fs::remove_file(&shim);
-    }
-    #[cfg(windows)]
-    {
-        let old = cur.with_extension("old");
-        let _ = std::fs::rename(&cur, &old);
-        println!("visup: đã gỡ (binary cũ đổi tên .old): {}", cur.display());
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = std::fs::remove_file(&cur);
-        println!("visup: đã gỡ {}", cur.display());
+    let cur_canon = std::fs::canonicalize(&cur).unwrap_or_else(|_| cur.clone());
+    let bin_canon = std::fs::canonicalize(home.join("bin")).unwrap_or_else(|_| home.join("bin"));
+    let trong_home_bin = cur_canon.starts_with(&bin_canon);
+    if trong_home_bin {
+        #[cfg(windows)]
+        {
+            let old = cur.with_extension("old");
+            let _ = std::fs::remove_file(&old);
+            let _ = std::fs::rename(&cur, &old);
+            println!("visup: đã gỡ (binary cũ đổi tên .old): {}", cur.display());
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = std::fs::remove_file(&cur);
+            println!("visup: đã gỡ {}", cur.display());
+        }
+    } else {
+        println!(
+            "visup: đã dọn dữ liệu visup tại `{}` (giữ nguyên binary ngoài home/bin: {})",
+            home.display(),
+            cur.display()
+        );
     }
     ExitCode::SUCCESS
 }

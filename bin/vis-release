@@ -223,6 +223,19 @@ if [ -n "$PACK_DIR" ]; then
             exit 1
             ;;
     esac
+    # S4 (ST-404d): guard $HOME / tổ tiên $HOME cho --pack-dir.
+    if [ -n "$home_abs" ]; then
+        if [ "$PACK_DIR_ABS" = "$home_abs" ]; then
+            echo "vis-release: --pack-dir '$PACK_DIR' là \$HOME — từ chối" >&2
+            exit 1
+        fi
+        case "$home_abs/" in
+            "$PACK_DIR_ABS/"*)
+                echo "vis-release: --pack-dir '$PACK_DIR' là tổ tiên của \$HOME — từ chối" >&2
+                exit 1
+                ;;
+        esac
+    fi
 fi
 if [ -n "$CHANNEL" ]; then
     case "$CHANNEL" in
@@ -422,13 +435,27 @@ PY
 }
 
 # **ST-404a**: đóng gói archive tái lập + channel json.
+vis_release_find_py() {
+    if command -v python3 >/dev/null 2>&1; then
+        echo "python3"
+    elif command -v python >/dev/null 2>&1; then
+        echo "python"
+    elif command -v py >/dev/null 2>&1; then
+        echo "py -3"
+    else
+        return 1
+    fi
+}
+
 vis_release_host_target() {
     if command -v rustc >/dev/null 2>&1; then
         rustc -vV 2>/dev/null | sed -n 's/^host: //p' | head -n 1
         return
     fi
-    if command -v python3 >/dev/null 2>&1; then
-        python3 -c 'import platform; m=platform.machine().lower(); s=platform.system().lower();
+    _py="$(vis_release_find_py 2>/dev/null)" || _py=""
+    if [ -n "$_py" ]; then
+        # shellcheck disable=SC2086
+        $_py -c 'import platform; m=platform.machine().lower(); s=platform.system().lower();
 m={"amd64":"x86_64","x64":"x86_64","arm64":"aarch64"}.get(m,m)
 if s=="linux": print(f"{m}-unknown-linux-gnu")
 elif s=="darwin": print(f"{m}-apple-darwin")
@@ -448,7 +475,12 @@ vis_release_pack() {
     _channel="$6"
     _urlbase="$7"
     mkdir -p "$_pack" || return 1
-    python3 - "$_out" "$_pack" "$_ver" "$_target" "$_exe" "$_channel" "$_urlbase" <<'PY'
+    _py="$(vis_release_find_py 2>/dev/null)" || {
+        echo "vis-release: không tìm thấy python3/python/py -3 cho --pack-dir" >&2
+        return 1
+    }
+    # shellcheck disable=SC2086
+    $_py - "$_out" "$_pack" "$_ver" "$_target" "$_exe" "$_channel" "$_urlbase" <<'PY'
 import hashlib, json, os, sys, tarfile, zipfile, io
 out, pack, ver, target, exe, channel, urlbase = sys.argv[1:8]
 vis_name = "vis" + exe
@@ -459,13 +491,31 @@ else:
 archive_path = os.path.join(pack, archive)
 
 # Thu thập file theo thứ tự tái lập
-entries = []  # (arcname, src_path, mode)
+entries = []  # (arcname, src_path_or_bytes, mode, is_bytes)
 bin_src = os.path.join(out, vis_name)
-entries.append((f"bin/{vis_name}", bin_src, 0o755))
-for name in ["LICENSE-APACHE", "LICENSE-MIT", "SHA256SUMS"]:
+entries.append((f"bin/{vis_name}", bin_src, 0o755, False))
+for name in ["LICENSE-APACHE", "LICENSE-MIT"]:
     p = os.path.join(out, name)
     if os.path.isfile(p):
-        entries.append((name, p, 0o644))
+        entries.append((name, p, 0o644, False))
+
+# S4 (ST-404d): sinh SHA256SUMS riêng cho archive, ghi đúng đường dẫn bên trong archive.
+def sha256_file(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+sums_lines = []
+for arcname, src, _mode, is_bytes in sorted(entries, key=lambda x: x[0]):
+    if is_bytes:
+        h = hashlib.sha256(src).hexdigest()
+    else:
+        h = sha256_file(src)
+    sums_lines.append(f"{h}  {arcname}\n")
+sums_content = "".join(sums_lines).encode("utf-8")
+entries.append(("SHA256SUMS", sums_content, 0o644, True))
 entries.sort(key=lambda x: x[0])
 
 if archive.endswith(".tar.gz"):
@@ -473,8 +523,8 @@ if archive.endswith(".tar.gz"):
     with open(archive_path, "wb") as f:
         gz = gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0)
         with tarfile.open(fileobj=gz, mode="w", format=tarfile.USTAR_FORMAT) as tf:
-            for arcname, src, mode in entries:
-                data = open(src, "rb").read()
+            for arcname, src, mode, is_bytes in entries:
+                data = src if is_bytes else open(src, "rb").read()
                 ti = tarfile.TarInfo(name=arcname)
                 ti.size = len(data)
                 ti.mtime = 0
@@ -487,8 +537,8 @@ if archive.endswith(".tar.gz"):
         gz.close()
 else:
     with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for arcname, src, mode in entries:
-            data = open(src, "rb").read()
+        for arcname, src, mode, is_bytes in entries:
+            data = src if is_bytes else open(src, "rb").read()
             zi = zipfile.ZipInfo(filename=arcname, date_time=(1980, 1, 1, 0, 0, 0))
             zi.compress_type = zipfile.ZIP_DEFLATED
             zi.create_system = 3  # Unix

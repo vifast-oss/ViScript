@@ -11,6 +11,9 @@ use std::path::{Path, PathBuf};
 const GIOI_HAN_TONG: u64 = 64 * 1024 * 1024;
 const GIOI_HAN_TEP: usize = 256;
 
+/// Giới hạn kích thước PAX header (S5).
+const GIOI_HAN_PAX: u64 = 1024 * 1024;
+
 /// Giải nén archive (`.tar.gz` hoặc `.zip`) vào `dst_dir`.
 pub fn giai_nen(archive: &Path, dst_dir: &Path) -> Result<(), String> {
     let name = archive
@@ -124,6 +127,9 @@ fn giai_nen_tar_gz(archive: &Path, dst_dir: &Path) -> Result<(), String> {
                     let _ = fs::set_permissions(&full, fs::Permissions::from_mode(mode));
                 }
             }
+            TarKind::Pax => {
+                // S5: đã skip data trong next(); chỉ đếm vào GIOI_HAN_TEP.
+            }
             TarKind::Unsupported => {
                 return Err(format!(
                     "visup: archive chứa mục không hỗ trợ (symlink/hardlink/device): `{}`",
@@ -139,6 +145,7 @@ fn giai_nen_tar_gz(archive: &Path, dst_dir: &Path) -> Result<(), String> {
 enum TarKind {
     Regular,
     Directory,
+    Pax,
     Unsupported,
 }
 struct TarEntry {
@@ -184,59 +191,63 @@ impl<R: Read> TarReader<R> {
 
     fn next_entry(&mut self) -> Result<Option<TarEntry>, String> {
         let mut header = [0u8; 512];
-        loop {
-            if !self.read_exact_or_eof(&mut header)? {
-                return Ok(None);
+        if !self.read_exact_or_eof(&mut header)? {
+            return Ok(None);
+        }
+        if header.iter().all(|&b| b == 0) {
+            return Ok(None);
+        }
+        // checksum
+        let mut sum: u32 = 0;
+        for (i, &b) in header.iter().enumerate() {
+            if (148..156).contains(&i) {
+                sum += b' ' as u32;
+            } else {
+                sum += b as u32;
             }
-            if header.iter().all(|&b| b == 0) {
-                return Ok(None);
-            }
-            // checksum
-            let mut sum: u32 = 0;
-            for (i, &b) in header.iter().enumerate() {
-                if (148..156).contains(&i) {
-                    sum += b' ' as u32;
-                } else {
-                    sum += b as u32;
-                }
-            }
-            let chks = parse_octal(&header[148..156]);
-            if chks != sum as u64 {
-                return Err("visup: tar checksum không hợp lệ".to_string());
-            }
-            let name = parse_name(&header);
-            let mode = parse_octal(&header[100..108]) as u32;
-            let size = parse_octal(&header[124..136]);
-            let typeflag = header[156];
-            let kind = match typeflag {
-                b'0' | 0 => TarKind::Regular,
-                b'5' => TarKind::Directory,
-                b'x' | b'g' => {
-                    // pax extended/global - skip data
-                    self.skip_data(size)?;
-                    continue;
-                }
-                b'1' | b'2' | b'3' | b'4' | b'6' => TarKind::Unsupported,
-                _ => TarKind::Unsupported,
-            };
-            if matches!(kind, TarKind::Directory) {
-                self.skip_data(size)?;
-                return Ok(Some(TarEntry {
-                    name,
-                    size: 0,
-                    mode,
-                    kind,
-                }));
-            }
-            if matches!(kind, TarKind::Unsupported) {
-                self.skip_data(size)?;
-                return Ok(Some(TarEntry {
-                    name,
-                    size,
-                    mode,
-                    kind,
-                }));
-            }
+        }
+        let chks = parse_octal(&header[148..156]);
+        if chks != sum as u64 {
+            return Err("visup: tar checksum không hợp lệ".to_string());
+        }
+        let name = parse_name(&header);
+        let mode = parse_octal(&header[100..108]) as u32;
+        let size = parse_octal(&header[124..136]);
+        let typeflag = header[156];
+        let kind = match typeflag {
+            b'0' | 0 => TarKind::Regular,
+            b'5' => TarKind::Directory,
+            b'x' | b'g' | b'X' | b'G' => TarKind::Pax,
+            b'1' | b'2' | b'3' | b'4' | b'6' => TarKind::Unsupported,
+            _ => TarKind::Unsupported,
+        };
+        // S5: chặn PAX header quá lớn để tránh DoS.
+        if kind == TarKind::Pax && size > GIOI_HAN_PAX {
+            return Err(format!(
+                "visup: PAX header `{name}` vượt quá giới hạn {} byte",
+                GIOI_HAN_PAX
+            ));
+        }
+        if matches!(kind, TarKind::Pax) {
+            self.skip_data(size)?;
+            return Ok(Some(TarEntry {
+                name,
+                size: 0,
+                mode,
+                kind,
+            }));
+        }
+        if matches!(kind, TarKind::Directory) {
+            self.skip_data(size)?;
+            return Ok(Some(TarEntry {
+                name,
+                size: 0,
+                mode,
+                kind,
+            }));
+        }
+        if matches!(kind, TarKind::Unsupported) {
+            self.skip_data(size)?;
             return Ok(Some(TarEntry {
                 name,
                 size,
@@ -244,6 +255,12 @@ impl<R: Read> TarReader<R> {
                 kind,
             }));
         }
+        Ok(Some(TarEntry {
+            name,
+            size,
+            mode,
+            kind,
+        }))
     }
 
     fn skip_data(&mut self, size: u64) -> Result<(), String> {
@@ -296,6 +313,20 @@ fn parse_cstr(buf: &[u8]) -> String {
 }
 
 fn giai_nen_zip(archive: &Path, dst_dir: &Path) -> Result<(), String> {
+    // S1: chặn đọc archive quá lớn vào RAM trước khi giải nén.
+    let meta = fs::metadata(archive).map_err(|e| {
+        format!(
+            "visup: không đọc metadata archive `{}`: {e}",
+            archive.display()
+        )
+    })?;
+    if meta.len() > GIOI_HAN_TONG {
+        return Err(format!(
+            "visup: archive `{}` vượt quá giới hạn {} byte",
+            archive.display(),
+            GIOI_HAN_TONG
+        ));
+    }
     let data = fs::read(archive)
         .map_err(|e| format!("visup: không đọc archive `{}`: {e}", archive.display()))?;
     let eocd = tim_eocd(&data)?;
@@ -392,9 +423,15 @@ fn giai_nen_zip(archive: &Path, dst_dir: &Path) -> Result<(), String> {
                 comp_data.to_vec()
             }
             8 => {
+                // S1: giới hạn đọc chống zip-bomb - dừng ngay khi vượt uncomp_size hoặc ngân sách.
+                let gioi_han = uncomp_size
+                    .saturating_add(1)
+                    .min(GIOI_HAN_TONG.saturating_sub(tong).saturating_add(1));
                 let mut dec = flate2::read::DeflateDecoder::new(comp_data);
+                let mut limited = (&mut dec).take(gioi_han);
                 let mut out = Vec::with_capacity(uncomp_size.min(GIOI_HAN_TONG) as usize);
-                dec.read_to_end(&mut out)
+                limited
+                    .read_to_end(&mut out)
                     .map_err(|e| format!("visup: lỗi giải nén zip `{name}`: {e}"))?;
                 out
             }

@@ -30,6 +30,16 @@ pub fn get(url: &str) -> Result<HttpResp, String> {
     get_gioi_han(url, GIOI_HAN_TAI)
 }
 
+/// S6: từ chối redirect hạ cấp https -> http.
+pub fn kiem_redirect_khong_ha_cap(from: &str, to: &str) -> Result<(), String> {
+    if from.starts_with("https://") && to.starts_with("http://") {
+        return Err(format!(
+            "visup: từ chối redirect hạ cấp https -> http: {from} -> {to}"
+        ));
+    }
+    Ok(())
+}
+
 pub fn get_gioi_han(url: &str, limit: usize) -> Result<HttpResp, String> {
     let mut cur = url.to_string();
     for _ in 0..=5 {
@@ -38,7 +48,9 @@ pub fn get_gioi_han(url: &str, limit: usize) -> Result<HttpResp, String> {
             let loc = resp
                 .header("location")
                 .ok_or_else(|| format!("visup: redirect thiếu Location: {cur}"))?;
-            cur = giai_url(&cur, loc)?;
+            let next = giai_url(&cur, loc)?;
+            kiem_redirect_khong_ha_cap(&cur, &next)?;
+            cur = next;
             continue;
         }
         return Ok(resp);
@@ -71,6 +83,15 @@ struct Url {
 }
 
 fn parse_url(url: &str) -> Result<Url, String> {
+    // S6: từ chối CRLF/NUL/whitespace để chống header injection.
+    if url
+        .chars()
+        .any(|c| c == '\r' || c == '\n' || c == '\0' || c.is_whitespace())
+    {
+        return Err(format!(
+            "visup: URL chứa ký tự không hợp lệ (CRLF/whitespace): `{url}`"
+        ));
+    }
     let (scheme, rest) = if let Some(r) = url.strip_prefix("https://") {
         ("https".to_string(), r)
     } else if let Some(r) = url.strip_prefix("http://") {
@@ -82,8 +103,28 @@ fn parse_url(url: &str) -> Result<Url, String> {
         Some(i) => (&rest[..i], &rest[i..]),
         None => (rest, "/"),
     };
-    let (host, port) = if let Some(i) = auth.rfind(':') {
-        if auth[i + 1..].chars().all(|c| c.is_ascii_digit()) {
+    // S6: hỗ trợ IPv6 bracketed [::1]:port
+    let (host, port) = if let Some(bracket_end) = auth.strip_prefix('[').and_then(|s| s.find(']')) {
+        let host_inner = &auth[1..1 + bracket_end]; // without brackets
+        let after = &auth[1 + bracket_end + 1..]; // after ']'
+        let port = if let Some(pstr) = after.strip_prefix(':') {
+            if pstr.is_empty() || !pstr.chars().all(|c| c.is_ascii_digit()) {
+                return Err(format!("visup: port không hợp lệ: {url}"));
+            }
+            pstr.parse::<u16>()
+                .map_err(|_| format!("visup: port không hợp lệ: {url}"))?
+        } else if after.is_empty() {
+            if scheme == "https" {
+                443
+            } else {
+                80
+            }
+        } else {
+            return Err(format!("visup: URL không hợp lệ `{url}`"));
+        };
+        (format!("[{host_inner}]"), port)
+    } else if let Some(i) = auth.rfind(':') {
+        if auth[i + 1..].chars().all(|c| c.is_ascii_digit()) && !auth[i + 1..].is_empty() {
             let p: u16 = auth[i + 1..]
                 .parse()
                 .map_err(|_| format!("visup: port không hợp lệ: {url}"))?;
@@ -94,7 +135,7 @@ fn parse_url(url: &str) -> Result<Url, String> {
     } else {
         (auth.to_string(), if scheme == "https" { 443 } else { 80 })
     };
-    if host.is_empty() {
+    if host.is_empty() || host == "[]" {
         return Err(format!("visup: URL thiếu host: {url}"));
     }
     let host_header = if (scheme == "https" && port == 443) || (scheme == "http" && port == 80) {
@@ -307,6 +348,26 @@ pub struct ChannelManifest {
     pub targets: std::collections::BTreeMap<String, ChannelTarget>,
 }
 
+/// S2: kiểm `t.archive` là basename phẳng an toàn.
+pub fn kiem_ten_archive_an_toan(name: &str) -> Result<(), String> {
+    if name.is_empty() {
+        return Err("visup: tên archive rỗng".to_string());
+    }
+    if name.contains('/') || name.contains('\\') || name.contains(':') || name.contains("..") {
+        return Err(format!("visup: tên archive không an toàn `{name}`"));
+    }
+    if name.starts_with('.') {
+        return Err(format!("visup: tên archive không an toàn `{name}`"));
+    }
+    let lower = name.to_ascii_lowercase();
+    if !(lower.ends_with(".tar.gz") || lower.ends_with(".tgz") || lower.ends_with(".zip")) {
+        return Err(format!(
+            "visup: tên archive phải kết thúc bằng .tar.gz/.tgz/.zip: `{name}`"
+        ));
+    }
+    Ok(())
+}
+
 /// Parse JSON tối giản cho `visup-channel1` (đủ cho schema đã định).
 pub fn parse_channel_manifest(json: &str) -> Result<ChannelManifest, String> {
     let v = parse_json(json)?;
@@ -362,6 +423,7 @@ pub fn parse_channel_manifest(json: &str) -> Result<ChannelManifest, String> {
         if url.is_empty() || archive.is_empty() || sha256.len() != 64 {
             return Err(format!("visup: target `{k}` thiếu url/archive/sha256"));
         }
+        kiem_ten_archive_an_toan(&archive).map_err(|e| format!("{e} (target `{k}`)"))?;
         targets.insert(
             k.clone(),
             ChannelTarget {
@@ -418,9 +480,12 @@ impl JVal {
     }
 }
 
+const JSON_MAX_DEPTH: usize = 64;
+
 struct Jp<'a> {
     b: &'a [u8],
     i: usize,
+    depth: usize,
 }
 impl<'a> Jp<'a> {
     fn skip_ws(&mut self) {
@@ -545,12 +610,26 @@ impl<'a> Jp<'a> {
         }
         Err("visup: JSON string chưa đóng".to_string())
     }
+    fn vao_sau(&mut self) -> Result<(), String> {
+        self.depth += 1;
+        if self.depth > JSON_MAX_DEPTH {
+            return Err(format!(
+                "visup: JSON lồng quá sâu (tối đa {JSON_MAX_DEPTH})"
+            ));
+        }
+        Ok(())
+    }
+    fn ra_ngoai(&mut self) {
+        self.depth = self.depth.saturating_sub(1);
+    }
     fn parse_obj(&mut self) -> Result<JVal, String> {
+        self.vao_sau()?;
         self.expect(b"{")?;
         let mut m = std::collections::BTreeMap::new();
         self.skip_ws();
         if self.peek() == Some(b'}') {
             self.i += 1;
+            self.ra_ngoai();
             return Ok(JVal::Obj(m));
         }
         loop {
@@ -568,17 +647,23 @@ impl<'a> Jp<'a> {
                     self.i += 1;
                     break;
                 }
-                _ => return Err("visup: JSON object lỗi cú pháp".to_string()),
+                _ => {
+                    self.ra_ngoai();
+                    return Err("visup: JSON object lỗi cú pháp".to_string());
+                }
             }
         }
+        self.ra_ngoai();
         Ok(JVal::Obj(m))
     }
     fn parse_arr(&mut self) -> Result<JVal, String> {
+        self.vao_sau()?;
         self.expect(b"[")?;
         let mut a = Vec::new();
         self.skip_ws();
         if self.peek() == Some(b']') {
             self.i += 1;
+            self.ra_ngoai();
             return Ok(JVal::Arr(a));
         }
         loop {
@@ -592,9 +677,13 @@ impl<'a> Jp<'a> {
                     self.i += 1;
                     break;
                 }
-                _ => return Err("visup: JSON array lỗi cú pháp".to_string()),
+                _ => {
+                    self.ra_ngoai();
+                    return Err("visup: JSON array lỗi cú pháp".to_string());
+                }
             }
         }
+        self.ra_ngoai();
         Ok(JVal::Arr(a))
     }
     fn parse_num(&mut self) -> Result<JVal, String> {
@@ -634,6 +723,7 @@ pub fn parse_json(s: &str) -> Result<JVal, String> {
     let mut p = Jp {
         b: s.as_bytes(),
         i: 0,
+        depth: 0,
     };
     let v = p.parse_val()?;
     p.skip_ws();

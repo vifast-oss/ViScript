@@ -82,7 +82,7 @@ fn in_tro_giup() {
     eprintln!("  visup run <spec> [--] <args...>");
     eprintln!("  visup verify [<spec>]");
     eprintln!("  visup update [<spec>] [--dist-server <url>] [--key <64-hex>]...");
-    eprintln!("  visup self update [--from-file <path> | --url <url>] [--sha256 <64-hex>] [--key <64-hex>]...");
+    eprintln!("  visup self update [--from-file <path> | --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]...");
     eprintln!("  visup self uninstall --yes");
     eprintln!("  visup cache clean");
     eprintln!("  visup shim sync");
