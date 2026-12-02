@@ -9,6 +9,7 @@
 
 pub mod archive;
 pub mod cli;
+pub mod components;
 pub mod home;
 pub mod net;
 pub mod proxy;

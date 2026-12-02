@@ -1209,3 +1209,224 @@ fn s6_redirect_https_xuong_http_ham_guard() {
     // http->http ok
     vis_up::net::kiem_redirect_khong_ha_cap("http://a.com/x", "http://b.com/y").unwrap();
 }
+
+fn make_fake_toolchain_dir(dir: &Path, ver: &str) {
+    std::fs::create_dir_all(dir).unwrap();
+    let vn = vis_name();
+    let vis_path = dir.join(vn);
+    std::fs::write(&vis_path, format!("#!/bin/sh\necho vis {ver}\n")).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&vis_path, std::fs::Permissions::from_mode(0o755));
+    }
+    std::fs::write(dir.join("LICENSE-APACHE"), "apache\n").unwrap();
+    std::fs::write(dir.join("LICENSE-MIT"), "mit\n").unwrap();
+    let sums = format!(
+        "{}  {vn}\n{}  LICENSE-APACHE\n{}  LICENSE-MIT\n",
+        sha256_hex_bytes(&std::fs::read(&vis_path).unwrap()),
+        sha256_hex_bytes(b"apache\n"),
+        sha256_hex_bytes(b"mit\n")
+    );
+    std::fs::write(dir.join("SHA256SUMS"), sums).unwrap();
+}
+
+#[test]
+fn st405c_component_add_list_remove_va_sha256_sai() {
+    let home = tmp("c-add");
+    let src = home.join("src130");
+    make_fake_toolchain_dir(&src, "1.3.0");
+    let (c, o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.3.0",
+            "--from-dir",
+            src.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "install: {e}\n{o}");
+
+    let comp_file = home.join("vscode-ext.vsix");
+    std::fs::write(&comp_file, b"fake-vsix-content").unwrap();
+    let good_sha = sha256_hex_bytes(b"fake-vsix-content");
+    let bad_sha = "00".repeat(32);
+
+    // sha256 sai bị chặn
+    let (c, _o, e) = run_visup(
+        &home,
+        &[
+            "component",
+            "add",
+            "vscode-ext",
+            "--from-file",
+            comp_file.to_str().unwrap(),
+            "--sha256",
+            &bad_sha,
+            "--toolchain",
+            "1.3.0",
+        ],
+    );
+    assert_ne!(c, 0, "sha256 sai phải bị chặn");
+    assert!(e.contains("SHA-256") || e.contains("không khớp"), "{e}");
+
+    // add đúng
+    let (c, o, e) = run_visup(
+        &home,
+        &[
+            "component",
+            "add",
+            "vscode-ext",
+            "--from-file",
+            comp_file.to_str().unwrap(),
+            "--sha256",
+            &good_sha,
+            "--toolchain",
+            "1.3.0",
+        ],
+    );
+    assert_eq!(c, 0, "add: {e}\n{o}");
+
+    // list thấy installed
+    let (c, o, e) = run_visup(&home, &["component", "list", "--toolchain", "1.3.0"]);
+    assert_eq!(c, 0, "list: {e}\n{o}");
+    assert!(o.contains("vscode-ext") && o.contains("installed"), "{o}");
+    assert!(o.contains("wasm-runtime") && o.contains("available"), "{o}");
+
+    // remove
+    let (c, o, e) = run_visup(
+        &home,
+        &["component", "remove", "vscode-ext", "--toolchain", "1.3.0"],
+    );
+    assert_eq!(c, 0, "remove: {e}\n{o}");
+    let (c, o, e) = run_visup(&home, &["component", "list", "--toolchain", "1.3.0"]);
+    assert_eq!(c, 0, "list2: {e}\n{o}");
+    assert!(o.contains("vscode-ext") && o.contains("available"), "{o}");
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn st405c_e2e_lien_chuoi_130_140_pin_plus_component_verify() {
+    let home = tmp("c-chain");
+    let src130 = home.join("src130");
+    let src140 = home.join("src140");
+    make_fake_toolchain_dir(&src130, "1.3.0");
+    make_fake_toolchain_dir(&src140, "1.4.0");
+
+    let (c, o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.3.0",
+            "--from-dir",
+            src130.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "install 1.3.0: {e}\n{o}");
+    let (c, o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.4.0",
+            "--from-dir",
+            src140.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "install 1.4.0: {e}\n{o}");
+
+    // ghim vis-toolchain.toml vào project
+    let proj = home.join("proj");
+    std::fs::create_dir_all(&proj).unwrap();
+    std::fs::write(
+        proj.join("vis-toolchain.toml"),
+        "[toolchain]\nchannel = \"1.4.0\"\n",
+    )
+    .unwrap();
+
+    // chuyển qua vis +1.3.0 (proxy)
+    let vis_proxy = home.join(if cfg!(windows) { "vis.exe" } else { "vis" });
+    std::fs::copy(visup_bin(), &vis_proxy).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&vis_proxy, std::fs::Permissions::from_mode(0o755));
+    }
+    let out = Command::new(&vis_proxy)
+        .env("VISUP_HOME", &home)
+        .current_dir(&proj)
+        .arg("+1.3.0")
+        .arg("--version")
+        .output()
+        .unwrap();
+    let code = out.status.code().unwrap_or(-1);
+    let stdout = String::from_utf8_lossy(&out.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+    // proxy chạy vis --version; fake vis in "vis 1.3.0" hoặc tương tự - chấp nhận exit 0
+    assert_eq!(code, 0, "vis +1.3.0: {stderr}\n{stdout}");
+
+    // cài component vscode-ext vào 1.4.0
+    let comp_file = home.join("vscode-ext.vsix");
+    std::fs::write(&comp_file, b"vsix-140").unwrap();
+    let sha = sha256_hex_bytes(b"vsix-140");
+    let (c, o, e) = run_visup(
+        &home,
+        &[
+            "component",
+            "add",
+            "vscode-ext",
+            "--from-file",
+            comp_file.to_str().unwrap(),
+            "--sha256",
+            &sha,
+            "--toolchain",
+            "1.4.0",
+        ],
+    );
+    assert_eq!(c, 0, "component add: {e}\n{o}");
+
+    // visup verify toàn bộ PASS
+    let (c, o, e) = run_visup(&home, &["verify"]);
+    assert_eq!(c, 0, "verify all: {e}\n{o}");
+    assert!(o.contains("1.3.0") && o.contains("1.4.0"), "{o}");
+
+    // visup component list cho 1.4.0 thấy installed
+    let (c, o, e) = run_visup(&home, &["component", "list", "--toolchain", "1.4.0"]);
+    assert_eq!(c, 0, "list: {e}\n{o}");
+    assert!(o.contains("vscode-ext") && o.contains("installed"), "{o}");
+
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+#[test]
+fn st405c_component_remove_khong_ton_tai_bao_loi() {
+    let home = tmp("c-rm-no");
+    let src = home.join("src140");
+    make_fake_toolchain_dir(&src, "1.4.0");
+    let (c, o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.4.0",
+            "--from-dir",
+            src.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "install: {e}\n{o}");
+    let (c, _o, e) = run_visup(
+        &home,
+        &[
+            "component",
+            "remove",
+            "wasm-runtime",
+            "--toolchain",
+            "1.4.0",
+        ],
+    );
+    assert_ne!(c, 0, "remove component chưa cài phải lỗi");
+    assert!(e.contains("chưa cài") || e.contains("component"), "{e}");
+    let _ = std::fs::remove_dir_all(&home);
+}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! CLI `visup` — điều phối proxy và lệnh quản lý toolchain.
 
-use crate::{home, proxy, resolve, self_cmd, settings, store};
+use crate::{components, home, proxy, resolve, self_cmd, settings, store};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -53,6 +53,7 @@ pub fn main_entry() -> ExitCode {
         "update" => self_cmd::cmd_update(&args[2..]),
         "self" => self_cmd::cmd_self(&args[2..]),
         "cache" => self_cmd::cmd_cache(&args[2..]),
+        "component" => components::cmd_component(&args[2..]),
         _ => {
             eprintln!("visup: lệnh không hỗ trợ `{cmd}`");
             in_tro_giup();
@@ -85,6 +86,9 @@ fn in_tro_giup() {
     eprintln!("  visup self update [--from-file <path> | --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]...");
     eprintln!("  visup self uninstall --yes");
     eprintln!("  visup cache clean");
+    eprintln!("  visup component list [--toolchain <spec>]");
+    eprintln!("  visup component add <name> --from-file <path> [--sha256 <64-hex>] [--toolchain <spec>] [--force]");
+    eprintln!("  visup component remove <name> [--toolchain <spec>]");
     eprintln!("  visup shim sync");
     eprintln!("  visup --version | --help");
 }
