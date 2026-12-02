@@ -6308,3 +6308,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   3. **Rẽ nhánh cách ly `origin/track/v1.4` & mở Hành lang Tự trị Sóng 94 (`ST-403a..c`, Pha 1 lõi ngoại tuyến + proxy 5 bậc + CLI, QUEUE → 717 hàng)**:
      - Xếp hàng đủ 3 sóng `ST-403a..c` (Pha 1, `READY`), `ST-404a..c` (Pha 2, `READY`), `ST-405a..c` (Pha 3, `READY`) trong `agent/QUEUE.md`.
      - Giao Agent 2 chạy tự chủ trọn **Sóng 94 (`ST-403a..c`, 3 commit)** trên **`origin/track/v1.4`** theo [`agent/JOURNAL/huong-dan-hanh-lang-v14-visup-pha1.md`](JOURNAL/huong-dan-hanh-lang-v14-visup-pha1.md) — **CẤM** chạm `origin/main` (`176926ba`), `origin/track/v1.2` (`0f920703`), và `origin/track/v1.3` (đã đóng băng).
+
+### VD-466 — Kiểm toán từng dòng Sóng 94 Pha 1 `visup` (`ST-403a..c` `DONE` + 6 điểm gia cố `ST-403d`) & mở Hành lang Tự trị Sóng 95 Pha 2 (`ST-404a..c`) trên `track/v1.4` *(A0, 2026-12-01)*
+- **Bối cảnh**: Agent 2 hoàn tất 3 commit Sóng 94 (`3cdc244e`..`dfee4eb3` trên `origin/track/v1.4`), đạt 13/13 test `visup_it` xanh cả Linux `ps` lẫn Windows `psvn`, `./vis-dev gate --fast` exit `0` trên cả 2 OS, `vis-dag-check 24/5`, `R8 = 40/40`, `./bin/vis-targets --wasm` PASS (`vis-up` biên dịch sạch cả `x86_64-pc-windows-msvc` và `wasm32-unknown-unknown`), `psvn` đã restore sạch `0dc9207aa` (`DIRTY=0`), và 3 nhánh đóng băng (`main`, `track/v1.2`, `track/v1.3`) nguyên vẹn.
+- **Quyết định**:
+  1. **Kiểm toán từng dòng `2602cfb5..dfee4eb3` — chấm `ST-403a..c` = `DONE` & gom 6 điểm gia cố kỹ thuật (`A1..A6`) vào `ST-403d`**:
+     - `A1` (`store.rs`): `install_from_dir --force` hiện xoá `dst_dir` trước khi stage ⇒ chuyển sang stage xong mới swap kèm `.old.<pid>` backup & rollback nếu lỗi.
+     - `A2` (`settings.rs`): `atomic_rename` hiện gọi `remove_file(dst)` trước `rename` trên Unix (tạo cửa sổ trống khi proxy đọc đồng thời) ⇒ thử `rename(tmp, dst)` trước, chỉ xoá đích trên Windows khi lỗi.
+     - `A3` (`sha.rs`/`store.rs`): khi `src_dir/SHA256SUMS` tồn tại, bắt buộc `ok_names` phải phủ đúng đường dẫn tương đối của binary `vis(.exe)`, và chặn thêm ký tự `:` (drive-relative `C:foo`) trong `parse_sha256sums`.
+     - `A4` (`resolve.rs`): cắt inline comment `#` ngoài dấu ngoặc trong `vis-toolchain.toml` và `.vis-version`.
+     - `A5` (`proxy.rs`): dùng chung hàng rào chống đệ quy (`depth >= 8` + `current_exe == target_vis`) cho cả `chay_proxy` lẫn `chay_vis` (`visup run`).
+     - `A6` (`resolve.rs`/`cli.rs`): xuất `resolve::giai_kenh` (có kiểm `kiem_spec`) dùng thống nhất cho `resolve`, `default`, `run`, `verify`.
+  2. **Kiến trúc feature `net-sig` cho Pha 2 (giữ `bin/vis-targets` 24/24 xanh & 0 crate ngoài mới)**:
+     - Trong `crates/vis-up/Cargo.toml`, dùng `flate2 = { version = "1", default-features = false, features = ["rust_backend"] }` (đã có trong `Cargo.lock`, thuần Rust xanh cả `windows-msvc`/`wasm32`) và đặt `ring`/`rustls`/`webpki-roots` sau feature `net-sig` (`default = []`, cùng mẫu `vis-pkg/pkg-sig`) để `bin/vis-targets` tiếp tục PASS 24/24 không cần C toolchain trên Linux; khi tắt `net-sig`, mọi đường `https://` hoặc xác minh Ed25519 **fail-closed** (báo lỗi rõ, tuyệt đối không bỏ qua chữ ký). Không phụ thuộc `vis-http` để bảo toàn `CAM_NGANG["vis-up"]`.
+  3. **Mở Hành lang Tự trị Sóng 95 (`ST-403d` + `ST-404a..c`, 4 commit liên hoàn, QUEUE → 718 hàng, R8 giữ `40/40`) trên `origin/track/v1.4`**:
+     - Chạy theo [`agent/JOURNAL/huong-dan-hanh-lang-v14-visup-pha2.md`](JOURNAL/huong-dan-hanh-lang-v14-visup-pha2.md): kiểm chứng cả chế độ mặc định lẫn `--features net-sig`, `test/release/run.sh`, `vis-dev gate --fast`, `vis-targets --wasm`, và `psvn` Windows (`gate --fast` + `cargo test -p vis-up --features net-sig`, restore `0dc9207a` `DIRTY=0`). **CẤM** chạm `main`, `track/v1.2`, `track/v1.3`.

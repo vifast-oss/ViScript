@@ -100,9 +100,9 @@ flowchart LR
 | **Pha 2 · Archive Phát hành, HTTPS & Ed25519 (`Sóng 95`)** | `ADR-011` *(`ACCEPTED`, `VD-465`)* | Nâng `bin/vis-release` xuất `.tar.gz`/`.zip` + `channel-<name>.json` + ký Ed25519 (`visup-sig1`); giải nén chống path-traversal/zip-slip + tải HTTPS GitHub Releases (`VISUP_DIST_SERVER`) tái dùng `vis-http`/`rustls`/`ring`; `visup update`, `self update`, `self uninstall`, `cache clean` (`ST-404a..c`). |
 | **Pha 3 · Bootstrap 1 dòng, VS Code & CI (`Sóng 96`)** | `ADR-011` *(`ACCEPTED`, `VD-465`)* | `install.sh` (Linux/macOS) & `install.ps1` (Windows) có `--dry-run`/`--no-modify-path`; `editors/vscode/extension.js` nhận diện `visup`/`vis-toolchain.toml` mở đúng `vis lsp`; thành phần `components` (`wasm-runtime`, `vscode-ext`), `docs/VISUP.md` + mẫu CI (`ST-405a..c`). |
 
-**Nhịp sóng dự kiến**:
-- **Sóng 94 (`ST-403a..c` · Hành lang Tự trị `READY` trên `track/v1.4`, `VD-465`)**: Pha 1 lõi ngoại tuyến + proxy 5 bậc + CLI + E2E 3 OS (`ps` + `vis-targets --wasm` + `psvn` Windows).
-- **Sóng 95 (`ST-404a..c`)**: Pha 2 archive `bin/vis-release` + HTTPS + Ed25519 + `update`/`self update`.
+**Nhịp sóng thực tế & dự kiến**:
+- **Sóng 94 (`ST-403a..c` — `DONE` 3/3, `VD-466`; gia cố `A1..A6` ở `ST-403d`)**: Pha 1 lõi ngoại tuyến + proxy 5 bậc + CLI (`crates/vis-up`, `24 crate / 5 tầng`, `R8 = 40/40`, `visup_it` 13/13 xanh cả `ps` + `psvn`, `vis-targets --wasm` PASS `windows-msvc` + `wasm32-unknown-unknown`).
+- **Sóng 95 (`ST-403d` + `ST-404a..c` · Hành lang Tự trị `READY` trên `track/v1.4`, `VD-466`)**: vá 6 điểm kiểm toán `A1..A6` + Pha 2 archive `bin/vis-release` (`.tar.gz`/`.zip`, `channel-<name>.json`) + giải nén an toàn + HTTP/HTTPS (`feature net-sig` giữ `vis-targets` 24/24 xanh) + Ed25519 `visup-sig1` + `update`/`self update`/`cache clean`.
 - **Sóng 96 (`ST-405a..c`)**: Pha 3 `install.sh`/`install.ps1` + VS Code + `components` + `docs/VISUP.md`.
 - **Sóng 97**: Pre-Freeze 2 Pha 3-OS + **`R47`** → **DỪNG trình A0 cắt tag `v1.4.0`**.
 
