@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Đọc/ghi `settings.toml` tối giản cho `visup` (không phụ thuộc crate TOML).
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+/// Cấu hình `~/.visup/settings.toml`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Settings {
+    /// Toolchain mặc định.
+    pub default_toolchain: Option<String>,
+    /// Máy chủ phân phối (Pha 2 dùng; Pha 1 lưu/đọc được).
+    pub dist_server: Option<String>,
+    /// Ghi đè theo thư mục: đường dẫn chuẩn -> spec.
+    pub overrides: BTreeMap<String, String>,
+}
+
+impl Settings {
+    /// Đọc settings từ tệp. Nếu tệp không tồn tại, trả về mặc định.
+    pub fn load(path: &Path) -> Result<Self, String> {
+        let content = match std::fs::read_to_string(path) {
+            Ok(s) => s,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Self::default()),
+            Err(e) => return Err(format!("visup: không đọc được `{}`: {e}", path.display())),
+        };
+        parse_settings(&content)
+    }
+
+    /// Ghi settings nguyên tử.
+    pub fn save(&self, path: &Path) -> Result<(), String> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("visup: không tạo được `{}`: {e}", parent.display()))?;
+        }
+        let tmp = path.with_file_name(format!("settings.toml.tmp.{}", std::process::id()));
+        let content = self.to_toml();
+        std::fs::write(&tmp, content)
+            .map_err(|e| format!("visup: không ghi được `{}`: {e}", tmp.display()))?;
+        atomic_rename(&tmp, path)
+    }
+
+    /// Serialize ra TOML tối giản.
+    pub fn to_toml(&self) -> String {
+        let mut out = String::new();
+        if let Some(v) = &self.default_toolchain {
+            out.push_str(&format!("default_toolchain = {}\n", quote_toml(v)));
+        }
+        if let Some(v) = &self.dist_server {
+            out.push_str(&format!("dist_server = {}\n", quote_toml(v)));
+        }
+        if !self.overrides.is_empty() {
+            if !out.is_empty() {
+                out.push('\n');
+            }
+            out.push_str("[overrides]\n");
+            for (k, v) in &self.overrides {
+                out.push_str(&format!("{} = {}\n", quote_toml(k), quote_toml(v)));
+            }
+        }
+        out
+    }
+}
+
+/// Đường dẫn tệp settings trong home.
+pub fn settings_path(home: &Path) -> PathBuf {
+    home.join("settings.toml")
+}
+
+fn quote_toml(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_control() => {
+                use std::fmt::Write;
+                let _ = write!(out, "\\u{:04X}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn unquote_toml(s: &str) -> Result<String, String> {
+    let s = s.trim();
+    if s.len() >= 2 && s.starts_with('"') && s.ends_with('"') {
+        let inner = &s[1..s.len() - 1];
+        let mut out = String::new();
+        let mut chars = inner.chars();
+        while let Some(c) = chars.next() {
+            if c == '\\' {
+                match chars.next() {
+                    Some('\\') => out.push('\\'),
+                    Some('"') => out.push('"'),
+                    Some('n') => out.push('\n'),
+                    Some('r') => out.push('\r'),
+                    Some('t') => out.push('\t'),
+                    Some('u') => {
+                        let mut hex = String::new();
+                        for _ in 0..4 {
+                            if let Some(h) = chars.next() {
+                                hex.push(h);
+                            }
+                        }
+                        if let Ok(v) = u32::from_str_radix(&hex, 16) {
+                            if let Some(ch) = char::from_u32(v) {
+                                out.push(ch);
+                            }
+                        }
+                    }
+                    Some(other) => {
+                        out.push('\\');
+                        out.push(other);
+                    }
+                    None => out.push('\\'),
+                }
+            } else {
+                out.push(c);
+            }
+        }
+        Ok(out)
+    } else if s.len() >= 2 && s.starts_with('\'') && s.ends_with('\'') {
+        Ok(s[1..s.len() - 1].to_string())
+    } else {
+        Ok(s.to_string())
+    }
+}
+
+fn parse_settings(content: &str) -> Result<Settings, String> {
+    let mut st = Settings::default();
+    let mut in_overrides = false;
+    for (i, raw) in content.lines().enumerate() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if line == "[overrides]" {
+            in_overrides = true;
+            continue;
+        }
+        if line.starts_with('[') {
+            in_overrides = false;
+            continue;
+        }
+        let Some((k, v)) = line.split_once('=') else {
+            return Err(format!(
+                "visup: settings.toml dòng {}: cú pháp không hợp lệ",
+                i + 1
+            ));
+        };
+        let key = k.trim().trim_matches('"');
+        let val = unquote_toml(v.trim())?;
+        if in_overrides {
+            let raw_key = k.trim();
+            let real_key = unquote_toml(raw_key)?;
+            st.overrides.insert(real_key, val);
+        } else {
+            match key {
+                "default_toolchain" => st.default_toolchain = Some(val),
+                "dist_server" => st.dist_server = Some(val),
+                _ => {} // bỏ qua khoá lạ để tương lai mở rộng
+            }
+        }
+    }
+    Ok(st)
+}
+
+fn atomic_rename(tmp: &Path, dst: &Path) -> Result<(), String> {
+    // Windows: rename có thể thất bại nếu đích tồn tại.
+    if dst.exists() {
+        let _ = std::fs::remove_file(dst);
+    }
+    match std::fs::rename(tmp, dst) {
+        Ok(()) => Ok(()),
+        Err(e) => {
+            // Fallback: copy + remove tmp
+            std::fs::copy(tmp, dst).map_err(|e2| {
+                format!(
+                    "visup: không đổi tên `{}` -> `{}`: {e}; copy fallback: {e2}",
+                    tmp.display(),
+                    dst.display()
+                )
+            })?;
+            let _ = std::fs::remove_file(tmp);
+            Ok(())
+        }
+    }
+}

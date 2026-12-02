@@ -1,0 +1,436 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Cài đặt, gỡ, liệt kê và xác thực toolchain trong `$VISUP_HOME`.
+
+use crate::{home, settings, sha};
+use std::path::{Path, PathBuf};
+
+/// Thông tin toolchain đã cài.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InstalledInfo {
+    /// Spec (phiên bản/kênh).
+    pub spec: String,
+    /// Target triple.
+    pub target: String,
+    /// Thư mục toolchain.
+    pub path: PathBuf,
+    /// SHA-256 của binary `vis`.
+    pub vis_sha256: String,
+}
+
+/// Thông tin tóm tắt cho `list`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ToolchainEntry {
+    /// Tên thư mục toolchain (`<spec>-<target>`).
+    pub dir_name: String,
+    /// Spec.
+    pub spec: String,
+    /// Target.
+    pub target: String,
+    /// Đường dẫn thư mục.
+    pub path: PathBuf,
+}
+
+/// Cài toolchain từ thư mục ngoại tuyến (tương thích output `bin/vis-release`).
+pub fn install_from_dir(
+    home: &Path,
+    spec: &str,
+    src_dir: &Path,
+    force: bool,
+) -> Result<InstalledInfo, String> {
+    home::kiem_spec(spec)?;
+    let target = home::host_target();
+    let vis_name = home::vis_bin_name();
+
+    if !src_dir.is_dir() {
+        return Err(format!(
+            "visup: thư mục nguồn không tồn tại: `{}`",
+            src_dir.display()
+        ));
+    }
+
+    // Xác định vị trí vis binary: gốc hoặc bin/
+    let (src_vis, layout_bin) = find_vis_bin(src_dir, &vis_name)?;
+
+    // Xác thực SHA256SUMS nếu có
+    let src_sums = src_dir.join("SHA256SUMS");
+    let vis_sha256 = if src_sums.is_file() {
+        sha::verify_dir_sums(src_dir)?;
+        sha::sha256_file(&src_vis)?
+    } else {
+        sha::sha256_file(&src_vis)?
+    };
+
+    let dst_dir = home::duong_dan_toolchain(home, spec, target)?;
+    if dst_dir.exists() {
+        if !force {
+            return Err(format!(
+                "visup: toolchain `{spec}` ({target}) đã tồn tại; dùng --force để cài lại"
+            ));
+        }
+        remove_dir_safe(&dst_dir)?;
+    }
+
+    let tmp_root = home.join("tmp");
+    home::dam_bao_thu_muc(&tmp_root)?;
+    let stage = tmp_root.join(format!(
+        "install-{}-{}",
+        std::process::id(),
+        safe_file_name(spec)
+    ));
+    if stage.exists() {
+        let _ = std::fs::remove_dir_all(&stage);
+    }
+    let stage_bin = stage.join("bin");
+    home::dam_bao_thu_muc(&stage_bin)?;
+
+    // Copy vis binary
+    std::fs::copy(&src_vis, stage_bin.join(&vis_name))
+        .map_err(|e| format!("visup: không sao chép vis vào stage: {e}"))?;
+    set_executable(&stage_bin.join(&vis_name))?;
+
+    // Copy LICENSE-* and SHA256SUMS
+    let mut staged_files: Vec<(String, PathBuf)> = Vec::new();
+    staged_files.push((vis_name.clone(), stage_bin.join(&vis_name)));
+    for name in ["LICENSE-APACHE", "LICENSE-MIT"] {
+        let p = src_dir.join(name);
+        if p.is_file() {
+            let dst = stage.join(name);
+            std::fs::copy(&p, &dst).map_err(|e| format!("visup: không sao chép {name}: {e}"))?;
+            staged_files.push((name.to_string(), dst));
+        }
+    }
+
+    // Sinh SHA256SUMS trong stage (luôn có, để verify_installed dùng)
+    let sums_content = build_sums_for_stage(&stage, &vis_name)?;
+    let sums_path = stage.join("SHA256SUMS");
+    std::fs::write(&sums_path, sums_content)
+        .map_err(|e| format!("visup: không ghi SHA256SUMS: {e}"))?;
+
+    // manifest.json
+    let manifest = format!(
+        "{{\n  \"spec\": {},\n  \"target\": {},\n  \"vis_sha256\": {},\n  \"source\": {}\n}}\n",
+        json_str(spec),
+        json_str(target),
+        json_str(&vis_sha256),
+        json_str(&src_dir.display().to_string())
+    );
+    std::fs::write(stage.join("manifest.json"), manifest)
+        .map_err(|e| format!("visup: không ghi manifest.json: {e}"))?;
+
+    // Đảm bảo thư mục cha toolchains tồn tại
+    if let Some(parent) = dst_dir.parent() {
+        home::dam_bao_thu_muc(parent)?;
+    }
+
+    // Swap nguyên tử
+    atomic_dir_swap(&stage, &dst_dir)?;
+
+    // Shim
+    ensure_shim(home)?;
+
+    // Đặt default nếu chưa có
+    let sp = settings::settings_path(home);
+    let mut st = settings::Settings::load(&sp)?;
+    if st.default_toolchain.is_none() {
+        st.default_toolchain = Some(spec.to_string());
+        st.save(&sp)?;
+    }
+
+    let _ = layout_bin;
+    let _ = staged_files;
+    Ok(InstalledInfo {
+        spec: spec.to_string(),
+        target: target.to_string(),
+        path: dst_dir,
+        vis_sha256,
+    })
+}
+
+fn find_vis_bin(src_dir: &Path, vis_name: &str) -> Result<(PathBuf, bool), String> {
+    let root = src_dir.join(vis_name);
+    if root.is_file() {
+        return Ok((root, false));
+    }
+    let bin = src_dir.join("bin").join(vis_name);
+    if bin.is_file() {
+        return Ok((bin, true));
+    }
+    Err(format!(
+        "visup: không tìm thấy `{vis_name}` trong `{}` hoặc `{}/bin`",
+        src_dir.display(),
+        src_dir.display()
+    ))
+}
+
+fn set_executable(_p: &Path) -> Result<(), String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut perm = std::fs::metadata(_p)
+            .map_err(|e| format!("visup: không đọc metadata `{}`: {e}", _p.display()))?
+            .permissions();
+        perm.set_mode(0o755);
+        std::fs::set_permissions(_p, perm)
+            .map_err(|e| format!("visup: không chmod `{}`: {e}", _p.display()))?;
+    }
+    Ok(())
+}
+
+fn safe_file_name(spec: &str) -> String {
+    spec.chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
+}
+
+fn json_str(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_control() => {
+                use std::fmt::Write;
+                let _ = write!(out, "\\u{:04X}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn build_sums_for_stage(stage: &Path, vis_name: &str) -> Result<String, String> {
+    // Liệt kê các file cần hash: bin/vis(.exe), LICENSE-*
+    let mut entries: Vec<(String, String)> = Vec::new();
+    let vis_p = stage.join("bin").join(vis_name);
+    entries.push((format!("bin/{vis_name}"), sha::sha256_file(&vis_p)?));
+    for name in ["LICENSE-APACHE", "LICENSE-MIT"] {
+        let p = stage.join(name);
+        if p.is_file() {
+            entries.push((name.to_string(), sha::sha256_file(&p)?));
+        }
+    }
+    let mut out = String::new();
+    for (name, hash) in entries {
+        // định dạng Linux: "<hash>  <name>"
+        out.push_str(&hash);
+        out.push_str("  ");
+        out.push_str(&name);
+        out.push('\n');
+    }
+    Ok(out)
+}
+
+fn remove_dir_safe(p: &Path) -> Result<(), String> {
+    std::fs::remove_dir_all(p).map_err(|e| format!("visup: không xoá được `{}`: {e}", p.display()))
+}
+
+fn atomic_dir_swap(stage: &Path, dst: &Path) -> Result<(), String> {
+    if dst.exists() {
+        remove_dir_safe(dst)?;
+    }
+    match std::fs::rename(stage, dst) {
+        Ok(()) => Ok(()),
+        Err(e) => {
+            // fallback copy tree
+            copy_dir_recursive(stage, dst).map_err(|e2| {
+                format!(
+                    "visup: không đổi tên `{}` -> `{}`: {e}; copy fallback: {e2}",
+                    stage.display(),
+                    dst.display()
+                )
+            })?;
+            let _ = std::fs::remove_dir_all(stage);
+            Ok(())
+        }
+    }
+}
+
+fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+    home::dam_bao_thu_muc(dst)?;
+    for entry in
+        std::fs::read_dir(src).map_err(|e| format!("visup: không đọc `{}`: {e}", src.display()))?
+    {
+        let entry = entry.map_err(|e| format!("visup: lỗi đọc dir: {e}"))?;
+        let p = entry.path();
+        let to = dst.join(entry.file_name());
+        if p.is_dir() {
+            copy_dir_recursive(&p, &to)?;
+        } else {
+            std::fs::copy(&p, &to)
+                .map_err(|e| format!("visup: không sao chép `{}`: {e}", p.display()))?;
+            #[cfg(unix)]
+            {
+                if let Ok(m) = std::fs::metadata(&p) {
+                    let _ = std::fs::set_permissions(&to, m.permissions());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Tạo shim `<home>/bin/vis(.exe)` nếu chưa có (hardlink tới current_exe, fallback copy).
+pub fn ensure_shim(home: &Path) -> Result<PathBuf, String> {
+    let bin_dir = home.join("bin");
+    home::dam_bao_thu_muc(&bin_dir)?;
+    let shim = bin_dir.join(home::vis_bin_name());
+    if shim.exists() {
+        return Ok(shim);
+    }
+    let cur =
+        std::env::current_exe().map_err(|e| format!("visup: không xác định current_exe: {e}"))?;
+    // chỉ tạo shim nếu current_exe trông giống visup; nếu không vẫn tạo (test có thể muốn)
+    if std::fs::hard_link(&cur, &shim).is_err() {
+        std::fs::copy(&cur, &shim)
+            .map_err(|e| format!("visup: không tạo shim `{}`: {e}", shim.display()))?;
+        set_executable(&shim)?;
+    }
+    Ok(shim)
+}
+
+/// Đồng bộ shim `<home>/bin/vis(.exe)` tới `current_exe()` (tạo mới hoặc thay thế).
+pub fn sync_shim(home: &Path) -> Result<PathBuf, String> {
+    let bin_dir = home.join("bin");
+    home::dam_bao_thu_muc(&bin_dir)?;
+    let shim = bin_dir.join(home::vis_bin_name());
+    let cur =
+        std::env::current_exe().map_err(|e| format!("visup: không xác định current_exe: {e}"))?;
+    if shim.exists() {
+        let _ = std::fs::remove_file(&shim);
+    }
+    if std::fs::hard_link(&cur, &shim).is_err() {
+        std::fs::copy(&cur, &shim)
+            .map_err(|e| format!("visup: không tạo shim `{}`: {e}", shim.display()))?;
+    }
+    set_executable(&shim)?;
+    Ok(shim)
+}
+
+/// Liệt kê toolchain đã cài trong `<home>/toolchains`.
+pub fn list(home: &Path) -> Result<Vec<ToolchainEntry>, String> {
+    let dir = home.join("toolchains");
+    if !dir.exists() {
+        return Ok(Vec::new());
+    }
+    let mut out = Vec::new();
+    let rd = std::fs::read_dir(&dir)
+        .map_err(|e| format!("visup: không đọc `{}`: {e}", dir.display()))?;
+    for ent in rd {
+        let ent = ent.map_err(|e| format!("visup: lỗi đọc dir: {e}"))?;
+        let p = ent.path();
+        if !p.is_dir() {
+            continue;
+        }
+        let Some(name) = p.file_name().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        // name = <spec>-<target>, target có nhiều dấu '-'
+        if let Some((spec, target)) = split_spec_target(name) {
+            out.push(ToolchainEntry {
+                dir_name: name.to_string(),
+                spec,
+                target,
+                path: p,
+            });
+        }
+    }
+    out.sort_by(|a, b| a.dir_name.cmp(&b.dir_name));
+    Ok(out)
+}
+
+fn split_spec_target(dir_name: &str) -> Option<(String, String)> {
+    // Known target suffixes - match longest
+    let targets = [
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "aarch64-apple-darwin",
+        "x86_64-apple-darwin",
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "i686-unknown-linux-gnu",
+        "unknown-unknown-unknown",
+    ];
+    for t in targets {
+        let suf = format!("-{t}");
+        if dir_name.ends_with(&suf) {
+            let spec = &dir_name[..dir_name.len() - suf.len()];
+            if !spec.is_empty() {
+                return Some((spec.to_string(), t.to_string()));
+            }
+        }
+    }
+    // fallback: split at last '-' that forms a plausible target? simpler: rsplitn
+    None
+}
+
+/// Gỡ toolchain. Nếu là default và !force => lỗi.
+pub fn uninstall(home: &Path, spec: &str, force: bool) -> Result<(), String> {
+    home::kiem_spec(spec)?;
+    let target = home::host_target();
+    let dst_dir = home::duong_dan_toolchain(home, spec, target)?;
+    if !dst_dir.exists() {
+        return Err(format!(
+            "visup: toolchain `{spec}` ({target}) chưa được cài"
+        ));
+    }
+    let sp = settings::settings_path(home);
+    let mut st = settings::Settings::load(&sp)?;
+    let is_default = st.default_toolchain.as_deref() == Some(spec);
+    if is_default && !force {
+        return Err(format!(
+            "visup: `{spec}` đang là default toolchain; dùng --force để gỡ"
+        ));
+    }
+    remove_dir_safe(&dst_dir)?;
+    if is_default {
+        st.default_toolchain = None;
+        st.save(&sp)?;
+    }
+    // xoá overrides trỏ tới spec này? không bắt buộc, nhưng sạch hơn
+    st.overrides.retain(|_, v| v != spec);
+    st.save(&sp)?;
+    Ok(())
+}
+
+/// Xác thực SHA256SUMS của toolchain đã cài.
+pub fn verify_installed(home: &Path, spec: &str) -> Result<Vec<String>, String> {
+    home::kiem_spec(spec)?;
+    let target = home::host_target();
+    let dst_dir = home::duong_dan_toolchain(home, spec, target)?;
+    if !dst_dir.exists() {
+        return Err(format!(
+            "visup: toolchain `{spec}` ({target}) chưa được cài"
+        ));
+    }
+    sha::verify_dir_sums(&dst_dir)
+}
+
+/// Kết quả xác thực một toolchain.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KetQuaVerify {
+    /// Spec của toolchain.
+    pub spec: String,
+    /// Kết quả: danh sách tệp đã xác thực hoặc lỗi.
+    pub ket_qua: Result<Vec<String>, String>,
+}
+
+/// Xác thực tất cả toolchain đã cài.
+pub fn verify_all(home: &Path) -> Result<Vec<KetQuaVerify>, String> {
+    let entries = list(home)?;
+    let mut out = Vec::new();
+    for e in entries {
+        let ket_qua = sha::verify_dir_sums(&e.path);
+        out.push(KetQuaVerify { spec: e.spec, ket_qua });
+    }
+    Ok(out)
+}

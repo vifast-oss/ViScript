@@ -51,7 +51,7 @@ deps = {
 }
 
 # Cạnh **cấm** (trái→phải): tầng dưới không được kéo tầng trên/ngang sai DAG.
-# **ST-314a low-peak**: ngoài bảng cùng tầng bên dưới, kiểm **toàn bộ 23 crate** theo 5 tầng
+# **ST-314a low-peak**: ngoài bảng cùng tầng bên dưới, kiểm **toàn bộ 24 crate** theo 5 tầng
 # (`docs/ViScript-thiet-ke.md` §14) — mọi cạnh xuôi lên tầng trên đều bị chặn, không chỉ 7 crate.
 # Các mục **ngược tầng** trong CAM_NGANG là tài liệu chính sách (bảng tầng đã bắt); các mục
 # **cùng tầng** mới là ràng buộc bổ sung thực sự.
@@ -67,6 +67,8 @@ CAM_NGANG = {
     # **ST-316d (VD-292 §4.1)** — tầng Host không được kéo tầng Runtime: `src/` của
     # `vis-host-native` có 0 tham chiếu `vis-runtime` (chỉ test HTTP/2 dùng ⇒ dev-dependency).
     "vis-host-native": {"vis-runtime"},
+    # **ST-403a (ADR-011, VD-465)** — vis-up ở Tầng 4; cấm kéo compiler/VM/LSP/SQLite.
+    "vis-up": {"vis-cli", "vis-syntax", "vis-types", "vis-interp", "vis-vm", "vis-lsp", "vis-host-native"},
 }
 TANG_CUA = {
     "vis-diag": 0,
@@ -91,6 +93,7 @@ TANG_CUA = {
     "vis-plugin-macros": 3,
     "vish-edit": 3,
     "vis-cli": 4,
+    "vis-up": 4,
     "vis-conformance": 4,
 }
 loi = []

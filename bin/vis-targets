@@ -6,7 +6,7 @@
 #   * `sqlite (vis-cli default, cấu hình cũ)` — giữ kết quả lịch sử; ô `vis-cli` × msvc/wasm32
 #     đỏ vì C toolchain ⇒ in `EXPECTED_RED` + lý do (nợ #156).
 #
-# **ST-310f**: phủ **100% crate workspace** (23/23 − vis-cli là ô có kỳ vọng riêng) thay vì
+# **ST-310f**: phủ **100% crate workspace** (24/24 − vis-cli là ô có kỳ vọng riêng) thay vì
 # 8 crate lõi; thêm `vis-core`, `vis-host-native`, `vis-pkg`, `vis-loader`, `vis-lsp`, `vish-edit`,
 # `vis-plugin-abi`, `vis-plugin-host`, `vis-plugin-macros`, `vish-term`.
 # **ST-312b/ST-312c (VD-289)**: `vis-host-linux` + `vis-hir` nay là thành viên workspace
@@ -47,7 +47,7 @@ TARGETS=(x86_64-pc-windows-msvc wasm32-unknown-unknown)
 # (host loader WASI) vào ma trận; hai crate này xuất hiện sau khi ST-310f viết danh sách 16 crate.
 CRATES=(vis-core vis-hir vis-http vis-runtime vis-conformance vis-diag vis-syntax vis-types vis-bytecode vis-fmt vis-interp vis-vm vis-cli \
         vis-host-native vis-pkg vis-loader vis-lsp vish-edit vis-plugin-abi \
-        vis-plugin-host vis-plugin-macros vish-term vis-host-linux)
+        vis-plugin-host vis-plugin-macros vish-term vis-host-linux vis-up)
 EXTRA=("vis-host-wasm wasm32-unknown-unknown")
 LOG="${TMPDIR:-/tmp}/vis-targets.$$.log"
 trap 'rm -f "$LOG"' EXIT

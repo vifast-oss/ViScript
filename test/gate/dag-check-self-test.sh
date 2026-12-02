@@ -5,7 +5,7 @@
 #   `vis-syntax→vis-types`) + 2 cùng tầng/sai DAG (`vis-vm→vis-interp`,
 #   `vis-host-native→vis-runtime` — ST-316d) + **1 crate chưa khai tầng**;
 # - metadata thiếu crate thành viên phải báo `thiếu crate ...`;
-# - metadata sạch (23 crate, không cạnh) phải xanh.
+# - metadata sạch (24 crate, không cạnh) phải xanh.
 # Chạy trong `vis-dev check`/`gate --fast`/`nightly`; chỉ `cargo metadata` giả, không build.
 set -u
 export PYTHONIOENCODING=utf-8 PYTHONUTF8=1
@@ -33,7 +33,7 @@ names = [
     "vis-types", "vis-bytecode", "vis-runtime", "vis-interp", "vis-vm",
     "vis-loader", "vis-lsp", "vis-pkg", "vis-host-native", "vis-host-linux",
     "vis-plugin-host", "vis-plugin-macros", "vish-edit",
-    "vis-cli", "vis-conformance",
+    "vis-cli", "vis-up", "vis-conformance",
 ]
 extra = {
     "vis-core": ["vis-host-native"],   # T1 -> T3
@@ -45,7 +45,7 @@ bad = [
     {"name": n, "dependencies": [{"name": d} for d in extra.get(n, [])]}
     for n in names
 ]
-bad.append({"name": "vis-la", "dependencies": []})  # crate thứ 24 chưa khai tầng
+bad.append({"name": "vis-la", "dependencies": []})  # crate thứ 25 chưa khai tầng
 ok = [{"name": n, "dependencies": []} for n in names]
 missing = [p for p in ok if p["name"] != "vis-conformance"]
 for path, pkgs in ((sys.argv[1], bad), (sys.argv[2], ok), (sys.argv[3], missing)):
@@ -95,8 +95,8 @@ if ! CARGO="$TMP/cargo-ok" bash "$ROOT/bin/vis-dag-check" >"$OUT_OK" 2>&1; then
     cat "$OUT_OK"
     exit 1
 fi
-if ! grep -qF 'vis-dag-check: OK — 23 crate / 5 tầng' "$OUT_OK"; then
-    echo "not ok - metadata sạch thiếu dòng OK 23 crate / 5 tầng"
+if ! grep -qF 'vis-dag-check: OK — 24 crate / 5 tầng' "$OUT_OK"; then
+    echo "not ok - metadata sạch thiếu dòng OK 24 crate / 5 tầng"
     cat "$OUT_OK"
     exit 1
 fi
