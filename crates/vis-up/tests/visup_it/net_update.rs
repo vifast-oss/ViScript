@@ -1148,6 +1148,20 @@ fn s4_lien_thong_vis_release_pack_dir_cai_bang_visup() {
     let mut path_env = fake_bin.as_os_str().to_os_string();
     path_env.push(":");
     path_env.push(std::env::var_os("PATH").unwrap_or_default());
+    let cargo_target_dir_env = if cfg!(windows) {
+        let s = target_dir.to_string_lossy().replace('\\', "/");
+        if s.len() >= 2 && s.as_bytes().get(1) == Some(&b':') {
+            format!(
+                "/{}{}",
+                s.chars().next().unwrap().to_ascii_lowercase(),
+                &s[2..]
+            )
+        } else {
+            s
+        }
+    } else {
+        target_dir.to_string_lossy().to_string()
+    };
     let out2 = Command::new("bash")
         .arg(&vis_release)
         .arg("--out-dir")
@@ -1157,7 +1171,7 @@ fn s4_lien_thong_vis_release_pack_dir_cai_bang_visup() {
         .arg("--channel")
         .arg("stable")
         .arg("--force")
-        .env("CARGO_TARGET_DIR", &target_dir)
+        .env("CARGO_TARGET_DIR", &cargo_target_dir_env)
         .env("PATH", &path_env)
         .current_dir(&repo)
         .output()
@@ -1210,16 +1224,46 @@ fn s6_redirect_https_xuong_http_ham_guard() {
     vis_up::net::kiem_redirect_khong_ha_cap("http://a.com/x", "http://b.com/y").unwrap();
 }
 
+fn write_fake_vis_exe(path: &Path, ver: &str) {
+    if cfg!(windows) {
+        // Tạo exe thật tối giản trên Windows qua PowerShell Add-Type.
+        let src = path.with_extension("cs");
+        let code = format!(
+            "class V{{static int Main(){{System.Console.WriteLine(\"vis {ver}\");return 0;}}}}"
+        );
+        std::fs::write(&src, code).unwrap();
+        let status = Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-Command",
+                &format!(
+                    "Add-Type -TypeDefinition (Get-Content -Raw '{}') -OutputAssembly '{}' -OutputType ConsoleApplication",
+                    src.display().to_string().replace('\'', "''"),
+                    path.display().to_string().replace('\'', "''")
+                ),
+            ])
+            .status();
+        let ok = status.map(|s| s.success()).unwrap_or(false);
+        let _ = std::fs::remove_file(&src);
+        if !ok {
+            // fallback: copy visup binary (sẽ chạy proxy; caller cần tránh vòng lặp)
+            let _ = std::fs::copy(visup_bin(), path);
+        }
+    } else {
+        std::fs::write(path, format!("#!/bin/sh\necho vis {ver}\n")).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755));
+        }
+    }
+}
+
 fn make_fake_toolchain_dir(dir: &Path, ver: &str) {
     std::fs::create_dir_all(dir).unwrap();
     let vn = vis_name();
     let vis_path = dir.join(vn);
-    std::fs::write(&vis_path, format!("#!/bin/sh\necho vis {ver}\n")).unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&vis_path, std::fs::Permissions::from_mode(0o755));
-    }
+    write_fake_vis_exe(&vis_path, ver);
     std::fs::write(dir.join("LICENSE-APACHE"), "apache\n").unwrap();
     std::fs::write(dir.join("LICENSE-MIT"), "mit\n").unwrap();
     let sums = format!(
