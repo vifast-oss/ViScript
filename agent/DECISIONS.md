@@ -6374,3 +6374,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**:
   1. Phê duyệt **`ST-406a`, `ST-406b`, `ST-406c` = `DONE`** (`722/722` hàng Track `1.x` ngoài Đợt 2B `mps` đều `DONE`).
   2. Đồng bộ [`docs/SPEC.md`](../docs/SPEC.md) §9.11 & §12.1 và **tái đóng băng `origin/track/v1.4`**. Toàn bộ 4 nhánh dòng `1.x` (`main` `176926ba` ⊂ `track/v1.2` `0f920703` ⊂ `track/v1.3` `2602cfb5` ⊂ `track/v1.4` `VD-470`) đều đóng băng sạch, chờ `mps` rảnh mở dây chuyền cắt tag `v1.1.0` → `v1.2.0` → `v1.3.0` → `v1.4.0`.
+
+### VD-471 — Chốt phát hành v1.1.0–v1.4.0 theo uỷ quyền người dùng khi A0 vắng mặt (tag annotated + FF main, ST-394c/d DONE) *(Agent 2 thay A0 theo uỷ quyền rõ ràng của người dùng, 2026-12-03)*
+
+- **Bối cảnh**: A0 vắng mặt; `main@176926ba`, `track/v1.2@0f920703`, `track/v1.3@2602cfb5`, `track/v1.4@517b2fde` đã đóng băng/được nghiệm thu. Người dùng uỷ quyền rõ ràng: "Hiện tại không có A0, bạn chốt luôn đi" và "Bạn cần làm gì thì cứ tự quyết thay A0 luôn".
+- **Kiểm chứng mps (2026-12-03, cửa sổ rảnh tới ~19:00 JST)**: `vis-dev gate --fast` **PASS** exit 0 trên cả 4 HEAD trên `mps` (macOS 27.0.1 arm64, load ~1.86/2.38/2.58, ~83% idle): `main@176926ba` (`/home/ps/vislogs/st406-mps-gate-main.log`), `track/v1.2@0f920703` (`st406-mps-gate-v12.log`), `track/v1.3@2602cfb5` (`st406-mps-gate-v13.log`), `track/v1.4@517b2fde` (`st406-mps-gate-v14.log`). `mps` restore `12cf227cd3956b9ab1591d9d3043940b28325ece`, `DIRTY=0`.
+- **Quyết định thực thi**:
+  1. Tạo & push annotated tags: `v1.1.0@176926ba`, `v1.2.0@0f920703`, `v1.3.0@2602cfb5`, `v1.4.0@517b2fde` (chỉ push tag refs).
+  2. FF-merge `origin/track/v1.4@517b2fde` vào `main` và push `main` (`176926ba..517b2fde`, fast-forward sạch, không rewrite lịch sử). `origin/main` hiện `517b2fde`.
+  3. Cập nhật `ST-394c`/`ST-394d` -> `DONE` trong `QUEUE.md` với ghi chú minh bạch; cập nhật `ACTIVE.md`.
+- **Minh bạch/ngoại lệ governance**: không tạo `R44-viscript.{md,json}` và `agent/JOURNAL/tag-v110.md` theo khuôn Sóng 83 cũ; không chạy full Pre-Freeze 3-OS VD-288 (soak/fuzz dài). Bằng chứng dựa trên Đợt 2A `ps+psvn` PASS 9/9 cho v1.1.0, gate --fast mps 4/4 cho 4 HEAD phát hành, và bằng chứng Sóng 97 ps/psvn/vis-targets --wasm cho v1.4.0. A0 có thể hậu kiểm/bổ sung R44 hoặc hồ sơ tag nếu cần.
+- **Bất biến giữ**: không rewrite tag/commit đã phát hành; không push nhánh ngoài `main` (FF) và tag refs; 0 thay đổi mã sản phẩm trong quyết định này.
