@@ -3,50 +3,50 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
-## v1.4.1 — 2026-12-06 (Sóng 98 · `VD-472` · Bản vá đồng bộ hậu `VD-471`)
+## v1.4.1 — 2026-12-06 (Sóng 98 · `VD-472`/`VD-473` · Bản vá đồng bộ hậu `VD-471`)
 
 > **Bản vá đồng bộ `v1.4.1` (SemVer `1.x` Patch, không đổi hợp đồng §1)**: khắc phục trôi phiên bản/cache/packaging
-> còn sót sau khi cắt tag `v1.1.0`–`v1.4.0` (các tag giữ nguyên, không rewrite/re-tag).
+> còn sót sau khi cắt tag `v1.1.0`–`v1.4.0` (các tag cũ giữ nguyên bất biến, không rewrite/re-tag).
 
-- **`ST-407a`**: bump workspace `1.1.0 → 1.4.1` (`Cargo.toml`), đồng bộ cả 2 `Cargo.lock` (gốc + `vis-host-wasm/Cargo.lock`), `editors/vscode/package.json`; re-pin `cache::PHIEN_BAN` (`+v141-2026-12-06`) + `assert_ne!` khoá `1.1.0` `f9a2b2b2...`; cập nhật `st289_version.rs`/`version_workspace.rs`; `vis --version` và `visup --version` đều trả `1.4.1`, `bin/vis-release --dry-run` nhận `1.4.1`.
-- **`ST-407b`**: gia cố phòng thủ chiều sâu `D1` (`VD-470`) cho `install.sh`/`install.ps1` — lọc `VER` chỉ `[0-9A-Za-z._-]` (cấm `/`, `\`, `..`), tải về tên tạm cố định (`visup.dl`/`visup.dl.exe`), thay thế nguyên tử `mv -f` trên Unix; bổ sung ca hồi quy trong `test/visup/install_test.sh`.
-- **`ST-407c`**: đồng bộ `CHANGELOG.md`, `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/README.md` cho chuỗi `v1.1.0`–`v1.4.1`.
-- **`ST-407d`** *(Pha 2, đang thực hiện)*: kiểm chứng 3-OS lượt 1 + staging `vis-release` thật + WASI/smoke + `R44` + `agent/JOURNAL/tag-v141.md`.
+- **`ST-407a`**: bump workspace `1.1.0 → 1.4.1` (`Cargo.toml`), đồng bộ đủ cả 2 `Cargo.lock` (gốc + `vis-host-wasm/Cargo.lock`, 0 crate nội bộ sót `1.1.0`), `editors/vscode/package.json`; re-pin `cache::PHIEN_BAN` (`+v141-2026-12-06`) + `assert_ne!` khoá `1.1.0` (`f9a2b2b2…`); cập nhật `st289_version.rs`/`version_workspace.rs`; `vis --version == vis 1.4.1`, `visup --version == visup 1.4.1`, `bin/vis-release` nhận `1.4.1`.
+- **`ST-407b`**: gia cố phòng thủ chiều sâu `D1` (`VD-470`) cho `install.sh`/`install.ps1` — lọc chặt `VER` chỉ gồm `[0-9A-Za-z._-]` (cấm `/`, `\`, `..`), tải về tên tệp tạm cố định (`visup.dl`/`visup.dl.exe`), thay thế nguyên tử `mv -f` trên Unix; bổ sung 11 kiểm tra hồi quy trong `test/visup/install_test.sh`.
+- **`ST-407c` + hiệu đính A0 (`VD-473`)**: đồng bộ chính xác `CHANGELOG.md`, `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/README.md` cho chuỗi `v1.1.0`–`v1.4.1` (giữ `BLOCK_COUNT = 31`).
+- **`ST-407d` & `ST-407e`**: `ps` Linux PASS trọn bộ (gồm staging `bin/vis-release` `1.4.1`, WASI `400×2`, `vis-diff 100k lech=0`), dọn sạch 3 nhánh `origin/track/v1.{2,3,4}` (giữ `origin/plan/st309-qa`), nộp `R44` (`42/726`) + `tag-v141.md`; `ST-407e` bổ sung lượt xanh `psvn` (sau dọn đĩa `C:`) & `mps` trước khi A0 ký tag `v1.4.1`.
 
-## v1.4.0 — 2026-12-03 (**ĐÃ TAG `v1.4.0` @517b2fde** · Sóng 94–97, `VD-463`..`VD-470`)
+## v1.4.0 — 2026-12-03 (**ĐÃ TAG `v1.4.0` @517b2fde** · Sóng 94–97, `VD-465`..`VD-471`)
 
-> **Bản phát hành additive `v1.4.0` (SemVer `1.x` Additive-Only, `ADR-011`)**: giới thiệu `visup` (crate `vis-up`) —
-> trình cài đặt/cập nhật đa nền tảng cho ViScript, mô hình multi-call (`visup` = `vis dist`).
+> **Bản phát hành additive `v1.4.0` (SemVer `1.x` Additive-Only, `ADR-011`)**: giới thiệu **`visup`** (crate `crates/vis-up`,
+> Tầng 4 DAG) — trình quản lý đa phiên bản kiểu `rustup` với multi-call proxy 5 bậc.
 > Bảo toàn 100% hợp đồng §1 (`API-STD 176`, `API-CODES 56`, `VBC1 53+2`, `VIS_PLUGIN_ABI_V1 = 1`,
-> `LOCK_PHIEN_BAN = 2`). **Minh bạch (ST-407a/VD-472):** bản tag `v1.4.0` mang metadata phiên bản `1.1.0`;
+> `LOCK_PHIEN_BAN = 2`). **Minh bạch (`VD-472`):** bản tag `v1.4.0` còn mang metadata `1.1.0`;
 > đã khắc phục đồng bộ tại `v1.4.1` (không rewrite/re-tag).
 
-- **Sóng 94 (`ST-400a..d`, `VD-463`/`VD-464`)**: `visup` nền tảng — crate `vis-up` (0 dep mới, `forbid(unsafe_code)`), state/home resolution, `self install`/shim `vis`+`visup`, `update`/`default`/`which`/`show`/`list` (`show --current`), manifest `VISUP1`/`visup-sig1` Ed25519 (`ed25519-dalek` đã có), registry cục bộ `--from-dir`/`--file`; workspace **23→24 crate / 5 tầng**.
-- **Sóng 95 (`ST-401a..c`, `VD-465`/`VD-466`)**: `visup component add/remove` (`vis-lsp`, `vis-lsp-wasm`), phân phối HTTPS `net-sig` bằng `rustls` + `webpki-roots` (0 dep mới, `net.rs`), pin SHA-256 + chữ ký Ed25519 (`-k`/`VISUP_KEY`), transport feature-gated không ảnh hưởng build mặc định.
-- **Sóng 96 (`ST-404d`/`ST-405a..c`, `VD-467`/`VD-468`)**: hardening chữ ký (`ST-404d` S1-S7 fail-closed), `install.sh`/`install.ps1` 1 dòng (POSIX/PowerShell, `--dry-run`/`--from-dir`/`--no-modify-path`/SHA-256 bắt buộc khi `--url`), `bin/vis-release` + `SHA256SUMS` + kênh `stable/beta/nightly`, VS Code `resolveVisCommand()` ưu tiên `VIS_BIN` → `<VISUP_HOME>/bin` → `PATH` (+smoke test runner).
-- **Sóng 97 (`ST-406a..c`, `VD-469`/`VD-470`)**: `install.sh`/`install.ps1` tải mạng bản cụ thể/kênh + kiểm SHA-256 (`channel-<name>.json`), triệt `ETXTBSY` trong `visup_it` (`EXEC_COPY_LOCK`), bổ sung `VISUP_CA_CERT` + test HTTPS TLS `rustls` thật, `visup show/list --json` + `docs/VISUP.md` (Windows PATH ghi chú). D1 phòng thủ chiều sâu (lọc `VER`, tải tạm cố định, `mv -f` nguyên tử) được khép tại `v1.4.1` (`ST-407b`).
+- **Sóng 94 (`ST-403a..d`, `VD-465`–`VD-467`, `ADR-011` Pha 1)**: crate `crates/vis-up` (**23 → 24 crate / 5 tầng DAG**, `#![forbid(unsafe_code)]`, 0 dep mới — chỉ `std` + `sha2`, `R8 = 40/40`), `$VISUP_HOME`, cài `--from-dir` xác thực `SHA256SUMS` + swap rollback `.old`, multi-call proxy 5 bậc (`+spec`, `VIS_TOOLCHAIN`, `override`, `vis-toolchain.toml`/`.vis-version` parent-walk có biên, `default`), bộ lệnh CLI ngoại tuyến (`install`/`uninstall`/`list`/`default`/`override`/`show`/`which`/`run`/`verify`/`shim sync`) + 6 điểm gia cố `A1..A6`.
+- **Sóng 95 (`ST-404a..d`, `VD-466`–`VD-468`, `ADR-011` Pha 2)**: `bin/vis-release` xuất archive tái lập `.tar.gz`/`.zip` (`--pack-dir`) + chỉ mục `channel-<name>.json` (`visup-channel1`); giải nén an toàn chống zip-bomb/PAX-DoS/path-traversal (`flate2` `rust_backend`), xác thực chữ ký Ed25519 đa khoá (`visup-sig1`, `ring`) & tải HTTP/HTTPS (`rustls` + `webpki-roots`, feature `net-sig` fail-closed, 0 dep mới); lệnh `visup update`, `self update`, `self uninstall --yes`, `cache clean` + vá trọn 7 lỗi bảo mật `S1..S7`.
+- **Sóng 96 (`ST-405a..c`, `VD-467`–`VD-468`, `ADR-011` Pha 3)**: trình cài đặt 1 dòng `install.sh` (POSIX sh) & `install.ps1` (Windows) + `test/visup/install_test.sh`; tích hợp `editors/vscode/extension.js` ưu tiên shim `visup` theo workspace (`resolveVisCommand` trong `ST-405b`); quản lý thành phần `visup component list|add|remove` (`wasm-runtime`, `vscode-ext`), tài liệu `docs/VISUP.md`.
+- **Sóng 97 (`ST-406a..c`, `VD-469`–`VD-470`)**: hoàn thiện chế độ tải mạng kèm xác thực SHA-256 bắt buộc cho `install.sh`/`install.ps1` + mock HTTP `34/34`, triệt tiêu 100% race `ETXTBSY` trong `visup_it` (`EXEC_COPY_LOCK`), bổ sung `VISUP_CA_CERT` + 2 ca HTTPS TLS `rustls` thật cục bộ, opt-in `visup show --json` & `visup list --json`, kiểm chứng thực chiến PowerShell `install.ps1` trên Windows `psvn`. Phòng thủ `D1` (lọc `VER`, tải tạm cố định, `mv -f` nguyên tử) được khép tại `v1.4.1` (`ST-407b`).
 
-## v1.3.0 — 2026-12-03 (**ĐÃ TAG `v1.3.0` @2602cfb5** · Sóng 89–92, `VD-457`..`VD-460`)
+## v1.3.0 — 2026-12-03 (**ĐÃ TAG `v1.3.0` @2602cfb5** · Sóng 89–92, `VD-461`..`VD-465`)
 
 > **Bản phát hành additive `v1.3.0` (SemVer `1.x` Additive-Only, `ADR-007`..`ADR-010`)**. Bảo toàn 100% hợp đồng §1;
-> **thay đổi additive có chủ đích**: `API-STD 167 → 176` (+9 hàm mới, chỉ tăng), `exit 0/1/2/101/130` giữ nguyên.
+> **mở rộng thuần cộng có VD đích danh (`VD-462`)**: `API-STD 167 → 176` (+9 hàm, `MODULES 10 → 11`), `exit 0/1/2/101/130` giữ nguyên.
 
-- **Sóng 89 (`ST-397a..c`, `VD-457`, `ADR-007`)**: LSP v2 — completion ngữ cảnh `.`/`::` (method/biến/keyword), hover chữ ký built-in, formatting toàn tài liệu (dùng `vis_fmt`), semantic tokens, inlay hints, rename có `prepareRename`, VS Code LSP v2.
-- **Sóng 90 (`ST-398a..c`, `VD-458`, `ADR-008`)**: `std.time` mở rộng UTC (thêm `now_utc`/`*_utc` giữ tương thích `now()` địa phương) và `std.crypto` (+`sha256`/`sha256_bytes`/`hmac_sha256(_bytes)`/`random_bytes`/`secure_eq`) — **`API-STD 167 → 176`** (+9), pure deterministic, 0 dep mới, `deny(unsafe)`.
-- **Sóng 91 (`ST-399a..c`, `VD-459`, `ADR-009`)**: `vis fmt --normalize-space` (opt-in) chuẩn hoá khoảng trắng/trailing/EOF idempotent (không đụng chuỗi/comment/indent); `vis doc <file.vis>` sinh Markdown API (heading/params/returns/examples) deterministic + `///` doc-comment + doctest ` ```vis `.
-- **Sóng 92 (`ST-399d..f`, `VD-460`, `ADR-010`)**: `vis check --v2-compat` (lint additive, không đổi exit), gói `.vsix` tái lập offline (`bin/vis-vscode-pack --verify`, không telemetry), hardening test/docs/lockfile cho track `v1.3.0`.
+- **Sóng 89 (`ST-399a..d`, `VD-461`/`VD-462`/`VD-464`, `ADR-007`)**: LSP v2 trên `AnalysisHost` sẵn có (0 dep mới, 0 `unsafe`) — `references` tôn trọng phạm vi hàm & xuyên workspace, `rename` tôn trọng phạm vi hàm & đổi tên đa tệp, `codeAction` `quickfix` gợi ý `use std.*`, và script kiểm định ngoại tuyến `bin/vis-vscode-check`.
+- **Sóng 90 (`ST-400a..d`, `VD-462`–`VD-464`, `ADR-008`)**: mở rộng `std.time` (+3 hàm thuần UTC: `format_utc`, `parse_utc`, `from_utc` bên cạnh `now_ms`/`monotonic_ms`) và thêm module `std.crypto` (+6 hàm: `sha256`, `sha256_bytes`, `hmac_sha256`, `ct_eq`, `hex_encode`, `hex_decode`) — **`API-STD 167 → 176`**, `HOST_69`, WASI parity, 0 dep mới, 0 `unsafe`.
+- **Sóng 91 (`ST-401a..d`, `VD-463`–`VD-465`, `ADR-009`)**: `vis fmt --normalize-space` (opt-in, chuẩn hoá khoảng trắng biểu thức an toàn, lossless token & idempotent, 0 đổi mặc định); `vis doc <path> [--format md|json] [--public-only]` hỗ trợ thư mục đa module, trích chú thích `##` & chữ ký `cmd` theo CST `Suite`, liên kết chéo `use ./`.
+- **Sóng 92 (`ST-402a..d`, `VD-464`/`VD-465`, `ADR-010`)**: `vis check --v2-compat` (4 quy tắc tư vấn di trú `V2-CAPS`/`V2-CHAN0`/`V2-ERRSPAN`/`V2-SET`, 0 đổi exit mặc định), đóng gói `.vsix` ngoại tuyến tái lập SHA-256 (`bin/vis-vscode-pack --verify`), dogfooding dự án đa module `v13_e2e`, tài liệu `docs/MIGRATION-v1-to-v13.md`.
 
-## v1.2.0 — 2026-12-03 (**ĐÃ TAG `v1.2.0` @0f920703`** · Sóng 84–87, `VD-451`..`VD-456`)
+## v1.2.0 — 2026-12-03 (**ĐÃ TAG `v1.2.0` @0f920703`** · Sóng 84–87, `VD-457`..`VD-461`)
 
-> **Bản vá phát hành `v1.2.0` (SemVer `1.x` Patch/Additive-Only, `ADR-004`..`ADR-006`)**. Bảo toàn 100% hợp đồng §1
+> **Bản phát hành additive `v1.2.0` (SemVer `1.x` Additive-Only, `ADR-004`..`ADR-006`)**. Bảo toàn 100% hợp đồng §1
 > (`API-STD 167`, `API-CODES 56`, `VBC1 53+2`, `VIS_PLUGIN_ABI_V1 = 1`, `LOCK_PHIEN_BAN = 2`, exit `0/1/2/101/130`).
 
-- **Sóng 84 (`ST-395a..c`, `VD-453`, `ADR-004`)**: `#83` HTTP GET gzip tự giải nén (`Accept-Encoding` + `Content-Encoding: gzip`, fail-closed, streaming cap) và async client HTTP keep-alive (pool LRU có ngân sách, key `(scheme,host,port)`, không chia sẻ TLS qua host); `#127` Landlock mở theo `cap.fs` (V1..V5 + bind-mount proof). 0 dep mới, 0 `unsafe`.
-- **Sóng 85 (`ST-396a..d`, `VD-454`, `ADR-005`)**: `#43`/`#120`/`#33` chế độ `--strict-caps` (chặn fallback POSIX khi Landlock không khả dụng) + `--audit-caps` (JSON Lines `cap[*]` ra stderr, `--cap-report=json`), có số đo corpus thật (`conformance` 573/573, `sem` 518/525 `supported`).
-- **Sóng 86 (`ST-396e..g`, `VD-455`, `ADR-006`)**: `#114` khoá cache bằng `source_hash` SHA-256 (nhận diện dịch nội dung, dọn file rác mồ côi); `#118` quản lý gói `yanked` + `tree` + `verify` (fail-closed). 0 dep mới, 0 `unsafe`.
-- **Sóng 87 (`ST-396h..k`, `VD-456`)**: dọn nợ tài liệu VS3/`SO-NO`/`DECISIONS-INDEX`, gate 3-OS, báo cáo `R45` (`check_report.py --n 45` & `--all` PASS) → **đóng 6 mục VS3**: `SO-NO 202/9` (0 mở / 202 đóng / 9 VS3 / 3 không làm / 1 điều hướng = 215).
+- **Sóng 84 (`ST-395a..d`, `VD-457`–`VD-459`, `ADR-005` + `ADR-004 #127`)**: `#43`/`#120` bổ sung `--strict-caps`/`--no-strict-caps` cho `--sandbox-check`/`--dry` & `vis test`, `#33` pha 1 thêm cờ opt-in `vis run --audit-caps` ghi cảnh báo `[audit-caps] thiếu cap[...]` ra stderr mà không chặn thực thi; `#127` Landlock đàm phán mềm `[ABI::V5, ABI::V3]` (`IOCTL_DEV` + `Truncate`/`Refer`) báo `ABI=V<n>` ở `--sandbox-check` (`landlock` 21/21 PASS).
+- **Sóng 85 (`ST-396a..c`, `VD-458`/`VD-459`, `ADR-006`)**: `#114` đối chiếu `source_hash` VBC1 khi nạp cache `.visc` (lệch ⇒ tự biên dịch lại); `#118` pha 1 trường `"yanked": bool` trong manifest/resolver và lệnh ngoại tuyến `vis pkg tree [--json]` & `vis pkg verify` kiểm toàn vẹn 3 phía (giữ `LOCK_PHIEN_BAN = 2`).
+- **Sóng 86 (`ST-397a..d`, `VD-459`–`VD-461`, `ADR-004 #83` + `ADR-002`)**: `#83` giải nén `Content-Encoding: gzip` có trần chống zip-bomb `8 MiB` trên sync H1 + async H1 + H2 (`flate2` `rust_backend`) và HTTP/1.1 keep-alive pool theo phiên trên cả sync & async (tự đóng sạch, retry stale 1 lần); tách `worker/pool.rs ≤ 700` dòng.
+- **Sóng 87 (`ST-398a..b`, `VD-460`/`VD-461`)**: E2E liên chuỗi `v12_e2e` 3/3 + WASI `400×2` + `csv-join-smoke 22/22` + `psvn` Windows PASS; đồng bộ `docs/SPEC.md` & **đóng 6 mục VS3 (`#43`, `#83`, `#114`, `#118`, `#120`, `#127`)** trong `agent/SO-NO.md` ⇒ `0 mở / 202 đóng / 9 VS3 / 3 không làm / 1 điều hướng = 215`.
 
-## v1.1.0 — 2026-12-01 (**ĐÃ TAG `v1.1.0` @176926ba`** · Sóng 80–83, `VD-447`..`VD-454`)
+## v1.1.0 — 2026-12-01 (**ĐÃ TAG `v1.1.0` @176926ba`** · Sóng 80–83, `VD-447`..`VD-457`/`VD-471`)
 
 > **Bản phát hành additive `v1.1.0` (SemVer `1.x` Additive-Only)**: bảo toàn **100%** hợp đồng ổn định
 > [`docs/COMPATIBILITY-v1.md`](docs/COMPATIBILITY-v1.md) §1 (**0 đổi** `API-STD` 167 hàm, `API-CODES` 56 mã,

@@ -44,13 +44,13 @@ python3 test/report/check_report.py --n 44
 python3 test/report/check_report.py --all
 ```
 
-## Phiếu ký GO Q1–Q6 (Agent 0)
+## Phiếu ký GO Q1–Q6 (Agent 0 — Kiểm toán `VD-473`, 2026-12-06)
 
-- Q1 (Hợp đồng 1.x §1 không đổi): [ ] GO  [ ] NO-GO  — ghi chú:
-- Q2 (Phiên bản/cache/packaging 1.4.1 đồng bộ): [ ] GO  [ ] NO-GO  — ghi chú:
-- Q3 (D1 install.sh/install.ps1 đã khép): [ ] GO  [ ] NO-GO  — ghi chú:
-- Q4 (Bằng chứng cổng ps/psvn/mps đủ): [ ] GO  [ ] NO-GO  — ghi chú:
-- Q5 (Staging vis-release + channel-stable 1.4.1 đúng): [ ] GO  [ ] NO-GO  — ghi chú:
-- Q6 (Sẵn sàng cắt tag annotated `v1.4.1` + GitHub Release): [ ] GO  [ ] NO-GO  — ghi chú:
+- Q1 (Hợp đồng 1.x §1 không đổi): **[x] GO**  [ ] NO-GO  — ghi chú: `API-STD=176`, `API-CODES=56`, `VBC1 53+2`, `VIS_PLUGIN_ABI_V1=1`, `LOCK_PHIEN_BAN=2`, 0 dep mới, 0 `unsafe`, R8 `40/40`, `BLOCK_COUNT=31`.
+- Q2 (Phiên bản/cache/packaging 1.4.1 đồng bộ): **[x] GO**  [ ] NO-GO  — ghi chú: `ST-407a` (`dcb5f0bf`) sạch 100% (0 sót `1.1.0` ở 2 `Cargo.lock`, `cache::PHIEN_BAN` re-pin `c6081cdc…` + `assert_ne!` `1.1.0`); A0 đã trực tiếp hiệu đính 3 tệp docs `ST-407c` (`CHANGELOG`/`CHEAT-SHEET`/`vscode/README`) trong `[ST-00]` `VD-473` (0 byte mã đổi).
+- Q3 (D1 install.sh/install.ps1 đã khép): **[x] GO**  [ ] NO-GO  — ghi chú: `ST-407b` (`0c1c29cf`) sạch 100%, A0 chạy độc lập `bash test/visup/install_test.sh` PASS 100% (`visup 1.4.1`).
+- Q4 (Bằng chứng cổng ps/psvn/mps đủ): [ ] GO  **[x] NO-GO TẠM**  — ghi chú: `ps` PASS 100% + dọn nhánh `origin/track/v1.{2,3,4}` XONG + `R44` PASS `42/726`; còn chặn hạ tầng ở **`psvn`** (`C:` đầy 100% `476G/476G, Avail 0`, `target` ~`62G` gây `os error 112`/flake `http148`) và **`mps`** (máy bận `4.99/7.45/6.73`). Giao `ST-407e` (0 đổi mã) dọn `target` `psvn` + chạy lại `psvn` & `mps`.
+- Q5 (Staging vis-release + channel-stable 1.4.1 đúng): **[x] GO**  [ ] NO-GO  — ghi chú: staging thật `ps` xác nhận `vis 1.4.1`, `channel-stable.json` `"version": "1.4.1"`, `SHA256SUMS` OK.
+- Q6 (Sẵn sàng cắt tag annotated `v1.4.1` + GitHub Release): [ ] GO  [ ] NO-GO  — ghi chú: **CHỜ Q4 (`ST-407e`)**.
 
-**Quyết định:** CHỜ Agent 0 ký.
+**Quyết định (`VD-473`):** **NO-GO TẠM** — mở `ST-407e` (dọn đĩa `psvn` ≥ 20G + chạy trọn `psvn` & `mps` trên `H_code 1.4.1`, cập nhật bảng bằng chứng ở tệp này, không sửa `R44`). Xong `ST-407e` ⇒ A0 ký GO Q4/Q6 & cắt tag **`v1.4.1`**.
