@@ -38,7 +38,15 @@ impl Scheduler {
             .and_then(|(id, send)| {
                 let ch = self.kenh.iter().find(|c| c.borrow().id == id)?;
                 let ch = ch.borrow();
-                if send && ch.cap > 0 && ch.day() {
+                // **ST-409f (`ADR-012` Pha 1)**: `chan(0)` là **rendezvous** — `send` không bao giờ
+                // xếp hàng được, nên khi không còn tác vụ nào chạy được thì đó là deadlock tất định
+                // (vẫn mã `VS0505`, exit 101). Thông điệp nêu rõ nguyên nhân thay vì câu chung.
+                if send && ch.cap == 0 {
+                    Some(
+                        "deadlock: `send` trên kênh rendezvous `chan(0)` và không còn tác vụ nào chạy được"
+                            .to_string(),
+                    )
+                } else if send && ch.cap > 0 && ch.day() {
                     Some(
                         "deadlock: `send` vào kênh **đầy** và không còn tác vụ nào chạy được"
                             .to_string(),

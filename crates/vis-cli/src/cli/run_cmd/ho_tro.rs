@@ -132,13 +132,178 @@ pub(super) fn do_luong_chay<T>(bat: bool, f: impl FnOnce() -> T) -> (T, Option<u
     (kq, Some(t0.elapsed().as_micros()))
 }
 
-/// **VS3-1d (VD-271)** — chọn frame runtime khi HIR có `async fn`. Chương trình sync không có
-/// `async fn` ⇒ giữ nguyên `Interp::run`/`Vm::run` (byte-identical). Không cần cờ CLI.
-pub(crate) fn hir_co_async(h: &vis_hir::Hir) -> bool {
-    h.items.iter().any(|it| match it {
-        vis_hir::hir::HItem::Fn(f) => f.is_async,
-        vis_hir::hir::HItem::Impl(i) => i.methods.iter().any(|f| f.is_async),
-        vis_hir::hir::HItem::Trait(t) => t.methods.iter().any(|f| f.is_async),
+/// **VS3-1d (VD-271)** — chọn frame runtime khi HIR cần frame driver. Chương trình sync không có
+/// `async fn`/`chan`/`spawn`/`await` ⇒ giữ nguyên `Interp::run`/`Vm::run` (byte-identical).
+///
+/// **ST-409f (`ADR-012` Pha 1, `VD-476` §2.1)** — mở rộng `hir_co_async` thành **`hir_can_frame`**:
+/// duyệt **đệ quy** cả `items` (`Fn`/`Impl`/`Trait`/`Const`) **và** `stmts`, trả `true` khi gặp
+/// `async fn`, `HExpr::ChanNew` (kể cả `chan[T](0)` trong `fn main` **không** `async`),
+/// `HExpr::Spawn`, hoặc `HExpr::Await`. Nhờ vậy `chan(0)` rendezvous đi đúng đường **frame driver**
+/// (wait-set + `frame_stuck_trap` ⇒ `VS0505`) thay vì non-frame (exit 1 im lặng).
+pub(crate) fn hir_can_frame(h: &vis_hir::Hir) -> bool {
+    h.items.iter().any(can_frame_item) || h.stmts.iter().any(can_frame_stmt)
+}
+
+/// **Item** cần frame khi `async fn` hoặc thân/method của nó cần frame.
+fn can_frame_item(it: &vis_hir::hir::HItem) -> bool {
+    use vis_hir::hir::HItem;
+    match it {
+        HItem::Fn(f) => can_frame_fn(f),
+        HItem::Impl(i) => i.methods.iter().any(can_frame_fn),
+        HItem::Trait(t) => t.methods.iter().any(can_frame_fn),
+        HItem::Const(c) => can_frame_expr(&c.value),
         _ => false,
-    })
+    }
+}
+
+/// Hàm/method: `async fn` **hoặc** thân cần frame.
+fn can_frame_fn(f: &vis_hir::hir::HFn) -> bool {
+    f.is_async || f.body.iter().any(can_frame_stmt)
+}
+
+/// Duyệt **đệ quy** một câu lệnh (mọi biểu thức con + thân khối lồng).
+fn can_frame_stmt(st: &vis_hir::hir::HStmt) -> bool {
+    use vis_hir::hir::HStmt;
+    match st {
+        HStmt::Let { init, else_, .. } => {
+            can_frame_expr(init)
+                || else_
+                    .as_ref()
+                    .is_some_and(|e| e.body.iter().any(can_frame_stmt))
+        }
+        HStmt::Var { init, .. } => can_frame_expr(init),
+        HStmt::Assign { target, value, .. } => can_frame_expr(target) || can_frame_expr(value),
+        HStmt::Expr(e) => can_frame_expr(e),
+        HStmt::If {
+            cond,
+            then,
+            elifs,
+            else_,
+            ..
+        } => {
+            can_frame_cond(cond)
+                || then.iter().any(can_frame_stmt)
+                || elifs
+                    .iter()
+                    .any(|(c, b)| can_frame_cond(c) || b.iter().any(can_frame_stmt))
+                || else_.as_ref().is_some_and(|b| b.iter().any(can_frame_stmt))
+        }
+        HStmt::For { iter, body, .. } => can_frame_expr(iter) || body.iter().any(can_frame_stmt),
+        HStmt::While { cond, body, .. } => can_frame_cond(cond) || body.iter().any(can_frame_stmt),
+        HStmt::Loop { body, .. } => body.iter().any(can_frame_stmt),
+        HStmt::Scope { body, .. } => body.iter().any(can_frame_stmt),
+        HStmt::Return { value, .. } => value.as_ref().is_some_and(can_frame_expr),
+        HStmt::Match { subject, arms, .. } => {
+            can_frame_expr(subject)
+                || arms.iter().any(|a| {
+                    a.guard.as_ref().is_some_and(can_frame_expr)
+                        || a.body.iter().any(can_frame_stmt)
+                })
+        }
+        HStmt::Block { body, .. } => body.iter().any(can_frame_stmt),
+        HStmt::Break { .. } | HStmt::Continue { .. } => false,
+    }
+}
+
+/// `chan[T](n)` với `n` **literal số nguyên dương** ⇒ không cần frame (không thể *park* vì rendezvous).
+fn la_cap_duong(cap: &vis_hir::hir::HExpr) -> bool {
+    match cap {
+        vis_hir::hir::HExpr::Lit { lit, .. }
+            if lit.kind == vis_hir::hir::LitKind::Int && lit.ty() == vis_hir::ty::Type::Int =>
+        {
+            lit.text.parse::<i64>().is_ok_and(|n| n > 0)
+        }
+        _ => false,
+    }
+}
+
+/// Điều kiện `if`/`elif` (biểu thức thường hoặc `if let`).
+fn can_frame_cond(c: &vis_hir::hir::HCond) -> bool {
+    match c {
+        vis_hir::hir::HCond::Expr(e) => can_frame_expr(e),
+        vis_hir::hir::HCond::Let { value, .. } => can_frame_expr(value),
+    }
+}
+
+/// Duyệt **đệ quy** một biểu thức; `true` khi gặp `ChanNew`/`Spawn`/`Await` ở **bất kỳ** độ sâu.
+fn can_frame_expr(e: &vis_hir::hir::HExpr) -> bool {
+    use vis_hir::hir::{HBody, HExpr, InterpPart};
+    /// Duyệt danh sách biểu thức.
+    fn ds(xs: &[HExpr]) -> bool {
+        xs.iter().any(can_frame_expr)
+    }
+    /// Duyệt các biểu thức "con" của câu lệnh trong thân khối (lambda/if/match).
+    fn khoi(xs: &[vis_hir::hir::HStmt]) -> bool {
+        xs.iter().any(can_frame_stmt)
+    }
+    match e {
+        // **Ba nút quyết định** (ADR-012).
+        //
+        // **ST-409f**: chỉ `chan` **có thể chặn** mới cần frame driver. `chan[T](n)` với `n` **literal
+        // dương** không bao giờ *park* vì rendezvous (hàng đợi có chỗ), và đường non-frame đã có
+        // deadlock `VS0505` cho kênh đầy/rỗng ⇒ giữ nguyên đường cũ (byte-identical, không đổi
+        // định tuyến của chương trình `chan(1)`/`chan(3)` sẵn có). `chan(0)` **rendezvous** hoặc
+        // capacity **động** (`let n = 0`) ⇒ frame driver.
+        HExpr::ChanNew { cap, .. } => !la_cap_duong(cap),
+        HExpr::Spawn {
+            callee,
+            args,
+            named,
+            ..
+        } => can_frame_expr(callee) || ds(args) || named.iter().any(|(_, x)| can_frame_expr(x)),
+        HExpr::Await { expr, .. } => can_frame_expr(expr),
+        HExpr::Lit { .. } | HExpr::Var { .. } | HExpr::CmdBlock { .. } | HExpr::Error { .. } => {
+            false
+        }
+        HExpr::Bin { lhs, rhs, .. } => can_frame_expr(lhs) || can_frame_expr(rhs),
+        HExpr::Un { expr, .. } | HExpr::Try { expr, .. } | HExpr::Ref { expr, .. } => {
+            can_frame_expr(expr)
+        }
+        HExpr::Call {
+            callee,
+            args,
+            named,
+            ..
+        } => can_frame_expr(callee) || ds(args) || named.iter().any(|(_, x)| can_frame_expr(x)),
+        HExpr::Field { base, .. } => can_frame_expr(base),
+        HExpr::Index { base, index, .. } => can_frame_expr(base) || can_frame_expr(index),
+        HExpr::List { items, .. }
+        | HExpr::Set { items, .. }
+        | HExpr::Tuple { items, .. }
+        | HExpr::EnumLit { args: items, .. } => ds(items),
+        HExpr::Map { entries, .. } => entries
+            .iter()
+            .any(|(k, v)| can_frame_expr(k) || can_frame_expr(v)),
+        HExpr::Record { fields, .. } | HExpr::With { fields, .. } => {
+            fields.iter().any(|(_, x)| can_frame_expr(x))
+        }
+        HExpr::Opt { value, .. } => value.as_ref().is_some_and(|x| can_frame_expr(x)),
+        HExpr::If {
+            cond,
+            then,
+            elifs,
+            else_,
+            ..
+        } => {
+            can_frame_cond(cond)
+                || khoi(then)
+                || elifs.iter().any(|(c, b)| can_frame_cond(c) || khoi(b))
+                || khoi(else_)
+        }
+        HExpr::Match { subject, arms, .. } => {
+            can_frame_expr(subject)
+                || arms
+                    .iter()
+                    .any(|a| a.guard.as_ref().is_some_and(can_frame_expr) || khoi(&a.body))
+        }
+        HExpr::Lambda { body, .. } => match body {
+            HBody::Expr(x) => can_frame_expr(x),
+            HBody::Stmts(xs) => khoi(xs),
+        },
+        HExpr::Interp { parts, .. } => parts.iter().any(|p| match p {
+            InterpPart::Str(_) => false,
+            InterpPart::Expr(x) => can_frame_expr(x),
+            InterpPart::ExprSpec { expr, .. } => can_frame_expr(expr),
+        }),
+    }
 }

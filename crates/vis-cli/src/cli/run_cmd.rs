@@ -14,7 +14,7 @@ use host_fs::HostFs;
 mod ho_tro;
 use ho_tro::do_luong_chay;
 pub(crate) use ho_tro::{
-    dong_chan_doan, hir_co_async, kiem_cu_phap_probe, vi_tri_runtime, xuat_stdout,
+    dong_chan_doan, hir_can_frame, kiem_cu_phap_probe, vi_tri_runtime, xuat_stdout,
 };
 
 /// `vis run [--tap] [--stdin] <tệp.vis> [-- args…]` — parse → lower → check → interp (ST-14).
@@ -392,7 +392,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // **VD-241 §3/T5 (A0, 2026-11-19)**: phần tử thứ 5 = `exit_val` từ `RunOutput` (Err ⇒ 1).
     // **VD-270**: phần tử thứ 6 = số **micro-giây** quanh lời gọi runtime (`None` nếu không xin
     // `--time`, hoặc runtime chưa từng chạy vì codegen lỗi).
-    let la_async = hir_co_async(&h.hir);
+    let la_async = hir_can_frame(&h.hir);
     let (stdout, diags, steps, loi_codegen, exit_val, thoi_gian_us) = std::thread::scope(|scope| {
         std::thread::Builder::new()
             .name("vis-run".into())
