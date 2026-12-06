@@ -110,9 +110,9 @@ flowchart LR
 
 ---
 
-### Chân trời 4 — `v2.0.0` / VS4: Runtime Thế hệ Mới, Đồng thời Thật & Hệ sinh thái Manifest *(Dài hạn · Major Breaking Track · Khung ADR-012..014 sau `v1.4.1`)*
+### Chân trời 4 — `v2.0.0` / VS4: Runtime Thế hệ Mới, Đồng thời Thật & Hệ sinh thái Manifest *(ĐANG MỞ trên nhánh cách ly `track/v2.0` · `ADR-012..014` `ACCEPTED` tại `VD-475`)*
 
-**Nguyên tắc kích hoạt**: **KHÔNG** mở mã trong dòng `1.x`. Chỉ mở Pha Thiết kế (**chỉ RFC/ADR**, 0 chạm mã `1.x`) sau khi chốt tag **`v1.4.1`** (hoàn thiện cầu nối `visup` cài song song `1.4.x` ↔ `2.0.0-alpha`) và có xác nhận của A0 + chủ dự án trên 3 Major ADR nền móng: **`ADR-012`** (Runtime đồng thời M:N + GC chu trình + `chan(0)`/`#12`/`#71`/`#72`), **`ADR-013`** (`vis.toml`/MVS/`LOCK_PHIEN_BAN = 3`/`#115`/`#118`), và **`ADR-014`** (Hệ kiểu/Ngôn ngữ/Bảo mật mặc định `--strict-caps`/`#33`/`#143`/`#155`/`set[T]`/`dyn Trait`/`stream`/`Error.span` + **`vis migrate`** + `docs/MIGRATION-v1-to-v2.md`).
+**Trạng thái kích hoạt (`VD-475`, 2026-12-06)**: sau khi chốt tag **`v1.4.1`** khép trọn dòng `1.x` và được chủ dự án uỷ quyền toàn phần, Agent 0 đã biên soạn & ký **`ACCEPTED`** trọn bộ 3 Major ADR nền móng: [`ADR-012`](adr/ADR-012-vs4-concurrency-gc-chan0.md) (M:N work-stealing + cycle collector 0 `unsafe` + `chan(0)`/`#12`/`#71`/`#72`), [`ADR-013`](adr/ADR-013-vs4-vis-toml-mvs-lock-v3.md) (`vis.toml`/MVS/`LOCK_PHIEN_BAN = 3`/`#115`/`#118`), và [`ADR-014`](adr/ADR-014-vs4-language-security-migrate.md) (`--strict-caps` mặc định/`#33`/`#109a`/`#113`/`#116`/`#143`/`#155`/`set[T]`/`Error.span`/`dyn Trait`/`stream`/`VIS_PLUGIN_ABI_V2` + `vis migrate`). Mọi mã `v2.0.0-alpha.1` chạy **cách ly tuyệt đối trên `track/v2.0`** (KHÔNG đụng `main` `1.4.x`), khởi động tại **Sóng 100 (`ST-409a..d`)** ngay sau **Sóng 99 (`ST-408a..c` trên `main` — sửa flake `http148` + xuất bản GitHub Release `v1.4.1`)**.
 
 4 trụ cột kiến trúc của **`v2.0.0` (VS4)**:
 
