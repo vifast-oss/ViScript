@@ -60,9 +60,11 @@ use std::path::PathBuf;
 // (additive-only SemVer 1.x).
 // **SỬA KÈM LÝ DO (v1.4.1, 2026-12-06, ST-407a / VD-472)**: bản vá đồng bộ phiên bản/cache/packaging
 // hậu VD-471 (v1.2.0 thêm #114 source_hash, v1.3.0 tăng API-STD 167→176) ⇒ cache mang nhãn 1.1.0 phải vô hiệu.
+// **SỬA KÈM LÝ DO (v2.0.0-alpha.1, 2026-12-06, ST-409a / VD-475)**: mở nhánh `track/v2.0` (VS4) ⇒
+// cache mang nhãn 1.4.1 phải vô hiệu (đường phá vỡ hợp đồng 2.0).
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29+v100-rc1-2026-11-30+v100-ga-2026-11-30+v110-2026-12-01+v141-2026-12-06"
+    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29+v100-rc1-2026-11-30+v100-ga-2026-11-30+v110-2026-12-01+v141-2026-12-06+v200-alpha1-2026-12-06"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -331,8 +333,10 @@ mod tests {
         // `v110-dev-2026-12-01` ⇒ ghim lại khoá mới; khoá 1.0.0 GA phải tự vô hiệu.
         // **ST-407a (VD-472 / Sóng 98, 2026-12-06)**: bump 1.1.0 → 1.4.1 + nhãn `v141-2026-12-06`
         // ⇒ ghim lại khoá mới; khoá 1.1.0 phải tự vô hiệu.
+        // **ST-409a (VD-475 / Sóng 100, 2026-12-06)**: bump 1.4.1 → 2.0.0-alpha.1 + nhãn
+        // `v200-alpha1-2026-12-06` ⇒ ghim lại khoá mới; khoá 1.4.1 phải tự vô hiệu.
         assert_eq!(
-            k, "c6081cdca0be5557eabb93d0091cb706fa8b51d78bbeee7b2efc558e0115f3cd",
+            k, "ca0787af87355bb2385b87ee729272a827280e3ec65ec181916bd864684ca19a",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         // **ST-394a**: khoá của bản 1.1.0-dev (trước bump GA) phải KHÔNG còn trùng.
@@ -522,8 +526,12 @@ mod tests {
             "v1.4.1: cache phải mang nhãn phát hành v1.4.1 (ST-407a/VD-472)"
         );
         assert!(
-            PHIEN_BAN.starts_with("1.4.1+"),
-            "PHIEN_BAN phải bắt đầu 1.4.1"
+            PHIEN_BAN.contains("v200-alpha1-2026-12-06"),
+            "v2.0.0-alpha.1: cache phải mang nhãn phát hành v2.0.0-alpha.1 (ST-409a/VD-475)"
+        );
+        assert!(
+            PHIEN_BAN.starts_with("2.0.0-alpha.1+"),
+            "PHIEN_BAN phải bắt đầu 2.0.0-alpha.1"
         );
         // **ST-394a**: nhãn dev cũ không còn.
         assert!(
@@ -533,6 +541,10 @@ mod tests {
         assert_ne!(
             k, "f9a2b2b206b33d700775467fc88c33a8579ca354a63aa8c5cc590f596cd4eed1",
             "v1.1.0: cache sinh trước bump 1.4.1 không được tái dùng (ST-407a/VD-472)"
+        );
+        assert_ne!(
+            k, "c6081cdca0be5557eabb93d0091cb706fa8b51d78bbeee7b2efc558e0115f3cd",
+            "v1.4.1: cache sinh trước bump 2.0.0-alpha.1 không được tái dùng (ST-409a/VD-475)"
         );
         assert_eq!(vis_bytecode::fee::WEIGHT_TABLE_VERSION, 1);
         assert_eq!(vis_bytecode::INSTRUMENTED_VERSION, 3);
