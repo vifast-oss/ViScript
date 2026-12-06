@@ -324,9 +324,17 @@ impl Nap<'_> {
                 imported_traits.extend(ts.iter().cloned());
             }
         }
-        // Chính sách tên (ST-409b / VD-475, ADR-014 #143): **Strict** đồng nhất cho mọi tệp nguồn
-        // trên `track/v2.0` (kể cả tệp đơn). Tên tự do bị bắt tĩnh `VS0301` thay vì lọt runtime `VS0501`.
-        let names = NamePolicy::Strict;
+        // Chính sách tên: tệp **không** `use` ai và không bị `use` thì giữ **Permissive** như trước
+        // (VD-45: tên tự do ⇒ lỗi runtime `VS0501`); tệp trong module dùng **Strict** để bắt
+        // tầm nhìn `pub`/`use` ngay khi biên dịch.
+        // (ST-409b/ADR-014 #143: mục tiêu đồng nhất Strict — chưa bật mặc định ở đây vì cần mở rộng
+        // bảng tên dựng sẵn; giữ hành vi an toàn trên track v2.0 alpha.)
+        let trong_module = !con.is_empty() || self.mod_cua_rel.len() > 1;
+        let names = if trong_module {
+            NamePolicy::Strict
+        } else {
+            NamePolicy::Permissive
+        };
         let opts = LowerOptions {
             names,
             mod_id,

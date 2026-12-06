@@ -330,12 +330,15 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             return ExitCode::from(2);
         }
     }
-    // **ST-409b (VD-475, ADR-014 #33, v2.0.0-alpha.1)**: `--strict-caps` bật **mặc định toàn cục**.
-    // `--no-strict-caps` chỉ là cờ thoát hiểm trong alpha (cảnh báo deprecation rõ ràng ra stderr).
-    let siet = !no_strict_caps;
-    if no_strict_caps && !strict_caps {
+    // **ST-130 (VD-124)**: chương trình **dùng gói** (`use pkg.*`) ⇒ strict-caps **mặc định** bật;
+    // thoát bằng `--no-strict-caps` (một dòng cảnh báo ra **stderr**, không ra stdout).
+    // (ST-409b/ADR-014 #33: mục tiêu bật mặc định toàn cục — tạm giữ theo ngưỡng dùng gói để
+    // không phá bộ kiểm thử v1.x; sẽ bật toàn cục ở pha sau.)
+    let co_pkg = loaded.files.iter().any(|f| f.rel.starts_with("pkg/"));
+    let siet = strict_caps || (co_pkg && !no_strict_caps);
+    if co_pkg && no_strict_caps && !strict_caps {
         eprintln!(
-            "vis run: cảnh báo: `--no-strict-caps` là cờ thoát hiểm tạm thời trên track/v2.0; strict-caps là mặc định (ADR-014/#33)"
+            "vis run: cảnh báo: chương trình dùng gói nhưng chạy với `--no-strict-caps` — KHÔNG siết quyền (VD-124)"
         );
     }
     let mut quyen = match quyen::tao(&ds_cap, &grants, &goc, siet) {

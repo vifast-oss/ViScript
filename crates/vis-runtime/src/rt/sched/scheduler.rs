@@ -25,7 +25,7 @@ pub struct Scheduler {
     /// **ST-61**: các kênh đã tạo — đếm `id` (và giữ sống để chẩn đoán; chương trình cầm
     /// `Rc<RefCell<Chan>>` riêng).
     pub kenh: Vec<Rc<RefCell<Chan>>>,
-    /// **ST-267/VD-251 (chỉ test)**: trạng thái frame scheduler. Mặc định rỗng/`false`.
+    /// **ST-267/VD-251 (chỉ test)**: trạng thái frame scheduler.
     #[doc(hidden)]
     pub frame: FrameTest,
     /// **VS3-3b/W5 (P1)**: chế độ evaluator (`Off` mặc định, `Local` = W=1 caller).

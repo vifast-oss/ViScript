@@ -53,6 +53,7 @@ pub fn tao_kenh(host: &mut dyn Host, cap: i64, span: Span) -> R<Value> {
             span,
         )));
     }
+
     let mut s = host.sched().borrow_mut();
     let id = s.kenh.len() as u32 + 1;
     let c = Rc::new(RefCell::new(Chan {

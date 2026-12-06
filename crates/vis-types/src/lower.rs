@@ -53,10 +53,13 @@ pub use than::is_builtin_value;
 pub(crate) use than::{lower_nhom, lower_than, ThanCtx};
 
 /// **VD-267**: thêm `panic` (builtin phân kỳ, `panic(str) -> never`) ⇒ **12** tên.
+/// **ST-409b (VD-475, ADR-014 #143)**: thêm `int`/`float` (ép kiểu lõi, Sóng 69) để Strict
+/// NamePolicy nhận diện như tên giá trị dựng sẵn ⇒ **14** tên.
 /// Danh sách **khoá bằng test** (VD-44 #3: thêm/bớt phải qua Agent 0). `true`/`false` là
 /// **literal**; `none` đã **bỏ** (R2, `VS0203`).
-pub const BUILTIN_VALUE_NAMES: [&str; 12] = [
-    "print", "len", "str", "echo", "lines", "take", "Ok", "Err", "Some", "None", "ref", "panic",
+pub const BUILTIN_VALUE_NAMES: [&str; 14] = [
+    "print", "len", "str", "int", "float", "echo", "lines", "take", "Ok", "Err", "Some", "None",
+    "ref", "panic",
 ];
 
 mod options;
