@@ -25,7 +25,6 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut vm = false;
     // ST-409b (VD-475, ADR-014 #33): strict-caps mặc định bật; --no-strict-caps là thoát hiểm alpha.
     let mut strict = true;
-    let mut no_strict = false;
     // **ST-101**: `--json` — đầu ra máy đọc; không cờ ⇒ TAP y hệt.
     let mut json_ra = false;
     // **VD-270**: `--json-out <path>` — ghi cùng object JSON ra tệp, stdout vẫn TAP nếu không `--json`.

@@ -10,7 +10,7 @@ use std::path::{Component, Path};
 
 use vis_core::value::Value;
 
-use crate::semver::VersionReq;
+use crate::semver::{Version, VersionReq};
 
 /// Băm hex của một chuỗi (SHA-256 thật, qua `vis-bytecode`).
 pub fn bam(s: &str) -> String {
@@ -117,16 +117,20 @@ pub struct GoiKhoa {
     pub deps: BTreeMap<String, String>,
 }
 
-/// Định dạng **hiện tại** của `vis.lock` (ST-129).
-pub const LOCK_PHIEN_BAN: u16 = 2;
+/// Định dạng **hiện tại** của `vis.lock` (ST-409c/ADR-013: v3).
+pub const LOCK_PHIEN_BAN: u16 = 3;
 
-/// Toàn bộ `vis.lock` đã đọc: định dạng + **ràng buộc gốc** + các gói (ST-129, VD-125).
+/// Toàn bộ `vis.lock` đã đọc.
 pub struct Khoa {
-    /// `1` = định dạng cũ (ST-70..ST-128), `2` = định dạng có `roots`/`version_req`.
+    /// `1` = cũ, `2` = có roots/version_req, `3` = v2.0 (manifest_hash/checksum_db).
     pub phien_ban: u16,
-    /// Ràng buộc **gốc** người dùng đòi (`pkg add`), đã chuẩn hoá — chỉ có ở định dạng 2.
+    /// Ràng buộc **gốc** người dùng đòi (`pkg add`), đã chuẩn hoá.
     pub roots: BTreeMap<String, String>,
     pub goi: Vec<GoiKhoa>,
+    /// **ADR-013 (v3)**: SHA-256 của `vis.toml` (nếu có). Vắng ở lock cũ/migrate thuần.
+    pub manifest_hash: Option<String>,
+    /// **ADR-013 (v3)**: nguồn checksum DB (`url|offline`).
+    pub checksum_db: Option<String>,
 }
 
 /// Đọc một map `tên → ràng buộc` (`roots` hoặc `deps`) từ JSON lock bằng **cùng** bộ chuẩn hoá.
@@ -170,15 +174,83 @@ pub fn nang_cap_lock(khoa: &mut Khoa) -> bool {
     if can {
         for g in &mut khoa.goi {
             if g.version_req.is_none() {
-                g.version_req = Some(format!("={}", g.version));
+                g.version_req = Some(format!("={}.0.0", g.version).replacen("=.0.0", "=", 0));
+                // chuẩn hoá: nếu version đã đủ 3 thành phần thì giữ; nếu thiếu thì đệm 0.
+                let req = match VersionReq::parse(&format!("={}", g.version)) {
+                    Ok(r) => r.chuan_hoa(),
+                    Err(_) => {
+                        // version cũ có thể thiếu thành phần => đệm 0
+                        let v = dem_du_3(&g.version);
+                        format!("={v}")
+                    }
+                };
+                g.version_req = Some(req);
+            } else if let Some(r) = &g.version_req {
+                // chuẩn hoá req cũ thiếu thành phần khi migrate
+                if VersionReq::parse(r).is_err() {
+                    if let Some(fixed) = chuan_hoa_req_loi(r) {
+                        g.version_req = Some(fixed);
+                    }
+                }
             }
         }
         khoa.phien_ban = LOCK_PHIEN_BAN;
+        if khoa.manifest_hash.is_none() {
+            khoa.manifest_hash = None;
+        }
+        if khoa.checksum_db.is_none() {
+            khoa.checksum_db = None;
+        }
     }
     can
 }
 
+/// Đệm phiên bản thiếu thành phần thành `MAJOR.MINOR.PATCH` (chỉ dùng cho migrate v2->v3).
+pub fn dem_du_3(v: &str) -> String {
+    let parts: Vec<&str> = v.trim().split('.').collect();
+    match parts.len() {
+        1 => format!("{}.0.0", parts[0]),
+        2 => format!("{}.{}.0", parts[0], parts[1]),
+        _ => v.trim().to_string(),
+    }
+}
+
+/// Cố chuẩn hoá req thiếu thành phần (migrate v2->v3). Trả None nếu không cứu được.
+fn chuan_hoa_req_loi(r: &str) -> Option<String> {
+    let r = r.trim();
+    // tách toán tử
+    let (op, rest) = if let Some(x) = r.strip_prefix(">=") {
+        (">=", x)
+    } else if let Some(x) = r.strip_prefix("<=") {
+        ("<=", x)
+    } else if let Some(x) = r.strip_prefix('^') {
+        ("^", x)
+    } else if let Some(x) = r.strip_prefix('~') {
+        ("~", x)
+    } else if let Some(x) = r.strip_prefix('=') {
+        ("=", x)
+    } else if let Some(x) = r.strip_prefix('>') {
+        (">", x)
+    } else if let Some(x) = r.strip_prefix('<') {
+        ("<", x)
+    } else {
+        ("^", r)
+    };
+    let fixed = dem_du_3(rest);
+    let out = format!("{op}{fixed}");
+    VersionReq::parse(&out).ok().map(|v| v.chuan_hoa())
+}
+
 pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
+    doc_lock_noi_bo(duong, bat_buoc, false)
+}
+
+/// Đọc lock cho `vis pkg migrate`: chấp nhận v2/v1 để nâng cấp lên v3.
+pub fn doc_lock_cho_migrate(duong: &Path) -> Result<Khoa, String> {
+    doc_lock_noi_bo(duong, true, true)
+}
+
+fn doc_lock_noi_bo(duong: &Path, bat_buoc: bool, cho_migrate: bool) -> Result<Khoa, String> {
     let bytes = match std::fs::read(duong) {
         Ok(b) => b,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound && !bat_buoc => {
@@ -186,6 +258,8 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
                 phien_ban: LOCK_PHIEN_BAN,
                 roots: BTreeMap::new(),
                 goi: Vec::new(),
+                manifest_hash: None,
+                checksum_db: None,
             })
         }
         Err(e) => return Err(format!("không đọc được `{}`: {e}", duong.display())),
@@ -199,14 +273,22 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
     let phien_ban = match lay(kv, "lock") {
         Some(Value::Int(1)) => 1u16,
         Some(Value::Int(2)) => 2u16,
+        Some(Value::Int(3)) => 3u16,
         _ => {
             return Err(format!(
-                "`vis.lock` hỏng: thiếu `lock` = 1 hoặc {LOCK_PHIEN_BAN}"
+                "`vis.lock` hỏng: thiếu `lock` = 1, 2 hoặc {LOCK_PHIEN_BAN}"
             ))
         }
     };
-    // **ST-129**: `roots` chỉ có ở định dạng 2; vắng ⇒ map rỗng (không phải lỗi).
+    if !cho_migrate && phien_ban < LOCK_PHIEN_BAN {
+        return Err(format!(
+            "`vis.lock` định dạng v{phien_ban} không còn được dùng trên v2.0; hãy chạy `vis pkg migrate` để nâng lên v{LOCK_PHIEN_BAN} (ADR-013/#115)"
+        ));
+    }
+    // `roots` có ở định dạng 2/3; vắng ⇒ map rỗng.
     let roots = doc_map_req(kv, "roots")?;
+    let manifest_hash = lay_chuoi(kv, "manifest_hash");
+    let checksum_db = lay_chuoi(kv, "checksum_db");
     let Some(Value::List(ps)) = lay(kv, "packages") else {
         return Err("`vis.lock` hỏng: thiếu `packages`".to_string());
     };
@@ -217,9 +299,20 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
         };
         let name = lay_chuoi(p, "name")
             .ok_or_else(|| "`vis.lock` hỏng: package thiếu `name`".to_string())?;
-        let version = lay_chuoi(p, "version")
+        let mut version = lay_chuoi(p, "version")
             .ok_or_else(|| "`vis.lock` hỏng: package thiếu `version`".to_string())?;
-        so_phien_ban(&version)?;
+        if cho_migrate {
+            // v2->v3: chuẩn hoá version thiếu thành phần.
+            if Version::parse(&version).is_err() {
+                version = dem_du_3(&version);
+            }
+            Version::parse(&version)
+                .map_err(|e| format!("`vis.lock` hỏng: version `{version}`: {e}"))?;
+        } else {
+            // v3: bắt buộc đủ 3 thành phần (#115).
+            Version::parse(&version)
+                .map_err(|e| format!("`vis.lock` hỏng: version `{version}`: {e}"))?;
+        }
         let sha256 = lay_chuoi(p, "sha256")
             .ok_or_else(|| "`vis.lock` hỏng: package thiếu `sha256`".to_string())?;
         if !la_hex64(&sha256) {
@@ -256,11 +349,25 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
         };
         // **ST-129**: `version_req` (định dạng cũ **không** có) — chuẩn hoá khi đọc.
         let version_req = match lay_chuoi(p, "version_req") {
-            Some(r) => Some(
-                VersionReq::parse(&r)
-                    .map_err(|e| format!("`vis.lock` hỏng: `version_req` của `{name}`: {e}"))?
-                    .chuan_hoa(),
-            ),
+            Some(r) => {
+                let parsed = if cho_migrate {
+                    match VersionReq::parse(&r) {
+                        Ok(v) => v,
+                        Err(_) => {
+                            let fixed = chuan_hoa_req_loi(&r).ok_or_else(|| {
+                                format!("`vis.lock` hỏng: `version_req` của `{name}`: `{r}` không hợp lệ")
+                            })?;
+                            VersionReq::parse(&fixed).map_err(|e| {
+                                format!("`vis.lock` hỏng: `version_req` của `{name}`: {e}")
+                            })?
+                        }
+                    }
+                } else {
+                    VersionReq::parse(&r)
+                        .map_err(|e| format!("`vis.lock` hỏng: `version_req` của `{name}`: {e}"))?
+                };
+                Some(parsed.chuan_hoa())
+            }
             None => None,
         };
         // **ADR-003-B / `#119` (VD-449 W3)**: `deps` của gói (vắng/`{}` ⇒ rỗng).
@@ -280,6 +387,8 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
         phien_ban,
         roots,
         goi: out,
+        manifest_hash,
+        checksum_db,
     })
 }
 

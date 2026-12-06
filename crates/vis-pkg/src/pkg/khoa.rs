@@ -60,14 +60,20 @@ pub(crate) fn gia_tri_khoa(khoa: &Khoa) -> Value {
         .iter()
         .map(|(k, v)| (Value::Str(k.clone()), Value::Str(v.clone())))
         .collect();
-    Value::map(vec![
-        (
-            Value::Str("lock".into()),
-            Value::Int(i64::from(LOCK_PHIEN_BAN)),
-        ),
-        (Value::Str("roots".into()), Value::map(rm)),
-        (Value::Str("packages".into()), Value::list(ps)),
-    ])
+    let mut top = vec![(
+        Value::Str("lock".into()),
+        Value::Int(i64::from(LOCK_PHIEN_BAN)),
+    )];
+    // ADR-013 (v3): trường cấp đỉnh bổ sung.
+    if let Some(h) = &khoa.manifest_hash {
+        top.push((Value::Str("manifest_hash".into()), Value::Str(h.clone())));
+    }
+    if let Some(c) = &khoa.checksum_db {
+        top.push((Value::Str("checksum_db".into()), Value::Str(c.clone())));
+    }
+    top.push((Value::Str("roots".into()), Value::map(rm)));
+    top.push((Value::Str("packages".into()), Value::list(ps)));
+    Value::map(top)
 }
 
 pub(crate) fn ghi_atomic(p: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -231,5 +237,7 @@ pub(crate) fn tao_khoa(
             .map(|(k, v)| (k.clone(), v.chuan_hoa()))
             .collect(),
         goi,
+        manifest_hash: None,
+        checksum_db: None,
     }
 }

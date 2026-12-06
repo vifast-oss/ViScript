@@ -365,7 +365,7 @@ pub(crate) fn lenh_migrate(args: &[String]) -> Result<(), String> {
     if !lock_path.is_file() {
         return Err("chưa có `vis.lock` — không có gì để migrate".to_string());
     }
-    let mut khoa = doc_lock(&lock_path, true)?;
+    let mut khoa = super::doc_lock_cho_migrate(&lock_path)?;
     let can_ghi = nang_cap_lock(&mut khoa);
     // Kể cả lock đã mới: vẫn kiểm nhất quán trước khi báo “không đổi”.
     lock_con_thoa(&khoa)?;
