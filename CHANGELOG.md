@@ -3,15 +3,15 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
-## v1.4.1 — 2026-12-06 (Sóng 98 · `VD-472`/`VD-473` · Bản vá đồng bộ hậu `VD-471`)
+## v1.4.1 — 2026-12-06 (**ĐÃ TAG `v1.4.1`** · Sóng 98 · `VD-472`–`VD-474` · Bản vá đồng bộ hậu `VD-471`)
 
 > **Bản vá đồng bộ `v1.4.1` (SemVer `1.x` Patch, không đổi hợp đồng §1)**: khắc phục trôi phiên bản/cache/packaging
-> còn sót sau khi cắt tag `v1.1.0`–`v1.4.0` (các tag cũ giữ nguyên bất biến, không rewrite/re-tag).
+> còn sót sau khi cắt tag `v1.1.0`–`v1.4.0` (các tag cũ giữ nguyên bất biến, không rewrite/re-tag). A0 ký GO có phạm vi Q1–Q6 tại `VD-474` và cắt tag annotated **`v1.4.1`** (0 byte mã đổi từ `H_code 1.4.1`).
 
 - **`ST-407a`**: bump workspace `1.1.0 → 1.4.1` (`Cargo.toml`), đồng bộ đủ cả 2 `Cargo.lock` (gốc + `vis-host-wasm/Cargo.lock`, 0 crate nội bộ sót `1.1.0`), `editors/vscode/package.json`; re-pin `cache::PHIEN_BAN` (`+v141-2026-12-06`) + `assert_ne!` khoá `1.1.0` (`f9a2b2b2…`); cập nhật `st289_version.rs`/`version_workspace.rs`; `vis --version == vis 1.4.1`, `visup --version == visup 1.4.1`, `bin/vis-release` nhận `1.4.1`.
 - **`ST-407b`**: gia cố phòng thủ chiều sâu `D1` (`VD-470`) cho `install.sh`/`install.ps1` — lọc chặt `VER` chỉ gồm `[0-9A-Za-z._-]` (cấm `/`, `\`, `..`), tải về tên tệp tạm cố định (`visup.dl`/`visup.dl.exe`), thay thế nguyên tử `mv -f` trên Unix; bổ sung 11 kiểm tra hồi quy trong `test/visup/install_test.sh`.
 - **`ST-407c` + hiệu đính A0 (`VD-473`)**: đồng bộ chính xác `CHANGELOG.md`, `README.md`, `CHEAT-SHEET-ViScript.md`, `editors/vscode/README.md` cho chuỗi `v1.1.0`–`v1.4.1` (giữ `BLOCK_COUNT = 31`).
-- **`ST-407d` & `ST-407e`**: `ps` Linux PASS trọn bộ (gồm staging `bin/vis-release` `1.4.1`, WASI `400×2`, `vis-diff 100k lech=0`), dọn sạch 3 nhánh `origin/track/v1.{2,3,4}` (giữ `origin/plan/st309-qa`), nộp `R44` (`42/726`) + `tag-v141.md`; `ST-407e` bổ sung lượt xanh `psvn` (sau dọn đĩa `C:`) & `mps` trước khi A0 ký tag `v1.4.1`.
+- **`ST-407d` & `ST-407e` (`VD-474`)**: `ps` Linux PASS trọn bộ (gồm staging `bin/vis-release` `1.4.1`, WASI `400×2`, `vis-diff 100k lech=0`), `psvn` Windows gỡ chặn đĩa (`64G` trống) + `vis-up --features net-sig` PASS 43/43 + PowerShell `install.ps1` thực chiến PASS 3/3 (`visup 1.4.1`, chặn `../../evil`), dọn sạch 3 nhánh `origin/track/v1.{2,3,4}` (giữ `origin/plan/st309-qa`), nộp `R44` (`42/727`) + `tag-v141.md` (ghi minh bạch 2 caveat: flake timing `http148` đo bọc ngoài `CreateProcess` trên `psvn` & `mps` bận thừa kế `v1.4.0@517b2fde`).
 
 ## v1.4.0 — 2026-12-03 (**ĐÃ TAG `v1.4.0` @517b2fde** · Sóng 94–97, `VD-465`..`VD-471`)
 
