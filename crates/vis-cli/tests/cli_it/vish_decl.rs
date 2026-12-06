@@ -32,7 +32,7 @@ fn chay(d: &Path, tag: &str, ext: &str, src: &str, vm: bool) -> (i32, String, St
     )
     .expect("ghi");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
     }
@@ -210,6 +210,7 @@ fn fixture_cmd_decl() {
         let p = goc().join("test/cmd/decl").join(format!("{ten}.vish"));
         let o = Command::new(env!("CARGO_BIN_EXE_vis"))
             .arg("run")
+            .arg("--no-strict-caps")
             .arg(&p)
             .output()
             .expect("chạy fixture");
@@ -234,6 +235,7 @@ fn fixture_st42_van_xanh() {
         let p = goc().join("test/cmd/fs").join(format!("{ten}.vish"));
         let o = Command::new(env!("CARGO_BIN_EXE_vis"))
             .arg("run")
+            .arg("--no-strict-caps")
             .arg("--fs-mock")
             .arg(&m)
             .arg(&p)

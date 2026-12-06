@@ -75,7 +75,7 @@ fn std_70_ca_qua_binary() {
     assert_eq!(ds.len(), 74, "phải đủ 74 ca `test/std`");
     let mut sai = Vec::new();
     for p in &ds {
-        let k = chay(&["run", p.to_str().unwrap()]);
+        let k = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
         let want = std::fs::read_to_string(p.with_extension("out"))
             .unwrap_or_else(|e| panic!("thiếu .out cho {}: {e}", p.display()));
         let want = thay_nen(&bo_spdx(&want));
@@ -106,9 +106,9 @@ fn std_differential_interp_va_vm() {
     let env_cache = cache.to_string_lossy().to_string();
     let mut sai = Vec::new();
     for p in ds_ca() {
-        let a = chay(&["run", p.to_str().unwrap()]);
+        let a = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
         let b = Command::new(vis_bin())
-            .args(["run", "--vm", p.to_str().unwrap()])
+            .args(["run", "--no-strict-caps", "--vm", p.to_str().unwrap()])
             .env("XDG_CACHE_HOME", &env_cache)
             .output()
             .expect("chạy `vis run --vm`");
@@ -137,12 +137,12 @@ fn std_fs_bao_st27() {
     // Ca "module std chưa cấp ⇒ `VS0705`" (R9: tách khỏi `VS0701`) giữ ở `std.io` (vẫn hoãn).
     let tmp = std::env::temp_dir().join(format!("vis-std-fs-{}.vis", std::process::id()));
     std::fs::write(&tmp, "use std.fs\nprint(1)\n").expect("ghi");
-    let k = chay(&["run", tmp.to_str().unwrap()]);
+    let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     assert_eq!(k.code, 0, "stderr: {}", k.err);
     let tmp2 = std::env::temp_dir().join(format!("vis-std-io-{}.vis", std::process::id()));
     std::fs::write(&tmp2, "use std.io\nprint(1)\n").expect("ghi");
-    let k2 = chay(&["run", tmp2.to_str().unwrap()]);
+    let k2 = chay(&["run", "--no-strict-caps", tmp2.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp2);
     assert_eq!(k2.code, 2, "stderr: {}", k2.err);
     assert!(k2.err.contains("VS0705"), "stderr: {}", k2.err);
@@ -152,7 +152,7 @@ fn std_fs_bao_st27() {
 fn std_la_bao_vs0705() {
     let tmp = std::env::temp_dir().join(format!("vis-std-la-{}.vis", std::process::id()));
     std::fs::write(&tmp, "use std.khong_co\nprint(1)\n").expect("ghi");
-    let k = chay(&["run", tmp.to_str().unwrap()]);
+    let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     assert_eq!(k.code, 2);
     assert!(k.err.contains("VS0705"), "stderr: {}", k.err);
@@ -164,7 +164,7 @@ fn std_la_bao_vs0705() {
 fn json_decode_da_co() {
     let tmp = std::env::temp_dir().join(format!("vis-std-json-{}.vis", std::process::id()));
     std::fs::write(&tmp, "use std.json\nprint(json.decode(\"1\"))\n").expect("ghi");
-    let k = chay(&["run", tmp.to_str().unwrap()]);
+    let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     assert_eq!(k.code, 0, "stderr: {}", k.err);
     assert!(!k.err.contains("VS0301"), "không còn `VS0301`: {}", k.err);
@@ -184,8 +184,8 @@ fn sai_kieu_bi_tyck_bat_tinh() {
     // `vis check` in TAP ra **stdout**; `run` in chẩn đoán ra **stderr**.
     for (args, ma, tap) in [
         (vec!["check", p], 1, true),
-        (vec!["run", p], 2, false),
-        (vec!["run", "--vm", p], 2, false),
+        (vec!["run", "--no-strict-caps", p], 2, false),
+        (vec!["run", "--no-strict-caps", "--vm", p], 2, false),
     ] {
         let k = chay(&args);
         let cd = if tap { &k.out } else { &k.err };
@@ -226,8 +226,8 @@ fn ba_ca_am_tinh_cua_chu_ky_generic() {
         let tmp = std::env::temp_dir().join(format!("vis-std-am-{tag}-{}.vis", std::process::id()));
         std::fs::write(&tmp, src).expect("ghi");
         let p = tmp.to_str().unwrap();
-        let a = chay(&["run", p]);
-        let b = chay(&["run", "--vm", p]);
+        let a = chay(&["run", "--no-strict-caps", p]);
+        let b = chay(&["run", "--no-strict-caps", "--vm", p]);
         assert_eq!(a.code, 2, "{tag}: interp phải exit 2, stderr: {}", a.err);
         assert_eq!(b.code, 2, "{tag}: vm phải exit 2, stderr: {}", b.err);
         assert!(a.err.contains("VS0412"), "{tag}: stderr: {}", a.err);
@@ -242,7 +242,7 @@ fn ba_ca_am_tinh_cua_chu_ky_generic() {
 fn sai_so_doi_so_bi_tyck_bat() {
     let tmp = std::env::temp_dir().join(format!("vis-std-so-{}.vis", std::process::id()));
     std::fs::write(&tmp, "use std.str\nprint(str.upper())\n").expect("ghi");
-    let k = chay(&["run", tmp.to_str().unwrap()]);
+    let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     assert_eq!(k.code, 2, "stderr: {}", k.err);
     assert!(k.err.contains("VS0401"), "stderr: {}", k.err);
@@ -254,7 +254,7 @@ fn sai_so_doi_so_bi_tyck_bat() {
 fn khong_use_thi_khong_goi_duoc_std() {
     let tmp = std::env::temp_dir().join(format!("vis-std-nouse-{}.vis", std::process::id()));
     std::fs::write(&tmp, "print(str.upper(\"a\"))\n").expect("ghi");
-    let k = chay(&["run", tmp.to_str().unwrap()]);
+    let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     // **R9 (VD-178, C1)**: lỗi chạy có mã ⇒ exit **101** (trước: 1).
     assert_eq!(k.code, 101, "stderr: {}", k.err);
@@ -266,7 +266,7 @@ fn khong_use_thi_khong_goi_duoc_std() {
 fn str_repeat_am_la_vs0501() {
     let tmp = std::env::temp_dir().join(format!("vis-std-rep-{}.vis", std::process::id()));
     std::fs::write(&tmp, "use std.str\nprint(str.repeat(\"ab\", 0 - 1))\n").expect("ghi");
-    let k = chay(&["run", tmp.to_str().unwrap()]);
+    let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     // **R9 (VD-178, C1)**: lỗi chạy có mã ⇒ exit **101** (trước: 1).
     assert_eq!(k.code, 101, "stderr: {}", k.err);
@@ -294,8 +294,8 @@ fn map_get_or_remove_khoa_int_khong_con_vs0412() {
     std::fs::write(&tmp, src).expect("ghi");
     let p = tmp.to_str().unwrap();
     let ck = chay(&["check", p]);
-    let interp = chay(&["run", p]);
-    let vm = chay(&["run", "--vm", "--no-cache", p]);
+    let interp = chay(&["run", "--no-strict-caps", p]);
+    let vm = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", p]);
     let _ = std::fs::remove_file(&tmp);
 
     assert_eq!(ck.code, 0, "check phải sạch, stderr: {}", ck.err);

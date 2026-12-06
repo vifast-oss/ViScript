@@ -330,12 +330,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             return ExitCode::from(2);
         }
     }
-    // **ST-130 (VD-124)**: chương trình **dùng gói** (`use pkg.*`) ⇒ strict-caps **mặc định** bật;
-    // thoát bằng `--no-strict-caps` (một dòng cảnh báo ra **stderr**, không ra stdout).
-    // (ST-409b/ADR-014 #33: mục tiêu bật mặc định toàn cục — tạm giữ theo ngưỡng dùng gói để
-    // không phá bộ kiểm thử v1.x; sẽ bật toàn cục ở pha sau.)
+    // **ST-409e (`ADR-014` #33)** — `--strict-caps` **mặc định toàn cục** trên `track/v2.0`:
+    // `vis run` từ chối quyền ngầm trừ khi khai `--cap …`; `--no-strict-caps` là **cờ thoát hiểm
+    // alpha** (chỉ in cảnh báo khi chương trình **dùng gói**, để stderr của script độc lập sạch).
     let co_pkg = loaded.files.iter().any(|f| f.rel.starts_with("pkg/"));
-    let siet = strict_caps || (co_pkg && !no_strict_caps);
+    // **ST-409e/L1 (`ADR-014` #33)**: `--audit-caps` hàm ý **không chặn** ("ghi nhận mà không
+    // chặn thực thi"), nên nó tự tắt cưỡng chế — mâu thuẫn **chỉ** khi người dùng truyền
+    // `--strict-caps` tường minh (bắt ở nhánh kiểm cờ phía trên).
+    let siet = !no_strict_caps && !audit_caps;
     if co_pkg && no_strict_caps && !strict_caps {
         eprintln!(
             "vis run: cảnh báo: chương trình dùng gói nhưng chạy với `--no-strict-caps` — KHÔNG siết quyền (VD-124)"

@@ -26,7 +26,7 @@ fn tam(tag: &str) -> PathBuf {
 /// Chạy một đường: `vis run [--vm --no-cache] <tệp> -- a b`.
 fn chay(d: &Path, ten: &str, vm: bool) -> Kq {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.current_dir(d).arg("run");
+    c.current_dir(d).arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm").arg("--no-cache");
     }

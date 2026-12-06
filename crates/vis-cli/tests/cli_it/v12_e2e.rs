@@ -106,7 +106,7 @@ fn v12_e2e_pkg_yanked_tree_verify_va_run_vm_cache() {
     .expect("write script");
     let (c, o, e) = vis_env(
         &d,
-        &["run", "--vm", "--no-strict-caps", script.to_str().unwrap()],
+        &["run", "--no-strict-caps", "--vm", script.to_str().unwrap()],
         &[("VIS_CACHE_DIR", cache.as_path())],
     );
     assert_eq!(c, 0, "run stderr: {e}");
@@ -164,12 +164,23 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
 
     let (c1, o1, e1) = vis_env(
         &d,
-        &["run", "--audit-caps", script.to_str().unwrap()],
+        &[
+            "run",
+            "--no-strict-caps",
+            "--audit-caps",
+            script.to_str().unwrap(),
+        ],
         &[("VIS_CACHE_DIR", cache.as_path())],
     );
     let (c2, o2, e2) = vis_env(
         &d,
-        &["run", "--vm", "--audit-caps", script.to_str().unwrap()],
+        &[
+            "run",
+            "--no-strict-caps",
+            "--vm",
+            "--audit-caps",
+            script.to_str().unwrap(),
+        ],
         &[("VIS_CACHE_DIR", cache.as_path())],
     );
     assert_eq!(c1, 0, "interp stderr: {e1}");
@@ -198,7 +209,7 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
     std::fs::write(&other, "fn main():\n    print(\"KHAC\")\n").expect("other");
     let (co, oo, eo) = vis_env(
         &d,
-        &["run", "--vm", other.to_str().unwrap()],
+        &["run", "--no-strict-caps", "--vm", other.to_str().unwrap()],
         &[("VIS_CACHE_DIR", cache.as_path())],
     );
     assert_eq!(co, 0, "other stderr: {eo}");
@@ -227,12 +238,12 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
     std::fs::create_dir_all(&cache_b).unwrap();
     let _ = vis_env(
         &d,
-        &["run", "--vm", script.to_str().unwrap()],
+        &["run", "--no-strict-caps", "--vm", script.to_str().unwrap()],
         &[("VIS_CACHE_DIR", cache_a.as_path())],
     );
     let _ = vis_env(
         &d,
-        &["run", "--vm", other.to_str().unwrap()],
+        &["run", "--no-strict-caps", "--vm", other.to_str().unwrap()],
         &[("VIS_CACHE_DIR", cache_b.as_path())],
     );
     let vbc_a = tim_vbc(&cache_a);
@@ -244,7 +255,13 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
 
     let (c3, o3, e3) = vis_env(
         &d,
-        &["run", "--vm", "--audit-caps", script.to_str().unwrap()],
+        &[
+            "run",
+            "--no-strict-caps",
+            "--vm",
+            "--audit-caps",
+            script.to_str().unwrap(),
+        ],
         &[("VIS_CACHE_DIR", cache_a.as_path())],
     );
     assert_eq!(c3, 0, "swapped stderr: {e3}");
@@ -282,17 +299,23 @@ fn v12_e2e_sandbox_check_strict_va_dry_tuyet_doi() {
         assert_eq!(c, 3, "non-linux sandbox-check exit: {c}, stdout: {o}");
     }
 
-    // --dry --strict-caps vs --dry mặc định
-    let (c1, o1, e1) = vis(&d, &["run", "--dry", "--strict-caps", f.to_str().unwrap()]);
+    // `--dry` **mặc định** của `track/v2.0` (`ADR-014` #33) đã siết; `--no-strict-caps` mới tắt.
+    let (c1, o1, e1) = vis(&d, &["run", "--dry", f.to_str().unwrap()]);
     assert_eq!(c1, 0, "stderr: {e1}");
     assert!(o1.is_empty(), "stdout: {o1}");
     assert!(e1.contains("(không khai báo quyền)"), "stderr: {e1}");
     assert!(e1.contains("strict-caps: bật"), "stderr: {e1}");
 
-    let (c2, o2, e2) = vis(&d, &["run", "--dry", f.to_str().unwrap()]);
+    let (c2, o2, e2) = vis(
+        &d,
+        &["run", "--no-strict-caps", "--dry", f.to_str().unwrap()],
+    );
     assert_eq!(c2, 0, "stderr: {e2}");
     assert!(o2.is_empty(), "stdout: {o2}");
-    assert_eq!(e2, "(không khai báo quyền)\n", "stderr: {e2:?}");
+    assert_eq!(
+        e2, "(không khai báo quyền)\nstrict-caps: tắt\n",
+        "stderr: {e2:?}"
+    );
 
     let _ = std::fs::remove_dir_all(&d);
 }

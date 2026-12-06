@@ -26,6 +26,7 @@ fn chay(cache: &Path, f: &Path, args: &[&str]) -> (i32, Vec<u8>, Vec<u8>, f64) {
         .current_dir(goc())
         .env("XDG_CACHE_HOME", cache)
         .arg("run")
+        .arg("--no-strict-caps")
         .args(args)
         .arg(f)
         .output()

@@ -41,7 +41,7 @@ fn vi_tri_check(p: &Path, ma: &str) -> String {
 /// `dòng:cột` của `ma` trong `vis run` (`<tệp>.vish:<dòng>:<cột>: error <ma>: …`).
 fn vi_tri_run(p: &Path, vm: bool, ma: &str) -> String {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
     }
@@ -127,7 +127,7 @@ fn lambda_dau_tep_van_la_bieu_thuc() {
     let thuc = (
         ma_thoat(&p, &["check"]),
         ma_thoat(&p, &["run"]),
-        ma_thoat(&p, &["run", "--vm"]),
+        ma_thoat(&p, &["run", "--no-strict-caps", "--vm"]),
     );
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(

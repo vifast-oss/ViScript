@@ -45,7 +45,7 @@ fn chay_vish(noi_dung: &str, env: &[(&str, &str)]) -> (i32, String, String) {
     let d = tmp_dir("run");
     let p = d.join("t.vish");
     std::fs::write(&p, noi_dung).expect("ghi kịch bản");
-    let (c, o, e) = vis(&["run", p.to_str().unwrap()], env);
+    let (c, o, e) = vis(&["run", "--no-strict-caps", p.to_str().unwrap()], env);
     let _ = std::fs::remove_dir_all(&d);
     (c, o, e)
 }
@@ -130,7 +130,15 @@ fn no_extern_la_vs0601() {
     assert_eq!(c2, 0, "mặc định phải xanh cho lệnh lạ: {o2} {e2}");
     assert!(o2.contains("ok 1"), "TAP: {o2}");
     // Chạy với `--no-extern` ⇒ `VS0601`.
-    let (c3, _, e3) = vis(&["run", "--no-extern", p.to_str().unwrap()], &[]);
+    let (c3, _, e3) = vis(
+        &[
+            "run",
+            "--no-strict-caps",
+            "--no-extern",
+            p.to_str().unwrap(),
+        ],
+        &[],
+    );
     assert_eq!(c3, 2, "stderr: {e3}");
     assert!(e3.contains("VS0601"), "stderr: {e3}");
     let _ = std::fs::remove_dir_all(&d);
@@ -147,7 +155,15 @@ fn explain_perms_in_nhat_ky() {
     let d = tmp_dir("perms");
     let p = d.join("t.vish");
     std::fs::write(&p, format!("{TC} echo hi\n")).expect("ghi");
-    let (_, _, e2) = vis(&["run", "--explain-perms", p.to_str().unwrap()], &[]);
+    let (_, _, e2) = vis(
+        &[
+            "run",
+            "--no-strict-caps",
+            "--explain-perms",
+            p.to_str().unwrap(),
+        ],
+        &[],
+    );
     assert!(e2.contains("EXEC"), "phải in nhật ký quyền: {e2}");
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -175,7 +191,7 @@ fn variadic_gom_da_so_con_lai() {
         "cmd x(a: str, ...rest: str) -> list[str]:\n    rest\n\nprint(x(\"a\", \"b\", \"c\"))\n",
     )
     .expect("ghi");
-    let (c, o, e) = vis(&["run", p.to_str().unwrap()], &[]);
+    let (c, o, e) = vis(&["run", "--no-strict-caps", p.to_str().unwrap()], &[]);
     assert_eq!(c, 0, "stderr: {e}");
     assert_eq!(o, "[b, c]\n", "rest phải là [\"b\", \"c\"]");
     let _ = std::fs::remove_dir_all(&d);

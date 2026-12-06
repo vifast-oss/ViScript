@@ -25,6 +25,8 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut vm = false;
     // ST-409b (VD-475, ADR-014 #33): strict-caps mặc định bật; --no-strict-caps là thoát hiểm alpha.
     let mut strict = true;
+    // **ST-409e (`ADR-014` #33)**: `--cap <spec>` chuyển tiếp xuống tiến trình con.
+    let mut caps: Vec<String> = Vec::new();
     // **ST-101**: `--json` — đầu ra máy đọc; không cờ ⇒ TAP y hệt.
     let mut json_ra = false;
     // **VD-270**: `--json-out <path>` — ghi cùng object JSON ra tệp, stdout vẫn TAP nếu không `--json`.
@@ -56,6 +58,14 @@ pub fn run(args: &[String]) -> ExitCode {
             "--vm" => vm = true,
             "--strict-caps" => {
                 strict = true;
+            }
+            "--cap" => {
+                let Some(spec) = args.get(i + 1) else {
+                    eprintln!("vis test: `--cap` cần một đối số");
+                    return ExitCode::from(2);
+                };
+                caps.push(spec.clone());
+                i += 1;
             }
             "--no-strict-caps" => {
                 strict = false;
@@ -402,6 +412,7 @@ pub fn run(args: &[String]) -> ExitCode {
     // song khi `--jobs > 1`; kết quả vẫn nằm đúng ô theo **thứ tự gốc** nên phần in bên dưới
     // không đổi thứ tự.
     let cfg = CauHinhChay {
+        caps: &caps,
         goc: &goc,
         vm,
         strict,

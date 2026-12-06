@@ -191,16 +191,22 @@ pub(crate) fn run_dry(
     tep: &str,
     text: &str,
     mode: Mode,
-    strict_caps: bool,
+    // **ST-409e**: giữ tham số để API không đổi (`--strict-caps` = mặc định của `v2.0`, không còn
+    // tác dụng riêng); trạng thái in ra lấy từ `no_strict_caps`.
+    _strict_caps: bool,
     no_strict_caps: bool,
 ) -> ExitCode {
     let caps = quyen::ds_cap(text, mode);
     let _ = tep;
+    // **ST-409e (`ADR-014` #33)**: trên `track/v2.0` mặc định **đã siết** ⇒ `--dry` luôn in trạng
+    // thái cưỡng chế (nguồn sự thật là `no_strict_caps`), không phụ thuộc người dùng có truyền cờ
+    // `--strict-caps` hay không.
     if caps.is_empty() {
         eprintln!("(không khai báo quyền)");
-        if strict_caps || no_strict_caps {
-            eprintln!("strict-caps: {}", if strict_caps { "bật" } else { "tắt" });
-        }
+        eprintln!(
+            "strict-caps: {}",
+            if no_strict_caps { "tắt" } else { "bật" }
+        );
         return ExitCode::SUCCESS;
     }
     for c in &caps {
@@ -211,9 +217,10 @@ pub(crate) fn run_dry(
             eprintln!("{}: cap[{}] {}{quyen}", c.name, c.kind, c.path);
         }
     }
-    if strict_caps || no_strict_caps {
-        eprintln!("strict-caps: {}", if strict_caps { "bật" } else { "tắt" });
-    }
+    eprintln!(
+        "strict-caps: {}",
+        if no_strict_caps { "tắt" } else { "bật" }
+    );
     ExitCode::SUCCESS
 }
 

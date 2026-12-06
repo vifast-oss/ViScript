@@ -103,7 +103,7 @@ fn chay_mot(d: &Path, src: &str, duoi: &str, flags: &[String], vm: bool) -> (i32
     std::fs::write(d.join(&ten), src).expect("ghi chương trình");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.env("PATH", path_voi_tc());
-    c.current_dir(d).arg("run");
+    c.current_dir(d).arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm").arg("--no-cache");
     }

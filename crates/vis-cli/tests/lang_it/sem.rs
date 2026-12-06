@@ -282,6 +282,7 @@ fn sem_323_ca_qua_binary() {
         let res = Command::new(vis())
             .env("PATH", path_voi_tc())
             .arg("run")
+            .arg("--no-strict-caps")
             .arg("--tap")
             .arg(&c.vis)
             .output()

@@ -26,6 +26,7 @@ fn chay(d: &Path, tag: &str, src: &str) -> (i32, String, String) {
     .expect("ghi");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
+        .arg("--no-strict-caps")
         .arg(&p)
         .output()
         .expect("chạy `vis run`");

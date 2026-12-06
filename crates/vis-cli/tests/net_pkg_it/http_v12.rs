@@ -11,7 +11,7 @@ use std::time::Duration;
 
 fn chay_vis_stdin(src: &str) -> std::process::Output {
     let mut child = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .args(["run", "--stdin"])
+        .args(["run", "--no-strict-caps", "--stdin"])
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())

@@ -37,7 +37,9 @@ fn thu_muc_tam() -> PathBuf {
 
 fn chay(tep: &Path, vm: bool) -> (i32, String, String) {
     let mut c = Command::new(crate::common::vis_bin());
-    c.arg("run").arg("--no-cache");
+    // **ST-409e (`ADR-014` #33)**: ca này đo **hành vi lệnh POSIX thật** (không phải cưỡng chế
+    // quyền) ⇒ chạy với cờ thoát hiểm như trước khi `--strict-caps` thành mặc định.
+    c.arg("run").arg("--no-cache").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
     }

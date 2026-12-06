@@ -21,7 +21,7 @@ fn cli_async_cap1_chay_frame_hai_duong() {
     let mut kq = Vec::new();
     for vm in [false, true] {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-        c.current_dir(&d).arg("run");
+        c.current_dir(&d).arg("run").arg("--no-strict-caps");
         if vm {
             c.arg("--vm").arg("--no-cache");
         }

@@ -66,6 +66,7 @@ fn crlf_test_fn_va_main_bien_doi_dung() {
     let p = write(&d, "crlf_testfn.vis", body);
     let o = Command::new(vis_bin())
         .arg("test")
+        .arg("--no-strict-caps")
         .arg(&p)
         .output()
         .expect("chạy vis test");

@@ -138,8 +138,11 @@ fn sandbox_check_voi_cap() {
 fn sandbox_check_khong_cap() {
     let d = tmp_dir("khong-cap");
     ghi(&d.join("f.vis"), "fn main():\n    print(1)\n");
+    // **ST-409e (`ADR-014` #33)**: mặc định `track/v2.0` **bật** cưỡng chế; `--no-strict-caps` tắt.
     let (_, out, _) = chay(&d, &["run", "--sandbox-check", "f.vis"]);
-    assert!(out.contains("cưỡng chế runtime: tắt"), "stdout: {out}");
+    assert!(out.contains("cưỡng chế runtime: bật"), "stdout: {out}");
+    let (_, out2, _) = chay(&d, &["run", "--sandbox-check", "--no-strict-caps", "f.vis"]);
+    assert!(out2.contains("cưỡng chế runtime: tắt"), "stdout: {out2}");
     let _ = std::fs::remove_dir_all(&d);
 }
 

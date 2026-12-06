@@ -66,6 +66,7 @@ fn chay_vis(goc: &Path, tep: &Path, co: &[&str]) -> Kq {
     let cache = goc.join("cache");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
+        .arg("--no-strict-caps")
         .args(co)
         .arg(tep)
         .env("XDG_CACHE_HOME", &cache)

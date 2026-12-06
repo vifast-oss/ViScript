@@ -23,6 +23,7 @@ fn chay(ten: &str, src: &str) -> (i32, String, String) {
     let p = tam(ten, src);
     let out = Command::new(vis())
         .arg("run")
+        .arg("--no-strict-caps")
         .arg(&p)
         .output()
         .expect("chạy vis run");

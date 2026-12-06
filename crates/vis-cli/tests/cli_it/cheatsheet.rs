@@ -98,7 +98,7 @@ fn cheatsheet_moi_vi_du_chay_duoc() {
             "{ten}: thiếu dòng nguồn `# CHEAT-SHEET §…`"
         );
 
-        let (ma, out, err) = chay(&["run", f.to_str().unwrap()]);
+        let (ma, out, err) = chay(&["run", "--no-strict-caps", f.to_str().unwrap()]);
         if ma != 0 {
             hong.push(format!("{ten}: `vis run` thoát {ma}\nstderr: {err}"));
             continue;
@@ -115,7 +115,7 @@ fn cheatsheet_moi_vi_du_chay_duoc() {
         }
         let mong_test = ky_vong(&src, "# kỳ vọng-test:");
         if !mong_test.is_empty() {
-            let (ma, out, err) = chay(&["test", f.to_str().unwrap()]);
+            let (ma, out, err) = chay(&["test", "--no-strict-caps", f.to_str().unwrap()]);
             if ma != 0 {
                 hong.push(format!("{ten}: `vis test` thoát {ma}\nstderr: {err}"));
             } else {

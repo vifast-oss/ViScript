@@ -148,7 +148,7 @@ fn basic_auth_dung_va_khong_lo_credential() {
     )
     .expect("ghi chương trình");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .args(["run", "--explain-perms"])
+        .args(["run", "--no-strict-caps", "--explain-perms"])
         .arg(&p)
         .output()
         .expect("chạy vis");

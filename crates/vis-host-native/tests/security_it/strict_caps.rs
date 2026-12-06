@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-81 (VD-108)** — `--strict-caps`: mọi truy cập `std.fs`/`net` phải nằm trong `cap` đã khai.
-//! **Mặc định không đổi** (không cờ ⇒ không siết). Mỗi ca chạy **cả** interp và `--vm --no-cache`,
-//! so **cùng** stdout/exit/mã.
+//! **ST-409e (`ADR-014` #33, `track/v2.0`)**: `--strict-caps` là **mặc định**; `--no-strict-caps`
+//! mới là cờ thoát hiểm. Mỗi ca chạy **cả** interp và `--vm --no-cache`, so **cùng** stdout/exit/mã.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -53,15 +53,19 @@ fn ca(d: &Path, them: &[&str]) -> (i32, String, String) {
 
 const DOC: &str = "use std.fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
 
-/// (a) **Không** cờ, **không** `cap` ⇒ chạy (khoá tương thích mặc định).
+/// (a) **Không** cờ, **không** `cap` ⇒ **siết mặc định** `VS0604` exit 2; `--no-strict-caps` mới chạy.
 #[test]
-fn mac_dinh_khong_siet() {
+fn mac_dinh_siet_tren_v20() {
     let d = tam("mac-dinh");
     ghi(&d.join("in.txt"), "xin chào\n");
     ghi(&d.join("f.vis"), DOC);
     let (c, out, err) = ca(&d, &[]);
-    assert_eq!(c, 0, "stderr: {err}");
-    assert_eq!(out, "xin chào\n\n", "fs.read giữ newline + print thêm một");
+    assert_eq!(c, 2, "mặc định v2.0 phải siết: {err}");
+    assert!(err.contains("VS0604") && err.contains("cap[Dir]"), "{err}");
+    assert_eq!(out, "", "không được in kết quả");
+    let (c2, out2, err2) = ca(&d, &["--no-strict-caps"]);
+    assert_eq!(c2, 0, "stderr: {err2}");
+    assert_eq!(out2, "xin chào\n\n", "fs.read giữ newline + print thêm một");
     let _ = std::fs::remove_dir_all(&d);
 }
 

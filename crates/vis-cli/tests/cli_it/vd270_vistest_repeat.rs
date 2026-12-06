@@ -94,11 +94,11 @@ fn repeat_1_khong_con_la_co_la_va_tap_cu_khong_doi() {
     ghi(&d, "b.vis", HAI);
     let ds = d.to_str().unwrap();
 
-    let (c0, o0, e0) = vis(&["test", ds]);
+    let (c0, o0, e0) = vis(&["test", "--no-strict-caps", ds]);
     assert_eq!(c0, 0, "{o0} {e0}");
     assert_eq!(o0, "TAP version 13\n1..2\nok 1 - mot\nok 2 - hai\n");
 
-    let (c1, o1, e1) = vis(&["test", "--repeat", "1", ds]);
+    let (c1, o1, e1) = vis(&["test", "--no-strict-caps", "--repeat", "1", ds]);
     assert_eq!(c1, 0, "--repeat 1 phải như cũ: {o1} {e1}");
     assert!(
         !e1.contains("không hỗ trợ cờ"),
@@ -106,7 +106,7 @@ fn repeat_1_khong_con_la_co_la_va_tap_cu_khong_doi() {
     );
     assert_eq!(o1, o0, "--repeat 1 phải giữ nguyên TAP cũ");
 
-    let (cj, oj, ej) = vis(&["test", "--repeat", "1", "--json", ds]);
+    let (cj, oj, ej) = vis(&["test", "--no-strict-caps", "--repeat", "1", "--json", ds]);
     assert_eq!(cj, 0, "{oj} {ej}");
     assert_eq!(
         oj,
@@ -114,7 +114,7 @@ fn repeat_1_khong_con_la_co_la_va_tap_cu_khong_doi() {
         "--repeat 1 phải giữ nguyên JSON cũ"
     );
 
-    let (ch, _, eh) = vis(&["test", "--help"]);
+    let (ch, _, eh) = vis(&["test", "--no-strict-caps", "--help"]);
     assert_eq!(ch, 2, "--help vẫn là lỗi dùng");
     assert!(eh.contains("--repeat"), "usage phải nêu --repeat: {eh}");
 
@@ -135,7 +135,7 @@ fn repeat_3_toan_xanh_du_lan_va_co_hau_to() {
     ghi(&d, "b.vis", HAI);
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--repeat", "3", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--repeat", "3", ds]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(
         o,
@@ -149,7 +149,7 @@ fn repeat_3_toan_xanh_du_lan_va_co_hau_to() {
     );
     kiem_tap(&o);
 
-    let (cv, ov, ev) = vis(&["test", "--vm", "--repeat", "3", ds]);
+    let (cv, ov, ev) = vis(&["test", "--no-strict-caps", "--vm", "--repeat", "3", ds]);
     assert_eq!(cv, 0, "--vm: {ov} {ev}");
     assert_eq!(ov, o, "TAP lệch interp/VM");
 
@@ -164,7 +164,7 @@ fn repeat_fixture_out_cung_lap() {
     ghi_out(&d, "a_ok.out", "1\n");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--repeat", "2", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--repeat", "2", ds]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(
         o,
@@ -183,7 +183,7 @@ fn mot_ca_do_repeat_3_giu_du_ket_qua_va_exit_1() {
     ghi(&d, "a.vis", HONG);
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--repeat", "3", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--repeat", "3", ds]);
     assert_eq!(c, 1, "đỏ ở lần lặp nào cũng exit 1: {o} {e}");
     let ls = kiem_tap(&o);
     assert_eq!(ls[1], "1..3");
@@ -219,7 +219,7 @@ fn repeat_3_tron_xanh_do_khong_dung_ca_sau() {
     ghi(&d, "b.vis", HONG);
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--repeat", "3", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--repeat", "3", ds]);
     assert_eq!(c, 1, "{o} {e}");
     let ls = kiem_tap(&o);
     assert_eq!(ls[1], "1..6", "{o}");
@@ -252,7 +252,14 @@ fn fail_fast_dung_sau_lan_lap_do_dau_tien() {
     ghi(&d, "c.vis", SAU);
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--repeat", "3", "--fail-fast", ds]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--repeat",
+        "3",
+        "--fail-fast",
+        ds,
+    ]);
     assert_eq!(c, 1, "{o} {e}");
     let ls = kiem_tap(&o);
     assert_eq!(ls[1], "1..4", "plan = số lần đã chạy: {o}");
@@ -275,7 +282,14 @@ fn fail_fast_dung_sau_lan_lap_do_dau_tien() {
     let d1 = tam("ff-mot");
     ghi(&d1, "a.vis", HONG);
     let ds1 = d1.to_str().unwrap();
-    let (c1, o1, e1) = vis(&["test", "--repeat", "3", "--fail-fast", ds1]);
+    let (c1, o1, e1) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--repeat",
+        "3",
+        "--fail-fast",
+        ds1,
+    ]);
     assert_eq!(c1, 1, "{o1} {e1}");
     let l1 = kiem_tap(&o1);
     assert_eq!(l1[1], "1..1");
@@ -293,7 +307,7 @@ fn json_repeat_va_fail_fast_dem_lan_lap() {
     ghi(&d, "a.vis", MOT);
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--json", "--repeat", "3", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--json", "--repeat", "3", ds]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(
         o,
@@ -306,7 +320,7 @@ fn json_repeat_va_fail_fast_dem_lan_lap() {
     let dh = tam("json-do");
     ghi(&dh, "a.vis", HONG);
     let dhs = dh.to_str().unwrap();
-    let (cd, od, ed) = vis(&["test", "--json", "--repeat", "3", dhs]);
+    let (cd, od, ed) = vis(&["test", "--no-strict-caps", "--json", "--repeat", "3", dhs]);
     assert_eq!(cd, 1, "{od} {ed}");
     assert!(
         od.starts_with("{\"total\":3,\"ok\":0,\"failed\":3,\"cases\":["),
@@ -323,7 +337,15 @@ fn json_repeat_va_fail_fast_dem_lan_lap() {
     ghi(&df, "b.vis", HONG);
     ghi(&df, "c.vis", SAU);
     let dfs = df.to_str().unwrap();
-    let (cf, of, ef) = vis(&["test", "--json", "--repeat", "3", "--fail-fast", dfs]);
+    let (cf, of, ef) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--json",
+        "--repeat",
+        "3",
+        "--fail-fast",
+        dfs,
+    ]);
     assert_eq!(cf, 1, "{of} {ef}");
     assert!(
         of.starts_with("{\"total\":4,\"ok\":3,\"failed\":1,\"cases\":["),
@@ -347,15 +369,23 @@ fn list_bo_qua_repeat_va_van_kiem_n() {
     ghi(&d, "b.vis", HAI);
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--list", "--repeat", "3", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--list", "--repeat", "3", ds]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(o, "mot\nhai\n", "chỉ liệt kê một lần: {o:?}");
 
-    let (cj, oj, ej) = vis(&["test", "--list", "--json", "--repeat", "3", ds]);
+    let (cj, oj, ej) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--list",
+        "--json",
+        "--repeat",
+        "3",
+        ds,
+    ]);
     assert_eq!(cj, 0, "{oj} {ej}");
     assert_eq!(oj, "{\"tests\":[\"mot\",\"hai\"]}\n");
 
-    let (c0, _, e0) = vis(&["test", "--list", "--repeat", "0", ds]);
+    let (c0, _, e0) = vis(&["test", "--no-strict-caps", "--list", "--repeat", "0", ds]);
     assert_eq!(c0, 2, "--list vẫn phải kiểm N: {e0}");
     assert!(e0.contains("--repeat"), "{e0}");
 
@@ -370,7 +400,15 @@ fn loc_ket_hop_repeat() {
     ghi(&d, "b.vis", "test fn beta_hai():\n    assert 1 == 2\n");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--filter", "alpha", "--repeat", "2", ds]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "alpha",
+        "--repeat",
+        "2",
+        ds,
+    ]);
     assert_eq!(c, 0, "ca đỏ bị lọc không chạy: {o} {e}");
     assert_eq!(
         o,
@@ -379,7 +417,15 @@ fn loc_ket_hop_repeat() {
     assert!(!o.contains("beta_hai"), "{o}");
     kiem_tap(&o);
 
-    let (c0, o0, e0) = vis(&["test", "--filter", "khong_co", "--repeat", "3", ds]);
+    let (c0, o0, e0) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "khong_co",
+        "--repeat",
+        "3",
+        ds,
+    ]);
     assert_eq!(c0, 0, "{o0} {e0}");
     assert_eq!(o0, "TAP version 13\n1..0\n");
 
@@ -399,7 +445,15 @@ fn timeout_ap_moi_lan_lap() {
     let ds = d.to_str().unwrap();
 
     let t0 = Instant::now();
-    let (c, o, e) = vis(&["test", "--timeout", "300", "--repeat", "2", ds]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "300",
+        "--repeat",
+        "2",
+        ds,
+    ]);
     let dt = t0.elapsed();
     assert_eq!(c, 1, "{o} {e}");
     let ls = kiem_tap(&o);
@@ -423,11 +477,11 @@ fn repeat_sai_exit_2() {
     ghi(&d, "a.vis", MOT);
     let ds = d.to_str().unwrap();
 
-    let thieu = vec!["test", "--repeat"];
-    let am = vec!["test", "--repeat", "-2", ds];
-    let khong_nguyen = vec!["test", "--repeat", "1.5", ds];
-    let chu = vec!["test", "--repeat", "abc", ds];
-    let khong = vec!["test", "--repeat", "0", ds];
+    let thieu = vec!["test", "--no-strict-caps", "--repeat"];
+    let am = vec!["test", "--no-strict-caps", "--repeat", "-2", ds];
+    let khong_nguyen = vec!["test", "--no-strict-caps", "--repeat", "1.5", ds];
+    let chu = vec!["test", "--no-strict-caps", "--repeat", "abc", ds];
+    let khong = vec!["test", "--no-strict-caps", "--repeat", "0", ds];
     for args in [thieu, am, khong_nguyen, chu, khong] {
         let (c, _, e) = vis(&args);
         assert_eq!(c, 2, "{args:?}: {e}");

@@ -33,8 +33,8 @@ fn chay_hai_duong(tag: &str, src: &str) -> String {
     let script = d.join("main.vis");
     std::fs::write(&script, src).expect("write script");
     let sp = script.to_str().unwrap();
-    let (ci, oi, ei) = vis(&d, &["run", sp]);
-    let (cv, ov, ev) = vis(&d, &["run", "--vm", sp]);
+    let (ci, oi, ei) = vis(&d, &["run", "--no-strict-caps", sp]);
+    let (cv, ov, ev) = vis(&d, &["run", "--no-strict-caps", "--vm", sp]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(ci, 0, "interp lỗi [{tag}]: {ei}\nstdout: {oi}");
     assert_eq!(cv, 0, "vm lỗi [{tag}]: {ev}\nstdout: {ov}");

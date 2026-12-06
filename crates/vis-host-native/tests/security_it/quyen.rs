@@ -150,7 +150,9 @@ fn khong_khai_cap_thi_khong_han_che() {
             ngoai.display().to_string().replace('\\', "/")
         ),
     );
-    let (r1, _r2) = ca(&d, &[]);
+    // **ST-409e (`ADR-014` #33)**: mặc định v2.0 **đã siết** ⇒ ca "không khai cap vẫn chạy" chỉ
+    // còn đúng trên đường **thoát hiểm** `--no-strict-caps`.
+    let (r1, _r2) = ca(&d, &["--no-strict-caps"]);
     assert_eq!(r1.0, 0, "stderr: {}", r1.2);
     assert_eq!(r1.1, "tu do\n");
     let _ = std::fs::remove_dir_all(&d);

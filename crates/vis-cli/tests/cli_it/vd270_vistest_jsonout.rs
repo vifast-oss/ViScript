@@ -42,7 +42,7 @@ fn json_out_ghi_tep_stdout_van_tap() {
     let r = d.join("report.json");
     let ds = d.to_string_lossy().to_string();
     let rs = r.to_string_lossy().to_string();
-    let (ma, out, err) = chay(&["test", "--json-out", &rs, &ds]);
+    let (ma, out, err) = chay(&["test", "--no-strict-caps", "--json-out", &rs, &ds]);
     assert_eq!(ma, 0, "stderr: {err}");
     assert!(out.starts_with("TAP version 13"), "stdout TAP: {out}");
     assert!(out.contains("ok 1 - mot"), "stdout: {out}");
@@ -60,7 +60,7 @@ fn json_out_kem_json_stdout_va_tep_giong() {
     let r = d.join("r.json");
     let ds = d.to_string_lossy().to_string();
     let rs = r.to_string_lossy().to_string();
-    let (ma, out, err) = chay(&["test", "--json", "--json-out", &rs, &ds]);
+    let (ma, out, err) = chay(&["test", "--no-strict-caps", "--json", "--json-out", &rs, &ds]);
     let body = std::fs::read_to_string(&r).expect("đọc");
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(ma, 0, "stderr: {err}");
@@ -74,7 +74,7 @@ fn json_out_ca_hong_ghi_failed() {
     let r = d.join("r.json");
     let ds = d.to_string_lossy().to_string();
     let rs = r.to_string_lossy().to_string();
-    let (ma, out, err) = chay(&["test", "--json-out", &rs, &ds]);
+    let (ma, out, err) = chay(&["test", "--no-strict-caps", "--json-out", &rs, &ds]);
     let body = std::fs::read_to_string(&r).expect("đọc");
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(ma, 1, "stderr: {err}");
@@ -90,11 +90,27 @@ fn json_out_loc_va_repeat() {
     let r = d.join("r.json");
     let ds = d.to_string_lossy().to_string();
     let rs = r.to_string_lossy().to_string();
-    let (ma, _out, err) = chay(&["test", "--json-out", &rs, "--filter", "mo", &ds]);
+    let (ma, _out, err) = chay(&[
+        "test",
+        "--no-strict-caps",
+        "--json-out",
+        &rs,
+        "--filter",
+        "mo",
+        &ds,
+    ]);
     let body = std::fs::read_to_string(&r).expect("đọc");
     assert_eq!(ma, 0, "stderr: {err}");
     assert!(body.contains("\"total\":1"), "json: {body}");
-    let (ma, _out, err) = chay(&["test", "--json-out", &rs, "--repeat", "2", &ds]);
+    let (ma, _out, err) = chay(&[
+        "test",
+        "--no-strict-caps",
+        "--json-out",
+        &rs,
+        "--repeat",
+        "2",
+        &ds,
+    ]);
     let body = std::fs::read_to_string(&r).expect("đọc");
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(ma, 0, "stderr: {err}");
@@ -110,11 +126,19 @@ fn json_out_dung_sai_exit_2() {
     let r = d.join("r.json");
     let rs = r.to_string_lossy().to_string();
     for args in [
-        &["test", "--json-out"][..],
-        &["test", "--json-out=", &ds][..],
-        &["test", "--json-out", &rs, "--json-out", &rs, &ds][..],
-        &["test", "--json-out", &rs, "--list", &ds][..],
-        &["test", "--json-out", &ds, &ds][..], // đích là thư mục
+        &["test", "--no-strict-caps", "--json-out"][..],
+        &["test", "--no-strict-caps", "--json-out=", &ds][..],
+        &[
+            "test",
+            "--no-strict-caps",
+            "--json-out",
+            &rs,
+            "--json-out",
+            &rs,
+            &ds,
+        ][..],
+        &["test", "--no-strict-caps", "--json-out", &rs, "--list", &ds][..],
+        &["test", "--no-strict-caps", "--json-out", &ds, &ds][..], // đích là thư mục
     ] {
         let (ma, out, err) = chay(args);
         assert_eq!(ma, 2, "args {args:?} phải exit 2; stderr: {err}");

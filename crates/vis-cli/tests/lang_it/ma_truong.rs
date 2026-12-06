@@ -24,7 +24,7 @@ fn chay(d: &Path, tag: &str, src: &str, mock: Option<&Path>) -> (i32, String, St
     )
     .expect("ghi");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if let Some(m) = mock {
         c.arg("--fs-mock").arg(m);
     }

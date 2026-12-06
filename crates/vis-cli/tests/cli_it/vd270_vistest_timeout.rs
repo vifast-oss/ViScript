@@ -167,10 +167,10 @@ fn fixture_thuong_khong_bi_anh_huong() {
     std::fs::write(d.join("loi.err"), "VS0412\n").expect("ghi .err");
     let ds = d.to_str().unwrap();
 
-    let (c0, o0, e0) = vis(&["test", ds]);
+    let (c0, o0, e0) = vis(&["test", "--no-strict-caps", ds]);
     assert_eq!(c0, 0, "baseline: {o0} {e0}");
 
-    let (c1, o1, e1) = vis(&["test", "--timeout", "5000", ds]);
+    let (c1, o1, e1) = vis(&["test", "--no-strict-caps", "--timeout", "5000", ds]);
     assert_eq!(c1, 0, "--timeout 5000: {o1} {e1}");
     assert_eq!(
         o1, o0,
@@ -179,7 +179,14 @@ fn fixture_thuong_khong_bi_anh_huong() {
     assert!(!o1.contains("quá hạn"), "{o1}");
     kiem_tap(&o1);
 
-    let (_, oj, ej) = vis(&["test", "--timeout", "5000", "--json", ds]);
+    let (_, oj, ej) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "5000",
+        "--json",
+        ds,
+    ]);
     assert!(!oj.contains("quá hạn"), "--json: {oj} {ej}");
 
     let _ = std::fs::remove_dir_all(&d);
@@ -196,7 +203,7 @@ fn fixture_treo_bi_giet_va_tiep_tuc() {
     ghi_out(&d, "b_nhanh.out", "2\n");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--timeout", "50", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--timeout", "50", ds]);
     assert_eq!(c, 1, "phải exit 1: {o} {e}");
     let ls = kiem_tap(&o);
     assert_eq!(ls[1], "1..2", "{o}");
@@ -218,7 +225,11 @@ fn fixture_treo_that_su_bi_giet() {
     ghi(&d, "treo.vis", TREO_THAT);
     let ds = d.to_str().unwrap();
 
-    let r = vis_co_han(&["test", "--timeout", "50", ds], 5_000, ds);
+    let r = vis_co_han(
+        &["test", "--no-strict-caps", "--timeout", "50", ds],
+        5_000,
+        ds,
+    );
     let Some((c, o, e)) = r else {
         panic!("`vis test` không trả trong 5 s — `--timeout` chưa áp fixture treo vô hạn");
     };
@@ -237,7 +248,7 @@ fn fixture_treo_vm_cung_bi_giet() {
     ghi_out(&d, "a_treo.out", "[]\nxong\n");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--vm", "--timeout", "50", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--vm", "--timeout", "50", ds]);
     assert_eq!(c, 1, "--vm phải exit 1: {o} {e}");
     assert!(o.contains("not ok 1 - a_treo.vish"), "{o}");
     assert!(o.contains("# a_treo.vish: quá hạn 50 ms"), "{o}");
@@ -254,7 +265,7 @@ fn json_message_qua_han() {
     ghi_out(&d, "a_treo.out", "[]\nxong\n");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--timeout", "50", "--json", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--timeout", "50", "--json", ds]);
     assert_eq!(c, 1, "phải exit 1: {o} {e}");
     assert_eq!(
         o,
@@ -275,7 +286,14 @@ fn fail_fast_dung_sau_fixture_treo() {
     ghi_out(&d, "b_nhanh.out", "2\n");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--timeout", "50", "--fail-fast", ds]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "50",
+        "--fail-fast",
+        ds,
+    ]);
     assert_eq!(c, 1, "phải exit 1: {o} {e}");
     let ls = kiem_tap(&o);
     assert_eq!(ls[1], "1..1", "--fail-fast: plan = số ca đã chạy: {o}");
@@ -299,7 +317,7 @@ fn list_khong_chay_fixture() {
     let ds = d.to_str().unwrap();
 
     let t0 = Instant::now();
-    let (c, o, e) = vis(&["test", "--timeout", "50", "--list", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--timeout", "50", "--list", ds]);
     let dt = t0.elapsed();
     assert_eq!(c, 0, "--list: {o} {e}");
     assert_eq!(o, "a_treo.vish\nb_nhanh.vis\n");
@@ -317,7 +335,7 @@ fn fixture_treo_co_err_van_bao_qua_han() {
     std::fs::write(d.join("a_treo.err"), "VS0412\n").expect("ghi .err");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--timeout", "50", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--timeout", "50", ds]);
     assert_eq!(c, 1, "phải exit 1: {o} {e}");
     assert!(o.contains("not ok 1 - a_treo.vish"), "{o}");
     assert!(o.contains("# a_treo.vish: quá hạn 50 ms"), "{o}");
@@ -334,7 +352,15 @@ fn repeat_ap_han_moi_lan_fixture() {
     ghi_out(&d, "a_treo.out", "[]\nxong\n");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--timeout", "50", "--repeat", "2", ds]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "50",
+        "--repeat",
+        "2",
+        ds,
+    ]);
     assert_eq!(c, 1, "phải exit 1: {o} {e}");
     let ls = kiem_tap(&o);
     assert_eq!(ls[1], "1..2", "{o}");

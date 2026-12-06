@@ -69,7 +69,7 @@ fn chon_cao_nhat_theo_rang_buoc() {
         &[
             "pkg",
             "add",
-            "http@^1.0",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -112,7 +112,7 @@ fn khoang_chon_dung_tran() {
         &[
             "pkg",
             "add",
-            "http@<1.9",
+            "http@<1.9.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -132,14 +132,14 @@ fn khong_thoa_bao_vs0704_exit_2() {
         &[
             "pkg",
             "add",
-            "http@^2",
+            "http@^2.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
     );
     assert_eq!(c, 2, "stdout: {out} stderr: {err}");
     assert!(err.contains("VS0704"), "phải có mã mới: {err}");
-    assert!(err.contains("http") && err.contains("^2"), "{err}");
+    assert!(err.contains("http") && err.contains("^2.0.0"), "{err}");
     assert!(
         err.contains("1.0.0") && err.contains("1.10.0"),
         "phải liệt kê bản **có**: {err}"
@@ -155,7 +155,7 @@ fn khong_thoa_bao_vs0704_exit_2() {
 fn xung_dot_qua_dep_neu_nguon() {
     let d = tmp_dir("chuoi");
     let reg = d.join("registry");
-    tao_goi(&reg, "a", "1.0.0", &[("b", "^2")]);
+    tao_goi(&reg, "a", "1.0.0", &[("b", "^2.0.0")]);
     tao_goi(&reg, "b", "1.0.0", &[]);
     tao_goi(&reg, "b", "1.4.0", &[]);
     let (c, _o, err) = vis(
@@ -164,7 +164,7 @@ fn xung_dot_qua_dep_neu_nguon() {
     );
     assert_eq!(c, 2, "stderr: {err}");
     assert!(err.contains("VS0704"), "{err}");
-    assert!(err.contains("^2"), "{err}");
+    assert!(err.contains("^2.0.0"), "{err}");
     assert!(
         err.contains("a@1.0.0"),
         "phải nêu **nguồn** ràng buộc: {err}"
@@ -185,7 +185,7 @@ fn hai_lan_chay_cung_byte_lock() {
             &[
                 "pkg",
                 "add",
-                "http@^1",
+                "http@^1.0.0",
                 "--registry",
                 fixture().to_str().unwrap(),
             ],
@@ -200,7 +200,7 @@ fn hai_lan_chay_cung_byte_lock() {
         &[
             "pkg",
             "add",
-            "http@^1",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -215,7 +215,7 @@ fn hai_lan_chay_cung_byte_lock() {
 #[test]
 fn rang_buoc_sai_cu_phap_exit_2() {
     let d = tmp_dir("sai-cu-phap");
-    for spec in ["http@^", "http@1.x", "http@>=1.0.0||<2"] {
+    for spec in ["http@^", "http@1.x", "http@>=1.0.0||<2.0.0"] {
         let (c, _o, e) = vis(
             &d,
             &[

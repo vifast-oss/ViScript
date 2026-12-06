@@ -20,7 +20,7 @@ fn chay(d: &Path, tag: &str, src: &str, vm: bool) -> (i32, String, String) {
     )
     .expect("ghi");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
     }

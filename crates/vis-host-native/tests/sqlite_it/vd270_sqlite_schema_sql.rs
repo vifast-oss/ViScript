@@ -70,7 +70,7 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 
 fn chay(p: &Path, vm: bool) -> (i32, String, String) {
     let mut c = Command::new(crate::common::vis_bin());
-    c.arg("run").arg("--no-cache");
+    c.arg("run").arg("--no-cache").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
     }

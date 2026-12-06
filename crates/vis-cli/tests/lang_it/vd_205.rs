@@ -43,7 +43,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> [(u32, String, String); 2] {
     .expect("ghi tệp tạm");
     let mo = |extra: &[&str]| {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-        c.arg("run").arg("--no-cache");
+        c.arg("run").arg("--no-strict-caps").arg("--no-cache");
         c.args(extra);
         c.arg(&p);
         let o = c.output().expect("chạy vis run");
@@ -644,6 +644,7 @@ fn escape_unicode_valid_and_validation() {
         for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
             let o = std::process::Command::new(env!("CARGO_BIN_EXE_vis"))
                 .arg("run")
+                .arg("--no-strict-caps")
                 .arg("--no-cache")
                 .args(*extra)
                 .arg(&p)
@@ -693,6 +694,7 @@ fn main_result_err_exits_1_engine_parity() {
         for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
             let o = std::process::Command::new(env!("CARGO_BIN_EXE_vis"))
                 .arg("run")
+                .arg("--no-strict-caps")
                 .arg("--no-cache")
                 .args(*extra)
                 .arg(&p)

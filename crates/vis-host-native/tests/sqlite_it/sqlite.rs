@@ -35,7 +35,7 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 
 fn chay(p: &Path, vm: bool, explain: bool) -> (i32, String, String) {
     let mut c = Command::new(crate::common::vis_bin());
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
         c.arg("--no-cache");
@@ -454,7 +454,7 @@ fn main():
         );
         // Opt-in: thông điệp thô (có thể chứa fragment) chỉ hiện khi user chủ động bật.
         let mut c = Command::new(crate::common::vis_bin());
-        c.arg("run").arg("--sqlite-debug");
+        c.arg("run").arg("--sqlite-debug").arg("--no-strict-caps");
         if vm {
             c.arg("--vm").arg("--no-cache");
         }

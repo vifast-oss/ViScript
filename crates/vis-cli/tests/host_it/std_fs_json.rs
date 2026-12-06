@@ -42,9 +42,14 @@ fn hai_duong(d: &std::path::Path, tag: &str, src: &str) -> String {
         format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
     )
     .expect("ghi");
-    let (c1, o1, e1) = vis(&[std::ffi::OsStr::new("run"), p.as_os_str()]);
+    let (c1, o1, e1) = vis(&[
+        std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
+        p.as_os_str(),
+    ]);
     let (c2, o2, e2) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
         std::ffi::OsStr::new("--vm"),
         std::ffi::OsStr::new("--no-cache"),
         p.as_os_str(),
@@ -373,6 +378,7 @@ fn explain_perms_in_fs_nhat_ky() {
     .expect("ghi");
     let (c, _, e) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
         std::ffi::OsStr::new("--explain-perms"),
         tep.as_os_str(),
     ]);

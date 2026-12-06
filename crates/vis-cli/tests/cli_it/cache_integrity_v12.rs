@@ -29,6 +29,7 @@ fn chay(cache: &Path, f: &Path, extra: &[&str]) -> (i32, Vec<u8>) {
     c.current_dir(goc())
         .env("VIS_CACHE_DIR", cache)
         .arg("run")
+        .arg("--no-strict-caps")
         .arg("--vm");
     for a in extra {
         c.arg(a);

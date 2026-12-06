@@ -734,16 +734,34 @@ impl<'a> Lowerer<'a> {
                 // nó là **tiền tố** của lời gọi `fs.exists(…)` nên phải **im lặng** cả dưới Strict.
                 // Trước ST-130, tệp vừa `use pkg.*` (⇒ Strict) vừa `use std.fs` bị `VS0301` ở `fs`,
                 // tức chương trình dùng gói **không thể** chạm fs/net ⇒ không kiểm được VD-124.
-                let la_module_std = self.opts.std_mods.iter().any(|m| m == name);
+                // **ST-409e (`ADR-014` #143)**: chế độ **lệnh** (`.vish`) tự phân giải module
+                // `std.*` (`time.now()`, `fs.exists(…)`) nên không áp luật `use std.<m>` ở đây —
+                // nếu không, mọi dòng ViShell hợp lệ sẽ bị `VS0301` oan dưới `Strict`.
+                let la_module_std = self.opts.std_mods.iter().any(|m| m == name)
+                    || (self.opts.che_do_lenh && vis_hir::stdlib::module_ho_tro(name));
+                // **ST-409e (`ADR-014` #143)**: chế độ **lệnh** (`.vish`) coi tên trần ở **vị trí
+                // câu lệnh** là *chương trình ngoài* (chạy lúc runtime, `VS0501` nếu không có) —
+                // không báo `VS0301` ở tầng hạ. Biến chưa khai vẫn bị `tyck` (VD-260) bắt.
                 if self.opts.names == NamePolicy::Strict
                     && !self.suppress_name_diag
                     && !la_module_std
+                    && !self.opts.che_do_lenh
                 {
                     // ST-25: nếu tên **có** ở module khác thì nêu tên module và lý do bị chặn.
+                    // **ST-409e (`ADR-014` #143)**: tên trùng module `std` (`fs`, `net`, …) nhưng tệp
+                    // chưa `use std.<name>` ⇒ nêu đúng nguyên nhân "module chưa được `use`" (một
+                    // chẩn đoán duy nhất; nhánh `Field` không báo lại khi đang `Strict`).
                     let msg = match self.module_cua_ten(name) {
                         Some(m) => format!(
                             "không thấy tên `{name}`: module `{m}` chưa được `use` hoặc mục không `pub`"
                         ),
+                        None
+                            if self.opts.kiem_tra_use_std
+                                && !self.opts.che_do_lenh
+                                && vis_hir::stdlib::module_ho_tro(name) =>
+                        {
+                            format!("không thấy tên `{name}`: module `std.{name}` chưa được `use`")
+                        }
                         None => format!("tên không tồn tại: `{name}`"),
                     };
                     self.diag(&NAME_CODES[0], msg, span);

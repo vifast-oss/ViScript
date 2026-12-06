@@ -67,10 +67,22 @@ fn dry_voi_strict_caps_va_mac_dinh() {
     assert!(o.is_empty(), "stdout phải rỗng: {o}");
     assert!(e.contains("(không khai báo quyền)"), "stderr: {e}");
     assert!(e.contains("strict-caps: bật"), "stderr: {e}");
+    // **ST-409e (`ADR-014` #33)**: mặc định `track/v2.0` **đã siết** ⇒ `--dry` in `bật`;
+    // `--no-strict-caps` mới là đường tắt cưỡng chế.
     let (c2, o2, e2) = chay(&["run", "--dry", f.to_str().unwrap()]);
     assert_eq!(c2, 0, "stderr: {e2}");
     assert!(o2.is_empty(), "stdout phải rỗng: {o2}");
-    assert_eq!(e2, "(không khai báo quyền)\n", "stderr: {e2:?}");
+    assert_eq!(
+        e2, "(không khai báo quyền)\nstrict-caps: bật\n",
+        "stderr: {e2:?}"
+    );
+    let (c3, o3, e3) = chay(&["run", "--dry", "--no-strict-caps", f.to_str().unwrap()]);
+    assert_eq!(c3, 0, "stderr: {e3}");
+    assert!(o3.is_empty(), "stdout phải rỗng: {o3}");
+    assert_eq!(
+        e3, "(không khai báo quyền)\nstrict-caps: tắt\n",
+        "stderr: {e3:?}"
+    );
     let _ = std::fs::remove_dir_all(&d);
 }
 

@@ -9,6 +9,7 @@ fn cli_run(args: &[&str], src: &str, tag: &str) -> std::process::Output {
     std::fs::write(&p, src).expect("ghi tạm");
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
+        .arg("--no-strict-caps")
         .args(args)
         .arg(&p)
         .output()

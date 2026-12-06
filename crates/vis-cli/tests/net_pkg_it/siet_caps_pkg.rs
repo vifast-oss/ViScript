@@ -122,20 +122,21 @@ fn thoat_bang_no_strict_caps_chay_va_canh_bao_mot_dong() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// (c) **Không** dùng gói ⇒ hành vi **giữ nguyên**: không siết, không cảnh báo (kể cả khi có cờ).
+/// (c) **Không** dùng gói: từ `track/v2.0` (`ADR-014` #33) `--strict-caps` là **mặc định toàn
+/// cục** ⇒ chương trình chạm `fs` mà **không** khai `cap[Dir]` bị `VS0604` exit 2 **kể cả khi
+/// không dùng gói**; `--no-strict-caps` mới chạy qua (và **không** cảnh báo vì không có gói).
 #[test]
-fn khong_pkg_hanh_vi_cu() {
+fn khong_pkg_van_siet_mac_dinh() {
     let d = tam("c");
     ghi(&d.join("a.txt"), "x");
     ghi(
         &d.join("f.vis"),
         "use std.fs\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n",
     );
-    let (c, out, err) = ca(&d, &[], "f.vis");
-    assert_eq!(c, 0, "không dùng gói ⇒ không siết: {err}");
-    assert_eq!(out, "true\n");
-    assert_eq!(dem_canh_bao(&err), 0, "không được cảnh báo: {err:?}");
-    // Cờ thoát không có gì để thoát ⇒ không cảnh báo, hành vi y hệt.
+    let (c, _out, err) = ca(&d, &[], "f.vis");
+    assert_eq!(c, 2, "mặc định v2.0 phải siết: {err}");
+    assert!(err.contains("VS0604"), "phải VS0604: {err}");
+    // Cờ thoát hiểm chạy qua, và **không** cảnh báo vì chương trình không dùng gói.
     let (c2, out2, err2) = ca(&d, &["--no-strict-caps"], "f.vis");
     assert_eq!(c2, 0, "stderr: {err2}");
     assert_eq!(out2, "true\n");
@@ -247,13 +248,14 @@ fn use_module_noi_bo_va_std_nhung_khong_pkg_giu_hanh_vi_cu() {
         &d.join("f.vis"),
         "use ./util\nuse std.fs\n\nfn main():\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n            print(g())\n        Err(e):\n            print(\"err\")\n",
     );
-    let (c, out, err) = ca(&d, &[], "f.vis");
-    assert_eq!(c, 0, "không dùng gói ⇒ hành vi cũ, không siết: {err}");
-    assert_eq!(out, "x\n7\n", "đọc tệp + gọi module nội bộ: {out:?}");
-    assert!(
-        !err.contains("VS0604"),
-        "có `use` mà không `pkg.*` ⇒ **không** được siết caps: {err:?}"
-    );
+    // `track/v2.0` (`ADR-014` #33): **không** cần `pkg.*` cũng siết ⇒ `VS0604` khi thiếu `cap[Dir]`.
+    let (c, _out, err) = ca(&d, &[], "f.vis");
+    assert_eq!(c, 2, "mặc định phải siết: {err}");
+    assert!(err.contains("VS0604"), "phải VS0604: {err}");
+    // `--no-strict-caps` ⇒ chạy như cũ (đọc tệp + gọi module nội bộ).
+    let (c0, out0, err0) = ca(&d, &["--no-strict-caps"], "f.vis");
+    assert_eq!(c0, 0, "stderr: {err0}");
+    assert_eq!(out0, "x\n7\n", "đọc tệp + gọi module nội bộ: {out0:?}");
     // **Đối chứng**: cùng chương trình + `--strict-caps` ⇒ siết thật (`VS0604`, exit 2, không in gì).
     let (c2, out2, err2) = ca(&d, &["--strict-caps"], "f.vis");
     assert_eq!(c2, 2, "stderr: {err2}");

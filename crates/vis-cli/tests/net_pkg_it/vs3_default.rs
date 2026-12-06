@@ -69,7 +69,7 @@ fn cli_async_chan0_va_sync_byte_identical() {
     let a = viet(&d, "a.vis", ASYNC_CHAN0);
     let s = viet(&d, "s.vis", "fn main():\n    print(1 + 2)\n");
     for vm in [false, true] {
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -104,7 +104,7 @@ fn cli_async_noi_host_fs() {
     std::fs::write(d.join("x.txt"), "hello").expect("ghi x.txt");
     let p = viet(&d, "fs.vis", ASYNC_FS);
     for vm in [false, true] {
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -195,7 +195,7 @@ fn cli_async_net_read_loopback_hai_engine() {
     let p = viet(&d, "net.vis", ASYNC_NET_READ);
     for vm in [false, true] {
         let addr = server_mot_lan(b"hello");
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -322,7 +322,7 @@ fn cli_async_net_read_timeout_loopback_hai_engine() {
                 thread::sleep(std::time::Duration::from_millis(500));
             }
         });
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -353,7 +353,7 @@ fn cli_async_net_accept_loopback_hai_engine() {
                 let _ = s.write_all(b"hi");
             }
         });
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -374,7 +374,7 @@ fn cli_async_net_write_partial_loopback_hai_engine() {
     let p = viet(&d, "netwrite.vis", ASYNC_NET_WRITE);
     for vm in [false, true] {
         let (addr, h) = server_dem(300_000);
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -397,7 +397,7 @@ fn cli_async_http_get_loopback_hai_engine() {
     let p = viet(&d, "http.vis", ASYNC_HTTP);
     for vm in [false, true] {
         let addr = server_http_mot_lan();
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -578,7 +578,7 @@ fn cli_async_http_hai_tac_vu_cung_host_hai_engine() {
     for vm in [false, true] {
         let addr = server_http_hai_lan("ok");
         let url = format!("http://{addr}/same");
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -599,7 +599,14 @@ fn cli_async_http_cache_warm_cold_vm() {
     let addr = server_http_hai_lan("ok");
     let url = format!("http://{addr}/cache");
     for lan in 0..2 {
-        let args = vec!["run", "--vm", p.to_str().unwrap(), "--", &url];
+        let args = vec![
+            "run",
+            "--no-strict-caps",
+            "--vm",
+            p.to_str().unwrap(),
+            "--",
+            &url,
+        ];
         let (c, out, err) = chay(&d, &args);
         assert_eq!(c, 0, "async http cache lần {lan}: {err}");
         assert_eq!(out, "ok\n", "async http cache lần {lan}: {out:?}");
@@ -615,7 +622,7 @@ fn cli_async_http_body_lon_hai_engine() {
     for vm in [false, true] {
         let addr = server_http_sau("x".repeat(200_000), 0);
         let url = format!("http://{addr}/big");
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -636,7 +643,7 @@ fn cli_async_http_redirect_hai_engine() {
     for vm in [false, true] {
         let (addr, h) = server_http_chuyen_huong();
         let url = format!("http://{addr}/a");
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -663,7 +670,7 @@ fn cli_async_http_head_hai_engine() {
     for vm in [false, true] {
         let addr = server_http_head();
         let url = format!("http://{addr}/x");
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -684,7 +691,7 @@ fn cli_async_http_timeout_than_hai_engine() {
     for vm in [false, true] {
         let addr = server_http_sau("muon".to_string(), 900);
         let url = format!("http://{addr}/slow");
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -716,7 +723,7 @@ fn cli_async_http_hai_tac_vu_khong_block_hai_engine() {
         let nhanh = server_http_sau("nhanh".to_string(), 0);
         let u1 = format!("http://{cham}/cham");
         let u2 = format!("http://{nhanh}/nhanh");
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -748,7 +755,7 @@ fn cli_async_http_khong_bo_qua_cap_net() {
     );
     let p = viet(&d, "http-cap.vis", &src);
     for vm in [false, true] {
-        let mut args = vec!["run"];
+        let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--vm", "--no-cache"]);
         }
@@ -766,11 +773,11 @@ fn cli_cache_warm_cold_async_vm() {
     let d = tam("cache");
     let a = viet(&d, "a.vis", ASYNC_CHAN0);
     let a = a.to_str().unwrap();
-    let (c1, o1, e1) = chay(&d, &["run", "--vm", a]);
+    let (c1, o1, e1) = chay(&d, &["run", "--no-strict-caps", "--vm", a]);
     assert_eq!((c1, o1.as_str()), (0, "Some(7)\n"), "{e1}");
-    let (c2, o2, e2) = chay(&d, &["run", "--vm", a]);
+    let (c2, o2, e2) = chay(&d, &["run", "--no-strict-caps", "--vm", a]);
     assert_eq!((c2, o2.as_str()), (0, "Some(7)\n"), "{e2}");
-    let (c3, o3, e3) = chay(&d, &["run", "--vm", "--no-cache", a]);
+    let (c3, o3, e3) = chay(&d, &["run", "--no-strict-caps", "--vm", "--no-cache", a]);
     assert_eq!((c3, o3.as_str()), (0, "Some(7)\n"), "{e3}");
     assert_eq!(o1, o2);
     assert_eq!(o1, o3);

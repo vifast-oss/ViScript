@@ -447,11 +447,11 @@ mod tests {
         goi(&reg, "a", "1.5.0", &[]);
         goi(&reg, "a", "2.0.0", &[]);
         let g = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("^1.2"))])
+            .giai(&[("a".into(), req("^1.2.0"))])
             .unwrap();
         assert_eq!(g["a"], v("1.5.0"));
         let g = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("<1.5"))])
+            .giai(&[("a".into(), req("<1.5.0"))])
             .unwrap();
         assert_eq!(g["a"], v("1.0.0"));
         let _ = fs::remove_dir_all(&d);
@@ -461,7 +461,7 @@ mod tests {
     fn caret_0x_trong_deps() {
         let d = tam("caret0");
         let reg = d.join("registry");
-        goi(&reg, "a", "1.0.0", &[("b", "^0.1")]);
+        goi(&reg, "a", "1.0.0", &[("b", "^0.1.0")]);
         goi(&reg, "b", "0.1.9", &[]);
         goi(&reg, "b", "0.2.0", &[]);
         let g = Resolver::moi(&reg)
@@ -478,13 +478,13 @@ mod tests {
     fn soft_pin_giu_ban_cu_nhung_khong_chan_nang() {
         let d = tam("soft-pin");
         let reg = d.join("registry");
-        goi(&reg, "a", "1.0.0", &[("b", "^1")]);
-        goi(&reg, "a", "1.1.0", &[("b", "^1.1")]);
+        goi(&reg, "a", "1.0.0", &[("b", "^1.0.0")]);
+        goi(&reg, "a", "1.1.0", &[("b", "^1.1.0")]);
         goi(&reg, "b", "1.0.0", &[]);
         goi(&reg, "b", "1.1.0", &[]);
         goi(&reg, "c", "1.0.0", &[]);
         goi(&reg, "c", "1.1.0", &[]);
-        let goc = [("a".into(), req("^1")), ("c".into(), req("^1"))];
+        let goc = [("a".into(), req("^1.0.0")), ("c".into(), req("^1.0.0"))];
 
         // Không ưu tiên ⇒ chọn **cao nhất** (như `pkg update` không tên).
         let g = Resolver::moi(&reg).giai(&goc).unwrap();
@@ -525,8 +525,8 @@ mod tests {
     fn phu_thuoc_bac_cau() {
         let d = tam("bac-cau");
         let reg = d.join("registry");
-        goi(&reg, "a", "1.0.0", &[("b", "^1")]);
-        goi(&reg, "b", "1.2.0", &[("c", "^2")]);
+        goi(&reg, "a", "1.0.0", &[("b", "^1.0.0")]);
+        goi(&reg, "b", "1.2.0", &[("c", "^2.0.0")]);
         goi(&reg, "c", "2.3.0", &[]);
         let g = Resolver::moi(&reg)
             .giai(&[("a".into(), req(">=0.0.0"))])
@@ -541,12 +541,12 @@ mod tests {
     fn hai_goc_dung_chung_mot_dep_chi_mot_ban() {
         let d = tam("chung");
         let reg = d.join("registry");
-        goi(&reg, "a", "1.0.0", &[("d", "^1")]);
-        goi(&reg, "b", "1.0.0", &[("d", ">=1.1")]);
+        goi(&reg, "a", "1.0.0", &[("d", "^1.0.0")]);
+        goi(&reg, "b", "1.0.0", &[("d", ">=1.1.0")]);
         goi(&reg, "d", "1.1.0", &[]);
         goi(&reg, "d", "1.9.0", &[]);
         let g = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("^1")), ("b".into(), req("^1"))])
+            .giai(&[("a".into(), req("^1.0.0")), ("b".into(), req("^1.0.0"))])
             .unwrap();
         assert_eq!(g["d"], v("1.9.0"), "cao nhất thoả **cả hai** ràng buộc");
         assert_eq!(
@@ -562,8 +562,8 @@ mod tests {
         let d = tam("and3");
         let reg = d.join("registry");
         for (ten, deps) in [
-            ("a", vec![("d", ">=1.2")]),
-            ("b", vec![("d", "<1.5")]),
+            ("a", vec![("d", ">=1.2.0")]),
+            ("b", vec![("d", "<1.5.0")]),
             ("c", vec![("d", "!=x")]),
         ] {
             if ten == "c" {
@@ -584,7 +584,7 @@ mod tests {
         goi(&reg, "d", "1.4.9", &[]);
         goi(&reg, "d", "1.5.0", &[]);
         let g = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("^1")), ("b".into(), req("^1"))])
+            .giai(&[("a".into(), req("^1.0.0")), ("b".into(), req("^1.0.0"))])
             .unwrap();
         assert_eq!(g["d"], v("1.4.9"), "AND: >=1.2 và <1.5 ⇒ 1.4.9");
         let _ = fs::remove_dir_all(&d);
@@ -599,11 +599,11 @@ mod tests {
         // a phụ thuộc b ^1 (cho phép b 1.0.0 và 2.x? Không: ^1 ⇒ <2.0.0) ⇒ dùng ràng buộc rộng hơn.
         goi(&reg, "a", "1.0.0", &[("b", ">=1.0.0")]);
         // b 2.0.0 cần c ^9 (không có) ⇒ nhánh chết; b 1.0.0 cần c ^1 ⇒ sống.
-        goi(&reg, "b", "2.0.0", &[("c", "^9")]);
-        goi(&reg, "b", "1.0.0", &[("c", "^1")]);
+        goi(&reg, "b", "2.0.0", &[("c", "^9.0.0")]);
+        goi(&reg, "b", "1.0.0", &[("c", "^1.0.0")]);
         goi(&reg, "c", "1.2.0", &[]);
         let g = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("^1"))])
+            .giai(&[("a".into(), req("^1.0.0"))])
             .unwrap();
         assert_eq!(g["b"], v("1.0.0"), "phải **quay lui** khỏi b 2.0.0");
         assert_eq!(g["c"], v("1.2.0"));
@@ -614,14 +614,14 @@ mod tests {
     fn quay_lui_hai_tang() {
         let d = tam("quay-lui-2");
         let reg = d.join("registry");
-        goi(&reg, "a", "1.0.0", &[("b", ">=1")]);
-        goi(&reg, "b", "2.0.0", &[("c", "^9")]);
-        goi(&reg, "b", "1.5.0", &[("c", ">=2"), ("d", "^1")]);
+        goi(&reg, "a", "1.0.0", &[("b", ">=1.0.0")]);
+        goi(&reg, "b", "2.0.0", &[("c", "^9.0.0")]);
+        goi(&reg, "b", "1.5.0", &[("c", ">=2.0.0"), ("d", "^1.0.0")]);
         goi(&reg, "c", "2.0.0", &[]);
         goi(&reg, "c", "1.0.0", &[]);
         goi(&reg, "d", "1.0.0", &[]);
         let g = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("^1"))])
+            .giai(&[("a".into(), req("^1.0.0"))])
             .unwrap();
         assert_eq!(g["b"], v("1.5.0"));
         assert_eq!(g["c"], v("2.0.0"));
@@ -635,16 +635,19 @@ mod tests {
     fn xung_dot_neu_chuoi_rang_buoc() {
         let d = tam("xung-dot");
         let reg = d.join("registry");
-        goi(&reg, "a", "1.0.0", &[("d", "^2")]);
-        goi(&reg, "b", "1.0.0", &[("d", "<1.5")]);
+        goi(&reg, "a", "1.0.0", &[("d", "^2.0.0")]);
+        goi(&reg, "b", "1.0.0", &[("d", "<1.5.0")]);
         goi(&reg, "d", "1.4.0", &[]);
         goi(&reg, "d", "2.0.0", &[]);
         let e = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("^1")), ("b".into(), req("^1"))])
+            .giai(&[("a".into(), req("^1.0.0")), ("b".into(), req("^1.0.0"))])
             .unwrap_err();
         assert_eq!(e.ten, "d");
         let chuoi = e.chuoi_rang_buoc();
-        assert!(chuoi.contains("^2") && chuoi.contains("<1.5"), "{chuoi}");
+        assert!(
+            chuoi.contains("^2.0.0") && chuoi.contains("<1.5.0"),
+            "{chuoi}"
+        );
         assert!(
             chuoi.contains("a@1.0.0") && chuoi.contains("b@1.0.0"),
             "phải nêu **nguồn** hai ràng buộc: {chuoi}"
@@ -661,15 +664,15 @@ mod tests {
     fn xung_dot_voi_goc() {
         let d = tam("xung-dot-goc");
         let reg = d.join("registry");
-        goi(&reg, "a", "1.0.0", &[("d", "^2")]);
+        goi(&reg, "a", "1.0.0", &[("d", "^2.0.0")]);
         goi(&reg, "d", "1.0.0", &[]);
         goi(&reg, "d", "2.0.0", &[]);
         let e = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("^1")), ("d".into(), req("<1.5"))])
+            .giai(&[("a".into(), req("^1.0.0")), ("d".into(), req("<1.5.0"))])
             .unwrap_err();
         assert_eq!(e.ten, "d");
         let chuoi = e.chuoi_rang_buoc();
-        assert!(chuoi.contains("gốc") && chuoi.contains("^2"), "{chuoi}");
+        assert!(chuoi.contains("gốc") && chuoi.contains("^2.0.0"), "{chuoi}");
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -694,11 +697,11 @@ mod tests {
         goi(&reg, "a", "1.0.0", &[]);
         goi(&reg, "a", "1.2.0", &[]);
         let e = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("^2"))])
+            .giai(&[("a".into(), req("^2.0.0"))])
             .unwrap_err();
         assert_eq!(e.ten, "a");
         assert_eq!(e.co, vec![v("1.0.0"), v("1.2.0")], "liệt kê bản **có**");
-        assert!(e.chuoi_rang_buoc().contains("^2"));
+        assert!(e.chuoi_rang_buoc().contains("^2.0.0"));
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -708,8 +711,8 @@ mod tests {
     fn tat_dinh_hai_lan_cung_byte() {
         let d = tam("tat-dinh");
         let reg = d.join("registry");
-        goi(&reg, "a", "1.0.0", &[("b", "^1"), ("c", ">=1.0")]);
-        goi(&reg, "b", "1.0.0", &[("c", "^1")]);
+        goi(&reg, "a", "1.0.0", &[("b", "^1.0.0"), ("c", ">=1.0.0")]);
+        goi(&reg, "b", "1.0.0", &[("c", "^1.0.0")]);
         goi(&reg, "b", "1.1.0", &[]);
         goi(&reg, "c", "1.0.0", &[]);
         goi(&reg, "c", "1.1.0", &[]);
@@ -755,10 +758,10 @@ mod tests {
     fn vong_phu_thuoc_xu_ly_duoc() {
         let d = tam("vong");
         let reg = d.join("registry");
-        goi(&reg, "a", "1.0.0", &[("a", "^1"), ("b", "^1")]);
-        goi(&reg, "b", "1.0.0", &[("a", "^1")]);
+        goi(&reg, "a", "1.0.0", &[("a", "^1.0.0"), ("b", "^1.0.0")]);
+        goi(&reg, "b", "1.0.0", &[("a", "^1.0.0")]);
         let g = Resolver::moi(&reg)
-            .giai(&[("a".into(), req("^1"))])
+            .giai(&[("a".into(), req("^1.0.0"))])
             .unwrap();
         assert_eq!(g.len(), 2);
         assert_eq!(g["a"], v("1.0.0"));
@@ -788,9 +791,12 @@ mod tests {
         goi(&reg, "x", "2.0.0", &[]);
         let co = Resolver::moi(&reg).cac_ban("x");
         assert_eq!(co, vec![v("1.0.0"), v("1.4.0"), v("2.0.0")]);
-        let cao = co.iter().rev().find(|x| req("^1").khop(x)).unwrap();
+        let cao = co.iter().rev().find(|x| req("^1.0.0").khop(x)).unwrap();
         assert_eq!(*cao, v("1.4.0"), "cao nhất thoả ^1");
-        assert!(co.iter().all(|x| !req("^3").khop(x)), "^3 không có bản nào");
+        assert!(
+            co.iter().all(|x| !req("^3.0.0").khop(x)),
+            "^3 không có bản nào"
+        );
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -810,7 +816,7 @@ mod tests {
             "{{\"deps\":{{}},\"entry\":\"src/main.vis\",\"files\":[{{\"path\":\"src/main.vis\",\"sha256\":\"{sha}\"}}],\"name\":\"lib\",\"version\":\"1.1.0\",\"yanked\":true}}"
         );
         fs::write(dir.join("manifest.json"), m).unwrap();
-        let goc = [("lib".into(), req("^1"))];
+        let goc = [("lib".into(), req("^1.0.0"))];
         let g = Resolver::moi(&reg).giai(&goc).unwrap();
         assert_eq!(g["lib"], v("1.0.0"));
         let _ = fs::remove_dir_all(&d);
@@ -832,7 +838,7 @@ mod tests {
         );
         fs::write(dir.join("manifest.json"), m).unwrap();
         let uu: BTreeMap<String, Version> = [("lib".to_string(), v("1.1.0"))].into_iter().collect();
-        let goc = [("lib".into(), req("^1"))];
+        let goc = [("lib".into(), req("^1.0.0"))];
         let g = Resolver::moi(&reg).voi_uu_tien(uu).giai(&goc).unwrap();
         assert_eq!(g["lib"], v("1.1.0"));
         let _ = fs::remove_dir_all(&d);

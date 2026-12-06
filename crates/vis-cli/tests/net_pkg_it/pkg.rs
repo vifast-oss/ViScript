@@ -334,8 +334,8 @@ fn use_pkg_chay_that() {
         "use pkg.http\n\nprint(http_version())\n",
     );
     for args in [
-        vec!["run", "app.vis"],
-        vec!["run", "--vm", "--no-cache", "app.vis"],
+        vec!["run", "--no-strict-caps", "app.vis"],
+        vec!["run", "--no-strict-caps", "--vm", "--no-cache", "app.vis"],
     ] {
         let (code, out, err) = vis(&d, &args);
         assert_eq!(code, 0, "{args:?} stderr: {err}");
@@ -356,7 +356,7 @@ fn pkg_bi_sua_bao_vs0707() {
     let tep = d.join(".vis/pkg/http/1.0.0/src/main.vis");
     let cu = doc(&tep);
     std::fs::write(&tep, format!("{cu}\n# sửa tay\n")).expect("sửa tệp gói");
-    let (code, out, err) = vis(&d, &["run", "app.vis"]);
+    let (code, out, err) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code, 2, "stderr: {err}");
     assert!(err.contains("VS0707"), "stderr: {err}");
     assert!(err.contains("bị sửa"), "phải nói gói bị sửa: {err}");
@@ -369,7 +369,7 @@ fn pkg_bi_sua_bao_vs0707() {
 fn pkg_chua_cai() {
     let d = tmp_dir("use-chua-cai");
     ghi(&d.join("app.vis"), "use pkg.http\n\nprint(1)\n");
-    let (code, _out, err) = vis(&d, &["run", "app.vis"]);
+    let (code, _out, err) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code, 2, "stderr: {err}");
     assert!(err.contains("chưa cài gói `http`"), "stderr: {err}");
     assert!(err.contains("vis pkg add http"), "stderr: {err}");
@@ -380,7 +380,7 @@ fn pkg_chua_cai() {
         &["pkg", "add", "util", "--registry", reg.to_str().unwrap()],
     );
     assert_eq!(c0, 0, "cài util: {e0}");
-    let (code2, _o2, err2) = vis(&d, &["run", "app.vis"]);
+    let (code2, _o2, err2) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code2, 2, "stderr: {err2}");
     assert!(err2.contains("chưa cài gói `http`"), "stderr: {err2}");
     let _ = std::fs::remove_dir_all(&d);
@@ -407,7 +407,7 @@ fn hai_goi_cung_ten_tep() {
         &d.join("app.vis"),
         "use pkg.http\nuse pkg.util\n\nprint(http_version() + util_version())\n",
     );
-    let (code, out, err) = vis(&d, &["run", "--dump-deps", "app.vis"]);
+    let (code, out, err) = vis(&d, &["run", "--no-strict-caps", "--dump-deps", "app.vis"]);
     assert_eq!(code, 0, "stderr: {err}");
     assert_eq!(out, "1101\n");
     assert!(
@@ -434,7 +434,7 @@ fn pkg_vong_lap() {
     );
     assert_eq!(code, 0, "cài a: {err}");
     ghi(&d.join("app.vis"), "use pkg.a\n\nprint(fa())\n");
-    let (code2, _out, err2) = vis(&d, &["run", "app.vis"]);
+    let (code2, _out, err2) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code2, 2, "stderr: {err2}");
     assert!(err2.contains("VS0702"), "stderr: {err2}");
     assert!(err2.contains("vòng phụ thuộc"), "stderr: {err2}");
@@ -770,7 +770,7 @@ fn update_mot_ten_nang_duoc_dep_chung() {
         "app",
         "1.0.0",
         "fn app() -> int:\n    1\n",
-        &[("util", "^0.1")],
+        &[("util", "^0.1.0")],
     );
     tao_goi(&reg, "other", "1.0.0", "fn other() -> int:\n    1\n");
     for ten in ["app", "other"] {
@@ -801,7 +801,7 @@ fn update_mot_ten_nang_duoc_dep_chung() {
         "app",
         "1.1.0",
         "fn app() -> int:\n    2\n",
-        &[("util", "^0.2")],
+        &[("util", "^0.2.0")],
     );
     tao_goi(&reg, "other", "1.1.0", "fn other() -> int:\n    2\n");
 

@@ -27,7 +27,7 @@ fn chay(tag: &str, src: &str, args: &[&str]) -> (i32, String, String) {
     )
     .expect("ghi tệp tạm");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run").arg("--no-cache");
+    c.arg("run").arg("--no-strict-caps").arg("--no-cache");
     c.args(args);
     c.arg(&p);
     let o = c.output().expect("chạy vis run");

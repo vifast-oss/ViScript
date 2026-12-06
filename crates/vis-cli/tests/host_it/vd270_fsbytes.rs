@@ -59,9 +59,14 @@ fn viet_tep(p: &Path, src: &str) {
 fn hai_duong(d: &Path, tag: &str, src: &str) -> String {
     let p = d.join(format!("{tag}.vis"));
     viet_tep(&p, src);
-    let (c1, o1, e1) = vis(&[std::ffi::OsStr::new("run"), p.as_os_str()]);
+    let (c1, o1, e1) = vis(&[
+        std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
+        p.as_os_str(),
+    ]);
     let (c2, o2, e2) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
         std::ffi::OsStr::new("--vm"),
         std::ffi::OsStr::new("--no-cache"),
         p.as_os_str(),
@@ -80,12 +85,14 @@ fn hai_duong_mock(d: &Path, tag: &str, mock: &str, src: &str) -> String {
     viet_tep(&p, src);
     let (c1, o1, e1) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
         std::ffi::OsStr::new("--fs-mock"),
         m.as_os_str(),
         p.as_os_str(),
     ]);
     let (c2, o2, e2) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
         std::ffi::OsStr::new("--vm"),
         std::ffi::OsStr::new("--no-cache"),
         std::ffi::OsStr::new("--fs-mock"),
@@ -161,7 +168,7 @@ fn write_bytes_cat_tep_dai_hon() {
     let mut outs = Vec::new();
     for (ten, vm) in [("interp", false), ("vm", true)] {
         std::fs::write(&p, [9u8; 8]).expect("tệp cũ 8 byte trước mỗi engine");
-        let mut args: Vec<&OsStr> = vec![OsStr::new("run")];
+        let mut args: Vec<&OsStr> = vec![OsStr::new("run"), OsStr::new("--no-strict-caps")];
         if vm {
             args.push(OsStr::new("--vm"));
             args.push(OsStr::new("--no-cache"));
@@ -298,7 +305,7 @@ fn sai_kieu_va_arity() {
     ];
     for (i, (src, ten, ma_loi)) in cases.iter().enumerate() {
         viet_tep(&d.join("f.vis"), src);
-        let (ma, out, err) = chay(&d, &["run", "f.vis"]);
+        let (ma, out, err) = chay(&d, &["run", "--no-strict-caps", "f.vis"]);
         assert_eq!(
             ma, 2,
             "ca {i}: phải là lỗi tĩnh exit 2: out={out:?} err={err:?}"
@@ -360,8 +367,8 @@ fn quyen_read_bytes_va_write_bytes() {
             "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match {op}:\n        Ok(v):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
         );
         viet_tep(&d.join("f.vis"), &src);
-        let r1 = chay(&d, &["run", "f.vis"]);
-        let r2 = chay(&d, &["run", "--vm", "--no-cache", "f.vis"]);
+        let r1 = chay(&d, &["run", "--strict-caps", "f.vis"]);
+        let r2 = chay(&d, &["run", "--strict-caps", "--vm", "--no-cache", "f.vis"]);
         assert_eq!(r1.0, 2, "ca {i}: interp phải exit 2: {r1:?}");
         assert_eq!(r2.0, 2, "ca {i}: vm phải exit 2: {r2:?}");
         assert_eq!(r1.1, "", "ca {i}: không được in kết quả");

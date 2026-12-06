@@ -38,7 +38,7 @@ fn list_khong_chay_va_in_ten() {
     )
     .expect("b");
     let ds = d.to_string_lossy().to_string();
-    let (code, out, err) = chay(&["test", "--list", &ds]);
+    let (code, out, err) = chay(&["test", "--no-strict-caps", "--list", &ds]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(code, 0, "stderr: {err}");
     assert_eq!(err, "", "stderr phải rỗng");
@@ -56,7 +56,7 @@ fn list_loc_theo_filter() {
     std::fs::write(d.join("a.vis"), "test fn mot():\n    assert true\n").expect("a");
     std::fs::write(d.join("b.vis"), "test fn hai():\n    assert true\n").expect("b");
     let ds = d.to_string_lossy().to_string();
-    let (code, out, err) = chay(&["test", "--list", "--filter", "mo", &ds]);
+    let (code, out, err) = chay(&["test", "--no-strict-caps", "--list", "--filter", "mo", &ds]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(code, 0, "stderr: {err}");
     assert_eq!(out.trim(), "mot", "chỉ còn mot: {out}");
@@ -68,7 +68,7 @@ fn list_json_ra_mang_ten() {
     std::fs::write(d.join("a.vis"), "test fn mot():\n    assert true\n").expect("a");
     std::fs::write(d.join("b.vis"), "test fn hai():\n    assert true\n").expect("b");
     let ds = d.to_string_lossy().to_string();
-    let (code, out, err) = chay(&["test", "--list", "--json", &ds]);
+    let (code, out, err) = chay(&["test", "--no-strict-caps", "--list", "--json", &ds]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(code, 0, "stderr: {err}");
     assert_eq!(err, "", "stderr rỗng");

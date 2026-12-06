@@ -67,6 +67,49 @@ math = "^1.2.0"
     assert!(vis_pkg::pkg::vis_toml::parse_vis_toml(bad).is_err());
 }
 
+/// **ST-409e (`ADR-013` §2.1)** — `vis.toml` nhận `edition`/`vis`, phụ thuộc dạng **bảng nội
+/// tuyến** `{ version = "…", source = "…" }` và bảng `[caps]` dạng mảng chuỗi.
+#[test]
+fn vis_toml_v20_mo_rong() {
+    let src = r#"
+[package]
+name = "demo2"
+version = "2.0.0-alpha.1"
+entry = "src/main.vis"
+edition = "2.0"
+vis = "^2.0.0"
+
+[dependencies]
+math = "^1.2.0"
+util = { version = "^0.3.0", source = "https://example.invalid/util" }
+
+[caps]
+fs = ["/tmp", "/var"]
+net = []
+"#;
+    let t = vis_pkg::pkg::vis_toml::parse_vis_toml(src).expect("parse mở rộng");
+    assert_eq!(t.edition.as_deref(), Some("2.0"));
+    assert_eq!(t.vis.as_deref(), Some("^2.0.0"));
+    assert_eq!(t.deps.get("math").map(|s| s.as_str()), Some("^1.2.0"));
+    assert_eq!(t.deps.get("util").map(|s| s.as_str()), Some("^0.3.0"));
+    assert_eq!(
+        t.dep_sources.get("util").map(|s| s.as_str()),
+        Some("https://example.invalid/util")
+    );
+    assert_eq!(
+        t.caps.get("fs").cloned().unwrap_or_default(),
+        vec!["/tmp".to_string(), "/var".to_string()]
+    );
+    assert!(t.caps.get("net").is_some_and(|v| v.is_empty()));
+    // Bảng nội tuyến thiếu `version` ⇒ từ chối (không đoán ý).
+    let thieu =
+        "[package]\nname=\"a\"\nversion=\"1.0.0\"\n[dependencies]\nx = { source = \"s\" }\n";
+    assert!(vis_pkg::pkg::vis_toml::parse_vis_toml(thieu).is_err());
+    // `caps` phải là mảng chuỗi.
+    let sai = "[package]\nname=\"a\"\nversion=\"1.0.0\"\n[caps]\nfs = \"/tmp\"\n";
+    assert!(vis_pkg::pkg::vis_toml::parse_vis_toml(sai).is_err());
+}
+
 #[test]
 fn migrate_v2_sang_v3() {
     let d = tam("migrate-v3");

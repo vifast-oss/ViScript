@@ -131,7 +131,7 @@ fn ten_list_json(json: &str) -> Vec<String> {
 }
 
 fn thu_tu_voi_seed(ds: &str, seed: &str) -> Vec<String> {
-    let (c, o, e) = vis(&["test", "--shuffle", "--seed", seed, ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--shuffle", "--seed", seed, ds]);
     assert_eq!(c, 0, "seed {seed}: {o} {e}");
     kiem_tap(&o);
     ten_tap(&o)
@@ -146,7 +146,7 @@ fn cung_seed_cung_thu_tu_va_du_ca() {
     sau_ca(&d);
     let ds = d.to_str().unwrap();
 
-    let (c0, o0, e0) = vis(&["test", ds]);
+    let (c0, o0, e0) = vis(&["test", "--no-strict-caps", ds]);
     assert_eq!(c0, 0, "{o0} {e0}");
     assert_eq!(
         o0,
@@ -160,9 +160,23 @@ fn cung_seed_cung_thu_tu_va_du_ca() {
         "không cờ phải giữ nguyên TAP cũ"
     );
 
-    let (c1, o1, e1) = vis(&["test", "--shuffle", "--seed", "12345", ds]);
+    let (c1, o1, e1) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--shuffle",
+        "--seed",
+        "12345",
+        ds,
+    ]);
     assert_eq!(c1, 0, "--shuffle không còn là cờ lạ: {o1} {e1}");
-    let (c2, o2, e2) = vis(&["test", "--shuffle", "--seed", "12345", ds]);
+    let (c2, o2, e2) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--shuffle",
+        "--seed",
+        "12345",
+        ds,
+    ]);
     assert_eq!(c2, 0, "{o2} {e2}");
     assert_eq!(o1, o2, "cùng seed + cùng tập chọn phải cùng byte");
     kiem_tap(&o1);
@@ -172,13 +186,21 @@ fn cung_seed_cung_thu_tu_va_du_ca() {
     assert_ne!(t1, tu_nhien(), "seed 12345 phải xáo trộn thứ tự cũ");
 
     // `--shuffle` thiếu `--seed` ⇒ seed mặc định 0 (tài liệu ở usage).
-    let (c3, o3, e3) = vis(&["test", "--shuffle", ds]);
+    let (c3, o3, e3) = vis(&["test", "--no-strict-caps", "--shuffle", ds]);
     assert_eq!(c3, 0, "{o3} {e3}");
-    let (c4, o4, e4) = vis(&["test", "--shuffle", "--seed", "0", ds]);
+    let (c4, o4, e4) = vis(&["test", "--no-strict-caps", "--shuffle", "--seed", "0", ds]);
     assert_eq!(c4, 0, "{o4} {e4}");
     assert_eq!(o3, o4, "`--shuffle` không seed phải bằng `--seed 0`");
 
-    let (cj, oj, ej) = vis(&["test", "--json", "--shuffle", "--seed", "12345", ds]);
+    let (cj, oj, ej) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--json",
+        "--shuffle",
+        "--seed",
+        "12345",
+        ds,
+    ]);
     assert_eq!(cj, 0, "{oj} {ej}");
     assert_eq!(ten_json(&oj), t1, "JSON phải cùng thứ tự với TAP");
     assert!(
@@ -219,7 +241,16 @@ fn filter_roi_moi_xao() {
     ghi(&d, "5.vis", "test fn khac_sau():\n    assert 6 == 6\n");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--filter", "ca_", "--shuffle", "--seed", "3", ds]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "ca_",
+        "--shuffle",
+        "--seed",
+        "3",
+        ds,
+    ]);
     assert_eq!(c, 0, "{o} {e}");
     kiem_tap(&o);
     let t = ten_tap(&o);
@@ -234,7 +265,16 @@ fn filter_roi_moi_xao() {
     );
     assert!(!o.contains("khac_"), "ca bị lọc không được chạy: {o}");
 
-    let (c2, o2, e2) = vis(&["test", "--filter", "ca_", "--shuffle", "--seed", "3", ds]);
+    let (c2, o2, e2) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "ca_",
+        "--shuffle",
+        "--seed",
+        "3",
+        ds,
+    ]);
     assert_eq!(c2, 0, "{o2} {e2}");
     assert_eq!(o, o2, "cùng seed + cùng tập lọc phải cùng byte");
 
@@ -276,7 +316,7 @@ fn list_theo_thu_tu_da_xao() {
     sau_ca(&d);
     let ds = d.to_str().unwrap();
 
-    let (c0, o0, e0) = vis(&["test", "--list", ds]);
+    let (c0, o0, e0) = vis(&["test", "--no-strict-caps", "--list", ds]);
     assert_eq!(c0, 0, "{o0} {e0}");
     assert_eq!(
         o0.lines().collect::<Vec<_>>(),
@@ -284,13 +324,30 @@ fn list_theo_thu_tu_da_xao() {
         "không cờ phải giữ thứ tự list cũ"
     );
 
-    let (c1, o1, e1) = vis(&["test", "--list", "--shuffle", "--seed", "7", ds]);
+    let (c1, o1, e1) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--list",
+        "--shuffle",
+        "--seed",
+        "7",
+        ds,
+    ]);
     assert_eq!(c1, 0, "{o1} {e1}");
     let ls: Vec<String> = o1.lines().map(str::to_string).collect();
     let chay = thu_tu_voi_seed(ds, "7");
     assert_eq!(ls, chay, "`--list` phải cùng thứ tự đã xáo với lần chạy");
 
-    let (cj, oj, ej) = vis(&["test", "--list", "--json", "--shuffle", "--seed", "7", ds]);
+    let (cj, oj, ej) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--list",
+        "--json",
+        "--shuffle",
+        "--seed",
+        "7",
+        ds,
+    ]);
     assert_eq!(cj, 0, "{oj} {ej}");
     assert_eq!(ten_list_json(&oj), chay, "`--list --json` cùng thứ tự");
 
@@ -306,7 +363,16 @@ fn repeat_van_ca_truoc_lap_sau() {
     let ds = d.to_str().unwrap();
 
     let thu_tu = thu_tu_voi_seed(ds, "99");
-    let (c, o, e) = vis(&["test", "--shuffle", "--seed", "99", "--repeat", "2", ds]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--shuffle",
+        "--seed",
+        "99",
+        "--repeat",
+        "2",
+        ds,
+    ]);
     assert_eq!(c, 0, "{o} {e}");
     let ls = kiem_tap(&o);
     assert_eq!(ls[1], "1..12", "plan = 6 ca × 2 lần: {o}");
@@ -347,11 +413,18 @@ fn seed_sai_exit_2() {
     sau_ca(&d);
     let ds = d.to_str().unwrap();
 
-    let thieu = vec!["test", "--shuffle", "--seed"];
-    let chu = vec!["test", "--shuffle", "--seed", "abc", ds];
-    let am = vec!["test", "--shuffle", "--seed", "-1", ds];
-    let thap_phan = vec!["test", "--shuffle", "--seed", "1.5", ds];
-    let tran = vec!["test", "--shuffle", "--seed", "18446744073709551616", ds];
+    let thieu = vec!["test", "--no-strict-caps", "--shuffle", "--seed"];
+    let chu = vec!["test", "--no-strict-caps", "--shuffle", "--seed", "abc", ds];
+    let am = vec!["test", "--no-strict-caps", "--shuffle", "--seed", "-1", ds];
+    let thap_phan = vec!["test", "--no-strict-caps", "--shuffle", "--seed", "1.5", ds];
+    let tran = vec![
+        "test",
+        "--no-strict-caps",
+        "--shuffle",
+        "--seed",
+        "18446744073709551616",
+        ds,
+    ];
     for args in [thieu, chu, am, thap_phan, tran] {
         let (c, _, e) = vis(&args);
         assert_eq!(c, 2, "{args:?}: {e}");
@@ -360,9 +433,9 @@ fn seed_sai_exit_2() {
 
     // `--seed` không kèm `--shuffle` ⇒ exit 2 (cả dạng `--seed N` và `--seed=N`).
     for args in [
-        vec!["test", "--seed", "5", ds],
-        vec!["test", "--seed=5", ds],
-        vec!["test", "--seed", "0", "--list", ds],
+        vec!["test", "--no-strict-caps", "--seed", "5", ds],
+        vec!["test", "--no-strict-caps", "--seed=5", ds],
+        vec!["test", "--no-strict-caps", "--seed", "0", "--list", ds],
     ] {
         let (c, _, e) = vis(&args);
         assert_eq!(c, 2, "{args:?}: {e}");
@@ -383,7 +456,7 @@ fn seed_sai_exit_2() {
     assert_eq!(om.lines().count(), 6);
 
     // `--help` và root usage nêu cờ mới.
-    let (ch, _, eh) = vis(&["test", "--help"]);
+    let (ch, _, eh) = vis(&["test", "--no-strict-caps", "--help"]);
     assert_eq!(ch, 2, "--help vẫn là lỗi dùng");
     assert!(eh.contains("--shuffle"), "usage phải nêu --shuffle: {eh}");
     assert!(eh.contains("--seed"), "usage phải nêu --seed: {eh}");

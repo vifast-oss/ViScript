@@ -56,7 +56,11 @@ fn ghi_tep(tag: &str, src: &str) -> (PathBuf, PathBuf) {
 /// `vis run --no-cache [--vm]` ⇒ `(exit, stdout, stderr)`.
 fn chay_tep(p: &Path, extra: &[&str]) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run").arg("--no-cache").args(extra).arg(p);
+    c.arg("run")
+        .arg("--no-strict-caps")
+        .arg("--no-cache")
+        .args(extra)
+        .arg(p);
     let o = c.output().expect("chạy vis run");
     (
         o.status.code().unwrap_or(-1),

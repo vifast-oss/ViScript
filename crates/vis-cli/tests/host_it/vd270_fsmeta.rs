@@ -59,9 +59,14 @@ fn viet_tep(p: &Path, src: &str) {
 fn hai_duong(d: &Path, tag: &str, src: &str) -> String {
     let p = d.join(format!("{tag}.vis"));
     viet_tep(&p, src);
-    let (c1, o1, e1) = vis(&[std::ffi::OsStr::new("run"), p.as_os_str()]);
+    let (c1, o1, e1) = vis(&[
+        std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
+        p.as_os_str(),
+    ]);
     let (c2, o2, e2) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
         std::ffi::OsStr::new("--vm"),
         std::ffi::OsStr::new("--no-cache"),
         p.as_os_str(),
@@ -80,12 +85,14 @@ fn hai_duong_mock(d: &Path, tag: &str, mock: &str, src: &str) -> String {
     viet_tep(&p, src);
     let (c1, o1, e1) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
         std::ffi::OsStr::new("--fs-mock"),
         m.as_os_str(),
         p.as_os_str(),
     ]);
     let (c2, o2, e2) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
         std::ffi::OsStr::new("--vm"),
         std::ffi::OsStr::new("--no-cache"),
         std::ffi::OsStr::new("--fs-mock"),
@@ -261,8 +268,8 @@ fn quyen_doc_trong_root_khong_can_write() {
     );
     viet_tep(&d.join("f.vis"), &src);
     for args in [
-        vec!["run", "f.vis"],
-        vec!["run", "--vm", "--no-cache", "f.vis"],
+        vec!["run", "--strict-caps", "f.vis"],
+        vec!["run", "--strict-caps", "--vm", "--no-cache", "f.vis"],
     ] {
         let r1 = chay(&d, &args);
         assert_eq!(r1.0, 0, "{args:?} phải chạy được: {r1:?}");
@@ -290,8 +297,8 @@ fn quyen_ngoai_root_bi_chan() {
             "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match {op}:\n        Ok(v):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
         );
         viet_tep(&d.join("f.vis"), &src);
-        let r1 = chay(&d, &["run", "f.vis"]);
-        let r2 = chay(&d, &["run", "--vm", "--no-cache", "f.vis"]);
+        let r1 = chay(&d, &["run", "--strict-caps", "f.vis"]);
+        let r2 = chay(&d, &["run", "--strict-caps", "--vm", "--no-cache", "f.vis"]);
         assert_eq!(r1.0, 2, "ca {i}: interp phải exit 2: {r1:?}");
         assert_eq!(r2.0, 2, "ca {i}: vm phải exit 2: {r2:?}");
         assert_eq!(r1.1, "", "ca {i}: không được in kết quả");
