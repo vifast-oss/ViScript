@@ -755,6 +755,10 @@ fn http_head_khong_theo_redirect() {
 /// riêng lẻ vẫn kịp (250 < 300) nên code cũ trả `Ok("done")` sau ~1000 ms; code đúng phải cắt ở
 /// ~1× timeout (300 ms) và báo "quá thời gian". Ngưỡng 700 ms **rất rộng** (chống flake) nhưng vẫn
 /// thấp hơn 1000 ms ⇒ phân biệt được hai hành vi. Loopback + sleep cố định, không TLS/không HTTP2.
+///
+/// **ST-408a (VD-475)**: đo thời gian **bên trong** chương trình ViScript bằng `std.time.monotonic_ms()`
+/// để loại bỏ nhiễu `CreateProcess`/spawn `vis.exe` trên Windows (350–900 ms). Trần ngoài process giữ
+/// rất rộng (15_000 ms) chỉ để chống treo thật.
 #[test]
 fn http148_timeout_mot_deadline_qua_moi_hop_redirect() {
     let _k = kho();
@@ -773,23 +777,37 @@ fn http148_timeout_mot_deadline_qua_moi_hop_redirect() {
     });
     let src = format!(
         "use std.http\n\
+         use std.time\n\
+         let t0 = time.monotonic_ms()\n\
          match http.get_timeout(\"http://{addr}/a\", 300):\n\
          \x20   Ok(s): print(s)\n\
-         \x20   Err(e): print(e)\n"
+         \x20   Err(e): print(e)\n\
+         print(time.monotonic_ms() - t0)\n"
     );
     let p = ghi(&d, "timeout-redir", &src);
     for vm in [false, true] {
         let t0 = Instant::now();
         let (code, out, err) = chay(&p, vm, true, false);
-        let dt = t0.elapsed();
+        let wall = t0.elapsed();
         assert_eq!(code, 0, "vm={vm}: stderr: {err}");
+        let mut dong = out.lines();
+        let dong1 = dong.next().unwrap_or_default();
+        let dong2 = dong.next().unwrap_or_default();
+        let dt_ms: u128 = dong2
+            .trim()
+            .parse()
+            .unwrap_or_else(|_| panic!("vm={vm}: dòng 2 phải là số ms đo nội bộ, stdout: {out:?}"));
         assert!(
-            out.contains("quá thời gian"),
+            dong1.contains("quá thời gian"),
             "vm={vm}: chain redirect phải hết giờ trong ~1× timeout, stdout: {out:?}"
         );
         assert!(
-            dt.as_millis() < 700,
-            "vm={vm}: **treo** {dt:?} — deadline phải dùng chung cho mọi hop (≤ ~700 ms; code cũ ~1000 ms)"
+            dt_ms < 700,
+            "vm={vm}: **treo** {dt_ms} ms — deadline phải dùng chung cho mọi hop (≤ ~700 ms; code cũ ~1000 ms), stdout: {out:?}"
+        );
+        assert!(
+            wall.as_millis() < 15_000,
+            "vm={vm}: treo thật ngoài process {wall:?}, stdout: {out:?}"
         );
     }
     let _ = std::fs::remove_dir_all(&d);
