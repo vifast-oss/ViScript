@@ -106,13 +106,13 @@ flowchart LR
 - **Sóng 95 (`ST-404a..d` — `DONE` 4/4, `VD-468`)**: Pha 2 archive `bin/vis-release` (liên thông `visup --from-archive`), giải nén `.tar.gz`/`.zip`, Ed25519 `visup-sig1`, HTTP/HTTPS `net-sig`, `update`/`self update`/`cache clean` + vá sạch toàn bộ 7 điểm bảo mật `S1..S7`.
 - **Sóng 96 (`ST-405a..c` — `DONE` 3/3, `VD-468`)**: Pha 3 `install.sh`/`install.ps1` + `test/visup/install_test.sh` + VS Code `resolveVisCommand` + `visup component` + `docs/VISUP.md`, `39/39` test xanh default & `net-sig` trên cả `ps` + `psvn` Windows (`gate --fast` exit `0`), `vis-targets --wasm` PASS; A0 đã đồng bộ `docs/SPEC.md` §9.11 & §12.1.
 - **Sóng 97 (`ST-406a..c` — `DONE` 3/3, `VD-470`)**: đánh bóng thực chiến (tải mạng SHA-256 `install.sh`/`install.ps1` + mock HTTP `34/34`, triệt tiêu 100% `ETXTBSY` đa luồng, `VISUP_CA_CERT` + 2 ca HTTPS TLS `rustls` thật, `visup show/list --json`, chạy thực chiến PowerShell `install.ps1` trên `psvn` Windows, `43/43` `net-sig` xanh); A0 đồng bộ `docs/SPEC.md` tái đóng băng `track/v1.4`.
-- **Sóng 98** *(chờ sau tag `v1.3.0` & `mps` rảnh)*: ghép `track/v1.4` lên `main` + Pre-Freeze 2 Pha 3-OS (kèm gia cố nhỏ `D1` `VD-470`) + **`R47`** → A0 cắt tag `v1.4.0`.
+- **Chốt tag chuỗi `1.1.0–1.4.0` (`VD-471`) & Sóng 98 Bản vá Đồng bộ `v1.4.1` (`ST-407a..d`, `VD-472` — `READY`)**: `VD-471` đã cắt & push 4 tag annotated `v1.1.0@176926ba`, `v1.2.0@0f920703`, `v1.3.0@2602cfb5`, `v1.4.0@517b2fde` và FF-merge sạch lên `main` sau khi `mps` `gate --fast` PASS 4/4. Hậu kiểm A0 (`VD-472`) giữ nguyên 4 tag không rewrite và mở **Sóng 98 (`ST-407a..d`, 2 Pha trên `main`)** khắc phục 4 khoảng hở `F1..F4`: bump phiên bản `1.1.0 → 1.4.1` (`Cargo.toml`, 2×`Cargo.lock`, VS Code, re-pin `cache::PHIEN_BAN` + `assert_ne!` `1.1.0`), khép gia cố `D1` `VD-470` ở `install.sh`/`install.ps1`, đồng bộ `CHANGELOG`/`README`/`CHEAT-SHEET`/`vscode`, dọn 3 nhánh `origin/track/v1.{2,3,4}`, staging `bin/vis-release` `1.4.1` + 3-OS lượt 1 + nộp **`R44`** & `tag-v141.md` → A0 cắt tag **`v1.4.1`** & công bố GitHub Release.
 
 ---
 
-### Chân trời 4 — `v2.0.0` / VS4: Runtime Thế hệ Mới, Đồng thời Thật & Hệ sinh thái Manifest *(Dài hạn · Major Breaking Track)*
+### Chân trời 4 — `v2.0.0` / VS4: Runtime Thế hệ Mới, Đồng thời Thật & Hệ sinh thái Manifest *(Dài hạn · Major Breaking Track · Khung ADR-012..014 sau `v1.4.1`)*
 
-**Nguyên tắc kích hoạt**: **KHÔNG** mở trong dòng `1.x`. Chỉ mở khi dòng `1.4.x` (gồm `visup` hỗ trợ cài song song `1.x` ↔ `2.0`) ổn định, có **Major ADR** được A0 + người dùng phê duyệt rõ phạm vi phá vỡ §1, và có công cụ hỗ trợ nâng cấp (`vis migrate` + hướng dẫn `MIGRATION-v1-to-v2.md`).
+**Nguyên tắc kích hoạt**: **KHÔNG** mở mã trong dòng `1.x`. Chỉ mở Pha Thiết kế (**chỉ RFC/ADR**, 0 chạm mã `1.x`) sau khi chốt tag **`v1.4.1`** (hoàn thiện cầu nối `visup` cài song song `1.4.x` ↔ `2.0.0-alpha`) và có xác nhận của A0 + chủ dự án trên 3 Major ADR nền móng: **`ADR-012`** (Runtime đồng thời M:N + GC chu trình + `chan(0)`/`#12`/`#71`/`#72`), **`ADR-013`** (`vis.toml`/MVS/`LOCK_PHIEN_BAN = 3`/`#115`/`#118`), và **`ADR-014`** (Hệ kiểu/Ngôn ngữ/Bảo mật mặc định `--strict-caps`/`#33`/`#143`/`#155`/`set[T]`/`dyn Trait`/`stream`/`Error.span` + **`vis migrate`** + `docs/MIGRATION-v1-to-v2.md`).
 
 4 trụ cột kiến trúc của **`v2.0.0` (VS4)**:
 
