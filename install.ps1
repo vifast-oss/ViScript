@@ -43,6 +43,16 @@ function Get-TargetTriple {
   throw "install.ps1: kiến trúc không hỗ trợ: $arch"
 }
 
+function Assert-SafeVersion([string]$Ver) {
+  if ([string]::IsNullOrEmpty($Ver)) { throw "install.ps1: phiên bản rỗng không hợp lệ" }
+  if ($Ver.Contains('..') -or $Ver.Contains('/') -or $Ver.Contains('\')) {
+    throw "install.ps1: phiên bản chứa ký tự cấm: $Ver"
+  }
+  if ($Ver -notmatch '^[0-9A-Za-z._-]+$') {
+    throw "install.ps1: phiên bản không hợp lệ: $Ver"
+  }
+}
+
 function Get-Sha256Hex([string]$Path) {
   return (Get-FileHash -Algorithm SHA256 -Path $Path).Hash.ToLower()
 }
@@ -124,7 +134,7 @@ try {
     New-Item -ItemType Directory -Force -Path $tmpDl | Out-Null
 
     if ($Url) {
-      $out = Join-Path $tmpDl "visup.exe"
+      $out = Join-Path $tmpDl "visup.dl.exe"
       Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $out
       if ($Sha256) {
         Assert-Sha256 $out $Sha256
@@ -158,13 +168,15 @@ try {
         $ch = Get-Content $chOut -Raw | ConvertFrom-Json
         $ver = [string]$ch.version
         if (-not $ver) { throw "install.ps1: không đọc được version từ channel-$Version.json" }
+        Assert-SafeVersion $ver
       } else {
         $ver = $Version.TrimStart('v')
+        Assert-SafeVersion $ver
       }
       $name = "visup-$ver-$target.exe"
       $binUrl = "$base/v$ver/$name"
       $sumUrl = "$base/v$ver/SHA256SUMS"
-      $out = Join-Path $tmpDl $name
+      $out = Join-Path $tmpDl "visup.dl.exe"
       $sumsOut = Join-Path $tmpDl "SHA256SUMS"
       Invoke-WebRequest -UseBasicParsing -Uri $binUrl -OutFile $out
       Invoke-WebRequest -UseBasicParsing -Uri $sumUrl -OutFile $sumsOut

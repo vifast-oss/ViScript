@@ -133,6 +133,20 @@ is_channel() {
   esac
 }
 
+validate_version() {
+  v="$1"
+  [ -n "$v" ] || { echo "install.sh: phiên bản rỗng không hợp lệ" >&2; exit 1; }
+  case "$v" in
+    *..*|*/*|*\\*) echo "install.sh: phiên bản chứa ký tự cấm: $v" >&2; exit 1 ;;
+  esac
+  # chỉ cho phép [0-9A-Za-z._-]
+  bad="$(printf '%s' "$v" | tr -d '0-9A-Za-z._-')"
+  if [ -n "$bad" ]; then
+    echo "install.sh: phiên bản chứa ký tự không hợp lệ: $v" >&2
+    exit 1
+  fi
+}
+
 parse_channel_version() {
   json_file="$1"
   # trích "version":"..." bằng sed/awk thuần POSIX, không dùng jq
@@ -168,7 +182,11 @@ if [ "$DRY_RUN" -eq 1 ]; then
 fi
 
 TMP_DL=""
+TMP_DEST=""
 cleanup_tmp() {
+  if [ -n "${TMP_DEST:-}" ] && [ -f "$TMP_DEST" ]; then
+    rm -f "$TMP_DEST"
+  fi
   if [ -n "$TMP_DL" ] && [ -d "$TMP_DL" ]; then
     rm -rf "$TMP_DL"
   fi
@@ -201,7 +219,7 @@ if [ -n "$FROM_DIR" ]; then
 else
   TMP_DL="$(mktemp -d)"
   if [ -n "$URL_DL" ]; then
-    VISUP_SRC="$TMP_DL/visup"
+    VISUP_SRC="$TMP_DL/visup.dl"
     download_file "$URL_DL" "$VISUP_SRC"
     if [ -n "$SHA256_EXPECT" ]; then
       sha256_check "$VISUP_SRC" "$SHA256_EXPECT"
@@ -225,13 +243,15 @@ else
       download_file "${base}/channel-${VERSION}.json" "$TMP_DL/channel.json"
       VER="$(parse_channel_version "$TMP_DL/channel.json")"
       [ -n "$VER" ] || { echo "install.sh: không đọc được version từ channel-${VERSION}.json" >&2; exit 1; }
+      validate_version "$VER"
     else
       VER="${VERSION#v}"
+      validate_version "$VER"
     fi
     NAME="visup-${VER}-${TARGET}"
     BIN_URL="${base}/v${VER}/${NAME}"
     SUM_URL="${base}/v${VER}/SHA256SUMS"
-    VISUP_SRC="$TMP_DL/$NAME"
+    VISUP_SRC="$TMP_DL/visup.dl"
     download_file "$BIN_URL" "$VISUP_SRC"
     download_file "$SUM_URL" "$TMP_DL/SHA256SUMS"
     WANT="$(sha256_from_sums "$TMP_DL/SHA256SUMS" "$NAME")"
@@ -250,8 +270,11 @@ else
 fi
 
 DEST="$HOME_DIR/bin/visup"
-cp "$VISUP_SRC" "$DEST"
-chmod 755 "$DEST"
+TMP_DEST="${DEST}.tmp.$$"
+cp "$VISUP_SRC" "$TMP_DEST"
+chmod 755 "$TMP_DEST"
+mv -f "$TMP_DEST" "$DEST"
+TMP_DEST=""
 
 # shim sync
 VISUP_HOME="$HOME_DIR" "$DEST" shim sync >/dev/null 2>&1 || VISUP_HOME="$HOME_DIR" "$DEST" shim sync || true

@@ -222,6 +222,60 @@ PYMOCK2
   else
     printf 'not ok - không khởi động được mock HTTP server\n'; fail=$((fail+1))
   fi
+
+    # 8a) D1: channel version ../../evil bị từ chối, không tạo file ngoài TMP_DL
+    EVIL_PORT_FILE="$TMP/mock-evil.port"
+    python3 - "$EVIL_PORT_FILE" >"$TMP/mock-evil.log" 2>&1 <<'PYMOCK3' &
+import http.server, sys
+port_file = sys.argv[1]
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+    def do_GET(self):
+        if self.path == '/channel-stable.json':
+            body = b'{"version":"../../evil","channel":"stable"}'
+            self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        self.send_response(404); self.end_headers()
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
+with open(port_file, 'w') as f:
+    f.write(str(srv.server_address[1]))
+srv.serve_forever()
+PYMOCK3
+    EVIL_MOCK_PID=$!
+    for _ in 1 2 3 4 5 6 7 8 9 10; do [ -f "$EVIL_PORT_FILE" ] && break; sleep 0.1; done
+    EVIL_PORT="$(cat "$EVIL_PORT_FILE" 2>/dev/null || true)"
+    if [ -n "$EVIL_PORT" ]; then
+      EVIL_HOME="$TMP/net-evil"
+      out="$(HOME="$TMP/fakehome-evil" sh "$INSTALL_SH" --version stable --dist-server "http://127.0.0.1:$EVIL_PORT" --home "$EVIL_HOME" --no-modify-path 2>&1)"
+      rc=$?
+      [ "$rc" -ne 0 ]; check $? "D1: channel version ../../evil bị từ chối (thật: $rc)"
+      [ ! -x "$EVIL_HOME/bin/visup" ]; check $? "D1: ../../evil không tạo <home>/bin/visup"
+      stray="$(find "$TMP/fakehome-evil" -type f 2>/dev/null | head -1 || true)"
+      [ -z "$stray" ]; check $? "D1: ../../evil không tạo file lạ trong HOME giả"
+    else
+      printf 'not ok - không khởi động được mock server evil\n'; fail=$((fail+1))
+    fi
+    kill "$EVIL_MOCK_PID" >/dev/null 2>&1 || true; wait "$EVIL_MOCK_PID" >/dev/null 2>&1 || true
+
+    # 8b) D1: --version "1.4.1/bad" bị từ chối
+    BADVER_HOME="$TMP/net-badver"
+    out="$(HOME="$TMP/fakehome-badver" sh "$INSTALL_SH" --version "1.4.1/bad" --dist-server "http://127.0.0.1:$MOCK_PORT" --home "$BADVER_HOME" --no-modify-path 2>&1)"
+    rc=$?
+    [ "$rc" -ne 0 ]; check $? "D1: --version 1.4.1/bad bị từ chối (thật: $rc)"
+    [ ! -x "$BADVER_HOME/bin/visup" ]; check $? "D1: version bad không tạo <home>/bin/visup"
+
+    # 8c) D1: cài đè nguyên tử khi <home>/bin/visup đã tồn tại, không để sót visup.tmp.*
+    RE_HOME="$TMP/net-reinstall"
+    out="$(HOME="$TMP/fakehome-re1" sh "$INSTALL_SH" --version 1.4.0 --dist-server "http://127.0.0.1:$MOCK_PORT" --home "$RE_HOME" --no-modify-path 2>&1)"
+    rc=$?
+    [ "$rc" -eq 0 ]; check $? "D1: cài lần 1 để chuẩn bị reinstall exit 0 (thật: $rc)"
+    out2="$(HOME="$TMP/fakehome-re2" sh "$INSTALL_SH" --version 1.4.0 --dist-server "http://127.0.0.1:$MOCK_PORT" --home "$RE_HOME" --no-modify-path 2>&1)"
+    rc2=$?
+    [ "$rc2" -eq 0 ]; check $? "D1: cài đè lần 2 (nguyên tử) exit 0 (thật: $rc2)"
+    [ -x "$RE_HOME/bin/visup" ]; check $? "D1: sau cài đè vẫn có <home>/bin/visup"
+    leftover="$(find "$RE_HOME/bin" -maxdepth 1 -name 'visup.tmp.*' 2>/dev/null | head -1 || true)"
+    [ -z "$leftover" ]; check $? "D1: không để sót visup.tmp.* sau cài đè"
+
   kill "$MOCK_PID" >/dev/null 2>&1 || true; wait "$MOCK_PID" >/dev/null 2>&1 || true; MOCK_PID=""
 else
   printf 'not ok - không tìm thấy visup binary để test offline\n'; fail=$((fail+1))
@@ -237,6 +291,11 @@ grep -q 'Invoke-WebRequest' "$INSTALL_PS1"; check $? "install.ps1 dùng Invoke-W
 grep -q 'Tls12' "$INSTALL_PS1"; check $? "install.ps1 bật Tls12"
 grep -q '\-Url' "$INSTALL_PS1" || grep -q '\[string\]\$Url' "$INSTALL_PS1"; check $? "install.ps1 có tham số Url"
 grep -q '\-Sha256' "$INSTALL_PS1" || grep -q '\[string\]\$Sha256' "$INSTALL_PS1"; check $? "install.ps1 có tham số Sha256"
+
+# 8d) D1 (ST-407b/VD-472): kiểm tĩnh install.ps1 có phòng thủ VER và tên tạm cố định
+grep -q 'Assert-SafeVersion' "$INSTALL_PS1"; check $? "install.ps1 có hàm Assert-SafeVersion"
+grep -q 'visup.dl.exe' "$INSTALL_PS1"; check $? "install.ps1 tải về tên tạm cố định visup.dl.exe"
+
 
 if [ "$fail" -ne 0 ]; then
   printf '# %s mục sai\n' "$fail" >&2
