@@ -98,10 +98,19 @@ fn vis_test_strict_caps_conformance_mau() {
         path
     );
     std::fs::write(&dirty, src).expect("ghi");
-    // 1. không --strict-caps ⇒ exit 0 (script hợp lệ + đọc được tệp)
-    let (c0, _o0, e0) = chay(&["test", dirty.to_str().unwrap()]);
-    assert_eq!(c0, 0, "stderr: {e0}");
-    // 2. --strict-caps ⇒ exit != 0 và output chứa "quyền"/"cap[Dir]"/"VS0604"
+    // 1. (ST-409b / VD-475, ADR-014 #33, v2.0.0-alpha.1) mặc định strict-caps BẬT toàn cục
+    //    ⇒ `vis test` không --cap cũng bị từ chối quyền.
+    let (c0, o0, e0) = chay(&["test", dirty.to_str().unwrap()]);
+    assert_ne!(c0, 0, "mặc định phải strict: stderr: {e0}");
+    let hop0 = format!("{o0}{e0}");
+    assert!(
+        hop0.contains("quyền") || hop0.contains("cap[Dir]") || hop0.contains("VS0604"),
+        "output: {hop0}"
+    );
+    // 2. --no-strict-caps là cờ thoát hiểm alpha ⇒ chạy được (đọc file thật).
+    let (c1, _o1, e1) = chay(&["test", "--no-strict-caps", dirty.to_str().unwrap()]);
+    assert_eq!(c1, 0, "no-strict-caps phải thoát hiểm: stderr: {e1}");
+    // 3. --strict-caps tường minh ⇒ cũng bị từ chối như mặc định.
     let (c2, o2, e2) = chay(&["test", "--strict-caps", dirty.to_str().unwrap()]);
     assert_ne!(c2, 0, "stderr: {e2}");
     let hop = format!("{o2}{e2}");

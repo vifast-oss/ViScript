@@ -153,9 +153,10 @@ pub(crate) fn in_sandbox_check(
 ) -> ExitCode {
     let (dong_landlock, ma) = probe_landlock();
     println!("{dong_landlock}");
+    // ST-409b (VD-475, ADR-014 #33): strict-caps mặc định toàn cục trên v2.0.
     println!(
         "cưỡng chế runtime: {}",
-        if caps.is_empty() && !strict_caps {
+        if no_strict_caps && !strict_caps {
             "tắt"
         } else {
             "bật"

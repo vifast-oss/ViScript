@@ -65,6 +65,8 @@ pub(super) fn chay(
     c.arg("run").arg("--tap");
     if strict {
         c.arg("--strict-caps");
+    } else {
+        c.arg("--no-strict-caps");
     }
     if vm {
         c.arg("--vm").arg("--no-cache");

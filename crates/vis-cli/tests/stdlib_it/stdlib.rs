@@ -248,17 +248,23 @@ fn sai_so_doi_so_bi_tyck_bat() {
     assert!(k.err.contains("VS0401"), "stderr: {}", k.err);
 }
 
-/// Không `use` ⇒ **không** gọi được `str.upper` (không rò rỉ phạm vi): tệp đơn lẻ theo VD-45
-/// (`Permissive`) ⇒ `VS0501` lúc chạy, **không** im lặng chạy đúng.
+/// Không `use` ⇒ **không** gọi được `str.upper` (không rò rỉ phạm vi).
+/// **ST-409b (VD-475, ADR-014 #143, v2.0.0-alpha.1)**: `NamePolicy::Strict` bật đồng nhất cho
+/// mọi tệp nguồn (kể cả tệp đơn). Tên tự do `str` không còn lọt xuống runtime `VS0501`; bị bắt
+/// tĩnh `VS0301` ngay ở pha check/biên dịch (exit 2).
 #[test]
 fn khong_use_thi_khong_goi_duoc_std() {
     let tmp = std::env::temp_dir().join(format!("vis-std-nouse-{}.vis", std::process::id()));
     std::fs::write(&tmp, "print(str.upper(\"a\"))\n").expect("ghi");
     let k = chay(&["run", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
-    // **R9 (VD-178, C1)**: lỗi chạy có mã ⇒ exit **101** (trước: 1).
-    assert_eq!(k.code, 101, "stderr: {}", k.err);
-    assert!(k.err.contains("VS0501"), "stderr: {}", k.err);
+    assert_eq!(k.code, 2, "stderr: {}", k.err);
+    assert!(k.err.contains("VS0301"), "stderr: {}", k.err);
+    assert!(
+        !k.err.contains("VS0501"),
+        "không còn rơi runtime: {}",
+        k.err
+    );
 }
 
 /// `str.repeat` với số lần **âm** ⇒ `VS0501` (ngữ nghĩa kiểm lúc chạy).

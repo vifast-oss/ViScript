@@ -322,6 +322,68 @@ impl Instr {
         }
     }
 
+    /// Tên thẻ (khớp `TEN_THE[tag()]`) — match **toàn diện, không wildcard** (ST-409b/#113, ADR-014).
+    /// Thêm biến thể `Instr` mà quên cập nhật sẽ lỗi biên dịch ngay tại đây.
+    pub fn ten_the(self) -> &'static str {
+        match self {
+            Instr::Const(_) => "Const",
+            Instr::LoadLocal(_) => "LoadLocal",
+            Instr::StoreLocal(_) => "StoreLocal",
+            Instr::Assign(_) => "Assign",
+            Instr::LoadCaptured(_) => "LoadCaptured",
+            Instr::Pop => "Pop",
+            Instr::Bin(_) => "Bin",
+            Instr::Un(_) => "Un",
+            Instr::Call(..) => "Call",
+            Instr::CallBuiltin(..) => "CallBuiltin",
+            Instr::CallMethod(..) => "CallMethod",
+            Instr::Jump(_) => "Jump",
+            Instr::JumpIfFalse(_) => "JumpIfFalse",
+            Instr::JumpIfNotTrue(_) => "JumpIfNotTrue",
+            Instr::JumpIfNone(_) => "JumpIfNone",
+            Instr::JumpIfSome(_) => "JumpIfSome",
+            Instr::Return => "Return",
+            Instr::Halt => "Halt",
+            Instr::MakeList(_) => "MakeList",
+            Instr::MakeSet(_) => "MakeSet",
+            Instr::MakeTuple(_) => "MakeTuple",
+            Instr::MakeMap(_) => "MakeMap",
+            Instr::MakeRecord(..) => "MakeRecord",
+            Instr::MakeEnum(..) => "MakeEnum",
+            Instr::MakeSome => "MakeSome",
+            Instr::MakeNone => "MakeNone",
+            Instr::MakeOk => "MakeOk",
+            Instr::MakeErr => "MakeErr",
+            Instr::MakeClosure(..) => "MakeClosure",
+            Instr::Field(_) => "Field",
+            Instr::Index => "Index",
+            Instr::IndexOpt => "IndexOpt",
+            Instr::Set => "Set",
+            Instr::With(_) => "With",
+            Instr::Interp(_) => "Interp",
+            Instr::Format(_) => "Format",
+            Instr::IterInit => "IterInit",
+            Instr::IterNext(_) => "IterNext",
+            Instr::TestLit(_) => "TestLit",
+            Instr::TestCtor(..) => "TestCtor",
+            Instr::TestTuple(_) => "TestTuple",
+            Instr::TestList(_) => "TestList",
+            Instr::TestRecord(..) => "TestRecord",
+            Instr::TestRange(..) => "TestRange",
+            Instr::BindLocal(_) => "BindLocal",
+            Instr::Try => "Try",
+            Instr::Dup => "Dup",
+            Instr::Unwrap(_) => "Unwrap",
+            Instr::CallValue(_) => "CallValue",
+            Instr::UnwrapOpt => "UnwrapOpt",
+            Instr::IsUnit => "IsUnit",
+            Instr::BoolOr => "BoolOr",
+            Instr::BoolAnd => "BoolAnd",
+            Instr::Swap => "Swap",
+            Instr::PushUnit => "PushUnit",
+        }
+    }
+
     /// Số byte toán hạng (không kể tag) — dùng để `decode` kiểm độ dài tường minh.
     pub fn operand_len(self) -> usize {
         match self {
@@ -443,6 +505,7 @@ pub const TEN_THE: [&str; 55] = [
 
 /// Số thẻ hiện có (`TEN_THE.len()`).
 pub const SO_THE: u8 = TEN_THE.len() as u8;
+const _: () = assert!(TEN_THE.len() == 55);
 
 /// Tên thẻ `t`; ngoài phạm vi ⇒ `None` (không panic).
 pub fn ten_the(t: u8) -> Option<&'static str> {
@@ -478,6 +541,85 @@ pub fn bang_the_hash_voi(the: &[&str]) -> [u8; HASH_LEN] {
 /// [`bang_the_hash_voi`] cho bảng thẻ **thật**.
 pub fn bang_the_hash() -> [u8; HASH_LEN] {
     bang_the_hash_voi(&TEN_THE)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// ST-409b (VD-475, ADR-014, #113): `Instr::ten_the()` khớp 1-1 với `TEN_THE[tag()]`,
+    /// và match là toàn diện (compile-time) + assert độ dài khoá cứng.
+    #[test]
+    fn ten_the_khop_1_1_voi_tag() {
+        let mau: Vec<Instr> = vec![
+            Instr::Const(0),
+            Instr::LoadLocal(0),
+            Instr::StoreLocal(0),
+            Instr::Assign(0),
+            Instr::LoadCaptured(0),
+            Instr::Pop,
+            Instr::Bin(vis_hir::BinOp::Add),
+            Instr::Un(vis_hir::UnOp::Neg),
+            Instr::Call(0, 0),
+            Instr::CallBuiltin(0, 0),
+            Instr::CallMethod(0, 0),
+            Instr::Jump(0),
+            Instr::JumpIfFalse(0),
+            Instr::JumpIfNotTrue(0),
+            Instr::JumpIfNone(0),
+            Instr::JumpIfSome(0),
+            Instr::Return,
+            Instr::Halt,
+            Instr::MakeList(0),
+            Instr::MakeSet(0),
+            Instr::MakeTuple(0),
+            Instr::MakeMap(0),
+            Instr::MakeRecord(0, 0),
+            Instr::MakeEnum(0, 0),
+            Instr::MakeSome,
+            Instr::MakeNone,
+            Instr::MakeOk,
+            Instr::MakeErr,
+            Instr::MakeClosure(0, 0),
+            Instr::Field(0),
+            Instr::Index,
+            Instr::IndexOpt,
+            Instr::Set,
+            Instr::With(0),
+            Instr::Interp(0),
+            Instr::Format(0),
+            Instr::IterInit,
+            Instr::IterNext(0),
+            Instr::TestLit(0),
+            Instr::TestCtor(0, 0),
+            Instr::TestTuple(0),
+            Instr::TestList(0),
+            Instr::TestRecord(0, 0, 0),
+            Instr::TestRange(0, 0, 0),
+            Instr::BindLocal(0),
+            Instr::Try,
+            Instr::Dup,
+            Instr::Unwrap(0),
+            Instr::CallValue(0),
+            Instr::UnwrapOpt,
+            Instr::IsUnit,
+            Instr::BoolOr,
+            Instr::BoolAnd,
+            Instr::Swap,
+            Instr::PushUnit,
+        ];
+        assert_eq!(mau.len(), TEN_THE.len());
+        for ins in &mau {
+            let tag = ins.tag() as usize;
+            assert_eq!(ins.ten_the(), TEN_THE[tag], "tag {tag}");
+        }
+        // mỗi tag có đúng 1 tên (không trùng)
+        let mut thay = vec![false; TEN_THE.len()];
+        for ins in &mau {
+            thay[ins.tag() as usize] = true;
+        }
+        assert!(thay.iter().all(|&x| x), "mọi tag phải có mẫu");
+    }
 }
 
 /// Tag **ổn định** cho `BinOp` (một nguồn ngữ nghĩa: enum của `vis-types`) — **hàm tự do** vì
