@@ -4,8 +4,9 @@
 > **Đây là tài liệu HỌC, không phải nguồn sự thật của dự án.**
 > Sinh ngày **2026-11-16** (repo ViFastOs), **chép sang repo ViScript ngày 2026-11-17** (ST-178); cập nhật
 > **2026-11-21** (VD-270: CLI/LSP/`std.*` mới, API-STD cập nhật), **2026-11-29** (Sóng 69 / `VD-423`:
-> `int()`/`float()`, pattern enum tiền tố `Shape.Circle(r)`, completion LSP sau `.`), và **2026-12-01**
-> (`v1.1.0` / `ST-394b`: `cmd --help`/`-h`, `#31` `vis.lock` parent-walk, `#119` `GoiKhoa.deps`). Các ô ✔ cũ giữ nguyên từ lần kiểm chứng
+> `int()`/`float()`, pattern enum tiền tố `Shape.Circle(r)`, completion LSP sau `.`), **2026-12-01**
+> (`v1.1.0` / `ST-394b`: `cmd --help`/`-h`, `#31` `vis.lock` parent-walk, `#119` `GoiKhoa.deps`), và **2026-12-06**
+> (`v1.4.1` / `ST-407c`: `std.time` UTC + `std.crypto` SHA-256/HMAC/`random_bytes`/`secure_eq` [`ADR-008`], `vis fmt --normalize-space` & `vis doc` [`ADR-009`], `vis check --v2-compat` [`ADR-010`], `visup`/`vis dist` [`ADR-011`]). Các ô ✔ cũ giữ nguyên từ lần kiểm chứng
 > `target/debug/vis` @ `f4005aed` (111 lượt chạy snippet); mục thêm sau được khoá bởi test Rust tương ứng.
 > Nguồn sự thật của ngôn ngữ: code + `test/sem/**`,
 > [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
@@ -29,9 +30,12 @@ vis run x.vis                    # chạy (không cần build)
 vis run --stdin --time < x.vis   # script từ stdin + thời gian chạy (stderr)
 vis check x.vis                  # kiểm kiểu + cú pháp, in mã lỗi VSxxxx
 vis check --stdin --json < x.vis
+vis check --v2-compat x.vis      # lint tương thích additive 1.x (không đổi exit)
 vis fmt x.vis                    # in bản đã định dạng, luôn 4 dấu cách
+vis fmt --normalize-space x.vis  # opt-in: chuẩn hoá khoảng trắng/trailing/EOF (idempotent)
 vis fmt --check --stat x.vis     # CI: <N> tệp, <M> cần sửa, <K> lỗi
 vis fmt --stdin --mode command < x.vish
+vis doc x.vis                    # sinh Markdown API (/// doc-comment, doctest ```vis)
 vis test --filter cong --fail-fast x.vis
 vis test --repeat 3 --shuffle --seed 7 x.vis
 vis test --shard 1/4 x.vis      # CI: chạy phần 1 của 4 (rời nhau, hợp = đủ)
@@ -40,6 +44,7 @@ vis explain --list --json        # toàn bộ sổ mã, máy đọc
 vis pkg add "vifast.org/vis/json@v1.2.3"   # gói + vis.lock (mô hình phi tập trung, VD-180)
 vis pkg gc --dry-run             # dọn blob/bản cũ không còn trong vis.lock (không đụng bản đang dùng)
 vis pkg migrate                  # lock định dạng cũ → 2 (ghim đúng bản đang có)
+visup install stable             # cài/cập nhật toolchain qua visup (ADR-011)
 ```
 
 **Mã thoát** (C1 của VD-178 — áp cho **mọi** chương trình):

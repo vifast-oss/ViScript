@@ -27,6 +27,19 @@ Xin chào, ViScript!
 
 > Lần chạy đầu sẽ tự biên dịch (vài phút). Cần cài Rust **≥ 1.100.0** (repo ghim 1.100.0 qua `rust-toolchain.toml`) — xem [rustup.rs](https://rustup.rs). `./vis-dev` sẽ tự chọn cargo phù hợp (PATH hoặc `~/.cargo/bin`) và báo rõ lựa chọn.
 
+### Cài nhanh bằng `visup`
+
+Nếu bạn chỉ muốn cài bản phát hành (không build từ mã nguồn), dùng bộ cài 1 dòng (tải `visup`, kiểm SHA-256, rồi tự cài toolchain):
+
+```sh
+# Linux / macOS
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v1.4.1/install.sh | sh
+# Windows PowerShell
+irm https://github.com/vifast-oss/ViScript/releases/download/v1.4.1/install.ps1 | iex
+```
+
+Xem chi tiết lệnh/kênh/xác minh ở [`docs/VISUP.md`](docs/VISUP.md).
+
 ## Vì sao học ViScript?
 
 | Điểm | Nghĩa là gì |
@@ -654,7 +667,7 @@ Danh sách đầy đủ 24 quy tắc công thái học: [`agent/archive/journal-
 ## Cấu trúc repo
 
 ```text
-crates/    23 crate Rust: lõi/HIR/HTTP/runtime, kiểu, interp/VM, CLI, host native, gói, loader, LSP…
+crates/    24 crate Rust: lõi/HIR/HTTP/runtime, kiểu, interp/VM, CLI, host native, gói, loader, LSP, cài đặt…
 bin/       công cụ shell: vis, vis-dev, vis-remote, vis-linux, vis-soak, vis-targets, vis-diff,
            vis-gate-{macos,windows}, vis-wasm-{sem,suite}, vis-lock…
 test/      bộ kiểm: ví dụ chạy được, fixture, báo cáo
@@ -665,9 +678,9 @@ resources/ tài nguyên thương hiệu: icon ViScript + ViShell (brand/)
 infra/     hạ tầng: host Linux/Windows, sync, setup, runbooks
 ```
 
-> Toàn bộ crate đã merge vào `main` (**23 crate** workspace, `1.1.0`), gồm `vish-edit`,
+> Toàn bộ crate đã merge vào `main` (**24 crate** workspace, `1.4.1`), gồm `vish-edit`,
 > `vish-term`, `vis-plugin-abi`, `vis-plugin-host`, `vis-plugin-macros`, `vis-core`, `vis-hir`,
-> `vis-http`, `vis-runtime`, `vis-conformance` và `vis-host-linux`. Chỉ `vis-host-wasm` là
+> `vis-http`, `vis-runtime`, `vis-conformance`, `vis-host-linux` và `vis-up` (`visup`). Chỉ `vis-host-wasm` là
 > workspace riêng (target `wasm32-wasip1`).
 
 ## Góp ý / phát triển
