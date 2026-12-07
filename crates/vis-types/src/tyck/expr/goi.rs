@@ -243,6 +243,53 @@ impl<'a> Checker<'a> {
                     _ => return None,
                 }
             }
+            Type::Set(inner) => {
+                let e = (**inner).clone();
+                match name {
+                    "len" => {
+                        self.arity(args, 0, name, span);
+                        Type::Int
+                    }
+                    "is_empty" => {
+                        self.arity(args, 0, name, span);
+                        Type::Bool
+                    }
+                    "has" => {
+                        self.arity(args, 1, name, span);
+                        self.arg_ty(&arg_tys, 0, &e, name, args, span);
+                        Type::Bool
+                    }
+                    "add" | "remove" => {
+                        self.arity(args, 1, name, span);
+                        self.arg_ty(&arg_tys, 0, &e, name, args, span);
+                        Type::Set(Box::new(e))
+                    }
+                    "to_list" => {
+                        self.arity(args, 0, name, span);
+                        Type::List(Box::new(e))
+                    }
+                    "union" | "intersect" | "diff" => {
+                        self.arity(args, 1, name, span);
+                        self.arg_ty(
+                            &arg_tys,
+                            0,
+                            &Type::Set(Box::new(e.clone())),
+                            name,
+                            args,
+                            span,
+                        );
+                        Type::Set(Box::new(e))
+                    }
+                    _ => {
+                        self.diag(
+                            MISMATCH,
+                            format!("`set` không có phương thức `{name}`"),
+                            span,
+                        );
+                        Type::Error
+                    }
+                }
+            }
             Type::List(_) => {
                 let e = elem(recv);
                 match name {

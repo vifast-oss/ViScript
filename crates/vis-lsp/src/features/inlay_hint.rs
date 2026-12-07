@@ -213,9 +213,13 @@ impl<'a> Suy<'a> {
                 self.tbl.field(id, name).map(|f| f.ty.clone())
             }
             HExpr::Index { base, .. } => self.kieu(base).and_then(|t| phan_tu(&t)),
-            HExpr::List { items, elem, .. } | HExpr::Set { items, elem, .. } => {
+            HExpr::List { items, elem, .. } => {
                 let e = self.kieu_danh_sach(items, elem)?;
                 Some(Type::List(Box::new(e)))
+            }
+            HExpr::Set { items, elem, .. } => {
+                let e = self.kieu_danh_sach(items, elem)?;
+                Some(Type::Set(Box::new(e)))
             }
             HExpr::Map {
                 entries,

@@ -348,7 +348,12 @@ impl<'a> Checker<'a> {
                 } else if let Some(t) = tys.first() {
                     let ok = matches!(
                         t,
-                        Type::Str | Type::List(_) | Type::Map(..) | Type::Bytes | Type::Error
+                        Type::Str
+                            | Type::List(_)
+                            | Type::Set(_)
+                            | Type::Map(..)
+                            | Type::Bytes
+                            | Type::Error
                     );
                     if !ok {
                         let t = t.clone();

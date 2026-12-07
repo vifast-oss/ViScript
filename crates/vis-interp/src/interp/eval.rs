@@ -230,14 +230,11 @@ impl<'a> Interp<'a> {
                 Ok(Value::list(vs))
             }
             HExpr::Set { items, .. } => {
-                let mut vs: Vec<Value> = Vec::new();
+                let mut vs = Vec::with_capacity(items.len());
                 for it in items {
-                    let v = self.eval(it)?;
-                    if !vs.iter().any(|x| x.eq_value(&v)) {
-                        vs.push(v);
-                    }
+                    vs.push(self.eval(it)?);
                 }
-                Ok(Value::list(vs))
+                Ok(Value::set(vs))
             }
             HExpr::Map { entries, .. } => {
                 // **ST-239 (VD-242 §3.4, ca 170)**: runtime last-wins — mỗi khoá một entry,

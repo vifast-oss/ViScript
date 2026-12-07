@@ -85,7 +85,7 @@ pub(crate) fn infer_ty(
         // là `Some(…)`/`None`/lời gọi) — suy từ **phần tử đầu tiên biết kiểu**.
         // **VD-264**: cả khi kiểu phần tử đã có nhưng còn `Error` bên trong
         // (`[(Some(1), 2)]` ⇒ `tuple[Error, int]`), dùng kiểu suy được nếu **ít lỗi hơn**.
-        HExpr::List { items, elem, .. } | HExpr::Set { items, elem, .. } => {
+        HExpr::List { items, elem, .. } => {
             let mut el = elem.clone();
             if let Some(t) = items
                 .iter()
@@ -94,6 +94,16 @@ pub(crate) fn infer_ty(
                 chon_kieu(&mut el, t);
             }
             Some(Type::List(Box::new(el)))
+        }
+        HExpr::Set { items, elem, .. } => {
+            let mut el = elem.clone();
+            if let Some(t) = items
+                .iter()
+                .find_map(|i| infer_ty(i, sym, types, fn_rets, mret))
+            {
+                chon_kieu(&mut el, t);
+            }
+            Some(Type::Set(Box::new(el)))
         }
         HExpr::Map {
             entries,

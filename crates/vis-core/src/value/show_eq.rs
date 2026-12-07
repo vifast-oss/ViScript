@@ -28,6 +28,10 @@ impl Value {
                 let body: Vec<String> = xs.iter().map(Value::show).collect();
                 format!("[{}]", body.join(", "))
             }
+            Value::Set(xs) => {
+                let body: Vec<String> = xs.iter().map(Value::show).collect();
+                format!("set{{{}}}", body.join(", "))
+            }
             Value::Map(kv) => {
                 let body: Vec<String> = kv
                     .iter()
@@ -112,6 +116,12 @@ impl Value {
             (Value::Unit, Value::Unit) => true,
             (Value::List(a), Value::List(b)) => {
                 a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| x.eq_value(y))
+            }
+            (Value::Set(a), Value::Set(b)) => {
+                if a.len() != b.len() {
+                    return false;
+                }
+                a.iter().all(|x| b.iter().any(|y| x.eq_value(y)))
             }
             (Value::Map(a), Value::Map(b)) => {
                 // **ST-239 (VD-242 §3.4)**: so **ánh xạ khoá → giá trị**, không phụ thuộc entry

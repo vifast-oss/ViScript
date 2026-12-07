@@ -40,6 +40,8 @@ pub enum Type {
     Path,
     Char,
     List(Box<Type>),
+    /// **ST-410c (ADR-014 Pha 2B)**: `set[T]` — tập hợp có thứ tự chèn, không trùng.
+    Set(Box<Type>),
     Map(Box<Type>, Box<Type>),
     Record(RecId),
     Enum(EnumId),
@@ -113,6 +115,7 @@ impl Type {
             Type::Path => "path".into(),
             Type::Char => "char".into(),
             Type::List(t) => format!("list[{}]", t.name()),
+            Type::Set(t) => format!("set[{}]", t.name()),
             Type::Map(k, v) => format!("map[{}, {}]", k.name(), v.name()),
             Type::Record(id) => format!("record#{}", id.0),
             Type::Enum(id) => format!("enum#{}", id.0),

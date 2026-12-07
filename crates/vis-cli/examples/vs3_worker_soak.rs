@@ -43,7 +43,7 @@ fn shared_list10k() -> SendValue {
 fn shared_len(v: &SendValue) -> usize {
     match v {
         SendValue::Map(kv) => kv.len(),
-        SendValue::List(xs) => xs.len(),
+        SendValue::List(xs) | SendValue::Set(xs) => xs.len(),
         _ => 0,
     }
 }
@@ -63,7 +63,7 @@ fn assert_shared_payload(v: &SendValue, round: usize, tag: &str) {
                 "vòng {round}/{tag}: map[999] đổi"
             );
         }
-        SendValue::List(xs) => {
+        SendValue::List(xs) | SendValue::Set(xs) => {
             assert_eq!(
                 xs.len(),
                 10_000,

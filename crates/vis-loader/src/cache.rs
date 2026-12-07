@@ -62,9 +62,12 @@ use std::path::PathBuf;
 // hậu VD-471 (v1.2.0 thêm #114 source_hash, v1.3.0 tăng API-STD 167→176) ⇒ cache mang nhãn 1.1.0 phải vô hiệu.
 // **SỬA KÈM LÝ DO (v2.0.0-alpha.1, 2026-12-06, ST-409a / VD-475)**: mở nhánh `track/v2.0` (VS4) ⇒
 // cache mang nhãn 1.4.1 phải vô hiệu (đường phá vỡ hợp đồng 2.0).
+// **SỬA KÈM LÝ DO (v2.0.0-alpha.1, 2026-12-07, ST-410c / VD-477)**: `set[T]` tách biệt (Value::Set)
+// + 8 phương thức + to_list; `VERSION` VBC1 vẫn 2 / INSTRUMENTED_VERSION 3 ⇒ vô hiệu cache cũ
+// bằng nhãn PHIEN_BAN.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29+v100-rc1-2026-11-30+v100-ga-2026-11-30+v110-2026-12-01+v141-2026-12-06+v200-alpha1-2026-12-06"
+    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29+v100-rc1-2026-11-30+v100-ga-2026-11-30+v110-2026-12-01+v141-2026-12-06+v200-alpha1-2026-12-06+v200-alpha1-set-2026-12-07"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -335,8 +338,15 @@ mod tests {
         // ⇒ ghim lại khoá mới; khoá 1.1.0 phải tự vô hiệu.
         // **ST-409a (VD-475 / Sóng 100, 2026-12-06)**: bump 1.4.1 → 2.0.0-alpha.1 + nhãn
         // `v200-alpha1-2026-12-06` ⇒ ghim lại khoá mới; khoá 1.4.1 phải tự vô hiệu.
-        assert_eq!(
+        // **ST-410c (VD-477 / Sóng 101, 2026-12-07)**: `set[T]` tách biệt (Value::Set) + 8
+        // phương thức; `VERSION` VBC1 giữ 2 / INSTRUMENTED_VERSION 3 ⇒ vô hiệu cache bằng
+        // nhãn PHIEN_BAN `+v200-alpha1-set-2026-12-07`.
+        assert_ne!(
             k, "ca0787af87355bb2385b87ee729272a827280e3ec65ec181916bd864684ca19a",
+            "khoá cache ST-410c phải khác khoá 2.0.0-alpha.1 Sóng 100 (ca0787af...)"
+        );
+        assert_eq!(
+            k, "432b8d7694c26ed168c964a372dcc487d135f192891f2ce32632fca7e0997457",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         // **ST-394a**: khoá của bản 1.1.0-dev (trước bump GA) phải KHÔNG còn trùng.

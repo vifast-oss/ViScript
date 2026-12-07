@@ -96,7 +96,7 @@ fn payload_bytes(v: &SendValue) -> usize {
         | SendValue::Char(_) => 8,
         SendValue::Str(s) | SendValue::Path(s) => s.len(),
         SendValue::Bytes(b) => b.len(),
-        SendValue::List(xs) => {
+        SendValue::List(xs) | SendValue::Set(xs) => {
             xs.len() * std::mem::size_of::<SendValue>()
                 + xs.iter().map(payload_bytes).sum::<usize>()
         }

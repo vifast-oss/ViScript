@@ -15,7 +15,7 @@ impl<'a> Lowerer<'a> {
             | HExpr::Match { ty, .. }
             | HExpr::EnumLit { ty, .. } => ty.clone(),
             HExpr::List { elem, .. } => Type::List(Box::new(elem.clone())),
-            HExpr::Set { elem, .. } => Type::List(Box::new(elem.clone())),
+            HExpr::Set { elem, .. } => Type::Set(Box::new(elem.clone())),
             HExpr::Map { key, value, .. } => {
                 Type::Map(Box::new(key.clone()), Box::new(value.clone()))
             }

@@ -373,6 +373,7 @@ impl<'a> Checker<'a> {
                 Type::Opt(Box::new(t))
             }
             Type::List(t) => Type::List(Box::new(self.resolve_ann(t, span))),
+            Type::Set(t) => Type::Set(Box::new(self.resolve_ann(t, span))),
             Type::Map(k, v) => Type::Map(
                 Box::new(self.resolve_ann(k, span)),
                 Box::new(self.resolve_ann(v, span)),
@@ -423,6 +424,7 @@ impl<'a> Checker<'a> {
         }
         match (name, resolved.len()) {
             ("list", 1) => return Type::List(Box::new(resolved[0].clone())),
+            ("set", 1) => return Type::Set(Box::new(resolved[0].clone())),
             ("map", 2) => {
                 return Type::Map(Box::new(resolved[0].clone()), Box::new(resolved[1].clone()))
             }

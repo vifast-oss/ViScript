@@ -71,13 +71,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
         Work::BuildSet { n } => {
             let mut vs = pop_n(frame, n)?;
             vs.reverse();
-            let mut out: Vec<Value> = Vec::new();
-            for v in vs {
-                if !out.iter().any(|x| x.eq_value(&v)) {
-                    out.push(v);
-                }
-            }
-            frame.push_val(Value::list(out));
+            frame.push_val(Value::set(vs));
             Ok(())
         }
         Work::BuildTuple { n } => {

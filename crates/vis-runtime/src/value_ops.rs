@@ -40,6 +40,7 @@ pub fn ptr_rc(v: &Value) -> Option<*const ()> {
     match v {
         Value::Map(m) => Some(Rc::as_ptr(m) as *const ()),
         Value::List(l) => Some(Rc::as_ptr(l) as *const ()),
+        Value::Set(s) => Some(Rc::as_ptr(s) as *const ()),
         Value::Record(r) => Some(Rc::as_ptr(r) as *const ()),
         _ => None,
     }

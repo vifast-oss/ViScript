@@ -50,7 +50,9 @@ fn map_bytes(v: &SendValue) -> (usize, usize) {
             kv.len(),
             kv.len() * std::mem::size_of::<(SendValue, SendValue)>(),
         ),
-        SendValue::List(xs) => (xs.len(), xs.len() * std::mem::size_of::<SendValue>()),
+        SendValue::List(xs) | SendValue::Set(xs) => {
+            (xs.len(), xs.len() * std::mem::size_of::<SendValue>())
+        }
         _ => (0, 0),
     }
 }

@@ -363,17 +363,10 @@ impl<'m> Th<'m> {
                     let items = self.pop_n(vm, n as usize, span)?;
                     self.st.push(Value::list(items));
                 }
-                // **ST-239 (VD-242 §4, ca 10)**: `set{…}` là **tập** — giữ phần tử đầu mỗi
-                // giá trị, bỏ phần tử trùng (interp đã làm vậy; VM trước đây giữ cả).
+                // **ST-410c (ADR-014 Pha 2B)**: `set{…}` tạo `Value::Set` thật (khử trùng, giữ thứ tự).
                 Instr::MakeSet(n) => {
                     let items = self.pop_n(vm, n as usize, span)?;
-                    let mut uniq: Vec<Value> = Vec::with_capacity(items.len());
-                    for v in items {
-                        if !uniq.iter().any(|x| value::eq(x, &v)) {
-                            uniq.push(v);
-                        }
-                    }
-                    self.st.push(Value::list(uniq));
+                    self.st.push(Value::set(items));
                 }
                 Instr::MakeMap(n) => {
                     // **ST-239 (VD-242 §3.4, ca 170)**: runtime last-wins, khớp interp —

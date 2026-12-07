@@ -48,6 +48,7 @@ pub enum SendValue {
     Char(char),
     Path(String),
     List(Vec<SendValue>),
+    Set(Vec<SendValue>),
     Map(Vec<(SendValue, SendValue)>),
     Record(String, Vec<(String, SendValue)>),
     Enum(String, String, Vec<SendValue>),
@@ -76,6 +77,7 @@ pub enum ProtoValue {
     Char(char),
     Path(String),
     List(Vec<ProtoValue>),
+    Set(Vec<ProtoValue>),
     Map(Vec<(ProtoValue, ProtoValue)>),
     Record(String, Vec<(String, ProtoValue)>),
     Enum(String, String, Vec<ProtoValue>),
@@ -111,6 +113,11 @@ impl ProtoValue {
             V::Char(c) => Self::Char(*c),
             V::Path(s) => Self::Path(s.clone()),
             V::List(xs) => Self::List(
+                xs.iter()
+                    .map(Self::from_value)
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            V::Set(xs) => Self::Set(
                 xs.iter()
                     .map(Self::from_value)
                     .collect::<Result<Vec<_>, _>>()?,
@@ -169,6 +176,11 @@ impl ProtoValue {
             Self::Char(c) => V::Char(*c),
             Self::Path(s) => V::Path(s.clone()),
             Self::List(xs) => V::list(
+                xs.iter()
+                    .map(Self::to_value)
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            Self::Set(xs) => V::set(
                 xs.iter()
                     .map(Self::to_value)
                     .collect::<Result<Vec<_>, _>>()?,
@@ -293,6 +305,9 @@ impl SendValue {
             SendValue::List(xs) => {
                 vis_core::value::Value::list(xs.iter().map(SendValue::to_value).collect())
             }
+            SendValue::Set(xs) => {
+                vis_core::value::Value::set(xs.iter().map(SendValue::to_value).collect())
+            }
             SendValue::Map(kv) => vis_core::value::Value::map(
                 kv.iter()
                     .map(|(k, v)| (k.to_value(), v.to_value()))
@@ -333,6 +348,9 @@ impl ToSend for vis_core::value::Value {
             vis_core::value::Value::Char(c) => Ok(SendValue::Char(*c)),
             vis_core::value::Value::Path(s) => Ok(SendValue::Path(s.clone())),
             vis_core::value::Value::List(xs) => Ok(SendValue::List(
+                xs.iter().map(ToSend::to_send).collect::<Result<_, _>>()?,
+            )),
+            vis_core::value::Value::Set(xs) => Ok(SendValue::Set(
                 xs.iter().map(ToSend::to_send).collect::<Result<_, _>>()?,
             )),
             vis_core::value::Value::Map(kv) => Ok(SendValue::Map(

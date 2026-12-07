@@ -23,7 +23,7 @@ pub fn tu_value(v: Value) -> Result<PluginValue> {
         Value::Char(c) => PluginValue::Str(c.to_string()),
         Value::Path(s) => PluginValue::Str(s),
         Value::Bytes(b) => PluginValue::Bytes(b),
-        Value::List(xs) => PluginValue::List(
+        Value::List(xs) | Value::Set(xs) => PluginValue::List(
             std::rc::Rc::unwrap_or_clone(xs)
                 .into_iter()
                 .map(tu_value)

@@ -143,7 +143,18 @@ impl<'a> Checker<'a> {
                 span,
             } => {
                 let elem = self.unify_all(items, "phần tử `set`", *span);
-                Type::List(Box::new(elem))
+                if !elem.is_error() && !la_kieu_set_hop_le(&elem) {
+                    self.diag(
+                        MISMATCH,
+                        format!(
+                            "phần tử `set` phải là kiểu so sánh bằng được (`int`/`str`/`bool`/`char`/`bytes`/`path`/`size`/`duration`), không dùng `{}`",
+                            self.show(&elem)
+                        ),
+                        *span,
+                    );
+                    return Type::Error;
+                }
+                Type::Set(Box::new(elem))
             }
             HExpr::Map {
                 entries,
@@ -587,3 +598,18 @@ impl<'a> Checker<'a> {
 /// Giữ chỗ: `HPat`/`HStmt` dùng ở module khác (tránh import thừa).
 #[allow(dead_code)]
 fn _giu(_: &HPat, _: &HStmt) {}
+
+/// **ST-410c**: kiểu phần tử hợp lệ cho `set[T]` (so sánh bằng được, băm ổn định).
+fn la_kieu_set_hop_le(t: &vis_hir::Type) -> bool {
+    matches!(
+        t,
+        vis_hir::Type::Int
+            | vis_hir::Type::Str
+            | vis_hir::Type::Bool
+            | vis_hir::Type::Char
+            | vis_hir::Type::Bytes
+            | vis_hir::Type::Path
+            | vis_hir::Type::Size
+            | vis_hir::Type::Duration
+    )
+}

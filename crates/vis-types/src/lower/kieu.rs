@@ -201,6 +201,10 @@ impl<'a> Lowerer<'a> {
                 let mut it = args.into_iter();
                 return Type::List(Box::new(it.next().unwrap_or(Type::Error)));
             }
+            ("set", 1) => {
+                let mut it = args.into_iter();
+                return Type::Set(Box::new(it.next().unwrap_or(Type::Error)));
+            }
             ("map", 2) => {
                 let mut it = args.into_iter();
                 let k = it.next().unwrap_or(Type::Error);

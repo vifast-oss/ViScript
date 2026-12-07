@@ -44,6 +44,7 @@ pub fn method(
         Value::Map(kv) => map_method(host, kv, name, args, span),
         // **ST-61 (VD-96)**: `send`/`recv`/`close` — **một** hiện thực cho cả interp lẫn VM.
         Value::Chan(c) => chan_method(host, c, name, args, span),
+        Value::Set(xs) => set_method(std::rc::Rc::unwrap_or_clone(xs), name, args, span),
         Value::Record(r) if r.name == "Span" => span_method(&r, name, args, span),
         other => Err(trap(
             RT,
@@ -64,6 +65,104 @@ fn chan_method(
     span: Span,
 ) -> vis_core::trap::R<Value> {
     crate::rt::chan::method(host, c, name, args, span)
+}
+
+/// **ST-410c (ADR-014 Pha 2B)**: phương thức `set[T]` (CoW, thứ tự chèn tất định).
+fn set_method(
+    mut xs: Vec<Value>,
+    name: &str,
+    args: Vec<Value>,
+    span: Span,
+) -> vis_core::trap::R<Value> {
+    match name {
+        "len" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`len` nhận 0 đối số", span));
+            }
+            Ok(Value::Int(xs.len() as i64))
+        }
+        "is_empty" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`is_empty` nhận 0 đối số", span));
+            }
+            Ok(Value::Bool(xs.is_empty()))
+        }
+        "has" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`has` nhận 1 đối số", span));
+            }
+            let v = &args[0];
+            Ok(Value::Bool(xs.iter().any(|x| x.eq_value(v))))
+        }
+        "add" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`add` nhận 1 đối số", span));
+            }
+            let v = args.into_iter().next().unwrap();
+            if !xs.iter().any(|x| x.eq_value(&v)) {
+                xs.push(v);
+            }
+            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+        }
+        "remove" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`remove` nhận 1 đối số", span));
+            }
+            let v = &args[0];
+            if let Some(i) = xs.iter().position(|x| x.eq_value(v)) {
+                xs.remove(i);
+            }
+            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+        }
+        "to_list" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`to_list` nhận 0 đối số", span));
+            }
+            Ok(Value::list(xs))
+        }
+        "union" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`union` nhận 1 đối số", span));
+            }
+            let other = match &args[0] {
+                Value::Set(v) => v.as_ref(),
+                _ => return Err(trap(RT, "`union` cần `set`", span)),
+            };
+            for v in other.iter() {
+                if !xs.iter().any(|x| x.eq_value(v)) {
+                    xs.push(v.clone());
+                }
+            }
+            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+        }
+        "intersect" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`intersect` nhận 1 đối số", span));
+            }
+            let other = match &args[0] {
+                Value::Set(v) => v.as_ref(),
+                _ => return Err(trap(RT, "`intersect` cần `set`", span)),
+            };
+            xs.retain(|x| other.iter().any(|y| x.eq_value(y)));
+            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+        }
+        "diff" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`diff` nhận 1 đối số", span));
+            }
+            let other = match &args[0] {
+                Value::Set(v) => v.as_ref(),
+                _ => return Err(trap(RT, "`diff` cần `set`", span)),
+            };
+            xs.retain(|x| !other.iter().any(|y| x.eq_value(y)));
+            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+        }
+        _ => Err(trap(
+            RT,
+            format!("`set` không có phương thức `{name}`"),
+            span,
+        )),
+    }
 }
 
 /// **ST-410b (ADR-014 Pha 2A)**: `Span.to_str() -> "{file}:{line}:{col}"` (interp + VM).

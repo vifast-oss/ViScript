@@ -126,6 +126,9 @@ pub enum Value {
     Char(char),
     Path(String),
     List(Rc<Vec<Value>>),
+    /// **ST-410c (ADR-014 Pha 2B)**: tập hợp có thứ tự chèn, không trùng (`set[T]`).
+    /// Cùng layout con trỏ như `List` để giữ `size_of::<Value>() == 32`.
+    Set(Rc<Vec<Value>>),
     /// Giữ **thứ tự chèn** để `keys()`/`Show` ổn định.
     ///
     /// **ST-239 (VD-242 §3.4, ca 170)**: map là ánh xạ **khoá → giá trị**, mỗi khoá **một**
@@ -284,6 +287,21 @@ impl Value {
     /// Dựng `Value::List` khi đã có sẵn `Rc` (không cấp phát thêm).
     pub fn list_rc(v: Rc<Vec<Value>>) -> Value {
         Value::List(v)
+    }
+
+    /// **ST-410c (ADR-014 Pha 2B)**: dựng `set[T]` — khử trùng theo `eq_value`, giữ thứ tự chèn đầu tiên.
+    pub fn set(items: Vec<Value>) -> Value {
+        let mut out: Vec<Value> = Vec::new();
+        for v in items {
+            if !out.iter().any(|x| x.eq_value(&v)) {
+                out.push(v);
+            }
+        }
+        Value::Set(Rc::new(out))
+    }
+
+    pub fn set_rc(v: Rc<Vec<Value>>) -> Value {
+        Value::Set(v)
     }
 
     /// **ST-317a** — dựng `Value::Record` (nguồn duy nhất cho bản ghi).
