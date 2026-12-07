@@ -149,3 +149,50 @@ fn set_list_khong_gan_duoc() {
         assert!(r.2.contains("VS0412"), "phải báo VS0412: {r:?}");
     }
 }
+
+/// (9, ST-410d) set rỗng có chú thích kiểu + add (đường generic/set rỗng).
+#[test]
+fn set_rong_co_chu_thich() {
+    ok_eq(
+        "empty_ann",
+        "fn main() -> ():\n    let s: set[int] = set{}\n    let s2 = s.add(1)\n    print(s2.len())\n    print(s2.has(1))\n",
+        "1\ntrue\n",
+    );
+}
+
+/// (10, ST-410d) generic fn nhận set[T] (khép khe hở hop_nhat/same/thay_gen/erase_gen).
+#[test]
+fn set_generic_fn() {
+    ok_eq(
+        "set_generic",
+        "fn dem[T](s: set[T]) -> int:\n    s.len()\nfn main() -> ():\n    print(dem(set{1, 2}))\n    print(dem(set{\"a\"}))\n",
+        "2\n1\n",
+    );
+}
+
+/// (11, ST-410d) `.vish` có khai báo đầu tệp không panic Span RecId (hồi quy doc-examples).
+#[test]
+fn vish_khai_bao_dau_khong_panic_span() {
+    let d = tam("vish_span");
+    let p = d.join("demo.vish");
+    std::fs::write(
+        &p,
+        "# SPDX-License-Identifier: MIT OR Apache-2.0\nlet x = 1\nprint(x)\n",
+    )
+    .expect("ghi");
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .arg("check")
+        .arg("--syntax")
+        .arg(&p)
+        .output()
+        .expect("chạy vis");
+    let out = String::from_utf8_lossy(&o.stdout).to_string();
+    let err = String::from_utf8_lossy(&o.stderr).to_string();
+    let _ = std::fs::remove_dir_all(&d);
+    let code = o.status.code().unwrap_or(-1);
+    assert_eq!(code, 0, "exit={code} stdout={out} stderr={err}");
+    assert!(
+        !out.contains("Span phải là RecId") && !err.contains("Span phải là RecId"),
+        "không được panic RecId Span: stdout={out} stderr={err}"
+    );
+}

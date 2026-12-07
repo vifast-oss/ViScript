@@ -293,35 +293,59 @@ impl<'a> Lowerer<'a> {
     /// **VD-258** — trait `Show`/`Error` dựng sẵn, có ở **mọi** tệp (kể cả đơn vị đa tệp đã
     /// dựng bảng kiểu ở tệp trước). Chỉ thêm một lần cho mỗi `Lowerer`.
     pub(crate) fn declare_builtin_traits(&mut self) {
-        if self.traits.iter().any(|t| t.name == "Show") {
-            return;
+        let error_id = self
+            .rec_names
+            .iter()
+            .find(|(n, _)| n == "Error")
+            .map(|(_, id)| *id)
+            .unwrap_or(RecId(0));
+        let span_id = self
+            .rec_names
+            .iter()
+            .find(|(n, _)| n == "Span")
+            .map(|(_, id)| *id)
+            .unwrap_or(RecId(2));
+        if !self.traits.iter().any(|t| t.name == "Show") {
+            self.traits.push(TraitSig {
+                name: "Show".into(),
+                supertraits: Vec::new(),
+                methods: vec![("show".into(), 1, Type::Str, vec![Type::Error])],
+            });
         }
-        // --- trait `Show`: `fn show(self) -> str` ---
-        self.traits.push(TraitSig {
-            name: "Show".into(),
-            supertraits: Vec::new(),
-            methods: vec![("show".into(), 1, Type::Str, vec![Type::Error])],
-        });
-        // --- trait `Error`: siêu trait `Show`, 3 phương thức mặc định-less (VD-222 điểm 1; (ii)) ---
-        self.traits.push(TraitSig {
-            name: "Error".into(),
-            supertraits: vec!["Show".into()],
-            methods: vec![
-                ("message".into(), 1, Type::Str, vec![Type::Error]),
-                (
-                    "source".into(),
-                    1,
-                    Type::Opt(Box::new(Type::Record(RecId(0)))),
-                    vec![Type::Error],
-                ),
-                (
-                    "span".into(),
-                    1,
-                    Type::Opt(Box::new(Type::Record(RecId(2)))),
-                    vec![Type::Error],
-                ),
-            ],
-        });
+        if !self.traits.iter().any(|t| t.name == "Error") {
+            self.traits.push(TraitSig {
+                name: "Error".into(),
+                supertraits: vec!["Show".into()],
+                methods: vec![
+                    ("message".into(), 1, Type::Str, vec![Type::Error]),
+                    (
+                        "source".into(),
+                        1,
+                        Type::Opt(Box::new(Type::Record(error_id))),
+                        vec![Type::Error],
+                    ),
+                    (
+                        "span".into(),
+                        1,
+                        Type::Opt(Box::new(Type::Record(span_id))),
+                        vec![Type::Error],
+                    ),
+                ],
+            });
+        } else {
+            // ST-410d: cập nhật id khi Error/Span đã được dựng (trường hợp .vish/prelude).
+            for t in &mut self.traits {
+                if t.name == "Error" {
+                    for (name, _, ty, _) in &mut t.methods {
+                        if name == "source" {
+                            *ty = Type::Opt(Box::new(Type::Record(error_id)));
+                        } else if name == "span" {
+                            *ty = Type::Opt(Box::new(Type::Record(span_id)));
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// **VD-222 (điểm 1–4; uỷ quyền A0-proxy)** — dựng sẵn kiểu dựng trước item người dùng:
@@ -359,6 +383,8 @@ impl<'a> Lowerer<'a> {
                     }
                 }
             }
+            // ST-410d: đồng bộ lại id Error/Span cho trait Error trên đường đa-tệp.
+            self.declare_builtin_traits();
             return;
         }
         let span0 = Span::new(0, 0);
@@ -436,8 +462,9 @@ impl<'a> Lowerer<'a> {
             self.variant_index.push(((*n).to_string(), json_id, i));
         }
         // --- bản ghi `Error` (VD-222/410b): `source: Error?` đệ quy; `span: Span?` ---
+        // ST-410d: trên .vish có thể có prelude record trước, nên Span không cố định = 2.
         let error_id = RecId(self.tbl.recs().len() as u32);
-        let span_id = RecId(2);
+        let span_id = RecId(error_id.0 + 2);
         self.tbl.push_rec(RecDef {
             name: Some("Error".into()),
             fields: vec![
@@ -553,9 +580,9 @@ impl<'a> Lowerer<'a> {
             anonymous: false,
         });
         self.rec_names.push(("RowSet".into(), rowset_id));
-        // --- bản ghi `Span` (ST-410b, ADR-014 Pha 2A): SAU RowSet => RecId(2) ổn định ---
+        // --- bản ghi `Span` (ST-410b, ADR-014 Pha 2A): SAU RowSet => RecId(error_id+2) ổn định ---
         let span_rec_id = RecId(self.tbl.recs().len() as u32);
-        debug_assert_eq!(span_rec_id.0, 2, "Span phải là RecId(2)");
+        debug_assert_eq!(span_rec_id, span_id, "Span phải ngay sau RowSet");
         self.tbl.push_rec(RecDef {
             name: Some("Span".into()),
             fields: vec![
@@ -594,6 +621,8 @@ impl<'a> Lowerer<'a> {
             anonymous: false,
         });
         self.rec_names.push(("Span".into(), span_rec_id));
+        // ST-410d: trait Error đã được dựng trước khi biết id thật (trường hợp .vish).
+        self.declare_builtin_traits();
     }
 
     /// Khai một tên trong khung hiện tại; khai lại **cùng khung** ⇒ `VS0302` (VD-44 #2).

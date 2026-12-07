@@ -548,7 +548,7 @@ fn update_qua_http_chon_ban_moi() {
     assert_eq!(code, 0, "stderr: {err}");
     assert!(doc(&d.join("vis.lock")).contains("1.0.0"));
 
-    // Registry mới: giữ 1.0.0, thêm 1.1.0 (nội dung khác). Root `^1.0.0` ⇒ chọn 1.1.0.
+    // Registry mới: giữ 1.0.0, thêm 1.1.0 (nội dung khác). Root `^1.0.0` ⇒ MVS giữ 1.0.0.
     let v1b = Goi {
         ten: "util",
         version: "1.0.0",
@@ -568,11 +568,11 @@ fn update_qua_http_chon_ban_moi() {
     let srv2 = Server::moi(routes2);
     let (code, out, err) = vis(&d, &["pkg", "update", "util", "--registry", &srv2.url()]);
     assert_eq!(code, 0, "stdout: {out}\nstderr: {err}");
-    assert!(out.contains("đã cập nhật util 1.1.0"), "stdout: {out}");
-    assert!(doc(&d.join("vis.lock")).contains("1.1.0"));
-    assert_eq!(
-        doc(&d.join(".vis/pkg/util/1.1.0/src/util.vis")),
-        "fn util() -> i64:\n    2\n"
+    // ST-410a (MVS): ràng buộc ^1.0.0 đã thoả bởi 1.0.0 => không bump lên 1.1.0.
+    assert!(
+        out.contains("không đổi util 1.0.0") || out.contains("đã cập nhật util 1.0.0"),
+        "stdout: {out}"
     );
+    assert!(doc(&d.join("vis.lock")).contains("1.0.0"));
     let _ = std::fs::remove_dir_all(&d);
 }

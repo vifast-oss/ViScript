@@ -138,7 +138,7 @@ pub(super) fn do_match_emit(g: &Gen, arms: &[vis_hir::hir::HArm]) -> (usize, usi
 fn so_loi(t: &Type) -> usize {
     match t {
         Type::Error => 1,
-        Type::Opt(x) | Type::List(x) => so_loi(x),
+        Type::Opt(x) | Type::List(x) | Type::Set(x) => so_loi(x),
         Type::Map(k, v) | Type::Result(k, v) => so_loi(k) + so_loi(v),
         Type::TypeRef { args, .. } => args.iter().map(so_loi).sum(),
         Type::Fn(params, ret) => params.iter().map(so_loi).sum::<usize>() + so_loi(ret),
@@ -247,7 +247,7 @@ fn infer_match(
 /// **VD-264** — kiểu phần tử của biểu thức `for` (mirror checker `elem_of_iter`).
 fn elem_of_iter_ty(t: &Type) -> Option<Type> {
     match t {
-        Type::List(x) => Some((**x).clone()),
+        Type::List(x) | Type::Set(x) => Some((**x).clone()),
         Type::Map(k, v) => Some(Type::TypeRef {
             name: "tuple".into(),
             args: vec![(**k).clone(), (**v).clone()],

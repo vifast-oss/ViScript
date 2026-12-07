@@ -2,7 +2,7 @@
 # CHEAT-SHEET §5 — Dữ liệu
 # kỳ vọng: [1, 2, 3]
 # kỳ vọng: {"a": 1, "b": 2}
-# kỳ vọng: [1, 2]
+# kỳ vọng: set{1, 2}
 # kỳ vọng: [1, a]
 # kỳ vọng: 1
 # kỳ vọng: a

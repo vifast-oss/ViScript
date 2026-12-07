@@ -142,7 +142,7 @@ fn set_map_enum_payload_va_match_pattern() {
 fn main():
     let s = set{1, 2, 2, 3}
     print(s.len())
-    print(s.contains(2))
+    print(s.has(2))
     let m: map[str, int] = {"a": 1, "b": 2}
     print(m.len())
     print(m.get("b"))

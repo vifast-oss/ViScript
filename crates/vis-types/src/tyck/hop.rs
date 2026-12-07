@@ -128,6 +128,10 @@ impl<'a> Checker<'a> {
                 Type::List(b) => self.hop_nhat(a, b, gens, bang, ten, span),
                 _ => self.hop_nhat_loi(mau, that, ten, span),
             },
+            Type::Set(a) => match that {
+                Type::Set(b) => self.hop_nhat(a, b, gens, bang, ten, span),
+                _ => self.hop_nhat_loi(mau, that, ten, span),
+            },
             Type::Opt(a) => match that {
                 Type::Opt(b) => self.hop_nhat(a, b, gens, bang, ten, span),
                 _ => true, // tự nâng `T → T?` (§4.4)
@@ -173,6 +177,7 @@ impl<'a> Checker<'a> {
             (Type::Record(x), Type::Record(y)) => self.same_record(*x, *y),
             (Type::Enum(x), Type::Enum(y)) => self.same_enum(*x, *y),
             (Type::List(x), Type::List(y)) => self.same(x, y),
+            (Type::Set(x), Type::Set(y)) => self.same(x, y),
             (Type::Map(k1, v1), Type::Map(k2, v2)) => self.same(k1, k2) && self.same(v1, v2),
             (Type::Opt(x), Type::Opt(y)) => self.same(x, y),
             (Type::Result(a1, b1), Type::Result(a2, b2)) => self.same(a1, a2) && self.same(b1, b2),
@@ -278,7 +283,7 @@ impl<'a> Checker<'a> {
 
     /// **R17 (VD-178)**: điều kiện `if`/`while` chỉ `bool`; list/map/str ⇒ gợi ý `.is_empty()`.
     pub(crate) fn coerce_cond(&mut self, e: &HExpr, t: &Type, what: &str) -> bool {
-        if matches!(t, Type::List(_) | Type::Map(..) | Type::Str) {
+        if matches!(t, Type::List(_) | Type::Set(_) | Type::Map(..) | Type::Str) {
             let ten = match e {
                 HExpr::Var { name, .. } => name.clone(),
                 _ => "xs".to_string(),
@@ -411,14 +416,24 @@ impl<'a> Checker<'a> {
             return self.resolve_cap(args, span);
         }
         let resolved: Vec<Type> = args.iter().map(|a| self.resolve_ann(a, span)).collect();
-        // **VD-222** — Json=EnumId(0)·Error=RecId(0)·AnyError=RecId(0) (VD-231).
-        // **ST-410b** — Span=RecId(2) (ADR-014 Pha 2A).
+        // **VD-222** — Json=EnumId(0)·Error/AnyError/Span tra theo tên (ST-410d: .vish có prelude).
         if args.is_empty() {
             match name {
                 "Json" => return Type::Enum(vis_hir::ty::EnumId(0)),
-                "Error" => return Type::Record(vis_hir::ty::RecId(0)),
-                "AnyError" => return Type::Record(vis_hir::ty::RecId(0)), // VD-231 alias Error
-                "Span" => return Type::Record(vis_hir::ty::RecId(2)),
+                "Error" | "AnyError" => {
+                    return Type::Record(
+                        self.types
+                            .rec_by_name("Error")
+                            .unwrap_or(vis_hir::ty::RecId(0)),
+                    );
+                }
+                "Span" => {
+                    return Type::Record(
+                        self.types
+                            .rec_by_name("Span")
+                            .unwrap_or(vis_hir::ty::RecId(2)),
+                    );
+                }
                 _ => {}
             }
         }

@@ -79,11 +79,16 @@ fn v12_e2e_pkg_yanked_tree_verify_va_run_vm_cache() {
     );
     assert_eq!(c, 0, "add stderr: {e}");
     let lock = std::fs::read_to_string(d.join("vis.lock")).unwrap_or_default();
-    assert!(lock.contains("1.9.0"), "lock: {lock}");
+    // ST-410a (MVS): chọn phiên bản nhỏ nhất thoả ràng buộc (không chọn 1.10.0 bị yanked).
+    assert!(lock.contains("\"version\":\"1.0.0\""), "lock: {lock}");
+    assert!(
+        !lock.contains("1.10.0"),
+        "không được chọn bản yanked: {lock}"
+    );
 
     let (c, o, e) = vis(&d, &["pkg", "tree"]);
     assert_eq!(c, 0, "tree stderr: {e}");
-    assert!(o.contains("http 1.9.0"), "tree stdout: {o}");
+    assert!(o.contains("http 1.0.0"), "tree stdout: {o}");
     assert!(o.contains("util"), "tree stdout: {o}");
 
     let (c, o, e) = vis(&d, &["pkg", "tree", "--json"]);
@@ -110,7 +115,8 @@ fn v12_e2e_pkg_yanked_tree_verify_va_run_vm_cache() {
         &[("VIS_CACHE_DIR", cache.as_path())],
     );
     assert_eq!(c, 0, "run stderr: {e}");
-    assert_eq!(o, "190\n", "run stdout: {o}");
+    // ST-410a (MVS): chọn http 1.0.0 (nhỏ nhất thoả ^1.0.0) => http_version() = 100.
+    assert_eq!(o, "100\n", "run stdout: {o}");
 
     // corrupt one installed file => verify exit 2
     let pkg_dir = d.join(".vis/pkg");

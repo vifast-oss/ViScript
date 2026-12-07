@@ -110,6 +110,7 @@ pub(crate) fn erase_gen(ty: &Type, gens: &[String]) -> Type {
             args: args.iter().map(|a| erase_gen(a, gens)).collect(),
         },
         Type::List(t) => Type::List(Box::new(erase_gen(t, gens))),
+        Type::Set(t) => Type::Set(Box::new(erase_gen(t, gens))),
         Type::Map(k, v) => Type::Map(Box::new(erase_gen(k, gens)), Box::new(erase_gen(v, gens))),
         Type::Opt(t) => Type::Opt(Box::new(erase_gen(t, gens))),
         Type::Result(a, b) => {
@@ -140,6 +141,7 @@ pub(crate) fn thay_gen(ty: &Type, bang: &[(String, Type)]) -> Type {
             args: args.iter().map(|a| thay_gen(a, bang)).collect(),
         },
         Type::List(t) => Type::List(Box::new(thay_gen(t, bang))),
+        Type::Set(t) => Type::Set(Box::new(thay_gen(t, bang))),
         Type::Map(k, v) => Type::Map(Box::new(thay_gen(k, bang)), Box::new(thay_gen(v, bang))),
         Type::Opt(t) => Type::Opt(Box::new(thay_gen(t, bang))),
         Type::Result(a, b) => {
