@@ -1,25 +1,23 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-477` · **Sóng 100 `track/v2.0` `DONE` 100% · Đóng 8/9 Nợ VS3 · Mở Sóng 101 `ST-410a..c`: MVS + `Error.span` + `set[T]`**)
+# Trạng thái hiện hành ViScript (`VD-478` · **Kiểm toán Sóng 101 `ST-410a..c` · Mở Lát vá `ST-410d` Khép Panic `.vish` `co_so.rs:558` & 4 Khe hở `Type::Set` trên `track/v2.0`**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
 
-## 1. Trạng thái 2 Trục Nhánh (`VD-477`)
+## 1. Trạng thái 2 Trục Nhánh (`VD-478`)
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main` (`1.4.x`)** | Tag **`v1.4.1`** (`5c57c8b4`) + Release sống | **ỔN ĐỊNH · HOÀN TẤT 100%** | GitHub Release **`v1.4.1`** sống đủ 9 asset Linux/Windows (`releases/tag/v1.4.1`), E2E tải thật PASS `ps`/`psvn`, `http148` đã vá; giữ bất biến cho dòng `1.x`. |
-| **`track/v2.0` (VS4)** | `2.0.0-alpha.1` (`b8b01fd3`) | **SÓNG 100 `DONE` · MỞ SÓNG 101 (`ST-410a..c`)** | Nhánh cách ly tuyệt đối (CẤM trộn vào `main`). Sóng 100 (`ST-409a..f`) đã đóng **8/9 nợ `chuyển VS3`** (`#109a`, `#116`, `#113`, `#143`, `#33`, `#115`, `#71`, `#72` — chỉ còn `#12` cho Sóng 102!). Sóng 101 triển khai `ADR-013` Pha 2 (MVS + `vis pkg lock` + `manifest_hash`) & `ADR-014` Pha 2 (`Error.span: Span?`, `set[T]` + `VBC1 v3`). |
+| **`main` (`1.4.x`)** | Tag **`v1.4.1`** (`5c57c8b4`) + Release sống | **ỔN ĐỊNH · HOÀN TẤT 100%** | GitHub Release **`v1.4.1`** sống đủ 9 asset Linux/Windows (`releases/tag/v1.4.1`), giữ bất biến cho dòng `1.x`. |
+| **`track/v2.0` (VS4)** | `2.0.0-alpha.1` (`57dfcf1f`) | **SÓNG 101B (`ST-410d` — 1 commit vá cuối trước Sóng 102)** | `ST-410a` (MVS + `vis pkg lock`), `ST-410b` (`Error.span: Span?`), `ST-410c` (`set[T]` 32B) đã push (`clippy`/WASI `400×2`/`vis-diff 100k lech=0`/DAG/`rules` PASS). A0 chẩn đoán `doc-examples` FAIL do panic thật ở `co_so.rs:558` trên `.vish` (`left: 5, right: 2`) + 4 khe hở `Type::Set` ⇒ vá gọn trong `ST-410d` để xanh trọn 7/7 cổng. |
 
-- **Kiến trúc & Chất lượng hiện hành**: **24 crate / 5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), R1..R10 PASS, **R8 = 40/40**, `BLOCK_COUNT = 31`, `API-STD` = **176** (`1.x`), `API-CODES` = **56**, `SO-NO` = **`0/202/9/3/1 = 215`** (`1.x`; trên `track/v2.0` đã đóng 8/9 mục VS3, còn duy nhất `#12`), QUEUE **739 hàng** (`R44` 42 báo cáo).
+- **Kiến trúc & Chất lượng hiện hành**: **24 crate / 5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), R1..R10 PASS, **R8 = 40/40**, `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `SO-NO` = **`0/202/9/3/1 = 215`** (`1.x`; trên `track/v2.0` đã đóng 8/9 mục VS3, còn duy nhất `#12`), QUEUE **740 hàng** (`R44` 42 báo cáo).
 
-## 2. Sóng 101 Đang mở trên `origin/track/v2.0` ([`JOURNAL/huong-dan-song101-mvs-errspan-set-track-v20.md`](JOURNAL/huong-dan-song101-mvs-errspan-set-track-v20.md))
+## 2. Sóng 101B Đang mở trên `origin/track/v2.0` (`VD-478`)
 
 | Nhánh / Sóng | Luồng / Task | Trạng thái | Ghi chú |
 |---|---|---:|---|
-| **`track/v2.0` · Sóng 101** | **`ST-410a`** (`ADR-013` Pha 2: MVS + `vis pkg lock` + `manifest_hash` + gia cố `ho_tro.rs`) | **READY** | Đổi `resolver.rs` sang MVS (nhỏ nhất không yanked + quay lui + `VS0704`), thêm `vis pkg lock` đọc `vis.toml` ghi `manifest_hash`, đối chiếu ở `install`/`verify`, `Spawn \| Await => true` trong `ho_tro.rs`. |
-| **`track/v2.0` · Sóng 101** | **`ST-410b`** (`ADR-014` Pha 2A: `Span` dựng sẵn + `Error.span: Span?` + `Span.to_str()`) | **READY** | Bản ghi dựng sẵn `Span` (`RecId(2)`), đổi `Error.span` `str? → Span?`, `Span.to_str() -> "file:line:col"`, JSON encode & ≥ 5 ca E2E interp ≡ VM. |
-| **`track/v2.0` · Sóng 101** | **`ST-410c`** (`ADR-014` Pha 2B: kiểu `set[T]` tách biệt + `Value::Set` 32B + `VBC1 v3` + 7/7 cổng) | **READY** | `Type::Set`, `Value::Set(Rc<Vec<Value>>)` giữ cứng `size_of::<Value>() == 32`, 8 phương thức + `for`, nâng `VBC1 VERSION = 2 → 3` + re-pin cache (`assert_ne!` `ca0787af...`), xanh trọn 7/7 cổng → **DỪNG CỨNG trình A0 kiểm toán trước Sóng 102 (`#12`)**. |
+| **`track/v2.0` · Sóng 101B** | **`ST-410d`** (vá panic `.vish` `co_so.rs:558` + 4 khe hở `Type::Set` + xanh 7/7 cổng) | **READY** | Sửa `co_so.rs:440,558` (`span_id = RecId(error_id.0 + 2)`), `declare_builtin_traits` + `hop.rs:417` tra `rec_by_name`; bổ sung `Type::Set` ở `hop.rs` (`hop_nhat`/`same`/`coerce_cond`), `tyck/mod.rs`, `lower/generic.rs`, `trait_impl/{json,sinh}.rs`, `codegen/than.rs`; thêm 3 ca hồi quy; xanh `gate --fast` (`ps` + `psvn` Windows gồm `doc-examples`!) → **DỪNG CỨNG trình A0 mở Sóng 102 (`#12`)**. |
 
 ## 3. Luật Cứng Vĩnh viễn
 
