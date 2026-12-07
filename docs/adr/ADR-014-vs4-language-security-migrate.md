@@ -19,10 +19,10 @@ Toàn bộ 6 mục kỹ thuật còn lại trong sổ nợ `agent/SO-NO.md` (ngo
 2. **`#143` (`NamePolicy::Strict` nhất quán)**: [`crates/vis-loader/src/modules/nap.rs:330-335`](../../crates/vis-loader/src/modules/nap.rs) bật `NamePolicy::Strict` chỉ khi `trong_module = !con.is_empty() || self.mod_cua_rel.len() > 1`, còn tệp đơn rơi về `NamePolicy::Permissive`.
 3. **`#109a` / `#116` (`next_block()` phủ `07xx`)**: [`crates/vis-diag/src/tra_cuu.rs:31-37`](../../crates/vis-diag/src/tra_cuu.rs) luôn tính `max(issued, reserved) + 1` → trả `801` ngay cả khi khối `07xx` mới dùng đến `VS0708`, khiến việc cấp mã mới trong khối `01xx`..`07xx` phải dò tay.
 4. **`#113` (`TEN_THE` compile-time)**: [`crates/vis-bytecode/src/format.rs:386`](../../crates/vis-bytecode/src/format.rs) định nghĩa `pub const TEN_THE: [&str; 55]` tách rời khỏi định nghĩa `Instr` — nếu thêm biến thể `Instr` mới có thể quên cập nhật `TEN_THE` tới lúc chạy test.
-5. **`#155` (lambda param annotation)**: parser hiện từ chối chú thích kiểu trên tham số lambda (`|x: int| x + 1` ⇒ `VS0201`).
+5. **`#155` (lambda param annotation — hiệu đính `VD-477`)**: kiểm toán mã nguồn thực tế xác nhận `#155` **đã được đóng ở `ST-301`** (`crates/vis-syntax/src/parse/expr.rs:48-140`, 22 ca `vd283_lambda_annot.rs`) với cú pháp chuẩn ViScript `(x: int, y: str) -> int => ...` và `fn(x: int) -> int: ...` (không dùng cú pháp `|x|` của Rust). Không cần triển khai lại ở Sóng 101.
 6. **`Error.span`, `set[T]`, `VIS_PLUGIN_ABI_V1`, `v2-compat`**:
    - [`crates/vis-types/src/lower/co_so.rs:438`](../../crates/vis-types/src/lower/co_so.rs): bản ghi dựng sẵn `Error` đang khai `span: str?`.
-   - `set{...}` hiện có kiểu `list[T]` (giữ suốt `1.x` theo `ADR-003` C).
+   - `set{...}` hiện có kiểu `list[T]` (giữ suốt `1.x` theo `ADR-003` C); `Instr::MakeSet(u16)` đã có tại thẻ 19 (`vis-bytecode/src/format.rs:190`), định dạng bytecode hiện là `MAGIC = "VBC1"`, `VERSION = 2` (`format.rs:45`).
    - [`crates/vis-plugin-abi/src/lib.rs:23`](../../crates/vis-plugin-abi/src/lib.rs): `pub const VIS_PLUGIN_ABI_V1: u32 = 1;`.
    - [`crates/vis-cli/src/cli/v2_compat.rs`](../../crates/vis-cli/src/cli/v2_compat.rs): đã có sẵn bộ quét token 4 quy tắc `V2-CAPS`, `V2-CHAN0`, `V2-ERRSPAN`, `V2-SET`.
 
@@ -30,7 +30,7 @@ Toàn bộ 6 mục kỹ thuật còn lại trong sổ nợ `agent/SO-NO.md` (ngo
 
 ## 2. Quyết định Kiến trúc
 
-### 2.1 Pha 1 (Sóng 100 — `ST-409b`): Khép Trọn 4 Nợ Hạ tầng & Bảo mật Mặc định (`#33`, `#109a`/`#116`, `#113`, `#143`)
+### 2.1 Pha 1 (Sóng 100 — `ST-409b`/`ST-409e`): Khép Trọn 4 Nợ Hạ tầng & Bảo mật Mặc định (`#33`, `#109a`/`#116`, `#113`, `#143`)
 
 1. **`#109a`/`#116` (`crates/vis-diag/src/tra_cuu.rs`)**:
    - Giữ `next_block() -> u16` cho việc mở khối mới (`08xx` = `801`), đồng thời bổ sung hàm công khai **`next_code_in_block(block: u16) -> Option<u16>`** trả mã kế tiếp còn trống trong khối `block` (ví dụ `next_code_in_block(7) == Some(709)` — không còn phải dò tay, trả `None` nếu khối đã đầy `block*100 + 99`), kèm unit test phủ đủ `1..=7`.
@@ -40,21 +40,20 @@ Toàn bộ 6 mục kỹ thuật còn lại trong sổ nợ `agent/SO-NO.md` (ngo
    - Đổi chính sách tên mặc định trên `track/v2.0` thành **`NamePolicy::Strict` đồng nhất cho mọi tệp nguồn** (cả tệp đơn lẫn tệp trong cây module), xoá ngoại lệ `Permissive` ngầm; tên biến/hàm không tồn tại luôn bị chặn tĩnh bằng `VS0301` ngay tại pha `check`/`compile` thay vì lọt xuống runtime `VS0501`.
 4. **`#33` (`crates/vis-cli/src/cli/run_cmd.rs` & `run.rs`)**:
    - Lật mặc định `vis run`: `let siet = !no_strict_caps;` (**`--strict-caps` bật mặc định toàn cục**).
-   - Giữ cờ thoát hiểm tường minh **`--no-strict-caps`** trong giai đoạn `2.0.0-alpha` (in cảnh báo deprecation rõ ràng ra stderr) để các script cũ chuyển tiếp dần; `vis test` giữ cờ `--strict-caps` & `--no-strict-caps` rõ ràng cho từng bộ kiểm thử.
+   - Giữ cờ thoát hiểm tường minh **`--no-strict-caps`** trong giai đoạn `2.0.0-alpha` (cảnh báo stderr khi `co_pkg`); `vis test` bật mặc định `strict = true` kèm `--no-strict-caps` & `--cap <spec>` chuyển tiếp xuống tiến trình con.
 
-### 2.2 Pha 2 (Sóng 101): Tiến hoá Ngôn ngữ & Hệ kiểu (`#155`, `Error.span`, `set[T]`, `VBC2`)
+### 2.2 Pha 2 (Sóng 101): Tiến hoá Ngôn ngữ & Hệ kiểu (`Error.span`, `set[T]`, `VBC1 v3`)
 
-1. **Lambda parameter annotations (`#155`)**: mở rộng parser & type-checker hỗ trợ `|x: int, y: str| -> int: ...` và dạng rút gọn `|x: int| x + 1`, đồng thời lift tham số closure mang annotation nhất quán trên cả interp & VM.
-2. **`Error.span: Span?` có cấu trúc**:
-   - Đổi trường `span` của bản ghi dựng sẵn `Error` từ `str?` sang bản ghi chuẩn `Span = { file: str, line: int, col: int, end_line: int, end_col: int }` (`Error.span: Span?`), đồng thời bổ sung phương thức tiện ích `Span.to_str() -> str` (định dạng `"file:line:col"`) để chuyển tiếp êm ái.
-3. **Kiểu `set[T]` tách biệt khỏi `list[T]`**:
-   - `set{1, 2, 3}` có kiểu riêng **`set[int]`** (yêu cầu `T` so sánh bằng được — `int`, `str`, `bool`, `char`, `bytes`, `path`), hỗ trợ `has`, `add`, `remove`, `len`, `union`, `intersect`, `diff`, `to_list()` (thứ tự tất định) và lặp `for x in s:`.
-   - Nếu cần opcode riêng phân biệt `MakeSet` thành `Value::Set` độc lập với `Value::List` ⇒ nâng định dạng bytecode sang **`VBC2`** (tăng `VERSION = 2` và re-pin `cache::PHIEN_BAN` theo `VD-129`).
+1. **`Error.span: Span?` có cấu trúc**:
+   - Đổi trường `span` của bản ghi dựng sẵn `Error` từ `str?` sang bản ghi chuẩn `Span = { file: str, line: int, col: int, end_line: int, end_col: int }` (`RecId(2)`, `Error.span: Span?`), đồng thời bổ sung phương thức tiện ích `Span.to_str() -> str` (định dạng `"file:line:col"`) để chuyển tiếp êm ái.
+2. **Kiểu `set[T]` tách biệt khỏi `list[T]`**:
+   - `set{1, 2, 3}` có kiểu riêng **`set[int]`** (`Type::Set(Box<Type>)`, yêu cầu `T` so sánh bằng được — `int`, `str`, `bool`, `char`, `bytes`, `path`), giá trị runtime **`Value::Set(Rc<Vec<Value>>)`** giữ bất biến `size_of::<Value>() == 32`, hỗ trợ `has`, `add`, `remove`, `len`, `union`, `intersect`, `diff`, `to_list()` (thứ tự tất định) và lặp `for x in s:`.
+   - Đổi ngữ nghĩa `Instr::MakeSet(u16)` sang tạo `Value::Set` ⇒ tăng **`vis_bytecode::format::VERSION = 2 → 3`** (giữ `MAGIC = b"VBC1"`) và re-pin `cache::PHIEN_BAN` theo `VD-129` để bytecode `v2` cũ bị từ chối sạch.
 
-### 2.3 Pha 3 (Sóng 102): `dyn Trait`, `stream` Lười, `VIS_PLUGIN_ABI_V2` & Công cụ **`vis migrate`**
+### 2.3 Pha 3 (Sóng 103): `dyn Trait`, `stream` Lười, `VIS_PLUGIN_ABI_V2` & Công cụ **`vis migrate`**
 
 1. **`dyn Trait` & `stream[T]` lười**:
-   - `dyn Trait`: hỗ trợ đa hình động qua bảng vtable tĩnh ở compile-time (0 `unsafe`), ưu tiên các trait tiêu chuẩn (`Display`, `Eq`, `Iter`).
+   - `dyn Trait`: hỗ trợ đa hình động qua bảng vtable tĩnh ở compile-time (0 `unsafe`), ưu tiên các trait tiêu chuẩn (`Show`/`Display`, `Eq`, `Iter`).
    - `stream[T]`: iterator kéo lười (`map`/`filter`/`take`/`collect`) kết hợp tự nhiên với pipeline `|>` và `cmd` trả luồng dữ liệu lớn không ép tải hết vào RAM.
 2. **`VIS_PLUGIN_ABI_V2 = 2`**:
    - Nâng cấp `crates/vis-plugin-abi` thêm hỗ trợ `PluginValue::Set`, `Span` có cấu trúc trong `vis_plugin_abi::Error`, và capability streaming; host `vis-plugin-host` cung cấp lớp chuyển đổi rõ ràng (hoặc từ chối ABI v1 với thông điệp nâng cấp minh bạch).
@@ -70,6 +69,6 @@ Toàn bộ 6 mục kỹ thuật còn lại trong sổ nợ `agent/SO-NO.md` (ngo
 
 ## 3. Lộ trình Thực thi trên `track/v2.0`
 
-- **Pha 1 (`ST-409b`, Sóng 100)**: khép trọn 4 mục nền `#109a`/`#116`, `#113`, `#143`, `#33` + kiểm thử hồi quy + xanh cổng 3-OS trên `track/v2.0`.
-- **Pha 2 (Sóng 101)**: `#155` lambda param annotation + `Error.span: Span?` + `set[T]` (và `VBC2` nếu đổi thẻ/layout) + parity `vis-diff 100k lech=0`.
-- **Pha 3 (Sóng 102)**: `dyn Trait` + `stream[T]` + `VIS_PLUGIN_ABI_V2` + `vis migrate` + `docs/MIGRATION-v1-to-v2.md`.
+- **Pha 1 (`ST-409b`/`ST-409e`, Sóng 100 — `DONE`)**: khép trọn 4 mục nền `#109a`/`#116`, `#113`, `#143`, `#33` + kiểm thử hồi quy + xanh cổng trên `track/v2.0` (`#155` đã đóng từ `ST-301`).
+- **Pha 2 (Sóng 101 — `ST-410b`/`ST-410c`)**: `Error.span: Span?` + `Span.to_str()` + `set[T]` tách biệt (`Value::Set` 32B, `VBC1 v3`, re-pin cache) + parity `vis-diff 100k lech=0`.
+- **Pha 3 (Sóng 103)**: `dyn Trait` + `stream[T]` + `VIS_PLUGIN_ABI_V2` + `vis migrate` + `docs/MIGRATION-v1-to-v2.md` (Sóng 102 chuyên biệt cho `ADR-012` M:N Work-Stealing & `CycleTracker` `#12`).
