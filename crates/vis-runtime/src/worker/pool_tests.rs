@@ -125,3 +125,53 @@ fn fast_boards_parallel_w4() {
     // Tổng pump + join phải cover đủ (first-wins ⇒ không double-count).
     assert_eq!(got, 8, "pump phải rút đủ 8 outcome trong Parallel");
 }
+
+#[test]
+fn steal_pool_phan_tan_va_dong_sach() {
+    use crate::worker::steal::StealPool;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+    let p = Arc::new(StealPool::<usize>::new(4));
+    let mut items = Vec::new();
+    for i in 0..16 {
+        items.push(i);
+    }
+    p.push_many_balanced(items);
+    let got = Arc::new(AtomicUsize::new(0));
+    let mut th = Vec::new();
+    for wi in 0..4 {
+        let p = Arc::clone(&p);
+        let got = Arc::clone(&got);
+        th.push(std::thread::spawn(move || {
+            let mut local = 0usize;
+            loop {
+                match p.pop_or_steal(wi) {
+                    Some(v) => {
+                        if v == 0 {
+                            std::thread::sleep(std::time::Duration::from_millis(40));
+                        } else {
+                            std::thread::sleep(std::time::Duration::from_millis(5));
+                        }
+                        local += 1;
+                        got.fetch_add(1, Ordering::Relaxed);
+                    }
+                    None => break,
+                }
+            }
+            local
+        }));
+    }
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    p.close();
+    let mut sum = 0usize;
+    let mut active = 0usize;
+    for t in th {
+        let n = t.join().unwrap();
+        if n > 0 {
+            active += 1;
+        }
+        sum += n;
+    }
+    assert_eq!(sum, 16);
+    assert!(active >= 2, "cần >=2 worker tham gia, got {active}");
+}

@@ -24,6 +24,7 @@ mod fast;
 mod orchestrate;
 pub(crate) mod pool;
 mod proto;
+mod steal;
 
 pub use board::*;
 pub use ctx::*;
