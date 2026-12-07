@@ -92,6 +92,13 @@ impl Index {
     }
 }
 
+/// Cờ bảo mật cho registry HTTP(S) (ST-412a / ADR-013 Pha 3).
+pub(super) struct HttpOpts {
+    pub require_sig: bool,
+    pub allow_unsigned_local: bool,
+    pub offline: bool,
+}
+
 /// Tải index, giải bằng resolver hiện có, tải tarball của **phiên bản đã chọn**, rồi đọc gói.
 pub(super) fn tai_va_giai(
     base: &str,
@@ -100,14 +107,26 @@ pub(super) fn tai_va_giai(
     khoa_cong: &[[u8; 32]],
     uu_tien: &BTreeMap<String, Version>,
     net: &mut dyn NetHost,
-) -> Result<(BTreeMap<String, Version>, Vec<GoiCai>), String> {
-    let url = format!("{}/index.json", base.trim_end_matches('/'));
+    opts: &HttpOpts,
+) -> Result<(BTreeMap<String, Version>, Vec<GoiCai>, Option<String>), String> {
+    let base = base.trim_end_matches('/');
+    let is_https = base.starts_with("https://");
+    let bat_buoc_ky = (is_https || opts.require_sig) && !opts.allow_unsigned_local;
+    if bat_buoc_ky && khoa_cong.is_empty() {
+        return Err(format!(
+            "{}: registry HTTPS/`--require-sig` yêu cầu khoá công khai Ed25519; cấu hình `--registry-key`, `VIS_PKG_KEYS`, `VIS_REGISTRY_KEY` hoặc `[trust].keys` trong vis.toml (hoặc dùng `--allow-unsigned-local` cho nguồn cục bộ không HTTPS)",
+            vis_diag::code(708)
+        ));
+    }
+    let url = format!("{base}/index.json");
     let body = vis_http::http_get(net, &url, TIMEOUT_MS)
         .map_err(|e| format!("không tải được index registry `{url}`: {e}"))?;
     let index = doc_index(&body)?;
     let tmp = ThuMucTam::moi()?;
     index.viet_manifest(tmp.path())?;
     let giai = giai_roots(tmp.path(), roots, entry_override, uu_tien)?;
+    let mut checksum_db: Option<String> = None;
+    let mut sigs: BTreeMap<String, Option<String>> = BTreeMap::new();
     for (ten, ver) in &giai {
         let muc = index
             .tim(ten, ver)
@@ -116,10 +135,34 @@ pub(super) fn tai_va_giai(
             Some((t, e)) if t == ten.as_str() => Some(e),
             _ => None,
         };
-        tai_goi(net, base, muc, tmp.path(), eo, khoa_cong)?;
+        let (sig, cdb) = tai_goi(
+            net,
+            base,
+            muc,
+            tmp.path(),
+            eo,
+            khoa_cong,
+            opts,
+            is_https,
+            bat_buoc_ky,
+        )?;
+        sigs.insert(ten.clone(), sig);
+        if checksum_db.is_none() {
+            checksum_db = cdb;
+        } else if let (Some(a), Some(b)) = (&checksum_db, &cdb) {
+            // giữ nhất quán: nếu có giá trị khác "offline" thì ưu tiên url thực
+            if a == "offline" && b != "offline" {
+                checksum_db = cdb;
+            }
+        }
     }
-    let ds = doc_tat_ca(tmp.path(), &giai, entry_override)?;
-    Ok((giai, ds))
+    let mut ds = doc_tat_ca(tmp.path(), &giai, entry_override)?;
+    for g in &mut ds {
+        if let Some(s) = sigs.get(&g.name) {
+            g.sig = s.clone();
+        }
+    }
+    Ok((giai, ds, checksum_db))
 }
 
 /// Parse + validate **khung** `index.json`.
@@ -193,7 +236,10 @@ fn tai_goi(
     goc: &Path,
     entry_override: Option<&str>,
     khoa_cong: &[[u8; 32]],
-) -> Result<(), String> {
+    opts: &HttpOpts,
+    is_https: bool,
+    bat_buoc_ky: bool,
+) -> Result<(Option<String>, Option<String>), String> {
     let nguon = format!("index gói `{}@{}`", muc.ten, muc.version_s);
     let manifest = manifest_tu_gia_tri(&muc.manifest, &nguon, entry_override)?;
     if manifest.name != muc.ten || manifest.version != muc.version_s {
@@ -215,11 +261,32 @@ fn tai_goi(
         .clone()
         .unwrap_or_else(|| format!("{}/{}.tar.b64", muc.ten, muc.version_s));
     kiem_path(&tar_path).map_err(|e| format!("{nguon}: `tarball` {e}"))?;
+    // ST-412a: chống hạ cấp https -> http.
+    if is_https {
+        let url_tar = if tar_path.starts_with("http://") || tar_path.starts_with("https://") {
+            tar_path.clone()
+        } else {
+            format!("{}/{}", base.trim_end_matches('/'), tar_path)
+        };
+        if url_tar.starts_with("http://") {
+            return Err(format!(
+                "{}: từ chối hạ cấp HTTPS -> HTTP khi tải tarball `{url_tar}` cho `{ten}@{ver}`",
+                vis_diag::code(708),
+                ten = muc.ten,
+                ver = muc.version_s
+            ));
+        }
+    }
     // **VS3-5b**: xác minh chữ ký **trước khi** tải tarball (chữ ký phủ cả metadata manifest).
-    if !khoa_cong.is_empty() {
+    if bat_buoc_ky || !khoa_cong.is_empty() {
         kiem_chu_ky(muc, &manifest, &tar_sha, khoa_cong)?;
     }
-    let url = format!("{}/{}", base.trim_end_matches('/'), tar_path);
+    let url = if tar_path.starts_with("http://") || tar_path.starts_with("https://") {
+        // URL tuyệt đối: chỉ cho phép khi không vi phạm quy tắc hạ cấp.
+        tar_path.clone()
+    } else {
+        format!("{}/{}", base.trim_end_matches('/'), tar_path)
+    };
     let body = vis_http::http_get(net, &url, TIMEOUT_MS).map_err(|e| {
         format!(
             "không tải được tarball `{}@{}` từ `{url}`: {e}",
@@ -277,6 +344,16 @@ fn tai_goi(
         }
         noi_dung.push((f.path.clone(), text));
     }
+    // ST-412a: kiểm SumDB TRƯỚC khi giải nén vào .vis/pkg (ghi vào thư mục tạm là bước sau;
+    // nhưng chúng ta kiểm trước khi ghi để fail-closed).
+    let sum = super::sumdb::kiem_sumdb(
+        net,
+        &muc.ten,
+        &muc.version_s,
+        &tar_sha,
+        muc.signature.clone(),
+        opts.offline,
+    )?;
     let dir = goc.join(&muc.ten).join(&muc.version_s);
     for (path, text) in noi_dung {
         let p = dir.join(&path);
@@ -287,7 +364,7 @@ fn tai_goi(
         std::fs::write(&p, text.as_bytes())
             .map_err(|e| format!("lỗi ghi `{}`: {e}", p.display()))?;
     }
-    Ok(())
+    Ok((sum.sig_goi, Some(sum.checksum_db)))
 }
 
 /// **VS3-5b/5c**: kiểm `signature_ed25519` của một phiên bản trên thông điệp chuẩn `vispkg-sig1`.

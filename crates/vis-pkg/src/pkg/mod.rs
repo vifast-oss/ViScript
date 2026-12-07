@@ -31,6 +31,8 @@ mod registry_http;
 /// **ST-128 (VD-125)**: resolver **tất định** trên registry nhiều phiên bản (chọn cao nhất thoả,
 /// quay lui khi xung đột; không giải được ⇒ `VS0704` kèm chuỗi ràng buộc).
 pub mod resolver;
+/// **ST-412a (ADR-013 Pha 3, #118)**: giao thức Checksum DB.
+mod sumdb;
 /// **ST-127 (VD-125)**: semver tối giản (`Version`/`VersionReq`) — resolver dùng ở ST-128, lock ghi
 /// `version_req` ở ST-129. Không crate mới.
 pub use vis_loader::semver;

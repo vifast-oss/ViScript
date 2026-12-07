@@ -31,6 +31,8 @@ pub(crate) struct GoiCai {
     pub(crate) files: Vec<TepCai>,
     /// **ST-128**: deps dạng **ràng buộc** (đường `pkg update`).
     pub(crate) deps: Vec<(String, String)>,
+    /// **ST-412a**: chữ ký Ed25519 (128 hex) từ index registry (nếu có).
+    pub(crate) sig: Option<String>,
 }
 
 /// Đọc **một** gói cụ thể trong registry ⇒ [`GoiCai`] (kiểm symlink, chuẩn hoá, băm tệp, `tree_sha`).
@@ -90,6 +92,7 @@ pub(crate) fn doc_goi(
         sha256,
         files,
         deps: m.deps.clone(),
+        sig: None,
     })
 }
 

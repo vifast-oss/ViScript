@@ -52,6 +52,9 @@ pub(crate) fn gia_tri_khoa(khoa: &Khoa) -> Value {
                     .collect();
                 kv.push((Value::Str("deps".into()), Value::map(dm)));
             }
+            if let Some(sig) = &p.sig {
+                kv.push((Value::Str("sig".into()), Value::Str(sig.clone())));
+            }
             Value::map(kv)
         })
         .collect();
@@ -227,6 +230,7 @@ pub(crate) fn tao_khoa(
                     (k.clone(), chuan)
                 })
                 .collect(),
+            sig: g.sig.clone(),
         })
         .collect();
     goi.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));

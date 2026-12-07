@@ -39,6 +39,8 @@ pub struct VisToml {
     pub dep_sources: BTreeMap<String, String>,
     /// `[caps]`: nhóm quyền → danh sách đối tượng (ví dụ `fs = ["/tmp"]`).
     pub caps: BTreeMap<String, Vec<String>>,
+    /// **ST-412a (ADR-013 Pha 3)**: `[trust].keys` — danh sách khoá công khai Ed25519 (64 hex).
+    pub trust_keys: Vec<String>,
 }
 
 pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
@@ -51,6 +53,7 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
     let mut caps: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut edition: Option<String> = None;
     let mut vis: Option<String> = None;
+    let mut trust_keys: Vec<String> = Vec::new();
 
     for (i, raw) in src.lines().enumerate() {
         let line_no = i + 1;
@@ -61,7 +64,7 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         if line.starts_with('[') && line.ends_with(']') {
             section = line[1..line.len() - 1].trim().to_string();
             match section.as_str() {
-                "package" | "dependencies" | "caps" => {}
+                "package" | "dependencies" | "caps" | "trust" => {}
                 _ => {
                     return Err(format!(
                         "vis.toml:{line_no}: bảng `[{section}]` không được hỗ trợ"
@@ -88,6 +91,22 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
                 )
             })?;
             caps.insert(key.to_string(), ds);
+            continue;
+        }
+        // `[trust]` (ST-412a): `keys = ["<64-hex>", ...]`
+        if section == "trust" {
+            if key == "keys" {
+                let ds = parse_string_array(v).ok_or_else(|| {
+                    format!(
+                        "vis.toml:{line_no}: `trust.keys` phải là mảng chuỗi TOML, ví dụ [\"<64-hex>\"]"
+                    )
+                })?;
+                trust_keys.extend(ds);
+            } else {
+                return Err(format!(
+                    "vis.toml:{line_no}: khoá `trust.{key}` không được hỗ trợ"
+                ));
+            }
             continue;
         }
         // `[dependencies]` nhận **chuỗi** hoặc **bảng nội tuyến**
@@ -161,6 +180,7 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         deps,
         dep_sources,
         caps,
+        trust_keys,
     })
 }
 

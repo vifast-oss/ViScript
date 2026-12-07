@@ -705,6 +705,7 @@ name = "vis-cli"
 version = "2.0.0-alpha.1"
 dependencies = [
  "mio",
+ "ring",
  "rustix",
  "vis-bytecode",
  "vis-core",

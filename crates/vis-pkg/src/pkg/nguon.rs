@@ -51,6 +51,12 @@ pub(crate) struct TuyChon {
     /// **VS3-5b/5c**: khoá công khai Ed25519 (mỗi khoá 64 hex) cho registry HTTP.
     /// Lặp `--registry-key` để hỗ trợ **key rotation**; khoá cũ vẫn verify bản cũ.
     pub(crate) khoa: Vec<String>,
+    /// **ST-412a**: bắt buộc chữ ký (fail-closed) kể cả khi URL không https.
+    pub(crate) require_sig: bool,
+    /// **ST-412a**: cho phép bỏ qua chữ ký khi chạy cục bộ/dev (không áp cho HTTPS nếu không đặt).
+    pub(crate) allow_unsigned_local: bool,
+    /// **ST-412a**: chế độ ngoại tuyến (bỏ qua SumDB).
+    pub(crate) offline: bool,
 }
 
 pub(crate) fn tuy_chon(args: &[String], cho_registry: bool) -> Result<TuyChon, String> {
@@ -59,6 +65,9 @@ pub(crate) fn tuy_chon(args: &[String], cho_registry: bool) -> Result<TuyChon, S
         reg: None,
         entry: None,
         khoa: Vec::new(),
+        require_sig: false,
+        allow_unsigned_local: false,
+        offline: false,
     };
     let mut i = 0;
     while i < args.len() {
@@ -84,6 +93,15 @@ pub(crate) fn tuy_chon(args: &[String], cho_registry: bool) -> Result<TuyChon, S
                     return Err("thiếu giá trị sau `--registry-key`".to_string());
                 };
                 tc.khoa.push(v.clone());
+            }
+            "--require-sig" if cho_registry => {
+                tc.require_sig = true;
+            }
+            "--allow-unsigned-local" if cho_registry => {
+                tc.allow_unsigned_local = true;
+            }
+            "--offline" if cho_registry => {
+                tc.offline = true;
             }
             a if a.starts_with('-') => return Err(format!("cờ lạ `{a}`")),
             a => {
@@ -139,37 +157,45 @@ pub(crate) fn registry_tu_chon(chon: Option<String>) -> Result<Registry, String>
     }
 }
 
-/// **VS3-5b/5c**: danh sách khoá công khai Ed25519 (32 byte) từ `--registry-key` lặp lại /
-/// `VIS_REGISTRY_KEY`.
-///
-/// Danh sách phân tách bằng dấu phẩy hoặc khoảng trắng (mỗi phần tử vẫn phải đúng 64 hex).
-/// Cờ tường minh + registry cục bộ ⇒ lỗi (tránh hiểu nhầm là đã kiểm chữ ký); biến môi trường +
-/// registry cục bộ ⇒ bỏ qua. Không có khoá ⇒ vec rỗng ⇒ registry HTTP **không** đòi chữ ký.
-pub(crate) fn khoa_cong_tu_chon(chon: &[String], reg: &Registry) -> Result<Vec<[u8; 32]>, String> {
-    let (raws, tu_co) = if !chon.is_empty() {
-        (chon.to_vec(), true)
-    } else {
-        match std::env::var("VIS_REGISTRY_KEY") {
-            Ok(s) => (vec![s], false),
-            Err(_) => return Ok(Vec::new()),
-        }
-    };
+/// **ST-412a**: gộp khoá tin cậy từ cờ/ENV/vis.toml `[trust].keys`.
+/// Nguồn: `--registry-key` + `VIS_REGISTRY_KEY` + `VIS_PKG_KEYS` + `[trust].keys`.
+pub(crate) fn gop_khoa_cong(
+    chon: &[String],
+    reg: &Registry,
+    trust_keys: &[String],
+) -> Result<Vec<[u8; 32]>, String> {
+    let mut raws: Vec<String> = Vec::new();
+    let co_co_tuong_minh = !chon.is_empty();
+    raws.extend(chon.iter().cloned());
+    if let Ok(s) = std::env::var("VIS_REGISTRY_KEY") {
+        raws.push(s);
+    }
+    if let Ok(s) = std::env::var("VIS_PKG_KEYS") {
+        raws.push(s);
+    }
+    raws.extend(trust_keys.iter().cloned());
+    if raws.is_empty() {
+        return Ok(Vec::new());
+    }
     if matches!(reg, Registry::CucBo(_)) {
-        return if tu_co {
-            Err(
+        // giữ tương thích cũ: cờ tường minh + registry cục bộ => lỗi
+        if co_co_tuong_minh {
+            return Err(
                 "`--registry-key` chỉ áp dụng cho registry HTTP(S) (`--registry http://...` hoặc `https://...`)"
                     .to_string(),
-            )
-        } else {
-            Ok(Vec::new())
-        };
+            );
+        }
+        // env/trust keys với registry cục bộ: bỏ qua (không hiểu nhầm).
+        return Ok(Vec::new());
     }
+    parse_khoa_cong(&raws)
+}
 
+fn parse_khoa_cong(raws: &[String]) -> Result<Vec<[u8; 32]>, String> {
     let mut out = Vec::new();
     let mut da = BTreeSet::new();
-    // **ST-288 (VD-273)**: khoá tin cậy cấu hình sai là lỗi **VS0708** (cùng mã với lúc xác minh).
     let ma = vis_diag::code(708);
-    for raw in &raws {
+    for raw in raws {
         let mut co = false;
         for phan in raw
             .split(|c: char| c == ',' || c.is_whitespace())
@@ -178,28 +204,18 @@ pub(crate) fn khoa_cong_tu_chon(chon: &[String], reg: &Registry) -> Result<Vec<[
             co = true;
             let b = crate::pkg_sig::hex_giai(phan, 32).map_err(|e| {
                 format!(
-                    "{ma}: khoá công khai Ed25519 thứ {} (`--registry-key`/`VIS_REGISTRY_KEY`): {e}",
-                    out.len() + 1
+                    "{ma}: khoá công khai Ed25519 (`--registry-key`/`VIS_REGISTRY_KEY`/`VIS_PKG_KEYS`/`[trust].keys`): {e}"
                 )
             })?;
             let mut khoa = [0u8; 32];
             khoa.copy_from_slice(&b);
-            // Giữ thứ tự xuất hiện; bỏ khoá trùng hoàn toàn.
             if da.insert(khoa) {
                 out.push(khoa);
             }
         }
         if !co {
-            return Err(format!(
-                "{ma}: khoá công khai Ed25519 thứ {} (`--registry-key`/`VIS_REGISTRY_KEY`): cần ít nhất một khoá 64 hex",
-                out.len() + 1
-            ));
+            // bỏ qua chuỗi rỗng
         }
-    }
-    if out.is_empty() {
-        return Err(format!(
-            "{ma}: cần ít nhất một khoá công khai Ed25519 (`--registry-key`/`VIS_REGISTRY_KEY`)"
-        ));
     }
     Ok(out)
 }
@@ -214,11 +230,15 @@ pub(crate) fn nap_goi(
     khoa_cong: &[[u8; 32]],
     uu_tien: &BTreeMap<String, Version>,
     net: &mut dyn vis_core::host::NetHost,
-) -> Result<(BTreeMap<String, Version>, Vec<GoiCai>), String> {
+    opts: &registry_http::HttpOpts,
+) -> Result<(BTreeMap<String, Version>, Vec<GoiCai>, Option<String>), String> {
     match reg {
-        Registry::CucBo(p) => giai_va_doc(p, roots, entry_override, uu_tien),
+        Registry::CucBo(p) => {
+            let (giai, ds) = giai_va_doc(p, roots, entry_override, uu_tien)?;
+            Ok((giai, ds, None))
+        }
         Registry::Http(base) => {
-            registry_http::tai_va_giai(base, roots, entry_override, khoa_cong, uu_tien, net)
+            registry_http::tai_va_giai(base, roots, entry_override, khoa_cong, uu_tien, net, opts)
         }
     }
 }

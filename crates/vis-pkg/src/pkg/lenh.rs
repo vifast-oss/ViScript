@@ -9,10 +9,7 @@ use super::semver::{Version, VersionReq};
 
 use super::goi::{ghi_cay, GoiCai, TepCai};
 use super::khoa::{ghi_lock, lock_con_thoa, rang_buoc_hieu_luc, roots_tu_lock, tao_khoa};
-use super::nguon::{
-    cwd, khoa_cong_tu_chon, nap_goi, registry_tu_chon, req_moi_phien_ban, tach_ten, tuy_chon,
-    TuyChon,
-};
+use super::nguon::{cwd, nap_goi, registry_tu_chon, req_moi_phien_ban, tach_ten, tuy_chon};
 use super::{bam, doc_lock, gc, nang_cap_lock, GoiKhoa, LOCK_PHIEN_BAN};
 
 /// Chạy `vis pkg …`; lỗi ⇒ `vis pkg: …` + exit **2** (mẫu `vis cache`, không mã mới).
@@ -48,6 +45,24 @@ pub(crate) fn chay(args: &[String], net: &mut dyn vis_core::host::NetHost) -> Re
         khac => Err(format!("lệnh lạ `{khac}` — {}", dung())),
     }
 }
+
+fn doc_trust_keys(cwd: &std::path::Path) -> Vec<String> {
+    let p = cwd.join("vis.toml");
+    let Ok(src) = std::fs::read_to_string(&p) else {
+        return Vec::new();
+    };
+    super::vis_toml::parse_vis_toml(&src)
+        .map(|t| t.trust_keys)
+        .unwrap_or_default()
+}
+
+fn http_opts(tc: &super::nguon::TuyChon) -> super::registry_http::HttpOpts {
+    super::registry_http::HttpOpts {
+        require_sig: tc.require_sig,
+        allow_unsigned_local: tc.allow_unsigned_local,
+        offline: tc.offline,
+    }
+}
 /// `vis pkg add <tên>[@<ràng buộc>] [--registry <dir>]`.
 ///
 /// **ST-128 (VD-125)**: giải đồ thị bằng [`resolver::Resolver`] — mỗi gói **đúng một** phiên bản,
@@ -60,19 +75,16 @@ pub(crate) fn lenh_add(
     args: &[String],
     net: &mut dyn vis_core::host::NetHost,
 ) -> Result<(), String> {
-    let TuyChon {
-        ten,
-        reg,
-        entry: entry_override,
-        khoa,
-    } = tuy_chon(args, true)?;
-    let Some(spec) = ten else {
+    let tc = tuy_chon(args, true)?;
+    let Some(spec) = tc.ten.clone() else {
         return Err(format!("thiếu tên gói — {}", dung()));
     };
     let (ten, req_nguoi_dung) = tach_ten(&spec)?;
-    let reg = registry_tu_chon(reg)?;
-    let khoa_cong = khoa_cong_tu_chon(&khoa, &reg)?;
+    let reg = registry_tu_chon(tc.reg.clone())?;
     let cwd = cwd()?;
+    let trust = doc_trust_keys(&cwd);
+    let khoa_cong = super::nguon::gop_khoa_cong(&tc.khoa, &reg, &trust)?;
+    let opts = http_opts(&tc);
     // Đọc lock cũ **trước** khi ghi gì (lock hỏng ⇒ dừng, không nửa vời).
     let khoa_cu = doc_lock(&cwd.join("vis.lock"), false)?;
     let mut roots = roots_tu_lock(&khoa_cu)?;
@@ -80,13 +92,14 @@ pub(crate) fn lenh_add(
     let req_tam = req_nguoi_dung.clone().unwrap_or_else(req_moi_phien_ban);
     roots.insert(ten.clone(), req_tam);
     // Giải **trước** khi ghi bất cứ thứ gì: xung đột ⇒ không tạo `.vis/`, không sửa `vis.lock`.
-    let (giai, ds) = nap_goi(
+    let (giai, ds, checksum_db) = nap_goi(
         &reg,
         &roots,
-        entry_override.as_deref().map(|e| (ten.as_str(), e)),
+        tc.entry.as_deref().map(|e| (ten.as_str(), e)),
         &khoa_cong,
         &BTreeMap::new(),
         net,
+        &opts,
     )?;
     // Root **ghi vào lock**: `@req` ⇒ đúng req đó; không `@` ⇒ `^<phiên bản đã chọn>`.
     if req_nguoi_dung.is_none() {
@@ -101,7 +114,12 @@ pub(crate) fn lenh_add(
     ghi_cay(&cwd, &ds)?;
     // 3) lock định dạng 2: `roots` + `version_req` hiệu lực của từng gói.
     let hieu_luc = rang_buoc_hieu_luc(&roots, &ds);
-    let khoa = tao_khoa(&roots, &ds, &hieu_luc);
+    let mut khoa = tao_khoa(&roots, &ds, &hieu_luc);
+    if let Some(db) = checksum_db {
+        khoa.checksum_db = Some(db);
+    } else if opts.offline {
+        khoa.checksum_db = Some("offline".to_string());
+    }
     ghi_lock(&cwd.join("vis.lock"), &khoa)
 }
 
@@ -202,29 +220,26 @@ pub(crate) fn lenh_update(
     args: &[String],
     net: &mut dyn vis_core::host::NetHost,
 ) -> Result<(), String> {
-    let TuyChon {
-        ten,
-        reg,
-        entry,
-        khoa,
-    } = tuy_chon(args, true)?;
-    if entry.is_some() {
+    let tc = tuy_chon(args, true)?;
+    if tc.entry.is_some() {
         return Err("`update` không nhận `--entry`".to_string());
     }
     let cwd = cwd()?;
     let lock_path = cwd.join("vis.lock");
     let khoa_cu = doc_lock(&lock_path, true)?;
-    if let Some(t) = &ten {
+    if let Some(t) = &tc.ten {
         if !khoa_cu.goi.iter().any(|g| &g.name == t) {
             return Err(format!("chưa cài gói `{t}` — không có trong `vis.lock`"));
         }
     }
-    let reg = registry_tu_chon(reg)?;
-    let khoa_cong = khoa_cong_tu_chon(&khoa, &reg)?;
+    let reg = registry_tu_chon(tc.reg.clone())?;
+    let trust = doc_trust_keys(&cwd);
+    let khoa_cong = super::nguon::gop_khoa_cong(&tc.khoa, &reg, &trust)?;
+    let opts = http_opts(&tc);
     let roots = roots_tu_lock(&khoa_cu)?;
     // **ST-288 (#142)**: soft pin (không hard pin) — xem doc hàm. Gói được update **không** ưu tiên.
     let mut uu_tien: BTreeMap<String, Version> = BTreeMap::new();
-    if let Some(t) = &ten {
+    if let Some(t) = &tc.ten {
         for g in &khoa_cu.goi {
             if &g.name != t {
                 if let Ok(v) = Version::parse(&g.version) {
@@ -234,7 +249,7 @@ pub(crate) fn lenh_update(
         }
     }
     // Giải **lại** toàn bộ (tất định) rồi so với lock cũ để biết gói nào đổi.
-    let (giai, ds) = nap_goi(&reg, &roots, None, &khoa_cong, &uu_tien, net)?;
+    let (giai, ds, checksum_db) = nap_goi(&reg, &roots, None, &khoa_cong, &uu_tien, net, &opts)?;
     let cu: BTreeMap<&str, &GoiKhoa> = khoa_cu.goi.iter().map(|g| (g.name.as_str(), g)).collect();
     let mut doi = khoa_cu.can_migrate() || khoa_cu.roots.is_empty();
     let mut can_cai: Vec<GoiCai> = Vec::new();
@@ -261,6 +276,7 @@ pub(crate) fn lenh_update(
                         })
                         .collect(),
                     deps: g.deps.clone(),
+                    sig: g.sig.clone(),
                 });
                 let _ = v;
                 doi = true;
@@ -271,7 +287,12 @@ pub(crate) fn lenh_update(
         ghi_cay(&cwd, &can_cai)?;
     }
     let hieu_luc = rang_buoc_hieu_luc(&roots, &ds);
-    let khoa = tao_khoa(&roots, &ds, &hieu_luc);
+    let mut khoa = tao_khoa(&roots, &ds, &hieu_luc);
+    if let Some(db) = checksum_db {
+        khoa.checksum_db = Some(db);
+    } else if opts.offline {
+        khoa.checksum_db = Some("offline".to_string());
+    }
     if doi {
         ghi_lock(&lock_path, &khoa)?;
     }
@@ -517,13 +538,8 @@ pub(crate) fn lenh_lock(
     args: &[String],
     net: &mut dyn vis_core::host::NetHost,
 ) -> Result<(), String> {
-    let TuyChon {
-        ten,
-        reg,
-        entry,
-        khoa,
-    } = tuy_chon(args, true)?;
-    if ten.is_some() || entry.is_some() {
+    let tc = tuy_chon(args, true)?;
+    if tc.ten.is_some() || tc.entry.is_some() {
         return Err(format!("`lock` không nhận tên gói/--entry — {}", dung()));
     }
     let cwd = cwd()?;
@@ -535,18 +551,25 @@ pub(crate) fn lenh_lock(
         .map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
     let toml = super::vis_toml::parse_vis_toml(&src)?;
     let manifest_hash = super::vis_toml::bam_vis_toml(&src);
-    let reg = registry_tu_chon(reg)?;
-    let khoa_cong = khoa_cong_tu_chon(&khoa, &reg)?;
+    let reg = registry_tu_chon(tc.reg.clone())?;
+    let khoa_cong = super::nguon::gop_khoa_cong(&tc.khoa, &reg, &toml.trust_keys)?;
+    let opts = http_opts(&tc);
     let mut roots: BTreeMap<String, VersionReq> = BTreeMap::new();
     for (ten_dep, req_s) in &toml.deps {
         let r = VersionReq::parse(req_s)
             .map_err(|e| format!("ràng buộc `{ten_dep}` trong vis.toml: {e}"))?;
         roots.insert(ten_dep.clone(), r);
     }
-    let (_giai, ds) = nap_goi(&reg, &roots, None, &khoa_cong, &BTreeMap::new(), net)?;
+    let (_giai, ds, checksum_db) =
+        nap_goi(&reg, &roots, None, &khoa_cong, &BTreeMap::new(), net, &opts)?;
     let hieu_luc = rang_buoc_hieu_luc(&roots, &ds);
     let mut khoa = tao_khoa(&roots, &ds, &hieu_luc);
     khoa.manifest_hash = Some(manifest_hash);
+    if let Some(db) = checksum_db {
+        khoa.checksum_db = Some(db);
+    } else if opts.offline {
+        khoa.checksum_db = Some("offline".to_string());
+    }
     ghi_lock(&cwd.join("vis.lock"), &khoa)?;
     println!(
         "đã ghi vis.lock (định dạng {}, {} gói)",

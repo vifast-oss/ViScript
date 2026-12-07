@@ -115,6 +115,8 @@ pub struct GoiKhoa {
     /// (đọc từ manifest `deps`), đã chuẩn hoá bằng cùng bộ với `roots`. Tuỳ chọn: vắng/`{}` ⇒
     /// không ghi khoá (byte-identical với lock `1.0.0`). `LOCK_PHIEN_BAN` vẫn `2`.
     pub deps: BTreeMap<String, String>,
+    /// **ST-412a (ADR-013 Pha 3)**: chữ ký Ed25519 của gói (128 hex). `None` khi chưa ký/offline.
+    pub sig: Option<String>,
 }
 
 /// Định dạng **hiện tại** của `vis.lock` (ST-409c/ADR-013: v3).
@@ -372,6 +374,7 @@ fn doc_lock_noi_bo(duong: &Path, bat_buoc: bool, cho_migrate: bool) -> Result<Kh
         };
         // **ADR-003-B / `#119` (VD-449 W3)**: `deps` của gói (vắng/`{}` ⇒ rỗng).
         let deps = doc_map_req(p, "deps")?;
+        let sig = lay_chuoi(p, "sig");
         out.push(GoiKhoa {
             name,
             version,
@@ -380,6 +383,7 @@ fn doc_lock_noi_bo(duong: &Path, bat_buoc: bool, cho_migrate: bool) -> Result<Kh
             files,
             version_req,
             deps,
+            sig,
         });
     }
     out.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));
