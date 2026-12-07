@@ -24,6 +24,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     let mut dung_vm = false;
     // **ST-292 (P4)**: số worker evaluator; mặc định 1 = đường cũ, không đổi default.
     let mut workers = 1usize;
+    let mut da_dat_workers = false;
     let mut dump = false;
     let mut dung_cache = true;
     let mut dump_deps = false;
@@ -76,7 +77,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                         eprintln!("vis run: `--workers 0` không hợp lệ (phải >= 1)");
                         return ExitCode::from(2);
                     }
-                    Ok(n) => workers = n,
+                    Ok(n) => {
+                        workers = n;
+                        da_dat_workers = true;
+                    }
                     Err(_) => {
                         eprintln!("vis run: `--workers {v}` phải là số nguyên >= 1");
                         return ExitCode::from(2);

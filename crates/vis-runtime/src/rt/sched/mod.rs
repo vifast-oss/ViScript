@@ -18,5 +18,5 @@ mod frame_su_kien;
 mod scheduler;
 mod trigger;
 
-pub use scheduler::Scheduler;
+pub use scheduler::{KenhSlot, Scheduler};
 pub(crate) use trigger::{FRAME_CANCEL_BYTES, FRAME_CANCEL_TEST, FRAME_CANCEL_TURNS};

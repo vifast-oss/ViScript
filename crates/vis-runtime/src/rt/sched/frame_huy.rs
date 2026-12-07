@@ -110,7 +110,7 @@ impl Scheduler {
         // 1b) **VS3-2a**: gỡ trạng thái chờ rendezvous của frame khỏi mọi kênh. Không đóng
         //     kênh, không đụng handle; sender `Taken` coi như đã gửi, receiver đã ghép giá trị
         //     thì giá trị bị bỏ (không refund — cùng tinh thần không-refund của ngân sách).
-        let kenh: Vec<Rc<RefCell<Chan>>> = self.kenh.clone();
+        let kenh: Vec<Rc<RefCell<Chan>>> = self.kenh.iter().filter_map(|s| s.w.upgrade()).collect();
         let mut chan_clean = false;
         for c in kenh {
             if c.borrow_mut().huy_frame(id) {

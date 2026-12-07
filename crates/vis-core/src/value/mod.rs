@@ -21,6 +21,7 @@ use std::rc::Rc;
 
 use vis_hir::hir::{HBody, HPat};
 
+pub mod gc;
 mod lit;
 mod map;
 mod runtime;

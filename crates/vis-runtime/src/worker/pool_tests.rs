@@ -144,19 +144,14 @@ fn steal_pool_phan_tan_va_dong_sach() {
         let got = Arc::clone(&got);
         th.push(std::thread::spawn(move || {
             let mut local = 0usize;
-            loop {
-                match p.pop_or_steal(wi) {
-                    Some(v) => {
-                        if v == 0 {
-                            std::thread::sleep(std::time::Duration::from_millis(40));
-                        } else {
-                            std::thread::sleep(std::time::Duration::from_millis(5));
-                        }
-                        local += 1;
-                        got.fetch_add(1, Ordering::Relaxed);
-                    }
-                    None => break,
+            while let Some(v) = p.pop_or_steal(wi) {
+                if v == 0 {
+                    std::thread::sleep(std::time::Duration::from_millis(40));
+                } else {
+                    std::thread::sleep(std::time::Duration::from_millis(5));
                 }
+                local += 1;
+                got.fetch_add(1, Ordering::Relaxed);
             }
             local
         }));

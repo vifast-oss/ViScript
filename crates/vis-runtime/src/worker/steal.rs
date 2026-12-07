@@ -148,16 +148,15 @@ impl<T> StealPool<T> {
                 return Some(v);
             }
 
-            let mut g = self.global.lock().unwrap_or_else(|e| e.into_inner());
+            let g = self.global.lock().unwrap_or_else(|e| e.into_inner());
             if g.pending == 0 && g.closed {
                 return None;
             }
             // quick recheck
-            let has_local = self.locals[i]
+            let has_local = !self.locals[i]
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
-                .len()
-                > 0;
+                .is_empty();
             if has_local || !g.queue.is_empty() {
                 continue;
             }

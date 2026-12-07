@@ -1,0 +1,390 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-411c (ADR-012 Pha 3 / VD-479)** — CycleTracker 0 unsafe (Bacon–Rajan dạng đơn giản, sound).
+//!
+//! Mục tiêu: cắt chu trình `Env <-> Closure` và chu trình `Chan` tự giữ `Value::Chan`.
+//! Chỉ thu khi chắc chắn không còn tham chiếu ngoài tập `live`.
+
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::rc::{Rc, Weak};
+
+use super::runtime::Chan;
+use super::Env;
+use super::Value;
+
+#[derive(Clone)]
+enum TrackedNode {
+    Env(Weak<RefCell<HashMap<u32, Value>>>),
+    Chan(Weak<RefCell<Chan>>),
+}
+
+impl TrackedNode {
+    fn as_ptr(&self) -> usize {
+        match self {
+            TrackedNode::Env(w) => w.as_ptr() as usize,
+            TrackedNode::Chan(w) => w.as_ptr() as usize,
+        }
+    }
+    fn strong_count(&self) -> usize {
+        match self {
+            TrackedNode::Env(w) => w.strong_count(),
+            TrackedNode::Chan(w) => w.strong_count(),
+        }
+    }
+    fn upgrade(&self) -> Option<StrongNode> {
+        match self {
+            TrackedNode::Env(w) => w.upgrade().map(StrongNode::Env),
+            TrackedNode::Chan(w) => w.upgrade().map(StrongNode::Chan),
+        }
+    }
+}
+
+#[derive(Clone)]
+enum StrongNode {
+    Env(Rc<RefCell<HashMap<u32, Value>>>),
+    Chan(Rc<RefCell<Chan>>),
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct GcStats {
+    pub scanned: usize,
+    pub collected: usize,
+    pub live_after: usize,
+}
+
+const DEFAULT_THRESHOLD: usize = 1024;
+
+struct CycleTracker {
+    nodes: Vec<TrackedNode>,
+    threshold: usize,
+    total_collected: usize,
+    total_runs: usize,
+}
+
+impl Default for CycleTracker {
+    fn default() -> Self {
+        Self {
+            nodes: Vec::new(),
+            threshold: DEFAULT_THRESHOLD,
+            total_collected: 0,
+            total_runs: 0,
+        }
+    }
+}
+
+thread_local! {
+    static TRACKER: RefCell<CycleTracker> = RefCell::new(CycleTracker::default());
+}
+
+pub fn track_env(env: &Env) {
+    TRACKER.with(|t| {
+        let mut tr = t.borrow_mut();
+        tr.nodes.push(TrackedNode::Env(Rc::downgrade(env)));
+        if tr.nodes.len() >= tr.threshold {
+            drop(tr);
+            collect();
+        }
+    });
+}
+
+pub fn track_chan(chan: &Rc<RefCell<Chan>>) {
+    TRACKER.with(|t| {
+        let mut tr = t.borrow_mut();
+        tr.nodes.push(TrackedNode::Chan(Rc::downgrade(chan)));
+        if tr.nodes.len() >= tr.threshold {
+            drop(tr);
+            collect();
+        }
+    });
+}
+
+pub fn live_count() -> usize {
+    TRACKER.with(|t| {
+        t.borrow()
+            .nodes
+            .iter()
+            .filter(|n| n.strong_count() > 0)
+            .count()
+    })
+}
+
+pub fn reset_for_test() {
+    TRACKER.with(|t| {
+        let mut tr = t.borrow_mut();
+        tr.nodes.clear();
+        tr.threshold = DEFAULT_THRESHOLD;
+        tr.total_collected = 0;
+        tr.total_runs = 0;
+    });
+}
+
+fn visit_value(v: &Value, f: &mut impl FnMut(usize, &Value)) {
+    match v {
+        Value::Fn(c) => {
+            f(Rc::as_ptr(&c.env) as usize, v);
+        }
+        Value::Vm(c) => {
+            for it in c.captured.iter() {
+                visit_value(it, f);
+            }
+        }
+        Value::Chan(c) => {
+            f(Rc::as_ptr(c) as usize, v);
+        }
+        Value::List(xs) | Value::Set(xs) => {
+            for it in xs.iter() {
+                visit_value(it, f);
+            }
+        }
+        Value::Map(m) => {
+            for (k, vv) in m.iter() {
+                visit_value(k, f);
+                visit_value(vv, f);
+            }
+        }
+        Value::Record(r) => {
+            for (_, vv) in &r.fields {
+                visit_value(vv, f);
+            }
+        }
+        Value::Enum(e) => {
+            for vv in e.args.iter() {
+                visit_value(vv, f);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn node_values(node: &StrongNode) -> Vec<Value> {
+    match node {
+        StrongNode::Env(rc) => rc.borrow().values().cloned().collect(),
+        StrongNode::Chan(rc) => {
+            let c = rc.borrow();
+            let mut out: Vec<Value> = c.buf.iter().cloned().collect();
+            for sw in &c.send_waiters {
+                out.push(sw.value.clone());
+            }
+            for v in c.recv_values.values() {
+                out.push(v.clone());
+            }
+            out
+        }
+    }
+}
+
+pub fn collect() -> GcStats {
+    TRACKER.with(|t| {
+        let mut tr = t.borrow_mut();
+        tr.total_runs += 1;
+        // prune dead + dedup
+        let mut seen: HashSet<usize> = HashSet::new();
+        let mut live: HashMap<usize, StrongNode> = HashMap::new();
+        let mut kept: Vec<TrackedNode> = Vec::new();
+        for n in tr.nodes.drain(..) {
+            if n.strong_count() == 0 {
+                continue;
+            }
+            let p = n.as_ptr();
+            if !seen.insert(p) {
+                // still keep one weak
+                kept.push(n);
+                continue;
+            }
+            if let Some(s) = n.upgrade() {
+                live.insert(p, s);
+            }
+            kept.push(n);
+        }
+        tr.nodes = kept;
+        let scanned = live.len();
+        if scanned == 0 {
+            tr.threshold = DEFAULT_THRESHOLD;
+            return GcStats {
+                scanned,
+                collected: 0,
+                live_after: 0,
+            };
+        }
+
+        // ext_rc = strong_count - 1 (the temp strong ref in live)
+        let mut ext_rc: HashMap<usize, usize> = HashMap::new();
+        for (p, n) in &live {
+            let sc = match n {
+                StrongNode::Env(rc) => Rc::strong_count(rc),
+                StrongNode::Chan(rc) => Rc::strong_count(rc),
+            };
+            ext_rc.insert(*p, sc.saturating_sub(1));
+        }
+
+        // build edges and subtract internal refs (sound: only subtract when pointing to tracked node directly)
+        let mut edges: HashMap<usize, Vec<usize>> = HashMap::new();
+        for (p, n) in &live {
+            let mut e: Vec<usize> = Vec::new();
+            let vals = node_values(n);
+            let mut seen_edge: HashSet<usize> = HashSet::new();
+            for v in &vals {
+                visit_value(v, &mut |dst, _| {
+                    if live.contains_key(&dst) && seen_edge.insert(dst) {
+                        e.push(dst);
+                        if let Some(x) = ext_rc.get_mut(&dst) {
+                            *x = x.saturating_sub(1);
+                        }
+                    }
+                });
+            }
+            edges.insert(*p, e);
+        }
+
+        // mark reachable from roots (ext_rc > 0)
+        let mut reachable: HashSet<usize> = HashSet::new();
+        let mut q: VecDeque<usize> = VecDeque::new();
+        for (p, rcx) in &ext_rc {
+            if *rcx > 0 {
+                reachable.insert(*p);
+                q.push_back(*p);
+            }
+        }
+        while let Some(u) = q.pop_front() {
+            if let Some(es) = edges.get(&u) {
+                for &v in es {
+                    if reachable.insert(v) {
+                        q.push_back(v);
+                    }
+                }
+            }
+        }
+
+        // sweep unreachable
+        let mut collected = 0usize;
+        for (p, n) in &live {
+            if reachable.contains(p) {
+                continue;
+            }
+            match n {
+                StrongNode::Env(rc) => {
+                    if let Ok(mut m) = rc.try_borrow_mut() {
+                        m.clear();
+                    }
+                }
+                StrongNode::Chan(rc) => {
+                    if let Ok(mut c) = rc.try_borrow_mut() {
+                        c.buf.clear();
+                        c.send_waiters.clear();
+                        c.recv_waiters.clear();
+                        c.recv_values.clear();
+                        c.shared = None;
+                    }
+                }
+            }
+            collected += 1;
+        }
+        // drop strong refs
+        drop(live);
+
+        tr.nodes.retain(|n| n.strong_count() > 0);
+        let live_after = tr.nodes.len();
+        tr.total_collected += collected;
+        tr.threshold = (live_after.saturating_mul(2)).max(DEFAULT_THRESHOLD);
+        GcStats {
+            scanned,
+            collected,
+            live_after,
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::value::{Closure, Value};
+    use vis_hir::hir::HBody;
+
+    fn mk_env() -> Env {
+        Rc::new(RefCell::new(HashMap::new()))
+    }
+
+    fn mk_closure(env: Env) -> Value {
+        let c = Closure {
+            name: "cl".into(),
+            params: Vec::new(),
+            param_depths: Vec::new(),
+            body: HBody::Stmts(vec![]),
+            env,
+            ret_depth: 0,
+            frame_body: std::cell::OnceCell::new(),
+        };
+        Value::Fn(Rc::new(c))
+    }
+
+    #[test]
+    fn collect_cycle_env_closure() {
+        reset_for_test();
+        let a = mk_env();
+        let b = mk_env();
+        let ca = mk_closure(Rc::clone(&b));
+        let cb = mk_closure(Rc::clone(&a));
+        a.borrow_mut().insert(1, ca);
+        b.borrow_mut().insert(2, cb);
+        track_env(&a);
+        track_env(&b);
+        drop(a);
+        drop(b);
+        let st = collect();
+        assert_eq!(st.live_after, 0);
+        assert!(st.collected >= 2);
+    }
+
+    #[test]
+    fn stress_10k_env_cycles_live_after_zero() {
+        reset_for_test();
+        for i in 0..10_000u32 {
+            let a = mk_env();
+            let b = mk_env();
+            let ca = mk_closure(Rc::clone(&b));
+            let cb = mk_closure(Rc::clone(&a));
+            a.borrow_mut().insert(i, ca);
+            b.borrow_mut().insert(i + 1, cb);
+            track_env(&a);
+            track_env(&b);
+            // drop both -> cycle rác
+        }
+        let st = collect();
+        assert_eq!(st.live_after, 0, "live_after phải 0, got {:?}", st);
+    }
+
+    #[test]
+    fn stress_10k_chan_cycles_live_after_zero() {
+        reset_for_test();
+        for i in 0..10_000u32 {
+            let c1 = Rc::new(RefCell::new(Chan {
+                id: i,
+                cap: 1,
+                buf: std::collections::VecDeque::new(),
+                closed: false,
+                shared: None,
+                send_waiters: std::collections::VecDeque::new(),
+                recv_waiters: std::collections::VecDeque::new(),
+                recv_values: HashMap::new(),
+            }));
+            let c2 = Rc::new(RefCell::new(Chan {
+                id: i + 10_000_000,
+                cap: 1,
+                buf: std::collections::VecDeque::new(),
+                closed: false,
+                shared: None,
+                send_waiters: std::collections::VecDeque::new(),
+                recv_waiters: std::collections::VecDeque::new(),
+                recv_values: HashMap::new(),
+            }));
+            c1.borrow_mut().buf.push_back(Value::Chan(Rc::clone(&c2)));
+            c2.borrow_mut().buf.push_back(Value::Chan(Rc::clone(&c1)));
+            track_chan(&c1);
+            track_chan(&c2);
+            drop(c1);
+            drop(c2);
+        }
+        let st = collect();
+        assert_eq!(st.live_after, 0, "live_after phải 0, got {:?}", st);
+    }
+}

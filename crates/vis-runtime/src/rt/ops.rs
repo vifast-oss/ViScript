@@ -55,7 +55,11 @@ pub fn tao_kenh(host: &mut dyn Host, cap: i64, span: Span) -> R<Value> {
     }
 
     let mut s = host.sched().borrow_mut();
-    let id = s.kenh.len() as u32 + 1;
+    let id = s.next_chan_id;
+    s.next_chan_id = s.next_chan_id.wrapping_add(1).max(1);
+    if s.kenh.len() > 256 {
+        s.kenh.retain(|s| s.w.strong_count() > 0);
+    }
     let c = Rc::new(RefCell::new(Chan {
         id,
         cap: cap as usize,
@@ -66,7 +70,12 @@ pub fn tao_kenh(host: &mut dyn Host, cap: i64, span: Span) -> R<Value> {
         recv_waiters: VecDeque::new(),
         recv_values: HashMap::new(),
     }));
-    s.kenh.push(Rc::clone(&c));
+    s.kenh.push(crate::rt::sched::KenhSlot {
+        w: Rc::downgrade(&c),
+        id,
+        cap: cap as usize,
+    });
+    vis_core::value::gc::track_chan(&c);
     Ok(Value::Chan(c))
 }
 
