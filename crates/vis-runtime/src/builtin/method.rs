@@ -44,6 +44,7 @@ pub fn method(
         Value::Map(kv) => map_method(host, kv, name, args, span),
         // **ST-61 (VD-96)**: `send`/`recv`/`close` — **một** hiện thực cho cả interp lẫn VM.
         Value::Chan(c) => chan_method(host, c, name, args, span),
+        Value::Record(r) if r.name == "Span" => span_method(&r, name, args, span),
         other => Err(trap(
             RT,
             format!("`{}` không có phương thức `{name}`", other.show()),
@@ -63,6 +64,43 @@ fn chan_method(
     span: Span,
 ) -> vis_core::trap::R<Value> {
     crate::rt::chan::method(host, c, name, args, span)
+}
+
+/// **ST-410b (ADR-014 Pha 2A)**: `Span.to_str() -> "{file}:{line}:{col}"` (interp + VM).
+fn span_method(
+    r: &vis_core::value::VisRecord,
+    name: &str,
+    args: Vec<Value>,
+    span: Span,
+) -> vis_core::trap::R<Value> {
+    match name {
+        "to_str" => {
+            if !args.is_empty() {
+                return Err(trap(
+                    RT,
+                    format!("`Span.to_str` nhận 0 đối số, nhận {}", args.len()),
+                    span,
+                ));
+            }
+            let mut file = "";
+            let mut line: i64 = 0;
+            let mut col: i64 = 0;
+            for (k, v) in &r.fields {
+                match (k.as_str(), v) {
+                    ("file", Value::Str(s)) => file = s.as_str(),
+                    ("line", Value::Int(n)) => line = *n,
+                    ("col", Value::Int(n)) => col = *n,
+                    _ => {}
+                }
+            }
+            Ok(Value::Str(format!("{file}:{line}:{col}")))
+        }
+        _ => Err(trap(
+            RT,
+            format!("`Span` không có phương thức `{name}`"),
+            span,
+        )),
+    }
 }
 
 fn list_method(

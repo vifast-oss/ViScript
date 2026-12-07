@@ -317,7 +317,7 @@ impl<'a> Lowerer<'a> {
                 (
                     "span".into(),
                     1,
-                    Type::Opt(Box::new(Type::Str)),
+                    Type::Opt(Box::new(Type::Record(RecId(2)))),
                     vec![Type::Error],
                 ),
             ],
@@ -338,7 +338,7 @@ impl<'a> Lowerer<'a> {
             // Error/RowSet ⇒ id ổn định. Tệp này phải **dựng lại bảng tên** của chính nó (mỗi tệp
             // một `Lowerer`), nếu không tên dựng sẵn chỉ tra được trong tệp đầu.
             const BUILTIN_ENUMS: [&str; 2] = ["Json", "SqlValue"];
-            const BUILTIN_RECS: [&str; 2] = ["Error", "RowSet"];
+            const BUILTIN_RECS: [&str; 3] = ["Error", "RowSet", "Span"];
             for (i, e) in self.tbl.enums().iter().enumerate() {
                 if !BUILTIN_ENUMS.contains(&e.name.as_str()) {
                     continue;
@@ -435,8 +435,9 @@ impl<'a> Lowerer<'a> {
         {
             self.variant_index.push(((*n).to_string(), json_id, i));
         }
-        // --- bản ghi `Error` (VD-222 điểm 2–3): `source: Error?` đệ quy; `span: str?` ---
+        // --- bản ghi `Error` (VD-222/410b): `source: Error?` đệ quy; `span: Span?` ---
         let error_id = RecId(self.tbl.recs().len() as u32);
+        let span_id = RecId(2);
         self.tbl.push_rec(RecDef {
             name: Some("Error".into()),
             fields: vec![
@@ -454,7 +455,7 @@ impl<'a> Lowerer<'a> {
                 },
                 FieldDef {
                     name: "span".into(),
-                    ty: Type::Opt(Box::new(Type::Str)),
+                    ty: Type::Opt(Box::new(Type::Record(span_id))),
                     span: span0,
                     has_default: false,
                 },
@@ -552,6 +553,47 @@ impl<'a> Lowerer<'a> {
             anonymous: false,
         });
         self.rec_names.push(("RowSet".into(), rowset_id));
+        // --- bản ghi `Span` (ST-410b, ADR-014 Pha 2A): SAU RowSet => RecId(2) ổn định ---
+        let span_rec_id = RecId(self.tbl.recs().len() as u32);
+        debug_assert_eq!(span_rec_id.0, 2, "Span phải là RecId(2)");
+        self.tbl.push_rec(RecDef {
+            name: Some("Span".into()),
+            fields: vec![
+                FieldDef {
+                    name: "file".into(),
+                    ty: Type::Str,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "line".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "col".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "end_line".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "end_col".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+            ],
+            span: span0,
+            anonymous: false,
+        });
+        self.rec_names.push(("Span".into(), span_rec_id));
     }
 
     /// Khai một tên trong khung hiện tại; khai lại **cùng khung** ⇒ `VS0302` (VD-44 #2).
@@ -587,6 +629,7 @@ impl<'a> Lowerer<'a> {
                     // **VD-241 (Gate 1)**: enum/record dựng sẵn của module `std.sqlite`.
                     | "SqlValue"
                     | "RowSet"
+                    | "Span"
             )
             && self
                 .symbols
@@ -597,7 +640,7 @@ impl<'a> Lowerer<'a> {
             self.diag(
                 &NAME_CODES[1],
                 format!(
-                    "`{name}` là tên dự trữ của chuẩn dựng sẵn (`Option`/`Result`/`Json`/`Error`) — không được khai lại ở phạm vi toàn cục"
+                    "`{name}` là tên dự trữ của chuẩn dựng sẵn (`Option`/`Result`/`Json`/`Error`/`Span`) — không được khai lại ở phạm vi toàn cục"
                 ),
                 span,
             );
@@ -696,7 +739,7 @@ impl<'a> Lowerer<'a> {
     /// làm **tiền tố ctor** (`Json.Arr(…)`, `SqlValue.Integer(…)`) dưới `NamePolicy::Strict` —
     /// `maybe_enum_lit` sẽ phân giải tiếp. Tên **trần** vẫn đi đường cũ.
     pub(crate) fn la_ten_kieu_dung_san(&self, name: &str) -> bool {
-        if !matches!(name, "Json" | "SqlValue" | "Error" | "RowSet") {
+        if !matches!(name, "Json" | "SqlValue" | "Error" | "RowSet" | "Span") {
             return false;
         }
         self.enum_names.iter().any(|(n, _)| n == name)

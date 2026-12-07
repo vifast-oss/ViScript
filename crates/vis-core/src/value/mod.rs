@@ -436,14 +436,35 @@ impl Value {
         }
     }
 
-    /// **VD-222 (điểm 2–3)** — dựng bản ghi `Error` dựng sẵn (`message`, `source = None`, `span = None`).
-    pub fn ban_ghi_error(message: impl Into<String>, span: Option<String>) -> Value {
+    /// **ST-410b (ADR-014 Pha 2A)** — dựng bản ghi `Span` có cấu trúc.
+    pub fn ban_ghi_span(
+        file: impl Into<String>,
+        line: i64,
+        col: i64,
+        end_line: i64,
+        end_col: i64,
+    ) -> Value {
+        Value::record(
+            "Span",
+            vec![
+                ("file".into(), Value::Str(file.into())),
+                ("line".into(), Value::Int(line)),
+                ("col".into(), Value::Int(col)),
+                ("end_line".into(), Value::Int(end_line)),
+                ("end_col".into(), Value::Int(end_col)),
+            ],
+        )
+    }
+
+    /// **VD-222 (điểm 2–3) + ST-410b** — dựng bản ghi `Error` dựng sẵn
+    /// (`message`, `source = None`, `span = None|Some(Span{...})`).
+    pub fn ban_ghi_error(message: impl Into<String>, span: Option<Value>) -> Value {
         Value::record(
             "Error",
             vec![
                 ("message".into(), Value::Str(message.into())),
                 ("source".into(), Value::none()),
-                ("span".into(), Value::opt(span.map(Value::Str))),
+                ("span".into(), Value::opt(span)),
             ],
         )
     }

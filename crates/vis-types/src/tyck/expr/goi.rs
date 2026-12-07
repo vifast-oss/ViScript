@@ -228,6 +228,21 @@ impl<'a> Checker<'a> {
             } if k == "Chan" && c_args.len() == 1 => {
                 return self.kiem_chan_method(c_args, name, &arg_tys, args, span);
             }
+            // **ST-410b (ADR-014 Pha 2A)**: phương thức bản ghi dựng sẵn.
+            Type::Record(rec_id) => {
+                let rec_name = self
+                    .types
+                    .rec(*rec_id)
+                    .and_then(|r| r.name.clone())
+                    .unwrap_or_default();
+                match (rec_name.as_str(), name) {
+                    ("Span", "to_str") => {
+                        self.arity(args, 0, name, span);
+                        Type::Str
+                    }
+                    _ => return None,
+                }
+            }
             Type::List(_) => {
                 let e = elem(recv);
                 match name {

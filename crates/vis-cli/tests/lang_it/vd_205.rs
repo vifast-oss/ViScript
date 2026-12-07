@@ -105,17 +105,87 @@ fn decode_err_ban_ghi_error() {
     assert_eq!(a.1, b.1, "hai đường phải cùng byte");
 }
 
-/// (4) Bản ghi `Error` dựng sẵn có **đủ 3 trường** (`message`, `source: Error?`, `span: str?`).
+/// (4) Bản ghi `Error` dựng sẵn có **đủ 3 trường** (`message`, `source: Error?`, `span: Span?`).
+/// **ST-410b**: `span` đổi từ `str?` sang `Span?`.
 #[test]
 fn error_record_co_du_truong() {
     let [a, b] = chay_ca_hai(
         "fields",
-        "use std.json\nfn main() -> ():\n    match json.decode(\"nul\"):\n        Ok(_): print(\"o\")\n        Err(e):\n            let m: str = e.message\n            let _s: Error? = e.source\n            let _p: str? = e.span\n            print(\"fields-ok\")\n",
+        "use std.json\nfn main() -> ():\n    match json.decode(\"nul\"):\n        Ok(_): print(\"o\")\n        Err(e):\n            let m: str = e.message\n            let _s: Error? = e.source\n            let _p: Span? = e.span\n            print(\"fields-ok\")\n",
     );
     for r in [&a, &b] {
         assert_eq!(r.0, 0, "{r:?}");
         assert_eq!(r.1, "fields-ok\n");
     }
+}
+
+/// (ST-410b/5a) Tạo `Span` & `Error` có `span: Some(Span(...))`, đọc field và `to_str()`.
+#[test]
+fn error_span_co_cau_truc_va_to_str() {
+    let [a, b] = chay_ca_hai(
+        "span_ok",
+        "fn main() -> ():\n    let sp = Span(file: \"app.vis\", line: 10, col: 4, end_line: 10, end_col: 9)\n    let e = Error(message: \"boom\", source: None, span: Some(sp))\n    let f: str = e.span?.file ?? \"\"\n    let l: int = e.span?.line ?? 0\n    let s: str = e.span?.to_str() ?? \"\"\n    print(f)\n    print(l)\n    print(s)\n",
+    );
+    for r in [&a, &b] {
+        assert_eq!(r.0, 0, "{r:?}");
+        assert_eq!(r.1, "app.vis\n10\napp.vis:10:4\n");
+    }
+    assert_eq!(a.1, b.1);
+}
+
+/// (ST-410b/5b) `Error` với `span: None` => `e.span?.to_str()` == None.
+#[test]
+fn error_span_none_to_str() {
+    let [a, b] = chay_ca_hai(
+        "span_none",
+        "fn main() -> ():\n    let e = Error(message: \"x\", source: None, span: None)\n    match e.span?.to_str():\n        Some(_): print(\"some\")\n        None: print(\"none\")\n",
+    );
+    for r in [&a, &b] {
+        assert_eq!(r.0, 0, "{r:?}");
+        assert_eq!(r.1, "none\n");
+    }
+    assert_eq!(a.1, b.1);
+}
+
+/// (ST-410b/5c) Gán `span: Some("chuỗi cũ")` vào `Error` => tyck từ chối VS0412.
+#[test]
+fn error_span_chuoi_cu_bi_tu_choi() {
+    let [a, b] = chay_ca_hai(
+        "span_bad",
+        "fn main() -> ():\n    let e = Error(message: \"x\", source: None, span: Some(\"a:1:1\"))\n    print(e.message)\n",
+    );
+    for r in [&a, &b] {
+        assert_ne!(r.0, 0, "phải từ chối span chuỗi: {r:?}");
+        assert!(r.2.contains("VS0412"), "phải báo VS0412: {r:?}");
+    }
+}
+
+/// (ST-410b/5d) `json.encode(err)` xuất object span cấu trúc (hoặc null).
+#[test]
+fn json_encode_error_span_co_cau_truc() {
+    let [a, b] = chay_ca_hai(
+        "span_json",
+        "use std.json\nfn main() -> ():\n    let sp = Span(file: \"f.vis\", line: 1, col: 2, end_line: 1, end_col: 3)\n    let e = Error(message: \"m\", source: None, span: Some(sp))\n    let s = json.encode(e)\n    print(s.contains(\"\\\"file\\\":\\\"f.vis\\\"\"))\n    print(s.contains(\"\\\"line\\\":1\"))\n    let e2 = Error(message: \"m2\", source: None, span: None)\n    let s2 = json.encode(e2)\n    print(s2.contains(\"\\\"span\\\":null\"))\n",
+    );
+    for r in [&a, &b] {
+        assert_eq!(r.0, 0, "{r:?}");
+        assert_eq!(r.1, "true\ntrue\ntrue\n");
+    }
+    assert_eq!(a.1, b.1);
+}
+
+/// (ST-410b/5e) `impl Error` cho kiểu người dùng với `fn span(self) -> Span?`.
+#[test]
+fn impl_error_span_tra_span() {
+    let [a, b] = chay_ca_hai(
+        "impl_span",
+        "type MyE:\n    msg: str\n\nimpl Show for MyE:\n    fn show(self) -> str:\n        self.msg\n\nimpl Error for MyE:\n    fn message(self) -> str:\n        self.msg\n    fn source(self) -> Error?:\n        None\n    fn span(self) -> Span?:\n        Some(Span(file: \"m.vis\", line: 3, col: 1, end_line: 3, end_col: 2))\n\nfn lay(e: MyE) -> str:\n    match e.span():\n        Some(sp): sp.to_str()\n        None: \"none\"\n\nfn main() -> ():\n    let e = MyE(msg: \"x\")\n    print(lay(e))\n",
+    );
+    for r in [&a, &b] {
+        assert_eq!(r.0, 0, "{r:?}");
+        assert_eq!(r.1, "m.vis:3:1\n");
+    }
+    assert_eq!(a.1, b.1);
 }
 
 /// (5) `Json`, `Error`, `AnyError` là **tên dự trữ** — người dùng không khai lại được (`VS0302`).
@@ -219,7 +289,7 @@ fn impl_error_thieu_phuong_thuc_bao_vs0403() {
 fn impl_error_du_ba_phuong_thuc_chay() {
     let [a, b] = chay_ca_hai(
         "du",
-        "type Hop:\n    x: int\n\nimpl Show for Hop:\n    fn show(self) -> str:\n        \"hop\"\n\nimpl Error for Hop:\n    fn message(self) -> str:\n        \"m\"\n    fn source(self) -> Error?:\n        None\n    fn span(self) -> str?:\n        None\n\nfn main() -> ():\n    let h: Hop = {x: 9}\n    print(h.show())\n    print(h.message())\n",
+        "type Hop:\n    x: int\n\nimpl Show for Hop:\n    fn show(self) -> str:\n        \"hop\"\n\nimpl Error for Hop:\n    fn message(self) -> str:\n        \"m\"\n    fn source(self) -> Error?:\n        None\n    fn span(self) -> Span?:\n        None\n\nfn main() -> ():\n    let h: Hop = {x: 9}\n    print(h.show())\n    print(h.message())\n",
     );
     assert_eq!(a.0, 0, "interp: {}", a.2);
     assert_eq!(a.1, "hop\nm\n");
