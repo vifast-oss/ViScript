@@ -89,11 +89,17 @@ fn yanked_bi_bo_qua_khi_pkg_add() {
         &d,
         &["pkg", "add", "http", "--registry", reg.to_str().unwrap()],
     );
-    // Should pick highest non-yanked: 1.9.0? Actually 10.0 > 9.0 but yanked; 9.0 vs 1.0.0 -> 9.0
+    // ST-410a/MVS: bỏ qua 1.10.0 (yanked), chọn nhỏ nhất còn lại = 1.0.0.
     assert_eq!(code, 0, "stderr: {err}");
-    // lock should record 1.9.0
     let lock = std::fs::read_to_string(d.join("vis.lock")).unwrap_or_default();
-    assert!(lock.contains("1.9.0"), "lock: {lock}\nstdout: {out}");
+    assert!(
+        lock.contains("\"version\":\"1.0.0\"") || lock.contains("\"version\": \"1.0.0\""),
+        "MVS chọn 1.0.0 (nhỏ nhất không yanked): {lock}\nstdout: {out}"
+    );
+    assert!(
+        !lock.contains("\"version\":\"1.10.0\""),
+        "không được chọn bản yanked: {lock}"
+    );
     let _ = std::fs::remove_dir_all(&d);
 }
 

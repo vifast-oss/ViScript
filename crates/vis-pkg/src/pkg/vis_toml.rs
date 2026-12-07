@@ -214,6 +214,12 @@ fn parse_dep_value(s: &str) -> Option<(String, Option<String>)> {
     Some((version?, source))
 }
 
+/// **ST-410a (ADR-013 §2.2)**: băm SHA-256 hex 64 ký tự của nội dung `vis.toml` sau khi chuẩn
+/// hoá `\r\n -> \n` (tất định, 0 dep mới).
+pub fn bam_vis_toml(src: &str) -> String {
+    vis_loader::lock_meta::bam(&src.replace("\r\n", "\n"))
+}
+
 fn parse_string(s: &str) -> Option<String> {
     if s.len() < 2 || !s.starts_with('"') || !s.ends_with('"') {
         return None;

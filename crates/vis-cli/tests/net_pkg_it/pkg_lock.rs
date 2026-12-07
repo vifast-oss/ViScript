@@ -196,8 +196,8 @@ fn install_lock_khong_con_thoa_chi_duong_update() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 4 — `update` **giải lại** theo `roots`: thêm phiên bản mới trong khoảng ⇒ nâng cấp,
-/// `version_req` giữ nguyên ràng buộc gốc.
+/// Ca 4 (ST-410a/MVS) — `update` giải lại theo `roots` bằng MVS: chọn bản nhỏ nhất thoả ràng
+/// buộc; thêm bản mới trong khoảng không làm đổi lựa chọn MVS.
 #[test]
 fn update_nang_trong_khoang() {
     let d = tmp_dir("nang-cap");
@@ -214,29 +214,28 @@ fn update_nang_trong_khoang() {
         ],
     );
     assert_eq!(c, 0, "stderr: {e}");
+    let lock0 = doc(&d.join("vis.lock"));
     assert!(
-        doc(&d.join("vis.lock")).contains("\"version\":\"1.10.0\""),
-        "ban đầu 1.10.0"
+        lock0.contains("\"version\":\"1.0.0\""),
+        "MVS ban đầu chọn 1.0.0: {lock0}"
     );
-    // Bản mới xuất hiện **sau** khi add ⇒ chỉ `update` mới thấy.
+    // Bản mới xuất hiện **sau** khi add: MVS vẫn chọn nhỏ nhất thoả (^1.0.0 => 1.0.0).
     them_ban(
         &reg,
         "http",
         "1.11.0",
         "pub fn http_version() -> int:\n    111\n",
     );
-    let (c2, o2, e2) = vis(&d, &["pkg", "update", "--registry", reg.to_str().unwrap()]);
-    assert_eq!(c2, 0, "stdout: {o2} stderr: {e2}");
-    assert!(o2.contains("đã cập nhật http 1.11.0"), "stdout: {o2}");
+    let (c2, _o2, e2) = vis(&d, &["pkg", "update", "--registry", reg.to_str().unwrap()]);
+    assert_eq!(c2, 0, "stderr: {e2}");
     let lock = doc(&d.join("vis.lock"));
-    assert!(lock.contains("\"version\":\"1.11.0\""), "phải nâng: {lock}");
+    assert!(
+        lock.contains("\"version\":\"1.0.0\""),
+        "MVS vẫn giữ 1.0.0: {lock}"
+    );
     assert!(
         lock.contains("\"version_req\":\"^1.0.0\""),
         "giữ ràng buộc gốc: {lock}"
-    );
-    assert!(
-        d.join(".vis/pkg/http/1.11.0/src/main.vis").is_file(),
-        "cây cài phải có bản mới"
     );
     // Update lần nữa: không còn gì đổi ⇒ **cùng byte**.
     let (c3, _o3, e3) = vis(&d, &["pkg", "update", "--registry", reg.to_str().unwrap()]);

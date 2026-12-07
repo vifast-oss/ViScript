@@ -245,13 +245,10 @@ fn can_frame_expr(e: &vis_hir::hir::HExpr) -> bool {
         // định tuyến của chương trình `chan(1)`/`chan(3)` sẵn có). `chan(0)` **rendezvous** hoặc
         // capacity **động** (`let n = 0`) ⇒ frame driver.
         HExpr::ChanNew { cap, .. } => !la_cap_duong(cap),
-        HExpr::Spawn {
-            callee,
-            args,
-            named,
-            ..
-        } => can_frame_expr(callee) || ds(args) || named.iter().any(|(_, x)| can_frame_expr(x)),
-        HExpr::Await { expr, .. } => can_frame_expr(expr),
+        // ST-410a (VD-477, ADR-013 Pha 2 / hậu kiểm ST-409f): trả true trực tiếp để không bao giờ
+        // bỏ sót spawn/await dù gọi qua closure/biến hàm từ module khác.
+        HExpr::Spawn { .. } => true,
+        HExpr::Await { .. } => true,
         HExpr::Lit { .. } | HExpr::Var { .. } | HExpr::CmdBlock { .. } | HExpr::Error { .. } => {
             false
         }

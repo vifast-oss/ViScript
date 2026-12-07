@@ -27,7 +27,7 @@ pub fn run(args: &[String], net: &mut dyn vis_core::host::NetHost) -> ExitCode {
 }
 
 pub(crate) fn dung() -> &'static str {
-    "dùng: vis pkg add <tên>[@<ver>] [--entry <path>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]... | vis pkg install | vis pkg update [<tên>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]... | vis pkg list [--json] | vis pkg remove <tên> | vis pkg gc [--dry-run] [--lock <path>]... [--root <dir>]... | vis pkg migrate | vis pkg tree [--json] | vis pkg verify"
+    "dùng: vis pkg add <tên>[@<ver>] [--entry <path>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]... | vis pkg install [--locked] | vis pkg update [<tên>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]... | vis pkg list [--json] | vis pkg remove <tên> | vis pkg gc [--dry-run] [--lock <path>]... [--root <dir>]... | vis pkg migrate | vis pkg lock [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]... | vis pkg tree [--json] | vis pkg verify"
 }
 
 pub(crate) fn chay(args: &[String], net: &mut dyn vis_core::host::NetHost) -> Result<(), String> {
@@ -42,6 +42,7 @@ pub(crate) fn chay(args: &[String], net: &mut dyn vis_core::host::NetHost) -> Re
         "remove" => lenh_remove(&args[1..]),
         "gc" => gc::lenh(&args[1..]),
         "migrate" => lenh_migrate(&args[1..]),
+        "lock" => lenh_lock(&args[1..], net),
         "tree" => lenh_tree(&args[1..]),
         "verify" => lenh_verify(&args[1..]),
         khac => Err(format!("lệnh lạ `{khac}` — {}", dung())),
@@ -111,7 +112,16 @@ pub(crate) fn lenh_add(
 /// Lock định dạng mới nhưng **không** còn thoả ⇒ lỗi rõ, chỉ đường `vis pkg update` (install không
 /// có registry nên **không** tự giải lại).
 pub(crate) fn lenh_install(args: &[String]) -> Result<(), String> {
-    let tc = tuy_chon(args, false)?;
+    let mut locked = false;
+    let mut loc: Vec<String> = Vec::new();
+    for a in args {
+        if a == "--locked" {
+            locked = true;
+        } else {
+            loc.push(a.clone());
+        }
+    }
+    let tc = tuy_chon(&loc, false)?;
     if tc.ten.is_some() || tc.entry.is_some() || !tc.khoa.is_empty() {
         return Err(format!("`install` không nhận đối số — {}", dung()));
     }
@@ -121,6 +131,10 @@ pub(crate) fn lenh_install(args: &[String]) -> Result<(), String> {
     let cwd = cwd()?;
     let lock_path = cwd.join("vis.lock");
     let mut khoa = doc_lock(&lock_path, true)?;
+    // ST-410a (ADR-013 §2.2): đối chiếu manifest_hash khi có vis.toml + lock v3 mang hash.
+    if locked || khoa.manifest_hash.is_some() {
+        kiem_manifest_hash(&cwd, &khoa)?;
+    }
     // Migration: lock định dạng cũ ⇒ sinh `version_req` = `=<version>` cho từng gói rồi ghi lại
     // **một lần**; lock định dạng 2 còn thoả ⇒ **không** chạm tệp (byte y hệt).
     let can_ghi = nang_cap_lock(&mut khoa);
@@ -477,6 +491,71 @@ pub(crate) fn lenh_tree(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// ST-410a (ADR-013 §2.2): kiểm tra `vis.toml` khớp `manifest_hash` trong lock.
+fn kiem_manifest_hash(cwd: &std::path::Path, khoa: &super::Khoa) -> Result<(), String> {
+    let Some(khoa_hash) = &khoa.manifest_hash else {
+        return Ok(());
+    };
+    let toml_path = cwd.join("vis.toml");
+    if !toml_path.is_file() {
+        return Ok(());
+    }
+    let src = std::fs::read_to_string(&toml_path)
+        .map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
+    let thuc = super::vis_toml::bam_vis_toml(&src);
+    if &thuc != khoa_hash {
+        return Err(
+            "vis.toml đã thay đổi so với vis.lock (manifest_hash lệch) — chạy `vis pkg lock` để cập nhật"
+                .to_string(),
+        );
+    }
+    Ok(())
+}
+
+/// `vis pkg lock` — đọc `vis.toml`, giải MVS, ghi `vis.lock` v3 kèm `manifest_hash` (ADR-013 §2.2).
+pub(crate) fn lenh_lock(
+    args: &[String],
+    net: &mut dyn vis_core::host::NetHost,
+) -> Result<(), String> {
+    let TuyChon {
+        ten,
+        reg,
+        entry,
+        khoa,
+    } = tuy_chon(args, true)?;
+    if ten.is_some() || entry.is_some() {
+        return Err(format!("`lock` không nhận tên gói/--entry — {}", dung()));
+    }
+    let cwd = cwd()?;
+    let toml_path = cwd.join("vis.toml");
+    if !toml_path.is_file() {
+        return Err("chưa có `vis.toml` — không có gì để khoá".to_string());
+    }
+    let src = std::fs::read_to_string(&toml_path)
+        .map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
+    let toml = super::vis_toml::parse_vis_toml(&src)?;
+    let manifest_hash = super::vis_toml::bam_vis_toml(&src);
+    let reg = registry_tu_chon(reg)?;
+    let khoa_cong = khoa_cong_tu_chon(&khoa, &reg)?;
+    let mut roots: BTreeMap<String, VersionReq> = BTreeMap::new();
+    for (ten_dep, req_s) in &toml.deps {
+        let r = VersionReq::parse(req_s)
+            .map_err(|e| format!("ràng buộc `{ten_dep}` trong vis.toml: {e}"))?;
+        roots.insert(ten_dep.clone(), r);
+    }
+    let (_giai, ds) = nap_goi(&reg, &roots, None, &khoa_cong, &BTreeMap::new(), net)?;
+    let hieu_luc = rang_buoc_hieu_luc(&roots, &ds);
+    let mut khoa = tao_khoa(&roots, &ds, &hieu_luc);
+    khoa.manifest_hash = Some(manifest_hash);
+    ghi_lock(&cwd.join("vis.lock"), &khoa)?;
+    println!(
+        "đã ghi vis.lock (định dạng {}, {} gói)",
+        khoa.phien_ban,
+        khoa.goi.len()
+    );
+    Ok(())
+}
+
 /// `vis pkg verify`.
 pub(crate) fn lenh_verify(args: &[String]) -> Result<(), String> {
     if !args.is_empty() {
@@ -484,6 +563,8 @@ pub(crate) fn lenh_verify(args: &[String]) -> Result<(), String> {
     }
     let cwd = cwd()?;
     let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
+    // ST-410a (ADR-013 §2.2): lệch manifest_hash => báo rõ.
+    kiem_manifest_hash(&cwd, &khoa)?;
     lock_con_thoa(&khoa)?;
     let mut so_tep = 0usize;
     for g in &khoa.goi {

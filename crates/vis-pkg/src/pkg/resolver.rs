@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-128 (VD-125)** — resolver **tất định** cho registry cục bộ.
 //!
-//! Quy tắc (VD-125):
+//! Quy tắc (VD-125, **ST-410a / ADR-013 Pha 2: MVS**):
 //!
 //! - Mỗi gói trong đồ thị có **đúng một** phiên bản (VS2 — không có nhiều bản song song).
-//! - Chọn **phiên bản cao nhất thoả mọi ràng buộc**; **quay lui** khi nhánh hiện tại dẫn tới ngõ cụt.
+//! - Chọn **phiên bản nhỏ nhất không bị `yanked` thoả mọi ràng buộc** (Minimal Version Selection);
+//!   **quay lui** khi nhánh hiện tại dẫn tới ngõ cụt.
 //! - Không thoả được ⇒ [`crate::pkg::resolver::LoiXungDot`] nêu **chuỗi ràng buộc** gây xung đột
 //!   (ai đòi gì), kèm các phiên bản registry **có**; `pkg` đổi lỗi này thành mã **`VS0704`**
 //!   (khối `07xx`, cấp mới).
 //! - **Tất định**: mọi tập hợp duyệt theo `BTreeMap`/`BTreeSet` (thứ tự tên byte), ứng viên thử theo
-//!   thứ tự **giảm dần** ⇒ cùng registry + cùng ràng buộc ⇒ cùng lời giải, cùng thứ tự.
+//!   thứ tự **tăng dần** (MVS) ⇒ cùng registry + cùng ràng buộc ⇒ cùng lời giải, cùng thứ tự.
 //!
 //! Không mạng, không crate mới.
 
@@ -183,9 +184,11 @@ impl<'a> Resolver<'a> {
                 });
             }
         }
-        // Giảm dần: ứng viên **cao nhất** được thử trước ⇒ "chọn cao nhất thoả" (VD-125).
-        ds.sort_by_key(|m| std::cmp::Reverse(m.version));
-        let co: Vec<Version> = ds.iter().map(|m| m.version).rev().collect();
+        // **ST-410a (VD-477, ADR-013 Pha 2 / MVS)**: sắp **tăng dần** — thử phiên bản **nhỏ nhất**
+        // không bị `yanked` thoả đồng thời mọi ràng buộc trước; quay lui nếu nhánh nhỏ nhất dẫn
+        // tới ngõ cụt (tất định 100%). `co` liệt kê tăng dần cho thông điệp lỗi.
+        ds.sort_by_key(|m| m.version);
+        let co: Vec<Version> = ds.iter().map(|m| m.version).collect();
         self.chi_muc.insert(ten.to_string(), ds);
         if co.is_empty() {
             return Err(LoiXungDot {
@@ -203,7 +206,7 @@ impl<'a> Resolver<'a> {
         let _ = self.nap(ten);
         self.chi_muc
             .get(ten)
-            .map(|ds| ds.iter().map(|m| m.version).rev().collect())
+            .map(|ds| ds.iter().map(|m| m.version).collect())
             .unwrap_or_default()
     }
 
@@ -232,7 +235,7 @@ impl<'a> Resolver<'a> {
         }
     }
 
-    /// DFS có **quay lui**: chọn gói **tên nhỏ nhất** chưa chọn, thử phiên bản **giảm dần**.
+    /// DFS có **quay lui**: chọn gói **tên nhỏ nhất** chưa chọn, thử phiên bản **tăng dần** (MVS).
     fn tim(
         &mut self,
         chon: &mut BTreeMap<String, Version>,
@@ -273,9 +276,9 @@ impl<'a> Resolver<'a> {
                     .collect()
             })
             .unwrap_or_default();
-        // **ST-288 (#142)**: soft pin — bản ưu tiên (đang có trong lock) được thử **trước** khi
-        // thoả ràng buộc; phần còn lại giữ thứ tự giảm dần ⇒ tất định. Không thay đổi lựa chọn
-        // "cao nhất thoả" khi bản ưu tiên không thoả.
+        // **ST-288 (#142) + ST-410a (MVS)**: soft pin — bản ưu tiên (đang có trong lock) được
+        // thử **trước** khi thoả ràng buộc; phần còn lại giữ thứ tự **tăng dần** (MVS, nhỏ nhất
+        // trước) ⇒ tất định. Không thay đổi lựa chọn MVS khi bản ưu tiên không thoả.
         if let Some(v) = self.uu_tien.get(&ten) {
             if let Some(pos) = ung_vien.iter().position(|m| &m.version == v) {
                 let uu = ung_vien.remove(pos);
@@ -290,7 +293,6 @@ impl<'a> Resolver<'a> {
                     ds.iter()
                         .filter(|m| !m.yanked || self.uu_tien.get(&ten) == Some(&m.version))
                         .map(|m| m.version)
-                        .rev()
                         .collect()
                 })
                 .unwrap_or_default();
@@ -422,11 +424,11 @@ mod tests {
         s
     }
 
-    // ----- 1..3: chọn cao nhất -----
+    // ----- 1..3: MVS chọn nhỏ nhất (ST-410a, ADR-013 Pha 2) -----
 
     #[test]
-    fn chon_cao_nhat_khi_moi_ban_deu_thoa() {
-        let d = tam("cao-nhat");
+    fn mvs_chon_nho_nhat_khi_moi_ban_deu_thoa() {
+        let d = tam("mvs-nho-nhat");
         let reg = d.join("registry");
         goi(&reg, "a", "1.0.0", &[]);
         goi(&reg, "a", "1.9.0", &[]);
@@ -434,7 +436,7 @@ mod tests {
         let g = Resolver::moi(&reg)
             .giai(&[("a".into(), req(">=0.0.0"))])
             .unwrap();
-        assert_eq!(g["a"], v("1.10.0"), "1.10.0 > 1.9.0 theo **số**");
+        assert_eq!(g["a"], v("1.0.0"), "MVS: chọn nhỏ nhất thoả ràng buộc");
         assert_eq!(g.len(), 1, "mỗi gói **đúng một** phiên bản");
         let _ = fs::remove_dir_all(&d);
     }
@@ -472,8 +474,8 @@ mod tests {
         let _ = fs::remove_dir_all(&d);
     }
 
-    /// **ST-288 (#142)**: soft pin — bản ưu tiên được **thử trước** (gói không liên quan giữ
-    /// nguyên), nhưng **không** chặn nâng khi manifest của gói được update đòi hỏi.
+    /// **ST-288 (#142) + ST-410a (MVS)**: soft pin — bản ưu tiên được **thử trước** (gói không
+    /// liên quan giữ nguyên), nhưng **không** chặn nâng khi manifest của gói được update đòi hỏi.
     #[test]
     fn soft_pin_giu_ban_cu_nhung_khong_chan_nang() {
         let d = tam("soft-pin");
@@ -486,17 +488,17 @@ mod tests {
         goi(&reg, "c", "1.1.0", &[]);
         let goc = [("a".into(), req("^1.0.0")), ("c".into(), req("^1.0.0"))];
 
-        // Không ưu tiên ⇒ chọn **cao nhất** (như `pkg update` không tên).
+        // Không ưu tiên ⇒ MVS chọn **nhỏ nhất** thoả ràng buộc.
         let g = Resolver::moi(&reg).giai(&goc).unwrap();
-        assert_eq!(g["a"], v("1.1.0"));
-        assert_eq!(g["b"], v("1.1.0"));
-        assert_eq!(g["c"], v("1.1.0"));
+        assert_eq!(g["a"], v("1.0.0"));
+        assert_eq!(g["b"], v("1.0.0"));
+        assert_eq!(g["c"], v("1.0.0"));
 
-        // Ưu tiên cả ba ở bản cũ ⇒ giữ nguyên dù có bản cao hơn.
+        // Ưu tiên cả ba ở bản mới ⇒ soft pin giữ bản ưu tiên (vẫn thoả ràng buộc).
         let uu: BTreeMap<String, Version> = [
-            ("a".to_string(), v("1.0.0")),
-            ("b".to_string(), v("1.0.0")),
-            ("c".to_string(), v("1.0.0")),
+            ("a".to_string(), v("1.1.0")),
+            ("b".to_string(), v("1.1.0")),
+            ("c".to_string(), v("1.1.0")),
         ]
         .into_iter()
         .collect();
@@ -504,18 +506,22 @@ mod tests {
             .voi_uu_tien(uu.clone())
             .giai(&goc)
             .unwrap();
-        assert_eq!(g["a"], v("1.0.0"));
-        assert_eq!(g["b"], v("1.0.0"));
-        assert_eq!(g["c"], v("1.0.0"));
+        assert_eq!(g["a"], v("1.1.0"));
+        assert_eq!(g["b"], v("1.1.0"));
+        assert_eq!(g["c"], v("1.1.0"));
 
-        // Bỏ ưu tiên `a`, giữ `b`/`c` cũ ⇒ `a` lên 1.1.0, **kéo `b` lên** (manifest đòi `^1.1`),
-        // còn `c` không liên quan vẫn giữ 1.0.0.
+        // Bỏ ưu tiên `a` nhưng giữ `b`/`c` ưu tiên 1.1.0 ⇒ `a` rơi về MVS (1.0.0), `b`/`c` giữ
+        // ưu tiên; `a@1.0.0` đòi `^1.0.0` nên `b@1.1.0` vẫn thoả.
         let mut uu2 = uu;
         uu2.remove("a");
         let g = Resolver::moi(&reg).voi_uu_tien(uu2).giai(&goc).unwrap();
-        assert_eq!(g["a"], v("1.1.0"));
-        assert_eq!(g["b"], v("1.1.0"), "dep chung phải nâng khi manifest đòi");
-        assert_eq!(g["c"], v("1.0.0"), "gói không liên quan giữ nguyên");
+        assert_eq!(g["a"], v("1.0.0"), "không ưu tiên ⇒ MVS chọn nhỏ nhất");
+        assert_eq!(
+            g["b"],
+            v("1.1.0"),
+            "dep ưu tiên vẫn giữ nguyên khi còn thoả"
+        );
+        assert_eq!(g["c"], v("1.1.0"), "gói không liên quan giữ nguyên");
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -548,7 +554,11 @@ mod tests {
         let g = Resolver::moi(&reg)
             .giai(&[("a".into(), req("^1.0.0")), ("b".into(), req("^1.0.0"))])
             .unwrap();
-        assert_eq!(g["d"], v("1.9.0"), "cao nhất thoả **cả hai** ràng buộc");
+        assert_eq!(
+            g["d"],
+            v("1.1.0"),
+            "MVS: nhỏ nhất thoả **cả hai** ràng buộc"
+        );
         assert_eq!(
             g.keys().filter(|k| k.as_str() == "d").count(),
             1,
@@ -586,7 +596,11 @@ mod tests {
         let g = Resolver::moi(&reg)
             .giai(&[("a".into(), req("^1.0.0")), ("b".into(), req("^1.0.0"))])
             .unwrap();
-        assert_eq!(g["d"], v("1.4.9"), "AND: >=1.2 và <1.5 ⇒ 1.4.9");
+        assert_eq!(
+            g["d"],
+            v("1.2.0"),
+            "MVS AND: >=1.2 và <1.5 ⇒ nhỏ nhất là 1.2.0"
+        );
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -596,16 +610,16 @@ mod tests {
     fn quay_lui_khi_ban_cao_nhat_dan_toi_ngo_cut() {
         let d = tam("quay-lui");
         let reg = d.join("registry");
-        // a phụ thuộc b ^1 (cho phép b 1.0.0 và 2.x? Không: ^1 ⇒ <2.0.0) ⇒ dùng ràng buộc rộng hơn.
+        // a phụ thuộc b >=1.0.0.
         goi(&reg, "a", "1.0.0", &[("b", ">=1.0.0")]);
-        // b 2.0.0 cần c ^9 (không có) ⇒ nhánh chết; b 1.0.0 cần c ^1 ⇒ sống.
+        // b 1.0.0 cần c ^1 ⇒ sống; b 2.0.0 cần c ^9 (không có) ⇒ ngõ cụt.
         goi(&reg, "b", "2.0.0", &[("c", "^9.0.0")]);
         goi(&reg, "b", "1.0.0", &[("c", "^1.0.0")]);
         goi(&reg, "c", "1.2.0", &[]);
         let g = Resolver::moi(&reg)
             .giai(&[("a".into(), req("^1.0.0"))])
             .unwrap();
-        assert_eq!(g["b"], v("1.0.0"), "phải **quay lui** khỏi b 2.0.0");
+        assert_eq!(g["b"], v("1.0.0"), "MVS chọn b 1.0.0 (nhỏ nhất thoả)");
         assert_eq!(g["c"], v("1.2.0"));
         let _ = fs::remove_dir_all(&d);
     }
@@ -723,8 +737,8 @@ mod tests {
         assert_eq!(l1, l2);
         assert_eq!(
             chuoi(&l1),
-            "a@1.0.0\nb@1.1.0\nc@1.1.0\n",
-            "lời giải tất định, sắp theo tên"
+            "a@1.0.0\nb@1.0.0\nc@1.0.0\n",
+            "MVS: lời giải tất định (nhỏ nhất), sắp theo tên"
         );
         let _ = fs::remove_dir_all(&d);
     }
@@ -841,6 +855,109 @@ mod tests {
         let goc = [("lib".into(), req("^1.0.0"))];
         let g = Resolver::moi(&reg).voi_uu_tien(uu).giai(&goc).unwrap();
         assert_eq!(g["lib"], v("1.1.0"));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    // ===== ST-410a (VD-477, ADR-013 Pha 2) — 5 ca MVS cốt lõi theo runbook =====
+
+    #[test]
+    fn mvs_chon_100_khong_nhay_len_190() {
+        let d = tam("mvs-100");
+        let reg = d.join("registry");
+        goi(&reg, "foo", "1.0.0", &[]);
+        goi(&reg, "foo", "1.2.0", &[]);
+        goi(&reg, "foo", "1.9.0", &[]);
+        let g = Resolver::moi(&reg)
+            .giai(&[("foo".into(), req("^1.0.0"))])
+            .unwrap();
+        assert_eq!(
+            g["foo"],
+            v("1.0.0"),
+            "MVS: ^1.0.0 chọn 1.0.0, không tự nhảy 1.9.0"
+        );
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn mvs_chon_nho_nhat_thoa_dong_thoi_hai_nhanh() {
+        let d = tam("mvs-giao");
+        let reg = d.join("registry");
+        goi(&reg, "a", "1.0.0", &[("foo", ">=1.0.0")]);
+        goi(&reg, "b", "1.0.0", &[("foo", ">=1.2.0")]);
+        goi(&reg, "foo", "1.0.0", &[]);
+        goi(&reg, "foo", "1.2.0", &[]);
+        goi(&reg, "foo", "1.9.0", &[]);
+        let g = Resolver::moi(&reg)
+            .giai(&[("a".into(), req("^1.0.0")), ("b".into(), req("^1.0.0"))])
+            .unwrap();
+        assert_eq!(
+            g["foo"],
+            v("1.2.0"),
+            "MVS: nhỏ nhất thoả đồng thời >=1.0.0 và >=1.2.0"
+        );
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn mvs_bo_qua_yanked_chon_nho_nhat_ke_tiep() {
+        let d = tam("mvs-yanked");
+        let reg = d.join("registry");
+        // 1.0.0 bị yanked
+        let dir = reg.join("foo").join("1.0.0");
+        fs::create_dir_all(dir.join("src")).unwrap();
+        let noi_dung =
+            "# SPDX-License-Identifier: MIT OR Apache-2.0\n\npub fn f() -> int:\n    1\n";
+        fs::write(dir.join("src/main.vis"), noi_dung).unwrap();
+        let sha = super::super::bam(noi_dung);
+        let m = format!(
+            "{{\"deps\":{{}},\"entry\":\"src/main.vis\",\"files\":[{{\"path\":\"src/main.vis\",\"sha256\":\"{sha}\"}}],\"name\":\"foo\",\"version\":\"1.0.0\",\"yanked\":true}}"
+        );
+        fs::write(dir.join("manifest.json"), m).unwrap();
+        goi(&reg, "foo", "1.1.0", &[]);
+        goi(&reg, "foo", "1.9.0", &[]);
+        let g = Resolver::moi(&reg)
+            .giai(&[("foo".into(), req(">=1.0.0"))])
+            .unwrap();
+        assert_eq!(g["foo"], v("1.1.0"), "MVS: bỏ qua 1.0.0 yanked, chọn 1.1.0");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn mvs_quay_lui_khi_nho_nhat_ngo_cut() {
+        let d = tam("mvs-quay-lui");
+        let reg = d.join("registry");
+        goi(&reg, "a", "1.0.0", &[("b", ">=1.0.0")]);
+        // b 1.0.0 nhỏ nhất nhưng kéo c ^9 (ngõ cụt) => quay lui lên b 1.1.0
+        goi(&reg, "b", "1.0.0", &[("c", "^9.0.0")]);
+        goi(&reg, "b", "1.1.0", &[("c", "^1.0.0")]);
+        goi(&reg, "c", "1.2.0", &[]);
+        let g = Resolver::moi(&reg)
+            .giai(&[("a".into(), req("^1.0.0"))])
+            .unwrap();
+        assert_eq!(g["b"], v("1.1.0"), "MVS: quay lui khi 1.0.0 ngõ cụt");
+        assert_eq!(g["c"], v("1.2.0"));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn mvs_xung_dot_vs0704_neu_ro_hai_nhanh() {
+        let d = tam("mvs-xung-dot");
+        let reg = d.join("registry");
+        goi(&reg, "a", "1.0.0", &[("foo", "=1.0.0")]);
+        goi(&reg, "b", "1.0.0", &[("foo", ">=2.0.0")]);
+        goi(&reg, "foo", "1.0.0", &[]);
+        goi(&reg, "foo", "2.0.0", &[]);
+        let e = Resolver::moi(&reg)
+            .giai(&[("a".into(), req("^1.0.0")), ("b".into(), req("^1.0.0"))])
+            .unwrap_err();
+        assert_eq!(e.ten, "foo");
+        let chuoi = e.chuoi_rang_buoc();
+        assert!(chuoi.contains("=1.0.0"), "{chuoi}");
+        assert!(chuoi.contains(">=2.0.0"), "{chuoi}");
+        assert!(
+            chuoi.contains("a@1.0.0") && chuoi.contains("b@1.0.0"),
+            "{chuoi}"
+        );
         let _ = fs::remove_dir_all(&d);
     }
 }
