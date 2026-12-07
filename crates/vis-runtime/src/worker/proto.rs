@@ -134,6 +134,11 @@ impl ProtoValue {
                 )
             }
             V::Chan(c) => Self::Chan(Rc::clone(c)),
+            V::Stream(_) => {
+                return Err(
+                    "`stream` không Sendable (VS0508): không thể gửi stream sang worker".into(),
+                )
+            }
             V::Cap(c) => Self::Cap {
                 kind: c.kind.clone(),
                 root: c.root.clone(),
@@ -343,6 +348,9 @@ impl ToSend for vis_core::value::Value {
             vis_core::value::Value::Range(_, _, _) => {
                 Err("`Range` nội bộ không gửi được sang worker (VS0508)".to_string())
             }
+            vis_core::value::Value::Stream(_) => Err(
+                "`stream` không Sendable (VS0508): không thể gửi stream sang worker".to_string(),
+            ),
             vis_core::value::Value::Builtin(_)
             | vis_core::value::Value::Fn(_)
             | vis_core::value::Value::Vm(_)

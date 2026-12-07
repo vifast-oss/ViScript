@@ -194,14 +194,15 @@ fn tu_choi_abi_lech_va_plugin_la() {
         .position(|x| x == marker)
         .expect("marker");
     let mut sai = goc.clone();
-    sai[pos + marker.len() - 1] = b'2';
-    let p_sai = d.join("abi2.wasm");
+    // ST-412b: v2 được hỗ trợ; v3 phải bị từ chối và nêu VIS_PLUGIN_ABI_V2.
+    sai[pos + marker.len() - 1] = b'3';
+    let p_sai = d.join("abi3.wasm");
     std::fs::write(&p_sai, &sai).expect("ghi");
     let o = chay(&["plugin", "check", p_sai.to_str().expect("utf8")]);
     assert_eq!(o.status.code(), Some(2), "{}", stderr(&o));
     let e = stderr(&o);
     assert!(e.contains("VS0501"), "{e}");
-    assert!(e.contains("ABI") && e.contains('2'), "{e}");
+    assert!(e.contains("ABI") && e.contains("VIS_PLUGIN_ABI_V2"), "{e}");
 
     let p_la = d.join("la.bin");
     std::fs::write(&p_la, b"khong-phai-wasm").expect("ghi");

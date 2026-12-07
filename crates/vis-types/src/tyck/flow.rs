@@ -36,7 +36,7 @@ impl<'a> Checker<'a> {
     /// Kiểu phần tử khi `for` duyệt `iter` (tách khỏi `mod.rs` để giữ R1).
     pub(crate) fn elem_of_iter(&mut self, it: &Type, span: Span) -> Type {
         match it {
-            Type::List(t) | Type::Set(t) => (**t).clone(),
+            Type::List(t) | Type::Set(t) | Type::Stream(t) => (**t).clone(),
             Type::Map(k, v) => Type::TypeRef {
                 name: "tuple".into(),
                 args: vec![(**k).clone(), (**v).clone()],

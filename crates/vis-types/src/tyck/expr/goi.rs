@@ -266,7 +266,11 @@ impl<'a> Checker<'a> {
                     }
                     "to_list" => {
                         self.arity(args, 0, name, span);
-                        Type::List(Box::new(e))
+                        Type::List(Box::new(e.clone()))
+                    }
+                    "stream" => {
+                        self.arity(args, 0, name, span);
+                        Type::Stream(Box::new(e))
                     }
                     "union" | "intersect" | "diff" => {
                         self.arity(args, 1, name, span);
@@ -387,6 +391,10 @@ impl<'a> Checker<'a> {
                         }
                         Type::Opt(Box::new(e))
                     }
+                    "stream" => {
+                        self.arity(args, 0, name, span);
+                        Type::Stream(Box::new(e.clone()))
+                    }
                     "each" => {
                         self.arity(args, 1, name, span);
                         // ST-13b (mục 6): `each` phải nhận **hàm 1 tham số**.
@@ -439,6 +447,56 @@ impl<'a> Checker<'a> {
                     }
                     // **R5c (VD-178)**: thử `std.list.<name>` trước khi báo lỗi.
                     _ => return None,
+                }
+            }
+            Type::Stream(inner) => {
+                let e = (**inner).clone();
+                match name {
+                    "map" => {
+                        self.arity(args, 1, name, span);
+                        let f = arg_tys.first().cloned().unwrap_or(Type::Error);
+                        match f {
+                            Type::Fn(_, ret) => Type::Stream(ret),
+                            Type::Error => Type::Stream(Box::new(Type::Error)),
+                            other => {
+                                self.diag(
+                                    MISMATCH,
+                                    format!("`map` cần hàm, được `{}`", self.show(&other)),
+                                    span,
+                                );
+                                Type::Stream(Box::new(Type::Error))
+                            }
+                        }
+                    }
+                    "filter" => {
+                        self.arity(args, 1, name, span);
+                        Type::Stream(Box::new(e))
+                    }
+                    "take" | "skip" => {
+                        self.arity(args, 1, name, span);
+                        self.arg_ty(&arg_tys, 0, &Type::Int, name, args, span);
+                        Type::Stream(Box::new(e))
+                    }
+                    "collect" => {
+                        self.arity(args, 0, name, span);
+                        Type::List(Box::new(e))
+                    }
+                    "count" => {
+                        self.arity(args, 0, name, span);
+                        Type::Int
+                    }
+                    "first" => {
+                        self.arity(args, 0, name, span);
+                        Type::Opt(Box::new(e))
+                    }
+                    _ => {
+                        self.diag(
+                            MISMATCH,
+                            format!("`stream` không có phương thức `{name}`"),
+                            span,
+                        );
+                        Type::Error
+                    }
                 }
             }
             Type::Str => match name {

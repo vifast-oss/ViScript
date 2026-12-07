@@ -231,6 +231,35 @@ impl<'a> Checker<'a> {
         let _ = sai_so;
         let t0 = || tys.first().cloned().unwrap_or(Type::Error);
         match name {
+            "stream" => {
+                if !arity(1) {
+                    self.diag(
+                        ARG_COUNT,
+                        format!("`stream` cần 1 đối số, được {}", args.len()),
+                        span,
+                    );
+                }
+                let t = t0();
+                Some(match t {
+                    Type::List(e) | Type::Set(e) => Type::Stream(e),
+                    Type::TypeRef { name: rn, args: ra } if rn == "range" => {
+                        let inner = ra.first().cloned().unwrap_or(Type::Int);
+                        Type::Stream(Box::new(inner))
+                    }
+                    Type::Error => Type::Error,
+                    other => {
+                        self.diag(
+                            MISMATCH,
+                            format!(
+                                "`stream(...)` cần `list`/`set`/`range`, được `{}`",
+                                self.show(&other)
+                            ),
+                            span,
+                        );
+                        Type::Error
+                    }
+                })
+            }
             "print" => {
                 // **ST-72 (VD-106 (1))**: `cap` chỉ dùng làm tham số — không in được.
                 // **R6d (VD-178)**: `print(a, b, …)` hợp lệ (cách nhau 1 dấu cách); `print()` ⇒ `\n`.

@@ -223,6 +223,8 @@ fn parse_khoa_cong(raws: &[String]) -> Result<Vec<[u8; 32]>, String> {
 /// Giải + đọc gói từ nguồn đã chọn. Cục bộ đọc thẳng thư mục; HTTP tải **index**, giải bằng cùng
 /// resolver, rồi chỉ tải tarball của phiên bản đã chọn (xem [`registry_http`]). `khoa_cong` chỉ có
 /// tác dụng với HTTP (**VS3-5b**). `uu_tien` là **soft pin** cho `pkg update <tên>` (**#142**).
+pub(crate) type KetQuaNap = (BTreeMap<String, Version>, Vec<GoiCai>, Option<String>);
+
 pub(crate) fn nap_goi(
     reg: &Registry,
     roots: &BTreeMap<String, VersionReq>,
@@ -231,7 +233,7 @@ pub(crate) fn nap_goi(
     uu_tien: &BTreeMap<String, Version>,
     net: &mut dyn vis_core::host::NetHost,
     opts: &registry_http::HttpOpts,
-) -> Result<(BTreeMap<String, Version>, Vec<GoiCai>, Option<String>), String> {
+) -> Result<KetQuaNap, String> {
     match reg {
         Registry::CucBo(p) => {
             let (giai, ds) = giai_va_doc(p, roots, entry_override, uu_tien)?;

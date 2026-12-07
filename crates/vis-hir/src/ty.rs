@@ -42,6 +42,8 @@ pub enum Type {
     List(Box<Type>),
     /// **ST-410c (ADR-014 Pha 2B)**: `set[T]` — tập hợp có thứ tự chèn, không trùng.
     Set(Box<Type>),
+    /// **ST-412b (ADR-014 Pha 3A)**: `stream[T]` — iterator lười, chỉ tiêu thụ khi collect/count/first/for.
+    Stream(Box<Type>),
     Map(Box<Type>, Box<Type>),
     Record(RecId),
     Enum(EnumId),
@@ -116,6 +118,7 @@ impl Type {
             Type::Char => "char".into(),
             Type::List(t) => format!("list[{}]", t.name()),
             Type::Set(t) => format!("set[{}]", t.name()),
+            Type::Stream(t) => format!("stream[{}]", t.name()),
             Type::Map(k, v) => format!("map[{}, {}]", k.name(), v.name()),
             Type::Record(id) => format!("record#{}", id.0),
             Type::Enum(id) => format!("enum#{}", id.0),

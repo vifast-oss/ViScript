@@ -86,6 +86,7 @@ impl Value {
             Value::Vm(_) => "<fn>".to_string(),
             Value::Task(_) => "<tác vụ>".to_string(),
             Value::Chan(_) => "<kênh>".to_string(),
+            Value::Stream(_) => "<stream>".to_string(),
             Value::Cap(c) => {
                 if c.root.is_empty() {
                     format!("<cap[{}]>", c.kind)

@@ -113,6 +113,103 @@ pub fn iter_items(it: Value, span: vis_syntax::Span) -> vis_core::trap::R<ForIte
                     .into_iter(),
             )
         }
+        Value::Stream(s) => {
+            let st = s.borrow().clone();
+            let needs_host = st.ops.iter().any(|op| {
+                matches!(
+                    op,
+                    vis_core::value::stream::StreamOp::Map(_)
+                        | vis_core::value::stream::StreamOp::Filter(_)
+                )
+            });
+            if needs_host {
+                return Err(vis_core::trap::Abort::Trap(vis_core::trap::Trap::new(
+                    crate::codes::RT,
+                    "`for` trên `stream` có `map/filter` cần dùng `.collect()` rồi duyệt",
+                    span,
+                )));
+            }
+            let mut st2 = st;
+            let mut out = Vec::new();
+            loop {
+                if st2.done {
+                    break;
+                }
+                let v = match &mut st2.src {
+                    vis_core::value::stream::StreamSrc::List { items, idx }
+                    | vis_core::value::stream::StreamSrc::Set { items, idx } => {
+                        if *idx < items.len() {
+                            let v = items[*idx].clone();
+                            *idx += 1;
+                            Some(v)
+                        } else {
+                            None
+                        }
+                    }
+                    vis_core::value::stream::StreamSrc::Range {
+                        cur,
+                        end,
+                        inclusive,
+                    } => {
+                        let ok = if *inclusive {
+                            *cur <= *end
+                        } else {
+                            *cur < *end
+                        };
+                        if ok {
+                            let v = Value::Int(*cur);
+                            *cur += 1;
+                            Some(v)
+                        } else {
+                            None
+                        }
+                    }
+                };
+                let Some(_val) = v else {
+                    break;
+                };
+                let mut skip_item = false;
+                for op in &mut st2.ops {
+                    match op {
+                        vis_core::value::stream::StreamOp::Skip { left } => {
+                            if *left > 0 {
+                                *left -= 1;
+                                skip_item = true;
+                                break;
+                            }
+                        }
+                        vis_core::value::stream::StreamOp::Take { left } => {
+                            if *left == 0 {
+                                st2.done = true;
+                                skip_item = true;
+                                break;
+                            }
+                            *left -= 1;
+                        }
+                        _ => {}
+                    }
+                }
+                if st2.done && skip_item {
+                    break;
+                }
+                if skip_item {
+                    continue;
+                }
+                let any_take_zero = st2
+                    .ops
+                    .iter()
+                    .any(|op| matches!(op, vis_core::value::stream::StreamOp::Take { left: 0 }));
+                let had_take = st2
+                    .ops
+                    .iter()
+                    .any(|op| matches!(op, vis_core::value::stream::StreamOp::Take { .. }));
+                out.push(_val);
+                if had_take && any_take_zero {
+                    break;
+                }
+            }
+            ForIterKind::Items(out.into_iter())
+        }
         other => {
             return Err(vis_core::trap::Abort::Trap(vis_core::trap::Trap::new(
                 crate::codes::RT,

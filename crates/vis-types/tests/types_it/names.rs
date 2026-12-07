@@ -465,22 +465,23 @@ fn gan_ten_la_chi_mot_vs0301_moi_dang() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn danh_sach_builtin_khoa_dung_14_ten() {
+fn danh_sach_builtin_khoa_dung_15_ten() {
     // **SỬA KÈM LÝ DO (ST-18)**: thêm 3 lệnh builtin của chế độ lệnh (`echo`/`lines`/`take`) —
     // Agent 0 đã duyệt (báo cáo trước code, (c) 3 lệnh builtin).
     // **SỬA KÈM LÝ DO (VD-267)**: thêm `panic` (`panic(str) -> never`) — Agent 0 duyệt VD-267.
     // **SỬA KÈM LÝ DO (ST-409b / VD-475, ADR-014 #143)**: thêm `int`/`float` (ép kiểu lõi Sóng 69)
     // để Strict NamePolicy nhận diện — bổ sung tối thiểu cho đường Strict mặc định v2.0.
+    // **SỬA KÈM LÝ DO (ST-412b / VD-481, ADR-014 Pha 3A)**: thêm `stream` (hàm dựng stream lười).
     assert_eq!(
         BUILTIN_VALUE_NAMES,
         [
             "print", "len", "str", "int", "float", "echo", "lines", "take", "Ok", "Err", "Some",
-            "None", "ref", "panic",
+            "None", "ref", "panic", "stream",
         ],
         // **SỬA KÈM LÝ DO (ST-38)**: `where`/`each`/`first`/`count` **KHÔNG** vào bảng này — chúng là
         // lệnh **chế độ shell** (bảng `cmdsig` + `builtin::SIGS`), không phải tên giá trị dựng sẵn; nếu
         // thêm vào đây thì `fn first(…)` của người dùng trong `.vis` bị `VS0302` (trùng khai báo).
-        "14 tên giá trị dựng sẵn (12 cũ + `int`/`float` ST-409b) — thêm/bớt phải qua Agent 0"
+        "15 tên giá trị dựng sẵn (12 cũ + `int`/`float` ST-409b + `stream` ST-412b) — thêm/bớt phải qua Agent 0"
     );
     for n in BUILTIN_VALUE_NAMES {
         assert!(vis_types::is_builtin_value(n), "{n} phải là builtin");

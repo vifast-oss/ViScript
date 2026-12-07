@@ -401,7 +401,8 @@ fn tu_choi_abi_lech_va_plugin_la() {
     let d = thu_muc_tam("abi");
     let goc = std::fs::read(plugin_mau().expect("plugin mẫu")).expect("đọc wasm");
 
-    // Đổi marker `vis_plugin_abi_v1` → `v2` (cùng độ dài, section không hỏng).
+    // Đổi marker `vis_plugin_abi_v1` → `v3` (cùng độ dài, section không hỏng).
+    // ST-412b: v2 là ABI được hỗ trợ; v3/v99 phải bị từ chối và nêu VIS_PLUGIN_ABI_V2.
     let mut sai = goc.clone();
     let marker = b"vis_plugin_abi_v1";
     let pos = sai
@@ -410,13 +411,16 @@ fn tu_choi_abi_lech_va_plugin_la() {
         .expect("wasm mẫu có marker");
     let cuoi = pos + marker.len() - 1;
     assert_eq!(sai[cuoi], b'1');
-    sai[cuoi] = b'2';
-    let p_sai = d.join("abi2.wasm");
+    sai[cuoi] = b'3';
+    let p_sai = d.join("abi3.wasm");
     std::fs::write(&p_sai, &sai).expect("ghi wasm lệch ABI");
     let e = PluginWasi::nap(&p_sai, Vec::new(), ChinhSach::moi())
         .expect_err("ABI lệch phải bị từ chối");
     assert_eq!(e.code, "VS0501", "{e}");
-    assert!(e.message.contains("ABI") && e.message.contains('2'), "{e}");
+    assert!(
+        e.message.contains("ABI") && e.message.contains("VIS_PLUGIN_ABI_V2"),
+        "{e}"
+    );
 
     // Tệp không phải wasm.
     let p_la = d.join("la.bin");

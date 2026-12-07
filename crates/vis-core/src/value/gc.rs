@@ -194,8 +194,37 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
             }
         }
         Value::Enum(e) => {
+            let p = Rc::as_ptr(e) as usize;
+            let en = seen.entry(p).or_insert((0, Rc::strong_count(e)));
+            en.0 += 1;
             for vv in e.args.iter() {
                 dem_container(vv, seen);
+            }
+        }
+        Value::Stream(s) => {
+            let p = Rc::as_ptr(s) as usize;
+            let en = seen.entry(p).or_insert((0, Rc::strong_count(s)));
+            en.0 += 1;
+            if let Ok(st) = s.try_borrow() {
+                match &st.src {
+                    super::stream::StreamSrc::List { items, .. }
+                    | super::stream::StreamSrc::Set { items, .. } => {
+                        // items là Rc<Vec<Value>> riêng; đếm container vec qua duyệt phần tử
+                        for it in items.iter() {
+                            dem_container(it, seen);
+                        }
+                    }
+                    super::stream::StreamSrc::Range { .. } => {}
+                }
+                for op in &st.ops {
+                    match op {
+                        super::stream::StreamOp::Map(f) | super::stream::StreamOp::Filter(f) => {
+                            dem_container(f, seen)
+                        }
+                        super::stream::StreamOp::Take { .. }
+                        | super::stream::StreamOp::Skip { .. } => {}
+                    }
+                }
             }
         }
         _ => {}
@@ -378,6 +407,56 @@ fn visit_edges(
                     visited_containers,
                     child_sub,
                 );
+            }
+        }
+        Value::Stream(s) => {
+            let cp = Rc::as_ptr(s) as usize;
+            let (seen_n, strong_n) = container_refs
+                .get(&cp)
+                .copied()
+                .unwrap_or((0, Rc::strong_count(s)));
+            let internal = seen_n == strong_n;
+            let first = visited_containers.insert(cp);
+            let child_sub = may_subtract && internal && first;
+            if let Ok(st) = s.try_borrow() {
+                match &st.src {
+                    super::stream::StreamSrc::List { items, .. }
+                    | super::stream::StreamSrc::Set { items, .. } => {
+                        for it in items.iter() {
+                            visit_edges(
+                                u,
+                                it,
+                                live,
+                                ext_rc,
+                                edges,
+                                edges_seen,
+                                container_refs,
+                                visited_containers,
+                                child_sub,
+                            );
+                        }
+                    }
+                    super::stream::StreamSrc::Range { .. } => {}
+                }
+                for op in &st.ops {
+                    match op {
+                        super::stream::StreamOp::Map(f) | super::stream::StreamOp::Filter(f) => {
+                            visit_edges(
+                                u,
+                                f,
+                                live,
+                                ext_rc,
+                                edges,
+                                edges_seen,
+                                container_refs,
+                                visited_containers,
+                                child_sub,
+                            );
+                        }
+                        super::stream::StreamOp::Take { .. }
+                        | super::stream::StreamOp::Skip { .. } => {}
+                    }
+                }
             }
         }
         _ => {}
@@ -742,6 +821,33 @@ mod tests {
         }
         drop(some_v);
         collect();
+    }
+
+    #[test]
+    fn cycle_qua_enum_noi_bo_duoc_thu() {
+        reset_for_test();
+        // Enum(Some(chan)) nằm trong chu trình env; không còn tham chiếu ngoài => phải thu được.
+        let a = mk_env();
+        let c = Rc::new(RefCell::new(crate::value::runtime::Chan {
+            id: 99,
+            cap: 1,
+            buf: std::collections::VecDeque::new(),
+            closed: false,
+            shared: None,
+            send_waiters: std::collections::VecDeque::new(),
+            recv_waiters: std::collections::VecDeque::new(),
+            recv_values: HashMap::new(),
+        }));
+        let e = Value::some(Value::Chan(Rc::clone(&c)));
+        let self_cl = mk_closure(Rc::clone(&a));
+        a.borrow_mut().insert(1, self_cl);
+        a.borrow_mut().insert(2, e);
+        track_env(&a);
+        track_chan(&c);
+        drop(a);
+        drop(c);
+        let st = collect();
+        assert_eq!(st.live_after, 0, "chu trình qua Enum phải được thu: {st:?}");
     }
 
     #[test]

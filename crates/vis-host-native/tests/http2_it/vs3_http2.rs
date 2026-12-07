@@ -636,7 +636,14 @@ fn registry_https_thuong_luong_h2() {
         .join("../../test/fixtures/vs3_tls/localhost.cert.der");
     let o = Command::new(crate::common::vis_bin())
         .current_dir(&d)
-        .args(["pkg", "add", "util", "--registry", &s.url("")])
+        .args([
+            "pkg",
+            "add",
+            "util",
+            "--registry",
+            &s.url(""),
+            "--allow-unsigned-local",
+        ])
         .env("VIS_TLS_TEST_ROOT_DER", root)
         .env_remove("VIS_REGISTRY")
         .env_remove("VIS_REGISTRY_KEY")

@@ -340,12 +340,12 @@ fn lsp_completion_sau_cham_kieu_khong_ho_tro() {
     );
 }
 
-/// (d) biến **không rõ kiểu** (`foo()` chưa biết) ⇒ fallback **toàn bộ** như cũ (53 mục — VD-267 + ST-409b thêm `int`/`float`).
+/// (d) biến **không rõ kiểu** (`foo()` chưa biết) ⇒ fallback **toàn bộ** như cũ (54 mục — VD-267 + ST-409b + ST-412b thêm `stream`).
 #[test]
 fn lsp_completion_sau_cham_khong_ro_kieu_fallback() {
     let text = "fn f():\n    let q = foo()\n    q.\n";
     let ds = goi_y(text, 2, 6);
-    assert_eq!(ds.len(), 53, "fallback 53 mục: {:?}", ds.len());
+    assert_eq!(ds.len(), 54, "fallback 54 mục: {:?}", ds.len());
     assert!(ds.iter().any(|(l, _, _)| l == "print"));
     assert!(ds.iter().any(|(l, _, _)| l == "let"));
 }

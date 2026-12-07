@@ -271,6 +271,12 @@ pub fn call(
             }
             Ok(Value::Str(args[0].show()))
         }
+        "stream" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`stream` cần 1 đối số", span));
+            }
+            crate::builtin::method::stream_from_value(args.into_iter().next().unwrap(), span)
+        }
         // **ST-380a** — ép kiểu lõi (tyck đã chặn `str`; runtime phòng thủ bytecode lạ).
         "int" | "float" => ep_kieu(name, &args, span),
         // **ST-79 (VD-108)**: `assert(điều_kiện)` cho `test fn`; sai ⇒ trap `VS0501` để

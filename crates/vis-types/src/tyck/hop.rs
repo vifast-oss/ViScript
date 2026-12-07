@@ -379,6 +379,7 @@ impl<'a> Checker<'a> {
             }
             Type::List(t) => Type::List(Box::new(self.resolve_ann(t, span))),
             Type::Set(t) => Type::Set(Box::new(self.resolve_ann(t, span))),
+            Type::Stream(t) => Type::Stream(Box::new(self.resolve_ann(t, span))),
             Type::Map(k, v) => Type::Map(
                 Box::new(self.resolve_ann(k, span)),
                 Box::new(self.resolve_ann(v, span)),

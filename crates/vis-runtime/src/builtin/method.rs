@@ -46,6 +46,7 @@ pub fn method(
         Value::Chan(c) => chan_method(host, c, name, args, span),
         Value::Set(xs) => set_method(std::rc::Rc::unwrap_or_clone(xs), name, args, span),
         Value::Record(r) if r.name == "Span" => span_method(&r, name, args, span),
+        Value::Stream(s) => stream_method(host, s, name, args, span),
         other => Err(trap(
             RT,
             format!("`{}` không có phương thức `{name}`", other.show()),
@@ -119,6 +120,21 @@ fn set_method(
                 return Err(trap(RT, "`to_list` nhận 0 đối số", span));
             }
             Ok(Value::list(xs))
+        }
+        "stream" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`stream` nhận 0 đối số", span));
+            }
+            Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(
+                vis_core::value::VisStream {
+                    src: vis_core::value::StreamSrc::Set {
+                        items: std::rc::Rc::new(xs),
+                        idx: 0,
+                    },
+                    ops: Vec::new(),
+                    done: false,
+                },
+            ))))
         }
         "union" => {
             if args.len() != 1 {
@@ -258,6 +274,18 @@ fn list_method(
             }
             Ok(Value::Unit)
         }
+        "stream" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`stream` nhận 0 đối số", span));
+            }
+            Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(
+                vis_core::value::VisStream {
+                    src: vis_core::value::StreamSrc::List { items: std::rc::Rc::new(xs), idx: 0 },
+                    ops: Vec::new(),
+                    done: false,
+                },
+            ))))
+        }
         "sum" => {
             let mut acc: Option<Value> = None;
             for x in xs {
@@ -394,4 +422,213 @@ pub(crate) fn pct_moi(ratio: f64, span: Span) -> vis_core::trap::R<f64> {
 pub(crate) fn overflow(span: Span) -> Abort {
     // **R9 (VD-178)**: tràn i64 ⇒ `VS0507` (tách khỏi `VS0501`).
     trap(OVERFLOW, "tràn i64 lúc chạy (VD-43 #2)", span)
+}
+
+pub(crate) fn stream_from_value(v: Value, span: Span) -> vis_core::trap::R<Value> {
+    let src = match v {
+        Value::List(xs) => vis_core::value::StreamSrc::List { items: xs, idx: 0 },
+        Value::Set(xs) => vis_core::value::StreamSrc::Set { items: xs, idx: 0 },
+        Value::Range(a, b, inclusive) => vis_core::value::StreamSrc::Range {
+            cur: a,
+            end: b,
+            inclusive,
+        },
+        other => {
+            return Err(trap(
+                RT,
+                format!(
+                    "`stream(...)` cần `list`/`set`/`range`, được `{}`",
+                    other.show()
+                ),
+                span,
+            ))
+        }
+    };
+    Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(
+        vis_core::value::VisStream {
+            src,
+            ops: Vec::new(),
+            done: false,
+        },
+    ))))
+}
+
+fn stream_method(
+    host: &mut dyn Host,
+    s: std::rc::Rc<std::cell::RefCell<vis_core::value::VisStream>>,
+    name: &str,
+    args: Vec<Value>,
+    span: Span,
+) -> vis_core::trap::R<Value> {
+    match name {
+        "map" | "filter" => {
+            if args.len() != 1 {
+                return Err(trap(RT, format!("`{name}` nhận 1 đối số"), span));
+            }
+            let mut st = s.borrow().clone();
+            let f = args[0].clone();
+            st.ops.push(match name {
+                "map" => vis_core::value::StreamOp::Map(f),
+                _ => vis_core::value::StreamOp::Filter(f),
+            });
+            Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(st))))
+        }
+        "take" | "skip" => {
+            if args.len() != 1 {
+                return Err(trap(RT, format!("`{name}` nhận 1 đối số"), span));
+            }
+            let n = match &args[0] {
+                Value::Int(i) if *i >= 0 => *i as usize,
+                _ => return Err(trap(RT, format!("`{name}` cần `int >= 0`"), span)),
+            };
+            let mut st = s.borrow().clone();
+            st.ops.push(match name {
+                "take" => vis_core::value::StreamOp::Take { left: n },
+                _ => vis_core::value::StreamOp::Skip { left: n },
+            });
+            Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(st))))
+        }
+        "collect" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`collect` nhận 0 đối số", span));
+            }
+            let mut st = s.borrow_mut();
+            let mut out = Vec::new();
+            while let Some(v) = stream_next(host, &mut st, span)? {
+                out.push(v);
+            }
+            Ok(Value::list(out))
+        }
+        "count" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`count` nhận 0 đối số", span));
+            }
+            let mut st = s.borrow_mut();
+            let mut n: i64 = 0;
+            while stream_next(host, &mut st, span)?.is_some() {
+                n += 1;
+            }
+            Ok(Value::Int(n))
+        }
+        "first" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`first` nhận 0 đối số", span));
+            }
+            let mut st = s.borrow_mut();
+            let v = stream_next(host, &mut st, span)?;
+            Ok(Value::opt(v))
+        }
+        _ => Err(trap(
+            RT,
+            format!("`stream` không có phương thức `{name}`"),
+            span,
+        )),
+    }
+}
+
+fn stream_pull(src: &mut vis_core::value::StreamSrc) -> Option<Value> {
+    match src {
+        vis_core::value::StreamSrc::List { items, idx }
+        | vis_core::value::StreamSrc::Set { items, idx } => {
+            if *idx < items.len() {
+                let v = items[*idx].clone();
+                *idx += 1;
+                Some(v)
+            } else {
+                None
+            }
+        }
+        vis_core::value::StreamSrc::Range {
+            cur,
+            end,
+            inclusive,
+        } => {
+            let ok = if *inclusive {
+                *cur <= *end
+            } else {
+                *cur < *end
+            };
+            if ok {
+                let v = Value::Int(*cur);
+                *cur += 1;
+                Some(v)
+            } else {
+                None
+            }
+        }
+    }
+}
+
+pub(crate) fn stream_next(
+    host: &mut dyn Host,
+    st: &mut vis_core::value::VisStream,
+    span: Span,
+) -> vis_core::trap::R<Option<Value>> {
+    if st.done {
+        return Ok(None);
+    }
+    'outer: loop {
+        let mut v = match stream_pull(&mut st.src) {
+            Some(v) => v,
+            None => {
+                st.done = true;
+                return Ok(None);
+            }
+        };
+        // apply ops
+        let mut i = 0usize;
+        while i < st.ops.len() {
+            match &st.ops[i] {
+                vis_core::value::StreamOp::Map(f) => {
+                    let f = f.clone();
+                    v = host.call(&f, vec![v], span)?;
+                }
+                vis_core::value::StreamOp::Filter(f) => {
+                    let f = f.clone();
+                    let keep = host.call(&f, vec![v.clone()], span)?;
+                    if !keep.truthy(span)? {
+                        continue 'outer;
+                    }
+                }
+                vis_core::value::StreamOp::Skip { left } => {
+                    if *left > 0 {
+                        // need mutable access - clone ops? easier mutate
+                        if let vis_core::value::StreamOp::Skip { left } = &mut st.ops[i] {
+                            if *left > 0 {
+                                *left -= 1;
+                                continue 'outer;
+                            }
+                        }
+                    }
+                }
+                vis_core::value::StreamOp::Take { .. } => {
+                    if let vis_core::value::StreamOp::Take { left } = &mut st.ops[i] {
+                        if *left == 0 {
+                            st.done = true;
+                            return Ok(None);
+                        }
+                        *left -= 1;
+                        // nếu vừa giảm về 0, lần sau sẽ trả None (đã đánh dấu bằng left==0)
+                    }
+                }
+            }
+            i += 1;
+        }
+        // if any take is exhausted to 0 after consuming, mark done
+        let any_take_zero = st
+            .ops
+            .iter()
+            .any(|op| matches!(op, vis_core::value::StreamOp::Take { left: 0 }));
+        let had_take = st
+            .ops
+            .iter()
+            .any(|op| matches!(op, vis_core::value::StreamOp::Take { .. }));
+        if had_take && any_take_zero {
+            // A take just hit zero on this element; next call should end.
+            // But only if it was the one that decremented to 0 just now.
+            // Simplify: if there is a Take(0) present, it's exhausted.
+            st.done = true;
+        }
+        return Ok(Some(v));
+    }
 }

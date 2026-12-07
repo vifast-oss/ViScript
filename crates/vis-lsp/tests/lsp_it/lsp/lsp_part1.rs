@@ -565,8 +565,8 @@ pub(crate) fn lsp_completion_sau_cham() {
         .collect();
     assert_eq!(
         labels.len(),
-        53,
-        "14 builtin + 40 keyword − ref: {labels:?}"
+        54,
+        "15 builtin + 40 keyword − ref: {labels:?}"
     );
     assert!(labels.contains(&"print".to_string()));
     assert!(labels.contains(&"let".to_string()));

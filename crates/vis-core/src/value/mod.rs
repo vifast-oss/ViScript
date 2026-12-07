@@ -27,6 +27,7 @@ mod map;
 mod runtime;
 pub mod send;
 mod show_eq;
+pub mod stream;
 mod ten;
 
 pub use lit::{
@@ -36,6 +37,7 @@ pub use lit::{
 pub use map::{MapIndex, VisMap, NGUONG_CHI_MUC};
 pub use runtime::{Chan, ChanSend, ChanSendState, Pending, Task, TrangThai, Wait};
 pub use send::{SendValue, SharedChan, SharedChanErr};
+pub use stream::{StreamOp, StreamSrc, VisStream};
 pub use ten::Name;
 
 // `show_eq.rs` dùng các helper này qua glob `super::*` (ST-285) — giữ đường cũ.
@@ -174,6 +176,9 @@ pub enum Value {
     Task(Rc<crate::value::Task>),
     /// **ST-61 (VD-96)**: kênh — `send`/`recv`/`close`; `Show` in `<kênh>` (không lộ id/nội dung).
     Chan(Rc<std::cell::RefCell<crate::value::Chan>>),
+    /// **ST-412b (ADR-014 Pha 3A)**: stream lười — chỉ tiêu thụ khi collect/count/first/for.
+    /// Bọc `Rc<RefCell<VisStream>>` để giữ `size_of::<Value>() == 32`.
+    Stream(Rc<RefCell<VisStream>>),
     /// **ST-72b (VD-103/VD-106)**: quyền runtime — `main` nhận từ khai báo `cap[...]`.
     /// `Show` in `<cap[Dir] ./x>` (không lộ chi tiết host); `eq` luôn **false** (tyck đã cấm).
     ///

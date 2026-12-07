@@ -66,6 +66,7 @@ pub(super) fn builtin_is_value(name: &str) -> bool {
             | "select_recv_timeout"
             | "select_send"
             | "select_send_timeout"
+            | "stream"
     )
 }
 

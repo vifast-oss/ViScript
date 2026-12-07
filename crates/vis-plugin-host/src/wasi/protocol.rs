@@ -5,13 +5,15 @@
 //! Tách nguyên hành vi từ `wasi.rs` cũ; **không** đụng syscall/quyền (phần đó ở `sandbox.rs`
 //! và `runner.rs`). Mọi lỗi dữ liệu người dùng là `VS0501`, không panic.
 
-use vis_plugin_abi::{Error, PluginValue, Result, VIS_PLUGIN_ABI_V1};
+use vis_plugin_abi::{Error, PluginValue, Result, VIS_PLUGIN_ABI_V1, VIS_PLUGIN_ABI_V2};
 
 /// Tiền tố export marker ABI trên byte wasm.
 pub const ABI_EXPORT_PREFIX: &str = "vis_plugin_abi_v";
 
 /// Dòng handshake mà plugin phải in ở chế độ `abi`.
 pub const ABI_HANDSHAKE: &str = "VIS_PLUGIN_ABI_V1=";
+/// **ST-412b**: handshake ABI v2.
+pub const ABI_HANDSHAKE_V2: &str = "VIS_PLUGIN_ABI_V2=";
 
 /// Trần kích thước tệp wasm (64 MiB) — chặn tệp lạ nuốt bộ nhớ.
 pub const MAX_WASM_BYTES: usize = 64 * 1024 * 1024;
@@ -70,13 +72,13 @@ pub(crate) fn kiem_wasm_abi(wasm: &[u8]) -> Result<()> {
     let abi = abi.ok_or_else(|| {
         Error::new(
             "VS0501",
-            format!("không phải plugin ViScript: thiếu export `{ABI_EXPORT_PREFIX}1`"),
+            format!("không phải plugin ViScript: thiếu export `{ABI_EXPORT_PREFIX}1` hoặc `{ABI_EXPORT_PREFIX}2`"),
         )
     })?;
-    if abi != VIS_PLUGIN_ABI_V1 {
+    if abi != VIS_PLUGIN_ABI_V1 && abi != VIS_PLUGIN_ABI_V2 {
         return Err(Error::new(
             "VS0501",
-            format!("ABI plugin v{abi} không khớp `VIS_PLUGIN_ABI_V1` ({VIS_PLUGIN_ABI_V1})"),
+            format!("ABI plugin v{abi} không hỗ trợ (cần `VIS_PLUGIN_ABI_V2={VIS_PLUGIN_ABI_V2}` hoặc v1 tương thích)"),
         ));
     }
     Ok(())
@@ -313,6 +315,14 @@ fn ma_hoa_vao(v: &PluginValue, s: &mut String) {
                 ma_hoa_vao(x, s);
             }
         }
+        PluginValue::Set(xs) => {
+            s.push_str("t:");
+            s.push_str(&xs.len().to_string());
+            s.push(':');
+            for x in xs {
+                ma_hoa_vao(x, s);
+            }
+        }
         PluginValue::Map(kv) => {
             s.push_str("m:");
             s.push_str(&kv.len().to_string());
@@ -332,10 +342,30 @@ fn ma_hoa_vao(v: &PluginValue, s: &mut String) {
             ma_hoa_vao(x, s);
         }
         PluginValue::Result(Err(e)) => {
-            s.push_str("r:0:");
-            s.push_str(&e.message.len().to_string());
-            s.push(':');
-            s.push_str(&ma_hex(e.message.as_bytes()));
+            if let Some(sp) = &e.span {
+                s.push_str("r:2:");
+                s.push_str(&e.message.len().to_string());
+                s.push(':');
+                s.push_str(&ma_hex(e.message.as_bytes()));
+                s.push(':');
+                s.push_str(&sp.file.len().to_string());
+                s.push(':');
+                s.push_str(&ma_hex(sp.file.as_bytes()));
+                s.push(':');
+                s.push_str(&sp.line.to_string());
+                s.push(':');
+                s.push_str(&sp.col.to_string());
+                s.push(':');
+                s.push_str(&sp.end_line.to_string());
+                s.push(':');
+                s.push_str(&sp.end_col.to_string());
+                s.push(':');
+            } else {
+                s.push_str("r:0:");
+                s.push_str(&e.message.len().to_string());
+                s.push(':');
+                s.push_str(&ma_hex(e.message.as_bytes()));
+            }
         }
         PluginValue::Cap { kind, root, write } => {
             s.push_str("c:");
@@ -495,6 +525,14 @@ impl Doc<'_> {
                 }
                 Ok(PluginValue::List(xs))
             }
+            b't' => {
+                let n = self.so_den_cham()?;
+                let mut xs = Vec::with_capacity(n.min(1024));
+                for _ in 0..n {
+                    xs.push(self.gia_tri()?);
+                }
+                Ok(PluginValue::Set(xs))
+            }
             b'm' => {
                 let n = self.so_den_cham()?;
                 let mut kv = Vec::with_capacity(n.min(1024));
@@ -525,6 +563,29 @@ impl Doc<'_> {
                         let msg = String::from_utf8(b)
                             .map_err(|_| Error::new("VS0501", "giá trị plugin: lỗi không UTF-8"))?;
                         Ok(PluginValue::Result(Err(Box::new(Error::io(msg)))))
+                    }
+                    b'2' => {
+                        let n = self.so_den_cham()?;
+                        let b = self.hex_n(n)?;
+                        let msg = String::from_utf8(b)
+                            .map_err(|_| Error::new("VS0501", "giá trị plugin: lỗi không UTF-8"))?;
+                        self.cham()?; // ':' sau hex msg
+                        let file = self.chuoi()?;
+                        self.cham()?; // ':' sau file
+                                      // đọc 4 số
+                        let line = self.so_den_cham()? as u32;
+                        let col = self.so_den_cham()? as u32;
+                        let end_line = self.so_den_cham()? as u32;
+                        let end_col = self.so_den_cham()? as u32;
+                        let mut e = Error::io(msg);
+                        e.span = Some(vis_plugin_abi::PluginSpan {
+                            file,
+                            line,
+                            col,
+                            end_line,
+                            end_col,
+                        });
+                        Ok(PluginValue::Result(Err(Box::new(e))))
                     }
                     _ => Err(Error::new("VS0501", "giá trị plugin: result sai")),
                 }
@@ -628,5 +689,67 @@ mod tests {
         assert_eq!(m.funcs[0].params, vec!["int", "int"]);
         assert_eq!(m.caps, vec![("Dir".to_string(), false)]);
         assert!(doc_manifest("module=mau\nabi=1\n").is_err());
+    }
+
+    #[test]
+    fn abi_v2_hang_va_codec_set_span() {
+        assert_eq!(vis_plugin_abi::VIS_PLUGIN_ABI_V2, 2);
+        // round-trip Set
+        let s = PluginValue::Set(vec![PluginValue::Int(1), PluginValue::Int(2)]);
+        let ma = ma_hoa(&s);
+        assert_eq!(giai_ma(&ma).unwrap(), s);
+        // round-trip Error with span
+        let e = vis_plugin_abi::Error::io("boom").with_span(vis_plugin_abi::PluginSpan {
+            file: "a.vis".into(),
+            line: 1,
+            col: 2,
+            end_line: 1,
+            end_col: 5,
+        });
+        let v = PluginValue::Result(Err(Box::new(e.clone())));
+        let ma2 = ma_hoa(&v);
+        let v2 = giai_ma(&ma2).unwrap();
+        match v2 {
+            PluginValue::Result(Err(be)) => {
+                assert_eq!(be.message, "boom");
+                let sp = be.span.expect("span");
+                assert_eq!(sp.file, "a.vis");
+                assert_eq!(sp.line, 1);
+            }
+            _ => panic!("sai dạng"),
+        }
+    }
+
+    fn wasm_export(names: &[&str]) -> Vec<u8> {
+        // minimal wasm: header + export section
+        let mut b = vec![0x00, b'a', b's', b'm', 1, 0, 0, 0];
+        // build export section payload
+        let mut sec = Vec::new();
+        sec.push(names.len() as u8); // count (small)
+        for (i, n) in names.iter().enumerate() {
+            sec.push(n.len() as u8);
+            sec.extend_from_slice(n.as_bytes());
+            sec.push(0); // kind func
+            sec.push(i as u8); // index (small)
+        }
+        b.push(7); // export section id
+        b.push(sec.len() as u8); // section size (small)
+        b.extend_from_slice(&sec);
+        b
+    }
+
+    #[test]
+    fn kiem_wasm_abi_nhan_v2_va_tuong_thich_v1_tu_choi_v3() {
+        let v1 = wasm_export(&["_start", "vis_plugin_abi_v1"]);
+        assert!(kiem_wasm_abi(&v1).is_ok(), "v1 phải tương thích");
+        let v2 = wasm_export(&["_start", "vis_plugin_abi_v2"]);
+        assert!(kiem_wasm_abi(&v2).is_ok(), "v2 phải được nhận");
+        let v3 = wasm_export(&["_start", "vis_plugin_abi_v3"]);
+        let e = kiem_wasm_abi(&v3).expect_err("v3 phải bị từ chối");
+        let msg = format!("{e}");
+        assert!(msg.contains("VS0501"));
+        assert!(msg.contains("VIS_PLUGIN_ABI_V2"));
+        let v99 = wasm_export(&["_start", "vis_plugin_abi_v99"]);
+        assert!(kiem_wasm_abi(&v99).is_err());
     }
 }

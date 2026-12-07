@@ -84,23 +84,33 @@ impl PluginWasi {
 
         let abi = runner::chay_mot(&runtime, &path, &preopens, "abi", &[])?;
         let dong = abi.lines().next().unwrap_or("").trim();
-        if dong != format!("{ABI_HANDSHAKE}{VIS_PLUGIN_ABI_V1}") {
+        let ok_v1 = dong == format!("{ABI_HANDSHAKE}{VIS_PLUGIN_ABI_V1}");
+        let ok_v2 = dong
+            == format!(
+                "{}{}",
+                protocol::ABI_HANDSHAKE_V2,
+                vis_plugin_abi::VIS_PLUGIN_ABI_V2
+            );
+        if !ok_v1 && !ok_v2 {
             return Err(Error::new(
                 "VS0501",
                 format!(
-                    "handshake plugin sai: cần `{ABI_HANDSHAKE}{VIS_PLUGIN_ABI_V1}`, nhận `{dong}`"
+                    "handshake plugin sai: cần `{}{}` (hoặc v1 tương thích), nhận `{dong}`",
+                    protocol::ABI_HANDSHAKE_V2,
+                    vis_plugin_abi::VIS_PLUGIN_ABI_V2
                 ),
             ));
         }
 
         let ra = runner::chay_mot(&runtime, &path, &preopens, "manifest", &[])?;
         let manifest = protocol::doc_manifest(&ra)?;
-        if manifest.abi != VIS_PLUGIN_ABI_V1 {
+        if manifest.abi != VIS_PLUGIN_ABI_V1 && manifest.abi != vis_plugin_abi::VIS_PLUGIN_ABI_V2 {
             return Err(Error::new(
                 "VS0501",
                 format!(
-                    "ABI plugin `{}` không khớp `VIS_PLUGIN_ABI_V1` ({VIS_PLUGIN_ABI_V1})",
-                    manifest.abi
+                    "ABI plugin `{}` không hỗ trợ (cần `VIS_PLUGIN_ABI_V2={}` hoặc v1 tương thích)",
+                    manifest.abi,
+                    vis_plugin_abi::VIS_PLUGIN_ABI_V2
                 ),
             ));
         }

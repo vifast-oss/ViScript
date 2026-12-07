@@ -515,7 +515,8 @@ fn index_hong_loi_ro() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 8 — `https://` **được nhận**; host đóng ⇒ lỗi nối TLS rõ (không còn "chưa hỗ trợ").
+/// Ca 8 — `https://` **được nhận**; nhưng ST-412a (ADR-013 Pha 3) bắt buộc khoá Ed25519
+/// fail-closed trước khi nối TLS (không còn "chưa hỗ trợ").
 #[test]
 fn https_duoc_nhan_loi_noi_tls_ro() {
     let d = tmp_dir("https");
@@ -524,7 +525,11 @@ fn https_duoc_nhan_loi_noi_tls_ro() {
         &["pkg", "add", "util", "--registry", "https://127.0.0.1:1"],
     );
     assert_eq!(code, 2, "stderr: {err}");
-    assert!(err.contains("TLS"), "phải nêu TLS: {err}");
+    assert!(err.contains("VS0708"), "phải fail-closed VS0708: {err}");
+    assert!(
+        err.contains("khoá công khai Ed25519"),
+        "phải nêu thiếu khoá: {err}"
+    );
     assert!(!err.contains("chưa hỗ trợ"), "https phải được nhận: {err}");
     assert!(!d.join(".vis").exists(), "KHÔNG được tạo .vis");
     let _ = std::fs::remove_dir_all(&d);

@@ -373,8 +373,8 @@ fn tar_one(path: &str, noi_dung: &str) -> Vec<u8> {
     h[156] = b'0';
     h[257..263].copy_from_slice(b"ustar\0");
     h[263..265].copy_from_slice(b"00");
-    for i in 148..156 {
-        h[i] = b' ';
+    for b in &mut h[148..156] {
+        *b = b' ';
     }
     let mut sum: u32 = 0;
     for b in &h {

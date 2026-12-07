@@ -100,6 +100,8 @@ pub(super) struct HttpOpts {
 }
 
 /// Tải index, giải bằng resolver hiện có, tải tarball của **phiên bản đã chọn**, rồi đọc gói.
+pub(super) type KetQuaTai = (BTreeMap<String, Version>, Vec<GoiCai>, Option<String>);
+
 pub(super) fn tai_va_giai(
     base: &str,
     roots: &BTreeMap<String, VersionReq>,
@@ -108,7 +110,7 @@ pub(super) fn tai_va_giai(
     uu_tien: &BTreeMap<String, Version>,
     net: &mut dyn NetHost,
     opts: &HttpOpts,
-) -> Result<(BTreeMap<String, Version>, Vec<GoiCai>, Option<String>), String> {
+) -> Result<KetQuaTai, String> {
     let base = base.trim_end_matches('/');
     let is_https = base.starts_with("https://");
     let bat_buoc_ky = (is_https || opts.require_sig) && !opts.allow_unsigned_local;
@@ -229,6 +231,7 @@ fn doc_index(body: &str) -> Result<Index, String> {
 }
 
 /// Tải + kiểm + giải **một** tarball vào `<tạm>/<tên>/<ver>/` (chỉ tệp khai trong manifest).
+#[allow(clippy::too_many_arguments)]
 fn tai_goi(
     net: &mut dyn NetHost,
     base: &str,
@@ -493,13 +496,19 @@ mod tests {
             .concat(),
             da_doc: false,
         };
-        let (giai, ds) = tai_va_giai(
+        let opts = HttpOpts {
+            require_sig: false,
+            allow_unsigned_local: false,
+            offline: false,
+        };
+        let (giai, ds, _db) = tai_va_giai(
             "http://127.0.0.1:9",
             &BTreeMap::new(),
             None,
             &[],
             &BTreeMap::new(),
             &mut mock,
+            &opts,
         )
         .expect("index rỗng phải giải được qua mock NetHost");
         assert!(giai.is_empty());
