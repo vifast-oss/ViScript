@@ -128,14 +128,16 @@ fn sandbox_chan_ghi_ngoai_khi_khong_khai_cap() {
     );
 
     // Đối chứng: không sandbox ⇒ OS cho ghi (tệp nằm trong thư mục tạm của chính test).
-    let (c, out, err) = chay(&d, &[]);
+    // ST-409e (VD-476, #33): strict-caps mặc định bật trên v2.0; dùng --no-strict-caps để
+    // tách lớp kiểm tra này (Landlock) khỏi lớp caps ViScript.
+    let (c, out, err) = chay(&d, &["--no-strict-caps"]);
     assert_eq!(c, 0, "đối chứng phải chạy: {err}");
     assert_eq!(out, "OK\n", "đối chứng phải ghi được: {err}");
     assert_eq!(std::fs::read_to_string(&ngoai).unwrap(), "GHI");
     std::fs::remove_file(&ngoai).expect("xoá đối chứng");
 
     // Trong sandbox: ruleset rỗng ⇒ mọi truy cập fs bị kernel từ chối.
-    let (c, out, err) = chay(&d, &["--sandbox"]);
+    let (c, out, err) = chay(&d, &["--no-strict-caps", "--sandbox"]);
     assert_eq!(c, 0, "chương trình phải bắt `Err` dữ liệu: {err}");
     assert_eq!(out, "ERR\n", "kernel phải chặn ghi: {out} / {err}");
     assert!(
