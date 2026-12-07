@@ -118,24 +118,31 @@ pub fn reset_for_test() {
     });
 }
 
-fn node_values(node: &StrongNode) -> Option<Vec<Value>> {
+fn with_node_values(node: &StrongNode, mut f: impl FnMut(&Value)) -> bool {
     match node {
         StrongNode::Env(rc) => match rc.try_borrow() {
-            Ok(m) => Some(m.values().cloned().collect()),
-            Err(_) => None,
+            Ok(m) => {
+                for v in m.values() {
+                    f(v);
+                }
+                true
+            }
+            Err(_) => false,
         },
         StrongNode::Chan(rc) => match rc.try_borrow() {
             Ok(c) => {
-                let mut out: Vec<Value> = c.buf.iter().cloned().collect();
+                for v in c.buf.iter() {
+                    f(v);
+                }
                 for sw in &c.send_waiters {
-                    out.push(sw.value.clone());
+                    f(&sw.value);
                 }
                 for v in c.recv_values.values() {
-                    out.push(v.clone());
+                    f(v);
                 }
-                Some(out)
+                true
             }
-            Err(_) => None,
+            Err(_) => false,
         },
     }
 }
@@ -214,12 +221,20 @@ fn visit_edges(
 ) {
     match v {
         Value::Fn(c) => {
+            let cp = Rc::as_ptr(c) as usize;
+            let (seen_n, strong_n) = container_refs
+                .get(&cp)
+                .copied()
+                .unwrap_or((0, Rc::strong_count(c)));
+            let internal = seen_n == strong_n;
+            let first = visited_containers.insert(cp);
+            let child_sub = may_subtract && internal && first;
             let dst = Rc::as_ptr(&c.env) as usize;
             if live.contains_key(&dst) {
                 if edges_seen.insert(dst) {
                     edges.entry(u).or_default().push(dst);
                 }
-                if may_subtract {
+                if child_sub {
                     if let Some(x) = ext_rc.get_mut(&dst) {
                         *x = x.saturating_sub(1);
                     }
@@ -343,6 +358,14 @@ fn visit_edges(
             }
         }
         Value::Enum(e) => {
+            let cp = Rc::as_ptr(e) as usize;
+            let (seen_n, strong_n) = container_refs
+                .get(&cp)
+                .copied()
+                .unwrap_or((0, Rc::strong_count(e)));
+            let internal = seen_n == strong_n;
+            let first = visited_containers.insert(cp);
+            let child_sub = may_subtract && internal && first;
             for vv in e.args.iter() {
                 visit_edges(
                     u,
@@ -353,7 +376,7 @@ fn visit_edges(
                     edges_seen,
                     container_refs,
                     visited_containers,
-                    may_subtract,
+                    child_sub,
                 );
             }
         }
@@ -404,22 +427,16 @@ pub fn collect() -> GcStats {
             ext_rc.insert(*p, sc.saturating_sub(1));
         }
 
-        // Pha 1A: đếm container Rc trung gian
+        // Pha 1A: đếm container Rc trung gian (không clone Value)
         let mut container_refs: HashMap<usize, (usize, usize)> = HashMap::new();
         let mut borrow_blocked: HashSet<usize> = HashSet::new();
         for (p, n) in &live {
-            match node_values(n) {
-                Some(vals) => {
-                    for v in &vals {
-                        dem_container(v, &mut container_refs);
-                    }
-                }
-                None => {
-                    // đang bị borrow trên stack Rust: coi là gốc sống bảo thủ
-                    borrow_blocked.insert(*p);
-                    if let Some(x) = ext_rc.get_mut(p) {
-                        *x += 1;
-                    }
+            let ok = with_node_values(n, |v| dem_container(v, &mut container_refs));
+            if !ok {
+                // đang bị borrow trên stack Rust: coi là gốc sống bảo thủ
+                borrow_blocked.insert(*p);
+                if let Some(x) = ext_rc.get_mut(p) {
+                    *x += 1;
                 }
             }
         }
@@ -433,21 +450,19 @@ pub fn collect() -> GcStats {
             }
             let mut edges_seen: HashSet<usize> = HashSet::new();
             edges.entry(*p).or_default();
-            if let Some(vals) = node_values(n) {
-                for v in &vals {
-                    visit_edges(
-                        *p,
-                        v,
-                        &live,
-                        &mut ext_rc,
-                        &mut edges,
-                        &mut edges_seen,
-                        &container_refs,
-                        &mut visited_containers,
-                        true,
-                    );
-                }
-            }
+            let _ = with_node_values(n, |v| {
+                visit_edges(
+                    *p,
+                    v,
+                    &live,
+                    &mut ext_rc,
+                    &mut edges,
+                    &mut edges_seen,
+                    &container_refs,
+                    &mut visited_containers,
+                    true,
+                );
+            });
         }
 
         // mark reachable from roots (ext_rc > 0)
@@ -623,8 +638,8 @@ mod tests {
         track_env(&a);
         track_env(&env_cl);
         drop(a); // A chết (chỉ còn chu trình), nhưng cl còn sống ngoài
-        let st = collect();
-        let _ = st;
+        drop(env_cl); // bắt buộc: chỉ còn cl giữ env_cl
+        let _ = collect();
         // cl.env (env_cl) vẫn phải đọc được
         match &cl {
             Value::Fn(c) => {
@@ -636,7 +651,6 @@ mod tests {
             }
             _ => panic!("không phải closure"),
         }
-        // dọn
         drop(cl);
         collect();
     }
@@ -664,14 +678,69 @@ mod tests {
         track_env(&a);
         track_chan(&c);
         drop(a);
+        drop(c); // bắt buộc: chỉ còn list giữ c
         let _ = collect();
-        // c.buf không được bị xoá
-        assert_eq!(c.borrow().buf.len(), 1, "buf của chan chia sẻ bị xoá nhầm");
-        match c.borrow().buf.front().cloned() {
-            Some(Value::Int(123)) => {}
-            other => panic!("buf giá trị sai: {:?}", other),
+        // đọc qua list (không giữ c cục bộ)
+        match &list {
+            Value::List(xs) => match xs.first() {
+                Some(Value::Chan(ch)) => {
+                    assert_eq!(ch.borrow().buf.len(), 1, "buf của chan chia sẻ bị xoá nhầm");
+                    match ch.borrow().buf.front().cloned() {
+                        Some(Value::Int(123)) => {}
+                        other => panic!("buf giá trị sai: {:?}", other),
+                    }
+                }
+                other => panic!("shape sai: {:?}", other),
+            },
+            _ => panic!("không phải list"),
         }
         drop(list);
+        collect();
+    }
+
+    #[test]
+    fn soundness_enum_chan_chia_se_khong_bi_xoa_nham() {
+        reset_for_test();
+        let c = Rc::new(RefCell::new(crate::value::runtime::Chan {
+            id: 11,
+            cap: 1,
+            buf: std::collections::VecDeque::new(),
+            closed: false,
+            shared: None,
+            send_waiters: std::collections::VecDeque::new(),
+            recv_waiters: std::collections::VecDeque::new(),
+            recv_values: HashMap::new(),
+        }));
+        c.borrow_mut().buf.push_back(Value::Int(77));
+        let some_v = Value::some(Value::Chan(Rc::clone(&c)));
+        // Env A chết giữ clone của some_v (some_v còn sống ngoài)
+        let a = mk_env();
+        let self_cl = mk_closure(Rc::clone(&a));
+        a.borrow_mut().insert(1, self_cl);
+        a.borrow_mut().insert(2, some_v.clone());
+        track_env(&a);
+        track_chan(&c);
+        drop(a);
+        drop(c); // bắt buộc: chỉ còn some_v giữ c
+        let _ = collect();
+        // c.buf không được bị xoá
+        match &some_v {
+            Value::Enum(e) => {
+                let inner = e.args.first().cloned();
+                match inner {
+                    Some(Value::Chan(ch)) => {
+                        assert_eq!(
+                            ch.borrow().buf.len(),
+                            1,
+                            "buf của chan trong enum chia sẻ bị xoá nhầm"
+                        );
+                    }
+                    other => panic!("shape sai: {:?}", other),
+                }
+            }
+            _ => panic!("không phải enum"),
+        }
+        drop(some_v);
         collect();
     }
 
