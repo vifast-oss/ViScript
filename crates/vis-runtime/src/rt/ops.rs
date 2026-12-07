@@ -61,6 +61,7 @@ pub fn tao_kenh(host: &mut dyn Host, cap: i64, span: Span) -> R<Value> {
         cap: cap as usize,
         buf: VecDeque::new(),
         closed: false,
+        shared: None,
         send_waiters: VecDeque::new(),
         recv_waiters: VecDeque::new(),
         recv_values: HashMap::new(),

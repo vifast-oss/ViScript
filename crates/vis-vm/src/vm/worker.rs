@@ -469,7 +469,7 @@ fn chay_than_vm(
         let old = before.get(i).and_then(|o| o.as_ref());
         let new = after.get(i).and_then(|o| o.as_ref());
         let same = match (old, new) {
-            (Some(a), Some(b)) => a.eq_value(b),
+            (Some(a), Some(b)) => same_top_val(a, b),
             (None, None) => true,
             _ => false,
         };
@@ -489,4 +489,19 @@ fn chay_than_vm(
         v.to_send()
             .map_err(|e| format!("kết quả task VM không Sendable (VS0508): {e}"))
     })
+}
+
+/// ST-411a (Bẫy 2): Chan là handle chia sẻ; so sánh theo danh tính, không theo nội dung.
+fn same_top_val(a: &vis_core::value::Value, b: &vis_core::value::Value) -> bool {
+    use vis_core::value::Value;
+    match (a, b) {
+        (Value::Chan(x), Value::Chan(y)) => {
+            std::rc::Rc::ptr_eq(x, y) || {
+                let sx = x.borrow().shared.clone();
+                let sy = y.borrow().shared.clone();
+                matches!((sx, sy), (Some(a), Some(b)) if std::sync::Arc::ptr_eq(&a, &b))
+            }
+        }
+        _ => a.eq_value(b),
+    }
 }

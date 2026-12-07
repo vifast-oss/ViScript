@@ -124,7 +124,7 @@ fn payloads() -> Vec<(&'static str, SendValue)> {
     let list10k = SendValue::List((0..10_000).map(SendValue::Int).collect());
     let map1k = SendValue::Map(
         (0..1_000)
-            .map(|i| (SendValue::Str(format!("k{i}")), SendValue::Int(i as i64)))
+            .map(|i| (SendValue::str(format!("k{i}")), SendValue::Int(i as i64)))
             .collect(),
     );
     let record = SendValue::Record(
@@ -143,7 +143,7 @@ fn payloads() -> Vec<(&'static str, SendValue)> {
             .collect(),
     );
     let enum_v = SendValue::Enum("Result".into(), "Ok".into(), vec![list1k.clone()]);
-    let str1m = SendValue::Str("x".repeat(1024 * 1024));
+    let str1m = SendValue::str("x".repeat(1024 * 1024));
     vec![
         ("unit", SendValue::Unit),
         ("list1k", list1k),

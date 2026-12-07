@@ -31,7 +31,7 @@ fn list(n: usize) -> SendValue {
 fn map_str(n: usize) -> SendValue {
     SendValue::Map(
         (0..n)
-            .map(|i| (SendValue::Str(format!("k{i}")), SendValue::Int(i as i64)))
+            .map(|i| (SendValue::str(format!("k{i}")), SendValue::Int(i as i64)))
             .collect(),
     )
 }

@@ -24,6 +24,7 @@ use vis_hir::hir::{HBody, HPat};
 mod lit;
 mod map;
 mod runtime;
+pub mod send;
 mod show_eq;
 mod ten;
 
@@ -33,6 +34,7 @@ pub use lit::{
 };
 pub use map::{MapIndex, VisMap, NGUONG_CHI_MUC};
 pub use runtime::{Chan, ChanSend, ChanSendState, Pending, Task, TrangThai, Wait};
+pub use send::{SendValue, SharedChan, SharedChanErr};
 pub use ten::Name;
 
 // `show_eq.rs` dùng các helper này qua glob `super::*` (ST-285) — giữ đường cũ.

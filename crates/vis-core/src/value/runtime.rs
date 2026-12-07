@@ -9,6 +9,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use vis_syntax::Span;
 
@@ -60,6 +61,9 @@ pub struct Chan {
     pub cap: usize,
     pub buf: VecDeque<Value>,
     pub closed: bool,
+    /// **ST-411a**: kênh xuyên luồng (khi được promote). Nếu có, send/recv đi qua `SharedChan`.
+    #[doc(hidden)]
+    pub shared: Option<Arc<crate::value::send::SharedChan>>,
     /// **VS3-2a (chỉ frame test)** — sender `cap(0)` đang chờ, FIFO. `Taken` giữ record tới
     /// khi sender resume để phân biệt "đã ghép xong" với "chưa gửi"; `Closed` để sender
     /// resume trả `VS0504`.
@@ -94,11 +98,34 @@ pub struct ChanSend {
 }
 
 impl Chan {
+    pub fn from_shared(sh: Arc<crate::value::send::SharedChan>) -> Self {
+        Chan {
+            id: sh.id(),
+            cap: sh.cap(),
+            buf: VecDeque::new(),
+            closed: false,
+            shared: Some(sh),
+            send_waiters: VecDeque::new(),
+            recv_waiters: VecDeque::new(),
+            recv_values: HashMap::new(),
+        }
+    }
+
     pub fn day(&self) -> bool {
-        self.buf.len() >= self.cap
+        if let Some(sh) = &self.shared {
+            // conservative: shared chan manages its own capacity
+            let _ = sh;
+            false
+        } else {
+            self.buf.len() >= self.cap
+        }
     }
     pub fn rong(&self) -> bool {
-        self.buf.is_empty()
+        if self.shared.is_some() {
+            false
+        } else {
+            self.buf.is_empty()
+        }
     }
 
     /// **VS3-2a** — gỡ mọi trạng thái chờ kênh của frame bị huỷ. Trả `true` nếu có thay đổi.

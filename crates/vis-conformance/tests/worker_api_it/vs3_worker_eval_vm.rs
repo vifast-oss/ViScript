@@ -369,3 +369,32 @@ fn print_merge_parity() {
         assert_eq!(v.stdout, i.stdout, "W={w} VM");
     }
 }
+
+/// ST-411a (VD-479): Chan xuyên worker (SharedChan, cap>=1) — interp & VM, W=1 ≡ W=4.
+#[test]
+fn chan_shared_qua_worker_interp_vm_w4() {
+    let src = r#"async fn gui(c: Chan[int], v: int) -> int:
+    c.send(v)
+    1
+
+async fn nhan(c: Chan[int]) -> int:
+    match c.recv():
+        Some(x): x
+        None: 0 - 1
+
+fn main():
+    let c = chan[int](4)
+    let t1 = spawn gui(c, 7)
+    let t2 = spawn nhan(c)
+    let a = await t1
+    let b = await t2
+    print(a)
+    print(b)
+"#;
+    let (i1, v1) = parity(src, 1);
+    let (i4, v4) = parity(src, 4);
+    so_khop(&i1, &i4, "interp W1 vs W4 chan shared");
+    so_khop(&v1, &v4, "vm W1 vs W4 chan shared");
+    so_khop(&i1, &v1, "interp vs vm W1 chan shared");
+    assert_eq!(i1.stdout, "1\n7\n");
+}
