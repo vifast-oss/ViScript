@@ -6546,5 +6546,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   4. **`ST-412c`** (`ADR-014` Pha 3B): `dyn Trait` đa hình động an toàn 0 `unsafe` (soft-keyword `dyn <Trait>` ở vị trí kiểu, `Type::DynTrait`, `Value::Dyn(Rc<VisDyn>)` giữ `Value` 32B, kiểm tĩnh `VS0412`, hỗ trợ `dyn Show` & trait người dùng, `list[dyn Trait]`, parity interp ≡ VM).
   5. **`ST-412d`** (`ADR-014` Pha 3C): lệnh **`vis migrate [--dry-run] [--write] [--json] <path>`** (dựa trên token stream `v2_compat.rs`, idempotent, sửa `.span` → `.span?.to_str()`, chèn gợi ý `cap[...]`, di trú `vis.lock` v2 → `vis.toml` + `vis.lock` v3) + tài liệu **`docs/MIGRATION-v1-to-v2.md`** (0 khối fenced `vis` giữ cứng `BLOCK_COUNT = 31`!) + **trọn 7/7 cổng** (`ps`, `clippy`, `dag`, `rules`, `vis-targets --wasm`, `vis-diff 100k lech=0`, `worker_leak_it`, `psvn` Windows) → **DỪNG CỨNG trình A0 kiểm toán & mở Sóng cắt `v2.0.0-beta.1`**.
 
+### VD-482 — Nghiệm thu `ST-411e` (`cc8bd956` trên `track/v2.0`) · Chính thức Chốt Sóng 102 `DONE` 100% (**`9/9` Mục Nợ `chuyển VS3` Đóng Sạch**) & Tách Sóng 103 Thành 2 Chặng Sóng 103A (`ST-412a..b`) → Sóng 103B (`ST-412c..d`) *(A0 theo uỷ quyền toàn phần của chủ dự án, 2026-12-07)*
+
+- **Nghiệm thu `ST-411e` (`cc8bd956` trên `origin/track/v2.0`, `origin/main` nguyên vẹn tại `c1957111`) — `DONE` 100%**:
+  - `crates/vis-core/src/value/gc.rs`: đổi `node_values()` sang **`with_node_values()` không clone `Value`** (triệt hoàn toàn sai lệch `+1` của `Rc::strong_count` khi quét!), bổ sung kiểm `container_refs` + `visited_containers` cho `Value::Fn(c)` và `Value::Enum(e)` trong `visit_edges`, siết đủ `drop(env_cl);` & `drop(c);` và thêm `soundness_enum_chan_chia_se_khong_bi_xoa_nham`; gắn `gc::collect()` cuối các điểm vào `crates/vis-vm/src/lib.rs`.
+  - **Xác minh độc lập của A0 trên worktree tách rời `cc8bd956` (đã dọn sạch)**: `cargo test -p vis-core --lib -- gc` **7/7 PASS** (3 soundness thật + 2 stress 10k `live_after==0` + 2 chu trình), Builder chạy `./vis-dev gate --fast` PASS trên `ps`. *(Ghi chú tối ưu nhỏ không ảnh hưởng soundness: `dem_container` cho `Value::Enum` sẽ thêm 3 dòng đếm `Rc::as_ptr(e)` cùng lúc cập nhật `gc.rs` cho `Value::Stream` ở `ST-412b`.)*
+  - **CỘT MỐC LỊCH SỬ `track/v2.0`**: **Sóng 102 (`ST-411a..e`) `DONE` 100%** — toàn bộ **`9/9` mục nợ `chuyển VS3` trong sổ nợ (`#109a`, `#116`, `#113`, `#143`, `#33`, `#115`, `#71`, `#72`, `#12`) đã đóng sạch 100% trên `origin/track/v2.0`**!
+- **Tách Sóng 103 thành 2 chặng gọn sạch (2 commit / lượt) để bảo toàn chất lượng & tốc độ**:
+  - **Sóng 103A (chạy NGAY lượt này — `ST-412a` + `ST-412b` trên `origin/track/v2.0`)**:
+    1. `ST-412a` (`ADR-013` Pha 3 `#118`): Ed25519 fail-closed cho HTTPS + chống hạ cấp `https → http` + giao thức Checksum DB `sumdb.rs` (`VIS_SUMDB_URL`, `--offline`, `checksum_db`/`sig` trong `vis.lock` v3) + mock tests.
+    2. `ST-412b` (`ADR-014` Pha 3A): `VIS_PLUGIN_ABI_V2 = 2` (`PluginValue::Set`, `PluginSpan`) + `stream[T]` kéo lười (`Type::Stream`, `Value::Stream` 32B, cập nhật `gc.rs` cho `Value::Stream` + bổ sung 3 dòng `dem_container` cho `Value::Enum`, parity interp ≡ VM).
+    - Cổng Sóng 103A: `./vis-dev gate --fast` (`ps`), `clippy --all-targets -D warnings`, `./bin/vis-dag-check`, `./vis-dev rules` (0 `unsafe`, R8=`40/40`, `Value` 32B, 0 dep mới) → **DỪNG CỨNG trình A0 kiểm toán giữa chặng!**
+  - **Sóng 103B (mở ngay sau khi A0 duyệt Sóng 103A — `ST-412c` + `ST-412d`)**: `dyn Trait` + `vis migrate` + `docs/MIGRATION-v1-to-v2.md` (`BLOCK_COUNT = 31`) + trọn **7/7 cổng gồm `psvn` Windows** → trình A0 mở Sóng cắt **`v2.0.0-beta.1`**.
+
+
 
 
