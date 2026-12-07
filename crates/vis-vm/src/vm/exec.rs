@@ -536,10 +536,21 @@ impl<'m> Th<'m> {
                     self.iters.push(items);
                 }
                 Instr::IterNext(d) => {
-                    let Some(items) = self.iters.last_mut() else {
-                        return Err(vm.hong(VmError::StackUnderflow, span));
+                    let stream_next = {
+                        let Some(items) = self.iters.last() else {
+                            return Err(vm.hong(VmError::StackUnderflow, span));
+                        };
+                        items.stream_rc()
                     };
-                    match items.next() {
+                    let next = if let Some(rc) = stream_next {
+                        vis_runtime::stream_next_rc(vm, &rc, span)?
+                    } else {
+                        let Some(items) = self.iters.last_mut() else {
+                            return Err(vm.hong(VmError::StackUnderflow, span));
+                        };
+                        items.next()
+                    };
+                    match next {
                         Some(v) => self.st.push(v),
                         None => {
                             self.iters.pop();

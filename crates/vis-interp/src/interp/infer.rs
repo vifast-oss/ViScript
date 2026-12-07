@@ -12,7 +12,7 @@ pub(crate) fn la_error(t: &Type) -> bool {
 pub(crate) fn so_loi(t: &Type) -> usize {
     match t {
         Type::Error => 1,
-        Type::Opt(x) | Type::List(x) => so_loi(x),
+        Type::Opt(x) | Type::List(x) | Type::Set(x) | Type::Stream(x) => so_loi(x),
         Type::Map(k, v) | Type::Result(k, v) => so_loi(k) + so_loi(v),
         Type::TypeRef { args, .. } => args.iter().map(so_loi).sum(),
         Type::Fn(params, ret) => params.iter().map(so_loi).sum::<usize>() + so_loi(ret),

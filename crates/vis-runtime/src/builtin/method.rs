@@ -465,7 +465,10 @@ fn stream_method(
             if args.len() != 1 {
                 return Err(trap(RT, format!("`{name}` nhận 1 đối số"), span));
             }
-            let mut st = s.borrow().clone();
+            let mut st = s
+                .try_borrow()
+                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?
+                .clone();
             let f = args[0].clone();
             st.ops.push(match name {
                 "map" => vis_core::value::StreamOp::Map(f),
@@ -481,7 +484,10 @@ fn stream_method(
                 Value::Int(i) if *i >= 0 => *i as usize,
                 _ => return Err(trap(RT, format!("`{name}` cần `int >= 0`"), span)),
             };
-            let mut st = s.borrow().clone();
+            let mut st = s
+                .try_borrow()
+                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?
+                .clone();
             st.ops.push(match name {
                 "take" => vis_core::value::StreamOp::Take { left: n },
                 _ => vis_core::value::StreamOp::Skip { left: n },
@@ -492,7 +498,9 @@ fn stream_method(
             if !args.is_empty() {
                 return Err(trap(RT, "`collect` nhận 0 đối số", span));
             }
-            let mut st = s.borrow_mut();
+            let mut st = s
+                .try_borrow_mut()
+                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?;
             let mut out = Vec::new();
             while let Some(v) = stream_next(host, &mut st, span)? {
                 out.push(v);
@@ -503,7 +511,9 @@ fn stream_method(
             if !args.is_empty() {
                 return Err(trap(RT, "`count` nhận 0 đối số", span));
             }
-            let mut st = s.borrow_mut();
+            let mut st = s
+                .try_borrow_mut()
+                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?;
             let mut n: i64 = 0;
             while stream_next(host, &mut st, span)?.is_some() {
                 n += 1;
@@ -514,7 +524,9 @@ fn stream_method(
             if !args.is_empty() {
                 return Err(trap(RT, "`first` nhận 0 đối số", span));
             }
-            let mut st = s.borrow_mut();
+            let mut st = s
+                .try_borrow_mut()
+                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?;
             let v = stream_next(host, &mut st, span)?;
             Ok(Value::opt(v))
         }
@@ -559,6 +571,17 @@ fn stream_pull(src: &mut vis_core::value::StreamSrc) -> Option<Value> {
     }
 }
 
+pub fn stream_next_rc(
+    host: &mut dyn Host,
+    s: &std::rc::Rc<std::cell::RefCell<vis_core::value::VisStream>>,
+    span: Span,
+) -> vis_core::trap::R<Option<Value>> {
+    let mut st = s
+        .try_borrow_mut()
+        .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?;
+    stream_next(host, &mut st, span)
+}
+
 pub(crate) fn stream_next(
     host: &mut dyn Host,
     st: &mut vis_core::value::VisStream,
@@ -568,6 +591,15 @@ pub(crate) fn stream_next(
         return Ok(None);
     }
     'outer: loop {
+        // B5: take(0) phải dừng ngay TRƯỚC khi kéo nguồn / gọi map/filter.
+        if st
+            .ops
+            .iter()
+            .any(|op| matches!(op, vis_core::value::StreamOp::Take { left: 0 }))
+        {
+            st.done = true;
+            return Ok(None);
+        }
         let mut v = match stream_pull(&mut st.src) {
             Some(v) => v,
             None => {

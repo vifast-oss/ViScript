@@ -415,7 +415,12 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             let recv = frame.pop_val()?;
             if matches!(
                 recv,
-                Value::List(_) | Value::Str(_) | Value::Map(_) | Value::Chan(_) | Value::Set(_)
+                Value::List(_)
+                    | Value::Str(_)
+                    | Value::Map(_)
+                    | Value::Chan(_)
+                    | Value::Set(_)
+                    | Value::Stream(_)
             ) || matches!(&recv, Value::Record(r) if r.name == "Span") {
                 let base_var = if let HExpr::Var { sym: Some(id), .. } = base {
                     Some(*id)

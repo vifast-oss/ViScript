@@ -111,6 +111,7 @@ pub(crate) fn erase_gen(ty: &Type, gens: &[String]) -> Type {
         },
         Type::List(t) => Type::List(Box::new(erase_gen(t, gens))),
         Type::Set(t) => Type::Set(Box::new(erase_gen(t, gens))),
+        Type::Stream(t) => Type::Stream(Box::new(erase_gen(t, gens))),
         Type::Map(k, v) => Type::Map(Box::new(erase_gen(k, gens)), Box::new(erase_gen(v, gens))),
         Type::Opt(t) => Type::Opt(Box::new(erase_gen(t, gens))),
         Type::Result(a, b) => {
@@ -142,6 +143,7 @@ pub(crate) fn thay_gen(ty: &Type, bang: &[(String, Type)]) -> Type {
         },
         Type::List(t) => Type::List(Box::new(thay_gen(t, bang))),
         Type::Set(t) => Type::Set(Box::new(thay_gen(t, bang))),
+        Type::Stream(t) => Type::Stream(Box::new(thay_gen(t, bang))),
         Type::Map(k, v) => Type::Map(Box::new(thay_gen(k, bang)), Box::new(thay_gen(v, bang))),
         Type::Opt(t) => Type::Opt(Box::new(thay_gen(t, bang))),
         Type::Result(a, b) => {
@@ -348,6 +350,7 @@ impl<'a> Checker<'a> {
                         .iter()
                         .map(|p| self.resolve_ann(&p.ty, p.span))
                         .collect();
+
                     let raw_ret = self.resolve_ann(&f.ret, f.span);
                     self.generic_scope = luu;
                     // …nhưng thân hàm và mọi chỗ khác dùng bản **đã xoá kiểu** (`{error}`).

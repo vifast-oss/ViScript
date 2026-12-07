@@ -48,6 +48,16 @@ impl<'a> Checker<'a> {
             // ST-35: `Hop[T]` — thay ràng buộc đã biết; khớp theo **instantiation** (id riêng) nên
             // `Hop[int]` ≠ `Hop[str]`; chưa suy được `T` ⇒ **bỏ qua** (giữ hành vi xoá kiểu ST-28).
             Type::TypeRef { name, args } if !args.is_empty() => {
+                // ST-412e: `stream[T]` có thể còn ở dạng TypeRef trong raw param.
+                if name == "stream" && args.len() == 1 {
+                    return match that {
+                        Type::Stream(b) => self.hop_nhat(&args[0], b, gens, bang, ten, span),
+                        Type::TypeRef { name: n2, args: a2 } if n2 == "stream" && a2.len() == 1 => {
+                            self.hop_nhat(&args[0], &a2[0], gens, bang, ten, span)
+                        }
+                        _ => self.hop_nhat_loi(mau, that, ten, span),
+                    };
+                }
                 // **VD-270**: kiểu nhận của phương thức `impl Hop[T]` là `TypeRef{"Hop",[T]}`;
                 // đối số thật thường là **instantiation** `Record(id)` (không phải `TypeRef`) ⇒
                 // buộc `T` theo **vị trí** từ `rec_inst_of`/`enum_inst_of`. Nhờ vậy `a.get()`
@@ -132,6 +142,13 @@ impl<'a> Checker<'a> {
                 Type::Set(b) => self.hop_nhat(a, b, gens, bang, ten, span),
                 _ => self.hop_nhat_loi(mau, that, ten, span),
             },
+            Type::Stream(a) => match that {
+                Type::Stream(b) => self.hop_nhat(a, b, gens, bang, ten, span),
+                Type::TypeRef { name, args } if name == "stream" && args.len() == 1 => {
+                    self.hop_nhat(a, &args[0], gens, bang, ten, span)
+                }
+                _ => self.hop_nhat_loi(mau, that, ten, span),
+            },
             Type::Opt(a) => match that {
                 Type::Opt(b) => self.hop_nhat(a, b, gens, bang, ten, span),
                 _ => true, // tự nâng `T → T?` (§4.4)
@@ -178,6 +195,7 @@ impl<'a> Checker<'a> {
             (Type::Enum(x), Type::Enum(y)) => self.same_enum(*x, *y),
             (Type::List(x), Type::List(y)) => self.same(x, y),
             (Type::Set(x), Type::Set(y)) => self.same(x, y),
+            (Type::Stream(x), Type::Stream(y)) => self.same(x, y),
             (Type::Map(k1, v1), Type::Map(k2, v2)) => self.same(k1, k2) && self.same(v1, v2),
             (Type::Opt(x), Type::Opt(y)) => self.same(x, y),
             (Type::Result(a1, b1), Type::Result(a2, b2)) => self.same(a1, a2) && self.same(b1, b2),
@@ -441,6 +459,7 @@ impl<'a> Checker<'a> {
         match (name, resolved.len()) {
             ("list", 1) => return Type::List(Box::new(resolved[0].clone())),
             ("set", 1) => return Type::Set(Box::new(resolved[0].clone())),
+            ("stream", 1) => return Type::Stream(Box::new(resolved[0].clone())),
             ("map", 2) => {
                 return Type::Map(Box::new(resolved[0].clone()), Box::new(resolved[1].clone()))
             }

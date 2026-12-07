@@ -326,16 +326,41 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
                 For(&'x HPat, Option<Value>),
                 Loop,
             }
+            // ST-412e: stream lười cần host; tách RC trước để không xung đột borrow.
+            let stream_next = {
+                let cf = frame.cur();
+                let state = cf.loops.last().expect("loop state");
+                match &state.kind {
+                    LoopKindState::For { items, .. } => {
+                        items.stream_rc().map(|rc| (rc, state.span))
+                    }
+                    _ => None,
+                }
+            };
+            let next_stream_val = if let Some((rc, span)) = stream_next {
+                Some(vis_runtime::stream_next_rc(it, &rc, span)?)
+            } else {
+                None
+            };
             let step = {
                 let cf = frame.cur();
                 let state = cf.loops.last_mut().expect("loop state");
                 let span = state.span;
                 match &mut state.kind {
                     LoopKindState::While { cond } => Step::While(cond, span),
-                    LoopKindState::For { pat, items } => match items.next() {
-                        Some(v) => Step::For(pat, Some(v)),
-                        None => Step::For(pat, None),
-                    },
+                    LoopKindState::For { pat, items } => {
+                        if items.stream_rc().is_some() {
+                            match next_stream_val {
+                                Some(v) => Step::For(pat, v),
+                                None => Step::For(pat, None),
+                            }
+                        } else {
+                            match items.next() {
+                                Some(v) => Step::For(pat, Some(v)),
+                                None => Step::For(pat, None),
+                            }
+                        }
+                    }
                     LoopKindState::Loop => Step::Loop,
                 }
             };

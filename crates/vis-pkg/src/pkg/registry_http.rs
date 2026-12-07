@@ -263,22 +263,18 @@ fn tai_goi(
         .tar
         .clone()
         .unwrap_or_else(|| format!("{}/{}.tar.b64", muc.ten, muc.version_s));
-    kiem_path(&tar_path).map_err(|e| format!("{nguon}: `tarball` {e}"))?;
-    // ST-412a: chống hạ cấp https -> http.
-    if is_https {
-        let url_tar = if tar_path.starts_with("http://") || tar_path.starts_with("https://") {
-            tar_path.clone()
-        } else {
-            format!("{}/{}", base.trim_end_matches('/'), tar_path)
-        };
-        if url_tar.starts_with("http://") {
-            return Err(format!(
-                "{}: từ chối hạ cấp HTTPS -> HTTP khi tải tarball `{url_tar}` cho `{ten}@{ver}`",
-                vis_diag::code(708),
-                ten = muc.ten,
-                ver = muc.version_s
-            ));
-        }
+    let is_abs_url = tar_path.starts_with("http://") || tar_path.starts_with("https://");
+    // ST-412a/ST-412e: chống hạ cấp https -> http TRƯỚC kiem_path (đồng nhất Windows/Linux).
+    if is_https && tar_path.starts_with("http://") {
+        return Err(format!(
+            "{}: từ chối hạ cấp HTTPS -> HTTP khi tải tarball `{tar_path}` cho `{ten}@{ver}`",
+            vis_diag::code(708),
+            ten = muc.ten,
+            ver = muc.version_s
+        ));
+    }
+    if !is_abs_url {
+        kiem_path(&tar_path).map_err(|e| format!("{nguon}: `tarball` {e}"))?;
     }
     // **VS3-5b**: xác minh chữ ký **trước khi** tải tarball (chữ ký phủ cả metadata manifest).
     if bat_buoc_ky || !khoa_cong.is_empty() {

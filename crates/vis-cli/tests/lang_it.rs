@@ -105,6 +105,8 @@ mod vd_205;
 
 #[path = "lang_it/set_v20.rs"]
 mod set_v20;
+#[path = "lang_it/stream_v20.rs"]
+mod stream_v20;
 #[path = "lang_it/vd_208.rs"]
 mod vd_208;
 #[path = "lang_it/vd_212.rs"]

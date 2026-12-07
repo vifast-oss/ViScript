@@ -696,3 +696,100 @@ fn st412a_offline_ghi_checksum_db_offline() {
         "checksum_db phải là offline: {lock}"
     );
 }
+
+#[test]
+fn st412e_nap_khoa_tu_trust_toml_va_vis_pkg_keys() {
+    // B6(i): khoá từ [trust].keys trong vis.toml / VIS_PKG_KEYS xác minh Ed25519 thành công.
+    let (tar_b64, tar_sha, fsha, _manifest) = fixture_math();
+    let pkcs8 =
+        ring::signature::Ed25519KeyPair::generate_pkcs8(&ring::rand::SystemRandom::new()).unwrap();
+    let (pub_hex, sig_hex) = sign_pkg(pkcs8.as_ref(), &tar_sha, &fsha);
+    let index = mk_signed_index(&pub_hex, &tar_sha, &fsha, &sig_hex, true);
+    let mut routes = std::collections::BTreeMap::new();
+    routes.insert("/index.json".to_string(), index.into_bytes());
+    routes.insert(
+        "/math/1.0.0.tar.b64".to_string(),
+        tar_b64.clone().into_bytes(),
+    );
+
+    // (a) qua [trust].keys trong vis.toml
+    let d1 = tam("st412e-trust");
+    std::fs::write(
+        d1.join("vis.toml"),
+        format!(
+            "[package]\nname=\"app\"\nversion=\"0.1.0\"\nentry=\"src/main.vis\"\n\n[trust]\nkeys=[\"{pub_hex}\"]\n"
+        ),
+    )
+    .unwrap();
+    let srv = Srv::moi(routes.clone());
+    let (code, _out, err) = chay_env(
+        &[
+            "pkg",
+            "add",
+            "math@1.0.0",
+            "--registry",
+            &srv.url(),
+            "--offline",
+        ],
+        &d1,
+        &[("VIS_SUMDB_URL", &srv.url())],
+    );
+    assert_eq!(code, 0, "trust.keys phải xác minh được: {err}");
+    let lock = std::fs::read_to_string(d1.join("vis.lock")).unwrap();
+    assert!(
+        lock.contains(&format!("\"sig\":\"{sig_hex}\"")),
+        "lock phải lưu sig: {lock}"
+    );
+
+    // (b) qua VIS_PKG_KEYS
+    let d2 = tam("st412e-envkey");
+    let (code2, _out2, err2) = chay_env(
+        &[
+            "pkg",
+            "add",
+            "math@1.0.0",
+            "--registry",
+            &srv.url(),
+            "--offline",
+        ],
+        &d2,
+        &[("VIS_SUMDB_URL", &srv.url()), ("VIS_PKG_KEYS", &pub_hex)],
+    );
+    assert_eq!(code2, 0, "VIS_PKG_KEYS phải xác minh được: {err2}");
+}
+
+#[test]
+fn st412e_abs_tarball_http_khong_bi_kiem_path() {
+    // B6(ii): tarball URL tuyệt đối không bị kiem_path chặn (để nhánh hạ cấp VS0708 quyết định).
+    let d = tam("st412e-abs");
+    let (_tar_b64, tar_sha, fsha, _manifest) = fixture_math();
+    let index = format!(
+        "{{\"format\":\"vispkg-http1\",\"packages\":{{\"math\":{{\"1.0.0\":{{\"tarball\":\"http://127.0.0.1:9/evil.tar.b64\",\"tarball_sha256\":\"{tar_sha}\",\"manifest\":{{\"name\":\"math\",\"version\":\"1.0.0\",\"entry\":\"src/math.vis\",\"files\":[{{\"path\":\"src/math.vis\",\"sha256\":\"{fsha}\"}}]}}}}}}}}}}"
+    );
+    let mut routes = std::collections::BTreeMap::new();
+    routes.insert("/index.json".to_string(), index.into_bytes());
+    let srv = Srv::moi(routes);
+    let (code, _out, err) = chay(
+        &[
+            "pkg",
+            "add",
+            "math@1.0.0",
+            "--registry",
+            &srv.url(),
+            "--allow-unsigned-local",
+        ],
+        &d,
+    );
+    assert_ne!(code, 0, "phải lỗi tải: {err}");
+    assert!(
+        !err.contains("không hợp lệ"),
+        "không được dính kiem_path: {err}"
+    );
+    assert!(
+        err.contains("không tải được tarball")
+            || err.contains("kết nối")
+            || err.contains("HTTP")
+            || err.contains("VS0708"),
+        "phải lỗi ở bước tải/hạ cấp, không phải kiem_path: {err}"
+    );
+}

@@ -2,7 +2,10 @@
 //! **ST-310a (VD-285)** — bộ lặp `for` dùng chung interp/VM, tách khỏi `vis-core::value` vì
 //! cần hằng trần vòng lặp + trap runtime của `vis-interp`. Chuyển **nguyên văn** từ `value.rs`.
 
-use vis_core::value::Value;
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use vis_core::value::{Value, VisStream};
 
 /// Bộ lặp của `for` trên **mọi** kiểu lặp được (list/range/str/map) — dùng **chung** cho interp,
 /// VM (ST-20) và frame evaluator.
@@ -23,6 +26,8 @@ enum ForIterKind {
     },
     /// list/map/str — đã vật chất hoá (ngữ nghĩa các kiểu này không đổi).
     Items(std::vec::IntoIter<Value>),
+    /// **ST-412e**: stream lười — kéo từng phần tử qua `stream_next_rc` (cần host).
+    Stream(Rc<RefCell<VisStream>>),
 }
 
 impl Iterator for ForIter {
@@ -53,6 +58,18 @@ impl Iterator for ForIter {
                 Some(Value::Int(v))
             }
             ForIterKind::Items(xs) => xs.next(),
+            // Stream cần host để gọi map/filter — dùng `stream_rc()` + `stream_next_rc()`.
+            ForIterKind::Stream(_) => None,
+        }
+    }
+}
+
+impl ForIter {
+    /// **ST-412e**: lấy Rc stream để kéo lười qua `stream_next_rc` (cần host).
+    pub fn stream_rc(&self) -> Option<Rc<RefCell<VisStream>>> {
+        match &self.kind {
+            ForIterKind::Stream(s) => Some(Rc::clone(s)),
+            _ => None,
         }
     }
 }
@@ -114,101 +131,8 @@ pub fn iter_items(it: Value, span: vis_syntax::Span) -> vis_core::trap::R<ForIte
             )
         }
         Value::Stream(s) => {
-            let st = s.borrow().clone();
-            let needs_host = st.ops.iter().any(|op| {
-                matches!(
-                    op,
-                    vis_core::value::stream::StreamOp::Map(_)
-                        | vis_core::value::stream::StreamOp::Filter(_)
-                )
-            });
-            if needs_host {
-                return Err(vis_core::trap::Abort::Trap(vis_core::trap::Trap::new(
-                    crate::codes::RT,
-                    "`for` trên `stream` có `map/filter` cần dùng `.collect()` rồi duyệt",
-                    span,
-                )));
-            }
-            let mut st2 = st;
-            let mut out = Vec::new();
-            loop {
-                if st2.done {
-                    break;
-                }
-                let v = match &mut st2.src {
-                    vis_core::value::stream::StreamSrc::List { items, idx }
-                    | vis_core::value::stream::StreamSrc::Set { items, idx } => {
-                        if *idx < items.len() {
-                            let v = items[*idx].clone();
-                            *idx += 1;
-                            Some(v)
-                        } else {
-                            None
-                        }
-                    }
-                    vis_core::value::stream::StreamSrc::Range {
-                        cur,
-                        end,
-                        inclusive,
-                    } => {
-                        let ok = if *inclusive {
-                            *cur <= *end
-                        } else {
-                            *cur < *end
-                        };
-                        if ok {
-                            let v = Value::Int(*cur);
-                            *cur += 1;
-                            Some(v)
-                        } else {
-                            None
-                        }
-                    }
-                };
-                let Some(_val) = v else {
-                    break;
-                };
-                let mut skip_item = false;
-                for op in &mut st2.ops {
-                    match op {
-                        vis_core::value::stream::StreamOp::Skip { left } => {
-                            if *left > 0 {
-                                *left -= 1;
-                                skip_item = true;
-                                break;
-                            }
-                        }
-                        vis_core::value::stream::StreamOp::Take { left } => {
-                            if *left == 0 {
-                                st2.done = true;
-                                skip_item = true;
-                                break;
-                            }
-                            *left -= 1;
-                        }
-                        _ => {}
-                    }
-                }
-                if st2.done && skip_item {
-                    break;
-                }
-                if skip_item {
-                    continue;
-                }
-                let any_take_zero = st2
-                    .ops
-                    .iter()
-                    .any(|op| matches!(op, vis_core::value::stream::StreamOp::Take { left: 0 }));
-                let had_take = st2
-                    .ops
-                    .iter()
-                    .any(|op| matches!(op, vis_core::value::stream::StreamOp::Take { .. }));
-                out.push(_val);
-                if had_take && any_take_zero {
-                    break;
-                }
-            }
-            ForIterKind::Items(out.into_iter())
+            // **ST-412e**: O(1) — không vật chất hoá; kéo lười qua stream_next_rc ở 3 điểm for.
+            ForIterKind::Stream(s)
         }
         other => {
             return Err(vis_core::trap::Abort::Trap(vis_core::trap::Trap::new(

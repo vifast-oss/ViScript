@@ -247,7 +247,7 @@ fn infer_match(
 /// **VD-264** — kiểu phần tử của biểu thức `for` (mirror checker `elem_of_iter`).
 fn elem_of_iter_ty(t: &Type) -> Option<Type> {
     match t {
-        Type::List(x) | Type::Set(x) => Some((**x).clone()),
+        Type::List(x) | Type::Set(x) | Type::Stream(x) => Some((**x).clone()),
         Type::Map(k, v) => Some(Type::TypeRef {
             name: "tuple".into(),
             args: vec![(**k).clone(), (**v).clone()],

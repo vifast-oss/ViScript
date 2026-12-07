@@ -209,7 +209,10 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
                 match &st.src {
                     super::stream::StreamSrc::List { items, .. }
                     | super::stream::StreamSrc::Set { items, .. } => {
-                        // items là Rc<Vec<Value>> riêng; đếm container vec qua duyệt phần tử
+                        // B3: items là Rc<Vec<Value>> riêng — phải đếm như container (giống Value::List).
+                        let ip = Rc::as_ptr(items) as usize;
+                        let ien = seen.entry(ip).or_insert((0, Rc::strong_count(items)));
+                        ien.0 += 1;
                         for it in items.iter() {
                             dem_container(it, seen);
                         }
@@ -422,6 +425,15 @@ fn visit_edges(
                 match &st.src {
                     super::stream::StreamSrc::List { items, .. }
                     | super::stream::StreamSrc::Set { items, .. } => {
+                        // B3: items Rc<Vec<Value>> là container riêng; phải kiểm internal/first.
+                        let ip = Rc::as_ptr(items) as usize;
+                        let (seen_i, strong_i) = container_refs
+                            .get(&ip)
+                            .copied()
+                            .unwrap_or((0, Rc::strong_count(items)));
+                        let items_internal = seen_i == strong_i;
+                        let items_first = visited_containers.insert(ip);
+                        let item_sub = child_sub && items_internal && items_first;
                         for it in items.iter() {
                             visit_edges(
                                 u,
@@ -432,7 +444,7 @@ fn visit_edges(
                                 edges_seen,
                                 container_refs,
                                 visited_containers,
-                                child_sub,
+                                item_sub,
                             );
                         }
                     }
@@ -848,6 +860,75 @@ mod tests {
         drop(c);
         let st = collect();
         assert_eq!(st.live_after, 0, "chu trình qua Enum phải được thu: {st:?}");
+    }
+
+    #[test]
+    fn soundness_stream_chia_se_list_chan_khong_bi_xoa_nham() {
+        reset_for_test();
+        // xs (list Rc) còn sống ngoài; stream giữ xs và nằm trong chu trình chết.
+        let c = Rc::new(RefCell::new(crate::value::runtime::Chan {
+            id: 77,
+            cap: 1,
+            buf: std::collections::VecDeque::from([Value::Int(42)]),
+            closed: false,
+            shared: None,
+            send_waiters: std::collections::VecDeque::new(),
+            recv_waiters: std::collections::VecDeque::new(),
+            recv_values: HashMap::new(),
+        }));
+        let xs: Rc<Vec<Value>> = Rc::new(vec![Value::Chan(Rc::clone(&c))]);
+        let st = Value::Stream(Rc::new(RefCell::new(super::super::VisStream {
+            src: super::super::stream::StreamSrc::List {
+                items: Rc::clone(&xs),
+                idx: 0,
+            },
+            ops: Vec::new(),
+            done: false,
+        })));
+        let a = mk_env();
+        let self_cl = mk_closure(Rc::clone(&a));
+        a.borrow_mut().insert(1, self_cl);
+        a.borrow_mut().insert(2, st);
+        track_env(&a);
+        track_chan(&c);
+        drop(a);
+        drop(c); // chỉ xs (ngoài) giữ chan
+        let _ = collect();
+        // xs còn sống => phần tử chan phải còn nguyên.
+        match &xs[0] {
+            Value::Chan(ch) => {
+                let got = ch.borrow().buf.front().cloned();
+                match got {
+                    Some(Value::Int(42)) => {}
+                    other => panic!("chan trong list chia sẻ bị xoá nhầm: {other:?}"),
+                }
+            }
+            other => panic!("phần tử list bị hỏng: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn cycle_qua_stream_map_closure_duoc_thu() {
+        reset_for_test();
+        // env -> stream([1]).map(closure_to_env) tạo chu trình qua op closure.
+        let a = mk_env();
+        let cl = mk_closure(Rc::clone(&a));
+        let st = Value::Stream(Rc::new(RefCell::new(super::super::VisStream {
+            src: super::super::stream::StreamSrc::List {
+                items: Rc::new(vec![Value::Int(1)]),
+                idx: 0,
+            },
+            ops: vec![super::super::stream::StreamOp::Map(cl)],
+            done: false,
+        })));
+        a.borrow_mut().insert(1, st);
+        track_env(&a);
+        drop(a);
+        let stt = collect();
+        assert_eq!(
+            stt.live_after, 0,
+            "chu trình qua stream.map(closure) phải được thu: {stt:?}"
+        );
     }
 
     #[test]

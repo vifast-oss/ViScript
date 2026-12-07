@@ -470,6 +470,26 @@ impl<'a> Checker<'a> {
                     }
                     "filter" => {
                         self.arity(args, 1, name, span);
+                        // ST-412e: `filter` phải nhận hàm 1 tham số trả `bool` (giống list.filter).
+                        match arg_tys.first() {
+                            Some(Type::Fn(params, ret)) => {
+                                if params.len() != 1 {
+                                    self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
+                                }
+                                if !matches!(**ret, Type::Bool | Type::Error) {
+                                    self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
+                                }
+                            }
+                            Some(Type::Error) | None => {}
+                            Some(other) => {
+                                let o = other.clone();
+                                self.diag(
+                                    MISMATCH,
+                                    format!("`filter` cần **hàm**, được `{}`", self.show(&o)),
+                                    span,
+                                );
+                            }
+                        }
                         Type::Stream(Box::new(e))
                     }
                     "take" | "skip" => {
