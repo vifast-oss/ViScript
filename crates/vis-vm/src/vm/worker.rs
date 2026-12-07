@@ -485,10 +485,12 @@ fn chay_than_vm(
         ctx.charge(w)?;
         con -= w;
     }
-    res.and_then(|v| {
+    let out = res.and_then(|v| {
         v.to_send()
             .map_err(|e| format!("kết quả task VM không Sendable (VS0508): {e}"))
-    })
+    });
+    let _ = vis_core::value::gc::collect();
+    out
 }
 
 /// ST-411a (Bẫy 2): Chan là handle chia sẻ; so sánh theo danh tính, không theo nội dung.

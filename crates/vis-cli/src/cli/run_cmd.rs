@@ -198,6 +198,35 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         None if stdin_ra => "-".to_string(),
         None => return usage_run(),
     };
+    // ST-411b (VD-479): VIS_WORKERS (chỉ khi chưa đặt --workers).
+    if !da_dat_workers {
+        if let Ok(v) = std::env::var("VIS_WORKERS") {
+            let v = v.trim();
+            if !v.is_empty() {
+                if v.eq_ignore_ascii_case("auto") {
+                    workers = std::thread::available_parallelism()
+                        .map(|n| n.get().clamp(1, 16))
+                        .unwrap_or(1);
+                } else {
+                    match v.parse::<usize>() {
+                        Ok(0) => {
+                            eprintln!(
+                                "vis run: `VIS_WORKERS=0` không hợp lệ (phải >= 1 hoặc auto)"
+                            );
+                            return ExitCode::from(2);
+                        }
+                        Ok(n) => workers = n,
+                        Err(_) => {
+                            eprintln!(
+                                "vis run: `VIS_WORKERS={v}` phải là số nguyên >= 1 hoặc auto"
+                            );
+                            return ExitCode::from(2);
+                        }
+                    }
+                }
+            }
+        }
+    }
     // **ST-130 (VD-124)**: hai cờ mâu thuẫn nhau ⇒ lỗi rõ, không đoán ý người dùng.
     if strict_caps && no_strict_caps {
         eprintln!("vis run: `--strict-caps` và `--no-strict-caps` mâu thuẫn nhau");
@@ -276,35 +305,6 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // định phụ thuộc **đồ thị import** (có `pkg.*` hay không).
     let ds_cap = quyen::ds_cap(&text, che_do);
     let goc = std::env::current_dir().unwrap_or_default();
-    // ST-411b (VD-479): VIS_WORKERS (chỉ khi chưa đặt --workers).
-    if !da_dat_workers {
-        if let Ok(v) = std::env::var("VIS_WORKERS") {
-            let v = v.trim();
-            if !v.is_empty() {
-                if v.eq_ignore_ascii_case("auto") {
-                    workers = std::thread::available_parallelism()
-                        .map(|n| n.get().clamp(1, 16))
-                        .unwrap_or(1);
-                } else {
-                    match v.parse::<usize>() {
-                        Ok(0) => {
-                            eprintln!(
-                                "vis run: `VIS_WORKERS=0` không hợp lệ (phải >= 1 hoặc auto)"
-                            );
-                            return ExitCode::from(2);
-                        }
-                        Ok(n) => workers = n,
-                        Err(_) => {
-                            eprintln!(
-                                "vis run: `VIS_WORKERS={v}` phải là số nguyên >= 1 hoặc auto"
-                            );
-                            return ExitCode::from(2);
-                        }
-                    }
-                }
-            }
-        }
-    }
     if tap {
         eprintln!("TAP version 13");
         eprintln!("1..1");

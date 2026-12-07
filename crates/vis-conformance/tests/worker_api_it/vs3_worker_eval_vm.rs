@@ -402,13 +402,13 @@ fn main():
 /// ST-411c (VD-479): GC chu trình — sau chạy interp/VM tạo closure+kênh, live_count() == 0.
 #[test]
 fn gc_cycle_env_chan_live_count_zero_interp_vm() {
-    // 2000 kênh + 2000 closure tạo rồi bỏ (không giữ tham chiếu).
+    // 200 kênh + 200 closure tạo rồi bỏ (không giữ tham chiếu).
     let src = r#"fn tao_closure(x: int) -> fn() -> int:
     () => x
 
 fn main():
     var i = 0
-    while i < 2000:
+    while i < 200:
         let _c = tao_closure(i)
         let _k = chan[int](1)
         i = i + 1

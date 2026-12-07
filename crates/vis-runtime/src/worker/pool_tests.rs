@@ -170,3 +170,51 @@ fn steal_pool_phan_tan_va_dong_sach() {
     assert_eq!(sum, 16);
     assert!(active >= 2, "cần >=2 worker tham gia, got {active}");
 }
+
+#[test]
+fn steal_pool_that_qua_worker_pool_w4() {
+    // 1 task chậm 40ms + 15 task nhẹ 5ms qua spawn_shared_batch => >=2 ThreadId khác nhau.
+    let mut pool = WorkerPool::new(4, HashMap::new()).expect("pool");
+    let mut jobs: Vec<(Arc<SendValue>, _)> = Vec::new();
+    for i in 0..16u64 {
+        let p = Arc::new(SendValue::Int(i as i64));
+        let f = move |_ctx: &mut WorkerCtx, v: &SendValue| -> Result<SendValue, String> {
+            let n = match v {
+                SendValue::Int(n) => *n,
+                _ => 0,
+            };
+            if n == 0 {
+                std::thread::sleep(std::time::Duration::from_millis(40));
+            } else {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+            let tid = format!("{:?}", std::thread::current().id());
+            // mã hoá thread id đơn giản: hash vào int
+            let mut h: i64 = 0;
+            for b in tid.bytes() {
+                h = h.wrapping_mul(131).wrapping_add(b as i64);
+            }
+            Ok(SendValue::Int(h))
+        };
+        jobs.push((p, f));
+    }
+    let handles = pool.spawn_shared_batch(jobs, false).expect("spawn");
+    assert_eq!(handles.len(), 16);
+    let r = pool.join().expect("join");
+    assert_eq!(r.outcomes.len(), 16);
+    let mut tids = std::collections::BTreeSet::new();
+    for o in &r.outcomes {
+        match &o.result {
+            Ok(SendValue::Int(h)) => {
+                tids.insert(*h);
+            }
+            other => panic!("kết quả sai: {:?}", other),
+        }
+    }
+    assert!(
+        tids.len() >= 2,
+        "cần >=2 ThreadId khác nhau, got {} ({:?})",
+        tids.len(),
+        tids
+    );
+}

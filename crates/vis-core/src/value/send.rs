@@ -113,7 +113,7 @@ pub enum SharedChanErr {
 
 #[derive(Debug)]
 struct PendingSend {
-    value: SendValue,
+    value: Option<SendValue>,
     taken: bool,
 }
 
@@ -247,13 +247,16 @@ impl SharedChan {
             }
         } else {
             // rendezvous: đợi receiver lấy
+            if g.closed {
+                return Err(SharedChanErr::Closed);
+            }
             let token = g.next_token;
             g.next_token = g.next_token.wrapping_add(1).max(1);
             g.pending_sends.push_back(token);
             g.pending_vals.insert(
                 token,
                 PendingSend {
-                    value: v,
+                    value: Some(v),
                     taken: false,
                 },
             );
@@ -312,10 +315,12 @@ impl SharedChan {
             } else {
                 if let Some(token) = g.pending_sends.pop_front() {
                     if let Some(p) = g.pending_vals.get_mut(&token) {
-                        let v = p.value.clone();
+                        let v = p.value.take();
                         p.taken = true;
                         self.cv_send.notify_all();
-                        return Some(v);
+                        if let Some(v) = v {
+                            return Some(v);
+                        }
                     }
                     continue;
                 }
@@ -333,10 +338,12 @@ impl SharedChan {
                     }
                 } else if let Some(token) = g.pending_sends.pop_front() {
                     if let Some(p) = g.pending_vals.get_mut(&token) {
-                        let v = p.value.clone();
+                        let v = p.value.take();
                         p.taken = true;
                         self.cv_send.notify_all();
-                        return Some(v);
+                        if let Some(v) = v {
+                            return Some(v);
+                        }
                     }
                 }
                 return None;

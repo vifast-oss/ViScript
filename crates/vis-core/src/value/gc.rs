@@ -118,58 +118,246 @@ pub fn reset_for_test() {
     });
 }
 
-fn visit_value(v: &Value, f: &mut impl FnMut(usize, &Value)) {
+fn node_values(node: &StrongNode) -> Option<Vec<Value>> {
+    match node {
+        StrongNode::Env(rc) => match rc.try_borrow() {
+            Ok(m) => Some(m.values().cloned().collect()),
+            Err(_) => None,
+        },
+        StrongNode::Chan(rc) => match rc.try_borrow() {
+            Ok(c) => {
+                let mut out: Vec<Value> = c.buf.iter().cloned().collect();
+                for sw in &c.send_waiters {
+                    out.push(sw.value.clone());
+                }
+                for v in c.recv_values.values() {
+                    out.push(v.clone());
+                }
+                Some(out)
+            }
+            Err(_) => None,
+        },
+    }
+}
+
+/// Pha 1A: đếm số lần container Rc trung gian được nhìn thấy từ các nút live.
+/// Dừng tại biên `Value::Chan` và `Closure.env` (nút được theo dõi riêng).
+fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
     match v {
         Value::Fn(c) => {
-            f(Rc::as_ptr(&c.env) as usize, v);
+            let p = Rc::as_ptr(c) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(c)));
+            e.0 += 1;
+            // không đi vào c.env (biên)
         }
         Value::Vm(c) => {
+            let p = Rc::as_ptr(c) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(c)));
+            e.0 += 1;
             for it in c.captured.iter() {
-                visit_value(it, f);
+                dem_container(it, seen);
             }
         }
-        Value::Chan(c) => {
-            f(Rc::as_ptr(c) as usize, v);
+        Value::Chan(_) => {
+            // biên tracked node
         }
         Value::List(xs) | Value::Set(xs) => {
+            let p = Rc::as_ptr(xs) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(xs)));
+            e.0 += 1;
             for it in xs.iter() {
-                visit_value(it, f);
+                dem_container(it, seen);
             }
         }
         Value::Map(m) => {
+            let p = Rc::as_ptr(m) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(m)));
+            e.0 += 1;
             for (k, vv) in m.iter() {
-                visit_value(k, f);
-                visit_value(vv, f);
+                dem_container(k, seen);
+                dem_container(vv, seen);
             }
         }
         Value::Record(r) => {
+            let p = Rc::as_ptr(r) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(r)));
+            e.0 += 1;
             for (_, vv) in &r.fields {
-                visit_value(vv, f);
+                dem_container(vv, seen);
             }
         }
         Value::Enum(e) => {
             for vv in e.args.iter() {
-                visit_value(vv, f);
+                dem_container(vv, seen);
             }
         }
         _ => {}
     }
 }
 
-fn node_values(node: &StrongNode) -> Vec<Value> {
-    match node {
-        StrongNode::Env(rc) => rc.borrow().values().cloned().collect(),
-        StrongNode::Chan(rc) => {
-            let c = rc.borrow();
-            let mut out: Vec<Value> = c.buf.iter().cloned().collect();
-            for sw in &c.send_waiters {
-                out.push(sw.value.clone());
+/// Pha 1B: duyệt từ giá trị, phát hiện cạnh tới nút live.
+/// - Mọi cạnh tới dst trong live được ghi vào `edges[u]` (dedup cho BFS).
+/// - Trừ `ext_rc[dst]` cho MỌI cạnh trùng khi `may_subtract == true`.
+/// - `may_subtract` chỉ true khi toàn bộ đường đi từ nút live tới biên là nội bộ,
+///   và container trung gian nội bộ (nếu có) mới được "tiêu thụ" lần đầu toàn cục.
+#[allow(clippy::too_many_arguments)]
+fn visit_edges(
+    u: usize,
+    v: &Value,
+    live: &HashMap<usize, StrongNode>,
+    ext_rc: &mut HashMap<usize, usize>,
+    edges: &mut HashMap<usize, Vec<usize>>,
+    edges_seen: &mut HashSet<usize>,
+    container_refs: &HashMap<usize, (usize, usize)>,
+    visited_containers: &mut HashSet<usize>,
+    may_subtract: bool,
+) {
+    match v {
+        Value::Fn(c) => {
+            let dst = Rc::as_ptr(&c.env) as usize;
+            if live.contains_key(&dst) {
+                if edges_seen.insert(dst) {
+                    edges.entry(u).or_default().push(dst);
+                }
+                if may_subtract {
+                    if let Some(x) = ext_rc.get_mut(&dst) {
+                        *x = x.saturating_sub(1);
+                    }
+                }
             }
-            for v in c.recv_values.values() {
-                out.push(v.clone());
-            }
-            out
         }
+        Value::Vm(c) => {
+            let cp = Rc::as_ptr(c) as usize;
+            let (seen_n, strong_n) = container_refs
+                .get(&cp)
+                .copied()
+                .unwrap_or((0, Rc::strong_count(c)));
+            let internal = seen_n == strong_n;
+            let first = visited_containers.insert(cp);
+            let child_sub = may_subtract && internal && first;
+            for it in c.captured.iter() {
+                visit_edges(
+                    u,
+                    it,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    child_sub,
+                );
+            }
+        }
+        Value::Chan(c) => {
+            let dst = Rc::as_ptr(c) as usize;
+            if live.contains_key(&dst) {
+                if edges_seen.insert(dst) {
+                    edges.entry(u).or_default().push(dst);
+                }
+                if may_subtract {
+                    if let Some(x) = ext_rc.get_mut(&dst) {
+                        *x = x.saturating_sub(1);
+                    }
+                }
+            }
+        }
+        Value::List(xs) | Value::Set(xs) => {
+            let cp = Rc::as_ptr(xs) as usize;
+            let (seen_n, strong_n) = container_refs
+                .get(&cp)
+                .copied()
+                .unwrap_or((0, Rc::strong_count(xs)));
+            let internal = seen_n == strong_n;
+            let first = visited_containers.insert(cp);
+            let child_sub = may_subtract && internal && first;
+            for it in xs.iter() {
+                visit_edges(
+                    u,
+                    it,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    child_sub,
+                );
+            }
+        }
+        Value::Map(m) => {
+            let cp = Rc::as_ptr(m) as usize;
+            let (seen_n, strong_n) = container_refs
+                .get(&cp)
+                .copied()
+                .unwrap_or((0, Rc::strong_count(m)));
+            let internal = seen_n == strong_n;
+            let first = visited_containers.insert(cp);
+            let child_sub = may_subtract && internal && first;
+            for (k, vv) in m.iter() {
+                visit_edges(
+                    u,
+                    k,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    child_sub,
+                );
+                visit_edges(
+                    u,
+                    vv,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    child_sub,
+                );
+            }
+        }
+        Value::Record(r) => {
+            let cp = Rc::as_ptr(r) as usize;
+            let (seen_n, strong_n) = container_refs
+                .get(&cp)
+                .copied()
+                .unwrap_or((0, Rc::strong_count(r)));
+            let internal = seen_n == strong_n;
+            let first = visited_containers.insert(cp);
+            let child_sub = may_subtract && internal && first;
+            for (_, vv) in &r.fields {
+                visit_edges(
+                    u,
+                    vv,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    child_sub,
+                );
+            }
+        }
+        Value::Enum(e) => {
+            for vv in e.args.iter() {
+                visit_edges(
+                    u,
+                    vv,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    may_subtract,
+                );
+            }
+        }
+        _ => {}
     }
 }
 
@@ -187,8 +375,7 @@ pub fn collect() -> GcStats {
             }
             let p = n.as_ptr();
             if !seen.insert(p) {
-                // still keep one weak
-                kept.push(n);
+                // đã có bản theo dõi; bỏ qua bản trùng
                 continue;
             }
             if let Some(s) = n.upgrade() {
@@ -217,23 +404,50 @@ pub fn collect() -> GcStats {
             ext_rc.insert(*p, sc.saturating_sub(1));
         }
 
-        // build edges and subtract internal refs (sound: only subtract when pointing to tracked node directly)
-        let mut edges: HashMap<usize, Vec<usize>> = HashMap::new();
+        // Pha 1A: đếm container Rc trung gian
+        let mut container_refs: HashMap<usize, (usize, usize)> = HashMap::new();
+        let mut borrow_blocked: HashSet<usize> = HashSet::new();
         for (p, n) in &live {
-            let mut e: Vec<usize> = Vec::new();
-            let vals = node_values(n);
-            let mut seen_edge: HashSet<usize> = HashSet::new();
-            for v in &vals {
-                visit_value(v, &mut |dst, _| {
-                    if live.contains_key(&dst) && seen_edge.insert(dst) {
-                        e.push(dst);
-                        if let Some(x) = ext_rc.get_mut(&dst) {
-                            *x = x.saturating_sub(1);
-                        }
+            match node_values(n) {
+                Some(vals) => {
+                    for v in &vals {
+                        dem_container(v, &mut container_refs);
                     }
-                });
+                }
+                None => {
+                    // đang bị borrow trên stack Rust: coi là gốc sống bảo thủ
+                    borrow_blocked.insert(*p);
+                    if let Some(x) = ext_rc.get_mut(p) {
+                        *x += 1;
+                    }
+                }
             }
-            edges.insert(*p, e);
+        }
+
+        // Pha 1B: dựng cạnh và trừ ext_rc có điều kiện
+        let mut edges: HashMap<usize, Vec<usize>> = HashMap::new();
+        let mut visited_containers: HashSet<usize> = HashSet::new();
+        for (p, n) in &live {
+            if borrow_blocked.contains(p) {
+                continue;
+            }
+            let mut edges_seen: HashSet<usize> = HashSet::new();
+            edges.entry(*p).or_default();
+            if let Some(vals) = node_values(n) {
+                for v in &vals {
+                    visit_edges(
+                        *p,
+                        v,
+                        &live,
+                        &mut ext_rc,
+                        &mut edges,
+                        &mut edges_seen,
+                        &container_refs,
+                        &mut visited_containers,
+                        true,
+                    );
+                }
+            }
         }
 
         // mark reachable from roots (ext_rc > 0)
@@ -242,6 +456,12 @@ pub fn collect() -> GcStats {
         for (p, rcx) in &ext_rc {
             if *rcx > 0 {
                 reachable.insert(*p);
+                q.push_back(*p);
+            }
+        }
+        // borrow_blocked cũng là gốc
+        for p in &borrow_blocked {
+            if reachable.insert(*p) {
                 q.push_back(*p);
             }
         }
@@ -386,5 +606,104 @@ mod tests {
         }
         let st = collect();
         assert_eq!(st.live_after, 0, "live_after phải 0, got {:?}", st);
+    }
+
+    #[test]
+    fn soundness_closure_chia_se_khong_bi_xoa_nham() {
+        reset_for_test();
+        // cl sống bên ngoài, env_cl của cl phải còn nguyên.
+        let env_cl = mk_env();
+        env_cl.borrow_mut().insert(99, Value::Int(42));
+        let cl = mk_closure(Rc::clone(&env_cl));
+        // Env A: chu trình chết + giữ clone của cl (shared)
+        let a = mk_env();
+        let self_cl = mk_closure(Rc::clone(&a)); // tạo chu trình A -> closure -> A
+        a.borrow_mut().insert(1, self_cl);
+        a.borrow_mut().insert(2, cl.clone()); // clone cl còn sống ngoài
+        track_env(&a);
+        track_env(&env_cl);
+        drop(a); // A chết (chỉ còn chu trình), nhưng cl còn sống ngoài
+        let st = collect();
+        let _ = st;
+        // cl.env (env_cl) vẫn phải đọc được
+        match &cl {
+            Value::Fn(c) => {
+                let got = c.env.borrow().get(&99).cloned();
+                match got {
+                    Some(Value::Int(42)) => {}
+                    other => panic!("env của closure chia sẻ bị xoá nhầm: {:?}", other),
+                }
+            }
+            _ => panic!("không phải closure"),
+        }
+        // dọn
+        drop(cl);
+        collect();
+    }
+
+    #[test]
+    fn soundness_list_chan_chia_se_khong_bi_xoa_nham() {
+        reset_for_test();
+        let c = Rc::new(RefCell::new(crate::value::runtime::Chan {
+            id: 7,
+            cap: 1,
+            buf: std::collections::VecDeque::new(),
+            closed: false,
+            shared: None,
+            send_waiters: std::collections::VecDeque::new(),
+            recv_waiters: std::collections::VecDeque::new(),
+            recv_values: HashMap::new(),
+        }));
+        c.borrow_mut().buf.push_back(Value::Int(123));
+        let list = Value::list(vec![Value::Chan(Rc::clone(&c))]);
+        // Env A chết giữ clone của list (list còn sống ngoài)
+        let a = mk_env();
+        let self_cl = mk_closure(Rc::clone(&a));
+        a.borrow_mut().insert(1, self_cl);
+        a.borrow_mut().insert(2, list.clone());
+        track_env(&a);
+        track_chan(&c);
+        drop(a);
+        let _ = collect();
+        // c.buf không được bị xoá
+        assert_eq!(c.borrow().buf.len(), 1, "buf của chan chia sẻ bị xoá nhầm");
+        match c.borrow().buf.front().cloned() {
+            Some(Value::Int(123)) => {}
+            other => panic!("buf giá trị sai: {:?}", other),
+        }
+        drop(list);
+        collect();
+    }
+
+    #[test]
+    fn cycle_mot_env_hai_bien_cung_chan_ve_env() {
+        reset_for_test();
+        let a = mk_env();
+        let ch = Rc::new(RefCell::new(crate::value::runtime::Chan {
+            id: 9,
+            cap: 1,
+            buf: std::collections::VecDeque::new(),
+            closed: false,
+            shared: None,
+            send_waiters: std::collections::VecDeque::new(),
+            recv_waiters: std::collections::VecDeque::new(),
+            recv_values: HashMap::new(),
+        }));
+        // chan trỏ ngược về env qua closure
+        let cl = mk_closure(Rc::clone(&a));
+        ch.borrow_mut().buf.push_back(cl);
+        // env giữ 2 biến cùng trỏ tới 1 chan
+        a.borrow_mut().insert(1, Value::Chan(Rc::clone(&ch)));
+        a.borrow_mut().insert(2, Value::Chan(Rc::clone(&ch)));
+        track_env(&a);
+        track_chan(&ch);
+        drop(a);
+        drop(ch);
+        let st = collect();
+        assert_eq!(
+            st.live_after, 0,
+            "chu trình 1 env + 2 ref tới 1 chan phải thu được: {:?}",
+            st
+        );
     }
 }

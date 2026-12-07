@@ -100,8 +100,8 @@ impl super::pool::WorkerPool {
                     });
                 }
             }
-            PoolMode::Parallel { txs, .. } => {
-                let n = txs.len();
+            PoolMode::Parallel { steal, .. } => {
+                let n = self.workers.max(1);
                 let wait_board = self.wait_board.clone();
                 let outcome_board = self.outcome_board.clone();
                 // **ST-411b (VD-479 / Bẫy 1)**: chunk động — n_jobs nhỏ => chunk_size=1 để rải đều.
@@ -131,18 +131,16 @@ impl super::pool::WorkerPool {
                         cancel: CancelRef::Single(cancel),
                     });
                 }
-                for (ci, items) in chunks.into_iter().enumerate() {
+                for items in chunks.into_iter() {
                     if items.is_empty() {
                         continue;
                     }
-                    txs[ci]
-                        .send(Job {
-                            kind: JobKind::Batch(items),
-                            snapshot: self.root.clone(),
-                            wait_board: wait_board.clone(),
-                            outcome_board: outcome_board.clone(),
-                        })
-                        .map_err(|_| WorkerError::ChannelClosed)?;
+                    steal.push_global(Job {
+                        kind: JobKind::Batch(items),
+                        snapshot: self.root.clone(),
+                        wait_board: wait_board.clone(),
+                        outcome_board: outcome_board.clone(),
+                    });
                 }
             }
         }
@@ -198,8 +196,8 @@ impl super::pool::WorkerPool {
                     dispatched: false,
                 });
             }
-            PoolMode::Parallel { txs, .. } => {
-                let n = txs.len();
+            PoolMode::Parallel { steal, .. } => {
+                let n = self.workers.max(1);
                 let wait_board = self.wait_board.clone();
                 let outcome_board = self.outcome_board.clone();
                 let mut worker_items: Vec<Vec<FastItem>> = (0..n).map(|_| Vec::new()).collect();
@@ -251,18 +249,16 @@ impl super::pool::WorkerPool {
                     }
                     let slots = Arc::clone(&worker_slot_arcs[wi]);
                     let cancel = Arc::clone(&worker_cancel_arcs[wi]);
-                    txs[wi]
-                        .send(Job {
-                            kind: JobKind::FastBatch(FastJob {
-                                items,
-                                slots,
-                                cancel,
-                            }),
-                            snapshot: EnvMap::new(),
-                            wait_board: wait_board.clone(),
-                            outcome_board: outcome_board.clone(),
-                        })
-                        .map_err(|_| WorkerError::ChannelClosed)?;
+                    steal.push_global(Job {
+                        kind: JobKind::FastBatch(FastJob {
+                            items,
+                            slots,
+                            cancel,
+                        }),
+                        snapshot: EnvMap::new(),
+                        wait_board: wait_board.clone(),
+                        outcome_board: outcome_board.clone(),
+                    });
                 }
             }
         }
@@ -274,12 +270,12 @@ impl super::pool::WorkerPool {
 impl Drop for super::pool::WorkerPool {
     fn drop(&mut self) {
         if let Some(super::pool::PoolMode::Parallel {
-            txs,
+            steal,
             workers,
             board,
         }) = self.mode.take()
         {
-            drop(txs);
+            steal.close();
             drop(board);
             for h in workers {
                 let _ = h.join();

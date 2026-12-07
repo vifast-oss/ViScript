@@ -2,8 +2,6 @@
 //! **ST-411b (ADR-012 Pha 2B / VD-479)** — work-stealing deque thuần `std`.
 //! Không `unsafe`, không dep mới.
 
-#![allow(dead_code)]
-
 use std::collections::VecDeque;
 use std::sync::{Condvar, Mutex};
 use std::time::Duration;
@@ -38,18 +36,6 @@ impl<T> StealPool<T> {
         }
     }
 
-    pub fn push_local(&self, worker_idx: usize, item: T) {
-        let i = worker_idx % self.locals.len();
-        let mut g = self.global.lock().unwrap_or_else(|e| e.into_inner());
-        g.pending += 1;
-        drop(g);
-        self.locals[i]
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .push_back(item);
-        self.cv.notify_one();
-    }
-
     pub fn push_global(&self, item: T) {
         let mut g = self.global.lock().unwrap_or_else(|e| e.into_inner());
         g.pending += 1;
@@ -58,6 +44,7 @@ impl<T> StealPool<T> {
         self.cv.notify_one();
     }
 
+    #[allow(dead_code)]
     pub fn push_many_balanced(&self, items: Vec<T>) {
         if items.is_empty() {
             return;
@@ -118,7 +105,7 @@ impl<T> StealPool<T> {
                     // chưa đóng: chờ việc mới hoặc close
                 }
             }
-            // steal
+            // steal (không giữ 2 khóa locals cùng lúc — tránh ABBA)
             let mut stolen: Option<T> = None;
             for k in 1..n {
                 let victim = (i + k) % n;
@@ -129,16 +116,24 @@ impl<T> StealPool<T> {
                 if vq.is_empty() {
                     continue;
                 }
+                let mut moved: Vec<T> = Vec::new();
                 if vq.len() >= 4 {
                     let half = vq.len() / 2;
-                    let mut local = self.locals[i].lock().unwrap_or_else(|e| e.into_inner());
                     for _ in 0..half {
                         if let Some(x) = vq.pop_back() {
-                            local.push_front(x);
+                            moved.push(x);
                         }
                     }
                 }
                 stolen = vq.pop_back();
+                drop(vq);
+                if !moved.is_empty() {
+                    let mut local = self.locals[i].lock().unwrap_or_else(|e| e.into_inner());
+                    // moved lấy từ pop_back() theo thứ tự; push_front đảo lại để giữ thứ tự gần đúng
+                    for x in moved {
+                        local.push_front(x);
+                    }
+                }
                 if stolen.is_some() {
                     break;
                 }
