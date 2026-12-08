@@ -1,30 +1,30 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-494` · **ĐÃ CẮT TAG ANNOTATED DUY NHẤT `v0.1.0` TRÊN `main` (`H_code = 34162bf7`) · PHÁT LỆNH BƯỚC CUỐI `ST-416d` XUẤT BẢN GITHUB RELEASE `v0.1.0` `Latest` & BÁO CÁO `R46`**)
+# Trạng thái hiện hành ViScript (`VD-495` · **PHÁT HÀNH CÔNG KHAI ĐẦU TIÊN DUY NHẤT `ViScript v0.1.0` (`Latest`) HOÀN TẤT 100%! · `R46` 44/763 · 763/763 QUEUE `DONE` · `R8 = 37/40` · IDLE SẠCH**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
 
-## 1. Trục nhánh & Mốc hiện hành (`VD-494`)
+## 1. Trục nhánh & Mốc hiện hành (`VD-495`)
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main` (`v0.1.0` công khai đầu tiên)** | Tag duy nhất **`v0.1.0`** (`H_code = 34162bf7`) | **SÓNG 107 · CHỜ `ST-416d` RELEASE** | Đã hoàn tất `ST-416a..c` (8/8 cổng gồm `psvn` Windows EXIT 0, 24/24 crate trong `crates/`, 0 `src/` > 1.000 LOC, `R8 = 37/40`, `agent/` −26 MB, 0 crate sót `2.0.0`, `.github/workflows/ci.yml`), A0 hiệu đính docs-only (0 byte mã đổi), dọn sạch 3 GitHub Release + 26 tag cũ + `origin/release/v1.4`, cắt tag annotated duy nhất **`v0.1.0`** & phát lệnh **`ST-416d`**. |
+| **`main` (`v0.1.0` công khai đầu tiên)** | Tag duy nhất **`v0.1.0`** (`0c1d8782`) + Release duy nhất **`Latest`** sống | **HOÀN TẤT 100% · IDLE SẠCH** | **GitHub Release `v0.1.0` (`Latest`)** sống đủ 9 asset Linux/Windows/`.vsix`/`channel-stable.json`/`install.{sh,ps1}`/`SHA256SUMS` (`releases/tag/v0.1.0`), E2E tải thật PASS cả `ps` Linux (`vis 0.1.0`, `VIS_WORKERS=4` interp≡VM) & `psvn` Windows (`DIRTY=0`, `C:` 65G), báo cáo **`R46`** phủ đủ **44 báo cáo / 763 hàng QUEUE**. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
-- **Bất biến kiến trúc đã khoá (`v0.1.0`)**: **24 crate / 5 tầng DAG** (24/24 trong `crates/`), **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, R1..R10 PASS, **`R8 = 37/40`**, 0 tệp `src/` > 1.000 dòng (max 970), `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `API-STD = 176`, `API-CODES = 57`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`, `SO-NO` = **`0/211/0/3/1 = 215`**.
+- **Kiến trúc & Chất lượng kho (`v0.1.0`)**: **24/24 workspace crate trong `crates/`** (+ `vis-host-wasm` độc lập, tất cả `0.1.0`), **5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **0 tệp `src/` > 1.000 dòng** (max 970), **`R8 = 37/40`**, `agent/` gọn **12 MB** (−26 MB), `.github/workflows/ci.yml` sẵn sàng, `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `API-STD = 176`, `API-CODES = 57`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`, `SO-NO` = **`0/211/0/3/1 = 215`**, QUEUE **763/763 `DONE`**.
 
-## 2. Lịch trình Sóng 107 (`VD-494` — QUEUE 763 hàng: 762 `DONE` + 1 `READY`)
+## 2. Kết quả Sóng 107 (`VD-493`–`VD-495` — 4/4 `DONE` 100%)
 
-> Chi tiết kỹ thuật: [`agent/DECISIONS.md`](DECISIONS.md) (`VD-494`)
+> Chi tiết kỹ thuật: [`agent/DECISIONS.md`](DECISIONS.md) (`VD-495`) · Báo cáo chính thức: [`agent/reports/R46-viscript.md`](reports/R46-viscript.md)
 
-| Bước | Task | Trạng thái | Kết quả / Mục tiêu |
+| Task | Commit | Trạng thái | Kết quả |
 |---|---|---:|---|
-| **Xong** | **`ST-416a`** (`dcc9f115`) | **DONE 100%** | `crates/vis-host-linux`, tách `gc_tests.rs` (max 970 LOC), `R8 = 37/40`, gỡ CLI `v1→v2`. |
-| **Xong** | **`ST-416b`** (`c0a7512d`) | **DONE 100%** | Xoá 26 MB `journal-pre-v040`, hợp nhất `docs/COMPATIBILITY.md`, thêm `.github/workflows/ci.yml`. |
-| **Xong** | **`ST-416c`** (`34162bf7`) | **DONE 100%** | Bump `0.1.0` + 2× `Cargo.lock` (`0/0` sót `2.0.0`), cache `1a6cfe79...`, **8/8 cổng xanh gồm `psvn` EXIT 0**; A0 đã cắt tag duy nhất **`v0.1.0`**. |
-| **Chạy NGAY** | **`ST-416d`** | **READY** | Build 9 asset từ đúng tag `v0.1.0`, xuất bản duy nhất 1 GitHub Release `v0.1.0` (`Latest`), smoke E2E `ps`/`psvn` (`vis 0.1.0`), nộp **`R46`** + `agent/JOURNAL/release-v010-e2e.md`. |
+| **`ST-416a`** | `dcc9f115` | **DONE 100%** | Hợp nhất `crates/vis-host-linux`, tách `gc_tests.rs` (0 `src/` > 1.000 LOC), giảm `R8` `40→37/40`, gỡ CLI `v1→v2`. |
+| **`ST-416b`** | `c0a7512d` | **DONE 100%** | Xoá 26 MB `journal-pre-v040`, hợp nhất `docs/COMPATIBILITY.md`, thêm `.github/workflows/ci.yml`. |
+| **`ST-416c`** | `34162bf7` (+ A0 `0c1d8782`) | **DONE 100%** | Đồng bộ `0.1.0` + 2× `Cargo.lock` (`0/0` sót `2.0.0`), cache `1a6cfe79...`, **8/8 cổng xanh gồm `psvn` EXIT 0**, A0 dọn 3 release/26 tag cũ & cắt tag duy nhất **`v0.1.0`**. |
+| **`ST-416d`** | `7c6e10b3` | **DONE 100%** | Duy nhất 1 GitHub Release `v0.1.0` (`Latest`) đủ 9 asset, E2E `ps`/`psvn` PASS, nộp **`R46`** (44/763). |
 
 ## 3. Luật Cứng
 
-- **Build phát hành `ST-416d` từ ĐÚNG tag `v0.1.0`**: KHÔNG sửa mã nguồn, KHÔNG rewrite/xoá tag `v0.1.0`, KHÔNG đụng các tệp quản trị của A0 (`QUEUE`/`DECISIONS`/`ACTIVE`/`ROADMAP`/`STATE`).
-- **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), bảo toàn `origin/plan/st309-qa@623f3ba5`, `check_report.py --all` PASS (**44 báo cáo / 763 hàng QUEUE** sau `R46`), đĩa `ps` ≥ 12 GB & `psvn` `C:` ≥ 20 GB.
+- **Bất biến phát hành `v0.1.0`**: KHÔNG rewrite/xoá tag `v0.1.0` sau khi đã công khai; giữ `origin/plan/st309-qa@623f3ba5`.
+- **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới**, **`R8 ≤ 37/40`** (cấm tạo `.rs` cấp 1 mới), **`BLOCK_COUNT = 31`**, đĩa `ps` ≥ 12 GB & `psvn` `C:` ≥ 20 GB.
