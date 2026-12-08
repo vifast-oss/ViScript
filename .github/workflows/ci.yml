@@ -39,3 +39,20 @@ jobs:
           targets: wasm32-wasip1
       - name: Test workspace
         run: cargo test --workspace
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: wasm32-wasip1,wasm32-unknown-unknown
+      - name: Gate nhanh
+        run: ./vis-dev gate --fast
+      - name: Kiểm target WASM (cross-check wasm32-unknown-unknown)
+        env:
+          VIS_TARGETS: wasm32-unknown-unknown
+        run: ./bin/vis-targets
