@@ -28,7 +28,7 @@ impl ChuKy {
 /// Bảng chữ ký lõi — khớp từng nhánh của `vis_types::tyck::expr::Checker::kiem_method`
 /// (`list`/`str`/`map`). `Ty` của `stdlib` không biểu diễn được `T?`, hàm, hay tuple nên bảng giữ
 /// **chuỗi hiển thị**; phần sugar bên dưới vẫn in từ `Ty` bằng [`ten_ty`].
-const PHUONG_LOI: [ChuKy; 28] = [
+const PHUONG_LOI: [ChuKy; 45] = [
     // ----- list (15) -----
     ChuKy {
         ten: "list.len",
@@ -172,6 +172,25 @@ const PHUONG_LOI: [ChuKy; 28] = [
         tham: &["map[K, V]"],
         tra: "list[V]",
     },
+    // ----- set (8) -----
+    ChuKy { ten: "set.len", tham: &["set[T]"], tra: "int" },
+    ChuKy { ten: "set.has", tham: &["set[T]", "T"], tra: "bool" },
+    ChuKy { ten: "set.add", tham: &["set[T]", "T"], tra: "set[T]" },
+    ChuKy { ten: "set.remove", tham: &["set[T]", "T"], tra: "set[T]" },
+    ChuKy { ten: "set.union", tham: &["set[T]", "set[T]"], tra: "set[T]" },
+    ChuKy { ten: "set.intersect", tham: &["set[T]", "set[T]"], tra: "set[T]" },
+    ChuKy { ten: "set.diff", tham: &["set[T]", "set[T]"], tra: "set[T]" },
+    ChuKy { ten: "set.to_list", tham: &["set[T]"], tra: "list[T]" },
+    // ----- stream (9) -----
+    ChuKy { ten: "stream.next", tham: &["stream[T]"], tra: "T?" },
+    ChuKy { ten: "stream.map", tham: &["stream[T]", "fn(T) -> U"], tra: "stream[U]" },
+    ChuKy { ten: "stream.filter", tham: &["stream[T]", "fn(T) -> bool"], tra: "stream[T]" },
+    ChuKy { ten: "stream.take", tham: &["stream[T]", "int"], tra: "stream[T]" },
+    ChuKy { ten: "stream.skip", tham: &["stream[T]", "int"], tra: "stream[T]" },
+    ChuKy { ten: "stream.collect", tham: &["stream[T]"], tra: "list[T]" },
+    ChuKy { ten: "stream.count", tham: &["stream[T]"], tra: "int" },
+    ChuKy { ten: "stream.fold", tham: &["stream[T]", "U", "fn(U, T) -> U"], tra: "U" },
+    ChuKy { ten: "stream.for_each", tham: &["stream[T]", "fn(T) -> ()"], tra: "()" },
 ];
 
 /// Module của **kiểu tĩnh** người nhận nếu là kiểu có phương thức lõi.
@@ -186,6 +205,10 @@ pub(super) fn module_cua_kieu(kieu: &str) -> Option<&'static str> {
         Some("list")
     } else if k == "map" || k.starts_with("map[") {
         Some("map")
+    } else if k == "set" || k.starts_with("set[") {
+        Some("set")
+    } else if k == "stream" || k.starts_with("stream[") {
+        Some("stream")
     } else {
         None
     }
@@ -237,6 +260,18 @@ fn chu_ky_sugar(module: &str, ten: &str) -> Option<String> {
     ))
 }
 
+/// Gợi ý phương thức lõi từ bảng tĩnh (dùng cho completion). Trả (label, detail).
+pub(super) fn goi_y_loi(module: &str, tien_to: &str) -> Vec<(String, String)> {
+    let mut ds = Vec::new();
+    for c in &PHUONG_LOI {
+        let Some((m, ham)) = c.ten.split_once('.') else { continue; };
+        if m == module && ham.starts_with(tien_to) {
+            ds.push((ham.to_string(), c.hien()));
+        }
+    }
+    ds
+}
+
 /// Hover markdown cho `kieu.ten` nếu là phương thức lõi/sugar; `None` ⇒ caller trả `null`.
 pub(super) fn hover(kieu: &str, ten: &str) -> Option<String> {
     let module = module_cua_kieu(kieu)?;
@@ -244,4 +279,26 @@ pub(super) fn hover(kieu: &str, ten: &str) -> Option<String> {
     Some(format!(
         "```vis\n{chu_ky}\n```\n\nphương thức lõi của `{module}`"
     ))
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn set_stream_module_va_goi_y() {
+        assert_eq!(module_cua_kieu("set[int]"), Some("set"));
+        assert_eq!(module_cua_kieu("stream[str]"), Some("stream"));
+        let set = goi_y_loi("set", "");
+        let labels: Vec<_> = set.iter().map(|(l, _)| l.as_str()).collect();
+        for m in ["len", "has", "add", "remove", "union", "intersect", "diff", "to_list"] {
+            assert!(labels.contains(&m), "thiếu {m}");
+        }
+        let st = goi_y_loi("stream", "");
+        let labels: Vec<_> = st.iter().map(|(l, _)| l.as_str()).collect();
+        for m in ["next", "map", "filter", "take", "skip", "collect", "count", "fold", "for_each"] {
+            assert!(labels.contains(&m), "thiếu {m}");
+        }
+    }
 }

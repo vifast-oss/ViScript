@@ -101,6 +101,23 @@ fn kieu_bieu_thuc(
             .and_then(|s| s.ty.as_ref())
             .map(|t| tbl.show(t)),
         HExpr::Lit { ty, .. } => Some(tbl.show(ty)),
+        HExpr::List { items, .. } => {
+            let inner = items.first().and_then(|x| kieu_bieu_thuc(x, syms, tbl, rec)).unwrap_or_else(|| "unknown".to_string());
+            Some(format!("list[{inner}]"))
+        }
+        HExpr::Set { items, .. } => {
+            let inner = items.first().and_then(|x| kieu_bieu_thuc(x, syms, tbl, rec)).unwrap_or_else(|| "unknown".to_string());
+            Some(format!("set[{inner}]"))
+        }
+        HExpr::Map { entries, .. } => {
+            if let Some((k, v)) = entries.first() {
+                let kk = kieu_bieu_thuc(k, syms, tbl, rec).unwrap_or_else(|| "unknown".to_string());
+                let vv = kieu_bieu_thuc(v, syms, tbl, rec).unwrap_or_else(|| "unknown".to_string());
+                Some(format!("map[{kk}, {vv}]"))
+            } else {
+                None
+            }
+        }
         _ => None,
     }
 }
@@ -219,6 +236,18 @@ pub fn gom(hir: &vis_hir::Hir, syms: &Symbols, tbl: &TypeTable) -> ThanhVien {
                 for f in &imp.methods {
                     tv.phuong.push((
                         ten.clone(),
+                        GoiY {
+                            label: f.name.clone(),
+                            kind: 2,
+                            detail: Some(chu_ky_fn(f, tbl)),
+                        },
+                    ));
+                }
+            }
+            HItem::Trait(tr) => {
+                for f in &tr.methods {
+                    tv.phuong.push((
+                        tr.name.clone(),
                         GoiY {
                             label: f.name.clone(),
                             kind: 2,

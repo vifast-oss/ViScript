@@ -36,7 +36,7 @@ pub struct Inlay {
 fn chua_loi(t: &Type) -> bool {
     match t {
         Type::Error => true,
-        Type::List(a) | Type::Opt(a) => chua_loi(a),
+        Type::List(a) | Type::Opt(a) | Type::Set(a) | Type::Stream(a) => chua_loi(a),
         Type::Map(a, b) | Type::Result(a, b) => chua_loi(a) || chua_loi(b),
         Type::Fn(ps, r) => ps.iter().any(chua_loi) || chua_loi(r),
         Type::TypeRef { args, .. } => args.iter().any(chua_loi),
@@ -55,7 +55,7 @@ fn la_so(t: &Type) -> bool {
 /// Phần tử của `list[T]`/giá trị của `map[K, V]`; kiểu khác ⇒ `None`.
 fn phan_tu(t: &Type) -> Option<Type> {
     match t {
-        Type::List(e) => Some((**e).clone()),
+        Type::List(e) | Type::Set(e) | Type::Stream(e) => Some((**e).clone()),
         Type::Map(_, v) => Some((**v).clone()),
         _ => None,
     }
@@ -296,7 +296,10 @@ impl<'a> Suy<'a> {
                     bang.push((name.clone(), t.clone()));
                 }
             }
-            (Type::List(a), Type::List(b)) | (Type::Opt(a), Type::Opt(b)) => {
+            (Type::List(a), Type::List(b))
+            | (Type::Opt(a), Type::Opt(b))
+            | (Type::Set(a), Type::Set(b))
+            | (Type::Stream(a), Type::Stream(b)) => {
                 self.hop_nhat(a, b, gens, bang);
             }
             (Type::Map(a1, a2), Type::Map(b1, b2))
@@ -334,6 +337,8 @@ impl<'a> Suy<'a> {
                     .collect::<Option<Vec<_>>>()?,
             },
             Type::List(a) => Type::List(Box::new(self.thay(a, bang)?)),
+            Type::Set(a) => Type::Set(Box::new(self.thay(a, bang)?)),
+            Type::Stream(a) => Type::Stream(Box::new(self.thay(a, bang)?)),
             Type::Map(k, v) => {
                 Type::Map(Box::new(self.thay(k, bang)?), Box::new(self.thay(v, bang)?))
             }
