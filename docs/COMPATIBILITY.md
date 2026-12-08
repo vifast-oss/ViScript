@@ -9,7 +9,7 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 176` (`std.str`, `std.list`, `std.map`, `std.path`, `std.time`, `std.json`, `std.fs`, `std.io`, `std.net`, `std.http`, `std.crypto`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 176` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
@@ -46,4 +46,4 @@
 
 - Kiểm bất biến: `./vis-dev rules`, `./bin/vis-dag-check`, `./bin/vis-vscode-check`.
 - Cổng nhanh: `./vis-dev gate --fast` (gồm doc-examples `BLOCK_COUNT = 31`, `ALLOW_COUNT = 5`).
-- Bằng chứng đa nền: `./bin/vis-targets --wasm` và cổng Windows/Linux theo CI.
+- Bằng chứng đa nền: `./bin/vis-targets --wasm`, `./bin/vis-gate-windows`, `./bin/vis-gate-macos`.

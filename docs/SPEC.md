@@ -1,20 +1,17 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # SPEC — Đặc tả ngôn ngữ ViScript
 
-**Trạng thái:** bản gốc ST-309 sinh từ cây mã **`c4337ce`** (`0.5.0`, 2026-11-23), đã được Agent 0
-đồng bộ theo kiến trúc 5 tầng DAG và hậu Sóng 4 (**`0.6.0`**, `VD-289`..`VD-292`, 2026-11-26, nền
-`8ff19b42` / mã `7014fb7b`). Tệp này mô tả **hành vi đã hợp nhất trên `main`**; tính năng chỉ có trên nhánh chưa
-merge hoặc chỉ là thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê ở §12.
+**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.1.0`** (phát hành công khai đầu tiên, 2026-12-08; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
 
 **Thứ tự nguồn sự thật** (khi tệp này lệch): (1) mã + test trong repo; (2) [`SPEC-lex.md`](SPEC-lex.md)
 cho từ vựng; (3) tệp này; (4) [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) (đích thiết kế).
 Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện thực" nghĩa là hành vi của
-`crates/` tại mốc trên, không phải ý định thiết kế.
+`crates/` tại mốc `v0.1.0`, không phải ý định thiết kế.
 
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Mốc `v0.1.0` (phát hành công khai đầu tiên, 2026-12-08)**: thêm `set[T]` (ST-410c/d, 8 phương thức), `stream[T]` lazy (ST-412b/e, 9 phương thức lõi: `next`/`map`/`filter`/`take`/`skip`/`collect`/`count`/`fold`/`for_each`; không phải `std.stream.*` trong `FUNCS`), `dyn Trait`/`list[dyn Trait]` (ST-412c/f, dispatch 0-unsafe), `Error.span: Span?` (`e.span?.to_str()`, ST-410b), `chan[T](0)` rendezvous + wait-set drain (ST-409f, #71/#72) + scheduler M:N StealPool + `SendValue`/`SharedChan` + `CycleTracker` 0-unsafe (ST-411a..e, #12); strict-caps bật mặc định (ST-409b/e, #33, `--no-strict-caps` để tắt tạm); `NamePolicy::Strict` mặc định (ST-409b/e, #143); `vis.lock` v3 (`LOCK_PHIEN_BAN=3`, ST-409c/410a/412a, trường `manifest_hash/sig/checksum_db/deps`) + `vis.toml` (MVS) + Ed25519/SumDB fail-closed (`VS0708`, ST-412a); VBC1 `VERSION=2` (giữ từ ST-246/VD-244), ABI plugin V2=2 tương thích V1 (ST-412b). Xem `docs/COMPATIBILITY.md`.
+**Tóm tắt mốc `v0.1.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 176`, `API-CODES = 57`, `visup`.
 
 ---
 
@@ -137,7 +134,7 @@ Quy tắc maximal munch:
   - `[a, b]` → `list[T]`;
   - `{k: v}` → map nếu mọi khoá là biểu thức/chuỗi; **record** nếu mọi khoá là định danh trần;
   - trộn hai chế độ → `VS0207`; `{[k]: v}` (khoá là list) → cảnh báo `VS0208`;
-  - `{}` là map rỗng; `set{a, b}` là **list** đã khử trùng (xem §12).
+  - `{}` là map rỗng; `set{a, b}` tạo tập hợp kiểu `set[T]` (khử trùng theo `==`, giữ thứ tự chèn).
 
 ### 2.6 NEWLINE, INDENT, DEDENT
 
@@ -346,7 +343,7 @@ Quy tắc phân biệt (lookahead):
 ```ebnf
 pattern     := range_pattern ('|' range_pattern)*
 range_pattern := atom_pattern [('..' | '..=') [atom_pattern]]
-atom_pattern := IDENT ['(' [pattern (',' pattern)*] ')']
+atom_pattern := [IDENT '.'] IDENT ['(' [pattern (',' pattern)*] ')']
               | 'true' | 'false' | literal | '-' INT
               | '(' [pattern (',' pattern)*] ')'
               | '[' [pattern (',' pattern)*] [',' '..' [IDENT]] ']'
@@ -356,8 +353,7 @@ record_pat  := IDENT [':' pattern] | '..'
 
 - `None`, `Some(x)`, `Ok(v)`, `Err(e)` là **định danh** được phân giải thành biến thể; viết
   thường của `None`/`Some` là `VS0203`.
-- Tên biến thể là **trần** (`Circle(r)`); dạng có tiền tố (`Shape.Circle(r)`) **chưa** được parser
-  hỗ trợ (xem §12).
+- Pattern biến thể enum hỗ trợ cả tên trần (`Circle(r)`) lẫn dạng có tiền tố kiểu (`Shape.Circle(r)`).
 - List rest: `[a, ..]`, `[a, ..rest]` cần ≥1 phần tử; `[..]`/`[..rest]` khớp mọi list kể cả rỗng;
   `..` phải ở cuối.
 - Pattern bản ghi `{name, age}` / `{name: n, ..}`; `..` bỏ các trường còn lại.
@@ -368,6 +364,7 @@ record_pat  := IDENT [':' pattern] | '..'
 ```ebnf
 type        := type_primary ('?' | '??')*
 type_primary := dotted_path ['[' type (',' type)* ']']
+              | 'dyn' dotted_path
               | 'ref' '[' type ']'          (* cú pháp; tyck từ chối, xem §12 *)
               | 'weak' '[' type ']'         (* cú pháp; tyck từ chối, xem §12 *)
               | 'cap' '[' dotted_path ']'
@@ -382,7 +379,8 @@ record_type := IDENT ':' type (',' IDENT ':' type)*
 - `cap[Kind]` chỉ nhận `Kind` ∈ {`Dir`, `File`, `Net`, `Proc`, `Env`, `Term`}; `(write)` chỉ hợp lệ
   trên `Dir`/`File`; `@ path`/`@ "host"` chỉ xuất hiện trên **tham số**, không trong kiểu.
 - `fn(T, …) -> U` là kiểu hàm; `()` là unit; `(A, B)` là tuple; `{a: A, b: B}` là record ẩn danh.
-- `list[T]`, `map[K, V]`, `Result[T, E]`, `Option[T]`, `Chan[T]`, `Task[T]` là kiểu dựng sẵn.
+- `list[T]`, `set[T]`, `map[K, V]`, `stream[T]`, `Result[T, E]`, `Option[T]`, `Chan[T]`, `Task[T]`
+  là các kiểu tham số dựng sẵn; `dyn Trait` là kiểu đối tượng trait động (vtable 0 `unsafe`).
 
 ### 3.6 Chế độ lệnh
 
@@ -423,21 +421,28 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
 | Số | `int` (`i64`), `float` (`f64`) |
 | Logic/ký tự | `bool`, `char` |
 | Văn bản | `str` (UTF-8, bất biến), `bytes` |
-| Hệ thống | `path`, `size`, `duration`, `percent` |
-| Tập hợp | `list[T]`, `map[K, V]`, tuple `(A, B, …)` |
+| Hệ thống | `path`, `size`, `duration`, `percent`, `Span` |
+| Tập hợp & luồng | `list[T]`, `set[T]`, `map[K, V]`, `stream[T]`, tuple `(A, B, …)` |
 | Rỗng/lỗi | `()`, `never`, `T?`, `Result[T, E]`, `Error`, `AnyError` |
 | Bất đồng bộ | `Task[T]`, `Chan[T]` |
+| Đa hình động | `dyn Trait` (và `list[dyn Trait]`) |
 | Động | `Json`, `SqlValue`, `RowSet` (chỉ khi `use std.sqlite`) |
 | Quyền | `cap[Dir]`, `cap[File]`, `cap[Net]`, `cap[Proc]`, `cap[Env]`, `cap[Term]` |
 | Hàm | `fn(A, B) -> C` |
 
-- `Option[T]` tương đương `T?`; `Result[T, E]` là enum thật; `Error` là bản ghi dựng sẵn
-  `{message: str, source: Error?, span: str?}`; `AnyError` là **alias** của `Error`.
+- `Option[T]` tương đương `T?`; `Result[T, E]` là enum thật; `Span` là bản ghi dựng sẵn
+  (`{file: str, line: int, col: int, end_line: int, end_col: int}`, có `.to_str() -> str`);
+  `Error` là bản ghi dựng sẵn `{message: str, source: Error?, span: Span?}`; `AnyError` là **alias**
+  của `Error`.
+- `set[T]` là kiểu tập hợp tách biệt (literal `set{…}`, 8 phương thức nội tại: `len`, `has`, `add`,
+  `remove`, `union`, `intersect`, `diff`, `to_list`).
+- `stream[T]` là kiểu luồng kéo lười (khởi tạo từ `.stream()`, 9 phương thức nội tại: `next`, `map`,
+  `filter`, `take`, `skip`, `collect`, `count`, `fold`, `for_each`, hỗ trợ vòng lặp `for` lười).
 - `Json` là enum dựng sẵn `Null | Bool(bool) | Num(int|float) | Str(str) | Arr(list[Json]) | Obj(map[str, Json])`.
 - `SqlValue`/`RowSet` chỉ hiện khi `use std.sqlite`.
 - `never` là kiểu của `panic(...)` và biểu thức phân kỳ (`return`, `break`, `continue`).
-- **Không** có trong mã hiện tại: `ref[T]`, `weak[T]`, `set[T]`, `stream[T]`, `Future[T]`,
-  `Iterator[T]`, `datetime`, `instant`, `Service[P]`, `dyn Trait`, `decimal`, `bigint` (xem §12).
+- **Không** có trong mã `v0.1.0`: `ref[T]`, `weak[T]`, `Future[T]`, `Iterator[T]`, `datetime`,
+  `instant`, `Service[P]`, `decimal`, `bigint` (xem §12).
 
 ### 4.2 Kiểu người dùng
 
@@ -459,7 +464,8 @@ type Email(str)            # newtype trong suốt; Email("a@b") / let Email(s) =
 - Trường bản ghi bất biến; `u with age: 21` trả bản ghi mới.
 - Tạo bản ghi: `User(name: "An", age: 20)` (tham số **có tên**, có thể bỏ trường có mặc định);
   literal `{name: "An", age: 20}` cần kiểu đích.
-- Enum: dựng bằng `Circle(2.0)` hoặc `Circle(r: 2.0)`; pattern dùng tên trần.
+- Enum: dựng bằng `Circle(2.0)` hoặc `Circle(r: 2.0)`; pattern hỗ trợ cả tên trần (`Circle(r)`) lẫn
+  có tiền tố kiểu (`Shape.Circle(r)`).
 - `derives` chỉ nhận **`Eq`, `Show`, `Json`**. `Eq` từ chối trường `float`/hàm; `Json` từ chối
   `cap`/`Chan`/`Task`/hàm; derive trên kiểu generic bị từ chối `VS0403`.
 - `type`/`enum` generic dùng `[T]`; khởi tạo `Hop[int]`.
@@ -474,8 +480,9 @@ type Email(str)            # newtype trong suốt; Email("a@b") / let Email(s) =
   với kiểu `{error}` (xem §12 — không bắt buộc chú thích như thiết kế).
 - Không chuyển đổi ngầm giữa số; ngoại lệ **duy nhất**: literal `int` ở vị trí `float`
   (`let x: float = 1` hợp lệ; biến `int` thì không).
-- `str(x)` = `x.show()`; in dùng `Show`. Các hàm chuyển đổi `int(x)`/`float(x)`/`path(x)` **chưa**
-  có trong mã hiện tại (xem §12).
+- `str(x)` = `x.show()`; in dùng `Show`. Hàm chuyển đổi tường minh `int(x)` và `float(x)` hỗ trợ
+  `int`/`float`/`bool` (chuyển từ `str` dùng `str.parse_int`/`str.parse_float`); `path(x)` **chưa**
+  có trong `v0.1.0` (xem §12).
 - `str` không có `s[i]`; dùng `.chars()`, `.byte_len()`, `.char_at(i)`, `.split(...)` (các hàm
   hiện có trong API `std.str`).
 
@@ -557,7 +564,7 @@ Ngữ nghĩa số:
   `duration` ghép giảm dần (`150m` → `2h30m`), `percent` dạng `50pct`; phép khác đơn vị là
   `VS0412`/`VS0414`.
 - Bit: thiết kế có `bit_and/bit_or/bit_xor/bit_not/shl/shr/ushr`, nhưng **chưa có** trong API
-  `std.*` tại mốc này (xem §12). `|` **không** phải bit-or.
+  `std.*` tại mốc `v0.1.0` (xem §12). `|` **không** phải bit-or.
 
 ### 4.7 Hàm, closure, generic, trait
 
@@ -570,7 +577,9 @@ Ngữ nghĩa số:
 - Generic: `fn f[T](x: T) -> T`; ràng buộc `[T: Show]`, `[R: has {size: size}]`; gọi tường minh
   `f[int](x)`.
 - Trait: `trait T:` + method chữ ký (có thể có thân mặc định); `impl T for X:`; `impl X:` method
-  nội tại. Không có `dyn`/trait object; không có kế thừa cài đặt ngoài method mặc định.
+  nội tại. Hỗ trợ đa hình động **`dyn Trait`** / **`list[dyn Trait]`** bằng vtable 0 `unsafe` cho
+  trait đối tượng an toàn (phương thức nhận `self`, không generic phương thức); không có kế thừa
+  cài đặt ngoài method mặc định.
 - `Show` dựng sẵn: `fn show(self) -> str`; `Error: Show` với `message/source/span`.
 - `derives Show/Eq/Json` sinh method thật; `Json` sinh `to_json() -> Json` và
   `Type.from_json(j: Json) -> Result[Type, Error]`.
@@ -578,28 +587,35 @@ Ngữ nghĩa số:
 
 ### 4.8 Phạm vi, che tên, bất biến
 
-- `let` bất biến; `var` đổi được; `let` **được che tên** trong cùng phạm vi (R16); `var` khai lại
-  cùng phạm vi là `VS0302`.
+- `let` bất biến; `var` đổi được; `let` **được che tên** trong cùng phạm vi; `var` khai lại cùng
+  phạm vi là `VS0302`.
+- **`NamePolicy::Strict`** bật mặc định: tên biến/tham số không được trùng tên kiểu/hàm dựng sẵn
+  cố định ở các vị trí gây mơ hồ.
 - Tham số, biến `for`, binding `match`/`if let` cũng là khai báo; che tên ngoài, không khai lại
   trong cùng phạm vi.
 - Gán cho `let`/tham số là `VS0413`; gán lồng `a.b.f = v`/`xs[i].f = v` chỉ trên gốc `var`.
 
 ### 4.9 Giá trị, bộ nhớ, thứ tự
 
-- Mọi kiểu trừ `cap`/`chan`/`task`/`fn` có **ngữ nghĩa giá trị**; gán/sao chép độc lập về ngữ nghĩa.
-- Cài đặt RC + copy-on-write; không GC truy vết; không có chu trình qua giá trị thường.
-- `map` giữ **thứ tự chèn** (`Value::Map(Rc<VisMap>)` CoW + chỉ mục băm lười từ `ST-315b`); khoá
-  trùng trong literal tĩnh là `VS0412`, khoá tính toán trùng thì runtime **last-wins** (giữ khoá gốc
-  và vị trí chèn đầu; `remove` giữ thứ tự còn lại, `set` lại chèn cuối). So sánh map theo ánh xạ,
-  không theo thứ tự.
-- `set{…}` khử trùng theo `==`, nhưng kiểu là `list[T]` (xem §12).
+- Mọi kiểu trừ `cap`/`chan`/`task`/`fn`/`stream` có **ngữ nghĩa giá trị**; gán/sao chép độc lập về
+  ngữ nghĩa.
+- Cài đặt **RC + copy-on-write** (`size_of::<Value>() == 32`) kết hợp **`CycleTracker`** (bộ thu
+  hồi chu trình Bacon–Rajan 0 `unsafe` cho nút có thể tạo vòng tham chiếu như `Env`/`Chan`, gọi tự
+  động khi dọn cuối chạy). Không có GC dừng toàn cục (stop-the-world).
+- `map` giữ **thứ tự chèn** (`Value::Map(Rc<VisMap>)` CoW + chỉ mục băm lười); khoá trùng trong
+  literal tĩnh là `VS0412`, khoá tính toán trùng thì runtime **last-wins** (giữ khoá gốc và vị trí
+  chèn đầu; `remove` giữ thứ tự còn lại, `set` lại chèn cuối). So sánh map theo ánh xạ, không theo
+  thứ tự.
+- `set{…}` tạo kiểu **`set[T]`** thật (khử trùng theo `==`, giữ thứ tự chèn ổn định, hỗ trợ 8
+  phương thức nội tại và `for x in s:`).
 - Đánh giá trái sang phải: toán hạng, phần tử literal, trường bản ghi, đối số (vị trí trước, tên sau).
 - `and`/`or`/`??` ngắn mạch; toán hạng phải không được đánh giá khi trái quyết định.
 - `print(a, b, …)` in từng giá trị bằng `show`, cách nhau **một** dấu cách; `print()` in dòng trống.
-  `print(cap)` bị kiểm kiểu từ chối `VS0412` (`VD-106`); dùng `str(cap)` nếu cần chuỗi hiển thị.
+  `print(cap)` bị kiểm kiểu từ chối `VS0412`; dùng `str(cap)` nếu cần chuỗi hiển thị.
 - `show`: `str` in nguyên văn; `char` bọc `'…'` và escape điều khiển; `bytes` bọc `b"…"`;
-  list `[a, b]`; map `{k: v}`; record `Tên(f: v, …)`; enum `BiếnThể(v, …)`; `Error` chỉ in
-  `message`; task `<tác vụ>`, kênh `<kênh>`, cap `<cap[Kind] root>` (qua `str(cap)`).
+  list `[a, b]`; set `set{a, b}`; map `{k: v}`; record `Tên(f: v, …)`; enum `BiếnThể(v, …)`;
+  `Error` chỉ in `message`; task `<tác vụ>`, kênh `<kênh>`, stream `<stream>`, cap `<cap[Kind] root>`
+  (qua `str(cap)`).
 
 ---
 
@@ -612,35 +628,39 @@ Ngữ nghĩa số:
 - Gọi `async fn` **không chạy thân**; trả `Task[T]`. `await t` chạy/hoàn tất task và trả `T`.
 - `spawn f(args)` / `spawn obj.m(args)` tạo task đã đăng ký; chỉ nhận hàm/phương thức `async`.
   `async fn` không dùng làm **giá trị** (không có `Future`).
-- Mô hình mặc định một luồng; chương trình có `async` chạy trên **runtime frame suspend/resume +
-  reactor/timer** (cả interp và VM); thứ tự khởi tạo/enqueue tất định, kênh FIFO.
-- `Task` không huỷ được từ ngôn ngữ; không có cú pháp `select` tổng quát (kênh có `recv_timeout`/
+- Chương trình có `async` hoặc kênh chạy trên **runtime frame suspend/resume + reactor/timer**
+  (cả interp và VM); thứ tự khởi tạo/enqueue tất định, kênh FIFO.
+- `Task` không huỷ được từ ngôn ngữ; chưa có cú pháp `select` tổng quát (kênh có `recv_timeout`/
   `send_timeout` + `select_recv*`/`select_send*`); `scope` chưa phải structured concurrency (§12).
 - Lỗi trong thân task bọc `VS0506` (kèm mã gốc); `await`/join ném lại.
 
 ### 5.2 Kênh
 
-- `chan[T](n)` trả `Chan[T]`; `n >= 1` trên đường đồng bộ; `chan(0)` bị từ chối `VS0505` ở đường
-  thường và hỗ trợ rendezvous trên đường frame `async` (xem §12/thiết kế).
+- `chan[T](n)` trả `Chan[T]`: hỗ trợ cả **`chan[T](0)` rendezvous** (truyền trực tiếp không đệm +
+  wait-set drain mặc định qua định tuyến `hir_can_frame` trên cả interp và VM) lẫn **`n >= 1`** đệm
+  hữu hạn.
 - Method/hàm kênh: `send(v)`, `recv() -> T?`, `close()`, `recv_timeout`/`send_timeout`, và
-  `select_recv*`/`select_send*` (đường frame); gửi sau `close` là `VS0504`; recv sau close trả hết
-  hàng rồi `None`.
+  `select_recv*`/`select_send*`; gửi sau `close` là `VS0504`; recv sau close trả hết hàng rồi `None`.
 - Kênh đầy/rỗng mà không còn task chạy được ⇒ deadlock `VS0505` (không treo).
-- Kênh truyền được qua tham số/`Chan[T]`; giá trị gửi phải `Sendable`; vi phạm `VS0508`.
+- Kênh truyền được qua tham số/`Chan[T]` và xuyên worker (`SharedChan`); giá trị gửi phải
+  `Sendable` (`SendValue` zero-copy `Arc<str>`/`Arc<[u8]>`); vi phạm `VS0508`.
 
 ### 5.3 Ngân sách thực thi
 
 - Mặc định **40.000.000** đơn vị ngữ nghĩa cho mỗi lần chạy (`--max-budget N` để đổi; `N > 0`).
 - `--unlimited-budget` tắt ngân sách ngữ nghĩa; hàng rào fuel nội bộ của VM vẫn giữ.
 - Vượt ngân sách ⇒ `VS0510`, exit `101`.
-- Ngân sách dùng chung cho worker/task khi `--workers > 1`; worker reserve theo lô, trả dư.
+- Ngân sách dùng chung (`SharedBudget`) cho mọi worker/task khi `--workers > 1` hoặc `VIS_WORKERS > 1`;
+  worker reserve theo lô, trả dư.
 
-### 5.4 Worker song song
+### 5.4 Worker song song (M:N `StealPool`)
 
-- `--workers N` (N ≥ 1) chọn số worker evaluator cho tác vụ CPU; `N = 1` giữ đường tuần tự cũ.
-- `N > 1` dùng worker pool opt-in; mỗi worker có heap riêng; task nhận snapshot biến top-level.
+- `--workers N` hoặc biến môi trường **`VIS_WORKERS=N`** (`N ≥ 1`) chọn số luồng worker cho tác vụ
+  song song (`N = 1` chạy tuần tự một luồng; `wasm32` luôn một luồng).
+- `N > 1` dùng bộ lập lịch **M:N work-stealing `StealPool`** thuần `std` (0 `unsafe`, 0 phụ thuộc
+  ngoài); mỗi worker có heap riêng, trao đổi dữ liệu qua `SendValue`/`SharedChan` và chia sẻ ngân
+  sách qua `SharedBudget`.
 - Ghi biến cấp tệp từ worker khác worker sở hữu ⇒ `VS0509` (không có chia sẻ ngầm).
-- Không work-stealing; không song song mặc định; async vẫn một luồng logic.
 
 ---
 
@@ -669,13 +689,11 @@ fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write), net: cap[N
 
 ### 6.3 Cưỡng chế
 
-- Mặc định: chỉ cưỡng chế khi chương trình khai báo `cap`; `--strict-caps` siết **mọi** truy cập
-  fs/net/proc, kể cả khi không khai.
-- `--audit-caps` (`v1.2.0`, `ADR-005`, opt-in): ghi nhận ra stderr (`[audit-caps] thiếu cap[...]`)
-  mọi truy cập FS/`mkdir_all`/SQLite file-backed/Net/Proc thiếu `cap` mà **không** chặn thực thi;
-  mâu thuẫn với `--strict-caps` (exit **2**).
-- Chương trình dùng gói `use pkg.*` **mặc định siết** (VD-124); `--no-strict-caps` thoát và in
-  cảnh báo stderr.
+- **Mặc định bật `--strict-caps`**: mọi truy cập fs/net/proc/sqlite tệp đều yêu cầu `cap[...]` hợp
+  lệ ngay cả khi chương trình không khai báo `cap` trên `main`.
+- `--no-strict-caps` tắt siết quyền tường minh (in cảnh báo stderr); `--audit-caps` (opt-in) ghi
+  nhận ra stderr (`[audit-caps] thiếu cap[...]`) mà **không** chặn thực thi và mâu thuẫn với
+  `--strict-caps` (exit **2**).
 - Vi phạm quyền ở biên host ⇒ message có dấu `[quyền]`, mã `VS0604`, exit **2**.
 - `--sandbox` áp Landlock trên Linux cho **hệ tệp** (đàm phán mềm `[ABI::V5, ABI::V3]`, xử lý
   `REFER`/`TRUNCATE`/`IOCTL_DEV` trên kernel ≥ 6.10, fail-closed nếu `< V3`); `cap[Net]`/`cap[Proc]`
@@ -686,17 +704,17 @@ fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write), net: cap[N
 - `--dry`: giữ nguyên đầu ra stderr mặc định; khi truyền tường minh `--strict-caps`/`--no-strict-caps`
   in thêm dòng cuối `strict-caps: bật|tắt`.
 - Đường đọc, ghi và truy vấn siêu dữ liệu (`size`/`list`/`exists`/`walk`/`read_link`/`canonicalize`)
-  trên Unix dùng `openat`/`openat2` + `statat`/`readlinkat` theo `fd` (`ST-295`/`ST-311b`, `#194` đóng);
-  Windows chỉ kiểm theo đường dẫn (`FsGuard`), không có danh tính tệp.
+  trên Unix dùng `openat`/`openat2` + `statat`/`readlinkat` theo `fd` (0 `unsafe`); Windows chỉ kiểm
+  theo đường dẫn (`FsGuard`), không có danh tính tệp.
 
-### 6.4 Mức bảo đảm theo nền
+### 6.4 Mức bảo đảm theo nền (`v0.1.0`)
 
 | Nền | Cưỡng chế runtime | Kernel sandbox | Trạng thái |
 |---|---|---|---|
-| Linux (`ps`) | `FsGuard`/`NetGuard` (`openat2`/`statat`), `VS0604`, `--audit-caps` | Landlock đàm phán mềm `[ABI::V5, ABI::V3]` (`--sandbox`, `vis-host-linux` trong workspace; `IOCTL_DEV` + `Truncate`/`Refer`, `#127` đóng ở `ST-395c`/`d`) | chạy thật, `vis-host-linux` 21/21 (`ABI=V5` trên kernel `7.0`), `security_it` 85/85 |
-| Windows x86_64 | cùng mã, **chỉ theo đường dẫn** | không | **Tier 1** từ `v0.4.5`; caveat `FsGuard` |
-| macOS arm64 | cùng mã (`openat`/`statat`, `FsGuard`/`NetGuard`) | không (Darwin không có Landlock) | **Tier 1 đã công bố** từ `v0.5.0` (`ST-300m3`: 3× full + soak 4 h 1.878 vòng, host 54/54); chỉ arm64; clippy **PASS @`311d2288`**; **chưa chạy lại full gate trên `0.6.0`** (`mps` bỏ qua theo chỉ đạo, bù ở `ST-316c`) |
-| `wasm32-wasip1` | `WasiHost` preopen; từ chối net/proc/sqlite | preopen của runtime | runner thật (runtime có phạm vi); suite 28/28, `vis-wasm-sem` **390/390** (`#193` đóng với `-zstack-size=12 MiB` + `node --stack-size=4096`), `vis-wasm-conformance` **400×2** |
+| Linux x86_64 | `FsGuard`/`NetGuard` (`openat2`/`statat`), `VS0604`, `--strict-caps` mặc định | Landlock đàm phán mềm `[ABI::V5, ABI::V3]` (`--sandbox`, `crates/vis-host-linux`, 21/21 ca) | **Tier 1** — cổng Linux + phát hành `.tar.gz` & `visup` |
+| Windows x86_64 | cùng mã, **chỉ theo đường dẫn** | không | **Tier 1** — cổng Windows + phát hành `.zip` & `visup.exe`; caveat `FsGuard` |
+| macOS arm64 | cùng mã (`openat`/`statat`, `FsGuard`/`NetGuard`) | không (Darwin không có Landlock) | **Tier 1** (arm64; không Landlock) |
+| `wasm32-wasip1` | `WasiHost` preopen; từ chối net/proc/sqlite | preopen của runtime | runner thật có phạm vi (`vis-wasm-suite` 28/28, `vis-wasm-sem` 390/390, `vis-wasm-conformance` 400×2) |
 | `wasm32-unknown-unknown` | — | — | **chỉ `cargo check` biên dịch chéo**, không chạy |
 
 Không được viết "macOS/Windows có Landlock" hoặc "wasm32-unknown-unknown chạy được".
@@ -805,35 +823,39 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 - Nạp đa tệp: DFS hậu duyệt theo thứ tự `use`, mỗi tệp một lần; cấm vòng (`VS0702`), `use` trùng
   (`VS0703`), thiếu tệp (`VS0701`).
 - `std.*` chỉ là các module chuẩn có trong §8.3; module khác là `VS0705`.
-- `pkg.*` đọc `.vis/pkg` theo `vis.lock` (tìm từ thư mục tệp chính đi ngược tối đa 8 bậc cha tới `vis.lock` thường, dừng ở `.git`/`$HOME`/gốc, cấm symlink thoát biên — `#31`, `v1.1.0`), kiểm SHA-256 nội dung; lệch ⇒ `VS0701` (gói bị sửa).
+- `pkg.*` đọc `.vis/pkg` theo `vis.lock` (tìm từ thư mục tệp chính đi ngược tối đa 8 bậc cha tới
+  `vis.lock` thường, dừng ở `.git`/`$HOME`/gốc, cấm symlink thoát biên), kiểm SHA-256 nội dung;
+  lệch ⇒ `VS0701` (gói bị sửa).
 
 ### 8.2 Gói (`vis pkg`)
 
-- Mô hình **đang chạy**: registry thư mục cục bộ (mặc định `./registry`) hoặc HTTP(S); mỗi gói có
+- **Manifest `vis.toml`**: parser thuần Rust (0 phụ thuộc ngoài mới) khai báo `[package]` (`name`,
+  `version` SemVer chặt 3 thành phần), `[dependencies]` và `[trust]` (`keys`, `sumdb`).
+- **Registry**: hỗ trợ registry thư mục cục bộ (mặc định `./registry`) hoặc HTTP(S); mỗi gói có
   `manifest.json` khai `name`, `version`, `entry`, `deps`, `files[{path, sha256}]` và trường tuỳ
-  chọn `"yanked": bool` (mặc định `false`, sai kiểu ⇒ lỗi; `#118`, `v1.2.0`).
+  chọn `"yanked": bool` (mặc định `false`, sai kiểu ⇒ lỗi).
 - Nội dung tệp được chuẩn hoá (bỏ BOM, CRLF→LF, đúng một LF cuối) khi ingest; hash cây theo
   `vispkg1` + danh sách `(path, sha256)` sắp theo byte.
-- `vis.lock` định dạng 2 (`LOCK_PHIEN_BAN = 2`) ghi `roots` + `version_req` hiệu lực + mọi gói đã
-  cài + trường tuỳ chọn `deps` theo từng gói trong `packages[]` (ẩn khi rỗng để tương thích
-  byte-for-byte với `v1.0.0` — `#119`, `v1.1.0`); `install` chỉ đọc lock + `.vis/store/<sha256>`,
-  không cần registry (giữ khả năng tái lập ngay cả với bản đã đánh dấu `yanked` trong lock).
-- Resolver semver chọn **một** phiên bản cho mỗi gói, cao nhất thoả mọi ràng buộc, bỏ qua bản
-  `"yanked": true` trừ khi đang được giữ mềm (`uu_tien`) hoặc đã khoá trong `vis.lock`; xung đột ⇒
-  `VS0704`. Không phải MVS.
-- HTTP(S): tải `index.json`, chọn phiên bản, tải tarball; kiểm SHA-256 tarball và từng tệp trước khi
-  ghi `.vis`; hash sai ⇒ `VS0707`. `--registry-key`/`VIS_REGISTRY_KEY` bật kiểm **Ed25519**
-  (thông điệp `vispkg-sig1`); sai/thiếu ⇒ `VS0708`.
-- Lệnh ngoại tuyến bổ sung (`v1.2.0`, `ADR-006`): `tree [--json]` in cây phụ thuộc từ `GoiKhoa.deps`
-  (tất định, chống vòng); `verify` đối chiếu toàn vẹn 3 phía `vis.lock` ↔ `.vis/store` ↔ `.vis/pkg`
-  (cấm symlink, kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock;
-  `migrate` nâng lock cũ lên định dạng 2.
-- **Chưa** có: `vis.toml` làm nguồn phụ thuộc, MVS, `sum.vifast.org`, proxy, tải theo đường dẫn.
+- **Bộ giải MVS (Minimal Version Selection)**: chọn một phiên bản nhỏ nhất thoả mọi ràng buộc SemVer,
+  bỏ qua bản `"yanked": true` trừ khi đã khoá trong `vis.lock`; xung đột ⇒ `VS0704`.
+- **`vis.lock` v3 (`LOCK_PHIEN_BAN = 3`)**: ghi `roots`, `manifest_hash` (SHA-256 chuẩn của
+  `vis.toml`), mọi gói đã cài cùng `deps`, `sig` và `checksum_db`. `vis pkg lock` sinh/cập nhật
+  `vis.lock` trực tiếp từ `vis.toml`; `vis pkg install` chỉ đọc `vis.lock` + `.vis/store/<sha256>`,
+  không cần registry (bảo đảm tái lập ngay cả với bản đã đánh dấu `yanked`).
+- **Toàn vẹn & Chữ ký HTTP(S)**: tải `index.json`, chọn phiên bản, tải tarball; kiểm SHA-256 tarball
+  và từng tệp trước khi ghi `.vis`; hash sai ⇒ `VS0707`. Xác minh chữ ký **Ed25519**
+  (`--registry-key` / `VIS_REGISTRY_KEY` / `[trust].keys`, thông điệp `vispkg-sig1`) và
+  **Checksum DB** (`sumdb.rs`, `VIS_SUMDB_URL` / `[trust].sumdb`) theo chế độ **fail-closed** —
+  sai, thiếu hoặc bị hạ cấp ⇒ **`VS0708`**.
+- **Lệnh ngoại tuyến bổ sung**: `tree [--json]` in cây phụ thuộc từ `GoiKhoa.deps` (tất định, chống
+  vòng); `verify` đối chiếu toàn vẹn 3 phía `vis.lock` ↔ `.vis/store` ↔ `.vis/pkg` (cấm symlink,
+  kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
+  lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 176`)
 
-Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt`; đây là
-các nhóm hiện có:
+Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**176 hàm**
+trên **11 module**):
 
 | Module | Hàm |
 |---|---|
@@ -843,14 +865,15 @@ các nhóm hiện có:
 | `std.list` | `sort sort_by take drop chunk chunks_exact windows concat flatten reverse unique zip min max sum product mean median sum_float min_float max_float is_empty index_of last_index_of contains binary_search` |
 | `std.map` | `keys values merge remove get_or is_empty contains_key` |
 | `std.json` | `encode decode encode_pretty` |
-| `std.time` | `now_ms monotonic_ms format_utc parse_utc from_utc` (`format_utc`/`parse_utc`/`from_utc` thuần UTC, lịch Gregory dương lịch dải `0000..=9999`, ISO-8601 + offset `±HH:MM` — `ADR-008`, `v1.3.0`) |
-| `std.crypto` | `sha256 sha256_bytes hmac_sha256 ct_eq hex_encode hex_decode` (SHA-256 + RFC 2104 HMAC-SHA256 + so sánh thời gian hằng — `ADR-008`, `v1.3.0`) |
+| `std.time` | `now_ms monotonic_ms format_utc parse_utc from_utc` (thuần UTC, lịch Gregory dải `0000..=9999`, ISO-8601 + offset `±HH:MM`) |
+| `std.crypto` | `sha256 sha256_bytes hmac_sha256 ct_eq hex_encode hex_decode` (SHA-256, RFC 2104 HMAC-SHA256, so sánh thời gian hằng) |
 | `std.net` | `listen connect read write accept close close_listen local_addr accept_timeout connect_timeout` |
-| `std.http` | `get head get_timeout head_timeout` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; hỗ trợ giải nén `Content-Encoding: gzip` có trần chống zip-bomb `MAX_HTTP` trên cả sync H1, async H1 & H2 + HTTP/1.1 keep-alive pool theo phiên trên cả sync và async (`#83`, `v1.2.0`); `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên theo `VD-292`, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô) |
+| `std.http` | `get head get_timeout head_timeout` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; giải nén `Content-Encoding: gzip` có trần chống zip-bomb `MAX_HTTP` trên cả sync H1, async H1 & H2 + HTTP/1.1 keep-alive pool theo phiên; `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô) |
 | `std.sqlite` | `open open_with close execute execute_batch query query_one explain tables table_exists index_exists columns indexes index_columns primary_keys schema_sql data_version schema_version user_version application_id journal_mode database_list last_insert_rowid changes begin commit rollback in_transaction` |
 
 Method sugar (`s.f(args)` ≡ `str.f(s, args)` cho hàm nhận `str` đầu) có cho `str`, `list`, `map`;
-`std.*` chỉ nhận đối số **vị trí**, không nhận `--named`.
+`std.*` chỉ nhận đối số **vị trí**, không nhận `--named`. Riêng `set[T]` (8 phương thức) và `stream[T]`
+(9 phương thức) là phương thức nội tại của kiểu, không thuộc bảng `std.*`.
 
 ---
 
@@ -879,19 +902,19 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 - `--stdin`: đọc UTF-8 từ stdin như tệp ảo `-`; không đọc/ghi cache; không đi với `--dump-*`/`--dry`.
 - `--time`: một dòng `# time: <ms> ms` (hoặc `us`) ra stderr, chỉ khi runtime đã chạy.
 - `--tap`: `TAP version 13`, `1..1`, `ok|not ok 1 - <tên> (steps=…)`.
-- `--workers`: xem §5.4; `--max-budget`: xem §5.3.
+- `--workers` (hoặc biến môi trường `VIS_WORKERS`): xem §5.4; `--max-budget`: xem §5.3.
+- **`--strict-caps` bật mặc định** (§6.3); dùng `--no-strict-caps` để tắt tường minh (in cảnh báo
+  stderr) hoặc `--audit-caps` để chỉ ghi nhật ký thiếu `cap` ra stderr (mâu thuẫn với `--strict-caps`,
+  exit 2).
 - `--dry`: in cap ra stderr (thêm `strict-caps: bật|tắt` khi truyền tường minh `--strict-caps`/
   `--no-strict-caps`) rồi thoát 0; `--sandbox-check`: in 3 dòng chẩn đoán (kèm `ABI=V<n>` trên
   Linux và dòng `strict-caps` khi truyền tường minh), không chạy.
-- `--audit-caps` (`v1.2.0`, opt-in): ghi cảnh báo thiếu `cap` ra stderr mà không chặn thực thi;
-  mâu thuẫn với `--strict-caps` (exit 2).
 - Cache bật mặc định cho đường VM; `--no-cache` tắt; bytecode luôn qua `load_verified` và đối
-  chiếu `source_hash` VBC1 với nguồn hiện hành (`#114`, `v1.2.0`), lệch ⇒ tự biên dịch lại.
+  chiếu `source_hash` VBC1 với nguồn hiện hành, lệch ⇒ tự biên dịch lại.
 - `main(args: list[str])` nhận các đối số sau `--`. Chữ ký entry được tyck tĩnh từ một nguồn
-  (`ST-321a`/`VD-306`, `crates/vis-types/src/tyck/main_sig.rs`), chỉ áp cho tệp chính: không có
-  `cap` ⇒ tham số non-`cap` đầu phải `list[str]`, mỗi tham số sau phải có `default`; có `cap` ⇒
-  tối đa một tham số non-`cap` và phải `list[str]`. Sai ⇒ `VS0412`/`VS0401`, `vis check` exit 2 ở
-  cả interp lẫn VM; 5 ca `test/conformance/lang/main_sig/`.
+  (`crates/vis-types/src/tyck/main_sig.rs`), chỉ áp cho tệp chính: không có `cap` ⇒ tham số non-`cap`
+  đầu phải `list[str]`, mỗi tham số sau phải có `default`; có `cap` ⇒ tối đa một tham số non-`cap`
+  và phải `list[str]`. Sai ⇒ `VS0412`/`VS0401`, `vis check` exit 2 ở cả interp lẫn VM.
 
 ### 9.3 `vis check`
 
@@ -904,9 +927,9 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 - Chạy `test fn` trong tệp/thư mục và fixture `<tên>.vis|.vish` + `.out`/`.err`.
 - Fixture không có `.err`: exit 0 và stdout byte-khớp `.out` (bỏ dòng SPDX đầu của `.out`).
 - Có `.err`: phải đỏ đúng mã; `VS05xx` ⇒ exit `101`, còn lại `2`.
-- Cờ: `--vm`, `--strict-caps`, `--timeout <ms>` (≥50), `--json`, `--json-out <path>`,
-  `--filter <substr>`, `--fail-fast`, `--list`, `--repeat N`, `--shuffle [--seed u64]`,
-  `--shard I/N`, `--jobs N`, `--slowest N`.
+- Cờ: `--vm`, `--strict-caps`, `--no-strict-caps`, `--timeout <ms>` (≥50), `--json`,
+  `--json-out <path>`, `--filter <substr>`, `--fail-fast`, `--list`, `--repeat N`,
+  `--shuffle [--seed u64]`, `--shard I/N`, `--jobs N`, `--slowest N`.
 - TAP: `TAP version 13`, `1..N`, `ok|not ok <i> - <tên>`; exit `0`/`1`/`2`.
 - Mặc định tìm `test/sem` từ cwd leo lên; truyền đường dẫn để đổi.
 
@@ -914,9 +937,9 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 
 - Đọc CST, chuẩn hoá mặc định: NFC, CRLF→LF, tab→4 dấu cách, bỏ khoảng trắng cuối dòng, đúng một
   newline cuối; **không** đổi token/chú thích; `.vish` chỉ chuẩn hoá an toàn (không tự đổi độ sâu khối).
-- `--normalize-space` (`v1.3.0`, opt-in, `ADR-009`): chuẩn hoá thêm khoảng trắng biểu thức an toàn
-  và gom tối đa 1 dòng trống liên tiếp (bảo toàn chuỗi/chú thích/`list[T]`/`-1`/`0..10`/`.`/`?`,
-  idempotent); khi không truyền cờ giữ byte-identical 100% với hành vi cũ.
+- `--normalize-space` (opt-in): chuẩn hoá thêm khoảng trắng biểu thức an toàn và gom tối đa 1 dòng
+  trống liên tiếp (bảo toàn chuỗi/chú thích/`list[T]`/`-1`/`0..10`/`.`/`?`, idempotent); không truyền
+  cờ thì giữ nguyên khoảng trắng biểu thức gốc.
 - `vis fmt <tệp|thư-mục>` in ra stdout; `--write` ghi đè; `--check` exit 0/1/2;
   `--json`, `--list`, `--diff`, `--stat`; `--stdin [--check] [--mode script|command]`;
   `--indent-report`.
@@ -926,7 +949,7 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 
 ```text
 vis pkg add <tên>[@<req>] [--entry <path>] [--registry <dir|http://…|https://…>] [--registry-key <64-hex>]…
-vis pkg install | update [<tên>] [--registry …] [--registry-key …]…
+vis pkg lock | install | update [<tên>] [--registry …] [--registry-key …]…
 vis pkg list [--json] | tree [--json] | verify | remove <tên>
 vis pkg gc [--dry-run] [--lock <path>]… [--root <dir>]… | migrate
 ```
@@ -937,10 +960,10 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 
 - `vis cache --path` in thư mục cache (`$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`).
 - `vis cache --clear` xoá tệp cache; in số tệp đã xoá ra stderr.
-- Cache khoá theo **hash closure**: nội dung tệp chính + phụ thuộc + phiên bản compiler + VBC1 +
-  bảng thẻ + chế độ; khi nạp luôn xác minh qua `load_verified` **và** đối chiếu trường
-  `source_hash` của VBC1 với nguồn hiện hành (`#114`, `v1.2.0`) để chặn tráo artifact `.vbc` —
-  bytecode hỏng/lệch tự biên dịch lại, không bao giờ chạy chưa xác minh.
+- Cache khoá theo **hash closure**: nội dung tệp chính + phụ thuộc + phiên bản compiler
+  (`PHIEN_BAN` = `0.1.0+v010-2026-12-08`) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
+  `load_verified` **và** đối chiếu `source_hash` của VBC1 với nguồn hiện hành để chặn tráo artifact
+  `.vbc` — bytecode hỏng/lệch tự biên dịch lại, không bao giờ chạy chưa xác minh.
 
 ### 9.8 `vis plugin`
 
@@ -955,37 +978,38 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 
 - `vis new <dir> [--template bin|lib]`: tạo dự án chạy được (`main.vis`, `test/sem/smoke.vis`,
   README); từ chối thư mục đã có; exit 2 khi lỗi.
-- `vis doc <path> [--format md|json] [--public-only]` (`v1.3.0`, `ADR-009`): trích `##` gắn với
-  item cấp tệp bằng CST (kể cả `cmd` cắt chuẩn trước `NodeKind::Suite` không nuốt thân lệnh); hỗ
-  trợ cả tệp đơn (`path` + `items`) lẫn thư mục đệ quy (mục lục, liên kết chéo `use ./`, JSON
-  `dir` + `files[{path, uses[], items[]}]`); `--public-only` lọc mục công khai; lỗi parse ⇒ exit 2.
+- `vis doc <path> [--format md|json] [--public-only]`: trích `##` gắn với item cấp tệp bằng CST
+  (kể cả `cmd` cắt chuẩn trước `NodeKind::Suite` không nuốt thân lệnh); hỗ trợ tệp đơn (`path` +
+  `items`) lẫn thư mục đệ quy (mục lục, liên kết chéo `use ./`, JSON `dir` +
+  `files[{path, uses[], items[]}]`); `--public-only` lọc mục công khai; lỗi parse ⇒ exit 2.
 - `vis repl`: đọc từng dòng; chỉ commit khi nạp + kiểm kiểu + chạy sạch; lệnh `:help`, `:type <expr>`,
   `:reset`, `:quit`; lỗi không làm mất trạng thái trước.
 
 ### 9.10 `vis lsp`, `vis doctor`, `vis version`, `vis explain`
 
-- `vis lsp --stdio`: JSON-RPC, incremental sync UTF-16; completion/hover/definition/references
-  (phạm vi cục bộ + xuyên workspace, `v1.3.0` `ADR-007`)/rename (phạm vi cục bộ + đa tệp)/
-  codeAction `quickfix` chèn `use std.*`/signatureHelp/foldingRange/workspace symbol/highlight/
-  selectionRange/formatting/typeDefinition/implementation/semanticTokens (kèm `bin/vis-vscode-check`
-  và `bin/vis-vscode-pack` đóng gói `.vsix` ngoại tuyến tái lập SHA-256).
+- `vis lsp --stdio`: JSON-RPC, incremental sync UTF-16; completion (gồm `std.*` và phương thức sau
+  `.` cho `str`/`list`/`map`/`set`/`stream`/`dyn`), hover, definition, references (cục bộ + xuyên
+  workspace), rename (cục bộ + đa tệp), codeAction `quickfix` chèn `use std.*`, signatureHelp,
+  foldingRange, workspace symbol, highlight, selectionRange, formatting, inlayHint, typeDefinition,
+  implementation, semanticTokens (kèm `bin/vis-vscode-check` và `bin/vis-vscode-pack` đóng gói
+  `.vsix` ngoại tuyến tái lập SHA-256).
 - `vis doctor [--json]`: 5 dòng tất định `vis/os/arch/sqlite/features` hoặc object JSON 5 khoá
   `version/os/arch/sqlite/features`; không đọc môi trường/tệp/mạng.
 - `vis version [--json]`: `vis <version>` hoặc `{"name":"vis","version":"<version>"}`.
 - `vis explain`: xem §7.1.
 
-### 9.11 `visup` — Trình quản lý đa phiên bản (`v1.4.0`, `ADR-011`)
+### 9.11 `visup` — Trình quản lý đa phiên bản
 
 - Binary đồng hành `visup` (`crates/vis-up`, Tầng 4 DAG, `#![forbid(unsafe_code)]`) quản lý nhiều
   phiên bản `vis` trong `$VISUP_HOME` (mặc định `~/.visup` / `%USERPROFILE%\.visup`) và cung cấp
   shim multi-call `bin/vis(.exe)` phân giải 5 bậc (`+<spec>` > `VIS_TOOLCHAIN` > `override` >
-  `vis-toolchain.toml`/`.vis-version` parent-walk có biên kiểu `#31` > `default`).
+  `vis-toolchain.toml`/`.vis-version` parent-walk có biên an toàn > `default`).
 - Lệnh chính: `toolchain install|uninstall|list [--json]` (`--from-dir`/`--from-archive`), `default`,
   `override set|unset|list`, `show [--json]`, `which vis`, `run`, `verify`, `update`,
   `self update|uninstall`, `cache clean`, `component list|add|remove` (`wasm-runtime`, `vscode-ext`),
   `shim sync`.
 - Hỗ trợ xác thực SHA-256 + Ed25519 đa khoá (`visup-sig1`) và HTTPS (`rustls` + `webpki-roots`,
-  hỗ trợ thêm CA PEM tùy chỉnh qua `VISUP_CA_CERT`) dưới feature `net-sig` (**fail-closed** khi tắt
+  hỗ trợ thêm CA PEM tuỳ chỉnh qua `VISUP_CA_CERT`) dưới feature `net-sig` (**fail-closed** khi tắt
   `net-sig`), cùng `install.sh`/`install.ps1` (ngoại tuyến & trực tuyến bắt buộc SHA-256) và tích
   hợp VS Code (`resolveVisCommand` ưu tiên shim `visup` theo workspace). Chi tiết tại
   [`docs/VISUP.md`](VISUP.md).
@@ -994,17 +1018,20 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 
 ## 10. ABI plugin
 
-### 10.1 Plugin tĩnh — `VIS_PLUGIN_ABI_V1`
+### 10.1 Plugin tĩnh — `VIS_PLUGIN_ABI_V2` (tương thích ngược `V1`)
 
-Crate `vis-plugin-abi` + `vis-plugin-macros` (ST-306) cung cấp ABI Rust **ổn định** cho plugin
-liên kết tĩnh:
+Crate `vis-plugin-abi` + `vis-plugin-macros` cung cấp ABI Rust **ổn định** cho plugin liên kết tĩnh
+(`VIS_PLUGIN_ABI_V2 = 2`, giữ tương thích ngược `VIS_PLUGIN_ABI_V1 = 1`):
 
-- `PluginValue`: `Unit | Bool | Int | Float | Str | Bytes | List | Map | Option | Result | Cap`.
-  Chuyển đổi tường minh với `Value`; hàm/task/kênh không qua biên.
-- `PluginCtx`: **chỉ** chứa các `Cap` host truyền vào; `read_text`/`write_text` kiểm canonical
-  path nằm trong root và cờ `write`; không đọc env, không tự mở tệp ngoài cap.
-- `Error`: `code` + `message`; thiếu quyền `VS0604`, lỗi I/O/kiểu `VS0501`; `vis::Error` là tên
-  phía Rust.
+- `PluginValue`: `Unit | Bool | Int | Float | Str | Bytes | List | Set | Map | Option | Result | Cap`
+  (`Set` bổ sung ở ABI v2, không phẳng hoá về `List`). Chuyển đổi tường minh với `Value`; hàm/task/
+  kênh/stream không qua biên.
+- `PluginCtx`: **chỉ** chứa các `Cap` host truyền vào; `read_text`/`write_text` mở từ fd gốc qua
+  `openat`/`RESOLVE_BENEATH|NO_SYMLINKS` kiểm root và cờ `write`; không đọc env, không tự mở tệp
+  ngoài cap.
+- `Error` (`vis::Error` phía Rust): `code`, `message` và trường tuỳ chọn `span: Option<PluginSpan>`
+  (`{file, line, col, end_line, end_col}`, bổ sung ở ABI v2); thiếu quyền `VS0604`, lỗi I/O/kiểu
+  `VS0501`.
 - Macro `#[vis::module(name = "…")]` + `#[vis::func]` sinh `__vis_module() -> PluginModule`,
   chữ ký ViScript và wrapper chuyển kiểu lúc build; tham số đầu `ctx: &PluginCtx` không lộ vào
   chữ ký ViScript.
@@ -1014,14 +1041,16 @@ liên kết tĩnh:
 ### 10.2 Plugin động — WASI/WASM
 
 - Plugin là **WASI command** (`wasm32-wasip1`, export `_start`) và export marker
-  `vis_plugin_abi_v1`; host kiểm marker trên byte wasm **trước khi chạy**, rồi gọi chế độ `abi`
-  và đối chiếu `VIS_PLUGIN_ABI_V1=1`. Lệch/không phải plugin ⇒ `VS0501`.
-- Giao thức stdout: chế độ `abi` → `VIS_PLUGIN_ABI_V1=1`; chế độ `manifest` → các dòng
-  `module=<tên>`, `abi=<số>`, `func=<tên>;<p1,p2>;<ret>`, `cap=<Kind>;ro|rw`, kết thúc `ok`;
-  chế độ `call` → `ok` + giá trị mã hoá hoặc `err` + mã + hex thông điệp.
+  `vis_plugin_abi_v2` (hoặc `vis_plugin_abi_v1` tương thích ngược); host kiểm marker trên byte wasm
+  **trước khi chạy**, rồi gọi chế độ `abi` và đối chiếu `VIS_PLUGIN_ABI_V2=2` hoặc
+  `VIS_PLUGIN_ABI_V1=1`. Lệch/không phải plugin ⇒ `VS0501`.
+- Giao thức stdout: chế độ `abi` → `VIS_PLUGIN_ABI_V2=2` (hoặc `VIS_PLUGIN_ABI_V1=1`); chế độ
+  `manifest` → các dòng `module=<tên>`, `abi=<1|2>`, `func=<tên>;<p1,p2>;<ret>`, `cap=<Kind>;ro|rw`,
+  kết thúc `ok`; chế độ `call` → `ok` + giá trị mã hoá hoặc `err` + mã + hex thông điệp (kèm
+  `PluginSpan` ở ABI v2).
 - Codec văn bản tự tả: `u:`, `b:1:`, `i:5:`, `f:1.5:`, `s:<n>:<hex>`, `y:<n>:<hex>`,
-  `l:<n>:` + phần tử, `m:<n>:` + cặp, `o:1:`/`o:0:`, `r:1:`/`r:0:<n>:<hex>`,
-  `c:<klen>:<hex>:<rlen>:<hex>:<0|1>:`.
+  `l:<n>:` + phần tử, `t:<n>:` + phần tử `Set`, `m:<n>:` + cặp, `o:1:`/`o:0:`,
+  `r:1:`/`r:0:<n>:<hex>`, `c:<klen>:<hex>:<rlen>:<hex>:<0|1>:`.
 - Sandbox: chỉ preopen đúng `cap[Dir]` được trao tại `/cap0`, `/cap1`, …; không quyền ngầm;
   đường ngoài preopen bị WASI từ chối (`VS0604`). Không cấp net/proc/sqlite.
 - Giới hạn: wasm ≤ 64 MiB; một lượt chạy mặc định 20 s; runtime dò `wasmtime` CLI → Python
@@ -1034,21 +1063,22 @@ liên kết tĩnh:
 
 ### 11.1 Bảng nền tảng
 
-Xem §6.4. Tóm tắt: Linux chạy thật + Landlock (`vis-host-linux` trong workspace); Windows Tier 1
-(path-only guard); macOS arm64 Tier 1 (không Landlock); WASI preopen (runtime có phạm vi,
-`vis-wasm-sem` 390/390 với stack 12 MiB + Node 4096 KiB); `wasm32-unknown-unknown` chỉ check.
+Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`); Windows x86_64 Tier 1
+(path-only `FsGuard`); macOS arm64 Tier 1 (không Landlock); WASI preopen (runtime có phạm vi,
+`vis-wasm-sem` 390/390 với stack 12 MiB + Node 4096 KiB, `vis-wasm-conformance` 400×2);
+`wasm32-unknown-unknown` chỉ `cargo check`.
 
 ### 11.2 Bộ kiểm trong repo
 
 | Bộ | Nội dung |
 |---|---|
 | `test/sem/**` | ca ngữ nghĩa `.vis`/`.vish` + `.out`/`.err`, chạy cả interp và VM |
-| `test/conformance/**` & `crates/vis-conformance` | corpus kiểm chuẩn dữ liệu `.vis` (+ `.out`/`.out_prefix`/`.err`/`.trap`/`.exit`/`.fmt`/`.skip-windows`), chạy thẳng API thư viện cả interp và VM (563 ca native; `vis-wasm-conformance` 393×2 WASI) |
+| `test/conformance/**` & `crates/vis-conformance` | corpus kiểm chuẩn dữ liệu `.vis` (+ `.out`/`.out_prefix`/`.err`/`.trap`/`.exit`/`.fmt`/`.skip-windows`), chạy thẳng API thư viện cả interp và VM (`vis-wasm-conformance` 400×2 WASI) |
 | `test/expr`, `crates/vis-syntax/tests` | golden từ vựng/parser/biểu thức; NFC, cột scalar, lỗi đầu |
 | `test/doc-examples` | mọi khối `vis`/`vish-session` trong `docs/*.md` phải parse/check được (trừ allowlist) |
 | `test/cmd`, `test/modules`, `test/pkg`, `test/plugin-wasi` | chế độ lệnh, module, gói, plugin WASI |
-| `crates/*/tests`, `vis-host-linux/tests` | unit/integration từng crate, host conformance, LSP, security, Landlock |
-| `./vis-dev gate --fast` | fmt + clippy + luật R1..R10 + DAG 5 tầng + self-test + build + doc-examples + L0 |
+| `crates/*/tests` | unit/integration toàn bộ 24 crate (gồm `crates/vis-host-linux/tests`), host conformance, LSP, security, Landlock (`R8 ≤ 40`, hiện `37/40`) |
+| `./vis-dev gate --fast` | fmt + clippy + luật R1..R10 + DAG 5 tầng + rustdoc + readme-examples + vscode-check + self-test + build + doc-examples + L0 |
 | `./vis-dev nightly` | gate + fuzz parser + vòng tròn fmt |
 
 ### 11.3 Cách kiểm chứng bản đặc tả này
@@ -1061,9 +1091,9 @@ Xem §6.4. Tóm tắt: Linux chạy thật + Landlock (`vis-host-linux` trong wo
   `crates/vis-core/src/**`, `crates/vis-http/src/**`, `crates/vis-runtime/src/**`,
   `crates/vis-interp/src/**`, `crates/vis-bytecode/src/**`, `crates/vis-vm/src/**`,
   `test/sem/**` và `test/conformance/**`.
-- `./vis-dev doc-examples` chạy trên toàn bộ khối `vis`/`vish-session` của `docs/` (kết quả ghi ở
-  journal ST-309); các ví dụ trong tệp này cũng được `vis check` trong cổng đó.
-- `python3 test/report/check_report.py --all` kiểm báo cáo vòng (không sửa báo cáo).
+- `./vis-dev doc-examples` kiểm toàn bộ 31 khối `vis`/`vish-session` trong `docs/*.md`, gồm cả các
+  ví dụ ở Phụ lục B của tệp này.
+- `python3 test/report/check_report.py --all` kiểm toàn vẹn báo cáo đợt trong `agent/reports/`.
 - `git diff --check` kiểm khoảng trắng cuối dòng.
 
 ### 11.4 Giới hạn của bản đặc tả
@@ -1071,77 +1101,59 @@ Xem §6.4. Tóm tắt: Linux chạy thật + Landlock (`vis-host-linux` trong wo
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký std đóng băng (`176` hàm tại Track `v1.3.0` — 167 hàm nền `v1.0` + 9 hàm thuần cộng `ADR-008`/`VD-462`); §8.3 chỉ liệt kê tên nhóm.
-- `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1; định dạng nhị phân không thuộc đặc tả ngôn ngữ.
-- `agent/DECISIONS.md` — lịch sử quyết định (`VD-01` trở đi) và các nợ đã biết.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`176` hàm trên 11 module); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
+- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.1.0`, SemVer `0.x`).
+- `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
 
 ---
 
 ## 12. Phần chưa đặc tả đầy đủ / chỉ có thiết kế
 
-Mục này **không** mô tả tính năng như đã có. Đây là các khoảng trống đã kiểm tra tại `c4337ce` (đồng bộ thêm ở `VD-291`/`VD-292`, `VD-419`/`VD-421` — `ST-379d`, `VD-434`, `VD-461` và `VD-465`):
+Mục này **không** mô tả tính năng như đã có. Đây là các hạng mục thiết kế **chưa** được triển khai
+tại mốc phát hành công khai **`v0.1.0`** (2026-12-08):
 
-| Hạng mục | Trạng thái thực tế | Ghi chú |
+| Hạng mục | Trạng thái thực tế (`v0.1.0`) | Ghi chú |
 |---|---|---|
 | `ref[T]`, `weak[T]` | Parser nhận cú pháp; tyck báo `VS0303` “chưa hỗ trợ” | `ref(expr)` được chấp nhận và **hạ như chính expr**; không có tham chiếu/ô nhớ |
-| `set[T]`, `set{…}` | `set{…}` là **list** đã khử trùng; không có kiểu `set` | `let s: set[int]` ⇒ `VS0303` |
-| `stream[T]`, `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `for` trên range **được tối ưu lười**, nhưng không có kiểu iterator |
-| `dyn Trait`, trait object | Không có; `dyn` là từ khoá nhưng parser báo `VS0201` | Không có `impl Trait` động |
-| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`from_utc` (`v1.3.0`, `ADR-008`) bên cạnh `now_ms`/`monotonic_ms` (biểu diễn epoch `int` ms, chưa có kiểu riêng) |
-| `scope` structured concurrency | `scope` chỉ là khối có nhãn; task không bị huỷ theo scope | Có timeout kênh + `select_recv*`/`select_send*`; không có `select` tổng quát/cancel cây |
-| `chan(0)` rendezvous | Đường thường bị từ chối `VS0505`; đường frame `async` hỗ trợ rendezvous | Kênh đường đồng bộ phải có dung lượng ≥ 1 |
-| `async`/`Future` lười | Không có `Future`; gọi `async fn` trả `Task[T]` ngay | Task chạy theo scheduler một luồng |
+| `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (9 phương thức lõi) và `for` lười trên range **đã có**; không có kiểu `Future`/`Iterator` tổng quát |
+| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`from_utc` bên cạnh `now_ms`/`monotonic_ms` (biểu diễn epoch `int` ms) |
+| `scope` structured concurrency | `scope` chỉ là khối có nhãn; task không bị huỷ theo scope | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát / cancel cây |
 | `spawn` biểu thức phức tạp | Chỉ nhận lời gọi hàm/phương thức `async` | `spawn f` không gọi là lỗi cú pháp/kiểu |
-| `async` trait method | Bị từ chối `VS0415` | Chỉ `fn` cấp tệp/`impl`/`cmd` |
-| `path(x)` | Không có; `VS0501` “chưa hỗ trợ” | `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`, `ST-380a`) đã có; chuyển từ chuỗi dùng `str.parse_int`/`str.parse_float` |
-| `std.text`, `std.coll`, `std.stream`, `std.proc`, `std.fmt`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi, không phải module (`std.crypto` đã có ở `v1.3.0` / `ADR-008`) |
-| `std.fs`/`std.path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh |
-| `vis.toml`, MVS, `sum.vifast.org`, proxy | Chưa có | `vis pkg` dùng `vis.lock` + registry hiện tại (§8.2) |
-| `cmd` tự sinh `--help` | Đã có (`ST-392b`, `VD-449`/`VD-450`) | `cmdsig::help_text` + seam `ha_stage` ⇒ `HExpr::Lit(Str(...))`, parity interp/VM/WASI, exit 0; opt-out nếu cmd tự khai `--help`/`-h` |
+| `async` trait method | Bị từ chối `VS0415` | Chỉ hỗ trợ `async` cho `fn` cấp tệp, `impl`, và `cmd` |
+| `path(x)` | Chưa có; `VS0501` “chưa hỗ trợ” | `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`) đã có; chuỗi sang số dùng `str.parse_int`/`str.parse_float` |
+| `std.text`, `std.coll`, `std.stream`, `std.proc`, `std.fmt`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi; `stream[T]` dùng phương thức nội tại, không phải module `std.stream` |
+| `std.fs`/`std.path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh và chú thích `cap` |
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi `std.*` |
 | `if let v = x` irrefutable | Được chấp nhận (không báo lỗi) | Khác thiết kế “phải là pattern” |
 | `let xs = []`/`let m = {}` | Được chấp nhận với `{error}` | Không bắt buộc chú thích kiểu như thiết kế |
-| `vis fmt` | Mặc định chỉ chuẩn hoá thụt lề/NFC/newline; cờ opt-in `--normalize-space` (`v1.3.0`, `ADR-009`) chuẩn hoá khoảng trắng biểu thức an toàn + gom dòng trống | `.vish` không tự đổi độ sâu khối |
-| `vis plugin` liên kết tĩnh | ABI/macro có, nhưng bản `vis` phát hành không đăng ký plugin tĩnh | Cần bản build tuỳ biến |
-| `vis lsp` chi tiết giao thức | Chỉ mô tả tính năng ở mức CLI; không có đặc tả JSON-RPC đầy đủ | Cần đặc tả riêng nếu làm client khác |
-| `Error.span` | Kiểu `str?` và **không ổn định** (VD-231) | Có thể đổi sang kiểu có cấu trúc |
-| `size`/`duration`/`percent` biên | Có giới hạn biểu diễn/rounding (R10); các ca cực trị cần test riêng | Không mô tả hết mọi ca tràn/round |
+| `vis plugin` liên kết tĩnh | ABI V2 (`vis-plugin-abi`) + macro có sẵn, nhưng bản `vis` phát hành không đăng ký sẵn plugin tĩnh | Cần bản build tuỳ biến |
+| `vis lsp` đặc tả giao thức đầy đủ | Mô tả tính năng ở mức CLI; chưa có tài liệu JSON-RPC độc lập | Dùng nguồn `crates/vis-lsp` làm tham chiếu |
+| `size`/`duration`/`percent` biên | Có giới hạn biểu diễn/làm tròn (R10); ca cực trị cần kiểm riêng | Tràn phép tính `percent` báo `VS0507` |
 
-Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Nếu cần dùng, phải kiểm lại mã/test
-tại HEAD và mở quyết định mới (VD-08).
+Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Mọi thay đổi ngữ nghĩa hoặc mở rộng
+từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md`).
 
-### 12.1 Ranh giới `v1.0` / `v1.1+` / `v1.2+` / `v1.3+` / `v1.4+`
+### 12.1 Phạm vi phát hành `v0.1.0` & định hướng `0.x`
 
-Bảng trên ghi khoảng trống **hiện tại**, không phải cam kết `v1.0`. Theo `VD-419` §5, `VD-434` (Q4),
-`VD-452`, `VD-461`, `VD-465` và `VD-468`, đã **hoãn chính thức sang `v2.0.0` (VS4)**: **9 mục VS3** còn lại
-trong `agent/SO-NO.md` (`#33` đổi mặc định toàn cục, `#71`, `#72`, `#109a`, `#113`, `#115`, `#116`,
-`#143`, `#155` — sau khi `v1.1.0` đóng `#119` ở `ST-392c`/`VD-452` và `v1.2.0` đóng 6 mục `#43`,
-`#83`, `#114`, `#118`, `#120`, `#127` ở `ST-395a..398b`/`VD-461`), `ref[T]`/`weak[T]`, `dyn Trait`,
-`stream`/`Future` lười, kiểu `datetime`/`instant` riêng, `vis.toml`/MVS/`sum.vifast.org`/proxy và
-phần nối engine của worker envelope P2b-4b (`ADR-002` Bước 2). Không mở lại task `FIX có điều kiện VS3`
-trên các mục đó khi chưa có ADR duyệt đổi API/SPEC riêng (`VD-419` §2).
-Các mốc additive đã hoàn tất theo lộ trình:
-- **`v0.6.0`** (`VD-423`/`VD-434`): `int(x)`/`float(x)`, pattern enum `Shape.Circle(r)`, LSP
-  completion sau `.` cho `std.str`/`list`/`map`.
-- **`v1.1.0`** (`VD-448`–`VD-456`, `main` đóng băng `H_code = f42c6c08`): `#31` `vis.lock`
-  parent-walk, `cmd` tự sinh `--help`/`-h`, `#119` `GoiKhoa.deps` per-package (`LOCK_PHIEN_BAN = 2`).
-- **`v1.2.0`** (`VD-457`–`VD-461`, hoàn tất trên `track/v1.2`): `ADR-004` (`#83` HTTP `gzip` chống
-  zip-bomb + async HTTP/1.1 keep-alive pool, `#127` Landlock `[ABI::V5, ABI::V3]`), `ADR-005`
-  (`#43`/`#120` `--strict-caps` trên `--sandbox-check`/`--dry`/`vis test`, `#33` pha 1
-  `--audit-caps`), `ADR-006` (`#114` đối chiếu `source_hash` VBC1 khi nạp cache, `#118` `"yanked"`
-  manifest/resolver + `vis pkg tree [--json]` & `vis pkg verify`).
-- **`v1.3.0`** (`VD-461`–`VD-465`, hoàn tất trên `track/v1.3`): `ADR-007` (LSP v2 cross-file
-  `references`/`rename` theo phạm vi, `quickfix` `use std.*`, `bin/vis-vscode-check`), `ADR-008`
-  (`std.time` UTC + `std.crypto`, `API-STD` `167 → 176`, `HOST_69`), `ADR-009` (`vis fmt
-  --normalize-space` opt-in & `vis doc` thư mục/`--public-only`/trích `cmd` theo CST `Suite`),
-  `ADR-010` (dogfooding đa module `v13_e2e`, `bin/vis-vscode-pack` `.vsix` ngoại tuyến tái lập SHA-256).
-- **`v1.4.0`** (`VD-465`–`VD-470`, hoàn tất & tái đóng băng trên `track/v1.4`): `ADR-011` **`visup`** —
-  trình quản lý đa phiên bản kiểu `rustup` (`crates/vis-up` Tầng 4 DAG `24 crate / 5 tầng`,
-  `#![forbid(unsafe_code)]`, 0 crate ngoài mới, `R8 = 40/40`), multi-call proxy 5 bậc,
-  `vis-toolchain.toml`/`.vis-version`, archive `.tar.gz`/`.zip` tái lập + Ed25519 `visup-sig1` +
-  HTTPS `net-sig` fail-closed (`VISUP_CA_CERT` + test TLS `rustls`), `visup show/list --json`,
-  `install.sh`/`install.ps1` (ngoại tuyến & trực tuyến bắt buộc SHA-256), tích hợp VS Code
-  `resolveVisCommand`, `components` & `docs/VISUP.md`.
+**`ViScript v0.1.0`** là bản phát hành công khai đầu tiên (SemVer `0.x`, xem hợp đồng chi tiết tại
+[`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
+
+- **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương
+  thức lõi), `dyn Trait` / `list[dyn Trait]` (vtable 0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`),
+  `int(x)`/`float(x)`, pattern enum tiền tố `Shape.Circle(r)`, `cmd` tự sinh `--help`/`-h`,
+  `NamePolicy::Strict` mặc định.
+- **Đồng thời & Bộ nhớ**: `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool`
+  (`VIS_WORKERS`), `SendValue`/`SharedChan`, `Rc + CycleTracker` thu hồi chu trình cục bộ (0 `unsafe`),
+  `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
+- **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
+  `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 176` (gồm `std.time` UTC và
+  `std.crypto`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
+  `vis doc` thư mục/`--public-only`, LSP + VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
+
+Các hạng mục chưa làm ở bảng §12 sẽ được đánh giá và bổ sung dần qua các mốc `0.x` kèm ghi chú rõ
+trong `CHANGELOG.md`.
 
 ---
 
@@ -1265,14 +1277,15 @@ fn main():
 | Optional | `T?`, `T??`, `??`, `?.`, `?` | `test/sem/optional`, `test/sem/result` |
 | Record/enum | `type U: …`, `enum E: …` | `test/sem/enum`, `test/sem/long-du-lieu` |
 | Match/pattern | `match`, `\|`, `..`, `[a, ..r]` | `test/sem/match-nang-cao` |
-| Generic/trait | `fn f[T]`, `impl T for X` | `test/sem/generic`, `test/sem/trait` |
-| Async/kênh | `async fn`, `spawn`, `await`, `chan[T]` | `test/sem/async`, `test/sem/kenh` |
-| Quyền | `cap[Dir]`, `@`, `(write)` | `test/sem/cap` |
+| Generic/trait | `fn f[T]`, `impl T for X`, `dyn Trait` | `test/sem/generic`, `test/sem/trait` |
+| Tập hợp & luồng | `set{…}`, `set[T]`, `stream[T]` | `crates/vis-cli/tests/lang_it/` |
+| Async/kênh | `async fn`, `spawn`, `await`, `chan[T](0)` | `test/sem/async`, `test/sem/kenh` |
+| Quyền | `cap[Dir]`, `@`, `(write)`, `--strict-caps` | `test/sem/cap` |
 | Chế độ lệnh | pipeline, `cmd { … }` | `test/sem/vish`, `test/cmd` |
-| Gói/module | `use ./x`, `use pkg.x`, `vis pkg` | `test/modules`, `test/pkg` |
-| Plugin | ABI/WASI | `crates/vis-plugin-abi`, `test/plugin-wasi` |
-| Host/nền | fs/net/proc, Landlock/FsGuard | `test/host`, `vis-host-linux`, `vis-host-wasm` |
+| Gói/module | `use ./x`, `use pkg.x`, `vis.toml`, `vis pkg` | `test/modules`, `test/pkg` |
+| Plugin | ABI V2/V1, WASI | `crates/vis-plugin-abi`, `test/plugin-wasi` |
+| Host/nền | fs/net/proc, Landlock/FsGuard | `test/host`, `crates/vis-host-linux`, `vis-host-wasm` |
 
 ---
 
-*Hết `docs/SPEC.md` — ST-309.*
+*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.1.0`.*

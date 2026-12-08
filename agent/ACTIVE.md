@@ -11,7 +11,7 @@
 | **`main` (`v0.1.0` công khai đầu tiên)** | Tag duy nhất **`v0.1.0`** (`0c1d8782`) + Release duy nhất **`Latest`** sống | **HOÀN TẤT 100% · IDLE SẠCH** | **GitHub Release `v0.1.0` (`Latest`)** sống đủ 9 asset Linux/Windows/`.vsix`/`channel-stable.json`/`install.{sh,ps1}`/`SHA256SUMS` (`releases/tag/v0.1.0`), E2E tải thật PASS cả `ps` Linux (`vis 0.1.0`, `VIS_WORKERS=4` interp≡VM) & `psvn` Windows (`DIRTY=0`, `C:` 65G), báo cáo **`R46`** phủ đủ **44 báo cáo / 763 hàng QUEUE**. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
-- **Kiến trúc & Chất lượng kho (`v0.1.0`)**: **24/24 workspace crate trong `crates/`** (+ `vis-host-wasm` độc lập, tất cả `0.1.0`), **5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **0 tệp `src/` > 1.000 dòng** (max 970), **`R8 = 37/40`**, `agent/` gọn **12 MB** (−26 MB), `.github/workflows/ci.yml` sẵn sàng, `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `API-STD = 176`, `API-CODES = 57`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`, `SO-NO` = **`0/211/0/3/1 = 215`**, QUEUE **763/763 `DONE`**.
+- **Kiến trúc & Chất lượng kho (`v0.1.0`)**: **24/24 workspace crate trong `crates/`** (+ `vis-host-wasm` độc lập, tất cả `0.1.0`), **5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **0 tệp `src/` > 1.000 dòng** (max 970), **`R8 = 37/40`**, `agent/` gọn **12 MB** (−26 MB), không dùng GitHub Actions CI (`2258a7ec`), `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `API-STD = 176`, `API-CODES = 57`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`, `SO-NO` = **`0/211/0/3/1 = 215`**, QUEUE **763/763 `DONE`**.
 
 ## 2. Kết quả Sóng 107 (`VD-493`–`VD-495` — 4/4 `DONE` 100%)
 

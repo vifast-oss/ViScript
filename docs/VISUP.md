@@ -38,14 +38,19 @@ Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--
 
 Tuỳ chọn: `-Version`, `-DistServer`, `-HomeDir`, `-Key`, `-FromDir`, `-Url`, `-Sha256`, `-DryRun`, `-NoModifyPath`, `-Help`.
 
-### Cài trực tuyến 1 dòng (curl / irm)
+### Cài trực tuyến từ GitHub Release `v0.1.0` (curl / irm)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/vifast-oss/ViScript/main/install.sh | sh -s -- --version stable
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.sh | sh -s -- --version 0.1.0
+visup update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.0
+visup default stable
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/vifast-oss/ViScript/main/install.ps1 | iex
+irm https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.ps1 -OutFile install.ps1
+.\install.ps1 -Version 0.1.0
+visup.exe update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.0
+visup.exe default stable
 ```
 
 > Chế độ mạng bắt buộc xác thực SHA-256 trước khi cài (`SHA256SUMS` từ dist hoặc `--sha256`/`-Sha256`). Nếu không có hash tin cậy, trình cài sẽ từ chối.

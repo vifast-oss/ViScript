@@ -29,13 +29,21 @@ Xin chào, ViScript!
 
 ### Cài nhanh bằng `visup`
 
-Nếu bạn chỉ muốn cài bản phát hành ổn định (không build từ mã nguồn), dùng bộ cài 1 dòng (tải `visup`, kiểm SHA-256, rồi tự cài toolchain). Bản phát hành hiện tại là `v0.1.0`; xem `docs/COMPATIBILITY.md`.
+Nếu bạn chỉ muốn cài bản phát hành `v0.1.0` (không cần build từ mã nguồn), dùng bộ cài `visup` (tải xuống, xác thực SHA-256 bắt buộc, rồi cài toolchain `vis`); xem [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) và [`docs/VISUP.md`](docs/VISUP.md).
 
 ```sh
-# Linux / macOS
-curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.sh | sh
-# Windows PowerShell
-irm https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.ps1 | iex
+# Linux (x86_64)
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.sh | sh -s -- --version 0.1.0
+visup update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.0
+visup default stable
+```
+
+```powershell
+# Windows PowerShell (x86_64)
+irm https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.ps1 -OutFile install.ps1
+.\install.ps1 -Version 0.1.0
+visup.exe update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.0
+visup.exe default stable
 ```
 
 Xem chi tiết lệnh/kênh/xác minh ở [`docs/VISUP.md`](docs/VISUP.md).
@@ -598,7 +606,7 @@ bai.vis:3:7: error VS0412: toán tử `+`: `str` và `str` không cùng kiểu/�
 
 Gõ `./vis explain VS0412` để xem nghĩa của mã lỗi (có tiếng Việt, English, 日本語).
 
-> **ĐÃ CÓ (R9)**: mỗi mã lỗi một nghĩa, kèm gợi ý sửa ngay tại chỗ.
+> Mỗi mã lỗi ứng với một nguyên nhân rõ ràng, kèm gợi ý sửa ngay tại chỗ.
 
 ## Trạng thái ngôn ngữ
 
@@ -609,7 +617,7 @@ Bản hiện tại: **`v0.1.0`** (workspace `0.1.0`, xem [`docs/COMPATIBILITY.md
 | Cú pháp cơ bản, bản ghi, enum, match, trait, `dyn Trait` | ✅ ĐÃ CÓ |
 | Optional, Result, `?`, `else`, `let … else`, `Error.span: Span?` | ✅ ĐÃ CÓ |
 | Đơn vị đo (`size` thập phân/nhị phân, `duration` ghép, `percent`) | ✅ ĐÃ CÓ |
-| Thư viện chuẩn (`fs`, `io`, `list`, `map`, `str`, `json`, `http`, `net`, `path`, `time`, `crypto`, `sqlite`) | ✅ ĐÃ CÓ (`API-STD = 176`) |
+| Thư viện chuẩn (`fs`, `path`, `str`, `list`, `map`, `json`, `time`, `crypto`, `net`, `http`, `sqlite`) | ✅ ĐÃ CÓ (`API-STD = 176`) |
 | `set[T]` (`set{...}`, 8 phương thức) & `stream[T]` kéo lười (9 phương thức) | ✅ ĐÃ CÓ |
 | Đồng thời M:N (`StealPool`, `VIS_WORKERS`), `chan(0)` rendezvous, `CycleTracker` 0 `unsafe` | ✅ ĐÃ CÓ |
 | An ninh mặc định (`--strict-caps`, `NamePolicy::Strict`, Landlock Linux, `vis.toml` + Ed25519/SumDB) | ✅ ĐÃ CÓ |

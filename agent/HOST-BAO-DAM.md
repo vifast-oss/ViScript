@@ -1,4 +1,13 @@
-# Mức bảo đảm host của ViScript (ST-73, VD-107)
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Mức bảo đảm host của ViScript
+
+> **Tổng hợp hiện hành — ViScript `v0.1.0` (2026-12-08, đọc khối này trước)**:
+> - **Kiến trúc**: 24/24 workspace crate nằm trong `crates/` (gồm `crates/vis-host-linux`), kèm workspace độc lập `vis-host-wasm`; 0 `unsafe`, `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh).
+> - **Linux x86_64 (Tier 1)**: `FsGuard`/`NetGuard` (`openat2`/`statat`, đóng khe đua đọc/ghi/metadata) + Landlock đàm phán mềm `[ABI::V5, ABI::V3]` (`crates/vis-host-linux`, **21/21** ca).
+> - **Windows x86_64 (Tier 1)**: cùng mã `FsGuard`/`NetGuard` (caveat: chỉ kiểm theo đường dẫn, không danh tính tệp, không Landlock); cổng `psvn` & phát hành `.zip`/`visup.exe` PASS (`JOURNAL/release-v010-e2e.md`).
+> - **macOS arm64 (Tier 1)**: `openat`/`statat` + `FsGuard`/`NetGuard`, không Landlock, chỉ chứng nhận `aarch64-apple-darwin`.
+> - **`wasm32-wasip1`**: runner thật `WasiHost` có phạm vi preopen (`vis-wasm-suite` **28/28**, `vis-wasm-sem` **390/390**, `vis-wasm-conformance` **400×2**); `wasm32-unknown-unknown` chỉ `cargo check`.
+> - Các khối trích dẫn ghi ngày tháng 11/2026 bên dưới là **bằng chứng lịch sử** được giữ nguyên theo `VD-142` *(các log tiền `v0.4.0` lưu trong lịch sử git)*.
 
 > **macOS arm64 — Tier 1 CHÍNH THỨC (2026-11-24, `ST-300m3` / `VD-284`). Đọc khối này trước.**
 > Đã đủ điều kiện; **chứng nhận trên `aarch64-apple-darwin`** (macOS 27.0.1 / Darwin 27.0.0 arm64,

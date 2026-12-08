@@ -1,7 +1,8 @@
-# vis-host-wasm — host WASI cho ViScript (ST-299b)
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# vis-host-wasm — host WASI cho ViScript (`v0.1.0`)
 
-Workspace **riêng** (không thuộc workspace chính; `exclude` từ ST-171) chứa host WASI thật cho
-`wasm32-wasip1` và runner **một tệp hoặc module đa tệp** `vis-wasm-run` (ST-299b nối `vis-loader`).
+Workspace **riêng** (`0.1.0`, `exclude` khỏi workspace chính) chứa host WASI thật cho
+`wasm32-wasip1` và runner **một tệp hoặc module đa tệp** `vis-wasm-run` (nối `vis-loader`).
 
 ## Phạm vi
 
@@ -14,8 +15,7 @@ Workspace **riêng** (không thuộc workspace chính; `exclude` từ ST-171) ch
 | `runner::chay` / `chay_tep` | pipeline `parse → lower → tyck → (compile) → interp\|VM`; `chay_tep` nạp đa tệp bằng `vis-loader` (`use ./x`) |
 | `src/bin/vis-wasm-run.rs` | binary chạy trên native và `wasm32-wasip1` |
 
-Crate đặt `#![forbid(unsafe_code)]`; không dependency ngoài crate lõi ViScript (`vis-syntax`,
-`vis-types`, `vis-bytecode`, `vis-interp`, `vis-vm`, `vis-loader`, `vis-diag`).
+Crate đặt `#![forbid(unsafe_code)]`; không dependency ngoài các crate lõi ViScript.
 
 ## Dùng
 
@@ -41,10 +41,10 @@ hàng rào cứng trên WASI vẫn là preopen của runtime.
 ## Kiểm
 
 ```bash
-cargo test                 # 29 test native: preopen/deny/symlink/ro/clock/stdio/refuse/parity/đa tệp
+cargo test                        # suite unit/integration native (preopen/deny/symlink/ro/clock/stdio/parity/đa tệp)
 cargo clippy --all-targets -- -D warnings
 cargo check --target wasm32-wasip1
-bin/vis-wasm-suite --build  # 14 ca × interp/VM = 28 lượt trên runtime WASI có sẵn
+../bin/vis-targets --wasm         # suite 28/28, vis-wasm-sem 390/390, vis-wasm-conformance 400×2
 ```
 
 `bin/vis-wasm-suite` chọn runtime theo thứ tự `wasmtime` CLI → Python `wasmtime` → Node `node:wasi`;
