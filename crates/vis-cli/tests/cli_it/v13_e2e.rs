@@ -29,29 +29,6 @@ fn vis(cwd: &PathBuf, args: &[&str]) -> (i32, String, String) {
     )
 }
 
-fn vis_stdin(cwd: &PathBuf, args: &[&str], stdin: &str) -> (i32, String, String) {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .current_dir(cwd)
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("spawn vis");
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(stdin.as_bytes())
-        .unwrap();
-    let o = child.wait_with_output().expect("wait");
-    (
-        o.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&o.stdout).to_string(),
-        String::from_utf8_lossy(&o.stderr).to_string(),
-    )
-}
-
 fn viet_du_an_v13(d: &std::path::Path) {
     std::fs::create_dir_all(d.join("lib")).unwrap();
     std::fs::write(

@@ -691,7 +691,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vis-bytecode"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "sha2",
  "vis-diag",
@@ -702,7 +702,7 @@ dependencies = [
 
 [[package]]
 name = "vis-cli"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "mio",
  "ring",
@@ -730,7 +730,7 @@ dependencies = [
 
 [[package]]
 name = "vis-conformance"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "mio",
  "rustix",
@@ -748,7 +748,7 @@ dependencies = [
 
 [[package]]
 name = "vis-core"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-diag",
  "vis-hir",
@@ -757,18 +757,18 @@ dependencies = [
 
 [[package]]
 name = "vis-diag"
-version = "2.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "vis-fmt"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-syntax",
 ]
 
 [[package]]
 name = "vis-hir"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-diag",
  "vis-syntax",
@@ -776,14 +776,14 @@ dependencies = [
 
 [[package]]
 name = "vis-host-linux"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "landlock",
 ]
 
 [[package]]
 name = "vis-host-native"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "h2",
@@ -808,7 +808,7 @@ dependencies = [
 
 [[package]]
 name = "vis-http"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "flate2",
  "vis-core",
@@ -818,7 +818,7 @@ dependencies = [
 
 [[package]]
 name = "vis-interp"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-core",
  "vis-diag",
@@ -832,7 +832,7 @@ dependencies = [
 
 [[package]]
 name = "vis-loader"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-bytecode",
  "vis-core",
@@ -844,7 +844,7 @@ dependencies = [
 
 [[package]]
 name = "vis-lsp"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-core",
  "vis-diag",
@@ -857,7 +857,7 @@ dependencies = [
 
 [[package]]
 name = "vis-pkg"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "ring",
  "rustls",
@@ -870,11 +870,11 @@ dependencies = [
 
 [[package]]
 name = "vis-plugin-abi"
-version = "2.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "vis-plugin-host"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-bytecode",
  "vis-core",
@@ -889,7 +889,7 @@ dependencies = [
 
 [[package]]
 name = "vis-plugin-macros"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -898,7 +898,7 @@ dependencies = [
 
 [[package]]
 name = "vis-runtime"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "sha2",
  "vis-core",
@@ -911,7 +911,7 @@ dependencies = [
 
 [[package]]
 name = "vis-syntax"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "unicode-ident",
  "unicode-normalization",
@@ -920,7 +920,7 @@ dependencies = [
 
 [[package]]
 name = "vis-types"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-diag",
  "vis-hir",
@@ -929,7 +929,7 @@ dependencies = [
 
 [[package]]
 name = "vis-up"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "flate2",
  "ring",
@@ -940,7 +940,7 @@ dependencies = [
 
 [[package]]
 name = "vis-vm"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-bytecode",
  "vis-core",
@@ -954,7 +954,7 @@ dependencies = [
 
 [[package]]
 name = "vish-edit"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "vis-syntax",
  "vish-term",
@@ -962,7 +962,7 @@ dependencies = [
 
 [[package]]
 name = "vish-term"
-version = "2.0.0"
+version = "0.1.0"
 dependencies = [
  "crossterm",
  "rustix",

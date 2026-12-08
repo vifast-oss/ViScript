@@ -6,7 +6,7 @@
 > **2026-11-21** (VD-270: CLI/LSP/`std.*` mới, API-STD cập nhật), **2026-11-29** (Sóng 69 / `VD-423`:
 > `int()`/`float()`, pattern enum tiền tố `Shape.Circle(r)`, completion LSP sau `.`), **2026-12-01**
 > (`v1.1.0` / `ST-394b`: `cmd --help`/`-h`, `#31` `vis.lock` parent-walk, `#119` `GoiKhoa.deps`), và **2026-12-06**
-> (`v1.4.1` / `ST-407c`+`VD-473`: `std.time` UTC `format_utc`/`parse_utc`/`from_utc` + `std.crypto` `sha256`/`sha256_bytes`/`hmac_sha256`/`ct_eq`/`hex_encode`/`hex_decode` [`ADR-008`], `vis fmt --normalize-space` & `vis doc` [`ADR-009`], `vis check --v2-compat` [`ADR-010`], `visup` [`ADR-011`]). Các ô ✔ cũ giữ nguyên từ lần kiểm chứng
+> (`v0.1.0` / `VD-493`: `std.time` UTC `format_utc`/`parse_utc`/`from_utc` + `std.crypto` `sha256`/`sha256_bytes`/`hmac_sha256`/`ct_eq`/`hex_encode`/`hex_decode` [`ADR-008`], `vis fmt --normalize-space` & `vis doc` [`ADR-009`], `visup` [`ADR-011`], `set`/`stream`/`dyn Trait`/`chan(0)`/strict-caps mặc định). Các ô ✔ cũ giữ nguyên từ lần kiểm chứng
 > `target/debug/vis` @ `f4005aed` (111 lượt chạy snippet); mục thêm sau được khoá bởi test Rust tương ứng.
 > Nguồn sự thật của ngôn ngữ: code + `test/sem/**`,
 > [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).

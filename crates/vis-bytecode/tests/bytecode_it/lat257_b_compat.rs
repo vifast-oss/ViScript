@@ -311,7 +311,7 @@ fn cache_key_chua_bon_truc_qua_nguon() {
         "instrumented version trong khoá"
     );
     assert!(
-        s.contains("vd257-b-four-version-axes"),
-        "nhãn logic VD-257 trong khoá"
+        s.contains("v010-2026-12-08"),
+        "nhãn logic cache v0.1.0 trong khoá (ST-416c/VD-493)"
     );
 }

@@ -367,7 +367,12 @@ fn dong_not_ok(n: usize, path: &str, d: &ChanDoanCheck) -> String {
 /// tên hiển thị `-` qua cùng đường [`check_stdin`]/[`check_all_stdin`]. Không nhận tệp/đối số;
 /// `--syntax`, `--no-extern`, `--json` vẫn được tôn trọng. Thoát 0 sạch / 1 có chẩn đoán /
 /// 2 dùng sai, lỗi đọc hoặc stdin **không phải UTF-8**.
-fn run_check_stdin(con_lai: &[&String], cho_ngoai: bool, kiem_kieu: bool, json_ra: bool) -> ExitCode {
+fn run_check_stdin(
+    con_lai: &[&String],
+    cho_ngoai: bool,
+    kiem_kieu: bool,
+    json_ra: bool,
+) -> ExitCode {
     if let Some(bad) = con_lai.iter().find(|a| a.starts_with('-')) {
         eprintln!("vis check: không hỗ trợ cờ `{bad}` khi dùng --stdin");
         return usage_check();
@@ -425,7 +430,12 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     let stdin_ra = args.iter().any(|a| a == "--stdin");
     let args: Vec<&String> = args
         .iter()
-        .filter(|a| !matches!(a.as_str(), "--no-extern" | "--syntax" | "--json" | "--stdin"))
+        .filter(|a| {
+            !matches!(
+                a.as_str(),
+                "--no-extern" | "--syntax" | "--json" | "--stdin"
+            )
+        })
         .collect();
     if stdin_ra {
         return run_check_stdin(&args, cho_ngoai, kiem_kieu, json_ra);

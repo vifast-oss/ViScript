@@ -4,7 +4,7 @@
 //! `vis_bin()`/`test_child_bin()` tìm binary trong target workspace; xem
 //! `test/support/vis_test_support.rs` để biết thứ tự ưu tiên.
 
-#[path = "../../../../test/support/vis_test_support.rs"]
+#[path = "../../../../../test/support/vis_test_support.rs"]
 mod vis_test_support;
 
 pub use vis_test_support::*;

@@ -29,13 +29,13 @@ Xin chào, ViScript!
 
 ### Cài nhanh bằng `visup`
 
-Nếu bạn chỉ muốn cài bản phát hành ổn định (không build từ mã nguồn), dùng bộ cài 1 dòng (tải `visup`, kiểm SHA-256, rồi tự cài toolchain). Bản phát hành mới nhất là `v2.0.0` (nhánh `2.x` ổn định, giữ nhánh bảo trì `v1.4.1` cho người dùng `1.x`); xem `docs/MIGRATION-v1-to-v2.md` và `docs/COMPATIBILITY-v2.md`.
+Nếu bạn chỉ muốn cài bản phát hành ổn định (không build từ mã nguồn), dùng bộ cài 1 dòng (tải `visup`, kiểm SHA-256, rồi tự cài toolchain). Bản phát hành hiện tại là `v0.1.0`; xem `docs/COMPATIBILITY.md`.
 
 ```sh
 # Linux / macOS
-curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v1.4.1/install.sh | sh
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.sh | sh
 # Windows PowerShell
-irm https://github.com/vifast-oss/ViScript/releases/download/v1.4.1/install.ps1 | iex
+irm https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.ps1 | iex
 ```
 
 Xem chi tiết lệnh/kênh/xác minh ở [`docs/VISUP.md`](docs/VISUP.md).
@@ -631,8 +631,6 @@ Bản hiện tại: **`v0.4.5`** (workspace `0.4.5`, tag @ `3daff62`). ViScript 
 | **macOS arm64** | ✅ **Tier 1** (`ST-300m3`, 2026-11-24; 3× full PASS + soak 4 h; không Landlock) |
 | **WASI Preview 1 (`wasm32-wasip1`)** | ✅ CÓ RUNNER: `vis-wasm-sem` **390/390**, smoke suite **28/28** (`#193` đóng: stack 12 MiB + `node --stack-size=4096`) |
 
-Danh sách đầy đủ 24 quy tắc công thái học: [`agent/archive/journal-pre-v040/vs-ergo.md`](agent/archive/journal-pre-v040/vs-ergo.md).
-
 ## Các lệnh hay dùng
 
 | Lệnh | Việc |
@@ -651,7 +649,7 @@ Danh sách đầy đủ 24 quy tắc công thái học: [`agent/archive/journal-
 | `./vis repl` | REPL tương tác |
 | `./vis doctor [--json]` | in thông tin chẩn đoán tất định (phiên bản, mã lỗi…) |
 | `./vis cache [--path\|--clear]` | xem/xoá cache bytecode |
-| `./vis pkg add\|install\|update\|list\|remove\|gc\|migrate` | quản lý gói (registry cục bộ hoặc HTTP(S), `vis.lock`) |
+| `./vis pkg add\|install\|update\|list\|remove\|gc\|lock\|tree\|verify\|migrate` | quản lý gói (registry cục bộ/HTTP(S), `vis.lock` v3, kiểm chứng) |
 
 ## Học tiếp
 
@@ -667,21 +665,20 @@ Danh sách đầy đủ 24 quy tắc công thái học: [`agent/archive/journal-
 ## Cấu trúc repo
 
 ```text
-crates/    24 crate Rust: lõi/HIR/HTTP/runtime, kiểu, interp/VM, CLI, host native, gói, loader, LSP, cài đặt…
+crates/    24 crate Rust (workspace chính, `0.1.0`): lõi/HIR/HTTP/runtime, kiểu, interp/VM, CLI,
+           host native/linux, gói, loader, LSP, plugin, visup…
 bin/       công cụ shell: vis, vis-dev, vis-remote, vis-linux, vis-soak, vis-targets, vis-diff,
            vis-gate-{macos,windows}, vis-wasm-{sem,suite}, vis-lock…
 test/      bộ kiểm: ví dụ chạy được, fixture, báo cáo
-docs/      đặc tả ngôn ngữ (SPEC-lex.md) và thiết kế
+docs/      đặc tả ngôn ngữ (SPEC-lex.md, SPEC.md), tương thích, thiết kế
 vi-du/     ví dụ chạy được (xin chào, CSV, báo cáo lớp, CLI…)
 agent/     sổ quyết định, QUEUE, nhật ký, báo cáo từng đợt
 resources/ tài nguyên thương hiệu: icon ViScript + ViShell (brand/)
 infra/     hạ tầng: host Linux/Windows, sync, setup, runbooks
 ```
 
-> Toàn bộ crate đã merge vào `main` (**24 crate** workspace, `1.4.1`), gồm `vish-edit`,
-> `vish-term`, `vis-plugin-abi`, `vis-plugin-host`, `vis-plugin-macros`, `vis-core`, `vis-hir`,
-> `vis-http`, `vis-runtime`, `vis-conformance`, `vis-host-linux` và `vis-up` (`visup`). Chỉ `vis-host-wasm` là
-> workspace riêng (target `wasm32-wasip1`).
+> Workspace chính chứa đủ **24 crate** (`0.1.0`), gồm cả `vis-host-linux`. Chỉ `vis-host-wasm` là
+> workspace riêng (`0.1.0`, target `wasm32-wasip1`).
 
 ## Góp ý / phát triển
 

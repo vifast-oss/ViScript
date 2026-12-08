@@ -72,10 +72,9 @@ use std::path::PathBuf;
 // ⇒ vô hiệu cache alpha.1 bằng nhãn PHIEN_BAN; giữ VERSION VBC1 = 2.
 // **SỬA KÈM LÝ DO (v2.0.0, 2026-12-08, ST-415a / VD-490)**: đóng băng bản phát hành chính thức v2.0.0 GA (Sóng 106)
 // ⇒ vô hiệu cache beta.1 bằng nhãn PHIEN_BAN; giữ VERSION VBC1 = 2.
-pub const PHIEN_BAN: &str = concat!(
-    env!("CARGO_PKG_VERSION"),
-    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29+v100-rc1-2026-11-30+v100-ga-2026-11-30+v110-2026-12-01+v141-2026-12-06+v200-alpha1-2026-12-06+v200-alpha1-set-2026-12-07+v200-alpha1-dyn-2026-12-07+v200-beta1-2026-12-08+v200-ga-2026-12-08"
-);
+// **SỬA KÈM LÝ DO (v0.1.0, 2026-12-08, ST-416c / VD-493)**: tái đặt mốc phát hành công khai đầu tiên
+// về v0.1.0; gọn nhãn cache (vô hiệu mọi cache 2.0.0-beta/GA cũ). Giữ VERSION VBC1 = 2.
+pub const PHIEN_BAN: &str = concat!(env!("CARGO_PKG_VERSION"), "+v010-2026-12-08");
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
 pub fn thu_muc() -> Option<PathBuf> {
@@ -298,298 +297,35 @@ mod tests {
     /// source được biên dịch lại.
     /// Ghim lại lần nữa (2026-11-20, **ST-249/VD-129**, nợ #187): ST-248 đổi logic codegen (nâng
     /// `Some` ở đích field/index) nhưng `VERSION` vẫn 2 ⇒ `PHIEN_BAN` đổi để cache cũ tự vô hiệu.
-    /// Ghim lại lần nữa (2026-11-20, **VD-245 §5 / ST-250**): runtime trap ô global chưa khởi tạo ⇒
-    /// cache mang ngữ nghĩa VM cũ phải vô hiệu trước khi phát hành.
-    /// Ghim lại lần nữa (2026-11-20, **VD-257 / stream B**): bốn trục phiên bản (module 2/3,
-    /// event-table 4, weight 1) đều vào khoá; cache của tooling trước VD-257 tự vô hiệu.
-    /// Ghim lại lần nữa (2026-11-20, **VD-258 / stream A**): checker/codegen đổi `Result?`,
-    /// `?.` lồng, record ctor/default và `None`; `VERSION` VBC1 không đổi ⇒ nhãn logic phải đổi
-    /// để cache cũ cùng nguồn không chạy bytecode trước bản sửa.
-    /// Ghim lại lần nữa (2026-11-21, **VD-260**): rest-pattern, type-directed Option lift và
-    /// branch join đổi codegen ⇒ cache cũ không được tái dùng.
+    /// **ST-416c (VD-493, 2026-12-08)**: tái đặt mốc phát hành công khai đầu tiên về `v0.1.0`.
+    /// Ghim khoá cache mới cho `PHIEN_BAN = 0.1.0+v010-2026-12-08`; cache 2.0.0-beta/GA cũ phải tự vô hiệu.
     #[test]
     fn khoa_cache_ghim() {
         let k = hex(&khoa_multi(&don_vi(), vis_syntax::Mode::Script));
-        // **ST-289 (VD-272 điểm 3)**: phiên bản workspace `0.1.0 → 0.4.1` (một nguồn
-        // `version.workspace = true`). `PHIEN_BAN` nhúng `CARGO_PKG_VERSION` **có chủ ý**
-        // (VD-129) ⇒ khoá đổi, cache của bản 0.1.0 tự vô hiệu; `VERSION` VBC1 và ABI **không đổi**.
-        // **ST-290 (VD-273)**: ngân sách mặc định 40M + artifact VM mang bảng phí (trailer VFEE)
-        // ⇒ cache cũ không mang ngữ nghĩa ngân sách mới bị bỏ; ghim lại lần nữa.
-        // **v0.4.0 (ST-296, VD-129)**: bump `CARGO_PKG_VERSION` 0.3.6 → 0.4.0 + nhãn
-        // `v040-release` ⇒ khoá đổi có chủ ý; cache 0.3.6 tự vô hiệu, `VERSION` VBC1/ABI không đổi.
-        // **v0.4.1 (ST-296d, VD-129)**: bump 0.4.0 → 0.4.1 + nhãn `v041-release` ⇒ ghim lại;
-        // cache 0.4.0 tự vô hiệu, `VERSION` VBC1/ABI/định dạng không đổi.
-        // **v0.4.5 (ST-298, VD-129)**: bump 0.4.1 → 0.4.5 + nhãn `v045-release` ⇒ ghim lại;
-        // cache 0.4.1 tự vô hiệu, `VERSION` VBC1/ABI/định dạng không đổi.
-        // **ST-302 (VD-284)**: sinh method `derives Json` + `async impl/cmd` ⇒ bytecode cùng
-        // nguồn đổi nghĩa; nhãn `st302-derives-json-async-impl` buộc cache 0.4.5 cũ vô hiệu.
-        // **v0.5.0 (ST-305, VD-129)**: bump 0.4.5 → 0.5.0 + nhãn `v050-release` ⇒ ghim lại;
-        // cache 0.4.5 tự vô hiệu, `VERSION` VBC1/ABI/định dạng không đổi.
-        // **v0.5.5 (ST-310f, VD-129)**: bump 0.5.0 → 0.5.5 + nhãn `v055-release` (Pha B refactor
-        // kiến trúc) ⇒ ghim lại; cache 0.5.0 tự vô hiệu, `VERSION` VBC1/ABI/định dạng không đổi.
-        // **ST-319a (#206, 2026-11-27)**: codegen chụp biến cấp tệp theo **giá trị tại điểm tạo
-        // closure** ⇒ nhãn `st319a-closure-cap-tep` buộc cache pre-fix tự vô hiệu (trước bump,
-        // cache cũ vẫn trả `0,1` thay vì `0,0` dù binary đã sửa); `VERSION` VBC1 không đổi.
-        // **ST-319d (#208, 2026-11-27)**: codegen `push` trên `var` ghi ô ở **mọi** vị trí (trước
-        // chỉ câu lệnh, và ghi bừa cả `let`) ⇒ nhãn `st319d-push-mutable` buộc cache pre-fix tự vô
-        // hiệu (trước bump, cache cũ vẫn trả `[1]` thay vì `[1, 2]` dù binary đã sửa).
-        // **ST-367a (VD-396, #99, 2026-11-29)**: `Span` bytecode mang thêm `file_id: u16` ⇒ bố cục
-        // artifact đổi (+2 byte/span) ⇒ nhãn `st367a-span-file-id` buộc cache 2-field cũ tự vô hiệu.
-        // **ST-386a (VD-435 §1 W1, 2026-11-30)**: bump 0.6.0 → 1.0.0-rc1 + nhãn `v100-rc1-2026-11-30`
-        // ⇒ ghim lại khoá mới; khoá 0.6.0 (bản trước bump) phải tự vô hiệu.
-        // **ST-389a (VD-442 §1 / Sóng 78, 2026-11-30)**: bump 1.0.0-rc1 → 1.0.0 (GA) + nhãn
-        // `v100-ga-2026-11-30` ⇒ ghim lại khoá mới; khoá rc1 (trước bump GA) phải tự vô hiệu.
-        // **ST-391a (VD-447 §3 W1 / Sóng 80, 2026-12-01)**: mở nhánh `1.1.0-dev` + nhãn
-        // `v110-dev-2026-12-01` ⇒ ghim lại khoá mới; khoá 1.0.0 GA phải tự vô hiệu.
-        // **ST-407a (VD-472 / Sóng 98, 2026-12-06)**: bump 1.1.0 → 1.4.1 + nhãn `v141-2026-12-06`
-        // ⇒ ghim lại khoá mới; khoá 1.1.0 phải tự vô hiệu.
-        // **ST-409a (VD-475 / Sóng 100, 2026-12-06)**: bump 1.4.1 → 2.0.0-alpha.1 + nhãn
-        // `v200-alpha1-2026-12-06` ⇒ ghim lại khoá mới; khoá 1.4.1 phải tự vô hiệu.
-        // **ST-410c (VD-477 / Sóng 101, 2026-12-07)**: `set[T]` tách biệt (Value::Set) + 8
-        // phương thức; `VERSION` VBC1 giữ 2 / INSTRUMENTED_VERSION 3 ⇒ vô hiệu cache bằng
-        // nhãn PHIEN_BAN `+v200-alpha1-set-2026-12-07`.
-        assert_ne!(
-            k, "ca0787af87355bb2385b87ee729272a827280e3ec65ec181916bd864684ca19a",
-            "khoá cache ST-410c phải khác khoá 2.0.0-alpha.1 Sóng 100 (ca0787af...)"
-        );
-        assert_ne!(
-            k, "432b8d7694c26ed168c964a372dcc487d135f192891f2ce32632fca7e0997457",
-            "khoá cache ST-412c phải khác khoá 2.0.0-alpha.1 set (432b8d76...)"
-        );
-        assert_ne!(
-            k, "8611f4a560321b7f05c6ea4c523d1b0f8f03f2b50b2ce3bfb5496ef0d3bfc870",
-            "khoá cache ST-413a phải khác khoá 2.0.0-alpha.1 dyn (8611f4a5...)"
-        );
-        // **ST-415a (VD-490 / Sóng 106, 2026-12-08)**: khoá của bản 2.0.0-beta.1 phải KHÔNG còn trùng.
+        // Cache bản 2.0.0-beta.1 và 2.0.0 GA cũ phải KHÔNG còn trùng.
         assert_ne!(
             k, "9f4ef49ed00dbb58cd963c9de9b03218784e3a5c301bfa177fa23f8a31cdf104",
-            "v2.0.0-beta.1: cache sinh trước bump GA 2.0.0 không được tái dùng (ST-415a/VD-490)"
+            "v2.0.0-beta.1: cache sinh trước bump v0.1.0 không được tái dùng (ST-416c/VD-493)"
+        );
+        assert_ne!(
+            k, "15c6a5dbc3814b677d2af5e0e17e381d7de0fb5d08d5cc5706e903fe121f0c35",
+            "v2.0.0 GA: cache sinh trước bump v0.1.0 không được tái dùng (ST-416c/VD-493)"
         );
         assert_eq!(
-            k, "15c6a5dbc3814b677d2af5e0e17e381d7de0fb5d08d5cc5706e903fe121f0c35",
+            k, "1a6cfe792463df089ffa049cb22a6d3c84b7a8173a7e14070de2f7d7bb4ec9ee",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
-        // **ST-394a**: khoá của bản 1.1.0-dev (trước bump GA) phải KHÔNG còn trùng.
-        assert_ne!(
-            k, "005a12c92fd2086f53453a2a9cf8a1a8ca75308a8011eedb72c86431ca1c7d46",
-            "v1.1.0-dev: cache sinh trước bump 1.1.0 không được tái dùng"
-        );
-        assert_ne!(
-            k, "f9a2b2b206b33d700775467fc88c33a8579ca354a63aa8c5cc590f596cd4eed1",
-            "v1.1.0: cache sinh trước bump 1.4.1 không được tái dùng (ST-407a/VD-472)"
-        );
-        // **ST-391a (VD-447 §3 W1 / Sóng 80)**: khoá của bản 1.0.0 GA (trước mở nhánh
-        // `1.1.0-dev`) phải KHÔNG còn trùng — nếu trùng thì cache 1.0.0 vẫn được nạp dù
-        // `PHIEN_BAN` đã mang nhãn dev mới.
-        assert_ne!(
-            k, "1804dbea28096f14f5089b5b92e3f3661964732ba4cd471ffd2c3a52d937cefa",
-            "v1.0.0 GA: cache sinh trước mở nhánh 1.1.0-dev không được tái dùng"
-        );
-        assert_ne!(
-            k, "c4f4585ee7a0bbd495d7502e3904b65210a59b117ccc68ba9d5ffb6a644b4a3b",
-            "v1.0.0-rc1: cache sinh trước bump GA không được tái dùng"
-        );
-        assert_ne!(
-            k, "1bbcc054f9ce190b57df51be5f8c7dd4c0a36a3bf41361b70ff35c49916c4143",
-            "v0.6.0: cache sinh trước bump 1.0.0-rc1 không được tái dùng"
-        );
-        assert_ne!(
-            k, "27a1e2c287e16db790b06b55b196ae05859188e119eda1fc36aaaab2eae8728e",
-            "ST-367a: cache sinh trước khi Span mang file_id không được tái dùng (sai bố cục)"
-        );
-        assert_ne!(
-            k, "de308705a335d3da380dc8ff57b57b50f2ffccbf281af4f1a3bc45eb2e117bba",
-            "ST-319d: cache sinh trước push-mutable (nền F2 ST-319a) không được tái dùng"
-        );
-        assert_ne!(
-            k, "c5c4d5ac27f3e67f0d0d7c6f5fb2afea1fa1e80ba4332594c949d49898755b66",
-            "ST-319a: cache sinh trước closure-capture-by-value không được tái dùng"
-        );
-        assert_ne!(
-            k, "903995a78ed8585f360005df18a81a0be3a970c5fdaf2a3f7401cc90ec2100d9",
-            "v0.6.0: cache sinh trước bump 0.6.0 không được tái dùng"
-        );
-        assert_ne!(
-            k, "88613f2f2aa91f08fb2825e0d6769085818d3551feb54eb529e34099d43314dc",
-            "ST-302: cache sinh trước derives Json/async impl không được tái dùng"
-        );
-        assert_ne!(
-            k, "d92f31c28ed5e97a07976b83be0fb6a3c4c3914120e4e8f98e9fc832685418ce",
-            "v0.4.5: cache sinh trước bump 0.4.5 không được tái dùng"
-        );
-        assert_ne!(
-            k, "42f5389364ae126f8b9dea4c3bf107c983c3b92d7b1743a5293d547f3d4d7c0f",
-            "v0.4.1: cache sinh trước bump 0.4.1 không được tái dùng"
-        );
-        assert_ne!(
-            k, "22572d0b3267c93ddecc223a7522cc69767b3a5c1f6b46f8bff04d95d3803a8b",
-            "v0.4.1: cache sinh trước bump 0.4.1 không được tái dùng"
-        );
-        assert_ne!(
-            k, "e5373caf155dfad15e8173df5f5218651847d17d0963e9f0784b42c8ccdf026d",
-            "v0.4.0: cache sinh trước bump 0.4.0 không được tái dùng"
-        );
-        assert_ne!(
-            k, "2c0382c5bf04f2657aeec1155ab00e5ed1f193e0838b048c9be9f24685ecbbbf",
-            "ST-290: cache sinh trước ngân sách mặc định 40M không được tái dùng"
-        );
-        assert_ne!(
-            k, "c7e09d0f0b535a3f8edb9d794c9d852f4e15c5fe07586b5d37fcdbe55f3fd393",
-            "ST-289: cache sinh trước khi đồng bộ phiên bản (0.1.0) không được tái dùng"
-        );
-        assert_ne!(
-            k, "204af1c294a5744ddf069f14472ff3b4a9f42230605439bab785c83e203aa159",
-            "VD-269: cache sinh trước ?.method không được tái dùng"
-        );
-        assert_ne!(
-            k, "1bafa9499ed38019c6b2a87727eef2156d8e207e8f5ee52756e8c4882d256631",
-            "VD-268: cache sinh trước gán lồng không được tái dùng"
-        );
-        assert_ne!(
-            k, "f20c2adeac140ca71aecdcb17d0e8997f61c5d9a1e666ef9b8ec6f9a5706c254",
-            "VD-265/266: cache sinh trước methodret/genericres/intlit không được tái dùng"
-        );
-        assert_ne!(
-            k, "dd5794e2e7aafb68df8a4e9780d29c40041a722209e989b1f8b2ddd612408d02",
-            "VD-263: cache sinh trước let-else/generic/range không được tái dùng"
-        );
-        assert_ne!(
-            k, "37da16859f16f004b16c4ce325686990f05ea60bc65d1432e59a195d702a7b27",
-            "VD-260: cache sinh trước rest-pattern/parity không được tái dùng"
-        );
-        assert_ne!(
-            k, "98a0b98342213b9b2fe3f8a8050ae0e12ba3e09ab276493cc2c657558b4650e8",
-            "VD-258: cache sinh trước checker/record/None mới không được tái dùng"
-        );
-        assert_ne!(
-            k, "cca587acccdba4f540520dc611ccb8b8128a972136e3821f01c38914607e0f20",
-            "VD-257: cache sinh trước bốn-trục-phiên bản không được tái dùng"
-        );
-        // ST-249/#187: khoá của bản trước ST-248 (chỉ đổi PHIEN_BAN, VERSION vẫn 2) phải KHÔNG còn
-        // trùng — nếu trùng thì cache cũ vẫn được nạp và trả kết quả sai của field/index lift.
-        assert_ne!(
-            k, "66c332a94f29959cdba27435f63415fa90a1bcd0550370ceeb174777c89d85c5",
-            "ST-249: cache sinh trước field/index lift không được tái dùng"
-        );
-        // VD-245 §5: cache sinh trước global init trap (dù đã có field/index lift) cũng không được tái dùng.
-        assert_ne!(
-            k, "ad63ae9807aadc6c6208040197966169a0552ea07fe96d9340a5e84b7daf210e",
-            "VD-245: cache sinh trước global init trap không được tái dùng"
+        assert!(
+            PHIEN_BAN.starts_with("0.1.0+"),
+            "PHIEN_BAN phải bắt đầu 0.1.0+"
         );
         assert!(
-            PHIEN_BAN.contains("st248-field-index-lift"),
-            "ST-249: PHIEN_BAN phải mang nhãn logic của ST-248"
+            PHIEN_BAN.contains("v010-2026-12-08"),
+            "v0.1.0: cache phải mang nhãn phát hành v0.1.0 (ST-416c/VD-493)"
         );
-        // VD-256/ST-276 (D7): cache phải mang cả nhãn bảng phí + số phiên bản định dạng phí.
-        assert!(PHIEN_BAN.contains("vd256-fee-side-table-v4"));
         assert_eq!(vis_bytecode::fee::VERSION, 4);
-        // VD-257 (stream B): bốn trục độc lập, cache phải mang nhãn mới + weight-table version.
-        assert!(PHIEN_BAN.contains("vd257-b-four-version-axes"));
-        // VD-258 (stream A): đổi ngữ nghĩa checker/codegen (Result?, ?. lồng, record, None)
-        // nhưng VERSION VBC1 không đổi ⇒ nhãn cache phải đổi.
-        assert!(
-            PHIEN_BAN.contains("vd258-checker-option-record-none"),
-            "VD-258: cache phải mang nhãn checker/record/None mới"
-        );
-        assert!(
-            PHIEN_BAN.contains("vd260-rest-parity-option"),
-            "VD-260: cache phải mang nhãn rest-pattern/parity mới"
-        );
-        assert!(
-            PHIEN_BAN.contains("vd263-letelse-generic-range"),
-            "VD-263: cache phải mang nhãn let-else/generic/range mới"
-        );
-        assert!(
-            PHIEN_BAN.contains("vd265-266-methodret-genericres-intlit"),
-            "VD-265/266: cache phải mang nhãn methodret/genericres/intlit"
-        );
-        assert!(
-            PHIEN_BAN.contains("vd268-nestassign"),
-            "VD-268: cache phải mang nhãn gán lồng"
-        );
-        assert!(
-            PHIEN_BAN.contains("vd269-optmethod"),
-            "VD-269: cache phải mang nhãn gọi phương thức qua ?."
-        );
-        assert!(
-            PHIEN_BAN.contains("vd273-budget-default-40m"),
-            "ST-290: cache phải mang nhãn ngân sách mặc định 40M"
-        );
-        assert!(
-            PHIEN_BAN.contains("v040-release-2026-11-23"),
-            "v0.4.0: cache phải mang nhãn phát hành"
-        );
-        assert!(
-            PHIEN_BAN.contains("v041-release-2026-11-23"),
-            "v0.4.1: cache phải mang nhãn phát hành"
-        );
-        assert!(
-            PHIEN_BAN.contains("v045-release-2026-11-23"),
-            "v0.4.5: cache phải mang nhãn phát hành"
-        );
-        assert!(
-            PHIEN_BAN.contains("v050-release-2026-11-23"),
-            "v0.5.0: cache phải mang nhãn phát hành"
-        );
-        assert!(
-            PHIEN_BAN.contains("v055-release-2026-11-23"),
-            "v0.5.5: cache phải mang nhãn phát hành"
-        );
-        assert!(
-            PHIEN_BAN.contains("v060-release-2026-11-24"),
-            "v0.6.0: cache phải mang nhãn phát hành"
-        );
-        assert!(
-            PHIEN_BAN.contains("v100-rc1-2026-11-30"),
-            "v1.0.0-rc1: cache phải mang nhãn phát hành rc1"
-        );
-        assert!(
-            PHIEN_BAN.contains("v100-ga-2026-11-30"),
-            "v1.0.0 GA: cache phải mang nhãn phát hành GA"
-        );
-        assert!(
-            PHIEN_BAN.contains("v110-2026-12-01"),
-            "v1.1.0: cache phải mang nhãn phát hành v1.1.0"
-        );
-        assert!(
-            PHIEN_BAN.contains("v141-2026-12-06"),
-            "v1.4.1: cache phải mang nhãn phát hành v1.4.1 (ST-407a/VD-472)"
-        );
-        assert!(
-            PHIEN_BAN.contains("v200-alpha1-2026-12-06"),
-            "v2.0.0-alpha.1: cache phải mang nhãn phát hành v2.0.0-alpha.1 (ST-409a/VD-475)"
-        );
-        assert!(
-            PHIEN_BAN.contains("v200-beta1-2026-12-08"),
-            "v2.0.0-beta.1: cache phải mang nhãn phát hành v2.0.0-beta.1 (ST-413a/VD-486)"
-        );
-        assert!(
-            PHIEN_BAN.contains("v200-ga-2026-12-08"),
-            "v2.0.0: cache phải mang nhãn phát hành v2.0.0 GA (ST-415a/VD-490)"
-        );
-        assert!(
-            PHIEN_BAN.starts_with("2.0.0+"),
-            "PHIEN_BAN phải bắt đầu 2.0.0 (GA)"
-        );
-        // **ST-394a**: nhãn dev cũ không còn.
-        assert!(
-            !PHIEN_BAN.contains("v110-dev-2026-12-01"),
-            "v1.1.0-dev: nhãn dev phải bị thay thế"
-        );
-        assert_ne!(
-            k, "f9a2b2b206b33d700775467fc88c33a8579ca354a63aa8c5cc590f596cd4eed1",
-            "v1.1.0: cache sinh trước bump 1.4.1 không được tái dùng (ST-407a/VD-472)"
-        );
-        assert_ne!(
-            k, "c6081cdca0be5557eabb93d0091cb706fa8b51d78bbeee7b2efc558e0115f3cd",
-            "v1.4.1: cache sinh trước bump 2.0.0-alpha.1 không được tái dùng (ST-409a/VD-475)"
-        );
         assert_eq!(vis_bytecode::fee::WEIGHT_TABLE_VERSION, 1);
         assert_eq!(vis_bytecode::INSTRUMENTED_VERSION, 3);
-        assert_ne!(
-            k, "ad63ae9807aadc6c6208040197966169a0552ea07fe96d9340a5e84b7daf210e",
-            "VD-256: cache sinh trước bảng phí không được tái dùng"
-        );
     }
 
     /// **ST-126 (VD-129) — phần khó**: **đổi bảng thẻ ⇒ đổi khoá cache**, nên bytecode cũ **không**
