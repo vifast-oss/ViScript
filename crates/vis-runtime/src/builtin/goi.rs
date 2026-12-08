@@ -100,24 +100,6 @@ pub fn call(
     args: Vec<Value>,
     span: Span,
 ) -> vis_core::trap::R<Value> {
-    // ST-412c (ADR-014 Pha 3B): dispatch động dyn Trait (VM/bytecode path).
-    if let Some(rest) = name.strip_prefix("$dyn_call::") {
-        let method = rest.rsplit("::").next().unwrap_or(rest);
-        if args.is_empty() {
-            return Err(trap(RT, "gọi dyn method thiếu receiver", span));
-        }
-        let mut it = args.into_iter();
-        let recv = it.next().unwrap();
-        let rest_args: Vec<Value> = it.collect();
-        let inner = match &recv {
-            Value::Dyn(d) => d.inner.clone(),
-            other => other.clone(),
-        };
-        if method == "show" && rest_args.is_empty() {
-            return Ok(Value::Str(inner.show()));
-        }
-        return super::method(host, inner, method, rest_args, span);
-    }
     // **ST-412c (ADR-014 Pha 3B)**: ép động sang `dyn Trait` (builtin nội bộ, 0 opcode mới).
     if name == "$dyn" {
         if args.len() != 2 {

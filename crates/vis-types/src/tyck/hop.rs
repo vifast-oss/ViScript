@@ -152,7 +152,13 @@ impl<'a> Checker<'a> {
             Type::DynTrait(tr) => match that {
                 Type::DynTrait(b) if b == tr => true,
                 Type::Error | Type::Never => true,
-                _other => true, // ST-412c: ép động; kiểm cụ thể ở trait method/resolve.
+                other => {
+                    if self.thoa_dyn_trait(other, tr) {
+                        true
+                    } else {
+                        self.hop_nhat_loi(mau, that, ten, span)
+                    }
+                }
             },
             Type::Opt(a) => match that {
                 Type::Opt(b) => self.hop_nhat(a, b, gens, bang, ten, span),
@@ -198,25 +204,35 @@ impl<'a> Checker<'a> {
     }
 
     fn co_impl_trait(&self, ty: &Type, tr: &str) -> bool {
-        if self
-            .types
-            .trait_methods
-            .iter()
-            .any(|(t, m, _, _)| t == tr && self.mret.sym(ty, m, self.types).is_some())
-        {
-            return true;
-        }
         let tn = match ty {
+            Type::Int => Some("int".to_string()),
+            Type::Float => Some("float".to_string()),
+            Type::Str => Some("str".to_string()),
+            Type::Bool => Some("bool".to_string()),
+            Type::Unit => Some("()".to_string()),
             Type::Record(id) => self.types.rec(*id).and_then(|r| r.name.clone()),
             Type::Enum(id) => self.types.enum_def(*id).map(|e| e.name.clone()),
             _ => None,
         };
         if let Some(tn) = tn {
-            return self
+            if self.impl_traits.contains(&(tn.clone(), tr.to_string())) {
+                return true;
+            }
+            // Fallback: chỉ nhận khi trait có >=1 method và kiểu thoả MỌI phương thức của trait.
+            let methods: Vec<_> = self
                 .types
                 .trait_methods
                 .iter()
-                .any(|(t, m, _, _)| t == tr && self.mret.sym_theo_ten(&tn, m).is_some());
+                .filter(|(t, _, _, _)| t == tr)
+                .map(|(_, m, _, _)| m.as_str())
+                .collect();
+            if methods.is_empty() {
+                return false;
+            }
+            return methods.iter().all(|m| {
+                self.mret.sym(ty, m, self.types).is_some()
+                    || self.mret.sym_theo_ten(&tn, m).is_some()
+            });
         }
         false
     }

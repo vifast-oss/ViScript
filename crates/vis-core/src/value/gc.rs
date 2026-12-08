@@ -201,6 +201,12 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
                 dem_container(vv, seen);
             }
         }
+        Value::Dyn(d) => {
+            let p = Rc::as_ptr(d) as usize;
+            let en = seen.entry(p).or_insert((0, Rc::strong_count(d)));
+            en.0 += 1;
+            dem_container(&d.inner, seen);
+        }
         Value::Stream(s) => {
             let p = Rc::as_ptr(s) as usize;
             let en = seen.entry(p).or_insert((0, Rc::strong_count(s)));
@@ -229,12 +235,6 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
                     }
                 }
             }
-        }
-        Value::Dyn(d) => {
-            let p = Rc::as_ptr(d) as usize;
-            let en = seen.entry(p).or_insert((0, Rc::strong_count(d)));
-            en.0 += 1;
-            dem_container(&d.inner, seen);
         }
         _ => {}
     }
@@ -417,6 +417,27 @@ fn visit_edges(
                     child_sub,
                 );
             }
+        }
+        Value::Dyn(d) => {
+            let cp = Rc::as_ptr(d) as usize;
+            let (seen_n, strong_n) = container_refs
+                .get(&cp)
+                .copied()
+                .unwrap_or((0, Rc::strong_count(d)));
+            let internal = seen_n == strong_n;
+            let first = visited_containers.insert(cp);
+            let child_sub = may_subtract && internal && first;
+            visit_edges(
+                u,
+                &d.inner,
+                live,
+                ext_rc,
+                edges,
+                edges_seen,
+                container_refs,
+                visited_containers,
+                child_sub,
+            );
         }
         Value::Stream(s) => {
             let cp = Rc::as_ptr(s) as usize;
@@ -967,5 +988,71 @@ mod tests {
             "chu trình 1 env + 2 ref tới 1 chan phải thu được: {:?}",
             st
         );
+    }
+
+    #[test]
+    fn cycle_qua_dyn_duoc_thu() {
+        reset_for_test();
+        let a = mk_env();
+        let cl = mk_closure(Rc::clone(&a));
+        // env -> Dyn(closure -> env) tạo chu trình qua Value::Dyn
+        let d = Rc::new(crate::value::VisDyn {
+            trait_name: "Show".into(),
+            inner: cl,
+        });
+        a.borrow_mut().insert(1, Value::Dyn(d));
+        track_env(&a);
+        drop(a);
+        let st = collect();
+        assert_eq!(
+            st.live_after, 0,
+            "chu trình qua Dyn phải thu được: {:?}",
+            st
+        );
+    }
+
+    #[test]
+    fn soundness_dyn_chia_se_khong_bi_xoa_nham() {
+        reset_for_test();
+        let c = Rc::new(RefCell::new(crate::value::runtime::Chan {
+            id: 99,
+            cap: 2,
+            buf: std::collections::VecDeque::new(),
+            closed: false,
+            shared: None,
+            send_waiters: std::collections::VecDeque::new(),
+            recv_waiters: std::collections::VecDeque::new(),
+            recv_values: HashMap::new(),
+        }));
+        c.borrow_mut().buf.push_back(Value::Int(123));
+        let d = Rc::new(crate::value::VisDyn {
+            trait_name: "Show".into(),
+            inner: Value::Chan(Rc::clone(&c)),
+        });
+        // Env A chết giữ clone của d (d còn sống ngoài, d giữ chan).
+        let a = mk_env();
+        let self_cl = mk_closure(Rc::clone(&a));
+        a.borrow_mut().insert(1, self_cl);
+        a.borrow_mut().insert(2, Value::Dyn(Rc::clone(&d)));
+        track_env(&a);
+        track_chan(&c);
+        drop(a);
+        drop(c); // chỉ còn d (ngoài) giữ chan
+        let _st = collect();
+        // env tạm đã bị thu, nhưng chan vẫn sống vì d (ngoài) còn giữ.
+        match &d.inner {
+            Value::Chan(ch) => {
+                assert_eq!(
+                    ch.borrow().buf.len(),
+                    1,
+                    "buf của chan trong Dyn bị xoá nhầm"
+                );
+                match ch.borrow().buf.front().cloned() {
+                    Some(Value::Int(123)) => {}
+                    other => panic!("buf giá trị sai: {:?}", other),
+                }
+            }
+            _ => panic!("Dyn.inner phải là Chan"),
+        }
     }
 }

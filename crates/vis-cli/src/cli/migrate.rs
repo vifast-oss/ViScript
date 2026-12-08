@@ -222,22 +222,21 @@ fn scan_file(file: &str, text: &str) -> (Vec<Finding>, Option<String>) {
         }
     }
 
-    if replacements.is_empty() && cap_insert.is_none() {
+    let mut reps = replacements;
+    if let Some((pos, ins)) = cap_insert {
+        // chèn comment TODO cap (độ dài 0) cùng danh sách để áp dụng theo offset giảm dần.
+        reps.push((pos, pos, ins));
+    }
+    if reps.is_empty() {
         return (findings, None);
     }
 
     let mut out = text.to_string();
     // áp dụng từ cuối lên đầu để không lệch offset
-    let mut reps = replacements;
     reps.sort_by_key(|a| std::cmp::Reverse(a.0));
     for (s, e, rep) in reps {
         if s <= e && e <= out.len() && out.is_char_boundary(s) && out.is_char_boundary(e) {
             out.replace_range(s..e, &rep);
-        }
-    }
-    if let Some((pos, ins)) = cap_insert {
-        if pos <= out.len() && out.is_char_boundary(pos) {
-            out.insert_str(pos, &ins);
         }
     }
     // đánh dấu applied cho các rule đã áp dụng
@@ -317,7 +316,7 @@ fn apply_lock_migrate(root: &Path, findings: &mut [Finding]) -> bool {
                 if !toml.exists() {
                     let _ = fs::write(
                         &toml,
-                        "[package]\nname = \"app\"\nversion = \"0.1.0\"\n\n[deps]\n",
+                        "[package]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\n",
                     );
                 }
                 ok = fs::read_to_string(&lock)

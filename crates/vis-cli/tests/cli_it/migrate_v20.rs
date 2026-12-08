@@ -107,6 +107,26 @@ fn main() -> ():
 }
 
 #[test]
+fn write_span_truoc_main_khong_lech_offset() {
+    let d = tam("offset");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        "use std.fs\n\nfn helper(e):\n    print(e.span)\n\nfn main():\n    print(\"ok\")\n",
+    )
+    .unwrap();
+    let o = chay(&["migrate", "--write", "."], &d);
+    assert!(o.status.success(), "fail: {} {}", stdout(&o), stderr(&o));
+    let s = std::fs::read_to_string(&f).unwrap();
+    assert!(s.contains("print(e.span?.to_str())"), "lech offset: {s}");
+    assert!(!s.contains("span?.# TODO"), "chen vao giua span: {s}");
+    let want =
+        "# TODO(vis-migrate): thêm cap[...] cho main (v2.0 bật --strict-caps mặc định)\nfn main():";
+    assert!(s.contains(want), "TODO cap sai vi tri: {s}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn write_di_tru_lock_v2_sang_v3() {
     let d = tam("lock");
     let sha = "0".repeat(64);

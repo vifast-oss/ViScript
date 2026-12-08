@@ -51,9 +51,7 @@ Lệnh `--write` chỉ áp dụng các sửa an toàn/idempotent (ví dụ `.spa
 Ví dụ (minh hoạ dạng text, hãy chỉnh theo chương trình của bạn):
 
 ```text
-cap[Dir]
-
-fn main() -> ():
+fn main(d: cap[Dir]) -> ():
     # đọc/ghi file qua std.fs
     print("ok")
 ```

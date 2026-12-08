@@ -29,7 +29,7 @@ mod truong;
 mod tuy_chon;
 mod vd238;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 use sig::FnSig;
 
@@ -168,6 +168,7 @@ pub fn check(hir: &Hir, symbols: &Symbols, types: &TypeTable) -> CheckOutput {
     // được phương thức — lowering **không** dispatch callee `Field` optional.
     let mret = vis_hir::MethodRet::from_hir_voi_bang(hir, types);
     let mut c = Checker::new(symbols, types, mret);
+    c.nap_impl_traits(hir);
     c.run(hir);
     // **ST-315d (VD-291 §3.4)** — `const` phụ thuộc vòng bị bắt **tĩnh** (`VS0304`); hàng rào
     // runtime (`ConstCycle`/trap) vẫn giữ cho artifact không qua `vis check`.
@@ -213,6 +214,8 @@ pub(crate) struct Checker<'a> {
     bo_qua_gan_pt: bool,
     /// **VD-269** — bảng phương thức người dùng (`impl`) theo kiểu nhận + tên.
     mret: vis_hir::MethodRet,
+    /// **ST-412f (VD-485)** — tập `(tên_kiểu, tên_trait)` đã `impl` tường minh.
+    impl_traits: HashSet<(String, String)>,
 }
 
 impl<'a> Checker<'a> {
@@ -237,6 +240,39 @@ impl<'a> Checker<'a> {
             fn_uses: BTreeSet::new(),
             bo_qua_gan_pt: false,
             mret,
+            impl_traits: HashSet::new(),
+        }
+    }
+
+    fn nap_impl_traits(&mut self, hir: &Hir) {
+        for it in &hir.items {
+            if let HItem::Impl(im) = it {
+                let Some(tr) = im.trait_name.as_ref() else {
+                    continue;
+                };
+                let tn = match &im.ty {
+                    Type::Int => "int".to_string(),
+                    Type::Float => "float".to_string(),
+                    Type::Str => "str".to_string(),
+                    Type::Bool => "bool".to_string(),
+                    Type::Unit => "()".to_string(),
+                    Type::Record(id) => self
+                        .types
+                        .rec(*id)
+                        .and_then(|r| r.name.clone())
+                        .unwrap_or_default(),
+                    Type::Enum(id) => self
+                        .types
+                        .enum_def(*id)
+                        .map(|e| e.name.clone())
+                        .unwrap_or_default(),
+                    Type::TypeRef { name, .. } => name.clone(),
+                    _ => continue,
+                };
+                if !tn.is_empty() {
+                    self.impl_traits.insert((tn, tr.clone()));
+                }
+            }
         }
     }
 

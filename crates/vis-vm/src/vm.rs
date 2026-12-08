@@ -216,7 +216,6 @@ impl<'a> Vm<'a> {
                         BI_MATCH_NO_ARM => ResolvedBuiltin::MatchNoArm,
                         BI_MAU_LIST_GE => ResolvedBuiltin::MauListGe,
                         BI_MAU_LIST_TAIL => ResolvedBuiltin::MauListTail,
-                        ten if ten.starts_with("$dyn_call::") => ResolvedBuiltin::Other(ten),
                         ten => match ten.strip_prefix("std.") {
                             // `builtin::call` dùng `trim_start_matches("std.")` — giữ y hệt
                             // (kể cả bytecode đột biến có tiền tố lặp).

@@ -27,14 +27,6 @@ fn tam(tag: &str) -> PathBuf {
     d
 }
 fn vis_bin() -> PathBuf {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    // crates/vis-cli -> workspace root
-    if let Some(ws) = p.parent().and_then(|x| x.parent()) {
-        let cand = ws.join("target/debug/vis");
-        if cand.exists() {
-            return cand;
-        }
-    }
     PathBuf::from(env!("CARGO_BIN_EXE_vis"))
 }
 fn chay(args: &[&str], cwd: &PathBuf) -> std::process::Output {
