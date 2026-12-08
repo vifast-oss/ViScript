@@ -180,7 +180,9 @@ impl Gom<'_> {
             .filter_map(|it| match it {
                 HItem::Rec(r) if r.name == name => Some(thu_hep_ten(self.text, &r.name, r.span)),
                 HItem::Enum(e) if e.name == name => Some(thu_hep_ten(self.text, &e.name, e.span)),
-                HItem::Trait(tr) if tr.name == name => Some(thu_hep_ten(self.text, &tr.name, tr.span)),
+                HItem::Trait(tr) if tr.name == name => {
+                    Some(thu_hep_ten(self.text, &tr.name, tr.span))
+                }
                 _ => None,
             })
             .collect()

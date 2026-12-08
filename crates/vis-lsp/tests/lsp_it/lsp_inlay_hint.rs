@@ -362,5 +362,8 @@ fn inlay_set_va_stream() {
     );
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");
-    assert!(out.contains(r#""label":": set[int]""#), "thiếu hint set[int]: {out}");
+    assert!(
+        out.contains(r#""label":": set[int]""#),
+        "thiếu hint set[int]: {out}"
+    );
 }

@@ -10,7 +10,13 @@ static DEM: AtomicU32 = AtomicU32::new(0);
 
 fn tag_sach(t: &str) -> String {
     t.chars()
-        .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect()
 }
 fn tam(tag: &str) -> PathBuf {
@@ -82,10 +88,16 @@ fn migrate_v1_to_v2_end_to_end() {
     let o = chay(&["migrate", "--dry-run", "."], &d);
     assert!(ok(&o), "dry-run2 fail: {} {}", stdout(&o), stderr(&o));
     let out = stdout(&o);
-    assert!(out.contains("0 tệp sẽ/đã sửa") || !out.contains("V2-ERRSPAN"), "không idempotent: {out}");
+    assert!(
+        out.contains("0 tệp sẽ/đã sửa") || !out.contains("V2-ERRSPAN"),
+        "không idempotent: {out}"
+    );
 
     let lock = fs::read_to_string(d.join("vis.lock")).unwrap();
-    assert!(lock.contains("\"lock\": 3") || lock.contains("\"lock\":3"), "lock chưa v3: {lock}");
+    assert!(
+        lock.contains("\"lock\": 3") || lock.contains("\"lock\":3"),
+        "lock chưa v3: {lock}"
+    );
     let toml = fs::read_to_string(d.join("vis.toml")).unwrap();
     assert!(toml.contains("[package]"), "thiếu vis.toml: {toml}");
 
@@ -179,15 +191,29 @@ fn main() -> ():
     fs::write(d.join("main.vis"), src).unwrap();
 
     let mut cmd1 = Command::new(vis_bin());
-    cmd1.arg("run").arg("--no-cache").arg("main.vis").current_dir(&d);
+    cmd1.arg("run")
+        .arg("--no-cache")
+        .arg("main.vis")
+        .current_dir(&d);
     let o1 = cmd1.output().expect("run interp");
     let mut cmd2 = Command::new(vis_bin());
-    cmd2.arg("run").arg("--no-cache").arg("--vm").arg("main.vis").current_dir(&d).env("VIS_WORKERS", "4");
+    cmd2.arg("run")
+        .arg("--no-cache")
+        .arg("--vm")
+        .arg("main.vis")
+        .current_dir(&d)
+        .env("VIS_WORKERS", "4");
     let o2 = cmd2.output().expect("run vm");
 
     assert!(ok(&o1), "interp fail: {} {}", stdout(&o1), stderr(&o1));
     assert!(ok(&o2), "vm fail: {} {}", stdout(&o2), stderr(&o2));
-    assert_eq!(stdout(&o1), stdout(&o2), "interp!=vm\ninterp={}\nvm={}", stdout(&o1), stdout(&o2));
+    assert_eq!(
+        stdout(&o1),
+        stdout(&o2),
+        "interp!=vm\ninterp={}\nvm={}",
+        stdout(&o1),
+        stdout(&o2)
+    );
     let out = stdout(&o1);
     // set: union {1,2,3,4,5} len 5, intersect {3,4} len 2
     assert!(out.contains("5\n2\n"), "set sai: {out}");
@@ -277,21 +303,36 @@ fn v20_pkg_lock_verify_v3_tamper() {
     let o = chay(&["pkg", "lock"], &d);
     assert!(ok(&o), "pkg lock fail: {} {}", stdout(&o), stderr(&o));
     let lock = fs::read_to_string(d.join("vis.lock")).unwrap();
-    assert!(lock.contains("\"lock\": 3") || lock.contains("\"lock\":3"), "lock không phải v3: {lock}");
+    assert!(
+        lock.contains("\"lock\": 3") || lock.contains("\"lock\":3"),
+        "lock không phải v3: {lock}"
+    );
 
     let o = chay(&["pkg", "verify"], &d);
     assert!(ok(&o), "pkg verify fail: {} {}", stdout(&o), stderr(&o));
 
     // giả mạo: đổi lock version về giá trị sai => verify phải từ chối (fail-closed)
-    let tampered = lock.replacen("\"lock\": 3", "\"lock\": 999", 1).replacen("\"lock\":3", "\"lock\":999", 1);
+    let tampered =
+        lock.replacen("\"lock\": 3", "\"lock\": 999", 1)
+            .replacen("\"lock\":3", "\"lock\":999", 1);
     fs::write(d.join("vis.lock"), &tampered).unwrap();
     let o = chay(&["pkg", "verify"], &d);
-    assert!(!ok(&o), "verify phải từ chối lock bị giả mạo: {} {}", stdout(&o), stderr(&o));
+    assert!(
+        !ok(&o),
+        "verify phải từ chối lock bị giả mạo: {} {}",
+        stdout(&o),
+        stderr(&o)
+    );
 
     // giả mạo: nội dung rác => fail-closed
     fs::write(d.join("vis.lock"), "{not json").unwrap();
     let o = chay(&["pkg", "verify"], &d);
-    assert!(!ok(&o), "verify phải từ chối lock hỏng: {} {}", stdout(&o), stderr(&o));
+    assert!(
+        !ok(&o),
+        "verify phải từ chối lock hỏng: {} {}",
+        stdout(&o),
+        stderr(&o)
+    );
 
     // giả mạo: lock v3 có gói nhưng content_sha256 sai => fail-closed
     let bad = r#"{
@@ -312,7 +353,12 @@ fn v20_pkg_lock_verify_v3_tamper() {
 "#;
     fs::write(d.join("vis.lock"), bad).unwrap();
     let o = chay(&["pkg", "verify"], &d);
-    assert!(!ok(&o), "verify phải từ chối hash giả mạo: {} {}", stdout(&o), stderr(&o));
+    assert!(
+        !ok(&o),
+        "verify phải từ chối hash giả mạo: {} {}",
+        stdout(&o),
+        stderr(&o)
+    );
 
     let _ = fs::remove_dir_all(&d);
 }

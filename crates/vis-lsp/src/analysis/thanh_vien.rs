@@ -102,11 +102,17 @@ fn kieu_bieu_thuc(
             .map(|t| tbl.show(t)),
         HExpr::Lit { ty, .. } => Some(tbl.show(ty)),
         HExpr::List { items, .. } => {
-            let inner = items.first().and_then(|x| kieu_bieu_thuc(x, syms, tbl, rec)).unwrap_or_else(|| "unknown".to_string());
+            let inner = items
+                .first()
+                .and_then(|x| kieu_bieu_thuc(x, syms, tbl, rec))
+                .unwrap_or_else(|| "unknown".to_string());
             Some(format!("list[{inner}]"))
         }
         HExpr::Set { items, .. } => {
-            let inner = items.first().and_then(|x| kieu_bieu_thuc(x, syms, tbl, rec)).unwrap_or_else(|| "unknown".to_string());
+            let inner = items
+                .first()
+                .and_then(|x| kieu_bieu_thuc(x, syms, tbl, rec))
+                .unwrap_or_else(|| "unknown".to_string());
             Some(format!("set[{inner}]"))
         }
         HExpr::Map { entries, .. } => {
