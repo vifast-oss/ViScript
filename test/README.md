@@ -15,7 +15,7 @@
 | `visup/` | bộ kiểm script cài đặt `install.sh`/`install.ps1` và quy trình `visup` |
 | `check/`, `cmd/`, `expr/`, `fmt/`, `host/`, `modules/`, `pkg/`, `plugin-wasi/`, `sem/` | fixture theo từng mảng chức năng |
 | `cheatsheet/` | doc-test của `CHEAT-SHEET-ViScript.md` — mỗi `.vis` là một chương trình hoàn chỉnh từ ô ✔ (chạy bởi `crates/vis-cli/tests/cli_it/cheatsheet.rs`) |
-| `readme-examples.py` | kiểm toàn bộ 20 khối mã ViScript trong `README.md` bằng `vis check` |
+| `readme-examples.py` | kiểm toàn bộ các khối mã ViScript trong `README.md` bằng `vis check` |
 | `support/` | helper dùng chung cho test tích hợp (`vis_test_support.rs`) |
 | `doc_excluded.rs` | danh sách khối ví dụ **không** chạy (được `include!` từ test) |
 
