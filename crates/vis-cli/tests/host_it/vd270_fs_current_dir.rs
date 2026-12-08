@@ -93,12 +93,17 @@ fn hai_duong(d: &Path, tag: &str, src: &str) -> (i32, String, String) {
     viet_tep(&d.join(&ten), src);
     let (c1, o1, e1) = chay(
         d,
-        &[std::ffi::OsStr::new("run"), std::ffi::OsStr::new(&ten)],
+        &[
+            std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--no-strict-caps"),
+            std::ffi::OsStr::new(&ten),
+        ],
     );
     let (c2, o2, e2) = chay(
         d,
         &[
             std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--no-strict-caps"),
             std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             std::ffi::OsStr::new(&ten),
@@ -248,6 +253,7 @@ fn main():
         &d,
         &[
             std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--no-strict-caps"),
             std::ffi::OsStr::new("--fs-mock"),
             m,
             std::ffi::OsStr::new("m.vis"),
@@ -257,6 +263,7 @@ fn main():
         &d,
         &[
             std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--no-strict-caps"),
             std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             std::ffi::OsStr::new("--fs-mock"),

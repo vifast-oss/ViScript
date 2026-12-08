@@ -67,6 +67,23 @@ impl<'a> Lowerer<'a> {
         let Some(first) = kids.first().copied() else {
             return Type::Error;
         };
+        let head_tok = node
+            .tokens(&self.cst.tokens)
+            .next()
+            .map(|t| t.text.clone())
+            .unwrap_or_default();
+        if head_tok == "dyn" {
+            // ST-412c (ADR-014 Pha 3B): `dyn Trait` — soft keyword ở vị trí kiểu.
+            if let Some(p) = kids
+                .iter()
+                .copied()
+                .find(|n| n.kind == NodeKind::DottedPath)
+            {
+                let name = self.dotted_text(p);
+                return Type::DynTrait(name);
+            }
+            return Type::Error;
+        }
         if first.kind == NodeKind::DottedPath {
             let name = self.dotted_text(first);
             let args: Vec<Type> = kids
@@ -200,6 +217,14 @@ impl<'a> Lowerer<'a> {
             ("list", 1) => {
                 let mut it = args.into_iter();
                 return Type::List(Box::new(it.next().unwrap_or(Type::Error)));
+            }
+            ("set", 1) => {
+                let mut it = args.into_iter();
+                return Type::Set(Box::new(it.next().unwrap_or(Type::Error)));
+            }
+            ("stream", 1) => {
+                let mut it = args.into_iter();
+                return Type::Stream(Box::new(it.next().unwrap_or(Type::Error)));
             }
             ("map", 2) => {
                 let mut it = args.into_iter();

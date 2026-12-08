@@ -4,7 +4,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use vis_core::value::{Chan, Task, TrangThai, Value};
 use vis_syntax::Span;
@@ -12,9 +12,17 @@ use vis_syntax::Span;
 use crate::rt::exec_state::ExecState;
 use crate::rt::frame_test::{DiagSnapshot, FrameTest};
 
+/// Slot kênh yếu + metadata để chẩn đoán deadlock khi Rc đã bị nhả.
+#[derive(Debug, Clone)]
+pub struct KenhSlot {
+    pub w: Weak<RefCell<Chan>>,
+    pub id: u32,
+    pub cap: usize,
+}
+
 /// Bộ lập lịch **một luồng, tất định**: danh sách tác vụ **theo thứ tự tạo** + hàng đợi **FIFO**
 /// cho `spawn` (hàng phẳng `Vec` ⇒ 10.000 tác vụ **không** đệ quy, không tràn).
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Scheduler {
     pub tasks: Vec<Rc<Task>>,
     pub ready: VecDeque<usize>,
@@ -22,15 +30,31 @@ pub struct Scheduler {
     pub tiep: u32,
     /// Độ sâu `await` đang mở (chặn lồng).
     pub sau: usize,
-    /// **ST-61**: các kênh đã tạo — đếm `id` (và giữ sống để chẩn đoán; chương trình cầm
-    /// `Rc<RefCell<Chan>>` riêng).
-    pub kenh: Vec<Rc<RefCell<Chan>>>,
-    /// **ST-267/VD-251 (chỉ test)**: trạng thái frame scheduler. Mặc định rỗng/`false`.
+    /// **ST-411c (Bẫy 3)**: Weak để không giữ sống chu trình kênh.
+    pub kenh: Vec<KenhSlot>,
+    /// Id kênh tiếp theo (ổn định khi cắt tỉa Weak chết).
+    pub next_chan_id: u32,
+    /// **ST-267/VD-251 (chỉ test)**: trạng thái frame scheduler.
     #[doc(hidden)]
     pub frame: FrameTest,
     /// **VS3-3b/W5 (P1)**: chế độ evaluator (`Off` mặc định, `Local` = W=1 caller).
     pub exec: ExecState,
 }
+impl Default for Scheduler {
+    fn default() -> Self {
+        Self {
+            tasks: Vec::new(),
+            ready: VecDeque::new(),
+            tiep: 0,
+            sau: 0,
+            kenh: Vec::new(),
+            next_chan_id: 1,
+            frame: FrameTest::default(),
+            exec: ExecState::default(),
+        }
+    }
+}
+
 impl Scheduler {
     pub fn new() -> Self {
         Self::default()

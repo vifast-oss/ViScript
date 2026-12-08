@@ -84,7 +84,13 @@ fn loc_theo_ten_test_fn_mot_va_nhieu() {
     ghi(&d, "a.vis", A_TEST);
     ghi(&d, "b.vis", B_TEST);
 
-    let (ci, oi, ei) = vis(&["test", "--filter", "alpha", d.to_str().unwrap()]);
+    let (ci, oi, ei) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "alpha",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(ci, 0, "ca đỏ bị lọc không được chạy: {oi} {ei}");
     assert_eq!(
         oi,
@@ -92,7 +98,14 @@ fn loc_theo_ten_test_fn_mot_va_nhieu() {
     );
     kiem_tap(&oi);
 
-    let (cv, ov, ev) = vis(&["test", "--vm", "--filter", "alpha", d.to_str().unwrap()]);
+    let (cv, ov, ev) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--vm",
+        "--filter",
+        "alpha",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(cv, 0, "--vm: {ov} {ev}");
     assert_eq!(ov, oi, "TAP lệch interp/VM");
 
@@ -109,18 +122,37 @@ fn loc_theo_duong_dan_fixture_va_tep_don() {
     ghi(&d, "b_hong.vis", "print(1)\n");
     ghi_out(&d, "b_hong.out", "999\n");
 
-    let (c, o, e) = vis(&["test", "--filter", "a_ok", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "a_ok",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(o, "TAP version 13\n1..1\nok 1 - a_ok.vis\n");
     kiem_tap(&o);
 
-    let (cv, ov, ev) = vis(&["test", "--vm", "--filter", "a_ok", d.to_str().unwrap()]);
+    let (cv, ov, ev) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--vm",
+        "--filter",
+        "a_ok",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(cv, 0, "--vm: {ov} {ev}");
     assert_eq!(ov, o, "TAP lệch interp/VM");
 
     // Gốc là **một tệp**: tên hiển thị TAP vẫn như cũ (rỗng), nhưng lọc khớp tên tệp đã truyền.
     let p = d.join("a_ok.vis");
-    let (c1, o1, e1) = vis(&["test", "--filter", "a_ok.vis", p.to_str().unwrap()]);
+    let (c1, o1, e1) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "a_ok.vis",
+        p.to_str().unwrap(),
+    ]);
     assert_eq!(c1, 0, "lọc tệp đơn: {o1} {e1}");
     kiem_tap(&o1);
     assert_eq!(o1.lines().filter(|l| l.starts_with("ok ")).count(), 1);
@@ -137,7 +169,13 @@ fn loc_khong_khop_ra_plan_rong_exit_0() {
     ghi_out(&d, "a_ok.out", "1\n");
 
     for f in ["khong_co_ca_nao", "A_OK", ""] {
-        let (c, o, e) = vis(&["test", "--filter", f, d.to_str().unwrap()]);
+        let (c, o, e) = vis(&[
+            "test",
+            "--no-strict-caps",
+            "--filter",
+            f,
+            d.to_str().unwrap(),
+        ]);
         assert_eq!(c, 0, "filter {f:?}: {o} {e}");
         assert_eq!(o, "TAP version 13\n1..0\n", "filter {f:?}: {o:?}");
         kiem_tap(&o);
@@ -153,7 +191,14 @@ fn loc_ket_hop_json() {
     ghi(&d, "a.vis", A_TEST);
     ghi(&d, "b.vis", B_TEST);
 
-    let (c, o, e) = vis(&["test", "--json", "--filter", "alpha", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--json",
+        "--filter",
+        "alpha",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(
         o,
@@ -191,7 +236,7 @@ fn thu_muc_fail_fast(tag: &str) -> PathBuf {
 fn fail_fast_dung_sau_ca_do_dau_tien() {
     let d = thu_muc_fail_fast("ff");
 
-    let (c, o, e) = vis(&["test", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", d.to_str().unwrap()]);
     assert_eq!(c, 1, "đối chứng: {o} {e}");
     let ls = kiem_tap(&o);
     assert_eq!(ls[1], "1..3");
@@ -201,7 +246,12 @@ fn fail_fast_dung_sau_ca_do_dau_tien() {
         "đối chứng phải chạy c_hong: {o}"
     );
 
-    let (cf, of, ef) = vis(&["test", "--fail-fast", d.to_str().unwrap()]);
+    let (cf, of, ef) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--fail-fast",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(cf, 1, "fail-fast vẫn exit 1: {of} {ef}");
     let lf = kiem_tap(&of);
     assert_eq!(lf[1], "1..2", "kế hoạch = số ca đã chạy: {of}");
@@ -216,7 +266,13 @@ fn fail_fast_dung_sau_ca_do_dau_tien() {
         "chỉ được chạy 2 ca: {of}"
     );
 
-    let (cv, ov, ev) = vis(&["test", "--vm", "--fail-fast", d.to_str().unwrap()]);
+    let (cv, ov, ev) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--vm",
+        "--fail-fast",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(cv, 1, "--vm: {ov} {ev}");
     assert_eq!(ov, of, "TAP lệch interp/VM");
     kiem_tap(&ov);
@@ -231,7 +287,12 @@ fn fail_fast_toan_xanh_van_chay_du() {
     ghi(&d, "a.vis", "test fn mot():\n    assert 1 == 1\n");
     ghi(&d, "b.vis", "test fn hai():\n    assert 2 == 2\n");
 
-    let (c, o, e) = vis(&["test", "--fail-fast", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--fail-fast",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(o, "TAP version 13\n1..2\nok 1 - mot\nok 2 - hai\n");
     kiem_tap(&o);
@@ -244,7 +305,13 @@ fn fail_fast_toan_xanh_van_chay_du() {
 fn fail_fast_ket_hop_json() {
     let d = thu_muc_fail_fast("ff-json");
 
-    let (c, o, e) = vis(&["test", "--json", "--fail-fast", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--json",
+        "--fail-fast",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(c, 1, "{o} {e}");
     assert_eq!(
         o,
@@ -257,7 +324,7 @@ fn fail_fast_ket_hop_json() {
 /// (h) Cờ lạ / thiếu giá trị `--filter` / `--help`: exit 2 và usage nêu **cả hai** cờ mới.
 #[test]
 fn co_moi_va_thieu_gia_tri_loc_van_exit_2() {
-    let (c, _, e) = vis(&["test", "--bogus"]);
+    let (c, _, e) = vis(&["test", "--no-strict-caps", "--bogus"]);
     assert_eq!(c, 2);
     assert!(e.contains("dùng: vis test"), "stderr: {e}");
     assert!(
@@ -265,15 +332,15 @@ fn co_moi_va_thieu_gia_tri_loc_van_exit_2() {
         "stderr: {e}"
     );
 
-    let (c, _, e) = vis(&["test", "--filter"]);
+    let (c, _, e) = vis(&["test", "--no-strict-caps", "--filter"]);
     assert_eq!(c, 2, "thiếu giá trị --filter: {e}");
     assert!(e.contains("--filter"), "stderr: {e}");
 
-    let (c, _, e) = vis(&["test", "--filter", "--fail-fast"]);
+    let (c, _, e) = vis(&["test", "--no-strict-caps", "--filter", "--fail-fast"]);
     assert_eq!(c, 2, "--filter nuốt cờ: {e}");
     assert!(e.contains("--filter"), "stderr: {e}");
 
-    let (c, _, e) = vis(&["test", "--help"]);
+    let (c, _, e) = vis(&["test", "--no-strict-caps", "--help"]);
     assert_eq!(c, 2);
     assert!(
         e.contains("--filter") && e.contains("--fail-fast"),

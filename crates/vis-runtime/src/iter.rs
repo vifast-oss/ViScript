@@ -2,7 +2,10 @@
 //! **ST-310a (VD-285)** — bộ lặp `for` dùng chung interp/VM, tách khỏi `vis-core::value` vì
 //! cần hằng trần vòng lặp + trap runtime của `vis-interp`. Chuyển **nguyên văn** từ `value.rs`.
 
-use vis_core::value::Value;
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use vis_core::value::{Value, VisStream};
 
 /// Bộ lặp của `for` trên **mọi** kiểu lặp được (list/range/str/map) — dùng **chung** cho interp,
 /// VM (ST-20) và frame evaluator.
@@ -23,6 +26,8 @@ enum ForIterKind {
     },
     /// list/map/str — đã vật chất hoá (ngữ nghĩa các kiểu này không đổi).
     Items(std::vec::IntoIter<Value>),
+    /// **ST-412e**: stream lười — kéo từng phần tử qua `stream_next_rc` (cần host).
+    Stream(Rc<RefCell<VisStream>>),
 }
 
 impl Iterator for ForIter {
@@ -53,6 +58,18 @@ impl Iterator for ForIter {
                 Some(Value::Int(v))
             }
             ForIterKind::Items(xs) => xs.next(),
+            // Stream cần host để gọi map/filter — dùng `stream_rc()` + `stream_next_rc()`.
+            ForIterKind::Stream(_) => None,
+        }
+    }
+}
+
+impl ForIter {
+    /// **ST-412e**: lấy Rc stream để kéo lười qua `stream_next_rc` (cần host).
+    pub fn stream_rc(&self) -> Option<Rc<RefCell<VisStream>>> {
+        match &self.kind {
+            ForIterKind::Stream(s) => Some(Rc::clone(s)),
+            _ => None,
         }
     }
 }
@@ -65,7 +82,9 @@ impl Iterator for ForIter {
 /// trap trước mọi thân vòng và trước `E_LOOP` đầu tiên.
 pub fn iter_items(it: Value, span: vis_syntax::Span) -> vis_core::trap::R<ForIter> {
     let kind = match it {
-        Value::List(xs) => ForIterKind::Items(std::rc::Rc::unwrap_or_clone(xs).into_iter()),
+        Value::List(xs) | Value::Set(xs) => {
+            ForIterKind::Items(std::rc::Rc::unwrap_or_clone(xs).into_iter())
+        }
         Value::Range(a, b, incl) => {
             let n: i128 = if incl {
                 if a > b {
@@ -110,6 +129,10 @@ pub fn iter_items(it: Value, span: vis_syntax::Span) -> vis_core::trap::R<ForIte
                     .collect::<Vec<_>>()
                     .into_iter(),
             )
+        }
+        Value::Stream(s) => {
+            // **ST-412e**: O(1) — không vật chất hoá; kéo lười qua stream_next_rc ở 3 điểm for.
+            ForIterKind::Stream(s)
         }
         other => {
             return Err(vis_core::trap::Abort::Trap(vis_core::trap::Trap::new(

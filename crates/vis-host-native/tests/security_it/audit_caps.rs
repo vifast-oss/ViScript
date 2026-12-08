@@ -168,11 +168,17 @@ fn mac_dinh_khong_co_audit_caps_im_lang() {
     ghi(&d.join("in.txt"), "xin chào\n");
     let src = "use std.fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
     ghi(&d.join("f.vis"), src);
+    // **ST-409e (`ADR-014` #33)**: mặc định v2.0 **siết** ⇒ `VS0604`, và **không** in audit.
     let (r1, r2) = ca(&d, &[]);
-    assert_eq!(r1.0, 0, "stderr: {}", r1.2);
-    assert_eq!(r1.1, "xin chào\n\n", "stdout: {}", r1.1);
+    assert_eq!(r1.0, 2, "mặc định phải siết: {}", r1.2);
+    assert!(r1.2.contains("VS0604"), "stderr: {}", r1.2);
     assert!(!r1.2.contains("[audit-caps]"), "stderr: {}", r1.2);
     assert!(!r2.2.contains("[audit-caps]"), "stderr: {}", r2.2);
+    // Đường thoát hiểm chạy được và **không** audit (audit chỉ bật bằng `--audit-caps`).
+    let (r3, _) = ca(&d, &["--no-strict-caps"]);
+    assert_eq!(r3.0, 0, "stderr: {}", r3.2);
+    assert_eq!(r3.1, "xin chào\n\n", "stdout: {}", r3.1);
+    assert!(!r3.2.contains("[audit-caps]"), "stderr: {}", r3.2);
 }
 
 #[test]

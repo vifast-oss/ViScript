@@ -293,35 +293,59 @@ impl<'a> Lowerer<'a> {
     /// **VD-258** — trait `Show`/`Error` dựng sẵn, có ở **mọi** tệp (kể cả đơn vị đa tệp đã
     /// dựng bảng kiểu ở tệp trước). Chỉ thêm một lần cho mỗi `Lowerer`.
     pub(crate) fn declare_builtin_traits(&mut self) {
-        if self.traits.iter().any(|t| t.name == "Show") {
-            return;
+        let error_id = self
+            .rec_names
+            .iter()
+            .find(|(n, _)| n == "Error")
+            .map(|(_, id)| *id)
+            .unwrap_or(RecId(0));
+        let span_id = self
+            .rec_names
+            .iter()
+            .find(|(n, _)| n == "Span")
+            .map(|(_, id)| *id)
+            .unwrap_or(RecId(2));
+        if !self.traits.iter().any(|t| t.name == "Show") {
+            self.traits.push(TraitSig {
+                name: "Show".into(),
+                supertraits: Vec::new(),
+                methods: vec![("show".into(), 1, Type::Str, vec![Type::Error])],
+            });
         }
-        // --- trait `Show`: `fn show(self) -> str` ---
-        self.traits.push(TraitSig {
-            name: "Show".into(),
-            supertraits: Vec::new(),
-            methods: vec![("show".into(), 1, Type::Str, vec![Type::Error])],
-        });
-        // --- trait `Error`: siêu trait `Show`, 3 phương thức mặc định-less (VD-222 điểm 1; (ii)) ---
-        self.traits.push(TraitSig {
-            name: "Error".into(),
-            supertraits: vec!["Show".into()],
-            methods: vec![
-                ("message".into(), 1, Type::Str, vec![Type::Error]),
-                (
-                    "source".into(),
-                    1,
-                    Type::Opt(Box::new(Type::Record(RecId(0)))),
-                    vec![Type::Error],
-                ),
-                (
-                    "span".into(),
-                    1,
-                    Type::Opt(Box::new(Type::Str)),
-                    vec![Type::Error],
-                ),
-            ],
-        });
+        if !self.traits.iter().any(|t| t.name == "Error") {
+            self.traits.push(TraitSig {
+                name: "Error".into(),
+                supertraits: vec!["Show".into()],
+                methods: vec![
+                    ("message".into(), 1, Type::Str, vec![Type::Error]),
+                    (
+                        "source".into(),
+                        1,
+                        Type::Opt(Box::new(Type::Record(error_id))),
+                        vec![Type::Error],
+                    ),
+                    (
+                        "span".into(),
+                        1,
+                        Type::Opt(Box::new(Type::Record(span_id))),
+                        vec![Type::Error],
+                    ),
+                ],
+            });
+        } else {
+            // ST-410d: cập nhật id khi Error/Span đã được dựng (trường hợp .vish/prelude).
+            for t in &mut self.traits {
+                if t.name == "Error" {
+                    for (name, _, ty, _) in &mut t.methods {
+                        if name == "source" {
+                            *ty = Type::Opt(Box::new(Type::Record(error_id)));
+                        } else if name == "span" {
+                            *ty = Type::Opt(Box::new(Type::Record(span_id)));
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// **VD-222 (điểm 1–4; uỷ quyền A0-proxy)** — dựng sẵn kiểu dựng trước item người dùng:
@@ -338,7 +362,7 @@ impl<'a> Lowerer<'a> {
             // Error/RowSet ⇒ id ổn định. Tệp này phải **dựng lại bảng tên** của chính nó (mỗi tệp
             // một `Lowerer`), nếu không tên dựng sẵn chỉ tra được trong tệp đầu.
             const BUILTIN_ENUMS: [&str; 2] = ["Json", "SqlValue"];
-            const BUILTIN_RECS: [&str; 2] = ["Error", "RowSet"];
+            const BUILTIN_RECS: [&str; 3] = ["Error", "RowSet", "Span"];
             for (i, e) in self.tbl.enums().iter().enumerate() {
                 if !BUILTIN_ENUMS.contains(&e.name.as_str()) {
                     continue;
@@ -359,6 +383,8 @@ impl<'a> Lowerer<'a> {
                     }
                 }
             }
+            // ST-410d: đồng bộ lại id Error/Span cho trait Error trên đường đa-tệp.
+            self.declare_builtin_traits();
             return;
         }
         let span0 = Span::new(0, 0);
@@ -435,8 +461,10 @@ impl<'a> Lowerer<'a> {
         {
             self.variant_index.push(((*n).to_string(), json_id, i));
         }
-        // --- bản ghi `Error` (VD-222 điểm 2–3): `source: Error?` đệ quy; `span: str?` ---
+        // --- bản ghi `Error` (VD-222/410b): `source: Error?` đệ quy; `span: Span?` ---
+        // ST-410d: trên .vish có thể có prelude record trước, nên Span không cố định = 2.
         let error_id = RecId(self.tbl.recs().len() as u32);
+        let span_id = RecId(error_id.0 + 2);
         self.tbl.push_rec(RecDef {
             name: Some("Error".into()),
             fields: vec![
@@ -454,7 +482,7 @@ impl<'a> Lowerer<'a> {
                 },
                 FieldDef {
                     name: "span".into(),
-                    ty: Type::Opt(Box::new(Type::Str)),
+                    ty: Type::Opt(Box::new(Type::Record(span_id))),
                     span: span0,
                     has_default: false,
                 },
@@ -552,6 +580,49 @@ impl<'a> Lowerer<'a> {
             anonymous: false,
         });
         self.rec_names.push(("RowSet".into(), rowset_id));
+        // --- bản ghi `Span` (ST-410b, ADR-014 Pha 2A): SAU RowSet => RecId(error_id+2) ổn định ---
+        let span_rec_id = RecId(self.tbl.recs().len() as u32);
+        debug_assert_eq!(span_rec_id, span_id, "Span phải ngay sau RowSet");
+        self.tbl.push_rec(RecDef {
+            name: Some("Span".into()),
+            fields: vec![
+                FieldDef {
+                    name: "file".into(),
+                    ty: Type::Str,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "line".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "col".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "end_line".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "end_col".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+            ],
+            span: span0,
+            anonymous: false,
+        });
+        self.rec_names.push(("Span".into(), span_rec_id));
+        // ST-410d: trait Error đã được dựng trước khi biết id thật (trường hợp .vish).
+        self.declare_builtin_traits();
     }
 
     /// Khai một tên trong khung hiện tại; khai lại **cùng khung** ⇒ `VS0302` (VD-44 #2).
@@ -587,6 +658,7 @@ impl<'a> Lowerer<'a> {
                     // **VD-241 (Gate 1)**: enum/record dựng sẵn của module `std.sqlite`.
                     | "SqlValue"
                     | "RowSet"
+                    | "Span"
             )
             && self
                 .symbols
@@ -597,7 +669,7 @@ impl<'a> Lowerer<'a> {
             self.diag(
                 &NAME_CODES[1],
                 format!(
-                    "`{name}` là tên dự trữ của chuẩn dựng sẵn (`Option`/`Result`/`Json`/`Error`) — không được khai lại ở phạm vi toàn cục"
+                    "`{name}` là tên dự trữ của chuẩn dựng sẵn (`Option`/`Result`/`Json`/`Error`/`Span`) — không được khai lại ở phạm vi toàn cục"
                 ),
                 span,
             );
@@ -614,12 +686,17 @@ impl<'a> Lowerer<'a> {
                 span,
             );
         }
-        if kind != SymKind::PatBind {
+        if kind != SymKind::PatBind && !self.suppress_dup {
             if let Some(prev) = self.symbols.in_frame(frame, name) {
-                let (pl, pc) = self.pos(prev.span);
-                let msg =
-                    format!("khai báo trùng `{name}` trong cùng phạm vi (đã khai ở {pl}:{pc})");
-                self.diag(&NAME_CODES[1], msg, span);
+                // ST-412c: cho phép nhiều impl khác type cùng tên method.
+                let allow_impl_dup =
+                    kind == SymKind::Item && prev.kind == SymKind::Item && self.cur_impl.is_some();
+                if !allow_impl_dup {
+                    let (pl, pc) = self.pos(prev.span);
+                    let msg =
+                        format!("khai báo trùng `{name}` trong cùng phạm vi (đã khai ở {pl}:{pc})");
+                    self.diag(&NAME_CODES[1], msg, span);
+                }
             }
         }
         let id = self.symbols.push_sym(HSym {
@@ -696,7 +773,7 @@ impl<'a> Lowerer<'a> {
     /// làm **tiền tố ctor** (`Json.Arr(…)`, `SqlValue.Integer(…)`) dưới `NamePolicy::Strict` —
     /// `maybe_enum_lit` sẽ phân giải tiếp. Tên **trần** vẫn đi đường cũ.
     pub(crate) fn la_ten_kieu_dung_san(&self, name: &str) -> bool {
-        if !matches!(name, "Json" | "SqlValue" | "Error" | "RowSet") {
+        if !matches!(name, "Json" | "SqlValue" | "Error" | "RowSet" | "Span") {
             return false;
         }
         self.enum_names.iter().any(|(n, _)| n == name)
@@ -734,16 +811,34 @@ impl<'a> Lowerer<'a> {
                 // nó là **tiền tố** của lời gọi `fs.exists(…)` nên phải **im lặng** cả dưới Strict.
                 // Trước ST-130, tệp vừa `use pkg.*` (⇒ Strict) vừa `use std.fs` bị `VS0301` ở `fs`,
                 // tức chương trình dùng gói **không thể** chạm fs/net ⇒ không kiểm được VD-124.
-                let la_module_std = self.opts.std_mods.iter().any(|m| m == name);
+                // **ST-409e (`ADR-014` #143)**: chế độ **lệnh** (`.vish`) tự phân giải module
+                // `std.*` (`time.now()`, `fs.exists(…)`) nên không áp luật `use std.<m>` ở đây —
+                // nếu không, mọi dòng ViShell hợp lệ sẽ bị `VS0301` oan dưới `Strict`.
+                let la_module_std = self.opts.std_mods.iter().any(|m| m == name)
+                    || (self.opts.che_do_lenh && vis_hir::stdlib::module_ho_tro(name));
+                // **ST-409e (`ADR-014` #143)**: chế độ **lệnh** (`.vish`) coi tên trần ở **vị trí
+                // câu lệnh** là *chương trình ngoài* (chạy lúc runtime, `VS0501` nếu không có) —
+                // không báo `VS0301` ở tầng hạ. Biến chưa khai vẫn bị `tyck` (VD-260) bắt.
                 if self.opts.names == NamePolicy::Strict
                     && !self.suppress_name_diag
                     && !la_module_std
+                    && !self.opts.che_do_lenh
                 {
                     // ST-25: nếu tên **có** ở module khác thì nêu tên module và lý do bị chặn.
+                    // **ST-409e (`ADR-014` #143)**: tên trùng module `std` (`fs`, `net`, …) nhưng tệp
+                    // chưa `use std.<name>` ⇒ nêu đúng nguyên nhân "module chưa được `use`" (một
+                    // chẩn đoán duy nhất; nhánh `Field` không báo lại khi đang `Strict`).
                     let msg = match self.module_cua_ten(name) {
                         Some(m) => format!(
                             "không thấy tên `{name}`: module `{m}` chưa được `use` hoặc mục không `pub`"
                         ),
+                        None
+                            if self.opts.kiem_tra_use_std
+                                && !self.opts.che_do_lenh
+                                && vis_hir::stdlib::module_ho_tro(name) =>
+                        {
+                            format!("không thấy tên `{name}`: module `std.{name}` chưa được `use`")
+                        }
                         None => format!("tên không tồn tại: `{name}`"),
                     };
                     self.diag(&NAME_CODES[0], msg, span);

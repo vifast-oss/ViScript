@@ -31,13 +31,13 @@
     "keywords": {
       "patterns": [
         { "name": "keyword.control.viscript", "match": "\\b(if|else|elif|for|while|match|return|break|continue|in|await|async|spawn|panic|assert)\\b" },
-        { "name": "keyword.other.viscript", "match": "\\b(fn|cmd|test|let|var|type|record|enum|trait|impl|use|pub|extern|with|where|as|derives)\\b" },
+        { "name": "keyword.other.viscript", "match": "\\b(fn|cmd|test|let|var|type|record|enum|trait|impl|use|pub|extern|with|where|as|derives|dyn)\\b" },
         { "name": "constant.language.viscript", "match": "\\b(true|false|none|None|Some|Ok|Err)\\b" }
       ]
     },
     "types": {
       "patterns": [
-        { "name": "storage.type.viscript", "match": "\\b(int|float|bool|str|list|map|tuple|cap|Result|Option|Json)\\b" }
+        { "name": "storage.type.viscript", "match": "\\b(int|float|bool|str|list|map|tuple|cap|Result|Option|Json|set|stream|bytes|Error|Span|Chan|Task)\\b" }
       ]
     },
     "functions": {

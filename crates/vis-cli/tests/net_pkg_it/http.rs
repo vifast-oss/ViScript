@@ -39,7 +39,7 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 
 fn chay(p: &Path, vm: bool, no_cache: bool, explain: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
         if no_cache {
@@ -336,7 +336,7 @@ fn http_sai_kieu() {
     );
     for flags in [&[][..], &["--vm"][..], &["--vm", "--no-cache"][..]] {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
-        cmd.arg("run").args(flags);
+        cmd.arg("run").arg("--no-strict-caps").args(flags);
         let o3 = cmd.arg(&p2).output().expect("vis run");
         let err3 = String::from_utf8_lossy(&o3.stderr).to_string();
         // Lỗi tĩnh (có mã VS0301) ⇒ **exit 2** (VD-216), không còn trap VS0501/exit 101.

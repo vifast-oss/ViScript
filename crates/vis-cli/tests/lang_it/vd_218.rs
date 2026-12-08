@@ -26,7 +26,7 @@ fn chay(tag: &str, src: &str, args: &[&str]) -> (i32, String, String) {
     )
     .expect("ghi tệp tạm");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run").arg("--no-cache");
+    c.arg("run").arg("--no-strict-caps").arg("--no-cache");
     c.args(args);
     c.arg(&p);
     let o = c.output().expect("chạy vis run");
@@ -49,7 +49,7 @@ fn builtin_len_as_value_khong_lo_prefix() {
     std::fs::write(&p, "# SPDX-License-Identifier: MIT OR Apache-2.0\nfn h(f: fn(int, int) -> int) -> int:\n    f(1, 2)\nfn main():\n    print(h(Some))\n").expect("ghi tệp tạm");
     let chay_mot = |args: &[&str]| {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-        c.arg("run").arg("--no-cache");
+        c.arg("run").arg("--no-strict-caps").arg("--no-cache");
         c.args(args);
         c.arg(&p);
         let o = c.output().expect("chạy vis run");

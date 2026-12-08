@@ -183,14 +183,31 @@ pub(crate) fn chay_than_worker(
         let env = it.env.borrow();
         for (sym, old) in &before {
             let Some(new) = env.get(sym) else { continue };
-            if !old.eq_value(new) {
+            if !same_top_val(old, new) {
                 ctx.mark_dirty(format!("s{sym}"));
             }
         }
     }
 
-    res.and_then(|v| {
+    let out = res.and_then(|v| {
         v.to_send()
             .map_err(|e| format!("kết quả task không Sendable (VS0508): {e}"))
-    })
+    });
+    vis_core::value::gc::collect();
+    out
+}
+
+/// ST-411a (Bẫy 2): Chan là handle chia sẻ; so sánh theo danh tính, không theo nội dung.
+fn same_top_val(a: &vis_core::value::Value, b: &vis_core::value::Value) -> bool {
+    use vis_core::value::Value;
+    match (a, b) {
+        (Value::Chan(x), Value::Chan(y)) => {
+            std::rc::Rc::ptr_eq(x, y) || {
+                let sx = x.borrow().shared.clone();
+                let sy = y.borrow().shared.clone();
+                matches!((sx, sy), (Some(a), Some(b)) if std::sync::Arc::ptr_eq(&a, &b))
+            }
+        }
+        _ => a.eq_value(b),
+    }
 }

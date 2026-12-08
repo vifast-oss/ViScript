@@ -51,7 +51,7 @@ fn chay(d: &std::path::Path, tag: &str, src: &str, env: &[(&str, &str)]) -> (i32
     .expect("ghi");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.env("PATH", path_voi_tc());
-    c.arg("run").arg(&p);
+    c.arg("run").arg("--no-strict-caps").arg(&p);
     for (k, v) in env {
         c.env(k, v);
     }
@@ -275,6 +275,7 @@ fn fixture_vish_trong_test_cmd_pipe() {
         let o = Command::new(env!("CARGO_BIN_EXE_vis"))
             .env("PATH", path_voi_tc())
             .arg("run")
+            .arg("--no-strict-caps")
             .arg(&p)
             .output()
             .expect("chạy fixture");
@@ -307,12 +308,13 @@ fn vm_co_host_chay_cung_interp() {
     let interp = Command::new(env!("CARGO_BIN_EXE_vis"))
         .env("PATH", path_voi_tc())
         .arg("run")
+        .arg("--no-strict-caps")
         .arg(&p)
         .output()
         .expect("chạy interp");
     let vm = Command::new(env!("CARGO_BIN_EXE_vis"))
         .env("PATH", path_voi_tc())
-        .args(["run", "--vm", "--no-cache"])
+        .args(["run", "--no-strict-caps", "--vm", "--no-cache"])
         .arg(&p)
         .output()
         .expect("chạy --vm");

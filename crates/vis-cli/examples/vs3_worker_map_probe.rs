@@ -31,7 +31,7 @@ fn list(n: usize) -> SendValue {
 fn map_str(n: usize) -> SendValue {
     SendValue::Map(
         (0..n)
-            .map(|i| (SendValue::Str(format!("k{i}")), SendValue::Int(i as i64)))
+            .map(|i| (SendValue::str(format!("k{i}")), SendValue::Int(i as i64)))
             .collect(),
     )
 }
@@ -50,7 +50,9 @@ fn map_bytes(v: &SendValue) -> (usize, usize) {
             kv.len(),
             kv.len() * std::mem::size_of::<(SendValue, SendValue)>(),
         ),
-        SendValue::List(xs) => (xs.len(), xs.len() * std::mem::size_of::<SendValue>()),
+        SendValue::List(xs) | SendValue::Set(xs) => {
+            (xs.len(), xs.len() * std::mem::size_of::<SendValue>())
+        }
         _ => (0, 0),
     }
 }

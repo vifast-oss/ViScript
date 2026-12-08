@@ -67,7 +67,19 @@ impl<'a> Lowerer<'a> {
             let Some(mn) = self.decl_name(m) else {
                 continue;
             };
+            let saved = self.suppress_dup;
+            // ST-412c: cho phép nhiều impl khác type cùng tên method,
+            // nhưng vẫn báo VS0302 khi trùng cùng type + cùng tên.
+            let same_type_dup = self
+                .impls
+                .iter()
+                .any(|(ty2, mn2, _)| mn2 == &mn && ty2 == &ty);
+            let diff_type_same_name =
+                !same_type_dup && self.impls.iter().any(|(_, mn2, _)| mn2 == &mn);
+            self.suppress_dup = diff_type_same_name;
             let sym = self.declare(&mn, SymKind::Item, m.span, None);
+            self.suppress_dup = saved;
+            // Đăng ký cả trường hợp trùng để dispatch còn báo "mơ hồ" (VD-270).
             self.dang_ky_impl(&ty, &mn, sym);
         }
     }

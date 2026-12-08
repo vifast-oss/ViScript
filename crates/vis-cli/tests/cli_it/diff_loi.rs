@@ -19,7 +19,7 @@ fn tam(tag: &str) -> PathBuf {
 
 fn chay(f: &Path, vm: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm").arg("--no-cache");
     }

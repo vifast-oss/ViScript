@@ -31,17 +31,21 @@ mod registry_http;
 /// **ST-128 (VD-125)**: resolver **tất định** trên registry nhiều phiên bản (chọn cao nhất thoả,
 /// quay lui khi xung đột; không giải được ⇒ `VS0704` kèm chuỗi ràng buộc).
 pub mod resolver;
+/// **ST-412a (ADR-013 Pha 3, #118)**: giao thức Checksum DB.
+mod sumdb;
 /// **ST-127 (VD-125)**: semver tối giản (`Version`/`VersionReq`) — resolver dùng ở ST-128, lock ghi
 /// `version_req` ở ST-129. Không crate mới.
 pub use vis_loader::semver;
 /// **VS3-5a**: base64 + tar ustar tối giản — cùng lát, tách tệp cho R1.
 mod tar_b64;
+/// **ST-409c (ADR-013 Pha 1)**: parser `vis.toml` thuần Rust (0 dep mới).
+pub mod vis_toml;
 
 // **ST-296b (VD-281/VD-282)**: metadata lock + băm/chuẩn hoá đã chuyển sang `vis-loader`;
 // re-export để các module con (`gc`, `registry_http`, `resolver`) và test giữ nguyên đường gọi.
 pub(crate) use vis_loader::lock_meta::{
-    bam, chuan_hoa, chuoi, doc_lock, kiem_path, la_hex64, lay, lay_chuoi, nang_cap_lock,
-    so_phien_ban, GoiKhoa, Khoa, TepKhoa, LOCK_PHIEN_BAN,
+    bam, chuan_hoa, chuoi, doc_lock, doc_lock_cho_migrate, kiem_path, la_hex64, lay, lay_chuoi,
+    nang_cap_lock, so_phien_ban, GoiKhoa, Khoa, TepKhoa, LOCK_PHIEN_BAN,
 };
 
 /// Chạy `vis pkg …`; lỗi ⇒ `vis pkg: …` + exit **2** (mẫu `vis cache`, không mã mới).

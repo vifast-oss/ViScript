@@ -100,19 +100,24 @@ impl super::pool::WorkerPool {
                     });
                 }
             }
-            PoolMode::Parallel { txs, .. } => {
-                let n = txs.len();
+            PoolMode::Parallel { steal, .. } => {
+                let n = self.workers.max(1);
                 let wait_board = self.wait_board.clone();
                 let outcome_board = self.outcome_board.clone();
-                // **ST-291 (P2b-1)**: gộp tối đa `BATCH_CHUNK` task/message, xoay vòng kênh
-                // để cân tải; N task cực nhỏ chỉ tốn ~N/BATCH_CHUNK lần gửi channel.
+                // **ST-411b (VD-479 / Bẫy 1)**: chunk động — n_jobs nhỏ => chunk_size=1 để rải đều.
+                let n_jobs = jobs.len();
+                let chunk_size = if n_jobs <= n * 8 {
+                    1
+                } else {
+                    (n_jobs.div_ceil(n * 4)).clamp(1, BATCH_CHUNK)
+                };
                 let mut chunks: Vec<Vec<BatchItem>> = (0..n).map(|_| Vec::new()).collect();
                 for (i, (payload, f)) in jobs.into_iter().enumerate() {
                     let id = TaskId(self.next);
                     self.next += 1;
                     let cancel = Arc::new(AtomicBool::new(cancelled));
                     let f: SharedFn = Box::new(f);
-                    let chunk = (i / BATCH_CHUNK) % n;
+                    let chunk = (i / chunk_size) % n;
                     chunks[chunk].push(BatchItem {
                         id,
                         cancel: Arc::clone(&cancel),
@@ -126,18 +131,16 @@ impl super::pool::WorkerPool {
                         cancel: CancelRef::Single(cancel),
                     });
                 }
-                for (ci, items) in chunks.into_iter().enumerate() {
+                for items in chunks.into_iter() {
                     if items.is_empty() {
                         continue;
                     }
-                    txs[ci]
-                        .send(Job {
-                            kind: JobKind::Batch(items),
-                            snapshot: self.root.clone(),
-                            wait_board: wait_board.clone(),
-                            outcome_board: outcome_board.clone(),
-                        })
-                        .map_err(|_| WorkerError::ChannelClosed)?;
+                    steal.push_global(Job {
+                        kind: JobKind::Batch(items),
+                        snapshot: self.root.clone(),
+                        wait_board: wait_board.clone(),
+                        outcome_board: outcome_board.clone(),
+                    });
                 }
             }
         }
@@ -193,8 +196,8 @@ impl super::pool::WorkerPool {
                     dispatched: false,
                 });
             }
-            PoolMode::Parallel { txs, .. } => {
-                let n = txs.len();
+            PoolMode::Parallel { steal, .. } => {
+                let n = self.workers.max(1);
                 let wait_board = self.wait_board.clone();
                 let outcome_board = self.outcome_board.clone();
                 let mut worker_items: Vec<Vec<FastItem>> = (0..n).map(|_| Vec::new()).collect();
@@ -202,11 +205,17 @@ impl super::pool::WorkerPool {
                     (0..n).map(|_| Vec::new()).collect();
                 let mut worker_cancel: Vec<Vec<AtomicBool>> = (0..n).map(|_| Vec::new()).collect();
                 let fast_base = self.fast_slot_of.len();
+                let n_jobs = jobs.len();
+                let chunk_size = if n_jobs <= n * 8 {
+                    1
+                } else {
+                    (n_jobs.div_ceil(n * 4)).clamp(1, BATCH_CHUNK)
+                };
                 let mut task_info: Vec<(TaskId, usize, usize)> = Vec::with_capacity(jobs.len());
                 for (ti, (payload, f)) in jobs.into_iter().enumerate() {
                     let id = TaskId(self.next);
                     self.next += 1;
-                    let worker = (ti / BATCH_CHUNK) % n;
+                    let worker = (ti / chunk_size) % n;
                     let local = worker_items[worker].len();
                     worker_items[worker].push(FastItem {
                         id,
@@ -240,18 +249,16 @@ impl super::pool::WorkerPool {
                     }
                     let slots = Arc::clone(&worker_slot_arcs[wi]);
                     let cancel = Arc::clone(&worker_cancel_arcs[wi]);
-                    txs[wi]
-                        .send(Job {
-                            kind: JobKind::FastBatch(FastJob {
-                                items,
-                                slots,
-                                cancel,
-                            }),
-                            snapshot: EnvMap::new(),
-                            wait_board: wait_board.clone(),
-                            outcome_board: outcome_board.clone(),
-                        })
-                        .map_err(|_| WorkerError::ChannelClosed)?;
+                    steal.push_global(Job {
+                        kind: JobKind::FastBatch(FastJob {
+                            items,
+                            slots,
+                            cancel,
+                        }),
+                        snapshot: EnvMap::new(),
+                        wait_board: wait_board.clone(),
+                        outcome_board: outcome_board.clone(),
+                    });
                 }
             }
         }
@@ -263,12 +270,12 @@ impl super::pool::WorkerPool {
 impl Drop for super::pool::WorkerPool {
     fn drop(&mut self) {
         if let Some(super::pool::PoolMode::Parallel {
-            txs,
+            steal,
             workers,
             board,
         }) = self.mode.take()
         {
-            drop(txs);
+            steal.close();
             drop(board);
             for h in workers {
                 let _ = h.join();

@@ -138,21 +138,45 @@ fn plugin_mau() -> Option<&'static Path> {
                         return None;
                     }
                 };
+                // VD-489 D4: biên dịch ra tệp tạm duy nhất rồi rename để tránh race trên Windows.
+                let tid = format!("{:?}", std::thread::current().id());
+                let tid: String = tid.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+                let tmp =
+                    out.with_file_name(format!("mau.{}.{}.tmp.wasm", std::process::id(), tid));
                 let st = match Command::new(rustc)
                     .args(["--target", "wasm32-wasip1", "-O", "--edition", "2021"])
                     .arg(&src)
                     .arg("-o")
-                    .arg(&out)
+                    .arg(&tmp)
                     .current_dir(&goc)
                     .status()
                 {
                     Ok(st) => st,
                     Err(e) => {
+                        let _ = std::fs::remove_file(&tmp);
                         thieu_moi_truong(&format!("không chạy được rustc: {e}"));
                         return None;
                     }
                 };
-                if !st.success() || !out.is_file() {
+                if !st.success() {
+                    let _ = std::fs::remove_file(&tmp);
+                    thieu_moi_truong(
+                        "rustc không dựng được wasm32-wasip1 cho plugin mẫu \
+                         (cài `rustup target add wasm32-wasip1`)",
+                    );
+                    return None;
+                }
+                if let Err(_e) = std::fs::rename(&tmp, &out) {
+                    // Binary test khác có thể vừa ghi xong: dùng bản đã có.
+                    let _ = std::fs::remove_file(&tmp);
+                    if !out.is_file() {
+                        thieu_moi_truong(
+                            "không thể đặt mau.wasm vào đích và không có bản hợp lệ sẵn có",
+                        );
+                        return None;
+                    }
+                }
+                if !out.is_file() {
                     thieu_moi_truong(
                         "rustc không dựng được wasm32-wasip1 cho plugin mẫu \
                          (cài `rustup target add wasm32-wasip1`)",
@@ -401,7 +425,8 @@ fn tu_choi_abi_lech_va_plugin_la() {
     let d = thu_muc_tam("abi");
     let goc = std::fs::read(plugin_mau().expect("plugin mẫu")).expect("đọc wasm");
 
-    // Đổi marker `vis_plugin_abi_v1` → `v2` (cùng độ dài, section không hỏng).
+    // Đổi marker `vis_plugin_abi_v1` → `v3` (cùng độ dài, section không hỏng).
+    // ST-412b: v2 là ABI được hỗ trợ; v3/v99 phải bị từ chối và nêu VIS_PLUGIN_ABI_V2.
     let mut sai = goc.clone();
     let marker = b"vis_plugin_abi_v1";
     let pos = sai
@@ -410,13 +435,16 @@ fn tu_choi_abi_lech_va_plugin_la() {
         .expect("wasm mẫu có marker");
     let cuoi = pos + marker.len() - 1;
     assert_eq!(sai[cuoi], b'1');
-    sai[cuoi] = b'2';
-    let p_sai = d.join("abi2.wasm");
+    sai[cuoi] = b'3';
+    let p_sai = d.join("abi3.wasm");
     std::fs::write(&p_sai, &sai).expect("ghi wasm lệch ABI");
     let e = PluginWasi::nap(&p_sai, Vec::new(), ChinhSach::moi())
         .expect_err("ABI lệch phải bị từ chối");
     assert_eq!(e.code, "VS0501", "{e}");
-    assert!(e.message.contains("ABI") && e.message.contains('2'), "{e}");
+    assert!(
+        e.message.contains("ABI") && e.message.contains("VIS_PLUGIN_ABI_V2"),
+        "{e}"
+    );
 
     // Tệp không phải wasm.
     let p_la = d.join("la.bin");

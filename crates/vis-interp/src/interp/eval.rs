@@ -92,6 +92,8 @@ impl<'a> Interp<'a> {
                         return self.gia_tri_const(*id, *span);
                     }
                     if let Some(f) = self.fns.get(id) {
+                        let env = self.env_module.clone();
+                        vis_core::value::gc::track_env(&env);
                         return Ok(Value::Fn(Rc::new(Closure {
                             name: f.name.clone(),
                             params: f.params.iter().map(|p| p.sym).collect(),
@@ -100,7 +102,7 @@ impl<'a> Interp<'a> {
                             // **ST-319e (#210)**: giá trị hàm tên mang **env module**, không phải
                             // env caller — `let h = tang` trong closure rồi `h()` vẫn đọc/ghi
                             // global cấp tệp.
-                            env: self.env_module.clone(),
+                            env,
                             ret_depth: opt_depth_ty(&f.ret),
                             frame_body: std::cell::OnceCell::new(),
                         })));
@@ -230,14 +232,11 @@ impl<'a> Interp<'a> {
                 Ok(Value::list(vs))
             }
             HExpr::Set { items, .. } => {
-                let mut vs: Vec<Value> = Vec::new();
+                let mut vs = Vec::with_capacity(items.len());
                 for it in items {
-                    let v = self.eval(it)?;
-                    if !vs.iter().any(|x| x.eq_value(&v)) {
-                        vs.push(v);
-                    }
+                    vs.push(self.eval(it)?);
                 }
-                Ok(Value::list(vs))
+                Ok(Value::set(vs))
             }
             HExpr::Map { entries, .. } => {
                 // **ST-239 (VD-242 §3.4, ca 170)**: runtime last-wins — mỗi khoá một entry,
@@ -420,19 +419,23 @@ impl<'a> Interp<'a> {
             } => self.eval_match(subject, arms, *span),
             HExpr::Lambda {
                 params, body, ret, ..
-            } => Ok(Value::Fn(Rc::new(Closure {
-                name: String::new(),
-                params: params.iter().map(|p| p.sym).collect(),
-                param_depths: params.iter().map(|p| opt_depth_ty(&p.ty)).collect(),
-                body: body.clone(),
-                ret_depth: opt_depth_ty(ret),
-                // ST-15b (mục 2): **chụp snapshot** môi trường tại điểm tạo closure — interp dùng
-                // một env phẳng và khôi phục tham số khi hàm trả về, nên nếu giữ `Rc` chung thì
-                // closure thoát khỏi hàm sẽ mất biến đã bắt. Chọn snapshot (ghi JOURNAL): biến
-                // `var` cập nhật **sau** khi tạo closure thì closure vẫn thấy giá trị lúc tạo.
-                env: Rc::new(std::cell::RefCell::new(self.env.borrow().clone())),
-                frame_body: std::cell::OnceCell::new(),
-            }))),
+            } => {
+                let env = Rc::new(std::cell::RefCell::new(self.env.borrow().clone()));
+                vis_core::value::gc::track_env(&env);
+                Ok(Value::Fn(Rc::new(Closure {
+                    name: String::new(),
+                    params: params.iter().map(|p| p.sym).collect(),
+                    param_depths: params.iter().map(|p| opt_depth_ty(&p.ty)).collect(),
+                    body: body.clone(),
+                    ret_depth: opt_depth_ty(ret),
+                    // ST-15b (mục 2): **chụp snapshot** môi trường tại điểm tạo closure — interp dùng
+                    // một env phẳng và khôi phục tham số khi hàm trả về, nên nếu giữ `Rc` chung thì
+                    // closure thoát khỏi hàm sẽ mất biến đã bắt. Chọn snapshot (ghi JOURNAL): biến
+                    // `var` cập nhật **sau** khi tạo closure thì closure vẫn thấy giá trị lúc tạo.
+                    env,
+                    frame_body: std::cell::OnceCell::new(),
+                })))
+            }
             HExpr::Tuple { items, .. } => {
                 // **VD-258**: `()` là `unit` duy nhất — empty tuple không được là `Value::list([])`
                 // (trước đây `()` in `[]`, khác `return` trần in `()`).

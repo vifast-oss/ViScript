@@ -139,7 +139,7 @@ fn ca166_set_dedup() {
     parity(
         "ca166",
         "fn main():\n    print(set{1, 2, 2, 3, 1})\n",
-        "[1, 2, 3]\n",
+        "set{1, 2, 3}\n",
     );
 }
 

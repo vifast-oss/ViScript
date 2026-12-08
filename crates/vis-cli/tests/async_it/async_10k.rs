@@ -38,7 +38,7 @@ fn chuong_trinh() -> String {
 
 fn chay(p: &Path, vm: bool) -> (i32, String, String, u128) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
         c.arg("--no-cache");

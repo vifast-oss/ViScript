@@ -55,7 +55,11 @@ fn chay(args: &[&OsStr]) -> (i32, String, String) {
 }
 
 fn chay_run(p: &Path, vm: bool) -> (i32, String, String) {
-    let mut a: Vec<&OsStr> = vec![OsStr::new("run"), OsStr::new("--no-cache")];
+    let mut a: Vec<&OsStr> = vec![
+        OsStr::new("run"),
+        OsStr::new("--no-strict-caps"),
+        OsStr::new("--no-cache"),
+    ];
     if vm {
         a.push(OsStr::new("--vm"));
     }

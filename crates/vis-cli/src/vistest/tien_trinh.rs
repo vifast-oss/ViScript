@@ -58,6 +58,7 @@ pub(super) fn chay(
     ca: &Path,
     vm: bool,
     strict: bool,
+    caps: &[String],
     timeout_han: Option<u64>,
 ) -> (i32, String, String, bool) {
     let mut c = Command::new(std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vis")));
@@ -65,6 +66,14 @@ pub(super) fn chay(
     c.arg("run").arg("--tap");
     if strict {
         c.arg("--strict-caps");
+    } else {
+        c.arg("--no-strict-caps");
+    }
+    // **ST-409e (`ADR-014` #33)**: `vis test --cap <spec>` chuyển tiếp nguyên văn xuống `vis run`
+    // của tiến trình con (nhiều `--cap` cộng dồn) — nhờ vậy bộ test chạm OS khai quyền tường minh
+    // thay vì phải tắt cưỡng chế.
+    for spec in caps {
+        c.arg("--cap").arg(spec);
     }
     if vm {
         c.arg("--vm").arg("--no-cache");

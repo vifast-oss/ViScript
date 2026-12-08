@@ -28,7 +28,7 @@ fn chay(d: &Path, tag: &str, src: &str, vm: bool, mock: Option<&Path>) -> (i32, 
     )
     .expect("ghi");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
     }
@@ -52,6 +52,7 @@ fn chay_vis(d: &Path, tag: &str, src: &str) -> (i32, String, String) {
     .expect("ghi");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
+        .arg("--no-strict-caps")
         .arg(&p)
         .output()
         .expect("chạy");
@@ -77,7 +78,7 @@ fn fixture_pipeline_dai_to_json() {
     let mut outs = Vec::new();
     for vm in [false, true] {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-        c.arg("run");
+        c.arg("run").arg("--no-strict-caps");
         if vm {
             c.arg("--vm");
         }
@@ -103,6 +104,7 @@ fn fixture_to_json_pretty() {
     let f = fixture_dir().join("json-pretty.vish");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
+        .arg("--no-strict-caps")
         .arg(&f)
         .output()
         .expect("chạy");
@@ -179,6 +181,7 @@ fn fixture_sort_shell_khoa_str_desc() {
     let f = fixture_dir().join("sort-shell.vish");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
+        .arg("--no-strict-caps")
         .arg(&f)
         .output()
         .expect("chạy");

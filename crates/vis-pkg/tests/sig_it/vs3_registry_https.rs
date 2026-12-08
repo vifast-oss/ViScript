@@ -300,7 +300,14 @@ fn add_qua_https_roi_cai_dung() {
     let srv = Server::moi(CERT_LOCALHOST, KEY_LOCALHOST, fixture());
     let (code, out, err) = vis(
         &d,
-        &["pkg", "add", "util", "--registry", &srv.url()],
+        &[
+            "pkg",
+            "add",
+            "util",
+            "--registry",
+            &srv.url(),
+            "--allow-unsigned-local",
+        ],
         Some(&goc_kiem_thu()),
     );
     assert_eq!(code, 0, "stdout: {out}\nstderr: {err}");
@@ -358,7 +365,14 @@ fn https_sai_cert_loi_ro() {
     let srv = Server::moi(CERT_SAI_TEN, KEY_SAI_TEN, fixture());
     let (code, _out, err) = vis(
         &d,
-        &["pkg", "add", "util", "--registry", &srv.url()],
+        &[
+            "pkg",
+            "add",
+            "util",
+            "--registry",
+            &srv.url(),
+            "--allow-unsigned-local",
+        ],
         Some(&goc_kiem_thu()),
     );
     assert_eq!(code, 2, "stderr: {err}");
@@ -376,7 +390,18 @@ fn https_sai_cert_loi_ro() {
 fn https_khong_root_test_loi_ro() {
     let d = tmp_dir("khong-root");
     let srv = Server::moi(CERT_LOCALHOST, KEY_LOCALHOST, fixture());
-    let (code, _out, err) = vis(&d, &["pkg", "add", "util", "--registry", &srv.url()], None);
+    let (code, _out, err) = vis(
+        &d,
+        &[
+            "pkg",
+            "add",
+            "util",
+            "--registry",
+            &srv.url(),
+            "--allow-unsigned-local",
+        ],
+        None,
+    );
     assert_eq!(code, 2, "stderr: {err}");
     assert!(err.contains("TLS"), "phải nêu TLS: {err}");
     assert!(
@@ -396,7 +421,14 @@ fn https_sai_san_van_tu_choi() {
     let srv = Server::moi(CERT_SAI_TEN, KEY_SAI_TEN, fixture());
     let (code, _out, err) = vis(
         &d,
-        &["pkg", "add", "util", "--registry", &srv.url()],
+        &[
+            "pkg",
+            "add",
+            "util",
+            "--registry",
+            &srv.url(),
+            "--allow-unsigned-local",
+        ],
         Some(&cert),
     );
     assert_eq!(code, 2, "stderr: {err}");
@@ -415,7 +447,14 @@ fn https_duoc_nhan_loi_noi_ro() {
     let d = tmp_dir("dong");
     let (code, _out, err) = vis(
         &d,
-        &["pkg", "add", "util", "--registry", "https://127.0.0.1:1"],
+        &[
+            "pkg",
+            "add",
+            "util",
+            "--registry",
+            "https://127.0.0.1:1",
+            "--allow-unsigned-local",
+        ],
         None,
     );
     assert_eq!(code, 2, "stderr: {err}");

@@ -65,6 +65,7 @@ pub fn la_builtin(name: &str) -> bool {
             | "select_recv_timeout"
             | "select_send"
             | "select_send_timeout"
+            | "stream"
     )
 }
 

@@ -41,6 +41,45 @@ impl crate::builtin::Host for Interp<'_> {
             .unwrap_or_default()
     }
 
+    fn call_dyn_method(
+        &mut self,
+        recv: Value,
+        method: &str,
+        args: Vec<Value>,
+        span: Span,
+    ) -> R<Value> {
+        let tn = match &recv {
+            Value::Record(r) => r.name.clone(),
+            Value::Enum(e) => e.enum_name.to_string(),
+            Value::Int(_) => "int".into(),
+            Value::Float(_) => "float".into(),
+            Value::Bool(_) => "bool".into(),
+            Value::Str(_) => "str".into(),
+            Value::List(_) => "list".into(),
+            Value::Map(_) => "map".into(),
+            Value::Set(_) => "set".into(),
+            Value::Bytes(_) => "bytes".into(),
+            Value::Char(_) => "char".into(),
+            Value::Path(_) => "path".into(),
+            Value::Unit => "()".into(),
+            _ => "<unknown>".into(),
+        };
+        if let Some(sym) = self.mret.sym_theo_ten(&tn, method) {
+            let mut all = Vec::with_capacity(args.len() + 1);
+            all.push(recv);
+            all.extend(args);
+            return self.goi_than(sym, all, span);
+        }
+        if method == "show" && args.is_empty() {
+            return Ok(Value::Str(recv.show()));
+        }
+        Err(Abort::Trap(vis_core::trap::Trap::new(
+            crate::interp::RT,
+            format!("`{}` không có phương thức `{method}`", recv.show()),
+            span,
+        )))
+    }
+
     fn spawn_task(&mut self, than: u32, args: Vec<Value>, ten: String, span: Span) -> R<Value> {
         let t = self.sched.borrow_mut().spawn(than, args, ten, span);
         Ok(Value::Task(t))
@@ -116,5 +155,9 @@ impl crate::builtin::Host for Interp<'_> {
 
     fn worker_cancel(&mut self, id: u32) {
         crate::rt::exec::cancel_worker(&mut self.sched.borrow_mut(), id);
+    }
+
+    fn flush_pending_workers(&mut self) -> R<()> {
+        crate::rt::exec::flush_jobs(self)
     }
 }

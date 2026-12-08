@@ -47,9 +47,7 @@ fn chay_mot_lan(
     p: &Path,
     bai_test: Option<&(String, String)>,
     ten: &str,
-    vm: bool,
-    strict: bool,
-    timeout_han: Option<u64>,
+    cfg: &CauHinhChay<'_>,
 ) -> Kq {
     if let Some((_, src)) = bai_test {
         // Ghi bản sao tạm, chạy `vis run` (interp hoặc VM), TAP theo **tên test**.
@@ -64,17 +62,22 @@ fn chay_mot_lan(
         let mut c = Command::new(std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vis")));
         dat_path_tro_giup(&mut c);
         c.arg("run");
-        if strict {
+        if cfg.strict {
             c.arg("--strict-caps");
+        } else {
+            c.arg("--no-strict-caps");
         }
-        if vm {
+        for spec in cfg.caps {
+            c.arg("--cap").arg(spec);
+        }
+        if cfg.vm {
             c.arg("--vm").arg("--no-cache");
         }
         c.arg(&tep);
-        let (code, _out, stderr, qua_han) = chay_theo_han(&mut c, timeout_han);
+        let (code, _out, stderr, qua_han) = chay_theo_han(&mut c, cfg.timeout_han);
         let _ = std::fs::remove_dir_all(&d);
         if qua_han {
-            let ms = timeout_han.unwrap_or(0);
+            let ms = cfg.timeout_han.unwrap_or(0);
             let m = format!("quá hạn {ms} ms");
             return Kq::hong(format!("{ten}: {m}"), m);
         }
@@ -91,10 +94,10 @@ fn chay_mot_lan(
     let err = p.with_extension("err");
     let trap = p.with_extension("trap");
     let prefix = p.with_extension("out_prefix");
-    let (code, out, stderr, qua_han) = chay(p, vm, strict, timeout_han);
+    let (code, out, stderr, qua_han) = chay(p, cfg.vm, cfg.strict, cfg.caps, cfg.timeout_han);
     // **VD-270**: hạn thắng mọi kỳ vọng `.err`/`.out`; cùng câu với nhánh `test fn`.
     if qua_han {
-        let ms = timeout_han.unwrap_or(0);
+        let ms = cfg.timeout_han.unwrap_or(0);
         let m = format!("quá hạn {ms} ms");
         return Kq::hong(format!("{ten}: {m}"), m);
     }
@@ -191,6 +194,8 @@ pub(super) struct CauHinhChay<'a> {
     pub(super) goc: &'a Path,
     pub(super) vm: bool,
     pub(super) strict: bool,
+    /// **ST-409e (`ADR-014` #33)**: `--cap <spec>` cộng dồn chuyển tiếp xuống `vis run` con.
+    pub(super) caps: &'a [String],
     pub(super) timeout_han: Option<u64>,
     pub(super) repeat: usize,
     pub(super) jobs: usize,
@@ -217,15 +222,7 @@ pub(super) fn chay_tuan_tu(
             let ten = ten_don_vi(&ten_goc, k, cfg.repeat);
             // **VD-270** (`--slowest`): chỉ đo **lần chạy** của đơn vị, không tính lúc in.
             let bat = std::time::Instant::now();
-            let kq = chay_mot_lan(
-                don_vi,
-                p,
-                bai_test.as_ref(),
-                &ten_goc,
-                cfg.vm,
-                cfg.strict,
-                cfg.timeout_han,
-            );
+            let kq = chay_mot_lan(don_vi, p, bai_test.as_ref(), &ten_goc, cfg);
             let thoi_gian = bat.elapsed();
             if !kq.ok {
                 hong += 1;
@@ -276,15 +273,7 @@ pub(super) fn chay_song_song(
                 let ten = ten_don_vi(&ten_goc, k, cfg.repeat);
                 // **VD-270** (`--slowest`): thời gian tường của **đơn vị** (chỉ lúc chạy).
                 let bat = std::time::Instant::now();
-                let kq = chay_mot_lan(
-                    don_vi,
-                    p,
-                    bai_test.as_ref(),
-                    &ten_goc,
-                    cfg.vm,
-                    cfg.strict,
-                    cfg.timeout_han,
-                );
+                let kq = chay_mot_lan(don_vi, p, bai_test.as_ref(), &ten_goc, &cfg);
                 let thoi_gian = bat.elapsed();
                 if cfg.fail_fast && !kq.ok {
                     dung.store(true, Ordering::Release);

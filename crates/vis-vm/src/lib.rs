@@ -43,7 +43,9 @@ pub mod vm_frame;
 /// **VS3-3b/W5 (P3)** — VM non-frame **W=1** (shared globals, cùng đường `Vm::run`).
 #[doc(hidden)]
 pub fn run_workers_local_vm(m: &vis_bytecode::Module, text: &str, args: &[String]) -> RunOutput {
-    vm::Vm::new(m, text).run(args)
+    let out = vm::Vm::new(m, text).run(args);
+    let _ = vis_core::value::gc::collect();
+    out
 }
 
 /// **VS3-3b/W5 (P3)** — VM non-frame `Parallel(n)` CPU-only (test/opt-in).
@@ -57,7 +59,9 @@ pub fn run_workers_parallel_vm(
     args: &[String],
     workers: usize,
 ) -> RunOutput {
-    run_workers_parallel_vm_mode(m, text, args, workers, None, None)
+    let out = run_workers_parallel_vm_mode(m, text, args, workers, None, None);
+    let _ = vis_core::value::gc::collect();
+    out
 }
 
 /// Như [`run_workers_parallel_vm`] nhưng dùng `SharedBudget` atomic (caller giữ `Arc` để đọc

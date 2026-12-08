@@ -51,7 +51,7 @@ fn hex(b: &[u8]) -> String {
 
 /// Đổi lock định dạng 2 → định dạng **1** (bỏ `roots` + mọi `version_req`, `lock` = 1).
 fn ve_dinh_dang_cu(lock: &str) -> String {
-    let mut s = lock.replace("\"lock\":2", "\"lock\":1");
+    let mut s = lock.replace("\"lock\":3", "\"lock\":1");
     if let Some(i) = s.find("\"roots\":{") {
         let j = s[i..]
             .find("},")
@@ -189,7 +189,7 @@ fn migrate_lock_cu_va_idempotent() {
     assert_eq!(c, 0, "stderr: {e}");
     assert!(o.contains("đã nâng cấp"), "stdout: {o}");
     let moi = doc(&d.join("vis.lock"));
-    assert!(moi.contains("\"lock\":2"), "{moi}");
+    assert!(moi.contains("\"lock\":3"), "{moi}");
     assert!(moi.contains("\"version_req\":\"=1.0.0\""), "{moi}");
     assert!(moi.contains("\"version_req\":\"=0.1.0\""), "{moi}");
     assert!(moi.contains("\"entry\":\"src/main.vis\""), "{moi}");
@@ -205,7 +205,8 @@ fn migrate_lock_cu_va_idempotent() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 4 — `gc` **không** tự migrate/ghi lock (chỉ đọc) — lock cũ giữ nguyên byte.
+/// Ca 4 — `gc` **không** tự migrate/ghi lock: gặp lock **v1** thì từ chối và chỉ đường `pkg migrate`
+/// (`ADR-013` #115), **không** sửa một byte nào.
 #[test]
 fn gc_khong_sua_lock_cu() {
     let d = tmp_dir("gc-lock-cu");
@@ -218,8 +219,8 @@ fn gc_khong_sua_lock_cu() {
     let cu = ve_dinh_dang_cu(&doc(&d.join("vis.lock")));
     ghi(&d.join("vis.lock"), &cu);
     let (c, o, e) = vis(&d, &["pkg", "gc"]);
-    assert_eq!(c, 0, "stderr: {e}");
-    assert!(o.contains("đã xoá"), "stdout: {o}");
+    assert_eq!(c, 2, "lock v1 phải bị từ chối: {o} {e}");
+    assert!(e.contains("pkg migrate"), "phải chỉ đường: {e}");
     assert_eq!(doc(&d.join("vis.lock")), cu, "gc không được sửa lock cũ");
     let _ = std::fs::remove_dir_all(&d);
 }

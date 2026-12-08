@@ -466,7 +466,9 @@ fn chay_bang_bin(
     let goc = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../test/fixtures/vs3_tls/localhost.cert.der");
     let mut c = Command::new(bin);
-    c.arg("run");
+    // **ST-409e (`ADR-014` #33)**: harness tính năng chạy chương trình mẫu chạm `net` ⇒ dùng cờ
+    // thoát hiểm (không phải ca kiểm cưỡng chế quyền).
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm").arg("--no-cache");
     }

@@ -35,3 +35,28 @@ pub fn next_block() -> u16 {
     let block = issued.max(reserved) + 1;
     block * 100 + 1
 }
+
+/// Mã kế tiếp còn trống trong một khối đã có (`01xx`..`07xx`).
+///
+/// Trả `Some(block*100 + n)` với `n` là số nhỏ nhất chưa cấp trong khối, hoặc `None` nếu khối
+/// đã đầy (`block*100 + 99` đã cấp) hoặc `block == 0`.
+///
+/// **ST-409b (VD-475, ADR-014 Pha 1, #109a/#116)**: bổ sung để cấp mã mới trong khối hiện có
+/// mà không phải dò tay; `next_block()` vẫn dùng cho việc mở khối mới.
+pub fn next_code_in_block(block: u16) -> Option<u16> {
+    if block == 0 {
+        return None;
+    }
+    let start = block * 100 + 1;
+    let end = block * 100 + 99;
+    let mut used = [false; 100];
+    for c in all_codes() {
+        if c.id / 100 == block {
+            let idx = (c.id % 100) as usize;
+            if idx < used.len() {
+                used[idx] = true;
+            }
+        }
+    }
+    (start..=end).find(|&id| !used[(id % 100) as usize])
+}

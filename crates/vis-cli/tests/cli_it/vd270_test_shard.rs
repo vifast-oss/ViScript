@@ -60,20 +60,20 @@ fn shard_chia_roi_va_hop_du() {
     nam_ca(&d);
     let ds = d.to_str().unwrap();
 
-    let (c0, o0, e0) = vis(&["test", "--list", ds]);
+    let (c0, o0, e0) = vis(&["test", "--no-strict-caps", "--list", ds]);
     assert_eq!(c0, 0, "{o0} {e0}");
     let tat: Vec<String> = o0.lines().map(str::to_string).collect();
     assert_eq!(tat, ["mot", "hai", "ba", "bon", "nam"]);
 
-    let (c1, o1, e1) = vis(&["test", "--list", "--shard", "1/2", ds]);
+    let (c1, o1, e1) = vis(&["test", "--no-strict-caps", "--list", "--shard", "1/2", ds]);
     assert_eq!(c1, 0, "{o1} {e1}");
     assert_eq!(o1.lines().collect::<Vec<_>>(), ["mot", "ba", "nam"]);
 
-    let (c2, o2, e2) = vis(&["test", "--list", "--shard", "2/2", ds]);
+    let (c2, o2, e2) = vis(&["test", "--no-strict-caps", "--list", "--shard", "2/2", ds]);
     assert_eq!(c2, 0, "{o2} {e2}");
     assert_eq!(o2.lines().collect::<Vec<_>>(), ["hai", "bon"]);
 
-    let (c11, o11, _) = vis(&["test", "--list", "--shard", "1/1", ds]);
+    let (c11, o11, _) = vis(&["test", "--no-strict-caps", "--list", "--shard", "1/1", ds]);
     assert_eq!(c11, 0);
     assert_eq!(o11, o0, "--shard 1/1 phải giữ nguyên toàn bộ");
 
@@ -96,18 +96,18 @@ fn shard_bang_va_json() {
     nam_ca(&d);
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--list", "--shard=1/2", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--list", "--shard=1/2", ds]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(o.lines().collect::<Vec<_>>(), ["mot", "ba", "nam"]);
 
-    let (cj, oj, ej) = vis(&["test", "--json", "--shard", "1/2", ds]);
+    let (cj, oj, ej) = vis(&["test", "--no-strict-caps", "--json", "--shard", "1/2", ds]);
     assert_eq!(cj, 0, "{oj} {ej}");
     assert_eq!(
         oj,
         "{\"total\":3,\"ok\":3,\"failed\":0,\"cases\":[{\"name\":\"mot\",\"ok\":true,\"message\":\"\"},{\"name\":\"ba\",\"ok\":true,\"message\":\"\"},{\"name\":\"nam\",\"ok\":true,\"message\":\"\"}]}\n"
     );
 
-    let (c2, o2, _) = vis(&["test", "--json", "--shard", "2/2", ds]);
+    let (c2, o2, _) = vis(&["test", "--no-strict-caps", "--json", "--shard", "2/2", ds]);
     assert_eq!(c2, 0);
     assert!(
         o2.starts_with("{\"total\":2,\"ok\":2,\"failed\":0,"),
@@ -123,14 +123,22 @@ fn shard_sai_exit_2() {
     ghi(&d, "a.vis", "test fn mot():\n    assert true\n");
     let ds = d.to_str().unwrap();
     for v in ["0/2", "3/2", "1/0", "x/2", "1", "1/2/3", "", "/2", "1/"] {
-        let (c, o, e) = vis(&["test", "--shard", v, ds]);
+        let (c, o, e) = vis(&["test", "--no-strict-caps", "--shard", v, ds]);
         assert_eq!(c, 2, "`{v}` phải exit 2: {o} {e}");
         assert!(e.contains("--shard"), "`{v}`: stderr phải nêu --shard: {e}");
     }
-    let (c, o, e) = vis(&["test", "--shard", "1/2", "--shard", "2/2", ds]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--shard",
+        "1/2",
+        "--shard",
+        "2/2",
+        ds,
+    ]);
     assert_eq!(c, 2, "lặp cờ phải exit 2: {o} {e}");
     assert!(e.contains("lặp lại"), "{e}");
-    let (cm, om, em) = vis(&["test", "--shard"]);
+    let (cm, om, em) = vis(&["test", "--no-strict-caps", "--shard"]);
     assert_eq!(cm, 2, "{om} {em}");
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -143,11 +151,27 @@ fn shard_voi_filter_va_repeat() {
     let ds = d.to_str().unwrap();
 
     // Chỉ `mot` còn sau filter; shard 2/2 chọn chỉ số 1 ⇒ rỗng.
-    let (c, o, e) = vis(&["test", "--filter", "mot", "--shard", "2/2", ds]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "mot",
+        "--shard",
+        "2/2",
+        ds,
+    ]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(o, "TAP version 13\n1..0\n");
 
-    let (cr, or, er) = vis(&["test", "--shard", "1/2", "--repeat", "2", ds]);
+    let (cr, or, er) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--shard",
+        "1/2",
+        "--repeat",
+        "2",
+        ds,
+    ]);
     assert_eq!(cr, 0, "{or} {er}");
     assert!(or.contains("1..6"), "3 ca × 2 lần: {or}");
     for ten in [
@@ -206,7 +230,7 @@ fn shard_shuffle_tat_dinh() {
 /// (6) Help và usage gốc đều nêu `--shard`.
 #[test]
 fn shard_usage() {
-    let (c, o, e) = vis(&["test", "--help"]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--help"]);
     assert_eq!(c, 2, "{o} {e}");
     assert!(e.contains("--shard"), "usage test phải nêu --shard: {e}");
     let (cr, or, er) = vis(&[]);

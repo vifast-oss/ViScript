@@ -50,6 +50,7 @@ fn hai_duong(tag: &str, src: &str) -> (i32, String) {
     let chay = |args: &[&std::ffi::OsStr]| -> (i32, String, String) {
         let o = Command::new(env!("CARGO_BIN_EXE_vis"))
             .arg("run")
+            .arg("--no-strict-caps")
             .arg("--no-cache")
             .args(args)
             .arg(&p)
@@ -82,6 +83,7 @@ fn stderr_hai_duong(tag: &str, src: &str) -> String {
     let chay = |args: &[&std::ffi::OsStr]| -> String {
         let o = Command::new(env!("CARGO_BIN_EXE_vis"))
             .arg("run")
+            .arg("--no-strict-caps")
             .arg("--no-cache")
             .args(args)
             .arg(&p)

@@ -19,6 +19,18 @@ use std::path::{Path, PathBuf};
 
 /// Phiên bản ABI tĩnh hiện hành. Thay đổi cấu trúc `PluginValue`/`FuncDef` phải tăng số này.
 pub const VIS_PLUGIN_ABI_V1: u32 = 1;
+/// **ST-412b (ADR-014 Pha 3A)**: ABI v2 — thêm `PluginValue::Set` và `Error.span`.
+pub const VIS_PLUGIN_ABI_V2: u32 = 2;
+
+/// Vị trí nguồn (tuỳ chọn) gắn với lỗi plugin (ST-412b / ABI v2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PluginSpan {
+    pub file: String,
+    pub line: u32,
+    pub col: u32,
+    pub end_line: u32,
+    pub end_col: u32,
+}
 
 /// Lỗi plugin — tên phía Rust của `vis::Error`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +38,8 @@ pub struct Error {
     /// Mã chẩn đoán ViScript (`VS0604`, `VS0501`, …).
     pub code: &'static str,
     pub message: String,
+    /// Vị trí nguồn (ABI v2).
+    pub span: Option<PluginSpan>,
 }
 
 impl Error {
@@ -33,7 +47,13 @@ impl Error {
         Self {
             code,
             message: message.into(),
+            span: None,
         }
+    }
+
+    pub fn with_span(mut self, span: PluginSpan) -> Self {
+        self.span = Some(span);
+        self
     }
 
     pub fn cap_denied(kind: &str, path: &str) -> Self {
@@ -226,6 +246,8 @@ pub enum PluginValue {
     Str(String),
     Bytes(Vec<u8>),
     List(Vec<PluginValue>),
+    /// **ST-412b (ABI v2)**: tập hợp giá trị (không phẳng hoá về List).
+    Set(Vec<PluginValue>),
     Map(Vec<(PluginValue, PluginValue)>),
     Option(Option<Box<PluginValue>>),
     Result(std::result::Result<Box<PluginValue>, Box<Error>>),

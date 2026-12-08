@@ -65,6 +65,7 @@ fn ket_qua(o: std::process::Output) -> Kq {
 fn chay_tep(co: &[&str], tep: &Path) -> Kq {
     let o = Command::new(vis())
         .arg("run")
+        .arg("--no-strict-caps")
         .args(co)
         .arg(tep)
         .output()
@@ -77,6 +78,7 @@ fn chay_tep(co: &[&str], tep: &Path) -> Kq {
 fn chay_stdin(args: &[&str], src: &str) -> Kq {
     let mut con = Command::new(vis())
         .arg("run")
+        .arg("--no-strict-caps")
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -389,6 +391,7 @@ fn time_chi_co_hieu_luc_truoc_dau_gach() {
     // Cờ sau đường dẫn tệp, trước `--`.
     let o = Command::new(vis())
         .arg("run")
+        .arg("--no-strict-caps")
         .arg(&f)
         .arg("--time")
         .args(["--", "a", "b"])
@@ -403,6 +406,7 @@ fn time_chi_co_hieu_luc_truoc_dau_gach() {
     // `--time` sau `--` là đối số thường, **không** bật đo và **không** bị từ chối.
     let o = Command::new(vis())
         .arg("run")
+        .arg("--no-strict-caps")
         .arg(&f)
         .arg("--")
         .args(["--time", "--vm"])

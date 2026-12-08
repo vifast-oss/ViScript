@@ -12,7 +12,7 @@ use std::process::ExitCode;
 /// `--dump-deps`, `--dry`).
 pub(crate) fn usage_run() -> ExitCode {
     eprintln!(
-        "dùng: vis run [--tap] [--vm] [--workers <N>] [--stdin] [--time] [--max-budget <N>|--unlimited-budget] [--dump-bytecode] [--dump-deps] [--dry] [--sandbox] [--sandbox-check] [--strict-caps] [--no-strict-caps] [--audit-caps] [--grant tên=path] [--no-cache] [--sqlite-debug] <tệp.vis> [-- args…]\n  --stdin: đọc UTF-8 từ stdin, chạy như một tệp script ảo tên `-`; không nhận tệp, không đọc/ghi cache; thoát như đường tệp (0 sạch / 1 `Result::Err` / 2 lỗi dùng–kiểu / 101 trap); `--tap` báo `ok|not ok 1 - -`; `--dump-bytecode`/`--dump-deps`/`--dry` không đi với `--stdin`\n  --workers <N>: số worker evaluator cho tác vụ CPU (mặc định 1 = đường cũ; N >= 1; N>1 dùng WorkerPool, ngân sách phiên dùng chung)\n  --max-budget <N>: ngân sách thực thi ngữ nghĩa cho lần chạy (mặc định 40000000 đơn vị; vượt ⇒ `VS0510`, exit 101); `N` là số nguyên dương\n  --unlimited-budget: tắt giới hạn ngân sách ngữ nghĩa cho workload hợp lệ dài hơn (hàng rào fuel của VM vẫn giữ)\n  --time: in **một** dòng `# time: <ms> ms` (hoặc `# time: <us> us` khi < 1 ms) ra stderr; đo **đồng hồ tường** quanh **đúng lời gọi runtime** (không tính nạp/parse/tyck/codegen/cache/sandbox, không tính lúc in kết quả); chỉ in khi runtime **đã chạy** (lỗi trước khi chạy ⇒ không có dòng); với `--tap`, dòng này là chú thích TAP, in **sau** dòng `ok|not ok`\n  --strict-caps: mọi truy cập `std.fs`/`net` và tiến trình ngoài (`cap[Proc]`) phải nằm trong `cap` đã khai (mặc định: không siết, **trừ** khi chương trình dùng gói `use pkg.*` ⇒ siết — VD-124)\n  --no-strict-caps: thoát tường minh chế độ siết khi dùng gói; in **một** dòng cảnh báo ra stderr\n  --audit-caps: ghi nhận ra stderr các truy cập thiếu cap[Dir]/cap[Net]/cap[Proc] mà không chặn thực thi (mâu thuẫn --strict-caps)\n  --sqlite-debug: in thông điệp thô từ SQLite (có thể chứa SQL fragment/bound values; mặc định: chỉ mã lỗi)"
+        "dùng: vis run [--tap] [--vm] [--workers <N>] [--stdin] [--time] [--max-budget <N>|--unlimited-budget] [--dump-bytecode] [--dump-deps] [--dry] [--sandbox] [--sandbox-check] [--strict-caps] [--no-strict-caps] [--audit-caps] [--grant tên=path] [--no-cache] [--sqlite-debug] <tệp.vis> [-- args…]\n  --stdin: đọc UTF-8 từ stdin, chạy như một tệp script ảo tên `-`; không nhận tệp, không đọc/ghi cache; thoát như đường tệp (0 sạch / 1 `Result::Err` / 2 lỗi dùng–kiểu / 101 trap); `--tap` báo `ok|not ok 1 - -`; `--dump-bytecode`/`--dump-deps`/`--dry` không đi với `--stdin`\n  --workers <N>: số worker evaluator cho tác vụ CPU (mặc định 1 = đường cũ; N >= 1; N>1 dùng WorkerPool, ngân sách phiên dùng chung). Biến môi trường VIS_WORKERS=1|<N>|auto (ưu tiên --workers)\n  --max-budget <N>: ngân sách thực thi ngữ nghĩa cho lần chạy (mặc định 40000000 đơn vị; vượt ⇒ `VS0510`, exit 101); `N` là số nguyên dương\n  --unlimited-budget: tắt giới hạn ngân sách ngữ nghĩa cho workload hợp lệ dài hơn (hàng rào fuel của VM vẫn giữ)\n  --time: in **một** dòng `# time: <ms> ms` (hoặc `# time: <us> us` khi < 1 ms) ra stderr; đo **đồng hồ tường** quanh **đúng lời gọi runtime** (không tính nạp/parse/tyck/codegen/cache/sandbox, không tính lúc in kết quả); chỉ in khi runtime **đã chạy** (lỗi trước khi chạy ⇒ không có dòng); với `--tap`, dòng này là chú thích TAP, in **sau** dòng `ok|not ok`\n  --strict-caps: mọi truy cập `std.fs`/`net` và tiến trình ngoài (`cap[Proc]`) phải nằm trong `cap` đã khai (mặc định: không siết, **trừ** khi chương trình dùng gói `use pkg.*` ⇒ siết — VD-124)\n  --no-strict-caps: thoát tường minh chế độ siết khi dùng gói; in **một** dòng cảnh báo ra stderr\n  --audit-caps: ghi nhận ra stderr các truy cập thiếu cap[Dir]/cap[Net]/cap[Proc] mà không chặn thực thi (mâu thuẫn --strict-caps)\n  --sqlite-debug: in thông điệp thô từ SQLite (có thể chứa SQL fragment/bound values; mặc định: chỉ mã lỗi)"
     );
     ExitCode::from(2)
 }
@@ -153,9 +153,10 @@ pub(crate) fn in_sandbox_check(
 ) -> ExitCode {
     let (dong_landlock, ma) = probe_landlock();
     println!("{dong_landlock}");
+    // ST-409b (VD-475, ADR-014 #33): strict-caps mặc định toàn cục trên v2.0.
     println!(
         "cưỡng chế runtime: {}",
-        if caps.is_empty() && !strict_caps {
+        if no_strict_caps && !strict_caps {
             "tắt"
         } else {
             "bật"
@@ -190,16 +191,22 @@ pub(crate) fn run_dry(
     tep: &str,
     text: &str,
     mode: Mode,
-    strict_caps: bool,
+    // **ST-409e**: giữ tham số để API không đổi (`--strict-caps` = mặc định của `v2.0`, không còn
+    // tác dụng riêng); trạng thái in ra lấy từ `no_strict_caps`.
+    _strict_caps: bool,
     no_strict_caps: bool,
 ) -> ExitCode {
     let caps = quyen::ds_cap(text, mode);
     let _ = tep;
+    // **ST-409e (`ADR-014` #33)**: trên `track/v2.0` mặc định **đã siết** ⇒ `--dry` luôn in trạng
+    // thái cưỡng chế (nguồn sự thật là `no_strict_caps`), không phụ thuộc người dùng có truyền cờ
+    // `--strict-caps` hay không.
     if caps.is_empty() {
         eprintln!("(không khai báo quyền)");
-        if strict_caps || no_strict_caps {
-            eprintln!("strict-caps: {}", if strict_caps { "bật" } else { "tắt" });
-        }
+        eprintln!(
+            "strict-caps: {}",
+            if no_strict_caps { "tắt" } else { "bật" }
+        );
         return ExitCode::SUCCESS;
     }
     for c in &caps {
@@ -210,9 +217,10 @@ pub(crate) fn run_dry(
             eprintln!("{}: cap[{}] {}{quyen}", c.name, c.kind, c.path);
         }
     }
-    if strict_caps || no_strict_caps {
-        eprintln!("strict-caps: {}", if strict_caps { "bật" } else { "tắt" });
-    }
+    eprintln!(
+        "strict-caps: {}",
+        if no_strict_caps { "tắt" } else { "bật" }
+    );
     ExitCode::SUCCESS
 }
 

@@ -39,7 +39,7 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 
 fn chay(p: &Path, vm: bool, no_cache: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
         if no_cache {
@@ -153,7 +153,7 @@ fn server_mot_lan() {
     ] {
         let _ = std::fs::remove_file(&duong); // mỗi lượt phải thấy địa chỉ **mới**
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
-        cmd.arg("run");
+        cmd.arg("run").arg("--no-strict-caps");
         if vm {
             cmd.arg("--vm");
             if no_cache {
@@ -193,6 +193,7 @@ fn server_hai_tien_trinh() {
         let t0 = Instant::now();
         let con_a = Command::new(env!("CARGO_BIN_EXE_vis"))
             .arg("run")
+            .arg("--no-strict-caps")
             .arg(&a)
             .spawn()
             .expect("spawn server A");
@@ -248,7 +249,7 @@ fn server_hai_ket_noi_lien_tiep() {
         let duong = d.join(format!("addr-{vm}.txt"));
         let p = ghi(&d, &format!("hai-kn-{vm}"), &src(duong.to_str().unwrap()));
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
-        cmd.arg("run");
+        cmd.arg("run").arg("--no-strict-caps");
         if vm {
             cmd.arg("--vm").arg("--no-cache");
         }

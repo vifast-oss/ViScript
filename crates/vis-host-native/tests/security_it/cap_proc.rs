@@ -45,6 +45,21 @@ fn chay(d: &Path, args: &[&str]) -> (i32, Vec<u8>, String) {
 type Kq = (i32, Vec<u8>, String);
 
 /// Chạy interp + VM, trả `(interp, vm)`; helper so byte ở ca cho phép.
+/// **ST-409e**: thêm tham số cờ phụ (`--no-strict-caps`) cho các ca đo đường thoát hiểm.
+fn hai_duong_co(d: &Path, ten: &str, strict: bool, them: &[&str]) -> (Kq, Kq) {
+    let mut a = vec!["run"];
+    let mut b = vec!["run", "--vm", "--no-cache"];
+    if strict {
+        a.push("--strict-caps");
+        b.push("--strict-caps");
+    }
+    a.extend_from_slice(them);
+    b.extend_from_slice(them);
+    a.push(ten);
+    b.push(ten);
+    (chay(d, &a), chay(d, &b))
+}
+
 fn hai_duong(d: &Path, ten: &str, strict: bool) -> (Kq, Kq) {
     let mut a = vec!["run"];
     let mut b = vec!["run", "--vm", "--no-cache"];
@@ -98,7 +113,9 @@ fn strict_co_cap_proc_thi_chay_hai_duong() {
 fn khong_strict_khong_cap_van_chay() {
     let d = tam("c");
     ghi(&d, "c.vish", &format!("{} echo a\n", TC));
-    let (a, b) = hai_duong(&d, "c.vish", false);
+    // **ST-409e (`ADR-014` #33)**: trên `track/v2.0` mặc định **đã siết**; ca này đo đường
+    // **thoát hiểm** `--no-strict-caps` (không khai `cap[Proc]` vẫn chạy) nên truyền cờ.
+    let (a, b) = hai_duong_co(&d, "c.vish", false, &["--no-strict-caps"]);
     assert_eq!(a.0, 0, "interp stderr: {}", a.2);
     assert_eq!(b.0, 0, "vm stderr: {}", b.2);
     assert_eq!(a.1, b.1, "hai đường cùng byte");

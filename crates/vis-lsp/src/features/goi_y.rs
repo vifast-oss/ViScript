@@ -244,6 +244,22 @@ fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>
             ds = goi_y_phuong_loi(module, tien_to);
         }
     }
+    // ST-414a (VD-488): `dyn Trait` — gợi ý phương thức trait.
+    if ds.is_empty() {
+        let k = kieu.trim();
+        if let Some(tr) = k.strip_prefix("dyn ") {
+            let tr = tr.trim();
+            // phương thức impl/trait đã thu thập theo tên trait
+            ds = thanh_vien_cua(&tv, tr);
+            if tr == "Show" && !ds.iter().any(|g| g.label == "show") {
+                ds.push(GoiY {
+                    label: "show".to_string(),
+                    kind: 2,
+                    detail: Some("show(self) -> str".to_string()),
+                });
+            }
+        }
+    }
     ds.retain(|g| g.label.starts_with(tien_to));
     ds.truncate(200);
     Some(ds)
@@ -320,6 +336,19 @@ fn goi_y_phuong_loi(module: &str, tien_to: &str) -> Vec<GoiY> {
             })
         })
         .collect();
+    // ST-414a: bổ sung phương thức lõi cho set/stream (không có trong FUNCS).
+    // Giữ list/map/str theo FUNCS để không đổi hành vi completion cũ.
+    if module == "set" || module == "stream" {
+        for (label, detail) in super::phuong_loi::goi_y_loi(module, tien_to) {
+            if !ds.iter().any(|x| x.label == label) {
+                ds.push(GoiY {
+                    label,
+                    kind: 3,
+                    detail: Some(detail),
+                });
+            }
+        }
+    }
     ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
     ds.truncate(200);
     ds

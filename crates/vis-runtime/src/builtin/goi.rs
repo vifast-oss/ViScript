@@ -100,6 +100,27 @@ pub fn call(
     args: Vec<Value>,
     span: Span,
 ) -> vis_core::trap::R<Value> {
+    // **ST-412c (ADR-014 Pha 3B)**: ép động sang `dyn Trait` (builtin nội bộ, 0 opcode mới).
+    if name == "$dyn" {
+        if args.len() != 2 {
+            return Err(trap(RT, "`$dyn` cần 2 đối số (value, trait_name)", span));
+        }
+        let trait_name = match &args[1] {
+            Value::Str(s) => s.clone(),
+            other => {
+                return Err(trap(
+                    RT,
+                    format!("`$dyn` cần tên trait str, được `{}`", other.show()),
+                    span,
+                ))
+            }
+        };
+        let inner = args.into_iter().next().unwrap();
+        return Ok(Value::Dyn(std::rc::Rc::new(vis_core::value::VisDyn {
+            trait_name: trait_name.into(),
+            inner,
+        })));
+    }
     // **ST-302 (#8)**: runtime `derives Json` — descriptor do lower sinh, người dùng không thấy.
     if name == "$json:to" || name == "$json:from" {
         if args.len() != 2 {
@@ -270,6 +291,12 @@ pub fn call(
                 return Err(trap(RT, "`str` cần 1 đối số", span));
             }
             Ok(Value::Str(args[0].show()))
+        }
+        "stream" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`stream` cần 1 đối số", span));
+            }
+            crate::builtin::method::stream_from_value(args.into_iter().next().unwrap(), span)
         }
         // **ST-380a** — ép kiểu lõi (tyck đã chặn `str`; runtime phòng thủ bytecode lạ).
         "int" | "float" => ep_kieu(name, &args, span),
@@ -523,7 +550,7 @@ pub fn call(
             }
             match &args[0] {
                 Value::Str(s) => Ok(Value::Int(s.chars().count() as i64)),
-                Value::List(xs) => Ok(Value::Int(xs.len() as i64)),
+                Value::List(xs) | Value::Set(xs) => Ok(Value::Int(xs.len() as i64)),
                 Value::Map(kv) => Ok(Value::Int(kv.len() as i64)),
                 Value::Bytes(b) => Ok(Value::Int(b.len() as i64)),
                 other => Err(trap(

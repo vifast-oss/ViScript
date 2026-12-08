@@ -105,17 +105,17 @@ fn jobs_1_giong_khong_co() {
     ghi(&d, "c.vis", "test fn gamma():\n    assert 2 == 2\n");
     let ds = d.to_str().unwrap();
 
-    let (c0, o0, e0) = vis(&["test", ds]);
+    let (c0, o0, e0) = vis(&["test", "--no-strict-caps", ds]);
     assert_eq!(c0, 0, "{o0} {e0}");
-    let (c1, o1, e1) = vis(&["test", "--jobs", "1", ds]);
+    let (c1, o1, e1) = vis(&["test", "--no-strict-caps", "--jobs", "1", ds]);
     assert_eq!(c1, 0, "--jobs 1 phải như cũ: {o1} {e1}");
     assert!(!e1.contains("không hỗ trợ cờ"), "--jobs vẫn là cờ lạ: {e1}");
     assert_eq!(o1, o0, "--jobs 1 phải giữ nguyên TAP cũ");
     kiem_tap(&o1);
 
-    let (cj0, oj0, ej0) = vis(&["test", "--json", ds]);
+    let (cj0, oj0, ej0) = vis(&["test", "--no-strict-caps", "--json", ds]);
     assert_eq!(cj0, 0, "{oj0} {ej0}");
-    let (cj1, oj1, ej1) = vis(&["test", "--json", "--jobs", "1", ds]);
+    let (cj1, oj1, ej1) = vis(&["test", "--no-strict-caps", "--json", "--jobs", "1", ds]);
     assert_eq!(cj1, 0, "{oj1} {ej1}");
     assert_eq!(oj1, oj0, "--jobs 1 phải giữ nguyên JSON cũ");
 
@@ -132,7 +132,13 @@ fn jobs_1_giong_khong_co() {
     ]);
     assert_eq!(co0, 0, "{oo0} {eo0}");
     assert_eq!(oo0, o0, "--json-out vẫn in TAP ra stdout");
-    let (co1, oo1, _) = vis(&["test", "--json-out", f1.to_str().unwrap(), ds]);
+    let (co1, oo1, _) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--json-out",
+        f1.to_str().unwrap(),
+        ds,
+    ]);
     assert_eq!(co1, 0);
     assert_eq!(oo1, oo0, "--json-out 1 worker phải giữ TAP");
     assert_eq!(
@@ -141,7 +147,7 @@ fn jobs_1_giong_khong_co() {
         "--json-out phải cùng nội dung"
     );
 
-    let (ch, _, eh) = vis(&["test", "--help"]);
+    let (ch, _, eh) = vis(&["test", "--no-strict-caps", "--help"]);
     assert_eq!(ch, 2, "--help vẫn là lỗi dùng");
     assert!(eh.contains("--jobs"), "usage phải nêu --jobs: {eh}");
 
@@ -163,9 +169,9 @@ fn jobs_4_toan_xanh_giong_jobs_1() {
     ghi_out(&d, "g.out", "7\n");
     let ds = d.to_str().unwrap();
 
-    let (c1, o1, e1) = vis(&["test", "--jobs", "1", ds]);
+    let (c1, o1, e1) = vis(&["test", "--no-strict-caps", "--jobs", "1", ds]);
     assert_eq!(c1, 0, "{o1} {e1}");
-    let (c4, o4, e4) = vis(&["test", "--jobs", "4", ds]);
+    let (c4, o4, e4) = vis(&["test", "--no-strict-caps", "--jobs", "4", ds]);
     assert_eq!(c4, 0, "--jobs 4: {o4} {e4}");
     assert_eq!(o4, o1, "TAP song song phải giống hệt tuần tự");
     let ls = kiem_tap(&o4);
@@ -175,9 +181,9 @@ fn jobs_4_toan_xanh_giong_jobs_1() {
     }
     assert_eq!(ls[8], "ok 7 - g.vis");
 
-    let (cj1, oj1, _) = vis(&["test", "--json", "--jobs", "1", ds]);
+    let (cj1, oj1, _) = vis(&["test", "--no-strict-caps", "--json", "--jobs", "1", ds]);
     assert_eq!(cj1, 0);
-    let (cj4, oj4, _) = vis(&["test", "--json", "--jobs", "4", ds]);
+    let (cj4, oj4, _) = vis(&["test", "--no-strict-caps", "--json", "--jobs", "4", ds]);
     assert_eq!(cj4, 0);
     assert_eq!(oj4, oj1, "JSON song song phải giống hệt tuần tự");
 
@@ -195,9 +201,9 @@ fn jobs_4_tron_xanh_do_giu_thu_tu() {
     ghi(&d, "f4.vis", &test_fn("epsilon"));
     let ds = d.to_str().unwrap();
 
-    let (c1, o1, e1) = vis(&["test", "--jobs", "1", ds]);
+    let (c1, o1, e1) = vis(&["test", "--no-strict-caps", "--jobs", "1", ds]);
     assert_eq!(c1, 1, "{o1} {e1}");
-    let (c4, o4, e4) = vis(&["test", "--jobs", "4", ds]);
+    let (c4, o4, e4) = vis(&["test", "--no-strict-caps", "--jobs", "4", ds]);
     assert_eq!(c4, 1, "{o4} {e4}");
     assert_eq!(o4, o1, "TAP trộn đỏ phải giữ nguyên thứ tự");
     let ls = kiem_tap(&o4);
@@ -214,9 +220,9 @@ fn jobs_4_tron_xanh_do_giu_thu_tu() {
     assert_eq!(dau[3], "not ok 4 - delta");
     assert_eq!(dau[4], "ok 5 - epsilon");
 
-    let (cj1, oj1, _) = vis(&["test", "--json", "--jobs", "1", ds]);
+    let (cj1, oj1, _) = vis(&["test", "--no-strict-caps", "--json", "--jobs", "1", ds]);
     assert_eq!(cj1, 1);
-    let (cj4, oj4, _) = vis(&["test", "--json", "--jobs", "4", ds]);
+    let (cj4, oj4, _) = vis(&["test", "--no-strict-caps", "--json", "--jobs", "4", ds]);
     assert_eq!(cj4, 1);
     assert_eq!(oj4, oj1, "JSON trộn đỏ phải giữ nguyên thứ tự");
     assert!(
@@ -237,9 +243,17 @@ fn repeat_2_jobs_3_giong_tuan_tu() {
     ghi(&d, "f2.vis", &test_fn("ba"));
     let ds = d.to_str().unwrap();
 
-    let (c1, o1, e1) = vis(&["test", "--repeat", "2", ds]);
+    let (c1, o1, e1) = vis(&["test", "--no-strict-caps", "--repeat", "2", ds]);
     assert_eq!(c1, 1, "{o1} {e1}");
-    let (c3, o3, e3) = vis(&["test", "--repeat", "2", "--jobs", "3", ds]);
+    let (c3, o3, e3) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--repeat",
+        "2",
+        "--jobs",
+        "3",
+        ds,
+    ]);
     assert_eq!(c3, 1, "{o3} {e3}");
     assert_eq!(o3, o1, "TAP repeat + jobs phải giống hệt tuần tự");
     let ls = kiem_tap(&o3);
@@ -259,9 +273,18 @@ fn repeat_2_jobs_3_giong_tuan_tu() {
     ];
     assert_eq!(dau, mong);
 
-    let (cj1, oj1, _) = vis(&["test", "--json", "--repeat", "2", ds]);
+    let (cj1, oj1, _) = vis(&["test", "--no-strict-caps", "--json", "--repeat", "2", ds]);
     assert_eq!(cj1, 1);
-    let (cj3, oj3, _) = vis(&["test", "--json", "--repeat", "2", "--jobs", "3", ds]);
+    let (cj3, oj3, _) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--json",
+        "--repeat",
+        "2",
+        "--jobs",
+        "3",
+        ds,
+    ]);
     assert_eq!(cj3, 1);
     assert_eq!(oj3, oj1, "JSON repeat + jobs phải giống hệt tuần tự");
 
@@ -287,7 +310,7 @@ fn fail_fast_jobs_4_plan_bang_don_vi_da_chay() {
     }
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--fail-fast", "--jobs", "4", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--fail-fast", "--jobs", "4", ds]);
     assert_eq!(c, 1, "phải exit 1: {o} {e}");
     let ls = kiem_tap(&o);
     let plan: usize = ls[1].strip_prefix("1..").unwrap().parse().unwrap();
@@ -311,7 +334,15 @@ fn fail_fast_jobs_4_plan_bang_don_vi_da_chay() {
         "không bao giờ có đơn vị ngoài tập: {o}"
     );
 
-    let (cj, oj, ej) = vis(&["test", "--fail-fast", "--jobs", "4", "--json", ds]);
+    let (cj, oj, ej) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--fail-fast",
+        "--jobs",
+        "4",
+        "--json",
+        ds,
+    ]);
     assert_eq!(cj, 1, "{oj} {ej}");
     // Lần chạy JSON là **một lần chạy riêng** — plan có thể khác lần TAP (lập lịch song song
     // không tất định), nhưng vẫn phải là tiền tố đã chạy và đếm đúng.
@@ -378,7 +409,16 @@ fn filter_shard_jobs_giu_ket_qua() {
     assert_eq!(ls[1], "1..4", "8 alpha, shard 1/2 ⇒ 4 ca: {o4}");
     assert!(!o4.contains("beta"), "filter phải loại beta: {o4}");
 
-    let (cl, ol, el) = vis(&["test", "--list", "--filter", "alpha", "--shard", "1/2", ds]);
+    let (cl, ol, el) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--list",
+        "--filter",
+        "alpha",
+        "--shard",
+        "1/2",
+        ds,
+    ]);
     assert_eq!(cl, 0, "{ol} {el}");
     let (clj, olj, elj) = vis(&[
         "test", "--list", "--jobs", "4", "--filter", "alpha", "--shard", "1/2", ds,
@@ -396,22 +436,30 @@ fn list_bo_qua_jobs() {
     let tens = sau_ca(&d);
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--list", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--list", ds]);
     assert_eq!(c, 0, "{o} {e}");
     let mong: Vec<&str> = tens.iter().map(String::as_str).collect();
     assert_eq!(o.lines().collect::<Vec<_>>(), mong);
 
-    let (cj, oj, ej) = vis(&["test", "--list", "--jobs", "4", ds]);
+    let (cj, oj, ej) = vis(&["test", "--no-strict-caps", "--list", "--jobs", "4", ds]);
     assert_eq!(cj, 0, "{oj} {ej}");
     assert_eq!(oj, o, "--list phải bỏ qua --jobs");
 
-    let (cjj, ojj, ejj) = vis(&["test", "--list", "--json", ds]);
+    let (cjj, ojj, ejj) = vis(&["test", "--no-strict-caps", "--list", "--json", ds]);
     assert_eq!(cjj, 0, "{ojj} {ejj}");
-    let (cjj4, ojj4, _) = vis(&["test", "--list", "--json", "--jobs", "4", ds]);
+    let (cjj4, ojj4, _) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--list",
+        "--json",
+        "--jobs",
+        "4",
+        ds,
+    ]);
     assert_eq!(cjj4, 0);
     assert_eq!(ojj4, ojj, "--list --json phải bỏ qua --jobs");
 
-    let (c0, _, e0) = vis(&["test", "--list", "--jobs", "0", ds]);
+    let (c0, _, e0) = vis(&["test", "--no-strict-caps", "--list", "--jobs", "0", ds]);
     assert_eq!(c0, 2, "--list vẫn phải kiểm N: {e0}");
     assert!(e0.contains("--jobs"), "{e0}");
 
@@ -425,12 +473,12 @@ fn jobs_sai_exit_2() {
     ghi(&d, "a.vis", &test_fn("mot"));
     let ds = d.to_str().unwrap();
 
-    let thieu = vec!["test", "--jobs"];
-    let khong = vec!["test", "--jobs", "0", ds];
-    let am = vec!["test", "--jobs", "-2", ds];
-    let khong_nguyen = vec!["test", "--jobs", "1.5", ds];
-    let chu = vec!["test", "--jobs", "abc", ds];
-    let lap = vec!["test", "--jobs", "2", "--jobs", "3", ds];
+    let thieu = vec!["test", "--no-strict-caps", "--jobs"];
+    let khong = vec!["test", "--no-strict-caps", "--jobs", "0", ds];
+    let am = vec!["test", "--no-strict-caps", "--jobs", "-2", ds];
+    let khong_nguyen = vec!["test", "--no-strict-caps", "--jobs", "1.5", ds];
+    let chu = vec!["test", "--no-strict-caps", "--jobs", "abc", ds];
+    let lap = vec!["test", "--no-strict-caps", "--jobs", "2", "--jobs", "3", ds];
     for args in [thieu, khong, am, khong_nguyen, chu, lap] {
         let (c, _, e) = vis(&args);
         assert_eq!(c, 2, "{args:?}: {e}");
@@ -475,7 +523,7 @@ fn timeout_giet_cay_chau_giu_ong() {
     let ds = d.to_str().expect("đường dẫn tạm UTF-8");
 
     let t0 = Instant::now();
-    let (c, o, e) = vis(&["test", "--timeout", "300", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--timeout", "300", ds]);
     let dt = t0.elapsed();
     assert_eq!(c, 1, "phải exit 1: {o} {e}");
     assert!(dt.as_millis() < 3_000, "phải trả nhanh, không treo: {dt:?}");
@@ -505,7 +553,7 @@ fn timeout_giet_cay_chau_giu_ong() {
     assert!(!con_song(pid), "cháu {pid} vẫn sống sau 500 ms (#88)");
 
     // Byte-shape JSON giữ nguyên, và lần chạy JSON cũng dọn sạch cháu của chính nó.
-    let (cj, oj, ej) = vis(&["test", "--timeout", "300", "--json", ds]);
+    let (cj, oj, ej) = vis(&["test", "--no-strict-caps", "--timeout", "300", "--json", ds]);
     assert_eq!(cj, 1, "{oj} {ej}");
     assert_eq!(
         oj,

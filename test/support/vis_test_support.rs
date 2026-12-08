@@ -144,22 +144,41 @@ pub fn plugin_mau_wasm() -> Option<PathBuf> {
                 }
                 ung_vien.push(PathBuf::from("rustc"));
                 let mut thanh_cong = false;
+                let tid = format!("{:?}", std::thread::current().id());
+                let tid: String = tid.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+                let tmp =
+                    out.with_file_name(format!("mau.{}.{}.tmp.wasm", std::process::id(), tid));
                 for rustc in ung_vien {
                     let st = Command::new(rustc)
                         .args(["--target", "wasm32-wasip1", "-O", "--edition", "2021"])
                         .arg(&src)
                         .arg("-o")
-                        .arg(&out)
+                        .arg(&tmp)
                         .current_dir(&goc)
                         .status();
                     if let Ok(st) = st {
-                        if st.success() && out.is_file() {
-                            thanh_cong = true;
-                            break;
+                        if st.success() && tmp.is_file() {
+                            match std::fs::rename(&tmp, &out) {
+                                Ok(_) => {
+                                    thanh_cong = true;
+                                    break;
+                                }
+                                Err(_) => {
+                                    let _ = std::fs::remove_file(&tmp);
+                                    if out.is_file() {
+                                        // Binary test khác đã ghi xong bản hợp lệ.
+                                        thanh_cong = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        } else {
+                            let _ = std::fs::remove_file(&tmp);
                         }
                     }
                 }
-                if !thanh_cong {
+                let _ = std::fs::remove_file(&tmp);
+                if !thanh_cong && !out.is_file() {
                     return None;
                 }
             }

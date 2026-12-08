@@ -95,7 +95,7 @@ impl<'a> Interp<'a> {
             name, sym: None, ..
         } = callee
         {
-            if builtin_name(name).is_some() || name.starts_with("$json:") {
+            if builtin_name(name).is_some() || name.starts_with("$json:") || name == "$dyn" {
                 let (pos, _nm) = self.eval_args(args, named)?;
                 return crate::builtin::call(self, name, pos, span);
             }

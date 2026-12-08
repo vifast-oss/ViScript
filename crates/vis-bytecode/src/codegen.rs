@@ -52,6 +52,8 @@ struct Gen {
     fmap_ten: HashMap<String, u32>,
     /// Tên hàm → danh sách `(tên tham số, là named)` để xếp đối số theo **tên**.
     fparams: HashMap<String, Vec<(String, bool)>>,
+    /// ST-412c: fparams theo chỉ số hàm (tránh va tên khi impl cùng tên method).
+    fparams_by_fi: HashMap<u32, Vec<(String, bool)>>,
     /// Closure chờ phát: (chỉ số hàm, thân, tham số, snapshot locals của cha).
     cho: Vec<Cho>,
     /// `sym` dựng sẵn → tên dựng sẵn (`print`, `Ok`, …).
@@ -208,6 +210,7 @@ pub fn compile_with_fee_voi_bang(
         recs: HashMap::new(),
         fmap_ten: HashMap::new(),
         fparams: HashMap::new(),
+        fparams_by_fi: HashMap::new(),
         cho: Vec::new(),
         async_fns: std::collections::HashSet::new(),
         globals: HashMap::new(),
@@ -245,21 +248,36 @@ pub fn compile_with_fee_voi_bang(
             g.recs.insert(r.id.0, r.name.clone());
         }
         // ST-29: hàm `impl` cũng là hàm thường (dispatch tĩnh trỏ thẳng `sym`).
-        let ham: Vec<&HFn> = match it {
-            HItem::Fn(f) => vec![f],
-            HItem::Impl(i) => i.methods.iter().collect(),
+        let ham: Vec<(String, &HFn)> = match it {
+            HItem::Fn(f) => vec![(f.name.clone(), f)],
+            HItem::Impl(i) => {
+                let tn = match &i.ty {
+                    vis_hir::ty::Type::Record(id) => {
+                        g.recs.get(&id.0).cloned().unwrap_or_else(|| i.ty.name())
+                    }
+                    vis_hir::ty::Type::Enum(id) => {
+                        g.enums.get(&id.0).cloned().unwrap_or_else(|| i.ty.name())
+                    }
+                    _ => i.ty.name(),
+                };
+                i.methods
+                    .iter()
+                    .map(|m| (format!("{}::{}", tn, m.name), m))
+                    .collect()
+            }
             _ => Vec::new(),
         };
-        for f in ham {
-            g.fmap.insert(f.sym, g.funcs.len() as u32);
-            g.fmap_ten.insert(f.name.clone(), g.funcs.len() as u32);
+        for (fname, f) in ham {
+            let idx = g.funcs.len() as u32;
+            g.fmap.insert(f.sym, idx);
+            g.fmap_ten.insert(fname.clone(), idx);
             if f.is_async {
-                g.async_fns.insert(g.funcs.len() as u32);
+                g.async_fns.insert(idx);
             }
-            g.fparams.insert(
-                f.name.clone(),
-                f.params.iter().map(|p| (p.name.clone(), p.named)).collect(),
-            );
+            let params: Vec<(String, bool)> =
+                f.params.iter().map(|p| (p.name.clone(), p.named)).collect();
+            g.fparams.insert(fname.clone(), params.clone());
+            g.fparams_by_fi.insert(idx, params);
             g.funcs.push(Func::default());
             g.fees.push(Vec::new());
         }
@@ -301,16 +319,30 @@ pub fn compile_with_fee_voi_bang(
     g.fees.push(Vec::new());
     // Lượt 2: thân hàm cấp tệp.
     for it in &hir.items {
-        let ham: Vec<&HFn> = match it {
-            HItem::Fn(f) => vec![f],
-            HItem::Impl(i) => i.methods.iter().collect(),
+        let ham: Vec<(String, &HFn)> = match it {
+            HItem::Fn(f) => vec![(f.name.clone(), f)],
+            HItem::Impl(i) => {
+                let tn = match &i.ty {
+                    vis_hir::ty::Type::Record(id) => {
+                        g.recs.get(&id.0).cloned().unwrap_or_else(|| i.ty.name())
+                    }
+                    vis_hir::ty::Type::Enum(id) => {
+                        g.enums.get(&id.0).cloned().unwrap_or_else(|| i.ty.name())
+                    }
+                    _ => i.ty.name(),
+                };
+                i.methods
+                    .iter()
+                    .map(|m| (format!("{}::{}", tn, m.name), m))
+                    .collect()
+            }
             _ => Vec::new(),
         };
-        for f in ham {
+        for (fname, f) in ham {
             let idx = g.fmap[&f.sym] as usize;
             let mut st = Emit {
                 g: &mut g,
-                f: F::new(f.name.clone()),
+                f: F::new(fname.clone()),
                 loops: Vec::new(),
                 captured: HashMap::new(),
                 ret_depth: than::opt_depth(&f.ret),

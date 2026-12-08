@@ -103,6 +103,9 @@ vis-host-linux = { path = "../../vis-host-linux" }
 # 7 dep cũ (`rusqlite`, `ring`, `http`, `bytes`, `rustls`, `tokio`, `h2`) không còn bất kỳ
 # caller nào trong `vis-cli` (kể cả test) và đã được gỡ sạch. Chỉ còn `mio` + `rustix` trên
 # Unix phục vụ bộ test frame selector (`async_it/lat256_net.rs`).
+[dev-dependencies]
+ring = { workspace = true }
+
 [target.'cfg(unix)'.dev-dependencies]
 mio = { workspace = true }
 rustix = { workspace = true }

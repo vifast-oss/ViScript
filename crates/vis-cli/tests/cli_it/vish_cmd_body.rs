@@ -32,7 +32,7 @@ fn chay(d: &Path, tag: &str, src: &str, mock: Option<&Path>, vm: bool) -> (i32, 
     )
     .expect("ghi");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run");
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm");
     }
@@ -399,7 +399,7 @@ fn fixture_cmd_body() {
     ] {
         let p = goc().join("test/cmd/body").join(format!("{ten}.vish"));
         let o = Command::new(env!("CARGO_BIN_EXE_vis"))
-            .arg("run")
+            .arg("run").arg("--no-strict-caps")
             .arg("--fs-mock")
             .arg(&m)
             .arg(&p)

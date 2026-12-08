@@ -56,7 +56,7 @@ fn lenh(args: &[&str]) -> Kq {
 /// `vis run [--vm --no-cache] <tệp> -- <đối số chương trình…>`.
 fn chay(vm: bool, args: &[&str]) -> Kq {
     let mut c = Command::new(vis());
-    c.current_dir(root()).arg("run");
+    c.current_dir(root()).arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm").arg("--no-cache");
     }
@@ -130,7 +130,7 @@ fn lenh_run_vm_literal_khong_can_no_cache() {
     // Đúng câu người dùng gõ trong README/COMPATIBILITY: `vis run --vm <tệp>`.
     let o = Command::new(vis())
         .current_dir(root())
-        .args(["run", "--vm", "vi-du/xin-chao.vis"])
+        .args(["run", "--no-strict-caps", "--vm", "vi-du/xin-chao.vis"])
         .output()
         .expect("chạy vis run --vm");
     let k = kq(o);

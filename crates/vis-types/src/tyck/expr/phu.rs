@@ -66,6 +66,7 @@ pub(super) fn builtin_is_value(name: &str) -> bool {
             | "select_recv_timeout"
             | "select_send"
             | "select_send_timeout"
+            | "stream"
     )
 }
 
@@ -498,6 +499,9 @@ pub(super) fn kiem_truong_ban_ghi(
 /// tiền tố module của đơn vị biên dịch, hoặc tên kiểu dùng làm tiền tố ctor (`Json.Arr(…)`).
 pub(super) fn ten_duoc_mien(c: &super::super::Checker<'_>, name: &str) -> bool {
     if name == "std" || name.starts_with("std.") || name.starts_with("exec.") {
+        return true;
+    }
+    if name == "$dyn" {
         return true;
     }
     if crate::lower::BUILTIN_VALUE_NAMES.contains(&name) {

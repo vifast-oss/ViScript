@@ -176,8 +176,64 @@ impl Host for Vm<'_> {
         self.m
             .funcs
             .get(fi as usize)
-            .map(|f| f.name.clone())
+            .map(|f| f.name.rsplit("::").next().unwrap_or(&f.name).to_string())
             .unwrap_or_default()
+    }
+
+    fn call_dyn_method(
+        &mut self,
+        recv: Value,
+        method: &str,
+        args: Vec<Value>,
+        span: Span,
+    ) -> R<Value> {
+        let tn = match &recv {
+            Value::Record(r) => r.name.clone(),
+            Value::Enum(e) => e.enum_name.to_string(),
+            Value::Int(_) => "int".into(),
+            Value::Float(_) => "float".into(),
+            Value::Bool(_) => "bool".into(),
+            Value::Str(_) => "str".into(),
+            Value::List(_) => "list".into(),
+            Value::Map(_) => "map".into(),
+            Value::Set(_) => "set".into(),
+            Value::Bytes(_) => "bytes".into(),
+            Value::Char(_) => "char".into(),
+            Value::Path(_) => "path".into(),
+            Value::Unit => "()".into(),
+            _ => "<unknown>".into(),
+        };
+        if let Some(&fi) = self.dyn_methods.get(&(tn.clone(), method.to_string())) {
+            let mut all = Vec::with_capacity(args.len() + 1);
+            all.push(recv);
+            all.extend(args);
+            return self.goi_than(fi, all, span);
+        }
+        // fallback: quét theo hậu tố ::method (tên type có thể khác cách đặt)
+        let mut found: Option<u32> = None;
+        for (i, f) in self.m.funcs.iter().enumerate() {
+            if f.name == format!("{}::{}", tn, method)
+                || f.name.ends_with(&format!("::{}", method))
+                    && f.name.starts_with(&format!("{}::", tn))
+            {
+                found = Some(i as u32);
+                break;
+            }
+        }
+        if let Some(fi) = found {
+            let mut all = Vec::with_capacity(args.len() + 1);
+            all.push(recv);
+            all.extend(args);
+            return self.goi_than(fi, all, span);
+        }
+        if method == "show" && args.is_empty() {
+            return Ok(Value::Str(recv.show()));
+        }
+        Err(Abort::Trap(vis_core::trap::Trap::new(
+            vis_runtime::codes::RT,
+            format!("`{}` không có phương thức `{method}`", recv.show()),
+            span,
+        )))
     }
 
     fn call(&mut self, f: &Value, args: Vec<Value>, span: Span) -> R<Value> {

@@ -31,7 +31,7 @@ fn env() -> EnvMap {
 fn shared_map1k() -> SendValue {
     SendValue::Map(
         (0..1_000)
-            .map(|i| (SendValue::Str(format!("k{i}")), SendValue::Int(i as i64)))
+            .map(|i| (SendValue::str(format!("k{i}")), SendValue::Int(i as i64)))
             .collect(),
     )
 }
@@ -43,7 +43,7 @@ fn shared_list10k() -> SendValue {
 fn shared_len(v: &SendValue) -> usize {
     match v {
         SendValue::Map(kv) => kv.len(),
-        SendValue::List(xs) => xs.len(),
+        SendValue::List(xs) | SendValue::Set(xs) => xs.len(),
         _ => 0,
     }
 }
@@ -54,16 +54,16 @@ fn assert_shared_payload(v: &SendValue, round: usize, tag: &str) {
             assert_eq!(kv.len(), 1_000, "vòng {round}/{tag}: map1k phải còn 1.000");
             assert_eq!(
                 kv[0],
-                (SendValue::Str("k0".into()), SendValue::Int(0)),
+                (SendValue::str("k0"), SendValue::Int(0)),
                 "vòng {round}/{tag}: map[0] đổi"
             );
             assert_eq!(
                 kv[999],
-                (SendValue::Str("k999".into()), SendValue::Int(999)),
+                (SendValue::str("k999"), SendValue::Int(999)),
                 "vòng {round}/{tag}: map[999] đổi"
             );
         }
-        SendValue::List(xs) => {
+        SendValue::List(xs) | SendValue::Set(xs) => {
             assert_eq!(
                 xs.len(),
                 10_000,

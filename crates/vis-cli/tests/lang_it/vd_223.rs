@@ -29,7 +29,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> [(u32, String, String); 2] {
     .expect("ghi tệp tạm");
     let mo = |extra: &[&str]| {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-        c.arg("run").arg("--no-cache");
+        c.arg("run").arg("--no-strict-caps").arg("--no-cache");
         c.args(extra);
         c.arg(&p);
         let o = c.output().expect("chạy vis run");
@@ -64,7 +64,7 @@ fn trung_ten_module_std_ra_vs0211() {
     std::fs::write(&p, "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.str\n\nfn main():\n    let str = \"z\"\n    print(str)\n").expect("ghi");
     for engine in ["", "--vm"] {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-        c.arg("run").arg("--no-cache");
+        c.arg("run").arg("--no-strict-caps").arg("--no-cache");
         if !engine.is_empty() {
             c.arg(engine);
         }
@@ -116,6 +116,7 @@ fn goi_tran_str_sau_bien_tru_vs0412() {
     std::fs::write(&p, "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.str\n\nfn main():\n    let str = \"z\"\n    print(str(\"a\"))\n").expect("ghi");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
+        .arg("--no-strict-caps")
         .arg(&p)
         .output()
         .expect("vis run");

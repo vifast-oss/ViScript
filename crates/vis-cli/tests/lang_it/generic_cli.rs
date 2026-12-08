@@ -35,7 +35,7 @@ const SAI: &str =
 fn check_va_run_cung_ket_luan_hop_le() {
     let p = tam("dung", DUNG);
     let (c1, o1, e1) = chay(&["check", p.to_str().unwrap()]);
-    let (c2, o2, e2) = chay(&["run", p.to_str().unwrap()]);
+    let (c2, o2, e2) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
     assert_eq!(c1, 0, "check phải xanh: {o1} {e1}");
     assert_eq!(c2, 0, "run phải xanh: {o2} {e2}");
     assert_eq!(o2, "3\n");
@@ -45,7 +45,7 @@ fn check_va_run_cung_ket_luan_hop_le() {
 fn check_va_run_cung_ket_luan_mau_thuan() {
     let p = tam("sai", SAI);
     let (c1, o1, _e1) = chay(&["check", p.to_str().unwrap()]);
-    let (c2, _o2, e2) = chay(&["run", p.to_str().unwrap()]);
+    let (c2, _o2, e2) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
     assert_ne!(c1, 0, "check phải `not ok`: {o1}");
     assert_ne!(c2, 0, "run phải lỗi: {e2}");
     assert!(o1.contains("VS0412"), "check: {o1}");
@@ -62,8 +62,14 @@ fn vm_chay_ham_main_nhu_interp() {
         "mainfn",
         "fn giu[T](x: T) -> T:\n    x\n\nfn main() -> ():\n    print(giu(42))\n",
     );
-    let (ci, oi, ei) = chay(&["run", p.to_str().unwrap()]);
-    let (cv, ov, ev) = chay(&["run", "--vm", "--no-cache", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, ev) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
     assert_eq!(oi, "42\n");
@@ -76,8 +82,14 @@ fn generic_hai_kieu_cung_chuong_trinh_hai_duong() {
         "haikieu",
         "fn giu[T](x: T) -> T:\n    x\n\nfn main() -> ():\n    print(giu(1))\n    print(giu(\"a\"))\n",
     );
-    let (_, oi, _) = chay(&["run", p.to_str().unwrap()]);
-    let (_, ov, _) = chay(&["run", "--vm", "--no-cache", p.to_str().unwrap()]);
+    let (_, oi, _) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (_, ov, _) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
     assert_eq!(oi, "1\na\n");
     assert_eq!(ov, oi);
 }

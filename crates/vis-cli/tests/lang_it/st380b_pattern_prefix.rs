@@ -32,7 +32,7 @@ fn ghi(tag: &str, src: &str) -> PathBuf {
 fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
     let p = ghi(tag, src);
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.args(["run", "--no-cache"]);
+    c.args(["run", "--no-strict-caps", "--no-cache"]);
     if vm {
         c.arg("--vm");
     }

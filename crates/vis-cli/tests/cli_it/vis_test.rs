@@ -65,7 +65,16 @@ fn path_voi_tc() -> std::ffi::OsString {
 fn vis(args: &[&str]) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.env("PATH", path_voi_tc());
-    let o = c.args(args).output().expect("chạy `vis test`");
+    // **ST-409e (`ADR-014` #33)**: bộ harness này chạy **fixture `v1.x`** (nhiều ca chạm `fs`/
+    // tiến trình con) nên chạy `vis test` với **cờ thoát hiểm** — không phải ca bảo mật quyền.
+    let mut argv: Vec<&str> = Vec::with_capacity(args.len() + 1);
+    for (i, a) in args.iter().enumerate() {
+        argv.push(a);
+        if i == 0 && *a == "test" {
+            argv.push("--no-strict-caps");
+        }
+    }
+    let o = c.args(&argv).output().expect("chạy `vis test`");
     (
         o.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&o.stdout).to_string(),
@@ -113,7 +122,7 @@ fn cac_dong_ok_dung_thu_tu_khong_lap() {
 /// có host `Ngoai`); nay VM nhận **cùng** host ⇒ **0 SKIP**, mọi ca phải `ok` như interp.
 #[test]
 fn vm_khop_interp_va_khong_con_skip() {
-    let (c, o, e) = vis(&["test", "--vm"]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--vm"]);
     let ls = dong(&o);
     assert_eq!(c, 0, "VM: exit phải 0 (ca cần host thì SKIP): {e}");
     assert_eq!(ls[1], format!("1..{SO_CA}"));
@@ -138,7 +147,7 @@ fn ca_do_thoat_1_va_co_dong_chi_vi_tri() {
         "# SPDX-License-Identifier: MIT OR Apache-2.0\n2\n",
     )
     .expect("ghi");
-    let (c, o, e) = vis(&["test", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", d.to_str().unwrap()]);
     assert_eq!(c, 1, "phải exit 1 khi có ca đỏ: {e}");
     let ls = dong(&o);
     assert_eq!(ls[1], "1..1");
@@ -156,7 +165,7 @@ fn ca_loi_dung_ma_thi_ok() {
     let d = tam("err");
     std::fs::write(d.join("loi.vis"), "let x: int = \"a\"\n").expect("ghi");
     std::fs::write(d.join("loi.err"), "VS0412\n").expect("ghi");
-    let (c, o, e) = vis(&["test", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", d.to_str().unwrap()]);
     assert_eq!(c, 0, "ca lỗi đúng mã phải ok: {o} {e}");
     assert!(dong(&o)[2].starts_with("ok 1"), "TAP: {o}");
     let _ = std::fs::remove_dir_all(&d);
@@ -172,7 +181,7 @@ fn mot_tep_chay_duoc() {
         "# SPDX-License-Identifier: MIT OR Apache-2.0\n2\n",
     )
     .expect("ghi");
-    let (c, o, _) = vis(&["test", p.to_str().unwrap()]);
+    let (c, o, _) = vis(&["test", "--no-strict-caps", p.to_str().unwrap()]);
     assert_eq!(c, 0);
     assert_eq!(dong(&o)[1], "1..1");
     let _ = std::fs::remove_dir_all(&d);
@@ -180,14 +189,14 @@ fn mot_tep_chay_duoc() {
 
 #[test]
 fn co_la_la_dung_sai_thoat_2() {
-    let (c, _, e) = vis(&["test", "--bogus"]);
+    let (c, _, e) = vis(&["test", "--no-strict-caps", "--bogus"]);
     assert_eq!(c, 2);
     assert!(e.contains("dùng: vis test"), "stderr: {e}");
 }
 
 #[test]
 fn duong_dan_khong_ton_tai_thoat_2() {
-    let (c, _, e) = vis(&["test", "/khong/co/that"]);
+    let (c, _, e) = vis(&["test", "--no-strict-caps", "/khong/co/that"]);
     assert_eq!(c, 2, "stderr: {e}");
 }
 
@@ -206,7 +215,7 @@ fn tap_moi_not_ok_deu_co_dong_chan_doan() {
         "# SPDX-License-Identifier: MIT OR Apache-2.0\nx\n",
     )
     .expect("ghi");
-    let (c, o, _) = vis(&["test", d.to_str().unwrap()]);
+    let (c, o, _) = vis(&["test", "--no-strict-caps", d.to_str().unwrap()]);
     assert_eq!(c, 1);
     let ls = dong(&o);
     assert_eq!(ls[1], "1..2");
@@ -229,8 +238,8 @@ fn err_bien_dich_ra_cung_ma_o_vm() {
     let d = tam("biendich");
     std::fs::write(d.join("sai.vis"), "let x: int = \"chuoi\"\n").expect("ghi");
     std::fs::write(d.join("sai.err"), "VS0412\n").expect("ghi");
-    let (ci, oi, ei) = vis(&["test", d.to_str().unwrap()]);
-    let (cv, ov, ev) = vis(&["test", "--vm", d.to_str().unwrap()]);
+    let (ci, oi, ei) = vis(&["test", "--no-strict-caps", d.to_str().unwrap()]);
+    let (cv, ov, ev) = vis(&["test", "--no-strict-caps", "--vm", d.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp phải ok: {oi} {ei}");
     assert_eq!(cv, 0, "--vm phải ok (cùng mã VS0412): {ov} {ev}");
     assert!(oi.contains("ok 1"), "TAP interp: {oi}");

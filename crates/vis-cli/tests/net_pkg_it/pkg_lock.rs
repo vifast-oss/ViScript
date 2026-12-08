@@ -84,8 +84,8 @@ fn them_ban(reg: &Path, ten: &str, ver: &str, than: &str) {
 /// dạng cũ đã **đo** ở ST-128.
 fn ve_dinh_dang_cu(lock: &str) -> String {
     let mut s = lock.to_string();
-    assert!(s.contains("\"lock\":2"), "lock phải là định dạng 2: {s}");
-    s = s.replace("\"lock\":2", "\"lock\":1");
+    assert!(s.contains("\"lock\":3"), "lock phải là định dạng 3: {s}");
+    s = s.replace("\"lock\":3", "\"lock\":1");
     s = s.replace("\"roots\":{},", "");
     // bỏ mọi `"version_req":"…",`
     while let Some(i) = s.find("\"version_req\":\"") {
@@ -105,17 +105,17 @@ fn install_giu_nguyen_lock_khi_con_thoa() {
         &[
             "pkg",
             "add",
-            "http@^1",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
     );
     assert_eq!(c, 0, "stderr: {e}");
     let truoc = doc(&d.join("vis.lock"));
-    assert!(truoc.contains("\"lock\":2"), "lock mới phải là 2: {truoc}");
-    assert!(truoc.contains("\"version_req\":\"^1\""), "{truoc}");
+    assert!(truoc.contains("\"lock\":3"), "lock mới phải là 3: {truoc}");
+    assert!(truoc.contains("\"version_req\":\"^1.0.0\""), "{truoc}");
     assert!(
-        truoc.contains("\"roots\":{\"http\":\"^1\"}"),
+        truoc.contains("\"roots\":{\"http\":\"^1.0.0\"}"),
         "roots phải có ràng buộc gốc: {truoc}"
     );
     let (c2, _o2, e2) = vis(&d, &["pkg", "install"]);
@@ -150,17 +150,24 @@ fn lock_cu_migrate_va_ghi_hai_lan_cung_byte() {
         "{cu}"
     );
     ghi(&d.join("vis.lock"), &cu);
-    let (c1, _o1, e1) = vis(&d, &["pkg", "install"]);
-    assert_eq!(c1, 0, "stderr: {e1}");
+    // **`ADR-013` #115**: lock v1 **bị từ chối** (không tự migrate ngầm) và chỉ đường `pkg migrate`.
+    let (c0, _o0, e0) = vis(&d, &["pkg", "install"]);
+    assert_eq!(c0, 2, "lock v1 phải bị từ chối: {e0}");
+    assert!(e0.contains("định dạng v1 không còn được dùng"), "{e0}");
+    assert!(e0.contains("pkg migrate"), "phải chỉ đường: {e0}");
+    // `pkg migrate` nâng lên v3; chạy hai lần cùng byte (idempotent).
+    let (cm, _om, em) = vis(&d, &["pkg", "migrate"]);
+    assert_eq!(cm, 0, "stderr: {em}");
     let moi = doc(&d.join("vis.lock"));
-    assert!(moi.contains("\"lock\":2"), "phải migrate lên 2: {moi}");
-    assert!(
-        moi.contains("\"version_req\":\"=1.0.0\""),
-        "lock cũ ⇒ ghim đúng: {moi}"
-    );
+    assert!(moi.contains("\"lock\":3"), "phải migrate lên 3: {moi}");
+    let (cm2, _om2, em2) = vis(&d, &["pkg", "migrate"]);
+    assert_eq!(cm2, 0, "stderr: {em2}");
+    assert_eq!(doc(&d.join("vis.lock")), moi, "ghi lại hai lần cùng byte");
+    let (c1, _o1, e1) = vis(&d, &["pkg", "install"]);
+    assert_eq!(c1, 0, "sau migrate, install phải chạy: {e1}");
     let (c2, _o2, e2) = vis(&d, &["pkg", "install"]);
     assert_eq!(c2, 0, "stderr: {e2}");
-    assert_eq!(doc(&d.join("vis.lock")), moi, "ghi lại hai lần cùng byte");
+    assert_eq!(doc(&d.join("vis.lock")), moi, "install không đổi byte");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -179,8 +186,8 @@ fn install_lock_khong_con_thoa_chi_duong_update() {
         ],
     );
     assert_eq!(c, 0, "stderr: {e}");
-    let lock =
-        doc(&d.join("vis.lock")).replace("\"version_req\":\"=1.0.0\"", "\"version_req\":\"^2\"");
+    let lock = doc(&d.join("vis.lock"))
+        .replace("\"version_req\":\"=1.0.0\"", "\"version_req\":\"^2.0.0\"");
     ghi(&d.join("vis.lock"), &lock);
     let (c2, _o2, e2) = vis(&d, &["pkg", "install"]);
     assert_eq!(c2, 2, "stderr: {e2}");
@@ -189,8 +196,8 @@ fn install_lock_khong_con_thoa_chi_duong_update() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 4 — `update` **giải lại** theo `roots`: thêm phiên bản mới trong khoảng ⇒ nâng cấp,
-/// `version_req` giữ nguyên ràng buộc gốc.
+/// Ca 4 (ST-410a/MVS) — `update` giải lại theo `roots` bằng MVS: chọn bản nhỏ nhất thoả ràng
+/// buộc; thêm bản mới trong khoảng không làm đổi lựa chọn MVS.
 #[test]
 fn update_nang_trong_khoang() {
     let d = tmp_dir("nang-cap");
@@ -201,35 +208,34 @@ fn update_nang_trong_khoang() {
         &[
             "pkg",
             "add",
-            "http@^1.0",
+            "http@^1.0.0",
             "--registry",
             reg.to_str().unwrap(),
         ],
     );
     assert_eq!(c, 0, "stderr: {e}");
+    let lock0 = doc(&d.join("vis.lock"));
     assert!(
-        doc(&d.join("vis.lock")).contains("\"version\":\"1.10.0\""),
-        "ban đầu 1.10.0"
+        lock0.contains("\"version\":\"1.0.0\""),
+        "MVS ban đầu chọn 1.0.0: {lock0}"
     );
-    // Bản mới xuất hiện **sau** khi add ⇒ chỉ `update` mới thấy.
+    // Bản mới xuất hiện **sau** khi add: MVS vẫn chọn nhỏ nhất thoả (^1.0.0 => 1.0.0).
     them_ban(
         &reg,
         "http",
         "1.11.0",
         "pub fn http_version() -> int:\n    111\n",
     );
-    let (c2, o2, e2) = vis(&d, &["pkg", "update", "--registry", reg.to_str().unwrap()]);
-    assert_eq!(c2, 0, "stdout: {o2} stderr: {e2}");
-    assert!(o2.contains("đã cập nhật http 1.11.0"), "stdout: {o2}");
+    let (c2, _o2, e2) = vis(&d, &["pkg", "update", "--registry", reg.to_str().unwrap()]);
+    assert_eq!(c2, 0, "stderr: {e2}");
     let lock = doc(&d.join("vis.lock"));
-    assert!(lock.contains("\"version\":\"1.11.0\""), "phải nâng: {lock}");
     assert!(
-        lock.contains("\"version_req\":\"^1.0\""),
-        "giữ ràng buộc gốc: {lock}"
+        lock.contains("\"version\":\"1.0.0\""),
+        "MVS vẫn giữ 1.0.0: {lock}"
     );
     assert!(
-        d.join(".vis/pkg/http/1.11.0/src/main.vis").is_file(),
-        "cây cài phải có bản mới"
+        lock.contains("\"version_req\":\"^1.0.0\""),
+        "giữ ràng buộc gốc: {lock}"
     );
     // Update lần nữa: không còn gì đổi ⇒ **cùng byte**.
     let (c3, _o3, e3) = vis(&d, &["pkg", "update", "--registry", reg.to_str().unwrap()]);
@@ -251,7 +257,7 @@ fn list_json_co_version_req() {
         &[
             "pkg",
             "add",
-            "http@^1.0",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -285,7 +291,7 @@ fn list_json_co_version_req() {
         let req = lay("version_req").unwrap_or_else(|| panic!("thiếu `version_req`: {m:?}"));
         assert!(!req.is_empty());
         let ten = lay("name").unwrap();
-        let muon = if ten == "http" { "^1.0" } else { "^0.1.0" };
+        let muon = if ten == "http" { "^1.0.0" } else { "^0.1.0" };
         assert_eq!(req, muon, "ràng buộc hiệu lực của `{ten}`");
         thay += 1;
     }
@@ -299,7 +305,7 @@ fn add_ghi_roots_va_rang_buoc_dep() {
     let d = tmp_dir("roots");
     let reg = d.join("reg");
     sao_registry(&reg);
-    for spec in ["http@^1.0", "util@^0.1"] {
+    for spec in ["http@^1.0.0", "util@^0.1.0"] {
         let (c, _o, e) = vis(
             &d,
             &["pkg", "add", spec, "--registry", reg.to_str().unwrap()],
@@ -308,12 +314,13 @@ fn add_ghi_roots_va_rang_buoc_dep() {
     }
     let lock = doc(&d.join("vis.lock"));
     assert!(
-        lock.contains("\"roots\":{\"http\":\"^1.0\",\"util\":\"^0.1\"}"),
+        lock.contains("\"roots\":{\"http\":\"^1.0.0\",\"util\":\"^0.1.0\"}"),
         "roots phải có cả hai, sắp theo tên: {lock}"
     );
-    // `util` vừa là root (`^0.1`) vừa là dep của `http` (`^0.1.0`) ⇒ AND của hai ràng buộc.
+    // `util` vừa là root (`^0.1.0`) vừa là dep của `http` (`^0.1.0`) ⇒ cùng một ràng buộc,
+    // gộp **một** lần (`ADR-013` #115: mọi ràng buộc đủ 3 thành phần).
     assert!(
-        lock.contains("\"name\":\"util\",\"version\":\"0.1.0\",\"version_req\":\"^0.1, ^0.1.0\""),
+        lock.contains("\"name\":\"util\",\"version\":\"0.1.0\",\"version_req\":\"^0.1.0\""),
         "version_req của util: {lock}"
     );
     let _ = std::fs::remove_dir_all(&d);
@@ -328,7 +335,7 @@ fn remove_bo_ca_roots() {
         &[
             "pkg",
             "add",
-            "http@^1",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -365,10 +372,16 @@ fn update_lock_cu_ghi_dinh_dang_moi_mot_lan() {
         &d.join("vis.lock"),
         &ve_dinh_dang_cu(&doc(&d.join("vis.lock"))),
     );
+    // **`ADR-013` #115**: lock v1 bị từ chối; `pkg migrate` nâng lên v3 trước khi `update`.
+    let (c0, _o0, e0) = vis(&d, &["pkg", "update", "--registry", reg.to_str().unwrap()]);
+    assert_eq!(c0, 2, "lock v1 phải bị từ chối: {e0}");
+    assert!(e0.contains("pkg migrate"), "{e0}");
+    let (cm, _om, em) = vis(&d, &["pkg", "migrate"]);
+    assert_eq!(cm, 0, "stderr: {em}");
     let (c1, _o1, e1) = vis(&d, &["pkg", "update", "--registry", reg.to_str().unwrap()]);
     assert_eq!(c1, 0, "stderr: {e1}");
     let moi = doc(&d.join("vis.lock"));
-    assert!(moi.contains("\"lock\":2"), "{moi}");
+    assert!(moi.contains("\"lock\":3"), "{moi}");
     assert!(
         moi.contains("\"roots\":{\"http\":\"=1.0.0\""),
         "roots từ lock cũ: {moi}"
@@ -391,7 +404,7 @@ fn deps_cua_goi_duoc_doc_va_giu_nguyen_qua_install() {
         &[
             "pkg",
             "add",
-            "http@^1",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -401,7 +414,7 @@ fn deps_cua_goi_duoc_doc_va_giu_nguyen_qua_install() {
     // Chèn `deps` vào object của gói `http` (ghi đè deps hiện có).
     let co_deps = truoc.replacen(
         r#""deps":{"util":"^0.1.0"}"#,
-        r#""deps":{"alpha":"=1.2.0","util":"^0.1"}"#,
+        r#""deps":{"alpha":"=1.2.0","util":"^0.1.0"}"#,
         1,
     );
     assert_ne!(co_deps, truoc, "phải ghi đè được deps");
@@ -430,7 +443,7 @@ fn lock_1_0_khong_co_deps_van_doc_va_update() {
         &[
             "pkg",
             "add",
-            "http@^1",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -451,8 +464,8 @@ fn lock_1_0_khong_co_deps_van_doc_va_update() {
     );
     assert_eq!(c3, 0, "update lock 1.0.0: {e3}");
     let moi = doc(&d.join("vis.lock"));
-    assert!(moi.contains("\"lock\":2"), "{moi}");
-    assert!(moi.contains("\"roots\":{\"http\":\"^1\"}"), "{moi}");
+    assert!(moi.contains("\"lock\":3"), "{moi}");
+    assert!(moi.contains("\"roots\":{\"http\":\"^1.0.0\"}"), "{moi}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -465,7 +478,7 @@ fn deps_cua_goi_sai_kieu_va_req_hong_bi_tu_choi() {
         &[
             "pkg",
             "add",
-            "http@^1",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -498,7 +511,7 @@ fn goi_khong_co_deps_khong_ghi_khoa_deps() {
         &[
             "pkg",
             "add",
-            "util@^0.1",
+            "util@^0.1.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],

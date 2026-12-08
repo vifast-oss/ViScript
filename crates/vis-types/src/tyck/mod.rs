@@ -29,7 +29,7 @@ mod truong;
 mod tuy_chon;
 mod vd238;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 use sig::FnSig;
 
@@ -110,6 +110,9 @@ pub(crate) fn erase_gen(ty: &Type, gens: &[String]) -> Type {
             args: args.iter().map(|a| erase_gen(a, gens)).collect(),
         },
         Type::List(t) => Type::List(Box::new(erase_gen(t, gens))),
+        Type::Set(t) => Type::Set(Box::new(erase_gen(t, gens))),
+        Type::Stream(t) => Type::Stream(Box::new(erase_gen(t, gens))),
+        Type::DynTrait(n) => Type::DynTrait(n.clone()),
         Type::Map(k, v) => Type::Map(Box::new(erase_gen(k, gens)), Box::new(erase_gen(v, gens))),
         Type::Opt(t) => Type::Opt(Box::new(erase_gen(t, gens))),
         Type::Result(a, b) => {
@@ -140,6 +143,9 @@ pub(crate) fn thay_gen(ty: &Type, bang: &[(String, Type)]) -> Type {
             args: args.iter().map(|a| thay_gen(a, bang)).collect(),
         },
         Type::List(t) => Type::List(Box::new(thay_gen(t, bang))),
+        Type::Set(t) => Type::Set(Box::new(thay_gen(t, bang))),
+        Type::Stream(t) => Type::Stream(Box::new(thay_gen(t, bang))),
+        Type::DynTrait(n) => Type::DynTrait(n.clone()),
         Type::Map(k, v) => Type::Map(Box::new(thay_gen(k, bang)), Box::new(thay_gen(v, bang))),
         Type::Opt(t) => Type::Opt(Box::new(thay_gen(t, bang))),
         Type::Result(a, b) => {
@@ -162,6 +168,7 @@ pub fn check(hir: &Hir, symbols: &Symbols, types: &TypeTable) -> CheckOutput {
     // được phương thức — lowering **không** dispatch callee `Field` optional.
     let mret = vis_hir::MethodRet::from_hir_voi_bang(hir, types);
     let mut c = Checker::new(symbols, types, mret);
+    c.nap_impl_traits(hir);
     c.run(hir);
     // **ST-315d (VD-291 §3.4)** — `const` phụ thuộc vòng bị bắt **tĩnh** (`VS0304`); hàng rào
     // runtime (`ConstCycle`/trap) vẫn giữ cho artifact không qua `vis check`.
@@ -207,6 +214,8 @@ pub(crate) struct Checker<'a> {
     bo_qua_gan_pt: bool,
     /// **VD-269** — bảng phương thức người dùng (`impl`) theo kiểu nhận + tên.
     mret: vis_hir::MethodRet,
+    /// **ST-412f (VD-485)** — tập `(tên_kiểu, tên_trait)` đã `impl` tường minh.
+    impl_traits: HashSet<(String, String)>,
 }
 
 impl<'a> Checker<'a> {
@@ -231,6 +240,39 @@ impl<'a> Checker<'a> {
             fn_uses: BTreeSet::new(),
             bo_qua_gan_pt: false,
             mret,
+            impl_traits: HashSet::new(),
+        }
+    }
+
+    fn nap_impl_traits(&mut self, hir: &Hir) {
+        for it in &hir.items {
+            if let HItem::Impl(im) = it {
+                let Some(tr) = im.trait_name.as_ref() else {
+                    continue;
+                };
+                let tn = match &im.ty {
+                    Type::Int => "int".to_string(),
+                    Type::Float => "float".to_string(),
+                    Type::Str => "str".to_string(),
+                    Type::Bool => "bool".to_string(),
+                    Type::Unit => "()".to_string(),
+                    Type::Record(id) => self
+                        .types
+                        .rec(*id)
+                        .and_then(|r| r.name.clone())
+                        .unwrap_or_default(),
+                    Type::Enum(id) => self
+                        .types
+                        .enum_def(*id)
+                        .map(|e| e.name.clone())
+                        .unwrap_or_default(),
+                    Type::TypeRef { name, .. } => name.clone(),
+                    _ => continue,
+                };
+                if !tn.is_empty() {
+                    self.impl_traits.insert((tn, tr.clone()));
+                }
+            }
         }
     }
 
@@ -346,6 +388,7 @@ impl<'a> Checker<'a> {
                         .iter()
                         .map(|p| self.resolve_ann(&p.ty, p.span))
                         .collect();
+
                     let raw_ret = self.resolve_ann(&f.ret, f.span);
                     self.generic_scope = luu;
                     // …nhưng thân hàm và mọi chỗ khác dùng bản **đã xoá kiểu** (`{error}`).
@@ -496,7 +539,42 @@ impl<'a> Checker<'a> {
                 else_,
                 ..
             } => {
-                let got = self.kiem_expr(init);
+                // ST-412c: khi đích là list[dyn Trait], kiểm từng phần tử với trait.
+                let got = if let (Some(ann), vis_hir::hir::HExpr::List { items, .. }) =
+                    (ty.as_ref(), init)
+                {
+                    let ann_r = self.resolve_ann(ann, init.span());
+                    if let Type::List(inner) = &ann_r {
+                        if let Type::DynTrait(tr) = inner.as_ref() {
+                            let mut bad = false;
+                            for it in items {
+                                let t = self.kiem_expr(it);
+                                if !self.thoa_dyn_trait(&t, tr) {
+                                    self.diag(
+                                        MISMATCH,
+                                        format!(
+                                            "phần tử `list`: kiểu `{}` không thoả `dyn {tr}`",
+                                            self.show(&t)
+                                        ),
+                                        it.span(),
+                                    );
+                                    bad = true;
+                                }
+                            }
+                            if bad {
+                                Type::Error
+                            } else {
+                                ann_r
+                            }
+                        } else {
+                            self.kiem_expr(init)
+                        }
+                    } else {
+                        self.kiem_expr(init)
+                    }
+                } else {
+                    self.kiem_expr(init)
+                };
                 // **R3b (VD-178)**: `let x = r else:` — bóc `Result[T, E]`/`T?` cho ràng buộc;
                 // khối `else` nhận lỗi (`E`) hoặc không có ràng buộc (`T?`).
                 // **VD-263**: binder của `else e` xác định theo *pattern*, không theo kiểu vế phải:

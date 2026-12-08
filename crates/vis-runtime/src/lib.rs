@@ -17,6 +17,7 @@ pub mod stdlib;
 pub mod value_ops;
 pub mod worker;
 
+pub use builtin::stream_next_rc;
 pub use builtin::Host;
 pub use iter::{iter_items, ForIter};
 pub use rt::Scheduler;

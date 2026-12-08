@@ -85,6 +85,7 @@ impl<'a> Lowerer<'a> {
                 Type::Percent => "p".into(),
                 Type::Opt(t) => format!("O{}", desc(t, defs, recs, enums, depth + 1)),
                 Type::List(t) => format!("L{}", desc(t, defs, recs, enums, depth + 1)),
+                Type::Set(t) => format!("S{}", desc(t, defs, recs, enums, depth + 1)),
                 Type::Map(a, b) => format!(
                     "M{}{}",
                     desc(a, defs, recs, enums, depth + 1),
@@ -229,7 +230,7 @@ impl<'a> Lowerer<'a> {
                 }
                 args.iter().all(|x| self.json_hop_le(x, depth + 1))
             }
-            Type::List(x) | Type::Opt(x) => self.json_hop_le(x, depth + 1),
+            Type::List(x) | Type::Set(x) | Type::Opt(x) => self.json_hop_le(x, depth + 1),
             Type::Map(a, b) | Type::Result(a, b) => {
                 self.json_hop_le(a, depth + 1) && self.json_hop_le(b, depth + 1)
             }

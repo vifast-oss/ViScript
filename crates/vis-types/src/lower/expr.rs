@@ -250,7 +250,7 @@ impl<'a> Lowerer<'a> {
                     // dựng sẵn không có ký hiệu giá trị; đừng báo `VS0301` trước `maybe_enum_lit`.
                     Some(c) if c.kind == NodeKind::Ident => {
                         let ten = self.text_of(c.span).to_string();
-                        if self.resolve(&ten).is_none() && self.la_ten_kieu_dung_san(&ten) {
+                        if self.resolve(&ten).is_none() && self.ten_duoc_lam_tien_to(&ten) {
                             HExpr::Var {
                                 name: ten,
                                 sym: None,
@@ -284,16 +284,17 @@ impl<'a> Lowerer<'a> {
                 // `Var{name:"chan", sym:None}` + **đúng 1** đối số kiểu ⇒ `HExpr::ChanNew`. Người dùng
                 // khai `fn chan` (sym `Some`) ⇒ gọi hàm bình thường.
                 if node.kind == NodeKind::GenericCall {
-                    let callee = node
-                        .children()
-                        .next()
-                        .map(|c| self.lower_expr(c))
-                        .unwrap_or(HExpr::Error { span });
-                    let la_chan = matches!(
-                        &callee,
-                        HExpr::Var { name, sym: None, .. } if name == "chan"
-                    );
-                    if la_chan {
+                    // **ST-409e (`ADR-014` #143)**: `chan` là **soft keyword**, nên phải nhận diện
+                    // **trước** khi hạ callee — dưới `NamePolicy::Strict` việc hạ `Ident("chan")`
+                    // trước sẽ phát `VS0301` oan rồi mới thấy `ChanNew`. Người dùng khai `fn chan`
+                    // (`resolve("chan").is_some()`) vẫn đi đường gọi hàm bình thường; `let x = chan`
+                    // trần (không phải `GenericCall`) vẫn bị bắt tĩnh `VS0301`.
+                    let la_chan_soft = node.children().next().is_some_and(|c| {
+                        c.kind == NodeKind::Ident
+                            && self.text_of(c.span) == "chan"
+                            && self.resolve("chan").is_none()
+                    });
+                    if la_chan_soft {
                         let ty = node
                             .child(NodeKind::Generics)
                             .and_then(|g| g.children().next())
@@ -395,9 +396,13 @@ impl<'a> Lowerer<'a> {
                         {
                             // Chế độ lệnh (`.vish`) tự phân giải builtin như `time.now()` —
                             // không áp luật `use std.*` ở đây (ST-327d).
+                            // **ST-409e (`ADR-014` #143)**: dưới `Strict`, `lower_var_use` đã báo
+                            // đúng thông điệp "module `std.<m>` chưa được `use`" ⇒ ở đây **im** để
+                            // không phát trùng hai `VS0301` cho cùng một lần dùng tên.
                             if self.opts.kiem_tra_use_std
                                 && !self.opts.che_do_lenh
-                                && vis_types_stdlib::module_ho_tro(m)
+                                && self.opts.names != super::NamePolicy::Strict
+                                && vis_hir::stdlib::module_ho_tro(m)
                             {
                                 self.diag(
                                     &NAME_CODES[0],
@@ -576,11 +581,17 @@ impl<'a> Lowerer<'a> {
     /// **VD-258** — hạ **callee** của lời gọi: tên biến thể enum dựng sẵn (`Arr(…)`, `Integer(…)`)
     /// không có ký hiệu giá trị, nên đừng báo `VS0301` trước `maybe_enum_lit`. Chỉ áp cho tên
     /// **chưa phân giải** và **có** trong `variant_index` của lượt hạ.
+    ///
+    /// **ST-409e (`ADR-014` #143)** — mở rộng cho `newtype` (`Email("a@b")`), tên kiểu dựng sẵn
+    /// (`Error(…)`, `RowSet(…)`) và nhóm **builtin chỉ gọi được ở vị trí callee** (`assert`, họ
+    /// `select_*`, `ls`, `open`, `render`, `get`, `select`, `sort_by`, `where`, `each`, `first`,
+    /// `count`, `collect`, `pass`) ⇒ dưới `NamePolicy::Strict` **không** còn `VS0301` oan. Miễn
+    /// **chỉ ở vị trí callee**, nên `fn first` người dùng tự khai vẫn được ưu tiên (`resolve` khác
+    /// `None` thì không vào nhánh này) và `let f = first` trần vẫn bị bắt tĩnh.
     fn lower_callee(&mut self, node: &Node) -> HExpr {
         if node.kind == NodeKind::Ident {
             let ten = self.text_of(node.span).to_string();
-            if self.resolve(&ten).is_none() && self.variant_index.iter().any(|(n, _, _)| n == &ten)
-            {
+            if self.resolve(&ten).is_none() && self.la_ten_goi_duoc(&ten) {
                 let cu = self.suppress_name_diag;
                 self.suppress_name_diag = true;
                 let e = self.lower_expr(node);
@@ -589,6 +600,47 @@ impl<'a> Lowerer<'a> {
             }
         }
         self.lower_expr(node)
+    }
+
+    /// **ST-409e (`ADR-014` #143)** — tên **chưa phân giải** được phép làm **tiền tố** trong
+    /// `Field`/`OptField` mà không phát `VS0301`: kiểu dựng sẵn, `Option`/`Result`/`exec`/`std`
+    /// (module/prelude viết hoa) và tên **record/enum người dùng** đã khai trong đơn vị
+    /// (`User.from_json(j)`, `Color.Red`) ⇒ `maybe_enum_lit`/gọi tĩnh phân giải tiếp.
+    fn ten_duoc_lam_tien_to(&self, ten: &str) -> bool {
+        self.la_ten_kieu_dung_san(ten)
+            || matches!(ten, "Option" | "Result" | "exec" | "std")
+            || self.rec_names.iter().any(|(n, _)| n == ten)
+            || self.enum_names.iter().any(|(n, _)| n == ten)
+    }
+
+    /// **ST-409e (`ADR-014` #143)** — tên **chưa phân giải** được phép xuất hiện ở vị trí **callee**
+    /// mà không phát `VS0301`: biến thể enum, `newtype`, kiểu dựng sẵn, và builtin chỉ gọi được.
+    fn la_ten_goi_duoc(&self, ten: &str) -> bool {
+        /// Builtin **chỉ** hợp lệ ở vị trí gọi (không phải giá trị hạng nhất) — danh sách khoá theo
+        /// `ADR-014` #143; thêm/bớt phải qua Agent 0.
+        const BUILTIN_GOI_DUOC: [&str; 17] = [
+            "assert",
+            "select_recv",
+            "select_recv_timeout",
+            "select_send",
+            "select_send_timeout",
+            "ls",
+            "open",
+            "render",
+            "get",
+            "select",
+            "sort_by",
+            "where",
+            "each",
+            "first",
+            "count",
+            "collect",
+            "pass",
+        ];
+        self.variant_index.iter().any(|(n, _, _)| n == ten)
+            || self.newtypes.iter().any(|n| n == ten)
+            || self.la_ten_kieu_dung_san(ten)
+            || BUILTIN_GOI_DUOC.contains(&ten)
     }
 
     fn lower_if_expr(&mut self, node: &Node, expect: Option<Type>) -> HExpr {

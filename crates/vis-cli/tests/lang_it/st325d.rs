@@ -49,8 +49,8 @@ fn value_match_fallthrough_hai_engine_cung_vs0501() {
         "`check` phải xanh để ca runtime có ý nghĩa: {ce} / {co}"
     );
 
-    let (ci, oi, ei) = chay(&["run", ps]);
-    let (cv, ov, ev) = chay(&["run", "--vm", "--no-cache", ps]);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", ps]);
+    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", ps]);
     assert_eq!(ci, cv, "exit lệch: interp {ci} ({ei}) vs VM {cv} ({ev})");
     assert_eq!(ci, 101, "trap VS0501 ⇒ exit 101: interp {ei} / VM {ev}");
     assert!(ei.contains("VS0501"), "interp: {ei}");
@@ -69,8 +69,8 @@ fn value_match_khop_van_tra_gia_tri() {
         "fn main():\n    let x: int? = Some(1)\n    let v = match x:\n        Some(1): 10\n        None: 20\n    print(v)\n",
     );
     let ps = p.to_str().expect("utf8");
-    let (ci, oi, ei) = chay(&["run", ps]);
-    let (cv, ov, ev) = chay(&["run", "--vm", "--no-cache", ps]);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", ps]);
+    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", ps]);
     assert_eq!((ci, oi.clone()), (0, "10\n".to_string()), "interp: {ei}");
     assert_eq!((cv, ov.clone()), (0, "10\n".to_string()), "vm: {ev}");
 }
@@ -83,8 +83,8 @@ fn statement_match_fallthrough_hai_engine_cung_vs0501() {
         "fn main():\n    let x: int? = Some(2)\n    match x:\n        Some(1): print(10)\n        None: print(20)\n    print(30)\n",
     );
     let ps = p.to_str().expect("utf8");
-    let (ci, oi, ei) = chay(&["run", ps]);
-    let (cv, ov, ev) = chay(&["run", "--vm", "--no-cache", ps]);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", ps]);
+    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", ps]);
     assert_eq!(ci, cv, "exit lệch: interp {ci} ({ei}) vs VM {cv} ({ev})");
     assert_eq!(ci, 101, "trap VS0501 ⇒ exit 101: interp {ei} / VM {ev}");
     assert!(ei.contains("VS0501") && ei.contains(MSG), "interp: {ei}");

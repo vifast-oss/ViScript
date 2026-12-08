@@ -61,7 +61,7 @@ fn top_level_version_va_v() {
 /// Top-level version không được nuốt cờ của lệnh con: `vis run --version` vẫn lỗi dùng như cũ.
 #[test]
 fn top_level_version_khong_anh_huong_lenh_con() {
-    let (ma, out, err) = chay(&["run", "--version"]);
+    let (ma, out, err) = chay(&["run", "--no-strict-caps", "--version"]);
     assert_eq!(ma, 2, "stderr: {err}");
     assert_eq!(out, "", "không được in version cấp cao nhất");
     assert!(err.contains("vis run"), "stderr: {err}");

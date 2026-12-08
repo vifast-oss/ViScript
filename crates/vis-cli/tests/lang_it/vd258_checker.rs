@@ -30,7 +30,7 @@ fn tam(tag: &str) -> PathBuf {
 
 fn chay_tep(p: &Path, extra: &[&str]) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run").arg("--no-cache");
+    c.arg("run").arg("--no-strict-caps").arg("--no-cache");
     c.args(extra);
     c.arg(p);
     let o = c.output().expect("chạy vis run");

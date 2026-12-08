@@ -14,6 +14,14 @@ impl<'a> Parser<'a> {
         let mut elems = Vec::new();
         let t = self.tok();
         match t.kind {
+            Kind::Kw
+                if t.text == "dyn" && matches!(self.tok_at(1).kind, Kind::Ident | Kind::Kw) =>
+            {
+                // ST-412c (ADR-014 Pha 3B): soft-keyword `dyn Trait` CHỈ ở vị trí kiểu.
+                elems.push(self.bump()); // `dyn`
+                let p = self.dotted_path()?;
+                Self::push_node(&mut elems, p);
+            }
             Kind::Ident => {
                 let p = self.dotted_path()?;
                 Self::push_node(&mut elems, p);

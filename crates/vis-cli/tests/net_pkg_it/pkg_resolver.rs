@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-128 (VD-125)** — `vis pkg add` dùng **resolver tất định**: chọn phiên bản cao nhất thoả,
-//! quay lui khi xung đột, mã `VS0704` kèm **chuỗi ràng buộc**, và **hai lần chạy cho cùng byte**.
+//! **ST-128 (VD-125) + ST-410a (ADR-013/MVS)** — `vis pkg add` dùng **resolver tất định**: chọn
+//! phiên bản **nhỏ nhất** thoả (MVS), quay lui khi xung đột, mã `VS0704` kèm **chuỗi ràng buộc**,
+//! và **hai lần chạy cho cùng byte**.
 //!
 //! Unit test của resolver ở `crates/vis-cli/src/pkg/resolver.rs` (17 ca); tệp này kiểm **đường CLI**
 //! (registry thật trên đĩa + `vis.lock`), hermetic: mỗi ca một thư mục tạm.
@@ -60,24 +61,24 @@ fn tao_goi(reg: &Path, ten: &str, ver: &str, deps: &[(&str, &str)]) {
     std::fs::write(dir.join("manifest.json"), m).expect("ghi manifest");
 }
 
-/// Ca 1 — `http@^1.0` chọn **cao nhất** thoả (`1.10.0`) + kéo `util`; `^1` cũng vậy.
+/// Ca 1 — `http@^1.0` chọn **nhỏ nhất** thoả MVS (`1.0.0`) + kéo `util`.
 #[test]
 fn chon_cao_nhat_theo_rang_buoc() {
-    let d = tmp_dir("cao-nhat");
+    let d = tmp_dir("mvs-nho-nhat");
     let (c, _o, e) = vis(
         &d,
         &[
             "pkg",
             "add",
-            "http@^1.0",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
     );
     assert_eq!(c, 0, "stderr: {e}");
     assert!(
-        d.join(".vis/pkg/http/1.10.0/src/main.vis").is_file(),
-        "^1.0 ⇒ 1.10.0 (cao nhất thoả)"
+        d.join(".vis/pkg/http/1.0.0/src/main.vis").is_file(),
+        "^1.0 ⇒ 1.0.0 (MVS nhỏ nhất thoả)"
     );
     assert!(d.join(".vis/pkg/util/0.1.0/src/main.vis").is_file(), "dep");
     let _ = std::fs::remove_dir_all(&d);
@@ -112,7 +113,7 @@ fn khoang_chon_dung_tran() {
         &[
             "pkg",
             "add",
-            "http@<1.9",
+            "http@<1.9.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -132,14 +133,14 @@ fn khong_thoa_bao_vs0704_exit_2() {
         &[
             "pkg",
             "add",
-            "http@^2",
+            "http@^2.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
     );
     assert_eq!(c, 2, "stdout: {out} stderr: {err}");
     assert!(err.contains("VS0704"), "phải có mã mới: {err}");
-    assert!(err.contains("http") && err.contains("^2"), "{err}");
+    assert!(err.contains("http") && err.contains("^2.0.0"), "{err}");
     assert!(
         err.contains("1.0.0") && err.contains("1.10.0"),
         "phải liệt kê bản **có**: {err}"
@@ -155,7 +156,7 @@ fn khong_thoa_bao_vs0704_exit_2() {
 fn xung_dot_qua_dep_neu_nguon() {
     let d = tmp_dir("chuoi");
     let reg = d.join("registry");
-    tao_goi(&reg, "a", "1.0.0", &[("b", "^2")]);
+    tao_goi(&reg, "a", "1.0.0", &[("b", "^2.0.0")]);
     tao_goi(&reg, "b", "1.0.0", &[]);
     tao_goi(&reg, "b", "1.4.0", &[]);
     let (c, _o, err) = vis(
@@ -164,7 +165,7 @@ fn xung_dot_qua_dep_neu_nguon() {
     );
     assert_eq!(c, 2, "stderr: {err}");
     assert!(err.contains("VS0704"), "{err}");
-    assert!(err.contains("^2"), "{err}");
+    assert!(err.contains("^2.0.0"), "{err}");
     assert!(
         err.contains("a@1.0.0"),
         "phải nêu **nguồn** ràng buộc: {err}"
@@ -185,7 +186,7 @@ fn hai_lan_chay_cung_byte_lock() {
             &[
                 "pkg",
                 "add",
-                "http@^1",
+                "http@^1.0.0",
                 "--registry",
                 fixture().to_str().unwrap(),
             ],
@@ -200,7 +201,7 @@ fn hai_lan_chay_cung_byte_lock() {
         &[
             "pkg",
             "add",
-            "http@^1",
+            "http@^1.0.0",
             "--registry",
             fixture().to_str().unwrap(),
         ],
@@ -215,7 +216,7 @@ fn hai_lan_chay_cung_byte_lock() {
 #[test]
 fn rang_buoc_sai_cu_phap_exit_2() {
     let d = tmp_dir("sai-cu-phap");
-    for spec in ["http@^", "http@1.x", "http@>=1.0.0||<2"] {
+    for spec in ["http@^", "http@1.x", "http@>=1.0.0||<2.0.0"] {
         let (c, _o, e) = vis(
             &d,
             &[

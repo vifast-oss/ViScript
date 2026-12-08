@@ -50,21 +50,98 @@ impl std::error::Error for LoiSemver {}
 pub const LY_DO_PRERELEASE: &str =
     "prerelease/build metadata bị từ chối — phiên bản VS2 chỉ có MAJOR.MINOR.PATCH số nguyên (VD-125)";
 
-/// Tách `MAJOR[.MINOR[.PATCH]]` — trả `(major, minor, patch, số thành phần đã ghi)`.
+/// Loại prerelease được phép trên track v2.0 (ADR-013 #115): `alpha.N` hoặc `rc.N`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PreKind {
+    Alpha,
+    Rc,
+}
+
+impl PreKind {
+    fn hang(self) -> u8 {
+        match self {
+            PreKind::Alpha => 0,
+            PreKind::Rc => 1,
+        }
+    }
+}
+
+impl fmt::Display for PreKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            PreKind::Alpha => f.write_str("alpha"),
+            PreKind::Rc => f.write_str("rc"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Pre {
+    pub kind: PreKind,
+    pub n: u64,
+}
+
+impl fmt::Display for Pre {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}.{}", self.kind, self.n)
+    }
+}
+
+fn parse_pre(goc: &str, s: &str) -> Result<Pre, LoiSemver> {
+    let (kind, n_str) = if let Some(v) = s.strip_prefix("alpha.") {
+        (PreKind::Alpha, v)
+    } else if let Some(v) = s.strip_prefix("rc.") {
+        (PreKind::Rc, v)
+    } else {
+        return Err(LoiSemver::moi(
+            goc,
+            "prerelease chỉ hỗ trợ `-alpha.N` hoặc `-rc.N` (ADR-013/#115)",
+        ));
+    };
+    if n_str.is_empty() || !n_str.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(LoiSemver::moi(
+            goc,
+            "số prerelease phải là số nguyên không âm",
+        ));
+    }
+    if n_str.len() > 1 && n_str.starts_with('0') {
+        return Err(LoiSemver::moi(
+            goc,
+            format!("số prerelease `{n_str}` có 0 đứng đầu"),
+        ));
+    }
+    let n = n_str
+        .parse::<u64>()
+        .map_err(|_| LoiSemver::moi(goc, format!("số prerelease `{n_str}` tràn u64")))?;
+    Ok(Pre { kind, n })
+}
+
+/// Tách `MAJOR.MINOR.PATCH[-pre]` — trả `(major, minor, patch, pre, số thành phần số đã ghi)`.
 ///
-/// `n` cần cho luật chặn trên của `^`/`~` (giống Cargo): `^0` khác `^0.0` khác `^0.0.0`.
-fn tac_so(goc: &str, s: &str) -> Result<(u64, u64, u64, u8), LoiSemver> {
+/// **ST-409c (VD-475, ADR-013 #115)**: yêu cầu **đủ 3 thành phần** số; prerelease chỉ
+/// `alpha.N`/`rc.N`; không hỗ trợ build metadata `+...`.
+fn tac_so(goc: &str, s: &str) -> Result<(u64, u64, u64, Option<Pre>, u8), LoiSemver> {
     if s.is_empty() {
         return Err(LoiSemver::moi(goc, "thiếu số phiên bản"));
     }
-    if s.contains('-') || s.contains('+') {
-        return Err(LoiSemver::moi(goc, LY_DO_PRERELEASE));
-    }
-    let phan: Vec<&str> = s.split('.').collect();
-    if phan.len() > 3 {
+    if s.contains('+') {
         return Err(LoiSemver::moi(
             goc,
-            format!("quá 3 thành phần (`{}`)", phan.len()),
+            "build metadata `+...` bị từ chối (ADR-013/#115)",
+        ));
+    }
+    let (core, pre) = match s.split_once('-') {
+        Some((c, p)) => (c, Some(parse_pre(goc, p)?)),
+        None => (s, None),
+    };
+    let phan: Vec<&str> = core.split('.').collect();
+    if phan.len() != 3 {
+        return Err(LoiSemver::moi(
+            goc,
+            format!(
+                "phiên bản phải đủ MAJOR.MINOR.PATCH (nhận {} thành phần); gợi ý: ghi đủ 3 thành phần, ví dụ `1.2.0`",
+                phan.len()
+            ),
         ));
     }
     let mut so = [0u64; 3];
@@ -85,32 +162,55 @@ fn tac_so(goc: &str, s: &str) -> Result<(u64, u64, u64, u8), LoiSemver> {
             .parse::<u64>()
             .map_err(|_| LoiSemver::moi(goc, format!("số `{p}` tràn u64")))?;
     }
-    Ok((so[0], so[1], so[2], phan.len() as u8))
+    Ok((so[0], so[1], so[2], pre, 3))
 }
 
-/// Phiên bản `MAJOR.MINOR.PATCH` — **đúng ba** thành phần, số nguyên, không prerelease.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// Phiên bản `MAJOR.MINOR.PATCH[-alpha.N|-rc.N]` (ADR-013/#115).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Version {
     pub major: u64,
     pub minor: u64,
     pub patch: u64,
+    pub pre: Option<Pre>,
+}
+
+impl Ord for Version {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        let a = (self.major, self.minor, self.patch);
+        let b = (other.major, other.minor, other.patch);
+        match a.cmp(&b) {
+            std::cmp::Ordering::Equal => match (&self.pre, &other.pre) {
+                (None, None) => std::cmp::Ordering::Equal,
+                (Some(_), None) => std::cmp::Ordering::Less,
+                (None, Some(_)) => std::cmp::Ordering::Greater,
+                (Some(x), Some(y)) => (x.kind.hang(), x.n).cmp(&(y.kind.hang(), y.n)),
+            },
+            o => o,
+        }
+    }
+}
+
+impl PartialOrd for Version {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 impl Version {
-    /// Tạo từ ba số.
+    /// Tạo từ ba số (không prerelease).
     pub fn moi(major: u64, minor: u64, patch: u64) -> Self {
         Self {
             major,
             minor,
             patch,
+            pre: None,
         }
     }
 
-    /// Đọc `MAJOR.MINOR.PATCH` (bỏ khoảng trắng hai đầu); **đỏ** nếu thiếu/thừa thành phần, không
-    /// phải số, có 0 đứng đầu, tràn `u64`, hoặc có prerelease/build metadata.
+    /// Đọc `MAJOR.MINOR.PATCH[-alpha.N|-rc.N]` (bỏ khoảng trắng hai đầu).
     pub fn parse(s: &str) -> Result<Self, LoiSemver> {
         let t = s.trim();
-        let (major, minor, patch, n) = tac_so(s, t)?;
+        let (major, minor, patch, pre, n) = tac_so(s, t)?;
         if n != 3 {
             return Err(LoiSemver::moi(
                 s,
@@ -121,13 +221,17 @@ impl Version {
             major,
             minor,
             patch,
+            pre,
         })
     }
 }
 
 impl fmt::Display for Version {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}.{}.{}", self.major, self.minor, self.patch)
+        match &self.pre {
+            Some(p) => write!(f, "{}.{}.{}-{}", self.major, self.minor, self.patch, p),
+            None => write!(f, "{}.{}.{}", self.major, self.minor, self.patch),
+        }
     }
 }
 
@@ -158,21 +262,28 @@ impl ToanTu {
     }
 }
 
-/// Một ràng buộc đơn: `toán tử` + `MAJOR[.MINOR[.PATCH]]` + **số thành phần đã ghi** `n`.
+/// Một ràng buộc đơn: `toán tử` + `MAJOR.MINOR.PATCH[-pre]` (ADR-013/#115: đủ 3 thành phần).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Khoang {
     pub tt: ToanTu,
     pub major: u64,
     pub minor: u64,
     pub patch: u64,
-    /// Số thành phần **đã ghi** (1..=3) — quyết định chặn trên của `^`/`~` và dạng in chuẩn hoá.
+    /// Số thành phần **đã ghi** (luôn 3 trên track v2.0).
     pub n: u8,
+    /// Prerelease cơ sở (nếu có).
+    pub pre: Option<Pre>,
 }
 
 impl Khoang {
-    /// Cận dưới (đã điền 0 cho thành phần thiếu).
+    /// Cận dưới.
     fn san(&self) -> Version {
-        Version::moi(self.major, self.minor, self.patch)
+        Version {
+            major: self.major,
+            minor: self.minor,
+            patch: self.patch,
+            pre: self.pre,
+        }
     }
 
     /// Chặn trên **không kể** — chỉ `^`/`~` có; luật Cargo, phụ thuộc `n`.
@@ -336,13 +447,14 @@ fn doc_khoang(goc: &str, p: &str) -> Result<Khoang, LoiSemver> {
             format!("thiếu số sau toán tử `{}`", tt.dau()),
         ));
     }
-    let (major, minor, patch, n) = tac_so(goc, con)?;
+    let (major, minor, patch, pre, n) = tac_so(goc, con)?;
     Ok(Khoang {
         tt,
         major,
         minor,
         patch,
         n,
+        pre,
     })
 }
 
@@ -384,14 +496,30 @@ mod tests {
     }
 
     #[test]
-    fn version_tu_choi_prerelease_va_build() {
-        for s in ["1.2.3-beta", "1.2.3-beta.1", "1.2.3+build5", "1.0.0-rc.1+x"] {
-            let e = Version::parse(s).unwrap_err();
-            assert_eq!(e.ly_do, LY_DO_PRERELEASE, "ca {s:?}");
+    fn version_prerelease_kiem_soat_adr013() {
+        // ST-409c / ADR-013 #115: hỗ trợ alpha.N và rc.N.
+        let a = Version::parse("2.0.0-alpha.1").unwrap();
+        assert_eq!(a.major, 2);
+        assert_eq!(a.minor, 0);
+        assert_eq!(a.patch, 0);
+        assert!(a.pre.is_some());
+        assert_eq!(a.to_string(), "2.0.0-alpha.1");
+        let rc = Version::parse("1.0.0-rc.2").unwrap();
+        assert!(
+            a < Version::parse("2.0.0").unwrap(),
+            "prerelease < bản phát hành"
+        );
+        assert!(Version::parse("1.0.0-alpha.1").unwrap() < rc, "alpha < rc");
+        // vẫn từ chối dạng tự do / build metadata
+        for s in [
+            "1.2.3-beta",
+            "1.2.3-beta.1",
+            "1.2.3+build5",
+            "1.0.0-rc.1+x",
+            "1.0.0-alpha",
+        ] {
+            assert!(Version::parse(s).is_err(), "phải từ chối {s:?}");
         }
-        // Chẩn đoán phải nêu **đúng** chuỗi gốc + VD-125.
-        let e = Version::parse("1.2.3-beta").unwrap_err().to_string();
-        assert!(e.contains("1.2.3-beta") && e.contains("VD-125"), "{e}");
     }
 
     #[test]
@@ -445,8 +573,14 @@ mod tests {
         assert!(e.ly_do.contains("*"), "{e}");
         let e = VersionReq::parse(">=1.0.0,").unwrap_err();
         assert!(e.ly_do.contains("dấu phẩy"), "{e}");
-        let e = VersionReq::parse("^1.2.3-beta").unwrap_err();
-        assert_eq!(e.ly_do, LY_DO_PRERELEASE);
+        let e = VersionReq::parse("^1.2.3-beta.1").unwrap_err();
+        assert!(
+            e.ly_do.contains("alpha.N") || e.ly_do.contains("rc.N"),
+            "{e}"
+        );
+        // #115: thiếu thành phần bị từ chối kèm gợi ý.
+        let e = VersionReq::parse("^1.2").unwrap_err();
+        assert!(e.ly_do.contains("MAJOR.MINOR.PATCH"), "{e}");
     }
 
     // ----- 25..37: từng toán tử -----
@@ -471,15 +605,13 @@ mod tests {
         // ^0.0.3 ⇒ >=0.0.3 <0.0.4
         assert!(khop("^0.0.3", "0.0.3"));
         assert!(!khop("^0.0.3", "0.0.4"));
-        // ^0.0 ⇒ >=0.0.0 <0.1.0
-        assert!(khop("^0.0", "0.0.9"));
-        assert!(!khop("^0.0", "0.1.0"));
-        // ^0 ⇒ >=0.0.0 <1.0.0
-        assert!(khop("^0", "0.9.9"));
-        assert!(!khop("^0", "1.0.0"));
         // ^0.0.0 ⇒ chỉ đúng 0.0.0
         assert!(khop("^0.0.0", "0.0.0"));
         assert!(!khop("^0.0.0", "0.0.1"));
+        // ST-409c / ADR-013 #115: ràng buộc thiếu thành phần bị từ chối.
+        for s in ["^0.0", "^0", "^1", "~1", "=1", "=1.2"] {
+            assert!(VersionReq::parse(s).is_err(), "phải từ chối {s:?}");
+        }
     }
 
     #[test]
@@ -489,18 +621,13 @@ mod tests {
         assert!(khop("~1.2.3", "1.2.9"));
         assert!(!khop("~1.2.3", "1.3.0"));
         assert!(!khop("~1.2.3", "1.2.2"));
-        // ~1.2 ⇒ >=1.2.0 <1.3.0
-        assert!(khop("~1.2", "1.2.0"));
-        assert!(!khop("~1.2", "1.3.0"));
-        // ~1 ⇒ >=1.0.0 <2.0.0
-        assert!(khop("~1", "1.9.0"));
-        assert!(!khop("~1", "2.0.0"));
         // ~0.0.3 ⇒ >=0.0.3 <0.1.0
         assert!(khop("~0.0.3", "0.0.9"));
         assert!(!khop("~0.0.3", "0.1.0"));
-        // ~0.0 ⇒ >=0.0.0 <0.1.0
-        assert!(khop("~0.0", "0.0.0"));
-        assert!(!khop("~0.0", "0.1.0"));
+        // #115: dạng thiếu thành phần bị từ chối.
+        assert!(VersionReq::parse("~1.2").is_err());
+        assert!(VersionReq::parse("~1").is_err());
+        assert!(VersionReq::parse("~0.0").is_err());
     }
 
     #[test]
@@ -508,10 +635,9 @@ mod tests {
         assert!(khop("=1.2.3", "1.2.3"));
         assert!(!khop("=1.2.3", "1.2.4"));
         assert!(!khop("=1.2.3", "1.2.2"));
-        // `=` với phiên bản thiếu thành phần ⇒ điền 0.
-        assert!(khop("=1.2", "1.2.0"));
-        assert!(!khop("=1.2", "1.2.1"));
-        assert!(khop("=1", "1.0.0"));
+        // #115: thiếu thành phần bị từ chối (không còn điền 0).
+        assert!(VersionReq::parse("=1.2").is_err());
+        assert!(VersionReq::parse("=1").is_err());
     }
 
     #[test]
@@ -522,9 +648,8 @@ mod tests {
         assert!(khop(">=1.2.3", "1.2.3"));
         assert!(khop(">=1.2.3", "9.0.0"));
         assert!(!khop(">=1.2.3", "1.2.2"));
-        // `>1.2` = lớn hơn 1.2.0.
-        assert!(khop(">1.2", "1.2.1"));
-        assert!(!khop(">1.2", "1.2.0"));
+        // #115: thiếu thành phần bị từ chối.
+        assert!(VersionReq::parse(">1.2").is_err());
     }
 
     #[test]
@@ -533,8 +658,8 @@ mod tests {
         assert!(!khop("<1.2.3", "1.2.3"));
         assert!(khop("<=1.2.3", "1.2.3"));
         assert!(!khop("<=1.2.3", "1.2.4"));
-        assert!(khop("<2", "1.99.99"));
-        assert!(!khop("<2", "2.0.0"));
+        // #115: thiếu thành phần bị từ chối.
+        assert!(VersionReq::parse("<2").is_err());
     }
 
     #[test]
@@ -542,11 +667,11 @@ mod tests {
         assert!(khop("1.2.3", "1.9.0"));
         assert!(!khop("1.2.3", "2.0.0"));
         assert!(!khop("1.2.3", "1.2.2"));
-        // `1.0` (thiếu PATCH) cũng là `^1.0` ⇒ <2.0.0.
-        assert!(khop("1.0", "1.5.0"));
-        assert!(!khop("1.0", "2.0.0"));
         // Không toán tử ⇒ cùng ngữ nghĩa `^`.
         assert_eq!(req("1.2.3"), req("^1.2.3"));
+        // #115: thiếu thành phần bị từ chối.
+        assert!(VersionReq::parse("1.0").is_err());
+        assert!(VersionReq::parse("1").is_err());
     }
 
     // ----- 40..46: AND, chuẩn hoá, thứ tự -----
@@ -560,8 +685,8 @@ mod tests {
         assert!(khop(">=1.0.0, <2.0.0, >=1.4.0", "1.4.0"));
         assert!(!khop(">=1.0.0, <2.0.0, >=1.4.0", "1.3.9"));
         // Trộn `^` với chặn trên.
-        assert!(khop("^1, <1.4", "1.3.9"));
-        assert!(!khop("^1, <1.4", "1.4.0"));
+        assert!(khop("^1.0.0, <1.4.0", "1.3.9"));
+        assert!(!khop("^1.0.0, <1.4.0", "1.4.0"));
         // Khoảng rỗng ⇒ không phiên bản nào thoả (ca xung đột cổ điển).
         let r = req(">=2.0.0, <1.0.0");
         assert!(!r.khop(&v("1.5.0")));
@@ -573,11 +698,7 @@ mod tests {
         assert_eq!(req("1.2.3").to_string(), "^1.2.3");
         assert_eq!(req(" 1.2.3 ").to_string(), "^1.2.3");
         assert_eq!(req(">=1.0.0,<2.0.0").to_string(), ">=1.0.0, <2.0.0");
-        assert_eq!(req("^0").to_string(), "^0");
-        assert_eq!(req("^0.0").to_string(), "^0.0");
-        assert_eq!(req("~1.2").to_string(), "~1.2");
         assert_eq!(req("=1.2.3").to_string(), "=1.2.3");
-        assert_eq!(req("<=2").to_string(), "<=2");
         assert_eq!(req("^1.2.3").chuan_hoa(), "^1.2.3");
         // Giữ **thứ tự** đã ghi (tất định).
         assert_eq!(req("<2.0.0, >=1.0.0").to_string(), "<2.0.0, >=1.0.0");
@@ -586,11 +707,12 @@ mod tests {
 
     #[test]
     fn binh_dang_ngu_nghia() {
-        assert_eq!(req("^1.2"), req("^1.2"));
-        assert_ne!(req("^1.2"), req("^1.2.0"), "`n` khác ⇒ chặn trên khác");
+        assert_eq!(req("^1.2.0"), req("^1.2.0"));
         assert_eq!(req("1.2.3"), req("^1.2.3"));
         assert_eq!(req(">=1.0.0,<2.0.0"), req(">=1.0.0, <2.0.0"));
         assert_ne!(req(">=1.0.0"), req(">1.0.0"));
+        // #115: dạng thiếu thành phần không còn hợp lệ.
+        assert!(VersionReq::parse("^1.2").is_err());
     }
 
     #[test]
@@ -613,6 +735,7 @@ mod tests {
             minor: 0,
             patch: 0,
             n: 3,
+            pre: None,
         };
         let r = VersionReq::tu_ds(vec![k]);
         assert!(r.khop(&v("1.0.0")));

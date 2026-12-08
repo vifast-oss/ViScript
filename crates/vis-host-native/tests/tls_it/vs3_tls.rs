@@ -476,7 +476,8 @@ fn vis_run_https_loi_tls_khong_panic() {
 
     let chay = |vm: bool| {
         let mut c = Command::new(crate::common::vis_bin());
-        c.arg("run");
+        // **ST-409e (`ADR-014` #33)**: harness TLS chạm `net` ⇒ cờ thoát hiểm.
+        c.arg("run").arg("--no-strict-caps");
         if vm {
             c.arg("--vm").arg("--no-cache");
         }
@@ -508,7 +509,8 @@ fn vis_run_https_loi_tls_khong_panic() {
 #[cfg(any(unix, windows))]
 fn chay_async(p: &Path, vm: bool, goc: &Path, arg: &str) -> (i32, String, String, Duration) {
     let mut c = Command::new(crate::common::vis_bin());
-    c.arg("run");
+    // **ST-409e (`ADR-014` #33)**: harness TLS async chạm `net` ⇒ cờ thoát hiểm.
+    c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--vm").arg("--no-cache");
     }

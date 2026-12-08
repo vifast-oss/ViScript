@@ -14,6 +14,8 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
+**Bổ sung v2.0 (Sóng 100–106, phát hành chính thức `v2.0.0` GA)**: thêm `set[T]` (ST-410c/d, 8 phương thức), `stream[T]` lazy (ST-412b/e, 9 phương thức lõi: `next`/`map`/`filter`/`take`/`skip`/`collect`/`count`/`fold`/`for_each`; không phải `std.stream.*` trong `FUNCS`), `dyn Trait`/`list[dyn Trait]` (ST-412c/f, dispatch 0-unsafe), `Error.span: Span?` (`e.span?.to_str()`, ST-410b), `chan[T](0)` rendezvous + wait-set drain (ST-409f, #71/#72) + scheduler M:N StealPool + `SendValue`/`SharedChan` + `CycleTracker` 0-unsafe (ST-411a..e, #12); strict-caps bật mặc định (ST-409b/e, #33, `--no-strict-caps` để tắt tạm); `NamePolicy::Strict` mặc định (ST-409b/e, #143); `vis.lock` v3 (`LOCK_PHIEN_BAN=3`, ST-409c/410a/412a, trường `manifest_hash/sig/checksum_db/deps`) + `vis.toml` (MVS) + Ed25519/SumDB fail-closed (`VS0708`, ST-412a); `vis migrate` 5 luật `V2-ERRSPAN/V2-CAPS/V2-SET/V2-CHAN0/V2-LOCK` (ST-412d/f); VBC1 `VERSION=2` (giữ từ ST-246/VD-244, cache re-pin ST-413a), ABI plugin V2=2 tương thích V1 (ST-412b). Xem `docs/COMPATIBILITY-v2.md` và `docs/MIGRATION-v1-to-v2.md`.
+
 ---
 
 ## 1. Tổng quan

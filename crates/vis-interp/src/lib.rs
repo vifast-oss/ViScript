@@ -136,7 +136,7 @@ pub fn run_with_hosts_caps<'a>(
     db: Option<&'a mut dyn vis_core::host::DbHost>,
     caps: &[(u32, Value)],
 ) -> RunOutput {
-    run_with_hosts_caps_mode(
+    let out = run_with_hosts_caps_mode(
         text,
         hir,
         symbols,
@@ -151,7 +151,9 @@ pub fn run_with_hosts_caps<'a>(
         None,
         false,
         None,
-    )
+    );
+    let _ = vis_core::value::gc::collect();
+    out
 }
 
 /// **VS3-3b/W5 (P1)** — thân chung `run_with_hosts_caps` + chọn chế độ evaluator.

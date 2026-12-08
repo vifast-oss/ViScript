@@ -53,7 +53,7 @@ fn vis(args: &[&str]) -> (i32, String, String) {
 
 fn ca_test(d: &Path, them: &[&str]) -> (i32, String, String) {
     let dp = ps(d);
-    let mut args = vec!["test", "--json", dp.as_str()];
+    let mut args = vec!["test", "--no-strict-caps", "--json", dp.as_str()];
     args.extend_from_slice(them);
     vis(&args)
 }
@@ -157,7 +157,7 @@ fn khong_json_tap_nguyen_ven() {
     let mong =
         "TAP version 13\n1..3\nok 1 - a\nnot ok 2 - b\n# b:5:1: VS0501 assert thất bại\nok 3 - c\n";
     let dp = ps(&d);
-    let (ma, o, e) = vis(&["test", &dp]);
+    let (ma, o, e) = vis(&["test", "--no-strict-caps", &dp]);
     assert_eq!(ma, 1, "{e}");
     assert_eq!(e, "");
     assert_eq!(o, mong);
@@ -225,7 +225,7 @@ fn test_json_ten_tieng_viet() {
     let d = tam("ten-viet");
     ghi(&d, "v.vis", "test fn kiểm_tra():\n    assert 1 == 1\n");
     let dp = ps(&d);
-    let (ma, o, e) = vis(&["test", "--json", &dp]);
+    let (ma, o, e) = vis(&["test", "--no-strict-caps", "--json", &dp]);
     assert_eq!(ma, 0, "{e}");
     assert_eq!(e, "");
     let code = r#"import json,sys

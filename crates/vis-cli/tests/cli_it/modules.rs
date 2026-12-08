@@ -40,7 +40,7 @@ fn chay(args: &[&str], extra_env: &[(&str, &str)]) -> Kq {
 
 fn run(rel: &str) -> Kq {
     let p = tep(rel);
-    chay(&["run", &p], &[])
+    chay(&["run", "--no-strict-caps", &p], &[])
 }
 
 #[test]
@@ -60,9 +60,9 @@ fn hai_tang_noi_dung_dung() {
 #[test]
 fn vm_va_interp_cung_ket_qua() {
     let p = tep("co-ban/main.vis");
-    let a = chay(&["run", &p], &[]);
+    let a = chay(&["run", "--no-strict-caps", &p], &[]);
     let b = chay(
-        &["run", "--vm", &p],
+        &["run", "--no-strict-caps", "--vm", &p],
         &[("XDG_CACHE_HOME", "/tmp/vis-mod-test-cache")],
     );
     assert_eq!(a.out, b.out);
@@ -96,7 +96,7 @@ fn std_fs_bao_st27() {
         "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.io\nprint(1)\n",
     )
     .expect("ghi");
-    let k2 = chay(&["run", p.to_str().unwrap()], &[]);
+    let k2 = chay(&["run", "--no-strict-caps", p.to_str().unwrap()], &[]);
     assert_eq!(k2.code, 2, "stderr: {}", k2.err);
     assert!(
         k2.err.contains("VS0701") && k2.err.contains("VS1b") || k2.err.contains("chưa hỗ trợ"),
@@ -177,7 +177,7 @@ fn check_bao_dung_tep_va_dong_cot() {
 #[test]
 fn dump_deps_in_cay() {
     let p = tep("hai-tang/main.vis");
-    let k = chay(&["run", "--dump-deps", &p], &[]);
+    let k = chay(&["run", "--no-strict-caps", "--dump-deps", &p], &[]);
     assert_eq!(k.code, 0, "stderr: {}", k.err);
     assert!(k.err.contains("main.vis -> a.vis"), "cây: {}", k.err);
     assert!(k.err.contains("a.vis -> b.vis"), "cây: {}", k.err);
@@ -185,7 +185,10 @@ fn dump_deps_in_cay() {
 
 #[test]
 fn tep_chinh_khong_ton_tai() {
-    let k = chay(&["run", "/tmp/khong-co-tep-nay.vis"], &[]);
+    let k = chay(
+        &["run", "--no-strict-caps", "/tmp/khong-co-tep-nay.vis"],
+        &[],
+    );
     assert_eq!(k.code, 2);
     assert!(
         k.err.contains("không phải tệp") || k.err.contains("không đọc được"),
@@ -207,14 +210,14 @@ fn cache_doi_khi_sua_phu_thuoc() {
     let cache = tmp.join("cache");
     let env = [("XDG_CACHE_HOME", cache.to_str().unwrap())];
     let m = main.to_string_lossy().to_string();
-    let a1 = chay(&["run", "--vm", &m], &env);
+    let a1 = chay(&["run", "--no-strict-caps", "--vm", &m], &env);
     assert_eq!(a1.out, "10\n", "stderr: {}", a1.err);
     // Lần 2 **trúng** cache (vẫn 10).
-    let a2 = chay(&["run", "--vm", &m], &env);
+    let a2 = chay(&["run", "--no-strict-caps", "--vm", &m], &env);
     assert_eq!(a2.out, "10\n");
     // Sửa phụ thuộc ⇒ khoá đổi ⇒ phải thấy 11.
     std::fs::write(&util, "pub fn g() -> int:\n    11\n").expect("sửa util");
-    let a3 = chay(&["run", "--vm", &m], &env);
+    let a3 = chay(&["run", "--no-strict-caps", "--vm", &m], &env);
     assert_eq!(
         a3.out, "11\n",
         "hash closure không gồm phụ thuộc? stderr: {}",
@@ -253,7 +256,10 @@ fn cache_hong_thi_bien_dich_lai() {
     let cache = tmp.join("cache");
     let env = [("XDG_CACHE_HOME", cache.to_str().unwrap())];
     let m = main.to_string_lossy().to_string();
-    assert_eq!(chay(&["run", "--vm", &m], &env).out, "2\n");
+    assert_eq!(
+        chay(&["run", "--no-strict-caps", "--vm", &m], &env).out,
+        "2\n"
+    );
     // Phá mọi tệp `.vbc`.
     fn pha(p: &Path) {
         if let Ok(ds) = std::fs::read_dir(p) {
@@ -268,7 +274,7 @@ fn cache_hong_thi_bien_dich_lai() {
         }
     }
     pha(&cache);
-    let k = chay(&["run", "--vm", &m], &env);
+    let k = chay(&["run", "--no-strict-caps", "--vm", &m], &env);
     assert_eq!(k.code, 0, "phải biên dịch lại rồi chạy: {}", k.err);
     assert_eq!(k.out, "2\n");
     let _ = std::fs::remove_dir_all(&tmp);
@@ -319,8 +325,11 @@ fn vm_trap_module_trung_byte_span_bao_dung_tep() {
             std::fs::write(d.join(name), text).expect("ghi fixture");
         }
         let main = d.join("main.vis").to_string_lossy().to_string();
-        let vm = chay(&["run", "--vm", "--no-cache", &main], &[]);
-        let ip = chay(&["run", &main], &[]);
+        let vm = chay(
+            &["run", "--no-strict-caps", "--vm", "--no-cache", &main],
+            &[],
+        );
+        let ip = chay(&["run", "--no-strict-caps", &main], &[]);
         assert_eq!(vm.code, 101, "{ten}: VM phải trap VS0502 — {}", vm.err);
         assert_eq!(ip.code, 101, "{ten}: interp phải trap VS0502 — {}", ip.err);
         assert!(

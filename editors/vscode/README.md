@@ -1,8 +1,8 @@
 # ViScript cho VS Code (mỏng)
 
-Extension tối thiểu: TextMate grammar + client LSP gọi `vis lsp --stdio`. Khớp `1.4.1` (hợp đồng tương thích `1.x` — xem [hướng dẫn nâng cấp `v1.0 → v1.3`](../../docs/MIGRATION-v1-to-v13.md) và [`docs/COMPATIBILITY-v1.md`](../../docs/COMPATIBILITY-v1.md)).
+Extension tối thiểu: TextMate grammar + client LSP gọi `vis lsp --stdio`. Khớp `1.4.1` stable (hợp đồng `1.x` — xem [`docs/MIGRATION-v1-to-v13.md`](../../docs/MIGRATION-v1-to-v13.md), [`docs/COMPATIBILITY-v1.md`](../../docs/COMPATIBILITY-v1.md)); hỗ trợ cú pháp v2.0 (`dyn`, `set/stream/bytes/Error/Span/Chan/Task`) — xem [`docs/COMPATIBILITY-v2.md`](../../docs/COMPATIBILITY-v2.md), [`docs/MIGRATION-v1-to-v2.md`](../../docs/MIGRATION-v1-to-v2.md).
 
-- `package.json`: khai báo language `viscript` (`.vis`, `.vish`), grammar, cấu hình `viscript.serverPath` (mặc định `vis`); version `1.4.1`.
+- `package.json`: khai báo language `viscript` (`.vis`, `.vish`), grammar, cấu hình `viscript.serverPath` (mặc định `vis`); version `2.0.0`.
 - `syntaxes/viscript.tmLanguage.json`: grammar cơ bản (comment `#`, string, số, keyword, type, tên hàm).
 - `extension.js`: `LanguageClient` nối JSON-RPC tới `vis lsp --stdio`; completion sau `.` cho `std.str`/`list`/`map` (`ST-380c`) và chẩn đoán đa tệp (`Span.file_id`) đi qua cùng phiên LSP. Hàm `resolveVisCommand()` (`ST-405b`/`ADR-011`) ưu tiên `viscript.serverPath` (khi khác `vis`) → `<VISUP_HOME>/bin/vis(.exe)` (mặc định `~/.visup/bin/vis`) → `vis` trên `PATH`.
 - LSP v2 (`ADR-007`): `references` tôn trọng phạm vi hàm & xuyên workspace, `rename` tôn trọng phạm vi hàm & đa tệp, `codeAction` `quickfix` cho `use std.*`.

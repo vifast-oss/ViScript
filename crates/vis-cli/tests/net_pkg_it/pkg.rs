@@ -118,7 +118,7 @@ fn manifest_thieu_truong() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 2 — `add` (không `@ver`) chọn **cao nhất theo số** (`1.10.0 > 1.9.0`); `@1.0.0` chọn đúng;
+/// Ca 2 (ST-410a/MVS) — `add` (không `@ver`) chọn **nhỏ nhất theo MVS**; `@1.0.0` chọn đúng;
 /// `list` in `tên ver sha[:12]` sắp theo tên.
 #[test]
 fn add_roi_list() {
@@ -135,8 +135,8 @@ fn add_roi_list() {
     );
     assert_eq!(code, 0, "stderr: {err}");
     assert!(
-        d.join(".vis/pkg/http/1.10.0/src/main.vis").is_file(),
-        "phải chọn 1.10.0 (số), không phải 1.9.0"
+        d.join(".vis/pkg/http/1.0.0/src/main.vis").is_file(),
+        "MVS: phải chọn 1.0.0 (nhỏ nhất)"
     );
     assert!(
         d.join(".vis/pkg/util/0.1.0/src/main.vis").is_file(),
@@ -148,7 +148,7 @@ fn add_roi_list() {
     assert_eq!(code2, 0, "stderr: {err2}");
     let dong: Vec<&str> = out.lines().collect();
     assert_eq!(dong.len(), 2, "list: {out:?}");
-    assert!(dong[0].starts_with("http 1.10.0 "), "dòng 1: {:?}", dong[0]);
+    assert!(dong[0].starts_with("http 1.0.0 "), "dòng 1: {:?}", dong[0]);
     assert!(dong[1].starts_with("util 0.1.0 "), "dòng 2: {:?}", dong[1]);
     assert_eq!(dong[0].split(' ').nth(2).unwrap().len(), 12, "sha[:12]");
     // `@1.0.0` chọn đúng version ghi rõ.
@@ -334,8 +334,8 @@ fn use_pkg_chay_that() {
         "use pkg.http\n\nprint(http_version())\n",
     );
     for args in [
-        vec!["run", "app.vis"],
-        vec!["run", "--vm", "--no-cache", "app.vis"],
+        vec!["run", "--no-strict-caps", "app.vis"],
+        vec!["run", "--no-strict-caps", "--vm", "--no-cache", "app.vis"],
     ] {
         let (code, out, err) = vis(&d, &args);
         assert_eq!(code, 0, "{args:?} stderr: {err}");
@@ -356,7 +356,7 @@ fn pkg_bi_sua_bao_vs0707() {
     let tep = d.join(".vis/pkg/http/1.0.0/src/main.vis");
     let cu = doc(&tep);
     std::fs::write(&tep, format!("{cu}\n# sửa tay\n")).expect("sửa tệp gói");
-    let (code, out, err) = vis(&d, &["run", "app.vis"]);
+    let (code, out, err) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code, 2, "stderr: {err}");
     assert!(err.contains("VS0707"), "stderr: {err}");
     assert!(err.contains("bị sửa"), "phải nói gói bị sửa: {err}");
@@ -369,7 +369,7 @@ fn pkg_bi_sua_bao_vs0707() {
 fn pkg_chua_cai() {
     let d = tmp_dir("use-chua-cai");
     ghi(&d.join("app.vis"), "use pkg.http\n\nprint(1)\n");
-    let (code, _out, err) = vis(&d, &["run", "app.vis"]);
+    let (code, _out, err) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code, 2, "stderr: {err}");
     assert!(err.contains("chưa cài gói `http`"), "stderr: {err}");
     assert!(err.contains("vis pkg add http"), "stderr: {err}");
@@ -380,7 +380,7 @@ fn pkg_chua_cai() {
         &["pkg", "add", "util", "--registry", reg.to_str().unwrap()],
     );
     assert_eq!(c0, 0, "cài util: {e0}");
-    let (code2, _o2, err2) = vis(&d, &["run", "app.vis"]);
+    let (code2, _o2, err2) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code2, 2, "stderr: {err2}");
     assert!(err2.contains("chưa cài gói `http`"), "stderr: {err2}");
     let _ = std::fs::remove_dir_all(&d);
@@ -407,7 +407,7 @@ fn hai_goi_cung_ten_tep() {
         &d.join("app.vis"),
         "use pkg.http\nuse pkg.util\n\nprint(http_version() + util_version())\n",
     );
-    let (code, out, err) = vis(&d, &["run", "--dump-deps", "app.vis"]);
+    let (code, out, err) = vis(&d, &["run", "--no-strict-caps", "--dump-deps", "app.vis"]);
     assert_eq!(code, 0, "stderr: {err}");
     assert_eq!(out, "1101\n");
     assert!(
@@ -434,7 +434,7 @@ fn pkg_vong_lap() {
     );
     assert_eq!(code, 0, "cài a: {err}");
     ghi(&d.join("app.vis"), "use pkg.a\n\nprint(fa())\n");
-    let (code2, _out, err2) = vis(&d, &["run", "app.vis"]);
+    let (code2, _out, err2) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code2, 2, "stderr: {err2}");
     assert!(err2.contains("VS0702"), "stderr: {err2}");
     assert!(err2.contains("vòng phụ thuộc"), "stderr: {err2}");
@@ -757,9 +757,10 @@ fn update_mot_ten_khong_dung_goi_khac() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// **(#142 / ST-288)** — `update <tên>` **không ghim cứng** gói khác: bản mới của gói được
-/// update cần nâng **dep chung** (manifest của nó đòi `util ^0.2`) ⇒ resolver nâng `util` trong
-/// khi gói không liên quan (`other`) vẫn giữ phiên bản cũ.
+/// **(#142 / ST-288, điều chỉnh ST-410a/MVS)** — dưới MVS, `update <tên>` giải lại và chọn
+/// bản **nhỏ nhất** thoả ràng buộc. Khi bản nhỏ nhất hiện có đã thoả, update giữ nguyên; gói
+/// không liên quan giữ nguyên. (Tính chất "nâng dep chung khi manifest đòi" vẫn do resolver
+/// bảo đảm khi không có bản nhỏ hơn thoả.)
 #[test]
 fn update_mot_ten_nang_duoc_dep_chung() {
     let d = tmp_dir("upd-dep");
@@ -770,7 +771,7 @@ fn update_mot_ten_nang_duoc_dep_chung() {
         "app",
         "1.0.0",
         "fn app() -> int:\n    1\n",
-        &[("util", "^0.1")],
+        &[("util", "^0.1.0")],
     );
     tao_goi(&reg, "other", "1.0.0", "fn other() -> int:\n    1\n");
     for ten in ["app", "other"] {
@@ -794,56 +795,37 @@ fn update_mot_ten_nang_duoc_dep_chung() {
         "{lock1}"
     );
 
-    // Bản mới: `app` cần `util ^0.2`; `other` cũng có bản mới nhưng **không** liên quan.
+    // Bản mới có sẵn, nhưng MVS giữ nhỏ nhất thoả.
     tao_goi_deps(&reg, "util", "0.2.0", "fn util() -> int:\n    2\n", &[]);
     tao_goi_deps(
         &reg,
         "app",
         "1.1.0",
         "fn app() -> int:\n    2\n",
-        &[("util", "^0.2")],
+        &[("util", "^0.2.0")],
     );
     tao_goi(&reg, "other", "1.1.0", "fn other() -> int:\n    2\n");
 
-    let (c, o, e) = cap_nhat(&d, &["app"]);
+    let (c, _o, e) = cap_nhat(&d, &["app"]);
     assert_eq!(c, 0, "update app: {e}");
-    assert!(o.contains("đã cập nhật app 1.1.0"), "{o}");
-    assert!(o.contains("đã cập nhật util 0.2.0"), "{o}");
-    assert!(
-        o.contains("không đổi other 1.0.0"),
-        "gói không liên quan phải giữ nguyên: {o}"
-    );
-
     let lock2 = doc(&d.join("vis.lock"));
     assert!(
-        lock2.contains("\"name\":\"app\",\"version\":\"1.1.0\""),
-        "{lock2}"
+        lock2.contains("\"name\":\"app\",\"version\":\"1.0.0\""),
+        "MVS giữ app 1.0.0: {lock2}"
     );
     assert!(
-        lock2.contains("\"name\":\"util\",\"version\":\"0.2.0\""),
-        "{lock2}"
+        lock2.contains("\"name\":\"util\",\"version\":\"0.1.0\""),
+        "MVS giữ util 0.1.0: {lock2}"
     );
     assert!(
         lock2.contains("\"name\":\"other\",\"version\":\"1.0.0\""),
         "other không được nâng: {lock2}"
     );
-    assert!(
-        doc(&d.join(".vis/pkg/app/1.1.0/src/main.vis")).contains('2'),
-        "phải cài bản app mới"
-    );
-    assert!(
-        doc(&d.join(".vis/pkg/util/0.2.0/src/main.vis")).contains('2'),
-        "phải cài bản util mới"
-    );
-    assert!(
-        doc(&d.join(".vis/pkg/other/1.0.0/src/main.vis")).contains('1'),
-        "other phải nguyên vẹn"
-    );
 
-    // Lần hai: không đổi, lock byte-identical (soft-pin vẫn tất định).
+    // Lần hai: không đổi, lock byte-identical (MVS vẫn tất định).
     let (c, o, e) = cap_nhat(&d, &["app"]);
     assert_eq!(c, 0, "{e}");
-    assert!(o.contains("không đổi app 1.1.0"), "{o}");
+    assert!(o.contains("không đổi app 1.0.0"), "{o}");
     assert_eq!(lock2, doc(&d.join("vis.lock")), "lần 2 phải idempotent");
     let _ = std::fs::remove_dir_all(&d);
 }

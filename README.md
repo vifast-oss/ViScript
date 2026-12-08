@@ -29,7 +29,7 @@ Xin chào, ViScript!
 
 ### Cài nhanh bằng `visup`
 
-Nếu bạn chỉ muốn cài bản phát hành (không build từ mã nguồn), dùng bộ cài 1 dòng (tải `visup`, kiểm SHA-256, rồi tự cài toolchain):
+Nếu bạn chỉ muốn cài bản phát hành ổn định (không build từ mã nguồn), dùng bộ cài 1 dòng (tải `visup`, kiểm SHA-256, rồi tự cài toolchain). Bản phát hành mới nhất là `v2.0.0` (nhánh `2.x` ổn định, giữ nhánh bảo trì `v1.4.1` cho người dùng `1.x`); xem `docs/MIGRATION-v1-to-v2.md` và `docs/COMPATIBILITY-v2.md`.
 
 ```sh
 # Linux / macOS

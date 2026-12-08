@@ -21,10 +21,13 @@ use std::rc::Rc;
 
 use vis_hir::hir::{HBody, HPat};
 
+pub mod gc;
 mod lit;
 mod map;
 mod runtime;
+pub mod send;
 mod show_eq;
+pub mod stream;
 mod ten;
 
 pub use lit::{
@@ -33,6 +36,8 @@ pub use lit::{
 };
 pub use map::{MapIndex, VisMap, NGUONG_CHI_MUC};
 pub use runtime::{Chan, ChanSend, ChanSendState, Pending, Task, TrangThai, Wait};
+pub use send::{SendValue, SharedChan, SharedChanErr};
+pub use stream::{StreamOp, StreamSrc, VisStream};
 pub use ten::Name;
 
 // `show_eq.rs` dùng các helper này qua glob `super::*` (ST-285) — giữ đường cũ.
@@ -126,6 +131,9 @@ pub enum Value {
     Char(char),
     Path(String),
     List(Rc<Vec<Value>>),
+    /// **ST-410c (ADR-014 Pha 2B)**: tập hợp có thứ tự chèn, không trùng (`set[T]`).
+    /// Cùng layout con trỏ như `List` để giữ `size_of::<Value>() == 32`.
+    Set(Rc<Vec<Value>>),
     /// Giữ **thứ tự chèn** để `keys()`/`Show` ổn định.
     ///
     /// **ST-239 (VD-242 §3.4, ca 170)**: map là ánh xạ **khoá → giá trị**, mỗi khoá **một**
@@ -168,6 +176,11 @@ pub enum Value {
     Task(Rc<crate::value::Task>),
     /// **ST-61 (VD-96)**: kênh — `send`/`recv`/`close`; `Show` in `<kênh>` (không lộ id/nội dung).
     Chan(Rc<std::cell::RefCell<crate::value::Chan>>),
+    /// **ST-412b (ADR-014 Pha 3A)**: stream lười — chỉ tiêu thụ khi collect/count/first/for.
+    /// Bọc `Rc<RefCell<VisStream>>` để giữ `size_of::<Value>() == 32`.
+    Stream(Rc<RefCell<VisStream>>),
+    /// **ST-412c (ADR-014 Pha 3B)**: đối tượng trait động. 1 Rc = 8B giữ `size_of::<Value>() == 32`.
+    Dyn(Rc<VisDyn>),
     /// **ST-72b (VD-103/VD-106)**: quyền runtime — `main` nhận từ khai báo `cap[...]`.
     /// `Show` in `<cap[Dir] ./x>` (không lộ chi tiết host); `eq` luôn **false** (tyck đã cấm).
     ///
@@ -180,6 +193,13 @@ pub enum Value {
 pub struct VisRecord {
     pub name: String,
     pub fields: Vec<(String, Value)>,
+}
+
+/// **ST-412c (ADR-014 Pha 3B)** — payload `Value::Dyn`: tên trait + giá trị bên trong.
+#[derive(Debug, Clone)]
+pub struct VisDyn {
+    pub trait_name: Name,
+    pub inner: Value,
 }
 
 /// **ST-317a** — đối số enum, tối ưu cho `Option`/`Result` (0/1 phần tử) và `SqlValue`.
@@ -284,6 +304,21 @@ impl Value {
     /// Dựng `Value::List` khi đã có sẵn `Rc` (không cấp phát thêm).
     pub fn list_rc(v: Rc<Vec<Value>>) -> Value {
         Value::List(v)
+    }
+
+    /// **ST-410c (ADR-014 Pha 2B)**: dựng `set[T]` — khử trùng theo `eq_value`, giữ thứ tự chèn đầu tiên.
+    pub fn set(items: Vec<Value>) -> Value {
+        let mut out: Vec<Value> = Vec::new();
+        for v in items {
+            if !out.iter().any(|x| x.eq_value(&v)) {
+                out.push(v);
+            }
+        }
+        Value::Set(Rc::new(out))
+    }
+
+    pub fn set_rc(v: Rc<Vec<Value>>) -> Value {
+        Value::Set(v)
     }
 
     /// **ST-317a** — dựng `Value::Record` (nguồn duy nhất cho bản ghi).
@@ -436,14 +471,35 @@ impl Value {
         }
     }
 
-    /// **VD-222 (điểm 2–3)** — dựng bản ghi `Error` dựng sẵn (`message`, `source = None`, `span = None`).
-    pub fn ban_ghi_error(message: impl Into<String>, span: Option<String>) -> Value {
+    /// **ST-410b (ADR-014 Pha 2A)** — dựng bản ghi `Span` có cấu trúc.
+    pub fn ban_ghi_span(
+        file: impl Into<String>,
+        line: i64,
+        col: i64,
+        end_line: i64,
+        end_col: i64,
+    ) -> Value {
+        Value::record(
+            "Span",
+            vec![
+                ("file".into(), Value::Str(file.into())),
+                ("line".into(), Value::Int(line)),
+                ("col".into(), Value::Int(col)),
+                ("end_line".into(), Value::Int(end_line)),
+                ("end_col".into(), Value::Int(end_col)),
+            ],
+        )
+    }
+
+    /// **VD-222 (điểm 2–3) + ST-410b** — dựng bản ghi `Error` dựng sẵn
+    /// (`message`, `source = None`, `span = None|Some(Span{...})`).
+    pub fn ban_ghi_error(message: impl Into<String>, span: Option<Value>) -> Value {
         Value::record(
             "Error",
             vec![
                 ("message".into(), Value::Str(message.into())),
                 ("source".into(), Value::none()),
-                ("span".into(), Value::opt(span.map(Value::Str))),
+                ("span".into(), Value::opt(span)),
             ],
         )
     }

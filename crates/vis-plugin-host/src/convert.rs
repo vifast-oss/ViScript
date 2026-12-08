@@ -29,6 +29,12 @@ pub fn tu_value(v: Value) -> Result<PluginValue> {
                 .map(tu_value)
                 .collect::<Result<_>>()?,
         ),
+        Value::Set(xs) => PluginValue::Set(
+            std::rc::Rc::unwrap_or_clone(xs)
+                .into_iter()
+                .map(tu_value)
+                .collect::<Result<_>>()?,
+        ),
         Value::Map(kv) => {
             let entries = match std::rc::Rc::try_unwrap(kv) {
                 Ok(m) => m.into_entries(),
@@ -77,6 +83,13 @@ pub fn tu_value(v: Value) -> Result<PluginValue> {
             root: c.root.clone(),
             write: c.write,
         },
+        // ST-412c/ADR-014 Pha 3B: dyn Trait là giá trị đa hình runtime, không chuyển qua ABI.
+        Value::Dyn(_) => {
+            return Err(Error::type_mismatch(
+                "giá trị thuần (không dyn Trait)",
+                "dyn",
+            ))
+        }
         other => return Err(Error::type_mismatch("giá trị thuần", &show(&other))),
     })
 }
@@ -93,6 +106,7 @@ pub fn sang_value(v: PluginValue) -> Result<Value> {
         PluginValue::List(xs) => {
             Value::list(xs.into_iter().map(sang_value).collect::<Result<_>>()?)
         }
+        PluginValue::Set(xs) => Value::set(xs.into_iter().map(sang_value).collect::<Result<_>>()?),
         PluginValue::Map(kv) => Value::map(
             kv.into_iter()
                 .map(|(k, v)| Ok((sang_value(k)?, sang_value(v)?)))
@@ -111,11 +125,23 @@ pub fn sang_value(v: PluginValue) -> Result<Value> {
             Name::from("Ok"),
             vec![sang_value(*x)?],
         ),
-        PluginValue::Result(Err(e)) => Value::enum_val(
-            Name::from("Result"),
-            Name::from("Err"),
-            vec![Value::Str(e.message)],
-        ),
+        PluginValue::Result(Err(e)) => {
+            let err_v = if let Some(sp) = e.span {
+                Value::ban_ghi_error(
+                    e.message,
+                    Some(Value::ban_ghi_span(
+                        sp.file,
+                        sp.line as i64,
+                        sp.col as i64,
+                        sp.end_line as i64,
+                        sp.end_col as i64,
+                    )),
+                )
+            } else {
+                Value::Str(e.message)
+            };
+            Value::err(err_v)
+        }
         PluginValue::Cap { kind, root, write } => Value::cap(kind, root, write),
     })
 }

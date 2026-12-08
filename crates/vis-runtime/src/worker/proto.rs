@@ -32,26 +32,9 @@ impl fmt::Display for TaskId {
 pub type EnvMap = HashMap<String, SendValue>;
 
 /// Dữ liệu **gửi được** qua biên worker (tập con của `Value` theo VD-178 QĐ-1).
-/// `Task`/`Chan`/`Fn`/`Vm`/`Cap` **không** có ở đây — chúng không Sendable.
+/// Re-export từ `vis-core` (ST-411a, zero-copy Arc + SharedChan).
 #[doc(hidden)]
-#[derive(Clone, Debug, PartialEq)]
-pub enum SendValue {
-    Unit,
-    Int(i64),
-    Float(f64),
-    Size(i64),
-    Duration(i64),
-    Percent(f64),
-    Str(String),
-    Bool(bool),
-    Bytes(Vec<u8>),
-    Char(char),
-    Path(String),
-    List(Vec<SendValue>),
-    Map(Vec<(SendValue, SendValue)>),
-    Record(String, Vec<(String, SendValue)>),
-    Enum(String, String, Vec<SendValue>),
-}
+pub use vis_core::value::{SendValue, SharedChan, SharedChanErr};
 
 /// **Prototype VS3-3b TaskId trong `Value`** — hình dạng đề xuất: mọi biến thể của
 /// `Value` giữ nguyên, riêng `Task` là `TaskId` (u64) thay `Rc<Task>`; completion/proxy
@@ -76,6 +59,7 @@ pub enum ProtoValue {
     Char(char),
     Path(String),
     List(Vec<ProtoValue>),
+    Set(Vec<ProtoValue>),
     Map(Vec<(ProtoValue, ProtoValue)>),
     Record(String, Vec<(String, ProtoValue)>),
     Enum(String, String, Vec<ProtoValue>),
@@ -110,7 +94,13 @@ impl ProtoValue {
             V::Bytes(b) => Self::Bytes(b.clone()),
             V::Char(c) => Self::Char(*c),
             V::Path(s) => Self::Path(s.clone()),
+            V::Dyn(_) => return Err("`dyn Trait` không Sendable (VS0508): không thể gửi đối tượng trait động sang worker".to_string()),
             V::List(xs) => Self::List(
+                xs.iter()
+                    .map(Self::from_value)
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            V::Set(xs) => Self::Set(
                 xs.iter()
                     .map(Self::from_value)
                     .collect::<Result<Vec<_>, _>>()?,
@@ -145,6 +135,11 @@ impl ProtoValue {
                 )
             }
             V::Chan(c) => Self::Chan(Rc::clone(c)),
+            V::Stream(_) => {
+                return Err(
+                    "`stream` không Sendable (VS0508): không thể gửi stream sang worker".into(),
+                )
+            }
             V::Cap(c) => Self::Cap {
                 kind: c.kind.clone(),
                 root: c.root.clone(),
@@ -169,6 +164,11 @@ impl ProtoValue {
             Self::Char(c) => V::Char(*c),
             Self::Path(s) => V::Path(s.clone()),
             Self::List(xs) => V::list(
+                xs.iter()
+                    .map(Self::to_value)
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            Self::Set(xs) => V::set(
                 xs.iter()
                     .map(Self::to_value)
                     .collect::<Result<Vec<_>, _>>()?,
@@ -275,42 +275,6 @@ impl ProtoValue {
     }
 }
 
-impl SendValue {
-    /// Chuyển lại `Value` trong heap của worker/main. Tên enum được nội bộ hoá lại.
-    pub fn to_value(&self) -> vis_core::value::Value {
-        match self {
-            SendValue::Unit => vis_core::value::Value::Unit,
-            SendValue::Int(i) => vis_core::value::Value::Int(*i),
-            SendValue::Float(f) => vis_core::value::Value::Float(*f),
-            SendValue::Size(i) => vis_core::value::Value::Size(*i),
-            SendValue::Duration(i) => vis_core::value::Value::Duration(*i),
-            SendValue::Percent(f) => vis_core::value::Value::Percent(*f),
-            SendValue::Str(s) => vis_core::value::Value::Str(s.clone()),
-            SendValue::Bool(b) => vis_core::value::Value::Bool(*b),
-            SendValue::Bytes(b) => vis_core::value::Value::Bytes(b.clone()),
-            SendValue::Char(c) => vis_core::value::Value::Char(*c),
-            SendValue::Path(s) => vis_core::value::Value::Path(s.clone()),
-            SendValue::List(xs) => {
-                vis_core::value::Value::list(xs.iter().map(SendValue::to_value).collect())
-            }
-            SendValue::Map(kv) => vis_core::value::Value::map(
-                kv.iter()
-                    .map(|(k, v)| (k.to_value(), v.to_value()))
-                    .collect(),
-            ),
-            SendValue::Record(n, fs) => vis_core::value::Value::record(
-                n.clone(),
-                fs.iter().map(|(k, v)| (k.clone(), v.to_value())).collect(),
-            ),
-            SendValue::Enum(a, b, args) => vis_core::value::Value::enum_val(
-                vis_core::value::Name::new(a),
-                vis_core::value::Name::new(b),
-                args.iter().map(SendValue::to_value).collect(),
-            ),
-        }
-    }
-}
-
 /// **ST-310a** — mở rộng `vis_core::value::Value` (kiểu ngoại crate) bằng trait địa phương
 /// thay cho inherent impl (Rust cấm impl inherent trên kiểu ngoại crate).
 pub trait ToSend {
@@ -327,12 +291,15 @@ impl ToSend for vis_core::value::Value {
             vis_core::value::Value::Size(i) => Ok(SendValue::Size(*i)),
             vis_core::value::Value::Duration(i) => Ok(SendValue::Duration(*i)),
             vis_core::value::Value::Percent(f) => Ok(SendValue::Percent(*f)),
-            vis_core::value::Value::Str(s) => Ok(SendValue::Str(s.clone())),
+            vis_core::value::Value::Str(s) => Ok(SendValue::str(s.as_str())),
             vis_core::value::Value::Bool(b) => Ok(SendValue::Bool(*b)),
-            vis_core::value::Value::Bytes(b) => Ok(SendValue::Bytes(b.clone())),
+            vis_core::value::Value::Bytes(b) => Ok(SendValue::bytes(b.as_slice())),
             vis_core::value::Value::Char(c) => Ok(SendValue::Char(*c)),
-            vis_core::value::Value::Path(s) => Ok(SendValue::Path(s.clone())),
+            vis_core::value::Value::Path(s) => Ok(SendValue::path(s.as_str())),
             vis_core::value::Value::List(xs) => Ok(SendValue::List(
+                xs.iter().map(ToSend::to_send).collect::<Result<_, _>>()?,
+            )),
+            vis_core::value::Value::Set(xs) => Ok(SendValue::Set(
                 xs.iter().map(ToSend::to_send).collect::<Result<_, _>>()?,
             )),
             vis_core::value::Value::Map(kv) => Ok(SendValue::Map(
@@ -355,14 +322,43 @@ impl ToSend for vis_core::value::Value {
                     .map(ToSend::to_send)
                     .collect::<Result<_, _>>()?,
             )),
+            vis_core::value::Value::Chan(c) => {
+                // ST-411a: promote kênh local -> SharedChan để gửi xuyên worker.
+                let (shared, promote) = {
+                    let ch = c.borrow();
+                    if let Some(sh) = &ch.shared {
+                        (Some(std::sync::Arc::clone(sh)), None)
+                    } else {
+                        let mut buf = std::collections::VecDeque::new();
+                        for v in &ch.buf {
+                            buf.push_back(v.to_send()?);
+                        }
+                        let sh = SharedChan::from_local(ch.id, ch.cap, ch.closed, buf);
+                        (Some(std::sync::Arc::clone(&sh)), Some(sh))
+                    }
+                };
+                if let Some(sh) = promote {
+                    let mut ch = c.borrow_mut();
+                    if ch.shared.is_none() {
+                        ch.buf.clear();
+                        ch.shared = Some(sh);
+                    }
+                }
+                Ok(SendValue::Chan(shared.expect("shared")))
+            }
             vis_core::value::Value::Range(_, _, _) => {
                 Err("`Range` nội bộ không gửi được sang worker (VS0508)".to_string())
             }
+            vis_core::value::Value::Stream(_) => Err(
+                "`stream` không Sendable (VS0508): không thể gửi stream sang worker".to_string(),
+            ),
+            vis_core::value::Value::Dyn(_) => Err(
+                "`dyn Trait` không Sendable (VS0508): không thể gửi đối tượng trait động sang worker".to_string(),
+            ),
             vis_core::value::Value::Builtin(_)
             | vis_core::value::Value::Fn(_)
             | vis_core::value::Value::Vm(_)
             | vis_core::value::Value::Task(_)
-            | vis_core::value::Value::Chan(_)
             | vis_core::value::Value::Cap(_) => {
                 Err("giá trị không Sendable (VS0508): closure/handle/Task/cap".to_string())
             }

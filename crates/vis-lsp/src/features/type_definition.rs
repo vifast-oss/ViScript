@@ -130,6 +130,7 @@ impl Gom<'_> {
             Type::Enum(id) => self.enum_spans(*id),
             // `Hop[T]` (generic còn ký hiệu) vẫn là bản ghi/enum đã khai ⇒ trỏ khai báo gốc.
             Type::TypeRef { name, .. } => self.ten_spans(name),
+            Type::DynTrait(name) => self.ten_spans(name),
             _ => Vec::new(),
         }
     }
@@ -179,6 +180,9 @@ impl Gom<'_> {
             .filter_map(|it| match it {
                 HItem::Rec(r) if r.name == name => Some(thu_hep_ten(self.text, &r.name, r.span)),
                 HItem::Enum(e) if e.name == name => Some(thu_hep_ten(self.text, &e.name, e.span)),
+                HItem::Trait(tr) if tr.name == name => {
+                    Some(thu_hep_ten(self.text, &tr.name, tr.span))
+                }
                 _ => None,
             })
             .collect()

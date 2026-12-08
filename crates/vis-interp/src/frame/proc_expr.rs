@@ -71,13 +71,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
         Work::BuildSet { n } => {
             let mut vs = pop_n(frame, n)?;
             vs.reverse();
-            let mut out: Vec<Value> = Vec::new();
-            for v in vs {
-                if !out.iter().any(|x| x.eq_value(&v)) {
-                    out.push(v);
-                }
-            }
-            frame.push_val(Value::list(out));
+            frame.push_val(Value::set(vs));
             Ok(())
         }
         Work::BuildTuple { n } => {
@@ -419,9 +413,18 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             span,
         } => {
             let recv = frame.pop_val()?;
+            // ST-412c: Dyn và Record (user impl method) cần đi đường method.
             if matches!(
                 recv,
-                Value::List(_) | Value::Str(_) | Value::Map(_) | Value::Chan(_)
+                Value::List(_)
+                    | Value::Str(_)
+                    | Value::Map(_)
+                    | Value::Chan(_)
+                    | Value::Set(_)
+                    | Value::Stream(_)
+                    | Value::Dyn(_)
+                    | Value::Record(_)
+                    | Value::Enum(_)
             ) {
                 let base_var = if let HExpr::Var { sym: Some(id), .. } = base {
                     Some(*id)

@@ -138,7 +138,7 @@ pub(super) fn do_match_emit(g: &Gen, arms: &[vis_hir::hir::HArm]) -> (usize, usi
 fn so_loi(t: &Type) -> usize {
     match t {
         Type::Error => 1,
-        Type::Opt(x) | Type::List(x) => so_loi(x),
+        Type::Opt(x) | Type::List(x) | Type::Set(x) => so_loi(x),
         Type::Map(k, v) | Type::Result(k, v) => so_loi(k) + so_loi(v),
         Type::TypeRef { args, .. } => args.iter().map(so_loi).sum(),
         Type::Fn(params, ret) => params.iter().map(so_loi).sum::<usize>() + so_loi(ret),
@@ -247,7 +247,7 @@ fn infer_match(
 /// **VD-264** — kiểu phần tử của biểu thức `for` (mirror checker `elem_of_iter`).
 fn elem_of_iter_ty(t: &Type) -> Option<Type> {
     match t {
-        Type::List(x) => Some((**x).clone()),
+        Type::List(x) | Type::Set(x) | Type::Stream(x) => Some((**x).clone()),
         Type::Map(k, v) => Some(Type::TypeRef {
             name: "tuple".into(),
             args: vec![(**k).clone(), (**v).clone()],
@@ -885,8 +885,12 @@ impl Emit<'_> {
         // (mirror `HExpr::Var`); không có tên thì đẩy nguyên thứ tự viết.
         let ps = if named.is_empty() {
             None
-        } else if fi.is_some() {
-            self.g.fparams.get(name).cloned()
+        } else if let Some(fi) = fi {
+            self.g
+                .fparams_by_fi
+                .get(&fi)
+                .cloned()
+                .or_else(|| self.g.fparams.get(name).cloned())
         } else {
             None
         };

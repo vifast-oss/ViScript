@@ -169,8 +169,8 @@ fn gc_nhieu_lock_root_giu_blob_chia_se() {
     assert!(b.join(".vis/pkg/http/1.0.0").is_dir());
     let lock_a = doc(&a.join("vis.lock"));
     let lock_b = doc(&b.join("vis.lock"));
-    assert!(lock_a.contains("\"lock\":2"));
-    assert!(lock_b.contains("\"lock\":2"));
+    assert!(lock_a.contains("\"lock\":3"));
+    assert!(lock_b.contains("\"lock\":3"));
 
     // Idempotent: lần hai 0/0, cây không đổi.
     let sau = liet_ke(&root);

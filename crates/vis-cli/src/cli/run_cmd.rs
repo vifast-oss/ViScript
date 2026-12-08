@@ -14,7 +14,7 @@ use host_fs::HostFs;
 mod ho_tro;
 use ho_tro::do_luong_chay;
 pub(crate) use ho_tro::{
-    dong_chan_doan, hir_co_async, kiem_cu_phap_probe, vi_tri_runtime, xuat_stdout,
+    dong_chan_doan, hir_can_frame, kiem_cu_phap_probe, vi_tri_runtime, xuat_stdout,
 };
 
 /// `vis run [--tap] [--stdin] <tệp.vis> [-- args…]` — parse → lower → check → interp (ST-14).
@@ -24,6 +24,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     let mut dung_vm = false;
     // **ST-292 (P4)**: số worker evaluator; mặc định 1 = đường cũ, không đổi default.
     let mut workers = 1usize;
+    let mut da_dat_workers = false;
     let mut dump = false;
     let mut dung_cache = true;
     let mut dump_deps = false;
@@ -76,7 +77,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                         eprintln!("vis run: `--workers 0` không hợp lệ (phải >= 1)");
                         return ExitCode::from(2);
                     }
-                    Ok(n) => workers = n,
+                    Ok(n) => {
+                        workers = n;
+                        da_dat_workers = true;
+                    }
                     Err(_) => {
                         eprintln!("vis run: `--workers {v}` phải là số nguyên >= 1");
                         return ExitCode::from(2);
@@ -194,6 +198,35 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         None if stdin_ra => "-".to_string(),
         None => return usage_run(),
     };
+    // ST-411b (VD-479): VIS_WORKERS (chỉ khi chưa đặt --workers).
+    if !da_dat_workers {
+        if let Ok(v) = std::env::var("VIS_WORKERS") {
+            let v = v.trim();
+            if !v.is_empty() {
+                if v.eq_ignore_ascii_case("auto") {
+                    workers = std::thread::available_parallelism()
+                        .map(|n| n.get().clamp(1, 16))
+                        .unwrap_or(1);
+                } else {
+                    match v.parse::<usize>() {
+                        Ok(0) => {
+                            eprintln!(
+                                "vis run: `VIS_WORKERS=0` không hợp lệ (phải >= 1 hoặc auto)"
+                            );
+                            return ExitCode::from(2);
+                        }
+                        Ok(n) => workers = n,
+                        Err(_) => {
+                            eprintln!(
+                                "vis run: `VIS_WORKERS={v}` phải là số nguyên >= 1 hoặc auto"
+                            );
+                            return ExitCode::from(2);
+                        }
+                    }
+                }
+            }
+        }
+    }
     // **ST-130 (VD-124)**: hai cờ mâu thuẫn nhau ⇒ lỗi rõ, không đoán ý người dùng.
     if strict_caps && no_strict_caps {
         eprintln!("vis run: `--strict-caps` và `--no-strict-caps` mâu thuẫn nhau");
@@ -330,10 +363,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             return ExitCode::from(2);
         }
     }
-    // **ST-130 (VD-124)**: chương trình **dùng gói** (`use pkg.*`) ⇒ strict-caps **mặc định** bật;
-    // thoát bằng `--no-strict-caps` (một dòng cảnh báo ra **stderr**, không ra stdout).
+    // **ST-409e (`ADR-014` #33)** — `--strict-caps` **mặc định toàn cục** trên `track/v2.0`:
+    // `vis run` từ chối quyền ngầm trừ khi khai `--cap …`; `--no-strict-caps` là **cờ thoát hiểm
+    // alpha** (chỉ in cảnh báo khi chương trình **dùng gói**, để stderr của script độc lập sạch).
     let co_pkg = loaded.files.iter().any(|f| f.rel.starts_with("pkg/"));
-    let siet = strict_caps || (co_pkg && !no_strict_caps);
+    // **ST-409e/L1 (`ADR-014` #33)**: `--audit-caps` hàm ý **không chặn** ("ghi nhận mà không
+    // chặn thực thi"), nên nó tự tắt cưỡng chế — mâu thuẫn **chỉ** khi người dùng truyền
+    // `--strict-caps` tường minh (bắt ở nhánh kiểm cờ phía trên).
+    let siet = !no_strict_caps && !audit_caps;
     if co_pkg && no_strict_caps && !strict_caps {
         eprintln!(
             "vis run: cảnh báo: chương trình dùng gói nhưng chạy với `--no-strict-caps` — KHÔNG siết quyền (VD-124)"
@@ -388,7 +425,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // **VD-241 §3/T5 (A0, 2026-11-19)**: phần tử thứ 5 = `exit_val` từ `RunOutput` (Err ⇒ 1).
     // **VD-270**: phần tử thứ 6 = số **micro-giây** quanh lời gọi runtime (`None` nếu không xin
     // `--time`, hoặc runtime chưa từng chạy vì codegen lỗi).
-    let la_async = hir_co_async(&h.hir);
+    let la_async = hir_can_frame(&h.hir);
     let (stdout, diags, steps, loi_codegen, exit_val, thoi_gian_us) = std::thread::scope(|scope| {
         std::thread::Builder::new()
             .name("vis-run".into())

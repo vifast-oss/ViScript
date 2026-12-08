@@ -348,3 +348,22 @@ fn inlay_truoc_initialize_32002() {
         )
     );
 }
+
+/// ST-414a (VD-488): inlay hint cho `set[T]`.
+#[test]
+fn inlay_set_va_stream() {
+    // set literal được suy kiểu.
+    let nguon = "fn main():\n    let s = set{1, 2}\n    let y = s\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, nguon)),
+        khung(&inlay(2, URI))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(
+        out.contains(r#""label":": set[int]""#),
+        "thiếu hint set[int]: {out}"
+    );
+}

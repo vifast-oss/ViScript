@@ -33,7 +33,7 @@ fn chay_hai(d: &Path, ten: &str) -> [(i32, String, String); 2] {
     let mut kq = Vec::new();
     for extra in [&[][..], &["--vm"][..]] {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-        c.arg("run").arg("--no-cache");
+        c.arg("run").arg("--no-strict-caps").arg("--no-cache");
         c.args(extra);
         c.arg(ten);
         c.current_dir(d);
@@ -343,7 +343,7 @@ fn ls_long_mtime_tuong_lai_khong_in_nam_sai() {
         return;
     }
     viet(&d, "long.vish", "ls ./future_dir --long\n");
-    let (ma, out, err) = mot(&d, &["run", "long.vish"]);
+    let (ma, out, err) = mot(&d, &["run", "--no-strict-caps", "long.vish"]);
     assert_eq!(ma, 0, "{err}");
     assert!(!out.contains("1861"), "không được in năm tràn: {out}");
     assert!(

@@ -37,6 +37,11 @@ pub(crate) fn method(
     args: Vec<Value>,
     span: Span,
 ) -> R<Value> {
+    // ST-411a: kênh xuyên luồng (SharedChan) — dùng khi đã promote hoặc from_shared.
+    let shared = c.borrow().shared.clone();
+    if let Some(sh) = shared {
+        return method_shared(host, &sh, name, args, span);
+    }
     let frame = host.sched().borrow().frame.enabled;
     let rendezvous = frame && c.borrow().cap == 0;
     match name {
@@ -776,5 +781,89 @@ fn recv_buffered(host: &mut dyn Host, c: Rc<RefCell<Chan>>, span: Span) -> R<Val
                 span,
             ));
         }
+    }
+}
+
+/// **ST-411a**: đường kênh xuyên luồng (SharedChan, Mutex+Condvar).
+fn method_shared(
+    host: &mut dyn Host,
+    sh: &std::sync::Arc<vis_core::value::SharedChan>,
+    name: &str,
+    args: Vec<Value>,
+    span: Span,
+) -> R<Value> {
+    // VD-489: đẩy job worker đang xếp lô trước khi có thể chờ trên SharedChan,
+    // tránh deadlock interp + VIS_WORKERS>=2 (job nhận vẫn nằm trong pending).
+    host.flush_pending_workers()?;
+    match name {
+        "send" => {
+            let Some(v) = args.into_iter().next() else {
+                return Err(trap(RT, "`send` cần 1 đối số", span));
+            };
+            let sv = crate::worker::ToSend::to_send(&v)
+                .map_err(|e| trap(RT, format!("`send`: {e}"), span))?;
+            match sh.send(sv, None) {
+                Ok(_) => Ok(Value::Unit),
+                Err(vis_core::value::SharedChanErr::Closed) => Err(trap(
+                    SEND_CLOSED,
+                    "`send` vào kênh đã đóng (VS0504)",
+                    span,
+                )),
+            }
+        }
+        "recv" => match sh.recv(None) {
+            Some(sv) => Ok(Value::some(sv.to_value())),
+            None => Ok(Value::none()),
+        },
+        "send_timeout" => {
+            if args.len() != 2 {
+                return Err(trap(
+                    RT,
+                    "`send_timeout` cần 2 đối số (value, timeout_ms)",
+                    span,
+                ));
+            }
+            let mut it = args.into_iter();
+            let v = it.next().unwrap();
+            let ms_v = it.next().unwrap();
+            let Value::Int(ms) = ms_v else {
+                return Err(trap(RT, "`send_timeout` cần timeout_ms là int (ms)", span));
+            };
+            if ms < 0 {
+                return Err(trap(RT, "`send_timeout` cần timeout_ms >= 0", span));
+            }
+            let sv = crate::worker::ToSend::to_send(&v)
+                .map_err(|e| trap(RT, format!("`send_timeout`: {e}"), span))?;
+            match sh.send(sv, Some(Duration::from_millis(ms as u64))) {
+                Ok(b) => Ok(Value::Bool(b)),
+                Err(vis_core::value::SharedChanErr::Closed) => Ok(Value::Bool(false)),
+            }
+        }
+        "recv_timeout" => {
+            let Some(ms_v) = args.into_iter().next() else {
+                return Err(trap(RT, "`recv_timeout` cần 1 đối số (timeout_ms)", span));
+            };
+            let Value::Int(ms) = ms_v else {
+                return Err(trap(RT, "`recv_timeout` cần timeout_ms là int (ms)", span));
+            };
+            if ms < 0 {
+                return Err(trap(RT, "`recv_timeout` cần timeout_ms >= 0", span));
+            }
+            match sh.recv(Some(Duration::from_millis(ms as u64))) {
+                Some(sv) => Ok(Value::some(sv.to_value())),
+                None => Ok(Value::none()),
+            }
+        }
+        "close" => {
+            sh.close();
+            Ok(Value::Unit)
+        }
+        _ => Err(trap(
+            RT,
+            format!(
+                "kênh không có phương thức `{name}` (chỉ `send`, `recv`, `recv_timeout`, `send_timeout`, `close`)"
+            ),
+            span,
+        )),
     }
 }

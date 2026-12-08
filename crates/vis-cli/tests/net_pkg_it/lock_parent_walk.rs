@@ -81,13 +81,17 @@ fn khoa_tai_main_dir_dong_nhat_voi_v10() {
     cai_http(&d, "1.0.0");
     ghi(&d.join("app.vis"), APP);
     for args in [
-        vec!["run", "app.vis"],
-        vec!["run", "--vm", "--no-cache", "app.vis"],
+        vec!["run", "--no-strict-caps", "app.vis"],
+        vec!["run", "--no-strict-caps", "--vm", "--no-cache", "app.vis"],
     ] {
         let (code, out, err) = vis(&d, &args);
         assert_eq!(code, 0, "{args:?} stderr: {err}");
         assert_eq!(out, "100\n", "{args:?} stdout");
-        assert_eq!(err, "", "{args:?} stderr phải sạch");
+        // **ST-409e (`ADR-014` #33)**: dùng gói + cờ thoát hiểm ⇒ **đúng một** dòng cảnh báo,
+        // không có chẩn đoán lỗi nào khác.
+        let dong: Vec<&str> = err.lines().filter(|l| !l.trim().is_empty()).collect();
+        assert_eq!(dong.len(), 1, "{args:?} stderr: {err}");
+        assert!(dong[0].contains("cảnh báo"), "{args:?} stderr: {err}");
     }
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -101,14 +105,17 @@ fn khoa_cha_2_3_bac_nap_duoc() {
     let app = goc.join("src").join("app");
     ghi(&app.join("main.vis"), APP);
     for args in [
-        vec!["run", "main.vis"],
-        vec!["run", "--vm", "--no-cache", "main.vis"],
+        vec!["run", "--no-strict-caps", "main.vis"],
+        vec!["run", "--no-strict-caps", "--vm", "--no-cache", "main.vis"],
     ] {
         let (code, out, err) = vis(&app, &args);
         assert_eq!(code, 0, "{args:?} stderr: {err}");
         assert_eq!(out, "100\n", "{args:?} stdout");
     }
-    let (code, out, err) = vis(&app, &["run", "--dump-deps", "main.vis"]);
+    let (code, out, err) = vis(
+        &app,
+        &["run", "--no-strict-caps", "--dump-deps", "main.vis"],
+    );
     assert_eq!(code, 0, "stderr: {err}");
     assert_eq!(out, "100\n");
     assert!(
@@ -129,7 +136,7 @@ fn symlink_thoat_bien_bi_tu_choi() {
     ghi(&app.join("main.vis"), APP);
     symlink(&ngoai.join("vis.lock"), &app.join("vis.lock"));
 
-    let (code, out, err) = vis(&app, &["run", "main.vis"]);
+    let (code, out, err) = vis(&app, &["run", "--no-strict-caps", "main.vis"]);
     assert_eq!(code, 2, "stdout: {out} stderr: {err}");
     assert!(err.contains("VS0706"), "stderr: {err}");
     assert!(err.contains("chưa cài gói `http`"), "stderr: {err}");
@@ -149,7 +156,7 @@ fn dung_tai_git_khong_leo_qua_repo() {
     let app = repo.join("src").join("app");
     ghi(&app.join("main.vis"), APP);
 
-    let (code, out, err) = vis(&app, &["run", "main.vis"]);
+    let (code, out, err) = vis(&app, &["run", "--no-strict-caps", "main.vis"]);
     assert_eq!(code, 2, "stdout: {out} stderr: {err}");
     assert!(err.contains("VS0706"), "stderr: {err}");
     assert!(err.contains("chưa cài gói `http`"), "stderr: {err}");
@@ -170,13 +177,13 @@ fn tran_8_bac_cha() {
     }
     // d9: goc cách 9 bậc ⇒ vượt trần ⇒ không thấy lock.
     ghi(&cap[8].join("main.vis"), APP);
-    let (code, out, err) = vis(&cap[8], &["run", "main.vis"]);
+    let (code, out, err) = vis(&cap[8], &["run", "--no-strict-caps", "main.vis"]);
     assert_eq!(code, 2, "bậc 9 phải bị chặn; stdout: {out} stderr: {err}");
     assert!(err.contains("chưa cài gói `http`"), "stderr: {err}");
 
     // d8: goc cách đúng 8 bậc ⇒ vẫn thấy lock.
     ghi(&cap[7].join("main.vis"), APP);
-    let (code, out, err) = vis(&cap[7], &["run", "main.vis"]);
+    let (code, out, err) = vis(&cap[7], &["run", "--no-strict-caps", "main.vis"]);
     assert_eq!(code, 0, "bậc 8 phải được phép; stderr: {err}");
     assert_eq!(out, "100\n");
     let _ = std::fs::remove_dir_all(&goc);
@@ -196,14 +203,14 @@ fn bien_home_khong_leo_qua_nhung_duoc_kiem() {
     cai_http(&base, "1.0.0");
     let app = home.join("app");
     ghi(&app.join("main.vis"), APP);
-    let (code, out, err) = vis_env(&app, &["run", "main.vis"], &env);
+    let (code, out, err) = vis_env(&app, &["run", "--no-strict-caps", "main.vis"], &env);
     assert_eq!(code, 2, "không leo qua HOME; stdout: {out} stderr: {err}");
     assert!(err.contains("chưa cài gói `http`"), "stderr: {err}");
     assert_eq!(out, "");
 
     // Lock ngay tại HOME ⇒ được kiểm và dùng.
     cai_http(&home, "1.0.0");
-    let (code, out, err) = vis_env(&app, &["run", "main.vis"], &env);
+    let (code, out, err) = vis_env(&app, &["run", "--no-strict-caps", "main.vis"], &env);
     assert_eq!(code, 0, "được phép kiểm tại HOME; stderr: {err}");
     assert_eq!(out, "100\n");
     let _ = std::fs::remove_dir_all(&base);

@@ -474,7 +474,13 @@ fn don_waiters_cu(host: &mut dyn Host, frame: u32) {
         .frame
         .waiters
         .retain(|w| !(w.frame == frame && matches!(w.wait, Wait::Chan { .. })));
-    let kenh = host.sched().borrow().kenh.clone();
+    let kenh: Vec<_> = host
+        .sched()
+        .borrow()
+        .kenh
+        .iter()
+        .filter_map(|s| s.w.upgrade())
+        .collect();
     for c in kenh {
         let mut ch = c.borrow_mut();
         ch.recv_waiters.retain(|f| *f != frame);
@@ -484,7 +490,13 @@ fn don_waiters_cu(host: &mut dyn Host, frame: u32) {
 
 /// Gỡ toàn bộ dấu vết select của frame: waiter, giá trị đã ghép, timer, state.
 fn don_dep_kenh(host: &mut dyn Host, ids: &[u32], frame: u32, xoa_value: bool) {
-    let kenh = host.sched().borrow().kenh.clone();
+    let kenh: Vec<_> = host
+        .sched()
+        .borrow()
+        .kenh
+        .iter()
+        .filter_map(|s| s.w.upgrade())
+        .collect();
     for c in kenh {
         if !ids.contains(&c.borrow().id) {
             continue;
@@ -508,7 +520,7 @@ pub(crate) fn huy_frame(sched: &mut Scheduler, frame: u32) {
         .frame
         .waiters
         .retain(|w| !(w.frame == frame && matches!(w.wait, Wait::Chan { .. })));
-    let kenh = sched.kenh.clone();
+    let kenh: Vec<_> = sched.kenh.iter().filter_map(|s| s.w.upgrade()).collect();
     for c in kenh {
         let mut ch = c.borrow_mut();
         ch.recv_waiters.retain(|f| *f != frame);

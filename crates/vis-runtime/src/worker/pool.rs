@@ -163,7 +163,7 @@ pub(crate) enum PoolMode {
         queue: Vec<QueuedTask>,
     },
     Parallel {
-        txs: Vec<mpsc::SyncSender<Job>>,
+        steal: Arc<super::steal::StealPool<Job>>,
         board: CompletionBoard,
         workers: Vec<std::thread::JoinHandle<()>>,
     },
@@ -205,27 +205,40 @@ impl WorkerPool {
         if workers == 0 {
             return Err(WorkerError::InvalidWorkers);
         }
+        #[cfg(target_arch = "wasm32")]
+        let workers = 1usize;
         let mode = if workers == 1 {
             PoolMode::Sequential { queue: Vec::new() }
         } else {
-            let (out_tx, out_rx) = mpsc::channel::<TaskOutcome>();
-            let mut txs = Vec::with_capacity(workers);
-            let mut handles = Vec::with_capacity(workers);
-            for _ in 0..workers {
-                let (tx, rx) = mpsc::sync_channel::<Job>(64);
-                txs.push(tx);
-                let out_tx = out_tx.clone();
-                let budget = budget.clone();
-                handles.push(std::thread::spawn(move || worker_loop(rx, out_tx, budget)));
+            #[cfg(target_arch = "wasm32")]
+            {
+                // WASI: không spawn thread OS, fallback tuần tự.
+                let _ = workers;
+                let _ = budget;
+                PoolMode::Sequential { queue: Vec::new() }
             }
-            drop(out_tx);
-            PoolMode::Parallel {
-                txs,
-                board: CompletionBoard {
-                    rx: out_rx,
-                    pending: HashMap::new(),
-                },
-                workers: handles,
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                let (out_tx, out_rx) = mpsc::channel::<TaskOutcome>();
+                let steal = Arc::new(super::steal::StealPool::<Job>::new(workers));
+                let mut handles = Vec::with_capacity(workers);
+                for wi in 0..workers {
+                    let steal = Arc::clone(&steal);
+                    let out_tx = out_tx.clone();
+                    let budget = budget.clone();
+                    handles.push(std::thread::spawn(move || {
+                        worker_loop(wi, steal, out_tx, budget)
+                    }));
+                }
+                drop(out_tx);
+                PoolMode::Parallel {
+                    steal,
+                    board: CompletionBoard {
+                        rx: out_rx,
+                        pending: HashMap::new(),
+                    },
+                    workers: handles,
+                }
             }
         };
         Ok(Self {
@@ -307,20 +320,17 @@ impl WorkerPool {
                 cancel: Arc::clone(&cancel),
                 task,
             }),
-            PoolMode::Parallel { txs, .. } => {
-                let idx = (self.next as usize - 1) % txs.len();
-                txs[idx]
-                    .send(Job {
-                        kind: JobKind::One {
-                            id,
-                            cancel: Arc::clone(&cancel),
-                            task,
-                        },
-                        snapshot,
-                        wait_board: self.wait_board.clone(),
-                        outcome_board: self.outcome_board.clone(),
-                    })
-                    .map_err(|_| WorkerError::ChannelClosed)?;
+            PoolMode::Parallel { steal, .. } => {
+                steal.push_global(Job {
+                    kind: JobKind::One {
+                        id,
+                        cancel: Arc::clone(&cancel),
+                        task,
+                    },
+                    snapshot,
+                    wait_board: self.wait_board.clone(),
+                    outcome_board: self.outcome_board.clone(),
+                });
             }
         }
         self.order.push(id);
@@ -450,11 +460,11 @@ impl WorkerPool {
                 }
             }
             PoolMode::Parallel {
-                txs,
+                steal,
                 mut board,
                 workers,
             } => {
-                drop(txs);
+                steal.close();
                 for h in workers {
                     h.join().map_err(|_| WorkerError::ChannelClosed)?;
                 }
@@ -550,11 +560,12 @@ fn cancelled_outcome(id: TaskId) -> TaskOutcome {
 }
 
 fn worker_loop(
-    rx: mpsc::Receiver<Job>,
+    wi: usize,
+    steal: Arc<super::steal::StealPool<Job>>,
     out_tx: mpsc::Sender<TaskOutcome>,
     budget: Option<Arc<SharedBudget>>,
 ) {
-    while let Ok(job) = rx.recv() {
+    while let Some(job) = steal.pop_or_steal(wi) {
         let Job {
             kind,
             snapshot,

@@ -9,6 +9,7 @@ fn cli_run(args: &[&str], src: &str, tag: &str) -> std::process::Output {
     std::fs::write(&p, src).expect("ghi tạm");
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
+        .arg("--no-strict-caps")
         .args(args)
         .arg(&p)
         .output()
@@ -50,4 +51,117 @@ fn main():
         s1.contains("VS0506") && s4.contains("VS0506"),
         "hợp đồng task-error"
     );
+}
+
+fn cli_run_env(env: &[(&str, &str)], args: &[&str], src: &str, tag: &str) -> std::process::Output {
+    let p = std::env::temp_dir().join(format!("st411d-{}-{}.vis", std::process::id(), tag));
+    std::fs::write(&p, src).expect("ghi tạm");
+    let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_vis"));
+    cmd.arg("run").arg("--no-strict-caps");
+    cmd.env_remove("VIS_WORKERS");
+    for (k, v) in env {
+        cmd.env(k, v);
+    }
+    let out = cmd.args(args).arg(&p).output().expect("chạy vis");
+    let _ = std::fs::remove_file(&p);
+    out
+}
+
+#[test]
+fn st411d_vis_workers_4_khong_vuot_budget() {
+    let src = r#"async fn dem(n: int) -> int:
+    var i = 0
+    var s = 0
+    while i < n:
+        s = s + i
+        i = i + 1
+    s
+
+fn main():
+    let a = spawn dem(5000)
+    let _ = await a
+    print("xong")
+"#;
+    let o = cli_run_env(
+        &[("VIS_WORKERS", "4")],
+        &["--max-budget", "5000"],
+        src,
+        "vw4_budget",
+    );
+    assert_eq!(
+        o.status.code(),
+        Some(101),
+        "stderr: {:?}",
+        String::from_utf8_lossy(&o.stderr)
+    );
+    let s = String::from_utf8_lossy(&o.stderr);
+    assert!(s.contains("VS0510"), "thiếu VS0510: {s}");
+    assert!(s.contains("VS0506"), "thiếu VS0506: {s}");
+}
+
+#[test]
+fn st411d_vis_workers_byte_bang_va_ghi_de() {
+    let src = "fn main():\n    print(42)\n";
+    let w1 = cli_run_env(&[("VIS_WORKERS", "1")], &[], src, "vw1");
+    let w4 = cli_run_env(&[("VIS_WORKERS", "4")], &[], src, "vw4");
+    let wa = cli_run_env(&[("VIS_WORKERS", "auto")], &[], src, "vwa");
+    assert_eq!(w1.status.code(), Some(0));
+    assert_eq!(w4.status.code(), Some(0));
+    assert_eq!(wa.status.code(), Some(0));
+    assert_eq!(w1.stdout, w4.stdout, "W1!=W4");
+    assert_eq!(w1.stdout, wa.stdout, "W1!=auto");
+
+    let bad0 = cli_run_env(&[("VIS_WORKERS", "0")], &[], src, "vw0");
+    let badx = cli_run_env(&[("VIS_WORKERS", "abc")], &[], src, "vwabc");
+    assert_eq!(bad0.status.code(), Some(2));
+    assert_eq!(badx.status.code(), Some(2));
+
+    // --workers 2 ghi đè VIS_WORKERS=0
+    let over = cli_run_env(&[("VIS_WORKERS", "0")], &["--workers", "2"], src, "vwover");
+    assert_eq!(
+        over.status.code(),
+        Some(0),
+        "stderr: {:?}",
+        String::from_utf8_lossy(&over.stderr)
+    );
+    assert_eq!(over.stdout, w1.stdout);
+}
+
+/// ST-411d (VD-480): rendezvous chan(0) xuyên worker OS thread, W=4, interp&VM.
+#[test]
+fn st411d_chan0_rendezvous_qua_worker_w4_interp_vm() {
+    let src = r#"async fn gui(c: Chan[int], v: int) -> int:
+    c.send(v)
+    1
+
+async fn nhan(c: Chan[int]) -> int:
+    match c.recv():
+        Some(x): x
+        None: 0 - 1
+
+fn main():
+    let c = chan[int](0)
+    let t1 = spawn gui(c, 42)
+    let t2 = spawn nhan(c)
+    let a = await t1
+    let b = await t2
+    print(a)
+    print(b)
+"#;
+    let i4 = cli_run(&["--workers", "4"], src, "chan0_i4");
+    let v4 = cli_run(&["--workers", "4", "--vm", "--no-cache"], src, "chan0_v4");
+    assert_eq!(
+        i4.status.code(),
+        Some(0),
+        "interp stderr: {:?}",
+        String::from_utf8_lossy(&i4.stderr)
+    );
+    assert_eq!(
+        v4.status.code(),
+        Some(0),
+        "vm stderr: {:?}",
+        String::from_utf8_lossy(&v4.stderr)
+    );
+    assert_eq!(i4.stdout, b"1\n42\n");
+    assert_eq!(v4.stdout, b"1\n42\n");
 }

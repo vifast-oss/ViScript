@@ -45,7 +45,13 @@ fn nhanh_voi_han_lon_van_ok() {
     let _k = kho();
     let d = tam("nhanh");
     ghi(&d, "a.vis", NHANH);
-    let (c, o, e) = vis(&["test", "--timeout", "5000", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "5000",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(c, 0, "{e}");
     assert_eq!(o, "TAP version 13\n1..1\nok 1 - nhanh\n", "{o:?}");
     let _ = std::fs::remove_dir_all(&d);
@@ -58,7 +64,13 @@ fn treo_bi_giet_trong_3s() {
     let d = tam("treo");
     ghi(&d, "a.vis", TREO);
     let t0 = Instant::now();
-    let (c, o, e) = vis(&["test", "--timeout", "300", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "300",
+        d.to_str().unwrap(),
+    ]);
     let dt = t0.elapsed();
     assert_eq!(c, 1, "stderr: {e}");
     assert!(o.contains("not ok 1 - treo"), "{o}");
@@ -79,7 +91,13 @@ fn tiep_tuc_sau_ca_treo() {
     let d = tam("tiep");
     ghi(&d, "a_treo.vis", TREO);
     ghi(&d, "b_nhanh.vis", NHANH);
-    let (c, o, e) = vis(&["test", "--timeout", "300", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "300",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(c, 1, "{e}");
     assert!(o.contains("not ok 1 - treo"), "{o}");
     assert!(o.contains("ok 2 - nhanh"), "ca nhanh phải chạy tiếp: {o}");
@@ -92,7 +110,14 @@ fn json_message_qua_han() {
     let _k = kho();
     let d = tam("json");
     ghi(&d, "a.vis", TREO);
-    let (c, o, e) = vis(&["test", "--timeout", "300", "--json", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "300",
+        "--json",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(c, 1, "{e}");
     assert_eq!(
         o,
@@ -108,9 +133,21 @@ fn timeout_sai_exit2() {
     let d = tam("sai");
     ghi(&d, "a.vis", NHANH);
     for args in [
-        vec!["test", "--timeout", "0", d.to_str().unwrap()],
-        vec!["test", "--timeout", "abc", d.to_str().unwrap()],
-        vec!["test", "--timeout"],
+        vec![
+            "test",
+            "--no-strict-caps",
+            "--timeout",
+            "0",
+            d.to_str().unwrap(),
+        ],
+        vec![
+            "test",
+            "--no-strict-caps",
+            "--timeout",
+            "abc",
+            d.to_str().unwrap(),
+        ],
+        vec!["test", "--no-strict-caps", "--timeout"],
     ] {
         let (c, _, e) = vis(&args);
         assert_eq!(c, 2, "{args:?}: {e}");
@@ -131,7 +168,13 @@ fn in_nhieu_khong_bi_qua_han_oan() {
     let d = tam("in-nhieu");
     ghi(&d, "a.vis", IN_NHIEU_OK);
     let t0 = Instant::now();
-    let (c, o, e) = vis(&["test", "--timeout", "3000", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "3000",
+        d.to_str().unwrap(),
+    ]);
     let dt = t0.elapsed();
     assert_eq!(o, "TAP version 13\n1..1\nok 1 - in_nhieu\n", "stderr: {e}");
     assert_eq!(c, 0, "{e}");
@@ -148,7 +191,13 @@ fn in_nhieu_roi_fail_bao_dung_loi() {
     let _k = kho();
     let d = tam("in-nhieu-sai");
     ghi(&d, "a.vis", IN_NHIEU_SAI);
-    let (c, o, e) = vis(&["test", "--timeout", "3000", d.to_str().unwrap()]);
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--timeout",
+        "3000",
+        d.to_str().unwrap(),
+    ]);
     assert_eq!(c, 1, "{e}");
     assert!(o.contains("not ok 1 - in_nhieu_sai"), "{o}");
     assert!(!o.contains("quá hạn"), "báo quá hạn oan: {o}");

@@ -22,6 +22,25 @@ use super::{
 };
 use crate::vm_frame::{MethodKind, MethodLoop};
 
+fn type_name_of_value(v: &Value) -> String {
+    match v {
+        Value::Record(r) => r.name.clone(),
+        Value::Enum(e) => e.enum_name.to_string(),
+        Value::Int(_) => "int".into(),
+        Value::Float(_) => "float".into(),
+        Value::Bool(_) => "bool".into(),
+        Value::Str(_) => "str".into(),
+        Value::List(_) => "list".into(),
+        Value::Map(_) => "map".into(),
+        Value::Set(_) => "set".into(),
+        Value::Bytes(_) => "bytes".into(),
+        Value::Char(_) => "char".into(),
+        Value::Path(_) => "path".into(),
+        Value::Unit => "()".into(),
+        _ => "<unknown>".into(),
+    }
+}
+
 impl<'m> Th<'m> {
     pub(crate) fn exec(&mut self, vm: &mut Vm<'_>) -> R<Value> {
         loop {
@@ -242,6 +261,56 @@ impl<'m> Th<'m> {
                     let ten = vm.ten(i, span)?;
                     let args = self.pop_n(vm, n as usize, span)?;
                     let recv = self.pop(vm, span)?;
+                    // ST-412c: dispatch động cho `dyn Trait`.
+                    if let Value::Dyn(d) = &recv {
+                        let inner = d.inner.clone();
+                        let type_name = type_name_of_value(&inner);
+                        let fi_opt = vm
+                            .dyn_methods
+                            .get(&(type_name.clone(), ten.clone()))
+                            .copied()
+                            .or_else(|| {
+                                vm.m.funcs
+                                    .iter()
+                                    .position(|f| {
+                                        f.name == format!("{}::{}", type_name, ten)
+                                            || f.name == format!("{}.{}", type_name, ten)
+                                    })
+                                    .map(|i| i as u32)
+                            });
+                        if let Some(fi) = fi_opt {
+                            if self.frames.len() >= MAX_FRAMES {
+                                return Err(Abort::Trap(Trap::new(RT, format!("gọi hàm quá sâu (>{MAX_FRAMES} khung) — đệ quy không có điểm dừng?"), span)));
+                            }
+                            let mut locals =
+                                vec![Value::Unit; vm.m.funcs[fi as usize].nlocals as usize];
+                            locals[0] = inner;
+                            for (k, a) in args.into_iter().enumerate() {
+                                if k + 1 < locals.len() {
+                                    locals[k + 1] = a;
+                                }
+                            }
+                            let iter_base = self.iters.len();
+                            self.frames.push(Frame {
+                                fi,
+                                pc: 0,
+                                locals,
+                                captured: Vec::new(),
+                                st_cu: Vec::new(),
+                                writeback: None,
+                                iter_base,
+                                loop_ends: HashMap::new(),
+                            });
+                            continue;
+                        }
+                        if ten == "show" && args.is_empty() {
+                            self.st.push(Value::Str(inner.show()));
+                            continue;
+                        }
+                        let v = vis_runtime::builtin::method(vm, inner.clone(), &ten, args, span)?;
+                        self.st.push(v);
+                        continue;
+                    }
                     // **VD-258**: `list.map/filter/each` chạy vòng callback trên chính `Th`
                     // (khung callback suspend/resume được). Trước đây `builtin::method` gọi
                     // `host.call` tạo `Th` lồng ⇒ callback `await` mất ngăn xếp/`pc` và lần
@@ -363,17 +432,10 @@ impl<'m> Th<'m> {
                     let items = self.pop_n(vm, n as usize, span)?;
                     self.st.push(Value::list(items));
                 }
-                // **ST-239 (VD-242 §4, ca 10)**: `set{…}` là **tập** — giữ phần tử đầu mỗi
-                // giá trị, bỏ phần tử trùng (interp đã làm vậy; VM trước đây giữ cả).
+                // **ST-410c (ADR-014 Pha 2B)**: `set{…}` tạo `Value::Set` thật (khử trùng, giữ thứ tự).
                 Instr::MakeSet(n) => {
                     let items = self.pop_n(vm, n as usize, span)?;
-                    let mut uniq: Vec<Value> = Vec::with_capacity(items.len());
-                    for v in items {
-                        if !uniq.iter().any(|x| value::eq(x, &v)) {
-                            uniq.push(v);
-                        }
-                    }
-                    self.st.push(Value::list(uniq));
+                    self.st.push(Value::set(items));
                 }
                 Instr::MakeMap(n) => {
                     // **ST-239 (VD-242 §3.4, ca 170)**: runtime last-wins, khớp interp —
@@ -543,10 +605,21 @@ impl<'m> Th<'m> {
                     self.iters.push(items);
                 }
                 Instr::IterNext(d) => {
-                    let Some(items) = self.iters.last_mut() else {
-                        return Err(vm.hong(VmError::StackUnderflow, span));
+                    let stream_next = {
+                        let Some(items) = self.iters.last() else {
+                            return Err(vm.hong(VmError::StackUnderflow, span));
+                        };
+                        items.stream_rc()
                     };
-                    match items.next() {
+                    let next = if let Some(rc) = stream_next {
+                        vis_runtime::stream_next_rc(vm, &rc, span)?
+                    } else {
+                        let Some(items) = self.iters.last_mut() else {
+                            return Err(vm.hong(VmError::StackUnderflow, span));
+                        };
+                        items.next()
+                    };
+                    match next {
                         Some(v) => self.st.push(v),
                         None => {
                             self.iters.pop();

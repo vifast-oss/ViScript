@@ -63,12 +63,18 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> R<Ctrl> {
         let mut ctrl = Ok(Ctrl::Normal);
+        let stream_rc = items.stream_rc();
         loop {
             if let Some(a) = self.charge(crate::rt::fee::FeeKind::Loop, span) {
                 ctrl = Err(a);
                 break;
             }
-            let Some(v) = items.next() else { break };
+            let next = if let Some(rc) = &stream_rc {
+                vis_runtime::stream_next_rc(self, rc, span)?
+            } else {
+                items.next()
+            };
+            let Some(v) = next else { break };
             self.bind_pat(pat, &v);
             match self.exec_block(body) {
                 Ok(Ctrl::Break) => break,

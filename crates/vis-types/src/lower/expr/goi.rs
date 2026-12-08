@@ -15,7 +15,7 @@ impl<'a> Lowerer<'a> {
             | HExpr::Match { ty, .. }
             | HExpr::EnumLit { ty, .. } => ty.clone(),
             HExpr::List { elem, .. } => Type::List(Box::new(elem.clone())),
-            HExpr::Set { elem, .. } => Type::List(Box::new(elem.clone())),
+            HExpr::Set { elem, .. } => Type::Set(Box::new(elem.clone())),
             HExpr::Map { key, value, .. } => {
                 Type::Map(Box::new(key.clone()), Box::new(value.clone()))
             }
@@ -306,6 +306,10 @@ impl<'a> Lowerer<'a> {
             }
             return None;
         };
+        // ST-412c (ADR-014 Pha 3B): receiver `dyn Trait` — để codegen/VM dùng CallMethod động.
+        if let Type::DynTrait(_trait_name) = &ty {
+            return None;
+        }
         let ten = self.ten_kieu(&ty)?;
         let khop = self.khop_impl(&ten, name);
         match khop.len() {

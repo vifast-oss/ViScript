@@ -60,9 +60,21 @@ use std::path::PathBuf;
 // (additive-only SemVer 1.x).
 // **SỬA KÈM LÝ DO (v1.4.1, 2026-12-06, ST-407a / VD-472)**: bản vá đồng bộ phiên bản/cache/packaging
 // hậu VD-471 (v1.2.0 thêm #114 source_hash, v1.3.0 tăng API-STD 167→176) ⇒ cache mang nhãn 1.1.0 phải vô hiệu.
+// **SỬA KÈM LÝ DO (v2.0.0-alpha.1, 2026-12-06, ST-409a / VD-475)**: mở nhánh `track/v2.0` (VS4) ⇒
+// cache mang nhãn 1.4.1 phải vô hiệu (đường phá vỡ hợp đồng 2.0).
+// **SỬA KÈM LÝ DO (v2.0.0-alpha.1, 2026-12-07, ST-410c / VD-477)**: `set[T]` tách biệt (Value::Set)
+// + 8 phương thức + to_list; `VERSION` VBC1 vẫn 2 / INSTRUMENTED_VERSION 3 ⇒ vô hiệu cache cũ
+// bằng nhãn PHIEN_BAN.
+// **SỬA KÈM LÝ DO (v2.0.0-alpha.1, 2026-12-07, ST-412c / VD-484)**: `dyn Trait` (đa hình động 0 unsafe,
+// Func.name impl đổi sang `Type::method`, thêm Value::Dyn) ⇒ vô hiệu cache cũ bằng nhãn PHIEN_BAN;
+// giữ VERSION VBC1 = 2.
+// **SỬA KÈM LÝ DO (v2.0.0-beta.1, 2026-12-08, ST-413a / VD-486)**: đóng băng bản beta v2.0.0 (Sóng 104)
+// ⇒ vô hiệu cache alpha.1 bằng nhãn PHIEN_BAN; giữ VERSION VBC1 = 2.
+// **SỬA KÈM LÝ DO (v2.0.0, 2026-12-08, ST-415a / VD-490)**: đóng băng bản phát hành chính thức v2.0.0 GA (Sóng 106)
+// ⇒ vô hiệu cache beta.1 bằng nhãn PHIEN_BAN; giữ VERSION VBC1 = 2.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29+v100-rc1-2026-11-30+v100-ga-2026-11-30+v110-2026-12-01+v141-2026-12-06"
+    "+vd241-coercion-2026-11-19+st248-field-index-lift-2026-11-20+st250-global-init-trap-2026-11-20+vd256-fee-side-table-v4-2026-11-20+vd257-b-four-version-axes-2026-11-20+vd258-checker-option-record-none-2026-11-20+vd260-rest-parity-option-2026-11-21+vd263-letelse-generic-range-2026-11-21+vd265-266-methodret-genericres-intlit-2026-11-21+vd268-nestassign-2026-11-21+vd269-optmethod-2026-11-21+vd273-budget-default-40m-2026-11-22+v040-release-2026-11-23+v041-release-2026-11-23+v045-release-2026-11-23+st302-derives-json-async-impl-2026-11-23+v050-release-2026-11-23+v055-release-2026-11-23+v060-release-2026-11-24+st319a-closure-cap-tep-2026-11-27+st319d-push-mutable-2026-11-27+st367a-span-file-id-2026-11-29+v100-rc1-2026-11-30+v100-ga-2026-11-30+v110-2026-12-01+v141-2026-12-06+v200-alpha1-2026-12-06+v200-alpha1-set-2026-12-07+v200-alpha1-dyn-2026-12-07+v200-beta1-2026-12-08+v200-ga-2026-12-08"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -331,8 +343,30 @@ mod tests {
         // `v110-dev-2026-12-01` ⇒ ghim lại khoá mới; khoá 1.0.0 GA phải tự vô hiệu.
         // **ST-407a (VD-472 / Sóng 98, 2026-12-06)**: bump 1.1.0 → 1.4.1 + nhãn `v141-2026-12-06`
         // ⇒ ghim lại khoá mới; khoá 1.1.0 phải tự vô hiệu.
+        // **ST-409a (VD-475 / Sóng 100, 2026-12-06)**: bump 1.4.1 → 2.0.0-alpha.1 + nhãn
+        // `v200-alpha1-2026-12-06` ⇒ ghim lại khoá mới; khoá 1.4.1 phải tự vô hiệu.
+        // **ST-410c (VD-477 / Sóng 101, 2026-12-07)**: `set[T]` tách biệt (Value::Set) + 8
+        // phương thức; `VERSION` VBC1 giữ 2 / INSTRUMENTED_VERSION 3 ⇒ vô hiệu cache bằng
+        // nhãn PHIEN_BAN `+v200-alpha1-set-2026-12-07`.
+        assert_ne!(
+            k, "ca0787af87355bb2385b87ee729272a827280e3ec65ec181916bd864684ca19a",
+            "khoá cache ST-410c phải khác khoá 2.0.0-alpha.1 Sóng 100 (ca0787af...)"
+        );
+        assert_ne!(
+            k, "432b8d7694c26ed168c964a372dcc487d135f192891f2ce32632fca7e0997457",
+            "khoá cache ST-412c phải khác khoá 2.0.0-alpha.1 set (432b8d76...)"
+        );
+        assert_ne!(
+            k, "8611f4a560321b7f05c6ea4c523d1b0f8f03f2b50b2ce3bfb5496ef0d3bfc870",
+            "khoá cache ST-413a phải khác khoá 2.0.0-alpha.1 dyn (8611f4a5...)"
+        );
+        // **ST-415a (VD-490 / Sóng 106, 2026-12-08)**: khoá của bản 2.0.0-beta.1 phải KHÔNG còn trùng.
+        assert_ne!(
+            k, "9f4ef49ed00dbb58cd963c9de9b03218784e3a5c301bfa177fa23f8a31cdf104",
+            "v2.0.0-beta.1: cache sinh trước bump GA 2.0.0 không được tái dùng (ST-415a/VD-490)"
+        );
         assert_eq!(
-            k, "c6081cdca0be5557eabb93d0091cb706fa8b51d78bbeee7b2efc558e0115f3cd",
+            k, "15c6a5dbc3814b677d2af5e0e17e381d7de0fb5d08d5cc5706e903fe121f0c35",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         // **ST-394a**: khoá của bản 1.1.0-dev (trước bump GA) phải KHÔNG còn trùng.
@@ -522,8 +556,20 @@ mod tests {
             "v1.4.1: cache phải mang nhãn phát hành v1.4.1 (ST-407a/VD-472)"
         );
         assert!(
-            PHIEN_BAN.starts_with("1.4.1+"),
-            "PHIEN_BAN phải bắt đầu 1.4.1"
+            PHIEN_BAN.contains("v200-alpha1-2026-12-06"),
+            "v2.0.0-alpha.1: cache phải mang nhãn phát hành v2.0.0-alpha.1 (ST-409a/VD-475)"
+        );
+        assert!(
+            PHIEN_BAN.contains("v200-beta1-2026-12-08"),
+            "v2.0.0-beta.1: cache phải mang nhãn phát hành v2.0.0-beta.1 (ST-413a/VD-486)"
+        );
+        assert!(
+            PHIEN_BAN.contains("v200-ga-2026-12-08"),
+            "v2.0.0: cache phải mang nhãn phát hành v2.0.0 GA (ST-415a/VD-490)"
+        );
+        assert!(
+            PHIEN_BAN.starts_with("2.0.0+"),
+            "PHIEN_BAN phải bắt đầu 2.0.0 (GA)"
         );
         // **ST-394a**: nhãn dev cũ không còn.
         assert!(
@@ -533,6 +579,10 @@ mod tests {
         assert_ne!(
             k, "f9a2b2b206b33d700775467fc88c33a8579ca354a63aa8c5cc590f596cd4eed1",
             "v1.1.0: cache sinh trước bump 1.4.1 không được tái dùng (ST-407a/VD-472)"
+        );
+        assert_ne!(
+            k, "c6081cdca0be5557eabb93d0091cb706fa8b51d78bbeee7b2efc558e0115f3cd",
+            "v1.4.1: cache sinh trước bump 2.0.0-alpha.1 không được tái dùng (ST-409a/VD-475)"
         );
         assert_eq!(vis_bytecode::fee::WEIGHT_TABLE_VERSION, 1);
         assert_eq!(vis_bytecode::INSTRUMENTED_VERSION, 3);

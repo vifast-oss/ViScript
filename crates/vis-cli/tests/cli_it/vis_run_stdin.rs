@@ -126,7 +126,7 @@ fn sach_in_stdout_va_exit_0() {
 #[test]
 fn args_sau_dau_gach_duoc_truyen_vao_main() {
     let src = "fn main(args: list[str]):\n    print(args)\n";
-    let (ma, out, err) = chay_text(&["run", "--stdin", "--", "a", "b"], src);
+    let (ma, out, err) = chay_text(&["run", "--no-strict-caps", "--stdin", "--", "a", "b"], src);
     assert_eq!(ma, 0, "stderr: {err}");
     assert_eq!(out, "[a, b]\n");
     assert_eq!(err, "");
@@ -136,8 +136,8 @@ fn args_sau_dau_gach_duoc_truyen_vao_main() {
 #[test]
 fn vm_byte_khop_interp() {
     let src = "fn main():\n    print(\"một\")\n    print(1 + 2)\n";
-    let a = chay_text(&["run", "--stdin"], src);
-    let b = chay_text(&["run", "--stdin", "--vm"], src);
+    let a = chay_text(&["run", "--no-strict-caps", "--stdin"], src);
+    let b = chay_text(&["run", "--no-strict-caps", "--stdin", "--vm"], src);
     assert_eq!(a.0, b.0, "exit lệch\n interp {a:?}\n vm {b:?}");
     assert_eq!(a.1, b.1, "stdout lệch\n interp {a:?}\n vm {b:?}");
     assert_eq!(a.2, b.2, "stderr lệch\n interp {a:?}\n vm {b:?}");
@@ -147,7 +147,10 @@ fn vm_byte_khop_interp() {
 /// (4) Lỗi kiểu tĩnh (`VS0412`) ⇒ exit 2, stdout rỗng, chẩn đoán trỏ tệp ảo `-`.
 #[test]
 fn loi_kieu_exit_2() {
-    let (ma, out, err) = chay_text(&["run", "--stdin"], "let x: int = \"s\"\n");
+    let (ma, out, err) = chay_text(
+        &["run", "--no-strict-caps", "--stdin"],
+        "let x: int = \"s\"\n",
+    );
     assert_eq!(ma, 2, "lỗi kiểu ⇒ 2; stderr: {err}");
     assert_eq!(out, "");
     assert!(
@@ -156,7 +159,10 @@ fn loi_kieu_exit_2() {
     );
 
     // `--tap` vẫn là TAP (thêm dòng `not ok`), exit 2 như đường tệp.
-    let (ma, out, err) = chay_text(&["run", "--stdin", "--tap"], "let x: int = \"s\"\n");
+    let (ma, out, err) = chay_text(
+        &["run", "--no-strict-caps", "--stdin", "--tap"],
+        "let x: int = \"s\"\n",
+    );
     assert_eq!(ma, 2, "stderr: {err}");
     assert_eq!(out, "");
     assert!(
@@ -174,7 +180,10 @@ fn loi_kieu_exit_2() {
 fn panic_exit_101() {
     let src = "fn main():\n    print(\"truoc\")\n    panic(\"hỏng\")\n    print(\"sau\")\n";
     for extra in [&[][..], &["--vm"][..]] {
-        let (ma, out, err) = chay_text(&[&["run", "--stdin"][..], extra].concat(), src);
+        let (ma, out, err) = chay_text(
+            &[&["run", "--no-strict-caps", "--stdin"][..], extra].concat(),
+            src,
+        );
         assert_eq!(ma, 101, "trap ⇒ 101; extra={extra:?}; stderr: {err}");
         assert_eq!(out, "truoc\n", "extra={extra:?}");
         assert!(
@@ -198,7 +207,7 @@ fn tap_ten_gach_ngang_va_steps_bang_duong_tep() {
     std::fs::write(&f, src).expect("ghi tệp");
 
     let tep = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .args(["run", "--tap"])
+        .args(["run", "--no-strict-caps", "--tap"])
         .arg(&f)
         .output()
         .expect("vis run --tap <tệp>");
@@ -207,7 +216,7 @@ fn tap_ten_gach_ngang_va_steps_bang_duong_tep() {
         String::from_utf8_lossy(&tep.stdout).to_string(),
         String::from_utf8_lossy(&tep.stderr).to_string(),
     );
-    let stdin = chay_text(&["run", "--stdin", "--tap"], src);
+    let stdin = chay_text(&["run", "--no-strict-caps", "--stdin", "--tap"], src);
 
     assert_eq!(stdin.0, 0, "stderr: {}", stdin.2);
     assert_eq!(stdin.1, "tap\n", "TAP không được lẫn vào stdout");
@@ -237,7 +246,7 @@ fn tap_ten_gach_ngang_va_steps_bang_duong_tep() {
 /// (7) Stdin **rỗng** = chương trình rỗng hợp lệ: không stdout/stderr, exit 0.
 #[test]
 fn stdin_rong_la_chuong_trinh_rong() {
-    let (ma, out, err) = chay(&["run", "--stdin"], b"");
+    let (ma, out, err) = chay(&["run", "--no-strict-caps", "--stdin"], b"");
     assert_eq!(ma, 0, "stderr: {err}");
     assert_eq!(out, "");
     assert_eq!(err, "");
@@ -247,9 +256,9 @@ fn stdin_rong_la_chuong_trinh_rong() {
 #[test]
 fn utf8_khong_hop_le_exit_2() {
     for args in [
-        &["run", "--stdin"][..],
-        &["run", "--stdin", "--vm"][..],
-        &["run", "--stdin", "--tap"][..],
+        &["run", "--no-strict-caps", "--stdin"][..],
+        &["run", "--no-strict-caps", "--stdin", "--vm"][..],
+        &["run", "--no-strict-caps", "--stdin", "--tap"][..],
     ] {
         let (ma, out, err) = chay(args, &[0xff, 0xfe, 0xfd]);
         assert_eq!(ma, 2, "stdin non-UTF8 ⇒ 2; args={args:?}");
@@ -262,8 +271,8 @@ fn utf8_khong_hop_le_exit_2() {
 #[test]
 fn stdin_khong_di_voi_tep() {
     for args in [
-        &["run", "--stdin", "a.vis"][..],
-        &["run", "a.vis", "--stdin"][..],
+        &["run", "--no-strict-caps", "--stdin", "a.vis"][..],
+        &["run", "--no-strict-caps", "a.vis", "--stdin"][..],
     ] {
         let (ma, out, err) = chay_text(args, "fn main():\n    print(\"khong chay\")\n");
         assert_eq!(ma, 2, "args={args:?}; stderr: {err}");
@@ -283,7 +292,10 @@ fn stdin_khong_di_voi_tep() {
 #[test]
 fn co_can_tep_khong_di_voi_stdin() {
     for co in ["--dump-bytecode", "--dump-deps", "--dry"] {
-        let (ma, out, err) = chay_text(&["run", "--stdin", co], "fn main():\n    print(1)\n");
+        let (ma, out, err) = chay_text(
+            &["run", "--no-strict-caps", "--stdin", co],
+            "fn main():\n    print(1)\n",
+        );
         assert_eq!(ma, 2, "cờ `{co}` ⇒ 2; stderr: {err}");
         assert_eq!(out, "", "cờ `{co}`");
         assert!(
@@ -299,7 +311,10 @@ fn co_can_tep_khong_di_voi_stdin() {
 fn main_result_err_exit_1() {
     let src = "fn main() -> Result[int, str]:\n    Err(\"that bai\")\n";
     for extra in [&[][..], &["--vm"][..]] {
-        let (ma, out, err) = chay_text(&[&["run", "--stdin"][..], extra].concat(), src);
+        let (ma, out, err) = chay_text(
+            &[&["run", "--no-strict-caps", "--stdin"][..], extra].concat(),
+            src,
+        );
         assert_eq!(ma, 1, "Result::Err ⇒ 1; extra={extra:?}; stderr: {err}");
         assert_eq!(out, "", "extra={extra:?}");
         assert_eq!(err, "", "extra={extra:?}");
@@ -310,13 +325,13 @@ fn main_result_err_exit_1() {
 /// VD-270 `--stdin` **không** còn đi vào nhánh này.
 #[test]
 fn co_la_van_bi_tu_choi_nhu_head() {
-    let (ma, out, err) = chay_text(&["run", "--bogus"], "print(1)\n");
+    let (ma, out, err) = chay_text(&["run", "--no-strict-caps", "--bogus"], "print(1)\n");
     assert_eq!(ma, 2);
     assert_eq!(out, "");
     assert_eq!(err, "vis run: không hỗ trợ cờ `--bogus`\n");
 
     // `--stdin` trước đây rơi đúng vào thông điệp trên; nay phải chạy được.
-    let (ma, out, err) = chay_text(&["run", "--stdin"], "print(1)\n");
+    let (ma, out, err) = chay_text(&["run", "--no-strict-caps", "--stdin"], "print(1)\n");
     assert_eq!(ma, 0, "stderr: {err}");
     assert_eq!(out, "1\n");
     assert!(!err.contains("không hỗ trợ cờ"), "stderr: {err}");
@@ -367,7 +382,7 @@ fn stdin_vm_khong_doc_ghi_cache() {
     std::fs::write(&f, src).expect("ghi tệp");
     let tep = Command::new(env!("CARGO_BIN_EXE_vis"))
         .env("XDG_CACHE_HOME", &cache)
-        .args(["run", "--vm"])
+        .args(["run", "--no-strict-caps", "--vm"])
         .arg(&f)
         .output()
         .expect("vis run --vm <tệp>");
@@ -380,7 +395,12 @@ fn stdin_vm_khong_doc_ghi_cache() {
     std::fs::remove_dir_all(&cache).expect("xoá cache");
     std::fs::create_dir_all(&cache).expect("cache rỗng");
     for _ in 0..2 {
-        let (ma, out, err) = chay_env(&["run", "--stdin", "--vm"], src, "XDG_CACHE_HOME", &cache);
+        let (ma, out, err) = chay_env(
+            &["run", "--no-strict-caps", "--stdin", "--vm"],
+            src,
+            "XDG_CACHE_HOME",
+            &cache,
+        );
         assert_eq!(ma, 0, "stderr: {err}");
         assert_eq!(out, "cache\n");
         assert_eq!(err, "");

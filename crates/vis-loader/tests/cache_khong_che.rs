@@ -225,8 +225,10 @@ fn strict_caps_khong_bi_cache_che() {
         "use std.fs\nfn main():\n    print(fs.exists(\"khong.txt\"))\n",
     )
     .expect("ghi");
-    let thuong1 = chay(&cache, f.to_str().unwrap(), &["--vm"]);
-    let thuong2 = chay(&cache, f.to_str().unwrap(), &["--vm"]);
+    // **ST-409e (`ADR-014` #33)**: mặc định `track/v2.0` **đã siết** ⇒ đường "thường" dùng cờ
+    // thoát hiểm; ca này đo **cache không che chế độ**, không đo mặc định.
+    let thuong1 = chay(&cache, f.to_str().unwrap(), &["--vm", "--no-strict-caps"]);
+    let thuong2 = chay(&cache, f.to_str().unwrap(), &["--vm", "--no-strict-caps"]);
     assert_eq!(thuong1, thuong2);
     assert_eq!(thuong1.1, b"false\n");
     let strict1 = chay(&cache, f.to_str().unwrap(), &["--vm", "--strict-caps"]);

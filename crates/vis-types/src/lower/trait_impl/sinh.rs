@@ -317,7 +317,7 @@ pub(super) fn co_float_sau(
 ) -> bool {
     match t {
         Type::Float | Type::Fn(..) => true,
-        Type::List(x) | Type::Opt(x) => co_float_sau(x, tbl, da_tham),
+        Type::List(x) | Type::Set(x) | Type::Opt(x) => co_float_sau(x, tbl, da_tham),
         Type::Map(k, v) | Type::Result(k, v) => {
             co_float_sau(k, tbl, da_tham) || co_float_sau(v, tbl, da_tham)
         }

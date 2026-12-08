@@ -316,6 +316,16 @@ Method trên giá trị (không cần `use`):
   [`docs/SPEC-lex.md`](docs/SPEC-lex.md) (từ vựng + EBNF),
   mục "Mức hiện thực VS2" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
+## Bổ sung v2.0 (Sóng 100-105, beta)
+
+- `set[T]`: literal `set{1, 2}`; 8 phương thức `len/has/add/remove/union/intersect/diff/to_list` (ST-410c/d).
+- `stream[T]` (lazy): `xs.stream().filter(...).map(...).take(n).collect()`; 9 phương thức lõi `next/map/filter/take/skip/collect/count/fold/for_each` (ST-412b/e, không phải `std.stream.*`).
+- `dyn Trait` / `list[dyn Trait]`: dispatch động 0-unsafe (vtable), dùng với `impl Trait for Type` (ST-412c/f).
+- `Error.span` là `Span?`: truy cập an toàn `e.span?.to_str()` (ST-410b; di trú: `vis migrate --write`).
+- `chan[T](0)` rendezvous + wait-set drain (ST-409f, #71/#72); runtime M:N StealPool + `SharedChan` + `CycleTracker` 0-unsafe (ST-411a..e, #12).
+- Mặc định bật strict-caps (ST-409b/e, #33); cấp quyền bằng `--cap`/`--grant`/`--sandbox` (`--no-strict-caps` để tắt tạm). `NamePolicy::Strict` mặc định (ST-409b/e, #143).
+- Di trú 1.x→2.x: `vis migrate --dry-run|--write [--json]` (5 luật: `V2-ERRSPAN/V2-CAPS/V2-SET/V2-CHAN0/V2-LOCK`, ST-412d/f).
+
 ## `derives Json` (VD-284)
 
 ```text

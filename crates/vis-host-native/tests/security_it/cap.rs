@@ -43,9 +43,10 @@ fn dry_in_danh_sach() {
     let (code, out, err) = chay(&d, &["run", "--dry", "f.vis"]);
     assert_eq!(code, 0, "stderr: {err}");
     assert_eq!(out, "", "`--dry` không được chạy `print`");
+    // **ST-409e (`ADR-014` #33)**: `--dry` in thêm **trạng thái cưỡng chế** (mặc định `bật`).
     assert_eq!(
         err,
-        "data: cap[Dir] ./data\nout: cap[Dir] ./out (write)\nnet: cap[Net] api.example.com\n"
+        "data: cap[Dir] ./data\nout: cap[Dir] ./out (write)\nnet: cap[Net] api.example.com\nstrict-caps: bật\n"
     );
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -58,7 +59,7 @@ fn dry_khong_quyen() {
     let (code, out, err) = chay(&d, &["run", "--dry", "f.vis"]);
     assert_eq!(code, 0, "stderr: {err}");
     assert_eq!(out, "");
-    assert_eq!(err, "(không khai báo quyền)\n");
+    assert_eq!(err, "(không khai báo quyền)\nstrict-caps: bật\n");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -73,7 +74,7 @@ fn dry_khong_chay() {
     let (c1, o1, e1) = chay(&d, &["run", "--dry", "f.vis"]);
     assert_eq!(c1, 0, "stderr: {e1}");
     assert_eq!(o1, "", "`--dry` phải **không chạy** chương trình");
-    assert_eq!(e1, "(không khai báo quyền)\n");
+    assert_eq!(e1, "(không khai báo quyền)\nstrict-caps: bật\n");
     let _ = std::fs::remove_dir_all(&d);
 }
 

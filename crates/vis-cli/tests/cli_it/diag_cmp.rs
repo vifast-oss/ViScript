@@ -336,6 +336,7 @@ fn ca_bien_dich_hai_duong_cung_chan_doan() {
         let (c1, t1) = chay(&[std::ffi::OsStr::new("check"), p.as_os_str()]);
         let (c2, t2) = chay(&[
             std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--no-strict-caps"),
             std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             p.as_os_str(),
@@ -463,11 +464,16 @@ fn ca_luc_chay_check_rong_hai_duong_giong() {
         let (c1, t1) = chay(&[std::ffi::OsStr::new("check"), p.as_os_str()]);
         let (c2, t2) = chay(&[
             std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--no-strict-caps"),
             std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             p.as_os_str(),
         ]);
-        let (c3, t3) = chay(&[std::ffi::OsStr::new("run"), p.as_os_str()]);
+        let (c3, t3) = chay(&[
+            std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--no-strict-caps"),
+            p.as_os_str(),
+        ]);
         let (d1, d2, d3) = (doc_check(&t1), doc_run(&t2), doc_run(&t3));
         if c1 != 0 || !d1.is_empty() {
             loi.push(format!(
@@ -518,9 +524,14 @@ fn ca_xanh_ba_duong_khop_stdout() {
         }
         so += 1;
         let (c1, t1) = chay(&[std::ffi::OsStr::new("check"), p.as_os_str()]);
-        let (c2, t2) = chay(&[std::ffi::OsStr::new("run"), p.as_os_str()]);
+        let (c2, t2) = chay(&[
+            std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--no-strict-caps"),
+            p.as_os_str(),
+        ]);
         let (c3, t3) = chay(&[
             std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--no-strict-caps"),
             std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             p.as_os_str(),

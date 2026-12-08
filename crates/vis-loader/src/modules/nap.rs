@@ -324,17 +324,13 @@ impl Nap<'_> {
                 imported_traits.extend(ts.iter().cloned());
             }
         }
-        // Chính sách tên: tệp **không** `use` ai và không bị `use` thì giữ **Permissive** như trước
-        // (VD-45: tên tự do ⇒ lỗi runtime `VS0501`); tệp trong module dùng **Strict** để bắt
-        // tầm nhìn `pub`/`use` ngay khi biên dịch.
-        let trong_module = !con.is_empty() || self.mod_cua_rel.len() > 1;
-        let names = if trong_module {
-            NamePolicy::Strict
-        } else {
-            NamePolicy::Permissive
-        };
+        // Chính sách tên: **`Strict` đồng nhất** cho mọi tệp nguồn (tệp đơn lẫn module) —
+        // `ADR-014` #143, khép ở `ST-409e`. Tên tự do không còn rơi xuống lỗi runtime `VS0501` mà
+        // bắt tĩnh `VS0301` (exit 2). Các tên **hợp lệ** không bị báo oan nhờ bảng tên dựng sẵn
+        // (`BUILTIN_VALUE_NAMES = 14`), soft keyword `chan`, `newtype`, kiểu dựng sẵn và nhóm
+        // builtin chỉ gọi được (xem `Lowerer::lower_callee`).
         let opts = LowerOptions {
-            names,
+            names: NamePolicy::Strict,
             mod_id,
             imports,
             imported_types,
@@ -539,6 +535,15 @@ pub(super) fn load_full_voi(
                     .unwrap_or_else(|| rel_chinh.clone())
             }
         };
+        // **ST-409e (`ADR-014` #143)**: dưới `NamePolicy::Strict`, tầng **hạ** đã báo `VS0301` cho
+        // đúng tên chưa phân giải; `tyck` (VD-260) báo lại cùng mã ở cùng `span` ⇒ bỏ bản trùng để
+        // người dùng chỉ thấy **một** chẩn đoán cho một lỗi (không đổi mã/`span`/exit code).
+        if n.diags
+            .iter()
+            .any(|(_, x)| x.code.short == d.code.short && x.span == d.span)
+        {
+            continue;
+        }
         // Tyck không có văn bản ⇒ tự tính `dòng:cột` theo **tệp được gán** (ST-25 mục 3).
         let mut d2 = d.clone();
         if let Some(f) = n.files.iter().find(|f| f.rel == rel) {

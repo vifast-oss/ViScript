@@ -114,13 +114,18 @@ check_one() {
 # run_matrix <tên bảng> [cargo flags...] — trả số ô kỳ vọng xanh mà bị đỏ.
 run_matrix() {
   local label="$1"; shift
-  local -a flags=("$@")
+  # **ST-409e** — bash 3.2 (macOS mặc định) coi `"${flags[@]}"` **rỗng** là *unbound* dưới `set -u`;
+  # khởi tạo mảng rỗng an toàn và chỉ mở rộng khi có phần tử (không đổi hành vi trên bash ≥ 4).
+  local -a flags
+  if [ "$#" -gt 0 ]; then flags=("$@"); else flags=(); fi
+  local flags_expand=""
+  if [ "${#flags[@]}" -gt 0 ]; then flags_expand="${flags[*]}"; fi
   local pass=0 expected=0 bad=0 c t e
   printf '\n=== %s ===\n' "$label"
   printf '%-16s %-28s %s\n' crate target result
   for t in "${TARGETS[@]}"; do
     for c in "${CRATES[@]}"; do
-      if check_one "$MANIFEST" "${flags[@]}" -p "$c" --target "$t"; then
+      if check_one "$MANIFEST" $flags_expand -p "$c" --target "$t"; then
         printf '%-16s %-28s %s\n' "$c" "$t" PASS
         if [ "$label" = "$SQLITE_LABEL" ] && expected_red "$c" "$t"; then
           printf '  lưu ý: ô từng EXPECTED_RED (#156) nay xanh — cần rà soát lại nợ #156\n'
@@ -141,7 +146,7 @@ run_matrix() {
   for e in "${EXTRA[@]}"; do
     set -- $e
     c=$1; t=$2
-    if check_one "$ROOT/$c/Cargo.toml" "${flags[@]}" --target "$t"; then
+    if check_one "$ROOT/$c/Cargo.toml" $flags_expand --target "$t"; then
       printf '%-16s %-28s %s\n' "$c" "$t" PASS
       pass=$((pass + 1))
     else

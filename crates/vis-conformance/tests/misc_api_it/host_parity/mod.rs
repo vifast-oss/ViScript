@@ -226,10 +226,17 @@ fn hai_duong_chuan_hoa<F: Fn(), C: Fn(&str) -> String>(
     let p = d.join(format!("{tag}.vis"));
     viet_tep(&p, src);
     setup();
-    let (c1, o1, e1) = vis(&[std::ffi::OsStr::new("run"), p.as_os_str()]);
+    // **ST-409e (`ADR-014` #33)**: harness parity chạy chương trình mẫu chạm `fs`/`net` ⇒ dùng cờ
+    // thoát hiểm (đây không phải ca kiểm cưỡng chế quyền).
+    let (c1, o1, e1) = vis(&[
+        std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
+        p.as_os_str(),
+    ]);
     setup();
     let (c2, o2, e2) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--no-strict-caps"),
         std::ffi::OsStr::new("--vm"),
         std::ffi::OsStr::new("--no-cache"),
         p.as_os_str(),

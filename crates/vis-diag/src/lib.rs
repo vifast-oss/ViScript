@@ -21,7 +21,7 @@ pub use books::{
 pub use codes::{code, Code, Lang, Severity};
 pub use explain::{explain_help, severity_label, ExplainHelp};
 pub use render::{render, Diag, DiagLine};
-pub use tra_cuu::{lookup, lookup_str, next_block};
+pub use tra_cuu::{lookup, lookup_str, next_block, next_code_in_block};
 
 #[cfg(test)]
 mod tests {
@@ -256,6 +256,24 @@ mod tests {
     }
 
     /// **ST-316b (`#47`)** — trợ giúp `vis explain` vi/en/ja: **một nguồn** trong `vis-diag`;
+    /// ST-409b (VD-475, ADR-014, #109a/#116): `next_code_in_block` trả mã trống kế tiếp trong khối.
+    #[test]
+    fn next_code_in_block_phu_khoi_hien_co() {
+        assert_eq!(next_block(), 801);
+        for block in 1u16..=7 {
+            let got = next_code_in_block(block).expect("khối 1..=7 phải còn mã trống");
+            assert_eq!(got / 100, block, "phải nằm trong khối {block}");
+            assert!(lookup(got).is_none(), "mã {got} phải còn trống");
+            // là mã trống nhỏ nhất trong khối
+            for id in (block * 100 + 1)..got {
+                assert!(lookup(id).is_some(), "mã {id} phải đã cấp (trước {got})");
+            }
+        }
+        assert_eq!(next_code_in_block(0), None);
+        assert_eq!(next_code_in_block(8), Some(801)); // khối chưa cấp => trả đầu khối
+    }
+
+    /// ST-234: `explain_help(lang)` trả đúng 2 dòng help + số khối/mã của `--lang`;
     /// chuỗi khớp **nguyên văn** bản cũ ở `vis-cli/src/main.rs` (CLI chỉ in).
     #[test]
     fn explain_help_khop_chuoi_cu() {

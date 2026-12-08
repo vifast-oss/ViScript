@@ -48,6 +48,16 @@ impl<'a> Checker<'a> {
             // ST-35: `Hop[T]` — thay ràng buộc đã biết; khớp theo **instantiation** (id riêng) nên
             // `Hop[int]` ≠ `Hop[str]`; chưa suy được `T` ⇒ **bỏ qua** (giữ hành vi xoá kiểu ST-28).
             Type::TypeRef { name, args } if !args.is_empty() => {
+                // ST-412e: `stream[T]` có thể còn ở dạng TypeRef trong raw param.
+                if name == "stream" && args.len() == 1 {
+                    return match that {
+                        Type::Stream(b) => self.hop_nhat(&args[0], b, gens, bang, ten, span),
+                        Type::TypeRef { name: n2, args: a2 } if n2 == "stream" && a2.len() == 1 => {
+                            self.hop_nhat(&args[0], &a2[0], gens, bang, ten, span)
+                        }
+                        _ => self.hop_nhat_loi(mau, that, ten, span),
+                    };
+                }
                 // **VD-270**: kiểu nhận của phương thức `impl Hop[T]` là `TypeRef{"Hop",[T]}`;
                 // đối số thật thường là **instantiation** `Record(id)` (không phải `TypeRef`) ⇒
                 // buộc `T` theo **vị trí** từ `rec_inst_of`/`enum_inst_of`. Nhờ vậy `a.get()`
@@ -128,6 +138,28 @@ impl<'a> Checker<'a> {
                 Type::List(b) => self.hop_nhat(a, b, gens, bang, ten, span),
                 _ => self.hop_nhat_loi(mau, that, ten, span),
             },
+            Type::Set(a) => match that {
+                Type::Set(b) => self.hop_nhat(a, b, gens, bang, ten, span),
+                _ => self.hop_nhat_loi(mau, that, ten, span),
+            },
+            Type::Stream(a) => match that {
+                Type::Stream(b) => self.hop_nhat(a, b, gens, bang, ten, span),
+                Type::TypeRef { name, args } if name == "stream" && args.len() == 1 => {
+                    self.hop_nhat(a, &args[0], gens, bang, ten, span)
+                }
+                _ => self.hop_nhat_loi(mau, that, ten, span),
+            },
+            Type::DynTrait(tr) => match that {
+                Type::DynTrait(b) if b == tr => true,
+                Type::Error | Type::Never => true,
+                other => {
+                    if self.thoa_dyn_trait(other, tr) {
+                        true
+                    } else {
+                        self.hop_nhat_loi(mau, that, ten, span)
+                    }
+                }
+            },
             Type::Opt(a) => match that {
                 Type::Opt(b) => self.hop_nhat(a, b, gens, bang, ten, span),
                 _ => true, // tự nâng `T → T?` (§4.4)
@@ -166,6 +198,58 @@ impl<'a> Checker<'a> {
         false
     }
 
+    fn co_show(&self, ty: &Type) -> bool {
+        // ST-412c: gần như mọi giá trị Viscript có `show()`; từ chối hàm/kiểu chưa phân giải.
+        !matches!(ty, Type::Fn(_, _) | Type::TypeRef { .. })
+    }
+
+    fn co_impl_trait(&self, ty: &Type, tr: &str) -> bool {
+        let tn = match ty {
+            Type::Int => Some("int".to_string()),
+            Type::Float => Some("float".to_string()),
+            Type::Str => Some("str".to_string()),
+            Type::Bool => Some("bool".to_string()),
+            Type::Unit => Some("()".to_string()),
+            Type::Record(id) => self.types.rec(*id).and_then(|r| r.name.clone()),
+            Type::Enum(id) => self.types.enum_def(*id).map(|e| e.name.clone()),
+            _ => None,
+        };
+        if let Some(tn) = tn {
+            if self.impl_traits.contains(&(tn.clone(), tr.to_string())) {
+                return true;
+            }
+            // Fallback: chỉ nhận khi trait có >=1 method và kiểu thoả MỌI phương thức của trait.
+            let methods: Vec<_> = self
+                .types
+                .trait_methods
+                .iter()
+                .filter(|(t, _, _, _)| t == tr)
+                .map(|(_, m, _, _)| m.as_str())
+                .collect();
+            if methods.is_empty() {
+                return false;
+            }
+            return methods.iter().all(|m| {
+                self.mret.sym(ty, m, self.types).is_some()
+                    || self.mret.sym_theo_ten(&tn, m).is_some()
+            });
+        }
+        false
+    }
+
+    pub(crate) fn thoa_dyn_trait(&self, from: &Type, tr: &str) -> bool {
+        if matches!(from, Type::Error | Type::Never) {
+            return true;
+        }
+        if let Type::DynTrait(b) = from {
+            return b == tr;
+        }
+        if tr == "Show" {
+            return self.co_show(from);
+        }
+        self.co_impl_trait(from, tr)
+    }
+
     /// So khớp **cấu trúc**; `{error}` tương thích mọi kiểu (lan truyền im lặng).
     pub(crate) fn same(&self, a: &Type, b: &Type) -> bool {
         match (a, b) {
@@ -173,6 +257,9 @@ impl<'a> Checker<'a> {
             (Type::Record(x), Type::Record(y)) => self.same_record(*x, *y),
             (Type::Enum(x), Type::Enum(y)) => self.same_enum(*x, *y),
             (Type::List(x), Type::List(y)) => self.same(x, y),
+            (Type::Set(x), Type::Set(y)) => self.same(x, y),
+            (Type::Stream(x), Type::Stream(y)) => self.same(x, y),
+            (Type::DynTrait(a), Type::DynTrait(b)) => a == b,
             (Type::Map(k1, v1), Type::Map(k2, v2)) => self.same(k1, k2) && self.same(v1, v2),
             (Type::Opt(x), Type::Opt(y)) => self.same(x, y),
             (Type::Result(a1, b1), Type::Result(a2, b2)) => self.same(a1, a2) && self.same(b1, b2),
@@ -247,6 +334,19 @@ impl<'a> Checker<'a> {
         if self.same(from, to) {
             return true;
         }
+        // ST-412c (ADR-014 Pha 3B): ép T -> dyn Trait / list[T] -> list[dyn Trait].
+        if let Type::DynTrait(tr) = to {
+            if self.thoa_dyn_trait(from, tr) {
+                return true;
+            }
+        }
+        if let (Type::List(a), Type::List(b)) = (from, to) {
+            if let Type::DynTrait(tr) = b.as_ref() {
+                if self.thoa_dyn_trait(a, tr) {
+                    return true;
+                }
+            }
+        }
         // **VD-241 §3 (A0)**: nâng **một lớp** duy nhất ở chuyển đổi annot/đối số/return;
         // `T??` = `Option[Option[T]]`; chấp nhận khi lõi khớp, đích ≥ 1 lớp `Opt`,
         // `from_layers == to_layers - 1`.
@@ -278,7 +378,7 @@ impl<'a> Checker<'a> {
 
     /// **R17 (VD-178)**: điều kiện `if`/`while` chỉ `bool`; list/map/str ⇒ gợi ý `.is_empty()`.
     pub(crate) fn coerce_cond(&mut self, e: &HExpr, t: &Type, what: &str) -> bool {
-        if matches!(t, Type::List(_) | Type::Map(..) | Type::Str) {
+        if matches!(t, Type::List(_) | Type::Set(_) | Type::Map(..) | Type::Str) {
             let ten = match e {
                 HExpr::Var { name, .. } => name.clone(),
                 _ => "xs".to_string(),
@@ -296,6 +396,27 @@ impl<'a> Checker<'a> {
     /// Ép kiểu **có biết biểu thức nguồn**: chỉ nâng `int → float` khi nguồn là **literal** số
     /// nguyên (§3.5, ngoại lệ duy nhất của "không chuyển đổi ngầm").
     pub(crate) fn coerce_e(&mut self, e: &HExpr, from: &Type, to: &Type, what: &str) -> bool {
+        // ST-412c: list literal -> list[dyn Trait] kiểm từng phần tử.
+        if let (HExpr::List { items, .. }, Type::List(inner)) = (e, to) {
+            if let Type::DynTrait(tr) = inner.as_ref() {
+                let mut ok = true;
+                for it in items {
+                    let t = self.kiem_expr(it);
+                    if !self.thoa_dyn_trait(&t, tr) {
+                        self.diag(
+                            MISMATCH,
+                            format!(
+                                "phần tử `list`: kiểu `{}` không thoả `dyn {tr}`",
+                                self.show(&t)
+                            ),
+                            it.span(),
+                        );
+                        ok = false;
+                    }
+                }
+                return ok;
+            }
+        }
         // **VD-238** (giữ) + **VD-241 §7**: `None` hợp lệ khi kiểu đích **ngoài cùng** là `Option`.
         if vd238::la_none_bare(e) && !vd238::la_none_dich_opt(to) {
             self.diag(
@@ -373,6 +494,20 @@ impl<'a> Checker<'a> {
                 Type::Opt(Box::new(t))
             }
             Type::List(t) => Type::List(Box::new(self.resolve_ann(t, span))),
+            Type::Set(t) => Type::Set(Box::new(self.resolve_ann(t, span))),
+            Type::Stream(t) => Type::Stream(Box::new(self.resolve_ann(t, span))),
+            Type::DynTrait(name) => {
+                let exists = name == "Show"
+                    || self
+                        .types
+                        .trait_methods
+                        .iter()
+                        .any(|(t, _, _, _)| t == name);
+                if !exists {
+                    self.diag(NO_TYPE, format!("không tìm thấy trait `{name}`"), span);
+                }
+                Type::DynTrait(name.clone())
+            }
             Type::Map(k, v) => Type::Map(
                 Box::new(self.resolve_ann(k, span)),
                 Box::new(self.resolve_ann(v, span)),
@@ -410,17 +545,31 @@ impl<'a> Checker<'a> {
             return self.resolve_cap(args, span);
         }
         let resolved: Vec<Type> = args.iter().map(|a| self.resolve_ann(a, span)).collect();
-        // **VD-222** — Json=EnumId(0)·Error=RecId(0)·AnyError=RecId(0) (VD-231).
+        // **VD-222** — Json=EnumId(0)·Error/AnyError/Span tra theo tên (ST-410d: .vish có prelude).
         if args.is_empty() {
             match name {
                 "Json" => return Type::Enum(vis_hir::ty::EnumId(0)),
-                "Error" => return Type::Record(vis_hir::ty::RecId(0)),
-                "AnyError" => return Type::Record(vis_hir::ty::RecId(0)), // VD-231 alias Error
+                "Error" | "AnyError" => {
+                    return Type::Record(
+                        self.types
+                            .rec_by_name("Error")
+                            .unwrap_or(vis_hir::ty::RecId(0)),
+                    );
+                }
+                "Span" => {
+                    return Type::Record(
+                        self.types
+                            .rec_by_name("Span")
+                            .unwrap_or(vis_hir::ty::RecId(2)),
+                    );
+                }
                 _ => {}
             }
         }
         match (name, resolved.len()) {
             ("list", 1) => return Type::List(Box::new(resolved[0].clone())),
+            ("set", 1) => return Type::Set(Box::new(resolved[0].clone())),
+            ("stream", 1) => return Type::Stream(Box::new(resolved[0].clone())),
             ("map", 2) => {
                 return Type::Map(Box::new(resolved[0].clone()), Box::new(resolved[1].clone()))
             }

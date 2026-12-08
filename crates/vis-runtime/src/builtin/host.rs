@@ -56,6 +56,23 @@ pub trait Host {
         String::new()
     }
 
+    /// **ST-412c (ADR-014 Pha 3B)**: dispatch động method cho `dyn Trait`.
+    /// Mặc định: không hỗ trợ (engine override).
+    fn call_dyn_method(
+        &mut self,
+        recv: Value,
+        method: &str,
+        args: Vec<Value>,
+        span: Span,
+    ) -> vis_core::trap::R<Value> {
+        let _ = (recv, method, args);
+        Err(crate::builtin::trap(
+            crate::codes::RT,
+            "dispatch động dyn Trait chưa được engine hỗ trợ",
+            span,
+        ))
+    }
+
     /// **VS3-3b/W5 (P3)** — spawn task qua host (interp: scheduler cũ; VM: pool ở mode Parallel).
     fn spawn_task(
         &mut self,
@@ -114,4 +131,9 @@ pub trait Host {
 
     /// Huỷ hợp tác task worker (idempotent); không preempt task đang chờ host/chan.
     fn worker_cancel(&mut self, _id: u32) {}
+
+    /// Đẩy mọi worker job đang chờ lô xuống pool trước khi khoá trên `SharedChan` (VD-489).
+    fn flush_pending_workers(&mut self) -> vis_core::trap::R<()> {
+        Ok(())
+    }
 }

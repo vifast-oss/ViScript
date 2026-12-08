@@ -36,7 +36,7 @@ fn kiem_du_an(p: &Path) -> (i32, String, String) {
     let (c, o, e) = chay(p, &["test"]);
     assert_eq!(c, 0, "test stderr: {e}");
     assert!(o.contains("ok 1"), "{o}");
-    let (c, o, e) = chay(p, &["run", "main.vis"]);
+    let (c, o, e) = chay(p, &["run", "--no-strict-caps", "main.vis"]);
     assert_eq!(c, 0, "run stderr: {e}");
     assert_eq!(o, "hello from ViScript\n");
     (c, o, e)

@@ -82,7 +82,7 @@ fn bo_hai_ca(d: &Path) -> String {
     ghi(d, "a_nhanh.vis", NHANH);
     ghi(d, "b_cham.vis", CHAM);
     let ds = d.to_str().unwrap().to_string();
-    let _ = vis(&["test", &ds]);
+    let _ = vis(&["test", "--no-strict-caps", &ds]);
     ds
 }
 
@@ -131,14 +131,14 @@ fn slowest_1_chi_ca_cham() {
     let ds = bo_hai_ca(&d);
     let ds = ds.as_str();
 
-    let (c0, o0, e0) = vis(&["test", ds]);
+    let (c0, o0, e0) = vis(&["test", "--no-strict-caps", ds]);
     assert_eq!(c0, 0, "{o0} {e0}");
     assert!(
         dong_slowest(&e0).is_empty(),
         "không cờ ⇒ không có dòng slowest: {e0}"
     );
 
-    let (c1, o1, e1) = vis(&["test", "--slowest", "1", ds]);
+    let (c1, o1, e1) = vis(&["test", "--no-strict-caps", "--slowest", "1", ds]);
     assert_eq!(c1, 0, "--slowest 1: {o1} {e1}");
     assert_eq!(o1, o0, "--slowest không được đổi stdout (TAP)");
 
@@ -149,7 +149,7 @@ fn slowest_1_chi_ca_cham() {
     assert!(us >= 800_000, "ca chậm phải ≥ 800 ms, được {us} us: {e1}");
 
     // Dạng `--slowest=N` tương đương.
-    let (cb, ob, eb) = vis(&["test", "--slowest=1", ds]);
+    let (cb, ob, eb) = vis(&["test", "--no-strict-caps", "--slowest=1", ds]);
     assert_eq!(cb, 0, "--slowest=1: {ob} {eb}");
     assert_eq!(ob, o0);
     assert_eq!(dong_slowest(&eb).len(), 1, "{eb}");
@@ -164,7 +164,7 @@ fn slowest_2_giam_dan() {
     let ds = bo_hai_ca(&d);
     let ds = ds.as_str();
 
-    let (c, o, e) = vis(&["test", "--slowest", "2", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--slowest", "2", ds]);
     assert_eq!(c, 0, "{o} {e}");
     let ds_dong = dong_slowest(&e);
     assert_eq!(ds_dong.len(), 2, "đúng 2 dòng slowest: {e}");
@@ -186,7 +186,7 @@ fn slowest_lon_hon_so_ca_in_het() {
     let ds = bo_hai_ca(&d);
     let ds = ds.as_str();
 
-    let (c, o, e) = vis(&["test", "--slowest", "100", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--slowest", "100", ds]);
     assert_eq!(c, 0, "{o} {e}");
     let ds_dong = dong_slowest(&e);
     assert_eq!(ds_dong.len(), 2, "chỉ có 2 ca nên in 2 dòng: {e}");
@@ -205,25 +205,33 @@ fn slowest_list_va_sai_exit_2() {
     let ds = bo_hai_ca(&d);
     let ds = ds.as_str();
 
-    let (cl, ol, el) = vis(&["test", "--list", "--slowest", "1", ds]);
+    let (cl, ol, el) = vis(&["test", "--no-strict-caps", "--list", "--slowest", "1", ds]);
     assert_eq!(cl, 2, "--slowest + --list phải exit 2: {ol} {el}");
     assert!(el.contains("--slowest"), "stderr phải nêu --slowest: {el}");
     assert!(ol.is_empty(), "không được in danh sách: {ol}");
 
-    let thieu = vec!["test", "--slowest"];
-    let khong = vec!["test", "--slowest", "0", ds];
-    let am = vec!["test", "--slowest", "-2", ds];
-    let khong_nguyen = vec!["test", "--slowest", "1.5", ds];
-    let chu = vec!["test", "--slowest", "abc", ds];
-    let lap = vec!["test", "--slowest", "1", "--slowest", "2", ds];
-    let lap_bang = vec!["test", "--slowest=1", "--slowest=2", ds];
+    let thieu = vec!["test", "--no-strict-caps", "--slowest"];
+    let khong = vec!["test", "--no-strict-caps", "--slowest", "0", ds];
+    let am = vec!["test", "--no-strict-caps", "--slowest", "-2", ds];
+    let khong_nguyen = vec!["test", "--no-strict-caps", "--slowest", "1.5", ds];
+    let chu = vec!["test", "--no-strict-caps", "--slowest", "abc", ds];
+    let lap = vec![
+        "test",
+        "--no-strict-caps",
+        "--slowest",
+        "1",
+        "--slowest",
+        "2",
+        ds,
+    ];
+    let lap_bang = vec!["test", "--no-strict-caps", "--slowest=1", "--slowest=2", ds];
     for args in [thieu, khong, am, khong_nguyen, chu, lap, lap_bang] {
         let (c, _o, e) = vis(&args);
         assert_eq!(c, 2, "{args:?}: {e}");
         assert!(e.contains("--slowest"), "{args:?}: {e}");
     }
 
-    let (ch, _oh, eh) = vis(&["test", "--help"]);
+    let (ch, _oh, eh) = vis(&["test", "--no-strict-caps", "--help"]);
     assert_eq!(ch, 2, "--help là lỗi dùng");
     assert!(
         eh.contains("--slowest"),
@@ -247,7 +255,7 @@ fn slowest_repeat_2_ten_k_tren_n() {
     let ds = bo_hai_ca(&d);
     let ds = ds.as_str();
 
-    let (c0, o0, e0) = vis(&["test", "--repeat", "2", ds]);
+    let (c0, o0, e0) = vis(&["test", "--no-strict-caps", "--repeat", "2", ds]);
     assert_eq!(c0, 0, "{o0} {e0}");
 
     // **Trung vị 3 lần**: mỗi lần phải đủ 4 đơn vị `[k/N]`, stdout y hệt; đòi **≥ 2/3** lần
@@ -257,7 +265,15 @@ fn slowest_repeat_2_ten_k_tren_n() {
     let mut cham_us: Vec<u128> = Vec::new();
     let mut nhanh_us: Vec<u128> = Vec::new();
     for lan in 0..3 {
-        let (c, o, e) = vis(&["test", "--repeat", "2", "--slowest", "4", ds]);
+        let (c, o, e) = vis(&[
+            "test",
+            "--no-strict-caps",
+            "--repeat",
+            "2",
+            "--slowest",
+            "4",
+            ds,
+        ]);
         assert_eq!(c, 0, "lần {lan}: {o} {e}");
         assert_eq!(o, o0, "lần {lan}: --slowest không được đổi stdout (TAP)");
         let ds_dong = dong_slowest(&e);
@@ -311,9 +327,9 @@ fn slowest_json_stdout_khong_doi() {
     let ds = bo_hai_ca(&d);
     let ds = ds.as_str();
 
-    let (c0, o0, _e0) = vis(&["test", "--json", ds]);
+    let (c0, o0, _e0) = vis(&["test", "--no-strict-caps", "--json", ds]);
     assert_eq!(c0, 0, "{o0}");
-    let (c1, o1, e1) = vis(&["test", "--json", "--slowest", "2", ds]);
+    let (c1, o1, e1) = vis(&["test", "--no-strict-caps", "--json", "--slowest", "2", ds]);
     assert_eq!(c1, 0, "{o1} {e1}");
     assert_eq!(o1, o0, "--slowest không được đổi JSON stdout");
     assert!(o1.starts_with('{') && o1.ends_with("}\n"), "{o1}");
@@ -331,14 +347,30 @@ fn slowest_compose_filter_shard_shuffle_jobs() {
     let ds = ds.as_str();
 
     // `--filter nhanh` ⇒ chỉ còn 1 đơn vị; dù N lớn cũng chỉ 1 dòng.
-    let (cf, of, ef) = vis(&["test", "--filter", "nhanh", "--slowest", "9", ds]);
+    let (cf, of, ef) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "nhanh",
+        "--slowest",
+        "9",
+        ds,
+    ]);
     assert_eq!(cf, 0, "{of} {ef}");
     let df = dong_slowest(&ef);
     assert_eq!(df.len(), 1, "filter phải áp trước slowest: {ef}");
     assert_eq!(tach_dong(&df[0]).1, "nhanh", "{ef}");
 
     // `--shard 2/2` chọn ca thứ 2 (`b_cham`, vì `a_nhanh` đứng trước) ⇒ slowest chỉ ca đó.
-    let (cs, os, es) = vis(&["test", "--shard", "2/2", "--slowest", "5", ds]);
+    let (cs, os, es) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--shard",
+        "2/2",
+        "--slowest",
+        "5",
+        ds,
+    ]);
     assert_eq!(cs, 0, "{os} {es}");
     let dss = dong_slowest(&es);
     assert_eq!(dss.len(), 1, "shard phải áp trước slowest: {es}");
