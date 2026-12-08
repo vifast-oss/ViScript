@@ -18,8 +18,7 @@
 
 - ✔ = **đã chạy thật** đúng như ô ViScript trong lần kiểm chứng.
 - ✖ = thiết kế có nhưng **chưa có tại `<commit>`**; cột ghi chú nêu cách thay thế.
-- **[ĐÃ CÓ]** = chạy được ở HEAD hiện tại; **[ĐANG LÀM]** = đã có nhưng ngữ nghĩa sẽ đổi theo bộ quy tắc R1–R24;
-  **[DỰ KIẾN]** = thiết kế đã chốt, **chưa** có trong mã (thuộc pha 1/pha 2 của `agent/archive/journal-pre-v040/vs-ergo.md`).
+- **[ĐÃ CÓ]** = chạy được ở HEAD hiện tại; **[ĐANG LÀM]** = đang hoàn thiện; **[DỰ KIẾN]** = thiết kế đã chốt, **chưa** có trong mã.
 - Cột Python/Rust/TS chỉ để **so cho quen mắt**, không phải cú pháp ViScript.
 - Bảng "Mức hiện thực VS2" ở cuối tài liệu thiết kế là nơi ghi chênh lệch thiết kế ↔ code.
 
@@ -30,7 +29,6 @@ vis run x.vis                    # chạy (không cần build)
 vis run --stdin --time < x.vis   # script từ stdin + thời gian chạy (stderr)
 vis check x.vis                  # kiểm kiểu + cú pháp, in mã lỗi VSxxxx
 vis check --stdin --json < x.vis
-vis check --v2-compat x.vis      # tư vấn di trú v2 (opt-in, không đổi exit)
 vis fmt x.vis                    # in bản đã định dạng, luôn 4 dấu cách
 vis fmt --normalize-space x.vis  # opt-in: chuẩn hoá khoảng trắng biểu thức (lossless, idempotent)
 vis fmt --check --stat x.vis     # CI: <N> tệp, <M> cần sửa, <K> lỗi
@@ -42,10 +40,11 @@ vis test --shard 1/4 x.vis      # CI: chạy phần 1 của 4 (rời nhau, hợp
 vis explain VS0412               # giải thích mã lỗi
 vis explain --list --json        # toàn bộ sổ mã, máy đọc
 vis pkg add "vifast.org/vis/json@v1.2.3"   # gói + vis.lock (mô hình phi tập trung, VD-180)
+vis pkg lock                     # giải phụ thuộc MVS từ vis.toml và ghi vis.lock v3
 vis pkg tree --json              # in cây phụ thuộc từ vis.lock (ngoại tuyến)
 vis pkg verify                   # kiểm toàn vẹn 3 phía lock ↔ store ↔ .vis/pkg
 vis pkg gc --dry-run             # dọn blob/bản cũ không còn trong vis.lock (không đụng bản đang dùng)
-vis pkg migrate                  # lock định dạng cũ → 2 (ghim đúng bản đang có)
+vis pkg migrate                  # nâng lock định dạng cũ lên v3
 visup install stable             # cài/quản lý đa phiên bản ViScript (ADR-011, xem docs/VISUP.md)
 ```
 
@@ -316,15 +315,14 @@ Method trên giá trị (không cần `use`):
   [`docs/SPEC-lex.md`](docs/SPEC-lex.md) (từ vựng + EBNF),
   mục "Mức hiện thực VS2" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
-## Bổ sung v2.0 (Sóng 100-105, beta)
+## Tính năng cốt lõi trong `v0.1.0`
 
-- `set[T]`: literal `set{1, 2}`; 8 phương thức `len/has/add/remove/union/intersect/diff/to_list` (ST-410c/d).
-- `stream[T]` (lazy): `xs.stream().filter(...).map(...).take(n).collect()`; 9 phương thức lõi `next/map/filter/take/skip/collect/count/fold/for_each` (ST-412b/e, không phải `std.stream.*`).
-- `dyn Trait` / `list[dyn Trait]`: dispatch động 0-unsafe (vtable), dùng với `impl Trait for Type` (ST-412c/f).
-- `Error.span` là `Span?`: truy cập an toàn `e.span?.to_str()` (ST-410b; di trú: `vis migrate --write`).
-- `chan[T](0)` rendezvous + wait-set drain (ST-409f, #71/#72); runtime M:N StealPool + `SharedChan` + `CycleTracker` 0-unsafe (ST-411a..e, #12).
-- Mặc định bật strict-caps (ST-409b/e, #33); cấp quyền bằng `--cap`/`--grant`/`--sandbox` (`--no-strict-caps` để tắt tạm). `NamePolicy::Strict` mặc định (ST-409b/e, #143).
-- Di trú 1.x→2.x: `vis migrate --dry-run|--write [--json]` (5 luật: `V2-ERRSPAN/V2-CAPS/V2-SET/V2-CHAN0/V2-LOCK`, ST-412d/f).
+- `set[T]`: literal `set{1, 2}`; 8 phương thức `len/has/add/remove/union/intersect/diff/to_list`.
+- `stream[T]` (lazy): `xs.stream().filter(...).map(...).take(n).collect()`; 9 phương thức lõi `next/map/filter/take/skip/collect/count/fold/for_each` (không phải `std.stream.*`).
+- `dyn Trait` / `list[dyn Trait]`: dispatch động 0 `unsafe` (vtable), dùng với `impl Trait for Type`.
+- `Error.span` là `Span?`: truy cập an toàn `e.span?.to_str()`.
+- `chan[T](0)` rendezvous + wait-set drain; runtime M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `CycleTracker` 0 `unsafe`.
+- Mặc định bật `--strict-caps` (cấp quyền bằng `--cap`/`--grant`/`--sandbox`; `--no-strict-caps` để tắt tạm) và `NamePolicy::Strict`.
 
 ## `derives Json` (VD-284)
 

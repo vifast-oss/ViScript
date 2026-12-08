@@ -11,6 +11,6 @@ Bản phát hành công khai đầu tiên của ViScript. Hợp đồng công kh
 - **Kiểu & dữ liệu v0.1.0**: `set[T]` (8 phương thức lõi), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` dispatch vtable 0 `unsafe`, `Error.span: Span?`.
 - **Đồng thời & bộ nhớ**: `async/await`, `chan(0)` rendezvous + `chan(n)` đệm hữu hạn, `SendValue`/`SharedChan` thuần `std::sync`, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`), `CycleTracker` thu hồi chu trình cục bộ (0 `unsafe`), `size_of::<Value>() == 32`.
 - **An ninh mặc định**: `--strict-caps` bật mặc định (`--no-strict-caps` để tắt tạm), `NamePolicy::Strict` mặc định, sandbox/capability cho fs/net/proc.
-- **Gói & phân phối**: `vis.toml` (parser thuần Rust), MVS, `vis.lock` v3 (`LOCK_PHIEN_BAN=3`, `manifest_hash/sig/checksum_db/deps`), xác minh Ed25519 + SumDB fail-closed (`VS0708`), `vis pkg` (init/add/remove/install/list/tree/verify/lock/migrate v2→v3), `visup` quản lý toolchain.
+- **Gói & phân phối**: `vis.toml` (parser thuần Rust), MVS, `vis.lock` v3 (`LOCK_PHIEN_BAN=3`, `manifest_hash/sig/checksum_db/deps`), xác minh Ed25519 + SumDB fail-closed (`VS0708`), `vis pkg` (`add/install/update/list/remove/gc/lock/tree/verify/migrate`), `visup` quản lý toolchain.
 - **Công cụ**: `vis` (run/check/test/fmt/doc/lsp/repl/pkg/plugin/doctor/version/new), LSP + extension VS Code (grammar, inlay/completion/hover/diagnostic/type_definition), WASI + Plugin ABI V2 (tương thích V1).
 - **Bất biến**: 0 `unsafe`, 0 dependency Cargo ngoài mới, DAG 24 crate / 5 tầng, `API-STD=176`, `API-CODES=57`.

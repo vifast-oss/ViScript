@@ -9,7 +9,7 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 176` (167 hàm lõi + 9 hàm `v1.3.0`: 3 `std.time` UTC + 6 `std.crypto`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 176` (`std.str`, `std.list`, `std.map`, `std.path`, `std.time`, `std.json`, `std.fs`, `std.io`, `std.net`, `std.http`, `std.crypto`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
@@ -20,7 +20,7 @@
 ## 2. Hợp đồng ngôn ngữ & an toàn
 
 - **Kiểu/cú pháp lõi**: `int`/`float`/`bool`/`str`/`()`/`list[T]`/`map[K,V]`/`set[T]`/`Option`/`Result`/`Error`/`Span`/`chan[T]`/`stream[T]`/`dyn Trait` theo `SPEC.md`/`SPEC-lex.md`.
-- **`set[T]`**: 8 phương thức lõi (`len`, `contains`, `insert`, `remove`, `union`, `intersect`, `diff`, `to_list`), không có literal `set{...}`.
+- **`set[T]`**: literal `set{...}`, 8 phương thức lõi (`len`, `has`, `add`, `remove`, `union`, `intersect`, `diff`, `to_list`).
 - **`stream[T]`**: 9 phương thức lõi (`next`, `map`, `filter`, `take`, `skip`, `collect`, `count`, `fold`, `for_each`), kiểu giá trị kéo lười (không có `std.stream.*` trong `API-STD`).
 - **`dyn Trait`**: dispatch vtable 0 `unsafe`; chỉ phương thức đối tượng an toàn.
 - **`Error.span`** là `Span?` (Option), `AnyError` là alias của bản ghi `Error`.
@@ -32,7 +32,7 @@
 
 - **Manifest**: `vis.toml` (parser thuần Rust, 0 dep ngoài mới), SemVer chặt 3 thành phần.
 - **Khoá**: `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`), bộ giải MVS, `manifest_hash` SHA-256; xác minh Ed25519 + Checksum DB (`sumdb.rs`) fail-closed (`VS0708`).
-- **Công cụ**: `vis pkg init|add|remove|install|list|tree|verify|lock|migrate` (v2→v3), `visup` quản lý toolchain.
+- **Công cụ**: `vis pkg add|install|update|list|remove|gc|lock|tree|verify|migrate`, `visup` quản lý toolchain.
 - **Plugin**: WASI/WASM, ABI V2 tương thích V1, kiểm ABI bắt buộc.
 
 ## 4. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)

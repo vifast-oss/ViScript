@@ -602,34 +602,22 @@ Gõ `./vis explain VS0412` để xem nghĩa của mã lỗi (có tiếng Việt,
 
 ## Trạng thái ngôn ngữ
 
-Bản hiện tại: **`v0.4.5`** (workspace `0.4.5`, tag @ `3daff62`). ViScript đang phát triển. Mọi ví dụ trên đều **chạy được ở bản hiện tại**. Một số thứ sẽ đổi trong thời gian tới:
+Bản hiện tại: **`v0.1.0`** (workspace `0.1.0`, xem [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)). Mọi ví dụ trên đều **chạy được ở bản hiện tại** (`test/readme-examples.py` kiểm tự động):
 
 | Tính năng | Trạng thái |
 |---|---|
-| Cú pháp cơ bản, bản ghi, enum, match, trait | ✅ ĐÃ CÓ |
-| Optional, Result, `?`, `else`, `let … else` | ✅ ĐÃ CÓ (R3a/R3b) |
-| Đơn vị đo | ✅ ĐÃ CÓ (R10: `size` thập phân, `duration` ghép) |
-| Thư viện chuẩn (`fs`, `list`, `map`, `str`, `json`, `http`, `net`, `path`, `time`, `sqlite`) | ✅ ĐÃ CÓ (API đóng băng) |
-| `str + str`, `print(a, b)`, format `{x:.2}`, `p"…"` | ✅ ĐÃ CÓ (R6) |
-| `if let Some(v) = o:` (pattern) | ✅ ĐÃ CÓ (R3a) |
-| `while let Some(v) = x:` | ✅ ĐÃ CÓ (R18b) |
-| `let x = r else:` | ✅ ĐÃ CÓ (R3b) |
-| List rest `[a, ..rest]` / `[..]` | ✅ ĐÃ CÓ (VD-260) |
-| `panic("…")` trả `never` | ✅ ĐÃ CÓ (VD-267) |
-| Gán lồng `a.b.f = v` trên `var` | ✅ ĐÃ CÓ (VD-268) |
-| Literal `i64::MIN` (`-9223372036854775808`) | ✅ ĐÃ CÓ (VD-266) |
-| `/` ra float, `//` chia nguyên, `%` khớp `//` | ✅ ĐÃ CÓ (R7) |
-| `xs[i]?` chỉ số an toàn | ✅ ĐÃ CÓ (R8) |
-| `enum Shape: Circle(float), Empty` + `U(n: 1)` | ✅ ĐÃ CÓ (R11) |
-| `type X = T`, `type Email(str)` | ✅ ĐÃ CÓ (R12a) |
-| `let` che tên cùng phạm vi | ✅ ĐÃ CÓ (R16) |
-| `if xs:` ⇒ gợi ý `xs.is_empty()` | ✅ ĐÃ CÓ (R17) |
-| `f(1, b: 5)` đối số có tên | ✅ ĐÃ CÓ (R5a) |
-| Method người dùng (`impl P:`) | ✅ ĐÃ CÓ (VD-265/VD-269; kể cả `recv?.m()`) |
-| `.lazy()` iterator | 🔜 DỰ KIẾN (R24); `for` trên range đã lười (VD-264) |
-| **Windows x86_64 — Tier 1** | ✅ ĐÃ CÓ (`v0.4.5`; caveat `FsGuard`: chỉ kiểm theo đường dẫn tệp) |
-| **macOS arm64** | ✅ **Tier 1** (`ST-300m3`, 2026-11-24; 3× full PASS + soak 4 h; không Landlock) |
-| **WASI Preview 1 (`wasm32-wasip1`)** | ✅ CÓ RUNNER: `vis-wasm-sem` **390/390**, smoke suite **28/28** (`#193` đóng: stack 12 MiB + `node --stack-size=4096`) |
+| Cú pháp cơ bản, bản ghi, enum, match, trait, `dyn Trait` | ✅ ĐÃ CÓ |
+| Optional, Result, `?`, `else`, `let … else`, `Error.span: Span?` | ✅ ĐÃ CÓ |
+| Đơn vị đo (`size` thập phân/nhị phân, `duration` ghép, `percent`) | ✅ ĐÃ CÓ |
+| Thư viện chuẩn (`fs`, `io`, `list`, `map`, `str`, `json`, `http`, `net`, `path`, `time`, `crypto`, `sqlite`) | ✅ ĐÃ CÓ (`API-STD = 176`) |
+| `set[T]` (`set{...}`, 8 phương thức) & `stream[T]` kéo lười (9 phương thức) | ✅ ĐÃ CÓ |
+| Đồng thời M:N (`StealPool`, `VIS_WORKERS`), `chan(0)` rendezvous, `CycleTracker` 0 `unsafe` | ✅ ĐÃ CÓ |
+| An ninh mặc định (`--strict-caps`, `NamePolicy::Strict`, Landlock Linux, `vis.toml` + Ed25519/SumDB) | ✅ ĐÃ CÓ |
+| `str + str`, `print(a, b)`, format `{x:.2}`, `p"…"` | ✅ ĐÃ CÓ |
+| `if let`, `while let`, list rest `[a, ..rest]`, gán lồng `a.b.f = v`, `f(1, b: 5)`, method `impl P:` | ✅ ĐÃ CÓ |
+| **Linux x86_64 & Windows x86_64 — Tier 1** | ✅ ĐÃ CÓ (`visup` + `install.sh`/`install.ps1`) |
+| **macOS arm64 — Tier 1** | ✅ ĐÃ CÓ (không Landlock) |
+| **WASI Preview 1 (`wasm32-wasip1`)** | ✅ CÓ RUNNER (`vis-wasm-sem` **390/390**, smoke suite **28/28**, conformance **400×2**) |
 
 ## Các lệnh hay dùng
 
