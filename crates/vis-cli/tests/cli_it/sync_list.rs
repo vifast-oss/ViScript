@@ -5,7 +5,7 @@
 //! Khoá ba việc:
 //! 1. `SYNC_DIRS`/`SYNC_FILES` ở đầu tệp đúng **tập** mong đợi (so tập, không phụ thuộc thứ tự);
 //! 2. `sync_tree()` chỉ đọc hai biến ấy — không rải đường dẫn vào thân hàm (biến không phải trang trí);
-//! 3. `--check-sync` in đủ 14 mục và trả **0** khi đủ / **2** khi thiếu, **không** ssh, **không** rsync.
+//! 3. `--check-sync` in đủ 13 mục và trả **0** khi đủ / **2** khi thiếu, **không** ssh, **không** rsync.
 //!
 //! Bỏ một mục khỏi `SYNC_DIRS`/`SYNC_FILES`, hoặc rải lại đường dẫn vào `sync_tree()`, là test **đỏ**.
 
@@ -29,28 +29,28 @@ fn bash() -> PathBuf {
     PathBuf::from("bash")
 }
 
-/// Tập mong đợi — đúng 14 mục: 9 thư mục + 5 tệp (ST-171: gốc repo mới **là** cây ViScript,
+/// Tập mong đợi — đúng 13 mục: 8 thư mục + 5 tệp (ST-171: gốc repo mới **là** cây ViScript,
 /// nên danh sách đồng bộ là toàn bộ cây nguồn thay cho `viscript/` + `docs/` cũ).
-const DIRS: [&str; 9] = [
+/// **SỬA KÈM LÝ DO (ST-416a, VD-493)**: `vis-host-linux` được chuyển vào `crates/` nên danh sách
+/// đồng bộ cấp gốc còn 8 thư mục + 5 tệp = 13 mục.
+const DIRS: [&str; 8] = [
     "crates",
     "bin",
     "test",
     "agent",
     "infra",
     "docs",
-    "vis-host-linux",
     "vis-host-wasm",
     ".git",
 ];
 const FILES: [&str; 5] = ["AGENTS.md", "Cargo.toml", "Cargo.lock", "vis-dev", "vis"];
-const TAT_CA: [&str; 14] = [
+const TAT_CA: [&str; 13] = [
     "crates",
     "bin",
     "test",
     "agent",
     "infra",
     "docs",
-    "vis-host-linux",
     "vis-host-wasm",
     ".git",
     "AGENTS.md",
@@ -122,7 +122,7 @@ impl Drop for CayGia {
     }
 }
 
-/// Dựng cây giả **đủ 14 mục** trừ những tên trong `bo` (cây giả luôn có `bin`: đó là chỗ chứa script).
+/// Dựng cây giả **đủ 13 mục** trừ những tên trong `bo` (cây giả luôn có `bin`: đó là chỗ chứa script).
 fn dung_cay(cay: &CayGia, bo: &[&str]) {
     for d in DIRS {
         if bo.contains(&d) {
@@ -205,7 +205,7 @@ fn check_sync_tai_repo_that_in_du_8_muc_va_exit_0() {
         .map(|t| ("có".to_string(), t.to_string()))
         .collect();
     assert_eq!(tt, mong, "stdout: {out:?}");
-    assert_eq!(tt.len(), 14, "phải in đúng 14 mục: {out:?}");
+    assert_eq!(tt.len(), 13, "phải in đúng 13 mục: {out:?}");
     assert!(
         !out.contains("thiếu"),
         "cây thật không được thiếu mục: {out:?}"
@@ -215,7 +215,7 @@ fn check_sync_tai_repo_that_in_du_8_muc_va_exit_0() {
 #[test]
 fn check_sync_thieu_mot_muc_thi_exit_2() {
     // Ca nợ #135: **bỏ một mục** khỏi cây (ở đây `vis-host-wasm`, đúng thư mục từng bị quên) ⇒ exit 2,
-    // in đủ 14 mục và CHỈ đúng mục thiếu bị đánh dấu.
+    // in đủ 13 mục và CHỈ đúng mục thiếu bị đánh dấu.
     let cay = CayGia::moi("thieu-mot");
     dung_cay(&cay, &["vis-host-wasm"]);
     let (ma, out, err) = chay_check_sync(&cay.script(), cay.goc());
@@ -238,8 +238,8 @@ fn check_sync_thieu_mot_muc_thi_exit_2() {
         .collect();
     assert_eq!(tt, mong, "stdout: {out:?}");
     assert!(
-        err.contains("thiếu 1/14"),
-        "phải nói rõ số mục thiếu (1/14): {err:?}"
+        err.contains("thiếu 1/13"),
+        "phải nói rõ số mục thiếu (1/13): {err:?}"
     );
 }
 
@@ -254,7 +254,7 @@ fn check_sync_du_het_thi_exit_0_trong_cay_gia() {
         "đủ mục ⇒ exit 0. stdout: {out:?}\nstderr: {err:?}"
     );
     let tt = trang_thai(&out);
-    assert_eq!(tt.len(), 14, "phải in đúng 14 mục: {out:?}");
+    assert_eq!(tt.len(), 13, "phải in đúng 13 mục: {out:?}");
     assert!(
         tt.iter().all(|(t, _)| t == "có"),
         "cây giả đủ ⇒ mọi mục `có`: {out:?}"

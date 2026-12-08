@@ -6,26 +6,24 @@
 
 use std::path::{Path, PathBuf};
 
-const DIRS: [&str; 9] = [
+const DIRS: [&str; 8] = [
     "crates",
     "bin",
     "test",
     "agent",
     "infra",
     "docs",
-    "vis-host-linux",
     "vis-host-wasm",
     ".git",
 ];
 const FILES: [&str; 5] = ["AGENTS.md", "Cargo.toml", "Cargo.lock", "vis-dev", "vis"];
-const TAT_CA: [&str; 14] = [
+const TAT_CA: [&str; 13] = [
     "crates",
     "bin",
     "test",
     "agent",
     "infra",
     "docs",
-    "vis-host-linux",
     "vis-host-wasm",
     ".git",
     "AGENTS.md",

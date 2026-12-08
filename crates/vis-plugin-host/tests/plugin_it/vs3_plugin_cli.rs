@@ -5,7 +5,7 @@
 //! Plugin mẫu dựng bằng `rustc --target wasm32-wasip1` (xem `common::plugin_mau_wasm`); runtime
 //! dò `wasmtime` → Python `wasmtime` → Node. Thiếu môi trường ⇒ `BLOCKED-ENV`, không bỏ qua âm thầm.
 
-mod common;
+use super::common;
 
 use std::path::PathBuf;
 use std::process::{Command, Output};

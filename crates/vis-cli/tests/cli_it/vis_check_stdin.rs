@@ -16,7 +16,7 @@ use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-const DUNG: &str = "dùng: vis check [--syntax] [--no-extern] [--json] [--v2-compat] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] [--v2-compat]\n  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)\n  --v2-compat: in cảnh báo di trú v2.0.0 (không đổi mã thoát, opt-in)\n";
+const DUNG: &str = "dùng: vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json]\n  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)\n";
 
 /// Chạy `vis <args…>` với stdin cho trước (byte thô — để thử cả UTF-8 không hợp lệ).
 fn chay(args: &[&str], stdin: &[u8]) -> (i32, String, String) {

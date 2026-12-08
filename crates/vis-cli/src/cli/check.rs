@@ -7,12 +7,11 @@ use std::process::ExitCode;
 
 fn usage_check() -> ExitCode {
     eprintln!(
-        "dùng: vis check [--syntax] [--no-extern] [--json] [--v2-compat] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] [--v2-compat]"
+        "dùng: vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json]"
     );
     eprintln!(
         "  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)"
     );
-    eprintln!("  --v2-compat: in cảnh báo di trú v2.0.0 (không đổi mã thoát, opt-in)");
     ExitCode::from(2)
 }
 
@@ -272,48 +271,19 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
 /// **ST-101**: `vis check --json` — **một** object nén trên stdout; `line`/`col` **1-based**; thứ tự
 /// `files` = thứ tự đối số (**ST-326b/#96**: mỗi `rel` chỉ một lần), `diagnostics` = thứ tự phát
 /// hiện; exit y hệt không cờ.
-pub(crate) fn run_check_json(
-    args: &[&String],
-    cho_ngoai: bool,
-    kiem_kieu: bool,
-    v2_compat: bool,
-) -> ExitCode {
+pub(crate) fn run_check_json(args: &[&String], cho_ngoai: bool, kiem_kieu: bool) -> ExitCode {
     let kqs: Vec<KetQuaCheck> = args
         .iter()
         .map(|path| check_all(path.as_str(), cho_ngoai, kiem_kieu))
         .collect();
-    let v2_canh_bao = if v2_compat {
-        thu_v2_canh_bao(args)
-    } else {
-        Vec::new()
-    };
-    xuat_check_json(&kqs, v2_compat, &v2_canh_bao)
-}
-
-fn thu_v2_canh_bao(args: &[&String]) -> Vec<crate::cli::v2_compat::CanhBaoV2> {
-    let mut out = Vec::new();
-    for path in args {
-        if let Ok(src) = std::fs::read_to_string(path.as_str()) {
-            let mode = if path.ends_with(".vish") {
-                vis_syntax::Mode::Command
-            } else {
-                vis_syntax::Mode::Script
-            };
-            out.extend(crate::cli::v2_compat::quet_nguon(path.as_str(), &src, mode));
-        }
-    }
-    out
+    xuat_check_json(&kqs)
 }
 
 /// **VD-269**: phần in JSON dùng chung cho đường tệp và `--stdin` (một kết quả ⇒ một tệp `-`).
 /// **ST-326b / #96**: module được `use` ở nhiều đối số chỉ in **một** mục `files` (dedup theo
 /// `rel`, giữ lần gặp đầu); chẩn đoán vẫn lấy từ kết quả đã giới thiệu `rel` đó ⇒ gán đúng `phu`
 /// và không nhân đôi. `ok`/exit (0/1/2) giữ nguyên.
-fn xuat_check_json(
-    kqs: &[KetQuaCheck],
-    v2_compat: bool,
-    v2_canh_bao: &[crate::cli::v2_compat::CanhBaoV2],
-) -> ExitCode {
+fn xuat_check_json(kqs: &[KetQuaCheck]) -> ExitCode {
     let mut ok = true;
     for kq in kqs {
         // **ST-240 / VD-242 §4 (nợ #180)**: khớp TAP — warning mềm vẫn được phát ra nhưng **không**
@@ -364,26 +334,7 @@ fn xuat_check_json(
         }
         files.push_str("]}");
     }
-    let body = if v2_compat {
-        let mut v2 = String::from("[");
-        for (i, w) in v2_canh_bao.iter().enumerate() {
-            if i > 0 {
-                v2.push(',');
-            }
-            v2.push_str(&format!(
-                "{{\"file\":\"{}\",\"line\":{},\"col\":{},\"rule\":\"{}\",\"message\":\"{}\"}}",
-                json_esc::esc(&w.file),
-                w.line,
-                w.col,
-                json_esc::esc(w.rule),
-                json_esc::esc(&w.message)
-            ));
-        }
-        v2.push(']');
-        format!("{{\"ok\":{},\"files\":[{files}],\"v2_compat\":{v2}}}\n", ok)
-    } else {
-        format!("{{\"ok\":{},\"files\":[{files}]}}\n", ok)
-    };
+    let body = format!("{{\"ok\":{},\"files\":[{files}]}}\n", ok);
     if !xuat_stdout(&body) {
         return ExitCode::from(2);
     }
@@ -416,13 +367,7 @@ fn dong_not_ok(n: usize, path: &str, d: &ChanDoanCheck) -> String {
 /// tên hiển thị `-` qua cùng đường [`check_stdin`]/[`check_all_stdin`]. Không nhận tệp/đối số;
 /// `--syntax`, `--no-extern`, `--json` vẫn được tôn trọng. Thoát 0 sạch / 1 có chẩn đoán /
 /// 2 dùng sai, lỗi đọc hoặc stdin **không phải UTF-8**.
-fn run_check_stdin(
-    con_lai: &[&String],
-    cho_ngoai: bool,
-    kiem_kieu: bool,
-    json_ra: bool,
-    v2_compat: bool,
-) -> ExitCode {
+fn run_check_stdin(con_lai: &[&String], cho_ngoai: bool, kiem_kieu: bool, json_ra: bool) -> ExitCode {
     if let Some(bad) = con_lai.iter().find(|a| a.starts_with('-')) {
         eprintln!("vis check: không hỗ trợ cờ `{bad}` khi dùng --stdin");
         return usage_check();
@@ -444,14 +389,9 @@ fn run_check_stdin(
             return ExitCode::from(2);
         }
     };
-    let v2_canh_bao = if v2_compat {
-        crate::cli::v2_compat::quet_nguon("-", &src, vis_syntax::Mode::Script)
-    } else {
-        Vec::new()
-    };
     if json_ra {
         let kq = check_all_stdin(&src, cho_ngoai, kiem_kieu);
-        return xuat_check_json(&[kq], v2_compat, &v2_canh_bao);
+        return xuat_check_json(&[kq]);
     }
     let mut tap = String::from("TAP version 13\n1..1\n");
     let (dong, failed) = match check_stdin(&src, cho_ngoai, kiem_kieu) {
@@ -461,14 +401,6 @@ fn run_check_stdin(
     tap.push_str(&dong);
     if !xuat_stdout(&tap) {
         return ExitCode::from(2);
-    }
-    if v2_compat {
-        for w in &v2_canh_bao {
-            eprintln!(
-                "[v2-compat] {}:{}:{} {}: {}",
-                w.file, w.line, w.col, w.rule, w.message
-            );
-        }
     }
     if failed {
         ExitCode::from(1)
@@ -491,19 +423,12 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     let json_ra = args.iter().any(|a| a == "--json");
     // **VD-269**: `--stdin` là chế độ riêng — không lẫn với đường tệp.
     let stdin_ra = args.iter().any(|a| a == "--stdin");
-    // **ST-402a (ADR-010)**: `--v2-compat` — cảnh báo di trú v2.0.0, opt-in, không đổi mã thoát.
-    let v2_compat = args.iter().any(|a| a == "--v2-compat");
     let args: Vec<&String> = args
         .iter()
-        .filter(|a| {
-            !matches!(
-                a.as_str(),
-                "--no-extern" | "--syntax" | "--json" | "--stdin" | "--v2-compat"
-            )
-        })
+        .filter(|a| !matches!(a.as_str(), "--no-extern" | "--syntax" | "--json" | "--stdin"))
         .collect();
     if stdin_ra {
-        return run_check_stdin(&args, cho_ngoai, kiem_kieu, json_ra, v2_compat);
+        return run_check_stdin(&args, cho_ngoai, kiem_kieu, json_ra);
     }
     if json_ra {
         if args.is_empty() {
@@ -515,7 +440,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
             eprintln!("vis check: không hỗ trợ cờ `{bad}`");
             return usage_check();
         }
-        return run_check_json(&args, cho_ngoai, kiem_kieu, v2_compat);
+        return run_check_json(&args, cho_ngoai, kiem_kieu);
     }
     if let Some(bad) = args.iter().find(|a| a.starts_with('-')) {
         eprintln!("vis check: không hỗ trợ cờ `{bad}`");
@@ -525,7 +450,6 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     tap.push_str("TAP version 13\n");
     tap.push_str(&format!("1..{}\n", args.len()));
     let mut failed = false;
-    let mut v2_canh_bao: Vec<crate::cli::v2_compat::CanhBaoV2> = Vec::new();
     for (i, path) in args.iter().enumerate() {
         let n = i + 1;
         match check_mode(path, cho_ngoai, kiem_kieu) {
@@ -535,27 +459,9 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
                 tap.push_str(&dong_not_ok(n, path.as_str(), &d));
             }
         }
-        if v2_compat {
-            if let Ok(src) = std::fs::read_to_string(path.as_str()) {
-                let mode = if path.ends_with(".vish") {
-                    vis_syntax::Mode::Command
-                } else {
-                    vis_syntax::Mode::Script
-                };
-                v2_canh_bao.extend(crate::cli::v2_compat::quet_nguon(path.as_str(), &src, mode));
-            }
-        }
     }
     if !xuat_stdout(&tap) {
         return ExitCode::from(2);
-    }
-    if v2_compat {
-        for w in &v2_canh_bao {
-            eprintln!(
-                "[v2-compat] {}:{}:{} {}: {}",
-                w.file, w.line, w.col, w.rule, w.message
-            );
-        }
     }
     if failed {
         ExitCode::from(1)

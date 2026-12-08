@@ -32,7 +32,7 @@ members = [
     "crates/vis-plugin-macros",
     "crates/vish-term",
     "crates/vis-up",
-    "vis-host-linux",
+    "crates/vis-host-linux",
 ]
 
 [workspace.package]

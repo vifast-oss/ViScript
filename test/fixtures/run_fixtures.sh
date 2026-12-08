@@ -185,16 +185,16 @@ printf '// SPDX-License-Identifier: MIT OR Apache-2.0\nfn mo() { let _ = openat2
 : > "$tmp/17/test/gate/r9-openat2-ngoai-le.txt"
 : > "$tmp/17/test/gate/r9-openat2-ngoai-le.txt.license"
 expect_fail_dev "R9: openat2 ngoài vis-host-native bị bắt" "R9" bash "$DEV" rules --root "$tmp/17"
-# 18) R8 (ST-314a): tổng > 40 kể cả vis-host-linux/tests ⇒ đỏ
-mkdir -p "$tmp/18/crates/a/tests" "$tmp/18/crates/b/tests" "$tmp/18/vis-host-linux/tests"
+# 18) R8 (ST-314a/ST-416a): tổng > 40 binary cấp 1 trong crates/*/tests ⇒ đỏ
+mkdir -p "$tmp/18/crates/a/tests" "$tmp/18/crates/b/tests" "$tmp/18/crates/vis-host-linux/tests"
 i=0
 while [ "$i" -lt 20 ]; do
     printf '// SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$tmp/18/crates/a/tests/t$i.rs"
     printf '// SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$tmp/18/crates/b/tests/t$i.rs"
     i=$((i + 1))
 done
-printf '// SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$tmp/18/vis-host-linux/tests/landlock.rs"
-expect_fail "R8: tổng > 40 (gồm vis-host-linux) bị bắt" "R8" "$tmp/18"
+printf '// SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$tmp/18/crates/vis-host-linux/tests/landlock.rs"
+expect_fail "R8: tổng > 40 (crates/*/tests) bị bắt" "R8" "$tmp/18"
 # 19) R10 (ST-317c, #75): API-CODES.txt ↔ bảng §7.2 SPEC.md lệch mức/thiếu mã ⇒ đỏ
 mkdir -p "$tmp/19/agent" "$tmp/19/docs" "$tmp/19/test/gate"
 printf '# SPDX-License-Identifier: MIT OR Apache-2.0\nVS0101\terror: chuỗi chưa đóng\nVS0102\twarning: escape\n' \

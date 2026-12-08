@@ -148,8 +148,5 @@ mod fmt_doc_v13;
 #[path = "cli_it/v13_e2e.rs"]
 mod v13_e2e;
 
-#[path = "cli_it/migrate_v20.rs"]
-mod migrate_v20;
-
 #[path = "cli_it/v20_e2e.rs"]
 mod v20_e2e;

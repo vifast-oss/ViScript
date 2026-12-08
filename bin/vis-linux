@@ -37,7 +37,7 @@ set -u
 
 # **ST-151 (nợ #135)**: danh sách đồng bộ là MỘT nguồn ở đây. `sync_tree()` chỉ đọc hai biến này,
 # `--check-sync` in trạng thái từng mục tại `$REPO_ROOT` — đừng thêm đường dẫn rải rác trong code.
-SYNC_DIRS="crates bin test agent infra docs vis-host-linux vis-host-wasm .git"
+SYNC_DIRS="crates bin test agent infra docs vis-host-wasm .git"
 SYNC_FILES="AGENTS.md Cargo.toml Cargo.lock vis-dev vis"
 
 VIS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -108,7 +108,7 @@ sync_tree() {
             die 3 "thiếu mục đồng bộ:$thieu — từ chối đồng bộ một phần (VIS_LINUX_ALLOW_MISSING_SYNC=1 để bỏ qua)"
         fi
     fi
-    # `vis-host-linux` (thành viên workspace từ ST-312b) và `vis-host-wasm` (workspace riêng)
+    # `crates/vis-host-linux` (thành viên workspace từ ST-312b/ST-416a) và `vis-host-wasm` (workspace riêng)
     # ở gốc repo: cần cho ST-132 (Landlock thật) và ma trận `bin/vis-targets` — ST-134.
     for d in $SYNC_DIRS; do
         [ -e "$REPO_ROOT/$d" ] || continue

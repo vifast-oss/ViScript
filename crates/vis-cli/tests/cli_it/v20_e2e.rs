@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! ST-414b (VD-488): E2E liên chuỗi v2.0 (migrate + multi-feature + fmt/doc + pkg lock/verify).
+//! ST-414b (VD-488): E2E liên chuỗi v2.0 (multi-feature + fmt/doc + pkg lock/verify).
+//! (đã gỡ ca `vis migrate` ở ST-416a/VD-493, mốc v0.1.0.)
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -53,67 +54,6 @@ fn stderr(o: &std::process::Output) -> String {
 }
 fn ok(o: &std::process::Output) -> bool {
     o.status.success()
-}
-
-/// Case 1: di trú v1 -> v2 hoàn chỉnh (dry-run json -> write -> dry-run idempotent -> chạy sạch).
-#[test]
-fn migrate_v1_to_v2_end_to_end() {
-    let d = tam("migrate");
-    // dự án v1.4.1: lock v2 + .vis dùng e.span & std.fs.read thiếu cap[Dir] & set{}
-    let sha = "0".repeat(64);
-    fs::write(
-        d.join("vis.lock"),
-        format!(
-            "{{\n  \"lock\": 2,\n  \"packages\": [\n    {{\n      \"name\": \"foo\",\n      \"version\": \"0.1.0\",\n      \"resolved\": \"https://example.invalid/foo-0.1.0.tar\",\n      \"sha256\": \"{sha}\",\n      \"deps\": []\n    }}\n  ]\n}}\n"
-        ),
-    )
-    .unwrap();
-    // tệp v1: có .span, có set{}, có dùng std.fs (thiếu cap)
-    fs::write(
-        d.join("main.vis"),
-        "use std.fs\n\nfn main():\n    let s = set{1, 2}\n    let e = err()\n    print(e.span)\n",
-    )
-    .unwrap();
-
-    let o = chay(&["migrate", "--dry-run", "--json", "."], &d);
-    assert!(ok(&o), "dry-run fail: {} {}", stdout(&o), stderr(&o));
-    let js = stdout(&o);
-    assert!(js.contains("\"V2-ERRSPAN\""), "thiếu V2-ERRSPAN: {js}");
-    assert!(js.contains("\"V2-CAPS\""), "thiếu V2-CAPS: {js}");
-    assert!(js.contains("\"V2-LOCK\""), "thiếu V2-LOCK: {js}");
-
-    let o = chay(&["migrate", "--write", "."], &d);
-    assert!(ok(&o), "write fail: {} {}", stdout(&o), stderr(&o));
-
-    let o = chay(&["migrate", "--dry-run", "."], &d);
-    assert!(ok(&o), "dry-run2 fail: {} {}", stdout(&o), stderr(&o));
-    let out = stdout(&o);
-    assert!(
-        out.contains("0 tệp sẽ/đã sửa") || !out.contains("V2-ERRSPAN"),
-        "không idempotent: {out}"
-    );
-
-    let lock = fs::read_to_string(d.join("vis.lock")).unwrap();
-    assert!(
-        lock.contains("\"lock\": 3") || lock.contains("\"lock\":3"),
-        "lock chưa v3: {lock}"
-    );
-    let toml = fs::read_to_string(d.join("vis.toml")).unwrap();
-    assert!(toml.contains("[package]"), "thiếu vis.toml: {toml}");
-
-    // Sau di trú: thay bằng chương trình chạy sạch (strict-caps mặc định, không dùng API nhạy cảm).
-    fs::write(
-        d.join("main.vis"),
-        "fn main() -> ():\n    let xs = [1, 2, 3]\n    print(xs.len())\n",
-    )
-    .unwrap();
-    let o1 = chay(&["run", "main.vis"], &d);
-    let o2 = chay(&["run", "--vm", "main.vis"], &d);
-    assert!(ok(&o1), "run interp fail: {} {}", stdout(&o1), stderr(&o1));
-    assert!(ok(&o2), "run vm fail: {} {}", stdout(&o2), stderr(&o2));
-    assert_eq!(stdout(&o1), stdout(&o2), "interp!=vm");
-    assert_eq!(stdout(&o1).trim(), "3");
-    let _ = fs::remove_dir_all(&d);
 }
 
 /// Case 2: tổng hợp đa tính năng v2.0 (interp == vm, từng byte stdout).

@@ -97,7 +97,7 @@ vish-term = { path = "../vish-term" }
 # **ST-132 (VD-120)**: chỉ trên Linux, chỉ để cưỡng chế kernel (Landlock). Nền khác không kéo
 # crate này vào (nó `#![cfg(target_os = "linux")]`), nên ma trận `cargo check --target` vẫn 18/18.
 [target.'cfg(target_os = "linux")'.dependencies]
-vis-host-linux = { path = "../../vis-host-linux" }
+vis-host-linux = { path = "../vis-host-linux" }
 
 # **ST-311c (VD-286)** — sau khi chuyển `vs3_http_cancel.rs` sang `vis-host-native/tests/http2_it/`,
 # 7 dep cũ (`rusqlite`, `ring`, `http`, `bytes`, `rustls`, `tokio`, `h2`) không còn bất kỳ
