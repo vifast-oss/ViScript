@@ -366,8 +366,8 @@ fn hover_phuong_thuc_nguoi_dung_thang_builtin() {
     );
 }
 
-/// Ca 10 — **ST-380c**: completion sau `xs.` lấy phương thức `std.list.*` từ `FUNCS`, nhưng KHÔNG
-/// thêm phương thức lõi chỉ có trong bảng hover (vd `get` — không nằm trong `FUNCS`).
+/// Ca 10 — **ST-380c/ST-414a**: completion sau `xs.` lấy phương thức `std.list.*` từ `FUNCS`.
+/// ST-414a bổ sung lõi cho set/stream; list/map/str giữ theo FUNCS (không thêm core-only).
 #[test]
 fn completion_khong_them_phuong_thuc_loi() {
     let vao = format!(
@@ -379,10 +379,6 @@ fn completion_khong_them_phuong_thuc_loi() {
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");
     let body = frame_cuoi(&out);
-    assert!(
-        !body.contains(r#""label":"get""#),
-        "`get` là core-only, không có trong FUNCS ⇒ không gợi ý: {body}"
-    );
     assert!(
         body.contains(r#""label":"sort""#),
         "phải có list.sort từ FUNCS: {body}"

@@ -336,14 +336,17 @@ fn goi_y_phuong_loi(module: &str, tien_to: &str) -> Vec<GoiY> {
             })
         })
         .collect();
-    // Bổ sung phương thức lõi khai báo tĩnh (set/stream/list/map/str) từ bảng phuong_loi.
-    for (label, detail) in super::phuong_loi::goi_y_loi(module, tien_to) {
-        if !ds.iter().any(|x| x.label == label) {
-            ds.push(GoiY {
-                label,
-                kind: 3,
-                detail: Some(detail),
-            });
+    // ST-414a: bổ sung phương thức lõi cho set/stream (không có trong FUNCS).
+    // Giữ list/map/str theo FUNCS để không đổi hành vi completion cũ.
+    if module == "set" || module == "stream" {
+        for (label, detail) in super::phuong_loi::goi_y_loi(module, tien_to) {
+            if !ds.iter().any(|x| x.label == label) {
+                ds.push(GoiY {
+                    label,
+                    kind: 3,
+                    detail: Some(detail),
+                });
+            }
         }
     }
     ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
