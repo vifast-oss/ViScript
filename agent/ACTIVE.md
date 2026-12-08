@@ -1,27 +1,27 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-491` · **ĐÃ GHÉP `main` & CẮT TAG ANNOTATED `v2.0.0` GA! · Giữ Nhánh Bảo trì `release/v1.4` · Chạy `ST-415b` Xuất bản GitHub Release `v2.0.0` `Latest` & Báo cáo `R45`**)
+# Trạng thái hiện hành ViScript (`VD-492` · **PHÁT HÀNH CHÍNH THỨC `ViScript v2.0.0` GA HOÀN TẤT 100%! · GitHub Release `v2.0.0` (`Latest`) Sống · `R45` 43/759 · `0` Nợ Mở / `0` VS3**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
 
-## 1. Trạng thái 2 Trục Nhánh (`VD-491`)
+## 1. Trạng thái 2 Trục Nhánh (`VD-492`)
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main` (`2.0.x` GA)** | Tag annotated **`v2.0.0`** (`H_code=266553ae`) | **ĐÃ TAG `v2.0.0` GA → CHẠY `ST-415b` RELEASE `Latest` & `R45`** | `ST-415a` (`266553ae`) xanh **8/8 cổng Pre-Freeze GA gồm `psvn` Windows lượt 1 EXIT 0**; ghép sạch 0 xung đột vào `main`; A0 ký **GO 100% GA** & cắt tag annotated **`v2.0.0`**! Bước cuối: `ST-415b` xuất bản **GitHub Release `v2.0.0` (`Latest`)**, E2E `ps`/`psvn`, nộp **`R45`** & dọn `track/v2.0`. |
+| **`main` (`2.0.x` GA)** | Tag **`v2.0.0`** (`f7b89b39`) + Release **`Latest`** sống | **HOÀN TẤT 100% · IDLE SẠCH** | **GitHub Release `v2.0.0` (`Latest`)** sống đủ 9 asset Linux/Windows/`.vsix`/`channel-stable.json`/`install.{sh,ps1}`/`SHA256SUMS` (`releases/tag/v2.0.0`), E2E tải thật PASS cả `ps` Linux (`vis 2.0.0`, `VIS_WORKERS=4`) & `psvn` Windows (`DIRTY=0`, `C:` 65G), báo cáo **`R45`** phủ đủ **43 báo cáo / 759 hàng QUEUE**; `origin/track/v2.0` đã dọn sạch theo `VD-288`. |
 | **`release/v1.4` (`1.4.x`)** | Tag **`v1.4.1`** (`5c57c8b4`) · nhánh `03d3725f` | **BẢO TRÌ ỔN ĐỊNH** | Bảo toàn toàn bộ dòng `1.4.x` (`v1.4.1` vẫn sống trên GitHub Releases) cho bản vá bảo mật nếu cần. |
 
-- **Kiến trúc & Chất lượng hiện hành (`v2.0.0` GA)**: **24 crate / 5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), R1..R10 PASS, **R8 = 39/40**, `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `SO-NO` = **`0/211/0/3/1 = 215`** (`9/9` `chuyển VS3` đóng sạch!), QUEUE **759 hàng** (`R44` 42 báo cáo → **`R45`** tại `ST-415b`).
+- **Kiến trúc & Chất lượng hiện hành (`v2.0.0` GA)**: **24 crate / 5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, R1..R10 PASS, **R8 = 39/40**, `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `API-STD = 176`, `API-CODES = 57`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`, `SO-NO` = **`0/211/0/3/1 = 215`** (`0 mở`, `0 chuyển VS3`!), QUEUE **759/759 `DONE`** (`R45` 43 báo cáo).
 
-## 2. Sóng 106 — Bước Cuối trên `origin/main` (`VD-491` — Xuất bản **`v2.0.0` GA**)
+## 2. Kết quả Chu kỳ `v2.0.0` GA (`VD-492` — Toàn bộ Sóng 100–106 `DONE` 100%)
 
-> Chi tiết kỹ thuật: [`agent/DECISIONS.md`](DECISIONS.md) (`VD-491`)
+> Chi tiết kỹ thuật: [`agent/DECISIONS.md`](DECISIONS.md) (`VD-492`) · Báo cáo chính thức: [`agent/reports/R45-viscript.md`](reports/R45-viscript.md)
 
 | Nhánh / Sóng | Luồng / Task | Trạng thái | Ghi chú |
 |---|---|---:|---|
-| **`main` · Sóng 100–105** | **`ST-409a..ST-414d`** | **DONE 100%** | Trọn bộ `ADR-012`/`013`/`014` + `9/9` VS3 + LSP/VSCode + E2E + fuzz 15,3M + dứt P0 deadlock. |
-| **`main` · Sóng 106 (Bước 1)** | **`ST-415a`** (`266553ae` → ghép `main` → tag **`v2.0.0`**) | **DONE 100%** | 0 crate sót `beta.1`, `vis`/`visup 2.0.0`, cache `15c6a5db...`, 8/8 cổng xanh gồm `psvn` lượt 1; A0 đã cắt tag annotated **`v2.0.0`**! |
-| **`main` · Sóng 106 (chạy NGAY)** | **`ST-415b`** (Đóng gói Linux + Windows + `.vsix` + GitHub Release **`v2.0.0` `Latest`** + E2E + báo cáo **`R45`** + dọn `track/v2.0`) | **READY** | Build từ đúng tag `v2.0.0`; `gh release create v2.0.0 --latest`; E2E `ps`/`psvn` (`vis 2.0.0`); nộp `R45` (`check_report.py --all` PASS) & xoá nhánh đã merge `origin/track/v2.0`. |
+| **`main` · Sóng 100–105** | **`ST-409a..ST-414d`** | **DONE 100%** | Trọn bộ `ADR-012`/`013`/`014` + `9/9` VS3 + LSP/VSCode + E2E + fuzz 15,3M + dứt P0 deadlock `VIS_WORKERS=4`. |
+| **`main` · Sóng 106 (Bước 1)** | **`ST-415a`** (`266553ae` → ghép `main` → tag **`v2.0.0`**) | **DONE 100%** | 8/8 cổng Pre-Freeze GA xanh gồm `psvn` lượt 1; tạo `origin/release/v1.4`; A0 cắt tag annotated **`v2.0.0`** (`f7b89b39`). |
+| **`main` · Sóng 106 (Bước 2)** | **`ST-415b`** (`0c44e18f` → Release **`v2.0.0` `Latest`** + **`R45`**) | **DONE 100%** | 9 asset + `channel-stable.json` khớp SHA-256 live, E2E `ps`/`psvn` PASS, `R45` (43/759) PASS, đã dọn `origin/track/v2.0`. |
 
 ## 3. Luật Cứng Vĩnh viễn
 
