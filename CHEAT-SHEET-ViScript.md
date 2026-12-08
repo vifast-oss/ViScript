@@ -316,6 +316,16 @@ Method trên giá trị (không cần `use`):
   [`docs/SPEC-lex.md`](docs/SPEC-lex.md) (từ vựng + EBNF),
   mục "Mức hiện thực VS2" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
+## Bổ sung v2.0 (Sóng 100-105, beta)
+
+- `set[T]`: literal `set{1, 2}`; method `len/has/add/remove/union/intersect/diff/to_list`.
+- `stream[T]` (lazy): `xs.stream().filter(...).map(...).take(n).collect()` và `std.stream.*` (9 hàm).
+- `dyn Trait` / `list[dyn Trait]`: dispatch động 0-unsafe (vtable), dùng với `impl Trait for Type`.
+- `Error.span` là `Span?`: truy cập an toàn `e.span?.to_str()` (di trú: `vis migrate --write`).
+- `chan[T](0)` rendezvous được hỗ trợ; runtime M:N work-stealing + thu hồi chu trình cục bộ (CycleTracker).
+- Mặc định bật strict-caps; cấp quyền bằng `--cap`/`--grant`/`--sandbox` (`--no-strict-caps` để tắt tạm).
+- Di trú 1.x→2.x: `vis migrate --dry-run|--write [--json]` (V2-CAPS/V2-ERRSPAN/V2-CHAN0/V2-LOCK/V2-NAME/V2-TOML).
+
 ## `derives Json` (VD-284)
 
 ```text

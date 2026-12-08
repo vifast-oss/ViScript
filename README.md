@@ -29,7 +29,7 @@ Xin chào, ViScript!
 
 ### Cài nhanh bằng `visup`
 
-Nếu bạn chỉ muốn cài bản phát hành (không build từ mã nguồn), dùng bộ cài 1 dòng (tải `visup`, kiểm SHA-256, rồi tự cài toolchain):
+Nếu bạn chỉ muốn cài bản phát hành ổn định (không build từ mã nguồn), dùng bộ cài 1 dòng (tải `visup`, kiểm SHA-256, rồi tự cài toolchain). Bản pre-release `v2.0.0-beta.1` (track `2.x`, có `vis migrate`/set/stream/dyn Trait/chan(0) rendezvous/strict-caps mặc định) cũng đã có trên GitHub Releases; xem `docs/MIGRATION-v1-to-v2.md` và `docs/COMPATIBILITY-v2.md`.
 
 ```sh
 # Linux / macOS

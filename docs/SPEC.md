@@ -14,6 +14,8 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
+**Bổ sung v2.0 (Sóng 100-105, `track/v2.0`, beta `2.0.0-beta.1`)**: thêm `set[T]` (8 method), `stream[T]` lazy + 9 hàm `std.stream.*`, `dyn Trait`/`list[dyn Trait]` (dispatch 0-unsafe), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + scheduler M:N work-stealing + `CycleTracker` thu hồi chu trình cục bộ; strict-caps bật mặc định (`--no-strict-caps` để tắt tạm); `NamePolicy::Strict` mặc định; `vis.lock` v3 + `vis.toml` (MVS) + Ed25519/SumDB fail-closed; `vis migrate` (V2-CAPS/V2-ERRSPAN/V2-CHAN0/V2-LOCK/V2-NAME/V2-TOML); VBC1 `VERSION=2` (cache re-pin), ABI plugin V2 tương thích V1. Xem `docs/COMPATIBILITY-v2.md` và `docs/MIGRATION-v1-to-v2.md`.
+
 ---
 
 ## 1. Tổng quan
