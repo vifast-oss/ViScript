@@ -221,18 +221,40 @@ fn dogfood_lsp_tren_du_an_v13() {
 
 #[test]
 fn vscode_pack_tai_lap_sha256() {
-    let bash = "bash";
-    // Trên Windows MINGW không có bash trong PATH thì bỏ qua sạch thay vì flake.
-    if Command::new(bash).arg("--version").output().is_err() {
-        eprintln!("skip vscode_pack_tai_lap_sha256: không có bash");
-        return;
+    let bash = {
+        #[cfg(windows)]
+        {
+            let mut b = std::path::PathBuf::from("bash");
+            for c in [
+                "C:/Program Files/Git/bin/bash.exe",
+                "C:/Program Files (x86)/Git/bin/bash.exe",
+            ] {
+                if std::path::Path::new(c).is_file() {
+                    b = std::path::PathBuf::from(c);
+                    break;
+                }
+            }
+            b
+        }
+        #[cfg(not(windows))]
+        {
+            std::path::PathBuf::from("bash")
+        }
+    };
+    // Trên Windows MINGW/WSL stub không có distro thì bỏ qua sạch thay vì flake.
+    match Command::new(&bash).arg("--version").output() {
+        Ok(o) if o.status.success() => {}
+        _ => {
+            eprintln!("skip vscode_pack_tai_lap_sha256: không có bash");
+            return;
+        }
     }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let d = tmp_dir("vsix");
     let out1 = d.join("a.vsix");
     let out2 = d.join("b.vsix");
     let run = |out: &std::path::Path| {
-        Command::new(bash)
+        Command::new(&bash)
             .current_dir(&root)
             .args([
                 "bin/vis-vscode-pack",
