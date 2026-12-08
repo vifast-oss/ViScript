@@ -366,8 +366,8 @@ fn hover_phuong_thuc_nguoi_dung_thang_builtin() {
     );
 }
 
-/// Ca 10 — **ST-380c/ST-414a**: completion sau `xs.` lấy phương thức `std.list.*` từ `FUNCS`.
-/// ST-414a bổ sung lõi cho set/stream; list/map/str giữ theo FUNCS (không thêm core-only).
+/// Ca 10 — **ST-380c**: completion sau `xs.` lấy phương thức `std.list.*` từ `FUNCS`, nhưng KHÔNG
+/// thêm phương thức lõi chỉ có trong bảng hover (vd `get` — không nằm trong `FUNCS`).
 #[test]
 fn completion_khong_them_phuong_thuc_loi() {
     let vao = format!(
@@ -380,6 +380,10 @@ fn completion_khong_them_phuong_thuc_loi() {
     assert_eq!(code, 0, "stderr: {err}");
     let body = frame_cuoi(&out);
     assert!(
+        !body.contains(r#""label":"get""#),
+        "`get` là core-only, không có trong FUNCS ⇒ không gợi ý: {body}"
+    );
+    assert!(
         body.contains(r#""label":"sort""#),
         "phải có list.sort từ FUNCS: {body}"
     );
@@ -387,4 +391,81 @@ fn completion_khong_them_phuong_thuc_loi() {
         body.contains(r#""label":"is_empty""#),
         "phải có list.is_empty từ FUNCS: {body}"
     );
+}
+
+/// ST-414d (VD-489): completion sau `.` cho `set[int]`.
+#[test]
+fn completion_dot_set() {
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(
+            URI,
+            "fn main():\n    let s: set[int] = set{1, 2}\n    s.\n"
+        )),
+        khung(&completion(2, URI, 2, 6))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"union""#), "thiếu union: {body}");
+    assert!(
+        body.contains(r#""label":"intersect""#),
+        "thiếu intersect: {body}"
+    );
+}
+
+/// ST-414d (VD-489): completion sau `.` cho `stream[int]`.
+#[test]
+fn completion_dot_stream() {
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(
+            URI,
+            "fn main():\n    let xs = [1, 2, 3]\n    let st: stream[int] = xs.stream()\n    st.\n"
+        )),
+        khung(&completion(2, URI, 3, 7))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"filter""#), "thiếu filter: {body}");
+    assert!(
+        body.contains(r#""label":"collect""#),
+        "thiếu collect: {body}"
+    );
+}
+
+/// ST-414d (VD-489): completion sau `.` cho `dyn Trait`.
+#[test]
+fn completion_dot_dyn_trait() {
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, "trait Area:\n    fn area(self) -> int\n\nfn main():\n    let x: dyn Area = 1\n    x.\n")),
+        khung(&completion(2, URI, 5, 6))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"area""#), "thiếu area: {body}");
+}
+
+/// ST-414d (VD-489): completion sau `.` cho `dyn Show` (trait dựng sẵn).
+#[test]
+fn completion_dot_dyn_show() {
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(
+            URI,
+            "fn main():\n    let y: dyn Show = 1\n    y.\n"
+        )),
+        khung(&completion(2, URI, 2, 6))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"show""#), "thiếu show: {body}");
 }

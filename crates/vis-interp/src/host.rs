@@ -156,4 +156,8 @@ impl crate::builtin::Host for Interp<'_> {
     fn worker_cancel(&mut self, id: u32) {
         crate::rt::exec::cancel_worker(&mut self.sched.borrow_mut(), id);
     }
+
+    fn flush_pending_workers(&mut self) -> R<()> {
+        crate::rt::exec::flush_jobs(self)
+    }
 }

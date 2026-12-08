@@ -786,12 +786,15 @@ fn recv_buffered(host: &mut dyn Host, c: Rc<RefCell<Chan>>, span: Span) -> R<Val
 
 /// **ST-411a**: đường kênh xuyên luồng (SharedChan, Mutex+Condvar).
 fn method_shared(
-    _host: &mut dyn Host,
+    host: &mut dyn Host,
     sh: &std::sync::Arc<vis_core::value::SharedChan>,
     name: &str,
     args: Vec<Value>,
     span: Span,
 ) -> R<Value> {
+    // VD-489: đẩy job worker đang xếp lô trước khi có thể chờ trên SharedChan,
+    // tránh deadlock interp + VIS_WORKERS>=2 (job nhận vẫn nằm trong pending).
+    host.flush_pending_workers()?;
     match name {
         "send" => {
             let Some(v) = args.into_iter().next() else {

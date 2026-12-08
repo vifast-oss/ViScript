@@ -194,7 +194,8 @@ fn main() -> ():
     cmd1.arg("run")
         .arg("--no-cache")
         .arg("main.vis")
-        .current_dir(&d);
+        .current_dir(&d)
+        .env("VIS_WORKERS", "4");
     let o1 = cmd1.output().expect("run interp");
     let mut cmd2 = Command::new(vis_bin());
     cmd2.arg("run")
@@ -223,6 +224,63 @@ fn main() -> ():
     assert!(out.contains("\n22\n"), "dyn area sai: {out}");
     // show_span Ok(9) => "ok" rồi chan rendezvous => 7 rồi "ok"
     assert!(out.trim_end().ends_with("ok\n7\nok"), "đuôi sai: {out}");
+    let _ = fs::remove_dir_all(&d);
+}
+
+/// Hồi quy VD-489: interp + VIS_WORKERS>=2 + SharedChan không được deadlock.
+#[test]
+fn v20_shared_chan_interp_vm_workers4() {
+    let d = tam("chan-w4");
+    let src = r#"async fn gui0(c: chan[int]) -> ():
+    c.send(7)
+
+async fn gui1(c: chan[int]) -> ():
+    c.send(1)
+    c.send(2)
+
+fn main() -> ():
+    let c0 = chan[int](0)
+    let _t0 = spawn gui0(c0)
+    let v0 = c0.recv()?
+    print(v0)
+
+    let c1 = chan[int](1)
+    let _t1 = spawn gui1(c1)
+    let a = c1.recv()?
+    let b = c1.recv()?
+    print(a)
+    print(b)
+    print("ok")
+"#;
+    fs::write(d.join("main.vis"), src).unwrap();
+
+    let mut cmd1 = Command::new(vis_bin());
+    cmd1.arg("run")
+        .arg("--no-cache")
+        .arg("main.vis")
+        .current_dir(&d)
+        .env("VIS_WORKERS", "4");
+    let o1 = cmd1.output().expect("run interp");
+
+    let mut cmd2 = Command::new(vis_bin());
+    cmd2.arg("run")
+        .arg("--no-cache")
+        .arg("--vm")
+        .arg("main.vis")
+        .current_dir(&d)
+        .env("VIS_WORKERS", "4");
+    let o2 = cmd2.output().expect("run vm");
+
+    assert!(ok(&o1), "interp fail: {} {}", stdout(&o1), stderr(&o1));
+    assert!(ok(&o2), "vm fail: {} {}", stdout(&o2), stderr(&o2));
+    assert_eq!(
+        stdout(&o1),
+        stdout(&o2),
+        "interp!=vm\ninterp={}\nvm={}",
+        stdout(&o1),
+        stdout(&o2)
+    );
+    assert_eq!(stdout(&o1).replace("\r\n", "\n"), "7\n1\n2\nok\n");
     let _ = fs::remove_dir_all(&d);
 }
 

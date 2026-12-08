@@ -138,21 +138,45 @@ fn plugin_mau() -> Option<&'static Path> {
                         return None;
                     }
                 };
+                // VD-489 D4: biên dịch ra tệp tạm duy nhất rồi rename để tránh race trên Windows.
+                let tid = format!("{:?}", std::thread::current().id());
+                let tid: String = tid.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+                let tmp =
+                    out.with_file_name(format!("mau.{}.{}.tmp.wasm", std::process::id(), tid));
                 let st = match Command::new(rustc)
                     .args(["--target", "wasm32-wasip1", "-O", "--edition", "2021"])
                     .arg(&src)
                     .arg("-o")
-                    .arg(&out)
+                    .arg(&tmp)
                     .current_dir(&goc)
                     .status()
                 {
                     Ok(st) => st,
                     Err(e) => {
+                        let _ = std::fs::remove_file(&tmp);
                         thieu_moi_truong(&format!("không chạy được rustc: {e}"));
                         return None;
                     }
                 };
-                if !st.success() || !out.is_file() {
+                if !st.success() {
+                    let _ = std::fs::remove_file(&tmp);
+                    thieu_moi_truong(
+                        "rustc không dựng được wasm32-wasip1 cho plugin mẫu \
+                         (cài `rustup target add wasm32-wasip1`)",
+                    );
+                    return None;
+                }
+                if let Err(_e) = std::fs::rename(&tmp, &out) {
+                    // Binary test khác có thể vừa ghi xong: dùng bản đã có.
+                    let _ = std::fs::remove_file(&tmp);
+                    if !out.is_file() {
+                        thieu_moi_truong(
+                            "không thể đặt mau.wasm vào đích và không có bản hợp lệ sẵn có",
+                        );
+                        return None;
+                    }
+                }
+                if !out.is_file() {
                     thieu_moi_truong(
                         "rustc không dựng được wasm32-wasip1 cho plugin mẫu \
                          (cài `rustup target add wasm32-wasip1`)",
