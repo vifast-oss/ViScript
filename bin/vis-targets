@@ -41,7 +41,6 @@ for _arg in "$@"; do
 done
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MANIFEST="$ROOT/Cargo.toml"
-CARGO="${CARGO:-$HOME/.cargo/bin/cargo}"
 # Cho phép giới hạn target (CI linux không có MSVC toolchain): VIS_TARGETS="wasm32-unknown-unknown"
 if [ -n "${VIS_TARGETS:-}" ]; then
   IFS=',' read -r -a TARGETS <<< "$VIS_TARGETS"
@@ -69,13 +68,31 @@ if [ -z "$PYTHON" ]; then
   exit 2
 fi
 
+# Ưu tiên CARGO từ môi trường/PATH (giống vis-dag-check); fallback ~/.cargo/bin/cargo.
+if [ -n "${CARGO:-}" ]; then
+  if ! command -v "$CARGO" >/dev/null 2>&1; then
+    echo "vis-targets: CARGO không chạy được: $CARGO" >&2
+    exit 2
+  fi
+else
+  CARGO="$HOME/.cargo/bin/cargo"
+  command -v "$CARGO" >/dev/null 2>&1 || CARGO=cargo
+fi
+
 # **ST-310f** — canh `CRATES` khớp **100%** `[workspace].members` của `Cargo.toml`.
 # Thêm/bớt crate mà quên cập nhật ma trận ⇒ FAIL rõ, không lặng lẽ bỏ sót.
 check_workspace_coverage() {
   local actual
-  actual=$("$CARGO" metadata --manifest-path "$MANIFEST" --no-deps --format-version 1 2>/dev/null \
-    | "$PYTHON" -c 'import json,sys; print("\n".join(sorted(p["name"] for p in json.load(sys.stdin)["packages"])))' \
-    | tr -d '\r')
+  local meta_json="${TMPDIR:-/tmp}/vis-targets-meta.$$.json"
+  local meta_err="${TMPDIR:-/tmp}/vis-targets-meta.$$.err"
+  if ! "$CARGO" metadata --manifest-path "$MANIFEST" --no-deps --format-version 1 >"$meta_json" 2>"$meta_err"; then
+    echo "vis-targets: không chạy được cargo metadata (CARGO=$CARGO)" >&2
+    sed -n '1,8p' "$meta_err" >&2 || true
+    rm -f "$meta_json" "$meta_err"
+    return 1
+  fi
+  actual=$("$PYTHON" -c 'import json,sys; print("\n".join(sorted(p["name"] for p in json.load(sys.stdin)["packages"])))' < "$meta_json" | tr -d '\r')
+  rm -f "$meta_json" "$meta_err"
   if [ -z "$actual" ]; then
     echo "vis-targets: không đọc được workspace metadata từ $MANIFEST" >&2
     return 1
