@@ -20,8 +20,10 @@ jobs:
           targets: wasm32-wasip1,wasm32-unknown-unknown
       - name: Gate nhanh
         run: ./vis-dev gate --fast
-      - name: Kiểm target WASM
-        run: ./bin/vis-targets --wasm
+      - name: Kiểm target WASM (cross-check wasm32-unknown-unknown)
+        env:
+          VIS_TARGETS: wasm32-unknown-unknown
+        run: ./bin/vis-targets
 
   windows:
     runs-on: windows-latest
@@ -34,5 +36,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100.0"
+          targets: wasm32-wasip1
       - name: Test workspace
         run: cargo test --workspace

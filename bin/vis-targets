@@ -42,7 +42,12 @@ done
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MANIFEST="$ROOT/Cargo.toml"
 CARGO="${CARGO:-$HOME/.cargo/bin/cargo}"
-TARGETS=(x86_64-pc-windows-msvc wasm32-unknown-unknown)
+# Cho phép giới hạn target (CI linux không có MSVC toolchain): VIS_TARGETS="wasm32-unknown-unknown"
+if [ -n "${VIS_TARGETS:-}" ]; then
+  IFS=',' read -r -a TARGETS <<< "$VIS_TARGETS"
+else
+  TARGETS=(x86_64-pc-windows-msvc wasm32-unknown-unknown)
+fi
 # **ST-310a/ST-310c (VD-285)** — thêm `vis-core` (tầng đáy DAG) và `vis-plugin-host`
 # (host loader WASI) vào ma trận; hai crate này xuất hiện sau khi ST-310f viết danh sách 16 crate.
 CRATES=(vis-core vis-hir vis-http vis-runtime vis-conformance vis-diag vis-syntax vis-types vis-bytecode vis-fmt vis-interp vis-vm vis-cli \
