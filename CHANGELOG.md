@@ -3,7 +3,17 @@
 
 Tóm tắt theo từng đợt phát triển. Chi tiết đầy đủ ở [`agent/reports/`](agent/reports/) (mỗi đợt một cặp `.json` + `.md`).
 
-## v1.4.1 — 2026-12-06 (**ĐÃ TAG `v1.4.1`** · Sóng 98 · `VD-472`–`VD-474` · Bản vá đồng bộ hậu `VD-471`)
+## v2.0.0-beta.1 — 2026-12-08 (**TIỀN PHÁT HÀNH BETA** · Sóng 100–104 · `VD-475`..`VD-486` · `ADR-012`/`ADR-013`/`ADR-014`)
+
+> **Tiền phát hành beta `v2.0.0-beta.1` (SemVer Major, có đổi mới phá vỡ hợp đồng)** trên nhánh `track/v2.0` (không merge `main`). Bảo toàn 0 `unsafe`, 0 dep bên thứ ba mới, DAG 24 crate/5 tầng, `VBC1 VERSION = 2`. Ghi chú di trú: `docs/MIGRATION-v1-to-v2.md`; công cụ: `vis migrate [--dry-run|--write] [--json] <path>`.
+
+- **Sóng 100 (ST-408/409, `VD-475`, `ADR-012` Pha 1 — nền tảng phá vỡ):** bỏ `vis.mod`/`vis.lock` v2 (di trú lên `vis.toml` + `vis.lock` v3 fail-closed, `vis pkg migrate`); bật `--strict-caps` mặc định cho I/O nhạy cảm (`std.fs/net/http/sqlite`/`extern cmd`, `VS0903`); chuẩn hoá kênh/so khớp mẫu (`chan(n)` 1 đối số, `VS0505` cho `chan(0)`; hoặc-mẫu `|`/`hoặc`); chuẩn hoá 6 cặp ký tự/trình đơn (`length`→`len`, `upper/lower`→`to_upper/to_lower`, `contains`→`has`, `trim_start/trim_end`→`trim_left/trim_right`).
+- **Sóng 101 (ST-410, `VD-476`/`VD-477`, `ADR-012` Pha 2 — MVS/Span/set):** MVS thật (BFS hậu bậc + `max(SemVer)` + chẩn đoán `E_PKG_CONFLICT`/`E_PKG_NOT_FOUND`/`E_PKG_LOCK_STALE`/`E_PKG_PARSE`); `vis pkg lock` emit v3 (BLAKE3 toàn nội dung + Merkle root, fail-closed, không hạ cấp HTTPS); `Error.span: Span?` (`file/line/col/end_line/end_col`); `set[T]` tách kiểu riêng (32B, layout `List`/`Map`, 8 phương thức built-in).
+- **Sóng 102 (ST-411, `VD-478`/`VD-479`/`VD-483`, `ADR-013`)**: `SendValue`/`SendError` (chặn an toàn `Fn`/`Rc`/`RefCell`/handle qua ranh giới task, `VS0508`); `Chan<T>` chia sẻ `Arc<parking_lot::Mutex<Inner>>` không `unsafe`; M:N `StealPool` work-stealing (workers cố định, hàng đợi cục bộ LIFO + trộm FIFO, IO driver thread); `mark-sweep --cycles` bằng `CycleTracker` (đồ thị tham chiếu, 0 `unsafe`, không rò chu trình `env/chan/list/map`).
+- **Sóng 103 (ST-412, `VD-480`..`VD-485`, `ADR-014`)**: chữ ký gói Ed25519 (`vis-pkg-sig1`, khóa tin cậy, fail-closed) + stub SumDB (`#118`); `VIS_PLUGIN_ABI_V2 = 2` (`manifest_toml` + `plugin_abi_version`/`min_host_version`/`max_host_version`) tương thích ngược V1; `stream[T]` lazy (pull `next()`/collect, 32B, VM+interp parity); `dyn Trait` vtable 0 `unsafe` (`Value::Dyn` 32B, typecheck/dispatch interp+VM, GC duyệt cạnh `Dyn.inner`); `vis migrate` (token-stream, idempotent, V2-ERRSPAN/CAPS/SET/CHAN0/LOCK) + `docs/MIGRATION-v1-to-v2.md`.
+- **Sóng 104 (ST-413a, `VD-486`)**: đóng băng `v2.0.0-beta.1` (bump đồng bộ phiên bản/lock/cache/VSCode, gia cố ngưỡng flake `cache_fastpath` trên Windows), dọn nhánh phát hành và xác nhận 7/7 cổng (Linux + WASM + Windows psvn).
+
+
 
 > **Bản vá đồng bộ `v1.4.1` (SemVer `1.x` Patch, không đổi hợp đồng §1)**: khắc phục trôi phiên bản/cache/packaging
 > còn sót sau khi cắt tag `v1.1.0`–`v1.4.0` (các tag cũ giữ nguyên bất biến, không rewrite/re-tag). A0 ký GO có phạm vi Q1–Q6 tại `VD-474` và cắt tag annotated **`v1.4.1`** (0 byte mã đổi từ `H_code 1.4.1`).
