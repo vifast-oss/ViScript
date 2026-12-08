@@ -45,7 +45,8 @@ members = [
 # **ST-391a (VD-447 §3 W1 / Sóng 80)**: mở nhánh phát triển `1.1.0-dev` hậu v1.0.0 GA; mọi crate tự theo.
 # **ST-407a (VD-472 / Sóng 98, 2026-12-06)**: bump 1.1.0 → 1.4.1 (bản vá đồng bộ phiên bản/cache/packaging hậu VD-471).
 # **ST-409a (VD-475 / Sóng 100, 2026-12-06)**: mở nhánh cách ly `track/v2.0` ở `2.0.0-alpha.1` (VS4).
-version = "2.0.0-beta.1"
+# **ST-415a (VD-490 / Sóng 106, 2026-12-08)**: đóng băng bản phát hành chính thức v2.0.0 GA.
+version = "2.0.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 rust-version = "1.100.0"

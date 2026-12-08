@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Hợp đồng Ổn định & Tương thích SemVer `2.x`
 
-> **Trạng thái**: sản phẩm của `ST-414c/d` (Sóng 105, `VD-488/VD-489`) trên nền `v2.0.0-beta.1` (tag `v2.0.0-beta.1`, `061f37a9`). Cập nhật khi cắt GA `v2.0.0` (Sóng 106).
+> **Trạng thái**: Đóng băng chính thức `v2.0.0` GA (Sóng 106, `ST-415a`, `VD-490`), kế thừa nền beta `v2.0.0-beta.1` (`061f37a9`).
 > **Phạm vi**: dòng phát hành `2.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này (VD-434).
 > **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC`/`SPEC-lex` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này cam kết cái gì giữ ổn định trong `2.x`, không định nghĩa lại hành vi.
 
