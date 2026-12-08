@@ -686,12 +686,17 @@ impl<'a> Lowerer<'a> {
                 span,
             );
         }
-        if kind != SymKind::PatBind {
+        if kind != SymKind::PatBind && !self.suppress_dup {
             if let Some(prev) = self.symbols.in_frame(frame, name) {
-                let (pl, pc) = self.pos(prev.span);
-                let msg =
-                    format!("khai báo trùng `{name}` trong cùng phạm vi (đã khai ở {pl}:{pc})");
-                self.diag(&NAME_CODES[1], msg, span);
+                // ST-412c: cho phép nhiều impl khác type cùng tên method.
+                let allow_impl_dup =
+                    kind == SymKind::Item && prev.kind == SymKind::Item && self.cur_impl.is_some();
+                if !allow_impl_dup {
+                    let (pl, pc) = self.pos(prev.span);
+                    let msg =
+                        format!("khai báo trùng `{name}` trong cùng phạm vi (đã khai ở {pl}:{pc})");
+                    self.diag(&NAME_CODES[1], msg, span);
+                }
             }
         }
         let id = self.symbols.push_sym(HSym {

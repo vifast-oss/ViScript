@@ -617,7 +617,13 @@ impl<'a> Lowerer<'a> {
             .collect();
         let mut methods = Vec::new();
         for m in node.children().filter(|n| n.kind == NodeKind::TraitItem) {
-            methods.push(self.lower_fn(m, FnKind::TraitMethod));
+            let f = self.lower_fn(m, FnKind::TraitMethod);
+            // ST-412c: lưu chữ ký tối thiểu cho gọi method qua `dyn Trait`.
+            let arity = f.params.iter().filter(|p| p.name != "self").count();
+            self.tbl
+                .trait_methods
+                .push((name.clone(), f.name.clone(), arity, f.ret.clone()));
+            methods.push(f);
         }
         Some(HItem::Trait(HTrait {
             name,

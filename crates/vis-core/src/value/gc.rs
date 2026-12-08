@@ -230,6 +230,12 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
                 }
             }
         }
+        Value::Dyn(d) => {
+            let p = Rc::as_ptr(d) as usize;
+            let en = seen.entry(p).or_insert((0, Rc::strong_count(d)));
+            en.0 += 1;
+            dem_container(&d.inner, seen);
+        }
         _ => {}
     }
 }

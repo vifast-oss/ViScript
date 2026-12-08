@@ -18,6 +18,13 @@ pub fn method(
     args: Vec<Value>,
     span: Span,
 ) -> vis_core::trap::R<Value> {
+    // ST-412c: `show()` phổ quát — ưu tiên impl user, fallback Value::show().
+    if name == "show" && args.is_empty() {
+        return match host.call_dyn_method(recv.clone(), "show", vec![], span) {
+            Ok(v) => Ok(v),
+            Err(_) => Ok(Value::Str(recv.show())),
+        };
+    }
     // **R5c (VD-178)**: `x.f(a) ≡ std.<mod>.f(x, a)` — chỉ khi `f` **không** phải phương thức lõi.
     let (m, loi) = match &recv {
         Value::List(_) => (
@@ -47,11 +54,28 @@ pub fn method(
         Value::Set(xs) => set_method(std::rc::Rc::unwrap_or_clone(xs), name, args, span),
         Value::Record(r) if r.name == "Span" => span_method(&r, name, args, span),
         Value::Stream(s) => stream_method(host, s, name, args, span),
-        other => Err(trap(
-            RT,
-            format!("`{}` không có phương thức `{name}`", other.show()),
-            span,
-        )),
+        Value::Dyn(d) => {
+            // ST-412c (ADR-014 Pha 3B): dispatch động qua host (interp/vm tự resolve impl).
+            if name == "show" && args.is_empty() {
+                // host có thể ưu tiên impl Show; fallback inner.show() nếu host không có impl.
+                return match host.call_dyn_method(d.inner.clone(), name, args.clone(), span) {
+                    Ok(v) => Ok(v),
+                    Err(_) => Ok(Value::Str(d.inner.show())),
+                };
+            }
+            host.call_dyn_method(d.inner.clone(), name, args, span)
+        }
+        other => {
+            // ST-412c: fallback dyn dispatch cho user-impl method (receiver concrete).
+            match &other {
+                Value::Record(_) | Value::Enum(_) => host.call_dyn_method(other, name, args, span),
+                _ => Err(trap(
+                    RT,
+                    format!("`{}` không có phương thức `{name}`", other.show()),
+                    span,
+                )),
+            }
+        }
     }
 }
 

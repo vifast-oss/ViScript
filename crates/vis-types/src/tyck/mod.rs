@@ -112,6 +112,7 @@ pub(crate) fn erase_gen(ty: &Type, gens: &[String]) -> Type {
         Type::List(t) => Type::List(Box::new(erase_gen(t, gens))),
         Type::Set(t) => Type::Set(Box::new(erase_gen(t, gens))),
         Type::Stream(t) => Type::Stream(Box::new(erase_gen(t, gens))),
+        Type::DynTrait(n) => Type::DynTrait(n.clone()),
         Type::Map(k, v) => Type::Map(Box::new(erase_gen(k, gens)), Box::new(erase_gen(v, gens))),
         Type::Opt(t) => Type::Opt(Box::new(erase_gen(t, gens))),
         Type::Result(a, b) => {
@@ -144,6 +145,7 @@ pub(crate) fn thay_gen(ty: &Type, bang: &[(String, Type)]) -> Type {
         Type::List(t) => Type::List(Box::new(thay_gen(t, bang))),
         Type::Set(t) => Type::Set(Box::new(thay_gen(t, bang))),
         Type::Stream(t) => Type::Stream(Box::new(thay_gen(t, bang))),
+        Type::DynTrait(n) => Type::DynTrait(n.clone()),
         Type::Map(k, v) => Type::Map(Box::new(thay_gen(k, bang)), Box::new(thay_gen(v, bang))),
         Type::Opt(t) => Type::Opt(Box::new(thay_gen(t, bang))),
         Type::Result(a, b) => {
@@ -501,7 +503,42 @@ impl<'a> Checker<'a> {
                 else_,
                 ..
             } => {
-                let got = self.kiem_expr(init);
+                // ST-412c: khi đích là list[dyn Trait], kiểm từng phần tử với trait.
+                let got = if let (Some(ann), vis_hir::hir::HExpr::List { items, .. }) =
+                    (ty.as_ref(), init)
+                {
+                    let ann_r = self.resolve_ann(ann, init.span());
+                    if let Type::List(inner) = &ann_r {
+                        if let Type::DynTrait(tr) = inner.as_ref() {
+                            let mut bad = false;
+                            for it in items {
+                                let t = self.kiem_expr(it);
+                                if !self.thoa_dyn_trait(&t, tr) {
+                                    self.diag(
+                                        MISMATCH,
+                                        format!(
+                                            "phần tử `list`: kiểu `{}` không thoả `dyn {tr}`",
+                                            self.show(&t)
+                                        ),
+                                        it.span(),
+                                    );
+                                    bad = true;
+                                }
+                            }
+                            if bad {
+                                Type::Error
+                            } else {
+                                ann_r
+                            }
+                        } else {
+                            self.kiem_expr(init)
+                        }
+                    } else {
+                        self.kiem_expr(init)
+                    }
+                } else {
+                    self.kiem_expr(init)
+                };
                 // **R3b (VD-178)**: `let x = r else:` — bóc `Result[T, E]`/`T?` cho ràng buộc;
                 // khối `else` nhận lỗi (`E`) hoặc không có ràng buộc (`T?`).
                 // **VD-263**: binder của `else e` xác định theo *pattern*, không theo kiểu vế phải:

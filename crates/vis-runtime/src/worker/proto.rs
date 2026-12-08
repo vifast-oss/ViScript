@@ -94,6 +94,7 @@ impl ProtoValue {
             V::Bytes(b) => Self::Bytes(b.clone()),
             V::Char(c) => Self::Char(*c),
             V::Path(s) => Self::Path(s.clone()),
+            V::Dyn(_) => return Err("`dyn Trait` không Sendable (VS0508): không thể gửi đối tượng trait động sang worker".to_string()),
             V::List(xs) => Self::List(
                 xs.iter()
                     .map(Self::from_value)
@@ -350,6 +351,9 @@ impl ToSend for vis_core::value::Value {
             }
             vis_core::value::Value::Stream(_) => Err(
                 "`stream` không Sendable (VS0508): không thể gửi stream sang worker".to_string(),
+            ),
+            vis_core::value::Value::Dyn(_) => Err(
+                "`dyn Trait` không Sendable (VS0508): không thể gửi đối tượng trait động sang worker".to_string(),
             ),
             vis_core::value::Value::Builtin(_)
             | vis_core::value::Value::Fn(_)

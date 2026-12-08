@@ -83,6 +83,25 @@ impl<'a> Lowerer<'a> {
                     .child(NodeKind::Pattern)
                     .map(|p| self.lower_pat(p))
                     .unwrap_or(HPat::Wild { span: node.span });
+                // ST-412c: gắn kiểu phần tử cho biến lặp để dispatch dyn Trait hoạt động.
+                if let HPat::Bind { sym, .. } = &pat {
+                    if let Some(it_ty) = self.static_ty(&iter) {
+                        let elem = match it_ty {
+                            Type::List(e) | Type::Set(e) | Type::Stream(e) => Some(*e),
+                            Type::Str => Some(Type::Char),
+                            Type::Map(k, v) => Some(Type::TypeRef {
+                                name: "tuple".into(),
+                                args: vec![*k, *v],
+                            }),
+                            _ => None,
+                        };
+                        if let Some(e) = elem {
+                            if !matches!(e, Type::Error) {
+                                self.type_env.insert(*sym, e);
+                            }
+                        }
+                    }
+                }
                 let body = node
                     .child(NodeKind::Suite)
                     .map(|s| self.lower_suite(s))

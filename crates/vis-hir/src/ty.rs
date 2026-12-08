@@ -44,6 +44,8 @@ pub enum Type {
     Set(Box<Type>),
     /// **ST-412b (ADR-014 Pha 3A)**: `stream[T]` — iterator lười, chỉ tiêu thụ khi collect/count/first/for.
     Stream(Box<Type>),
+    /// **ST-412c (ADR-014 Pha 3B)**: `dyn Trait` — đối tượng trait động (0 unsafe).
+    DynTrait(String),
     Map(Box<Type>, Box<Type>),
     Record(RecId),
     Enum(EnumId),
@@ -119,6 +121,7 @@ impl Type {
             Type::List(t) => format!("list[{}]", t.name()),
             Type::Set(t) => format!("set[{}]", t.name()),
             Type::Stream(t) => format!("stream[{}]", t.name()),
+            Type::DynTrait(name) => format!("dyn {name}"),
             Type::Map(k, v) => format!("map[{}, {}]", k.name(), v.name()),
             Type::Record(id) => format!("record#{}", id.0),
             Type::Enum(id) => format!("enum#{}", id.0),
@@ -208,6 +211,8 @@ pub struct TypeTable {
     rec_pos: Vec<Vec<Option<usize>>>,
     /// ST-35: như `rec_pos` nhưng cho enum — `[biến thể][trường]`.
     enum_pos: Vec<Vec<Vec<Option<usize>>>>,
+    /// ST-412c (ADR-014 Pha 3B): chữ ký phương thức trait cho `dyn Trait` (trait, method, arity, ret).
+    pub trait_methods: Vec<(String, String, usize, Type)>,
 }
 
 impl TypeTable {

@@ -149,6 +149,11 @@ impl<'a> Checker<'a> {
                 }
                 _ => self.hop_nhat_loi(mau, that, ten, span),
             },
+            Type::DynTrait(tr) => match that {
+                Type::DynTrait(b) if b == tr => true,
+                Type::Error | Type::Never => true,
+                _other => true, // ST-412c: ép động; kiểm cụ thể ở trait method/resolve.
+            },
             Type::Opt(a) => match that {
                 Type::Opt(b) => self.hop_nhat(a, b, gens, bang, ten, span),
                 _ => true, // tự nâng `T → T?` (§4.4)
@@ -187,6 +192,48 @@ impl<'a> Checker<'a> {
         false
     }
 
+    fn co_show(&self, ty: &Type) -> bool {
+        // ST-412c: gần như mọi giá trị Viscript có `show()`; từ chối hàm/kiểu chưa phân giải.
+        !matches!(ty, Type::Fn(_, _) | Type::TypeRef { .. })
+    }
+
+    fn co_impl_trait(&self, ty: &Type, tr: &str) -> bool {
+        if self
+            .types
+            .trait_methods
+            .iter()
+            .any(|(t, m, _, _)| t == tr && self.mret.sym(ty, m, self.types).is_some())
+        {
+            return true;
+        }
+        let tn = match ty {
+            Type::Record(id) => self.types.rec(*id).and_then(|r| r.name.clone()),
+            Type::Enum(id) => self.types.enum_def(*id).map(|e| e.name.clone()),
+            _ => None,
+        };
+        if let Some(tn) = tn {
+            return self
+                .types
+                .trait_methods
+                .iter()
+                .any(|(t, m, _, _)| t == tr && self.mret.sym_theo_ten(&tn, m).is_some());
+        }
+        false
+    }
+
+    pub(crate) fn thoa_dyn_trait(&self, from: &Type, tr: &str) -> bool {
+        if matches!(from, Type::Error | Type::Never) {
+            return true;
+        }
+        if let Type::DynTrait(b) = from {
+            return b == tr;
+        }
+        if tr == "Show" {
+            return self.co_show(from);
+        }
+        self.co_impl_trait(from, tr)
+    }
+
     /// So khớp **cấu trúc**; `{error}` tương thích mọi kiểu (lan truyền im lặng).
     pub(crate) fn same(&self, a: &Type, b: &Type) -> bool {
         match (a, b) {
@@ -196,6 +243,7 @@ impl<'a> Checker<'a> {
             (Type::List(x), Type::List(y)) => self.same(x, y),
             (Type::Set(x), Type::Set(y)) => self.same(x, y),
             (Type::Stream(x), Type::Stream(y)) => self.same(x, y),
+            (Type::DynTrait(a), Type::DynTrait(b)) => a == b,
             (Type::Map(k1, v1), Type::Map(k2, v2)) => self.same(k1, k2) && self.same(v1, v2),
             (Type::Opt(x), Type::Opt(y)) => self.same(x, y),
             (Type::Result(a1, b1), Type::Result(a2, b2)) => self.same(a1, a2) && self.same(b1, b2),
@@ -270,6 +318,19 @@ impl<'a> Checker<'a> {
         if self.same(from, to) {
             return true;
         }
+        // ST-412c (ADR-014 Pha 3B): ép T -> dyn Trait / list[T] -> list[dyn Trait].
+        if let Type::DynTrait(tr) = to {
+            if self.thoa_dyn_trait(from, tr) {
+                return true;
+            }
+        }
+        if let (Type::List(a), Type::List(b)) = (from, to) {
+            if let Type::DynTrait(tr) = b.as_ref() {
+                if self.thoa_dyn_trait(a, tr) {
+                    return true;
+                }
+            }
+        }
         // **VD-241 §3 (A0)**: nâng **một lớp** duy nhất ở chuyển đổi annot/đối số/return;
         // `T??` = `Option[Option[T]]`; chấp nhận khi lõi khớp, đích ≥ 1 lớp `Opt`,
         // `from_layers == to_layers - 1`.
@@ -319,6 +380,27 @@ impl<'a> Checker<'a> {
     /// Ép kiểu **có biết biểu thức nguồn**: chỉ nâng `int → float` khi nguồn là **literal** số
     /// nguyên (§3.5, ngoại lệ duy nhất của "không chuyển đổi ngầm").
     pub(crate) fn coerce_e(&mut self, e: &HExpr, from: &Type, to: &Type, what: &str) -> bool {
+        // ST-412c: list literal -> list[dyn Trait] kiểm từng phần tử.
+        if let (HExpr::List { items, .. }, Type::List(inner)) = (e, to) {
+            if let Type::DynTrait(tr) = inner.as_ref() {
+                let mut ok = true;
+                for it in items {
+                    let t = self.kiem_expr(it);
+                    if !self.thoa_dyn_trait(&t, tr) {
+                        self.diag(
+                            MISMATCH,
+                            format!(
+                                "phần tử `list`: kiểu `{}` không thoả `dyn {tr}`",
+                                self.show(&t)
+                            ),
+                            it.span(),
+                        );
+                        ok = false;
+                    }
+                }
+                return ok;
+            }
+        }
         // **VD-238** (giữ) + **VD-241 §7**: `None` hợp lệ khi kiểu đích **ngoài cùng** là `Option`.
         if vd238::la_none_bare(e) && !vd238::la_none_dich_opt(to) {
             self.diag(
@@ -398,6 +480,18 @@ impl<'a> Checker<'a> {
             Type::List(t) => Type::List(Box::new(self.resolve_ann(t, span))),
             Type::Set(t) => Type::Set(Box::new(self.resolve_ann(t, span))),
             Type::Stream(t) => Type::Stream(Box::new(self.resolve_ann(t, span))),
+            Type::DynTrait(name) => {
+                let exists = name == "Show"
+                    || self
+                        .types
+                        .trait_methods
+                        .iter()
+                        .any(|(t, _, _, _)| t == name);
+                if !exists {
+                    self.diag(NO_TYPE, format!("không tìm thấy trait `{name}`"), span);
+                }
+                Type::DynTrait(name.clone())
+            }
             Type::Map(k, v) => Type::Map(
                 Box::new(self.resolve_ann(k, span)),
                 Box::new(self.resolve_ann(v, span)),

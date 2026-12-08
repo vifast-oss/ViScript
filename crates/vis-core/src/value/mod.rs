@@ -179,6 +179,8 @@ pub enum Value {
     /// **ST-412b (ADR-014 Pha 3A)**: stream lười — chỉ tiêu thụ khi collect/count/first/for.
     /// Bọc `Rc<RefCell<VisStream>>` để giữ `size_of::<Value>() == 32`.
     Stream(Rc<RefCell<VisStream>>),
+    /// **ST-412c (ADR-014 Pha 3B)**: đối tượng trait động. 1 Rc = 8B giữ `size_of::<Value>() == 32`.
+    Dyn(Rc<VisDyn>),
     /// **ST-72b (VD-103/VD-106)**: quyền runtime — `main` nhận từ khai báo `cap[...]`.
     /// `Show` in `<cap[Dir] ./x>` (không lộ chi tiết host); `eq` luôn **false** (tyck đã cấm).
     ///
@@ -191,6 +193,13 @@ pub enum Value {
 pub struct VisRecord {
     pub name: String,
     pub fields: Vec<(String, Value)>,
+}
+
+/// **ST-412c (ADR-014 Pha 3B)** — payload `Value::Dyn`: tên trait + giá trị bên trong.
+#[derive(Debug, Clone)]
+pub struct VisDyn {
+    pub trait_name: Name,
+    pub inner: Value,
 }
 
 /// **ST-317a** — đối số enum, tối ưu cho `Option`/`Result` (0/1 phần tử) và `SqlValue`.

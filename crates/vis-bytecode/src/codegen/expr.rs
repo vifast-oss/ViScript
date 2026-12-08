@@ -165,7 +165,10 @@ impl<'g> Emit<'g> {
                         let dong = fi.is_none() && !la_builtin(name);
                         // Gọi bằng **`--tên`**: xếp lại đối số theo **thứ tự tham số** của hàm.
                         if !named.is_empty() {
-                            if let Some(ds) = self.g.fparams.get(name).cloned() {
+                            let ds_opt = fi
+                                .and_then(|i| self.g.fparams_by_fi.get(&i).cloned())
+                                .or_else(|| self.g.fparams.get(name).cloned());
+                            if let Some(ds) = ds_opt {
                                 let mut vt = 0usize;
                                 for (pname, _la_named) in ds.iter() {
                                     // **R5a (VD-178)**: ưu tiên **vị trí**, rồi tới **tên**.

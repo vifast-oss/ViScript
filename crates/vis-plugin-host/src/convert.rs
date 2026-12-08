@@ -83,6 +83,13 @@ pub fn tu_value(v: Value) -> Result<PluginValue> {
             root: c.root.clone(),
             write: c.write,
         },
+        // ST-412c/ADR-014 Pha 3B: dyn Trait là giá trị đa hình runtime, không chuyển qua ABI.
+        Value::Dyn(_) => {
+            return Err(Error::type_mismatch(
+                "giá trị thuần (không dyn Trait)",
+                "dyn",
+            ))
+        }
         other => return Err(Error::type_mismatch("giá trị thuần", &show(&other))),
     })
 }

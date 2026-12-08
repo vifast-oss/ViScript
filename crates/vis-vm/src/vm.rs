@@ -164,6 +164,8 @@ pub struct Vm<'a> {
     pub(crate) quota_remaining: i64,
     pub(crate) quota_hit: bool,
     pub(crate) quota_yields: u64,
+    /// ST-412c: bảng dispatch động `(type_name, method) -> func_idx`.
+    pub(crate) dyn_methods: std::collections::HashMap<(String, String), u32>,
 }
 
 impl<'a> Vm<'a> {
@@ -190,6 +192,15 @@ impl<'a> Vm<'a> {
             enum_tags: (0..m.consts.len())
                 .map(|_| std::cell::OnceCell::new())
                 .collect(),
+            dyn_methods: m
+                .funcs
+                .iter()
+                .enumerate()
+                .filter_map(|(i, f)| {
+                    let (ty, mname) = f.name.rsplit_once("::")?;
+                    Some(((ty.to_string(), mname.to_string()), i as u32))
+                })
+                .collect(),
             // **ST-379b**: resolve tên builtin một lần cho toàn bộ const pool. Dùng cùng phép
             // đọc tên với `ten_str` (kind 5 = chuỗi, bỏ cặp nháy) để không đổi ngữ nghĩa.
             resolved_builtins: m
@@ -205,6 +216,7 @@ impl<'a> Vm<'a> {
                         BI_MATCH_NO_ARM => ResolvedBuiltin::MatchNoArm,
                         BI_MAU_LIST_GE => ResolvedBuiltin::MauListGe,
                         BI_MAU_LIST_TAIL => ResolvedBuiltin::MauListTail,
+                        ten if ten.starts_with("$dyn_call::") => ResolvedBuiltin::Other(ten),
                         ten => match ten.strip_prefix("std.") {
                             // `builtin::call` dùng `trim_start_matches("std.")` — giữ y hệt
                             // (kể cả bytecode đột biến có tiền tố lặp).

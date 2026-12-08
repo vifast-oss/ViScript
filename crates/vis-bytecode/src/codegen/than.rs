@@ -885,8 +885,12 @@ impl Emit<'_> {
         // (mirror `HExpr::Var`); không có tên thì đẩy nguyên thứ tự viết.
         let ps = if named.is_empty() {
             None
-        } else if fi.is_some() {
-            self.g.fparams.get(name).cloned()
+        } else if let Some(fi) = fi {
+            self.g
+                .fparams_by_fi
+                .get(&fi)
+                .cloned()
+                .or_else(|| self.g.fparams.get(name).cloned())
         } else {
             None
         };

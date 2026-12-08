@@ -25,6 +25,7 @@ pub(crate) fn thay(ty: &Type, bang: &[(String, Type)]) -> Type {
         Type::List(t) => Type::List(Box::new(thay(t, bang))),
         Type::Set(t) => Type::Set(Box::new(thay(t, bang))),
         Type::Stream(t) => Type::Stream(Box::new(thay(t, bang))),
+        Type::DynTrait(n) => Type::DynTrait(n.clone()),
         Type::Map(k, v) => Type::Map(Box::new(thay(k, bang)), Box::new(thay(v, bang))),
         Type::Opt(t) => Type::Opt(Box::new(thay(t, bang))),
         Type::Result(a, b) => Type::Result(Box::new(thay(a, bang)), Box::new(thay(b, bang))),

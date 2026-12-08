@@ -413,6 +413,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             span,
         } => {
             let recv = frame.pop_val()?;
+            // ST-412c: Dyn và Record (user impl method) cần đi đường method.
             if matches!(
                 recv,
                 Value::List(_)
@@ -421,7 +422,10 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                     | Value::Chan(_)
                     | Value::Set(_)
                     | Value::Stream(_)
-            ) || matches!(&recv, Value::Record(r) if r.name == "Span") {
+                    | Value::Dyn(_)
+                    | Value::Record(_)
+                    | Value::Enum(_)
+            ) {
                 let base_var = if let HExpr::Var { sym: Some(id), .. } = base {
                     Some(*id)
                 } else {

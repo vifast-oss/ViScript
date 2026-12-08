@@ -9,7 +9,7 @@ use vis_hir::hir::HExpr;
 use vis_hir::ty::Type;
 
 use super::super::sig::FnSig;
-use super::super::{Checker, ARG_COUNT, MISMATCH};
+use super::super::{Checker, ARG_COUNT, MISMATCH, NO_TYPE};
 use super::phu::{self, builtin_is_value};
 
 impl<'a> Checker<'a> {
@@ -518,6 +518,47 @@ impl<'a> Checker<'a> {
                         Type::Error
                     }
                 }
+            }
+            Type::DynTrait(trait_name) => {
+                // ST-412c (ADR-014 Pha 3B): gọi method qua TraitSig.
+                if trait_name == "Show" && name == "show" {
+                    self.arity(args, 0, name, span);
+                    return Some(Type::Str);
+                }
+                if let Some((_, _, arity, ret)) = self
+                    .types
+                    .trait_methods
+                    .iter()
+                    .find(|(t, m, _, _)| t == trait_name && m == name)
+                {
+                    self.arity(args, *arity, name, span);
+                    return Some(ret.clone());
+                }
+                if trait_name == "Show" {
+                    self.diag(
+                        MISMATCH,
+                        format!("trait `Show` không có phương thức `{name}`"),
+                        span,
+                    );
+                } else if !self
+                    .types
+                    .trait_methods
+                    .iter()
+                    .any(|(t, _, _, _)| t == trait_name)
+                {
+                    self.diag(
+                        NO_TYPE,
+                        format!("không tìm thấy trait `{trait_name}`"),
+                        span,
+                    );
+                } else {
+                    self.diag(
+                        MISMATCH,
+                        format!("`dyn {trait_name}` không có phương thức `{name}`"),
+                        span,
+                    );
+                }
+                return Some(Type::Error);
             }
             Type::Str => match name {
                 "len" => {

@@ -87,6 +87,7 @@ impl Value {
             Value::Task(_) => "<tác vụ>".to_string(),
             Value::Chan(_) => "<kênh>".to_string(),
             Value::Stream(_) => "<stream>".to_string(),
+            Value::Dyn(d) => d.inner.show(),
             Value::Cap(c) => {
                 if c.root.is_empty() {
                     format!("<cap[{}]>", c.kind)
@@ -168,6 +169,7 @@ impl Value {
                     && a.args.len() == b.args.len()
                     && a.args.iter().zip(b.args.iter()).all(|(x, y)| x.eq_value(y))
             }
+            (Value::Dyn(a), Value::Dyn(b)) => a.inner.eq_value(&b.inner),
             _ => false,
         }
     }
