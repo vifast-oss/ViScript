@@ -1,27 +1,27 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-485` · **Kiểm toán Sóng 103B (`a49963dd`, `f3b537f1`, 6/7 Cổng `ps` Xanh) · Mở Lát Vá Chốt `ST-412f` + Cổng 7 `psvn` Tiền `v2.0.0-beta.1`**)
+# Trạng thái hiện hành ViScript (`VD-486` · **Sóng 103 `DONE` 100% (`76977d32`, 7/7 Cổng Gồm `psvn`) · Mở Sóng 104 (`ST-413a..b`) Đóng băng & Xuất bản Pre-Release `v2.0.0-beta.1`**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
 
-## 1. Trạng thái 2 Trục Nhánh (`VD-485`)
+## 1. Trạng thái 2 Trục Nhánh (`VD-486`)
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main` (`1.4.x`)** | Tag **`v1.4.1`** (`5c57c8b4`) + Release sống | **ỔN ĐỊNH · HOÀN TẤT 100%** | GitHub Release **`v1.4.1`** sống đủ 9 asset Linux/Windows (`releases/tag/v1.4.1`), giữ bất biến cho dòng `1.x`. |
-| **`track/v2.0` (VS4)** | `2.0.0-alpha.1` (`f3b537f1`) | **SÓNG 103B ĐÃ ĐẨY (6/7 CỔNG) → LÁT CHỐT `ST-412f` + `psvn`** | `ST-412c` (`a49963dd`: `dyn Trait` 32B, 0 opcode mới, `dyn_v20` 5/5) và `ST-412d` (`f3b537f1`: `vis migrate`, `MIGRATION-v1-to-v2.md` `BLOCK_COUNT=31`, `migrate_v20` 3/3) xanh 6/7 cổng `ps` (gồm WASI `400×2`, `vis-diff 100k lech=0`, `worker_leak_it` 50k). A0 tái hiện bắt **2 lỗi P0** (`migrate.rs:230-242` hỏng tệp khi `.span` trước `fn main()` + fallback `[deps]`; `gc.rs` quên `Value::Dyn` ở `visit_edges`) + 2 P1 + thiếu Cổng 7 `psvn` (`/c/Users/ps/viscript-moi` qua `bin/vis-remote psvn`). Mở **`ST-412f`** (1 commit cuối) → cắt **`v2.0.0-beta.1`**! |
+| **`main` (`1.4.x`)** | Tag **`v1.4.1`** (`5c57c8b4`) + Release sống | **ỔN ĐỊNH · HOÀN TẤT 100%** | GitHub Release **`v1.4.1`** sống đủ 9 asset Linux/Windows (`releases/tag/v1.4.1`), giữ làm `Latest` ổn định cho dòng `1.x`. |
+| **`track/v2.0` (VS4)** | `2.0.0-alpha.1` (`76977d32`) | **SÓNG 103 `DONE` 100% → MỞ SÓNG 104 `v2.0.0-beta.1`** | `ST-412f` (`76977d32`) hoàn tất **7/7 cổng gồm `psvn` Windows EXIT 0** (`DIRTY=0`, `C:` 65G) ⇒ **Sóng 103 `DONE` 100%**, khép trọn bộ **3 Major ADR (`ADR-012`/`013`/`014`) + `9/9` nợ `chuyển VS3`**! Mở **Sóng 104 (`ST-413a..b`)** để bump `2.0.0-beta.1`, cắt tag annotated và xuất bản **GitHub Pre-Release `v2.0.0-beta.1`**! |
 
-- **Kiến trúc & Chất lượng hiện hành**: **24 crate / 5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), R1..R10 PASS, **R8 = 39/40**, `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `SO-NO` = **`0/202/9/3/1 = 215`** (`1.x`; trên `track/v2.0` **9/9 mục `chuyển VS3` đã đóng sạch 100%**!), QUEUE **751 hàng** (`R44` 42 báo cáo).
+- **Kiến trúc & Chất lượng hiện hành**: **24 crate / 5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), R1..R10 PASS, **R8 = 39/40**, `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `SO-NO` = **`0/202/9/3/1 = 215`** (`1.x`; trên `track/v2.0` **9/9 mục `chuyển VS3` đã đóng sạch 100%**!), QUEUE **753 hàng** (`R44` 42 báo cáo).
 
-## 2. Lát Vá Chốt Cuối Sóng 103 trên `origin/track/v2.0` (`VD-485`)
+## 2. Sóng 104 Đang mở trên `origin/track/v2.0` (`VD-486` — Phát hành Pre-Release `v2.0.0-beta.1`)
 
-> Chi tiết kỹ thuật: [`agent/DECISIONS.md`](DECISIONS.md) (`VD-485`)
+> Chi tiết kỹ thuật: [`agent/DECISIONS.md`](DECISIONS.md) (`VD-486`)
 
 | Nhánh / Sóng | Luồng / Task | Trạng thái | Ghi chú |
 |---|---|---:|---|
-| **`track/v2.0` · Sóng 103A** | **`ST-412a` + `ST-412b` + `ST-412e`** (`f0f86d49..21b007b2`) | **DONE** | `#118` Ed25519+SumDB, `VIS_PLUGIN_ABI_V2=2`, `stream[T]` lười thật + GC sound. |
-| **`track/v2.0` · Sóng 103B** | **`ST-412c` + `ST-412d`** (`a49963dd..f3b537f1`) | **DONE (bán phần)** | `dyn Trait` (`dyn_v20` 5/5) + `vis migrate` (`migrate_v20` 3/3) + 6/7 cổng `ps` xanh; 2 P0 + 2 P1 + `psvn` chốt tại `ST-412f`. |
-| **`track/v2.0` · Chốt Sóng 103 (chạy NGAY)** | **`ST-412f`** (Vá 2 P0 `migrate.rs`/`gc.rs` + 2 P1 `hop.rs`/`vis_bin()` + chạy **Cổng 7 `psvn`** qua `bin/vis-remote psvn`) | **READY** | 1 commit gọn → xanh đủ **7/7 cổng gồm `psvn`** (`/c/Users/ps/viscript-moi`, dọn `target` `C:` ≥ 20G) → **DỪNG CỨNG trình A0 cắt `v2.0.0-beta.1`**. |
+| **`track/v2.0` · Sóng 100–103** | **`ST-409a..ST-412f`** (`76977d32`) | **DONE 100%** | Trọn bộ `ADR-012`/`013`/`014` + `9/9` VS3 + 7/7 cổng gồm `psvn` Windows EXIT 0. |
+| **`track/v2.0` · Sóng 104 (chạy NGAY)** | **`ST-413a`** (Bump `2.0.0-beta.1` + 2× `Cargo.lock` + `package.json` + `cache.rs` + `CHANGELOG.md` + gia cố `cache_fastpath.rs` Windows + trọn cổng `ps` & `psvn`) | **READY** | 1 commit sạch `H_code 2.0.0-beta.1` → xanh cổng `ps` + staging thử + `psvn` Windows EXIT 0 (`DIRTY=0`, `C:` ≥ 20G) → **DỪNG CỨNG trình A0 ký GO & cắt tag `v2.0.0-beta.1`**. |
+| **`track/v2.0` · Sóng 104 (kế tiếp)** | **`ST-413b`** (Đóng gói Linux + Windows + `.vsix` + xuất bản GitHub Pre-Release `v2.0.0-beta.1` `--prerelease`) | **READY** | Chạy ngay sau khi A0 cắt tag `v2.0.0-beta.1`; giữ `v1.4.1` làm `Latest` ổn định. |
 
 ## 3. Luật Cứng Vĩnh viễn
 
