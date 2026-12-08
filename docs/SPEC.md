@@ -14,7 +14,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Bổ sung v2.0 (Sóng 100–106, phát hành chính thức `v2.0.0` GA)**: thêm `set[T]` (ST-410c/d, 8 phương thức), `stream[T]` lazy (ST-412b/e, 9 phương thức lõi: `next`/`map`/`filter`/`take`/`skip`/`collect`/`count`/`fold`/`for_each`; không phải `std.stream.*` trong `FUNCS`), `dyn Trait`/`list[dyn Trait]` (ST-412c/f, dispatch 0-unsafe), `Error.span: Span?` (`e.span?.to_str()`, ST-410b), `chan[T](0)` rendezvous + wait-set drain (ST-409f, #71/#72) + scheduler M:N StealPool + `SendValue`/`SharedChan` + `CycleTracker` 0-unsafe (ST-411a..e, #12); strict-caps bật mặc định (ST-409b/e, #33, `--no-strict-caps` để tắt tạm); `NamePolicy::Strict` mặc định (ST-409b/e, #143); `vis.lock` v3 (`LOCK_PHIEN_BAN=3`, ST-409c/410a/412a, trường `manifest_hash/sig/checksum_db/deps`) + `vis.toml` (MVS) + Ed25519/SumDB fail-closed (`VS0708`, ST-412a); `vis migrate` 5 luật `V2-ERRSPAN/V2-CAPS/V2-SET/V2-CHAN0/V2-LOCK` (ST-412d/f); VBC1 `VERSION=2` (giữ từ ST-246/VD-244, cache re-pin ST-413a), ABI plugin V2=2 tương thích V1 (ST-412b). Xem `docs/COMPATIBILITY-v2.md` và `docs/MIGRATION-v1-to-v2.md`.
+**Mốc `v0.1.0` (phát hành công khai đầu tiên, 2026-12-08)**: thêm `set[T]` (ST-410c/d, 8 phương thức), `stream[T]` lazy (ST-412b/e, 9 phương thức lõi: `next`/`map`/`filter`/`take`/`skip`/`collect`/`count`/`fold`/`for_each`; không phải `std.stream.*` trong `FUNCS`), `dyn Trait`/`list[dyn Trait]` (ST-412c/f, dispatch 0-unsafe), `Error.span: Span?` (`e.span?.to_str()`, ST-410b), `chan[T](0)` rendezvous + wait-set drain (ST-409f, #71/#72) + scheduler M:N StealPool + `SendValue`/`SharedChan` + `CycleTracker` 0-unsafe (ST-411a..e, #12); strict-caps bật mặc định (ST-409b/e, #33, `--no-strict-caps` để tắt tạm); `NamePolicy::Strict` mặc định (ST-409b/e, #143); `vis.lock` v3 (`LOCK_PHIEN_BAN=3`, ST-409c/410a/412a, trường `manifest_hash/sig/checksum_db/deps`) + `vis.toml` (MVS) + Ed25519/SumDB fail-closed (`VS0708`, ST-412a); VBC1 `VERSION=2` (giữ từ ST-246/VD-244), ABI plugin V2=2 tương thích V1 (ST-412b). Xem `docs/COMPATIBILITY.md`.
 
 ---
 
@@ -896,10 +896,7 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 ### 9.3 `vis check`
 
 - `--syntax`: chỉ lex/parse/hạ cấu trúc, bỏ kiểm kiểu; `--no-extern`: tắt chương trình ngoài;
-  `--json`: một object JSON nén; `--stdin`: đọc stdin như `-`; `--v2-compat` (`v1.3.0`, opt-in,
-  `ADR-010`): quét cảnh báo di trú `v2.0.0` (`V2-CAPS`, `V2-CHAN0`, `V2-ERRSPAN`, `V2-SET`) trên
-  token (bỏ chuỗi/chú thích), in `[v2-compat]` ra `stderr` ở đường TAP hoặc thêm `"v2_compat"` vào
-  JSON, **không** đổi mã thoát và **không** đổi đầu ra khi không truyền cờ.
+  `--json`: một object JSON nén; `--stdin`: đọc stdin như `-`.
 - Exit: `0` sạch, `1` có chẩn đoán, `2` dùng sai/không đọc được/không phải UTF-8.
 
 ### 9.4 `vis test`
@@ -1137,8 +1134,7 @@ Các mốc additive đã hoàn tất theo lộ trình:
   `references`/`rename` theo phạm vi, `quickfix` `use std.*`, `bin/vis-vscode-check`), `ADR-008`
   (`std.time` UTC + `std.crypto`, `API-STD` `167 → 176`, `HOST_69`), `ADR-009` (`vis fmt
   --normalize-space` opt-in & `vis doc` thư mục/`--public-only`/trích `cmd` theo CST `Suite`),
-  `ADR-010` (`vis check --v2-compat`, dogfooding đa module `v13_e2e`, `bin/vis-vscode-pack` `.vsix`
-  ngoại tuyến tái lập SHA-256, `docs/MIGRATION-v1-to-v13.md`).
+  `ADR-010` (dogfooding đa module `v13_e2e`, `bin/vis-vscode-pack` `.vsix` ngoại tuyến tái lập SHA-256).
 - **`v1.4.0`** (`VD-465`–`VD-470`, hoàn tất & tái đóng băng trên `track/v1.4`): `ADR-011` **`visup`** —
   trình quản lý đa phiên bản kiểu `rustup` (`crates/vis-up` Tầng 4 DAG `24 crate / 5 tầng`,
   `#![forbid(unsafe_code)]`, 0 crate ngoài mới, `R8 = 40/40`), multi-call proxy 5 bậc,

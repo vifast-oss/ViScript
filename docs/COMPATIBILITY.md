@@ -1,0 +1,49 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Hợp đồng ổn định & tương thích — ViScript `v0.1.0` (SemVer `0.x`)
+
+> **Trạng thái**: bản phát hành công khai đầu tiên `v0.1.0` (2026-12-08, `VD-493`).
+> **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
+> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.1.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
+
+## 1. Bất biến phát hành `v0.1.0`
+
+| Hạng mục | Giá trị |
+|---|---|
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 176` (167 hàm lõi + 9 hàm `v1.3.0`: 3 `std.time` UTC + 6 `std.crypto`) |
+| Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
+| Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
+| ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
+| Khoá gói `vis.lock` (`crates/vis-loader/src/lock_meta.rs`) | `LOCK_PHIEN_BAN = 3` (trường `manifest_hash`, `sig`, `checksum_db`, `deps`) |
+| Giá trị lõi | `size_of::<Value>() == 32` |
+| Mã thoát CLI | `0` (thành công) / `1` (lỗi chẩn đoán/thất bại) / `2` (dùng sai) / `101` (panic) / `130` (ngắt) |
+
+## 2. Hợp đồng ngôn ngữ & an toàn
+
+- **Kiểu/cú pháp lõi**: `int`/`float`/`bool`/`str`/`()`/`list[T]`/`map[K,V]`/`set[T]`/`Option`/`Result`/`Error`/`Span`/`chan[T]`/`stream[T]`/`dyn Trait` theo `SPEC.md`/`SPEC-lex.md`.
+- **`set[T]`**: 8 phương thức lõi (`len`, `contains`, `insert`, `remove`, `union`, `intersect`, `diff`, `to_list`), không có literal `set{...}`.
+- **`stream[T]`**: 9 phương thức lõi (`next`, `map`, `filter`, `take`, `skip`, `collect`, `count`, `fold`, `for_each`), kiểu giá trị kéo lười (không có `std.stream.*` trong `API-STD`).
+- **`dyn Trait`**: dispatch vtable 0 `unsafe`; chỉ phương thức đối tượng an toàn.
+- **`Error.span`** là `Span?` (Option), `AnyError` là alias của bản ghi `Error`.
+- **`chan(0)`**: rendezvous; `chan(n>0)`: đệm hữu hạn. Mô hình chạy M:N `StealPool` (biến `VIS_WORKERS`), `CycleTracker` thu hồi chu trình cục bộ (0 `unsafe`).
+- **An ninh mặc định**: `--strict-caps` bật mặc định (cờ tắt tường minh `--no-strict-caps`); `NamePolicy::Strict` mặc định cho định danh.
+- **`unsafe`**: 0 trong mã nguồn sản phẩm workspace.
+
+## 3. Hợp đồng gói & phân phối
+
+- **Manifest**: `vis.toml` (parser thuần Rust, 0 dep ngoài mới), SemVer chặt 3 thành phần.
+- **Khoá**: `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`), bộ giải MVS, `manifest_hash` SHA-256; xác minh Ed25519 + Checksum DB (`sumdb.rs`) fail-closed (`VS0708`).
+- **Công cụ**: `vis pkg init|add|remove|install|list|tree|verify|lock|migrate` (v2→v3), `visup` quản lý toolchain.
+- **Plugin**: WASI/WASM, ABI V2 tương thích V1, kiểm ABI bắt buộc.
+
+## 4. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
+
+- Chuỗi thông điệp chẩn đoán (chỉ mã `VSxxyy`/mức là hợp đồng).
+- Định dạng văn bản con người của `vis fmt`/`vis doc` (trừ khi được ghi là hợp đồng).
+- Chi tiết hiệu năng/chiến lược lập lịch, miễn là bất biến ngữ nghĩa và giới hạn an toàn giữ nguyên.
+- API nội bộ crate (chỉ CLI/hành vi ngôn ngữ/bất biến trên là hợp đồng công khai).
+
+## 5. Nguồn kiểm chứng
+
+- Kiểm bất biến: `./vis-dev rules`, `./bin/vis-dag-check`, `./bin/vis-vscode-check`.
+- Cổng nhanh: `./vis-dev gate --fast` (gồm doc-examples `BLOCK_COUNT = 31`, `ALLOW_COUNT = 5`).
+- Bằng chứng đa nền: `./bin/vis-targets --wasm` và cổng Windows/Linux theo CI.
