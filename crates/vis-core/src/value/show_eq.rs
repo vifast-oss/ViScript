@@ -210,10 +210,10 @@ fn khoa_vo_huong(v: &Value) -> bool {
 /// `Percent(0.5) == Float(0.5)`; `-0.0 == +0.0` ⇒ cùng băm; NaN giữ bit (bucket không khớp); `Int`
 /// > 2^53 có thể trùng băm — bucket còn kiểm.
 fn bam_so(x: f64) -> u64 {
-    let mut h = Fnv::default();
-    h.write_u8(1);
-    h.write_u64(if x == 0.0 { 0.0 } else { x }.to_bits());
-    h.finish()
+    // **Sóng 115**: băm thẳng bit `f64` qua finalizer mix64 thay vì FNV 9 byte
+    // (`Fnv::write_u8` + `write_u64` không override nên quét từng byte). Nhất quán
+    // `eq_value`: `Int(1) == Float(1.0)` vì cùng bit; `-0.0` chuẩn hoá về `+0.0`.
+    mix64(if x == 0.0 { 0.0 } else { x }.to_bits())
 }
 
 fn bam_raw(tag: u8, bs: &[u8]) -> u64 {
