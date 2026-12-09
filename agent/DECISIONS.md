@@ -8011,3 +8011,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không làm trong sóng này**: gỡ các `#[allow(dead_code)]` còn lại (một số item thật sự dùng
   qua `#[cfg(test)]`/feature) — để sóng riêng có kiểm chứng từng cái.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-565 — Sóng 167 (`plan/std-dead-code-2`): xoá dead-code worker part 2 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: tiếp Sóng 166; audit dead-code chỉ ra `FastChunk` (0 refs), `WorkerCtx::locals`
+  + `get_local`/`set_local` (0 refs), `WorkerPool::get_env`/`spawn_cancelled`/
+  `spawn_shared_cancelled` (0 refs) — di sản các bước ADR-002/test cũ.
+- **Sửa**: xoá cả nhóm; `spawn_inner`/`spawn_shared_with_cancel` (đang dùng) giữ nguyên; bỏ
+  field `locals` + khởi tạo. `cargo check --workspace` **0 warning**; `cargo test -p vis-runtime`
+  **359 PASS**; `async_it` **108 PASS**.
+- **Không đổi**: VBC1/`Value`/FastOp/Host/StdId; API-STD 317/26.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, `API-CODES = 57`, R8 37/40.

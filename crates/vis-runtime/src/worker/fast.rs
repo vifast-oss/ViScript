@@ -35,14 +35,6 @@ pub struct Slot {
 /// **ADR-002 Step1** — tham chiếu slot trong chunk.
 pub(crate) type FastSlotRef = (Arc<[OnceLock<Slot>]>, usize);
 
-/// **ADR-002 Step1** — một chunk <= 512 task CPU thuần.
-#[doc(hidden)]
-pub struct FastChunk {
-    pub items: Vec<FastItem>,
-    pub slots: Arc<[OnceLock<Slot>]>,
-    pub cancel: Arc<[AtomicBool]>,
-}
-
 /// **ADR-002 Step1** — job gửi xuống worker (FastBatch).
 pub(crate) struct FastJob {
     pub items: Vec<FastItem>,

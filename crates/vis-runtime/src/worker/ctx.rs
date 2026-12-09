@@ -13,7 +13,6 @@ use super::proto::{EnvMap, SendValue, TaskId};
 /// Env + output cục bộ của **một task**. Không chia sẻ với task/worker khác.
 pub struct WorkerCtx {
     globals: EnvMap,
-    locals: EnvMap,
     dirty: BTreeSet<String>,
     out: TaskOutput,
     shared: bool,
@@ -30,7 +29,6 @@ impl WorkerCtx {
     ) -> Self {
         Self {
             globals,
-            locals: EnvMap::new(),
             dirty: BTreeSet::new(),
             out: TaskOutput::default(),
             shared,
@@ -44,10 +42,6 @@ impl WorkerCtx {
         self.globals.get(name)
     }
 
-    pub fn get_local(&self, name: &str) -> Option<&SendValue> {
-        self.locals.get(name)
-    }
-
     /// Ghi top-level `var`. W=1 ghi env chung; W>1 ghi bản sao + đánh dấu `dirty`.
     pub fn set(&mut self, name: impl Into<String>, value: SendValue) {
         let name = name.into();
@@ -55,10 +49,6 @@ impl WorkerCtx {
         if !self.shared {
             self.dirty.insert(name);
         }
-    }
-
-    pub fn set_local(&mut self, name: impl Into<String>, value: SendValue) {
-        self.locals.insert(name.into(), value);
     }
 
     /// `print` của task: chỉ vào buffer riêng; pool merge sau.
