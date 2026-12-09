@@ -38,7 +38,7 @@ pub(crate) use sqlite::index::sqliteidxcols;
 pub(crate) use sqlite::introspect::{sqlitedblist, sqliteexists, sqliteidx};
 pub(crate) use sqlite::pragma::{sqliteappid, sqlitecols, sqlitedataver};
 pub(crate) use sqlite::schema::{sqliteidxexists, sqlitejournal, sqlitepk, sqliteschema};
-pub(crate) use str::chars::{chars as strchars, fromchars as strfromchars};
+pub(crate) use str::chars::{ghep as strfromchars, tach as strchars};
 pub(crate) use str::parse::{
     parsebool as strparsebool, strlen, strmatches, strpad, strparse, strparsefloat,
     tofixed as strtofixed,

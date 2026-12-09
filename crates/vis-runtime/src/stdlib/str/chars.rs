@@ -5,7 +5,7 @@
 //! `"đ😀x"` ⇒ `["đ", "😀", "x"]` (3 phần tử); `from_chars` chỉ nhận phần tử đúng **một** scalar,
 //! sai ⇒ `Err` dữ liệu nêu vị trí.
 
-pub(crate) mod chars {
+pub(crate) mod tach {
     use vis_core::value::Value;
 
     /// Tách `s` thành các chuỗi con **một scalar** theo thứ tự; rỗng ⇒ `[]`.
@@ -41,7 +41,7 @@ pub(crate) mod chars {
     }
 }
 
-pub(crate) mod fromchars {
+pub(crate) mod ghep {
     /// Ghép các chuỗi **một scalar**; phần tử rỗng/nhiều scalar ⇒ `Err` nêu chỉ số.
     pub(crate) fn from_chars(xs: &[String]) -> Result<String, String> {
         let mut out = String::new();
