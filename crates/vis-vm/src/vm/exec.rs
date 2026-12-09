@@ -273,6 +273,20 @@ impl<'m> Th<'m> {
                         self.st.push(kq?);
                     } else {
                         let args = self.pop_n(vm, n as usize, sp)?;
+                        // **Sóng 163 (VD-561)** — `m = map.insert(m, k, v)` (dạng free): tách ô
+                        // đích khi lệnh kế ghi lại đúng ô ⇒ `Rc::make_mut` sửa tại chỗ. Chỉ ba
+                        // hàm `std` cần sở hữu (`std_can_slice == false`); `!frame_on` giữ
+                        // nguyên đường `Pending` (không tách khi call có thể yield/resume).
+                        let da = match res {
+                            ResolvedBuiltin::Std(id)
+                                if !frame_on
+                                    && !args.is_empty()
+                                    && !vis_runtime::stdlib::std_can_slice(id) =>
+                            {
+                                self.tach_dich(vm, &args[0])
+                            }
+                            _ => None,
+                        };
                         match res {
                             ResolvedBuiltin::MatchNoArm => {
                                 return Err(Abort::Trap(Trap::new(
@@ -303,6 +317,7 @@ impl<'m> Th<'m> {
                             res => {
                                 let v =
                                     crate::vm_frame::call_builtin_frame(self, vm, res, args, sp)?;
+                                self.tra_dich(vm, &v, da);
                                 self.st.push(v);
                             }
                         }

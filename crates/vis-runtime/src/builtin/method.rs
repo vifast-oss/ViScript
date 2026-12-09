@@ -40,8 +40,12 @@ pub fn method(
         let m = vis_hir::stdlib::module_sugar(m, name).unwrap_or(m);
         let ngan = format!("{m}.{name}");
         if vis_hir::stdlib::sig_of(&ngan).is_some() {
-            let mut all = vec![recv.clone()];
-            all.extend(args.clone());
+            // **Sóng 163 (VD-561)** — **move** `recv`/`args` thay vì clone: nhánh này `return`,
+            // nên không còn ai giữ handle thứ hai; VM `tach_dich` (và interp `tach_o`) đã tách
+            // ô đích ⇒ `map.insert/remove/merge` sửa **tại chỗ** thay vì `Rc::make_mut` chép map.
+            let mut all = Vec::with_capacity(1 + args.len());
+            all.push(recv);
+            all.extend(args);
             return call(host, &format!("std.{ngan}"), all, span);
         }
     }
