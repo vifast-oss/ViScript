@@ -113,6 +113,11 @@ pub enum Ty {
     /// tổng quát, nên giữ một biến **chính xác** theo mẫu `OptStr`/`ResultIntErr` thay vì ép
     /// kiểu gần đúng làm mất lớp `Option` hoặc lớp lỗi.
     ResultOptStrErr,
+    /// **Sóng 139 (VD-537)** — `Result[list[str?], Error]`: `regex.captures` (nhóm bắt;
+    /// nhóm không tham gia ⇒ `None`, không khớp ⇒ list rỗng).
+    ResultListOptStrErr,
+    /// **Sóng 139 (VD-537)** — `Result[list[list[str?]], Error]`: `regex.captures_all`.
+    ResultListListOptStrErr,
     /// **Biến kiểu** (VD-99 (1)): `0=T`, `1=K`, `2=V` — **thay** `Ty::Any` (đã xoá).
     Var(u8),
     /// `list[T]` — phần tử là biến kiểu (hoặc kiểu lồng, vd `list[list[T]]`).
@@ -204,6 +209,17 @@ impl Ty {
                 Box::new(Type::Opt(Box::new(Type::Str))),
                 Box::new(Self::Error.sang_type()),
             ),
+            // **Sóng 139 (VD-537)** — `Result[list[str?], Error]` / `list[list[str?]]`.
+            Ty::ResultListOptStrErr => Type::Result(
+                Box::new(Type::List(Box::new(Type::Opt(Box::new(Type::Str))))),
+                Box::new(Self::Error.sang_type()),
+            ),
+            Ty::ResultListListOptStrErr => Type::Result(
+                Box::new(Type::List(Box::new(Type::List(Box::new(Type::Opt(
+                    Box::new(Type::Str),
+                )))))),
+                Box::new(Self::Error.sang_type()),
+            ),
             Ty::ResultJsonErr => Type::Result(
                 Box::new(Type::Enum(crate::ty::EnumId(0))),
                 Box::new(Type::Record(crate::ty::RecId(0))),
@@ -286,6 +302,9 @@ impl Ty {
             Ty::OptListStr => "list[str]?",
             // **VD-270 (sqlite-schema-sql)**
             Ty::ResultOptStrErr => "Result[str?, Error]",
+            // **Sóng 139 (VD-537)**
+            Ty::ResultListOptStrErr => "Result[list[str?], Error]",
+            Ty::ResultListListOptStrErr => "Result[list[list[str?]], Error]",
             // **VD-222**: lỗi → bản ghi dựng sẵn `Error` (trước 18/11: `str`).
             Ty::ResultStrStr => "Result[str, Error]",
             Ty::ResultUnitStr => "Result[(), Error]",

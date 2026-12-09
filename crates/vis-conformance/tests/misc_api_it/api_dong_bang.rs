@@ -175,6 +175,9 @@ fn kieu_ty(t: &vis_hir::stdlib::Ty) -> String {
         Ty::OptListStr => "list[str]?".to_string(),
         // **VD-270 (sqlite-schema-sql)**: `Result[str?, Error]` (`sqlite.schema_sql`).
         Ty::ResultOptStrErr => "Result[str?, Error]".to_string(),
+        // **Sóng 139 (VD-537)**: captures.
+        Ty::ResultListOptStrErr => "Result[list[str?], Error]".to_string(),
+        Ty::ResultListListOptStrErr => "Result[list[list[str?]], Error]".to_string(),
         // Biến kiểu: `T`/`K`/`V` — **cùng** tên với `Ty::sang_type` để chữ ký không mơ hồ.
         Ty::Var(i) => vis_hir::stdlib::ten_bien(*i).to_string(),
         Ty::List(t) => format!("list[{}]", kieu_ty(t)),

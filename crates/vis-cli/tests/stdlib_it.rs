@@ -52,6 +52,8 @@ mod proc;
 mod rand;
 #[path = "stdlib_it/regex.rs"]
 mod regex;
+#[path = "stdlib_it/regex_captures.rs"]
+mod regex_captures;
 #[path = "stdlib_it/sort_by_str.rs"]
 mod sort_by_str;
 #[path = "stdlib_it/stdlib.rs"]

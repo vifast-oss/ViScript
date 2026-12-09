@@ -256,7 +256,10 @@ pub(crate) mod chung {
             | Ty::OptListStr
             // **VD-270 (sqlite-schema-sql)**: `Result[str?, Error]` là kiểu **trả** của
             // `sqlite.schema_sql`.
-            | Ty::ResultOptStrErr => true,
+            // **Sóng 139 (VD-537)**: captures trả `Result[list[str?]/list[list[str?]], Error]`.
+            | Ty::ResultOptStrErr
+            | Ty::ResultListOptStrErr
+            | Ty::ResultListListOptStrErr => true,
             // **VD-241**: `SqlValue` tham số (chưa dùng ở vị trí đối số)/`RowSet` — kiểm runtime nếu đi qua.
             Ty::SqlValue => matches!(a.as_enum(), Some((e, _, _)) if e == "SqlValue"),
             Ty::RowSet => matches!(a.as_record(), Some(r) if r.name == "RowSet"),

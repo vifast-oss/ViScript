@@ -360,6 +360,9 @@ std_registry! {
     RegexReplaceFirst => "regex.replace_first": [Ty::Str, Ty::Str, Ty::Str] -> Ty::ResultStrErr,
     RegexReplaceAll => "regex.replace_all": [Ty::Str, Ty::Str, Ty::Str] -> Ty::ResultStrErr,
     RegexSplit => "regex.split": [Ty::Str, Ty::Str] -> Ty::ResultListStrStr,
+    // ----- std.regex captures (Sóng 139, VD-537) -----
+    RegexCaptures => "regex.captures": [Ty::Str, Ty::Str] -> Ty::ResultListOptStrErr,
+    RegexCapturesAll => "regex.captures_all": [Ty::Str, Ty::Str] -> Ty::ResultListListOptStrErr,
     // ----- std.proc (Sóng 126, VD-523) -----
     ProcRun => "proc.run": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultMapStrErr,
     // ----- std.bytes (Sóng 131, VD-528) -----

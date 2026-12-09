@@ -23,7 +23,12 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let pat = chuoi(name, &args[0], 0, span)?;
             Ok(Value::Bool(Regex::new(pat).is_ok()))
         }
-        StdId::RegexIsMatch | StdId::RegexFind | StdId::RegexFindAll | StdId::RegexSplit => {
+        StdId::RegexIsMatch
+        | StdId::RegexFind
+        | StdId::RegexFindAll
+        | StdId::RegexSplit
+        | StdId::RegexCaptures
+        | StdId::RegexCapturesAll => {
             let pat = chuoi(name, &args[0], 0, span)?;
             let s = chuoi(name, &args[1], 1, span)?;
             let re = match Regex::new(pat) {
@@ -49,6 +54,15 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                         .map(|p| Value::Str(p.to_string()))
                         .collect::<Vec<_>>(),
                 ))),
+                StdId::RegexCaptures => Ok(Value::ok(match re.captures(s) {
+                    Some(c) => Value::list(nhom(&c)),
+                    None => Value::list(Vec::new()),
+                })),
+                StdId::RegexCapturesAll => Ok(Value::ok(Value::list(
+                    re.captures_iter(s)
+                        .map(|c| Value::list(nhom(&c)))
+                        .collect::<Vec<_>>(),
+                ))),
                 _ => unreachable!(),
             }
         }
@@ -69,6 +83,16 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         }
         _ => unreachable!("dispatch::regex::goi chỉ nhận StdId::Regex*"),
     }
+}
+
+/// Nhóm 0..n của một khớp: nhóm không tham gia ⇒ `None`; giữ cả nhóm 0 (toàn khớp).
+fn nhom(c: &regex_lite::Captures<'_>) -> Vec<Value> {
+    (0..c.len())
+        .map(|i| match c.get(i) {
+            Some(m) => Value::some(Value::Str(m.as_str().to_string())),
+            None => Value::none(),
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -122,6 +146,14 @@ mod tests {
                     Value::Str("-".into()),
                 ],
             ),
+            (
+                StdId::RegexCaptures,
+                vec![Value::Str("(".into()), Value::Str("x".into())],
+            ),
+            (
+                StdId::RegexCapturesAll,
+                vec![Value::Str("(".into()), Value::Str("x".into())],
+            ),
         ] {
             let v = goi1(id, &args);
             assert!(
@@ -130,6 +162,56 @@ mod tests {
                 id.as_str()
             );
         }
+    }
+
+    fn nhom_str(v: &Value) -> Vec<String> {
+        let Value::List(xs) = v else {
+            panic!("cần list, được {v:?}");
+        };
+        xs.iter()
+            .map(|x| match x {
+                Value::Enum(e) if e.variant == "Some" => match &e.args[0] {
+                    Value::Str(s) => s.clone(),
+                    other => panic!("Some cần str, được {other:?}"),
+                },
+                Value::Enum(e) if e.variant == "None" => "<none>".to_string(),
+                other => panic!("cần Some/None, được {other:?}"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn captures_nhom_va_khong_khop() {
+        let c = ok(goi1(
+            StdId::RegexCaptures,
+            &[
+                Value::Str(r"(\w+)-(\d+)".into()),
+                Value::Str("abc-12 xyz-34".into()),
+            ],
+        ));
+        assert_eq!(nhom_str(&c), vec!["abc-12", "abc", "12"]);
+        let opt = ok(goi1(
+            StdId::RegexCaptures,
+            &[Value::Str("(a)?b".into()), Value::Str("b".into())],
+        ));
+        assert_eq!(nhom_str(&opt), vec!["b", "<none>"]);
+        let khong = ok(goi1(
+            StdId::RegexCaptures,
+            &[Value::Str("z+".into()), Value::Str("abc".into())],
+        ));
+        assert!(matches!(khong, Value::List(xs) if xs.is_empty()));
+        let all = ok(goi1(
+            StdId::RegexCapturesAll,
+            &[
+                Value::Str(r"(\w+)-(\d+)".into()),
+                Value::Str("abc-12 xyz-34".into()),
+            ],
+        ));
+        let Value::List(xs) = all else {
+            panic!("cần list");
+        };
+        assert_eq!(xs.len(), 2);
+        assert_eq!(nhom_str(&xs[1]), vec!["xyz-34", "xyz", "34"]);
     }
 
     #[test]

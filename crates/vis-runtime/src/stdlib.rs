@@ -204,7 +204,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::RegexFindAll
         | StdId::RegexReplaceFirst
         | StdId::RegexReplaceAll
-        | StdId::RegexSplit => dispatch::regex::goi(id, args, span),
+        | StdId::RegexSplit
+        | StdId::RegexCaptures
+        | StdId::RegexCapturesAll => dispatch::regex::goi(id, args, span),
         StdId::FsRead | StdId::FsWrite | StdId::FsExists | StdId::FsList
         | StdId::FsReadLines | StdId::FsAppend | StdId::FsMkdir
         | StdId::FsMkdirAll | StdId::FsRemove | StdId::FsCopy

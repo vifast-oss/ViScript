@@ -200,6 +200,8 @@ rand.int	(int, int) -> int
 rand.seeded	(int) -> Result[(), Error]
 rand.shuffle	(list[T]) -> list[T]
 rand.uuid	() -> str
+regex.captures	(str, str) -> Result[list[str?], Error]
+regex.captures_all	(str, str) -> Result[list[list[str?]], Error]
 regex.find	(str, str) -> Result[str?, Error]
 regex.find_all	(str, str) -> Result[list[str], Error]
 regex.is_match	(str, str) -> Result[bool, Error]
