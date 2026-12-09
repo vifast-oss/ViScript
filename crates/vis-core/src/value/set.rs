@@ -9,9 +9,9 @@
 //! - Chỉ mục băm lười dựng khi `items.len() >= NGUONG_CHI_MUC` **và** có ít nhất một phần tử
 //!   vô hướng (dùng [`bam_khoa_vo_huong`], hợp đồng băm đồng nhất với `VisMap`). Phần tử phức
 //!   tạp luôn rơi về quét tuyến tính nên chỉ mục **không thể** trả sai.
-//! - `Clone` **cố ý bỏ** chỉ mục (bản sao của `Rc::make_mut` dựng lại theo nhu cầu). `insert()`
-//!   dựng lại chỉ mục khi `index.is_none() && items.len() >= NGUONG_CHI_MUC` trước khi tra
-//!   (review F3 của VisMap) để sau CoW không bị rơi về `O(N)`.
+//! - **ST-421e (VD-504)**: `Clone` **chép cả** chỉ mục (memcpy) thay vì bỏ rồi băm lại N phần
+//!   tử ở `insert` đầu tiên sau CoW (vd `union`). `insert()` vẫn dựng chỉ mục khi
+//!   `index.is_none() && items.len() >= NGUONG_CHI_MUC` (đường dựng từ `Vec` chưa có chỉ mục).
 
 use std::collections::HashMap;
 use std::fmt;
@@ -26,7 +26,7 @@ pub const NGUONG_CHI_MUC: usize = 8;
 
 /// Chỉ mục băm của [`VisSet`]: `dau[h]` = phần tử **mới nhất** mang băm `h`,
 /// `sau[i]` = phần tử kế tiếp trong cùng bucket (`usize::MAX` = hết chuỗi).
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct SetIndex {
     dau: HashMap<u64, usize, BuildHasherDefault<IdHash>>,
     sau: Vec<usize>,
@@ -112,11 +112,15 @@ impl Default for VisSet {
 }
 
 impl Clone for VisSet {
-    /// Bản sao cho `Rc::make_mut`: chép phần tử, **bỏ** chỉ mục (dựng lại khi cần).
+    /// Bản sao cho `Rc::make_mut`: chép phần tử **và** chỉ mục.
+    ///
+    /// **ST-421e (VD-504)** — bản cũ bỏ chỉ mục rồi `insert` dựng lại từ đầu (1000+ FNV +
+    /// 1000 `HashMap::insert`) ở `union`; chép chỉ mục là memcpy nên luôn rẻ hơn. Chỉ mục chỉ
+    /// chứa `u64`/`usize`, không chứa `Value` ⇒ không thêm cạnh GC.
     fn clone(&self) -> Self {
         VisSet {
             items: self.items.clone(),
-            index: None,
+            index: self.index.clone(),
         }
     }
 }
@@ -344,8 +348,9 @@ mod tests {
         }
         assert!(s.co_chi_muc());
         let c = s.clone();
-        assert!(!c.co_chi_muc()); // clone bỏ chỉ mục
-                                  // sau clone vẫn tra đúng
+        // **ST-421e (VD-504)**: clone **giữ** chỉ mục (memcpy, rẻ hơn băm lại N phần tử).
+        assert!(c.co_chi_muc());
+        // sau clone vẫn tra đúng
         assert!(c.contains(&Value::Int(19)));
         // insert dựng lại chỉ mục khi đủ ngưỡng (F3)
         let mut s2 = c;

@@ -23,8 +23,10 @@
 //! rơi về quét tuyến tính, nên chỉ mục **không thể** trả sai.
 //!
 //! Đột biến nào cũng giữ chỉ mục đồng bộ: [`VisMap::insert`] nối thêm vào bucket, [`VisMap::remove`]
-//! dựng lại (hoặc bỏ) chỉ mục. `Clone` **cố ý bỏ** chỉ mục: `Rc::make_mut` chỉ nhân bản khi map
-//! đang chia sẻ, và bản sao dựng lại chỉ mục theo nhu cầu — không nhân bản `HashMap` vô ích.
+//! dựng lại (hoặc bỏ) chỉ mục. **ST-421e (VD-504)**: `Clone` **chép cả** chỉ mục — bản cũ bỏ
+//! chỉ mục rồi `insert` dựng lại (băm lại N khoá + N `HashMap::insert`) sau mỗi `Rc::make_mut`;
+//! chép `HashMap` là memcpy nên luôn rẻ hơn. Chỉ mục chỉ chứa `u64`/`usize` (không có `Value`)
+//! nên không thêm cạnh GC.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -43,7 +45,7 @@ pub const NGUONG_CHI_MUC: usize = 8;
 /// Chỉ mục băm của [`VisMap`]: `dau[h]` = entry **mới nhất** mang băm `h`, `sau[i]` = entry kế
 /// tiếp trong cùng bucket (`usize::MAX` = hết chuỗi). `sau` có **một ô cho mỗi entry** (kể cả
 /// khoá không vô hướng — ô đó không bao giờ được bucket trỏ tới).
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct MapIndex {
     dau: HashMap<u64, usize, BuildHasherDefault<IdHash>>,
     sau: Vec<usize>,
@@ -76,7 +78,14 @@ impl MapIndex {
 
     /// Nối entry `i` vào đầu bucket của nó (khoá không vô hướng ⇒ chỉ đẩy ô `usize::MAX`).
     fn them(&mut self, entries: &[(Value, Value)], i: usize) {
-        let truoc = bam_khoa_vo_huong(&entries[i].0).and_then(|h| self.dau.insert(h, i));
+        let h = bam_khoa_vo_huong(&entries[i].0);
+        self.them_bam(h, i);
+    }
+
+    /// **ST-421e (VD-504)** — như [`Self::them`] nhưng nhận sẵn băm: `insert` đã băm **một lần**
+    /// cho bước tra lẫn bước nối bucket (bản cũ băm lại ⇒ 2 FNV + 2 mix mỗi lần chèn).
+    fn them_bam(&mut self, h: Option<u64>, i: usize) {
+        let truoc = h.and_then(|h| self.dau.insert(h, i));
         self.sau.push(truoc.unwrap_or(usize::MAX));
     }
 
@@ -128,12 +137,11 @@ impl Default for VisMap {
 }
 
 impl Clone for VisMap {
-    /// Bản sao cho `Rc::make_mut`: chép entry, **bỏ** chỉ mục (dựng lại khi cần) để không nhân
-    /// bản `HashMap` của map lớn.
+    /// Bản sao cho `Rc::make_mut`: chép entry **và** chỉ mục (memcpy, rẻ hơn băm lại N khoá).
     fn clone(&self) -> Self {
         VisMap {
             entries: self.entries.clone(),
-            index: None,
+            index: self.index.clone(),
         }
     }
 }
@@ -294,13 +302,18 @@ impl VisMap {
         if self.index.is_none() && self.entries.len() >= NGUONG_CHI_MUC {
             self.index = MapIndex::dung(&self.entries);
         }
-        if let Some(i) = self.vi_tri(&k) {
+        let h = bam_khoa_vo_huong(&k);
+        let da_co = match (&self.index, h) {
+            (Some(ix), Some(h)) => ix.tim(&self.entries, h, &k),
+            _ => self.entries.iter().position(|(kk, _)| kk.eq_value(&k)),
+        };
+        if let Some(i) = da_co {
             return Some(std::mem::replace(&mut self.entries[i].1, v));
         }
         self.entries.push((k, v));
         let i = self.entries.len() - 1;
         match self.index.as_mut() {
-            Some(ix) => ix.them(&self.entries, i),
+            Some(ix) => ix.them_bam(h, i),
             None => self.index = MapIndex::dung(&self.entries),
         }
         None
