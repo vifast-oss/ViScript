@@ -6900,3 +6900,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Phát hành `v0.1.1`**: bump `0.1.0 → 0.1.1` (workspace + 2 `Cargo.lock` + VS Code + `PHIEN_BAN = 0.1.1+v011-2026-12-09`, re-pin khoá cache `e8937de8...`), cập nhật `CHANGELOG`/`README`/`COMPATIBILITY`/`VISUP`/`SPEC`; tag annotated **`v0.1.1` @ `5b1e15b8`**; **GitHub Release `v0.1.1` `Latest` 9 asset**; E2E tải thật `ps`/`psvn` PASS (`vis`/`visup 0.1.1`, `DIRTY=0`, `C:` 46G); **`R47`** (45 báo cáo / 786 hàng QUEUE).
 - **Cổng**: `gate --fast` PASS `ps`+`psvn`; `clippy -D warnings`; dag/vscode/rules; WASI `390/390 + 28/28 + 400×2`; `vis-diff 100k lech=0`; `fuzz_mutate`; `worker_leak_it`; `test/release`; `test/visup`; staging + `SHA256SUMS` 8/8.
 - **Giá trị người dùng**: VM nhanh hơn interp **4–19×** (official Sóng 112) — đổi mặc định là thắng lợi người dùng thấy ngay. KPI hiệu năng Sóng 112 (geomean ≤ 3,8 ms; thắng Python runtime ≥ 4/10) vẫn mở; Sóng 114 (`VD-509`, `plan/perf-v5`) sẽ nhắm `str_transform`/`json_roundtrip`/`sieve`/`sort_records`.
+
+### VD-509 — Mở Sóng 114 (`plan/perf-v5`): tối ưu 4 benchmark đa ngôn ngữ *(A0, 2026-12-09)*
+
+- **Bối cảnh**: sau Sóng 113 (`VD-508`), 4 bài còn chậm hơn Python: `str_transform`,
+  `json_roundtrip`, `sieve`, `sort_records`. Mỗi bài được **2 subagent khác loại** phân tích
+  độc lập (Beam/Iceman hoặc ngược lại), lượt 2 đối chiếu chéo lượt 1 trước khi chốt patch.
+- **4 lát**: `ST-428a` (`str.replace` một scalar dùng pattern `char`, giữ `&str` cho split vì
+  A/B chứng minh `char` split chậm hơn), `ST-428b` (`boc` tại chỗ bằng `VisMap::map_values` +
+  `Rc::try_unwrap`, `json_strict` 512 B), `ST-428c` (`sieve` — **READY**, chưa vá; đối chiếu chốt chỉ fuse **inner marking loop** pc53–66, không gộp outer loop),
+  `ST-428d` (`KhoaVec` tách khoá `int`/`str` khỏi `Value`, sort ổn định rồi materialize theo index).
+- **Kết quả A/B** (`ps` i5-1235U, `taskset -c 6`, `runs=9`, `warmup=2`, `vis-vm`, base
+  `af450ba5`): `str_transform` 4,591→4,402 ms (−4,1%); `json_roundtrip` 8,818→8,188 ms (−7,1%);
+  `sort_records` 1,954→1,851 ms (−5,3%); `sieve` 3,933→3,952 ms (+0,5%, chưa vá — nhiễu);
+  geomean 4 bài **4,200→4,030 ms (−4,1%)**; stdout sha256 cả 4 bài không đổi.
+- **Quyết định**: nhận `ST-428a`/`ST-428b`/`ST-428d = DONE`; giữ `ST-428c = READY` vì
+  loop-fusion phải kiểm `steps`/`budget`/`deadline`/fallback và parity interp ≡ VM trước khi vá.
+  Không đổi `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, 0 `unsafe`, 0 dep Cargo mới,
+  `R8 = 37/40`, mọi `src/` ≤ 1.000 dòng.
+- **Bất biến**: giữ nguyên tag/Release `v0.1.0`/`v0.1.1`, `origin/plan/st309-qa@623f3ba5`.

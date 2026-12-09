@@ -34,4 +34,4 @@
 - **Bất biến phát hành `v0.1.0`/`v0.1.1`**: KHÔNG rewrite/xoá tag `v0.1.0`, tag `v0.1.1` và 2 GitHub Release tương ứng; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **0 tệp `src/` > 1.000 dòng**, **`R8 = 37/40`**, `BLOCK_COUNT = 31`, R7 lưu log đo ngoài repo `/home/ps/vislogs/`, 1 `CARGO_TARGET_DIR` chung, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Giờ DeepSeek (`VD-287`)**: trong giờ cao điểm chỉ chạy nặng 0-LLM; phát triển/refactor mới vào giờ thấp điểm. Không polling tiến trình nền.
-- **Sóng kế tiếp (`VD-509`, dự kiến mở đầu giờ thấp điểm)**: `plan/perf-v5` nhắm các điểm còn chậm hơn Python (`str_transform`, `json_roundtrip`, `sieve`, `sort_records`) — KPI Sóng 112 chưa đạt.
+- **Sóng 114 (`VD-509`, `plan/perf-v5`)**: 3/4 lát `DONE` (`ST-428a` str.replace, `ST-428b` json boc, `ST-428d` sort_by); `ST-428c` sieve giữ `READY` (chỉ fuse inner marking loop, cần kiểm budget/deadline). A/B 4 bài: geomean **4,200→4,030 ms (−4,1%)**; stdout sha không đổi.
