@@ -4,7 +4,8 @@
 //!
 //! `stdlib::call_by_id` vẫn là `match` **vét cạn compile-time** (không `_ =>`) — router chuyển
 //! `StdId` tới đúng miền; mỗi `goi` ở đây có nhánh dự phòng `unreachable!()` (lỗi nội bộ rõ,
-//! không im lặng) để bảo vệ khi router lệch. API std vẫn `167` hàm.
+//! không im lặng) để bảo vệ khi router lệch. Số hàm std hiện hành xem `StdId::COUNT`
+//! / `agent/API-STD.txt` (không ghim số ở comment).
 
 pub(crate) mod base64;
 pub(crate) mod crypto;

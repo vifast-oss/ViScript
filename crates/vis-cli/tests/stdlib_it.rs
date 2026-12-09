@@ -1,11 +1,33 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-296a** — binary gộp miền: `std.*`: str/list/map/số/path thuần và sugar.
-//!
-//! Các tệp ca gốc nằm trong thư mục cùng tên; `#[path]` giữ nguyên nội dung, không copy test.
-//! Tổng số ca/assertion không đổi — chỉ đổi crate test binary.
+//! Test tích hợp `std.*`: mỗi miền một tệp trong `stdlib_it/`, gắn bằng `#[path]`.
+
+use std::sync::atomic::{AtomicU32, Ordering};
+
+/// **Sóng 127 (VD-524)** — thư mục tạm RAII: tự xoá cả khi test panic (trước đây mỗi
+/// tệp tự `remove_dir_all` sau lệnh, panic giữa chừng để lại rác trên `/tmp` tmpfs).
+pub(crate) struct TamDir(pub std::path::PathBuf);
+
+impl TamDir {
+    pub(crate) fn moi(tag: &str) -> Self {
+        static DEM: AtomicU32 = AtomicU32::new(0);
+        let n = DEM.fetch_add(1, Ordering::Relaxed);
+        let p = std::env::temp_dir().join(format!("{tag}-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&p);
+        std::fs::create_dir_all(&p).expect("tạo thư mục tạm");
+        Self(p)
+    }
+}
+
+impl Drop for TamDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 #[path = "stdlib_it/csv.rs"]
 mod csv;
+#[path = "stdlib_it/duration.rs"]
+mod duration;
 #[path = "stdlib_it/env_io.rs"]
 mod env_io;
 #[path = "stdlib_it/math.rs"]

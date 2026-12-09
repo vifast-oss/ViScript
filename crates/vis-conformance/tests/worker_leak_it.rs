@@ -57,6 +57,35 @@ fn dem_thread() -> Option<usize> {
         .map(|it| it.filter_map(Result::ok).count())
 }
 
+fn vm_chay(src: &str, w: usize) -> RunOutput {
+    let (hir, sym, ty) = tien_trinh(src);
+    let _ = ty;
+    let m = vis_bytecode::compile(&hir, &sym, src).expect("compile VM");
+    vis_vm::run_workers_parallel_vm(&m, src, &[], w)
+}
+
+/// Nguồn CPU-only: 4 task `async`, join cuối — dùng cho ca đo rò thread của VM.
+const CPU: &str = r#"async fn nang(n: int) -> int:
+    var s = 0
+    var i = 0
+    while i < n:
+        s = s + i
+        i = i + 1
+    s
+
+fn main():
+    let a = spawn nang(5000)
+    let b = spawn nang(5000)
+    let c = spawn nang(5000)
+    let d = spawn nang(5000)
+    var s = 0
+    s = s + await a
+    s = s + await b
+    s = s + await c
+    s = s + await d
+    print(s)
+"#;
+
 fn dem_fd() -> Option<usize> {
     std::fs::read_dir("/proc/self/fd")
         .ok()
@@ -301,4 +330,21 @@ fn stress_dai_5x10k_cancel_budget_print_cross() {
         "RSS tăng quá 256 MB (nghi rò): {rss0} -> {rss1}"
     );
     assert!(secs < 120.0, "stress quá chậm: {secs:.2}s");
+}
+
+/// **Sóng 127 (VD-524)** — dời từ `worker_api_it/vs3_worker_eval_vm.rs` sang binary
+/// process-isolated này để không đếm thread của 438 test chạy song song trong `lib_api_it`.
+#[test]
+fn vm_khong_tao_them_thread_sau_khi_join() {
+    let _khoa = khoa_do();
+    let before = dem_thread().unwrap_or(0);
+    let _ = vm_chay(CPU, 4);
+    // OS có thể thu hồi thread chậm; chờ tối đa 2 s (không fail oan dưới tải).
+    let mut after = dem_thread().unwrap_or(before);
+    let han = Instant::now() + Duration::from_secs(2);
+    while after > before + 1 && Instant::now() < han {
+        std::thread::sleep(Duration::from_millis(10));
+        after = dem_thread().unwrap_or(before);
+    }
+    assert!(after <= before + 1, "rò thread: {before}->{after}");
 }

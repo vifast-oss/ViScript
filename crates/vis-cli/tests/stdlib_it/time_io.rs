@@ -7,16 +7,9 @@
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicU32, Ordering};
-
-static DEM: AtomicU32 = AtomicU32::new(0);
-
 fn chay(engine: &str) -> (i32, String, String) {
-    let n = DEM.fetch_add(1, Ordering::Relaxed);
-    let d = std::env::temp_dir().join(format!("vis-time-io-{engine}-{}-{n}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir_all(&d).expect("tạo thư mục tạm");
-    let p: PathBuf = d.join("time_io.vis");
+    let d = super::TamDir::moi("vis-time-io");
+    let p: PathBuf = d.0.join("time_io.vis");
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
@@ -65,7 +58,6 @@ fn main():
         .write_all("xin chào".as_bytes())
         .expect("bơm stdin");
     let o = child.wait_with_output().expect("chờ vis");
-    let _ = std::fs::remove_dir_all(&d);
     (
         o.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&o.stdout).to_string(),

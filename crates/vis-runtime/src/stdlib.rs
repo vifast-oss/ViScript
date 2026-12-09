@@ -93,7 +93,7 @@ pub fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span) -> R<
 ///
 /// **ST-316a F5**: `args` nhận **sở hữu** (đã là vậy từ trước) — `std.map.remove`/`merge` dùng
 /// quyền sở hữu đó để sửa map tại chỗ khi không chia sẻ (`Rc::make_mut`), không dựng lại map.
-/// **ST-325a**: thân 167 nhánh chuyển sang `dispatch/{str,list,map,time_json,fsnet,sqlite}.rs`;
+/// **ST-325a**: thân các nhánh `std.*` chuyển sang `dispatch/*.rs`;
 /// router này vẫn **vét cạn compile-time** (không `_ =>`) — thêm `StdId` ⇒ rustc bắt sửa ở đây.
 /// **ST-420a (VD-503)**: mọi hàm chỉ đọc đối số đi `call_by_id_slice` trên lát mượn
 /// (0 `Vec` trung gian); chỉ `map.remove`/`merge` cần quyền sở hữu.
@@ -182,8 +182,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::PathWithFileName
         | StdId::PathWithStem) => path_d::goi(id, args, span),
         StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc
-        | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::JsonEncode
-        | StdId::JsonEncodePretty | StdId::JsonDecode => dispatch::time_json::goi(id, args, span),
+        | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::TimeParseDuration
+        | StdId::TimeFormatDuration | StdId::JsonEncode | StdId::JsonEncodePretty
+        | StdId::JsonDecode => dispatch::time_json::goi(id, args, span),
         StdId::TimeSleepMs => dispatch::time_sleep::goi(host, id, args, span),
         StdId::UrlEncode
         | StdId::UrlDecode
@@ -291,7 +292,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
 /// `sig_of(name)` (hai lần quét chuỗi). Gọi `kiem` với `id.as_str()` — **cùng tên** mà
 /// [`call`] truyền sau `trim_start_matches("std.")` — nên thông điệp lỗi không đổi.
 ///
-/// Hàm này **không** thêm/xoá hàm `std.*`: bảng chữ ký `FUNCS`/[`StdId`] vẫn 167, API-STD
+/// Hàm này **không** thêm/xoá hàm `std.*`: bảng chữ ký `FUNCS`/[`StdId`] và API-STD
 /// không đổi. Chỉ là cổng vào đã resolve cho đường VM.
 pub fn call_std_checked(host: &mut dyn Host, id: StdId, args: Vec<Value>, span: Span) -> R<Value> {
     kiem_by_id(id, &args, span)?;

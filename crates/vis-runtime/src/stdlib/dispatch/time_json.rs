@@ -235,10 +235,119 @@ fn parse_utc(s: &str) -> R<Value> {
     Ok(Value::ok(Value::Int(total as i64)))
 }
 
+/// **Sóng 127 (VD-524)** — parse `"1h30m"`/`"500ms"` thành mili-giây. Chỉ số nguyên
+/// không âm, đơn vị `d/h/m/s/ms` (lowercase), cho phép khoảng trắng giữa số và đơn vị.
+fn parse_duration(s: &str) -> Result<i64, String> {
+    let mut it = s.chars().peekable();
+    let mut total: i128 = 0;
+    let mut co = false;
+    loop {
+        while it.peek().is_some_and(|c| c.is_whitespace()) {
+            it.next();
+        }
+        let Some(&c) = it.peek() else { break };
+        if !c.is_ascii_digit() {
+            return Err(format!("cần chữ số tại `{c}` (chỉ số nguyên không âm)"));
+        }
+        let mut so = String::new();
+        while let Some(&d) = it.peek() {
+            if !d.is_ascii_digit() {
+                break;
+            }
+            so.push(d);
+            it.next();
+        }
+        let n: i128 = so.parse().map_err(|_| format!("số `{so}` quá lớn"))?;
+        while it.peek().is_some_and(|c| c.is_whitespace()) {
+            it.next();
+        }
+        let don_vi = match it.next() {
+            Some('m') => {
+                if it.peek() == Some(&'s') {
+                    it.next();
+                    "ms"
+                } else {
+                    "m"
+                }
+            }
+            Some('s') => "s",
+            Some('h') => "h",
+            Some('d') => "d",
+            Some(x) => return Err(format!("đơn vị `{x}` không hợp lệ (dùng d/h/m/s/ms)")),
+            None => return Err("thiếu đơn vị sau số".to_string()),
+        };
+        let he_so: i128 = match don_vi {
+            "ms" => 1,
+            "s" => 1_000,
+            "m" => 60_000,
+            "h" => 3_600_000,
+            "d" => 86_400_000,
+            _ => unreachable!(),
+        };
+        total = total
+            .checked_add(n * he_so)
+            .ok_or_else(|| "tổng thời lượng tràn".to_string())?;
+        co = true;
+    }
+    if !co {
+        return Err("chuỗi rỗng".to_string());
+    }
+    if total > i64::MAX as i128 {
+        return Err(format!("{total} ms vượt i64"));
+    }
+    Ok(total as i64)
+}
+
+/// Dạng gọn, tất định: `0ms`, `1s500ms`, `1h1m1s1ms`; bỏ đơn vị 0 ở giữa.
+fn format_duration(ms: i64) -> Result<String, String> {
+    if ms < 0 {
+        return Err(format!("thời lượng âm ({ms})"));
+    }
+    let mut x = ms as i128;
+    let mut out = String::new();
+    for (ten, he_so) in [
+        ("d", 86_400_000i128),
+        ("h", 3_600_000),
+        ("m", 60_000),
+        ("s", 1_000),
+        ("ms", 1),
+    ] {
+        if x >= he_so {
+            let n = x / he_so;
+            x %= he_so;
+            out.push_str(&format!("{n}{ten}"));
+        }
+    }
+    if out.is_empty() {
+        out.push_str("0ms");
+    }
+    Ok(out)
+}
+
 pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
         // ----- std.time (đọc đồng hồ trong Rust; **không** qua Host) -----
+        StdId::TimeParseDuration => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            match parse_duration(s) {
+                Ok(ms) => Ok(Value::ok(Value::Int(ms))),
+                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: {e}"),
+                    None,
+                ))),
+            }
+        }
+        StdId::TimeFormatDuration => {
+            let ms = so(name, &args[0], 0, span)?;
+            match format_duration(ms) {
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: {e}"),
+                    None,
+                ))),
+            }
+        }
         StdId::TimeNowMs => {
             let ms = SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -294,5 +403,38 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
         }
         _ => unreachable!("dispatch::time_json::goi chỉ nhận StdId::Time*/Json*"),
+    }
+}
+
+#[cfg(test)]
+mod tests_duration {
+    use super::*;
+
+    #[test]
+    fn parse_va_format_duration() {
+        for (s, ms) in [("0ms", 0), ("500ms", 500), ("1s", 1_000)] {
+            assert_eq!(parse_duration(s), Ok(ms), "{s}");
+        }
+        assert!(
+            parse_duration("1.5s").is_err(),
+            "số thập phân phải bị từ chối"
+        );
+        for (s, ms) in [
+            ("1m30s", 90_000),
+            ("1 h 30 m", 5_400_000),
+            ("1d", 86_400_000),
+            ("1h1m1s1ms", 3_661_001),
+        ] {
+            assert_eq!(parse_duration(s), Ok(ms), "{s}");
+        }
+        assert!(parse_duration("").is_err());
+        assert!(parse_duration("-1s").is_err());
+        assert!(parse_duration("1x").is_err());
+        assert!(parse_duration("1").is_err());
+        assert_eq!(format_duration(0).unwrap(), "0ms");
+        assert_eq!(format_duration(1_500).unwrap(), "1s500ms");
+        assert_eq!(format_duration(90_000).unwrap(), "1m30s");
+        assert_eq!(format_duration(3_661_001).unwrap(), "1h1m1s1ms");
+        assert!(format_duration(-1).is_err());
     }
 }

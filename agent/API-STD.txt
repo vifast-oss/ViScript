@@ -251,10 +251,12 @@ str.trim_matches	(str, str) -> str
 str.trim_start	(str) -> str
 str.trim_start_matches	(str, str) -> str
 str.upper	(str) -> str
+time.format_duration	(int) -> Result[str, Error]
 time.format_utc	(int) -> Result[str, Error]
 time.from_utc	(int, int, int, int, int, int, int) -> Result[int, Error]
 time.monotonic_ms	() -> int
 time.now_ms	() -> int
+time.parse_duration	(str) -> Result[int, Error]
 time.parse_utc	(str) -> Result[int, Error]
 time.sleep_ms	(int) -> Result[(), Error]
 url.build_query	(map[str, str]) -> str

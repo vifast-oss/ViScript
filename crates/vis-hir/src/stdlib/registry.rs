@@ -163,6 +163,8 @@ std_registry! {
     TimeParseUtc => "time.parse_utc": [Ty::Str] -> Ty::ResultIntErr,
     TimeFromUtc => "time.from_utc": [Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int] -> Ty::ResultIntErr,
     TimeSleepMs => "time.sleep_ms": [Ty::Int] -> Ty::ResultUnitStr,
+    TimeParseDuration => "time.parse_duration": [Ty::Str] -> Ty::ResultIntErr,
+    TimeFormatDuration => "time.format_duration": [Ty::Int] -> Ty::ResultStrErr,
     // ----- std.crypto -----
     CryptoSha256 => "crypto.sha256": [Ty::Str] -> Ty::Str,
     CryptoSha256Bytes => "crypto.sha256_bytes": [Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
