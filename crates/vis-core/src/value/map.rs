@@ -339,14 +339,18 @@ impl VisMap {
         }
     }
 
-    /// Biến đổi **value** tại chỗ, giữ nguyên key, thứ tự và chỉ mục (chỉ mục chỉ phụ thuộc key).
-    pub fn map_values(self, mut f: impl FnMut(Value) -> Value) -> Self {
-        let mut m = self;
-        for (_, v) in m.entries.iter_mut() {
+    /// Biến đổi **value** tại chỗ (không di chuyển `VisMap`), giữ key/thứ tự/chỉ mục.
+    pub fn map_values_mut(&mut self, mut f: impl FnMut(Value) -> Value) {
+        for (_, v) in self.entries.iter_mut() {
             let old = std::mem::replace(v, Value::Unit);
             *v = f(old);
         }
-        m
+    }
+
+    /// Biến đổi **value** và trả lại `VisMap` (dùng khi đã sở hữu).
+    pub fn map_values(mut self, f: impl FnMut(Value) -> Value) -> Self {
+        self.map_values_mut(f);
+        self
     }
 
     /// Bọc thành `Value::Map` chia sẻ.

@@ -329,13 +329,13 @@ pub fn boc(v: Value) -> Value {
         Value::Float(f) => Value::enum_val("Json", "Num", vec![Value::Float(f)]),
         Value::Bool(b) => Value::enum_val("Json", "Bool", vec![Value::Bool(b)]),
         Value::Str(s) => Value::enum_val("Json", "Str", vec![Value::Str(s)]),
-        Value::List(xs) => {
-            let mut items = Rc::try_unwrap(xs).unwrap_or_else(|rc| (*rc).clone());
-            for x in &mut items {
+        Value::List(mut xs) => {
+            // **Sóng 115**: `Rc::make_mut` giữ nguyên `Rc` khi unique, chỉ clone khi chia sẻ.
+            for x in Rc::make_mut(&mut xs).iter_mut() {
                 let old = std::mem::replace(x, Value::Unit);
                 *x = boc(old);
             }
-            Value::enum_val("Json", "Arr", vec![Value::list(items)])
+            Value::enum_val("Json", "Arr", vec![Value::List(xs)])
         }
         Value::Set(xs) => {
             let items = Rc::try_unwrap(xs)
@@ -347,15 +347,10 @@ pub fn boc(v: Value) -> Value {
                 vec![Value::list(items.into_iter().map(boc).collect())],
             )
         }
-        Value::Map(kv) => {
-            let m = match Rc::try_unwrap(kv) {
-                Ok(m) => m,
-                Err(rc) => (*rc).clone(),
-            };
-            // **Sóng 114**: biến đổi value tại chỗ, không materialize `Vec` entry rồi
-            // `Value::map` chèn lại/băm lại toàn bộ khoá.
-            let m = m.map_values(boc);
-            Value::enum_val("Json", "Obj", vec![Value::map_tu(m)])
+        Value::Map(mut kv) => {
+            // **Sóng 115**: giữ nguyên `Rc`/chỉ mục khi unique; CoW chỉ khi chia sẻ.
+            Rc::make_mut(&mut kv).map_values_mut(boc);
+            Value::enum_val("Json", "Obj", vec![Value::Map(kv)])
         }
         // `null` (cây cũ dùng `Option.None`) ⇒ biến thể `Null`.
         Value::Enum(e) if e.enum_name == "Option" && e.variant == "None" => {
@@ -470,9 +465,9 @@ pub fn json(v: &Value, pretty: bool, out: &mut String) {
 /// **ngay khi ghi** (không quét đệ quy trước rồi quét lại lần hai), cấp phát `String` một lần với
 /// ước lượng kích thước. Trả lỗi nguyên văn của cửa `std.json.encode` khi gặp số không hữu hạn.
 pub fn json_strict(v: &Value, pretty: bool) -> Result<String, &'static str> {
-    // **Sóng 114**: 512 B đủ cho payload JSON nhỏ phổ biến (object 20×3 trường ≈ 516 B),
-    // tránh 1–2 lần realloc/copy so với 256 B; vẫn chỉ cấp phát một lần.
-    let mut s = String::with_capacity(512);
+    // **Sóng 115**: 1024 B đủ cho payload 20×3 trường (~560 B) và phần lớn object nhỏ,
+    // tránh realloc/copy; vẫn chỉ cấp phát một lần.
+    let mut s = String::with_capacity(1024);
     encode::json_impl(v, pretty, &mut s, true)?;
     Ok(s)
 }
