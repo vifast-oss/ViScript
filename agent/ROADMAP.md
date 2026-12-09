@@ -1,12 +1,74 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-510` — HOÀN TẤT SÓNG 115 `ST-428c` + `ST-429a..d`: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 BÀI GEOMEAN −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`; `790/794` QUEUE `DONE` + 4 `READY` LỊCH SỬ · IDLE SẠCH). Đọc khối này, [`ACTIVE.md`](ACTIVE.md), [`reports/R49-viscript.md`](reports/R49-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510`) trước.**
-> - **Sóng 113 (`ST-425..427` trên `plan/dx-v011`, ghép `--ff-only` `1e3ae317..5b1e15b8`, xoá nhánh theo `VD-288`)**: **`ST-425`** đổi mặc định `vis run`/`vis test` sang **VM (+cache)**, thêm `--interp` (giữ `--vm`), `vis repl` giữ interp, test cache hermetic + vá hồi quy VM variadic `...rest` tại call-site (0 đổi VBC1); **`ST-426`** `vis run -e`, tự định tuyến `vis <tệp.vis>`, shebang dòng 1 + 3 test parity; **`ST-427`** bump `0.1.1` (workspace + 2 lock + VS Code + cache `0.1.1+v011-2026-12-09`), cắt tag annotated **`v0.1.1`**, xuất bản **GitHub Release `v0.1.1` `Latest` 9 asset**, E2E tải thật `ps`/`psvn` PASS, nộp **`R47`** (45 báo cáo / 786 hàng QUEUE).
-> - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: 3/4 lát DONE (`str.replace`, `json` bọc tại chỗ, `sort_by` `KhoaVec`); `ST-428c` sieve chuyển Sóng 115; A/B geomean **−4,1%**, stdout sha không đổi.
-> - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: **`ST-428c`/`ST-429a`** `FastOp::SetListStrideConstBool` cho vòng marking pc53–66, thân vòng tách `#[inline(never)]` — `sieve` **3,94→2,63 ms (−33,9%)**, xoá hồi quy `fib_rec` +11,8%; **`ST-429b`** `bam_so` băm bit `f64` qua `mix64` — `set_ops` **−13,1%**; **`ST-429d`** `Rc::make_mut` + capacity 1024 cho `json`; **`ST-429c`** đối chiếu `str_transform`, chốt **không vá**. 10 bài geomean **−6,2%**, stdout sha 10/10 không đổi; `vis-vm` 18/18, gate `--fast` PASS, `vis-diff 100k lech=0`.
-> - **Cổng**: `gate --fast` PASS `ps` (`GATE_EXIT=0`), `vis-diff 100k lech=0` (95.471 chương trình, 66,3 s), test đích xanh. **Giá trị người dùng**: VM nhanh hơn interp **4–19×**, nay là mặc định.
-> - **Bất biến**: 0 `unsafe`, 0 dep mới, `VBC1 VERSION = 2`, `Value` 32B, `R8 = 37/40`, max `src/` 996 dòng, `API-STD = 176`, `API-CODES = 57`; tag/Release `v0.1.0`/`v0.1.1` giữ nguyên.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-512` — Sóng 116 `plan/perf-v7` đang chạy; lộ trình thực dụng `v0.1.1 → v0.5.0` đã được điều chỉnh theo `VD-511`/`VD-512`).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R49-viscript.md`](reports/R49-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..512`) trước.
+
+## 1. Mốc hiện hành
+
+- **`main`**: `06597413` — Sóng 115 đã ghép `--ff-only`; `790/794` QUEUE `DONE` + 4 `READY` lịch sử; tag/Release `v0.1.0`/`v0.1.1` giữ nguyên.
+- **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
+- **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
+- **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
+- **Sóng 116 (`VD-512`, `plan/perf-v7`)**: 4 task hiệu năng (`set_ops`, `map_lookup`, `json_roundtrip`, string builder/`str_transform`); mỗi task 2 subagent free Beam `#max` + Iceman Free.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` được duyệt ở Sóng 120), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
+
+## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
+
+> **Vì sao lệch số sóng**: lộ trình gốc đặt Sóng 114–116 cho stdlib, nhưng thực tế Sóng 114–115 đã dành cho tối ưu hiệu năng (`VD-509`/`VD-510`) và Sóng 116 tiếp tục `perf-v7`. Nội dung 5 Chặng **không đổi**; các sóng stdlib được dời sang **Sóng 117+**. Mỗi sóng vẫn đi trọn chu trình: `[ST-00]` mở sóng → nhánh `plan/<ten>` → mã + test + docs → 8/8 cổng `ps` + `psvn` → `[ST-00]` chốt `VD`/QUEUE/ACTIVE/ROADMAP/STATE/DECISIONS → `--ff-only` vào `main` → xoá nhánh.
+
+### Chặng 0 — Củng cố VM, CLI DX & `v0.1.1` (Sóng 112–113) — **DONE**
+
+Đã hoàn tất: `Frame`/`FrameExtras`, `eval_vm_func_1_fast`, FastOp mở rộng, benchmark chính thức S112, `vis run -e`/tự định tuyến/shebang, phát hành `v0.1.1`.
+
+### Chặng 1 — Bộ Thư viện “Sống còn” → `v0.2.0` (Sóng 116–119)
+
+| Sóng | Nhánh | Nội dung | Phát hành |
+|---|---|---|---|
+| **116** | `plan/perf-v7` | 4 tối ưu hiệu năng: `set_ops` int fast-path, `map_lookup`, `json` decode, string builder/concat | — |
+| **117** | `plan/std-sys` | `std.env` (`get/has/vars/os/arch/home_dir/temp_dir`), `std.io` (`eprint/eprintln/read_stdin/read_line/is_tty`), `std.proc` (`exit/pid/run/run_with` + `ProcOut`), `time.sleep_ms` | — |
+| **118** | `plan/std-math-rand` | `std.math` (abs/clamp/floor/ceil/round/trunc/sqrt/pow/exp/ln/log/sin/cos/tan/asin/acos/atan2/hypot/is_nan/is_inf/pi/e), `std.rand` (SplitMix64/Xoshiro256** + `getrandom` sẵn có; int/float/bool/bytes/uuid/choice/shuffle/seeded) | — |
+| **119** | `plan/std-http-v2` | `HttpResp`, `http.request`, `post/post_json/put/patch/delete/get_resp`, gzip/chunked, `cap[Net]`, SSRF/redirect an toàn; E2E mock TCP | **`v0.2.0`** |
+
+**Quy tắc Chặng 1**: mọi API chạm OS đi qua trait `Host` (`EnvHost`/`ProcHost`/`IoHost`), thiếu host/WASI trả `VS0604` rõ; `std.proc.exit` trả đúng mã thoát, không in trap giả; `time.sleep_ms` tôn trọng cancel/deadline.
+
+### Chặng 2 — Dữ liệu & Văn bản → `v0.3.0` (Sóng 120–122)
+
+| Sóng | Nhánh | Nội dung | Phát hành |
+|---|---|---|---|
+| **120** | `plan/std-regex` | ADR duyệt `regex-lite` (0 dep bắc cầu, 0 `unsafe`, tuyến tính chống ReDoS) **hoặc** NFA thuần Rust; `is_valid/is_match/find/find_all/captures/replace/replace_all/split`; cache mẫu nhỏ | — |
+| **121** | `plan/std-formats` | `std.csv` (RFC 4180), `std.toml` (decode/encode), `std.base64` (std/url/str), `std.url` (parse/encode/decode/query) | — |
+| **122** | `plan/std-bytes-json` | `std.bytes` (len/slice/concat/from_str/to_str/hex/list/starts_with/ends_with/index_of), helper `std.json` (`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null`) | **`v0.3.0`** |
+
+### Chặng 3 — CLI & Dịch vụ nhẹ → `v0.4.0` (Sóng 123–124)
+
+| Sóng | Nhánh | Nội dung | Phát hành |
+|---|---|---|---|
+| **123** | `plan/std-args-log` | `std.args` (`parse/help`, `--flag/-f/--key=val/--key val/--`, vị trí, lỗi rõ), `std.log` (`debug/info/warn/error/with_fields`, `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json`) | — |
+| **124** | `plan/std-http-serve` | HTTP/1.1 server trên `std.net.listen/accept` + `cap[Net]`: `serve_once`, `serve`, `HttpReq/HttpResp`, giới hạn kết nối + timeout chống Slowloris, xử lý đồng thời qua `StealPool` | **`v0.4.0`** |
+
+### Chặng 4 — Hệ sinh thái Dev & Kho ví dụ → `v0.5.0` (Sóng 125–126)
+
+| Sóng | Nhánh | Nội dung | Phát hành |
+|---|---|---|---|
+| **125** | `plan/dx-watch-bundle-lsp` | `vis watch [check|test|run] <path>` (polling `std::fs::metadata`, debounce), `vis bundle <entry.vis> -o <out.visb>` (đồ thị module, VBC1 module-level), LSP quick-fix `use std.<mod>`/`cap[...]`, hover/completion module mới, goto-def xuyên gói | — |
+| **126** | `plan/examples-v050` | `examples/` chạy thật (CLI args+env, REST client json+http, ETL csv→sqlite, log analyzer regex, microservice http.serve+log), `docs/COOKBOOK.md`, test tự động | **`v0.5.0`** |
+
+## 3. Cổng nghiệm thu bắt buộc mỗi sóng
+
+1. `./vis-dev gate --fast` (`ps`, gồm `doc-examples` + L0).
+2. `cargo clippy --workspace --all-targets -- -D warnings`.
+3. `cargo test --workspace` + `./vis-dev rules` + `./bin/vis-dag-check` + `./bin/vis-vscode-check` + xác nhận `R8 ≤ 40` và 0 tệp `src/` > 1.000 dòng.
+4. `./bin/vis-targets --wasm` (WASI sem 390/390, suite 28/28, conformance 400×2 = 0 hỏng).
+5. `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`, khi chạm compiler/runtime/VM).
+6. `cargo test -p vis-vm --test fuzz_mutate` + `cargo test -p vis-conformance --test worker_leak_it -- stress_dai_5x10k_cancel_budget_print_cross` (khi chạm VM/runtime/GC/async).
+7. Kiểm thử đặc thù sóng (benchmark chính thức `ps` cho sóng perf; E2E thật cho stdlib/CLI; `readme-examples` + `check_report.py --all`).
+8. `psvn` Windows `bin/vis-remote psvn` chạy `./vis-dev gate --fast` @ SHA cuối (`vis-remote-exit=0`, `DIRTY=0`, `/c ≥ 20G`).
+
+## 4. Nhịp báo cáo & tự chủ
+
+- Sau mỗi sóng ghép `main`: in báo cáo ngắn (SHA, hạng mục xong, 8/8 cổng, số đo mới, đĩa `ps`/`psvn`) rồi **chủ động sang sóng kế tiếp**.
+- Chạm cao điểm `VD-287` hoặc cổng đỏ: commit checkpoint trên `plan/*`, không ghép `main`, báo rõ trạng thái; tuyệt đối không polling LLM.
+- Ngoại lệ dependency: **chỉ** `regex-lite` ở Sóng 120 sau ADR; mọi thư viện khác phải thuần Rust/0 dep mới.
 
 > **Lịch sử các sóng** — toàn bộ khối `VD-*` cũ (giữ nguyên văn) ở
 > [`agent/archive/proposals/ROADMAP-lich-su-2026-12-09.md`](archive/proposals/ROADMAP-lich-su-2026-12-09.md); hiện trạng chỉ ở đầu tệp + [`ACTIVE.md`](ACTIVE.md)/[`DECISIONS.md`](DECISIONS.md).

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-510`, 2026-12-09). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-512`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **499** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **501** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -513,3 +513,5 @@
 | VD-508 | Nghiệm thu Sóng 113 (ST-425..427) và phát hành v0.1.1 (tag + Release Latest 9 asset, E2E ps/psvn, R47 45/786) — A0, 2026-12-09 | đã chốt | 6894 |
 | VD-509 | Mở Sóng 114 (`plan/perf-v5`): tối ưu 4 benchmark đa ngôn ngữ | đã chốt | 6904 |
 | VD-510 | Mở Sóng 115 (`plan/perf-v6`): vá `sieve`, băm số, `json`; nghiệm thu | đã chốt | 6923 |
+| VD-511 | Cơ chế subagent cặp đôi Beam `#max` + Iceman Free | đã chốt | 6951 |
+| VD-512 | Mở Sóng 116 (`plan/perf-v7`) & điều chỉnh lộ trình thực dụng `v0.1.1 → v0.5.0` | đã chốt | 6966 |

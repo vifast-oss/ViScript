@@ -6947,3 +6947,39 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `main`, xoá `plan/perf-v6` theo `VD-288`. Không đổi `VBC1 VERSION = 2`, `size_of::<Value>() == 32`,
   0 `unsafe`, 0 dep Cargo mới, `R8 = 37/40`, mọi `src/` ≤ 1.000 dòng.
 - **Bất biến**: giữ nguyên tag/Release `v0.1.0`/`v0.1.1`, `origin/plan/st309-qa@623f3ba5`.
+
+### VD-511 — Cơ chế subagent cặp đôi Beam `#max` + Iceman Free *(A0, 2026-12-09)*
+
+- **Bối cảnh**: các Sóng 114–115 dùng 2 subagent free/task (Beam Contributor `#max` thiết kế, Iceman
+  Contributor Free đối chiếu độc lập) và đã bắt được nhiều giả định sai (`char` split chậm hơn `&str`,
+  `trim` no-alloc bất khả thi, `str::replace` không realloc). Chủ dự án yêu cầu chuẩn hoá thành luật.
+- **Quyết định**: bổ sung `AGENTS.md` §7 — mỗi task hiệu năng/kiến trúc dùng **2 subagent khác loại**:
+  - `opencode-go/beam-contributor#max`: blueprint + đo/profile + `file:line` + fallback + ước tính %;
+  - `opencode-go/iceman-contributor-free`: đo lại độc lập, bác bỏ giả định sai, kiểm biên/ngữ nghĩa,
+    ước tính trung thực (kể cả `<5%`).
+- **Quy trình**: launch song song `2N` subagent; chỉ đọc, không sửa repo; phiên chính tổng hợp, tự đo A/B
+  khi mâu thuẫn, implement tuần tự; kết luận cuối phải có A/B + test/cổng + `R<n>`.
+- **Chi phí**: hai model **free 0đ**; chủ dự án chốt **không cần điều độ subagent theo khung giờ cao/thấp
+  điểm** DeepSeek. Phiên chính vẫn ưu tiên low-peak cho refactor lớn.
+- **Bất biến**: subagent không được tạo dep/`unsafe`/đổi VBC1; mọi thay đổi do phiên chính thực hiện.
+
+### VD-512 — Mở Sóng 116 (`plan/perf-v7`) & điều chỉnh lộ trình thực dụng `v0.1.1 → v0.5.0` *(A0, 2026-12-09)*
+
+- **Bối cảnh**: `main` `06597413` (Sóng 115 xong, 794 hàng QUEUE). Chủ dự án uỷ quyền tự chủ 3 vai
+  (`VD-279`) triển khai 5 Chặng thực dụng; lộ trình gốc đánh số Sóng 114–116 cho stdlib nhưng thực tế
+  Sóng 114–115 đã dành cho hiệu năng (`VD-509`/`VD-510`).
+- **Điều chỉnh số sóng**: giữ nguyên nội dung 5 Chặng, dời stdlib sang **Sóng 117+**:
+  S116 `perf-v7`; S117 `std-sys` (env/io/proc/sleep_ms); S118 `std-math-rand`; S119 `std-http-v2` +
+  **`v0.2.0`**; S120 `std-regex` (ADR `regex-lite` hoặc NFA thuần); S121 `std-formats`
+  (csv/toml/base64/url); S122 `std-bytes-json` + **`v0.3.0`**; S123 `std-args-log`; S124
+  `std-http-serve` + **`v0.4.0`**; S125 `dx-watch-bundle-lsp`; S126 `examples-v050` + **`v0.5.0`**.
+- **Sóng 116 — 4 task hiệu năng** (`plan/perf-v7`, 2 subagent/task theo `VD-511`):
+  `ST-430a` set_ops int fast-path; `ST-430b` map_lookup (interp + `map.get` khoá chuỗi);
+  `ST-430c` json decode trực tiếp ra `Json`/giảm alloc; `ST-430d` string builder/tái dùng buffer
+  cho `str + str`, thêm bench `str_concat`.
+- **Nguyên tắc roadmap**: mỗi sóng đủ 8/8 cổng `ps`+`psvn` mới ghép `main`; stdlib mới khai registry
+  một nguồn (`STD_REGISTRY`) + dispatch exhaustive + test song ánh + `docs/SPEC.md`/`CHEAT-SHEET`;
+  API chạm OS đi qua trait `Host`, thiếu host/WASI trả `VS0604`; 0 dep mới trừ `regex-lite` đã duyệt.
+- **Bất biến**: `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng,
+  `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain` + R10), tag/Release `v0.1.0`/`v0.1.1`
+  và `origin/plan/st309-qa@623f3ba5` giữ nguyên.

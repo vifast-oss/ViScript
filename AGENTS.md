@@ -83,3 +83,27 @@ Mục tiêu: **tối ưu 50% chi phí token** và giữ thông lượng máy 24/
 3. **Luật R8 chống phình Test Binary (`VD-290`)**:
    - Giữ trần cứng `crates/vis-cli/tests ≤ 15` và tổng số tệp `.rs` cấp 1 trong toàn workspace (`crates/*/tests/`) `≤ 40`.
    - **Mọi ca test tích hợp mới bắt buộc đặt vào thư mục con `tests/<domain>/` + khai `#[path]` trong aggregator cấp 1 đã có**; cấm tạo tệp `.rs` cấp 1 mới trừ khi bắt buộc cách ly process đo tài nguyên (như `worker_leak_it.rs`) kèm lý do rõ ở đầu tệp và được Agent 0 duyệt (hoặc gộp 1 binary cũ tương ứng).
+
+## 7. Cơ chế Subagent Cặp đôi Beam + Iceman (`VD-511`)
+
+Mỗi **task tối ưu hiệu năng / kiến trúc** trong một sóng dùng **2 subagent free khác loại**, chạy song song, chỉ đọc:
+
+| Vai | Model | Nhiệm vụ |
+|---|---|---|
+| **Beam Contributor** | `opencode-go/beam-contributor#max` | Thiết kế blueprint: đọc code, đo/profile, đề xuất patch tối thiểu, chỉ rõ `file:line`, fallback, ước tính % và rủi ro |
+| **Iceman Contributor Free** | `opencode-go/iceman-contributor-free` | Đối chiếu độc lập: đo lại baseline, bác bỏ giả định sai, kiểm ngữ nghĩa/biên, nêu test cần thêm và ước tính trung thực (kể cả `<5%`) |
+
+Quy trình bắt buộc:
+
+1. **Chốt danh sách task** của sóng (2–4 task), ghi `QUEUE` + `VD` mở sóng.
+2. **Launch đồng thời 2 subagent/task** (tổng `2N`), không chờ từng cặp; prompt phải có: repo/nhánh/HEAD, baseline đo được, workload `test/bench/compare/...`, danh sách tệp liên quan, bất biến của repo, yêu cầu **chỉ đọc – không sửa repo**, thư mục tạm `/tmp/opencode/...`, định dạng đầu ra (số liệu + `file:line` + test + ước tính %).
+3. **Tổng hợp cặp**: giữ phương án cả hai cùng ủng hộ; loại phương án bị Iceman bác bỏ bằng đo đạc; nếu Beam/Iceman mâu thuẫn, phiên chính tự đo A/B để quyết.
+4. **Phiên chính implement tuần tự** (không để subagent sửa mã, tránh xung đột), ưu tiên patch nhỏ/an toàn trước; mỗi patch phải có test đích + A/B + stdout sha256.
+5. **Cổng + docs**: `gate --fast`, `VIS_DIFF_N=100000 ./bin/vis-diff`, test đích; cập nhật `VD`/`QUEUE`/`R<n>`; merge `--ff-only` rồi xoá nhánh theo `VD-288`.
+
+Quy ước vận hành:
+
+- **Chi phí**: Beam/Iceman là model **free** (0đ input/output). Chủ dự án chốt 2026-12-09: **không cần điều độ subagent theo khung giờ cao/thấp điểm DeepSeek**; có thể chạy nhiều subagent song song bất cứ lúc nào. Phiên chính vẫn ưu tiên low-peak cho refactor lớn, nhưng được phép chạy liên tục khi có việc.
+- **Không dùng 2 subagent cùng loại** cho một task; nếu một model không khả dụng, báo rõ và dùng model free khác có vai tương đương, không hạ chuẩn đối chiếu.
+- **Task cơ học nhỏ** (sửa import, chạy `fmt`, gom bảng) không cần cặp subagent; dùng trực tiếp phiên chính.
+- **Bằng chứng**: báo cáo subagent chỉ là đầu vào; kết luận cuối phải dựa trên A/B + test/cổng do phiên chính chạy và ghi vào `agent/reports/R<n>-viscript.{md,json}`.
