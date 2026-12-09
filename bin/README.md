@@ -6,7 +6,7 @@
 | `vis` | chạy chương trình `.vis` (shim gọi `crates/vis-cli`) | mọi người |
 | `vis-dev` | cổng phát triển: `check`, `gate --fast`, `core-test`, `nightly`, `doc-examples`, `rules` | người đóng góp |
 | `vis-docs-check` | cổng tài liệu: liên kết tương đối, index archive/DECISIONS, trần `STATE`/`ROADMAP`/`HOST`/`SO-NO` (`--self-test`) | người đóng góp |
-| `vis-release` | build + stage artifact phát hành `vis` (+ `visup`, `channel-stable.json`, `SHA256SUMS`; không kèm `test-child`) | phát hành |
+| `vis-release` | build + stage artifact phát hành `vis` + đóng gói `channel-*.json`/`SHA256SUMS` (không kèm `test-child`); **`visup` build riêng** `cargo build --release -p vis-up --bin visup --features net-sig` | phát hành |
 | `vis-diff` | so sánh kết quả hai lần chạy (differential) | kiểm thử |
 | `vis-bench` | đo `test/bench/*.vis` trên binary release: interp + `--vm`, median/p90 + sha256, `--json` | đo hiệu năng |
 | `vis-bench-compare` | so sánh `test/bench/compare/*` giữa ViScript (interp/VM/VM-cached), Python 3 và Rust (`--json`/`--markdown`, `--self-test`) | đo hiệu năng so sánh |
