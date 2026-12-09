@@ -280,6 +280,8 @@ time.now_ms	() -> int
 time.parse_duration	(str) -> Result[int, Error]
 time.parse_utc	(str) -> Result[int, Error]
 time.sleep_ms	(int) -> Result[(), Error]
+toml.decode	(str) -> Result[Json, Error]
+toml.encode	(Json) -> Result[str, Error]
 url.build_query	(map[str, str]) -> str
 url.decode	(str) -> Result[str, Error]
 url.encode	(str) -> str

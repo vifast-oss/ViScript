@@ -20,6 +20,7 @@ pub mod host;
 pub mod json;
 pub mod reactor;
 pub mod run;
+pub mod toml;
 pub mod trap;
 pub mod value;
 

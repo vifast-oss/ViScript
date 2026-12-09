@@ -50,6 +50,8 @@ mod sort_by_str;
 mod stdlib;
 #[path = "stdlib_it/time_io.rs"]
 mod time_io;
+#[path = "stdlib_it/toml.rs"]
+mod toml;
 #[path = "stdlib_it/url.rs"]
 mod url;
 #[path = "stdlib_it/url2.rs"]

@@ -1,0 +1,636 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Parser TOML subset — tách khỏi `mod.rs` để giữ R1.
+
+use std::collections::{BTreeMap, HashSet};
+
+use super::Node;
+
+/// Dấu phân cách khoá chuẩn hoá — không xuất hiện trong key thực dụng; tránh nhập nhằng
+/// với `.` nằm trong key chuỗi (`"a.b" = 1`).
+const SEP: char = '\u{1}';
+
+#[derive(Default)]
+struct Ctx {
+    /// Khoá chuẩn của mọi tiêu đề `[bảng]` đã gặp — trùng ⇒ lỗi (TOML 1.0).
+    headers: HashSet<String>,
+    /// Tiền tố bảng inline (và mảng chứa bảng inline) — **cấm** mở rộng bằng tiêu đề.
+    sealed: HashSet<String>,
+}
+
+pub(super) fn parse(src: &str) -> Result<Node, String> {
+    let mut p = Parser {
+        s: src.as_bytes(),
+        i: 0,
+    };
+    let mut root = BTreeMap::new();
+    let mut ctx = Ctx::default();
+    let mut current: Vec<String> = Vec::new();
+    loop {
+        p.skip_ws_nl_comments();
+        if p.eof() {
+            break;
+        }
+        if p.peek() == b'[' {
+            let array = p.starts_with(b"[[");
+            p.i += if array { 2 } else { 1 };
+            let path = p.parse_key_path()?;
+            p.skip_ws();
+            if array {
+                p.expect(b']')?;
+                p.expect(b']')?;
+                insert_array_table(&mut root, &path, &ctx.sealed)?;
+            } else {
+                p.expect(b']')?;
+                let key = check_header(&root, &path, &ctx)?;
+                let _ = table_mut(&mut root, &path)?;
+                ctx.headers.insert(key);
+            }
+            p.skip_ws();
+            if !p.eof() && p.peek() != b'\n' && p.peek() != b'\r' && p.peek() != b'#' {
+                return Err(p.err("ký tự thừa sau tiêu đề bảng"));
+            }
+            current = path;
+        } else {
+            let key = p.parse_key_path()?;
+            p.skip_ws();
+            p.expect(b'=')?;
+            p.skip_ws();
+            let val = p.parse_value()?;
+            let mut full = current.clone();
+            full.extend(key);
+            insert_value(&mut root, &full, val, &mut ctx.sealed)?;
+            p.skip_ws();
+            if !p.eof() && p.peek() != b'\n' && p.peek() != b'\r' && p.peek() != b'#' {
+                return Err(p.err("ký tự thừa sau giá trị"));
+            }
+        }
+    }
+    Ok(Node::Table(root))
+}
+
+/// Dựng khoá chuẩn (có chỉ số phần tử mảng bảng) cho đường dẫn; đồng thời trả về
+/// loại nút cuối nếu đã tồn tại.
+fn canon_key<'a>(root: &'a BTreeMap<String, Node>, path: &[String]) -> (String, Option<&'a Node>) {
+    let mut cur: Option<&BTreeMap<String, Node>> = Some(root);
+    let mut key = String::new();
+    let mut last_node: Option<&Node> = None;
+    for seg in path {
+        if !key.is_empty() {
+            key.push(SEP);
+        }
+        match cur {
+            Some(t) => match t.get(seg) {
+                Some(Node::Arr(xs)) => {
+                    let idx = xs.len().saturating_sub(1);
+                    key.push_str(&format!("{seg}[{idx}]"));
+                    last_node = xs.last();
+                    cur = match xs.last() {
+                        Some(Node::Table(next)) => Some(next),
+                        _ => None,
+                    };
+                }
+                Some(node) => {
+                    key.push_str(seg);
+                    last_node = Some(node);
+                    cur = match node {
+                        Node::Table(next) => Some(next),
+                        _ => None,
+                    };
+                }
+                None => {
+                    key.push_str(seg);
+                    last_node = None;
+                    cur = None;
+                }
+            },
+            None => {
+                key.push_str(seg);
+                last_node = None;
+            }
+        }
+    }
+    (key, last_node)
+}
+
+/// `true` nếu bất kỳ tiền tố chuẩn nào của `key` nằm trong `sealed`.
+fn blocked_by_sealed(key: &str, sealed: &HashSet<String>) -> bool {
+    let mut acc = String::new();
+    for part in key.split(SEP) {
+        if !acc.is_empty() {
+            acc.push(SEP);
+        }
+        acc.push_str(part);
+        if sealed.contains(&acc) {
+            return true;
+        }
+    }
+    false
+}
+
+fn check_header(
+    root: &BTreeMap<String, Node>,
+    path: &[String],
+    ctx: &Ctx,
+) -> Result<String, String> {
+    let (key, _) = canon_key(root, path);
+    if blocked_by_sealed(&key, &ctx.sealed) {
+        return Err(format!(
+            "bảng `{}` là inline table nên không thể mở rộng",
+            path.join(".")
+        ));
+    }
+    if ctx.headers.contains(&key) {
+        return Err(format!("bảng `{}` được định nghĩa hai lần", path.join(".")));
+    }
+    // Nút cuối **thô** (chưa đi vào phần tử mảng): `[a]` sau `[[a]]` là sai.
+    let mut cur = Some(root);
+    let mut raw_last: Option<&Node> = None;
+    for (i, seg) in path.iter().enumerate() {
+        let Some(t) = cur else {
+            raw_last = None;
+            break;
+        };
+        let found = t.get(seg);
+        if i + 1 == path.len() {
+            raw_last = found;
+            break;
+        }
+        cur = match found {
+            Some(Node::Table(next)) => Some(next),
+            Some(Node::Arr(xs)) => match xs.last() {
+                Some(Node::Table(next)) => Some(next),
+                _ => None,
+            },
+            _ => None,
+        };
+    }
+    if matches!(raw_last, Some(Node::Arr(_))) {
+        return Err(format!(
+            "`{}` là mảng bảng, không thể mở bằng tiêu đề `[..]`",
+            path.join(".")
+        ));
+    }
+    Ok(key)
+}
+
+fn insert_value(
+    root: &mut BTreeMap<String, Node>,
+    full: &[String],
+    val: Node,
+    sealed: &mut HashSet<String>,
+) -> Result<(), String> {
+    let (last, parents) = full.split_last().ok_or("khoá rỗng")?;
+    let key = {
+        let (k, _) = canon_key(root, full);
+        k
+    };
+    if blocked_by_sealed(&key, sealed) {
+        return Err(format!(
+            "không thể ghi vào bảng inline `{}`",
+            full.join(".")
+        ));
+    }
+    let table = table_mut(root, parents)?;
+    if table.contains_key(last) {
+        return Err(format!("khoá trùng `{last}`"));
+    }
+    if matches!(val, Node::Table(_) | Node::Arr(_)) {
+        sealed.insert(key);
+    }
+    table.insert(last.clone(), val);
+    Ok(())
+}
+
+fn table_mut<'a>(
+    root: &'a mut BTreeMap<String, Node>,
+    path: &[String],
+) -> Result<&'a mut BTreeMap<String, Node>, String> {
+    let mut cur = root;
+    for seg in path {
+        if !cur.contains_key(seg) {
+            cur.insert(seg.clone(), Node::Table(BTreeMap::new()));
+        }
+        match cur.get_mut(seg).expect("vừa chèn") {
+            Node::Table(t) => cur = t,
+            Node::Arr(xs) => match xs.last_mut() {
+                Some(Node::Table(t)) => cur = t,
+                _ => return Err(format!("`{seg}` không phải bảng")),
+            },
+            _ => return Err(format!("`{seg}` đã là giá trị, không phải bảng")),
+        }
+    }
+    Ok(cur)
+}
+
+fn insert_array_table(
+    root: &mut BTreeMap<String, Node>,
+    path: &[String],
+    sealed: &HashSet<String>,
+) -> Result<(), String> {
+    let (key, _) = canon_key(root, path);
+    if blocked_by_sealed(&key, sealed) {
+        return Err(format!(
+            "`{}` là bảng inline, không thể thành mảng bảng",
+            path.join(".")
+        ));
+    }
+    let (last, parents) = path.split_last().ok_or("tên bảng rỗng")?;
+    let raw = path.join("\u{1}");
+    if blocked_by_sealed(&raw, sealed) {
+        return Err(format!(
+            "`{}` là bảng inline, không thể thành mảng bảng",
+            path.join(".")
+        ));
+    }
+    let table = table_mut(root, parents)?;
+    match table.get_mut(last) {
+        None => {
+            table.insert(last.clone(), Node::Arr(vec![Node::Table(BTreeMap::new())]));
+        }
+        Some(Node::Arr(xs)) => {
+            if xs.iter().any(|x| !matches!(x, Node::Table(_))) {
+                return Err(format!("`{last}` là mảng không phải bảng"));
+            }
+            xs.push(Node::Table(BTreeMap::new()));
+        }
+        Some(_) => {
+            return Err(format!(
+                "`{last}` đã được định nghĩa, không thể thành mảng bảng"
+            ))
+        }
+    }
+    Ok(())
+}
+
+struct Parser<'a> {
+    s: &'a [u8],
+    i: usize,
+}
+
+impl<'a> Parser<'a> {
+    fn eof(&self) -> bool {
+        self.i >= self.s.len()
+    }
+    fn peek(&self) -> u8 {
+        self.s.get(self.i).copied().unwrap_or(0)
+    }
+    fn starts_with(&self, p: &[u8]) -> bool {
+        self.s[self.i..].starts_with(p)
+    }
+    fn err(&self, msg: &str) -> String {
+        format!("TOML không hợp lệ ở byte {}: {msg}", self.i)
+    }
+    fn expect(&mut self, b: u8) -> Result<(), String> {
+        if self.peek() == b {
+            self.i += 1;
+            Ok(())
+        } else {
+            Err(self.err(&format!("cần `{}`", b as char)))
+        }
+    }
+    fn skip_ws(&mut self) {
+        while matches!(self.peek(), b' ' | b'\t') {
+            self.i += 1;
+        }
+    }
+    fn skip_comment(&mut self) {
+        if self.peek() == b'#' {
+            while !self.eof() && self.peek() != b'\n' {
+                self.i += 1;
+            }
+        }
+    }
+    fn skip_ws_nl_comments(&mut self) {
+        loop {
+            self.skip_ws();
+            match self.peek() {
+                b'\n' | b'\r' => self.i += 1,
+                b'#' => self.skip_comment(),
+                _ => break,
+            }
+        }
+    }
+    fn parse_key_path(&mut self) -> Result<Vec<String>, String> {
+        let mut out = vec![self.parse_key()?];
+        loop {
+            self.skip_ws();
+            if self.peek() != b'.' {
+                break;
+            }
+            self.i += 1;
+            self.skip_ws();
+            out.push(self.parse_key()?);
+        }
+        Ok(out)
+    }
+    fn parse_key(&mut self) -> Result<String, String> {
+        self.skip_ws();
+        match self.peek() {
+            b'"' => {
+                self.i += 1;
+                self.parse_basic_body(false)
+            }
+            b'\'' => {
+                self.i += 1;
+                self.parse_literal_body(false)
+            }
+            _ => {
+                let start = self.i;
+                while matches!(self.peek(), b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'_' | b'-') {
+                    self.i += 1;
+                }
+                if self.i == start {
+                    return Err(self.err("cần key"));
+                }
+                String::from_utf8(self.s[start..self.i].to_vec())
+                    .map_err(|_| self.err("key không UTF-8"))
+            }
+        }
+    }
+    fn parse_value(&mut self) -> Result<Node, String> {
+        self.skip_ws_nl_comments();
+        match self.peek() {
+            b'"' => {
+                if self.starts_with(b"\"\"\"") {
+                    self.i += 3;
+                    self.parse_basic_body(true).map(Node::Str)
+                } else {
+                    self.i += 1;
+                    self.parse_basic_body(false).map(Node::Str)
+                }
+            }
+            b'\'' => {
+                if self.starts_with(b"'''") {
+                    self.i += 3;
+                    self.parse_literal_body(true).map(Node::Str)
+                } else {
+                    self.i += 1;
+                    self.parse_literal_body(false).map(Node::Str)
+                }
+            }
+            b'[' => self.parse_array(),
+            b'{' => self.parse_inline_table(),
+            b't' => {
+                self.word("true")?;
+                Ok(Node::Bool(true))
+            }
+            b'f' => {
+                self.word("false")?;
+                Ok(Node::Bool(false))
+            }
+            _ => self.parse_number(),
+        }
+    }
+    fn word(&mut self, w: &str) -> Result<(), String> {
+        if self.starts_with(w.as_bytes()) {
+            self.i += w.len();
+            Ok(())
+        } else {
+            Err(self.err("từ khoá không hợp lệ"))
+        }
+    }
+    fn parse_array(&mut self) -> Result<Node, String> {
+        self.expect(b'[')?;
+        let mut out = Vec::new();
+        loop {
+            self.skip_ws_nl_comments();
+            if self.peek() == b']' {
+                self.i += 1;
+                break;
+            }
+            out.push(self.parse_value()?);
+            self.skip_ws_nl_comments();
+            match self.peek() {
+                b',' => {
+                    self.i += 1;
+                }
+                b']' => {
+                    self.i += 1;
+                    break;
+                }
+                _ => return Err(self.err("cần `,` hoặc `]` trong array")),
+            }
+        }
+        Ok(Node::Arr(out))
+    }
+    fn parse_inline_table(&mut self) -> Result<Node, String> {
+        self.expect(b'{')?;
+        let mut map = BTreeMap::new();
+        loop {
+            self.skip_ws_nl_comments();
+            if self.peek() == b'}' {
+                self.i += 1;
+                break;
+            }
+            let key = self.parse_key_path()?;
+            self.skip_ws();
+            self.expect(b'=')?;
+            self.skip_ws();
+            let val = self.parse_value()?;
+            insert_inline(&mut map, &key, val)?;
+            self.skip_ws_nl_comments();
+            match self.peek() {
+                b',' => {
+                    self.i += 1;
+                }
+                b'}' => {
+                    self.i += 1;
+                    break;
+                }
+                _ => return Err(self.err("cần `,` hoặc `}` trong inline table")),
+            }
+        }
+        Ok(Node::Table(map))
+    }
+    fn parse_number(&mut self) -> Result<Node, String> {
+        let start = self.i;
+        while !self.eof()
+            && !matches!(
+                self.peek(),
+                b' ' | b'\t' | b'\r' | b'\n' | b',' | b']' | b'}' | b'#'
+            )
+        {
+            self.i += 1;
+        }
+        let raw =
+            std::str::from_utf8(&self.s[start..self.i]).map_err(|_| self.err("số không UTF-8"))?;
+        let t = raw.replace('_', "");
+        if t.is_empty() {
+            return Err(self.err("cần giá trị"));
+        }
+        let neg = t.starts_with('-');
+        let body = t.trim_start_matches(['+', '-']);
+        if body.eq_ignore_ascii_case("inf") || body.eq_ignore_ascii_case("nan") {
+            let f = if body.eq_ignore_ascii_case("inf") {
+                f64::INFINITY
+            } else {
+                f64::NAN
+            };
+            return Ok(Node::Float(if neg { -f } else { f }));
+        }
+        if body.contains(':') || (body.contains('-') && !body.contains(['e', 'E'])) {
+            return Err(self.err("date/time chưa hỗ trợ"));
+        }
+        if let Some(rest) = body.strip_prefix("0x") {
+            return i64::from_str_radix(rest, 16)
+                .map(|n| Node::Int(if neg { -n } else { n }))
+                .map_err(|_| self.err("số hex không hợp lệ"));
+        }
+        if let Some(rest) = body.strip_prefix("0o") {
+            return i64::from_str_radix(rest, 8)
+                .map(|n| Node::Int(if neg { -n } else { n }))
+                .map_err(|_| self.err("số octal không hợp lệ"));
+        }
+        if let Some(rest) = body.strip_prefix("0b") {
+            return i64::from_str_radix(rest, 2)
+                .map(|n| Node::Int(if neg { -n } else { n }))
+                .map_err(|_| self.err("số nhị phân không hợp lệ"));
+        }
+        let is_float = body.contains('.') || body.contains(['e', 'E']);
+        if !is_float
+            && body.len() > 1
+            && body.starts_with('0')
+            && body.bytes().all(|b| b.is_ascii_digit())
+        {
+            return Err(self.err("số nguyên không được có 0 đứng đầu"));
+        }
+        if is_float {
+            t.parse::<f64>()
+                .map(Node::Float)
+                .map_err(|_| self.err("số thực không hợp lệ"))
+        } else {
+            t.parse::<i64>()
+                .map(Node::Int)
+                .map_err(|_| self.err("số nguyên không hợp lệ"))
+        }
+    }
+    fn parse_basic_body(&mut self, multi: bool) -> Result<String, String> {
+        let mut out = Vec::new();
+        if multi && matches!(self.peek(), b'\n' | b'\r') {
+            if self.peek() == b'\r' {
+                self.i += 1;
+            }
+            if self.peek() == b'\n' {
+                self.i += 1;
+            }
+        }
+        loop {
+            if self.eof() {
+                return Err(self.err("chuỗi chưa đóng"));
+            }
+            if multi && self.starts_with(b"\"\"\"") {
+                self.i += 3;
+                break;
+            }
+            if !multi && self.peek() == b'"' {
+                self.i += 1;
+                break;
+            }
+            let b = self.peek();
+            if b == b'\\' {
+                self.i += 1;
+                self.escape(&mut out, multi)?;
+            } else {
+                if !multi && (b == b'\n' || b == b'\r') {
+                    return Err(self.err("chuỗi một dòng chứa newline"));
+                }
+                out.push(b);
+                self.i += 1;
+            }
+        }
+        String::from_utf8(out).map_err(|_| self.err("chuỗi không UTF-8"))
+    }
+    fn parse_literal_body(&mut self, multi: bool) -> Result<String, String> {
+        let mut out = Vec::new();
+        if multi && matches!(self.peek(), b'\n' | b'\r') {
+            if self.peek() == b'\r' {
+                self.i += 1;
+            }
+            if self.peek() == b'\n' {
+                self.i += 1;
+            }
+        }
+        loop {
+            if self.eof() {
+                return Err(self.err("chuỗi literal chưa đóng"));
+            }
+            if multi && self.starts_with(b"'''") {
+                self.i += 3;
+                break;
+            }
+            if !multi && self.peek() == b'\'' {
+                self.i += 1;
+                break;
+            }
+            let b = self.peek();
+            if !multi && (b == b'\n' || b == b'\r') {
+                return Err(self.err("chuỗi literal một dòng chứa newline"));
+            }
+            out.push(b);
+            self.i += 1;
+        }
+        String::from_utf8(out).map_err(|_| self.err("chuỗi literal không UTF-8"))
+    }
+    fn escape(&mut self, out: &mut Vec<u8>, multi: bool) -> Result<(), String> {
+        let b = self.peek();
+        self.i += 1;
+        match b {
+            b'b' => out.push(0x08),
+            b't' => out.push(b'\t'),
+            b'n' => out.push(b'\n'),
+            b'f' => out.push(0x0c),
+            b'r' => out.push(b'\r'),
+            b'"' => out.push(b'"'),
+            b'\\' => out.push(b'\\'),
+            b'/' => out.push(b'/'),
+            b'u' | b'U' => {
+                let n = if b == b'u' { 4 } else { 8 };
+                if self.i + n > self.s.len() {
+                    return Err(self.err("escape unicode cụt"));
+                }
+                let hex = std::str::from_utf8(&self.s[self.i..self.i + n])
+                    .map_err(|_| self.err("escape unicode không UTF-8"))?;
+                let cp = u32::from_str_radix(hex, 16)
+                    .map_err(|_| self.err("escape unicode không hợp lệ"))?;
+                let ch =
+                    char::from_u32(cp).ok_or_else(|| self.err("escape unicode ngoài scalar"))?;
+                let mut buf = [0u8; 4];
+                out.extend_from_slice(ch.encode_utf8(&mut buf).as_bytes());
+                self.i += n;
+            }
+            b'\n' | b'\r' if multi => {
+                if b == b'\r' && self.peek() == b'\n' {
+                    self.i += 1;
+                }
+                while matches!(self.peek(), b' ' | b'\t' | b'\r' | b'\n') {
+                    self.i += 1;
+                }
+            }
+            _ => return Err(self.err("escape không hợp lệ")),
+        }
+        Ok(())
+    }
+}
+
+fn insert_inline(
+    map: &mut BTreeMap<String, Node>,
+    path: &[String],
+    val: Node,
+) -> Result<(), String> {
+    let (last, parents) = path.split_last().ok_or("khoá inline rỗng")?;
+    let mut cur = map;
+    for seg in parents {
+        if !cur.contains_key(seg) {
+            cur.insert(seg.clone(), Node::Table(BTreeMap::new()));
+        }
+        match cur.get_mut(seg).expect("vừa chèn") {
+            Node::Table(t) => cur = t,
+            _ => return Err(format!("`{seg}` không phải bảng")),
+        }
+    }
+    if cur.contains_key(last) {
+        return Err(format!("khoá trùng `{last}`"));
+    }
+    cur.insert(last.clone(), val);
+    Ok(())
+}
