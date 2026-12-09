@@ -87,6 +87,12 @@ VSIX chứa `extension/package.json` version `0.2.0` + grammar/extension.
    offline, dùng thư mục chỉ chứa `visup` đúng nền (hoặc tải asset cụ thể); đã ghi
    vào nợ cải thiện installer.
 
+4. **`CARGO_TARGET_DIR` dùng chung giữa worktree và main**: test binary debug nhúng
+   `CARGO_MANIFEST_DIR` của worktree cũ (`/tmp/opencode/wt-v020`); sau khi xoá worktree,
+   `gate --fast` trên `main` đỏ 38 ca `vis-syntax` vì không đọc được fixture. Khắc phục:
+   xoá `target/debug` (13 GB) và rebuild từ `main`; **quy tắc**: không dùng chung target
+   giữa worktree/main, hoặc `cargo clean --profile dev` trước nghiệm thu cuối trên `main`.
+
 ## Việc tiếp theo
 - Sóng 131: Chặng 2 — `std.bytes` + helper `std.json` (hướng `v0.3.0`).
 - Nợ: `std.proc` kill process-group; `install.sh --from-dir` chọn theo target;
