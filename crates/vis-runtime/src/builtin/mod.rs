@@ -73,7 +73,7 @@ pub(crate) fn sap_xep_theo_khoa(
     // ST-56: kiểu khoá **đã gặp** ở `ChiIntHoacStr` — trộn `int`/`str` ⇒ lỗi (không so được).
     let mut loai_da_gap: Option<&'static str> = None;
     for x in xs.iter().cloned() {
-        let k = host.call(f, vec![x.clone()], span)?;
+        let k = host.call_1(f, x.clone(), span)?;
         match kieu {
             KieuKhoa::ChiIntHoacStr => {
                 let loai = match &k {

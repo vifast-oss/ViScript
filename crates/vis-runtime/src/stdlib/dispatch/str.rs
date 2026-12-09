@@ -64,10 +64,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         StdId::StrJoin => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let sep = chuoi(name, &args[1], 1, span)?;
-            let mut phan: Vec<String> = Vec::with_capacity(xs.len());
+            let mut total = sep.len().saturating_mul(xs.len().saturating_sub(1));
             for (i, v) in xs.iter().enumerate() {
                 match v {
-                    Value::Str(s) => phan.push(s.clone()),
+                    Value::Str(s) => total = total.saturating_add(s.len()),
                     other => {
                         return Err(loi(
                             format!("`{name}`: phần tử {} cần `str`, được `{}`", i, other.show()),
@@ -76,7 +76,16 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                     }
                 }
             }
-            Ok(Value::Str(phan.join(sep)))
+            let mut out = String::with_capacity(total);
+            for (i, v) in xs.iter().enumerate() {
+                if i > 0 {
+                    out.push_str(sep);
+                }
+                if let Value::Str(s) = v {
+                    out.push_str(s);
+                }
+            }
+            Ok(Value::Str(out))
         }
         StdId::StrTrim
         | StdId::StrTrimStart

@@ -441,6 +441,7 @@ fn chay_than_vm(
     }
     vm.worker.borrow_mut().task_cancel = Some(ctx.cancel_flag());
     vm.worker.borrow_mut().task_deadline = deadline;
+    vm.cap_nhat_fast_flags();
     let before = vm.globals.clone();
     let args: Vec<Value> = args.iter().map(SendValue::to_value).collect();
     let res: Result<Value, String> = match Host::goi_than(&mut vm, fi, args, span) {

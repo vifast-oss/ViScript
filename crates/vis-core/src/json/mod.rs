@@ -467,10 +467,13 @@ fn dong(pretty: bool, depth: usize, out: &mut String) {
 }
 
 fn json_tai(v: &Value, pretty: bool, depth: usize, out: &mut String) {
+    use std::fmt::Write as _;
     match v {
         Value::Unit => out.push_str("null"),
         Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
-        Value::Int(n) => out.push_str(&n.to_string()),
+        Value::Int(n) => {
+            let _ = write!(out, "{n}");
+        }
         Value::Float(f) => {
             if f.is_finite() {
                 out.push_str(&crate::json::float_json(*f))
@@ -478,7 +481,9 @@ fn json_tai(v: &Value, pretty: bool, depth: usize, out: &mut String) {
                 out.push_str("null")
             }
         }
-        Value::Size(n) | Value::Duration(n) => out.push_str(&n.to_string()),
+        Value::Size(n) | Value::Duration(n) => {
+            let _ = write!(out, "{n}");
+        }
         // `percent` lưu dưới dạng `f64` ⇒ cùng quy ước giữ dấu float (#173).
         Value::Percent(p) => {
             if p.is_finite() {
@@ -488,7 +493,10 @@ fn json_tai(v: &Value, pretty: bool, depth: usize, out: &mut String) {
             }
         }
         Value::Str(s) | Value::Path(s) => viet_chuoi(s, out),
-        Value::Char(c) => viet_chuoi(&c.to_string(), out),
+        Value::Char(c) => {
+            let mut buf = [0u8; 4];
+            viet_chuoi(c.encode_utf8(&mut buf), out);
+        }
         Value::Bytes(b) => viet_chuoi(&String::from_utf8_lossy(b), out),
         Value::List(xs) => {
             out.push('[');
@@ -525,11 +533,10 @@ fn json_tai(v: &Value, pretty: bool, depth: usize, out: &mut String) {
                     out.push(',');
                 }
                 mo(pretty, depth, out);
-                let kk = match k {
-                    Value::Str(s) | Value::Path(s) => s.clone(),
-                    other => other.show(),
-                };
-                viet_chuoi(&kk, out);
+                match k {
+                    Value::Str(s) | Value::Path(s) => viet_chuoi(s, out),
+                    other => viet_chuoi(&other.show(), out),
+                }
                 out.push_str(if pretty { ": " } else { ":" });
                 json_tai(val, pretty, depth + 1, out);
             }
@@ -661,11 +668,10 @@ fn json_tai(v: &Value, pretty: bool, depth: usize, out: &mut String) {
                                 out.push(',');
                             }
                             mo(pretty, depth, out);
-                            let kk = match k {
-                                Value::Str(t) | Value::Path(t) => t.clone(),
-                                other => other.show(),
-                            };
-                            viet_chuoi(&kk, out);
+                            match k {
+                                Value::Str(t) | Value::Path(t) => viet_chuoi(t, out),
+                                other => viet_chuoi(&other.show(), out),
+                            }
                             out.push_str(if pretty { ": " } else { ":" });
                             json_tai(val, pretty, depth + 1, out);
                         }

@@ -43,10 +43,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // ST-53: **cùng lõi** `sap_xep_theo_khoa` với shell `sort_by`; ST-56: khoá nhận **`int`
         // hoặc `str`** (một kiểu trong cả lần gọi) — ca `int` cũ **không đổi**.
         StdId::ListSortBy => {
-            let xs = danh_sach(name, &args[0], 0, span)?.to_vec();
+            let xs = danh_sach(name, &args[0], 0, span)?;
             crate::builtin::sap_xep_theo_khoa(
                 host,
-                &xs,
+                xs,
                 &args[1],
                 false,
                 crate::builtin::KieuKhoa::ChiIntHoacStr,

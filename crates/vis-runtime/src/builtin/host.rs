@@ -15,6 +15,10 @@ pub trait Host {
     fn out(&mut self) -> &mut String;
     /// Gọi một giá trị hàm (closure/builtin) với đối số đã đánh giá.
     fn call(&mut self, f: &Value, args: Vec<Value>, span: Span) -> vis_core::trap::R<Value>;
+    /// **ST-419a (VD-501)**: gọi hàm 1 đối số không cấp phát `Vec` trên đường nóng (`stream`/`sort_by`).
+    fn call_1(&mut self, f: &Value, arg: Value, span: Span) -> vis_core::trap::R<Value> {
+        self.call(f, vec![arg], span)
+    }
     /// Hệ thống tệp (ST-33). Mặc định: `None` ⇒ môi trường không có host ⇒ `VS0604`.
     fn fs(&mut self) -> Option<&mut dyn FsHost> {
         None

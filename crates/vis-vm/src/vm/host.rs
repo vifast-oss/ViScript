@@ -105,6 +105,150 @@ impl<'a> Vm<'a> {
     pub fn set_ngoai(&mut self, n: &'a mut dyn vis_core::host::Ngoai) {
         self.ngoai = Some(n);
     }
+
+    /// **ST-419a (VD-501)**: chuẩn bị `(CapturedEnv, writeback)` cho một lần gọi closure.
+    /// Closure chỉ đọc (`closure_mirrors` rỗng) dùng `CapturedEnv::Shared(Rc::clone(f))` —
+    /// 0 alloc `Vec`, 0 `HashMap` `closure_cells`, vẫn đầy đủ dữ liệu nếu fallback chạy `LoadCaptured`.
+    pub(crate) fn prepare_closure_env(
+        &mut self,
+        f: &Rc<VmFunc>,
+    ) -> (
+        super::CapturedEnv,
+        Option<(super::ClosureCells, super::CapturedMirror)>,
+    ) {
+        let fi = f.idx as usize;
+        let uses_cap = self.func_uses_captured.get(fi).copied().unwrap_or(true);
+        let has_mirror = self.closure_mirrors.get(fi).is_some_and(|v| !v.is_empty());
+        if !uses_cap && !has_mirror {
+            return (super::CapturedEnv::Empty, None);
+        }
+        if !has_mirror {
+            return (
+                if f.captured.is_empty() {
+                    super::CapturedEnv::Empty
+                } else {
+                    super::CapturedEnv::Shared(Rc::clone(f))
+                },
+                None,
+            );
+        }
+        let mirror = self.closure_mirrors.get(fi).cloned().unwrap_or_default();
+        let ptr = Rc::as_ptr(f) as usize;
+        let cells = match self.closure_cells.get(&ptr) {
+            Some(c) => c.clone(),
+            None => {
+                let c = Rc::new(std::cell::RefCell::new(f.captured.clone()));
+                self.closure_cells.insert(ptr, c.clone());
+                c
+            }
+        };
+        let captured = super::CapturedEnv::Owned(cells.borrow().clone());
+        (captured, Some((cells, mirror)))
+    }
+
+    pub(crate) fn goi_ham_bytecode(
+        &mut self,
+        f: &Rc<VmFunc>,
+        args: Vec<Value>,
+        span: Span,
+    ) -> R<Value> {
+        if self.depth + 1 >= super::MAX_FRAMES {
+            return Err(Abort::Trap(Trap::new(
+                RT,
+                format!(
+                    "gọi hàm quá sâu (>{} khung) — đệ quy không có điểm dừng?",
+                    super::MAX_FRAMES
+                ),
+                span,
+            )));
+        }
+        let m = self.m;
+        let fc = m
+            .funcs
+            .get(f.idx as usize)
+            .ok_or_else(|| self.hong(super::VmError::BadIdx(f.idx), span))?;
+        let nlocals = fc.nlocals.max(1) as usize;
+        let (captured, writeback) = self.prepare_closure_env(f);
+        let mut th = match self.reusable_th.pop() {
+            Some(mut t) => {
+                t.reset(f.idx, nlocals, args, captured, writeback);
+                t
+            }
+            None => {
+                let mut locals = Vec::with_capacity(nlocals.max(8));
+                let copy_n = args.len().min(nlocals);
+                locals.extend(args.into_iter().take(copy_n));
+                if nlocals > copy_n {
+                    locals.resize(nlocals, Value::Unit);
+                }
+                let mut t = super::Th::new(m, f.idx, locals, captured);
+                if let Some(fr) = t.frames.first_mut() {
+                    fr.writeback = writeback;
+                }
+                t
+            }
+        };
+        self.depth += 1;
+        let v = th.exec(self);
+        self.depth -= 1;
+        if self.reusable_th.len() < 8 {
+            th.clear_for_reuse();
+            self.reusable_th.push(th);
+        }
+        v
+    }
+
+    /// **ST-419a (VD-501)**: gọi hàm bytecode 1 đối số không cấp phát `Vec` đối số (`stream`/`sort_by`).
+    pub(crate) fn goi_ham_bytecode_1(
+        &mut self,
+        f: &Rc<VmFunc>,
+        arg: Value,
+        span: Span,
+    ) -> R<Value> {
+        if self.depth + 1 >= super::MAX_FRAMES {
+            return Err(Abort::Trap(Trap::new(
+                RT,
+                format!(
+                    "gọi hàm quá sâu (>{} khung) — đệ quy không có điểm dừng?",
+                    super::MAX_FRAMES
+                ),
+                span,
+            )));
+        }
+        let m = self.m;
+        let fc = m
+            .funcs
+            .get(f.idx as usize)
+            .ok_or_else(|| self.hong(super::VmError::BadIdx(f.idx), span))?;
+        let nlocals = fc.nlocals.max(1) as usize;
+        let (captured, writeback) = self.prepare_closure_env(f);
+        let mut th = match self.reusable_th.pop() {
+            Some(mut t) => {
+                t.reset_1(f.idx, nlocals, arg, captured, writeback);
+                t
+            }
+            None => {
+                let mut locals = Vec::with_capacity(nlocals.max(8));
+                locals.push(arg);
+                if nlocals > 1 {
+                    locals.resize(nlocals, Value::Unit);
+                }
+                let mut t = super::Th::new(m, f.idx, locals, captured);
+                if let Some(fr) = t.frames.first_mut() {
+                    fr.writeback = writeback;
+                }
+                t
+            }
+        };
+        self.depth += 1;
+        let v = th.exec(self);
+        self.depth -= 1;
+        if self.reusable_th.len() < 8 {
+            th.clear_for_reuse();
+            self.reusable_th.push(th);
+        }
+        v
+    }
 }
 
 impl Host for Vm<'_> {
@@ -262,6 +406,34 @@ impl Host for Vm<'_> {
                 self.goi_ham_bytecode(v, args, span)
             }
             Value::Builtin(n) => builtin::call(self, n, args, span),
+            other => Err(Abort::Trap(Trap::new(
+                RT,
+                format!("`{}` không phải hàm", other.show()),
+                span,
+            ))),
+        }
+    }
+
+    fn call_1(&mut self, f: &Value, arg: Value, span: Span) -> R<Value> {
+        match f {
+            Value::Vm(v) => {
+                if let Some(fc) = self.m.funcs.get(v.idx as usize) {
+                    let need = fc.nparams as usize;
+                    if need != 1 {
+                        let ten = match fc.name.as_str() {
+                            "" | "<closure>" => "<fn>",
+                            n => n,
+                        };
+                        return Err(Abort::Trap(Trap::new(
+                            RT,
+                            format!("hàm `{ten}` cần {need} đối số, được 1"),
+                            span,
+                        )));
+                    }
+                }
+                self.goi_ham_bytecode_1(v, arg, span)
+            }
+            Value::Builtin(n) => builtin::call(self, n, vec![arg], span),
             other => Err(Abort::Trap(Trap::new(
                 RT,
                 format!("`{}` không phải hàm", other.show()),

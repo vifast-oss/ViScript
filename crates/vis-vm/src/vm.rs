@@ -66,6 +66,9 @@ pub const MAX_STEPS: usize = SAFETY_FUEL;
 
 pub use crate::vm_frame::{VmError, DEADLINE_CODE, SAFETY_FUEL_CODE};
 mod exec;
+pub(crate) mod fast_code;
+mod fast_exec;
+mod fast_ops;
 mod host;
 pub use host::{run_with_fs, run_with_full_hosts_caps, run_with_hosts, run_with_hosts_caps};
 mod vm_helpers;
@@ -73,16 +76,45 @@ pub(crate) mod worker;
 use vm_helpers::lit_kind;
 
 /// **ST-238 (VD-242, ca 8)**: ô chia sẻ của closure và cặp `(ô cục bộ mirror, chỉ số ô bắt)`.
-type ClosureCells = Rc<RefCell<Vec<Value>>>;
-type CapturedMirror = Vec<(u16, usize)>;
+pub(crate) type ClosureCells = Rc<RefCell<Vec<Value>>>;
+pub(crate) type CapturedMirror = Vec<(u16, usize)>;
+
+/// **ST-419a (VD-501)**: môi trường biến bắt cho khung VM.
+/// - `Empty`: hàm thường hoặc closure không dùng biến bắt (0 alloc).
+/// - `Shared(Rc<VmFunc>)`: closure **chỉ đọc** biến bắt (`closure_mirrors` rỗng) ⇒ chỉ `Rc::clone`
+///   1 lần, 0 alloc `Vec`, 0 `HashMap` `closure_cells`, vẫn đọc được đủ `captured` khi fallback.
+/// - `Owned(Vec<Value>)`: closure có ghi ngược biến bắt (`writeback = Some`).
+pub(crate) enum CapturedEnv {
+    Empty,
+    Shared(Rc<VmFunc>),
+    Owned(Vec<Value>),
+}
+
+impl CapturedEnv {
+    #[inline(always)]
+    pub(crate) fn as_slice(&self) -> &[Value] {
+        match self {
+            Self::Empty => &[],
+            Self::Shared(vf) => &vf.captured,
+            Self::Owned(v) => v,
+        }
+    }
+
+    #[inline(always)]
+    pub(crate) fn len(&self) -> usize {
+        self.as_slice().len()
+    }
+}
 
 pub(crate) struct Frame {
     pub(crate) fi: u32,
     pub(crate) pc: usize,
-    pub(crate) locals: Vec<Value>,
-    pub(crate) captured: Vec<Value>,
-    /// Ngăn xếp **của khung gọi** được cất khi gọi hàm (mỗi khung một ngăn xếp riêng).
-    pub(crate) st_cu: Vec<Value>,
+    /// **ST-419a (VD-501)**: đáy ngăn xếp toán hạng của khung này trong `Th::st` (ngăn xếp phẳng).
+    pub(crate) st_base: usize,
+    /// **ST-419a (VD-501)**: vị trí bắt đầu & độ dài ô cục bộ của khung này trong `Th::locals`.
+    pub(crate) local_base: usize,
+    pub(crate) local_len: usize,
+    pub(crate) captured: CapturedEnv,
     /// **ST-238 (VD-242, ca 8)**: nếu khung là một lần gọi closure, chứa ô chia sẻ của closure
     /// và cặp `(ô cục bộ, chỉ số biến bắt)` để ghi ngược giá trị khi khung kết thúc — giúp closure
     /// ghi biến bắt `var` giữ trạng thái **giữa các lần gọi** mà vẫn không đụng biến ngoài.
@@ -90,9 +122,10 @@ pub(crate) struct Frame {
     /// **ST-311a (#195)**: độ sâu `Th::iters` lúc vào khung để `pop_frame` dọn sạch khi `return`/`?`
     /// sớm từ bên trong vòng `for`.
     pub(crate) iter_base: usize,
-    /// **ST-311a (#195)**: ánh xạ `end_pc -> iter_base` trong phạm vi khung này — tra cứu O(1)
-    /// trong `dat_pc`, khử trùng lặp tự nhiên và tự giải phóng khi khung pop.
-    pub(crate) loop_ends: HashMap<usize, usize>,
+    /// **ST-311a (#195) + ST-419a**: ánh xạ `end_pc -> iter_base` lười (`None` khi hàm không mở
+    /// vòng `for` ⇒ 0 alloc & 0 băm SipHash trên mọi lệnh nhảy `while`; bọc `Box` giữ `Frame` nhỏ 8B).
+    #[allow(clippy::box_collection)]
+    pub(crate) loop_ends: Option<Box<HashMap<usize, usize>>>,
 }
 
 /// Máy ảo: giữ module + văn bản nguồn + `stdout` + số bước.
@@ -145,6 +178,11 @@ pub struct Vm<'a> {
     pub(crate) decoded_consts: Vec<Option<Result<Value, String>>>,
     /// **ST-418b (VD-499)**: mirror closure (ô cục bộ -> ô bắt) theo func index, dựng 1 lần.
     pub(crate) closure_mirrors: Vec<Vec<(u16, usize)>>,
+    /// **ST-419a (VD-501)**: hàm có thực sự dùng `LoadCaptured` hay không (tránh clone `captured`
+    /// cho các lambda không dùng biến ngoài như `x => x % 3 == 0` trong `stream_pipeline`).
+    pub(crate) func_uses_captured: Vec<bool>,
+    /// **ST-419a (VD-501)**: pool tái dùng `Th` cho `goi_ham_bytecode` (0 alloc cho callback).
+    pub(crate) reusable_th: Vec<Th<'a>>,
     // ST-276/VD-256 — ngân sách ngữ nghĩa; `None` ⇒ KHÔNG charge (khi `--unlimited-budget`
     // hoặc đường API thấp không kèm bảng phí).
     pub(crate) budget_fee: Option<FeeTable>,
@@ -156,6 +194,14 @@ pub struct Vm<'a> {
     /// **ST-315a (VD-291)** — chỉ mục `hàm → pc → (start, len)` vào [`Self::budget_flat`], dựng
     /// **một lần** lúc `budget_enable`; `budget_charge` tra O(1) thay vì quét toàn bộ entry của hàm.
     pub(crate) budget_idx: Vec<Vec<(u32, u32)>>,
+    /// **ST-419a (VD-501)**: tổng trọng số phí tại `(fi, pc)` cho đường nhanh O(1) không vòng lặp.
+    pub(crate) budget_fast_w: Vec<Vec<u32>>,
+    /// **ST-419a (VD-501)**: `true` khi chạy thường (có budget, không trace/quota/worker).
+    pub(crate) budget_fast_ok: bool,
+    /// **ST-419a (VD-501)**: `true` khi được phép chạy lớp `FastOp` trong RAM.
+    pub(crate) fast_code_ok: bool,
+    /// **ST-419a (VD-501)**: bảng superinstructions dựng sẵn trong RAM theo `(fi, pc)`.
+    pub(crate) fast_code: Vec<Vec<fast_code::FastOp>>,
     /// Vùng phẳng các sự kiện phí; mỗi `(start, len)` trỏ vào đây, giữ nguyên thứ tự gốc trong
     /// từng `pc` (bằng chứng `budget_trace_for_test` không đổi).
     pub(crate) budget_flat: Vec<FeeEntry>,
@@ -176,6 +222,19 @@ pub struct Vm<'a> {
 impl<'a> Vm<'a> {
     /// VM cho một module + văn bản nguồn (để đổi span byte → `dòng:cột`).
     pub fn new(m: &'a Module, text: &'a str) -> Self {
+        let decoded_consts: Vec<Option<Result<Value, String>>> = m
+            .consts
+            .iter()
+            .map(|c| {
+                let kind = lit_kind(c.kind)?;
+                let lit = vis_hir::hir::Lit {
+                    kind,
+                    text: c.text.clone(),
+                };
+                Some(vis_runtime::lit::lit_value(&lit))
+            })
+            .collect();
+        let fast_code = fast_code::compile_fast_code(m, &decoded_consts, &[]);
         Self {
             m,
             text,
@@ -231,20 +290,11 @@ impl<'a> Vm<'a> {
                     }
                 })
                 .collect(),
-            // **ST-418b (VD-499)**: giải mã hằng sẵn; chỉ trap khi `lit()` thực sự được gọi.
-            decoded_consts: m
-                .consts
-                .iter()
-                .map(|c| {
-                    let kind = lit_kind(c.kind)?;
-                    let lit = vis_hir::hir::Lit {
-                        kind,
-                        text: c.text.clone(),
-                    };
-                    Some(vis_runtime::lit::lit_value(&lit))
-                })
-                .collect(),
-            // **ST-418b (VD-499)**: mirror closure theo func index, dựng 1 lần.
+            decoded_consts,
+            // **ST-418b (VD-499) + ST-419a (VD-501)**: mirror closure theo func index, dựng 1 lần.
+            // Chỉ giữ các ô cục bộ thật sự bị ghi (`Assign`/`StoreLocal`) sau prologue — các ô chỉ
+            // đọc ghi ngược lại vào `cells` là no-op tuyệt đối, nhờ đó closure chỉ đọc đi đường
+            // `CapturedEnv::Shared` (0 alloc Vec, 0 HashMap `closure_cells`, 0 writeback).
             closure_mirrors: m
                 .funcs
                 .iter()
@@ -261,17 +311,47 @@ impl<'a> Vm<'a> {
                             break;
                         }
                     }
-                    let mut v: Vec<(u16, usize)> = goc_ghi.into_iter().collect();
+                    if goc_ghi.is_empty() {
+                        return Vec::new();
+                    }
+                    let mut da_ghi: std::collections::HashSet<u16> =
+                        std::collections::HashSet::new();
+                    for ins in &f.code[k..] {
+                        match *ins {
+                            Instr::Assign(s) | Instr::StoreLocal(s) => {
+                                da_ghi.insert(s);
+                            }
+                            _ => {}
+                        }
+                    }
+                    let mut v: Vec<(u16, usize)> = goc_ghi
+                        .into_iter()
+                        .filter(|(slot, _)| da_ghi.contains(slot))
+                        .collect();
                     v.sort_unstable_by_key(|x| x.0);
                     v
                 })
                 .collect(),
+            func_uses_captured: m
+                .funcs
+                .iter()
+                .map(|f| {
+                    f.code
+                        .iter()
+                        .any(|ins| matches!(ins, Instr::LoadCaptured(_)))
+                })
+                .collect(),
+            reusable_th: Vec::new(),
             budget_fee: None,
             budget_remaining: 0,
             budget_trace: Vec::new(),
             budget_hit: false,
             budget_trace_on: false,
             budget_idx: Vec::new(),
+            budget_fast_w: Vec::new(),
+            budget_fast_ok: false,
+            fast_code_ok: true,
+            fast_code,
             budget_flat: Vec::new(),
             budget_used: 0,
             quota_active: false,
@@ -280,6 +360,25 @@ impl<'a> Vm<'a> {
             quota_hit: false,
             quota_yields: 0,
         }
+    }
+
+    /// **ST-419a (VD-501)**: đồng bộ cờ đường nhanh `budget_fast_ok` / `fast_code_ok` mỗi khi
+    /// thay đổi cấu hình budget, trace, quota, frame hoặc worker.
+    pub(crate) fn cap_nhat_fast_flags(&mut self) {
+        let worker_active = {
+            let w = self.worker.borrow();
+            w.task_cancel.is_some() || w.task_deadline.is_some()
+        };
+        let frame_on = self.sched.borrow().frame.enabled;
+        let simple = !self.budget_trace_on && !self.quota_active && !worker_active;
+        self.budget_fast_ok = simple && self.budget_fee.is_some();
+        self.fast_code_ok = simple && !frame_on;
+    }
+
+    /// **ST-419a (VD-501)**: dựng lại bảng `FastOp` với trọng số `budget_fast_w` hiện hành.
+    pub(crate) fn rebuild_fast_code(&mut self) {
+        self.fast_code =
+            fast_code::compile_fast_code(self.m, &self.decoded_consts, &self.budget_fast_w);
     }
 
     /// **ST-311a (#195)**: đặt deadline wall-clock monotonic cho lần chạy VM.
@@ -438,7 +537,7 @@ impl<'a> Vm<'a> {
                 }
             }
         }
-        let mut th = Th::new(self.m, fi, locals, Vec::new());
+        let mut th = Th::new(self.m, fi, locals, CapturedEnv::Empty);
         let v = th.exec(self)?;
         Ok(v)
     }
@@ -562,7 +661,7 @@ impl<'a> Vm<'a> {
 
     /// **VD-267** — như [`Self::ten`] nhưng **mượn** chuỗi trong bảng hằng, không cấp phát
     /// `String`. Dùng cho chỗ chỉ cần đọc tên (vd. `MakeEnum` nội bộ hoá [`Name`]).
-    fn ten_str(&self, i: u32, span: Span) -> R<&str> {
+    fn ten_str(&self, i: u32, span: Span) -> R<&'a str> {
         let c = self
             .m
             .consts
@@ -584,70 +683,13 @@ impl<'a> Vm<'a> {
     }
 }
 
-impl Vm<'_> {
-    fn goi_ham_bytecode(&mut self, f: &Rc<VmFunc>, args: Vec<Value>, span: Span) -> R<Value> {
-        if self.depth + 1 >= MAX_FRAMES {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                format!("gọi hàm quá sâu (>{MAX_FRAMES} khung) — đệ quy không có điểm dừng?"),
-                span,
-            )));
-        }
-        let m = self.m;
-        let fc = m
-            .funcs
-            .get(f.idx as usize)
-            .ok_or_else(|| self.hong(VmError::BadIdx(f.idx), span))?;
-        let nlocals = fc.nlocals.max(1) as usize;
-        // **ST-418b (VD-499)**: dùng mirror dựng sẵn theo func index (1 lần ở Vm::new).
-        let mirror = self
-            .closure_mirrors
-            .get(f.idx as usize)
-            .cloned()
-            .unwrap_or_default();
-        let mut locals = vec![Value::Unit; nlocals];
-        for (i, a) in args.into_iter().enumerate() {
-            if i < locals.len() {
-                locals[i] = a;
-            }
-        }
-        // **ST-418b**: closure không bắt biến và không có mirror => bỏ ô chia sẻ/writeback.
-        let (captured, writeback) = if f.captured.is_empty() && mirror.is_empty() {
-            (Vec::new(), None)
-        } else {
-            let ptr = Rc::as_ptr(f) as usize;
-            let cells = match self.closure_cells.get(&ptr) {
-                Some(c) => c.clone(),
-                None => {
-                    let c = Rc::new(RefCell::new(f.captured.clone()));
-                    self.closure_cells.insert(ptr, c.clone());
-                    c
-                }
-            };
-            let captured = cells.borrow().clone();
-            let wb = if mirror.is_empty() {
-                None
-            } else {
-                Some((cells, mirror))
-            };
-            (captured, wb)
-        };
-        let mut th = Th::new(m, f.idx, locals, captured);
-        if let Some(fr) = th.frames.first_mut() {
-            fr.writeback = writeback;
-        }
-        self.depth += 1;
-        let v = th.exec(self);
-        self.depth -= 1;
-        v
-    }
-}
-
-/// Trạng thái thực thi của **một** lần gọi (khung + ngăn xếp giá trị + iterator).
+/// Trạng thái thực thi của **một** lần gọi (khung + ngăn xếp giá trị phẳng + kho `locals` phẳng).
 pub(crate) struct Th<'m> {
     pub(crate) m: &'m Module,
     pub(crate) frames: Vec<Frame>,
     pub(crate) st: Vec<Value>,
+    /// **ST-419a (VD-501)**: kho biến cục bộ phẳng dùng chung cho mọi khung đang sống.
+    pub(crate) locals: Vec<Value>,
     /// **VD-264**: bộ lặp dùng chung với interp — range duyệt lười (không còn `Vec<Value>`).
     pub(crate) iters: Vec<ForIter>,
     /// **VD-258**: các vòng callback đang mở (chỉ khác rỗng trên đường frame test).
@@ -655,34 +697,130 @@ pub(crate) struct Th<'m> {
 }
 
 impl<'m> Th<'m> {
-    pub(crate) fn new(m: &'m Module, fi: u32, locals: Vec<Value>, captured: Vec<Value>) -> Self {
+    pub(crate) fn new(m: &'m Module, fi: u32, locals: Vec<Value>, captured: CapturedEnv) -> Self {
+        let local_len = locals.len();
         Self {
             m,
             frames: vec![Frame {
                 fi,
                 pc: 0,
-                locals,
+                st_base: 0,
+                local_base: 0,
+                local_len,
                 captured,
-                st_cu: Vec::new(),
                 writeback: None,
                 iter_base: 0,
-                loop_ends: HashMap::new(),
+                loop_ends: None,
             }],
-            st: Vec::new(),
+            st: Vec::with_capacity(16),
+            locals,
             iters: Vec::new(),
             methods: Vec::new(),
         }
     }
 
+    /// **ST-419a (VD-501)**: nạp lại `Th` đã dọn để tái dùng buffer (0 alloc mới).
+    pub(crate) fn reset(
+        &mut self,
+        fi: u32,
+        nlocals: usize,
+        args: Vec<Value>,
+        captured: CapturedEnv,
+        writeback: Option<(ClosureCells, CapturedMirror)>,
+    ) {
+        self.frames.clear();
+        self.st.clear();
+        self.locals.clear();
+        self.iters.clear();
+        self.methods.clear();
+        let copy_n = args.len().min(nlocals);
+        self.locals.extend(args.into_iter().take(copy_n));
+        if nlocals > copy_n {
+            self.locals.resize(nlocals, Value::Unit);
+        }
+        self.frames.push(Frame {
+            fi,
+            pc: 0,
+            st_base: 0,
+            local_base: 0,
+            local_len: nlocals,
+            captured,
+            writeback,
+            iter_base: 0,
+            loop_ends: None,
+        });
+    }
+
+    /// **ST-419a (VD-501)**: nạp lại `Th` cho lời gọi 1 đối số (0 alloc `Vec`).
+    pub(crate) fn reset_1(
+        &mut self,
+        fi: u32,
+        nlocals: usize,
+        arg: Value,
+        captured: CapturedEnv,
+        writeback: Option<(ClosureCells, CapturedMirror)>,
+    ) {
+        self.frames.clear();
+        self.st.clear();
+        self.locals.clear();
+        self.iters.clear();
+        self.methods.clear();
+        self.locals.push(arg);
+        if nlocals > 1 {
+            self.locals.resize(nlocals, Value::Unit);
+        }
+        self.frames.push(Frame {
+            fi,
+            pc: 0,
+            st_base: 0,
+            local_base: 0,
+            local_len: nlocals,
+            captured,
+            writeback,
+            iter_base: 0,
+            loop_ends: None,
+        });
+    }
+
+    /// Dọn giá trị trước khi cất vào pool (tránh giữ `Rc` sống ngoài thời gian chạy).
+    pub(crate) fn clear_for_reuse(&mut self) {
+        self.frames.clear();
+        self.st.clear();
+        self.locals.clear();
+        self.iters.clear();
+        self.methods.clear();
+    }
+
+    #[inline(always)]
     pub(super) fn f(&self) -> &Func {
         // `fi` do `Vm::func` đã kiểm trước khi dựng khung.
         &self.m.funcs[self.frames.last().expect("khung").fi as usize]
     }
 
+    #[inline(always)]
+    pub(super) fn st_base(&self) -> usize {
+        self.frames.last().map_or(0, |fr| fr.st_base)
+    }
+
+    #[inline(always)]
+    pub(super) fn cur_locals(&self) -> &[Value] {
+        let fr = self.frames.last().expect("khung");
+        &self.locals[fr.local_base..fr.local_base + fr.local_len]
+    }
+
+    #[inline(always)]
+    pub(super) fn cur_locals_mut(&mut self) -> &mut [Value] {
+        let fr = self.frames.last().expect("khung");
+        &mut self.locals[fr.local_base..fr.local_base + fr.local_len]
+    }
+
+    #[inline(always)]
     pub(super) fn pop(&mut self, vm: &Vm<'_>, span: Span) -> R<Value> {
-        self.st
-            .pop()
-            .ok_or_else(|| vm.hong(VmError::StackUnderflow, span))
+        let base = self.st_base();
+        if self.st.len() <= base {
+            return Err(vm.hong(VmError::StackUnderflow, span));
+        }
+        Ok(self.st.pop().expect("đã kiểm > base"))
     }
 
     /// **ST-316a (VD-292 §3.1)** — tạm tách **đúng ô đích** khỏi `Rc` khi ghi `x[k] = v`.
@@ -707,8 +845,11 @@ impl<'m> Th<'m> {
             }
             return None;
         }
-        let fr = self.frames.last_mut()?;
-        let slot = fr.locals.get_mut(s)?;
+        let fr = self.frames.last()?;
+        if s >= fr.local_len {
+            return None;
+        }
+        let slot = &mut self.locals[fr.local_base + s];
         if vis_runtime::value_ops::tach_neu_cung_rc(slot, base) {
             Some((0, s))
         } else {
@@ -725,9 +866,9 @@ impl<'m> Th<'m> {
                 }
             }
             Some((0, i)) => {
-                if let Some(fr) = self.frames.last_mut() {
-                    if let Some(s) = fr.locals.get_mut(i) {
-                        *s = base.clone();
+                if let Some(fr) = self.frames.last() {
+                    if i < fr.local_len {
+                        self.locals[fr.local_base + i] = base.clone();
                     }
                 }
             }
@@ -736,30 +877,31 @@ impl<'m> Th<'m> {
     }
 
     pub(super) fn pop_n(&mut self, vm: &Vm<'_>, n: usize, span: Span) -> R<Vec<Value>> {
-        let mut v = Vec::with_capacity(n);
-        for _ in 0..n {
-            v.push(self.pop(vm, span)?);
+        let base = self.st_base();
+        if self.st.len() < base + n {
+            return Err(vm.hong(VmError::StackUnderflow, span));
         }
-        v.reverse();
-        Ok(v)
+        let start = self.st.len() - n;
+        Ok(self.st.drain(start..).collect())
     }
 
-    /// **ST-238 (VD-242, ca 1) / ST-311a (#195)**: đặt `pc` cho khung hiện tại, đồng thời nếu
-    /// đích là `pc` kết thúc của một vòng `for` đang mở thì pop iterator của vòng đó — tra cứu
-    /// O(1) trên `Frame::loop_ends`, không quét tuyến tính O(n).
+    /// **ST-238 (VD-242, ca 1) / ST-311a (#195) / ST-419a**: đặt `pc` cho khung hiện tại, đồng
+    /// thời nếu có vòng `for` mở (`loop_ends = Some`) thì dọn iterator tại `end_pc` O(1).
+    #[inline(always)]
     pub(super) fn dat_pc(&mut self, pc: usize) {
         let fr = self.frames.last_mut().expect("khung");
-        if let Some(base) = fr.loop_ends.remove(&pc) {
-            if self.iters.len() > base {
-                self.iters.truncate(base);
+        if let Some(le) = &mut fr.loop_ends {
+            if let Some(base) = le.remove(&pc) {
+                if self.iters.len() > base {
+                    self.iters.truncate(base);
+                }
             }
         }
         fr.pc = pc;
     }
 
-    /// **ST-238 (VD-242, ca 8) / ST-311a (#190)**: pop khung, dọn iterator bị bỏ lại nếu hàm
-    /// `return`/`?` sớm bên trong vòng `for`, và ghi ngược ô mirror của closure vào ô chia sẻ —
-    /// trap `VS0501` nếu ô cục bộ hoặc chỉ số biến bắt ngoài miền (không bỏ qua im lặng).
+    /// **ST-238 (VD-242, ca 8) / ST-311a (#190) / ST-419a**: pop khung, dọn iterator bị bỏ lại,
+    /// ghi ngược mirror closure (nếu có), rồi thu gọn `self.locals` và `self.st` về đáy khung.
     pub(super) fn pop_frame(&mut self, span: Span) -> R<Option<Frame>> {
         let Some(fr) = self.frames.pop() else {
             return Ok(None);
@@ -768,20 +910,25 @@ impl<'m> Th<'m> {
             self.iters.truncate(fr.iter_base);
         }
         if let Some((cells, mirror)) = &fr.writeback {
+            let fr_locals = &self.locals[fr.local_base..fr.local_base + fr.local_len];
             let mut c = cells.borrow_mut();
             for (slot, i) in mirror {
-                let Some(src) = fr.locals.get(*slot as usize) else {
+                let Some(src) = fr_locals.get(*slot as usize) else {
+                    let n_loc = fr_locals.len();
+                    self.locals.truncate(fr.local_base);
+                    self.st.truncate(fr.st_base);
                     return Err(Abort::Trap(Trap::new(
                         RT,
                         format!(
                             "bytecode hỏng: writeback closure ô cục bộ {} ngoài khung ({} ô)",
-                            slot,
-                            fr.locals.len()
+                            slot, n_loc
                         ),
                         span,
                     )));
                 };
                 let Some(dst) = c.get_mut(*i) else {
+                    self.locals.truncate(fr.local_base);
+                    self.st.truncate(fr.st_base);
                     return Err(Abort::Trap(Trap::new(
                         RT,
                         format!(
@@ -795,6 +942,8 @@ impl<'m> Th<'m> {
                 *dst = src.clone();
             }
         }
+        self.locals.truncate(fr.local_base);
+        self.st.truncate(fr.st_base);
         Ok(Some(fr))
     }
 

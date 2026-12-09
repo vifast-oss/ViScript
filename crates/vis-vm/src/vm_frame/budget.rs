@@ -106,12 +106,15 @@ impl<'a> Vm<'a> {
         self.budget_trace_on = false;
         self.budget_used = 0;
         self.dung_chi_muc_phi();
+        self.rebuild_fast_code();
+        self.cap_nhat_fast_flags();
     }
 
     /// Bật ngân sách ngữ nghĩa bằng bảng phụ S (internal test hook).
     pub fn budget_enable_for_test(&mut self, fee: FeeTable, limit: u64) {
         self.budget_enable(fee, limit);
         self.budget_trace_on = true;
+        self.cap_nhat_fast_flags();
     }
 
     /// **VS3-1a** — bật ngân sách ở **chế độ đo**: vẫn trừ và trap như
@@ -126,21 +129,25 @@ impl<'a> Vm<'a> {
         &self.budget_trace
     }
 
-    /// **ST-315a (VD-291)** — dựng chỉ mục tra phí `hàm → pc → (start, len)` **một lần**.
-    /// Giữ nguyên thứ tự entry **cùng pc** (kể cả trần `MAX_PER_PC`) để dãy
-    /// `budget_trace_for_test` và điểm trap `VS0510` không đổi.
+    /// **ST-315a (VD-291) + ST-419a (VD-501)** — dựng chỉ mục tra phí `hàm → pc → (start, len)`
+    /// và bảng tổng trọng số `budget_fast_w[fi][pc]` **một lần**. Giữ nguyên thứ tự entry **cùng
+    /// pc** (kể cả trần `MAX_PER_PC`) để `budget_trace_for_test` và điểm trap `VS0510` không đổi.
     fn dung_chi_muc_phi(&mut self) {
         let Some(fee) = self.budget_fee.as_ref() else {
             self.budget_flat.clear();
             self.budget_idx.clear();
+            self.budget_fast_w.clear();
             return;
         };
         let mut flat: Vec<FeeEntry> = Vec::with_capacity(fee.total());
         let mut idx: Vec<Vec<(u32, u32)>> = Vec::with_capacity(fee.funcs.len());
-        for (fi, entries) in fee.funcs.iter().enumerate() {
-            let n_code = self.m.funcs.get(fi).map_or(0, |f| f.code.len());
+        let mut fast_w: Vec<Vec<u32>> = Vec::with_capacity(self.m.funcs.len());
+        for (fi, f_mod) in self.m.funcs.iter().enumerate() {
+            let n_code = f_mod.code.len();
+            let entries = fee.funcs.get(fi).map(Vec::as_slice).unwrap_or(&[]);
             if n_code == 0 || entries.is_empty() {
                 idx.push(vec![(0, 0); n_code]);
+                fast_w.push(vec![0u32; n_code]);
                 continue;
             }
             // Đếm theo pc, chặn đúng trần `MAX_PER_PC` như đường cũ (entry thừa bị bỏ).
@@ -162,12 +169,15 @@ impl<'a> Vm<'a> {
             // Cấp vùng phẳng của hàm rồi đặt từng entry theo con trỏ pc — giữ thứ tự gốc.
             flat.resize(flat.len() + acc as usize, entries[0]);
             let mut con_tro = vec![0u32; n_code];
+            let mut w_pc = vec![0u32; n_code];
             for e in entries {
                 let pc = e.pc as usize;
                 if pc < n_code && con_tro[pc] < dem[pc] {
                     let vi_tri = (base + bat_dau[pc] + con_tro[pc]) as usize;
                     flat[vi_tri] = *e;
                     con_tro[pc] += 1;
+                    let w = vis_bytecode::fee::standard_weight(e.kind).min(u32::MAX as u64) as u32;
+                    w_pc[pc] = w_pc[pc].saturating_add(w);
                 }
             }
             idx.push(
@@ -175,9 +185,11 @@ impl<'a> Vm<'a> {
                     .map(|pc| (base + bat_dau[pc], dem[pc]))
                     .collect(),
             );
+            fast_w.push(w_pc);
         }
         self.budget_flat = flat;
         self.budget_idx = idx;
+        self.budget_fast_w = fast_w;
     }
 
     /// **ST-315a (VD-291)** — flush **một lần** tổng đơn vị đã charge vào TLS báo cáo,
@@ -198,6 +210,7 @@ impl<'a> Vm<'a> {
         self.quota_remaining = limit;
         self.quota_hit = false;
         self.quota_yields = 0;
+        self.cap_nhat_fast_flags();
     }
 
     /// Reset quota **đầu mỗi turn** (không reset budget).

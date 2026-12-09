@@ -111,13 +111,13 @@ fn pop_frame_writeback_ngoai_mien_trap() {
     let cells = Rc::new(RefCell::new(vec![Value::Int(1)]));
 
     // Ca 1: ô cục bộ `slot = 5` ngoài khung (`locals.len() == 1`).
-    let mut th = Th::new(&m, 0, vec![Value::Int(42)], vec![]);
+    let mut th = Th::new(&m, 0, vec![Value::Int(42)], CapturedEnv::Empty);
     th.frames[0].writeback = Some((cells.clone(), vec![(5, 0)]));
     let msg = trap(th.pop_frame(Span::new(0, 0)).err().expect("phải trap"));
     assert!(msg.contains("ô cục bộ 5 ngoài khung"), "{msg}");
 
     // Ca 2: chỉ số biến bắt `i = 3` ngoài môi trường (`cells.len() == 1`).
-    let mut th2 = Th::new(&m, 0, vec![Value::Int(42)], vec![]);
+    let mut th2 = Th::new(&m, 0, vec![Value::Int(42)], CapturedEnv::Empty);
     th2.frames[0].writeback = Some((cells.clone(), vec![(0, 3)]));
     let msg2 = trap(th2.pop_frame(Span::new(0, 0)).err().expect("phải trap"));
     assert!(msg2.contains("biến bắt 3 ngoài môi trường"), "{msg2}");
@@ -298,12 +298,12 @@ fn record_tach_dich_ghi_tai_cho_va_alias() {
     // (1) Không chia sẻ: ô đích + giá trị nạp là 2 refcount, tách ô ⇒ 1 ⇒ make_mut tại chỗ.
     let r = rec();
     let truoc = ptr(&r);
-    let mut th = Th::new(&m, 0, vec![r.clone()], vec![]);
+    let mut th = Th::new(&m, 0, vec![r.clone()], CapturedEnv::Empty);
     let mut base = r.clone();
     drop(r);
     let da = th.tach_dich(&mut vm, &base);
     assert!(da.is_some(), "phải tách ô Record");
-    assert!(matches!(th.frames[0].locals[0], Value::Unit));
+    assert!(matches!(th.locals[0], Value::Unit));
     ghi(&mut base);
     assert_eq!(
         ptr(&base),
@@ -311,12 +311,12 @@ fn record_tach_dich_ghi_tai_cho_va_alias() {
         "không chia sẻ: phải ghi tại chỗ (cùng Rc)"
     );
     th.tra_dich(&mut vm, &base, da);
-    assert_eq!(ptr(&th.frames[0].locals[0]), truoc);
+    assert_eq!(ptr(&th.locals[0]), truoc);
 
     // (2) Có alias: ô 7 = a, ô 8 = b = a ⇒ tách ô 7 vẫn còn 2 refcount ⇒ CoW.
     let r = rec();
     let truoc = ptr(&r);
-    let mut th = Th::new(&m, 0, vec![r.clone(), r.clone()], vec![]);
+    let mut th = Th::new(&m, 0, vec![r.clone(), r.clone()], CapturedEnv::Empty);
     let mut base = r.clone();
     drop(r);
     let da = th.tach_dich(&mut vm, &base);
@@ -324,13 +324,9 @@ fn record_tach_dich_ghi_tai_cho_va_alias() {
     ghi(&mut base);
     let sau = ptr(&base);
     assert_ne!(sau, truoc, "còn alias ⇒ CoW: phải là Rc mới");
-    assert_eq!(
-        ptr(&th.frames[0].locals[1]),
-        truoc,
-        "alias `b` phải giữ nguyên Rc cũ"
-    );
-    assert_eq!(th.frames[0].locals[1].show(), "P(x: 1, y: 2)");
+    assert_eq!(ptr(&th.locals[1]), truoc, "alias `b` phải giữ nguyên Rc cũ");
+    assert_eq!(th.locals[1].show(), "P(x: 1, y: 2)");
     assert_eq!(base.show(), "P(x: 9, y: 2)");
     th.tra_dich(&mut vm, &base, da);
-    assert_eq!(ptr(&th.frames[0].locals[0]), sau);
+    assert_eq!(ptr(&th.locals[0]), sau);
 }

@@ -645,22 +645,22 @@ pub(crate) fn stream_next(
         };
         // apply ops
         let mut i = 0usize;
+        let mut hit_take_zero = false;
         while i < st.ops.len() {
             match &st.ops[i] {
                 vis_core::value::StreamOp::Map(f) => {
                     let f = f.clone();
-                    v = host.call(&f, vec![v], span)?;
+                    v = host.call_1(&f, v, span)?;
                 }
                 vis_core::value::StreamOp::Filter(f) => {
                     let f = f.clone();
-                    let keep = host.call(&f, vec![v.clone()], span)?;
+                    let keep = host.call_1(&f, v.clone(), span)?;
                     if !keep.truthy(span)? {
                         continue 'outer;
                     }
                 }
                 vis_core::value::StreamOp::Skip { left } => {
                     if *left > 0 {
-                        // need mutable access - clone ops? easier mutate
                         if let vis_core::value::StreamOp::Skip { left } = &mut st.ops[i] {
                             if *left > 0 {
                                 *left -= 1;
@@ -676,25 +676,15 @@ pub(crate) fn stream_next(
                             return Ok(None);
                         }
                         *left -= 1;
-                        // nếu vừa giảm về 0, lần sau sẽ trả None (đã đánh dấu bằng left==0)
+                        if *left == 0 {
+                            hit_take_zero = true;
+                        }
                     }
                 }
             }
             i += 1;
         }
-        // if any take is exhausted to 0 after consuming, mark done
-        let any_take_zero = st
-            .ops
-            .iter()
-            .any(|op| matches!(op, vis_core::value::StreamOp::Take { left: 0 }));
-        let had_take = st
-            .ops
-            .iter()
-            .any(|op| matches!(op, vis_core::value::StreamOp::Take { .. }));
-        if had_take && any_take_zero {
-            // A take just hit zero on this element; next call should end.
-            // But only if it was the one that decremented to 0 just now.
-            // Simplify: if there is a Take(0) present, it's exhausted.
+        if hit_take_zero {
             st.done = true;
         }
         return Ok(Some(v));

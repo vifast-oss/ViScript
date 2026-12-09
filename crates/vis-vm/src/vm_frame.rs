@@ -9,7 +9,6 @@
 //! `Th`, đăng ký wait và chạy frame khác. Bytecode/VERSION/cache-key/opcode **không đổi**.
 //! Không reactor, không socket, không `unsafe`, không dependency mới.
 
-use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -24,7 +23,7 @@ use vis_runtime::codes::RT;
 use vis_runtime::rt::{self, Waiter};
 use vis_syntax::{Diagnostic, Span};
 
-use crate::vm::{Frame, ResolvedBuiltin, Th, Vm, MAX_FRAMES};
+use crate::vm::{CapturedEnv, Frame, ResolvedBuiltin, Th, Vm, MAX_FRAMES};
 
 mod budget;
 pub use budget::*;
@@ -106,22 +105,7 @@ impl<'m> Th<'m> {
         span: Span,
     ) -> R<()> {
         let fi = vf.idx;
-        let (nlocals, mirror) = {
-            let fc = vm.func(fi)?;
-            let nlocals = fc.nlocals.max(1) as usize;
-            let mut mirror: Vec<(u16, usize)> = Vec::new();
-            let mut k = 0;
-            while k + 1 < fc.code.len() {
-                if let (Instr::LoadCaptured(i), Instr::Assign(slot)) = (fc.code[k], fc.code[k + 1])
-                {
-                    mirror.push((slot, i as usize));
-                    k += 2;
-                } else {
-                    break;
-                }
-            }
-            (nlocals, mirror)
-        };
+        let nlocals = vm.func(fi)?.nlocals.max(1) as usize;
         if self.frames.len() + vm.depth + 1 >= MAX_FRAMES {
             return Err(Abort::Trap(Trap::new(
                 RT,
@@ -129,36 +113,25 @@ impl<'m> Th<'m> {
                 span,
             )));
         }
-        let ptr = Rc::as_ptr(vf) as usize;
-        let cells = match vm.closure_cells.get(&ptr) {
-            Some(c) => c.clone(),
-            None => {
-                let c = Rc::new(RefCell::new(vf.captured.clone()));
-                vm.closure_cells.insert(ptr, c.clone());
-                c
-            }
-        };
-        let captured = cells.borrow().clone();
-        let mut locals = vec![Value::Unit; nlocals];
-        for (i, a) in args.into_iter().enumerate() {
-            if i < locals.len() {
-                locals[i] = a;
-            }
+        let (captured, writeback) = vm.prepare_closure_env(vf);
+        let local_base = self.locals.len();
+        let copy_n = args.len().min(nlocals);
+        self.locals.extend(args.into_iter().take(copy_n));
+        if nlocals > copy_n {
+            self.locals.resize(local_base + nlocals, Value::Unit);
         }
-        let cu = std::mem::take(&mut self.st);
-        if let Some(fr) = self.frames.last_mut() {
-            fr.st_cu = cu;
-        }
+        let st_base = self.st.len();
         let iter_base = self.iters.len();
         self.frames.push(Frame {
             fi,
             pc: 0,
-            locals,
+            st_base,
+            local_base,
+            local_len: nlocals,
             captured,
-            st_cu: Vec::new(),
-            writeback: Some((cells, mirror)),
+            writeback,
             iter_base,
-            loop_ends: HashMap::new(),
+            loop_ends: None,
         });
         Ok(())
     }
@@ -557,6 +530,7 @@ fn run_frame_vm_driver<'m>(
     vm.sched
         .borrow_mut()
         .frame_enable_for_test(config.fake_sources, config.events);
+    vm.cap_nhat_fast_flags();
     vm.sched
         .borrow_mut()
         .frame_reactor_load_for_test(config.reactors, config.timer_real_wait);
@@ -930,7 +904,7 @@ fn task_th<'m>(vm: &Vm<'m>, fi: u32, args: Vec<Value>) -> vis_core::R<Th<'m>> {
             locals[i] = a;
         }
     }
-    Ok(Th::new(vm.m, fi, locals, Vec::new()))
+    Ok(Th::new(vm.m, fi, locals, CapturedEnv::Empty))
 }
 
 /// Dựng `Th` cho `main` — cùng logic chọn entry với `Vm::chay_chuong_trinh` (VD-156).
@@ -960,7 +934,7 @@ fn main_th<'m>(vm: &Vm<'m>, argv: &Value) -> vis_core::R<Th<'m>> {
             *l = argv.clone();
         }
     }
-    Ok(Th::new(vm.m, fi, locals, Vec::new()))
+    Ok(Th::new(vm.m, fi, locals, CapturedEnv::Empty))
 }
 
 /// Giữ `Frame` được dùng (tránh cảnh báo dead_code khi module con không dựng trực tiếp).
