@@ -422,6 +422,9 @@ std_registry! {
     MathGcd => "math.gcd": [Ty::Int, Ty::Int] -> Ty::Int,
     MathLcm => "math.lcm": [Ty::Int, Ty::Int] -> Ty::Int,
     MathIsPrime => "math.is_prime": [Ty::Int] -> Ty::Bool,
+    // ----- std.list sort desc (Sóng 149, VD-547) -----
+    ListSortDesc => "list.sort_desc": [Ty::List(&Ty::Var(0))] -> Ty::List(&Ty::Var(0)),
+    ListSortByDesc => "list.sort_by_desc": [Ty::List(&Ty::Var(0)), Ty::FnKhoa] -> Ty::List(&Ty::Var(0)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

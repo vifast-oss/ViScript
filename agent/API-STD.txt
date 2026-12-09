@@ -128,6 +128,8 @@ list.product	(list[int]) -> int
 list.reverse	(list[T]) -> list[T]
 list.sort	(list[T]) -> list[T]
 list.sort_by	(list[T], fn(T) -> int | str) -> list[T]
+list.sort_by_desc	(list[T], fn(T) -> int | str) -> list[T]
+list.sort_desc	(list[T]) -> list[T]
 list.sum	(list[int]) -> int
 list.sum_float	(list[float]) -> float
 list.take	(list[T], int) -> list[T]

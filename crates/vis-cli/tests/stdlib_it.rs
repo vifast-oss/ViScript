@@ -49,6 +49,8 @@ mod json_patch;
 #[path = "stdlib_it/list_analytics.rs"]
 mod list_analytics;
 
+#[path = "stdlib_it/list_sort_desc.rs"]
+mod list_sort_desc;
 #[path = "stdlib_it/log.rs"]
 mod log;
 #[path = "stdlib_it/math.rs"]

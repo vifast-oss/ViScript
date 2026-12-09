@@ -10,14 +10,15 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let xs = danh_sach(name, &args[0], 0, span)?;
             Ok(Value::Bool(xs.is_empty()))
         }
-        StdId::ListSort => {
+        StdId::ListSort | StdId::ListSortDesc => {
+            let desc = id == StdId::ListSortDesc;
             // **ST-421b (VD-504)** — bản cũ chép **hai** lần (`.to_vec()` rồi `xs.clone()`);
             // kiểm `cmp_value(x, x)` trước rồi sắp **tại chỗ** trên `Vec` vừa chép.
             let mut ds = danh_sach(name, &args[0], 0, span)?.to_vec();
             // Phần tử đơn cũng phải kiểm: `sort_by` không gọi comparator cho danh sách 1 phần tử.
             if ds.iter().any(|x| x.cmp_value(x).is_none()) {
                 return Err(loi(
-                    "`list.sort`: không so được các phần tử (NaN hoặc kiểu chưa có thứ tự)",
+                    format!("`{name}`: không so được các phần tử (NaN hoặc kiểu chưa có thứ tự)"),
                     span,
                 ));
             }
@@ -26,16 +27,21 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             // hiện hành (`VS0501`, cùng `sort_by`). Kết quả sắp một phần bị **huỷ hoàn toàn**
             // (trả `Err`, không trả danh sách), nên không có "sắp nửa rồi mới báo lỗi".
             let mut khong_so_duoc = false;
-            ds.sort_by(|a, b| match a.cmp_value(b) {
-                Some(o) => o,
-                None => {
-                    khong_so_duoc = true;
-                    std::cmp::Ordering::Equal
+            // **Sóng 149 (VD-547)**: giảm dần dùng **cùng** `cmp_value`, đảo hai vế; phần tử
+            // bằng nhau vẫn `Equal` nên sort ổn định giữ nguyên thứ tự gốc.
+            ds.sort_by(|a, b| {
+                let cmp = if desc { b.cmp_value(a) } else { a.cmp_value(b) };
+                match cmp {
+                    Some(o) => o,
+                    None => {
+                        khong_so_duoc = true;
+                        std::cmp::Ordering::Equal
+                    }
                 }
             });
             if khong_so_duoc {
                 return Err(loi(
-                    "`list.sort`: không so được các phần tử (NaN hoặc kiểu chưa có thứ tự)",
+                    format!("`{name}`: không so được các phần tử (NaN hoặc kiểu chưa có thứ tự)"),
                     span,
                 ));
             }
@@ -50,6 +56,19 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 xs,
                 &args[1],
                 false,
+                crate::builtin::KieuKhoa::ChiIntHoacStr,
+                name,
+                span,
+            )
+        }
+        // **Sóng 149 (VD-547)** — cùng lõi `sap_xep_theo_khoa` nhưng `desc = true`.
+        StdId::ListSortByDesc => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            crate::builtin::sap_xep_theo_khoa(
+                host,
+                xs,
+                &args[1],
+                true,
                 crate::builtin::KieuKhoa::ChiIntHoacStr,
                 name,
                 span,

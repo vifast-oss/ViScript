@@ -57,8 +57,8 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     // chi tiết trong `CHANGELOG.md` / `agent/archive/journal-pre-v040/vd260-report.md`. Assertion dưới khoá tổng.
     assert_eq!(
         FUNCS.len(),
-        307,
-        "bảng chữ ký phải đủ 307 hàm (VD-545: thêm math.gcd/lcm/is_prime)"
+        309,
+        "bảng chữ ký phải đủ 309 hàm (VD-547: thêm list.sort_desc/sort_by_desc)"
     );
 }
 
