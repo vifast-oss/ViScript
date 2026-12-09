@@ -233,6 +233,8 @@ pub(crate) mod chung {
             | Ty::ResultListRowSetErr
             // **VD-270 (fsbytes)**: `Result[list[int], Error]` là kiểu **trả** của `fs.read_bytes`.
             | Ty::ResultListIntErr
+            // **Sóng 123 (VD-520)**: `Result[list[list[str]], Error]` là kiểu **trả** của `csv.parse`.
+            | Ty::ResultListListStrErr
             // **VD-270 (strfind)**: `int?` là kiểu **trả** của `str.find`/`str.rfind`.
             | Ty::OptInt
             // **VD-270 (strstrip)**: `str?` là kiểu **trả** của `str.strip_prefix`/`strip_suffix`.

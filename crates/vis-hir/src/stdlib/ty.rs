@@ -67,6 +67,9 @@ pub enum Ty {
     /// (`std.sqlite.database_list`). Theo mẫu [`Ty::ResultRowSetErr`]: giữ đúng cả lớp `list` lẫn
     /// lớp `Result`.
     ResultListRowSetErr,
+    /// **Sóng 123 (VD-520)** — `Result[list[list[str]], Error]` (`std.csv.parse`).
+    /// Biểu diễn dưới là `list[list[str]]`; thêm biến riêng để tên hiển thị đúng lớp.
+    ResultListListStrErr,
     /// **VD-267** — `never`: kiểu của biểu thức **không bao giờ cho giá trị** (`panic(…)`).
     /// Chỉ dùng cho chữ ký builtin trần ([`crate::stdlib::BUILTIN_FUNCS`]); `std.*` chưa có hàm nào
     /// trả `never`.
@@ -147,6 +150,11 @@ impl Ty {
             // **VD-270 (sqlite-database-list)** — `Result[list[RowSet], Error]`.
             Ty::ResultListRowSetErr => Type::Result(
                 Box::new(Ty::ListRowSet.sang_type()),
+                Box::new(Self::Error.sang_type()),
+            ),
+            // **Sóng 123 (VD-520)** — `Result[list[list[str]], Error]` (`std.csv.parse`).
+            Ty::ResultListListStrErr => Type::Result(
+                Box::new(Type::List(Box::new(Type::List(Box::new(Type::Str))))),
                 Box::new(Self::Error.sang_type()),
             ),
             // **VD-267** — `panic(…)` phân kỳ: kiểu `never` (khớp mọi kiểu đích ở `coerce`).
@@ -230,6 +238,7 @@ impl Ty {
             // **VD-270 (sqlite-database-list)**
             Ty::ListRowSet => "list[RowSet]",
             Ty::ResultListRowSetErr => "Result[list[RowSet], Error]",
+            Ty::ResultListListStrErr => "Result[list[list[str]], Error]",
             // **VD-267**
             Ty::Never => "never",
             // **VD-270 (strfind)**

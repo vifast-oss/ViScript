@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **Sóng 123 (VD-520)** — `std.csv`: RFC 4180 (dấu phẩy), quote kép, CRLF/LF.
+//!
+//! `csv.parse` trả `Err` dữ liệu khi quote không đóng/quote giữa field/ký tự sau quote
+//! không hợp lệ; `csv.encode` quote field chứa `,`/`"`/CR/LF và nhân đôi `"`; dùng CRLF
+//! giữa các hàng, **không** thêm CRLF cuối. BOM UTF-8 đầu vào được bỏ qua.
+
+use super::super::*;
+
+fn parse(s: &str) -> Result<Vec<Vec<String>>, String> {
+    let s = s.strip_prefix('\u{feff}').unwrap_or(s);
+    if s.is_empty() {
+        return Ok(Vec::new());
+    }
+    let cs: Vec<char> = s.chars().collect();
+    let mut rows: Vec<Vec<String>> = Vec::new();
+    let mut row: Vec<String> = Vec::new();
+    let mut field = String::new();
+    let mut in_quotes = false;
+    let mut i = 0;
+    let mut ket_thuc_bang_newline = false;
+    let mut co_du_lieu = false;
+    while i < cs.len() {
+        let c = cs[i];
+        if in_quotes {
+            match c {
+                '"' => {
+                    if cs.get(i + 1) == Some(&'"') {
+                        field.push('"');
+                        i += 2;
+                    } else {
+                        in_quotes = false;
+                        i += 1;
+                        if let Some(&n) = cs.get(i) {
+                            if n != ',' && n != '\r' && n != '\n' {
+                                return Err(format!(
+                                    "sau dấu đóng quote phải là `,`/xuống dòng, gặp `{n}`"
+                                ));
+                            }
+                        }
+                    }
+                }
+                _ => {
+                    field.push(c);
+                    i += 1;
+                }
+            }
+            ket_thuc_bang_newline = false;
+            continue;
+        }
+        match c {
+            '"' => {
+                if !field.is_empty() {
+                    return Err("quote xuất hiện giữa field không được quote".to_string());
+                }
+                in_quotes = true;
+                co_du_lieu = true;
+                i += 1;
+            }
+            ',' => {
+                row.push(std::mem::take(&mut field));
+                co_du_lieu = true;
+                i += 1;
+                ket_thuc_bang_newline = false;
+            }
+            '\r' | '\n' => {
+                if c == '\r' && cs.get(i + 1) == Some(&'\n') {
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+                row.push(std::mem::take(&mut field));
+                rows.push(std::mem::take(&mut row));
+                co_du_lieu = false;
+                ket_thuc_bang_newline = true;
+            }
+            _ => {
+                field.push(c);
+                co_du_lieu = true;
+                i += 1;
+                ket_thuc_bang_newline = false;
+            }
+        }
+    }
+    if in_quotes {
+        return Err("quote chưa được đóng".to_string());
+    }
+    if co_du_lieu || !ket_thuc_bang_newline {
+        row.push(field);
+        if !row.is_empty() || !rows.is_empty() {
+            rows.push(row);
+        }
+    }
+    Ok(rows)
+}
+
+fn quote(f: &str) -> String {
+    if f.contains([',', '"', '\r', '\n']) {
+        format!("\"{}\"", f.replace('"', "\"\""))
+    } else {
+        f.to_string()
+    }
+}
+
+fn encode(rows: &[Vec<String>]) -> String {
+    rows.iter()
+        .map(|r| r.iter().map(|f| quote(f)).collect::<Vec<_>>().join(","))
+        .collect::<Vec<_>>()
+        .join("\r\n")
+}
+
+pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
+    let name = id.as_str();
+    match id {
+        StdId::CsvParse => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            match parse(s) {
+                Ok(rows) => Ok(Value::ok(Value::list(
+                    rows.into_iter()
+                        .map(|r| Value::list(r.into_iter().map(Value::Str).collect::<Vec<_>>()))
+                        .collect::<Vec<_>>(),
+                ))),
+                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: {e}"),
+                    None,
+                ))),
+            }
+        }
+        StdId::CsvEncode => {
+            let Value::List(rows) = &args[0] else {
+                return Err(loi(
+                    format!("`{name}`: đối số 1 cần `list[list[str]]`"),
+                    span,
+                ));
+            };
+            let mut out: Vec<Vec<String>> = Vec::with_capacity(rows.len());
+            for r in rows.iter() {
+                let Value::List(fs) = r else {
+                    return Err(loi(format!("`{name}`: mỗi hàng phải là `list[str]`"), span));
+                };
+                let mut cap = Vec::with_capacity(fs.len());
+                for f in fs.iter() {
+                    let Value::Str(s) = f else {
+                        return Err(loi(format!("`{name}`: field phải là `str`"), span));
+                    };
+                    cap.push(s.clone());
+                }
+                out.push(cap);
+            }
+            Ok(Value::Str(encode(&out)))
+        }
+        _ => unreachable!("dispatch::csv::goi chỉ nhận StdId::Csv*"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_bien_rfc4180() {
+        assert_eq!(
+            parse("a,b\r\nc,d\n").unwrap(),
+            vec![vec!["a", "b"], vec!["c", "d"]]
+        );
+        assert_eq!(parse("").unwrap(), Vec::<Vec<String>>::new());
+        assert_eq!(parse("a,").unwrap(), vec![vec!["a", ""]]);
+        assert_eq!(
+            parse("\"a,b\",\"x\"\"y\"\r\n\"dòng\nmới\",z").unwrap(),
+            vec![
+                vec!["a,b".to_string(), "x\"y".to_string()],
+                vec!["dòng\nmới".to_string(), "z".to_string()]
+            ]
+        );
+        assert!(parse("\"chưa đóng").is_err());
+        assert!(parse("a\"b\"").is_err());
+        assert!(parse("\"a\"b").is_err());
+    }
+
+    #[test]
+    fn encode_roundtrip() {
+        let rows = vec![
+            vec!["a".to_string(), "b,c".to_string()],
+            vec!["x\"y".to_string(), "dòng\nmới".to_string()],
+        ];
+        let s = encode(&rows);
+        assert_eq!(s, "a,\"b,c\"\r\n\"x\"\"y\",\"dòng\nmới\"");
+        assert_eq!(parse(&s).unwrap(), rows);
+        assert_eq!(encode(&[]), "");
+    }
+}

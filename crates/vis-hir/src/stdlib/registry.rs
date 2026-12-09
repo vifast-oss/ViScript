@@ -339,14 +339,17 @@ std_registry! {
     UrlDecode => "url.decode": [Ty::Str] -> Ty::ResultStrErr,
     UrlParseQuery => "url.parse_query": [Ty::Str] -> Ty::Map(&Ty::Str, &Ty::Str),
     UrlBuildQuery => "url.build_query": [Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::Str,
+    // ----- std.csv (Sóng 123, VD-520) -----
+    CsvParse => "csv.parse": [Ty::Str] -> Ty::ResultListListStrErr,
+    CsvEncode => "csv.encode": [Ty::List(&Ty::ListStr)] -> Ty::Str,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 17] = [
+pub const MODULES: [&str; 18] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
-    "base64", "env", "io", "rand", "url",
+    "base64", "env", "io", "rand", "url", "csv",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).
