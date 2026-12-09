@@ -11,6 +11,9 @@
 3. [`reports/`](reports/) — báo cáo vòng mới nhất đã chốt ([`R46-viscript.md`](reports/R46-viscript.md), 44 báo cáo / 776 hàng `QUEUE`); [`QUEUE.md`](QUEUE.md) — hàng việc.
 4. [`DECISIONS.md`](DECISIONS.md) / [`DECISIONS-INDEX.md`](DECISIONS-INDEX.md) — quyết định và chỉ mục.
 
+> **Chế độ hiện hành (2026-12-09, `VD-507` — MỞ SÓNG 113 `plan/dx-v011`: CLI DX NHANH & `v0.1.1`, MẶC ĐỊNH `vis run`/`vis test` CHUYỂN SANG VM · QUEUE 786 = 783 `DONE` + 3 `READY`)**: `ST-425` đổi mặc định sang VM (+cache) + `--interp` + test cache; `ST-426` `vis run -e`, auto-route `vis <file.vis>`, bỏ shebang; `ST-427` phát hành `v0.1.1` (bump + re-pin cache + CHANGELOG + 8/8 cổng + tag + Release 9 asset + `R47`). Căn cứ: `vis-interp` chậm hơn `vis-vm` 1,16×–22×. Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`DECISIONS.md`](DECISIONS.md) (`VD-507`).
+>
+> *(Khối lịch sử `VD-506`, 2026-12-09, giữ nguyên theo `VD-142`)*
 > **Chế độ hiện hành (2026-12-09, `VD-506` — HOÀN TẤT 100% SÓNG 112 `ST-421a..d` + `ST-422..424` · TỐI ƯU ĐỢT 4 ĐÃ GHÉP `main` · OFFICIAL `5,300→5,096 ms` (−3,8%) · A/B GHIM `−14,4%` · `783/783` QUEUE `DONE` · IDLE SẠCH)**: Sóng 112 ghép `--ff-only` (`6ce2741b..4444607b`) sau **8/8 cổng PASS** gồm `psvn` Windows EXIT 0 (`DIRTY=0`, `C:` 47G), `vis-diff 100k lech=0`, WASI `390/390` + `28/28` + `400×2`, `fuzz_mutate` + `worker_leak_it`. Kết quả: `set_ops` −38,7%, `stream_pipeline` −43,3%, `sort_records` −19,6%, `sieve` −13,6%; A/B ghim nhân geomean −14,4%. Chốt chiến lược Sóng 113 (`VD-507`): **mặc định `vis run`/`vis test` dùng VM (+cache)**, `--interp` giữ tham chiếu — vì `vis-interp` chậm hơn `vis-vm` 1,16×–22×. Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`DECISIONS.md`](DECISIONS.md) (`VD-506`).
 >
 > *(Khối lịch sử `VD-505`, 2026-12-09, giữ nguyên theo `VD-142`)*
