@@ -55,3 +55,29 @@ fn main():
         "{1: c, 2: b}\n{\"một\": x, \"hai\": y}\n{}\n{\"a\": 10, \"b\": 20}\n"
     );
 }
+
+#[test]
+fn map_invert_gia_tri_dac_biet_va_chi_muc() {
+    // **Sóng 157 (VD-555)**: `VisMap` + chỉ mục băm phải giữ đúng `1` vs `1.0` (cùng float) và
+    // NaN (không bao giờ `eq` chính nó) trên map ≥ 8 entry.
+    let src = r#"use std.map
+fn main():
+    var m: map[str, float] = {}
+    m["a"] = 1
+    m["b"] = 1.0
+    m["c"] = 2
+    print(map.invert(m))
+    let nan = 0.0 / 0.0
+    var n: map[str, float] = {}
+    for i in 0..9:
+        n["k" + str(i)] = nan
+    print(len(map.invert(n)))
+    print(map.keys(map.invert(n)))
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    assert_eq!(
+        o,
+        "{1: b, 2: c}\n9\n[NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN]\n"
+    );
+}

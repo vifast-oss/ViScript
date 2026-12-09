@@ -61,3 +61,40 @@ fn main():
     assert_eq!(c, 101, "phải trap runtime; stdout: {o}");
     assert!(e.contains("hàm lọc phải trả `bool`"), "stderr: {e}");
 }
+
+#[test]
+fn map_filter_goi_dung_mot_lan_moi_cap() {
+    let src = r#"use std.map
+var dem = 0
+fn dem_roi(k: str, v: int) -> bool:
+    dem = dem + 1
+    return true
+fn main():
+    let m = {"a": 1, "b": 2, "c": 3}
+    print(map.filter(m, dem_roi))
+    print(dem)
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    assert_eq!(o, "{\"a\": 1, \"b\": 2, \"c\": 3}\n3\n");
+}
+
+#[test]
+fn map_filter_arity_va_kieu_tham_sai_bi_tu_choi() {
+    // **Sóng 157 (VD-555)**: lambda 1 tham số ⇒ VS0401; `k: int` trên `map[str,int]` ⇒ VS0412.
+    let arity = r#"use std.map
+fn main():
+    print(map.filter({"a": 1}, k => true))
+"#;
+    let (c, _o, e) = hai_duong(arity);
+    assert_eq!(c, 2, "phải bị từ chối tĩnh; stderr: {e}");
+    assert!(e.contains("VS0401"), "stderr: {e}");
+
+    let sai_kieu = r#"use std.map
+fn main():
+    print(map.filter({"a": 1}, (k: int, v: int) -> bool => k == 0))
+"#;
+    let (c, _o, e) = hai_duong(sai_kieu);
+    assert_eq!(c, 2, "phải bị từ chối tĩnh; stderr: {e}");
+    assert!(e.contains("VS0412"), "stderr: {e}");
+}

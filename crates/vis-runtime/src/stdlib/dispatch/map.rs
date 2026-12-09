@@ -34,7 +34,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // **Sóng 156 (VD-554)** — lọc theo **cặp** `(k, v)`; giữ thứ tự chèn; `f` phải trả `bool`.
         StdId::MapFilter => {
             let kv = ban_do(name, &args[0], 0, span)?;
-            let mut out: Vec<(Value, Value)> = Vec::new();
+            let mut out: Vec<(Value, Value)> = Vec::with_capacity(kv.len());
             for (k, v) in kv.iter() {
                 match host.call(&args[1], vec![k.clone(), v.clone()], span)? {
                     Value::Bool(true) => out.push((k.clone(), v.clone())),
@@ -50,17 +50,17 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             Ok(Value::map(out))
         }
         // **Sóng 153 (VD-551)** — đảo map: giá trị thành khoá; giá trị trùng ⇒ **khoá cuối
-        // thắng**, giữ vị trí xuất hiện đầu (đúng `VisMap::insert` Q1/Q2).
+        // thắng**, giữ vị trí xuất hiện đầu. **Sóng 157 (VD-555)**: dựng `VisMap` trực tiếp
+        // (chỉ mục băm lười) thay quét tuyến tính `out.iter_mut().find(...)` — O(n²) → O(n)
+        // trung bình; `VisMap::insert` đúng hợp đồng Q1/Q2 (khoá trùng: giá trị tại chỗ, giữ
+        // khoá gốc + vị trí đầu).
         StdId::MapInvert => {
             let kv = ban_do(name, &args[0], 0, span)?;
-            let mut out: Vec<(Value, Value)> = Vec::with_capacity(kv.len());
+            let mut out = vis_core::value::VisMap::with_capacity(kv.len());
             for (k, v) in kv.iter() {
-                match out.iter_mut().find(|(kk, _)| eq(kk, v)) {
-                    Some((_, cu)) => *cu = k.clone(),
-                    None => out.push((v.clone(), k.clone())),
-                }
+                out.insert(v.clone(), k.clone());
             }
-            Ok(Value::map(out))
+            Ok(vis_core::value::Value::map_tu(out))
         }
         // Hai hàm dưới cần quyền **sở hữu** — xem [`goi_so_huu`].
         StdId::MapMerge | StdId::MapRemove => {
