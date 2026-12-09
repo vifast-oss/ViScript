@@ -91,6 +91,20 @@ impl<'a> Lowerer<'a> {
     // ----- lượt 2: dựng item -----
 
     pub(crate) fn build_item(&mut self, node: &Node) -> Option<HItem> {
+        // **Sóng 161 (VD-559)**: `async` chỉ hợp lệ cho hàm (`fn` cấp tệp, `impl`, `cmd`) —
+        // SPEC §"async sai chỗ" đòi `VS0415` cho `type`/`enum`/`trait`/`const`; trước đây parser
+        // nhận modifier rồi lowering bỏ qua ⇒ chương trình sai vẫn exit 0.
+        if matches!(
+            node.kind,
+            NodeKind::TypeDecl | NodeKind::EnumDecl | NodeKind::TraitDecl | NodeKind::ConstDecl
+        ) && self.has_token(node, "async")
+        {
+            self.diag(
+                &vis_diag::TYPE_CODES[7],
+                "`async` chỉ dùng cho hàm (`fn` cấp tệp, `impl`, `cmd`)",
+                node.span,
+            );
+        }
         match node.kind {
             NodeKind::FnDecl => Some(HItem::Fn(self.lower_fn(node, FnKind::Fn))),
             NodeKind::CmdDecl => Some(HItem::Fn(self.lower_fn(node, FnKind::Cmd))),

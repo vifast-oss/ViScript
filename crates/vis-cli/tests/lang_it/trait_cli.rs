@@ -135,3 +135,29 @@ fn check_va_run_cung_ket_luan_phuong_thuc() {
     assert!(o1.contains("VS0403"), "check: {o1}");
     assert!(e2.contains("VS0403"), "run: {e2}");
 }
+
+/// **Sóng 161 (VD-559)** — `async` trên `type`/`enum`/`trait`/`const` phải là `VS0415` (SPEC
+/// §"async sai chỗ"); trước vá parser nhận modifier rồi lowering bỏ qua ⇒ exit 0 im lặng.
+#[test]
+fn async_sai_cho_tren_khai_bao_la_vs0415() {
+    let ca = [
+        ("type", "async type A:\n    x: int\n"),
+        ("enum", "async enum E:\n    A\n"),
+        ("trait", "async trait T:\n    fn m(self) -> int\n"),
+        ("const", "async const X: int = 1\n"),
+    ];
+    for (ten, body) in ca {
+        let p = tam(ten, body);
+        let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+        let tap = format!("{o}{e}");
+        assert_ne!(c, 0, "[{ten}] phải exit ≠ 0; TAP: {tap}");
+        assert!(tap.contains("VS0415"), "[{ten}] thiếu VS0415: TAP: {tap}");
+    }
+    // `async fn` cấp tệp vẫn hợp lệ — không hồi quy.
+    let p = tam(
+        "asyncfn",
+        "async fn f() -> int:\n    1\n\nfn main() -> ():\n    print(f())\n",
+    );
+    let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+    assert_eq!(c, 0, "async fn cấp tệp không được báo: {o}{e}");
+}
