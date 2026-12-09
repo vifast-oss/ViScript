@@ -1825,7 +1825,7 @@ APPROVED 2026-11-14 Agent 0
 
 > **ST-101b DONE — lỗ hổng JSON đã đóng (đo được trước/sau).** Commit `494788bc` (**Agent 2 tự commit, đã push**). **Trước**: hàm escape
 > của `test --json` **không** escape newline/tab/control ⇒ unit test **panic** `JSON không hợp lệ ở byte 13: ký tự điều khiển thô trong
-> string`. **Sau**: một nguồn [`json_esc.rs`](crates/vis-cli/src/json_esc.rs) (66 dòng) escape `"` `\` `\b` `\f` `\n` `\r` `\t`
+> string`. **Sau**: một nguồn [`json_esc.rs`](../crates/vis-cli/src/json_esc.rs) (66 dòng) escape `"` `\` `\b` `\f` `\n` `\r` `\t`
 > + `<0x20` ⇒ `\u00XX`, **giữ UTF-8 thô**; áp cho **mọi** chuỗi của **cả hai** hợp đồng; **không** đổi khoá/thứ tự/TAP. Roundtrip qua
 > **`json.decode` của ViScript** (Việt + emoji **khôi phục đúng**, không thành `\u`) + integration `python3 json.load`. **6 test**.
 > Đo: **1027 test** · sem **447/22** · `--vm` **447 ok/0 SKIP** · host **54/54** · differential **100k/0 lệch** (158,9 s).
@@ -1882,7 +1882,7 @@ APPROVED 2026-11-14 Agent 0
 APPROVED 2026-11-14 Agent 0
 
 > **ST-108 DONE — R1 max đạt ≤1.200.** Commit `0cd6d471` (**Agent 2 tự commit, đã push**). `lower.rs` **1482 → 993**, tách
-> [`lower/khai_bao.rs`](crates/vis-types/src/lower/khai_bao.rs) (**497**) chứa 6 bộ phận: `predeclare_item` (74), `lower_enum` (67),
+> [`lower/khai_bao.rs`](../crates/vis-types/src/lower/khai_bao.rs) (**497**) chứa 6 bộ phận: `predeclare_item` (74), `lower_enum` (67),
 > `lower_params` (65), `lower_fn` (57), `lower_rec` (45), `lower_impl`/`lower_trait`/`lower_alias`/`lower_const`/`build_item`/`lower_extern`.
 > **R1 max 1482 → 1060** (`cmd.rs`) — **≤1.200**. Bằng chứng **trùng khớp**: checksum 1045 test `5c194bb8…`, sha256 diff `c40b9a84…`
 > **trước = sau**; sem/parity/diag/host không đổi; clippy+fmt sạch, **không** `#[allow]`.
