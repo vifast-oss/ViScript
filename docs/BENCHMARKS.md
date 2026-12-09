@@ -1,9 +1,35 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Benchmark so sánh ViScript / Python 3 / Rust
 
-Tài liệu này ghi lại kết quả đo **thực tế** của bộ 10 bài benchmark so sánh đa ngôn ngữ tại `test/bench/compare/`. Số liệu được sinh tự động bằng `bin/vis-bench-compare` và lưu bản thô ngoài repo (xem mục Tái lập).
+Tài liệu này ghi lại kết quả đo **thực tế** của bộ 11 bài benchmark so sánh đa ngôn ngữ tại `test/bench/compare/` (10 bài lịch sử + `str_concat` từ Sóng 116). Số liệu được sinh tự động bằng `bin/vis-bench-compare` và lưu bản thô ngoài repo (xem mục Tái lập).
 
 > Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 10 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
+
+## Sóng 116 — bộ 11 bài (2026-12-09)
+
+Sóng 116 thêm bài `str_concat` (nối chuỗi trong vòng lặp) và tối ưu `s = s + "..."` bằng
+`FastOp::StrAppendConstLocal` (nối tại chỗ, không clone `String` mỗi vòng). Đo trên `ps`
+i5-1235U, `taskset -c 6`, `runs=7`, `warmup=2`, engine `vis-vm`, so với HEAD Sóng 115
+`06597413`.
+
+| Bài | Sóng 115 (ms) | Sóng 116 (ms) | Thay đổi |
+|---|---:|---:|---:|
+| `fib_iter` | 10,440 | 10,579 | +1,3% |
+| `fib_rec` | 35,708 | 35,627 | −0,2% |
+| `json_roundtrip` | 8,092 | 8,014 | −1,0% |
+| `map_lookup` | 30,941 | 31,863 | +3,0% (nhiễu, không vá) |
+| `set_ops` | 0,611 | 0,544 | −11,0% |
+| `sha256_hash` | 0,805 | 0,815 | +1,2% |
+| `sieve` | 2,616 | 2,627 | +0,4% |
+| `sort_records` | 1,855 | 1,852 | −0,2% |
+| **`str_concat` (mới)** | **129,025** | **1,485** | **−98,8%** |
+| `str_transform` | 4,418 | 4,440 | +0,5% |
+| `stream_pipeline` | 2,797 | 2,823 | +0,9% |
+
+- **10 bài cũ**: geomean **−0,6%** (trung tính; `set_ops` −7,9…−11,0% tùy lần đo, các bài còn lại trong nhiễu).
+- **`str_concat`**: loại bỏ O(n²) do `format!("{a}{b}")` + clone `String` mỗi vòng; sau patch là amortized O(n). Đây là ca hồi quy hiệu năng thực tế của mã người dùng, không phải micro-optimization thuần benchmark.
+- **Ghi chú**: `map_lookup` không có patch ≥5% (đo in-process 2M lookup vis ≈ Python; nút thắt là cấp phát key nội suy); `json_roundtrip` chỉ nhận micro `EnumArgs::One/Zero` (−2,3% ở lần 11 vòng), direct-decode 3–6% được hoãn.
+- **Parity**: stdout sha256 của 11/11 bài không đổi; `./bin/vis-bench-compare --self-test` PASS 11 case × 5 engine.
 
 ## Môi trường đo (Sóng 110, chính thức)
 
@@ -239,7 +265,7 @@ Yêu cầu: Python 3, Rust toolchain (có `rustc`), và binary `vis`.
 # dựng binary release
 cargo build --release -p vis-cli --bin vis
 
-# tự kiểm parity stdout 10/10 (nhanh)
+# tự kiểm parity stdout 11/11 (nhanh)
 ./bin/vis-bench-compare --self-test --bin target/release/vis
 
 # đo đầy đủ (giống lần công bố) và xuất JSON/Markdown
