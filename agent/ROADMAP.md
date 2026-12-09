@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-512` — Sóng 116 `plan/perf-v7` đang chạy; lộ trình thực dụng `v0.1.1 → v0.5.0` đã được điều chỉnh theo `VD-511`/`VD-512`).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R49-viscript.md`](reports/R49-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..512`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-513` — Sóng 116 `plan/perf-v7` đã xong: `str_concat` −98,8%, `set_ops` −7,9%, `json` −2,3%; 8/8 cổng `ps`+`psvn`; Sóng 117 `std-sys-a` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R50-viscript.md`](reports/R50-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..513`) trước.
 
 ## 1. Mốc hiện hành
 
@@ -9,7 +9,7 @@
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
-- **Sóng 116 (`VD-512`, `plan/perf-v7`)**: 4 task hiệu năng (`set_ops`, `map_lookup`, `json_roundtrip`, string builder/`str_transform`); mỗi task 2 subagent free Beam `#max` + Iceman Free.
+- **Sóng 116 (`VD-513`, `plan/perf-v7`) — DONE**: `str_concat` 129,0→1,485 ms (−98,8%), `set_ops` −7,9%, `json` −2,3%, `map_lookup` không vá; 8/8 cổng `ps`+`psvn`, stdout sha 11/11 không đổi.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` được duyệt ở Sóng 120), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
@@ -24,8 +24,9 @@
 
 | Sóng | Nhánh | Nội dung | Phát hành |
 |---|---|---|---|
-| **116** | `plan/perf-v7` | 4 tối ưu hiệu năng: `set_ops` int fast-path, `map_lookup`, `json` decode, string builder/concat | — |
-| **117** | `plan/std-sys` | `std.env` (`get/has/vars/os/arch/home_dir/temp_dir`), `std.io` (`eprint/eprintln/read_stdin/read_line/is_tty`), `std.proc` (`exit/pid/run/run_with` + `ProcOut`), `time.sleep_ms` | — |
+| **116** | `plan/perf-v7` | **DONE**: string builder/concat (−98,8%), `set_ops` (−7,9%), `json` (−2,3%), `map_lookup` không vá | — |
+| **117** | `plan/std-sys-a` | `std.env` (get/has/vars/os/arch/home_dir/temp_dir) + `std.io` (eprint/eprintln/is_tty) qua host trait; default `VS0604` trên WASI | — |
+| **117b** | `plan/std-sys-b` | `std.io.read_stdin/read_line`, `std.proc` (pid/exit/run/run_with + `ProcOut`), `time.sleep_ms` — cần thiết kế timeout/cancel/frame trước | — |
 | **118** | `plan/std-math-rand` | `std.math` (abs/clamp/floor/ceil/round/trunc/sqrt/pow/exp/ln/log/sin/cos/tan/asin/acos/atan2/hypot/is_nan/is_inf/pi/e), `std.rand` (SplitMix64/Xoshiro256** + `getrandom` sẵn có; int/float/bool/bytes/uuid/choice/shuffle/seeded) | — |
 | **119** | `plan/std-http-v2` | `HttpResp`, `http.request`, `post/post_json/put/patch/delete/get_resp`, gzip/chunked, `cap[Net]`, SSRF/redirect an toàn; E2E mock TCP | **`v0.2.0`** |
 

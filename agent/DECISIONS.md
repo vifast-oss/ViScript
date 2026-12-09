@@ -6983,3 +6983,34 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng,
   `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain` + R10), tag/Release `v0.1.0`/`v0.1.1`
   và `origin/plan/st309-qa@623f3ba5` giữ nguyên.
+
+### VD-513 — Nghiệm thu Sóng 116 (`plan/perf-v7`): string builder, `set_ops`, `json` *(A0, 2026-12-09)*
+
+- **Bối cảnh**: Sóng 116 mở theo `VD-512`, 4 task hiệu năng, mỗi task 2 subagent free Beam `#max` +
+  Iceman Free (`VD-511`). Baseline `main` `06597413`.
+- **Kết quả A/B** (`ps` i5-1235U, `taskset -c 6`, `warmup=2`, `vis-vm`):
+  - `ST-430d` **`str_concat` mới: 129,025→1,485 ms (−98,8%)** — `FastOp::StrAppendConstLocal`
+    nối tại chỗ `s = s + "..."`, bỏ clone `String` mỗi vòng; `Add` cũng tái dùng buffer trái.
+    Đây là ca O(n²)→amortized O(n) của mã người dùng (trước dùng `format!`, 2 alloc + copy trái).
+  - `ST-430a` **`set_ops` 0,611→0,544 ms (−11,0%; 11 vòng riêng 0,598→0,551 −7,9%)** — bỏ
+    `mix64` trùng trong `bam_so` (`IdHash` đã trộn một lần); giữ nguyên `eq_value` miền số/CoW.
+  - `ST-430c` **`json_roundtrip` 8,092→7,903 ms (−2,3%)** — `boc` dựng `Json` bằng
+    `EnumArgs::One/Zero`, bỏ `Vec` tạm mỗi node; direct-decode 3–6% hoãn vì rủi ro parser.
+  - `ST-430b` **`map_lookup` không vá** — Iceman đo in-process 2M lookup vis ≈ Python
+    (0,39 s vs 0,384 s); nút thắt là cấp phát key `"k{int}"`, `get_str`/index đã 0-alloc; patch
+    `get_str` chỉ 1–3% nên không nhận.
+  - **10 bài cũ geomean −0,6%** (trung tính); bộ 11 bài có `str_concat` geomean −33,7% do ca
+    trước patch là O(n²) — báo cáo tách riêng, không dùng con số gộp để tuyên truyền.
+- **Thay đổi**: `crates/vis-vm/src/vm/{fast_op,fast_code,fast_exec,tests}.rs`,
+  `crates/vis-runtime/src/builtin/toan_tu.rs`, `crates/vis-core/src/{value/show_eq.rs,json/mod.rs}`,
+  `bin/vis-bench-compare` + `test/bench/compare/str_concat/**` + `docs/BENCHMARKS.md`.
+- **Cổng**: `./vis-dev gate --fast` PASS; `cargo clippy --workspace --all-targets -- -D warnings`
+  PASS; `cargo test --workspace` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` lech=0 (95.471 chương trình,
+  67,2 s); `./bin/vis-targets --wasm` PASS (WASI 390/390, suite 28/28, conformance 400×2);
+  `fuzz_mutate` + `worker_leak_it` PASS; `vis-bench-compare --self-test` 11/11. `psvn` Windows:
+  lần gate đầu flake `vs3_worker::spawn_shared_stress_rounds_read_only` (budget 4745≠5000) nhưng
+  test đơn PASS 3/3 và **gate lần 2 PASS `vis-remote-exit=0`**, `DIRTY=0`; ghi nhận flake, không
+  phải hồi quy mã.
+- **Quyết định**: `ST-430a..d = DONE`; ghép `--ff-only` vào `main`, xoá `plan/perf-v7` theo
+  `VD-288`. Bất biến: `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dep mới, `R8 ≤ 40`,
+  mọi `src/` ≤ 1.000 dòng; tag/Release `v0.1.0`/`v0.1.1` giữ nguyên.
