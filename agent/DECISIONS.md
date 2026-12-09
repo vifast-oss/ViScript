@@ -7218,7 +7218,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **API**: `proc.run(cmd: str, args: list[str], stdin: str) -> Result[map[str,str], Error]`;
   map luôn có `stdout/stderr/code/ok`, `code`/`ok` dạng **chuỗi** để giữ `map[str,str]` (dùng
   `str.parse_int` nếu cần số). Exit ≠ 0 vẫn `Ok` (`ok="false"`); lỗi spawn/timeout ⇒ `Err` dữ liệu;
-  thiếu host hoặc `cap[Proc]` từ chối ⇒ trap `VS0604` (không nuốt lỗi an ninh).
+  thiếu host hoặc `cap[Proc]` từ chối ⇒ trap `VS0604` (không nuốt lỗi an ninh). **Audit Sóng 126**:
+  frame async bật ⇒ `Err` dữ liệu “không fallback blocking” (giống sleep/read_stdin) — nếu thiếu
+  guard, `ngoai_day_du` blocking tới timeout sẽ treo scheduler.
 - **Wiring**: `co_ngoai` trong `run_cmd.rs` đổi từ “chỉ Command mode” thành **mọi chế độ** trừ
   `--no-extern` — nhờ đó `.vis` dùng được `std.proc`; strict-caps/allowlist vẫn cưỡng chế.
   `MODULES` 19 → **20**; dispatch mới `dispatch/proc.rs`.
