@@ -7676,3 +7676,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `stdid_tests` 304; `stdlib_ty` 304; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-545 — Sóng 147 (`plan/std-math-int`): `math.gcd`/`lcm`/`is_prime`, API-STD 307/26 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: script cần gcd/lcm/kiểm nguyên tố (rút gọn phân số, chu kỳ, kiểm mã) nhưng
+  `std.math` chỉ có `f64`; tự viết dễ tràn hoặc sai với số lớn.
+- **API (3 hàm, API-STD 304 → 307, module 26 giữ nguyên)**:
+  - `math.gcd(a: int, b: int) -> int` — gcd của `|a|,|b|`; `gcd(0,0)=0`; dùng `unsigned_abs`
+    nên nhận `i64::MIN`, kết quả vượt `i64` (chỉ khi một vế `i64::MIN`) ⇒ trap `VS0501`.
+  - `math.lcm(a: int, b: int) -> int` — bội chung nhỏ nhất không âm; `lcm(0,x)=0`; tính bằng
+    `u128` rồi kiểm miền, tràn `i64` ⇒ trap `VS0501` (không wrap).
+  - `math.is_prime(n: int) -> bool` — Miller–Rabin **tất định** với 12 cơ số nguyên tố đầu
+    (`2..37`), đúng cho mọi `u64`; nhân mod bằng `u128`; `n < 2` ⇒ `false`.
+- **Vị trí code**: `crates/vis-core/src/mathint.rs` (gcd/lcm/pow_mod/is_prime + 5 unit test,
+  gồm Mersenne 2^61-1 và các hợp số giả nguyên tố mạnh); `dispatch/math.rs`; registry/router.
+- **Test**: CLI parity interp ≡ VM `stdlib_it/math_int.rs` (10 ca thành công + 1 ca trap tràn);
+  `stdid_tests` 307; `stdlib_ty` 307; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
