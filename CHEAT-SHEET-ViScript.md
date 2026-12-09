@@ -215,7 +215,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 302 hàm / 25 module)
+## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 304 hàm / 26 module)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 
@@ -240,6 +240,7 @@ Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 | `std.bytes` | `len` `slice` `concat` `from_str` `to_str` `hex` `list` `starts_with` `ends_with` `index_of` | `bytes.hex(bytes.from_str("abc"))` → `"616263"`; `bytes.to_str(b"\xff")` → `Err`; `bytes.slice(b"abcd", -2, 99)` → `b"cd"`; `bytes.list(b"\x00\xff")` → `[0, 255]` |
 | `std.log` | `debug` `info` `warn` `error` `with_fields` | `log.info("xin chào")` → `[info] xin chào` (stderr); `log.with_fields("warn", "x", {"a": "1"})` → `[warn] x a=1`; `VIS_LOG_LEVEL=debug`, `VIS_LOG_FORMAT=json` |
 | `std.ini` | `parse` `encode` | `ini.parse("[a]\nx=1")` → `Ok({"a.x":"1"})`; `ini.encode({"a.x":"1"})` → `"[a]\nx=1\n"` (comment `;`/`#`, quote đơn/kép; section chứa `.`, khoá không) |
+| `std.semver` | `is_valid` `compare` | `semver.is_valid("1.2.3")` → `true`, `semver.is_valid("01.2.3")` → `false`; `semver.compare("1.0.0-alpha", "1.0.0")` → `Ok(-1)`, `semver.compare("1.0.0", "1.0.0+build")` → `Ok(0)` (SemVer 2.0.0; build không tham gia thứ tự; chuỗi sai ⇒ `Err` dữ liệu) |
 | `std.args` | `parse` `help` | `args.parse(["-v","in.txt","--port=8080"], ["verbose|v:flag","port|p:int=80"])` → `Ok({positionals:["in.txt"], flags:{verbose:true}, values:{port:8080}})`; `args.help("vis", spec)` → chuỗi tất định |
 | `std.toml` | `decode` `encode` | `toml.decode("a = 1\n[b]\nc = true")` → `Ok(Obj)`; `toml.encode(j)` → `Ok(str)` (root phải `Obj`, `Null` ⇒ `Err`; date/time chưa hỗ trợ) |
 | `std.json` | `encode` `decode` `encode_pretty` `get_path` `as_str` `as_int` `as_float` `as_bool` `as_list` `as_map` `is_null` `pointer` `merge_patch` | `json.decode("[1,2]")` → `Ok(Arr([Num(1), Num(2)]))`; `json.get_path(j, "a.b.0")` → `Json?` (dot-path; gốc `""`; sai/thiếu ⇒ `None`); `json.as_int(Num(1))` → `Some(1)`, `json.as_float(Num(1))` → `Some(1.0)`; `as_list/as_map` trả `Option`; `is_null(Null)` → `true`; `json.pointer(j, "/a~1b/0")` → `Json?` (RFC 6901); `json.merge_patch(j, patch)` → `Json` (RFC 7386, `Null` xoá khoá) |

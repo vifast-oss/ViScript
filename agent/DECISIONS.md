@@ -7655,3 +7655,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-544 — Sóng 146 (`plan/std-semver`): module `std.semver` (SemVer 2.0.0), API-STD 304/26 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: script phát hành/CI cần kiểm và so phiên bản theo SemVer; trước đây phải tự
+  tách chuỗi. Thêm module **thuần**, 0 dependency, 0 `unsafe`.
+- **API (2 hàm, API-STD 302 → 304, module 25 → 26)**:
+  - `semver.is_valid(s: str) -> bool` — đúng SemVer 2.0.0: `major.minor.patch` không leading
+    zero, prerelease `-` và build `+` với identifier `[0-9A-Za-z-]`; identifier **số** của
+    prerelease không leading zero; major/minor/patch vượt `u64` ⇒ không hợp lệ.
+  - `semver.compare(a: str, b: str) -> Result[int, Error]` — `-1/0/1` theo **thứ tự ưu tiên**
+    SemVer §11: core theo số; có prerelease **thấp hơn** không có; prerelease so từng
+    identifier (số theo độ dài/byte vì không leading zero, số < chữ, chữ so ASCII, tập dài hơn
+    thắng khi các identifier đầu bằng nhau); **build metadata bị bỏ qua**. Chuỗi không hợp lệ
+    ⇒ `Err` **dữ liệu** (không trap), thông điệp nêu chuỗi + lý do.
+- **Vị trí code**: `crates/vis-core/src/semver.rs` (parser + compare + 6 unit test, gồm dãy
+  mẫu semver.org §11 và số rất dài); `dispatch/semver.rs`; registry/router; `MODULES` 26;
+  `agent/API-STD.txt` regen 304/26.
+- **Test**: CLI parity interp ≡ VM `stdlib_it/semver.rs` (2 test: cú pháp/Err + dãy prerelease);
+  `stdid_tests` 304; `stdlib_ty` 304; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).

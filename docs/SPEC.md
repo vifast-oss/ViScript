@@ -11,7 +11,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `v0.2.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 302`, `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `v0.2.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 304`, `API-CODES = 57`, `visup`.
 
 ---
 
@@ -852,9 +852,9 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
   lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 302`)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 304`)
 
-Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**302 hàm**
+Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**304 hàm**
 trên **24 module**):
 
 | Module | Hàm |
@@ -875,6 +875,7 @@ trên **24 module**):
 | `std.bytes` | `len slice concat from_str to_str hex list starts_with ends_with index_of` (kiểu `bytes` thật; `slice` nửa mở kiểu Python, âm tính từ cuối, clamp; `to_str` UTF-8 **nghiêm ngặt** ⇒ `Err`; `hex` chữ thường; `index_of` tìm dãy con, mẫu rỗng ⇒ `Some(0)`) |
 | `std.toml` | `decode encode` (subset: bảng `[a.b]`, mảng bảng `[[a]]`, dotted key, string basic/literal + multiline, số thập phân/hex/oct/bin, float, bool, array, inline table, comment; **date/time chưa hỗ trợ** ⇒ `Err`; encode root phải `Obj`, `Null` ⇒ `Err`, khoá sắp tất định) |
 | `std.ini` | `parse encode` (INI thuần: `[section]`, `key=value`, comment `;`/`#`, value trần/`'…'`/`"…"` + escape, trùng khoá last-wins; biểu diễn phẳng `section.key` — section chứa `.`, khoá không; encode sắp xếp tất định, NUL/khoá sai ⇒ `Err`) |
+| `std.semver` | `is_valid compare` (SemVer 2.0.0: `major.minor.patch` không leading zero, prerelease `-`, build `+`; `is_valid` chỉ kiểm cú pháp; `compare` trả `Result[int, Error]` với `-1/0/1` theo **thứ tự ưu tiên**, bỏ qua build metadata; chuỗi không hợp lệ ⇒ `Err` dữ liệu) |
 | `std.log` | `debug info warn error with_fields` (ghi **stderr** qua `IoHost`; lọc `VIS_LOG_LEVEL` debug<info<warn<error/off, mặc định info, sai ⇒ `Err`; `VIS_LOG_FORMAT=text|json`, mặc định text, sai ⇒ `Err`; text `[level] msg k=v` fields sắp khoá, json `{"level","msg","fields"}` một dòng; **không timestamp**; thiếu host ⇒ `VS0604`) |
 | `std.args` | `parse help` (`parse(argv, spec) -> Result[Json, Error]`: spec `"long|short:kind=default"` với `kind ∈ flag/str/int/float`; trả `Json.Obj {positionals: Arr[Json.Str], flags: Obj{bool}, values: Obj{Json}}`; `--` dừng, `--k=v`/`--k v`/`-sV`/`-s V`/gộp `-abc`; lỗi unknown/thiếu giá trị/sai kiểu ⇒ `Err(Error)`; `help(program, spec) -> str` tất định theo thứ tự spec) |
 
@@ -1130,7 +1131,7 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`302` hàm trên 25 module); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`304` hàm trên 26 module); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
 - `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.2.0`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
@@ -1177,7 +1178,7 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
   `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 302` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 304` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
   `std.env`, `std.io`, `std.bytes`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
   `vis doc` thư mục/`--public-only`, LSP + VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 
