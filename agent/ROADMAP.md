@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-557` — Sóng 159 đã xong security hardening, API-STD 317/26; cổng `ps`+`psvn` PASS; Sóng 160 map.insert polish đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R93-viscript.md`](reports/R93-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..557`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-558` — Sóng 160 đã xong map.insert polish, API-STD 317/26; cổng `ps`+`psvn` PASS; Sóng 161 async_net try_new đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R94-viscript.md`](reports/R94-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..558`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `f73053cd` — Sóng 159 đã ghép `--ff-only`; `887` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `a35e6d24` — Sóng 160 đã ghép `--ff-only`; `889` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -53,7 +53,8 @@
 - **Sóng 157 (`VD-555`, `plan/std-hardening`) — DONE**: hardening P1 reduce tyck + invert O(n); API giữ 316/26; cổng PASS.
 - **Sóng 158 (`VD-556`, `plan/std-map-insert`) — DONE**: map.insert; API-STD 317/26; cổng PASS.
 - **Sóng 159 (`VD-557`, `plan/std-security-walk`) — DONE**: fs.walk + async_net + forbid unsafe; API giữ 317/26; cổng PASS.
-- **Sóng 160 (`plan/std-map-insert-polish`) — đang chạy**: map.insert Var order/shape/test/docs.
+- **Sóng 160 (`VD-558`, `plan/std-map-insert-polish`) — DONE**: map.insert Var order/shape/test/docs; 317/26; cổng PASS.
+- **Sóng 161 (`plan/std-ai-net-trynew`) — đang chạy**: `AsyncNet::try_new` giữ `new` tương thích; CLI dùng try_new.
 - **Sóng 159 (`plan/std-security-walk`) — đang chạy**: fs.walk P1 + async_net Result + forbid unsafe.
 - **Sóng 158 (`plan/std-map-insert`) — đang chạy**: map.insert; API-STD 317/26.
 - **Sóng 157 (`plan/std-hardening`) — đang chạy**: vá P1 reduce tyck + invert O(n); API giữ 316/26.
