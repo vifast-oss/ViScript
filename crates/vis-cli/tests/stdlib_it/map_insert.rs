@@ -85,12 +85,25 @@ fn main():
     let l1 = map.insert(l, [1, 2], "a")
     let l2 = map.insert(l1, [1, 2], "b")
     print(l2)
+
+    var mk: map[map[str, int], int] = {}
+    let mk1 = map.insert(mk, {"x": 1}, 10)
+    let mk2 = map.insert(mk1, {"x": 1}, 20)
+    print(len(mk2))
+    print(mk2)
+
+    var a: map[str, int] = {}
+    let b = a
+    let c = map.insert(b, "k", 1)
+    print(len(a))
+    print(len(b))
+    print(c)
 "#;
     let (c, o, e) = hai_duong(src);
     assert_eq!(c, 0, "phải xanh, stderr: {e}");
     assert_eq!(
         o,
-        "{\"b\": 2, \"a\": 9}\n2\n{NaN: 1, NaN: 2}\n{[1, 2]: b}\n"
+        "{\"b\": 2, \"a\": 9}\n2\n{NaN: 1, NaN: 2}\n{[1, 2]: b}\n1\n{{\"x\": 1}: 20}\n0\n0\n{\"k\": 1}\n"
     );
 }
 
