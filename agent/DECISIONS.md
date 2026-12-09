@@ -7609,3 +7609,28 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `api_dong_bang` 3/3; `agent/API-STD.txt` regen 297/25.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test đặt trong `stdlib_it/proc_with.rs` + `#[path]`).
+
+### VD-542 — Sóng 144 (`plan/std-list-analytics`): `list.frequency`/`group_by`/`partition`, API-STD 300/25 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: ETL/báo cáo phải tự viết vòng đếm và gom nhóm bằng `map.get_or`; thiếu hàm
+  thống kê nhóm cấp thư viện. Ba hàm thuần trên `list[T]`, không dependency mới.
+- **API (3 hàm, API-STD 297 → 300, module 25 giữ nguyên)**:
+  - `list.frequency(xs: list[T]) -> map[T, int]` — đếm theo `==` cấu trúc (`Value::eq_value`),
+    giữ **thứ tự xuất hiện đầu**; rỗng ⇒ `{}`. `NaN` không bằng chính nó nên mỗi `NaN` là một
+    entry riêng — đúng hợp đồng `VisMap` (Q1 của `VD-291`).
+  - `list.group_by(xs: list[T], f: fn(T) -> str) -> map[str, list[T]]` — gọi `f` **đúng một
+    lần** mỗi phần tử; khoá **phải `str`** (sai ⇒ trap `VS0501`, không tự ép); giữ thứ tự
+    khoá xuất hiện đầu và thứ tự phần tử trong nhóm; rỗng ⇒ `{}`.
+  - `list.partition(xs: list[T], f: fn(T) -> bool) -> list[list[T]]` — gọi `f` **đúng một lần**
+    mỗi phần tử; trả `[đúng, sai]` (hai list giữ thứ tự); `f` trả không phải `bool` ⇒ trap
+    `VS0501`; rỗng ⇒ `[[], []]`.
+- **Kiểu**: thêm `Ty::FnStr` (`fn(T) -> str`) và `Ty::FnBool` (`fn(T) -> bool`); lambda chưa
+  chú thích vẫn hạ `Type::Error` như `FnKhoa` (tyck bỏ qua kiểu trả, runtime kiểm), và
+  `kiem_doi_so` nhận `Fn`/`Vm`/`Builtin` cho cả ba biến thể.
+- **Vị trí code**: `dispatch/list.rs` (3 nhánh, dùng `host.call_1`); registry/router/counts;
+  `api_dong_bang` render 2 `Ty` mới; `agent/API-STD.txt` regen 300/25.
+- **Test**: CLI parity interp ≡ VM (`stdlib_it/list_analytics.rs`): 8 ca thành công (kể cả
+  rỗng/không khớp/toàn khớp) + 2 ca trap khoá/lọc sai kiểu; `stdid_tests` 300; `stdlib_ty`
+  300; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
