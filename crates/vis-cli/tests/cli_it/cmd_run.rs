@@ -128,3 +128,70 @@ fn check_no_extern_bao_vs0601() {
     let (code2, tap2) = check("bad2", "khong_co \"x\"\n");
     assert_eq!(code2, 0, "mặc định cho chương trình ngoài: {tap2}");
 }
+
+/// **ST-426 (VD-507)** — `vis run -e '<mã>'` chạy một dòng, parity tuyệt đối VM ≡ interp.
+#[test]
+fn run_e_mot_dong_parity_vm_interp() {
+    let chay = |co: &[&str]| {
+        let out = Command::new(vis())
+            .arg("run")
+            .args(co)
+            .arg("--no-strict-caps")
+            .arg("-e")
+            .arg("print(1 + 2)")
+            .output()
+            .expect("chạy vis run -e");
+        (
+            out.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&out.stdout).to_string(),
+            String::from_utf8_lossy(&out.stderr).to_string(),
+        )
+    };
+    let (ma, ra, loi) = chay(&[]);
+    assert_eq!(ma, 0, "stderr: {loi}");
+    assert_eq!(ra, "3\n");
+    let (mi, ri, loi_i) = chay(&["--interp"]);
+    assert_eq!(mi, 0, "stderr: {loi_i}");
+    assert_eq!(ri, ra, "parity VM ≡ interp cho -e");
+}
+
+/// **ST-426 (VD-507)** — `vis <tệp.vis>` tự định tuyến như `vis run` (kể cả cờ đứng trước tệp).
+#[test]
+fn tu_dinh_tuyen_tep_vis() {
+    let d = std::env::temp_dir().join(format!("vis-auto-route-{}", std::process::id()));
+    std::fs::create_dir_all(&d).expect("tmp");
+    let f = d.join("a.vis");
+    std::fs::write(&f, "print(9)\n").expect("ghi");
+    for co in [vec![], vec!["--interp"]] {
+        let out = Command::new(vis())
+            .args(&co)
+            .arg(&f)
+            .output()
+            .expect("chạy vis <tệp>");
+        assert_eq!(out.status.code().unwrap_or(-1), 0);
+        assert_eq!(String::from_utf8_lossy(&out.stdout), "9\n");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-426 (VD-507)** — shebang `#!...` ở dòng 1 là comment `#`, bỏ qua được ở **cả hai** engine.
+#[test]
+fn shebang_dong_dau_chay_duoc() {
+    let d = std::env::temp_dir().join(format!("vis-shebang-{}", std::process::id()));
+    std::fs::create_dir_all(&d).expect("tmp");
+    let f = d.join("s.vis");
+    std::fs::write(&f, "#!/usr/bin/env vis\nprint(7)\n").expect("ghi");
+    for co in [vec![], vec!["--interp"]] {
+        let out = Command::new(vis())
+            .arg("run")
+            .args(&co)
+            .arg("--no-strict-caps")
+            .arg(&f)
+            .output()
+            .expect("chạy shebang");
+        assert_eq!(out.status.code().unwrap_or(-1), 0);
+        assert_eq!(String::from_utf8_lossy(&out.stdout), "7\n");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+

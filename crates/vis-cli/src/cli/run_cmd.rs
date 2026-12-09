@@ -51,6 +51,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     let mut co_no_extern = false;
     // **VD-270**: nguồn chương trình là **stdin** (tệp ảo `-`), không phải đường tệp.
     let mut stdin_ra = false;
+    // **ST-426 (VD-507)**: `-e '<mã>'` — chạy một đoạn mã như tệp ảo `-` (như `--stdin`).
+    let mut ma_nguon: Option<String> = None;
     // **VD-270**: `--time` — in một dòng đồng hồ tường quanh **đúng lời gọi runtime** ra stderr.
     let mut do_thoi_gian = false;
     // **ST-290 (VD-273)**: ngân sách thực thi ngữ nghĩa — mặc định 40M, đổi bằng một trong hai cờ.
@@ -120,6 +122,19 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             "--no-extern" => co_no_extern = true,
             // **VD-270**: đọc chương trình từ stdin (tệp ảo `-`).
             "--stdin" => stdin_ra = true,
+            // **ST-426 (VD-507)**: `vis run -e '<mã>'` — chạy một dòng, không cần tệp.
+            "-e" => {
+                i += 1;
+                let Some(code) = rest.get(i) else {
+                    eprintln!("vis run: `-e` cần mã nguồn sau nó");
+                    return ExitCode::from(2);
+                };
+                if ma_nguon.is_some() {
+                    eprintln!("vis run: chỉ nhận một `-e`");
+                    return ExitCode::from(2);
+                }
+                ma_nguon = Some(code.clone());
+            }
             // **VD-270**: đo đồng hồ tường quanh lời gọi runtime (xem `usage_run`/`in_thoi_gian`).
             "--time" => do_thoi_gian = true,
             // **ST-290 (VD-273)**: ngân sách ngữ nghĩa của lần chạy.
@@ -177,8 +192,13 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         }
         i += 1;
     }
-    // **VD-270**: `--stdin` là nguồn chương trình **riêng** — không lẫn với đường tệp.
-    if stdin_ra {
+    // **VD-270/ST-426**: `--stdin`/`-e` là nguồn chương trình **riêng** — không lẫn với tệp.
+    let nguon_chuoi = stdin_ra || ma_nguon.is_some();
+    if stdin_ra && ma_nguon.is_some() {
+        eprintln!("vis run: `--stdin` không đi với `-e`");
+        return usage_run();
+    }
+    if nguon_chuoi {
         if let Some(t) = &tep {
             eprintln!("vis run: `--stdin` không đi với tệp `{t}` (chỉ một nguồn chương trình)");
             return usage_run();
@@ -197,7 +217,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     }
     let tep = match tep {
         Some(t) => t,
-        None if stdin_ra => "-".to_string(),
+        None if nguon_chuoi => "-".to_string(),
         None => return usage_run(),
     };
     // ST-411b (VD-479): VIS_WORKERS (chỉ khi chưa đặt --workers).
@@ -267,12 +287,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     };
     // **VD-270**: stdin luôn **script mode** (tên ảo `-` không có đuôi `.vish`); đường tệp giữ
     // nguyên luật chọn chế độ theo đuôi.
-    let che_do = if !stdin_ra && tep.ends_with(".vish") {
+    let che_do = if !nguon_chuoi && tep.ends_with(".vish") {
         vis_syntax::Mode::Command
     } else {
         vis_syntax::Mode::Script
     };
-    let text = if stdin_ra {
+    let text = if let Some(c) = &ma_nguon {
+        c.clone()
+    } else if stdin_ra {
         match doc_stdin() {
             Ok(t) => t,
             Err(ma) => return ma,
@@ -316,7 +338,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // nhánh chết. Đường duy nhất: nạp module → frontend → `khoa_multi` (cache hit bỏ codegen). Đo:
     // tệp nhỏ lần 2 **~12 ms** (frontend ~1 ms), không hồi quy.
     // 1–3) nạp **module** (ST-25): đa tệp, `use`, cấm vòng, chẩn đoán đúng tên tệp.
-    let nap = if stdin_ra {
+    let nap = if nguon_chuoi {
         // **VD-270**: cùng pipeline tệp (lex → parse → hạ → tyck) với tệp chính ảo `-`.
         modules::load_full_stdin(&text, !co_no_extern, true)
     } else {
@@ -331,7 +353,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     };
     // **VD-270**: stdin không có khoá nguồn ổn định và **không** được ghi/đọc cache ⇒ hành vi
     // như `--no-cache` (áp trước cả nhánh `--vm`).
-    if stdin_ra {
+    if nguon_chuoi {
         dung_cache = false;
     }
     if dump_deps {
