@@ -46,7 +46,7 @@ fn const_bool(decoded: &[Option<Result<Value, String>>], idx: u32) -> Option<boo
 }
 
 /// **Sóng 116 (VD-512)**: literal `str` đã giải mã — dùng cho `s = s + "..."` tại chỗ.
-fn const_text<'a>(decoded: &'a [Option<Result<Value, String>>], idx: u32) -> Option<&'a str> {
+fn const_text(decoded: &[Option<Result<Value, String>>], idx: u32) -> Option<&str> {
     match decoded.get(idx as usize)? {
         Some(Ok(Value::Str(s))) => Some(s),
         _ => None,
