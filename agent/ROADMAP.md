@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-514` — Sóng 117 `plan/std-math` đã xong: `std.math` 26 hàm + `std.base64` 6 hàm, API-STD 208; 8/8 cổng `ps`+`psvn`; Sóng 118 `std-sys-a` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R51-viscript.md`](reports/R51-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..514`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-515` — Sóng 118 `plan/std-sys-a` đã xong: `std.env` 7 hàm + `std.io` 3 hàm, API-STD 218; 8/8 cổng `ps`+`psvn`; Sóng 119 `std-http-v2` + `v0.2.0` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R52-viscript.md`](reports/R52-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..515`) trước.
 
 ## 1. Mốc hiện hành
 
@@ -11,6 +11,7 @@
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
 - **Sóng 116 (`VD-513`, `plan/perf-v7`) — DONE**: `str_concat` 129,0→1,485 ms (−98,8%), `set_ops` −7,9%, `json` −2,3%, `map_lookup` không vá; 8/8 cổng `ps`+`psvn`, stdout sha 11/11 không đổi.
 - **Sóng 117 (`VD-514`, `plan/std-math`) — DONE**: `std.math` 26 hàm + `std.base64` 6 hàm; API-STD 176→208; unit/CLI parity + `api_dong_bang` PASS; 8/8 cổng.
+- **Sóng 118 (`VD-515`, `plan/std-sys-a`) — DONE**: `EnvHost`/`IoHost` + `std.env` 7 hàm + `std.io` 3 hàm; API-STD 208→218; parity interp≡VM; 8/8 cổng.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` được duyệt ở Sóng 120), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
@@ -27,7 +28,7 @@
 |---|---|---|---|
 | **116** | `plan/perf-v7` | **DONE**: string builder/concat (−98,8%), `set_ops` (−7,9%), `json` (−2,3%), `map_lookup` không vá | — |
 | **117** | `plan/std-math` | **DONE**: `std.math` 26 hàm + `std.base64` 6 hàm; API-STD 208 | — |
-| **118** | `plan/std-sys-a` | `std.env` (get/has/vars/os/arch/home_dir/temp_dir) + `std.io` (eprint/eprintln/is_tty) qua host trait; default `VS0604` trên WASI | — |
+| **118** | `plan/std-sys-a` | **DONE**: `std.env` 7 hàm + `std.io` 3 hàm qua `EnvHost`/`IoHost`; API-STD 218 | — |
 | **118b** | `plan/std-sys-b` | `std.io.read_stdin/read_line`, `std.proc` (pid/exit/run/run_with + `ProcOut`), `time.sleep_ms` — cần thiết kế timeout/cancel/frame trước | — |
 | **119** | `plan/std-http-v2` | `HttpResp`, `http.request`, `post/post_json/put/patch/delete/get_resp`, gzip/chunked, `cap[Net]`, SSRF/redirect an toàn; E2E mock TCP | **`v0.2.0`** |
 | **119b** | `plan/std-rand` | `std.rand` (SplitMix64/Xoshiro256**, seed từ host/time; int/float/bool/bytes/uuid/choice/shuffle/seeded) — CSPRNG cần quyết định dep/host riêng | — |
