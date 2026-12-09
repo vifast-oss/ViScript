@@ -2,7 +2,7 @@
 use super::super::*;
 
 /// Các hàm `std.map.*` **chỉ đọc** đối số — nhận lát mượn (0 `Vec` trung gian), ST-420a.
-pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
+pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
         // ----- std.map -----
@@ -30,6 +30,24 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let mac_dinh = args[2].clone();
             // **ST-315b**: tra qua `VisMap::get` — dùng chỉ mục băm khi map đủ lớn.
             Ok(kv.get(&k).cloned().unwrap_or(mac_dinh))
+        }
+        // **Sóng 156 (VD-554)** — lọc theo **cặp** `(k, v)`; giữ thứ tự chèn; `f` phải trả `bool`.
+        StdId::MapFilter => {
+            let kv = ban_do(name, &args[0], 0, span)?;
+            let mut out: Vec<(Value, Value)> = Vec::new();
+            for (k, v) in kv.iter() {
+                match host.call(&args[1], vec![k.clone(), v.clone()], span)? {
+                    Value::Bool(true) => out.push((k.clone(), v.clone())),
+                    Value::Bool(false) => {}
+                    other => {
+                        return Err(loi(
+                            format!("`{name}`: hàm lọc phải trả `bool`, được `{}`", other.show()),
+                            span,
+                        ))
+                    }
+                }
+            }
+            Ok(Value::map(out))
         }
         // **Sóng 153 (VD-551)** — đảo map: giá trị thành khoá; giá trị trùng ⇒ **khoá cuối
         // thắng**, giữ vị trí xuất hiện đầu (đúng `VisMap::insert` Q1/Q2).

@@ -56,6 +56,7 @@ impl<'a> Checker<'a> {
                     | vis_hir::stdlib::Ty::FnStr
                     | vis_hir::stdlib::Ty::FnBool
                     | vis_hir::stdlib::Ty::Fn2
+                    | vis_hir::stdlib::Ty::Fn2Bool
             ) {
                 continue;
             }

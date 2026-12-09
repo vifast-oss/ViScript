@@ -168,8 +168,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
-        | StdId::MapValues | StdId::MapGetOr | StdId::MapInvert => {
-            dispatch::map::goi(id, args, span)
+        | StdId::MapValues | StdId::MapGetOr | StdId::MapInvert | StdId::MapFilter => {
+            dispatch::map::goi(host, id, args, span)
         }
         // `map.remove`/`merge` cần sở hữu — không bao giờ tới đây (xem [`call_by_id`]).
         StdId::MapRemove | StdId::MapMerge => {

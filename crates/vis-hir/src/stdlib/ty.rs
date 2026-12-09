@@ -39,6 +39,9 @@ pub enum Ty {
     /// **Sóng 154 (VD-552)** — `fn(U, T) -> U` cho `list.reduce`; hạ `Type::Error` như
     /// `FnKhoa`, tầng chạy kiểm (lambda chưa chú thích).
     Fn2,
+    /// **Sóng 156 (VD-554)** — `fn(K, V) -> bool` cho `map.filter`; hạ `Type::Error`,
+    /// tầng chạy kiểm kiểu trả như `FnBool`.
+    Fn2Bool,
     /// `Result[str, str]` — ST-33 (`std.fs.read`, `std.fs.list` lỗi trả `str`).
     ResultStrStr,
     /// `Result[(), str]` — ST-33 (`std.fs.write`).
@@ -259,7 +262,7 @@ impl Ty {
             Ty::Map(k, v) => Type::Map(Box::new(k.sang_type()), Box::new(v.sang_type())),
             // Closure chưa suy kiểu hai chiều (VS0 nợ, xem JOURNAL ST-26) ⇒ vẫn **không** kiểm tĩnh
             // ở tyck; tầng chạy kiểm "gọi được" và "khoá trả `int` **hoặc** `str`" (VS0501, ST-56).
-            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 => Type::Error,
+            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool => Type::Error,
         }
     }
 
@@ -283,6 +286,7 @@ impl Ty {
             Ty::FnStr => "fn(T) -> str",
             Ty::FnBool => "fn(T) -> bool",
             Ty::Fn2 => "fn(U, T) -> U",
+            Ty::Fn2Bool => "fn(K, V) -> bool",
             Ty::Error => "Error",
             Ty::Json => "Json",
             Ty::ResultJsonErr => "Result[Json, Error]",

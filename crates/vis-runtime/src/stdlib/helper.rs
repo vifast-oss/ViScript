@@ -211,7 +211,7 @@ pub(crate) mod chung {
             Ty::ListStr => {
                 matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Str(_))))
             }
-            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 => {
+            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool => {
                 matches!(a, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_))
             }
             // **ST-33: `std.fs` trả `Result[..]` — kiểu **trả**, không dùng để kiểm đối số.

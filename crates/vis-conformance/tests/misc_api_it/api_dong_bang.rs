@@ -138,6 +138,7 @@ fn kieu_ty(t: &vis_hir::stdlib::Ty) -> String {
         Ty::FnStr => "fn(T) -> str".to_string(),
         Ty::FnBool => "fn(T) -> bool".to_string(),
         Ty::Fn2 => "fn(U, T) -> U".to_string(),
+        Ty::Fn2Bool => "fn(K, V) -> bool".to_string(),
         Ty::ResultStrStr => "Result[str, Error]".to_string(),
         Ty::ResultUnitStr => "Result[(), Error]".to_string(),
         Ty::ResultListStrStr => "Result[list[str], Error]".to_string(),

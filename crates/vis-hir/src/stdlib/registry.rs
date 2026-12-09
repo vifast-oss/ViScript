@@ -435,6 +435,8 @@ std_registry! {
     MapInvert => "map.invert": [Ty::Map(&Ty::Var(0), &Ty::Var(1))] -> Ty::Map(&Ty::Var(1), &Ty::Var(0)),
     // ----- std.list reduce (Sóng 154, VD-552) -----
     ListReduce => "list.reduce": [Ty::List(&Ty::Var(0)), Ty::Var(1), Ty::Fn2] -> Ty::Var(1),
+    // ----- std.map filter (Sóng 156, VD-554) -----
+    MapFilter => "map.filter": [Ty::Map(&Ty::Var(0), &Ty::Var(1)), Ty::Fn2Bool] -> Ty::Map(&Ty::Var(0), &Ty::Var(1)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -57,6 +57,8 @@ mod list_reduce;
 mod list_sort_desc;
 #[path = "stdlib_it/log.rs"]
 mod log;
+#[path = "stdlib_it/map_filter.rs"]
+mod map_filter;
 #[path = "stdlib_it/map_invert.rs"]
 mod map_invert;
 #[path = "stdlib_it/math.rs"]
