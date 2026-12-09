@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-527` — Sóng 130 đã phát hành `v0.2.0` với 9 asset, E2E `ps`+`psvn`; API-STD 258; Sóng 131 `std.bytes` + helper `std.json` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R64-viscript.md`](reports/R64-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..527`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-528` — Sóng 131 đã xong `std.bytes` 10 hàm, API-STD 268/21; 8/8 cổng `ps`+`psvn`; Sóng 132 helper `std.json` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R65-viscript.md`](reports/R65-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..528`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `215610b7` (tag `v0.2.0`) — Sóng 130 đã ghép `--ff-only`; `826` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `62365877` — Sóng 131 đã ghép `--ff-only`; `828` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -24,6 +24,7 @@
 - **Sóng 128 (`VD-525`, `plan/std-crypto512`) — DONE**: SHA-512/HMAC; API-STD 258; 8/8 cổng.
 - **Sóng 129 (`VD-526`, `plan/release-v020`) — DONE**: bump `0.1.1 → 0.2.0`; cache `v020`; CHANGELOG/SPEC/COMPAT/README/VISUP/VSIX; 8/8 cổng.
 - **Sóng 130 (`VD-527`, `plan/release-v020-tag`) — DONE**: tag + Release `v0.2.0` 9 asset; E2E `ps`+`psvn`; `visup --features net-sig`.
+- **Sóng 131 (`VD-528`, `plan/std-bytes`) — DONE**: `std.bytes` 10 hàm trên `bytes` thật; API-STD 268/21; 8/8 cổng.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
@@ -54,6 +55,7 @@
 | **120** | `plan/std-regex` | ADR duyệt `regex-lite` (0 dep bắc cầu, 0 `unsafe`, tuyến tính chống ReDoS) **hoặc** NFA thuần Rust; `is_valid/is_match/find/find_all/captures/replace/replace_all/split`; cache mẫu nhỏ | — |
 | **121** | `plan/std-formats` | `std.csv` (RFC 4180), `std.toml` (decode/encode), `std.base64` (std/url/str), `std.url` (parse/encode/decode/query) | — |
 | **122** | `plan/std-bytes-json` | `std.bytes` (len/slice/concat/from_str/to_str/hex/list/starts_with/ends_with/index_of), helper `std.json` (`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null`) | **`v0.3.0`** |
+| **131** | `plan/std-bytes` | **DONE**: `std.bytes` 10 hàm trên kiểu `bytes` thật; API-STD 268/21 | — |
 | **129** | `plan/release-v020` | **DONE**: bump `v0.2.0` + CHANGELOG thư viện thực dụng; tag/Release ở Sóng 130 | **`v0.2.0`** |
 
 ### Chặng 3 — CLI & Dịch vụ nhẹ → `v0.4.0` (Sóng 123–124)
