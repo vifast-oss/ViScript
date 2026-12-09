@@ -925,15 +925,15 @@ fn sang_type_dung_ten_bien_kieu() {
     );
 }
 
-/// 16/38 chữ ký đổi (VD-99 (4)): `std.list` 8 + `std.map` 5 + `std.json` 3.
+/// 17/38 chữ ký đổi (VD-99 (4)): `std.list` 8 + `std.map` 6 + `std.json` 3.
 #[test]
-fn muoi_sau_chu_ky_generic_dung_hinh_dang() {
+fn muoi_bay_chu_ky_generic_dung_hinh_dang() {
     let t = Ty::Var(0);
     let list_t = Ty::List(&Ty::Var(0));
     let k = Ty::Var(1);
     let v = Ty::Var(2);
     let map_kv = Ty::Map(&Ty::Var(1), &Ty::Var(2));
-    let ca: [(&str, &[Ty], Ty); 16] = [
+    let ca: [(&str, &[Ty], Ty); 17] = [
         ("list.sort", &[list_t], list_t),
         ("list.sort_by", &[list_t, Ty::FnKhoa], list_t),
         ("list.reverse", &[list_t], list_t),
@@ -952,6 +952,7 @@ fn muoi_sau_chu_ky_generic_dung_hinh_dang() {
         // **ST-365a**: khoá là `Var(1)` (= `K` của map) như `map.contains_key`, không còn `str`.
         ("map.get_or", &[map_kv, k, v], v),
         ("map.remove", &[map_kv, k], map_kv),
+        ("map.insert", &[map_kv, k, v], map_kv),
         ("json.encode", &[t], Ty::Str),
         ("json.encode_pretty", &[t], Ty::Str),
         ("json.decode", &[Ty::Str], Ty::ResultJsonErr),

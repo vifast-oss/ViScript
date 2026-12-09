@@ -65,6 +65,36 @@ fn main():
 }
 
 #[test]
+fn map_insert_khoa_dac_biet_va_remove_roi_insert() {
+    // **Sóng 160 (VD-558)**: remove→insert đưa khoá về cuối (Q3); NaN không `eq` chính nó
+    // ⇒ mỗi lần chèn một entry; khoá list lồng so cấu trúc ⇒ cập nhật tại chỗ.
+    let src = r#"use std.map
+fn main():
+    let m = {"a": 1, "b": 2}
+    let r = map.remove(m, "a")
+    print(map.insert(r, "a", 9))
+
+    var f: map[float, int] = {}
+    let nan = 0.0 / 0.0
+    let f1 = map.insert(f, nan, 1)
+    let f2 = map.insert(f1, nan, 2)
+    print(len(f2))
+    print(f2)
+
+    var l: map[list[int], str] = {}
+    let l1 = map.insert(l, [1, 2], "a")
+    let l2 = map.insert(l1, [1, 2], "b")
+    print(l2)
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    assert_eq!(
+        o,
+        "{\"b\": 2, \"a\": 9}\n2\n{NaN: 1, NaN: 2}\n{[1, 2]: b}\n"
+    );
+}
+
+#[test]
 fn map_insert_sai_arity_va_sai_kieu_bi_tu_choi() {
     let arity = r#"use std.map
 fn main():

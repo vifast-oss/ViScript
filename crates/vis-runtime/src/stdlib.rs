@@ -97,12 +97,12 @@ pub fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span) -> R<
 
 /// Dispatch theo `StdId` — `match` vét cạn, O(1) (không so chuỗi trong từng nhánh).
 ///
-/// **ST-316a F5**: `args` nhận **sở hữu** (đã là vậy từ trước) — `std.map.remove`/`merge` dùng
+/// **ST-316a F5**: `args` nhận **sở hữu** (đã là vậy từ trước) — `std.map.remove`/`merge`/`insert` dùng
 /// quyền sở hữu đó để sửa map tại chỗ khi không chia sẻ (`Rc::make_mut`), không dựng lại map.
 /// **ST-325a**: thân các nhánh `std.*` chuyển sang `dispatch/*.rs`;
 /// router này vẫn **vét cạn compile-time** (không `_ =>`) — thêm `StdId` ⇒ rustc bắt sửa ở đây.
 /// **ST-420a (VD-503)**: mọi hàm chỉ đọc đối số đi `call_by_id_slice` trên lát mượn
-/// (0 `Vec` trung gian); chỉ `map.remove`/`merge` cần quyền sở hữu.
+/// (0 `Vec` trung gian); chỉ `map.remove`/`merge`/`insert` cần quyền sở hữu.
 pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Span) -> R<Value> {
     match id {
         StdId::MapRemove | StdId::MapMerge | StdId::MapInsert => {
@@ -119,7 +119,7 @@ pub fn std_can_slice(id: StdId) -> bool {
 }
 
 /// **ST-420a (VD-503)** — gọi hàm `std.*` chỉ-đọc trên lát đối số **mượn** (0 alloc `Vec`);
-/// vẫn kiểm chữ ký O(1) như [`call_std_checked`]. `map.remove`/`merge` **không** đi đường này.
+/// vẫn kiểm chữ ký O(1) như [`call_std_checked`]. `map.remove`/`merge`/`insert` **không** đi đường này.
 pub fn call_std_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     if !std_can_slice(id) {
         return Err(loi(
