@@ -7780,3 +7780,17 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
     rộng **36 → 44 ca** (2 engine × 22); các ví dụ khác vẫn strict caps.
 - **Không đổi**: API-STD giữ 313/26, không thêm Ty/module, không đổi code runtime.
 - **Bằng chứng**: smoke **44/44 PASS** trên `ps` (interp + VM); gate --fast + psvn gate.
+
+### VD-551 — Sóng 153 (`plan/std-map-invert`): `map.invert`, API-STD 314/26 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: tra ngược map (giá trị → khoá) phải tự duyệt `keys`; thêm hàm thuần, 0 dep.
+- **API (1 hàm, API-STD 313 → 314, module 26 giữ nguyên)**:
+  - `map.invert(m: map[K, V]) -> map[V, K]` — mỗi cặp đảo; **giá trị trùng ⇒ khoá cuối
+    thắng**, giữ **vị trí xuất hiện đầu** của giá trị (đúng `VisMap::insert` Q1/Q2: cập nhật
+    tại chỗ, giữ khoá gốc/vị trí chèn đầu); rỗng ⇒ `{}`; khoá/giá trị bất kỳ (kể cả `int`).
+- **Vị trí code**: `dispatch/map.rs` (nhánh đọc, quét tuyến tính với `eq` cấu trúc);
+  registry/router/counts; `agent/API-STD.txt` regen 314/26.
+- **Test**: CLI parity interp ≡ VM `stdlib_it/map_invert.rs` (trùng giá trị last-wins, map
+  chuỗi, rỗng, khoá `int`); `stdid_tests` 314; `stdlib_ty` 314; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
