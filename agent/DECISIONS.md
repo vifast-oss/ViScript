@@ -7510,3 +7510,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   (ngưỡng Agent 0); thêm tệp `docs/` có fence `vis` sẽ đổi số khối và đỏ cổng. Ví dụ nằm ở
   `vi-du/` (không bị quét bởi `doc-examples`/`readme-examples`), README chỉ thêm đường dẫn.
 - **Bằng chứng**: smoke 16/16 PASS trên `ps` (interp + VM); `gate --fast` + psvn gate @ SHA cuối.
+
+### VD-537 — Sóng 139 (`plan/std-regex-captures`): `regex.captures`/`captures_all`, API-STD 291/24 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `std.regex` mới có khớp/thay thế, thiếu **nhóm bắt** — nhu cầu phổ biến khi
+  bóc log/định dạng. `regex-lite 0.1.9` (ADR `VD-521`) hỗ trợ captures, không thêm dependency.
+- **API (2 hàm, API-STD 289 → 291, module 24 giữ nguyên)**:
+  - `regex.captures(pattern: str, s: str) -> Result[list[str?], Error]` — khớp **đầu tiên**;
+    phần tử 0 = toàn khớp, 1..n = nhóm bắt; nhóm **không tham gia** ⇒ `None`; **không khớp**
+    ⇒ `Ok([])`; mẫu hỏng ⇒ `Err(Error)` dữ liệu.
+  - `regex.captures_all(pattern, s) -> Result[list[list[str?]], Error]` — mọi khớp không chồng,
+    mỗi phần tử đúng dạng của `captures`.
+- **Ty mới**: `ResultListOptStrErr` (`Result[list[str?], Error]`) và
+  `ResultListListOptStrErr` (`Result[list[list[str?]], Error]`); render trong
+  `sang_type`/`ten`/`api_dong_bang::kieu_ty`; `helper::kiem_sig` xếp nhóm **kiểu trả**.
+- **Vị trí code**: `dispatch/regex.rs` (helper `nhom`), registry 2 hàng, router, counts.
+- **Test**: 3 unit dispatch (mẫu hỏng gồm captures; nhóm 0/1/2; nhóm optional ⇒ `None`;
+  không khớp ⇒ list rỗng; captures_all 2 khớp) + CLI parity interp ≡ VM
+  `stdlib_it/regex_captures.rs`; `stdid_tests` 291; `stdlib_ty` 291; `api_dong_bang` 3/3;
+  `agent/API-STD.txt` regen 291/24.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1.
