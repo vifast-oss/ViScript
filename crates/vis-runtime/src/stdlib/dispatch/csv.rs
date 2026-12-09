@@ -8,6 +8,10 @@
 use super::super::*;
 
 fn parse(s: &str) -> Result<Vec<Vec<String>>, String> {
+    parse_with(s, ',')
+}
+
+fn parse_with(s: &str, delim: char) -> Result<Vec<Vec<String>>, String> {
     let s = s.strip_prefix('\u{feff}').unwrap_or(s);
     if s.is_empty() {
         return Ok(Vec::new());
@@ -32,7 +36,7 @@ fn parse(s: &str) -> Result<Vec<Vec<String>>, String> {
                         in_quotes = false;
                         i += 1;
                         if let Some(&n) = cs.get(i) {
-                            if n != ',' && n != '\r' && n != '\n' {
+                            if n != delim && n != '\r' && n != '\n' {
                                 return Err(format!(
                                     "sau dấu đóng quote phải là `,`/xuống dòng, gặp `{n}`"
                                 ));
@@ -57,7 +61,7 @@ fn parse(s: &str) -> Result<Vec<Vec<String>>, String> {
                 co_du_lieu = true;
                 i += 1;
             }
-            ',' => {
+            c if c == delim => {
                 row.push(std::mem::take(&mut field));
                 co_du_lieu = true;
                 i += 1;
@@ -94,8 +98,8 @@ fn parse(s: &str) -> Result<Vec<Vec<String>>, String> {
     Ok(rows)
 }
 
-fn quote(f: &str) -> String {
-    if f.contains([',', '"', '\r', '\n']) {
+fn quote(f: &str, delim: char) -> String {
+    if f.contains([delim, '"', '\r', '\n']) {
         format!("\"{}\"", f.replace('"', "\"\""))
     } else {
         f.to_string()
@@ -103,8 +107,18 @@ fn quote(f: &str) -> String {
 }
 
 fn encode(rows: &[Vec<String>]) -> String {
+    encode_with(rows, ',')
+}
+
+fn encode_with(rows: &[Vec<String>], delim: char) -> String {
+    let d = delim.to_string();
     rows.iter()
-        .map(|r| r.iter().map(|f| quote(f)).collect::<Vec<_>>().join(","))
+        .map(|r| {
+            r.iter()
+                .map(|f| quote(f, delim))
+                .collect::<Vec<_>>()
+                .join(&d)
+        })
         .collect::<Vec<_>>()
         .join("\r\n")
 }
@@ -127,30 +141,86 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
         }
         StdId::CsvEncode => {
-            let Value::List(rows) = &args[0] else {
-                return Err(loi(
-                    format!("`{name}`: đối số 1 cần `list[list[str]]`"),
-                    span,
-                ));
-            };
-            let mut out: Vec<Vec<String>> = Vec::with_capacity(rows.len());
-            for r in rows.iter() {
-                let Value::List(fs) = r else {
-                    return Err(loi(format!("`{name}`: mỗi hàng phải là `list[str]`"), span));
-                };
-                let mut cap = Vec::with_capacity(fs.len());
-                for f in fs.iter() {
-                    let Value::Str(s) = f else {
-                        return Err(loi(format!("`{name}`: field phải là `str`"), span));
-                    };
-                    cap.push(s.clone());
-                }
-                out.push(cap);
-            }
+            let out = hang(name, &args[0], span)?;
             Ok(Value::Str(encode(&out)))
+        }
+        StdId::CsvParseWith => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let delim = match ky_tu(name, &args[1], 1, span) {
+                Ok(c) => c,
+                Err(e) => {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!("`{name}`: {e}"),
+                        None,
+                    )))
+                }
+            };
+            match parse_with(s, delim) {
+                Ok(rows) => Ok(Value::ok(Value::list(
+                    rows.into_iter()
+                        .map(|r| Value::list(r.into_iter().map(Value::Str).collect::<Vec<_>>()))
+                        .collect::<Vec<_>>(),
+                ))),
+                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: {e}"),
+                    None,
+                ))),
+            }
+        }
+        StdId::CsvEncodeWith => {
+            let out = hang(name, &args[0], span)?;
+            let delim = match ky_tu(name, &args[1], 1, span) {
+                Ok(c) => c,
+                Err(e) => {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!("`{name}`: {e}"),
+                        None,
+                    )))
+                }
+            };
+            Ok(Value::ok(Value::Str(encode_with(&out, delim))))
         }
         _ => unreachable!("dispatch::csv::goi chỉ nhận StdId::Csv*"),
     }
+}
+
+fn ky_tu(name: &str, v: &Value, _i: usize, _span: Span) -> Result<char, String> {
+    let Value::Str(s) = v else {
+        return Err(format!("`{name}`: delimiter phải là `str`"));
+    };
+    let mut it = s.chars();
+    let c = it.next().ok_or_else(|| "delimiter rỗng".to_string())?;
+    if it.next().is_some() {
+        return Err("delimiter phải là đúng một ký tự".to_string());
+    }
+    if c == '"' || c == '\r' || c == '\n' || c == '\0' {
+        return Err(format!("delimiter `{c}` không hợp lệ"));
+    }
+    Ok(c)
+}
+
+fn hang(name: &str, v: &Value, span: Span) -> Result<Vec<Vec<String>>, Abort> {
+    let Value::List(rows) = v else {
+        return Err(loi(
+            format!("`{name}`: đối số 1 cần `list[list[str]]`"),
+            span,
+        ));
+    };
+    let mut out: Vec<Vec<String>> = Vec::with_capacity(rows.len());
+    for r in rows.iter() {
+        let Value::List(fs) = r else {
+            return Err(loi(format!("`{name}`: mỗi hàng phải là `list[str]`"), span));
+        };
+        let mut cap = Vec::with_capacity(fs.len());
+        for f in fs.iter() {
+            let Value::Str(s) = f else {
+                return Err(loi(format!("`{name}`: field phải là `str`"), span));
+            };
+            cap.push(s.clone());
+        }
+        out.push(cap);
+    }
+    Ok(out)
 }
 
 #[cfg(test)]
@@ -175,6 +245,24 @@ mod tests {
         assert!(parse("\"chưa đóng").is_err());
         assert!(parse("a\"b\"").is_err());
         assert!(parse("\"a\"b").is_err());
+    }
+
+    #[test]
+    fn delimiter_tuy_chinh() {
+        assert_eq!(
+            parse_with("a\tb\r\n1\t2", '\t').unwrap(),
+            vec![vec!["a", "b"], vec!["1", "2"]]
+        );
+        assert_eq!(
+            parse_with("x;\"y;z\"\n", ';').unwrap(),
+            vec![vec!["x", "y;z"]]
+        );
+        assert_eq!(
+            encode_with(&[vec!["a".to_string(), "b\tc".to_string()]], '\t'),
+            "a\t\"b\tc\""
+        );
+        assert!(parse_with("a\tb", '\t').is_ok());
+        assert!(parse_with("a,b", ';').unwrap()[0].len() == 1);
     }
 
     #[test]

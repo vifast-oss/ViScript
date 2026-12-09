@@ -32,6 +32,8 @@ mod bytes;
 mod crypto512;
 #[path = "stdlib_it/csv.rs"]
 mod csv;
+#[path = "stdlib_it/csv_delim.rs"]
+mod csv_delim;
 #[path = "stdlib_it/duration.rs"]
 mod duration;
 #[path = "stdlib_it/env_io.rs"]

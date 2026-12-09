@@ -349,6 +349,9 @@ std_registry! {
     // ----- std.csv (Sóng 123, VD-520) -----
     CsvParse => "csv.parse": [Ty::Str] -> Ty::ResultListListStrErr,
     CsvEncode => "csv.encode": [Ty::List(&Ty::ListStr)] -> Ty::Str,
+    // ----- std.csv delimiter tuỳ chỉnh (Sóng 137, VD-535) -----
+    CsvParseWith => "csv.parse_with": [Ty::Str, Ty::Str] -> Ty::ResultListListStrErr,
+    CsvEncodeWith => "csv.encode_with": [Ty::List(&Ty::ListStr), Ty::Str] -> Ty::ResultStrErr,
     // ----- std.regex (Sóng 124, VD-521) -----
     RegexIsValid => "regex.is_valid": [Ty::Str] -> Ty::Bool,
     RegexIsMatch => "regex.is_match": [Ty::Str, Ty::Str] -> Ty::ResultBoolErr,

@@ -38,7 +38,9 @@ crypto.sha256_bytes	(list[int]) -> Result[str, Error]
 crypto.sha512	(str) -> str
 crypto.sha512_bytes	(list[int]) -> Result[str, Error]
 csv.encode	(list[list[str]]) -> str
+csv.encode_with	(list[list[str]], str) -> Result[str, Error]
 csv.parse	(str) -> Result[list[list[str]], Error]
+csv.parse_with	(str, str) -> Result[list[list[str]], Error]
 env.arch	() -> str
 env.get	(str) -> str?
 env.has	(str) -> bool
