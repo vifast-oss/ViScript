@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+"""vis-docs-check — cổng tài liệu: liên kết tương đối, index archive, trần dung lượng.
+
+Kiểm **tài liệu đang hiệu lực** (không sửa nội dung lịch sử):
+
+1. **Liên kết tương đối** trong `README.md`, `docs/**/*.md`, `agent/*.md` (kể cả
+   `agent/archive/INDEX.md` và `agent/archive/README.md`), `editors/**/*.md`.
+   Bỏ qua code fence, inline code, URL `http(s)`/`mailto` và neo `#...`.
+2. **Index archive**: mọi đường dẫn `agent/archive/...` trong `INDEX.md` phải tồn tại;
+   mọi tệp trong `agent/archive/` (trừ `INDEX.md`, `README.md`) phải có hàng trong INDEX.
+3. **Index quyết định**: gọi `test/report/gen_decisions_index.py --check` khi có
+   `agent/DECISIONS.md` (script tự bỏ qua trên cây thử không có tệp).
+4. **Trần dung lượng**: `agent/STATE.md` ≤ 150 dòng / 20 KB, `agent/ROADMAP.md`
+   ≤ 250 dòng / 30 KB, `agent/HOST-BAO-DAM.md` ≤ 120 dòng; `agent/SO-NO.md` không dòng
+   nào > 2.000 ký tự và §8 phải cộng đúng (tổng = mở + đóng + VS3 + không làm + điều hướng).
+
+    bin/vis-docs-check
+    bin/vis-docs-check --self-test
+    bin/vis-docs-check --root /đường/dẫn/repo --quiet
+
+Mã thoát: 0 = sạch, 1 = có lỗi, 2 = lỗi tham số.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+from contextlib import contextmanager
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Trần tài liệu điều khiển (dòng, byte). `None` = không đặt trần byte.
+LIMITS: list[tuple[str, int, int | None]] = [
+    ("agent/STATE.md", 150, 20 * 1024),
+    ("agent/ROADMAP.md", 250, 30 * 1024),
+    ("agent/HOST-BAO-DAM.md", 120, None),
+]
+SO_NO = "agent/SO-NO.md"
+SO_NO_MAX_LINE = 2000
+ARCHIVE = "agent/archive"
+ARCHIVE_INDEX = "agent/archive/INDEX.md"
+
+LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+
+
+def sources(root: Path) -> list[Path]:
+    """Tệp markdown đang hiệu lực cần soát liên kết (không quét archive lịch sử)."""
+    out: set[Path] = set(root.glob("*.md"))
+    out.update((root / "docs").rglob("*.md"))
+    out.update((root / "agent").glob("*.md"))
+    out.update((root / "editors").rglob("*.md"))
+    for rel in ("agent/archive/INDEX.md", "agent/archive/README.md"):
+        p = root / rel
+        if p.exists():
+            out.add(p)
+    return sorted(p for p in out if p.is_file())
+
+
+def iter_links(path: Path):
+    """(số dòng 1-based, đích thô) cho liên kết markdown ngoài code fence/inline code."""
+    fence: str | None = None
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for lineno, line in enumerate(text.splitlines(), 1):
+        stripped = line.lstrip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            marker = stripped[:3]
+            if fence is None:
+                fence = marker
+            elif fence == marker:
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        clean = re.sub(r"`[^`]*`", "", line)
+        for m in LINK.finditer(clean):
+            yield lineno, m.group(1).strip()
+
+
+def destination(raw: str) -> str | None:
+    """Chuẩn hoá đích: bỏ `<...>`/title, giải mã `%20`; None nếu là URL/neo."""
+    if raw.startswith("<"):
+        end = raw.find(">")
+        if end == -1:
+            return None
+        raw = raw[1:end]
+    else:
+        raw = raw.split()[0] if raw.split() else ""
+    raw = unquote(raw).strip()
+    if not raw or raw.startswith("#") or SCHEME.match(raw):
+        return None
+    return raw.split("#", 1)[0].split("?", 1)[0]
+
+
+def resolve(root: Path, src: Path, dest: str) -> Path:
+    if dest.startswith("/"):
+        return root / dest.lstrip("/")
+    return src.parent / dest
+
+
+def check_links(root: Path) -> tuple[list[str], dict[str, int]]:
+    problems: list[str] = []
+    files = sources(root)
+    checked = 0
+    for src in files:
+        for lineno, raw in iter_links(src):
+            dest = destination(raw)
+            if dest is None:
+                continue
+            checked += 1
+            if not resolve(root, src, dest).exists():
+                problems.append(
+                    f"{src.relative_to(root).as_posix()}:{lineno}: liên kết gãy -> {dest}"
+                )
+    return problems, {"links": checked, "sources": len(files)}
+
+
+def check_archive_index(root: Path) -> tuple[list[str], dict[str, int]]:
+    idx = root / ARCHIVE_INDEX
+    arch = root / ARCHIVE
+    if not idx.exists() or not arch.is_dir():
+        return [], {"archive_files": 0}
+    problems: list[str] = []
+    listed: set[str] = set()
+    for line in idx.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.startswith("|"):
+            continue
+        for token in re.findall(r"`([^`]+)`", line):
+            if token.startswith("agent/archive/"):
+                listed.add(token)
+    for rel in sorted(listed):
+        p = root / rel
+        if rel.endswith("/*"):
+            if not p.parent.is_dir():
+                problems.append(f"agent/archive/INDEX.md: trỏ tới thư mục không tồn tại -> {rel}")
+        elif not p.exists():
+            problems.append(f"agent/archive/INDEX.md: trỏ tới tệp không tồn tại -> {rel}")
+    files = [
+        p
+        for p in arch.rglob("*")
+        if p.is_file() and p.name not in {"INDEX.md", "README.md"}
+    ]
+    for p in sorted(files):
+        rel = p.relative_to(root).as_posix()
+        if rel not in listed:
+            problems.append(f"agent/archive: {rel} chưa có trong INDEX")
+    return problems, {"archive_files": len(files)}
+
+
+def check_decisions_index(root: Path) -> list[str]:
+    if not (root / "agent/DECISIONS.md").exists():
+        return []
+    gen = root / "test/report/gen_decisions_index.py"
+    if not gen.exists():
+        return ["thiếu test/report/gen_decisions_index.py để kiểm DECISIONS-INDEX"]
+    r = subprocess.run(
+        [sys.executable, str(gen), "--root", str(root), "--check"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if r.returncode == 0:
+        return []
+    detail = (r.stdout + r.stderr).strip().splitlines()
+    tail = detail[-3:] if detail else [f"exit {r.returncode}"]
+    return ["DECISIONS-INDEX lệch: " + " | ".join(tail)]
+
+
+def _so_no_numbers(sec: list[str]) -> dict[str, int | None]:
+    def num(pred) -> int | None:
+        for line in sec:
+            if line.startswith("|") and pred(line):
+                m = re.search(r"\*\*([0-9]+)\*\*", line)
+                if m:
+                    return int(m.group(1))
+        return None
+
+    return {
+        "tổng": num(lambda l: "Tổng dòng bảng chính" in l),
+        "mở": num(lambda l: "`mở`" in l),
+        "đóng": num(lambda l: "`đóng`" in l),
+        "VS3": num(lambda l: "`chuyển VS3`" in l),
+        "không làm": num(lambda l: "`không làm có lý do`" in l),
+        "điều hướng": num(lambda l: "Không phải nợ" in l),
+    }
+
+
+def check_so_no(root: Path) -> tuple[list[str], dict[str, int]]:
+    p = root / SO_NO
+    if not p.exists():
+        return [], {}
+    problems: list[str] = []
+    text = p.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
+    for lineno, line in enumerate(lines, 1):
+        if len(line) > SO_NO_MAX_LINE:
+            problems.append(
+                f"{SO_NO}:{lineno}: dòng dài {len(line)} ký tự (> {SO_NO_MAX_LINE})"
+            )
+    start = next((i for i, l in enumerate(lines) if re.match(r"^##\s+8\.", l)), None)
+    if start is None:
+        problems.append(f"{SO_NO}: thiếu mục '## 8. Tóm tắt'")
+        return problems, {"so_no_max_line": max((len(x) for x in lines), default=0)}
+    end = next((j for j in range(start + 1, len(lines)) if lines[j].startswith("## ")), len(lines))
+    sec = lines[start:end]
+    vals = _so_no_numbers(sec)
+    missing = [k for k, v in vals.items() if v is None]
+    if missing:
+        problems.append(f"{SO_NO} §8: thiếu chỉ số " + ", ".join(missing))
+    else:
+        total = vals["tổng"]
+        parts = vals["mở"] + vals["đóng"] + vals["VS3"] + vals["không làm"] + vals["điều hướng"]
+        if total != parts:
+            problems.append(
+                f"{SO_NO} §8: tổng {total} ≠ mở+đóng+VS3+không làm+điều hướng = {parts}"
+            )
+        kiem = next((l for l in sec if l.startswith("Kiểm:")), None)
+        k = (
+            re.search(
+                r"Kiểm:\s*(\d+)\s+mở\s*\+\s*(\d+)\s+đóng\s*\+\s*(\d+)\s+VS3\s*\+\s*"
+                r"(\d+)\s+không làm\s*\+\s*(\d+)\s+điều hướng\s*=\s*\*\*(\d+)\*\*",
+                kiem or "",
+            )
+            if kiem
+            else None
+        )
+        if not k:
+            problems.append(f"{SO_NO} §8: thiếu hoặc sai dòng 'Kiểm: … = **N**'")
+        else:
+            got = tuple(int(x) for x in k.groups())
+            want = (
+                vals["mở"],
+                vals["đóng"],
+                vals["VS3"],
+                vals["không làm"],
+                vals["điều hướng"],
+                vals["tổng"],
+            )
+            if got != want:
+                problems.append(f"{SO_NO} §8: dòng Kiểm {got} ≠ bảng {want}")
+    return problems, {"so_no_max_line": max((len(x) for x in lines), default=0)}
+
+
+def check_limits(root: Path) -> tuple[list[str], dict[str, int]]:
+    problems: list[str] = []
+    checked = 0
+    for rel, max_lines, max_bytes in LIMITS:
+        p = root / rel
+        if not p.exists():
+            continue
+        checked += 1
+        text = p.read_text(encoding="utf-8", errors="replace")
+        n = len(text.splitlines())
+        if n > max_lines:
+            problems.append(f"{rel}: {n} dòng > trần {max_lines}")
+        if max_bytes is not None:
+            size = p.stat().st_size
+            if size > max_bytes:
+                problems.append(f"{rel}: {size} B > trần {max_bytes} B")
+    so_problems, stats = check_so_no(root)
+    problems += so_problems
+    if (root / SO_NO).exists():
+        checked += 1
+    return problems, {**stats, "limits": checked}
+
+
+def check(root: Path) -> tuple[list[str], dict[str, int]]:
+    stats: dict[str, int] = {}
+    problems: list[str] = []
+    for fn in (check_links, check_archive_index, check_limits):
+        errs, st = fn(root)
+        problems += errs
+        stats.update({k: v for k, v in st.items() if v})
+    problems += check_decisions_index(root)
+    return problems, stats
+
+
+# ---------------------------------------------------------------- self-test
+
+VALID_SO_NO = """# Sổ nợ (thử)
+
+## 8. Tóm tắt
+
+| Chỉ số | Số |
+|---|---|
+| Tổng dòng bảng chính | **5** (1..5) |
+| `mở` | **0** |
+| `đóng` | **4** |
+| `chuyển VS3` | **0** |
+| `không làm có lý do` | **1** |
+| Không phải nợ (điều hướng `#141`) | **0** |
+
+Kiểm: 0 mở + 4 đóng + 0 VS3 + 1 không làm + 0 điều hướng = **5** dòng.
+
+## 9. Nhật ký
+"""
+
+
+def _fixture(root: Path) -> None:
+    (root / "docs").mkdir(parents=True)
+    (root / "docs/a.md").write_text("# A\n", encoding="utf-8")
+    (root / "README.md").write_text("[A](docs/a.md)\n", encoding="utf-8")
+    (root / "agent/archive").mkdir(parents=True)
+    (root / "agent/archive/x.md").write_text("# X\n", encoding="utf-8")
+    (root / "agent/archive/INDEX.md").write_text(
+        "| # | Tệp gốc | Lưu tại | Nhóm | Dung lượng |\n"
+        "|---|---|---|---|---|\n"
+        "| 1 | `agent/x.md` | `agent/archive/x.md` | state | 1 KB |\n",
+        encoding="utf-8",
+    )
+    (root / "agent/STATE.md").write_text("# STATE\n", encoding="utf-8")
+    (root / "agent/ROADMAP.md").write_text("# ROADMAP\n", encoding="utf-8")
+    (root / "agent/HOST-BAO-DAM.md").write_text("# HOST\n", encoding="utf-8")
+    (root / "agent/SO-NO.md").write_text(VALID_SO_NO, encoding="utf-8")
+
+
+def self_test() -> int:
+    cases = 0
+
+    @contextmanager
+    def fresh():
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _fixture(root)
+            yield root
+
+    with fresh() as root:
+        problems, _ = check(root)
+        assert not problems, problems
+
+    with fresh() as root:
+        (root / "README.md").write_text("[A](docs/khong-co.md)\n", encoding="utf-8")
+        problems, _ = check(root)
+        assert any("liên kết gãy" in p for p in problems), problems
+        cases += 1
+
+    with fresh() as root:
+        (root / "agent/archive/y.md").write_text("# Y\n", encoding="utf-8")
+        problems, _ = check(root)
+        assert any("chưa có trong INDEX" in p for p in problems), problems
+        cases += 1
+
+    with fresh() as root:
+        (root / "agent/archive/x.md").unlink()
+        problems, _ = check(root)
+        assert any("không tồn tại" in p for p in problems), problems
+        cases += 1
+
+    with fresh() as root:
+        (root / "agent/STATE.md").write_text("# S\n" + "dòng\n" * 151, encoding="utf-8")
+        problems, _ = check(root)
+        assert any("vượt" in p or "> trần" in p for p in problems), problems
+        cases += 1
+
+    with fresh() as root:
+        with (root / "agent/SO-NO.md").open("a", encoding="utf-8") as fh:
+            fh.write("x" * (SO_NO_MAX_LINE + 1) + "\n")
+        problems, _ = check(root)
+        assert any(f"> {SO_NO_MAX_LINE}" in p for p in problems), problems
+        cases += 1
+
+    with fresh() as root:
+        p = root / "agent/SO-NO.md"
+        p.write_text(
+            VALID_SO_NO.replace("| `mở` | **0** |", "| `mở` | **1** |"),
+            encoding="utf-8",
+        )
+        problems, _ = check(root)
+        assert any("§8" in p for p in problems), problems
+        cases += 1
+
+    print(f"vis-docs-check: self-test PASS ({cases} ca âm)")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Cổng tài liệu ViScript")
+    ap.add_argument("--root", default=str(ROOT), help="gốc repo (mặc định: repo hiện tại)")
+    ap.add_argument("--self-test", action="store_true", help="chạy kiểm nội bộ")
+    ap.add_argument("--quiet", action="store_true", help="không in dòng OK")
+    args = ap.parse_args(argv)
+    if args.self_test:
+        return self_test()
+    root = Path(args.root).resolve()
+    problems, stats = check(root)
+    if problems:
+        for p in problems:
+            print(f"vis-docs-check: {p}", file=sys.stderr)
+        print(f"vis-docs-check: FAIL ({len(problems)} lỗi)", file=sys.stderr)
+        return 1
+    if not args.quiet:
+        print(
+            "vis-docs-check: OK "
+            f"({stats.get('links', 0)} liên kết / {stats.get('sources', 0)} tệp, "
+            f"{stats.get('archive_files', 0)} tệp archive, "
+            f"{stats.get('limits', 0)} trần; dòng SO-NO dài nhất "
+            f"{stats.get('so_no_max_line', 0)})"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

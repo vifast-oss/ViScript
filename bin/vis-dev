@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # vis-dev — cổng của dòng ViScript (ST-01).
-#   check      : fmt + clippy + rustdoc (-D warnings) + luật R1..R10 + self-test case âm + build
+#   check      : fmt + clippy + rustdoc (-D warnings) + luật R1..R10 + self-test case âm + tài liệu + build
 #   gate --fast: check + L0 test
 #   nightly    : gate --fast + fuzz parser (--fuzz-minutes, mặc định 2) + vòng tròn fmt (idempotent)
 set -u
@@ -618,6 +618,15 @@ do_check() {
     else
         echo "--- báo cáo fixtures: FAIL" >&2; return 1
     fi
+    # **P2 tối gọn tài liệu (2026-12-09)** — khoá liên kết tương đối, index archive và trần
+    # `STATE`/`ROADMAP`/`HOST`/`SO-NO` vào cổng: docs trôi sẽ đỏ ngay tại `check`, không chờ
+    # báo cáo vòng. Script tự bỏ qua phần thiếu trên cây thử; `gen_decisions_index.py --check`
+    # được gọi bên trong khi có `agent/DECISIONS.md`.
+    echo "--- tài liệu: liên kết, index archive, trần"
+    if ! "$PY" "$VIS_ROOT/bin/vis-docs-check" --root "$REPO_ROOT"; then
+        echo "--- tài liệu: FAIL" >&2; return 1
+    fi
+    echo "--- tài liệu: OK"
     if ! "$CARGO" build --manifest-path "$MANIFEST" --workspace; then
         echo "--- build: FAIL" >&2; return 1
     fi
