@@ -236,9 +236,10 @@ def run_vis(binary: Path, case_vis: Path, vm: bool, cache_home: Path | None) -> 
     if vm:
         cmd.append("--vm")
     cmd.append(str(case_vis))
-    env = None
+    env = os.environ.copy()
+    # ST-418c (VD-499): độ phân giải µs cho vis-* (tự nhận # time: <N> us).
+    env["VIS_TIME_US"] = "1"
     if cache_home is not None:
-        env = os.environ.copy()
         env["XDG_CACHE_HOME"] = str(cache_home)
         # keep VIS_CACHE_DIR out of the way to respect cache_home semantics
         env.pop("VIS_CACHE_DIR", None)

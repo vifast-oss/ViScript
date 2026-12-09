@@ -64,13 +64,22 @@ pub(crate) fn dong_thoi_gian(us: u128) -> String {
     }
 }
 
+/// **ST-418c (VD-499)**: chọn định dạng thời gian (`VIS_TIME_US=1` => µs).
+pub(crate) fn dinh_dang_thoi_gian(us: u128) -> String {
+    if std::env::var("VIS_TIME_US").as_deref() == Ok("1") {
+        format!("# time: {us} us")
+    } else {
+        dong_thoi_gian(us)
+    }
+}
+
 /// **VD-270**: in dòng thời gian ra **stderr** khi `--time` **và** runtime đã thực sự chạy
 /// (`us = Some`). Lỗi trước khi chạy (đọc/parse/tyck/codegen) ⇒ `None` ⇒ **không** in, để dòng
 /// này không bị hiểu nhầm là thời gian của một chương trình chưa chạy.
 pub(crate) fn in_thoi_gian(bat: bool, us: Option<u128>) {
     if bat {
         if let Some(us) = us {
-            eprintln!("{}", dong_thoi_gian(us));
+            eprintln!("{}", dinh_dang_thoi_gian(us));
         }
     }
 }
@@ -322,5 +331,15 @@ mod vd270_tests {
         assert_eq!(dong_thoi_gian(1_000), "# time: 1 ms");
         assert_eq!(dong_thoi_gian(1_999), "# time: 1 ms");
         assert_eq!(dong_thoi_gian(1_234_567), "# time: 1234 ms");
+    }
+
+    /// **ST-418c (VD-499)**: `VIS_TIME_US=1` ép in µs; mặc định giữ nguyên ms.
+    #[test]
+    fn vis_time_us_opt_in() {
+        std::env::remove_var("VIS_TIME_US");
+        assert_eq!(super::dinh_dang_thoi_gian(1_234_567), "# time: 1234 ms");
+        std::env::set_var("VIS_TIME_US", "1");
+        assert_eq!(super::dinh_dang_thoi_gian(1_234_567), "# time: 1234567 us");
+        std::env::remove_var("VIS_TIME_US");
     }
 }
