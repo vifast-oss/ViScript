@@ -10,7 +10,7 @@
 | [`DECISIONS.md`](DECISIONS.md) | Quyết định thiết kế `VD-##` (nguồn sự thật về “vì sao”) | Agent 0 |
 | [`DECISIONS-INDEX.md`](DECISIONS-INDEX.md) | Chỉ mục 1 dòng/`VD` + trạng thái, sinh tự động từ `DECISIONS.md` | ST-296d (sinh máy) |
 | [`BLOCKED.md`](BLOCKED.md) | Việc phải chờ Agent 0 quyết (kèm bằng chứng, phương án) | Agent 2 |
-| [`STATE.md`](STATE.md) | Trạng thái hiện hành ở đầu tệp; các khối lịch sử bên dưới đánh dấu rõ (tra `archive/state/`, `DECISIONS.md`) | Agent 2 |
+| [`STATE.md`](STATE.md) | Trạng thái hiện hành; lịch sử các sóng ở `archive/state/` | Agent 2 |
 | [`ROADMAP.md`](ROADMAP.md) | 8 hạng mục × mức độ thật (đã có / thiết kế có / chưa có) | Agent 0/1 |
 | [`SO-NO.md`](SO-NO.md) | Sổ theo dõi nợ kỹ thuật toàn dự án (0 mở / 211 đóng tại `v0.1.1`) | Agent 0/2 |
 | [`API-STD.txt`](API-STD.txt), [`API-CODES.txt`](API-CODES.txt), [`API-VBC1.txt`](API-VBC1.txt) | Sổ đóng băng máy đọc cho `std.*` (176 hàm), mã lỗi (57 mã) và bytecode VBC1 (55 thẻ) | Agent 0 |

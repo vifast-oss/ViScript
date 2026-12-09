@@ -92,3 +92,11 @@
 - Không có tệp nào bị xoá hay sửa nội dung (63 tệp ST-296d); các tệp active (`ACTIVE.md`,
   `QUEUE.md`, `DECISIONS.md`, `reports/R##-*`) vẫn ở nguyên vị trí. ST-310f chỉ chuyển
   `JOURNAL/` tiền-`v0.4.0` và tách phần `CHANGELOG.md` tiền-`v0.1.0`.
+
+## Bổ sung 2026-12-09 (`VD-508` — tối gọn tài liệu)
+
+| # | Nguồn | Đích | Nhóm | Ghi chú |
+|---|---|---|---|---|
+| 66 | `agent/STATE.md` (các khối lịch sử) | `agent/archive/state/STATE-lich-su-2026-12-09.md` | state | Trích nguyên văn trước khi tối gọn; SHA-256 phần lịch sử `87e5c0f3a54a9c5fcd1434488e149fe26167dad0b1e9593b47c613cc199bad73`. |
+| 67 | `agent/ROADMAP.md` (các khối lịch sử) | `agent/archive/proposals/ROADMAP-lich-su-2026-12-09.md` | proposals | Trích nguyên văn trước khi tối gọn; SHA-256 phần lịch sử `3500a25e0b7b7fd7e0beae4a255d459e720870df2e8af7ce63029cb027df809b`. |
+
