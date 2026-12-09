@@ -215,7 +215,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 258 hàm / 20 module)
+## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 268 hàm / 21 module)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 
@@ -237,6 +237,7 @@ Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 | `std.rand` | `seeded` `int` `float` `bool` `bytes` `uuid` `choice` `shuffle` | `rand.seeded(42)` → `Ok(())`; `rand.int(1, 6)` → `[1,6]`; `rand.float()` → `[0,1)`; `rand.bytes(4)` → `list[int]` 0..255; `rand.uuid()` → UUID v4 hình thức; `rand.choice(["a","b"])`; `rand.shuffle([1,2,3])` (PRNG tất định, **không phải CSPRNG**; `choice([])` trap) |
 | `std.env` | `get` `has` `vars` `os` `arch` `home_dir` `temp_dir` | `env.get("HOME")` → `Some(/home/ps)`; `env.has("HOME")` → `true`; `env.os()` → `linux`; `env.vars()` → `map[str, str]` sắp theo tên; `env.temp_dir()` → `Ok(/tmp)` (`get`/`home_dir` trả `str?`, non-UTF8 ⇒ `None`; `temp_dir` trả `Result`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.io` | `eprint` `eprintln` `is_tty` `read_stdin` | `io.eprint("x")`/`io.eprintln("y")` ghi **stderr** (không vào stdout); `io.is_tty()` → `false` khi stdout bị pipe; `io.read_stdin()` → `Ok(str)` tới EOF (cap 8 MiB, UTF-8 lossy, frame async ⇒ `Err`); lỗi ghi ⇒ `Err`, không trap; thiếu host ⇒ `VS0604` |
+| `std.bytes` | `len` `slice` `concat` `from_str` `to_str` `hex` `list` `starts_with` `ends_with` `index_of` | `bytes.hex(bytes.from_str("abc"))` → `"616263"`; `bytes.to_str(b"\xff")` → `Err`; `bytes.slice(b"abcd", -2, 99)` → `b"cd"`; `bytes.list(b"\x00\xff")` → `[0, 255]` |
 | `std.json` | `encode` `decode` `encode_pretty` | `json.decode("[1,2]")` → `Ok(Arr([Num(1), Num(2)]))` (enum dựng sẵn `Json`: `Null Bool Num Str Arr Obj`; lỗi std → bản ghi `Error { message, source: Error?, span: Span? }`) |
 | `std.net` | `listen` `connect` `read` `write` `accept` `close` + `*_timeout`, `local_addr`, `close_listen` | TCP loopback, qua `cap[Net]` |
 | `std.http` | `get` `head` + `get_timeout` `head_timeout`; **v2** `get_resp` `get_resp_timeout` `request` `request_timeout` `post` `post_json` `put` `patch` `delete` | HTTP/1.1 keep-alive & HTTP/2 (`http://` loopback, `https://` TLS qua `cap[Net]`), `gzip` chống zip-bomb, chunked; `get_resp`/`request` trả `HttpResp = {status, headers, body}` cho **mọi** mã HTTP, **không tự theo redirect**; `post_json` đặt `Content-Type: application/json`; thân request ≤ 8 MiB; header CR/LF bị từ chối; method mới trên async trả `Err` rõ |

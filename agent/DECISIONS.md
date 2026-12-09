@@ -7301,3 +7301,31 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   thư mục có cả Windows lẫn Linux sẽ chọn `.exe`; offline phải dùng thư mục đúng nền.
 - **Bất biến**: không đổi mã nguồn sản phẩm; VBC1=2, Value 32B, 0 unsafe,
   `API-STD=258`, `API-CODES=57`.
+
+### VD-528 — Sóng 131 (`plan/std-bytes`): `std.bytes` trên kiểu `bytes` thật, API-STD 268 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: Chặng 2 mở `std.bytes` hướng `v0.3.0`. Repo **đã có** `Value::Bytes(Vec<u8>)`
+  và `Type::Bytes`; chỉ enum chữ ký `Ty` của stdlib chưa có `Bytes`, nên thiết kế dùng
+  **kiểu `bytes` thật**, không phải `list[int]` (khác các API byte cũ `fs.read_bytes`/
+  `crypto.*_bytes`).
+- **API (10 hàm, API-STD 258 → 268, 20 → 21 module)**:
+  - `bytes.len(bytes) -> int`
+  - `bytes.slice(bytes, int, int) -> bytes` — nửa mở `[start,end)` kiểu Python: âm tính từ
+    cuối, clamp `0..=len`, `start >= end` ⇒ rỗng; không trap.
+  - `bytes.concat(bytes, bytes) -> bytes`
+  - `bytes.from_str(str) -> bytes` (UTF-8)
+  - `bytes.to_str(bytes) -> Result[str, Error]` — UTF-8 **nghiêm ngặt**, lỗi dữ liệu ⇒ `Err`.
+  - `bytes.hex(bytes) -> str` — chữ thường, vô lỗi (bytes luôn 0..=255).
+  - `bytes.list(bytes) -> list[int]` — mỗi byte thành `int` (cầu nối API byte-as-list cũ).
+  - `bytes.starts_with(bytes, bytes) -> bool`, `bytes.ends_with(bytes, bytes) -> bool`
+  - `bytes.index_of(bytes, bytes) -> int?` — tìm **dãy con**, không thấy ⇒ `None`, mẫu rỗng
+    ⇒ `Some(0)`.
+- **Wiring**: `Ty::Bytes` (`sang_type` → `Type::Bytes`, `ten` → `bytes`); 10 hàng registry;
+  `dispatch/bytes.rs`; router `call_by_id_slice`; `helper::kiem_sig` nhánh `Value::Bytes`;
+  `api_dong_bang::kieu_ty`; `hex_lower` của `crypto.rs` thành `pub(crate)` để dùng chung.
+- **Test**: 4 unit trong `dispatch/bytes.rs` (rỗng, UTF-8 nhiều byte, slice âm/clamp/
+  start>end, hex thường, UTF-8 hỏng, starts/ends/index_of); CLI parity interp≡VM
+  `stdlib_it/bytes.rs` (15 dòng stdout); `stdid_tests` 268; `stdlib_ty` 268;
+  `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B (không thêm variant), VBC1=2,
+  `API-CODES = 57`, R8 không thêm tệp cấp 1.

@@ -9,7 +9,7 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 258` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 268` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc`, `std.bytes`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
@@ -34,7 +34,7 @@
 - **Khoá**: `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`), bộ giải MVS, `manifest_hash` SHA-256; xác minh Ed25519 + Checksum DB (`sumdb.rs`) fail-closed (`VS0708`).
 - **Công cụ**: `vis pkg add|install|update|list|remove|gc|lock|tree|verify|migrate`, `visup` quản lý toolchain.
 - **Plugin**: WASI/WASM, ABI V2 tương thích V1, kiểm ABI bắt buộc.
-- **Thư viện thực dụng `v0.2.0`**: thêm `std.math` (26), `std.base64` (6), `std.env` (7), `std.io` (3 + `read_stdin`), `std.http` v2 (9), `std.rand` (8, Xoshiro256** seed tường minh), `std.url` (6), `std.csv` (2, RFC 4180), `std.regex` (7, `regex-lite`), `std.proc` (1), `time.parse_duration`/`format_duration`, `crypto.sha512`/`sha512_bytes`/`hmac_sha512`.
+- **Thư viện thực dụng `v0.2.0`**: thêm `std.math` (26), `std.base64` (6), `std.env` (7), `std.io` (3 + `read_stdin`), `std.http` v2 (9), `std.rand` (8, Xoshiro256** seed tường minh), `std.url` (6), `std.csv` (2, RFC 4180), `std.regex` (7, `regex-lite`), `std.proc` (1), `time.parse_duration`/`format_duration`, `crypto.sha512`/`sha512_bytes`/`hmac_sha512`; `std.bytes` (10 hàm trên kiểu `bytes` thật).
 
 ### 3.1 CLI `v0.2.0`
 
