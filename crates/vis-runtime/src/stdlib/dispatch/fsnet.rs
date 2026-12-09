@@ -30,6 +30,15 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::HttpGetTimeout
         | StdId::HttpHead
         | StdId::HttpHeadTimeout
+        | StdId::HttpGetResp
+        | StdId::HttpGetRespTimeout
+        | StdId::HttpRequest
+        | StdId::HttpRequestTimeout
+        | StdId::HttpPost
+        | StdId::HttpPostJson
+        | StdId::HttpPut
+        | StdId::HttpPatch
+        | StdId::HttpDelete
         | StdId::NetAccept
         | StdId::NetAcceptTimeout
         | StdId::NetClose

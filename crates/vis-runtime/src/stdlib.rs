@@ -195,7 +195,10 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::NetClose | StdId::NetListen | StdId::NetLocalAddr
         | StdId::NetAccept | StdId::NetAcceptTimeout | StdId::NetCloseListen
         | StdId::HttpGet | StdId::HttpGetTimeout | StdId::HttpHead
-        | StdId::HttpHeadTimeout => dispatch::fsnet::goi(host, id, args, span),
+        | StdId::HttpHeadTimeout | StdId::HttpGetResp | StdId::HttpGetRespTimeout
+        | StdId::HttpRequest | StdId::HttpRequestTimeout | StdId::HttpPost
+        | StdId::HttpPostJson | StdId::HttpPut | StdId::HttpPatch
+        | StdId::HttpDelete => dispatch::fsnet::goi(host, id, args, span),
         StdId::SqliteOpen | StdId::SqliteOpenWith | StdId::SqliteClose
         | StdId::SqliteExecute | StdId::SqliteExecuteBatch
         | StdId::SqliteQuery | StdId::SqliteQueryOne | StdId::SqliteExplain

@@ -7,8 +7,8 @@ use vis_core::host::NetHost;
 
 use crate::header::{con_lai_ms, doc_header_day_du, ghep_chunked, tim_header, DauHttp};
 use crate::request::{
-    header_gia_tri, header_h2, loi_doc, noi_location, set_cookie_cua, yeu_cau_http, HeaderThem,
-    KetQuaGet, KetQuaHead, LoiHttp,
+    header_gia_tri, header_h2, loi_doc, noi_location, set_cookie_cua, yeu_cau_http,
+    yeu_cau_http_than, HeaderThem, KetQuaGet, KetQuaHead, LoiHttp,
 };
 use crate::url::{tach_url, GiaoThuc, UrlHttp};
 use crate::{MAX_HEADER, MAX_HTTP};
@@ -59,6 +59,7 @@ fn xu_ly_h2(
 ///
 /// `han` là deadline **chung của cả lời gọi** (do `http_get` tạo một lần); `timeout` chỉ dùng để
 /// giữ nguyên thông điệp lỗi lịch sử. Mỗi lần đọc chỉ dùng phần thời gian **còn lại** tới `han`.
+#[allow(clippy::too_many_arguments)]
 fn doc_http_mot(
     net: &mut dyn NetHost,
     tay: &str,
@@ -66,9 +67,13 @@ fn doc_http_mot(
     target: &str,
     han: Instant,
     timeout: u64,
+    method: &str,
+    user_headers: &[(String, String)],
+    body: &[u8],
     them: HeaderThem<'_>,
 ) -> Result<KetQuaGet, LoiHttp> {
-    let req = yeu_cau_http("GET", target, authority, them);
+    let req = yeu_cau_http_than(method, target, authority, them, user_headers, body)
+        .map_err(LoiHttp::khong_thu_lai)?;
     net.write(tay, req.as_bytes()).map_err(LoiHttp::ket_noi)?;
     let mut du: Vec<u8> = Vec::new();
     let mut info: Option<DauHttp> = None;
@@ -90,6 +95,7 @@ fn doc_http_mot(
                     return Ok((
                         d.status,
                         d.location.clone(),
+                        d.headers.clone(),
                         body_str,
                         giu,
                         set_cookie_cua(d),
@@ -111,6 +117,7 @@ fn doc_http_mot(
                     return Ok((
                         d.status,
                         d.location.clone(),
+                        d.headers.clone(),
                         body_str,
                         giu,
                         set_cookie_cua(d),
@@ -145,7 +152,14 @@ fn doc_http_mot(
                         } else {
                             String::from_utf8_lossy(&body).into_owned()
                         };
-                        Ok((d.status, d.location, body_str, false, set))
+                        Ok((
+                            d.status,
+                            d.location,
+                            d.headers.clone(),
+                            body_str,
+                            false,
+                            set,
+                        ))
                     }
                     None => Err(LoiHttp::ket_noi("chunked: kết nối đóng khi chưa đủ chunk")),
                 };
@@ -165,7 +179,14 @@ fn doc_http_mot(
                     } else {
                         String::from_utf8_lossy(raw).into_owned()
                     };
-                    Ok((d.status, d.location, body_str, false, set.clone()))
+                    Ok((
+                        d.status,
+                        d.location,
+                        d.headers.clone(),
+                        body_str,
+                        false,
+                        set.clone(),
+                    ))
                 }
                 None => {
                     let raw = &du[h..];
@@ -177,7 +198,14 @@ fn doc_http_mot(
                     } else {
                         String::from_utf8_lossy(raw).into_owned()
                     };
-                    Ok((d.status, d.location, body_str, false, set.clone()))
+                    Ok((
+                        d.status,
+                        d.location,
+                        d.headers.clone(),
+                        body_str,
+                        false,
+                        set.clone(),
+                    ))
                 }
             };
         }
@@ -276,13 +304,16 @@ pub fn http_get(net: &mut dyn NetHost, url: &str, timeout_ms: u64) -> Result<Str
             &u.target,
             han,
             timeout,
+            "GET",
+            &[],
+            b"",
             HeaderThem {
                 auth: auth.as_deref(),
                 cookie: cookie.as_deref(),
             },
         );
         match kq {
-            Ok((status, location, body, giu_lai, set_cookie)) => {
+            Ok((status, location, _headers, body, giu_lai, set_cookie)) => {
                 if let Some(j) = net.cookie_jar() {
                     j.nhan_set_cookie(&u.host, path, &set_cookie);
                 }
@@ -451,6 +482,107 @@ pub fn http_head(
                 }
                 let _ = net.tra_http(&tay, giu_lai);
                 return Ok((status, headers));
+            }
+            Err(e) => {
+                let _ = net.tra_http(&tay, false);
+                if tai_su_dung && !da_thu_lai && e.retry_duoc {
+                    da_thu_lai = true;
+                    continue;
+                }
+                return Err(e.thong_diep);
+            }
+        }
+    }
+}
+
+/// **Sóng 119 (VD-516)** — phản hồi đầy đủ cho `std.http.request` và các hàm tiện dụng.
+///
+/// `status` giữ **mã gốc** (kể cả 3xx/4xx/5xx — không tự đổi thành `Err`); `headers` đã hạ
+/// chữ thường, giữ thứ tự; `body` là UTF-8 **lossy** (thân nhị phân cần API bytes ở sóng sau).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhanHoiHttp {
+    pub status: u16,
+    pub headers: Vec<(String, String)>,
+    pub body: String,
+}
+
+/// **Sóng 119 (VD-516)** — gửi **một** request HTTP/1.1 (không tự theo redirect) và trả đủ
+/// status/headers/body. Khác `http.get`:
+/// - trả `Ok` cho **mọi** mã HTTP (3xx/4xx/5xx vẫn là phản hồi hợp lệ);
+/// - không tự theo redirect (người dùng đọc `Location` và tự quyết định);
+/// - nhận `method`, header người dùng và thân request.
+///
+/// `https://` vẫn đi qua TLS của host; riêng đường này dùng HTTP/1.1 (không thử ALPN h2 vì
+/// `NetHost::http2_get` chưa nhận thân request). `http://` vẫn chỉ loopback theo `tach_url`.
+#[allow(clippy::too_many_arguments)]
+pub fn http_request(
+    net: &mut dyn NetHost,
+    method: &str,
+    url: &str,
+    headers: &[(String, String)],
+    body: &str,
+    timeout_ms: u64,
+) -> Result<PhanHoiHttp, String> {
+    let method = method.trim().to_ascii_uppercase();
+    if method.is_empty() || !method.bytes().all(|b| b.is_ascii_uppercase()) {
+        return Err(format!("HTTP method không hợp lệ: `{method}`"));
+    }
+    crate::request::kiem_header_nguoi_dung(headers)?;
+    if body.len() > crate::MAX_HTTP {
+        return Err(format!(
+            "thân request vượt giới hạn {MAX_HTTP} byte (8 MiB)"
+        ));
+    }
+    let timeout = timeout_ms.max(1);
+    let han = Instant::now() + Duration::from_millis(timeout);
+    let u = tach_url(url)?;
+    let authority = u.authority();
+    let la_https = u.giao_thuc == GiaoThuc::Https;
+    let path = u.target.split('?').next().unwrap_or("/");
+    let auth = u.authorization();
+    let mut da_thu_lai = false;
+    loop {
+        let cookie = net
+            .cookie_jar()
+            .and_then(|j| j.header(&u.host, path, la_https));
+        let con = con_lai_ms(han).ok_or_else(|| {
+            format!(
+                "quá thời gian chờ HTTP từ `{authority}` sau {} ms",
+                timeout.max(1)
+            )
+        })?;
+        let (tay, tai_su_dung) = net.connect_http(&u.dia_chi(), la_https, !da_thu_lai, con)?;
+        net.ghi_nhat_ky(&format!(
+            "NET {} {method} {authority}{}",
+            u.giao_thuc.ten(),
+            u.target
+        ));
+        let kq = doc_http_mot(
+            net,
+            &tay,
+            &authority,
+            &u.target,
+            han,
+            timeout,
+            &method,
+            headers,
+            body.as_bytes(),
+            HeaderThem {
+                auth: auth.as_deref(),
+                cookie: cookie.as_deref(),
+            },
+        );
+        match kq {
+            Ok((status, _location, hs, body, giu_lai, set_cookie)) => {
+                if let Some(j) = net.cookie_jar() {
+                    j.nhan_set_cookie(&u.host, path, &set_cookie);
+                }
+                let _ = net.tra_http(&tay, giu_lai);
+                return Ok(PhanHoiHttp {
+                    status,
+                    headers: hs,
+                    body,
+                });
             }
             Err(e) => {
                 let _ = net.tra_http(&tay, false);

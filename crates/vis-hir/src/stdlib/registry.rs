@@ -189,6 +189,16 @@ std_registry! {
     HttpGetTimeout => "http.get_timeout": [Ty::Str, Ty::Int] -> Ty::ResultStrStr,
     HttpHead => "http.head": [Ty::Str] -> Ty::ResultHead,
     HttpHeadTimeout => "http.head_timeout": [Ty::Str, Ty::Int] -> Ty::ResultHead,
+    // ----- std.http v2 (Sóng 119, VD-516) -----
+    HttpGetResp => "http.get_resp": [Ty::Str] -> Ty::ResultHttpRespErr,
+    HttpGetRespTimeout => "http.get_resp_timeout": [Ty::Str, Ty::Int] -> Ty::ResultHttpRespErr,
+    HttpRequest => "http.request": [Ty::Str, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultHttpRespErr,
+    HttpRequestTimeout => "http.request_timeout": [Ty::Str, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str), Ty::Int] -> Ty::ResultHttpRespErr,
+    HttpPost => "http.post": [Ty::Str, Ty::Str] -> Ty::ResultHttpRespErr,
+    HttpPostJson => "http.post_json": [Ty::Str, Ty::Str] -> Ty::ResultHttpRespErr,
+    HttpPut => "http.put": [Ty::Str, Ty::Str] -> Ty::ResultHttpRespErr,
+    HttpPatch => "http.patch": [Ty::Str, Ty::Str] -> Ty::ResultHttpRespErr,
+    HttpDelete => "http.delete": [Ty::Str] -> Ty::ResultHttpRespErr,
     // ----- std.sqlite -----
     SqliteOpen => "sqlite.open": [Ty::Str] -> Ty::ResultStrStr,
     SqliteOpenWith => "sqlite.open_with": [Ty::Str, Ty::Bool, Ty::Int] -> Ty::ResultStrStr,

@@ -224,3 +224,47 @@ fn gzip_none_hoac_identity_giu_nguyen_byte() {
         raw
     );
 }
+
+/// **Sóng 119 (VD-516)** — request có thân: Content-Length đúng **byte**, header người dùng
+/// được ghi, header khung bị bỏ, CR/LF bị từ chối (chống header injection).
+#[test]
+fn yeu_cau_than_va_chan_header_injection() {
+    use crate::request::{yeu_cau_http_than, HeaderThem};
+    let hs = vec![
+        ("X-Test".to_string(), "một".to_string()),
+        ("Host".to_string(), "evil.example".to_string()),
+        ("Content-Length".to_string(), "999".to_string()),
+    ];
+    let req = yeu_cau_http_than(
+        "POST",
+        "/a?b=1",
+        "127.0.0.1:8080",
+        HeaderThem::default(),
+        &hs,
+        "chào 😀".as_bytes(),
+    )
+    .expect("request hợp lệ");
+    assert!(req.starts_with("POST /a?b=1 HTTP/1.1\r\n"));
+    assert!(req.contains("X-Test: một\r\n"));
+    assert!(!req.contains("evil.example"), "Host người dùng phải bị bỏ");
+    assert!(
+        req.contains("Content-Length: 10\r\n"),
+        "độ dài byte: {req:?}"
+    );
+    assert!(req.ends_with("\r\n\r\nchào 😀"));
+
+    let xau = vec![("X-Test".to_string(), "a\r\nInjected: 1".to_string())];
+    assert!(
+        yeu_cau_http_than("GET", "/", "127.0.0.1:1", HeaderThem::default(), &xau, b"").is_err()
+    );
+    let ten_xau = vec![("X Test".to_string(), "1".to_string())];
+    assert!(yeu_cau_http_than(
+        "GET",
+        "/",
+        "127.0.0.1:1",
+        HeaderThem::default(),
+        &ten_xau,
+        b""
+    )
+    .is_err());
+}

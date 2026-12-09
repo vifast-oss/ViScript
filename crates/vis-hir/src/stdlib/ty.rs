@@ -30,6 +30,11 @@ pub enum Ty {
     /// `Result[map[str, {error}], Error]` — ST-109 (`http.head`): map có `status` (int) + `headers`
     /// (map), nên value để `{error}` (động, không ép sai kiểu). **VD-222**: lỗi → bản ghi dựng sẵn `Error`.
     ResultHead,
+    /// **Sóng 119 (VD-516)** — `HttpResp`: map `{status:int, headers:map[str,str], body:str}`.
+    /// Biểu diễn dưới là map (không thêm `RecId`) để không đụng `Value` 32 B / bảng record dựng sẵn.
+    HttpResp,
+    /// `Result[HttpResp, Error]` — kiểu trả `std.http.request`/`get_resp`/`post`/…
+    ResultHttpRespErr,
     /// Bản ghi dựng sẵn `Error` (VD-222 điểm 2–3) — `RecId(0)` trong mọi bảng.
     Error,
     /// Enum dựng sẵn `Json` (VD-222 điểm 4) — `EnumId(0)` trong mọi bảng.
@@ -182,6 +187,11 @@ impl Ty {
                 Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Error))),
                 Box::new(Self::Error.sang_type()),
             ),
+            Ty::HttpResp => Type::Map(Box::new(Type::Str), Box::new(Type::Error)),
+            Ty::ResultHttpRespErr => Type::Result(
+                Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Error))),
+                Box::new(Self::Error.sang_type()),
+            ),
             Ty::Var(i) => Type::TypeRef {
                 name: ten_bien(i).to_string(),
                 args: Vec::new(),
@@ -239,6 +249,8 @@ impl Ty {
             Ty::ResultUnitStr => "Result[(), Error]",
             Ty::ResultListStrStr => "Result[list[str], Error]",
             Ty::ResultHead => "Result[map[str, {error}], Error]",
+            Ty::HttpResp => "HttpResp",
+            Ty::ResultHttpRespErr => "Result[HttpResp, Error]",
             Ty::Var(_) => "biến kiểu",
             Ty::List(_) => "list",
             Ty::Map(..) => "map",

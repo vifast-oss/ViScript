@@ -34,7 +34,7 @@ mod header;
 mod request;
 mod url;
 
-pub use client::{http_get, http_head};
+pub use client::{http_get, http_head, http_request, PhanHoiHttp};
 #[doc(hidden)]
 pub use header::nen_gzip;
 

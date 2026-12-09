@@ -99,8 +99,15 @@ pub(crate) fn loi_doc(e: String) -> LoiHttp {
     }
 }
 
-/// Kết quả một response GET: `(status, Location, body, giữ_kết_nối, set-cookie)`.
-pub(crate) type KetQuaGet = (u16, Option<String>, String, bool, Vec<String>);
+/// Kết quả một response GET: `(status, Location, headers, body, giữ_kết_nối, set-cookie)`.
+pub(crate) type KetQuaGet = (
+    u16,
+    Option<String>,
+    Vec<(String, String)>,
+    String,
+    bool,
+    Vec<String>,
+);
 /// Kết quả một response HEAD: `(status, headers, giữ_kết_nối)`.
 pub(crate) type KetQuaHead = (u16, Vec<(String, String)>, bool);
 
@@ -135,6 +142,103 @@ pub(crate) fn yeu_cau_http(
     }
     req.push_str("\r\n");
     req
+}
+
+/// **Sóng 119 (VD-516)** — ghép request HTTP/1.1 có **thân** và header người dùng.
+///
+/// `headers` bị lọc: tên phải là token ASCII không chứa `:`/CR/LF; giá trị không chứa CR/LF;
+/// các header khung (`host`, `content-length`, `connection`, `transfer-encoding`) do client
+/// tự sinh nên **bỏ qua** mục người dùng trùng tên (không cho ghi đè). Trả `Err` cho header
+/// không hợp lệ (chống header injection), không panic.
+/// **Sóng 119 (VD-516)** — kiểm header người dùng **trước** khi mở kết nối (chống header
+/// injection ngay cả khi host không tới được). Tên là token ASCII; giá trị không CR/LF; header
+/// khung (`host`/`content-length`/`connection`/`transfer-encoding`) được phép xuất hiện nhưng
+/// builder sẽ **bỏ qua**.
+pub(crate) fn kiem_header_nguoi_dung(headers: &[(String, String)]) -> Result<(), String> {
+    for (k, v) in headers {
+        if !la_token_header(k) {
+            return Err(format!("header tên không hợp lệ: `{k}`"));
+        }
+        if v.contains('\r') || v.contains('\n') {
+            return Err(format!("header `{k}` chứa CR/LF (bị từ chối)"));
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn yeu_cau_http_than(
+    method: &str,
+    target: &str,
+    authority: &str,
+    them: HeaderThem<'_>,
+    headers: &[(String, String)],
+    body: &[u8],
+) -> Result<String, String> {
+    if !method.bytes().all(|b| b.is_ascii_uppercase()) {
+        return Err(format!("HTTP method không hợp lệ: `{method}`"));
+    }
+    let mut req =
+        format!("{method} {target} HTTP/1.1\r\nHost: {authority}\r\nConnection: keep-alive\r\n");
+    // Giải nén phản hồi cho mọi method có thân trả về.
+    req.push_str("Accept-Encoding: gzip\r\n");
+    if let Some(a) = them.auth {
+        req.push_str("Authorization: ");
+        req.push_str(a);
+        req.push_str("\r\n");
+    }
+    if let Some(c) = them.cookie {
+        req.push_str("Cookie: ");
+        req.push_str(c);
+        req.push_str("\r\n");
+    }
+    for (k, v) in headers {
+        if matches!(
+            k.to_ascii_lowercase().as_str(),
+            "host" | "content-length" | "connection" | "transfer-encoding"
+        ) {
+            continue;
+        }
+        req.push_str(k);
+        req.push_str(": ");
+        req.push_str(v);
+        req.push_str("\r\n");
+    }
+    if !body.is_empty() {
+        req.push_str("Content-Length: ");
+        req.push_str(&body.len().to_string());
+        req.push_str("\r\n");
+    }
+    req.push_str("\r\n");
+    // Thân đi sau header; `String` là UTF-8 nên nối trực tiếp an toàn theo byte.
+    req.push_str(
+        std::str::from_utf8(body).map_err(|_| "thân request không phải UTF-8".to_string())?,
+    );
+    Ok(req)
+}
+
+/// Token header hợp lệ theo RFC 9110 (tập ASCII đơn giản, không `:`/khoảng trắng/CR/LF).
+fn la_token_header(s: &str) -> bool {
+    !s.is_empty()
+        && s.bytes().all(|b| {
+            b.is_ascii_alphanumeric()
+                || matches!(
+                    b,
+                    b'!' | b'#'
+                        | b'$'
+                        | b'%'
+                        | b'&'
+                        | b'\''
+                        | b'*'
+                        | b'+'
+                        | b'-'
+                        | b'.'
+                        | b'^'
+                        | b'_'
+                        | b'`'
+                        | b'|'
+                        | b'~'
+                )
+        })
 }
 
 pub(crate) fn set_cookie_cua(d: &DauHttp) -> Vec<String> {

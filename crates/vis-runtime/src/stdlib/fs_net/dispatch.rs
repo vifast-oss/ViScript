@@ -349,6 +349,126 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             });
             hop_nhat_fs(kq, span)
         }
+        // ----- std.http v2 (Sóng 119, VD-516) -----
+        StdId::HttpGetResp | StdId::HttpGetRespTimeout => {
+            let url = chuoi(name, &args[0], 0, span)?;
+            let timeout = if args.len() == 2 {
+                so(name, &args[1], 1, span)?
+            } else {
+                5_000
+            };
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    "async HTTP chưa hỗ trợ `http.get_resp` (không fallback blocking)",
+                    None,
+                )));
+            }
+            let net = host.net().ok_or_else(|| khong_host(name, span))?;
+            let kq = vis_http::http_request(net, "GET", url, &[], "", timeout.max(0) as u64);
+            hop_nhat_fs(kq.map(phan_hoi_value), span)
+        }
+        StdId::HttpRequest
+        | StdId::HttpRequestTimeout
+        | StdId::HttpPost
+        | StdId::HttpPostJson
+        | StdId::HttpPut
+        | StdId::HttpPatch
+        | StdId::HttpDelete => {
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    "async HTTP chưa hỗ trợ method có thân/redirect (không fallback blocking)",
+                    None,
+                )));
+            }
+            let (method, url, body, hs, timeout) = match id {
+                StdId::HttpRequest | StdId::HttpRequestTimeout => {
+                    let method = chuoi(name, &args[0], 0, span)?.to_ascii_uppercase();
+                    let url = chuoi(name, &args[1], 1, span)?;
+                    let body = chuoi(name, &args[2], 2, span)?;
+                    let hs = headers_tu(name, &args[3], 3, span)?;
+                    let timeout = if id == StdId::HttpRequestTimeout {
+                        so(name, &args[4], 4, span)?
+                    } else {
+                        5_000
+                    };
+                    (method, url, body, hs, timeout)
+                }
+                StdId::HttpPost => (
+                    "POST".to_string(),
+                    chuoi(name, &args[0], 0, span)?,
+                    chuoi(name, &args[1], 1, span)?,
+                    Vec::new(),
+                    5_000,
+                ),
+                StdId::HttpPostJson => (
+                    "POST".to_string(),
+                    chuoi(name, &args[0], 0, span)?,
+                    chuoi(name, &args[1], 1, span)?,
+                    vec![("content-type".to_string(), "application/json".to_string())],
+                    5_000,
+                ),
+                StdId::HttpPut => (
+                    "PUT".to_string(),
+                    chuoi(name, &args[0], 0, span)?,
+                    chuoi(name, &args[1], 1, span)?,
+                    Vec::new(),
+                    5_000,
+                ),
+                StdId::HttpPatch => (
+                    "PATCH".to_string(),
+                    chuoi(name, &args[0], 0, span)?,
+                    chuoi(name, &args[1], 1, span)?,
+                    Vec::new(),
+                    5_000,
+                ),
+                _ => (
+                    "DELETE".to_string(),
+                    chuoi(name, &args[0], 0, span)?,
+                    "",
+                    Vec::new(),
+                    5_000,
+                ),
+            };
+            let net = host.net().ok_or_else(|| khong_host(name, span))?;
+            let kq = vis_http::http_request(net, &method, url, &hs, body, timeout.max(0) as u64);
+            hop_nhat_fs(kq.map(phan_hoi_value), span)
+        }
         _ => unreachable!("fs_net::dispatch::goi chỉ nhận StdId::Fs*/Net*/Http*"),
     }
+}
+
+/// **Sóng 119 (VD-516)** — map `{status, headers, body}` cho `std.http.request`/`get_resp`.
+fn phan_hoi_value(p: vis_http::PhanHoiHttp) -> Value {
+    let headers = Value::map(
+        p.headers
+            .into_iter()
+            .map(|(k, v)| (Value::Str(k), Value::Str(v)))
+            .collect(),
+    );
+    Value::map(vec![
+        (
+            Value::Str("status".to_string()),
+            Value::Int(p.status as i64),
+        ),
+        (Value::Str("headers".to_string()), headers),
+        (Value::Str("body".to_string()), Value::Str(p.body)),
+    ])
+}
+
+/// **Sóng 119 (VD-516)** — map người dùng → `Vec<(String, String)>`, sai kiểu ⇒ `VS0501`.
+fn headers_tu(name: &str, v: &Value, i: usize, span: Span) -> Result<Vec<(String, String)>, Abort> {
+    let m = ban_do(name, v, i, span)?;
+    let mut out = Vec::with_capacity(m.len());
+    for (k, val) in m.iter() {
+        match (k, val) {
+            (Value::Str(k), Value::Str(v)) => out.push((k.clone(), v.clone())),
+            _ => {
+                return Err(loi(
+                    format!("`{name}`: header phải là `map[str, str]`"),
+                    span,
+                ))
+            }
+        }
+    }
+    Ok(out)
 }
