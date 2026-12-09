@@ -179,6 +179,56 @@ ROUNDS: dict[int, dict] = {
     },
 }
 
+# **Sóng 113 (`VD-507`)**: CLI DX nhanh + phát hành `v0.1.1`. Thêm sau literal để giữ nguyên
+# các cấu hình R35/R36 lịch sử; cùng schema với các vòng trước.
+ROUNDS[47] = {
+    "head": "5b1e15b8e59795324945575f2647308aaa74aae3",
+    "build_id": "R47-viscript-2026-12-09",
+    "commits": {
+        "ST-425": ["51308e7b", "3228efcc"],
+        "ST-426": ["83d63618"],
+        "ST-427": ["5b1e15b8"],
+    },
+    # QUEUE@head còn READY cho 3 hàng mới; A0 chốt DONE sau khi Release + E2E xanh.
+    "overrides": {"ST-425": "DONE", "ST-426": "DONE", "ST-427": "DONE"},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-425": "DONE: mặc định vis run/vis test dùng VM (+cache), --interp escape hatch; vá variadic ...rest tại call-site (không đổi VBC1); test cache hermetic; gate --fast PASS",
+        "ST-426": "DONE: vis run -e, tự định tuyến vis <tệp.vis>, shebang dòng 1; 3 test CLI parity VM≡interp",
+        "ST-427": "DONE: bump 0.1.1 (workspace + 2 lock + VSCode + PHIEN_BAN + re-pin cache), tag v0.1.1, Release Latest 9 asset, E2E ps/psvn PASS, R47",
+    },
+    "blocked_q": {},
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Sóng 113 (ST-427): gate --fast PASS trên ps + psvn (GATE_EXIT=0, DIRTY=0, C: 46G); clippy -D warnings PASS; dag/vscode-check/rules PASS (24 crate/5 tầng, 0 unsafe); WASI sem 390/390 + suite 28/28 + conformance 400x2; vis-diff 100k lech=0; fuzz_mutate + worker_leak_it PASS; staging vis-release --channel stable + vis-vscode-pack --verify PASS.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [20261115],
+        "note": "vis-diff 100k seed 20261115 lech=0 (95.471 chương trình chạy, 65,9 s); fuzz_mutate 0 vi phạm; worker_leak_it 0 rò. Không soak 4h/24h theo VD-289 (chế độ Phát triển Kiến trúc).",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 568,
+        "note": "Số lịch sử 568 ca conformance; WASI sem 390/390 eligible (100%), suite 28/28, conformance 400x2 = 0 hỏng — chạy lại trên head v0.1.1.",
+    },
+    "perf": {
+        "head_do": "5b1e15b8e59795324945575f2647308aaa74aae3",
+        "baseline": "Sóng 112 (official ps, load 0.67/0.72): geomean runtime 5,300 → 5,096 ms (−3,8%); A/B ghim nhân geomean −14,4%. Sóng 113 không đổi runtime engine, chỉ đổi mặc định CLI sang VM.",
+        "host": "ps (Linux x86_64, i5-1235U) + psvn (Windows x86_64)",
+        "linux_gate": "PASS: gate --fast + clippy + dag/vscode/rules; WASI 390/390 + 28/28 + 400x2; vis-diff 100k lech=0.",
+        "windows_gate": "PASS: psvn gate --fast GATE_EXIT=0, DIRTY=0, C: 46G; đóng gói + smoke E2E tải thật PASS.",
+        "version": "vis 0.1.1 / visup 0.1.1 — workspace + 2 Cargo.lock + VS Code + PHIEN_BAN `0.1.1+v011-2026-12-09`.",
+        "kpi": "Mặc định vis run/vis test nay dùng VM (+cache) — người dùng nhận ngay tốc độ VM nhanh hơn interp 4–19×; KPI Sóng 112 (geomean ≤ 3,8 ms, runtime thắng Python ≥ 4/10) vẫn là mục tiêu của các sóng tối ưu tiếp theo.",
+        "tag": "Tag duy nhất mới: v0.1.1 @5b1e15b8; v0.1.0 + Release v0.1.0 giữ nguyên.",
+        "ghi_chu": "R47 phủ 100% 786/786 hàng QUEUE@head; 45 báo cáo PASS check_report.py --all; 0 thay đổi VBC1/ABI/LOCK_PHIEN_BAN.",
+    },
+    "license": "# R47 — ViScript, vòng 47 (Sóng 113, phát hành `v0.1.1`) — sinh bởi gen_report_json.py\n",
+}
+
 
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
