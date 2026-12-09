@@ -13,6 +13,8 @@
 
 > **Chế độ hiện hành (2026-12-09, `VD-508` — HOÀN TẤT 100% SÓNG 113 `ST-425..427` · PHÁT HÀNH `v0.1.1` `Latest` 9 ASSET · MẶC ĐỊNH `vis run`/`vis test` = VM (+cache) · E2E `ps`/`psvn` PASS · `782/786` QUEUE `DONE` + 4 `READY` LỊCH SỬ · IDLE SẠCH)**: Sóng 113 ghép `--ff-only` (`1e3ae317..5b1e15b8`) sau **8/8 cổng PASS** gồm `psvn` (`GATE_EXIT=0`, `DIRTY=0`, `C:` 46G). Kết quả: `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` giữ tham chiếu; `vis run -e`, tự định tuyến `vis <tệp.vis>`, shebang dòng 1; vá VM variadic `...rest` (0 đổi VBC1); tag annotated **`v0.1.1`** + **GitHub Release `Latest` 9 asset**; E2E tải thật `ps`/`psvn` PASS; **`R47`** 45 báo cáo / 786 hàng QUEUE. Giá trị người dùng: VM nhanh hơn interp **4–19×**, nay là mặc định. Bất biến: 0 `unsafe`, 0 dep mới, `VBC1 VERSION = 2`, `Value` 32B, `R8 = 37/40`, max `src/` 996 dòng; tag/Release `v0.1.0` giữ nguyên. Sóng 114 (`VD-509`, dự kiến `plan/perf-v5`) sẽ mở đầu giờ thấp điểm. Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`reports/R47-viscript.md`](reports/R47-viscript.md), [`DECISIONS.md`](DECISIONS.md) (`VD-508`).
 >
+> **TỪ ĐÂY TRỞ XUỐNG LÀ LỊCH SỬ** — các khối `VD-*` cũ giữ nguyên theo `VD-142`; hiện trạng chỉ ở đầu tệp + `ACTIVE.md`/`DECISIONS.md`.
+>
 > *(Khối lịch sử `VD-507`, 2026-12-09, giữ nguyên theo `VD-142`)*
 > **Chế độ lịch sử (2026-12-09, `VD-507` — MỞ SÓNG 113 `plan/dx-v011`: CLI DX NHANH & `v0.1.1`, MẶC ĐỊNH `vis run`/`vis test` CHUYỂN SANG VM · QUEUE 786 = 783 `DONE` + 3 `READY`)**: `ST-425` đổi mặc định sang VM (+cache) + `--interp` + test cache; `ST-426` `vis run -e`, auto-route `vis <file.vis>`, bỏ shebang; `ST-427` phát hành `v0.1.1` (bump + re-pin cache + CHANGELOG + 8/8 cổng + tag + Release 9 asset + `R47`). Căn cứ: `vis-interp` chậm hơn `vis-vm` 1,16×–22×.
 >

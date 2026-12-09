@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # VS3-W1 — thiết kế async HTTP/2 cho frame scheduler (2026-11-21)
 
+> **LỊCH SỬ VS3** — thiết kế đề xuất VS3 (2026-11-21) **không phải hiện trạng**; hiện trạng: `ACTIVE.md`/`DECISIONS.md`.
+
 > **Baseline**: `main` `77e2899` (tag v0.3.2), nhánh `vs3/w1-runtime`.
 > **Trạng thái**: **DESIGN + TEST PLAN**, chưa đưa code h2 vào async HTTP.
 > **Phạm vi W1**: `async_net.rs`, `net/async_http.rs`, phần async của HTTP; **không sửa**

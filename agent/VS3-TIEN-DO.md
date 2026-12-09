@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # VS3 — bảng tiến độ (A0, mở 2026-11-21)
 
+> **LỊCH SỬ VS3** — bảng tiến độ/thiết kế VS3 (2026-11-21) **không phải hiện trạng**. Hiện trạng: `ACTIVE.md` + `ROADMAP.md` + `DECISIONS.md`; tệp giữ nguyên để tra cứu.
+
 > **Nguồn kế hoạch**: `agent/KE-HOACH-VS3-2026-11-21.md`.
 > **Trạng thái hợp lệ**: `TODO | WIP | REVIEW | DONE | BLOCKED`.
 > **Luật**: mỗi lát phải có test **trước** khi merge; full gate tại mốc 4 giờ; không dồn test cuối tuần.

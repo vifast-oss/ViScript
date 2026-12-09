@@ -6,6 +6,8 @@
 > - **Cổng**: `gate --fast` PASS `ps` + `psvn` (`DIRTY=0`, `C:` 46G), `clippy -D warnings`, dag/vscode/rules, WASI `390/390 + 28/28 + 400×2`, `vis-diff 100k lech=0`, `fuzz_mutate`, `worker_leak_it`, staging + `SHA256SUMS` 8/8. **Giá trị người dùng**: VM nhanh hơn interp **4–19×**, nay là mặc định.
 > - **Bất biến**: 0 `unsafe`, 0 dep mới, `VBC1 VERSION = 2`, `Value` 32B, `R8 = 37/40`, max `src/` 996 dòng, `API-STD = 176`, `API-CODES = 57`; tag/Release `v0.1.0` giữ nguyên.
 >
+> **TỪ ĐÂY TRỞ XUỐNG LÀ LỊCH SỬ** — các khối `VD-*` cũ giữ nguyên theo `VD-142`; hiện trạng chỉ ở đầu tệp + `ACTIVE.md`/`DECISIONS.md`.
+>
 > *(Khối lịch sử `VD-507`, 2026-12-09, giữ nguyên theo `VD-142`)*
 > **TRẠNG THÁI LỊCH SỬ — 2026-12-09 (`VD-507` — MỞ SÓNG 113 `plan/dx-v011`: CLI DX NHANH & PHÁT HÀNH `v0.1.1`, MẶC ĐỊNH `vis run`/`vis test` CHUYỂN SANG VM · QUEUE 786 = 783 `DONE` + 3 `READY`).**
 > - **Sóng 113 (`ST-425..427` trên nhánh `plan/dx-v011`)**: **`ST-425`** đổi mặc định `vis run`/`vis test` sang VM (+cache), thêm `--interp` (giữ `--vm`), `vis repl` giữ interp + test CLI chứng minh cache; **`ST-426`** `vis run -e '<mã>'`, tự định tuyến `vis <file.vis>`, bỏ shebang dòng 1 ở lexer + test parity; **`ST-427`** phát hành `v0.1.1` (bump 4 nơi + re-pin cache + `CHANGELOG`, 8/8 cổng, tag annotated, GitHub Release `Latest` 9 asset, smoke E2E, `R47`).
