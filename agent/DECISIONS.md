@@ -7708,3 +7708,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   - `test/vi-du-smoke.sh` mở rộng **24 → 36 ca** (2 engine × 18), kiểm stdout/mã thoát.
 - **Không đổi**: API-STD giữ 307/26, không thêm Ty/module, không đổi code runtime.
 - **Bằng chứng**: smoke **36/36 PASS** trên `ps` (interp + VM); gate --fast + psvn gate.
+
+### VD-547 — Sóng 149 (`plan/std-list-sort-desc`): `list.sort_desc` + `sort_by_desc`, API-STD 309/26 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `list.sort`/`sort_by` chỉ tăng dần; muốn giảm phải đảo kết quả, làm **mất ổn
+  định** của các phần tử bằng nhau. Shell `sort_by` đã có cờ `desc` trong lõi
+  `sap_xep_theo_khoa`; nay mở ra API `std.list`.
+- **API (2 hàm, API-STD 307 → 309, module 26 giữ nguyên)**:
+  - `list.sort_desc(xs: list[T]) -> list[T]` — giảm dần theo `cmp_value` (cùng thứ tự
+    `list.sort`); **ổn định**: phần tử bằng nhau giữ thứ tự gốc; phần tử không so được
+    (NaN/kiểu lạ) ⇒ trap `VS0501` **trước/sau** theo cùng chính sách `list.sort`.
+  - `list.sort_by_desc(xs: list[T], f: fn(T) -> int | str) -> list[T]` — như `sort_by` nhưng
+    giảm dần, dùng chung lõi `sap_xep_theo_khoa(desc=true)`; khoá `int|str`, trộn kiểu ⇒
+    trap `VS0501`.
+- **Vị trí code**: `dispatch/list.rs` (gộp nhánh `ListSort|ListSortDesc`, thêm
+  `ListSortByDesc`); registry/router; `agent/API-STD.txt` regen 309/26.
+- **Test**: CLI parity interp ≡ VM `stdlib_it/list_sort_desc.rs` (int/str/1 phần tử/rỗng +
+  ổn định theo khoá + trap NaN); `stdid_tests` 309; `stdlib_ty` 309; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
