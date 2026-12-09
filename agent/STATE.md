@@ -8,10 +8,10 @@
 **Đọc trạng thái hiện hành theo thứ tự**:
 1. [`ACTIVE.md`](ACTIVE.md) — bảng điều khiển nhanh (≤ 100 dòng), tag và luồng đang chạy.
 2. [`ROADMAP.md`](ROADMAP.md) — trạng thái hiện hành; lịch sử các sóng ở `archive/`.
-3. [`reports/`](reports/) — báo cáo vòng mới nhất đã chốt ([`R72-viscript.md`](reports/R72-viscript.md), 70 báo cáo / 843 hàng `QUEUE`); [`QUEUE.md`](QUEUE.md) — hàng việc.
+3. [`reports/`](reports/) — báo cáo vòng mới nhất đã chốt ([`R73-viscript.md`](reports/R73-viscript.md), 71 báo cáo / 845 hàng `QUEUE`); [`QUEUE.md`](QUEUE.md) — hàng việc.
 4. [`DECISIONS.md`](DECISIONS.md) / [`DECISIONS-INDEX.md`](DECISIONS-INDEX.md) — quyết định và chỉ mục.
 
-> **Chế độ hiện hành (2026-12-10, `VD-536` — HOÀN TẤT SÓNG 138 `ST-452a..b` · 3 ví dụ `vi-du/` · API-STD 289/24 · `843` QUEUE `DONE` · Sóng 139 `regex.captures` đang chạy)**: Sóng 138 ghép `--ff-only` từ `plan/vi-du-moi` @ `47abddfb` (không đổi mã). Thêm `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV) + `test/vi-du-smoke.sh` 16/16 trên interp+VM; gate --fast PASS `ps`+`psvn` (4287/4287). Bất biến: VBC1=2, Value 32B, 0 unsafe, 1 dep ngoài duy nhất regex-lite (ADR VD-521), R8=37/40. Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`reports/R72-viscript.md`](reports/R72-viscript.md), [`DECISIONS.md`](DECISIONS.md) (`VD-536`).
+> **Chế độ hiện hành (2026-12-10, `VD-537` — HOÀN TẤT SÓNG 139 `ST-453a..b` · `regex.captures` · API-STD 291/24 · 8/8 CỔNG `ps`+`psvn` · `845` QUEUE `DONE` · Sóng 140 env utils đang chạy)**: Sóng 139 ghép `--ff-only` từ `plan/std-regex-captures` @ `4d93ddbd`. Thêm nhóm bắt `regex.captures`/`captures_all` (unmatched `None`); API-STD 289→291, module 24 giữ nguyên. Cổng: gate --fast (ps + psvn 4289/4289), clippy, cargo test workspace, vis-diff 100k lech=0, vis-targets --wasm, bench self-test. Bất biến: VBC1=2, Value 32B, 0 unsafe, 1 dep ngoài duy nhất regex-lite (ADR VD-521), R8=37/40. Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`reports/R73-viscript.md`](reports/R73-viscript.md), [`DECISIONS.md`](DECISIONS.md) (`VD-537`).
 
 > **Lịch sử các sóng** — toàn bộ khối `VD-*` cũ (giữ nguyên văn) ở
 > [`agent/archive/state/STATE-lich-su-2026-12-09.md`](archive/state/STATE-lich-su-2026-12-09.md); hiện trạng chỉ ở đầu tệp + [`ACTIVE.md`](ACTIVE.md)/[`DECISIONS.md`](DECISIONS.md).
