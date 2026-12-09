@@ -7492,3 +7492,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `agent/API-STD.txt` regen 289/24.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1.
+
+### VD-536 — Sóng 138 (`plan/vi-du-moi`): 3 ví dụ thực dụng + smoke 2 engine *(A0, 2026-12-10)*
+
+- **Bối cảnh**: các API mới (`std.args`, `std.log`, `std.toml`, `json.pointer/merge_patch`,
+  `csv.*_with`) chưa có ví dụ chạy được; `vi-du/` cũ chỉ có CSV join tiền-API.
+- **Thêm (không đổi API, API-STD giữ 289/24)**:
+  - `vi-du/args-log.vis` — `args.parse` + `args.help` + `log.*` + `env.get`; `--help`,
+    `--mode`, `--port`, `-v`, positional; `VIS_LOG_LEVEL` điều khiển dòng log.
+  - `vi-du/toml-config.vis` — `toml.decode` cấu hình nền + `json.merge_patch` ghi đè
+    (RFC 7386), đọc lại bằng `json.get_path`, in `json.encode_pretty`.
+  - `vi-du/tsv-report.vis` — `csv.parse_with("\t")` + `csv.encode_with("\t")`, gom nhóm
+    `map[str,int]`, in báo cáo TSV.
+  - `test/vi-du-smoke.sh` — 16 ca (2 engine × 8) kiểm stdout/stderr/mã thoát; chạy được
+    độc lập `VIS=target/debug/vis test/vi-du-smoke.sh`.
+- **Không thêm `docs/COOKBOOK.md` ở sóng này**: cổng `doc-examples` khoá `BLOCK_COUNT = 31`
+  (ngưỡng Agent 0); thêm tệp `docs/` có fence `vis` sẽ đổi số khối và đỏ cổng. Ví dụ nằm ở
+  `vi-du/` (không bị quét bởi `doc-examples`/`readme-examples`), README chỉ thêm đường dẫn.
+- **Bằng chứng**: smoke 16/16 PASS trên `ps` (interp + VM); `gate --fast` + psvn gate @ SHA cuối.
