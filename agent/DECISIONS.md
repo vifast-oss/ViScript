@@ -7210,3 +7210,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: unit parse (authority, IPv6, mailto, file, port sai) + join đủ bộ ca RFC 3986 §5.4
   (`g:h`, `g`, `./g`, `/g`, `//g`, `?y`, `#s`, `..`, `../../g`, …); CLI parity interp≡VM từng byte.
 - **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.
+
+### VD-523 — Sóng 126 (`plan/std-proc`): `proc.run` qua `Host::ngoai_day_du`, API-STD 253 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: `exec.complete` chỉ có ở **chế độ lệnh** (pipe); biểu thức `.vis` chưa chạy tiến
+  trình. Native `Ngoai` đã có timeout/allowlist/cap stdin 8 MiB/audit, nên không thêm trait host.
+- **API**: `proc.run(cmd: str, args: list[str], stdin: str) -> Result[map[str,str], Error]`;
+  map luôn có `stdout/stderr/code/ok`, `code`/`ok` dạng **chuỗi** để giữ `map[str,str]` (dùng
+  `str.parse_int` nếu cần số). Exit ≠ 0 vẫn `Ok` (`ok="false"`); lỗi spawn/timeout ⇒ `Err` dữ liệu;
+  thiếu host hoặc `cap[Proc]` từ chối ⇒ trap `VS0604` (không nuốt lỗi an ninh).
+- **Wiring**: `co_ngoai` trong `run_cmd.rs` đổi từ “chỉ Command mode” thành **mọi chế độ** trừ
+  `--no-extern` — nhờ đó `.vis` dùng được `std.proc`; strict-caps/allowlist vẫn cưỡng chế.
+  `MODULES` 19 → **20**; dispatch mới `dispatch/proc.rs`.
+- **Test**: unit mock `HostGia::ngoai_day_du` (map/exit 7/lỗi dữ liệu/thiếu host); CLI parity
+  interp≡VM chạy chính binary `vis --version` và một cờ sai (exit ≠ 0, stderr khác rỗng).
+- **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.

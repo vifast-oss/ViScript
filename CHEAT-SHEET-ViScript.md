@@ -215,7 +215,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 252 hàm / 19 module)
+## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 253 hàm / 20 module)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 
@@ -230,6 +230,7 @@ Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 | `std.crypto` | `sha256` `sha256_bytes` `hmac_sha256` `ct_eq` `hex_encode` `hex_decode` | `crypto.sha256("abc")`, `crypto.hmac_sha256(key, msg)`, `crypto.ct_eq(a, b)` (so sánh thời gian hằng) |
 | `std.math` | `abs` `abs_int` `min` `max` `clamp` `floor` `ceil` `round` `trunc` `sqrt` `pow` `exp` `ln` `log10` `log2` `sin` `cos` `tan` `asin` `acos` `atan2` `hypot` `is_nan` `is_inf` `pi` `e` | `math.sqrt(9.0)` → `3.0`, `math.clamp(5.0, 1.0, 3.0)` → `3.0`, `math.abs_int(-7)` → `7` (`abs_int(i64::MIN)` trap; `NaN`/`inf` lan truyền IEEE, không trap) |
 | `std.base64` | `encode` `encode_url` `decode` `decode_url` `encode_str` `decode_str` | `base64.encode_str("foo")` → `Zm9v`; `base64.encode_url([251, 255])` → `-_8`; decode trả `Result`, dữ liệu sai ⇒ `Err`, không trap |
+| `std.proc` | `run` | `proc.run("/bin/echo", ["hi"], "")` → `Ok(map)` với `stdout="hi\n"`, `code="0"`, `ok="true"`; exit ≠ 0 vẫn `Ok` (`ok="false"`); timeout/allowlist do host; thiếu host/`cap[Proc]` ⇒ `VS0604` |
 | `std.regex` | `is_valid` `is_match` `find` `find_all` `replace_first` `replace_all` `split` | `regex.is_valid("\\d+")` → `true`; `regex.find("\\d+", "a12")` → `Ok(Some("12"))`; `regex.replace_all("\\s+", "a  b", "-")` → `Ok("a-b")`; mẫu hỏng ⇒ `Err` (trừ `is_valid`) |
 | `std.csv` | `parse` `encode` | `csv.parse("a,\"b,c\"\r\n")` → `Ok([["a", "b,c"]])`; `csv.encode([["x\"y", "a,b"]])` → `"\"x\"\"y\",\"a,b\""` (CRLF giữa hàng, quote kép) |
 | `std.url` | `encode` `decode` `parse` `parse_query` `build_query` `join` | `url.encode("a b")` → `"a%20b"`; `url.decode("a%20b")` → `Ok("a b")` (`%` hỏng ⇒ `Err`); `url.build_query(url.parse_query("b=x+y&a=1"))` → `"a=1&b=x%20y"` (sắp khoá); `url.parse("https://x:80/a")["host"]` → `"x"`; `url.join("http://a/b/c", "../g")` → `Ok("http://a/g")` |
