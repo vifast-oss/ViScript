@@ -199,6 +199,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "regex-lite"
+version = "0.1.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cab834c73d247e67f4fae452806d17d3c7501756d98c8808d7c9c7aa7d18f973"
+
+[[package]]
 name = "rustix"
 version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -275,7 +281,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vis-bytecode"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "sha2",
  "vis-diag",
@@ -285,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "vis-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "vis-diag",
  "vis-hir",
@@ -294,11 +300,11 @@ dependencies = [
 
 [[package]]
 name = "vis-diag"
-version = "0.1.1"
+version = "0.2.0"
 
 [[package]]
 name = "vis-hir"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "vis-diag",
  "vis-syntax",
@@ -306,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "vis-host-wasm"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "vis-bytecode",
  "vis-core",
@@ -321,7 +327,7 @@ dependencies = [
 
 [[package]]
 name = "vis-http"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "flate2",
  "vis-core",
@@ -331,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "vis-interp"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "vis-core",
  "vis-diag",
@@ -344,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "vis-loader"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "vis-bytecode",
  "vis-core",
@@ -356,8 +362,9 @@ dependencies = [
 
 [[package]]
 name = "vis-runtime"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
+ "regex-lite",
  "sha2",
  "vis-core",
  "vis-diag",
@@ -369,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "vis-syntax"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "unicode-ident",
  "unicode-normalization",
@@ -378,7 +385,7 @@ dependencies = [
 
 [[package]]
 name = "vis-types"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "vis-diag",
  "vis-hir",
@@ -387,7 +394,7 @@ dependencies = [
 
 [[package]]
 name = "vis-vm"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "vis-bytecode",
  "vis-core",
@@ -399,7 +406,7 @@ dependencies = [
 
 [[package]]
 name = "vish-term"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "crossterm",
  "rustix",
