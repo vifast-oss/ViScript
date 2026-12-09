@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Kiểm phiên bản theo SemVer: bản nào đạt mốc tối thiểu?
+# Chạy: ./vis run vi-du/version-gate.vis
+use std.semver
+use std.str
+
+fn main():
+    let yeu_cau = "1.4.0"
+    let ds = ["1.3.9", "1.4.0", "1.10.0-rc.1", "2.0.0+build.7", "01.0.0"]
+    var i = 0
+    while i < len(ds):
+        let v = ds[i]
+        if semver.is_valid(v):
+            match semver.compare(v, yeu_cau):
+                Ok(n):
+                    if n >= 0:
+                        print("{v} đạt")
+                    else:
+                        print("{v} cũ hơn {yeu_cau}")
+                Err(e): print("{v} lỗi: " + e.message)
+        else:
+            print("{v} không hợp lệ")
+        i += 1
+    match semver.compare("1.4.0+hotfix", yeu_cau):
+        Ok(n): print("build bị bỏ qua: {n}")
+        Err(e): print("lỗi: " + e.message)
+    print("2/3 = " + match str.to_fixed(2.0 / 3.0, 3):
+        Ok(s): s
+        Err(e): e.message)

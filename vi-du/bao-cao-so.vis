@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Báo cáo doanh số theo khu vực: group_by + frequency + math.
+# Chạy: ./vis run vi-du/bao-cao-so.vis
+use std.list
+use std.math
+use std.str
+
+fn main():
+    let doanh_so = [120, 95, 30, 95, 120, 60]
+    let vung = ["Bắc", "Nam", "Trung", "Nam", "Bắc", "Trung"]
+    let nhom = list.group_by([0, 1, 2, 3, 4, 5], i => vung[i])
+    let khoa = nhom.keys()
+    var i = 0
+    while i < len(khoa):
+        let k = khoa[i]
+        let tong = list.sum(nhom[k].map(j => doanh_so[j]))
+        print("{k}: {tong}")
+        i += 1
+    print("tổng: {list.sum(doanh_so)}")
+    print("số lần: {list.frequency(vung)}")
+    print("gcd(84,30)={math.gcd(84, 30)} lcm(4,6)={math.lcm(4, 6)}")
+    print("97 nguyên tố? {math.is_prime(97)}")
+    match str.to_fixed(2.0 / 3.0, 3):
+        Ok(s): print("2/3 = " + s)
+        Err(e): print("lỗi: " + e.message)

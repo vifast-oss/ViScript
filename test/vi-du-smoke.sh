@@ -82,6 +82,12 @@ for engine in interp vm; do
     expect_grep etl-sqlite-xong "$engine" vi-du/etl-sqlite.vis "hoàn tất"
     expect_grep log-analyzer "$engine" vi-du/log-analyzer.vis "lỗi=2 tổng_ms=145"
     expect_grep log-analyzer-info "$engine" vi-du/log-analyzer.vis "INFO=3"
+    expect_grep version-gate-dat "$engine" vi-du/version-gate.vis "1.10.0-rc.1 đạt"
+    expect_grep version-gate-sai "$engine" vi-du/version-gate.vis "01.0.0 không hợp lệ"
+    expect_grep version-gate-build "$engine" vi-du/version-gate.vis "build bị bỏ qua: 0"
+    expect_grep bao-cao-bac "$engine" vi-du/bao-cao-so.vis "Bắc: 240"
+    expect_grep bao-cao-tong "$engine" vi-du/bao-cao-so.vis "tổng: 520"
+    expect_grep bao-cao-prime "$engine" vi-du/bao-cao-so.vis "97 nguyên tố? true"
 done
 
 echo "vi-du-smoke: $PASS/$TOTAL PASS, $FAIL FAIL"
