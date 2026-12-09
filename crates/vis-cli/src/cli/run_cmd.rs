@@ -494,7 +494,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                 let mut io_tho = IoHostNative;
                 let mut rand_tho = RandHostNative::new();
                 #[cfg(any(unix, windows))]
-                let async_rc = match vis_cli::async_net::AsyncNet::new(explain_perms) {
+                let async_rc = match vis_cli::async_net::AsyncNet::try_new(explain_perms) {
                     Ok(n) => std::rc::Rc::new(std::cell::RefCell::new(n)),
                     Err(e) => {
                         eprintln!("vis: không khởi tạo được mạng async: {e}");

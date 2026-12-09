@@ -20,7 +20,7 @@ impl AsyncNet {
     #[doc(hidden)]
     pub fn moi_voi_goc_tls(giai_thich: bool, goc_der: &[&[u8]]) -> Result<Self, String> {
         let cau_hinh = crate::net::tls::tu_goc_der(goc_der)?;
-        let mut n = Self::new(giai_thich).map_err(|e| e.to_string())?;
+        let mut n = Self::try_new(giai_thich).map_err(|e| e.to_string())?;
         n.cau_hinh_tls = Some(Ok(cau_hinh));
         Ok(n)
     }
