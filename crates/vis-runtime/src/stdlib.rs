@@ -38,7 +38,10 @@ pub(crate) use sqlite::index::sqliteidxcols;
 pub(crate) use sqlite::introspect::{sqlitedblist, sqliteexists, sqliteidx};
 pub(crate) use sqlite::pragma::{sqliteappid, sqlitecols, sqlitedataver};
 pub(crate) use sqlite::schema::{sqliteidxexists, sqlitejournal, sqlitepk, sqliteschema};
-pub(crate) use str::parse::{strlen, strmatches, strpad, strparse, strparsefloat};
+pub(crate) use str::parse::{
+    parsebool as strparsebool, strlen, strmatches, strpad, strparse, strparsefloat,
+    tofixed as strtofixed,
+};
 pub(crate) use str::replace::{strreplace, strreplacelast, strreplacen, strrsplit, strrsplitonce};
 pub(crate) use str::scan::{strascii, strasciipreds, strcharat, strfind, strisblank};
 pub(crate) use str::split::{strsplitincl, strsplitn, strsplitonce};
@@ -146,7 +149,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrCharCount | StdId::StrCharAt | StdId::StrIsEmpty
         | StdId::StrIsAscii | StdId::StrIsAsciiDigit
         | StdId::StrIsAsciiAlphabetic | StdId::StrIsAsciiAlphanumeric
-        | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank => dispatch::str::goi(id, args, span),
+        | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank
+        | StdId::StrParseBool | StdId::StrToFixed => dispatch::str::goi(id, args, span),
         StdId::ListIsEmpty | StdId::ListSort | StdId::ListSortBy
         | StdId::ListReverse | StdId::ListUnique | StdId::ListConcat
         | StdId::ListFlatten | StdId::ListChunk | StdId::ListChunksExact

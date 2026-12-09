@@ -57,8 +57,8 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     // chi tiết trong `CHANGELOG.md` / `agent/archive/journal-pre-v040/vd260-report.md`. Assertion dưới khoá tổng.
     assert_eq!(
         FUNCS.len(),
-        300,
-        "bảng chữ ký phải đủ 300 hàm (VD-542: thêm list.frequency/group_by/partition)"
+        302,
+        "bảng chữ ký phải đủ 302 hàm (VD-543: thêm str.parse_bool/str.to_fixed)"
     );
 }
 

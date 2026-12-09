@@ -205,6 +205,22 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             Ok(strparsefloat::goi(s))
         }
+        // **Sóng 145 (VD-543)** — `parse_bool` chỉ đúng `true`/`false`; `to_fixed` trả
+        // `Result` dữ liệu khi `n` ngoài `0..=17`, không trap.
+        StdId::StrParseBool => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            Ok(strparsebool::goi(s))
+        }
+        StdId::StrToFixed => {
+            let Value::Float(f) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm float")
+            };
+            let n = so(name, &args[1], 1, span)?;
+            match strtofixed::to_fixed(*f, n) {
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+            }
+        }
         // **VD-270 (strfind)**: offset scalar Unicode; `find`/`rfind` ⇒ `int?`, `count` ⇒ `int`.
         StdId::StrFind | StdId::StrRfind | StdId::StrCount => {
             let s = chuoi(name, &args[0], 0, span)?;

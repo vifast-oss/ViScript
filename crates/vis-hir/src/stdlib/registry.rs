@@ -412,6 +412,9 @@ std_registry! {
     ListFrequency => "list.frequency": [Ty::List(&Ty::Var(0))] -> Ty::Map(&Ty::Var(0), &Ty::Int),
     ListGroupBy => "list.group_by": [Ty::List(&Ty::Var(0)), Ty::FnStr] -> Ty::Map(&Ty::Str, &Ty::List(&Ty::Var(0))),
     ListPartition => "list.partition": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::List(&Ty::List(&Ty::Var(0))),
+    // ----- std.str parse/format (Sóng 145, VD-543) -----
+    StrParseBool => "str.parse_bool": [Ty::Str] -> Ty::OptBool,
+    StrToFixed => "str.to_fixed": [Ty::Float, Ty::Int] -> Ty::ResultStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

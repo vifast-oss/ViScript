@@ -65,6 +65,9 @@ mod regex;
 mod regex_captures;
 #[path = "stdlib_it/sort_by_str.rs"]
 mod sort_by_str;
+#[path = "stdlib_it/str_parse_fixed.rs"]
+mod str_parse_fixed;
+
 #[path = "stdlib_it/stdlib.rs"]
 mod stdlib;
 #[path = "stdlib_it/time_io.rs"]

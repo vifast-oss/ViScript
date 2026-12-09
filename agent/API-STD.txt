@@ -267,6 +267,7 @@ str.lower	(str) -> str
 str.matches	(str, str) -> list[str]
 str.pad_left	(str, int, str) -> str
 str.pad_right	(str, int, str) -> str
+str.parse_bool	(str) -> bool?
 str.parse_float	(str) -> float?
 str.parse_int	(str) -> int?
 str.repeat	(str, int) -> str
@@ -287,6 +288,7 @@ str.starts_with	(str, str) -> bool
 str.strip_prefix	(str, str) -> str?
 str.strip_suffix	(str, str) -> str?
 str.title	(str) -> str
+str.to_fixed	(float, int) -> Result[str, Error]
 str.trim	(str) -> str
 str.trim_end	(str) -> str
 str.trim_end_matches	(str, str) -> str

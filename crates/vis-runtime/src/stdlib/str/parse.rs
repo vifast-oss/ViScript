@@ -474,3 +474,82 @@ pub(crate) mod strparsefloat {
         }
     }
 }
+
+pub(crate) mod parsebool {
+    //! **Sóng 145 (VD-543)** — `std.str.parse_bool`: chỉ nhận **đúng** `"true"`/`"false"`
+    //! (phân biệt hoa thường); mọi chuỗi khác ⇒ `None`, không trap. Không nhận `"1"`/`"0"`/
+    //! `"yes"`/`"on"` để tránh nhập nhằng locale.
+
+    use vis_core::value::Value;
+
+    pub(crate) fn parse_bool(s: &str) -> Option<bool> {
+        match s {
+            "true" => Some(true),
+            "false" => Some(false),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn goi(s: &str) -> Value {
+        Value::opt(parse_bool(s).map(Value::Bool))
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn chi_true_false_chu_thuong() {
+            assert_eq!(parse_bool("true"), Some(true));
+            assert_eq!(parse_bool("false"), Some(false));
+            for s in ["True", "FALSE", "1", "0", "yes", "on", "", " true", "true "] {
+                assert_eq!(parse_bool(s), None, "s={s:?}");
+            }
+        }
+
+        #[test]
+        fn ket_qua_la_option_that() {
+            assert!(matches!(goi("true").opt_payload(), Some(Value::Bool(true))));
+            assert!(goi("x").is_none());
+        }
+    }
+}
+
+pub(crate) mod tofixed {
+    //! **Sóng 145 (VD-543)** — `std.str.to_fixed(f, n)`: định dạng `f` với **đúng** `n` chữ số
+    //! thập phân (`0..=17`). `n` ngoài miền ⇒ `Err` dữ liệu (không trap). Làm tròn theo biểu
+    //! diễn nhị phân của `f64` (round-half-to-even), **không** phải thập phân chính xác; `NaN`
+    //! ⇒ `"NaN"`, `±inf` ⇒ `"inf"`/`"-inf"`, `-0.0` giữ dấu.
+
+    pub(crate) fn to_fixed(f: f64, n: i64) -> Result<String, String> {
+        if !(0..=17).contains(&n) {
+            return Err(format!(
+                "`str.to_fixed`: số chữ số thập phân phải trong 0..=17, được {n}"
+            ));
+        }
+        Ok(format!("{:.*}", n as usize, f))
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn dinh_dang_dung_so_chu_so() {
+            assert_eq!(to_fixed(3.14159, 2).unwrap(), "3.14");
+            assert_eq!(to_fixed(2.0, 0).unwrap(), "2");
+            assert_eq!(to_fixed(-0.0, 2).unwrap(), "-0.00");
+            assert_eq!(to_fixed(f64::NAN, 2).unwrap(), "NaN");
+            assert_eq!(to_fixed(f64::INFINITY, 2).unwrap(), "inf");
+            assert_eq!(to_fixed(f64::NEG_INFINITY, 2).unwrap(), "-inf");
+        }
+
+        #[test]
+        fn n_ngoai_mien_la_err_du_lieu() {
+            for n in [-1, 18, i64::MIN, i64::MAX] {
+                let e = to_fixed(1.0, n).unwrap_err();
+                assert!(e.contains("0..=17"), "{e}");
+            }
+        }
+    }
+}
