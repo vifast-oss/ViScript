@@ -13,6 +13,14 @@ pub enum Ty {
     Bool,
     /// **Sóng 131 (VD-528)** — kiểu `bytes` thật (`Value::Bytes`, `Type::Bytes`).
     Bytes,
+    /// **Sóng 132 (VD-529)** — `bool?` (`json.as_bool`).
+    OptBool,
+    /// **Sóng 132 (VD-529)** — `Json?` (`json.get_path`).
+    OptJson,
+    /// **Sóng 132 (VD-529)** — `list[Json]?` (`json.as_list`).
+    OptListJson,
+    /// **Sóng 132 (VD-529)** — `map[str, Json]?` (`json.as_map`).
+    OptMapStrJson,
     /// **VD-270 (list-mean)** — `float` vô hướng: phần tử của tham số `list[float]` cho
     /// `std.list.mean`. Trước VD này `Ty` chưa có biến thể `float` vì chưa hàm `std.*` nào
     /// **nhận** float (chỉ có `float?` ở vị trí **trả**).
@@ -123,6 +131,15 @@ impl Ty {
             Ty::Str => Type::Str,
             Ty::Bool => Type::Bool,
             Ty::Bytes => Type::Bytes,
+            Ty::OptBool => Type::Opt(Box::new(Type::Bool)),
+            Ty::OptJson => Type::Opt(Box::new(Type::Enum(crate::ty::EnumId(0)))),
+            Ty::OptListJson => Type::Opt(Box::new(Type::List(Box::new(Type::Enum(
+                crate::ty::EnumId(0),
+            ))))),
+            Ty::OptMapStrJson => Type::Opt(Box::new(Type::Map(
+                Box::new(Type::Str),
+                Box::new(Type::Enum(crate::ty::EnumId(0))),
+            ))),
             // **VD-270 (list-mean)** — phần tử `list[float]` là `float` thật.
             Ty::Float => Type::Float,
             Ty::ListInt => Type::List(Box::new(Type::Int)),
@@ -229,6 +246,10 @@ impl Ty {
             Ty::Str => "str",
             Ty::Bool => "bool",
             Ty::Bytes => "bytes",
+            Ty::OptBool => "bool?",
+            Ty::OptJson => "Json?",
+            Ty::OptListJson => "list[Json]?",
+            Ty::OptMapStrJson => "map[str, Json]?",
             // **VD-270 (list-mean)**
             Ty::Float => "float",
             Ty::ListInt => "list[int]",

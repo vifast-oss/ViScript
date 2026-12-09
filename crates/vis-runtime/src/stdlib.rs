@@ -241,6 +241,14 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CryptoHexDecode => {
             dispatch::crypto::goi(id, args, span)
         }
+        id @ (StdId::JsonGetPath
+        | StdId::JsonAsStr
+        | StdId::JsonAsInt
+        | StdId::JsonAsFloat
+        | StdId::JsonAsBool
+        | StdId::JsonAsList
+        | StdId::JsonAsMap
+        | StdId::JsonIsNull) => dispatch::json::goi(id, args, span),
         id @ (StdId::BytesLen
         | StdId::BytesSlice
         | StdId::BytesConcat

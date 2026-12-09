@@ -83,9 +83,17 @@ io.eprint	(str) -> Result[(), Error]
 io.eprintln	(str) -> Result[(), Error]
 io.is_tty	() -> bool
 io.read_stdin	() -> Result[str, Error]
+json.as_bool	(Json) -> bool?
+json.as_float	(Json) -> float?
+json.as_int	(Json) -> int?
+json.as_list	(Json) -> list[Json]?
+json.as_map	(Json) -> map[str, Json]?
+json.as_str	(Json) -> str?
 json.decode	(str) -> Result[Json, Error]
 json.encode	(T) -> str
 json.encode_pretty	(T) -> str
+json.get_path	(Json, str) -> Json?
+json.is_null	(Json) -> bool
 list.binary_search	(list[T], T) -> int?
 list.chunk	(list[T], int) -> list[list[T]]
 list.chunks_exact	(list[T], int) -> list[list[T]]

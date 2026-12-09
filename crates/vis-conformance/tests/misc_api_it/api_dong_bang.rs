@@ -124,6 +124,10 @@ fn kieu_ty(t: &vis_hir::stdlib::Ty) -> String {
         Ty::Bool => "bool".to_string(),
         // **Sóng 131 (VD-528)** — kiểu `bytes` thật.
         Ty::Bytes => "bytes".to_string(),
+        Ty::OptBool => "bool?".to_string(),
+        Ty::OptJson => "Json?".to_string(),
+        Ty::OptListJson => "list[Json]?".to_string(),
+        Ty::OptMapStrJson => "map[str, Json]?".to_string(),
         // **VD-270 (list-mean)**: `float` vô hướng (phần tử `list[float]`).
         Ty::Float => "float".to_string(),
         Ty::HttpResp => "HttpResp".to_string(),

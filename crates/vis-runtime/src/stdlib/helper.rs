@@ -200,6 +200,8 @@ pub(crate) mod chung {
             Ty::Bool => matches!(a, Value::Bool(_)),
             // **Sóng 131 (VD-528)** — `std.bytes` nhận `Value::Bytes` thật.
             Ty::Bytes => matches!(a, Value::Bytes(_)),
+            // **Sóng 132 (VD-529)** — `std.json` nhận enum dựng sẵn `Json`.
+            Ty::Json => matches!(a.as_enum(), Some((e, _, _)) if e == "Json"),
             // **VD-270 (list-mean)**: phần tử `list[float]` — kiểm runtime khi dữ liệu không kiểu.
             Ty::Float => matches!(a, Value::Float(_)),
             // **Sóng 117 (VD-514)**: `list[int]` cho `std.base64.encode*`.
@@ -211,8 +213,9 @@ pub(crate) mod chung {
             }
             Ty::FnKhoa => matches!(a, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_)),
             // **ST-33: `std.fs` trả `Result[..]` — kiểu **trả**, không dùng để kiểm đối số.
-            // **VD-222**: `Error`/`Json`/`Result[Json, Error]` — kiểu **trả** của `std.*` (lỗi/JSON),
+            // **VD-222**: `Error`/`Result[Json, Error]` — kiểu **trả** của `std.*` (lỗi/JSON),
             // không dùng để kiểm đối số người dùng; runtime giữ nguyên **tín hiệu** như trước.
+            // **Sóng 132 (VD-529)**: `Json` nay là kiểu **đối số** của `json.*` — đã kiểm ở nhánh riêng.
             Ty::ResultStrStr
             | Ty::ResultUnitStr
             | Ty::ResultListStrStr
@@ -221,7 +224,6 @@ pub(crate) mod chung {
             | Ty::ResultHttpRespErr
             | Ty::ResultJsonErr
             | Ty::Error
-            | Ty::Json
             // **VD-241 (Gate 1)**: `Result[RowSet, Error]` cũng là kiểu **trả** của `std.sqlite.query`.
             | Ty::ResultIntErr
             // **VD-270 (sqlite-journal-mode)**: `Result[str, Error]` là kiểu **trả** của
@@ -239,6 +241,11 @@ pub(crate) mod chung {
             | Ty::ResultListListStrErr
             // **Sóng 125 (VD-522)**: `Result[map[str, str], Error]` là kiểu **trả** của `url.parse`.
             | Ty::ResultMapStrErr
+            // **Sóng 132 (VD-529)** — `bool?`/`Json?`/`list[Json]?`/`map[str,Json]?` là kiểu trả.
+            | Ty::OptBool
+            | Ty::OptJson
+            | Ty::OptListJson
+            | Ty::OptMapStrJson
             // **VD-270 (strfind)**: `int?` là kiểu **trả** của `str.find`/`str.rfind`.
             | Ty::OptInt
             // **VD-270 (strstrip)**: `str?` là kiểu **trả** của `str.strip_prefix`/`strip_suffix`.

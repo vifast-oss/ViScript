@@ -370,6 +370,15 @@ std_registry! {
     BytesStartsWith => "bytes.starts_with": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
     BytesEndsWith => "bytes.ends_with": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
     BytesIndexOf => "bytes.index_of": [Ty::Bytes, Ty::Bytes] -> Ty::OptInt,
+    // ----- std.json helpers (Sóng 132, VD-529) -----
+    JsonGetPath => "json.get_path": [Ty::Json, Ty::Str] -> Ty::OptJson,
+    JsonAsStr => "json.as_str": [Ty::Json] -> Ty::OptStr,
+    JsonAsInt => "json.as_int": [Ty::Json] -> Ty::OptInt,
+    JsonAsFloat => "json.as_float": [Ty::Json] -> Ty::OptFloat,
+    JsonAsBool => "json.as_bool": [Ty::Json] -> Ty::OptBool,
+    JsonAsList => "json.as_list": [Ty::Json] -> Ty::OptListJson,
+    JsonAsMap => "json.as_map": [Ty::Json] -> Ty::OptMapStrJson,
+    JsonIsNull => "json.is_null": [Ty::Json] -> Ty::Bool,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
