@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-557`, 2026-12-10). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-558`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **546** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **547** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -560,3 +560,4 @@
 | VD-555 | Sóng 157 (`plan/std-hardening`): vá P1 `list.reduce` tyck + `map.invert` O(n) | đã chốt | 7846 |
 | VD-556 | Sóng 158 (`plan/std-map-insert`): `map.insert`, API-STD 317/26 | đã chốt | 7868 |
 | VD-557 | Sóng 159 (`plan/std-security-walk`): fs.walk strict-cap + async_net Result + forbid unsafe | đã chốt | 7885 |
+| VD-558 | Sóng 160 (`plan/std-map-insert-polish`): chuẩn hoá `map.insert` | đã chốt | 7904 |

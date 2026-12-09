@@ -7900,3 +7900,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: strict-cap `fs.list` không dot + `fs.walk` hữu hạn (`vd268_fswalk`); `ulimit -n 4`
   không panic + `ulimit -n 64` xanh (`cli_it/cmd_run`); toàn bộ test cũ giữ.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-558 — Sóng 160 (`plan/std-map-insert-polish`): chuẩn hoá `map.insert` *(A0, 2026-12-10)*
+
+- **Bối cảnh**: subq audit sau S158 chỉ ra P2/P3: `map.insert` dùng `Var(0)/Var(1)` nên API in
+  `map[T, K]` (lệch `map.remove/merge` in `map[K, V]`); shape table `stdlib_ty` thiếu
+  `map.insert`; test thiếu NaN/list-key/remove→insert; docs chưa nêu giới hạn hiệu năng.
+- **Sửa (không đổi API count 317/26)**:
+  1. `registry.rs` `MapInsert`: `Var(1)/Var(2)` ⇒ `map.insert (map[K, V], K, V) -> map[K, V]`;
+     regen `agent/API-STD.txt` (chỉ đổi hiển thị, typecheck bind K/V như cũ).
+  2. `stdlib_ty.rs`: thêm `("map.insert", &[map_kv, k, v], map_kv)`; đổi test 16→17 chữ ký.
+  3. `map_insert.rs`: +1 test remove→insert (khoá về cuối), NaN key (2 entry), list key
+     (so cấu trúc, cập nhật tại chỗ), interp ≡ VM.
+  4. Docs `SPEC`/`CHEAT-SHEET`: `m = m.insert(k, v)` chia sẻ ⇒ `Rc::make_mut` chép map O(n);
+     vòng nóng dùng `m[k] = v`.
+- **Không làm**: fast path `tach_dich` (P1 hiệu năng) — sóng riêng; `m[k]=v` đã O(1).
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
