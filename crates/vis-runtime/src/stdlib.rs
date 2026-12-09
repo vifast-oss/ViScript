@@ -16,7 +16,7 @@ use vis_syntax::Span;
 use crate::builtin::Host;
 use crate::rt::ReactorOp;
 use vis_core::trap::{Abort, Trap, R};
-use vis_core::value::{eq, Value};
+use vis_core::value::Value;
 use vis_hir::stdlib::StdId;
 
 mod dispatch;

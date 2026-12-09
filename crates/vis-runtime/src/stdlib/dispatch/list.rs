@@ -81,9 +81,14 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         }
         StdId::ListUnique => {
             let xs = danh_sach(name, &args[0], 0, span)?;
-            let mut out: Vec<Value> = Vec::new();
+            // **Sóng 162 (VD-560)** — trước: quét `out` tuyến tính ⇒ O(n·k). Nay tập "đã thấy"
+            // là `VisMap` (chỉ mục băm cho khoá vô hướng; khoá phức tạp vẫn quét tuyến tính bên
+            // trong, đúng `eq_value`). `insert` trả `None` ⇔ khoá mới (kể cả `NaN`, không bằng
+            // chính nó) ⇒ giữ nguyên thứ tự xuất hiện đầu và ngữ nghĩa cũ.
+            let mut da_thay = vis_core::value::VisMap::with_capacity(xs.len().min(1024));
+            let mut out: Vec<Value> = Vec::with_capacity(xs.len());
             for x in xs {
-                if !out.iter().any(|y| eq(y, x)) {
+                if da_thay.insert(x.clone(), Value::Unit).is_none() {
                     out.push(x.clone());
                 }
             }
@@ -262,11 +267,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // `VisMap` (không bằng chính nó nên mỗi lần là entry mới).
         StdId::ListFrequency => {
             let xs = danh_sach(name, &args[0], 0, span)?;
+            // **Sóng 162 (VD-560)** — chỉ mục `VisMap` (giá trị = vị trí trong `dem`) thay quét
+            // tuyến tính ⇒ O(n) cho khoá vô hướng, vẫn đúng thứ tự xuất hiện đầu và `NaN`.
+            let mut chi_muc = vis_core::value::VisMap::new();
             let mut dem: Vec<(Value, i64)> = Vec::new();
             for x in xs {
-                match dem.iter_mut().find(|(k, _)| eq(k, x)) {
-                    Some((_, n)) => *n += 1,
-                    None => dem.push((x.clone(), 1)),
+                if let Some(Value::Int(i)) = chi_muc.get(x) {
+                    dem[*i as usize].1 += 1;
+                } else {
+                    chi_muc.insert(x.clone(), Value::Int(dem.len() as i64));
+                    dem.push((x.clone(), 1));
                 }
             }
             Ok(Value::map(
@@ -277,6 +287,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // hiện đầu (cùng hợp đồng thứ tự chèn của `VisMap`).
         StdId::ListGroupBy => {
             let xs = danh_sach(name, &args[0], 0, span)?;
+            // **Sóng 162 (VD-560)** — khoá nhóm là `str`: `HashMap<String, usize>` cho O(1),
+            // `nhom` giữ thứ tự xuất hiện đầu như cũ.
+            let mut chi_muc: std::collections::HashMap<String, usize> =
+                std::collections::HashMap::new();
             let mut nhom: Vec<(String, Vec<Value>)> = Vec::new();
             for x in xs {
                 let k = host.call_1(&args[1], x.clone(), span)?;
@@ -286,9 +300,12 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                         span,
                     ));
                 };
-                match nhom.iter_mut().find(|(kk, _)| *kk == k) {
-                    Some((_, v)) => v.push(x.clone()),
-                    None => nhom.push((k, vec![x.clone()])),
+                match chi_muc.get(&k) {
+                    Some(&i) => nhom[i].1.push(x.clone()),
+                    None => {
+                        chi_muc.insert(k.clone(), nhom.len());
+                        nhom.push((k, vec![x.clone()]));
+                    }
                 }
             }
             Ok(Value::map(

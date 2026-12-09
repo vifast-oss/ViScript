@@ -84,3 +84,38 @@ fn main():
     assert_eq!(c, 101, "hàm lọc trả `int` phải trap runtime; stdout: {o}");
     assert!(e.contains("hàm lọc phải trả `bool`"), "stderr: {e}");
 }
+
+/// **Sóng 162 (VD-560)** — `unique`/`frequency` dùng `VisMap` (băm) thay quét tuyến tính:
+/// giữ nguyên thứ tự xuất hiện đầu, `NaN` không khớp chính nó, khoá phức tạp so cấu trúc,
+/// `1`/`1.0` cùng miền số; `group_by` dùng `HashMap<String, _>` nhưng vẫn giữ thứ tự.
+#[test]
+fn list_analytics_bam_giu_nguyen_ngu_nghia_va_thu_tu() {
+    let src = r#"use std.list
+
+fn main():
+    var xs: list[int] = []
+    var i = 0
+    while i < 5000:
+        xs.push(i % 1000)
+        i += 1
+    let u = list.unique(xs)
+    print(u.len())
+    print(u[0])
+    print(u[999])
+    print(list.frequency(xs).keys().len())
+    print(list.frequency(xs)[0])
+    let nan = 0.0 / 0.0
+    print(list.unique([nan, nan, 1.0, nan]).len())
+    print(list.unique([[1], [1], [2]]))
+    print(list.frequency([3, 1, 3, 2]))
+    let chu = ["b", "a", "b", "c", "a", "b"]
+    print(list.group_by(chu, s => s))
+    print(list.unique([1.0, 1.0, 2.0, 2.0]))
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    assert_eq!(
+        o,
+        "1000\n0\n999\n1000\n5\n4\n[[1], [2]]\n{3: 2, 1: 1, 2: 1}\n{\"b\": [b, b, b], \"a\": [a, a], \"c\": [c]}\n[1, 2]\n"
+    );
+}
