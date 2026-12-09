@@ -11,10 +11,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             Ok(Value::Bool(xs.is_empty()))
         }
         StdId::ListSort => {
-            let xs = danh_sach(name, &args[0], 0, span)?.to_vec();
-            let mut ds = xs.clone();
+            // **ST-421b (VD-504)** — bản cũ chép **hai** lần (`.to_vec()` rồi `xs.clone()`);
+            // kiểm `cmp_value(x, x)` trước rồi sắp **tại chỗ** trên `Vec` vừa chép.
+            let mut ds = danh_sach(name, &args[0], 0, span)?.to_vec();
             // Phần tử đơn cũng phải kiểm: `sort_by` không gọi comparator cho danh sách 1 phần tử.
-            if xs.iter().any(|x| x.cmp_value(x).is_none()) {
+            if ds.iter().any(|x| x.cmp_value(x).is_none()) {
                 return Err(loi(
                     "`list.sort`: không so được các phần tử (NaN hoặc kiểu chưa có thứ tự)",
                     span,

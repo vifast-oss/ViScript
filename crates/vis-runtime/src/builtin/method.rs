@@ -46,6 +46,14 @@ pub fn method(
         }
     }
     match recv {
+        // **ST-421b (VD-504)** — `.stream()` **chia sẻ** `Rc<Vec<Value>>` của nguồn (0 copy).
+        // Trước đây nhánh dưới `unwrap_or_clone` clone **cả** `Vec<Value>` mỗi lần gọi (đo
+        // `perf`: `Vec<Value>::clone` 4,5% + malloc/free ở stream n=500k). Hợp lệ ngữ nghĩa vì
+        // `StreamSrc::List` chỉ đọc + CoW: nếu sau đó `xs.push` thì `Rc::make_mut` tách bản của
+        // ô locals, stream giữ **đúng** ảnh chụp cũ — y hệt bản copy trước đây.
+        Value::List(xs) if name == "stream" && args.is_empty() => {
+            stream_from_value(Value::List(xs), span)
+        }
         Value::List(xs) => list_method(host, std::rc::Rc::unwrap_or_clone(xs), name, args, span),
         Value::Str(s) => str_method(host, s, name, args, span),
         Value::Map(kv) => map_method(host, kv, name, args, span),
@@ -524,7 +532,13 @@ fn stream_method(
                 .try_borrow()
                 .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?
                 .clone();
+            // **ST-421b (VD-504)** — `take(0)` đánh dấu kết thúc ngay tại lúc dựng: `stream_next`
+            // khỏi phải quét `ops` tìm `Take { left: 0 }` **mỗi** phần tử (O(#ops)/phần tử).
             st.ops.push(match name {
+                "take" if n == 0 => {
+                    st.done = true;
+                    vis_core::value::StreamOp::Take { left: n }
+                }
                 "take" => vis_core::value::StreamOp::Take { left: n },
                 _ => vis_core::value::StreamOp::Skip { left: n },
             });
@@ -635,15 +649,6 @@ pub(crate) fn stream_next(
         return Ok(None);
     }
     'outer: loop {
-        // B5: take(0) phải dừng ngay TRƯỚC khi kéo nguồn / gọi map/filter.
-        if st
-            .ops
-            .iter()
-            .any(|op| matches!(op, vis_core::value::StreamOp::Take { left: 0 }))
-        {
-            st.done = true;
-            return Ok(None);
-        }
         let mut v = match stream_pull(&mut st.src) {
             Some(v) => v,
             None => {
@@ -657,12 +662,10 @@ pub(crate) fn stream_next(
         while i < st.ops.len() {
             match &st.ops[i] {
                 vis_core::value::StreamOp::Map(f) => {
-                    let f = f.clone();
-                    v = host.call_1(&f, v, span)?;
+                    v = host.call_1(f, v, span)?;
                 }
                 vis_core::value::StreamOp::Filter(f) => {
-                    let f = f.clone();
-                    let keep = host.call_1(&f, v.clone(), span)?;
+                    let keep = host.call_1(f, v.clone(), span)?;
                     if !keep.truthy(span)? {
                         continue 'outer;
                     }

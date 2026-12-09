@@ -116,6 +116,26 @@ pub(crate) struct FrameExtras {
     pub(crate) loop_ends: Option<Box<HashMap<usize, usize>>>,
 }
 
+/// **ST-421c (VD-504)** — cấp `FrameExtras` **lười**: khung không capture & không writeback
+/// (mọi lời gọi hàm/lambda thường) dùng `None`, tránh 1 `malloc`+`free` mỗi lời gọi.
+/// `Frame::captured()` / `writeback()` / `has_writeback()` đã trả mặc định khi `None`, còn
+/// `loop_ends_mut()` / `writeback_mut()` tự cấp phát khi thật sự cần.
+#[inline]
+fn frame_extras(
+    captured: CapturedEnv,
+    writeback: Option<(ClosureCells, CapturedMirror)>,
+) -> Option<Box<FrameExtras>> {
+    if captured.as_slice().is_empty() && writeback.is_none() {
+        None
+    } else {
+        Some(Box::new(FrameExtras {
+            captured,
+            writeback,
+            loop_ends: None,
+        }))
+    }
+}
+
 pub(crate) struct Frame {
     pub(crate) fi: u32,
     pub(crate) pc: usize,
@@ -766,11 +786,7 @@ impl<'m> Th<'m> {
                 local_base: 0,
                 local_len,
                 iter_base: 0,
-                extras: Some(Box::new(FrameExtras {
-                    captured,
-                    writeback: None,
-                    loop_ends: None,
-                })),
+                extras: frame_extras(captured, None),
             }],
             st: Vec::with_capacity(16),
             locals,
@@ -805,11 +821,7 @@ impl<'m> Th<'m> {
             local_base: 0,
             local_len: nlocals,
             iter_base: 0,
-            extras: Some(Box::new(FrameExtras {
-                captured,
-                writeback,
-                loop_ends: None,
-            })),
+            extras: frame_extras(captured, writeback),
         });
     }
 
@@ -838,11 +850,7 @@ impl<'m> Th<'m> {
             local_base: 0,
             local_len: nlocals,
             iter_base: 0,
-            extras: Some(Box::new(FrameExtras {
-                captured,
-                writeback,
-                loop_ends: None,
-            })),
+            extras: frame_extras(captured, writeback),
         });
     }
 
