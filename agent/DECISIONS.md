@@ -7248,3 +7248,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: unit parse/format (0, ms, s, m, h, d, khoảng trắng, thập phân/âm/đơn vị sai);
   CLI parity interp≡VM `stdlib_it/duration.rs`; `stdid_tests` 255; `api_dong_bang` 3/3.
 - **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.
+
+### VD-525 — Sóng 128 (`plan/std-crypto512`): SHA-512/HMAC-SHA512, API-STD 258 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: `std.crypto` mới có SHA-256; nhiều công cụ cần SHA-512 (kiểm tải, chữ ký tài liệu,
+  tương thích hệ sinh thái). `sha2` đã là dependency của `vis-runtime` ⇒ **không thêm dep**.
+- **API**: `crypto.sha512(str) -> str` (hex thường 128 ký tự), `crypto.sha512_bytes(list[int]) ->
+  Result[str, Error]` (byte 0..=255, lỗi dữ liệu), `crypto.hmac_sha512(str, str) -> str`
+  (RFC 2104, key >128 byte được băm SHA-512 trước; IPAD/OPAD 128 byte).
+- **Wiring**: registry 3 hàm; dispatch `crypto.rs`; `MODULES` giữ 20; API-STD 255 → **258**.
+- **Test**: unit vector SHA-512("abc") và HMAC-SHA512("key", "The quick brown fox…"); CLI parity
+  interp≡VM `stdlib_it/crypto512.rs`; `stdid_tests` 258; `api_dong_bang` 3/3.
+- **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.
