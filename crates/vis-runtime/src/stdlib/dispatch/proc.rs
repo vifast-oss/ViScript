@@ -13,6 +13,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     let name = id.as_str();
     match id {
         StdId::ProcRun => {
+            // **Audit Sóng 126**: chặn trước khi gọi host — `ngoai_day_du` blocking tới timeout.
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+                    None,
+                )));
+            }
             let cmd = chuoi(name, &args[0], 0, span)?;
             let argv = danh_sach(name, &args[1], 1, span)?;
             let mut ds = Vec::with_capacity(argv.len());
@@ -132,5 +139,22 @@ mod tests {
         )
         .unwrap_err();
         assert!(format!("{e:?}").contains("VS0604"));
+    }
+
+    #[test]
+    fn frame_async_tra_err_khong_block() {
+        let mut h = HostGia::new();
+        h.sched.borrow_mut().frame.enabled = true;
+        let v = goi1(
+            &mut h,
+            StdId::ProcRun,
+            &[
+                Value::Str("mock-ok".into()),
+                Value::list(vec![]),
+                Value::Str(String::new()),
+            ],
+        )
+        .unwrap();
+        assert!(matches!(v, Value::Enum(e) if e.variant == "Err"));
     }
 }

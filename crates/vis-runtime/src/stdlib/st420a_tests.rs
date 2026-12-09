@@ -102,7 +102,7 @@ impl vis_core::host::RandHost for RandGia {
 
 pub(crate) struct HostGia {
     out: String,
-    sched: RefCell<Scheduler>,
+    pub(crate) sched: RefCell<Scheduler>,
     env: Option<EnvGia>,
     io: Option<IoGia>,
     rand: Option<RandGia>,

@@ -11,7 +11,7 @@ fn esc(s: &str) -> String {
     s.replace('\\', "\\\\").replace('"', "\\\"")
 }
 
-fn chay(engine: &str) -> (i32, String, String) {
+fn chay_voi(engine: &str, strict: bool) -> (i32, String, String) {
     let n = DEM.fetch_add(1, Ordering::Relaxed);
     let d = std::env::temp_dir().join(format!("vis-proc-{engine}-{}-{n}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
@@ -39,14 +39,14 @@ fn main():
 "#
     );
     std::fs::write(&p, src).expect("ghi tệp");
-    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .arg("run")
-        .arg("--no-cache")
-        .arg("--no-strict-caps")
-        .arg(engine)
-        .arg(&p)
-        .output()
-        .expect("chạy vis");
+    let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+    c.arg("run").arg("--no-cache");
+    if strict {
+        c.arg("--strict-caps");
+    } else {
+        c.arg("--no-strict-caps");
+    }
+    let o = c.arg(engine).arg(&p).output().expect("chạy vis");
     let _ = std::fs::remove_dir_all(&d);
     (
         o.status.code().unwrap_or(-1),
@@ -66,4 +66,20 @@ fn proc_run_parity() {
         i.1, "true\n0\ntrue\nfalse\ntrue\ntrue\n",
         "stdout không khớp"
     );
+}
+
+fn chay(engine: &str) -> (i32, String, String) {
+    chay_voi(engine, false)
+}
+
+#[test]
+fn proc_strict_caps_tu_choi() {
+    for engine in ["--interp", "--vm"] {
+        let (code, _out, err) = chay_voi(engine, true);
+        assert_ne!(code, 0, "{engine}: strict-caps phải chặn");
+        assert!(
+            err.contains("VS0604") || err.contains("[quyền]") || err.contains("quyền"),
+            "{engine}: stderr={err}"
+        );
+    }
 }
