@@ -339,6 +339,16 @@ impl VisMap {
         }
     }
 
+    /// Biến đổi **value** tại chỗ, giữ nguyên key, thứ tự và chỉ mục (chỉ mục chỉ phụ thuộc key).
+    pub fn map_values(self, mut f: impl FnMut(Value) -> Value) -> Self {
+        let mut m = self;
+        for (_, v) in m.entries.iter_mut() {
+            let old = std::mem::replace(v, Value::Unit);
+            *v = f(old);
+        }
+        m
+    }
+
     /// Bọc thành `Value::Map` chia sẻ.
     ///
     /// **ST-317a**: map rỗng dùng singleton (`{}` 0 cấp phát) — mọi đường ghi đều
@@ -375,6 +385,30 @@ mod tests {
         assert!(m.get(&s("a")).is_some_and(|v| v.eq_value(&Value::Int(3))));
         assert_eq!(m.keys().map(|k| k.show()).collect::<Vec<_>>(), ["a", "b"]);
         assert_eq!(show(&m.clone().thanh_gia_tri()), "{\"a\": 3, \"b\": 2}");
+    }
+
+    #[test]
+    fn map_values_giu_thu_tu_va_chi_muc() {
+        let mut m = VisMap::new();
+        for i in 0..10 {
+            m.insert(s(&format!("k{i}")), Value::Int(i));
+        }
+        assert!(m.co_chi_muc(), "10 khoá vô hướng phải có chỉ mục");
+        let m = m.map_values(|v| match v {
+            Value::Int(n) => Value::Int(n + 100),
+            x => x,
+        });
+        assert!(m.co_chi_muc(), "map_values không được làm mất chỉ mục");
+        assert_eq!(
+            m.keys().map(Value::show).collect::<Vec<_>>(),
+            (0..10).map(|i| format!("k{i}")).collect::<Vec<_>>(),
+            "giữ nguyên thứ tự chèn"
+        );
+        assert_eq!(
+            m.get_str("k7").map(Value::show),
+            Some("107".to_string()),
+            "giá trị đã biến đổi, khoá/chỉ mục vẫn đúng"
+        );
     }
 
     #[test]

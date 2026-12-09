@@ -329,13 +329,14 @@ pub fn boc(v: Value) -> Value {
         Value::Float(f) => Value::enum_val("Json", "Num", vec![Value::Float(f)]),
         Value::Bool(b) => Value::enum_val("Json", "Bool", vec![Value::Bool(b)]),
         Value::Str(s) => Value::enum_val("Json", "Str", vec![Value::Str(s)]),
-        Value::List(xs) => Value::enum_val(
-            "Json",
-            "Arr",
-            vec![Value::list(
-                Rc::unwrap_or_clone(xs).into_iter().map(boc).collect(),
-            )],
-        ),
+        Value::List(xs) => {
+            let mut items = Rc::try_unwrap(xs).unwrap_or_else(|rc| (*rc).clone());
+            for x in &mut items {
+                let old = std::mem::replace(x, Value::Unit);
+                *x = boc(old);
+            }
+            Value::enum_val("Json", "Arr", vec![Value::list(items)])
+        }
         Value::Set(xs) => {
             let items = Rc::try_unwrap(xs)
                 .map(crate::value::VisSet::into_items)
@@ -347,17 +348,14 @@ pub fn boc(v: Value) -> Value {
             )
         }
         Value::Map(kv) => {
-            let entries = match Rc::try_unwrap(kv) {
-                Ok(m) => m.into_entries(),
-                Err(rc) => rc.iter().cloned().collect(),
+            let m = match Rc::try_unwrap(kv) {
+                Ok(m) => m,
+                Err(rc) => (*rc).clone(),
             };
-            Value::enum_val(
-                "Json",
-                "Obj",
-                vec![Value::map(
-                    entries.into_iter().map(|(k, v)| (k, boc(v))).collect(),
-                )],
-            )
+            // **Sóng 114**: biến đổi value tại chỗ, không materialize `Vec` entry rồi
+            // `Value::map` chèn lại/băm lại toàn bộ khoá.
+            let m = m.map_values(boc);
+            Value::enum_val("Json", "Obj", vec![Value::map_tu(m)])
         }
         // `null` (cây cũ dùng `Option.None`) ⇒ biến thể `Null`.
         Value::Enum(e) if e.enum_name == "Option" && e.variant == "None" => {
@@ -472,7 +470,9 @@ pub fn json(v: &Value, pretty: bool, out: &mut String) {
 /// **ngay khi ghi** (không quét đệ quy trước rồi quét lại lần hai), cấp phát `String` một lần với
 /// ước lượng kích thước. Trả lỗi nguyên văn của cửa `std.json.encode` khi gặp số không hữu hạn.
 pub fn json_strict(v: &Value, pretty: bool) -> Result<String, &'static str> {
-    let mut s = String::with_capacity(256);
+    // **Sóng 114**: 512 B đủ cho payload JSON nhỏ phổ biến (object 20×3 trường ≈ 516 B),
+    // tránh 1–2 lần realloc/copy so với 256 B; vẫn chỉ cấp phát một lần.
+    let mut s = String::with_capacity(512);
     encode::json_impl(v, pretty, &mut s, true)?;
     Ok(s)
 }
@@ -484,4 +484,33 @@ pub fn decode_strict_boc(s: &str) -> Result<Value, String> {
         return Err(format!("JSON không hợp lệ ở byte {off}: số có số 0 đầu"));
     }
     decode(s).map(boc)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn boc_giu_thu_tu_va_roundtrip() {
+        let src = r#"{"b":2,"a":[1,true,null]}"#;
+        let b = boc(decode(src).unwrap());
+        let mut out = String::new();
+        json(&b, false, &mut out);
+        assert_eq!(out, src);
+    }
+
+    #[test]
+    fn boc_khi_rc_chia_se_van_dung() {
+        let v = decode(r#"{"a":[1,2]}"#).unwrap();
+        let shared = v.clone();
+        let b = boc(v);
+        let mut out = String::new();
+        json(&b, false, &mut out);
+        assert_eq!(out, r#"{"a":[1,2]}"#);
+        assert_eq!(
+            json_strict(&shared, false).unwrap(),
+            r#"{"a":[1,2]}"#,
+            "bản gốc chia sẻ Rc không bị đột biến"
+        );
+    }
 }
