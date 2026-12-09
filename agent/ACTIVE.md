@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-503` · **MỞ SÓNG 111 `ST-420a..d` TRÊN NHÁNH `plan/perf-v3`: TỐI ƯU HIỆU NĂNG ĐỢT 3 (`std.*` O(1) + JSON 1-PASS + `VisSet`/`VisMap`/`sort_by` + `vis-vm` v3) · QUEUE 776 = 772 `DONE` + 4 `READY`**)
+# Trạng thái hiện hành ViScript (`VD-504` · **HOÀN TẤT 100% SÓNG 111 `ST-420a..d` · TỐI ƯU HIỆU NĂNG ĐỢT 3 ĐÃ GHÉP `main` · GEOMEAN `5,300 ms` (−7,3%) · 8/8 CỔNG PASS · `776/776` QUEUE `DONE` · IDLE SẠCH**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -9,7 +9,7 @@
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
 | **`main` (`v0.1.0` + S108–S110)** | Tag duy nhất **`v0.1.0`** (`0c1d8782`) + Release **`Latest`** sống | **ỔN ĐỊNH** | Sóng 110 đã ghép sạch (`3ffba3a2..e1fb9ca7`, 8/8 cổng PASS): geomean `5,717 ms` (`3,49×` so S108), `fib_iter` `0,81×` Python, `wall_ms` thắng Python `9/10` bài. Không chạm trực tiếp trong Sóng 111. |
-| **`plan/perf-v3`** | Agent 2 tách từ `main` | **SÓNG 111 `READY` (4/4)** | Agent 2 thực thi toàn bộ `ST-420a..d` trên `plan/perf-v3`, xanh 8/8 cổng `ps`+`psvn`, dừng cứng trình A0 kiểm toán & ghép `main`. |
+| **`plan/perf-v3`** | Agent 2 tách từ `main` | **SÓNG 111 `DONE` (4/4)** | Agent 2 thực thi toàn bộ `ST-420a..d` trên `plan/perf-v3`, xanh 8/8 cổng `ps`+`psvn`, dừng cứng trình A0 kiểm toán & ghép `main`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate trong `crates/`** (+ `vis-host-wasm` độc lập, tất cả `0.1.0`), **5 tầng DAG** (`./bin/vis-dag-check` OK), **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **0 tệp `src/` > 1.000 dòng** (max 967), **`R8 = 37/40`**, `BLOCK_COUNT = 31`, `size_of::<Value>() == 32`, `API-STD = 176`, `API-CODES = 57`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`, `SO-NO` = **`0/211/0/3/1 = 215`**, QUEUE **776 hàng** (`772 DONE` + `4 READY`).

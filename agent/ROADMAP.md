@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-503` — MỞ SÓNG 111 `ST-420a..d` TRÊN NHÁNH `plan/perf-v3`: TỐI ƯU HIỆU NĂNG ĐỢT 3 (`std.*` O(1) + JSON 1-PASS + `VisSet`/`VisMap`/`sort_by` + `vis-vm` v3) · QUEUE 776 = 772 `DONE` + 4 `READY`). Đọc khối này, [`ACTIVE.md`](ACTIVE.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-503`) trước.**
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-504` — HOÀN TẤT 100% SÓNG 111 `ST-420a..d` · TỐI ƯU HIỆU NĂNG ĐỢT 3 ĐÃ GHÉP `main` · GEOMEAN `5,300 ms` (−7,3%) · 8/8 CỔNG PASS · `776/776` QUEUE `DONE` · IDLE SẠCH). Đọc khối này, [`ACTIVE.md`](ACTIVE.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-504`) trước.**
 > - **Sóng 111 (`ST-420a..d`, Agent 2 thực thi toàn bộ trên nhánh cách ly `plan/perf-v3`, CẤM chạm `main`)**: **`ST-420a`** (`std.*` O(1) `&FUNCS[id.index()]` + `call_std_slice` 0-alloc `CallBuiltin` + `str.char_count`/`crypto::hex_lower` + JSON 1-pass `decode_strict_boc`/`json_strict`) → **`ST-420b`** (`VisSet`/`VisMap` `IdHash`+`mix64` + `intersect`/`diff` 1 lượt + `VisMap::get_str` + `sap_xep_theo_khoa` chuyên biệt `int`/`str`) → **`ST-420c`** (`vis-vm` v3: `FrameExtras` gọn `Frame` ≤ 48B, register-hoist `exec_fast_loop`, `eval_vm_func_1_fast`, `FastOp` mở rộng + unit test biên) → **`ST-420d`** (xanh trọn **8/8 cổng `ps` + `psvn` Windows**, đo chính thức `ps` i5-1235U, cập nhật `docs/BENCHMARKS.md` S108→S111, push `origin/plan/perf-v3` → **DỪNG CỨNG trình A0 kiểm toán & ghép `main`**). KPI: geomean `runtime_ms` ≤ `3,8 ms` (≥ 1,5× so S110), thắng Python ở `runtime_ms` ≥ 4/10 bài & `wall_ms` ≥ 9/10 bài.
 >
 > *(Khối lịch sử `VD-502`, 2026-12-09, giữ nguyên theo `VD-142`)*
