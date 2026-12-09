@@ -7973,3 +7973,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `map_insert_fast_path_alias_remove_merge` — alias `let` giữ bản cũ, `k` đọc receiver
   trước khi tách ô, `remove`/`merge` cả free/method, interp ≡ VM.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-562 — Sóng 164 (`plan/std-field-of`): một nguồn đọc trường cho frame/async *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `crates/vis-interp/src/frame/helper.rs::field_of` là bản chép tay của
+  `Interp::field_of`/VM (`gan::doc_truong` → `value_ops::doc_truong`). Bản chép **thiếu** nhánh
+  đọc đối số enum (`e.0`, `name.parse::<usize>()`) và tối ưu `Rc::try_unwrap` ⇒ đường frame/async
+  lệch non-frame/VM ở biên (audit dead-code P1). (Đường cú pháp `e.0` hiện chưa mở nên lỗi là
+  tiềm ẩn, không tái lập từ nguồn; hợp nhất để không lệch khi cú pháp mở.)
+- **Sửa**: `frame::helper::field_of` gọi thẳng `crate::gan::doc_truong` — cùng nguồn với
+  `Interp` và VM; 0 đổi chữ ký/ngữ nghĩa đường reachable.
+- **Test**: `value_ops::s164_tests::doc_truong_enum_bo_so_va_atom` khóa đối số `0..n`, atom theo
+  tên, ngoài phạm vi lỗi; `async_it` 108 ca PASS (frame/async không hồi quy).
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
