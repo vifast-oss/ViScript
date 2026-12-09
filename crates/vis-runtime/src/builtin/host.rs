@@ -122,6 +122,19 @@ pub trait Host {
         None
     }
 
+    /// **Sóng 143 (VD-541)** — `proc.run_with` (cwd + env); host cũ mặc định `None`.
+    fn ngoai_day_du_with(
+        &mut self,
+        _ten: &str,
+        _args: &[String],
+        _stdin: &str,
+        _cwd: Option<&str>,
+        _env: &[(String, String)],
+        _span: Span,
+    ) -> Option<Result<KetQua, vis_core::trap::Abort>> {
+        None
+    }
+
     // -----------------------------------------------------------------------
     // **ST-292 (VD-275/VD-280/VD-281/VD-282)** — hook evaluator worker cho frame driver.
     // Mặc định no-op ⇒ `Off`/`Local`/non-frame P1..P3 giữ nguyên hành vi. Interp và VM

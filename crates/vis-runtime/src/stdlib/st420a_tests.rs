@@ -179,6 +179,33 @@ impl Host for HostGia {
         }
     }
 
+    fn ngoai_day_du_with(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        cwd: Option<&str>,
+        env: &[(String, String)],
+        span: Span,
+    ) -> Option<Result<KetQua, Abort>> {
+        match ten {
+            "mock-with" => Some(Ok(KetQua {
+                stdout: format!(
+                    "{}|{}|{}",
+                    cwd.unwrap_or(""),
+                    env.iter()
+                        .map(|(k, v)| format!("{k}={v}"))
+                        .collect::<Vec<_>>()
+                        .join(","),
+                    stdin
+                ),
+                stderr: String::new(),
+                code: 0,
+            })),
+            _ => self.ngoai_day_du(ten, args, stdin, span),
+        }
+    }
+
     fn goi_than(&mut self, _: u32, _: Vec<Value>, _: Span) -> R<Value> {
         panic!("test không gọi thân hàm")
     }

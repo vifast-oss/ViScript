@@ -157,6 +157,19 @@ impl crate::builtin::Host for Interp<'_> {
         Some(n.chay_day_du(ten, args, stdin, span))
     }
 
+    fn ngoai_day_du_with(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        cwd: Option<&str>,
+        env: &[(String, String)],
+        span: Span,
+    ) -> Option<Result<vis_core::host::KetQua, Abort>> {
+        let n = self.ngoai.as_mut()?;
+        Some(n.chay_day_du_with(ten, args, stdin, cwd, env, span))
+    }
+
     // **ST-292 (P4)** — hook frame driver ↔ evaluator worker (default no-op ở trait).
     fn worker_is_task(&self, id: u32) -> bool {
         crate::rt::exec::is_worker_task(&self.sched.borrow(), id)

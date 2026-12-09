@@ -52,6 +52,8 @@ mod log;
 mod math;
 #[path = "stdlib_it/proc.rs"]
 mod proc;
+#[path = "stdlib_it/proc_with.rs"]
+mod proc_with;
 #[path = "stdlib_it/rand.rs"]
 mod rand;
 #[path = "stdlib_it/regex.rs"]

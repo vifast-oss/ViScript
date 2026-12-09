@@ -30,24 +30,67 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 ds.push(s.clone());
             }
             let stdin = chuoi(name, &args[2], 2, span)?;
-            match host.ngoai_day_du(cmd, &ds, stdin, span) {
-                None => Err(khong_host(name, span)),
-                Some(Ok(kq)) => Ok(Value::ok(Value::map(vec![
-                    (Value::Str("stdout".into()), Value::Str(kq.stdout)),
-                    (Value::Str("stderr".into()), Value::Str(kq.stderr)),
-                    (Value::Str("code".into()), Value::Str(kq.code.to_string())),
-                    (
-                        Value::Str("ok".into()),
-                        Value::Str(if kq.code == 0 { "true" } else { "false" }.into()),
-                    ),
-                ]))),
-                // Bị từ chối quyền ⇒ trap VS0604 (không biến thành dữ liệu để tránh nuốt lỗi an ninh).
-                Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
-                Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
-                Some(Err(other)) => Err(other),
-            }
+            ket_qua(host.ngoai_day_du(cmd, &ds, stdin, span), name, span)
         }
-        _ => unreachable!("dispatch::proc::goi chỉ nhận StdId::ProcRun"),
+        StdId::ProcRunWith => {
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+                    None,
+                )));
+            }
+            let cmd = chuoi(name, &args[0], 0, span)?;
+            let argv = danh_sach(name, &args[1], 1, span)?;
+            let mut ds = Vec::with_capacity(argv.len());
+            for (i, v) in argv.iter().enumerate() {
+                let Value::Str(s) = v else {
+                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
+                };
+                ds.push(s.clone());
+            }
+            let stdin = chuoi(name, &args[2], 2, span)?;
+            let cwd = chuoi(name, &args[3], 3, span)?;
+            let bd = ban_do(name, &args[4], 4, span)?;
+            let mut env = Vec::with_capacity(bd.iter().count());
+            for (k, v) in bd.iter() {
+                let Value::Str(k) = k else {
+                    return Err(loi(format!("`{name}`: khoá env phải là `str`"), span));
+                };
+                let Value::Str(v) = v else {
+                    return Err(loi(
+                        format!("`{name}`: giá trị env `{k}` phải là `str`"),
+                        span,
+                    ));
+                };
+                env.push((k.clone(), v.clone()));
+            }
+            let cwd = if cwd.is_empty() { None } else { Some(cwd) };
+            ket_qua(
+                host.ngoai_day_du_with(cmd, &ds, stdin, cwd, &env, span),
+                name,
+                span,
+            )
+        }
+        _ => unreachable!("dispatch::proc::goi chỉ nhận StdId::ProcRun*"),
+    }
+}
+
+fn ket_qua(r: Option<Result<vis_core::host::KetQua, Abort>>, name: &str, span: Span) -> R<Value> {
+    match r {
+        None => Err(khong_host(name, span)),
+        Some(Ok(kq)) => Ok(Value::ok(Value::map(vec![
+            (Value::Str("stdout".into()), Value::Str(kq.stdout)),
+            (Value::Str("stderr".into()), Value::Str(kq.stderr)),
+            (Value::Str("code".into()), Value::Str(kq.code.to_string())),
+            (
+                Value::Str("ok".into()),
+                Value::Str(if kq.code == 0 { "true" } else { "false" }.into()),
+            ),
+        ]))),
+        // Bị từ chối quyền ⇒ trap VS0604 (không biến thành dữ liệu để tránh nuốt lỗi an ninh).
+        Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
+        Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
+        Some(Err(other)) => Err(other),
     }
 }
 
@@ -110,6 +153,35 @@ mod tests {
         };
         assert_eq!(lay(m, "code").as_deref(), Some("7"));
         assert_eq!(lay(m, "ok").as_deref(), Some("false"));
+    }
+
+    #[test]
+    fn run_with_truyen_cwd_env() {
+        let mut h = HostGia::new();
+        let env = Value::map(vec![
+            (Value::Str("A".into()), Value::Str("1".into())),
+            (Value::Str("B".into()), Value::Str("hai".into())),
+        ]);
+        let v = goi1(
+            &mut h,
+            StdId::ProcRunWith,
+            &[
+                Value::Str("mock-with".into()),
+                Value::list(vec![Value::Str("x".into())]),
+                Value::Str("in".into()),
+                Value::Str("/tmp".into()),
+                env,
+            ],
+        )
+        .unwrap();
+        let Value::Enum(e) = v else {
+            panic!("cần Ok")
+        };
+        let Value::Map(m) = &e.args[0] else {
+            panic!("cần map")
+        };
+        assert_eq!(lay(m, "stdout").as_deref(), Some("/tmp|A=1,B=hai|in"));
+        assert_eq!(lay(m, "code").as_deref(), Some("0"));
     }
 
     #[test]

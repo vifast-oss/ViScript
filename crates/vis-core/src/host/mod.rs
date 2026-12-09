@@ -57,6 +57,25 @@ pub trait Ngoai {
             span,
         )))
     }
+
+    /// **Sóng 143 (VD-541)** — như [`chay_day_du`] nhưng đặt thêm **cwd** và biến môi trường
+    /// `env` cho tiến trình con. Mặc định: host cũ chưa hỗ trợ ⇒ trap rõ (không bỏ qua âm thầm).
+    fn chay_day_du_with(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        cwd: Option<&str>,
+        env: &[(String, String)],
+        span: Span,
+    ) -> Result<KetQua, Abort> {
+        let _ = (ten, args, stdin, cwd, env);
+        Err(Abort::Trap(Trap::new(
+            &vis_diag::COMMAND_CODES[3],
+            "`run_with` chưa hỗ trợ ở host này",
+            span,
+        )))
+    }
 }
 
 /// **VS3-4b2 (VD-271)**: kết quả một request HTTP/2 (không phải API ngôn ngữ).

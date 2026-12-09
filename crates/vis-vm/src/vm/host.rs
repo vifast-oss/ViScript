@@ -434,6 +434,20 @@ impl Host for Vm<'_> {
             .map(|n| (**n).chay_day_du(ten, args, stdin, span))
     }
 
+    fn ngoai_day_du_with(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        cwd: Option<&str>,
+        env: &[(String, String)],
+        span: Span,
+    ) -> Option<Result<vis_core::host::KetQua, vis_core::trap::Abort>> {
+        self.ngoai
+            .as_mut()
+            .map(|n| (**n).chay_day_du_with(ten, args, stdin, cwd, env, span))
+    }
+
     fn sched(&self) -> &std::cell::RefCell<vis_runtime::Scheduler> {
         &self.sched
     }

@@ -372,6 +372,7 @@ std_registry! {
     RegexCapturesAll => "regex.captures_all": [Ty::Str, Ty::Str] -> Ty::ResultListListOptStrErr,
     // ----- std.proc (Sóng 126, VD-523) -----
     ProcRun => "proc.run": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultMapStrErr,
+    ProcRunWith => "proc.run_with": [Ty::Str, Ty::ListStr, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultMapStrErr,
     // ----- std.bytes (Sóng 131, VD-528) -----
     BytesLen => "bytes.len": [Ty::Bytes] -> Ty::Int,
     BytesSlice => "bytes.slice": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::Bytes,

@@ -197,7 +197,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         StdId::CsvParse | StdId::CsvEncode | StdId::CsvParseWith | StdId::CsvEncodeWith => {
             dispatch::csv::goi(id, args, span)
         }
-        StdId::ProcRun => dispatch::proc::goi(host, id, args, span),
+        id @ (StdId::ProcRun | StdId::ProcRunWith) => dispatch::proc::goi(host, id, args, span),
         StdId::RegexIsValid
         | StdId::RegexIsMatch
         | StdId::RegexFind

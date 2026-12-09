@@ -62,6 +62,19 @@ impl Runner {
         stdin: &str,
         span: Span,
     ) -> Result<vis_core::host::KetQua, Abort> {
+        self.chay_raw_full(ten, args, stdin, None, &[], span)
+    }
+
+    /// **Sóng 143 (VD-541)** — như [`Runner::chay_raw`] nhưng đặt `cwd`/`env` cho tiến trình con.
+    fn chay_raw_full(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        cwd: Option<&str>,
+        env: &[(String, String)],
+        span: Span,
+    ) -> Result<vis_core::host::KetQua, Abort> {
         // **ST-93 (VD-111)**: cưỡng chế **ở biên host**, dùng chung cho interp + VM
         // (`Ngoai::Runner` là host duy nhất); `cap[Proc]` là quyền chạy tiến trình, **không**
         // allowlist danh sách lệnh.
@@ -127,6 +140,12 @@ impl Runner {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+        if let Some(d) = cwd {
+            cmd.current_dir(d);
+        }
+        for (k, v) in env {
+            cmd.env(k, v);
+        }
         let mut con = match cmd.spawn() {
             Ok(c) => c,
             Err(e) => {
@@ -223,6 +242,18 @@ impl vis_core::host::Ngoai for Runner {
         span: Span,
     ) -> Result<vis_core::host::KetQua, Abort> {
         self.chay_raw(ten, args, stdin, span)
+    }
+
+    fn chay_day_du_with(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        cwd: Option<&str>,
+        env: &[(String, String)],
+        span: Span,
+    ) -> Result<vis_core::host::KetQua, Abort> {
+        self.chay_raw_full(ten, args, stdin, cwd, env, span)
     }
 }
 
