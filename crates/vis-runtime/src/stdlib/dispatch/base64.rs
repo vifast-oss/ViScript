@@ -44,7 +44,7 @@ fn dec(s: &str, alphabet: &[u8; 64]) -> Result<Vec<u8>, String> {
     if pad > 2 {
         return Err("base64: quá 2 dấu `=`".to_string());
     }
-    if pad > 0 && raw.len() % 4 != 0 {
+    if pad > 0 && !raw.len().is_multiple_of(4) {
         return Err("base64: chuỗi có padding phải dài bội 4".to_string());
     }
     let data = &raw[..end];
