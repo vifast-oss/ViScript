@@ -235,6 +235,8 @@ def run_vis(binary: Path, case_vis: Path, vm: bool, cache_home: Path | None) -> 
     cmd = [str(binary), "run", "--time", "--no-cache"]
     if vm:
         cmd.append("--vm")
+    else:
+        cmd.append("--interp")
     cmd.append(str(case_vis))
     env = os.environ.copy()
     # ST-418c (VD-499): độ phân giải µs cho vis-* (tự nhận # time: <N> us).
