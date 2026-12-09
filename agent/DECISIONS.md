@@ -7350,3 +7350,33 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `stdlib_ty` 276; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1.
+
+### VD-530 — Sóng 133 (`plan/std-toml`): `std.toml` subset thực dụng, API-STD 278/22 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: Chặng 2 hướng `v0.3.0`; tiếp sau helper `std.json` (VD-529) là đọc/ghi cấu hình
+  `vis.toml`/`Cargo.toml` quen thuộc. Chọn **subset TOML 1.0 thực dụng**, tái dùng enum dựng sẵn
+  `Json` (`Null/Bool/Num/Str/Arr/Obj`), **không** thêm enum/Value/VBC1 mới.
+- **API (2 hàm, API-STD 276 → 278, module 21 → 22)**:
+  - `toml.decode(str) -> Result[Json, Error]` — root luôn `Json.Obj`. Hỗ trợ: bảng `[a.b]`,
+    mảng bảng `[[a]]` (kể cả bảng con theo phần tử cuối), dotted key tạo bảng ngầm, key trần
+    và key chuỗi, basic string + escape `\b\t\n\f\r\"\\\/\uXXXX\UXXXXXXXX` + nối dòng `\` cuối
+    dòng, literal string `'...'`, multiline `"""`/`'''` (trim newline đầu), integer thập phân/
+    `0x`/`0o`/`0b` có `_`, float (mũ, `inf`/`nan`), bool, array đa dòng + trailing comma,
+    inline table `{a = 1}`, comment `#`.
+  - `toml.encode(Json) -> Result[str, Error]` — root phải `Obj`; khoá sắp **tất định** (BTreeMap);
+    bảng lồng phát `[a.b]`; mảng toàn `Obj` phát `[[a]]`; còn lại inline `[..]`/`{ .. }`;
+    string escape chuẩn; float hữu hạn thêm `.0` khi cần, `inf/nan` viết thẳng; `Null` ⇒ `Err`.
+- **Cắt có chủ đích**: date/time (Json không có kiểu thời gian; decode ⇒ `Err` rõ ràng),
+  inline table đa dòng, key đa dòng, kiểm `_` nghiêm ngặt (nới lỏng: bỏ `_` rồi parse).
+- **Chống lỗi cấu trúc**: tiêu đề bảng trùng ⇒ `Err`; `[a]` sau `[[a]]` ⇒ `Err`; mở rộng
+  bảng inline (kể cả mảng chứa bảng inline) ⇒ `Err`; trùng khoá, scalar-vs-bảng xung đột,
+  số nguyên có `0` đứng đầu, date/time, string hỏng ⇒ `Err` dữ liệu (không trap).
+- **Vị trí code**: parser/encoder thuần `crates/vis-core/src/toml/{mod,parse,encode}.rs`
+  (0 dependency, unit test độc lập); wrapper `crates/vis-runtime/src/stdlib/dispatch/toml.rs`;
+  `Ty::ResultJsonErr`/`Ty::ResultStrErr` tái dùng, không thêm `Ty`.
+- **Test**: 7 unit `vis-core` (bảng lồng/dotted, mảng bảng + inline table, escape/multiline/số,
+  comment + lỗi, tiêu đề trùng + inline sealed + leading zero, round-trip, Null/root sai);
+  CLI parity interp ≡ VM `stdlib_it/toml.rs`; `stdid_tests` 278; `stdlib_ty` 278;
+  `api_dong_bang` 3/3; `agent/API-STD.txt` regen 278/22.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (parser tách 3 tệp trong `toml/`).
