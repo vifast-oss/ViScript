@@ -38,6 +38,8 @@ mod duration;
 mod env_io;
 #[path = "stdlib_it/json_helpers.rs"]
 mod json_helpers;
+#[path = "stdlib_it/log.rs"]
+mod log;
 #[path = "stdlib_it/math.rs"]
 mod math;
 #[path = "stdlib_it/proc.rs"]

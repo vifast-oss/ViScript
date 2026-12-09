@@ -17,6 +17,7 @@ pub(crate) mod fsnet;
 pub(crate) mod io;
 pub(crate) mod json;
 pub(crate) mod list;
+pub(crate) mod log;
 pub(crate) mod map;
 pub(crate) mod math;
 pub(crate) mod proc;

@@ -122,6 +122,11 @@ list.take	(list[T], int) -> list[T]
 list.unique	(list[T]) -> list[T]
 list.windows	(list[T], int) -> list[list[T]]
 list.zip	(list[T], list[T]) -> list[list[T]]
+log.debug	(str) -> Result[(), Error]
+log.error	(str) -> Result[(), Error]
+log.info	(str) -> Result[(), Error]
+log.warn	(str) -> Result[(), Error]
+log.with_fields	(str, str, map[str, str]) -> Result[(), Error]
 map.contains_key	(map[K, V], K) -> bool
 map.get_or	(map[K, V], K, V) -> V
 map.is_empty	(map[K, V]) -> bool
