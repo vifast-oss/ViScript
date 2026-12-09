@@ -16,6 +16,8 @@ mod sort_by_str;
 mod stdlib;
 #[path = "stdlib_it/time_io.rs"]
 mod time_io;
+#[path = "stdlib_it/url.rs"]
+mod url;
 #[path = "stdlib_it/vd270_ascii_preds.rs"]
 mod vd270_ascii_preds;
 #[path = "stdlib_it/vd270_binary_search.rs"]

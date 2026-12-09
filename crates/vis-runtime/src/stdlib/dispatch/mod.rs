@@ -19,3 +19,4 @@ pub(crate) mod sqlite;
 pub(crate) mod str;
 pub(crate) mod time_json;
 pub(crate) mod time_sleep;
+pub(crate) mod url;
