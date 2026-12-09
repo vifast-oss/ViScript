@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-560` · **HOÀN TẤT SÓNG 162 `ST-476a..b` · list group O(n) · API-STD 317/26 module · `894` QUEUE · SÓNG 163 MAP.INSERT FASTPATH ĐANG CHẠY**)
+# Trạng thái hiện hành ViScript (`VD-561` · **HOÀN TẤT SÓNG 163 `ST-477a..c` · fast path map.insert · API-STD 317/26 module · `897` QUEUE · SÓNG 164 FIELD_OF ĐANG CHẠY**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,30 +28,31 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-560` | **ỔN ĐỊNH** | Sóng 162 ghép `--ff-only` từ `plan/std-list-group-perf`; `ST-476a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/std-list-group-perf`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-561` | **ỔN ĐỊNH** | Sóng 163 ghép `--ff-only` từ `plan/std-map-insert-fastpath`; `ST-477a..c` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/std-map-insert-fastpath`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-09` (ghim `42f748a5...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Sóng 162 đã hoàn tất (`VD-560` — list group O(n))
+## 2. Sóng 163 đã hoàn tất (`VD-561` — fast path `map.insert/remove/merge`)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-560`) · [`reports/R96-viscript.md`](reports/R96-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-561`) · [`reports/R97-viscript.md`](reports/R97-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-476a`** | **DONE** | `unique`/`frequency` dùng `VisMap` (băm), `group_by` dùng `HashMap<String,_>`; giữ thứ tự/`NaN`/khoá phức tạp; 20k: interp 1,25→0,08 s, VM 1,19→0,03 s. |
-| **`ST-476b`** | **DONE** | `VD-560` + 894 QUEUE; ghi A/B và hợp đồng băm. |
+| **`ST-477a`** | **DONE** | Sugar `method.rs` **move** `recv`/`args`; VM `CallBuiltin` tách/khôi phục ô đích cho `map.insert/remove/merge`; 8k VM 1,26→0,02 s free, 0,98→0,04 s method. |
+| **`ST-477b`** | **DONE** | Interp cờ `gan_tai_cho` + `tach_o` **sau** eval đối số, không giữ `cur` clone; 8k 1,05→0,06 s (~17×). |
+| **`ST-477c`** | **DONE** | Test alias/`k` đọc receiver/remove/merge cả free+method, interp ≡ VM; SPEC/CHEAT fast path; `VD-561` + 897 QUEUE. |
 
-- **API-STD**: giữ **317 hàm**, 26 module.
-- **Test**: psvn **__PSVN__**, smoke **48/48**; `list_analytics` 3/3 PASS.
-- **Subagent**: fastpath `map.insert` trả thiết kế A1/A2/A3 (baseline 8k 1076 ms interp / 1274 ms VM) ⇒ Sóng 163.
+- **API-STD**: giữ **317 hàm**, 26 module; HIR/tyck/Host/StdId/VBC1 không đổi.
+- **Test**: psvn **__PSVN__**, smoke **48/48**; `stdlib_it` 342, `lang_it` 540.
+- **Subagent**: fastpath design A1/A2/A3 khớp số đo sau vá (17× interp, 25–60× VM).
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
 - **Bất biến phát hành `v0.1.0`/`v0.1.1`**: KHÔNG rewrite/xoá tag/Release; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, **0 tệp `src/` > 1.000 dòng**, `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`, chỉ đọc; phiên chính implement/merge.
-- **Sóng 163 (`plan/std-map-insert-fastpath`, đang chạy)**: A1 `method.rs` move, A2 VM `CallBuiltin` tách ô đích, A3 cờ interp; A/B 2k/4k/8k.
-- **Sóng 164 dự kiến**: P1 `field_of` gọi thẳng `doc_truong`; docs `VS0204`/mã ngoài sổ. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.
+- **Sóng 164 (`plan/std-field-of`, đang chạy)**: P1 `field_of` gọi thẳng `doc_truong` + test chéo frame/async; dọn `allow(dead_code)` che item chết.
+- **Sóng 165 dự kiến**: docs `VS0204`/mã ngoài sổ; `FsGuard::list_entries`; gom trùng lặp worker. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.
