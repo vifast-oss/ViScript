@@ -18,6 +18,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::FsMkdirAll
         | StdId::FsRead
         | StdId::FsReadBytes
+        | StdId::FsReadJson
         | StdId::FsReadLines
         | StdId::FsReadLink
         | StdId::FsRemove
@@ -26,6 +27,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::FsWalk
         | StdId::FsWrite
         | StdId::FsWriteBytes
+        | StdId::FsWriteJson
         | StdId::HttpGet
         | StdId::HttpGetTimeout
         | StdId::HttpHead

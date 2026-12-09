@@ -221,7 +221,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::FsCurrentDir | StdId::FsRename | StdId::FsWalk
         | StdId::FsGlob | StdId::FsSize | StdId::FsIsFile | StdId::FsIsDir
         | StdId::FsIsSymlink | StdId::FsReadLink | StdId::FsCanonicalize
-        | StdId::FsReadBytes | StdId::FsWriteBytes | StdId::NetConnect
+        | StdId::FsReadBytes | StdId::FsWriteBytes | StdId::FsReadJson
+        | StdId::FsWriteJson | StdId::NetConnect
         | StdId::NetConnectTimeout | StdId::NetRead | StdId::NetWrite
         | StdId::NetClose | StdId::NetListen | StdId::NetLocalAddr
         | StdId::NetAccept | StdId::NetAcceptTimeout | StdId::NetCloseListen

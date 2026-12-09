@@ -40,6 +40,8 @@ mod duration;
 mod env_io;
 #[path = "stdlib_it/env_utils.rs"]
 mod env_utils;
+#[path = "stdlib_it/fs_json.rs"]
+mod fs_json;
 #[path = "stdlib_it/ini.rs"]
 mod ini;
 #[path = "stdlib_it/json_helpers.rs"]

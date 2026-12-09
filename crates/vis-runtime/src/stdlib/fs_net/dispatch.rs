@@ -21,6 +21,32 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.write(p, v).map(|()| Value::Unit), span)
         }
+        // **Sóng 150 (VD-548)** — đọc/ghi JSON qua tệp: `read_json` strict (cùng cửa
+        // `decode_strict_boc`), `write_json` compact (cùng `json_strict`, từ chối NaN/inf).
+        // Lỗi cú pháp/mã hoá/IO đều là `Err(Error)` dữ liệu; thiếu host ⇒ `VS0604`.
+        StdId::FsReadJson => {
+            let p = chuoi(name, &args[0], 0, span)?;
+            let host = host.fs().ok_or_else(|| khong_host(name, span))?;
+            let s = match host.read(p) {
+                Ok(s) => s,
+                Err(e) => return hop_nhat_fs(Err(e), span),
+            };
+            match vis_core::json::decode_strict_boc(&s) {
+                Ok(v) => Ok(Value::ok(v)),
+                Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
+            }
+        }
+        StdId::FsWriteJson => {
+            let p = chuoi(name, &args[0], 0, span)?;
+            let host = host.fs().ok_or_else(|| khong_host(name, span))?;
+            let s = match vis_core::json::json_strict(&args[1], false) {
+                Ok(s) => s,
+                Err(e) => {
+                    return Ok(Value::err(Value::ban_ghi_error(e.to_string(), None)));
+                }
+            };
+            hop_nhat_fs(host.write(p, &s).map(|()| Value::Unit), span)
+        }
         StdId::FsExists => {
             let p = chuoi(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;

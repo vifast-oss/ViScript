@@ -425,6 +425,9 @@ std_registry! {
     // ----- std.list sort desc (Sóng 149, VD-547) -----
     ListSortDesc => "list.sort_desc": [Ty::List(&Ty::Var(0))] -> Ty::List(&Ty::Var(0)),
     ListSortByDesc => "list.sort_by_desc": [Ty::List(&Ty::Var(0)), Ty::FnKhoa] -> Ty::List(&Ty::Var(0)),
+    // ----- std.fs JSON (Sóng 150, VD-548) -----
+    FsReadJson => "fs.read_json": [Ty::Str] -> Ty::ResultJsonErr,
+    FsWriteJson => "fs.write_json": [Ty::Str, Ty::Var(0)] -> Ty::ResultUnitStr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
