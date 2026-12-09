@@ -363,3 +363,43 @@ pub fn gan_duong(base: &mut Value, duong: &[Buoc], v: Value, span: Span) -> R<()
         }
     }
 }
+
+#[cfg(test)]
+mod s164_tests {
+    use super::*;
+    use vis_core::value::Value;
+
+    /// **Sóng 164 (VD-562)** — khóa hợp đồng đọc trường của enum: đối số theo chỉ số `0..n`,
+    /// atom theo tên, và lỗi khi chỉ số ngoài phạm vi. `frame::helper::field_of` nay gọi thẳng
+    /// `doc_truong` nên cùng một nguồn với `Interp`/VM.
+    #[test]
+    fn doc_truong_enum_bo_so_va_atom() {
+        let e = Value::enum_val("E", "A", vec![Value::Int(7), Value::Str("x".into())]);
+        assert_eq!(
+            doc_truong(e.clone(), "0", Span::default())
+                .expect("đối số 0")
+                .show(),
+            "7"
+        );
+        assert_eq!(
+            doc_truong(e.clone(), "1", Span::default())
+                .expect("đối số 1")
+                .show(),
+            "x"
+        );
+        assert!(
+            doc_truong(e, "2", Span::default()).is_err(),
+            "ngoài phạm vi"
+        );
+
+        let atom = Value::enum_val("E", "", Vec::new());
+        assert!(matches!(
+            doc_truong(atom.clone(), "B", Span::default()).expect("atom"),
+            Value::Enum(_)
+        ));
+        assert!(
+            truong(&atom, "0", Span::default()).is_err(),
+            "atom không có đối số"
+        );
+    }
+}

@@ -154,49 +154,12 @@ pub(super) fn bind_all_env(pats: &[HPat], vals: &[Value], env: &Env) -> bool {
         .all(|(p, v)| bind_pat_env(p, v, env))
 }
 
-/// Truy cập trường (mirror `Interp::field_of`).
+/// Truy cập trường — **một nguồn** với `Interp`/VM qua [`crate::gan::doc_truong`].
+///
+/// **Sóng 164 (VD-562)**: bản cũ chép tay logic nhưng thiếu nhánh đối số enum (`e.0`) và tối ưu
+/// `Rc::try_unwrap` của bản chung ⇒ đường frame/async lệch non-frame/VM ở ngữ nghĩa biên.
 pub(super) fn field_of(b: Value, name: &str, span: Span) -> R<Value> {
-    match b {
-        Value::Record(r) => r
-            .fields
-            .iter()
-            .find(|(n, _)| n == name)
-            .map(|(_, v)| v.clone())
-            .ok_or_else(|| {
-                Abort::Trap(Trap::new(
-                    RT,
-                    format!("bản ghi không có trường `{name}`"),
-                    span,
-                ))
-            }),
-        Value::Enum(e) if e.enum_name == "Option" && e.variant == "Some" && e.args.len() == 1 => {
-            field_of(
-                e.args.get(0).expect("Some luôn có một đối số").clone(),
-                name,
-                span,
-            )
-        }
-        Value::Enum(e) => {
-            if e.variant.is_empty() && e.args.is_empty() {
-                Ok(Value::enum_val(
-                    e.enum_name.clone(),
-                    Name::new(name),
-                    Vec::new(),
-                ))
-            } else {
-                Err(Abort::Trap(Trap::new(
-                    RT,
-                    format!("`{name}` không phải trường"),
-                    span,
-                )))
-            }
-        }
-        other => Err(Abort::Trap(Trap::new(
-            RT,
-            format!("`{}` không có trường `{name}`", other.show()),
-            span,
-        ))),
-    }
+    crate::gan::doc_truong(b, name, span)
 }
 
 /// Chỉ số (mirror `Interp::index_of`).
