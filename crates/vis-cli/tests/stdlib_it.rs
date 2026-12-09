@@ -53,6 +53,8 @@ mod list_analytics;
 mod log;
 #[path = "stdlib_it/math.rs"]
 mod math;
+#[path = "stdlib_it/math_int.rs"]
+mod math_int;
 #[path = "stdlib_it/proc.rs"]
 mod proc;
 #[path = "stdlib_it/proc_with.rs"]

@@ -299,7 +299,10 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::MathIsNan
         | StdId::MathIsInf
         | StdId::MathPi
-        | StdId::MathE) => dispatch::math::goi(id, args, span),
+        | StdId::MathE
+        | StdId::MathGcd
+        | StdId::MathLcm
+        | StdId::MathIsPrime) => dispatch::math::goi(id, args, span),
         id @ (StdId::Base64Encode
         | StdId::Base64EncodeUrl
         | StdId::Base64Decode

@@ -25,6 +25,25 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(Value::Int(v))
         }
+        // **Sóng 147 (VD-545)** — gcd/lcm/is_prime; lcm tràn hoặc gcd vượt i64 ⇒ trap VS0501
+        // (không wrap, cùng chính sách `math.abs_int`).
+        StdId::MathGcd | StdId::MathLcm => {
+            let name = id.as_str();
+            let a = so(name, &args[0], 0, span)?;
+            let b = so(name, &args[1], 1, span)?;
+            let r = if name == "math.gcd" {
+                vis_core::mathint::gcd(a, b)
+            } else {
+                vis_core::mathint::lcm(a, b)
+            };
+            r.map(Value::Int).map_err(|m| loi(m, span))
+        }
+        StdId::MathIsPrime => {
+            let Value::Int(n) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm int")
+            };
+            Ok(Value::Bool(vis_core::mathint::is_prime(*n)))
+        }
         StdId::MathMin => Ok(Value::Float(f(args, 0).min(f(args, 1)))),
         StdId::MathMax => Ok(Value::Float(f(args, 0).max(f(args, 1)))),
         StdId::MathClamp => {

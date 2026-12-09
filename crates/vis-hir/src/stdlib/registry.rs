@@ -418,6 +418,10 @@ std_registry! {
     // ----- std.semver (Sóng 146, VD-544) -----
     SemverIsValid => "semver.is_valid": [Ty::Str] -> Ty::Bool,
     SemverCompare => "semver.compare": [Ty::Str, Ty::Str] -> Ty::ResultIntErr,
+    // ----- std.math int (Sóng 147, VD-545) -----
+    MathGcd => "math.gcd": [Ty::Int, Ty::Int] -> Ty::Int,
+    MathLcm => "math.lcm": [Ty::Int, Ty::Int] -> Ty::Int,
+    MathIsPrime => "math.is_prime": [Ty::Int] -> Ty::Bool,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -22,6 +22,7 @@ pub mod host;
 pub mod ini;
 pub mod json;
 pub mod log;
+pub mod mathint;
 pub mod reactor;
 pub mod run;
 pub mod semver;

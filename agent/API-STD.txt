@@ -157,9 +157,12 @@ math.cos	(float) -> float
 math.e	() -> float
 math.exp	(float) -> float
 math.floor	(float) -> float
+math.gcd	(int, int) -> int
 math.hypot	(float, float) -> float
 math.is_inf	(float) -> bool
 math.is_nan	(float) -> bool
+math.is_prime	(int) -> bool
+math.lcm	(int, int) -> int
 math.ln	(float) -> float
 math.log10	(float) -> float
 math.log2	(float) -> float
