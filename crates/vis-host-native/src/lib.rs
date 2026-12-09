@@ -6,7 +6,9 @@
 #![forbid(unsafe_code)]
 
 pub mod db;
+pub mod env;
 pub mod fsmock;
+pub mod io;
 pub mod net;
 // **ST-310f**: gom tệp theo miền; giữ nguyên tên module công khai (`net_quyen`, `quyen*`)
 // để không đổi API/bề mặt hành vi.

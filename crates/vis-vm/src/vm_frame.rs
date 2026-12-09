@@ -343,7 +343,28 @@ pub fn run_async_with_full_hosts_caps<'m>(
     db: Option<&'m mut dyn vis_core::host::DbHost>,
     caps: &[(u32, Value)],
 ) -> vis_core::RunOutput {
-    run_async_with_full_hosts_caps_backend(m, text, args, ngoai, fs, net, db, caps, None)
+    run_async_with_full_hosts_caps_sys(m, text, args, ngoai, fs, net, db, None, None, caps)
+}
+
+/// **Sóng 118 (VD-515)** — như [`run_async_with_full_hosts_caps`] nhưng nhận thêm host
+/// `EnvHost`/`IoHost` (đường async không backend reactor).
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_async_with_full_hosts_caps_sys<'m>(
+    m: &'m vis_bytecode::Module,
+    text: &'m str,
+    args: &[String],
+    ngoai: Option<&'m mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'m mut dyn vis_core::host::FsHost>,
+    net: Option<&'m mut dyn vis_core::host::NetHost>,
+    db: Option<&'m mut dyn vis_core::host::DbHost>,
+    env: Option<&'m mut dyn vis_core::host::EnvHost>,
+    io: Option<&'m mut dyn vis_core::host::IoHost>,
+    caps: &[(u32, Value)],
+) -> vis_core::RunOutput {
+    run_async_with_full_hosts_caps_backend_sys(
+        m, text, args, ngoai, fs, net, db, env, io, caps, None,
+    )
 }
 
 /// **VS3-1d/W1f** — như [`run_async_with_full_hosts_caps`] nhưng gắn reactor backend production.
@@ -360,6 +381,28 @@ pub fn run_async_with_full_hosts_caps_backend<'m>(
     caps: &[(u32, Value)],
     backend: Option<std::rc::Rc<std::cell::RefCell<dyn vis_core::reactor::FrameReactorBackend>>>,
 ) -> vis_core::RunOutput {
+    run_async_with_full_hosts_caps_backend_sys(
+        m, text, args, ngoai, fs, net, db, None, None, caps, backend,
+    )
+}
+
+/// **Sóng 118 (VD-515)** — như [`run_async_with_full_hosts_caps_backend`] nhưng nhận thêm
+/// host `EnvHost`/`IoHost` cho đường frame async.
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_async_with_full_hosts_caps_backend_sys<'m>(
+    m: &'m vis_bytecode::Module,
+    text: &'m str,
+    args: &[String],
+    ngoai: Option<&'m mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'m mut dyn vis_core::host::FsHost>,
+    net: Option<&'m mut dyn vis_core::host::NetHost>,
+    db: Option<&'m mut dyn vis_core::host::DbHost>,
+    env: Option<&'m mut dyn vis_core::host::EnvHost>,
+    io: Option<&'m mut dyn vis_core::host::IoHost>,
+    caps: &[(u32, Value)],
+    backend: Option<std::rc::Rc<std::cell::RefCell<dyn vis_core::reactor::FrameReactorBackend>>>,
+) -> vis_core::RunOutput {
     let mut vm = Vm::new(m, text);
     if let Some(n) = ngoai {
         vm.set_ngoai(n);
@@ -372,6 +415,12 @@ pub fn run_async_with_full_hosts_caps_backend<'m>(
     }
     if let Some(d) = db {
         vm.set_db(d);
+    }
+    if let Some(e) = env {
+        vm.set_env(e);
+    }
+    if let Some(i) = io {
+        vm.set_io(i);
     }
     if !caps.is_empty() {
         vm.caps = caps.to_vec();

@@ -4,6 +4,8 @@
 //! Các tệp ca gốc nằm trong thư mục cùng tên; `#[path]` giữ nguyên nội dung, không copy test.
 //! Tổng số ca/assertion không đổi — chỉ đổi crate test binary.
 
+#[path = "stdlib_it/env_io.rs"]
+mod env_io;
 #[path = "stdlib_it/math.rs"]
 mod math;
 #[path = "stdlib_it/sort_by_str.rs"]

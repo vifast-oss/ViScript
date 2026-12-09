@@ -14,9 +14,71 @@ use super::*;
 use crate::builtin::Host;
 use crate::rt::Scheduler;
 
+struct EnvGia {
+    vars: Vec<(String, String)>,
+    os: String,
+    arch: String,
+    home: Option<String>,
+    temp: Result<String, String>,
+}
+
+impl vis_core::host::EnvHost for EnvGia {
+    fn get(&mut self, name: &str) -> Option<String> {
+        self.vars
+            .iter()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.clone())
+    }
+    fn has(&mut self, name: &str) -> bool {
+        self.vars.iter().any(|(k, _)| k == name)
+    }
+    fn vars(&mut self) -> Vec<(String, String)> {
+        self.vars.clone()
+    }
+    fn os(&mut self) -> String {
+        self.os.clone()
+    }
+    fn arch(&mut self) -> String {
+        self.arch.clone()
+    }
+    fn home_dir(&mut self) -> Option<String> {
+        self.home.clone()
+    }
+    fn temp_dir(&mut self) -> Result<String, String> {
+        self.temp.clone()
+    }
+}
+
+#[derive(Default)]
+struct IoGia {
+    err: String,
+    tty: bool,
+    fail: bool,
+}
+
+impl vis_core::host::IoHost for IoGia {
+    fn eprint(&mut self, s: &str) -> Result<(), String> {
+        if self.fail {
+            return Err("stderr hỏng".to_string());
+        }
+        self.err.push_str(s);
+        Ok(())
+    }
+    fn eprintln(&mut self, s: &str) -> Result<(), String> {
+        self.eprint(s)?;
+        self.err.push('\n');
+        Ok(())
+    }
+    fn is_tty(&mut self) -> bool {
+        self.tty
+    }
+}
+
 struct HostGia {
     out: String,
     sched: RefCell<Scheduler>,
+    env: Option<EnvGia>,
+    io: Option<IoGia>,
 }
 
 impl HostGia {
@@ -24,6 +86,8 @@ impl HostGia {
         Self {
             out: String::new(),
             sched: RefCell::new(Scheduler::default()),
+            env: None,
+            io: None,
         }
     }
 }
@@ -39,6 +103,18 @@ impl Host for HostGia {
 
     fn sched(&self) -> &RefCell<Scheduler> {
         &self.sched
+    }
+
+    fn env(&mut self) -> Option<&mut dyn vis_core::host::EnvHost> {
+        self.env
+            .as_mut()
+            .map(|e| e as &mut dyn vis_core::host::EnvHost)
+    }
+
+    fn io(&mut self) -> Option<&mut dyn vis_core::host::IoHost> {
+        self.io
+            .as_mut()
+            .map(|i| i as &mut dyn vis_core::host::IoHost)
     }
 
     fn goi_than(&mut self, _: u32, _: Vec<Value>, _: Span) -> R<Value> {
@@ -166,4 +242,133 @@ fn chi_map_remove_merge_khong_di_lat_muon() {
         loi_msg(e).contains("quyền sở hữu"),
         "thông điệp phải nêu lý do"
     );
+}
+
+/// **Sóng 118 (VD-515)** — `std.env`/`std.io` qua host đầy đủ: `vars` sắp tên, `get`/`has`
+/// phân biệt biến rỗng, `temp_dir` lỗi ⇒ `Err(Error)` (không trap), `eprintln` thêm xuống dòng.
+#[test]
+fn env_io_voi_host_day_du() {
+    let mut h = HostGia::new();
+    h.env = Some(EnvGia {
+        vars: vec![
+            ("B".to_string(), "2".to_string()),
+            ("A".to_string(), "1".to_string()),
+            ("EMPTY".to_string(), String::new()),
+        ],
+        os: "linux".to_string(),
+        arch: "x86_64".to_string(),
+        home: Some("/home/vis".to_string()),
+        temp: Ok("/tmp".to_string()),
+    });
+    h.io = Some(IoGia {
+        tty: true,
+        ..IoGia::default()
+    });
+    let goi =
+        |h: &mut HostGia, id: StdId, args: &[Value]| call_std_slice(h, id, args, Span::default());
+
+    assert!(matches!(
+        goi(&mut h, StdId::EnvGet, &[Value::Str("A".into())]).unwrap(),
+        Value::Enum(e) if e.variant == "Some" && matches!(&e.args[0], Value::Str(s) if s == "1")
+    ));
+    assert!(matches!(
+        goi(&mut h, StdId::EnvGet, &[Value::Str("KHONG_CO".into())]).unwrap(),
+        Value::Enum(e) if e.variant == "None"
+    ));
+    assert!(matches!(
+        goi(&mut h, StdId::EnvHas, &[Value::Str("EMPTY".into())]).unwrap(),
+        Value::Bool(true)
+    ));
+    let vars = goi(&mut h, StdId::EnvVars, &[]).unwrap();
+    let Value::Map(m) = &vars else {
+        panic!("env.vars phải trả map")
+    };
+    let keys: Vec<&str> = m
+        .keys()
+        .map(|k| match k {
+            Value::Str(s) => s.as_str(),
+            _ => panic!("khoá phải str"),
+        })
+        .collect();
+    assert_eq!(keys, ["A", "B", "EMPTY"], "vars phải sắp theo tên");
+
+    assert!(matches!(
+        goi(&mut h, StdId::EnvHomeDir, &[]).unwrap(),
+        Value::Enum(e) if e.variant == "Some"
+    ));
+    assert!(matches!(
+        goi(&mut h, StdId::EnvOs, &[]).unwrap(),
+        Value::Str(s) if s == "linux"
+    ));
+    assert!(matches!(
+        goi(&mut h, StdId::EnvArch, &[]).unwrap(),
+        Value::Str(s) if s == "x86_64"
+    ));
+
+    assert!(matches!(
+        goi(
+            &mut h,
+            StdId::IoEprint,
+            &[Value::Str("a".into())]
+        )
+        .unwrap(),
+        Value::Enum(e) if e.variant == "Ok"
+    ));
+    assert!(matches!(
+        goi(
+            &mut h,
+            StdId::IoEprintln,
+            &[Value::Str("b".into())]
+        )
+        .unwrap(),
+        Value::Enum(e) if e.variant == "Ok"
+    ));
+    assert_eq!(h.io.as_ref().unwrap().err, "ab\n");
+    assert!(matches!(
+        goi(&mut h, StdId::IoIsTty, &[]).unwrap(),
+        Value::Bool(true)
+    ));
+}
+
+/// **Sóng 118 (VD-515)** — không host ⇒ `VS0604`; host trả lỗi ⇒ `Err(Error)` không trap.
+#[test]
+fn env_io_thieu_host_va_loi_du_lieu() {
+    let mut h = HostGia::new();
+    for (id, args) in [
+        (StdId::EnvGet, vec![Value::Str("A".into())]),
+        (StdId::EnvHas, vec![Value::Str("A".into())]),
+        (StdId::EnvVars, vec![]),
+        (StdId::EnvOs, vec![]),
+        (StdId::EnvArch, vec![]),
+        (StdId::EnvHomeDir, vec![]),
+        (StdId::EnvTempDir, vec![]),
+        (StdId::IoEprint, vec![Value::Str("x".into())]),
+        (StdId::IoEprintln, vec![Value::Str("x".into())]),
+        (StdId::IoIsTty, vec![]),
+    ] {
+        let e = call_std_slice(&mut h, id, &args, Span::default()).expect_err("phải trap");
+        assert!(loi_msg(e).contains("chưa hỗ trợ"), "{}", id.as_str());
+    }
+
+    h.env = Some(EnvGia {
+        vars: vec![],
+        os: "linux".into(),
+        arch: "x86_64".into(),
+        home: None,
+        temp: Err("không có thư mục tạm".into()),
+    });
+    h.io = Some(IoGia {
+        fail: true,
+        ..IoGia::default()
+    });
+    let err = call_std_slice(&mut h, StdId::EnvTempDir, &[], Span::default()).unwrap();
+    assert!(matches!(err, Value::Enum(e) if e.variant == "Err"));
+    let err = call_std_slice(
+        &mut h,
+        StdId::IoEprint,
+        &[Value::Str("x".into())],
+        Span::default(),
+    )
+    .unwrap();
+    assert!(matches!(err, Value::Enum(e) if e.variant == "Err"));
 }

@@ -301,18 +301,30 @@ std_registry! {
     Base64DecodeUrl => "base64.decode_url": [Ty::Str] -> Ty::ResultListIntErr,
     Base64EncodeStr => "base64.encode_str": [Ty::Str] -> Ty::Str,
     Base64DecodeStr => "base64.decode_str": [Ty::Str] -> Ty::ResultStrErr,
+    // ----- std.env (Sóng 118, VD-515) -----
+    EnvGet => "env.get": [Ty::Str] -> Ty::OptStr,
+    EnvHas => "env.has": [Ty::Str] -> Ty::Bool,
+    EnvVars => "env.vars": [] -> Ty::Map(&Ty::Str, &Ty::Str),
+    EnvOs => "env.os": [] -> Ty::Str,
+    EnvArch => "env.arch": [] -> Ty::Str,
+    EnvHomeDir => "env.home_dir": [] -> Ty::OptStr,
+    EnvTempDir => "env.temp_dir": [] -> Ty::ResultStrErr,
+    // ----- std.io (Sóng 118, VD-515) -----
+    IoEprint => "io.eprint": [Ty::Str] -> Ty::ResultUnitStr,
+    IoEprintln => "io.eprintln": [Ty::Str] -> Ty::ResultUnitStr,
+    IoIsTty => "io.is_tty": [] -> Ty::Bool,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 13] = [
+pub const MODULES: [&str; 15] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
-    "base64",
+    "base64", "env", "io",
 ];
 
-/// `std.io` **chưa** làm — giữ tên để thông điệp rõ (ST-33: `std.fs` **đã có**).
-pub const MODULES_HOAN: [&str; 1] = ["io"];
+/// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).
+pub const MODULES_HOAN: [&str; 0] = [];
 
 #[cfg(test)]
 mod tests {

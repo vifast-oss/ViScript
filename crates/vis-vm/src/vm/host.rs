@@ -66,6 +66,24 @@ pub fn run_with_full_hosts_caps<'a>(
     db: Option<&'a mut dyn vis_core::host::DbHost>,
     caps: &[(u32, Value)],
 ) -> RunOutput {
+    run_with_full_hosts_caps_sys(m, text, args, ngoai, fs, net, db, None, None, caps)
+}
+
+/// **Sóng 118 (VD-515)** — như [`run_with_full_hosts_caps`] nhưng nhận thêm host `EnvHost`/`IoHost`
+/// (`None` ⇒ `std.env.*`/`std.io.*` ⇒ `VS0604`). Hàm cũ giữ nguyên chữ ký làm wrapper.
+#[allow(clippy::too_many_arguments)]
+pub fn run_with_full_hosts_caps_sys<'a>(
+    m: &'a Module,
+    text: &'a str,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
+    caps: &[(u32, Value)],
+) -> RunOutput {
     let mut vm = Vm::new(m, text);
     if let Some(n) = ngoai {
         vm.set_ngoai(n);
@@ -78,6 +96,12 @@ pub fn run_with_full_hosts_caps<'a>(
     }
     if let Some(d) = db {
         vm.set_db(d);
+    }
+    if let Some(e) = env {
+        vm.set_env(e);
+    }
+    if let Some(i) = io {
+        vm.set_io(i);
     }
     if !caps.is_empty() {
         vm.caps = caps.to_vec();
@@ -99,6 +123,16 @@ impl<'a> Vm<'a> {
     /// **VD-241 (Gate 1)**: gắn host cơ sở dữ liệu — VM chỉ gọi qua trait, không biết native.
     pub fn set_db(&mut self, d: &'a mut dyn vis_core::host::DbHost) {
         self.db = Some(d);
+    }
+
+    /// **Sóng 118 (VD-515)**: gắn host môi trường — VM chỉ gọi qua trait.
+    pub fn set_env(&mut self, e: &'a mut dyn vis_core::host::EnvHost) {
+        self.env_host = Some(e);
+    }
+
+    /// **Sóng 118 (VD-515)**: gắn host I/O phụ — VM chỉ gọi qua trait.
+    pub fn set_io(&mut self, io: &'a mut dyn vis_core::host::IoHost) {
+        self.io_host = Some(io);
     }
 
     /// **ST-89 (VD-110)**: gắn host chương trình ngoài — VM chỉ gọi qua trait, không chạm OS.
@@ -341,6 +375,20 @@ impl Host for Vm<'_> {
         self.db
             .as_mut()
             .map(|d| &mut **d as &mut dyn vis_core::host::DbHost)
+    }
+
+    /// **Sóng 118 (VD-515)**: host môi trường; `None` ⇒ `std.env.*` ⇒ `VS0604`.
+    fn env(&mut self) -> Option<&mut dyn vis_core::host::EnvHost> {
+        self.env_host
+            .as_mut()
+            .map(|e| &mut **e as &mut dyn vis_core::host::EnvHost)
+    }
+
+    /// **Sóng 118 (VD-515)**: host I/O phụ; `None` ⇒ `std.io.*` ⇒ `VS0604`.
+    fn io(&mut self) -> Option<&mut dyn vis_core::host::IoHost> {
+        self.io_host
+            .as_mut()
+            .map(|io| &mut **io as &mut dyn vis_core::host::IoHost)
     }
 
     /// **ST-89 (VD-110)**: chương trình ngoài; `None` ⇒ `VS0604`.

@@ -136,6 +136,29 @@ pub fn run_with_hosts_caps<'a>(
     db: Option<&'a mut dyn vis_core::host::DbHost>,
     caps: &[(u32, Value)],
 ) -> RunOutput {
+    run_with_hosts_caps_sys(
+        text, hir, symbols, types, args, ngoai, fs, net, db, None, None, caps,
+    )
+}
+
+/// **Sóng 118 (VD-515)** — như [`run_with_hosts_caps`] nhưng nhận thêm host `EnvHost`/`IoHost`
+/// (`None` ở host nào ⇒ `std.env.*`/`std.io.*` ⇒ `VS0604`). Giữ hàm cũ làm wrapper để không
+/// phá chữ ký của test/host hiện có.
+#[allow(clippy::too_many_arguments)]
+pub fn run_with_hosts_caps_sys<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
+    caps: &[(u32, Value)],
+) -> RunOutput {
     let out = run_with_hosts_caps_mode(
         text,
         hir,
@@ -146,6 +169,8 @@ pub fn run_with_hosts_caps<'a>(
         fs,
         net,
         db,
+        env,
+        io,
         caps,
         crate::rt::exec::WorkerMode::Off,
         None,
@@ -169,6 +194,8 @@ fn run_with_hosts_caps_mode<'a>(
     fs: Option<&'a mut dyn vis_core::host::FsHost>,
     net: Option<&'a mut dyn vis_core::host::NetHost>,
     db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
     caps: &[(u32, Value)],
     mode: crate::rt::exec::WorkerMode,
     budget: Option<Arc<crate::rt::fee::SharedBudget>>,
@@ -209,6 +236,12 @@ fn run_with_hosts_caps_mode<'a>(
     }
     if let Some(d) = db {
         it.set_db(d);
+    }
+    if let Some(e) = env {
+        it.set_env(e);
+    }
+    if let Some(io) = io {
+        it.set_io(io);
     }
     let res = it.run_program(args);
     let stdout = it.take_stdout();
@@ -294,6 +327,8 @@ pub fn run_workers_local_with_hosts_caps<'a>(
         fs,
         net,
         db,
+        None,
+        None,
         caps,
         crate::rt::exec::WorkerMode::Local,
         None,
@@ -349,6 +384,8 @@ pub fn run_workers_parallel_with_hosts_caps<'a>(
         fs,
         net,
         db,
+        None,
+        None,
         caps,
         crate::rt::exec::WorkerMode::Parallel(workers.max(2)),
         budget,
@@ -439,6 +476,8 @@ fn run_workers_parallel_mode(
         None,
         None,
         None,
+        None,
+        None,
         &[],
         crate::rt::exec::WorkerMode::Parallel(workers),
         budget,
@@ -468,8 +507,31 @@ pub fn run_async_with_hosts_caps<'a>(
     db: Option<&'a mut dyn vis_core::host::DbHost>,
     caps: &[(u32, Value)],
 ) -> RunOutput {
-    run_async_with_hosts_caps_backend(
-        text, hir, symbols, types, args, ngoai, fs, net, db, caps, None,
+    run_async_with_hosts_caps_sys(
+        text, hir, symbols, types, args, ngoai, fs, net, db, None, None, caps,
+    )
+}
+
+/// **Sóng 118 (VD-515)** — như [`run_async_with_hosts_caps`] nhưng nhận thêm host
+/// `EnvHost`/`IoHost` cho đường async (không backend reactor).
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_async_with_hosts_caps_sys<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
+    caps: &[(u32, Value)],
+) -> RunOutput {
+    run_async_with_hosts_caps_backend_sys(
+        text, hir, symbols, types, args, ngoai, fs, net, db, env, io, caps, None,
     )
 }
 
@@ -490,6 +552,30 @@ pub fn run_async_with_hosts_caps_backend<'a>(
     caps: &[(u32, Value)],
     backend: Option<std::rc::Rc<std::cell::RefCell<dyn crate::rt::FrameReactorBackend>>>,
 ) -> RunOutput {
+    run_async_with_hosts_caps_backend_sys(
+        text, hir, symbols, types, args, ngoai, fs, net, db, None, None, caps, backend,
+    )
+}
+
+/// **Sóng 118 (VD-515)** — như [`run_async_with_hosts_caps_backend`] nhưng nhận thêm host
+/// `EnvHost`/`IoHost` cho đường async (main frame).
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_async_with_hosts_caps_backend_sys<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
+    caps: &[(u32, Value)],
+    backend: Option<std::rc::Rc<std::cell::RefCell<dyn crate::rt::FrameReactorBackend>>>,
+) -> RunOutput {
     // **ST-290 (VD-273)**: frame path dùng **cùng** ngân sách phiên (mặc định bật).
     crate::rt::fee::bat_dau_phien();
     let mut it = interp::Interp::new(hir, symbols, types);
@@ -507,6 +593,12 @@ pub fn run_async_with_hosts_caps_backend<'a>(
     }
     if let Some(d) = db {
         it.set_db(d);
+    }
+    if let Some(e) = env {
+        it.set_env(e);
+    }
+    if let Some(i) = io {
+        it.set_io(i);
     }
     let fo = frame::run_frame_driver(
         &mut it,

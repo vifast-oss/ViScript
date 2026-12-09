@@ -3,7 +3,7 @@
 
 use vis_syntax::Span;
 
-pub(crate) use vis_core::host::{DbHost, FsHost, KetQua, NetHost};
+pub(crate) use vis_core::host::{DbHost, EnvHost, FsHost, IoHost, KetQua, NetHost};
 use vis_core::value::Value;
 
 /// **Chủ nhà** cho các hàm ngữ nghĩa cần tác dụng phụ.
@@ -32,6 +32,16 @@ pub trait Host {
     /// **VD-241 (Gate 1)**: host cơ sở dữ liệu (SQLite bundled ở `vis-cli`). Mặc định: `None` ⇒
     /// `VS0604` (host không có SQLite vẫn báo lỗi rõ, không panic, không hỏng tính năng khác).
     fn db(&mut self) -> Option<&mut dyn DbHost> {
+        None
+    }
+
+    /// **Sóng 118 (VD-515)**: host môi trường (`std.env.*`). Mặc định `None` ⇒ `VS0604`.
+    fn env(&mut self) -> Option<&mut dyn EnvHost> {
+        None
+    }
+
+    /// **Sóng 118 (VD-515)**: host I/O phụ (`std.io.*`). Mặc định `None` ⇒ `VS0604`.
+    fn io(&mut self) -> Option<&mut dyn IoHost> {
         None
     }
 

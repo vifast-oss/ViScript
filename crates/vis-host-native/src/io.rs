@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **Sóng 118 (VD-515)** — `IoHost` native: stderr + kiểm terminal stdout.
+
+use std::io::{IsTerminal, Write};
+
+use vis_core::host::IoHost;
+
+/// Host I/O phụ thật của tiến trình native.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct IoHostNative;
+
+impl IoHost for IoHostNative {
+    fn eprint(&mut self, s: &str) -> Result<(), String> {
+        // `Stderr` không đệm; ghi từng mảnh là đủ, không cần flush.
+        std::io::stderr()
+            .write_all(s.as_bytes())
+            .map_err(|e| e.to_string())
+    }
+
+    fn eprintln(&mut self, s: &str) -> Result<(), String> {
+        let mut err = std::io::stderr();
+        err.write_all(s.as_bytes())
+            .and_then(|()| err.write_all(b"\n"))
+            .map_err(|e| e.to_string())
+    }
+
+    fn is_tty(&mut self) -> bool {
+        std::io::stdout().is_terminal()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ghi_stderr_khong_loi() {
+        let mut h = IoHostNative;
+        // Test harness bắt stderr; chỉ cần không trả Err.
+        h.eprint("").expect("eprint rỗng");
+        h.eprintln("").expect("eprintln rỗng");
+    }
+
+    #[test]
+    fn is_tty_tra_bool() {
+        let mut h = IoHostNative;
+        let _ = h.is_tty(); // giá trị phụ thuộc harness; chỉ khoá kiểu/không panic
+    }
+}

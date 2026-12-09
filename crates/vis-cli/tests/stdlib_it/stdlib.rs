@@ -133,8 +133,8 @@ fn std_differential_interp_va_vm() {
 
 #[test]
 fn std_fs_bao_st27() {
-    // **SỬA KÈM LÝ DO (ST-33)**: `std.fs` **đã có** (qua `Host`, VD-64 (2)) ⇒ `use std.fs` nay **hợp lệ**.
-    // Ca "module std chưa cấp ⇒ `VS0705`" (R9: tách khỏi `VS0701`) giữ ở `std.io` (vẫn hoãn).
+    // **SỬA KÈM LÝ DO (ST-33/VD-515)**: `std.fs` và `std.io` **đã có** (qua `Host`) ⇒ `use std.*`
+    // nay hợp lệ; ca module lạ `VS0705` giữ ở `std_la_bao_vs0705` (`std.khong_co`).
     let tmp = std::env::temp_dir().join(format!("vis-std-fs-{}.vis", std::process::id()));
     std::fs::write(&tmp, "use std.fs\nprint(1)\n").expect("ghi");
     let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
@@ -144,8 +144,7 @@ fn std_fs_bao_st27() {
     std::fs::write(&tmp2, "use std.io\nprint(1)\n").expect("ghi");
     let k2 = chay(&["run", "--no-strict-caps", tmp2.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp2);
-    assert_eq!(k2.code, 2, "stderr: {}", k2.err);
-    assert!(k2.err.contains("VS0705"), "stderr: {}", k2.err);
+    assert_eq!(k2.code, 0, "stderr: {}", k2.err);
 }
 
 #[test]

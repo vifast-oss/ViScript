@@ -10,6 +10,8 @@ use vis_cli::net::Net as HostNet;
 
 mod host_fs;
 use host_fs::HostFs;
+use vis_host_native::env::EnvHostNative;
+use vis_host_native::io::IoHostNative;
 
 mod ho_tro;
 use ho_tro::do_luong_chay;
@@ -483,6 +485,9 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     trong: &mut db_tho,
                     quyen: &quyen,
                 };
+                // **Sóng 118 (VD-515)**: host môi trường + stderr/tty native.
+                let mut env_tho = EnvHostNative;
+                let mut io_tho = IoHostNative;
                 #[cfg(any(unix, windows))]
                 let async_rc = std::rc::Rc::new(std::cell::RefCell::new(
                     vis_cli::async_net::AsyncNet::new(explain_perms),
@@ -565,7 +570,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         async_backend.clone(),
                                     )
                                 } else {
-                                    vis_vm::run_async_with_full_hosts_caps_backend(
+                                    vis_vm::run_async_with_full_hosts_caps_backend_sys(
                                         &m,
                                         &text,
                                         &prog_args,
@@ -573,6 +578,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut async_guard),
                                         Some(&mut dbg),
+                                        Some(&mut env_tho),
+                                        Some(&mut io_tho),
                                         &quyen.gia_tri(),
                                         async_backend.clone(),
                                     )
@@ -596,7 +603,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         None,
                                     )
                                 } else {
-                                    vis_vm::run_async_with_full_hosts_caps(
+                                    vis_vm::run_async_with_full_hosts_caps_sys(
                                         &m,
                                         &text,
                                         &prog_args,
@@ -604,6 +611,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut net),
                                         Some(&mut dbg),
+                                        Some(&mut env_tho),
+                                        Some(&mut io_tho),
                                         &quyen.gia_tri(),
                                     )
                                 }
@@ -623,7 +632,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     worker_budget.clone(),
                                 )
                             } else {
-                                vis_vm::run_with_full_hosts_caps(
+                                vis_vm::run_with_full_hosts_caps_sys(
                                     &m,
                                     &text,
                                     &prog_args,
@@ -631,6 +640,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut fs),
                                     Some(&mut net),
                                     Some(&mut dbg),
+                                    Some(&mut env_tho),
+                                    Some(&mut io_tho),
                                     &quyen.gia_tri(),
                                 )
                             }
@@ -659,7 +670,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         async_backend.clone(),
                                     )
                                 } else {
-                                    vis_interp::run_async_with_hosts_caps_backend(
+                                    vis_interp::run_async_with_hosts_caps_backend_sys(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -669,6 +680,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut async_guard),
                                         Some(&mut dbg),
+                                        Some(&mut env_tho),
+                                        Some(&mut io_tho),
                                         &quyen.gia_tri(),
                                         async_backend.clone(),
                                     )
@@ -693,7 +706,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         None,
                                     )
                                 } else {
-                                    vis_interp::run_async_with_hosts_caps(
+                                    vis_interp::run_async_with_hosts_caps_sys(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -703,6 +716,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut net),
                                         Some(&mut dbg),
+                                        Some(&mut env_tho),
+                                        Some(&mut io_tho),
                                         &quyen.gia_tri(),
                                     )
                                 }
@@ -724,7 +739,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     worker_budget.clone(),
                                 )
                             } else {
-                                vis_interp::run_with_hosts_caps(
+                                vis_interp::run_with_hosts_caps_sys(
                                     &text,
                                     &h.hir,
                                     &h.symbols,
@@ -734,6 +749,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut fs),
                                     Some(&mut net),
                                     Some(&mut dbg),
+                                    Some(&mut env_tho),
+                                    Some(&mut io_tho),
                                     &quyen.gia_tri(),
                                 )
                             }
@@ -762,7 +779,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         async_backend.clone(),
                                     )
                                 } else {
-                                    vis_interp::run_async_with_hosts_caps_backend(
+                                    vis_interp::run_async_with_hosts_caps_backend_sys(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -772,6 +789,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut async_guard),
                                         Some(&mut dbg),
+                                        Some(&mut env_tho),
+                                        Some(&mut io_tho),
                                         &quyen.gia_tri(),
                                         async_backend.clone(),
                                     )
@@ -796,7 +815,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         None,
                                     )
                                 } else {
-                                    vis_interp::run_async_with_hosts_caps(
+                                    vis_interp::run_async_with_hosts_caps_sys(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -806,6 +825,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut fs),
                                         Some(&mut net),
                                         Some(&mut dbg),
+                                        Some(&mut env_tho),
+                                        Some(&mut io_tho),
                                         &quyen.gia_tri(),
                                     )
                                 }
@@ -827,7 +848,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     worker_budget.clone(),
                                 )
                             } else {
-                                vis_interp::run_with_hosts_caps(
+                                vis_interp::run_with_hosts_caps_sys(
                                     &text,
                                     &h.hir,
                                     &h.symbols,
@@ -837,6 +858,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut fs),
                                     Some(&mut net),
                                     Some(&mut dbg),
+                                    Some(&mut env_tho),
+                                    Some(&mut io_tho),
                                     &quyen.gia_tri(),
                                 )
                             }

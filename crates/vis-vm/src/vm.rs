@@ -69,7 +69,10 @@ mod fast_exec;
 pub(crate) mod fast_op;
 mod fast_ops;
 mod host;
-pub use host::{run_with_fs, run_with_full_hosts_caps, run_with_hosts, run_with_hosts_caps};
+pub use host::{
+    run_with_fs, run_with_full_hosts_caps, run_with_full_hosts_caps_sys, run_with_hosts,
+    run_with_hosts_caps,
+};
 mod vm_helpers;
 pub(crate) mod worker;
 use vm_helpers::lit_kind;
@@ -102,6 +105,10 @@ pub struct Vm<'a> {
     /// **VD-241 (Gate 1)**: host **cơ sở dữ liệu** — VM **không** biết backend native; `None` ⇒
     /// `std.sqlite.*` ⇒ `VS0604`.
     pub(crate) db: Option<&'a mut dyn vis_core::host::DbHost>,
+    /// **Sóng 118 (VD-515)**: host môi trường; `None` ⇒ `std.env.*` ⇒ `VS0604`.
+    pub(crate) env_host: Option<&'a mut dyn vis_core::host::EnvHost>,
+    /// **Sóng 118 (VD-515)**: host I/O phụ; `None` ⇒ `std.io.*` ⇒ `VS0604`.
+    pub(crate) io_host: Option<&'a mut dyn vis_core::host::IoHost>,
     /// **ST-60**: hàng đợi tác vụ `async` — cùng runtime với interp (`vis_runtime`).
     pub(crate) sched: std::cell::RefCell<vis_runtime::Scheduler>,
     /// **VS3-3b/W5 (P3)**: evaluator worker VM (CPU-only, opt-in); mặc định Off.
@@ -210,6 +217,8 @@ impl<'a> Vm<'a> {
             fs: None,
             net: None,
             db: None,
+            env_host: None,
+            io_host: None,
             ngoai: None,
             sched: std::cell::RefCell::new(vis_runtime::Scheduler::new()),
             worker: std::cell::RefCell::new(Default::default()),

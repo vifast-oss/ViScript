@@ -102,6 +102,10 @@ pub(crate) struct Interp<'a> {
     pub(crate) net: Option<&'a mut dyn vis_core::host::NetHost>,
     /// **VD-241 (Gate 1)**: host cơ sở dữ liệu; `None` ⇒ `std.sqlite.*` ⇒ `VS0604`.
     pub(crate) db: Option<&'a mut dyn vis_core::host::DbHost>,
+    /// **Sóng 118 (VD-515)**: host môi trường; `None` ⇒ `std.env.*` ⇒ `VS0604`.
+    pub(crate) env_host: Option<&'a mut dyn vis_core::host::EnvHost>,
+    /// **Sóng 118 (VD-515)**: host I/O phụ; `None` ⇒ `std.io.*` ⇒ `VS0604`.
+    pub(crate) io_host: Option<&'a mut dyn vis_core::host::IoHost>,
     /// **ST-60**: hàng đợi tác vụ `async` (một `Scheduler` cho mỗi lần chạy).
     pub(crate) sched: std::cell::RefCell<crate::rt::Scheduler>,
     /// **ST-72b (VD-103/VD-106)**: quyền `main` — `(chỉ số tham số, giá trị)` theo thứ tự khai.
@@ -181,6 +185,8 @@ impl<'a> Interp<'a> {
             fs: None,
             net: None,
             db: None,
+            env_host: None,
+            io_host: None,
             sched: std::cell::RefCell::new(crate::rt::Scheduler::new()),
             caps: Vec::new(),
         }
@@ -208,6 +214,18 @@ impl<'a> Interp<'a> {
     #[allow(dead_code)]
     pub(crate) fn set_db(&mut self, d: &'a mut dyn vis_core::host::DbHost) {
         self.db = Some(d);
+    }
+
+    /// **Sóng 118 (VD-515)**: gắn host môi trường.
+    #[allow(dead_code)]
+    pub(crate) fn set_env(&mut self, e: &'a mut dyn vis_core::host::EnvHost) {
+        self.env_host = Some(e);
+    }
+
+    /// **Sóng 118 (VD-515)**: gắn host I/O phụ.
+    #[allow(dead_code)]
+    pub(crate) fn set_io(&mut self, io: &'a mut dyn vis_core::host::IoHost) {
+        self.io_host = Some(io);
     }
 
     /// **ST-72b**: gắn giá trị quyền cho các tham số `cap` của `main`.

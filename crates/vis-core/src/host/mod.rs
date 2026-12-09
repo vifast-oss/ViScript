@@ -12,10 +12,14 @@ use crate::trap::{Abort, Trap, R};
 use crate::value::Value;
 
 pub mod db;
+pub mod env;
 pub mod fs;
+pub mod io;
 
 pub use db::DbHost;
+pub use env::EnvHost;
 pub use fs::{chia_dong, goi_metadata, DocQuaHandle, DuongDanHandle, FsHost, MetadataOp, MucFs};
+pub use io::IoHost;
 
 /// **ST-72b (VD-103/VD-106)**: dấu **cưỡng chế quyền** trong `Err` của host — `hop_nhat_fs` đổi
 /// thành trap `VS0604` (không bắt được), thay vì `Err(str)` dữ liệu (vượt quyền là lỗi **môi

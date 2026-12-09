@@ -22,6 +22,13 @@ crypto.hex_encode	(list[int]) -> Result[str, Error]
 crypto.hmac_sha256	(str, str) -> str
 crypto.sha256	(str) -> str
 crypto.sha256_bytes	(list[int]) -> Result[str, Error]
+env.arch	() -> str
+env.get	(str) -> str?
+env.has	(str) -> bool
+env.home_dir	() -> str?
+env.os	() -> str
+env.temp_dir	() -> Result[str, Error]
+env.vars	() -> map[str, str]
 fs.append	(str, str) -> Result[(), Error]
 fs.canonicalize	(str) -> Result[str, Error]
 fs.copy	(str, str) -> Result[(), Error]
@@ -48,6 +55,9 @@ http.get	(str) -> Result[str, Error]
 http.get_timeout	(str, int) -> Result[str, Error]
 http.head	(str) -> Result[map[str, {error}], Error]
 http.head_timeout	(str, int) -> Result[map[str, {error}], Error]
+io.eprint	(str) -> Result[(), Error]
+io.eprintln	(str) -> Result[(), Error]
+io.is_tty	() -> bool
 json.decode	(str) -> Result[Json, Error]
 json.encode	(T) -> str
 json.encode_pretty	(T) -> str

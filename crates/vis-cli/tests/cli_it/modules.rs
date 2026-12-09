@@ -83,9 +83,8 @@ fn thieu_tep_la_vs0701() {
 
 #[test]
 fn std_fs_bao_st27() {
-    // **SỬA KÈM LÝ DO (ST-33)**: `std.fs` **đã có** (qua `Host`, VD-64 (2)) ⇒ fixture `std/main.vis`
-    // (`use std.fs`) nay **hợp lệ**, chương trình chạy được (exit 0). Giữ ca "module std chưa có ⇒
-    // `VS0701`" bằng module **vẫn hoãn** (`std.io`) — không nới luật, chỉ đổi tên module chưa cấp.
+    // **SỬA KÈM LÝ DO (ST-33/VD-515)**: `std.fs` và `std.io` **đã có** (qua `Host`) ⇒ fixture
+    // `std/main.vis` và `use std.io` nay hợp lệ, chương trình chạy được (exit 0).
     let k = run("std/main.vis");
     assert_eq!(k.code, 0, "stderr: {}", k.err);
     let d = std::env::temp_dir().join(format!("vis-std-io-{}", std::process::id()));
@@ -97,12 +96,7 @@ fn std_fs_bao_st27() {
     )
     .expect("ghi");
     let k2 = chay(&["run", "--no-strict-caps", p.to_str().unwrap()], &[]);
-    assert_eq!(k2.code, 2, "stderr: {}", k2.err);
-    assert!(
-        k2.err.contains("VS0701") && k2.err.contains("VS1b") || k2.err.contains("chưa hỗ trợ"),
-        "stderr: {}",
-        k2.err
-    );
+    assert_eq!(k2.code, 0, "stderr: {}", k2.err);
     let _ = std::fs::remove_dir_all(&d);
 }
 

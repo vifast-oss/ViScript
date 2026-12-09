@@ -139,10 +139,11 @@ fn run_workers_parallel_vm_mode(
 }
 
 pub use vm::{
-    run, run_with_fs, run_with_full_hosts_caps, run_with_hosts, run_with_hosts_caps, Vm, VmError,
-    MAX_FRAMES, MAX_STEPS,
+    run, run_with_fs, run_with_full_hosts_caps, run_with_full_hosts_caps_sys, run_with_hosts,
+    run_with_hosts_caps, Vm, VmError, MAX_FRAMES, MAX_STEPS,
 };
 pub use vm_frame::{
     run_async_with_full_hosts_caps, run_async_with_full_hosts_caps_backend,
+    run_async_with_full_hosts_caps_backend_sys, run_async_with_full_hosts_caps_sys,
     run_async_workers_with_full_hosts_caps,
 };

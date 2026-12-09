@@ -113,6 +113,20 @@ impl crate::builtin::Host for Interp<'_> {
             .map(|d| &mut **d as &mut dyn vis_core::host::DbHost)
     }
 
+    /// **Sóng 118 (VD-515)**: host môi trường; `None` ⇒ `std.env.*` ⇒ `VS0604`.
+    fn env(&mut self) -> Option<&mut dyn vis_core::host::EnvHost> {
+        self.env_host
+            .as_mut()
+            .map(|e| &mut **e as &mut dyn vis_core::host::EnvHost)
+    }
+
+    /// **Sóng 118 (VD-515)**: host I/O phụ; `None` ⇒ `std.io.*` ⇒ `VS0604`.
+    fn io(&mut self) -> Option<&mut dyn vis_core::host::IoHost> {
+        self.io_host
+            .as_mut()
+            .map(|io| &mut **io as &mut dyn vis_core::host::IoHost)
+    }
+
     fn ngoai(
         &mut self,
         ten: &str,
