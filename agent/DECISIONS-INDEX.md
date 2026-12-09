@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-560`, 2026-12-10). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-561`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **549** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **550** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -563,3 +563,4 @@
 | VD-558 | Sóng 160 (`plan/std-map-insert-polish`): chuẩn hoá `map.insert` | đã chốt | 7904 |
 | VD-559 | Sóng 161 (`plan/std-async-safety`): `AsyncNet::try_new` + `VS0415` cho async sai chỗ | đã chốt | 7920 |
 | VD-560 | Sóng 162 (`plan/std-list-group-perf`): `list.unique/frequency/group_by` O(n) | đã chốt | 7936 |
+| VD-561 | Sóng 163 (`plan/std-map-insert-fastpath`): fast path `map.insert/remove/merge` | đã chốt | 7954 |

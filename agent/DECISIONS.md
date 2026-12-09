@@ -7950,3 +7950,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `list_analytics` +1 ca 5000 phần tử (thứ tự, `1`/`1.0`, `NaN`, khoá list lồng,
   `frequency`/`group_by`, interp ≡ VM).
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-561 — Sóng 163 (`plan/std-map-insert-fastpath`): fast path `map.insert/remove/merge` *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `m = m.insert(k, v)` / `m = map.insert(m, k, v)` là O(n)/lần (O(n²) cả vòng) vì
+  bản thân phép gán giữ thêm handle `Rc` ⇒ `Rc::make_mut` chép cả map. Đo 8k (debug): free
+  1,05 s interp / 1,26 s VM; method 1,01 s / 0,98 s; `m[k]=v` 0,03 s / 0,01 s.
+- **Sửa (không đổi API 317/26, HIR/tyck/Host/StdId/VBC1)**:
+  1. **A1** `builtin/method.rs`: sugar `x.f(a) ≡ std.<mod>.f(x,a)` **move** `recv`/`args` thay vì
+     clone (nhánh `return`) ⇒ không còn handle dư từ phương thức.
+  2. **A2** VM `Instr::CallBuiltin`: với `ResolvedBuiltin::Std(id)` cần sở hữu
+     (`std_can_slice(id) == false` ⇔ `map.insert/remove/merge`), `!frame_on`, gọi
+     `tach_dich(&args[0])` trước call và `tra_dich(&v, da)` sau — chỉ tách khi lệnh kế ghi lại
+     đúng ô.
+  3. **A3** interp: cờ `Interp::gan_tai_cho = Some(id)` khi `HStmt::Assign` (`=`, đích `Var`,
+     RHS là call trực tiếp); `eval_call` `take()` cờ, **sau khi eval đối số** `tach_o(id, ..)`
+     nếu receiver/first-arg là chính `Var(id)` và là map. Đường nhanh **không** giữ `cur` clone —
+     chỉ kiểm ô tồn tại (cùng trap `tên chưa có giá trị`).
+- **A/B (8000 vòng, debug, min-of-3)**: free **1,05 → 0,06 s** interp (~17×),
+  **1,26 → 0,02 s** VM (~60×); method **1,01 → 0,06 s** interp, **0,98 → 0,04 s** VM;
+  2k: 0,09 → 0,02 s interp, 0,09 → 0,01 s VM.
+- **Test**: `map_insert_fast_path_alias_remove_merge` — alias `let` giữ bản cũ, `k` đọc receiver
+  trước khi tách ô, `remove`/`merge` cả free/method, interp ≡ VM.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.

@@ -125,3 +125,48 @@ fn main():
     assert_eq!(c, 2, "phải bị từ chối tĩnh; stderr: {e}");
     assert!(e.contains("VS0412"), "stderr: {e}");
 }
+
+/// **Sóng 163 (VD-561)** — fast path sửa tại chỗ khi gán lại đúng ô: alias `let` giữ bản cũ
+/// (CoW), `k`/`v` đọc receiver trước khi tách ô, `remove`/`merge` cả hai dạng, interp ≡ VM.
+#[test]
+fn map_insert_fast_path_alias_remove_merge() {
+    let src = r#"use std.map
+
+fn main():
+    var m = {"a": 1}
+    let a = m
+    m = m.insert("b", m["a"] + 1)
+    print(a)
+    print(m)
+
+    var n = {"a": 1, "b": 2, "c": 3}
+    let al = n
+    n = n.remove("b")
+    print(al)
+    print(n)
+
+    var r = {"a": 1}
+    let al2 = r
+    r = map.merge(r, {"b": 2})
+    print(al2)
+    print(r)
+
+    var r2 = {"a": 1}
+    let al3 = r2
+    r2 = r2.merge({"b": 2})
+    print(al3)
+    print(r2)
+
+    var q: map[int, int] = {1: 1}
+    let k = q
+    q = map.insert(q, 2, 9)
+    print(k)
+    print(q)
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    assert_eq!(
+        o,
+        "{\"a\": 1}\n{\"a\": 1, \"b\": 2}\n{\"a\": 1, \"b\": 2, \"c\": 3}\n{\"a\": 1, \"c\": 3}\n{\"a\": 1}\n{\"a\": 1, \"b\": 2}\n{\"a\": 1}\n{\"a\": 1, \"b\": 2}\n{1: 1}\n{1: 1, 2: 9}\n"
+    );
+}
