@@ -952,6 +952,122 @@ fn fast_set_add_local_alias_cow() {
 }
 
 #[test]
+fn fast_set_list_stride_const_bool_matcher_va_exec() {
+    // 14 lệnh đúng shape sieve: j=2, n=5, p=2, list bool 6 phần tử.
+    let code = vec![
+        Instr::LoadLocal(3),
+        Instr::LoadLocal(0),
+        Instr::Bin(vis_hir::BinOp::Le),
+        Instr::JumpIfFalse(11),
+        Instr::LoadLocal(1),
+        Instr::LoadLocal(3),
+        Instr::Const(0),
+        Instr::Set,
+        Instr::Assign(1),
+        Instr::LoadLocal(3),
+        Instr::LoadLocal(2),
+        Instr::Bin(vis_hir::BinOp::Add),
+        Instr::Assign(3),
+        Instr::Jump(-13),
+        Instr::LoadLocal(1),
+        Instr::Return,
+    ];
+    let consts = vec![vis_bytecode::Const {
+        kind: 9,
+        text: "false".into(),
+    }];
+    let mut vm = vm_with_funcs(vec![f("main", 4, code)], consts);
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::SetListStrideConstBool {
+                list: 1,
+                idx: 3,
+                ..
+            }
+        ),
+        "matcher phải nhận SetListStrideConstBool"
+    );
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![
+            Value::Int(5),
+            Value::list(vec![Value::Bool(true); 6]),
+            Value::Int(2),
+            Value::Int(2),
+        ],
+        CapturedEnv::Empty,
+    );
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    let Value::List(xs) = (match out {
+        super::fast_exec::FastLoopExit::ReturnRoot(v) => v,
+        _ => panic!("phải trả list"),
+    }) else {
+        panic!("không phải list");
+    };
+    let got: Vec<bool> = xs
+        .iter()
+        .map(|v| match v {
+            Value::Bool(b) => *b,
+            _ => panic!("phần tử không phải bool"),
+        })
+        .collect();
+    assert_eq!(got, vec![true, true, false, true, false, true]);
+}
+
+#[test]
+fn fast_set_list_stride_p_khong_duong_fallback() {
+    let code = vec![
+        Instr::LoadLocal(3),
+        Instr::LoadLocal(0),
+        Instr::Bin(vis_hir::BinOp::Le),
+        Instr::JumpIfFalse(11),
+        Instr::LoadLocal(1),
+        Instr::LoadLocal(3),
+        Instr::Const(0),
+        Instr::Set,
+        Instr::Assign(1),
+        Instr::LoadLocal(3),
+        Instr::LoadLocal(2),
+        Instr::Bin(vis_hir::BinOp::Add),
+        Instr::Assign(3),
+        Instr::Jump(-13),
+        Instr::LoadLocal(1),
+        Instr::Return,
+    ];
+    let consts = vec![vis_bytecode::Const {
+        kind: 9,
+        text: "false".into(),
+    }];
+    let mut vm = vm_with_funcs(vec![f("main", 4, code)], consts);
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![
+            Value::Int(5),
+            Value::list(vec![Value::Bool(true); 6]),
+            Value::Int(0),
+            Value::Int(2),
+        ],
+        CapturedEnv::Empty,
+    );
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(
+        matches!(out, super::fast_exec::FastLoopExit::Fallback),
+        "p <= 0 phải fallback, không chạy vòng vô hạn"
+    );
+    assert_eq!(th.locals[3].show(), "2", "fallback không được đổi j");
+    let Value::List(xs) = &th.locals[1] else {
+        panic!("không phải list");
+    };
+    assert!(
+        xs.iter().all(|v| matches!(v, Value::Bool(true))),
+        "fallback không được ghi list"
+    );
+}
+
+#[test]
 fn tiny_lambda_call_1_khop_va_tran_so() {
     // Có **prologue capture** (2 cặp) như codegen thật của `<closure>` — phải bỏ đúng cụm này.
     let lam_code = vec![

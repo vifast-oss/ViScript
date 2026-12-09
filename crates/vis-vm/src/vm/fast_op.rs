@@ -149,6 +149,19 @@ pub(crate) enum FastOp {
         val: bool,
         w: u32,
     },
+    /// **Sóng 115** — vòng marking `idx` theo bước `step` (14 lệnh):
+    /// `LoadLocal(idx); LoadLocal(limit); Bin(Le); JumpIfFalse(exit);
+    /// LoadLocal(list); LoadLocal(idx); ConstBool(val); Set; Assign(list);
+    /// LoadLocal(idx); LoadLocal(step); Bin(Add); Assign(idx); Jump(back)`.
+    SetListStrideConstBool {
+        list: u16,
+        idx: u16,
+        limit: u16,
+        step: u16,
+        val: bool,
+        w: u32,
+        w_exit: u32,
+    },
     /// **ST-421d (VD-504)** — `LoadLocal(set); LoadLocal(val); CallMethod("add",1);
     /// Assign|StoreLocal(set)` (4 lệnh): chèn tại chỗ qua `Rc::make_mut` (0 `Vec` đối số).
     SetAddLocal {

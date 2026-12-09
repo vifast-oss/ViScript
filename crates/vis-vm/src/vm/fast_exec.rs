@@ -47,6 +47,80 @@ fn track_dinh(vm: &mut Vm<'_>, st_len: usize, st_base: usize) {
     }
 }
 
+/// **Sóng 115** — chạy vòng marking `idx` theo bước `step` cho `SetListStrideConstBool`.
+/// Trả `true` khi đã chạy xong (kể cả điều kiện ra sai ngay từ đầu) và caller được `pc += 14`;
+/// trả `false` khi phải rơi về đường chuẩn tại `pc` đầu mẫu (mọi vòng đã chạy vẫn được commit).
+///
+/// Không nhúng vào `exec_fast_loop`: thân vòng làm phình mã vòng dispatch, gây hồi quy icache
+/// đo được trên benchmark gọi hàm (`fib_rec`).
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn stride_const_bool(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_loop_ends: bool,
+    has_writeback: bool,
+    list: u16,
+    idx: u16,
+    limit: u16,
+    step: u16,
+    val: bool,
+    w: u32,
+    w_exit: u32,
+) -> bool {
+    if (list as usize) >= ll
+        || (idx as usize) >= ll
+        || (limit as usize) >= ll
+        || (step as usize) >= ll
+        || has_loop_ends
+        || has_writeback
+    {
+        return false;
+    }
+    let (j, n, p) = match (
+        &th.locals[lb + idx as usize],
+        &th.locals[lb + limit as usize],
+        &th.locals[lb + step as usize],
+    ) {
+        (Value::Int(j), Value::Int(n), Value::Int(p)) => (*j, *n, *p),
+        _ => return false,
+    };
+    let mut j = j;
+    // `p <= 0` giữ nguyên ngữ nghĩa đường chuẩn (vòng while có thể chạy tới fuel);
+    // `j < 0` để đường chuẩn báo trap chỉ số âm đúng thông điệp.
+    if p <= 0 || j < 0 {
+        return false;
+    }
+    while j <= n {
+        if !preflight(vm, 14, w) {
+            return false;
+        }
+        let ok = match &mut th.locals[lb + list as usize] {
+            Value::List(rc) if (j as usize) < rc.len() => {
+                Rc::make_mut(rc)[j as usize] = Value::Bool(val);
+                true
+            }
+            _ => false,
+        };
+        if !ok {
+            return false;
+        }
+        let Some(next) = j.checked_add(p) else {
+            return false;
+        };
+        th.locals[lb + idx as usize] = Value::Int(next);
+        commit(vm, 14, w);
+        j = next;
+    }
+    if !preflight(vm, 4, w_exit) {
+        return false;
+    }
+    commit(vm, 4, w_exit);
+    true
+}
+
 /// Kết quả thoát khỏi vòng lặp nhanh `exec_fast_loop`.
 pub(crate) enum FastLoopExit {
     /// Hàm gốc (`frames` rỗng) đã `Return` giá trị cuối.
@@ -505,6 +579,37 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 }
                 commit(vm, 5, w);
                 pc += 5;
+            }
+            FastOp::SetListStrideConstBool {
+                list,
+                idx,
+                limit,
+                step,
+                val,
+                w,
+                w_exit,
+            } => {
+                // **Sóng 115** — thân vòng nằm trong hàm `#[inline(never)]` riêng: nhúng
+                // thẳng vào `exec_fast_loop` làm phình mã vòng dispatch, đo được hồi quy
+                // ~11% trên `fib_rec` (icache); tách ra giữ vòng nóng gọn.
+                if !stride_const_bool(
+                    th,
+                    vm,
+                    lb,
+                    ll,
+                    has_loop_ends,
+                    has_writeback,
+                    list,
+                    idx,
+                    limit,
+                    step,
+                    val,
+                    w,
+                    w_exit,
+                ) {
+                    break;
+                }
+                pc += 14;
             }
             FastOp::SetAddLocal { set, val, w } => {
                 if (set as usize) >= ll || (val as usize) >= ll || !preflight(vm, 4, w) {

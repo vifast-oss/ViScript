@@ -167,6 +167,80 @@ pub(crate) fn compile_fast_code(
             if !matches!(ops[pc], FastOp::None) {
                 continue;
             }
+
+            // 14-lệnh (Sóng 115): vòng marking `idx` theo bước `step`, đúng shape của `sieve`.
+            // Phải đứng trước mọi mẫu 4/5 lệnh để pc đầu vòng không bị bắt lẻ thành
+            // `CmpLocalLocalJumpFalse`/`SetListLocalConstBool`.
+            if pc + 14 <= n && no_inner_target(pc, 14) {
+                if let (
+                    Instr::LoadLocal(idx),
+                    Instr::LoadLocal(limit),
+                    Instr::Bin(BinOp::Le),
+                    Instr::JumpIfFalse(d_exit),
+                    Instr::LoadLocal(list),
+                    Instr::LoadLocal(idx2),
+                    Instr::Const(ci),
+                    Instr::Set,
+                    store1,
+                    Instr::LoadLocal(idx3),
+                    Instr::LoadLocal(step),
+                    Instr::Bin(BinOp::Add),
+                    store2,
+                    Instr::Jump(d_back),
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                    code[pc + 6],
+                    code[pc + 7],
+                    code[pc + 8],
+                    code[pc + 9],
+                    code[pc + 10],
+                    code[pc + 11],
+                    code[pc + 12],
+                    code[pc + 13],
+                ) {
+                    if is_local(idx)
+                        && is_local(limit)
+                        && is_local(list)
+                        && is_local(idx2)
+                        && is_local(idx3)
+                        && is_local(step)
+                        && idx == idx2
+                        && idx == idx3
+                        && is_store_local(store1) == Some(list)
+                        && is_store_local(store2) == Some(idx)
+                        && jump_target(pc + 3, d_exit, n) == Some(pc + 14)
+                        && jump_target(pc + 13, d_back, n) == Some(pc)
+                        // **Sóng 115** — bốn biến phải khác ô: `exec` cache `limit`/`step`
+                        // ngoài vòng nên mọi alias (kể cả `list` bị ghi đè thành list ở
+                        // `Assign(list)`) sẽ lệch ngữ nghĩa đường chuẩn.
+                        && list != idx
+                        && list != limit
+                        && list != step
+                        && idx != limit
+                        && idx != step
+                        && limit != step
+                    {
+                        if let Some(val) = const_bool(decoded, ci) {
+                            ops[pc] = FastOp::SetListStrideConstBool {
+                                list,
+                                idx,
+                                limit,
+                                step,
+                                val,
+                                w: sum_w(bw, pc, 14),
+                                w_exit: sum_w(bw, pc, 4),
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+
             // 9-lệnh: `LoadLocal(m); LoadLocal(k); CallMethod("get",1); Dup; JumpIfNone(3);
             // UnwrapOpt; Jump(3); Pop; ConstInt(def)` (chỉ có 1 cạnh nội bộ vào pc+7).
             if pc + 9 <= n {
