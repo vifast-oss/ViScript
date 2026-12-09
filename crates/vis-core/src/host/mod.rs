@@ -58,7 +58,7 @@ pub trait Ngoai {
         )))
     }
 
-    /// **Sóng 143 (VD-541)** — như [`chay_day_du`] nhưng đặt thêm **cwd** và biến môi trường
+    /// **Sóng 143 (VD-541)** — như `chay_day_du` nhưng đặt thêm **cwd** và biến môi trường
     /// `env` cho tiến trình con. Mặc định: host cũ chưa hỗ trợ ⇒ trap rõ (không bỏ qua âm thầm).
     fn chay_day_du_with(
         &mut self,
