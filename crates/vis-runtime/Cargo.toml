@@ -22,3 +22,5 @@ vis-diag = { path = "../vis-diag" }
 vis-syntax = { path = "../vis-syntax" }
 vish-term = { path = "../vish-term" }
 sha2 = { workspace = true }
+# **VD-521** — ngoại lệ dependency duy nhất đã duyệt: regex tuyến tính, 0 unsafe.
+regex-lite = "0.1.9"

@@ -12,6 +12,8 @@ mod env_io;
 mod math;
 #[path = "stdlib_it/rand.rs"]
 mod rand;
+#[path = "stdlib_it/regex.rs"]
+mod regex;
 #[path = "stdlib_it/sort_by_str.rs"]
 mod sort_by_str;
 #[path = "stdlib_it/stdlib.rs"]

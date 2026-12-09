@@ -342,14 +342,22 @@ std_registry! {
     // ----- std.csv (Sóng 123, VD-520) -----
     CsvParse => "csv.parse": [Ty::Str] -> Ty::ResultListListStrErr,
     CsvEncode => "csv.encode": [Ty::List(&Ty::ListStr)] -> Ty::Str,
+    // ----- std.regex (Sóng 124, VD-521) -----
+    RegexIsValid => "regex.is_valid": [Ty::Str] -> Ty::Bool,
+    RegexIsMatch => "regex.is_match": [Ty::Str, Ty::Str] -> Ty::ResultBoolErr,
+    RegexFind => "regex.find": [Ty::Str, Ty::Str] -> Ty::ResultOptStrErr,
+    RegexFindAll => "regex.find_all": [Ty::Str, Ty::Str] -> Ty::ResultListStrStr,
+    RegexReplaceFirst => "regex.replace_first": [Ty::Str, Ty::Str, Ty::Str] -> Ty::ResultStrErr,
+    RegexReplaceAll => "regex.replace_all": [Ty::Str, Ty::Str, Ty::Str] -> Ty::ResultStrErr,
+    RegexSplit => "regex.split": [Ty::Str, Ty::Str] -> Ty::ResultListStrStr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 18] = [
+pub const MODULES: [&str; 19] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
-    "base64", "env", "io", "rand", "url", "csv",
+    "base64", "env", "io", "rand", "url", "csv", "regex",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

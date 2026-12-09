@@ -16,6 +16,7 @@ pub(crate) mod list;
 pub(crate) mod map;
 pub(crate) mod math;
 pub(crate) mod rand;
+pub(crate) mod regex;
 pub(crate) mod sqlite;
 pub(crate) mod str;
 pub(crate) mod time_json;
