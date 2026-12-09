@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-514`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **536** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **537** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -550,3 +550,4 @@
 | VD-545 | Sóng 147 (`plan/std-math-int`): `math.gcd`/`lcm`/`is_prime`, API-STD 307/26 | đã chốt | 7680 |
 | VD-546 | Sóng 148 (`plan/vi-du-version-math`): 2 ví dụ SemVer + báo cáo số | đã chốt | 7698 |
 | VD-547 | Sóng 149 (`plan/std-list-sort-desc`): `list.sort_desc` + `sort_by_desc`, API-STD 309/26 | đã chốt | 7712 |
+| VD-548 | Sóng 150 (`plan/std-fs-json`): `fs.read_json` + `fs.write_json`, API-STD 311/26 | đã chốt | 7731 |

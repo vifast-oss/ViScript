@@ -11,7 +11,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `v0.2.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 309`, `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `v0.2.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 311`, `API-CODES = 57`, `visup`.
 
 ---
 
@@ -852,14 +852,14 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
   lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 309`)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 311`)
 
-Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**309 hàm**
+Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**311 hàm**
 trên **24 module**):
 
 | Module | Hàm |
 |---|---|
-| `std.fs` | `append canonicalize copy current_dir exists glob is_dir is_file is_symlink list mkdir mkdir_all read read_bytes read_lines read_link remove rename size walk write write_bytes` |
+| `std.fs` | `append canonicalize copy current_dir exists glob is_dir is_file is_symlink list mkdir mkdir_all read read_bytes read_json read_lines read_link remove rename size walk write write_bytes write_json` (`read_json`/`write_json`: JSON **strict**/compact, không newline; lỗi cú pháp/mã hoá/IO ⇒ `Err` dữ liệu; `write_json` từ chối NaN/inf) |
 | `std.path` | `ancestors basename components dirname ext is_abs is_absolute is_relative join join_all normalize relative stem strip_prefix with_extension with_file_name with_stem` |
 | `std.str` | `split rsplit splitn split_once rsplit_once split_inclusive split_terminator join upper lower title trim trim_start trim_end trim_matches trim_start_matches trim_end_matches replace replace_first replace_last replace_n parse_int parse_float repeat starts_with ends_with contains strip_prefix strip_suffix find rfind count matches lines split_whitespace pad_left pad_right center byte_len char_at char_count is_empty is_ascii is_ascii_digit is_ascii_alphabetic is_ascii_alphanumeric is_ascii_whitespace is_blank parse_bool to_fixed` (`parse_bool` chỉ đúng `true`/`false`; `to_fixed(f, n)` với `n` trong `0..=17`, `Err` dữ liệu ngoài miền, làm tròn nhị phân, `NaN`/`±inf` in `NaN`/`inf`/`-inf`) |
 | `std.list` | `sort sort_by take drop chunk chunks_exact windows concat flatten reverse unique zip min max sum product mean median sum_float min_float max_float is_empty index_of last_index_of contains binary_search frequency group_by partition sort_desc sort_by_desc` ( `frequency` đếm theo `==` cấu trúc, giữ thứ tự xuất hiện đầu; `group_by(xs, f)` gọi `f` một lần/phần tử, khoá **phải `str`**, giữ thứ tự khoá xuất hiện đầu; `partition(xs, f)` với `f` trả `bool`, trả `[đúng, sai]` giữ thứ tự; `sort_desc`/`sort_by_desc` là bản **giảm dần ổn định** của `sort`/`sort_by`, cùng phép so và cùng trap phần tử không so được) |
@@ -1131,7 +1131,7 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`309` hàm trên 26 module); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`311` hàm trên 26 module); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
 - `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.2.0`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
@@ -1178,7 +1178,7 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
   `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 309` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 311` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
   `std.env`, `std.io`, `std.bytes`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
   `vis doc` thư mục/`--public-only`, LSP + VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 

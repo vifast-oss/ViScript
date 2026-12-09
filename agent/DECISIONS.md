@@ -7727,3 +7727,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   ổn định theo khoá + trap NaN); `stdid_tests` 309; `stdlib_ty` 309; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-548 — Sóng 150 (`plan/std-fs-json`): `fs.read_json` + `fs.write_json`, API-STD 311/26 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: đọc/ghi cấu hình JSON phải ghép `fs.read` + `json.decode` (và ngược lại), dễ
+  quên kiểm lỗi và dễ ghi JSON không strict. Hai helper thực dụng, tái dùng đúng cửa JSON sẵn có.
+- **API (2 hàm, API-STD 309 → 311, module 26 giữ nguyên)**:
+  - `fs.read_json(path: str) -> Result[Json, Error]` — đọc cả tệp bằng `FsHost::read`, giải mã
+    bằng `vis_core::json::decode_strict_boc` (đúng cửa `json.decode`: từ chối leading zero,
+    khoá trùng last-wins); lỗi đọc/parse ⇒ `Err` dữ liệu.
+  - `fs.write_json(path: str, v: T) -> Result[(), Error]` — mã hoá **compact** bằng
+    `vis_core::json::json_strict(v, false)` (không newline; NaN/inf ⇒ `Err` dữ liệu), rồi
+    `FsHost::write`. Nhận mọi `Value` JSON-encodable (`Ty::Var(0)`).
+- **Vị trí code**: `stdlib/fs_net/dispatch.rs` (2 nhánh) + đăng ký id ở
+  `stdlib/dispatch/fsnet.rs`; registry/router/counts 311; `agent/API-STD.txt` regen 311/26.
+- **Test**: CLI parity interp ≡ VM `stdlib_it/fs_json.rs` (map phẳng, cây JSON lồng
+  number/bool/null, JSON hỏng ⇒ `Err`, NaN ⇒ `Err`, dọn tệp); `stdid_tests` 311;
+  `stdlib_ty` 311; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
