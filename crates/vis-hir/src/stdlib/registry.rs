@@ -408,6 +408,10 @@ std_registry! {
     LogWarn => "log.warn": [Ty::Str] -> Ty::ResultUnitStr,
     LogError => "log.error": [Ty::Str] -> Ty::ResultUnitStr,
     LogWithFields => "log.with_fields": [Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultUnitStr,
+    // ----- std.list analytics (Sóng 144, VD-542) -----
+    ListFrequency => "list.frequency": [Ty::List(&Ty::Var(0))] -> Ty::Map(&Ty::Var(0), &Ty::Int),
+    ListGroupBy => "list.group_by": [Ty::List(&Ty::Var(0)), Ty::FnStr] -> Ty::Map(&Ty::Str, &Ty::List(&Ty::Var(0))),
+    ListPartition => "list.partition": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::List(&Ty::List(&Ty::Var(0))),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

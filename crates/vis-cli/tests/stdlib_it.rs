@@ -46,6 +46,9 @@ mod ini;
 mod json_helpers;
 #[path = "stdlib_it/json_patch.rs"]
 mod json_patch;
+#[path = "stdlib_it/list_analytics.rs"]
+mod list_analytics;
+
 #[path = "stdlib_it/log.rs"]
 mod log;
 #[path = "stdlib_it/math.rs"]

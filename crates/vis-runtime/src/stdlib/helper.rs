@@ -211,7 +211,9 @@ pub(crate) mod chung {
             Ty::ListStr => {
                 matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Str(_))))
             }
-            Ty::FnKhoa => matches!(a, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_)),
+            Ty::FnKhoa | Ty::FnStr | Ty::FnBool => {
+                matches!(a, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_))
+            }
             // **ST-33: `std.fs` trả `Result[..]` — kiểu **trả**, không dùng để kiểm đối số.
             // **VD-222**: `Error`/`Result[Json, Error]` — kiểu **trả** của `std.*` (lỗi/JSON),
             // không dùng để kiểm đối số người dùng; runtime giữ nguyên **tín hiệu** như trước.

@@ -50,7 +50,12 @@ impl<'a> Checker<'a> {
         let mut bang: Vec<(String, Type)> = Vec::new();
         for (i, (that, mong)) in tys.iter().zip(sig.params.iter()).enumerate() {
             // Ngoại lệ **có ghi**: khoá `sort_by` (lambda chưa chú thích) — tầng chạy kiểm (ST-56).
-            if matches!(mong, vis_hir::stdlib::Ty::FnKhoa) {
+            if matches!(
+                mong,
+                vis_hir::stdlib::Ty::FnKhoa
+                    | vis_hir::stdlib::Ty::FnStr
+                    | vis_hir::stdlib::Ty::FnBool
+            ) {
                 continue;
             }
             self.hop_nhat(

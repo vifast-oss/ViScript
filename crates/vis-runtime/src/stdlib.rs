@@ -155,7 +155,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListDrop | StdId::ListZip | StdId::ListMin | StdId::ListMax
         | StdId::ListSum | StdId::ListProduct | StdId::ListMean
         | StdId::ListMedian | StdId::ListSumFloat | StdId::ListMinFloat
-        | StdId::ListMaxFloat => dispatch::list::goi(host, id, args, span),
+        | StdId::ListMaxFloat | StdId::ListFrequency | StdId::ListGroupBy
+        | StdId::ListPartition => dispatch::list::goi(host, id, args, span),
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
         | StdId::MapValues | StdId::MapGetOr => dispatch::map::goi(id, args, span),
         // `map.remove`/`merge` cần sở hữu — không bao giờ tới đây (xem [`call_by_id`]).

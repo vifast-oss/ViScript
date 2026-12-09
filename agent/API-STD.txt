@@ -112,6 +112,8 @@ list.concat	(list[T], list[T]) -> list[T]
 list.contains	(list[T], T) -> bool
 list.drop	(list[T], int) -> list[T]
 list.flatten	(list[list[T]]) -> list[T]
+list.frequency	(list[T]) -> map[T, int]
+list.group_by	(list[T], fn(T) -> str) -> map[str, list[T]]
 list.index_of	(list[T], T) -> int?
 list.is_empty	(list[T]) -> bool
 list.last_index_of	(list[T], T) -> int?
@@ -121,6 +123,7 @@ list.mean	(list[float]) -> float?
 list.median	(list[float]) -> float?
 list.min	(list[T]) -> T
 list.min_float	(list[float]) -> float?
+list.partition	(list[T], fn(T) -> bool) -> list[list[T]]
 list.product	(list[int]) -> int
 list.reverse	(list[T]) -> list[T]
 list.sort	(list[T]) -> list[T]

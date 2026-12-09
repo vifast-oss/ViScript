@@ -239,6 +239,64 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let xs = danh_sach(name, &args[0], 0, span)?;
             listsumfloat::goi(xs, span)
         }
+        // **Sóng 144 (VD-542)** — thống kê nhóm, giữ thứ tự xuất hiện đầu; `NaN` theo hợp đồng
+        // `VisMap` (không bằng chính nó nên mỗi lần là entry mới).
+        StdId::ListFrequency => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut dem: Vec<(Value, i64)> = Vec::new();
+            for x in xs {
+                match dem.iter_mut().find(|(k, _)| eq(k, x)) {
+                    Some((_, n)) => *n += 1,
+                    None => dem.push((x.clone(), 1)),
+                }
+            }
+            Ok(Value::map(
+                dem.into_iter().map(|(k, n)| (k, Value::Int(n))).collect(),
+            ))
+        }
+        // Khoá nhóm **phải là `str`**; gọi `f` đúng một lần mỗi phần tử; giữ thứ tự khoá xuất
+        // hiện đầu (cùng hợp đồng thứ tự chèn của `VisMap`).
+        StdId::ListGroupBy => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut nhom: Vec<(String, Vec<Value>)> = Vec::new();
+            for x in xs {
+                let k = host.call_1(&args[1], x.clone(), span)?;
+                let Value::Str(k) = k else {
+                    return Err(loi(
+                        format!("`{name}`: khoá nhóm phải là `str`, được `{}`", k.show()),
+                        span,
+                    ));
+                };
+                match nhom.iter_mut().find(|(kk, _)| *kk == k) {
+                    Some((_, v)) => v.push(x.clone()),
+                    None => nhom.push((k, vec![x.clone()])),
+                }
+            }
+            Ok(Value::map(
+                nhom.into_iter()
+                    .map(|(k, v)| (Value::Str(k), Value::list(v)))
+                    .collect(),
+            ))
+        }
+        // `f` trả `bool`; kết quả `[đúng, sai]`, giữ thứ tự; gọi `f` đúng một lần mỗi phần tử.
+        StdId::ListPartition => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut dung = Vec::new();
+            let mut sai = Vec::new();
+            for x in xs {
+                match host.call_1(&args[1], x.clone(), span)? {
+                    Value::Bool(true) => dung.push(x.clone()),
+                    Value::Bool(false) => sai.push(x.clone()),
+                    other => {
+                        return Err(loi(
+                            format!("`{name}`: hàm lọc phải trả `bool`, được `{}`", other.show()),
+                            span,
+                        ))
+                    }
+                }
+            }
+            Ok(Value::list(vec![Value::list(dung), Value::list(sai)]))
+        }
         _ => unreachable!("dispatch::list::goi chỉ nhận StdId::List*"),
     }
 }

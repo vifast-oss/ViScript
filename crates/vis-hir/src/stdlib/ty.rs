@@ -31,6 +31,11 @@ pub enum Ty {
     /// Khoá của `list.sort_by`: `fn(T) -> int` **hoặc** `fn(T) -> str` (ST-56) — **ngoại lệ có ghi**
     /// duy nhất (VD-94 (3)/VD-99 (5)): lambda chưa chú thích là `{error}`, `Type` không có union.
     FnKhoa,
+    /// **Sóng 144 (VD-542)** — `fn(T) -> str` cho `list.group_by`; lambda chưa chú thích ⇒
+    /// `Type::Error`, tầng chạy kiểm khoá `str` (cùng chính sách `FnKhoa`).
+    FnStr,
+    /// **Sóng 144 (VD-542)** — `fn(T) -> bool` cho `list.partition`; tầng chạy kiểm kiểu trả.
+    FnBool,
     /// `Result[str, str]` — ST-33 (`std.fs.read`, `std.fs.list` lỗi trả `str`).
     ResultStrStr,
     /// `Result[(), str]` — ST-33 (`std.fs.write`).
@@ -251,7 +256,7 @@ impl Ty {
             Ty::Map(k, v) => Type::Map(Box::new(k.sang_type()), Box::new(v.sang_type())),
             // Closure chưa suy kiểu hai chiều (VS0 nợ, xem JOURNAL ST-26) ⇒ vẫn **không** kiểm tĩnh
             // ở tyck; tầng chạy kiểm "gọi được" và "khoá trả `int` **hoặc** `str`" (VS0501, ST-56).
-            Ty::FnKhoa => Type::Error,
+            Ty::FnKhoa | Ty::FnStr | Ty::FnBool => Type::Error,
         }
     }
 
@@ -272,6 +277,8 @@ impl Ty {
             Ty::ListStr => "list[str]",
             // ST-56: khoá nhận **cả** `str` ⇒ tên hiển thị nói đúng hợp đồng mới.
             Ty::FnKhoa => "fn(T) -> int | str",
+            Ty::FnStr => "fn(T) -> str",
+            Ty::FnBool => "fn(T) -> bool",
             Ty::Error => "Error",
             Ty::Json => "Json",
             Ty::ResultJsonErr => "Result[Json, Error]",
