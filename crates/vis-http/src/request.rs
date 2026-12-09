@@ -177,6 +177,7 @@ pub(crate) fn yeu_cau_http_than(
     if !method.bytes().all(|b| b.is_ascii_uppercase()) {
         return Err(format!("HTTP method không hợp lệ: `{method}`"));
     }
+    kiem_header_nguoi_dung(headers)?;
     let mut req =
         format!("{method} {target} HTTP/1.1\r\nHost: {authority}\r\nConnection: keep-alive\r\n");
     // Giải nén phản hồi cho mọi method có thân trả về.
