@@ -169,8 +169,25 @@ impl<'g> Emit<'g> {
                                 .and_then(|i| self.g.fparams_by_fi.get(&i).cloned())
                                 .or_else(|| self.g.fparams.get(name).cloned());
                             if let Some(ds) = ds_opt {
+                                // **ST-425 (VD-507)**: hàm variadic — gom mọi đối số vị trí
+                                // còn lại vào **một** `list` cho tham số cuối `...rest`.
+                                let bien_di =
+                                    fi.map(|i| self.g.bien_di.contains(&i)).unwrap_or(false);
                                 let mut vt = 0usize;
-                                for (pname, _la_named) in ds.iter() {
+                                for (i, (pname, _la_named)) in ds.iter().enumerate() {
+                                    if bien_di && i + 1 == ds.len() {
+                                        let con_lai = args.len().saturating_sub(vt);
+                                        for a in args.iter().skip(vt) {
+                                            self.expr(a)?;
+                                        }
+                                        self.f.push(
+                                            Instr::MakeList(con_lai as u16),
+                                            *span,
+                                            1 - con_lai as i32,
+                                        );
+                                        vt = args.len();
+                                        continue;
+                                    }
                                     // **R5a (VD-178)**: ưu tiên **vị trí**, rồi tới **tên**.
                                     if let Some(a) = args.get(vt) {
                                         self.expr(a)?;
@@ -233,6 +250,40 @@ impl<'g> Emit<'g> {
                                 } else {
                                     let slot = self.slot_cua(*id)?;
                                     self.f.push(Instr::LoadLocal(slot), *span, 1);
+                                }
+                            }
+                        }
+                        // **ST-425 (VD-507)**: hàm variadic — gom đối số vị trí còn lại thành
+                        // `list` cho `...rest` rồi gọi với đúng `nparams` đối số. VM đổ đối số
+                        // vào ô cục bộ theo **vị trí**, nên gom tại call-site; VBC1 không đổi.
+                        if named.is_empty() {
+                            if let Some(fi) = fi {
+                                if self.g.bien_di.contains(&fi) {
+                                    let so_co_dinh = self
+                                        .g
+                                        .fparams_by_fi
+                                        .get(&fi)
+                                        .map(|p| p.len().saturating_sub(1))
+                                        .unwrap_or(0);
+                                    for i in 0..so_co_dinh {
+                                        match args.get(i) {
+                                            Some(a) => self.expr(a)?,
+                                            None => self.f.push(Instr::PushUnit, *span, 1),
+                                        }
+                                    }
+                                    let con_lai = args.len().saturating_sub(so_co_dinh);
+                                    for a in args.iter().skip(so_co_dinh) {
+                                        self.expr(a)?;
+                                    }
+                                    self.f.push(
+                                        Instr::MakeList(con_lai as u16),
+                                        *span,
+                                        1 - con_lai as i32,
+                                    );
+                                    let tong = (so_co_dinh + 1) as u16;
+                                    self.f
+                                        .push(Instr::Call(fi, tong), *span, 1 - i32::from(tong));
+                                    return self.net_stack(*span);
                                 }
                             }
                         }

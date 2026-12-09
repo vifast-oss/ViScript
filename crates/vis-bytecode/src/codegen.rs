@@ -54,6 +54,10 @@ struct Gen {
     fparams: HashMap<String, Vec<(String, bool)>>,
     /// ST-412c: fparams theo chỉ số hàm (tránh va tên khi impl cùng tên method).
     fparams_by_fi: HashMap<u32, Vec<(String, bool)>>,
+    /// **ST-425 (VD-507)**: hàm có tham số cuối `...rest` (variadic). Call-site phải gom đối số
+    /// vị trí còn lại thành một `list` **trước** khi gọi — VM đổ đối số vào ô cục bộ theo vị trí
+    /// nên không tự gom được; cách này **không** đổi định dạng VBC1.
+    bien_di: std::collections::HashSet<u32>,
     /// Closure chờ phát: (chỉ số hàm, thân, tham số, snapshot locals của cha).
     cho: Vec<Cho>,
     /// `sym` dựng sẵn → tên dựng sẵn (`print`, `Ok`, …).
@@ -211,6 +215,7 @@ pub fn compile_with_fee_voi_bang(
         fmap_ten: HashMap::new(),
         fparams: HashMap::new(),
         fparams_by_fi: HashMap::new(),
+        bien_di: std::collections::HashSet::new(),
         cho: Vec::new(),
         async_fns: std::collections::HashSet::new(),
         globals: HashMap::new(),
@@ -278,6 +283,9 @@ pub fn compile_with_fee_voi_bang(
                 f.params.iter().map(|p| (p.name.clone(), p.named)).collect();
             g.fparams.insert(fname.clone(), params.clone());
             g.fparams_by_fi.insert(idx, params);
+            if f.params.last().map(|p| p.variadic).unwrap_or(false) {
+                g.bien_di.insert(idx);
+            }
             g.funcs.push(Func::default());
             g.fees.push(Vec::new());
         }

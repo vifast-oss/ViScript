@@ -194,4 +194,3 @@ fn shebang_dong_dau_chay_duoc() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
-

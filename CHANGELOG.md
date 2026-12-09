@@ -3,6 +3,12 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.1.1 — đang phát triển (Sóng 113)
+
+- **CLI/DX**: `vis run`/`vis test` mặc định chạy **máy ảo bytecode** (+cache), nhanh hơn engine thông dịch **4–19×**; `--interp` giữ engine tham chiếu/debug, `--vm` vẫn được nhận để tương thích script cũ; `vis repl` giữ interp.
+- `vis run -e '<mã>'` chạy một đoạn mã ngay; `vis <tệp.vis|.vish> [-- args…]` tự định tuyến như `vis run`; dòng shebang `#!…` ở dòng 1 được bỏ qua.
+- **VM**: hỗ trợ tham số variadic `...rest` (gom đối số vị trí còn lại thành `list` tại call-site, không đổi định dạng VBC1).
+
 ## v0.1.0 — 2026-12-08 (Phát hành công khai đầu tiên)
 
 Bản phát hành công khai đầu tiên của ViScript. Hợp đồng công khai: `docs/COMPATIBILITY.md` (SemVer `0.x`).

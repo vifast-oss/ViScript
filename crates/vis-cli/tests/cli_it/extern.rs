@@ -22,6 +22,11 @@ fn tmp_dir(tag: &str) -> PathBuf {
 
 fn vis(args: &[&str], env: &[(&str, &str)]) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+    // **ST-425 (VD-507)**: `vis run` nay mặc định **VM** (dùng cache `~/.cache/vifast/vis`) —
+    // test phải cách ly cache người dùng, nếu không VBC cũ do compiler trước sinh ra sẽ che lỗi
+    // hồi quy (và làm test phụ thuộc trạng thái máy).
+    let cache = std::env::temp_dir().join(format!("vis-ext-cache-{}", std::process::id()));
+    c.env("XDG_CACHE_HOME", cache);
     c.args(args);
     for (k, v) in env {
         c.env(k, v);

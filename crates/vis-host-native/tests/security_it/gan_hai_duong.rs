@@ -32,8 +32,12 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 fn chay(p: &Path, vm: bool) -> (i32, String, String) {
     let mut c = Command::new(crate::common::vis_bin());
     c.arg("run");
+    // **ST-425 (VD-507)**: `vis run` nay mặc định **VM** — muốn engine thông dịch (tham chiếu)
+    // phải chỉ định `--interp`; nếu không, nhánh "interp" của test sẽ chạy VM.
     if vm {
         c.arg("--vm").arg("--no-cache");
+    } else {
+        c.arg("--interp");
     }
     let o = c.arg(p).output().expect("chạy `vis run`");
     (
