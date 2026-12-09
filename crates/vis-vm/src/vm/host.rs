@@ -183,7 +183,9 @@ impl<'a> Vm<'a> {
                 }
                 let mut t = super::Th::new(m, f.idx, locals, captured);
                 if let Some(fr) = t.frames.first_mut() {
-                    fr.writeback = writeback;
+                    if let Some(slot) = fr.writeback_mut() {
+                        *slot = writeback;
+                    }
                 }
                 t
             }
@@ -235,7 +237,9 @@ impl<'a> Vm<'a> {
                 }
                 let mut t = super::Th::new(m, f.idx, locals, captured);
                 if let Some(fr) = t.frames.first_mut() {
-                    fr.writeback = writeback;
+                    if let Some(slot) = fr.writeback_mut() {
+                        *slot = writeback;
+                    }
                 }
                 t
             }

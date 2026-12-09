@@ -21,8 +21,8 @@ use super::fast_ops::{
 };
 use super::vm_helpers::*;
 use super::{
-    CapturedEnv, Frame, ResolvedBuiltin, Th, Vm, VmError, DEADLINE_CODE, MAX_FRAMES,
-    MAX_ITER_DEPTH, SAFETY_FUEL_CODE,
+    Frame, ResolvedBuiltin, Th, Vm, VmError, DEADLINE_CODE, MAX_FRAMES, MAX_ITER_DEPTH,
+    SAFETY_FUEL_CODE,
 };
 use crate::vm_frame::{MethodKind, MethodLoop};
 
@@ -164,7 +164,7 @@ impl<'m> Th<'m> {
                 }
                 Instr::LoadCaptured(i) => {
                     let fr = self.frames.last().expect("khung");
-                    let v = vm.doc_captured(fr.captured.as_slice(), i, span_at(f, pc))?;
+                    let v = vm.doc_captured(fr.captured().as_slice(), i, span_at(f, pc))?;
                     self.st.push(v);
                 }
                 Instr::Pop => {
@@ -245,10 +245,8 @@ impl<'m> Th<'m> {
                         st_base,
                         local_base,
                         local_len: nlocals,
-                        captured: CapturedEnv::Empty,
-                        writeback: None,
                         iter_base,
-                        loop_ends: None,
+                        extras: None,
                     });
                 }
                 Instr::CallBuiltin(i, n) => {
@@ -377,10 +375,8 @@ impl<'m> Th<'m> {
                                 st_base,
                                 local_base,
                                 local_len: nlocals,
-                                captured: CapturedEnv::Empty,
-                                writeback: None,
                                 iter_base,
-                                loop_ends: None,
+                                extras: None,
                             });
                             continue;
                         }
@@ -667,13 +663,13 @@ impl<'m> Th<'m> {
                     if let Some(Instr::IterNext(d)) = f.code.get(next_pc) {
                         let end_pc = next_pc as i64 + i64::from(*d);
                         if end_pc >= 0 {
-                            self.frames
-                                .last_mut()
-                                .expect("khung")
-                                .loop_ends
-                                .get_or_insert_with(|| Box::new(HashMap::new()))
-                                .entry(end_pc as usize)
-                                .or_insert(iter_len);
+                            if let Some(slot) =
+                                self.frames.last_mut().expect("khung").loop_ends_mut()
+                            {
+                                slot.get_or_insert_with(|| Box::new(HashMap::new()))
+                                    .entry(end_pc as usize)
+                                    .or_insert(iter_len);
+                            }
                         }
                     }
                     let it = self.pop(vm, sp)?;

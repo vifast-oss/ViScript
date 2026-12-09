@@ -112,7 +112,9 @@ fn pop_frame_writeback_ngoai_mien_trap() {
 
     // Ca 1: ô cục bộ `slot = 5` ngoài khung (`locals.len() == 1`).
     let mut th = Th::new(&m, 0, vec![Value::Int(42)], CapturedEnv::Empty);
-    th.frames[0].writeback = Some((cells.clone(), vec![(5, 0)]));
+    if let Some(slot) = th.frames[0].writeback_mut() {
+        *slot = Some((cells.clone(), vec![(5, 0)]));
+    }
     let msg = trap(match th.pop_frame(Span::new(0, 0)) {
         Err(e) => e,
         Ok(_) => panic!("phải trap"),
@@ -121,7 +123,9 @@ fn pop_frame_writeback_ngoai_mien_trap() {
 
     // Ca 2: chỉ số biến bắt `i = 3` ngoài môi trường (`cells.len() == 1`).
     let mut th2 = Th::new(&m, 0, vec![Value::Int(42)], CapturedEnv::Empty);
-    th2.frames[0].writeback = Some((cells.clone(), vec![(0, 3)]));
+    if let Some(slot) = th2.frames[0].writeback_mut() {
+        *slot = Some((cells.clone(), vec![(0, 3)]));
+    }
     let msg2 = trap(match th2.pop_frame(Span::new(0, 0)) {
         Err(e) => e,
         Ok(_) => panic!("phải trap"),

@@ -10,7 +10,7 @@ use std::rc::Rc;
 use vis_core::value::Value;
 
 use super::fast_code::FastOp;
-use super::{CapturedEnv, Frame, Th, Vm, MAX_FRAMES};
+use super::{Frame, Th, Vm, MAX_FRAMES};
 
 /// Kiểm tra nhanh `safety_fuel`, `deadline` và `budget_remaining` trước khi chạy `FastOp`.
 /// Trả `false` ⇒ đồng bộ `fr.pc` và rơi về đường chuẩn `Th::exec`.
@@ -67,8 +67,8 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
     let mut lb = fr.local_base;
     let mut ll = fr.local_len;
     let mut st_base = fr.st_base;
-    let mut has_loop_ends = fr.loop_ends.is_some();
-    let mut has_writeback = fr.writeback.is_some();
+    let mut has_loop_ends = fr.has_loop_ends();
+    let mut has_writeback = fr.has_writeback();
 
     macro_rules! fast_return {
         ($val:expr) => {{
@@ -88,8 +88,8 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
             lb = caller.local_base;
             ll = caller.local_len;
             st_base = caller.st_base;
-            has_loop_ends = caller.loop_ends.is_some();
-            has_writeback = caller.writeback.is_some();
+            has_loop_ends = caller.has_loop_ends();
+            has_writeback = caller.has_writeback();
             track_dinh(vm, th.st.len(), st_base);
             continue;
         }};
@@ -168,7 +168,7 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 fast_return!(Value::Int(res));
             }
             FastOp::SkipDeadCapturePrologue { len, min_cap, w } => {
-                let cap_len = th.frames.last().expect("khung").captured.len();
+                let cap_len = th.frames.last().expect("khung").captured().len();
                 if cap_len < min_cap as usize || !preflight(vm, len as usize, w) {
                     break;
                 }
@@ -449,10 +449,8 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                     st_base: new_st_base,
                     local_base: new_lb,
                     local_len: nl,
-                    captured: CapturedEnv::Empty,
-                    writeback: None,
                     iter_base,
-                    loop_ends: None,
+                    extras: None,
                 });
                 fi = callee as usize;
                 pc = 0;

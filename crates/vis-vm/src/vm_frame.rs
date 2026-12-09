@@ -23,7 +23,7 @@ use vis_runtime::codes::RT;
 use vis_runtime::rt::{self, Waiter};
 use vis_syntax::{Diagnostic, Span};
 
-use crate::vm::{CapturedEnv, Frame, ResolvedBuiltin, Th, Vm, MAX_FRAMES};
+use crate::vm::{CapturedEnv, Frame, FrameExtras, ResolvedBuiltin, Th, Vm, MAX_FRAMES};
 
 mod budget;
 pub use budget::*;
@@ -128,10 +128,12 @@ impl<'m> Th<'m> {
             st_base,
             local_base,
             local_len: nlocals,
-            captured,
-            writeback,
             iter_base,
-            loop_ends: None,
+            extras: Some(Box::new(FrameExtras {
+                captured,
+                writeback,
+                loop_ends: None,
+            })),
         });
         Ok(())
     }

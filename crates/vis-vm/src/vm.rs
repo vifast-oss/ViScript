@@ -106,6 +106,16 @@ impl CapturedEnv {
     }
 }
 
+/// **ST-420c (VD-503)** — dữ liệu **hiếm** của khung: môi trường biến bắt, ghi ngược closure
+/// và ánh xạ vòng `for`. Gom vào một `Box` để khung thường (không capture/loop) chỉ còn 48 byte
+/// (6 trường nóng: `fi`, `pc`, `st_base`, `local_base`, `local_len`, `iter_base`).
+pub(crate) struct FrameExtras {
+    pub(crate) captured: CapturedEnv,
+    pub(crate) writeback: Option<(ClosureCells, CapturedMirror)>,
+    #[allow(clippy::box_collection)]
+    pub(crate) loop_ends: Option<Box<HashMap<usize, usize>>>,
+}
+
 pub(crate) struct Frame {
     pub(crate) fi: u32,
     pub(crate) pc: usize,
@@ -114,18 +124,66 @@ pub(crate) struct Frame {
     /// **ST-419a (VD-501)**: vị trí bắt đầu & độ dài ô cục bộ của khung này trong `Th::locals`.
     pub(crate) local_base: usize,
     pub(crate) local_len: usize,
-    pub(crate) captured: CapturedEnv,
-    /// **ST-238 (VD-242, ca 8)**: nếu khung là một lần gọi closure, chứa ô chia sẻ của closure
-    /// và cặp `(ô cục bộ, chỉ số biến bắt)` để ghi ngược giá trị khi khung kết thúc — giúp closure
-    /// ghi biến bắt `var` giữ trạng thái **giữa các lần gọi** mà vẫn không đụng biến ngoài.
-    pub(crate) writeback: Option<(ClosureCells, CapturedMirror)>,
     /// **ST-311a (#195)**: độ sâu `Th::iters` lúc vào khung để `pop_frame` dọn sạch khi `return`/`?`
     /// sớm từ bên trong vòng `for`.
     pub(crate) iter_base: usize,
-    /// **ST-311a (#195) + ST-419a**: ánh xạ `end_pc -> iter_base` lười (`None` khi hàm không mở
-    /// vòng `for` ⇒ 0 alloc & 0 băm SipHash trên mọi lệnh nhảy `while`; bọc `Box` giữ `Frame` nhỏ 8B).
+    /// **ST-420c (VD-503)**: dữ liệu hiếm (capture/writeback/loop_ends); `None` cho khung thường.
+    pub(crate) extras: Option<Box<FrameExtras>>,
+}
+
+impl Frame {
+    #[inline(always)]
+    pub(crate) fn captured(&self) -> &CapturedEnv {
+        self.extras
+            .as_ref()
+            .map(|e| &e.captured)
+            .unwrap_or(&CapturedEnv::Empty)
+    }
+    #[inline(always)]
+    pub(crate) fn writeback(&self) -> Option<&(ClosureCells, CapturedMirror)> {
+        self.extras.as_ref().and_then(|e| e.writeback.as_ref())
+    }
+    #[inline(always)]
+    pub(crate) fn writeback_mut(&mut self) -> Option<&mut Option<(ClosureCells, CapturedMirror)>> {
+        if self.extras.is_none() {
+            self.extras = Some(Box::new(FrameExtras {
+                captured: CapturedEnv::Empty,
+                writeback: None,
+                loop_ends: None,
+            }));
+        }
+        Some(&mut self.extras.as_mut().unwrap().writeback)
+    }
+    #[inline(always)]
     #[allow(clippy::box_collection)]
-    pub(crate) loop_ends: Option<Box<HashMap<usize, usize>>>,
+    pub(crate) fn loop_ends_mut(&mut self) -> Option<&mut Option<Box<HashMap<usize, usize>>>> {
+        if self.extras.is_none() {
+            self.extras = Some(Box::new(FrameExtras {
+                captured: CapturedEnv::Empty,
+                writeback: None,
+                loop_ends: None,
+            }));
+        }
+        Some(&mut self.extras.as_mut().unwrap().loop_ends)
+    }
+    #[inline(always)]
+    pub(crate) fn has_loop_ends(&self) -> bool {
+        self.extras
+            .as_ref()
+            .map(|e| e.loop_ends.is_some())
+            .unwrap_or(false)
+    }
+    #[inline(always)]
+    pub(crate) fn has_writeback(&self) -> bool {
+        self.extras
+            .as_ref()
+            .map(|e| e.writeback.is_some())
+            .unwrap_or(false)
+    }
+    #[inline(always)]
+    pub(crate) fn iter_base(&self) -> usize {
+        self.iter_base
+    }
 }
 
 /// Máy ảo: giữ module + văn bản nguồn + `stdout` + số bước.
@@ -707,10 +765,12 @@ impl<'m> Th<'m> {
                 st_base: 0,
                 local_base: 0,
                 local_len,
-                captured,
-                writeback: None,
                 iter_base: 0,
-                loop_ends: None,
+                extras: Some(Box::new(FrameExtras {
+                    captured,
+                    writeback: None,
+                    loop_ends: None,
+                })),
             }],
             st: Vec::with_capacity(16),
             locals,
@@ -744,10 +804,12 @@ impl<'m> Th<'m> {
             st_base: 0,
             local_base: 0,
             local_len: nlocals,
-            captured,
-            writeback,
             iter_base: 0,
-            loop_ends: None,
+            extras: Some(Box::new(FrameExtras {
+                captured,
+                writeback,
+                loop_ends: None,
+            })),
         });
     }
 
@@ -775,10 +837,12 @@ impl<'m> Th<'m> {
             st_base: 0,
             local_base: 0,
             local_len: nlocals,
-            captured,
-            writeback,
             iter_base: 0,
-            loop_ends: None,
+            extras: Some(Box::new(FrameExtras {
+                captured,
+                writeback,
+                loop_ends: None,
+            })),
         });
     }
 
@@ -892,10 +956,12 @@ impl<'m> Th<'m> {
     #[inline(always)]
     pub(super) fn dat_pc(&mut self, pc: usize) {
         let fr = self.frames.last_mut().expect("khung");
-        if let Some(le) = &mut fr.loop_ends {
-            if let Some(base) = le.remove(&pc) {
-                if self.iters.len() > base {
-                    self.iters.truncate(base);
+        if let Some(slot) = fr.loop_ends_mut() {
+            if let Some(le) = slot.as_mut() {
+                if let Some(base) = le.remove(&pc) {
+                    if self.iters.len() > base {
+                        self.iters.truncate(base);
+                    }
                 }
             }
         }
@@ -908,10 +974,11 @@ impl<'m> Th<'m> {
         let Some(fr) = self.frames.pop() else {
             return Ok(None);
         };
-        if self.iters.len() > fr.iter_base {
-            self.iters.truncate(fr.iter_base);
+        let ib = fr.iter_base();
+        if self.iters.len() > ib {
+            self.iters.truncate(ib);
         }
-        if let Some((cells, mirror)) = &fr.writeback {
+        if let Some((cells, mirror)) = fr.writeback() {
             let fr_locals = &self.locals[fr.local_base..fr.local_base + fr.local_len];
             let mut c = cells.borrow_mut();
             for (slot, i) in mirror {
