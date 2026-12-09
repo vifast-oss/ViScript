@@ -7329,3 +7329,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B (không thêm variant), VBC1=2,
   `API-CODES = 57`, R8 không thêm tệp cấp 1.
+
+### VD-529 — Sóng 132 (`plan/std-json-helpers`): 8 helper `std.json`, API-STD 276 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: Chặng 2 tiếp tục với helper đọc cây `Json` (enum dựng sẵn
+  `Null/Bool/Num/Str/Arr/Obj`) cho `v0.3.0`.
+- **API (8 hàm, API-STD 268 → 276, 21 module giữ nguyên)**:
+  - `json.get_path(Json, str) -> Json?` — **dot-path** `a.b.0`; path rỗng ⇒ gốc;
+    segment rỗng/không chính tắc (Array: chỉ số âm, số 0 đứng đầu, ngoài biên) ⇒ `None`;
+    `Obj` tra khoá **đúng chuỗi** (kể cả `"0"`); sai kiểu/thiếu ⇒ `None`; không trap.
+  - `json.as_str/as_bool -> ...?`; `json.as_int -> int?` chỉ `Num(Int)`;
+    `json.as_float -> float?` nhận **cả** `Num(Int)` (nới sang `f64`) và `Num(Float)`
+    hữu hạn, từ chối NaN/Inf phòng thủ; `json.as_list -> list[Json]?`,
+    `json.as_map -> map[str, Json]?`, `json.is_null -> bool`.
+- **Ty mới**: `OptBool`, `OptJson`, `OptListJson`, `OptMapStrJson` (lower `Option` +
+  `EnumId(0)`/`List`/`Map`); `Ty::Json` chuyển sang **kiểm đối số** `Value::Enum("Json")`.
+- **Wiring**: `dispatch/json.rs` (mới, tách khỏi `time_json.rs`), router, registry,
+  helper, `api_dong_bang::kieu_ty`.
+- **Test**: 4 unit + CLI parity interp≡VM `stdlib_it/json_helpers.rs`; `stdid_tests` 276;
+  `stdlib_ty` 276; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1.
