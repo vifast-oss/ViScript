@@ -62,9 +62,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             Ok(vis_core::value::Value::map_tu(out))
         }
-        // Hai hàm dưới cần quyền **sở hữu** — xem [`goi_so_huu`].
-        StdId::MapMerge | StdId::MapRemove => {
-            unreachable!("map.merge/map.remove phải đi `goi_so_huu` (cần sở hữu)")
+        // Ba hàm dưới cần quyền **sở hữu** — xem [`goi_so_huu`].
+        StdId::MapMerge | StdId::MapRemove | StdId::MapInsert => {
+            unreachable!("map.merge/map.remove/map.insert phải đi `goi_so_huu` (cần sở hữu)")
         }
         _ => unreachable!("dispatch::map::goi chỉ nhận StdId::Map*"),
     }
@@ -77,6 +77,8 @@ pub(crate) fn goi_so_huu(id: StdId, args: &mut [Value], span: Span) -> R<Value> 
         // **ST-316a F5**: gọi thẳng `VisMap::merge` trên map `a` **sở hữu** — last-wins,
         // giữ vị trí `a` cho khoá đã có, nối cuối cho khoá mới; không dựng lại `Vec`.
         StdId::MapMerge => chung::map_merge(name, args, span),
+        // **Sóng 158 (VD-556)** — upsert: khoá cũ giữ vị trí + cập nhật giá trị; khoá mới nối cuối.
+        StdId::MapInsert => chung::map_insert(name, args, span),
         // **ST-316a F5**: gọi thẳng `VisMap::remove` (xoá tại chỗ khi không chia sẻ, giữ
         // thứ tự Q3 + chỉ mục băm đồng bộ) thay vì lọc rồi dựng lại `Vec`/`Value::map`.
         StdId::MapRemove => chung::map_remove(name, args, span),

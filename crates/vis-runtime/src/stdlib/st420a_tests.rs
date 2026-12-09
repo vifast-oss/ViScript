@@ -311,12 +311,12 @@ fn call_std_slice_khop_call_cho_ham_thuan() {
     }
 }
 
-/// `map.remove`/`map.merge` cần quyền sở hữu: `std_can_slice` phải loại đúng hai hàm và cửa
-/// lát mượn phải trả lỗi rõ ràng thay vì panic.
+/// `map.remove`/`map.merge`/`map.insert` cần quyền sở hữu: `std_can_slice` phải loại đúng ba
+/// hàm và cửa lát mượn phải trả lỗi rõ ràng thay vì panic.
 #[test]
 fn chi_map_remove_merge_khong_di_lat_muon() {
     for id in StdId::ALL {
-        let mong = !matches!(id, StdId::MapRemove | StdId::MapMerge);
+        let mong = !matches!(id, StdId::MapRemove | StdId::MapMerge | StdId::MapInsert);
         assert_eq!(std_can_slice(id), mong, "`{}`", id.as_str());
     }
     let e = goi_lat(

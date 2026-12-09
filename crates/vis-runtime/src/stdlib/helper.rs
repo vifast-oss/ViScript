@@ -421,6 +421,17 @@ pub(crate) mod chung {
         Ok(Value::Map(a))
     }
 
+    /// **Sóng 158 (VD-556)** — `std.map.insert`: upsert trên map **sở hữu** (CoW tại chỗ khi
+    /// không chia sẻ); khoá cũ giữ vị trí + cập nhật giá trị, khoá mới nối cuối — đúng
+    /// [`vis_core::value::VisMap::insert`] Q1/Q2.
+    pub(crate) fn map_insert(name: &str, args: &mut [Value], span: Span) -> Result<Value, Abort> {
+        let mut a = ban_do_so_huu(name, &mut args[0], 0, span)?;
+        let k = args[1].clone();
+        let v = args[2].clone();
+        std::rc::Rc::make_mut(&mut a).insert(k, v);
+        Ok(Value::Map(a))
+    }
+
     /// **ST-316a F5** — `std.map.merge`: gọi thẳng [`vis_core::value::VisMap::merge`] trên map
     /// `a` **sở hữu** — last-wins, giữ vị trí `a` cho khoá đã có, nối cuối cho khoá mới (Q3).
     pub(crate) fn map_merge(name: &str, args: &mut [Value], span: Span) -> Result<Value, Abort> {

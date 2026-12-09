@@ -105,7 +105,9 @@ pub fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span) -> R<
 /// (0 `Vec` trung gian); chỉ `map.remove`/`merge` cần quyền sở hữu.
 pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Span) -> R<Value> {
     match id {
-        StdId::MapRemove | StdId::MapMerge => dispatch::map::goi_so_huu(id, &mut args, span),
+        StdId::MapRemove | StdId::MapMerge | StdId::MapInsert => {
+            dispatch::map::goi_so_huu(id, &mut args, span)
+        }
         _ => call_by_id_slice(host, id, &args, span),
     }
 }
@@ -113,7 +115,7 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
 /// **ST-420a (VD-503)** — `true` nếu hàm `std.*` chỉ **đọc** đối số, nên gọi được trên lát
 /// `&[Value]` không cấp phát `Vec`. Chỉ `map.remove`/`map.merge` cần quyền sở hữu.
 pub fn std_can_slice(id: StdId) -> bool {
-    !matches!(id, StdId::MapRemove | StdId::MapMerge)
+    !matches!(id, StdId::MapRemove | StdId::MapMerge | StdId::MapInsert)
 }
 
 /// **ST-420a (VD-503)** — gọi hàm `std.*` chỉ-đọc trên lát đối số **mượn** (0 alloc `Vec`);
@@ -173,9 +175,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::MapValues | StdId::MapGetOr | StdId::MapInvert | StdId::MapFilter => {
             dispatch::map::goi(host, id, args, span)
         }
-        // `map.remove`/`merge` cần sở hữu — không bao giờ tới đây (xem [`call_by_id`]).
-        StdId::MapRemove | StdId::MapMerge => {
-            unreachable!("map.remove/map.merge phải đi `dispatch::map::goi_so_huu`")
+        // `map.remove`/`merge`/`insert` cần sở hữu — không bao giờ tới đây (xem [`call_by_id`]).
+        StdId::MapRemove | StdId::MapMerge | StdId::MapInsert => {
+            unreachable!("map.remove/map.merge/map.insert phải đi `dispatch::map::goi_so_huu`")
         }
         // **ST-314a (VD-290)**: `StdId` đi thẳng vào dispatch con — không còn `starts_with`
         // chuỗi; thêm biến thể mới mà quên route ⇒ **lỗi biên dịch** (match vét cạn).

@@ -437,6 +437,8 @@ std_registry! {
     ListReduce => "list.reduce": [Ty::List(&Ty::Var(0)), Ty::Var(1), Ty::Fn2] -> Ty::Var(1),
     // ----- std.map filter (Sóng 156, VD-554) -----
     MapFilter => "map.filter": [Ty::Map(&Ty::Var(0), &Ty::Var(1)), Ty::Fn2Bool] -> Ty::Map(&Ty::Var(0), &Ty::Var(1)),
+    // ----- std.map insert (Sóng 158, VD-556) -----
+    MapInsert => "map.insert": [Ty::Map(&Ty::Var(0), &Ty::Var(1)), Ty::Var(0), Ty::Var(1)] -> Ty::Map(&Ty::Var(0), &Ty::Var(1)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

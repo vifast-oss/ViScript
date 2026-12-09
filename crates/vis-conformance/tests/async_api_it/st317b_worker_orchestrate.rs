@@ -825,9 +825,9 @@ fn w23_push_var_w2_ghi_cheo_vs0509() {
     }
 }
 
-/// (j) `map.insert` (chưa hỗ trợ) — parity 2 engine, chống patch ghi bừa cho `insert`.
+/// (j) `map.insert` (Sóng 158 / VD-556) — parity 2 engine; gán lại để thấy map đổi.
 const PUSH_MAP_INSERT: &str = r#"var m = {"a": 1}
-async fn them(): m.insert("b", 2)
+async fn them(): m = m.insert("b", 2)
 fn main():
     let t = spawn them()
     await t
@@ -838,15 +838,9 @@ fn w24_map_insert_parity() {
     let a = anh(PUSH_MAP_INSERT);
     let i = interp(PUSH_MAP_INSERT, &a, 1);
     let v = vm(PUSH_MAP_INSERT, &a, 1);
-    assert_eq!(i.exit, 1, "interp: {:?}", i.diagnostics);
-    assert_eq!(v.exit, 1, "VM: {:?}", v.diagnostics);
-    assert!(
-        v.diagnostics
-            .iter()
-            .any(|d| d.code.short == "VS0506" && d.message.contains("`map.insert()` chưa hỗ trợ")),
-        "{:?}",
-        v.diagnostics
-    );
+    assert_eq!(i.exit, 0, "interp: {:?}", i.diagnostics);
+    assert_eq!(v.exit, 0, "VM: {:?}", v.diagnostics);
+    assert_eq!(i.stdout, "{\"a\": 1, \"b\": 2}\n");
     so_khop(&i, &v, "map.insert parity");
 }
 
