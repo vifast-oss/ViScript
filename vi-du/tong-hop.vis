@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Tổng hợp đơn hàng: reduce, sort_desc, map.invert.
+# Chạy: ./vis run vi-du/tong-hop.vis
+use std.list
+use std.map
+
+fn main():
+    let tien = [120, 95, 30, 60]
+    let tong = list.reduce(tien, 0, (acc, x) => acc + x)
+    print("tổng: {tong}")
+    print("giảm dần: {list.sort_desc(tien)}")
+    let ma_vung = {"Bắc": 1, "Nam": 2, "Trung": 3}
+    print("đảo mã: {map.invert(ma_vung)}")
+    let nhan = list.reduce(["đơn 1", "đơn 2", "đơn 3"], "", (acc, x) => acc + x + "; ")
+    print("nhãn: " + nhan)
