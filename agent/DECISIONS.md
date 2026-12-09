@@ -7158,3 +7158,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `stdlib_it/url.rs` so từng byte; `stdid_tests` 241; `api_dong_bang` 3/3.
 - **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp test
   cấp 1 (dùng `tests/stdlib_it/url.rs` + `#[path]`). Không đụng host/WASI.
+
+### VD-520 — Sóng 123 (`plan/std-csv`): `std.csv` RFC 4180, API-STD 243 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: sau `std.url`, mảng dữ liệu thực dụng tiếp theo là CSV. Chọn 2 hàm
+  `parse`/`encode` dấu phẩy cố định (RFC 4180) thay vì ôm delimiter tuỳ ý/TSV để giữ sóng nhỏ.
+- **API**: `csv.parse(str) -> Result[list[list[str]], Error]` — quote kép `""`, field chứa
+  `,`/`"`/CR/LF, chấp nhận CRLF hoặc LF, bỏ BOM UTF-8; quote chưa đóng/quote giữa field/ký tự
+  sau quote không hợp lệ ⇒ `Err` dữ liệu; input rỗng ⇒ `[]`, dòng trống ⇒ một field rỗng.
+  `csv.encode(list[list[str]]) -> str` — quote tối thiểu, nhân đôi `"`, CRLF giữa hàng,
+  **không** thêm CRLF cuối (roundtrip chính xác).
+- **Kiểu**: thêm `Ty::ResultListListStrErr` (`Result[list[list[str]], Error]`), render trong
+  `kieu_ty` của `api_dong_bang`, `sang_type`/`ten`, và nhóm “kiểu chỉ làm giá trị trả” ở
+  `helper::kiem_arg`. `MODULES` 17 → **18**.
+- **Wiring**: dispatch mới `crates/vis-runtime/src/stdlib/dispatch/csv.rs`; route `stdlib.rs`.
+- **Test**: unit parser/encoder (CRLF/LF, quote lồng, field nhiều dòng, input rỗng, `a,`,
+  quote hỏng); CLI parity interp≡VM `stdlib_it/csv.rs`; `stdid_tests` 243; `api_dong_bang` 3/3.
+- **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.

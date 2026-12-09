@@ -22,6 +22,8 @@ crypto.hex_encode	(list[int]) -> Result[str, Error]
 crypto.hmac_sha256	(str, str) -> str
 crypto.sha256	(str) -> str
 crypto.sha256_bytes	(list[int]) -> Result[str, Error]
+csv.encode	(list[list[str]]) -> str
+csv.parse	(str) -> Result[list[list[str]], Error]
 env.arch	() -> str
 env.get	(str) -> str?
 env.has	(str) -> bool
