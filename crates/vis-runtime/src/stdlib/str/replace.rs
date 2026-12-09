@@ -17,6 +17,18 @@ pub(crate) mod strreplace {
     //!
     //! Không panic Rust: mọi đầu vào `str` hợp lệ đều có kết quả; `replacen` bảo toàn biên scalar.
 
+    /// Thay **mọi** lần khớp **không chồng** của `from` bằng `to`; `from` rỗng theo đúng nghĩa
+    /// Rust `str::replace` (chèn `to` tại mọi biên scalar, kể cả đầu/cuối).
+    pub(crate) fn replace(s: &str, from: &str, to: &str) -> String {
+        // **Sóng 114** — needle một scalar: dùng pattern `char` (quét UTF-8 trực tiếp) thay vì
+        // substring search; ngữ nghĩa giống hệt `&str` một scalar.
+        let mut chars = from.chars();
+        match (chars.next(), chars.next()) {
+            (Some(c), None) => s.replace(c, to),
+            _ => s.replace(from, to),
+        }
+    }
+
     /// Thay lần xuất hiện **đầu tiên** của `from` bằng `to`; không khớp ⇒ bản sao nguyên vẹn của `s`.
     /// `from` rỗng ⇒ `to + s` (chèn một lần ở đầu), đúng nghĩa Rust `s.replacen(from, to, 1)`.
     pub(crate) fn replace_first(s: &str, from: &str, to: &str) -> String {
@@ -26,6 +38,28 @@ pub(crate) mod strreplace {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        #[test]
+        fn replace_toan_bo_khop_voi_rust() {
+            let ca = [
+                ("banana", "na", "X"),
+                ("banana", "a", "oo"),
+                ("đ😀x😀", "😀", "Z"),
+                ("đađ", "đ", "Đ"),
+                ("abc", "", "-"),
+                ("", "", "-"),
+                ("abc", "z", "X"),
+                ("aaa", "aa", "b"),
+                ("aaaa", "aa", "b"),
+            ];
+            for (s, from, to) in ca {
+                assert_eq!(
+                    replace(s, from, to),
+                    s.replace(from, to),
+                    "s={s:?} from={from:?} to={to:?}"
+                );
+            }
+        }
 
         #[test]
         fn chi_thay_lan_dau() {

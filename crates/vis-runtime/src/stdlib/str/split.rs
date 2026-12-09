@@ -393,8 +393,44 @@ pub(crate) mod strsplit {
             // Tách theo **ký tự** (Unicode scalar) khi dấu phân cách rỗng.
             s.chars().map(|c| Value::Str(c.to_string())).collect()
         } else {
+            // **Sóng 114**: đo A/B cho thấy `&str` pattern (memchr cho sep 1 byte) nhanh hơn
+            // pattern `char` trên chuỗi ngắn — giữ nguyên đường cũ, không đổi ngữ nghĩa.
             s.split(sep).map(|x| Value::Str(x.to_string())).collect()
         };
         Ok(Value::list(ds))
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use vis_core::value::eq;
+
+        fn ky_vong(xs: &[&str]) -> Value {
+            Value::list(xs.iter().map(|x| Value::Str((*x).into())).collect())
+        }
+
+        #[test]
+        fn sep_mot_scalar_giu_nguyen_ket_qua() {
+            let args = |s: &str, sep: &str| vec![Value::Str(s.into()), Value::Str(sep.into())];
+            let span = Span::new(0, 0);
+            let ca: &[(&str, &str, &[&str])] = &[
+                ("a,b,c", ",", &["a", "b", "c"]),
+                (",a,", ",", &["", "a", ""]),
+                ("ađb", "đ", &["a", "b"]),
+                ("a😀b", "😀", &["a", "b"]),
+                ("a::b", "::", &["a", "b"]),
+                ("abc", "x", &["abc"]),
+                ("", ",", &[""]),
+            ];
+            for (s, sep, xs) in ca {
+                assert!(
+                    eq(
+                        &goi("str.split", &args(s, sep), span).unwrap(),
+                        &ky_vong(xs)
+                    ),
+                    "str.split({s:?}, {sep:?}) lệch"
+                );
+            }
+        }
     }
 }
