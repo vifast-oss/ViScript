@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-550` — Sóng 152 đã xong ví dụ JSON/Unicode, API-STD 313/26; cổng `ps`+`psvn` PASS; Sóng 153 map.invert đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R86-viscript.md`](reports/R86-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..550`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-551` — Sóng 153 đã xong map.invert, API-STD 314/26; cổng `ps`+`psvn` PASS; Sóng 154 list.reduce đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R87-viscript.md`](reports/R87-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..551`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `32bcfc14` — Sóng 152 đã ghép `--ff-only`; `871` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `8686e83b` — Sóng 153 đã ghép `--ff-only`; `873` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -46,6 +46,7 @@
 - **Sóng 150 (`VD-548`, `plan/std-fs-json`) — DONE**: fs JSON; API-STD 311/26; cổng PASS.
 - **Sóng 151 (`VD-549`, `plan/std-str-chars`) — DONE**: str chars; API-STD 313/26; cổng PASS.
 - **Sóng 152 (`VD-550`, `plan/vi-du-json-unicode`) — DONE**: 2 ví dụ, smoke 44/44; API giữ 313/26.
+- **Sóng 153 (`VD-551`, `plan/std-map-invert`) — DONE**: map.invert; API-STD 314/26; cổng PASS.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
