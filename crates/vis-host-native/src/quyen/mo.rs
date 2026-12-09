@@ -639,7 +639,12 @@ pub(crate) fn ds_muc(goc: &Path, rel: &Path) -> io::Result<Vec<String>> {
     let mut ten: Vec<String> = Vec::new();
     while let Some(e) = dir.read() {
         let e = e.map_err(io::Error::from)?;
-        ten.push(e.file_name().to_string_lossy().to_string());
+        // **Sóng 159 (VD-557)** — readdir trả cả `.`/`..`; `fs.list` không được lộ chúng.
+        let ten_muc = e.file_name().to_string_lossy();
+        if ten_muc == "." || ten_muc == ".." {
+            continue;
+        }
+        ten.push(ten_muc.to_string());
     }
     ten.sort();
     Ok(ten)
@@ -667,12 +672,14 @@ fn duyet_de_quy(dirfd: BorrowedFd<'_>, tuong_doi: &str, ra: &mut Vec<String>) ->
     let mut muc: Vec<(String, bool, bool)> = Vec::new();
     while let Some(e) = dir.read() {
         let e = e.map_err(io::Error::from)?;
+        // **Sóng 159 (VD-557)** — bỏ `.`/`..` trước khi đệ quy; giữ chúng sẽ mở lại cùng
+        // thư mục và lặp vô hạn (`fs.walk`/`fs.glob` treo).
+        let ten_muc = e.file_name().to_string_lossy();
+        if ten_muc == "." || ten_muc == ".." {
+            continue;
+        }
         let ft = e.file_type();
-        muc.push((
-            e.file_name().to_string_lossy().to_string(),
-            ft.is_dir(),
-            ft.is_symlink(),
-        ));
+        muc.push((ten_muc.to_string(), ft.is_dir(), ft.is_symlink()));
     }
     muc.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
     for (ten, la_thu_muc, la_symlink) in muc {

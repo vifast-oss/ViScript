@@ -293,6 +293,40 @@ fn mock_host_tat_dinh() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// **Sóng 159 (VD-557)** — strict-cap: `fs.list` không lộ `.`/`..`; `fs.walk` không đệ quy
+/// vào `.` (trước vá: list lộ dot, walk treo vô hạn).
+#[test]
+fn strict_cap_list_walk_khong_lot_dot_va_khong_treo() {
+    let d = tam("strict-dot");
+    let root = d.join("goc");
+    std::fs::create_dir_all(root.join("sub")).expect("mkdir sub");
+    std::fs::write(root.join("a.txt"), "a").expect("ghi a.txt");
+    std::fs::write(root.join("sub").join("b.txt"), "b").expect("ghi sub/b.txt");
+    let r = duong(&root);
+    let src = format!(
+        "use std.fs\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.list(\"{r}\"):\n        Ok(xs):\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n    match fs.walk(\"{r}\"):\n        Ok(xs):\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n"
+    );
+    let p = d.join("strict.vis");
+    viet_tep(&p, &src);
+    let (c1, o1, e1) = vis(&[
+        std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--strict-caps"),
+        p.as_os_str(),
+    ]);
+    let (c2, o2, e2) = vis(&[
+        std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--strict-caps"),
+        std::ffi::OsStr::new("--vm"),
+        std::ffi::OsStr::new("--no-cache"),
+        p.as_os_str(),
+    ]);
+    assert_eq!(c1, 0, "interp: {e1}");
+    assert_eq!(c2, 0, "vm: {e2}");
+    assert_eq!(o1, "a.txt\nsub\na.txt\nsub/\nsub/b.txt\n");
+    assert_eq!(o2, o1, "interp ≡ VM");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 /// `--fs-mock`: root không có trong kịch bản ⇒ `Err` dữ liệu, không trap.
 #[test]
 fn mock_host_thieu_root_la_err() {
