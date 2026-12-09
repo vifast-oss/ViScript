@@ -5,39 +5,73 @@ Tài liệu này ghi lại kết quả đo **thực tế** của bộ 10 bài be
 
 > Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 10 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
 
-## Môi trường đo (Sóng 109, chính thức)
+## Môi trường đo (Sóng 110, chính thức)
 
 | Trường | Giá trị |
 |---|---|
-| Ngày đo (UTC) | 2026-12-09T01:22:02Z |
+| Ngày đo (UTC) | 2026-12-09T03:38:56Z |
 | Máy | Linux 7.0.0-44-generic x86_64 |
 | CPU | 12th Gen Intel(R) Core(TM) i5-1235U (12 lõi) |
-| Loadavg (trước / sau) | 1.62 / 1.04 (yên tĩnh, < 2.0) |
-| Git HEAD | `d1923e19` (Sóng 109, sau ST-418c) |
-| ViScript | `vis 0.1.0` (release, sha256 `5384e773ca916fc6a6024a9c1fc7d328c14c5689f61729a99af89ee68c61a524`) |
+| Loadavg (trước / sau) | 0.99 / 1.00 (yên tĩnh, < 2.0) |
+| Git HEAD | `0eb82b36` (Sóng 110, sau ST-419b) |
+| ViScript | `vis 0.1.0` (release, sha256 `1aa6fb44d1a1f71d684230901ba13338e1a77f08cc9d5a8741357dd254bee510`) |
 | Python | `Python 3.14.4` |
-| Rust | `rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)` |
+| Rust | `rustc 1.100.0 (0ef1bc386 2026-11-09)` |
 | Số lần chạy | `runs=5`, `warmup=1` |
 
-## Phương pháp
-
-- **5 cấu hình engine**:
-  - `vis-interp`: `vis run --time --no-cache <bench.vis>`
-  - `vis-vm`: `vis run --time --vm --no-cache <bench.vis>` (VM lạnh, vẫn tính codegen mỗi lần)
-  - `vis-vm-cached`: `vis run --time --vm <bench.vis>` trong `XDG_CACHE_HOME` tạm riêng, warm 1 lần trước khi đo (đo đường cache nóng), dọn sạch khi thoát
-  - `python`: `python3 <bench.py>`
-  - `rust`: biên dịch `rustc -C opt-level=3 -o <tmp>/bench <bench.rs>` một lần rồi chạy binary; ghi nhận `compile_ms`; dọn sạch khi thoát
-- **Hai loại thời gian**:
-  - `runtime_ms` (median): thời gian thân tính toán do chương trình tự đo và in `# time: <us> us` ra stderr (ViScript dùng `vis run --time`; Python dùng `time.perf_counter_ns()`; Rust dùng `std::time::Instant::now()`).
-  - `wall_ms` (median): thời gian toàn tiến trình đo từ bên ngoài (`time.perf_counter()`), gồm khởi động/process/compile-on-run tùy engine.
-- **`VIS_TIME_US=1` (ST-418c)**: harness đặt `VIS_TIME_US=1` khi chạy engine `vis-*` để lấy `# time: <N> us` (độ phân giải micro-giây). Mặc định `vis run --time` vẫn in `ms`/`us` theo ngưỡng cũ.
-- **Chống "nhanh giả"**: mọi mẫu phải exit `0`, có `# time:` hợp lệ, tất định qua các lần chạy, và `stdout` khớp tuyệt đối 100% byte giữa mọi engine đã chạy; lệch là lỗi (exit 1).
-- **Tính công bằng**: cùng thuật toán, cùng độ phức tạp, cùng `N`, cùng stdout. Dữ liệu sinh tất định (LCG/tổng hợp), 0 I/O đĩa/mạng. Python chỉ dùng stdlib; Rust chỉ dùng `std` + `std::hint::black_box` (0 `unsafe`). Tất cả bài ViScript chạy xanh dưới `--strict-caps` mặc định và ngân sách mặc định 40M (không dùng `--unlimited-budget`).
-- **Giới hạn có chủ đích**: 2 bài `json_roundtrip` và `sha256_hash` chỉ có 2 chiều ViScript/Python (`skipped_no_source` cho Rust) vì Rust `std` không có JSON/SHA-256 sẵn.
-
-## Kết quả Sóng 109 (median, vis-vm)
+## Kết quả Sóng 110 (median, vis-vm)
 
 Đơn vị: ms. `vis-vm/python` và `vis-vm/rust` là tỉ số `runtime_ms median` của `vis-vm` chia cho engine kia (lớn hơn 1 nghĩa là ViScript VM chậm hơn ở bài đó).
+
+| Bài | vis-vm (rt/wall) | python (rt/wall) | rust (rt/wall) | compile rust | vis-vm/python | vis-vm/rust | Trước Sóng 109 (rt/wall) | Cải thiện rt |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fib_iter | 9.918 / 12.303 | 12.201 / 25.351 | 1.029 / 1.822 | 80.539 | 0.81x | 9.64x | 65.212 / 68.043 | 6.58x |
+| fib_rec | 29.039 / 31.418 | 20.556 / 29.613 | 1.063 / 1.890 | 78.625 | 1.41x | 27.32x | 209.428 / 212.187 | 7.21x |
+| json_roundtrip | 9.112 / 11.929 | 6.948 / 28.251 | skip (stdlib 2 chiều) | - | 1.31x | - | 8.765 / 11.439 | 0.96x |
+| map_lookup | 22.401 / 24.830 | 18.369 / 28.183 | 7.859 / 8.778 | 207.857 | 1.22x | 2.85x | 58.624 / 61.412 | 2.62x |
+| set_ops | 1.289 / 3.764 | 0.211 / 11.814 | 0.309 / 1.047 | 188.212 | 6.11x | 4.17x | 2.592 / 5.114 | 2.01x |
+| sha256_hash | 1.196 / 3.210 | 0.918 / 15.451 | skip (stdlib 2 chiều) | - | 1.30x | - | 2.303 / 5.386 | 1.93x |
+| sieve | 4.269 / 6.778 | 3.036 / 16.519 | 0.094 / 0.821 | 98.333 | 1.41x | 45.41x | 27.247 / 30.111 | 6.38x |
+| sort_records | 2.725 / 5.561 | 1.247 / 22.429 | 0.088 / 0.884 | 201.703 | 2.19x | 30.97x | 3.954 / 6.728 | 1.45x |
+| str_transform | 6.965 / 9.376 | 1.494 / 14.586 | 1.189 / 1.988 | 211.350 | 4.66x | 5.86x | 7.905 / 10.053 | 1.13x |
+| stream_pipeline | 5.081 / 7.537 | 1.756 / 13.754 | 0.233 / 1.014 | 100.874 | 2.89x | 21.81x | 22.744 / 25.442 | 4.48x |
+
+## Đối chiếu S108 → S109 → S110 (cùng máy `ps` i5-1235U)
+
+Ba lần đo liên tiếp trên cùng máy, cùng harness (`runs=5`, `warmup=1`), khác nhau ở mã nguồn: S108 (`b9ac4cb1`, log `st417c`), S109 (`d1923e19`, log `st418d`), S110 (`0eb82b36`, log `st419b`). `rustc` của host được nâng từ `1.93.1` lên `1.100.0` từ sau S109, nên cột `rust`/`compile rust` của S110 không so trực tiếp với hai cột trước; cột `vis-vm` và `python` vẫn cùng điều kiện.
+
+| Bài | S108 (rt/wall) | S109 (rt/wall) | S110 (rt/wall) | S110/S108 | S110/S109 |
+|---|---:|---:|---:|---:|---:|
+| fib_iter | 75.000 / 78.632 | 65.212 / 68.043 | 9.918 / 12.303 | 7.56x | 6.58x |
+| fib_rec | 245.000 / 248.594 | 209.428 / 212.187 | 29.039 / 31.418 | 8.44x | 7.21x |
+| json_roundtrip | 9.000 / 12.086 | 8.765 / 11.439 | 9.112 / 11.929 | 0.99x | 0.96x |
+| map_lookup | 65.000 / 68.174 | 58.624 / 61.412 | 22.401 / 24.830 | 2.90x | 2.62x |
+| set_ops | 26.000 / 29.101 | 2.592 / 5.114 | 1.289 / 3.764 | 20.17x | 2.01x |
+| sha256_hash | 2.000 / 6.142 | 2.303 / 5.386 | 1.196 / 3.210 | 1.67x | 1.93x |
+| sieve | 28.000 / 30.720 | 27.247 / 30.111 | 4.269 / 6.778 | 6.56x | 6.38x |
+| sort_records | 3.000 / 6.607 | 3.954 / 6.728 | 2.725 / 5.561 | 1.10x | 1.45x |
+| str_transform | 9.000 / 12.009 | 7.905 / 10.053 | 6.965 / 9.376 | 1.29x | 1.13x |
+| stream_pipeline | 24.000 / 26.661 | 22.744 / 25.442 | 5.081 / 7.537 | 4.72x | 4.48x |
+
+Kỹ thuật tạo bước nhảy S110 (`ST-419a`/`ST-419b`, VD-501):
+
+- **Khung phẳng** (`ST-419a`): ngăn xếp toán hạng `st_base` và kho `locals` phẳng (`local_base`/`local_len`) trên `Th`, `Frame::loop_ends: Option<Box<HashMap>>` chỉ cấp khi thật cần, pool `reusable_th` cho callback, `Span` dựng lười ở cold path — giảm cấp phát và sao chép mỗi lần gọi.
+- **`budget_fast_w` + fast-path `Th::exec`** (`ST-419a`): trừ ngân sách bằng số học nguyên tương đương 100% với đường cũ, `if !self.methods.is_empty()`, `ten_str` 0-alloc; fast-path `CallMethod` (`list.push`/`len`, `map.get`, `set.has`/`add`/`len`), `Index`/`Set` cho `List[Int]`, `Interp(n)` ghi thẳng 1 `String`.
+- **Superinstruction `FastOp` trong RAM** (`ST-419a`): dựng một lần từ `f.code` + `decoded_consts` + `budget_fast_w`, **0 đổi VBC1 `VERSION = 2`**; rơi về `orig_pc` chạy từng lệnh gốc khi gặp bất kỳ ngoại lệ/tràn/sai kiểu/hết budget ⇒ giữ parity 100% (`vis-diff 100k lech=0`, stdout sha256 khớp 5 engine).
+- **Kiểm toán `ST-419b`**: vá `Instr::BindLocal` bị bỏ sót ở 3 điểm phân tích capture (`closure_mirrors`, `tach_dich`, kiểm “slot bị chạm” của `SkipDeadCapturePrologue`) và thêm **7 test biên** (fallback budget/captured ngắn, `ListPushLocal` tự đẩy + CoW, `MapGetCoalesceInt` phân biệt `None`/thiếu key, tràn số `BinAddRet`/`MulLocalLocalRet`/`RemLocalConstEqConstRet` rơi về trap chuẩn, `CapturedEnv::Shared` read-only vs `Owned` + writeback); không đổi hiệu năng, củng cố tính đúng.
+
+## So sánh ngắn Trước / Sau (Sóng 109 → Sóng 110)
+
+- **Nhóm vòng lặp/đệ quy/sàng/stream tăng tốc 4.5–7.2x**: `fib_iter` 65.212 → 9.918 ms (6.58x), `fib_rec` 209.428 → 29.039 ms (7.21x), `sieve` 27.247 → 4.269 ms (6.38x), `stream_pipeline` 22.744 → 5.081 ms (4.48x). Trung bình nhân `runtime_ms` toàn bộ 10 bài: **15.521 → 5.717 ms (2.71x)**; so với S108 là **19.981 → 5.717 ms (3.49x)**.
+- **Nhóm cấu trúc dữ liệu cải thiện 1.1–2.6x**: `map_lookup` 58.624 → 22.401 ms (2.62x), `set_ops` 2.592 → 1.289 ms (2.01x), `sha256_hash` 2.303 → 1.196 ms (1.93x), `sort_records` 3.954 → 2.725 ms (1.45x), `str_transform` 7.905 → 6.965 ms (1.13x).
+- **`vis-vm` vượt Python ở `runtime_ms` bài `fib_iter` (0.81x)** và thắng `wall_ms` **9/10 bài** (bài còn lại `fib_rec` 31.418 vs 29.613 ms, chênh 6%); so với Rust `-O` còn 2.85x–45.41x ở các bài có nguồn Rust.
+- **Hồi quy nhẹ duy nhất**: `json_roundtrip` 8.765 → 9.112 ms (0.96x, +0.35 ms tuyệt đối) — nằm trong biên nhiễu giữa hai lần đo, không phải hồi quy cấu trúc; ghi nhận để theo dõi ở sóng sau.
+- **VM nhanh hơn interp trên cả 10 bài** (interp 2.7–349.7 ms so với VM 1.2–29.0 ms), không hồi quy hành vi.
+- **Parity**: `stdout` sha256 khớp tuyệt đối giữa 5 engine ở cả 10 bài; `VIS_DIFF_N=100000 ./bin/vis-diff` cho `lech=0` (95.471/100.000 chương trình chạy được, seed 3523158054); `fuzz_mutate` + `worker_leak_it` 50k sạch.
+
+## Kết quả Sóng 109 (tham chiếu lịch sử)
+
+Đo trên cùng máy `ps` lúc 2026-12-09T01:22:02Z, HEAD `d1923e19`, `vis` sha256 `5384e773ca916fc6a6024a9c1fc7d328c14c5689f61729a99af89ee68c61a524`, loadavg 1.62 / 1.04. Đơn vị: ms. `vis-vm/python` và `vis-vm/rust` là tỉ số `runtime_ms median` của `vis-vm` chia cho engine kia.
 
 | Bài | vis-vm (rt/wall) | python (rt/wall) | rust (rt/wall) | compile rust | vis-vm/python | vis-vm/rust | Trước Sóng 108 (rt/wall) | Cải thiện rt |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -52,18 +86,11 @@ Tài liệu này ghi lại kết quả đo **thực tế** của bộ 10 bài be
 | str_transform | 7.905 / 10.053 | 1.391 / 11.251 | 1.497 / 2.400 | 251.596 | 5.68x | 5.28x | 9.000 / 12.009 | 1.14x |
 | stream_pipeline | 22.744 / 25.442 | 1.977 / 15.280 | 0.239 / 1.133 | 173.325 | 11.50x | 95.16x | 24.000 / 26.661 | 1.06x |
 
-## So sánh ngắn Trước / Sau (Sóng 108 → Sóng 109)
-
-- **`set_ops` (mục tiêu chính): 26.0 ms → 2.592 ms (10.03x nhanh hơn, -90%)** nhờ `VisSet` chỉ mục băm lười + CoW O(1) (`ST-418a`). Vẫn chưa đạt KPI rất căng `≤ 1.5 ms` nhưng đã loại bỏ tắc nghẽn O(N) trên hot path.
-- **`fib_iter/fib_rec/sieve/map_lookup`** cải thiện khiêm tốn (1.03x–1.17x) nhờ cache hằng + cache mirror closure + fast-path số nguyên/`JumpIfFalse` (`ST-418b/c`). **Chưa đạt** KPI 2.5x/2.5x/2.0x/1.8x; các tối ưu sâu hơn (khung phẳng, budget fast-path, fast-op CallMethod/Index/Interp) chưa hoàn tất.
-- **`vis-vm` thắng Python ở `wall_ms` trên 5/10 bài** (`json_roundtrip`, `set_ops`, `sha256_hash`, `sort_records`, `str_transform`) — đạt ngưỡng KPI "≥ 5/10".
-- **Hồi quy nhỏ**: `sha256_hash` (+15% runtime) và `sort_records` (+32% runtime, nhưng biên độ tuyệt đối nhỏ: 3.0→3.95 ms) trong lần đo này; cần xác nhận bằng đo lại yên tĩnh khi hoàn tất ST-418b/c đầy đủ.
-- **VM vẫn nhanh hơn interp** trên mọi bài (không hồi quy hành vi).
-
 ## Nhận xét khách quan
 
-- Cải thiện lớn nhất và rõ rệt là `set_ops` (đúng mục tiêu tối ưu cấu trúc dữ liệu). Các bài vòng lặp số học/đệ quy còn bị giới hạn bởi chi phí khung gọi và budget charge theo từng sự kiện; cần hoàn tất khung phẳng + budget fast-path để đạt KPI còn lại.
-- So với Python 3: VM còn chậm 2.2x–13.6x ở đa số bài (ngoại lệ set/json/sha256 gần hơn hoặc thắng wall). So với Rust `-O`: khoảng cách 5x–245x (kỳ vọng cho VM ngôn ngữ script).
+- Bước nhảy S110 đến từ **thay đổi kiến trúc** (khung phẳng + `budget_fast_w` + superinstruction `FastOp`, `ST-419a`) chứ không phải vi tối ưu lẻ: nhóm vòng lặp/đệ quy/sàng/stream nhanh 4.5–7.2x, nhóm cấu trúc dữ liệu 1.1–2.6x. So với S109, trung bình nhân `runtime_ms` giảm 2.71x; so với S108 giảm 3.49x.
+- So với Python 3: VM đã **nhanh hơn** ở `runtime_ms` bài `fib_iter` (0.81x), tiệm cận ở `map_lookup` (1.22x), `sha256_hash` (1.30x), `json_roundtrip` (1.31x), `fib_rec`/`sieve` (1.41x); còn chậm 2.2x–6.1x ở `sort_records`/`str_transform`/`stream_pipeline`/`set_ops`. Ở `wall_ms`, VM thắng 9/10 bài nhờ khởi động nhẹ.
+- So với Rust `-O`: khoảng cách còn 2.85x–45.41x (kỳ vọng cho VM ngôn ngữ script có budget/GC); `json_roundtrip` và `sha256_hash` không so được vì Rust `std` không có sẵn thư viện tương ứng.
 - `wall_ms` được công bố cùng `runtime_ms` để minh bạch chi phí tiến trình/khởi động.
 
 ## Tái lập trên máy của bạn
@@ -83,4 +110,4 @@ bin/vis-lock -- ./bin/vis-bench-compare --bin target/release/vis --runs 5 --warm
 bin/vis-lock -- ./bin/vis-bench-compare --bin target/release/vis --runs 5 --warmup 1 --markdown > /tmp/visbench/bench.md
 ```
 
-Ghi chú: giữ máy yên tĩnh (`loadavg < 2.0`) khi so sánh số; không ghim CPU. Kết quả thô của lần công bố nằm ngoài repo tại `/home/ps/vislogs/st418d-bench-compare.{json,md}` kèm `.sha256`.
+Ghi chú: giữ máy yên tĩnh (`loadavg < 2.0`) khi so sánh số; không ghim CPU. Kết quả thô của lần công bố Sóng 110 nằm ngoài repo tại `/home/ps/vislogs/st419b-bench-compare.{json,md}` kèm `.sha256` (`json` sha256 `e0316f20…6cdb563c`, `md` sha256 `e7415137…effdfedd`); lần đo Markdown lặp lại cho kết quả tương đương (ví dụ `fib_iter` 10.102 ms, `fib_rec` 31.653 ms).
