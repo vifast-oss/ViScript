@@ -14,6 +14,7 @@ pub(crate) mod crypto;
 pub(crate) mod csv;
 pub(crate) mod env;
 pub(crate) mod fsnet;
+pub(crate) mod ini;
 pub(crate) mod io;
 pub(crate) mod json;
 pub(crate) mod list;

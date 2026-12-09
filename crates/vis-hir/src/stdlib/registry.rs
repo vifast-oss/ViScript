@@ -329,6 +329,9 @@ std_registry! {
     EnvGetOr => "env.get_or": [Ty::Str, Ty::Str] -> Ty::Str,
     EnvRequire => "env.require": [Ty::Str] -> Ty::ResultStrErr,
     EnvParse => "env.parse": [Ty::Str] -> Ty::ResultMapStrErr,
+    // ----- std.ini (Sóng 141, VD-539) -----
+    IniParse => "ini.parse": [Ty::Str] -> Ty::ResultMapStrErr,
+    IniEncode => "ini.encode": [Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultStrErr,
     // ----- std.io (Sóng 118, VD-515) -----
     IoEprint => "io.eprint": [Ty::Str] -> Ty::ResultUnitStr,
     IoEprintln => "io.eprintln": [Ty::Str] -> Ty::ResultUnitStr,
@@ -409,9 +412,10 @@ std_registry! {
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 24] = [
+pub const MODULES: [&str; 25] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
+    "ini",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

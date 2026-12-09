@@ -86,6 +86,8 @@ http.post_json	(str, str) -> Result[HttpResp, Error]
 http.put	(str, str) -> Result[HttpResp, Error]
 http.request	(str, str, str, map[str, str]) -> Result[HttpResp, Error]
 http.request_timeout	(str, str, str, map[str, str], int) -> Result[HttpResp, Error]
+ini.encode	(map[str, str]) -> Result[str, Error]
+ini.parse	(str) -> Result[map[str, str], Error]
 io.eprint	(str) -> Result[(), Error]
 io.eprintln	(str) -> Result[(), Error]
 io.is_tty	() -> bool

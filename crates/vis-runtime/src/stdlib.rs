@@ -300,6 +300,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::Base64DecodeUrl
         | StdId::Base64EncodeStr
         | StdId::Base64DecodeStr) => dispatch::base64::goi(id, args, span),
+        id @ (StdId::IniParse | StdId::IniEncode) => dispatch::ini::goi(id, args, span),
         id @ (StdId::EnvGet
         | StdId::EnvHas
         | StdId::EnvVars
