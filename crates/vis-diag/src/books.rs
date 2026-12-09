@@ -143,9 +143,11 @@ pub const SYNTAX_CODES: [Code; 9] = [
     Code {
         id: 204,
         short: "VS0204",
-        message_vi: "`const` cần ghi kiểu khi vế phải không phải literal",
-        message_en: "`const` needs a type annotation when the right-hand side is not a literal",
-        message_ja: "右辺がリテラルでない場合、`const` には型注釈が必要です",
+        // **Sóng 165 (VD-563)** — khớp emitter (`parse/khai_bao.rs`): `const` **luôn** cần kiểu,
+        // kể cả vế phải literal (ST-315d); câu "khi vế phải không phải literal" đã lỗi thời.
+        message_vi: "`const` cần ghi kiểu tường minh — ví dụ: `const A: int = 1`",
+        message_en: "`const` needs an explicit type annotation — e.g. `const A: int = 1`",
+        message_ja: "`const` には型注釈が必要です — 例: `const A: int = 1`",
         severity: Severity::Error,
     },
     Code {

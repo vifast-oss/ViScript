@@ -168,3 +168,21 @@ fn explain_so_runtime_05xx() {
     assert_eq!(code, 0);
     assert!(text.contains("範囲外"), "{text}");
 }
+
+/// **Sóng 165 (VD-563)** — `explain VS0204` phải khớp emitter: `const` **luôn** cần kiểu, kể cả
+/// literal; câu cũ "khi vế phải không phải literal" đã lỗi thời (ST-315d).
+#[test]
+fn explain_vs0204_khop_emitter_moi_ngon_ngu() {
+    let (c, vi) = vis(&["explain", "VS0204"]);
+    assert_eq!(c, 0, "{vi}");
+    assert!(vi.contains("cần ghi kiểu tường minh"), "{vi}");
+    assert!(!vi.contains("không phải literal"), "{vi}");
+
+    let (c, en) = vis(&["explain", "--lang", "en", "VS0204"]);
+    assert_eq!(c, 0, "{en}");
+    assert!(en.contains("explicit type annotation"), "{en}");
+
+    let (c, ja) = vis(&["explain", "--lang", "ja", "VS0204"]);
+    assert_eq!(c, 0, "{ja}");
+    assert!(ja.contains("型注釈"), "{ja}");
+}

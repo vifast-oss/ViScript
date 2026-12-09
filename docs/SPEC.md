@@ -754,7 +754,7 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 | `VS0201` | error | lỗi cú pháp: token không mong đợi/thiếu vế |
 | `VS0202` | error | `%` dùng như phần trăm — viết `50pct` |
 | `VS0203` | error | từ khoá đã bỏ — dùng cú pháp mới |
-| `VS0204` | error | `const` cần ghi kiểu tường minh *(chuỗi sổ đóng băng `API-CODES.txt` giữ theo `VD-129`)* |
+| `VS0204` | error | `const` cần ghi kiểu tường minh — ví dụ `const A: int = 1` *(chuỗi sổ đóng băng `API-CODES.txt`; thông điệp cập nhật theo `VD-563`)* |
 | `VS0205` | error | dựng bản ghi bằng `{…}` — dùng `Tên(trường: …)` hoặc khoá chuỗi |
 | `VS0206` | error | khối `else` của `let … else` phải thoát |
 | `VS0207` | error | trộn loại khoá trong `{…}` |

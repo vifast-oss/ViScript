@@ -7986,3 +7986,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `value_ops::s164_tests::doc_truong_enum_bo_so_va_atom` khóa đối số `0..n`, atom theo
   tên, ngoài phạm vi lỗi; `async_it` 108 ca PASS (frame/async không hồi quy).
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-563 — Sóng 165 (`plan/std-explain-vs0204`): `explain VS0204` khớp emitter *(A0, 2026-12-10)*
+
+- **Bối cảnh**: ST-315d đổi emitter `VS0204` thành "`const` cần ghi kiểu tường minh — gợi ý:
+  `const A: int = 1`" nhưng sổ `books.rs` vẫn câu cũ "khi vế phải không phải literal" ⇒
+  `vis explain VS0204` nói sai điều kiện (literal `1` vẫn bị từ chối). Ghi nợ ở
+  `agent/JOURNAL/review-st315d.md` nhưng chưa vá.
+- **Sửa**: `books.rs` message vi/en/ja = "cần ghi kiểu tường minh — ví dụ `const A: int = 1`"
+  (en "explicit type annotation", ja "型注釈"); test `explain_vs0204_khop_emitter_moi_ngon_ngu`
+  khóa vi/en/ja, đồng thời cấm câu cũ.
+- **Không đổi**: `agent/API-CODES.txt` (chuỗi sổ đóng băng giữ theo `VD-129`); API-STD 317/26.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
