@@ -151,6 +151,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrIsAsciiAlphabetic | StdId::StrIsAsciiAlphanumeric
         | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank
         | StdId::StrParseBool | StdId::StrToFixed => dispatch::str::goi(id, args, span),
+        StdId::SemverIsValid | StdId::SemverCompare => dispatch::semver::goi(id, args, span),
         StdId::ListIsEmpty | StdId::ListSort | StdId::ListSortBy
         | StdId::ListReverse | StdId::ListUnique | StdId::ListConcat
         | StdId::ListFlatten | StdId::ListChunk | StdId::ListChunksExact

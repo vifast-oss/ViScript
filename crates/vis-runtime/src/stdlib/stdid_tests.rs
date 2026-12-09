@@ -98,15 +98,15 @@ fn quet_dispatcher(src: &str, ten: &[&str]) -> Result<(usize, Vec<bool>), String
 /// việc xoá nhánh dispatch của một id.
 #[test]
 fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
-    // Số thật tại Sóng 145: **302** (VD-543, thêm `str.parse_bool`/`str.to_fixed`). Đổi số này là **đổi API std** (`VD-129`) — phải có VD nêu
+    // Số thật tại Sóng 146: **304** (VD-544, thêm module `std.semver`). Đổi số này là **đổi API std** (`VD-129`) — phải có VD nêu
     // đích danh tên thêm/xoá và regen `agent/API-STD.txt`; không sửa lặng lẽ.
     assert_eq!(
         StdId::COUNT,
-        302,
+        304,
         "StdId::COUNT (số hàm std.* tại Sóng 117, VD-514)"
     );
-    assert_eq!(FUNCS.len(), 302, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 302, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 304, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 304, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();

@@ -24,6 +24,7 @@ pub mod json;
 pub mod log;
 pub mod reactor;
 pub mod run;
+pub mod semver;
 pub mod toml;
 pub mod trap;
 pub mod value;

@@ -218,6 +218,8 @@ regex.is_valid	(str) -> bool
 regex.replace_all	(str, str, str) -> Result[str, Error]
 regex.replace_first	(str, str, str) -> Result[str, Error]
 regex.split	(str, str) -> Result[list[str], Error]
+semver.compare	(str, str) -> Result[int, Error]
+semver.is_valid	(str) -> bool
 sqlite.application_id	(str) -> Result[int, Error]
 sqlite.begin	(str) -> Result[(), Error]
 sqlite.changes	(str) -> Result[int, Error]

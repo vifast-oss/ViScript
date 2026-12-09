@@ -63,8 +63,11 @@ mod rand;
 mod regex;
 #[path = "stdlib_it/regex_captures.rs"]
 mod regex_captures;
+#[path = "stdlib_it/semver.rs"]
+mod semver;
 #[path = "stdlib_it/sort_by_str.rs"]
 mod sort_by_str;
+
 #[path = "stdlib_it/str_parse_fixed.rs"]
 mod str_parse_fixed;
 

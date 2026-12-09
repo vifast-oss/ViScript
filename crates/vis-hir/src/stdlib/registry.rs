@@ -415,15 +415,18 @@ std_registry! {
     // ----- std.str parse/format (Sóng 145, VD-543) -----
     StrParseBool => "str.parse_bool": [Ty::Str] -> Ty::OptBool,
     StrToFixed => "str.to_fixed": [Ty::Float, Ty::Int] -> Ty::ResultStrErr,
+    // ----- std.semver (Sóng 146, VD-544) -----
+    SemverIsValid => "semver.is_valid": [Ty::Str] -> Ty::Bool,
+    SemverCompare => "semver.compare": [Ty::Str, Ty::Str] -> Ty::ResultIntErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 25] = [
+pub const MODULES: [&str; 26] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
-    "ini",
+    "ini", "semver",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

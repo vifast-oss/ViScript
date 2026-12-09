@@ -24,6 +24,7 @@ pub(crate) mod math;
 pub(crate) mod proc;
 pub(crate) mod rand;
 pub(crate) mod regex;
+pub(crate) mod semver;
 pub(crate) mod sqlite;
 pub(crate) mod str;
 pub(crate) mod time_json;
