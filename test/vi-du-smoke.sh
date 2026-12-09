@@ -69,6 +69,29 @@ expect_stderr() { # <tên> <engine> <tệp> <grep> [args...]
     fi
 }
 
+# Ví dụ cần `std.fs` (ghi/đọc JSON) chạy ở chế độ không strict caps; các ví dụ khác giữ strict.
+chay_nocap() {
+    local engine="$1" tep="$2"; shift 2
+    if [ "$engine" = vm ]; then
+        "$VIS" run --vm --no-cache --no-strict-caps "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
+    else
+        "$VIS" run --no-cache --no-strict-caps "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
+    fi
+}
+
+expect_grep_nocap() { # <tên> <engine> <tệp> <grep> [args...]
+    local name="$1" engine="$2" tep="$3" grep1="$4"; shift 4
+    local code=0
+    chay_nocap "$engine" "$tep" "$@" || code=$?
+    if [ "$code" -eq 0 ] && grep -qF -- "$grep1" "$TMP/out"; then
+        ok_case "$name/$engine"
+    else
+        bad_case "$name/$engine (exit=$code, thiếu: $grep1)"
+        sed -n '1,5p' "$TMP/out" >&2
+        sed -n '1,5p' "$TMP/err" >&2
+    fi
+}
+
 for engine in interp vm; do
     expect_grep args-log "$engine" vi-du/args-log.vis "mode=fast" --mode fast --port 9090 input.txt
     expect_grep args-log-help "$engine" vi-du/args-log.vis "--port <số nguyên>" --help
@@ -88,6 +111,10 @@ for engine in interp vm; do
     expect_grep bao-cao-bac "$engine" vi-du/bao-cao-so.vis "Bắc: 240"
     expect_grep bao-cao-tong "$engine" vi-du/bao-cao-so.vis "tổng: 520"
     expect_grep bao-cao-prime "$engine" vi-du/bao-cao-so.vis "97 nguyên tố? true"
+    expect_grep_nocap json-cau-hinh "$engine" vi-du/json-cau-hinh.vis "phiên bản: 0.2.0"
+    expect_grep_nocap json-cau-hinh-don "$engine" vi-du/json-cau-hinh.vis "đã dọn"
+    expect_grep chuoi-unicode-nguoc "$engine" vi-du/chuoi-unicode.vis "ngược: 😀đ tpircSiV"
+    expect_grep chuoi-unicode-palindrome "$engine" vi-du/chuoi-unicode.vis "madam palindrome=true"
 done
 
 echo "vi-du-smoke: $PASS/$TOTAL PASS, $FAIL FAIL"

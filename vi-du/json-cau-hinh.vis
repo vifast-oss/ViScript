@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Ghi/đọc cấu hình JSON qua tệp tạm, rồi dọn sạch.
+# Chạy: ./vis run --no-strict-caps vi-du/json-cau-hinh.vis  (cần std.fs)
+use std.env
+use std.fs
+use std.json
+use std.path
+use std.rand
+use std.str
+
+fn main():
+    let d = match env.temp_dir():
+        Ok(s): s
+        Err(e): "/tmp"
+    let p = path.join(d, "vis-cau-hinh-" + rand.uuid() + ".json")
+    let cau_hinh = {"ten": "ViScript", "phien_ban": "0.2.0", "giao_dien": "sang"}
+    match fs.write_json(p, cau_hinh):
+        Ok(_): print("đã ghi cấu hình")
+        Err(e): print("lỗi ghi: " + e.message)
+    match fs.read_json(p):
+        Ok(v):
+            match json.get_path(v, "phien_ban"):
+                Some(x):
+                    match json.as_str(x):
+                        Some(s): print("phiên bản: " + s)
+                        None: print("phiên bản không phải str")
+                None: print("thiếu phien_ban")
+            print("json: " + json.encode(v))
+        Err(e): print("lỗi đọc: " + e.message)
+    fs.remove(p)
+    print("đã dọn")
