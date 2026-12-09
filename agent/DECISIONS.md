@@ -6919,3 +6919,31 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   Không đổi `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, 0 `unsafe`, 0 dep Cargo mới,
   `R8 = 37/40`, mọi `src/` ≤ 1.000 dòng.
 - **Bất biến**: giữ nguyên tag/Release `v0.1.0`/`v0.1.1`, `origin/plan/st309-qa@623f3ba5`.
+
+### VD-510 — Mở Sóng 115 (`plan/perf-v6`): vá `sieve`, băm số, `json`; nghiệm thu *(A0, 2026-12-09)*
+
+- **Bối cảnh**: sau Sóng 114, khoảng cách runtime với Python còn lớn: `set_ops` 2,13×, `str_transform`
+  1,96×, `sieve` 1,21×, `json_roundtrip` 1,18×. Mỗi bài được **2 subagent khác loại** (Beam `#max`
+  + Iceman Free) phân tích độc lập, lượt 2 đối chiếu chéo trước khi chốt; phiên chính implement.
+- **Kết quả A/B** (`ps` i5-1235U, `taskset -c 6`, `runs=9`, `warmup=2`, `vis-vm`, base `4525016a`,
+  HEAD cuối `plan/perf-v6`): `sieve` **3,982→2,633 ms (−33,9%)**, `set_ops` **0,674→0,586 ms (−13,1%)**,
+  `json_roundtrip` **8,186→8,118 ms (−0,8%; 3 lần đo −0,8…−2,4%)**, `str_transform` 4,388→4,389 ms
+  (+0,02%, không vá); 4 bài đích geomean **−13,1%**; toàn bộ 10 bài geomean **−6,2%**; stdout sha256
+  cả 10 bài không đổi; `fib_rec` +1,4% (nhiễu sau khi tách hàm).
+- **`ST-429a` (sieve)**: `FastOp::SetListStrideConstBool` cho đúng 14 lệnh pc53–66, `preflight`/`commit`
+  từng vòng, `checked_add`, fallback `pc_start` khi `p<=0`/chỉ số âm/biên/kiểu/`has_loop_ends`/
+  `has_writeback`; matcher đòi 4 ô `list/idx/limit/step` phân biệt. **Bài học icache**: nhúng thân vòng
+  vào `exec_fast_loop` làm `fib_rec` **+11,8%**; tách hàm `#[inline(never)]` đưa về nhiễu và `sieve`
+  còn nhanh hơn (−33,9%). 2 unit test mới (`matcher/exec`, fallback `p<=0`).
+- **`ST-429b` (set_ops)**: `bam_so` băm thẳng bit `f64` qua `mix64` thay FNV 9 byte; nhất quán
+  `eq_value` (`Int(1)==Float(1.0)`, `-0.0→+0.0`). **`ST-429d` (json)**: `Rc::make_mut` cho list/map
+  trong `boc` + `VisMap::map_values_mut`, `json_strict` 1024 B. **`ST-429c` (str)**: chốt **KHÔNG vá** —
+  Iceman chứng minh `char` split chậm hơn `&str` (memchr), `trim` không thể no-alloc với
+  `Value::Str(String)`, join/replace đã pre-capacity/fast-path.
+- **Cổng**: `./vis-dev gate --fast` **PASS**; `VIS_DIFF_N=100000 ./bin/vis-diff` **lech=0**
+  (95.471 chương trình chạy, 66,3 s); test đích `vis-vm` 18/18, `vis-core json` 12/12,
+  `value::map` 10/10, `vis-core value::` 45/45.
+- **Quyết định**: `ST-428c`/`ST-429a`/`ST-429b`/`ST-429c`/`ST-429d = DONE`; ghép `--ff-only` vào
+  `main`, xoá `plan/perf-v6` theo `VD-288`. Không đổi `VBC1 VERSION = 2`, `size_of::<Value>() == 32`,
+  0 `unsafe`, 0 dep Cargo mới, `R8 = 37/40`, mọi `src/` ≤ 1.000 dòng.
+- **Bất biến**: giữ nguyên tag/Release `v0.1.0`/`v0.1.1`, `origin/plan/st309-qa@623f3ba5`.
