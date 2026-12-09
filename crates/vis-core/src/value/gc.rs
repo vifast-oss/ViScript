@@ -168,7 +168,15 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
         Value::Chan(_) => {
             // biên tracked node
         }
-        Value::List(xs) | Value::Set(xs) => {
+        Value::List(xs) => {
+            let p = Rc::as_ptr(xs) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(xs)));
+            e.0 += 1;
+            for it in xs.iter() {
+                dem_container(it, seen);
+            }
+        }
+        Value::Set(xs) => {
             let p = Rc::as_ptr(xs) as usize;
             let e = seen.entry(p).or_insert((0, Rc::strong_count(xs)));
             e.0 += 1;
@@ -213,9 +221,16 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
             en.0 += 1;
             if let Ok(st) = s.try_borrow() {
                 match &st.src {
-                    super::stream::StreamSrc::List { items, .. }
-                    | super::stream::StreamSrc::Set { items, .. } => {
+                    super::stream::StreamSrc::List { items, .. } => {
                         // B3: items là Rc<Vec<Value>> riêng — phải đếm như container (giống Value::List).
+                        let ip = Rc::as_ptr(items) as usize;
+                        let ien = seen.entry(ip).or_insert((0, Rc::strong_count(items)));
+                        ien.0 += 1;
+                        for it in items.iter() {
+                            dem_container(it, seen);
+                        }
+                    }
+                    super::stream::StreamSrc::Set { items, .. } => {
                         let ip = Rc::as_ptr(items) as usize;
                         let ien = seen.entry(ip).or_insert((0, Rc::strong_count(items)));
                         ien.0 += 1;
@@ -315,7 +330,30 @@ fn visit_edges(
                 }
             }
         }
-        Value::List(xs) | Value::Set(xs) => {
+        Value::List(xs) => {
+            let cp = Rc::as_ptr(xs) as usize;
+            let (seen_n, strong_n) = container_refs
+                .get(&cp)
+                .copied()
+                .unwrap_or((0, Rc::strong_count(xs)));
+            let internal = seen_n == strong_n;
+            let first = visited_containers.insert(cp);
+            let child_sub = may_subtract && internal && first;
+            for it in xs.iter() {
+                visit_edges(
+                    u,
+                    it,
+                    live,
+                    ext_rc,
+                    edges,
+                    edges_seen,
+                    container_refs,
+                    visited_containers,
+                    child_sub,
+                );
+            }
+        }
+        Value::Set(xs) => {
             let cp = Rc::as_ptr(xs) as usize;
             let (seen_n, strong_n) = container_refs
                 .get(&cp)
@@ -450,9 +488,31 @@ fn visit_edges(
             let child_sub = may_subtract && internal && first;
             if let Ok(st) = s.try_borrow() {
                 match &st.src {
-                    super::stream::StreamSrc::List { items, .. }
-                    | super::stream::StreamSrc::Set { items, .. } => {
+                    super::stream::StreamSrc::List { items, .. } => {
                         // B3: items Rc<Vec<Value>> là container riêng; phải kiểm internal/first.
+                        let ip = Rc::as_ptr(items) as usize;
+                        let (seen_i, strong_i) = container_refs
+                            .get(&ip)
+                            .copied()
+                            .unwrap_or((0, Rc::strong_count(items)));
+                        let items_internal = seen_i == strong_i;
+                        let items_first = visited_containers.insert(ip);
+                        let item_sub = child_sub && items_internal && items_first;
+                        for it in items.iter() {
+                            visit_edges(
+                                u,
+                                it,
+                                live,
+                                ext_rc,
+                                edges,
+                                edges_seen,
+                                container_refs,
+                                visited_containers,
+                                item_sub,
+                            );
+                        }
+                    }
+                    super::stream::StreamSrc::Set { items, .. } => {
                         let ip = Rc::as_ptr(items) as usize;
                         let (seen_i, strong_i) = container_refs
                             .get(&ip)

@@ -26,6 +26,7 @@ mod lit;
 mod map;
 mod runtime;
 pub mod send;
+mod set;
 mod show_eq;
 pub mod stream;
 mod ten;
@@ -37,6 +38,7 @@ pub use lit::{
 pub use map::{MapIndex, VisMap, NGUONG_CHI_MUC};
 pub use runtime::{Chan, ChanSend, ChanSendState, Pending, Task, TrangThai, Wait};
 pub use send::{SendValue, SharedChan, SharedChanErr};
+pub use set::{SetIndex, VisSet, NGUONG_CHI_MUC as NGUONG_CHI_MUC_SET};
 pub use stream::{StreamOp, StreamSrc, VisStream};
 pub use ten::Name;
 
@@ -132,8 +134,8 @@ pub enum Value {
     Path(String),
     List(Rc<Vec<Value>>),
     /// **ST-410c (ADR-014 Pha 2B)**: tập hợp có thứ tự chèn, không trùng (`set[T]`).
-    /// Cùng layout con trỏ như `List` để giữ `size_of::<Value>() == 32`.
-    Set(Rc<Vec<Value>>),
+    /// **ST-418a (VD-499)**: `Rc<VisSet>` — chỉ mục băm lười + CoW O(1), giữ `size_of::<Value>() == 32`.
+    Set(Rc<VisSet>),
     /// Giữ **thứ tự chèn** để `keys()`/`Show` ổn định.
     ///
     /// **ST-239 (VD-242 §3.4, ca 170)**: map là ánh xạ **khoá → giá trị**, mỗi khoá **một**
@@ -308,16 +310,10 @@ impl Value {
 
     /// **ST-410c (ADR-014 Pha 2B)**: dựng `set[T]` — khử trùng theo `eq_value`, giữ thứ tự chèn đầu tiên.
     pub fn set(items: Vec<Value>) -> Value {
-        let mut out: Vec<Value> = Vec::new();
-        for v in items {
-            if !out.iter().any(|x| x.eq_value(&v)) {
-                out.push(v);
-            }
-        }
-        Value::Set(Rc::new(out))
+        Value::Set(Rc::new(VisSet::from_items(items)))
     }
 
-    pub fn set_rc(v: Rc<Vec<Value>>) -> Value {
+    pub fn set_rc(v: Rc<VisSet>) -> Value {
         Value::Set(v)
     }
 

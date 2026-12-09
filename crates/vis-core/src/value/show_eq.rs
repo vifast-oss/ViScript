@@ -123,7 +123,7 @@ impl Value {
                 if a.len() != b.len() {
                     return false;
                 }
-                a.iter().all(|x| b.iter().any(|y| x.eq_value(y)))
+                a.iter().all(|x| b.contains(x))
             }
             (Value::Map(a), Value::Map(b)) => {
                 // **ST-239 (VD-242 §3.4)**: so **ánh xạ khoá → giá trị**, không phụ thuộc entry

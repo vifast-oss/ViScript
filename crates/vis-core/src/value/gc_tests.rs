@@ -405,3 +405,50 @@ fn soundness_dyn_chia_se_khong_bi_xoa_nham() {
         _ => panic!("Dyn.inner phải là Chan"),
     }
 }
+
+/// **ST-418a (VD-499)**: Bẫy 4 — StreamSrc::Set chia sẻ không được bị GC xoá nhầm.
+#[test]
+fn bay4_stream_set_chia_se_khong_xoa_nham() {
+    reset_for_test();
+    let c = Rc::new(RefCell::new(crate::value::runtime::Chan {
+        id: 78,
+        cap: 1,
+        buf: std::collections::VecDeque::from([Value::Int(99)]),
+        closed: false,
+        shared: None,
+        send_waiters: std::collections::VecDeque::new(),
+        recv_waiters: std::collections::VecDeque::new(),
+        recv_values: HashMap::new(),
+    }));
+    let xs: Rc<crate::value::VisSet> =
+        Rc::new(crate::value::VisSet::from_items(vec![Value::Chan(
+            Rc::clone(&c),
+        )]));
+    let st = Value::Stream(Rc::new(RefCell::new(super::super::VisStream {
+        src: super::super::stream::StreamSrc::Set {
+            items: Rc::clone(&xs),
+            idx: 0,
+        },
+        ops: Vec::new(),
+        done: false,
+    })));
+    let a = mk_env();
+    let self_cl = mk_closure(Rc::clone(&a));
+    a.borrow_mut().insert(1, self_cl);
+    a.borrow_mut().insert(2, st);
+    track_env(&a);
+    track_chan(&c);
+    drop(a);
+    drop(c); // chỉ xs (ngoài) giữ chan
+    let _ = collect();
+    match xs.as_slice().first() {
+        Some(Value::Chan(ch)) => {
+            let got = ch.borrow().buf.front().cloned();
+            match got {
+                Some(Value::Int(99)) => {}
+                other => panic!("chan trong set chia sẻ bị xoá nhầm: {other:?}"),
+            }
+        }
+        other => panic!("set bị hỏng: {other:?}"),
+    }
+}

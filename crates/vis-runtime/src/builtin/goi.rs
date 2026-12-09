@@ -550,7 +550,8 @@ pub fn call(
             }
             match &args[0] {
                 Value::Str(s) => Ok(Value::Int(s.chars().count() as i64)),
-                Value::List(xs) | Value::Set(xs) => Ok(Value::Int(xs.len() as i64)),
+                Value::List(xs) => Ok(Value::Int(xs.len() as i64)),
+                Value::Set(xs) => Ok(Value::Int(xs.len() as i64)),
                 Value::Map(kv) => Ok(Value::Int(kv.len() as i64)),
                 Value::Bytes(b) => Ok(Value::Int(b.len() as i64)),
                 other => Err(trap(

@@ -29,12 +29,12 @@ pub fn tu_value(v: Value) -> Result<PluginValue> {
                 .map(tu_value)
                 .collect::<Result<_>>()?,
         ),
-        Value::Set(xs) => PluginValue::Set(
-            std::rc::Rc::unwrap_or_clone(xs)
-                .into_iter()
-                .map(tu_value)
-                .collect::<Result<_>>()?,
-        ),
+        Value::Set(xs) => {
+            let items = std::rc::Rc::try_unwrap(xs)
+                .map(vis_core::value::VisSet::into_items)
+                .unwrap_or_else(|r| r.as_slice().to_vec());
+            PluginValue::Set(items.into_iter().map(tu_value).collect::<Result<_>>()?)
+        }
         Value::Map(kv) => {
             let entries = match std::rc::Rc::try_unwrap(kv) {
                 Ok(m) => m.into_entries(),

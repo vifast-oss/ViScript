@@ -51,7 +51,7 @@ pub fn method(
         Value::Map(kv) => map_method(host, kv, name, args, span),
         // **ST-61 (VD-96)**: `send`/`recv`/`close` — **một** hiện thực cho cả interp lẫn VM.
         Value::Chan(c) => chan_method(host, c, name, args, span),
-        Value::Set(xs) => set_method(std::rc::Rc::unwrap_or_clone(xs), name, args, span),
+        Value::Set(xs) => set_method(xs, name, args, span),
         Value::Record(r) if r.name == "Span" => span_method(&r, name, args, span),
         Value::Stream(s) => stream_method(host, s, name, args, span),
         Value::Dyn(d) => {
@@ -92,9 +92,10 @@ fn chan_method(
     crate::rt::chan::method(host, c, name, args, span)
 }
 
-/// **ST-410c (ADR-014 Pha 2B)**: phương thức `set[T]` (CoW, thứ tự chèn tất định).
+/// **ST-410c (ADR-014 Pha 2B) + ST-418a (VD-499)**: phương thức `set[T]` (CoW, thứ tự chèn tất định).
+/// Nhận `Rc<VisSet>` trực tiếp (0 clone cho `len/is_empty/has/stream`), CoW O(1) cho `add/remove/union`.
 fn set_method(
-    mut xs: Vec<Value>,
+    mut rc: std::rc::Rc<vis_core::value::VisSet>,
     name: &str,
     args: Vec<Value>,
     span: Span,
@@ -104,46 +105,43 @@ fn set_method(
             if !args.is_empty() {
                 return Err(trap(RT, "`len` nhận 0 đối số", span));
             }
-            Ok(Value::Int(xs.len() as i64))
+            Ok(Value::Int(rc.len() as i64))
         }
         "is_empty" => {
             if !args.is_empty() {
                 return Err(trap(RT, "`is_empty` nhận 0 đối số", span));
             }
-            Ok(Value::Bool(xs.is_empty()))
+            Ok(Value::Bool(rc.is_empty()))
         }
         "has" => {
             if args.len() != 1 {
                 return Err(trap(RT, "`has` nhận 1 đối số", span));
             }
-            let v = &args[0];
-            Ok(Value::Bool(xs.iter().any(|x| x.eq_value(v))))
+            Ok(Value::Bool(rc.contains(&args[0])))
         }
         "add" => {
             if args.len() != 1 {
                 return Err(trap(RT, "`add` nhận 1 đối số", span));
             }
             let v = args.into_iter().next().unwrap();
-            if !xs.iter().any(|x| x.eq_value(&v)) {
-                xs.push(v);
-            }
-            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+            std::rc::Rc::make_mut(&mut rc).insert(v);
+            Ok(Value::Set(rc))
         }
         "remove" => {
             if args.len() != 1 {
                 return Err(trap(RT, "`remove` nhận 1 đối số", span));
             }
-            let v = &args[0];
-            if let Some(i) = xs.iter().position(|x| x.eq_value(v)) {
-                xs.remove(i);
-            }
-            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+            std::rc::Rc::make_mut(&mut rc).remove(&args[0]);
+            Ok(Value::Set(rc))
         }
         "to_list" => {
             if !args.is_empty() {
                 return Err(trap(RT, "`to_list` nhận 0 đối số", span));
             }
-            Ok(Value::list(xs))
+            let out = std::rc::Rc::try_unwrap(rc)
+                .map(vis_core::value::VisSet::into_items)
+                .unwrap_or_else(|r| r.as_slice().to_vec());
+            Ok(Value::list(out))
         }
         "stream" => {
             if !args.is_empty() {
@@ -151,10 +149,7 @@ fn set_method(
             }
             Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(
                 vis_core::value::VisStream {
-                    src: vis_core::value::StreamSrc::Set {
-                        items: std::rc::Rc::new(xs),
-                        idx: 0,
-                    },
+                    src: vis_core::value::StreamSrc::Set { items: rc, idx: 0 },
                     ops: Vec::new(),
                     done: false,
                 },
@@ -168,12 +163,11 @@ fn set_method(
                 Value::Set(v) => v.as_ref(),
                 _ => return Err(trap(RT, "`union` cần `set`", span)),
             };
+            let s = std::rc::Rc::make_mut(&mut rc);
             for v in other.iter() {
-                if !xs.iter().any(|x| x.eq_value(v)) {
-                    xs.push(v.clone());
-                }
+                s.insert(v.clone());
             }
-            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+            Ok(Value::Set(rc))
         }
         "intersect" => {
             if args.len() != 1 {
@@ -183,8 +177,13 @@ fn set_method(
                 Value::Set(v) => v.as_ref(),
                 _ => return Err(trap(RT, "`intersect` cần `set`", span)),
             };
-            xs.retain(|x| other.iter().any(|y| x.eq_value(y)));
-            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+            let mut out = vis_core::value::VisSet::with_capacity(rc.len().min(other.len()));
+            for v in rc.iter() {
+                if other.contains(v) {
+                    out.insert(v.clone());
+                }
+            }
+            Ok(Value::Set(std::rc::Rc::new(out)))
         }
         "diff" => {
             if args.len() != 1 {
@@ -194,8 +193,13 @@ fn set_method(
                 Value::Set(v) => v.as_ref(),
                 _ => return Err(trap(RT, "`diff` cần `set`", span)),
             };
-            xs.retain(|x| !other.iter().any(|y| x.eq_value(y)));
-            Ok(Value::set_rc(std::rc::Rc::new(xs)))
+            let mut out = vis_core::value::VisSet::with_capacity(rc.len());
+            for v in rc.iter() {
+                if !other.contains(v) {
+                    out.insert(v.clone());
+                }
+            }
+            Ok(Value::Set(std::rc::Rc::new(out)))
         }
         _ => Err(trap(
             RT,
@@ -564,10 +568,18 @@ fn stream_method(
 
 fn stream_pull(src: &mut vis_core::value::StreamSrc) -> Option<Value> {
     match src {
-        vis_core::value::StreamSrc::List { items, idx }
-        | vis_core::value::StreamSrc::Set { items, idx } => {
+        vis_core::value::StreamSrc::List { items, idx } => {
             if *idx < items.len() {
                 let v = items[*idx].clone();
+                *idx += 1;
+                Some(v)
+            } else {
+                None
+            }
+        }
+        vis_core::value::StreamSrc::Set { items, idx } => {
+            if *idx < items.len() {
+                let v = items.as_slice()[*idx].clone();
                 *idx += 1;
                 Some(v)
             } else {

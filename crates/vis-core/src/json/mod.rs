@@ -316,13 +316,16 @@ pub fn boc(v: Value) -> Value {
                 Rc::unwrap_or_clone(xs).into_iter().map(boc).collect(),
             )],
         ),
-        Value::Set(xs) => Value::enum_val(
-            "Json",
-            "Arr",
-            vec![Value::list(
-                Rc::unwrap_or_clone(xs).into_iter().map(boc).collect(),
-            )],
-        ),
+        Value::Set(xs) => {
+            let items = Rc::try_unwrap(xs)
+                .map(crate::value::VisSet::into_items)
+                .unwrap_or_else(|r| r.as_slice().to_vec());
+            Value::enum_val(
+                "Json",
+                "Arr",
+                vec![Value::list(items.into_iter().map(boc).collect())],
+            )
+        }
         Value::Map(kv) => {
             let entries = match Rc::try_unwrap(kv) {
                 Ok(m) => m.into_entries(),
@@ -349,7 +352,8 @@ pub fn boc(v: Value) -> Value {
 pub fn co_so_phi_huu_han(v: &Value) -> bool {
     match v {
         Value::Float(f) | Value::Percent(f) => !f.is_finite(),
-        Value::List(xs) | Value::Set(xs) => xs.iter().any(co_so_phi_huu_han),
+        Value::List(xs) => xs.iter().any(co_so_phi_huu_han),
+        Value::Set(xs) => xs.iter().any(co_so_phi_huu_han),
         Value::Map(kv) => kv
             .iter()
             .any(|(k, val)| co_so_phi_huu_han(k) || co_so_phi_huu_han(val)),
@@ -486,7 +490,21 @@ fn json_tai(v: &Value, pretty: bool, depth: usize, out: &mut String) {
         Value::Str(s) | Value::Path(s) => viet_chuoi(s, out),
         Value::Char(c) => viet_chuoi(&c.to_string(), out),
         Value::Bytes(b) => viet_chuoi(&String::from_utf8_lossy(b), out),
-        Value::List(xs) | Value::Set(xs) => {
+        Value::List(xs) => {
+            out.push('[');
+            for (i, x) in xs.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                mo(pretty, depth, out);
+                json_tai(x, pretty, depth + 1, out);
+            }
+            if !xs.is_empty() {
+                dong(pretty, depth, out);
+            }
+            out.push(']');
+        }
+        Value::Set(xs) => {
             out.push('[');
             for (i, x) in xs.iter().enumerate() {
                 if i > 0 {

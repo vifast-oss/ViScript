@@ -196,3 +196,23 @@ fn vish_khai_bao_dau_khong_panic_span() {
         "không được panic RecId Span: stdout={out} stderr={err}"
     );
 }
+
+/// (12, ST-418a/VD-499) CoW alias: add/union không sửa bản gốc; has O(1) ngữ nghĩa.
+#[test]
+fn set_cow_alias_add_union() {
+    ok_eq(
+        "cow_alias",
+        "fn main() -> ():\n    let a = set{1, 2, 3}\n    let b = a\n    let a2 = a.add(99)\n    print(a.has(99))\n    print(b.has(99))\n    print(a2.has(99))\n    let c = a.union(set{10})\n    print(a.has(10))\n    print(c.has(10))\n",
+        "false\nfalse\ntrue\nfalse\ntrue\n",
+    );
+}
+
+/// (13, ST-418a/VD-499) 1 == 1.0 cùng miền số ⇒ một phần tử; NaN không bằng chính nó ⇒ chèn mới.
+#[test]
+fn set_nan_va_so_hon_hop() {
+    ok_eq(
+        "nan_eq",
+        "fn main() -> ():\n    let a = set{1}\n    let b = a.add(1.0)\n    print(b.len())\n    print(b.has(1.0))\n    let c = set{1.0/0.0 - 1.0/0.0}\n    let d = c.add(1.0/0.0 - 1.0/0.0)\n    print(d.len())\n",
+        "1\ntrue\n2\n",
+    );
+}

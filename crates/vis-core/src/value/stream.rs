@@ -7,9 +7,19 @@ use super::Value;
 
 #[derive(Debug, Clone)]
 pub enum StreamSrc {
-    List { items: Rc<Vec<Value>>, idx: usize },
-    Set { items: Rc<Vec<Value>>, idx: usize },
-    Range { cur: i64, end: i64, inclusive: bool },
+    List {
+        items: Rc<Vec<Value>>,
+        idx: usize,
+    },
+    Set {
+        items: Rc<super::VisSet>,
+        idx: usize,
+    },
+    Range {
+        cur: i64,
+        end: i64,
+        inclusive: bool,
+    },
 }
 
 #[derive(Debug, Clone)]

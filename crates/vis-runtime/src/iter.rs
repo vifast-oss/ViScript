@@ -82,8 +82,12 @@ impl ForIter {
 /// trap trước mọi thân vòng và trước `E_LOOP` đầu tiên.
 pub fn iter_items(it: Value, span: vis_syntax::Span) -> vis_core::trap::R<ForIter> {
     let kind = match it {
-        Value::List(xs) | Value::Set(xs) => {
-            ForIterKind::Items(std::rc::Rc::unwrap_or_clone(xs).into_iter())
+        Value::List(xs) => ForIterKind::Items(std::rc::Rc::unwrap_or_clone(xs).into_iter()),
+        Value::Set(xs) => {
+            let v = std::rc::Rc::try_unwrap(xs)
+                .map(vis_core::value::VisSet::into_items)
+                .unwrap_or_else(|r| r.as_slice().to_vec());
+            ForIterKind::Items(v.into_iter())
         }
         Value::Range(a, b, incl) => {
             let n: i128 = if incl {
