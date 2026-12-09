@@ -7825,3 +7825,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   - `README.md` liệt kê ví dụ mới.
 - **Không đổi**: API-STD giữ 315/26, không thêm Ty/module, không đổi code runtime.
 - **Bằng chứng**: smoke **48/48 PASS** trên `ps` (interp + VM); gate --fast + psvn gate.
+
+### VD-554 — Sóng 156 (`plan/std-map-filter`): `map.filter`, API-STD 316/26 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: lọc map theo **cặp** khoá/giá trị (không chỉ khoá) phải tự ghép `keys`/`get`;
+  thêm hàm cấp thư viện dùng lambda 2 tham số.
+- **API (1 hàm, API-STD 315 → 316, module 26 giữ nguyên)**:
+  - `map.filter(m: map[K, V], f: fn(K, V) -> bool) -> map[K, V]` — giữ cặp khi `f(k, v)` trả
+    `true`; **giữ thứ tự chèn**; `f` gọi đúng một lần/cặp; trả không phải `bool` ⇒ trap
+    `VS0501`; map rỗng ⇒ `{}` (không gọi `f`).
+- **Kiểu**: thêm `Ty::Fn2Bool` (`fn(K, V) -> bool`); hạ `Type::Error` như `Fn2`, tyck bỏ qua
+  kiểu trả lambda, runtime nhận `Fn`/`Vm`/`Builtin`; `api_dong_bang` render.
+- **Vị trí code**: `dispatch/map.rs` (đổi `goi` nhận `host`, gọi `host.call` 2 đối số);
+  registry/router/counts; `agent/API-STD.txt` regen 316/26.
+- **Test**: CLI parity interp ≡ VM `stdlib_it/map_filter.rs` (lọc theo giá trị, rỗng, khoá
+  `int`, trap trả `int`); `stdid_tests` 316; `stdlib_ty` 316; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
