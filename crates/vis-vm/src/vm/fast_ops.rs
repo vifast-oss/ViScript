@@ -6,7 +6,6 @@
 //! ngoài biên đều trả `None` / `false` để `exec.rs` rơi về đường chậm chuẩn.
 //! 0 `unsafe`, 0 phụ thuộc mới, 0 đổi VBC1.
 
-use std::fmt::Write as _;
 use std::rc::Rc;
 
 use vis_bytecode::Func;
@@ -52,6 +51,35 @@ pub(super) fn fast_bin_int(op: BinOp, l: &Value, r: &Value) -> Option<Value> {
     }
 }
 
+/// Ghi số nguyên thập phân vào `s` **không** qua `core::fmt`.
+///
+/// **ST-421f (VD-504)**: đo `perf` trên `map_lookup` (100k lượt `"k{x % n}"`) thấy
+/// `Formatter::pad_integral` + `<isize as Display>::fmt` + `fmt::write` ≈ **4,5% self-time** —
+/// toàn bộ chỉ để in một `i64`. Đường này ghi chữ số vào mảng stack rồi `push_str` một lần;
+/// kết quả **byte-identical** với `Display for i64` (kể cả `i64::MIN`, dấu `-`).
+#[inline]
+fn push_i64(s: &mut String, v: i64) {
+    let mut buf = [0u8; 20];
+    let mut i = buf.len();
+    let mut u: u128 = if v < 0 {
+        (v as i128).unsigned_abs()
+    } else {
+        v as u64 as u128
+    };
+    loop {
+        i -= 1;
+        buf[i] = b'0' + (u % 10) as u8;
+        u /= 10;
+        if u == 0 {
+            break;
+        }
+    }
+    if v < 0 {
+        s.push('-');
+    }
+    s.push_str(std::str::from_utf8(&buf[i..]).expect("chữ số ASCII luôn là UTF-8 hợp lệ"));
+}
+
 /// Fast-path `Instr::Interp(n)`: đọc trực tiếp `n` phần tử cuối `st` (không cấp phát `Vec` từ
 /// `pop_n`) và ghi thẳng vào một `String` duy nhất (giảm từ 4 heap alloc xuống 1 cho `"k{i}"`).
 #[inline]
@@ -60,13 +88,24 @@ pub(super) fn fast_interp(st: &mut Vec<Value>, st_base: usize, n: usize) -> Opti
         return None;
     }
     let start = st.len() - n;
-    let mut s = String::with_capacity(n.saturating_mul(8));
+    // **ST-421f (VD-504)**: ước lượng **sát** sức chứa thay cho `n * 8` — `"{s}|{i}"` với `s` là
+    // hex 64 B cần 69 B nhưng cấp 24 B ⇒ 2–3 lần `realloc` mỗi vòng (đo `perf` trên
+    // `sha256_hash`: realloc 7%). Int lấy trần 20 chữ số nên không bao giờ phải nới.
+    let mut cap = 0usize;
+    for p in &st[start..] {
+        cap += match p {
+            Value::Str(x) | Value::Path(x) => x.len(),
+            Value::Int(_) => 20,
+            Value::Bool(_) => 5,
+            Value::Char(_) => 4,
+            _ => 16,
+        };
+    }
+    let mut s = String::with_capacity(cap);
     for p in &st[start..] {
         match p {
             Value::Str(x) => s.push_str(x),
-            Value::Int(i) => {
-                let _ = write!(s, "{i}");
-            }
+            Value::Int(i) => push_i64(&mut s, *i),
             Value::Bool(b) => s.push_str(if *b { "true" } else { "false" }),
             Value::Char(c) => s.push(*c),
             Value::Path(x) => s.push_str(x),
@@ -174,7 +213,13 @@ pub(super) fn try_fast_call_method(
             Some(Ok(Value::Bool(b)))
         }
         (0, "len", Value::Str(s)) => {
-            let n = s.chars().count() as i64;
+            // **ST-421f (VD-504)**: ASCII ⇒ số byte = số scalar (0 cấp phát, không duyệt
+            // `chars()`); ngoài ASCII mới đếm scalar — cùng kết quả `str.char_count`.
+            let n = if s.is_ascii() {
+                s.len() as i64
+            } else {
+                s.chars().count() as i64
+            };
             th.st.pop();
             Some(Ok(Value::Int(n)))
         }
