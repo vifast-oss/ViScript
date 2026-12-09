@@ -7093,3 +7093,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   **trước khi nối**); parity interp≡VM từng byte.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `VBC1 = 2`, `Value` 32 B, `API-CODES = 57`, R8 không
   thêm tệp test cấp 1 (`http_v2.rs` nằm trong `net_pkg_it/`). Cổng: xem `R53`.
+
+### VD-517 — Sóng 120 (`plan/std-rand`): `std.rand` 8 hàm qua `RandHost`, API-STD 235 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: sau HTTP v2, nhu cầu thực dụng tiếp theo là số ngẫu nhiên cho test/sim/game.
+  Cặp Beam/Iceman: Beam đề xuất `RandHost` + 8 hàm (seeded/int/float/bool/bytes/uuid/choice/
+  shuffle) và Xoshiro256**; Iceman cảnh báo **seed toàn cục** làm parity flaky, `uuid` không
+  nên giả vờ CSPRNG, `choice` rỗng không có `Option[T]` generic. Chốt: state nằm trong host
+  **một instance mỗi lần chạy** (không global/thread-local), `rand.seeded(n)` đặt lại tường
+  minh; test parity luôn seed cố định; `uuid` ghi rõ **hình thức v4, không bảo mật**;
+  `choice([])` trap `VS0501`; `choice`/`shuffle` dùng generic `Ty::Var(0)` như `list.reverse`.
+- **Trait**: `crates/vis-core/src/host/rand.rs` — `RandHost { seed(u64), next_u64(), fill_bytes(&mut [u8]) }`
+  (default fill dùng next), object-safe, không `Send/Sync`; `Host::rand()` mặc định `None`.
+- **Native**: `vis-host-native::rand::RandHostNative` — SplitMix64 mở rộng seed → Xoshiro256**;
+  seed mặc định từ `SystemTime` + pid + `AtomicU64` (0 dep, 0 unsafe). **Không phải CSPRNG**.
+- **API**: 227 → **235**: `rand.seeded(int) -> Result[(), Error]`, `rand.int(int,int) -> int`
+  (khoảng **đóng**, rejection sampling, hỗ trợ cả `i64::MIN..=i64::MAX`), `rand.float() -> float`
+  `[0,1)`, `rand.bool()`, `rand.bytes(n) -> list[int]` (≤ 1 MiB), `rand.uuid() -> str`,
+  `rand.choice(list[T]) -> T` (rỗng ⇒ trap), `rand.shuffle(list[T]) -> list[T]` (Fisher–Yates,
+  trả list mới). `MODULES` 16; `dispatch/rand.rs`.
+- **Wiring**: `run_with_hosts_caps_sys` (interp) + `run_with_full_hosts_caps_sys` (VM) thêm
+  tham số `rand`; CLI truyền `RandHostNative` cho sync; async/worker `>1` không mang host ⇒
+  `VS0604` (cùng giới hạn env/io).
+- **Test**: unit `st420a_tests` (seed cố định, `int(5,5)=5`, dải đầy đủ i64, `min>max` trap,
+  float `[0,1)`, bytes đúng độ dài/miền, UUID đúng format/version/variant, choice/shuffle,
+  thiếu host ⇒ `VS0604`); CLI parity interp≡VM `stdlib_it/rand.rs` (cùng seed, chạy interp 2 lần).
+- **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.
