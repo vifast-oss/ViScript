@@ -7175,3 +7175,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: unit parser/encoder (CRLF/LF, quote lồng, field nhiều dòng, input rỗng, `a,`,
   quote hỏng); CLI parity interp≡VM `stdlib_it/csv.rs`; `stdid_tests` 243; `api_dong_bang` 3/3.
 - **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.
+
+### VD-521 — ADR ngoại lệ `regex-lite` cho `std.regex` (Sóng 124), API-STD 250 *(A0, 2026-12-09)*
+
+- **Quyết định**: duyệt **`regex-lite = 0.1.9`** là dependency ngoài **duy nhất** được thêm
+  sau `v0.1.1`, đúng ngoại lệ đã ghi ở `ROADMAP` (trước đây dự kiến Sóng 120; thực tế dời
+  sang Sóng 124 vì 120–123 đã dành cho `rand`/`time-io`/`url`/`csv`).
+- **Lý do**: regex là nhu cầu thực dụng lớn; `regex-lite` thuần Rust, **0 `unsafe`**, không kéo
+  theo crate bắc cầu nặng, engine tuyến tính (không backtracking kiểu PCRE) nên chống ReDoS;
+  license MIT/Apache-2.0 khớp repo; kích thước/compile time nhỏ.
+- **Phạm vi API**: 7 hàm `std.regex`: `is_valid`, `is_match`, `find` (`Result[str?, Error]`),
+  `find_all`, `replace_first`, `replace_all`, `split` (đều `Result[..., Error]` trừ `is_valid`).
+  Mẫu hỏng ⇒ `Err` dữ liệu, **không** trap/panic. Thay thế dùng cú pháp `$1`/`${name}` của
+  thư viện; `split` giữ đoạn rỗng ở biên. Chưa mở `captures`/named groups để giữ sóng nhỏ.
+- **Ràng buộc**: mẫu biên dịch lại mỗi lời gọi (chưa cache); nếu benchmark cho thấy đau, sóng
+  sau thêm cache 1-entry theo mẫu. WASI/Windows dùng chung vì không chạm OS.
+- **Fallback**: nếu audit phát hiện `unsafe`/license lệch hoặc build WASI đỏ, gỡ dependency và
+  thay bằng NFA thuần Rust; khi đó API giữ nguyên, chỉ đổi backend.
+- **Bất biến giữ**: 0 `unsafe` trong mã repo, `VBC1=2`, `Value` 32 B, `API-CODES=57`,
+  R8 ≤ 40; `Cargo.lock` chỉ thêm `regex-lite` (không thêm crate bắc cầu).

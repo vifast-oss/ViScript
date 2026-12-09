@@ -167,6 +167,13 @@ rand.int	(int, int) -> int
 rand.seeded	(int) -> Result[(), Error]
 rand.shuffle	(list[T]) -> list[T]
 rand.uuid	() -> str
+regex.find	(str, str) -> Result[str?, Error]
+regex.find_all	(str, str) -> Result[list[str], Error]
+regex.is_match	(str, str) -> Result[bool, Error]
+regex.is_valid	(str) -> bool
+regex.replace_all	(str, str, str) -> Result[str, Error]
+regex.replace_first	(str, str, str) -> Result[str, Error]
+regex.split	(str, str) -> Result[list[str], Error]
 sqlite.application_id	(str) -> Result[int, Error]
 sqlite.begin	(str) -> Result[(), Error]
 sqlite.changes	(str) -> Result[int, Error]
