@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-516` — Sóng 119 `plan/std-http-v2` đã xong: `std.http` v2 9 hàm + `HttpResp`, API-STD 227; 8/8 cổng `ps`+`psvn`; Sóng 120 `std-rand` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R53-viscript.md`](reports/R53-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..516`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-517` — Sóng 120 `plan/std-rand` đã xong: `std.rand` 8 hàm, API-STD 235; 8/8 cổng `ps`+`psvn`; Sóng 121 `std-time-io` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R54-viscript.md`](reports/R54-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..517`) trước.
 
 ## 1. Mốc hiện hành
 
@@ -13,6 +13,7 @@
 - **Sóng 117 (`VD-514`, `plan/std-math`) — DONE**: `std.math` 26 hàm + `std.base64` 6 hàm; API-STD 176→208; unit/CLI parity + `api_dong_bang` PASS; 8/8 cổng.
 - **Sóng 118 (`VD-515`, `plan/std-sys-a`) — DONE**: `EnvHost`/`IoHost` + `std.env` 7 hàm + `std.io` 3 hàm; API-STD 208→218; parity interp≡VM; 8/8 cổng.
 - **Sóng 119 (`VD-516`, `plan/std-http-v2`) — DONE**: `std.http` v2 9 hàm + `HttpResp`; API-STD 218→227; 7 ca E2E mock TCP; 8/8 cổng.
+- **Sóng 120 (`VD-517`, `plan/std-rand`) — DONE**: `RandHost` + `std.rand` 8 hàm; API-STD 227→235; parity cùng seed; 8/8 cổng.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` được duyệt ở Sóng 120), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
