@@ -211,8 +211,9 @@ fn fs_20_ham_parity_tren_tempdir() {
     let (out, err) = hai_duong_voi(&d, "fs", &src, || dat_fixture(&work));
     // Không có `link.txt` trên Windows ⇒ `walk` ít hơn đúng 1 mục.
     // `fs.walk` bỏ symlink trên **mọi** nền tảng ⇒ `link.txt` không được đếm; fixture còn
-    // đúng 10 mục ở cả Unix lẫn Windows (R-Win2 phát hiện kỳ vọng 9 cũ sai).
-    let walk_n = 10;
+    // đúng 10 mục ở cả Unix lẫn Windows (R-Win2 phát hiện kỳ vọng 9 cũ sai), cộng `w.json`
+    // do ca `write_json` tạo ⇒ 11.
+    let walk_n = 11;
     let mong = format!(
         "exists-a=true\n\
          exists-x=false\n\
@@ -228,6 +229,8 @@ fn fs_20_ham_parity_tren_tempdir() {
          write-noi-dung=true\n\
          write_bytes ok\n\
          write_bytes-noi-dung=true\n\
+         write_json ok\n\
+         read_json=true\n\
          append ok\n\
          append-noi-dung=true\n\
          size-sau-append=8\n\
