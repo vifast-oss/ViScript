@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! `vis-syntax` — lexer + parser + CST + `CmdCST` của dòng ViScript (tài liệu thiết kế §14.2).
 //!
 //! **ST-04** mới dựng **lexer** theo `docs/SPEC-lex.md` (APPROVED 2026-11-12).

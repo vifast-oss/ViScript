@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! **`vis-interp` — thông dịch cây trên HIR (ST-13, VS0).**
 //!
 //! Chạy chương trình đã hạ (`vis_hir::hir::Hir`) theo ngữ nghĩa VD-43: `let` bất biến / `var` gán

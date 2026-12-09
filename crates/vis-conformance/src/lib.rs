@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! **ST-313c (VD-289)** — harness conformance dữ liệu: mỗi ca là một tệp `.vis` (+ `.out`/
 //! `.err`/`.exit`) chạy **cả** interp và VM, so byte-by-byte.
 //!

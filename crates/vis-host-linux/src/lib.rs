@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! **ST-73 (VD-107)** — khung host Linux cho ViScript: **chỉ probe Landlock bằng đọc tệp**.
 //!
 //! **Không** gọi syscall, **không** `unsafe`, **không** dependency. Trên Linux đọc

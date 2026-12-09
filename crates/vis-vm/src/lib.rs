@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! `vis-vm` — máy ảo **VBC1** cho ViScript (ST-20, VD-52/VD-54).
 //!
 //! # Ngữ nghĩa **trùng** `vis-interp`

@@ -7881,3 +7881,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   receiver); `stdid_tests` 317; `stdlib_ty` 317; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-557 — Sóng 159 (`plan/std-security-walk`): fs.walk strict-cap + async_net Result + forbid unsafe *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit độc lập (API consistency + subq P0 repro + Iceman) phát hiện:
+  - **P1** `fs.list`/`walk`/`glob` strict-cap lộ `.`/`..`; `duyet_de_quy` gặp `.` mở lại chính
+    thư mục ⇒ `fs.walk`/`fs.glob` treo vô hạn (repro `timeout 10` ⇒ `EXIT=124`).
+  - **P1** `AsyncNet::new` dùng `Poll::new().expect`/`Waker::new().expect`; `ulimit -n 4/5`
+    ⇒ panic `mio` lúc khởi động (exit 101).
+  - **P2** 12 crate thiếu `#![forbid(unsafe_code)]` (dù 0 `unsafe` thật).
+- **Sửa (không đổi API std 317/26)**:
+  1. `quyen/mo.rs`: `ds_muc` + `duyet_de_quy` bỏ entry tên `.`/`..` trước push/sort/đệ quy;
+     giữ sort byte, bỏ symlink, không đổi glob dotfile.
+  2. `async_net/conn.rs`: `AsyncNet::new -> std::io::Result<Self>`; `Poll`/`Waker`/`host_poll`
+     dùng `?`; `run_cmd` in `vis: không khởi tạo được mạng async: …` + exit 1 (không 101);
+     `moi_voi_goc_tls` map_err sang `String`; test call sites `.expect(...)`.
+  3. `#![forbid(unsafe_code)]` cho 12 `lib.rs` còn thiếu + `vis-cli/src/main.rs`.
+- **Test**: strict-cap `fs.list` không dot + `fs.walk` hữu hạn (`vd268_fswalk`); `ulimit -n 4`
+  không panic + `ulimit -n 64` xanh (`cli_it/cmd_run`); toàn bộ test cũ giữ.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.

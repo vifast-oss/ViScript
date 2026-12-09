@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! **`vis-hir` — dữ liệu thuần HIR/Type + bảng chữ ký `stdlib` (ST-312c/VD-289).**
 //!
 //! Tầng 1 của DAG đích: **không** phụ thuộc `vis-types`, không OS, không `unsafe`.

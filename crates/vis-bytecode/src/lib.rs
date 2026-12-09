@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! `vis-bytecode` — **VBC1**, định dạng bytecode nội bộ của ViScript (ST-19, VD-52).
 //!
 //! Crate **thuần dữ liệu**: không phụ thuộc OS, không `unsafe`, không I/O. Ba phần:

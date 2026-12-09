@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! `vis-fmt` — định dạng mã ViScript từ CST (ST-07; tài liệu thiết kế §14.2, §18.4, VD-39).
 //!
 //! Phạm vi **vòng 1** (VD-39): chỉ chuẩn hoá **thụt lề** — mỗi cấp khối = đúng 4 dấu cách (suy từ

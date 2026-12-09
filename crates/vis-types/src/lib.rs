@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! `vis-types` — hạ **CST → HIR** + kiểm kiểu VS0 (ST-11/ST-12).
 //!
 //! **ST-312c (VD-289)**: dữ liệu thuần HIR/`Type`/`TypeTable`/bảng chữ ký `stdlib` đã tách sang

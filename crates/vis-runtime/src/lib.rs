@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! **`vis-runtime` — runtime dùng chung interp + VM (ST-313a/VD-289).**
 //!
 //! Tầng 2 của DAG đích: scheduler tác vụ, worker pool, bảng ngữ nghĩa `builtin`/`stdlib`,

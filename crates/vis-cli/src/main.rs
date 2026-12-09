@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![forbid(unsafe_code)]
 //! `vis` — lệnh dòng ViScript. Vòng 1 (ST-02b) mới có `explain`.
 
 use std::process::ExitCode;
