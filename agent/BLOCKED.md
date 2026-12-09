@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # BLOCKED — ViScript
 
-> **Trạng thái hiện hành (`v0.1.1`, 2026-12-09)**: **0 mục `BLOCKED` đang mở** (`782/786` hàng
-> `QUEUE` = `DONE`; 4 `READY` lịch sử `ST-212/241/243/248`; `0` nợ mở trong `SO-NO.md`). Toàn bộ
+> **Trạng thái hiện hành (`v0.2.0`, 2026-12-09)**: **0 mục `BLOCKED` đang mở** (`824` hàng
+> `QUEUE`; `0` nợ mở trong `SO-NO.md`). Toàn bộ
 > các mục §1–§20 bên dưới đều là **hồ sơ lịch sử đã đóng**, được giữ nguyên văn để tra cứu theo `VD-142`.
 
 Người ghi: **Agent 2**. Mỗi mục: task, lý do, chặn bởi ai/cái gì, cần gì để mở.

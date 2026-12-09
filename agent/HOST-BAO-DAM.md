@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Mức bảo đảm host của ViScript
 
-> **Tổng hợp hiện hành — ViScript `v0.1.1` (2026-12-09, đọc khối này trước)**:
+> **Tổng hợp hiện hành — ViScript `v0.2.0` (2026-12-09, đọc khối này trước)**:
 > - **Kiến trúc**: 24/24 workspace crate nằm trong `crates/` (gồm `crates/vis-host-linux`), kèm workspace độc lập `vis-host-wasm`; 0 `unsafe`, `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh).
 > - **Linux x86_64 (Tier 1)**: `FsGuard`/`NetGuard` (`openat2`/`statat`, đóng khe đua đọc/ghi/metadata) + Landlock đàm phán mềm `[ABI::V5, ABI::V3]` (`crates/vis-host-linux`, **21/21** ca).
 > - **Windows x86_64 (Tier 1)**: cùng mã `FsGuard`/`NetGuard` (caveat: chỉ kiểm theo đường dẫn, không danh tính tệp, không Landlock); cổng `psvn` & phát hành `.zip`/`visup.exe` PASS (`JOURNAL/release-v010-e2e.md`).

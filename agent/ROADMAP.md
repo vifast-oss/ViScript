@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-525` — Sóng 128 `plan/std-crypto512` đã xong: SHA-512/HMAC, API-STD 258; 8/8 cổng `ps`+`psvn`; Sóng 129 `release-v020` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R62-viscript.md`](reports/R62-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..525`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-526` — Sóng 129 `plan/release-v020` đã xong: bump `v0.2.0`, CHANGELOG 176→258 hàm; 8/8 cổng `ps`+`psvn`; Sóng 130 tag/Release `v0.2.0` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R63-viscript.md`](reports/R63-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..526`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `06597413` — Sóng 115 đã ghép `--ff-only`; `790/794` QUEUE `DONE` + 4 `READY` lịch sử; tag/Release `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `0497cbd0` — Sóng 129 đã ghép `--ff-only`; `824` hàng QUEUE; tag/Release `v0.1.0`/`v0.1.1` giữ nguyên, `v0.2.0` chờ Sóng 130.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -22,6 +22,7 @@
 - **Sóng 126 (`VD-523`, `plan/std-proc`) — DONE**: `std.proc.run`; API-STD 253; audit vá guard frame; 8/8 cổng.
 - **Sóng 127 (`VD-524`, `plan/qa-debt`) — DONE**: QA debt + `time` duration; API-STD 255; host_parity 81; 8/8 cổng.
 - **Sóng 128 (`VD-525`, `plan/std-crypto512`) — DONE**: SHA-512/HMAC; API-STD 258; 8/8 cổng.
+- **Sóng 129 (`VD-526`, `plan/release-v020`) — DONE**: bump `0.1.1 → 0.2.0`; cache `v020`; CHANGELOG/SPEC/COMPAT/README/VISUP/VSIX; 8/8 cổng.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
@@ -52,6 +53,7 @@
 | **120** | `plan/std-regex` | ADR duyệt `regex-lite` (0 dep bắc cầu, 0 `unsafe`, tuyến tính chống ReDoS) **hoặc** NFA thuần Rust; `is_valid/is_match/find/find_all/captures/replace/replace_all/split`; cache mẫu nhỏ | — |
 | **121** | `plan/std-formats` | `std.csv` (RFC 4180), `std.toml` (decode/encode), `std.base64` (std/url/str), `std.url` (parse/encode/decode/query) | — |
 | **122** | `plan/std-bytes-json` | `std.bytes` (len/slice/concat/from_str/to_str/hex/list/starts_with/ends_with/index_of), helper `std.json` (`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null`) | **`v0.3.0`** |
+| **129** | `plan/release-v020` | **DONE**: bump `v0.2.0` + CHANGELOG thư viện thực dụng; tag/Release ở Sóng 130 | **`v0.2.0`** |
 
 ### Chặng 3 — CLI & Dịch vụ nhẹ → `v0.4.0` (Sóng 123–124)
 
