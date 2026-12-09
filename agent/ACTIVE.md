@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-559` · **HOÀN TẤT SÓNG 161 `ST-475a..c` · async safety + VS0415 · API-STD 317/26 module · `892` QUEUE · SÓNG 162 FIELD_OF ĐANG CHẠY**)
+# Trạng thái hiện hành ViScript (`VD-560` · **HOÀN TẤT SÓNG 162 `ST-476a..b` · list group O(n) · API-STD 317/26 module · `894` QUEUE · SÓNG 163 MAP.INSERT FASTPATH ĐANG CHẠY**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,31 +28,30 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-559` | **ỔN ĐỊNH** | Sóng 161 ghép `--ff-only` từ `plan/std-async-safety`; `ST-475a..c` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/std-async-safety`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-560` | **ỔN ĐỊNH** | Sóng 162 ghép `--ff-only` từ `plan/std-list-group-perf`; `ST-476a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/std-list-group-perf`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-09` (ghim `42f748a5...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Sóng 161 đã hoàn tất (`VD-559` — async safety + `VS0415`)
+## 2. Sóng 162 đã hoàn tất (`VD-560` — list group O(n))
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-559`) · [`reports/R95-viscript.md`](reports/R95-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-560`) · [`reports/R96-viscript.md`](reports/R96-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-475a`** | **DONE** | `AsyncNet::try_new -> io::Result`; `new -> Self` giữ chữ ký cũ cho embedder; CLI/test dùng `try_new`; `ulimit 4/5` lỗi sạch, 64 xanh. |
-| **`ST-475b`** | **DONE** | Lowering báo `VS0415` cho `async` trên `type`/`enum`/`trait`/`const`; `vis check` exit 1; `async fn` không hồi quy. |
-| **`ST-475c`** | **DONE** | Test recovery 2 lỗi độc lập (`VS0103` byte 10 → `VS0201`), không panic; `VD-559` + 892 QUEUE. |
+| **`ST-476a`** | **DONE** | `unique`/`frequency` dùng `VisMap` (băm), `group_by` dùng `HashMap<String,_>`; giữ thứ tự/`NaN`/khoá phức tạp; 20k: interp 1,25→0,08 s, VM 1,19→0,03 s. |
+| **`ST-476b`** | **DONE** | `VD-560` + 894 QUEUE; ghi A/B và hợp đồng băm. |
 
-- **API-STD**: giữ **317 hàm**, 26 module (không đổi chữ ký std).
-- **Test**: psvn **__PSVN__**, smoke **48/48**; `ulimit_thap`, `async_sai_cho`, `hai_loi_doc_lap` PASS.
-- **Subagent**: subq tests chứng minh `VS0415` 0 emitter (đã vá lowering); `VS0205` 0 emitter giữ dành riêng; async-net design chốt `try_new`.
+- **API-STD**: giữ **317 hàm**, 26 module.
+- **Test**: psvn **__PSVN__**, smoke **48/48**; `list_analytics` 3/3 PASS.
+- **Subagent**: fastpath `map.insert` trả thiết kế A1/A2/A3 (baseline 8k 1076 ms interp / 1274 ms VM) ⇒ Sóng 163.
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
 - **Bất biến phát hành `v0.1.0`/`v0.1.1`**: KHÔNG rewrite/xoá tag/Release; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, **0 tệp `src/` > 1.000 dòng**, `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`, chỉ đọc; phiên chính implement/merge.
-- **Sóng 162 (`plan/std-field-of`, đang chạy)**: P1 `field_of` gọi thẳng `doc_truong` + test chéo `e.0` frame/async.
-- **Sóng 163 dự kiến**: fast path `map.insert` (`tach_dich`/ownership), perf `list.unique/frequency/group_by`, docs `VS0204`/mã ngoài sổ. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.
+- **Sóng 163 (`plan/std-map-insert-fastpath`, đang chạy)**: A1 `method.rs` move, A2 VM `CallBuiltin` tách ô đích, A3 cờ interp; A/B 2k/4k/8k.
+- **Sóng 164 dự kiến**: P1 `field_of` gọi thẳng `doc_truong`; docs `VS0204`/mã ngoài sổ. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.

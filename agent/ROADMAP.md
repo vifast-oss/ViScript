@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-559` — Sóng 161 đã xong async safety + VS0415, API-STD 317/26; cổng `ps`+`psvn` PASS; Sóng 162 field_of đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R95-viscript.md`](reports/R95-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..559`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-560` — Sóng 162 đã xong list group O(n), API-STD 317/26; cổng `ps`+`psvn` PASS; Sóng 163 map.insert fastpath đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R96-viscript.md`](reports/R96-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..560`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `7fb72e6d` — Sóng 161 đã ghép `--ff-only`; `892` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `e206eb3e` — Sóng 162 đã ghép `--ff-only`; `894` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -55,7 +55,8 @@
 - **Sóng 159 (`VD-557`, `plan/std-security-walk`) — DONE**: fs.walk + async_net + forbid unsafe; API giữ 317/26; cổng PASS.
 - **Sóng 160 (`VD-558`, `plan/std-map-insert-polish`) — DONE**: map.insert Var order/shape/test/docs; 317/26; cổng PASS.
 - **Sóng 161 (`VD-559`, `plan/std-async-safety`) — DONE**: AsyncNet try_new + VS0415 + recovery test; 317/26; cổng PASS.
-- **Sóng 162 (`plan/std-field-of`) — đang chạy**: P1 field_of gọi thẳng doc_truong + test chéo e.0.
+- **Sóng 162 (`VD-560`, `plan/std-list-group-perf`) — DONE**: list group O(n); 20k 1,25→0,08 s; 317/26; cổng PASS.
+- **Sóng 163 (`plan/std-map-insert-fastpath`) — đang chạy**: A1/A2/A3 fast path map.insert; A/B 2k/4k/8k.
 - **Sóng 159 (`plan/std-security-walk`) — đang chạy**: fs.walk P1 + async_net Result + forbid unsafe.
 - **Sóng 158 (`plan/std-map-insert`) — đang chạy**: map.insert; API-STD 317/26.
 - **Sóng 157 (`plan/std-hardening`) — đang chạy**: vá P1 reduce tyck + invert O(n); API giữ 316/26.
