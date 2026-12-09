@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hợp đồng ổn định & tương thích — ViScript `v0.1.1` (SemVer `0.x`)
+# Hợp đồng ổn định & tương thích — ViScript `v0.2.0` (SemVer `0.x`)
 
-> **Trạng thái**: bản phát hành hiện hành `v0.1.1` (2026-12-09, `VD-507`); bản công khai đầu tiên `v0.1.0` (2026-12-08, `VD-493`) giữ nguyên.
+> **Trạng thái**: bản phát hành hiện hành `v0.2.0` (2026-12-09, `VD-526`), kế tiếp `v0.1.1` (2026-12-09, `VD-507`); bản công khai đầu tiên `v0.1.0` (2026-12-08, `VD-493`) giữ nguyên.
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
-> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.1.1`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
+> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.2.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
-## 1. Bất biến phát hành `v0.1.1`
+## 1. Bất biến phát hành `v0.2.0`
 
 | Hạng mục | Giá trị |
 |---|---|
@@ -34,8 +34,9 @@
 - **Khoá**: `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`), bộ giải MVS, `manifest_hash` SHA-256; xác minh Ed25519 + Checksum DB (`sumdb.rs`) fail-closed (`VS0708`).
 - **Công cụ**: `vis pkg add|install|update|list|remove|gc|lock|tree|verify|migrate`, `visup` quản lý toolchain.
 - **Plugin**: WASI/WASM, ABI V2 tương thích V1, kiểm ABI bắt buộc.
+- **Thư viện thực dụng `v0.2.0`**: thêm `std.math` (26), `std.base64` (6), `std.env` (7), `std.io` (3 + `read_stdin`), `std.http` v2 (9), `std.rand` (8, Xoshiro256** seed tường minh), `std.url` (6), `std.csv` (2, RFC 4180), `std.regex` (7, `regex-lite`), `std.proc` (1), `time.parse_duration`/`format_duration`, `crypto.sha512`/`sha512_bytes`/`hmac_sha512`.
 
-### 3.1 CLI `v0.1.1`
+### 3.1 CLI `v0.2.0`
 
 - `vis run`/`vis test` mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` vẫn tương thích.
 - `vis run -e '<mã>'` chạy mã nguồn inline (không dùng cache bytecode).

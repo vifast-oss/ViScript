@@ -7260,3 +7260,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: unit vector SHA-512("abc") và HMAC-SHA512("key", "The quick brown fox…"); CLI parity
   interp≡VM `stdlib_it/crypto512.rs`; `stdid_tests` 258; `api_dong_bang` 3/3.
 - **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.
+
+### VD-526 — Sóng 129 (`plan/release-v020`): bump `0.1.1 → 0.2.0`, mốc thư viện thực dụng *(A0, 2026-12-09)*
+
+- **Bối cảnh**: sau Sóng 128, `API-STD` đã 258 hàm (math/base64/env/io/http/rand/url/csv/
+  regex/proc/time duration/SHA-512) và nợ cổng Sóng 127 đã sạch ⇒ đủ điều kiện đóng mốc
+  `v0.2.0` theo SemVer `0.x`.
+- **Phiên bản**: workspace `Cargo.toml` + `vis-host-wasm` + `Cargo.lock` (24 crate) + VS Code
+  `0.2.0`; `vis --version` = `vis 0.2.0`, `visup --version` = `visup 0.2.0`.
+- **Cache**: `PHIEN_BAN = 0.2.0+v020-2026-12-09`; ghim lại khoá cache
+  `42f748a5908ae8a16036916ed114acd5776b9de63cda0eabf22e29f2e61bd77c` và thêm `assert_ne`
+  với khoá `v0.1.1` (`e8937de8…`) ⇒ cache cũ tự vô hiệu, có chủ ý theo VD-129.
+- **Bất biến giữ nguyên**: `VBC1 VERSION = 2`, `API-STD = 258`, `API-CODES = 57`,
+  `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`, `size_of::<Value>() == 32`, 0 `unsafe`,
+  0 dependency ngoài mới (`regex-lite` đã duyệt ở `VD-521`).
+- **Tài liệu**: `CHANGELOG.md` mục `v0.2.0` (176 → 258 hàm, liệt kê 11 nhóm API mới);
+  `SPEC`/`COMPATIBILITY`/`README`/`VISUP`/`CHEAT-SHEET`/`ViScript-thiet-ke`/VS Code sang
+  `v0.2.0`.
+- **Chưa làm trong sóng này**: chưa tag/Release `v0.2.0`; asset đa nền (Linux/Windows/macOS,
+  VSIX, `visup`, `SHA256SUMS`) và `install.sh`/`install.ps1` sẽ ở Sóng 130 khi cổng 3 OS xanh.

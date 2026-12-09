@@ -38,18 +38,18 @@ Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--
 
 Tuỳ chọn: `-Version`, `-DistServer`, `-HomeDir`, `-Key`, `-FromDir`, `-Url`, `-Sha256`, `-DryRun`, `-NoModifyPath`, `-Help`.
 
-### Cài trực tuyến từ GitHub Release `v0.1.1` (curl / irm)
+### Cài trực tuyến từ GitHub Release `v0.2.0` (curl / irm)
 
 ```bash
-curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.1.1/install.sh | sh -s -- --version 0.1.1
-visup update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.1
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.sh | sh -s -- --version 0.2.0
+visup update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.2.0
 visup default stable
 ```
 
 ```powershell
-irm https://github.com/vifast-oss/ViScript/releases/download/v0.1.1/install.ps1 -OutFile install.ps1
-.\install.ps1 -Version 0.1.1
-visup.exe update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.1
+irm https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.ps1 -OutFile install.ps1
+.\install.ps1 -Version 0.2.0
+visup.exe update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.2.0
 visup.exe default stable
 ```
 

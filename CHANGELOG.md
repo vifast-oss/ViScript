@@ -3,6 +3,24 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.2.0 — 2026-12-09
+
+Mốc **thư viện thực dụng**: API thư viện chuẩn tăng `176 → 258` hàm trên 20 module, không thêm dependency ngoài nào (ADR `VD-521` chỉ duyệt `regex-lite 0.1.9`).
+
+- **`std.math` (26 hàm)**: lượng giác/log/mũ, `abs`/`abs_int` (kiểm tràn), `floor`/`ceil`/`round`/`trunc`, `min`/`max`/`clamp`, `hypot`, `is_nan`/`is_inf`, hằng `pi`/`e`.
+- **`std.base64` (6 hàm)**: chuẩn + URL-safe, `encode`/`decode` byte và `encode_str`/`decode_str`; 0 dependency.
+- **`std.env` (7 hàm)**: `get`/`has`/`vars`/`home_dir`/`temp_dir`/`os`/`arch`; thiếu host/WASI trả `VS0604`.
+- **`std.io`**: `eprint`/`eprintln`/`is_tty`, thêm `read_stdin` (tối đa 8 MiB, UTF-8 lossy).
+- **`std.http` v2 (9 hàm)**: `HttpResp` + `request`/`request_timeout`/`get_resp`/`get_resp_timeout`/`post`/`post_json`/`put`/`patch`/`delete`; chống CR/LF, body ≤ 8 MiB, không tự theo redirect.
+- **`std.rand` (8 hàm)**: Xoshiro256**, seed tường minh (`seeded`), `int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle`; **không** phải CSPRNG.
+- **`std.time`**: `sleep_ms` sync-only (âm/vượt 24 h hoặc frame async ⇒ `Err`), `parse_duration`/`format_duration` (`1h30m`, `1s500ms`, đơn vị `d/h/m/s/ms`, không âm, chống tràn).
+- **`std.url` (6 hàm)**: `encode`/`decode`, `parse_query`/`build_query`, `parse` (7 thành phần), `join` (RFC 3986).
+- **`std.csv` (2 hàm)**: `parse`/`encode` RFC 4180, ô nhiều dòng/ngoặc kép, trả `Result`.
+- **`std.regex` (7 hàm)**: `is_valid`/`is_match`/`find`/`find_all`/`replace_first`/`replace_all`/`split`; engine `regex-lite 0.1.9` (ADR `VD-521`), không backtracking nguy hiểm.
+- **`std.proc` (1 hàm)**: `run(cmd, args, stdin) -> Result[map[str, str], Error]` qua `Host::ngoai_day_du`; map `{stdout, stderr, code, ok}`; tôn trọng `--strict-caps`/`cap[Proc]`.
+- **`std.crypto`**: thêm `sha512`/`sha512_bytes`/`hmac_sha512` (dùng `sha2` sẵn có), hex thường, HMAC RFC 2104 block 128.
+- **Bất biến giữ nguyên**: 0 `unsafe`, `VBC1 VERSION = 2` (55 thẻ), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`, `size_of::<Value>() == 32`; workspace + `vis-host-wasm` + VS Code `0.2.0`.
+
 ## v0.1.1 — 2026-12-09
 
 - **CLI/DX**: `vis run`/`vis test` mặc định chạy **máy ảo bytecode** (+cache), nhanh hơn engine thông dịch **4–19×**; `--interp` giữ engine tham chiếu/debug, `--vm` vẫn được nhận để tương thích script cũ; `vis repl` giữ interp.
