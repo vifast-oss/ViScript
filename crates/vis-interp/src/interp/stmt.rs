@@ -291,8 +291,45 @@ impl<'a> Interp<'a> {
                         return Ok(Ctrl::Normal);
                     }
                 }
-                let cur = self.lvalue_get(target)?;
-                let rhs = self.eval(value)?;
+                // **Sóng 163 (VD-561)** — nếu RHS là **lời gọi trực tiếp** và đích là biến,
+                // báo cho `eval_call` biết ô đích để nó tách ô sau khi eval `k`/`v` (chỉ
+                // `map.insert/remove/merge` dùng). Lời gọi lồng thấy cờ `None` (đã `take`).
+                let dat_co = matches!(
+                    (op, target, value),
+                    (
+                        AssignOp::Set,
+                        HExpr::Var { sym: Some(_), .. },
+                        HExpr::Call { .. }
+                    )
+                );
+                if let (true, HExpr::Var { sym: Some(id), .. }) = (dat_co, target) {
+                    self.gan_tai_cho = Some(*id);
+                }
+                // **Sóng 163 (VD-561)** — đường nhanh không được giữ thêm handle `cur`: chỉ
+                // kiểm ô **tồn tại** (cùng trap như `lvalue_get`), nếu không `Rc::make_mut`
+                // vẫn thấy `strong_count ≥ 2` và chép map.
+                let cur = if dat_co {
+                    match target {
+                        HExpr::Var { sym: Some(id), .. } => {
+                            if !self.env.borrow().contains_key(id) {
+                                return Err(Abort::Trap(Trap::new(
+                                    RT,
+                                    "tên chưa có giá trị",
+                                    *span,
+                                )));
+                            }
+                            Value::Unit
+                        }
+                        _ => self.lvalue_get(target)?,
+                    }
+                } else {
+                    self.lvalue_get(target)?
+                };
+                let rhs = self.eval(value);
+                if dat_co {
+                    self.gan_tai_cho = None;
+                }
+                let rhs = rhs?;
                 // **VD-241 §3+ (A0, 2026-11-19)** — biên **gán lại `=`** nâng một lớp khi đích là
                 // biến `var` có annot Optional (`x = Some(7)` với `x: int??` ⇒ `x` bằng
                 // `Some(Some(7))`). Đích `let` không gán được (tyck chặn trước). `None` trần giữ

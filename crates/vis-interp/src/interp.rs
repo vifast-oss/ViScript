@@ -79,6 +79,9 @@ pub(crate) struct Interp<'a> {
     pub(crate) worker_budget: Option<crate::rt::fee::BudgetLease>,
     /// Giá trị của câu lệnh `Expr` **vừa chạy** (để `value` cấp tệp, không eval hai lần).
     last: Option<Value>,
+    /// **Sóng 163 (VD-561)** — ô đích của `m = <call>` đang được đánh giá: cho `eval_call`
+    /// tách ô **sau khi** eval đối số (khi RHS là `map.insert/remove/merge` sở hữu).
+    gan_tai_cho: Option<u32>,
     /// Độ sâu vòng lặp đang chạy (ST-13b mục 8: `break`/`continue` ngoài vòng ⇒ `VS0501`).
     loop_depth: u32,
     /// Độ sâu hàm đang chạy (ST-13b mục 8: `?` ngoài hàm ⇒ `VS0501`).
@@ -177,6 +180,7 @@ impl<'a> Interp<'a> {
             worker_cancel_deadline: None,
             worker_budget: None,
             last: None,
+            gan_tai_cho: None,
             loop_depth: 0,
             fn_depth: 0,
             depth: 0,

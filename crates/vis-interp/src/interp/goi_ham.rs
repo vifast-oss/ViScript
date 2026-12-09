@@ -16,6 +16,9 @@ impl<'a> Interp<'a> {
         named: &[(String, HExpr)],
         span: Span,
     ) -> R<Value> {
+        // **Sóng 163 (VD-561)** — tiêu thụ cờ "ô đích" ngay đầu lời gọi: lời gọi lồng trong
+        // `k`/`v` thấy `None`, nên chỉ lời gọi ngoài cùng của `m = <call>` được tách ô.
+        let gan = self.gan_tai_cho.take();
         // **VD-269**: `recv?.m(…)` — base `Option`, đoản mạch `None` (không đánh giá đối số).
         if let HExpr::Field {
             base,
@@ -64,6 +67,16 @@ impl<'a> Interp<'a> {
                 }
                 vs.push(vv);
             }
+            // **Sóng 163 (VD-561)** — sau khi eval đối số (chúng có thể đọc `m`), tách ô đích
+            // nếu receiver chính là biến đó và là map; `map.insert/remove/merge` sửa tại chỗ.
+            if let (Some(id), HExpr::Var { sym: Some(bid), .. }) = (gan, &**base) {
+                if *bid == id
+                    && matches!(recv, Value::Map(_))
+                    && matches!(name.as_str(), "insert" | "remove" | "merge")
+                {
+                    self.tach_o(id, &recv);
+                }
+            }
             let kq = crate::builtin::method(self, recv, name, vs, span)?;
             // ST-15b (mục 1, §7.1 ngữ nghĩa giá trị + CoW): `push` trên **`var`** phải **ghi lại**
             // biến (bản thân list đổi), không chỉ trả list mới. `push` trên `let`/biểu thức tạm
@@ -97,6 +110,22 @@ impl<'a> Interp<'a> {
         {
             if builtin_name(name).is_some() || name.starts_with("$json:") || name == "$dyn" {
                 let (pos, _nm) = self.eval_args(args, named)?;
+                // **Sóng 163 (VD-561)** — dạng `m = map.insert(m, k, v)`: tách ô đích sau khi
+                // eval đối số; chỉ ba hàm `map.*` cần sở hữu mới đụng tới.
+                if let Some(id) = gan {
+                    let dau_la_o = matches!(
+                        args.first(),
+                        Some(HExpr::Var { sym: Some(bid), .. }) if *bid == id
+                    );
+                    let so_huu = ["map.insert", "map.remove", "map.merge"]
+                        .iter()
+                        .any(|f| name.ends_with(f));
+                    if dau_la_o && so_huu {
+                        if let Some(Value::Map(_)) = pos.first() {
+                            self.tach_o(id, &pos[0]);
+                        }
+                    }
+                }
                 return crate::builtin::call(self, name, pos, span);
             }
         }
