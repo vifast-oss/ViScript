@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-532` — Sóng 134 đã xong `std.args` 2 hàm, API-STD 280/23; 8/8 cổng `ps`+`psvn`; Sóng 135 `std.log` đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R68-viscript.md`](reports/R68-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..532`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-533` — Sóng 135 đã xong `std.log` 5 hàm, API-STD 285/24; 8/8 cổng `ps`+`psvn`; Sóng 136 `json.pointer/merge_patch` đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R69-viscript.md`](reports/R69-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..533`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `5c0de563` — Sóng 134 đã ghép `--ff-only`; `835` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `329e8f30` — Sóng 135 đã ghép `--ff-only`; `837` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -28,6 +28,7 @@
 - **Sóng 132 (`VD-529`, `plan/std-json-helpers`) — DONE**: 8 helper `std.json`; API-STD 276/21; 8/8 cổng.
 - **Sóng 133 (`VD-530`, `plan/std-toml`) — DONE**: `std.toml` decode/encode; API-STD 278/22; 8/8 cổng; hotfix flake budget (`VD-531`).
 - **Sóng 134 (`VD-532`, `plan/std-args`) — DONE**: `std.args` parse/help; API-STD 280/23; 8/8 cổng.
+- **Sóng 135 (`VD-533`, `plan/std-log`) — DONE**: `std.log` 5 hàm; API-STD 285/24; 8/8 cổng.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
