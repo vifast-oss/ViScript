@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-514`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **503** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **504** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -517,3 +517,4 @@
 | VD-512 | Mở Sóng 116 (`plan/perf-v7`) & điều chỉnh lộ trình thực dụng `v0.1.1 → v0.5.0` | đã chốt | 6966 |
 | VD-513 | Nghiệm thu Sóng 116 (`plan/perf-v7`): string builder, `set_ops`, `json` | đã chốt | 6987 |
 | VD-514 | Sóng 117 (`plan/std-math`): `std.math` + `std.base64`, API-STD 208 | đã chốt | 7018 |
+| VD-515 | Sóng 118 (`plan/std-sys-a`): `std.env` + `std.io` qua `EnvHost`/`IoHost`, API-STD 218 | đã chốt | 7039 |

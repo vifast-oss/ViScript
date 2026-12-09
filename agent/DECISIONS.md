@@ -7035,3 +7035,35 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   --workspace` PASS; `vis-diff 100k lech=0`; `vis-targets --wasm` PASS; `psvn` gate PASS.
 - **Bất biến**: VBC1=2, Value 32B, 0 unsafe, 0 dep mới, src ≤1.000 dòng; tag/Release
   `v0.1.0`/`v0.1.1` giữ nguyên. Sóng 118 dự kiến `std-sys-a` (env/io) sau khi thiết kế host trait.
+
+### VD-515 — Sóng 118 (`plan/std-sys-a`): `std.env` + `std.io` qua `EnvHost`/`IoHost`, API-STD 218 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: sau Sóng 117 (thư viện thuần), Chặng 1 cần API chạm OS. Cặp subagent Beam/Iceman
+  (`VD-511`) đọc mã thật: Beam đề xuất 2 trait + 10 hàm; Iceman chỉ ra 3 rủi ro — (1) `Host` là
+  trait object `&mut dyn`, worker không mang host nên `std.env/io` trong worker phải `VS0604`;
+  (2) `std.io.eprint` có thể phá tính tất định nếu ghi vào buffer `stdout`; (3) non-UTF8 env
+  không có kiểu `OsStr` trong ngôn ngữ. Quyết định: giữ **cả env + io** nhưng chốt rõ: `eprint*`
+  ghi **stderr thật**, không đụng buffer; worker/không host ⇒ `VS0604`; `get`/`home_dir` trả
+  `str?` (non-UTF8 ⇒ `None`, `has` phân biệt "có biến"), `vars` bỏ mục non-UTF8 và sắp theo tên.
+- **Trait**: `crates/vis-core/src/host/{env,io}.rs` — `EnvHost` (get/has/vars/os/arch/home_dir/
+  temp_dir) và `IoHost` (eprint/eprintln/is_tty), đều `&mut self`, không `Send/Sync` (cùng mẫu
+  `FsHost`/`NetHost`/`DbHost`). `Host` thêm accessor mặc định `env()/io() -> None`.
+- **Native**: `vis-host-native::{env,io}` — `EnvHostNative` dùng `var_os`/`vars_os` (không panic
+  non-UTF8), `home_dir` = `HOME`/`USERPROFILE`, `temp_dir` = `Result`; `IoHostNative` ghi
+  `stderr` bằng `write_all`, `is_tty` = `stdout().is_terminal()`.
+- **API**: 208 → **218** (`agent/API-STD.txt`, `stdid_tests`, `stdlib_ty`, `api_dong_bang`):
+  `env.get/has/vars/os/arch/home_dir/temp_dir` (`Ty::OptStr`/`Bool`/`Map(Str,Str)`/`Str`/
+  `ResultStrErr`), `io.eprint/eprintln/is_tty` (`ResultUnitStr`/`Bool`); `MODULES` 15,
+  `MODULES_HOAN` rỗng; `dispatch/{env,io}.rs`.
+- **Wiring**: `run_with_hosts_caps_sys` (interp), `run_async_with_hosts_caps[_backend]_sys`,
+  `run_with_full_hosts_caps_sys` (VM), `run_async_with_full_hosts_caps[_backend]_sys`; CLI native
+  truyền `EnvHostNative`/`IoHostNative` cho cả interp lẫn VM, sync + async. Hàm cũ giữ nguyên
+  chữ ký và delegate `None, None` ⇒ test/host cũ không phải sửa. Worker `>1` chưa mang host ⇒
+  `std.env/io` trả `VS0604` (ghi rõ, cùng giới hạn fs/net ở worker).
+- **Test**: unit `st420a_tests` (host đầy đủ: `vars` sắp tên, biến rỗng, `temp_dir` lỗi ⇒
+  `Err(Error)`, `eprintln` thêm `\n`; thiếu host ⇒ `VS0604`; host lỗi ⇒ `Err` không trap);
+  CLI parity interp≡VM `stdlib_it/env_io.rs` (env get/has/vars/os/arch/home/temp + stderr +
+  `is_tty=false` khi pipe); cập nhật `std_fs_bao_st27` (CLI + stdlib_it) vì `std.io` không còn
+  hoãn. WASI không cài host ⇒ `VS0604` (test unit đường `None`).
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `VBC1 VERSION = 2`, `Value` 32 B, `API-CODES = 57`,
+  R8 không thêm tệp test cấp 1. Cổng Sóng 118: xem `R52`.
