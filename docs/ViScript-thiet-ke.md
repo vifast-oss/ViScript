@@ -1640,7 +1640,7 @@ fn tính_tổng(danh_sách: list[int]) -> int:
 
 Mục này tóm tắt trạng thái thực tế của bản phát hành hiện hành **`ViScript v0.2.0`** (`v0.1.0` là bản phát hành công khai đầu tiên). Chi tiết chuẩn tắc nằm tại [`docs/SPEC.md`](SPEC.md) và [`docs/COMPATIBILITY.md`](COMPATIBILITY.md); khi phần thiết kế phía trên khác với mục này hoặc `SPEC.md`, `SPEC.md` và mã nguồn thực tế là nguồn đúng.
 
-> **Mốc `v0.2.0` (2026-12-09)**: phiên bản workspace thống nhất là **`0.2.0`** (`version.workspace = true`); `vis --version` in `vis 0.2.0`, `visup --version` in `visup 0.2.0`. Toàn bộ **24 crate** workspace chính nằm gọn trong `crates/` theo **Kiến trúc 5 Tầng DAG** (`./bin/vis-dag-check`), kèm workspace độc lập `vis-host-wasm` (`0.2.0`); **0 `unsafe`**, `size_of::<Value>() == 32`, `API-STD = 280`, `API-CODES = 57`, `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`.
+> **Mốc `v0.2.0` (2026-12-09)**: phiên bản workspace thống nhất là **`0.2.0`** (`version.workspace = true`); `vis --version` in `vis 0.2.0`, `visup --version` in `visup 0.2.0`. Toàn bộ **24 crate** workspace chính nằm gọn trong `crates/` theo **Kiến trúc 5 Tầng DAG** (`./bin/vis-dag-check`), kèm workspace độc lập `vis-host-wasm` (`0.2.0`); **0 `unsafe`**, `size_of::<Value>() == 32`, `API-STD = 285`, `API-CODES = 57`, `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 3`.
 >
 > **Từ `v0.1.1`**: `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` là engine tham chiếu/debug; `--vm` vẫn tương thích. CLI có thêm `vis run -e '<mã>'`, tự định tuyến `vis <tệp.vis|.vish> [-- args…]`, và bỏ qua shebang `#!...` ở dòng 1.
 

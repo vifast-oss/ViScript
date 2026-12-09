@@ -7425,3 +7425,30 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `api_dong_bang` 3/3; `agent/API-STD.txt` regen 280/23.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1.
+
+### VD-533 — Sóng 135 (`plan/std-log`): `std.log` 5 hàm, API-STD 285/24 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: Chặng 3 (CLI & dịch vụ nhẹ). `print` chỉ stdout; thiếu log có mức/định dạng cho
+  chương trình thật. Chọn 5 hàm **không trạng thái toàn cục**, đọc env mỗi lần gọi.
+- **API (5 hàm, API-STD 280 → 285, module 23 → 24)**:
+  - `log.debug/info/warn/error(msg: str) -> Result[(), Error]`
+  - `log.with_fields(level: str, msg: str, fields: map[str, str]) -> Result[(), Error]`
+  - Ghi **stderr** qua `IoHost::eprintln` (như `std.io.eprintln`), **không timestamp** để
+    interp ≡ VM và lặp lại byte-for-byte; caller tự thêm thời gian nếu cần.
+- **Lọc**: `VIS_LOG_LEVEL` ∈ `debug|info|warn|error|off` (không phân biệt hoa thường, trim);
+  vắng/rỗng ⇒ `info`; giá trị lạ ⇒ `Err(Error)`. `with_fields` nhận `off` ⇒ `Err` (chỉ dùng
+  làm ngưỡng). Mức `debug < info < warn < error`.
+- **Định dạng**: `VIS_LOG_FORMAT` ∈ `text` (mặc định) | `json`; giá trị lạ ⇒ `Err`.
+  Text: `[level] msg` + ` key=value` theo khoá **sắp tăng dần**; value chỉ để trần khi an toàn
+  (không rỗng/khoảng trắng/`"`/`\`/control), ngược lại bọc `"..."`. JSON một dòng
+  `{"level":"info","msg":"…","fields":{…}}`, `fields` luôn có mặt, escape dùng **một nguồn**
+  `vis_core::json::esc` (`json/esc.rs`), giữ Unicode thô.
+- **Thiếu host**: thiếu `EnvHost` hoặc `IoHost` ⇒ `VS0604` (`khong_host`), **không** fallback
+  im lặng; `--strict-caps` giữ nguyên hành vi như `std.io.eprint` (không thêm cap mới).
+- **Vị trí**: `crates/vis-core/src/log.rs` (lọc/định dạng thuần, 3 unit) +
+  `crates/vis-runtime/src/stdlib/dispatch/log.rs` (env/IO, kiểm `map[str,str]` runtime).
+- **Test**: 3 unit + CLI parity interp ≡ VM 3 kịch bản (text mặc định, `VIS_LOG_LEVEL=error`,
+  JSON) trong `stdlib_it/log.rs`; `stdid_tests` 285; `stdlib_ty` 285; `api_dong_bang` 3/3;
+  `agent/API-STD.txt` regen 285/24.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1.
