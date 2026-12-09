@@ -7842,3 +7842,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `int`, trap trả `int`); `stdid_tests` 316; `stdlib_ty` 316; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-555 — Sóng 157 (`plan/std-hardening`): vá P1 `list.reduce` tyck + `map.invert` O(n) *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit độc lập (subq + Iceman + perf/parity) phát hiện 2 P1 trên API đã merge:
+  - `list.reduce`: `Ty::Fn2` bị bỏ qua trong `kiem_std` ⇒ lambda chú thích sai kiểu vẫn qua
+    `check`; ví dụ `let r: int = list.reduce(["a"], 0, (acc: int, x: int) -> int => x)` trả `str`.
+  - `map.invert`: `out.iter_mut().find(eq)` quét tuyến tính ⇒ O(n²); đo 20k ~1,16 s (interp).
+- **Sửa (không đổi API, 316/26)**:
+  1. `tyck/expr/builtin.rs`: sau khi bảng biến `T/K/V` đã ràng buộc, kiểm lambda `Fn2`/`Fn2Bool`:
+     đủ 2 tham số (sai ⇒ `VS0401`), tham số chú thích lệch `T`/`K`/`V` ⇒ `VS0412`, kiểu trả
+     `Fn2` lệch `init` / `Fn2Bool` khác `bool` ⇒ `VS0412`; lambda chưa chú thích (`{error}`)
+     vẫn do tầng chạy kiểm.
+  2. `dispatch/list.rs`: `list.reduce` kiểm `discriminant` của kết quả `f` với `acc`; lệch ⇒
+     trap `VS0501` nêu `init`/giá trị nhận. Đóng lỗ hổng “đổi kiểu acc”: **cùng kiểu** mới hợp lệ.
+  3. `dispatch/map.rs`: `map.invert` dựng `VisMap::with_capacity` + `insert` (giữ Q1/Q2: vị trí
+     đầu, khoá cuối thắng); `map.filter` dùng `Vec::with_capacity`.
+- **Đo**: `map.invert` 20k cặp: ~1,16 s → **0,042 s** (interp; VM tương đương), ~96%;
+  test NaN / `1` vs `1.0` / ≥8 entry giữ đúng.
+- **Test**: `list_reduce` +2 (annot mismatch `VS0412`, runtime trap `VS0501`), `map_invert` +1
+  (NaN/1 vs 1.0/9 entry), `map_filter` +2 (đếm 3 lần gọi, arity `VS0401`/param `VS0412`).
+- **Docs**: `SPEC` 24→26 module + semantics reduce/filter; `CHEAT-SHEET`; `README` std.map.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, API-STD giữ 316/26.

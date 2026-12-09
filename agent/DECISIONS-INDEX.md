@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-514`, 2026-12-09). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-555`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **543** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **544** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -557,3 +557,4 @@
 | VD-552 | Sóng 154 (`plan/std-list-reduce`): `list.reduce`, API-STD 315/26 | đã chốt | 7798 |
 | VD-553 | Sóng 155 (`plan/vi-du-tong-hop`): ví dụ tổng hợp reduce/sort_desc/map.invert | đã chốt | 7817 |
 | VD-554 | Sóng 156 (`plan/std-map-filter`): `map.filter`, API-STD 316/26 | đã chốt | 7829 |
+| VD-555 | Sóng 157 (`plan/std-hardening`): vá P1 `list.reduce` tyck + `map.invert` O(n) | đã chốt | 7846 |
