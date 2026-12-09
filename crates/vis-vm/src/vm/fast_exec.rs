@@ -357,6 +357,26 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 commit(vm, 4, w);
                 pc += 4;
             }
+            FastOp::StrAppendConstLocal { dst, ci, w } => {
+                if (dst as usize) >= ll || has_writeback || !preflight(vm, 4, w) {
+                    break;
+                }
+                let Some(Some(Ok(Value::Str(text)))) = vm.decoded_consts.get(ci as usize) else {
+                    break;
+                };
+                let ok = match &mut th.locals[lb + dst as usize] {
+                    Value::Str(s) => {
+                        s.push_str(text);
+                        true
+                    }
+                    _ => false,
+                };
+                if !ok {
+                    break;
+                }
+                commit(vm, 4, w);
+                pc += 4;
+            }
             FastOp::AddLocalLocalAssign { dst, a, b, w } => {
                 if (a as usize) >= ll
                     || (b as usize) >= ll

@@ -8,7 +8,7 @@
 | `doc-examples/` | khối ví dụ sinh từ `docs/ViScript-thiet-ke.md` (kiểm bằng `vis-dev doc-examples`); tên fixture là **slug ổn định** `doc-<tài-liệu>-<tiêu-đề>-<số-thứ-tự>.<ext>` (#151/ST-289), không theo số dòng |
 | `report/` | `check_report.py` + `gen_report_json.py` + `gen_decisions_index.py` + fixture cho báo cáo đợt (`agent/reports/R##-viscript.json`) |
 | `wasm/` | `st300-sem-native-baseline.sh` — tái lập baseline interp↔VM native cho `test/sem` |
-| `bench/` | 5 bài đo nội bộ ViScript (`vis-bench`) và 10 bài so sánh đa ngôn ngữ (`bench/compare/`, dùng với `bin/vis-bench-compare`) |
+| `bench/` | 5 bài đo nội bộ ViScript (`vis-bench`) và 11 bài so sánh đa ngôn ngữ (`bench/compare/`, dùng với `bin/vis-bench-compare`) |
 | `fixtures/` | `run_fixtures.sh` — ca âm cho luật cấu trúc R1–R10 |
 | `gate/` | danh sách từ khoá/cú pháp cấm `cu-cam.txt` (luật R6) và cấu hình cổng |
 | `release/` | `run.sh` — canh artifact phát hành chỉ có `vis` (không `test-child`) |

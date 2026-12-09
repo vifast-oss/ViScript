@@ -45,6 +45,14 @@ fn const_bool(decoded: &[Option<Result<Value, String>>], idx: u32) -> Option<boo
     }
 }
 
+/// **Sóng 116 (VD-512)**: literal `str` đã giải mã — dùng cho `s = s + "..."` tại chỗ.
+fn const_text<'a>(decoded: &'a [Option<Result<Value, String>>], idx: u32) -> Option<&'a str> {
+    match decoded.get(idx as usize)? {
+        Some(Ok(Value::Str(s))) => Some(s),
+        _ => None,
+    }
+}
+
 fn const_str(m: &Module, idx: u32) -> Option<&str> {
     let c = m.consts.get(idx as usize)?;
     Some(if c.kind == 5 {
@@ -671,6 +679,16 @@ pub(crate) fn compile_fast_code(
                                 dst,
                                 src,
                                 c,
+                                w: sum_w(bw, pc, 4),
+                            };
+                            continue;
+                        }
+                        // **Sóng 116**: `s = s + "text"` — nối tại chỗ, không clone `String`.
+                        // Chỉ nhận khi đích trùng nguồn để không phải di chuyển/alias.
+                        if is_store_local(store) == Some(src) && const_text(decoded, ci).is_some() {
+                            ops[pc] = FastOp::StrAppendConstLocal {
+                                dst: src,
+                                ci,
                                 w: sum_w(bw, pc, 4),
                             };
                             continue;

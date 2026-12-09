@@ -1068,6 +1068,59 @@ fn fast_set_list_stride_p_khong_duong_fallback() {
 }
 
 #[test]
+fn fast_str_append_const_local_matcher_va_exec() {
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::Const(0),
+        Instr::Bin(vis_hir::BinOp::Add),
+        Instr::Assign(0),
+        Instr::LoadLocal(0),
+        Instr::Return,
+    ];
+    let consts = vec![vis_bytecode::Const {
+        kind: 5,
+        text: "\"a\"".into(),
+    }];
+    let mut vm = vm_with_funcs(vec![f("main", 1, code)], consts);
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::StrAppendConstLocal { dst: 0, .. }
+        ),
+        "matcher phải nhận StrAppendConstLocal"
+    );
+    let mut th = Th::new(vm.m, 0, vec![Value::Str("a".into())], CapturedEnv::Empty);
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    match out {
+        super::fast_exec::FastLoopExit::ReturnRoot(Value::Str(s)) => assert_eq!(s, "aa"),
+        _ => panic!("phải trả chuỗi đã nối"),
+    }
+}
+
+#[test]
+fn fast_str_append_const_local_sai_kieu_fallback() {
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::Const(0),
+        Instr::Bin(vis_hir::BinOp::Add),
+        Instr::Assign(0),
+        Instr::LoadLocal(0),
+        Instr::Return,
+    ];
+    let consts = vec![vis_bytecode::Const {
+        kind: 5,
+        text: "\"a\"".into(),
+    }];
+    let mut vm = vm_with_funcs(vec![f("main", 1, code)], consts);
+    let mut th = Th::new(vm.m, 0, vec![Value::Int(1)], CapturedEnv::Empty);
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(
+        matches!(out, super::fast_exec::FastLoopExit::Fallback),
+        "local không phải str phải fallback, không tự nối"
+    );
+}
+
+#[test]
 fn tiny_lambda_call_1_khop_va_tran_so() {
     // Có **prologue capture** (2 cặp) như codegen thật của `<closure>` — phải bỏ đúng cụm này.
     let lam_code = vec![

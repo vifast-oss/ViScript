@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.str
+
+fn main():
+    let n = 50000
+    var s = ""
+    var i = 0
+    while i < n:
+        s = s + "a"
+        i = i + 1
+    print("str_concat")
+    print(n)
+    print(str.char_count(s))

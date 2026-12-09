@@ -139,7 +139,14 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
     }
     match (op, l, r) {
         // **R6b (VD-178)**: `str + str` **nối** chuỗi.
-        (Add, Value::Str(a), Value::Str(b)) => Ok(Value::Str(format!("{a}{b}"))),
+        // **Sóng 116 (VD-512)**: `bin` nhận `a` theo giá trị và `Value::Str(String)` sở hữu sâu
+        // (không `Rc`), nên tái dùng buffer trái thay vì `format!` (2 alloc + copy `a` mỗi lần).
+        // `push_str` grow theo cấp số nhân ⇒ `s = s + x` trong vòng lặp là amortized O(n),
+        // không còn O(n²); semantics không đổi vì `b` và mọi bản sao của `a` đều độc lập.
+        (Add, Value::Str(mut a), Value::Str(b)) => {
+            a.push_str(&b);
+            Ok(Value::Str(a))
+        }
         // int
         (Add, Value::Int(a), Value::Int(b)) => {
             Ok(Value::Int(a.checked_add(b).ok_or_else(|| overflow(span))?))
@@ -283,5 +290,57 @@ pub fn un(op: vis_hir::hir::UnOp, v: Value, span: Span) -> vis_core::trap::R<Val
             )),
         },
         vis_hir::hir::UnOp::Not => Ok(Value::Bool(!v.truthy(span)?)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vis_hir::hir::BinOp;
+
+    fn cong(a: Value, b: Value) -> Value {
+        bin(BinOp::Add, a, b, Span::new(0, 0)).expect("nối chuỗi không trap")
+    }
+
+    #[test]
+    fn cong_chuoi_giu_ban_sao_doc_lap() {
+        let goc = Value::Str("xin chào ".into());
+        let ban_sao = goc.clone();
+        let kq = cong(goc, Value::Str("thế giới".into()));
+        match kq {
+            Value::Str(s) => assert_eq!(s, "xin chào thế giới"),
+            _ => panic!("kết quả phải là str"),
+        }
+        match ban_sao {
+            Value::Str(s) => assert_eq!(s, "xin chào ", "bản sao không được đổi"),
+            _ => panic!("bản sao phải là str"),
+        }
+    }
+
+    #[test]
+    fn cong_chuoi_tu_noi_voi_chinh_no() {
+        let s = Value::Str("ab".into());
+        let kq = cong(s.clone(), s);
+        match kq {
+            Value::Str(x) => assert_eq!(x, "abab"),
+            _ => panic!("kết quả phải là str"),
+        }
+    }
+
+    #[test]
+    fn cong_chuoi_rong_va_unicode() {
+        for (a, b, mong) in [
+            ("", "", ""),
+            ("", "đ", "đ"),
+            ("đ", "", "đ"),
+            ("ăâ", "êô", "ăâêô"),
+            ("😀", "🇻🇳", "😀🇻🇳"),
+        ] {
+            let kq = cong(Value::Str(a.into()), Value::Str(b.into()));
+            match kq {
+                Value::Str(s) => assert_eq!(s, mong),
+                _ => panic!("kết quả phải là str"),
+            }
+        }
     }
 }

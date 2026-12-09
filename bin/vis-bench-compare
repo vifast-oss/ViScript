@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # ST-417b (VD-497) — `bin/vis-bench-compare`: so sánh ViScript (interp/VM/VM-cached)
-# với Python 3 và Rust trên 10 bài trong `test/bench/compare/`.
+# với Python 3 và Rust trên 11 bài trong `test/bench/compare/`.
 #
-#   ./bin/vis-bench-compare                          # 10 bài × 5 engine, bảng người đọc
+#   ./bin/vis-bench-compare                          # 11 bài × 5 engine, bảng người đọc
 #   ./bin/vis-bench-compare --json --runs 5          # JSON ổn định khoá (schema_version=1)
 #   ./bin/vis-bench-compare --markdown               # bảng Markdown + tỉ số
-#   ./bin/vis-bench-compare --self-test              # kiểm parity stdout 10/10 (--runs 1 --warmup 0)
+#   ./bin/vis-bench-compare --self-test              # kiểm parity stdout 11/11 (--runs 1 --warmup 0)
 #
 # Mỗi mẫu lấy **hai** số:
 #   - `runtime_ms`: thời gian do chương trình in `# time: <N> us|ms` ra stderr (thân tính toán);
@@ -609,10 +609,10 @@ def run_self_test() -> int:
         eprint(f"self-test FAIL: --bad-flag phải exit 2, nhận {cp.returncode}")
         return 1
 
-    # 2) parity stdout 10/10 ở --runs 1 --warmup 0
+    # 2) parity stdout 11/11 ở --runs 1 --warmup 0
     cases = discover_cases()
-    if len(cases) != 10:
-        eprint(f"self-test FAIL: cần đúng 10 bài đo, thấy {len(cases)}")
+    if len(cases) != 11:
+        eprint(f"self-test FAIL: cần đúng 11 bài đo, thấy {len(cases)}")
         return 1
     args = argparse.Namespace(
         bin=os.environ.get("VIS_BENCH_BIN"),

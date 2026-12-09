@@ -81,6 +81,13 @@ pub(crate) enum FastOp {
         c: i64,
         w: u32,
     },
+    /// **Sóng 116 (VD-512)** — `LoadLocal(s); ConstStr(text); Bin(Add); Assign|StoreLocal(s)`
+    /// (4 lệnh): nối **tại chỗ** buffer của local, tránh clone `String` mỗi vòng.
+    StrAppendConstLocal {
+        dst: u16,
+        ci: u32,
+        w: u32,
+    },
     /// `LoadLocal(a); LoadLocal(b); Bin(Add); Assign|StoreLocal(dst)` (4 lệnh).
     AddLocalLocalAssign {
         dst: u16,
