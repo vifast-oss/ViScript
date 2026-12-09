@@ -304,7 +304,21 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let xs = danh_sach(name, &args[0], 0, span)?;
             let mut acc = args[1].clone();
             for x in xs {
-                acc = host.call(&args[2], vec![acc, x.clone()], span)?;
+                // **Sóng 157 (VD-555)** — accumulator phải giữ **một** kiểu; lambda chưa chú
+                // thích được kiểm ở đây (tyck chỉ kiểm phần đã chú thích).
+                let kieu_acc = std::mem::discriminant(&acc);
+                let moi = host.call(&args[2], vec![acc, x.clone()], span)?;
+                if std::mem::discriminant(&moi) != kieu_acc {
+                    return Err(loi(
+                        format!(
+                            "`{name}`: hàm gộp phải trả cùng kiểu với `init` (`{}`), được `{}`",
+                            ten_kieu(&args[1]),
+                            ten_kieu(&moi)
+                        ),
+                        span,
+                    ));
+                }
+                acc = moi;
             }
             Ok(acc)
         }

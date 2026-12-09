@@ -48,6 +48,9 @@ impl<'a> Checker<'a> {
             .map(|i| vis_hir::stdlib::ten_bien(i as u8).to_string())
             .collect();
         let mut bang: Vec<(String, Type)> = Vec::new();
+        // **Sóng 157 (VD-555)** — hàm lambda: kiểm tham số/kiểu trả **sau** khi `bang` đã có
+        // `T`/`K`/`V` từ các đối số trước; lambda chưa chú thích vẫn là `{error}` (tầng chạy kiểm).
+        let mut ham: Vec<(usize, Type)> = Vec::new();
         for (i, (that, mong)) in tys.iter().zip(sig.params.iter()).enumerate() {
             // Ngoại lệ **có ghi**: khoá `sort_by` (lambda chưa chú thích) — tầng chạy kiểm (ST-56).
             if matches!(
@@ -58,6 +61,7 @@ impl<'a> Checker<'a> {
                     | vis_hir::stdlib::Ty::Fn2
                     | vis_hir::stdlib::Ty::Fn2Bool
             ) {
+                ham.push((i, that.clone()));
                 continue;
             }
             self.hop_nhat(
@@ -68,6 +72,60 @@ impl<'a> Checker<'a> {
                 &format!("std.{ngan} (đối số {})", i + 1),
                 span,
             );
+        }
+        // **Sóng 157 (VD-555)** — ràng buộc tham số/kiểu trả lambda theo `Ty::Fn2`/`Fn2Bool`.
+        // Chỉ kiểm phần **đã chú thích**; `{error}` (lambda chưa chú thích) do tầng chạy kiểm.
+        for (i, that) in ham {
+            let (mong_ts, mong_ret): (Vec<vis_hir::stdlib::Ty>, vis_hir::stdlib::Ty) =
+                match sig.params[i] {
+                    vis_hir::stdlib::Ty::Fn2 => (
+                        vec![vis_hir::stdlib::Ty::Var(1), vis_hir::stdlib::Ty::Var(0)],
+                        vis_hir::stdlib::Ty::Var(1),
+                    ),
+                    vis_hir::stdlib::Ty::Fn2Bool => (
+                        vec![vis_hir::stdlib::Ty::Var(0), vis_hir::stdlib::Ty::Var(1)],
+                        vis_hir::stdlib::Ty::Bool,
+                    ),
+                    _ => continue,
+                };
+            let Type::Fn(params, ret) = &that else {
+                continue;
+            };
+            if params.len() != mong_ts.len() {
+                self.diag(
+                    ARG_COUNT,
+                    format!(
+                        "`std.{ngan}`: hàm lambda cần {} tham số, được {}",
+                        mong_ts.len(),
+                        params.len()
+                    ),
+                    args[i].span(),
+                );
+                continue;
+            }
+            for (j, (mong, that_p)) in mong_ts.iter().zip(params.iter()).enumerate() {
+                if that_p.is_error() {
+                    continue;
+                }
+                self.hop_nhat(
+                    &mong.sang_type(),
+                    that_p,
+                    &gens,
+                    &mut bang,
+                    &format!("`std.{ngan}` (lambda tham số {})", j + 1),
+                    args[i].span(),
+                );
+            }
+            if !ret.is_error() {
+                self.hop_nhat(
+                    &mong_ret.sang_type(),
+                    ret,
+                    &gens,
+                    &mut bang,
+                    &format!("`std.{ngan}` (lambda kiểu trả)"),
+                    args[i].span(),
+                );
+            }
         }
         Some(thay_gen(&sig.ret.sang_type(), &bang))
     }

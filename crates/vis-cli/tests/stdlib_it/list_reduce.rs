@@ -50,6 +50,35 @@ fn main():
 "#;
     let (c, o, e) = hai_duong(src);
     assert_eq!(c, 0, "phải xanh, stderr: {e}");
-    // `f(acc, x)` trái → phải; rỗng ⇒ init (không gọi `f`); kiểu `acc` được phép đổi qua `str`.
+    // `f(acc, x)` trái → phải; rỗng ⇒ init (không gọi `f`); `init` và kết quả **cùng kiểu**.
     assert_eq!(o, "10\nabc\n42\n6\n0123\n");
+}
+
+#[test]
+fn reduce_annot_sai_kieu_bi_tu_choi() {
+    // **Sóng 157 (VD-555)**: `x: int` mâu thuẫn `list[str]` — trước đây lọt `check` rồi trả `str`.
+    let src = r#"use std.list
+fn main():
+    let r: int = list.reduce(["a"], 0, (acc: int, x: int) -> int => x)
+    print(r)
+"#;
+    let (c, _o, e) = hai_duong(src);
+    assert_eq!(c, 2, "phải bị từ chối tĩnh; stderr: {e}");
+    assert!(e.contains("VS0412"), "stderr: {e}");
+    assert!(e.contains("lambda tham số 2"), "stderr: {e}");
+}
+
+#[test]
+fn reduce_doi_kieu_khong_chu_thich_bi_trap() {
+    // Lambda chưa chú thích: tyck không biết kiểu `x` ⇒ tầng chạy phải trap, không trả `str` lặng lẽ.
+    let src = r#"use std.list
+fn main():
+    print(list.reduce(["a"], 0, (acc, x) => x))
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 101, "phải trap runtime; stdout: {o}");
+    assert!(
+        e.contains("cùng kiểu với `init` (`int`), được `str`"),
+        "stderr: {e}"
+    );
 }

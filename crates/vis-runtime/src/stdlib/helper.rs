@@ -171,6 +171,34 @@ pub(crate) mod chung {
         Abort::Trap(Trap::new(&RUNTIME_CODES[0], msg, span))
     }
 
+    /// **Sóng 157 (VD-555)** — tên kiểu thô của giá trị cho chẩn đoán `list.reduce`.
+    /// Chỉ dùng thông điệp lỗi; không phải hệ kiểu đầy đủ (container không đi sâu phần tử).
+    pub(crate) fn ten_kieu(v: &Value) -> &'static str {
+        match v {
+            Value::Unit => "()",
+            Value::Int(_) => "int",
+            Value::Float(_) => "float",
+            Value::Size(_) => "size",
+            Value::Duration(_) => "duration",
+            Value::Percent(_) => "percent",
+            Value::Str(_) => "str",
+            Value::Bool(_) => "bool",
+            Value::Bytes(_) => "bytes",
+            Value::Char(_) => "char",
+            Value::Path(_) => "path",
+            Value::List(_) => "list",
+            Value::Set(_) => "set",
+            Value::Map(_) => "map",
+            Value::Record(_) => "record",
+            Value::Enum(_) => "enum",
+            Value::Range(..) => "range",
+            Value::Builtin(_) | Value::Fn(_) | Value::Vm(_) => "fn",
+            Value::Task(_) => "task",
+            Value::Chan(_) => "channel",
+            _ => "giá trị",
+        }
+    }
+
     /// **ST-420a (VD-503)** — kiểm số đối số + kiểu theo bảng chữ ký, tra **O(1)** qua
     /// `FUNCS[id.index()]` (macro `registry` dựng `FUNCS` đúng thứ tự `StdId::index()`), thay
     /// cho phép quét tuyến tính 177 hàm mỗi lời gọi `std.*`.
