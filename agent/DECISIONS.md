@@ -6804,3 +6804,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   - `map_lookup` (`vis-vm` `runtime_ms`): giảm **≥ 1,8×** (< 36 ms từ 65 ms);
   - 0 bài hồi quy chậm hơn > 10%; **`vis-vm` thắng Python 3.14 ở `wall_ms` trên ≥ 5/10 bài**.
 - **Ràng buộc cứng**: KHÔNG đụng tag `v0.1.0` / GitHub Release `v0.1.0`, KHÔNG đổi `VBC1 VERSION = 2`, KHÔNG sửa `agent/QUEUE|DECISIONS|DECISIONS-INDEX|ACTIVE|ROADMAP|STATE|reports/`, giữ 0 `unsafe`, 0 dep mới, `R8 = 37/40`, `BLOCK_COUNT = 31`, 0 tệp `src/` > 1.000 dòng.
+
+### VD-500 — Nghiệm thu **Sóng 109 (`ST-418a..d` @ `a66aea12..9e98ea9c`, 8/8 cổng PASS gồm `psvn` Windows)** & Ghi nhận phần chuyển tiếp sang Sóng 110 *(A0, 2026-12-08)*
+
+- **Xác minh độc lập & bằng chứng 8/8 cổng PASS**:
+  - Local 1–7 (`ps` Linux): `gate --fast`, `clippy -D warnings`, `vis-dag-check` (`24 crate / 5 tầng`), `vis-vscode-check` (`v0.1.0`), `rules` (`0 unsafe`, `R8 = 37/40`, max `src/` 970 dòng), WASI `400×2`, `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`), `fuzz_mutate`, `worker_leak_it` 50k, `vis-bench-compare --self-test` 10 case, `readme-examples` 10/10, `report-check` 44/770; A0 chạy độc lập `vis-core value::set` 4/4, `gc_tests`, `lang_it::set_v20` 13/13 PASS.
+  - Cổng 8 (`psvn` Windows): `vis-remote-exit=0` (`/home/ps/vislogs/vis-remote-20261209T015849Z-2333814.log`, `GATE_RC=0`, `DIRTY=0`, `C:` 61G trống).
+- **Thành tựu thực chứng**: `VisSet` (`ST-418a`) hạ `set_ops` **26,0 → 2,592 ms (10,03×)**, `VIS_TIME_US=1` (`ST-418c`) loại sai số lượng tử hoá 1 ms, và `vis-vm` thắng Python 3.14 ở `wall_ms` **5/10 bài**.
+- **Chuyển tiếp minh bạch**: phần tối ưu lõi sâu của `vis-vm` (khung phẳng `st`/`locals`, `loop_ends: Option`, `Th` pool, `budget_fast_w`, lazy `Span`, fast-path `CallMethod`/`Index`/`Set`/`Interp`) chưa được triển khai trong Sóng 109 ⇒ chốt `ST-418a..d = DONE` và chuyển toàn bộ phần này (cộng thêm `FastCode` superinstructions) sang **Sóng 110 (`VD-501`)**.
+
+### VD-501 — Mở **Sóng 110 (`ST-419a..b` trên nhánh cách ly `plan/perf-vm-v2`)**: Đồng kiến trúc Tối ưu Lõi `vis-vm` v2 (Khung phẳng + `budget_fast_w` + `FastOp` Superinstructions trong RAM) *(A0 theo chỉ thị chủ dự án, 2026-12-08)*
+
+- **Quy trình phối hợp theo chỉ thị chủ dự án**:
+  - **`ST-419a`** (A0 triển khai trực tiếp bản lõi chạy xanh trên nhánh cách ly **`origin/plan/perf-vm-v2`**, tách khỏi `main`):
+    1. Ngăn xếp toán hạng phẳng (`st_base`) & kho `locals` phẳng (`local_base`/`local_len`) trên `Th` + `Frame::loop_ends: Option<Box<HashMap<usize, usize>>>` + pool `reusable_th` trong `Vm` cho callback `goi_ham_bytecode`.
+    2. Đường nóng `Th::exec`: dựng `Span` lười (cold path), `if !self.methods.is_empty()`, `budget_fast_w` + `budget_fast_ok` tương đương toán học 100%, `ten_str` 0-alloc ở `CallMethod`, và `crates/vis-vm/src/vm/fast_ops.rs` cho fast-path `CallMethod` (`list.push`/`len`, `map.get`, `set.has`/`add`/`len`), `Index`/`Set` (`List[Int]`), `Interp(n)` (0 `pop_n` `Vec`, ghi thẳng 1 `String`).
+    3. Lớp in-memory superinstructions **`crates/vis-vm/src/vm/fast_code.rs`** (`FastOp`, dựng 1 lần trong RAM từ `f.code` + `decoded_consts` + `budget_fast_w`, **0 đổi VBC1 `VERSION = 2`**): tôn trọng jump-target, kiểm chặt `safety_fuel` + `budget_remaining`, và **rơi về `orig_pc` chạy từng lệnh gốc** trên mọi ngoại lệ/tràn/sai kiểu/hết budget (bảo toàn 100% parity `vis-diff 100k lech=0`!).
+  - **`ST-419b`** (Agent 2 thực thi trên `origin/plan/perf-vm-v2`, **CẤM chạm `main`**): kiểm tra/rà soát mã lõi `ST-419a`, bổ sung unit/regression tests & hoàn thiện thêm nếu phát hiện cơ hội/edge-case, chạy trọn **8/8 cổng trên `ps` + `psvn` Windows** (gồm `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`, WASI `400×2`, `fuzz_mutate`, `worker_leak_it` 50k), đo chính thức bằng `target/release/vis` trên `ps` yên tĩnh (`loadavg < 2.0`, log ra `/home/ps/vislogs/st419b-bench-compare.{json,md}`), cập nhật `docs/BENCHMARKS.md` (S108 → S109 → S110, giữ `BLOCK_COUNT = 31`), push `origin/plan/perf-vm-v2` → **DỪNG CỨNG trình A0 review cuối, ghép `main` và dọn nhánh `plan/perf-vm-v2` theo `VD-288`**.
+- **Ràng buộc cứng**: 0 `unsafe`, 0 dep Cargo ngoài mới, 0 đổi VBC1 `VERSION = 2`, `size_of::<Value>() == 32`, `R8 = 37/40`, `BLOCK_COUNT = 31`, mọi tệp `src/` ≤ 1.000 dòng, không đụng tag `v0.1.0`.
