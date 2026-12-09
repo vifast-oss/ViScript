@@ -113,12 +113,16 @@ def self_test() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Sinh/kiểm DECISIONS-INDEX từ DECISIONS")
+    ap.add_argument("--root", default=str(ROOT), help="gốc repo (mặc định: repo hiện tại)")
     ap.add_argument("--check", action="store_true", help="exit 1 nếu chỉ mục lệch")
     ap.add_argument("--write-missing", action="store_true", help="chỉ thêm hàng còn thiếu")
     ap.add_argument("--self-test", action="store_true", help="chạy kiểm parser nội bộ")
     args = ap.parse_args()
     if args.self_test:
         return self_test()
+    global DECISIONS, INDEX
+    DECISIONS = Path(args.root) / "agent/DECISIONS.md"
+    INDEX = Path(args.root) / "agent/DECISIONS-INDEX.md"
     d = DECISIONS.read_text(encoding="utf-8")
     i = INDEX.read_text(encoding="utf-8")
     if args.write_missing:
