@@ -3,7 +3,8 @@
 
 > Sinh từ `git diff --name-status -M` tại commit quy hoạch. **Mọi mục là rename 100%**
 > (`git mv`, nội dung giữ nguyên; theo dõi bằng `git log --follow -- <đường-dẫn-mới>`).
-> Tổng **63 tệp** (ST-296d) + **2 mục** ST-310f (`journal-pre-v040/`, `CHANGELOG-pre-v0.1.0.md`);
+> Tổng **63 tệp** (ST-296d) + **2 mục** ST-310f (`journal-pre-v040/`, `CHANGELOG-pre-v0.1.0.md`)
+> + **4 mục** bổ sung 2026-12-09 (`VD-508`: 3 bản lịch sử + `state/ACTIVE-2026-11-28.md`);
 > nguồn gốc `agent/`, đích `agent/archive/`.
 
 | # | Tệp gốc | Lưu tại | Nhóm | Dung lượng |
@@ -99,4 +100,5 @@
 |---|---|---|---|---|
 | 66 | `agent/STATE.md` (các khối lịch sử) | `agent/archive/state/STATE-lich-su-2026-12-09.md` | state | Trích nguyên văn trước khi tối gọn; SHA-256 phần lịch sử `87e5c0f3a54a9c5fcd1434488e149fe26167dad0b1e9593b47c613cc199bad73`. |
 | 67 | `agent/ROADMAP.md` (các khối lịch sử) | `agent/archive/proposals/ROADMAP-lich-su-2026-12-09.md` | proposals | Trích nguyên văn trước khi tối gọn; SHA-256 phần lịch sử `3500a25e0b7b7fd7e0beae4a255d459e720870df2e8af7ce63029cb027df809b`. |
-
+| 68 | `agent/HOST-BAO-DAM.md` (khối lịch sử/chi tiết) | `agent/archive/proposals/HOST-BAO-DAM-lich-su-2026-12-09.md` | proposals | Trích nguyên văn trước khi tối gọn; SHA-256 `e58bcb922ff4d8b026991e735372ee4298db3565e66cead100639cb278f98899`. |
+| 69 | `agent/ACTIVE.md` (bản 2026-11-28) | `agent/archive/state/ACTIVE-2026-11-28.md` | state | Bổ sung khi rà soát 2026-12-09 (`VD-508`): tệp đã nằm trong archive nhưng chưa có hàng trong INDEX; không sửa nội dung. |
