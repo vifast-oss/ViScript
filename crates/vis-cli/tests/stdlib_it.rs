@@ -10,6 +10,8 @@ mod csv;
 mod env_io;
 #[path = "stdlib_it/math.rs"]
 mod math;
+#[path = "stdlib_it/proc.rs"]
+mod proc;
 #[path = "stdlib_it/rand.rs"]
 mod rand;
 #[path = "stdlib_it/regex.rs"]

@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **Sóng 126 (VD-523)** — `std.proc.run(cmd, args, stdin) -> Result[map[str,str], Error]`.
+//!
+//! Đi qua `Host::ngoai_day_du` sẵn có (native `Ngoai` đã có timeout/allowlist/cap stdin);
+//! **không** thêm trait host mới, **không** qua shell. Map trả về luôn có
+//! `{stdout, stderr, code, ok}` với `code`/`ok` dạng chuỗi để giữ `map[str,str]`.
+//! Exit ≠ 0 vẫn là `Ok` (dữ liệu); lỗi spawn/timeout là `Err(Error)` dữ liệu; thiếu host
+//! hoặc bị `cap[Proc]` từ chối ⇒ trap `VS0604` theo mẫu `exec.complete`.
+
+use super::super::*;
+
+pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
+    let name = id.as_str();
+    match id {
+        StdId::ProcRun => {
+            let cmd = chuoi(name, &args[0], 0, span)?;
+            let argv = danh_sach(name, &args[1], 1, span)?;
+            let mut ds = Vec::with_capacity(argv.len());
+            for (i, v) in argv.iter().enumerate() {
+                let Value::Str(s) = v else {
+                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
+                };
+                ds.push(s.clone());
+            }
+            let stdin = chuoi(name, &args[2], 2, span)?;
+            match host.ngoai_day_du(cmd, &ds, stdin, span) {
+                None => Err(khong_host(name, span)),
+                Some(Ok(kq)) => Ok(Value::ok(Value::map(vec![
+                    (Value::Str("stdout".into()), Value::Str(kq.stdout)),
+                    (Value::Str("stderr".into()), Value::Str(kq.stderr)),
+                    (Value::Str("code".into()), Value::Str(kq.code.to_string())),
+                    (
+                        Value::Str("ok".into()),
+                        Value::Str(if kq.code == 0 { "true" } else { "false" }.into()),
+                    ),
+                ]))),
+                // Bị từ chối quyền ⇒ trap VS0604 (không biến thành dữ liệu để tránh nuốt lỗi an ninh).
+                Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
+                Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
+                Some(Err(other)) => Err(other),
+            }
+        }
+        _ => unreachable!("dispatch::proc::goi chỉ nhận StdId::ProcRun"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::stdlib::st420a_tests::HostGia;
+
+    fn goi1(h: &mut HostGia, id: StdId, args: &[Value]) -> R<Value> {
+        goi(h, id, args, Span::default())
+    }
+
+    fn lay(m: &[(Value, Value)], k: &str) -> Option<String> {
+        m.iter().find_map(|(kk, vv)| match (kk, vv) {
+            (Value::Str(kk), Value::Str(vv)) if kk == k => Some(vv.clone()),
+            _ => None,
+        })
+    }
+
+    #[test]
+    fn run_map_va_exit_khac_0() {
+        let mut h = HostGia::new();
+        let v = goi1(
+            &mut h,
+            StdId::ProcRun,
+            &[
+                Value::Str("mock-ok".into()),
+                Value::list(vec![Value::Str("a".into()), Value::Str("b".into())]),
+                Value::Str("in".into()),
+            ],
+        )
+        .unwrap();
+        let Value::Enum(e) = v else {
+            panic!("cần Ok")
+        };
+        assert_eq!(e.variant, "Ok");
+        let Value::Map(m) = &e.args[0] else {
+            panic!("cần map")
+        };
+        assert_eq!(lay(m, "stdout").as_deref(), Some("in|a,b"));
+        assert_eq!(lay(m, "stderr").as_deref(), Some("e"));
+        assert_eq!(lay(m, "code").as_deref(), Some("0"));
+        assert_eq!(lay(m, "ok").as_deref(), Some("true"));
+
+        let v = goi1(
+            &mut h,
+            StdId::ProcRun,
+            &[
+                Value::Str("mock-exit7".into()),
+                Value::list(vec![]),
+                Value::Str(String::new()),
+            ],
+        )
+        .unwrap();
+        let Value::Enum(e) = v else {
+            panic!("cần Ok")
+        };
+        let Value::Map(m) = &e.args[0] else {
+            panic!("cần map")
+        };
+        assert_eq!(lay(m, "code").as_deref(), Some("7"));
+        assert_eq!(lay(m, "ok").as_deref(), Some("false"));
+    }
+
+    #[test]
+    fn loi_du_lieu_va_thieu_host() {
+        let mut h = HostGia::new();
+        // Lỗi host (không phải VS0604) ⇒ Err dữ liệu.
+        let v = goi1(
+            &mut h,
+            StdId::ProcRun,
+            &[
+                Value::Str("mock-err".into()),
+                Value::list(vec![]),
+                Value::Str(String::new()),
+            ],
+        )
+        .unwrap();
+        assert!(matches!(v, Value::Enum(e) if e.variant == "Err"));
+        // Thiếu host ⇒ trap.
+        let e = goi1(
+            &mut h,
+            StdId::ProcRun,
+            &[
+                Value::Str("khong-co".into()),
+                Value::list(vec![]),
+                Value::Str(String::new()),
+            ],
+        )
+        .unwrap_err();
+        assert!(format!("{e:?}").contains("VS0604"));
+    }
+}

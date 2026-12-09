@@ -352,14 +352,16 @@ std_registry! {
     RegexReplaceFirst => "regex.replace_first": [Ty::Str, Ty::Str, Ty::Str] -> Ty::ResultStrErr,
     RegexReplaceAll => "regex.replace_all": [Ty::Str, Ty::Str, Ty::Str] -> Ty::ResultStrErr,
     RegexSplit => "regex.split": [Ty::Str, Ty::Str] -> Ty::ResultListStrStr,
+    // ----- std.proc (Sóng 126, VD-523) -----
+    ProcRun => "proc.run": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultMapStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 19] = [
+pub const MODULES: [&str; 20] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
-    "base64", "env", "io", "rand", "url", "csv", "regex",
+    "base64", "env", "io", "rand", "url", "csv", "regex", "proc",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

@@ -469,7 +469,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     allow_proc: quyen.allow_proc(),
                     ..ngoai::Runner::default()
                 };
-                let co_ngoai = che_do == vis_syntax::Mode::Command && !co_no_extern;
+                // **Sóng 126 (VD-523)**: `std.proc` dùng chung runner Ngoai ở **mọi chế độ**
+                // (trước đây chỉ Command mode cho `exec.*`); `--no-extern` vẫn tắt hết, và
+                // `cap[Proc]`/strict-caps vẫn cưỡng chế như cũ.
+                let co_ngoai = !co_no_extern;
                 let mut fs_tho = HostFs::tao(explain_perms, fs_mock.as_ref());
                 let mut net_tho = HostNet::moi(explain_perms);
                 let mut db_tho = db::Db::moi(explain_perms);

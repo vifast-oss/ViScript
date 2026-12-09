@@ -15,6 +15,7 @@ pub(crate) mod io;
 pub(crate) mod list;
 pub(crate) mod map;
 pub(crate) mod math;
+pub(crate) mod proc;
 pub(crate) mod rand;
 pub(crate) mod regex;
 pub(crate) mod sqlite;

@@ -5,6 +5,7 @@
 
 use std::cell::RefCell;
 
+use vis_core::host::KetQua;
 use vis_core::trap::{Abort, R};
 use vis_core::value::Value;
 use vis_hir::stdlib::{StdId, FUNCS};
@@ -99,7 +100,7 @@ impl vis_core::host::RandHost for RandGia {
     }
 }
 
-struct HostGia {
+pub(crate) struct HostGia {
     out: String,
     sched: RefCell<Scheduler>,
     env: Option<EnvGia>,
@@ -108,7 +109,7 @@ struct HostGia {
 }
 
 impl HostGia {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             out: String::new(),
             sched: RefCell::new(Scheduler::default()),
@@ -148,6 +149,34 @@ impl Host for HostGia {
         self.rand
             .as_mut()
             .map(|r| r as &mut dyn vis_core::host::RandHost)
+    }
+
+    /// **Sóng 126 (VD-523)** — mock chạy tiến trình cho `std.proc.run`.
+    fn ngoai_day_du(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        span: Span,
+    ) -> Option<Result<KetQua, Abort>> {
+        match ten {
+            "mock-ok" => Some(Ok(KetQua {
+                stdout: format!("{stdin}|{}", args.join(",")),
+                stderr: "e".to_string(),
+                code: 0,
+            })),
+            "mock-exit7" => Some(Ok(KetQua {
+                stdout: String::new(),
+                stderr: "bad".to_string(),
+                code: 7,
+            })),
+            "mock-err" => Some(Err(Abort::Trap(vis_core::trap::Trap::new(
+                &vis_diag::COMMAND_CODES[0],
+                "host hỏng".to_string(),
+                span,
+            )))),
+            _ => None,
+        }
     }
 
     fn goi_than(&mut self, _: u32, _: Vec<Value>, _: Span) -> R<Value> {
