@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-562` · **HOÀN TẤT SÓNG 164 `ST-478a..b` · field_of một nguồn · API-STD 317/26 module · `899` QUEUE · SÓNG 165 DOCS/P2 ĐANG CHẠY**)
+# Trạng thái hiện hành ViScript (`VD-563` · **HOÀN TẤT SÓNG 165 `ST-479a..b` · explain VS0204 · API-STD 317/26 module · `901` QUEUE · SÓNG 166 DEAD-CODE ĐANG CHẠY**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,30 +28,30 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-562` | **ỔN ĐỊNH** | Sóng 164 ghép `--ff-only` từ `plan/std-field-of`; `ST-478a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/std-field-of`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-563` | **ỔN ĐỊNH** | Sóng 165 ghép `--ff-only` từ `plan/std-explain-vs0204`; `ST-479a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/std-explain-vs0204`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-09` (ghim `42f748a5...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Sóng 164 đã hoàn tất (`VD-562` — một nguồn đọc trường)
+## 2. Sóng 165 đã hoàn tất (`VD-563` — `explain VS0204`)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-562`) · [`reports/R98-viscript.md`](reports/R98-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-563`) · [`reports/R99-viscript.md`](reports/R99-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-478a`** | **DONE** | `frame::helper::field_of` gọi thẳng `gan::doc_truong` (một nguồn interp/frame/VM); unit test đối số enum/atom; `async_it` 108 PASS. |
-| **`ST-478b`** | **DONE** | `VD-562` + 899 QUEUE; ghi lý do hợp nhất và giới hạn cú pháp `e.0`. |
+| **`ST-479a`** | **DONE** | `books.rs` vi/en/ja khớp emitter "cần ghi kiểu tường minh — ví dụ `const A: int = 1`"; test 3 ngôn ngữ + cấm câu cũ; API-CODES regen theo VD-563. |
+| **`ST-479b`** | **DONE** | `VD-563` + 901 QUEUE; SPEC §7.2 ghi ví dụ + nguồn cập nhật. |
 
-- **API-STD**: giữ **317 hàm**, 26 module; 0 warning.
-- **Test**: psvn **__PSVN__**, smoke **48/48**; `async_it` 108, `cargo check -p vis-interp` 0 warning.
-- **Subagent**: dead-code audit chỉ đúng điểm lệch `frame/helper.rs:158` — đã hợp nhất.
+- **API-STD**: giữ **317 hàm**, 26 module; `API-CODES = 57` (chỉ đổi 1 thông điệp).
+- **Test**: psvn **__PSVN__**, smoke **48/48**; `explain_vs0204` 3 ngôn ngữ PASS.
+- **Subagent**: nợ `explain VS0204` từ `review-st315d` đã đóng.
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
 - **Bất biến phát hành `v0.1.0`/`v0.1.1`**: KHÔNG rewrite/xoá tag/Release; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, **0 tệp `src/` > 1.000 dòng**, `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`, chỉ đọc; phiên chính implement/merge.
-- **Sóng 165 (`plan/std-docs-p2`, đang chạy)**: docs `VS0204`/mã ngoài sổ; `AsyncNet` embedder; `FsGuard::list_entries`; gom trùng lặp worker.
-- **Sóng 166 dự kiến**: dọn `#[allow(dead_code)]` che item chết; `MapIndex`/`SetIndex` trùng; `bind_pat_env` ↔ `bind_pat_bool` trùng. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.
+- **Sóng 166 (`plan/std-dead-code`, đang chạy)**: dọn `#[allow(dead_code)]` che item chết; `MapIndex`/`SetIndex` trùng; `bind_pat_env` ↔ `bind_pat_bool` trùng.
+- **Sóng 167 dự kiến**: `FsGuard::list_entries`; gom `same_top_val`/`worker_tick`; `AsyncNet` embedder docs. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.
