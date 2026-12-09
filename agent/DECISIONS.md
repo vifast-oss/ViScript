@@ -7764,3 +7764,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `stdlib_it/str_chars.rs`; `stdid_tests` 313; `stdlib_ty` 313; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-550 — Sóng 152 (`plan/vi-du-json-unicode`): ví dụ JSON cấu hình + Unicode *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `fs.read_json`/`write_json` và `str.chars`/`from_chars` mới thêm chưa có ví dụ;
+  smoke hiện chạy strict caps nên ví dụ dùng `std.fs` cần một nhánh riêng.
+- **Thêm (không đổi API)**:
+  - `vi-du/json-cau-hinh.vis` — ghi cấu hình `map[str,str]` bằng `fs.write_json` vào tệp tạm
+    (`env.temp_dir` + `rand.uuid`), đọc lại bằng `fs.read_json`, in `phien_ban` qua
+    `json.get_path`/`as_str`, in JSON compact, rồi `fs.remove`. Ghi chú chạy
+    `--no-strict-caps` vì cần `std.fs`.
+  - `vi-du/chuoi-unicode.vis` — `str.chars` tách scalar (gồm `đ`/emoji), `str.from_chars` +
+    `list.reverse` ghép ngược, kiểm palindrome `madam`/`abc`.
+  - `test/vi-du-smoke.sh`: thêm `chay_nocap`/`expect_grep_nocap` cho ví dụ cần `std.fs`, mở
+    rộng **36 → 44 ca** (2 engine × 22); các ví dụ khác vẫn strict caps.
+- **Không đổi**: API-STD giữ 313/26, không thêm Ty/module, không đổi code runtime.
+- **Bằng chứng**: smoke **44/44 PASS** trên `ps` (interp + VM); gate --fast + psvn gate.
