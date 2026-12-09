@@ -62,5 +62,18 @@ fn regex_bay_ham_parity() {
     assert_eq!(v.0, 0, "vm exit; stderr={}", v.2);
     assert_eq!(i.1, v.1, "interp ≠ VM");
     let dong: Vec<&str> = i.1.lines().collect();
-    assert_eq!(dong, ["true", "false", "Some(12)", "[ab, cd]", "a-b\tc", "a-b-c", "[a, b, c]"], "stdout:\n{}", i.1);
+    assert_eq!(
+        dong,
+        [
+            "true",
+            "false",
+            "Some(12)",
+            "[ab, cd]",
+            "a-b\tc",
+            "a-b-c",
+            "[a, b, c]"
+        ],
+        "stdout:\n{}",
+        i.1
+    );
 }
