@@ -212,6 +212,32 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CryptoCtEq | StdId::CryptoHexEncode | StdId::CryptoHexDecode => {
             dispatch::crypto::goi(id, args, span)
         }
+        id @ (StdId::MathAbs
+        | StdId::MathAbsInt
+        | StdId::MathMin
+        | StdId::MathMax
+        | StdId::MathClamp
+        | StdId::MathFloor
+        | StdId::MathCeil
+        | StdId::MathRound
+        | StdId::MathTrunc
+        | StdId::MathSqrt
+        | StdId::MathPow
+        | StdId::MathExp
+        | StdId::MathLn
+        | StdId::MathLog10
+        | StdId::MathLog2
+        | StdId::MathSin
+        | StdId::MathCos
+        | StdId::MathTan
+        | StdId::MathAsin
+        | StdId::MathAcos
+        | StdId::MathAtan2
+        | StdId::MathHypot
+        | StdId::MathIsNan
+        | StdId::MathIsInf
+        | StdId::MathPi
+        | StdId::MathE) => dispatch::math::goi(id, args, span),
     }
 }
 

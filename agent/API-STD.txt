@@ -78,6 +78,32 @@ map.keys	(map[K, V]) -> list[K]
 map.merge	(map[K, V], map[K, V]) -> map[K, V]
 map.remove	(map[K, V], K) -> map[K, V]
 map.values	(map[K, V]) -> list[V]
+math.abs	(float) -> float
+math.abs_int	(int) -> int
+math.acos	(float) -> float
+math.asin	(float) -> float
+math.atan2	(float, float) -> float
+math.ceil	(float) -> float
+math.clamp	(float, float, float) -> float
+math.cos	(float) -> float
+math.e	() -> float
+math.exp	(float) -> float
+math.floor	(float) -> float
+math.hypot	(float, float) -> float
+math.is_inf	(float) -> bool
+math.is_nan	(float) -> bool
+math.ln	(float) -> float
+math.log10	(float) -> float
+math.log2	(float) -> float
+math.max	(float, float) -> float
+math.min	(float, float) -> float
+math.pi	() -> float
+math.pow	(float, float) -> float
+math.round	(float) -> float
+math.sin	(float) -> float
+math.sqrt	(float) -> float
+math.tan	(float) -> float
+math.trunc	(float) -> float
 net.accept	(str) -> Result[str, Error]
 net.accept_timeout	(str, int) -> Result[str, Error]
 net.close	(str) -> Result[(), Error]

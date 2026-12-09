@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **Sóng 117 (VD-514)** — `std.math` thuần `f64`/`i64`, không host, không dep.
+//!
+//! Miền số thực theo IEEE-754: `sqrt(-1)`/`ln(-1)` trả `NaN` (không trap); `math.abs_int`
+//! là ngoại lệ có kiểm tràn (`i64::MIN` ⇒ `VS0501`). `math.clamp` không panic khi `lo > hi`.
+
+use super::super::*;
+
+fn f(args: &[Value], i: usize) -> f64 {
+    match &args[i] {
+        Value::Float(x) => *x,
+        _ => unreachable!("kiem_by_id đã kiểm float"),
+    }
+}
+
+pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
+    match id {
+        StdId::MathAbs => Ok(Value::Float(f(args, 0).abs())),
+        StdId::MathAbsInt => {
+            let Value::Int(x) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm int")
+            };
+            let Some(v) = x.checked_abs() else {
+                return Err(loi("`math.abs_int`: tràn số (i64::MIN)", span));
+            };
+            Ok(Value::Int(v))
+        }
+        StdId::MathMin => Ok(Value::Float(f(args, 0).min(f(args, 1)))),
+        StdId::MathMax => Ok(Value::Float(f(args, 0).max(f(args, 1)))),
+        StdId::MathClamp => {
+            let x = f(args, 0);
+            let lo = f(args, 1);
+            let hi = f(args, 2);
+            // `f64::clamp` panic khi lo > hi; giữ ngữ nghĩa "kẹp" không panic.
+            Ok(Value::Float(if x < lo {
+                lo
+            } else if x > hi {
+                hi
+            } else {
+                x
+            }))
+        }
+        StdId::MathFloor => Ok(Value::Float(f(args, 0).floor())),
+        StdId::MathCeil => Ok(Value::Float(f(args, 0).ceil())),
+        StdId::MathRound => Ok(Value::Float(f(args, 0).round())),
+        StdId::MathTrunc => Ok(Value::Float(f(args, 0).trunc())),
+        StdId::MathSqrt => Ok(Value::Float(f(args, 0).sqrt())),
+        StdId::MathPow => Ok(Value::Float(f(args, 0).powf(f(args, 1)))),
+        StdId::MathExp => Ok(Value::Float(f(args, 0).exp())),
+        StdId::MathLn => Ok(Value::Float(f(args, 0).ln())),
+        StdId::MathLog10 => Ok(Value::Float(f(args, 0).log10())),
+        StdId::MathLog2 => Ok(Value::Float(f(args, 0).log2())),
+        StdId::MathSin => Ok(Value::Float(f(args, 0).sin())),
+        StdId::MathCos => Ok(Value::Float(f(args, 0).cos())),
+        StdId::MathTan => Ok(Value::Float(f(args, 0).tan())),
+        StdId::MathAsin => Ok(Value::Float(f(args, 0).asin())),
+        StdId::MathAcos => Ok(Value::Float(f(args, 0).acos())),
+        StdId::MathAtan2 => Ok(Value::Float(f(args, 0).atan2(f(args, 1)))),
+        StdId::MathHypot => Ok(Value::Float(f(args, 0).hypot(f(args, 1)))),
+        StdId::MathIsNan => Ok(Value::Bool(f(args, 0).is_nan())),
+        StdId::MathIsInf => Ok(Value::Bool(f(args, 0).is_infinite())),
+        StdId::MathPi => Ok(Value::Float(std::f64::consts::PI)),
+        StdId::MathE => Ok(Value::Float(std::f64::consts::E)),
+        _ => unreachable!("dispatch::math::goi chỉ nhận StdId::Math*"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn goi1(id: StdId, x: f64) -> f64 {
+        match goi(id, &[Value::Float(x)], Span::new(0, 0)).unwrap() {
+            Value::Float(v) => v,
+            _ => panic!("phải trả float"),
+        }
+    }
+
+    #[test]
+    fn luong_giac_va_lam_tron() {
+        assert_eq!(goi1(StdId::MathAbs, -2.5), 2.5);
+        assert_eq!(goi1(StdId::MathFloor, 2.9), 2.0);
+        assert_eq!(goi1(StdId::MathCeil, 2.1), 3.0);
+        assert_eq!(goi1(StdId::MathTrunc, -2.9), -2.0);
+        assert_eq!(goi1(StdId::MathRound, 2.5), 3.0);
+        assert!((goi1(StdId::MathSqrt, 9.0) - 3.0).abs() < 1e-12);
+        assert!((goi1(StdId::MathSin, std::f64::consts::FRAC_PI_2) - 1.0).abs() < 1e-12);
+        assert!((goi1(StdId::MathLog2, 8.0) - 3.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn min_max_clamp_va_hang_so() {
+        let hai = |a: f64, b: f64| [Value::Float(a), Value::Float(b)];
+        match goi(StdId::MathMin, &hai(3.0, 1.0), Span::new(0, 0)).unwrap() {
+            Value::Float(v) => assert_eq!(v, 1.0),
+            _ => panic!(),
+        }
+        match goi(StdId::MathMax, &hai(3.0, 1.0), Span::new(0, 0)).unwrap() {
+            Value::Float(v) => assert_eq!(v, 3.0),
+            _ => panic!(),
+        }
+        let ba = [Value::Float(5.0), Value::Float(1.0), Value::Float(3.0)];
+        match goi(StdId::MathClamp, &ba, Span::new(0, 0)).unwrap() {
+            Value::Float(v) => assert_eq!(v, 3.0),
+            _ => panic!(),
+        }
+        match goi(StdId::MathPi, &[], Span::new(0, 0)).unwrap() {
+            Value::Float(v) => assert!((v - std::f64::consts::PI).abs() < 1e-15),
+            _ => panic!(),
+        }
+    }
+
+    #[test]
+    fn abs_int_tran_va_nan_inf() {
+        match goi(StdId::MathAbsInt, &[Value::Int(i64::MIN)], Span::new(0, 0)) {
+            Err(_) => {}
+            Ok(_) => panic!("i64::MIN phải trap"),
+        }
+        assert!(matches!(
+            goi(StdId::MathIsNan, &[Value::Float(f64::NAN)], Span::new(0, 0)).unwrap(),
+            Value::Bool(true)
+        ));
+        assert!(matches!(
+            goi(
+                StdId::MathIsInf,
+                &[Value::Float(f64::INFINITY)],
+                Span::new(0, 0)
+            )
+            .unwrap(),
+            Value::Bool(true)
+        ));
+    }
+}

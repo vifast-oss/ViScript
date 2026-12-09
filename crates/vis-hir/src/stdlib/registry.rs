@@ -267,13 +267,40 @@ std_registry! {
     StrIsAsciiAlphanumeric => "str.is_ascii_alphanumeric": [Ty::Str] -> Ty::Bool,
     StrIsAsciiWhitespace => "str.is_ascii_whitespace": [Ty::Str] -> Ty::Bool,
     StrIsBlank => "str.is_blank": [Ty::Str] -> Ty::Bool,
+    // ----- std.math (Sóng 117, VD-514) -----
+    MathAbs => "math.abs": [Ty::Float] -> Ty::Float,
+    MathAbsInt => "math.abs_int": [Ty::Int] -> Ty::Int,
+    MathMin => "math.min": [Ty::Float, Ty::Float] -> Ty::Float,
+    MathMax => "math.max": [Ty::Float, Ty::Float] -> Ty::Float,
+    MathClamp => "math.clamp": [Ty::Float, Ty::Float, Ty::Float] -> Ty::Float,
+    MathFloor => "math.floor": [Ty::Float] -> Ty::Float,
+    MathCeil => "math.ceil": [Ty::Float] -> Ty::Float,
+    MathRound => "math.round": [Ty::Float] -> Ty::Float,
+    MathTrunc => "math.trunc": [Ty::Float] -> Ty::Float,
+    MathSqrt => "math.sqrt": [Ty::Float] -> Ty::Float,
+    MathPow => "math.pow": [Ty::Float, Ty::Float] -> Ty::Float,
+    MathExp => "math.exp": [Ty::Float] -> Ty::Float,
+    MathLn => "math.ln": [Ty::Float] -> Ty::Float,
+    MathLog10 => "math.log10": [Ty::Float] -> Ty::Float,
+    MathLog2 => "math.log2": [Ty::Float] -> Ty::Float,
+    MathSin => "math.sin": [Ty::Float] -> Ty::Float,
+    MathCos => "math.cos": [Ty::Float] -> Ty::Float,
+    MathTan => "math.tan": [Ty::Float] -> Ty::Float,
+    MathAsin => "math.asin": [Ty::Float] -> Ty::Float,
+    MathAcos => "math.acos": [Ty::Float] -> Ty::Float,
+    MathAtan2 => "math.atan2": [Ty::Float, Ty::Float] -> Ty::Float,
+    MathHypot => "math.hypot": [Ty::Float, Ty::Float] -> Ty::Float,
+    MathIsNan => "math.is_nan": [Ty::Float] -> Ty::Bool,
+    MathIsInf => "math.is_inf": [Ty::Float] -> Ty::Bool,
+    MathPi => "math.pi": [] -> Ty::Float,
+    MathE => "math.e": [] -> Ty::Float,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 11] = [
-    "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto",
+pub const MODULES: [&str; 12] = [
+    "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
 ];
 
 /// `std.io` **chưa** làm — giữ tên để thông điệp rõ (ST-33: `std.fs` **đã có**).
