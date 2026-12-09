@@ -894,7 +894,7 @@ vis doctor [--json] | vis version [--json]
 
 ### 9.2 `vis run`
 
-Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget N`,
+Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdin`, `--time`, `--max-budget N`,
 `--unlimited-budget`, `--dump-bytecode`, `--dump-deps`, `--dry`, `--sandbox`, `--sandbox-check`,
 `--strict-caps`, `--no-strict-caps`, `--audit-caps`, `--grant tên=path`, `--no-cache`,
 `--sqlite-debug`.
@@ -927,7 +927,7 @@ Cờ chính: `--tap`, `--vm`, `--workers N`, `--stdin`, `--time`, `--max-budget 
 - Chạy `test fn` trong tệp/thư mục và fixture `<tên>.vis|.vish` + `.out`/`.err`.
 - Fixture không có `.err`: exit 0 và stdout byte-khớp `.out` (bỏ dòng SPDX đầu của `.out`).
 - Có `.err`: phải đỏ đúng mã; `VS05xx` ⇒ exit `101`, còn lại `2`.
-- Cờ: `--vm`, `--strict-caps`, `--no-strict-caps`, `--timeout <ms>` (≥50), `--json`,
+- Cờ: `--vm` (mặc định), `--interp`, `--strict-caps`, `--no-strict-caps`, `--timeout <ms>` (≥50), `--json`,
   `--json-out <path>`, `--filter <substr>`, `--fail-fast`, `--list`, `--repeat N`,
   `--shuffle [--seed u64]`, `--shard I/N`, `--jobs N`, `--slowest N`.
 - TAP: `TAP version 13`, `1..N`, `ok|not ok <i> - <tên>`; exit `0`/`1`/`2`.

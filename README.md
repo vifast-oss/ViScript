@@ -114,12 +114,13 @@ fn main(args: list[str]):
 vis run chao.vis -- Minh
 ```
 
-### Chạy bằng máy ảo bytecode (`--vm`)
+### Máy ảo bytecode (mặc định) và `--interp`
 
-Mặc định `vis run` chạy bằng trình thông dịch; thêm `--vm` để chạy trên máy ảo bytecode (tự động lưu cache bytecode cho những lần chạy sau):
+Mặc định `vis run`/`vis test` chạy trên **máy ảo bytecode** (nhanh hơn engine thông dịch 4–19×, tự động lưu cache bytecode cho lần chạy sau). Thêm `--interp` để chạy bằng trình thông dịch HIR (engine tham chiếu/debug); `--vm` vẫn được nhận để tương thích script cũ:
 
 ```sh
-vis run --vm chao.vis
+vis run chao.vis
+vis run --interp chao.vis   # engine tham chiếu (chậm hơn)
 ```
 
 ### Đọc / ghi tệp an toàn với quyền `cap[...]`
@@ -179,9 +180,9 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 
 | Lệnh | Công dụng |
 |---|---|
-| `vis run [cờ] <tệp.vis> [-- args…]` | Chạy chương trình (`--vm`, `--stdin`, `--time`, `--grant`, `--dry`, `--sandbox`, `--workers N`) |
+| `vis run [cờ] <tệp.vis> [-- args…]` | Chạy chương trình (mặc định **VM**; `--interp`, `--stdin`, `--time`, `--grant`, `--dry`, `--sandbox`, `--workers N`) |
 | `vis check [--stdin] [--json] <tệp…>` | Kiểm tra cú pháp và kiểu mà không chạy |
-| `vis test [--vm] [--filter <tên>] [đường-dẫn]` | Chạy các hàm `test fn` và bộ fixture |
+| `vis test [--vm|--interp] [--filter <tên>] [đường-dẫn]` | Chạy các hàm `test fn` và bộ fixture (mặc định **VM**) |
 | `vis fmt [--write\|--check\|--diff] <tệp\|thư-mục>` | Định dạng mã nguồn (hỗ trợ `--normalize-space`) |
 | `vis new <thư-mục> [--template bin\|lib]` | Tạo nhanh cấu trúc dự án mẫu |
 | `vis repl` | Mở môi trường chạy tương tác từng dòng |

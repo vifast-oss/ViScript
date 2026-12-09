@@ -221,3 +221,31 @@ fn sua_tep_phu_cache_miss() {
     assert_eq!(dem_vbc(&cache), 2, "khoá phụ đổi ⇒ thêm .vbc");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-425 (VD-507)** — mặc định `vis run` chạy **VM** (ghi cache `.vbc`); `--interp` chạy engine
+/// thông dịch và **không** ghi cache. Lần chạy thứ hai mặc định phải là cache hit (không thêm tệp).
+#[test]
+fn mac_dinh_vm_tao_cache_va_interp_khong() {
+    let d = thu_muc("vm-default");
+    let f = d.join("a.vis");
+    std::fs::write(&f, "fn main():\n    print(1)\n").expect("ghi");
+    let c_vm = d.join("cache-vm");
+    std::fs::create_dir_all(&c_vm).expect("cache");
+    let (ma, out, err, _) = chay(&c_vm, &f, &[]);
+    assert_eq!(ma, 0, "stderr: {}", String::from_utf8_lossy(&err));
+    assert_eq!(out, b"1\n");
+    assert!(dem_vbc(&c_vm) > 0, "mặc định phải chạy VM và ghi cache .vbc");
+
+    let c_interp = d.join("cache-interp");
+    std::fs::create_dir_all(&c_interp).expect("cache");
+    let (ma2, out2, err2, _) = chay(&c_interp, &f, &["--interp"]);
+    assert_eq!(ma2, 0, "stderr: {}", String::from_utf8_lossy(&err2));
+    assert_eq!(out2, b"1\n", "parity stdout giữa VM và interp");
+    assert_eq!(dem_vbc(&c_interp), 0, "--interp không được ghi cache .vbc");
+
+    let n1 = dem_vbc(&c_vm);
+    assert_eq!(chay(&c_vm, &f, &[]).1, b"1\n");
+    assert_eq!(dem_vbc(&c_vm), n1, "cache hit không thêm .vbc");
+    let _ = std::fs::remove_dir_all(&d);
+}
+

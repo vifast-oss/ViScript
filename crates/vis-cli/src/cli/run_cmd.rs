@@ -17,11 +17,11 @@ pub(crate) use ho_tro::{
     dong_chan_doan, hir_can_frame, kiem_cu_phap_probe, vi_tri_runtime, xuat_stdout,
 };
 
-/// `vis run [--tap] [--stdin] <tệp.vis> [-- args…]` — parse → lower → check → interp (ST-14).
+/// `vis run [--tap] [--stdin] <tệp.vis> [-- args…]` — parse → lower → check → **VM (mặc định)** hoặc interp (`--interp`) (ST-14, ST-425).
 /// **VD-270**: `--stdin` thay tệp bằng bộ đệm UTF-8, tên ảo `-`, luôn **script mode**.
 pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     let mut tap = false;
-    let mut dung_vm = false;
+    let mut dung_vm = true;
     // **ST-292 (P4)**: số worker evaluator; mặc định 1 = đường cũ, không đổi default.
     let mut workers = 1usize;
     let mut da_dat_workers = false;
@@ -63,8 +63,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     while i < rest.len() {
         match rest[i].as_str() {
             "--tap" => tap = true,
-            // ST-20: chạy đường **VM** thay cho interp (cùng ngữ nghĩa; `steps` đơn vị **lệnh**).
+            // **ST-425 (VD-507)**: VM là **mặc định**; `--vm` giữ để tương thích script cũ.
+            // `--interp` chọn engine thông dịch HIR (tham chiếu/debug) — cùng ngữ nghĩa.
             "--vm" => dung_vm = true,
+            "--interp" => dung_vm = false,
             // **ST-292 (P4)**: `--workers <N>` — N=1 giữ đường cũ; N=0/không phải số ⇒ lỗi dùng.
             "--workers" => {
                 i += 1;
