@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Phân tích log mẫu: `regex.captures` + `std.map` + `std.str`.
+# Chạy: ./vis run vi-du/log-analyzer.vis
+use std.map
+use std.regex
+use std.str
+
+fn main():
+    let dong = [
+        "INFO api /users 200 12ms",
+        "WARN api /users 500 30ms",
+        "INFO web /home 200 3ms",
+        "ERROR db /q 500 99ms",
+        "INFO api /health 200 1ms",
+    ]
+    var dem: map[str, int] = {}
+    var tong_ms = 0
+    var loi = 0
+    var i = 0
+    while i < len(dong):
+        match regex.captures(r"^(\w+) (\w+) (\S+) (\d+) (\d+)ms$", dong[i]):
+            Ok(g):
+                match g[1]:
+                    Some(lv): dem[lv] = dem.get_or(lv, 0) + 1
+                    None: print("?")
+                match g[4]:
+                    Some(ma):
+                        match str.parse_int(ma):
+                            Some(n):
+                                if n >= 500:
+                                    loi += 1
+                            None: print("?")
+                    None: print("?")
+                match g[5]:
+                    Some(ms):
+                        match str.parse_int(ms):
+                            Some(n): tong_ms += n
+                            None: print("?")
+                    None: print("?")
+            Err(e): print("regex: " + e.message)
+        i += 1
+    print("dòng={len(dong)} lỗi={loi} tổng_ms={tong_ms}")
+    let khoa = dem.keys()
+    var j = 0
+    while j < len(khoa):
+        print("{khoa[j]}={dem[khoa[j]]}")
+        j += 1

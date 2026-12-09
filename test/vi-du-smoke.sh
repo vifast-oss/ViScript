@@ -78,6 +78,10 @@ for engine in interp vm; do
     expect_grep toml-config-tls "$engine" vi-du/toml-config.vis "tls=true"
     expect_grep tsv-report "$engine" vi-du/tsv-report.vis "Bắc	150"
     expect_grep tsv-report-nam "$engine" vi-du/tsv-report.vis "Nam	95"
+    expect_grep etl-sqlite "$engine" vi-du/etl-sqlite.vis "Bắc: 150"
+    expect_grep etl-sqlite-xong "$engine" vi-du/etl-sqlite.vis "hoàn tất"
+    expect_grep log-analyzer "$engine" vi-du/log-analyzer.vis "lỗi=2 tổng_ms=145"
+    expect_grep log-analyzer-info "$engine" vi-du/log-analyzer.vis "INFO=3"
 done
 
 echo "vi-du-smoke: $PASS/$TOTAL PASS, $FAIL FAIL"

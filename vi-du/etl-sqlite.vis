@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ETL mẫu: CSV → SQLite in-memory → báo cáo tổng hợp.
+# Chạy: ./vis run vi-du/etl-sqlite.vis
+use std.csv
+use std.sqlite
+use std.str
+
+fn main():
+    let du_lieu = "id,khu vực,doanh thu\n1,Bắc,120\n2,Nam,95\n3,Bắc,30\n"
+    let rows = match csv.parse(du_lieu):
+        Ok(v): v
+        Err(e): panic("CSV: " + e.message)
+    let h = match sqlite.open(":memory:"):
+        Ok(v): v
+        Err(e): panic("sqlite: " + e.message)
+    let khong: list[SqlValue] = []
+    sqlite.execute(h, "CREATE TABLE doanh_thu (id INTEGER, khu_vuc TEXT, tien INTEGER)", khong)
+    var i = 1
+    while i < len(rows):
+        let id = match str.parse_int(rows[i][0]):
+            Some(n): n
+            None: 0
+        let tien = match str.parse_int(rows[i][2]):
+            Some(n): n
+            None: 0
+        sqlite.execute(h, "INSERT INTO doanh_thu VALUES (?, ?, ?)", [SqlValue.Integer(id), SqlValue.Text(rows[i][1]), SqlValue.Integer(tien)])
+        i += 1
+    let rs = match sqlite.query(h, "SELECT khu_vuc, SUM(tien) AS tong FROM doanh_thu GROUP BY khu_vuc ORDER BY khu_vuc", khong):
+        Ok(v): v
+        Err(e): panic("query: " + e.message)
+    var j = 0
+    while j < len(rs.rows):
+        let hang = rs.rows[j]
+        match hang[0]:
+            SqlValue.Text(kv):
+                match hang[1]:
+                    SqlValue.Integer(t): print("{kv}: {t}")
+                    _: print("{kv}: ?")
+            _: print("?")
+        j += 1
+    sqlite.close(h)
+    print("hoàn tất")
