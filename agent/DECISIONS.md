@@ -7139,3 +7139,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `HOST_69` 78 → **79** (`time.sleep_ms` có lời gọi thật, `io.*` không thuộc bộ lọc prefix).
 - **API**: 235 → **237**; `MODULES` vẫn 16; `API-CODES = 57`; 0 unsafe/0 dep mới; VBC1=2;
   Value 32 B; R8 không thêm tệp test cấp 1 (dùng `tests/stdlib_it/time_io.rs` + `#[path]`).
+
+### VD-519 — Sóng 122 (`plan/std-url`): `std.url` 4 hàm percent/query, API-STD 241 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: sau `std.rand`/`sleep`/`read_stdin`, khoảng trống thực dụng tiếp theo là xử lý
+  URL/query thuần chuỗi — không cần host, không dep mới. Chọn 4 hàm nhỏ, tất định, dễ parity
+  thay vì ôm `url.parse`/`join` (cần thêm kiểu bản ghi và nhiều nhánh RFC).
+- **API**: `url.encode(str) -> str` giữ unreserved RFC 3986 (`A-Z a-z 0-9 - . _ ~`), byte khác
+  của UTF-8 ⇒ `%XX` **chữ hoa**; `url.decode(str) -> Result[str, Error]` nghịch đảo **không**
+  đổi `+` thành space, `%` hỏng/byte không UTF-8 ⇒ `Err` dữ liệu; `url.parse_query(str) ->
+  map[str,str]` tách `&`, `k=v`, `+` = space, last-wins, cặp hỏng giữ nguyên văn (lenient);
+  `url.build_query(map[str,str]) -> str` sắp khoá tất định, encode key/value, giá trị rỗng vẫn
+  giữ `k=`.
+- **Wiring**: registry `url.encode/decode/parse_query/build_query`; `MODULES` 16 → **17**;
+  dispatch mới `crates/vis-runtime/src/stdlib/dispatch/url.rs`; route trong `stdlib.rs`.
+- **Test**: unit trong `dispatch/url.rs` (encode unreserved/UTF-8, `%zz`/`%`/`%FF` lỗi, `+`
+  khác nhau giữa decode và query, last-wins, build sắp khoá); CLI parity interp≡VM
+  `stdlib_it/url.rs` so từng byte; `stdid_tests` 241; `api_dong_bang` 3/3.
+- **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp test
+  cấp 1 (dùng `tests/stdlib_it/url.rs` + `#[path]`). Không đụng host/WASI.

@@ -247,3 +247,7 @@ time.monotonic_ms	() -> int
 time.now_ms	() -> int
 time.parse_utc	(str) -> Result[int, Error]
 time.sleep_ms	(int) -> Result[(), Error]
+url.build_query	(map[str, str]) -> str
+url.decode	(str) -> Result[str, Error]
+url.encode	(str) -> str
+url.parse_query	(str) -> map[str, str]

@@ -215,7 +215,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 237 hàm / 16 module)
+## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 241 hàm / 17 module)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 
@@ -230,6 +230,7 @@ Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 | `std.crypto` | `sha256` `sha256_bytes` `hmac_sha256` `ct_eq` `hex_encode` `hex_decode` | `crypto.sha256("abc")`, `crypto.hmac_sha256(key, msg)`, `crypto.ct_eq(a, b)` (so sánh thời gian hằng) |
 | `std.math` | `abs` `abs_int` `min` `max` `clamp` `floor` `ceil` `round` `trunc` `sqrt` `pow` `exp` `ln` `log10` `log2` `sin` `cos` `tan` `asin` `acos` `atan2` `hypot` `is_nan` `is_inf` `pi` `e` | `math.sqrt(9.0)` → `3.0`, `math.clamp(5.0, 1.0, 3.0)` → `3.0`, `math.abs_int(-7)` → `7` (`abs_int(i64::MIN)` trap; `NaN`/`inf` lan truyền IEEE, không trap) |
 | `std.base64` | `encode` `encode_url` `decode` `decode_url` `encode_str` `decode_str` | `base64.encode_str("foo")` → `Zm9v`; `base64.encode_url([251, 255])` → `-_8`; decode trả `Result`, dữ liệu sai ⇒ `Err`, không trap |
+| `std.url` | `encode` `decode` `parse_query` `build_query` | `url.encode("a b")` → `"a%20b"`; `url.decode("a%20b")` → `Ok("a b")` (`%` hỏng ⇒ `Err`); `url.build_query(url.parse_query("b=x+y&a=1"))` → `"a=1&b=x%20y"` (sắp khoá) |
 | `std.rand` | `seeded` `int` `float` `bool` `bytes` `uuid` `choice` `shuffle` | `rand.seeded(42)` → `Ok(())`; `rand.int(1, 6)` → `[1,6]`; `rand.float()` → `[0,1)`; `rand.bytes(4)` → `list[int]` 0..255; `rand.uuid()` → UUID v4 hình thức; `rand.choice(["a","b"])`; `rand.shuffle([1,2,3])` (PRNG tất định, **không phải CSPRNG**; `choice([])` trap) |
 | `std.env` | `get` `has` `vars` `os` `arch` `home_dir` `temp_dir` | `env.get("HOME")` → `Some(/home/ps)`; `env.has("HOME")` → `true`; `env.os()` → `linux`; `env.vars()` → `map[str, str]` sắp theo tên; `env.temp_dir()` → `Ok(/tmp)` (`get`/`home_dir` trả `str?`, non-UTF8 ⇒ `None`; `temp_dir` trả `Result`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.io` | `eprint` `eprintln` `is_tty` `read_stdin` | `io.eprint("x")`/`io.eprintln("y")` ghi **stderr** (không vào stdout); `io.is_tty()` → `false` khi stdout bị pipe; `io.read_stdin()` → `Ok(str)` tới EOF (cap 8 MiB, UTF-8 lossy, frame async ⇒ `Err`); lỗi ghi ⇒ `Err`, không trap; thiếu host ⇒ `VS0604` |

@@ -455,7 +455,7 @@ ok 2 - cong_so_am
 | **macOS `arm64`** | **Tier 1** — biên dịch từ nguồn (không Landlock) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 237`, 16 module):** `std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time` (UTC ISO-8601, `sleep_ms` sync-only), `std.crypto` (SHA-256 / HMAC-SHA256 / `ct_eq`), `std.net`, `std.http` (HTTP/1.1 keep-alive & HTTP/2, TLS, `gzip`, `request`/`post`/`put`/`patch`/`delete`, `HttpResp`), `std.sqlite`, `std.math` (f64/i64 thuần), `std.base64` (chuẩn + URL-safe), `std.env` (get/has/vars/os/arch/home_dir/temp_dir), `std.io` (eprint/eprintln/is_tty/read_stdin), `std.rand` (seeded/int/float/bool/bytes/uuid/choice/shuffle; PRNG tất định, không CSPRNG).
+**Thư viện chuẩn (`API-STD = 241`, 17 module):** `std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time` (UTC ISO-8601, `sleep_ms` sync-only), `std.crypto` (SHA-256 / HMAC-SHA256 / `ct_eq`), `std.net`, `std.http` (HTTP/1.1 keep-alive & HTTP/2, TLS, `gzip`, `request`/`post`/`put`/`patch`/`delete`, `HttpResp`), `std.sqlite`, `std.math` (f64/i64 thuần), `std.base64` (chuẩn + URL-safe), `std.env` (get/has/vars/os/arch/home_dir/temp_dir), `std.io` (eprint/eprintln/is_tty/read_stdin), `std.rand` (seeded/int/float/bool/bytes/uuid/choice/shuffle; PRNG tất định, không CSPRNG), `std.url` (encode/decode/parse_query/build_query).
 
 ---
 
