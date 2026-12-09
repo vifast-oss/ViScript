@@ -7279,3 +7279,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `v0.2.0`.
 - **Chưa làm trong sóng này**: chưa tag/Release `v0.2.0`; asset đa nền (Linux/Windows/macOS,
   VSIX, `visup`, `SHA256SUMS`) và `install.sh`/`install.ps1` sẽ ở Sóng 130 khi cổng 3 OS xanh.
+
+### VD-527 — Sóng 130 (`plan/release-v020-tag`): phát hành `v0.2.0`, 9 asset, E2E 2 nền *(A0, 2026-12-09)*
+
+- **Bối cảnh**: Sóng 129 đã bump `0.2.0` và 8/8 cổng xanh trên `215610b7`. Sóng 130 đóng
+  gói/phát hành thật.
+- **Tag/Release**: tag annotated `v0.2.0` @ `215610b705b60a7287cebd662fcc225a1eb0879f`;
+  Release `ViScript v0.2.0` (`Latest`, không prerelease), **9 asset**:
+  `vis` Linux `.tar.gz` + Windows `.zip`, `visup` Linux + Windows `.exe`,
+  `viscript-0.2.0.vsix`, `install.sh`, `install.ps1`, `channel-stable.json` (2 target),
+  `SHA256SUMS` (8/8 verify). Tag/Release `v0.1.0`/`v0.1.1` giữ nguyên.
+- **Sự cố 1 — `net-sig`**: lượt build `visup` đầu thiếu `--features net-sig` ⇒
+  `visup update` fail-closed. Đã build lại cả 2 nền với `--features net-sig`, thay asset.
+  **Quy tắc**: binary `visup` phát hành **bắt buộc** feature `net-sig`.
+- **Sự cố 2 — cache CDN**: URL `releases/download/...` tiếp tục trả byte cũ ~5 phút sau
+  khi thay asset dù API digest đã mới; phải chờ cache hết hạn và **verify bằng tải thật**
+  (không tin `gh release view`).
+- **E2E**: `ps` Linux và `psvn` Windows đều cài từ Release, `visup update stable` →
+  `0.2.0`, `vis --version` = `0.2.0`, file/`-e`/shebang/`--interp` parity PASS.
+- **Nợ ghi nhận**: `install.sh --from-dir` chọn `visup-*` đầu tiên (glob lexical), nếu
+  thư mục có cả Windows lẫn Linux sẽ chọn `.exe`; offline phải dùng thư mục đúng nền.
+- **Bất biến**: không đổi mã nguồn sản phẩm; VBC1=2, Value 32B, 0 unsafe,
+  `API-STD=258`, `API-CODES=57`.

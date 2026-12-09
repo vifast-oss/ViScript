@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-514`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **515** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **516** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -529,3 +529,4 @@
 | VD-524 | Sóng 127 (`plan/qa-debt`): dọn nợ audit + `time.parse_duration`/`format_duration`, API-STD 255 | đã chốt | 7231 |
 | VD-525 | Sóng 128 (`plan/std-crypto512`): SHA-512/HMAC-SHA512, API-STD 258 | đã chốt | 7252 |
 | VD-526 | Sóng 129 (`plan/release-v020`): bump `0.1.1 → 0.2.0`, mốc thư viện thực dụng | đã chốt | 7264 |
+| VD-527 | Sóng 130 (`plan/release-v020-tag`): phát hành `v0.2.0`, 9 asset, E2E 2 nền | đã chốt | 7283 |
