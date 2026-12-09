@@ -7694,3 +7694,17 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `stdid_tests` 307; `stdlib_ty` 307; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-546 — Sóng 148 (`plan/vi-du-version-math`): 2 ví dụ SemVer + báo cáo số *(A0, 2026-12-10)*
+
+- **Bối cảnh**: các API mới Sóng 144–147 (`semver.compare`, `math.gcd/lcm/is_prime`,
+  `list.group_by/frequency`, `str.to_fixed`) chưa có ví dụ end-to-end; người dùng cần mẫu chạy
+  thật để học.
+- **Thêm (không đổi API)**:
+  - `vi-du/version-gate.vis` — `semver.is_valid` + `compare` với mốc `1.4.0`, xử lý
+    prerelease/build/chuỗi sai cú pháp; in `str.to_fixed(2.0/3.0, 3)`.
+  - `vi-du/bao-cao-so.vis` — `list.group_by` theo chỉ số + `list.sum`/`map`, `list.frequency`,
+    `math.gcd/lcm/is_prime`, `str.to_fixed`.
+  - `test/vi-du-smoke.sh` mở rộng **24 → 36 ca** (2 engine × 18), kiểm stdout/mã thoát.
+- **Không đổi**: API-STD giữ 307/26, không thêm Ty/module, không đổi code runtime.
+- **Bằng chứng**: smoke **36/36 PASS** trên `ps` (interp + VM); gate --fast + psvn gate.
