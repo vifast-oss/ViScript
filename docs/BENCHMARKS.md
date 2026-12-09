@@ -147,6 +147,90 @@ Parity: `VIS_DIFF_N=100000 ./bin/vis-diff` cho `lech=0` (95.471/100.000 chương
 | str_transform | 9.000 | 7.905 | 6.965 | 4.523 | 1.99x | 1.54x |
 | stream_pipeline | 24.000 | 22.744 | 5.081 | 5.214 | 4.60x | 0.97x |
 
+## Môi trường đo (Sóng 112, chính thức)
+
+| Trường | Giá trị |
+|---|---|
+| Ngày đo (UTC) | 2026-12-09T06:24:46Z |
+| Máy | Linux 7.0.0-44-generic x86_64 |
+| CPU | 12th Gen Intel(R) Core(TM) i5-1235U (12 lõi) |
+| Loadavg (trước / sau) | 0.67 / 0.72 (yên tĩnh; emulator Android đã tắt) |
+| Git HEAD | `536ab0be` (Sóng 112, sau ST-424) |
+| ViScript | `vis 0.1.0` (release, sha256 `17441d56f6b8f2f21ab977d5e2aece264171ddf12eeddfc80adaf343bb56e7db`) |
+| Python | `Python 3.14.4` |
+| Rust | `rustc 1.100.0 (0ef1bc386 2026-11-09)` |
+| Số lần chạy | `runs=5`, `warmup=1` |
+
+## Kết quả Sóng 112 (median, 5 engine)
+
+Đơn vị: ms. `interp/vm` là tỉ số `vis-interp` chia `vis-vm` (càng lớn càng cho thấy chọn engine quan trọng). `vm/python`/`vm/rust` là tỉ số `runtime_ms` của `vis-vm` chia engine kia.
+
+| Bài | vis-interp (rt/wall) | vis-vm (rt/wall) | vis-vm-cached (rt/wall) | python (rt/wall) | rust (rt/wall) | interp/vm | vm/python | vm/rust |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fib_iter | 118.347 / 121.083 | 10.122 / 12.524 | 10.248 / 12.979 | 10.596 / 19.028 | 1.233 / 2.109 | 11.69x | 0.96x | 8.21x |
+| fib_rec | 336.460 / 338.750 | 25.020 / 27.484 | 25.323 / 27.082 | 20.242 / 29.155 | 1.233 / 2.272 | 13.45x | 1.24x | 20.29x |
+| json_roundtrip | 10.800 / 13.585 | 9.324 / 12.528 | 9.072 / 11.951 | 3.740 / 17.141 | skip (stdlib 2 chiều) | 1.16x | 2.49x | - |
+| map_lookup | 82.102 / 84.691 | 22.417 / 24.947 | 22.886 / 24.972 | 17.465 / 26.927 | 7.031 / 8.018 | 3.66x | 1.28x | 3.19x |
+| set_ops | 14.696 / 17.302 | 0.669 / 3.070 | 0.673 / 3.122 | 0.190 / 12.051 | 0.330 / 1.201 | 21.97x | 3.52x | 2.03x |
+| sha256_hash | 2.980 / 5.658 | 1.208 / 4.419 | 1.277 / 4.490 | 0.832 / 11.651 | skip (stdlib 2 chiều) | 2.47x | 1.45x | - |
+| sieve | 40.291 / 42.865 | 3.874 / 6.525 | 4.694 / 8.090 | 1.981 / 11.629 | 0.134 / 1.136 | 10.40x | 1.96x | 28.91x |
+| sort_records | 26.557 / 29.400 | 2.110 / 4.811 | 1.997 / 4.421 | 1.133 / 20.758 | 0.093 / 0.994 | 12.59x | 1.86x | 22.69x |
+| str_transform | 10.538 / 12.932 | 5.133 / 7.658 | 5.965 / 8.882 | 1.377 / 11.965 | 1.724 / 3.088 | 2.05x | 3.73x | 2.98x |
+| stream_pipeline | 24.205 / 26.100 | 2.955 / 5.239 | 2.913 / 5.176 | 1.690 / 12.412 | 0.352 / 1.595 | 8.19x | 1.75x | 8.39x |
+
+Kỹ thuật tạo bước nhảy Sóng 112 (`ST-421a..d`, `ST-422..424`, VD-505):
+
+- **ST-421a**: `.stream()` **chia sẻ** `Rc<Vec<Value>>` của nguồn (0 copy, CoW giữ đúng ảnh chụp cũ); `take(0)` chốt `done` lúc dựng; bỏ clone closure mỗi phần tử; `FrameExtras` cấp lười (`None` khi không capture/writeback) — bớt 1 `malloc`/callback; `list.sort` bớt 1 lần copy.
+- **ST-421b**: 5 `FastOp` mới — `SetAddLocal`, `SetHasLocalJumpFalse`, `RemLocalConstAssign`, `DivRemConstAssign`, `AddModConstAssign` (giữ đúng `steps`/`budget`, rơi về chuẩn khi sai kiểu/tràn/số âm).
+- **ST-421c**: `fast_interp` tự viết itoa (0 `core::fmt`) + `with_capacity` sát sức chứa; `str.len()` ASCII fast-path.
+- **ST-421d**: `VisMap::insert` băm **một lần**; `VisSet`/`VisMap::clone` giữ chỉ mục băm (memcpy thay vì băm lại N phần tử sau CoW).
+- **ST-422**: tách `Frame`/`FrameExtras`/`CapturedEnv` sang `vm/frame.rs`; `vm.rs` 1.042 → 914 dòng.
+- **ST-423**: `eval_vm_func_1_fast` cho lambda 1 đối số dạng `*Ret` (bỏ cả prologue capture, 0 `Th`/0 khung/0 `Box`), charge `steps`/`budget`/`dinh` y hệt; +5 unit test biên.
+- **ST-424**: tách `FastOp`/`CmpKind` sang `vm/fast_op.rs` giữ R1 ≤ 1.000 dòng; 8/8 cổng + đo lại.
+
+## So sánh S111 → S112 (official, cùng máy & quy trình)
+
+| Bài | S111 (rt) | S112 (rt) | Δ |
+|---|---:|---:|---:|
+| fib_iter | 10.674 | 10.122 | −5,2% |
+| fib_rec | 24.700 | 25.020 | +1,3% |
+| json_roundtrip | 7.797 | 9.324 | +19,6% |
+| map_lookup | 21.796 | 22.417 | +2,8% |
+| set_ops | 1.092 | 0.669 | **−38,7%** |
+| sha256_hash | 1.289 | 1.208 | −6,3% |
+| sieve | 4.483 | 3.874 | **−13,6%** |
+| sort_records | 2.623 | 2.110 | **−19,6%** |
+| str_transform | 4.523 | 5.133 | +13,5% |
+| stream_pipeline | 5.214 | 2.955 | **−43,3%** |
+| **geomean** | **5.300** | **5.096** | **−3,8%** |
+
+`json_roundtrip`/`str_transform` nhích xấu trong bảng official là **nhiễu lập lịch P/E-core** (đo không ghim CPU): A/B ghim 1 nhân P cho `json` +1,0% và `str_transform` −4,2% (xem bảng dưới). Bảng official giữ nguyên quy ước "không ghim CPU" để so sánh được với S108–S111.
+
+## Hiệu ứng thực (A/B ghim 1 nhân P, 11 vòng, min-of-median)
+
+Cùng binary gốc `61138b2a` (dựng debuginfo) và binary Sóng 112, chạy xen kẽ trên **một nhân P** để loại nhiễu lịch:
+
+| Bài | Trước | Sau | Δ |
+|---|---:|---:|---:|
+| fib_iter | 6.877 | 6.990 | +1,6% |
+| fib_rec | 20.526 | 20.704 | +0,9% |
+| json_roundtrip | 5.627 | 5.682 | +1,0% |
+| map_lookup | 17.834 | 17.778 | −0,3% |
+| set_ops | 623 | 447 | **−28,3%** |
+| sha256_hash | 669 | 526 | **−21,4%** |
+| sieve | 2.597 | 2.432 | −6,4% |
+| sort_records | 1.638 | 1.281 | **−21,8%** |
+| str_transform | 2.808 | 2.691 | −4,2% |
+| stream_pipeline | 3.532 | 1.983 | **−43,9%** |
+| **geomean 10 bài** | | | **−14,4%** (bản scale 10×: −15,3%) |
+
+## Nhận xét khách quan (Sóng 112)
+
+- **Chọn engine quan trọng hơn mọi tối ưu vi mô**: `vis-interp` chậm hơn `vis-vm` **1,16×–22×** (geomean ~7×). Hiện `vis run`/`vis test` mặc định **interp** (`--vm` mới bật) — người dùng đang chịu engine chậm hơn nhiều lần. Đổi mặc định sang VM (+cache) là việc của Sóng 113 (`v0.1.1`).
+- **KPI Sóng 112**: geomean official **5,096 ms** (mục tiêu ≤ 3,8 ms — **chưa đạt**; đo ghim nhân cho thấy mức thật ~2,4 ms cho 6/10 bài nhưng quy ước công bố là không ghim); `runtime_ms` thắng Python **1/10** (fib_iter 0,96×; map_lookup 1,28× và fib_rec 1,24× đã tiệm cận); `wall_ms` thắng Python **10/10**.
+- **Còn chậm hơn Python** tập trung ở: `set_ops` 3,52× (hash index), `str_transform` 3,73× (split/replace cấp phát), `json_roundtrip` 2,49× (dựng cây 2 lượt), `sieve` 1,96× (dispatch + bit/list), `sort_records` 1,86× (record 5 alloc + closure). Đó là các ST tiếp theo của Chặng 1–2.
+- **Bất biến giữ nguyên**: 0 `unsafe`, 0 dep Cargo mới, `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 = 37/40`, max `src/` 996 dòng, `BLOCK_COUNT = 31`.
+
 ## Tái lập trên máy của bạn
 
 Yêu cầu: Python 3, Rust toolchain (có `rustc`), và binary `vis`.
