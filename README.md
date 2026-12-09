@@ -439,6 +439,7 @@ ok 2 - cong_so_am
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — bảng tra cứu chi tiết ViScript ↔ Python ↔ Rust ↔ TS/JS.
 - [`vi-du/`](vi-du/) — các ví dụ chạy được: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`.
 - [`docs/VISUP.md`](docs/VISUP.md) — hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
+- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 10 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.1.0` (SemVer `0.x`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) — cài đặt và cấu hình extension VS Code.
