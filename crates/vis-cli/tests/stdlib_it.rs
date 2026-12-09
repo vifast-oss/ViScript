@@ -74,6 +74,8 @@ mod semver;
 #[path = "stdlib_it/sort_by_str.rs"]
 mod sort_by_str;
 
+#[path = "stdlib_it/str_chars.rs"]
+mod str_chars;
 #[path = "stdlib_it/str_parse_fixed.rs"]
 mod str_parse_fixed;
 

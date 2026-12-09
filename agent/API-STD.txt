@@ -259,10 +259,12 @@ str.byte_len	(str) -> int
 str.center	(str, int, str) -> str
 str.char_at	(str, int) -> str?
 str.char_count	(str) -> int
+str.chars	(str) -> list[str]
 str.contains	(str, str) -> bool
 str.count	(str, str) -> int
 str.ends_with	(str, str) -> bool
 str.find	(str, str) -> int?
+str.from_chars	(list[str]) -> Result[str, Error]
 str.is_ascii	(str) -> bool
 str.is_ascii_alphabetic	(str) -> bool
 str.is_ascii_alphanumeric	(str) -> bool

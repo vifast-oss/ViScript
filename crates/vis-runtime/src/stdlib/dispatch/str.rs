@@ -211,6 +211,28 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             Ok(strparsebool::goi(s))
         }
+        // **Sóng 151 (VD-549)** — scalar Unicode; `from_chars` đòi đúng 1 scalar/phần tử.
+        StdId::StrChars => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            Ok(strchars::goi(s))
+        }
+        StdId::StrFromChars => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut ds = Vec::with_capacity(xs.len());
+            for (i, v) in xs.iter().enumerate() {
+                let Value::Str(s) = v else {
+                    return Err(loi(
+                        format!("`{name}`: phần tử {i} phải là `str`, được `{}`", v.show()),
+                        span,
+                    ));
+                };
+                ds.push(s.clone());
+            }
+            match strfromchars::from_chars(&ds) {
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+            }
+        }
         StdId::StrToFixed => {
             let Value::Float(f) = &args[0] else {
                 unreachable!("kiem_by_id đã kiểm float")

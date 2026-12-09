@@ -428,6 +428,9 @@ std_registry! {
     // ----- std.fs JSON (Sóng 150, VD-548) -----
     FsReadJson => "fs.read_json": [Ty::Str] -> Ty::ResultJsonErr,
     FsWriteJson => "fs.write_json": [Ty::Str, Ty::Var(0)] -> Ty::ResultUnitStr,
+    // ----- std.str chars (Sóng 151, VD-549) -----
+    StrChars => "str.chars": [Ty::Str] -> Ty::ListStr,
+    StrFromChars => "str.from_chars": [Ty::ListStr] -> Ty::ResultStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

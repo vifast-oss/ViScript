@@ -38,6 +38,7 @@ pub(crate) use sqlite::index::sqliteidxcols;
 pub(crate) use sqlite::introspect::{sqlitedblist, sqliteexists, sqliteidx};
 pub(crate) use sqlite::pragma::{sqliteappid, sqlitecols, sqlitedataver};
 pub(crate) use sqlite::schema::{sqliteidxexists, sqlitejournal, sqlitepk, sqliteschema};
+pub(crate) use str::chars::{chars as strchars, fromchars as strfromchars};
 pub(crate) use str::parse::{
     parsebool as strparsebool, strlen, strmatches, strpad, strparse, strparsefloat,
     tofixed as strtofixed,
@@ -150,7 +151,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrIsAscii | StdId::StrIsAsciiDigit
         | StdId::StrIsAsciiAlphabetic | StdId::StrIsAsciiAlphanumeric
         | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank
-        | StdId::StrParseBool | StdId::StrToFixed => dispatch::str::goi(id, args, span),
+        | StdId::StrParseBool | StdId::StrToFixed
+        | StdId::StrChars | StdId::StrFromChars => dispatch::str::goi(id, args, span),
         StdId::SemverIsValid | StdId::SemverCompare => dispatch::semver::goi(id, args, span),
         StdId::ListIsEmpty | StdId::ListSort | StdId::ListSortBy
         | StdId::ListReverse | StdId::ListUnique | StdId::ListConcat
