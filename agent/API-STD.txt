@@ -10,6 +10,8 @@
 # CAM KẾT TƯƠNG THÍCH (VD-129): KHÔNG xoá, KHÔNG đổi tên, KHÔNG đổi nghĩa,
 # KHÔNG tái dùng số mã/số thẻ. Thêm mới CHỈ khi có VD nêu đích danh tên được thêm.
 # Tệp thuộc Agent 0 sau lần tạo đầu (ST-126). Định dạng: <khoá><TAB><giá trị>.
+args.help	(str, list[str]) -> str
+args.parse	(list[str], list[str]) -> Result[Json, Error]
 base64.decode	(str) -> Result[list[int], Error]
 base64.decode_str	(str) -> Result[str, Error]
 base64.decode_url	(str) -> Result[list[int], Error]

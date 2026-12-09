@@ -7,6 +7,7 @@
 //! không im lặng) để bảo vệ khi router lệch. Số hàm std hiện hành xem `StdId::COUNT`
 //! / `agent/API-STD.txt` (không ghim số ở comment).
 
+pub(crate) mod args;
 pub(crate) mod base64;
 pub(crate) mod bytes;
 pub(crate) mod crypto;

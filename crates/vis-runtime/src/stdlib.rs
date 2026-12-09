@@ -242,6 +242,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
             dispatch::crypto::goi(id, args, span)
         }
         id @ (StdId::TomlDecode | StdId::TomlEncode) => dispatch::toml::goi(id, args, span),
+        id @ (StdId::ArgsParse | StdId::ArgsHelp) => dispatch::args::goi(id, args, span),
         id @ (StdId::JsonGetPath
         | StdId::JsonAsStr
         | StdId::JsonAsInt

@@ -24,6 +24,8 @@ impl Drop for TamDir {
     }
 }
 
+#[path = "stdlib_it/args.rs"]
+mod args;
 #[path = "stdlib_it/bytes.rs"]
 mod bytes;
 #[path = "stdlib_it/crypto512.rs"]

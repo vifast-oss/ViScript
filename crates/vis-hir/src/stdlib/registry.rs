@@ -382,14 +382,17 @@ std_registry! {
     // ----- std.toml (Sóng 133, VD-530) -----
     TomlDecode => "toml.decode": [Ty::Str] -> Ty::ResultJsonErr,
     TomlEncode => "toml.encode": [Ty::Json] -> Ty::ResultStrErr,
+    // ----- std.args (Sóng 134, VD-532) -----
+    ArgsParse => "args.parse": [Ty::ListStr, Ty::ListStr] -> Ty::ResultJsonErr,
+    ArgsHelp => "args.help": [Ty::Str, Ty::ListStr] -> Ty::Str,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 22] = [
+pub const MODULES: [&str; 23] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
-    "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml",
+    "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).
