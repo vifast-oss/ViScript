@@ -127,6 +127,7 @@ list.min	(list[T]) -> T
 list.min_float	(list[float]) -> float?
 list.partition	(list[T], fn(T) -> bool) -> list[list[T]]
 list.product	(list[int]) -> int
+list.reduce	(list[T], K, fn(U, T) -> U) -> K
 list.reverse	(list[T]) -> list[T]
 list.sort	(list[T]) -> list[T]
 list.sort_by	(list[T], fn(T) -> int | str) -> list[T]

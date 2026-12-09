@@ -298,6 +298,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             ))
         }
         // `f` trả `bool`; kết quả `[đúng, sai]`, giữ thứ tự; gọi `f` đúng một lần mỗi phần tử.
+        // **Sóng 154 (VD-552)** — fold **trái**: `f(acc, x)` từng phần tử; rỗng ⇒ `init`;
+        // `f` gọi đúng một lần mỗi phần tử, lỗi/trap của `f` lan truyền nguyên vẹn.
+        StdId::ListReduce => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut acc = args[1].clone();
+            for x in xs {
+                acc = host.call(&args[2], vec![acc, x.clone()], span)?;
+            }
+            Ok(acc)
+        }
         StdId::ListPartition => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let mut dung = Vec::new();

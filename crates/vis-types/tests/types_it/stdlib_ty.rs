@@ -34,7 +34,7 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
             kiem_var(*p);
             // `FnKhoa` là **ngoại lệ có ghi** ⇒ hạ thành `{error}` (tầng chạy kiểm, ST-56);
             // còn lại **mọi** tham số phải hạ được (tổng).
-            if matches!(p, Ty::FnKhoa | Ty::FnStr | Ty::FnBool) {
+            if matches!(p, Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2) {
                 assert_eq!(p.sang_type(), Type::Error);
                 continue;
             }
@@ -57,8 +57,8 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     // chi tiết trong `CHANGELOG.md` / `agent/archive/journal-pre-v040/vd260-report.md`. Assertion dưới khoá tổng.
     assert_eq!(
         FUNCS.len(),
-        314,
-        "bảng chữ ký phải đủ 314 hàm (VD-551: thêm map.invert)"
+        315,
+        "bảng chữ ký phải đủ 315 hàm (VD-552: thêm list.reduce)"
     );
 }
 
