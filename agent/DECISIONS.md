@@ -7067,3 +7067,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   hoãn. WASI không cài host ⇒ `VS0604` (test unit đường `None`).
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `VBC1 VERSION = 2`, `Value` 32 B, `API-CODES = 57`,
   R8 không thêm tệp test cấp 1. Cổng Sóng 118: xem `R52`.
+
+### VD-516 — Sóng 119 (`plan/std-http-v2`): `std.http` v2, `HttpResp`, API-STD 227 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: `std.http` cũ chỉ có GET/HEAD; client thực dụng cần POST/PUT/PATCH/DELETE,
+  header/thân request và response đầy đủ. Cặp Beam/Iceman thống nhất: **không** thêm record
+  dựng sẵn (tránh `RecId`/`Value 32 B`); `HttpResp` là **tên kiểu** `Ty::HttpResp` nhưng biểu
+  diễn dưới là `map[str, {error}]` `{status:int, headers:map[str,str], body:str}`. Iceman bác
+  "optional args" — dùng arity cố định + hàm `*_timeout` tường minh.
+- **API**: thêm 9 hàm — `get_resp`, `get_resp_timeout`, `request(method,url,body,headers)`,
+  `request_timeout(...,ms)`, `post`, `post_json`, `put`, `patch`, `delete`; tất cả trả
+  `Result[HttpResp, Error]`. `get`/`head` cũ giữ nguyên ngữ nghĩa. 218 → **227 hàm**.
+- **`vis-http`**: `request::yeu_cau_http_than` dựng request có `Content-Length` theo **byte**,
+  `Accept-Encoding: gzip`, header người dùng; `kiem_header_nguoi_dung` chặn CR/LF/tên không
+  token và bỏ header khung (`Host`/`Content-Length`/`Connection`/`Transfer-Encoding`).
+  `client::http_request` trả `Ok` cho **mọi** mã HTTP (3xx/4xx/5xx), chỉ `Err` khi mạng/URL/
+  timeout/cap; **không tự theo redirect** (an toàn cho method có thân); H1 sync (h2 chưa nhận
+  body); thân request ≤ `MAX_HTTP` 8 MiB; response vẫn cap 8 MiB + chống zip-bomb.
+- **Runtime**: `dispatch/fsnet` + `fs_net/dispatch` route 9 `StdId`; response map dựng
+  `{status,headers,body}`; `headers` map **last-wins** (mất header trùng — ghi rõ). Async:
+  method mới trả `Err(Error)` "không fallback blocking" thay vì chặn frame.
+- **Test**: unit request builder (Content-Length 10 byte UTF-8, chặn `\r\n`/tên header xấu,
+  bỏ `Host` người dùng); 7 ca E2E mock TCP (POST body/header, post_json Content-Type, 404 vẫn
+  `Ok`, PUT/PATCH/DELETE đúng method, chunked, KHÔNG theo 302, header injection bị chặn
+  **trước khi nối**); parity interp≡VM từng byte.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `VBC1 = 2`, `Value` 32 B, `API-CODES = 57`, R8 không
+  thêm tệp test cấp 1 (`http_v2.rs` nằm trong `net_pkg_it/`). Cổng: xem `R53`.
