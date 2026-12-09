@@ -230,8 +230,15 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::SqliteSchemaVersion | StdId::SqliteUserVersion
         | StdId::SqliteApplicationId | StdId::SqliteDataVersion
         | StdId::SqliteJournalMode | StdId::SqliteDatabaseList => dispatch::sqlite::goi(host, id, args, span),
-        StdId::CryptoSha256 | StdId::CryptoSha256Bytes | StdId::CryptoHmacSha256
-        | StdId::CryptoCtEq | StdId::CryptoHexEncode | StdId::CryptoHexDecode => {
+        StdId::CryptoSha256
+        | StdId::CryptoSha256Bytes
+        | StdId::CryptoHmacSha256
+        | StdId::CryptoSha512
+        | StdId::CryptoSha512Bytes
+        | StdId::CryptoHmacSha512
+        | StdId::CryptoCtEq
+        | StdId::CryptoHexEncode
+        | StdId::CryptoHexDecode => {
             dispatch::crypto::goi(id, args, span)
         }
         id @ (StdId::MathAbs

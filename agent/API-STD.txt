@@ -20,8 +20,11 @@ crypto.ct_eq	(str, str) -> bool
 crypto.hex_decode	(str) -> Result[list[int], Error]
 crypto.hex_encode	(list[int]) -> Result[str, Error]
 crypto.hmac_sha256	(str, str) -> str
+crypto.hmac_sha512	(str, str) -> str
 crypto.sha256	(str) -> str
 crypto.sha256_bytes	(list[int]) -> Result[str, Error]
+crypto.sha512	(str) -> str
+crypto.sha512_bytes	(list[int]) -> Result[str, Error]
 csv.encode	(list[list[str]]) -> str
 csv.parse	(str) -> Result[list[list[str]], Error]
 env.arch	() -> str
