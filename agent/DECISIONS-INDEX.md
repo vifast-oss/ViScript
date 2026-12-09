@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-514`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **519** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **520** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -533,3 +533,4 @@
 | VD-528 | Sóng 131 (`plan/std-bytes`): `std.bytes` trên kiểu `bytes` thật, API-STD 268 | đã chốt | 7305 |
 | VD-529 | Sóng 132 (`plan/std-json-helpers`): 8 helper `std.json`, API-STD 276 | đã chốt | 7333 |
 | VD-530 | Sóng 133 (`plan/std-toml`): `std.toml` subset thực dụng, API-STD 278/22 | đã chốt | 7354 |
+| VD-531 | Sửa flake `vs3_worker::spawn_shared_stress_rounds_read_only` (budget chunk) | đã chốt | 7384 |

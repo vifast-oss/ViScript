@@ -938,7 +938,11 @@ fn spawn_shared_stress_rounds_read_only() {
         );
         assert_shared_payload(&payload, round, "cross-write");
 
-        // D. Budget cạn W=4: used+remaining==limit, used=limit/2, remaining=0.
+        // D. Budget cạn W=4: tổng tiêu thụ không vượt limit. Lease reserve theo chunk 256 và
+        // mỗi task chỉ charge 1 rồi drop ⇒ khi pool cạn, các đơn vị dư trong lease đang giữ
+        // được hoàn lại sau đó; nếu hàng đợi vừa hết thì `used` có thể thấp hơn limit tới
+        // (W-1)*(chunk-1) và `remaining` > 0. Bất biến đúng: used+remaining==limit,
+        // exhausted=true, số outcome Ok == used.
         let b = Arc::new(SharedBudget::new((SHARED_N / 2) as u64, 256));
         let mut pool = WorkerPool::with_budget(4, env(), Arc::clone(&b)).expect("pool exhausted");
         for _ in 0..SHARED_N {
@@ -953,9 +957,16 @@ fn spawn_shared_stress_rounds_read_only() {
         peak_threads = peak_threads.max(status_kb("Threads:"));
         let r = pool.join().expect("join shared exhausted");
         let snap = r.budget.expect("budget exhausted");
+        let limit = (SHARED_N / 2) as i64;
+        let ok = r.outcomes.iter().filter(|o| o.result.is_ok()).count() as i64;
         assert_eq!(r.outcomes.len(), SHARED_N, "vòng {round}: outcomes budget");
-        assert_eq!(snap.used, (SHARED_N / 2) as i64, "vòng {round}: used cạn");
-        assert_eq!(snap.remaining, 0, "vòng {round}: remaining phải 0");
+        assert_eq!(ok, snap.used, "vòng {round}: số task Ok phải bằng used");
+        assert!(snap.used <= limit, "vòng {round}: used vượt limit");
+        assert!(
+            snap.used >= limit - 3 * 255,
+            "vòng {round}: used quá thấp ({} < {limit})",
+            snap.used
+        );
         assert_eq!(
             snap.used + snap.remaining,
             snap.limit,
@@ -965,6 +976,10 @@ fn spawn_shared_stress_rounds_read_only() {
         assert!(
             r.outcomes.iter().any(|o| o.result.is_err()),
             "vòng {round}: phải có task lỗi ngân sách"
+        );
+        assert!(
+            r.outcomes.iter().any(|o| o.result.is_ok()),
+            "vòng {round}: phải có task tiêu ngân sách thành công"
         );
         assert_eq!(
             Arc::strong_count(&payload),

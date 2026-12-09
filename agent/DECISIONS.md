@@ -7380,3 +7380,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `api_dong_bang` 3/3; `agent/API-STD.txt` regen 278/22.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (parser tách 3 tệp trong `toml/`).
+
+### VD-531 — Sửa flake `vs3_worker::spawn_shared_stress_rounds_read_only` (budget chunk) *(A0, 2026-12-10)*
+
+- **Hiện tượng**: trên `psvn` (Windows, chạy song song toàn suite) test đỏ ngẫu nhiên tại
+  khối D — `used = 4745` thay vì `5000` (S132 và S133 mỗi lần một lần; chạy đơn luôn xanh).
+- **Nguyên nhân**: `SharedBudget` cấp **lease theo chunk 256** cho từng task. Khi pool cạn,
+  các lease đang giữ có thể còn tới `chunk-1 = 255` đơn vị chưa tiêu; chúng được **hoàn**
+  khi task drop. Nếu hàng đợi vừa hết đúng lúc đó, `used` dừng dưới `limit` và `remaining`
+  trở lại dương — đúng ngữ nghĩa "không tiêu quá limit", nhưng **không** đúng kỳ vọng cũ
+  `used == limit`, `remaining == 0`.
+- **Sửa**: test khẳng định **bất biến đúng**: `used + remaining == limit`; `used <= limit`;
+  `used >= limit - 3*(chunk-1)` (tối đa 3 lease khác đang giữ dư); `exhausted == true`;
+  **số outcome `Ok` == `used`** (mỗi task Ok charge đúng 1) và có ít nhất một task lỗi.
+  Không đổi mã sản phẩm, không đổi ngữ nghĩa `charge`/`reserve`.
+- **Bằng chứng**: chạy đơn trên `ps` 3 lần liên tiếp PASS (4,7–5,0 s); `psvn gate --fast`
+  lại toàn bộ sau sửa.
