@@ -215,7 +215,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 278 hàm / 22 module)
+## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 280 hàm / 23 module)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 
@@ -238,6 +238,7 @@ Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 | `std.env` | `get` `has` `vars` `os` `arch` `home_dir` `temp_dir` | `env.get("HOME")` → `Some(/home/ps)`; `env.has("HOME")` → `true`; `env.os()` → `linux`; `env.vars()` → `map[str, str]` sắp theo tên; `env.temp_dir()` → `Ok(/tmp)` (`get`/`home_dir` trả `str?`, non-UTF8 ⇒ `None`; `temp_dir` trả `Result`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.io` | `eprint` `eprintln` `is_tty` `read_stdin` | `io.eprint("x")`/`io.eprintln("y")` ghi **stderr** (không vào stdout); `io.is_tty()` → `false` khi stdout bị pipe; `io.read_stdin()` → `Ok(str)` tới EOF (cap 8 MiB, UTF-8 lossy, frame async ⇒ `Err`); lỗi ghi ⇒ `Err`, không trap; thiếu host ⇒ `VS0604` |
 | `std.bytes` | `len` `slice` `concat` `from_str` `to_str` `hex` `list` `starts_with` `ends_with` `index_of` | `bytes.hex(bytes.from_str("abc"))` → `"616263"`; `bytes.to_str(b"\xff")` → `Err`; `bytes.slice(b"abcd", -2, 99)` → `b"cd"`; `bytes.list(b"\x00\xff")` → `[0, 255]` |
+| `std.args` | `parse` `help` | `args.parse(["-v","in.txt","--port=8080"], ["verbose|v:flag","port|p:int=80"])` → `Ok({positionals:["in.txt"], flags:{verbose:true}, values:{port:8080}})`; `args.help("vis", spec)` → chuỗi tất định |
 | `std.toml` | `decode` `encode` | `toml.decode("a = 1\n[b]\nc = true")` → `Ok(Obj)`; `toml.encode(j)` → `Ok(str)` (root phải `Obj`, `Null` ⇒ `Err`; date/time chưa hỗ trợ) |
 | `std.json` | `encode` `decode` `encode_pretty` `get_path` `as_str` `as_int` `as_float` `as_bool` `as_list` `as_map` `is_null` | `json.decode("[1,2]")` → `Ok(Arr([Num(1), Num(2)]))`; `json.get_path(j, "a.b.0")` → `Json?` (dot-path; gốc `""`; sai/thiếu ⇒ `None`); `json.as_int(Num(1))` → `Some(1)`, `json.as_float(Num(1))` → `Some(1.0)`; `as_list/as_map` trả `Option`; `is_null(Null)` → `true` |
 | `std.net` | `listen` `connect` `read` `write` `accept` `close` + `*_timeout`, `local_addr`, `close_listen` | TCP loopback, qua `cap[Net]` |

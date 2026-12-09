@@ -7396,3 +7396,32 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   Không đổi mã sản phẩm, không đổi ngữ nghĩa `charge`/`reserve`.
 - **Bằng chứng**: chạy đơn trên `ps` 3 lần liên tiếp PASS (4,7–5,0 s); `psvn gate --fast`
   lại toàn bộ sau sửa.
+
+### VD-532 — Sóng 134 (`plan/std-args`): `std.args` parse/help, API-STD 280/23 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: Chặng 3 hướng `v0.4.0`; `main` đã có argv truyền vào `main(argv: list[str])`,
+  nhưng thiếu bộ phân tích cờ chuẩn. Chọn 2 hàm **thuần** (không host) để dùng được cả WASI.
+- **API (2 hàm, API-STD 278 → 280, module 22 → 23)**:
+  - `args.parse(argv: list[str], spec: list[str]) -> Result[Json, Error]` — trả
+    `Json.Obj { positionals: Json.Arr[Json.Str], flags: Json.Obj{bool}, values:
+    Json.Obj{Json.Num|Json.Str} }`; mọi cờ có mặt (mặc định `false` trừ default `true`),
+    option có default có mặt, không default chỉ có khi được truyền. Dùng lại `Json` để
+    `json.get_path/as_*`/`json.encode` dùng ngay, **không** thêm `RecId`/`Value`.
+  - `args.help(program: str, spec: list[str]) -> str` — hướng dẫn **tất định** theo đúng
+    thứ tự spec, cột căn theo ký tự; spec sai ⇒ `"Lỗi spec: …\n"` (không trap).
+- **Spec**: `long ("|" short)? ":" kind ("=" default)?`; `long` bắt đầu **chữ cái ASCII** rồi
+  `[A-Za-z0-9_-]`; `short` đúng **một** ký tự ASCII chữ/số; `kind ∈ flag|str|int|float`;
+  default `flag` chỉ `true`/`false`, `int` parse `i64`, `float` hữu hạn, `str` nguyên văn;
+  trùng long/short hoặc spec hỏng ⇒ `Err` **trước khi** parse argv.
+- **Parse**: `--` lần đầu dừng; `--k=v`, `--k v`, `-sV`, `-s V`, gộp `-abc` (short cần giá trị
+  kết thúc nhóm, lấy phần còn lại của token hoặc token kế); lặp ⇒ cờ idempotent, giá trị
+  **last-wins**; `--flag=v` ⇒ lỗi; thiếu giá trị (hết argv hoặc token kế `--`) ⇒ lỗi;
+  `--k=` với `str` ⇒ chuỗi rỗng, `int`/`float` ⇒ lỗi. Token `-...` không khớp short đã khai
+  báo nhưng parse được `i64`/`f64` (`-5`, `-1.5`) ⇒ **vị trí**; còn lại ⇒ lỗi unknown.
+- **Vị trí code**: `crates/vis-core/src/args.rs` (thuần, 7 unit test) + wrapper
+  `crates/vis-runtime/src/stdlib/dispatch/args.rs`; `Ty::ListStr`/`Ty::ResultJsonErr` tái dùng.
+- **Test**: 7 unit (spec/default/long-short/gộp/`--`/số âm/lỗi/help golden) +
+  CLI parity interp ≡ VM `stdlib_it/args.rs`; `stdid_tests` 280; `stdlib_ty` 280;
+  `api_dong_bang` 3/3; `agent/API-STD.txt` regen 280/23.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1.
