@@ -7590,3 +7590,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   - `test/vi-du-smoke.sh` mở rộng **16 → 24 ca** (2 engine × 12), kiểm stdout/stderr/mã thoát.
 - **Không đổi**: API-STD giữ 296/25, không thêm Ty/module, không đổi code runtime.
 - **Bằng chứng**: smoke **24/24 PASS** trên `ps` (interp + VM); gate --fast + psvn gate @ SHA cuối.
+
+### VD-541 — Sóng 143 (`plan/std-proc-with`): `proc.run_with` (cwd + env), API-STD 297/25 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `std.proc.run` luôn chạy ở cwd kế thừa và không đặt được biến môi trường;
+  script thực dụng cần chạy công cụ trong thư mục dự án và truyền `PATH`/token cấu hình.
+- **API (1 hàm, API-STD 296 → 297, module 25 giữ nguyên)**:
+  - `proc.run_with(cmd: str, args: list[str], stdin: str, cwd: str, env: map[str,str]) -> Result[map[str,str], Error]`
+    — như `run`, nhưng đặt **cwd** cho tiến trình con (`""` ⇒ kế thừa) và **bổ sung/ghi đè**
+    các biến `env` (map rỗng ⇒ kế thừa toàn bộ); vẫn argv-only, không qua shell, cùng
+    timeout/allowlist/cap stdin và cùng map `{stdout, stderr, code, ok}`.
+- **Host**: thêm method mặc định `Ngoai::chay_day_du_with` (host cũ ⇒ trap `VS0604` rõ,
+  không bỏ qua âm thầm) + `Host::ngoai_day_du_with` (mặc định `None` ⇒ `VS0604`); native
+  `Runner` dùng `Command::current_dir`/`env`; interp/VM chuyển tiếp. Không trait mới,
+  không dependency mới.
+- **Test**: 1 unit mock `run_with` (cwd/env/stdin) + CLI parity interp ≡ VM (chạy `vis` con
+  trong `env.temp_dir()`, kiểm env + cwd + map rỗng); `stdid_tests` 297; `stdlib_ty` 297;
+  `api_dong_bang` 3/3; `agent/API-STD.txt` regen 297/25.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test đặt trong `stdlib_it/proc_with.rs` + `#[path]`).
