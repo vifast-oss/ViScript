@@ -215,7 +215,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 291 hàm / 24 module)
+## 9. Thư viện chuẩn (đóng băng — `agent/API-STD.txt`, 294 hàm / 24 module)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 
@@ -235,7 +235,7 @@ Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 | `std.csv` | `parse` `encode` `parse_with` `encode_with` | `csv.parse("a,\"b,c\"\r\n")` → `Ok([["a", "b,c"]])`; `csv.encode([["x\"y", "a,b"]])` → `"\"x\"\"y\",\"a,b\""` (CRLF giữa hàng, quote kép); `csv.parse_with(s, "\t")`/`csv.encode_with(rows, "\t")` cho TSV/`;` (delimiter một ký tự, sai ⇒ `Err`) |
 | `std.url` | `encode` `decode` `parse` `parse_query` `build_query` `join` | `url.encode("a b")` → `"a%20b"`; `url.decode("a%20b")` → `Ok("a b")` (`%` hỏng ⇒ `Err`); `url.build_query(url.parse_query("b=x+y&a=1"))` → `"a=1&b=x%20y"` (sắp khoá); `url.parse("https://x:80/a")["host"]` → `"x"`; `url.join("http://a/b/c", "../g")` → `Ok("http://a/g")` |
 | `std.rand` | `seeded` `int` `float` `bool` `bytes` `uuid` `choice` `shuffle` | `rand.seeded(42)` → `Ok(())`; `rand.int(1, 6)` → `[1,6]`; `rand.float()` → `[0,1)`; `rand.bytes(4)` → `list[int]` 0..255; `rand.uuid()` → UUID v4 hình thức; `rand.choice(["a","b"])`; `rand.shuffle([1,2,3])` (PRNG tất định, **không phải CSPRNG**; `choice([])` trap) |
-| `std.env` | `get` `has` `vars` `os` `arch` `home_dir` `temp_dir` | `env.get("HOME")` → `Some(/home/ps)`; `env.has("HOME")` → `true`; `env.os()` → `linux`; `env.vars()` → `map[str, str]` sắp theo tên; `env.temp_dir()` → `Ok(/tmp)` (`get`/`home_dir` trả `str?`, non-UTF8 ⇒ `None`; `temp_dir` trả `Result`; thiếu host/WASI ⇒ `VS0604`) |
+| `std.env` | `get` `has` `vars` `os` `arch` `home_dir` `temp_dir` `get_or` `require` `parse` | `env.get("HOME")` → `Some(/home/ps)`; `env.has("HOME")` → `true`; `env.os()` → `linux`; `env.vars()` → `map[str, str]` sắp theo tên; `env.temp_dir()` → `Ok(/tmp)`; `env.get_or("X","m")` → `str`; `env.require("X")` → `Err` nếu thiếu; `env.parse("A=1\nB=\"x\"")` → `Ok(map)` (.env; `#` comment, `export`, quote đơn/kép, last-wins) (`get`/`home_dir` trả `str?`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.io` | `eprint` `eprintln` `is_tty` `read_stdin` | `io.eprint("x")`/`io.eprintln("y")` ghi **stderr** (không vào stdout); `io.is_tty()` → `false` khi stdout bị pipe; `io.read_stdin()` → `Ok(str)` tới EOF (cap 8 MiB, UTF-8 lossy, frame async ⇒ `Err`); lỗi ghi ⇒ `Err`, không trap; thiếu host ⇒ `VS0604` |
 | `std.bytes` | `len` `slice` `concat` `from_str` `to_str` `hex` `list` `starts_with` `ends_with` `index_of` | `bytes.hex(bytes.from_str("abc"))` → `"616263"`; `bytes.to_str(b"\xff")` → `Err`; `bytes.slice(b"abcd", -2, 99)` → `b"cd"`; `bytes.list(b"\x00\xff")` → `[0, 255]` |
 | `std.log` | `debug` `info` `warn` `error` `with_fields` | `log.info("xin chào")` → `[info] xin chào` (stderr); `log.with_fields("warn", "x", {"a": "1"})` → `[warn] x a=1`; `VIS_LOG_LEVEL=debug`, `VIS_LOG_FORMAT=json` |

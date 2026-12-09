@@ -7531,3 +7531,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `agent/API-STD.txt` regen 291/24.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1.
+
+### VD-538 — Sóng 140 (`plan/std-env-utils`): `env.get_or`/`require`/`parse`, API-STD 294/24 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: CLI thật cần giá trị mặc định/`require` cho biến bắt buộc và đọc `.env` khi phát
+  triển; `std.env` mới có `get/has/vars` thô.
+- **API (3 hàm, API-STD 291 → 294, module 24 giữ nguyên)**:
+  - `env.get_or(name: str, default: str) -> str` — có biến (kể cả rỗng) ⇒ giá trị; thiếu ⇒ default.
+  - `env.require(name: str) -> Result[str, Error]` — thiếu/không UTF-8 ⇒ `Err(Error)` dữ liệu.
+  - `env.parse(src: str) -> Result[map[str, str], Error]` — parse `.env` **thuần**:
+    dòng trống/comment `#`, tiền tố `export `, `KEY=VALUE`, value trần (bỏ comment ` #…`),
+    `'…'` nguyên văn, `"…"` escape `\\ \" \n \r \t`; khoá `[A-Za-z_][A-Za-z0-9_]*`;
+    khoá trùng ⇒ **last-wins** (giữ vị trí lần đầu); lỗi cú pháp ⇒ `Err` kèm **số dòng**.
+- **Vị trí code**: `crates/vis-core/src/env.rs` (parser thuần, 3 unit) +
+  `dispatch/env.rs` (3 nhánh; `get_or`/`require` qua `EnvHost`, thiếu host ⇒ `VS0604`).
+- **Test**: 3 unit core (comment/export/quote/escape/trùng khoá/lỗi dòng) + CLI parity
+  interp ≡ VM `stdlib_it/env_utils.rs`; `stdid_tests` 294; `stdlib_ty` 294; `api_dong_bang` 3/3;
+  `agent/API-STD.txt` regen 294/24.
+- **Flake hạ tầng ghi nhận**: lần chạy `cargo test --workspace` song song với cổng `psvn` có
+  **1 ca** `vd270_test_slowest::slowest_repeat_2_ten_k_tren_n` đỏ với đơn vị `cham` chạy
+  579 us và **không có chẩn đoán** (`VS?` — nhánh dự phòng khi stderr trống); chạy lại
+  **3× targeted PASS** và **workspace test đơn PASS**. Không liên quan `std.env`; nghi
+  spawn/fork cạn tài nguyên dưới tải. Theo dõi nếu tái diễn.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1.
