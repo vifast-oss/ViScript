@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-424 (VD-505)** — bảng kiểu so sánh + enum `FastOp` của lớp superinstruction trong RAM.
+//!
+//! Tách khỏi `fast_code.rs` để giữ mỗi tệp `src/` ≤ 1.000 dòng (R1) sau khi thêm 5 mẫu
+//! `ST-421b` và bảng "lambda tí hon" `ST-423`; `fast_code` re-export nguyên vẹn
+//! (`fast_code::{FastOp, CmpKind}`) nên mọi đường dẫn cũ không đổi.
+
+use vis_hir::hir::BinOp;
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum CmpKind {
+    Lt,
+    Le,
+    Gt,
+    Ge,
+    Eq,
+    Ne,
+}
+
+impl CmpKind {
+    pub(crate) fn from_bin(op: BinOp) -> Option<Self> {
+        Some(match op {
+            BinOp::Lt => Self::Lt,
+            BinOp::Le => Self::Le,
+            BinOp::Gt => Self::Gt,
+            BinOp::Ge => Self::Ge,
+            BinOp::Eq => Self::Eq,
+            BinOp::Ne => Self::Ne,
+            _ => return None,
+        })
+    }
+
+    #[inline(always)]
+    pub(crate) fn eval(self, a: i64, b: i64) -> bool {
+        match self {
+            Self::Lt => a < b,
+            Self::Le => a <= b,
+            Self::Gt => a > b,
+            Self::Ge => a >= b,
+            Self::Eq => a == b,
+            Self::Ne => a != b,
+        }
+    }
+}
+
+/// Superinstruction dựng sẵn tại vị trí `orig_pc` trong hàm.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum FastOp {
+    None,
+    /// `Const(i)` có giá trị `Int(c)` (1 lệnh).
+    ConstInt {
+        c: i64,
+        w: u32,
+    },
+    /// `LoadLocal(src); Assign|StoreLocal(dst)` (2 lệnh).
+    MoveLocal {
+        dst: u16,
+        src: u16,
+        w: u32,
+    },
+    /// `LoadLocal(src); Pop` (2 lệnh, thường sinh sau `xs.push(...)`).
+    NopLocalPop {
+        src: u16,
+        w: u32,
+    },
+    /// `LoadLocal(src); Return` (2 lệnh).
+    RetLocal {
+        src: u16,
+        w: u32,
+    },
+    /// `LoadLocal(a); ConstInt(c); Bin(Sub)` (3 lệnh).
+    SubLocalConst {
+        a: u16,
+        c: i64,
+        w: u32,
+    },
+    /// `LoadLocal(src); ConstInt(c); Bin(Add); Assign|StoreLocal(dst)` (4 lệnh).
+    AddLocalConstAssign {
+        dst: u16,
+        src: u16,
+        c: i64,
+        w: u32,
+    },
+    /// `LoadLocal(a); LoadLocal(b); Bin(Add); Assign|StoreLocal(dst)` (4 lệnh).
+    AddLocalLocalAssign {
+        dst: u16,
+        a: u16,
+        b: u16,
+        w: u32,
+    },
+    /// `LoadLocal(a); LoadLocal(b); Bin(Add); LoadLocal(m); Bin(Rem); Assign|StoreLocal(dst)` (6 lệnh).
+    AddModLocalAssign {
+        dst: u16,
+        a: u16,
+        b: u16,
+        m: u16,
+        w: u32,
+    },
+    /// `LoadLocal(src); ConstInt(mul_c); Bin(Mul); ConstInt(mod_c); Bin(Rem); Assign|StoreLocal(dst)` (6 lệnh).
+    MulRemConstAssign {
+        dst: u16,
+        src: u16,
+        mul_c: i64,
+        mod_c: i64,
+        w: u32,
+    },
+    /// `LoadLocal(a); LoadLocal(b); Bin(cmp); JumpIfFalse(d)` (4 lệnh).
+    CmpLocalLocalJumpFalse {
+        a: u16,
+        b: u16,
+        op: CmpKind,
+        target: u32,
+        w: u32,
+    },
+    /// `LoadLocal(a); ConstInt(c); Bin(cmp); JumpIfFalse(d)` (4 lệnh).
+    CmpLocalConstJumpFalse {
+        a: u16,
+        c: i64,
+        op: CmpKind,
+        target: u32,
+        w: u32,
+    },
+    /// `LoadLocal(a); ConstInt(c); Bin(Rem); ConstInt(0); Bin(Eq); JumpIfFalse(d)` (6 lệnh).
+    RemLocalConstEqZeroJumpFalse {
+        a: u16,
+        c: i64,
+        target: u32,
+        w: u32,
+    },
+    /// `LoadLocal(a); ConstInt(c); Bin(Sub); Call(fi, 1)` (4 lệnh).
+    CallLocalSubConst {
+        fi: u32,
+        nlocals: u16,
+        a: u16,
+        c: i64,
+        w: u32,
+    },
+    /// `LoadLocal(list); LoadLocal(idx); Index; JumpIfFalse(d)` (4 lệnh).
+    IndexListLocalJumpFalse {
+        list: u16,
+        idx: u16,
+        target: u32,
+        w: u32,
+    },
+    /// `LoadLocal(list); LoadLocal(idx); ConstBool(val); Set; Assign|StoreLocal(list)` (5 lệnh).
+    SetListLocalConstBool {
+        list: u16,
+        idx: u16,
+        val: bool,
+        w: u32,
+    },
+    /// **ST-421d (VD-504)** — `LoadLocal(set); LoadLocal(val); CallMethod("add",1);
+    /// Assign|StoreLocal(set)` (4 lệnh): chèn tại chỗ qua `Rc::make_mut` (0 `Vec` đối số).
+    SetAddLocal {
+        set: u16,
+        val: u16,
+        w: u32,
+    },
+    /// **ST-421d (VD-504)** — `LoadLocal(set); LoadLocal(key); CallMethod("has",1);
+    /// JumpIfFalse(d)` (4 lệnh): tra chỉ mục băm trực tiếp, không dựng `Vec` đối số.
+    SetHasLocalJumpFalse {
+        set: u16,
+        key: u16,
+        target: u32,
+        w: u32,
+    },
+    /// **ST-421d (VD-504)** — `LoadLocal(src); ConstInt(c); Bin(Rem); Assign|StoreLocal(dst)`
+    /// (4 lệnh, `c > 0`; `src < 0` rơi về đường chuẩn).
+    RemLocalConstAssign {
+        dst: u16,
+        src: u16,
+        c: i64,
+        w: u32,
+    },
+    /// **ST-421d (VD-504)** — `LoadLocal(src); ConstInt(d); Bin(FloorDiv); ConstInt(m);
+    /// Bin(Rem); Assign|StoreLocal(dst)` (6 lệnh, `d > 0`, `m > 0`; `src < 0` rơi về chuẩn).
+    DivRemConstAssign {
+        dst: u16,
+        src: u16,
+        div_c: i64,
+        mod_c: i64,
+        w: u32,
+    },
+    /// **ST-421d (VD-504)** — `LoadLocal(a); LoadLocal(b); Bin(Add); ConstInt(m); Bin(Rem);
+    /// Assign|StoreLocal(dst)` (6 lệnh, `m > 0`).
+    AddModConstAssign {
+        dst: u16,
+        a: u16,
+        b: u16,
+        mod_c: i64,
+        w: u32,
+    },
+    /// `LoadLocal(map); LoadLocal(key); CallMethod("get", 1); Dup; JumpIfNone(3); UnwrapOpt;
+    ///  Jump(3); Pop; ConstInt(def)` (9 lệnh, chạy đúng 7 lệnh trên cả 2 nhánh `Some`/`None`).
+    MapGetCoalesceInt {
+        map: u16,
+        key: u16,
+        def: i64,
+        w_hit: u32,
+        w_miss: u32,
+    },
+    /// `Jump(d)` (1 lệnh — khép kín vòng lặp `while` ngay trong vòng trong `exec_fast_loop`).
+    Jump {
+        target: u32,
+        w: u32,
+    },
+    /// `Bin(Add); Return` (2 lệnh — khép kín trả về `a + b` trong vòng trong `exec_fast_loop`).
+    BinAddRet {
+        w: u32,
+    },
+    /// Bỏ qua prologue `LoadCaptured(c); Assign(s)` tại `pc == 0` khi không có ô `s` nào được
+    /// đọc/ghi trong thân hàm (giữ nguyên `steps`, `budget` và kiểm `captured.len() >= min_cap`).
+    SkipDeadCapturePrologue {
+        len: u16,
+        min_cap: u16,
+        w: u32,
+    },
+    /// `LoadLocal(list); LoadLocal(val); CallMethod("push", 1); Assign(list)` (+ tùy chọn
+    /// `LoadLocal(list); Pop` khi `len == 6`) — đột biến tại chỗ O(1) qua `Rc::make_mut`.
+    ListPushLocal {
+        list: u16,
+        val: u16,
+        len: u8,
+        w: u32,
+    },
+    /// `LoadLocal(list); ConstBool(val); CallMethod("push", 1); Assign(list)` (+ tùy chọn
+    /// `LoadLocal(list); Pop` khi `len == 6`) — đột biến tại chỗ O(1) qua `Rc::make_mut`.
+    ListPushConstBool {
+        list: u16,
+        val: bool,
+        len: u8,
+        w: u32,
+    },
+    /// `LoadLocal(a); LoadLocal(b); Bin(Mul); Return` (4 lệnh — vd `x => x * x`).
+    MulLocalLocalRet {
+        a: u16,
+        b: u16,
+        w: u32,
+    },
+    /// `LoadLocal(a); ConstInt(mod_c); Bin(Rem); ConstInt(eq_c); Bin(Eq); Return` (6 lệnh — vd `x => x % 3 == 0`).
+    RemLocalConstEqConstRet {
+        a: u16,
+        mod_c: i64,
+        eq_c: i64,
+        w: u32,
+    },
+    /// `LoadLocal(a); Field(field_const); Return` (3 lệnh — vd `r => r.key` trên `Record`).
+    FieldLocalRet {
+        a: u16,
+        field_const: u32,
+        w: u32,
+    },
+}

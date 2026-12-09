@@ -981,7 +981,10 @@ fn tiny_lambda_call_1_khop_va_tran_so() {
     let out = vis_runtime::builtin::Host::call_1(&mut vm, &fv, Value::Int(9), Span::new(0, 0))
         .expect("chạy");
     assert!(value::eq(&out, &Value::Int(81)), "{}", out.show());
-    assert_eq!(vm.steps, 9, "phải charge đúng 8 lệnh (2 cặp prologue + thân)");
+    assert_eq!(
+        vm.steps, 9,
+        "phải charge đúng 8 lệnh (2 cặp prologue + thân)"
+    );
     assert_eq!(vm.max_stack_used(), 2, "dinh phải khớp đường chuẩn");
 
     let e = vis_runtime::builtin::Host::call_1(&mut vm, &fv, Value::Int(i64::MAX), Span::new(0, 0))
@@ -991,4 +994,3 @@ fn tiny_lambda_call_1_khop_va_tran_so() {
         _ => panic!("expected trap"),
     }
 }
-

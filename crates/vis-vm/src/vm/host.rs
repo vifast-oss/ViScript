@@ -278,8 +278,7 @@ impl<'a> Vm<'a> {
             if w > self.budget_remaining {
                 return None;
             }
-        } else if self.budget_fee.is_some()
-            || (self.steps..self.steps + len).any(|s| s & 1023 == 0)
+        } else if self.budget_fee.is_some() || (self.steps..self.steps + len).any(|s| s & 1023 == 0)
         {
             return None;
         }

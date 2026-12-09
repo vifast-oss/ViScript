@@ -66,6 +66,7 @@ pub use crate::vm_frame::{VmError, DEADLINE_CODE, SAFETY_FUEL_CODE};
 mod exec;
 pub(crate) mod fast_code;
 mod fast_exec;
+pub(crate) mod fast_op;
 mod fast_ops;
 mod host;
 pub use host::{run_with_fs, run_with_full_hosts_caps, run_with_hosts, run_with_hosts_caps};
