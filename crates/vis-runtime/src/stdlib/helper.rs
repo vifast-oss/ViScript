@@ -116,7 +116,7 @@ pub(crate) mod chung {
     //! Helper dùng chung cho `stdlib` (tách khỏi `stdlib.rs` để giữ R1).
 
     use vis_diag::{COMMAND_CODES, RUNTIME_CODES};
-    use vis_hir::stdlib::{sig_of, Ty};
+    use vis_hir::stdlib::{StdFn, StdId, Ty, FUNCS};
     use vis_syntax::Span;
 
     use vis_core::trap::{Abort, Trap};
@@ -171,14 +171,14 @@ pub(crate) mod chung {
         Abort::Trap(Trap::new(&RUNTIME_CODES[0], msg, span))
     }
 
-    /// Kiểm số đối số + kiểu theo bảng chữ ký; trả `Err(Abort)` nếu sai.
-    pub(crate) fn kiem(name: &str, args: &[Value], span: Span) -> Result<(), Abort> {
-        let Some(sig) = sig_of(name) else {
-            return Err(loi(
-                format!("hàm `std.{name}` không có trong bảng chữ ký"),
-                span,
-            ));
-        };
+    /// **ST-420a (VD-503)** — kiểm số đối số + kiểu theo bảng chữ ký, tra **O(1)** qua
+    /// `FUNCS[id.index()]` (macro `registry` dựng `FUNCS` đúng thứ tự `StdId::index()`), thay
+    /// cho phép quét tuyến tính 177 hàm mỗi lời gọi `std.*`.
+    pub(crate) fn kiem_by_id(id: StdId, args: &[Value], span: Span) -> Result<(), Abort> {
+        kiem_sig(id.as_str(), &FUNCS[id.index()], args, span)
+    }
+
+    fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), Abort> {
         if args.len() != sig.so_doi() {
             return Err(loi(
                 format!("`{name}` cần {} đối số, được {}", sig.so_doi(), args.len()),

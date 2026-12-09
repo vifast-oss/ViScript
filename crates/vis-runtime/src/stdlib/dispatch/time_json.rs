@@ -275,28 +275,23 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             // **ST-240 / VD-242 §3.5 (nợ #175)**: `01` phải bị từ chối. Lỗi là **dữ liệu**
             // (`Result.Err` của chương trình), không phải trap — cùng mẫu với lỗi cú pháp JSON
             // của `vis_core::json::decode`.
-            if let Some(off) = vis_core::json::zero_dau(s) {
-                let e = format!("JSON không hợp lệ ở byte {off}: số có số 0 đầu");
-                return Ok(Value::err(Value::ban_ghi_error(e, None)));
-            }
-            match vis_core::json::decode(s) {
+            // **ST-420a (VD-503)**: `decode_strict_boc` gộp kiểm `zero_dau` + parse + bọc `Json`
+            // vào một cửa, chuỗi chỉ bị quét nhiều nhất hai lượt (vẫn giữ byte-exact thông điệp).
+            match vis_core::json::decode_strict_boc(s) {
                 // **VD-222 (điểm 4)**: trả `Result[Json, Error]` — bọc cây JSON vào enum `Json`.
-                Ok(v) => Ok(Value::ok(vis_core::json::boc(v))),
+                Ok(v) => Ok(Value::ok(v)),
                 Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
             }
         }
         StdId::JsonEncode | StdId::JsonEncodePretty => {
             // **ST-238 / VD-242 (nợ #169, Q4b, §3.5)**: NaN/vô cực (kể cả `Percent`) ⇒ **lỗi**,
-            // không xuất token `inf`/`NaN` và không tự đổi `null`. Kiểm đệ thuỳ trước khi mã hoá.
-            if vis_core::json::co_so_phi_huu_han(&args[0]) {
-                return Err(loi(
-                    "json.encode: giá trị số không hữu hạn (NaN/inf) không được mã hoá",
-                    span,
-                ));
+            // không xuất token `inf`/`NaN` và không tự đổi `null`.
+            // **ST-420a (VD-503)**: một lượt ghi vừa phát hiện NaN/Inf vừa mã hoá — bỏ lượt
+            // quét đệ quy `co_so_phi_huu_han` trước đó (thông điệp lỗi giữ nguyên văn).
+            match vis_core::json::json_strict(&args[0], name.ends_with("_pretty")) {
+                Ok(s) => Ok(Value::Str(s)),
+                Err(msg) => Err(loi(msg, span)),
             }
-            let mut s = String::new();
-            json(&args[0], name.ends_with("_pretty"), &mut s);
-            Ok(Value::Str(s))
         }
         _ => unreachable!("dispatch::time_json::goi chỉ nhận StdId::Time*/Json*"),
     }

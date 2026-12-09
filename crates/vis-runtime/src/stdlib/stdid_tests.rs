@@ -53,7 +53,7 @@ fn quet_dispatcher(src: &str, ten: &[&str]) -> Result<(usize, Vec<bool>), String
     let mut khop = vec![false; ten.len()];
     let mut so_nhanh = 0usize;
     for line in src.lines() {
-        if line.starts_with("pub fn call_by_id") {
+        if line.starts_with("fn call_by_id_slice") {
             trong_fn = true;
             continue;
         }
@@ -114,7 +114,7 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
         .expect("dispatcher không được có `_ =>`");
     assert!(
         so_nhanh > 0,
-        "không thấy nhánh dispatch nào trong call_by_id"
+        "không thấy nhánh dispatch nào trong call_by_id_slice"
     );
     let thieu: Vec<&str> = StdId::ALL
         .iter()
@@ -131,11 +131,11 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
 /// Ca âm của [`quet_dispatcher`]: `_ =>` bị từ chối; thiếu nhánh bị phát hiện qua cờ phủ.
 #[test]
 fn quet_dispatcher_ca_am() {
-    let co_bat_tat_ca = "pub fn call_by_id(h: &mut dyn Host, id: StdId) -> R<Value> {\n    match id {\n        StdId::A => {}\n        _ => {}\n    }\n}\n";
+    let co_bat_tat_ca = "fn call_by_id_slice(h: &mut dyn Host, id: StdId, a: &[Value]) -> R<Value> {\n    match id {\n        StdId::A => {}\n        _ => {}\n    }\n}\n";
     let e = quet_dispatcher(co_bat_tat_ca, &["A"]).expect_err("phải từ chối `_ =>`");
     assert!(e.contains("_ =>"), "thông điệp: {e}");
 
-    let thieu = "pub fn call_by_id(h: &mut dyn Host, id: StdId) -> R<Value> {\n    match id {\n        StdId::B => {}\n    }\n}\n";
+    let thieu = "fn call_by_id_slice(h: &mut dyn Host, id: StdId, a: &[Value]) -> R<Value> {\n    match id {\n        StdId::B => {}\n    }\n}\n";
     let (n, khop) = quet_dispatcher(thieu, &["A", "B"]).expect("không có `_ =>`");
     assert_eq!(n, 1);
     assert_eq!(khop, vec![false, true], "A thiếu, B có");

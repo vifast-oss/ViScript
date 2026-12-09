@@ -254,37 +254,59 @@ impl<'m> Th<'m> {
                 Instr::CallBuiltin(i, n) => {
                     let sp = span_at(f, pc);
                     let res = vm.resolved_builtin(i, sp)?;
-                    let args = self.pop_n(vm, n as usize, sp)?;
-                    match res {
-                        ResolvedBuiltin::MatchNoArm => {
-                            return Err(Abort::Trap(Trap::new(
-                                RT,
-                                "`match` không khớp nhánh nào (không xét hết bị lọt)",
-                                sp,
-                            )));
+                    // **ST-420a (VD-503)**: đường thường (`!frame_on`) + `std.*` chỉ-đọc ⇒ gọi
+                    // thẳng trên lát `&self.st[start..]` — 0 `pop_n`, 0 cấp phát `Vec` đối số.
+                    let frame_on = vm.sched.borrow().frame.enabled;
+                    let lat = match res {
+                        ResolvedBuiltin::Std(id) if !frame_on => {
+                            vis_runtime::stdlib::std_can_slice(id).then_some(id)
                         }
-                        ResolvedBuiltin::MauListGe => {
-                            let ok = match args.as_slice() {
-                                [Value::List(xs), Value::Int(n)] => {
-                                    *n >= 0 && xs.len() >= *n as usize
-                                }
-                                _ => false,
-                            };
-                            self.st.push(Value::Bool(ok));
+                        _ => None,
+                    };
+                    if let Some(id) = lat {
+                        let base = self.st_base();
+                        let argc = n as usize;
+                        if self.st.len() < base + argc {
+                            return Err(vm.hong(VmError::StackUnderflow, sp));
                         }
-                        ResolvedBuiltin::MauListTail => {
-                            let v = match args.as_slice() {
-                                [Value::List(xs), Value::Int(n)] => {
-                                    let n = (*n).max(0) as usize;
-                                    Value::list(xs.iter().skip(n).cloned().collect())
-                                }
-                                _ => Value::Unit,
-                            };
-                            self.st.push(v);
-                        }
-                        res => {
-                            let v = crate::vm_frame::call_builtin_frame(self, vm, res, args, sp)?;
-                            self.st.push(v);
+                        let start = self.st.len() - argc;
+                        let kq = vis_runtime::stdlib::call_std_slice(vm, id, &self.st[start..], sp);
+                        self.st.truncate(start);
+                        self.st.push(kq?);
+                    } else {
+                        let args = self.pop_n(vm, n as usize, sp)?;
+                        match res {
+                            ResolvedBuiltin::MatchNoArm => {
+                                return Err(Abort::Trap(Trap::new(
+                                    RT,
+                                    "`match` không khớp nhánh nào (không xét hết bị lọt)",
+                                    sp,
+                                )));
+                            }
+                            ResolvedBuiltin::MauListGe => {
+                                let ok = match args.as_slice() {
+                                    [Value::List(xs), Value::Int(n)] => {
+                                        *n >= 0 && xs.len() >= *n as usize
+                                    }
+                                    _ => false,
+                                };
+                                self.st.push(Value::Bool(ok));
+                            }
+                            ResolvedBuiltin::MauListTail => {
+                                let v = match args.as_slice() {
+                                    [Value::List(xs), Value::Int(n)] => {
+                                        let n = (*n).max(0) as usize;
+                                        Value::list(xs.iter().skip(n).cloned().collect())
+                                    }
+                                    _ => Value::Unit,
+                                };
+                                self.st.push(v);
+                            }
+                            res => {
+                                let v =
+                                    crate::vm_frame::call_builtin_frame(self, vm, res, args, sp)?;
+                                self.st.push(v);
+                            }
                         }
                     }
                 }

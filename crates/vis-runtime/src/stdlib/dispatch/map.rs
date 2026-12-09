@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 use super::super::*;
 
-pub(crate) fn goi(id: StdId, args: &mut [Value], span: Span) -> R<Value> {
+/// Các hàm `std.map.*` **chỉ đọc** đối số — nhận lát mượn (0 `Vec` trung gian), ST-420a.
+pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
         // ----- std.map -----
@@ -21,11 +22,6 @@ pub(crate) fn goi(id: StdId, args: &mut [Value], span: Span) -> R<Value> {
             };
             Ok(Value::list(out))
         }
-        StdId::MapMerge => {
-            // **ST-316a F5**: gọi thẳng `VisMap::merge` trên map `a` **sở hữu** — last-wins,
-            // giữ vị trí `a` cho khoá đã có, nối cuối cho khoá mới; không dựng lại `Vec`.
-            chung::map_merge(name, args, span)
-        }
         StdId::MapGetOr => {
             let kv = ban_do(name, &args[0], 0, span)?;
             // **ST-365a**: khoá là `Var(1)` như `map.contains_key` — nhận mọi `Value`,
@@ -35,11 +31,24 @@ pub(crate) fn goi(id: StdId, args: &mut [Value], span: Span) -> R<Value> {
             // **ST-315b**: tra qua `VisMap::get` — dùng chỉ mục băm khi map đủ lớn.
             Ok(kv.get(&k).cloned().unwrap_or(mac_dinh))
         }
-        StdId::MapRemove => {
-            // **ST-316a F5**: gọi thẳng `VisMap::remove` (xoá tại chỗ khi không chia sẻ, giữ
-            // thứ tự Q3 + chỉ mục băm đồng bộ) thay vì lọc rồi dựng lại `Vec`/`Value::map`.
-            chung::map_remove(name, args, span)
+        // Hai hàm dưới cần quyền **sở hữu** — xem [`goi_so_huu`].
+        StdId::MapMerge | StdId::MapRemove => {
+            unreachable!("map.merge/map.remove phải đi `goi_so_huu` (cần sở hữu)")
         }
         _ => unreachable!("dispatch::map::goi chỉ nhận StdId::Map*"),
+    }
+}
+
+/// `std.map.merge` / `std.map.remove` — sửa map **tại chỗ** khi không chia sẻ (`Rc::make_mut`).
+pub(crate) fn goi_so_huu(id: StdId, args: &mut [Value], span: Span) -> R<Value> {
+    let name = id.as_str();
+    match id {
+        // **ST-316a F5**: gọi thẳng `VisMap::merge` trên map `a` **sở hữu** — last-wins,
+        // giữ vị trí `a` cho khoá đã có, nối cuối cho khoá mới; không dựng lại `Vec`.
+        StdId::MapMerge => chung::map_merge(name, args, span),
+        // **ST-316a F5**: gọi thẳng `VisMap::remove` (xoá tại chỗ khi không chia sẻ, giữ
+        // thứ tự Q3 + chỉ mục băm đồng bộ) thay vì lọc rồi dựng lại `Vec`/`Value::map`.
+        StdId::MapRemove => chung::map_remove(name, args, span),
+        _ => unreachable!("dispatch::map::goi_so_huu chỉ nhận MapMerge/MapRemove"),
     }
 }

@@ -6,20 +6,32 @@
 /// Escape một chuỗi thành **nội dung** trong dấu `"` của JSON (không thêm dấu bao).
 pub fn esc(s: &str) -> String {
     let mut o = String::with_capacity(s.len() + 8);
+    esc_into(s, &mut o);
+    o
+}
+
+/// **ST-420a (VD-503)** — như [`esc`] nhưng ghi thẳng vào `out` (0 `String` trung gian cho mỗi
+/// chuỗi khi mã hoá JSON). Cùng một luật escape, không nhân bản.
+pub fn esc_into(s: &str, out: &mut String) {
     for c in s.chars() {
         match c {
-            '"' => o.push_str("\\\""),
-            '\\' => o.push_str("\\\\"),
-            '\u{8}' => o.push_str("\\b"),
-            '\u{c}' => o.push_str("\\f"),
-            '\n' => o.push_str("\\n"),
-            '\r' => o.push_str("\\r"),
-            '\t' => o.push_str("\\t"),
-            c if (c as u32) < 0x20 => o.push_str(&format!("\\u{:04x}", c as u32)),
-            c => o.push(c),
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                const HEX: &[u8; 16] = b"0123456789abcdef";
+                let n = c as u32;
+                out.push_str("\\u00");
+                out.push(HEX[(n >> 4) as usize] as char);
+                out.push(HEX[(n & 0xf) as usize] as char);
+            }
+            c => out.push(c),
         }
     }
-    o
 }
 
 #[cfg(test)]

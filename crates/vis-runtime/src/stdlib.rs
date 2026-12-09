@@ -45,8 +45,7 @@ pub(crate) use str::split::{strsplitincl, strsplitn, strsplitonce};
 pub(crate) use str::trim::{strsplitterm, strstrip, strtitle, strtrim};
 
 pub(crate) use chung::DAU_QUYEN;
-use chung::{ban_do, chuoi, danh_sach, hop_nhat_fs, khong_host, kiem, loi, rowset, so};
-use vis_core::json::json;
+use chung::{ban_do, chuoi, danh_sach, hop_nhat_fs, khong_host, kiem_by_id, loi, rowset, so};
 pub(crate) use vis_core::reactor::{
     frame_net_set_write, frame_net_take_write, frame_net_write_timeout, FRAME_NET_CONNECT,
     FRAME_NET_WRITE,
@@ -77,14 +76,16 @@ use vis_core::reactor::{frame_unit_result, gioi_han_net_read};
 
 /// Gọi một hàm `std.*` theo tên đầy đủ.
 pub fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span) -> R<Value> {
-    kiem(name, &args, span)?;
     // **ST-313b (VD-289)** — dispatch O(1): tên → `StdId` một lần, rồi match enum.
-    let id = StdId::from_name(name).ok_or_else(|| {
-        loi(
-            format!("`std.{name}` không có trong bảng chữ ký `FUNCS`"),
+    // **ST-420a (VD-503)**: giữ đúng thứ tự/thông điệp cũ, nhưng kiểm chữ ký qua
+    // [`kiem_by_id`] (O(1)) thay vì quét tuyến tính `FUNCS` theo tên.
+    let Some(id) = StdId::from_name(name) else {
+        return Err(loi(
+            format!("hàm `std.{name}` không có trong bảng chữ ký"),
             span,
-        )
-    })?;
+        ));
+    };
+    kiem_by_id(id, &args, span)?;
     call_by_id(host, id, args, span)
 }
 
@@ -94,9 +95,39 @@ pub fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span) -> R<
 /// quyền sở hữu đó để sửa map tại chỗ khi không chia sẻ (`Rc::make_mut`), không dựng lại map.
 /// **ST-325a**: thân 167 nhánh chuyển sang `dispatch/{str,list,map,time_json,fsnet,sqlite}.rs`;
 /// router này vẫn **vét cạn compile-time** (không `_ =>`) — thêm `StdId` ⇒ rustc bắt sửa ở đây.
-/// Format dày được giữ bằng `#[rustfmt::skip]` để tệp còn ~90 dòng.
-#[rustfmt::skip]
+/// **ST-420a (VD-503)**: mọi hàm chỉ đọc đối số đi `call_by_id_slice` trên lát mượn
+/// (0 `Vec` trung gian); chỉ `map.remove`/`merge` cần quyền sở hữu.
 pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Span) -> R<Value> {
+    match id {
+        StdId::MapRemove | StdId::MapMerge => dispatch::map::goi_so_huu(id, &mut args, span),
+        _ => call_by_id_slice(host, id, &args, span),
+    }
+}
+
+/// **ST-420a (VD-503)** — `true` nếu hàm `std.*` chỉ **đọc** đối số, nên gọi được trên lát
+/// `&[Value]` không cấp phát `Vec`. Chỉ `map.remove`/`map.merge` cần quyền sở hữu.
+pub fn std_can_slice(id: StdId) -> bool {
+    !matches!(id, StdId::MapRemove | StdId::MapMerge)
+}
+
+/// **ST-420a (VD-503)** — gọi hàm `std.*` chỉ-đọc trên lát đối số **mượn** (0 alloc `Vec`);
+/// vẫn kiểm chữ ký O(1) như [`call_std_checked`]. `map.remove`/`merge` **không** đi đường này.
+pub fn call_std_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
+    if !std_can_slice(id) {
+        return Err(loi(
+            format!(
+                "`std.{}` cần quyền sở hữu đối số, không gọi qua lát mượn",
+                id.as_str()
+            ),
+            span,
+        ));
+    }
+    kiem_by_id(id, args, span)?;
+    call_by_id_slice(host, id, args, span)
+}
+
+#[rustfmt::skip]
+fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     match id {
         StdId::StrSplit | StdId::StrSplitOnce | StdId::StrRsplitOnce
         | StdId::StrSplitInclusive | StdId::StrSplitTerminator
@@ -115,7 +146,7 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
         | StdId::StrCharCount | StdId::StrCharAt | StdId::StrIsEmpty
         | StdId::StrIsAscii | StdId::StrIsAsciiDigit
         | StdId::StrIsAsciiAlphabetic | StdId::StrIsAsciiAlphanumeric
-        | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank => dispatch::str::goi(id, &args, span),
+        | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank => dispatch::str::goi(id, args, span),
         StdId::ListIsEmpty | StdId::ListSort | StdId::ListSortBy
         | StdId::ListReverse | StdId::ListUnique | StdId::ListConcat
         | StdId::ListFlatten | StdId::ListChunk | StdId::ListChunksExact
@@ -124,10 +155,13 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
         | StdId::ListDrop | StdId::ListZip | StdId::ListMin | StdId::ListMax
         | StdId::ListSum | StdId::ListProduct | StdId::ListMean
         | StdId::ListMedian | StdId::ListSumFloat | StdId::ListMinFloat
-        | StdId::ListMaxFloat => dispatch::list::goi(host, id, &args, span),
+        | StdId::ListMaxFloat => dispatch::list::goi(host, id, args, span),
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
-        | StdId::MapValues | StdId::MapMerge | StdId::MapGetOr
-        | StdId::MapRemove => dispatch::map::goi(id, &mut args, span),
+        | StdId::MapValues | StdId::MapGetOr => dispatch::map::goi(id, args, span),
+        // `map.remove`/`merge` cần sở hữu — không bao giờ tới đây (xem [`call_by_id`]).
+        StdId::MapRemove | StdId::MapMerge => {
+            unreachable!("map.remove/map.merge phải đi `dispatch::map::goi_so_huu`")
+        }
         // **ST-314a (VD-290)**: `StdId` đi thẳng vào dispatch con — không còn `starts_with`
         // chuỗi; thêm biến thể mới mà quên route ⇒ **lỗi biên dịch** (match vét cạn).
         id @ (StdId::PathAncestors
@@ -146,10 +180,10 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
         | StdId::PathStripPrefix
         | StdId::PathWithExtension
         | StdId::PathWithFileName
-        | StdId::PathWithStem) => path_d::goi(id, &args, span),
+        | StdId::PathWithStem) => path_d::goi(id, args, span),
         StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::JsonEncode
-        | StdId::JsonEncodePretty | StdId::JsonDecode => dispatch::time_json::goi(id, &args, span),
+        | StdId::JsonEncodePretty | StdId::JsonDecode => dispatch::time_json::goi(id, args, span),
         StdId::FsRead | StdId::FsWrite | StdId::FsExists | StdId::FsList
         | StdId::FsReadLines | StdId::FsAppend | StdId::FsMkdir
         | StdId::FsMkdirAll | StdId::FsRemove | StdId::FsCopy
@@ -161,7 +195,7 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
         | StdId::NetClose | StdId::NetListen | StdId::NetLocalAddr
         | StdId::NetAccept | StdId::NetAcceptTimeout | StdId::NetCloseListen
         | StdId::HttpGet | StdId::HttpGetTimeout | StdId::HttpHead
-        | StdId::HttpHeadTimeout => dispatch::fsnet::goi(host, id, &args, span),
+        | StdId::HttpHeadTimeout => dispatch::fsnet::goi(host, id, args, span),
         StdId::SqliteOpen | StdId::SqliteOpenWith | StdId::SqliteClose
         | StdId::SqliteExecute | StdId::SqliteExecuteBatch
         | StdId::SqliteQuery | StdId::SqliteQueryOne | StdId::SqliteExplain
@@ -173,10 +207,10 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
         | StdId::SqliteIndexColumns | StdId::SqlitePrimaryKeys
         | StdId::SqliteSchemaVersion | StdId::SqliteUserVersion
         | StdId::SqliteApplicationId | StdId::SqliteDataVersion
-        | StdId::SqliteJournalMode | StdId::SqliteDatabaseList => dispatch::sqlite::goi(host, id, &args, span),
+        | StdId::SqliteJournalMode | StdId::SqliteDatabaseList => dispatch::sqlite::goi(host, id, args, span),
         StdId::CryptoSha256 | StdId::CryptoSha256Bytes | StdId::CryptoHmacSha256
         | StdId::CryptoCtEq | StdId::CryptoHexEncode | StdId::CryptoHexDecode => {
-            dispatch::crypto::goi(id, &args, span)
+            dispatch::crypto::goi(id, args, span)
         }
     }
 }
@@ -189,11 +223,13 @@ pub fn call_by_id(host: &mut dyn Host, id: StdId, mut args: Vec<Value>, span: Sp
 /// Hàm này **không** thêm/xoá hàm `std.*`: bảng chữ ký `FUNCS`/[`StdId`] vẫn 167, API-STD
 /// không đổi. Chỉ là cổng vào đã resolve cho đường VM.
 pub fn call_std_checked(host: &mut dyn Host, id: StdId, args: Vec<Value>, span: Span) -> R<Value> {
-    kiem(id.as_str(), &args, span)?;
+    kiem_by_id(id, &args, span)?;
     call_by_id(host, id, args, span)
 }
 
 #[cfg(test)]
 mod st238_tests;
+#[cfg(test)]
+mod st420a_tests;
 #[cfg(test)]
 mod stdid_tests;

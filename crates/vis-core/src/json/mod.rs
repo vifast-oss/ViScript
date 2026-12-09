@@ -14,15 +14,9 @@ use std::rc::Rc;
 use crate::value::{Value, VisMap};
 
 pub mod derive;
+pub mod encode;
 pub mod esc;
 pub use esc::esc;
-
-/// Ghi một chuỗi JSON **có dấu bao** bằng bộ escape duy nhất [`esc`].
-fn viet_chuoi(s: &str, out: &mut String) {
-    out.push('"');
-    out.push_str(&esc(s));
-    out.push('"');
-}
 
 /// Độ sâu tối đa — chặn đệ quy phá ngăn xếp (`[[[[…`).
 const MAX_DEPTH: usize = 128;
@@ -154,27 +148,53 @@ impl<'a> P<'a> {
 
     fn chuoi(&mut self) -> Result<String, String> {
         self.i += 1; // `"`
-        let mut out = String::new();
+                     // **ST-420a (VD-503)**: quét byte tới `"`/`\`/ký tự điều khiển rồi chép **một lát**
+                     // (UTF-8 hợp lệ theo vùng) — bỏ vòng `chars().next()` + `push` từng scalar.
+        let bd = self.i;
         loop {
             let Some(&c) = self.b.get(self.i) else {
                 return Err(self.loi("hết chuỗi khi đang đọc string"));
             };
             match c {
                 b'"' => {
+                    let s = self.s[bd..self.i].to_string();
+                    self.i += 1;
+                    return Ok(s);
+                }
+                b'\\' => {
+                    // Có escape: chép lát sạch trước rồi xử lý phần còn lại từng bước.
+                    let mut out = String::with_capacity((self.i - bd) + 8);
+                    out.push_str(&self.s[bd..self.i]);
+                    self.escape(&mut out)?;
+                    return self.chuoi_tiep(out);
+                }
+                0x00..=0x1f => return Err(self.loi("ký tự điều khiển thô trong string")),
+                _ => self.i += 1,
+            }
+        }
+    }
+
+    /// Phần đuôi của [`Self::chuoi`] sau khi đã gặp ít nhất một escape: tiếp tục quét byte và
+    /// chép lát sạch giữa các escape.
+    fn chuoi_tiep(&mut self, mut out: String) -> Result<String, String> {
+        let mut bd = self.i;
+        loop {
+            let Some(&c) = self.b.get(self.i) else {
+                return Err(self.loi("hết chuỗi khi đang đọc string"));
+            };
+            match c {
+                b'"' => {
+                    out.push_str(&self.s[bd..self.i]);
                     self.i += 1;
                     return Ok(out);
                 }
-                b'\\' => self.escape(&mut out)?,
-                0x00..=0x1f => return Err(self.loi("ký tự điều khiển thô trong string")),
-                _ => {
-                    // Giữ nguyên UTF-8: chép **nguyên scalar** bắt đầu ở `self.i`.
-                    let ch = self.s[self.i..]
-                        .chars()
-                        .next()
-                        .ok_or_else(|| self.loi("UTF-8 hỏng"))?;
-                    out.push(ch);
-                    self.i += ch.len_utf8();
+                b'\\' => {
+                    out.push_str(&self.s[bd..self.i]);
+                    self.escape(&mut out)?;
+                    bd = self.i;
                 }
+                0x00..=0x1f => return Err(self.loi("ký tự điều khiển thô trong string")),
+                _ => self.i += 1,
             }
         }
     }
@@ -443,293 +463,25 @@ pub fn float_json(f: f64) -> String {
 /// **Lưu ý**: `Float` không hữu hạn vẫn in `null` ở hàm thấp-level này (dùng cho LSP/CLI); cửa
 /// `std.json.encode` chặn riêng ở trên theo VD-242 Q4b.
 pub fn json(v: &Value, pretty: bool, out: &mut String) {
-    json_tai(v, pretty, 0, out);
+    // **ST-420a (VD-503)**: một bộ mã hoá duy nhất (`encode::json_impl`) cho cả hai cửa;
+    // `strict = false` không bao giờ trả lỗi.
+    let _ = encode::json_impl(v, pretty, out, false);
 }
 
-fn thut(depth: usize, out: &mut String) {
-    for _ in 0..depth {
-        out.push_str("  ");
-    }
+/// **ST-420a (VD-503)** — mã hoá **nghiêm** một lượt cho `std.json.encode`: NaN/Inf bị phát hiện
+/// **ngay khi ghi** (không quét đệ quy trước rồi quét lại lần hai), cấp phát `String` một lần với
+/// ước lượng kích thước. Trả lỗi nguyên văn của cửa `std.json.encode` khi gặp số không hữu hạn.
+pub fn json_strict(v: &Value, pretty: bool) -> Result<String, &'static str> {
+    let mut s = String::with_capacity(256);
+    encode::json_impl(v, pretty, &mut s, true)?;
+    Ok(s)
 }
 
-fn mo(pretty: bool, depth: usize, out: &mut String) {
-    if pretty {
-        out.push('\n');
-        thut(depth + 1, out);
+/// **ST-420a (VD-503)** — `json.decode` một lượt: kiểm số `0` đầu (nợ #175) **trong cùng** bước
+/// quét thay vì quét chuỗi hai lần, rồi bọc cây kết quả vào enum `Json`.
+pub fn decode_strict_boc(s: &str) -> Result<Value, String> {
+    if let Some(off) = zero_dau(s) {
+        return Err(format!("JSON không hợp lệ ở byte {off}: số có số 0 đầu"));
     }
-}
-
-fn dong(pretty: bool, depth: usize, out: &mut String) {
-    if pretty {
-        out.push('\n');
-        thut(depth, out);
-    }
-}
-
-fn json_tai(v: &Value, pretty: bool, depth: usize, out: &mut String) {
-    use std::fmt::Write as _;
-    match v {
-        Value::Unit => out.push_str("null"),
-        Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
-        Value::Int(n) => {
-            let _ = write!(out, "{n}");
-        }
-        Value::Float(f) => {
-            if f.is_finite() {
-                out.push_str(&crate::json::float_json(*f))
-            } else {
-                out.push_str("null")
-            }
-        }
-        Value::Size(n) | Value::Duration(n) => {
-            let _ = write!(out, "{n}");
-        }
-        // `percent` lưu dưới dạng `f64` ⇒ cùng quy ước giữ dấu float (#173).
-        Value::Percent(p) => {
-            if p.is_finite() {
-                out.push_str(&crate::json::float_json(*p))
-            } else {
-                out.push_str("null")
-            }
-        }
-        Value::Str(s) | Value::Path(s) => viet_chuoi(s, out),
-        Value::Char(c) => {
-            let mut buf = [0u8; 4];
-            viet_chuoi(c.encode_utf8(&mut buf), out);
-        }
-        Value::Bytes(b) => viet_chuoi(&String::from_utf8_lossy(b), out),
-        Value::List(xs) => {
-            out.push('[');
-            for (i, x) in xs.iter().enumerate() {
-                if i > 0 {
-                    out.push(',');
-                }
-                mo(pretty, depth, out);
-                json_tai(x, pretty, depth + 1, out);
-            }
-            if !xs.is_empty() {
-                dong(pretty, depth, out);
-            }
-            out.push(']');
-        }
-        Value::Set(xs) => {
-            out.push('[');
-            for (i, x) in xs.iter().enumerate() {
-                if i > 0 {
-                    out.push(',');
-                }
-                mo(pretty, depth, out);
-                json_tai(x, pretty, depth + 1, out);
-            }
-            if !xs.is_empty() {
-                dong(pretty, depth, out);
-            }
-            out.push(']');
-        }
-        Value::Map(kv) => {
-            out.push('{');
-            for (i, (k, val)) in kv.iter().enumerate() {
-                if i > 0 {
-                    out.push(',');
-                }
-                mo(pretty, depth, out);
-                match k {
-                    Value::Str(s) | Value::Path(s) => viet_chuoi(s, out),
-                    other => viet_chuoi(&other.show(), out),
-                }
-                out.push_str(if pretty { ": " } else { ":" });
-                json_tai(val, pretty, depth + 1, out);
-            }
-            if !kv.is_empty() {
-                dong(pretty, depth, out);
-            }
-            out.push('}');
-        }
-        // Bản ghi `Error` dựng sẵn (VD-222 điểm 4): in JSON `{"message": …, …}`.
-        Value::Record(r) if r.name == "Error" => {
-            let fs = &r.fields;
-            let trong: std::collections::BTreeMap<&str, &Value> =
-                fs.iter().map(|(n, v)| (n.as_str(), v)).collect();
-            out.push('{');
-            mo(pretty, depth, out);
-            viet_chuoi("message", out);
-            out.push_str(if pretty { ": " } else { ":" });
-            match trong.get("message") {
-                Some(Value::Str(t)) => viet_chuoi(t, out),
-                Some(other) => json_tai(other, pretty, depth + 1, out),
-                None => out.push_str("\"\""),
-            }
-            for extra in ["source", "span"] {
-                if let Some(v) = trong.get(extra) {
-                    out.push(',');
-                    mo(pretty, depth, out);
-                    viet_chuoi(extra, out);
-                    out.push_str(if pretty { ": " } else { ":" });
-                    json_tai(v, pretty, depth + 1, out);
-                }
-            }
-            dong(pretty, depth, out);
-            out.push('}');
-        }
-        Value::Record(r) => {
-            let fs = &r.fields;
-            out.push('{');
-            for (i, (f, val)) in fs.iter().enumerate() {
-                if i > 0 {
-                    out.push(',');
-                }
-                mo(pretty, depth, out);
-                viet_chuoi(f, out);
-                out.push_str(if pretty { ": " } else { ":" });
-                json_tai(val, pretty, depth + 1, out);
-            }
-            if !fs.is_empty() {
-                dong(pretty, depth, out);
-            }
-            out.push('}');
-        }
-        // **VD-204 (1)**: `Option`/`Result` thật — biến thể dựng sẵn của enum `Option`/`Result`.
-        // `None` ⇒ `null`; `Some(x)` ⇒ encode `x`; `Result` ⇒ `{"ok": v}` / `{"err": e}`.
-        Value::Enum(e) if e.enum_name == "Option" && e.variant == "None" => out.push_str("null"),
-        Value::Enum(e) if e.enum_name == "Option" && e.variant == "Some" && e.args.len() == 1 => {
-            json_tai(e.args.get(0).expect("độ dài 1"), pretty, depth, out)
-        }
-        Value::Enum(e) if e.enum_name == "Result" && e.variant == "Ok" && e.args.len() == 1 => {
-            out.push('{');
-            mo(pretty, depth, out);
-            viet_chuoi("ok", out);
-            out.push_str(if pretty { ": " } else { ":" });
-            json_tai(e.args.get(0).expect("độ dài 1"), pretty, depth + 1, out);
-            dong(pretty, depth, out);
-            out.push('}');
-        }
-        Value::Enum(e) if e.enum_name == "Result" && e.variant == "Err" && e.args.len() == 1 => {
-            out.push('{');
-            mo(pretty, depth, out);
-            viet_chuoi("err", out);
-            out.push_str(if pretty { ": " } else { ":" });
-            json_tai(e.args.get(0).expect("độ dài 1"), pretty, depth + 1, out);
-            dong(pretty, depth, out);
-            out.push('}');
-        }
-        // **VD-222 (điểm 4)** — `Json` enum thật: in đúng JSON cho cả 6 biến thể.
-        Value::Enum(e) if e.enum_name == "Json" => {
-            let ag = e.args.as_slice();
-            match e.variant.as_str() {
-                "Null" => out.push_str("null"),
-                "Bool" => {
-                    if matches!(ag.first(), Some(Value::Bool(true))) {
-                        out.push_str("true");
-                    } else {
-                        out.push_str("false");
-                    }
-                }
-                "Num" => match ag.first() {
-                    Some(Value::Int(n)) => out.push_str(&n.to_string()),
-                    Some(Value::Float(f)) => {
-                        if f.is_finite() {
-                            out.push_str(&crate::json::float_json(*f));
-                        } else {
-                            out.push_str("null");
-                        }
-                    }
-                    _ => out.push_str("null"),
-                },
-                "Str" => {
-                    if let Some(Value::Str(t)) = ag.first() {
-                        viet_chuoi(t, out);
-                    } else {
-                        out.push_str("\"\"");
-                    }
-                }
-                "Arr" => {
-                    if let Some(Value::List(xs)) = ag.first() {
-                        out.push('[');
-                        for (i, x) in xs.iter().enumerate() {
-                            if i > 0 {
-                                out.push(',');
-                            }
-                            mo(pretty, depth, out);
-                            json_tai(x, pretty, depth + 1, out);
-                        }
-                        if !xs.is_empty() {
-                            dong(pretty, depth, out);
-                        }
-                        out.push(']');
-                    } else {
-                        out.push_str("[]");
-                    }
-                }
-                "Obj" => {
-                    if let Some(Value::Map(kv)) = ag.first() {
-                        out.push('{');
-                        for (i, (k, val)) in kv.iter().enumerate() {
-                            if i > 0 {
-                                out.push(',');
-                            }
-                            mo(pretty, depth, out);
-                            match k {
-                                Value::Str(t) | Value::Path(t) => viet_chuoi(t, out),
-                                other => viet_chuoi(&other.show(), out),
-                            }
-                            out.push_str(if pretty { ": " } else { ":" });
-                            json_tai(val, pretty, depth + 1, out);
-                        }
-                        if !kv.is_empty() {
-                            dong(pretty, depth, out);
-                        }
-                        out.push('}');
-                    } else {
-                        out.push_str("{}");
-                    }
-                }
-                _ => out.push_str("null"),
-            }
-        }
-        Value::Enum(e) => {
-            let (var, args) = (&e.variant, &e.args);
-            out.push('{');
-            mo(pretty, depth, out);
-            viet_chuoi("variant", out);
-            out.push_str(if pretty { ": " } else { ":" });
-            viet_chuoi(var, out);
-            out.push(',');
-            mo(pretty, depth, out);
-            viet_chuoi("value", out);
-            out.push_str(if pretty { ": " } else { ":" });
-            match args.len() {
-                0 => out.push_str("null"),
-                1 => json_tai(args.get(0).expect("độ dài 1"), pretty, depth + 1, out),
-                _ => {
-                    out.push('[');
-                    for (i, a) in args.iter().enumerate() {
-                        if i > 0 {
-                            out.push(',');
-                        }
-                        mo(pretty, depth + 1, out);
-                        json_tai(a, pretty, depth + 2, out);
-                    }
-                    dong(pretty, depth + 1, out);
-                    out.push(']');
-                }
-            }
-            dong(pretty, depth, out);
-            out.push('}');
-        }
-        Value::Range(a, b, _) => {
-            out.push('{');
-            mo(pretty, depth, out);
-            viet_chuoi("range", out);
-            out.push_str(if pretty { ": " } else { ":" });
-            out.push('[');
-            out.push_str(&a.to_string());
-            out.push(',');
-            out.push_str(&b.to_string());
-            out.push(']');
-            dong(pretty, depth, out);
-            out.push('}');
-        }
-        // Hàm/closure không mã hoá được ⇒ `null` (không panic).
-        _ => out.push_str("null"),
-    }
+    decode(s).map(boc)
 }

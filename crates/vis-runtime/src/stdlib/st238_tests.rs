@@ -47,7 +47,7 @@ fn json_num(f: f64) -> Value {
 
 fn ma_hoa(v: &Value) -> String {
     let mut s = String::new();
-    json(v, false, &mut s);
+    vis_core::json::json(v, false, &mut s);
     s
 }
 

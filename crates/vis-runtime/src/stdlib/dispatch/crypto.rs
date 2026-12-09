@@ -5,6 +5,18 @@ use super::super::*;
 
 fn hex_lower(bytes: &[u8]) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
+    // **ST-420a (VD-503)**: digest 32 byte (SHA-256) ⇒ ghi vào mảng stack `[u8; 64]` rồi
+    // `from_utf8` một lần — bỏ 64 lượt `String::push` (mỗi lượt kiểm UTF-8 + tăng len).
+    if bytes.len() == 32 {
+        let mut buf = [0u8; 64];
+        for (i, &b) in bytes.iter().enumerate() {
+            buf[2 * i] = HEX[(b >> 4) as usize];
+            buf[2 * i + 1] = HEX[(b & 0x0f) as usize];
+        }
+        return std::str::from_utf8(&buf)
+            .expect("hex ASCII luôn là UTF-8 hợp lệ")
+            .to_string();
+    }
     let mut s = String::with_capacity(bytes.len() * 2);
     for &b in bytes {
         s.push(HEX[(b >> 4) as usize] as char);
@@ -139,5 +151,36 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
         }
         _ => unreachable!("dispatch::crypto::goi chỉ nhận StdId::Crypto*"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **ST-420a (VD-503)** — đường stack `[u8; 64]` cho digest 32 byte phải trùng đường tổng
+    /// quát (và trùng đáp án SHA-256 đã biết).
+    #[test]
+    fn hex_lower_32_byte_khop_duong_tong_quat() {
+        let d = Sha256::digest(b"abc");
+        let mut tq = String::with_capacity(64);
+        const HEX: &[u8; 16] = b"0123456789abcdef";
+        for &b in d.as_slice() {
+            tq.push(HEX[(b >> 4) as usize] as char);
+            tq.push(HEX[(b & 0x0f) as usize] as char);
+        }
+        assert_eq!(hex_lower(d.as_slice()), tq);
+        assert_eq!(
+            hex_lower(d.as_slice()),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
+
+    #[test]
+    fn hex_lower_do_dai_khac_van_dung() {
+        assert_eq!(hex_lower(&[]), "");
+        assert_eq!(hex_lower(&[0x00, 0x0f, 0xff]), "000fff");
+        let m = hmac_sha256(b"k", b"m");
+        assert_eq!(hex_lower(&m).len(), 64);
     }
 }
