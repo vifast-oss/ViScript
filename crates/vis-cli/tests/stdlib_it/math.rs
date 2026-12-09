@@ -103,3 +103,16 @@ fn math_abs_int_tran_trap() {
 
 #[allow(dead_code)]
 fn _giu_path(_p: &Path) {}
+
+#[test]
+fn base64_encode_parity() {
+    ca(
+        r#"use std.base64
+fn main():
+    print(base64.encode_str("foo"))
+    print(base64.encode([251, 255]))
+    print(base64.encode_url([251, 255]))
+"#,
+        "Zm9v\n+/8=\n-_8\n",
+    );
+}

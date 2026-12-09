@@ -294,13 +294,21 @@ std_registry! {
     MathIsInf => "math.is_inf": [Ty::Float] -> Ty::Bool,
     MathPi => "math.pi": [] -> Ty::Float,
     MathE => "math.e": [] -> Ty::Float,
+    // ----- std.base64 (Sóng 117, VD-514) -----
+    Base64Encode => "base64.encode": [Ty::ListInt] -> Ty::Str,
+    Base64EncodeUrl => "base64.encode_url": [Ty::ListInt] -> Ty::Str,
+    Base64Decode => "base64.decode": [Ty::Str] -> Ty::ResultListIntErr,
+    Base64DecodeUrl => "base64.decode_url": [Ty::Str] -> Ty::ResultListIntErr,
+    Base64EncodeStr => "base64.encode_str": [Ty::Str] -> Ty::Str,
+    Base64DecodeStr => "base64.decode_str": [Ty::Str] -> Ty::ResultStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 12] = [
+pub const MODULES: [&str; 13] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
+    "base64",
 ];
 
 /// `std.io` **chưa** làm — giữ tên để thông điệp rõ (ST-33: `std.fs` **đã có**).

@@ -15,6 +15,8 @@ pub enum Ty {
     /// `std.list.mean`. Trước VD này `Ty` chưa có biến thể `float` vì chưa hàm `std.*` nào
     /// **nhận** float (chỉ có `float?` ở vị trí **trả**).
     Float,
+    /// **Sóng 117 (VD-514)** — `list[int]` cho `std.base64.encode`/`decode`.
+    ListInt,
     ListStr,
     /// Khoá của `list.sort_by`: `fn(T) -> int` **hoặc** `fn(T) -> str` (ST-56) — **ngoại lệ có ghi**
     /// duy nhất (VD-94 (3)/VD-99 (5)): lambda chưa chú thích là `{error}`, `Type` không có union.
@@ -110,6 +112,7 @@ impl Ty {
             Ty::Bool => Type::Bool,
             // **VD-270 (list-mean)** — phần tử `list[float]` là `float` thật.
             Ty::Float => Type::Float,
+            Ty::ListInt => Type::List(Box::new(Type::Int)),
             Ty::ListStr => Type::List(Box::new(Type::Str)),
             // **VD-222 (điểm 2–3)**: mọi lỗi chuẩn **bản ghi dựng sẵn `Error`** (`RecId(0)` —
             // dựng sẵn chốn đẩy vào bảng trước item đầu tiên, id `0` ổn định).
@@ -199,6 +202,7 @@ impl Ty {
             Ty::Bool => "bool",
             // **VD-270 (list-mean)**
             Ty::Float => "float",
+            Ty::ListInt => "list[int]",
             Ty::ListStr => "list[str]",
             // ST-56: khoá nhận **cả** `str` ⇒ tên hiển thị nói đúng hợp đồng mới.
             Ty::FnKhoa => "fn(T) -> int | str",

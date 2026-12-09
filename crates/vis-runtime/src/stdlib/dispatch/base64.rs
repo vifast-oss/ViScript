@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **Sóng 117 (VD-514)** — `std.base64` thuần Rust, 0 dep.
+//!
+//! `encode`/`decode` dùng bảng chuẩn (có padding); `encode_url`/`decode_url` dùng bảng
+//! URL-safe (`-_`, không padding). `decode*` trả `Result`, không trap dữ liệu sai; `encode`
+//! trap `VS0501` nếu phần tử `list[int]` ngoài `0..=255`.
+
+use super::super::*;
+
+const STD: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const URL: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+fn enc(bytes: &[u8], alphabet: &[u8; 64], pad: bool) -> String {
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = chunk.get(1).copied().unwrap_or(0) as u32;
+        let b2 = chunk.get(2).copied().unwrap_or(0) as u32;
+        let n = (b0 << 16) | (b1 << 8) | b2;
+        out.push(alphabet[(n >> 18) as usize & 63] as char);
+        out.push(alphabet[(n >> 12) as usize & 63] as char);
+        if chunk.len() > 1 {
+            out.push(alphabet[(n >> 6) as usize & 63] as char);
+        } else if pad {
+            out.push('=');
+        }
+        if chunk.len() > 2 {
+            out.push(alphabet[n as usize & 63] as char);
+        } else if pad {
+            out.push('=');
+        }
+    }
+    out
+}
+
+fn dec(s: &str, alphabet: &[u8; 64]) -> Result<Vec<u8>, String> {
+    let raw = s.as_bytes();
+    let mut end = raw.len();
+    let mut pad = 0;
+    while end > 0 && raw[end - 1] == b'=' {
+        end -= 1;
+        pad += 1;
+    }
+    if pad > 2 {
+        return Err("base64: quá 2 dấu `=`".to_string());
+    }
+    if pad > 0 && raw.len() % 4 != 0 {
+        return Err("base64: chuỗi có padding phải dài bội 4".to_string());
+    }
+    let data = &raw[..end];
+    if data.len() % 4 == 1 {
+        return Err("base64: độ dài dữ liệu không hợp lệ".to_string());
+    }
+    let mut out = Vec::with_capacity(data.len() * 3 / 4);
+    let mut buf = 0u32;
+    let mut bits = 0u32;
+    for &c in data {
+        let v = alphabet
+            .iter()
+            .position(|&x| x == c)
+            .ok_or_else(|| format!("base64: ký tự không hợp lệ `{}`", c as char))?
+            as u32;
+        buf = (buf << 6) | v;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((buf >> bits) as u8);
+            buf &= (1 << bits) - 1;
+        }
+    }
+    if bits > 0 && buf != 0 {
+        return Err("base64: bit đệm khác 0".to_string());
+    }
+    Ok(out)
+}
+
+fn danh_sach_bytes(args: &[Value], name: &str, span: Span) -> R<Vec<u8>> {
+    let Value::List(xs) = &args[0] else {
+        unreachable!("kiem_by_id đã kiểm list[int]")
+    };
+    let mut out = Vec::with_capacity(xs.len());
+    for (i, v) in xs.iter().enumerate() {
+        let Value::Int(n) = v else {
+            return Err(loi(
+                format!("`{name}`: phần tử {i} phải là int 0..=255"),
+                span,
+            ));
+        };
+        let b = u8::try_from(*n)
+            .map_err(|_| loi(format!("`{name}`: phần tử {i} = {n} ngoài 0..=255"), span))?;
+        out.push(b);
+    }
+    Ok(out)
+}
+
+fn bytes_value(out: Vec<u8>) -> Value {
+    Value::list(out.into_iter().map(|b| Value::Int(b as i64)).collect())
+}
+
+pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
+    match id {
+        StdId::Base64Encode => {
+            let out = enc(&danh_sach_bytes(args, "base64.encode", span)?, STD, true);
+            Ok(Value::Str(out))
+        }
+        StdId::Base64EncodeUrl => {
+            let out = enc(
+                &danh_sach_bytes(args, "base64.encode_url", span)?,
+                URL,
+                false,
+            );
+            Ok(Value::Str(out))
+        }
+        StdId::Base64Decode => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm str")
+            };
+            match dec(s, STD) {
+                Ok(b) => Ok(Value::ok(bytes_value(b))),
+                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+            }
+        }
+        StdId::Base64DecodeUrl => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm str")
+            };
+            match dec(s, URL) {
+                Ok(b) => Ok(Value::ok(bytes_value(b))),
+                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+            }
+        }
+        StdId::Base64EncodeStr => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm str")
+            };
+            Ok(Value::Str(enc(s.as_bytes(), STD, true)))
+        }
+        StdId::Base64DecodeStr => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm str")
+            };
+            match dec(s, STD).and_then(|b| {
+                String::from_utf8(b)
+                    .map_err(|_| "base64: byte giải mã không phải UTF-8".to_string())
+            }) {
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+            }
+        }
+        _ => unreachable!("dispatch::base64::goi chỉ nhận StdId::Base64*"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn enc_str(s: &str) -> String {
+        match goi(
+            StdId::Base64EncodeStr,
+            &[Value::Str(s.into())],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Str(x) => x,
+            _ => panic!(),
+        }
+    }
+
+    #[test]
+    fn vector_chuan_va_roundtrip() {
+        assert_eq!(enc_str(""), "");
+        assert_eq!(enc_str("f"), "Zg==");
+        assert_eq!(enc_str("fo"), "Zm8=");
+        assert_eq!(enc_str("foo"), "Zm9v");
+        assert_eq!(enc_str("foob"), "Zm9vYg==");
+        assert_eq!(enc_str("fooba"), "Zm9vYmE=");
+        assert_eq!(enc_str("foobar"), "Zm9vYmFy");
+        for s in ["", "f", "fo", "foo", "xin chào 😀", "ăâđêôơư"] {
+            let b = match goi(
+                StdId::Base64EncodeStr,
+                &[Value::Str(s.into())],
+                Span::new(0, 0),
+            )
+            .unwrap()
+            {
+                Value::Str(x) => x,
+                _ => panic!(),
+            };
+            let out = goi(StdId::Base64DecodeStr, &[Value::Str(b)], Span::new(0, 0)).unwrap();
+            assert!(
+                matches!(&out, Value::Enum(e) if e.variant == "Ok" && matches!(&e.args[0], Value::Str(x) if x == s)),
+                "roundtrip sai cho {s:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn url_safe_khong_padding() {
+        let b = match goi(
+            StdId::Base64EncodeUrl,
+            &[Value::list(vec![Value::Int(251), Value::Int(255)])],
+            Span::new(0, 0),
+        )
+        .unwrap()
+        {
+            Value::Str(x) => x,
+            _ => panic!(),
+        };
+        assert_eq!(b, "-_8");
+        let out = goi(StdId::Base64DecodeUrl, &[Value::Str(b)], Span::new(0, 0)).unwrap();
+        assert!(matches!(&out, Value::Enum(e) if e.variant == "Ok"));
+    }
+
+    #[test]
+    fn decode_sai_tra_err_khong_trap() {
+        for s in ["a", "====", "Zm9v$", "Zg==="] {
+            let out = goi(
+                StdId::Base64Decode,
+                &[Value::Str(s.into())],
+                Span::new(0, 0),
+            )
+            .unwrap();
+            assert!(
+                matches!(&out, Value::Enum(e) if e.variant == "Err"),
+                "phải Err cho {s:?}"
+            );
+        }
+    }
+}

@@ -238,6 +238,12 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::MathIsInf
         | StdId::MathPi
         | StdId::MathE) => dispatch::math::goi(id, args, span),
+        id @ (StdId::Base64Encode
+        | StdId::Base64EncodeUrl
+        | StdId::Base64Decode
+        | StdId::Base64DecodeUrl
+        | StdId::Base64EncodeStr
+        | StdId::Base64DecodeStr) => dispatch::base64::goi(id, args, span),
     }
 }
 

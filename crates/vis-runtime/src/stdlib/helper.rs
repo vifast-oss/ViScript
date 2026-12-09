@@ -200,6 +200,10 @@ pub(crate) mod chung {
             Ty::Bool => matches!(a, Value::Bool(_)),
             // **VD-270 (list-mean)**: phần tử `list[float]` — kiểm runtime khi dữ liệu không kiểu.
             Ty::Float => matches!(a, Value::Float(_)),
+            // **Sóng 117 (VD-514)**: `list[int]` cho `std.base64.encode*`.
+            Ty::ListInt => {
+                matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Int(_))))
+            }
             Ty::ListStr => {
                 matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Str(_))))
             }
