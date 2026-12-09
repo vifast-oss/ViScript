@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Cheat sheet — ViScript ↔ Python ↔ Rust ↔ TS/JS
 
-> **Tài liệu học nhanh cho ViScript `v0.1.0`** (không thay thế đặc tả chuẩn tắc).
+> **Tài liệu học nhanh cho ViScript `v0.1.1`** (không thay thế đặc tả chuẩn tắc).
 > Nguồn sự thật của ngôn ngữ: mã nguồn + `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md) và [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 >
 > **Doc-test tự động**: ✔ = đã kiểm chạy thật bởi [`crates/vis-cli/tests/cli_it/cheatsheet.rs`](crates/vis-cli/tests/cli_it/cheatsheet.rs) (module trong aggregator `cli_it`, **11 ca** tại `test/cheatsheet/*.vis`).
@@ -17,7 +17,11 @@
 **Chạy thử**
 
 ```bash
-vis run x.vis                    # chạy (không cần build)
+vis run x.vis                    # chạy (không cần build; mặc định VM + cache)
+vis run --interp x.vis           # engine thông dịch HIR (tham chiếu/debug)
+vis run -e 'print("hi")'         # chạy mã inline, không cache
+vis x.vis -- Minh                # tự định tuyến như `vis run x.vis -- Minh`
+vis run x.vis -- Minh            # `--` là dấu phân cách: sau nó là args của chương trình
 vis run --stdin --time < x.vis   # script từ stdin + thời gian chạy (stderr)
 vis check x.vis                  # kiểm kiểu + cú pháp, in mã lỗi VSxxxx
 vis check --stdin --json < x.vis
@@ -28,6 +32,7 @@ vis fmt --stdin --mode command < x.vish
 vis doc <path> --public-only     # sinh Markdown/JSON API từ chú thích ## (hỗ trợ thư mục, --format md|json)
 vis test --filter cong --fail-fast x.vis
 vis test --repeat 3 --shuffle --seed 7 x.vis
+vis test --list x.vis            # chỉ in tên ca, không chạy (`--list` là MỘT cờ của vis test)
 vis test --shard 1/4 x.vis      # CI: chạy phần 1 của 4 (rời nhau, hợp = đủ)
 vis explain VS0412               # giải thích mã lỗi
 vis explain --list --json        # toàn bộ sổ mã, máy đọc
@@ -39,6 +44,12 @@ vis pkg gc --dry-run               # dọn blob/bản cũ không còn trong vis.
 vis pkg migrate                    # nâng lock định dạng cũ lên v3
 visup update stable                # cài/quản lý đa phiên bản ViScript (xem docs/VISUP.md)
 ```
+
+> **`--list` khác `-- args`**: `--list` là **một** tên cờ boolean (chỉ `vis test`). `--` đứng
+> riêng là **dấu phân cách**: mọi thứ sau nó được truyền nguyên văn cho chương trình, không phải
+> cờ của `vis`. Vì vậy `vis run a.vis --list` là lỗi (vis run không có cờ `--list`), còn
+> `vis run a.vis -- --list` truyền chuỗi `--list` cho `main(args)`. Cần dấu cách sau `--` vì
+> `--` và đối số đầu tiên là hai token; `--list` là một token duy nhất.
 
 **Mã thoát** (áp cho **mọi** chương trình):
 
@@ -284,11 +295,11 @@ Method trên giá trị (không cần `use`):
 10. **`print` nhận nhiều đối số**, cách nhau 1 dấu cách — giống Python; `print()` in dòng trống.
 11. **Thụt lề**: đơn vị thụt lề do **cấp đầu tiên trong tệp** quyết định; trộn 2 và 4 dấu cách là lỗi; tab báo `VS0107` (vẫn lex tiếp để `vis fmt` sửa).
 
-## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.1.0`)
+## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.1.1`)
 
 - **Doc-test tự động**: `cargo test -p vis-cli --test cli_it cheatsheet` chạy **11 ca** `test/cheatsheet/*.vis`
   (mỗi ca = một chương trình hoàn chỉnh ghép từ ô ✔; so **stdout** nếu tệp có dòng `# kỳ vọng:`).
-- **Hành vi chốt trong `v0.1.0`** (theo thứ tự nguồn sự thật, **mã nguồn + `SPEC.md` thắng**):
+- **Hành vi chốt trong `v0.1.1`** (nền `v0.1.0` + CLI DX; theo thứ tự nguồn sự thật, **mã nguồn + `SPEC.md` thắng**):
   - `User(name: "An")` dựng bản ghi theo **tên kiểu** + trường có tên (không nhận đối số vị trí); `Error` là bản ghi dựng sẵn `{message: str, source: Error?, span: Span?}` (`e.span?.to_str()`); `AnyError` là alias của `Error`; `print(e)` in `message`.
   - `json.decode(s) -> Result[Json, Error]` trả enum thật (`Null`/`Bool`/`Num`/`Str`/`Arr`/`Obj`) trên cả interp và VM.
   - Tự nâng `T → T?` đúng 1 lớp ở `let`/`var`/gán lại/đối số/biên trả hàm/closure; `T??` là `Option[Option[T]]` lồng thật, không làm phẳng.
@@ -297,8 +308,10 @@ Method trên giá trị (không cần `use`):
   - Các mục chỉ mới ở mức thiết kế (`ref[T]`/`weak[T]`, `Future[T]`/`Iterator[T]`, `datetime`/`instant`, `path(x)`, `scope` cancel cây) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
 - **Nguồn đọc thêm**: `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), và mục "Mức hiện thực hiện hành" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
-## Tính năng cốt lõi trong `v0.1.0`
+## Tính năng cốt lõi trong `v0.1.1`
 
+- **CLI**: `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` là engine tham chiếu/debug;
+  `vis run -e`, tự định tuyến `vis <tệp.vis>`, shebang `#!...` dòng 1.
 - `set[T]`: literal `set{1, 2}`; 8 phương thức `len/has/add/remove/union/intersect/diff/to_list`.
 - `stream[T]` (lazy): `xs.stream().filter(...).map(...).take(n).collect()`; 9 phương thức lõi `next/map/filter/take/skip/collect/count/fold/for_each` (không phải `std.stream.*`).
 - `dyn Trait` / `list[dyn Trait]`: dispatch động 0 `unsafe` (vtable), dùng với `impl Trait for Type`.

@@ -112,6 +112,29 @@ fn main(args: list[str]):
 
 ```sh
 vis run chao.vis -- Minh
+vis chao.vis -- Minh            # tự định tuyến: tương đương `vis run chao.vis -- Minh`
+```
+
+### Chạy nhanh một đoạn mã
+
+`vis run -e '<mã>'` chạy mã nguồn inline, không cần tạo tệp và không dùng cache bytecode:
+
+```sh
+vis run -e 'print("Xin chào, ViScript!")'
+vis run --interp -e 'print(1 + 2)'   # engine thông dịch HIR (tham chiếu/debug)
+```
+
+Dòng đầu `#!...` trong tệp script được bỏ qua như chú thích `#`, nên có thể dùng shebang:
+
+```python title="ViScript"
+#!/usr/bin/env vis
+fn main():
+    print("chạy trực tiếp")
+```
+
+```sh
+chmod +x chao.vis
+./chao.vis
 ```
 
 ### Máy ảo bytecode (mặc định) và `--interp`
@@ -180,7 +203,8 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 
 | Lệnh | Công dụng |
 |---|---|
-| `vis run [cờ] <tệp.vis> [-- args…]` | Chạy chương trình (mặc định **VM**; `--interp`, `--stdin`, `--time`, `--grant`, `--dry`, `--sandbox`, `--workers N`) |
+| `vis run [cờ] <tệp.vis> [-- args…]` | Chạy chương trình (mặc định **VM**; `-e <mã>`, `--interp`, `--stdin`, `--time`, `--grant`, `--dry`, `--sandbox`, `--workers N`) |
+| `vis <tệp.vis\|.vish> [-- args…]` | Tự định tuyến như `vis run` |
 | `vis check [--stdin] [--json] <tệp…>` | Kiểm tra cú pháp và kiểu mà không chạy |
 | `vis test [--vm|--interp] [--filter <tên>] [đường-dẫn]` | Chạy các hàm `test fn` và bộ fixture (mặc định **VM**) |
 | `vis fmt [--write\|--check\|--diff] <tệp\|thư-mục>` | Định dạng mã nguồn (hỗ trợ `--normalize-space`) |

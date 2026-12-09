@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ADR-013 — Hệ sinh thái Gói Thế hệ 2: `vis.toml`, MVS, `LOCK_PHIEN_BAN = 3`, SemVer Chặt & Chuỗi Tin cậy Mạng (`v2.0.0` / VS4 · `#115`, `#118`)
 
+> **Tài liệu dẫn chiếu đã gộp/gỡ**: xem [`agent/DOC-QUY-CHIEU.md`](../../agent/DOC-QUY-CHIEU.md).
+
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-475`, Agent 0 theo uỷ quyền toàn phần của chủ dự án, 2026-12-06)** |

@@ -4,7 +4,7 @@
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-464`, Agent 0, 2026-12-01)** — hiệu lực triển khai cho **Hành lang Tự trị `ST-401d` + Sóng 92 (`ST-402a..d`)** trên nhánh cách ly **`track/v1.3`**. |
-| **Căn cứ** | `VD-464`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY-v1.md) §1–§3, [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md) §3–§4 |
+| **Căn cứ** | `VD-464`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY.md) §1–§3, [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md) §3–§4 |
 | **Phạm vi SemVer** | **100% `1.x` Additive-Only** — **0 phụ thuộc Cargo mới**, **0 `unsafe`**, **0 đổi `API-STD` (176)**, **0 đổi `API-CODES` (56)**, **0 đổi hành vi mặc định** của `vis check` (khi không truyền `--v2-compat`). |
 
 ---

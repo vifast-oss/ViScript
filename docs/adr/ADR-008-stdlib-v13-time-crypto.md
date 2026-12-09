@@ -3,8 +3,8 @@
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`ACCEPTED` (`VD-462`, Agent 0, 2026-12-01)** — phê duyệt đích danh 9 hàm `std.*` mở rộng (`167 → 176`, `MODULES` `10 → 11`) theo đúng hợp đồng [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY-v1.md) §1.8 cho **Track `v1.3.0` (Sóng 90)** trên nhánh cách ly **`track/v1.3`**. |
-| **Căn cứ** | `VD-462`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY-v1.md) §1.8, [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md) §3 |
+| **Trạng thái** | **`ACCEPTED` (`VD-462`, Agent 0, 2026-12-01)** — phê duyệt đích danh 9 hàm `std.*` mở rộng (`167 → 176`, `MODULES` `10 → 11`) theo đúng hợp đồng [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY.md) §1.8 cho **Track `v1.3.0` (Sóng 90)** trên nhánh cách ly **`track/v1.3`**. |
+| **Căn cứ** | `VD-462`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY.md) §1.8, [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md) §3 |
 | **Phạm vi SemVer** | **100% `1.x` Additive-Only** — **0 phụ thuộc Cargo bên ngoài mới** (dùng lại `sha2 = { workspace = true }` đã ghim sẵn trong `Cargo.lock` và `vis-host-wasm/Cargo.lock`), **0 `unsafe`**, **0 thêm biến thể `Ty`**, **0 đổi 167 hàm nền `v1.0.0`**, **0 đổi `API-CODES` (56) / `VBC1` / `LOCK_PHIEN_BAN` / `VIS_PLUGIN_ABI_V1`**. |
 
 ---

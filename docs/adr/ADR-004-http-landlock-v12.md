@@ -4,7 +4,7 @@
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-452`, Agent 0, 2026-12-01)** — hiệu lực triển khai cho **Track `v1.2.0` (Sóng 84+)**, **CHỈ mở mã sau khi tag `v1.1.0` được cắt**. |
-| **Căn cứ** | `VD-452`, `VD-451`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY-v1.md) §1/§3, [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md) §2–§3 |
+| **Căn cứ** | `VD-452`, `VD-451`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY.md) §1/§3, [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md) §2–§3 |
 | **Phạm vi SemVer** | **100% `1.x` Additive-Only** — 0 `unsafe`, 0 đổi 167 `API-STD`, 0 đổi 56 `API-CODES`, 0 đổi VBC1/`LOCK_PHIEN_BAN`, 0 bịa cú pháp `cap[Net]` mới. |
 
 ---

@@ -1210,7 +1210,7 @@ APPROVED 2026-11-13 Agent 0
 > **ST-37..ST-43** (8 hàng, ST-40 tách a/b) ≈ 21,5 h ≈ 3 vòng, **sau ST-36 (R5)**. Căn cứ lộ trình §19:
 > `VSH1 ← VS1`, `VS2 ← VS1` ⇒ VSH1 là anh em của VS2; issue xin đúng **nửa đầu VSH1**. Gói quyết định + bằng
 > chứng đo (3 lệnh `vis check/run` chạy thật ở HEAD `0e65446`):
-> [`review/agent0/GOI-ISSUE-21-VSH1a.md`](../../review/agent0/GOI-ISSUE-21-VSH1a.md).
+> `review/agent0/GOI-ISSUE-21-VSH1a.md` (không còn trong repo).
 >
 > **Quyết định kèm theo: VD-68..VD-75.** Ba điều kiện bắt buộc của vòng:
 > (1) **typed** — verb có chữ ký, **không** đi đường `Ty::Any` của `std.list.*` (nợ VD-59 (3));
@@ -1825,7 +1825,7 @@ APPROVED 2026-11-14 Agent 0
 
 > **ST-101b DONE — lỗ hổng JSON đã đóng (đo được trước/sau).** Commit `494788bc` (**Agent 2 tự commit, đã push**). **Trước**: hàm escape
 > của `test --json` **không** escape newline/tab/control ⇒ unit test **panic** `JSON không hợp lệ ở byte 13: ký tự điều khiển thô trong
-> string`. **Sau**: một nguồn [`json_esc.rs`](viscript/crates/vis-cli/src/json_esc.rs) (66 dòng) escape `"` `\` `\b` `\f` `\n` `\r` `\t`
+> string`. **Sau**: một nguồn [`json_esc.rs`](crates/vis-cli/src/json_esc.rs) (66 dòng) escape `"` `\` `\b` `\f` `\n` `\r` `\t`
 > + `<0x20` ⇒ `\u00XX`, **giữ UTF-8 thô**; áp cho **mọi** chuỗi của **cả hai** hợp đồng; **không** đổi khoá/thứ tự/TAP. Roundtrip qua
 > **`json.decode` của ViScript** (Việt + emoji **khôi phục đúng**, không thành `\u`) + integration `python3 json.load`. **6 test**.
 > Đo: **1027 test** · sem **447/22** · `--vm` **447 ok/0 SKIP** · host **54/54** · differential **100k/0 lệch** (158,9 s).
@@ -1882,7 +1882,7 @@ APPROVED 2026-11-14 Agent 0
 APPROVED 2026-11-14 Agent 0
 
 > **ST-108 DONE — R1 max đạt ≤1.200.** Commit `0cd6d471` (**Agent 2 tự commit, đã push**). `lower.rs` **1482 → 993**, tách
-> [`lower/khai_bao.rs`](viscript/crates/vis-types/src/lower/khai_bao.rs) (**497**) chứa 6 bộ phận: `predeclare_item` (74), `lower_enum` (67),
+> [`lower/khai_bao.rs`](crates/vis-types/src/lower/khai_bao.rs) (**497**) chứa 6 bộ phận: `predeclare_item` (74), `lower_enum` (67),
 > `lower_params` (65), `lower_fn` (57), `lower_rec` (45), `lower_impl`/`lower_trait`/`lower_alias`/`lower_const`/`build_item`/`lower_extern`.
 > **R1 max 1482 → 1060** (`cmd.rs`) — **≤1.200**. Bằng chứng **trùng khớp**: checksum 1045 test `5c194bb8…`, sha256 diff `c40b9a84…`
 > **trước = sau**; sem/parity/diag/host không đổi; clippy+fmt sạch, **không** `#[allow]`.
@@ -2092,8 +2092,8 @@ APPROVED 2026-11-14 Agent 0
 
 > **Không cấp ST-## cho từng mục** trong đợt này: A0 điều hành trực tiếp theo `VD-258`..`VD-270`, mỗi mục
 > là một commit/merge có mã tính năng. Nhật ký đầy đủ (từng commit, số đo, test) ở
-> [`JOURNAL/vd260-report.md`](JOURNAL/vd260-report.md); kế hoạch 4 luồng ở [`JOURNAL/vd258-plan.md`](JOURNAL/vd258-plan.md);
-> tiến độ tích hợp ở [`JOURNAL/vd258-progress.md`](JOURNAL/vd258-progress.md); quyết định ở `DECISIONS.md`
+> `JOURNAL/vd260-report.md` (đã lưu trữ, không còn trong repo); kế hoạch 4 luồng ở `JOURNAL/vd258-plan.md` (đã lưu trữ, không còn trong repo);
+> tiến độ tích hợp ở `JOURNAL/vd258-progress.md` (đã lưu trữ, không còn trong repo); quyết định ở `DECISIONS.md`
 > VD-258..VD-270. Khối này **định vị** đợt trong QUEUE, không thay thế nhật ký.
 >
 > **Trạng thái**: đợt **chưa đóng** (uỷ quyền đến 09:00 23/11). Không mở pha 2/VS3, không đổi runtime

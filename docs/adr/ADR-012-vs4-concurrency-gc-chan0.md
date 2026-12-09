@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ADR-012 — Runtime Đồng thời M:N, Thu gom Chu trình 0 `unsafe` & Kênh Rendezvous `chan(0)` cho `v2.0.0` (VS4 · `#12`, `#71`, `#72`)
 
+> **Tài liệu dẫn chiếu đã gộp/gỡ**: xem [`agent/DOC-QUY-CHIEU.md`](../../agent/DOC-QUY-CHIEU.md).
+
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-475`, Agent 0 theo uỷ quyền toàn phần của chủ dự án, 2026-12-06)** |

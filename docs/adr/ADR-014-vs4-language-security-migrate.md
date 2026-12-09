@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ADR-014 — Ngôn ngữ, Hệ kiểu, Bảo mật Mặc định, Hạ tầng Compiler & Công cụ Di trú `vis migrate` (`v2.0.0` / VS4 · `#33`, `#109a`, `#113`, `#116`, `#143`, `#155`)
 
+> **Tài liệu dẫn chiếu đã gộp/gỡ**: xem [`agent/DOC-QUY-CHIEU.md`](../../agent/DOC-QUY-CHIEU.md).
+
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-475`, Agent 0 theo uỷ quyền toàn phần của chủ dự án, 2026-12-06)** |
@@ -24,7 +26,7 @@ Toàn bộ 6 mục kỹ thuật còn lại trong sổ nợ `agent/SO-NO.md` (ngo
    - [`crates/vis-types/src/lower/co_so.rs:438`](../../crates/vis-types/src/lower/co_so.rs): bản ghi dựng sẵn `Error` đang khai `span: str?`.
    - `set{...}` hiện có kiểu `list[T]` (giữ suốt `1.x` theo `ADR-003` C); `Instr::MakeSet(u16)` đã có tại thẻ 19 (`vis-bytecode/src/format.rs:190`), định dạng bytecode hiện là `MAGIC = "VBC1"`, `VERSION = 2` (`format.rs:45`).
    - [`crates/vis-plugin-abi/src/lib.rs:23`](../../crates/vis-plugin-abi/src/lib.rs): `pub const VIS_PLUGIN_ABI_V1: u32 = 1;`.
-   - [`crates/vis-cli/src/cli/v2_compat.rs`](../../crates/vis-cli/src/cli/v2_compat.rs): đã có sẵn bộ quét token 4 quy tắc `V2-CAPS`, `V2-CHAN0`, `V2-ERRSPAN`, `V2-SET`.
+   - `crates/vis-cli/src/cli/v2_compat.rs` (đã gỡ ở Sóng 107): đã có sẵn bộ quét token 4 quy tắc `V2-CAPS`, `V2-CHAN0`, `V2-ERRSPAN`, `V2-SET`.
 
 ---
 

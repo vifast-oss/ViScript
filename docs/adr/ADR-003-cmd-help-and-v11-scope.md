@@ -149,4 +149,4 @@ Sau khi kiểm chứng trực tiếp trên mã nguồn (`stage.rs`, `hop.rs`, `r
      - `doc_lock` đọc khoá tuỳ chọn `"deps"` bên trong từng phần tử của `packages[]` (object `{ "<dep>": "<req>" }`, chuẩn hoá từng `<req>` qua `VersionReq::parse(..).chuan_hoa()`, vắng ⇒ `BTreeMap::new()`).
      - `tao_khoa` (`crates/vis-pkg/src/pkg/khoa.rs`) điền `GoiKhoa.deps` từ `GoiCai.deps`; `gia_tri_khoa` chỉ xuất khoá `"deps"` (đã sắp theo `BTreeMap`, ngay sau `"entry"` / `"version_req"`) **khi `!p.deps.is_empty()`**.
      - Kết quả: biểu diễn đầy đủ đồ thị có hướng `A → { B: "^1.0" }`, gói 0 deps giữ **nguyên byte-for-byte với `v1.0.0`**, đọc tương thích 2 chiều `v1.0.0 ↔ v1.1.0` không lỗi.
-3. **Quyết định C (`set[T]`)**: **CHẤP THUẬN KHUYẾN NGHỊ** — giữ `set{…} = list[T]` xuyên suốt dòng `1.x`, hoãn chính thức `set[T]` tách biệt sang **`v2.0.0` / VS4** (xem [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md)).
+3. **Quyết định C (`set[T]`)**: **CHẤP THUẬN KHUYẾN NGHỊ** — giữ `set{…} = list[T]` xuyên suốt dòng `1.x`, hoãn chính thức `set[T]` tách biệt sang **`v2.0.0` / VS4** (xem [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md)).

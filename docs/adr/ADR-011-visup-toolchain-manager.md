@@ -4,7 +4,7 @@
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-465`, Người dùng & Agent 0 phê duyệt, 2026-12-01)** — hiệu lực triển khai cho **Track `v1.4.0` (Chân trời 3.5 · Sóng 94–96 · `ST-403a..405c`)** trên nhánh cách ly **`track/v1.4`**. |
-| **Căn cứ** | `VD-465`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY-v1.md) §1, [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md) §2 (Chân trời 3.5) |
+| **Căn cứ** | `VD-465`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY.md) §1, [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md) §2 (Chân trời 3.5) |
 | **Phạm vi SemVer** | **100% `1.x` Additive-Only** — **0 phụ thuộc Cargo bên thứ ba mới** (chỉ dùng `std` + crate đã có trong `[workspace.dependencies]`: `sha2`, và ở Pha 2 tái dùng `vis-http`/`rustls`/`webpki-roots`/`ring`), **`#![forbid(unsafe_code)]` (0 `unsafe`)**, **0 đổi `API-STD` (176)**, **0 đổi `API-CODES` (56)**, **0 đổi hành vi chạy trực tiếp binary `vis`**. |
 
 ---

@@ -4,7 +4,7 @@
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-458`, Agent 0, 2026-12-01)** — hiệu lực triển khai cho **Track `v1.2.0` (Sóng 85)** trên nhánh cách ly **`track/v1.2`**. |
-| **Căn cứ** | `VD-458`, `VD-457`, `VD-452`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY-v1.md) §1/§2, [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md) §3 |
+| **Căn cứ** | `VD-458`, `VD-457`, `VD-452`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY.md) §1/§2, [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md) §3 |
 | **Phạm vi SemVer** | **100% `1.x` Additive-Only** — **0 phụ thuộc Cargo mới**, **0 `unsafe`**, 0 đổi `API-STD` (167), 0 đổi `API-CODES` (56), 0 đổi `VBC1` (`VERSION`/`MAGIC`/`SO_THE`), 0 đổi `PHIEN_BAN`, 0 đổi `LOCK_PHIEN_BAN` (`= 2`). |
 
 ---

@@ -226,7 +226,7 @@ Cùng binary gốc `61138b2a` (dựng debuginfo) và binary Sóng 112, chạy xe
 
 ## Nhận xét khách quan (Sóng 112)
 
-- **Chọn engine quan trọng hơn mọi tối ưu vi mô**: `vis-interp` chậm hơn `vis-vm` **1,16×–22×** (geomean ~7×). Hiện `vis run`/`vis test` mặc định **interp** (`--vm` mới bật) — người dùng đang chịu engine chậm hơn nhiều lần. Đổi mặc định sang VM (+cache) là việc của Sóng 113 (`v0.1.1`).
+- **Chọn engine quan trọng hơn mọi tối ưu vi mô**: `vis-interp` chậm hơn `vis-vm` **1,16×–22×** (geomean ~7×). Từ `v0.1.1`, `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` là engine tham chiếu/debug. Bảng dưới đo trực tiếp `vis-vm`; cột `vis-interp` giữ để so sánh engine.
 - **KPI Sóng 112**: geomean official **5,096 ms** (mục tiêu ≤ 3,8 ms — **chưa đạt**; đo ghim nhân cho thấy mức thật ~2,4 ms cho 6/10 bài nhưng quy ước công bố là không ghim); `runtime_ms` thắng Python **1/10** (fib_iter 0,96×; map_lookup 1,28× và fib_rec 1,24× đã tiệm cận); `wall_ms` thắng Python **10/10**.
 - **Còn chậm hơn Python** tập trung ở: `set_ops` 3,52× (hash index), `str_transform` 3,73× (split/replace cấp phát), `json_roundtrip` 2,49× (dựng cây 2 lượt), `sieve` 1,96× (dispatch + bit/list), `sort_records` 1,86× (record 5 alloc + closure). Đó là các ST tiếp theo của Chặng 1–2.
 - **Bất biến giữ nguyên**: 0 `unsafe`, 0 dep Cargo mới, `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 = 37/40`, max `src/` 996 dòng, `BLOCK_COUNT = 31`.

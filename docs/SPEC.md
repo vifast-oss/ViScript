@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # SPEC — Đặc tả ngôn ngữ ViScript
 
-**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.1.0`** (phát hành công khai đầu tiên, 2026-12-08; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
+**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.1.1`** (hiện hành, 2026-12-09; `v0.1.0` là bản phát hành công khai đầu tiên, 2026-12-08; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
 
 **Thứ tự nguồn sự thật** (khi tệp này lệch): (1) mã + test trong repo; (2) [`SPEC-lex.md`](SPEC-lex.md)
 cho từ vựng; (3) tệp này; (4) [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) (đích thiết kế).
 Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện thực" nghĩa là hành vi của
-`crates/` tại mốc `v0.1.0`, không phải ý định thiết kế.
+`crates/` tại mốc `v0.1.1`, không phải ý định thiết kế.
 
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `v0.1.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 176`, `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `v0.1.1`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 176`, `API-CODES = 57`, `visup`.
 
 ---
 
@@ -441,7 +441,7 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
 - `Json` là enum dựng sẵn `Null | Bool(bool) | Num(int|float) | Str(str) | Arr(list[Json]) | Obj(map[str, Json])`.
 - `SqlValue`/`RowSet` chỉ hiện khi `use std.sqlite`.
 - `never` là kiểu của `panic(...)` và biểu thức phân kỳ (`return`, `break`, `continue`).
-- **Không** có trong mã `v0.1.0`: `ref[T]`, `weak[T]`, `Future[T]`, `Iterator[T]`, `datetime`,
+- **Không** có trong mã `v0.1.1`: `ref[T]`, `weak[T]`, `Future[T]`, `Iterator[T]`, `datetime`,
   `instant`, `Service[P]`, `decimal`, `bigint` (xem §12).
 
 ### 4.2 Kiểu người dùng
@@ -482,7 +482,7 @@ type Email(str)            # newtype trong suốt; Email("a@b") / let Email(s) =
   (`let x: float = 1` hợp lệ; biến `int` thì không).
 - `str(x)` = `x.show()`; in dùng `Show`. Hàm chuyển đổi tường minh `int(x)` và `float(x)` hỗ trợ
   `int`/`float`/`bool` (chuyển từ `str` dùng `str.parse_int`/`str.parse_float`); `path(x)` **chưa**
-  có trong `v0.1.0` (xem §12).
+  có trong `v0.1.1` (xem §12).
 - `str` không có `s[i]`; dùng `.chars()`, `.byte_len()`, `.char_at(i)`, `.split(...)` (các hàm
   hiện có trong API `std.str`).
 
@@ -564,7 +564,7 @@ Ngữ nghĩa số:
   `duration` ghép giảm dần (`150m` → `2h30m`), `percent` dạng `50pct`; phép khác đơn vị là
   `VS0412`/`VS0414`.
 - Bit: thiết kế có `bit_and/bit_or/bit_xor/bit_not/shl/shr/ushr`, nhưng **chưa có** trong API
-  `std.*` tại mốc `v0.1.0` (xem §12). `|` **không** phải bit-or.
+  `std.*` tại mốc `v0.1.1` (xem §12). `|` **không** phải bit-or.
 
 ### 4.7 Hàm, closure, generic, trait
 
@@ -707,7 +707,7 @@ fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write), net: cap[N
   trên Unix dùng `openat`/`openat2` + `statat`/`readlinkat` theo `fd` (0 `unsafe`); Windows chỉ kiểm
   theo đường dẫn (`FsGuard`), không có danh tính tệp.
 
-### 6.4 Mức bảo đảm theo nền (`v0.1.0`)
+### 6.4 Mức bảo đảm theo nền (`v0.1.1`)
 
 | Nền | Cưỡng chế runtime | Kernel sandbox | Trạng thái |
 |---|---|---|---|
@@ -884,13 +884,17 @@ Method sugar (`s.f(args)` ≡ `str.f(s, args)` cho hàm nhận `str` đầu) có
 ```text
 vis --version | vis -V
 vis explain [--json] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json]
+vis run -e '<mã>'
 vis run [cờ] <tệp.vis> [-- args…]
+vis <tệp.vis|.vish> [-- args…]
 vis check [cờ] <tệp…> | vis check --stdin
 vis test [cờ] [thư mục|tệp]
 vis fmt ... | vis lsp --stdio | vis pkg ... | vis cache ... | vis plugin ...
 vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl
 vis doctor [--json] | vis version [--json]
 ```
+
+Từ `v0.1.1`, `vis run`/`vis test` mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` vẫn được nhận để tương thích script cũ. Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
 
 ### 9.2 `vis run`
 
@@ -899,7 +903,11 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
 `--strict-caps`, `--no-strict-caps`, `--audit-caps`, `--grant tên=path`, `--no-cache`,
 `--sqlite-debug`.
 
+- Mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` giữ tương thích.
 - `--stdin`: đọc UTF-8 từ stdin như tệp ảo `-`; không đọc/ghi cache; không đi với `--dump-*`/`--dry`.
+- `-e '<mã>'`: biên dịch/chạy mã nguồn inline như tệp ảo `-`; **không** đọc/ghi cache bytecode; không đi với tệp/`--stdin`.
+- **Tự định tuyến**: `vis <tệp.vis|.vish> [-- args…]` tương đương `vis run <tệp> [-- args…]` (cờ `vis run` đứng trước tệp vẫn được nhận).
+- **Shebang**: dòng đầu `#!...` bị bỏ qua vì `#` là chú thích trong script mode (ST-426).
 - `--time`: một dòng `# time: <ms> ms` (hoặc `us`) ra stderr, chỉ khi runtime đã chạy.
 - `--tap`: `TAP version 13`, `1..1`, `ok|not ok 1 - <tên> (steps=…)`.
 - `--workers` (hoặc biến môi trường `VIS_WORKERS`): xem §5.4; `--max-budget`: xem §5.3.
@@ -915,6 +923,10 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
   (`crates/vis-types/src/tyck/main_sig.rs`), chỉ áp cho tệp chính: không có `cap` ⇒ tham số non-`cap`
   đầu phải `list[str]`, mỗi tham số sau phải có `default`; có `cap` ⇒ tối đa một tham số non-`cap`
   và phải `list[str]`. Sai ⇒ `VS0412`/`VS0401`, `vis check` exit 2 ở cả interp lẫn VM.
+- **`--` và `--list`**: `--` đứng riêng là **dấu phân cách** — mọi thứ sau nó là đối số của chương
+  trình (`main(args)`), không phải cờ của `vis`. `--list` (chỉ `vis test`) là **một** cờ boolean,
+  không có dạng `-- list`; muốn truyền chuỗi `--list` cho chương trình thì viết
+  `vis run app.vis -- --list`.
 
 ### 9.3 `vis check`
 
@@ -930,6 +942,8 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
 - Cờ: `--vm` (mặc định), `--interp`, `--strict-caps`, `--no-strict-caps`, `--timeout <ms>` (≥50), `--json`,
   `--json-out <path>`, `--filter <substr>`, `--fail-fast`, `--list`, `--repeat N`,
   `--shuffle [--seed u64]`, `--shard I/N`, `--jobs N`, `--slowest N`.
+- `--list`: chỉ in tên các ca đã chọn, **không chạy**; không đi với `--json-out`/`--slowest`.
+- `vis test` không nhận `--`/đối số chương trình: nó chạy test, không chạy `main`.
 - TAP: `TAP version 13`, `1..N`, `ok|not ok <i> - <tên>`; exit `0`/`1`/`2`.
 - Mặc định tìm `test/sem` từ cwd leo lên; truyền đường dẫn để đổi.
 
@@ -1103,7 +1117,7 @@ Bản này **không** thay thế:
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
 - `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`176` hàm trên 11 module); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
-- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.1.0`, SemVer `0.x`).
+- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.1.1`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
 
 ---
@@ -1288,4 +1302,4 @@ fn main():
 
 ---
 
-*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.1.0`.*
+*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.1.1`.*

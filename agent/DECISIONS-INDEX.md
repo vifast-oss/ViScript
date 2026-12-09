@@ -313,7 +313,7 @@
   index giữ tiêu đề mục đầu và ghi số mục bổ sung trong cột trạng thái.
 - Khoảng trống `VD-230`..`VD-240` không xuất hiện trong `DECISIONS.md`; không tự sinh nội dung.
 | VD-310 | Chốt Sóng 13 (ST-324a/b/c/d DONE, HEAD ba2d3e4f, gate 3949/3949), đóng #88/#1, sổ 77/119, caveat Windows | đã chốt | 4326 |
-| VD-311 | Mở Sóng 14 (ST-325a/b/c/d) — A0, 2026-11-28 · 4330+ |
+| VD-311 | Mở Sóng 14 (ST-325a/b/c/d) — A0, 2026-11-28 | đã chốt | 4338 |
 | VD-312 | Chốt Sóng 14 (ST-325a/b/c/d/e, HEAD 2f330a0f, gate 3952/3952), đóng #2/#145, sổ 75/121, ST-325b DỪNG/churn 23 | đã chốt | 4349 |
 | VD-313 | Mở Sóng 15 (ST-326a/b/c/d) — A0, 2026-11-28 | đã chốt | 4360 |
 | VD-314 | Chốt Sóng 15 (ST-326a/b/c/d DONE, HEAD 14acff55, gate 3955/3955), đóng #96/#58, sổ 73/123, không vis-diff (doc/test/CLI/host) | đã chốt | 4371 |

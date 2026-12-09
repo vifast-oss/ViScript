@@ -4,7 +4,7 @@
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-461`, Agent 0, 2026-12-01)** — hiệu lực triển khai cho **Track `v1.3.0` (Sóng 89)** trên nhánh cách ly **`track/v1.3`** (rẽ từ `track/v1.2` đã đóng đủ tính năng + SPEC `v1.2.0`). |
-| **Căn cứ** | `VD-461`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY-v1.md) §1, [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md) §3 |
+| **Căn cứ** | `VD-461`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY.md) §1, [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md) §3 |
 | **Phạm vi SemVer** | **100% `1.x` Additive-Only** — **0 phụ thuộc Cargo mới**, **0 `unsafe`**, 0 đổi `API-STD` (167), 0 đổi `API-CODES` (56), 0 đổi `VBC1`/`LOCK_PHIEN_BAN`. |
 
 ---

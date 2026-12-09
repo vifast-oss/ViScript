@@ -4,7 +4,7 @@
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-463`, Agent 0, 2026-12-01)** — hiệu lực triển khai cho **Track `v1.3.0` (Sóng 91)** trên nhánh cách ly **`track/v1.3`**. |
-| **Căn cứ** | `VD-463`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY-v1.md) §1–§2, [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md) §3 |
+| **Căn cứ** | `VD-463`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY.md) §1–§2, [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md) §3 |
 | **Phạm vi SemVer** | **100% `1.x` Additive-Only** — **0 phụ thuộc Cargo mới**, **0 `unsafe`**, **0 đổi hành vi mặc định** của `vis fmt` (tệp đã format ở `v1.0.0` giữ byte-identical khi không truyền `--normalize-space`) và `vis doc <file>` (tệp đơn giữ nguyên JSON/Markdown schema). |
 
 ---

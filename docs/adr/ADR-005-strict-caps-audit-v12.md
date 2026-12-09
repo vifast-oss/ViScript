@@ -4,7 +4,7 @@
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED` (`VD-452`, Agent 0, 2026-12-01)** — hiệu lực triển khai cho **Track `v1.2.0` (Sóng 85+)**, **CHỈ mở mã sau khi tag `v1.1.0` được cắt**. |
-| **Căn cứ** | `VD-452`, `VD-451`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY-v1.md) §1.7/§3, [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md) §2–§3 |
+| **Căn cứ** | `VD-452`, `VD-451`, `VD-449`, [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY.md) §1.7/§3, [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md) §2–§3 |
 | **Phạm vi SemVer** | **100% `1.x` Additive-Only** — **GIỮ NGUYÊN hành vi mặc định `1.0`** (không bật `--strict-caps` toàn cục ngoài `use pkg.*`); 0 `unsafe`, 0 đổi 167 `API-STD`, 0 đổi 56 `API-CODES`, 0 đổi mã thoát CLI. |
 
 ---
@@ -45,7 +45,7 @@
   - **Hành vi**: khi `audit == true` và `siet == false`, tại 3 điểm kiểm tra (`quyen/mod.rs:390` FS, `:514` Proc, `:535` Net + `quyen/mo.rs:113`), nếu chương trình truy cập tài nguyên mà chưa khai `cap[...]` tương ứng thì **ghi 1 dòng cảnh báo có cấu trúc ra `stderr`** (`[audit-caps] thiếu cap[...]: ...`) nhưng **KHÔNG chặn thực thi** (không trả `VS0604`, không đổi mã thoát `0`).
   - Mâu thuẫn `--audit-caps` đi với `--strict-caps` ⇒ trả lỗi dùng exit `2` rõ ràng (không đoán ý).
   - **Không đổi hành vi mặc định `1.x`**: khi không truyền cờ mới, `audit = false`, chương trình `v1.0.0`/`v1.1.0` chạy y hệt từng byte.
-  - Phần breaking của `#33` (bật `--strict-caps` làm mặc định toàn cục) **giữ nguyên hoãn sang `v2.0.0` / VS4** theo [`docs/ROADMAP-LONG-TERM.md`](../ROADMAP-LONG-TERM.md) §3.
+  - Phần breaking của `#33` (bật `--strict-caps` làm mặc định toàn cục) **giữ nguyên hoãn sang `v2.0.0` / VS4** theo [`docs/ROADMAP-LONG-TERM.md`](../../agent/DOC-QUY-CHIEU.md) §3.
 
 ---
 

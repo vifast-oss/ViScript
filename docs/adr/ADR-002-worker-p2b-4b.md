@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ADR-002 — Worker Envelope `P2b-4b`: chunk-local pure-CPU fast path
 
+> **Tài liệu dẫn chiếu đã gộp/gỡ**: xem [`agent/DOC-QUY-CHIEU.md`](../../agent/DOC-QUY-CHIEU.md).
+
 **Trạng thái**: **`ACCEPTED` (`VD-449`, Agent 0, 2026-12-01)** — phê duyệt triển khai theo 2 lát tách biệt có chốt HOLD cứng: **Sóng 81 (`ST-392a`)** Bước 1 (envelope `pool.rs` + unit test + đo yên tĩnh `loadavg < 2,0`, KPI `pool4_none_fast ≤ 4,3 ms` & `W=4/W=1 ≤ 1,8×`) → **Sóng 82 (`ST-393a`)** Bước 2 (nối `exec.rs` + `vm/worker.rs`, KPI `P2B_BATCH ≤ 1,8×`, `vis-diff 100k lech=0`) *chỉ khi Bước 1 đạt ngưỡng*; nếu trượt ⇒ HOLD trung thực, **không** dùng `unsafe`/`Box::leak`. *(Bản gốc soạn bởi Builder `ST-391c`, Sóng 80.)*
 **Căn cứ**: `VD-449` §1, `VD-447` §1/§3.W3/§4, `VD-283` §1 (chốt `P2b-3/4 NO-GO` ở 15,5 ms/10k),
 `VD-422` (HOLD reuse runner), journal `st379c-worker-reuse-hold.md`.

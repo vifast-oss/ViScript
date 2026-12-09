@@ -35,6 +35,14 @@
 - **Công cụ**: `vis pkg add|install|update|list|remove|gc|lock|tree|verify|migrate`, `visup` quản lý toolchain.
 - **Plugin**: WASI/WASM, ABI V2 tương thích V1, kiểm ABI bắt buộc.
 
+### 3.1 CLI `v0.1.1`
+
+- `vis run`/`vis test` mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` vẫn tương thích.
+- `vis run -e '<mã>'` chạy mã nguồn inline (không dùng cache bytecode).
+- Tự định tuyến `vis <tệp.vis|.vish> [-- args…]` tương đương `vis run <tệp> [-- args…]`.
+- Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
+- `vis repl` giữ engine interp.
+
 ## 4. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
 
 - Chuỗi thông điệp chẩn đoán (chỉ mã `VSxxyy`/mức là hợp đồng).
