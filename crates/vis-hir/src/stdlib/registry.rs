@@ -431,6 +431,8 @@ std_registry! {
     // ----- std.str chars (Sóng 151, VD-549) -----
     StrChars => "str.chars": [Ty::Str] -> Ty::ListStr,
     StrFromChars => "str.from_chars": [Ty::ListStr] -> Ty::ResultStrErr,
+    // ----- std.map invert (Sóng 153, VD-551) -----
+    MapInvert => "map.invert": [Ty::Map(&Ty::Var(0), &Ty::Var(1))] -> Ty::Map(&Ty::Var(1), &Ty::Var(0)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

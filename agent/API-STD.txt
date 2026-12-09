@@ -145,6 +145,7 @@ log.warn	(str) -> Result[(), Error]
 log.with_fields	(str, str, map[str, str]) -> Result[(), Error]
 map.contains_key	(map[K, V], K) -> bool
 map.get_or	(map[K, V], K, V) -> V
+map.invert	(map[T, K]) -> map[K, T]
 map.is_empty	(map[K, V]) -> bool
 map.keys	(map[K, V]) -> list[K]
 map.merge	(map[K, V], map[K, V]) -> map[K, V]

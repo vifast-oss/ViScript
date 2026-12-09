@@ -31,6 +31,19 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             // **ST-315b**: tra qua `VisMap::get` — dùng chỉ mục băm khi map đủ lớn.
             Ok(kv.get(&k).cloned().unwrap_or(mac_dinh))
         }
+        // **Sóng 153 (VD-551)** — đảo map: giá trị thành khoá; giá trị trùng ⇒ **khoá cuối
+        // thắng**, giữ vị trí xuất hiện đầu (đúng `VisMap::insert` Q1/Q2).
+        StdId::MapInvert => {
+            let kv = ban_do(name, &args[0], 0, span)?;
+            let mut out: Vec<(Value, Value)> = Vec::with_capacity(kv.len());
+            for (k, v) in kv.iter() {
+                match out.iter_mut().find(|(kk, _)| eq(kk, v)) {
+                    Some((_, cu)) => *cu = k.clone(),
+                    None => out.push((v.clone(), k.clone())),
+                }
+            }
+            Ok(Value::map(out))
+        }
         // Hai hàm dưới cần quyền **sở hữu** — xem [`goi_so_huu`].
         StdId::MapMerge | StdId::MapRemove => {
             unreachable!("map.merge/map.remove phải đi `goi_so_huu` (cần sở hữu)")
