@@ -12,6 +12,7 @@ mod host_fs;
 use host_fs::HostFs;
 use vis_host_native::env::EnvHostNative;
 use vis_host_native::io::IoHostNative;
+use vis_host_native::rand::RandHostNative;
 
 mod ho_tro;
 use ho_tro::do_luong_chay;
@@ -488,6 +489,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                 // **Sóng 118 (VD-515)**: host môi trường + stderr/tty native.
                 let mut env_tho = EnvHostNative;
                 let mut io_tho = IoHostNative;
+                let mut rand_tho = RandHostNative::new();
                 #[cfg(any(unix, windows))]
                 let async_rc = std::rc::Rc::new(std::cell::RefCell::new(
                     vis_cli::async_net::AsyncNet::new(explain_perms),
@@ -642,6 +644,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut dbg),
                                     Some(&mut env_tho),
                                     Some(&mut io_tho),
+                                    Some(&mut rand_tho),
                                     &quyen.gia_tri(),
                                 )
                             }
@@ -751,6 +754,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut dbg),
                                     Some(&mut env_tho),
                                     Some(&mut io_tho),
+                                    Some(&mut rand_tho),
                                     &quyen.gia_tri(),
                                 )
                             }
@@ -860,6 +864,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut dbg),
                                     Some(&mut env_tho),
                                     Some(&mut io_tho),
+                                    Some(&mut rand_tho),
                                     &quyen.gia_tri(),
                                 )
                             }

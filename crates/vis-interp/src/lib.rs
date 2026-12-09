@@ -137,7 +137,7 @@ pub fn run_with_hosts_caps<'a>(
     caps: &[(u32, Value)],
 ) -> RunOutput {
     run_with_hosts_caps_sys(
-        text, hir, symbols, types, args, ngoai, fs, net, db, None, None, caps,
+        text, hir, symbols, types, args, ngoai, fs, net, db, None, None, None, caps,
     )
 }
 
@@ -157,6 +157,7 @@ pub fn run_with_hosts_caps_sys<'a>(
     db: Option<&'a mut dyn vis_core::host::DbHost>,
     env: Option<&'a mut dyn vis_core::host::EnvHost>,
     io: Option<&'a mut dyn vis_core::host::IoHost>,
+    rand: Option<&'a mut dyn vis_core::host::RandHost>,
     caps: &[(u32, Value)],
 ) -> RunOutput {
     let out = run_with_hosts_caps_mode(
@@ -171,6 +172,7 @@ pub fn run_with_hosts_caps_sys<'a>(
         db,
         env,
         io,
+        rand,
         caps,
         crate::rt::exec::WorkerMode::Off,
         None,
@@ -196,6 +198,7 @@ fn run_with_hosts_caps_mode<'a>(
     db: Option<&'a mut dyn vis_core::host::DbHost>,
     env: Option<&'a mut dyn vis_core::host::EnvHost>,
     io: Option<&'a mut dyn vis_core::host::IoHost>,
+    rand: Option<&'a mut dyn vis_core::host::RandHost>,
     caps: &[(u32, Value)],
     mode: crate::rt::exec::WorkerMode,
     budget: Option<Arc<crate::rt::fee::SharedBudget>>,
@@ -242,6 +245,9 @@ fn run_with_hosts_caps_mode<'a>(
     }
     if let Some(io) = io {
         it.set_io(io);
+    }
+    if let Some(r) = rand {
+        it.set_rand(r);
     }
     let res = it.run_program(args);
     let stdout = it.take_stdout();
@@ -329,6 +335,7 @@ pub fn run_workers_local_with_hosts_caps<'a>(
         db,
         None,
         None,
+        None,
         caps,
         crate::rt::exec::WorkerMode::Local,
         None,
@@ -384,6 +391,7 @@ pub fn run_workers_parallel_with_hosts_caps<'a>(
         fs,
         net,
         db,
+        None,
         None,
         None,
         caps,
@@ -472,6 +480,7 @@ fn run_workers_parallel_mode(
         symbols,
         types,
         args,
+        None,
         None,
         None,
         None,

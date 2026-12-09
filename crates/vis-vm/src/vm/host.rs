@@ -66,7 +66,7 @@ pub fn run_with_full_hosts_caps<'a>(
     db: Option<&'a mut dyn vis_core::host::DbHost>,
     caps: &[(u32, Value)],
 ) -> RunOutput {
-    run_with_full_hosts_caps_sys(m, text, args, ngoai, fs, net, db, None, None, caps)
+    run_with_full_hosts_caps_sys(m, text, args, ngoai, fs, net, db, None, None, None, caps)
 }
 
 /// **Sóng 118 (VD-515)** — như [`run_with_full_hosts_caps`] nhưng nhận thêm host `EnvHost`/`IoHost`
@@ -82,6 +82,7 @@ pub fn run_with_full_hosts_caps_sys<'a>(
     db: Option<&'a mut dyn vis_core::host::DbHost>,
     env: Option<&'a mut dyn vis_core::host::EnvHost>,
     io: Option<&'a mut dyn vis_core::host::IoHost>,
+    rand: Option<&'a mut dyn vis_core::host::RandHost>,
     caps: &[(u32, Value)],
 ) -> RunOutput {
     let mut vm = Vm::new(m, text);
@@ -102,6 +103,9 @@ pub fn run_with_full_hosts_caps_sys<'a>(
     }
     if let Some(i) = io {
         vm.set_io(i);
+    }
+    if let Some(r) = rand {
+        vm.set_rand(r);
     }
     if !caps.is_empty() {
         vm.caps = caps.to_vec();
@@ -133,6 +137,11 @@ impl<'a> Vm<'a> {
     /// **Sóng 118 (VD-515)**: gắn host I/O phụ — VM chỉ gọi qua trait.
     pub fn set_io(&mut self, io: &'a mut dyn vis_core::host::IoHost) {
         self.io_host = Some(io);
+    }
+
+    /// **Sóng 120 (VD-517)**: gắn host ngẫu nhiên — VM chỉ gọi qua trait.
+    pub fn set_rand(&mut self, r: &'a mut dyn vis_core::host::RandHost) {
+        self.rand_host = Some(r);
     }
 
     /// **ST-89 (VD-110)**: gắn host chương trình ngoài — VM chỉ gọi qua trait, không chạm OS.
@@ -389,6 +398,13 @@ impl Host for Vm<'_> {
         self.io_host
             .as_mut()
             .map(|io| &mut **io as &mut dyn vis_core::host::IoHost)
+    }
+
+    /// **Sóng 120 (VD-517)**: host ngẫu nhiên; `None` ⇒ `std.rand.*` ⇒ `VS0604`.
+    fn rand(&mut self) -> Option<&mut dyn vis_core::host::RandHost> {
+        self.rand_host
+            .as_mut()
+            .map(|r| &mut **r as &mut dyn vis_core::host::RandHost)
     }
 
     /// **ST-89 (VD-110)**: chương trình ngoài; `None` ⇒ `VS0604`.

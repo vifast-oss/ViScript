@@ -106,6 +106,8 @@ pub(crate) struct Interp<'a> {
     pub(crate) env_host: Option<&'a mut dyn vis_core::host::EnvHost>,
     /// **Sóng 118 (VD-515)**: host I/O phụ; `None` ⇒ `std.io.*` ⇒ `VS0604`.
     pub(crate) io_host: Option<&'a mut dyn vis_core::host::IoHost>,
+    /// **Sóng 120 (VD-517)**: host ngẫu nhiên; `None` ⇒ `std.rand.*` ⇒ `VS0604`.
+    pub(crate) rand_host: Option<&'a mut dyn vis_core::host::RandHost>,
     /// **ST-60**: hàng đợi tác vụ `async` (một `Scheduler` cho mỗi lần chạy).
     pub(crate) sched: std::cell::RefCell<crate::rt::Scheduler>,
     /// **ST-72b (VD-103/VD-106)**: quyền `main` — `(chỉ số tham số, giá trị)` theo thứ tự khai.
@@ -187,6 +189,7 @@ impl<'a> Interp<'a> {
             db: None,
             env_host: None,
             io_host: None,
+            rand_host: None,
             sched: std::cell::RefCell::new(crate::rt::Scheduler::new()),
             caps: Vec::new(),
         }
@@ -226,6 +229,12 @@ impl<'a> Interp<'a> {
     #[allow(dead_code)]
     pub(crate) fn set_io(&mut self, io: &'a mut dyn vis_core::host::IoHost) {
         self.io_host = Some(io);
+    }
+
+    /// **Sóng 120 (VD-517)**: gắn host ngẫu nhiên.
+    #[allow(dead_code)]
+    pub(crate) fn set_rand(&mut self, r: &'a mut dyn vis_core::host::RandHost) {
+        self.rand_host = Some(r);
     }
 
     /// **ST-72b**: gắn giá trị quyền cho các tham số `cap` của `main`.

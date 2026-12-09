@@ -323,14 +323,23 @@ std_registry! {
     IoEprint => "io.eprint": [Ty::Str] -> Ty::ResultUnitStr,
     IoEprintln => "io.eprintln": [Ty::Str] -> Ty::ResultUnitStr,
     IoIsTty => "io.is_tty": [] -> Ty::Bool,
+    // ----- std.rand (Sóng 120, VD-517) -----
+    RandSeeded => "rand.seeded": [Ty::Int] -> Ty::ResultUnitStr,
+    RandInt => "rand.int": [Ty::Int, Ty::Int] -> Ty::Int,
+    RandFloat => "rand.float": [] -> Ty::Float,
+    RandBool => "rand.bool": [] -> Ty::Bool,
+    RandBytes => "rand.bytes": [Ty::Int] -> Ty::ListInt,
+    RandUuid => "rand.uuid": [] -> Ty::Str,
+    RandChoice => "rand.choice": [Ty::List(&Ty::Var(0))] -> Ty::Var(0),
+    RandShuffle => "rand.shuffle": [Ty::List(&Ty::Var(0))] -> Ty::List(&Ty::Var(0)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 15] = [
+pub const MODULES: [&str; 16] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
-    "base64", "env", "io",
+    "base64", "env", "io", "rand",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

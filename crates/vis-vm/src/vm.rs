@@ -109,6 +109,8 @@ pub struct Vm<'a> {
     pub(crate) env_host: Option<&'a mut dyn vis_core::host::EnvHost>,
     /// **Sóng 118 (VD-515)**: host I/O phụ; `None` ⇒ `std.io.*` ⇒ `VS0604`.
     pub(crate) io_host: Option<&'a mut dyn vis_core::host::IoHost>,
+    /// **Sóng 120 (VD-517)**: host ngẫu nhiên; `None` ⇒ `std.rand.*` ⇒ `VS0604`.
+    pub(crate) rand_host: Option<&'a mut dyn vis_core::host::RandHost>,
     /// **ST-60**: hàng đợi tác vụ `async` — cùng runtime với interp (`vis_runtime`).
     pub(crate) sched: std::cell::RefCell<vis_runtime::Scheduler>,
     /// **VS3-3b/W5 (P3)**: evaluator worker VM (CPU-only, opt-in); mặc định Off.
@@ -219,6 +221,7 @@ impl<'a> Vm<'a> {
             db: None,
             env_host: None,
             io_host: None,
+            rand_host: None,
             ngoai: None,
             sched: std::cell::RefCell::new(vis_runtime::Scheduler::new()),
             worker: std::cell::RefCell::new(Default::default()),

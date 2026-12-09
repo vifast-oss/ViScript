@@ -3,7 +3,7 @@
 
 use vis_syntax::Span;
 
-pub(crate) use vis_core::host::{DbHost, EnvHost, FsHost, IoHost, KetQua, NetHost};
+pub(crate) use vis_core::host::{DbHost, EnvHost, FsHost, IoHost, KetQua, NetHost, RandHost};
 use vis_core::value::Value;
 
 /// **Chủ nhà** cho các hàm ngữ nghĩa cần tác dụng phụ.
@@ -42,6 +42,11 @@ pub trait Host {
 
     /// **Sóng 118 (VD-515)**: host I/O phụ (`std.io.*`). Mặc định `None` ⇒ `VS0604`.
     fn io(&mut self) -> Option<&mut dyn IoHost> {
+        None
+    }
+
+    /// **Sóng 120 (VD-517)**: host ngẫu nhiên (`std.rand.*`). Mặc định `None` ⇒ `VS0604`.
+    fn rand(&mut self) -> Option<&mut dyn RandHost> {
         None
     }
 

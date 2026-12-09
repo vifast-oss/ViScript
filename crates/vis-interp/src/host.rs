@@ -127,6 +127,13 @@ impl crate::builtin::Host for Interp<'_> {
             .map(|io| &mut **io as &mut dyn vis_core::host::IoHost)
     }
 
+    /// **Sóng 120 (VD-517)**: host ngẫu nhiên; `None` ⇒ `std.rand.*` ⇒ `VS0604`.
+    fn rand(&mut self) -> Option<&mut dyn vis_core::host::RandHost> {
+        self.rand_host
+            .as_mut()
+            .map(|r| &mut **r as &mut dyn vis_core::host::RandHost)
+    }
+
     fn ngoai(
         &mut self,
         ten: &str,

@@ -74,11 +74,30 @@ impl vis_core::host::IoHost for IoGia {
     }
 }
 
+struct RandGia {
+    state: u64,
+}
+
+impl vis_core::host::RandHost for RandGia {
+    fn seed(&mut self, seed: u64) {
+        self.state = seed;
+    }
+    fn next_u64(&mut self) -> u64 {
+        // SplitMix64 — đủ tất định cho test, cùng thuật toán với native.
+        self.state = self.state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+}
+
 struct HostGia {
     out: String,
     sched: RefCell<Scheduler>,
     env: Option<EnvGia>,
     io: Option<IoGia>,
+    rand: Option<RandGia>,
 }
 
 impl HostGia {
@@ -88,6 +107,7 @@ impl HostGia {
             sched: RefCell::new(Scheduler::default()),
             env: None,
             io: None,
+            rand: None,
         }
     }
 }
@@ -115,6 +135,12 @@ impl Host for HostGia {
         self.io
             .as_mut()
             .map(|i| i as &mut dyn vis_core::host::IoHost)
+    }
+
+    fn rand(&mut self) -> Option<&mut dyn vis_core::host::RandHost> {
+        self.rand
+            .as_mut()
+            .map(|r| r as &mut dyn vis_core::host::RandHost)
     }
 
     fn goi_than(&mut self, _: u32, _: Vec<Value>, _: Span) -> R<Value> {
@@ -371,4 +397,87 @@ fn env_io_thieu_host_va_loi_du_lieu() {
     )
     .unwrap();
     assert!(matches!(err, Value::Enum(e) if e.variant == "Err"));
+}
+
+/// **Sóng 120 (VD-517)** — `std.rand` với host đầy đủ: seed cố định, biên `int`, uuid format,
+/// choice/shuffle; thiếu host ⇒ `VS0604`.
+#[test]
+fn rand_voi_host_va_thieu_host() {
+    let mut h = HostGia::new();
+    h.rand = Some(RandGia { state: 0 });
+    let goi =
+        |h: &mut HostGia, id: StdId, args: &[Value]| call_std_slice(h, id, args, Span::default());
+    assert!(matches!(
+        goi(&mut h, StdId::RandSeeded, &[Value::Int(7)]).unwrap(),
+        Value::Enum(e) if e.variant == "Ok"
+    ));
+    assert!(matches!(
+        goi(&mut h, StdId::RandInt, &[Value::Int(5), Value::Int(5)]).unwrap(),
+        Value::Int(5)
+    ));
+    let x = goi(&mut h, StdId::RandInt, &[Value::Int(-3), Value::Int(3)]).unwrap();
+    assert!(matches!(x, Value::Int(v) if (-3..=3).contains(&v)));
+    let f = goi(&mut h, StdId::RandFloat, &[]).unwrap();
+    assert!(matches!(f, Value::Float(v) if (0.0..1.0).contains(&v)));
+    assert!(matches!(
+        goi(&mut h, StdId::RandBool, &[]).unwrap(),
+        Value::Bool(_)
+    ));
+    let b = goi(&mut h, StdId::RandBytes, &[Value::Int(7)]).unwrap();
+    let ok_bytes = matches!(&b, Value::List(xs) if xs.len() == 7
+        && xs
+            .iter()
+            .all(|x| matches!(x, Value::Int(n) if (0..=255).contains(n))));
+    assert!(ok_bytes);
+    let u = goi(&mut h, StdId::RandUuid, &[]).unwrap();
+    assert!(
+        matches!(&u, Value::Str(s) if s.len() == 36 && s.as_bytes()[14] == b'4' && matches!(s.as_bytes()[19], b'8' | b'9' | b'a' | b'b'))
+    );
+    let c = goi(
+        &mut h,
+        StdId::RandChoice,
+        &[Value::list(vec![
+            Value::Str("a".into()),
+            Value::Str("b".into()),
+        ])],
+    )
+    .unwrap();
+    assert!(matches!(&c, Value::Str(s) if s == "a" || s == "b"));
+    let sh = goi(
+        &mut h,
+        StdId::RandShuffle,
+        &[Value::list(vec![
+            Value::Int(1),
+            Value::Int(2),
+            Value::Int(3),
+        ])],
+    )
+    .unwrap();
+    let mut xs: Vec<i64> = match sh {
+        Value::List(v) => v
+            .iter()
+            .map(|x| match x {
+                Value::Int(n) => *n,
+                _ => panic!("shuffle phải list[int]"),
+            })
+            .collect(),
+        _ => panic!("shuffle phải list"),
+    };
+    xs.sort_unstable();
+    assert_eq!(xs, [1, 2, 3]);
+
+    let mut h2 = HostGia::new();
+    for (id, args) in [
+        (StdId::RandSeeded, vec![Value::Int(1)]),
+        (StdId::RandInt, vec![Value::Int(0), Value::Int(1)]),
+        (StdId::RandFloat, vec![]),
+        (StdId::RandBool, vec![]),
+        (StdId::RandBytes, vec![Value::Int(1)]),
+        (StdId::RandUuid, vec![]),
+        (StdId::RandChoice, vec![Value::list(vec![Value::Int(1)])]),
+        (StdId::RandShuffle, vec![Value::list(vec![Value::Int(1)])]),
+    ] {
+        let e = call_std_slice(&mut h2, id, &args, Span::default()).expect_err("phải trap");
+        assert!(loi_msg(e).contains("chưa hỗ trợ"), "{}", id.as_str());
+    }
 }

@@ -257,6 +257,14 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         id @ (StdId::IoEprint | StdId::IoEprintln | StdId::IoIsTty) => {
             dispatch::io::goi(host, id, args, span)
         }
+        id @ (StdId::RandSeeded
+        | StdId::RandInt
+        | StdId::RandFloat
+        | StdId::RandBool
+        | StdId::RandBytes
+        | StdId::RandUuid
+        | StdId::RandChoice
+        | StdId::RandShuffle) => dispatch::rand::goi(host, id, args, span),
     }
 }
 

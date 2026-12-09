@@ -156,6 +156,14 @@ path.strip_prefix	(str, str) -> str?
 path.with_extension	(str, str) -> str
 path.with_file_name	(str, str) -> str
 path.with_stem	(str, str) -> str
+rand.bool	() -> bool
+rand.bytes	(int) -> list[int]
+rand.choice	(list[T]) -> T
+rand.float	() -> float
+rand.int	(int, int) -> int
+rand.seeded	(int) -> Result[(), Error]
+rand.shuffle	(list[T]) -> list[T]
+rand.uuid	() -> str
 sqlite.application_id	(str) -> Result[int, Error]
 sqlite.begin	(str) -> Result[(), Error]
 sqlite.changes	(str) -> Result[int, Error]
