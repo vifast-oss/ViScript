@@ -7452,3 +7452,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `agent/API-STD.txt` regen 285/24.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1.
+
+### VD-534 — Sóng 136 (`plan/std-json-patch`): `json.pointer` + `json.merge_patch`, API-STD 287/24 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `json.get_path` dùng dot-path nên **không** truy cập được khoá chứa `.`/rỗng;
+  cấu hình lồng cần chuẩn RFC để làm việc với mọi khoá. Chọn 2 hàm thuần trên `Json`:
+  JSON Pointer (RFC 6901) và JSON Merge Patch (RFC 7386).
+- **API (2 hàm, API-STD 285 → 287, module 24 giữ nguyên)**:
+  - `json.pointer(j: Json, ptr: str) -> Json?` — `""` ⇒ gốc; chuỗi phải bắt đầu `/`;
+    `~1` ⇒ `/`, `~0` ⇒ `~` (giải mã **một lượt**, `~` khác ⇒ `None`); `Arr` chỉ nhận chỉ số
+    chính tắc (chữ số, không 0 đứng đầu, không `-`, trong biên); `Obj` tra **đúng chuỗi**;
+    thiếu/sai kiểu ⇒ `None`, không trap.
+  - `json.merge_patch(target: Json, patch: Json) -> Json` — patch không phải `Obj` ⇒ thay thế;
+    `Obj` ⇒ gộp đệ quy; giá trị `Null` trong patch ⇒ **xoá** khoá; **không sửa** đầu vào
+    (trả cây mới); giới hạn sâu 128 (quá sâu ⇒ thay thế khối, không panic).
+- **Vị trí code**: `crates/vis-core/src/json/patch.rs` (thuần `Value`, 2 unit test) +
+  `dispatch/json.rs` (2 nhánh, kiểm đối số là `Json`); `Ty::OptJson`/`Ty::Json` tái dùng.
+- **Test**: 2 unit core (pointer gốc/lồng/escape/lỗi; merge RFC + không sửa gốc + thay thế
+  vô hướng) + CLI parity interp ≡ VM `stdlib_it/json_patch.rs`; `stdid_tests` 287;
+  `stdlib_ty` 287; `api_dong_bang` 3/3; `agent/API-STD.txt` regen 287/24.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (tệp trong `json/`).
