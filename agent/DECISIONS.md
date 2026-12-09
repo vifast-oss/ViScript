@@ -7555,3 +7555,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   spawn/fork cạn tài nguyên dưới tải. Theo dõi nếu tái diễn.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1.
+
+### VD-539 — Sóng 141 (`plan/std-ini2`): `ini.parse`/`ini.encode`, API-STD 296/25 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `std.toml` phủ TOML hiện đại nhưng nhiều công cụ cũ vẫn dùng INI
+  (`[section]` + `key=value`, systemd/gitconfig/Windows). Thêm INI **thuần**, 0 dependency.
+- **API (2 hàm, API-STD 294 → 296, module 24 → 25)**:
+  - `ini.parse(src: str) -> Result[map[str, str], Error]` — biểu diễn **phẳng**: khoá toàn cục
+    giữ nguyên, khoá trong section thành `section.key`. Section **được chứa `.`** (vd `[a.b]`
+    ⇒ `a.b.key`); khoá **không** chứa `.`. Comment `;`/`#` (đầu dòng; trong value trần chỉ
+    tính khi đứng sau khoảng trắng); value trần/`'…'`/`"…"` + escape `\\ \" \n \r \t`;
+    trùng khoá ⇒ **last-wins** (giữ vị trí đầu); lỗi cú pháp ⇒ `Err` kèm **số dòng**.
+  - `ini.encode(map[str, str]) -> Result[str, Error]` — khoá toàn cục trước, rồi `[section]`
+    + khoá **sắp xếp** tất định; value quote khi cần (khoảng trắng biên/`;`/`#`/quote/control)
+    và escape như trên; NUL trong value hoặc khoá/section sai ⇒ `Err`.
+- **Vị trí code**: `crates/vis-core/src/ini.rs` (thuần, 3 unit) + `dispatch/ini.rs`;
+  `Ty::ResultMapStrErr`/`Ty::ResultStrErr`/`Ty::Map(Str,Str)` tái dùng.
+- **Test**: 3 unit core (section/comment/quote/trùng; round-trip encode→parse; lỗi dòng +
+  encode sai) + CLI parity interp ≡ VM `stdlib_it/ini.rs`; `stdid_tests` 296;
+  `stdlib_ty` 296; `api_dong_bang` 3/3; `agent/API-STD.txt` regen 296/25.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1.
