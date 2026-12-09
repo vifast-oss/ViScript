@@ -58,7 +58,7 @@ fn main():
 fn to_fixed_dinh_dang_va_loi_du_lieu() {
     let src = r#"use std.str
 fn main():
-    print(str.to_fixed(3.14159, 2))
+    print(str.to_fixed(12.3456, 2))
     print(str.to_fixed(2.0, 0))
     print(str.to_fixed(-0.0, 2))
     print(str.to_fixed(0.0 / 0.0, 2))
@@ -73,7 +73,7 @@ fn main():
     );
     assert_eq!(
         o,
-        "Ok(3.14)\nOk(2)\nOk(-0.00)\nOk(NaN)\nOk(inf)\n\
+        "Ok(12.35)\nOk(2)\nOk(-0.00)\nOk(NaN)\nOk(inf)\n\
          Err(`str.to_fixed`: số chữ số thập phân phải trong 0..=17, được -1)\n\
          Err(`str.to_fixed`: số chữ số thập phân phải trong 0..=17, được 18)\n",
         "stdout không khớp"

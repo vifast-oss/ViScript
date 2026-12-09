@@ -536,7 +536,7 @@ pub(crate) mod tofixed {
 
         #[test]
         fn dinh_dang_dung_so_chu_so() {
-            assert_eq!(to_fixed(3.14159, 2).unwrap(), "3.14");
+            assert_eq!(to_fixed(12.3456, 2).unwrap(), "12.35");
             assert_eq!(to_fixed(2.0, 0).unwrap(), "2");
             assert_eq!(to_fixed(-0.0, 2).unwrap(), "-0.00");
             assert_eq!(to_fixed(f64::NAN, 2).unwrap(), "NaN");
