@@ -152,6 +152,8 @@ pub struct Vm<'a> {
     pub(crate) fast_code_ok: bool,
     /// **ST-419a (VD-501)**: bảng superinstructions dựng sẵn trong RAM theo `(fi, pc)`.
     pub(crate) fast_code: Vec<Vec<fast_code::FastOp>>,
+    /// **ST-423 (VD-505)**: bảng "lambda tí hon" 1 đối số dạng `*Ret` cho `Host::call_1`.
+    pub(crate) tiny: Vec<Option<fast_code::TinyLambda>>,
     /// Vùng phẳng các sự kiện phí; mỗi `(start, len)` trỏ vào đây, giữ nguyên thứ tự gốc trong
     /// từng `pc` (bằng chứng `budget_trace_for_test` không đổi).
     pub(crate) budget_flat: Vec<FeeEntry>,
@@ -185,6 +187,16 @@ impl<'a> Vm<'a> {
             })
             .collect();
         let fast_code = fast_code::compile_fast_code(m, &decoded_consts, &[]);
+        let func_uses_captured: Vec<bool> = m
+            .funcs
+            .iter()
+            .map(|f| {
+                f.code
+                    .iter()
+                    .any(|ins| matches!(ins, Instr::LoadCaptured(_)))
+            })
+            .collect();
+        let tiny = fast_code::compile_tiny_lambdas(m, &decoded_consts);
         Self {
             m,
             text,
@@ -282,15 +294,8 @@ impl<'a> Vm<'a> {
                     v
                 })
                 .collect(),
-            func_uses_captured: m
-                .funcs
-                .iter()
-                .map(|f| {
-                    f.code
-                        .iter()
-                        .any(|ins| matches!(ins, Instr::LoadCaptured(_)))
-                })
-                .collect(),
+            func_uses_captured,
+            tiny,
             reusable_th: Vec::new(),
             budget_fee: None,
             budget_remaining: 0,

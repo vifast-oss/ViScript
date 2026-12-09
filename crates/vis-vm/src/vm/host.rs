@@ -253,6 +253,70 @@ impl<'a> Vm<'a> {
         }
         v
     }
+
+    /// **ST-423 (VD-505)** — chạy "lambda tí hon" (`TinyLambda`) **trực tiếp**: 0 `Th`, 0 khung,
+    /// 0 `Box<FrameExtras>`, 0 `Vec` locals. Charge `steps`/`budget`/`dinh` **y hệt** đường bytecode
+    /// (tổng trọng số trên lát lệnh, kiểm `safety_fuel` trước, rơi về chuẩn khi chạm ranh giới 1024
+    /// bước của `budget_charge`); mọi ca sai kiểu/tràn/thiếu ngân sách trả `None` để đường chuẩn
+    /// sinh trap/`Span` byte-exact.
+    fn eval_tiny(
+        &mut self,
+        fi: u32,
+        t: super::fast_code::TinyLambda,
+        arg: &Value,
+    ) -> Option<Value> {
+        let len = t.len();
+        if self.steps + len > self.safety_fuel {
+            return None;
+        }
+        let mut w = 0i64;
+        if self.budget_fast_ok {
+            let row = self.budget_fast_w.get(fi as usize)?;
+            for pc in 0..len {
+                w += *row.get(pc)? as i64;
+            }
+            if w > self.budget_remaining {
+                return None;
+            }
+        } else if self.budget_fee.is_some()
+            || (self.steps..self.steps + len).any(|s| s & 1023 == 0)
+        {
+            return None;
+        }
+        let v = match t {
+            super::fast_code::TinyLambda::Mul { .. } => match arg {
+                Value::Int(x) => Value::Int(x.checked_mul(*x)?),
+                _ => return None,
+            },
+            super::fast_code::TinyLambda::RemEq { mod_c, eq_c, .. } => match arg {
+                Value::Int(x) if *x >= 0 => Value::Bool(x % mod_c == eq_c),
+                _ => return None,
+            },
+            super::fast_code::TinyLambda::Field { field_const, .. } => {
+                let Value::Record(rec) = arg else {
+                    return None;
+                };
+                let c = self.m.consts.get(field_const as usize)?;
+                let ten = if c.kind == 5 {
+                    c.text.trim_matches('"')
+                } else {
+                    c.text.as_str()
+                };
+                let (_, val) = rec.fields.iter().find(|(k, _)| k == ten)?;
+                val.clone()
+            }
+        };
+        self.steps += len;
+        if self.budget_fast_ok {
+            self.budget_remaining -= w;
+            self.budget_used += w;
+        }
+        let d = t.dinh();
+        if d > self.dinh {
+            self.dinh = d;
+        }
+        Some(v)
+    }
 }
 
 impl Host for Vm<'_> {
@@ -433,6 +497,13 @@ impl Host for Vm<'_> {
                             format!("hàm `{ten}` cần {need} đối số, được 1"),
                             span,
                         )));
+                    }
+                }
+                if self.fast_code_ok && self.deadline.is_none() {
+                    if let Some(t) = self.tiny.get(v.idx as usize).copied().flatten() {
+                        if let Some(out) = self.eval_tiny(v.idx, t, &arg) {
+                            return Ok(out);
+                        }
                     }
                 }
                 self.goi_ham_bytecode_1(v, arg, span)

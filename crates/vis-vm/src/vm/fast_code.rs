@@ -1080,3 +1080,98 @@ pub(crate) fn compile_fast_code(
     }
     out
 }
+
+/// **ST-423 (VD-505)** — "lambda tí hon": hàm **1 đối số** mà **toàn bộ** thân đúng một mẫu
+/// `*Ret` đã có `FastOp`, nên [`crate::vm::Vm`]'s `Host::call_1` (stream/filter/sort_by) tính
+/// thẳng — **0 `Th`, 0 khung, 0 `Box<FrameExtras>`, 0 `Vec` locals**.
+///
+/// Chỉ nhận khi hàm **không** dùng biến bắt (`CaptureEnv`) và mọi ô đọc là `0` (đối số duy nhất);
+/// mọi ca sai kiểu/tràn/thiếu ngân sách đều trả `None` để rơi về [`super::host`] đường chuẩn,
+/// giữ nguyên `steps`/`budget`/`dinh` và thông điệp trap byte-exact.
+#[derive(Clone, Copy)]
+pub(crate) enum TinyLambda {
+    Mul { len: u8 },
+    RemEq { len: u8, mod_c: i64, eq_c: i64 },
+    Field { len: u8, field_const: u32 },
+}
+
+impl TinyLambda {
+    /// Số lệnh gốc của mẫu (dùng charge `steps`/`budget` y hệt đường chuẩn).
+    pub(crate) fn len(self) -> usize {
+        match self {
+            Self::Mul { len, .. } | Self::RemEq { len, .. } | Self::Field { len, .. } => {
+                len as usize
+            }
+        }
+    }
+
+    /// Độ sâu ngăn xếp **của khung** lớn nhất khi chạy mẫu (khớp `dinh` của đường chuẩn).
+    pub(crate) fn dinh(self) -> usize {
+        match self {
+            Self::Field { .. } => 1,
+            _ => 2,
+        }
+    }
+}
+
+/// Dựng bảng "lambda tí hon" theo `fi` (song song với `fast_code`).
+pub(crate) fn compile_tiny_lambdas(
+    m: &Module,
+    decoded: &[Option<Result<Value, String>>],
+) -> Vec<Option<TinyLambda>> {
+    m.funcs
+        .iter()
+        .map(|f| {
+            if f.nparams != 1 {
+                return None;
+            }
+            // Codegen phát **toàn bộ** prologue `LoadCaptured(c); Assign(s)` cho `<closure>` (kể cả
+            // khi thân không đọc biến bắt — xem `FastOp::SkipDeadCapturePrologue`). Bỏ hết cụm
+            // prologue; thân phải khớp **toàn bộ** phần còn lại và chỉ đọc ô `0`, nên các ô
+            // prologue ghi chắc chắn không bị dùng.
+            let mut k = 0usize;
+            while k + 1 < f.code.len() {
+                match (f.code[k], f.code[k + 1]) {
+                    (Instr::LoadCaptured(_), Instr::Assign(s))
+                        if (s as usize) < f.nlocals.max(1) as usize =>
+                    {
+                        k += 2;
+                    }
+                    _ => break,
+                }
+            }
+            let body = &f.code[k..];
+            let pro = k as u8;
+            match body {
+                [Instr::LoadLocal(0), Instr::LoadLocal(0), Instr::Bin(vis_hir::BinOp::Mul), Instr::Return] => {
+                    Some(TinyLambda::Mul { len: 4 + pro })
+                }
+                [
+                    Instr::LoadLocal(0),
+                    Instr::Const(c1),
+                    Instr::Bin(vis_hir::BinOp::Rem),
+                    Instr::Const(c2),
+                    Instr::Bin(vis_hir::BinOp::Eq),
+                    Instr::Return,
+                ] => {
+                    let mod_c = const_int(decoded, *c1)?;
+                    let eq_c = const_int(decoded, *c2)?;
+                    if mod_c > 0 {
+                        Some(TinyLambda::RemEq {
+                            len: 6 + pro,
+                            mod_c,
+                            eq_c,
+                        })
+                    } else {
+                        None
+                    }
+                }
+                [Instr::LoadLocal(0), Instr::Field(ci), Instr::Return] => Some(TinyLambda::Field {
+                    len: 3 + pro,
+                    field_const: *ci,
+                }),
+                _ => None,
+            }
+        })
+        .collect()
+}

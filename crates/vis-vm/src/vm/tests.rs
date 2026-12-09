@@ -822,3 +822,173 @@ fn captured_env_shared_khong_can_writeback_nhung_owned_giu_ghi_nguoc() {
     let cells = vm2.closure_cells.get(&ptr).unwrap().borrow().clone();
     assert!(matches!(cells[0], Value::Int(9)));
 }
+
+#[test]
+fn fast_rem_local_const_assign_so_am_roi_ve_duong_chuan() {
+    // `-7 % 10 == 3` theo ngữ nghĩa Python; op nhanh chỉ nhận `x >= 0` nên phải rơi về chuẩn.
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::Const(0),
+        Instr::Bin(vis_hir::BinOp::Rem),
+        Instr::Assign(1),
+        Instr::LoadLocal(1),
+        Instr::Return,
+    ];
+    let consts = vec![vis_bytecode::Const {
+        kind: 0,
+        text: "10".into(),
+    }];
+    let mut vm = vm_with_funcs(vec![f("main", 2, code)], consts);
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Int(-7), Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let v = th.exec(&mut vm).expect("chạy");
+    assert!(value::eq(&v, &Value::Int(3)), "{}", v.show());
+}
+
+#[test]
+fn fast_div_rem_const_assign_bien() {
+    // `(x // 100000) % 1000` của sort_records: 999_999 ⇒ 9.
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::Const(0),
+        Instr::Bin(vis_hir::BinOp::FloorDiv),
+        Instr::Const(1),
+        Instr::Bin(vis_hir::BinOp::Rem),
+        Instr::Assign(1),
+        Instr::LoadLocal(1),
+        Instr::Return,
+    ];
+    let consts = vec![
+        vis_bytecode::Const {
+            kind: 0,
+            text: "100000".into(),
+        },
+        vis_bytecode::Const {
+            kind: 0,
+            text: "1000".into(),
+        },
+    ];
+    let mut vm = vm_with_funcs(vec![f("main", 2, code)], consts);
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Int(999_999), Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let v = th.exec(&mut vm).expect("chạy");
+    assert!(value::eq(&v, &Value::Int(9)), "{}", v.show());
+}
+
+#[test]
+fn fast_add_mod_const_assign_tran_so_roi_ve_duong_chuan() {
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::LoadLocal(1),
+        Instr::Bin(vis_hir::BinOp::Add),
+        Instr::Const(0),
+        Instr::Bin(vis_hir::BinOp::Rem),
+        Instr::Assign(2),
+        Instr::LoadLocal(2),
+        Instr::Return,
+    ];
+    let consts = vec![vis_bytecode::Const {
+        kind: 0,
+        text: "1000000007".into(),
+    }];
+    let mut vm = vm_with_funcs(vec![f("main", 3, code)], consts);
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Int(i64::MAX), Value::Int(1), Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let e = th.exec(&mut vm).expect_err("phải trap overflow");
+    let msg = match e {
+        Abort::Trap(t) => {
+            assert_eq!(t.code.short, "VS0507");
+            t.msg
+        }
+        _ => panic!("expected trap"),
+    };
+    assert!(msg.contains("tràn"), "{msg}");
+}
+
+#[test]
+fn fast_set_add_local_alias_cow() {
+    // `a = a.add(2)` khi `b = a` còn sống ⇒ `Rc::make_mut` phải tách bản, `b` giữ nguyên.
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::LoadLocal(1),
+        Instr::CallMethod(0, 1),
+        Instr::Assign(0),
+        Instr::Halt,
+    ];
+    let consts = vec![vis_bytecode::Const {
+        kind: 0,
+        text: "add".into(),
+    }];
+    let mut vm = vm_with_funcs(vec![f("main", 3, code)], consts);
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::SetAddLocal { set: 0, val: 1, .. }
+        ),
+        "matcher phải nhận SetAddLocal"
+    );
+    let a = Rc::new(vis_core::value::VisSet::from_items(vec![Value::Int(1)]));
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Set(a.clone()), Value::Int(2), Value::Set(a)],
+        CapturedEnv::Empty,
+    );
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(th.locals[0].show(), "set{1, 2}");
+    assert_eq!(th.locals[2].show(), "set{1}", "alias phải giữ ảnh chụp cũ");
+}
+
+#[test]
+fn tiny_lambda_call_1_khop_va_tran_so() {
+    // Có **prologue capture** (2 cặp) như codegen thật của `<closure>` — phải bỏ đúng cụm này.
+    let lam_code = vec![
+        Instr::LoadCaptured(0),
+        Instr::Assign(1),
+        Instr::LoadCaptured(1),
+        Instr::Assign(2),
+        Instr::LoadLocal(0),
+        Instr::LoadLocal(0),
+        Instr::Bin(vis_hir::BinOp::Mul),
+        Instr::Return,
+    ];
+    let mut main = f("main", 1, vec![Instr::PushUnit, Instr::Return]);
+    main.nparams = 0;
+    let mut lam = f("lam", 3, lam_code);
+    lam.nparams = 1;
+    lam.arity = 1;
+    let mut vm = vm_with_funcs(vec![main, lam], vec![]);
+    assert!(vm.tiny[1].is_some(), "lambda có prologue phải được nhận");
+    assert_eq!(vm.tiny[1].map(|t| t.len()), Some(8));
+    // Bỏ qua ranh giới `steps & 1023 == 0` để chắc chắn chạy đường tắt.
+    vm.steps = 1;
+    let fv = Value::Vm(Rc::new(VmFunc {
+        idx: 1,
+        captured: vec![Value::Int(0), Value::Int(0)],
+    }));
+    let out = vis_runtime::builtin::Host::call_1(&mut vm, &fv, Value::Int(9), Span::new(0, 0))
+        .expect("chạy");
+    assert!(value::eq(&out, &Value::Int(81)), "{}", out.show());
+    assert_eq!(vm.steps, 9, "phải charge đúng 8 lệnh (2 cặp prologue + thân)");
+    assert_eq!(vm.max_stack_used(), 2, "dinh phải khớp đường chuẩn");
+
+    let e = vis_runtime::builtin::Host::call_1(&mut vm, &fv, Value::Int(i64::MAX), Span::new(0, 0))
+        .expect_err("phải trap overflow");
+    match e {
+        Abort::Trap(t) => assert_eq!(t.code.short, "VS0507"),
+        _ => panic!("expected trap"),
+    }
+}
+
