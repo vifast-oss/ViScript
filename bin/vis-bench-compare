@@ -1,0 +1,716 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-417b (VD-497) — `bin/vis-bench-compare`: so sánh ViScript (interp/VM/VM-cached)
+# với Python 3 và Rust trên 10 bài trong `test/bench/compare/`.
+#
+#   ./bin/vis-bench-compare                          # 10 bài × 5 engine, bảng người đọc
+#   ./bin/vis-bench-compare --json --runs 5          # JSON ổn định khoá (schema_version=1)
+#   ./bin/vis-bench-compare --markdown               # bảng Markdown + tỉ số
+#   ./bin/vis-bench-compare --self-test              # kiểm parity stdout 10/10 (--runs 1 --warmup 0)
+#
+# Mỗi mẫu lấy **hai** số:
+#   - `runtime_ms`: thời gian do chương trình in `# time: <N> us|ms` ra stderr (thân tính toán);
+#   - `wall_ms`: đồng hồ tường của cả tiến trình (`time.perf_counter()`), gồm khởi động/compile.
+# Chống nhanh giả: mọi mẫu phải exit 0, có `# time:` hợp lệ, tất định qua các lần chạy, và
+# stdout khớp tuyệt đối giữa mọi engine đã chạy (lệch => exit 1).
+# Mã thoát: 0 PASS · 1 lỗi chạy/lệch kết quả · 2 lỗi dùng/thiếu công cụ.
+"""So sánh benchmark ViScript vs Python 3 vs Rust (stdlib thuần, stdout khớp byte)."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+SCHEMA_VERSION = 1
+TOOL = "vis-bench-compare"
+DEFAULT_RUNS = 5
+DEFAULT_WARMUP = 1
+TIMEOUT_S = 900
+ROOT = Path(__file__).resolve().parent.parent
+CASES_DIR = ROOT / "test" / "bench" / "compare"
+ENGINE_NAMES = ["vis-interp", "vis-vm", "vis-vm-cached", "python", "rust"]
+TIME_RE = re.compile(r"^# time: (\d+) (ms|us)$")
+
+
+class BenchError(Exception):
+    """Lỗi chạy benchmark (exit 1)."""
+
+
+def eprint(msg: str) -> None:
+    print(msg, file=sys.stderr)
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def resolve_binary(raw: str | None, env: str, default: Path) -> Path:
+    val = raw or os.environ.get(env) or str(default)
+    if "/" not in val and os.sep not in val:
+        found = shutil.which(val)
+        if found:
+            return Path(found).resolve()
+    p = Path(val).expanduser()
+    if not p.is_absolute():
+        p = Path.cwd() / p
+    return p.resolve()
+
+
+def which_or(raw: str | None, fallback: str) -> str:
+    name = raw or fallback
+    found = shutil.which(name)
+    return found or name
+
+
+def discover_cases() -> list[tuple[str, Path]]:
+    if not CASES_DIR.is_dir():
+        raise BenchError(f"thiếu thư mục bài đo: {CASES_DIR}")
+    cases = []
+    for d in sorted(CASES_DIR.iterdir()):
+        if d.is_dir() and (d / "bench.vis").is_file():
+            cases.append((d.name, d))
+    if not cases:
+        raise BenchError(f"không tìm thấy bài đo nào trong {CASES_DIR}")
+    return cases
+
+
+def parse_csv(raw: str | None, valid: list[str], flag: str) -> list[str]:
+    if raw is None:
+        return list(valid)
+    items: list[str] = []
+    for part in raw.split(","):
+        part = part.strip()
+        if part:
+            items.append(part)
+    if not items:
+        raise BenchError(f"{flag} cần ít nhất một giá trị")
+    unknown = [x for x in items if x not in valid]
+    if unknown:
+        raise BenchError(f"{flag} không biết: {', '.join(unknown)} (hợp lệ: {', '.join(valid)})")
+    # giữ thứ tự nhập nhưng loại trùng
+    seen: set[str] = set()
+    out: list[str] = []
+    for x in items:
+        if x not in seen:
+            seen.add(x)
+            out.append(x)
+    return out
+
+
+def parse_time_us(stderr: str, label: str) -> int:
+    for line in stderr.splitlines():
+        m = TIME_RE.match(line.strip())
+        if m:
+            value = int(m.group(1))
+            return value if m.group(2) == "us" else value * 1000
+    raise BenchError(f"không thấy dòng `# time:` hợp lệ trong stderr của {label}")
+
+
+def run_cmd(cmd: list[str], env: dict[str, str] | None = None) -> tuple[int, str, str, float]:
+    t0 = time.perf_counter()
+    try:
+        cp = subprocess.run(
+            cmd,
+            cwd=str(ROOT),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=TIMEOUT_S,
+            env=env,
+        )
+    except subprocess.TimeoutExpired:
+        raise BenchError(f"quá hạn {TIMEOUT_S}s: {' '.join(cmd)}")
+    wall_ms = (time.perf_counter() - t0) * 1000.0
+    stdout = cp.stdout.decode("utf-8", "replace")
+    stderr = cp.stderr.decode("utf-8", "replace")
+    return cp.returncode, stdout, stderr, wall_ms
+
+
+def percentile(values: list[float], p: float) -> float:
+    s = sorted(values)
+    k = max(1, int(math.ceil(p * len(s))))
+    return float(s[k - 1])
+
+
+def median(values: list[float]) -> float:
+    s = sorted(values)
+    n = len(s)
+    if n % 2:
+        return float(s[n // 2])
+    return (s[n // 2 - 1] + s[n // 2]) / 2.0
+
+
+def summarize_runtime(samples_us: list[int], wall_samples_ms: list[float], warmup_us: list[int], warmup_wall_ms: list[float]) -> dict:
+    rt = [v / 1000.0 for v in samples_us]
+    return {
+        "samples_ms": [round(v, 3) for v in rt],
+        "median_ms": round(median(rt), 3),
+        "p90_ms": round(percentile(rt, 0.90), 3),
+        "min_ms": round(min(rt), 3),
+        "max_ms": round(max(rt), 3),
+        "wall_samples_ms": [round(v, 3) for v in wall_samples_ms],
+        "wall_median_ms": round(median(wall_samples_ms), 3),
+        "wall_p90_ms": round(percentile(wall_samples_ms, 0.90), 3),
+        "wall_min_ms": round(min(wall_samples_ms), 3),
+        "wall_max_ms": round(max(wall_samples_ms), 3),
+        "warmup_runtime_ms": [round(v / 1000.0, 3) for v in warmup_us],
+        "warmup_wall_ms": [round(v, 3) for v in warmup_wall_ms],
+    }
+
+
+def command_version(cmd: list[str]) -> str | None:
+    try:
+        cp = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if cp.returncode != 0:
+        # python/rustc sometimes print to stderr
+        out = (cp.stderr or cp.stdout).decode("utf-8", "replace")
+    else:
+        out = (cp.stdout or cp.stderr).decode("utf-8", "replace")
+    line = out.strip().splitlines()
+    return line[0].strip() if line else None
+
+
+def git_head() -> str | None:
+    try:
+        cp = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(ROOT),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if cp.returncode != 0:
+        return None
+    return cp.stdout.decode("utf-8", "replace").strip() or None
+
+
+def cpu_model() -> str | None:
+    sysname = platform.system().lower()
+    if sysname == "linux":
+        try:
+            for line in Path("/proc/cpuinfo").read_text("utf-8", "replace").splitlines():
+                if line.lower().startswith("model name") and ":" in line:
+                    return line.split(":", 1)[1].strip()
+        except OSError:
+            return None
+    if sysname == "darwin":
+        v = command_version(["sysctl", "-n", "machdep.cpu.brand_string"])
+        return v
+    if sysname == "windows":
+        return os.environ.get("PROCESSOR_IDENTIFIER")
+    return platform.processor() or None
+
+
+def loadavg() -> list[float] | None:
+    try:
+        return [round(x, 2) for x in os.getloadavg()]
+    except (OSError, AttributeError):
+        return None
+
+
+def ensure_time(stderr: str, label: str) -> int:
+    return parse_time_us(stderr, label)
+
+
+def run_vis(binary: Path, case_vis: Path, vm: bool, cache_home: Path | None) -> tuple[int, str, str, float]:
+    cmd = [str(binary), "run", "--time", "--no-cache"]
+    if vm:
+        cmd.append("--vm")
+    cmd.append(str(case_vis))
+    env = None
+    if cache_home is not None:
+        env = os.environ.copy()
+        env["XDG_CACHE_HOME"] = str(cache_home)
+        # keep VIS_CACHE_DIR out of the way to respect cache_home semantics
+        env.pop("VIS_CACHE_DIR", None)
+        cmd = [str(binary), "run", "--time"]
+        if vm:
+            cmd.append("--vm")
+        cmd.append(str(case_vis))
+    return run_cmd(cmd, env=env)
+
+
+def run_python(python: str, case_py: Path) -> tuple[int, str, str, float]:
+    return run_cmd([python, str(case_py)])
+
+
+def compile_rust(rustc: str, case_rs: Path, out_bin: Path) -> tuple[int, str, float]:
+    rc, _out, err, wall_ms = run_cmd([rustc, "-C", "opt-level=3", "-o", str(out_bin), str(case_rs)])
+    return rc, err, wall_ms
+
+
+def run_rust(bin_path: Path) -> tuple[int, str, str, float]:
+    return run_cmd([str(bin_path)])
+
+
+def measure_engine_case(
+    engine: str,
+    case_name: str,
+    case_dir: Path,
+    *,
+    vis_bin: Path,
+    python: str,
+    rustc: str,
+    runs: int,
+    warmup: int,
+    tmp_dirs: list[tempfile.TemporaryDirectory],
+) -> tuple[dict, str | None]:
+    vis_src = case_dir / "bench.vis"
+    py_src = case_dir / "bench.py"
+    rs_src = case_dir / "bench.rs"
+
+    if engine in ("vis-interp", "vis-vm", "vis-vm-cached"):
+        if not vis_src.is_file():
+            raise BenchError(f"{case_name}/{engine}: thiếu {vis_src}")
+    elif engine == "python":
+        if not py_src.is_file():
+            raise BenchError(f"{case_name}/{engine}: thiếu {py_src}")
+    elif engine == "rust":
+        if not rs_src.is_file():
+            return {"status": "skipped_no_source", "reason": "không có bench.rs (bài 2 chiều stdlib)"}, None
+    else:
+        raise BenchError(f"engine không hỗ trợ: {engine}")
+
+    env_cache: Path | None = None
+    compile_ms: float | None = None
+    rust_bin: Path | None = None
+    if engine == "vis-vm-cached":
+        td = tempfile.TemporaryDirectory(prefix=f"visbenchcache-{case_name}-")
+        tmp_dirs.append(td)
+        env_cache = Path(td.name)
+    if engine == "rust":
+        td = tempfile.TemporaryDirectory(prefix=f"visbenchrs-{case_name}-")
+        tmp_dirs.append(td)
+        rust_bin = Path(td.name) / ("bench.exe" if os.name == "nt" else "bench")
+        rc, err, cwall = compile_rust(rustc, rs_src, rust_bin)
+        compile_ms = round(cwall, 3)
+        if rc != 0:
+            raise BenchError(
+                f"{case_name}/rust: biên dịch thất bại (exit {rc})\n--- stderr ---\n{err.rstrip()}"
+            )
+        if not rust_bin.is_file():
+            raise BenchError(f"{case_name}/rust: không thấy binary sau biên dịch: {rust_bin}")
+
+    def one() -> tuple[int, str, str, float]:
+        if engine == "vis-interp":
+            return run_vis(vis_bin, vis_src, vm=False, cache_home=None)
+        if engine == "vis-vm":
+            return run_vis(vis_bin, vis_src, vm=True, cache_home=None)
+        if engine == "vis-vm-cached":
+            return run_vis(vis_bin, vis_src, vm=True, cache_home=env_cache)
+        if engine == "python":
+            return run_python(python, py_src)
+        assert rust_bin is not None
+        return run_rust(rust_bin)
+
+    # Warmup (không tính). Với vis-vm-cached, lần warmup đầu cũng là lần làm ấm cache.
+    warmup_us: list[int] = []
+    warmup_wall: list[float] = []
+    for _ in range(warmup):
+        rc, _out, err, wall_ms = one()
+        label = f"{case_name}/{engine} (warmup)"
+        if rc != 0:
+            raise BenchError(f"{label}: exit {rc}\n--- stderr ---\n{err.rstrip()}")
+        warmup_us.append(ensure_time(err, label))
+        warmup_wall.append(wall_ms)
+
+    samples_us: list[int] = []
+    wall_samples: list[float] = []
+    outputs: list[str] = []
+    for i in range(runs):
+        rc, out, err, wall_ms = one()
+        label = f"{case_name}/{engine} (run {i + 1}/{runs})"
+        if rc != 0:
+            raise BenchError(f"{label}: exit {rc}\n--- stderr ---\n{err.rstrip()}")
+        samples_us.append(ensure_time(err, label))
+        wall_samples.append(wall_ms)
+        outputs.append(out)
+
+    for i, out in enumerate(outputs[1:], start=2):
+        if out != outputs[0]:
+            raise BenchError(f"{case_name}/{engine}: stdout lần {i} khác lần 1 (mẫu không tất định)")
+
+    doc = summarize_runtime(samples_us, wall_samples, warmup_us, warmup_wall)
+    doc["status"] = "ok"
+    doc["stdout_sha256"] = hashlib.sha256(outputs[0].encode("utf-8")).hexdigest()
+    if compile_ms is not None:
+        doc["compile_ms"] = compile_ms
+    return doc, outputs[0]
+
+
+def collect_case(
+    case_name: str,
+    case_dir: Path,
+    engines: list[str],
+    *,
+    vis_bin: Path,
+    python: str,
+    rustc: str,
+    runs: int,
+    warmup: int,
+    tmp_dirs: list[tempfile.TemporaryDirectory],
+) -> dict:
+    results: dict[str, dict] = {}
+    stdout_ref: str | None = None
+    stdout_ref_engine: str | None = None
+    for engine in engines:
+        rec, stdout = measure_engine_case(
+            engine,
+            case_name,
+            case_dir,
+            vis_bin=vis_bin,
+            python=python,
+            rustc=rustc,
+            runs=runs,
+            warmup=warmup,
+            tmp_dirs=tmp_dirs,
+        )
+        results[engine] = rec
+        if stdout is None:
+            continue
+        if stdout_ref is None:
+            stdout_ref = stdout
+            stdout_ref_engine = engine
+        elif stdout != stdout_ref:
+            raise BenchError(
+                f"{case_name}: stdout khác nhau giữa {stdout_ref_engine} và {engine} (phải khớp 100% byte)"
+            )
+
+    ratio: dict[str, float | None] = {"vis_vm_over_python": None, "vis_vm_over_rust": None}
+    vm = results.get("vis-vm")
+    py = results.get("python")
+    rs = results.get("rust")
+    if vm and py and vm.get("status") == "ok" and py.get("status") == "ok":
+        py_med = py["median_ms"]
+        ratio["vis_vm_over_python"] = round(vm["median_ms"] / py_med, 4) if py_med else None
+    if vm and rs and vm.get("status") == "ok" and rs.get("status") == "ok":
+        rs_med = rs["median_ms"]
+        ratio["vis_vm_over_rust"] = round(vm["median_ms"] / rs_med, 4) if rs_med else None
+
+    return {
+        "name": case_name,
+        "path": str(case_dir.relative_to(ROOT)),
+        "stdout_sha256": (hashlib.sha256(stdout_ref.encode("utf-8")).hexdigest() if stdout_ref is not None else None),
+        "ratio_runtime_median": ratio,
+        "engines": results,
+    }
+
+
+def fmt_ms(v: float | None) -> str:
+    if v is None:
+        return "-"
+    if abs(v - round(v)) < 1e-9 and abs(v) < 10000:
+        return str(int(round(v)))
+    return f"{v:.3f}".rstrip("0").rstrip(".")
+
+
+def render_markdown(doc: dict) -> str:
+    lines: list[str] = []
+    meta = doc["meta"]
+    lines.append(f"# Benchmark so sánh ViScript / Python 3 / Rust ({doc['generated_at']})")
+    lines.append("")
+    lines.append("## Môi trường")
+    lines.append("")
+    lines.append(f"- OS: {meta['host']['system']} {meta['host']['release']} ({meta['host']['machine']})")
+    lines.append(f"- CPU: {meta['host'].get('cpu_model') or '(không rõ)'} ({meta['host'].get('cpu_count')} lõi)")
+    lines.append(f"- Loadavg (trước/sau): {meta['host'].get('loadavg_before')} / {meta['host'].get('loadavg_after')}")
+    lines.append(f"- git HEAD: `{meta.get('git_head') or '(không rõ)'}`")
+    lines.append(f"- vis: `{meta['tools']['vis']['version'] or '(không rõ)'}` (`{meta['tools']['vis']['sha256']}`)")
+    lines.append(f"- python3: `{meta['tools']['python']['version'] or '(không rõ)'}`")
+    lines.append(f"- rustc: `{meta['tools']['rustc']['version'] or '(không rõ)'}`")
+    lines.append(f"- runs={doc['runs']} warmup={doc['warmup']} timeout={TIMEOUT_S}s")
+    lines.append("")
+    lines.append("## Kết quả (median runtime_ms / median wall_ms)")
+    lines.append("")
+    header = "| case | vis-interp (rt/wall ms) | vis-vm (rt/wall ms) | vis-vm-cached (rt/wall ms) | python (rt/wall ms) | rust (rt/wall ms) | compile rust ms | vm/python | vm/rust |"
+    sep = "|---|---:|---:|---:|---:|---:|---:|---:|---:|"
+    lines.append(header)
+    lines.append(sep)
+    for case in doc["cases"]:
+        row = [case["name"]]
+        for eng in ENGINE_NAMES:
+            rec = case["engines"].get(eng)
+            if not rec or rec.get("status") != "ok":
+                if rec and rec.get("status") == "skipped_no_source":
+                    row.append("skip (no source)")
+                else:
+                    row.append("-")
+            else:
+                row.append(f"{fmt_ms(rec['median_ms'])} / {fmt_ms(rec['wall_median_ms'])}")
+        rust = case["engines"].get("rust")
+        row.append(fmt_ms(rust.get("compile_ms")) if rust and rust.get("status") == "ok" else "-")
+        ratio = case.get("ratio_runtime_median", {})
+        vp = ratio.get("vis_vm_over_python")
+        vr = ratio.get("vis_vm_over_rust")
+        row.append(f"{vp:.2f}x" if isinstance(vp, (int, float)) else "-")
+        row.append(f"{vr:.2f}x" if isinstance(vr, (int, float)) else "-")
+        lines.append("| " + " | ".join(row) + " |")
+    lines.append("")
+    lines.append("> `runtime_ms` lấy từ `# time:` (thân tính toán). `wall_ms` là thời gian cả tiến trình. `vis-vm-cached` dùng `XDG_CACHE_HOME` tạm riêng, warm 1 lần trước khi đo.")
+    return "\n".join(lines) + "\n"
+
+
+def render_human(doc: dict) -> str:
+    lines: list[str] = []
+    lines.append(f"{TOOL}  schema={doc['schema_version']}  runs={doc['runs']}  warmup={doc['warmup']}")
+    lines.append(f"binary   {doc['meta']['tools']['vis']['path']}")
+    lines.append(f"sha256   {doc['meta']['tools']['vis']['sha256']}")
+    lines.append(f"version  {doc['meta']['tools']['vis']['version'] or '(không đọc được)'}")
+    lines.append(f"host     {doc['meta']['host']['system']}/{doc['meta']['host']['machine']}")
+    lines.append("")
+    head = f"{'case':<16} {'engine':<14} {'rt_med':>9} {'rt_p90':>9} {'wall_med':>9} {'status':<8}"
+    lines.append(head)
+    lines.append("-" * len(head))
+    for case in doc["cases"]:
+        for eng in ENGINE_NAMES:
+            rec = case["engines"].get(eng)
+            if not rec:
+                lines.append(f"{case['name']:<16} {eng:<14} {'-':>9} {'-':>9} {'-':>9} {'missing':<8}")
+                continue
+            status = rec.get("status", "?")
+            if status != "ok":
+                lines.append(f"{case['name']:<16} {eng:<14} {'-':>9} {'-':>9} {'-':>9} {status:<8}")
+                continue
+            lines.append(
+                f"{case['name']:<16} {eng:<14} {fmt_ms(rec['median_ms']):>9} {fmt_ms(rec['p90_ms']):>9} {fmt_ms(rec['wall_median_ms']):>9} {'ok':<8}"
+            )
+        ratio = case.get("ratio_runtime_median", {})
+        vp = ratio.get("vis_vm_over_python")
+        vr = ratio.get("vis_vm_over_rust")
+        extra = []
+        if isinstance(vp, (int, float)):
+            extra.append(f"vm/python={vp:.2f}x")
+        if isinstance(vr, (int, float)):
+            extra.append(f"vm/rust={vr:.2f}x")
+        if extra:
+            lines.append(f"{'':<16} {'ratio':<14} {'  '.join(extra)}")
+    return "\n".join(lines) + "\n"
+
+
+def build_doc(args: argparse.Namespace, cases: list[tuple[str, Path]], engines: list[str]) -> dict:
+    default_bin = ROOT / "target" / "release" / "vis"
+    if not default_bin.is_file():
+        # fallback tiện dụng cho self-test/dev; ST-417c dùng binary release rõ ràng qua --bin
+        alt = ROOT / "bin" / "vis"
+        if alt.is_file():
+            default_bin = alt
+    vis_bin = resolve_binary(args.bin, "VIS_BENCH_BIN", default_bin)
+    python = which_or(args.python, "python3")
+    rustc = which_or(args.rustc, "rustc")
+
+    if not vis_bin.is_file():
+        raise BenchError(f"không thấy binary vis: {vis_bin}")
+    if not os.access(vis_bin, os.X_OK):
+        raise BenchError(f"binary vis không có quyền thực thi: {vis_bin}")
+    if shutil.which(python) is None and not Path(python).is_file():
+        raise BenchError(f"không tìm thấy python3: {python}")
+    need_rust = "rust" in engines
+    if need_rust and shutil.which(rustc) is None and not Path(rustc).is_file():
+        # nếu chỉ có các case 2 chiều thì có thể skip, nhưng vẫn cần rustc để compile các case 3 chiều
+        # ta để lỗi khi thật sự compile.
+        pass
+
+    meta = {
+        "tool": TOOL,
+        "schema_version": SCHEMA_VERSION,
+        "git_head": git_head(),
+        "host": {
+            "system": platform.system(),
+            "release": platform.release(),
+            "machine": platform.machine(),
+            "cpu_model": cpu_model(),
+            "cpu_count": os.cpu_count(),
+            "loadavg_before": loadavg(),
+            "loadavg_after": None,
+        },
+        "tools": {
+            "vis": {
+                "path": str(vis_bin),
+                "sha256": sha256_file(vis_bin),
+                "version": command_version([str(vis_bin), "--version"]),
+            },
+            "python": {
+                "path": python,
+                "version": command_version([python, "--version"]),
+            },
+            "rustc": {
+                "path": rustc,
+                "version": command_version([rustc, "--version"]),
+            },
+        },
+    }
+
+    tmp_dirs: list[tempfile.TemporaryDirectory] = []
+    case_docs: list[dict] = []
+    try:
+        for name, case_dir in cases:
+            case_docs.append(
+                collect_case(
+                    name,
+                    case_dir,
+                    engines,
+                    vis_bin=vis_bin,
+                    python=python,
+                    rustc=rustc,
+                    runs=args.runs,
+                    warmup=args.warmup,
+                    tmp_dirs=tmp_dirs,
+                )
+            )
+    finally:
+        meta["host"]["loadavg_after"] = loadavg()
+        for td in tmp_dirs:
+            td.cleanup()
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "tool": TOOL,
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "runs": args.runs,
+        "warmup": args.warmup,
+        "timeout_s": TIMEOUT_S,
+        "engines": engines,
+        "meta": meta,
+        "cases": case_docs,
+    }
+
+
+def run_self_test() -> int:
+    # 1) bad flag => exit 2
+    cp = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve()), "--bad-flag"],
+        cwd=str(ROOT),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if cp.returncode != 2:
+        eprint(f"self-test FAIL: --bad-flag phải exit 2, nhận {cp.returncode}")
+        return 1
+
+    # 2) parity stdout 10/10 ở --runs 1 --warmup 0
+    cases = discover_cases()
+    if len(cases) != 10:
+        eprint(f"self-test FAIL: cần đúng 10 bài đo, thấy {len(cases)}")
+        return 1
+    args = argparse.Namespace(
+        bin=os.environ.get("VIS_BENCH_BIN"),
+        python=None,
+        rustc=None,
+        runs=1,
+        warmup=0,
+        only=None,
+        engines=None,
+        json=False,
+        markdown=False,
+        self_test=False,
+    )
+    engines = list(ENGINE_NAMES)
+    try:
+        doc = build_doc(args, cases, engines)
+    except BenchError as ex:
+        eprint(f"self-test FAIL: {ex}")
+        return 1
+
+    bad: list[str] = []
+    for case in doc["cases"]:
+        ok_engines = [e for e, rec in case["engines"].items() if rec.get("status") == "ok"]
+        # 8 bài 3 chiều => đủ 5 engine; 2 bài stdlib => 4 engine ok + rust skipped
+        if case["name"] in ("json_roundtrip", "sha256_hash"):
+            expected_ok = {"vis-interp", "vis-vm", "vis-vm-cached", "python"}
+            expected_skip = {"rust"}
+        else:
+            expected_ok = set(ENGINE_NAMES)
+            expected_skip = set()
+        if set(ok_engines) != expected_ok:
+            bad.append(f"{case['name']}: ok={sorted(ok_engines)} expected={sorted(expected_ok)}")
+        for e, rec in case["engines"].items():
+            if e in expected_skip and rec.get("status") != "skipped_no_source":
+                bad.append(f"{case['name']}: {e} phải skipped_no_source")
+        if not case.get("stdout_sha256"):
+            bad.append(f"{case['name']}: thiếu stdout_sha256")
+    if bad:
+        eprint("self-test FAIL:\n- " + "\n- ".join(bad))
+        return 1
+
+    print(f"self-test PASS: {len(cases)} case, engines={','.join(engines)}, runs=1 warmup=0")
+    return 0
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    p = argparse.ArgumentParser(prog=TOOL, add_help=True)
+    p.add_argument("--bin", help="đường dẫn binary vis (mặc định: target/release/vis hoặc $VIS_BENCH_BIN)")
+    p.add_argument("--python", help="trình chạy Python 3 (mặc định: python3)")
+    p.add_argument("--rustc", help="trình biên dịch Rust (mặc định: rustc)")
+    p.add_argument("--runs", type=int, default=DEFAULT_RUNS, help=f"số lần đo mỗi case/engine (mặc định {DEFAULT_RUNS})")
+    p.add_argument("--warmup", type=int, default=DEFAULT_WARMUP, help=f"số lần warmup (mặc định {DEFAULT_WARMUP})")
+    p.add_argument("--only", action="append", help="chỉ chạy các case (tên, hỗ trợ dấu phẩy)")
+    p.add_argument("--engines", help="chỉ chạy các engine (csv): " + ",".join(ENGINE_NAMES))
+    p.add_argument("--json", action="store_true", help="in JSON (schema_version=1, sort_keys=True)")
+    p.add_argument("--markdown", action="store_true", help="in bảng Markdown")
+    p.add_argument("--self-test", action="store_true", help="tự kiểm tra nhanh (exit 0/1; cờ lạ => 2)")
+    return p.parse_args(argv)
+
+
+def main(argv: list[str]) -> int:
+    args = parse_args(argv)
+    if args.self_test:
+        return run_self_test()
+    if args.runs < 1:
+        eprint("--runs phải >= 1")
+        return 2
+    if args.warmup < 0:
+        eprint("--warmup phải >= 0")
+        return 2
+    try:
+        cases = discover_cases()
+        case_names = [n for n, _ in cases]
+        if args.only:
+            wanted = []
+            for item in args.only:
+                wanted.extend([x.strip() for x in item.split(",") if x.strip()])
+            unknown = [x for x in wanted if x not in case_names]
+            if unknown:
+                raise BenchError("--only không biết: " + ", ".join(unknown) + f" (hợp lệ: {', '.join(case_names)})")
+            want_set = set(wanted)
+            cases = [(n, p) for n, p in cases if n in want_set]
+            if not cases:
+                raise BenchError("--only không chọn case nào")
+        engines = parse_csv(args.engines, ENGINE_NAMES, "--engines")
+        doc = build_doc(args, cases, engines)
+    except BenchError as ex:
+        eprint(f"{TOOL}: {ex}")
+        return 1
+    except KeyboardInterrupt:
+        eprint(f"{TOOL}: bị ngắt")
+        return 1
+
+    if args.json:
+        print(json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2))
+    elif args.markdown:
+        print(render_markdown(doc), end="")
+    else:
+        print(render_human(doc), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

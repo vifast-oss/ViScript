@@ -8,6 +8,7 @@
 | `vis-release` | build + stage artifact phát hành `vis` (+ `visup`, `channel-stable.json`, `SHA256SUMS`; không kèm `test-child`) | phát hành |
 | `vis-diff` | so sánh kết quả hai lần chạy (differential) | kiểm thử |
 | `vis-bench` | đo `test/bench/*.vis` trên binary release: interp + `--vm`, median/p90 + sha256, `--json` | đo hiệu năng |
+| `vis-bench-compare` | so sánh `test/bench/compare/*` giữa ViScript (interp/VM/VM-cached), Python 3 và Rust (`--json`/`--markdown`, `--self-test`) | đo hiệu năng so sánh |
 | `vis-dag-check` | khoá DAG 5 tầng: cấm cạnh xuôi tầng / cùng tầng sai DAG (24 crate) | kiểm thử / kiến trúc |
 | `vis-vscode-check` | kiểm định ngoại tuyến extension VS Code (`package.json`, grammar TextMate, `extension.js`) | kiểm thử / công cụ |
 | `vis-vscode-pack` | đóng gói `.vsix` ngoại tuyến tái lập SHA-256 (`--verify`) | phát hành / công cụ |
