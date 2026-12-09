@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# vi-du-smoke.sh — smoke test cho các ví dụ mới (args/log, TOML+merge, TSV) trên cả hai engine.
+#
+#   test/vi-du-smoke.sh           # dùng target/debug/vis (build nếu chưa có)
+#   VIS=/đường/dẫn/vis test/vi-du-smoke.sh
+#
+# Không cần mạng. Kiểm stdout/stderr + mã thoát; `main -> int` không ánh xạ exit code
+# (VD-444), nên mọi ca hợp lệ kỳ vọng `0`.
+set -u
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+VIS="${VIS:-}"
+if [ -z "$VIS" ]; then
+    if [ -x target/debug/vis ]; then
+        VIS=target/debug/vis
+    elif command -v vis >/dev/null 2>&1; then
+        VIS=vis
+    else
+        echo "vis chưa build — chạy: cargo build --bin vis" >&2
+        cargo build --bin vis || exit 2
+        VIS=target/debug/vis
+    fi
+fi
+echo "vis: $VIS"
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+PASS=0
+FAIL=0
+TOTAL=0
+ok_case()  { printf 'ok %s\n' "$1"; PASS=$((PASS + 1)); TOTAL=$((TOTAL + 1)); }
+bad_case() { printf 'FAIL %s\n' "$1"; FAIL=$((FAIL + 1)); TOTAL=$((TOTAL + 1)); }
+
+# chay <engine> <tệp> [args...] — ghi stdout/stderr vào $TMP
+chay() {
+    local engine="$1" tep="$2"; shift 2
+    if [ "$engine" = vm ]; then
+        "$VIS" run --vm --no-cache "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
+    else
+        "$VIS" run --no-cache "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
+    fi
+}
+
+expect_grep() { # <tên> <engine> <tệp> <grep> [args...]
+    local name="$1" engine="$2" tep="$3" grep1="$4"; shift 4
+    local code=0
+    chay "$engine" "$tep" "$@" || code=$?
+    if [ "$code" -eq 0 ] && grep -qF -- "$grep1" "$TMP/out"; then
+        ok_case "$name/$engine"
+    else
+        bad_case "$name/$engine (exit=$code, thiếu: $grep1)"
+        sed -n '1,5p' "$TMP/out" >&2
+        sed -n '1,5p' "$TMP/err" >&2
+    fi
+}
+
+expect_stderr() { # <tên> <engine> <tệp> <grep> [args...]
+    local name="$1" engine="$2" tep="$3" grep1="$4"; shift 4
+    local code=0
+    chay "$engine" "$tep" "$@" || code=$?
+    if [ "$code" -eq 0 ] && grep -qF -- "$grep1" "$TMP/err"; then
+        ok_case "$name/$engine"
+    else
+        bad_case "$name/$engine (exit=$code, stderr thiếu: $grep1)"
+        sed -n '1,5p' "$TMP/out" >&2
+        sed -n '1,5p' "$TMP/err" >&2
+    fi
+}
+
+for engine in interp vm; do
+    expect_grep args-log "$engine" vi-du/args-log.vis "mode=fast" --mode fast --port 9090 input.txt
+    expect_grep args-log-help "$engine" vi-du/args-log.vis "--port <số nguyên>" --help
+    expect_stderr args-log-loi "$engine" vi-du/args-log.vis "[error] tham số" --khong-co
+    expect_stderr args-log-log "$engine" vi-du/args-log.vis "[info] khởi động: mode=fast port=9090" --mode fast --port 9090
+    expect_grep toml-config "$engine" vi-du/toml-config.vis "port=9090"
+    expect_grep toml-config-tls "$engine" vi-du/toml-config.vis "tls=true"
+    expect_grep tsv-report "$engine" vi-du/tsv-report.vis "Bắc	150"
+    expect_grep tsv-report-nam "$engine" vi-du/tsv-report.vis "Nam	95"
+done
+
+echo "vi-du-smoke: $PASS/$TOTAL PASS, $FAIL FAIL"
+[ "$FAIL" -eq 0 ]

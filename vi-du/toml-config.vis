@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Cấu hình mẫu: TOML nền + JSON Merge Patch (RFC 7386) ghi đè.
+# Chạy: ./vis run vi-du/toml-config.vis
+use std.json
+use std.toml
+
+fn main():
+    let nen = r"""
+title = "ViScript demo"
+[server]
+host = "127.0.0.1"
+port = 8080
+[server.tls]
+enabled = false
+[[plugin]]
+name = "alpha"
+[[plugin]]
+name = "beta"
+"""
+    let cfg = match toml.decode(nen):
+        Ok(v): v
+        Err(e): panic("TOML: " + e.message)
+    let ghi_de = match json.decode(r"""{"server":{"port":9090,"tls":{"enabled":true}},"debug":true}"""):
+        Ok(v): v
+        Err(e): panic("JSON: " + e.message)
+    let hop = json.merge_patch(cfg, ghi_de)
+    match json.get_path(hop, "server.port"):
+        Some(v):
+            match json.as_int(v):
+                Some(n): print("port={n}")
+                None: print("port=?")
+        None: print("port=?")
+    match json.get_path(hop, "server.tls.enabled"):
+        Some(v):
+            match json.as_bool(v):
+                Some(b): print("tls={b}")
+                None: print("tls=?")
+        None: print("tls=?")
+    print(json.encode_pretty(hop))

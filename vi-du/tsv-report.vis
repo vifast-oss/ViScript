@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Báo cáo TSV mẫu: `std.csv.parse_with` + `std.csv.encode_with`.
+# Chạy: ./vis run vi-du/tsv-report.vis
+use std.csv
+use std.str
+
+fn main():
+    let du_lieu = "khu vực\tdoanh thu\nBắc\t120\nNam\t95\nBắc\t30\n"
+    let rows = match csv.parse_with(du_lieu, "\t"):
+        Ok(v): v
+        Err(e): panic("TSV: " + e.message)
+    var tong: map[str, int] = {}
+    var i = 1
+    while i < len(rows):
+        let ten = rows[i][0]
+        let so = match str.parse_int(rows[i][1]):
+            Some(n): n
+            None: 0
+        tong[ten] = tong.get_or(ten, 0) + so
+        i += 1
+    var ra: list[list[str]] = [["khu vực", "doanh thu"]]
+    let khoa = tong.keys()
+    var j = 0
+    while j < len(khoa):
+        ra.push([khoa[j], "{tong[khoa[j]]}"])
+        j += 1
+    match csv.encode_with(ra, "\t"):
+        Ok(s): print(s)
+        Err(e): panic("encode: " + e.message)
