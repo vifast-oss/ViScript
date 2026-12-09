@@ -9,7 +9,7 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 253` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 255` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |

@@ -7227,3 +7227,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: unit mock `HostGia::ngoai_day_du` (map/exit 7/lỗi dữ liệu/thiếu host); CLI parity
   interp≡VM chạy chính binary `vis --version` và một cờ sai (exit ≠ 0, stderr khác rỗng).
 - **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.
+
+### VD-524 — Sóng 127 (`plan/qa-debt`): dọn nợ audit + `time.parse_duration`/`format_duration`, API-STD 255 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: audit Iceman sau Sóng 126 chỉ ra 3 nợ cổng (comment “167” cũ, test đếm thread
+  toàn process dễ flake, tempdir test chưa RAII) và đề xuất `std.time` duration là tính năng nhỏ
+  tiếp theo. Gộp cả hai vào một sóng dọn nợ + tiện ích.
+- **QA debt**:
+  - Sửa comment `167` còn sót ở `stdiib/dispatch/mod.rs`, `stdlib.rs` thành “tra `StdId::COUNT`/
+    API-STD” (không ghim số dễ lệch).
+  - Thêm `TamDir` RAII trong `crates/vis-cli/tests/stdlib_it.rs`; 7 ca mới (`rand`, `time_io`,
+    `url`, `url2`, `csv`, `regex`, `proc`, `duration`) dùng nó — tự xoá cả khi panic.
+  - Dời `vm_khong_tao_them_thread_sau_khi_join` từ `lib_api_it` sang `worker_leak_it` (binary
+    process-isolated, có mutex serialize); chờ tối đa 2 s thay vì 500 ms.
+- **API**: `time.parse_duration(str) -> Result[int, Error]` — cú pháp `1h30m`/`500ms`/`1 h 30 m`,
+  đơn vị `d/h/m/s/ms`, chỉ số nguyên **không âm**, cộng có kiểm tràn, vượt `i64` ⇒ `Err`.
+  `time.format_duration(int) -> Result[str, Error]` — dạng gọn tất định `0ms`, `1s500ms`,
+  `1h1m1s1ms`; âm ⇒ `Err`.
+- **Wiring**: registry 2 hàm; dispatch `time_json.rs`; API-STD 253 → **255**; `MODULES` giữ 20.
+- **Test**: unit parse/format (0, ms, s, m, h, d, khoảng trắng, thập phân/âm/đơn vị sai);
+  CLI parity interp≡VM `stdlib_it/duration.rs`; `stdid_tests` 255; `api_dong_bang` 3/3.
+- **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.

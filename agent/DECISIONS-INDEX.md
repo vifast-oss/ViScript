@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-514`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **512** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **513** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -526,3 +526,4 @@
 | VD-521 | ADR ngoại lệ `regex-lite` cho `std.regex` (Sóng 124), API-STD 250 | đã chốt | 7179 |
 | VD-522 | Sóng 125 (`plan/std-url2`): `url.parse` + `url.join` RFC 3986, API-STD 252 | đã chốt | 7198 |
 | VD-523 | Sóng 126 (`plan/std-proc`): `proc.run` qua `Host::ngoai_day_du`, API-STD 253 | đã chốt | 7214 |
+| VD-524 | Sóng 127 (`plan/qa-debt`): dọn nợ audit + `time.parse_duration`/`format_duration`, API-STD 255 | đã chốt | 7231 |
