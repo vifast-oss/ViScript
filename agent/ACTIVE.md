@@ -10,17 +10,15 @@
 
 | Model | Session đang chạy | Ghi chú |
 |---|---|---|
-| `opencode-go/subq-savant-1.4-free` | API consistency `ses_da35147a2ffe3ArzhZJxz060uv` | S156 audit `ses_da3667b05ffe9yeXK2WArWJJMj` **DONE** — 2 P1 (reduce tyck, invert O(n²)) · recon `ses_da3667b04ffefHoarITnQCNcLV` **DONE** — S158 `map.insert` |
-| `opencode-go/iceman-contributor-free` | security `ses_da3523b0dffeEfZ3ihbPWvxfF0` · docs `ses_da3523b0cffeuvq21SfRRCJMoE` | examples `ses_da35147a1ffe1cJC2kuZmXRfbP` **DONE** — P1 csv-join/bao-cao-lop thiếu smoke · S156 Iceman `ses_da36c15bbffeCFE57ppGxwPBpC` **DONE — không P0/P1** |
-| `opencode/iceman-free` | — | parity `ses_da3523b0affeGPJPCgpgoFWBZe` **DONE** (5 P1/P2 test gap) · perf `ses_da3523b05ffefLVL4IOhaQzH25` **DONE** — [P1] `map.invert` O(n²); xem `/tmp/opencode/audit-fleet/{parity,perf}.md` |
-| `opencode/seaglass-alpha-free`, `flint-40b-free`, `hy4-flash-free`, `deepseek-v4.1-flash-free`, `tidepool-alpha-free` | **0** | hết quota free / model unavailable — thử lại sau, không mở tràn |
-| `opencode-go/beam-contributor` | **0** | cancelled/unavailable — dùng subq thay |
+| `opencode-go/subq-savant-1.4-free` | API consistency `ses_da35147a2ffe3ArzhZJxz060uv` · R1–R9 `ses_da3470a5effehUig9QXHt0IgF1` · dead code `ses_da3470a5cffe2hGD7ftJ8EEQLK` | S156 audit `ses_da3667b05...` **DONE** — 2 P1 · recon `ses_da3667b04...` **DONE** — S158 `map.insert` |
+| `opencode-go/iceman-contributor-free` | security `ses_da3523b0dffeEfZ3ihbPWvxfF0` · docs `ses_da3523b0cffeuvq21SfRRCJMoE` · tests `ses_da3470a59ffeuCunGb4bJxMsof` · errors `ses_da3470a55ffeec7HRn6e9AFhWx` | examples `ses_da35147a1...` **DONE** — P1 csv-join/bao-cao-lop thiếu smoke · S156 Iceman **DONE — không P0/P1** |
+| `opencode/*` + `beam-contributor` | **không dùng** | Chỉ đạo 2026-12-10: **chỉ model free của OpenCode Go**; kết quả cũ parity/perf của `opencode/iceman-free` giữ làm tham chiếu (`/tmp/opencode/audit-fleet/{parity,perf}.md`) |
 
 ### 0.2 Checklist mỗi vòng
 
-- [ ] **Trước khi viết mã**: mở **cặp đối chiếu** (Beam + Iceman, hoặc **subq + Iceman** khi Beam chết) chạy **song song**, chỉ đọc; prompt phải có repo/nhánh/HEAD, baseline đo được, danh sách tệp, bất biến repo, định dạng đầu ra.
-  - **Model thiếu quota/unavailable** ⇒ thay bằng model **free còn quota** (`opencode-go/iceman-contributor-free` hoặc `opencode-go/subq-savant-1.4-free`), ghi rõ trong `R<n>`; **không** bỏ cặp đối chiếu, không hạ chuẩn.
-- [ ] **Fleet nền**: luôn giữ **≥2 session/model free còn quota**; session xong ⇒ mở task khác cùng model ngay; báo cáo đầy đủ ở `/tmp/opencode/audit-fleet/`, chỉ trả summary **≤20 dòng**.
+- [ ] **Chỉ dùng model free `opencode-go`**: `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`; **không** dùng `opencode/*`, Beam hay model trả phí.
+- [ ] **Trước khi viết mã**: mở **cặp đối chiếu** (**subq + Iceman**) chạy **song song**, chỉ đọc; prompt phải có repo/nhánh/HEAD, baseline đo được, danh sách tệp, bất biến repo, định dạng đầu ra.
+- [ ] **Fleet nền**: luôn giữ **≥2 session/model free**; session xong ⇒ mở task khác cùng model ngay; báo cáo đầy đủ ở `/tmp/opencode/audit-fleet/`, chỉ trả summary **≤20 dòng**.
 - [ ] **Trước khi chọn sóng**: chạy **recon API gap** (1 subagent) để không lặp hàm đã có; ghi ứng viên + `file:line` + ước tính %/rủi ro.
 - [ ] **Trước khi merge**: đối chiếu Beam ↔ Iceman; mâu thuẫn ⇒ phiên chính tự A/B bằng `target/debug/vis` + test đích; **không tin báo cáo suông**.
 - [ ] **Khi tạo `R<n>`/`VD`**: ghi session ID + kết luận subagent vào báo cáo để vòng sau không quên.
