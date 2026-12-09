@@ -22,6 +22,8 @@ mod stdlib;
 mod time_io;
 #[path = "stdlib_it/url.rs"]
 mod url;
+#[path = "stdlib_it/url2.rs"]
+mod url2;
 #[path = "stdlib_it/vd270_ascii_preds.rs"]
 mod vd270_ascii_preds;
 #[path = "stdlib_it/vd270_binary_search.rs"]

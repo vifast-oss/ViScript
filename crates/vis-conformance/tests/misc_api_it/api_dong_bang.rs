@@ -153,6 +153,8 @@ fn kieu_ty(t: &vis_hir::stdlib::Ty) -> String {
         Ty::ResultListRowSetErr => "Result[list[RowSet], Error]".to_string(),
         // **Sóng 123 (VD-520)**: `Result[list[list[str]], Error]` (`csv.parse`).
         Ty::ResultListListStrErr => "Result[list[list[str]], Error]".to_string(),
+        // **Sóng 125 (VD-522)**: `Result[map[str, str], Error]` (`url.parse`).
+        Ty::ResultMapStrErr => "Result[map[str, str], Error]".to_string(),
         // **VD-267**: `never` chỉ dùng cho chữ ký builtin trần, không có mục `FUNCS` nào.
         Ty::Never => "never".to_string(),
         // **VD-270 (strfind)**: `int?` = `Option[int]` (kiểu trả `str.find`/`str.rfind`).

@@ -185,7 +185,12 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::JsonEncode
         | StdId::JsonEncodePretty | StdId::JsonDecode => dispatch::time_json::goi(id, args, span),
         StdId::TimeSleepMs => dispatch::time_sleep::goi(host, id, args, span),
-        StdId::UrlEncode | StdId::UrlDecode | StdId::UrlParseQuery | StdId::UrlBuildQuery => {
+        StdId::UrlEncode
+        | StdId::UrlDecode
+        | StdId::UrlParse
+        | StdId::UrlJoin
+        | StdId::UrlParseQuery
+        | StdId::UrlBuildQuery => {
             dispatch::url::goi(id, args, span)
         }
         StdId::CsvParse | StdId::CsvEncode => dispatch::csv::goi(id, args, span),

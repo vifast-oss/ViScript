@@ -339,6 +339,8 @@ std_registry! {
     UrlDecode => "url.decode": [Ty::Str] -> Ty::ResultStrErr,
     UrlParseQuery => "url.parse_query": [Ty::Str] -> Ty::Map(&Ty::Str, &Ty::Str),
     UrlBuildQuery => "url.build_query": [Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::Str,
+    UrlParse => "url.parse": [Ty::Str] -> Ty::ResultMapStrErr,
+    UrlJoin => "url.join": [Ty::Str, Ty::Str] -> Ty::ResultStrErr,
     // ----- std.csv (Sóng 123, VD-520) -----
     CsvParse => "csv.parse": [Ty::Str] -> Ty::ResultListListStrErr,
     CsvEncode => "csv.encode": [Ty::List(&Ty::ListStr)] -> Ty::Str,

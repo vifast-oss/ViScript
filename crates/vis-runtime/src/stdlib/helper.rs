@@ -235,6 +235,8 @@ pub(crate) mod chung {
             | Ty::ResultListIntErr
             // **Sóng 123 (VD-520)**: `Result[list[list[str]], Error]` là kiểu **trả** của `csv.parse`.
             | Ty::ResultListListStrErr
+            // **Sóng 125 (VD-522)**: `Result[map[str, str], Error]` là kiểu **trả** của `url.parse`.
+            | Ty::ResultMapStrErr
             // **VD-270 (strfind)**: `int?` là kiểu **trả** của `str.find`/`str.rfind`.
             | Ty::OptInt
             // **VD-270 (strstrip)**: `str?` là kiểu **trả** của `str.strip_prefix`/`strip_suffix`.
