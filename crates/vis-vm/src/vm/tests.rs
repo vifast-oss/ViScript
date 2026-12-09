@@ -4,6 +4,10 @@
 
 use super::*;
 
+use std::cell::RefCell;
+use std::rc::Rc;
+use vis_core::value::VmFunc;
+
 fn vm() -> Vm<'static> {
     static M: std::sync::OnceLock<Module> = std::sync::OnceLock::new();
     let m = M.get_or_init(|| Module {
