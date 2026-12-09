@@ -7932,3 +7932,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   3. Test: `lang_it/trait_cli` 4 ca async sai chỗ + `async fn` không hồi quy;
      `syntax_it/errors` recovery 2 lỗi độc lập (VS0103 byte 10 → VS0201 sau).
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-560 — Sóng 162 (`plan/std-list-group-perf`): `list.unique/frequency/group_by` O(n) *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit perf P1 — `list.unique` và `list.frequency` quét `Vec` kết quả tuyến tính
+  cho mỗi phần tử ⇒ O(n·k); `list.group_by` cũng quét tuyến tính theo khoá `str`. Đo 20k phần tử
+  (10k giá trị) trước: unique+frequency 1,25 s interp / 1,19 s VM.
+- **Sửa (không đổi API 317/26, không đổi dạng kết quả)**:
+  1. `unique`: tập "đã thấy" là `VisMap`; `insert(k, Unit)` trả `None` ⇔ khoá mới. Chỉ mục băm
+     phủ khoá vô hướng; khoá phức tạp rơi về quét tuyến tính bên trong (đúng `eq_value`).
+     `NaN` không bằng chính nó ⇒ vẫn là entry mới; giữ thứ tự xuất hiện đầu.
+  2. `frequency`: `VisMap` giá trị = vị trí trong `Vec<(Value, i64)>` ⇒ một tra cứu/phần tử;
+     thứ tự và `NaN` giữ nguyên.
+  3. `group_by`: khoá là `str` ⇒ `HashMap<String, usize>`; `Vec` vẫn giữ thứ tự xuất hiện đầu.
+- **A/B (20k, debug, min-of-3)**: unique+frequency interp **1,25 s → 0,08 s** (~15×),
+  VM **1,19 s → 0,03 s** (~40×); group_by 20k/1000 khoá: 0,14 s interp / 0,05 s VM.
+- **Test**: `list_analytics` +1 ca 5000 phần tử (thứ tự, `1`/`1.0`, `NaN`, khoá list lồng,
+  `frequency`/`group_by`, interp ≡ VM).
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
