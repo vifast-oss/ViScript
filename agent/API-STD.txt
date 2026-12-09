@@ -259,4 +259,6 @@ time.sleep_ms	(int) -> Result[(), Error]
 url.build_query	(map[str, str]) -> str
 url.decode	(str) -> Result[str, Error]
 url.encode	(str) -> str
+url.join	(str, str) -> Result[str, Error]
+url.parse	(str) -> Result[map[str, str], Error]
 url.parse_query	(str) -> map[str, str]

@@ -852,9 +852,9 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
   lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 250`)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 252`)
 
-Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**250 hàm**
+Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**252 hàm**
 trên **19 module**):
 
 | Module | Hàm |
@@ -875,7 +875,7 @@ trên **19 module**):
 
 | `std.regex` | `is_valid is_match find find_all replace_first replace_all split` (qua `regex-lite` 0.1.9 — ngoại lệ dependency đã duyệt `VD-521`; mẫu hỏng ⇒ `Err` dữ liệu trừ `is_valid` trả `false`; `replace_*` hỗ trợ `$1`/`${name}`; `split` giữ đoạn rỗng ở biên) |
 | `std.csv` | `parse encode` (RFC 4180 dấu phẩy; quote kép `""`, field chứa `,`/`"`/CR/LF; CRLF hoặc LF; BOM UTF-8 bỏ qua; `parse` lỗi quote/UTF-8 ⇒ `Err` dữ liệu; `encode` dùng CRLF, không thêm CRLF cuối) |
-| `std.url` | `encode decode parse_query build_query` (percent-encode giữ unreserved RFC 3986 `A-Z a-z 0-9 - . _ ~`, byte khác ⇒ `%XX` chữ hoa; `decode` không đổi `+`, lỗi `%`/UTF-8 ⇒ `Err`; query dùng `+` = space, last-wins, `build_query` sắp khoá tất định) |
+| `std.url` | `encode decode parse parse_query build_query join` (percent-encode giữ unreserved RFC 3986 `A-Z a-z 0-9 - . _ ~`, byte khác ⇒ `%XX` chữ hoa; `decode` không đổi `+`, lỗi `%`/UTF-8 ⇒ `Err`; query dùng `+` = space, last-wins, `build_query` sắp khoá tất định; `parse` trả map 7 thành phần `scheme/userinfo/host/port/path/query/fragment` (thiếu ⇒ chuỗi rỗng, port sai ⇒ `Err`); `join` theo RFC 3986 §5.2, base phải tuyệt đối) |
 | `std.rand` | `seeded int float bool bytes uuid choice shuffle` (PRNG Xoshiro256** qua `RandHost`, **không phải CSPRNG**; `seeded(n)` đặt lại state; `int(min,max)` khoảng **đóng**, rejection sampling không lệch modulo; `float` `[0,1)`; `bytes(n)` ≤ 1 MiB; `uuid` hình thức v4; `choice`/`shuffle` generic, `choice([])` trap `VS0501`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.env` | `get has vars os arch home_dir temp_dir` (native qua `EnvHost`; `get`/`home_dir` trả `str?` — thiếu biến **hoặc** giá trị non-UTF-8 ⇒ `None`; `vars` sắp theo tên; `temp_dir` trả `Result[str, Error]`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.io` | `eprint eprintln is_tty read_stdin` (native qua `IoHost`; ghi **stderr thật**, không đụng buffer `stdout`; `is_tty` xét **stdout** — pipe/tệp ⇒ `false`; `read_stdin` đọc tới EOF, cap 8 MiB, UTF-8 lossy, frame async ⇒ `Err` dữ liệu; thiếu host/WASI ⇒ `VS0604`) |
@@ -1124,7 +1124,7 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`250` hàm trên 19 module); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`252` hàm trên 19 module); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
 - `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.1.1`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
@@ -1171,7 +1171,7 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
   `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 250` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 252` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
   `std.env`, `std.io`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
   `vis doc` thư mục/`--public-only`, LSP + VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 

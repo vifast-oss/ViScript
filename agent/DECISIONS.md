@@ -7194,3 +7194,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   thay bằng NFA thuần Rust; khi đó API giữ nguyên, chỉ đổi backend.
 - **Bất biến giữ**: 0 `unsafe` trong mã repo, `VBC1=2`, `Value` 32 B, `API-CODES=57`,
   R8 ≤ 40; `Cargo.lock` chỉ thêm `regex-lite` (không thêm crate bắc cầu).
+
+### VD-522 — Sóng 125 (`plan/std-url2`): `url.parse` + `url.join` RFC 3986, API-STD 252 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: Sóng 122 mới có encode/decode/query; để dùng URL thực dụng cần tách thành phần
+  và ghép tương đối. Chọn 2 hàm bổ sung thay vì mở rộng `url.parse` cũ (không có).
+- **API**: `url.parse(str) -> Result[map[str,str], Error]` trả **7 khoá cố định**
+  `scheme/userinfo/host/port/path/query/fragment` (thiếu ⇒ chuỗi rỗng); hỗ trợ `[IPv6]:port`,
+  `mailto:` không authority, `file:///path`; port không phải chữ số ⇒ `Err` dữ liệu.
+  `url.join(base, rel) -> Result[str, Error]` theo RFC 3986 §5.2 (merge path + remove dot
+  segments); base **phải** tuyệt đối (có scheme) ⇒ nếu không trả `Err` dữ liệu.
+- **Kiểu**: thêm `Ty::ResultMapStrErr` (`Result[map[str, str], Error]`) — `sang_type`/`ten`,
+  render `api_dong_bang`, nhóm “chỉ giá trị trả” ở `helper::kiem_arg`.
+- **Wiring**: mở rộng `dispatch/url.rs`; registry 2 hàm; `MODULES` giữ 19.
+- **Test**: unit parse (authority, IPv6, mailto, file, port sai) + join đủ bộ ca RFC 3986 §5.4
+  (`g:h`, `g`, `./g`, `/g`, `//g`, `?y`, `#s`, `..`, `../../g`, …); CLI parity interp≡VM từng byte.
+- **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.
