@@ -119,6 +119,22 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
                 _ => Ok(Value::none()),
             }
         }
+        StdId::JsonPointer => {
+            let (_, _) = json_arg(args, 0, name);
+            let ptr = match &args[1] {
+                Value::Str(s) => s,
+                _ => unreachable!("`{name}`: đối số 2 đã được kiểm là str"),
+            };
+            match vis_core::json::patch::pointer(&args[0], ptr) {
+                Some(v) => Ok(Value::opt(Some(v))),
+                None => Ok(Value::none()),
+            }
+        }
+        StdId::JsonMergePatch => {
+            let _ = json_arg(args, 0, name);
+            let _ = json_arg(args, 1, name);
+            Ok(vis_core::json::patch::merge_patch(&args[0], &args[1]))
+        }
         StdId::JsonIsNull => {
             let (variant, a) = json_arg(args, 0, name);
             Ok(Value::Bool(variant == "Null" && a.is_empty()))

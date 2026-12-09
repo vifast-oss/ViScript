@@ -16,6 +16,7 @@ use crate::value::{EnumArgs, Name, Value, VisMap};
 pub mod derive;
 pub mod encode;
 pub mod esc;
+pub mod patch;
 pub use esc::esc;
 
 /// Độ sâu tối đa — chặn đệ quy phá ngăn xếp (`[[[[…`).

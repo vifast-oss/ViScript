@@ -244,7 +244,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         id @ (StdId::TomlDecode | StdId::TomlEncode) => dispatch::toml::goi(id, args, span),
         id @ (StdId::ArgsParse | StdId::ArgsHelp) => dispatch::args::goi(id, args, span),
         id @ (StdId::LogDebug | StdId::LogInfo | StdId::LogWarn | StdId::LogError | StdId::LogWithFields) => dispatch::log::goi(host, id, args, span),
-        id @ (StdId::JsonGetPath
+        id @ (StdId::JsonPointer
+        | StdId::JsonMergePatch
+        | StdId::JsonGetPath
         | StdId::JsonAsStr
         | StdId::JsonAsInt
         | StdId::JsonAsFloat

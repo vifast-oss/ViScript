@@ -96,6 +96,8 @@ json.encode	(T) -> str
 json.encode_pretty	(T) -> str
 json.get_path	(Json, str) -> Json?
 json.is_null	(Json) -> bool
+json.merge_patch	(Json, Json) -> Json
+json.pointer	(Json, str) -> Json?
 list.binary_search	(list[T], T) -> int?
 list.chunk	(list[T], int) -> list[list[T]]
 list.chunks_exact	(list[T], int) -> list[list[T]]

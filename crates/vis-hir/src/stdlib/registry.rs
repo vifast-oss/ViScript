@@ -379,6 +379,9 @@ std_registry! {
     JsonAsList => "json.as_list": [Ty::Json] -> Ty::OptListJson,
     JsonAsMap => "json.as_map": [Ty::Json] -> Ty::OptMapStrJson,
     JsonIsNull => "json.is_null": [Ty::Json] -> Ty::Bool,
+    // ----- std.json pointer/merge_patch (Sóng 136, VD-534) -----
+    JsonPointer => "json.pointer": [Ty::Json, Ty::Str] -> Ty::OptJson,
+    JsonMergePatch => "json.merge_patch": [Ty::Json, Ty::Json] -> Ty::Json,
     // ----- std.toml (Sóng 133, VD-530) -----
     TomlDecode => "toml.decode": [Ty::Str] -> Ty::ResultJsonErr,
     TomlEncode => "toml.encode": [Ty::Json] -> Ty::ResultStrErr,
