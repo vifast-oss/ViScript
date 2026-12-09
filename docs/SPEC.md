@@ -11,7 +11,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `v0.2.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 316`, `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `v0.2.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 317`, `API-CODES = 57`, `visup`.
 
 ---
 
@@ -852,9 +852,9 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
   lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 316`)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 317`)
 
-Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**316 hàm**
+Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**317 hàm**
 trên **26 module**):
 
 | Module | Hàm |
@@ -863,7 +863,7 @@ trên **26 module**):
 | `std.path` | `ancestors basename components dirname ext is_abs is_absolute is_relative join join_all normalize relative stem strip_prefix with_extension with_file_name with_stem` |
 | `std.str` | `split rsplit splitn split_once rsplit_once split_inclusive split_terminator join upper lower title trim trim_start trim_end trim_matches trim_start_matches trim_end_matches replace replace_first replace_last replace_n parse_int parse_float repeat starts_with ends_with contains strip_prefix strip_suffix find rfind count matches lines split_whitespace pad_left pad_right center byte_len char_at char_count is_empty is_ascii is_ascii_digit is_ascii_alphabetic is_ascii_alphanumeric is_ascii_whitespace is_blank parse_bool to_fixed chars from_chars` (`parse_bool` chỉ đúng `true`/`false`; `to_fixed(f, n)` với `n` trong `0..=17`, `Err` dữ liệu ngoài miền, làm tròn nhị phân, `NaN`/`±inf` in `NaN`/`inf`/`-inf`; `chars` tách **scalar Unicode** (không grapheme), `from_chars` ghép và đòi đúng 1 scalar/phần tử, sai ⇒ `Err` nêu chỉ số) |
 | `std.list` | `sort sort_by take drop chunk chunks_exact windows concat flatten reverse unique zip min max sum product mean median sum_float min_float max_float is_empty index_of last_index_of contains binary_search frequency group_by partition sort_desc sort_by_desc reduce` ( `frequency` đếm theo `==` cấu trúc, giữ thứ tự xuất hiện đầu; `group_by(xs, f)` gọi `f` một lần/phần tử, khoá **phải `str`**, giữ thứ tự khoá xuất hiện đầu; `partition(xs, f)` với `f` trả `bool`, trả `[đúng, sai]` giữ thứ tự; `sort_desc`/`sort_by_desc` là bản **giảm dần ổn định** của `sort`/`sort_by`, cùng phép so và cùng trap phần tử không so được; `reduce(xs, init, f)` fold **trái**, gọi `f(acc, x)` một lần/phần tử, rỗng ⇒ `init`; `f` phải trả **cùng kiểu** với `init` — lambda chú thích lệch kiểu ⇒ `VS0412`, lambda chưa chú thích bị trap `VS0501` tại runtime) |
-| `std.map` | `keys values merge remove get_or is_empty contains_key invert filter` (`invert`: giá trị → khoá; giá trị trùng ⇒ **khoá cuối thắng**, giữ vị trí xuất hiện đầu; khoá/giá trị bất kỳ; `filter(m, f)`: giữ cặp khi `f(k, v)` trả `true`, giữ thứ tự; lambda phải đủ 2 tham số (sai ⇒ `VS0401`), tham số chú thích sai kiểu ⇒ `VS0412`, `f` trả không phải `bool` ⇒ trap `VS0501`) |
+| `std.map` | `keys values merge remove insert get_or is_empty contains_key invert filter` (`insert(m, k, v)`: upsert — khoá cũ giữ vị trí + cập nhật giá trị, khoá mới nối cuối; map gốc không đổi; `invert`: giá trị → khoá; giá trị trùng ⇒ **khoá cuối thắng**, giữ vị trí xuất hiện đầu; khoá/giá trị bất kỳ; `filter(m, f)`: giữ cặp khi `f(k, v)` trả `true`, giữ thứ tự; lambda phải đủ 2 tham số (sai ⇒ `VS0401`), tham số chú thích sai kiểu ⇒ `VS0412`, `f` trả không phải `bool` ⇒ trap `VS0501`) |
 | `std.json` | `encode decode encode_pretty get_path as_str as_int as_float as_bool as_list as_map is_null pointer merge_patch` (helper trên `Json`; `get_path` dot-path `a.b.0`, gốc rỗng, sai/thiếu ⇒ `None`; `as_int` chỉ `Num(Int)`, `as_float` nhận cả `Num(Int)`/`Num(Float)` hữu hạn; `as_list`/`as_map` trả `Option`; `pointer` RFC 6901 (`~0`/`~1`, `""` gốc, chỉ số chính tắc), `merge_patch` RFC 7386 (`Null` trong patch ⇒ xoá khoá)) |
 | `std.time` | `now_ms monotonic_ms format_utc parse_utc from_utc sleep_ms parse_duration format_duration` (thuần UTC, lịch Gregory dải `0000..=9999`, ISO-8601 + offset `±HH:MM`; `sleep_ms` **sync-only**, validate âm/trần 24 h, frame async ⇒ `Err` dữ liệu — không block scheduler; `parse_duration` nhận `1h30m`/`500ms` (d/h/m/s/ms, số nguyên không âm), `format_duration` dạng gọn tất định) |
 | `std.crypto` | `sha256 sha256_bytes sha512 sha512_bytes hmac_sha256 hmac_sha512 ct_eq hex_encode hex_decode` (SHA-256/SHA-512, RFC 2104 HMAC, so sánh thời gian hằng; hex thường) |
@@ -1131,7 +1131,7 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`316` hàm trên 26 module); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`317` hàm trên 26 module); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
 - `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.2.0`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
@@ -1178,7 +1178,7 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
   `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 316` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 317` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
   `std.env`, `std.io`, `std.bytes`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
   `vis doc` thư mục/`--public-only`, LSP + VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 

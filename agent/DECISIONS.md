@@ -7864,3 +7864,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   (NaN/1 vs 1.0/9 entry), `map_filter` +2 (đếm 3 lần gọi, arity `VS0401`/param `VS0412`).
 - **Docs**: `SPEC` 24→26 module + semantics reduce/filter; `CHEAT-SHEET`; `README` std.map.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, API-STD giữ 316/26.
+
+### VD-556 — Sóng 158 (`plan/std-map-insert`): `map.insert`, API-STD 317/26 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: đối xứng `map.remove`; upsert (thêm/cập nhật khoá) phải tự ghép `map.merge` hoặc
+  dựng map mới, mất vị trí khoá cũ. Thêm một hàm thuần, 0 dep.
+- **API (1 hàm, API-STD 316 → 317, module 26 giữ nguyên)**:
+  - `map.insert(m: map[K, V], k: K, v: V) -> map[K, V]` — upsert: khoá đã có ⇒ cập nhật **giá
+    trị tại chỗ**, giữ khoá gốc + **vị trí chèn đầu** (Q1/Q2); khoá mới ⇒ nối **cuối**; map
+    gốc **không đổi** (value semantics); map không chia sẻ ⇒ sửa tại chỗ qua `Rc::make_mut`.
+- **Vị trí code**: `registry.rs` (`MapInsert`); `stdlib.rs` route **cần sở hữu**
+  (`call_by_id` + `std_can_slice` + `goi_so_huu`); `dispatch/map.rs`; `helper::map_insert`
+  (`Rc::make_mut` + `VisMap::insert`); counts 317; `agent/API-STD.txt` regen 317/26.
+- **Test**: CLI parity interp ≡ VM `stdlib_it/map_insert.rs` (khoá cũ giữ vị trí, khoá mới nối
+  cuối, khoá `int`, COW `a`/`b` không đổi); static `VS0401` (thiếu đối số) / `VS0412` (sai
+  receiver); `stdid_tests` 317; `stdlib_ty` 317; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
