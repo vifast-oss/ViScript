@@ -852,10 +852,10 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
   lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 176`)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 208`)
 
-Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**176 hàm**
-trên **11 module**):
+Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**208 hàm**
+trên **13 module**):
 
 | Module | Hàm |
 |---|---|
@@ -870,6 +870,8 @@ trên **11 module**):
 | `std.net` | `listen connect read write accept close close_listen local_addr accept_timeout connect_timeout` |
 | `std.http` | `get head get_timeout head_timeout` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; giải nén `Content-Encoding: gzip` có trần chống zip-bomb `MAX_HTTP` trên cả sync H1, async H1 & H2 + HTTP/1.1 keep-alive pool theo phiên; `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô) |
 | `std.sqlite` | `open open_with close execute execute_batch query query_one explain tables table_exists index_exists columns indexes index_columns primary_keys schema_sql data_version schema_version user_version application_id journal_mode database_list last_insert_rowid changes begin commit rollback in_transaction` |
+| `std.math` | `abs abs_int min max clamp floor ceil round trunc sqrt pow exp ln log10 log2 sin cos tan asin acos atan2 hypot is_nan is_inf pi e` (thuần `f64`/`i64`, 0 host; `abs_int(i64::MIN)` trap, `clamp` không panic) |
+| `std.base64` | `encode encode_url decode decode_url encode_str decode_str` (bảng chuẩn có padding + URL-safe không padding; decode sai trả `Err`) |
 
 Method sugar (`s.f(args)` ≡ `str.f(s, args)` cho hàm nhận `str` đầu) có cho `str`, `list`, `map`;
 `std.*` chỉ nhận đối số **vị trí**, không nhận `--named`. Riêng `set[T]` (8 phương thức) và `stream[T]`
@@ -1115,7 +1117,7 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`176` hàm trên 11 module); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`208` hàm trên 13 module); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
 - `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.1.1`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
@@ -1162,8 +1164,8 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
   `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 176` (gồm `std.time` UTC và
-  `std.crypto`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 208` (gồm `std.time` UTC,
+  `std.crypto`, `std.math`, `std.base64`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
   `vis doc` thư mục/`--public-only`, LSP + VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 
 Các hạng mục chưa làm ở bảng §12 sẽ được đánh giá và bổ sung dần qua các mốc `0.x` kèm ghi chú rõ

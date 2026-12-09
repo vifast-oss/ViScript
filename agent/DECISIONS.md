@@ -7014,3 +7014,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: `ST-430a..d = DONE`; ghép `--ff-only` vào `main`, xoá `plan/perf-v7` theo
   `VD-288`. Bất biến: `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dep mới, `R8 ≤ 40`,
   mọi `src/` ≤ 1.000 dòng; tag/Release `v0.1.0`/`v0.1.1` giữ nguyên.
+
+### VD-514 — Sóng 117 (`plan/std-math`): `std.math` + `std.base64`, API-STD 208 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: sau Sóng 116, ưu tiên thư viện thực dụng. Iceman cross `std-sys` chỉ ra `std.env/io`
+  cần thêm trait Host + wiring interp/VM/CLI, còn `proc.run`/`read_stdin`/`sleep_ms` có rủi ro
+  block/cancel trong frame; vì vậy Sóng 117 chọn 2 thư viện **thuần, 0 host, 0 dep** trước:
+  `std.math` và `std.base64`.
+- **`ST-431a` — `std.math`**: 26 hàm `f64`/`i64`: `abs`, `abs_int`, `min`, `max`, `clamp`, `floor`,
+  `ceil`, `round`, `trunc`, `sqrt`, `pow`, `exp`, `ln`, `log10`, `log2`, `sin`, `cos`, `tan`,
+  `asin`, `acos`, `atan2`, `hypot`, `is_nan`, `is_inf`, `pi`, `e`. `abs_int(i64::MIN)` trap
+  `VS0501`; `clamp` không panic khi `lo > hi`; miền IEEE trả `NaN`/`inf` thay vì trap.
+- **`ST-431b` — `std.base64`**: `encode`/`encode_url` (`list[int] -> str`), `decode`/`decode_url`
+  (`str -> Result[list[int], Error]`), `encode_str`, `decode_str` (UTF-8); bảng chuẩn có padding,
+  URL-safe không padding; dữ liệu sai trả `Err`, không trap.
+- **API/registry**: 176 → **208 hàm** (`agent/API-STD.txt`, `stdid_tests`, `api_dong_bang` PASS);
+  thêm `Ty::ListInt`; `MODULES` 13 (`math`, `base64`); dispatch `dispatch/{math,base64}.rs`.
+- **Test**: unit 6 ca (math 3, base64 3) + CLI parity interp≡VM 4 ca; registry/API đồng bộ.
+- **Cổng**: `gate --fast` PASS; `clippy --workspace --all-targets -D warnings` PASS; `cargo test
+  --workspace` PASS; `vis-diff 100k lech=0`; `vis-targets --wasm` PASS; `psvn` gate PASS.
+- **Bất biến**: VBC1=2, Value 32B, 0 unsafe, 0 dep mới, src ≤1.000 dòng; tag/Release
+  `v0.1.0`/`v0.1.1` giữ nguyên. Sóng 118 dự kiến `std-sys-a` (env/io) sau khi thiết kế host trait.
