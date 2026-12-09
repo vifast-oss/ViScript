@@ -93,6 +93,60 @@ Kỹ thuật tạo bước nhảy S110 (`ST-419a`/`ST-419b`, VD-501):
 - So với Rust `-O`: khoảng cách còn 2.85x–45.41x (kỳ vọng cho VM ngôn ngữ script có budget/GC); `json_roundtrip` và `sha256_hash` không so được vì Rust `std` không có sẵn thư viện tương ứng.
 - `wall_ms` được công bố cùng `runtime_ms` để minh bạch chi phí tiến trình/khởi động.
 
+## Môi trường đo (Sóng 111, chính thức)
+
+| Trường | Giá trị |
+|---|---|
+| Ngày đo (UTC) | 2026-12-09T04:48:42Z |
+| Máy | Linux 7.0.0-44-generic x86_64 |
+| CPU | 12th Gen Intel(R) Core(TM) i5-1235U (12 lõi) |
+| Loadavg (trước / sau) | 1.80 / 1.67 (yên tĩnh, < 2.0) |
+| Git HEAD | `049a9d96` (Sóng 111, sau ST-420c) |
+| ViScript | `vis 0.1.0` (release, sha256 `a260723a03b5a54f32142d4044e7c03ec682ee41e442a9d1aca757971b649561`) |
+| Python | `Python 3.14.4` |
+| Rust | `rustc 1.93.1 (01f6ddf75 2026-02-11)` |
+| Số lần chạy | `runs=5`, `warmup=1` |
+
+## Kết quả Sóng 111 (median, vis-vm)
+
+Đơn vị: ms. So với Sóng 110, geomean `runtime_ms` giảm từ 5.717 → 5.300 ms (−7.3%); `set_ops` 1.289 → 1.092 ms, `str_transform` 6.965 → 4.523 ms, `fib_rec` 29.039 → 24.700 ms, `sort_records` 2.725 → 2.623 ms. `fib_iter` tiệm cận Python (0.99x).
+
+| Bài | vis-vm (rt/wall) | python (rt/wall) | rust (rt/wall) | compile rust | vis-vm/python | vis-vm/rust |
+|---|---:|---:|---:|---:|---:|---:|
+| fib_iter | 10.674 / 13.054 | 10.762 / 19.675 | 1.092 / 1.928 | 145.868 | 0.99x | 9.77x |
+| fib_rec | 24.700 / 27.248 | 20.303 / 29.126 | 1.216 / 2.040 | 132.255 | 1.22x | 20.31x |
+| json_roundtrip | 7.797 / 10.541 | 3.775 / 18.980 | skip (stdlib 2 chiều) | - | 2.07x | - |
+| map_lookup | 21.796 / 24.674 | 19.223 / 30.745 | 6.910 / 7.722 | 261.110 | 1.13x | 3.15x |
+| set_ops | 1.092 / 3.454 | 0.210 / 12.771 | 0.321 / 1.109 | 294.613 | 5.20x | 3.40x |
+| sha256_hash | 1.289 / 4.201 | 0.845 / 14.212 | skip (stdlib 2 chiều) | - | 1.53x | - |
+| sieve | 4.483 / 6.523 | 2.018 / 13.518 | 0.110 / 0.901 | 163.195 | 2.22x | 40.75x |
+| sort_records | 2.623 / 5.111 | 1.196 / 26.265 | 0.091 / 0.892 | 241.905 | 2.19x | 28.82x |
+| str_transform | 4.523 / 6.854 | 1.431 / 12.934 | 1.503 / 2.317 | 238.184 | 3.16x | 3.01x |
+| stream_pipeline | 5.214 / 7.373 | 1.742 / 12.615 | 0.230 / 1.150 | 172.726 | 2.99x | 22.67x |
+
+Kỹ thuật tạo bước nhảy Sóng 111 (`ST-420a`/`ST-420b`/`ST-420c`, VD-503):
+
+- **ST-420a**: tra chữ ký `std.*` O(1) qua `kiem_by_id` (bỏ quét 177 hàm mỗi lời gọi); dispatch `std.*` chỉ-đọc trên lát `&[Value]` (`call_std_slice`) với fast-path VM tại `Instr::CallBuiltin` (0 `pop_n`, 0 `Vec`); `char_count` ASCII O(1) + đếm byte không-continuation; `hex_lower` SHA-256 ghi stack `[u8; 64]`; JSON mã hoá **một lượt** (`json_strict` phát hiện NaN/Inf ngay khi ghi, `decode_strict_boc` gộp `zero_dau` + parse + bọc `Json`, `esc_into` 0 cấp phát trung gian).
+- **ST-420b**: `IdHash` + finalizer `mix64` cho `MapIndex`/`SetIndex` (phân bố bucket tốt hơn); `VisSet::contains` thoát sớm ở phần tử khớp đầu tiên; `intersect`/`diff` gom thẳng + `from_unique` dựng chỉ mục **một lần**; `union` `reserve`; `VisMap::get_str` tra khoá `str` không dựng `Value::Str`; `sap_xep_theo_khoa` so `int` trực tiếp.
+- **ST-420c**: `Frame` gom `captured`/`writeback`/`loop_ends` vào `Option<Box<FrameExtras>>`, khung thường còn 6 trường nóng (56 byte thay vì ~128); truy cập qua accessor `captured()`/`writeback()`/`loop_ends_mut()`.
+
+Parity: `VIS_DIFF_N=100000 ./bin/vis-diff` cho `lech=0` (95.471/100.000 chương trình chạy được, seed 3523158054); `fuzz_mutate` + `worker_leak_it` sạch; clippy `-D warnings` toàn workspace PASS.
+
+## Đối chiếu S108 → S109 → S110 → S111 (cùng máy `ps` i5-1235U)
+
+| Bài | S108 (rt) | S109 (rt) | S110 (rt) | S111 (rt) | S111/S108 | S111/S110 |
+|---|---:|---:|---:|---:|---:|---:|
+| fib_iter | 75.000 | 65.212 | 9.918 | 10.674 | 7.03x | 0.93x |
+| fib_rec | 245.000 | 209.428 | 29.039 | 24.700 | 9.92x | 1.18x |
+| json_roundtrip | 9.000 | 8.765 | 9.112 | 7.797 | 1.15x | 1.17x |
+| map_lookup | 65.000 | 58.624 | 22.401 | 21.796 | 2.98x | 1.03x |
+| set_ops | 26.000 | 2.592 | 1.289 | 1.092 | 23.81x | 1.18x |
+| sha256_hash | 2.000 | 2.303 | 1.196 | 1.289 | 1.55x | 0.93x |
+| sieve | 28.000 | 27.247 | 4.269 | 4.483 | 6.25x | 0.95x |
+| sort_records | 3.000 | 3.954 | 2.725 | 2.623 | 1.14x | 1.04x |
+| str_transform | 9.000 | 7.905 | 6.965 | 4.523 | 1.99x | 1.54x |
+| stream_pipeline | 24.000 | 22.744 | 5.081 | 5.214 | 4.60x | 0.97x |
+
 ## Tái lập trên máy của bạn
 
 Yêu cầu: Python 3, Rust toolchain (có `rustc`), và binary `vis`.
