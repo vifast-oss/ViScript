@@ -31,8 +31,8 @@ use std::fmt;
 use std::hash::BuildHasherDefault;
 use std::ops::Deref;
 
-use super::show_eq::bam_khoa_vo_huong;
-use super::{Fnv, Value};
+use super::show_eq::{bam_khoa_vo_huong, bam_str, IdHash};
+use super::Value;
 
 /// Ngưỡng dựng chỉ mục băm (số entry). Dưới ngưỡng, quét tuyến tính rẻ hơn cấp phát `HashMap`.
 ///
@@ -45,7 +45,7 @@ pub const NGUONG_CHI_MUC: usize = 8;
 /// khoá không vô hướng — ô đó không bao giờ được bucket trỏ tới).
 #[derive(Default)]
 pub struct MapIndex {
-    dau: HashMap<u64, usize, BuildHasherDefault<Fnv>>,
+    dau: HashMap<u64, usize, BuildHasherDefault<IdHash>>,
     sau: Vec<usize>,
 }
 
@@ -242,6 +242,30 @@ impl VisMap {
     /// Giá trị theo khoá (so [`Value::eq_value`]).
     pub fn get(&self, k: &Value) -> Option<&Value> {
         self.vi_tri(k).map(|i| &self.entries[i].1)
+    }
+
+    /// **ST-420b (VD-503)** — tra khoá `str` **không** dựng `Value::Str`: băm thẳng
+    /// `bam_str` rồi so `Value::Str` trong bucket; fallback quét tuyến tính khi chưa có chỉ
+    /// mục (map nhỏ). Chỉ khớp khoá `Str` — đúng `eq_value` (`Str` ≠ `Path`).
+    pub fn get_str(&self, k: &str) -> Option<&Value> {
+        if let Some(ix) = &self.index {
+            let h = bam_str(k);
+            let mut i = *ix.dau.get(&h)?;
+            let mut tim = None;
+            while i != usize::MAX {
+                if let Value::Str(s) = &self.entries[i].0 {
+                    if s == k {
+                        tim = Some(i);
+                    }
+                }
+                i = ix.sau[i];
+            }
+            return tim.map(|i| &self.entries[i].1);
+        }
+        self.entries.iter().find_map(|(k2, v)| match k2 {
+            Value::Str(s) if s == k => Some(v),
+            _ => None,
+        })
     }
 
     /// Có khoá `k` không.
@@ -571,5 +595,31 @@ mod tests {
         assert!(m
             .get(&Value::Str("k".into()))
             .is_some_and(|v| v.eq_value(&Value::Int(1))));
+    }
+
+    /// **ST-420b (VD-503)** — `get_str` phải bằng `get(&Value::Str)` trên mọi cỡ map (có/không
+    /// chỉ mục), **không** khớp khoá `Path`/`Int` khác kiểu.
+    #[test]
+    fn get_str_khop_get_value_str() {
+        for n in [0usize, 1, 7, 8, 9, 64] {
+            let mut m = VisMap::new();
+            for i in 0..n {
+                m.insert(s(&format!("k{i}")), Value::Int(i as i64));
+            }
+            for i in 0..n {
+                let k = format!("k{i}");
+                assert_eq!(
+                    m.get_str(&k).map(Value::show),
+                    m.get(&s(&k)).map(Value::show),
+                    "n={n} khoá {k}"
+                );
+            }
+            assert!(m.get_str("khong-co").is_none());
+        }
+        let mut m = VisMap::new();
+        m.insert(Value::Path("p".into()), Value::Int(1));
+        m.insert(Value::Int(2), Value::Int(2));
+        assert!(m.get_str("p").is_none(), "Path không phải Str");
+        assert!(m.get_str("2").is_none(), "Int không phải Str");
     }
 }

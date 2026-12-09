@@ -117,7 +117,13 @@ pub(crate) fn sap_xep_theo_khoa(
         cap.push((k, x));
     }
     cap.sort_by(|a, b| {
-        let o = a.0.cmp_value(&b.0).unwrap_or(std::cmp::Ordering::Equal);
+        // **ST-420b (VD-503)**: khoá `int` (nhánh nóng của `sort_records`/`map_lookup`) so trực
+        // tiếp, bỏ khớp `Value` + `cmp_value` tổng quát cho mỗi phép so; nhánh còn lại giữ
+        // nguyên ngữ nghĩa (`cmp_value`, không so được ⇒ Equal như cũ).
+        let o = match (&a.0, &b.0) {
+            (Value::Int(x), Value::Int(y)) => x.cmp(y),
+            _ => a.0.cmp_value(&b.0).unwrap_or(std::cmp::Ordering::Equal),
+        };
         if desc {
             o.reverse()
         } else {

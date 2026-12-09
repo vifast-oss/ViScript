@@ -164,6 +164,8 @@ fn set_method(
                 _ => return Err(trap(RT, "`union` cần `set`", span)),
             };
             let s = std::rc::Rc::make_mut(&mut rc);
+            // **ST-420b (VD-503)**: đặt trước chỗ cho phần tử mới, tránh 1–2 lần `Vec` phình.
+            s.reserve(other.len());
             for v in other.iter() {
                 s.insert(v.clone());
             }
@@ -177,13 +179,17 @@ fn set_method(
                 Value::Set(v) => v.as_ref(),
                 _ => return Err(trap(RT, "`intersect` cần `set`", span)),
             };
-            let mut out = vis_core::value::VisSet::with_capacity(rc.len().min(other.len()));
+            // **ST-420b (VD-503)**: phần tử của một set vốn đã duy nhất ⇒ gom thẳng rồi dựng chỉ
+            // mục băm **một lần** (`from_unique`), bỏ mọi phép tra/so trùng vô ích của `insert`.
+            let mut out: Vec<Value> = Vec::with_capacity(rc.len().min(other.len()));
             for v in rc.iter() {
                 if other.contains(v) {
-                    out.insert(v.clone());
+                    out.push(v.clone());
                 }
             }
-            Ok(Value::Set(std::rc::Rc::new(out)))
+            Ok(Value::Set(std::rc::Rc::new(
+                vis_core::value::VisSet::from_unique(out),
+            )))
         }
         "diff" => {
             if args.len() != 1 {
@@ -193,13 +199,15 @@ fn set_method(
                 Value::Set(v) => v.as_ref(),
                 _ => return Err(trap(RT, "`diff` cần `set`", span)),
             };
-            let mut out = vis_core::value::VisSet::with_capacity(rc.len());
+            let mut out: Vec<Value> = Vec::with_capacity(rc.len());
             for v in rc.iter() {
                 if !other.contains(v) {
-                    out.insert(v.clone());
+                    out.push(v.clone());
                 }
             }
-            Ok(Value::Set(std::rc::Rc::new(out)))
+            Ok(Value::Set(std::rc::Rc::new(
+                vis_core::value::VisSet::from_unique(out),
+            )))
         }
         _ => Err(trap(
             RT,

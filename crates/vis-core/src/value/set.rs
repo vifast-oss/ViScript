@@ -18,8 +18,8 @@ use std::fmt;
 use std::hash::BuildHasherDefault;
 use std::ops::Deref;
 
-use super::show_eq::bam_khoa_vo_huong;
-use super::{Fnv, Value};
+use super::show_eq::{bam_khoa_vo_huong, IdHash};
+use super::Value;
 
 /// Ngưỡng dựng chỉ mục băm (số phần tử). Dưới ngưỡng, quét tuyến tính rẻ hơn cấp phát `HashMap`.
 pub const NGUONG_CHI_MUC: usize = 8;
@@ -28,7 +28,7 @@ pub const NGUONG_CHI_MUC: usize = 8;
 /// `sau[i]` = phần tử kế tiếp trong cùng bucket (`usize::MAX` = hết chuỗi).
 #[derive(Default)]
 pub struct SetIndex {
-    dau: HashMap<u64, usize, BuildHasherDefault<Fnv>>,
+    dau: HashMap<u64, usize, BuildHasherDefault<IdHash>>,
     sau: Vec<usize>,
 }
 
@@ -57,8 +57,28 @@ impl SetIndex {
 
     /// Nối phần tử `i` vào đầu bucket của nó (phần tử không vô hướng ⇒ chỉ đẩy ô `usize::MAX`).
     fn them(&mut self, items: &[Value], i: usize) {
-        let truoc = bam_khoa_vo_huong(&items[i]).and_then(|h| self.dau.insert(h, i));
+        self.them_bam(bam_khoa_vo_huong(&items[i]), i);
+    }
+
+    /// Như [`Self::them`] nhưng nhận sẵn băm — `insert` đã tính một lần cho bước tra.
+    fn them_bam(&mut self, h: Option<u64>, i: usize) {
+        let truoc = h.and_then(|h| self.dau.insert(h, i));
         self.sau.push(truoc.unwrap_or(usize::MAX));
+    }
+
+    /// **ST-420b (VD-503)** — chỉ cần **có/không**: thoát ngay ở phần tử khớp đầu tiên thay vì
+    /// đi hết bucket để lấy vị trí cũ nhất như [`Self::tim`] (dùng cho `contains`).
+    fn co(&self, items: &[Value], h: u64, v: &Value) -> bool {
+        let Some(mut i) = self.dau.get(&h).copied() else {
+            return false;
+        };
+        while i != usize::MAX {
+            if items[i].eq_value(v) {
+                return true;
+            }
+            i = self.sau[i];
+        }
+        false
     }
 
     /// Vị trí phần tử khớp `h` + `v` (**cũ nhất** trong bucket — chuỗi mới→cũ, nên ghi đè lần
@@ -191,7 +211,25 @@ impl VisSet {
 
     /// Có phần tử `v` không.
     pub fn contains(&self, v: &Value) -> bool {
-        self.vi_tri(v).is_some()
+        if let Some(ix) = &self.index {
+            if let Some(h) = bam_khoa_vo_huong(v) {
+                return ix.co(&self.items, h, v);
+            }
+        }
+        self.items.iter().any(|x| x.eq_value(v))
+    }
+
+    /// **ST-420b (VD-503)** — dựng set từ các phần tử **đã duy nhất** (caller bảo đảm; dùng cho
+    /// `intersect`/`diff` vốn lọc từ một set), dựng chỉ mục băm **một lần** thay vì tra từng
+    /// phần tử như `insert`.
+    pub fn from_unique(items: Vec<Value>) -> Self {
+        let index = SetIndex::dung(&items);
+        VisSet { items, index }
+    }
+
+    /// **ST-420b (VD-503)** — đặt trước sức chứa cho `items` (dùng cho `union`).
+    pub fn reserve(&mut self, them: usize) {
+        self.items.reserve(them);
     }
 
     /// Chèn `v` nếu chưa có phần tử `eq_value`. Giữ thứ tự chèn, **không** ghi đè phần tử đã có.
@@ -202,13 +240,19 @@ impl VisSet {
         if self.index.is_none() && self.items.len() >= NGUONG_CHI_MUC {
             self.index = SetIndex::dung(&self.items);
         }
-        if self.vi_tri(&v).is_some() {
+        // **ST-420b (VD-503)**: băm **một lần** cho cả bước tra lẫn bước nối bucket.
+        let h = bam_khoa_vo_huong(&v);
+        let da_co = match (&self.index, h) {
+            (Some(ix), Some(h)) => ix.co(&self.items, h, &v),
+            _ => self.items.iter().any(|x| x.eq_value(&v)),
+        };
+        if da_co {
             return false;
         }
         self.items.push(v);
         let i = self.items.len() - 1;
         match self.index.as_mut() {
-            Some(ix) => ix.them(&self.items, i),
+            Some(ix) => ix.them_bam(h, i),
             None => self.index = SetIndex::dung(&self.items),
         }
         true
@@ -308,5 +352,52 @@ mod tests {
         s2.insert(Value::Int(100));
         assert!(s2.co_chi_muc());
         assert!(s2.contains(&Value::Int(7)));
+    }
+
+    /// **ST-420b (VD-503)** — `from_unique` cho đúng tập phần tử (giữ thứ tự), `contains` khớp
+    /// quét tuyến tính và chỉ mục dựng **một lần**; `reserve` không đổi ngữ nghĩa.
+    #[test]
+    fn from_unique_va_contains_nhanh() {
+        let items: Vec<Value> = (0..32).map(Value::Int).collect();
+        let s = VisSet::from_unique(items);
+        assert_eq!(s.len(), 32);
+        assert!(s.co_chi_muc(), "đủ ngưỡng phải dựng chỉ mục một lần");
+        for i in 0..32 {
+            assert!(s.contains(&Value::Int(i)));
+            assert!(!s.contains(&Value::Int(i + 1000)));
+        }
+        // Thứ tự chèn được giữ nguyên (không sắp xếp lại).
+        let dau: Vec<i64> = s
+            .as_slice()
+            .iter()
+            .take(3)
+            .map(|v| match v {
+                Value::Int(n) => *n,
+                _ => -1,
+            })
+            .collect();
+        assert_eq!(dau, vec![0, 1, 2]);
+
+        let mut s2 = VisSet::new();
+        s2.reserve(100);
+        for i in 0..16 {
+            s2.insert(Value::Int(i));
+        }
+        s2.reserve(50);
+        assert_eq!(s2.len(), 16);
+    }
+
+    /// Phần tử phức tạp (không băm) vẫn chỉ quét tuyến tính — `from_unique` không được dựng
+    /// chỉ mục rỗng làm sai `contains`.
+    #[test]
+    fn from_unique_khoa_phuc_tap_van_dung() {
+        let items = vec![
+            Value::list(vec![Value::Int(1)]),
+            Value::list(vec![Value::Int(2)]),
+        ];
+        let s = VisSet::from_unique(items);
+        assert!(!s.co_chi_muc());
+        assert!(s.contains(&Value::list(vec![Value::Int(2)])));
+        assert!(!s.contains(&Value::list(vec![Value::Int(3)])));
     }
 }

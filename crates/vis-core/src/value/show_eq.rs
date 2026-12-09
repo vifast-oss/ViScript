@@ -223,6 +223,43 @@ fn bam_raw(tag: u8, bs: &[u8]) -> u64 {
     h.finish()
 }
 
+/// **ST-420b (VD-503)** — finalizer splitmix64: FNV-1a trên khoá ngắn (số nhỏ, `"k1"`, `"k2"`, …)
+/// có **bit thấp phân bố kém**, đúng bit `hashbrown` dùng chọn bucket ⇒ bucket dài, so sánh
+/// tuyến tính trong bucket. Trộn một lần rồi mới đưa vào `HashMap` của chỉ mục.
+#[inline]
+pub(super) fn mix64(mut z: u64) -> u64 {
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    z ^ (z >> 31)
+}
+
+/// **ST-420b (VD-503)** — bộ băm cho `HashMap<u64, …>` của [`MapIndex`]/[`SetIndex`]:
+/// khoá **đã là băm** của `Value` nên chỉ cần finalizer, không băm lại chuỗi/byte lần hai.
+#[derive(Default)]
+pub(super) struct IdHash(u64);
+
+impl Hasher for IdHash {
+    fn write(&mut self, bytes: &[u8]) {
+        let mut h = Fnv::default();
+        h.write(bytes);
+        self.0 = mix64(h.finish());
+    }
+
+    fn write_u64(&mut self, n: u64) {
+        self.0 = mix64(n);
+    }
+
+    fn finish(&self) -> u64 {
+        self.0
+    }
+}
+
+/// **ST-420b (VD-503)** — băm **thẳng** một `str` theo cùng tag/đường của
+/// [`bam_khoa_vo_huong`] (`Value::Str`), để tra map bằng `&str` không phải dựng `Value::Str`.
+pub(super) fn bam_str(s: &str) -> u64 {
+    bam_raw(4, s.as_bytes())
+}
+
 /// Băm khoá vô hướng **nhất quán với `eq_value`**: `Size`/`Duration`, `Str`/`Path`,
 /// `Bool`/`Char`/`Bytes` mỗi loại tag riêng; trùng băm (collision/khác kiểu) do bucket quyết.
 ///
@@ -246,7 +283,7 @@ pub(super) fn bam_khoa_vo_huong(v: &Value) -> Option<u64> {
 /// Chỉ mục băm một vế map đã gộp (`dau` mở, `sau` liên kết; không `Vec` cho từng bucket).
 #[derive(Default)]
 struct ChiMucKhoa {
-    dau: HashMap<u64, usize, BuildHasherDefault<Fnv>>,
+    dau: HashMap<u64, usize, BuildHasherDefault<IdHash>>,
     sau: Vec<usize>,
 }
 
