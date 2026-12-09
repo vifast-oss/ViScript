@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-520` — Sóng 123 `plan/std-csv` đã xong: `std.csv` 2 hàm, API-STD 243; 8/8 cổng `ps`+`psvn`; Sóng 124 `std-regex` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R57-viscript.md`](reports/R57-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..520`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-09 (`VD-521` — Sóng 124 `plan/std-regex` đã xong: `std.regex` 7 hàm + ADR `regex-lite`, API-STD 250; 8/8 cổng `ps`+`psvn`; Sóng 125 `std-url2` là bước tiếp theo).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R58-viscript.md`](reports/R58-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..521`) trước.
 
 ## 1. Mốc hiện hành
 
@@ -17,7 +17,8 @@
 - **Sóng 121 (`VD-518`, `plan/std-time-io`) — DONE**: `time.sleep_ms` sync-only + `io.read_stdin`; API-STD 235→237; parity cùng stdin; 8/8 cổng.
 - **Sóng 122 (`VD-519`, `plan/std-url`) — DONE**: `std.url` 4 hàm; API-STD 237→241; parity từng byte; 8/8 cổng.
 - **Sóng 123 (`VD-520`, `plan/std-csv`) — DONE**: `std.csv` 2 hàm RFC 4180; API-STD 241→243; parity từng byte; 8/8 cổng.
-- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` được duyệt ở Sóng 120), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
+- **Sóng 124 (`VD-521`, `plan/std-regex`) — DONE**: `std.regex` 7 hàm + ADR `regex-lite`; API-STD 243→250; parity từng byte; 8/8 cổng.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
 
