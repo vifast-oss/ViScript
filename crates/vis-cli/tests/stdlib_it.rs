@@ -38,6 +38,8 @@ mod csv_delim;
 mod duration;
 #[path = "stdlib_it/env_io.rs"]
 mod env_io;
+#[path = "stdlib_it/env_utils.rs"]
+mod env_utils;
 #[path = "stdlib_it/json_helpers.rs"]
 mod json_helpers;
 #[path = "stdlib_it/json_patch.rs"]

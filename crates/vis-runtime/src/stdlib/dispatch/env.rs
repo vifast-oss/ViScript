@@ -49,6 +49,37 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let r = h.temp_dir();
             hop_nhat_fs(r.map(Value::Str), span)
         }
+        StdId::EnvGetOr => {
+            let ten = chuoi(name, &args[0], 0, span)?;
+            let mac = chuoi(name, &args[1], 1, span)?;
+            let h = host.env().ok_or_else(|| khong_host(name, span))?;
+            Ok(Value::Str(h.get(ten).unwrap_or_else(|| mac.to_string())))
+        }
+        StdId::EnvRequire => {
+            let ten = chuoi(name, &args[0], 0, span)?;
+            let h = host.env().ok_or_else(|| khong_host(name, span))?;
+            match h.get(ten) {
+                Some(v) => Ok(Value::ok(Value::Str(v))),
+                None => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: thiếu biến môi trường `{ten}`"),
+                    None,
+                ))),
+            }
+        }
+        StdId::EnvParse => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            match vis_core::env::parse_dotenv(s) {
+                Ok(cap) => Ok(Value::ok(Value::map(
+                    cap.into_iter()
+                        .map(|(k, v)| (Value::Str(k), Value::Str(v)))
+                        .collect(),
+                ))),
+                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: {e}"),
+                    None,
+                ))),
+            }
+        }
         _ => unreachable!("dispatch::env::goi chỉ nhận StdId::Env*"),
     }
 }

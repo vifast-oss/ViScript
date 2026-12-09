@@ -325,6 +325,10 @@ std_registry! {
     EnvArch => "env.arch": [] -> Ty::Str,
     EnvHomeDir => "env.home_dir": [] -> Ty::OptStr,
     EnvTempDir => "env.temp_dir": [] -> Ty::ResultStrErr,
+    // ----- std.env tiện ích (Sóng 140, VD-538) -----
+    EnvGetOr => "env.get_or": [Ty::Str, Ty::Str] -> Ty::Str,
+    EnvRequire => "env.require": [Ty::Str] -> Ty::ResultStrErr,
+    EnvParse => "env.parse": [Ty::Str] -> Ty::ResultMapStrErr,
     // ----- std.io (Sóng 118, VD-515) -----
     IoEprint => "io.eprint": [Ty::Str] -> Ty::ResultUnitStr,
     IoEprintln => "io.eprintln": [Ty::Str] -> Ty::ResultUnitStr,

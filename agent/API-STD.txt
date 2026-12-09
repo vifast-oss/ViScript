@@ -43,9 +43,12 @@ csv.parse	(str) -> Result[list[list[str]], Error]
 csv.parse_with	(str, str) -> Result[list[list[str]], Error]
 env.arch	() -> str
 env.get	(str) -> str?
+env.get_or	(str, str) -> str
 env.has	(str) -> bool
 env.home_dir	() -> str?
 env.os	() -> str
+env.parse	(str) -> Result[map[str, str], Error]
+env.require	(str) -> Result[str, Error]
 env.temp_dir	() -> Result[str, Error]
 env.vars	() -> map[str, str]
 fs.append	(str, str) -> Result[(), Error]
