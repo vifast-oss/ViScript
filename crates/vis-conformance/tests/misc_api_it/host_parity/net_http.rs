@@ -380,6 +380,33 @@ fn main():
     match http.get("__CLOSED__"):
         Ok(_): print("closed: KHONG DUOC PHEP")
         Err(e): print("closed={e.message}")
+    match http.get_resp("__OK__"):
+        Ok(r): print("get_resp={r["status"]} {r["body"]}")
+        Err(e): print("get_resp loi {e.message}")
+    match http.get_resp_timeout("__OK__", 2000):
+        Ok(r): print("get_resp_timeout={r["status"]}")
+        Err(e): print("get_resp_timeout loi {e.message}")
+    match http.request("POST", "__OK__", "x", {}):
+        Ok(r): print("request={r["status"]} {r["body"]}")
+        Err(e): print("request loi {e.message}")
+    match http.request_timeout("PUT", "__OK__", "x", {}, 2000):
+        Ok(r): print("request_timeout={r["status"]}")
+        Err(e): print("request_timeout loi {e.message}")
+    match http.post("__OK__", "x"):
+        Ok(r): print("post={r["status"]}")
+        Err(e): print("post loi {e.message}")
+    match http.post_json("__OK__", "x"):
+        Ok(r): print("post_json={r["status"]}")
+        Err(e): print("post_json loi {e.message}")
+    match http.put("__OK__", "x"):
+        Ok(r): print("put={r["status"]}")
+        Err(e): print("put loi {e.message}")
+    match http.patch("__OK__", "x"):
+        Ok(r): print("patch={r["status"]}")
+        Err(e): print("patch loi {e.message}")
+    match http.delete("__OK__"):
+        Ok(r): print("delete={r["status"]}")
+        Err(e): print("delete loi {e.message}")
 "#;
 
 /// **#202** — thay số mili-giây **đo thật** trong thông điệp hết giờ (`… sau 78 ms`) bằng `<N>`.
@@ -433,7 +460,7 @@ fn chuan_hoa_ms_chi_thay_so_do_thuc() {
 /// engine lệch 1 ms là flake; [`chuan_hoa_ms`] thay đúng token số, giữ nguyên phần còn lại.
 #[test]
 fn http_bon_ham_parity() {
-    let (addr, stop, h) = http_server(12);
+    let (addr, stop, h) = http_server(40);
     // Cổng **đóng** thật: bind rồi thả ⇒ `connect` bị từ chối (không dùng cổng cố định).
     let l = TcpListener::bind("127.0.0.1:0").expect("bind cổng đóng");
     let dong_addr = l.local_addr().expect("addr cổng đóng").to_string();
@@ -449,7 +476,7 @@ fn http_bon_ham_parity() {
         .replace("__CLOSED__", &format!("http://{dong_addr}/"));
     let (out, err) = hai_duong_chuan_hoa(&d, "http", &src, || {}, chuan_hoa_ms);
     let dong: Vec<&str> = out.lines().collect();
-    assert_eq!(dong.len(), 7, "http: {out}\nstderr: {err}");
+    assert_eq!(dong.len(), 16, "http: {out}\nstderr: {err}");
     assert_eq!(
         &dong[..4],
         &[
@@ -479,24 +506,47 @@ fn http_bon_ham_parity() {
         "cổng đóng phải là Err: {}",
         dong[6]
     );
+    let ky_vong = [
+        "get_resp=200",
+        "get_resp_timeout=200",
+        "request=200",
+        "request_timeout=200",
+        "post=200",
+        "post_json=200",
+        "put=200",
+        "patch=200",
+        "delete=200",
+    ];
+    for (i, tien_to) in ky_vong.iter().enumerate() {
+        assert!(
+            dong[7 + i].starts_with(tien_to),
+            "dòng {} phải bắt đầu `{tien_to}`: {}",
+            7 + i,
+            dong[7 + i]
+        );
+    }
     stop.store(true, Ordering::Relaxed);
     let thay = h.join().expect("join server HTTP");
+    let mot = [
+        "GET /ok HTTP/1.1",
+        "HEAD /head HTTP/1.1",
+        "GET /nhanh HTTP/1.1",
+        "HEAD /head-nhanh HTTP/1.1",
+        "GET /cham HTTP/1.1",
+        "HEAD /cham-head HTTP/1.1",
+        "GET /ok HTTP/1.1",
+        "GET /ok HTTP/1.1",
+        "POST /ok HTTP/1.1",
+        "PUT /ok HTTP/1.1",
+        "POST /ok HTTP/1.1",
+        "POST /ok HTTP/1.1",
+        "PUT /ok HTTP/1.1",
+        "PATCH /ok HTTP/1.1",
+        "DELETE /ok HTTP/1.1",
+    ];
+    let mong: Vec<&str> = mot.iter().chain(mot.iter()).copied().collect();
     assert_eq!(
-        thay,
-        [
-            "GET /ok HTTP/1.1",
-            "HEAD /head HTTP/1.1",
-            "GET /nhanh HTTP/1.1",
-            "HEAD /head-nhanh HTTP/1.1",
-            "GET /cham HTTP/1.1",
-            "HEAD /cham-head HTTP/1.1",
-            "GET /ok HTTP/1.1",
-            "HEAD /head HTTP/1.1",
-            "GET /nhanh HTTP/1.1",
-            "HEAD /head-nhanh HTTP/1.1",
-            "GET /cham HTTP/1.1",
-            "HEAD /cham-head HTTP/1.1",
-        ],
+        thay, mong,
         "server HTTP phải thấy đúng method/đường dẫn của cả hai engine"
     );
     let _ = std::fs::remove_dir_all(&d);
