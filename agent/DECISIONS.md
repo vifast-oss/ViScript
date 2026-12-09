@@ -7746,3 +7746,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `stdlib_ty` 311; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-549 — Sóng 151 (`plan/std-str-chars`): `str.chars` + `str.from_chars`, API-STD 313/26 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: xử lý Unicode cần tách chuỗi thành **scalar** để map/filter rồi ghép lại; chỉ có
+  `char_at`/`char_count` nên phải viết vòng lặp thủ công. Hai hàm đối xứng, thuần, 0 dep.
+- **API (2 hàm, API-STD 311 → 313, module 26 giữ nguyên)**:
+  - `str.chars(s: str) -> list[str]` — mỗi phần tử đúng **một scalar Unicode** theo thứ tự
+    (`"đ😀x"` ⇒ `["đ", "😀", "x"]`); rỗng ⇒ `[]`; **không** tách grapheme (dấu kết hợp là phần
+    tử riêng — cùng đơn vị `char_count`/`char_at`).
+  - `str.from_chars(xs: list[str]) -> Result[str, Error]` — ghép các phần tử; mỗi phần tử phải
+    đúng **một scalar**, rỗng/nhiều scalar ⇒ `Err` dữ liệu nêu **chỉ số**; danh sách rỗng ⇒
+    `Ok("")`.
+- **Vị trí code**: `crates/vis-runtime/src/stdlib/str/chars.rs` (2 module + 4 unit test);
+  dispatch/registry/router/counts; `agent/API-STD.txt` regen 313/26.
+- **Test**: unit tách/ghép (emoji, dấu kết hợp, phần tử sai) + CLI parity interp ≡ VM
+  `stdlib_it/str_chars.rs`; `stdid_tests` 313; `stdlib_ty` 313; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
