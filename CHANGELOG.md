@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## v0.1.1 — đang phát triển (Sóng 113)
+## v0.1.1 — 2026-12-09
 
 - **CLI/DX**: `vis run`/`vis test` mặc định chạy **máy ảo bytecode** (+cache), nhanh hơn engine thông dịch **4–19×**; `--interp` giữ engine tham chiếu/debug, `--vm` vẫn được nhận để tương thích script cũ; `vis repl` giữ interp.
 - `vis run -e '<mã>'` chạy một đoạn mã ngay; `vis <tệp.vis|.vish> [-- args…]` tự định tuyến như `vis run`; dòng shebang `#!…` ở dòng 1 được bỏ qua.

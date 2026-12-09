@@ -961,7 +961,7 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 - `vis cache --path` in thư mục cache (`$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`).
 - `vis cache --clear` xoá tệp cache; in số tệp đã xoá ra stderr.
 - Cache khoá theo **hash closure**: nội dung tệp chính + phụ thuộc + phiên bản compiler
-  (`PHIEN_BAN` = `0.1.0+v010-2026-12-08`) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
+  (`PHIEN_BAN` = `0.1.1+v011-2026-12-09`) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
   `load_verified` **và** đối chiếu `source_hash` của VBC1 với nguồn hiện hành để chặn tráo artifact
   `.vbc` — bytecode hỏng/lệch tự biên dịch lại, không bao giờ chạy chưa xác minh.
 

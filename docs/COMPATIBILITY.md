@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hợp đồng ổn định & tương thích — ViScript `v0.1.0` (SemVer `0.x`)
+# Hợp đồng ổn định & tương thích — ViScript `v0.1.1` (SemVer `0.x`)
 
-> **Trạng thái**: bản phát hành công khai đầu tiên `v0.1.0` (2026-12-08, `VD-493`).
+> **Trạng thái**: bản phát hành hiện hành `v0.1.1` (2026-12-09, `VD-507`); bản công khai đầu tiên `v0.1.0` (2026-12-08, `VD-493`) giữ nguyên.
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
-> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.1.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
+> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.1.1`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
-## 1. Bất biến phát hành `v0.1.0`
+## 1. Bất biến phát hành `v0.1.1`
 
 | Hạng mục | Giá trị |
 |---|---|

@@ -7,7 +7,7 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay — cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản hiện hành: **[`v0.1.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.1.0)** · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản hiện hành: **[`v0.1.1`](https://github.com/vifast-oss/ViScript/releases/tag/v0.1.1)** · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
 ---
 
@@ -18,9 +18,9 @@ Cách nhanh nhất là cài bộ quản lý phiên bản **`visup`** — tự t�
 ### Linux (`x86_64`)
 
 ```sh
-curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.sh | sh -s -- --version 0.1.0
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.1.1/install.sh | sh -s -- --version 0.1.1
 export PATH="$HOME/.visup/bin:$PATH"
-visup update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.0
+visup update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.1
 visup default stable
 ```
 
@@ -29,9 +29,9 @@ visup default stable
 ### Windows (PowerShell `x86_64`)
 
 ```powershell
-irm https://github.com/vifast-oss/ViScript/releases/download/v0.1.0/install.ps1 -OutFile install.ps1
-.\install.ps1 -Version 0.1.0
-visup.exe update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.0
+irm https://github.com/vifast-oss/ViScript/releases/download/v0.1.1/install.ps1 -OutFile install.ps1
+.\install.ps1 -Version 0.1.1
+visup.exe update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.1.1
 visup.exe default stable
 ```
 
@@ -40,19 +40,19 @@ visup.exe default stable
 ### Kiểm tra sau khi cài
 
 ```sh
-vis --version     # vis 0.1.0
-visup --version   # visup 0.1.0
+vis --version     # vis 0.1.1
+visup --version   # visup 0.1.1
 ```
 
 ### Tiện ích VS Code (tuỳ chọn)
 
-Tải tệp `viscript-0.1.0.vsix` từ [GitHub Release `v0.1.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.1.0) rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
+Tải tệp `viscript-0.1.1.vsix` từ [GitHub Release `v0.1.1`](https://github.com/vifast-oss/ViScript/releases/tag/v0.1.1) rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
 
 ```sh
-code --install-extension viscript-0.1.0.vsix
+code --install-extension viscript-0.1.1.vsix
 ```
 
-> **Cài ngoại tuyến, tải binary trực tiếp hoặc dùng trên macOS:** xem tệp phát hành tại [GitHub Release `v0.1.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.1.0), hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn).
+> **Cài ngoại tuyến, tải binary trực tiếp hoặc dùng trên macOS:** xem tệp phát hành tại [GitHub Release `v0.1.1`](https://github.com/vifast-oss/ViScript/releases/tag/v0.1.1), hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn).
 
 ---
 
@@ -424,7 +424,7 @@ ok 2 - cong_so_am
 
 ## 5. Nền tảng hỗ trợ & Thư viện chuẩn
 
-| Nền tảng | Mức hỗ trợ (`v0.1.0`) |
+| Nền tảng | Mức hỗ trợ (`v0.1.1`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** — có gói `.tar.gz`, `visup`, Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1** — có gói `.zip`, `visup.exe` (kiểm quyền theo đường dẫn `FsGuard`, không Landlock) |
@@ -441,7 +441,7 @@ ok 2 - cong_so_am
 - [`vi-du/`](vi-du/) — các ví dụ chạy được: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`.
 - [`docs/VISUP.md`](docs/VISUP.md) — hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 10 bài micro-benchmark, kèm cách tái lập.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.1.0` (SemVer `0.x`).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.1.1` (SemVer `0.x`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) — cài đặt và cấu hình extension VS Code.
 
