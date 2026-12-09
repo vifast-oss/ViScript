@@ -140,6 +140,11 @@ pub struct Vm<'a> {
     pub(crate) enum_tags: Vec<std::cell::OnceCell<EnumTag>>,
     /// **ST-379b** — bảng builtin đã resolve theo **chỉ số hằng**, dựng **một lần** ở [`Self::new`].
     pub(crate) resolved_builtins: Vec<ResolvedBuiltin<'a>>,
+    /// **ST-418b (VD-499)**: hằng đã giải mã sẵn; chỉ báo lỗi khi `lit()` thực sự được gọi.
+    /// `None` = kind/index không hợp lệ (hong), `Some(Err(e))` = lỗi parse literal (trap TYPE).
+    pub(crate) decoded_consts: Vec<Option<Result<Value, String>>>,
+    /// **ST-418b (VD-499)**: mirror closure (ô cục bộ -> ô bắt) theo func index, dựng 1 lần.
+    pub(crate) closure_mirrors: Vec<Vec<(u16, usize)>>,
     // ST-276/VD-256 — ngân sách ngữ nghĩa; `None` ⇒ KHÔNG charge (khi `--unlimited-budget`
     // hoặc đường API thấp không kèm bảng phí).
     pub(crate) budget_fee: Option<FeeTable>,
@@ -224,6 +229,43 @@ impl<'a> Vm<'a> {
                             None => ResolvedBuiltin::Other(ten),
                         },
                     }
+                })
+                .collect(),
+            // **ST-418b (VD-499)**: giải mã hằng sẵn; chỉ trap khi `lit()` thực sự được gọi.
+            decoded_consts: m
+                .consts
+                .iter()
+                .map(|c| {
+                    let Some(kind) = lit_kind(c.kind) else {
+                        return None;
+                    };
+                    let lit = vis_hir::hir::Lit {
+                        kind,
+                        text: c.text.clone(),
+                    };
+                    Some(vis_runtime::lit::lit_value(&lit))
+                })
+                .collect(),
+            // **ST-418b (VD-499)**: mirror closure theo func index, dựng 1 lần.
+            closure_mirrors: m
+                .funcs
+                .iter()
+                .map(|f| {
+                    let mut goc_ghi: HashMap<u16, usize> = HashMap::new();
+                    let mut k = 0usize;
+                    while k + 1 < f.code.len() {
+                        if let (Instr::LoadCaptured(i), Instr::Assign(slot)) =
+                            (f.code[k], f.code[k + 1])
+                        {
+                            goc_ghi.insert(slot, i as usize);
+                            k += 2;
+                        } else {
+                            break;
+                        }
+                    }
+                    let mut v: Vec<(u16, usize)> = goc_ghi.into_iter().collect();
+                    v.sort_unstable_by_key(|x| x.0);
+                    v
                 })
                 .collect(),
             budget_fee: None,
@@ -502,18 +544,18 @@ impl<'a> Vm<'a> {
     }
 
     fn lit(&self, i: u32, span: Span) -> R<Value> {
-        let c = self
-            .m
-            .consts
-            .get(i as usize)
-            .ok_or_else(|| self.hong(VmError::BadIdx(i), span))?;
-        let kind = lit_kind(c.kind).ok_or_else(|| self.hong(VmError::BadIdx(i), span))?;
-        let lit = vis_hir::hir::Lit {
-            kind,
-            text: c.text.clone(),
+        let Some(entry) = self.decoded_consts.get(i as usize) else {
+            return Err(self.hong(VmError::BadIdx(i), span));
         };
-        vis_runtime::lit::lit_value(&lit)
-            .map_err(|e| Abort::Trap(Trap::new(&vis_diag::TYPE_CODES[0], e, span)))
+        match entry {
+            Some(Ok(v)) => Ok(v.clone()),
+            Some(Err(e)) => Err(Abort::Trap(Trap::new(
+                &vis_diag::TYPE_CODES[0],
+                e.clone(),
+                span,
+            ))),
+            None => Err(self.hong(VmError::BadIdx(i), span)),
+        }
     }
 
     fn ten(&self, i: u32, span: Span) -> R<String> {
@@ -559,39 +601,42 @@ impl Vm<'_> {
             .get(f.idx as usize)
             .ok_or_else(|| self.hong(VmError::BadIdx(f.idx), span))?;
         let nlocals = fc.nlocals.max(1) as usize;
-        // **ST-238 (VD-242, ca 8)**: nhận diện prologue `LoadCaptured(i); Assign(slot)` — các ô
-        // cục bộ này là **mirror** của ô chia sẻ; khi khung kết thúc phải ghi ngược vào ô đó.
-        let mut mirror: Vec<(u16, usize)> = Vec::new();
-        let mut k = 0;
-        while k + 1 < fc.code.len() {
-            if let (Instr::LoadCaptured(i), Instr::Assign(slot)) = (fc.code[k], fc.code[k + 1]) {
-                mirror.push((slot, i as usize));
-                k += 2;
-            } else {
-                break;
-            }
-        }
+        // **ST-418b (VD-499)**: dùng mirror dựng sẵn theo func index (1 lần ở Vm::new).
+        let mirror = self
+            .closure_mirrors
+            .get(f.idx as usize)
+            .cloned()
+            .unwrap_or_default();
         let mut locals = vec![Value::Unit; nlocals];
         for (i, a) in args.into_iter().enumerate() {
             if i < locals.len() {
                 locals[i] = a;
             }
         }
-        // **ST-238 (VD-242, ca 8)**: ô chia sẻ theo địa chỉ closure — giá trị khởi tạo lấy từ
-        // `MakeClosure` (hoặc từ `f.captured` nếu closure dựng sẵn không qua `MakeClosure`).
-        let ptr = Rc::as_ptr(f) as usize;
-        let cells = match self.closure_cells.get(&ptr) {
-            Some(c) => c.clone(),
-            None => {
-                let c = Rc::new(RefCell::new(f.captured.clone()));
-                self.closure_cells.insert(ptr, c.clone());
-                c
-            }
+        // **ST-418b**: closure không bắt biến và không có mirror => bỏ ô chia sẻ/writeback.
+        let (captured, writeback) = if f.captured.is_empty() && mirror.is_empty() {
+            (Vec::new(), None)
+        } else {
+            let ptr = Rc::as_ptr(f) as usize;
+            let cells = match self.closure_cells.get(&ptr) {
+                Some(c) => c.clone(),
+                None => {
+                    let c = Rc::new(RefCell::new(f.captured.clone()));
+                    self.closure_cells.insert(ptr, c.clone());
+                    c
+                }
+            };
+            let captured = cells.borrow().clone();
+            let wb = if mirror.is_empty() {
+                None
+            } else {
+                Some((cells, mirror))
+            };
+            (captured, wb)
         };
-        let captured = cells.borrow().clone();
         let mut th = Th::new(m, f.idx, locals, captured);
         if let Some(fr) = th.frames.first_mut() {
-            fr.writeback = Some((cells, mirror));
+            fr.writeback = writeback;
         }
         self.depth += 1;
         let v = th.exec(self);

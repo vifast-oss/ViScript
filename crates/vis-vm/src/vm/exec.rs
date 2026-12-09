@@ -165,11 +165,34 @@ impl<'m> Th<'m> {
                 Instr::Bin(op) => {
                     let r = self.pop(vm, span)?;
                     let l = self.pop(vm, span)?;
-                    // **VS3-1d**: `Pipe` (`l |> f`) gọi **giá trị** `f` với `l`, khớp interp
-                    // (`eval` nhánh `BinOp::Pipe`). Trước đây rơi vào `builtin::bin` ⇒
-                    // `VS0501 "phải xử lý ở tầng biểu thức"`; codegen không đổi opcode.
+                    // **VS3-1d**: `Pipe` (`l |> f`) gọi **giá trị** `f` với `l`, khớp interp.
                     let v = if op == vis_hir::BinOp::Pipe {
                         vm.call(&r, vec![l], span)?
+                    } else if let (Value::Int(a), Value::Int(b)) = (&l, &r) {
+                        // **ST-418c (VD-499)**: đường nóng int/int (giữ 100% ngữ nghĩa qua fallback).
+                        match op {
+                            vis_hir::BinOp::Add => a
+                                .checked_add(*b)
+                                .map(Value::Int)
+                                .map_or_else(|| builtin::bin(op, l, r, span), Ok)?,
+                            vis_hir::BinOp::Sub => a
+                                .checked_sub(*b)
+                                .map(Value::Int)
+                                .map_or_else(|| builtin::bin(op, l, r, span), Ok)?,
+                            vis_hir::BinOp::Mul => a
+                                .checked_mul(*b)
+                                .map(Value::Int)
+                                .map_or_else(|| builtin::bin(op, l, r, span), Ok)?,
+                            vis_hir::BinOp::Lt => Value::Bool(a < b),
+                            vis_hir::BinOp::Le => Value::Bool(a <= b),
+                            vis_hir::BinOp::Gt => Value::Bool(a > b),
+                            vis_hir::BinOp::Ge => Value::Bool(a >= b),
+                            vis_hir::BinOp::Eq => Value::Bool(a == b),
+                            vis_hir::BinOp::Ne => Value::Bool(a != b),
+                            vis_hir::BinOp::Rem if *a >= 0 && *b > 0 => Value::Int(a % b),
+                            vis_hir::BinOp::FloorDiv if *a >= 0 && *b > 0 => Value::Int(a / b),
+                            _ => builtin::bin(op, l, r, span)?,
+                        }
                     } else {
                         builtin::bin(op, l, r, span)?
                     };
@@ -361,7 +384,11 @@ impl<'m> Th<'m> {
                 }
                 Instr::JumpIfFalse(d) => {
                     let v = self.pop(vm, span)?;
-                    let ok = v.truthy(span)?;
+                    // **ST-418c (VD-499)**: fast-path Bool.
+                    let ok = match v {
+                        Value::Bool(b) => b,
+                        _ => v.truthy(span)?,
+                    };
                     if !ok {
                         let pc = {
                             let fr = self.frames.last().expect("khung");
@@ -509,9 +536,9 @@ impl<'m> Th<'m> {
                     self.st.push(Value::Vm(func));
                 }
                 Instr::Field(i) => {
-                    let ten = vm.ten(i, span)?;
+                    let ten = vm.ten_str(i, span)?;
                     let v = self.pop(vm, span)?;
-                    let v = field(&v, &ten, span)?;
+                    let v = field(&v, ten, span)?;
                     self.st.push(v);
                 }
                 Instr::Index => {
@@ -639,16 +666,15 @@ impl<'m> Th<'m> {
                     self.st.push(Value::Bool(value::eq(&v, &want)));
                 }
                 Instr::TestCtor(i, n) => {
-                    let ten = vm.ten(i, span)?;
+                    let ten = vm.ten_str(i, span)?;
                     let v = self.pop(vm, span)?;
-                    let var_muon = ten.rsplit('.').next().unwrap_or(&ten).to_string();
+                    let var_muon = ten.rsplit('.').next().unwrap_or(ten);
                     // **VD-212 (A0)**: `Some`/`None`/`Ok`/`Err` là biến thể dựng sẵn của enum
                     // `Option`/`Result` — so khớp biến thể **phân biệt hoa thường** (interp cũng vậy;
                     // pattern viết sai hoa thường là lỗi lúc biên dịch, không bao giờ chạm VM).
                     let ok = match &v {
                         Value::Enum(__en) => {
-                            let (_, var, args) = (&__en.enum_name, &__en.variant, &__en.args);
-                            *var == var_muon && args.len() == n as usize
+                            __en.variant.as_ref() == var_muon && __en.args.len() == n as usize
                         }
                         _ => false,
                     };
