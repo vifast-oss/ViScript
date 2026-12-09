@@ -7119,3 +7119,23 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   float `[0,1)`, bytes đúng độ dài/miền, UUID đúng format/version/variant, choice/shuffle,
   thiếu host ⇒ `VS0604`); CLI parity interp≡VM `stdlib_it/rand.rs` (cùng seed, chạy interp 2 lần).
 - **Bất biến**: 0 unsafe, 0 dep mới, VBC1=2, Value 32 B, API-CODES=57, R8 không thêm tệp cấp 1.
+
+### VD-518 — Sóng 121 (`plan/std-time-io`): `time.sleep_ms` sync-only + `io.read_stdin`, API-STD 237 *(A0, 2026-12-09)*
+
+- **Bối cảnh**: cặp Beam/Iceman cho `std.proc` và `sleep/timer`. Iceman chỉ ra repo **đã có**
+  `exec.*`/`Ngoai` chạy tiến trình đồng bộ (timeout, allowlist, cap stdin 8 MiB) nên `std.proc`
+  đầy đủ là trùng lặp + quá rộng cho một sóng; timer động production cho frame async **chưa có**
+  (chỉ reactor test). Chốt sóng nhỏ: `time.sleep_ms` sync-only + `std.io.read_stdin`; hoãn
+  `proc.spawn`/stream/handle và timer async sang sóng riêng.
+- **`time.sleep_ms(int) -> Result[(), Error]`**: validate `0..=86_400_000` (24 h); âm/vượt trần
+  trả **Err dữ liệu** (không trap); `ms == 0` trả `Ok(())` ngay; frame async bật ⇒ Err dữ liệu
+  “không fallback blocking” — **không** `thread::sleep` trong scheduler. Dispatch mới
+  `crates/vis-runtime/src/stdlib/dispatch/time_sleep.rs`; route riêng trong `stdlib.rs`.
+- **`io.read_stdin() -> Result[str, Error]`**: đọc tới EOF, cap **8 MiB**, UTF-8 **lossy**;
+  `IoHost` thêm default `read_stdin` (host cũ/mock không phải sửa) + native override; thiếu host/
+  WASI ⇒ `VS0604`; frame async ⇒ Err dữ liệu (không chặn scheduler); lỗi đọc ⇒ Err dữ liệu.
+- **Test**: unit `st420a_tests` (sleep 0/20 ms biên lỏng, âm/trần, frame Err, stdin mock, host lỗi,
+  thiếu host `VS0604`); CLI parity interp≡VM `stdlib_it/time_io.rs` bơm cùng stdin; host_parity
+  `HOST_69` 78 → **79** (`time.sleep_ms` có lời gọi thật, `io.*` không thuộc bộ lọc prefix).
+- **API**: 235 → **237**; `MODULES` vẫn 16; `API-CODES = 57`; 0 unsafe/0 dep mới; VBC1=2;
+  Value 32 B; R8 không thêm tệp test cấp 1 (dùng `tests/stdlib_it/time_io.rs` + `#[path]`).

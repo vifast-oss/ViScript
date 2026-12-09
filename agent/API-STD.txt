@@ -67,6 +67,7 @@ http.request_timeout	(str, str, str, map[str, str], int) -> Result[HttpResp, Err
 io.eprint	(str) -> Result[(), Error]
 io.eprintln	(str) -> Result[(), Error]
 io.is_tty	() -> bool
+io.read_stdin	() -> Result[str, Error]
 json.decode	(str) -> Result[Json, Error]
 json.encode	(T) -> str
 json.encode_pretty	(T) -> str
@@ -245,3 +246,4 @@ time.from_utc	(int, int, int, int, int, int, int) -> Result[int, Error]
 time.monotonic_ms	() -> int
 time.now_ms	() -> int
 time.parse_utc	(str) -> Result[int, Error]
+time.sleep_ms	(int) -> Result[(), Error]
