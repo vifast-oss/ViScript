@@ -149,7 +149,7 @@ fn async_net_khong_ro_ri_tay_sau_200_vong() {
     use vis_cli::async_net::AsyncNet;
     use vis_core::host::NetHost;
 
-    let mut net = AsyncNet::new(false);
+    let mut net = AsyncNet::new(false).expect("AsyncNet::new");
     let l = NetHost::listen(&mut net, "127.0.0.1:0").expect("listen");
     let addr = NetHost::local_addr(&mut net, &l).expect("local_addr");
     for i in 0..200 {

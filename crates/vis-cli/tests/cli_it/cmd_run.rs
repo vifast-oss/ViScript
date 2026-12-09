@@ -174,6 +174,56 @@ fn tu_dinh_tuyen_tep_vis() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// **Sóng 159 (VD-557)** — `ulimit -n` thấp làm `mio::Poll/Waker::new` lỗi: CLI phải in lỗi
+/// user-facing + exit ≠ 101, không `panicked at`; `ulimit` đủ cao vẫn chạy bình thường.
+#[test]
+#[cfg(unix)]
+fn ulimit_thap_khong_panic_async_net() {
+    let dir = std::env::temp_dir().join(format!("vis-cmd-ulimit-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("tạo thư mục tạm");
+    let p = dir.join("ulimit.vis");
+    std::fs::write(&p, "print(\"ok\")\n").expect("ghi tệp");
+    let script = format!(
+        "ulimit -n 4; exec {} run --no-cache --no-strict-caps {}",
+        vis(),
+        p.display()
+    );
+    let out = Command::new("sh")
+        .arg("-c")
+        .arg(&script)
+        .output()
+        .expect("chạy sh");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        !stderr.contains("panicked at"),
+        "không được panic: {stderr}"
+    );
+    assert_ne!(out.status.code(), Some(101), "exit 101 là panic: {stderr}");
+    assert!(
+        stderr.contains("không khởi tạo được mạng async"),
+        "stderr: {stderr}"
+    );
+
+    let script = format!(
+        "ulimit -n 64; exec {} run --no-cache --no-strict-caps {}",
+        vis(),
+        p.display()
+    );
+    let out = Command::new("sh")
+        .arg("-c")
+        .arg(&script)
+        .output()
+        .expect("chạy sh");
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "ok\n");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// **ST-426 (VD-507)** — shebang `#!...` ở dòng 1 là comment `#`, bỏ qua được ở **cả hai** engine.
 #[test]
 fn shebang_dong_dau_chay_duoc() {

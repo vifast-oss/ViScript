@@ -494,9 +494,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                 let mut io_tho = IoHostNative;
                 let mut rand_tho = RandHostNative::new();
                 #[cfg(any(unix, windows))]
-                let async_rc = std::rc::Rc::new(std::cell::RefCell::new(
-                    vis_cli::async_net::AsyncNet::new(explain_perms),
-                ));
+                let async_rc = match vis_cli::async_net::AsyncNet::new(explain_perms) {
+                    Ok(n) => std::rc::Rc::new(std::cell::RefCell::new(n)),
+                    Err(e) => {
+                        eprintln!("vis: không khởi tạo được mạng async: {e}");
+                        // Closure scoped trả tuple; `loi_codegen=true` ⇒ CLI exit 1 (không 101).
+                        return (String::new(), Vec::new(), 0, true, 1, None);
+                    }
+                };
                 #[cfg(any(unix, windows))]
                 let mut async_host = vis_cli::async_net::AsyncNetHost {
                     inner: async_rc.clone(),

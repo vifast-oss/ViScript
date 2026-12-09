@@ -14,10 +14,15 @@ use super::*;
 mod tls;
 
 impl AsyncNet {
-    pub fn new(giai_thich: bool) -> Self {
-        let poll = Poll::new().expect("mio::Poll::new");
-        let waker = Waker::new(poll.registry(), Token(usize::MAX)).expect("mio::Waker");
-        Self {
+    /// **Sóng 159 (VD-557)** — trả `Err` thay vì panic khi tài nguyên OS cạn (`Poll`/`Waker`
+    /// cần fd; `ulimit -n` thấp làm `mio` trả `TooManyOpenFiles`). Call site in thông điệp
+    /// user-facing + exit 2, không `panicked at`.
+    pub fn new(giai_thich: bool) -> std::io::Result<Self> {
+        let poll = Poll::new()?;
+        let waker = Waker::new(poll.registry(), Token(usize::MAX))?;
+        #[cfg(feature = "tls")]
+        let host_poll = Poll::new()?;
+        Ok(Self {
             streams: HashMap::new(),
             listeners: HashMap::new(),
             #[cfg(feature = "tls")]
@@ -46,7 +51,7 @@ impl AsyncNet {
             waker,
             wake_nguon: HashSet::new(),
             #[cfg(feature = "tls")]
-            host_poll: Poll::new().expect("mio::Poll::new (host TLS)"),
+            host_poll,
             #[cfg(feature = "tls")]
             host_events: Events::with_capacity(16),
             tokens: HashMap::new(),
@@ -63,7 +68,7 @@ impl AsyncNet {
             next_conn: 0,
             next_listen: 0,
             giai_thich,
-        }
+        })
     }
 
     pub(super) fn nhat_ky(&self, thao_tac: &str, p: &str) {

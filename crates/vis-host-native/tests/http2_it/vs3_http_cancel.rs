@@ -274,9 +274,9 @@ fn kiem_sau_huy(out: &FrameOutput) {
 fn cancel_http_h1_dong_socket_va_parity() {
     let s = MayChuH1::moi();
     let src = nguon_cham(&s.url("/cham"));
-    let ni = Rc::new(RefCell::new(AsyncNet::new(false)));
+    let ni = Rc::new(RefCell::new(AsyncNet::new(false).expect("AsyncNet::new")));
     let i = chay_i(&src, &ni, 1);
-    let nv = Rc::new(RefCell::new(AsyncNet::new(false)));
+    let nv = Rc::new(RefCell::new(AsyncNet::new(false).expect("AsyncNet::new")));
     let v = chay_v(&src, &nv, 1);
 
     for (ten, out, net) in [("interp", &i, &ni), ("vm", &v, &nv)] {
@@ -327,7 +327,7 @@ fn main():
 fn cancel_http_h1_lap_nhieu_vong_khong_ro() {
     let s = MayChuH1::moi();
     let src = nguon_cham(&s.url("/cham"));
-    let net = Rc::new(RefCell::new(AsyncNet::new(false)));
+    let net = Rc::new(RefCell::new(AsyncNet::new(false).expect("AsyncNet::new")));
     for vong in 0..5 {
         let bat = Instant::now();
         let out = chay_i(&src, &net, 1);
@@ -354,7 +354,7 @@ fn cancel_http_h1_lap_nhieu_vong_khong_ro() {
 #[test]
 fn cancel_http_h1_sau_huy_van_goi_duoc() {
     let s = MayChuH1::moi();
-    let net = Rc::new(RefCell::new(AsyncNet::new(false)));
+    let net = Rc::new(RefCell::new(AsyncNet::new(false).expect("AsyncNet::new")));
     let huy = chay_i(&nguon_cham(&s.url("/cham")), &net, 1);
     kiem_sau_huy(&huy);
     assert_eq!(net.borrow().dem_tay_dang_mo(), 0, "sau huỷ: {:?}", huy.log);
@@ -383,7 +383,7 @@ fn cancel_http_h1_sau_huy_van_goi_duoc() {
 fn cancel_http_h1_server_khong_tra_header() {
     let s = MayChuH1::moi();
     let src = nguon_cham(&s.url("/im"));
-    let net = Rc::new(RefCell::new(AsyncNet::new(false)));
+    let net = Rc::new(RefCell::new(AsyncNet::new(false).expect("AsyncNet::new")));
     let bat = Instant::now();
     let out = chay_i(&src, &net, 1);
     kiem_sau_huy(&out);
@@ -424,7 +424,7 @@ fn main():
 fn cancel_http_h1_mot_task_khong_anh_huong_task_khac() {
     let s = MayChuH1::moi();
     let src = nguon_hai_task(&s.url("/cham"), &s.url("/nhanh"));
-    let net = Rc::new(RefCell::new(AsyncNet::new(false)));
+    let net = Rc::new(RefCell::new(AsyncNet::new(false).expect("AsyncNet::new")));
     let out = chay_i(&src, &net, 1);
     assert_eq!(out.exit, 0, "{:?}", out.diagnostics);
     assert!(out.stdout.contains("V:pre"), "{:?}", out.stdout);
