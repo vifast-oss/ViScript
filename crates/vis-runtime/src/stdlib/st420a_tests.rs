@@ -417,6 +417,20 @@ fn rand_voi_host_va_thieu_host() {
     ));
     let x = goi(&mut h, StdId::RandInt, &[Value::Int(-3), Value::Int(3)]).unwrap();
     assert!(matches!(x, Value::Int(v) if (-3..=3).contains(&v)));
+    let full = goi(
+        &mut h,
+        StdId::RandInt,
+        &[Value::Int(i64::MIN), Value::Int(i64::MAX)],
+    )
+    .unwrap();
+    assert!(
+        matches!(full, Value::Int(_)),
+        "dải đầy đủ phải chạy, không tràn"
+    );
+    assert!(
+        goi(&mut h, StdId::RandInt, &[Value::Int(2), Value::Int(1)]).is_err(),
+        "min > max phải trap"
+    );
     let f = goi(&mut h, StdId::RandFloat, &[]).unwrap();
     assert!(matches!(f, Value::Float(v) if (0.0..1.0).contains(&v)));
     assert!(matches!(
