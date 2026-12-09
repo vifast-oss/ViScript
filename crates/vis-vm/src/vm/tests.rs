@@ -113,13 +113,19 @@ fn pop_frame_writeback_ngoai_mien_trap() {
     // Ca 1: ô cục bộ `slot = 5` ngoài khung (`locals.len() == 1`).
     let mut th = Th::new(&m, 0, vec![Value::Int(42)], CapturedEnv::Empty);
     th.frames[0].writeback = Some((cells.clone(), vec![(5, 0)]));
-    let msg = trap(th.pop_frame(Span::new(0, 0)).err().expect("phải trap"));
+    let msg = trap(match th.pop_frame(Span::new(0, 0)) {
+        Err(e) => e,
+        Ok(_) => panic!("phải trap"),
+    });
     assert!(msg.contains("ô cục bộ 5 ngoài khung"), "{msg}");
 
     // Ca 2: chỉ số biến bắt `i = 3` ngoài môi trường (`cells.len() == 1`).
     let mut th2 = Th::new(&m, 0, vec![Value::Int(42)], CapturedEnv::Empty);
     th2.frames[0].writeback = Some((cells.clone(), vec![(0, 3)]));
-    let msg2 = trap(th2.pop_frame(Span::new(0, 0)).err().expect("phải trap"));
+    let msg2 = trap(match th2.pop_frame(Span::new(0, 0)) {
+        Err(e) => e,
+        Ok(_) => panic!("phải trap"),
+    });
     assert!(msg2.contains("biến bắt 3 ngoài môi trường"), "{msg2}");
 }
 
@@ -329,4 +335,482 @@ fn record_tach_dich_ghi_tai_cho_va_alias() {
     assert_eq!(base.show(), "P(x: 9, y: 2)");
     th.tra_dich(&mut vm, &base, da);
     assert_eq!(ptr(&th.locals[0]), sau);
+}
+
+fn vm_with_funcs(funcs: Vec<vis_bytecode::Func>, consts: Vec<vis_bytecode::Const>) -> Vm<'static> {
+    let m = Box::leak(Box::new(Module {
+        version: vis_bytecode::VERSION,
+        source_hash: [0u8; vis_bytecode::HASH_LEN],
+        consts,
+        funcs,
+        entry: 0,
+    }));
+    Vm::new(m, "")
+}
+
+fn f(name: &str, nlocals: u16, code: Vec<Instr>) -> vis_bytecode::Func {
+    let spans = vec![
+        vis_bytecode::Span {
+            start: 0,
+            end: 0,
+            file_id: 0
+        };
+        code.len()
+    ];
+    vis_bytecode::Func {
+        name: name.into(),
+        arity: 0,
+        nparams: 0,
+        nlocals,
+        max_stack: 8,
+        code,
+        spans,
+    }
+}
+
+#[test]
+fn fast_skip_dead_capture_prologue_fallback_budget_va_captured_ngan() {
+    // Hàm có prologue LoadCaptured(0);Assign(0) nhưng slot 0 không bị đọc/ghi sau đó => dead.
+    let func = f(
+        "f",
+        1,
+        vec![
+            Instr::LoadCaptured(0),
+            Instr::Assign(0),
+            Instr::Const(0),
+            Instr::Return,
+        ],
+    );
+    let mut vm = vm_with_funcs(
+        vec![func],
+        vec![vis_bytecode::Const {
+            kind: 0,
+            text: "7".into(),
+        }],
+    );
+    let op = vm.fast_code[0][0];
+    let w = match op {
+        super::fast_code::FastOp::SkipDeadCapturePrologue {
+            len: 2,
+            min_cap: 1,
+            w,
+        } => w,
+        other => panic!("mong SkipDeadCapturePrologue, được {other:?}"),
+    };
+    // Bật budget nhưng để remaining nhỏ hơn phí prologue.
+    vm.budget_enable(vis_bytecode::fee::FeeTable::default(), 0);
+    vm.budget_remaining = 0;
+    vm.budget_used = 0;
+    // ép w>0 để preflight thật sự kiểm budget (FeeTable::default có thể cho w=0).
+    vm.fast_code[0][0] = super::fast_code::FastOp::SkipDeadCapturePrologue {
+        len: 2,
+        min_cap: 1,
+        w: if w == 0 { 2 } else { w },
+    };
+
+    // Ca 1: captured đủ nhưng budget cạn giữa prologue => fallback (không bẩn state).
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Unit],
+        CapturedEnv::Owned(vec![Value::Int(99)]),
+    );
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(matches!(out, super::fast_exec::FastLoopExit::Fallback));
+    assert_eq!(th.frames[0].pc, 0, "phải rơi về pc=0");
+    assert_eq!(vm.steps, 0);
+    assert_eq!(vm.budget_used, 0);
+    assert!(th.st.is_empty());
+    assert!(matches!(th.locals[0], Value::Unit));
+
+    // Ca 2: captured ngắn hơn min_cap => fallback, LoadCaptured gốc sẽ trap đúng.
+    let mut vm2 = vm_with_funcs(
+        vec![f(
+            "f",
+            1,
+            vec![
+                Instr::LoadCaptured(0),
+                Instr::Assign(0),
+                Instr::Const(0),
+                Instr::Return,
+            ],
+        )],
+        vec![vis_bytecode::Const {
+            kind: 0,
+            text: "7".into(),
+        }],
+    );
+    let mut th2 = Th::new(vm2.m, 0, vec![Value::Unit], CapturedEnv::Empty);
+    let out2 = super::fast_exec::exec_fast_loop(&mut th2, &mut vm2);
+    assert!(matches!(out2, super::fast_exec::FastLoopExit::Fallback));
+    assert_eq!(th2.frames[0].pc, 0);
+    // Chạy đường chuẩn: phải trap "biến bắt ... ngoài môi trường capture".
+    let e = match th2.exec(&mut vm2) {
+        Err(e) => e,
+        Ok(_) => panic!("phải trap"),
+    };
+    let msg = trap(e);
+    assert!(msg.contains("biến bắt 0 ngoài môi trường capture"), "{msg}");
+}
+
+#[test]
+fn fast_list_push_local_tu_day_va_alias_cow() {
+    // xs.push(xs) tự tham chiếu.
+    let func = f(
+        "main",
+        1,
+        vec![
+            Instr::LoadLocal(0),
+            Instr::LoadLocal(0),
+            Instr::CallMethod(0, 1),
+            Instr::Assign(0),
+            Instr::LoadLocal(0),
+            Instr::Return,
+        ],
+    );
+    let mut vm = vm_with_funcs(
+        vec![func],
+        vec![vis_bytecode::Const {
+            kind: 5,
+            text: "\"push\"".into(),
+        }],
+    );
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::list(vec![Value::Int(1)])],
+        CapturedEnv::Empty,
+    );
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    match out {
+        super::fast_exec::FastLoopExit::ReturnRoot(v) => {
+            let xs = match v {
+                Value::List(rc) => rc.as_slice().to_vec(),
+                _ => panic!("not list"),
+            };
+            assert_eq!(xs.len(), 2);
+            assert!(matches!(xs[0], Value::Int(1)));
+            assert!(
+                matches!(xs[1], Value::List(_)),
+                "phần tử thứ 2 phải là chính list"
+            );
+        }
+        _ => panic!("phải ReturnRoot"),
+    }
+
+    // alias CoW: b = a; a.push(1) => b nguyên vẹn.
+    let func2 = f(
+        "main",
+        2,
+        vec![
+            Instr::LoadLocal(0),
+            Instr::LoadLocal(1),
+            Instr::CallMethod(0, 1),
+            Instr::Assign(0),
+            Instr::LoadLocal(0),
+            Instr::Return,
+        ],
+    );
+    let mut vm2 = vm_with_funcs(
+        vec![func2],
+        vec![vis_bytecode::Const {
+            kind: 5,
+            text: "\"push\"".into(),
+        }],
+    );
+    let shared = Value::list(vec![Value::Int(10)]);
+    let b = shared.clone();
+    let mut th2 = Th::new(vm2.m, 0, vec![shared, b.clone()], CapturedEnv::Empty);
+    let out2 = super::fast_exec::exec_fast_loop(&mut th2, &mut vm2);
+    let a_new = match out2 {
+        super::fast_exec::FastLoopExit::ReturnRoot(v) => v,
+        _ => panic!("phải ReturnRoot"),
+    };
+    let a_items = match &a_new {
+        Value::List(rc) => rc.as_slice().to_vec(),
+        _ => panic!("not list"),
+    };
+    let b_items = match &b {
+        Value::List(rc) => rc.as_slice().to_vec(),
+        _ => panic!("not list"),
+    };
+    assert_eq!(a_items.len(), 2);
+    assert_eq!(b_items.len(), 1, "b phải nguyên vẹn (CoW)");
+    assert!(matches!(b_items[0], Value::Int(10)));
+}
+
+#[test]
+fn fast_map_get_coalesce_int_none_va_thieu() {
+    // map[key] ?? def : phân biệt key có giá trị None (Some(None)) với key thiếu.
+    let code = vec![
+        Instr::LoadLocal(0),     // map
+        Instr::LoadLocal(1),     // key
+        Instr::CallMethod(0, 1), // get
+        Instr::Dup,
+        Instr::JumpIfNone(3),
+        Instr::UnwrapOpt,
+        Instr::Jump(3),
+        Instr::Pop,
+        Instr::Const(1), // def 42
+        Instr::Return,
+    ];
+    let mut vm = vm_with_funcs(
+        vec![f("main", 2, code)],
+        vec![
+            vis_bytecode::Const {
+                kind: 5,
+                text: "\"get\"".into(),
+            },
+            vis_bytecode::Const {
+                kind: 0,
+                text: "42".into(),
+            },
+        ],
+    );
+    // case 1: key tồn tại với giá trị Option(None) => phải trả None (không phải def)
+    let mut m = vis_core::value::VisMap::new();
+    m.insert(Value::Str("k".into()), Value::none());
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Map(std::rc::Rc::new(m)), Value::Str("k".into())],
+        CapturedEnv::Empty,
+    );
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    let v = match out {
+        super::fast_exec::FastLoopExit::ReturnRoot(v) => v,
+        super::fast_exec::FastLoopExit::Fallback => {
+            th.exec(&mut vm).expect("fallback phải chạy được")
+        }
+    };
+    assert!(
+        value::eq(&v, &Value::none()),
+        "key có None phải trả None, got {:?}",
+        v
+    );
+
+    // case 2: key thiếu => trả def 42
+    let mut th2 = Th::new(
+        vm.m,
+        0,
+        vec![Value::map(vec![]), Value::Str("missing".into())],
+        CapturedEnv::Empty,
+    );
+    let out2 = super::fast_exec::exec_fast_loop(&mut th2, &mut vm);
+    let v2 = match out2 {
+        super::fast_exec::FastLoopExit::ReturnRoot(v) => v,
+        super::fast_exec::FastLoopExit::Fallback => {
+            th2.exec(&mut vm).expect("fallback phải chạy được")
+        }
+    };
+    assert!(matches!(v2, Value::Int(42)), "got {:?}", v2);
+
+    // case 3: key tồn tại với int => trả int
+    let mut th3 = Th::new(
+        vm.m,
+        0,
+        vec![
+            Value::map(vec![(Value::Str("k".into()), Value::Int(7))]),
+            Value::Str("k".into()),
+        ],
+        CapturedEnv::Empty,
+    );
+    let out3 = super::fast_exec::exec_fast_loop(&mut th3, &mut vm);
+    let v3 = match out3 {
+        super::fast_exec::FastLoopExit::ReturnRoot(v) => v,
+        super::fast_exec::FastLoopExit::Fallback => {
+            th3.exec(&mut vm).expect("fallback phải chạy được")
+        }
+    };
+    assert!(matches!(v3, Value::Int(7)));
+}
+
+#[test]
+fn fast_bin_add_ret_tran_so_roi_ve_duong_chuan() {
+    // LoadLocal(0); LoadLocal(1); Bin(Add); Return => FastOp::BinAddRet, overflow phải fallback.
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::LoadLocal(1),
+        Instr::Bin(vis_hir::BinOp::Add),
+        Instr::Return,
+    ];
+    let mut vm = vm_with_funcs(vec![f("main", 2, code)], vec![]);
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Int(i64::MAX), Value::Int(1)],
+        CapturedEnv::Empty,
+    );
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(
+        matches!(out, super::fast_exec::FastLoopExit::Fallback),
+        "overflow phải fallback"
+    );
+    // đường chuẩn phải trap overflow (VS0501) như interp
+    let e = match th.exec(&mut vm) {
+        Err(e) => e,
+        Ok(_) => panic!("phải trap overflow"),
+    };
+    let msg = match e {
+        Abort::Trap(t) => {
+            assert_eq!(t.code.short, "VS0507");
+            t.msg
+        }
+        _ => panic!("expected trap"),
+    };
+    assert!(
+        msg.contains("tràn") || msg.to_lowercase().contains("overflow"),
+        "{msg}"
+    );
+}
+
+#[test]
+fn fast_mul_local_local_ret_tran_so_roi_ve_duong_chuan() {
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::LoadLocal(1),
+        Instr::Bin(vis_hir::BinOp::Mul),
+        Instr::Return,
+    ];
+    let mut vm = vm_with_funcs(vec![f("main", 2, code)], vec![]);
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Int(i64::MAX), Value::Int(2)],
+        CapturedEnv::Empty,
+    );
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(matches!(out, super::fast_exec::FastLoopExit::Fallback));
+    let e = match th.exec(&mut vm) {
+        Err(e) => e,
+        Ok(_) => panic!("phải trap overflow"),
+    };
+    let msg = match e {
+        Abort::Trap(t) => {
+            assert_eq!(t.code.short, "VS0507");
+            t.msg
+        }
+        _ => panic!("expected trap"),
+    };
+    assert!(
+        msg.contains("tràn") || msg.to_lowercase().contains("overflow"),
+        "{msg}"
+    );
+}
+
+#[test]
+fn fast_rem_local_const_eq_const_ret_so_am_roi_ve_duong_chuan() {
+    // pattern: LoadLocal(a); Const(mod 3); Rem; Const(eq 0); Eq; Return
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::Const(0),
+        Instr::Bin(vis_hir::BinOp::Rem),
+        Instr::Const(1),
+        Instr::Bin(vis_hir::BinOp::Eq),
+        Instr::Return,
+    ];
+    let consts = vec![
+        vis_bytecode::Const {
+            kind: 0,
+            text: "3".into(),
+        },
+        vis_bytecode::Const {
+            kind: 0,
+            text: "0".into(),
+        },
+    ];
+    // -3 % 3 == 0 theo ngữ nghĩa Python/interp
+    let mut vm = vm_with_funcs(vec![f("main", 1, code.clone())], consts.clone());
+    let mut th = Th::new(vm.m, 0, vec![Value::Int(-3)], CapturedEnv::Empty);
+    let out = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(
+        matches!(out, super::fast_exec::FastLoopExit::Fallback),
+        "số âm phải fallback"
+    );
+    let v = th.exec(&mut vm).expect("phải chạy được");
+    assert!(matches!(v, Value::Bool(true)), "-3 % 3 == 0");
+
+    // -1 % 3 == 2 => eq 0 là false
+    let mut vm2 = vm_with_funcs(vec![f("main", 1, code.clone())], consts.clone());
+    let mut th2 = Th::new(vm2.m, 0, vec![Value::Int(-1)], CapturedEnv::Empty);
+    let out2 = super::fast_exec::exec_fast_loop(&mut th2, &mut vm2);
+    assert!(matches!(out2, super::fast_exec::FastLoopExit::Fallback));
+    let v2 = th2.exec(&mut vm2).expect("phải chạy được");
+    assert!(matches!(v2, Value::Bool(false)), "-1 % 3 == 2 != 0");
+
+    // dương: kết quả đúng (fast-path hoặc fallback đều phải cho true)
+    let mut vm3 = vm_with_funcs(vec![f("main", 1, code)], consts);
+    let mut th3 = Th::new(vm3.m, 0, vec![Value::Int(9)], CapturedEnv::Empty);
+    let out3 = super::fast_exec::exec_fast_loop(&mut th3, &mut vm3);
+    let v3 = match out3 {
+        super::fast_exec::FastLoopExit::ReturnRoot(v) => v,
+        super::fast_exec::FastLoopExit::Fallback => {
+            th3.exec(&mut vm3).expect("fallback phải chạy được")
+        }
+    };
+    assert!(matches!(v3, Value::Bool(true)));
+}
+
+#[test]
+fn captured_env_shared_khong_can_writeback_nhung_owned_giu_ghi_nguoc() {
+    // Hàm closure chỉ đọc capture: không có mirror writeback => Shared.
+    let mut vm = vm_with_funcs(
+        vec![
+            f("main", 0, vec![Instr::PushUnit, Instr::Return]),
+            f(
+                "cl",
+                1,
+                vec![
+                    Instr::LoadCaptured(0),
+                    Instr::Assign(0),
+                    Instr::LoadLocal(0),
+                    Instr::Return,
+                ],
+            ),
+        ],
+        vec![],
+    );
+    let f_rc = std::rc::Rc::new(VmFunc {
+        idx: 1,
+        captured: vec![Value::Int(5)],
+    });
+    let (env, wb) = vm.prepare_closure_env(&f_rc);
+    assert!(wb.is_none(), "chỉ đọc capture thì không writeback");
+    assert!(matches!(env, CapturedEnv::Shared(_)));
+
+    // Hàm closure có ghi capture: có mirror writeback => Owned + cells.
+    let mut vm2 = vm_with_funcs(
+        vec![
+            f("main", 0, vec![Instr::PushUnit, Instr::Return]),
+            f(
+                "clw",
+                1,
+                vec![
+                    Instr::LoadCaptured(0),
+                    Instr::Assign(0),
+                    Instr::Const(0),
+                    Instr::StoreLocal(0),
+                    Instr::LoadLocal(0),
+                    Instr::Return,
+                ],
+            ),
+        ],
+        vec![vis_bytecode::Const {
+            kind: 0,
+            text: "9".into(),
+        }],
+    );
+    let f2 = std::rc::Rc::new(VmFunc {
+        idx: 1,
+        captured: vec![Value::Int(1)],
+    });
+    let (env2, wb2) = vm2.prepare_closure_env(&f2);
+    assert!(wb2.is_some(), "ghi capture phải có writeback");
+    assert!(matches!(env2, CapturedEnv::Owned(_)));
+    // Chạy thực tế: writeback phải cập nhật cells.
+    let v = vm2.goi_ham_bytecode(&f2, vec![], Span::new(0, 0)).unwrap();
+    assert!(matches!(v, Value::Int(9)), "got {:?}", v);
+    let ptr = std::rc::Rc::as_ptr(&f2) as usize;
+    let cells = vm2.closure_cells.get(&ptr).unwrap().borrow().clone();
+    assert!(matches!(cells[0], Value::Int(9)));
 }

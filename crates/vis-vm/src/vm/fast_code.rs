@@ -343,7 +343,10 @@ pub(crate) fn compile_fast_code(
                     let mut touched = false;
                     for ins in &code[k..] {
                         match *ins {
-                            Instr::LoadLocal(s) | Instr::Assign(s) | Instr::StoreLocal(s)
+                            Instr::LoadLocal(s)
+                            | Instr::Assign(s)
+                            | Instr::StoreLocal(s)
+                            | Instr::BindLocal(s)
                                 if dead_slots.contains(&s) =>
                             {
                                 touched = true;

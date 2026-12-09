@@ -318,7 +318,7 @@ impl<'a> Vm<'a> {
                         std::collections::HashSet::new();
                     for ins in &f.code[k..] {
                         match *ins {
-                            Instr::Assign(s) | Instr::StoreLocal(s) => {
+                            Instr::Assign(s) | Instr::StoreLocal(s) | Instr::BindLocal(s) => {
                                 da_ghi.insert(s);
                             }
                             _ => {}
@@ -832,7 +832,9 @@ impl<'m> Th<'m> {
         vis_runtime::value_ops::ptr_rc(base)?;
         let ke = self.f().code.get(self.frames.last()?.pc).copied();
         let s = match ke {
-            Some(Instr::Assign(s)) | Some(Instr::StoreLocal(s)) => s as usize,
+            Some(Instr::Assign(s)) | Some(Instr::StoreLocal(s)) | Some(Instr::BindLocal(s)) => {
+                s as usize
+            }
             _ => return None,
         };
         let base_global = GLOBAL_SLOT_BASE as usize;
