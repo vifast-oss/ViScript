@@ -291,9 +291,11 @@ ST-250 sửa đường **global**, nhưng Agent 2 báo riêng (A0 yêu cầu kh�
 
 **Không tự mở rộng ST-250**, không đổi verifier/format trong đợt này. Chưa có hướng xử lý từ A0; ghi sổ để theo dõi, không tuyên bố đường capture/local đã an toàn chỉ vì global đã sửa.
 
-## 18. FINDING RIÊNG — `pop_frame` writeback silent skip (ST-252), MỞ
+## 18. FINDING RIÊNG — `pop_frame` writeback silent skip (ST-252) — ĐÓNG Ở ST-311a/ST-296
 
-**Người ghi**: Agent 1 (từ `JOURNAL/st252-review.md` §2) · **Trạng thái**: **mở** · **Nợ**: **#190**.
+**Người ghi**: Agent 1 (từ `JOURNAL/st252-review.md` §2) · **Trạng thái**: **đã đóng** · **Nợ**: **#190**.
+
+> **Kết luận (VD-508, 2026-12-09)**: đã đóng trong SO-NO; giữ nguyên hồ sơ để tra cứu — không còn là mục mở.
 
 `vm.rs:686` writeback capture mirror dùng `if let (Some(dst), Some(src)) = (c.get_mut(*i), fr.locals.get(*slot))` ⇒ bỏ qua khi ô mirror ngoài miền. **Khác ngữ nghĩa** (ghi ngược trạng thái closure, không phải đọc trả `Unit`). Đổi `pop_frame` (`Option<Frame>` → `R<…>`) là refactor 3 call-site, vượt phạm vi “không viết lại VM” của VD-246. Ghi sổ để theo dõi; **không tự sửa**, không mở rộng ST-252.
 
@@ -304,9 +306,11 @@ ST-250 sửa đường **global**, nhưng Agent 2 báo riêng (A0 yêu cầu kh�
 - **Phán quyết ghi rõ**: *“Theo phân tích hiện tại, **chưa tìm thấy đường tới** từ bytecode đã verify.”* — **không** ghi thành bảo đảm tuyệt đối chỉ dựa trên kết luận báo cáo. Nếu phát hiện đường tới từ bytecode được chấp nhận, hoặc từ chương trình compiler sinh, **nâng thành blocker ngay** (VD-246 §4). Chưa cần sửa ngữ nghĩa `pop_frame` trong đợt này.
 
 
-## 19. FINDING RIÊNG — Windows nextest chưa đạt (VD-247/A0), MỞ
+## 19. FINDING RIÊNG — Windows nextest chưa đạt (VD-247/A0) — ĐÓNG Ở ST-311a/ST-296
 
-**Người ghi**: Agent 1 theo A0 (VD-247, 2026-11-20) · **Trạng thái**: **mở** · **Nợ**: **#191**.
+**Người ghi**: Agent 1 theo A0 (VD-247, 2026-11-20) · **Trạng thái**: **đã đóng** · **Nợ**: **#191**.
+
+> **Kết luận (VD-508, 2026-12-09)**: đã đóng trong SO-NO; nextest không còn là đường nghiệm thu Windows — dùng `cargo test --workspace --no-fail-fast`.
 
 `cargo nextest run --workspace --no-fail-fast` trên `dbae70a` (máy `psvn`, Windows): **1417 ca chạy / 1416 passed / 1 failed** (49,21 s). Ca fail duy nhất: `vis-cli::net tcp_explain_tong`, thông điệp `os error 10053` (`WSAECONNABORTED`). Chạy riêng ca này 3 lần: **1 pass / 2 fail**. Nguyên nhân **chưa được phân lập đầy đủ** — A0 **không chấp nhận** diễn giải “race của test socket, không phải sản phẩm” khi chưa có bằng chứng. Giữ nguyên kết quả đỏ; **không** chạy lại liên tục cho tới xanh rồi xóa.
 
@@ -315,9 +319,11 @@ ST-250 sửa đường **global**, nhưng Agent 2 báo riêng (A0 yêu cầu kh�
 - Không để việc cài `cargo-nextest` tự động chuyển người dùng sang đường gate đang thất bại mà tài liệu vẫn gọi là đã đạt. Với mốc này, `vis-dev gate --fast` có nextest được xác nhận **chỉ trên Linux**; trên Windows dùng lệnh `cargo test` nêu trên.
 - Nâng thành blocker nếu phân lập được lỗi sản phẩm hoặc đường tới từ chương trình hợp lệ.
 
-## 20. Đợt VD-258..VD-270 — câu hỏi còn chờ A0 (2026-11-21)
+## 20. Đợt VD-258..VD-270 — câu hỏi thiết kế CHƯA chốt (2026-11-21)
 
-**Người ghi**: Agent 2 (đồng bộ tài liệu) · **Trạng thái**: **mở** · **Không** cấp YC/nợ mới; theo dõi tại JOURNAL.
+**Người ghi**: Agent 2 (đồng bộ tài liệu) · **Trạng thái**: **chưa chốt** · **Không** cấp YC/nợ mới; theo dõi tại JOURNAL.
+
+> **Trạng thái (VD-508, 2026-12-09)**: đây là **câu hỏi thiết kế chưa chốt**, không phải nợ mở trong `SO-NO.md`; bảng dưới giữ nguyên để tra cứu.
 
 | Chủ đề | Hiện trạng | Cần A0 chốt | Nguồn |
 |---|---|---|---|

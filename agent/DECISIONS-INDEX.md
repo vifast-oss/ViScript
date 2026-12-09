@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-448`, 2026-11-28). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-508`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **429** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **497** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -506,3 +506,8 @@
 | VD-501 | Mở Sóng 110 (ST-419a..b trên nhánh cách ly plan/perf-vm-v2): A0 dựng trực tiếp bản tối ưu lõi vis-vm v2 (khung phẳng st/locals, loop_ends lười, Th pool, lazy Span, budget_fast_w, fast_ops CallMethod/Index/Set/Interp, FastCode superinstructions trong RAM, 0 đổi VBC1/0 unsafe) → Agent 2 kiểm chứng, hoàn thiện, chạy 8/8 cổng ps+psvn & đo chính thức docs/BENCHMARKS.md → A0 review ghép main — A0, 2026-12-08 | đã chốt | 6816 |
 | VD-502 | Nghiệm thu Sóng 110 (ST-419a..b @ 3ffba3a2..e1fb9ca7, 8/8 cổng PASS gồm vis-diff 100k lech=0, WASI 390/390 + 400×2, fuzz_mutate, worker_leak_it 50k, psvn Windows EXIT 0 DIRTY=0 C: 49G), ghép fast-forward plan/perf-vm-v2 vào origin/main, xoá nhánh plan/perf-vm-v2 theo VD-288 & chốt 772/772 QUEUE DONE (ps i5-1235U geomean 19,98→5,72 ms = 3,49x, fib_iter 0,81x Python, wall_ms thắng Python 9/10, set_ops 1,289 ms, vá BindLocal + 7 test biên, IDLE sạch) — A0, 2026-12-09 | đã chốt | 6826 |
 | VD-503 | Mở Sóng 111 (ST-420a..d trên nhánh cách ly plan/perf-v3, Agent 2 thực thi toàn bộ): tối ưu hiệu năng đợt 3 gồm std.* O(1) & 0-alloc CallBuiltin + str/crypto + JSON 1-pass (ST-420a), VisSet/VisMap IdHash+get_str & sort_by chuyên biệt int/str (ST-420b), vis-vm v3 FrameExtras gọn + register-hoist exec_fast_loop + eval_vm_func_1_fast + FastOp mở rộng + test biên (ST-420c), và 8/8 cổng ps+psvn + đo chính thức docs/BENCHMARKS.md (ST-420d) (0 đổi VBC1/0 unsafe/0 dep mới/R8=37/40/src ≤ 1000 dòng) — A0, 2026-12-09 | đã chốt | 6846 |
+| VD-504 | Nghiệm thu Sóng 111 (ST-420a..d, VD-503) và ghép plan/perf-v3 vào main (8/8 cổng, geomean 5.300 ms = −7,3% so S110) — A0, 2026-12-09 | đã chốt | 6864 |
+| VD-505 | Mở Sóng 112 (plan/perf-v4): khép trọn phần hoãn ST-420c, vệ sinh vm.rs và đo lại benchmark — A0, 2026-12-09 | đã chốt | 6870 |
+| VD-506 | Nghiệm thu Sóng 112 (ST-421a..d, ST-422..424, VD-505) và ghép plan/perf-v4 vào main (official geomean 5.300→5.096 ms, A/B ghim −14,4%) — A0, 2026-12-09 | đã chốt | 6878 |
+| VD-507 | Mở Sóng 113 (plan/dx-v011): CLI DX nhanh, mặc định vis run/vis test sang VM và phát hành v0.1.1 — A0, 2026-12-09 | đã chốt | 6887 |
+| VD-508 | Nghiệm thu Sóng 113 (ST-425..427) và phát hành v0.1.1 (tag + Release Latest 9 asset, E2E ps/psvn, R47 45/786) — A0, 2026-12-09 | đã chốt | 6894 |
