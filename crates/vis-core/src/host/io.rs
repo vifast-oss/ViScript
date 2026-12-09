@@ -14,4 +14,12 @@ pub trait IoHost {
 
     /// `true` ⇔ **stdout** là terminal tương tác.
     fn is_tty(&mut self) -> bool;
+
+    /// **Sóng 121 (VD-518)** — đọc **toàn bộ stdin** tới EOF (cap 8 MiB, UTF-8 lossy).
+    ///
+    /// Mặc định `Err` để host cũ/mock không phải sửa; host native override. Hàm **chặn**
+    /// luồng gọi — dispatch từ chối khi frame async bật, không để scheduler đứng.
+    fn read_stdin(&mut self) -> Result<String, String> {
+        Err("read_stdin chưa hỗ trợ".to_string())
+    }
 }

@@ -14,6 +14,8 @@ mod rand;
 mod sort_by_str;
 #[path = "stdlib_it/stdlib.rs"]
 mod stdlib;
+#[path = "stdlib_it/time_io.rs"]
+mod time_io;
 #[path = "stdlib_it/vd270_ascii_preds.rs"]
 mod vd270_ascii_preds;
 #[path = "stdlib_it/vd270_binary_search.rs"]

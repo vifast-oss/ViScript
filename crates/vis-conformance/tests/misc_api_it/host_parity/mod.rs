@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 78 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_78_ham_host`.
-pub const HOST_69: [&str; 78] = [
+/// 79 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_79_ham_host`.
+pub const HOST_69: [&str; 79] = [
     // fs (22)
     "fs.append",
     "fs.canonicalize",
@@ -109,6 +109,7 @@ pub const HOST_69: [&str; 78] = [
     "time.monotonic_ms",
     "time.now_ms",
     "time.parse_utc",
+    "time.sleep_ms",
 ];
 
 /// **Mọi script thật sự được chạy** trong harness (tag, nguồn) — nguồn duy nhất cho test khoá
@@ -322,7 +323,7 @@ fn bo_chu_thich_vis(s: &str) -> String {
 
 /// **ST-315d** — bảng 66 tên phải khớp đúng tập host của `StdId::ALL`.
 #[test]
-fn phu_du_78_ham_host() {
+fn phu_du_79_ham_host() {
     use vis_hir::stdlib::StdId;
     let mut tu_all: Vec<&str> = StdId::ALL
         .iter()
@@ -336,11 +337,11 @@ fn phu_du_78_ham_host() {
     tu_all.sort_unstable();
     let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 78, "StdId host phải đúng 78: {tu_all:?}");
+    assert_eq!(tu_all.len(), 79, "StdId host phải đúng 79: {tu_all:?}");
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 
-/// **ST-315d** — khoá **78/78 có lời gọi trong script được chạy thật** (không phải tìm chuỗi
+/// **ST-315d** — khoá **79/79 có lời gọi trong script được chạy thật** (không phải tìm chuỗi
 /// trong cả tệp): chỉ xét các `const SRC_*` nằm trong bảng [`SRC_PHU`] mà test dùng để chạy, sau
 /// khi **bỏ chú thích ViScript** (`#`). Vì vậy đổi lời gọi thật thành chú thích `# fs.read_bytes(`
 /// (cú pháp ViScript) sẽ làm test **đỏ**. Bộ bóc **không** hiểu `//` — đó không phải cú pháp chú
@@ -408,6 +409,9 @@ fn main():
         Ok(v): v
         Err(_): -1
     print(ms2 == ms)
+    match time.sleep_ms(0):
+        Ok(_): print("sleep ok")
+        Err(_): print("sleep err")
 "#;
 
 /// **ST-315d / ST-400a** — hàm `time` parity + bất biến đồng hồ + 3 hàm UTC thuần.
@@ -416,7 +420,7 @@ fn time_hai_ham_parity_bat_bien() {
     let d = tam("time");
     let (out, err) = hai_duong(&d, "time", SRC_TIME);
     assert_eq!(
-        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\ntrue\n",
+        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\ntrue\nsleep ok\n",
         "time: {err}"
     );
 }

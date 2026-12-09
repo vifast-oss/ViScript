@@ -162,6 +162,7 @@ std_registry! {
     TimeFormatUtc => "time.format_utc": [Ty::Int] -> Ty::ResultStrErr,
     TimeParseUtc => "time.parse_utc": [Ty::Str] -> Ty::ResultIntErr,
     TimeFromUtc => "time.from_utc": [Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int] -> Ty::ResultIntErr,
+    TimeSleepMs => "time.sleep_ms": [Ty::Int] -> Ty::ResultUnitStr,
     // ----- std.crypto -----
     CryptoSha256 => "crypto.sha256": [Ty::Str] -> Ty::Str,
     CryptoSha256Bytes => "crypto.sha256_bytes": [Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
@@ -323,6 +324,7 @@ std_registry! {
     IoEprint => "io.eprint": [Ty::Str] -> Ty::ResultUnitStr,
     IoEprintln => "io.eprintln": [Ty::Str] -> Ty::ResultUnitStr,
     IoIsTty => "io.is_tty": [] -> Ty::Bool,
+    IoReadStdin => "io.read_stdin": [] -> Ty::ResultStrErr,
     // ----- std.rand (Sóng 120, VD-517) -----
     RandSeeded => "rand.seeded": [Ty::Int] -> Ty::ResultUnitStr,
     RandInt => "rand.int": [Ty::Int, Ty::Int] -> Ty::Int,

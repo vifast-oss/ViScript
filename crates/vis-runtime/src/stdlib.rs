@@ -184,6 +184,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::JsonEncode
         | StdId::JsonEncodePretty | StdId::JsonDecode => dispatch::time_json::goi(id, args, span),
+        StdId::TimeSleepMs => dispatch::time_sleep::goi(host, id, args, span),
         StdId::FsRead | StdId::FsWrite | StdId::FsExists | StdId::FsList
         | StdId::FsReadLines | StdId::FsAppend | StdId::FsMkdir
         | StdId::FsMkdirAll | StdId::FsRemove | StdId::FsCopy
@@ -254,7 +255,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::EnvArch
         | StdId::EnvHomeDir
         | StdId::EnvTempDir) => dispatch::env::goi(host, id, args, span),
-        id @ (StdId::IoEprint | StdId::IoEprintln | StdId::IoIsTty) => {
+        id @ (StdId::IoEprint | StdId::IoEprintln | StdId::IoIsTty | StdId::IoReadStdin) => {
             dispatch::io::goi(host, id, args, span)
         }
         id @ (StdId::RandSeeded

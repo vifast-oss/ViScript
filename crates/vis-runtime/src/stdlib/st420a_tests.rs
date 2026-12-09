@@ -54,6 +54,7 @@ struct IoGia {
     err: String,
     tty: bool,
     fail: bool,
+    stdin: String,
 }
 
 impl vis_core::host::IoHost for IoGia {
@@ -71,6 +72,12 @@ impl vis_core::host::IoHost for IoGia {
     }
     fn is_tty(&mut self) -> bool {
         self.tty
+    }
+    fn read_stdin(&mut self) -> Result<String, String> {
+        if self.fail {
+            return Err("stdin hỏng".to_string());
+        }
+        Ok(self.stdin.clone())
     }
 }
 
@@ -494,4 +501,68 @@ fn rand_voi_host_va_thieu_host() {
         let e = call_std_slice(&mut h2, id, &args, Span::default()).expect_err("phải trap");
         assert!(loi_msg(e).contains("chưa hỗ trợ"), "{}", id.as_str());
     }
+}
+
+/// **Sóng 121 (VD-518)** — `time.sleep_ms` sync-only + `io.read_stdin` qua host; validate
+/// âm/trần, frame async trả `Err` rõ, thiếu host ⇒ `VS0604`.
+#[test]
+fn sleep_va_read_stdin() {
+    let mut h = HostGia::new();
+    h.io = Some(IoGia {
+        stdin: "xin chào\n".to_string(),
+        ..IoGia::default()
+    });
+    let goi =
+        |h: &mut HostGia, id: StdId, args: &[Value]| call_std_slice(h, id, args, Span::default());
+
+    // sleep 0: Ok ngay.
+    assert!(matches!(
+        goi(&mut h, StdId::TimeSleepMs, &[Value::Int(0)]).unwrap(),
+        Value::Enum(e) if e.variant == "Ok"
+    ));
+    // sleep 20 ms: đo biên lỏng, không assert đẳng thức.
+    let t0 = std::time::Instant::now();
+    assert!(matches!(
+        goi(&mut h, StdId::TimeSleepMs, &[Value::Int(20)]).unwrap(),
+        Value::Enum(e) if e.variant == "Ok"
+    ));
+    assert!(t0.elapsed().as_millis() >= 15, "sleep phải thật sự chờ");
+    // Âm và vượt trần: Err dữ liệu (Result.Err), không trap/panic.
+    for ms in [-1, 86_400_001] {
+        assert!(matches!(
+            goi(&mut h, StdId::TimeSleepMs, &[Value::Int(ms)]).unwrap(),
+            Value::Enum(e) if e.variant == "Err"
+        ));
+    }
+
+    // read_stdin trả nguyên văn (UTF-8 lossy ở native; mock đã là str).
+    assert!(matches!(
+        goi(&mut h, StdId::IoReadStdin, &[]).unwrap(),
+        Value::Enum(e) if e.variant == "Ok" && matches!(&e.args[0], Value::Str(s) if s == "xin chào\n")
+    ));
+
+    // Host I/O lỗi ⇒ Err dữ liệu.
+    h.io.as_mut().unwrap().fail = true;
+    assert!(matches!(
+        goi(&mut h, StdId::IoReadStdin, &[]).unwrap(),
+        Value::Enum(e) if e.variant == "Err"
+    ));
+    h.io.as_mut().unwrap().fail = false;
+
+    // Frame async bật: cả hai trả Err dữ liệu, không block scheduler.
+    h.sched.borrow_mut().frame.enabled = true;
+    assert!(matches!(
+        goi(&mut h, StdId::TimeSleepMs, &[Value::Int(0)]).unwrap(),
+        Value::Enum(e) if e.variant == "Err"
+    ));
+    assert!(matches!(
+        goi(&mut h, StdId::IoReadStdin, &[]).unwrap(),
+        Value::Enum(e) if e.variant == "Err"
+    ));
+    h.sched.borrow_mut().frame.enabled = false;
+
+    // Thiếu host I/O ⇒ VS0604.
+    let mut h2 = HostGia::new();
+    let e = call_std_slice(&mut h2, StdId::IoReadStdin, &[], Span::default()).unwrap_err();
+    assert!(loi_msg(e).contains("chưa hỗ trợ"));
 }
