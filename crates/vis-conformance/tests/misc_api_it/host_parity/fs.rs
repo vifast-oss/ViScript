@@ -20,6 +20,7 @@ fn dat_fixture(work: &Path) {
 /// 20 hàm `fs` **đường thành công**: mỗi hàm in **giá trị thật** (bool/số/nội dung so sánh),
 /// không còn nhãn `E`/`W` chung — F3 review.
 pub(super) const SRC_FS: &str = r#"use std.fs
+use std.json
 use std.path
 
 fn main():
@@ -64,6 +65,13 @@ fn main():
                 Ok(xs): print("write_bytes-noi-dung=" + str(xs == [68, 69]))
                 Err(e): print("write_bytes-doc loi=" + e.message)
         Err(e): print("write_bytes loi=" + e.message)
+    match fs.write_json(d + "/w.json", {"a": 1, "b": 2}):
+        Ok(_):
+            print("write_json ok")
+            match fs.read_json(d + "/w.json"):
+                Ok(v): print("read_json=" + str(json.encode(v) == """{{"a":1,"b":2}}"""))
+                Err(e): print("read_json loi=" + e.message)
+        Err(e): print("write_json loi=" + e.message)
     match fs.append(d + "/a.txt", "more\n"):
         Ok(_): print("append ok")
         Err(e): print("append loi=" + e.message)
