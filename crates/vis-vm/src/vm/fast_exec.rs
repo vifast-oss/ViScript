@@ -506,6 +506,101 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 commit(vm, 5, w);
                 pc += 5;
             }
+            FastOp::SetAddLocal { set, val, w } => {
+                if (set as usize) >= ll || (val as usize) >= ll || !preflight(vm, 4, w) {
+                    break;
+                }
+                let v = th.locals[lb + val as usize].clone();
+                let Value::Set(ref mut rc) = th.locals[lb + set as usize] else {
+                    break;
+                };
+                Rc::make_mut(rc).insert(v);
+                commit(vm, 4, w);
+                pc += 4;
+            }
+            FastOp::SetHasLocalJumpFalse {
+                set,
+                key,
+                target,
+                w,
+            } => {
+                if (set as usize) >= ll || (key as usize) >= ll || !preflight(vm, 4, w) {
+                    break;
+                }
+                let ok = match (&th.locals[lb + set as usize], &th.locals[lb + key as usize]) {
+                    (Value::Set(s), v) => s.contains(v),
+                    _ => break,
+                };
+                commit(vm, 4, w);
+                if ok {
+                    pc += 4;
+                } else {
+                    fast_jump!(target);
+                }
+            }
+            FastOp::RemLocalConstAssign { dst, src, c, w } => {
+                if (src as usize) >= ll || (dst as usize) >= ll || !preflight(vm, 4, w) {
+                    break;
+                }
+                let Value::Int(x) = th.locals[lb + src as usize] else {
+                    break;
+                };
+                if x < 0 {
+                    break;
+                }
+                th.locals[lb + dst as usize] = Value::Int(x % c);
+                commit(vm, 4, w);
+                pc += 4;
+            }
+            FastOp::DivRemConstAssign {
+                dst,
+                src,
+                div_c,
+                mod_c,
+                w,
+            } => {
+                if (src as usize) >= ll || (dst as usize) >= ll || !preflight(vm, 6, w) {
+                    break;
+                }
+                let Value::Int(x) = th.locals[lb + src as usize] else {
+                    break;
+                };
+                if x < 0 {
+                    break;
+                }
+                th.locals[lb + dst as usize] = Value::Int((x / div_c) % mod_c);
+                commit(vm, 6, w);
+                pc += 6;
+            }
+            FastOp::AddModConstAssign {
+                dst,
+                a,
+                b,
+                mod_c,
+                w,
+            } => {
+                if (a as usize) >= ll
+                    || (b as usize) >= ll
+                    || (dst as usize) >= ll
+                    || !preflight(vm, 6, w)
+                {
+                    break;
+                }
+                let (Value::Int(x), Value::Int(y)) =
+                    (&th.locals[lb + a as usize], &th.locals[lb + b as usize])
+                else {
+                    break;
+                };
+                let Some(s) = x.checked_add(*y) else {
+                    break;
+                };
+                if s < 0 {
+                    break;
+                }
+                th.locals[lb + dst as usize] = Value::Int(s % mod_c);
+                commit(vm, 6, w);
+                pc += 6;
+            }
             FastOp::MapGetCoalesceInt {
                 map,
                 key,

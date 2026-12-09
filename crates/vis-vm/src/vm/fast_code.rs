@@ -161,6 +161,47 @@ pub(crate) enum FastOp {
         val: bool,
         w: u32,
     },
+    /// **ST-421d (VD-504)** — `LoadLocal(set); LoadLocal(val); CallMethod("add",1);
+    /// Assign|StoreLocal(set)` (4 lệnh): chèn tại chỗ qua `Rc::make_mut` (0 `Vec` đối số).
+    SetAddLocal {
+        set: u16,
+        val: u16,
+        w: u32,
+    },
+    /// **ST-421d (VD-504)** — `LoadLocal(set); LoadLocal(key); CallMethod("has",1);
+    /// JumpIfFalse(d)` (4 lệnh): tra chỉ mục băm trực tiếp, không dựng `Vec` đối số.
+    SetHasLocalJumpFalse {
+        set: u16,
+        key: u16,
+        target: u32,
+        w: u32,
+    },
+    /// **ST-421d (VD-504)** — `LoadLocal(src); ConstInt(c); Bin(Rem); Assign|StoreLocal(dst)`
+    /// (4 lệnh, `c > 0`; `src < 0` rơi về đường chuẩn).
+    RemLocalConstAssign {
+        dst: u16,
+        src: u16,
+        c: i64,
+        w: u32,
+    },
+    /// **ST-421d (VD-504)** — `LoadLocal(src); ConstInt(d); Bin(FloorDiv); ConstInt(m);
+    /// Bin(Rem); Assign|StoreLocal(dst)` (6 lệnh, `d > 0`, `m > 0`; `src < 0` rơi về chuẩn).
+    DivRemConstAssign {
+        dst: u16,
+        src: u16,
+        div_c: i64,
+        mod_c: i64,
+        w: u32,
+    },
+    /// **ST-421d (VD-504)** — `LoadLocal(a); LoadLocal(b); Bin(Add); ConstInt(m); Bin(Rem);
+    /// Assign|StoreLocal(dst)` (6 lệnh, `m > 0`).
+    AddModConstAssign {
+        dst: u16,
+        a: u16,
+        b: u16,
+        mod_c: i64,
+        w: u32,
+    },
     /// `LoadLocal(map); LoadLocal(key); CallMethod("get", 1); Dup; JumpIfNone(3); UnwrapOpt;
     ///  Jump(3); Pop; ConstInt(def)` (9 lệnh, chạy đúng 7 lệnh trên cả 2 nhánh `Some`/`None`).
     MapGetCoalesceInt {
@@ -424,6 +465,72 @@ pub(crate) fn compile_fast_code(
             // 6-lệnh
             if pc + 6 <= n && no_inner_target(pc, 6) {
                 if let (
+                    Instr::LoadLocal(src),
+                    Instr::Const(c1),
+                    Instr::Bin(BinOp::FloorDiv),
+                    Instr::Const(c2),
+                    Instr::Bin(BinOp::Rem),
+                    store,
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                ) {
+                    if is_local(src) {
+                        if let (Some(div_c), Some(mod_c), Some(dst)) = (
+                            const_int(decoded, c1),
+                            const_int(decoded, c2),
+                            is_store_local(store),
+                        ) {
+                            if div_c > 0 && mod_c > 0 {
+                                ops[pc] = FastOp::DivRemConstAssign {
+                                    dst,
+                                    src,
+                                    div_c,
+                                    mod_c,
+                                    w: sum_w(bw, pc, 6),
+                                };
+                                continue;
+                            }
+                        }
+                    }
+                }
+                if let (
+                    Instr::LoadLocal(a),
+                    Instr::LoadLocal(b),
+                    Instr::Bin(BinOp::Add),
+                    Instr::Const(c1),
+                    Instr::Bin(BinOp::Rem),
+                    store,
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                ) {
+                    if is_local(a) && is_local(b) {
+                        if let (Some(mod_c), Some(dst)) =
+                            (const_int(decoded, c1), is_store_local(store))
+                        {
+                            if mod_c > 0 {
+                                ops[pc] = FastOp::AddModConstAssign {
+                                    dst,
+                                    a,
+                                    b,
+                                    mod_c,
+                                    w: sum_w(bw, pc, 6),
+                                };
+                                continue;
+                            }
+                        }
+                    }
+                }
+                if let (
                     Instr::LoadLocal(list),
                     Instr::LoadLocal(val),
                     Instr::CallMethod(mi, 1),
@@ -643,6 +750,64 @@ pub(crate) fn compile_fast_code(
 
             // 4-lệnh
             if pc + 4 <= n && no_inner_target(pc, 4) {
+                if let (
+                    Instr::LoadLocal(set),
+                    Instr::LoadLocal(val),
+                    Instr::CallMethod(mi, 1),
+                    Instr::Assign(set2),
+                ) = (code[pc], code[pc + 1], code[pc + 2], code[pc + 3])
+                {
+                    if is_local(set)
+                        && is_local(val)
+                        && set == set2
+                        && const_str(m, mi) == Some("add")
+                    {
+                        ops[pc] = FastOp::SetAddLocal {
+                            set,
+                            val,
+                            w: sum_w(bw, pc, 4),
+                        };
+                        continue;
+                    }
+                }
+                if let (
+                    Instr::LoadLocal(set),
+                    Instr::LoadLocal(key),
+                    Instr::CallMethod(mi, 1),
+                    Instr::JumpIfFalse(d),
+                ) = (code[pc], code[pc + 1], code[pc + 2], code[pc + 3])
+                {
+                    if is_local(set) && is_local(key) && const_str(m, mi) == Some("has") {
+                        if let Some(t) = jump_target(pc + 3, d, n) {
+                            ops[pc] = FastOp::SetHasLocalJumpFalse {
+                                set,
+                                key,
+                                target: t as u32,
+                                w: sum_w(bw, pc, 4),
+                            };
+                            continue;
+                        }
+                    }
+                }
+                if let (Instr::LoadLocal(src), Instr::Const(c1), Instr::Bin(BinOp::Rem), store) =
+                    (code[pc], code[pc + 1], code[pc + 2], code[pc + 3])
+                {
+                    if is_local(src) {
+                        if let (Some(c), Some(dst)) =
+                            (const_int(decoded, c1), is_store_local(store))
+                        {
+                            if c > 0 {
+                                ops[pc] = FastOp::RemLocalConstAssign {
+                                    dst,
+                                    src,
+                                    c,
+                                    w: sum_w(bw, pc, 4),
+                                };
+                                continue;
+                            }
+                        }
+                    }
+                }
                 if let (
                     Instr::LoadLocal(a),
                     Instr::Const(ci),
