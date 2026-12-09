@@ -7576,3 +7576,17 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `stdlib_ty` 296; `api_dong_bang` 3/3; `agent/API-STD.txt` regen 296/25.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1.
+
+### VD-540 — Sóng 142 (`plan/vi-du-etl`): ví dụ ETL SQLite + log analyzer *(A0, 2026-12-10)*
+
+- **Bối cảnh**: các API dữ liệu mới (`csv.parse`, `sqlite.*`, `regex.captures`, `map.get_or`)
+  chưa có ví dụ end-to-end; người dùng cần mẫu chạy thật để học.
+- **Thêm (không đổi API)**:
+  - `vi-du/etl-sqlite.vis` — CSV nhúng → `sqlite.open(":memory:")` → `CREATE` + `INSERT`
+    tham số hoá (`SqlValue.Integer/Text`) → `SELECT ... GROUP BY` → đọc `RowSet` bằng
+    `match SqlValue.*`; in tổng theo khu vực.
+  - `vi-du/log-analyzer.vis` — `regex.captures` bóc level/status/ms từ log, đếm level bằng
+    `map[str,int]` + `map.get_or`, cộng `tổng_ms`, đếm lỗi ≥ 500.
+  - `test/vi-du-smoke.sh` mở rộng **16 → 24 ca** (2 engine × 12), kiểm stdout/stderr/mã thoát.
+- **Không đổi**: API-STD giữ 296/25, không thêm Ty/module, không đổi code runtime.
+- **Bằng chứng**: smoke **24/24 PASS** trên `ps` (interp + VM); gate --fast + psvn gate @ SHA cuối.
