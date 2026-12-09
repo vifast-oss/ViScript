@@ -11,7 +11,7 @@
 
 use std::rc::Rc;
 
-use crate::value::{Value, VisMap};
+use crate::value::{EnumArgs, Name, Value, VisMap};
 
 pub mod derive;
 pub mod encode;
@@ -324,37 +324,41 @@ impl<'a> P<'a> {
 /// (`Null`/`Bool`/`Num`/`Str`/`Arr`/`Obj`). Đầu vào là giá trị **cây cũ** (`Value::Int`,
 /// `Value::Map`, `Value::List`, `Value::none()`…) như `decode` sinh ra.
 pub fn boc(v: Value) -> Value {
+    // **Sóng 116**: dựng thẳng `EnumArgs::One/Zero` — bỏ `Vec` tạm 1 phần tử cho mỗi node
+    // (162k node/2000 vòng), giữ nguyên `Json`/`Name` intern + hành vi.
+    fn node(variant: &str, args: EnumArgs) -> Value {
+        Value::enum_tu(Name::new("Json"), Name::new(variant), args)
+    }
     match v {
-        Value::Int(n) => Value::enum_val("Json", "Num", vec![Value::Int(n)]),
-        Value::Float(f) => Value::enum_val("Json", "Num", vec![Value::Float(f)]),
-        Value::Bool(b) => Value::enum_val("Json", "Bool", vec![Value::Bool(b)]),
-        Value::Str(s) => Value::enum_val("Json", "Str", vec![Value::Str(s)]),
+        Value::Int(n) => node("Num", EnumArgs::One(Value::Int(n))),
+        Value::Float(f) => node("Num", EnumArgs::One(Value::Float(f))),
+        Value::Bool(b) => node("Bool", EnumArgs::One(Value::Bool(b))),
+        Value::Str(s) => node("Str", EnumArgs::One(Value::Str(s))),
         Value::List(mut xs) => {
             // **Sóng 115**: `Rc::make_mut` giữ nguyên `Rc` khi unique, chỉ clone khi chia sẻ.
             for x in Rc::make_mut(&mut xs).iter_mut() {
                 let old = std::mem::replace(x, Value::Unit);
                 *x = boc(old);
             }
-            Value::enum_val("Json", "Arr", vec![Value::List(xs)])
+            node("Arr", EnumArgs::One(Value::List(xs)))
         }
         Value::Set(xs) => {
             let items = Rc::try_unwrap(xs)
                 .map(crate::value::VisSet::into_items)
                 .unwrap_or_else(|r| r.as_slice().to_vec());
-            Value::enum_val(
-                "Json",
+            node(
                 "Arr",
-                vec![Value::list(items.into_iter().map(boc).collect())],
+                EnumArgs::One(Value::list(items.into_iter().map(boc).collect())),
             )
         }
         Value::Map(mut kv) => {
             // **Sóng 115**: giữ nguyên `Rc`/chỉ mục khi unique; CoW chỉ khi chia sẻ.
             Rc::make_mut(&mut kv).map_values_mut(boc);
-            Value::enum_val("Json", "Obj", vec![Value::Map(kv)])
+            node("Obj", EnumArgs::One(Value::Map(kv)))
         }
         // `null` (cây cũ dùng `Option.None`) ⇒ biến thể `Null`.
         Value::Enum(e) if e.enum_name == "Option" && e.variant == "None" => {
-            Value::enum_val("Json", "Null", vec![])
+            node("Null", EnumArgs::Zero)
         }
         other => other,
     }
