@@ -7473,3 +7473,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `stdlib_ty` 287; `api_dong_bang` 3/3; `agent/API-STD.txt` regen 287/24.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (tệp trong `json/`).
+
+### VD-535 — Sóng 137 (`plan/std-csv-delim`): `csv.parse_with`/`csv.encode_with`, API-STD 289/24 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `std.csv` chỉ hỗ trợ dấu phẩy; dữ liệu thực tế hay dùng TSV (`\t`) hoặc `;`.
+- **API (2 hàm, API-STD 287 → 289, module 24 giữ nguyên)**:
+  - `csv.parse_with(s: str, delim: str) -> Result[list[list[str]], Error]` — RFC 4180 với
+    delimiter tuỳ chỉnh; quote kép `""`, field chứa delimiter/`"`/CR/LF phải quote; BOM bỏ qua.
+  - `csv.encode_with(rows: list[list[str]], delim: str) -> Result[str, Error]` — CRLF giữa hàng,
+    không CRLF cuối; quote field chứa delimiter/`"`/CR/LF.
+  - Delimiter phải **đúng một** ký tự, không `"`/CR/LF/NUL; sai ⇒ `Err(Error)` dữ liệu
+    (kể cả `encode_with`, vì chữ ký mới trả `Result`). `csv.parse`/`csv.encode` giữ nguyên
+    hành vi dấu phẩy (tương thích ngược).
+- **Vị trí code**: refactor `dispatch/csv.rs` (`parse_with`/`encode_with` nhận `char`, `parse`/
+  `encode` gọi với `','`), helper `ky_tu`/`hang`; registry 2 hàng, router, counts.
+- **Test**: 3 unit dispatch (RFC, round-trip, delimiter `\t`/`;` + lỗi) + CLI parity
+  interp ≡ VM `stdlib_it/csv_delim.rs`; `stdid_tests` 289; `stdlib_ty` 289; `api_dong_bang` 3/3;
+  `agent/API-STD.txt` regen 289/24.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1.

@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-514`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **523** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **524** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -537,3 +537,4 @@
 | VD-532 | Sóng 134 (`plan/std-args`): `std.args` parse/help, API-STD 280/23 | đã chốt | 7400 |
 | VD-533 | Sóng 135 (`plan/std-log`): `std.log` 5 hàm, API-STD 285/24 | đã chốt | 7429 |
 | VD-534 | Sóng 136 (`plan/std-json-patch`): `json.pointer` + `json.merge_patch`, API-STD 287/24 | đã chốt | 7456 |
+| VD-535 | Sóng 137 (`plan/std-csv-delim`): `csv.parse_with`/`csv.encode_with`, API-STD 289/24 | đã chốt | 7477 |
