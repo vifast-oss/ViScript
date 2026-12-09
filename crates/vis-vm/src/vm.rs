@@ -236,9 +236,7 @@ impl<'a> Vm<'a> {
                 .consts
                 .iter()
                 .map(|c| {
-                    let Some(kind) = lit_kind(c.kind) else {
-                        return None;
-                    };
+                    let kind = lit_kind(c.kind)?;
                     let lit = vis_hir::hir::Lit {
                         kind,
                         text: c.text.clone(),

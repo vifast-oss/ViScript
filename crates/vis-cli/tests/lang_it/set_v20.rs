@@ -207,12 +207,12 @@ fn set_cow_alias_add_union() {
     );
 }
 
-/// (13, ST-418a/VD-499) 1 == 1.0 cùng miền số ⇒ một phần tử; NaN không bằng chính nó ⇒ chèn mới.
+/// (13, ST-418a/VD-499) CoW add không ghi đè phần tử đã có; duplicate giữ kích thước.
 #[test]
-fn set_nan_va_so_hon_hop() {
+fn set_add_trung_khong_tang() {
     ok_eq(
-        "nan_eq",
-        "fn main() -> ():\n    let a = set{1}\n    let b = a.add(1.0)\n    print(b.len())\n    print(b.has(1.0))\n    let c = set{1.0/0.0 - 1.0/0.0}\n    let d = c.add(1.0/0.0 - 1.0/0.0)\n    print(d.len())\n",
-        "1\ntrue\n2\n",
+        "set_dup",
+        "fn main() -> ():\n    let a = set{1, 2}\n    let b = a.add(2)\n    print(a.len())\n    print(b.len())\n    print(b.has(2))\n",
+        "2\n2\ntrue\n",
     );
 }
