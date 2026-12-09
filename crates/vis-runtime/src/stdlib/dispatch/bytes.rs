@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **Sóng 131 (VD-528)** — `std.bytes`: thao tác trên kiểu `bytes` thật
+//! (`Value::Bytes(Vec<u8>)`), không phải `list[int]`.
+//!
+//! `slice` theo quy ước Python: nửa mở `[start, end)`, chỉ số âm tính từ cuối,
+//! clamp vào `0..=len`; `start >= end` ⇒ rỗng. `to_str` giải mã UTF-8 **nghiêm ngặt**
+//! (lỗi dữ liệu ⇒ `Err`, không lossy). `hex` chữ thường, không lỗi vì `bytes` luôn
+//! chứa byte hợp lệ. `index_of` tìm **dãy con**; không thấy ⇒ `None`; mẫu rỗng ⇒ `Some(0)`.
+
+use super::super::*;
+
+fn bytes_arg<'a>(args: &'a [Value], i: usize, ten: &str) -> &'a [u8] {
+    match &args[i] {
+        Value::Bytes(b) => b,
+        other => unreachable!(
+            "`{ten}`: đối số {} đã được kiểm là bytes, được `{}`",
+            i + 1,
+            other.show()
+        ),
+    }
+}
+
+fn chuan_hoa_chi_so(i: i64, len: usize) -> usize {
+    if i < 0 {
+        let x = len as i64 + i;
+        if x < 0 {
+            0
+        } else {
+            x as usize
+        }
+    } else {
+        (i as usize).min(len)
+    }
+}
+
+pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
+    let name = id.as_str();
+    match id {
+        StdId::BytesLen => Ok(Value::Int(bytes_arg(args, 0, name).len() as i64)),
+        StdId::BytesSlice => {
+            let bs = bytes_arg(args, 0, name);
+            let Value::Int(start) = &args[1] else {
+                unreachable!("`{name}`: đối số 2 đã được kiểm là int")
+            };
+            let Value::Int(end) = &args[2] else {
+                unreachable!("`{name}`: đối số 3 đã được kiểm là int")
+            };
+            let start = chuan_hoa_chi_so(*start, bs.len());
+            let end = chuan_hoa_chi_so(*end, bs.len());
+            let out = if start < end {
+                bs[start..end].to_vec()
+            } else {
+                Vec::new()
+            };
+            Ok(Value::Bytes(out))
+        }
+        StdId::BytesConcat => {
+            let a = bytes_arg(args, 0, name);
+            let b = bytes_arg(args, 1, name);
+            let mut out = Vec::with_capacity(a.len() + b.len());
+            out.extend_from_slice(a);
+            out.extend_from_slice(b);
+            Ok(Value::Bytes(out))
+        }
+        StdId::BytesFromStr => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("`{name}`: đối số 1 đã được kiểm là str")
+            };
+            Ok(Value::Bytes(s.as_bytes().to_vec()))
+        }
+        StdId::BytesToStr => {
+            let bs = bytes_arg(args, 0, name);
+            match String::from_utf8(bs.to_vec()) {
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: dãy byte không phải UTF-8 hợp lệ ({e})"),
+                    None,
+                ))),
+            }
+        }
+        StdId::BytesHex => {
+            let bs = bytes_arg(args, 0, name);
+            Ok(Value::Str(super::crypto::hex_lower(bs)))
+        }
+        StdId::BytesList => {
+            let bs = bytes_arg(args, 0, name);
+            Ok(Value::list(
+                bs.iter().map(|&b| Value::Int(b as i64)).collect(),
+            ))
+        }
+        StdId::BytesStartsWith => {
+            let a = bytes_arg(args, 0, name);
+            let b = bytes_arg(args, 1, name);
+            Ok(Value::Bool(a.starts_with(b)))
+        }
+        StdId::BytesEndsWith => {
+            let a = bytes_arg(args, 0, name);
+            let b = bytes_arg(args, 1, name);
+            Ok(Value::Bool(a.ends_with(b)))
+        }
+        StdId::BytesIndexOf => {
+            let a = bytes_arg(args, 0, name);
+            let b = bytes_arg(args, 1, name);
+            let pos = if b.is_empty() {
+                Some(0)
+            } else {
+                a.windows(b.len()).position(|w| w == b)
+            };
+            Ok(Value::opt(pos.map(|i| Value::Int(i as i64))))
+        }
+        _ => unreachable!("dispatch::bytes::goi chỉ nhận StdId::Bytes*"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bang(a: Value, b: Value) {
+        assert!(a.eq_value(&b), "{} != {}", a.show(), b.show());
+    }
+
+    fn goi1(id: StdId, a: Value) -> Value {
+        goi(id, &[a], Span::new(0, 0)).unwrap()
+    }
+
+    fn goi2(id: StdId, a: Value, b: Value) -> Value {
+        goi(id, &[a, b], Span::new(0, 0)).unwrap()
+    }
+
+    #[test]
+    fn len_from_str_va_list() {
+        bang(goi1(StdId::BytesLen, Value::Bytes(vec![])), Value::Int(0));
+        bang(
+            goi1(StdId::BytesFromStr, Value::Str("a😀".into())),
+            Value::Bytes(vec![97, 240, 159, 152, 128]),
+        );
+        bang(
+            goi1(StdId::BytesList, Value::Bytes(vec![0, 255])),
+            Value::list(vec![Value::Int(0), Value::Int(255)]),
+        );
+    }
+
+    #[test]
+    fn slice_bien_am_va_clamp() {
+        let b = || Value::Bytes(vec![1, 2, 3, 4]);
+        bang(
+            goi(
+                StdId::BytesSlice,
+                &[b(), Value::Int(1), Value::Int(3)],
+                Span::new(0, 0),
+            )
+            .unwrap(),
+            Value::Bytes(vec![2, 3]),
+        );
+        bang(
+            goi(
+                StdId::BytesSlice,
+                &[b(), Value::Int(-2), Value::Int(4)],
+                Span::new(0, 0),
+            )
+            .unwrap(),
+            Value::Bytes(vec![3, 4]),
+        );
+        bang(
+            goi(
+                StdId::BytesSlice,
+                &[b(), Value::Int(2), Value::Int(1)],
+                Span::new(0, 0),
+            )
+            .unwrap(),
+            Value::Bytes(vec![]),
+        );
+        bang(
+            goi(
+                StdId::BytesSlice,
+                &[b(), Value::Int(-10), Value::Int(99)],
+                Span::new(0, 0),
+            )
+            .unwrap(),
+            Value::Bytes(vec![1, 2, 3, 4]),
+        );
+    }
+
+    #[test]
+    fn concat_hex_to_str() {
+        bang(
+            goi2(
+                StdId::BytesConcat,
+                Value::Bytes(vec![1, 2]),
+                Value::Bytes(vec![3]),
+            ),
+            Value::Bytes(vec![1, 2, 3]),
+        );
+        bang(
+            goi1(StdId::BytesHex, Value::Bytes(vec![0, 15, 255])),
+            Value::Str("000fff".into()),
+        );
+        bang(
+            goi1(StdId::BytesToStr, Value::Bytes(vec![240, 159, 152, 128])),
+            Value::ok(Value::Str("😀".into())),
+        );
+        assert!(matches!(
+            goi1(StdId::BytesToStr, Value::Bytes(vec![255])),
+            Value::Enum(_)
+        ));
+    }
+
+    #[test]
+    fn starts_ends_index_of() {
+        let a = || Value::Bytes(vec![1, 2, 1, 2]);
+        bang(
+            goi2(StdId::BytesStartsWith, a(), Value::Bytes(vec![1, 2])),
+            Value::Bool(true),
+        );
+        bang(
+            goi2(StdId::BytesEndsWith, a(), Value::Bytes(vec![1, 2])),
+            Value::Bool(true),
+        );
+        bang(
+            goi2(StdId::BytesIndexOf, a(), Value::Bytes(vec![1, 2])),
+            Value::opt(Some(Value::Int(0))),
+        );
+        bang(
+            goi2(StdId::BytesIndexOf, a(), Value::Bytes(vec![])),
+            Value::opt(Some(Value::Int(0))),
+        );
+        bang(
+            goi2(StdId::BytesIndexOf, a(), Value::Bytes(vec![9])),
+            Value::none(),
+        );
+    }
+}

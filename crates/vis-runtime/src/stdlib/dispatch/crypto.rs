@@ -3,7 +3,7 @@ use sha2::{Digest, Sha256, Sha512};
 
 use super::super::*;
 
-fn hex_lower(bytes: &[u8]) -> String {
+pub(crate) fn hex_lower(bytes: &[u8]) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     // **ST-420a (VD-503)**: digest 32 byte (SHA-256) ⇒ ghi vào mảng stack `[u8; 64]` rồi
     // `from_utf8` một lần — bỏ 64 lượt `String::push` (mỗi lượt kiểm UTF-8 + tăng len).

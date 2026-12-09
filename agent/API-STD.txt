@@ -16,6 +16,16 @@ base64.decode_url	(str) -> Result[list[int], Error]
 base64.encode	(list[int]) -> str
 base64.encode_str	(str) -> str
 base64.encode_url	(list[int]) -> str
+bytes.concat	(bytes, bytes) -> bytes
+bytes.ends_with	(bytes, bytes) -> bool
+bytes.from_str	(str) -> bytes
+bytes.hex	(bytes) -> str
+bytes.index_of	(bytes, bytes) -> int?
+bytes.len	(bytes) -> int
+bytes.list	(bytes) -> list[int]
+bytes.slice	(bytes, int, int) -> bytes
+bytes.starts_with	(bytes, bytes) -> bool
+bytes.to_str	(bytes) -> Result[str, Error]
 crypto.ct_eq	(str, str) -> bool
 crypto.hex_decode	(str) -> Result[list[int], Error]
 crypto.hex_encode	(list[int]) -> Result[str, Error]

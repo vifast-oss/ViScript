@@ -359,14 +359,25 @@ std_registry! {
     RegexSplit => "regex.split": [Ty::Str, Ty::Str] -> Ty::ResultListStrStr,
     // ----- std.proc (Sóng 126, VD-523) -----
     ProcRun => "proc.run": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultMapStrErr,
+    // ----- std.bytes (Sóng 131, VD-528) -----
+    BytesLen => "bytes.len": [Ty::Bytes] -> Ty::Int,
+    BytesSlice => "bytes.slice": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::Bytes,
+    BytesConcat => "bytes.concat": [Ty::Bytes, Ty::Bytes] -> Ty::Bytes,
+    BytesFromStr => "bytes.from_str": [Ty::Str] -> Ty::Bytes,
+    BytesToStr => "bytes.to_str": [Ty::Bytes] -> Ty::ResultStrErr,
+    BytesHex => "bytes.hex": [Ty::Bytes] -> Ty::Str,
+    BytesList => "bytes.list": [Ty::Bytes] -> Ty::ListInt,
+    BytesStartsWith => "bytes.starts_with": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
+    BytesEndsWith => "bytes.ends_with": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
+    BytesIndexOf => "bytes.index_of": [Ty::Bytes, Ty::Bytes] -> Ty::OptInt,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 20] = [
+pub const MODULES: [&str; 21] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
-    "base64", "env", "io", "rand", "url", "csv", "regex", "proc",
+    "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

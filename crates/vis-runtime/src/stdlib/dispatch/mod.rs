@@ -8,6 +8,7 @@
 //! / `agent/API-STD.txt` (không ghim số ở comment).
 
 pub(crate) mod base64;
+pub(crate) mod bytes;
 pub(crate) mod crypto;
 pub(crate) mod csv;
 pub(crate) mod env;

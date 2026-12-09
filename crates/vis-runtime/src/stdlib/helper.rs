@@ -198,6 +198,8 @@ pub(crate) mod chung {
             Ty::Int => matches!(a, Value::Int(_)),
             Ty::Str => matches!(a, Value::Str(_)),
             Ty::Bool => matches!(a, Value::Bool(_)),
+            // **Sóng 131 (VD-528)** — `std.bytes` nhận `Value::Bytes` thật.
+            Ty::Bytes => matches!(a, Value::Bytes(_)),
             // **VD-270 (list-mean)**: phần tử `list[float]` — kiểm runtime khi dữ liệu không kiểu.
             Ty::Float => matches!(a, Value::Float(_)),
             // **Sóng 117 (VD-514)**: `list[int]` cho `std.base64.encode*`.

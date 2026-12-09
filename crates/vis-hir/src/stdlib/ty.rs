@@ -11,6 +11,8 @@ pub enum Ty {
     Int,
     Str,
     Bool,
+    /// **Sóng 131 (VD-528)** — kiểu `bytes` thật (`Value::Bytes`, `Type::Bytes`).
+    Bytes,
     /// **VD-270 (list-mean)** — `float` vô hướng: phần tử của tham số `list[float]` cho
     /// `std.list.mean`. Trước VD này `Ty` chưa có biến thể `float` vì chưa hàm `std.*` nào
     /// **nhận** float (chỉ có `float?` ở vị trí **trả**).
@@ -120,6 +122,7 @@ impl Ty {
             Ty::Int => Type::Int,
             Ty::Str => Type::Str,
             Ty::Bool => Type::Bool,
+            Ty::Bytes => Type::Bytes,
             // **VD-270 (list-mean)** — phần tử `list[float]` là `float` thật.
             Ty::Float => Type::Float,
             Ty::ListInt => Type::List(Box::new(Type::Int)),
@@ -225,6 +228,7 @@ impl Ty {
             Ty::Int => "int",
             Ty::Str => "str",
             Ty::Bool => "bool",
+            Ty::Bytes => "bytes",
             // **VD-270 (list-mean)**
             Ty::Float => "float",
             Ty::ListInt => "list[int]",

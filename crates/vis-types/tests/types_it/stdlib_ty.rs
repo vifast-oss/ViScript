@@ -57,8 +57,8 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     // chi tiết trong `CHANGELOG.md` / `agent/archive/journal-pre-v040/vd260-report.md`. Assertion dưới khoá tổng.
     assert_eq!(
         FUNCS.len(),
-        258,
-        "bảng chữ ký phải đủ 258 hàm (VD-525: thêm crypto sha512/hmac_sha512)"
+        268,
+        "bảng chữ ký phải đủ 268 hàm (VD-528: thêm std.bytes)"
     );
 }
 
