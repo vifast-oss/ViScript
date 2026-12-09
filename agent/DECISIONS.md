@@ -7916,3 +7916,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      vòng nóng dùng `m[k] = v`.
 - **Không làm**: fast path `tach_dich` (P1 hiệu năng) — sóng riêng; `m[k]=v` đã O(1).
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-559 — Sóng 161 (`plan/std-async-safety`): `AsyncNet::try_new` + `VS0415` cho async sai chỗ *(A0, 2026-12-10)*
+
+- **Bối cảnh**: (a) S159 đổi `AsyncNet::new -> io::Result<Self>` — source-breaking cho embedder vì
+  `new` là `pub`; (b) audit test phát hiện `VS0415` **không có emitter reachable**: parser nhận
+  `async` trước `type`/`enum`/`trait`/`const`, lowering bỏ qua ⇒ `vis check` exit 0 im lặng dù
+  SPEC §"async sai chỗ" đòi `VS0415`; (c) parser recovery chỉ có test 1 lỗi.
+- **Sửa (API std giữ 317/26)**:
+  1. `async_net/conn.rs`: tách `pub fn try_new -> io::Result<Self>`; thêm lại
+     `pub fn new(bool) -> Self` gọi `try_new(...).expect(..)` — giữ tương thích nguồn cho embedder.
+     CLI + test call sites dùng `try_new`; `moi_voi_goc_tls` dùng `try_new`.
+  2. `vis-types/src/lower/khai_bao.rs` `build_item`: `async` trên `Type/Enum/Trait/ConstDecl`
+     ⇒ `VS0415` (TYPE_CODES[7]) tại span khai báo; vẫn hạ item để không dồn lỗi giả.
+  3. Test: `lang_it/trait_cli` 4 ca async sai chỗ + `async fn` không hồi quy;
+     `syntax_it/errors` recovery 2 lỗi độc lập (VS0103 byte 10 → VS0201 sau).
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.

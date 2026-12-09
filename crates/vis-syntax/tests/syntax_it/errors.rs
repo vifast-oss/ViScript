@@ -116,3 +116,16 @@ fn tep_sach_khong_co_chan_doan() {
         "`self.x` phải có node field"
     );
 }
+
+/// **Sóng 161 (VD-559)** — hồi quy recovery: hai lỗi **độc lập** (lexer `$` dòng 1, parser `@`
+/// dòng 2) vẫn cho **đúng 2** chẩn đoán theo thứ tự nguồn, không panic, không nuốt lỗi sau.
+#[test]
+fn hai_loi_doc_lap_giu_thu_tu_va_khong_panic() {
+    let src = "let a = 1 $\nlet b = 2 @\n";
+    let d = diags(src);
+    assert_eq!(d.len(), 2, "phải đúng 2 chẩn đoán: {d:?}");
+    assert_eq!(d[0].0, "VS0103", "lỗi 1 phải là lexer: {d:?}");
+    assert_eq!(d[0].1, 10, "lỗi 1 tại `$` (byte 10): {d:?}");
+    assert_eq!(d[1].0, "VS0201", "lỗi 2 phải là parser: {d:?}");
+    assert!(d[1].1 > d[0].1, "lỗi 2 phải sau lỗi 1: {d:?}");
+}
