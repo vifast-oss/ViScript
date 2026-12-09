@@ -7813,3 +7813,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `acc`); `stdid_tests` 315; `stdlib_ty` 315; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-553 — Sóng 155 (`plan/vi-du-tong-hop`): ví dụ tổng hợp reduce/sort_desc/map.invert *(A0, 2026-12-10)*
+
+- **Bối cảnh**: ba API mới (`list.reduce`, `list.sort_desc`, `map.invert`) chưa có ví dụ chung;
+  thêm một mẫu báo cáo ngắn, chạy được cả hai engine.
+- **Thêm (không đổi API)**:
+  - `vi-du/tong-hop.vis` — `list.reduce` tính tổng, `list.sort_desc` xếp giảm dần,
+    `map.invert` đảo mã vùng, `reduce` ghép nhãn có dấu `; `.
+  - `test/vi-du-smoke.sh` mở rộng **44 → 48 ca** (2 engine × 24), kiểm dòng tổng và đảo mã.
+  - `README.md` liệt kê ví dụ mới.
+- **Không đổi**: API-STD giữ 315/26, không thêm Ty/module, không đổi code runtime.
+- **Bằng chứng**: smoke **48/48 PASS** trên `ps` (interp + VM); gate --fast + psvn gate.
