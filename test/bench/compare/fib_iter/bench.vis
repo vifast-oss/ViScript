@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+fn main():
+    let modu = 1000000007
+    let n = 200000
+    var a = 0
+    var b = 1
+    var checksum = 0
+    var i = 0
+    while i < n:
+        let t = (a + b) % modu
+        a = b
+        b = t
+        if i % 10000 == 0:
+            checksum = (checksum + a) % modu
+        i = i + 1
+    print("fib_iter")
+    print(n)
+    print(a)
+    print(checksum)

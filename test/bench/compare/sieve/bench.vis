@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+fn main():
+    let n = 30000
+    var is_prime: list[bool] = []
+    var i = 0
+    while i <= n:
+        is_prime.push(true)
+        i = i + 1
+    is_prime[0] = false
+    is_prime[1] = false
+    var p = 2
+    while p * p <= n:
+        if is_prime[p]:
+            var j = p * p
+            while j <= n:
+                is_prime[j] = false
+                j = j + p
+        p = p + 1
+    var count = 0
+    var checksum = 0
+    i = 2
+    while i <= n:
+        if is_prime[i]:
+            count = count + 1
+            checksum = (checksum + i) % 1000000007
+        i = i + 1
+    print("sieve")
+    print(n)
+    print(count)
+    print(checksum)

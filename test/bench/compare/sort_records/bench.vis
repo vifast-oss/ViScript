@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.list
+
+type Rec:
+    key: int
+    val: int
+
+fn main():
+    let n = 2000
+    var xs: list[Rec] = []
+    var x = 1
+    var i = 0
+    while i < n:
+        x = (x * 48271) % 2147483647
+        let key = x % 100000
+        let val = (x // 100000) % 1000
+        xs = xs.push(Rec(key: key, val: val))
+        i = i + 1
+    let sorted = list.sort_by(xs, r => r.key)
+    print("sort_records")
+    print(n)
+    var j = 0
+    while j < 5:
+        let r = sorted[j]
+        print("{r.key}:{r.val}")
+        j = j + 1
+    j = n - 5
+    while j < n:
+        let r = sorted[j]
+        print("{r.key}:{r.val}")
+        j = j + 1

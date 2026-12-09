@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.str
+
+fn main():
+    let base = "  Xin chào,  thế giới!  Tiếng Việt có dấu: ă â đ ê ô ơ ư.  "
+    let rounds = 2000
+    var checksum = 0
+    var last_len = 0
+    var i = 0
+    while i < rounds:
+        let t = str.trim(base)
+        let parts = str.split(t, " ")
+        let joined = str.join(parts, "-")
+        let replaced = str.replace(joined, "ế", "e")
+        let replaced2 = str.replace(replaced, "ă", "a")
+        let cc = str.char_count(replaced2)
+        checksum = checksum + cc
+        last_len = str.char_count(joined)
+        i = i + 1
+    print("str_transform")
+    print(rounds)
+    print(last_len)
+    print(checksum)

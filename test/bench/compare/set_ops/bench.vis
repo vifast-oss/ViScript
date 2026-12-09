@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+fn main():
+    let n = 1000
+    var a: set[int] = set{}
+    var i = 0
+    while i < n:
+        a = a.add(i)
+        i = i + 1
+    var b: set[int] = set{}
+    i = 500
+    while i < 1500:
+        b = b.add(i)
+        i = i + 1
+    var has_count = 0
+    i = 0
+    while i < 2000:
+        if a.has(i):
+            has_count = has_count + 1
+        i = i + 1
+    let u = a.union(b)
+    let inter = a.intersect(b)
+    let d = a.diff(b)
+    let checksum = has_count + u.len() * 1000000 + inter.len() * 1000 + d.len()
+    print("set_ops")
+    print(n)
+    print(has_count)
+    print(u.len())
+    print(inter.len())
+    print(d.len())
+    print(checksum)

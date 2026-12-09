@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.map
+
+fn main():
+    let n = 1000
+    let lookups = 100000
+    var m: map[str, int] = {}
+    var j = 0
+    while j < n:
+        m["k{j}"] = j * 3
+        j = j + 1
+    var x = 1
+    var sum = 0
+    var i = 0
+    while i < lookups:
+        x = (x * 48271) % 2147483647
+        let key = "k{x % n}"
+        sum = sum + (m.get(key) ?? 0)
+        i = i + 1
+    print("map_lookup")
+    print(n)
+    print(lookups)
+    print(sum)

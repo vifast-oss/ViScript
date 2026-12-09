@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+fn main():
+    let n = 50000
+    let take_n = 3000
+    var xs: list[int] = []
+    var i = 0
+    while i < n:
+        xs.push(i)
+        i = i + 1
+    var sum = 0
+    for v in xs.stream().filter(x => x % 3 == 0).map(x => x * x).take(take_n):
+        sum = sum + v
+    print("stream_pipeline")
+    print(n)
+    print(take_n)
+    print(sum)
