@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-514`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **540** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **541** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -554,3 +554,4 @@
 | VD-549 | Sóng 151 (`plan/std-str-chars`): `str.chars` + `str.from_chars`, API-STD 313/26 | đã chốt | 7750 |
 | VD-550 | Sóng 152 (`plan/vi-du-json-unicode`): ví dụ JSON cấu hình + Unicode | đã chốt | 7768 |
 | VD-551 | Sóng 153 (`plan/std-map-invert`): `map.invert`, API-STD 314/26 | đã chốt | 7784 |
+| VD-552 | Sóng 154 (`plan/std-list-reduce`): `list.reduce`, API-STD 315/26 | đã chốt | 7798 |

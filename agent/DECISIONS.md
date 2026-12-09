@@ -7794,3 +7794,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   chuỗi, rỗng, khoá `int`); `stdid_tests` 314; `stdlib_ty` 314; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-552 — Sóng 154 (`plan/std-list-reduce`): `list.reduce`, API-STD 315/26 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: tổng hợp danh sách với trạng thái tuỳ ý (không chỉ `sum`/`product`) phải viết
+  vòng `while`; thêm fold trái cấp thư viện, 0 dep.
+- **API (1 hàm, API-STD 314 → 315, module 26 giữ nguyên)**:
+  - `list.reduce(xs: list[T], init: U, f: fn(U, T) -> U) -> U` — fold **trái**: `acc = f(acc, x)`
+    từng phần tử theo thứ tự; rỗng ⇒ `init` (không gọi `f`); `f` gọi **đúng một lần** mỗi phần
+    tử; trap/lỗi của `f` lan truyền nguyên vẹn; `acc` được **đổi kiểu** qua lambda (ví dụ
+    `str + str(x)`).
+- **Kiểu**: thêm `Ty::Fn2` (`fn(U, T) -> U`); lambda chưa chú thích hạ `Type::Error` như
+  `FnKhoa`/`FnStr`/`FnBool`, tyck bỏ qua kiểm kiểu trả, runtime nhận `Fn`/`Vm`/`Builtin`;
+  `api_dong_bang` render `fn(U, T) -> U`.
+- **Vị trí code**: `dispatch/list.rs` (gọi `host.call` 2 đối số); registry/router/counts;
+  `agent/API-STD.txt` regen 315/26.
+- **Test**: CLI parity interp ≡ VM `stdlib_it/list_reduce.rs` (int, str, rỗng, tích, đổi kiểu
+  `acc`); `stdid_tests` 315; `stdlib_ty` 315; `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
