@@ -7634,3 +7634,24 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   300; `api_dong_bang` 3/3.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
   R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).
+
+### VD-543 — Sóng 145 (`plan/std-str-parse`): `str.parse_bool` + `str.to_fixed`, API-STD 302/25 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `std.str` có `parse_int`/`parse_float` nhưng thiếu parse bool tất định và
+  định dạng số thực với số chữ số thập phân cố định (báo cáo/tiền tệ) — người dùng phải tự
+  cắt chuỗi.
+- **API (2 hàm, API-STD 300 → 302, module 25 giữ nguyên)**:
+  - `str.parse_bool(s: str) -> bool?` — chỉ nhận **đúng** `"true"`/`"false"` (phân biệt hoa
+    thường); `"True"`, `"1"`, `"yes"`… ⇒ `None`; không trap. Chọn strict để tránh nhập nhằng
+    locale/`on`/`off`.
+  - `str.to_fixed(f: float, n: int) -> Result[str, Error]` — đúng `n` chữ số thập phân,
+    `n ∈ 0..=17`; ngoài miền ⇒ **`Err` dữ liệu** (không trap) kèm số thực tế; làm tròn theo
+    biểu diễn nhị phân `f64` (round-half-to-even), `NaN` ⇒ `"NaN"`, `±inf` ⇒ `"inf"`/`"-inf"`,
+    `-0.0` giữ dấu.
+- **Vị trí code**: `crates/vis-runtime/src/stdlib/str/parse.rs` (2 module nhỏ + unit test);
+  dispatch/registry/router; `agent/API-STD.txt` regen 302/25.
+- **Test**: unit `parsebool`/`tofixed` (true/false, hoa thường, miền `n`, NaN/inf/-0.0) +
+  CLI parity interp ≡ VM `stdlib_it/str_parse_fixed.rs`; `stdid_tests` 302; `stdlib_ty` 302;
+  `api_dong_bang` 3/3.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, VBC1=2, `API-CODES = 57`,
+  R8 không thêm tệp cấp 1 (test trong `stdlib_it/` + `#[path]`).

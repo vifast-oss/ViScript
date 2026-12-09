@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-514`, 2026-12-09). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **531** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **532** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -545,3 +545,4 @@
 | VD-540 | Sóng 142 (`plan/vi-du-etl`): ví dụ ETL SQLite + log analyzer | đã chốt | 7580 |
 | VD-541 | Sóng 143 (`plan/std-proc-with`): `proc.run_with` (cwd + env), API-STD 297/25 | đã chốt | 7594 |
 | VD-542 | Sóng 144 (`plan/std-list-analytics`): `list.frequency`/`group_by`/`partition`, API-STD 300/25 | đã chốt | 7613 |
+| VD-543 | Sóng 145 (`plan/std-str-parse`): `str.parse_bool` + `str.to_fixed`, API-STD 302/25 | đã chốt | 7638 |
