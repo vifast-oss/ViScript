@@ -199,10 +199,6 @@ pub(crate) fn spawn_task(
     Ok(Value::Task(t))
 }
 
-fn code_budget() -> &'static vis_diag::Code {
-    &vis_diag::RUNTIME_CODES[9]
-}
-
 /// **ST-317b**: áp outcome qua nguồn chung `vis_runtime::worker`, rồi báo `frame_task_done`
 /// theo scheduler của VM.
 fn apply_outcome(vm: &mut Vm<'_>, o: vis_runtime::worker::TaskOutcome) {

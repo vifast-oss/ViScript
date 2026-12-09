@@ -7998,3 +7998,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   khóa vi/en/ja, đồng thời cấm câu cũ.
 - **Không đổi**: `agent/API-CODES.txt` (chuỗi sổ đóng băng giữ theo `VD-129`); API-STD 317/26.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-564 — Sóng 166 (`plan/std-dead-code`): xoá 5 hàm chết đã audit *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit dead-code (subq) chỉ ra các item 0 tham chiếu toàn repo nhưng bị
+  `#[allow(dead_code)]`/đặt tên `_` che:
+  `vm/worker.rs::code_budget` (chỉ trả `RUNTIME_CODES[9]`), `vm_frame.rs::_frame_touch`,
+  `tyck/expr/mod.rs::_giu`, `vistest.rs::_mode`, `loader/cache.rs::nap_co_phi` (bản cũ **bỏ qua**
+  `source_hash`; bản dùng thật là `nap_co_phi_kiem`).
+- **Sửa**: xoá cả 5; bỏ `HPat` khỏi import `tyck/expr/mod.rs`. 0 đổi hành vi (không item nào được
+  gọi); `cargo check --workspace` **0 warning**; unit test `vis-vm`/`vis-types`/`vis-loader` PASS.
+- **Không làm trong sóng này**: gỡ các `#[allow(dead_code)]` còn lại (một số item thật sự dùng
+  qua `#[cfg(test)]`/feature) — để sóng riêng có kiểm chứng từng cái.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.

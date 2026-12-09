@@ -4,7 +4,7 @@
 //! **ST-318c** — tách tệp theo nhóm biểu thức (0 đổi hành vi/API): `toan_tu` (toán tử nhị phân),
 //! `builtin` (`std.*` + tên dựng sẵn); `goi`/`kenh`/`phu` đã tách từ trước.
 
-use vis_hir::hir::{HCond, HExpr, HPat, HStmt, UnOp};
+use vis_hir::hir::{HCond, HExpr, HStmt, UnOp};
 use vis_hir::ty::{EnumId, Type};
 
 use super::{Checker, ARG_COUNT, MISMATCH, NO_FIELD, NO_TYPE};
@@ -594,10 +594,6 @@ impl<'a> Checker<'a> {
         Type::Enum(id)
     }
 }
-
-/// Giữ chỗ: `HPat`/`HStmt` dùng ở module khác (tránh import thừa).
-#[allow(dead_code)]
-fn _giu(_: &HPat, _: &HStmt) {}
 
 /// **ST-410c**: kiểu phần tử hợp lệ cho `set[T]` (so sánh bằng được, băm ổn định).
 fn la_kieu_set_hop_le(t: &vis_hir::Type) -> bool {

@@ -193,9 +193,5 @@ fn json_body(cases: &[CaJson], hong: usize) -> String {
     )
 }
 
-/// `vis test` chỉ dùng ở chế độ script/lệnh — giữ tham chiếu để `Mode` không bị bỏ (tài liệu hoá).
-#[allow(dead_code)]
-fn _mode(_: Mode) {}
-
 #[cfg(test)]
 mod tests;

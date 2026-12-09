@@ -176,17 +176,6 @@ pub fn duong_dan(k: &[u8; 32]) -> Option<PathBuf> {
     Some(thu_muc()?.join(ten))
 }
 
-/// **ST-290 (VD-273)** — nạp **cả** module lẫn bảng phí từ cache có trailer `VFEE` (artifact
-/// được đóng dấu `INSTRUMENTED_VERSION`). Trả `None` nếu thiếu/hỏng ⇒ caller biên dịch lại.
-///
-/// Module được hạ dấu về `VERSION` sau khi tách bảng phí: bytecode **không đổi**, dấu `3` chỉ
-/// bảo vệ đường nạp (VD-257); đường chạy thường (`Vm::run` → `verify`) nhận `VERSION`.
-pub fn nap_co_phi(k: &[u8; 32]) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
-    let p = duong_dan(k)?;
-    let bytes = std::fs::read(&p).ok()?;
-    nap_tu_bytes_kiem(&bytes, None)
-}
-
 /// **ST-396a (ADR-006 #114)** — helper nội bộ: nạp artifact từ bytes và đối chiếu `m.source_hash`
 /// với băm nguồn mong đợi. Lệch ⇒ trả `None` để biên dịch lại từ nguồn thật.
 pub(crate) fn nap_tu_bytes_kiem(

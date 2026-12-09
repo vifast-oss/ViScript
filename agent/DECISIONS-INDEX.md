@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-563`, 2026-12-10). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-564`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **552** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **553** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -566,3 +566,4 @@
 | VD-561 | Sóng 163 (`plan/std-map-insert-fastpath`): fast path `map.insert/remove/merge` | đã chốt | 7954 |
 | VD-562 | Sóng 164 (`plan/std-field-of`): một nguồn đọc trường cho frame/async | đã chốt | 7977 |
 | VD-563 | Sóng 165 (`plan/std-explain-vs0204`): `explain VS0204` khớp emitter | đã chốt | 7990 |
+| VD-564 | Sóng 166 (`plan/std-dead-code`): xoá 5 hàm chết đã audit | đã chốt | 8002 |
