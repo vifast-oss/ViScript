@@ -8624,8 +8624,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      `app.js`/`playground.js` luôn gửi `engine: "vm"`; bỏ `defaultEngine`
      khỏi `playground.json`; câu chữ nhắc chọn engine trong trang chủ và
      trang lỗi-thường-gặp chuyển sang mặc định VM/ngân sách chung.
-  6. Viền focus trong editor đổi từ đỏ gắt sang hổ phách mềm trong suốt
-     (`outline rgba(255,184,77,.55)`), giữ focus toàn cục cho các phần tử khác.
+  6. Focus ô nhập liệu không đóng khung màu: textarea/input `outline: none`
+     khi `:focus-visible` (con trỏ soạn là đủ tín hiệu); viền focus toàn cục
+     giữ nguyên cho nút bấm/liên kết để không mất điều hướng bàn phím.
 - **Test**: đóng gói lại dist (gồm `brand/`, `playground.js`, `highlight.js`);
   E2 trên dist mới **12/12 ở VM** (không còn trục interp vì UI đã bỏ chọn);
   node kiểm tra scanner: round-trip đủ 12 bài + ~30 ca biên (chuỗi đa dòng

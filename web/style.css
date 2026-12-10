@@ -149,7 +149,7 @@ select, input[type="search"] { font: inherit; }
   background: transparent; color: transparent; caret-color: #ffb84d;
   border: 0; outline: none; resize: vertical;
 }
-.editor-stack textarea:focus-visible { outline: 2px solid rgba(255, 184, 77, 0.55); outline-offset: -2px; }
+.editor-stack textarea:focus-visible { outline: none; }
 .tok-kw { color: var(--hi-keyword); }
 .tok-str { color: var(--hi-string); }
 .tok-num { color: var(--hi-number); }
@@ -232,6 +232,8 @@ table { border-collapse: collapse; margin: 0.8rem 0; }
 th, td { border: 1px solid var(--line); padding: 0.4rem 0.7rem; text-align: left; }
 
 :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; border-radius: 4px; }
+/* Ô nhập liệu đang gõ: không đóng khung màu khi focus (con trỏ soạn đã đủ tín hiệu). */
+input:focus-visible, textarea:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ---------- Trang chủ: hero + các mục giới thiệu (VD-591) ---------- */

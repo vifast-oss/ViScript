@@ -51,3 +51,22 @@
 - **Rollback của lượt redesign:** dòng `# rollback (một dòng)` do script deploy
   in ở lượt áp này (TS mới) — xem log phiên deploy trong lịch sử phiên làm việc;
   thư mục `dist.bak-<TS>` trên `jp` là đệm lui.
+
+## Deploy homepage + highlight + logo — 2026-12-10 (sau R126)
+
+- **Đích:** cùng `/opt/viscript-web` trên `jp`; artifact từ mã nguồn
+  `d2b782f0` (VD-590 + VD-591) qua `bin/vis-web-build --apply` rồi
+  `VIS_WEB_ROOT=/home/ps/ViScript web/deploy/vis-web-deploy.sh --apply`.
+  Wasm giữ nguyên sha `095aadbd4759…` (0 tệp Rust đổi), gzip-9 1.476.348 B.
+- **Nghiệm thu trực tiếp bằng agent-browser trên site sống (đều đạt):**
+  header có logo icon (tải thật, 32px) cạnh wordmark; favicon SVG 200;
+  không còn phần tử chọn engine (`[data-engine]`, `#engine`, select trong
+  widget đều 0); hero hai cột + widget Bài 1 chạy thật cho
+  `Xin chào, ViScript!` exit 0; bản mobile 390px xếp một cột, logo giữ nguyên.
+  `/healthz` → `ok`. Lúc vừa áp, trang trả 503 trong giây đầu (container đang
+  khởi động) rồi lên 200 — đã kiểm lại sau đó.
+- **Ảnh chụp:** `/tmp/home2-{desktop,mobile-c}.png`,
+  `/tmp/home2-{toml-b,range}.png`, `/tmp/live-home-{desktop,mobile}.png`
+  ở máy làm việc.
+- **Rollback của lượt này:**
+  `ssh root@100.104.111.17 "cd /opt/viscript-web && mv dist dist.bad-20261210164133 && mv dist.bak-20261210164133 dist && docker compose up -d --build"`
