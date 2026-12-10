@@ -8136,3 +8136,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   đúng thông điệp; `csv-join` không đối số ⇒ exit 0 + usage.
 - **Test**: `test/vi-du-smoke.sh` **78/78 PASS** cả hai engine; `vis-dev gate --fast` PASS.
 - **Bất biến**: API giữ 317/26, `API-CODES = 57`, VBC1=2, `Value` 32 B, 0 dep mới.
+
+### VD-574 — Sóng 176 (`plan/std-map-filter`): callback trap của `map.filter` *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit P2 test coverage — `map.filter` có ca thứ tự/khoá `int`/non-bool/arity/kiểu
+  nhưng **thiếu ca callback trap giữa chừng**: chưa chứng minh không in map dở dang và hai engine
+  giống nhau từng byte khi lỗi.
+- **Sửa**: thêm ca `map_filter_callback_trap_khong_in_ket_qua_dang_do` — callback gọi
+  `assert(false, "hỏng giữa chừng")` trên `{"a":1, "b":2}`; kỳ vọng exit **101**, stdout **rỗng**,
+  stderr `VS0501` + thông điệp, parity `interp` ≡ `vm`; probe trước khi viết xác nhận cả hai engine.
+- **Test**: `map_filter` 5/5 PASS (1 ca mới); `vis-dev gate --fast` PASS.
+- **Bất biến**: API giữ 317/26, `API-CODES = 57`, VBC1=2, `Value` 32 B, 0 dep mới.

@@ -98,3 +98,21 @@ fn main():
     assert_eq!(c, 2, "phải bị từ chối tĩnh; stderr: {e}");
     assert!(e.contains("VS0412"), "stderr: {e}");
 }
+
+#[test]
+fn map_filter_callback_trap_khong_in_ket_qua_dang_do() {
+    // **Sóng 176 (VD-574)** — callback trap giữa chừng: exit 101, stdout rỗng (không lộ map
+    // dở dang), mã VS0501 + thông điệp gốc; hai engine phải giống nhau từng byte.
+    let src = r#"use std.map
+fn hong(k: str, v: int) -> bool:
+    assert(false, "hỏng giữa chừng")
+    return true
+fn main():
+    print(map.filter({"a": 1, "b": 2}, hong))
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 101, "callback trap ⇒ exit 101; stdout: {o}");
+    assert!(o.is_empty(), "không được in map dở dang: {o}");
+    assert!(e.contains("VS0501"), "stderr: {e}");
+    assert!(e.contains("hỏng giữa chừng"), "stderr: {e}");
+}
