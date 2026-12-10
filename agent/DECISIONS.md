@@ -8848,3 +8848,7 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   từ tag, GitHub Release, E2E cài đặt ba máy, deploy web từ tag.
 - **Bất biến**: giữ nguyên mọi tag/release cũ; `API-CODES = 57`; `VBC1 VERSION = 2`;
   chỉ số `StdId` cũ không đổi (hàm mới nối cuối bảng registry).
+- **Kết quả thật**: cổng trước phát hành đạt toàn bộ (gate ps + psvn, clippy
+  workspace, workspace test, vis-diff 100k `lech=0`, wasm targets, bench
+  self-test, vscode check/pack); E2E cài đặt từ release đạt trên Linux, Windows
+  và macOS arm64 native, x86_64 qua Rosetta; `SHA256SUMS` tải về tự kiểm 12/12.
