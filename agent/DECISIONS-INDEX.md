@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-581`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **580** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **583** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -594,3 +594,6 @@
 | VD-589 | Web redesign (`plan/web-redesign`): giao diện hoàn chỉnh + nhúng playground, mặc định VM | đã chốt | 8511 |
 | VD-590 | Web play-button + favicon (`plan/web-play-button`): nút Chạy nổi trong khung code, icon ViScript | đã chốt | 8562 |
 | VD-591 | Web homepage + highlight + logo + bỏ chọn engine (`plan/web-play-button`): trang chủ giới thiệu, tô cú pháp đúng lexer, luôn chạy VM | đã chốt | 8585 |
+| VD-592 | Web mini-game + tách sân chơi (`plan/web-mini-game`): game điều khiển nhân vật bằng code mobile-first, sân chơi trang riêng, widget bỏ lặp, gạch dài chỉ ở tiêu đề | đã chốt | 8641 |
+| VD-593 | Web ví dụ nâng cao 19 bài (`plan/web-mini-game`): thêm type/with, Result, enum, closure, async, trait và bài đặt tên tiếng Việt có dấu | đã chốt | 8700 |
+| VD-594 | Phát hành v0.3.0 (`main` sau đợt web): bump minor, thêm asset macOS | đã chốt | 8743 |

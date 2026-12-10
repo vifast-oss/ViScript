@@ -8637,3 +8637,135 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: `worker.js` không đổi một dòng (giao thức engine giữ nguyên,
   tầng UI luôn gửi vm); 0 tệp Rust; không thêm JS mới ngoài `playground.js`
   đã có (hero dùng lại widget); `<title>` trang chủ giữ nguyên.
+
+### VD-592 — Web mini-game + tách sân chơi (`plan/web-mini-game`): game điều khiển nhân vật bằng code mobile-first, sân chơi trang riêng, widget bỏ lặp, gạch dài chỉ ở tiêu đề *(A0, 2026-12-10)*
+
+- **Bối cảnh**: chủ dự án yêu cầu bổ sung mini-game điều khiển nhân vật cơ bản
+  bằng code chơi trực tiếp trên web (mobile-first, desktop responsive); tách
+  phần sân chơi đầy đủ ra khỏi trang chủ thành trang riêng; widget bài học đã
+  có nút ▶ trong khung mã thì bỏ nút Chạy lớn phía dưới và bỏ khối mã tĩnh
+  trùng phía trên; dấu gạch dài (—) chỉ dùng ở title, phần thân không dùng;
+  câu hero sửa thành “được viết bằng Rust” (bản cài đặt viết bằng Rust, mã
+  nguồn ViScript biên dịch sang bytecode chạy trên VM — không gọi là thông dịch).
+- **Sửa**:
+  1. Mini-game `web/guide/mini-game.html` + `web/mini-game.js` + khối `.mg-*`
+     trong `web/style.css`: chương trình ViScript in khung hình theo giao thức
+     `frame:<buoc>:<diem>` + lưới `# . o D @` (9×7) + dòng cuối
+     `end:<THANG|CHUAXONG>:<diem>:<buoc>` (luật chốt sau đối chiếu hai thiết kế
+     độc lập + chạy thật `vis`: chạm `D` là thắng, xu tính điểm, `@` che `D` ở
+     khung cuối nên host chỉ tin `end:`); canvas vẽ nhân vật/xu/đích, phát lại
+     350 ms/khung có ◀/▶/Tạm dừng/tiến trình, `prefers-reduced-motion` nhảy
+     khung cuối; D-pad cảm ứng 64px và phím mũi tên/WASD chèn token vào
+     `cac_buoc` trong mã (ngoài ô soạn mới bắt phím), xem trước mô phỏng JS gắn
+     nhãn và tự tắt khi mã ngoài `cac_buoc` đổi; 3 nhiệm vụ (thu xu đầu tiên,
+     về đích 20 bước mẫu, đâm tường phải đứng yên); client Worker riêng đọc
+     thẳng `stdout` của `run-done`, không sửa `worker.js`/`playground.js`/`app.js`.
+  2. Tách sân chơi: khối sân chơi đầy đủ chuyển nguyên văn sang
+     `web/playground.html` (chỉ nạp `app.js`); trang chủ bỏ khối đó và script
+     `app.js`, nav “Chạy code” + nút hero trỏ `playground.html`; link deep-link
+     `?lesson=` ở tour và nav các trang guide trỏ trang mới; `bin/vis-web-build`
+     chép thêm `playground.html` + `mini-game.js`.
+  3. Widget bỏ lặp: tour bỏ 12 khối mã tĩnh trùng (dòng kết quả mong đợi chuyển
+     xuống sau widget), bắt-đầu-nhanh bỏ khối tĩnh trùng; `playground.js` bỏ
+     nút “▶ Chạy” lớn trong hàng chạy của widget (nút ▶ trong thanh công cụ
+     khung editor là nút chạy duy nhất; trang sân chơi chính giữ nút `#run`
+     lớn làm CTA chính). Nút sao chép: mọi khối mã tĩnh (`pre.code`, khối lệnh
+     cài một dòng đặt dưới khối) có nút “Sao chép” chép đúng mã; widget và
+     mini-game có nút “Sao chép mã” ở đầu hàng trạng thái.
+  4. Gạch dài chỉ ở tiêu đề: toàn bộ chữ thân trên web (HTML + chuỗi trạng thái
+     JS) bỏ `—`, thay bằng dấu phẩy/hai chấm tuỳ ngữ cảnh; giữ nguyên ở
+     `<title>`/tiêu đề mục và trong mã nguồn mẫu.
+  5. Scanner highlight thêm chốt chặn lồng sâu: nội suy lồng quá 80 mức thì
+     dừng đệ quy (đếm ngoặc thô/trơn) để dán mã lạ 2000 mức không tràn ngăn xếp.
+  6. REPL web trên trang sân chơi (`web/repl.js`, khối REPL dưới sân chơi):
+     cơ chế cộng dồn y hệt `vis repl` native (committed + ứng viên chạy lại
+     toàn bộ bằng VM, diff stdout theo tiền tố, lỗi không chốt và giữ nguyên
+     văn bản); gom khối tối thiểu (chuỗi chưa đóng/ngoặc chưa đóng/dòng cuối
+     kết thúc bằng `:` thì giữ bản nháp, gửi lần hai mới chạy bất chấp); lệnh
+     `:help/:reset/:quit` + nút Gửi/Xoá phiên, `:type` báo chưa hỗ trợ trên
+     web; lịch sử gửi bằng mũi tên lên/xuống ở biên ô nhập.
+- **Test**: E2 trên dist mới **12/12 VM** ở `playground.html?lesson=`; trình
+  duyệt thật bằng agent-browser: NV1 chèn bước + chạy thật ra điểm 1 sau 4 bước,
+  NV2 `end:THANG:2:20`, NV3 bản không kiểm tra tường ra `end:CHUAXONG:0:2`,
+  xem trước tự vô hiệu khi sửa ngoài `cac_buoc`, mobile 390px D-pad 64px,
+  tour không còn khối tĩnh trùng (12 widget, nút ▶ trong khung chạy đúng),
+  REPL từng dòng (`let x = 2` → `print(x * 3)` ra `6` một lần, khối `fn` nhiều
+  dòng, dòng lỗi không chốt và giữ nguyên văn, xoá phiên);
+  node round-trip 12 bài + lồng sâu 2000 mức 13 ms không tràn stack;
+  `gate --fast` hai máy (kỳ vọng).
+- **Bất biến**: `worker.js` không đổi; `app.js` logic không đổi (chỉ chuyển
+  trang); 0 tệp Rust; không thêm bài vào `examples.json`/`vi-du` đợt này
+  (điểm cuối bị VD-593 sửa: đợt ví dụ thêm 7 bài vào `examples.json`/`vi-du`).
+
+### VD-593 — Web ví dụ nâng cao 19 bài (`plan/web-mini-game`): thêm type/with, Result, enum, closure, async, trait và bài đặt tên tiếng Việt có dấu *(A0, 2026-12-10)*
+
+- **Bối cảnh**: chủ dự án nhận xét phần ví dụ còn cơ bản và ít, yêu cầu bổ sung
+  `type`/`impl` và nhiều ví dụ đầy đủ hơn, thêm async/await nếu cần, kèm một ví
+  dụ đặt tên biến/hàm bằng tiếng Việt có dấu. Hệ từ vựng hỗ trợ thật: định danh
+  UAX #31, tệp chuẩn hoá NFC trước khi lex (SPEC-lex §0.1, §1).
+- **Sửa**: thêm 7 bài vào `vi-du/` + `web/examples.json` (code đồng nhất từng
+  byte với tệp nguồn theo cổng của `bin/vis-web-build`, topic nằm trong enum
+  cho phép của build), tour 12 → 19 bài:
+  1. Bài 3 `ten-tieng-viet` (level 2) chèn sau Bài 2, các bài cũ đánh số lại:
+     tên biến/tham số/hàm có dấu (`tên_sách`, `số_lượng_sách`, `tổng_tiền`,
+     `địa_chỉ`); đã chạy thật cả dạng NFC lẫn NFD cho stdout giống hệt.
+  2. Bài 14 `ban-ghi-with` (3), Bài 15 `ket-qua-result` (3), Bài 16
+     `enum-match` (4), Bài 17 `closure-ham-bac-cao` (4), Bài 18
+     `bat-dong-bo-async` (4, `spawn`/`await` thuần tính toán), Bài 19
+     `trait-impl` (5, `derives Show` + hai `impl`). Ghi chú trung thực trong
+     bài trait: `list[dyn Hien]` gọi phương thức trait người dùng qua danh
+     sách bị trap `VS0501` ở cả hai engine nên bài không dùng `dyn` cho trait
+     tự định nghĩa.
+  3. Mọi chỗ ghi số bài trên web đổi 12 → 19 (hero facts, tour-strip, trang
+     sân chơi, tiêu đề tour, bắt-đầu-nhanh); `test/vi-du-smoke.sh` thêm 7 ca
+     smoke (78 → 92 lượt ở cổng `--fast`).
+  4. Số hàng cho mọi ô mã của playground: widget nhúng có cột số dòng đồng bộ
+     cuộn như ô chính, ô nhập REPL có số hàng, khối mã tĩnh nhiều dòng trong
+     guide được bọc cột số hàng bên trái.
+  5. Trang chủ thêm ba thẻ đặc điểm (lưới 3×3): không hướng đối tượng mà dùng
+     `type` + `impl Trait for Type` như Rust; không có null ngầm (kiểu tuỳ chọn
+     `T?` với `Some`/`None` tường minh); kênh `chan` với `spawn`/`await` như Go
+     (đối chiếu SPEC mục async/kênh và fixture `chan[int](1)` + `send`/`recv`).
+     Trang chủ có thêm mục “Gom ưu điểm của những ngôn ngữ bạn đã quen” (Python
+     ở cú pháp thụt lề, Rust ở kiểm kiểu/type/impl/Result, Go ở spawn/chan/await
+     hợp tác FIFO, JavaScript ở môi trường chạy web bằng WASM), nêu đúng phạm vi
+     mượn ý tưởng của từng ngôn ngữ. Kèm trau chuốt giao diện theo yêu cầu chủ dự án: nút GitHub gắn icon mark
+     chính thức, nền giấy thêm lớp gradient ấm nhẹ, thẻ đặc điểm nhấc nổi khi
+     rê chuột, nút chính gradient có chiều sâu, tiêu đề mục có gạch accent,
+     thanh cuộn mảnh cho ô mã và tắt chuyển động khi `prefers-reduced-motion`.
+- **Test**: 7 bài sạch trên cả `--vm` và `--interp` (exit 0, stderr rỗng, chạy
+  lại giống hệt); E2 trình duyệt **19/19 VM** gồm async trên WASM chạy hai lần
+  cho stdout y hệt đúng thứ tự; smoke `92/92`; ảnh agent-browser widget có số
+  hàng thẳng dòng; `gate --fast` hai máy (kỳ vọng).
+- **Bất biến**: 0 tệp Rust; `worker.js`/`app.js` logic không đổi; topic bài mới
+  nằm trong enum đóng băng của `bin/vis-web-build` (không thêm topic mới).
+
+### VD-594 — Phát hành v0.3.0 (`main` sau đợt web): bump minor, thêm asset macOS *(A0, 2026-12-10)*
+
+- **Bối cảnh**: chủ dự án duyệt lên 0.3.0 (từ 0.2.0 đã thêm 49 hàm thư viện chuẩn
+  và nhiều tính năng tương thích ngược, đúng mức minor) rồi bổ sung macOS.
+  Agent trên `mps` đã chứng minh quy trình build/đóng gói macOS nhưng bắt được
+  lỗi chặn: `st.st_mode` là `u32` trên Linux, `u16` trên macOS nên build fail
+  E0308 ở cả hai kiến trúc (bản vá thử một dòng chạy sạch rồi revert trên máy).
+- **Sửa**:
+  1. `crates/vis-host-native/src/quyen/mo.rs`: ép `st_mode as u32` khi ghi vào
+     `MucChiTiet.mode` (kèm allow hẹp cho clippy ở Linux); kiểm chứng
+     `cargo clippy -p vis-host-native --all-targets -D warnings` sạch.
+  2. Bump workspace `0.2.0 → 0.3.0`, gắn annotated tag `v0.3.0` tại commit bump
+     trên `main`; README và mục Cài đặt trên web bỏ pin `--version`/dist-server
+     cũ, trỏ kênh stable mới nhất.
+  3. Asset từ tag: Linux (`.tar.gz`), Windows (`.zip`), macOS `.tar.gz` riêng
+     cho `aarch64-apple-darwin` và `x86_64-apple-darwin` (không gộp universal ở
+     đợt này), `visup` ba nền bắt buộc `--features net-sig`, VSIX, `install.sh`,
+     `install.ps1`, `channel-stable.json` (thêm hai target macOS), `SHA256SUMS`.
+     Archive `vis` chỉ chứa `bin/vis` + 2 giấy phép + `SHA256SUMS` nội bộ.
+  4. macOS chưa ký (máy `mps` không có codesigning identity): ghi chú phát hành
+     nêu rõ binary tải qua trình duyệt có thể dính quarantine, gỡ bằng
+     `xattr -d com.apple.quarantine`; ký/notarize là việc riêng khi có tài khoản.
+- **Test (trước phát hành, theo khuôn v0.2.0)**: `gate --fast` trên ps + psvn,
+  clippy `--all-targets -D warnings`, workspace test, `vis-diff` 100k `lech=0`,
+  `vis-targets --wasm`, bench self-test, vscode check/pack; E2E cài từ release
+  thật trên ps/psvn/mps (`vis --version` = 0.3.0, chạy ví dụ mẫu); `SHA256SUMS`
+  tự kiểm trên artifact tải về.
+- **Bất biến**: giữ nguyên tag/release `v0.1.0`, `v0.1.1`, `v0.2.0`; không đổi
+  API-STD/API-CODES; không GitHub Actions.

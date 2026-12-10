@@ -662,6 +662,8 @@ pub(crate) struct MucChiTiet {
 
 /// `list_entries` an toàn: mở thư mục bằng fd dưới gốc cap, đọc tên, `statat` **không** theo
 /// symlink cuối; entry biến mất/không stat được thì bỏ (không làm hỏng cả lệnh `ls`).
+// `st_mode` là u32 trên Linux nhưng u16 trên macOS nên phép ép dưới đây là cần thiết ở macOS.
+#[allow(clippy::unnecessary_cast)]
 pub(crate) fn ds_muc_chi_tiet(goc: &Path, rel: &Path) -> io::Result<Vec<MucChiTiet>> {
     let fd = mo_thu_muc_hoac_goc(goc, rel)?;
     let dirfd = fd.as_fd();
@@ -690,7 +692,7 @@ pub(crate) fn ds_muc_chi_tiet(goc: &Path, rel: &Path) -> io::Result<Vec<MucChiTi
             },
             modified_ns: ns.clamp(i64::MIN as i128, i64::MAX as i128) as i64,
             is_file: ft.is_file(),
-            mode: st.st_mode,
+            mode: st.st_mode as u32,
         });
     }
     ra.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));
