@@ -8147,3 +8147,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   stderr `VS0501` + thông điệp, parity `interp` ≡ `vm`; probe trước khi viết xác nhận cả hai engine.
 - **Test**: `map_filter` 5/5 PASS (1 ca mới); `vis-dev gate --fast` PASS.
 - **Bất biến**: API giữ 317/26, `API-CODES = 57`, VBC1=2, `Value` 32 B, 0 dep mới.
+
+### VD-575 — Sóng 177 (`plan/std-fmt-path`): `fmt --check` không lộ path nội bộ *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit P1 UX — cảnh báo `vis fmt --check` trên `.vish` lệch thụt lề trỏ tài liệu
+  nội bộ repo `agent/HOST-BAO-DAM.md`; người dùng cài đặt từ bản phát hành không có tệp này,
+  còn lộ cấu trúc repo nội bộ.
+- **Sửa**: thông điệp trỏ hướng dẫn người dùng `` xem `vis fmt --indent-report` `` (lệnh có sẵn,
+  in đúng số dòng lệch); test `check_canh_bao_khong_do` khẳng định stderr **không** chứa
+  `agent/` và **có** `--indent-report`.
+- **Test**: `fmt_indent` 6/6 PASS; `vis-dev gate --fast` PASS.
+- **Bất biến**: API giữ 317/26, `API-CODES = 57`, VBC1=2, `Value` 32 B, 0 dep mới.

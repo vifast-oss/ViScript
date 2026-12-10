@@ -87,6 +87,11 @@ fn check_canh_bao_khong_do() {
     assert_eq!(out, "", "không có tệp lệch định dạng");
     assert!(err.contains("cảnh báo"), "{err}");
     assert!(err.contains("thụt lề"), "{err}");
+    assert!(
+        !err.contains("agent/"),
+        "không được lộ đường dẫn nội bộ: {err}"
+    );
+    assert!(err.contains("--indent-report"), "phải trỏ hướng dẫn: {err}");
     assert_eq!(std::fs::read_to_string(&f).unwrap(), HAI);
     let _ = std::fs::remove_dir_all(&d);
 }

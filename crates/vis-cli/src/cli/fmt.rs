@@ -821,7 +821,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
                 if let Some(n) = dem_lech_thut_le(&src) {
                     if n > 0 {
                         eprintln!(
-                            "# cảnh báo: {}: {n} dòng thụt lề khác chuẩn 4×độ sâu — KHÔNG tự sửa (thụt lề .vish có ngữ nghĩa; xem agent/HOST-BAO-DAM.md)",
+                            "# cảnh báo: {}: {n} dòng thụt lề khác chuẩn 4×độ sâu — KHÔNG tự sửa (thụt lề .vish có ngữ nghĩa; xem `vis fmt --indent-report`)",
                             path.display()
                         );
                     }
