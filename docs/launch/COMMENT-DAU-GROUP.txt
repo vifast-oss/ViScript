@@ -1,0 +1,8 @@
+Link thử (chỉ dùng nếu group cho phép link ở comment): https://viscript.vifast.org
+
+Bắt đầu trong 2 phút:
+1. Mở link trên
+2. Bấm "Học theo tour" → Bài 1 → Chạy
+3. Sửa chữ trong print rồi chạy lại
+
+Mã nguồn: https://github.com/vifast-oss/ViScript

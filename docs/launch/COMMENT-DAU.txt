@@ -1,0 +1,16 @@
+Bắt đầu trong 2 phút:
+1. Mở https://viscript.vifast.org
+2. Bấm "Học theo tour" → Bài 1 → Chạy
+3. Sửa chữ trong print rồi chạy lại
+
+Cài trên máy (Linux/macOS), một dòng:
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
+
+Windows (PowerShell):
+irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
+.\install.ps1
+
+Bảng benchmark 11 bài:
+https://github.com/vifast-oss/ViScript/blob/main/docs/BENCHMARKS.md
+
+Nếu bạn thử và kẹt ở đâu, comment cho mình biết.

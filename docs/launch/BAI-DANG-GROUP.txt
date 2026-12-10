@@ -1,0 +1,18 @@
+Mình vừa viết một ngôn ngữ lập trình tiếng Việt tên là ViScript. Bạn nào muốn thử, comment "ViScript" mình gửi link; địa chỉ trang cũng nằm trong ảnh đính kèm.
+
+let tên = "Việt"
+print("Xin chào, {tên}!")
+
+ViScript có cú pháp thụt lề như Python, kiểm tra kiểu tĩnh như Rust, tên biến và tên hàm viết tiếng Việt có dấu, lỗi và tài liệu cũng tiếng Việt. Từ khóa giữ tiếng Anh cho quen.
+
+- Không có lớp/kế thừa: dữ liệu là type, hành vi là impl.
+- Không có null ngầm: int? + Some/None.
+- Đơn vị đo trong kiểu: 1kb + 1kib = 2.02kb; 1kb + 1h là lỗi biên dịch.
+- spawn, await, chan kiểu Go; async/await.
+- 317 hàm/26 module; lõi Rust 0 unsafe; Windows, Linux, macOS.
+
+Về hiệu năng: có bài ngang Python, có bài chậm hơn 2–4 lần; bảng đo 11 bài trong repo, ai muốn có thể đo lại.
+
+Trên web có tour 19 bài, mini game mê cung điều khiển bằng code, REPL từng dòng và sân chơi. Bạn mới học cứ mở tour bài 1; bạn kỹ thuật thử bài trait/impl và async/await. Mã nguồn mở theo MIT hoặc Apache-2.0; link GitHub mình để ở comment.
+
+Chạy thử rồi cho mình biết chỗ nào vướng nhé.

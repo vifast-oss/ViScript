@@ -1,0 +1,45 @@
+Mình vừa viết một ngôn ngữ lập trình tiếng Việt tên là ViScript, và đây là lần đầu giới thiệu nó. Chạy thử ngay trong trình duyệt, không cần cài: https://viscript.vifast.org
+
+let tên = "Việt"
+print("Xin chào, {tên}!")
+
+→ Xin chào, Việt!
+
+Ý tưởng ban đầu rất đơn giản: học lập trình bằng tiếng Anh thì tên biến, thông báo lỗi, tài liệu đều phải qua một lớp dịch nữa trong đầu. Mình muốn người Việt viết thẳng bằng tiếng mình.
+
+Từ khóa vẫn giữ tiếng Anh cho quen và ngắn (let, fn, if, match...), nhưng tên biến, tên hàm thì viết tiếng Việt có dấu thoải mái; thông báo lỗi và tài liệu cũng bằng tiếng Việt.
+
+ViScript là gì, nói gọn: cú pháp thụt lề như Python, kiểm tra kiểu tĩnh trước khi chạy như Rust, lõi viết bằng Rust và có bản chạy ngay trong trình duyệt bằng WASM.
+
+Nếu bạn mới học lập trình:
+- Viết như Python: thụt lề thay dấu ngoặc, đọc gần như giả mã.
+- Sai kiểu được báo trước khi chạy, lỗi tiếng Việt kèm mã VSxxxx để tra cứu.
+- Có tour 19 bài, bài 1 chỉ một dòng print; mở là chạy, không cài gì.
+- Có mini game mê cung: bấm nút mũi tên trên điện thoại là một bước được chèn vào mã, rồi bấm Chạy để xem nhân vật đi.
+
+Nếu bạn đã làm kỹ thuật:
+- Không có lớp và kế thừa; dữ liệu khai bằng type (bản ghi), hành vi gắn bằng impl (giống interface), gần với Rust.
+- Không có null ngầm: giá trị vắng mặt phải khai int? rồi xử lý Some/None tường minh.
+- Đơn vị đo là một phần của kiểu: 1kb + 1kib ra 2.02kb (đúng 2024 byte); 1kb + 1h bị báo lỗi ngay trước khi chạy, ví dụ: toán tử +: size và duration không cùng kiểu/đơn vị.
+- spawn, await, chan[T](n) kiểu Go; async/await; bộ lập lịch M:N (nhiều tác vụ trên ít luồng).
+- Lõi Rust, 0 dòng unsafe — có cổng kiểm tra tự động chặn. 317 hàm trên 26 module: JSON, CSV, HTTP, SQLite, regex, TOML...
+- Bản 0.3.0 có mặt cho Windows, Linux và macOS (Apple Silicon lẫn Intel), cài bằng một dòng lệnh visup. Mã nguồn mở theo MIT hoặc Apache-2.0.
+
+Về hiệu năng mình nói thẳng: lõi chưa tối ưu hết. Nếu chỉ tính phần tính toán, nhiều bài còn chậm hơn Python, có bài gấp 2–4 lần; bù lại thời gian khởi động thấp nên tính cả tiến trình, ViScript thường xong trước Python. So với Rust thì không có bước biên dịch riêng: viết là chạy, sửa là thấy kết quả ngay.
+
+Bảng benchmark 11 bài so với Python 3 và Rust ở https://github.com/vifast-oss/ViScript/blob/main/docs/BENCHMARKS.md. Bộ đo nằm trong repo tại bin/vis-bench-compare; self-test 11/11 đã chạy.
+
+Ngôn ngữ vẫn đang phát triển: còn chỗ chưa tối ưu, cú pháp có thể chỉnh qua từng bản. Nhưng nền tảng đã đủ chắc để viết chương trình thật và chạy ngay trên trình duyệt.
+
+Trên web có sẵn:
+- Tour 19 bài, từ print đầu tiên tới type, trait, async; bấm Chạy ngay trong bài.
+- Mini game mê cung: nhân vật là một bản ghi type với impl, đi theo danh sách bước viết bằng ViScript. Trong game mình dùng tên không dấu cho dễ bấm trên điện thoại; tên có dấu chạy tốt ở bài 3 của tour.
+- REPL từng dòng, giữ trạng thái như REPL trên máy.
+- Sân chơi đầy đủ, có nút chạy và sao chép.
+
+Bạn mới học: mở tour, chạy bài 1.
+Bạn làm kỹ thuật: thử bài trait/impl, bài async/await, hoặc đọc mã tại https://github.com/vifast-oss/ViScript.
+
+Mình rất muốn nghe góp ý thẳng thắn: nếu chạy thử, bạn kẹt ở bài nào? Cú pháp nào đọc thấy vướng? Ví dụ nào nên thêm? Cứ bình luận ở đây nhé.
+
+#laptrinh #viscript #rust #python #vifast
