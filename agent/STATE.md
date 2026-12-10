@@ -8,10 +8,10 @@
 **Đọc trạng thái hiện hành theo thứ tự**:
 1. [`ACTIVE.md`](ACTIVE.md) — bảng điều khiển nhanh (≤ 100 dòng), tag và luồng đang chạy.
 2. [`ROADMAP.md`](ROADMAP.md) — trạng thái hiện hành; lịch sử các sóng ở `archive/`.
-3. [`reports/`](reports/) — báo cáo vòng mới nhất đã chốt ([`R120-viscript.md`](reports/R120-viscript.md), 118 báo cáo / 943 hàng `QUEUE`); [`QUEUE.md`](QUEUE.md) — hàng việc.
+3. [`reports/`](reports/) — báo cáo vòng mới nhất đã chốt ([`R121-viscript.md`](reports/R121-viscript.md), 119 báo cáo / 945 hàng `QUEUE`); [`QUEUE.md`](QUEUE.md) — hàng việc.
 4. [`DECISIONS.md`](DECISIONS.md) / [`DECISIONS-INDEX.md`](DECISIONS-INDEX.md) — quyết định và chỉ mục.
 
-> **Chế độ hiện hành (2026-12-10, `VD-584` — HOÀN TẤT SÓNG 186 `ST-500a..b` · parser thu hồi theo câu lệnh · API-STD 317/26 · `943` QUEUE `DONE` · legacy purge theo MASTER-PLAN (không GitHub Actions, hạn chế soak, song song ps+psvn))**: Sóng 186 ghép `--ff-only` từ `plan/std-parser-recovery` @ `6d1c44c9`. Parser Script thu hồi ở `file()`+`suite()` trần 20 chẩn đoán (Command giữ gate 1-lỗi). Cổng: gate --fast gồm smoke trên cả hai máy (psvn 4369/4369) + vis-diff 100k lech=0 + syntax_it 76/76. Bất biến: VBC1=2, Value 32B, 0 unsafe, 1 dep ngoài duy nhất regex-lite (ADR VD-521), R8=37/40. Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`reports/R120-viscript.md`](reports/R120-viscript.md), [`DECISIONS.md`](DECISIONS.md) (`VD-584`).
+> **Chế độ hiện hành (2026-12-10, `VD-585` — HOÀN TẤT LEGACY P2+P3 `ST-501a..b` · xoá mã chết + atomic sổ mã · API-STD 317/26 · `945` QUEUE `DONE` · bin-hardening theo MASTER-PLAN (không GitHub Actions, hạn chế soak, song song ps+psvn))**: Legacy ghép `--ff-only` từ `plan/legacy-purge` @ `d0ae2d34`. Xoá `AsyncNet::new`; huỷ VS0111/VS0205 thêm VS0511/VS0512 (giữ 57 mã, regen bằng máy). Cổng: gate --fast gồm smoke trên cả hai máy (psvn 4369/4369) + conformance 577/577. Bất biến: VBC1=2, Value 32B, 0 unsafe, 1 dep ngoài duy nhất regex-lite (ADR VD-521), R8=37/40. Chi tiết: [`ACTIVE.md`](ACTIVE.md), [`reports/R121-viscript.md`](reports/R121-viscript.md), [`DECISIONS.md`](DECISIONS.md) (`VD-585`).
 
 > **Lịch sử các sóng** — toàn bộ khối `VD-*` cũ (giữ nguyên văn) ở
 > [`agent/archive/state/STATE-lich-su-2026-12-09.md`](archive/state/STATE-lich-su-2026-12-09.md); hiện trạng chỉ ở đầu tệp + [`ACTIVE.md`](ACTIVE.md)/[`DECISIONS.md`](DECISIONS.md).
