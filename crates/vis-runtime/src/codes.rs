@@ -19,6 +19,9 @@ pub const SEND_CLOSED: &Code = &RUNTIME_CODES[3];
 pub const DEADLOCK: &Code = &RUNTIME_CODES[4];
 /// **R9 (VD-178)** — `VS0507`: tràn `i64` lúc chạy (tách khỏi `VS0501`).
 pub const OVERFLOW: &Code = &RUNTIME_CODES[6];
+/// **Sóng 181 (VD-578)** — `VS0508`: giá trị không `Sendable` ở guard spawn
+/// (trước đây trap dùng `VS0501` kèm chữ "(VS0508)" trong message).
+pub const NOT_SENDABLE: &Code = &RUNTIME_CODES[7];
 
 /// **ST-290 (VD-273)** — `VS0510`: vượt **ngân sách thực thi ngữ nghĩa**, tách hẳn khỏi
 /// `VS0501` (trap nội bộ) và khỏi fuel `SAFETY_FUEL` của VM.

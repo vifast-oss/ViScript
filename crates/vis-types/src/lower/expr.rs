@@ -302,8 +302,15 @@ impl<'a> Lowerer<'a> {
                             .unwrap_or(Type::Error);
                         let ds_node = node.child(NodeKind::Args);
                         let mut ds = ds_node.map(|a| a.children()).into_iter().flatten();
-                        let cap = ds
-                            .next()
+                        let cap_node = ds.next();
+                        if cap_node.is_none() {
+                            self.diag(
+                                &vis_diag::TYPE_CODES[0],
+                                "`chan[T](n)` cần **đúng một** đối số (dung lượng)",
+                                span,
+                            );
+                        }
+                        let cap = cap_node
                             .map(|c| self.lower_expr(c))
                             .unwrap_or(HExpr::Error { span });
                         if ds.next().is_some() {

@@ -8194,3 +8194,23 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   output ghi); `vis-dev gate --fast` PASS (gồm smoke mới); `check_report --all` PASS.
 - **Bất biến**: API giữ 317/26, không đổi hành vi runtime/CLI; MASTER-PLAN: không GitHub
   Actions, hạn chế soak, song song ps+psvn, `mps` bỏ qua (bận) ghi ở Pha phát hành.
+
+### VD-578 — Sóng 181 (`plan/std-diag-honest`): chẩn đoán đúng mã, đúng lúc *(A0, 2026-12-10)*
+
+- **Bối cảnh**: review correctness P1 ×2 — (1) `chan[T]()` thiếu đối số dung lượng hạ thành
+  `HExpr::Error` **im lặng** ở lower: `vis check` xanh, runtime lệch ba kiểu (interp thường
+  VS0501, frame "chưa hỗ trợ", VM `error-expr`); (2) `VS0508` có trong sổ nhưng không trap nào
+  phát nó — guard spawn không-Sendable dùng `VS0501` kèm chữ "(VS0508)" trong message.
+- **Sửa**:
+  1. Lower `chan[T](...)`: thiếu đối số phát cùng chẩn đoán với dư đối số
+     (`VS0401` "`chan[T](n)` cần **đúng một** đối số (dung lượng)") ngay ở lower.
+  2. Thêm hằng `NOT_SENDABLE = RUNTIME_CODES[7]` (`vis-runtime/codes.rs`); hai guard spawn
+     (snapshot + đối số, cả interp `rt/exec.rs` lẫn VM `vm/worker.rs` qua `loi_abort_ma`)
+     phát **đúng `VS0508`**, bỏ chữ "(VS0508)" thừa trong message.
+- **Giới hạn ghi rõ**: kết quả task không-Sendable vẫn qua `VS0506` (hợp đồng ST-60
+  `loi_task`: bọc VS0506, giữ mã gốc trong message) — đổi sang phát VS0508 cần đổi kiểu
+  outcome từ `Result<_, String>` sang Trap, để sóng riêng nếu cần.
+- **Test**: `diff_loi::chan_thieu_dung_luong_hai_duong` (hai engine cùng VS0401);
+  `st317b w4_khong_sendable_vs0508` tăng cường khẳng định theo **mã** `d.code.short == "VS0508"`
+  ở ca spawn-arg; probe `vis check` chan thiếu dung lượng đỏ ngay.
+- **Bất biến**: `API-CODES` giữ 57 (chỉ dùng mã đã đăng ký), API 317/26, 0 dep mới.

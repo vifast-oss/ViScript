@@ -101,3 +101,14 @@ fn send_sau_close_hai_duong() {
         "VS0504",
     );
 }
+
+/// **Sóng 181 (VD-578)** — `chan[int]()` thiếu dung lượng: chẩn đoán tĩnh `VS0401`
+/// ở lower, cả hai đường cùng lỗi (trước đây: check xanh, runtime lệch ba kiểu).
+#[test]
+fn chan_thieu_dung_luong_hai_duong() {
+    so_hai_duong(
+        "chan-thieu-cap",
+        "fn main():\n    let c = chan[int]()\n",
+        "VS0401",
+    );
+}

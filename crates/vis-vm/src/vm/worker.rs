@@ -22,7 +22,7 @@ use vis_core::trap::{Abort, Trap};
 use vis_core::value::Task;
 use vis_core::value::Value;
 use vis_runtime::builtin::Host;
-use vis_runtime::codes::RT;
+use vis_runtime::codes::{NOT_SENDABLE, RT};
 use vis_runtime::rt::exec_state::TaskProxy;
 use vis_runtime::rt::fee::SharedBudget;
 use vis_runtime::worker::{OutcomeBoard, SendValue, TaskId, WorkerError, WorkerPool};
@@ -69,6 +69,14 @@ fn loi(msg: impl Into<String>, span: Span) -> Trap {
 
 fn loi_abort(msg: impl Into<String>, span: Span) -> Abort {
     Abort::Trap(loi(msg, span))
+}
+
+fn loi_ma(code: &'static vis_diag::Code, msg: impl Into<String>, span: Span) -> Trap {
+    Trap::new(code, msg.into(), span)
+}
+
+fn loi_abort_ma(code: &'static vis_diag::Code, msg: impl Into<String>, span: Span) -> Abort {
+    Abort::Trap(loi_ma(code, msg, span))
 }
 
 fn image_and_flags(
@@ -151,13 +159,12 @@ pub(crate) fn spawn_task(
         return Ok(Value::Task(t));
     }
     let snap = snapshot_globals(vm)
-        .map_err(|m| loi_abort(format!("snapshot worker lỗi (VS0508): {m}"), span))?;
+        .map_err(|m| loi_abort_ma(NOT_SENDABLE, format!("snapshot worker lỗi: {m}"), span))?;
     let mut args_send = Vec::with_capacity(args.len());
     for v in args {
-        args_send.push(
-            v.to_send()
-                .map_err(|m| loi_abort(format!("đối số không Sendable (VS0508): {m}"), span))?,
-        );
+        args_send.push(v.to_send().map_err(|m| {
+            loi_abort_ma(NOT_SENDABLE, format!("đối số không Sendable: {m}"), span)
+        })?);
     }
     let t = vm.sched.borrow_mut().tao(fi, Vec::new(), ten, span);
     let (image, cancel_before, deadline) = {

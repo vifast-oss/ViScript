@@ -15,7 +15,7 @@ use vis_syntax::Span;
 use vis_runtime::builtin::Host;
 
 use crate::interp::Interp;
-use vis_runtime::codes::RT;
+use vis_runtime::codes::{NOT_SENDABLE, RT};
 pub(crate) use vis_runtime::rt::exec_state::{HirImage, PendingJob, TaskProxy, WorkerMode};
 use vis_runtime::worker::{SendValue, TaskId, ToSend, WorkerCtx, WorkerError};
 
@@ -54,8 +54,8 @@ pub(crate) fn spawn_parallel(
 ) -> R<Value> {
     let snap = crate::interp::worker::snapshot_top(it).map_err(|m| {
         crate::interp::Abort::Trap(Trap::new(
-            RT,
-            format!("snapshot worker lỗi (VS0508): {m}"),
+            NOT_SENDABLE,
+            format!("snapshot worker lỗi: {m}"),
             span,
         ))
     })?;
@@ -63,8 +63,8 @@ pub(crate) fn spawn_parallel(
     for v in args {
         args_send.push(v.to_send().map_err(|m| {
             crate::interp::Abort::Trap(Trap::new(
-                RT,
-                format!("đối số không Sendable (VS0508): {m}"),
+                NOT_SENDABLE,
+                format!("đối số không Sendable: {m}"),
                 span,
             ))
         })?);

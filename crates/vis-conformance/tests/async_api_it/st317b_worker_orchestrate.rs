@@ -237,8 +237,8 @@ fn main():
     let out = interp(ARG, &a, 2);
     assert_ne!(out.exit, 0, "spawn với giá trị hàm phải lỗi");
     assert!(
-        out.diagnostics.iter().any(|d| d.message.contains("VS0508")),
-        "{:?}",
+        out.diagnostics.iter().any(|d| d.code.short == "VS0508"),
+        "guard spawn phải phát đúng mã VS0508 (VD-578): {:?}",
         out.diagnostics
     );
 
