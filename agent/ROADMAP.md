@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-564` — Sóng 166 đã xong dead-code, API-STD 317/26; cổng `ps`+`psvn` PASS; Sóng 167 embedder/list_entries đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R100-viscript.md`](reports/R100-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..564`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-565` — Sóng 167 đã xong dead-code worker, API-STD 317/26; cổng `ps`+`psvn` PASS; Sóng 168 allow-cleanup đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R101-viscript.md`](reports/R101-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..565`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `b7ae17fb` — Sóng 166 đã ghép `--ff-only`; `903` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `fdfe7808` — Sóng 167 đã ghép `--ff-only`; `905` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -60,7 +60,8 @@
 - **Sóng 164 (`VD-562`, `plan/std-field-of`) — DONE**: field_of một nguồn; async_it 108; 317/26; cổng PASS.
 - **Sóng 165 (`VD-563`, `plan/std-explain-vs0204`) — DONE**: explain VS0204 + API-CODES regen; 317/26; cổng PASS.
 - **Sóng 166 (`VD-564`, `plan/std-dead-code`) — DONE**: xoá 5 hàm chết; 0 warning; 317/26; cổng PASS.
-- **Sóng 167 (`plan/std-embedder`) — đang chạy**: list_entries openat + AsyncNet embedder docs.
+- **Sóng 167 (`VD-565`, `plan/std-dead-code-2`) — DONE**: xoá dead-code worker part 2; 0 warning; 317/26; cổng PASS.
+- **Sóng 168 (`plan/std-allow-cleanup`) — đang chạy**: gỡ allow(dead_code) thừa + gom worker trùng.
 - **Sóng 159 (`plan/std-security-walk`) — đang chạy**: fs.walk P1 + async_net Result + forbid unsafe.
 - **Sóng 158 (`plan/std-map-insert`) — đang chạy**: map.insert; API-STD 317/26.
 - **Sóng 157 (`plan/std-hardening`) — đang chạy**: vá P1 reduce tyck + invert O(n); API giữ 316/26.
