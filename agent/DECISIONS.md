@@ -8300,3 +8300,36 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`.
 - **Bất biến**: 0 `unsafe`, 0 dep mới; API-STD vẫn **317/26** (chỉ 4 chữ ký đổi sang `Result`),
   `API-CODES` giữ 57; phá vỡ tương thích có chủ đích ở tiền phát hành (0.1.0 sẽ là bản công khai đầu).
+
+### VD-583 — Lát G2 Pha 2 (`plan/phase2-g2-leftover`): sửa chữ `VS0501`→`VS0507` ở SPEC/CHEAT + khóa test biên rỗng/NaN của list/math *(A0, 2026-12-10)*
+
+- **Bối cảnh**: phần sót của Pha 2 sau VD-582 — overflow `list.sum`/`product` đã có
+  `checked_add/mul` từ VD-270 (một lõi interp≡VM, tràn kể cả trung gian ⇒ `VS0507`) nên
+  không còn code để sửa; sót là chữ: `docs/SPEC.md:873` còn ghi "`lcm` tràn ⇒ trap
+  `VS0501`", `CHEAT-SHEET-ViScript.md:231` hai chỗ `VS0501`, moduledoc
+  `dispatch/math.rs:5` ghi `abs_int(i64::MIN)` ⇒ `VS0501` — đều mâu thuẫn code đã
+  `VS0507` từ VD-582. Cộng 3 chỗ thiếu chữ cùng đợt (CHEAT:232 hiển thị `base64.encode_url`
+  trần, SPEC:874 im lặng về encode trả `Result`, SPEC:865 không phát biểu biên
+  `take/drop` âm/rỗng) và 2 khoảng trống test NaN (`math.min/max/clamp/abs`,
+  `list.min/max`).
+- **Sửa** (0 dòng logic):
+  1. `docs/SPEC.md`: hàng 873 — "`gcd`/`lcm` tràn và `abs_int(i64::MIN)` ⇒ trap `VS0507`"
+     + mệnh đề minNum (`min`/`max` một đối số NaN ⇒ đối số còn lại, `clamp`/`abs` lan NaN);
+     hàng 874 — thêm mệnh đề encode/encode_url trả `Result`; hàng 865 — thêm mệnh đề biên
+     list (sum/product rỗng `0`/`1` tràn `VS0507`; `sum_float` rỗng `0` NaN lan truyền;
+     `min`/`max` rỗng-NaN trap `VS0501`; `mean` rỗng `None` NaN lan truyền;
+     `median`/`min_float`/`max_float` rỗng-NaN ⇒ `None`; `take`/`drop` âm trap `VS0501`,
+     `n=0` ⇒ rỗng) — mọi mệnh đề đã kiểm chứng bằng binary tại HEAD.
+  2. `CHEAT-SHEET-ViScript.md:231` đổi hai mã `VS0501`→`VS0507` + ngoại lệ minNum;
+     `:232` hiển thị `Ok("-_8")` và phủ encode trả `Result`. Hàng `:225` đã đúng từ VD-270,
+     không chạm.
+  3. Comment một chữ ở `crates/vis-runtime/src/stdlib/dispatch/math.rs:5`
+     (`VS0501`→`VS0507`).
+- **Test**: corpus mới `edge_num/math-nan-bien` (minNum + clamp/abs lan NaN, parity hai
+  engine qua conformance) và `edge_list/min-max-nan-trap` khuôn `sort-nan-trap` (trap
+  `VS0501` sau dòng `truoc`); unit `abs_int` siết thành đúng mã `VS0507` + assert NaN cho
+  `min`/`max`/`clamp`/`abs` trong `min_max_clamp_va_hang_so`. Conformance 575 → **577** ca.
+- **Bất biến**: 0 dòng logic đổi nên không cần `vis-diff` (nếu lúc áp phải sửa dispatch
+  thật thì bắt buộc thêm `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`); API-STD 317/26 +
+  API-CODES 57 giữ nguyên, 0 dep mới; 18 lượt `VS0501` còn lại trong docs sống đã phân
+  loại đúng và giữ nguyên; vùng cấm sửa (archive/JOURNAL/reports/ADR) không đụng.

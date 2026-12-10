@@ -2,7 +2,7 @@
 //! **Sóng 117 (VD-514)** — `std.math` thuần `f64`/`i64`, không host, không dep.
 //!
 //! Miền số thực theo IEEE-754: `sqrt(-1)`/`ln(-1)` trả `NaN` (không trap); `math.abs_int`
-//! là ngoại lệ có kiểm tràn (`i64::MIN` ⇒ `VS0501`). `math.clamp` không panic khi `lo > hi`.
+//! là ngoại lệ có kiểm tràn (`i64::MIN` ⇒ `VS0507`, VD-582). `math.clamp` không panic khi `lo > hi`.
 
 use super::super::*;
 
@@ -131,6 +131,26 @@ mod tests {
             Value::Float(v) => assert_eq!(v, 3.0),
             _ => panic!(),
         }
+        // **VD-594 (G2)**: NaN — `min`/`max` theo minNum, `clamp`/`abs` lan NaN.
+        for (id, a, b) in [
+            (StdId::MathMin, f64::NAN, 1.0),
+            (StdId::MathMin, 1.0, f64::NAN),
+        ] {
+            match goi(id, &hai(a, b), Span::new(0, 0)).unwrap() {
+                Value::Float(v) => assert_eq!(v, 1.0),
+                _ => panic!(),
+            }
+        }
+        match goi(StdId::MathMax, &hai(f64::NAN, 1.0), Span::new(0, 0)).unwrap() {
+            Value::Float(v) => assert_eq!(v, 1.0),
+            _ => panic!(),
+        }
+        let nan3 = [Value::Float(f64::NAN), Value::Float(1.0), Value::Float(3.0)];
+        match goi(StdId::MathClamp, &nan3, Span::new(0, 0)).unwrap() {
+            Value::Float(v) => assert!(v.is_nan()),
+            _ => panic!(),
+        }
+        assert!(goi1(StdId::MathAbs, f64::NAN).is_nan());
         match goi(StdId::MathPi, &[], Span::new(0, 0)).unwrap() {
             Value::Float(v) => assert!((v - std::f64::consts::PI).abs() < 1e-15),
             _ => panic!(),
@@ -140,8 +160,8 @@ mod tests {
     #[test]
     fn abs_int_tran_va_nan_inf() {
         match goi(StdId::MathAbsInt, &[Value::Int(i64::MIN)], Span::new(0, 0)) {
-            Err(_) => {}
-            Ok(_) => panic!("i64::MIN phải trap"),
+            Err(Abort::Trap(t)) => assert_eq!(t.code.short, "VS0507"),
+            other => panic!("i64::MIN phải trap VS0507: {other:?}"),
         }
         assert!(matches!(
             goi(StdId::MathIsNan, &[Value::Float(f64::NAN)], Span::new(0, 0)).unwrap(),
