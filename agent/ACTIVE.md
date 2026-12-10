@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-583` · **HOÀN TẤT LÁT G2 `ST-499a..b` · sửa chữ `VS0507` + khóa biên NaN · API-STD 317/26 module · `941` QUEUE · sóng kế tiếp S186 parser recovery (MASTER-PLAN))**
+# Trạng thái hiện hành ViScript (`VD-584` · **HOÀN TẤT SÓNG 186 `ST-500a..b` · parser thu hồi theo câu lệnh · API-STD 317/26 module · `943` QUEUE · sóng kế tiếp legacy purge (MASTER-PLAN))**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,24 +28,24 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-583` | **ỔN ĐỊNH** | Lát G2 ghép `--ff-only` từ `plan/phase2-g2-leftover`; `ST-499a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/phase2-g2-leftover`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-584` | **ỔN ĐỊNH** | Sóng 186 ghép `--ff-only` từ `plan/std-parser-recovery`; `ST-500a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/std-parser-recovery`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-10` (ghim `b2e6a309...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Lát G2 đã hoàn tất (`VD-583` — sửa chữ Pha 2 + khóa biên NaN)
+## 2. Sóng 186 đã hoàn tất (`VD-584` — parser thu hồi theo câu lệnh)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-583`) · [`reports/R119-viscript.md`](reports/R119-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-584`) · [`reports/R120-viscript.md`](reports/R120-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-499a`** | **DONE** | Sửa `VS0501`→`VS0507` ở SPEC/CHEAT + biên NaN/rỗng list/math; corpus `math-nan-bien` + `min-max-nan-trap`; siết unit `abs_int`. 0 dòng logic. |
-| **`ST-499b`** | **DONE** | `VD-583` + 941 QUEUE; index 572. |
+| **`ST-500a`** | **DONE** | Thu hồi ở `file()`+`suite()` (trần 20 chẩn đoán, `tai_dung_doan`/`dong_bo_cau_lenh`); Command giữ gate 1-lỗi; review P1 bỏ nuốt INDENT. |
+| **`ST-500b`** | **DONE** | `VD-584` + 943 QUEUE; index 573. |
 
 - **API-STD**: giữ **317 hàm**, 26 module; `API-CODES` giữ 57.
-- **Test**: `ps`+`psvn` **4364/4364** (gồm smoke 78/78); conformance **577/577**.
+- **Test**: `ps`+`psvn` **4369/4369** (gồm smoke 78/78); `syntax_it` 76/76; `vis-diff` 100k `lech=0`.
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
