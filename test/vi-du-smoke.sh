@@ -69,6 +69,19 @@ expect_stderr() { # <tên> <engine> <tệp> <grep> [args...]
     fi
 }
 
+expect_fail() { # <tên> <engine> <tệp> <grep> [args...]
+    local name="$1" engine="$2" tep="$3" grep1="$4"; shift 4
+    local code=0
+    chay "$engine" "$tep" "$@" || code=$?
+    if [ "$code" -ne 0 ] && { grep -qF -- "$grep1" "$TMP/err" || grep -qF -- "$grep1" "$TMP/out"; }; then
+        ok_case "$name/$engine"
+    else
+        bad_case "$name/$engine (exit=$code, cần lỗi: $grep1)"
+        sed -n '1,5p' "$TMP/out" >&2
+        sed -n '1,5p' "$TMP/err" >&2
+    fi
+}
+
 # Ví dụ cần `std.fs` (ghi/đọc JSON) chạy ở chế độ không strict caps; các ví dụ khác giữ strict.
 chay_nocap() {
     local engine="$1" tep="$2"; shift 2
@@ -118,6 +131,22 @@ for engine in interp vm; do
     expect_grep chuoi-unicode-palindrome "$engine" vi-du/chuoi-unicode.vis "madam palindrome=true"
     expect_grep tong-hop-tong "$engine" vi-du/tong-hop.vis "tổng: 305"
     expect_grep tong-hop-dao "$engine" vi-du/tong-hop.vis "đảo mã: {1: Bắc, 2: Nam, 3: Trung}"
+    # Sóng 175 — phủ 8 ví dụ chưa smoke + lỗi âm cli-chao/csv-join.
+    expect_grep bao-cao-lop-an "$engine" vi-du/bao-cao-lop.vis "An: 9 điểm (giỏi)"
+    expect_grep bao-cao-lop-em "$engine" vi-du/bao-cao-lop.vis "Em: 8 điểm (khá)"
+    expect_grep danh-sach-chan "$engine" vi-du/danh-sach.vis "[2, 4, 6, 8]"
+    expect_grep danh-sach-tong "$engine" vi-du/danh-sach.vis "10"
+    expect_grep don-vi-size "$engine" vi-du/don-vi.vis "2.02kb"
+    expect_grep don-vi-duration "$engine" vi-du/don-vi.vis "2h30m"
+    expect_grep ham-chao "$engine" vi-du/ham.vis "Chào Minh, hẹn gặp lại!"
+    expect_grep ham-binh-phuong "$engine" vi-du/ham.vis "49"
+    expect_grep xin-chao "$engine" vi-du/xin-chao.vis "Xin chào, ViScript!"
+    expect_grep cli-chao-ten "$engine" vi-du/cli-chao.vis "Xin chào Minh!" --ten Minh --so-lan 1
+    expect_grep cli-chao-nga "$engine" vi-du/cli-chao.vis "XIN CHÀO MINH!" --ten Minh --nga
+    expect_grep cli-chao-giup "$engine" vi-du/cli-chao.vis "--ten TEN" --giup
+    expect_fail cli-chao-thieu "$engine" vi-du/cli-chao.vis "thiếu tham số bắt buộc --ten"
+    expect_fail cli-chao-la "$engine" vi-du/cli-chao.vis "tham số lạ: '--khong-co'" --khong-co
+    expect_grep csv-join-giup "$engine" vi-du/csv-join.vis "cần đúng 3 tham số"
 done
 
 echo "vi-du-smoke: $PASS/$TOTAL PASS, $FAIL FAIL"

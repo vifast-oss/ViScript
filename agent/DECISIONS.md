@@ -8123,3 +8123,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   (A0 duyệt — chỉ định dạng bảng, không đổi nội dung đặc tả).
 - **Test**: `api_dong_bang::api_std_khop_code` PASS; `vis-dev gate --fast` PASS.
 - **Bất biến**: API giữ 317/26, `API-CODES = 57`, VBC1=2, `Value` 32 B, 0 dep mới.
+
+### VD-573 — Sóng 175 (`plan/std-smoke-vidu`): smoke ví dụ 48 → 78 ca *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit P1 test coverage — `test/vi-du-smoke.sh` chỉ phủ 24 kịch bản × 2 engine
+  (48 ca); **8/18 tệp `vi-du/` chưa có ca nào** (`bao-cao-lop, cli-chao, csv-join, danh-sach,
+  don-vi, ham, test, xin-chao`), và `cli-chao` chỉ có positive (không kiểm lỗi âm).
+- **Sửa**: thêm helper `expect_fail` (đòi **exit ≠ 0** + chuỗi lỗi ở stdout **hoặc** stderr) và
+  15 kịch bản × 2 engine (`interp`, `vm`), phủ 17/18 tệp (`test.vis` chạy bằng `vis test`, ngoài
+  phạm vi `vis run`; `csv-join` mới phủ nhánh help). Smoke **48 → 78 ca**.
+- **Lỗi âm**: `cli-chao` thiếu `--ten` và `--khong-co` ⇒ exit **101** (assert runtime, VD-194) +
+  đúng thông điệp; `csv-join` không đối số ⇒ exit 0 + usage.
+- **Test**: `test/vi-du-smoke.sh` **78/78 PASS** cả hai engine; `vis-dev gate --fast` PASS.
+- **Bất biến**: API giữ 317/26, `API-CODES = 57`, VBC1=2, `Value` 32 B, 0 dep mới.
