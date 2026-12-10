@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-573` · **HOÀN TẤT SÓNG 175 `ST-489a..b` · smoke ví dụ 78 ca · API-STD 317/26 module · `921` QUEUE · SÓNG 176 MAP-FILTER ĐANG CHẠY**)
+# Trạng thái hiện hành ViScript (`VD-574` · **HOÀN TẤT SÓNG 176 `ST-490a..b` · map.filter callback trap · API-STD 317/26 module · `923` QUEUE · SÓNG 177 FMT-PATH ĐANG CHẠY**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,25 +28,24 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-573` | **ỔN ĐỊNH** | Sóng 175 ghép `--ff-only` từ `plan/std-smoke-vidu`; `ST-489a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/std-smoke-vidu`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-574` | **ỔN ĐỊNH** | Sóng 176 ghép `--ff-only` từ `plan/std-map-filter`; `ST-490a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/std-map-filter`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-09` (ghim `42f748a5...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Sóng 175 đã hoàn tất (`VD-573` — mở rộng smoke ví dụ)
+## 2. Sóng 176 đã hoàn tất (`VD-574` — `map.filter` callback trap)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-573`) · [`reports/R109-viscript.md`](reports/R109-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-574`) · [`reports/R110-viscript.md`](reports/R110-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-489a`** | **DONE** | Helper `expect_fail` + 15 kịch bản mới × 2 engine; smoke **48 → 78 ca**, phủ 17/18 tệp ví dụ (`test.vis` dùng `vis test`). |
-| **`ST-489b`** | **DONE** | `VD-573` + 921 QUEUE. |
+| **`ST-490a`** | **DONE** | Ca callback `assert(false)` giữa chừng: exit **101**, stdout **rỗng**, stderr `VS0501` + thông điệp; parity `interp` ≡ `vm`. |
+| **`ST-490b`** | **DONE** | `VD-574` + 923 QUEUE. |
 
 - **API-STD**: giữ **317 hàm**, 26 module.
-- **Test**: psvn **__PSVN__**, smoke **78/78** cả `interp` và `vm`.
-- **Lỗi âm**: `cli-chao` thiếu `--ten` / tham số lạ ⇒ exit 101 + đúng thông điệp.
+- **Test**: psvn **4354/4354**, smoke **78/78**; `map_filter_callback_trap_khong_in_ket_qua_dang_do` PASS.
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
@@ -54,4 +53,4 @@
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, **0 tệp `src/` > 1.000 dòng**, `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`, chỉ đọc; phiên chính implement/merge.
 - **Cao điểm 08:00–11:00 ICT (đang chạy)**: 5×`vis-diff` 100k `EXIT=0`, WASI `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0` (`vi_pham=0`); fuzz mutate 2h ETA ~09:30; log `/home/ps/vislogs/highpeak-20261210/run.log` + `sha256`; không gọi LLM.
-- **Sóng 176 (`plan/std-map-filter`, đang chạy)**: test callback trap/partial output cho `map.filter`; đọc fuzz mutate khi xong.
+- **Sóng 177 (`plan/std-fmt-path`, đang chạy)**: thông điệp `vis fmt --check` trỏ `vis fmt --indent-report` thay path nội bộ; đọc fuzz mutate khi xong.
