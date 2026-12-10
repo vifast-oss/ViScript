@@ -407,6 +407,12 @@ function pausePlayback() {
   els.playPause.disabled = playFrames.length <= 1;
 }
 
+function scrollToStage() {
+  const r = els.stage.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+  els.stage.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 function finishText() {
   if (!playbackIsReal) return;
   if (endInfo) {
@@ -677,6 +683,7 @@ async function runReal() {
     else delete els.mode.dataset.state;
     playbackIsReal = true;
     startPlayback(true);
+    scrollToStage();
   } else {
     els.mode.textContent = "Kết quả WASM thật";
     delete els.mode.dataset.state;
