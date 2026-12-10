@@ -353,9 +353,11 @@ function drawFrame(frame) {
     }
   }
   const p = findPlayer(grid);
-  els.canvas.setAttribute("aria-label", p
+  const label = p
     ? `Mê cung ${cols}×${rows}. Người chơi ở cột ${p.x + 1}, hàng ${p.y + 1}. Điểm ${frame.diem}.`
-    : `Mê cung ${cols}×${rows}. Điểm ${frame.diem}.`);
+    : `Mê cung ${cols}×${rows}. Điểm ${frame.diem}.`;
+  els.canvas.setAttribute("aria-label", label);
+  els.stage.setAttribute("aria-label", label + " Dùng phím mũi tên hoặc WASD để thêm bước đi vào mã.");
 }
 
 function setHud(frame) {

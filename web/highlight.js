@@ -375,12 +375,10 @@ export async function copyToClipboard(text) {
 function ganNutCopy(pre) {
   if (pre.querySelector(".btn-copy-code")) return;
   const codeEl = pre.querySelector("code");
-  // Khối một dòng (lệnh cài dài): đặt nút ngay dưới khối để không che chữ.
-  // Khối nhiều dòng: nút nổi ở góc trên phải như các trang mã thông dụng.
-  const singleLine = !pre.textContent.replace(/\s+$/, "").includes("\n");
+  // Đặt nút ngay dưới khối, căn phải: không bao giờ che chữ trong mã.
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "btn-copy-code" + (singleLine ? " copy-below" : "");
+  btn.className = "btn-copy-code copy-below";
   btn.textContent = "Sao chép";
   btn.title = "Sao chép khối mã";
   btn.setAttribute("aria-label", "Sao chép khối mã");
@@ -389,8 +387,7 @@ function ganNutCopy(pre) {
     btn.textContent = ok ? "Đã chép" : "Lỗi chép";
     setTimeout(() => { btn.textContent = "Sao chép"; }, 1200);
   });
-  if (singleLine) pre.after(btn);
-  else pre.appendChild(btn);
+  pre.after(btn);
 }
 
 /** Bọc khối mã tĩnh nhiều dòng với cột số hàng ở bên trái (đồng bộ dòng dọc). */

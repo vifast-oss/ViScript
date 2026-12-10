@@ -1,7 +1,7 @@
 /* guide.css — tinh chỉnh riêng cho các trang hướng dẫn tĩnh (web/guide/*.html).
    Tải sau ../style.css; khối mã dùng chung nền editor tối với playground chính. */
 pre.code { padding: 0.8rem 0.9rem; font-size: 0.9rem; }
-table { margin: 1rem 0; }
+table { margin: 1rem 0; display: block; overflow-x: auto; }
 th, td { border-color: var(--line); padding: 0.4rem 0.7rem; vertical-align: top; }
 blockquote { border-left: 3px solid var(--line); margin-left: 0; padding-left: 1rem; color: var(--ink-soft); }
 li { margin: 0.25rem 0; }

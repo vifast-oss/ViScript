@@ -8742,8 +8742,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 
 ### VD-594 — Phát hành v0.3.0 (`main` sau đợt web): bump minor, thêm asset macOS *(A0, 2026-12-10)*
 
-- **Bối cảnh**: chủ dự án duyệt lên 0.3.0 (từ 0.2.0 đã thêm 49 hàm thư viện chuẩn
-  và nhiều tính năng tương thích ngược, đúng mức minor) rồi bổ sung macOS.
+- **Bối cảnh**: chủ dự án duyệt lên 0.3.0 (từ 0.2.0 đã thêm 59 hàm thư viện chuẩn,
+  258/20 → 317/26 theo `agent/API-STD.txt` tại tag, và nhiều tính năng tương
+  thích ngược, đúng mức minor) rồi bổ sung macOS.
   Agent trên `mps` đã chứng minh quy trình build/đóng gói macOS nhưng bắt được
   lỗi chặn: `st.st_mode` là `u32` trên Linux, `u16` trên macOS nên build fail
   E0308 ở cả hai kiến trúc (bản vá thử một dòng chạy sạch rồi revert trên máy).
@@ -8762,6 +8763,31 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   4. macOS chưa ký (máy `mps` không có codesigning identity): ghi chú phát hành
      nêu rõ binary tải qua trình duyệt có thể dính quarantine, gỡ bằng
      `xattr -d com.apple.quarantine`; ký/notarize là việc riêng khi có tài khoản.
+  5. Sửa đường cài đặt một dòng (kiểm chứng từ mã nguồn; chủ dự án chốt mặc
+     định mọi đường tải đều trỏ về GitHub Releases của repo, `--dist-server`/
+     settings chỉ là ghi đè thủ công cho mirror hoặc ngoại tuyến): `visup update` không
+     tự đặt mặc định (giữ nguyên default như cũ) và `DEFAULT_DIST` hiện thiếu
+     đoạn `latest/download` nên bỏ cờ `--dist-server` sẽ 404 manifest. Đợt này
+     sửa `DEFAULT_DIST` sang `releases/latest/download` và cho `install.sh` sau
+     khi cài `visup` tự tải toolchain + đặt mặc định (theo kênh stable hoặc
+     đúng version đã ghim; `--from-dir` bỏ qua kèm lời nhắc, lỗi mạng in rõ
+     lệnh chạy tay thay vì nuốt lặng). README/web khi đó chỉ còn một dòng cài
+     cho cả máy mới tinh lẫn máy đã có bản cũ (chạy lại một dòng để cập nhật
+     cả `visup` lẫn toolchain).
+  6. Phạm vi đóng băng 0.3.0 (tổng hợp theo yêu cầu chủ dự án): tag `v0.3.0`
+     phải chứa toàn bộ đợt web VD-592/593 (mini-game, REPL, sân chơi riêng,
+     tour 19 bài, nút copy/số hàng) cộng fix macOS ST-510a; site
+     `viscript.vifast.org` deploy từ đúng commit của tag (wasm báo 0.3.0);
+     GitHub Release đủ asset ba nền tảng cùng kênh stable mới. Thiếu bất kỳ
+     mục nào trong bốn mục này thì chưa gọi là phát hành 0.3.0 xong.
+  7. Đồng bộ tài liệu người dùng theo rà soát cuối đợt (báo cáo
+     `final-docs-audit.md`): README (mọi pin 0.2.0, cài đặt Windows theo thứ tự
+     phiên mới, danh sách `vi-du/` thêm 7 tệp mới), `docs/getting-started.md`
+     (bổ sung bước update/default còn thiếu), `docs/COMPATIBILITY.md`, SPEC
+     (trạng thái + `PHIEN_BAN` đồng bộ mã sau bump), `docs/VISUP.md`,
+     `editors/vscode/README.md`, mục Cài đặt của web, CHANGELOG thêm mục v0.3.0
+     (giữ nguyên mục v0.2.0 làm lịch sử); diễn đạt macOS thống nhất hai kiến
+     trúc kèm ghi chú gỡ quarantine.
 - **Test (trước phát hành, theo khuôn v0.2.0)**: `gate --fast` trên ps + psvn,
   clippy `--all-targets -D warnings`, workspace test, `vis-diff` 100k `lech=0`,
   `vis-targets --wasm`, bench self-test, vscode check/pack; E2E cài từ release

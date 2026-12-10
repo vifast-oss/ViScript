@@ -160,6 +160,7 @@ async function mountEmbed(box) {
     setTimeout(() => { copyBtn.textContent = "Sao chép mã"; }, 1200);
   });
   const status = el("span", "status-pill", "sẵn sàng");
+  status.setAttribute("role", "status");
   status.dataset.state = "ready";
   row.append(copyBtn, status);
 
