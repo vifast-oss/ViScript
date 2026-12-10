@@ -8038,3 +8038,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Kiểm chứng**: `cargo check --workspace` **0 warning**; `vis-loader` 5, `vis-lsp` 34,
   `vis-runtime` 359, `vis-interp` (unit) PASS.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-567 — Sóng 169 (`plan/std-async-place`): `VS0415` cho async trên `use`/`impl`/`extern` *(A0, 2026-12-10)*
+
+- **Bối cảnh**: S161 mở `VS0415` cho `async` trên `type`/`enum`/`trait`/`const` tại lowering.
+  Parser vẫn nhận cờ `async` trước **mọi** item rồi báo `VS0201` chung cho `use`/`impl`/`extern`
+  (“`pub`/`async` phải đứng trước fn/…”), lệch SPEC §"async sai chỗ" (mọi vị trí async không
+  phải `fn` cấp tệp/`impl`/`cmd` ⇒ `VS0415`).
+- **Sửa**: `parse/khai_bao.rs::item` ghi nhận `co_async`; khi gặp modifier trước item không thuộc
+  `fn/cmd/type/enum/trait/const` ⇒ trả `VS0415` (`TYPE_CODES[7]`) tại token item, thay vì
+  `VS0201`. `pub` đơn thuần vẫn giữ `VS0201` như cũ.
+- **Test**: `lang_it/trait_cli::async_sai_cho…` thêm `async use std.fs` và `async impl P:` ⇒
+  `vis check` exit 1, `VS0415 1:7`; 2 ca cũ (type/enum/trait/const) + `async fn` vẫn PASS.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.

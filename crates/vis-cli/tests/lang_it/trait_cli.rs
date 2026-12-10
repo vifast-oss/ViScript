@@ -145,6 +145,8 @@ fn async_sai_cho_tren_khai_bao_la_vs0415() {
         ("enum", "async enum E:\n    A\n"),
         ("trait", "async trait T:\n    fn m(self) -> int\n"),
         ("const", "async const X: int = 1\n"),
+        ("use", "async use std.fs\n"),
+        ("impl", "async impl P:\n    fn f(self) -> int:\n        1\n"),
     ];
     for (ten, body) in ca {
         let p = tam(ten, body);

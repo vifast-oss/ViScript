@@ -47,7 +47,13 @@ impl<'a> Parser<'a> {
             return self.test_decl();
         }
         let mut mods: Vec<Elem> = Vec::new();
+        let mut co_async = false;
         while self.at_kw("pub") || self.at_kw("async") {
+            // **Sóng 169 (VD-567)**: `async` trên item không phải fn/cmd/type/enum/trait/const
+            // (`use`/`impl`/`extern`/…) là `VS0415` (SPEC §"async sai chỗ"), không phải VS0201.
+            if self.at_kw("async") {
+                co_async = true;
+            }
             mods.push(self.bump());
         }
         if self.at_kw("fn") {
@@ -69,6 +75,12 @@ impl<'a> Parser<'a> {
             return self.const_decl(mods);
         }
         if !mods.is_empty() {
+            if co_async {
+                return Err(self.err_code(
+                    &vis_diag::TYPE_CODES[7],
+                    "`async` chỉ dùng cho hàm (`fn` cấp tệp, `impl`, `cmd`)",
+                ));
+            }
             return Err(self.err_here(format!(
                 "`pub`/`async` phải đứng trước fn/cmd/type/enum/trait/const, thật `{}`",
                 self.tok().text
