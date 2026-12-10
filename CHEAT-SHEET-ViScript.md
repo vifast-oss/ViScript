@@ -81,7 +81,7 @@ var while with`
 | `print("hi")` ✔ | `print("hi")` | `println!("hi")` | `console.log("hi")` | **R6**: `print(a, b, …)` nhiều đối số, cách nhau **1 dấu cách**; `print()` ⇒ dòng trống |
 | `let x = 1` ✔ | `x = 1` | `let x = 1;` | `const x = 1` | **bất biến** — gán lại ⇒ `VS0413` |
 | `var x = 1`<br>`x += 1` ✔ | `x = 1` | `let mut x = 1;` | `let x = 1` | biến đổi được |
-| `const N: int = 10` ✔ | — | `const N: i64 = 10;` | `const N = 10` | **bắt buộc ghi kiểu** (`const N = 10` ⇒ `VS0201`) |
+| `const N: int = 10` ✔ | — | `const N: i64 = 10;` | `const N = 10` | **bắt buộc ghi kiểu** (`const N = 10` ⇒ `VS0204`) |
 | `let x: int = 1` ✔ | `x: int = 1` | `let x: i64 = 1;` | `const x: number = 1` | kiểu đặt sau `:` |
 | `int(3.9)` → `3`<br>`float(3)` → `3`<br>`int(true)` → `1` **[ĐÃ CÓ]** | `int(3.9)` / `float(3)` | `3.9 as i64` / `3.0f64` | `Math.trunc(3.9)` / `Number(3)` | **Sóng 69 / ST-380a**: builtin lõi, **đúng 1 đối số**, nhận `int`/`float`/`bool`; `str` ⇒ `VS0412` (dùng `str.parse_int`/`str.parse_float`); float → int cắt về 0, vượt miền/`NaN` ⇒ `VS0507` |
 | `7 / 2` → `3.5`<br>`7 // 2` → `3`<br>`x //= 2` ✔ | `7 / 2` → `3.5`<br>`7 // 2` → `3`<br>`x //= 2` | `7 / 2` → `3` (int)<br>`7.0 / 2.0` → `3.5` | `7 / 2` → `3.5` | **R7**: `/` **luôn** `float`; `//` chia lấy phần nguyên (làm tròn **xuống**); `%` khớp `//` (`-7 % 2` = `1`); `//=` gán ghép |

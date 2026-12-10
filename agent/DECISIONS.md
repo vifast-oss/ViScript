@@ -8109,3 +8109,17 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `pat::s173_tests` (Or rollback, list rest, record, range, ctor bool) 2 PASS;
   `vis-interp` 540 PASS; `vis-cli --test lang_it` 55 PASS.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-572 — Sóng 174 (`plan/std-docs-freeze`): vá ba lệch tài liệu đóng băng *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit P1/P2 tài liệu — (1) header `agent/API-STD.txt` ghi nguồn sinh
+  `crates/vis-types/src/stdlib.rs::FUNCS`, thực tế `FUNCS` nằm ở
+  `crates/vis-hir/src/stdlib/registry.rs` (`vis_hir::stdlib::FUNCS`); (2) CHEAT-SHEET ghi
+  `const N = 10` ⇒ `VS0201`, probe `vis run` trả **`VS0204`** ("`const` cần ghi kiểu tường minh",
+  đúng SPEC §const/VD-291); (3) `docs/SPEC.md` §std có dòng trống cắt bảng giữa `std.args` và
+  `std.proc` (Markdown vỡ bảng).
+- **Sửa** (0 dòng mã sản phẩm): header API-STD + chuỗi kỳ vọng `api_dong_bang.rs` cùng đổi sang
+  `vis-hir/src/stdlib/registry.rs::FUNCS`; CHEAT-SHEET `VS0201` → `VS0204`; bỏ dòng trống SPEC
+  (A0 duyệt — chỉ định dạng bảng, không đổi nội dung đặc tả).
+- **Test**: `api_dong_bang::api_std_khop_code` PASS; `vis-dev gate --fast` PASS.
+- **Bất biến**: API giữ 317/26, `API-CODES = 57`, VBC1=2, `Value` 32 B, 0 dep mới.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# ĐÓNG BĂNG API std — sinh từ crates/vis-types/src/stdlib.rs::FUNCS (kèm chữ ký).
+# ĐÓNG BĂNG API std — sinh từ crates/vis-hir/src/stdlib/registry.rs::FUNCS (kèm chữ ký).
 # VD-222 (18/11/2026, uỷ quyền A0, Agent 1 thay mặt Agent 0): mọi `Result[_, str]` →
 # `Result[_, Error]` (lỗi std = bản ghi dựng sẵn `Error { message, source, span }`);
 # `json.decode` → `Result[Json, Error]`. Các mục đổi được nêu đích danh trong VD-222.
