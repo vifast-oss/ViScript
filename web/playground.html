@@ -27,9 +27,9 @@
   <!-- Playground đầy đủ -->
   <section id="playground" aria-labelledby="playgroundTitle">
     <h1 id="playgroundTitle" class="section-title">Sân chơi đầy đủ</h1>
-    <p class="section-lede">Chọn một bài trong 19 bài tour hoặc tự soạn mã rồi bấm Chạy (hoặc <kbd>Ctrl</kbd> + <kbd>Enter</kbd>). Mọi thứ chạy trong trình duyệt của bạn.</p>
+    <p class="section-lede">Chọn một bài trong 20 bài tour hoặc tự soạn mã rồi bấm Chạy (hoặc <kbd>Ctrl</kbd> + <kbd>Enter</kbd>). Mọi thứ chạy trong trình duyệt của bạn.</p>
     <div class="chips" aria-label="Điểm nổi bật">
-      <span class="chip">19 bài học chạy được ngay</span>
+      <span class="chip">20 bài học chạy được ngay</span>
       <span class="chip">Không cần cài đặt</span>
       <span class="chip">Không có fs/net/proc/sqlite trên web</span>
     </div>
@@ -77,6 +77,9 @@
           <span id="status" class="status-pill" role="status">đang khởi tạo worker…</span>
           <span class="kbd-hint">Chạy nhanh: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
         </div>
+
+        <label class="field-label" for="stdinData">Dữ liệu đầu vào cho chương trình (stdin)</label>
+        <textarea id="stdinData" class="stdin-data" rows="3" spellcheck="false" placeholder="Mỗi dòng ở đây là một lần đọc bằng io.read_line() trong chương trình. Để trống nếu chương trình không đọc đầu vào."></textarea>
 
         <div class="out-head">
           <h3 id="stdoutLabel">Kết quả (stdout)</h3>

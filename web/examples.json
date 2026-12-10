@@ -43,6 +43,19 @@
     ]
   },
   {
+    "id": "nhap-ban-phim",
+    "title": "Nhập dữ liệu từ bàn phím",
+    "description": "Đọc dữ liệu người dùng nhập bằng io.eprint để in câu hỏi và io.read_line để đọc một dòng, xử lý cả trường hợp chưa nhập gì bằng giá trị mặc định.",
+    "topic": "in",
+    "level": 2,
+    "source": "vi-du/nhap-ban-phim.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Nhập từ bàn phím: io.eprint in câu hỏi không xuống dòng, io.read_line đọc một dòng.\n# Trên sân chơi web, gõ dữ liệu vào ô \"Dữ liệu đầu vào\" rồi bấm Chạy.\n# Chạy: ./vis run vi-du/nhap-ban-phim.vis\n\nuse std.io\n\nfn main():\n    io.eprint(\"Tên bạn là gì? \")\n    let ten_goc = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let ten = if ten_goc == \"\": \"bạn\" else: ten_goc\n    print(\"Xin chào, {ten}!\")\n\n    io.eprint(\"Bạn bao nhiêu tuổi? \")\n    let tuoi = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"Tuổi: {tuoi}\")\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "Xin chào, bạn!"
+    ]
+  },
+  {
     "id": "ham",
     "title": "Hàm đầu tiên",
     "description": "Định nghĩa hàm có kiểu rõ ràng và dùng hàm để chào một người và bình phương một số.",

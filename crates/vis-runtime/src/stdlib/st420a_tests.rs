@@ -80,6 +80,21 @@ impl vis_core::host::IoHost for IoGia {
         }
         Ok(self.stdin.clone())
     }
+    fn read_line(&mut self) -> Result<String, String> {
+        if self.fail {
+            return Err("stdin hỏng".to_string());
+        }
+        if self.stdin.is_empty() {
+            return Ok(String::new());
+        }
+        match self.stdin.find('\n') {
+            Some(i) => {
+                let line: String = self.stdin.drain(..=i).collect();
+                Ok(line.trim_end_matches(['\n', '\r']).to_string())
+            }
+            None => Ok(std::mem::take(&mut self.stdin)),
+        }
+    }
 }
 
 struct RandGia {
@@ -595,6 +610,16 @@ fn sleep_va_read_stdin() {
     assert!(matches!(
         goi(&mut h, StdId::IoReadStdin, &[]).unwrap(),
         Value::Enum(e) if e.variant == "Ok" && matches!(&e.args[0], Value::Str(s) if s == "xin chào\n")
+    ));
+
+    // read_line: từng dòng một, hết dữ liệu trả chuỗi rỗng.
+    assert!(matches!(
+        goi(&mut h, StdId::IoReadLine, &[]).unwrap(),
+        Value::Enum(e) if e.variant == "Ok" && matches!(&e.args[0], Value::Str(s) if s == "xin chào")
+    ));
+    assert!(matches!(
+        goi(&mut h, StdId::IoReadLine, &[]).unwrap(),
+        Value::Enum(e) if e.variant == "Ok" && matches!(&e.args[0], Value::Str(s) if s.is_empty())
     ));
 
     // Host I/O lỗi ⇒ Err dữ liệu.

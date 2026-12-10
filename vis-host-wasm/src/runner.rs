@@ -185,7 +185,7 @@ fn chay_hir(
     let out = match engine {
         Engine::Interp => {
             if la_async {
-                vis_interp::run_async_with_hosts_caps(
+                vis_interp::run_async_with_hosts_caps_sys(
                     nguon,
                     hir,
                     symbols,
@@ -195,10 +195,12 @@ fn chay_hir(
                     Some(tp.fs),
                     Some(tp.net),
                     Some(tp.db),
+                    None,
+                    Some(tp.io),
                     &[],
                 )
             } else {
-                vis_interp::run_with_hosts_caps(
+                vis_interp::run_with_hosts_caps_sys(
                     nguon,
                     hir,
                     symbols,
@@ -208,6 +210,9 @@ fn chay_hir(
                     Some(tp.fs),
                     Some(tp.net),
                     Some(tp.db),
+                    None,
+                    Some(tp.io),
+                    None,
                     &[],
                 )
             }
@@ -215,7 +220,7 @@ fn chay_hir(
         Engine::Vm => match vis_bytecode::compile_voi_bang(hir, symbols, Some(types), nguon) {
             Ok(m) => {
                 if la_async {
-                    vis_vm::run_async_with_full_hosts_caps(
+                    vis_vm::run_async_with_full_hosts_caps_sys(
                         &m,
                         nguon,
                         args,
@@ -223,10 +228,12 @@ fn chay_hir(
                         Some(tp.fs),
                         Some(tp.net),
                         Some(tp.db),
+                        None,
+                        Some(tp.io),
                         &[],
                     )
                 } else {
-                    vis_vm::run_with_full_hosts_caps(
+                    vis_vm::run_with_full_hosts_caps_sys(
                         &m,
                         nguon,
                         args,
@@ -234,6 +241,9 @@ fn chay_hir(
                         Some(tp.fs),
                         Some(tp.net),
                         Some(tp.db),
+                        None,
+                        Some(tp.io),
+                        None,
                         &[],
                     )
                 }

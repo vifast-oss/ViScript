@@ -93,6 +93,7 @@ ini.parse	(str) -> Result[map[str, str], Error]
 io.eprint	(str) -> Result[(), Error]
 io.eprintln	(str) -> Result[(), Error]
 io.is_tty	() -> bool
+io.read_line	() -> Result[str, Error]
 io.read_stdin	() -> Result[str, Error]
 json.as_bool	(Json) -> bool?
 json.as_float	(Json) -> float?

@@ -120,7 +120,7 @@ entries = json.loads(src_path.read_text(encoding="utf-8"))
 
 TOPICS = {"in", "bien", "ham", "list", "chuoi", "dieu-kien", "du-lieu", "map", "cau-hinh", "tong-hop"}
 ALLOW = {"std.list", "std.str", "std.map", "std.math", "std.csv", "std.regex",
-         "std.json", "std.toml", "std.semver"}
+         "std.json", "std.toml", "std.semver", "std.io"}
 FORBIDDEN = {"std.fs", "std.net", "std.proc", "std.sqlite", "std.env", "std.args", "std.http"}
 
 seen, result = set(), []
