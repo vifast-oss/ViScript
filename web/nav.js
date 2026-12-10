@@ -62,7 +62,7 @@
   });
 
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 720 && nav.classList.contains("nav-open")) {
+    if (window.innerWidth > 900 && nav.classList.contains("nav-open")) {
       setOpen(false);
     }
   });

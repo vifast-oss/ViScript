@@ -627,7 +627,7 @@ main:focus { outline: none; }
 .nav-toggle { display: none; }
 .nav-links { display: contents; }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .mainnav.nav-enhanced {
     position: relative; flex-wrap: nowrap; overflow: visible;
     gap: 0.5rem; padding: 0.55rem 1rem;
