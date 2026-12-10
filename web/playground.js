@@ -136,7 +136,11 @@ async function mountEmbed(box) {
   ta.setAttribute("aria-label", "Mã nguồn ViScript");
   const pre = el("pre", "highlight");
   pre.setAttribute("aria-hidden", "true");
-  stack.append(pre, ta);
+  const playBtn = el("button", "btn-play-overlay", "▶");
+  playBtn.type = "button";
+  playBtn.title = "Chạy (Ctrl+Enter)";
+  playBtn.setAttribute("aria-label", "Chạy mã nguồn");
+  stack.append(pre, ta, playBtn);
 
   const row = el("div", "runrow");
   const btn = el("button", "btn-run", "▶ Chạy");
@@ -193,13 +197,20 @@ async function mountEmbed(box) {
       return;
     }
     btn.disabled = true;
+    playBtn.disabled = true;
     status.textContent = "đang chạy…";
     delete status.dataset.state;
     out.hidden = false;
     out.classList.remove("has-error");
     out.textContent = "";
-    const r = await runSource(source, sel.value);
-    btn.disabled = false;
+    let r;
+    try {
+      r = await runSource(source, sel.value);
+    } finally {
+      // Kể cả khi await ném lỗi: không để cả hai nút kẹt disabled.
+      btn.disabled = false;
+      playBtn.disabled = false;
+    }
     if (r.timeout) {
       out.textContent = "Quá " + TIMEOUT_MS / 1000 + " giây — lượt chạy đã bị dừng. Hãy thử lại.";
       out.classList.add("has-error");
@@ -216,6 +227,7 @@ async function mountEmbed(box) {
     }
   }
   btn.addEventListener("click", doRun);
+  playBtn.addEventListener("click", doRun);
   ta.addEventListener("keydown", (ev) => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); doRun(); }
   });

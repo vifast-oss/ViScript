@@ -8558,3 +8558,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: 0 thay đổi mã runtime/CLI/worker (`worker.js` không đổi một dòng);
   0 dep mới, không tài nguyên ngoài origin (CSP `font-src 'self'` giữ nguyên — font
   hệ thống); wasm không chép vào repo (chỉ qua build ở `web/dist` đã gitignore).
+
+### VD-590 — Web play-button + favicon (`plan/web-play-button`): nút Chạy nổi trong khung code, icon ViScript *(A0, 2026-12-10)*
+
+- **Bối cảnh**: chủ dự án yêu cầu nút play nằm ngay trong khung code để dùng luôn
+  tại chỗ (thay vì phải xuống thanh công cụ), mặc định VM ở mọi nơi (trang chính +
+  widget đã mặc định VM từ VD-589, giữ nguyên), và favicon là icon ViScript của hệ
+  sinh thái (như các site anh em trên vifast.org).
+- **Sửa**:
+  1. Nút ▶ nổi `.btn-play-overlay` ở góc trên-phải của khung editor: trang chính
+     (`#runOverlay` trong `.editor-shell`, đồng bộ disabled với nút Chạy ở thanh
+     công cụ, cùng gọi `runNow`) và mọi widget nhúng (`playBtn` trong
+     `playground.js`, cùng `doRun` + đồng bộ disabled, kể cả cờ `widgetBusy`).
+  2. Favicon/manifest: chép bộ icon gốc của ViScript từ vifast.org/.github
+     (`web/brand/viscript-icon.svg` + PNG 192/512) vào `web/brand/`, thêm
+     `site.webmanifest` (theme `#C0392B`, nền `#FFF8EC` theo khuôn site anh em);
+     gắn thẻ icon + `theme-color` vào trang chính và mọi trang guide;
+     `bin/vis-web-build` chép thêm `brand/` vào dist + đưa vào diện sums.
+- **Test**: đóng gói lại đạt (gồm `brand/` + `playground.js`/`highlight.js`),
+  E2 dist 24/24 (id/hợp đồng cũ giữ nguyên — nút nổi là phần tử phụ), chụp màn
+  hình kiểm tra nút nổi trong khung code trên trang chính + tour.
+- **Bất biến**: 0 đổi logic worker/engine (mặc định VM giữ nguyên từ VD-589);
+  0 tệp Rust; icon là tài sản thương hiệu của chính tổ chức (dùng cho site của
+  dự án), không thêm tài nguyên ngoài origin khi phục vụ (mọi file tự host).

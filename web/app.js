@@ -57,7 +57,11 @@ function setStatus(text, state) {
   if (state) els.status.dataset.state = state;
   else delete els.status.dataset.state;
 }
-function setRunEnabled(v) { els.run.disabled = !v; }
+function setRunEnabled(v) {
+  els.run.disabled = !v;
+  const ov = document.getElementById("runOverlay");
+  if (ov) ov.disabled = !v;
+}
 
 function clearTimer() {
   if (timer !== null) { clearTimeout(timer); timer = null; }
@@ -167,6 +171,7 @@ function runNow() {
   }, TIMEOUT_MS);
 }
 els.run.addEventListener("click", runNow);
+document.getElementById("runOverlay")?.addEventListener("click", runNow);
 els.source.addEventListener("keydown", (ev) => {
   if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); runNow(); }
 });
