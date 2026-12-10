@@ -15,7 +15,7 @@
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
-<span class="brand"><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span>
+<span class="brand"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
 <a href="../index.html">Chạy code</a>
 <a href="./tour.html">Học theo tour</a>
 <a href="./bat-dau-nhanh.html">Bắt đầu nhanh</a>
@@ -91,8 +91,8 @@ s[1]           # không đánh chỉ số trực tiếp vào chuỗi:
 <h2>Riêng bản web: tính năng bị từ chối và trần lượt chạy</h2>
 <ul><li><strong><code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code> trên web</strong> → thường là <code>VS0604</code>,</li></ul>
 <p>thoát <strong>2</strong>. Bản web không cấp thư mục, mạng, tiến trình ngoài hay SQLite: dữ liệu phải nằm trong bộ nhớ như các bài tour. Ở máy thật, lỗi quyền cũng cho <code>VS0604</code> + thoát 2 nhưng nguyên nhân khác (chưa khai <code>cap[...]</code>) — trên web không có cờ <code>--no-strict-caps</code> để tắt, vì giới hạn nằm ở tầng host của trình duyệt.</p>
-<ul><li><strong>Vòng lặp vô hạn</strong> → engine interp dừng bằng ngân sách ngữ nghĩa (<code>VS0510</code>, thoát</li></ul>
-<p>101); engine VM dừng bằng fuel an toàn; nếu cả hai chưa kịp chặn thì trần thời gian của trang (mặc định 10 giây) dừng lượt chạy và tạo lại Worker. Sửa điều kiện dừng của vòng lặp rồi chạy lại.</p>
+<ul><li><strong>Vòng lặp vô hạn</strong> → chương trình dừng bằng ngân sách thực thi ngữ nghĩa (<code>VS0510</code>, thoát 101);</li></ul>
+<p>nếu ngân sách chưa kịp chặn thì trần thời gian của trang (mặc định 10 giây) dừng lượt chạy và tạo lại Worker. Sửa điều kiện dừng của vòng lặp rồi chạy lại.</p>
 <ul><li><strong>Đầu ra rất dài</strong> → mỗi luồng chỉ giữ tối đa 256 KiB đầu; gặp vòng in vô hạn,</li></ul>
 <p>trang đánh dấu &quot;bị cắt&quot; thay vì treo.</p>
 <hr>

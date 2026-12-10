@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-581`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **579** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **580** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -593,3 +593,4 @@
 | VD-588 | Web W1 (`plan/web-w1-playground`): chép pack playground vào repo + rebuild wasm | đã chốt | 8476 |
 | VD-589 | Web redesign (`plan/web-redesign`): giao diện hoàn chỉnh + nhúng playground, mặc định VM | đã chốt | 8511 |
 | VD-590 | Web play-button + favicon (`plan/web-play-button`): nút Chạy nổi trong khung code, icon ViScript | đã chốt | 8562 |
+| VD-591 | Web homepage + highlight + logo + bỏ chọn engine (`plan/web-play-button`): trang chủ giới thiệu, tô cú pháp đúng lexer, luôn chạy VM | đã chốt | 8585 |

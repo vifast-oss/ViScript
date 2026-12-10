@@ -8581,3 +8581,58 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: 0 đổi logic worker/engine (mặc định VM giữ nguyên từ VD-589);
   0 tệp Rust; icon là tài sản thương hiệu của chính tổ chức (dùng cho site của
   dự án), không thêm tài nguyên ngoài origin khi phục vụ (mọi file tự host).
+
+### VD-591 — Web homepage + highlight + logo + bỏ chọn engine (`plan/web-play-button`): trang chủ giới thiệu, tô cú pháp đúng lexer, luôn chạy VM *(A0, 2026-12-10)*
+
+- **Bối cảnh**: chủ dự án yêu cầu trang chủ làm theo khuôn các site anh em
+  (vifast.org/key/tts/os): mở đầu bằng giới thiệu ViScript với khung playground
+  chạy mẫu ngay trong hero, phần còn lại giới thiệu đặc điểm độc đáo; đồng thời
+  nút Chạy nằm ngay trong khung code để dùng luôn, header gắn logo icon ViScript
+  (favicon đã có từ VD-590), tô cú pháp phải sửa các ca sai đã kiểm chứng
+  (chuỗi đa dòng/thô, nội suy lồng, dải số, số mũ, định danh tiếng Việt),
+  và bỏ bộ chọn VM/Interp trên toàn bộ web — luôn chạy VM cho người mới đỡ rối.
+- **Sửa**:
+  1. `web/index.html` cấu trúc mới: header (wordmark ViFastScript + nav + nút
+     GitHub) → hero hai cột (eyebrow, H1 chốt phương án A “Chạy ViScript ngay
+     trong trình duyệt — gọn như Python, chặt như Rust.”, lead, 2 nút hành động,
+     hàng facts 317 hàm/26 module/0 unsafe/12 bài; cột phải là widget nhúng
+     `.pg-embed[data-lesson="xin-chao"]` chạy thật) → sân chơi đầy đủ giữ nguyên
+     trong `<section id="playground">` (toàn bộ id hợp đồng E2 giữ nguyên) →
+     “Vì sao ViScript” 3 thẻ → lưới 6 thẻ tính năng → tour-strip → cài đặt
+     (release-bar v0.2.0 + 3 bước đúng khuôn installer GitHub Releases) → mục
+     hệ sinh thái 5 dự án → footer © ViFast + câu không-liên-kết-VinFast.
+  2. Nút Chạy trong khung code: thanh công cụ trong khung editor (nhãn
+     “ViScript · .vis” + nút tròn ▶) ở cả trang chính lẫn widget — không còn
+     lỗi nút nổi che chữ cuối dòng khi cuộn ngang (đã đo thật trên Chrome);
+     padding phải editor trả về 0.9rem như cũ.
+  3. Logo icon ViScript: `<img class="brand-icon">` (SVG trong `web/brand/`)
+     cạnh wordmark ở header của trang chính và mọi trang guide; favicon/manifest
+     từ VD-590 giữ nguyên ở mọi trang. `bin/vis-web-build` chép thêm `brand/`.
+  4. Tô cú pháp viết lại thành scanner ký tự theo lexer thật
+     (`crates/vis-syntax/src/lex/{script,quoted,token}.rs`): chuỗi `"…"`,
+     `"""…"""`, `r"…"`, `r"""…"""`, `b"…"`, `p"…"` gồm cả tiền tố; nội suy
+     `{expr}` đếm độ sâu + đệ quy (kể cả chuỗi lồng), hai dấu đóng/mở chuỗi
+     được gộp đoạn liên tục; ký tự `'a'`; số chặt theo `scan_number`
+     (`0..10` = INT RANGE INT, `1e-9` một FLOAT, `5.bit_or` không nuốt tên
+     phương thức, hex/bin/float/pct/size/duration một token); đủ 40 từ khoá
+     (`await/derives/dyn/has/ref/self/with`), `test` chỉ tô khi theo sau là
+     `fn`; định danh Unicode nguyên khối (`Tổng`, `tên_biến`, dạng NFD);
+     tên hàm/lời gọi thêm lớp `tok-fn`, kiểu dựng sẵn ở vị trí kiểu thêm
+     `tok-type`, dấu `{}` nội suy lớp `tok-interp`.
+  5. Bỏ chọn engine trên web: gỡ segmented control + `<select id="engine">`
+     ở trang chính, `<select>` engine trong widget nhúng và chip engine;
+     `app.js`/`playground.js` luôn gửi `engine: "vm"`; bỏ `defaultEngine`
+     khỏi `playground.json`; câu chữ nhắc chọn engine trong trang chủ và
+     trang lỗi-thường-gặp chuyển sang mặc định VM/ngân sách chung.
+  6. Viền focus trong editor đổi từ đỏ gắt sang hổ phách mềm trong suốt
+     (`outline rgba(255,184,77,.55)`), giữ focus toàn cục cho các phần tử khác.
+- **Test**: đóng gói lại dist (gồm `brand/`, `playground.js`, `highlight.js`);
+  E2 trên dist mới **12/12 ở VM** (không còn trục interp vì UI đã bỏ chọn);
+  node kiểm tra scanner: round-trip đủ 12 bài + ~30 ca biên (chuỗi đa dòng
+  thô TOML/JSON, nội suy lồng chuỗi, `0..10`, `1e-9`, `'#'`, `Tổng`);
+  chụp màn hình agent-browser desktop + mobile 390px (hero xếp chồng một
+  cột, logo header và widget mẫu hiện đủ, không còn phần tử chọn engine);
+  `gate --fast` PASS trên `ps` (4369 test + vi-du-smoke 78/78).
+- **Bất biến**: `worker.js` không đổi một dòng (giao thức engine giữ nguyên,
+  tầng UI luôn gửi vm); 0 tệp Rust; không thêm JS mới ngoài `playground.js`
+  đã có (hero dùng lại widget); `<title>` trang chủ giữ nguyên.

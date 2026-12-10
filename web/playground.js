@@ -3,7 +3,7 @@
 // chạy bằng cùng một Worker dùng chung (hàng đợi tuần tự, timeout cứng thì tạo
 // lại worker). Mã nguồn ban đầu lấy theo thứ tự: data-lesson (examples.json),
 // <template class="pg-source"> trong khối, rồi rỗng.
-// Engine mặc định VM (playground.json "defaultEngine", thiếu thì "vm").
+// Web luôn chạy bằng VM (không có bộ chọn engine trong widget).
 import { mountTextareaHighlight, highlightStaticBlocks } from "./highlight.js";
 
 const CONFIG = await (async () => {
@@ -17,7 +17,7 @@ const TIMEOUT_MS = CONFIG.timeoutMs ?? 10000;
 const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
-const DEFAULT_ENGINE = CONFIG.defaultEngine === "interp" ? "interp" : "vm";
+const ENGINE = "vm";
 
 let lessonsPromise = null;
 function loadLessons() {
@@ -82,7 +82,7 @@ function onWorkerMessage(ev) {
 }
 
 let queueTail = Promise.resolve();
-function runSource(source, engine) {
+function runSource(source) {
   const task = async () => {
     if (!worker || !workerReady) {
       const ok = await spawnWorker();
@@ -103,7 +103,7 @@ function runSource(source, engine) {
           resolve({ timeout: true });
         }
       }, TIMEOUT_MS);
-      worker.postMessage({ type: "run", id, source, engine });
+      worker.postMessage({ type: "run", id, source, engine: ENGINE });
     });
   };
   const p = queueTail.then(task, task);
@@ -127,7 +127,7 @@ async function mountEmbed(box) {
   const head = el("div", "pg-title");
   head.append(document.createTextNode(title || "Chạy thử ngay trên trang này "));
   const small = el("small");
-  small.textContent = "engine VM · không cần cài đặt";
+  small.textContent = "chạy ngay trên trang · không cần cài đặt";
   head.appendChild(small);
 
   const stack = el("div", "editor-stack");
@@ -136,32 +136,28 @@ async function mountEmbed(box) {
   ta.setAttribute("aria-label", "Mã nguồn ViScript");
   const pre = el("pre", "highlight");
   pre.setAttribute("aria-hidden", "true");
+  stack.append(pre, ta);
   const playBtn = el("button", "btn-play-overlay", "▶");
   playBtn.type = "button";
   playBtn.title = "Chạy (Ctrl+Enter)";
   playBtn.setAttribute("aria-label", "Chạy mã nguồn");
-  stack.append(pre, ta, playBtn);
+  const toolbar = el("div", "editor-toolbar");
+  const tbLabel = el("span", "editor-toolbar-label", "ViScript · .vis");
+  toolbar.append(tbLabel, playBtn);
+  const shell = el("div", "editor-shell");
+  shell.append(toolbar, stack);
 
   const row = el("div", "runrow");
   const btn = el("button", "btn-run", "▶ Chạy");
   btn.type = "button";
-  const sel = document.createElement("select");
-  sel.setAttribute("aria-label", "Engine");
-  for (const v of ["vm", "interp"]) {
-    const o = document.createElement("option");
-    o.value = v;
-    o.textContent = v;
-    sel.appendChild(o);
-  }
-  sel.value = DEFAULT_ENGINE;
   const status = el("span", "status-pill", "sẵn sàng");
   status.dataset.state = "ready";
-  row.append(btn, sel, status);
+  row.append(btn, status);
 
   const out = el("pre", "out");
   out.hidden = true;
 
-  box.replaceChildren(head, stack, row, out);
+  box.replaceChildren(head, shell, row, out);
 
   let initial = "";
   if (tpl) initial = tpl.content.textContent.replace(/^\n/, "");
@@ -205,7 +201,7 @@ async function mountEmbed(box) {
     out.textContent = "";
     let r;
     try {
-      r = await runSource(source, sel.value);
+      r = await runSource(source);
     } finally {
       // Kể cả khi await ném lỗi: không để cả hai nút kẹt disabled.
       btn.disabled = false;

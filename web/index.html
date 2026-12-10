@@ -14,85 +14,224 @@
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
-  <span class="brand"><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span>
+  <span class="brand"><img class="brand-icon" src="./brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
   <a href="./index.html" aria-current="page">Chạy code</a>
   <a href="./guide/tour.html">Học theo tour</a>
   <a href="./guide/bat-dau-nhanh.html">Bắt đầu nhanh</a>
   <a href="./guide/loi-thuong-gap.html">Lỗi thường gặp</a>
+  <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </nav>
 
 <main>
-  <h1>Chạy ViScript ngay trong trình duyệt
-    <small>Viết mã, bấm Chạy — chương trình biên dịch và chạy bằng WASM ngay trên máy bạn, không gửi đi đâu. Mặc định dùng engine VM.</small>
-  </h1>
-  <div class="chips" aria-label="Điểm nổi bật">
-    <span class="chip">12 bài học chạy được ngay</span>
-    <span class="chip">Không cần cài đặt</span>
-    <span class="chip">Không có fs/net/proc/sqlite trên web</span>
-    <span class="chip accent" id="engineChip">Engine mặc định: VM</span>
-  </div>
-
-  <div class="pg-layout">
-    <aside class="panel" aria-label="Danh sách bài học">
-      <h2>Bài học</h2>
-      <label class="sr-only" for="lesson">Chọn bài học</label>
-      <select id="lesson" class="lesson-search">
-        <option value="">(mã tự soạn)</option>
-      </select>
-      <input id="lessonFilter" type="search" class="lesson-search" placeholder="Lọc bài theo tên…" aria-label="Lọc bài học theo tên">
-      <ul id="lessonList" class="lesson-list"></ul>
-      <p class="hint">Chọn một bài để nạp mã nguồn vào ô soạn — hoặc cứ gõ mã của riêng bạn.</p>
-    </aside>
-
-    <section aria-label="Khu vực chạy code">
-      <div id="lessonDesc" class="lesson-desc" hidden>
-        <strong id="lessonTitle"></strong>
-        <p id="lessonText"></p>
+  <!-- Hero: giới thiệu ViScript + khung chạy mẫu ngay trong trang (khuôn các site anh em) -->
+  <section class="hero-vi" aria-labelledby="heroTitle">
+    <div class="hero-vi-copy">
+      <p class="eyebrow">★ Ngôn ngữ lập trình · mã nguồn mở · chạy ngay trên web</p>
+      <h1 id="heroTitle">Chạy ViScript ngay trong trình duyệt — gọn như Python, chặt như Rust.</h1>
+      <p class="hero-vi-lead">ViScript là ngôn ngữ lập trình biên dịch bằng Rust: cú pháp
+        thụt lề gọn như Python, kiểm tra kiểu tĩnh như Rust, đặt tên biến và đọc lỗi đều
+        bằng tiếng Việt. Chương trình biên dịch và chạy ngay trong trình duyệt bằng WASM —
+        không cần cài đặt, không gửi mã đi đâu.</p>
+      <div class="hero-vi-actions">
+        <a class="btn btn--primary" href="#playground">Chạy thử ngay</a>
+        <a class="btn btn--ghost" href="./guide/tour.html">Học theo tour</a>
       </div>
+      <dl class="hero-facts-vi">
+        <div><dt>317 hàm</dt><dd>thư viện chuẩn</dd></div>
+        <div><dt>26 module</dt><dd>std đóng băng</dd></div>
+        <div><dt>0 unsafe</dt><dd>trong mã lõi</dd></div>
+        <div><dt>12 bài</dt><dd>tour chạy trên web</dd></div>
+      </dl>
+    </div>
+    <div class="hero-vi-demo">
+      <div class="pg-embed" data-lesson="xin-chao"></div>
+      <p class="hero-vi-note">Mã mẫu Bài 1 — chạy thật bằng WASM ngay trong trang.</p>
+    </div>
+  </section>
 
-      <label class="field-label" for="source">Mã nguồn ViScript</label>
-      <div class="editor-shell">
-        <div class="gutter" id="gutter" aria-hidden="true">1</div>
-        <div class="editor-stack">
-          <pre class="highlight" id="highlight" aria-hidden="true"></pre>
-          <textarea id="source" rows="14" spellcheck="false" aria-label="Mã nguồn ViScript">print("Xin chào, ViScript!")
-</textarea>
-        </div>
-        <button id="runOverlay" class="btn-play-overlay" type="button" title="Chạy (Ctrl+Enter)" aria-label="Chạy mã nguồn">▶</button>
-      </div>
+  <!-- Playground đầy đủ -->
+  <section id="playground" aria-labelledby="playgroundTitle">
+    <h2 id="playgroundTitle" class="section-title">Sân chơi đầy đủ</h2>
+    <p class="section-lede">Chọn một bài trong 12 bài tour hoặc tự soạn mã rồi bấm Chạy (hoặc <kbd>Ctrl</kbd> + <kbd>Enter</kbd>). Mọi thứ chạy trong trình duyệt của bạn.</p>
+    <div class="chips" aria-label="Điểm nổi bật">
+      <span class="chip">12 bài học chạy được ngay</span>
+      <span class="chip">Không cần cài đặt</span>
+      <span class="chip">Không có fs/net/proc/sqlite trên web</span>
+    </div>
 
-      <div class="runrow">
-        <button id="run" class="btn-run" type="button">▶ Chạy</button>
-        <div class="seg" role="group" aria-label="Engine chạy">
-          <button type="button" data-engine="vm" aria-pressed="true">VM</button>
-          <button type="button" data-engine="interp" aria-pressed="false">Interp</button>
-        </div>
-        <select id="engine" class="sr-only" aria-label="Engine">
-          <option value="interp">interp</option>
-          <option value="vm" selected>vm</option>
+    <div class="pg-layout">
+      <aside class="panel" aria-label="Danh sách bài học">
+        <h2>Bài học</h2>
+        <label class="sr-only" for="lesson">Chọn bài học</label>
+        <select id="lesson" class="lesson-search">
+          <option value="">(mã tự soạn)</option>
         </select>
-        <button id="copyCode" class="btn-ghost" type="button">Sao chép mã</button>
-        <button id="downloadCode" class="btn-ghost" type="button">Tải .vis</button>
-        <span id="status" class="status-pill" role="status">đang khởi tạo worker…</span>
-        <span class="kbd-hint">Chạy nhanh: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
-      </div>
+        <input id="lessonFilter" type="search" class="lesson-search" placeholder="Lọc bài theo tên…" aria-label="Lọc bài học theo tên">
+        <ul id="lessonList" class="lesson-list"></ul>
+        <p class="hint">Chọn một bài để nạp mã nguồn vào ô soạn — hoặc cứ gõ mã của riêng bạn.</p>
+      </aside>
 
-      <div class="out-head">
-        <h3 id="stdoutLabel">Kết quả (stdout)</h3>
-        <span class="spacer"></span>
-        <button id="copyOut" class="btn-ghost" type="button">Sao chép</button>
-      </div>
-      <pre id="stdout" class="out" aria-labelledby="stdoutLabel"></pre>
+      <section aria-label="Khu vực chạy code">
+        <div id="lessonDesc" class="lesson-desc" hidden>
+          <strong id="lessonTitle"></strong>
+          <p id="lessonText"></p>
+        </div>
 
-      <div class="out-head">
-        <h3 id="stderrLabel">Chẩn đoán (stderr)</h3>
-      </div>
-      <pre id="stderr" class="out" aria-labelledby="stderrLabel"></pre>
+        <label class="field-label" for="source">Mã nguồn ViScript</label>
+        <div class="editor-shell">
+          <div class="editor-toolbar">
+            <span class="editor-toolbar-label">ViScript · .vis</span>
+            <button id="runOverlay" class="btn-play-overlay" type="button" title="Chạy (Ctrl+Enter)" aria-label="Chạy mã nguồn">▶</button>
+          </div>
+          <div class="editor-body">
+            <div class="gutter" id="gutter" aria-hidden="true">1</div>
+            <div class="editor-stack">
+              <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+              <textarea id="source" rows="14" spellcheck="false" aria-label="Mã nguồn ViScript">print("Xin chào, ViScript!")
+</textarea>
+            </div>
+          </div>
+        </div>
 
-      <div id="exit" class="exit-line"></div>
-    </section>
-  </div>
+        <div class="runrow">
+          <button id="run" class="btn-run" type="button">▶ Chạy</button>
+          <button id="copyCode" class="btn-ghost" type="button">Sao chép mã</button>
+          <button id="downloadCode" class="btn-ghost" type="button">Tải .vis</button>
+          <span id="status" class="status-pill" role="status">đang khởi tạo worker…</span>
+          <span class="kbd-hint">Chạy nhanh: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+        </div>
+
+        <div class="out-head">
+          <h3 id="stdoutLabel">Kết quả (stdout)</h3>
+          <span class="spacer"></span>
+          <button id="copyOut" class="btn-ghost" type="button">Sao chép</button>
+        </div>
+        <pre id="stdout" class="out" aria-labelledby="stdoutLabel"></pre>
+
+        <div class="out-head">
+          <h3 id="stderrLabel">Chẩn đoán (stderr)</h3>
+        </div>
+        <pre id="stderr" class="out" aria-labelledby="stderrLabel"></pre>
+
+        <div id="exit" class="exit-line"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Vì sao ViScript + đặc điểm độc đáo -->
+  <section class="why-vi" aria-labelledby="whyTitle">
+    <h2 id="whyTitle" class="section-title">Vì sao ViScript</h2>
+    <div class="why-vi-grid">
+      <article>
+        <h3>Gọn như Python, chặt như Rust</h3>
+        <p>Thụt lề và cú pháp ít dấu câu giúp viết nhanh, còn kiểm tra kiểu tĩnh
+           bắt được nhiều lỗi ngay trước khi chương trình chạy.</p>
+      </article>
+      <article>
+        <h3>Tiếng Việt từ tên biến tới thông báo lỗi</h3>
+        <p>Đặt tên biến và hàm bằng tiếng Việt có dấu, đọc chẩn đoán cũng bằng
+           tiếng Việt kèm mã VSxxxx để tra cứu khi cần.</p>
+      </article>
+      <article>
+        <h3>Nhỏ, nhanh và chạy local — không unsafe</h3>
+        <p>Chạy trên máy của bạn, kể cả ngay trong trình duyệt, không qua một
+           máy chủ trung gian nào; mã Rust sản phẩm bị cấm unsafe bằng luật cổng.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="features-vi" aria-labelledby="featuresTitle">
+    <h2 id="featuresTitle" class="section-title">Những điều làm ViScript khác biệt</h2>
+    <div class="features-vi-grid">
+      <article>
+        <h3>Không con trỏ, không unsafe, không kế thừa lớp</h3>
+        <p>Không phải quản lý bộ nhớ thủ công, không có unsafe lọt vào mã sản
+           phẩm và không có cây lớp phải học trước khi viết chương trình đầu tiên.</p>
+      </article>
+      <article>
+        <h3>Số có đơn vị đo</h3>
+        <p>Dung lượng và thời lượng là một phần của kiểu: <code>1kb + 1kib</code> ra
+           <code>2.02kb</code>, cộng khác loại là lỗi kiểu thay vì cho một số sai.</p>
+      </article>
+      <article>
+        <h3>Thư viện chuẩn 317 hàm trên 26 module</h3>
+        <p>Toàn bộ hàm <code>std.*</code> được đóng băng thành API công khai —
+           thêm hàm mới phải có quyết định riêng, không đổi tên hay nghĩa hàm cũ.</p>
+      </article>
+      <article>
+        <h3>Lỗi tra cứu được theo mã VSxxxx</h3>
+        <p>Mỗi chẩn đoán kèm mã VSxxxx và dòng, cột; trang lỗi thường gặp liệt kê
+           từng mã kèm ví dụ sai và cách sửa đúng.</p>
+      </article>
+      <article>
+        <h3>Chạy local, không qua máy chủ</h3>
+        <p>Trên web, chương trình biên dịch và chạy bằng WASM ngay trong trình
+           duyệt; mã nguồn của bạn không rời khỏi máy.</p>
+      </article>
+      <article>
+        <h3>ViShell cùng một hệ</h3>
+        <p>Shell viết bằng chính ViScript với tệp <code>.vish</code> và khối lệnh
+           <code>cmd { … }</code> — học một ngôn ngữ dùng cho cả chương trình lẫn kịch bản shell.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="tour-strip">
+    <h2>Tour 12 bài — từ xin chào tới tổng hợp</h2>
+    <p>Mười hai bài theo đúng thứ tự học: mỗi bài thêm một hoặc hai khái niệm mới,
+       mọi bài đều chạy thật ngay trên trang này. <a href="./guide/tour.html">Vào tour 12 bài</a>
+       hoặc mở thẳng một bài trong khung chạy đầy đủ ở trên.</p>
+  </section>
+
+  <section class="install-vi" aria-labelledby="installTitle">
+    <h2 id="installTitle" class="section-title">Cài đặt trong một phút</h2>
+    <p>Phiên bản hiện hành <code>v0.2.0</code> — tải từ
+       <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.2.0">GitHub Releases</a>
+       (kèm <code>SHA256SUMS</code> để đối chiếu).</p>
+    <ol>
+      <li><strong>Tải bộ cài.</strong> Dán lệnh sau vào terminal (Linux/macOS):
+        <pre><code>curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.sh | sh -s -- --version 0.2.0</code></pre></li>
+      <li><strong>Cài đặt.</strong> Bộ cài <code>visup</code> tự tải bản phát hành chính thức từ
+        GitHub Releases, xác thực SHA-256 bắt buộc rồi cài lệnh <code>vis</code> — không cần cài Rust.
+        Mở lại terminal mới (hoặc thêm <code>export PATH="$HOME/.visup/bin:$PATH"</code> vào
+        <code>~/.bashrc</code> / <code>~/.zshrc</code>) để dùng lệnh <code>vis</code> ở mọi thư mục.
+        <p>Trên Windows (PowerShell): <code>irm https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.ps1 -OutFile install.ps1</code>
+        rồi chạy <code>.\install.ps1 -Version 0.2.0</code>.</p></li>
+      <li><strong>Kiểm tra.</strong> Chạy thử:
+        <pre><code>vis --version</code></pre>
+        <p>Thấy <code>vis 0.2.0</code> là xong — viết tệp <code>chao.vis</code> rồi chạy <code>vis run chao.vis</code>.</p></li>
+    </ol>
+    <p>Muốn chạy thẳng từ mã nguồn khi phát triển? Cần Rust <code>1.100.1</code> (repo đã ghim),
+    làm theo ba dòng <code>git clone …</code>, <code>cd ViScript</code>, <code>./vis run vi-du/xin-chao.vis</code>
+    trong README mục “Biên dịch từ mã nguồn”.</p>
+  </section>
+
+  <section class="ecosystem-vi" aria-labelledby="ecosystemTitle">
+    <h2 id="ecosystemTitle" class="section-title">Cùng hệ sinh thái ViFast</h2>
+    <ul>
+      <li><strong>ViFastKey</strong> — bộ gõ tiếng Việt trên lõi Rust nhỏ. <a href="https://key.vifast.org">key.vifast.org</a></li>
+      <li><strong>ViFastTts</strong> — giọng đọc tiếng Việt chạy trên CPU. <a href="https://tts.vifast.org">tts.vifast.org</a></li>
+      <li><strong>ViFastOs</strong> — hệ điều hành microkernel viết bằng Rust, đang phát triển. <a href="https://os.vifast.org">os.vifast.org</a></li>
+      <li><strong>ViScript</strong> — đang xem · ngôn ngữ lập trình của trang này. <a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a></li>
+      <li><strong>ViShell</strong> — shell viết bằng chính ViScript, đang phát triển. <a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a></li>
+    </ul>
+  </section>
 </main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p class="site-footer-copy">© 2026 ViFast · MIT or Apache-2.0 License</p>
+    <p>ViScript là một phần của hệ sinh thái ViFast — dự án độc lập, không liên kết với VinFast hay bất kỳ công ty nào khác.</p>
+    <nav class="site-footer-links" aria-label="Hệ sinh thái ViFast">
+      <a href="https://vifast.org">vifast.org</a>
+      <a href="https://key.vifast.org">key.vifast.org</a>
+      <a href="https://tts.vifast.org">tts.vifast.org</a>
+      <a href="https://os.vifast.org">os.vifast.org</a>
+      <a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a>
+    </nav>
+  </div>
+</footer>
 <script type="module" src="app.js"></script>
+<script type="module" src="playground.js"></script>
 </body>
 </html>

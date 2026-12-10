@@ -3,7 +3,7 @@
 // terminate + tạo Worker mới (khách đồng bộ nên chính Worker không tự cắt được).
 // Giới hạn lượt chạy đọc từ playground.json cùng thư mục (build ghi thêm wasmUrl
 // vào bản dist); không tải được cấu hình thì dùng mặc định dưới đây.
-// Engine mặc định: VM (playground.json "defaultEngine", thiếu thì "vm").
+// Web luôn chạy bằng VM (không có bộ chọn engine — người mới chỉ cần bấm Chạy).
 const CONFIG = await (async () => {
   try {
     const r = await fetch(new URL("./playground.json", import.meta.url));
@@ -15,35 +15,16 @@ const TIMEOUT_MS = CONFIG.timeoutMs ?? 10000;
 const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
-const DEFAULT_ENGINE = CONFIG.defaultEngine === "interp" ? "interp" : "vm";
+const ENGINE = "vm";
 
 const $ = (id) => document.getElementById(id);
 const els = {
-  source: $("source"), engine: $("engine"), run: $("run"), lesson: $("lesson"),
+  source: $("source"), run: $("run"), lesson: $("lesson"),
   status: $("status"), stdout: $("stdout"), stderr: $("stderr"), exit: $("exit"),
   gutter: $("gutter"), highlight: $("highlight"),
   lessonList: $("lessonList"), lessonFilter: $("lessonFilter"),
   lessonDesc: $("lessonDesc"), lessonTitle: $("lessonTitle"), lessonText: $("lessonText"),
-  engineChip: $("engineChip"),
 };
-
-// ---- Engine: segmented control đồng bộ hai chiều với <select id="engine"> ----
-function setEngine(v) {
-  els.engine.value = v;
-  document.querySelectorAll(".seg button[data-engine]").forEach((b) => {
-    b.setAttribute("aria-pressed", String(b.dataset.engine === v));
-  });
-  if (els.engineChip) els.engineChip.textContent = "Engine: " + (v === "vm" ? "VM" : "Interp");
-}
-document.querySelectorAll(".seg button[data-engine]").forEach((b) => {
-  b.addEventListener("click", () => {
-    setEngine(b.dataset.engine);
-    // Đồng bộ cả contract cũ: nghe change trên select vẫn thấy (harness/test cũ).
-    els.engine.dispatchEvent(new Event("change", { bubbles: true }));
-  });
-});
-els.engine.addEventListener("change", () => setEngine(els.engine.value));
-setEngine(DEFAULT_ENGINE);
 
 let worker = null;
 let ready = false;
@@ -157,7 +138,7 @@ function runNow() {
   els.stderr.classList.remove("has-error");
   els.exit.textContent = "";
   worker.postMessage({
-    type: "run", id, source, engine: els.engine.value,
+    type: "run", id, source, engine: ENGINE,
   });
   timer = setTimeout(() => {
     els.stdout.textContent = "";
