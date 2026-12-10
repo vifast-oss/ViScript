@@ -1,0 +1,9106 @@
+{
+  "project": "viscript",
+  "round": 127,
+  "head": "48f577ea",
+  "build_id": "R127-viscript-2026-12-10",
+  "tasks": [
+    {
+      "id": "ST-01",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-02a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-02b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-03",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-11",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-12",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-12b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-13",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-14",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-15b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-15",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-16",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-18",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-19",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-20b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-20",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-21",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-22",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-23",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-25",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-26",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-27",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-28",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-29",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-30",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-30b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-32",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-33",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-34",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-35",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-36",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-37",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-38",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-39",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-40a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-40b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-41",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-42",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-43",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-44",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-45",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-46",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-47",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-48",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-49",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-50",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-51",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-52",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-53",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-54",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-55",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-56",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-56b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-57",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-58",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-59",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-60",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-60b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-60c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-61",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-62",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-63",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-64",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-65",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-66",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-67",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-68",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-69",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-70",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-71",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-72",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-72b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-73",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-74",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-75",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-76",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-77",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-78",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-79",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-80",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-81",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-82",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-83",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-84",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-85",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-85b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-86",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-87",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-87b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-88",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-89",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-90",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-91",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-92",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-93",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-93b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-94",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-95",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-96",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-97",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-98",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-99",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-100",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-101",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-101b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-102",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-103",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-104",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-105",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-106",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-107",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-108",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-109",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-110",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-111",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-112",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-113",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-114a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-114b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-115",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-116",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-116b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-117",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-118",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-119",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-120",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-121",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-122",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-123",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-124",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-125",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-126",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-127",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-128",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-129",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-130",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-131",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-132",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-132b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-133",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-134",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-135",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-136",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-137",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-138",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-139",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-138b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-140",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-141",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-142",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-143",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-144",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-145",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-146",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-147",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-148",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-149",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-150",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-151",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-152",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-153",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-154",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-155",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-156",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-157",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-158",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-159",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-160",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-161",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-162",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-163",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-164",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-165",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-166",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-167",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-173",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-174",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-175",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-176",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-168",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-169",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-170",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-171",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-178",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-179",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-180",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-181",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-182",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-183",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-184",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-185",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-186",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-187",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-188",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-189",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-190",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-191",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-192",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-193",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-194",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-195",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-196",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-197",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-198",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-199",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-200",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-215",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (gộp vào ST-203 của dòng kia)",
+      "note": "QUEUE@5b1e15b: DONE (gộp vào ST-203 của dòng kia)"
+    },
+    {
+      "id": "ST-217",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-202b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (gộp vào ST-203 của dòng kia)",
+      "note": "QUEUE@5b1e15b: DONE (gộp vào ST-203 của dòng kia)"
+    },
+    {
+      "id": "ST-218",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (gộp vào ST-203 của dòng kia)",
+      "note": "QUEUE@5b1e15b: DONE (gộp vào ST-203 của dòng kia)"
+    },
+    {
+      "id": "ST-216",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-205",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE** (VD-222 proxy A0-uỷ quyền; R4a..R4c cả hai đường; `vd_205.rs` 10/10; `vd_223.rs` 5/5)",
+      "note": "QUEUE@5b1e15b: DONE** (VD-222 proxy A0-uỷ quyền; R4a..R4c cả hai đường; `vd_205.rs` 10/10; `vd_223.rs` 5/5)"
+    },
+    {
+      "id": "ST-206",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE** (VD-222 điểm 5 → **VD-231**: `AnyError` = alias bản ghi `Error` (RecId(0)); `?` giữ nguyên cơ chế; không có `dyn Error` machinery)",
+      "note": "QUEUE@5b1e15b: DONE** (VD-222 điểm 5 → **VD-231**: `AnyError` = alias bản ghi `Error` (RecId(0)); `?` giữ nguyên cơ chế; không có `dyn Error` machinery)"
+    },
+    {
+      "id": "ST-207",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE** (VD-222 → **VD-231**: mọi std fns trả `Result[T, Error]`; bản ghi dựng sẵn `Error`; `print(e)` = `{message}`; ca chuẩn xanh cả hai đường)",
+      "note": "QUEUE@5b1e15b: DONE** (VD-222 → **VD-231**: mọi std fns trả `Result[T, Error]`; bản ghi dựng sẵn `Error`; `print(e)` = `{message}`; ca chuẩn xanh cả hai đường)"
+    },
+    {
+      "id": "ST-208",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-209",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE** (VD-224/uỷ quyền proxy: `--b` hợp lệ mọi hàm theo docs §5.1 — VD-223(i) huỷ, **VS0209**; VD-223(ii) giữ ⇒ **VS0211** + docs спецмодуль heading-pin; merge `4dd7201`, `65982e6`, `f3ea321`)",
+      "note": "QUEUE@5b1e15b: DONE** (VD-224/uỷ quyền proxy: `--b` hợp lệ mọi hàm theo docs §5.1 — VD-223(i) huỷ, **VS0209**; VD-223(ii) giữ ⇒ **VS0211** + docs спецмодуль heading-pin; merge `4dd7201`, `65982e6`, `f3ea321`)"
+    },
+    {
+      "id": "ST-214",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "PS-DONE; mac BLOCK",
+      "note": "QUEUE@5b1e15b: PS-DONE; mac BLOCK"
+    },
+    {
+      "id": "ST-219",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-220",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-210",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE** (VD-225, A0-proxy uỷ quyền: pha 1 đóng trên **ps** tại HEAD `3bcfede`; cổng clone sạch ps PASS 10/10; 16/16 dấu `[SỬA]` VD-194 kiểm thực sự (vs3-qd-1..6/vs-ergo/CHEAT-SHEET/st169 — checklist trong `JOURNAL/st178-bao-cao.md`, mọi mục đều có tệp:dòng khớp); R30 giữ khung cũ + addendum ở `BAO-CAO-A0-2026-11-19-0900.md` (bảng old→new→mã VD-208/212/213/222/216/218/223/224); **mac: không đo được**, ghi waiver (VD-225 điểm 3); **A0 ratify VD-221..225",
+      "note": "QUEUE@5b1e15b: DONE** (VD-225, A0-proxy uỷ quyền: pha 1 đóng trên **ps** tại HEAD `3bcfede`; cổng clone sạch ps PASS 10/10; 16/16 dấu `[SỬA]` VD-194 kiểm thực sự (vs3-qd-1..6/vs-ergo/CHEAT-SHEET/st169 — checklist trong `JOURNAL/st178-bao-cao.md`, mọi mục đều có tệp:dòng khớp); R30 giữ khung cũ + addendum ở `BAO-CAO-A0-2026-11-19-0900.md` (bảng old→new→mã VD-208/212/213/222/216/218/223/224); **mac: không đo được**, ghi waiver (VD-225 điểm 3); **A0 ratify VD-221..225"
+    },
+    {
+      "id": "ST-211",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE** (VD-225, proxy A0-uỷ quyền)",
+      "note": "QUEUE@5b1e15b: DONE** (VD-225, proxy A0-uỷ quyền)"
+    },
+    {
+      "id": "ST-212",
+      "status": "READY",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: READY"
+    },
+    {
+      "id": "ST-228",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (proxy VD-225, chưa ratify)",
+      "note": "QUEUE@5b1e15b: DONE (proxy VD-225, chưa ratify)"
+    },
+    {
+      "id": "ST-229",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (proxy VD-225, chưa ratify)",
+      "note": "QUEUE@5b1e15b: DONE (proxy VD-225, chưa ratify)"
+    },
+    {
+      "id": "ST-230",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-231",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-232",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-233",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-234",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-235",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-226",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE** (VD-225/VD-222 điểm 7 — merge `ba9173e`)",
+      "note": "QUEUE@5b1e15b: DONE** (VD-225/VD-222 điểm 7 — merge `ba9173e`)"
+    },
+    {
+      "id": "ST-213",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-201",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-202",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-203",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-204",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-172",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-172a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-172b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-31",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-24",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-17",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-04",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-05",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-06",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-07",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-08",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-09",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-10",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-236",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-237",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-238",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-239",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-240",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-241",
+      "status": "READY",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: READY"
+    },
+    {
+      "id": "ST-242",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-243",
+      "status": "READY",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: READY"
+    },
+    {
+      "id": "ST-244",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-245",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-246",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-247",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-248",
+      "status": "READY",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: READY"
+    },
+    {
+      "id": "ST-249",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-250",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-251",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-252",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-253",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-254",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-255",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-257",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-258",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-259",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-260",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-261",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (design-only)",
+      "note": "QUEUE@5b1e15b: DONE (design-only)"
+    },
+    {
+      "id": "ST-262",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (design-only)",
+      "note": "QUEUE@5b1e15b: DONE (design-only)"
+    },
+    {
+      "id": "ST-263",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (chờ A0 chốt hợp đồng)",
+      "note": "QUEUE@5b1e15b: DONE (chờ A0 chốt hợp đồng)"
+    },
+    {
+      "id": "ST-264",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (prototype, chưa nối runtime)",
+      "note": "QUEUE@5b1e15b: DONE (prototype, chưa nối runtime)"
+    },
+    {
+      "id": "ST-265",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-266",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (draft, chờ A0 chốt)",
+      "note": "QUEUE@5b1e15b: DONE (draft, chờ A0 chốt)"
+    },
+    {
+      "id": "ST-267",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-268",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-269",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-270",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-271",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-272",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-273",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-274",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-275",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-276",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (subset, chưa bật default)",
+      "note": "QUEUE@5b1e15b: DONE (subset, chưa bật default)"
+    },
+    {
+      "id": "ST-277",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-278",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-279",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-280",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-281",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-282",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-283",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-284",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-285",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-286",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-287",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-288",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-289",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-290",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-291",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-292",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-293",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-294",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-295",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-296",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-296d-tools",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-296a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-296b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-296c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-296d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-297",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-298",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-299a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-299b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-300",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-300b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-300m1",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-300m2",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-300m3",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-301",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-302",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-303",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-304",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-304b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-305",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-306",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-307",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-308",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-309",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-310a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-310b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-310c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-310d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-310e",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-310f",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-311a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-311b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-311c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-311d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-311e",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-311f",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-312a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-312b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-312c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-312d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-313a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-313b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-313c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-313d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-314a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-315a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-315b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-315c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-315d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-316a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-316b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-316d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-316c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-317a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-317b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-317c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-318a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-318b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-318c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-318d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-318e",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-318f",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-318g",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-318h",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-318i",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-319a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-319b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-319c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "DONE (chẩn đoán)",
+      "note": "QUEUE@5b1e15b: DONE (chẩn đoán)"
+    },
+    {
+      "id": "ST-319c2",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-319d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-319e",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-320a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-320b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-321a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-321b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-321c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-321d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-322a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-322b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-323a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-323b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-323d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-323c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-324a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-324b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-324c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-324d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-325a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-325b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-325c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-325d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-326a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-326b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-326c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-326d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-327a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-327b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-327c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-327d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-328a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-328b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-328c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-328d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-329a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-329b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-329c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-329d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-330a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-330b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-330c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-330d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-331a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-331b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-331c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-331d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-332a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-332b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-332c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-332d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-333a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-333b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-333c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-333d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-334a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-334b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-334c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-334d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-335a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-335b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-335c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-335d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-336a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-336b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-336c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-336d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-337a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-337b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-337c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-337d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-338a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-338b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-338c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-338d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-339a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-339b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-339c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-339d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-340a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-340b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-340c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-340d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-341a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-341b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-341c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-341d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-342a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-342b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-342c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-342d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-343a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-343b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-343c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-343d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-344a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-344b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-344c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-344d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-345a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-345b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-345c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-345d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-346a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-346b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-346c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-346d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-347a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-347b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-347c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-347d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-348a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-348b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-348c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-348d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-349a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-349b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-349c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-349d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-350a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-350b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-350c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-350d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-351a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-351b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-351c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-351d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-352a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-352b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-352c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-352d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-353a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-353b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-353c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-353d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-354a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-354b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-354c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-354d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-355a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-355b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-355c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-355d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-356a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-356b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-356c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-356d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-357a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-357b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-357c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-357d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-358a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-358b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-358c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-358d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-359a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-359b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-359c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-359d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-360a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-360b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-360c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-360d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-361a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-361b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-361c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-361d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-362a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-362b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-362c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-362d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-363a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-363b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-363c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-363d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-364a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-364b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-364c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-364d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-365a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-365b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-365c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-365d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-366a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-366b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-366c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-366d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-367a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-367b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-367c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-367d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-368a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-368b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-368c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-368d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-369a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-369b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-369c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-369d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-370a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-370b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-370c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-370d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-371a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-371b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-371c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-371d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-372a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-372b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-372c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-372d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-373a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-373b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-373c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-373d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-374a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-374b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-374c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-374d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-375a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-375b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-375c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-375d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-376a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-376b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-376c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-376d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-377a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-377b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-377c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-377d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-378a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-378b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-378c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-378d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-379a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-379b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-379c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-379d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-380a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-380b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-380c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-380d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-381a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-381b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-381c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-381d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-382a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-382b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-382c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-382d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-383a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-383b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-383c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-383d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-384a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-384b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-384c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-384d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-385a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-385b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-385c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-385d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-386a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-386b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-386c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-386d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-387a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-387b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-387c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-387d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-388a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-388b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-388c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-388d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-389a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-389b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-389c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-389d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-390a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-390b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-390c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-390d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-391a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-391b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-391c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-391d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-392a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-392b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-392c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-392d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-393a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-393b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-393c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-393d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-393e",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-393f",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-393g",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-394a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-394b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-394c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-394d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-395a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-395b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-395c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-395d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-396a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-396b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-396c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-397a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-397b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-397c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-397d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-398a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-398b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-399a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-399b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-399c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-399d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-400a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-400b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-400c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-400d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-401a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-401b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-401c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-401d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-402a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-402b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-402c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-402d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-403a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-403b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-403c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-403d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-404a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-404b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-404c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-404d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-405a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-405b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-405c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-406a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-406b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-406c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-407a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-407b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-407c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-407d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-407e",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-408a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-408b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-408c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-409a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-409b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-409c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-409d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-409e",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-409f",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-410a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-410b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-410c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-410d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-411a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-411b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-411c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-411d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-411e",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-412a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-412b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-412e",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-412c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-412d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-412f",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-413a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-413b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-414a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "queue": "Error",
+      "note": "QUEUE@5b1e15b: Error"
+    },
+    {
+      "id": "ST-414b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-414c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-414d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-415a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-415b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-416a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-416b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-416c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-416d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-417a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-417b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-417c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-418a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-418b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-418c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-418d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-419a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-419b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-420a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-420b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-420c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-420d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-421a",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-421b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-421c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-421d",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-422",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-423",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-424",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "QUEUE@5b1e15b: DONE"
+    },
+    {
+      "id": "ST-425",
+      "status": "DONE",
+      "commits": [
+        "51308e7b",
+        "3228efcc"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "queue": "READY",
+      "note": "DONE: mặc định vis run/vis test dùng VM (+cache), --interp escape hatch; vá variadic ...rest tại call-site (không đổi VBC1); test cache hermetic; gate --fast PASS"
+    },
+    {
+      "id": "ST-426",
+      "status": "DONE",
+      "commits": [
+        "83d63618"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "queue": "READY",
+      "note": "DONE: vis run -e, tự định tuyến vis <tệp.vis>, shebang dòng 1; 3 test CLI parity VM≡interp"
+    },
+    {
+      "id": "ST-427",
+      "status": "DONE",
+      "commits": [
+        "5b1e15b8"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "queue": "READY",
+      "note": "DONE: bump 0.1.1 (workspace + 2 lock + VSCode + PHIEN_BAN + re-pin cache), tag v0.1.1, Release Latest 9 asset, E2E ps/psvn PASS, R47"
+    },
+    {
+      "id": "ST-428a",
+      "status": "DONE",
+      "commits": [
+        "389449f1"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "R48 @ce6236f3: DONE"
+    },
+    {
+      "id": "ST-428b",
+      "status": "DONE",
+      "commits": [
+        "d7492039"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "R48 @ce6236f3: DONE"
+    },
+    {
+      "id": "ST-428c",
+      "status": "DONE",
+      "commits": [
+        "89a2bb55"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE 89a2bb55: FastOp::SetListStrideConstBool cho vòng marking sieve pc53–66; thân vòng #[inline(never)]; sieve −33,9%; vis-vm 18/18"
+    },
+    {
+      "id": "ST-428d",
+      "status": "DONE",
+      "commits": [
+        "80621109"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "R48 @ce6236f3: DONE"
+    },
+    {
+      "id": "ST-429a",
+      "status": "DONE",
+      "commits": [
+        "89a2bb55"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: hợp nhất vòng marking sieve 14 lệnh, preflight/commit từng vòng, checked_add, fallback đầy đủ; sieve 3,94→2,63 ms (−33,9%); xoá hồi quy fib_rec +11,8%"
+    },
+    {
+      "id": "ST-429b",
+      "status": "DONE",
+      "commits": [
+        "ddab1711"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: bam_so băm bit f64 bằng mix64 thay FNV 9 byte; set_ops 0,674→0,586 ms (−13,1%)"
+    },
+    {
+      "id": "ST-429c",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE (đối chiếu, không vá): char split chậm hơn &str, trim không thể no-alloc; str_transform 4,388→4,389 ms"
+    },
+    {
+      "id": "ST-429d",
+      "status": "DONE",
+      "commits": [
+        "03ede4c8"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: boc dùng Rc::make_mut + map_values_mut, json_strict 1024 B; json_roundtrip −0,8…−2,4%"
+    },
+    {
+      "id": "ST-430a",
+      "status": "DONE",
+      "commits": [
+        "77eca224"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: bam_so trả bit f64 thô, IdHash mix64 một lần; set_ops 0,598→0,551 ms (−7,9%)"
+    },
+    {
+      "id": "ST-430b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE (không vá): map_lookup in-process 2M vis 0,39 s ≈ Python 0,384 s; nút thắt là cấp phát key nội suy; get_str 1–3% nên không nhận"
+    },
+    {
+      "id": "ST-430c",
+      "status": "DONE",
+      "commits": [
+        "23e3ec03"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: boc dùng EnumArgs::One/Zero, bỏ Vec tạm mỗi node; json_roundtrip 8,093→7,903 ms (−2,3%)"
+    },
+    {
+      "id": "ST-430d",
+      "status": "DONE",
+      "commits": [
+        "989222f4",
+        "493075fa",
+        "6eb18ca9"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: FastOp StrAppendConstLocal + buffer trái; str_concat 129,0→1,485 ms (−98,8%); bench mới + self-test 11/11"
+    },
+    {
+      "id": "ST-431a",
+      "status": "DONE",
+      "commits": [
+        "22919641"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.math 26 hàm thuần f64/i64 (abs/abs_int/min/max/clamp/floor/ceil/round/trunc/sqrt/pow/exp/ln/log10/log2/sin/cos/tan/asin/acos/atan2/hypot/is_nan/is_inf/pi/e), abs_int(i64::MIN) trap, clamp không panic; registry 202; unit 3/3 + CLI parity 2/2"
+    },
+    {
+      "id": "ST-431b",
+      "status": "DONE",
+      "commits": [
+        "21379a96",
+        "d32ff6ab",
+        "d7fd8e93"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.base64 6 hàm (encode/encode_url/decode/decode_url/encode_str/decode_str) + Ty::ListInt; bảng chuẩn + URL-safe, decode sai trả Err; registry 208; unit 3/3 + CLI parity 1/1 + api_dong_bang 3/3"
+    },
+    {
+      "id": "ST-432a",
+      "status": "DONE",
+      "commits": [
+        "9351c738"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: EnvHost/IoHost + Host::env/io (mặc định None ⇒ VS0604); std.env 7 hàm + std.io 3 hàm; native host dùng var_os/vars_os (không panic non-UTF8), stderr thật, is_tty stdout; API-STD 218"
+    },
+    {
+      "id": "ST-432b",
+      "status": "DONE",
+      "commits": [
+        "9351c738"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: wiring sync+async interp/VM/CLI (hàm _sys, hàm cũ delegate None); parity interp≡VM env/io 1 ca; cập nhật std_fs_bao_st27; SPEC/CHEAT-SHEET/README 218 hàm; worker >1 chưa mang host ⇒ VS0604"
+    },
+    {
+      "id": "ST-433a",
+      "status": "DONE",
+      "commits": [
+        "4337c82a",
+        "aab4e2bf"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.http v2 — HttpResp + 9 hàm get_resp[_timeout]/request[_timeout]/post/post_json/put/patch/delete; http_request trả mọi mã HTTP, không tự redirect, Content-Length theo byte, chặn CR/LF, body ≤8 MiB; API-STD 227"
+    },
+    {
+      "id": "ST-433b",
+      "status": "DONE",
+      "commits": [
+        "47acbd27"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: host_parity phủ 78 hàm host + 9 ca HTTP v2; tài liệu SPEC/CHEAT-SHEET/README 227 hàm; 7 ca E2E mock TCP parity interp≡VM"
+    },
+    {
+      "id": "ST-434a",
+      "status": "DONE",
+      "commits": [
+        "a0c13c95",
+        "f439413a"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.rand — RandHost (SplitMix64→Xoshiro256**, seed time/pid/counter, 0 dep/0 unsafe) + 8 hàm seeded/int/float/bool/bytes/uuid/choice/shuffle; int khoảng đóng rejection sampling (cả i64::MIN..=i64::MAX), float [0,1), bytes ≤1 MiB, uuid v4 hình thức không CSPRNG, choice([]) trap VS0501; API-STD 235"
+    },
+    {
+      "id": "ST-434b",
+      "status": "DONE",
+      "commits": [
+        "c3b3d337"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu SPEC/CHEAT-SHEET/README/COMPAT 235 hàm/16 module; test CLI parity interp≡VM cùng seed + chạy interp 2 lần; VD-517 + 806 hàng QUEUE"
+    },
+    {
+      "id": "ST-435a",
+      "status": "DONE",
+      "commits": [
+        "2c136bc8"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: time.sleep_ms sync-only (0..=86_400_000 ms; âm/vượt trần/frame async ⇒ Err dữ liệu) + io.read_stdin qua IoHost (EOF, cap 8 MiB, UTF-8 lossy, frame async ⇒ Err, thiếu host VS0604); API-STD 237"
+    },
+    {
+      "id": "ST-435b",
+      "status": "DONE",
+      "commits": [
+        "c93342de"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD/SPEC/CHEAT-SHEET/README/COMPAT 237 hàm/16 module; VD-518 + 808 hàng QUEUE; host_parity 79 hàm"
+    },
+    {
+      "id": "ST-436a",
+      "status": "DONE",
+      "commits": [
+        "eff8db3f"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.url — encode (unreserved RFC 3986, %XX hoa), decode (%/UTF-8 hỏng ⇒ Err, không đổi +), parse_query (+=space, last-wins, lenient), build_query (sắp khoá tất định); API-STD 241, MODULES 17"
+    },
+    {
+      "id": "ST-436b",
+      "status": "DONE",
+      "commits": [
+        "cc339651"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD/SPEC/CHEAT-SHEET/README/COMPAT 241 hàm/17 module + std.url; VD-519 + 810 hàng QUEUE"
+    },
+    {
+      "id": "ST-437a",
+      "status": "DONE",
+      "commits": [
+        "661b2835"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.csv — csv.parse (RFC 4180, quote kép, CR/LF, BOM, lỗi quote ⇒ Err dữ liệu) + csv.encode (quote tối thiểu, CRLF, không CRLF cuối); Ty::ResultListListStrErr; API-STD 243, MODULES 18"
+    },
+    {
+      "id": "ST-437b",
+      "status": "DONE",
+      "commits": [
+        "ca0d2846"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD/SPEC/CHEAT-SHEET/README/COMPAT 243 hàm/18 module + std.csv; VD-520 + 812 hàng QUEUE"
+    },
+    {
+      "id": "ST-438a",
+      "status": "DONE",
+      "commits": [
+        "372f37f5",
+        "bbd21c08"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: ADR VD-521 duyệt regex-lite 0.1.9 + std.regex 7 hàm is_valid/is_match/find/find_all/replace_first/replace_all/split; mẫu hỏng ⇒ Err dữ liệu; API-STD 250, MODULES 19"
+    },
+    {
+      "id": "ST-438b",
+      "status": "DONE",
+      "commits": [
+        "918eef78"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD/SPEC/CHEAT-SHEET/README/COMPAT 250 hàm/19 module + std.regex; VD-521 + 814 hàng QUEUE"
+    },
+    {
+      "id": "ST-439a",
+      "status": "DONE",
+      "commits": [
+        "7fddba24"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: url.parse (map 7 thành phần, IPv6/mailto/file, port sai ⇒ Err) + url.join RFC 3986 §5.2 (merge path/remove dot, base tuyệt đối); Ty::ResultMapStrErr; API-STD 252"
+    },
+    {
+      "id": "ST-439b",
+      "status": "DONE",
+      "commits": [
+        "53c6c782"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD/SPEC/CHEAT-SHEET/README/COMPAT 252 hàm + url.parse/join; VD-522 + 816 hàng QUEUE"
+    },
+    {
+      "id": "ST-440a",
+      "status": "DONE",
+      "commits": [
+        "da429590",
+        "a9a9ce37"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.proc.run qua Host::ngoai_day_du; map stdout/stderr/code/ok (code/ok chuỗi); exit≠0 vẫn Ok; guard frame async; co_ngoai mọi chế độ trừ --no-extern; API-STD 253, MODULES 20; test strict-caps"
+    },
+    {
+      "id": "ST-440b",
+      "status": "DONE",
+      "commits": [
+        "df877c01",
+        "578352bb"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD/SPEC/CHEAT-SHEET/README/COMPAT 253 hàm/20 module + std.proc.run; VD-523 + 818 hàng QUEUE; ghi chú audit frame async"
+    },
+    {
+      "id": "ST-441a",
+      "status": "DONE",
+      "commits": [
+        "3eecc647",
+        "1f8a3111"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: qa-debt — comment 167→tra StdId::COUNT, TamDir RAII cho 7 ca test mới, dời test đếm thread sang worker_leak_it (mutex, chờ 2 s); time.parse_duration/format_duration (d/h/m/s/ms, không âm, chống tràn); host_parity 79→81; API-STD 255"
+    },
+    {
+      "id": "ST-441b",
+      "status": "DONE",
+      "commits": [
+        "98b8d0ca"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD/SPEC/CHEAT-SHEET/README/COMPAT 255 hàm + duration; VD-524 + 820 hàng QUEUE"
+    },
+    {
+      "id": "ST-442a",
+      "status": "DONE",
+      "commits": [
+        "0083d7b4"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.crypto sha512/sha512_bytes/hmac_sha512 dùng sha2 sẵn có; hex thường; HMAC RFC 2104 block 128; API-STD 258"
+    },
+    {
+      "id": "ST-442b",
+      "status": "DONE",
+      "commits": [
+        "cc615a62"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD/SPEC/CHEAT-SHEET/README/COMPAT 258 hàm + SHA-512/HMAC; VD-525 + 822 hàng QUEUE"
+    },
+    {
+      "id": "ST-443a",
+      "status": "DONE",
+      "commits": [
+        "ad84a382"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: bump workspace 0.1.1 → 0.2.0 (24 crate + vis-host-wasm + VS Code), PHIEN_BAN 0.2.0+v020-2026-12-09, ghim lại khoá cache 42f748a5, test phiên bản; vis/visup 0.2.0"
+    },
+    {
+      "id": "ST-443b",
+      "status": "DONE",
+      "commits": [
+        "601705df",
+        "0497cbd0"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: CHANGELOG v0.2.0 (176→258 hàm), SPEC/COMPAT/README/VISUP/CHEAT-SHEET/thiet-ke; VS Code 0.2.0 + vis-host-wasm Cargo.lock; VD-526 + 824 hàng QUEUE"
+    },
+    {
+      "id": "ST-444a",
+      "status": "DONE",
+      "commits": [
+        "7e442063"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tag annotated v0.2.0 @215610b7; 9 asset (vis/visup Linux+Windows, VSIX, install.sh/ps1, channel-stable 2 target, SHA256SUMS 8/8); Release Latest; E2E ps+psvn PASS; rebuild visup --features net-sig"
+    },
+    {
+      "id": "ST-444b",
+      "status": "DONE",
+      "commits": [],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-527 + QUEUE 826 + R64/ACTIVE/STATE/ROADMAP; quy tắc visup --features net-sig; nợ install.sh --from-dir"
+    },
+    {
+      "id": "ST-445a",
+      "status": "DONE",
+      "commits": [
+        "04b1da36"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.bytes 10 hàm trên Value::Bytes/Type::Bytes; Ty::Bytes; slice Python clamp; to_str UTF-8 strict; hex thường; list bytes->list[int]; index_of dãy con; API-STD 268"
+    },
+    {
+      "id": "ST-445b",
+      "status": "DONE",
+      "commits": [
+        "62365877"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 268/21 module + std.bytes; VD-528 + 828 hàng QUEUE"
+    },
+    {
+      "id": "ST-446a",
+      "status": "DONE",
+      "commits": [
+        "ab1b142f"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.json 8 helper (get_path dot-path, as_str/as_int/as_float/as_bool/as_list/as_map/is_null); Ty OptBool/OptJson/OptListJson/OptMapStrJson; API-STD 276"
+    },
+    {
+      "id": "ST-446b",
+      "status": "DONE",
+      "commits": [
+        "50270ec0"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 276 + helper std.json; VD-529 + 830 hàng QUEUE"
+    },
+    {
+      "id": "ST-447a",
+      "status": "DONE",
+      "commits": [
+        "c960b7c5"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.toml decode/encode (TOML subset thực dụng, tái dùng Json; bảng, mảng bảng, dotted key, string/multiline, số hex/oct/bin, float inf/nan, array, inline table, comment; chống trùng bảng/khoá + sealed inline); API-STD 278/22"
+    },
+    {
+      "id": "ST-447b",
+      "status": "DONE",
+      "commits": [
+        "7b748349"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 278/22 + std.toml; VD-530 + 832 hàng QUEUE"
+    },
+    {
+      "id": "ST-447c",
+      "status": "DONE",
+      "commits": [
+        "8ad05377"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: hotfix flake budget chunk vs3_worker stress (VD-531); test-only, targeted 3× PASS + psvn full gate PASS"
+    },
+    {
+      "id": "ST-448a",
+      "status": "DONE",
+      "commits": [
+        "66057b37"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.args parse/help (spec long|short:kind=default; Json.Obj positionals/flags/values; --, --k=v, -sV, gộp short, số âm positional; help tất định); module 23, API-STD 280"
+    },
+    {
+      "id": "ST-448b",
+      "status": "DONE",
+      "commits": [
+        "5c0de563"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 280/23 + std.args; VD-532 + 835 hàng QUEUE"
+    },
+    {
+      "id": "ST-449a",
+      "status": "DONE",
+      "commits": [
+        "6a1596a6"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: std.log debug/info/warn/error/with_fields; VIS_LOG_LEVEL (invalid ⇒ Err), VIS_LOG_FORMAT=text|json, stderr qua IoHost, không timestamp; module 24, API-STD 285"
+    },
+    {
+      "id": "ST-449b",
+      "status": "DONE",
+      "commits": [
+        "329e8f30"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 285/24 + std.log; VD-533 + 837 hàng QUEUE"
+    },
+    {
+      "id": "ST-450a",
+      "status": "DONE",
+      "commits": [
+        "06380667"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: json.pointer (RFC 6901) + json.merge_patch (RFC 7386); API-STD 287/24"
+    },
+    {
+      "id": "ST-450b",
+      "status": "DONE",
+      "commits": [
+        "b113a23e"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 287/24 + json.pointer/merge_patch; VD-534 + 839 hàng QUEUE"
+    },
+    {
+      "id": "ST-451a",
+      "status": "DONE",
+      "commits": [
+        "ee422a55"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: csv.parse_with/encode_with (delimiter tuỳ chỉnh một ký tự; TSV/;; parse/encode giữ dấu phẩy); API-STD 289/24"
+    },
+    {
+      "id": "ST-451b",
+      "status": "DONE",
+      "commits": [
+        "4b29cd6f"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 289/24 + csv delimiter; VD-535 + 841 hàng QUEUE"
+    },
+    {
+      "id": "ST-452a",
+      "status": "DONE",
+      "commits": [
+        "0295ecc7"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: 3 ví dụ vi-du (args+log, TOML+merge_patch, TSV) + test/vi-du-smoke.sh 16 ca 2 engine"
+    },
+    {
+      "id": "ST-452b",
+      "status": "DONE",
+      "commits": [
+        "47abddfb"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: README liệt kê ví dụ mới; VD-536 + 843 hàng QUEUE"
+    },
+    {
+      "id": "ST-453a",
+      "status": "DONE",
+      "commits": [
+        "274fb542"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: regex.captures/captures_all (nhóm bắt, unmatched None, không khớp list rỗng); 2 Ty mới; API-STD 291/24"
+    },
+    {
+      "id": "ST-453b",
+      "status": "DONE",
+      "commits": [
+        "4d93ddbd"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 291/24 + regex captures; VD-537 + 845 hàng QUEUE"
+    },
+    {
+      "id": "ST-454a",
+      "status": "DONE",
+      "commits": [
+        "839398c5"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: env.get_or/require/parse (.env thuần: comment/export/quote/escape, last-wins, lỗi kèm dòng); API-STD 294/24"
+    },
+    {
+      "id": "ST-454b",
+      "status": "DONE",
+      "commits": [
+        "d700a719"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 294/24 + env utils; VD-538 + 847 hàng QUEUE"
+    },
+    {
+      "id": "ST-455a",
+      "status": "DONE",
+      "commits": [
+        "811d9ac5"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: ini.parse/encode (INI thuần: section/comment/quote, last-wins; phẳng section.key; encode tất định); module 25, API-STD 296"
+    },
+    {
+      "id": "ST-455b",
+      "status": "DONE",
+      "commits": [
+        "79e6ba83"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 296/25 + std.ini; VD-539 + 849 hàng QUEUE"
+    },
+    {
+      "id": "ST-456a",
+      "status": "DONE",
+      "commits": [
+        "362fe166"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: vi-du/etl-sqlite.vis + vi-du/log-analyzer.vis; smoke 16→24 ca, 24/24 interp+VM"
+    },
+    {
+      "id": "ST-456b",
+      "status": "DONE",
+      "commits": [
+        "66d08730"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: README liệt kê 2 ví dụ; VD-540 + 851 hàng QUEUE"
+    },
+    {
+      "id": "ST-457a",
+      "status": "DONE",
+      "commits": [
+        "da6e9231",
+        "bf1dc5bb",
+        "09b786aa"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: proc.run_with (cwd+env); Ngoai::chay_day_du_with/Host::ngoai_day_du_with; API-STD 297/25; sửa rustdoc + test parity tương đối chạy Windows"
+    },
+    {
+      "id": "ST-457b",
+      "status": "DONE",
+      "commits": [
+        "a509d01b"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 297/25 + proc.run_with; VD-541 + 853 hàng QUEUE"
+    },
+    {
+      "id": "ST-458a",
+      "status": "DONE",
+      "commits": [
+        "dc6191d7"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: list.frequency/group_by/partition; Ty::FnStr/FnBool; API-STD 300/25"
+    },
+    {
+      "id": "ST-458b",
+      "status": "DONE",
+      "commits": [
+        "2488255c"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 300/25 + list analytics; VD-542 + 855 hàng QUEUE"
+    },
+    {
+      "id": "ST-459a",
+      "status": "DONE",
+      "commits": [
+        "6efd4632",
+        "382051f5"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: str.parse_bool (đúng true/false) + str.to_fixed (0..=17, Err dữ liệu); API-STD 302/25"
+    },
+    {
+      "id": "ST-459b",
+      "status": "DONE",
+      "commits": [
+        "21592c8b"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 302/25 + parse_bool/to_fixed; VD-543 + 857 hàng QUEUE"
+    },
+    {
+      "id": "ST-460a",
+      "status": "DONE",
+      "commits": [
+        "ac0cda3f"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: module std.semver (is_valid/compare SemVer 2.0.0); 6 unit core; API-STD 304/26"
+    },
+    {
+      "id": "ST-460b",
+      "status": "DONE",
+      "commits": [
+        "117ff01f"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 304/26 + std.semver; VD-544 + 859 hàng QUEUE"
+    },
+    {
+      "id": "ST-461a",
+      "status": "DONE",
+      "commits": [
+        "18d9dcd8",
+        "3f8b0c2b"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: math.gcd/lcm/is_prime; Miller–Rabin 12 cơ số; API-STD 307/26"
+    },
+    {
+      "id": "ST-461b",
+      "status": "DONE",
+      "commits": [
+        "954dd7a3"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 307/26 + math int; VD-545 + 861 hàng QUEUE"
+    },
+    {
+      "id": "ST-462a",
+      "status": "DONE",
+      "commits": [
+        "fa082b85"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: vi-du/version-gate.vis + vi-du/bao-cao-so.vis; smoke 24→36 ca, 36/36 interp+VM"
+    },
+    {
+      "id": "ST-462b",
+      "status": "DONE",
+      "commits": [
+        "a5eb73c9"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: README liệt kê 2 ví dụ; VD-546 + 863 hàng QUEUE"
+    },
+    {
+      "id": "ST-463a",
+      "status": "DONE",
+      "commits": [
+        "3e53a2ba"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: list.sort_desc/sort_by_desc (ổn định, cùng lõi sap_xep_theo_khoa desc); API-STD 309/26"
+    },
+    {
+      "id": "ST-463b",
+      "status": "DONE",
+      "commits": [
+        "474683e8"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 309/26 + sort_desc/sort_by_desc; VD-547 + 865 hàng QUEUE"
+    },
+    {
+      "id": "ST-464a",
+      "status": "DONE",
+      "commits": [
+        "b6c45372",
+        "e1f995ef",
+        "706a0d9a",
+        "e4e4c17d"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: fs.read_json/fs.write_json; host_parity 83 hàm host + golden; API-STD 311/26"
+    },
+    {
+      "id": "ST-464b",
+      "status": "DONE",
+      "commits": [
+        "9e125f08"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 311/26 + fs JSON; VD-548 + 867 hàng QUEUE"
+    },
+    {
+      "id": "ST-465a",
+      "status": "DONE",
+      "commits": [
+        "a55944d8",
+        "5d9457ca"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: str.chars/from_chars (scalar Unicode); 4 unit; API-STD 313/26"
+    },
+    {
+      "id": "ST-465b",
+      "status": "DONE",
+      "commits": [
+        "d592cbeb"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 313/26 + str chars; VD-549 + 869 hàng QUEUE"
+    },
+    {
+      "id": "ST-466a",
+      "status": "DONE",
+      "commits": [
+        "fde4f24e",
+        "32bcfc14"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: vi-du/json-cau-hinh.vis + vi-du/chuoi-unicode.vis; smoke 36→44 ca, 44/44 interp+VM"
+    },
+    {
+      "id": "ST-466b",
+      "status": "DONE",
+      "commits": [
+        "64c85450"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: README liệt kê 2 ví dụ; VD-550 + 871 hàng QUEUE"
+    },
+    {
+      "id": "ST-467a",
+      "status": "DONE",
+      "commits": [
+        "6c594bfe"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: map.invert (giá trị→khoá, trùng giá trị last-wins, giữ vị trí đầu); API-STD 314/26"
+    },
+    {
+      "id": "ST-467b",
+      "status": "DONE",
+      "commits": [
+        "8686e83b"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 314/26 + map.invert; VD-551 + 873 hàng QUEUE"
+    },
+    {
+      "id": "ST-468a",
+      "status": "DONE",
+      "commits": [
+        "44fd833f"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: list.reduce (fold trái) + Ty::Fn2; API-STD 315/26"
+    },
+    {
+      "id": "ST-468b",
+      "status": "DONE",
+      "commits": [
+        "ecefebaa"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 315/26 + list.reduce; VD-552 + 875 hàng QUEUE"
+    },
+    {
+      "id": "ST-469a",
+      "status": "DONE",
+      "commits": [
+        "07e407e3"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: vi-du/tong-hop.vis (reduce + sort_desc + map.invert); smoke 44→48 ca, 48/48 interp+VM"
+    },
+    {
+      "id": "ST-469b",
+      "status": "DONE",
+      "commits": [
+        "7171a951"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: README liệt kê ví dụ; VD-553 + 877 hàng QUEUE"
+    },
+    {
+      "id": "ST-470a",
+      "status": "DONE",
+      "commits": [
+        "3510ea5e"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: map.filter (lambda 2 tham số trả bool, giữ thứ tự, trap VS0501 nếu trả khác bool) + Ty::Fn2Bool; API-STD 316/26"
+    },
+    {
+      "id": "ST-470b",
+      "status": "DONE",
+      "commits": [
+        "06968065"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 316/26 + map.filter; VD-554 + 879 hàng QUEUE"
+    },
+    {
+      "id": "ST-471a",
+      "status": "DONE",
+      "commits": [
+        "2a2af42b"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: vá P1 tyck list.reduce (VS0401/VS0412) + runtime cùng kiểu acc (VS0501); 3 test reduce"
+    },
+    {
+      "id": "ST-471b",
+      "status": "DONE",
+      "commits": [
+        "6d7a2f4f"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: map.invert VisMap O(n) (20k 1,16s→0,042s) + map.filter with_capacity; 6 test"
+    },
+    {
+      "id": "ST-471c",
+      "status": "DONE",
+      "commits": [
+        "2a089b2e"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: docs semantics reduce/filter + SPEC 26 module; VD-555 + 882 QUEUE"
+    },
+    {
+      "id": "ST-472a",
+      "status": "DONE",
+      "commits": [
+        "ad6c5ba0"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: map.insert upsert (COW, khoá cũ giữ vị trí, khoá mới cuối) + route sở hữu; API-STD 317/26"
+    },
+    {
+      "id": "ST-472b",
+      "status": "DONE",
+      "commits": [
+        "4344d41d"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: tài liệu API-STD 317/26 + map.insert; VD-556, 884 hàng QUEUE"
+    },
+    {
+      "id": "ST-473a",
+      "status": "DONE",
+      "commits": [
+        "808a03de"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: fs.list/walk/glob strict-cap lọc . / .., hết treo; test strict-cap"
+    },
+    {
+      "id": "ST-473b",
+      "status": "DONE",
+      "commits": [
+        "f1196775"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: AsyncNet::new trả Result (ulimit thấp không panic); test ulimit 4/64"
+    },
+    {
+      "id": "ST-473c",
+      "status": "DONE",
+      "commits": [
+        "f73053cd"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: forbid(unsafe_code) 12 crate + vis-cli main; docs fs dot; VD-557, 887 QUEUE"
+    },
+    {
+      "id": "ST-474a",
+      "status": "DONE",
+      "commits": [
+        "0355d81b",
+        "a35e6d24"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: map.insert Var(1)/Var(2) in map[K,V]; shape table 17; test remove→insert/NaN/list-key/map-key/alias"
+    },
+    {
+      "id": "ST-474b",
+      "status": "DONE",
+      "commits": [
+        "42893f3c"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: docs giới hạn m = m.insert O(n), khuyến nghị m[k]=v; VD-558, 889 QUEUE"
+    },
+    {
+      "id": "ST-475a",
+      "status": "DONE",
+      "commits": [
+        "8c1f5621"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: AsyncNet::try_new -> Result; new -> Self giữ embedder; CLI/test dùng try_new"
+    },
+    {
+      "id": "ST-475b",
+      "status": "DONE",
+      "commits": [
+        "2d22658f"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VS0415 async trên type/enum/trait/const; test 4 ca + async fn không hồi quy"
+    },
+    {
+      "id": "ST-475c",
+      "status": "DONE",
+      "commits": [
+        "7fb72e6d"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: test recovery 2 lỗi độc lập; VD-559, 892 QUEUE"
+    },
+    {
+      "id": "ST-476a",
+      "status": "DONE",
+      "commits": [
+        "18d3cdf0"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: list.unique/frequency dùng VisMap, group_by dùng HashMap; 20k 1,25→0,08 s interp, 1,19→0,03 s VM"
+    },
+    {
+      "id": "ST-476b",
+      "status": "DONE",
+      "commits": [
+        "e206eb3e"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-560, 894 QUEUE; A/B + hợp đồng băm"
+    },
+    {
+      "id": "ST-477a",
+      "status": "DONE",
+      "commits": [
+        "27109ca8"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: method sugar move; VM CallBuiltin tach/tra cho map.insert/remove/merge; VM 8k 1,26→0,02 s"
+    },
+    {
+      "id": "ST-477b",
+      "status": "DONE",
+      "commits": [
+        "aecc82f1"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: interp gan_tai_cho + tach_o sau eval đối số; 8k 1,05→0,06 s"
+    },
+    {
+      "id": "ST-477c",
+      "status": "DONE",
+      "commits": [
+        "47c5fe8c"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: test fast path alias/remove/merge; SPEC/CHEAT; VD-561, 897 QUEUE"
+    },
+    {
+      "id": "ST-478a",
+      "status": "DONE",
+      "commits": [
+        "e5ed92f2"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: frame::field_of gọi thẳng gan::doc_truong; unit test enum đối số/atom; async_it 108 PASS"
+    },
+    {
+      "id": "ST-478b",
+      "status": "DONE",
+      "commits": [
+        "0334dd9e"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-562, 899 QUEUE; ghi lý do hợp nhất"
+    },
+    {
+      "id": "ST-479a",
+      "status": "DONE",
+      "commits": [
+        "f23c02a9"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: explain VS0204 vi/en/ja khớp emitter; test 3 ngôn ngữ + cấm câu cũ; API-CODES regen theo VD-563"
+    },
+    {
+      "id": "ST-479b",
+      "status": "DONE",
+      "commits": [
+        "f23c02a9"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-563, 901 QUEUE; SPEC §7.2 ghi ví dụ + nguồn cập nhật"
+    },
+    {
+      "id": "ST-480a",
+      "status": "DONE",
+      "commits": [
+        "b7ae17fb"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: xoá 5 hàm chết code_budget/_frame_touch/_giu/_mode/nap_co_phi; bỏ import HPat; 0 warning"
+    },
+    {
+      "id": "ST-480b",
+      "status": "DONE",
+      "commits": [
+        "b7ae17fb"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-564, 903 QUEUE; ghi phần allow còn lại cho sóng sau"
+    },
+    {
+      "id": "ST-481a",
+      "status": "DONE",
+      "commits": [
+        "fdfe7808"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: xoá FastChunk/locals/get_local/set_local/get_env/spawn_cancelled/spawn_shared_cancelled; 0 warning"
+    },
+    {
+      "id": "ST-481b",
+      "status": "DONE",
+      "commits": [
+        "fdfe7808"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-565, 905 QUEUE"
+    },
+    {
+      "id": "ST-482a",
+      "status": "DONE",
+      "commits": [
+        "585fd593",
+        "fd268c37"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: gỡ allow thừa interp/LSP; cfg(test) push_many_balanced; xoá tong_byte/LY_DO_PRERELEASE; giữ tep_chinh cho vis-host-wasm; 0 warning"
+    },
+    {
+      "id": "ST-482b",
+      "status": "DONE",
+      "commits": [
+        "585fd593"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-566, 907 QUEUE"
+    },
+    {
+      "id": "ST-483a",
+      "status": "DONE",
+      "commits": [
+        "96ee5c7c"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: parser trả VS0415 cho async trước use/impl/extern; test 2 ca mới; async fn vẫn xanh"
+    },
+    {
+      "id": "ST-483b",
+      "status": "DONE",
+      "commits": [
+        "96ee5c7c"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-567, 909 QUEUE"
+    },
+    {
+      "id": "ST-484a",
+      "status": "DONE",
+      "commits": [
+        "803d5b44"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: list_entries đi ds_muc_chi_tiet (openat+statat SYMLINK_NOFOLLOW); test symlink /etc không bị đọc"
+    },
+    {
+      "id": "ST-484b",
+      "status": "DONE",
+      "commits": [
+        "803d5b44"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-568, 911 QUEUE"
+    },
+    {
+      "id": "ST-485a",
+      "status": "DONE",
+      "commits": [
+        "ed71c3d3"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: một nguồn same_top_val + worker_tick (inline); xoá 2 bản trùng; test mốc 1024/deadline/cancel"
+    },
+    {
+      "id": "ST-485b",
+      "status": "DONE",
+      "commits": [
+        "ed71c3d3"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-569, 913 QUEUE"
+    },
+    {
+      "id": "ST-486a",
+      "status": "DONE",
+      "commits": [
+        "e19d567c"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: HashIndex chung (dau/sau/dung/them_bam); MapIndex/SetIndex wrapper mỏng; giữ tim/co/co_cap/get_str"
+    },
+    {
+      "id": "ST-486b",
+      "status": "DONE",
+      "commits": [
+        "e19d567c"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-570, 915 QUEUE"
+    },
+    {
+      "id": "ST-487a",
+      "status": "DONE",
+      "commits": [
+        "65c84685"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: khop_pat/khop_all một nguồn; Interp::bind_pat_bool + frame::bind_pat_env delegate; xoá bind_all_env/bind_all chết; test Or rollback/list rest/record/range/ctor"
+    },
+    {
+      "id": "ST-487b",
+      "status": "DONE",
+      "commits": [
+        "65c84685"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-571, 917 QUEUE"
+    },
+    {
+      "id": "ST-488a",
+      "status": "DONE",
+      "commits": [
+        "31a5d4da"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: header API-STD + kỳ vọng api_dong_bang trỏ vis-hir registry; CHEAT-SHEET const N = 10 ⇒ VS0204; bỏ dòng trống cắt bảng SPEC std"
+    },
+    {
+      "id": "ST-488b",
+      "status": "DONE",
+      "commits": [
+        "31a5d4da"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-572, 919 QUEUE"
+    },
+    {
+      "id": "ST-489a",
+      "status": "DONE",
+      "commits": [
+        "d4694751"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: expect_fail + 15 kịch bản × 2 engine; smoke 48→78 ca, phủ 17/18 tệp ví dụ; cli-chao lỗi âm exit 101"
+    },
+    {
+      "id": "ST-489b",
+      "status": "DONE",
+      "commits": [
+        "d4694751"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-573, 921 QUEUE"
+    },
+    {
+      "id": "ST-490a",
+      "status": "DONE",
+      "commits": [
+        "d4694751"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: map.filter callback trap ⇒ exit 101, stdout rỗng, VS0501 + thông điệp; parity interp≡VM"
+    },
+    {
+      "id": "ST-490b",
+      "status": "DONE",
+      "commits": [
+        "d4694751"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-574, 923 QUEUE"
+    },
+    {
+      "id": "ST-491a",
+      "status": "DONE",
+      "commits": [
+        "d4694751"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: fmt --check cảnh báo trỏ `vis fmt --indent-report`, không lộ agent/; test 2 assertion mới"
+    },
+    {
+      "id": "ST-491b",
+      "status": "DONE",
+      "commits": [
+        "d4694751"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-575, 925 QUEUE"
+    },
+    {
+      "id": "ST-492a",
+      "status": "DONE",
+      "commits": [
+        "9dba0977"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: installer stable fallback latest/SHA256SUMS; --help stdout exit 0; help run đúng mặc định bật siết; help_cli 3 ca + install_test 7d"
+    },
+    {
+      "id": "ST-492b",
+      "status": "DONE",
+      "commits": [
+        "9dba0977"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-576, 927 QUEUE"
+    },
+    {
+      "id": "ST-493a",
+      "status": "DONE",
+      "commits": [
+        "5745c2ca"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: getting-started + README link; vi-du-smoke vào gate --fast; test getting_started"
+    },
+    {
+      "id": "ST-493b",
+      "status": "DONE",
+      "commits": [
+        "5745c2ca"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-577, 929 QUEUE"
+    },
+    {
+      "id": "ST-494a",
+      "status": "DONE",
+      "commits": [
+        "b9a7d3ad"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: chan[T]() thiếu đối số -> VS0401 ở lower; guard spawn phát VS0508 thật (NOT_SENDABLE) interp+VM"
+    },
+    {
+      "id": "ST-494b",
+      "status": "DONE",
+      "commits": [
+        "b9a7d3ad"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-578, 931 QUEUE"
+    },
+    {
+      "id": "ST-495a",
+      "status": "DONE",
+      "commits": [
+        "e0d3fdf1"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: HashIndex::xoa tăng dần cho VisMap/VisSet::remove; frame index_of ủy quyền doc_chi_so; A/B 55s->17s"
+    },
+    {
+      "id": "ST-495b",
+      "status": "DONE",
+      "commits": [
+        "e0d3fdf1"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-579, 933 QUEUE"
+    },
+    {
+      "id": "ST-496a",
+      "status": "DONE",
+      "commits": [
+        "9ad8a43d"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: temp-dir độc quyền 0700+entropy (plugin-host driver/sandbox, vis-pkg ThuMucTam, vistest ca); test trồng thư mục/symlink"
+    },
+    {
+      "id": "ST-496b",
+      "status": "DONE",
+      "commits": [
+        "9ad8a43d"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-580, 935 QUEUE"
+    },
+    {
+      "id": "ST-497a",
+      "status": "DONE",
+      "commits": [
+        "e1e8f570"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: nâng ghim toolchain 1.100.0->1.100.1 đồng bộ (toolchain file, rust-version gốc+wasm, infra, docs, release fake cargo)"
+    },
+    {
+      "id": "ST-497b",
+      "status": "DONE",
+      "commits": [
+        "e1e8f570"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-581, 937 QUEUE"
+    },
+    {
+      "id": "ST-498a",
+      "status": "DONE",
+      "commits": [
+        "0e6048ce"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: chính sách lỗi đồng nhất VD-582 (json.encode[_pretty]/base64.encode[_url] -> Result[str, Error], sugar $json:encode giữ trap; overflow VS0507; list.take/drop âm trap; url.parse_query thứ tự chèn, build_query giữ sắp khoá; bump khóa cache PHIEN_BAN 2026-12-10); gate --fast PASS hai máy; vis-diff 100k lech=0; conformance 575/575; API 317/26"
+    },
+    {
+      "id": "ST-498b",
+      "status": "DONE",
+      "commits": [
+        "0e6048ce"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: kỳ vọng test/golden theo kênh Result mới + VD-582; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-499a",
+      "status": "DONE",
+      "commits": [
+        "e83cc0a3"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: lát G2 Pha 2 VD-583 (sửa chữ VS0501->VS0507 ở SPEC:865,873,874 + CHEAT:231,232 + comment dispatch/math.rs; corpus math-nan-bien + min-max-nan-trap; siết unit abs_int đúng VS0507); 0 dòng logic; conformance 577/577; API 317/26"
+    },
+    {
+      "id": "ST-499b",
+      "status": "DONE",
+      "commits": [
+        "e83cc0a3"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-583, 941 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-500a",
+      "status": "DONE",
+      "commits": [
+        "6d1c44c9"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: sóng 186 parser recovery VD-584 (thu hồi theo câu lệnh ở file()+suite(), trần 20 chẩn đoán, Command giữ gate 1-lỗi; review P1 bỏ nuốt INDENT thừa); syntax_it 76/76; gate PASS hai máy; vis-diff 100k lech=0; API 317/26"
+    },
+    {
+      "id": "ST-500b",
+      "status": "DONE",
+      "commits": [
+        "6d1c44c9"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-584, 943 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-501a",
+      "status": "DONE",
+      "commits": [
+        "d0ae2d34"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: legacy P2+P3 VD-585 (xoá AsyncNet::new 0 caller; huỷ VS0111/VS0205 thêm VS0511/VS0512 cuối RUNTIME_CODES, regen API-CODES bằng máy giữ 57; vm_frame một nguồn; sửa 5 index SYNTAX_CODES); gate PASS hai máy; API 317/26"
+    },
+    {
+      "id": "ST-501b",
+      "status": "DONE",
+      "commits": [
+        "d0ae2d34"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-585, 945 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-502a",
+      "status": "DONE",
+      "commits": [
+        "b116a6aa"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: bin-hardening đợt 1 A1+1b VD-586 (vá nuốt lỗi lặng từng script cổng: dag-check mktemp, host-suite/targets grep chẩn đoán, jobs exit3, gate-windows, soak truncate exit2, linux write_log die1+rsync cảnh báo, gc-targets loihong, vis-release ten_cu+LICENSE exit1+host-target/canon bắt biến, shim ${0%/*}; docs-check --root exit2; install.sh cảnh báo shim-sync); gate PASS hai máy; API 317/26"
+    },
+    {
+      "id": "ST-502b",
+      "status": "DONE",
+      "commits": [
+        "b116a6aa"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-586, 947 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-503a",
+      "status": "DONE",
+      "commits": [
+        "8ebb8e56"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: bin-hardening đợt 2 A3 VD-587 (pipefail từng script sau A1 của nó; kiểm-mã process-sub bằng tệp-tạm ở vis-dev R6/R7/R8/R9/gom/wc/awk/vòng-tròn-fmt; comm vis-targets exit2); fixtures stub find/awk/comm; gate PASS hai máy; API 317/26"
+    },
+    {
+      "id": "ST-503b",
+      "status": "DONE",
+      "commits": [
+        "8ebb8e56"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-587, 949 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-504a",
+      "status": "DONE",
+      "commits": [
+        "013d2185"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: web W1 lát repo VD-588 (chép 22 tệp pack vào web/ + 2 sidecar .license, bin/vis-web-build vá SPDX/unset CARGO_TARGET_DIR/chống-symlink/sums nguyên tử, ca json_encode_result trong vis-wasm-suite, link README/getting-started); wasm rebuild gzip 1476339 B; suite 30/30; E2 dist 24/24x2; gate PASS hai máy"
+    },
+    {
+      "id": "ST-504b",
+      "status": "DONE",
+      "commits": [
+        "013d2185"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-588, 951 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-505a",
+      "status": "DONE",
+      "commits": [
+        "f2a50667"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: web redesign VD-589 (design system đồng bộ theme ViFast kem ấm/đỏ, editor gutter+tô cú pháp, sidebar bài học+lọc, segmented engine mặc định VM từ playground.json, widget playground.js nhúng tour 12 bài + bắt-đầu-nhanh + lỗi-thường-gặp, tô tĩnh pre.code, nginx 404 asset); E2 dist 24/24x2; suite 30/30; gate PASS hai máy"
+    },
+    {
+      "id": "ST-505b",
+      "status": "DONE",
+      "commits": [
+        "f2a50667"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-589, 953 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-506a",
+      "status": "DONE",
+      "commits": [
+        "ce01657d"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: web nút Chạy trong khung code (đổi sang thanh công cụ trong khung theo VD-591 sau đo che chữ) + favicon/manifest icon ViScript web/brand; E2 dist 24/24; gate PASS hai máy"
+    },
+    {
+      "id": "ST-506b",
+      "status": "DONE",
+      "commits": [
+        "ce01657d"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-590, 955 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-507a",
+      "status": "DONE",
+      "commits": [
+        "d2b782f0"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: web homepage VD-591 (hero giới thiệu + widget Bài 1, Vì sao/tính năng/tour/cài đặt/hệ sinh thái, logo header, scanner highlight theo lexer thật, bỏ chọn VM/Interp luôn chạy VM); E2 dist VM 12/12; node round-trip 12 bài + ca biên; ảnh agent-browser desktop/mobile/live; gate PASS hai máy"
+    },
+    {
+      "id": "ST-507b",
+      "status": "DONE",
+      "commits": [
+        "d2b782f0"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-591, 957 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-508a",
+      "status": "DONE",
+      "commits": [
+        "e109b771",
+        "48f577ea"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: web mini-game điều khiển nhân vật bằng code (canvas frame:/end:, D-pad, 3 nhiệm vụ), tách sân chơi sang playground.html, REPL tích luỹ như vis repl, nút copy + số hàng mọi ô mã, bỏ chọn engine (từ VD-591), trang chủ thẻ type/null/chan + trau chuốt CSS; E2 VM 19/19; gate PASS hai máy"
+    },
+    {
+      "id": "ST-508b",
+      "status": "DONE",
+      "commits": [
+        "e109b771"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-592, 959 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-509a",
+      "status": "DONE",
+      "commits": [
+        "e109b771"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: thêm 7 bài ví dụ nâng cao (tên tiếng Việt Bài 3, type/with, Result, enum, closure, async/await, trait/impl), tour 19 bài; smoke 92/92; async WASM chạy hai lần giống hệt"
+    },
+    {
+      "id": "ST-509b",
+      "status": "DONE",
+      "commits": [
+        "e109b771"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: VD-593, 961 QUEUE; API giữ 317/26; API-CODES 57"
+    },
+    {
+      "id": "ST-510a",
+      "status": "DONE",
+      "commits": [
+        "04888e47"
+      ],
+      "gates": [
+        "fast"
+      ],
+      "note": "DONE: fix macOS st_mode ép u32 (build mps arm64+x86_64 đạt, gate mps PASS); ghi VD-594 phát hành 0.3.0, QUEUE 963"
+    },
+    {
+      "id": "ST-510b",
+      "status": "READY",
+      "commits": [],
+      "gates": [],
+      "note": "READY: phát hành v0.3.0 (bump + tag + asset ba nền tảng + E2E) theo VD-594, thực hiện ngay sau R127"
+    }
+  ],
+  "gates": {
+    "fast": "PASS",
+    "full": "PASS",
+    "nightly": "—",
+    "note": "Đợt web mini-game/REPL/ví dụ (VD-592/593/594): ps gate --fast PASS gồm smoke 92/92; psvn gate --fast PASS 4369/4369 @48f577ea; E2 dist VM 19/19; nghiệm thu agent-browser cục bộ + site sống đạt (mini-game, REPL, tour 19 widget). macOS: build+gate trên mps PASS."
+  },
+  "sim": {
+    "seeds": 0,
+    "failures": 0,
+    "diff_seeds": [
+      20261115,
+      3523158054
+    ],
+    "note": "Không đổi semantics runtime (sửa Rust duy nhất là ép kiểu st_mode cho macOS, wasm build từ mã Rust không đổi hành vi); E2 trình duyệt VM 19/19 + nghiệm thu live."
+  },
+  "coverage": {
+    "tokens": 0,
+    "fixtures": 577,
+    "note": "Conformance 577/577 giữ nguyên; wasm-suite 30/30 gồm json_encode_result."
+  },
+  "mutants": {
+    "measured": false,
+    "killed": null,
+    "alive": null
+  },
+  "perf": {
+    "head_do": "48f577ea",
+    "baseline": "R124 output",
+    "host": "ps (Linux x86_64, i5-1235U) + psvn (Windows)",
+    "note": "Wasm web giữ sha 095aadbd (build từ mã Rust không đổi hành vi); compile trong Chrome ~9-17 ms/bài qua E2.",
+    "ghi_chu": "Phát hành v0.3.0 (VD-594): bump minor, asset macOS, installer một dòng; tài liệu đồng bộ ở đợt đó."
+  },
+  "blocked": []
+}

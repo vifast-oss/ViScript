@@ -70,3 +70,18 @@
   ở máy làm việc.
 - **Rollback của lượt này:**
   `ssh root@100.104.111.17 "cd /opt/viscript-web && mv dist dist.bad-20261210164133 && mv dist.bak-20261210164133 dist && docker compose up -d --build"`
+
+## Deploy mini-game + REPL + ví dụ 19 bài — 2026-12-10 (sau R127, đợt web trước phát hành)
+
+- **Đích:** cùng `/opt/viscript-web` trên `jp`; artifact từ mã nguồn
+  `48f577ea` (VD-592/593) qua `bin/vis-web-build --apply` rồi
+  `VIS_WEB_ROOT=/home/ps/ViScript web/deploy/vis-web-deploy.sh --apply`
+  (dry-run sạch trước). Wasm giữ nguyên sha `095aadbd4759…`.
+- **Nghiệm thu trực tiếp bằng agent-browser trên site sống (đều đạt):**
+  `/` có mục gom ưu điểm và lưới đặc điểm 9 thẻ; `/playground.html` deep-link
+  bài học và REPL gửi `print(40 + 2)` ra `42`; `/guide/mini-game.html` hiện
+  mô phỏng nhiệm vụ 1 đúng điểm/bước; tour đủ 19 widget; `/healthz` → `ok`.
+- **Ảnh chụp:** `/tmp/polish-home-{desktop,mobile}.png`, `/tmp/origin-desktop.png`,
+  `/tmp/mg-{nv1-run,nv2-win,mobile}.png`, `/tmp/repl-{desktop,mobile}.png` ở máy làm việc.
+- **Rollback của lượt này:**
+  `ssh root@100.104.111.17 "cd /opt/viscript-web && mv dist dist.bad-20261210174142 && mv dist.bak-20261210174142 dist && docker compose up -d --build"`

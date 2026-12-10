@@ -8727,8 +8727,8 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      `T?` với `Some`/`None` tường minh); kênh `chan` với `spawn`/`await` như Go
      (đối chiếu SPEC mục async/kênh và fixture `chan[int](1)` + `send`/`recv`).
      Trang chủ có thêm mục “Gom ưu điểm của những ngôn ngữ bạn đã quen” (Python
-     ở cú pháp thụt lề, Rust ở kiểm kiểu/type/impl/Result, Go ở spawn/chan/await
-     hợp tác FIFO, JavaScript ở môi trường chạy web bằng WASM), nêu đúng phạm vi
+     ở cú pháp thụt lề, Rust ở kiểm kiểu/type/impl/Result, Go ở spawn/chan
+     hợp tác FIFO, JavaScript ở cú pháp async/await và môi trường chạy web bằng WASM), nêu đúng phạm vi
      mượn ý tưởng của từng ngôn ngữ. Kèm trau chuốt giao diện theo yêu cầu chủ dự án: nút GitHub gắn icon mark
      chính thức, nền giấy thêm lớp gradient ấm nhẹ, thẻ đặc điểm nhấc nổi khi
      rê chuột, nút chính gradient có chiều sâu, tiêu đề mục có gạch accent,

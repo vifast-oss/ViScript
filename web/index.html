@@ -86,8 +86,9 @@
       </article>
       <article>
         <h3>Như Go ở đồng thời</h3>
-        <p>Tạo tác vụ bằng <code>spawn</code>, chờ bằng <code>await</code> và truyền giá trị
-           qua kênh <code>chan</code> theo mô hình hợp tác FIFO.</p>
+        <p>Tạo tác vụ bằng <code>spawn</code>, truyền giá trị qua kênh <code>chan</code>
+           theo mô hình hợp tác FIFO, còn cú pháp <code>async fn</code> với <code>await</code>
+           đọc như trong JavaScript.</p>
       </article>
       <article>
         <h3>Như JavaScript ở môi trường chạy</h3>
@@ -133,10 +134,11 @@
            từng mã kèm ví dụ sai và cách sửa đúng.</p>
       </article>
       <article>
-        <h3>Kênh chan và async/await như Go</h3>
-        <p>Tác vụ tạo bằng <code>spawn</code>, chờ kết quả bằng <code>await</code>,
-           truyền giá trị giữa các tác vụ qua kênh <code>chan[int](1)</code> với
-           <code>send</code> và <code>recv</code>. Mô hình hợp tác FIFO, không cần luồng hệ điều hành.</p>
+        <h3>Kênh chan như Go, async/await như JavaScript</h3>
+        <p>Tạo tác vụ bằng <code>spawn</code> rồi chờ kết quả bằng <code>await</code> theo
+           cú pháp quen thuộc của JavaScript, truyền giá trị giữa các tác vụ qua kênh
+           <code>chan[int](1)</code> với <code>send</code> và <code>recv</code> theo mô hình
+           của Go. Tác vụ chạy hợp tác FIFO, không cần luồng hệ điều hành.</p>
       </article>
       <article>
         <h3>Chạy local, không qua máy chủ</h3>
