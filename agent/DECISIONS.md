@@ -8051,3 +8051,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/trait_cli::async_sai_cho…` thêm `async use std.fs` và `async impl P:` ⇒
   `vis check` exit 1, `VS0415 1:7`; 2 ca cũ (type/enum/trait/const) + `async fn` vẫn PASS.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-568 — Sóng 170 (`plan/std-list-entries`): `list_entries` qua openat/statat *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `FsGuard::list_entries` (guard.rs) chỉ `kiem_fs` rồi `std::fs::read_dir(path)`
+  (theo symlink, TOCTOU swap sau khi kiểm) — khác `list`/`walk` đã đi `goc_an_toan` + openat.
+- **Sửa**: thêm `quyen_mo::ds_muc_chi_tiet` — mở thư mục bằng fd dưới gốc cap, `readdir` bỏ
+  `.`/`..`, mỗi entry `statat(dirfd, name, SYMLINK_NOFOLLOW)` (size/mode/mtime/is_file; entry
+  biến mất thì bỏ, không làm hỏng `ls`); `guard.rs::list_entries` nhánh Unix dùng hàm này.
+  Symlink hiện `is_file=false`, size = độ dài đích link (không đi theo) — hành vi `ls` hợp lý hơn.
+- **Test**: `cli_it/st240_std_cli::ls_symlink_khong_bi_di_theo` (symlink ra `/etc` không bị đọc,
+  `is_file=false`, exit 0); `ls --long` thủ công trên cây file/subdir/symlink OK.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.

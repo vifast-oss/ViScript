@@ -371,6 +371,23 @@ impl FsHost for FsGuard<'_> {
         self.trong.list(p)
     }
     fn list_entries(&mut self, p: &str) -> Result<Vec<MucFs>, String> {
+        // **Sóng 170 (VD-568)** — đường Unix đi openat dưới gốc cap (`statat` không theo symlink),
+        // không dùng `std::fs::read_dir(path)` sau `kiem_fs` (TOCTOU symlink swap).
+        #[cfg(unix)]
+        if let Some((goc, rel)) = self.goc_an_toan(p, false)? {
+            let muc = crate::quyen_mo::ds_muc_chi_tiet(&goc, &rel)
+                .map_err(|e| Self::loi_meta(p, e, "không đọc được thư mục"))?;
+            return Ok(muc
+                .into_iter()
+                .map(|m| MucFs {
+                    name: m.name,
+                    size: m.size,
+                    modified_ns: m.modified_ns,
+                    is_file: m.is_file,
+                    mode: m.mode,
+                })
+                .collect());
+        }
         self.quyen.kiem_fs(p, false)?;
         self.trong.list_entries(p)
     }

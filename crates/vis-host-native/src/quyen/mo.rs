@@ -650,6 +650,53 @@ pub(crate) fn ds_muc(goc: &Path, rel: &Path) -> io::Result<Vec<String>> {
     Ok(ten)
 }
 
+/// **Sóng 170 (VD-568)** — một mục kèm metadata để `ls` không đi qua `std::fs` theo đường dẫn
+/// (TOCTOU symlink swap): `statat(dirfd, name, SYMLINK_NOFOLLOW)`.
+pub(crate) struct MucChiTiet {
+    pub name: String,
+    pub size: u64,
+    pub modified_ns: i64,
+    pub is_file: bool,
+    pub mode: u32,
+}
+
+/// `list_entries` an toàn: mở thư mục bằng fd dưới gốc cap, đọc tên, `statat` **không** theo
+/// symlink cuối; entry biến mất/không stat được thì bỏ (không làm hỏng cả lệnh `ls`).
+pub(crate) fn ds_muc_chi_tiet(goc: &Path, rel: &Path) -> io::Result<Vec<MucChiTiet>> {
+    let fd = mo_thu_muc_hoac_goc(goc, rel)?;
+    let dirfd = fd.as_fd();
+    let mut dir = fs::Dir::read_from(dirfd)?;
+    let mut ra: Vec<MucChiTiet> = Vec::new();
+    while let Some(e) = dir.read() {
+        let e = e.map_err(io::Error::from)?;
+        let ten = e.file_name().to_string_lossy();
+        if ten == "." || ten == ".." {
+            continue;
+        }
+        let Ok(st) = fs::statat(dirfd, e.file_name(), AtFlags::SYMLINK_NOFOLLOW) else {
+            continue;
+        };
+        let ft = fs::FileType::from_raw_mode(st.st_mode);
+        let giay = st.st_mtime as i128;
+        let ns = giay
+            .saturating_mul(1_000_000_000)
+            .saturating_add(st.st_mtime_nsec as i128);
+        ra.push(MucChiTiet {
+            name: ten.to_string(),
+            size: if ft.is_file() {
+                st.st_size.max(0) as u64
+            } else {
+                0
+            },
+            modified_ns: ns.clamp(i64::MIN as i128, i64::MAX as i128) as i64,
+            is_file: ft.is_file(),
+            mode: st.st_mode,
+        });
+    }
+    ra.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));
+    Ok(ra)
+}
+
 /// Mở thư mục `rel` dưới `goc` (rel rỗng ⇒ chính gốc `cap`).
 fn mo_thu_muc_hoac_goc(goc: &Path, rel: &Path) -> io::Result<OwnedFd> {
     if rel.as_os_str().is_empty() {

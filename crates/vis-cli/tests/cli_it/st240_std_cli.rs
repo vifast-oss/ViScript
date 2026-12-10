@@ -352,3 +352,24 @@ fn ls_long_mtime_tuong_lai_khong_in_nam_sai() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **Sóng 170 (VD-568)** — `ls --long` đi openat/statat **không theo symlink**: mục symlink
+/// hiện tên nhưng `is_file = false` (không đọc/không theo `/etc`), lệnh vẫn exit 0.
+#[test]
+#[cfg(unix)]
+fn ls_symlink_khong_bi_di_theo() {
+    let d = tam("ls-symlink");
+    viet(&d, "root/a.txt", "a\n");
+    std::fs::create_dir_all(d.join("root")).expect("mkdir root");
+    std::os::unix::fs::symlink("/etc", d.join("root/ngoai")).expect("symlink");
+    viet(&d, "s.vish", "ls ./root --long\n");
+    let (ma, out, err) = mot(&d, &["run", "--no-strict-caps", "s.vish"]);
+    assert_eq!(ma, 0, "{err}");
+    assert!(out.contains("a.txt"), "{out}");
+    assert!(
+        out.lines()
+            .any(|l| l.starts_with("ngoai") && l.contains("false")),
+        "symlink phải hiện `is_file=false`, không đi theo: {out}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
