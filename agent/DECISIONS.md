@@ -8158,3 +8158,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `agent/` và **có** `--indent-report`.
 - **Test**: `fmt_indent` 6/6 PASS; `vis-dev gate --fast` PASS.
 - **Bất biến**: API giữ 317/26, `API-CODES = 57`, VBC1=2, `Value` 32 B, 0 dep mới.
+
+### VD-576 — Sóng 179 (`plan/std-help-install`): cài mặc định dùng được + `--help` đúng chuẩn *(A0, 2026-12-10)*
+
+- **Bối cảnh**: review UX/release (đo trực tiếp): (1) `install.sh`/`install.ps1` mặc định kênh
+  `stable` tải `.../releases/download/channel-stable.json` thiếu `<tag>` → **404** (chỉ ghim
+  `--version` mới chạy) — người dùng mới không cài được; (2) `vis --help` và mọi `vis <lệnh>
+  --help` in ra **stderr**, exit **2**; (3) help `vis run` ghi strict-caps "mặc định: không
+  siết" trong khi code mặc định **bật siết** (`run_cmd.rs`: `siet = !no_strict_caps && !audit_caps`).
+- **Sửa**:
+  1. Installer: kênh thử `channel-<kênh>.json` trước (giữ tương thích mirror), hỏng thì phân
+     giải qua `releases/latest/download/SHA256SUMS` (suy version theo TARGET) rồi đi đường pin.
+  2. `tro_giup` trong `main.rs`: `--help`/`-h`/`help` (quét tới tham số vị trí đầu) → in
+     **stdout**, exit **0**; `run`/`fmt`/`check`/`explain` có usage riêng bản stdout, lệnh còn
+     lại dùng usage tổng. Đối số chương trình sau `--` không bị nuốt.
+  3. Help `vis run`: nêu đúng "mặc định: bật siết".
+- **Test**: `cli_it/help_cli` 3 ca (mọi lệnh exit 0+stdout; nội dung mặc định siết; `-- --help`
+  sau tệp không bị nuốt); `test/visup/install_test.sh` thêm ca 7d kênh stable qua latest
+  (47 ok toàn bộ). `vis-dev gate --fast` PASS.
+- **Bất biến**: API giữ 317/26, 0 dep mới, không đổi hành vi runtime (chỉ installer + trợ giúp CLI).

@@ -20,25 +20,74 @@ mod vistest;
 
 use vis_diag::{all_codes, lookup_str, severity_label, Code, Lang, Severity};
 
+fn usage_text() -> String {
+    let mut s = String::new();
+    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja] | vis run [--tap] [--stdin|-e <mã>] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
+    s.push('\n');
+    s.push_str("  vis test --timeout <ms>: áp mọi ca — `test fn` và fixture `.out/.err`; quá hạn ⇒ kill + `not ok` (`quá hạn <ms> ms`), mặc định không giới hạn");
+    s.push('\n');
+    s
+}
+
 fn usage() -> ExitCode {
-    eprintln!(
-        "dùng: vis --version | vis -V | vis explain [--json] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja] | vis run [--tap] [--stdin|-e <mã>] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …"
-    );
-    eprintln!(
-        "  vis test --timeout <ms>: áp mọi ca — `test fn` và fixture `.out/.err`; quá hạn ⇒ kill + `not ok` (`quá hạn <ms> ms`), mặc định không giới hạn"
-    );
+    eprint!("{}", usage_text());
     ExitCode::from(2)
+}
+
+fn usage_ok() -> ExitCode {
+    print!("{}", usage_text());
+    ExitCode::SUCCESS
 }
 
 /// **ST-78/ST-83**: trợ giúp riêng của `vis explain` — đúng số khối/số mã (đếm động) và **theo
 /// `--lang`** (vi/en/ja); không viết cứng số.
 ///
 /// **ST-316b (`#47`)**: chuỗi vi/en/ja nằm **một nguồn** trong `vis_diag::explain_help`; CLI chỉ in.
-fn usage_explain(lang: Lang) -> ExitCode {
+fn explain_text(lang: Lang) -> String {
     let h = vis_diag::explain_help(lang);
-    eprintln!("{}", h.usage);
-    eprintln!("{}", h.book);
+    format!("{}\n{}\n", h.usage, h.book)
+}
+
+fn usage_explain(lang: Lang) -> ExitCode {
+    eprint!("{}", explain_text(lang));
     ExitCode::from(2)
+}
+
+fn usage_explain_ok(lang: Lang) -> ExitCode {
+    print!("{}", explain_text(lang));
+    ExitCode::SUCCESS
+}
+
+/// **Sóng 179 (VD-576)** — `--help`/`-h`/`help` là yêu cầu trợ giúp, không phải lỗi dùng:
+/// in ra **stdout**, exit **0** (trước đây mọi nhánh đều stderr+2). Chỉ quét tới tham số
+/// vị trí đầu tiên — đối số chương trình sau `--` (vd `vis run f.vis -- --help`) không chạm.
+fn tro_giup(args: &[String]) -> Option<ExitCode> {
+    let a1 = args.first()?.as_str();
+    let co = |a: &str| a == "--help" || a == "-h";
+    if co(a1) || a1 == "help" {
+        let cmd = args.get(1).map(String::as_str).unwrap_or("");
+        return Some(if cmd == "explain" {
+            usage_explain_ok(Lang::Vi)
+        } else {
+            usage_ok()
+        });
+    }
+    for a in &args[1..] {
+        if a == "--" || !a.starts_with('-') {
+            break;
+        }
+        if co(a) {
+            return Some(match a1 {
+                "explain" => usage_explain_ok(Lang::Vi),
+                "run" => cli::run::usage_run_ok(),
+                "test" => vistest::usage_ok(),
+                "fmt" => cli::fmt::usage_fmt_ok(),
+                "check" => cli::check::usage_check_ok(),
+                _ => usage_ok(),
+            });
+        }
+    }
+    None
 }
 
 /// **VD-270** — mức của mã ở dạng **ổn định cho máy đọc** (không phụ thuộc `--lang`).
@@ -80,6 +129,9 @@ fn explain_json_mot(c: &Code, lang: Lang) -> String {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(m) = tro_giup(&args) {
+        return m;
+    }
     match args.first().map(String::as_str) {
         // Hardening (A0): cờ phiên bản cấp cao nhất; không đụng `vis run --version`/lệnh con.
         Some("--version") | Some("-V") => {

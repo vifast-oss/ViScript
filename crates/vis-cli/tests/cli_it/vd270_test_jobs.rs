@@ -147,9 +147,9 @@ fn jobs_1_giong_khong_co() {
         "--json-out phải cùng nội dung"
     );
 
-    let (ch, _, eh) = vis(&["test", "--no-strict-caps", "--help"]);
-    assert_eq!(ch, 2, "--help vẫn là lỗi dùng");
-    assert!(eh.contains("--jobs"), "usage phải nêu --jobs: {eh}");
+    let (ch, oh, _eh) = vis(&["test", "--no-strict-caps", "--help"]);
+    assert_eq!(ch, 0, "--help là trợ giúp (VD-576): stdout exit 0");
+    assert!(oh.contains("--jobs"), "usage test phải nêu --jobs: {oh}");
 
     // Root usage (không có lệnh con) cũng phải nêu cờ mới.
     let (cr, _, er) = vis(&[]);

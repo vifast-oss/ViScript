@@ -223,6 +223,51 @@ PYMOCK2
     printf 'not ok - không khởi động được mock HTTP server\n'; fail=$((fail+1))
   fi
 
+    # 7d) kênh stable khi KHÔNG có channel-*.json (bố cục GitHub Releases thật):
+    # phân giải qua /releases/latest/download/SHA256SUMS.
+    LATEST_PORT_FILE="$TMP/mock-latest.port"
+    python3 - "$VISUP_BIN" "$LATEST_PORT_FILE" >"$TMP/mock-latest.log" 2>&1 <<'PYMOCK4' &
+import http.server, sys, hashlib
+visup_bin = sys.argv[1]
+port_file = sys.argv[2]
+data = open(visup_bin,'rb').read()
+sha = hashlib.sha256(data).hexdigest()
+names = [
+    'visup-1.4.0-x86_64-unknown-linux-gnu','visup-1.4.0-aarch64-unknown-linux-gnu',
+    'visup-1.4.0-x86_64-apple-darwin','visup-1.4.0-aarch64-apple-darwin',
+    'visup-1.4.0-x86_64-pc-windows-msvc.exe','visup-1.4.0-aarch64-pc-windows-msvc.exe',
+    'visup-1.4.0-x86_64-pc-windows-msvc',
+]
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+    def do_GET(self):
+        p = self.path
+        if p.endswith('/SHA256SUMS'):
+            body = ''.join(f'{sha}  {n}\n' for n in names).encode()
+            self.send_response(200); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if '/v1.4.0/visup-1.4.0-' in p:
+            self.send_response(200); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data); return
+        self.send_response(404); self.end_headers()
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
+with open(port_file, 'w') as f:
+    f.write(str(srv.server_address[1]))
+srv.serve_forever()
+PYMOCK4
+    LATEST_PID=$!
+    for _ in 1 2 3 4 5 6 7 8 9 10; do [ -f "$LATEST_PORT_FILE" ] && break; sleep 0.1; done
+    LATEST_PORT="$(cat "$LATEST_PORT_FILE" 2>/dev/null || true)"
+    if [ -n "$LATEST_PORT" ]; then
+      NET_HOME4="$TMP/net-latest"
+      out="$(HOME="$TMP/fakehome-netlatest" sh "$INSTALL_SH" --version stable --dist-server "http://127.0.0.1:$LATEST_PORT/releases/download" --home "$NET_HOME4" --no-modify-path 2>&1)"
+      rc=$?
+      [ "$rc" -eq 0 ]; check $? "kênh stable qua releases/latest fallback exit 0 (thật: $rc; $out)"
+      [ -x "$NET_HOME4/bin/visup" ]; check $? "kênh stable qua latest cài <home>/bin/visup"
+    else
+      printf 'not ok - không khởi động được mock server latest\n'; fail=$((fail+1))
+    fi
+    kill "$LATEST_PID" >/dev/null 2>&1 || true; wait "$LATEST_PID" >/dev/null 2>&1 || true
+
     # 8a) D1: channel version ../../evil bị từ chối, không tạo file ngoài TMP_DL
     EVIL_PORT_FILE="$TMP/mock-evil.port"
     python3 - "$EVIL_PORT_FILE" >"$TMP/mock-evil.log" 2>&1 <<'PYMOCK3' &

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-575`, 2026-12-10). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-576`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **564** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **565** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -578,3 +578,4 @@
 | VD-573 | Sóng 175 (`plan/std-smoke-vidu`): smoke ví dụ 48 → 78 ca | đã chốt | 8127 |
 | VD-574 | Sóng 176 (`plan/std-map-filter`): callback trap của `map.filter` | đã chốt | 8140 |
 | VD-575 | Sóng 177 (`plan/std-fmt-path`): `fmt --check` không lộ path nội bộ | đã chốt | 8151 |
+| VD-576 | Sóng 179 (`plan/std-help-install`): cài mặc định dùng được + `--help` đúng chuẩn | đã chốt | 8162 |

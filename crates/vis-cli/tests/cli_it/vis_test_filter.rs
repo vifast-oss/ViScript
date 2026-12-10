@@ -340,10 +340,10 @@ fn co_moi_va_thieu_gia_tri_loc_van_exit_2() {
     assert_eq!(c, 2, "--filter nuốt cờ: {e}");
     assert!(e.contains("--filter"), "stderr: {e}");
 
-    let (c, _, e) = vis(&["test", "--no-strict-caps", "--help"]);
-    assert_eq!(c, 2);
+    let (c, o, _e) = vis(&["test", "--no-strict-caps", "--help"]);
+    assert_eq!(c, 0, "--help là trợ giúp (VD-576): stdout exit 0");
     assert!(
-        e.contains("--filter") && e.contains("--fail-fast"),
-        "stderr: {e}"
+        o.contains("--filter") && o.contains("--fail-fast"),
+        "stdout: {o}"
     );
 }

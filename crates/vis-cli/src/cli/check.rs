@@ -5,14 +5,23 @@
 use crate::*;
 use std::process::ExitCode;
 
+fn usage_check_text() -> String {
+    let mut s = String::new();
+    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json]");
+    s.push('\n');
+    s.push_str("  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)");
+    s.push('\n');
+    s
+}
+
 fn usage_check() -> ExitCode {
-    eprintln!(
-        "dùng: vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json]"
-    );
-    eprintln!(
-        "  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)"
-    );
+    eprint!("{}", usage_check_text());
     ExitCode::from(2)
+}
+
+pub(crate) fn usage_check_ok() -> ExitCode {
+    print!("{}", usage_check_text());
+    ExitCode::SUCCESS
 }
 
 /// Kết quả kiểm **một** tệp: `Ok(())` sạch, `Err(<mã> <dòng>:<cột> <thông điệp>)` hoặc

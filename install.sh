@@ -171,7 +171,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   else
     base="${DIST_SERVER%/}"
     if is_channel "$VERSION"; then
-      echo "  url=${base}/channel-${VERSION}.json -> v<ver>/visup-<ver>-${TARGET}"
+      echo "  url=${base}/channel-${VERSION}.json (fallback releases/latest/download/SHA256SUMS) -> v<ver>/visup-<ver>-${TARGET}"
     else
       ver="${VERSION#v}"
       echo "  url=${base}/v${ver}/visup-${ver}-${TARGET}"
@@ -240,9 +240,21 @@ else
   else
     base="${DIST_SERVER%/}"
     if is_channel "$VERSION"; then
-      download_file "${base}/channel-${VERSION}.json" "$TMP_DL/channel.json"
-      VER="$(parse_channel_version "$TMP_DL/channel.json")"
-      [ -n "$VER" ] || { echo "install.sh: không đọc được version từ channel-${VERSION}.json" >&2; exit 1; }
+      VER=""
+      if download_file "${base}/channel-${VERSION}.json" "$TMP_DL/channel.json" 2>/dev/null; then
+        VER="$(parse_channel_version "$TMP_DL/channel.json")"
+      fi
+      if [ -z "$VER" ]; then
+        # GitHub Releases không lưu asset ở gốc download/: phân giải kênh qua
+        # releases/latest/download/SHA256SUMS rồi suy version theo TARGET.
+        latest_root="${base%/releases/download}"
+        if ! download_file "${latest_root}/releases/latest/download/SHA256SUMS" "$TMP_DL/SHA256SUMS.latest" 2>/dev/null; then
+          download_file "${base}/latest/download/SHA256SUMS" "$TMP_DL/SHA256SUMS.latest"
+        fi
+        hit="$(grep -o "visup-[0-9][^ ]*${TARGET}" "$TMP_DL/SHA256SUMS.latest" | head -n 1)"
+        VER="$(printf '%s' "$hit" | sed -e 's/^visup-//' -e "s/-${TARGET}.*$//")"
+      fi
+      [ -n "$VER" ] || { echo "install.sh: không đọc được version từ channel-${VERSION}.json hay releases/latest" >&2; exit 1; }
       validate_version "$VER"
     else
       VER="${VERSION#v}"

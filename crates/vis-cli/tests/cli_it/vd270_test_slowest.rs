@@ -231,11 +231,11 @@ fn slowest_list_va_sai_exit_2() {
         assert!(e.contains("--slowest"), "{args:?}: {e}");
     }
 
-    let (ch, _oh, eh) = vis(&["test", "--no-strict-caps", "--help"]);
-    assert_eq!(ch, 2, "--help là lỗi dùng");
+    let (ch, oh, _eh) = vis(&["test", "--no-strict-caps", "--help"]);
+    assert_eq!(ch, 0, "--help là trợ giúp (VD-576): stdout exit 0");
     assert!(
-        eh.contains("--slowest"),
-        "usage test phải nêu --slowest: {eh}"
+        oh.contains("--slowest"),
+        "usage test phải nêu --slowest: {oh}"
     );
     let (cr, _or, er) = vis(&[]);
     assert_eq!(cr, 2);

@@ -114,9 +114,12 @@ fn repeat_1_khong_con_la_co_la_va_tap_cu_khong_doi() {
         "--repeat 1 phải giữ nguyên JSON cũ"
     );
 
-    let (ch, _, eh) = vis(&["test", "--no-strict-caps", "--help"]);
-    assert_eq!(ch, 2, "--help vẫn là lỗi dùng");
-    assert!(eh.contains("--repeat"), "usage phải nêu --repeat: {eh}");
+    let (ch, oh, _eh) = vis(&["test", "--no-strict-caps", "--help"]);
+    assert_eq!(ch, 0, "--help là trợ giúp (VD-576): stdout exit 0");
+    assert!(
+        oh.contains("--repeat"),
+        "usage test phải nêu --repeat: {oh}"
+    );
 
     // Root usage (không có lệnh con) cũng phải nêu cờ mới.
     let (cr, _, er) = vis(&[]);

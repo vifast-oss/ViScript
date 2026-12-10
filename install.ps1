@@ -93,7 +93,7 @@ if ($DryRun) {
   } else {
     $base = $DistServer.TrimEnd('/')
     if ($Version -in @('stable','beta','nightly')) {
-      Write-Output "  url=$base/channel-$Version.json -> v<ver>/visup-<ver>-$target.exe"
+      Write-Output "  url=$base/channel-$Version.json (fallback releases/latest/download/SHA256SUMS) -> v<ver>/visup-<ver>-$target.exe"
     } else {
       $ver = $Version.TrimStart('v')
       Write-Output "  url=$base/v$ver/visup-$ver-$target.exe"
@@ -163,11 +163,23 @@ try {
     } else {
       $base = $DistServer.TrimEnd('/')
       if ($Version -in @('stable','beta','nightly')) {
-        $chOut = Join-Path $tmpDl "channel-$Version.json"
-        Invoke-WebRequest -UseBasicParsing -Uri "$base/channel-$Version.json" -OutFile $chOut
-        $ch = Get-Content $chOut -Raw | ConvertFrom-Json
-        $ver = [string]$ch.version
-        if (-not $ver) { throw "install.ps1: không đọc được version từ channel-$Version.json" }
+        $ver = $null
+        try {
+          $chOut = Join-Path $tmpDl "channel-$Version.json"
+          Invoke-WebRequest -UseBasicParsing -Uri "$base/channel-$Version.json" -OutFile $chOut
+          $ch = Get-Content $chOut -Raw | ConvertFrom-Json
+          $ver = [string]$ch.version
+        } catch { $ver = $null }
+        if (-not $ver) {
+          # GitHub Releases không lưu asset ở gốc download/: phân giải qua latest/SHA256SUMS.
+          $latestRoot = $base -replace '/releases/download$', ''
+          $sumsLatest = Join-Path $tmpDl "SHA256SUMS.latest"
+          try { Invoke-WebRequest -UseBasicParsing -Uri "$latestRoot/releases/latest/download/SHA256SUMS" -OutFile $sumsLatest }
+          catch { Invoke-WebRequest -UseBasicParsing -Uri "$base/latest/download/SHA256SUMS" -OutFile $sumsLatest }
+          $m = Select-String -Path $sumsLatest -Pattern ("visup-([0-9][^ \t]*?)-" + [regex]::Escape($target)) | Select-Object -First 1
+          if ($m) { $ver = $m.Matches[0].Groups[1].Value }
+        }
+        if (-not $ver) { throw "install.ps1: không đọc được version từ channel-$Version.json hay releases/latest" }
         Assert-SafeVersion $ver
       } else {
         $ver = $Version.TrimStart('v')

@@ -34,6 +34,8 @@ mod fmt;
 mod fmt_indent;
 #[path = "cli_it/fmt_moi.rs"]
 mod fmt_moi;
+#[path = "cli_it/help_cli.rs"]
+mod help_cli;
 #[path = "cli_it/json_ra.rs"]
 mod json_ra;
 #[path = "cli_it/json_sort.rs"]

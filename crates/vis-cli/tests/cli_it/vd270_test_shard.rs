@@ -230,9 +230,9 @@ fn shard_shuffle_tat_dinh() {
 /// (6) Help và usage gốc đều nêu `--shard`.
 #[test]
 fn shard_usage() {
-    let (c, o, e) = vis(&["test", "--no-strict-caps", "--help"]);
-    assert_eq!(c, 2, "{o} {e}");
-    assert!(e.contains("--shard"), "usage test phải nêu --shard: {e}");
+    let (c, o, _e) = vis(&["test", "--no-strict-caps", "--help"]);
+    assert_eq!(c, 0, "--help là trợ giúp (VD-576): {o}");
+    assert!(o.contains("--shard"), "usage test phải nêu --shard: {o}");
     let (cr, or, er) = vis(&[]);
     assert_eq!(cr, 2, "{or} {er}");
     assert!(er.contains("--shard"), "usage gốc phải nêu --shard: {er}");

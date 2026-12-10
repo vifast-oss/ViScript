@@ -7,18 +7,38 @@ use std::process::ExitCode;
 
 use super::*;
 
-fn usage() -> ExitCode {
-    eprintln!("dùng: vis test [--vm|--interp] [--strict-caps] [--no-strict-caps] [--timeout <ms>] [--json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp]");
-    eprintln!("  --filter <substr>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị chứa <substr> (phân biệt hoa/thường); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
+fn usage_text() -> String {
+    let mut s = String::new();
+    s.push_str("dùng: vis test [--vm|--interp] [--strict-caps] [--no-strict-caps] [--timeout <ms>] [--json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp]");
+    s.push('\n');
+    s.push_str("  --filter <substr>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị chứa <substr> (phân biệt hoa/thường); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
   --list: chỉ in tên các ca đã chọn (mỗi dòng), không chạy; --list --json in {{\"tests\":[…]}}.");
-    eprintln!("  --timeout <ms>: giới hạn mỗi ca (test fn **và** fixture .out/.err) ≤ ms (≥ 50); quá hạn ⇒ kill + `not ok` với `quá hạn <ms> ms`; mặc định **không** giới hạn");
-    eprintln!("  --fail-fast: dừng sau ca `not ok` đầu tiên; kế hoạch TAP = số ca **đã chạy**");
-    eprintln!("  --repeat <N>: chạy mỗi ca đã chọn N lần (số nguyên ≥ 1, mặc định 1); N > 1 ⇒ mỗi lần lặp là một ca TAP/JSON tên `<tên> [k/N]`; --list bỏ qua --repeat (liệt kê một lần)");
-    eprintln!("  --shuffle [--seed <u64>]: xáo thứ tự ca đã chọn trước khi chạy/liệt kê; cùng seed ⇒ cùng thứ tự, mặc định seed 0; --seed chỉ dùng cùng --shuffle (thiếu/sai ⇒ exit 2)");
-    eprintln!("  --shard <I>/<N>: chỉ chạy phần I/N của ca đã chọn (1 ≤ I ≤ N); chia theo chỉ số sau --filter/--shuffle, trước --list/--repeat; N phần rời nhau, hợp = đủ tập");
-    eprintln!("  --jobs <N>: chạy N đơn vị (ca × lần lặp) song song (số nguyên ≥ 1, mặc định 1); kết quả/TAP/JSON in theo đúng thứ tự cũ; --fail-fast ngừng lập lịch sau lần đỏ đầu (đơn vị đang chạy vẫn xong ⇒ plan = số đã chạy); --list bỏ qua --jobs");
-    eprintln!("  --slowest <N>: sau TAP/JSON (stdout không đổi) in tối đa N đơn vị đã chạy lâu nhất ra stderr, giảm dần, hoà giữ thứ tự gốc: `# slowest: <ms> ms - <tên>` (dưới 1 ms dùng `<us> us`); N nguyên ≥ 1; không đi với --list");
+    s.push('\n');
+    s.push_str("  --timeout <ms>: giới hạn mỗi ca (test fn **và** fixture .out/.err) ≤ ms (≥ 50); quá hạn ⇒ kill + `not ok` với `quá hạn <ms> ms`; mặc định **không** giới hạn");
+    s.push('\n');
+    s.push_str("  --fail-fast: dừng sau ca `not ok` đầu tiên; kế hoạch TAP = số ca **đã chạy**");
+    s.push('\n');
+    s.push_str("  --repeat <N>: chạy mỗi ca đã chọn N lần (số nguyên ≥ 1, mặc định 1); N > 1 ⇒ mỗi lần lặp là một ca TAP/JSON tên `<tên> [k/N]`; --list bỏ qua --repeat (liệt kê một lần)");
+    s.push('\n');
+    s.push_str("  --shuffle [--seed <u64>]: xáo thứ tự ca đã chọn trước khi chạy/liệt kê; cùng seed ⇒ cùng thứ tự, mặc định seed 0; --seed chỉ dùng cùng --shuffle (thiếu/sai ⇒ exit 2)");
+    s.push('\n');
+    s.push_str("  --shard <I>/<N>: chỉ chạy phần I/N của ca đã chọn (1 ≤ I ≤ N); chia theo chỉ số sau --filter/--shuffle, trước --list/--repeat; N phần rời nhau, hợp = đủ tập");
+    s.push('\n');
+    s.push_str("  --jobs <N>: chạy N đơn vị (ca × lần lặp) song song (số nguyên ≥ 1, mặc định 1); kết quả/TAP/JSON in theo đúng thứ tự cũ; --fail-fast ngừng lập lịch sau lần đỏ đầu (đơn vị đang chạy vẫn xong ⇒ plan = số đã chạy); --list bỏ qua --jobs");
+    s.push('\n');
+    s.push_str("  --slowest <N>: sau TAP/JSON (stdout không đổi) in tối đa N đơn vị đã chạy lâu nhất ra stderr, giảm dần, hoà giữ thứ tự gốc: `# slowest: <ms> ms - <tên>` (dưới 1 ms dùng `<us> us`); N nguyên ≥ 1; không đi với --list");
+    s.push('\n');
+    s
+}
+
+fn usage() -> ExitCode {
+    eprint!("{}", usage_text());
     ExitCode::from(2)
+}
+
+pub(crate) fn usage_ok() -> ExitCode {
+    print!("{}", usage_text());
+    ExitCode::SUCCESS
 }
 
 pub fn run(args: &[String]) -> ExitCode {
@@ -280,7 +300,7 @@ pub fn run(args: &[String]) -> ExitCode {
                 timeout_han = Some(ms);
                 i += 1;
             }
-            "-h" | "--help" => return usage(),
+            "-h" | "--help" => return usage_ok(),
             s if s.starts_with('-') => {
                 eprintln!("vis test: không hỗ trợ cờ `{s}`");
                 return usage();

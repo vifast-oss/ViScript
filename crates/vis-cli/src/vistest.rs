@@ -65,6 +65,7 @@ use ten::*;
 use tien_trinh::*;
 
 pub use run::run;
+pub(crate) use run::usage_ok;
 
 /// **ST-101b (tạm)**: escape JSON hiện tại — tách để đo đỏ (sau thay bằng `json_esc`).
 fn esc_json(s: &str) -> String {

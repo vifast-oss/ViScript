@@ -456,13 +456,16 @@ fn seed_sai_exit_2() {
     assert_eq!(om.lines().count(), 6);
 
     // `--help` và root usage nêu cờ mới.
-    let (ch, _, eh) = vis(&["test", "--no-strict-caps", "--help"]);
-    assert_eq!(ch, 2, "--help vẫn là lỗi dùng");
-    assert!(eh.contains("--shuffle"), "usage phải nêu --shuffle: {eh}");
-    assert!(eh.contains("--seed"), "usage phải nêu --seed: {eh}");
+    let (ch, oh, _eh) = vis(&["test", "--no-strict-caps", "--help"]);
+    assert_eq!(ch, 0, "--help là trợ giúp (VD-576): stdout exit 0");
     assert!(
-        eh.contains("seed 0"),
-        "usage phải nêu seed mặc định 0: {eh}"
+        oh.contains("--shuffle"),
+        "usage test phải nêu --shuffle: {oh}"
+    );
+    assert!(oh.contains("--seed"), "usage test phải nêu --seed: {oh}");
+    assert!(
+        oh.contains("seed 0"),
+        "usage test phải nêu seed mặc định 0: {oh}"
     );
 
     let (cr, _, er) = vis(&[]);
