@@ -6,7 +6,7 @@ use std::net::TcpStream;
 use std::time::Duration;
 
 pub const GIOI_HAN_TAI: usize = 64 * 1024 * 1024;
-pub const DEFAULT_DIST: &str = "https://github.com/vifast-oss/ViScript/releases/download";
+pub const DEFAULT_DIST: &str = "https://github.com/vifast-oss/ViScript/releases/latest/download";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HttpResp {

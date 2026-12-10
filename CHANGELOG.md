@@ -3,6 +3,16 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.3.0 — 2026-12-10
+
+Mốc **thư viện chuẩn mở rộng và đa nền tảng**: API thư viện chuẩn tăng `258 → 317` hàm trên 26 module (thêm 6 module), parser thu hồi theo câu lệnh, chính sách lỗi đồng nhất, bản macOS chính thức.
+
+- **Module mới**: `std.toml` (decode/encode subset), `std.args` (parse/help), `std.log`, `std.ini`, `std.semver`; cộng `std.bytes` (10 hàm trên kiểu `bytes` thật).
+- **Hàm mới theo module**: `std.json` thêm helper tra cứu/chuyển kiểu và `pointer`/`merge_patch`; `std.csv` delimiter tùy chỉnh; `std.regex` captures/captures_all; `std.env` get_or/require/parse; `std.proc` run_with (cwd + env); `std.list` frequency/group_by/partition/sort_desc/sort_by_desc/reduce; `std.str` parse_bool/to_fixed; `std.math` gcd/lcm/is_prime.
+- **Ngôn ngữ và runtime**: parser thu hồi theo câu lệnh báo nhiều lỗi cùng lúc thay vì dừng ở lỗi đầu; `json.encode`/`base64.encode` trả `Result`, tràn số nguyên báo `VS0507`; chẩn đoán kênh/spawn đúng mã (`VS0401`/`VS0508`); trap `map.filter` thống nhất interp/VM; thư mục tạm độc quyền; tăng tốc xoá `HashIndex`.
+- **Nền tảng**: thêm asset macOS `aarch64` và `x86_64` (`.tar.gz` + `visup`), sửa lỗi biên dịch macOS ở `st_mode`; `visup` mặc định trỏ GitHub Releases bản mới nhất; installer một dòng tự tải toolchain và đặt mặc định trên Linux/macOS/Windows. Binary macOS chưa ký số Apple chính thức.
+- **Web cùng mốc**: playground chạy trên trình duyệt gồm REPL từng dòng, mini-game điều khiển nhân vật bằng code, tour 19 bài (thêm type/impl, Result, enum, closure, async/await và bài đặt tên tiếng Việt có dấu).
+
 ## v0.2.0 — 2026-12-09
 
 Mốc **thư viện thực dụng**: API thư viện chuẩn tăng `176 → 258` hàm trên 20 module, không thêm dependency ngoài nào (ADR `VD-521` chỉ duyệt `regex-lite 0.1.9`).

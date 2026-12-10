@@ -38,20 +38,24 @@ Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--
 
 Tuỳ chọn: `-Version`, `-DistServer`, `-HomeDir`, `-Key`, `-FromDir`, `-Url`, `-Sha256`, `-DryRun`, `-NoModifyPath`, `-Help`.
 
-### Cài trực tuyến từ GitHub Release `v0.2.0` (curl / irm)
+### Cài trực tuyến từ GitHub Release (curl / irm)
+
+Installer cài `visup` rồi tự tải toolchain mới nhất của kênh stable và đặt làm mặc định,
+nên một dòng là đủ cho cả máy mới lẫn máy đã có bản cũ (chạy lại installer để cập nhật):
 
 ```bash
-curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.sh | sh -s -- --version 0.2.0
-visup update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.2.0
-visup default stable
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
 ```
 
 ```powershell
-irm https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.ps1 -OutFile install.ps1
-.\install.ps1 -Version 0.2.0
-visup.exe update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.2.0
-visup.exe default stable
+irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
+.\install.ps1
 ```
+
+Muốn ghim đúng một bản: thêm `--version <x.y.z>` (sh) hoặc `-Version <x.y.z>` (PowerShell);
+muốn chỉ cài `visup` mà chưa tải toolchain: thêm `--no-toolchain` / `-NoToolchain` rồi tự
+chạy `visup update stable` và `visup default stable` (hai lệnh này không gộp làm một:
+`update` chỉ tải toolchain, `default` mới đặt bản đang dùng).
 
 > Chế độ mạng bắt buộc xác thực SHA-256 trước khi cài (`SHA256SUMS` từ dist hoặc `--sha256`/`-Sha256`). Nếu không có hash tin cậy, trình cài sẽ từ chối.
 
@@ -84,7 +88,7 @@ $VISUP_HOME/
 
 Khi chạy `vis ...` (proxy `visup`), toolchain được chọn theo thứ tự:
 
-1. `+spec` ở đối số đầu tiên (ví dụ `vis +0.2.0 run app.vis`) — chỉ áp dụng một lần.
+1. `+spec` ở đối số đầu tiên (ví dụ `vis +0.3.0 run app.vis`) — chỉ áp dụng một lần.
 2. Biến môi trường `VIS_TOOLCHAIN`.
 3. `override` theo thư mục (`visup override set ...`).
 4. Tệp ghim `vis-toolchain.toml` hoặc `.vis-version` (tìm từ CWD đi lên).
@@ -100,13 +104,13 @@ Nếu không xác định được, `visup` báo lỗi rõ và gợi ý lệnh c
 [toolchain]
 channel = "stable"
 # hoặc
-# channel = "0.2.0"
+# channel = "0.3.0"
 ```
 
 `.vis-version`:
 
 ```text
-0.2.0
+0.3.0
 ```
 
 ## Bảng lệnh CLI
@@ -151,9 +155,9 @@ Extension ViScript ưu tiên `vis` theo thứ tự: `viscript.serverPath` (nếu
 Thành phần hỗ trợ: `wasm-runtime`, `vscode-ext`. Tệp cài đặt được lưu tại `<toolchain>/components/<name>/` cùng `SHA256SUMS` và `component.meta`.
 
 ```bash
-visup component list --toolchain 0.2.0
-visup component add vscode-ext --from-file ./viscript.vsix --sha256 <64-hex> --toolchain 0.2.0
-visup component remove vscode-ext --toolchain 0.2.0
+visup component list --toolchain 0.3.0
+visup component add vscode-ext --from-file ./viscript.vsix --sha256 <64-hex> --toolchain 0.3.0
+visup component remove vscode-ext --toolchain 0.3.0
 ```
 
 ## CI / Air-gapped
@@ -164,9 +168,9 @@ visup component remove vscode-ext --toolchain 0.2.0
 - name: Cài visup
   run: sh install.sh --from-dir ./dist --home $HOME/.visup --no-modify-path
 - name: Cài toolchain
-  run: $HOME/.visup/bin/visup toolchain install 0.2.0 --from-archive ./dist/vis-0.2.0-x86_64-unknown-linux-gnu.tar.gz
+  run: $HOME/.visup/bin/visup toolchain install 0.3.0 --from-archive ./dist/vis-0.3.0-x86_64-unknown-linux-gnu.tar.gz
 - name: Kiểm tra
-  run: $HOME/.visup/bin/visup verify 0.2.0
+  run: $HOME/.visup/bin/visup verify 0.3.0
 ```
 
 ### Mirror nội bộ / air-gapped

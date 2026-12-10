@@ -7,7 +7,7 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay — cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản hiện hành: **[`v0.2.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.2.0)** · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản hiện hành: **[`v0.3.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.3.0)** · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
 ---
 
@@ -15,27 +15,25 @@ Phiên bản hiện hành: **[`v0.2.0`](https://github.com/vifast-oss/ViScript/r
 
 Cách nhanh nhất là cài bộ quản lý phiên bản **`visup`** — tự tải bản phát hành chính thức, xác thực SHA-256 bắt buộc và cài lệnh `vis` (không cần cài Rust hay tự biên dịch).
 
-### Linux (`x86_64`)
+### Linux và macOS
 
 ```sh
-curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.sh | sh -s -- --version 0.2.0
-export PATH="$HOME/.visup/bin:$PATH"
-visup update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.2.0
-visup default stable
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
 ```
 
-*(Mở lại terminal mới hoặc giữ dòng `export PATH="$HOME/.visup/bin:$PATH"` trong `~/.bashrc` / `~/.zshrc`.)*
+Installer tự cài `visup`, tải toolchain mới nhất của kênh stable và đặt làm mặc định.
+Mở lại terminal mới để nhận `PATH` mới (installer đã ghi vào `~/.profile`/`~/.bashrc`/`~/.zshrc`),
+hoặc thêm `export PATH="$HOME/.visup/bin:$PATH"` cho terminal hiện tại. Chạy lại đúng một dòng
+trên bất cứ lúc nào để cập nhật cả `visup` lẫn toolchain.
 
-### Windows (PowerShell `x86_64`)
+### Windows (PowerShell)
 
 ```powershell
-irm https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.ps1 -OutFile install.ps1
-.\install.ps1 -Version 0.2.0
-visup.exe update stable --dist-server https://github.com/vifast-oss/ViScript/releases/download/v0.2.0
-visup.exe default stable
+irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
+.\install.ps1
 ```
 
-*(Mở lại PowerShell sau khi chạy `install.ps1` để nhận `PATH` mới, hoặc thêm `%USERPROFILE%\.visup\bin` vào `PATH`.)*
+*(Mở lại PowerShell sau khi chạy `install.ps1` để nhận `PATH` mới, hoặc thêm `%USERPROFILE%\.visup\bin` vào `PATH`. Chạy lại hai dòng trên để cập nhật.)*
 
 > **Mới dùng ViScript?** Đọc [Bắt đầu nhanh](docs/getting-started.md) — 5 phút từ cài đặt
 > tới chương trình đầu tiên, kèm bảng mã thoát và giới hạn thật cần biết.
@@ -43,19 +41,19 @@ visup.exe default stable
 ### Kiểm tra sau khi cài
 
 ```sh
-vis --version     # vis 0.2.0
-visup --version   # visup 0.2.0
+vis --version     # vis 0.3.0
+visup --version   # visup 0.3.0
 ```
 
 ### Tiện ích VS Code (tuỳ chọn)
 
-Tải tệp `viscript-0.2.0.vsix` từ [GitHub Release `v0.2.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.2.0) rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
+Tải tệp `viscript-0.3.0.vsix` từ [GitHub Release `v0.3.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.3.0) rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
 
 ```sh
-code --install-extension viscript-0.2.0.vsix
+code --install-extension viscript-0.3.0.vsix
 ```
 
-> **Cài ngoại tuyến, tải binary trực tiếp hoặc dùng trên macOS:** xem tệp phát hành tại [GitHub Release `v0.2.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.2.0), hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn).
+> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại [GitHub Release `v0.3.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.3.0), hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
 
 ---
 
@@ -457,11 +455,11 @@ ok 2 - cong_so_am
 
 ## 5. Nền tảng hỗ trợ & Thư viện chuẩn
 
-| Nền tảng | Mức hỗ trợ (`v0.2.0`) |
+| Nền tảng | Mức hỗ trợ (`v0.3.0`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** — có gói `.tar.gz`, `visup`, Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1** — có gói `.zip`, `visup.exe` (kiểm quyền theo đường dẫn `FsGuard`, không Landlock) |
-| **macOS `arm64`** | **Tier 1** — biên dịch từ nguồn (không Landlock) |
+| **macOS `arm64` và `x86_64`** | **Tier 1** — có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
 **Thư viện chuẩn (`API-STD = 317`, 26 module):** `std.fs` (kèm read_json/write_json), `std.path`, `std.str`, `std.list` (frequency/group_by/partition + sort_desc/sort_by_desc + reduce), `std.map` (kèm insert/invert/filter), `std.json`, `std.time` (UTC ISO-8601, `sleep_ms` sync-only, `parse_duration`/`format_duration`), `std.crypto` (SHA-256/SHA-512, HMAC-SHA256/512, `ct_eq`, hex), `std.net`, `std.http` (HTTP/1.1 keep-alive & HTTP/2, TLS, `gzip`, `request`/`post`/`put`/`patch`/`delete`, `HttpResp`), `std.sqlite`, `std.math` (f64/i64 thuần; gcd/lcm/is_prime), `std.base64` (chuẩn + URL-safe), `std.env` (get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse), `std.io` (eprint/eprintln/is_tty/read_stdin), `std.rand` (seeded/int/float/bool/bytes/uuid/choice/shuffle; PRNG tất định, không CSPRNG), `std.url` (encode/decode/parse/parse_query/build_query/join), `std.csv` (parse/encode RFC 4180 + parse_with/encode_with delimiter tuỳ chỉnh), `std.regex` (is_valid/is_match/find/find_all/replace_first/replace_all/split/captures/captures_all qua `regex-lite`), `std.proc` (run/run_with chương trình ngoài, argv-only, map stdout/stderr/code/ok; `run_with` đặt thêm cwd + env), `std.bytes` (len/slice/concat/from_str/to_str/hex/list/starts_with/ends_with/index_of trên kiểu `bytes` thật; `slice` kiểu Python, `to_str` UTF-8 nghiêm ngặt), `std.json` helper (`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch`), `std.toml` (decode/encode subset: bảng, dotted key, mảng bảng, string/number/array/inline table; date/time chưa hỗ trợ), `std.args` (parse/help: spec `long|short:kind=default`, trả cây `Json`; hỗ trợ `--`, `--k=v`, `-sV`, gộp cờ ngắn), `std.log` (debug/info/warn/error/with_fields; lọc `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json`, ghi stderr, không timestamp), `std.ini` (parse/encode INI phẳng `section.key`, comment `;`/`#`, quote + escape), `std.semver` (is_valid/compare SemVer 2.0.0; `compare` bỏ qua build metadata).
@@ -471,10 +469,10 @@ ok 2 - cong_so_am
 ## 6. Học tiếp & Tài liệu
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — bảng tra cứu chi tiết ViScript ↔ Python ↔ Rust ↔ TS/JS.
-- [`vi-du/`](vi-du/) — các ví dụ chạy được: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert).
+- [`vi-du/`](vi-du/) — các ví dụ chạy được: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (tên tiếng Việt có dấu), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl).
 - [`docs/VISUP.md`](docs/VISUP.md) — hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 11 bài micro-benchmark, kèm cách tái lập.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.2.0` (SemVer `0.x`).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.3.0` (SemVer `0.x`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) — cài đặt và cấu hình extension VS Code.
 
@@ -498,7 +496,7 @@ cd ViScript
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` — 24 crate Rust trong workspace chính (`0.2.0`), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `crates/` — 24 crate Rust trong workspace chính (`0.3.0`), kiến trúc 5 tầng DAG, 0 `unsafe`.
 - `vis-host-wasm/` — workspace độc lập cho runner WASI (`wasm32-wasip1`).
 - `bin/` — bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `vi-du/`, `test/`, `editors/vscode/` — đặc tả, ví dụ, bộ kiểm thử và extension VS Code.

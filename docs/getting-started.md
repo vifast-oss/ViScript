@@ -9,33 +9,37 @@ chứng chạy thật (bộ kiểm `test/vi-du-smoke.sh` trong cổng `gate --fa
 Bộ cài **`visup`** tự tải bản phát hành chính thức, kiểm SHA-256 bắt buộc và đặt lệnh `vis`
 vào `PATH` cho bạn (trừ khi truyền `--no-modify-path`). Không cần cài Rust.
 
-### Linux (`x86_64`)
+### Linux và macOS
 
 ```sh
-curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.sh | sh -s -- --version 0.2.0
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
 ```
 
-Mở lại terminal mới (để nhận `PATH` mới), rồi kiểm tra:
+Installer tự cài `visup`, tải toolchain mới nhất của kênh stable và đặt làm mặc định.
+Mở lại terminal mới (để nhận `PATH` mới), hoặc thêm `export PATH="$HOME/.visup/bin:$PATH"`
+cho terminal hiện tại, rồi kiểm tra:
 
 ```sh
-vis --version     # vis 0.2.0
-visup --version   # visup 0.2.0
+vis --version     # vis 0.3.0
+visup --version   # visup 0.3.0
 ```
 
-Cập nhật lên bản mới nhất bất cứ lúc nào: `visup update stable`.
+Cập nhật lên bản mới nhất bất cứ lúc nào: chạy lại một dòng cài đặt ở trên (installer
+tự cập nhật cả `visup` lẫn toolchain), hoặc `visup update stable` kèm `visup default stable`.
 
-### Windows (`x86_64`, PowerShell)
+### Windows (PowerShell)
 
 ```powershell
-irm https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.ps1 -OutFile install.ps1
-.\install.ps1 -Version 0.2.0
+irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
+.\install.ps1
 ```
 
 Mở lại PowerShell để nhận `PATH` mới, rồi kiểm tra như trên (`vis --version`).
 
-> **macOS:** bản phát hành hiện chưa có asset macOS — hãy [biên dịch từ mã nguồn](../README.md)
-> (cần Rust) hoặc xem [hướng dẫn `visup`](VISUP.md). Cài ngoại tuyến bằng `--from-dir` /
-> `-FromDir` khi đã có sẵn thư mục chứa binary của nền tảng tương ứng.
+> **macOS:** bản phát hành có sẵn asset `arm64` và `x86_64` dùng chung một dòng cài đặt ở trên.
+> Binary chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt,
+> gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`. Cài ngoại tuyến bằng
+> `--from-dir` / `-FromDir` khi đã có sẵn thư mục chứa binary của nền tảng tương ứng.
 
 ## 2. Chương trình đầu tiên
 
@@ -57,6 +61,12 @@ Kết quả mong đợi:
 ```text
 Xin chào, ViScript!
 ```
+
+Ba điểm khác với thói quen từ ngôn ngữ khác: không có null ngầm, giá trị vắng mặt khai kiểu
+`int?` rồi xử lý `Some`/`None`; dữ liệu khai bằng `type` và hành vi gắn bằng `impl` thay cho
+lớp và kế thừa; đồng thời dùng `spawn`/`await` với kênh `chan`. Tên biến và hàm đặt bằng
+tiếng Việt có dấu được luôn. Tour trên web có bài riêng cho từng điểm này
+(<https://viscript.vifast.org/guide/tour.html>).
 
 Thử ngay không cần tạo tệp bằng REPL: `vis repl` (gõ `:type <biểu-thức>` để xem kiểu,
 `:quit` để thoát) — hoặc không cần cài đặt gì: đóng gói playground bằng
@@ -96,7 +106,7 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 - **Quyền truy cập mặc định bật siết (strict-caps):** chương trình chỉ đọc/ghi/tải mạng trong
   phạm vi đã khai bằng `cap`. Khi học tập với ví dụ đọc tệp tùy ý, chạy tạm bằng
   `vis run --no-strict-caps <tệp>` (chương trình dùng gói `use pkg.*` sẽ được cảnh báo).
-- **Parser báo lỗi đầu tiên trước:** sửa xong lỗi được báo đầu tiên rồi chạy lại để xem lỗi kế.
+- **Parser thu hồi theo câu lệnh:** nhiều lỗi độc lập được báo cùng lúc, sửa từng lỗi được báo rồi chạy lại.
 - **macOS:** xem ghi chú ở mục 1.
 
 ## 5. Học tiếp

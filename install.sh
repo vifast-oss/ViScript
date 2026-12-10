@@ -17,6 +17,7 @@ dùng: install.sh [tùy chọn]
   --sha256 <64-hex>      SHA-256 bắt buộc khi dùng --url
   --dry-run              In kế hoạch rồi thoát 0, không đụng đĩa
   --no-modify-path       Không sửa PATH trong profile shell
+  --no-toolchain         Không tự tải toolchain sau khi cài visup
   -h, --help             Trợ giúp
 USAGE
 }
@@ -29,6 +30,7 @@ URL_DL=""
 SHA256_EXPECT=""
 DRY_RUN=0
 NO_MODIFY_PATH=0
+NO_TOOLCHAIN=0
 KEYS=""
 
 while [ "$#" -gt 0 ]; do
@@ -58,6 +60,8 @@ while [ "$#" -gt 0 ]; do
       DRY_RUN=1; shift ;;
     --no-modify-path)
       NO_MODIFY_PATH=1; shift ;;
+    --no-toolchain)
+      NO_TOOLCHAIN=1; shift ;;
     -h|--help)
       usage; exit 0 ;;
     *)
@@ -178,6 +182,13 @@ if [ "$DRY_RUN" -eq 1 ]; then
     fi
   fi
   echo "  modify_path=$([ "$NO_MODIFY_PATH" -eq 1 ] && echo no || echo yes)"
+  if [ "$NO_TOOLCHAIN" -eq 1 ] || [ -n "$FROM_DIR" ] || [ -n "$URL_DL" ]; then
+    echo "  toolchain=skip"
+  elif is_channel "$VERSION"; then
+    echo "  toolchain=auto ($VERSION)"
+  else
+    echo "  toolchain=auto (${VERSION#v})"
+  fi
   exit 0
 fi
 
@@ -303,6 +314,60 @@ if [ "$NO_MODIFY_PATH" -eq 0 ]; then
     printf '\n# visup\n%s\n' "$export_line" >> "$prof"
     break
   done
+fi
+
+# Tự tải toolchain và đặt mặc định để `vis` chạy ngay sau cài 1 dòng:
+# máy mới hay máy đã có bản cũ chạy lại installer này là đủ.
+# `visup update` chỉ nhận tên kênh (nó tải channel-<kênh>.json) và không tự đặt
+# mặc định, nên bản ghim phải đi qua kênh stable trên dist của chính bản đó
+# rồi mới `default <version>`; lỗi mạng ở bước này chỉ cảnh báo kèm lệnh chạy
+# tay (visup/shim/PATH đã cài xong ở trên), không làm installer dừng.
+tc_done=0
+if [ "$NO_TOOLCHAIN" -eq 0 ]; then
+  if [ -n "$FROM_DIR" ]; then
+    echo "cảnh báo: bỏ qua tự tải toolchain vì cài ngoại tuyến bằng --from-dir (không gọi mạng); khi có mạng chạy tay:" >&2
+    echo "  VISUP_HOME=\"$HOME_DIR\" \"$DEST\" update stable" >&2
+    echo "  VISUP_HOME=\"$HOME_DIR\" \"$DEST\" default stable" >&2
+  else
+    # Chuyển tiếp khoá ký cho visup update nếu người dùng truyền --key.
+    set -f
+    set --
+    for k in $KEYS; do set -- "$@" --key "$k"; done
+    set +f
+    if is_channel "$VERSION"; then
+      tc_spec="$VERSION"
+      tc_default="$VERSION"
+      tc_bases="${DIST_SERVER%/}/v${VER} ${DIST_SERVER%/}"
+    elif [ -n "$URL_DL" ]; then
+      tc_spec="stable"
+      tc_default="stable"
+      tc_bases="$(dirname "$URL_DL")"
+    else
+      tc_spec="stable"
+      tc_default="$VER"
+      tc_bases="${DIST_SERVER%/}/v${VER}"
+    fi
+    echo "đang tải toolchain kênh $tc_spec ..."
+    for tc_base in $tc_bases; do
+      if VISUP_HOME="$HOME_DIR" "$DEST" update "$tc_spec" --dist-server "$tc_base" "$@"; then
+        tc_done=1
+        break
+      fi
+    done
+    if [ "$tc_done" -eq 0 ] && is_channel "$VERSION" && [ -z "$URL_DL" ]; then
+      # Dự phòng cuối: dist mặc định của visup (GitHub Releases bản mới nhất).
+      if VISUP_HOME="$HOME_DIR" "$DEST" update "$tc_spec" "$@"; then
+        tc_done=1
+      fi
+    fi
+    if [ "$tc_done" -eq 1 ] && VISUP_HOME="$HOME_DIR" "$DEST" default "$tc_default"; then
+      echo "toolchain mặc định: $tc_default"
+    else
+      echo "cảnh báo: tự tải toolchain thất bại (visup đã cài; 'vis' có thể chưa chạy được). Chạy tay:" >&2
+      echo "  VISUP_HOME=\"$HOME_DIR\" \"$DEST\" update $tc_spec --dist-server ${tc_bases%% *}" >&2
+      echo "  VISUP_HOME=\"$HOME_DIR\" \"$DEST\" default $tc_default" >&2
+    fi
+  fi
 fi
 
 echo "visup đã được cài vào $DEST"

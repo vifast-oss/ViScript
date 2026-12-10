@@ -12,6 +12,7 @@ param(
   [string]$Sha256 = "",
   [switch]$DryRun,
   [switch]$NoModifyPath,
+  [switch]$NoToolchain,
   [switch]$Help
 )
 
@@ -30,6 +31,7 @@ dùng: install.ps1 [tùy chọn]
   -Sha256 <64-hex>      SHA-256 bắt buộc khi dùng -Url
   -DryRun               In kế hoạch rồi thoát 0
   -NoModifyPath         Không sửa PATH người dùng
+  -NoToolchain          Không tự tải toolchain sau khi cài visup
   -Help                 Trợ giúp
 "@
 }
@@ -100,6 +102,8 @@ if ($DryRun) {
     }
   }
   Write-Output ("  modify_path=" + ($(if ($NoModifyPath) { "no" } else { "yes" })))
+  $tcDry = if ($NoToolchain -or $FromDir -or $Url) { "skip" } else { "auto ($Version)" }
+  Write-Output "  toolchain=$tcDry"
   exit 0
 }
 
@@ -220,6 +224,54 @@ try {
       $newPath = if ($userPath) { "$binDir;$userPath" } else { $binDir }
       [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
     }
+  }
+
+  # Tự tải toolchain và đặt mặc định để `vis` chạy ngay sau cài 1 dòng:
+  # máy mới hay máy đã có bản cũ chạy lại installer này là đủ.
+  # `visup update` chỉ nhận tên kênh và không tự đặt mặc định, nên bản ghim
+  # phải đi qua kênh stable trên dist của chính bản đó rồi mới `default <ver>`.
+  if (-not $NoToolchain -and -not $FromDir -and -not $Url) {
+    $isChannel = $Version -in @('stable', 'beta', 'nightly')
+    $tcSpec = if ($isChannel) { $Version } else { "stable" }
+    $tcDefault = if ($isChannel) { $Version } else { $ver }
+    $baseTc = $DistServer.TrimEnd('/')
+    $tcBases = if ($isChannel) { @("$baseTc/v$ver", "$baseTc") } else { @("$baseTc/v$ver") }
+    $keyArgs = @()
+    foreach ($k in $Key) { $keyArgs += @("--key", "$k") }
+    $tcDone = $false
+    $oldVisupHome2 = $env:VISUP_HOME
+    try {
+      $env:VISUP_HOME = $HomeDir
+      Write-Output "đang tải toolchain kênh $tcSpec ..."
+      foreach ($tcBase in $tcBases) {
+        & $dest update $tcSpec --dist-server $tcBase @keyArgs
+        if ($LASTEXITCODE -eq 0) { $tcDone = $true; break }
+      }
+      if (-not $tcDone -and $isChannel) {
+        & $dest update $tcSpec @keyArgs
+        if ($LASTEXITCODE -eq 0) { $tcDone = $true }
+      }
+      if ($tcDone) {
+        & $dest default $tcDefault
+        if ($LASTEXITCODE -eq 0) {
+          Write-Output "toolchain mặc định: $tcDefault"
+        } else { $tcDone = $false }
+      }
+    } catch {
+      $tcDone = $false
+    } finally {
+      $env:VISUP_HOME = $oldVisupHome2
+    }
+    if (-not $tcDone) {
+      [Console]::Error.WriteLine("cảnh báo: tự tải toolchain thất bại (visup đã cài; 'vis' có thể chưa chạy được). Chạy tay:")
+      [Console]::Error.WriteLine("  & `"$dest`" update $tcSpec --dist-server $($tcBases[0])")
+      [Console]::Error.WriteLine("  & `"$dest`" default $tcDefault")
+    }
+  } elseif (-not $NoToolchain -and ($FromDir -or $Url)) {
+    [Console]::Error.WriteLine("cảnh báo: bỏ qua tự tải toolchain ở chế độ ngoại tuyến/URL trực tiếp; khi có mạng chạy tay: & `"$dest`" update stable; & `"$dest`" default stable")
+  }
+  if (-not $NoModifyPath -and $env:Path -notlike "*$binDir*") {
+    $env:Path = "$binDir;$env:Path"
   }
 
   Write-Output "visup đã được cài vào $dest"

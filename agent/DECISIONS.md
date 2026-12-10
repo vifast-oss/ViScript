@@ -8657,7 +8657,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      350 ms/khung có ◀/▶/Tạm dừng/tiến trình, `prefers-reduced-motion` nhảy
      khung cuối; D-pad cảm ứng 64px và phím mũi tên/WASD chèn token vào
      `cac_buoc` trong mã (ngoài ô soạn mới bắt phím), xem trước mô phỏng JS gắn
-     nhãn và tự tắt khi mã ngoài `cac_buoc` đổi; 3 nhiệm vụ (thu xu đầu tiên,
+     nhãn và tự tắt khi mã ngoài `cac_buoc` đổi, chèn bước bằng D-pad thì xem
+     trước phát lại từng bước thay vì nhảy thẳng tới khung cuối; mã mẫu đặt
+     `cac_buoc` ở trên cùng, thân nhân vật là `type NhanVat` với `impl buoc`
+     trả bản sao mới (phần máy chơi còn lại chú thích rõ ít cần sửa); 3 nhiệm vụ (thu xu đầu tiên,
      về đích 20 bước mẫu, đâm tường phải đứng yên); client Worker riêng đọc
      thẳng `stdout` của `run-done`, không sửa `worker.js`/`playground.js`/`app.js`.
   2. Tách sân chơi: khối sân chơi đầy đủ chuyển nguyên văn sang
@@ -8670,8 +8673,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      nút “▶ Chạy” lớn trong hàng chạy của widget (nút ▶ trong thanh công cụ
      khung editor là nút chạy duy nhất; trang sân chơi chính giữ nút `#run`
      lớn làm CTA chính). Nút sao chép: mọi khối mã tĩnh (`pre.code`, khối lệnh
-     cài một dòng đặt dưới khối) có nút “Sao chép” chép đúng mã; widget và
-     mini-game có nút “Sao chép mã” ở đầu hàng trạng thái.
+     cài một dòng đặt dưới khối) có nút “Sao chép” chép đúng mã; các ô soạn
+     playground (sân chơi chính, widget, mini-game) có icon sao chép ngay bên
+     trái nút ▶ trong thanh công cụ của khung mã. Khối tĩnh tự chạy được ở
+     guide chuyển thành widget (hàm ở bắt-đầu-nhanh, các mục lỗi tự chạy được
+     ở lỗi-thường-gặp), logo header là liên kết về trang chủ ở mọi trang.
   4. Gạch dài chỉ ở tiêu đề: toàn bộ chữ thân trên web (HTML + chuỗi trạng thái
      JS) bỏ `—`, thay bằng dấu phẩy/hai chấm tuỳ ngữ cảnh; giữ nguyên ở
      `<title>`/tiêu đề mục và trong mã nguồn mẫu.

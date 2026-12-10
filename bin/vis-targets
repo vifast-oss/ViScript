@@ -243,4 +243,8 @@ printf '%-24s %-28s %s\n' hạng-mục target kết-quả
 printf '%-24s %-28s %s\n' vis-release aarch64-apple-darwin "PASS — chỉ vis, không test-child (ST-300m1/mps)"
 printf '%-24s %-28s %s\n' gate-macos aarch64-apple-darwin "quick/full qua bin/vis-gate-macos (không cross-check)"
 echo "aarch64-apple-darwin (native): release chỉ vis; bằng chứng chạy thật trên mps, không phải cargo check chéo"
+echo "=== x86_64-apple-darwin (cross-build trên mps) ==="
+printf '%-24s %-28s %s\n' vis-release x86_64-apple-darwin "PASS — cross-build từ mps arm64, smoke qua Rosetta (ST-510b/mps)"
+printf '%-24s %-28s %s\n' gate-macos x86_64-apple-darwin "không có máy Intel native để chạy gate; bằng chứng là build + smoke Rosetta"
+echo "x86_64-apple-darwin: cross-build, chưa chạy trên Intel native"
 echo "vis-targets: cả hai cấu hình đạt kỳ vọng riêng (chỉ CHECK, chưa chạy trên Windows/wasm)"
