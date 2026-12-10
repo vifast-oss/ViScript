@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-581`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **584** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **585** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -598,3 +598,4 @@
 | VD-593 | Web ví dụ nâng cao 19 bài (`plan/web-mini-game`): thêm type/with, Result, enum, closure, async, trait và bài đặt tên tiếng Việt có dấu | đã chốt | 8706 |
 | VD-594 | Phát hành v0.3.0 (`main` sau đợt web): bump minor, thêm asset macOS | đã chốt | 8749 |
 | VD-595 | Nhập bàn phím: io.read_line + dữ liệu đầu vào trên web (`plan/web-stdin-input`) | đã chốt | 8808 |
+| VD-596 | Phát hành v0.4.0 (`main` sau VD-595): bump minor cho nhập bàn phím | đã chốt | 8839 |

@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # SPEC — Đặc tả ngôn ngữ ViScript
 
-**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.3.0`** (hiện hành, 2026-12-10; `v0.2.0` trước đó 2026-12-09; `v0.1.0` là bản phát hành công khai đầu tiên, 2026-12-08; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
+**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.4.0`** (hiện hành, 2026-12-10; `v0.3.0` trước đó cùng ngày; `v0.2.0` trước đó nữa 2026-12-09; `v0.1.0` là bản phát hành công khai đầu tiên, 2026-12-08; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
 
 **Thứ tự nguồn sự thật** (khi tệp này lệch): (1) mã + test trong repo; (2) [`SPEC-lex.md`](SPEC-lex.md)
 cho từ vựng; (3) tệp này; (4) [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) (đích thiết kế).
 Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện thực" nghĩa là hành vi của
-`crates/` tại mốc `v0.3.0`, không phải ý định thiết kế.
+`crates/` tại mốc `v0.4.0`, không phải ý định thiết kế.
 
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `v0.3.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 318`, `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `v0.4.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 318`, `API-CODES = 57`, `visup`.
 
 ---
 
@@ -990,7 +990,7 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 - `vis cache --path` in thư mục cache (`$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`).
 - `vis cache --clear` xoá tệp cache; in số tệp đã xoá ra stderr.
 - Cache khoá theo **hash closure**: nội dung tệp chính + phụ thuộc + phiên bản compiler
-  (`PHIEN_BAN` = `0.3.0+v030-2026-12-10`) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
+  (`PHIEN_BAN` = `0.4.0+v040-2026-12-10`) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
   `load_verified` **và** đối chiếu `source_hash` của VBC1 với nguồn hiện hành để chặn tráo artifact
   `.vbc` — bytecode hỏng/lệch tự biên dịch lại, không bao giờ chạy chưa xác minh.
 
@@ -1132,7 +1132,7 @@ Bản này **không** thay thế:
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
 - `agent/API-STD.txt` — chữ ký thư viện chuẩn đóng băng (`318` hàm trên 26 module); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
-- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.3.0`, SemVer `0.x`).
+- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.4.0`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
 
 ---
@@ -1163,9 +1163,9 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08):
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Mọi thay đổi ngữ nghĩa hoặc mở rộng
 từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md`).
 
-### 12.1 Phạm vi phát hành `v0.3.0` & định hướng `0.x`
+### 12.1 Phạm vi phát hành `v0.4.0` & định hướng `0.x`
 
-**`ViScript v0.3.0`** là bản phát hành hiện hành (SemVer `0.x`, xem hợp đồng chi tiết tại
+**`ViScript v0.4.0`** là bản phát hành hiện hành (SemVer `0.x`, xem hợp đồng chi tiết tại
 [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
 
 - **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương
@@ -1317,4 +1317,4 @@ fn main():
 
 ---
 
-*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.3.0`.*
+*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.4.0`.*

@@ -7,7 +7,7 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay — cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản hiện hành: **[`v0.3.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.3.0)** · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản hiện hành: **[`v0.4.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.4.0)** · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
 Chạy thử ngay trên web (sân chơi, REPL, mini-game và tour 20 bài): <https://viscript.vifast.org/> · Tải bản phát hành mới nhất tại [GitHub Releases](https://github.com/vifast-oss/ViScript/releases/latest).
 
@@ -43,19 +43,19 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 ### Kiểm tra sau khi cài
 
 ```sh
-vis --version     # vis 0.3.0
-visup --version   # visup 0.3.0
+vis --version     # vis 0.4.0
+visup --version   # visup 0.4.0
 ```
 
 ### Tiện ích VS Code (tuỳ chọn)
 
-Tải tệp `viscript-0.3.0.vsix` từ [GitHub Release `v0.3.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.3.0) rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
+Tải tệp `viscript-0.4.0.vsix` từ [GitHub Release `v0.4.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.4.0) rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
 
 ```sh
-code --install-extension viscript-0.3.0.vsix
+code --install-extension viscript-0.4.0.vsix
 ```
 
-> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại [GitHub Release `v0.3.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.3.0), hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
+> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại [GitHub Release `v0.4.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.4.0), hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
 
 ---
 
@@ -457,7 +457,7 @@ ok 2 - cong_so_am
 
 ## 5. Nền tảng hỗ trợ & Thư viện chuẩn
 
-| Nền tảng | Mức hỗ trợ (`v0.3.0`) |
+| Nền tảng | Mức hỗ trợ (`v0.4.0`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** — có gói `.tar.gz`, `visup`, Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1** — có gói `.zip`, `visup.exe` (kiểm quyền theo đường dẫn `FsGuard`, không Landlock) |
@@ -474,7 +474,7 @@ ok 2 - cong_so_am
 - [`vi-du/`](vi-du/) — các ví dụ chạy được: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (tên tiếng Việt có dấu), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl).
 - [`docs/VISUP.md`](docs/VISUP.md) — hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 11 bài micro-benchmark, kèm cách tái lập.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.3.0` (SemVer `0.x`).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.4.0` (SemVer `0.x`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) — cài đặt và cấu hình extension VS Code.
 
@@ -498,7 +498,7 @@ cd ViScript
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` — 24 crate Rust trong workspace chính (`0.3.0`), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `crates/` — 24 crate Rust trong workspace chính (`0.4.0`), kiến trúc 5 tầng DAG, 0 `unsafe`.
 - `vis-host-wasm/` — workspace độc lập cho runner WASI (`wasm32-wasip1`).
 - `bin/` — bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `vi-du/`, `test/`, `editors/vscode/` — đặc tả, ví dụ, bộ kiểm thử và extension VS Code.

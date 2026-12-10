@@ -3,6 +3,13 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.4.0 — 2026-12-10
+
+Mốc **nhập từ bàn phím**: API thư viện chuẩn tăng `317 → 318` hàm trên 26 module (thêm `io.read_line`), khoá cache đổi theo nhãn phiên bản mới.
+
+- **`std.io` nhập một dòng**: thêm `io.read_line()` đọc một dòng từ stdin (bỏ xuống dòng cuối, hết dữ liệu trả chuỗi rỗng), dùng được ở bản native lẫn trên web qua ô dữ liệu đầu vào của sân chơi; `API-STD = 318` giữ nguyên 26 module.
+- **Web cùng mốc**: sân chơi có ô nhập stdin, tour 20 bài với bài nhập bàn phím ở vị trí thứ tư, mini-game và REPL giữ nguyên hành vi khi không có dữ liệu nhập.
+
 ## v0.3.0 — 2026-12-10
 
 Mốc **thư viện chuẩn mở rộng và đa nền tảng**: API thư viện chuẩn tăng `258 → 317` hàm trên 26 module (thêm 6 module), parser thu hồi theo câu lệnh, chính sách lỗi đồng nhất, bản macOS chính thức.

@@ -8835,3 +8835,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   ra đúng hai dòng chào, để trống ra mặc định; `gate --fast` hai máy (kỳ vọng).
 - **Bất biến**: không đổi chỉ số `StdId` cũ; không đổi `VBC1 VERSION`, `API-CODES`;
   widget/REPL/mini-game giữ nguyên hợp đồng cũ khi thiếu trường nhập.
+
+### VD-596 — Phát hành v0.4.0 (`main` sau VD-595): bump minor cho nhập bàn phím *(A0, 2026-12-10)*
+
+- **Bối cảnh**: chủ dự án duyệt triển khai nhập bàn phím (VD-595) rồi nâng bản
+  phát hành tiếp theo. Tính năng mới tương thích ngược (thêm hàm `io.read_line`,
+  ô nhập trên web) nên đi theo mức minor: `0.3.0 → 0.4.0`.
+- **Sửa**: bump đồng bộ workspace/VSIX/lockfile, đổi hậu tố khoá cache
+  `v040-2026-12-10` kèm ghim khoá mới, đồng bộ mọi chữ version hiện hành trong
+  README/docs/SPEC/COMPATIBILITY/VISUP/getting-started/web/VSCode và CHANGELOG
+  mục `v0.4.0`; tag annotated `v0.4.0` tại commit bump, build asset ba nền tảng
+  từ tag, GitHub Release, E2E cài đặt ba máy, deploy web từ tag.
+- **Bất biến**: giữ nguyên mọi tag/release cũ; `API-CODES = 57`; `VBC1 VERSION = 2`;
+  chỉ số `StdId` cũ không đổi (hàm mới nối cuối bảng registry).
