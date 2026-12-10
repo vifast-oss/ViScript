@@ -1,0 +1,6 @@
+# Thư mục staging/backup của quá trình deploy không đưa vào build context.
+# (Dockerfile chỉ COPY dist/ và nginx.conf một cách tường minh.)
+dist.new-*/
+dist.bak-*/
+dist.bad-*/
+.git/

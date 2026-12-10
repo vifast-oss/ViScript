@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-587` · **HOÀN TẤT BIN-HARDENING ĐỢT 2 `ST-503a..b` · pipefail + kiểm-mã process-sub · API-STD 317/26 module · `949` QUEUE · đợt 3 B -e + web W1 đang triển khai (MASTER-PLAN))**
+# Trạng thái hiện hành ViScript (`VD-588` · **HOÀN TẤT WEB W1 LÁT REPO `ST-504a..b` · chép pack playground + rebuild wasm · API-STD 317/26 module · `951` QUEUE · deploy jp + đợt 3 B -e (MASTER-PLAN))**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,21 +28,21 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-587` | **ỔN ĐỊNH** | Bin-hardening đợt 2 ghép `--ff-only` từ `plan/bin-hardening`; `ST-503a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/bin-hardening`** | đã ghép đợt 2 & **xoá** (local + `origin`) | **DONE đợt 2** | Đợt 3 mở lại cùng tên nhánh sau R123. |
+| **`main`** | commit chốt `[ST-00]` `VD-588` | **ỔN ĐỊNH** | Web W1 ghép `--ff-only` từ `plan/web-w1-playground`; `ST-504a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/web-w1-playground`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Deploy `jp` là thao tác máy chủ tách riêng sau R124. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-10` (ghim `b2e6a309...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Bin-hardening đợt 2 đã hoàn tất (`VD-587` — pipefail + kiểm-mã process-sub)
+## 2. Web W1 lát repo đã hoàn tất (`VD-588` — chép pack + rebuild wasm)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-587`) · [`reports/R123-viscript.md`](reports/R123-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-588`) · [`reports/R124-viscript.md`](reports/R124-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-503a`** | **DONE** | `pipefail` từng script sau A1 của nó; tệp-tạm+kiểm-mã ở vis-dev (R6/R7/R8/R9/gom/wc/awk/fmt) + comm vis-targets; vis-dev lật cờ cuối. |
-| **`ST-503b`** | **DONE** | `VD-587` + 949 QUEUE; index 576. |
+| **`ST-504a`** | **DONE** | 22 tệp pack vào `web/` + 2 sidecar R3; `bin/vis-web-build` vá (unset CARGO_TARGET_DIR, chống symlink, sums nguyên tử); ca `json_encode_result` trong wasm-suite; link README/getting-started. |
+| **`ST-504b`** | **DONE** | `VD-588` + 951 QUEUE; index 577. |
 
 - **API-STD**: giữ **317 hàm**, 26 module; `API-CODES` giữ 57.
 - **Test**: `ps`+`psvn` **4369/4369** (gồm smoke 78/78); conformance 577/577.
