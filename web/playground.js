@@ -119,6 +119,10 @@ function el(tag, cls, text) {
   return e;
 }
 
+const COPY_ICON_SVG =
+  '<svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+  '<svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
 async function mountEmbed(box) {
   const lessonId = box.dataset.lesson || "";
   const tpl = box.querySelector("template.pg-source");
@@ -141,9 +145,22 @@ async function mountEmbed(box) {
   playBtn.type = "button";
   playBtn.title = "Chạy (Ctrl+Enter)";
   playBtn.setAttribute("aria-label", "Chạy mã nguồn");
+  const copyBtn = el("button", "btn-copy-icon");
+  copyBtn.type = "button";
+  copyBtn.title = "Sao chép mã";
+  copyBtn.setAttribute("aria-label", "Sao chép mã");
+  copyBtn.innerHTML = COPY_ICON_SVG;
+  copyBtn.addEventListener("click", async () => {
+    const ok = await copyToClipboard(ta.value);
+    copyBtn.classList.toggle("copied", ok);
+    copyBtn.title = ok ? "Đã chép mã" : "Lỗi chép mã";
+    setTimeout(() => { copyBtn.classList.remove("copied"); copyBtn.title = "Sao chép mã"; }, 1200);
+  });
+  const tools = el("span", "editor-tools");
+  tools.append(copyBtn, playBtn);
   const toolbar = el("div", "editor-toolbar");
   const tbLabel = el("span", "editor-toolbar-label", "ViScript · .vis");
-  toolbar.append(tbLabel, playBtn);
+  toolbar.append(tbLabel, tools);
   const gutter = el("div", "gutter", "1");
   gutter.setAttribute("aria-hidden", "true");
   const body = el("div", "editor-body");
@@ -152,17 +169,10 @@ async function mountEmbed(box) {
   shell.append(toolbar, body);
 
   const row = el("div", "runrow");
-  const copyBtn = el("button", "btn-ghost", "Sao chép mã");
-  copyBtn.type = "button";
-  copyBtn.addEventListener("click", async () => {
-    const ok = await copyToClipboard(ta.value);
-    copyBtn.textContent = ok ? "Đã chép mã" : "Lỗi chép";
-    setTimeout(() => { copyBtn.textContent = "Sao chép mã"; }, 1200);
-  });
   const status = el("span", "status-pill", "sẵn sàng");
   status.setAttribute("role", "status");
   status.dataset.state = "ready";
-  row.append(copyBtn, status);
+  row.append(status);
 
   const out = el("pre", "out");
   out.hidden = true;

@@ -15,7 +15,7 @@
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
-<span class="brand"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
+<a class="brand" href="../index.html" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></a>
 <a href="../playground.html">Chạy code</a>
 <a href="./tour.html">Học theo tour</a>
 <a href="./bat-dau-nhanh.html">Bắt đầu nhanh</a>
@@ -31,8 +31,6 @@
 <p>Lưu ý dễ lầm: <code>fn main() -&gt; int</code> trả về <code>3</code> vẫn thoát <strong>0</strong>, giá trị <code>int</code> trả về không phải mã thoát. Chỉ <code>Result::Err</code> từ <code>main</code> mới cho mã <strong>1</strong>.</p>
 <h2>Các lỗi sửa nhanh</h2>
 <h3>1. Gán lại biến <code>let</code> — <code>VS0413</code></h3>
-<pre class="code"><code>let x = 1
-x = 2        # VS0413: let bất biến</code></pre>
 <p><code>let</code> không đổi được giá trị. Muốn thay đổi thì khai <code>var</code>:</p>
 <pre class="code"><code>var x = 1
 x = 2</code></pre>
@@ -41,36 +39,46 @@ x = 2        # VS0413: let bất biến
 </template></div>
 
 <h3>2. Khai trùng tên <code>var</code> — <code>VS0302</code></h3>
-<pre class="code"><code>var x = 1
-var x = 2    # VS0302: khai báo trùng trong cùng phạm vi</code></pre>
+<div class="pg-embed" data-title="Thử lỗi VS0302 tại chỗ"><template class="pg-source">var x = 1
+var x = 2    # VS0302: khai báo trùng trong cùng phạm vi
+</template></div>
 <p>Khác với <code>let</code> (được che tên trong cùng phạm vi), <code>var</code> không khai lại được. Gán lại giá trị thay vì khai lại, hoặc đổi tên biến.</p>
 <h3>3. <code>const</code> thiếu kiểu — <code>VS0204</code></h3>
-<pre class="code"><code>const N = 10            # VS0204: const bắt buộc ghi kiểu
-const N: int = 10       # đúng</code></pre>
+<div class="pg-embed" data-title="Thử lỗi VS0204 tại chỗ"><template class="pg-source">const N = 10            # VS0204: const bắt buộc ghi kiểu
+const N: int = 10       # đúng
+</template></div>
 <h3>4. Cộng chuỗi với số — lỗi kiểu <code>VS0412</code>/<code>VS0414</code></h3>
-<pre class="code"><code>print(&quot;a&quot; + 1)          # lỗi kiểu: str và int không cộng được</code></pre>
+<div class="pg-embed" data-title="Thử lỗi cộng chuỗi với số"><template class="pg-source">print("a" + 1)          # lỗi kiểu: str và int không cộng được
+</template></div>
 <p>Chỉ <code>str + str</code> mới nối chuỗi. Muốn in cả chữ lẫn số, dùng nội suy hoặc nhiều đối số:</p>
-<pre class="code"><code>print(&quot;a {1}&quot;)          # nội suy
-print(&quot;a&quot;, 1)           # hai đối số, cách nhau 1 dấu cách</code></pre>
+<div class="pg-embed" data-title="Thử cách in đúng"><template class="pg-source">print("a {1}")          # nội suy
+print("a", 1)           # hai đối số, cách nhau 1 dấu cách
+</template></div>
 <p>Cùng họ lỗi này: cộng khác đơn vị đo khác loại (ví dụ <code>1kb + 1h</code>) cũng là lỗi kiểu, chỉ cộng được các đơn vị cùng loại như <code>1kb + 1kib</code> hay <code>2h + 30m</code>.</p>
 <h3>5. <code>match</code> thiếu nhánh — <code>VS0402</code></h3>
-<pre class="code"><code>enum Shape:
+<div class="pg-embed" data-title="Thử lỗi thiếu nhánh match"><template class="pg-source">enum Shape:
     Circle(float), Empty
 
+let s = Circle(2.0)
 match s:
-    Circle(r): &quot;tròn {r}&quot;    # VS0402: thiếu nhánh Empty</code></pre>
+    Circle(r): "tròn {r}"    # VS0402: thiếu nhánh Empty
+</template></div>
 <p><code>match</code> phải xét hết mọi trường hợp. Nhánh có điều kiện kèm theo (<code>Circle(r) if r &gt; 100</code>) <strong>không</strong> được tính là đã xét, vẫn phải có nhánh phủ phần còn lại, thêm <code>_</code> nếu cần:</p>
 <pre class="code"><code>_ : &quot;khác&quot;</code></pre>
 <h3>6. Viết thường <code>some</code>/<code>none</code>, hoặc dùng <code>alias</code>/<code>newtype</code> — <code>VS0203</code></h3>
-<pre class="code"><code>let x = some(5)     # sai: Some/None/Ok/Err viết hoa
-let x = Some(5)     # đúng, cả khi dựng giá trị lẫn khi match</code></pre>
+<div class="pg-embed" data-title="Thử lỗi some viết thường"><template class="pg-source">let x = some(5)     # sai: Some/None/Ok/Err viết hoa
+let x = Some(5)     # đúng, cả khi dựng giá trị lẫn khi match
+</template></div>
 <p><code>alias</code> và <code>newtype</code> là từ khoá đã bỏ: dùng <code>type Id = int</code> thay <code>alias</code>, và <code>type Email(str)</code> thay <code>newtype</code>. Từ khoá cũ khác bị bỏ thì dùng <code>None</code>.</p>
 <h3>7. Chỉ số ngoài phạm vi — <code>VS0503</code>, thoát 101</h3>
-<pre class="code"><code>let ds = [1, 2, 3]
-print(ds[9])        # trap VS0503 vì 9 ngoài phạm vi</code></pre>
+<div class="pg-embed" data-title="Thử lỗi chỉ số ngoài phạm vi"><template class="pg-source">let ds = [1, 2, 3]
+print(ds[9])        # trap VS0503 vì 9 ngoài phạm vi
+</template></div>
 <p>Lấy chỉ số an toàn (trả <code>T?</code>, không trap) rồi đặt giá trị mặc định:</p>
-<pre class="code"><code>print(ds[9]? ?? -1)     # -1
-print(ds.get(9))        # None</code></pre>
+<div class="pg-embed" data-title="Thử lấy chỉ số an toàn"><template class="pg-source">let ds = [1, 2, 3]
+print(ds[9]? ?? -1)     # -1
+print(ds.get(9))        # None
+</template></div>
 <h3>8. Chia cho 0 và <code>assert</code> sai — thoát 101</h3>
 <p>Chia nguyên/lấy dư cho 0 là trap <code>VS0502</code>; <code>assert false</code> và <code>panic(&quot;…&quot;)</code> là trap <code>VS0501</code>. Cả hai đều thoát <strong>101</strong>, chương trình dừng ngay tại dòng đó, stdout đã in trước đó vẫn còn ở khung stdout. Kiểm tra điều kiện trước khi chia thay vì để trap.</p>
 <h3>9. Cú pháp &quot;quen tay&quot; nhưng ViScript khác</h3>

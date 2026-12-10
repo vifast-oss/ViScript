@@ -15,7 +15,7 @@
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
-<span class="brand"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
+<a class="brand" href="../index.html" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></a>
 <a href="../playground.html">Chạy code</a>
 <a href="./tour.html">Học theo tour</a>
 <a href="./bat-dau-nhanh.html" aria-current="page">Bắt đầu nhanh</a>
@@ -41,10 +41,11 @@ print("Xin chào, {ten}!")
 <blockquote><p>Trang này không có REPL (ô gõ từng dòng ở máy thật): bản web chỉ có ô soạn thảo cả chương trình và nút <strong>Chạy</strong>. <em>(Mới so với tài liệu gốc; xem ghi chú nguồn ở cuối trang.)</em></p></blockquote>
 <h2>2. Thêm một hàm nhỏ</h2>
 <p>Biểu thức cuối cùng trong thân hàm là giá trị trả về, không cần <code>return</code>:</p>
-<pre class="code"><code>fn binh_phuong(x: int) -&gt; int:
+<div class="pg-embed" data-title="Hàm đầu tiên của bạn"><template class="pg-source">fn binh_phuong(x: int) -> int:
     x * x
 
-print(binh_phuong(7))</code></pre>
+print(binh_phuong(7))
+</template></div>
 <p>Kết quả:</p>
 <pre class="code"><code>49</code></pre>
 <p>Muốn đi tiếp theo thứ tự có sẵn, hãy mở <strong>Học theo tour</strong>: 19 bài chạy được ngay, từ <code>print</code> đầu tiên tới trait và impl ở bài cuối.</p>

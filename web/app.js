@@ -159,7 +159,7 @@ els.source.addEventListener("keydown", (ev) => {
 
 // ---- Tô cú pháp + số dòng (overlay sau textarea trong suốt) ----
 // Scanner dùng chung ở highlight.js (cả widget nhúng cũng dùng).
-import { highlightHtml, mountTextareaHighlight } from "./highlight.js";
+import { highlightHtml, mountTextareaHighlight, copyToClipboard } from "./highlight.js";
 function renderHighlight(src) {
   els.highlight.innerHTML = highlightHtml(src) + "\n";
 }
@@ -186,7 +186,13 @@ async function copyText(text, btn, label) {
     setTimeout(() => { btn.textContent = old; }, 1200);
   } catch { /* clipboard không sẵn sàng (file://) — bỏ qua */ }
 }
-$("copyCode").addEventListener("click", (ev) => copyText(els.source.value, ev.currentTarget, "Đã chép mã"));
+const copyCodeBtn = $("copyCode");
+copyCodeBtn.addEventListener("click", async () => {
+  const ok = await copyToClipboard(els.source.value);
+  copyCodeBtn.classList.toggle("copied", ok);
+  copyCodeBtn.title = ok ? "Đã chép mã" : "Lỗi chép mã";
+  setTimeout(() => { copyCodeBtn.classList.remove("copied"); copyCodeBtn.title = "Sao chép mã"; }, 1200);
+});
 $("copyOut").addEventListener("click", (ev) => copyText(els.stdout.textContent, ev.currentTarget, "Đã chép"));
 $("downloadCode").addEventListener("click", () => {
   const id = els.lesson.value || "main";

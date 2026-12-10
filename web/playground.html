@@ -14,7 +14,7 @@
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
-  <span class="brand"><img class="brand-icon" src="./brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
+  <a class="brand" href="./index.html" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="./brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></a>
   <a href="./playground.html" aria-current="page">Chạy code</a>
   <a href="./guide/tour.html">Học theo tour</a>
   <a href="./guide/bat-dau-nhanh.html">Bắt đầu nhanh</a>
@@ -56,7 +56,10 @@
         <div class="editor-shell">
           <div class="editor-toolbar">
             <span class="editor-toolbar-label">ViScript · .vis</span>
-            <button id="runOverlay" class="btn-play-overlay" type="button" title="Chạy (Ctrl+Enter)" aria-label="Chạy mã nguồn">▶</button>
+            <span class="editor-tools">
+              <button id="copyCode" class="btn-copy-icon" type="button" title="Sao chép mã" aria-label="Sao chép mã"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+              <button id="runOverlay" class="btn-play-overlay" type="button" title="Chạy (Ctrl+Enter)" aria-label="Chạy mã nguồn">▶</button>
+            </span>
           </div>
           <div class="editor-body">
             <div class="gutter" id="gutter" aria-hidden="true">1</div>
@@ -70,7 +73,6 @@
 
         <div class="runrow">
           <button id="run" class="btn-run" type="button">▶ Chạy</button>
-          <button id="copyCode" class="btn-ghost" type="button">Sao chép mã</button>
           <button id="downloadCode" class="btn-ghost" type="button">Tải .vis</button>
           <span id="status" class="status-pill" role="status">đang khởi tạo worker…</span>
           <span class="kbd-hint">Chạy nhanh: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>

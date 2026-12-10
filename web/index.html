@@ -14,7 +14,7 @@
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
-  <span class="brand"><img class="brand-icon" src="./brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
+  <a class="brand" href="./index.html" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="./brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></a>
   <a href="./playground.html">Chạy code</a>
   <a href="./guide/tour.html">Học theo tour</a>
   <a href="./guide/bat-dau-nhanh.html">Bắt đầu nhanh</a>
@@ -162,21 +162,23 @@
 
   <section class="install-vi" aria-labelledby="installTitle">
     <h2 id="installTitle" class="section-title">Cài đặt trong một phút</h2>
-    <p>Phiên bản hiện hành <code>v0.2.0</code>: tải từ
-       <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.2.0">GitHub Releases</a>
-       (kèm <code>SHA256SUMS</code> để đối chiếu).</p>
+    <p>Phiên bản hiện hành <code>v0.3.0</code>: tải từ
+       <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.3.0">GitHub Releases</a>
+       (kèm <code>SHA256SUMS</code> để đối chiếu). Bản này có sẵn cho Linux, macOS và Windows.</p>
     <ol>
       <li><strong>Tải bộ cài.</strong> Dán lệnh sau vào terminal (Linux/macOS):
-        <pre><code>curl -fsSL https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.sh | sh -s -- --version 0.2.0</code></pre></li>
+        <pre><code>curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code></pre></li>
       <li><strong>Cài đặt.</strong> Bộ cài <code>visup</code> tự tải bản phát hành chính thức từ
-        GitHub Releases, xác thực SHA-256 bắt buộc rồi cài lệnh <code>vis</code>, không cần cài Rust.
-        Mở lại terminal mới (hoặc thêm <code>export PATH="$HOME/.visup/bin:$PATH"</code> vào
+        GitHub Releases, xác thực SHA-256 bắt buộc, cài lệnh <code>vis</code> rồi đặt làm mặc định,
+        không cần cài Rust. Mở lại terminal mới (hoặc thêm <code>export PATH="$HOME/.visup/bin:$PATH"</code> vào
         <code>~/.bashrc</code> / <code>~/.zshrc</code>) để dùng lệnh <code>vis</code> ở mọi thư mục.
-        <p>Trên Windows (PowerShell): <code>irm https://github.com/vifast-oss/ViScript/releases/download/v0.2.0/install.ps1 -OutFile install.ps1</code>
-        rồi chạy <code>.\install.ps1 -Version 0.2.0</code>.</p></li>
+        Chạy lại đúng một dòng cài đặt bất cứ lúc nào để cập nhật cả <code>visup</code> lẫn toolchain.
+        <p>Trên Windows (PowerShell): <code>irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
+        rồi chạy <code>.\install.ps1</code>. Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper
+        chặn khi tải bằng trình duyệt, gỡ cách ly bằng <code>xattr -d com.apple.quarantine</code> đường dẫn tới <code>vis</code>.</p></li>
       <li><strong>Kiểm tra.</strong> Chạy thử:
         <pre><code>vis --version</code></pre>
-        <p>Thấy <code>vis 0.2.0</code> là xong, viết tệp <code>chao.vis</code> rồi chạy <code>vis run chao.vis</code>.</p></li>
+        <p>Thấy <code>vis 0.3.0</code> là xong, viết tệp <code>chao.vis</code> rồi chạy <code>vis run chao.vis</code>.</p></li>
     </ol>
     <p>Muốn chạy thẳng từ mã nguồn khi phát triển? Cần Rust <code>1.100.1</code> (repo đã ghim),
     làm theo ba dòng <code>git clone …</code>, <code>cd ViScript</code>, <code>./vis run vi-du/xin-chao.vis</code>

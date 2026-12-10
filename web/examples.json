@@ -263,9 +263,10 @@
     "topic": "tong-hop",
     "level": 4,
     "source": "vi-du/bat-dong-bo-async.vis",
-    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Bất đồng bộ với async/await: spawn tạo tác vụ, await chờ và lấy kết quả.\n# Ghi chú: tác vụ ViScript ở đây là hợp tác (FIFO), không phải luồng hệ điều hành.\n# Khi await, bộ lập lịch chạy các tác vụ đang chờ theo hàng đợi.\n# Chạy: ./vis run vi-du/bat-dong-bo-async.vis\n\nasync fn tinh_buoc(n: int) -> int:\n    # Công việc bên trong async fn (thuần tính toán, không I/O).\n    print(\"  tác vụ {n} đang chạy\")\n    n * 10\n\nfn main():\n    # spawn tạo tác vụ và đưa vào hàng đợi (chưa chạy ngay tại dòng spawn).\n    let t1 = spawn tinh_buoc(1)\n    let t2 = spawn tinh_buoc(2)\n    print(\"đã tạo 2 tác vụ\")\n\n    # await chờ tác vụ hoàn thành rồi trả về giá trị.\n    let kq1 = await t1\n    print(\"kết quả t1 = {kq1}\")\n\n    let kq2 = await t2\n    print(\"kết quả t2 = {kq2}\")\n\n    print(\"tổng = {kq1 + kq2}\")\n",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Bất đồng bộ với async/await: spawn tạo tác vụ, await chờ và lấy kết quả.\n# Ghi chú: tác vụ ViScript ở đây là hợp tác (FIFO), không phải luồng hệ điều hành.\n# Khi await, bộ lập lịch chạy các tác vụ đang chờ theo hàng đợi.\n# Chạy: ./vis run vi-du/bat-dong-bo-async.vis\n\nasync fn tinh_buoc(n: int) -> int:\n    # Công việc bên trong async fn (thuần tính toán, không I/O).\n    print(\"  tác vụ {n} đang chạy\")\n    n * 10\n\nfn main():\n    # await trực tiếp: chạy và chờ ngay tại chỗ, tuần tự, không cần spawn.\n    let truc_tiep = await tinh_buoc(1)\n    print(\"trực tiếp = {truc_tiep}\")\n\n    # spawn tạo tác vụ và đưa vào hàng đợi (chưa chạy ngay tại dòng spawn).\n    let t1 = spawn tinh_buoc(1)\n    let t2 = spawn tinh_buoc(2)\n    print(\"đã tạo 2 tác vụ\")\n\n    # await chờ tác vụ hoàn thành rồi trả về giá trị.\n    let kq1 = await t1\n    print(\"kết quả t1 = {kq1}\")\n\n    let kq2 = await t2\n    print(\"kết quả t2 = {kq2}\")\n\n    print(\"tổng = {kq1 + kq2}\")\n",
     "expected_stdout": null,
     "smoke_patterns": [
+      "trực tiếp = 10",
       "đã tạo 2 tác vụ",
       "  tác vụ 1 đang chạy",
       "  tác vụ 2 đang chạy",

@@ -10,6 +10,10 @@ async fn tinh_buoc(n: int) -> int:
     n * 10
 
 fn main():
+    # await trực tiếp: chạy và chờ ngay tại chỗ, tuần tự, không cần spawn.
+    let truc_tiep = await tinh_buoc(1)
+    print("trực tiếp = {truc_tiep}")
+
     # spawn tạo tác vụ và đưa vào hàng đợi (chưa chạy ngay tại dòng spawn).
     let t1 = spawn tinh_buoc(1)
     let t2 = spawn tinh_buoc(2)

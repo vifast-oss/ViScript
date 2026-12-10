@@ -15,7 +15,7 @@
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
-<span class="brand"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
+<a class="brand" href="../index.html" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></a>
 <a href="../playground.html">Chạy code</a>
 <a href="./tour.html">Học theo tour</a>
 <a href="./bat-dau-nhanh.html">Bắt đầu nhanh</a>
@@ -55,7 +55,6 @@
         <button type="button" class="mg-dir mg-dir-xuong" data-dir="xuong" aria-label="Đi xuống: chèn bước xuong vào danh sách">▼</button>
       </div>
       <div class="mg-controls">
-        <button type="button" id="mgCopyCode" class="btn-ghost">Sao chép mã</button>
         <button type="button" id="mgPrev" class="btn-ghost" aria-label="Khung trước">◀</button>
         <button type="button" id="mgPlayPause" class="btn-ghost" disabled>Tạm dừng</button>
         <button type="button" id="mgNext" class="btn-ghost" aria-label="Khung tiếp">▶</button>
@@ -72,7 +71,10 @@
       <div class="editor-shell mg-editor">
         <div class="editor-toolbar">
           <span class="editor-toolbar-label">ViScript · .vis</span>
-          <button id="mgRunTop" class="btn-play-overlay" type="button" title="Chạy thật (Ctrl+Enter)" aria-label="Chạy thật mã trò chơi">▶</button>
+          <span class="editor-tools">
+            <button id="mgCopyCode" class="btn-copy-icon" type="button" title="Sao chép mã" aria-label="Sao chép mã"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button id="mgRunTop" class="btn-play-overlay" type="button" title="Chạy thật (Ctrl+Enter)" aria-label="Chạy thật mã trò chơi">▶</button>
+          </span>
         </div>
         <div class="editor-body">
           <div class="gutter" id="mgGutter" aria-hidden="true">1</div>

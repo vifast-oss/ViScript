@@ -21,20 +21,8 @@ const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.ur
 
 // ---------- Mã mẫu ViScript (đã chạy thật bằng vis, VD-592) ----------
 const STARTER = `# SPDX-License-Identifier: MIT OR Apache-2.0
-# Mini-game mê cung: sửa danh sách cac_buoc rồi bấm Chạy.
+# Mini-game mê cung — sửa danh sách cac_buoc rồi bấm Chạy.
 # Ký tự: # tường · . trống · o xu · D đích · @ người chơi (chỉ hiện khi in khung).
-
-# Lưới mê cung: mỗi hàng là một danh sách ký tự (9 cột x 7 hàng).
-# Hàng 0 và hàng cuối toàn tường; người chơi bắt đầu ở ô (1,1) góc trên-trái.
-var luoi: list[list[str]] = [
-    ["#", "#", "#", "#", "#", "#", "#", "#", "#"],
-    ["#", ".", ".", "o", ".", "#", ".", ".", "#"],
-    ["#", ".", "#", "#", ".", "#", ".", ".", "#"],
-    ["#", ".", ".", "o", ".", "#", ".", "D", "#"],
-    ["#", ".", "#", "#", "#", "#", ".", ".", "#"],
-    ["#", ".", ".", ".", ".", ".", ".", "#", "#"],
-    ["#", "#", "#", "#", "#", "#", "#", "#", "#"],
-]
 
 # === SỬA Ở ĐÂY: mỗi bước là "len", "xuong", "trai" hoặc "phai" ===
 # Đây là chỗ duy nhất người học cần sửa: thêm/bớt/chỉnh thứ tự các bước rồi bấm Chạy.
@@ -45,89 +33,98 @@ var cac_buoc: list[str] = [
     "len", "len", "len", "phai", "xuong",
 ]
 
-# Trạng thái ban đầu: vị trí (x=cột, y=hàng), ô gốc dưới người chơi, điểm, cờ thắng.
-var x = 1
-var y = 1
-var o_duoi = "."
-var diem = 0
-var thang = false
-var buoc_da_di = 0
+# === Phần dưới đây là máy chơi của trò chơi, thường không cần sửa ===
 
-# In khung hình đầu tiên (chưa đi bước nào, buoc_da_di vẫn bằng 0).
-luoi[y][x] = "@"
-print("frame:{buoc_da_di}:{diem}")
-for dong in luoi:
-    print(dong.join(""))
-luoi[y][x] = o_duoi
+# Lưới mê cung: mỗi hàng là một danh sách ký tự (9 cột x 7 hàng).
+var luoi: list[list[str]] = [
+    ["#", "#", "#", "#", "#", "#", "#", "#", "#"],
+    ["#", ".", ".", "o", ".", "#", ".", ".", "#"],
+    ["#", ".", "#", "#", ".", "#", ".", ".", "#"],
+    ["#", ".", ".", "o", ".", "#", ".", "D", "#"],
+    ["#", ".", "#", "#", "#", "#", ".", ".", "#"],
+    ["#", ".", ".", ".", ".", ".", ".", "#", "#"],
+    ["#", "#", "#", "#", "#", "#", "#", "#", "#"],
+]
 
-# Chạy lần lượt từng bước trong cac_buoc; đâm tường thì đứng yên nhưng vẫn in khung.
-for buoc in cac_buoc:
-    var x_moi = x
-    var y_moi = y
-    if buoc == "len":
-        y_moi = y - 1
-    elif buoc == "xuong":
-        y_moi = y + 1
-    elif buoc == "trai":
-        x_moi = x - 1
-    elif buoc == "phai":
-        x_moi = x + 1
-    # Kiểm tra tường trước khi đi: ô đích là "#" thì không di chuyển.
-    if luoi[y_moi][x_moi] == "#":
-        ()
-    else:
-        x = x_moi
-        y = y_moi
-        o_duoi = luoi[y][x]
-        # Ăn xu: tăng điểm và xoá xu khỏi lưới.
-        if o_duoi == "o":
-            diem += 1
-            o_duoi = "."
-        # Chạm đích "D" thì thắng.
-        if o_duoi == "D":
-            thang = true
-    buoc_da_di += 1
-    luoi[y][x] = "@"
-    print("frame:{buoc_da_di}:{diem}")
+# Nhân vật là một bản ghi: vị trí, ô đang đứng, điểm, cờ thắng và số bước đã đi.
+type NhanVat:
+    x: int
+    y: int
+    o_duoi: str
+    diem: int
+    thang: bool
+    buoc_da_di: int
+
+# Hành động đi một bước nằm trong impl: đâm tường thì đứng yên, ăn xu thì tăng điểm,
+# chạm đích thì thắng. Hàm trả về nhân vật mới thay vì sửa nhân vật cũ.
+impl NhanVat:
+    fn buoc(self, huong: str) -> NhanVat:
+        var x_moi = self.x
+        var y_moi = self.y
+        if huong == "len":
+            y_moi = self.y - 1
+        elif huong == "xuong":
+            y_moi = self.y + 1
+        elif huong == "trai":
+            x_moi = self.x - 1
+        elif huong == "phai":
+            x_moi = self.x + 1
+        if luoi[y_moi][x_moi] == "#":
+            self with buoc_da_di: self.buoc_da_di + 1
+        else:
+            var o_duoi_moi = luoi[y_moi][x_moi]
+            var diem_moi = self.diem
+            if o_duoi_moi == "o":
+                diem_moi += 1
+                o_duoi_moi = "."
+            self with x: x_moi, y: y_moi, o_duoi: o_duoi_moi, diem: diem_moi, thang: self.thang or o_duoi_moi == "D", buoc_da_di: self.buoc_da_di + 1
+
+# In một khung hình: copy hàng của người chơi, đặt @ vào bản sao, in rồi trả lại.
+fn in_khung(nv: NhanVat):
+    print("frame:{nv.buoc_da_di}:{nv.diem}")
+    var hang = 0
     for dong in luoi:
-        print(dong.join(""))
-    luoi[y][x] = o_duoi
-    # Đã chạm đích thì dừng ngay, không xử lý các bước còn lại.
-    if thang:
+        if hang == nv.y:
+            var dong_moi = dong
+            dong_moi[nv.x] = "@"
+            print(dong_moi.join(""))
+            dong_moi[nv.x] = nv.o_duoi
+        else:
+            print(dong.join(""))
+        hang += 1
+
+var nhan_vat: NhanVat = {x: 1, y: 1, o_duoi: ".", diem: 0, thang: false, buoc_da_di: 0}
+in_khung(nhan_vat)
+for huong in cac_buoc:
+    nhan_vat = nhan_vat.buoc(huong)
+    # Ghi ô dưới chân trở lại lưới để xu đã ăn không xuất hiện lại khi quay đầu.
+    luoi[nhan_vat.y][nhan_vat.x] = nhan_vat.o_duoi
+    in_khung(nhan_vat)
+    if nhan_vat.thang:
         break
 
-# Dòng kết quả cuối là nguồn sự thật để phân biệt thắng / chưa thắng.
-if thang:
-    print("end:THANG:{diem}:{buoc_da_di}")
+if nhan_vat.thang:
+    print("end:THANG:{nhan_vat.diem}:{nhan_vat.buoc_da_di}")
 else:
-    print("end:CHUAXONG:{diem}:{buoc_da_di}")
+    print("end:CHUAXONG:{nhan_vat.diem}:{nhan_vat.buoc_da_di}")
 `;
 
-const WALL_BLOCK = `    # Kiểm tra tường trước khi đi: ô đích là "#" thì không di chuyển.
-    if luoi[y_moi][x_moi] == "#":
-        ()
-    else:
-        x = x_moi
-        y = y_moi
-        o_duoi = luoi[y][x]
-        # Ăn xu: tăng điểm và xoá xu khỏi lưới.
-        if o_duoi == "o":
-            diem += 1
-            o_duoi = "."
-        # Chạm đích "D" thì thắng.
-        if o_duoi == "D":
-            thang = true`;
+const WALL_BLOCK = `        if luoi[y_moi][x_moi] == "#":
+            self with buoc_da_di: self.buoc_da_di + 1
+        else:
+            var o_duoi_moi = luoi[y_moi][x_moi]
+            var diem_moi = self.diem
+            if o_duoi_moi == "o":
+                diem_moi += 1
+                o_duoi_moi = "."
+            self with x: x_moi, y: y_moi, o_duoi: o_duoi_moi, diem: diem_moi, thang: self.thang or o_duoi_moi == "D", buoc_da_di: self.buoc_da_di + 1`;
 
-const NO_WALL_BLOCK = `    # Chưa có kiểm tra tường: nhân vật đâm thẳng vào ô tường.
-    # (Nhiệm vụ 3: thêm lại khối if luoi[y_moi][x_moi] == "#" ở trên khối này.)
-    x = x_moi
-    y = y_moi
-    o_duoi = luoi[y][x]
-    if o_duoi == "o":
-        diem += 1
-        o_duoi = "."
-    if o_duoi == "D":
-        thang = true`;
+const NO_WALL_BLOCK = `        var o_duoi_moi = luoi[y_moi][x_moi]
+        var diem_moi = self.diem
+        if o_duoi_moi == "o":
+            diem_moi += 1
+            o_duoi_moi = "."
+        self with x: x_moi, y: y_moi, o_duoi: o_duoi_moi, diem: diem_moi, thang: self.thang or o_duoi_moi == "D", buoc_da_di: self.buoc_da_di + 1`;
 
 const CAC_BUOC_RE = /var\s+cac_buoc\s*:\s*list\[str\]\s*=\s*\[/;
 
@@ -197,6 +194,7 @@ let playIndex = -1;
 let playTimer = null;
 let playing = false;
 let endInfo = null; // {win, score, buoc} từ dòng end: của lượt thật gần nhất
+let playbackIsReal = false; // true chỉ trong lần phát lại từ lượt WASM thật
 let busy = false;
 
 // ---------- Trích bước + mô phỏng xem trước ----------
@@ -226,15 +224,23 @@ function parseSteps(src) {
 
 function simulate(tokens, wallCheck) {
   const grid = MAZE.map((r) => [...r]);
-  let x = 1, y = 1, score = 0, thang = false, buoc = 0, invalidCount = 0;
+  let x = 1, y = 1, score = 0, thang = false, buoc = 0, invalidCount = 0, outOfBounds = false;
   const snap = () => ({
     buoc, diem: score,
     grid: grid.map((row, ry) => row.map((ch, rx) => (rx === x && ry === y ? "@" : ch)).join("")),
   });
   const frames = [snap()];
   for (const tok of tokens) {
-    buoc++;
     const d = Object.hasOwn(DIRS, tok) ? DIRS[tok] : null;
+    if (d && !wallCheck) {
+      const tx = x + d[0], ty = y + d[1];
+      if (ty < 0 || ty >= grid.length || tx < 0 || tx >= grid[0].length) {
+        // Lượt thật sẽ lỗi chỉ số ở bước này (không có kiểm tra tường): dừng mô phỏng tại đây.
+        outOfBounds = true;
+        break;
+      }
+    }
+    buoc++;
     if (!d) {
       invalidCount++;
     } else {
@@ -251,7 +257,7 @@ function simulate(tokens, wallCheck) {
     frames.push(snap());
     if (thang) break;
   }
-  return { frames, thang, buoc: frames.length - 1, invalidCount, score };
+  return { frames, thang, buoc: frames.length - 1, invalidCount, score, outOfBounds };
 }
 
 // ---------- Parser stdout thật ----------
@@ -403,6 +409,7 @@ function pausePlayback() {
 }
 
 function finishText() {
+  if (!playbackIsReal) return;
   if (endInfo) {
     els.state.textContent = endInfo.win
       ? `Thắng rồi! Điểm ${endInfo.score} trong ${endInfo.buoc} bước.`
@@ -429,9 +436,11 @@ function startPlayback() {
 }
 
 // ---------- Xem trước JS ----------
-function updatePreview() {
+function updatePreview(animate = false) {
+  const prevIdx = playIndex;
   stopPlayback();
   endInfo = null;
+  playbackIsReal = false;
   const outside = khungNgoaiCacBuoc(els.source.value);
   const templateOutside = khungNgoaiCacBuoc(mission.code);
   if (outside === null || templateOutside === null || outside !== templateOutside) {
@@ -450,8 +459,17 @@ function updatePreview() {
   playFrames = sim.frames;
   els.mode.textContent = "Xem trước (mô phỏng JS)";
   delete els.mode.dataset.state;
-  showFrame(sim.frames.length - 1);
-  if (parsed.invalid.length > 0) {
+  if (animate && sim.frames.length > 1 && !reducedMotion()) {
+    // Chèn bước bằng D-pad/phím: phát lại ngắn từ khung đang xem tới khung mới
+    // thay vì nhảy thẳng tới đích, để người chơi thấy nhân vật đi từng bước.
+    showFrame(Math.min(Math.max(prevIdx, 0), sim.frames.length - 2));
+    startPlayback();
+  } else {
+    showFrame(sim.frames.length - 1);
+  }
+  if (sim.outOfBounds) {
+    els.state.textContent = `Mô phỏng dừng ở bước ${sim.buoc + 1}: bước này ra ngoài lưới nên lượt thật sẽ lỗi chỉ số. Sửa cac_buoc rồi Chạy thật để xem chẩn đoán thật.`;
+  } else if (parsed.invalid.length > 0) {
     els.state.textContent = `Có bước chưa nhận dạng (${[...new Set(parsed.invalid)].join(", ")}). Chỉ dùng len, xuong, trai, phai.`;
   } else if (sim.thang) {
     els.state.textContent = "Mô phỏng đã tới đích, bấm Chạy thật để xác nhận với WASM.";
@@ -515,7 +533,7 @@ function insertStep(dir) {
   }
   els.source.setSelectionRange(pos, pos);
   refreshEditor();
-  updatePreview();
+  updatePreview(true);
 }
 
 document.querySelectorAll(".mg-dir").forEach((btn) => {
@@ -655,6 +673,7 @@ async function runReal() {
     els.mode.textContent = "Kết quả WASM thật";
     if (parsed.end && parsed.end.win) els.mode.dataset.state = "ready";
     else delete els.mode.dataset.state;
+    playbackIsReal = true;
     startPlayback();
   } else {
     els.mode.textContent = "Kết quả WASM thật";
@@ -668,8 +687,9 @@ async function runReal() {
 els.runTop.addEventListener("click", runReal);
 els.copyCode.addEventListener("click", async () => {
   const ok = await copyToClipboard(els.source.value);
-  els.copyCode.textContent = ok ? "Đã chép mã" : "Lỗi chép";
-  setTimeout(() => { els.copyCode.textContent = "Sao chép mã"; }, 1200);
+  els.copyCode.classList.toggle("copied", ok);
+  els.copyCode.title = ok ? "Đã chép mã" : "Lỗi chép mã";
+  setTimeout(() => { els.copyCode.classList.remove("copied"); els.copyCode.title = "Sao chép mã"; }, 1200);
 });
 els.prev.addEventListener("click", () => { pausePlayback(); showFrame(playIndex - 1); });
 els.next.addEventListener("click", () => { pausePlayback(); showFrame(playIndex + 1); });
@@ -713,6 +733,7 @@ function loadMission(m, selEl) {
   els.stderr.textContent = "";
   if (selEl) selEl.value = m.id;
   refreshEditor();
+  els.source.scrollTop = 0;
   updatePreview();
 }
 
