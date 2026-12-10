@@ -13,12 +13,12 @@ Mục tiêu: người mới học lập trình hiểu được ViScript là gì 
 ## Vì sao bài này chia hai nhánh
 
 - **Người mới**: chỉ cần thấy code chạy được, tour có bài 1 một dòng, lỗi tiếng Việt, và không phải cài gì.
-- **Người kỹ thuật**: cần `type`/`impl`, `int?`/`Some`/`None`, đơn vị đo trong kiểu, `spawn`/`await`/`chan`, 0 unsafe, 317 hàm/26 module, hiệu năng thật và link benchmark.
+- **Người kỹ thuật**: cần `type`/`impl`, `int?`/`Some`/`None`, đơn vị đo trong kiểu, `spawn`/`await`/`chan`, 0 unsafe, 318 hàm/26 module, hiệu năng thật và link benchmark.
 - Không trộn hai nhánh vào một đoạn dài; ai thuộc nhóm nào đọc đúng phần đó.
 
 ## Ảnh quảng bá
 
-- `web/brand/fb-viscript-1080x1350.png` — ảnh dọc 1080×1350 (xuất 2×, 2160×2700) cho Facebook/group; đính kèm bài đăng. Ảnh có sẵn domain, headline, code mẫu và thông số 0.3.0.
+- `web/brand/fb-viscript-1080x1350.png` — ảnh dọc 1080×1350 (xuất 2×, 2160×2700) cho Facebook/group; đính kèm bài đăng. Ảnh có sẵn domain, headline, code mẫu và thông số 0.4.0.
 - `web/brand/fb-viscript-cai-dat-1080x1350.png` — ảnh bổ sung về cài đặt: Windows, Linux, macOS (Apple Silicon + Intel), lệnh một dòng và lựa chọn không cần cài (web). Dùng khi bài đăng nhấn vào trải nghiệm cài đặt.
 - `web/brand/og-viscript.png` — ảnh ngang 1200×630 cho link preview/OG, đồng bộ style với ViFastOs/ViFastKey/ViFastTts.
 - Nguồn SVG: `web/brand/fb-viscript-1080x1350.svg` và `web/brand/og-viscript.svg`.
@@ -30,7 +30,7 @@ Mục tiêu: người mới học lập trình hiểu được ViScript là gì 
 - [ ] **Kiểm tra group**: luật self-promo/link, và đổi 1–2 câu mở đầu khi cross-post để không bị coi là spam.
 - [ ] **Facebook Sharing Debugger**: dán URL `https://viscript.vifast.org` để refresh cache và xem card OG. Trang đã có `og:title`, `og:description`, `og:image` (`/brand/og-viscript.png`, 1200×630).
 - [ ] **Benchmark**: `./bin/vis-bench-compare --self-test` đã PASS 11/11; nếu ai chạy lại thì phải thấy đúng 11 case. Bảng kết quả ở [`../BENCHMARKS.md`](../BENCHMARKS.md).
-- [ ] **Cài đặt**: bản 0.3.0 có asset Linux x86_64, Windows x86_64, macOS aarch64 và x86_64; installer một dòng đã chạy thử trên Linux (`vis 0.3.0`). Windows/macOS nên thử lại trên máy thật trước khi trả lời comment.
+- [ ] **Cài đặt**: bản 0.4.0 có asset Linux x86_64, Windows x86_64, macOS aarch64 và x86_64; installer một dòng đã chạy thử trên Linux (`vis 0.4.0`). Windows/macOS nên thử lại trên máy thật trước khi trả lời comment.
 - [ ] **Đọc to** bài một lần và thử trên mobile; câu nào phải thở giữa chừng thì cắt.
 
 ## Cách đăng
