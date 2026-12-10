@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-575` — Sóng 177 đã xong fmt --check không lộ path nội bộ, API-STD 317/26; cổng `ps`+`psvn` PASS; đọc kết quả fuzz mutate 120m).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R111-viscript.md`](reports/R111-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..575`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-575` — Sóng 177 đã xong fmt --check không lộ path nội bộ, API-STD 317/26; cổng `ps`+`psvn` PASS; fuzz mutate 120m EXIT=0 — 39,1M ca, vi phạm 0).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R111-viscript.md`](reports/R111-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..575`) trước.
 
 ## 1. Mốc hiện hành
 
@@ -71,12 +71,8 @@
 - **Sóng 175 (`VD-573`, `plan/std-smoke-vidu`) — DONE**: smoke 78 ca; 317/26; cổng PASS.
 - **Sóng 176 (`VD-574`, `plan/std-map-filter`) — DONE**: map.filter callback trap; 317/26; cổng PASS.
 - **Sóng 177 (`VD-575`, `plan/std-fmt-path`) — DONE**: fmt --check trỏ hướng dẫn người dùng; 317/26; cổng PASS.
-- **Fuzz mutate 120m**: đọc `FUZZM_EXIT` + `sha256` cuối (~09:30 ICT).
-- **Cao điểm**: fuzz mutate tới ~09:35; log + sha256 ngoài repo.
-- **Sóng 159 (`plan/std-security-walk`) — đang chạy**: fs.walk P1 + async_net Result + forbid unsafe.
-- **Sóng 158 (`plan/std-map-insert`) — đang chạy**: map.insert; API-STD 317/26.
-- **Sóng 157 (`plan/std-hardening`) — đang chạy**: vá P1 reduce tyck + invert O(n); API giữ 316/26.
-- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40`, 0 tệp `src/` > 1.000 dòng, `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
+- **Fuzz mutate 120m — EXIT=0**: 39.137.052 ca, vi phạm 0, `sha256` `19b458e0…` (log tại `/home/ps/vislogs/highpeak-20261210/`); cùng đợt 5×`vis-diff` 100k + WASI 373 ca + fuzz verify 5M đều EXIT=0.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40` (hiện 37/40), tệp `src/` ≤ 1.500 dòng (R1 cứng; 2 tệp >1.000 đang theo dõi: `vis-vm/src/vm/tests.rs` 1165, `fast_code.rs` 1025), `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
 

@@ -50,5 +50,12 @@ Sóng 177:
 
 ## 6. Việc tiếp theo
 
-- **Đọc kết quả fuzz mutate 120 phút** (~09:30 ICT), ghi `FUZZM_EXIT` + `sha256` cuối vào
-  R111/ACTIVE; rà backlog P1/P2 còn lại cho sóng sau.
+- **Fuzz mutate 120 phút — EXIT=0** (`2026-12-10T02:30:51Z`): tổng **39.137.052** ca đột biến;
+  decode từ chối 24.010.053, verify từ chối 1.098.376, chạy được 14.028.623, **vi phạm 0**,
+  ca lâu nhất 44,5 giây, 7.201 giây. Log `/home/ps/vislogs/highpeak-20261210/run.log`;
+  `run.log.sha256` = `19b458e0…9784` (hash trước dòng `HIGHPEAK DONE` cuối; sha toàn tệp
+  hiện tại `671b52e1…efb1`). Cùng đợt cao điểm: 5×`vis-diff` 100k `EXIT=0`, WASI conformance
+  `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0`.
+- Rà backlog hợp nhất 15 báo cáo review/thiết kế lại: `MASTER-PLAN` tại
+  `/tmp/opencode/audit-fleet/redesign-20261210/` (không dùng GitHub Actions theo quyết định
+  chủ dự án 2026-12-10).

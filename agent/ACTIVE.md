@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-575` · **HOÀN TẤT SÓNG 177 `ST-491a..b` · fmt --check không lộ path nội bộ · API-STD 317/26 module · `925` QUEUE · ĐỌC KẾT QUẢ FUZZ MUTATE 120M**)
+# Trạng thái hiện hành ViScript (`VD-575` · **HOÀN TẤT SÓNG 177 `ST-491a..b` · fmt --check không lộ path nội bộ · API-STD 317/26 module · `925` QUEUE · FUZZ MUTATE 120M EXIT=0 (39,1M CA, VI PHẠM 0)**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -52,5 +52,5 @@
 - **Bất biến phát hành `v0.1.0`/`v0.1.1`**: KHÔNG rewrite/xoá tag/Release; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, **0 tệp `src/` > 1.000 dòng**, `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`, chỉ đọc; phiên chính implement/merge.
-- **Cao điểm 08:00–11:00 ICT (đang chạy)**: 5×`vis-diff` 100k `EXIT=0`, WASI `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0` (`vi_pham=0`); fuzz mutate 2h ETA ~09:30; log `/home/ps/vislogs/highpeak-20261210/run.log` + `sha256`; không gọi LLM.
-- **Hậu sóng 177 (đang chạy)**: đọc `run.log` + `run.log.sha256` của fuzz mutate 120m (~09:30 ICT), ghi `FUZZM_EXIT` vào R111/ACTIVE; rà backlog P1/P2 cho sóng sau.
+- **Cao điểm 08:00–11:00 ICT (đã xong)**: 5×`vis-diff` 100k `EXIT=0`, WASI `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0`, fuzz mutate 120m `EXIT=0` — 39.137.052 ca, vi phạm 0; log + `sha256` (`19b458e0…`) tại `/home/ps/vislogs/highpeak-20261210/`.
+- **Thiết kế lại toàn hệ thống (đang triển khai theo MASTER-PLAN)**: 15 báo cáo review + redesign tại `/tmp/opencode/audit-fleet/{review,redesign}-20261210/`; ràng buộc mới của chủ dự án: **không dùng GitHub Actions** — phát hành/cổng bằng script local + máy `ps`/`psvn`/`mps`. Pha 0 (dùng thật ngay): cài đặt `stable` hết 404, `--help` ra stdout exit 0, README 1 trang.
