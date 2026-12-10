@@ -4,7 +4,7 @@
 // lại worker). Mã nguồn ban đầu lấy theo thứ tự: data-lesson (examples.json),
 // <template class="pg-source"> trong khối, rồi rỗng.
 // Web luôn chạy bằng VM (không có bộ chọn engine trong widget).
-import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard } from "./highlight.js";
+import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard, stripLicenseHeader } from "./highlight.js";
 
 const CONFIG = await (async () => {
   try {
@@ -189,6 +189,7 @@ async function mountEmbed(box) {
       if (!title) head.firstChild.textContent = found.title + " ";
     }
   }
+  initial = stripLicenseHeader(initial);
   ta.value = initial;
   ta.rows = Math.min(Math.max(initial.split("\n").length, 4), 14);
   mountTextareaHighlight(ta, pre);

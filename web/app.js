@@ -209,7 +209,7 @@ els.source.addEventListener("keydown", (ev) => {
 
 // ---- Tô cú pháp + số dòng (overlay sau textarea trong suốt) ----
 // Scanner dùng chung ở highlight.js (cả widget nhúng cũng dùng).
-import { highlightHtml, mountTextareaHighlight, copyToClipboard } from "./highlight.js";
+import { highlightHtml, mountTextareaHighlight, copyToClipboard, stripLicenseHeader } from "./highlight.js";
 function renderHighlight(src) {
   els.highlight.innerHTML = highlightHtml(src) + "\n";
 }
@@ -290,8 +290,9 @@ async function loadLessons() {
         b.setAttribute("aria-current", String(b.dataset.lessonId === els.lesson.value));
       });
       if (found) {
-        els.source.value = found.code;
-        renderHighlight(found.code);
+        const code = stripLicenseHeader(found.code);
+        els.source.value = code;
+        renderHighlight(code);
         syncEditorChrome();
         if (els.lessonDesc) {
           els.lessonDesc.hidden = false;

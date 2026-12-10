@@ -350,6 +350,15 @@ export function mountTextareaHighlight(textarea, pre) {
   return render;
 }
 
+/** Bỏ dòng SPDX/Copyright ở đầu mã mẫu để người học thấy code sạch. */
+export function stripLicenseHeader(code) {
+  const lines = String(code).split("\n");
+  let i = 0;
+  while (i < lines.length && /^#\s*(SPDX-License-Identifier|Copyright)\b/i.test(lines[i])) i++;
+  while (i < lines.length && lines[i].trim() === "") i++;
+  return lines.slice(i).join("\n");
+}
+
 /** Chép văn bản vào bộ nhớ tạm (Clipboard API, dự phòng bằng cách chọn ô tạm). */
 export async function copyToClipboard(text) {
   try {
