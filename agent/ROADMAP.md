@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-586` — Bin-hardening đợt 1 đã xong vá nuốt lỗi lặng, API-STD 317/26; cổng `ps`+`psvn` PASS; đợt 2 A3 theo MASTER-PLAN).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R122-viscript.md`](reports/R122-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..586`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-587` — Bin-hardening đợt 2 đã xong pipefail, API-STD 317/26; cổng `ps`+`psvn` PASS; đợt 3 B theo MASTER-PLAN, web W1 đang làm).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R123-viscript.md`](reports/R123-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..587`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `b116a6aa` — Bin-hardening đợt 1 đã ghép `--ff-only`; `947` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `8ebb8e56` — Bin-hardening đợt 2 đã ghép `--ff-only`; `949` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -82,7 +82,9 @@
 - **S186 (`VD-584`, `plan/std-parser-recovery`) — DONE**: parser thu hồi theo câu lệnh ở `file()`+`suite()` (thay VD-35 nửa (ii), Command giữ gate 1-lỗi); cổng PASS hai máy, vis-diff lech=0.
 - **Legacy P2+P3 (`VD-585`, `plan/legacy-purge`) — DONE**: xoá `AsyncNet::new`; huỷ VS0111/VS0205 thêm VS0511/VS0512 (regen bằng máy, giữ 57); cổng PASS hai máy. P1 `--vm` lát riêng chờ A0.
 - **Bin-hardening đợt 1 (`VD-586`, `plan/bin-hardening`) — DONE**: A1+1b vá điểm lặng từng script cổng (giữ `set -u`); cổng PASS hai máy.
-- **Bin-hardening đợt 2/3 (`plan/bin-hardening`) — chuẩn bị**: A3 `pipefail` + process-sub tệp-tạm, rồi B `-e` từng script sau cùng; checklist đã soạn ở `/tmp/opencode/audit-fleet/review-20261210/bin-hardening-{a3,b}-checklist.md`.
+- **Bin-hardening đợt 2 (`VD-587`, `plan/bin-hardening`) — DONE**: A3 `pipefail` từng script + kiểm-mã process-sub bằng tệp-tạm ở `vis-dev`/`vis-targets`; cổng PASS hai máy.
+- **Bin-hardening đợt 3 (`plan/bin-hardening`) — chuẩn bị**: B bật `-e` từng script sau cùng (`vis-targets` chốt cuối kèm fail-injection); checklist ở `/tmp/opencode/audit-fleet/review-20261210/bin-hardening-b-checklist.md`.
+- **Web W1 (`plan/web-w1-playground`) — đang triển khai theo lệnh chủ dự án**: Lát 1 rebuild wasm từ HEAD đã đạt E2 24/24 hai lần trong `/tmp`; chép pack vào repo + deploy `jp` tiếp theo.
 - **Fuzz mutate 120m — EXIT=0**: 39.137.052 ca, vi phạm 0, `sha256` `19b458e0…` (log tại `/home/ps/vislogs/highpeak-20261210/`); cùng đợt 5×`vis-diff` 100k + WASI 373 ca + fuzz verify 5M đều EXIT=0.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40` (hiện 37/40), tệp `src/` ≤ 1.500 dòng (R1 cứng; 2 tệp >1.000 đang theo dõi: `vis-vm/src/vm/tests.rs` 1165, `fast_code.rs` 1025), `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
