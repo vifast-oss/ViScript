@@ -47,6 +47,14 @@ Symlink giờ hiện `is_file=false`, size = độ dài đích link (không đi 
 - `stdid_tests` 317; `stdlib_ty` 317; `api_dong_bang` 3/3.
 - psvn `gate --fast`: **PASS** 4349/4349; smoke **48/48**.
 
+## 4b. Cao điểm 0-LLM (đọc từ `run.log`)
+
+- `vis-diff` 5×100k: **DIFF1..5_EXIT=0**.
+- WASI conformance: **WASM_CONF_EXIT=0** — 373 ca hợp lệ trên WASI.
+- Fuzz verify 5M: **FUZZV_EXIT=0** — `ca=5000000 decode_ok=613524 verify_ok=543618 vi_pham=0 giay=8.53`.
+- Fuzz mutate 120 phút: **đang chạy** (bắt đầu `00:30:49Z`, ETA `02:30Z` = 09:30 ICT).
+- `sha256` hiện tại của `run.log`: `68722fc7fa1a28e2c578ffeb5ac7721c913cdf3e5f92390b52750a2d289a7984` (bản cuối sau fuzz mutate).
+
 ## 5. Kiểm chứng subagent (`VD-511`)
 
 - **Iceman security recheck** `ses_da313a7cb...`: chỉ ra `FsGuard::list_entries` chưa đồng nhất

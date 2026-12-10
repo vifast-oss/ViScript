@@ -53,5 +53,5 @@
 - **Bất biến phát hành `v0.1.0`/`v0.1.1`**: KHÔNG rewrite/xoá tag/Release; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, **0 tệp `src/` > 1.000 dòng**, `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`, chỉ đọc; phiên chính implement/merge.
-- **Cao điểm 08:00–11:00 ICT (đang chạy)**: chỉ job nặng **0-LLM** — fuzz mutate 2h kết thúc ~09:35; log `/home/ps/vislogs/highpeak-20261210/run.log` + `sha256`; không gọi LLM.
+- **Cao điểm 08:00–11:00 ICT (đang chạy)**: 5×`vis-diff` 100k `EXIT=0`, WASI `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0` (`vi_pham=0`); fuzz mutate 2h ETA ~09:30; log `/home/ps/vislogs/highpeak-20261210/run.log` + `sha256`; không gọi LLM.
 - **Sóng 171 (11:00 ICT)**: đọc kết quả fuzz mutate; gom `same_top_val`/`worker_tick`; `MapIndex`/`SetIndex`; `bind_pat_env` ↔ `bind_pat_bool`. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.
