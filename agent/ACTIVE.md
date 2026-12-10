@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-575` · **HOÀN TẤT SÓNG 177 `ST-491a..b` · fmt --check không lộ path nội bộ · API-STD 317/26 module · `925` QUEUE · FUZZ MUTATE 120M EXIT=0 (39,1M CA, VI PHẠM 0)**)
+# Trạng thái hiện hành ViScript (`VD-576` · **HOÀN TẤT SÓNG 179 `ST-492a..b` · installer stable hết 404 + `--help` stdout exit 0 · API-STD 317/26 module · `927` QUEUE · SÓNG 180 GETTING-STARTED ĐANG CHẠY (MASTER-PLAN)**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,29 +28,30 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-575` | **ỔN ĐỊNH** | Sóng 177 ghép `--ff-only` từ `plan/std-fmt-path`; `ST-491a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/std-fmt-path`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-576` | **ỔN ĐỊNH** | Sóng 179 ghép `--ff-only` từ `plan/std-help-install`; `ST-492a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/std-help-install`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-09` (ghim `42f748a5...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Sóng 177 đã hoàn tất (`VD-575` — `fmt --check` không lộ path nội bộ)
+## 2. Sóng 179 đã hoàn tất (`VD-576` — installer + `--help`)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-575`) · [`reports/R111-viscript.md`](reports/R111-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-576`) · [`reports/R112-viscript.md`](reports/R112-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-491a`** | **DONE** | Cảnh báo `fmt --check` trỏ `` `vis fmt --indent-report` `` thay `agent/HOST-BAO-DAM.md`; test khẳng định không có `agent/`, có `--indent-report`. |
-| **`ST-491b`** | **DONE** | `VD-575` + 925 QUEUE. |
+| **`ST-492a`** | **DONE** | Installer kênh `stable` hết 404 (fallback `releases/latest/download/SHA256SUMS`, sh+ps1); `--help`/`-h`/`help` ra stdout exit 0 mọi lệnh (`tro_giup`); help `vis run` đúng mặc định bật siết; 6 ca vistest ghim cũ chuyển hợp đồng mới. |
+| **`ST-492b`** | **DONE** | `VD-576` + 927 QUEUE. |
 
 - **API-STD**: giữ **317 hàm**, 26 module.
-- **Test**: psvn **4354/4354**, smoke **78/78**; `check_canh_bao_khong_do` PASS.
+- **Test**: psvn **4357/4357**, smoke **78/78**; `help_cli` 3/3; `install_test.sh` 47 ok (gồm ca 7d latest).
+- **Fuzz mutate 120m**: EXIT=0, 39.137.052 ca, vi phạm 0, sha `19b458e0…` (ghi ở R111).
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
 - **Bất biến phát hành `v0.1.0`/`v0.1.1`**: KHÔNG rewrite/xoá tag/Release; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
-- **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, **0 tệp `src/` > 1.000 dòng**, `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
-- **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`, chỉ đọc; phiên chính implement/merge.
+- **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, tệp `src/` ≤ 1.500 dòng (R1 cứng), `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
+- **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — blueprint `opencode-go/muse-ember-1.1-free#max` (thay Beam Contributor cũ), đối chiếu `opencode-go/iceman-contributor-free`, kiểm chứng ba `opencode-go/subq-savant-1.4-free#max`; chỉ đọc; phiên chính implement/merge.
 - **Cao điểm 08:00–11:00 ICT (đã xong)**: 5×`vis-diff` 100k `EXIT=0`, WASI `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0`, fuzz mutate 120m `EXIT=0` — 39.137.052 ca, vi phạm 0; log + `sha256` (`19b458e0…`) tại `/home/ps/vislogs/highpeak-20261210/`.
-- **Thiết kế lại toàn hệ thống (đang triển khai theo MASTER-PLAN)**: 15 báo cáo review + redesign tại `/tmp/opencode/audit-fleet/{review,redesign}-20261210/`; ràng buộc mới của chủ dự án: **không dùng GitHub Actions** — phát hành/cổng bằng script local + máy `ps`/`psvn`/`mps`. Pha 0 (dùng thật ngay): cài đặt `stable` hết 404, `--help` ra stdout exit 0, README 1 trang.
+- **Thiết kế lại toàn hệ thống (đang triển khai theo MASTER-PLAN)**: `/tmp/opencode/audit-fleet/redesign-20261210/MASTER-PLAN.md`; ràng buộc chủ dự án: **không GitHub Actions**, hạn chế soak dài (chỉ đóng băng), song song `ps`+`psvn`, `mps` tạm bỏ qua (bận). Pha 0 còn: `docs/getting-started.md` + nối smoke vào `gate --fast` (S180).
