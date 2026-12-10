@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-582` — Sóng 185 đã xong chính sách lỗi, API-STD 317/26; cổng `ps`+`psvn` PASS; S186 parser recovery theo MASTER-PLAN).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R118-viscript.md`](reports/R118-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..582`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-583` — Lát G2 đã xong sửa chữ Pha 2, API-STD 317/26; cổng `ps`+`psvn` PASS; S186 parser recovery theo MASTER-PLAN).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R119-viscript.md`](reports/R119-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..583`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `0e6048ce` — Sóng 185 đã ghép `--ff-only`; `939` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `e83cc0a3` — Lát G2 đã ghép `--ff-only`; `941` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -78,7 +78,8 @@
 - **S183 (`VD-580`, `plan/std-tempdir`) — DONE**: thư mục tạm độc quyền 0700+entropy (plugin-host/vis-pkg/vistest); cổng PASS.
 - **Sóng toolchain (`VD-581`, `plan/std-toolchain-1101`) — DONE**: nâng ghim 1.100.1 đồng bộ hai máy; cổng PASS.
 - **S185 (`VD-582`, `plan/std-error-policy`) — DONE**: kênh Result cho base64/json.encode (sugar `$json:encode` giữ trap), VS0507 overflow, take/drop âm trap, parse_query thứ tự chèn + bump khóa cache; cổng PASS hai máy, conformance 575/575.
-- **S186 (`plan/std-parser-recovery`) — chuẩn bị**: parser thu hồi theo câu lệnh (Đường A thay VD-35); nháp VD đã soạn ở `/tmp/opencode/audit-fleet/review-20261210/`.
+- **Lát G2 (`VD-583`, `plan/phase2-g2-leftover`) — DONE**: sửa chữ `VS0501`→`VS0507` ở SPEC/CHEAT + corpus biên NaN; 0 dòng logic; cổng PASS hai máy, conformance 577/577.
+- **S186 (`plan/std-parser-recovery`) — chuẩn bị**: parser thu hồi theo câu lệnh (Đường A thay VD-35); hồ sơ mở sóng đã đóng gói ở `/tmp/opencode/audit-fleet/review-20261210/s186-opening-pack.md`.
 - **Fuzz mutate 120m — EXIT=0**: 39.137.052 ca, vi phạm 0, `sha256` `19b458e0…` (log tại `/home/ps/vislogs/highpeak-20261210/`); cùng đợt 5×`vis-diff` 100k + WASI 373 ca + fuzz verify 5M đều EXIT=0.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40` (hiện 37/40), tệp `src/` ≤ 1.500 dòng (R1 cứng; 2 tệp >1.000 đang theo dõi: `vis-vm/src/vm/tests.rs` 1165, `fast_code.rs` 1025), `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 

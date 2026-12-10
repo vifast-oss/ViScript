@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-582` · **HOÀN TẤT SÓNG 185 `ST-498a..b` · chính sách lỗi đồng nhất · API-STD 317/26 module · `939` QUEUE · sóng kế tiếp theo MASTER-PLAN (S186 parser recovery))**
+# Trạng thái hiện hành ViScript (`VD-583` · **HOÀN TẤT LÁT G2 `ST-499a..b` · sửa chữ `VS0507` + khóa biên NaN · API-STD 317/26 module · `941` QUEUE · sóng kế tiếp S186 parser recovery (MASTER-PLAN))**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,24 +28,24 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-582` | **ỔN ĐỊNH** | Sóng 185 ghép `--ff-only` từ `plan/std-error-policy`; `ST-498a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/std-error-policy`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-583` | **ỔN ĐỊNH** | Lát G2 ghép `--ff-only` từ `plan/phase2-g2-leftover`; `ST-499a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/phase2-g2-leftover`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-10` (ghim `b2e6a309...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Sóng 185 đã hoàn tất (`VD-582` — chính sách lỗi đồng nhất)
+## 2. Lát G2 đã hoàn tất (`VD-583` — sửa chữ Pha 2 + khóa biên NaN)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-582`) · [`reports/R118-viscript.md`](reports/R118-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-583`) · [`reports/R119-viscript.md`](reports/R119-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-498a`** | **DONE** | `json.encode[_pretty]`/`base64.encode[_url]` → `Result[str, Error]` (sugar `$json:encode` giữ trap); tràn → `VS0507`; `take/drop` âm → trap; `parse_query` thứ tự chèn (`build_query` giữ sắp khoá); bump khóa cache `2026-12-10`. |
-| **`ST-498b`** | **DONE** | `VD-582` + 939 QUEUE; index 571. |
+| **`ST-499a`** | **DONE** | Sửa `VS0501`→`VS0507` ở SPEC/CHEAT + biên NaN/rỗng list/math; corpus `math-nan-bien` + `min-max-nan-trap`; siết unit `abs_int`. 0 dòng logic. |
+| **`ST-499b`** | **DONE** | `VD-583` + 941 QUEUE; index 572. |
 
-- **API-STD**: giữ **317 hàm**, 26 module (4 chữ ký đổi sang `Result`); `API-CODES` giữ 57.
-- **Test**: `ps`+`psvn` **4364/4364** (gồm smoke 78/78); conformance **575/575**; `vis-diff` 100k `lech=0`.
+- **API-STD**: giữ **317 hàm**, 26 module; `API-CODES` giữ 57.
+- **Test**: `ps`+`psvn` **4364/4364** (gồm smoke 78/78); conformance **577/577**.
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
