@@ -417,13 +417,50 @@ struct ThuMucTam {
 
 impl ThuMucTam {
     fn moi() -> Result<Self, String> {
+        // **Sóng 183 (VD-580)**: tên cũ `{pid}-{đếm}` đoán được + `remove_dir_all` trước
+        // khi tạo cho phép trồng sẵn thư mục/symlink để tráo nội dung (sha kiểm trên byte
+        // bộ nhớ nhưng đọc lại từ đĩa). Tạo độc quyền với hậu tố entropy (chỉ std).
         static DEM: AtomicUsize = AtomicUsize::new(0);
-        let n = DEM.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!("vis-pkg-http-{}-{n}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&path);
-        std::fs::create_dir_all(&path)
-            .map_err(|e| format!("không tạo được thư mục tạm `{}`: {e}", path.display()))?;
-        Ok(Self { path })
+        for _ in 0..64 {
+            let dem = DEM.fetch_add(1, Ordering::Relaxed);
+            let tron = {
+                use std::collections::hash_map::RandomState;
+                use std::hash::{BuildHasher, Hasher};
+                let t = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_nanos() as u64)
+                    .unwrap_or(0);
+                let mut h = RandomState::new().build_hasher();
+                h.write_u64(t);
+                h.write_usize(dem);
+                h.write_u32(std::process::id());
+                format!("{:016x}", h.finish())
+            };
+            let path = std::env::temp_dir().join(format!(
+                "vis-pkg-http-{}-{dem:x}-{tron}",
+                std::process::id()
+            ));
+            #[cfg(unix)]
+            let bld = {
+                use std::os::unix::fs::DirBuilderExt;
+                let mut b = std::fs::DirBuilder::new();
+                b.mode(0o700);
+                b
+            };
+            #[cfg(not(unix))]
+            let bld = std::fs::DirBuilder::new();
+            match bld.create(&path) {
+                Ok(()) => return Ok(Self { path }),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => {
+                    return Err(format!(
+                        "không tạo được thư mục tạm `{}`: {e}",
+                        path.display()
+                    ))
+                }
+            }
+        }
+        Err("không tạo được thư mục tạm duy nhất sau 64 lần thử".to_string())
     }
 
     fn path(&self) -> &Path {
@@ -440,6 +477,41 @@ impl Drop for ThuMucTam {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// **Sóng 183 (VD-580)** — thư mục tạm không theo tên cũ bị trồng sẵn và tự dọn khi drop.
+    #[test]
+    fn thu_muc_tam_khong_theo_ten_cu() {
+        let pid = std::process::id();
+        let mut planted = Vec::new();
+        for n in 0..32usize {
+            let d = std::env::temp_dir().join(format!("vis-pkg-http-{pid}-{n}"));
+            let _ = std::fs::remove_dir_all(&d);
+            std::fs::create_dir_all(&d).expect("trồng thư mục cũ");
+            std::fs::write(d.join("sentinel.txt"), "MA").expect("ghi sentinel");
+            planted.push(d);
+        }
+        let t = ThuMucTam::moi().expect("thư mục tạm");
+        assert!(
+            !planted.contains(&t.path().to_path_buf()),
+            "không được dùng tên cũ: {}",
+            t.path().display()
+        );
+        std::fs::write(t.path().join("x.txt"), "noi dung").expect("ghi");
+        assert_eq!(
+            std::fs::read_to_string(t.path().join("x.txt")).expect("đọc"),
+            "noi dung"
+        );
+        let created = t.path().to_path_buf();
+        drop(t);
+        assert!(!created.exists(), "drop phải dọn thư mục đã tạo");
+        for d in &planted {
+            assert_eq!(
+                std::fs::read_to_string(d.join("sentinel.txt")).expect("đọc sentinel"),
+                "MA"
+            );
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
 
     /// **ST-312d (VD-289)** — chứng minh `vis-pkg` không tự mở mạng: mọi byte đi qua
     /// `NetHost` được tiêm. Mock trả index rỗng một lần rồi EOF; không socket thật.

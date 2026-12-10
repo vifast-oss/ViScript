@@ -8233,3 +8233,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   + đầu chuỗi, dịch chỉ số); `vis-core` + `vis-interp` + `map_insert` PASS; `gate --fast` PASS.
 - **Bất biến**: `Clone` chỉ mục giữ nguyên (memcpy), ngữ nghĩa oldest-match/`co`/`co_cap`
   không đổi, API 317/26, 0 dep mới.
+
+### VD-580 — Sóng 183 (`plan/std-tempdir`): thư mục tạm độc quyền, tên không đoán được *(A0, 2026-12-10)*
+
+- **Bối cảnh**: review bảo mật P1 — `thu_muc_driver` (plugin WASI) dùng tên đoán được
+  `vis-plugin-wasi-driver-{pid}-{đếm}` trong `/tmp` dùng chung với `create_dir_all`, kẻ tấn
+  công cục bộ trồng sẵn symlink/thư mục là tráo được `driver.mjs`/`driver.py` chạy dưới quyền
+  nạn nhân, vượt sandbox WASI. Cùng bệnh ở bản sao chỉ-đọc của sandbox cap và ở
+  `ThuMucTam` của `vis-pkg` (sha kiểm trên byte bộ nhớ nhưng đọc lại từ đĩa).
+- **Sửa**:
+  1. Helper `wasi::tao_thu_muc_tam_rieng` (chỉ std): tên `{prefix}-{pid}-{đếm}-{entropy16}`
+     (Unix đọc `/dev/urandom`, fallback `RandomState`+thời gian/pid/đếm), `DirBuilder::create`
+     độc quyền 0700 trên Unix, thử lại khi trùng tên — symlink/thư mục trồng sẵn không bao giờ
+     được đi theo.
+  2. Driver: ghi bằng `OpenOptions::create_new` + mode 0600 (Unix); guard RAII giữ nguyên.
+  3. Sandbox: bản sao chỉ-đọc tạo đích bằng helper trước khi copy (bỏ `remove_dir_all`
+     trên đường đoán trước); thư mục con tạo bằng `create_dir`.
+  4. `vistest/ca.rs` (`vis test`): cùng bệnh ở đường sản phẩm của test runner — thư mục theo
+     ca dùng helper chung (đã promote `pub`), ghi `t.vis` bằng `create_new`.
+  5. `vis-pkg`: nhân bản helper cục bộ (không thêm dependency), bỏ `remove_dir_all`+`create_dir_all`.
+- **Test**: trồng tên cũ (thư mục + sentinel, và symlink trên Unix) tại cả 3 điểm — driver/bản
+  sao/thư mục tạm vẫn đi đường riêng, nội dung nguyên vẹn, mode 0700 được khẳng định;
+  `vis-plugin-host` 35 PASS, `vis-pkg` PASS; `gate --fast` PASS.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, API 317/26; hành vi song song nhiều test/plugin giữ nguyên
+  (tên riêng mỗi lần gọi — mạnh hơn cơ chế pid+đếm cũ).

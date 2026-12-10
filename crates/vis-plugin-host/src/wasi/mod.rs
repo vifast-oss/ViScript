@@ -41,6 +41,71 @@ pub use protocol::{HamPlugin, Manifest, ABI_EXPORT_PREFIX, ABI_HANDSHAKE, MAX_WA
 pub use runner::{tim_runtime, Runtime, HAN_MAC_DINH_MS};
 pub use sandbox::ChinhSach;
 
+/// **Sóng 183 (VD-580)** — entropy cho tên thư mục tạm: `/dev/urandom` (Unix) làm chính;
+/// fallback `RandomState` (seed từ OS theo thread) băm cùng thời gian+pid+bộ đếm.
+/// Chỉ std, không `unsafe`; đây là tên không đoán được + tạo độc quyền, không phải CSPRNG.
+fn entropy_tam(dem: u64) -> u64 {
+    #[cfg(unix)]
+    {
+        use std::io::Read;
+        let mut b = [0u8; 8];
+        if std::fs::File::open("/dev/urandom")
+            .ok()
+            .and_then(|mut f| f.read_exact(&mut b).ok())
+            .is_some()
+        {
+            return u64::from_le_bytes(b);
+        }
+    }
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+    let t = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(0);
+    let mut h = RandomState::new().build_hasher();
+    h.write_u64(t);
+    h.write_u64(std::process::id() as u64);
+    h.write_u64(dem);
+    h.finish()
+}
+
+static DEM_TAM: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Tạo thư mục tạm **độc quyền** (0700 trên Unix) với tên không đoán được trong
+/// thư mục tạm dùng chung: `create` nguyên tử nên thư mục/symlink trồng sẵn tại
+/// bất kỳ tên cũ nào cũng chỉ gây thử lại với tên mới, không bao giờ bị theo.
+pub fn tao_thu_muc_tam_rieng(prefix: &str) -> std::io::Result<PathBuf> {
+    use std::sync::atomic::Ordering;
+    for _ in 0..64 {
+        let dem = DEM_TAM.fetch_add(1, Ordering::Relaxed);
+        let ten = format!(
+            "{prefix}-{}-{dem:x}-{:016x}",
+            std::process::id(),
+            entropy_tam(dem)
+        );
+        let path = std::env::temp_dir().join(ten);
+        #[cfg(unix)]
+        let bld = {
+            use std::os::unix::fs::DirBuilderExt;
+            let mut b = fs::DirBuilder::new();
+            b.mode(0o700);
+            b
+        };
+        #[cfg(not(unix))]
+        let bld = fs::DirBuilder::new();
+        match bld.create(&path) {
+            Ok(()) => return Ok(path),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Err(std::io::Error::new(
+        std::io::ErrorKind::AlreadyExists,
+        "không tạo được thư mục tạm duy nhất sau 64 lần thử",
+    ))
+}
+
 /// Tiền tố guest path của các `cap[Dir]` được preopen (`/cap0`, `/cap1`, …).
 pub const GUEST_CAP_PREFIX: &str = "/cap";
 

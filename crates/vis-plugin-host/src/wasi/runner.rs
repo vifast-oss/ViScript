@@ -11,7 +11,7 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -236,28 +236,30 @@ impl Drop for ThuMucDriver {
 }
 
 fn thu_muc_driver() -> Result<ThuMucDriver> {
-    // **ST-300m3/QA**: mỗi lần gọi một thư mục riêng. Trước đây dùng chung
-    // `vis-plugin-wasi-driver` + ghi đè `driver.mjs`; hai test plugin chạy song song
-    // có thể đọc driver đang bị truncate ⇒ stdout rỗng/VS0501. Tên kèm pid + số thứ tự.
-    let dem = DEM.fetch_add(1, Ordering::Relaxed);
-    let d = std::env::temp_dir().join(format!(
-        "vis-plugin-wasi-driver-{}-{}",
-        std::process::id(),
-        dem
-    ));
-    fs::create_dir_all(&d).map_err(|e| {
-        Error::io(format!(
-            "không tạo được thư mục driver `{}`: {e}",
-            d.display()
-        ))
-    })?;
-    // **ST-315c review F2**: tạo guard **ngay** sau `create_dir_all` — lỗi ghi driver cũng dọn
-    // thư mục, không chỉ lỗi sau khi guard đã tồn tại.
+    // **Sóng 183 (VD-580)**: thư mục tạo độc quyền với tên không đoán được (helper chung).
+    // Tên cũ `{pid}-{đếm}` đoán được + `create_dir_all` cho phép kẻ tấn công cục bộ trồng
+    // sẵn thư mục/symlink để tráo `driver.mjs`/`driver.py` chạy dưới quyền nạn nhân.
+    let d = super::tao_thu_muc_tam_rieng("vis-plugin-wasi-driver")
+        .map_err(|e| Error::io(format!("không tạo được thư mục driver: {e}")))?;
+    // Guard dựng ngay sau khi tạo thư mục — lỗi ghi driver cũng dọn thư mục (ST-315c F2).
     let guard = ThuMucDriver(d);
     for (ten, noi_dung) in [("driver.mjs", DRIVER_MJS), ("driver.py", DRIVER_PY)] {
         let p = guard.duong().join(ten);
-        fs::write(&p, noi_dung)
-            .map_err(|e| Error::io(format!("không ghi được driver `{}`: {e}", p.display())))?;
+        let mut opts = fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        {
+            use std::io::Write;
+            let mut f = opts
+                .open(&p)
+                .map_err(|e| Error::io(format!("không ghi được driver `{}`: {e}", p.display())))?;
+            f.write_all(noi_dung.as_bytes())
+                .map_err(|e| Error::io(format!("không ghi được driver `{}`: {e}", p.display())))?;
+        }
     }
     Ok(guard)
 }
@@ -458,8 +460,6 @@ fn han_tu_moi_truong() -> u64 {
         .unwrap_or(HAN_MAC_DINH_MS)
 }
 
-static DEM: AtomicU64 = AtomicU64::new(0);
-
 #[cfg(test)]
 mod tests {
     use std::io::Cursor;
@@ -476,6 +476,79 @@ mod tests {
         let pa = a.duong().to_path_buf();
         drop(a);
         assert!(!pa.exists(), "RAII phải dọn thư mục driver");
+    }
+
+    /// **Sóng 183 (VD-580)** — trồng sẵn thư mục mang tên cũ đoán được: driver phải
+    /// đi tên riêng và nội dung sentinel không bị đụng.
+    #[test]
+    fn driver_khong_dung_ten_cu_da_trom() {
+        let pid = std::process::id();
+        let mut planted = Vec::new();
+        for n in 0..64u64 {
+            let d = std::env::temp_dir().join(format!("vis-plugin-wasi-driver-{pid}-{n}"));
+            let _ = std::fs::remove_dir_all(&d);
+            std::fs::create_dir_all(&d).expect("trồng thư mục cũ");
+            std::fs::write(d.join("driver.mjs"), "MA_doc").expect("ghi sentinel");
+            planted.push(d);
+        }
+        let g = super::thu_muc_driver().expect("driver vẫn tạo được");
+        assert!(
+            !planted.iter().any(|d| d.as_path() == g.duong()),
+            "driver không được dùng tên cũ bị trồng: {}",
+            g.duong().display()
+        );
+        assert_eq!(
+            std::fs::read_to_string(g.duong().join("driver.mjs")).unwrap(),
+            super::DRIVER_MJS
+        );
+        for d in &planted {
+            assert_eq!(
+                std::fs::read_to_string(d.join("driver.mjs")).unwrap(),
+                "MA_doc",
+                "sentinel nguyên vẹn"
+            );
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+
+    /// **Sóng 183 (VD-580)** — trồng symlink tại mọi tên cũ: driver không theo symlink,
+    /// thư mục driver có quyền 0700 (Unix).
+    #[cfg(unix)]
+    #[test]
+    fn driver_symlink_trong_san_khong_bi_theo() {
+        use std::os::unix::fs::PermissionsExt;
+        let pid = std::process::id();
+        let sentinel = crate::wasi::tao_thu_muc_tam_rieng("vis-plugin-sentinel").expect("sentinel");
+        std::fs::write(sentinel.join("driver.mjs"), "MA_doc").expect("ghi sentinel");
+        let mut links = Vec::new();
+        // Dải tên riêng (1000+) để hai test trồng sẵn không giẫm nhau khi chạy song song.
+        for n in 1000..1064u64 {
+            let l = std::env::temp_dir().join(format!("vis-plugin-wasi-driver-{pid}-{n}"));
+            let _ = std::fs::remove_file(&l);
+            std::os::unix::fs::symlink(&sentinel, &l).expect("trồng symlink");
+            links.push(l);
+        }
+        let g = super::thu_muc_driver().expect("driver vẫn tạo được");
+        assert!(!links.iter().any(|d| d.as_path() == g.duong()));
+        assert_eq!(
+            std::fs::read_to_string(g.duong().join("driver.mjs")).unwrap(),
+            super::DRIVER_MJS
+        );
+        assert_eq!(
+            std::fs::read_to_string(sentinel.join("driver.mjs")).unwrap(),
+            "MA_doc"
+        );
+        let mode = std::fs::metadata(g.duong())
+            .expect("metadata driver")
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(mode, 0o700, "thư mục driver phải 0700");
+        for l in links {
+            let _ = std::fs::remove_file(l);
+        }
+        drop(g);
+        let _ = std::fs::remove_dir_all(&sentinel);
     }
 
     #[test]
@@ -514,13 +587,7 @@ mod tests {
     fn chay_mot_vuot_tran_max_cong_1_byte_tra_vs0501() {
         use std::os::unix::fs::PermissionsExt;
 
-        let d = std::env::temp_dir().join(format!(
-            "vis-plugin-tran-{}-{}",
-            std::process::id(),
-            super::DEM.fetch_add(1, Ordering::Relaxed)
-        ));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).expect("tạo thư mục tạm");
+        let d = crate::wasi::tao_thu_muc_tam_rieng("vis-plugin-tran").expect("tạo thư mục tạm");
         let stub = d.join("runtime-gia.sh");
         std::fs::write(
             &stub,

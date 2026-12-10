@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-579`, 2026-12-10). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-580`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **568** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **569** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -582,3 +582,4 @@
 | VD-577 | Sóng 180 (`plan/std-getting-started`): bắt đầu nhanh + smoke vào cổng nhanh | đã chốt | 8181 |
 | VD-578 | Sóng 181 (`plan/std-diag-honest`): chẩn đoán đúng mã, đúng lúc | đã chốt | 8198 |
 | VD-579 | Sóng 182 (`plan/std-remove-index`): xoá khỏi chỉ mục tăng dần + gom `index_of` | đã chốt | 8218 |
+| VD-580 | Sóng 183 (`plan/std-tempdir`): thư mục tạm độc quyền, tên không đoán được | đã chốt | 8237 |

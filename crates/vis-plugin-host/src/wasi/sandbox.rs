@@ -9,7 +9,6 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use vis_plugin_abi::{Cap, Error, Result};
 
@@ -64,7 +63,7 @@ pub(crate) fn chuan_hoa_caps(caps: Vec<Cap>) -> Result<(Vec<Cap>, Vec<PathBuf>, 
     let mut ra = Vec::with_capacity(caps.len());
     let mut preopens = Vec::with_capacity(caps.len());
     let mut tam = Vec::new();
-    for (i, c) in caps.into_iter().enumerate() {
+    for c in caps.into_iter() {
         if c.kind != "Dir" {
             don_tam(&mut tam);
             return Err(Error::new(
@@ -101,12 +100,15 @@ pub(crate) fn chuan_hoa_caps(caps: Vec<Cap>) -> Result<(Vec<Cap>, Vec<PathBuf>, 
             });
             continue;
         }
-        let dich = std::env::temp_dir().join(format!(
-            "vis-plugin-ro-{}-{i}-{}.d",
-            std::process::id(),
-            DEM.fetch_add(1, Ordering::Relaxed)
-        ));
-        let _ = fs::remove_dir_all(&dich);
+        // **Sóng 183 (VD-580)**: đích sao chép tạo độc quyền, tên không đoán được —
+        // không `remove_dir_all` trên đường dẫn đoán trước rồi tạo lại.
+        let dich = match super::tao_thu_muc_tam_rieng("vis-plugin-ro") {
+            Ok(d) => d,
+            Err(e) => {
+                don_tam(&mut tam);
+                return Err(Error::io(format!("không tạo được bản sao chỉ đọc: {e}")));
+            }
+        };
         let mut dem = DemRo::default();
         if let Err(e) = sao_chep_ro(&root, &dich, &mut dem) {
             let _ = fs::remove_dir_all(&dich);
@@ -157,12 +159,7 @@ const MAX_RO_BYTES: u64 = 64 * 1024 * 1024;
 const MAX_RO_SAU: usize = 32;
 
 fn sao_chep_ro(goc: &Path, dich: &Path, dem: &mut DemRo) -> Result<()> {
-    fs::create_dir_all(dich).map_err(|e| {
-        Error::io(format!(
-            "không tạo được bản sao chỉ đọc `{}`: {e}",
-            dich.display()
-        ))
-    })?;
+    // `dich` đã được tạo độc quyền (0700) bởi caller — không tạo lại ở đây.
     sao_chep_vao(goc, dich, dem, 0)
 }
 
@@ -190,7 +187,9 @@ fn sao_chep_vao(goc: &Path, dich: &Path, dem: &mut DemRo, sau: usize) -> Result<
         }
         let dich_con = dich.join(muc.file_name());
         if loai.is_dir() {
-            fs::create_dir_all(&dich_con)
+            // Thư mục đích nằm trong bản sao 0700 của ta: tạo trực tiếp (không `all`)
+            // để mọi tên trùng đều là lỗi thay vì theo thư mục được trồng sẵn.
+            fs::create_dir(&dich_con)
                 .map_err(|e| Error::io(format!("không tạo được `{}`: {e}", dich_con.display())))?;
             sao_chep_vao(&muc.path(), &dich_con, dem, sau + 1)?;
         } else if loai.is_file() {
@@ -306,4 +305,43 @@ fn khoi_phuc_quyen(d: &Path) -> Result<()> {
     Ok(())
 }
 
-static DEM: AtomicU64 = AtomicU64::new(0);
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **Sóng 183 (VD-580)** — bản sao chỉ-đọc không đi qua tên cũ bị trồng sẵn.
+    #[test]
+    fn ban_sao_ro_khong_dung_ten_cu_da_trom() {
+        let src = crate::wasi::tao_thu_muc_tam_rieng("vis-plugin-ro-src").expect("src");
+        std::fs::write(src.join("a.txt"), "goc").expect("ghi gốc");
+        let pid = std::process::id();
+        let mut planted = Vec::new();
+        for n in 0..32u64 {
+            let d = std::env::temp_dir().join(format!("vis-plugin-ro-{pid}-0-{n}.d"));
+            let _ = std::fs::remove_dir_all(&d);
+            std::fs::create_dir_all(&d).expect("trồng thư mục cũ");
+            planted.push(d);
+        }
+        let (_ra, preopens, mut tam) =
+            super::chuan_hoa_caps(vec![Cap::dir(src.clone(), false)]).expect("chuẩn hoá cap");
+        assert_eq!(preopens.len(), 1);
+        assert!(
+            !planted.contains(&preopens[0]),
+            "bản sao không được dùng tên cũ: {}",
+            preopens[0].display()
+        );
+        assert!(!std::fs::symlink_metadata(&preopens[0])
+            .expect("metadata")
+            .file_type()
+            .is_symlink());
+        assert_eq!(
+            std::fs::read_to_string(preopens[0].join("a.txt")).expect("đọc bản sao"),
+            "goc"
+        );
+        super::don_tam(&mut tam);
+        for d in &planted {
+            let _ = std::fs::remove_dir_all(d);
+        }
+        let _ = std::fs::remove_dir_all(&src);
+    }
+}

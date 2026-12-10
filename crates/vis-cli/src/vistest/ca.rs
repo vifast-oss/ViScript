@@ -40,8 +40,8 @@ impl Kq {
 /// Tách khỏi vòng chọn ca để `--repeat` gọi lại nguyên xi từng lần; `--timeout` áp **mỗi lần**
 /// chạy của **cả hai** nhánh — `test fn` **và** fixture `.out/.err` (VD-270 mở rộng ST-105).
 ///
-/// `don_vi` là chỉ số **đơn vị** (ca × lần lặp, 0-based) — duy nhất kể cả khi `--jobs > 1`, nên
-/// thư mục tạm `vis-test-{pid}-{don_vi}` không đụng nhau giữa các worker.
+/// Thư mục tạm theo ca tạo **độc quyền** bằng helper chung của plugin-host (VD-580) —
+/// tên cũ `vis-test-{pid}-{don_vi}` đoán được khiến symlink trồng sẵn tráo được tệp sắp chạy.
 fn chay_mot_lan(
     don_vi: usize,
     p: &Path,
@@ -51,11 +51,24 @@ fn chay_mot_lan(
 ) -> Kq {
     if let Some((_, src)) = bai_test {
         // Ghi bản sao tạm, chạy `vis run` (interp hoặc VM), TAP theo **tên test**.
-        let d = std::env::temp_dir().join(format!("vis-test-{}-{}", std::process::id(), don_vi));
-        let _ = std::fs::remove_dir_all(&d);
-        let _ = std::fs::create_dir_all(&d);
+        let _ = don_vi; // chỉ số đơn vị không còn dùng đặt tên (helper tự bảo đảm duy nhất)
+        let d = match vis_plugin_host::wasi::tao_thu_muc_tam_rieng("vis-test") {
+            Ok(d) => d,
+            Err(e) => {
+                let m = format!("không tạo được thư mục tạm: {e}");
+                return Kq::hong(m.clone(), m);
+            }
+        };
         let tep = d.join("t.vis");
-        if let Err(e) = std::fs::write(&tep, src) {
+        let ghi = (|| -> std::io::Result<()> {
+            use std::io::Write;
+            let mut f = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&tep)?;
+            f.write_all(src.as_bytes())
+        })();
+        if let Err(e) = ghi {
             let m = format!("không ghi được bản sao: {e}");
             return Kq::hong(m.clone(), m);
         }
