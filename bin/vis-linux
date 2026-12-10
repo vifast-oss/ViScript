@@ -122,14 +122,14 @@ sync_tree() {
             "$REPO_ROOT/$d/" "$SSH_TARGET:$LINUX_DIR/$d/" ||
             die 3 "rsync '$d' thất bại (BLOCKED-ENV)"
     done
-    # Tệp gốc repo. `AGENTS.md` giữ đúng hành vi cũ: **best-effort** (lỗi rsync bị bỏ qua, không chặn
-    # đồng bộ). Hai shim `vis-dev`/`vis` (ST-143) — AGENTS §6 gọi `./vis-dev`/`./vis`; thiếu chúng thì
+    # Tệp gốc repo. `AGENTS.md` giữ đúng hành vi cũ: **best-effort** (lỗi rsync không chặn đồng bộ,
+    # nhưng từ VD-586 phải **in cảnh báo stderr** — không nuốt lặng). Hai shim `vis-dev`/`vis` (ST-143) — AGENTS §6 gọi `./vis-dev`/`./vis`; thiếu chúng thì
     # `../vis-dev` trong cây nguồn **không tồn tại** trên host ⇒ gate của `vis-soak` exit 127 (ST-140 gặp:
     # `JOURNAL/st140-gate-ps-lan1-sai-duong-dan.log`) ⇒ lỗi rsync là BLOCKED-ENV. Không `--delete`.
     for d in $SYNC_FILES; do
         [ -e "$REPO_ROOT/$d" ] || continue
         case "$d" in
-            AGENTS.md) rsync -a "$REPO_ROOT/$d" "$SSH_TARGET:$LINUX_DIR/$d" 2>/dev/null || true ;;
+            AGENTS.md) rsync -a "$REPO_ROOT/$d" "$SSH_TARGET:$LINUX_DIR/$d" || echo "vis-linux: cảnh báo: rsync AGENTS.md hỏng (best-effort, tiếp tục đồng bộ phần còn lại)" >&2 ;;
             *) rsync -a "$REPO_ROOT/$d" "$SSH_TARGET:$LINUX_DIR/$d" ||
                 die 3 "rsync '$d' thất bại (BLOCKED-ENV)" ;;
         esac
@@ -221,7 +221,7 @@ docker_run() { # $@ = lệnh
 }
 
 write_log() { # $1 = nội dung, $2 = tệp
-    printf '%s\n' "$1" >"$2"
+    printf '%s\n' "$1" >"$2" || die 1 "ghi log hỏng: $2"
     echo "sha256: $(sha256_stdin <"$2")"
     echo "log: $2"
 }

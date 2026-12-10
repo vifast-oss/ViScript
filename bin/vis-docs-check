@@ -388,6 +388,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.self_test:
         return self_test()
     root = Path(args.root).resolve()
+    # **VD-586 (P11)**: thư mục gốc không tồn tại là lỗi tham số (exit 2), không phải
+    # cây trống hợp lệ — giữ nguyên bỏ-qua-từng-tệp-thiếu bên trong check().
+    if not root.is_dir():
+        print(f"vis-docs-check: thư mục gốc không tồn tại/không phải thư mục: {args.root}", file=sys.stderr)
+        return 2
     problems, stats = check(root)
     if problems:
         for p in problems:

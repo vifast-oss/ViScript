@@ -28,7 +28,7 @@ if [ -z "$PYTHON" ]; then
     exit 2
 fi
 
-META="$(mktemp "${TMPDIR:-/tmp}/vis-dag-meta.XXXXXX")"
+META="$(mktemp "${TMPDIR:-/tmp}/vis-dag-meta.XXXXXX")" || { echo "vis-dag-check: không tạo được tệp tạm metadata" >&2; exit 2; }
 trap 'rm -f "$META"' EXIT
 if ! "$CARGO" metadata --manifest-path "$ROOT/Cargo.toml" --no-deps --format-version 1 >"$META" 2>/dev/null; then
     echo "vis-dag-check: không đọc được cargo metadata" >&2

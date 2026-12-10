@@ -90,6 +90,32 @@ elif [ "$rc" -ne 0 ] && echo "$out" | grep -q "không thấy cargo"; then
 else
     echo "not ok $n - thiếu cargo xử lý sai (rc=$rc): $out"; bad=$((bad + 1))
 fi
+# 5b) **VD-586 (A1 Bước 10)**: shim gốc `vis` không còn phụ thuộc `dirname` ngoài —
+# PATH sạch không có dirname vẫn tới được `bin/vis` (báo thiếu cargo như ca 5, không nổ 127).
+# Trên Git Bash, symlink `bash` vào thư mục PATH trống không chạy được qua shebang
+# `env` bản địa (symlink MSYS2 bị đọc như tệp text) ⇒ nhánh Windows kiểm tĩnh:
+# shim không được chứa `dirname`, phải dùng `${0%/*}` như `bin/vis` (đã có ca 5 chạy động).
+n=$((n + 1))
+case "$(uname -s 2>/dev/null)" in
+    MINGW* | MSYS* | CYGWIN*)
+        if grep -q 'dirname' "$VIS_ROOT/vis" || ! grep -qF '${0%/*}' "$VIS_ROOT/vis"; then
+            echo "not ok $n - shim gốc còn phụ thuộc dirname (kiểm tĩnh Windows)"; bad=$((bad + 1))
+        else
+            echo "ok $n - shim gốc không cần dirname (kiểm tĩnh Windows)"
+        fi
+        ;;
+    *)
+        mkdir -p "$tmp/nodir"
+        ln -sf "$(command -v bash)" "$tmp/nodir/bash"
+        out=$(env -i HOME=/nonexistent PATH="$tmp/nodir" "$tmp/nodir/bash" "$VIS_ROOT/vis" explain VS0107 2>&1)
+        rc=$?
+        if [ "$rc" -ne 0 ] && [ "$rc" -ne 127 ] && echo "$out" | grep -q "không thấy cargo"; then
+            echo "ok $n - shim gốc không cần dirname (rc=$rc)"
+        else
+            echo "not ok $n - shim gốc vẫn phụ thuộc dirname ngoài (rc=$rc): $out"; bad=$((bad + 1))
+        fi
+        ;;
+esac
 # 6) doc-examples: khối ```vis chứa "..." KHÔNG khai báo allowlist ⇒ đỏ
 mkdir -p "$tmp/6/docs"
 printf '# tài liệu âm\n\n```vis\nfor i in 0..10: ...\n```\n' > "$tmp/6/docs/neg.md"

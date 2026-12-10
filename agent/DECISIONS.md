@@ -8396,3 +8396,45 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   đổi; lát P1 (`--vm` native) **không** thuộc VD này — tách lát riêng chờ A0 chốt
   (giữ cờ hay xoá shim), vùng cấm đụng (tag nội bộ, `st309-qa`, archive/JOURNAL/reports)
   nguyên vẹn.
+
+### VD-586 — Bin-hardening đợt 1 (`plan/bin-hardening`): vá đường nuốt lỗi lặng của script cổng (A1+1b) *(A0, 2026-12-10)*
+
+- **Bối cảnh**: các script cổng còn điểm PASS-giả/false-success — lệnh con hỏng bị nuốt
+  lặng rồi script vẫn xanh (thiếu LICENSE vẫn PASS ở `vis-release`, `ls` hỏng qua guard
+  xoá thư mục cũ, `rm` xoá usage hỏng vẫn exit 0 ở `vis-gc-targets`, `awk` hỏng đếm thành
+  OK ở `vis-jobs`, ghi log hỏng vẫn in sha giả ở `vis-linux`, `mktemp` hỏng ở
+  `vis-dag-check`). Đợt này vá một nửa đầu của chuỗi A1→A3→B theo từng script (giữ
+  `set -u`, không `pipefail`/`-e` — hai việc đó ở đợt 2/3 sau).
+- **Sửa** (A1, theo thứ tự rủi ro thấp→cao, mỗi script một bước):
+  1. `vis-dag-check`: `mktemp` hỏng ⇒ exit 2 + thông điệp (stub trong `dag-check-self-test.sh`).
+  2. `vis-host-suite`: hai pipeline chẩn đoán grep thêm `|| true` (chặn rỗng ở đầu giữ nguyên).
+  3. `vis-targets`: ba grep chẩn đoán thêm `|| true` (điểm `comm`/mẫu `rc` không đụng ở đợt này).
+  4. `vis-jobs`: `active` rỗng/phi-số ⇒ exit 3 BLOCKED-ENV (khuôn cận sẵn có), hết OK-giả.
+  5. `vis-gate-windows`: pipeline `remote_head` thêm `|| true` cuối (cận exit 3 giữ nguyên).
+  6. `vis-soak`: truncate log `: >"$LOG" || exit 2` (cấm chuỗi `|| true` trong tệp này —
+     test `soak_script.rs` khóa nguyên văn).
+  7. `vis-linux`: `write_log` ghi hỏng ⇒ `die 1` (đổi exit cố ý #1); rsync `AGENTS.md`
+     giữ best-effort nhưng in cảnh báo stderr tường minh khi hụt (M1 — không nuốt lặng,
+     không đổi exit đợt đồng bộ).
+  8. `vis-gc-targets`: `du` hỏng đặt cờ `loihong` (đếm 0 kèm cảnh báo), `rm` hỏng đặt cùng cờ;
+     sau tổng kết `exit "$loihong"` (đổi exit cố ý #2).
+  9. `vis-release`: đọc danh sách thư mục cũ **một lần ra biến có kiểm mã** trước cả hai
+     guard FORCE (`ten_cu`, M2) — `ls` hỏng dừng exit 1 trước vòng xoá; vòng kiểm dùng
+     chính biến đó (bỏ process-sub); `rm -rf` hỏng ⇒ exit 1; thiếu/cp hỏng LICENSE ⇒
+     exit 1 (đổi exit cố ý #3, PASS chỉ in khi đủ thật); host-target cả hai nhánh bắt ra
+     biến `|| out=""`; canon bắt output ra biến tạm chỉ dùng khi thành công.
+  10. Shim gốc `vis`/`vis-dev`: thay `$(dirname "$0")` bằng `${0%/*}` (khỏi phụ thuộc
+     `dirname` ngoài trên Git Bash `env -i`; ca fixture mới khóa).
+- **Sửa kèm (Lát 1b, commit tách riêng trong cùng sóng)**: `bin/vis-docs-check --root`
+  không tồn tại/không phải thư mục ⇒ exit 2 + thông điệp (giữ bỏ-qua-từng-tệp trong
+  `check()` cho cây thử); `install.sh` shim-sync hỏng hai lần vẫn in cảnh báo stderr
+  (không đổi mã thoát installer ở sóng này).
+- **Test**: baseline vô hại chạy lại xanh (`vis-remote --self-test` 5 ok, `vis-docs-check
+  --self-test` 6 ca, `vis-soak --dry-run` 10 vòng, `vis-gate-windows --quick --dry-run`,
+  `vis-gc-targets --dry-run`); stub mới: `mktemp` hỏng (dag-check self-test), `ls` hỏng +
+  `rustc` hỏng (`test/release/run.sh` — sentinel nguyên vẹn, fallback host-target),
+  shim không dirname (`run_fixtures.sh` ca 5b, rc=78 báo thiếu cargo thay vì 127).
+- **Bất biến**: giữ nguyên `set -u` hiện hành, không thêm `-e`, không lật `pipefail` ở đợt
+  này; hợp đồng nhãn/exit giữ nguyên trừ đúng ba đường hỏng đổi exit cố ý ở mục 3/7/8;
+  0 mã Rust sản phẩm, 0 `install.ps1`; `vis-remote` không sửa (chỉ baseline self-test
+  trước/sau). Quy trình fleet: luật cặp đôi Muse Ember 1.1 ghi vào `AGENTS.md` §7 cùng đợt.

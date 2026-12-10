@@ -101,4 +101,17 @@ if ! grep -qF 'vis-dag-check: OK — 24 crate / 5 tầng' "$OUT_OK"; then
     exit 1
 fi
 
-echo "ok - vis-dag-check bắt 4 cạnh cấm + crate chưa khai tầng + thiếu crate; metadata sạch xanh"
+# **VD-586 (A1 Bước 1)**: `mktemp` hỏng ⇒ exit 2 + thông điệp rõ, không chết mơ hồ.
+mkdir -p "$TMP/stubbin"
+printf '#!/bin/sh\nexit 1\n' >"$TMP/stubbin/mktemp"
+chmod +x "$TMP/stubbin/mktemp"
+OUT_MK="$TMP/out-mktemp"
+PATH="$TMP/stubbin:$PATH" CARGO="$TMP/cargo-ok" bash "$ROOT/bin/vis-dag-check" >"$OUT_MK" 2>&1
+rc=$?
+if [ "$rc" -ne 2 ] || ! grep -qF 'không tạo được tệp tạm metadata' "$OUT_MK"; then
+    echo "not ok - mktemp hỏng không bị bắt đúng (rc=$rc)"
+    cat "$OUT_MK"
+    exit 1
+fi
+
+echo "ok - vis-dag-check bắt 4 cạnh cấm + crate chưa khai tầng + thiếu crate; metadata sạch xanh; mktemp hỏng ⇒ exit 2"

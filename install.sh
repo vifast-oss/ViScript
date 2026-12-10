@@ -288,8 +288,9 @@ chmod 755 "$TMP_DEST"
 mv -f "$TMP_DEST" "$DEST"
 TMP_DEST=""
 
-# shim sync
-VISUP_HOME="$HOME_DIR" "$DEST" shim sync >/dev/null 2>&1 || VISUP_HOME="$HOME_DIR" "$DEST" shim sync || true
+# shim sync (**VD-586/P12**: hỏng vẫn thử lần hai như cũ, nhưng phải in cảnh báo
+# stderr — không nuốt lặng; không đổi mã thoát của installer ở sóng này)
+VISUP_HOME="$HOME_DIR" "$DEST" shim sync >/dev/null 2>&1 || VISUP_HOME="$HOME_DIR" "$DEST" shim sync || echo "cảnh báo: visup shim sync hỏng (tiếp tục cài đặt; shim có thể thiếu — chạy lại 'visup shim sync' sau)" >&2
 
 # thêm PATH vào profile nếu cần
 if [ "$NO_MODIFY_PATH" -eq 0 ]; then

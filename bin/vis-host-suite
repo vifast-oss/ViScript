@@ -28,13 +28,13 @@ case "$so_ca" in
     ;;
 esac
 if ! "$CARGO" test --manifest-path "$ROOT/Cargo.toml" -p vis-cli --test host_conformance -- --nocapture >"$LOG" 2>&1; then
-  grep -E '^not ok' "$LOG" | sed 's/^/  /' >&2
+  grep -E '^not ok' "$LOG" | sed 's/^/  /' >&2 || true
   echo "vis-host-suite: HỎNG (log: $LOG)" >&2
   cp "$LOG" "${TMPDIR:-/tmp}/vis-host-suite-last.$$.log" 2>/dev/null || true
   exit 1
 fi
 printf '%-28s %s\n' ca ket-qua
-grep -E '^(ok|not ok) [0-9]+ - ' "$LOG" | while IFS= read -r dong; do
+{ grep -E '^(ok|not ok) [0-9]+ - ' "$LOG" || true; } | while IFS= read -r dong; do
   trang_thai=${dong%% *}
   ten=${dong#* - }
   if [ "$trang_thai" = ok ]; then

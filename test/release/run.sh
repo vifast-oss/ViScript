@@ -266,6 +266,23 @@ PY
 rc=$?
 [ "$rc" -eq 0 ]; check $? 'channel-stable.json đúng schema visup-channel1 tối thiểu'
 
+# **VD-586 (A1 Bước 9/M2)**: `ls` hỏng khi đọc thư mục cũ ⇒ dừng exit 1 TRƯỚC vòng
+# xoá, thư mục cũ nguyên vẹn, không in PASS giả.
+mkdir -p "$TMP/ls-stub"
+printf '#!/bin/sh\nexit 1\n' >"$TMP/ls-stub/ls"; chmod +x "$TMP/ls-stub/ls"
+OUT_OLD="$TMP/out-old"; mkdir -p "$OUT_OLD"
+printf 'sentinel\n' >"$OUT_OLD/vis"; printf 'x\n' >"$OUT_OLD/SHA256SUMS"
+out="$(CARGO_TARGET_DIR="$TMP/target-ls" PATH="$TMP/ls-stub:$FAKE_PATH" "$REL" --force --out-dir "$OUT_OLD" 2>&1)"; rc=$?
+[ "$rc" -ne 0 ]; check $? "ls hỏng ⇒ dừng trước vòng xoá (rc thật: $rc)"
+[ -f "$OUT_OLD/vis" ]; check $? 'ls hỏng: thư mục cũ nguyên vẹn (sentinel còn)'
+printf '%s' "$out" | grep -q 'không đọc được thư mục cũ'; check $? 'ls hỏng: thông điệp rõ'
+
+# **VD-586 (A1 Bước 9/P2)**: `rustc` hỏng ⇒ host-target rơi về nhánh python/fallback, dry-run vẫn exit 0.
+mkdir -p "$TMP/rustc-stub"
+printf '#!/bin/sh\nexit 1\n' >"$TMP/rustc-stub/rustc"; chmod +x "$TMP/rustc-stub/rustc"
+out="$(PATH="$TMP/rustc-stub:$FAKE_PATH" "$REL" --dry-run 2>&1)"; rc=$?
+[ "$rc" -eq 0 ]; check $? "rustc hỏng ⇒ fallback host-target, dry-run vẫn exit 0 (rc thật: $rc)"
+
 if [ "$fail" -ne 0 ]; then
     printf '# %s mục sai\n' "$fail" >&2
     exit 1

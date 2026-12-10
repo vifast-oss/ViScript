@@ -68,6 +68,7 @@ while IFS= read -r wt; do [ -n "$wt" ] && worktrees+=("$wt"); done < <(printf '%
 proj="$free"
 freed=0
 removed=0
+loihong=0
 for wt in ${worktrees[@]+"${worktrees[@]}"}; do
     [ -n "$wt" ] || continue
     wt_real="$(cd "$wt" 2>/dev/null && pwd -P)" || continue
@@ -141,10 +142,16 @@ for wt in ${worktrees[@]+"${worktrees[@]}"}; do
         continue
     fi
     size_k="$(du -sk "$t" 2>/dev/null | awk '{print $1}')"
-    size_k="${size_k:-0}"
+    case "$size_k" in
+        '' | *[!0-9]*)
+            echo "vis-gc-targets: không đo được dung lượng $t (du hỏng) — tính 0, đánh dấu lỗi" >&2
+            size_k=0
+            loihong=1
+            ;;
+    esac
     echo "CANDIDATE merged=$merged old=$old size=$((size_k / 1024))M $t"
     if [ "$APPLY" -eq 1 ]; then
-        rm -rf "$t" || { echo "vis-gc-targets: xoá lỗi: $t" >&2; continue; }
+        rm -rf "$t" || { echo "vis-gc-targets: xoá lỗi: $t" >&2; loihong=1; continue; }
         removed=$((removed + 1))
         freed=$((freed + size_k))
         proj=$((proj + size_k / 1024 / 1024))
@@ -162,3 +169,4 @@ if [ "$APPLY" -eq 1 ]; then
 else
     echo "vis-gc-targets: dry-run — thêm --apply để xoá (free=${after}G)"
 fi
+exit "$loihong"

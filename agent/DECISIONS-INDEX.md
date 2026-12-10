@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-581`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **574** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **575** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -588,3 +588,4 @@
 | VD-583 | Lát G2 Pha 2 (`plan/phase2-g2-leftover`): sửa chữ `VS0501`→`VS0507` + khóa biên NaN/rỗng | đã chốt | 8304 |
 | VD-584 | Sóng 186 (`plan/std-parser-recovery`): parser thu hồi theo câu lệnh thay fail-fast VD-35 | đã chốt | 8337 |
 | VD-585 | Legacy purge P2+P3 (`plan/legacy-purge`): xoá `AsyncNet::new` + atomic sổ mã | đã chốt | 8372 |
+| VD-586 | Bin-hardening đợt 1 (`plan/bin-hardening`): vá đường nuốt lỗi lặng của script cổng (A1+1b) | đã chốt | 8400 |

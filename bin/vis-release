@@ -123,11 +123,13 @@ vis_release_canon() {
         _vr_py="py -3"
     fi
     if [ -n "$_vr_py" ]; then
-        _vr_path="$($_vr_py -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1" 2>/dev/null | tr -d '\r' || printf '%s' "$1")"
-        [ -n "$_vr_path" ] || _vr_path="$1"
+        # **VD-586 (A1/R3)**: bắt ra biến tạm, chỉ dùng khi thành công — output in dở
+        # khi tiến trình chết không nối rác vào đường thật.
+        _vr_try="$($_vr_py -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1" 2>/dev/null | tr -d '\r')" || _vr_try=""
+        [ -n "$_vr_try" ] && _vr_path="$_vr_try"
     elif command -v realpath >/dev/null 2>&1; then
-        _vr_path="$(realpath -m "$1" 2>/dev/null | tr -d '\r' || printf '%s' "$1")"
-        [ -n "$_vr_path" ] || _vr_path="$1"
+        _vr_try="$(realpath -m "$1" 2>/dev/null | tr -d '\r')" || _vr_try=""
+        [ -n "$_vr_try" ] && _vr_path="$_vr_try"
     elif [ -d "$1" ]; then
         _vr_path="$(cd "$1" && pwd -P)"
     elif [ -d "$(dirname "$1")" ]; then
@@ -448,19 +450,23 @@ vis_release_find_py() {
 }
 
 vis_release_host_target() {
+    # **VD-586 (A1/P2)**: cả hai nhánh bắt ra biến (`|| out=""`) rồi mới in — hỏng
+    # giữa chừng vẫn về được fallback ở caller, không abort khi bật `-e` ở lát B.
     if command -v rustc >/dev/null 2>&1; then
-        rustc -vV 2>/dev/null | sed -n 's/^host: //p' | head -n 1
+        _out="$(rustc -vV 2>/dev/null | sed -n 's/^host: //p' | head -n 1)" || _out=""
+        printf '%s' "$_out"
         return
     fi
     _py="$(vis_release_find_py 2>/dev/null)" || _py=""
     if [ -n "$_py" ]; then
         # shellcheck disable=SC2086
-        $_py -c 'import platform; m=platform.machine().lower(); s=platform.system().lower();
+        _out="$($_py -c 'import platform; m=platform.machine().lower(); s=platform.system().lower();
 m={"amd64":"x86_64","x64":"x86_64","arm64":"aarch64"}.get(m,m)
 if s=="linux": print(f"{m}-unknown-linux-gnu")
 elif s=="darwin": print(f"{m}-apple-darwin")
 elif s=="windows": print(f"{m}-pc-windows-msvc")
-else: print(f"{m}-unknown-{s}")'
+else: print(f"{m}-unknown-{s}")' 2>/dev/null)" || _out=""
+        printf '%s' "$_out"
         return
     fi
     echo "unknown-unknown-unknown"
@@ -605,23 +611,26 @@ if [ -e "$OUT_DIR" ]; then
         echo "vis-release: $OUT_DIR tồn tại nhưng không phải thư mục" >&2
         exit 1
     fi
-    if [ "$FORCE" -eq 0 ] && [ -n "$(ls -A "$OUT_DIR" 2>/dev/null)" ]; then
+    # **VD-586 (A1/M2)**: đọc danh sách cũ một lần có kiểm mã trước cả hai guard —
+    # `ls` hỏng phải dừng trước vòng xoá, không qua như thư mục trống.
+    ten_cu="$(ls -A "$OUT_DIR" 2>/dev/null)" || { echo "vis-release: không đọc được thư mục cũ $OUT_DIR" >&2; exit 1; }
+    if [ "$FORCE" -eq 0 ] && [ -n "$ten_cu" ]; then
         echo "vis-release: $OUT_DIR không trống — dùng --force để tạo lại" >&2
         exit 1
     fi
     # **ST-314a (W4 F1)** + **ST-388b**: `--force` chỉ được xoá thư mục release cũ
     # (release-bins kèm .exe + 2 giấy phép + SHA256SUMS). Re-run sau khi sinh checksum
     # vẫn thẳng, nhưng `test-child`/`test-child.exe` và tệp lạ vẫn bị từ chối.
-    if [ "$FORCE" -eq 1 ] && [ -n "$(ls -A "$OUT_DIR" 2>/dev/null)" ]; then
+    if [ "$FORCE" -eq 1 ] && [ -n "$ten_cu" ]; then
         while IFS= read -r _ten; do
             [ -n "$_ten" ] || continue
             if ! vis_release_expected_name "$_ten"; then
                 echo "vis-release: $OUT_DIR chứa '$_ten' — không phải thư mục release cũ; từ chối --force" >&2
                 exit 1
             fi
-        done < <(ls -A "$OUT_DIR" 2>/dev/null)
+        done <<< "$ten_cu"
     fi
-    rm -rf "$OUT_DIR"
+    rm -rf "$OUT_DIR" || { echo "vis-release: xoá $OUT_DIR hỏng" >&2; exit 1; }
 fi
 mkdir -p "$OUT_DIR" || exit 1
 
@@ -636,7 +645,11 @@ for b in "${BINS[@]}"; do
     chmod 755 "$dst" || exit 1
 done
 for f in LICENSE-APACHE LICENSE-MIT; do
-    [ -f "$VIS_ROOT/$f" ] && cp "$VIS_ROOT/$f" "$OUT_DIR/$f"
+    if [ ! -f "$VIS_ROOT/$f" ]; then
+        echo "vis-release: thiếu $VIS_ROOT/$f" >&2
+        exit 1
+    fi
+    cp "$VIS_ROOT/$f" "$OUT_DIR/$f" || exit 1
 done
 
 # Artifact cuối chỉ chứa release-bins (kèm .exe) + giấy phép + SHA256SUMS.

@@ -155,12 +155,12 @@ run_matrix() {
         pass=$((pass + 1))
       elif [ "$label" = "$SQLITE_LABEL" ] && expected_red "$c" "$t"; then
         printf '%-16s %-28s %s\n' "$c" "$t" EXPECTED_RED
-        grep -m1 -E '^error' "$LOG" | sed 's/^/  /'
+        grep -m1 -E '^error' "$LOG" | sed 's/^/  /' || true
         printf '  ly do: %s\n' "$LY_DO"
         expected=$((expected + 1))
       else
         printf '%-16s %-28s %s\n' "$c" "$t" FAIL
-        grep -m2 -E '^error' "$LOG" | sed 's/^/  /'
+        grep -m2 -E '^error' "$LOG" | sed 's/^/  /' || true
         bad=$((bad + 1))
       fi
     done
@@ -173,7 +173,7 @@ run_matrix() {
       pass=$((pass + 1))
     else
       printf '%-16s %-28s %s\n' "$c" "$t" FAIL
-      grep -m2 -E '^error' "$LOG" | sed 's/^/  /'
+      grep -m2 -E '^error' "$LOG" | sed 's/^/  /' || true
       bad=$((bad + 1))
     fi
   done

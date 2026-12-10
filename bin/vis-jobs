@@ -81,6 +81,12 @@ fi
 
 if [ "$CHECK" -eq 1 ]; then
     active=$(printf '%s\n' "$jobs" | awk -F'\t' '$4 != "PROTECTED" && $1 != "" { n++ } END { print n + 0 }')
+    case "$active" in
+        '' | *[!0-9]*)
+            echo "vis-jobs: không đếm được job nền (BLOCKED-ENV)" >&2
+            exit 3
+            ;;
+    esac
     if [ "$active" -gt 0 ]; then
         echo "vis-jobs: còn $active job nền chưa bảo vệ (--protect <pid> nếu cố ý)" >&2
         exit 1

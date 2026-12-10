@@ -117,7 +117,7 @@ echo "vis-soak: TMPDIR=$TMPDIR (ngoài repo, dọn khi thoát)" >&2
 
 mkdir -p "$(dirname "$LOG")" || exit 2
 if [ "$APPEND" -ne 1 ]; then
-    : >"$LOG"
+    : >"$LOG" || exit 2
 fi
 echo "vis-soak: log: $LOG" >&2
 tong=0
