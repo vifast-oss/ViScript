@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-588` · **HOÀN TẤT WEB W1 LÁT REPO `ST-504a..b` · chép pack playground + rebuild wasm · API-STD 317/26 module · `951` QUEUE · deploy jp + đợt 3 B -e (MASTER-PLAN))**
+# Trạng thái hiện hành ViScript (`VD-589` · **HOÀN TẤT WEB REDESIGN `ST-505a..b` · giao diện ViFast + playground nhúng, mặc định VM · API-STD 317/26 module · `953` QUEUE · đợt 3 B -e (MASTER-PLAN))**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,21 +28,21 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-588` | **ỔN ĐỊNH** | Web W1 ghép `--ff-only` từ `plan/web-w1-playground`; `ST-504a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/web-w1-playground`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Deploy `jp` là thao tác máy chủ tách riêng sau R124. |
+| **`main`** | commit chốt `[ST-00]` `VD-589` | **ỔN ĐỊNH** | Web redesign ghép `--ff-only` từ `plan/web-redesign`; `ST-505a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-10` (ghim `b2e6a309...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Web W1 lát repo đã hoàn tất (`VD-588` — chép pack + rebuild wasm)
+## 2. Web redesign đã hoàn tất (`VD-589` — giao diện ViFast + nhúng playground)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-588`) · [`reports/R124-viscript.md`](reports/R124-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-589`) · [`reports/R125-viscript.md`](reports/R125-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-504a`** | **DONE** | 22 tệp pack vào `web/` + 2 sidecar R3; `bin/vis-web-build` vá (unset CARGO_TARGET_DIR, chống symlink, sums nguyên tử); ca `json_encode_result` trong wasm-suite; link README/getting-started. |
-| **`ST-504b`** | **DONE** | `VD-588` + 951 QUEUE; index 577. |
+| **`ST-505a`** | **DONE** | Design system kem ấm/đỏ đồng bộ ViFast, editor gutter+tô cú pháp dùng chung, sidebar+lọc bài, mặc định VM; widget nhúng tour/guide; nginx 404 asset. Đã deploy lại `jp`. |
+| **`ST-505b`** | **DONE** | `VD-589` + 953 QUEUE; index 578. |
 
 - **API-STD**: giữ **317 hàm**, 26 module; `API-CODES` giữ 57.
 - **Test**: `ps`+`psvn` **4369/4369** (gồm smoke 78/78); conformance 577/577.

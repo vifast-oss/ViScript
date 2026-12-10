@@ -29,3 +29,25 @@
 - **Ghi chú:** thư mục `dist.bak-*` giữ tối đa 3 bản (script tự dọn sau khi bản mới
   up thành công). Đổi nội dung sau này: build lại bằng `bin/vis-web-build --apply`
   rồi chạy lại `web/deploy/vis-web-deploy.sh --apply`.
+
+## Deploy redesign — 2026-12-10 (sau R125)
+
+- **Đích:** cùng `/opt/viscript-web` trên `jp`; artifact từ mã nguồn
+  commit `f2a50667` (VD-589) qua `bin/vis-web-build --apply` rồi
+  `web/deploy/vis-web-deploy.sh --apply` (dry-run sạch trước).
+  Wasm giữ nguyên sha `095aadbd4759…` (0 tệp Rust đổi), gzip-9 1.476.348 B.
+- **Nghiệm thu trực tiếp bằng agent-browser trên site sống (đều đạt):**
+  trang chính hiện segmented VM được chọn mặc định (`aria-pressed=true`,
+  select=`vm`), gutter + tô cú pháp (`span.tok-*`) có mặt, sidebar 12 bài;
+  chọn “Báo cáo doanh số” + Chạy cho stdout đúng (`tổng: 520…`, exit 0);
+  tour đủ 12 widget `.pg-embed`, Bài 1 ra `Xin chào, ViScript!`, Bài 12 ra
+  đúng bảng điểm lớp; widget VS0413 ở trang lỗi-thường-gặp cho exit 2 + chẩn
+  đoán `VS0413`; trang bắt-đầu-nhanh widget chạy đúng. Ảnh chụp lưu
+  `/tmp/agent-browser-live/{index,tour}.png` ở máy làm việc.
+- **Ghi nhận giữ nguyên từ hai lượt kiểm thử bản VD-588:** SPA fallback cũ đã
+  sửa ở nginx của bản redesign (asset có đuôi thiếu ⇒ 404 thật, kiểm chứng
+  bằng ma trận 13 URI trên cấu hình repo); các cảnh báo console meta-CSP và
+  redirect 302/307 là ghi nhận quen thuộc, không chặn vận hành.
+- **Rollback của lượt redesign:** dòng `# rollback (một dòng)` do script deploy
+  in ở lượt áp này (TS mới) — xem log phiên deploy trong lịch sử phiên làm việc;
+  thư mục `dist.bak-<TS>` trên `jp` là đệm lui.
