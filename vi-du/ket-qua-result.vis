@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Lỗi có kiểm soát bằng Result: hàm trả về Ok/Err, match xử lý từng nhánh,
+# toán tử ? đẩy lỗi lên hàm bao ngoài cũng trả Result.
+# Chạy: ./vis run vi-du/ket-qua-result.vis
+
+# Hàm trả Result[int, str]: thành công cho Ok(giá trị), thất bại cho Err(thông điệp).
+fn chia_an_toan(tu_so: int, mau_so: int) -> Result[int, str]:
+    if mau_so == 0:
+        Err("không chia được cho 0 (tử số = {tu_so})")
+    else:
+        Ok(tu_so / mau_so)
+
+# Toán tử `?` chỉ dùng được trong hàm CŨNG trả Result.
+# Nếu biểu thức là Err, `?` trả Err đó ra khỏi hàm ngay; nếu là Ok, nó lấy giá trị bên trong.
+fn tinh_trung_binh(tong: int, so_phan_tu: int) -> Result[int, str]:
+    let tb = chia_an_toan(tong, so_phan_tu)?
+    Ok(tb)
+
+fn in_ket_qua(nhan: str, r: Result[int, str]):
+    match r:
+        Ok(v):
+            print("{nhan}: Ok = {v}")
+        Err(loi):
+            print("{nhan}: Err = {loi}")
+
+fn main():
+    # Trường hợp thành công: match thấy Ok.
+    let a = chia_an_toan(10, 2)
+    in_ket_qua("10 / 2", a)
+
+    # Trường hợp lỗi: match thấy Err.
+    let b = chia_an_toan(7, 0)
+    in_ket_qua("7 / 0", b)
+
+    # Dùng hàm có `?`: lỗi được đẩy lên tự động.
+    let c = tinh_trung_binh(20, 4)
+    in_ket_qua("trung bình 20/4", c)
+
+    let d = tinh_trung_binh(9, 0)
+    in_ket_qua("trung bình 9/0", d)

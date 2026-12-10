@@ -16,18 +16,17 @@
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
 <span class="brand"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
-<a href="../index.html">Chạy code</a>
+<a href="../playground.html">Chạy code</a>
 <a href="./tour.html">Học theo tour</a>
 <a href="./bat-dau-nhanh.html" aria-current="page">Bắt đầu nhanh</a>
 <a href="./loi-thuong-gap.html">Lỗi thường gặp</a>
+<a href="./mini-game.html">Trò chơi</a>
 </nav>
 <main class="guide">
 <h1>Bắt đầu nhanh trên web</h1>
-<p>Trang này là bản web của tài liệu &quot;Bắt đầu nhanh với ViScript&quot;: khác biệt duy nhất là <strong>không cần cài đặt máy</strong>. Bạn viết mã ngay trong ô soạn thảo của trang Chơi/Chạy code và bấm <strong>Chạy</strong> — chương trình chạy trong trình duyệt của chính bạn, không gửi lên máy chủ.</p>
+<p>Trang này là bản web của tài liệu &quot;Bắt đầu nhanh với ViScript&quot;: khác biệt duy nhất là <strong>không cần cài đặt máy</strong>. Bạn viết mã ngay trong ô soạn thảo của trang Chơi/Chạy code và bấm <strong>Chạy</strong>, chương trình chạy trong trình duyệt của chính bạn, không gửi lên máy chủ.</p>
 <h2>1. Chương trình đầu tiên (30 giây)</h2>
-<p>Dán đoạn mã sau vào ô soạn thảo rồi bấm <strong>Chạy</strong>:</p>
-<pre class="code"><code>let ten = &quot;ViScript&quot;
-print(&quot;Xin chào, {ten}!&quot;)</code></pre>
+<p>Đọc đoạn mã trong khung dưới đây rồi bấm nút <strong>▶</strong> trong khung mã:</p>
 <div class="pg-embed" data-title="Thử ngay trên trang này"><template class="pg-source">let ten = "ViScript"
 print("Xin chào, {ten}!")
 </template></div>
@@ -39,19 +38,19 @@ print("Xin chào, {ten}!")
 <ul><li><code>print(...)</code> in ra một dòng; muốn in nhiều giá trị thì truyền nhiều đối số cách nhau</li></ul>
 <p>bằng dấu cách, ví dụ <code>print(&quot;n=&quot;, 42)</code>.</p>
 <p>Thử ngay: đổi chữ <code>ViScript</code> trong dòng <code>let ten = ...</code> thành tên của bạn rồi chạy lại.</p>
-<blockquote><p>Trang này không có REPL (ô gõ từng dòng ở máy thật): bản web chỉ có ô soạn thảo cả chương trình và nút <strong>Chạy</strong>. <em>(Mới so với tài liệu gốc — xem ghi chú nguồn ở cuối trang.)</em></p></blockquote>
+<blockquote><p>Trang này không có REPL (ô gõ từng dòng ở máy thật): bản web chỉ có ô soạn thảo cả chương trình và nút <strong>Chạy</strong>. <em>(Mới so với tài liệu gốc; xem ghi chú nguồn ở cuối trang.)</em></p></blockquote>
 <h2>2. Thêm một hàm nhỏ</h2>
-<p>Biểu thức cuối cùng trong thân hàm là giá trị trả về — không cần <code>return</code>:</p>
+<p>Biểu thức cuối cùng trong thân hàm là giá trị trả về, không cần <code>return</code>:</p>
 <pre class="code"><code>fn binh_phuong(x: int) -&gt; int:
     x * x
 
 print(binh_phuong(7))</code></pre>
 <p>Kết quả:</p>
 <pre class="code"><code>49</code></pre>
-<p>Muốn đi tiếp theo thứ tự có sẵn, hãy mở <strong>Học theo tour</strong>: 12 bài chạy được ngay, từ <code>print</code> đầu tiên tới báo cáo lớp học tổng hợp ở bài cuối.</p>
+<p>Muốn đi tiếp theo thứ tự có sẵn, hãy mở <strong>Học theo tour</strong>: 19 bài chạy được ngay, từ <code>print</code> đầu tiên tới trait và impl ở bài cuối.</p>
 <h2>3. Đọc kết quả chạy</h2>
 <p>Trang playground tách kết quả thành ba phần:</p>
-<table><thead><tr><th>Khung</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>Những gì chương trình <code>print</code> ra</td></tr><tr><td><strong>stderr / chẩn đoán</strong></td><td>Lỗi cú pháp, lỗi kiểu hoặc lỗi lúc chạy — thường có dạng <code>Dòng X, cột Y: error VSxxxx: …</code></td></tr><tr><td><strong>exit</strong></td><td>Mã thoát của chương trình, kèm thời gian chạy</td></tr></tbody></table>
+<table><thead><tr><th>Khung</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>Những gì chương trình <code>print</code> ra</td></tr><tr><td><strong>stderr / chẩn đoán</strong></td><td>Lỗi cú pháp, lỗi kiểu hoặc lỗi lúc chạy, thường có dạng <code>Dòng X, cột Y: error VSxxxx: …</code></td></tr><tr><td><strong>exit</strong></td><td>Mã thoát của chương trình, kèm thời gian chạy</td></tr></tbody></table>
 <p>Mã thoát thường gặp:</p>
 <table><thead><tr><th>Mã</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>0</code></td><td>Chạy sạch</td></tr><tr><td><code>1</code></td><td><code>main</code> trả <code>Result.Err</code> (lỗi dự kiến do chương trình tự báo)</td></tr><tr><td><code>2</code></td><td>Lỗi cú pháp/kiểu trước khi chạy, hoặc dùng tới tính năng bản web không có (<code>VS0604</code>)</td></tr><tr><td><code>101</code></td><td>Trap lúc chạy: <code>assert</code> thất bại, chia cho 0, chỉ số ngoài phạm vi, tràn <code>i64</code>, vượt ngân sách</td></tr></tbody></table>
 <p>Bảng đầy đủ và cách sửa từng lỗi hay gặp nằm ở trang <strong>Lỗi thường gặp</strong>.</p>
@@ -62,14 +61,14 @@ print(binh_phuong(7))</code></pre>
 <ul><li><strong>Không có tham số dòng lệnh và nhập liệu tương tác</strong>: thân nguồn gửi cho máy ảo</li></ul>
 <p>chính là chương trình của bạn; không có ô nào để truyền <code>args</code> hay gõ stdin.</p>
 <ul><li><strong>Mỗi lượt chạy có trần thời gian</strong> (mặc định 10 giây): vòng lặp vô hạn sẽ bị dừng</li></ul>
-<p>và Worker được tạo lại — hãy sửa điều kiện lặp rồi chạy lại.</p>
+<p>và Worker được tạo lại, hãy sửa điều kiện lặp rồi chạy lại.</p>
 <ul><li><strong>Đầu ra rất dài bị cắt</strong>: mỗi luồng (stdout/stderr) chỉ hiển thị tối đa 256 KiB đầu</li></ul>
 <p>và trang sẽ ghi &quot;bị cắt&quot; khi vượt.</p>
 <ul><li><strong>Chỉ một lỗi được báo trước</strong>: parser báo lỗi đầu tiên; sửa xong lỗi đó rồi chạy</li></ul>
 <p>lại để xem lỗi kế tiếp (nếu có).</p>
-<p>Khi muốn chạy tệp thật, dùng thư viện chuẩn đầy đủ hoặc tạo dự án, hãy cài <code>visup</code> ở máy thật theo tài liệu gốc — phần cài đặt máy được lược bỏ ở trang web này có chủ ý.</p>
+<p>Khi muốn chạy tệp thật, dùng thư viện chuẩn đầy đủ hoặc tạo dự án, hãy cài <code>visup</code> ở máy thật theo tài liệu gốc. Phần cài đặt máy được lược bỏ ở trang web này có chủ ý.</p>
 <h2>5. Học tiếp</h2>
-<ul><li><strong>Học theo tour</strong> — 12 bài có thứ tự, mỗi bài bấm một nút là chạy ngay.</li><li><strong>Tra cứu</strong> — cú pháp rút gọn để đối chiếu nhanh khi đang viết.</li><li><strong>Lỗi thường gặp</strong> — bảng mã thoát và cách sửa các lỗi phổ biến nhất.</li></ul>
+<ul><li><strong>Học theo tour</strong>: 19 bài có thứ tự, mỗi bài bấm một nút là chạy ngay.</li><li><strong>Tra cứu</strong>: cú pháp rút gọn để đối chiếu nhanh khi đang viết.</li><li><strong>Lỗi thường gặp</strong>: bảng mã thoát và cách sửa các lỗi phổ biến nhất.</li></ul>
 <hr>
 </main>
 <footer class="guide-foot"><a href="./tra-cuu.html">Tra cứu &amp; Thư viện chuẩn (khung chờ Pha 5)</a></footer>

@@ -67,11 +67,22 @@ function scanCharEnd(src, i) {
 }
 
 /** Tìm `}` đóng nội suy bắt đầu tại src[i]=='{' (đếm độ sâu, bỏ qua chuỗi/con trong). */
-function findInterpEnd(src, i, multiline) {
+function findInterpEnd(src, i, multiline, nest = 0) {
+  if (nest > 80) {
+    // Nội suy lồng quá sâu (chỉ khi dán mã lạ): đếm ngoặc thô, không đệ quy —
+    // thà lệch biên một chút còn hơn tràn ngăn xếp làm hỏng cả ô soạn.
+    let d = 0;
+    while (i < src.length) {
+      if (src[i] === "{") d++;
+      else if (src[i] === "}") { d--; if (d === 0) return i + 1; }
+      i++;
+    }
+    return -1;
+  }
   let depth = 0;
   while (i < src.length) {
     const open = parseStringOpen(src, i);
-    if (open) { i = scanQuotedEnd(src, i); continue; }
+    if (open) { i = scanQuotedEnd(src, i, nest + 1); continue; }
     const c = src[i];
     if (c === "'") {
       const e = scanCharEnd(src, i);
@@ -98,7 +109,7 @@ function findInterpEnd(src, i, multiline) {
 }
 
 /** Biên cuối (đã đóng hoặc tới cuối dòng/tệp) của chuỗi bắt đầu tại `start`. */
-function scanQuotedEnd(src, start) {
+function scanQuotedEnd(src, start, nest = 0) {
   const info = parseStringOpen(src, start);
   if (!info) return start + 1;
   let i = start + info.len;
@@ -113,7 +124,7 @@ function scanQuotedEnd(src, start) {
     }
     if (info.interp && c === "{") {
       if (src[i + 1] === "{") { i += 2; continue; }
-      const e = findInterpEnd(src, i, info.multiline);
+      const e = findInterpEnd(src, i, info.multiline, nest);
       if (e < 0) return info.multiline ? src.length : i;
       i = e;
       continue;
@@ -124,7 +135,7 @@ function scanQuotedEnd(src, start) {
 }
 
 /** HTML cho một chuỗi: phần văn bản màu chuỗi, `{expr}` nội suy được tô như mã thường. */
-function highlightString(src, start) {
+function highlightString(src, start, nest = 0) {
   const info = parseStringOpen(src, start);
   const end = scanQuotedEnd(src, start);
   let html = span("tok-str", src.slice(start, start + info.len));
@@ -150,7 +161,7 @@ function highlightString(src, start) {
         i += 2;
         continue;
       }
-      const e = findInterpEnd(src, i, info.multiline);
+      const e = findInterpEnd(src, i, info.multiline, nest);
       if (e < 0 || e > end) {
         buf += src.slice(i, end);
         i = end;
@@ -158,7 +169,7 @@ function highlightString(src, start) {
       }
       flush();
       html += span("tok-interp", "{");
-      html += highlightCode(src.slice(i + 1, e - 1));
+      html += highlightCode(src.slice(i + 1, e - 1), nest + 1);
       html += span("tok-interp", "}");
       i = e;
       continue;
@@ -234,7 +245,8 @@ function scanNumberEnd(src, start) {
 }
 
 // ---- Quét mã nguồn (script mode) ----
-function highlightCode(src) {
+function highlightCode(src, nest = 0) {
+  if (nest > 80) return escHtml(src); // lồng quá sâu: trơn nhưng không vỡ ô soạn
   let html = "";
   let i = 0;
   let prev = ""; // token/dấu câu đáng kể gần nhất (cho ngữ cảnh kiểu ở dưới)
@@ -257,7 +269,7 @@ function highlightCode(src) {
     }
 
     if (parseStringOpen(src, i)) {
-      const r = highlightString(src, i);
+      const r = highlightString(src, i, nest);
       html += r.html;
       i = r.end;
       prev = '"';
@@ -338,9 +350,77 @@ export function mountTextareaHighlight(textarea, pre) {
   return render;
 }
 
-/** Tô màu mọi khối mã tĩnh `<pre class="code"><code>…` trong phạm vi doc. */
+/** Chép văn bản vào bộ nhớ tạm (Clipboard API, dự phòng bằng cách chọn ô tạm). */
+export async function copyToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch { /* xuống đường dự phòng bên dưới */ }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function ganNutCopy(pre) {
+  if (pre.querySelector(".btn-copy-code")) return;
+  const codeEl = pre.querySelector("code");
+  // Khối một dòng (lệnh cài dài): đặt nút ngay dưới khối để không che chữ.
+  // Khối nhiều dòng: nút nổi ở góc trên phải như các trang mã thông dụng.
+  const singleLine = !pre.textContent.replace(/\s+$/, "").includes("\n");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-copy-code" + (singleLine ? " copy-below" : "");
+  btn.textContent = "Sao chép";
+  btn.title = "Sao chép khối mã";
+  btn.setAttribute("aria-label", "Sao chép khối mã");
+  btn.addEventListener("click", async () => {
+    const ok = await copyToClipboard(codeEl ? codeEl.textContent : pre.textContent);
+    btn.textContent = ok ? "Đã chép" : "Lỗi chép";
+    setTimeout(() => { btn.textContent = "Sao chép"; }, 1200);
+  });
+  if (singleLine) pre.after(btn);
+  else pre.appendChild(btn);
+}
+
+/** Bọc khối mã tĩnh nhiều dòng với cột số hàng ở bên trái (đồng bộ dòng dọc). */
+function ganSoHang(pre) {
+  if (pre.classList.contains("has-line-numbers")) return;
+  const codeEl = pre.querySelector("code");
+  const text = codeEl ? codeEl.textContent : pre.textContent;
+  const lines = text.replace(/\n$/, "").split("\n");
+  if (lines.length < 2) return;
+  const wrap = document.createElement("div");
+  wrap.className = "code-lines";
+  const gutter = document.createElement("div");
+  gutter.className = "code-gutter";
+  gutter.setAttribute("aria-hidden", "true");
+  gutter.textContent = lines.map((_, i) => String(i + 1)).join("\n");
+  pre.before(wrap);
+  wrap.appendChild(gutter);
+  wrap.appendChild(pre);
+  pre.classList.add("has-line-numbers");
+}
+
+/** Tô màu mọi khối mã tĩnh `<pre class="code"><code>…` trong phạm vi doc, kèm nút sao chép. */
 export function highlightStaticBlocks(doc = document) {
   for (const code of doc.querySelectorAll("pre.code code")) {
     code.innerHTML = highlightHtml(code.textContent);
+  }
+  for (const pre of doc.querySelectorAll("pre.code")) {
+    ganSoHang(pre);
+  }
+  for (const pre of doc.querySelectorAll("pre.code, .install-vi pre")) {
+    ganNutCopy(pre);
   }
 }

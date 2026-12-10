@@ -105,7 +105,7 @@ function onWorkerMessage(ev) {
       badge.className = "badge " + (msg.exit === 0 ? "ok" : "bad");
       badge.textContent = "exit: " + msg.exit;
       els.exit.replaceChildren(badge, document.createTextNode(" · " + msg.runMs + " ms" + note));
-      setStatus(msg.exit === 0 ? "Chạy xong" : "Chạy lỗi (exit " + msg.exit + ") — xem stderr",
+      setStatus(msg.exit === 0 ? "Chạy xong" : "Chạy lỗi (exit " + msg.exit + "), xem stderr",
                 msg.exit === 0 ? "ready" : "error");
     });
     return;
@@ -125,7 +125,7 @@ function runNow() {
   if (!worker || !ready || busy) return;
   const source = els.source.value;
   if (new TextEncoder().encode(source).length > SOURCE_MAX_BYTES) {
-    setStatus("source vượt " + SOURCE_MAX_BYTES + " byte — không gửi lên worker", "error");
+    setStatus("source vượt " + SOURCE_MAX_BYTES + " byte, không gửi lên worker", "error");
     return;
   }
   busy = true;
@@ -143,11 +143,11 @@ function runNow() {
   timer = setTimeout(() => {
     els.stdout.textContent = "";
     els.stderr.textContent =
-      "Quá " + (TIMEOUT_MS / 1000) + " giây — lượt chạy đã bị dừng (budget/fuel của khách " +
+      "Quá " + (TIMEOUT_MS / 1000) + " giây, lượt chạy đã bị dừng (budget/fuel của khách " +
       "chưa kịp chặn). Worker được tạo lại; hãy thử lại.";
     els.stderr.classList.add("has-error");
     els.exit.textContent = "timeout";
-    setStatus("timeout — đang tạo worker mới…", "error");
+    setStatus("timeout, đang tạo worker mới…", "error");
     respawn();
   }, TIMEOUT_MS);
 }

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sân chơi ViScript — Chạy code ngay trên web</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
+<link rel="icon" href="./brand/viscript-icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="./brand/viscript-icon-192.png">
+<link rel="apple-touch-icon" href="./brand/viscript-icon-192.png">
+<link rel="manifest" href="./brand/site.webmanifest">
+<meta name="theme-color" content="#C0392B">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="mainnav" aria-label="Điều hướng chính">
+  <span class="brand"><img class="brand-icon" src="./brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
+  <a href="./playground.html" aria-current="page">Chạy code</a>
+  <a href="./guide/tour.html">Học theo tour</a>
+  <a href="./guide/bat-dau-nhanh.html">Bắt đầu nhanh</a>
+  <a href="./guide/loi-thuong-gap.html">Lỗi thường gặp</a>
+  <a href="./guide/mini-game.html">Trò chơi</a>
+  <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+</nav>
+
+<main>
+  <!-- Playground đầy đủ -->
+  <section id="playground" aria-labelledby="playgroundTitle">
+    <h1 id="playgroundTitle" class="section-title">Sân chơi đầy đủ</h1>
+    <p class="section-lede">Chọn một bài trong 19 bài tour hoặc tự soạn mã rồi bấm Chạy (hoặc <kbd>Ctrl</kbd> + <kbd>Enter</kbd>). Mọi thứ chạy trong trình duyệt của bạn.</p>
+    <div class="chips" aria-label="Điểm nổi bật">
+      <span class="chip">19 bài học chạy được ngay</span>
+      <span class="chip">Không cần cài đặt</span>
+      <span class="chip">Không có fs/net/proc/sqlite trên web</span>
+    </div>
+
+    <div class="pg-layout">
+      <aside class="panel" aria-label="Danh sách bài học">
+        <h2>Bài học</h2>
+        <label class="sr-only" for="lesson">Chọn bài học</label>
+        <select id="lesson" class="lesson-search">
+          <option value="">(mã tự soạn)</option>
+        </select>
+        <input id="lessonFilter" type="search" class="lesson-search" placeholder="Lọc bài theo tên…" aria-label="Lọc bài học theo tên">
+        <ul id="lessonList" class="lesson-list"></ul>
+        <p class="hint">Chọn một bài để nạp mã nguồn vào ô soạn, hoặc cứ gõ mã của riêng bạn.</p>
+      </aside>
+
+      <section aria-label="Khu vực chạy code">
+        <div id="lessonDesc" class="lesson-desc" hidden>
+          <strong id="lessonTitle"></strong>
+          <p id="lessonText"></p>
+        </div>
+
+        <label class="field-label" for="source">Mã nguồn ViScript</label>
+        <div class="editor-shell">
+          <div class="editor-toolbar">
+            <span class="editor-toolbar-label">ViScript · .vis</span>
+            <button id="runOverlay" class="btn-play-overlay" type="button" title="Chạy (Ctrl+Enter)" aria-label="Chạy mã nguồn">▶</button>
+          </div>
+          <div class="editor-body">
+            <div class="gutter" id="gutter" aria-hidden="true">1</div>
+            <div class="editor-stack">
+              <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+              <textarea id="source" rows="14" spellcheck="false" aria-label="Mã nguồn ViScript">print("Xin chào, ViScript!")
+</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="runrow">
+          <button id="run" class="btn-run" type="button">▶ Chạy</button>
+          <button id="copyCode" class="btn-ghost" type="button">Sao chép mã</button>
+          <button id="downloadCode" class="btn-ghost" type="button">Tải .vis</button>
+          <span id="status" class="status-pill" role="status">đang khởi tạo worker…</span>
+          <span class="kbd-hint">Chạy nhanh: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+        </div>
+
+        <div class="out-head">
+          <h3 id="stdoutLabel">Kết quả (stdout)</h3>
+          <span class="spacer"></span>
+          <button id="copyOut" class="btn-ghost" type="button">Sao chép</button>
+        </div>
+        <pre id="stdout" class="out" aria-labelledby="stdoutLabel"></pre>
+
+        <div class="out-head">
+          <h3 id="stderrLabel">Chẩn đoán (stderr)</h3>
+        </div>
+        <pre id="stderr" class="out" aria-labelledby="stderrLabel"></pre>
+
+        <div id="exit" class="exit-line"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- REPL từng dòng: cộng dồn mã đã chốt như `vis repl` ở máy thật -->
+  <section class="repl-vi" aria-labelledby="replTitle">
+    <h2 id="replTitle" class="section-title">REPL từng dòng</h2>
+    <p class="section-lede">Gõ một khối mã rồi bấm <strong>Gửi</strong>: phiên giữ các khối đã gửi thành một chương trình,
+    mỗi lượt chỉ hiện phần đầu ra mới. Dòng lỗi không được chốt nên sửa lại trong ô nhập rồi gửi tiếp. Đây là bản web của
+    <code>vis repl</code> ở máy thật, giữ nguyên cơ chế cộng dồn đó.</p>
+    <pre id="replLog" class="repl-log" aria-label="Nhật ký phiên REPL" aria-live="polite"></pre>
+    <label class="field-label" for="replInput">Khối mã gửi vào phiên</label>
+    <div class="repl-input-wrap">
+      <div id="replGutter" class="repl-gutter" aria-hidden="true">1</div>
+      <textarea id="replInput" class="repl-input" rows="3" spellcheck="false" placeholder="let x = 2"></textarea>
+    </div>
+    <div class="runrow repl-actions">
+      <button id="replSend" class="btn-run" type="button">▶ Gửi</button>
+      <button id="replReset" class="btn-ghost" type="button">Xoá phiên</button>
+      <span id="replStatus" class="status-pill" role="status">đang khởi tạo worker…</span>
+      <span class="kbd-hint">Gửi nhanh: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+    </div>
+    <p class="hint repl-limit">Giới hạn cần biết: mỗi lượt chạy lại toàn bộ phiên từ đầu (phiên càng dài càng tốn thời gian),
+    chương trình cần nhập từ bàn phím không chạy được ở đây, và mỗi lượt bị giới hạn 10 giây. Muốn một chương trình trọn vẹn,
+    hãy dùng sân chơi phía trên.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p class="site-footer-copy">© 2026 ViFast · MIT or Apache-2.0 License</p>
+    <p>ViScript là một phần của hệ sinh thái ViFast, một dự án độc lập, không liên kết với VinFast hay bất kỳ công ty nào khác.</p>
+    <nav class="site-footer-links" aria-label="Hệ sinh thái ViFast">
+      <a href="https://vifast.org">vifast.org</a>
+      <a href="https://key.vifast.org">key.vifast.org</a>
+      <a href="https://tts.vifast.org">tts.vifast.org</a>
+      <a href="https://os.vifast.org">os.vifast.org</a>
+      <a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a>
+    </nav>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+<script type="module" src="repl.js"></script>
+</body>
+</html>

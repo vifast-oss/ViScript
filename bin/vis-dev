@@ -775,7 +775,7 @@ do_gate_fast() {
         echo "--- L0 test: FAIL" >&2; return 1
     fi
     echo "--- L0 test: OK"
-    # **Sóng 180 (VD-577)**: smoke ví dụ là một phần của cổng nhanh — 78 ca × 2 engine
+    # **Sóng 180 (VD-577)**: smoke ví dụ là một phần của cổng nhanh — 46 ca × 2 engine
     # trên cả interp/VM, bắt hỏng end-to-end mà unit test không thấy (đã chạy tay lâu nay).
     if ! VIS=target/debug/vis bash test/vi-du-smoke.sh; then
         echo "--- vi-du-smoke: FAIL" >&2; return 1

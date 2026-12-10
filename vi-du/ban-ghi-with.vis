@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Bản ghi và cập nhật with: type mô tả dữ liệu có tên trường; with tạo bản sao đã sửa mà bản gốc giữ nguyên.
+# Chạy: ./vis run vi-du/ban-ghi-with.vis
+
+# Alias kiểu: Id là tên khác của int, dùng cho dễ đọc.
+type Id = int
+
+# Bản ghi 3 trường: mỗi sản phẩm có tên, giá và số lượng.
+type SanPham:
+    ten: str
+    gia: int
+    so_luong: int
+
+fn tong_tien(sp: SanPham) -> int:
+    sp.gia * sp.so_luong
+
+fn mo_ta(sp: SanPham) -> str:
+    "{sp.ten}: {sp.gia} x {sp.so_luong} = {tong_tien(sp)}"
+
+let ao: SanPham = {ten: "Áo thun", gia: 120, so_luong: 3}
+print(ao)
+print(mo_ta(ao))
+
+# with tạo bản sao mới đã đổi một trường; ao không bị sửa.
+let ao_nhieu = ao with so_luong: 5
+print(ao_nhieu)
+print(mo_ta(ao_nhieu))
+print("bản gốc còn {ao.so_luong} chiếc")
+
+# Hai bản ghi bằng nhau khi mọi trường bằng nhau.
+let ao_giong: SanPham = {ten: "Áo thun", gia: 120, so_luong: 3}
+print(ao == ao_giong)
+print(ao == ao_nhieu)
+
+let ma: Id = 7
+print(ma)

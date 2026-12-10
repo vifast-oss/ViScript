@@ -16,18 +16,19 @@
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
 <span class="brand"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></span>
-<a href="../index.html">Chạy code</a>
+<a href="../playground.html">Chạy code</a>
 <a href="./tour.html">Học theo tour</a>
 <a href="./bat-dau-nhanh.html">Bắt đầu nhanh</a>
 <a href="./loi-thuong-gap.html" aria-current="page">Lỗi thường gặp</a>
+<a href="./mini-game.html">Trò chơi</a>
 </nav>
 <main class="guide">
 <h1>Lỗi thường gặp &amp; mã thoát</h1>
 <p>Khi chương trình chưa chạy được, hãy nhìn khung <strong>stderr / chẩn đoán</strong> trước: lỗi có dạng <code>Dòng X, cột Y: error VSxxxx: thông điệp</code> (bản thô có thể hiện đầu dòng kiểu <code>-:2:5: error VS…:</code>). Mã <code>VSxxxx</code> cho biết loại lỗi; ở máy thật còn tra được bằng <code>vis explain VSxxxx</code>.</p>
-<p>Một lưu ý quan trọng: parser <strong>thu hồi theo câu lệnh</strong> và báo các lỗi độc lập cùng lúc. Sửa từng lỗi được báo rồi chạy lại — đừng sửa lan man cả tệp cùng lúc.</p>
+<p>Một lưu ý quan trọng: parser <strong>thu hồi theo câu lệnh</strong> và báo các lỗi độc lập cùng lúc. Sửa từng lỗi được báo rồi chạy lại, đừng sửa lan man cả tệp cùng lúc.</p>
 <h2>Mã thoát</h2>
-<table><thead><tr><th>Mã</th><th>Ý nghĩa</th><th>Thường do</th></tr></thead><tbody><tr><td><code>0</code></td><td>Chạy sạch</td><td>—</td></tr><tr><td><code>1</code></td><td><code>main</code> trả <code>Err</code>, hoặc lệnh kiểm tra (<code>check</code>/<code>fmt --check</code>/<code>test</code>) thất bại</td><td>Chương trình tự báo lỗi dự kiến bằng <code>Result</code></td></tr><tr><td><code>2</code></td><td>Lỗi cú pháp/kiểu trước khi chạy; dùng sai lệnh; vi phạm quyền (<code>VS0604</code>)</td><td>Thường gặp nhất khi mới học</td></tr><tr><td><code>101</code></td><td>Trap lúc chạy (<code>VS05xx</code>)</td><td><code>assert</code> sai, chia cho 0, chỉ số ngoài phạm vi, tràn <code>i64</code>, <code>panic(...)</code>, vượt ngân sách</td></tr></tbody></table>
-<p>Lưu ý dễ lầm: <code>fn main() -&gt; int</code> trả về <code>3</code> vẫn thoát <strong>0</strong> — giá trị <code>int</code> trả về không phải mã thoát. Chỉ <code>Result::Err</code> từ <code>main</code> mới cho mã <strong>1</strong>.</p>
+<table><thead><tr><th>Mã</th><th>Ý nghĩa</th><th>Thường do</th></tr></thead><tbody><tr><td><code>0</code></td><td>Chạy sạch</td><td>Không có</td></tr><tr><td><code>1</code></td><td><code>main</code> trả <code>Err</code>, hoặc lệnh kiểm tra (<code>check</code>/<code>fmt --check</code>/<code>test</code>) thất bại</td><td>Chương trình tự báo lỗi dự kiến bằng <code>Result</code></td></tr><tr><td><code>2</code></td><td>Lỗi cú pháp/kiểu trước khi chạy; dùng sai lệnh; vi phạm quyền (<code>VS0604</code>)</td><td>Thường gặp nhất khi mới học</td></tr><tr><td><code>101</code></td><td>Trap lúc chạy (<code>VS05xx</code>)</td><td><code>assert</code> sai, chia cho 0, chỉ số ngoài phạm vi, tràn <code>i64</code>, <code>panic(...)</code>, vượt ngân sách</td></tr></tbody></table>
+<p>Lưu ý dễ lầm: <code>fn main() -&gt; int</code> trả về <code>3</code> vẫn thoát <strong>0</strong>, giá trị <code>int</code> trả về không phải mã thoát. Chỉ <code>Result::Err</code> từ <code>main</code> mới cho mã <strong>1</strong>.</p>
 <h2>Các lỗi sửa nhanh</h2>
 <h3>1. Gán lại biến <code>let</code> — <code>VS0413</code></h3>
 <pre class="code"><code>let x = 1
@@ -51,14 +52,14 @@ const N: int = 10       # đúng</code></pre>
 <p>Chỉ <code>str + str</code> mới nối chuỗi. Muốn in cả chữ lẫn số, dùng nội suy hoặc nhiều đối số:</p>
 <pre class="code"><code>print(&quot;a {1}&quot;)          # nội suy
 print(&quot;a&quot;, 1)           # hai đối số, cách nhau 1 dấu cách</code></pre>
-<p>Cùng họ lỗi này: cộng khác đơn vị đo khác loại (ví dụ <code>1kb + 1h</code>) cũng là lỗi kiểu — chỉ cộng được các đơn vị cùng loại như <code>1kb + 1kib</code> hay <code>2h + 30m</code>.</p>
+<p>Cùng họ lỗi này: cộng khác đơn vị đo khác loại (ví dụ <code>1kb + 1h</code>) cũng là lỗi kiểu, chỉ cộng được các đơn vị cùng loại như <code>1kb + 1kib</code> hay <code>2h + 30m</code>.</p>
 <h3>5. <code>match</code> thiếu nhánh — <code>VS0402</code></h3>
 <pre class="code"><code>enum Shape:
     Circle(float), Empty
 
 match s:
     Circle(r): &quot;tròn {r}&quot;    # VS0402: thiếu nhánh Empty</code></pre>
-<p><code>match</code> phải xét hết mọi trường hợp. Nhánh có điều kiện kèm theo (<code>Circle(r) if r &gt; 100</code>) <strong>không</strong> được tính là đã xét — vẫn phải có nhánh phủ phần còn lại, thêm <code>_</code> nếu cần:</p>
+<p><code>match</code> phải xét hết mọi trường hợp. Nhánh có điều kiện kèm theo (<code>Circle(r) if r &gt; 100</code>) <strong>không</strong> được tính là đã xét, vẫn phải có nhánh phủ phần còn lại, thêm <code>_</code> nếu cần:</p>
 <pre class="code"><code>_ : &quot;khác&quot;</code></pre>
 <h3>6. Viết thường <code>some</code>/<code>none</code>, hoặc dùng <code>alias</code>/<code>newtype</code> — <code>VS0203</code></h3>
 <pre class="code"><code>let x = some(5)     # sai: Some/None/Ok/Err viết hoa
@@ -71,7 +72,7 @@ print(ds[9])        # trap VS0503 vì 9 ngoài phạm vi</code></pre>
 <pre class="code"><code>print(ds[9]? ?? -1)     # -1
 print(ds.get(9))        # None</code></pre>
 <h3>8. Chia cho 0 và <code>assert</code> sai — thoát 101</h3>
-<p>Chia nguyên/lấy dư cho 0 là trap <code>VS0502</code>; <code>assert false</code> và <code>panic(&quot;…&quot;)</code> là trap <code>VS0501</code>. Cả hai đều thoát <strong>101</strong> — chương trình dừng ngay tại dòng đó, stdout đã in trước đó vẫn còn ở khung stdout. Kiểm tra điều kiện trước khi chia thay vì để trap.</p>
+<p>Chia nguyên/lấy dư cho 0 là trap <code>VS0502</code>; <code>assert false</code> và <code>panic(&quot;…&quot;)</code> là trap <code>VS0501</code>. Cả hai đều thoát <strong>101</strong>, chương trình dừng ngay tại dòng đó, stdout đã in trước đó vẫn còn ở khung stdout. Kiểm tra điều kiện trước khi chia thay vì để trap.</p>
 <h3>9. Cú pháp &quot;quen tay&quot; nhưng ViScript khác</h3>
 <pre class="code"><code>1 &lt; x &lt; 10     # không có so sánh chuỗi: viết 1 &lt; x and x &lt; 10
 1.             # không có float này: viết 1.0
@@ -81,16 +82,16 @@ s[1]           # không đánh chỉ số trực tiếp vào chuỗi:
 <h3>10. Bản ghi <code>{…}</code> trộn loại khoá — <code>VS0207</code>, và phải đủ trường</h3>
 <p>Trong <code>{…}</code>, hoặc mọi khoá là định danh trần (bản ghi), hoặc mọi khoá là chuỗi/biểu thức trong ngoặc (map). Trộn hai loại cho lỗi <code>VS0207</code>. Bản ghi theo kiểu <code>type</code> còn phải liệt kê đủ trường trong literal <code>{name: …}</code>; giá trị mặc định của trường chỉ tự áp khi dựng bằng tên kiểu: <code>User(name: &quot;An&quot;)</code>.</p>
 <h3>11. Thụt lề và tab — <code>VS0107</code> / <code>VS0109</code></h3>
-<p>Đơn vị thụt lề do cấp đầu tiên trong tệp quyết định; trộn 2 và 4 dấu cách là lỗi. Tab bị báo <code>VS0107</code> (vẫn đọc tiếp để sửa tự động ở máy thật bằng <code>vis fmt</code>) — trên web, hãy thay tab bằng dấu cách.</p>
+<p>Đơn vị thụt lề do cấp đầu tiên trong tệp quyết định; trộn 2 và 4 dấu cách là lỗi. Tab bị báo <code>VS0107</code> (vẫn đọc tiếp để sửa tự động ở máy thật bằng <code>vis fmt</code>), trên web, hãy thay tab bằng dấu cách.</p>
 <h3>12. Dấu <code>%</code> không phải phần trăm — <code>VS0202</code></h3>
 <p><code>%</code> là phép lấy dư. Phần trăm viết liền đơn vị: <code>50pct</code> (cộng được với <code>10pct</code>; <code>50pct + 1kb</code> là lỗi kiểu).</p>
 <h3>13. Khối <code>else</code> của <code>let … else</code> không thoát — <code>VS0206</code></h3>
 <pre class="code"><code>let v = f() else:
     print(e)        # VS0206: rơi xuống cuối khối else</code></pre>
-<p>Khối <code>else</code> khi gặp <code>Err</code>/<code>None</code> phải thoát mọi nhánh (<code>return</code>, <code>break</code>, <code>continue</code>, hoặc <code>panic(...)</code>) — in ra rồi rơi tiếp xuống dưới là sai.</p>
+<p>Khối <code>else</code> khi gặp <code>Err</code>/<code>None</code> phải thoát mọi nhánh (<code>return</code>, <code>break</code>, <code>continue</code>, hoặc <code>panic(...)</code>), in ra rồi rơi tiếp xuống dưới là sai.</p>
 <h2>Riêng bản web: tính năng bị từ chối và trần lượt chạy</h2>
 <ul><li><strong><code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code> trên web</strong> → thường là <code>VS0604</code>,</li></ul>
-<p>thoát <strong>2</strong>. Bản web không cấp thư mục, mạng, tiến trình ngoài hay SQLite: dữ liệu phải nằm trong bộ nhớ như các bài tour. Ở máy thật, lỗi quyền cũng cho <code>VS0604</code> + thoát 2 nhưng nguyên nhân khác (chưa khai <code>cap[...]</code>) — trên web không có cờ <code>--no-strict-caps</code> để tắt, vì giới hạn nằm ở tầng host của trình duyệt.</p>
+<p>thoát <strong>2</strong>. Bản web không cấp thư mục, mạng, tiến trình ngoài hay SQLite: dữ liệu phải nằm trong bộ nhớ như các bài tour. Ở máy thật, lỗi quyền cũng cho <code>VS0604</code> + thoát 2 nhưng nguyên nhân khác (chưa khai <code>cap[...]</code>), trên web không có cờ <code>--no-strict-caps</code> để tắt, vì giới hạn nằm ở tầng host của trình duyệt.</p>
 <ul><li><strong>Vòng lặp vô hạn</strong> → chương trình dừng bằng ngân sách thực thi ngữ nghĩa (<code>VS0510</code>, thoát 101);</li></ul>
 <p>nếu ngân sách chưa kịp chặn thì trần thời gian của trang (mặc định 10 giây) dừng lượt chạy và tạo lại Worker. Sửa điều kiện dừng của vòng lặp rồi chạy lại.</p>
 <ul><li><strong>Đầu ra rất dài</strong> → mỗi luồng chỉ giữ tối đa 256 KiB đầu; gặp vòng in vô hạn,</li></ul>

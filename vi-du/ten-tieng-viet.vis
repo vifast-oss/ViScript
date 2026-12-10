@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Đặt tên bằng tiếng Việt có dấu: tên biến, tham số và hàm đều dùng được dấu.
+# Chạy: ./vis run vi-du/ten-tieng-viet.vis
+
+fn xin_chao(tên: str) -> str:
+    "Xin chào, {tên}!"
+
+fn tổng_tiền(số_lượng: int, đơn_giá: int) -> int:
+    số_lượng * đơn_giá
+
+let tên_sách = "Sách tiếng Việt"
+let số_lượng_sách = 3
+let giá_mỗi_quyển = 85
+let thành_tiền = tổng_tiền(số_lượng_sách, giá_mỗi_quyển)
+
+print(tên_sách)
+print("Số lượng: {số_lượng_sách}")
+print("Thành tiền: {thành_tiền}")
+print(xin_chao("Minh"))
+
+let địa_chỉ = "Hà Nội"
+print("Địa chỉ: {địa_chỉ}")

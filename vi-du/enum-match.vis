@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Enum và match có điều kiện: mỗi hình là một variant; match chọn nhánh theo variant, có cả guard `if` và nhánh mặc định.
+# Điểm dễ sai: dựng variant không dữ liệu phải viết Shape.Empty (viết bare Empty khi dựng sẽ lỗi lúc chạy),
+# còn trong pattern thì viết bare: Empty.
+# Chạy: ./vis run vi-du/enum-match.vis
+
+enum Shape:
+    Circle(r: float)
+    Rect(dai: float, rong: float)
+    Empty
+
+fn dien_tich(s: Shape) -> float:
+    match s:
+        Circle(r): 3.14 * r * r
+        Rect(dai, rong): dai * rong
+        Empty: 0.0
+
+print(dien_tich(Circle(2.0)))
+print(dien_tich(Rect(3.0, 2.0)))
+print(dien_tich(Shape.Empty))
+
+fn mo_ta(s: Shape) -> str:
+    match s:
+        Circle(r) if r > 10.0: "tròn lớn (r={r})"
+        Circle(r): "tròn nhỏ (r={r})"
+        Rect(dai, rong) if dai == rong: "vuông {dai} x {rong}"
+        Rect(dai, rong): "chữ nhật {dai} x {rong}"
+        Empty: "rỗng"
+
+print(mo_ta(Circle(20.0)))
+print(mo_ta(Circle(2.0)))
+print(mo_ta(Rect(4.0, 4.0)))
+print(mo_ta(Rect(5.0, 2.0)))
+print(mo_ta(Shape.Empty))
+
+# Hai variant cùng mang một số điểm: or-pattern gộp hai nhánh thành một.
+enum KetQua:
+    Dat(diem: int)
+    Rot(diem: int)
+
+fn lay_diem(k: KetQua) -> int:
+    match k:
+        Dat(d) | Rot(d): d
+
+print(lay_diem(Dat(9)))
+print(lay_diem(Rot(4)))
+
+# match trên số nguyên: nhánh _ là nhánh mặc định, bắt mọi giá trị còn lại.
+fn phan_loai(n: int) -> str:
+    match n:
+        0: "số không"
+        1: "một"
+        _: "khác"
+
+print(phan_loai(0))
+print(phan_loai(1))
+print(phan_loai(5))

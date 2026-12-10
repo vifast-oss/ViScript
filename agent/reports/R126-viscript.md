@@ -58,7 +58,7 @@
 
 ## 4. Cổng
 
-- `./vis-dev gate --fast`: **PASS** trên cả `ps` và `psvn` (4369/4369, smoke 78/78).
+- `./vis-dev gate --fast`: **PASS** trên `ps` (smoke 78/78) và `psvn` (4369/4369).
 - Conformance giữ nguyên **577/577**; không cần `vis-diff`: 0 tệp Rust đổi.
 
 ## 5. Kiểm chứng subagent

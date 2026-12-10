@@ -27,6 +27,22 @@
     ]
   },
   {
+    "id": "ten-tieng-viet",
+    "title": "Đặt tên tiếng Việt có dấu",
+    "description": "ViScript cho đặt tên biến, tham số và hàm bằng tiếng Việt có dấu: viết tên sách, số lượng hay tổng tiền như vẫn gọi hằng ngày thay vì phải bỏ dấu. Bài này cũng chứng minh tên hàm và tham số có dấu dùng như tên thường.",
+    "topic": "bien",
+    "level": 2,
+    "source": "vi-du/ten-tieng-viet.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Đặt tên bằng tiếng Việt có dấu: tên biến, tham số và hàm đều dùng được dấu.\n# Chạy: ./vis run vi-du/ten-tieng-viet.vis\n\nfn xin_chao(tên: str) -> str:\n    \"Xin chào, {tên}!\"\n\nfn tổng_tiền(số_lượng: int, đơn_giá: int) -> int:\n    số_lượng * đơn_giá\n\nlet tên_sách = \"Sách tiếng Việt\"\nlet số_lượng_sách = 3\nlet giá_mỗi_quyển = 85\nlet thành_tiền = tổng_tiền(số_lượng_sách, giá_mỗi_quyển)\n\nprint(tên_sách)\nprint(\"Số lượng: {số_lượng_sách}\")\nprint(\"Thành tiền: {thành_tiền}\")\nprint(xin_chao(\"Minh\"))\n\nlet địa_chỉ = \"Hà Nội\"\nprint(\"Địa chỉ: {địa_chỉ}\")\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "Số lượng: 3",
+      "Thành tiền: 255",
+      "Xin chào, Minh!",
+      "Địa chỉ: Hà Nội"
+    ]
+  },
+  {
     "id": "ham",
     "title": "Hàm đầu tiên",
     "description": "Định nghĩa hàm có kiểu rõ ràng và dùng hàm để chào một người và bình phương một số.",
@@ -166,6 +182,114 @@
     "smoke_patterns": [
       "An: 9 điểm (giỏi)",
       "Em: 8 điểm (khá)"
+    ]
+  },
+  {
+    "id": "ban-ghi-with",
+    "title": "Bản ghi và cập nhật with",
+    "description": "Định nghĩa bản ghi ba trường, tạo giá trị bằng {...}, tính tổng tiền bằng hàm và tạo bản sao đã sửa một trường bằng with mà không đổi bản gốc; kèm so sánh bằng nhau của hai bản ghi và kiểu alias type Id = int.",
+    "topic": "du-lieu",
+    "level": 3,
+    "source": "vi-du/ban-ghi-with.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Bản ghi và cập nhật with: type mô tả dữ liệu có tên trường; with tạo bản sao đã sửa mà bản gốc giữ nguyên.\n# Chạy: ./vis run vi-du/ban-ghi-with.vis\n\n# Alias kiểu: Id là tên khác của int, dùng cho dễ đọc.\ntype Id = int\n\n# Bản ghi 3 trường: mỗi sản phẩm có tên, giá và số lượng.\ntype SanPham:\n    ten: str\n    gia: int\n    so_luong: int\n\nfn tong_tien(sp: SanPham) -> int:\n    sp.gia * sp.so_luong\n\nfn mo_ta(sp: SanPham) -> str:\n    \"{sp.ten}: {sp.gia} x {sp.so_luong} = {tong_tien(sp)}\"\n\nlet ao: SanPham = {ten: \"Áo thun\", gia: 120, so_luong: 3}\nprint(ao)\nprint(mo_ta(ao))\n\n# with tạo bản sao mới đã đổi một trường; ao không bị sửa.\nlet ao_nhieu = ao with so_luong: 5\nprint(ao_nhieu)\nprint(mo_ta(ao_nhieu))\nprint(\"bản gốc còn {ao.so_luong} chiếc\")\n\n# Hai bản ghi bằng nhau khi mọi trường bằng nhau.\nlet ao_giong: SanPham = {ten: \"Áo thun\", gia: 120, so_luong: 3}\nprint(ao == ao_giong)\nprint(ao == ao_nhieu)\n\nlet ma: Id = 7\nprint(ma)\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "{ten: Áo thun, gia: 120, so_luong: 3}",
+      "Áo thun: 120 x 3 = 360",
+      "Áo thun: 120 x 5 = 600",
+      "bản gốc còn 3 chiếc",
+      "true"
+    ]
+  },
+  {
+    "id": "ket-qua-result",
+    "title": "Lỗi có kiểm soát bằng Result",
+    "description": "Dùng Result[T, E] để trả về Ok hoặc Err thay vì làm chương trình sập. Bài này cho thấy match xử lý từng nhánh và toán tử ? đẩy lỗi lên hàm bao ngoài (chỉ dùng được trong hàm cũng trả Result).",
+    "topic": "du-lieu",
+    "level": 3,
+    "source": "vi-du/ket-qua-result.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Lỗi có kiểm soát bằng Result: hàm trả về Ok/Err, match xử lý từng nhánh,\n# toán tử ? đẩy lỗi lên hàm bao ngoài cũng trả Result.\n# Chạy: ./vis run vi-du/ket-qua-result.vis\n\n# Hàm trả Result[int, str]: thành công cho Ok(giá trị), thất bại cho Err(thông điệp).\nfn chia_an_toan(tu_so: int, mau_so: int) -> Result[int, str]:\n    if mau_so == 0:\n        Err(\"không chia được cho 0 (tử số = {tu_so})\")\n    else:\n        Ok(tu_so / mau_so)\n\n# Toán tử `?` chỉ dùng được trong hàm CŨNG trả Result.\n# Nếu biểu thức là Err, `?` trả Err đó ra khỏi hàm ngay; nếu là Ok, nó lấy giá trị bên trong.\nfn tinh_trung_binh(tong: int, so_phan_tu: int) -> Result[int, str]:\n    let tb = chia_an_toan(tong, so_phan_tu)?\n    Ok(tb)\n\nfn in_ket_qua(nhan: str, r: Result[int, str]):\n    match r:\n        Ok(v):\n            print(\"{nhan}: Ok = {v}\")\n        Err(loi):\n            print(\"{nhan}: Err = {loi}\")\n\nfn main():\n    # Trường hợp thành công: match thấy Ok.\n    let a = chia_an_toan(10, 2)\n    in_ket_qua(\"10 / 2\", a)\n\n    # Trường hợp lỗi: match thấy Err.\n    let b = chia_an_toan(7, 0)\n    in_ket_qua(\"7 / 0\", b)\n\n    # Dùng hàm có `?`: lỗi được đẩy lên tự động.\n    let c = tinh_trung_binh(20, 4)\n    in_ket_qua(\"trung bình 20/4\", c)\n\n    let d = tinh_trung_binh(9, 0)\n    in_ket_qua(\"trung bình 9/0\", d)\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "10 / 2: Ok = 5",
+      "7 / 0: Err = không chia được cho 0 (tử số = 7)",
+      "trung bình 20/4: Ok = 5",
+      "trung bình 9/0: Err = không chia được cho 0 (tử số = 9)"
+    ]
+  },
+  {
+    "id": "enum-match",
+    "title": "Enum và match có điều kiện",
+    "description": "Định nghĩa enum hình có variant mang dữ liệu (một variant hai trường), tính diện tích bằng match, mô tả bằng match có guard if, gộp hai variant cùng dữ liệu bằng or-pattern và dùng nhánh mặc định _ khi match trên số nguyên.",
+    "topic": "du-lieu",
+    "level": 4,
+    "source": "vi-du/enum-match.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Enum và match có điều kiện: mỗi hình là một variant; match chọn nhánh theo variant, có cả guard `if` và nhánh mặc định.\n# Điểm dễ sai: dựng variant không dữ liệu phải viết Shape.Empty (viết bare Empty khi dựng sẽ lỗi lúc chạy),\n# còn trong pattern thì viết bare: Empty.\n# Chạy: ./vis run vi-du/enum-match.vis\n\nenum Shape:\n    Circle(r: float)\n    Rect(dai: float, rong: float)\n    Empty\n\nfn dien_tich(s: Shape) -> float:\n    match s:\n        Circle(r): 3.14 * r * r\n        Rect(dai, rong): dai * rong\n        Empty: 0.0\n\nprint(dien_tich(Circle(2.0)))\nprint(dien_tich(Rect(3.0, 2.0)))\nprint(dien_tich(Shape.Empty))\n\nfn mo_ta(s: Shape) -> str:\n    match s:\n        Circle(r) if r > 10.0: \"tròn lớn (r={r})\"\n        Circle(r): \"tròn nhỏ (r={r})\"\n        Rect(dai, rong) if dai == rong: \"vuông {dai} x {rong}\"\n        Rect(dai, rong): \"chữ nhật {dai} x {rong}\"\n        Empty: \"rỗng\"\n\nprint(mo_ta(Circle(20.0)))\nprint(mo_ta(Circle(2.0)))\nprint(mo_ta(Rect(4.0, 4.0)))\nprint(mo_ta(Rect(5.0, 2.0)))\nprint(mo_ta(Shape.Empty))\n\n# Hai variant cùng mang một số điểm: or-pattern gộp hai nhánh thành một.\nenum KetQua:\n    Dat(diem: int)\n    Rot(diem: int)\n\nfn lay_diem(k: KetQua) -> int:\n    match k:\n        Dat(d) | Rot(d): d\n\nprint(lay_diem(Dat(9)))\nprint(lay_diem(Rot(4)))\n\n# match trên số nguyên: nhánh _ là nhánh mặc định, bắt mọi giá trị còn lại.\nfn phan_loai(n: int) -> str:\n    match n:\n        0: \"số không\"\n        1: \"một\"\n        _: \"khác\"\n\nprint(phan_loai(0))\nprint(phan_loai(1))\nprint(phan_loai(5))\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "12.56",
+      "tròn lớn (r=20)",
+      "tròn nhỏ (r=2)",
+      "vuông 4 x 4",
+      "chữ nhật 5 x 2",
+      "rỗng",
+      "số không",
+      "khác"
+    ]
+  },
+  {
+    "id": "closure-ham-bac-cao",
+    "title": "Closure và hàm bậc cao",
+    "description": "Lambda có thể bắt biến ngoài phạm vi và truyền vào map/filter/reduce như giá trị hàm. Bài này còn dùng set để loại trùng rồi sắp xếp lại để in kết quả xác định.",
+    "topic": "ham",
+    "level": 4,
+    "source": "vi-du/closure-ham-bac-cao.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Closure và hàm bậc cao: lambda bắt biến ngoài, truyền hàm vào\n# map/filter/reduce, dùng set để loại trùng rồi in theo thứ tự ổn định.\n# Chạy: ./vis run vi-du/closure-ham-bac-cao.vis\nuse std.list\nuse std.map\n\n# Hàm đặt tên: có thể truyền như một giá trị hàm.\nfn la_chan(x: int) -> bool:\n    x % 2 == 0\n\nfn main():\n    let ds = [1, 2, 3, 4, 5, 6]\n\n    # Closure (lambda) bắt biến `he_so` từ phạm vi ngoài.\n    let he_so = 3\n    let ds_nhan = ds.map(x => x * he_so)\n    print(\"nhân với he_so={he_so}: {ds_nhan}\")\n\n    # Truyền hàm đặt tên vào filter; truyền lambda vào map/reduce.\n    let ds_chan = ds.filter(la_chan)\n    print(\"số chẵn (hàm đặt tên): {ds_chan}\")\n\n    let tong = list.reduce(ds, 0, (acc, x) => acc + x)\n    print(\"tổng (reduce + lambda): {tong}\")\n\n    let tong_chan = list.reduce(ds_chan, 0, (acc, x) => acc + x)\n    print(\"tổng số chẵn: {tong_chan}\")\n\n    # Set loại phần tử trùng. Không in raw set vì thứ tự có thể không ổn định;\n    # ta chuyển sang list rồi sắp xếp để in ra kết quả xác định.\n    let co_trung = [3, 1, 2, 3, 2, 1, 4]\n    let tap = set{3, 1, 2, 3, 2, 1, 4}\n    var ds_khong_trung: list[int] = []\n    for x in tap:\n        ds_khong_trung.push(x)\n    let da_sap = list.sort(ds_khong_trung)\n    print(\"ban đầu: {co_trung}\")\n    print(\"sau khi loại trùng (đã sắp xếp): {da_sap}\")\n\n    # Gom tần suất bằng list.frequency, rồi đọc theo khóa đã biết để in ổn định.\n    let ten = [\"An\", \"Bình\", \"An\", \"Chi\", \"Bình\", \"An\"]\n    let dem = list.frequency(ten)\n    let so_an = map.get_or(dem, \"An\", 0)\n    let so_binh = map.get_or(dem, \"Bình\", 0)\n    let so_chi = map.get_or(dem, \"Chi\", 0)\n    print(\"tần suất An={so_an}, Bình={so_binh}, Chi={so_chi}\")\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "nhân với he_so=3: [3, 6, 9, 12, 15, 18]",
+      "số chẵn (hàm đặt tên): [2, 4, 6]",
+      "tổng (reduce + lambda): 21",
+      "tổng số chẵn: 12",
+      "ban đầu: [3, 1, 2, 3, 2, 1, 4]",
+      "sau khi loại trùng (đã sắp xếp): [1, 2, 3, 4]",
+      "tần suất An=3, Bình=2, Chi=1"
+    ]
+  },
+  {
+    "id": "bat-dong-bo-async",
+    "title": "Bất đồng bộ với async/await",
+    "description": "Tạo tác vụ bằng spawn, chờ kết quả bằng await để thấy luồng giá trị đi qua tác vụ. Ví dụ thuần tính toán (không I/O) để quan sát thứ tự chạy hợp tác FIFO.",
+    "topic": "tong-hop",
+    "level": 4,
+    "source": "vi-du/bat-dong-bo-async.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Bất đồng bộ với async/await: spawn tạo tác vụ, await chờ và lấy kết quả.\n# Ghi chú: tác vụ ViScript ở đây là hợp tác (FIFO), không phải luồng hệ điều hành.\n# Khi await, bộ lập lịch chạy các tác vụ đang chờ theo hàng đợi.\n# Chạy: ./vis run vi-du/bat-dong-bo-async.vis\n\nasync fn tinh_buoc(n: int) -> int:\n    # Công việc bên trong async fn (thuần tính toán, không I/O).\n    print(\"  tác vụ {n} đang chạy\")\n    n * 10\n\nfn main():\n    # spawn tạo tác vụ và đưa vào hàng đợi (chưa chạy ngay tại dòng spawn).\n    let t1 = spawn tinh_buoc(1)\n    let t2 = spawn tinh_buoc(2)\n    print(\"đã tạo 2 tác vụ\")\n\n    # await chờ tác vụ hoàn thành rồi trả về giá trị.\n    let kq1 = await t1\n    print(\"kết quả t1 = {kq1}\")\n\n    let kq2 = await t2\n    print(\"kết quả t2 = {kq2}\")\n\n    print(\"tổng = {kq1 + kq2}\")\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "đã tạo 2 tác vụ",
+      "  tác vụ 1 đang chạy",
+      "  tác vụ 2 đang chạy",
+      "kết quả t1 = 10",
+      "kết quả t2 = 20",
+      "tổng = 30"
+    ]
+  },
+  {
+    "id": "trait-impl",
+    "title": "Trait và impl",
+    "description": "Khai báo trait một phương thức, hai kiểu khác nhau cùng cài trait bằng impl Trait for Type và cùng derives Show; gọi phương thức qua từng biến và qua hàm nhận giá trị cụ thể để thấy năng lực dùng chung mà mỗi kiểu tự định nghĩa.",
+    "topic": "du-lieu",
+    "level": 5,
+    "source": "vi-du/trait-impl.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Trait và impl: trait mô tả năng lực chung; mỗi type tự cài năng lực đó bằng một khối impl Trait for Type.\n# derives Show sinh sẵn cách in bản ghi, không cần viết tay.\n# Chạy: ./vis run vi-du/trait-impl.vis\n\ntrait Hien:\n    fn hien(self) -> str\n\ntype HocSinh derives Show:\n    ten: str\n    diem: int\n\ntype GiaoVien derives Show:\n    ten: str\n    mon: str\n\nimpl Hien for HocSinh:\n    fn hien(self) -> str:\n        \"{self.ten} được {self.diem} điểm\"\n\nimpl Hien for GiaoVien:\n    fn hien(self) -> str:\n        \"{self.ten} dạy môn {self.mon}\"\n\nlet hs: HocSinh = {ten: \"An\", diem: 9}\nlet gv: GiaoVien = {ten: \"Lan\", mon: \"Toán\"}\n\n# Gọi phương thức qua từng biến.\nprint(hs.hien())\nprint(gv.hien())\n\n# In bản ghi nhờ derives Show.\nprint(hs)\nprint(gv)\n\n# Hàm nhận một giá trị cụ thể rồi gọi phương thức trên đó.\nfn gioi_thieu_hoc_sinh(h: HocSinh) -> str:\n    \"Học sinh: \" + h.hien()\n\nfn gioi_thieu_giao_vien(g: GiaoVien) -> str:\n    \"Giáo viên: \" + g.hien()\n\nprint(gioi_thieu_hoc_sinh(hs))\nprint(gioi_thieu_giao_vien(gv))\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "An được 9 điểm",
+      "Lan dạy môn Toán",
+      "{ten: An, diem: 9}",
+      "{ten: Lan, mon: Toán}",
+      "Học sinh: An được 9 điểm",
+      "Giáo viên: Lan dạy môn Toán"
     ]
   }
 ]

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Bất đồng bộ với async/await: spawn tạo tác vụ, await chờ và lấy kết quả.
+# Ghi chú: tác vụ ViScript ở đây là hợp tác (FIFO), không phải luồng hệ điều hành.
+# Khi await, bộ lập lịch chạy các tác vụ đang chờ theo hàng đợi.
+# Chạy: ./vis run vi-du/bat-dong-bo-async.vis
+
+async fn tinh_buoc(n: int) -> int:
+    # Công việc bên trong async fn (thuần tính toán, không I/O).
+    print("  tác vụ {n} đang chạy")
+    n * 10
+
+fn main():
+    # spawn tạo tác vụ và đưa vào hàng đợi (chưa chạy ngay tại dòng spawn).
+    let t1 = spawn tinh_buoc(1)
+    let t2 = spawn tinh_buoc(2)
+    print("đã tạo 2 tác vụ")
+
+    # await chờ tác vụ hoàn thành rồi trả về giá trị.
+    let kq1 = await t1
+    print("kết quả t1 = {kq1}")
+
+    let kq2 = await t2
+    print("kết quả t2 = {kq2}")
+
+    print("tổng = {kq1 + kq2}")

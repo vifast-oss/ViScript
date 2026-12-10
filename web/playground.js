@@ -4,7 +4,7 @@
 // lại worker). Mã nguồn ban đầu lấy theo thứ tự: data-lesson (examples.json),
 // <template class="pg-source"> trong khối, rồi rỗng.
 // Web luôn chạy bằng VM (không có bộ chọn engine trong widget).
-import { mountTextareaHighlight, highlightStaticBlocks } from "./highlight.js";
+import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard } from "./highlight.js";
 
 const CONFIG = await (async () => {
   try {
@@ -144,15 +144,24 @@ async function mountEmbed(box) {
   const toolbar = el("div", "editor-toolbar");
   const tbLabel = el("span", "editor-toolbar-label", "ViScript · .vis");
   toolbar.append(tbLabel, playBtn);
+  const gutter = el("div", "gutter", "1");
+  gutter.setAttribute("aria-hidden", "true");
+  const body = el("div", "editor-body");
+  body.append(gutter, stack);
   const shell = el("div", "editor-shell");
-  shell.append(toolbar, stack);
+  shell.append(toolbar, body);
 
   const row = el("div", "runrow");
-  const btn = el("button", "btn-run", "▶ Chạy");
-  btn.type = "button";
+  const copyBtn = el("button", "btn-ghost", "Sao chép mã");
+  copyBtn.type = "button";
+  copyBtn.addEventListener("click", async () => {
+    const ok = await copyToClipboard(ta.value);
+    copyBtn.textContent = ok ? "Đã chép mã" : "Lỗi chép";
+    setTimeout(() => { copyBtn.textContent = "Sao chép mã"; }, 1200);
+  });
   const status = el("span", "status-pill", "sẵn sàng");
   status.dataset.state = "ready";
-  row.append(btn, status);
+  row.append(copyBtn, status);
 
   const out = el("pre", "out");
   out.hidden = true;
@@ -166,12 +175,22 @@ async function mountEmbed(box) {
     const found = lessons.find((x) => x.id === lessonId);
     if (found) {
       initial = found.code;
-      if (!title) head.firstChild.textContent = found.title + " — chạy thử ngay tại chỗ ";
+      if (!title) head.firstChild.textContent = found.title + ": chạy thử ngay tại chỗ ";
     }
   }
   ta.value = initial;
   ta.rows = Math.min(Math.max(initial.split("\n").length, 4), 14);
   mountTextareaHighlight(ta, pre);
+  const syncGutter = () => {
+    const lines = ta.value.split("\n").length;
+    let g = "";
+    for (let i = 1; i <= lines; i++) g += i + "\n";
+    gutter.textContent = g;
+    gutter.scrollTop = ta.scrollTop;
+  };
+  ta.addEventListener("input", syncGutter);
+  ta.addEventListener("scroll", syncGutter);
+  syncGutter();
 
   let widgetBusy = false;
   async function doRun() {
@@ -188,11 +207,10 @@ async function mountEmbed(box) {
     const source = ta.value;
     if (new TextEncoder().encode(source).length > SOURCE_MAX_BYTES) {
       out.hidden = false;
-      out.textContent = "source vượt " + SOURCE_MAX_BYTES + " byte — không gửi lên worker";
+      out.textContent = "source vượt " + SOURCE_MAX_BYTES + " byte, không gửi lên worker";
       out.classList.add("has-error");
       return;
     }
-    btn.disabled = true;
     playBtn.disabled = true;
     status.textContent = "đang chạy…";
     delete status.dataset.state;
@@ -203,12 +221,11 @@ async function mountEmbed(box) {
     try {
       r = await runSource(source);
     } finally {
-      // Kể cả khi await ném lỗi: không để cả hai nút kẹt disabled.
-      btn.disabled = false;
+      // Kể cả khi await ném lỗi: không để nút Chạy kẹt disabled.
       playBtn.disabled = false;
     }
     if (r.timeout) {
-      out.textContent = "Quá " + TIMEOUT_MS / 1000 + " giây — lượt chạy đã bị dừng. Hãy thử lại.";
+      out.textContent = "Quá " + TIMEOUT_MS / 1000 + " giây, lượt chạy đã bị dừng. Hãy thử lại.";
       out.classList.add("has-error");
       status.textContent = "timeout"; status.dataset.state = "error";
     } else if (r.error) {
@@ -222,7 +239,6 @@ async function mountEmbed(box) {
       status.dataset.state = r.exit === 0 ? "ready" : "error";
     }
   }
-  btn.addEventListener("click", doRun);
   playBtn.addEventListener("click", doRun);
   ta.addEventListener("keydown", (ev) => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); doRun(); }

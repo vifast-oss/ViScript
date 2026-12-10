@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Trait và impl: trait mô tả năng lực chung; mỗi type tự cài năng lực đó bằng một khối impl Trait for Type.
+# derives Show sinh sẵn cách in bản ghi, không cần viết tay.
+# Chạy: ./vis run vi-du/trait-impl.vis
+
+trait Hien:
+    fn hien(self) -> str
+
+type HocSinh derives Show:
+    ten: str
+    diem: int
+
+type GiaoVien derives Show:
+    ten: str
+    mon: str
+
+impl Hien for HocSinh:
+    fn hien(self) -> str:
+        "{self.ten} được {self.diem} điểm"
+
+impl Hien for GiaoVien:
+    fn hien(self) -> str:
+        "{self.ten} dạy môn {self.mon}"
+
+let hs: HocSinh = {ten: "An", diem: 9}
+let gv: GiaoVien = {ten: "Lan", mon: "Toán"}
+
+# Gọi phương thức qua từng biến.
+print(hs.hien())
+print(gv.hien())
+
+# In bản ghi nhờ derives Show.
+print(hs)
+print(gv)
+
+# Hàm nhận một giá trị cụ thể rồi gọi phương thức trên đó.
+fn gioi_thieu_hoc_sinh(h: HocSinh) -> str:
+    "Học sinh: " + h.hien()
+
+fn gioi_thieu_giao_vien(g: GiaoVien) -> str:
+    "Giáo viên: " + g.hien()
+
+print(gioi_thieu_hoc_sinh(hs))
+print(gioi_thieu_giao_vien(gv))

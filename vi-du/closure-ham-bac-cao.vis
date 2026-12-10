@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Closure và hàm bậc cao: lambda bắt biến ngoài, truyền hàm vào
+# map/filter/reduce, dùng set để loại trùng rồi in theo thứ tự ổn định.
+# Chạy: ./vis run vi-du/closure-ham-bac-cao.vis
+use std.list
+use std.map
+
+# Hàm đặt tên: có thể truyền như một giá trị hàm.
+fn la_chan(x: int) -> bool:
+    x % 2 == 0
+
+fn main():
+    let ds = [1, 2, 3, 4, 5, 6]
+
+    # Closure (lambda) bắt biến `he_so` từ phạm vi ngoài.
+    let he_so = 3
+    let ds_nhan = ds.map(x => x * he_so)
+    print("nhân với he_so={he_so}: {ds_nhan}")
+
+    # Truyền hàm đặt tên vào filter; truyền lambda vào map/reduce.
+    let ds_chan = ds.filter(la_chan)
+    print("số chẵn (hàm đặt tên): {ds_chan}")
+
+    let tong = list.reduce(ds, 0, (acc, x) => acc + x)
+    print("tổng (reduce + lambda): {tong}")
+
+    let tong_chan = list.reduce(ds_chan, 0, (acc, x) => acc + x)
+    print("tổng số chẵn: {tong_chan}")
+
+    # Set loại phần tử trùng. Không in raw set vì thứ tự có thể không ổn định;
+    # ta chuyển sang list rồi sắp xếp để in ra kết quả xác định.
+    let co_trung = [3, 1, 2, 3, 2, 1, 4]
+    let tap = set{3, 1, 2, 3, 2, 1, 4}
+    var ds_khong_trung: list[int] = []
+    for x in tap:
+        ds_khong_trung.push(x)
+    let da_sap = list.sort(ds_khong_trung)
+    print("ban đầu: {co_trung}")
+    print("sau khi loại trùng (đã sắp xếp): {da_sap}")
+
+    # Gom tần suất bằng list.frequency, rồi đọc theo khóa đã biết để in ổn định.
+    let ten = ["An", "Bình", "An", "Chi", "Bình", "An"]
+    let dem = list.frequency(ten)
+    let so_an = map.get_or(dem, "An", 0)
+    let so_binh = map.get_or(dem, "Bình", 0)
+    let so_chi = map.get_or(dem, "Chi", 0)
+    print("tần suất An={so_an}, Bình={so_binh}, Chi={so_chi}")
