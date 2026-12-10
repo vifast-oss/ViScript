@@ -8798,6 +8798,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   clippy `--all-targets -D warnings`, workspace test, `vis-diff` 100k `lech=0`,
   `vis-targets --wasm`, bench self-test, vscode check/pack; E2E cài từ release
   thật trên ps/psvn/mps (`vis --version` = 0.3.0, chạy ví dụ mẫu); `SHA256SUMS`
-  tự kiểm trên artifact tải về.
+  tự kiểm trên artifact tải về. Kết quả thật: toàn bộ cổng đạt (gate ps + psvn,
+  clippy workspace, workspace test, vis-diff 100k `lech=0`, targets wasm, bench
+  self-test, vscode check/pack), E2E cài đặt từ release đạt trên cả ba máy
+  (x86_64 qua Rosetta), `SHA256SUMS` tải về tự kiểm 12/12.
 - **Bất biến**: giữ nguyên tag/release `v0.1.0`, `v0.1.1`, `v0.2.0`; không đổi
   API-STD/API-CODES; không GitHub Actions.
