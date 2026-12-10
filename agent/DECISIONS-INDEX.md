@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-581`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **570** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **571** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -584,3 +584,4 @@
 | VD-579 | Sóng 182 (`plan/std-remove-index`): xoá khỏi chỉ mục tăng dần + gom `index_of` | đã chốt | 8218 |
 | VD-580 | Sóng 183 (`plan/std-tempdir`): thư mục tạm độc quyền, tên không đoán được | đã chốt | 8237 |
 | VD-581 | Sóng toolchain (`plan/std-toolchain-1101`): nâng ghim 1.100.0 → 1.100.1 | đã chốt | 8261 |
+| VD-582 | Sóng 185 (`plan/std-error-policy`): chính sách lỗi đồng nhất cho stdlib | đã chốt | 8278 |

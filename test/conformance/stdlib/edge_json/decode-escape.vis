@@ -3,7 +3,11 @@ use std.json
 
 fn hien(s: str):
     match json.decode(s):
-        Ok(v): print("OK " + json.encode(v))
+        Ok(v):
+            let t = json.encode(v) else err:
+                print("ERR " + err.message)
+                return
+            print("OK " + t)
         Err(e): print("ERR " + e.message)
 
 fn main():

@@ -15,9 +15,9 @@ args.parse	(list[str], list[str]) -> Result[Json, Error]
 base64.decode	(str) -> Result[list[int], Error]
 base64.decode_str	(str) -> Result[str, Error]
 base64.decode_url	(str) -> Result[list[int], Error]
-base64.encode	(list[int]) -> str
+base64.encode	(list[int]) -> Result[str, Error]
 base64.encode_str	(str) -> str
-base64.encode_url	(list[int]) -> str
+base64.encode_url	(list[int]) -> Result[str, Error]
 bytes.concat	(bytes, bytes) -> bytes
 bytes.ends_with	(bytes, bytes) -> bool
 bytes.from_str	(str) -> bytes
@@ -101,8 +101,8 @@ json.as_list	(Json) -> list[Json]?
 json.as_map	(Json) -> map[str, Json]?
 json.as_str	(Json) -> str?
 json.decode	(str) -> Result[Json, Error]
-json.encode	(T) -> str
-json.encode_pretty	(T) -> str
+json.encode	(T) -> Result[str, Error]
+json.encode_pretty	(T) -> Result[str, Error]
 json.get_path	(Json, str) -> Json?
 json.is_null	(Json) -> bool
 json.merge_patch	(Json, Json) -> Json

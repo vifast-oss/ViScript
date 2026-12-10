@@ -25,7 +25,10 @@ fn main():
                         Some(s): print("phiên bản: " + s)
                         None: print("phiên bản không phải str")
                 None: print("thiếu phien_ban")
-            print("json: " + json.encode(v))
+            let t = match json.encode(v):
+                Ok(s): s
+                Err(e): "lỗi mã hoá: " + e.message
+            print("json: " + t)
         Err(e): print("lỗi đọc: " + e.message)
     fs.remove(p)
     print("đã dọn")

@@ -8274,3 +8274,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `test/toolchain/run.sh` (khớp channel ↔ rust-version), `test/release/run.sh`,
   `gate --fast` PASS trên cả hai máy dưới toolchain mới.
 - **Bất biến**: không đổi mã sản phẩm; MSRV nâng lên 1.100.1 (tiền phát hành, không người dùng ngoài).
+
+### VD-582 — Sóng 185 (`plan/std-error-policy`): chính sách lỗi đồng nhất cho stdlib *(A0, 2026-12-10)*
+
+- **Bối cảnh**: bảng chính sách lỗi 7 hàng chốt ở review error-policy — các hàm "chỉ-lỗi-khi-dữ-liệu-xấu"
+  còn lẫn hai kênh: một số trap `VS0501` (không bắt được), một số trả `str` trần rồi trap ở chỗ gọi.
+  Tiền phát hành (chưa người dùng) nên đổi chữ ký được.
+- **Sửa**:
+  1. `json.encode`/`json.encode_pretty` và `base64.encode`/`base64.encode_url` trả
+     `Result[str, Error]` (registry `ResultStrErr`, dispatch trả `Err` dữ liệu — NaN/inf,
+     phần tử ngoài 0..=255); API-STD regen đúng 4 dòng. `encode_str` giữ `str` (thuần dữ liệu hợp lệ).
+  2. Đường sugar `| to json` giữ hành vi cũ qua builtin nội bộ `$json:encode[_pretty]`:
+     bóc `Ok`, `Err` thành trap — pipeline không đổi chữ ký.
+  3. Tràn số học (`math.gcd`/`lcm`, `math.abs_int` tại `i64::MIN`) phát `VS0507` thay `VS0501`.
+  4. `list.take`/`list.drop` với `n` âm thành trap (trước đây kẹp 0 lặng) — đồng nhất biên với
+     `chunk`/`windows`; corpus tách thành `take-am-trap`/`drop-am-trap`, `take-drop` còn ca hợp lệ.
+  5. `url.parse_query` đổi sang `VisMap` giữ **thứ tự xuất hiện đầu** (trùng khoá cập nhật tại chỗ,
+     last-wins) thay vì sắp khoá; **`url.build_query` giữ sắp khoá tất định** (chốt riêng của sóng này).
+  6. **Bump khóa cache** `PHIEN_BAN` `2026-12-09 → 2026-12-10` (khóa mới ghim `b2e6a309…`):
+     bytecode cache cũ biên dịch từ callee `std.json.encode` tuyệt đối không tái dùng với runtime
+     mới (bài học `psvn`: cache cũ làm `| to json` in `Ok(...)` dù nguồn đã đúng) — tiền lệ VD-129.
+- **Test**: toàn bộ kỳ vọng cũ cập nhật theo kênh mới (cli/host/lang/stdlib/conformance/security_it,
+  11 golden `test/std/json_encode_*.out`, ví dụ `json-cau-hinh`, README); NaN chuyển từ ca `.trap`
+  (`VS0501`) sang ca `Err` (`encode-nan-err`, `encode-pretty-nan-err`); conformance **575/575**;
+  `gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`.
+- **Bất biến**: 0 `unsafe`, 0 dep mới; API-STD vẫn **317/26** (chỉ 4 chữ ký đổi sang `Result`),
+  `API-CODES` giữ 57; phá vỡ tương thích có chủ đích ở tiền phát hành (0.1.0 sẽ là bản công khai đầu).

@@ -59,10 +59,13 @@ impl<'a> super::Lowerer<'a> {
         self.last_stage_ty = Type::Str;
         Some(HExpr::Call {
             callee: Box::new(HExpr::Var {
+                // **Sóng 185 (VD-582)**: callee nội bộ bóc Ok/trap Err ở tầng builtin —
+                // stage giữ `Str` để pipeline `| to json` không đổi; `std.json.encode`
+                // trực tiếp giờ trả `Result[str, Error]`.
                 name: if pretty {
-                    "std.json.encode_pretty".to_string()
+                    "$json:encode_pretty".to_string()
                 } else {
-                    "std.json.encode".to_string()
+                    "$json:encode".to_string()
                 },
                 sym: None,
                 span: node.span,

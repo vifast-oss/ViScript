@@ -121,6 +121,16 @@ pub fn call(
             inner,
         })));
     }
+    // **Sóng 185 (VD-582)**: `$json:encode[_pretty]` nội bộ của sugar `to json` — bóc Ok,
+    // Err (không hữu hạn...) thành trap như hành vi cũ của `std.json.encode` qua sugar.
+    if name == "$json:encode" || name == "$json:encode_pretty" {
+        if args.len() != 1 {
+            return Err(trap(RT, "nội bộ $json:encode: sai số đối số", span));
+        }
+        return vis_core::json::json_strict(&args[0], name.ends_with("_pretty"))
+            .map(Value::Str)
+            .map_err(|e| trap(RT, e, span));
+    }
     // **ST-302 (#8)**: runtime `derives Json` — descriptor do lower sinh, người dùng không thấy.
     if name == "$json:to" || name == "$json:from" {
         if args.len() != 2 {

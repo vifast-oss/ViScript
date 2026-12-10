@@ -77,7 +77,11 @@ use std::path::PathBuf;
 // **SỬA KÈM LÝ DO (v0.1.1, 2026-12-09, ST-427 / VD-507)**: `vis run`/`vis test` mặc định VM và
 // codegen variadic đổi bytecode (`...rest` gom thành list tại call-site) ⇒ cache 0.1.0 tự vô hiệu;
 // `VERSION` VBC1/ABI/định dạng không đổi.
-pub const PHIEN_BAN: &str = concat!(env!("CARGO_PKG_VERSION"), "+v020-2026-12-09");
+// **SỬA KÈM LÝ DO (2026-12-10, ST-498 / VD-582)**: sugar `| to json` đổi callee
+// `std.json.encode[_pretty]` → builtin nội bộ `$json:encode[_pretty]` và dispatch
+// `json.encode`/`base64.encode` trả `Result` ⇒ bytecode cache cũ (biên dịch từ callee cũ)
+// tuyệt đối không được tái dùng với runtime mới; `VERSION` VBC1 giữ 2.
+pub const PHIEN_BAN: &str = concat!(env!("CARGO_PKG_VERSION"), "+v020-2026-12-10");
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
 pub fn thu_muc() -> Option<PathBuf> {
@@ -294,6 +298,8 @@ mod tests {
     /// **ST-443 (VD-526, 2026-12-09)**: `v0.2.0` — mốc thư viện thực dụng (rand/url/csv/regex/
     /// proc/time/crypto) ⇒ `PHIEN_BAN = 0.2.0+v020-2026-12-09`; cache 0.1.x phải tự vô hiệu.
     /// Ghim lại khoá mới `e8937de8...` (thay `1a6cfe79...` của v0.1.0).
+    /// **ST-498 (VD-582, 2026-12-10)**: `PHIEN_BAN = 0.2.0+v020-2026-12-10` (sugar `$json:encode`
+    /// + dispatch `Result`) ⇒ khoá đổi; cache `v020-2026-12-09` (`42f748a5...`) tự vô hiệu.
     #[test]
     fn khoa_cache_ghim() {
         let k = hex(&khoa_multi(&don_vi(), vis_syntax::Mode::Script));
@@ -310,8 +316,12 @@ mod tests {
             k, "e8937de85c2767073ca9842f878936f8106965af26483cacd206ca804b8726d4",
             "v0.1.1: cache sinh trước bump v0.2.0 không được tái dùng (ST-443/VD-526)"
         );
-        assert_eq!(
+        assert_ne!(
             k, "42f748a5908ae8a16036916ed114acd5776b9de63cda0eabf22e29f2e61bd77c",
+            "v0.2.0 (2026-12-09): cache sinh trước sugar $json:encode không được tái dùng (ST-498/VD-582)"
+        );
+        assert_eq!(
+            k, "b2e6a309b076f9e45cf7de2f29102752231bc1d563b290979098a8dea468f634",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert!(
@@ -319,8 +329,8 @@ mod tests {
             "PHIEN_BAN phải bắt đầu 0.2.0+"
         );
         assert!(
-            PHIEN_BAN.contains("v020-2026-12-09"),
-            "v0.2.0: cache phải mang nhãn phát hành v0.2.0 (VD-526)"
+            PHIEN_BAN.contains("v020-2026-12-10"),
+            "cache phải mang nhãn 2026-12-10 sau bump ST-498/VD-582"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
         assert_eq!(vis_bytecode::fee::WEIGHT_TABLE_VERSION, 1);

@@ -1,7 +1,7 @@
-{"1":2,"3":4}
-{"a":1,"b":"x"}
-{"variant":"A","value":null}
-{"variant":"B","value":5}
-[1,"a"]
-3
-null
+Ok({"1":2,"3":4})
+Ok({"a":1,"b":"x"})
+Ok({"variant":"A","value":null})
+Ok({"variant":"B","value":5})
+Ok([1,"a"])
+Ok(3)
+Ok(null)

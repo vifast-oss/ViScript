@@ -168,7 +168,15 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::ListTake | StdId::ListDrop => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let n = so(name, &args[1], 1, span)?;
-            let n = n.max(0) as usize;
+            // **Sóng 185 (VD-582)**: `n` âm là lỗi dùng (trap) thay vì kẹp 0 lặng — cùng
+            // chính sách biên với `chunk`/`windows` (đồng nhất bảng biên trong SPEC).
+            if n < 0 {
+                return Err(loi(
+                    format!("`{name}`: cần số nguyên không âm, được {n}"),
+                    span,
+                ));
+            }
+            let n = n as usize;
             let out: Vec<Value> = if name == "list.take" {
                 xs.iter().take(n).cloned().collect()
             } else {

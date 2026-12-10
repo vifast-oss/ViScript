@@ -397,9 +397,11 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             // không xuất token `inf`/`NaN` và không tự đổi `null`.
             // **ST-420a (VD-503)**: một lượt ghi vừa phát hiện NaN/Inf vừa mã hoá — bỏ lượt
             // quét đệ quy `co_so_phi_huu_han` trước đó (thông điệp lỗi giữ nguyên văn).
+            // **Sóng 185 (VD-582)**: lỗi thành `Result.Err` của `Result[str, Error]`
+            // (trước đây trap `VS0501`); đường sugar `to json` vẫn trap qua `$json:encode`.
             match vis_core::json::json_strict(&args[0], name.ends_with("_pretty")) {
-                Ok(s) => Ok(Value::Str(s)),
-                Err(msg) => Err(loi(msg, span)),
+                Ok(s) => Ok(Value::ok(Value::Str(s))),
+                Err(msg) => Ok(Value::err(Value::ban_ghi_error(msg, None))),
             }
         }
         _ => unreachable!("dispatch::time_json::goi chỉ nhận StdId::Time*/Json*"),

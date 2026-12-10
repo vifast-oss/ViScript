@@ -75,7 +75,7 @@ fn json_decode_khong_tao_cap() {
     );
     assert_eq!(r.0, 0, "{r:?}");
     assert_eq!(
-        r.1, b"{\"ok\":{\"kind\":\"Dir\",\"root\":\"/\",\"write\":true}}\n",
+        r.1, b"Ok({\"ok\":{\"kind\":\"Dir\",\"root\":\"/\",\"write\":true}})\n",
         "json.decode phải trả map dữ liệu, không phải cap"
     );
     let _ = std::fs::remove_dir_all(&d);
@@ -187,7 +187,7 @@ fn to_json_cap_ra_null() {
         &[],
     );
     assert_eq!(r.0, 0, "{r:?}");
-    assert_eq!(r.1, b"null\n", "cap phải mã hoá thành null: {:?}", r.1);
+    assert_eq!(r.1, b"Ok(null)\n", "cap phải mã hoá thành null: {:?}", r.1);
     assert!(!r.1.windows(3).any(|w| w == b"Dir"), "không được lộ kind");
     let _ = std::fs::remove_dir_all(&d);
 }

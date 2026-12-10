@@ -74,20 +74,20 @@ fn dec(s: &str, alphabet: &[u8; 64]) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
-fn danh_sach_bytes(args: &[Value], name: &str, span: Span) -> R<Vec<u8>> {
+/// **Sóng 185 (VD-582)**: lỗi phần tử (không phải int / ngoài 0..=255) thành `Err` dữ liệu
+/// của `Result[str, Error]` — đối xứng với `crypto.hex_encode`; cấp `.vis` vẫn trap ở tầng
+/// kiểm kiểu (`helper.rs`).
+fn danh_sach_bytes(args: &[Value], name: &str) -> Result<Vec<u8>, String> {
     let Value::List(xs) = &args[0] else {
         unreachable!("kiem_by_id đã kiểm list[int]")
     };
     let mut out = Vec::with_capacity(xs.len());
     for (i, v) in xs.iter().enumerate() {
         let Value::Int(n) = v else {
-            return Err(loi(
-                format!("`{name}`: phần tử {i} phải là int 0..=255"),
-                span,
-            ));
+            return Err(format!("`{name}`: phần tử {i} phải là int 0..=255"));
         };
-        let b = u8::try_from(*n)
-            .map_err(|_| loi(format!("`{name}`: phần tử {i} = {n} ngoài 0..=255"), span))?;
+        let b =
+            u8::try_from(*n).map_err(|_| format!("`{name}`: phần tử {i} = {n} ngoài 0..=255"))?;
         out.push(b);
     }
     Ok(out)
@@ -97,20 +97,16 @@ fn bytes_value(out: Vec<u8>) -> Value {
     Value::list(out.into_iter().map(|b| Value::Int(b as i64)).collect())
 }
 
-pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
+pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
     match id {
-        StdId::Base64Encode => {
-            let out = enc(&danh_sach_bytes(args, "base64.encode", span)?, STD, true);
-            Ok(Value::Str(out))
-        }
-        StdId::Base64EncodeUrl => {
-            let out = enc(
-                &danh_sach_bytes(args, "base64.encode_url", span)?,
-                URL,
-                false,
-            );
-            Ok(Value::Str(out))
-        }
+        StdId::Base64Encode => match danh_sach_bytes(args, "base64.encode") {
+            Ok(b) => Ok(Value::ok(Value::Str(enc(&b, STD, true)))),
+            Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+        },
+        StdId::Base64EncodeUrl => match danh_sach_bytes(args, "base64.encode_url") {
+            Ok(b) => Ok(Value::ok(Value::Str(enc(&b, URL, false)))),
+            Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+        },
         StdId::Base64Decode => {
             let Value::Str(s) = &args[0] else {
                 unreachable!("kiem_by_id đã kiểm str")
@@ -205,8 +201,11 @@ mod tests {
         )
         .unwrap()
         {
-            Value::Str(x) => x,
-            _ => panic!(),
+            Value::Enum(e) if e.variant == "Ok" => match &e.args[0] {
+                Value::Str(x) => x.clone(),
+                other => panic!("Ok phải chứa str: {other:?}"),
+            },
+            other => panic!("encode_url phải Ok: {other:?}"),
         };
         assert_eq!(b, "-_8");
         let out = goi(StdId::Base64DecodeUrl, &[Value::Str(b)], Span::new(0, 0)).unwrap();

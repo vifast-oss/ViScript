@@ -160,6 +160,6 @@ fn main():
     dung(
         "show-eq",
         src,
-        "Some(5)\nNone\nOk(5)\nErr(x)\nA(1)\nB\ntrue\nfalse\n[A(1), B, A(2)]\nA(3)\n[A(1), B, A(2)]\n[A(1), B, A(2), A(9)]\n5\nnull\n{\"ok\":5}\n",
+        "Some(5)\nNone\nOk(5)\nErr(x)\nA(1)\nB\ntrue\nfalse\n[A(1), B, A(2)]\nA(3)\n[A(1), B, A(2)]\n[A(1), B, A(2), A(9)]\nOk(5)\nOk(null)\nOk({\"ok\":5})\n",
     );
 }

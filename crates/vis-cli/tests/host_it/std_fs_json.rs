@@ -82,7 +82,7 @@ fn vs_lit(json: &str) -> String {
 /// Thân chương trình: `json.decode(<json>)` ⇒ in `json.encode(v)`, lỗi ⇒ `print("E")` + `print(e)`.
 fn ct_decode(json: &str) -> String {
     format!(
-        "    match json.decode(\"{}\"):\n        Ok(v):\n            print(json.encode(v))\n        Err(e):\n            print(\"E\")\n            print(e)\n",
+        "    match json.decode(\"{}\"):\n        Ok(v):\n            let s = json.encode(v) else err:\n                print(\"E\")\n                print(err)\n                return\n            print(s)\n        Err(e):\n            print(\"E\")\n            print(e)\n",
         vs_lit(json)
     )
 }
@@ -160,7 +160,7 @@ fn round_trip_ban_ghi_thanh_map() {
     let o = hai_duong(
         &d,
         "rec",
-        "use std.json\ntype Hop:\n    gia_tri: int\n    ten: str\n\nfn main() -> ():\n    let h: Hop = {gia_tri: 7, ten: \"a\"}\n    let enc = json.encode(h)\n    match json.decode(enc):\n        Ok(v):\n            print(json.encode(v))\n        Err(e):\n            print(\"E\")\n",
+        "use std.json\ntype Hop:\n    gia_tri: int\n    ten: str\n\nfn main() -> ():\n    let h: Hop = {gia_tri: 7, ten: \"a\"}\n    let enc = json.encode(h) else err:\n        print(\"E\")\n        return\n    match json.decode(enc):\n        Ok(v):\n            let s = json.encode(v) else err:\n                print(\"E\")\n                return\n            print(s)\n        Err(e):\n            print(\"E\")\n",
     );
     assert_eq!(o, "{\"gia_tri\":7,\"ten\":\"a\"}\n");
     let _ = std::fs::remove_dir_all(&d);
@@ -431,7 +431,7 @@ fn khong_host_json_van_chay_vi_thuan() {
         "thuan",
         "use std.json\nfn main() -> ():\n    match json.decode(\"[1,2]\"):\n        Ok(v):\n            print(json.encode(v))\n        Err(e):\n            print(\"E\")\n",
     );
-    assert_eq!(o, "[1,2]\n");
+    assert_eq!(o, "Ok([1,2])\n");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -459,6 +459,6 @@ fn differential_fs_va_json_khop_hai_duong() {
             p.display().to_string().replace('\\', "/")
         ),
     );
-    assert_eq!(o2, "[1,2]\n");
+    assert_eq!(o2, "Ok([1,2])\n");
     let _ = std::fs::remove_dir_all(&d);
 }

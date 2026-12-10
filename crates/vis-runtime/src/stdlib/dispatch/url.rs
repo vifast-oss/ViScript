@@ -350,8 +350,9 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         }
         StdId::UrlParseQuery => {
             let s = chuoi(name, &args[0], 0, span)?;
-            let mut m: std::collections::BTreeMap<String, String> =
-                std::collections::BTreeMap::new();
+            // **Sóng 185 (VD-582)**: giữ **thứ tự xuất hiện đầu** như mọi map khác của ngôn
+            // ngữ (trùng khoá cập nhật giá trị tại chỗ, last-wins) thay vì sắp khoá như trước.
+            let mut m = vis_core::value::VisMap::new();
             for cap in s.split('&').filter(|p| !p.is_empty()) {
                 let (k, v) = match cap.split_once('=') {
                     Some((k, v)) => (k, v),
@@ -360,14 +361,9 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 // Query lenient: cặp hỏng percent/UTF-8 giữ nguyên văn thay vì trap cả chuỗi.
                 let k = giai_ma(k, true).unwrap_or_else(|_| k.to_string());
                 let v = giai_ma(v, true).unwrap_or_else(|_| v.to_string());
-                // Last-wins — cùng quy ước map/header hiện có.
-                m.insert(k, v);
+                m.insert(Value::Str(k), Value::Str(v));
             }
-            Ok(Value::map(
-                m.into_iter()
-                    .map(|(k, v)| (Value::Str(k), Value::Str(v)))
-                    .collect(),
-            ))
+            Ok(Value::map_tu(m))
         }
         StdId::UrlBuildQuery => {
             let Value::Map(m) = &args[0] else {

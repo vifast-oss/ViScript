@@ -165,7 +165,7 @@ fn error_span_chuoi_cu_bi_tu_choi() {
 fn json_encode_error_span_co_cau_truc() {
     let [a, b] = chay_ca_hai(
         "span_json",
-        "use std.json\nfn main() -> ():\n    let sp = Span(file: \"f.vis\", line: 1, col: 2, end_line: 1, end_col: 3)\n    let e = Error(message: \"m\", source: None, span: Some(sp))\n    let s = json.encode(e)\n    print(s.contains(\"\\\"file\\\":\\\"f.vis\\\"\"))\n    print(s.contains(\"\\\"line\\\":1\"))\n    let e2 = Error(message: \"m2\", source: None, span: None)\n    let s2 = json.encode(e2)\n    print(s2.contains(\"\\\"span\\\":null\"))\n",
+        "use std.json\nfn main() -> ():\n    let sp = Span(file: \"f.vis\", line: 1, col: 2, end_line: 1, end_col: 3)\n    let e = Error(message: \"m\", source: None, span: Some(sp))\n    let s = json.encode(e) else err:\n        print(\"E\")\n        return\n    print(s.contains(\"\\\"file\\\":\\\"f.vis\\\"\"))\n    print(s.contains(\"\\\"line\\\":1\"))\n    let e2 = Error(message: \"m2\", source: None, span: None)\n    let s2 = json.encode(e2) else err:\n        print(\"E\")\n        return\n    print(s2.contains(\"\\\"span\\\":null\"))\n",
     );
     for r in [&a, &b] {
         assert_eq!(r.0, 0, "{r:?}");
@@ -326,7 +326,7 @@ fn encode_decode_round_trip() {
     let [a, b] = chay_ca_hai("roundtrip", src);
     for r in [&a, &b] {
         assert_eq!(r.0, 0, "{r:?}");
-        assert_eq!(r.1, "[1,true,null,3.5]\n");
+        assert_eq!(r.1, "Ok([1,true,null,3.5])\n");
     }
 }
 
@@ -676,7 +676,7 @@ fn json_encode_owned_value_engine_parity() {
         "json_owned",
         "use std.json\nfn main() -> ():\n    print(json.encode(Arr([])))\n    print(json.encode(Str(\"x\")))\n    print(json.encode(Num(1)))\n    print(json.encode(Obj({\"k\": Num(1)})))\n",
     );
-    let ky_vong = "[]\n\"x\"\n1\n{\"k\":1}\n";
+    let ky_vong = "Ok([])\nOk(\"x\")\nOk(1)\nOk({\"k\":1})\n";
     assert_eq!(a.1, ky_vong, "interp phải in kỳ vọng; stderr={}", a.2);
     assert_eq!(b.1, a.1, "vm lệch byte interp; vm={b:?}");
 }

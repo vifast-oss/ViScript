@@ -110,7 +110,7 @@ fn json_float_giu_dau_va_zero_dau_bi_tu_choi() {
     );
     for (ma, out, err) in chay_hai(&d, "j.vis") {
         assert_eq!(ma, 0, "{out} / {err}");
-        assert_eq!(out, "1.0\nloi01\nhop_le100\n", "{out}");
+        assert_eq!(out, "Ok(1.0)\nloi01\nhop_le100\n", "{out}");
     }
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -139,11 +139,14 @@ fn json_non_finite_va_path_goc() {
         assert_eq!(ma, 0);
         assert_eq!(out, "\n.\n", "{out}");
     }
-    // #169 (đóng ở ST-238) — kiểm tích hợp: non-finite vẫn bị chặn.
+    // #169 (đóng ở ST-238), đổi kênh ở VD-582 — kiểm tích hợp: non-finite thành `Err` dữ liệu.
     viet(&d, "nf.vis", "use std.json\nprint(json.encode(0.0/0.0))\n");
     for (ma, out, err) in chay_hai(&d, "nf.vis") {
-        assert_ne!(ma, 0, "non-finite phải lỗi: {out}");
-        assert!(err.contains("không hữu hạn"), "{err}");
+        assert_eq!(ma, 0, "non-finite giờ là Err dữ liệu, không trap: {err}");
+        assert!(
+            out.contains("Err(") && out.contains("không hữu hạn"),
+            "stdout phải là Err không hữu hạn: {out}"
+        );
     }
     let _ = std::fs::remove_dir_all(&d);
 }

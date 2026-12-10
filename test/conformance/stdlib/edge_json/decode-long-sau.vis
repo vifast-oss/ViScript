@@ -7,7 +7,9 @@ fn main():
     let s = str.repeat("[", n) + str.repeat("]", n)
     match json.decode(s):
         Ok(v):
-            let t = json.encode(v)
+            let t = json.encode(v) else err:
+                print(err.message)
+                return
             print(str.byte_len(t))
             print(t == s)
         Err(e):
@@ -15,7 +17,9 @@ fn main():
     let d = str.repeat("{{\"a\":", n) + "1" + str.repeat("}", n)
     match json.decode(d):
         Ok(v):
-            let t = json.encode(v)
+            let t = json.encode(v) else err:
+                print(err.message)
+                return
             print(str.byte_len(t))
             print(t == d)
         Err(e):

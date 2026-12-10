@@ -68,7 +68,7 @@ fn json_pointer_merge_patch_parity() {
     assert_eq!(i.1, v.1, "interp ≠ VM");
     assert_eq!(
         i.1,
-        "20\n3\nnone\ntrue\n{\"a\":{\"b\":[1]},\"a/b\":3,\"x\":{\"y\":1,\"z\":2},\"new\":true}\n",
+        "20\n3\nnone\ntrue\nOk({\"a\":{\"b\":[1]},\"a/b\":3,\"x\":{\"y\":1,\"z\":2},\"new\":true})\n",
         "stdout không khớp"
     );
 }

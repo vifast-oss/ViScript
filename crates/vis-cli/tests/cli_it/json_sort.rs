@@ -248,11 +248,15 @@ fn round_trip_encode_decode_map_list_int_str() {
         ("\"xin chào\"", "\"xin chào\""),
     ] {
         let src = format!(
-            "use std.json\nfn main() -> ():\n    let s = json.encode({literal})\n    print(s)\n    match json.decode(s):\n        Ok(v):\n            print(json.encode(v))\n        Err(e):\n            print(\"E\")\n            print(e)\n"
+            "use std.json\nfn main() -> ():\n    let s = json.encode({literal}) else err:\n        print(\"E\")\n        print(err)\n        return\n    print(s)\n    match json.decode(s):\n        Ok(v):\n            print(json.encode(v))\n        Err(e):\n            print(\"E\")\n            print(e)\n"
         );
         let (c, o, e) = chay_vis(&d, "rt", &src);
         assert_eq!(c, 0, "stderr: {e}");
-        assert_eq!(o, format!("{want}\n{want}\n"), "round-trip {literal}: {e}");
+        assert_eq!(
+            o,
+            format!("{want}\nOk({want})\n"),
+            "round-trip {literal}: {e}"
+        );
     }
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -265,7 +269,7 @@ fn json_encode_list_ban_ghi_co_ten_va_an_danh() {
     assert_eq!(c, 0, "stderr: {e}");
     assert_eq!(
         o,
-        "{\"pid\":1,\"name\":\"a\"}\n[{\"pid\":1,\"name\":\"a\"},{\"pid\":2,\"name\":\"b\"}]\n"
+        "Ok({\"pid\":1,\"name\":\"a\"})\nOk([{\"pid\":1,\"name\":\"a\"},{\"pid\":2,\"name\":\"b\"}])\n"
     );
     let _ = std::fs::remove_dir_all(&d);
 }

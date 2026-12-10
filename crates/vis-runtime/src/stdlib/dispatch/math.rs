@@ -21,12 +21,17 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 unreachable!("kiem_by_id đã kiểm int")
             };
             let Some(v) = x.checked_abs() else {
-                return Err(loi("`math.abs_int`: tràn số (i64::MIN)", span));
+                use crate::codes::OVERFLOW;
+                return Err(Abort::Trap(Trap::new(
+                    OVERFLOW,
+                    "`math.abs_int`: tràn số (i64::MIN)",
+                    span,
+                )));
             };
             Ok(Value::Int(v))
         }
-        // **Sóng 147 (VD-545)** — gcd/lcm/is_prime; lcm tràn hoặc gcd vượt i64 ⇒ trap VS0501
-        // (không wrap, cùng chính sách `math.abs_int`).
+        // **Sóng 147 (VD-545)** — gcd/lcm/is_prime; lcm tràn hoặc gcd vượt i64 ⇒ trap
+        // (**Sóng 185 (VD-582)**: đổi sang `VS0507` cho đồng nhất với tràn số học khác).
         StdId::MathGcd | StdId::MathLcm => {
             let name = id.as_str();
             let a = so(name, &args[0], 0, span)?;
@@ -36,7 +41,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             } else {
                 vis_core::mathint::lcm(a, b)
             };
-            r.map(Value::Int).map_err(|m| loi(m, span))
+            r.map(Value::Int).map_err(|m| {
+                use crate::codes::OVERFLOW;
+                Abort::Trap(Trap::new(OVERFLOW, m, span))
+            })
         }
         StdId::MathIsPrime => {
             let Value::Int(n) = &args[0] else {

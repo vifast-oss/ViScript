@@ -84,8 +84,8 @@ fn main():
     );
     assert_eq!(
         o,
-        "ghi ok\n{\"ten\":\"ViScript\",\"phien_ban\":\"0.2.0\"}\nghi cay ok\n\
-         {\"a\":1,\"b\":[true,null]}\nloi json\nloi encode\nxong\n",
+        "ghi ok\nOk({\"ten\":\"ViScript\",\"phien_ban\":\"0.2.0\"})\nghi cay ok\n\
+         Ok({\"a\":1,\"b\":[true,null]})\nloi json\nloi encode\nxong\n",
         "stdout không khớp"
     );
 }

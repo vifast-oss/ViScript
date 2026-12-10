@@ -69,7 +69,11 @@ fn main():
         Ok(_):
             print("write_json ok")
             match fs.read_json(d + "/w.json"):
-                Ok(v): print("read_json=" + str(json.encode(v) == """{{"a":1,"b":2}}"""))
+                Ok(v):
+                    let t = json.encode(v) else err:
+                        print("read_json loi=" + err.message)
+                        return
+                    print("read_json=" + str(t == """{{"a":1,"b":2}}"""))
                 Err(e): print("read_json loi=" + e.message)
         Err(e): print("write_json loi=" + e.message)
     match fs.append(d + "/a.txt", "more\n"):

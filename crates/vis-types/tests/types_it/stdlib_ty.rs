@@ -953,8 +953,8 @@ fn muoi_bay_chu_ky_generic_dung_hinh_dang() {
         ("map.get_or", &[map_kv, k, v], v),
         ("map.remove", &[map_kv, k], map_kv),
         ("map.insert", &[map_kv, k, v], map_kv),
-        ("json.encode", &[t], Ty::Str),
-        ("json.encode_pretty", &[t], Ty::Str),
+        ("json.encode", &[t], Ty::ResultStrErr),
+        ("json.encode_pretty", &[t], Ty::ResultStrErr),
         ("json.decode", &[Ty::Str], Ty::ResultJsonErr),
     ];
     for (ten, params, ret) in ca {

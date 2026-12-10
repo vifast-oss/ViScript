@@ -371,7 +371,9 @@ print(1kb + 1kib)     # dung lượng: cộng sai đơn vị (vd 1kb + 1h) là l
 print(2h + 30m)       # thời lượng
 
 let k = Khoan(ten: "Sách", so_tien: 80000)
-let chuoi = json.encode(k)
+let chuoi = json.encode(k) else err:
+    print("lỗi mã hoá: {err}")
+    return
 print(chuoi)
 print(json.decode(chuoi))
 ```

@@ -176,8 +176,8 @@ std_registry! {
     CryptoHexEncode => "crypto.hex_encode": [Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
     CryptoHexDecode => "crypto.hex_decode": [Ty::Str] -> Ty::ResultListIntErr,
     // ----- std.json -----
-    JsonEncode => "json.encode": [Ty::Var(0)] -> Ty::Str,
-    JsonEncodePretty => "json.encode_pretty": [Ty::Var(0)] -> Ty::Str,
+    JsonEncode => "json.encode": [Ty::Var(0)] -> Ty::ResultStrErr,
+    JsonEncodePretty => "json.encode_pretty": [Ty::Var(0)] -> Ty::ResultStrErr,
     JsonDecode => "json.decode": [Ty::Str] -> Ty::ResultJsonErr,
     // ----- std.net -----
     NetConnect => "net.connect": [Ty::Str] -> Ty::ResultStrStr,
@@ -311,8 +311,8 @@ std_registry! {
     MathPi => "math.pi": [] -> Ty::Float,
     MathE => "math.e": [] -> Ty::Float,
     // ----- std.base64 (Sóng 117, VD-514) -----
-    Base64Encode => "base64.encode": [Ty::ListInt] -> Ty::Str,
-    Base64EncodeUrl => "base64.encode_url": [Ty::ListInt] -> Ty::Str,
+    Base64Encode => "base64.encode": [Ty::ListInt] -> Ty::ResultStrErr,
+    Base64EncodeUrl => "base64.encode_url": [Ty::ListInt] -> Ty::ResultStrErr,
     Base64Decode => "base64.decode": [Ty::Str] -> Ty::ResultListIntErr,
     Base64DecodeUrl => "base64.decode_url": [Ty::Str] -> Ty::ResultListIntErr,
     Base64EncodeStr => "base64.encode_str": [Ty::Str] -> Ty::Str,
