@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-585` · **HOÀN TẤT LEGACY P2+P3 `ST-501a..b` · xoá mã chết + atomic sổ mã · API-STD 317/26 module · `945` QUEUE · sóng kế tiếp bin-hardening (MASTER-PLAN))**
+# Trạng thái hiện hành ViScript (`VD-586` · **HOÀN TẤT BIN-HARDENING ĐỢT 1 `ST-502a..b` · vá nuốt lỗi lặng script cổng · API-STD 317/26 module · `947` QUEUE · đợt 2 A3 pipefail (MASTER-PLAN))**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,21 +28,21 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-585` | **ỔN ĐỊNH** | Legacy P2+P3 ghép `--ff-only` từ `plan/legacy-purge`; `ST-501a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/legacy-purge`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-586` | **ỔN ĐỊNH** | Bin-hardening đợt 1 ghép `--ff-only` từ `plan/bin-hardening`; `ST-502a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/bin-hardening`** | đã ghép đợt 1 & **xoá** (local + `origin`) | **DONE đợt 1** | Đợt 2/3 mở lại cùng tên nhánh sau R122. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-10` (ghim `b2e6a309...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Legacy purge P2+P3 đã hoàn tất (`VD-585` — xoá mã chết + atomic sổ mã)
+## 2. Bin-hardening đợt 1 đã hoàn tất (`VD-586` — vá nuốt lỗi lặng A1+1b)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-585`) · [`reports/R121-viscript.md`](reports/R121-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-586`) · [`reports/R122-viscript.md`](reports/R122-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-501a`** | **DONE** | Xoá `AsyncNet::new` (0 caller); huỷ VS0111/VS0205, thêm VS0511/VS0512 (regen bằng máy, giữ 57); `vm_frame` một nguồn. |
-| **`ST-501b`** | **DONE** | `VD-585` + 945 QUEUE; index 574. |
+| **`ST-502a`** | **DONE** | A1 từng script cổng (mktemp/grep/jobs/soak/linux/gc/release/shim) + 1b (docs-check --root exit 2, install.sh cảnh báo); giữ `set -u`, chưa pipefail/-e. |
+| **`ST-502b`** | **DONE** | `VD-586` + 947 QUEUE; index 575. |
 
 - **API-STD**: giữ **317 hàm**, 26 module; `API-CODES` giữ 57.
 - **Test**: `ps`+`psvn` **4369/4369** (gồm smoke 78/78); conformance 577/577.
