@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-568` · **HOÀN TẤT SÓNG 170 `ST-484a..b` · list_entries openat · API-STD 317/26 module · `911` QUEUE · CAO ĐIỂM 08:00–11:00 ICT CHẠY NẶNG 0-LLM**)
+# Trạng thái hiện hành ViScript (`VD-569` · **HOÀN TẤT SÓNG 171 `ST-485a..b` · worker dedup · API-STD 317/26 module · `913` QUEUE · SÓNG 172 HASH-INDEX ĐANG CHẠY**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,25 +28,26 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-568` | **ỔN ĐỊNH** | Sóng 170 ghép `--ff-only` từ `plan/std-list-entries`; `ST-484a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/std-list-entries`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-569` | **ỔN ĐỊNH** | Sóng 171 ghép `--ff-only` từ `plan/std-worker-dedup`; `ST-485a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/std-worker-dedup`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-09` (ghim `42f748a5...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Sóng 170 đã hoàn tất (`VD-568` — `list_entries` openat)
+## 2. Sóng 171 đã hoàn tất (`VD-569` — worker dedup)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-568`) · [`reports/R104-viscript.md`](reports/R104-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-569`) · [`reports/R105-viscript.md`](reports/R105-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-484a`** | **DONE** | `quyen_mo::ds_muc_chi_tiet` (openat + `statat SYMLINK_NOFOLLOW`) và `list_entries` nhánh Unix; symlink hiện `is_file=false`, không đọc `/etc`; test PASS. |
-| **`ST-484b`** | **DONE** | `VD-568` + 911 QUEUE. |
+| **`ST-485a`** | **DONE** | `same_top_val` + `worker_tick` (`#[inline]`) về `vis-runtime`; xoá 2 bản trùng interp/VM; test mốc 1024/deadline/cancel. |
+| **`ST-485b`** | **DONE** | `VD-569` + 913 QUEUE. |
 
 - **API-STD**: giữ **317 hàm**, 26 module.
-- **Test**: psvn **__PSVN__**, smoke **48/48**; `ls_symlink_khong_bi_di_theo` PASS.
-- **Cao điểm (đọc log)**: 5×`vis-diff` 100k `EXIT=0`, `WASM_CONF_EXIT=0` (373 ca), `FUZZV_EXIT=0` (5M); fuzz mutate 2h đang chạy (kết thúc ~09:35).
+- **Test**: psvn **__PSVN__**, smoke **48/48**; runtime/interp/vm unit PASS; `async_it` 108.
+- **Subagent**: subq xác nhận trùng nguyên văn + đề xuất `#[inline]`; iceman thiết kế `HashIndex` cho S172.
+- **Ngoại lệ khung giờ**: chủ dự án cho phép **1 luồng DeepSeek** chạy không theo cao điểm (subagent free).
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
@@ -54,4 +55,4 @@
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, **0 tệp `src/` > 1.000 dòng**, `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`, chỉ đọc; phiên chính implement/merge.
 - **Cao điểm 08:00–11:00 ICT (đang chạy)**: 5×`vis-diff` 100k `EXIT=0`, WASI `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0` (`vi_pham=0`); fuzz mutate 2h ETA ~09:30; log `/home/ps/vislogs/highpeak-20261210/run.log` + `sha256`; không gọi LLM.
-- **Sóng 171 (11:00 ICT)**: đọc kết quả fuzz mutate; gom `same_top_val`/`worker_tick`; `MapIndex`/`SetIndex`; `bind_pat_env` ↔ `bind_pat_bool`. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.
+- **Sóng 172 (`plan/std-hash-index`, đang chạy)**: `HashIndex` dùng chung `MapIndex`/`SetIndex`; **Sóng 173**: `bind_pat_env` ↔ `bind_pat_bool`; đọc fuzz mutate khi xong.

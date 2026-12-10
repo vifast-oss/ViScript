@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-568` — Sóng 170 đã xong list_entries openat, API-STD 317/26; cổng `ps`+`psvn` PASS; cao điểm 08:00–11:00 ICT chạy nặng 0-LLM).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R104-viscript.md`](reports/R104-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..568`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-569` — Sóng 171 đã xong worker dedup, API-STD 317/26; cổng `ps`+`psvn` PASS; Sóng 172 HashIndex đang chạy).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R105-viscript.md`](reports/R105-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..569`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `803d5b44` — Sóng 170 đã ghép `--ff-only`; `911` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `ed71c3d3` — Sóng 171 đã ghép `--ff-only`; `913` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -64,7 +64,9 @@
 - **Sóng 168 (`VD-566`, `plan/std-allow-cleanup`) — DONE**: gỡ allow thừa + 3 item chết; 0 warning; 317/26; cổng PASS.
 - **Sóng 169 (`VD-567`, `plan/std-async-place`) — DONE**: VS0415 cho async use/impl/extern; 317/26; cổng PASS.
 - **Sóng 170 (`VD-568`, `plan/std-list-entries`) — DONE**: list_entries openat; symlink không bị đọc; 317/26; cổng PASS.
-- **Cao điểm 08:00–11:00 ICT**: 0-LLM; fuzz mutate tới ~09:35; log + sha256 ngoài repo.
+- **Sóng 171 (`VD-569`, `plan/std-worker-dedup`) — DONE**: same_top_val + worker_tick một nguồn; 317/26; cổng PASS.
+- **Sóng 172 (`plan/std-hash-index`) — đang chạy**: HashIndex chung Map/Set.
+- **Cao điểm**: fuzz mutate tới ~09:35; log + sha256 ngoài repo.
 - **Sóng 159 (`plan/std-security-walk`) — đang chạy**: fs.walk P1 + async_net Result + forbid unsafe.
 - **Sóng 158 (`plan/std-map-insert`) — đang chạy**: map.insert; API-STD 317/26.
 - **Sóng 157 (`plan/std-hardening`) — đang chạy**: vá P1 reduce tyck + invert O(n); API giữ 316/26.
