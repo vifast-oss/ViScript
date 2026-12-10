@@ -44,7 +44,8 @@ impl<T> StealPool<T> {
         self.cv.notify_one();
     }
 
-    #[allow(dead_code)]
+    /// Chỉ dùng trong unit test của pool.
+    #[cfg(test)]
     pub fn push_many_balanced(&self, items: Vec<T>) {
         if items.is_empty() {
             return;

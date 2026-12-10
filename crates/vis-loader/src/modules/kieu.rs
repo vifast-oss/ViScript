@@ -38,20 +38,6 @@ pub struct Loaded {
     pub item_rel: Vec<String>,
 }
 
-impl Loaded {
-    /// Tổng byte của cả đơn vị (dùng cho log/đo).
-    #[allow(dead_code)]
-    pub fn tong_byte(&self) -> usize {
-        self.files.iter().map(|f| f.text.len()).sum()
-    }
-
-    /// Tệp chính (phần tử cuối của `files`, thứ tự hậu duyệt).
-    #[allow(dead_code)]
-    pub fn tep_chinh(&self) -> Option<&FileUnit> {
-        self.files.last()
-    }
-}
-
 /// Lỗi **cấp API** khi nạp (không phải chẩn đoán ngôn ngữ).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LoadError {

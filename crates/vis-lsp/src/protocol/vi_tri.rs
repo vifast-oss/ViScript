@@ -24,8 +24,7 @@ pub fn vi_tri_utf16(text: &str, byte: usize) -> (u32, u32) {
     (line, ch)
 }
 
-/// `(line0, char0)` UTF-16 → byte offset (đầu đơn vị UTF-16) — **ST-69** sẽ dùng (hiện mới có unit test).
-#[allow(dead_code)]
+/// `(line0, char0)` UTF-16 → byte offset (đầu đơn vị UTF-16) — dùng ở `server/run.rs`.
 /// Toạ độ vượt dòng ⇒ trả **byte cuối dòng** (hoặc `text.len()` nếu vượt tệp).
 pub fn byte_tu_vi_tri(text: &str, line: u32, character: u32) -> usize {
     let mut l = 0u32;

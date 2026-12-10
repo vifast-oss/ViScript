@@ -46,10 +46,6 @@ impl fmt::Display for LoiSemver {
 
 impl std::error::Error for LoiSemver {}
 
-/// Câu chẩn đoán chung cho prerelease/build metadata (VD-125).
-pub const LY_DO_PRERELEASE: &str =
-    "prerelease/build metadata bị từ chối — phiên bản VS2 chỉ có MAJOR.MINOR.PATCH số nguyên (VD-125)";
-
 /// Loại prerelease được phép trên track v2.0 (ADR-013 #115): `alpha.N` hoặc `rc.N`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PreKind {

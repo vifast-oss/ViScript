@@ -95,7 +95,6 @@ pub(crate) struct Interp<'a> {
     /// (closure tạo trong vòng lặp vẫn dùng chung span); nội dung được **xác minh** trước khi
     /// dùng để hai literal khác nhau lỡ trùng span không bao giờ nhận nhầm tên.
     enum_tags: RefCell<HashMap<EnumTagKey, EnumTag>>,
-    #[allow(dead_code)]
     symbols: &'a Symbols,
     /// Host chương trình ngoài (ST-27); `None` ⇒ `VS0604` — interp **không** biết OS.
     pub(crate) ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
@@ -200,43 +199,36 @@ impl<'a> Interp<'a> {
     }
 
     /// Gắn host chương trình ngoài (ST-27) — chỉ dùng trong crate (`run_with_ngoai`).
-    #[allow(dead_code)]
     pub(crate) fn set_ngoai(&mut self, n: &'a mut dyn vis_core::host::Ngoai) {
         self.ngoai = Some(n);
     }
 
     /// Gắn host hệ thống tệp (ST-33) — chỉ dùng trong crate (`run_with_hosts`).
-    #[allow(dead_code)]
     pub(crate) fn set_fs(&mut self, f: &'a mut dyn vis_core::host::FsHost) {
         self.fs = Some(f);
     }
 
     /// **ST-63 (VD-105)**: gắn host mạng — chỉ dùng trong crate (`run_with_hosts`).
-    #[allow(dead_code)]
     pub(crate) fn set_net(&mut self, n: &'a mut dyn vis_core::host::NetHost) {
         self.net = Some(n);
     }
 
     /// **VD-241 (Gate 1)**: gắn host cơ sở dữ liệu — chỉ dùng trong crate (`run_with_hosts…`).
-    #[allow(dead_code)]
     pub(crate) fn set_db(&mut self, d: &'a mut dyn vis_core::host::DbHost) {
         self.db = Some(d);
     }
 
     /// **Sóng 118 (VD-515)**: gắn host môi trường.
-    #[allow(dead_code)]
     pub(crate) fn set_env(&mut self, e: &'a mut dyn vis_core::host::EnvHost) {
         self.env_host = Some(e);
     }
 
     /// **Sóng 118 (VD-515)**: gắn host I/O phụ.
-    #[allow(dead_code)]
     pub(crate) fn set_io(&mut self, io: &'a mut dyn vis_core::host::IoHost) {
         self.io_host = Some(io);
     }
 
     /// **Sóng 120 (VD-517)**: gắn host ngẫu nhiên.
-    #[allow(dead_code)]
     pub(crate) fn set_rand(&mut self, r: &'a mut dyn vis_core::host::RandHost) {
         self.rand_host = Some(r);
     }
