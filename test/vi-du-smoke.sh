@@ -149,6 +149,7 @@ for engine in interp vm; do
     expect_grep csv-join-giup "$engine" vi-du/csv-join.vis "cần đúng 3 tham số"
     # Sóng ví dụ nâng cao web (VD-593) — type/with, Result, enum, closure, async, trait.
     expect_grep ten-tieng-viet "$engine" vi-du/ten-tieng-viet.vis "Thành tiền: 255"
+    expect_grep nhap-ban-phim "$engine" vi-du/nhap-ban-phim.vis "Xin chào, bạn!"
     expect_grep ban-ghi-with "$engine" vi-du/ban-ghi-with.vis "bản gốc còn 3 chiếc"
     expect_grep ket-qua-result-loi "$engine" vi-du/ket-qua-result.vis "trung bình 9/0: Err"
     expect_grep enum-match-guard "$engine" vi-du/enum-match.vis "tròn lớn (r=20)"

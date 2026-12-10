@@ -21,6 +21,7 @@ const $ = (id) => document.getElementById(id);
 const els = {
   source: $("source"), run: $("run"), lesson: $("lesson"),
   status: $("status"), stdout: $("stdout"), stderr: $("stderr"), exit: $("exit"),
+  stdinData: $("stdinData"),
   gutter: $("gutter"), highlight: $("highlight"),
   lessonList: $("lessonList"), lessonFilter: $("lessonFilter"),
   lessonDesc: $("lessonDesc"), lessonTitle: $("lessonTitle"), lessonText: $("lessonText"),
@@ -169,6 +170,11 @@ async function runNow() {
       setStatus("source vượt " + SOURCE_MAX_BYTES + " byte, không gửi lên worker", "error");
       return;
     }
+    const input = els.stdinData ? els.stdinData.value : "";
+    if (new TextEncoder().encode(input).length > 65536) {
+      setStatus("dữ liệu đầu vào vượt trần 64 KiB, hãy rút gọn ô nhập", "error");
+      return;
+    }
     busy = true;
   const id = ++runSeq;
   currentId = id;
@@ -179,7 +185,7 @@ async function runNow() {
   els.stderr.classList.remove("has-error");
   els.exit.textContent = "";
   worker.postMessage({
-    type: "run", id, source, engine: ENGINE,
+    type: "run", id, source, engine: ENGINE, input,
   });
   timer = setTimeout(() => {
     els.stdout.textContent = "";

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **Sóng 118 (VD-515)** — `IoHost` native: stderr + kiểm terminal stdout.
 
-use std::io::{IsTerminal, Read, Write};
+use std::io::{BufRead, IsTerminal, Read, Write};
 
 use vis_core::host::IoHost;
 
@@ -42,6 +42,28 @@ impl IoHost for IoHostNative {
             return Err(format!("stdin vượt trần {MAX} byte"));
         }
         Ok(String::from_utf8_lossy(&buf).into_owned())
+    }
+
+    fn read_line(&mut self) -> Result<String, String> {
+        /// Trần 8 MiB cho một dòng, cùng mức với `read_stdin`.
+        const MAX: usize = 8 * 1024 * 1024;
+        let mut line = String::new();
+        let stdin = std::io::stdin();
+        stdin
+            .lock()
+            .take((MAX + 1) as u64)
+            .read_line(&mut line)
+            .map_err(|e| e.to_string())?;
+        if line.len() > MAX {
+            return Err(format!("stdin vượt trần {MAX} byte"));
+        }
+        if line.ends_with('\n') {
+            line.pop();
+            if line.ends_with('\r') {
+                line.pop();
+            }
+        }
+        Ok(line)
     }
 }
 

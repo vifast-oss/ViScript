@@ -33,7 +33,7 @@ pub mod tu_choi;
 use std::path::PathBuf;
 
 pub use fs::{Preopen, WasiFs};
-pub use stdio::{Dich, Stdio};
+pub use stdio::{Dich, Stdio, WasiIo};
 pub use tu_choi::{TuChoiDb, TuChoiNet, TuChoiProc, LY_DO_MANG, LY_DO_PROC, LY_DO_SQLITE};
 
 /// Câu mô tả **mức bảo đảm** của host (giữ API cũ của khung ST-74).
@@ -57,6 +57,7 @@ pub fn probe() -> &'static str {
 pub struct WasiHost {
     pub fs: WasiFs,
     pub stdio: Stdio,
+    pub io: WasiIo,
     pub net: TuChoiNet,
     pub proc: TuChoiProc,
     pub db: TuChoiDb,
@@ -66,6 +67,7 @@ pub struct WasiHost {
 pub struct ThanhPhan<'a> {
     pub fs: &'a mut WasiFs,
     pub stdio: &'a mut Stdio,
+    pub io: &'a mut WasiIo,
     pub net: &'a mut TuChoiNet,
     pub proc: &'a mut TuChoiProc,
     pub db: &'a mut TuChoiDb,
@@ -77,6 +79,7 @@ impl WasiHost {
         Ok(Self {
             fs: WasiFs::moi(preopens)?,
             stdio: Stdio::that(),
+            io: WasiIo::tu_env(),
             net: TuChoiNet,
             proc: TuChoiProc,
             db: TuChoiDb,
@@ -99,6 +102,7 @@ impl WasiHost {
         ThanhPhan {
             fs: &mut self.fs,
             stdio: &mut self.stdio,
+            io: &mut self.io,
             net: &mut self.net,
             proc: &mut self.proc,
             db: &mut self.db,

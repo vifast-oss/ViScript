@@ -79,9 +79,15 @@ self.onmessage = async (ev) => {
       const out = makeSink(outCap);
       const err = makeSink(outCap);
       const srcBytes = new TextEncoder().encode(msg.source || "");
+      // Dữ liệu nhập của chương trình (tuỳ chọn): đi qua env VIS_INPUT để host
+      // WASM phục vụ io.read_line/io.read_stdin; stdin fd0 vẫn là mã nguồn.
+      const inputText = typeof msg.input === "string" ? msg.input.replace(/\0/g, "") : "";
+      if (new TextEncoder().encode(inputText).length > 65536) {
+        throw new Error("dữ liệu đầu vào vượt trần 64 KiB, hãy rút gọn ô nhập");
+      }
       const wasi = new WASI(
         ["vis-wasm-run", msg.engine === "vm" ? "--vm" : "--interp", "--stdin"],
-        [],
+        inputText ? [`VIS_INPUT=${inputText}`] : [],
         [
           new OpenFile(new File(srcBytes, { readonly: true })),
           new ConsoleStdout((chunk) => out.write(chunk)),

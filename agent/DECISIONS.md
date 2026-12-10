@@ -8804,3 +8804,33 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   (x86_64 qua Rosetta), `SHA256SUMS` tải về tự kiểm 12/12.
 - **Bất biến**: giữ nguyên tag/release `v0.1.0`, `v0.1.1`, `v0.2.0`; không đổi
   API-STD/API-CODES; không GitHub Actions.
+
+### VD-595 — Nhập bàn phím: `io.read_line` + dữ liệu đầu vào trên web (`plan/web-stdin-input`) *(A0, 2026-12-10)*
+
+- **Bối cảnh**: chủ dự án yêu cầu triển khai phần nhập từ bàn phím vì người mới
+  hay dùng kiểu đọc dữ liệu này, rồi nâng lên bản phát hành tiếp theo. Trước đợt
+  này chỉ có `io.read_stdin` đọc tới EOF ở bản native, web chưa có đường nhập nào.
+- **Sửa**:
+  1. Thêm `io.read_line() -> Result[str, Error]` ở **cuối** bảng registry
+     (giữ nguyên index mọi hàm cũ, tiền lệ VD-556): đọc một dòng, bỏ `
+` rồi
+     `` cuối, EOF trả `Ok("")`, cap 8 MiB/dòng; dispatch chặn ở frame async
+     như `read_stdin`. Trait `IoHost` có mặc định `Err` cho host chưa hỗ trợ.
+  2. Host native đọc dòng thật từ stdin qua khoá đệm chung với `read_stdin`
+     (đã kiểm chứng đọc hai dòng rồi đọc phần dư vẫn đúng thứ tự); host WASM
+     phục vụ hàng đợi nhập từ env `VIS_INPUT`, runner chuyển sang bản `_sys`
+     có IoHost cho cả interp lẫn VM, đồng bộ và async.
+  3. Web: Worker truyền ô dữ liệu đầu vào của trang sân chơi chính qua env
+     `VIS_INPUT` (trần 64 KiB, bỏ ký tự NUL), stdin fd0 giữ nguyên là mã nguồn;
+     widget tour và REPL chưa có ô nhập riêng ở đợt này (nhận chuỗi rỗng).
+  4. Bài tour mới Bài 4 `nhap-ban-phim`: in câu hỏi
+     bằng `io.eprint`, đọc bằng `io.read_line`, giá trị mặc định khi chưa nhập;
+     tour thành 20 bài, smoke cổng tăng 92 → 94 lượt.
+  5. API-STD 317 → 318 hàm (thêm đúng `io.read_line` khối io), đồng bộ mọi số
+     đếm hiện hành trong docs/web/test; `API-CODES` giữ 57, `VBC1 VERSION` giữ 2.
+- **Test**: unit test mock/`std_id` đếm 318 và chữ ký 318 đạt; native pipe hai
+  dòng + phần dư đúng cả hai engine; wasm check cho target apple-darwin và
+  wasm32 đều sạch; trình duyệt thật: sân chơi nạp bài mới, nhập `Minh`/`18`
+  ra đúng hai dòng chào, để trống ra mặc định; `gate --fast` hai máy (kỳ vọng).
+- **Bất biến**: không đổi chỉ số `StdId` cũ; không đổi `VBC1 VERSION`, `API-CODES`;
+  widget/REPL/mini-game giữ nguyên hợp đồng cũ khi thiếu trường nhập.

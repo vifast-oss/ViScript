@@ -332,7 +332,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::EnvGetOr
         | StdId::EnvRequire
         | StdId::EnvParse) => dispatch::env::goi(host, id, args, span),
-        id @ (StdId::IoEprint | StdId::IoEprintln | StdId::IoIsTty | StdId::IoReadStdin) => {
+        id @ (StdId::IoEprint | StdId::IoEprintln | StdId::IoIsTty | StdId::IoReadStdin | StdId::IoReadLine) => {
             dispatch::io::goi(host, id, args, span)
         }
         id @ (StdId::RandSeeded

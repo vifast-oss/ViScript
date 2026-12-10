@@ -22,4 +22,13 @@ pub trait IoHost {
     fn read_stdin(&mut self) -> Result<String, String> {
         Err("read_stdin chưa hỗ trợ".to_string())
     }
+
+    /// **VD-595** — đọc **một dòng** từ stdin, bỏ ký tự xuống dòng ở cuối dòng.
+    ///
+    /// Hết đầu vào (EOF) trả `Ok("")`. Mặc định `Err` để host cũ/mock không phải sửa;
+    /// host native override đọc dòng thật, host WASM lấy từ hàng đợi nhập
+    /// (`VIS_INPUT`). Cũng chặn luồng gọi như [`Self::read_stdin`].
+    fn read_line(&mut self) -> Result<String, String> {
+        Err("read_line chưa hỗ trợ".to_string())
+    }
 }

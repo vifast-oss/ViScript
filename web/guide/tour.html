@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Học theo tour — 19 bài chạy được ngay — ViScript trên web</title>
-<meta name="description" content="Tour 19 bài ViScript từ xin chào tới type, trait và async — bài nào cũng chạy thật trên trình duyệt.">
+<title>Học theo tour — 20 bài chạy được ngay — ViScript trên web</title>
+<meta name="description" content="Tour 20 bài ViScript từ xin chào tới type, trait và async — bài nào cũng chạy thật trên trình duyệt.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/tour.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ViScript">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="https://viscript.vifast.org/guide/tour.html">
-<meta property="og:title" content="Học ViScript theo tour — 19 bài chạy được ngay">
-<meta property="og:description" content="Tour 19 bài ViScript từ xin chào tới type, trait và async — bài nào cũng chạy thật trên trình duyệt.">
+<meta property="og:title" content="Học ViScript theo tour — 20 bài chạy được ngay">
+<meta property="og:description" content="Tour 20 bài ViScript từ xin chào tới type, trait và async — bài nào cũng chạy thật trên trình duyệt.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript — ngôn ngữ lập trình tiếng Việt">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Học ViScript theo tour — 19 bài chạy được ngay">
-<meta name="twitter:description" content="Tour 19 bài ViScript từ xin chào tới type, trait và async — bài nào cũng chạy thật trên trình duyệt.">
+<meta name="twitter:title" content="Học ViScript theo tour — 20 bài chạy được ngay">
+<meta name="twitter:description" content="Tour 20 bài ViScript từ xin chào tới type, trait và async — bài nào cũng chạy thật trên trình duyệt.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
@@ -40,8 +40,8 @@
 <a href="./mini-game.html">Trò chơi</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
-<h1>Học theo tour — 19 bài chạy được ngay</h1>
-<p>Tour gồm 19 bài theo đúng thứ tự học: mỗi bài thêm một hoặc hai khái niệm mới, tái dùng khái niệm của các bài trước. Bấm <strong>Chạy bài này trên playground</strong> để nạp mã nguồn nguyên văn của bài vào ô soạn thảo rồi Chạy ngay tại chỗ, không cần cài đặt gì. Nếu gặp lỗi, xem trang <strong>Lỗi thường gặp</strong>.</p>
+<h1>Học theo tour — 20 bài chạy được ngay</h1>
+<p>Tour gồm 20 bài theo đúng thứ tự học: mỗi bài thêm một hoặc hai khái niệm mới, tái dùng khái niệm của các bài trước. Bấm <strong>Chạy bài này trên playground</strong> để nạp mã nguồn nguyên văn của bài vào ô soạn thảo rồi Chạy ngay tại chỗ, không cần cài đặt gì. Nếu gặp lỗi, xem trang <strong>Lỗi thường gặp</strong>.</p>
 <p>Kết quả mong đợi ghi dưới mỗi bài là các chuỗi mà bài đó phải in ra; chỉ cần thấy các chuỗi đó trong khung stdout là bài đã chạy đúng.</p>
 <h2>Bài 1 — Xin chào (cấp độ 1/5)</h2>
 <p>In ra màn hình một dòng chữ đầu tiên bằng print. Một dòng duy nhất, không biến, không hàm: đây là mốc để thấy nút Chạy hoạt động.</p>
@@ -58,82 +58,87 @@
 <div class="pg-embed" data-lesson="ten-tieng-viet"></div>
 <p>Bạn sẽ thấy: <code>Thành tiền: 255</code>, <code>Xin chào, Minh!</code>.</p>
 <p><a href="../playground.html?lesson=ten-tieng-viet">Chạy bài này trên playground</a></p>
-<h2>Bài 4 — Hàm đầu tiên (cấp độ 2/5)</h2>
+<h2>Bài 4 — Nhập dữ liệu từ bàn phím (cấp độ 2/5)</h2>
+<p>Đọc dữ liệu người dùng nhập bằng <code>io.eprint</code> để in câu hỏi và <code>io.read_line</code> để đọc một dòng, xử lý cả trường hợp chưa nhập gì bằng giá trị mặc định.</p>
+<div class="pg-embed" data-lesson="nhap-ban-phim"></div>
+<p>Bạn sẽ thấy: <code>Xin chào, bạn!</code> khi ô nhập còn trống; gõ <code>Minh</code> và <code>18</code> vào ô dữ liệu đầu vào ở sân chơi thì kết quả là <code>Xin chào, Minh!</code> và <code>Tuổi: 18</code>.</p>
+<p><a href="../playground.html?lesson=nhap-ban-phim">Chạy bài này trên playground</a></p>
+<h2>Bài 5 — Hàm đầu tiên (cấp độ 2/5)</h2>
 <p>Định nghĩa hàm có kiểu rõ ràng và dùng hàm để chào một người và bình phương một số. Hàm khai báo kiểu rõ ràng; biểu thức cuối thân hàm là giá trị trả về, không cần return.</p>
 <div class="pg-embed" data-lesson="ham"></div>
 <p>Bạn sẽ thấy: <code>Chào Minh, hẹn gặp lại!</code>, <code>49</code>.</p>
 <p><a href="../playground.html?lesson=ham">Chạy bài này trên playground</a></p>
-<h2>Bài 5 — Danh sách và biến đổi (cấp độ 2/5)</h2>
+<h2>Bài 6 — Danh sách và biến đổi (cấp độ 2/5)</h2>
 <p>Dùng map, filter và sum để biến đổi và rút gọn một danh sách số. Ba dòng thực thi gồm hết ý tưởng: biến đổi từng phần tử, lọc theo điều kiện, rồi rút gọn.</p>
 <div class="pg-embed" data-lesson="danh-sach"></div>
 <p>Bạn sẽ thấy: <code>[2, 4, 6, 8]</code>, <code>10</code>.</p>
 <p><a href="../playground.html?lesson=danh-sach">Chạy bài này trên playground</a></p>
-<h2>Bài 6 — Chuỗi Unicode (cấp độ 2/5)</h2>
+<h2>Bài 7 — Chuỗi Unicode (cấp độ 2/5)</h2>
 <p>Tách chuỗi thành từng ký tự Unicode, đảo ngược chuỗi và kiểm tra palindrome. Chuỗi được tách thành các scalar Unicode (ký tự), nên emoji và tiếng Việt có dấu đều xử lý đúng.</p>
 <div class="pg-embed" data-lesson="chuoi-unicode"></div>
 <p>Bạn sẽ thấy: <code>tpircSiV</code>, <code>madam palindrome=true</code>.</p>
 <p><a href="../playground.html?lesson=chuoi-unicode">Chạy bài này trên playground</a></p>
-<h2>Bài 7 — Tổng hợp danh sách và map (cấp độ 3/5)</h2>
+<h2>Bài 8 — Tổng hợp danh sách và map (cấp độ 3/5)</h2>
 <p>Tính tổng bằng reduce, sắp xếp giảm dần và đảo ngược map mã vùng. Hai kỹ năng trước hợp lại: gộp danh sách bằng reduce và dùng map với khoá chuỗi.</p>
 <div class="pg-embed" data-lesson="tong-hop"></div>
 <p>Bạn sẽ thấy: <code>tổng: 305</code>, <code>đảo mã: {1: Bắc, 2: Nam, 3: Trung}</code>.</p>
 <p><a href="../playground.html?lesson=tong-hop">Chạy bài này trên playground</a></p>
-<h2>Bài 8 — Kiểm tra phiên bản (cấp độ 3/5)</h2>
+<h2>Bài 9 — Kiểm tra phiên bản (cấp độ 3/5)</h2>
 <p>So sánh các phiên bản với mốc tối thiểu và phân loại đạt, cũ hơn hay không hợp lệ. Điều kiện và vòng lặp trong một bài có kết quả đọc được: đạt, cũ hơn, hay không hợp lệ.</p>
 <div class="pg-embed" data-lesson="version-gate"></div>
 <p>Bạn sẽ thấy: <code>1.10.0-rc.1 đạt</code>, <code>01.0.0 không hợp lệ</code>, <code>build bị bỏ qua: 0</code>.</p>
 <p><a href="../playground.html?lesson=version-gate">Chạy bài này trên playground</a></p>
-<h2>Bài 9 — Báo cáo doanh số (cấp độ 3/5)</h2>
+<h2>Bài 10 — Báo cáo doanh số (cấp độ 3/5)</h2>
 <p>Gom doanh số theo khu vực, đếm tần suất và dùng gcd, lcm và kiểm tra số nguyên tố. Dữ liệu nằm trong hai danh sách song song; bài gom theo khu vực và đếm tần suất xuất hiện.</p>
 <div class="pg-embed" data-lesson="bao-cao-so"></div>
 <p>Bạn sẽ thấy: <code>Bắc: 240</code>, <code>tổng: 520</code>, <code>97 nguyên tố? true</code>.</p>
 <p><a href="../playground.html?lesson=bao-cao-so">Chạy bài này trên playground</a></p>
-<h2>Bài 10 — Báo cáo TSV trong bộ nhớ (cấp độ 4/5)</h2>
+<h2>Bài 11 — Báo cáo TSV trong bộ nhớ (cấp độ 4/5)</h2>
 <p>Đọc dữ liệu TSV từ một chuỗi, cộng doanh thu theo khu vực và ghi lại thành TSV. Dữ liệu nằm trong một chuỗi vẫn xử lý được như một bảng: tách dòng, cộng dồn theo khu vực, ghi lại.</p>
 <div class="pg-embed" data-lesson="tsv-report"></div>
 <p>Bạn sẽ thấy: <code>Bắc	150</code>, <code>Nam	95</code>.</p>
 <p><a href="../playground.html?lesson=tsv-report">Chạy bài này trên playground</a></p>
-<h2>Bài 11 — Phân tích nhật ký (cấp độ 4/5)</h2>
+<h2>Bài 12 — Phân tích nhật ký (cấp độ 4/5)</h2>
 <p>Bóc tách từng dòng log bằng regex, đếm mức log và tính tổng thời gian cùng số lỗi. Mỗi dòng log được bóc bằng regex rồi đếm theo mức độ; đây là bài tách dữ liệu dài nhất tour.</p>
 <div class="pg-embed" data-lesson="log-analyzer"></div>
 <p>Bạn sẽ thấy: <code>lỗi=2 tổng_ms=145</code>, <code>INFO=3</code>.</p>
 <p><a href="../playground.html?lesson=log-analyzer">Chạy bài này trên playground</a></p>
-<h2>Bài 12 — Cấu hình TOML và JSON (cấp độ 4/5)</h2>
+<h2>Bài 13 — Cấu hình TOML và JSON (cấp độ 4/5)</h2>
 <p>Đọc cấu hình TOML nền, ghi đè bằng JSON merge patch và in cấu hình đã hợp nhất. Cấu hình nền viết bằng TOML, bản ghi đè bằng JSON merge patch: hai định dạng gặp nhau trong một bài.</p>
 <div class="pg-embed" data-lesson="toml-config"></div>
 <p>Bạn sẽ thấy: <code>port=9090</code>, <code>tls=true</code>.</p>
 <p><a href="../playground.html?lesson=toml-config">Chạy bài này trên playground</a></p>
-<h2>Bài 13 — Báo cáo lớp học (tổng hợp) (cấp độ 5/5)</h2>
+<h2>Bài 14 — Báo cáo lớp học (tổng hợp) (cấp độ 5/5)</h2>
 <p>Tổng hợp kiểu SinhVien, điểm tuỳ chọn và kết quả có lỗi thành báo cáo lớp có xếp loại. Bài tổng hợp: kiểu bản ghi, điểm tuỳ chọn kiểu <code>int?</code>, <code>Result</code> kèm <code>?</code>, và dấu <code>??</code> lấy mặc định.</p>
 <div class="pg-embed" data-lesson="bao-cao-lop"></div>
 <p>Bạn sẽ thấy: <code>An: 9 điểm (giỏi)</code>, <code>Em: 8 điểm (khá)</code>.</p>
 <p><a href="../playground.html?lesson=bao-cao-lop">Chạy bài này trên playground</a></p>
-<h2>Bài 14 — Bản ghi và cập nhật with (cấp độ 3/5)</h2>
+<h2>Bài 15 — Bản ghi và cập nhật with (cấp độ 3/5)</h2>
 <p>Định nghĩa bản ghi ba trường, tạo giá trị bằng <code>{...}</code>, tính tổng tiền bằng hàm và tạo bản sao đã sửa một trường bằng <code>with</code> mà không đổi bản gốc; kèm so sánh bằng nhau của hai bản ghi và kiểu alias <code>type Id = int</code>.</p>
 <div class="pg-embed" data-lesson="ban-ghi-with"></div>
 <p>Bạn sẽ thấy: <code>Áo thun: 120 x 3 = 360</code>, <code>Áo thun: 120 x 5 = 600</code>, <code>bản gốc còn 3 chiếc</code>.</p>
 <p><a href="../playground.html?lesson=ban-ghi-with">Chạy bài này trên playground</a></p>
-<h2>Bài 15 — Lỗi có kiểm soát bằng Result (cấp độ 3/5)</h2>
+<h2>Bài 16 — Lỗi có kiểm soát bằng Result (cấp độ 3/5)</h2>
 <p>Dùng <code>Result[T, E]</code> để trả về <code>Ok</code> hoặc <code>Err</code> thay vì làm chương trình sập. Bài này cho thấy <code>match</code> xử lý từng nhánh và toán tử <code>?</code> đẩy lỗi lên hàm bao ngoài (chỉ dùng được trong hàm cũng trả <code>Result</code>).</p>
 <div class="pg-embed" data-lesson="ket-qua-result"></div>
 <p>Bạn sẽ thấy: <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = không chia được cho 0 (tử số = 7)</code>.</p>
 <p><a href="../playground.html?lesson=ket-qua-result">Chạy bài này trên playground</a></p>
-<h2>Bài 16 — Enum và match có điều kiện (cấp độ 4/5)</h2>
+<h2>Bài 17 — Enum và match có điều kiện (cấp độ 4/5)</h2>
 <p>Định nghĩa enum hình có variant mang dữ liệu (một variant hai trường), tính diện tích bằng <code>match</code>, mô tả bằng <code>match</code> có guard <code>if</code>, gộp hai variant cùng dữ liệu bằng or-pattern và dùng nhánh mặc định <code>_</code> khi <code>match</code> trên số nguyên.</p>
 <div class="pg-embed" data-lesson="enum-match"></div>
 <p>Bạn sẽ thấy: <code>12.56</code>, <code>tròn lớn (r=20)</code>, <code>vuông 4 x 4</code>, <code>rỗng</code>.</p>
 <p><a href="../playground.html?lesson=enum-match">Chạy bài này trên playground</a></p>
-<h2>Bài 17 — Closure và hàm bậc cao (cấp độ 4/5)</h2>
+<h2>Bài 18 — Closure và hàm bậc cao (cấp độ 4/5)</h2>
 <p>Lambda có thể bắt biến ngoài phạm vi và truyền vào <code>map/filter/reduce</code> như giá trị hàm. Bài này còn dùng <code>set</code> để loại trùng rồi sắp xếp lại để in kết quả xác định.</p>
 <div class="pg-embed" data-lesson="closure-ham-bac-cao"></div>
 <p>Bạn sẽ thấy: <code>nhân với he_so=3: [3, 6, 9, 12, 15, 18]</code>, <code>tổng (reduce + lambda): 21</code>, <code>tần suất An=3, Bình=2, Chi=1</code>.</p>
 <p><a href="../playground.html?lesson=closure-ham-bac-cao">Chạy bài này trên playground</a></p>
-<h2>Bài 18 — Bất đồng bộ với async/await (cấp độ 4/5)</h2>
+<h2>Bài 19 — Bất đồng bộ với async/await (cấp độ 4/5)</h2>
 <p>Tạo tác vụ bằng <code>spawn</code>, chờ kết quả bằng <code>await</code> để thấy luồng giá trị đi qua tác vụ. Ví dụ thuần tính toán (không I/O) để quan sát thứ tự chạy hợp tác FIFO.</p>
 <div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
 <p>Bạn sẽ thấy: <code>đã tạo 2 tác vụ</code>, <code>kết quả t1 = 10</code>, <code>tổng = 30</code>.</p>
 <p><a href="../playground.html?lesson=bat-dong-bo-async">Chạy bài này trên playground</a></p>
-<h2>Bài 19 — Trait và impl (cấp độ 5/5)</h2>
+<h2>Bài 20 — Trait và impl (cấp độ 5/5)</h2>
 <p>Khai báo trait một phương thức, hai kiểu khác nhau cùng cài trait bằng <code>impl Trait for Type</code> và cùng <code>derives Show</code>; gọi phương thức qua từng biến và qua hàm nhận giá trị cụ thể để thấy năng lực dùng chung mà mỗi kiểu tự định nghĩa.</p>
 <div class="pg-embed" data-lesson="trait-impl"></div>
 <p>Bạn sẽ thấy: <code>An được 9 điểm</code>, <code>Lan dạy môn Toán</code>, <code>Học sinh: An được 9 điểm</code>.</p>

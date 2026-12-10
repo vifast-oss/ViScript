@@ -439,6 +439,8 @@ std_registry! {
     MapFilter => "map.filter": [Ty::Map(&Ty::Var(0), &Ty::Var(1)), Ty::Fn2Bool] -> Ty::Map(&Ty::Var(0), &Ty::Var(1)),
     // ----- std.map insert (Sóng 158, VD-556) -----
     MapInsert => "map.insert": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Var(1), Ty::Var(2)] -> Ty::Map(&Ty::Var(1), &Ty::Var(2)),
+    // ----- std.io read_line (VD-595): thêm cuối bảng để giữ nguyên index các hàm cũ -----
+    IoReadLine => "io.read_line": [] -> Ty::ResultStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
