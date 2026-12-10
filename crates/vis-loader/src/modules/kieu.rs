@@ -38,6 +38,14 @@ pub struct Loaded {
     pub item_rel: Vec<String>,
 }
 
+impl Loaded {
+    /// Tệp chính (phần tử cuối của `files`, thứ tự hậu duyệt) — `vis-host-wasm` dùng.
+    #[allow(dead_code)] // native không gọi; giữ cho host wasm.
+    pub fn tep_chinh(&self) -> Option<&FileUnit> {
+        self.files.last()
+    }
+}
+
 /// Lỗi **cấp API** khi nạp (không phải chẩn đoán ngôn ngữ).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LoadError {

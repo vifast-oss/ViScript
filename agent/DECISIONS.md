@@ -8032,7 +8032,8 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      và 7 `set_*` host (dùng trong `lib.rs` `run_with_*`).
   2. `vis-lsp/src/protocol/vi_tri.rs`: bỏ `allow` `byte_tu_vi_tri` (dùng ở `server/run.rs`).
   3. `vis-runtime/src/worker/steal.rs`: `push_many_balanced` → `#[cfg(test)]` (chỉ unit test dùng).
-  4. `vis-loader/src/modules/kieu.rs`: xoá `Loaded::tong_byte`/`Loaded::tep_chinh` (0 refs).
+  4. `vis-loader/src/modules/kieu.rs`: xoá `Loaded::tong_byte` (0 refs); **giữ** `tep_chinh`
+     (native 0 refs nhưng `vis-host-wasm/src/runner.rs` dùng — `vis-targets --wasm` bắt).
   5. `vis-loader/src/semver.rs`: xoá `LY_DO_PRERELEASE` (0 refs).
 - **Kiểm chứng**: `cargo check --workspace` **0 warning**; `vis-loader` 5, `vis-lsp` 34,
   `vis-runtime` 359, `vis-interp` (unit) PASS.
