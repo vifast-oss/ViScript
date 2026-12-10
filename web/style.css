@@ -277,13 +277,16 @@ pre.code {
 .btn-copy-code:hover { border-color: var(--accent); color: #ffffff; background: rgba(192, 57, 43, 0.25); }
 .btn-copy-code.copied { border-color: var(--ok); color: var(--ok); }
 pre.code.has-copy, .install-vi pre.has-copy { padding-right: 2.7rem; }
+.code-wrap { position: relative; margin: 1em 0; }
+.code-wrap > pre { margin: 0; }
+
 @media (max-width: 640px) {
   .btn-copy-code { width: 2.2rem; height: 2.2rem; }
   .btn-copy-code svg { width: 15px; height: 15px; }
   .btn-copy-code::after { content: ""; position: absolute; inset: -4px; }
   pre.code.has-copy, .install-vi pre.has-copy { padding-right: 2.95rem; }
 }
-.code-lines { display: flex; background: var(--editor-bg); border-radius: var(--radius); margin: 1em 0; overflow: hidden; }
+.code-lines { position: relative; display: flex; background: var(--editor-bg); border-radius: var(--radius); margin: 1em 0; overflow: hidden; }
 .code-lines pre.code { flex: 1; min-width: 0; margin: 0; border-radius: 0; }
 .code-gutter {
   padding: 0.8rem 0.45rem 0.8rem 0.9rem; font-family: var(--font-mono); font-size: 0.9rem;

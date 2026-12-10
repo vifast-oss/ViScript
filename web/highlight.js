@@ -386,9 +386,19 @@ const COPY_ICON_SVG =
   '<svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
 function ganNutCopy(pre) {
-  if (pre.querySelector(".btn-copy-code")) return;
+  const parent = pre.parentElement;
+  let host = parent && (parent.classList.contains("code-lines") || parent.classList.contains("code-wrap"))
+    ? parent : null;
+  if (host && host.querySelector(":scope > .btn-copy-code")) return;
   const codeEl = pre.querySelector("code");
-  // Icon nằm trong góc phải trên của khối lệnh; chừa padding để không che chữ.
+  if (!host) {
+    host = document.createElement("div");
+    host.className = "code-wrap";
+    pre.before(host);
+    host.appendChild(pre);
+  }
+  // Icon nằm trong góc phải trên của khung, KHÔNG nằm trong vùng cuộn ngang
+  // của <pre> — nếu để trong pre, icon sẽ trôi theo nội dung khi vuốt ngang.
   pre.classList.add("has-copy");
   const btn = document.createElement("button");
   btn.type = "button";
@@ -405,7 +415,7 @@ function ganNutCopy(pre) {
       btn.title = "Sao chép khối mã";
     }, 1200);
   });
-  pre.appendChild(btn);
+  host.appendChild(btn);
 }
 
 /** Bọc khối mã tĩnh nhiều dòng với cột số hàng ở bên trái (đồng bộ dòng dọc). */
