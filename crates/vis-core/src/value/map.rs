@@ -28,86 +28,58 @@
 //! chép `HashMap` là memcpy nên luôn rẻ hơn. Chỉ mục chỉ chứa `u64`/`usize` (không có `Value`)
 //! nên không thêm cạnh GC.
 
-use std::collections::HashMap;
 use std::fmt;
-use std::hash::BuildHasherDefault;
 use std::ops::Deref;
 
-use super::show_eq::{bam_khoa_vo_huong, bam_str, IdHash};
+use super::show_eq::{bam_khoa_vo_huong, bam_str};
 use super::Value;
 
 /// Ngưỡng dựng chỉ mục băm (số entry). Dưới ngưỡng, quét tuyến tính rẻ hơn cấp phát `HashMap`.
 ///
 /// Chọn `8` sau khi đo `N = 1, 4, 8, 16, 79, 316` (`agent/JOURNAL/st315b-map-cow.md`): map nhỏ
 /// (JSON-RPC của LSP, `{}`/`{a: 1}`) không cấp phát phụ; từ 8 khoá trở lên chỉ mục đã thắng rõ.
-pub const NGUONG_CHI_MUC: usize = 8;
+pub const NGUONG_CHI_MUC: usize = super::hash_index::NGUONG_CHI_MUC;
 
-/// Chỉ mục băm của [`VisMap`]: `dau[h]` = entry **mới nhất** mang băm `h`, `sau[i]` = entry kế
-/// tiếp trong cùng bucket (`usize::MAX` = hết chuỗi). `sau` có **một ô cho mỗi entry** (kể cả
-/// khoá không vô hướng — ô đó không bao giờ được bucket trỏ tới).
+/// Chỉ mục băm của [`VisMap`] — wrapper mỏng quanh lõi `HashIndex` dùng chung.
 #[derive(Default, Clone)]
 pub struct MapIndex {
-    dau: HashMap<u64, usize, BuildHasherDefault<IdHash>>,
-    sau: Vec<usize>,
+    pub(super) ix: super::hash_index::HashIndex,
 }
 
 impl MapIndex {
-    /// Dựng chỉ mục cho `entries`; `None` khi dưới ngưỡng **hoặc** toàn khoá không băm được
-    /// (**ST-315b review F2**): map chỉ có khoá phức tạp vẫn tra tuyến tính, nên dựng `dau`/`sau`
-    /// chỉ tốn bộ nhớ vô ích. `dau` cấp đúng số khoá vô hướng thay vì `entries.len()`.
     fn dung(entries: &[(Value, Value)]) -> Option<Box<MapIndex>> {
-        if entries.len() < NGUONG_CHI_MUC {
-            return None;
-        }
         let so_khoa_bam = entries
             .iter()
             .filter(|(k, _)| bam_khoa_vo_huong(k).is_some())
             .count();
-        if so_khoa_bam == 0 {
-            return None;
-        }
-        let mut ix = MapIndex {
-            dau: HashMap::with_capacity_and_hasher(so_khoa_bam, BuildHasherDefault::default()),
-            sau: Vec::with_capacity(entries.len()),
-        };
-        for i in 0..entries.len() {
-            ix.them(entries, i);
-        }
-        Some(Box::new(ix))
+        super::hash_index::HashIndex::dung(entries.len(), so_khoa_bam, |i| {
+            bam_khoa_vo_huong(&entries[i].0)
+        })
+        .map(|h| Box::new(MapIndex { ix: *h }))
     }
 
-    /// Nối entry `i` vào đầu bucket của nó (khoá không vô hướng ⇒ chỉ đẩy ô `usize::MAX`).
-    fn them(&mut self, entries: &[(Value, Value)], i: usize) {
-        let h = bam_khoa_vo_huong(&entries[i].0);
-        self.them_bam(h, i);
-    }
-
-    /// **ST-421e (VD-504)** — như [`Self::them`] nhưng nhận sẵn băm: `insert` đã băm **một lần**
-    /// cho bước tra lẫn bước nối bucket (bản cũ băm lại ⇒ 2 FNV + 2 mix mỗi lần chèn).
+    /// Nối entry `i` vào đầu bucket của nó (nhận sẵn băm).
     fn them_bam(&mut self, h: Option<u64>, i: usize) {
-        let truoc = h.and_then(|h| self.dau.insert(h, i));
-        self.sau.push(truoc.unwrap_or(usize::MAX));
+        self.ix.them_bam(h, i);
     }
 
-    /// Vị trí entry khớp `h` + `k` (**cũ nhất** trong bucket — chuỗi là mới→cũ, nên ghi đè lần
-    /// khớp cuối). Đúng `find` tuyến tính cũ: `1` và `100pct` không `eq_value` nhau nhưng cùng
-    /// khớp `1.0`, nên phải trả entry chèn **trước** để `get`/`insert` không lệch ngữ nghĩa.
+    /// Vị trí entry khớp `h` + `k` (**cũ nhất** trong bucket — chuỗi mới→cũ, nên ghi đè lần
+    /// khớp cuối), đúng `find` tuyến tính cũ.
     fn tim(&self, entries: &[(Value, Value)], h: u64, k: &Value) -> Option<usize> {
-        let mut i = *self.dau.get(&h)?;
+        let mut i = *self.ix.dau.get(&h)?;
         let mut tim = None;
         while i != usize::MAX {
             if entries[i].0.eq_value(k) {
                 tim = Some(i);
             }
-            i = self.sau[i];
+            i = self.ix.sau[i];
         }
         tim
     }
 
-    /// `true` nếu trong bucket `h` có entry khớp **cả** khoá `k` lẫn giá trị `v` — đúng phép
-    /// "có một cặp (k, v)" của `eq_value` map cũ (không chỉ entry đầu tiên khớp khoá).
+    /// `true` nếu bucket `h` có entry khớp **cả** khoá `k` lẫn giá trị `v`.
     fn co_cap(&self, entries: &[(Value, Value)], h: u64, k: &Value, v: &Value) -> bool {
-        let Some(mut i) = self.dau.get(&h).copied() else {
+        let Some(mut i) = self.ix.dau.get(&h).copied() else {
             return false;
         };
         while i != usize::MAX {
@@ -115,7 +87,7 @@ impl MapIndex {
             if k2.eq_value(k) && v2.eq_value(v) {
                 return true;
             }
-            i = self.sau[i];
+            i = self.ix.sau[i];
         }
         false
     }
@@ -258,7 +230,7 @@ impl VisMap {
     pub fn get_str(&self, k: &str) -> Option<&Value> {
         if let Some(ix) = &self.index {
             let h = bam_str(k);
-            let mut i = *ix.dau.get(&h)?;
+            let mut i = *ix.ix.dau.get(&h)?;
             let mut tim = None;
             while i != usize::MAX {
                 if let Value::Str(s) = &self.entries[i].0 {
@@ -266,7 +238,7 @@ impl VisMap {
                         tim = Some(i);
                     }
                 }
-                i = ix.sau[i];
+                i = ix.ix.sau[i];
             }
             return tim.map(|i| &self.entries[i].1);
         }

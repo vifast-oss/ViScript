@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-569`, 2026-12-10). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-570`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **558** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **559** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -572,3 +572,4 @@
 | VD-567 | Sóng 169 (`plan/std-async-place`): `VS0415` cho async trên `use`/`impl`/`extern` | đã chốt | 8042 |
 | VD-568 | Sóng 170 (`plan/std-list-entries`): `list_entries` qua openat/statat | đã chốt | 8055 |
 | VD-569 | Sóng 171 (`plan/std-worker-dedup`): một nguồn `same_top_val`/`worker_tick` | đã chốt | 8067 |
+| VD-570 | Sóng 172 (`plan/std-hash-index`): lõi `HashIndex` chung cho Map/Set | đã chốt | 8082 |

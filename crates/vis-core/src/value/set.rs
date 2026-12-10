@@ -13,84 +13,61 @@
 //!   tử ở `insert` đầu tiên sau CoW (vd `union`). `insert()` vẫn dựng chỉ mục khi
 //!   `index.is_none() && items.len() >= NGUONG_CHI_MUC` (đường dựng từ `Vec` chưa có chỉ mục).
 
-use std::collections::HashMap;
 use std::fmt;
-use std::hash::BuildHasherDefault;
 use std::ops::Deref;
 
-use super::show_eq::{bam_khoa_vo_huong, IdHash};
+use super::show_eq::bam_khoa_vo_huong;
 use super::Value;
 
 /// Ngưỡng dựng chỉ mục băm (số phần tử). Dưới ngưỡng, quét tuyến tính rẻ hơn cấp phát `HashMap`.
-pub const NGUONG_CHI_MUC: usize = 8;
+pub const NGUONG_CHI_MUC: usize = super::hash_index::NGUONG_CHI_MUC;
 
-/// Chỉ mục băm của [`VisSet`]: `dau[h]` = phần tử **mới nhất** mang băm `h`,
-/// `sau[i]` = phần tử kế tiếp trong cùng bucket (`usize::MAX` = hết chuỗi).
+/// Chỉ mục băm của [`VisSet`] — wrapper mỏng quanh lõi `HashIndex` dùng chung.
 #[derive(Default, Clone)]
 pub struct SetIndex {
-    dau: HashMap<u64, usize, BuildHasherDefault<IdHash>>,
-    sau: Vec<usize>,
+    pub(super) ix: super::hash_index::HashIndex,
 }
 
 impl SetIndex {
-    /// Dựng chỉ mục cho `items`; `None` khi dưới ngưỡng hoặc toàn phần tử không băm được.
     fn dung(items: &[Value]) -> Option<Box<SetIndex>> {
-        if items.len() < NGUONG_CHI_MUC {
-            return None;
-        }
         let so_vo_huong = items
             .iter()
             .filter(|v| bam_khoa_vo_huong(v).is_some())
             .count();
-        if so_vo_huong == 0 {
-            return None;
-        }
-        let mut ix = SetIndex {
-            dau: HashMap::with_capacity_and_hasher(so_vo_huong, BuildHasherDefault::default()),
-            sau: Vec::with_capacity(items.len()),
-        };
-        for i in 0..items.len() {
-            ix.them(items, i);
-        }
-        Some(Box::new(ix))
+        super::hash_index::HashIndex::dung(items.len(), so_vo_huong, |i| {
+            bam_khoa_vo_huong(&items[i])
+        })
+        .map(|h| Box::new(SetIndex { ix: *h }))
     }
 
-    /// Nối phần tử `i` vào đầu bucket của nó (phần tử không vô hướng ⇒ chỉ đẩy ô `usize::MAX`).
-    fn them(&mut self, items: &[Value], i: usize) {
-        self.them_bam(bam_khoa_vo_huong(&items[i]), i);
-    }
-
-    /// Như [`Self::them`] nhưng nhận sẵn băm — `insert` đã tính một lần cho bước tra.
+    /// Nối phần tử `i` vào đầu bucket của nó (nhận sẵn băm).
     fn them_bam(&mut self, h: Option<u64>, i: usize) {
-        let truoc = h.and_then(|h| self.dau.insert(h, i));
-        self.sau.push(truoc.unwrap_or(usize::MAX));
+        self.ix.them_bam(h, i);
     }
 
-    /// **ST-420b (VD-503)** — chỉ cần **có/không**: thoát ngay ở phần tử khớp đầu tiên thay vì
-    /// đi hết bucket để lấy vị trí cũ nhất như [`Self::tim`] (dùng cho `contains`).
+    /// **ST-420b (VD-503)** — chỉ cần **có/không**: thoát ngay ở phần tử khớp đầu tiên.
     fn co(&self, items: &[Value], h: u64, v: &Value) -> bool {
-        let Some(mut i) = self.dau.get(&h).copied() else {
+        let Some(mut i) = self.ix.dau.get(&h).copied() else {
             return false;
         };
         while i != usize::MAX {
             if items[i].eq_value(v) {
                 return true;
             }
-            i = self.sau[i];
+            i = self.ix.sau[i];
         }
         false
     }
 
-    /// Vị trí phần tử khớp `h` + `v` (**cũ nhất** trong bucket — chuỗi mới→cũ, nên ghi đè lần
-    /// khớp cuối) để giữ hành vi "phần tử đã có" tất định.
+    /// Vị trí phần tử khớp `h` + `v` (**cũ nhất** trong bucket).
     fn tim(&self, items: &[Value], h: u64, v: &Value) -> Option<usize> {
-        let mut i = *self.dau.get(&h)?;
+        let mut i = *self.ix.dau.get(&h)?;
         let mut tim = None;
         while i != usize::MAX {
             if items[i].eq_value(v) {
                 tim = Some(i);
             }
-            i = self.sau[i];
+            i = self.ix.sau[i];
         }
         tim
     }

@@ -8078,3 +8078,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `worker::orchestrate::s171_tests` (mốc 1024, deadline quá khứ, cờ true/false/None,
   thông điệp); `vis-runtime`/`vis-interp`/`vis-vm` unit PASS; `async_it` 108 PASS.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-570 — Sóng 172 (`plan/std-hash-index`): lõi `HashIndex` chung cho Map/Set *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit P2 — `MapIndex` (`value/map.rs`) và `SetIndex` (`value/set.rs`) giữ hai bản
+  `dau`/`sau` + `dung()` + `them_bam()` gần trùng (~120 dòng); dễ lệch invariant bucket khi sửa.
+- **Sửa**: thêm `value/hash_index.rs`:
+  - `HashIndex { dau: HashMap<u64,usize,IdHash>, sau: Vec<usize> }` (`Clone` memcpy — ST-421e);
+  - `dung(len, so_bam, bam: impl Fn(usize)->Option<u64>)` lọc ngưỡng 8 + 0 khoá băm;
+  - `them_bam(h, i)`.
+  `MapIndex`/`SetIndex` thành wrapper mỏng (`ix: HashIndex`), giữ nguyên `tim` oldest-match,
+  `co` early-exit, `co_cap` map-only; `get_str` đi qua `ix.ix.dau/sau`. Hằng
+  `NGUONG_CHI_MUC = hash_index::NGUONG_CHI_MUC` (giữ path pub cũ).
+- **Test**: `vis-core` 98 PASS; `vis-runtime` 360; `interp_it/st315b_map_cow` 6 PASS; unit
+  `s172_tests` (ngưỡng 7/8, 0 khoá băm, `sau.len()`).
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
