@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-578` — Sóng 181 đã xong chẩn đoán đúng mã, API-STD 317/26; cổng `ps`+`psvn` PASS; S182 remove-index theo MASTER-PLAN).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R114-viscript.md`](reports/R114-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..578`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-579` — Sóng 182 đã xong xoá tăng dần+gom index_of, API-STD 317/26; cổng `ps`+`psvn` PASS; S183 temp-dir theo MASTER-PLAN).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R115-viscript.md`](reports/R115-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..579`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `b9a7d3ad` — Sóng 181 đã ghép `--ff-only`; `931` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `e0d3fdf1` — Sóng 182 đã ghép `--ff-only`; `933` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -74,7 +74,8 @@
 - **S179 (`VD-576`, `plan/std-help-install`) — DONE**: installer stable hết 404 + `--help` stdout exit 0; 317/26; cổng PASS.
 - **S180 (`VD-577`, `plan/std-getting-started`) — DONE**: getting-started + smoke trong `gate --fast`; 317/26; cổng PASS.
 - **S181 (`VD-578`, `plan/std-diag-honest`) — DONE**: `chan[T]()` VS0401 + guard spawn VS0508; 317/26; cổng PASS.
-- **S182 (`plan/std-remove-index`) — đang chạy**: `HashIndex::xoa` cho remove + `index_of` ủy quyền (MASTER-PLAN Pha 1).
+- **S182 (`VD-579`, `plan/std-remove-index`) — DONE**: `HashIndex::xoa` + gom `index_of`; A/B 55s→17s; cổng PASS.
+- **S183 (`plan/std-tempdir`) — đang chạy**: thư mục driver độc quyền/không symlink (MASTER-PLAN Pha 1).
 - **Fuzz mutate 120m — EXIT=0**: 39.137.052 ca, vi phạm 0, `sha256` `19b458e0…` (log tại `/home/ps/vislogs/highpeak-20261210/`); cùng đợt 5×`vis-diff` 100k + WASI 373 ca + fuzz verify 5M đều EXIT=0.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40` (hiện 37/40), tệp `src/` ≤ 1.500 dòng (R1 cứng; 2 tệp >1.000 đang theo dõi: `vis-vm/src/vm/tests.rs` 1165, `fast_code.rs` 1025), `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
