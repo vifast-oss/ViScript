@@ -14,7 +14,6 @@ use vis_runtime::worker::ToSend;
 
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -393,21 +392,13 @@ pub(crate) fn join_tasks(vm: &mut Vm<'_>) -> vis_core::trap::R<()> {
 
 impl Vm<'_> {
     pub(crate) fn worker_tick(&self, span: Span) -> Option<Abort> {
-        if self.steps & 1023 != 0 {
-            return None;
-        }
         let w = self.worker.borrow();
-        if let Some(d) = w.task_deadline {
-            if Instant::now() >= d {
-                return Some(Abort::Trap(loi("tác vụ bị huỷ", span)));
-            }
-        }
-        let c = w.task_cancel.as_ref()?;
-        if c.load(Ordering::Acquire) {
-            Some(Abort::Trap(loi("tác vụ bị huỷ", span)))
-        } else {
-            None
-        }
+        vis_runtime::worker::worker_tick(
+            self.steps,
+            w.task_cancel.as_deref(),
+            w.task_deadline,
+            span,
+        )
     }
 }
 
@@ -466,7 +457,7 @@ fn chay_than_vm(
         let old = before.get(i).and_then(|o| o.as_ref());
         let new = after.get(i).and_then(|o| o.as_ref());
         let same = match (old, new) {
-            (Some(a), Some(b)) => same_top_val(a, b),
+            (Some(a), Some(b)) => vis_runtime::value_ops::same_top_val(a, b),
             (None, None) => true,
             _ => false,
         };
@@ -488,19 +479,4 @@ fn chay_than_vm(
     });
     let _ = vis_core::value::gc::collect();
     out
-}
-
-/// ST-411a (Bẫy 2): Chan là handle chia sẻ; so sánh theo danh tính, không theo nội dung.
-fn same_top_val(a: &vis_core::value::Value, b: &vis_core::value::Value) -> bool {
-    use vis_core::value::Value;
-    match (a, b) {
-        (Value::Chan(x), Value::Chan(y)) => {
-            std::rc::Rc::ptr_eq(x, y) || {
-                let sx = x.borrow().shared.clone();
-                let sy = y.borrow().shared.clone();
-                matches!((sx, sy), (Some(a), Some(b)) if std::sync::Arc::ptr_eq(&a, &b))
-            }
-        }
-        _ => a.eq_value(b),
-    }
 }

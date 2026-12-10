@@ -9,15 +9,49 @@
 //!
 //! Hành vi không đổi: cùng message/mã lỗi, cùng thứ tự áp outcome, flush đúng một lần.
 
-use std::time::Duration;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
-use vis_core::trap::Trap;
+use vis_core::trap::{Abort, Trap};
 use vis_core::value::{Task, TrangThai, Value};
 use vis_syntax::Span;
 
 use crate::codes::TASK_ERR;
 use crate::rt::exec_state::TaskProxy;
 use crate::worker::{OutcomeBoard, TaskId, TaskOutcome};
+
+/// **Sóng 171 (VD-569)** — safe point huỷ hợp tác dùng chung interp ↔ VM: kiểm mỗi 1024 bước,
+/// ưu tiên deadline rồi cờ huỷ; `None` khi runtime thường (không deadline/cờ).
+#[inline]
+pub fn worker_tick(
+    steps: usize,
+    cancel: Option<&AtomicBool>,
+    deadline: Option<Instant>,
+    span: Span,
+) -> Option<Abort> {
+    if steps & 1023 != 0 {
+        return None;
+    }
+    if let Some(d) = deadline {
+        if Instant::now() >= d {
+            return Some(Abort::Trap(Trap::new(
+                crate::codes::RT,
+                "tác vụ bị huỷ",
+                span,
+            )));
+        }
+    }
+    let c = cancel?;
+    if c.load(Ordering::Acquire) {
+        Some(Abort::Trap(Trap::new(
+            crate::codes::RT,
+            "tác vụ bị huỷ",
+            span,
+        )))
+    } else {
+        None
+    }
+}
 
 /// Mã **VS0509** — ghi chéo worker (ST-290 cấp, ST-292 dùng).
 pub fn ma_ghi_cheo() -> &'static vis_diag::Code {
@@ -146,4 +180,32 @@ pub fn pump<F: FnMut(TaskOutcome)>(
         ap(o);
     }
     n
+}
+
+#[cfg(test)]
+mod s171_tests {
+    use super::*;
+
+    #[test]
+    fn tick_chi_kiem_moi_1024_buoc_va_thu_tu_deadline_cancel() {
+        let huy = AtomicBool::new(true);
+        assert!(
+            worker_tick(1, Some(&huy), None, Span::default()).is_none(),
+            "chưa tới mốc 1024 bước thì không kiểm"
+        );
+        let a = worker_tick(1024, Some(&huy), None, Span::default()).expect("phải huỷ");
+        match a {
+            Abort::Trap(t) => assert!(t.msg.contains("tác vụ bị huỷ"), "{:?}", t.msg),
+            other => panic!("phải Trap: {other:?}"),
+        }
+        let khong = AtomicBool::new(false);
+        assert!(worker_tick(0, Some(&khong), None, Span::default()).is_none());
+        assert!(worker_tick(0, None, None, Span::default()).is_none());
+
+        let qua_khu = Instant::now() - Duration::from_secs(1);
+        assert!(
+            worker_tick(0, None, Some(qua_khu), Span::default()).is_some(),
+            "deadline quá khứ phải huỷ dù không có cờ"
+        );
+    }
 }

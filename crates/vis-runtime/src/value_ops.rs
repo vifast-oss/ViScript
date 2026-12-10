@@ -62,6 +62,21 @@ pub fn tach_neu_cung_rc(o: &mut Value, base: &Value) -> bool {
     false
 }
 
+/// **Sóng 171 (VD-569)** — so **đỉnh** của giá trị để phát hiện dirty: `Chan` so theo **danh
+/// tính** (`Rc`/`Arc` chia sẻ), còn lại `eq_value`. Trước đây interp và VM giữ hai bản y hệt.
+pub fn same_top_val(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Chan(x), Value::Chan(y)) => {
+            std::rc::Rc::ptr_eq(x, y) || {
+                let sx = x.borrow().shared.clone();
+                let sy = y.borrow().shared.clone();
+                matches!((sx, sy), (Some(a), Some(b)) if std::sync::Arc::ptr_eq(&a, &b))
+            }
+        }
+        _ => a.eq_value(b),
+    }
+}
+
 fn loi_truong(name: &str, span: Span) -> Abort {
     Abort::Trap(Trap::new(
         RT,

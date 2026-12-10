@@ -5,14 +5,14 @@
 //! W>1: `chay_than_worker` dựng `Interp` **riêng** trong worker từ `Arc<HirImage>`, nạp
 //! snapshot top-level (`SendValue::Map`), in vào buffer của task, kiểm cancel/ngân sách và
 //! phát hiện ghi top-level để pool báo cross-write.
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Instant;
 
 use vis_hir::hir::{HPat, HStmt};
 use vis_syntax::Span;
 
-use crate::interp::{Abort, Interp, Trap, RT};
+use crate::interp::{Abort, Interp};
 use crate::rt::fee::{BudgetLease, SharedBudget};
 use crate::value::Value;
 use vis_runtime::builtin::Host;
@@ -85,20 +85,12 @@ pub(crate) fn snapshot_top(it: &Interp<'_>) -> Result<Arc<SendValue>, String> {
 /// Safe point huỷ hợp tác: kiểm mỗi 1.024 bước đánh giá; `None` ở runtime thường.
 impl Interp<'_> {
     pub(crate) fn worker_tick(&mut self, span: Span) -> Option<Abort> {
-        if self.steps & 1023 != 0 {
-            return None;
-        }
-        if let Some(d) = self.worker_cancel_deadline {
-            if Instant::now() >= d {
-                return Some(Abort::Trap(Trap::new(RT, "tác vụ bị huỷ", span)));
-            }
-        }
-        let c = self.worker_cancel.as_ref()?;
-        if c.load(Ordering::Acquire) {
-            Some(Abort::Trap(Trap::new(RT, "tác vụ bị huỷ", span)))
-        } else {
-            None
-        }
+        vis_runtime::worker::worker_tick(
+            self.steps,
+            self.worker_cancel.as_deref(),
+            self.worker_cancel_deadline,
+            span,
+        )
     }
 }
 
@@ -183,7 +175,7 @@ pub(crate) fn chay_than_worker(
         let env = it.env.borrow();
         for (sym, old) in &before {
             let Some(new) = env.get(sym) else { continue };
-            if !same_top_val(old, new) {
+            if !vis_runtime::value_ops::same_top_val(old, new) {
                 ctx.mark_dirty(format!("s{sym}"));
             }
         }
@@ -195,19 +187,4 @@ pub(crate) fn chay_than_worker(
     });
     vis_core::value::gc::collect();
     out
-}
-
-/// ST-411a (Bẫy 2): Chan là handle chia sẻ; so sánh theo danh tính, không theo nội dung.
-fn same_top_val(a: &vis_core::value::Value, b: &vis_core::value::Value) -> bool {
-    use vis_core::value::Value;
-    match (a, b) {
-        (Value::Chan(x), Value::Chan(y)) => {
-            std::rc::Rc::ptr_eq(x, y) || {
-                let sx = x.borrow().shared.clone();
-                let sy = y.borrow().shared.clone();
-                matches!((sx, sy), (Some(a), Some(b)) if std::sync::Arc::ptr_eq(&a, &b))
-            }
-        }
-        _ => a.eq_value(b),
-    }
 }

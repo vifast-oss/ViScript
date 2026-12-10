@@ -8063,3 +8063,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `cli_it/st240_std_cli::ls_symlink_khong_bi_di_theo` (symlink ra `/etc` không bị đọc,
   `is_file=false`, exit 0); `ls --long` thủ công trên cây file/subdir/symlink OK.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-569 — Sóng 171 (`plan/std-worker-dedup`): một nguồn `same_top_val`/`worker_tick` *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit dead-code P1 — `same_top_val` (~14 dòng) trùng nguyên văn giữa
+  `vis-interp/src/interp/worker.rs` và `vis-vm/src/vm/worker.rs`; `worker_tick` (safe point huỷ
+  mỗi 1024 bước) trùng logic, chỉ khác nguồn field (`worker_cancel/deadline` vs
+  `worker.task_cancel/task_deadline`). Hai bản dễ lệch khi sửa chính sách huỷ/dirty.
+- **Sửa**:
+  1. `vis_runtime::value_ops::same_top_val` — `Chan` so danh tính (`Rc`/`Arc`), còn lại `eq_value`.
+  2. `vis_runtime::worker::worker_tick(steps, cancel, deadline, span)` — `steps & 1023`, ưu tiên
+     deadline rồi cờ, trap `RT` "tác vụ bị huỷ".
+  3. Interp/VM chỉ còn lớp mỏng gọi helper; xoá 2 bản `same_top_val` + 2 thân `worker_tick`.
+- **Test**: `worker::orchestrate::s171_tests` (mốc 1024, deadline quá khứ, cờ true/false/None,
+  thông điệp); `vis-runtime`/`vis-interp`/`vis-vm` unit PASS; `async_it` 108 PASS.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
