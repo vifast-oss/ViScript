@@ -1,0 +1,5 @@
+@bjorn3/browser_wasi_shim@0.4.2
+tarball-sha256: 9c0281520d0e99f027ec7c1c79b4036c0f8168ed9bf98aba19db4737a1333782
+registry-integrity: sha512-/iHkCVUG3VbcbmEHn5iIUpIrh7a7WPiwZ3sHy4HZKZzBdSadwdddY
+license: MIT OR Apache-2.0
+nguon: registry.npmjs.org/@bjorn3/browser_wasi_shim/-/browser_wasi_shim-0.4.2.tgz

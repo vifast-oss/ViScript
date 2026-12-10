@@ -1,0 +1,11 @@
+/* guide.css — kiểu tối thiểu cho các trang hướng dẫn tĩnh (web/guide/*.html).
+   Tải sau ../style.css; không inline style để khớp CSP style-src 'self'. */
+pre.code { background: #f4f4f4; padding: 0.75rem; overflow-x: auto; font-size: 0.9rem; }
+pre.code code { font-family: ui-monospace, monospace; }
+table { border-collapse: collapse; margin: 1rem 0; }
+th, td { border: 1px solid #999; padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
+blockquote { border-left: 3px solid #999; margin-left: 0; padding-left: 1rem; }
+code { font-family: ui-monospace, monospace; }
+li { margin: 0.25rem 0; }
+footer.guide-foot { margin-top: 2rem; border-top: 1px solid #ccc; padding-top: 0.75rem; font-size: 0.9rem; }
+section { margin: 1.25rem 0; }

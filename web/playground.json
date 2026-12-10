@@ -1,0 +1,6 @@
+{
+  "sourceMaxBytes": 65536,
+  "timeoutMs": 10000,
+  "outputCapBytes": 262144,
+  "wasmUrl": null
+}

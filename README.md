@@ -88,6 +88,10 @@ vis repl
 
 Gõ biểu thức để chạy ngay; dùng `:type <biểu-thức>` để xem kiểu, `:help` để xem lệnh, `:quit` để thoát.
 
+**Thử trên trình duyệt, không cần cài đặt**: đóng gói bản playground bằng
+`bin/vis-web-build --apply` rồi mở `web/dist/` trong trình duyệt (playground chạy
+WASM ngay trong tab, kèm các bài học có sẵn trong [`web/examples.json`](web/examples.json)).
+
 ### Cách 3 — Tạo một dự án hoàn chỉnh
 
 ```sh

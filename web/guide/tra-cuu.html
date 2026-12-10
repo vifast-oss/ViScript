@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tra cứu &amp; Thư viện chuẩn (khung Pha 5) — ViScript trên web</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+<nav class="mainnav" aria-label="Điều hướng chính">
+<a href="../index.html">Chạy code</a>
+<a href="./tour.html">Học theo tour</a>
+<a href="./bat-dau-nhanh.html">Bắt đầu nhanh</a>
+<a href="./loi-thuong-gap.html">Lỗi thường gặp</a>
+</nav>
+<main>
+<h1>Tra cứu &amp; Thư viện chuẩn — khung chờ Pha 5</h1>
+<p>Trang này là khung cấu trúc, chưa phải nội dung cuối. Hai phần sẽ được điền như sau:
+mục <strong>tra cứu cú pháp rút gọn</strong> sẽ soạn từ <code>CHEAT-SHEET-ViScript.md</code>
+(phần người học cần khi đang viết trên web), còn <strong>thư viện chuẩn</strong> sẽ sinh tự động
+từ <code>docs/stdlib.md</code> do generator Pha 5 tạo ra.</p>
+<p>Điểm nối với Pha 5: khi <code>docs/stdlib.md</code> tồn tại, mỗi mục module dưới đây được
+thay bằng nội dung generator sinh (chữ ký + ví dụ), giữ nguyên neo <code>#std-&lt;module&gt;</code>;
+danh sách module ở khung này suy từ <code>agent/API-STD.txt</code> tại HEAD <code>91d6d590</code>
+(26 module, 317 hàm) để bước dựng trang sau kiểm tra được độ phủ.</p>
+<section id="std-args"><h2>std.args — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-base64"><h2>std.base64 — 6 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-bytes"><h2>std.bytes — 10 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-crypto"><h2>std.crypto — 9 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-csv"><h2>std.csv — 4 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour — xem <a href="./tour.html">Học theo tour</a>.</p></section>
+<section id="std-env"><h2>std.env — 10 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-fs"><h2>std.fs — 24 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-http"><h2>std.http — 13 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-ini"><h2>std.ini — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-io"><h2>std.io — 4 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-json"><h2>std.json — 13 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour — xem <a href="./tour.html">Học theo tour</a>.</p></section>
+<section id="std-list"><h2>std.list — 32 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour — xem <a href="./tour.html">Học theo tour</a>.</p></section>
+<section id="std-log"><h2>std.log — 5 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-map"><h2>std.map — 10 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour — xem <a href="./tour.html">Học theo tour</a>.</p></section>
+<section id="std-math"><h2>std.math — 29 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour — xem <a href="./tour.html">Học theo tour</a>.</p></section>
+<section id="std-net"><h2>std.net — 10 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-path"><h2>std.path — 17 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-proc"><h2>std.proc — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-rand"><h2>std.rand — 8 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-regex"><h2>std.regex — 9 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour — xem <a href="./tour.html">Học theo tour</a>.</p></section>
+<section id="std-semver"><h2>std.semver — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour — xem <a href="./tour.html">Học theo tour</a>.</p></section>
+<section id="std-sqlite"><h2>std.sqlite — 28 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-str"><h2>std.str — 52 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour — xem <a href="./tour.html">Học theo tour</a>.</p></section>
+<section id="std-time"><h2>std.time — 8 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<section id="std-toml"><h2>std.toml — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour — xem <a href="./tour.html">Học theo tour</a>.</p></section>
+<section id="std-url"><h2>std.url — 6 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+</main>
+</body>
+</html>

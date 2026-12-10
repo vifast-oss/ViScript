@@ -196,6 +196,9 @@ fn main():
 
 CASES = [
     dict(name="so_hoc", src="print(1 + 2)\n", out="3\n"),
+    # **VD-588**: khóa kênh Result của json.encode_pretty (S185/VD-582) trên wasm —
+    # wasm đóng băng trước S185 trả `str` trần và sẽ đỏ ở đây.
+    dict(name="json_encode_result", src='use std.json\nprint(json.encode_pretty({"a": 1}))\n', out='Ok({\n  "a": 1\n})\n'),
     dict(
         name="da_tep",
         src=DA_TEP,

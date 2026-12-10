@@ -1,0 +1,218 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# bin/vis-web-build — đóng gói web/dist cho playground ViScript (Phương án A1).
+#
+# MẶC ĐỊNH DRY-RUN: chỉ in kế hoạch + tự kiểm bash -n, không build, không ghi gì.
+# Chạy thật khi có --apply. Script không sửa nguồn đã theo dõi (đầu ra nằm ở web/dist/,
+# thư mục được .gitignore), không rsync/deploy (việc của bin/vis-web-deploy).
+#
+# Các bước khi áp (đối chiếu nguồn chuẩn trong ngoặc):
+#   1. bash -n chính script này.
+#   2. Ghim môi trường cargo đúng cờ chuẩn của bin/vis-wasm-suite (build() ở
+#      bin/vis-wasm-suite:290-306, hằng WASM_STACK_MB=12 ở dòng 36) — đặt tường minh
+#      thay cho setdefault của suite để tái lập được bất kể môi trường người chạy:
+#        PATH prepend ~/.cargo/bin (cargo rustup), CARGO_BUILD_JOBS=3,
+#        RUSTFLAGS="-C link-arg=-zstack-size=12582912", CARGO_PROFILE_DEV_DEBUG=0.
+#   3. cargo build --release --target wasm32-wasip1 --manifest-path vis-host-wasm/Cargo.toml
+#   4. Đặt tên wasm theo 8 ký tự đầu sha256: assets/vis-wasm-run-<sha8>.wasm.
+#   5. TODO(phiên chính): strip name section của wasm — CHƯA chốt trong thiết kế size
+#      (w1-spike-design.md chưa quyết strip hay giữ). Khi chốt, thêm đúng một bước
+#      tùy chọn tại đây (ví dụ wasm-tools strip) kèm đo lại gzip trước/sau và ghi vào
+#      nhật ký; ở bản nháp này KHÔNG thực hiện strip.
+#   6. Kiểm + sinh examples.json (lessons-design.md §3.3 bước 2–3): đọc web/examples.json,
+#      kiểm cứng (id duy nhất/kebab, source = vi-du/<id>.vis tồn tại, code bằng từng byte
+#      với tệp nguồn, use nằm trong allowlist thuần bộ nhớ, code ≤ 64 KiB, topic đúng enum,
+#      level 1..5, title/description không rỗng) rồi sinh dist/examples.json từ vi-du/.
+#   7. Lắp web/dist/: tĩnh của web/ + vendor/ + guide/ (trang hướng dẫn tĩnh nếu có)
+#      + wasm <sha8> + playground.json của dist
+#      (ghi thêm wasmUrl trỏ tới assets/vis-wasm-run-<sha8>.wasm).
+#   8. node --check mọi JS trong dist (app.js, worker.js, vendor/wasi-shim/*.js) qua bản
+#      chép tạm .mjs; thiếu node thì cảnh báo và bỏ qua chứ không dừng đóng gói.
+#   9. Cổng ngân sách: gzip -9 của wasm đích vượt 2 MiB thì dừng khác 0.
+#  10. Sinh SHA256SUMS phủ mọi tệp trong dist (đường dẫn tương đối, đã sắp xếp) — cuối cùng.
+set -euo pipefail
+
+MODE="dry-run"
+for a in "$@"; do
+  case "$a" in
+    --apply) MODE="apply" ;;
+    -h|--help) echo "dùng: bin/vis-web-build [--apply]   (mặc định dry-run, chỉ in kế hoạch)"; exit 0 ;;
+    *) echo "tham số lạ: $a" >&2; exit 2 ;;
+  esac
+done
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+DIST="$ROOT/web/dist"
+WASM_SRC="vis-host-wasm/target/wasm32-wasip1/release/vis-wasm-run.wasm"
+
+plan() { printf '+ %s\n' "$*"; }
+
+# Tự kiểm cú pháp cả ở dry-run lẫn apply (chỉ đọc chính file này).
+bash -n "$0"
+plan "bash -n bin/vis-web-build  # tự kiểm cú pháp script (đã chạy ở cả hai chế độ)"
+
+if [ "$MODE" = dry-run ]; then
+  plan 'export PATH="$HOME/.cargo/bin:$PATH" CARGO_BUILD_JOBS=3 RUSTFLAGS="-C link-arg=-zstack-size=12582912" CARGO_PROFILE_DEV_DEBUG=0'
+  plan "cargo build --release --target wasm32-wasip1 --manifest-path vis-host-wasm/Cargo.toml"
+  plan "SHA8=\$(sha256sum $WASM_SRC | cut -c1-8)  # đặt tên assets/vis-wasm-run-<sha8>.wasm"
+  plan "# TODO strip name section: chưa chốt — xem chú thích đầu file, bước này bị bỏ qua"
+  plan "python3: kiểm web/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ vi-du/"
+  plan "lắp web/dist/: index.html style.css app.js worker.js vendor/ + guide/ nếu có + wasm <sha8> + playground.json (ghi thêm wasmUrl)"
+  plan "node --check (qua bản chép .mjs tạm): dist/app.js dist/worker.js dist/vendor/wasi-shim/*.js"
+  plan "cổng ngân sách: gzip -9 của wasm đích <= 2097152 B"
+  plan "unset CARGO_TARGET_DIR  # artifact đích là đường canonical của workspace"
+  plan "(cd web/dist && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS.tmp.\$\$ && mv SHA256SUMS.tmp.\$\$ SHA256SUMS && sha256sum -c SHA256SUMS)  # nguyên tử + tự verify"
+  echo "# dry-run: chưa build, chưa ghi gì. Thêm --apply để đóng gói thật."
+  exit 0
+fi
+
+# ---------- Chạy thật (--apply) ----------
+
+# **VD-588**: bỏ CARGO_TARGET_DIR kế thừa — artifact đích phải nằm ở đường canonical
+# của workspace (`vis-host-wasm/target/...`), không bị môi trường ngoài lái đi nơi khác.
+unset CARGO_TARGET_DIR
+export PATH="$HOME/.cargo/bin:$PATH" \
+       CARGO_BUILD_JOBS=3 \
+       RUSTFLAGS="-C link-arg=-zstack-size=12582912" \
+       CARGO_PROFILE_DEV_DEBUG=0
+
+echo "# HEAD: $(git rev-parse --short HEAD 2>/dev/null || echo không-phải-git)"
+if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
+  echo "# cảnh báo: cây làm việc đang bẩn — artifact vẫn build được, hãy ghi lại HEAD + sha256 bên dưới" >&2
+fi
+
+cargo build --release --target wasm32-wasip1 \
+  --manifest-path "$ROOT/vis-host-wasm/Cargo.toml"
+
+test -f "$WASM_SRC" || { echo "thiếu $WASM_SRC sau build" >&2; exit 3; }
+SHA_FULL="$(sha256sum "$WASM_SRC" | awk '{print $1}')"
+SHA8="$(printf '%s' "$SHA_FULL" | cut -c1-8)"
+echo "# wasm sha256=$SHA_FULL"
+echo "# wasm thô=$(wc -c < "$WASM_SRC") B, gzip-9=$(gzip -9 -c "$WASM_SRC" | wc -c) B"
+
+# TODO(phiên chính): strip name section — chưa chốt, không thực hiện ở bản này (xem đầu file).
+
+case "$DIST" in
+  */web/dist) ;;
+  *) echo "đích lắp không kết thúc bằng web/dist: $DIST" >&2; exit 4 ;;
+esac
+rm -rf "$DIST"
+mkdir -p "$DIST/assets"
+
+cp web/index.html web/style.css web/app.js web/worker.js "$DIST/"
+cp -r web/vendor "$DIST/vendor"
+if [ -d web/guide ]; then cp -r web/guide "$DIST/guide"; fi
+cp "$WASM_SRC" "$DIST/assets/vis-wasm-run-$SHA8.wasm"
+# **VD-588**: đích không được là symlink và sha bản chép phải khớp bản vừa build —
+# chặn đường đóng băng artifact cũ qua symlink trong cây nguồn.
+test ! -L "$DIST/assets/vis-wasm-run-$SHA8.wasm" || { echo "wasm đích là symlink — dừng" >&2; exit 7; }
+[ "$(sha256sum "$DIST/assets/vis-wasm-run-$SHA8.wasm" | awk '{print $1}')" = "$SHA_FULL" ] || { echo "wasm chép lệch sha — dừng" >&2; exit 7; }
+
+# Kiểm + sinh dist/examples.json từ vi-du/ (fail cứng khi nguồn lệch, xem lessons-design §3.3).
+python3 - "$ROOT" "$DIST/examples.json" <<'PY'
+import json, pathlib, re, sys
+
+root = pathlib.Path(sys.argv[1])
+out_path = sys.argv[2]
+src_path = root / "web" / "examples.json"
+entries = json.loads(src_path.read_text(encoding="utf-8"))
+
+TOPICS = {"in", "bien", "ham", "list", "chuoi", "dieu-kien", "du-lieu", "map", "cau-hinh", "tong-hop"}
+ALLOW = {"std.list", "std.str", "std.map", "std.math", "std.csv", "std.regex",
+         "std.json", "std.toml", "std.semver"}
+FORBIDDEN = {"std.fs", "std.net", "std.proc", "std.sqlite", "std.env", "std.args", "std.http"}
+
+seen, result = set(), []
+for e in entries:
+    lid = e.get("id", "")
+    def fail(msg):
+        print(f"examples.json [{lid}]: {msg}", file=sys.stderr)
+        sys.exit(5)
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", lid or ""):
+        fail("id không đúng kebab-case")
+    if lid in seen:
+        fail("id trùng")
+    seen.add(lid)
+    if e.get("source") != f"vi-du/{lid}.vis":
+        fail("source phải là vi-du/<id>.vis")
+    src_file = root / e["source"]
+    if not src_file.is_file():
+        fail(f"thiếu tệp nguồn {e['source']}")
+    code = src_file.read_text(encoding="utf-8")
+    if e.get("code") is not None and e["code"] != code:
+        fail("code trong web/examples.json lệch từng byte với vi-du/ — sửa lại nguồn")
+    if len(code.encode("utf-8")) > 64 * 1024:
+        fail("code vượt 64 KiB UTF-8")
+    if e.get("topic") not in TOPICS:
+        fail(f"topic ngoài enum: {e.get('topic')!r}")
+    if e.get("level") not in (1, 2, 3, 4, 5):
+        fail("level phải nguyên 1..5")
+    if not (e.get("title") or "").strip() or not (e.get("description") or "").strip():
+        fail("title/description rỗng")
+    uses = set(re.findall(r"use\s+(std\.[\w.]+)", code))
+    bad = uses & FORBIDDEN
+    if bad:
+        fail(f"use bị cấm trên web MVP: {sorted(bad)}")
+    outsiders = uses - ALLOW
+    if outsiders:
+        fail(f"use ngoài allowlist thuần bộ nhớ: {sorted(outsiders)}")
+    item = {
+        "id": lid,
+        "title": e["title"],
+        "description": e["description"],
+        "topic": e["topic"],
+        "level": e["level"],
+        "source": e["source"],
+        "code": code,
+        "expected_stdout": e.get("expected_stdout"),
+    }
+    if e.get("smoke_patterns") is not None:
+        item["smoke_patterns"] = e["smoke_patterns"]
+    result.append(item)
+
+pathlib.Path(out_path).write_text(
+    json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+)
+print(f"# examples.json: {len(result)} bài, đã kiểm và sinh từ vi-du/")
+PY
+
+# playground.json của dist: bản cấu hình của repo + wasmUrl do build ghi.
+python3 - "$ROOT/web/playground.json" "$DIST/playground.json" "assets/vis-wasm-run-$SHA8.wasm" <<'PY'
+import json, pathlib, sys
+cfg = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+cfg["wasmUrl"] = sys.argv[3]
+pathlib.Path(sys.argv[2]).write_text(
+    json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+)
+print(f"# playground.json (dist): wasmUrl={sys.argv[3]}")
+PY
+
+# Kiểm cú pháp JS trong dist (node --check qua bản chép .mjs; thiếu node thì cảnh báo bỏ qua).
+if command -v node >/dev/null 2>&1; then
+  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST"/vendor/wasi-shim/*.js; do
+    tmp="$(mktemp "${TMPDIR:-/tmp}/vis-web-check-XXXXXX.mjs")"
+    cp "$f" "$tmp"
+    node --check "$tmp"
+    rm -f "$tmp"
+  done
+  echo "# node --check: mọi JS trong dist đạt"
+else
+  echo "# cảnh báo: không có node trên máy này — bỏ qua node --check (chạy cổng riêng ở ./vis-dev gate)" >&2
+fi
+
+GZ="$(gzip -9 -c "$DIST/assets/vis-wasm-run-$SHA8.wasm" | wc -c)"
+echo "# wasm gzip-9 đóng gói: $GZ B (ngân sách cổng: 2097152 B)"
+if [ "$GZ" -gt 2097152 ]; then
+  echo "vượt ngân sách gzip 2 MiB — dừng đóng gói trước khi niêm phong SHA256SUMS" >&2
+  exit 6
+fi
+
+# **VD-588**: sinh nguyên tử (tmp + mv) rồi tự verify — sums nửa vời không bao giờ
+# đứng tên SHA256SUMS; tự verify hỏng ⇒ exit 8 trước khi báo xong.
+(cd "$DIST" && find . -type f ! -name SHA256SUMS ! -name 'SHA256SUMS.tmp.*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "SHA256SUMS.tmp.$$")
+mv "$DIST/SHA256SUMS.tmp.$$" "$DIST/SHA256SUMS"
+(cd "$DIST" && sha256sum -c SHA256SUMS >/dev/null) || { echo "SHA256SUMS tự verify hỏng — dừng" >&2; exit 8; }
+
+echo "# xong: $DIST"
+echo "# đối chiếu lại: (cd web/dist && sha256sum -c SHA256SUMS)"

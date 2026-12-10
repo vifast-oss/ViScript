@@ -1,0 +1,12 @@
+body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 52rem; padding: 0 1rem; }
+h1 small { font-size: 0.9rem; font-weight: 400; }
+label { display: block; margin-top: 1rem; font-weight: 600; }
+textarea { width: 100%; font-family: ui-monospace, monospace; }
+.row { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.75rem; }
+.row label { display: inline; margin-top: 0; }
+.out { background: #111; color: #eee; padding: 0.75rem; min-height: 3rem; white-space: pre-wrap; word-break: break-word; }
+.exit { margin-top: 0.75rem; font-family: ui-monospace, monospace; }
+button:disabled { opacity: 0.5; }
+nav.mainnav { display: flex; gap: 1rem; flex-wrap: wrap; margin: 0 0 1rem; padding: 0.5rem 0; border-bottom: 1px solid #ccc; }
+nav.mainnav a { text-decoration: none; }
+nav.mainnav a[aria-current="page"] { font-weight: 700; text-decoration: underline; }

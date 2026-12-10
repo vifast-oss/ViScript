@@ -8472,3 +8472,38 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: không bật `-e` ở bất kỳ script nào của đợt này; không `pipefail` cho
   `_vis-toolchain.sh` (bị source) và thân probe `vis-linux:170`; hợp đồng nhãn/exit giữ
   nguyên (trừ đường hỏng của các điểm trên nay báo đỏ đúng nghĩa); 0 mã Rust sản phẩm.
+
+### VD-588 — Web W1 lát repo (`plan/web-w1-playground`): chép pack playground vào repo + rebuild wasm từ HEAD *(A0, 2026-12-10)*
+
+- **Bối cảnh**: pack W1 ở `/tmp` đóng băng wasm cũ trước S185 qua symlink
+  (`web/vis-wasm-run.wasm` → artifact 12:17) nên bài `toml-config` lệch in
+  `Result` — điều tra đã chốt không phải lỗi tầng in (native/wasm cùng dùng
+  `Value::show`) mà do artifact cũ. Chủ dự án ra lệnh triển khai ngay cả 3 lát
+  (rebuild → chép repo → deploy `jp`), với hai mặc định: chỉ chép **nguồn**
+  (wasm build lúc đóng gói, không chép wasm ~5 MB vào repo) và gồm cả trang
+  hướng dẫn `guide/`.
+- **Sửa**:
+  1. Chép 22 tệp pack nguyên văn vào `web/` (gốc 6 + `guide/` 5 + `vendor/` 11) theo
+     manifest tường minh — **không** `cp -r` cả cây (giữ symlink); `find web -type l`
+     rỗng; đối chiếu byte từng tệp với pack. Loại bỏ symlink wasm + `PACK-README.md`
+     khỏi bản chép repo.
+  2. Sinh 2 sidecar `.license` cho hai JSON (`playground.json`, `examples.json`) theo
+     R3; thêm `/web/dist/` vào `.gitignore` (dòng 7, không ignore cả `web/`).
+  3. `bin/vis-web-build` (chép + vá): thêm SPDX dòng 2; `unset CARGO_TARGET_DIR` trước
+     build (artifact về đường canonical của workspace); sau khi chép wasm vào dist —
+     cấm symlink đích + đối chiếu sha bản chép (exit 7); sinh `SHA256SUMS` nguyên tử
+     (tmp+`mv`) rồi tự verify (exit 8), niêm phong sau cổng gzip ≤ 2 MiB.
+  4. `bin/vis-wasm-suite`: thêm ca `json_encode_result` (`Ok({\n  "a": 1\n})\n`) khóa
+     kênh Result của `json.encode_pretty` trên wasm cả hai engine.
+  5. Liên kết từ `README.md` (sau Cách 2 REPL) và `docs/getting-started.md` tới
+     playground đóng gói cục bộ `bin/vis-web-build --apply` + mở `web/dist/`
+     (URL sản xuất ghi kèm cho lát deploy `jp`).
+- **Test**: rebuild wasm từ HEAD (4.913.455 B thô, gzip-9 1.476.339 B ≤ 2 MiB,
+  sha `095aadbd…`); `bin/vis-web-build --apply` đóng gói + `sha256sum -c` đạt;
+  suite **30/30** (`--no-build --require-runtime`, gồm ca mới cả interp+VM);
+  E2 harness trên `web/dist` trong repo **24/24 byte-exact hai lần liên tiếp**
+  (12 bài × 2 engine, gồm `toml-config` đã xanh sau rebuild).
+- **Bất biến**: 0 thay đổi mã runtime/CLI (chỉ build lại wasm từ HEAD đã merge);
+  0 dep mới; không thêm test-binary cấp 1 (R8); wasm chỉ xuất hiện trong repo qua
+  build ở `web/dist/` đã gitignore. Lát deploy `jp` là thao tác máy chủ tách riêng
+  (không nằm trong commit sóng này, ghi ở báo cáo R124).

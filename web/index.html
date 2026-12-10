@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViScript trên web — prototype</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="mainnav" aria-label="Điều hướng chính">
+<a href="./index.html" aria-current="page">Chạy code</a>
+<a href="./guide/tour.html">Học theo tour</a>
+<a href="./guide/bat-dau-nhanh.html">Bắt đầu nhanh</a>
+<a href="./guide/loi-thuong-gap.html">Lỗi thường gặp</a>
+</nav>
+<main>
+  <h1>ViScript trên web <small>(prototype W1 — không có fs/net/proc/sqlite)</small></h1>
+
+  <label for="lesson">Bài học</label>
+  <select id="lesson">
+    <option value="">(mã tự soạn)</option>
+  </select>
+
+  <label for="source">Mã nguồn ViScript</label>
+  <textarea id="source" rows="12" spellcheck="false">print("Xin chào, ViScript!")
+</textarea>
+
+  <div class="row">
+    <button id="run" type="button">Chạy</button>
+    <label for="engine">Engine</label>
+    <select id="engine">
+      <option value="interp" selected>interp</option>
+      <option value="vm">vm</option>
+    </select>
+    <span id="status" role="status">đang khởi tạo worker…</span>
+  </div>
+
+  <label for="stdout">stdout</label>
+  <pre id="stdout" class="out"></pre>
+
+  <label for="stderr">stderr / chẩn đoán</label>
+  <pre id="stderr" class="out"></pre>
+
+  <div id="exit" class="exit"></div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

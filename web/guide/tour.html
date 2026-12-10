@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học theo tour — 12 bài chạy được ngay — ViScript trên web</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+<nav class="mainnav" aria-label="Điều hướng chính">
+<a href="../index.html">Chạy code</a>
+<a href="./tour.html" aria-current="page">Học theo tour</a>
+<a href="./bat-dau-nhanh.html">Bắt đầu nhanh</a>
+<a href="./loi-thuong-gap.html">Lỗi thường gặp</a>
+</nav>
+<main>
+<h1>Học theo tour — 12 bài chạy được ngay</h1>
+<p>Tour gồm 12 bài theo đúng thứ tự học: mỗi bài thêm một hoặc hai khái niệm mới, tái dùng khái niệm của các bài trước. Bấm <strong>Chạy bài này trên playground</strong> để nạp mã nguồn nguyên văn của bài vào ô soạn thảo rồi Chạy ngay tại chỗ — không cần cài đặt gì. Nếu gặp lỗi, xem trang <strong>Lỗi thường gặp</strong>.</p>
+<p>Kết quả mong đợi ghi dưới mỗi bài là các chuỗi mà bài đó phải in ra; chỉ cần thấy các chuỗi đó trong khung stdout là bài đã chạy đúng.</p>
+<h2>Bài 1 — Xin chào (cấp độ 1/5)</h2>
+<p>In ra màn hình một dòng chữ đầu tiên bằng print. Một dòng duy nhất, không biến, không hàm: đây là mốc để thấy nút Chạy hoạt động.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+print(&quot;Xin chào, ViScript!&quot;)</code></pre>
+<p>Bạn sẽ thấy: <code>Xin chào, ViScript!</code>.</p>
+<p><a href="../index.html?lesson=xin-chao">Chạy bài này trên playground</a></p>
+<h2>Bài 2 — Số có đơn vị (cấp độ 1/5)</h2>
+<p>Khám phá số có đơn vị: cộng dung lượng và thời lượng khác đơn vị vẫn đúng kết quả. Đơn vị đo là một phần của kiểu: dung lượng và thời lượng cộng được với nhau theo cùng loại.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Đơn vị đo là một phần của kiểu: cộng được các đơn vị cùng loại.
+let a = 1kb
+let b = 1kib
+print(a + b)          # 2.02kb
+print(2h + 30m)       # 2h30m</code></pre>
+<p>Bạn sẽ thấy: <code>2.02kb</code>, <code>2h30m</code>.</p>
+<p><a href="../index.html?lesson=don-vi">Chạy bài này trên playground</a></p>
+<h2>Bài 3 — Hàm đầu tiên (cấp độ 2/5)</h2>
+<p>Định nghĩa hàm có kiểu rõ ràng và dùng hàm để chào một người và bình phương một số. Hàm khai báo kiểu rõ ràng; biểu thức cuối thân hàm là giá trị trả về, không cần return.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Hàm: khai báo kiểu rõ ràng, thân hàm thụt lề.
+fn chao(ten: str) -&gt; str:
+    &quot;Chào {ten}, hẹn gặp lại!&quot;
+
+fn binh_phuong(x: int) -&gt; int:
+    x * x
+
+print(chao(&quot;Minh&quot;))
+print(binh_phuong(7))</code></pre>
+<p>Bạn sẽ thấy: <code>Chào Minh, hẹn gặp lại!</code>, <code>49</code>.</p>
+<p><a href="../index.html?lesson=ham">Chạy bài này trên playground</a></p>
+<h2>Bài 4 — Danh sách và biến đổi (cấp độ 2/5)</h2>
+<p>Dùng map, filter và sum để biến đổi và rút gọn một danh sách số. Ba dòng thực thi gồm hết ý tưởng: biến đổi từng phần tử, lọc theo điều kiện, rồi rút gọn.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Danh sách: map / filter / sum viết như bạn nghĩ.
+let ds = [1, 2, 3, 4]
+print(ds.map(x =&gt; x * 2))        # [2, 4, 6, 8]
+print(ds.filter(x =&gt; x &gt; 2))     # [3, 4]
+print(ds.sum())                  # 10</code></pre>
+<p>Bạn sẽ thấy: <code>[2, 4, 6, 8]</code>, <code>10</code>.</p>
+<p><a href="../index.html?lesson=danh-sach">Chạy bài này trên playground</a></p>
+<h2>Bài 5 — Chuỗi Unicode (cấp độ 2/5)</h2>
+<p>Tách chuỗi thành từng ký tự Unicode, đảo ngược chuỗi và kiểm tra palindrome. Chuỗi được tách thành các scalar Unicode (ký tự), nên emoji và tiếng Việt có dấu đều xử lý đúng.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Tách/ghép scalar Unicode và kiểm palindrome.
+# Chạy: ./vis run vi-du/chuoi-unicode.vis
+use std.list
+use std.str
+
+fn main():
+    let s = &quot;ViScript đ😀&quot;
+    let ds = str.chars(s)
+    print(&quot;scalar={len(ds)}&quot;)
+    print(ds)
+    match str.from_chars(list.reverse(ds)):
+        Ok(d): print(&quot;ngược: &quot; + d)
+        Err(e): print(&quot;lỗi: &quot; + e.message)
+    let ok1 = list.reverse(str.chars(&quot;madam&quot;)) == str.chars(&quot;madam&quot;)
+    let ok2 = list.reverse(str.chars(&quot;abc&quot;)) == str.chars(&quot;abc&quot;)
+    print(&quot;madam palindrome={ok1}&quot;)
+    print(&quot;abc palindrome={ok2}&quot;)</code></pre>
+<p>Bạn sẽ thấy: <code>tpircSiV</code>, <code>madam palindrome=true</code>.</p>
+<p><a href="../index.html?lesson=chuoi-unicode">Chạy bài này trên playground</a></p>
+<h2>Bài 6 — Tổng hợp danh sách và map (cấp độ 3/5)</h2>
+<p>Tính tổng bằng reduce, sắp xếp giảm dần và đảo ngược map mã vùng. Hai kỹ năng trước hợp lại: gộp danh sách bằng reduce và dùng map với khoá chuỗi.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Tổng hợp đơn hàng: reduce, sort_desc, map.invert.
+# Chạy: ./vis run vi-du/tong-hop.vis
+use std.list
+use std.map
+
+fn main():
+    let tien = [120, 95, 30, 60]
+    let tong = list.reduce(tien, 0, (acc, x) =&gt; acc + x)
+    print(&quot;tổng: {tong}&quot;)
+    print(&quot;giảm dần: {list.sort_desc(tien)}&quot;)
+    let ma_vung = {&quot;Bắc&quot;: 1, &quot;Nam&quot;: 2, &quot;Trung&quot;: 3}
+    print(&quot;đảo mã: {map.invert(ma_vung)}&quot;)
+    let nhan = list.reduce([&quot;đơn 1&quot;, &quot;đơn 2&quot;, &quot;đơn 3&quot;], &quot;&quot;, (acc, x) =&gt; acc + x + &quot;; &quot;)
+    print(&quot;nhãn: &quot; + nhan)</code></pre>
+<p>Bạn sẽ thấy: <code>tổng: 305</code>, <code>đảo mã: {1: Bắc, 2: Nam, 3: Trung}</code>.</p>
+<p><a href="../index.html?lesson=tong-hop">Chạy bài này trên playground</a></p>
+<h2>Bài 7 — Kiểm tra phiên bản (cấp độ 3/5)</h2>
+<p>So sánh các phiên bản với mốc tối thiểu và phân loại đạt, cũ hơn hay không hợp lệ. Điều kiện và vòng lặp trong một bài có kết quả đọc được: đạt, cũ hơn, hay không hợp lệ.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Kiểm phiên bản theo SemVer: bản nào đạt mốc tối thiểu?
+# Chạy: ./vis run vi-du/version-gate.vis
+use std.semver
+use std.str
+
+fn main():
+    let yeu_cau = &quot;1.4.0&quot;
+    let ds = [&quot;1.3.9&quot;, &quot;1.4.0&quot;, &quot;1.10.0-rc.1&quot;, &quot;2.0.0+build.7&quot;, &quot;01.0.0&quot;]
+    var i = 0
+    while i &lt; len(ds):
+        let v = ds[i]
+        if semver.is_valid(v):
+            match semver.compare(v, yeu_cau):
+                Ok(n):
+                    if n &gt;= 0:
+                        print(&quot;{v} đạt&quot;)
+                    else:
+                        print(&quot;{v} cũ hơn {yeu_cau}&quot;)
+                Err(e): print(&quot;{v} lỗi: &quot; + e.message)
+        else:
+            print(&quot;{v} không hợp lệ&quot;)
+        i += 1
+    match semver.compare(&quot;1.4.0+hotfix&quot;, yeu_cau):
+        Ok(n): print(&quot;build bị bỏ qua: {n}&quot;)
+        Err(e): print(&quot;lỗi: &quot; + e.message)
+    print(&quot;2/3 = &quot; + match str.to_fixed(2.0 / 3.0, 3):
+        Ok(s): s
+        Err(e): e.message)</code></pre>
+<p>Bạn sẽ thấy: <code>1.10.0-rc.1 đạt</code>, <code>01.0.0 không hợp lệ</code>, <code>build bị bỏ qua: 0</code>.</p>
+<p><a href="../index.html?lesson=version-gate">Chạy bài này trên playground</a></p>
+<h2>Bài 8 — Báo cáo doanh số (cấp độ 3/5)</h2>
+<p>Gom doanh số theo khu vực, đếm tần suất và dùng gcd, lcm và kiểm tra số nguyên tố. Dữ liệu nằm trong hai danh sách song song; bài gom theo khu vực và đếm tần suất xuất hiện.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Báo cáo doanh số theo khu vực: group_by + frequency + math.
+# Chạy: ./vis run vi-du/bao-cao-so.vis
+use std.list
+use std.math
+use std.str
+
+fn main():
+    let doanh_so = [120, 95, 30, 95, 120, 60]
+    let vung = [&quot;Bắc&quot;, &quot;Nam&quot;, &quot;Trung&quot;, &quot;Nam&quot;, &quot;Bắc&quot;, &quot;Trung&quot;]
+    let nhom = list.group_by([0, 1, 2, 3, 4, 5], i =&gt; vung[i])
+    let khoa = nhom.keys()
+    var i = 0
+    while i &lt; len(khoa):
+        let k = khoa[i]
+        let tong = list.sum(nhom[k].map(j =&gt; doanh_so[j]))
+        print(&quot;{k}: {tong}&quot;)
+        i += 1
+    print(&quot;tổng: {list.sum(doanh_so)}&quot;)
+    print(&quot;số lần: {list.frequency(vung)}&quot;)
+    print(&quot;gcd(84,30)={math.gcd(84, 30)} lcm(4,6)={math.lcm(4, 6)}&quot;)
+    print(&quot;97 nguyên tố? {math.is_prime(97)}&quot;)
+    match str.to_fixed(2.0 / 3.0, 3):
+        Ok(s): print(&quot;2/3 = &quot; + s)
+        Err(e): print(&quot;lỗi: &quot; + e.message)</code></pre>
+<p>Bạn sẽ thấy: <code>Bắc: 240</code>, <code>tổng: 520</code>, <code>97 nguyên tố? true</code>.</p>
+<p><a href="../index.html?lesson=bao-cao-so">Chạy bài này trên playground</a></p>
+<h2>Bài 9 — Báo cáo TSV trong bộ nhớ (cấp độ 4/5)</h2>
+<p>Đọc dữ liệu TSV từ một chuỗi, cộng doanh thu theo khu vực và ghi lại thành TSV. Dữ liệu nằm trong một chuỗi vẫn xử lý được như một bảng: tách dòng, cộng dồn theo khu vực, ghi lại.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Báo cáo TSV mẫu: `std.csv.parse_with` + `std.csv.encode_with`.
+# Chạy: ./vis run vi-du/tsv-report.vis
+use std.csv
+use std.str
+
+fn main():
+    let du_lieu = &quot;khu vực\tdoanh thu\nBắc\t120\nNam\t95\nBắc\t30\n&quot;
+    let rows = match csv.parse_with(du_lieu, &quot;\t&quot;):
+        Ok(v): v
+        Err(e): panic(&quot;TSV: &quot; + e.message)
+    var tong: map[str, int] = {}
+    var i = 1
+    while i &lt; len(rows):
+        let ten = rows[i][0]
+        let so = match str.parse_int(rows[i][1]):
+            Some(n): n
+            None: 0
+        tong[ten] = tong.get_or(ten, 0) + so
+        i += 1
+    var ra: list[list[str]] = [[&quot;khu vực&quot;, &quot;doanh thu&quot;]]
+    let khoa = tong.keys()
+    var j = 0
+    while j &lt; len(khoa):
+        ra.push([khoa[j], &quot;{tong[khoa[j]]}&quot;])
+        j += 1
+    match csv.encode_with(ra, &quot;\t&quot;):
+        Ok(s): print(s)
+        Err(e): panic(&quot;encode: &quot; + e.message)</code></pre>
+<p>Bạn sẽ thấy: <code>Bắc	150</code>, <code>Nam	95</code>.</p>
+<p><a href="../index.html?lesson=tsv-report">Chạy bài này trên playground</a></p>
+<h2>Bài 10 — Phân tích nhật ký (cấp độ 4/5)</h2>
+<p>Bóc tách từng dòng log bằng regex, đếm mức log và tính tổng thời gian cùng số lỗi. Mỗi dòng log được bóc bằng regex rồi đếm theo mức độ; đây là bài tách dữ liệu dài nhất tour.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Phân tích log mẫu: `regex.captures` + `std.map` + `std.str`.
+# Chạy: ./vis run vi-du/log-analyzer.vis
+use std.map
+use std.regex
+use std.str
+
+fn main():
+    let dong = [
+        &quot;INFO api /users 200 12ms&quot;,
+        &quot;WARN api /users 500 30ms&quot;,
+        &quot;INFO web /home 200 3ms&quot;,
+        &quot;ERROR db /q 500 99ms&quot;,
+        &quot;INFO api /health 200 1ms&quot;,
+    ]
+    var dem: map[str, int] = {}
+    var tong_ms = 0
+    var loi = 0
+    var i = 0
+    while i &lt; len(dong):
+        match regex.captures(r&quot;^(\w+) (\w+) (\S+) (\d+) (\d+)ms$&quot;, dong[i]):
+            Ok(g):
+                match g[1]:
+                    Some(lv): dem[lv] = dem.get_or(lv, 0) + 1
+                    None: print(&quot;?&quot;)
+                match g[4]:
+                    Some(ma):
+                        match str.parse_int(ma):
+                            Some(n):
+                                if n &gt;= 500:
+                                    loi += 1
+                            None: print(&quot;?&quot;)
+                    None: print(&quot;?&quot;)
+                match g[5]:
+                    Some(ms):
+                        match str.parse_int(ms):
+                            Some(n): tong_ms += n
+                            None: print(&quot;?&quot;)
+                    None: print(&quot;?&quot;)
+            Err(e): print(&quot;regex: &quot; + e.message)
+        i += 1
+    print(&quot;dòng={len(dong)} lỗi={loi} tổng_ms={tong_ms}&quot;)
+    let khoa = dem.keys()
+    var j = 0
+    while j &lt; len(khoa):
+        print(&quot;{khoa[j]}={dem[khoa[j]]}&quot;)
+        j += 1</code></pre>
+<p>Bạn sẽ thấy: <code>lỗi=2 tổng_ms=145</code>, <code>INFO=3</code>.</p>
+<p><a href="../index.html?lesson=log-analyzer">Chạy bài này trên playground</a></p>
+<h2>Bài 11 — Cấu hình TOML và JSON (cấp độ 4/5)</h2>
+<p>Đọc cấu hình TOML nền, ghi đè bằng JSON merge patch và in cấu hình đã hợp nhất. Cấu hình nền viết bằng TOML, bản ghi đè bằng JSON merge patch: hai định dạng gặp nhau trong một bài.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Cấu hình mẫu: TOML nền + JSON Merge Patch (RFC 7386) ghi đè.
+# Chạy: ./vis run vi-du/toml-config.vis
+use std.json
+use std.toml
+
+fn main():
+    let nen = r&quot;&quot;&quot;
+title = &quot;ViScript demo&quot;
+[server]
+host = &quot;127.0.0.1&quot;
+port = 8080
+[server.tls]
+enabled = false
+[[plugin]]
+name = &quot;alpha&quot;
+[[plugin]]
+name = &quot;beta&quot;
+&quot;&quot;&quot;
+    let cfg = match toml.decode(nen):
+        Ok(v): v
+        Err(e): panic(&quot;TOML: &quot; + e.message)
+    let ghi_de = match json.decode(r&quot;&quot;&quot;{&quot;server&quot;:{&quot;port&quot;:9090,&quot;tls&quot;:{&quot;enabled&quot;:true}},&quot;debug&quot;:true}&quot;&quot;&quot;):
+        Ok(v): v
+        Err(e): panic(&quot;JSON: &quot; + e.message)
+    let hop = json.merge_patch(cfg, ghi_de)
+    match json.get_path(hop, &quot;server.port&quot;):
+        Some(v):
+            match json.as_int(v):
+                Some(n): print(&quot;port={n}&quot;)
+                None: print(&quot;port=?&quot;)
+        None: print(&quot;port=?&quot;)
+    match json.get_path(hop, &quot;server.tls.enabled&quot;):
+        Some(v):
+            match json.as_bool(v):
+                Some(b): print(&quot;tls={b}&quot;)
+                None: print(&quot;tls=?&quot;)
+        None: print(&quot;tls=?&quot;)
+    print(json.encode_pretty(hop))</code></pre>
+<p>Bạn sẽ thấy: <code>port=9090</code>, <code>tls=true</code>.</p>
+<p><a href="../index.html?lesson=toml-config">Chạy bài này trên playground</a></p>
+<h2>Bài 12 — Báo cáo lớp học (tổng hợp) (cấp độ 5/5)</h2>
+<p>Tổng hợp kiểu SinhVien, điểm tuỳ chọn và kết quả có lỗi thành báo cáo lớp có xếp loại. Bài cuối tổng hợp: kiểu bản ghi, điểm tuỳ chọn kiểu <code>int?</code>, <code>Result</code> kèm <code>?</code>, và dấu <code>??</code> lấy mặc định.</p>
+<pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
+# Báo cáo lớp học — filter + map + ?? + match + ? trong một pipeline có nghĩa.
+# Chạy: ./vis run vi-du/bao-cao-lop.vis  (hoặc thêm --vm --no-cache để so hai engine).
+use std.list
+use std.str
+
+type SinhVien:
+    ten: str
+    diem: int?
+
+fn xep_loai(d: int) -&gt; str:
+    if d &gt;= 9:
+        &quot;giỏi&quot;
+    elif d &gt;= 7:
+        &quot;khá&quot;
+    elif d &gt;= 5:
+        &quot;trung bình&quot;
+    else:
+        &quot;yếu&quot;
+
+fn kiem_tra_diem(d: int, ten: str) -&gt; Result[int, str]:
+    if d &lt; 0 or d &gt; 10:
+        Err(&quot;điểm ngoài 0..10 cho {ten}: {d}&quot;)
+    else:
+        Ok(d)
+
+fn dat(sv: SinhVien) -&gt; bool:
+    match sv.diem:
+        Some(d):
+            d &gt;= 5
+        None:
+            false
+
+fn mo_ta(sv: SinhVien) -&gt; str:
+    match sv.diem:
+        Some(d):
+            let hien = sv.diem ?? -1
+            &quot;{sv.ten}: {d} điểm ({xep_loai(d)}) [?? thay cho giá trị: {hien}]&quot;
+        None:
+            &quot;{sv.ten}: vắng mặt&quot;
+
+fn bao_cao(ds: list[SinhVien]) -&gt; Result[str, str]:
+    if ds.len() == 0:
+        return Err(&quot;danh sách trống&quot;)
+
+    # Kiểm tra mọi điểm trước, dùng `?` để thoát sớm khi có lỗi.
+    for sv in ds:
+        match sv.diem:
+            Some(d):
+                let ok_d = kiem_tra_diem(d, sv.ten)?
+                ()
+            None:
+                ()
+
+    var tong = 0
+    var co_diem = 0
+    var vang = 0
+    var dat_ds = ds.filter(dat)
+    let chi_tiet = ds.map(mo_ta)
+
+    var cac_diem: list[int] = []
+    for sv in ds:
+        match sv.diem:
+            Some(d):
+                cac_diem.push(d)
+                tong += d
+                co_diem += 1
+            None:
+                vang += 1
+
+    let tb = if co_diem == 0: 0 else: tong // co_diem
+    let thap_nhat = if cac_diem.len() == 0: 0 - 1 else: list.sort(cac_diem)[0]
+    let cao_nhat = if cac_diem.len() == 0: 0 - 1 else: list.sort(cac_diem)[cac_diem.len() - 1]
+
+    var lines: list[str] = chi_tiet
+    lines.push(&quot;----------------------------&quot;)
+    lines.push(&quot;sĩ số: {ds.len()}, có điểm: {co_diem}, vắng: {vang}&quot;)
+    lines.push(&quot;đạt (&gt;=5): {dat_ds.len()}&quot;)
+    lines.push(&quot;điểm trung bình: {tb} | thấp nhất: {thap_nhat} | cao nhất: {cao_nhat}&quot;)
+    Ok(str.join(lines, &quot;\n&quot;))
+
+fn main():
+    let a: SinhVien = {ten: &quot;An&quot;, diem: Some(9)}
+    let b: SinhVien = {ten: &quot;Bình&quot;, diem: None}
+    let c: SinhVien = {ten: &quot;Chi&quot;, diem: Some(6)}
+    let d: SinhVien = {ten: &quot;Dũng&quot;, diem: Some(4)}
+    let e: SinhVien = {ten: &quot;Em&quot;, diem: Some(8)}
+    let ds: list[SinhVien] = [a, b, c, d, e]
+
+    match bao_cao(ds):
+        Ok(r):
+            print(r)
+        Err(loi):
+            print(&quot;lỗi báo cáo: {loi}&quot;)</code></pre>
+<p>Bạn sẽ thấy: <code>An: 9 điểm (giỏi)</code>, <code>Em: 8 điểm (khá)</code>.</p>
+<p><a href="../index.html?lesson=bao-cao-lop">Chạy bài này trên playground</a></p>
+<hr>
+</main>
+<footer class="guide-foot"><a href="./tra-cuu.html">Tra cứu &amp; Thư viện chuẩn (khung chờ Pha 5)</a></footer>
+</body>
+</html>

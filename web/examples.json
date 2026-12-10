@@ -1,0 +1,171 @@
+[
+  {
+    "id": "xin-chao",
+    "title": "Xin chào",
+    "description": "In ra màn hình một dòng chữ đầu tiên bằng print.",
+    "topic": "in",
+    "level": 1,
+    "source": "vi-du/xin-chao.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\nprint(\"Xin chào, ViScript!\")\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "Xin chào, ViScript!"
+    ]
+  },
+  {
+    "id": "don-vi",
+    "title": "Số có đơn vị",
+    "description": "Khám phá số có đơn vị: cộng dung lượng và thời lượng khác đơn vị vẫn đúng kết quả.",
+    "topic": "bien",
+    "level": 1,
+    "source": "vi-du/don-vi.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Đơn vị đo là một phần của kiểu: cộng được các đơn vị cùng loại.\nlet a = 1kb\nlet b = 1kib\nprint(a + b)          # 2.02kb\nprint(2h + 30m)       # 2h30m\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "2.02kb",
+      "2h30m"
+    ]
+  },
+  {
+    "id": "ham",
+    "title": "Hàm đầu tiên",
+    "description": "Định nghĩa hàm có kiểu rõ ràng và dùng hàm để chào một người và bình phương một số.",
+    "topic": "ham",
+    "level": 2,
+    "source": "vi-du/ham.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Hàm: khai báo kiểu rõ ràng, thân hàm thụt lề.\nfn chao(ten: str) -> str:\n    \"Chào {ten}, hẹn gặp lại!\"\n\nfn binh_phuong(x: int) -> int:\n    x * x\n\nprint(chao(\"Minh\"))\nprint(binh_phuong(7))\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "Chào Minh, hẹn gặp lại!",
+      "49"
+    ]
+  },
+  {
+    "id": "danh-sach",
+    "title": "Danh sách và biến đổi",
+    "description": "Dùng map, filter và sum để biến đổi và rút gọn một danh sách số.",
+    "topic": "list",
+    "level": 2,
+    "source": "vi-du/danh-sach.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Danh sách: map / filter / sum viết như bạn nghĩ.\nlet ds = [1, 2, 3, 4]\nprint(ds.map(x => x * 2))        # [2, 4, 6, 8]\nprint(ds.filter(x => x > 2))     # [3, 4]\nprint(ds.sum())                  # 10\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "[2, 4, 6, 8]",
+      "10"
+    ]
+  },
+  {
+    "id": "chuoi-unicode",
+    "title": "Chuỗi Unicode",
+    "description": "Tách chuỗi thành từng ký tự Unicode, đảo ngược chuỗi và kiểm tra palindrome.",
+    "topic": "chuoi",
+    "level": 2,
+    "source": "vi-du/chuoi-unicode.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Tách/ghép scalar Unicode và kiểm palindrome.\n# Chạy: ./vis run vi-du/chuoi-unicode.vis\nuse std.list\nuse std.str\n\nfn main():\n    let s = \"ViScript đ😀\"\n    let ds = str.chars(s)\n    print(\"scalar={len(ds)}\")\n    print(ds)\n    match str.from_chars(list.reverse(ds)):\n        Ok(d): print(\"ngược: \" + d)\n        Err(e): print(\"lỗi: \" + e.message)\n    let ok1 = list.reverse(str.chars(\"madam\")) == str.chars(\"madam\")\n    let ok2 = list.reverse(str.chars(\"abc\")) == str.chars(\"abc\")\n    print(\"madam palindrome={ok1}\")\n    print(\"abc palindrome={ok2}\")\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "tpircSiV",
+      "madam palindrome=true"
+    ]
+  },
+  {
+    "id": "tong-hop",
+    "title": "Tổng hợp danh sách và map",
+    "description": "Tính tổng bằng reduce, sắp xếp giảm dần và đảo ngược map mã vùng.",
+    "topic": "tong-hop",
+    "level": 3,
+    "source": "vi-du/tong-hop.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Tổng hợp đơn hàng: reduce, sort_desc, map.invert.\n# Chạy: ./vis run vi-du/tong-hop.vis\nuse std.list\nuse std.map\n\nfn main():\n    let tien = [120, 95, 30, 60]\n    let tong = list.reduce(tien, 0, (acc, x) => acc + x)\n    print(\"tổng: {tong}\")\n    print(\"giảm dần: {list.sort_desc(tien)}\")\n    let ma_vung = {\"Bắc\": 1, \"Nam\": 2, \"Trung\": 3}\n    print(\"đảo mã: {map.invert(ma_vung)}\")\n    let nhan = list.reduce([\"đơn 1\", \"đơn 2\", \"đơn 3\"], \"\", (acc, x) => acc + x + \"; \")\n    print(\"nhãn: \" + nhan)\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "tổng: 305",
+      "đảo mã: {1: Bắc, 2: Nam, 3: Trung}"
+    ]
+  },
+  {
+    "id": "version-gate",
+    "title": "Kiểm tra phiên bản",
+    "description": "So sánh các phiên bản với mốc tối thiểu và phân loại đạt, cũ hơn hay không hợp lệ.",
+    "topic": "dieu-kien",
+    "level": 3,
+    "source": "vi-du/version-gate.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Kiểm phiên bản theo SemVer: bản nào đạt mốc tối thiểu?\n# Chạy: ./vis run vi-du/version-gate.vis\nuse std.semver\nuse std.str\n\nfn main():\n    let yeu_cau = \"1.4.0\"\n    let ds = [\"1.3.9\", \"1.4.0\", \"1.10.0-rc.1\", \"2.0.0+build.7\", \"01.0.0\"]\n    var i = 0\n    while i < len(ds):\n        let v = ds[i]\n        if semver.is_valid(v):\n            match semver.compare(v, yeu_cau):\n                Ok(n):\n                    if n >= 0:\n                        print(\"{v} đạt\")\n                    else:\n                        print(\"{v} cũ hơn {yeu_cau}\")\n                Err(e): print(\"{v} lỗi: \" + e.message)\n        else:\n            print(\"{v} không hợp lệ\")\n        i += 1\n    match semver.compare(\"1.4.0+hotfix\", yeu_cau):\n        Ok(n): print(\"build bị bỏ qua: {n}\")\n        Err(e): print(\"lỗi: \" + e.message)\n    print(\"2/3 = \" + match str.to_fixed(2.0 / 3.0, 3):\n        Ok(s): s\n        Err(e): e.message)\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "1.10.0-rc.1 đạt",
+      "01.0.0 không hợp lệ",
+      "build bị bỏ qua: 0"
+    ]
+  },
+  {
+    "id": "bao-cao-so",
+    "title": "Báo cáo doanh số",
+    "description": "Gom doanh số theo khu vực, đếm tần suất và dùng gcd, lcm và kiểm tra số nguyên tố.",
+    "topic": "du-lieu",
+    "level": 3,
+    "source": "vi-du/bao-cao-so.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Báo cáo doanh số theo khu vực: group_by + frequency + math.\n# Chạy: ./vis run vi-du/bao-cao-so.vis\nuse std.list\nuse std.math\nuse std.str\n\nfn main():\n    let doanh_so = [120, 95, 30, 95, 120, 60]\n    let vung = [\"Bắc\", \"Nam\", \"Trung\", \"Nam\", \"Bắc\", \"Trung\"]\n    let nhom = list.group_by([0, 1, 2, 3, 4, 5], i => vung[i])\n    let khoa = nhom.keys()\n    var i = 0\n    while i < len(khoa):\n        let k = khoa[i]\n        let tong = list.sum(nhom[k].map(j => doanh_so[j]))\n        print(\"{k}: {tong}\")\n        i += 1\n    print(\"tổng: {list.sum(doanh_so)}\")\n    print(\"số lần: {list.frequency(vung)}\")\n    print(\"gcd(84,30)={math.gcd(84, 30)} lcm(4,6)={math.lcm(4, 6)}\")\n    print(\"97 nguyên tố? {math.is_prime(97)}\")\n    match str.to_fixed(2.0 / 3.0, 3):\n        Ok(s): print(\"2/3 = \" + s)\n        Err(e): print(\"lỗi: \" + e.message)\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "Bắc: 240",
+      "tổng: 520",
+      "97 nguyên tố? true"
+    ]
+  },
+  {
+    "id": "tsv-report",
+    "title": "Báo cáo TSV trong bộ nhớ",
+    "description": "Đọc dữ liệu TSV từ một chuỗi, cộng doanh thu theo khu vực và ghi lại thành TSV.",
+    "topic": "du-lieu",
+    "level": 4,
+    "source": "vi-du/tsv-report.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Báo cáo TSV mẫu: `std.csv.parse_with` + `std.csv.encode_with`.\n# Chạy: ./vis run vi-du/tsv-report.vis\nuse std.csv\nuse std.str\n\nfn main():\n    let du_lieu = \"khu vực\\tdoanh thu\\nBắc\\t120\\nNam\\t95\\nBắc\\t30\\n\"\n    let rows = match csv.parse_with(du_lieu, \"\\t\"):\n        Ok(v): v\n        Err(e): panic(\"TSV: \" + e.message)\n    var tong: map[str, int] = {}\n    var i = 1\n    while i < len(rows):\n        let ten = rows[i][0]\n        let so = match str.parse_int(rows[i][1]):\n            Some(n): n\n            None: 0\n        tong[ten] = tong.get_or(ten, 0) + so\n        i += 1\n    var ra: list[list[str]] = [[\"khu vực\", \"doanh thu\"]]\n    let khoa = tong.keys()\n    var j = 0\n    while j < len(khoa):\n        ra.push([khoa[j], \"{tong[khoa[j]]}\"])\n        j += 1\n    match csv.encode_with(ra, \"\\t\"):\n        Ok(s): print(s)\n        Err(e): panic(\"encode: \" + e.message)\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "Bắc\t150",
+      "Nam\t95"
+    ]
+  },
+  {
+    "id": "log-analyzer",
+    "title": "Phân tích nhật ký",
+    "description": "Bóc tách từng dòng log bằng regex, đếm mức log và tính tổng thời gian cùng số lỗi.",
+    "topic": "du-lieu",
+    "level": 4,
+    "source": "vi-du/log-analyzer.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Phân tích log mẫu: `regex.captures` + `std.map` + `std.str`.\n# Chạy: ./vis run vi-du/log-analyzer.vis\nuse std.map\nuse std.regex\nuse std.str\n\nfn main():\n    let dong = [\n        \"INFO api /users 200 12ms\",\n        \"WARN api /users 500 30ms\",\n        \"INFO web /home 200 3ms\",\n        \"ERROR db /q 500 99ms\",\n        \"INFO api /health 200 1ms\",\n    ]\n    var dem: map[str, int] = {}\n    var tong_ms = 0\n    var loi = 0\n    var i = 0\n    while i < len(dong):\n        match regex.captures(r\"^(\\w+) (\\w+) (\\S+) (\\d+) (\\d+)ms$\", dong[i]):\n            Ok(g):\n                match g[1]:\n                    Some(lv): dem[lv] = dem.get_or(lv, 0) + 1\n                    None: print(\"?\")\n                match g[4]:\n                    Some(ma):\n                        match str.parse_int(ma):\n                            Some(n):\n                                if n >= 500:\n                                    loi += 1\n                            None: print(\"?\")\n                    None: print(\"?\")\n                match g[5]:\n                    Some(ms):\n                        match str.parse_int(ms):\n                            Some(n): tong_ms += n\n                            None: print(\"?\")\n                    None: print(\"?\")\n            Err(e): print(\"regex: \" + e.message)\n        i += 1\n    print(\"dòng={len(dong)} lỗi={loi} tổng_ms={tong_ms}\")\n    let khoa = dem.keys()\n    var j = 0\n    while j < len(khoa):\n        print(\"{khoa[j]}={dem[khoa[j]]}\")\n        j += 1\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "lỗi=2 tổng_ms=145",
+      "INFO=3"
+    ]
+  },
+  {
+    "id": "toml-config",
+    "title": "Cấu hình TOML và JSON",
+    "description": "Đọc cấu hình TOML nền, ghi đè bằng JSON merge patch và in cấu hình đã hợp nhất.",
+    "topic": "cau-hinh",
+    "level": 4,
+    "source": "vi-du/toml-config.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Cấu hình mẫu: TOML nền + JSON Merge Patch (RFC 7386) ghi đè.\n# Chạy: ./vis run vi-du/toml-config.vis\nuse std.json\nuse std.toml\n\nfn main():\n    let nen = r\"\"\"\ntitle = \"ViScript demo\"\n[server]\nhost = \"127.0.0.1\"\nport = 8080\n[server.tls]\nenabled = false\n[[plugin]]\nname = \"alpha\"\n[[plugin]]\nname = \"beta\"\n\"\"\"\n    let cfg = match toml.decode(nen):\n        Ok(v): v\n        Err(e): panic(\"TOML: \" + e.message)\n    let ghi_de = match json.decode(r\"\"\"{\"server\":{\"port\":9090,\"tls\":{\"enabled\":true}},\"debug\":true}\"\"\"):\n        Ok(v): v\n        Err(e): panic(\"JSON: \" + e.message)\n    let hop = json.merge_patch(cfg, ghi_de)\n    match json.get_path(hop, \"server.port\"):\n        Some(v):\n            match json.as_int(v):\n                Some(n): print(\"port={n}\")\n                None: print(\"port=?\")\n        None: print(\"port=?\")\n    match json.get_path(hop, \"server.tls.enabled\"):\n        Some(v):\n            match json.as_bool(v):\n                Some(b): print(\"tls={b}\")\n                None: print(\"tls=?\")\n        None: print(\"tls=?\")\n    print(json.encode_pretty(hop))\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "port=9090",
+      "tls=true"
+    ]
+  },
+  {
+    "id": "bao-cao-lop",
+    "title": "Báo cáo lớp học (tổng hợp)",
+    "description": "Tổng hợp kiểu SinhVien, điểm tuỳ chọn và kết quả có lỗi thành báo cáo lớp có xếp loại.",
+    "topic": "tong-hop",
+    "level": 5,
+    "source": "vi-du/bao-cao-lop.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Báo cáo lớp học — filter + map + ?? + match + ? trong một pipeline có nghĩa.\n# Chạy: ./vis run vi-du/bao-cao-lop.vis  (hoặc thêm --vm --no-cache để so hai engine).\nuse std.list\nuse std.str\n\ntype SinhVien:\n    ten: str\n    diem: int?\n\nfn xep_loai(d: int) -> str:\n    if d >= 9:\n        \"giỏi\"\n    elif d >= 7:\n        \"khá\"\n    elif d >= 5:\n        \"trung bình\"\n    else:\n        \"yếu\"\n\nfn kiem_tra_diem(d: int, ten: str) -> Result[int, str]:\n    if d < 0 or d > 10:\n        Err(\"điểm ngoài 0..10 cho {ten}: {d}\")\n    else:\n        Ok(d)\n\nfn dat(sv: SinhVien) -> bool:\n    match sv.diem:\n        Some(d):\n            d >= 5\n        None:\n            false\n\nfn mo_ta(sv: SinhVien) -> str:\n    match sv.diem:\n        Some(d):\n            let hien = sv.diem ?? -1\n            \"{sv.ten}: {d} điểm ({xep_loai(d)}) [?? thay cho giá trị: {hien}]\"\n        None:\n            \"{sv.ten}: vắng mặt\"\n\nfn bao_cao(ds: list[SinhVien]) -> Result[str, str]:\n    if ds.len() == 0:\n        return Err(\"danh sách trống\")\n\n    # Kiểm tra mọi điểm trước, dùng `?` để thoát sớm khi có lỗi.\n    for sv in ds:\n        match sv.diem:\n            Some(d):\n                let ok_d = kiem_tra_diem(d, sv.ten)?\n                ()\n            None:\n                ()\n\n    var tong = 0\n    var co_diem = 0\n    var vang = 0\n    var dat_ds = ds.filter(dat)\n    let chi_tiet = ds.map(mo_ta)\n\n    var cac_diem: list[int] = []\n    for sv in ds:\n        match sv.diem:\n            Some(d):\n                cac_diem.push(d)\n                tong += d\n                co_diem += 1\n            None:\n                vang += 1\n\n    let tb = if co_diem == 0: 0 else: tong // co_diem\n    let thap_nhat = if cac_diem.len() == 0: 0 - 1 else: list.sort(cac_diem)[0]\n    let cao_nhat = if cac_diem.len() == 0: 0 - 1 else: list.sort(cac_diem)[cac_diem.len() - 1]\n\n    var lines: list[str] = chi_tiet\n    lines.push(\"----------------------------\")\n    lines.push(\"sĩ số: {ds.len()}, có điểm: {co_diem}, vắng: {vang}\")\n    lines.push(\"đạt (>=5): {dat_ds.len()}\")\n    lines.push(\"điểm trung bình: {tb} | thấp nhất: {thap_nhat} | cao nhất: {cao_nhat}\")\n    Ok(str.join(lines, \"\\n\"))\n\nfn main():\n    let a: SinhVien = {ten: \"An\", diem: Some(9)}\n    let b: SinhVien = {ten: \"Bình\", diem: None}\n    let c: SinhVien = {ten: \"Chi\", diem: Some(6)}\n    let d: SinhVien = {ten: \"Dũng\", diem: Some(4)}\n    let e: SinhVien = {ten: \"Em\", diem: Some(8)}\n    let ds: list[SinhVien] = [a, b, c, d, e]\n\n    match bao_cao(ds):\n        Ok(r):\n            print(r)\n        Err(loi):\n            print(\"lỗi báo cáo: {loi}\")\n",
+    "expected_stdout": null,
+    "smoke_patterns": [
+      "An: 9 điểm (giỏi)",
+      "Em: 8 điểm (khá)"
+    ]
+  }
+]

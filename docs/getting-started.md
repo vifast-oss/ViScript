@@ -59,7 +59,9 @@ Xin chào, ViScript!
 ```
 
 Thử ngay không cần tạo tệp bằng REPL: `vis repl` (gõ `:type <biểu-thức>` để xem kiểu,
-`:quit` để thoát).
+`:quit` để thoát) — hoặc không cần cài đặt gì: đóng gói playground bằng
+`bin/vis-web-build --apply` rồi mở `web/dist/` trong trình duyệt (đã triển khai tại
+<https://viscript.vifast.org/>).
 
 Chạy ví dụ có sẵn trong repo (cần đã clone mã nguồn):
 
