@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-565` · **HOÀN TẤT SÓNG 167 `ST-481a..b` · dead-code worker · API-STD 317/26 module · `905` QUEUE · SÓNG 168 ALLOW-CLEANUP ĐANG CHẠY**)
+# Trạng thái hiện hành ViScript (`VD-566` · **HOÀN TẤT SÓNG 168 `ST-482a..b` · allow-cleanup · API-STD 317/26 module · `907` QUEUE · CAO ĐIỂM 08:00–11:00 ICT CHẠY NẶNG 0-LLM**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,30 +28,30 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-565` | **ỔN ĐỊNH** | Sóng 167 ghép `--ff-only` từ `plan/std-dead-code-2`; `ST-481a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/std-dead-code-2`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-566` | **ỔN ĐỊNH** | Sóng 168 ghép `--ff-only` từ `plan/std-allow-cleanup`; `ST-482a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/std-allow-cleanup`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-09` (ghim `42f748a5...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Sóng 167 đã hoàn tất (`VD-565` — dead-code worker part 2)
+## 2. Sóng 168 đã hoàn tất (`VD-566` — allow-cleanup)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-565`) · [`reports/R101-viscript.md`](reports/R101-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-566`) · [`reports/R102-viscript.md`](reports/R102-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-481a`** | **DONE** | Xoá `FastChunk`, `WorkerCtx::locals`/`get_local`/`set_local`, `WorkerPool::get_env`/`spawn_cancelled`/`spawn_shared_cancelled`; 0 warning. |
-| **`ST-481b`** | **DONE** | `VD-565` + 905 QUEUE. |
+| **`ST-482a`** | **DONE** | Gỡ `allow` thừa `interp.symbols` + 7 `set_*` + `byte_tu_vi_tri`; `push_many_balanced` → `#[cfg(test)]`; xoá `tong_byte`/`tep_chinh`/`LY_DO_PRERELEASE`; 0 warning. |
+| **`ST-482b`** | **DONE** | `VD-566` + 907 QUEUE. |
 
 - **API-STD**: giữ **317 hàm**, 26 module.
-- **Test**: psvn **__PSVN__**, smoke **48/48**; `vis-runtime` 359, `async_it` 108.
-- **Subagent**: dead-code audit liệt kê đúng nhóm 0 refs; giữ `spawn_inner`/`spawn_shared_with_cancel`.
+- **Test**: psvn **__PSVN__**, smoke **48/48**; loader 5, lsp 34, runtime 359, interp PASS.
+- **Subagent**: dead-code audit xác nhận nhóm `allow` lỗi thời + 3 item 0 refs.
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
 - **Bất biến phát hành `v0.1.0`/`v0.1.1`**: KHÔNG rewrite/xoá tag/Release; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, **0 tệp `src/` > 1.000 dòng**, `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`, chỉ đọc; phiên chính implement/merge.
-- **Sóng 168 (`plan/std-allow-cleanup`, đang chạy)**: gỡ `#[allow(dead_code)]` thừa từng cái có kiểm chứng; gom `same_top_val`/`worker_tick` về runtime.
-- **Sóng 169 dự kiến**: `FsGuard::list_entries` openat; `MapIndex`/`SetIndex` trùng; `bind_pat_env` ↔ `bind_pat_bool`; `AsyncNet` embedder docs. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.
+- **Cao điểm 08:00–11:00 ICT (đang chạy)**: chỉ job nặng **0-LLM** — `vis-diff` 5×100k, fuzz parser, WASI conformance; log `/home/ps/vislogs/` + `sha256sum`; không gọi LLM.
+- **Sóng 169 (thấp điểm kế tiếp)**: `FsGuard::list_entries` openat; gom `same_top_val`/`worker_tick`; `MapIndex`/`SetIndex`; `bind_pat_env` ↔ `bind_pat_bool`; `AsyncNet` embedder docs. Chi tiết: `/tmp/opencode/audit-fleet/BACKLOG.md`.
