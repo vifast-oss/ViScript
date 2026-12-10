@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mini-game mê cung — điều khiển nhân vật bằng code — ViScript trên web</title>
+<meta name="description" content="Mini game mê cung ViScript: điều khiển nhân vật bằng danh sách bước viết bằng code, chạy thật bằng WASM.">
+<link rel="canonical" href="https://viscript.vifast.org/guide/mini-game.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ViScript">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://viscript.vifast.org/guide/mini-game.html">
+<meta property="og:title" content="Mini game mê cung ViScript">
+<meta property="og:description" content="Mini game mê cung ViScript: điều khiển nhân vật bằng danh sách bước viết bằng code, chạy thật bằng WASM.">
+<meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ViScript — ngôn ngữ lập trình tiếng Việt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mini game mê cung ViScript">
+<meta name="twitter:description" content="Mini game mê cung ViScript: điều khiển nhân vật bằng danh sách bước viết bằng code, chạy thật bằng WASM.">
+<meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="192x192" href="../brand/viscript-icon-192.png">
@@ -14,6 +30,7 @@
 <link rel="stylesheet" href="./guide.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Bỏ qua điều hướng, tới nội dung</a>
 <nav class="mainnav" aria-label="Điều hướng chính">
 <a class="brand" href="../index.html" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></a>
 <a href="../playground.html">Chạy code</a>
@@ -22,7 +39,7 @@
 <a href="./loi-thuong-gap.html">Lỗi thường gặp</a>
 <a href="./mini-game.html" aria-current="page">Trò chơi</a>
 </nav>
-<main class="mg-page">
+<main id="main" class="mg-page" tabindex="-1">
   <h1>Mini-game mê cung — điều khiển nhân vật bằng code</h1>
   <p class="mg-lede">Nhân vật trong mê cung đi theo danh sách bước <code>cac_buoc</code> trong mã ViScript.
   Bấm các nút mũi tên (hoặc phím mũi tên/WASD khi khung trò chơi đang được chọn) để chèn bước vào mã,

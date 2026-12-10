@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bắt đầu nhanh trên web — ViScript trên web</title>
+<meta name="description" content="Bắt đầu với ViScript trong một phút: cài bằng visup, chạy chương trình đầu tiên và thử sửa lỗi.">
+<link rel="canonical" href="https://viscript.vifast.org/guide/bat-dau-nhanh.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ViScript">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://viscript.vifast.org/guide/bat-dau-nhanh.html">
+<meta property="og:title" content="Bắt đầu nhanh với ViScript">
+<meta property="og:description" content="Bắt đầu với ViScript trong một phút: cài bằng visup, chạy chương trình đầu tiên và thử sửa lỗi.">
+<meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ViScript — ngôn ngữ lập trình tiếng Việt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bắt đầu nhanh với ViScript">
+<meta name="twitter:description" content="Bắt đầu với ViScript trong một phút: cài bằng visup, chạy chương trình đầu tiên và thử sửa lỗi.">
+<meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="192x192" href="../brand/viscript-icon-192.png">
@@ -14,6 +30,7 @@
 <link rel="stylesheet" href="./guide.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Bỏ qua điều hướng, tới nội dung</a>
 <nav class="mainnav" aria-label="Điều hướng chính">
 <a class="brand" href="../index.html" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span></a>
 <a href="../playground.html">Chạy code</a>
@@ -22,7 +39,7 @@
 <a href="./loi-thuong-gap.html">Lỗi thường gặp</a>
 <a href="./mini-game.html">Trò chơi</a>
 </nav>
-<main class="guide">
+<main id="main" class="guide" tabindex="-1">
 <h1>Bắt đầu nhanh trên web</h1>
 <p>Trang này là bản web của tài liệu &quot;Bắt đầu nhanh với ViScript&quot;: khác biệt duy nhất là <strong>không cần cài đặt máy</strong>. Bạn viết mã ngay trong ô soạn thảo của trang Chơi/Chạy code và bấm <strong>Chạy</strong>, chương trình chạy trong trình duyệt của chính bạn, không gửi lên máy chủ.</p>
 <h2>1. Chương trình đầu tiên (30 giây)</h2>
@@ -38,7 +55,7 @@ print("Xin chào, {ten}!")
 <ul><li><code>print(...)</code> in ra một dòng; muốn in nhiều giá trị thì truyền nhiều đối số cách nhau</li></ul>
 <p>bằng dấu cách, ví dụ <code>print(&quot;n=&quot;, 42)</code>.</p>
 <p>Thử ngay: đổi chữ <code>ViScript</code> trong dòng <code>let ten = ...</code> thành tên của bạn rồi chạy lại.</p>
-<blockquote><p>Trang này không có REPL (ô gõ từng dòng ở máy thật): bản web chỉ có ô soạn thảo cả chương trình và nút <strong>Chạy</strong>. <em>(Mới so với tài liệu gốc; xem ghi chú nguồn ở cuối trang.)</em></p></blockquote>
+<blockquote><p>Trang này chỉ có các ví dụ ngắn. Muốn gõ từng dòng và giữ trạng thái giữa các lượt, mở <a href="../playground.html#repl">REPL ở cuối Sân chơi</a> — bản web của <code>vis repl</code> trên máy thật. Muốn sửa cả chương trình rồi chạy, dùng ô soạn thảo ở <a href="../playground.html">Sân chơi</a>.</p></blockquote>
 <h2>2. Thêm một hàm nhỏ</h2>
 <p>Biểu thức cuối cùng trong thân hàm là giá trị trả về, không cần <code>return</code>:</p>
 <div class="pg-embed" data-title="Hàm đầu tiên của bạn"><template class="pg-source">fn binh_phuong(x: int) -> int:

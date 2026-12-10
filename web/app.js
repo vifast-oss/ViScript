@@ -29,9 +29,12 @@ const els = {
 let worker = null;
 let ready = false;
 let busy = false;
+let starting = false;
 let runSeq = 0;
 let timer = null;
 let currentId = null;
+let initPromise = null;
+let initResolve = null;
 
 function setStatus(text, state) {
   els.status.textContent = text;
@@ -48,22 +51,42 @@ function clearTimer() {
   if (timer !== null) { clearTimeout(timer); timer = null; }
 }
 
+function settleInit(ok) {
+  if (!initResolve) return;
+  const resolve = initResolve;
+  initResolve = null;
+  initPromise = null;
+  resolve(ok);
+}
+
 function spawnWorker() {
+  settleInit(false); // lượt init cũ (nếu còn) không bao giờ treo promise
   ready = false;
-  setRunEnabled(false);
+  // Không disable nút Chạy ở đây: prewarm xảy ra ngay trước click, disable lúc
+  // pointerdown sẽ nuốt mất click đầu tiên. runNow tự disable khi thật sự chạy.
   setStatus("đang khởi tạo worker…");
+  initPromise = new Promise((resolve) => { initResolve = resolve; });
   worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   worker.onmessage = onWorkerMessage;
   worker.onerror = (ev) => {
     setStatus("worker lỗi: " + (ev.message || "không rõ"), "error");
+    settleInit(false);
     if (busy) finishTo(null);
     respawn();
   };
   worker.postMessage({ type: "init", wasmUrl: WASM_URL, outCapBytes: OUT_CAP_BYTES });
+  return initPromise;
+}
+
+function ensureWorker() {
+  if (worker && ready) return Promise.resolve(true);
+  if (initPromise) return initPromise;
+  return spawnWorker();
 }
 
 function respawn() {
   clearTimer();
+  settleInit(false);
   if (worker) { worker.terminate(); worker = null; }
   busy = false;
   currentId = null;
@@ -83,13 +106,15 @@ function onWorkerMessage(ev) {
   const msg = ev.data || {};
   if (msg.type === "ready") {
     ready = true;
+    settleInit(true);
     setStatus("sẵn sàng (compile wasm " + msg.compileMs + " ms)", "ready");
     setRunEnabled(!busy);
     return;
   }
   if (msg.type === "init-error") {
+    settleInit(false);
     setStatus("không khởi tạo được worker: " + msg.message, "error");
-    setRunEnabled(false);
+    setRunEnabled(true); // cho phép bấm Chạy thử lại (ensureWorker sẽ tạo worker mới)
     return;
   }
   if (msg.id !== currentId) return; // lượt cũ đã bị thay thế sau timeout — bỏ qua
@@ -121,14 +146,30 @@ function onWorkerMessage(ev) {
   }
 }
 
-function runNow() {
-  if (!worker || !ready || busy) return;
-  const source = els.source.value;
-  if (new TextEncoder().encode(source).length > SOURCE_MAX_BYTES) {
-    setStatus("source vượt " + SOURCE_MAX_BYTES + " byte, không gửi lên worker", "error");
-    return;
-  }
-  busy = true;
+async function runNow() {
+  if (busy || starting) return;
+  starting = true;
+  try {
+    if (!worker || !ready) {
+      let ok = false;
+      try {
+        ok = await ensureWorker();
+      } catch (e) {
+        setStatus("không tạo được worker: " + (e.message || e), "error");
+        return;
+      }
+      if (!ok || !ready) {
+        setStatus("không khởi tạo được worker", "error");
+        return;
+      }
+    }
+    if (busy) return;
+    const source = els.source.value;
+    if (new TextEncoder().encode(source).length > SOURCE_MAX_BYTES) {
+      setStatus("source vượt " + SOURCE_MAX_BYTES + " byte, không gửi lên worker", "error");
+      return;
+    }
+    busy = true;
   const id = ++runSeq;
   currentId = id;
   setRunEnabled(false);
@@ -150,6 +191,9 @@ function runNow() {
     setStatus("timeout, đang tạo worker mới…", "error");
     respawn();
   }, TIMEOUT_MS);
+  } finally {
+    starting = false;
+  }
 }
 els.run.addEventListener("click", runNow);
 document.getElementById("runOverlay")?.addEventListener("click", runNow);
@@ -272,4 +316,23 @@ async function loadLessons() {
 }
 
 loadLessons();
-spawnWorker();
+setStatus("sẵn sàng", "ready");
+
+// Mobile-first: không tải WASM (~1,5 MB) ngay khi mở trang. Worker chỉ được tạo
+// khi người dùng chạm/focus vào ô soạn hoặc nút Chạy (prewarm), rồi lượt Chạy
+// thật sẽ chờ đúng promise init đó thay vì tạo worker thứ hai.
+let prewarmStarted = false;
+function prewarm() {
+  if (prewarmStarted || (worker && ready)) return;
+  prewarmStarted = true;
+  ensureWorker().then((ok) => {
+    if (busy) return;
+    if (!ok) setStatus("worker khởi tạo lỗi", "error");
+  }).catch(() => {});
+}
+for (const t of [els.source, els.run, document.getElementById("runOverlay")]) {
+  if (!t) continue;
+  t.addEventListener("pointerenter", prewarm, { once: true });
+  t.addEventListener("focusin", prewarm, { once: true });
+  t.addEventListener("pointerdown", prewarm, { once: true });
+}

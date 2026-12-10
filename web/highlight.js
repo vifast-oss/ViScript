@@ -372,22 +372,31 @@ export async function copyToClipboard(text) {
   }
 }
 
+const COPY_ICON_SVG =
+  '<svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+  '<svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
 function ganNutCopy(pre) {
   if (pre.querySelector(".btn-copy-code")) return;
   const codeEl = pre.querySelector("code");
-  // Đặt nút ngay dưới khối, căn phải: không bao giờ che chữ trong mã.
+  // Icon nằm trong góc phải trên của khối lệnh; chừa padding để không che chữ.
+  pre.classList.add("has-copy");
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "btn-copy-code copy-below";
-  btn.textContent = "Sao chép";
+  btn.className = "btn-copy-code";
   btn.title = "Sao chép khối mã";
   btn.setAttribute("aria-label", "Sao chép khối mã");
+  btn.innerHTML = COPY_ICON_SVG;
   btn.addEventListener("click", async () => {
     const ok = await copyToClipboard(codeEl ? codeEl.textContent : pre.textContent);
-    btn.textContent = ok ? "Đã chép" : "Lỗi chép";
-    setTimeout(() => { btn.textContent = "Sao chép"; }, 1200);
+    btn.classList.toggle("copied", ok);
+    btn.title = ok ? "Đã chép khối mã" : "Lỗi chép khối mã";
+    setTimeout(() => {
+      btn.classList.remove("copied");
+      btn.title = "Sao chép khối mã";
+    }, 1200);
   });
-  pre.after(btn);
+  pre.appendChild(btn);
 }
 
 /** Bọc khối mã tĩnh nhiều dòng với cột số hàng ở bên trái (đồng bộ dòng dọc). */

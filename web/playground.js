@@ -129,9 +129,9 @@ async function mountEmbed(box) {
   const title = box.dataset.title || "";
 
   const head = el("div", "pg-title");
-  head.append(document.createTextNode(title || "Chạy thử ngay trên trang này "));
+  head.append(document.createTextNode((title || "Chạy thử ngay trên trang này") + " "));
   const small = el("small");
-  small.textContent = "chạy ngay trên trang · không cần cài đặt";
+  small.textContent = "WASM · không cần cài đặt";
   head.appendChild(small);
 
   const stack = el("div", "editor-stack");
@@ -186,7 +186,7 @@ async function mountEmbed(box) {
     const found = lessons.find((x) => x.id === lessonId);
     if (found) {
       initial = found.code;
-      if (!title) head.firstChild.textContent = found.title + ": chạy thử ngay tại chỗ ";
+      if (!title) head.firstChild.textContent = found.title + " ";
     }
   }
   ta.value = initial;

@@ -89,7 +89,7 @@ function chuaXong(src) {
 }
 
 // ---------- Worker (khuôn web/mini-game.js) ----------
-let worker = null, workerReady = false, jobSeq = 0, currentJob = null;
+let worker = null, workerReady = false, workerPromise = null, jobSeq = 0, currentJob = null;
 
 function onWorkerMessage(ev) {
   const msg = ev.data || {};
@@ -129,9 +129,18 @@ function spawnWorker() {
   });
 }
 
+// Một worker dùng chung cho mọi lượt REPL; chỉ tải WASM khi người dùng thật sự
+// gửi khối đầu tiên (hoặc rê/focus vào ô nhập), không tải ~1,5 MB lúc mở trang.
+function ensureWorker() {
+  if (worker && workerReady) return Promise.resolve(true);
+  if (workerPromise) return workerPromise;
+  workerPromise = spawnWorker().finally(() => { workerPromise = null; });
+  return workerPromise;
+}
+
 async function runSource(source) {
   if (!worker || !workerReady) {
-    const ok = await spawnWorker();
+    const ok = await ensureWorker();
     if (!ok || !workerReady) return { error: "không khởi tạo được worker" };
   }
   const id = ++jobSeq;
@@ -294,7 +303,24 @@ els.reset.addEventListener("click", () => {
 // ---------- Khởi tạo ----------
 syncReplGutter();
 appendLog("(phiên mới: gõ khối mã rồi bấm Gửi, Ctrl+Enter cũng gửi được)", "repl-note");
-spawnWorker().then((ok) => {
-  if (ok) setStatus("sẵn sàng", "ready");
-  else setStatus("worker khởi tạo lỗi", "error");
-});
+setStatus("sẵn sàng", "ready");
+
+// Không tải WASM ngay khi mở trang: worker chỉ được tạo khi người dùng thật sự
+// chạm/focus vào ô REPL hoặc bấm Gửi. Trên desktop, rê chuột vào ô nhập là đủ
+// để prewarm; trên mobile, pointerdown xảy ra ngay trước click nên vẫn kịp.
+let prewarmStarted = false;
+function prewarmRepl() {
+  if (prewarmStarted) return;
+  prewarmStarted = true;
+  if (!busy) setStatus("đang tải worker…", "");
+  ensureWorker().then((ok) => {
+    if (busy) return; // lượt Gửi đang tự quản lý trạng thái
+    setStatus(ok ? "sẵn sàng" : "worker khởi tạo lỗi", ok ? "ready" : "error");
+  });
+}
+for (const t of [els.input, els.send]) {
+  if (!t) continue;
+  t.addEventListener("pointerenter", prewarmRepl, { once: true });
+  t.addEventListener("focusin", prewarmRepl, { once: true });
+  t.addEventListener("pointerdown", prewarmRepl, { once: true });
+}

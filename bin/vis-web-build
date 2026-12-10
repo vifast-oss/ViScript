@@ -100,7 +100,7 @@ esac
 rm -rf "$DIST"
 mkdir -p "$DIST/assets"
 
-cp web/index.html web/playground.html web/style.css web/app.js web/worker.js web/playground.js web/mini-game.js web/repl.js web/highlight.js "$DIST/"
+cp web/index.html web/playground.html web/style.css web/app.js web/worker.js web/playground.js web/mini-game.js web/repl.js web/highlight.js web/robots.txt web/sitemap.xml "$DIST/"
 cp -r web/vendor web/brand "$DIST/"
 if [ -d web/guide ]; then cp -r web/guide "$DIST/guide"; fi
 cp "$WASM_SRC" "$DIST/assets/vis-wasm-run-$SHA8.wasm"
