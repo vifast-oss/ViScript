@@ -4,7 +4,7 @@
 #   check      : fmt + clippy + rustdoc (-D warnings) + luật R1..R10 + self-test case âm + tài liệu + build
 #   gate --fast: check + L0 test
 #   nightly    : gate --fast + fuzz parser (--fuzz-minutes, mặc định 2) + vòng tròn fmt (idempotent)
-set -u
+set -uo pipefail
 # **SỬA KÈM LÝ DO (ST-147, VD-150)**: trên Windows (psvn) python3 ghi stdout/stderr bằng bảng mã
 # console (cp1252) + backslashreplace, nên mọi chuỗi tiếng Việt của doc_examples.py / check_report.py
 # ra `ph\u1ea3i \u0111�ng …` thay vì UTF-8 ⇒ `grep` của test/fixtures/run_fixtures.sh trượt và 7 ca
@@ -101,7 +101,17 @@ rule_forbidden_list() {
     local f
     local -a scan=()
     if [ -d "$root/docs" ]; then
-        while IFS= read -r -d '' f; do scan+=("$f"); done < <(find "$root/docs" -type f -name '*.md' -print0 2>/dev/null)
+        # **VD-587 (A3-10)**: `find` hỏng phải đỏ (tệp-tạm + kiểm mã) — process-sub trần
+        # nuốt mã làm `scan` rỗng rồi rơi xuống cận return 0, bỏ qua toàn R6 lặng lẽ.
+        local _tmpf
+        _tmpf="$(mktemp "${TMPDIR:-/tmp}/vis-dev-r6.XXXXXX")" || { echo "R6: không tạo được tệp tạm khi quét docs" >&2; return 1; }
+        if ! find "$root/docs" -type f -name '*.md' -print0 2>/dev/null >"$_tmpf"; then
+            echo "R6: quét docs hỏng (find lỗi) — không coi như không có tài liệu" >&2
+            rm -f "$_tmpf"
+            return 1
+        fi
+        while IFS= read -r -d '' f; do scan+=("$f"); done <"$_tmpf"
+        rm -f "$_tmpf"
     fi
     if [ -f "$root/CHEAT-SHEET-ViScript.md" ]; then
         scan+=("$root/CHEAT-SHEET-ViScript.md")
@@ -238,6 +248,15 @@ rule_journal_logs() {
         return 1
     fi
     local found=0 f rel
+    # **VD-587 (A3-10)**: `find` hỏng ⇒ vòng 0 lượt ⇒ return 0 giả — tệp-tạm + kiểm-mã,
+    # hỏng thì báo lỗi + found=1 (không return 0).
+    local _tmpf7
+    _tmpf7="$(mktemp "${TMPDIR:-/tmp}/vis-dev-r7.XXXXXX")" || { echo "R7: không tạo được tệp tạm khi quét log" >&2; return 1; }
+    if ! find "$dir" -maxdepth 1 -type f \( -name '*.log' -o -name '*.log.*' -o -name '*.txt' \) -size +50k 2>/dev/null >"$_tmpf7"; then
+        echo "R7: quét log hỏng (find lỗi)" >&2
+        rm -f "$_tmpf7"
+        return 1
+    fi
     while IFS= read -r f; do
         rel="${f#"$root"/}"
         case "$rel" in *.license) continue ;; esac
@@ -245,7 +264,8 @@ rule_journal_logs() {
             echo "R7 $rel: tệp .log/.log.*/.txt > 50 KB chưa có trong danh sách legacy (VD-282)" >&2
             found=1
         fi
-    done < <(find "$dir" -maxdepth 1 -type f \( -name '*.log' -o -name '*.log.*' -o -name '*.txt' \) -size +50k 2>/dev/null)
+    done <"$_tmpf7"
+    rm -f "$_tmpf7"
     return "$found"
 }
 
@@ -263,7 +283,8 @@ rule_test_binaries() {
     local dir="$root/crates/vis-cli/tests"
     if [ -d "$dir" ]; then
         local n
-        n=$(find "$dir" -maxdepth 1 -type f -name '*.rs' 2>/dev/null | wc -l | tr -d ' ')
+        # **VD-587 (A3-10)**: kiểm-mã tường minh sau phép gán — không `-e` + kẹp 0 ⇒ chặn-trắng giả.
+        n=$(find "$dir" -maxdepth 1 -type f -name '*.rs' 2>/dev/null | wc -l | tr -d ' ') || { echo "R8: đếm binary hỏng (vis-cli/tests)" >&2; return 1; }
         if [ "${n:-0}" -gt 15 ]; then
             echo "R8 crates/vis-cli/tests: $n binary > 15 (ST-310e: gom theo miền hoặc chuyển về crate chủ)" >&2
             return 1
@@ -271,7 +292,7 @@ rule_test_binaries() {
     fi
     if [ -d "$root/crates" ]; then
         local tot
-        tot=$(find "$root/crates" -mindepth 3 -maxdepth 3 -path '*/tests/*.rs' -type f 2>/dev/null | wc -l | tr -d ' ')
+        tot=$(find "$root/crates" -mindepth 3 -maxdepth 3 -path '*/tests/*.rs' -type f 2>/dev/null | wc -l | tr -d ' ') || { echo "R8: đếm binary hỏng (crates)" >&2; return 1; }
         if [ "${tot:-0}" -gt 40 ]; then
             echo "R8 crates/*/tests: tổng $tot binary > 40 (ST-311c: gom test binary theo miền)" >&2
             return 1
@@ -293,6 +314,14 @@ rule_openat2() {
         return 1
     fi
     local found=0 f rel
+    # **VD-587 (A3-10)**: tệp-tạm + kiểm-mã như R6 — `find` hỏng không được thành xanh giả.
+    local _tmpf9
+    _tmpf9="$(mktemp "${TMPDIR:-/tmp}/vis-dev-r9.XXXXXX")" || { echo "R9: không tạo được tệp tạm" >&2; return 1; }
+    if ! find "$root/crates" -type d -name target -prune -o -type f -name '*.rs' -print0 2>/dev/null | tr '\0' '\n' >"$_tmpf9"; then
+        echo "R9: quét crates hỏng (find lỗi)" >&2
+        rm -f "$_tmpf9"
+        return 1
+    fi
     while IFS= read -r f; do
         rel="${f#"$root"/}"
         case "$rel" in crates/vis-host-native/*) continue ;; esac
@@ -303,7 +332,8 @@ rule_openat2() {
             echo "R9 $rel: bản sao openat2 ngoài crates/vis-host-native (ST-310e)" >&2
             found=1
         fi
-    done < <(find "$root/crates" -type d -name target -prune -o -type f -name '*.rs' -print0 2>/dev/null | tr '\0' '\n')
+    done <"$_tmpf9"
+    rm -f "$_tmpf9"
     return "$found"
 }
 
@@ -380,9 +410,19 @@ run_rules() {
     local found=0
     local f
     local -a files=()
+    # **VD-587 (A3-10)**: gom danh sách hỏng ⇒ R1/R2/R3 cùng xanh giả — tệp-tạm + kiểm-mã,
+    # hỏng thì dừng run_rules ngay (không chạy tiếp với mảng thiếu).
+    local _tmpf5
+    _tmpf5="$(mktemp "${TMPDIR:-/tmp}/vis-dev-gather.XXXXXX")" || { echo "run_rules: không tạo được tệp tạm khi thu thập danh sách tệp" >&2; return 1; }
+    if ! find "$root" -type d -name target -prune -o -type f -not -path '*/target/*' -print0 2>/dev/null >"$_tmpf5"; then
+        echo "run_rules: thu thập danh sách tệp hỏng (find lỗi) — không chạy R1/R2/R3 trên danh sách thiếu" >&2
+        rm -f "$_tmpf5"
+        return 1
+    fi
     while IFS= read -r -d '' f; do
         files+=("$f")
-    done < <(find "$root" -type d -name target -prune -o -type f -not -path '*/target/*' -print0 2>/dev/null)
+    done <"$_tmpf5"
+    rm -f "$_tmpf5"
     # R1: tệp nguồn ≤ 1.500 dòng
     local -a r1=()
     for f in "${files[@]}"; do
@@ -395,7 +435,16 @@ run_rules() {
         local -a lo=("${r1[@]:i:400}")
         local -a dem=()
         local line n k nd nl gom
-        while IFS= read -r line; do dem+=("$line"); done < <(wc -l "${lo[@]}" 2>/dev/null)
+        # **VD-587 (A3-10)**: ghi tệp-tạm kèm kiểm-mã ống `wc`; `wc` chết hẳn (0 đầu ra)
+        # rơi vào đường lui đếm-từng-tệp hiện có như cũ, không thành xanh giả.
+        local _tmpfw
+        _tmpfw="$(mktemp "${TMPDIR:-/tmp}/vis-dev-wc.XXXXXX")" || { echo "R1: không tạo được tệp tạm khi đếm dòng gom" >&2; found=1; break; }
+        if wc -l "${lo[@]}" 2>/dev/null >"$_tmpfw"; then
+            while IFS= read -r line; do dem+=("$line"); done <"$_tmpfw"
+        else
+            echo "R1: wc gom hỏng — lùi về đếm từng tệp" >&2
+        fi
+        rm -f "$_tmpfw"
         # `wc -l` in N dòng tệp + **một** dòng "total" khi N ≥ 2 (POSIX). Số dòng lệch ⇒
         # `wc` bỏ dòng (tệp không đọc được) hoặc tên tệp có xuống dòng ⇒ lùi về đếm từng tệp.
         nd=${#dem[@]}
@@ -409,7 +458,7 @@ run_rules() {
         if [ "$gom" -eq 0 ]; then
             # Giữ nguyên hành vi cũ (một `wc` cho mỗi tệp) cho ca hiếm này.
             for f in "${lo[@]}"; do
-                n=$(wc -l <"$f" | tr -d ' ')
+                n=$(wc -l <"$f" | tr -d ' ') || { echo "R1: không đếm được $f" >&2; found=1; n=0; }
                 if [ "$n" -gt 1500 ]; then
                     echo "R1 $(relpath "$f"): $n dòng > 1500" >&2
                     found=1
@@ -438,10 +487,22 @@ run_rules() {
     if [ "${#r2[@]}" -gt 0 ]; then
         # Bỏ chú thích trước khi tìm từ khoá: nhắc chữ "unsafe" trong docs không phải vi phạm.
         local ln
-        while IFS=$'\t' read -r ln f; do
-            echo "R2 $(relpath "$f"):$ln: có 'unsafe' — vòng 1 chưa crate nào được phép" >&2
-            found=1
-        done < <(awk 'FNR == 1 { if (hit != "") { print hit "\t" prev; hit = "" } prev = FILENAME } hit == "" { s = $0; sub(/\/\/.*/, "", s); if (s ~ /(^|[^A-Za-z0-9_])unsafe([^A-Za-z0-9_]|$)/) hit = FNR } END { if (hit != "") print hit "\t" prev }' "${r2[@]}")
+        # **VD-587 (A3-10)**: ghi tệp-tạm + kiểm-mã TRƯỚC vòng đọc; awk hỏng ⇒ found=1
+        # kèm thông điệp (không dừng giữa chừng để các luật khác vẫn báo).
+        local _tmpf7r2
+        _tmpf7r2="$(mktemp "${TMPDIR:-/tmp}/vis-dev-r2.XXXXXX")" || { echo "R2: không tạo được tệp tạm" >&2; found=1; }
+        if [ "$found" -eq 0 ] || [ -n "$_tmpf7r2" ]; then
+            if awk 'FNR == 1 { if (hit != "") { print hit "\t" prev; hit = "" } prev = FILENAME } hit == "" { s = $0; sub(/\/\/.*/, "", s); if (s ~ /(^|[^A-Za-z0-9_])unsafe([^A-Za-z0-9_]|$)/) hit = FNR } END { if (hit != "") print hit "\t" prev }' "${r2[@]}" >"$_tmpf7r2" 2>/dev/null; then
+                while IFS=$'\t' read -r ln f; do
+                    echo "R2 $(relpath "$f"):$ln: có 'unsafe' — vòng 1 chưa crate nào được phép" >&2
+                    found=1
+                done <"$_tmpf7r2"
+            else
+                echo "R2: awk hỏng — không quét được unsafe" >&2
+                found=1
+            fi
+            rm -f "$_tmpf7r2"
+        fi
     fi
     # R3: SPDX theo loại tệp (QD §9.3)
     local -a r3=()
@@ -453,7 +514,19 @@ run_rules() {
     local -a thieu=()
     if [ "${#r3[@]}" -gt 0 ]; then
         # Một `awk` đọc 5 dòng đầu của **mọi** tệp cần SPDX (thay `head`+`grep` mỗi tệp).
-        while IFS= read -r f; do thieu+=("$f"); done < <(printf '%s\n' "${r3[@]}" | awk '{ f = $0; ok = 0; for (j = 0; j < 5; j++) { if ((getline line < f) <= 0) break; if (line ~ /SPDX-License-Identifier/) { ok = 1; break } } close(f); if (!ok) print f }')
+        # **VD-587 (A3-10)**: ghi tệp-tạm kèm kiểm-mã ống trước vòng đọc; thân đối chiếu
+        # con trỏ bên dưới không đụng (giữ thứ tự báo R3).
+        local _tmpf8
+        _tmpf8="$(mktemp "${TMPDIR:-/tmp}/vis-dev-r3.XXXXXX")" || { echo "R3: không tạo được tệp tạm" >&2; found=1; }
+        if [ -n "${_tmpf8:-}" ]; then
+            if { printf '%s\n' "${r3[@]}" | awk '{ f = $0; ok = 0; for (j = 0; j < 5; j++) { if ((getline line < f) <= 0) break; if (line ~ /SPDX-License-Identifier/) { ok = 1; break } } close(f); if (!ok) print f }'; } >"$_tmpf8" 2>/dev/null; then
+                while IFS= read -r f; do thieu+=("$f"); done <"$_tmpf8"
+            else
+                echo "R3: awk hỏng — không quét được SPDX" >&2
+                found=1
+            fi
+            rm -f "$_tmpf8"
+        fi
     fi
     # Duyệt `files` theo đúng thứ tự `find` cũ để câu báo lỗi ra **cùng thứ tự** (SPDX xen sidecar).
     local j=0
@@ -728,6 +801,13 @@ do_vong_tron_fmt() {
     local tmp f rel name
     tmp="$(mktemp -d "${TMPDIR:-/tmp}/visfmt.XXXXXX")" || return 1
     trap 'rm -rf "${tmp:-}"' EXIT INT TERM
+    # **VD-587 (A3-10)**: liệt kê trong thư mục tạm sẵn có, kiểm-mã `find` — hỏng thì
+    # bad+tăng, tuyệt đối không in OK (0 tệp) giả.
+    local _lst="$tmp/find-list.txt"
+    if ! find "$VIS_ROOT/test/sem" -type f -name '*.vis' -print0 2>/dev/null >"$_lst"; then
+        echo "--- vòng tròn fmt: quét test/sem hỏng (find lỗi)" >&2
+        bad=$((bad + 1))
+    fi
     while IFS= read -r -d '' f; do
         n=$((n + 1))
         # Ca **cố ý hỏng cú pháp** (có `.err`) thì `vis fmt` phải lỗi — bỏ qua, không tính là hỏng.
@@ -743,7 +823,7 @@ do_vong_tron_fmt() {
             continue
         fi
         copied=$((copied + 1))
-    done < <(find "$VIS_ROOT/test/sem" -type f -name '*.vis' -print0 2>/dev/null)
+    done <"$_lst"
     if [ "$copied" -gt 0 ]; then
         if ! "$vis" fmt --write "$tmp" >/dev/null 2>&1; then
             echo "--- vòng tròn fmt: FAIL (fmt --write trên bản sao)" >&2

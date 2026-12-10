@@ -9,7 +9,7 @@
 # Mặc định dùng repo sạch trên psvn; có thể đổi bằng `VIS_GATE_WINDOWS_REPO` (đường dẫn Windows/
 # Git Bash) và `VIS_GATE_WINDOWS_REMOTE` (mặc định `psvn`). `VIS_GATE_WINDOWS_TMPDIR` mặc định
 # `/c/Users/ps/tmp` (ngoài `/tmp` tmpfs). Không tag/push/merge; không GitHub Actions.
-set -u
+set -uo pipefail
 MODE=""
 DRY=0
 while [ $# -gt 0 ]; do

@@ -79,7 +79,7 @@
 #           (`--allow-dirty` để bỏ kiểm; chỉ dùng để chẩn đoán).
 #
 # KHÔNG đồng bộ cây nguồn (khác `bin/vis-linux`): muốn đồng bộ thì chạy `bin/vis-linux sync` trước.
-set -u
+set -uo pipefail
 
 VIS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO_ROOT="$VIS_ROOT"

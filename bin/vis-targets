@@ -22,7 +22,7 @@
 # ST-300 — thêm **báo cáo** `wasm32-wasip1 (runtime)` (không phải ô cargo check): coverage
 # `test/sem` eligible + suite runtime + known gaps, để không tuyên bố "full" khi còn 2 stack
 # overflow interp. Row này **không** tham gia PASS/FAIL của hai ma trận check.
-set -u
+set -uo pipefail
 # **ST-314a (hậu-kiểm low-peak)**: `--wasm` đo lại runtime WASI; mặc định chỉ in **mốc lần đo cuối**
 # (trước đây in hằng số 390/390, 28/28 như thể vừa đo — bằng chứng sai thời điểm).
 WASM_DO=0
@@ -99,8 +99,11 @@ check_workspace_coverage() {
   fi
   local expected missing extra
   expected=$(printf '%s\n' "${CRATES[@]}" | LC_ALL=C sort -u)
-  missing=$(comm -23 <(printf '%s\n' "$actual") <(printf '%s\n' "$expected"))
-  extra=$(comm -13 <(printf '%s\n' "$actual") <(printf '%s\n' "$expected"))
+  # **VD-587 (A3-9)**: `comm` hỏng ⇒ hai biến rỗng ⇒ phủ-100% giả — kiểm-mã tường minh,
+  # dừng exit 2 đúng mã của hàm phủ này. Không cần tệp-tạm: `comm` là lệnh chính trong
+  # `$()` (process-sub chỉ chứa `printf` không thể hỏng theo cách có nghĩa).
+  missing=$(comm -23 <(printf '%s\n' "$actual") <(printf '%s\n' "$expected")) || { echo "vis-targets: comm hỏng (thiếu crate)" >&2; exit 2; }
+  extra=$(comm -13 <(printf '%s\n' "$actual") <(printf '%s\n' "$expected")) || { echo "vis-targets: comm hỏng (thừa crate)" >&2; exit 2; }
   if [ -n "$missing" ] || [ -n "$extra" ]; then
     [ -n "$missing" ] && printf 'vis-targets: thiếu crate workspace: %s\n' "$(echo $missing)" >&2
     [ -n "$extra" ] && printf 'vis-targets: crate không có trong workspace: %s\n' "$(echo $extra)" >&2

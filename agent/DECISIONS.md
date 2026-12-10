@@ -8438,3 +8438,37 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   này; hợp đồng nhãn/exit giữ nguyên trừ đúng ba đường hỏng đổi exit cố ý ở mục 3/7/8;
   0 mã Rust sản phẩm, 0 `install.ps1`; `vis-remote` không sửa (chỉ baseline self-test
   trước/sau). Quy trình fleet: luật cặp đôi Muse Ember 1.1 ghi vào `AGENTS.md` §7 cùng đợt.
+
+### VD-587 — Bin-hardening đợt 2 (`plan/bin-hardening`): `pipefail` + kiểm-mã process-substitution *(A0, 2026-12-10)*
+
+- **Bối cảnh**: `pipefail` chỉ cứu pipeline/`$()`, không cứu mã của tiến trình con trong
+  `< <(…)` — các vòng quét của `bin/vis-dev` (R6/R7/R9, gom danh sách cho R1/R2/R3, vòng
+  tròn fmt) vẫn nuốt lỗi `find`/`awk` rồi xanh giả; `comm` hỏng ở `vis-targets` in
+  phủ-100% giả. Đợt 1 (VD-586) đã vá các điểm lặng từng script nên đợt này lật cờ được.
+- **Sửa**:
+  1. Lật `set -uo pipefail` cho từng script sau khi điểm A1 của chính nó đã đứng:
+     `vis-dag-check`, `vis-host-suite`, `vis-gate-windows`, `vis-jobs`, `bin/vis`,
+     `vis-linux` (chỉ thân ngoài `:36`, thân probe `:170` giữ trần), `vis-release`,
+     `vis-remote` (chỉ thân ngoài `:82` — thân sinh đã tự mang pipefail + ghi `.exit`
+     bằng PIPESTATUS, giữ nguyên từng ký tự).
+  2. `vis-targets`: hai phép gán `comm` thêm `|| { echo …; exit 2; }` (đúng mã của hàm phủ);
+     không cần tệp-tạm vì `comm` là lệnh chính trong `$()`.
+  3. `bin/vis-dev` (điểm cuối, vì là cổng tự kiểm): 9 điểm đổi sang khuôn tệp-tạm +
+     kiểm-mã tường minh — R6 quét docs, R7 quét log, R8 hai phép đếm `find|wc|tr` thêm
+     kiểm-mã sau phép gán, R9 quét crates, gom danh sách của `run_rules` (hỏng ⇒ dừng
+     ngay, tuyệt đối không chạy R1/R2/R3 trên danh sách thiếu), `wc` gom của R1 (hỏng ⇒
+     lùi về đếm từng tệp như cũ) + kiểm-mã đường lui, awk R2/R3 (hỏng ⇒ báo không quét
+     được + found=1, giữ nguyên thứ tự báo R3), vòng tròn fmt (`find` vào tệp trong thư
+     mục tạm sẵn có, hỏng ⇒ bad). Cuối commit mới lật `set -uo pipefail` ở dòng 7 —
+     nhờ đó pipeline `vis explain` chết sau khi in mã cũng thành FAIL đúng như điểm 10
+     của checklist. Tuyệt đối không thêm `-e` ở tệp này (`do_check` được gọi trong ngữ
+     cảnh điều kiện).
+- **Test**: ca âm mới trong `run_fixtures.sh` — stub `find` thoát 1 ⇒ rules đỏ có thông
+  điệp hỏng (không xanh giả), stub `awk` thoát 1 ⇒ R2/R3 báo không quét được, stub
+  `comm` thoát 1 ⇒ `vis-targets` exit 2 không in phủ-100%; baseline vô hại giữ xanh
+  (`vis-dag-check` OK 24 crate, `vis-remote --self-test` 5 ok, `vis-soak --dry-run`,
+  `vis-gate-windows --quick --dry-run`, `vis-jobs --check`); kiểm tay pipeline
+  explain-trang-thai-chết bằng `pipefail` (rc=1).
+- **Bất biến**: không bật `-e` ở bất kỳ script nào của đợt này; không `pipefail` cho
+  `_vis-toolchain.sh` (bị source) và thân probe `vis-linux:170`; hợp đồng nhãn/exit giữ
+  nguyên (trừ đường hỏng của các điểm trên nay báo đỏ đúng nghĩa); 0 mã Rust sản phẩm.

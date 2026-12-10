@@ -23,7 +23,7 @@
 # Tương đương thủ công (chỉ `vis`, không bao giờ `test-child`):
 #   cargo build --release -p vis-cli --bin vis
 #   cargo install --path crates/vis-cli --bin vis
-set -u
+set -uo pipefail
 
 case "$0" in
     */*) _vis_dir="${0%/*}" ;;

@@ -241,5 +241,21 @@ printf '# SPDX-License-Identifier: MIT OR Apache-2.0\nVS0101\terror: chuỗi ch�
 printf '# spec\n\n### 7.2 Sổ mã\n\nSổ đóng băng **1 mã** đồng bộ.\n\n| Mã | Mức | Nghĩa ngắn |\n|---|---|---|\n| `VS0101` | error | chuỗi chưa đóng |\n\n### 7.3 Mã thoát\n' \
     > "$tmp/20/docs/SPEC.md"
 expect_ok_dev "R10: API-CODES khớp SPEC §7.2" "$tmp/20"
+# 21) **VD-587 (A3-10)**: `find` hỏng ở khâu thu thập/quét docs ⇒ đỏ có thông điệp,
+# không xanh giả toàn bộ luật (process-sub trần trước đây nuốt mã).
+mkdir -p "$tmp/21/docs" "$tmp/21/test/gate" "$tmp/21/stubbin"
+printf '# tài liệu\n' > "$tmp/21/docs/a.md"
+: > "$tmp/21/test/gate/cu-cam.txt"; : > "$tmp/21/test/gate/cu-cam.txt.license"
+printf '#!/bin/sh\nexit 1\n' > "$tmp/21/stubbin/find"; chmod +x "$tmp/21/stubbin/find"
+expect_fail_dev "find hỏng bị bắt (không xanh giả)" "hỏng" env PATH="$tmp/21/stubbin:$PATH" bash "$DEV" rules --root "$tmp/21"
+# 22) **VD-587 (A3-10)**: `awk` hỏng ⇒ R2/R3 báo không quét được, không xanh giả.
+mkdir -p "$tmp/22/stubbin"
+printf '// SPDX-License-Identifier: MIT OR Apache-2.0\nunsafe fn x() {}\n' > "$tmp/22/u.rs"
+printf '#!/bin/sh\nexit 1\n' > "$tmp/22/stubbin/awk"; chmod +x "$tmp/22/stubbin/awk"
+expect_fail_dev "awk hỏng bị bắt (không xanh giả R2/R3)" "awk hỏng" env PATH="$tmp/22/stubbin:$PATH" bash "$DEV" rules --root "$tmp/22"
+# 23) **VD-587 (A3-9)**: `comm` hỏng ⇒ vis-targets exit 2, không in phủ-100% giả.
+mkdir -p "$tmp/23/stubbin"
+printf '#!/bin/sh\nexit 1\n' > "$tmp/23/stubbin/comm"; chmod +x "$tmp/23/stubbin/comm"
+expect_fail_dev "comm hỏng bị bắt" "comm hỏng" env PATH="$tmp/23/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-targets"
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"

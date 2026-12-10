@@ -11,7 +11,7 @@
 #
 # Chỉ đọc `ps`; không kill, không đổi trạng thái tiến trình. Dùng trước khi
 # `bin/vis-gc-targets --apply` hoặc trước khi dọn worktree.
-set -u
+set -uo pipefail
 JSON=0
 CHECK=0
 PROTECT=" "

@@ -33,7 +33,7 @@
 #
 # Mã thoát: 0 xanh · 1 lệnh trên host trả lỗi · 2 dùng sai (`--check-sync`: 2 = thiếu mục) ·
 #           3 BLOCKED-ENV (không có nền Linux)
-set -u
+set -uo pipefail
 
 # **ST-151 (nợ #135)**: danh sách đồng bộ là MỘT nguồn ở đây. `sync_tree()` chỉ đọc hai biến này,
 # `--check-sync` in trạng thái từng mục tại `$REPO_ROOT` — đừng thêm đường dẫn rải rác trong code.
