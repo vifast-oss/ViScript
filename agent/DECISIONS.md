@@ -8093,3 +8093,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `vis-core` 98 PASS; `vis-runtime` 360; `interp_it/st315b_map_cow` 6 PASS; unit
   `s172_tests` (ngưỡng 7/8, 0 khoá băm, `sau.len()`).
 - **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
+
+### VD-571 — Sóng 173 (`plan/std-bind-pat`): một nguồn khớp pattern `khop_pat` *(A0, 2026-12-10)*
+
+- **Bối cảnh**: audit P2 — `frame/helper::bind_pat_env` (~115 dòng) và `Interp::bind_pat_bool`
+  (`pat.rs`) là hai bản gần trùng của cùng máy khớp pattern; chỉ khác nguồn `Env` và tên helper
+  (`bind_all_env` ↔ `bind_all`). Sửa luật khớp ở một bên dễ lệch bên kia (đường frame/async vs
+  interp thường).
+- **Sửa**:
+  1. `crate::pat::khop_pat(pat, v, &Env)` + `khop_all(pats, vals, &Env)` — **một** hiện thực.
+  2. `Interp::bind_pat_bool` → `khop_pat(..,&self.env)`; `frame::helper::bind_pat_env` → delegate.
+  3. Xoá `bind_all_env` (frame) và `Interp::bind_all` — chết sau khi gom.
+- **Ngữ nghĩa giữ nguyên**: `Or` snapshot/hoàn nguyên nhánh sai; `Ctor` so **đúng tên** biến thể
+  enum; `Tuple`/`List`+rest; `Record`; `Range` inclusive; `Value::Bool` pattern.
+- **Test**: `pat::s173_tests` (Or rollback, list rest, record, range, ctor bool) 2 PASS;
+  `vis-interp` 540 PASS; `vis-cli --test lang_it` 55 PASS.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, VBC1=2, `API-CODES = 57`, R8 37/40.
