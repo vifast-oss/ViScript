@@ -3,23 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tra cứu &amp; Thư viện chuẩn — ViScript trên web</title>
-<meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 317 hàm trên 26 module.">
-<meta name="robots" content="noindex,follow">
+<title>Tra cứu nhanh &amp; Thư viện chuẩn — ViScript 0.4.0</title>
+<meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 318 hàm trên 26 module.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/tra-cuu.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ViScript">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="https://viscript.vifast.org/guide/tra-cuu.html">
 <meta property="og:title" content="Tra cứu ViScript">
-<meta property="og:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 317 hàm trên 26 module.">
+<meta property="og:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 318 hàm trên 26 module.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript — ngôn ngữ lập trình tiếng Việt">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tra cứu ViScript">
-<meta name="twitter:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 317 hàm trên 26 module.">
+<meta name="twitter:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 318 hàm trên 26 module.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
@@ -29,6 +28,7 @@
 <meta name="theme-color" content="#C0392B">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="./guide.css">
+<script src="../nav.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Bỏ qua điều hướng, tới nội dung</a>
@@ -39,43 +39,516 @@
 <a href="./bat-dau-nhanh.html">Bắt đầu nhanh</a>
 <a href="./loi-thuong-gap.html">Lỗi thường gặp</a>
 <a href="./mini-game.html">Trò chơi</a>
+<a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
-<h1>Tra cứu &amp; Thư viện chuẩn</h1>
-<p><strong>Trang này đang được hoàn thiện.</strong> Hai phần sẽ được điền như sau:
-mục <strong>tra cứu cú pháp rút gọn</strong> sẽ soạn từ <code>CHEAT-SHEET-ViScript.md</code>
-(phần người học cần khi đang viết trên web), còn <strong>thư viện chuẩn</strong> sẽ sinh tự động
-từ <code>docs/stdlib.md</code> do generator Pha 5 tạo ra.</p>
-<p>Điểm nối với Pha 5: khi <code>docs/stdlib.md</code> tồn tại, mỗi mục module dưới đây được
-thay bằng nội dung generator sinh (chữ ký + ví dụ), giữ nguyên neo <code>#std-&lt;module&gt;</code>;
-danh sách module ở khung này suy từ <code>agent/API-STD.txt</code> tại HEAD <code>91d6d590</code>
-(26 module, 318 hàm) để bước dựng trang sau kiểm tra được độ phủ.</p>
-<section id="std-args"><h2>std.args — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-base64"><h2>std.base64 — 6 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-bytes"><h2>std.bytes — 10 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-crypto"><h2>std.crypto — 9 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-csv"><h2>std.csv — 4 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour, xem <a href="./tour.html">Học theo tour</a>.</p></section>
-<section id="std-env"><h2>std.env — 10 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-fs"><h2>std.fs — 24 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-http"><h2>std.http — 13 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-ini"><h2>std.ini — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-io"><h2>std.io — 5 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-json"><h2>std.json — 13 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour, xem <a href="./tour.html">Học theo tour</a>.</p></section>
-<section id="std-list"><h2>std.list — 32 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour, xem <a href="./tour.html">Học theo tour</a>.</p></section>
-<section id="std-log"><h2>std.log — 5 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-map"><h2>std.map — 10 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour, xem <a href="./tour.html">Học theo tour</a>.</p></section>
-<section id="std-math"><h2>std.math — 29 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour, xem <a href="./tour.html">Học theo tour</a>.</p></section>
-<section id="std-net"><h2>std.net — 10 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-path"><h2>std.path — 17 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-proc"><h2>std.proc — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-rand"><h2>std.rand — 8 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-regex"><h2>std.regex — 9 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour, xem <a href="./tour.html">Học theo tour</a>.</p></section>
-<section id="std-semver"><h2>std.semver — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour, xem <a href="./tour.html">Học theo tour</a>.</p></section>
-<section id="std-sqlite"><h2>std.sqlite — 28 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-str"><h2>std.str — 52 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour, xem <a href="./tour.html">Học theo tour</a>.</p></section>
-<section id="std-time"><h2>std.time — 8 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
-<section id="std-toml"><h2>std.toml — 2 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào. Một số hàm thuộc module này đã xuất hiện trong các bài tour, xem <a href="./tour.html">Học theo tour</a>.</p></section>
-<section id="std-url"><h2>std.url — 6 hàm</h2><p><em>Sẽ sinh ở Pha 5.</em> Chữ ký từng hàm và ví dụ sẽ được generator sinh vào <code>docs/stdlib.md</code> rồi dựng thành mục này; trang khung không khẳng định chữ ký hàm nào.</p></section>
+<h1>Tra cứu nhanh &amp; Thư viện chuẩn</h1>
+<p class="lede">Dành cho lúc đang viết code: cú pháp ngắn gọn, mã lỗi, và toàn bộ <strong>318 hàm trên 26 module</strong> của ViScript 0.4.0. Gõ vào ô lọc để tìm nhanh.</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">Tìm hàm hoặc module</label><input id="apiFilter" type="search" placeholder="Ví dụ: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">318 hàm / 26 module</span></div>
+<section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">Cú pháp trong 2 phút</h2>
+<h3>In và biến</h3>
+<pre class="code"><code>let tên = &quot;Việt&quot;
+print(&quot;Xin chào, {tên}!&quot;)
+# → Xin chào, Việt!</code></pre>
+<h3>Hàm</h3>
+<pre class="code"><code>fn chao(ten: str) -&gt; str:
+    &quot;Chào {ten}, hẹn gặp lại!&quot;
+
+fn binh_phuong(x: int) -&gt; int:
+    x * x
+
+print(chao(&quot;Minh&quot;))
+print(binh_phuong(7))</code></pre>
+<h3>Enum và match</h3>
+<pre class="code"><code>enum Shape:
+    Circle(r: float)
+    Rect(dai: float, rong: float)
+    Empty
+
+fn dien_tich(s: Shape) -&gt; float:
+    match s:
+        Circle(r): 3.14 * r * r
+        Rect(dai, rong): dai * rong
+        Empty: 0.0
+
+print(dien_tich(Circle(2.0)))
+print(dien_tich(Shape.Empty))</code></pre>
+<h3>Result và ?</h3>
+<pre class="code"><code>fn chia_an_toan(a: int, b: int) -&gt; Result[int, str]:
+    if b == 0:
+        Err(&quot;không chia được cho 0&quot;)
+    else:
+        Ok(a / b)
+
+fn tinh_trung_binh(tong: int, so: int) -&gt; Result[int, str]:
+    let tb = chia_an_toan(tong, so)?
+    Ok(tb)
+
+match tinh_trung_binh(10, 2):
+    Ok(v): print(&quot;Ok = {v}&quot;)
+    Err(e): print(&quot;Err = {e}&quot;)</code></pre>
+<h3>Type, trait, impl</h3>
+<pre class="code"><code>trait Hien:
+    fn hien(self) -&gt; str
+
+type HocSinh:
+    ten: str
+    diem: int
+
+impl Hien for HocSinh:
+    fn hien(self) -&gt; str:
+        &quot;{self.ten} được {self.diem} điểm&quot;
+
+let hs: HocSinh = {ten: &quot;An&quot;, diem: 9}
+print(hs.hien())</code></pre>
+<h3>Đơn vị đo trong kiểu</h3>
+<pre class="code"><code>let a = 1kb
+let b = 1kib
+print(a + b)      # 2.02kb
+print(2h + 30m)   # 2h30m</code></pre>
+<h3>Nhập bàn phím</h3>
+<pre class="code"><code>use std.io
+
+fn main():
+    io.eprint(&quot;Tên bạn là gì? &quot;)
+    let ten = match io.read_line():
+        Ok(s): s
+        Err(e): &quot;bạn&quot;
+    print(&quot;Xin chào, {ten}!&quot;)
+# Trên web: gõ dữ liệu vào ô &quot;Dữ liệu đầu vào&quot; rồi Chạy.</code></pre>
+<h3>Kiểm tra và mã lỗi</h3>
+<pre class="code"><code>vis check x.vis      # in mã lỗi VSxxxx
+vis explain VS0412   # giải thích mã lỗi
+vis run x.vis        # chạy bằng VM</code></pre>
+</section>
+<section id="thu-vien" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">Thư viện chuẩn — 26 module, 318 hàm</h2>
+<p>Chữ ký dưới đây sinh từ <code>agent/API-STD.txt</code> tại bản 0.4.0. Bấm vào từng module để mở; gõ ô lọc để chỉ hiện hàm khớp. Toàn bộ đặc tả và ví dụ nằm trong <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md">SPEC</a> và <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md">cheat sheet</a>.</p>
+<div class="api-groups">
+<details class="api-group" data-module="std.args" id="std-args">
+<summary><span>std.args</span><small>2 hàm</small></summary>
+<ul class="api-list">
+<li data-search="args.help (str, list[str]) -&gt; str"><code>args.help</code><span class="api-sig">(str, list[str]) -&gt; str</span></li>
+<li data-search="args.parse (list[str], list[str]) -&gt; result[json, error]"><code>args.parse</code><span class="api-sig">(list[str], list[str]) -&gt; Result[Json, Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.base64" id="std-base64">
+<summary><span>std.base64</span><small>6 hàm</small></summary>
+<ul class="api-list">
+<li data-search="base64.decode (str) -&gt; result[list[int], error]"><code>base64.decode</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
+<li data-search="base64.decode_str (str) -&gt; result[str, error]"><code>base64.decode_str</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="base64.decode_url (str) -&gt; result[list[int], error]"><code>base64.decode_url</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
+<li data-search="base64.encode (list[int]) -&gt; result[str, error]"><code>base64.encode</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
+<li data-search="base64.encode_str (str) -&gt; str"><code>base64.encode_str</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="base64.encode_url (list[int]) -&gt; result[str, error]"><code>base64.encode_url</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.bytes" id="std-bytes">
+<summary><span>std.bytes</span><small>10 hàm</small></summary>
+<ul class="api-list">
+<li data-search="bytes.concat (bytes, bytes) -&gt; bytes"><code>bytes.concat</code><span class="api-sig">(bytes, bytes) -&gt; bytes</span></li>
+<li data-search="bytes.ends_with (bytes, bytes) -&gt; bool"><code>bytes.ends_with</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
+<li data-search="bytes.from_str (str) -&gt; bytes"><code>bytes.from_str</code><span class="api-sig">(str) -&gt; bytes</span></li>
+<li data-search="bytes.hex (bytes) -&gt; str"><code>bytes.hex</code><span class="api-sig">(bytes) -&gt; str</span></li>
+<li data-search="bytes.index_of (bytes, bytes) -&gt; int?"><code>bytes.index_of</code><span class="api-sig">(bytes, bytes) -&gt; int?</span></li>
+<li data-search="bytes.len (bytes) -&gt; int"><code>bytes.len</code><span class="api-sig">(bytes) -&gt; int</span></li>
+<li data-search="bytes.list (bytes) -&gt; list[int]"><code>bytes.list</code><span class="api-sig">(bytes) -&gt; list[int]</span></li>
+<li data-search="bytes.slice (bytes, int, int) -&gt; bytes"><code>bytes.slice</code><span class="api-sig">(bytes, int, int) -&gt; bytes</span></li>
+<li data-search="bytes.starts_with (bytes, bytes) -&gt; bool"><code>bytes.starts_with</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
+<li data-search="bytes.to_str (bytes) -&gt; result[str, error]"><code>bytes.to_str</code><span class="api-sig">(bytes) -&gt; Result[str, Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.crypto" id="std-crypto">
+<summary><span>std.crypto</span><small>9 hàm</small></summary>
+<ul class="api-list">
+<li data-search="crypto.ct_eq (str, str) -&gt; bool"><code>crypto.ct_eq</code><span class="api-sig">(str, str) -&gt; bool</span></li>
+<li data-search="crypto.hex_decode (str) -&gt; result[list[int], error]"><code>crypto.hex_decode</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
+<li data-search="crypto.hex_encode (list[int]) -&gt; result[str, error]"><code>crypto.hex_encode</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
+<li data-search="crypto.hmac_sha256 (str, str) -&gt; str"><code>crypto.hmac_sha256</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="crypto.hmac_sha512 (str, str) -&gt; str"><code>crypto.hmac_sha512</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="crypto.sha256 (str) -&gt; str"><code>crypto.sha256</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="crypto.sha256_bytes (list[int]) -&gt; result[str, error]"><code>crypto.sha256_bytes</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
+<li data-search="crypto.sha512 (str) -&gt; str"><code>crypto.sha512</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="crypto.sha512_bytes (list[int]) -&gt; result[str, error]"><code>crypto.sha512_bytes</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.csv" id="std-csv">
+<summary><span>std.csv</span><small>4 hàm</small></summary>
+<ul class="api-list">
+<li data-search="csv.encode (list[list[str]]) -&gt; str"><code>csv.encode</code><span class="api-sig">(list[list[str]]) -&gt; str</span></li>
+<li data-search="csv.encode_with (list[list[str]], str) -&gt; result[str, error]"><code>csv.encode_with</code><span class="api-sig">(list[list[str]], str) -&gt; Result[str, Error]</span></li>
+<li data-search="csv.parse (str) -&gt; result[list[list[str]], error]"><code>csv.parse</code><span class="api-sig">(str) -&gt; Result[list[list[str]], Error]</span></li>
+<li data-search="csv.parse_with (str, str) -&gt; result[list[list[str]], error]"><code>csv.parse_with</code><span class="api-sig">(str, str) -&gt; Result[list[list[str]], Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.env" id="std-env">
+<summary><span>std.env</span><small>10 hàm</small></summary>
+<ul class="api-list">
+<li data-search="env.arch () -&gt; str"><code>env.arch</code><span class="api-sig">() -&gt; str</span></li>
+<li data-search="env.get (str) -&gt; str?"><code>env.get</code><span class="api-sig">(str) -&gt; str?</span></li>
+<li data-search="env.get_or (str, str) -&gt; str"><code>env.get_or</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="env.has (str) -&gt; bool"><code>env.has</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="env.home_dir () -&gt; str?"><code>env.home_dir</code><span class="api-sig">() -&gt; str?</span></li>
+<li data-search="env.os () -&gt; str"><code>env.os</code><span class="api-sig">() -&gt; str</span></li>
+<li data-search="env.parse (str) -&gt; result[map[str, str], error]"><code>env.parse</code><span class="api-sig">(str) -&gt; Result[map[str, str], Error]</span></li>
+<li data-search="env.require (str) -&gt; result[str, error]"><code>env.require</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="env.temp_dir () -&gt; result[str, error]"><code>env.temp_dir</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
+<li data-search="env.vars () -&gt; map[str, str]"><code>env.vars</code><span class="api-sig">() -&gt; map[str, str]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.fs" id="std-fs">
+<summary><span>std.fs</span><small>24 hàm</small></summary>
+<ul class="api-list">
+<li data-search="fs.append (str, str) -&gt; result[(), error]"><code>fs.append</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.canonicalize (str) -&gt; result[str, error]"><code>fs.canonicalize</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="fs.copy (str, str) -&gt; result[(), error]"><code>fs.copy</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.current_dir () -&gt; result[str, error]"><code>fs.current_dir</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
+<li data-search="fs.exists (str) -&gt; bool"><code>fs.exists</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="fs.glob (str, str) -&gt; result[list[str], error]"><code>fs.glob</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="fs.is_dir (str) -&gt; result[bool, error]"><code>fs.is_dir</code><span class="api-sig">(str) -&gt; Result[bool, Error]</span></li>
+<li data-search="fs.is_file (str) -&gt; result[bool, error]"><code>fs.is_file</code><span class="api-sig">(str) -&gt; Result[bool, Error]</span></li>
+<li data-search="fs.is_symlink (str) -&gt; result[bool, error]"><code>fs.is_symlink</code><span class="api-sig">(str) -&gt; Result[bool, Error]</span></li>
+<li data-search="fs.list (str) -&gt; result[list[str], error]"><code>fs.list</code><span class="api-sig">(str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="fs.mkdir (str) -&gt; result[(), error]"><code>fs.mkdir</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.mkdir_all (str) -&gt; result[(), error]"><code>fs.mkdir_all</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.read (str) -&gt; result[str, error]"><code>fs.read</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="fs.read_bytes (str) -&gt; result[list[int], error]"><code>fs.read_bytes</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
+<li data-search="fs.read_json (str) -&gt; result[json, error]"><code>fs.read_json</code><span class="api-sig">(str) -&gt; Result[Json, Error]</span></li>
+<li data-search="fs.read_lines (str) -&gt; result[list[str], error]"><code>fs.read_lines</code><span class="api-sig">(str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="fs.read_link (str) -&gt; result[str, error]"><code>fs.read_link</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="fs.remove (str) -&gt; result[(), error]"><code>fs.remove</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.rename (str, str) -&gt; result[(), error]"><code>fs.rename</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.size (str) -&gt; result[int, error]"><code>fs.size</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+<li data-search="fs.walk (str) -&gt; result[list[str], error]"><code>fs.walk</code><span class="api-sig">(str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="fs.write (str, str) -&gt; result[(), error]"><code>fs.write</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.write_bytes (str, list[int]) -&gt; result[(), error]"><code>fs.write_bytes</code><span class="api-sig">(str, list[int]) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.write_json (str, t) -&gt; result[(), error]"><code>fs.write_json</code><span class="api-sig">(str, T) -&gt; Result[(), Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.http" id="std-http">
+<summary><span>std.http</span><small>13 hàm</small></summary>
+<ul class="api-list">
+<li data-search="http.delete (str) -&gt; result[httpresp, error]"><code>http.delete</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
+<li data-search="http.get (str) -&gt; result[str, error]"><code>http.get</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="http.get_resp (str) -&gt; result[httpresp, error]"><code>http.get_resp</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
+<li data-search="http.get_resp_timeout (str, int) -&gt; result[httpresp, error]"><code>http.get_resp_timeout</code><span class="api-sig">(str, int) -&gt; Result[HttpResp, Error]</span></li>
+<li data-search="http.get_timeout (str, int) -&gt; result[str, error]"><code>http.get_timeout</code><span class="api-sig">(str, int) -&gt; Result[str, Error]</span></li>
+<li data-search="http.head (str) -&gt; result[map[str, {error}], error]"><code>http.head</code><span class="api-sig">(str) -&gt; Result[map[str, {error}], Error]</span></li>
+<li data-search="http.head_timeout (str, int) -&gt; result[map[str, {error}], error]"><code>http.head_timeout</code><span class="api-sig">(str, int) -&gt; Result[map[str, {error}], Error]</span></li>
+<li data-search="http.patch (str, str) -&gt; result[httpresp, error]"><code>http.patch</code><span class="api-sig">(str, str) -&gt; Result[HttpResp, Error]</span></li>
+<li data-search="http.post (str, str) -&gt; result[httpresp, error]"><code>http.post</code><span class="api-sig">(str, str) -&gt; Result[HttpResp, Error]</span></li>
+<li data-search="http.post_json (str, str) -&gt; result[httpresp, error]"><code>http.post_json</code><span class="api-sig">(str, str) -&gt; Result[HttpResp, Error]</span></li>
+<li data-search="http.put (str, str) -&gt; result[httpresp, error]"><code>http.put</code><span class="api-sig">(str, str) -&gt; Result[HttpResp, Error]</span></li>
+<li data-search="http.request (str, str, str, map[str, str]) -&gt; result[httpresp, error]"><code>http.request</code><span class="api-sig">(str, str, str, map[str, str]) -&gt; Result[HttpResp, Error]</span></li>
+<li data-search="http.request_timeout (str, str, str, map[str, str], int) -&gt; result[httpresp, error]"><code>http.request_timeout</code><span class="api-sig">(str, str, str, map[str, str], int) -&gt; Result[HttpResp, Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.ini" id="std-ini">
+<summary><span>std.ini</span><small>2 hàm</small></summary>
+<ul class="api-list">
+<li data-search="ini.encode (map[str, str]) -&gt; result[str, error]"><code>ini.encode</code><span class="api-sig">(map[str, str]) -&gt; Result[str, Error]</span></li>
+<li data-search="ini.parse (str) -&gt; result[map[str, str], error]"><code>ini.parse</code><span class="api-sig">(str) -&gt; Result[map[str, str], Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.io" id="std-io">
+<summary><span>std.io</span><small>5 hàm</small></summary>
+<ul class="api-list">
+<li data-search="io.eprint (str) -&gt; result[(), error]"><code>io.eprint</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="io.eprintln (str) -&gt; result[(), error]"><code>io.eprintln</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="io.is_tty () -&gt; bool"><code>io.is_tty</code><span class="api-sig">() -&gt; bool</span></li>
+<li data-search="io.read_line () -&gt; result[str, error]"><code>io.read_line</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
+<li data-search="io.read_stdin () -&gt; result[str, error]"><code>io.read_stdin</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.json" id="std-json">
+<summary><span>std.json</span><small>13 hàm</small></summary>
+<ul class="api-list">
+<li data-search="json.as_bool (json) -&gt; bool?"><code>json.as_bool</code><span class="api-sig">(Json) -&gt; bool?</span></li>
+<li data-search="json.as_float (json) -&gt; float?"><code>json.as_float</code><span class="api-sig">(Json) -&gt; float?</span></li>
+<li data-search="json.as_int (json) -&gt; int?"><code>json.as_int</code><span class="api-sig">(Json) -&gt; int?</span></li>
+<li data-search="json.as_list (json) -&gt; list[json]?"><code>json.as_list</code><span class="api-sig">(Json) -&gt; list[Json]?</span></li>
+<li data-search="json.as_map (json) -&gt; map[str, json]?"><code>json.as_map</code><span class="api-sig">(Json) -&gt; map[str, Json]?</span></li>
+<li data-search="json.as_str (json) -&gt; str?"><code>json.as_str</code><span class="api-sig">(Json) -&gt; str?</span></li>
+<li data-search="json.decode (str) -&gt; result[json, error]"><code>json.decode</code><span class="api-sig">(str) -&gt; Result[Json, Error]</span></li>
+<li data-search="json.encode (t) -&gt; result[str, error]"><code>json.encode</code><span class="api-sig">(T) -&gt; Result[str, Error]</span></li>
+<li data-search="json.encode_pretty (t) -&gt; result[str, error]"><code>json.encode_pretty</code><span class="api-sig">(T) -&gt; Result[str, Error]</span></li>
+<li data-search="json.get_path (json, str) -&gt; json?"><code>json.get_path</code><span class="api-sig">(Json, str) -&gt; Json?</span></li>
+<li data-search="json.is_null (json) -&gt; bool"><code>json.is_null</code><span class="api-sig">(Json) -&gt; bool</span></li>
+<li data-search="json.merge_patch (json, json) -&gt; json"><code>json.merge_patch</code><span class="api-sig">(Json, Json) -&gt; Json</span></li>
+<li data-search="json.pointer (json, str) -&gt; json?"><code>json.pointer</code><span class="api-sig">(Json, str) -&gt; Json?</span></li>
+</ul></details>
+<details class="api-group" data-module="std.list" id="std-list">
+<summary><span>std.list</span><small>32 hàm</small></summary>
+<ul class="api-list">
+<li data-search="list.binary_search (list[t], t) -&gt; int?"><code>list.binary_search</code><span class="api-sig">(list[T], T) -&gt; int?</span></li>
+<li data-search="list.chunk (list[t], int) -&gt; list[list[t]]"><code>list.chunk</code><span class="api-sig">(list[T], int) -&gt; list[list[T]]</span></li>
+<li data-search="list.chunks_exact (list[t], int) -&gt; list[list[t]]"><code>list.chunks_exact</code><span class="api-sig">(list[T], int) -&gt; list[list[T]]</span></li>
+<li data-search="list.concat (list[t], list[t]) -&gt; list[t]"><code>list.concat</code><span class="api-sig">(list[T], list[T]) -&gt; list[T]</span></li>
+<li data-search="list.contains (list[t], t) -&gt; bool"><code>list.contains</code><span class="api-sig">(list[T], T) -&gt; bool</span></li>
+<li data-search="list.drop (list[t], int) -&gt; list[t]"><code>list.drop</code><span class="api-sig">(list[T], int) -&gt; list[T]</span></li>
+<li data-search="list.flatten (list[list[t]]) -&gt; list[t]"><code>list.flatten</code><span class="api-sig">(list[list[T]]) -&gt; list[T]</span></li>
+<li data-search="list.frequency (list[t]) -&gt; map[t, int]"><code>list.frequency</code><span class="api-sig">(list[T]) -&gt; map[T, int]</span></li>
+<li data-search="list.group_by (list[t], fn(t) -&gt; str) -&gt; map[str, list[t]]"><code>list.group_by</code><span class="api-sig">(list[T], fn(T) -&gt; str) -&gt; map[str, list[T]]</span></li>
+<li data-search="list.index_of (list[t], t) -&gt; int?"><code>list.index_of</code><span class="api-sig">(list[T], T) -&gt; int?</span></li>
+<li data-search="list.is_empty (list[t]) -&gt; bool"><code>list.is_empty</code><span class="api-sig">(list[T]) -&gt; bool</span></li>
+<li data-search="list.last_index_of (list[t], t) -&gt; int?"><code>list.last_index_of</code><span class="api-sig">(list[T], T) -&gt; int?</span></li>
+<li data-search="list.max (list[t]) -&gt; t"><code>list.max</code><span class="api-sig">(list[T]) -&gt; T</span></li>
+<li data-search="list.max_float (list[float]) -&gt; float?"><code>list.max_float</code><span class="api-sig">(list[float]) -&gt; float?</span></li>
+<li data-search="list.mean (list[float]) -&gt; float?"><code>list.mean</code><span class="api-sig">(list[float]) -&gt; float?</span></li>
+<li data-search="list.median (list[float]) -&gt; float?"><code>list.median</code><span class="api-sig">(list[float]) -&gt; float?</span></li>
+<li data-search="list.min (list[t]) -&gt; t"><code>list.min</code><span class="api-sig">(list[T]) -&gt; T</span></li>
+<li data-search="list.min_float (list[float]) -&gt; float?"><code>list.min_float</code><span class="api-sig">(list[float]) -&gt; float?</span></li>
+<li data-search="list.partition (list[t], fn(t) -&gt; bool) -&gt; list[list[t]]"><code>list.partition</code><span class="api-sig">(list[T], fn(T) -&gt; bool) -&gt; list[list[T]]</span></li>
+<li data-search="list.product (list[int]) -&gt; int"><code>list.product</code><span class="api-sig">(list[int]) -&gt; int</span></li>
+<li data-search="list.reduce (list[t], k, fn(u, t) -&gt; u) -&gt; k"><code>list.reduce</code><span class="api-sig">(list[T], K, fn(U, T) -&gt; U) -&gt; K</span></li>
+<li data-search="list.reverse (list[t]) -&gt; list[t]"><code>list.reverse</code><span class="api-sig">(list[T]) -&gt; list[T]</span></li>
+<li data-search="list.sort (list[t]) -&gt; list[t]"><code>list.sort</code><span class="api-sig">(list[T]) -&gt; list[T]</span></li>
+<li data-search="list.sort_by (list[t], fn(t) -&gt; int | str) -&gt; list[t]"><code>list.sort_by</code><span class="api-sig">(list[T], fn(T) -&gt; int | str) -&gt; list[T]</span></li>
+<li data-search="list.sort_by_desc (list[t], fn(t) -&gt; int | str) -&gt; list[t]"><code>list.sort_by_desc</code><span class="api-sig">(list[T], fn(T) -&gt; int | str) -&gt; list[T]</span></li>
+<li data-search="list.sort_desc (list[t]) -&gt; list[t]"><code>list.sort_desc</code><span class="api-sig">(list[T]) -&gt; list[T]</span></li>
+<li data-search="list.sum (list[int]) -&gt; int"><code>list.sum</code><span class="api-sig">(list[int]) -&gt; int</span></li>
+<li data-search="list.sum_float (list[float]) -&gt; float"><code>list.sum_float</code><span class="api-sig">(list[float]) -&gt; float</span></li>
+<li data-search="list.take (list[t], int) -&gt; list[t]"><code>list.take</code><span class="api-sig">(list[T], int) -&gt; list[T]</span></li>
+<li data-search="list.unique (list[t]) -&gt; list[t]"><code>list.unique</code><span class="api-sig">(list[T]) -&gt; list[T]</span></li>
+<li data-search="list.windows (list[t], int) -&gt; list[list[t]]"><code>list.windows</code><span class="api-sig">(list[T], int) -&gt; list[list[T]]</span></li>
+<li data-search="list.zip (list[t], list[t]) -&gt; list[list[t]]"><code>list.zip</code><span class="api-sig">(list[T], list[T]) -&gt; list[list[T]]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.log" id="std-log">
+<summary><span>std.log</span><small>5 hàm</small></summary>
+<ul class="api-list">
+<li data-search="log.debug (str) -&gt; result[(), error]"><code>log.debug</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="log.error (str) -&gt; result[(), error]"><code>log.error</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="log.info (str) -&gt; result[(), error]"><code>log.info</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="log.warn (str) -&gt; result[(), error]"><code>log.warn</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="log.with_fields (str, str, map[str, str]) -&gt; result[(), error]"><code>log.with_fields</code><span class="api-sig">(str, str, map[str, str]) -&gt; Result[(), Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.map" id="std-map">
+<summary><span>std.map</span><small>10 hàm</small></summary>
+<ul class="api-list">
+<li data-search="map.contains_key (map[k, v], k) -&gt; bool"><code>map.contains_key</code><span class="api-sig">(map[K, V], K) -&gt; bool</span></li>
+<li data-search="map.filter (map[t, k], fn(k, v) -&gt; bool) -&gt; map[t, k]"><code>map.filter</code><span class="api-sig">(map[T, K], fn(K, V) -&gt; bool) -&gt; map[T, K]</span></li>
+<li data-search="map.get_or (map[k, v], k, v) -&gt; v"><code>map.get_or</code><span class="api-sig">(map[K, V], K, V) -&gt; V</span></li>
+<li data-search="map.insert (map[k, v], k, v) -&gt; map[k, v]"><code>map.insert</code><span class="api-sig">(map[K, V], K, V) -&gt; map[K, V]</span></li>
+<li data-search="map.invert (map[t, k]) -&gt; map[k, t]"><code>map.invert</code><span class="api-sig">(map[T, K]) -&gt; map[K, T]</span></li>
+<li data-search="map.is_empty (map[k, v]) -&gt; bool"><code>map.is_empty</code><span class="api-sig">(map[K, V]) -&gt; bool</span></li>
+<li data-search="map.keys (map[k, v]) -&gt; list[k]"><code>map.keys</code><span class="api-sig">(map[K, V]) -&gt; list[K]</span></li>
+<li data-search="map.merge (map[k, v], map[k, v]) -&gt; map[k, v]"><code>map.merge</code><span class="api-sig">(map[K, V], map[K, V]) -&gt; map[K, V]</span></li>
+<li data-search="map.remove (map[k, v], k) -&gt; map[k, v]"><code>map.remove</code><span class="api-sig">(map[K, V], K) -&gt; map[K, V]</span></li>
+<li data-search="map.values (map[k, v]) -&gt; list[v]"><code>map.values</code><span class="api-sig">(map[K, V]) -&gt; list[V]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.math" id="std-math">
+<summary><span>std.math</span><small>29 hàm</small></summary>
+<ul class="api-list">
+<li data-search="math.abs (float) -&gt; float"><code>math.abs</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.abs_int (int) -&gt; int"><code>math.abs_int</code><span class="api-sig">(int) -&gt; int</span></li>
+<li data-search="math.acos (float) -&gt; float"><code>math.acos</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.asin (float) -&gt; float"><code>math.asin</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.atan2 (float, float) -&gt; float"><code>math.atan2</code><span class="api-sig">(float, float) -&gt; float</span></li>
+<li data-search="math.ceil (float) -&gt; float"><code>math.ceil</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.clamp (float, float, float) -&gt; float"><code>math.clamp</code><span class="api-sig">(float, float, float) -&gt; float</span></li>
+<li data-search="math.cos (float) -&gt; float"><code>math.cos</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.e () -&gt; float"><code>math.e</code><span class="api-sig">() -&gt; float</span></li>
+<li data-search="math.exp (float) -&gt; float"><code>math.exp</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.floor (float) -&gt; float"><code>math.floor</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.gcd (int, int) -&gt; int"><code>math.gcd</code><span class="api-sig">(int, int) -&gt; int</span></li>
+<li data-search="math.hypot (float, float) -&gt; float"><code>math.hypot</code><span class="api-sig">(float, float) -&gt; float</span></li>
+<li data-search="math.is_inf (float) -&gt; bool"><code>math.is_inf</code><span class="api-sig">(float) -&gt; bool</span></li>
+<li data-search="math.is_nan (float) -&gt; bool"><code>math.is_nan</code><span class="api-sig">(float) -&gt; bool</span></li>
+<li data-search="math.is_prime (int) -&gt; bool"><code>math.is_prime</code><span class="api-sig">(int) -&gt; bool</span></li>
+<li data-search="math.lcm (int, int) -&gt; int"><code>math.lcm</code><span class="api-sig">(int, int) -&gt; int</span></li>
+<li data-search="math.ln (float) -&gt; float"><code>math.ln</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.log10 (float) -&gt; float"><code>math.log10</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.log2 (float) -&gt; float"><code>math.log2</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.max (float, float) -&gt; float"><code>math.max</code><span class="api-sig">(float, float) -&gt; float</span></li>
+<li data-search="math.min (float, float) -&gt; float"><code>math.min</code><span class="api-sig">(float, float) -&gt; float</span></li>
+<li data-search="math.pi () -&gt; float"><code>math.pi</code><span class="api-sig">() -&gt; float</span></li>
+<li data-search="math.pow (float, float) -&gt; float"><code>math.pow</code><span class="api-sig">(float, float) -&gt; float</span></li>
+<li data-search="math.round (float) -&gt; float"><code>math.round</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.sin (float) -&gt; float"><code>math.sin</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.sqrt (float) -&gt; float"><code>math.sqrt</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.tan (float) -&gt; float"><code>math.tan</code><span class="api-sig">(float) -&gt; float</span></li>
+<li data-search="math.trunc (float) -&gt; float"><code>math.trunc</code><span class="api-sig">(float) -&gt; float</span></li>
+</ul></details>
+<details class="api-group" data-module="std.net" id="std-net">
+<summary><span>std.net</span><small>10 hàm</small></summary>
+<ul class="api-list">
+<li data-search="net.accept (str) -&gt; result[str, error]"><code>net.accept</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="net.accept_timeout (str, int) -&gt; result[str, error]"><code>net.accept_timeout</code><span class="api-sig">(str, int) -&gt; Result[str, Error]</span></li>
+<li data-search="net.close (str) -&gt; result[(), error]"><code>net.close</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="net.close_listen (str) -&gt; result[(), error]"><code>net.close_listen</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="net.connect (str) -&gt; result[str, error]"><code>net.connect</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="net.connect_timeout (str, int) -&gt; result[str, error]"><code>net.connect_timeout</code><span class="api-sig">(str, int) -&gt; Result[str, Error]</span></li>
+<li data-search="net.listen (str) -&gt; result[str, error]"><code>net.listen</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="net.local_addr (str) -&gt; result[str, error]"><code>net.local_addr</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="net.read (str, int, int) -&gt; result[str, error]"><code>net.read</code><span class="api-sig">(str, int, int) -&gt; Result[str, Error]</span></li>
+<li data-search="net.write (str, str) -&gt; result[(), error]"><code>net.write</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.path" id="std-path">
+<summary><span>std.path</span><small>17 hàm</small></summary>
+<ul class="api-list">
+<li data-search="path.ancestors (str) -&gt; list[str]"><code>path.ancestors</code><span class="api-sig">(str) -&gt; list[str]</span></li>
+<li data-search="path.basename (str) -&gt; str"><code>path.basename</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="path.components (str) -&gt; list[str]"><code>path.components</code><span class="api-sig">(str) -&gt; list[str]</span></li>
+<li data-search="path.dirname (str) -&gt; str"><code>path.dirname</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="path.ext (str) -&gt; str"><code>path.ext</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="path.is_abs (str) -&gt; bool"><code>path.is_abs</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="path.is_absolute (str) -&gt; bool"><code>path.is_absolute</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="path.is_relative (str) -&gt; bool"><code>path.is_relative</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="path.join (str, str) -&gt; str"><code>path.join</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="path.join_all (list[str]) -&gt; str"><code>path.join_all</code><span class="api-sig">(list[str]) -&gt; str</span></li>
+<li data-search="path.normalize (str) -&gt; str"><code>path.normalize</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="path.relative (str, str) -&gt; str"><code>path.relative</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="path.stem (str) -&gt; str"><code>path.stem</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="path.strip_prefix (str, str) -&gt; str?"><code>path.strip_prefix</code><span class="api-sig">(str, str) -&gt; str?</span></li>
+<li data-search="path.with_extension (str, str) -&gt; str"><code>path.with_extension</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="path.with_file_name (str, str) -&gt; str"><code>path.with_file_name</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="path.with_stem (str, str) -&gt; str"><code>path.with_stem</code><span class="api-sig">(str, str) -&gt; str</span></li>
+</ul></details>
+<details class="api-group" data-module="std.proc" id="std-proc">
+<summary><span>std.proc</span><small>2 hàm</small></summary>
+<ul class="api-list">
+<li data-search="proc.run (str, list[str], str) -&gt; result[map[str, str], error]"><code>proc.run</code><span class="api-sig">(str, list[str], str) -&gt; Result[map[str, str], Error]</span></li>
+<li data-search="proc.run_with (str, list[str], str, str, map[str, str]) -&gt; result[map[str, str], error]"><code>proc.run_with</code><span class="api-sig">(str, list[str], str, str, map[str, str]) -&gt; Result[map[str, str], Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.rand" id="std-rand">
+<summary><span>std.rand</span><small>8 hàm</small></summary>
+<ul class="api-list">
+<li data-search="rand.bool () -&gt; bool"><code>rand.bool</code><span class="api-sig">() -&gt; bool</span></li>
+<li data-search="rand.bytes (int) -&gt; list[int]"><code>rand.bytes</code><span class="api-sig">(int) -&gt; list[int]</span></li>
+<li data-search="rand.choice (list[t]) -&gt; t"><code>rand.choice</code><span class="api-sig">(list[T]) -&gt; T</span></li>
+<li data-search="rand.float () -&gt; float"><code>rand.float</code><span class="api-sig">() -&gt; float</span></li>
+<li data-search="rand.int (int, int) -&gt; int"><code>rand.int</code><span class="api-sig">(int, int) -&gt; int</span></li>
+<li data-search="rand.seeded (int) -&gt; result[(), error]"><code>rand.seeded</code><span class="api-sig">(int) -&gt; Result[(), Error]</span></li>
+<li data-search="rand.shuffle (list[t]) -&gt; list[t]"><code>rand.shuffle</code><span class="api-sig">(list[T]) -&gt; list[T]</span></li>
+<li data-search="rand.uuid () -&gt; str"><code>rand.uuid</code><span class="api-sig">() -&gt; str</span></li>
+</ul></details>
+<details class="api-group" data-module="std.regex" id="std-regex">
+<summary><span>std.regex</span><small>9 hàm</small></summary>
+<ul class="api-list">
+<li data-search="regex.captures (str, str) -&gt; result[list[str?], error]"><code>regex.captures</code><span class="api-sig">(str, str) -&gt; Result[list[str?], Error]</span></li>
+<li data-search="regex.captures_all (str, str) -&gt; result[list[list[str?]], error]"><code>regex.captures_all</code><span class="api-sig">(str, str) -&gt; Result[list[list[str?]], Error]</span></li>
+<li data-search="regex.find (str, str) -&gt; result[str?, error]"><code>regex.find</code><span class="api-sig">(str, str) -&gt; Result[str?, Error]</span></li>
+<li data-search="regex.find_all (str, str) -&gt; result[list[str], error]"><code>regex.find_all</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="regex.is_match (str, str) -&gt; result[bool, error]"><code>regex.is_match</code><span class="api-sig">(str, str) -&gt; Result[bool, Error]</span></li>
+<li data-search="regex.is_valid (str) -&gt; bool"><code>regex.is_valid</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="regex.replace_all (str, str, str) -&gt; result[str, error]"><code>regex.replace_all</code><span class="api-sig">(str, str, str) -&gt; Result[str, Error]</span></li>
+<li data-search="regex.replace_first (str, str, str) -&gt; result[str, error]"><code>regex.replace_first</code><span class="api-sig">(str, str, str) -&gt; Result[str, Error]</span></li>
+<li data-search="regex.split (str, str) -&gt; result[list[str], error]"><code>regex.split</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.semver" id="std-semver">
+<summary><span>std.semver</span><small>2 hàm</small></summary>
+<ul class="api-list">
+<li data-search="semver.compare (str, str) -&gt; result[int, error]"><code>semver.compare</code><span class="api-sig">(str, str) -&gt; Result[int, Error]</span></li>
+<li data-search="semver.is_valid (str) -&gt; bool"><code>semver.is_valid</code><span class="api-sig">(str) -&gt; bool</span></li>
+</ul></details>
+<details class="api-group" data-module="std.sqlite" id="std-sqlite">
+<summary><span>std.sqlite</span><small>28 hàm</small></summary>
+<ul class="api-list">
+<li data-search="sqlite.application_id (str) -&gt; result[int, error]"><code>sqlite.application_id</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+<li data-search="sqlite.begin (str) -&gt; result[(), error]"><code>sqlite.begin</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="sqlite.changes (str) -&gt; result[int, error]"><code>sqlite.changes</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+<li data-search="sqlite.close (str) -&gt; result[(), error]"><code>sqlite.close</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="sqlite.columns (str, str) -&gt; result[list[str], error]"><code>sqlite.columns</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="sqlite.commit (str) -&gt; result[(), error]"><code>sqlite.commit</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="sqlite.data_version (str) -&gt; result[int, error]"><code>sqlite.data_version</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+<li data-search="sqlite.database_list (str) -&gt; result[list[rowset], error]"><code>sqlite.database_list</code><span class="api-sig">(str) -&gt; Result[list[RowSet], Error]</span></li>
+<li data-search="sqlite.execute (str, str, list[sqlvalue]) -&gt; result[int, error]"><code>sqlite.execute</code><span class="api-sig">(str, str, list[SqlValue]) -&gt; Result[int, Error]</span></li>
+<li data-search="sqlite.execute_batch (str, str) -&gt; result[int, error]"><code>sqlite.execute_batch</code><span class="api-sig">(str, str) -&gt; Result[int, Error]</span></li>
+<li data-search="sqlite.explain (str, str, list[sqlvalue]) -&gt; result[rowset, error]"><code>sqlite.explain</code><span class="api-sig">(str, str, list[SqlValue]) -&gt; Result[RowSet, Error]</span></li>
+<li data-search="sqlite.in_transaction (str) -&gt; result[bool, error]"><code>sqlite.in_transaction</code><span class="api-sig">(str) -&gt; Result[bool, Error]</span></li>
+<li data-search="sqlite.index_columns (str, str) -&gt; result[list[str], error]"><code>sqlite.index_columns</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="sqlite.index_exists (str, str) -&gt; result[bool, error]"><code>sqlite.index_exists</code><span class="api-sig">(str, str) -&gt; Result[bool, Error]</span></li>
+<li data-search="sqlite.indexes (str, str) -&gt; result[list[str], error]"><code>sqlite.indexes</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="sqlite.journal_mode (str) -&gt; result[str, error]"><code>sqlite.journal_mode</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="sqlite.last_insert_rowid (str) -&gt; result[int, error]"><code>sqlite.last_insert_rowid</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+<li data-search="sqlite.open (str) -&gt; result[str, error]"><code>sqlite.open</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="sqlite.open_with (str, bool, int) -&gt; result[str, error]"><code>sqlite.open_with</code><span class="api-sig">(str, bool, int) -&gt; Result[str, Error]</span></li>
+<li data-search="sqlite.primary_keys (str, str) -&gt; result[list[str], error]"><code>sqlite.primary_keys</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="sqlite.query (str, str, list[sqlvalue]) -&gt; result[rowset, error]"><code>sqlite.query</code><span class="api-sig">(str, str, list[SqlValue]) -&gt; Result[RowSet, Error]</span></li>
+<li data-search="sqlite.query_one (str, str, list[sqlvalue]) -&gt; result[rowset, error]"><code>sqlite.query_one</code><span class="api-sig">(str, str, list[SqlValue]) -&gt; Result[RowSet, Error]</span></li>
+<li data-search="sqlite.rollback (str) -&gt; result[(), error]"><code>sqlite.rollback</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
+<li data-search="sqlite.schema_sql (str, str) -&gt; result[str?, error]"><code>sqlite.schema_sql</code><span class="api-sig">(str, str) -&gt; Result[str?, Error]</span></li>
+<li data-search="sqlite.schema_version (str) -&gt; result[int, error]"><code>sqlite.schema_version</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+<li data-search="sqlite.table_exists (str, str) -&gt; result[bool, error]"><code>sqlite.table_exists</code><span class="api-sig">(str, str) -&gt; Result[bool, Error]</span></li>
+<li data-search="sqlite.tables (str) -&gt; result[list[str], error]"><code>sqlite.tables</code><span class="api-sig">(str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="sqlite.user_version (str) -&gt; result[int, error]"><code>sqlite.user_version</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.str" id="std-str">
+<summary><span>std.str</span><small>52 hàm</small></summary>
+<ul class="api-list">
+<li data-search="str.byte_len (str) -&gt; int"><code>str.byte_len</code><span class="api-sig">(str) -&gt; int</span></li>
+<li data-search="str.center (str, int, str) -&gt; str"><code>str.center</code><span class="api-sig">(str, int, str) -&gt; str</span></li>
+<li data-search="str.char_at (str, int) -&gt; str?"><code>str.char_at</code><span class="api-sig">(str, int) -&gt; str?</span></li>
+<li data-search="str.char_count (str) -&gt; int"><code>str.char_count</code><span class="api-sig">(str) -&gt; int</span></li>
+<li data-search="str.chars (str) -&gt; list[str]"><code>str.chars</code><span class="api-sig">(str) -&gt; list[str]</span></li>
+<li data-search="str.contains (str, str) -&gt; bool"><code>str.contains</code><span class="api-sig">(str, str) -&gt; bool</span></li>
+<li data-search="str.count (str, str) -&gt; int"><code>str.count</code><span class="api-sig">(str, str) -&gt; int</span></li>
+<li data-search="str.ends_with (str, str) -&gt; bool"><code>str.ends_with</code><span class="api-sig">(str, str) -&gt; bool</span></li>
+<li data-search="str.find (str, str) -&gt; int?"><code>str.find</code><span class="api-sig">(str, str) -&gt; int?</span></li>
+<li data-search="str.from_chars (list[str]) -&gt; result[str, error]"><code>str.from_chars</code><span class="api-sig">(list[str]) -&gt; Result[str, Error]</span></li>
+<li data-search="str.is_ascii (str) -&gt; bool"><code>str.is_ascii</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="str.is_ascii_alphabetic (str) -&gt; bool"><code>str.is_ascii_alphabetic</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="str.is_ascii_alphanumeric (str) -&gt; bool"><code>str.is_ascii_alphanumeric</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="str.is_ascii_digit (str) -&gt; bool"><code>str.is_ascii_digit</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="str.is_ascii_whitespace (str) -&gt; bool"><code>str.is_ascii_whitespace</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="str.is_blank (str) -&gt; bool"><code>str.is_blank</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="str.is_empty (str) -&gt; bool"><code>str.is_empty</code><span class="api-sig">(str) -&gt; bool</span></li>
+<li data-search="str.join (list[str], str) -&gt; str"><code>str.join</code><span class="api-sig">(list[str], str) -&gt; str</span></li>
+<li data-search="str.lines (str) -&gt; list[str]"><code>str.lines</code><span class="api-sig">(str) -&gt; list[str]</span></li>
+<li data-search="str.lower (str) -&gt; str"><code>str.lower</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="str.matches (str, str) -&gt; list[str]"><code>str.matches</code><span class="api-sig">(str, str) -&gt; list[str]</span></li>
+<li data-search="str.pad_left (str, int, str) -&gt; str"><code>str.pad_left</code><span class="api-sig">(str, int, str) -&gt; str</span></li>
+<li data-search="str.pad_right (str, int, str) -&gt; str"><code>str.pad_right</code><span class="api-sig">(str, int, str) -&gt; str</span></li>
+<li data-search="str.parse_bool (str) -&gt; bool?"><code>str.parse_bool</code><span class="api-sig">(str) -&gt; bool?</span></li>
+<li data-search="str.parse_float (str) -&gt; float?"><code>str.parse_float</code><span class="api-sig">(str) -&gt; float?</span></li>
+<li data-search="str.parse_int (str) -&gt; int?"><code>str.parse_int</code><span class="api-sig">(str) -&gt; int?</span></li>
+<li data-search="str.repeat (str, int) -&gt; str"><code>str.repeat</code><span class="api-sig">(str, int) -&gt; str</span></li>
+<li data-search="str.replace (str, str, str) -&gt; str"><code>str.replace</code><span class="api-sig">(str, str, str) -&gt; str</span></li>
+<li data-search="str.replace_first (str, str, str) -&gt; str"><code>str.replace_first</code><span class="api-sig">(str, str, str) -&gt; str</span></li>
+<li data-search="str.replace_last (str, str, str) -&gt; str"><code>str.replace_last</code><span class="api-sig">(str, str, str) -&gt; str</span></li>
+<li data-search="str.replace_n (str, str, str, int) -&gt; str"><code>str.replace_n</code><span class="api-sig">(str, str, str, int) -&gt; str</span></li>
+<li data-search="str.rfind (str, str) -&gt; int?"><code>str.rfind</code><span class="api-sig">(str, str) -&gt; int?</span></li>
+<li data-search="str.rsplit (str, str) -&gt; list[str]"><code>str.rsplit</code><span class="api-sig">(str, str) -&gt; list[str]</span></li>
+<li data-search="str.rsplit_once (str, str) -&gt; list[str]?"><code>str.rsplit_once</code><span class="api-sig">(str, str) -&gt; list[str]?</span></li>
+<li data-search="str.split (str, str) -&gt; list[str]"><code>str.split</code><span class="api-sig">(str, str) -&gt; list[str]</span></li>
+<li data-search="str.split_inclusive (str, str) -&gt; list[str]"><code>str.split_inclusive</code><span class="api-sig">(str, str) -&gt; list[str]</span></li>
+<li data-search="str.split_once (str, str) -&gt; list[str]?"><code>str.split_once</code><span class="api-sig">(str, str) -&gt; list[str]?</span></li>
+<li data-search="str.split_terminator (str, str) -&gt; list[str]"><code>str.split_terminator</code><span class="api-sig">(str, str) -&gt; list[str]</span></li>
+<li data-search="str.split_whitespace (str) -&gt; list[str]"><code>str.split_whitespace</code><span class="api-sig">(str) -&gt; list[str]</span></li>
+<li data-search="str.splitn (str, str, int) -&gt; list[str]"><code>str.splitn</code><span class="api-sig">(str, str, int) -&gt; list[str]</span></li>
+<li data-search="str.starts_with (str, str) -&gt; bool"><code>str.starts_with</code><span class="api-sig">(str, str) -&gt; bool</span></li>
+<li data-search="str.strip_prefix (str, str) -&gt; str?"><code>str.strip_prefix</code><span class="api-sig">(str, str) -&gt; str?</span></li>
+<li data-search="str.strip_suffix (str, str) -&gt; str?"><code>str.strip_suffix</code><span class="api-sig">(str, str) -&gt; str?</span></li>
+<li data-search="str.title (str) -&gt; str"><code>str.title</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="str.to_fixed (float, int) -&gt; result[str, error]"><code>str.to_fixed</code><span class="api-sig">(float, int) -&gt; Result[str, Error]</span></li>
+<li data-search="str.trim (str) -&gt; str"><code>str.trim</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="str.trim_end (str) -&gt; str"><code>str.trim_end</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="str.trim_end_matches (str, str) -&gt; str"><code>str.trim_end_matches</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="str.trim_matches (str, str) -&gt; str"><code>str.trim_matches</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="str.trim_start (str) -&gt; str"><code>str.trim_start</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="str.trim_start_matches (str, str) -&gt; str"><code>str.trim_start_matches</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="str.upper (str) -&gt; str"><code>str.upper</code><span class="api-sig">(str) -&gt; str</span></li>
+</ul></details>
+<details class="api-group" data-module="std.time" id="std-time">
+<summary><span>std.time</span><small>8 hàm</small></summary>
+<ul class="api-list">
+<li data-search="time.format_duration (int) -&gt; result[str, error]"><code>time.format_duration</code><span class="api-sig">(int) -&gt; Result[str, Error]</span></li>
+<li data-search="time.format_utc (int) -&gt; result[str, error]"><code>time.format_utc</code><span class="api-sig">(int) -&gt; Result[str, Error]</span></li>
+<li data-search="time.from_utc (int, int, int, int, int, int, int) -&gt; result[int, error]"><code>time.from_utc</code><span class="api-sig">(int, int, int, int, int, int, int) -&gt; Result[int, Error]</span></li>
+<li data-search="time.monotonic_ms () -&gt; int"><code>time.monotonic_ms</code><span class="api-sig">() -&gt; int</span></li>
+<li data-search="time.now_ms () -&gt; int"><code>time.now_ms</code><span class="api-sig">() -&gt; int</span></li>
+<li data-search="time.parse_duration (str) -&gt; result[int, error]"><code>time.parse_duration</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+<li data-search="time.parse_utc (str) -&gt; result[int, error]"><code>time.parse_utc</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+<li data-search="time.sleep_ms (int) -&gt; result[(), error]"><code>time.sleep_ms</code><span class="api-sig">(int) -&gt; Result[(), Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.toml" id="std-toml">
+<summary><span>std.toml</span><small>2 hàm</small></summary>
+<ul class="api-list">
+<li data-search="toml.decode (str) -&gt; result[json, error]"><code>toml.decode</code><span class="api-sig">(str) -&gt; Result[Json, Error]</span></li>
+<li data-search="toml.encode (json) -&gt; result[str, error]"><code>toml.encode</code><span class="api-sig">(Json) -&gt; Result[str, Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std.url" id="std-url">
+<summary><span>std.url</span><small>6 hàm</small></summary>
+<ul class="api-list">
+<li data-search="url.build_query (map[str, str]) -&gt; str"><code>url.build_query</code><span class="api-sig">(map[str, str]) -&gt; str</span></li>
+<li data-search="url.decode (str) -&gt; result[str, error]"><code>url.decode</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
+<li data-search="url.encode (str) -&gt; str"><code>url.encode</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="url.join (str, str) -&gt; result[str, error]"><code>url.join</code><span class="api-sig">(str, str) -&gt; Result[str, Error]</span></li>
+<li data-search="url.parse (str) -&gt; result[map[str, str], error]"><code>url.parse</code><span class="api-sig">(str) -&gt; Result[map[str, str], Error]</span></li>
+<li data-search="url.parse_query (str) -&gt; map[str, str]"><code>url.parse_query</code><span class="api-sig">(str) -&gt; map[str, str]</span></li>
+</ul></details>
+</div></section>
+<footer class="guide-foot"><a href="./tour.html">Học theo tour</a> · <a href="../playground.html">Chạy code</a> · <a href="./loi-thuong-gap.html">Lỗi thường gặp</a> · <a href="https://github.com/vifast-oss/ViScript">GitHub</a></footer>
 </main>
+<script type="module" src="./tra-cuu.js"></script>
 </body>
 </html>

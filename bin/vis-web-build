@@ -100,7 +100,7 @@ esac
 rm -rf "$DIST"
 mkdir -p "$DIST/assets"
 
-cp web/index.html web/playground.html web/style.css web/app.js web/worker.js web/playground.js web/mini-game.js web/repl.js web/highlight.js web/robots.txt web/sitemap.xml "$DIST/"
+cp web/index.html web/playground.html web/style.css web/app.js web/worker.js web/playground.js web/mini-game.js web/repl.js web/highlight.js web/nav.js web/robots.txt web/sitemap.xml "$DIST/"
 cp -r web/vendor web/brand "$DIST/"
 if [ -d web/guide ]; then cp -r web/guide "$DIST/guide"; fi
 cp "$WASM_SRC" "$DIST/assets/vis-wasm-run-$SHA8.wasm"
@@ -197,7 +197,7 @@ find "$DIST" -type f \( -name '*.json' -o -name '*.txt' \) -exec sh -c '
 
 # Kiểm cú pháp JS trong dist (node --check qua bản chép .mjs; thiếu node thì cảnh báo bỏ qua).
 if command -v node >/dev/null 2>&1; then
-  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST"/vendor/wasi-shim/*.js; do
+  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/guide/tra-cuu.js" "$DIST"/vendor/wasi-shim/*.js; do
     tmp="$(mktemp "${TMPDIR:-/tmp}/vis-web-check-XXXXXX.mjs")"
     cp "$f" "$tmp"
     node --check "$tmp"

@@ -95,11 +95,22 @@ function respawn() {
   spawnWorker();
 }
 
+function scrollToResult() {
+  const head = document.querySelector(".out-head");
+  if (!head) return;
+  const r = head.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+  head.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function finishTo(render) {
   clearTimer();
   busy = false;
   currentId = null;
-  if (render) render();
+  if (render) {
+    render();
+    scrollToResult();
+  }
   setRunEnabled(ready);
 }
 

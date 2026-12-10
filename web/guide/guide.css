@@ -7,3 +7,38 @@ blockquote { border-left: 3px solid var(--line); margin-left: 0; padding-left: 1
 li { margin: 0.25rem 0; }
 footer.guide-foot { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 0.75rem; font-size: 0.9rem; color: var(--muted); }
 section { margin: 1.25rem 0; }
+
+/* Trang tra cứu: bộ lọc + danh sách API theo module. */
+.api-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.7rem; margin: 1rem 0 0.5rem; }
+.api-tools .field-label { width: 100%; margin: 0; }
+.api-tools input {
+  flex: 1 1 16rem; min-width: 0; min-height: 44px; padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font: inherit;
+}
+.api-groups { margin-top: 0.6rem; }
+.api-group {
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  margin: 0.5rem 0; overflow: hidden;
+}
+.api-group summary {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 44px;
+  padding: 0.55rem 0.8rem; cursor: pointer; font-weight: 700; list-style: none;
+}
+.api-group summary::-webkit-details-marker { display: none; }
+.api-group summary span { flex: 1; }
+.api-group summary small { color: var(--muted); font-weight: 600; }
+.api-group summary::after { content: "+"; color: var(--accent); font-weight: 700; }
+.api-group[open] summary::after { content: "−"; }
+.api-list { list-style: none; margin: 0; padding: 0 0.8rem 0.6rem; }
+.api-list li {
+  display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; margin: 0; padding: 0.45rem 0;
+  border-top: 1px solid var(--line); font-family: var(--font-mono);
+  font-size: 0.84rem; overflow-wrap: anywhere;
+}
+.api-list code { background: none; padding: 0; font-size: 0.86rem; }
+.api-sig { color: var(--muted); }
+.api-group[hidden], .api-list li[hidden] { display: none; }
+@media (max-width: 640px) {
+  .api-tools input { flex-basis: 100%; }
+  .api-group summary { font-size: 0.95rem; }
+}

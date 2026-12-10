@@ -565,7 +565,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 }
 
 /* Mobile-first: danh sách bài thành dải chip cuộn ngang, để ô soạn mã lên gần
-   màn hình đầu thay vì bị đẩy xuống sau danh sách dọc 19 bài. */
+   màn hình đầu thay vì bị đẩy xuống sau danh sách dọc 20 bài. */
 @media (max-width: 880px) {
   .lesson-list {
     display: flex;
@@ -619,3 +619,69 @@ main:focus { outline: none; }
     overflow-wrap: anywhere;
   }
 }
+
+/* ---------- Header mobile: logo + GitHub icon + menu (nav.js) ---------- */
+.nav-toggle { display: none; }
+.nav-links { display: contents; }
+
+@media (max-width: 720px) {
+  .mainnav.nav-enhanced {
+    position: relative; flex-wrap: nowrap; overflow: visible;
+    gap: 0.5rem; padding: 0.55rem 1rem;
+  }
+  .mainnav.nav-enhanced .brand { margin-right: auto; font-size: 1.15rem; }
+  .mainnav.nav-enhanced .brand-icon { width: 1.6rem; height: 1.6rem; }
+  .mainnav.nav-enhanced .nav-links {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; gap: 0; padding: 0.35rem 1rem 0.7rem;
+    background: var(--paper); border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 30px -22px rgba(59, 42, 34, 0.55); z-index: 20;
+  }
+  .mainnav.nav-enhanced.nav-open .nav-links { display: flex; }
+  .mainnav.nav-enhanced .nav-links a {
+    display: flex; align-items: center; min-height: 44px; padding: 0.35rem 0;
+    border-bottom: 1px solid var(--line); font-size: 1rem; color: var(--ink-soft);
+  }
+  .mainnav.nav-enhanced .nav-links a:last-child { border-bottom: 0; }
+  .mainnav.nav-enhanced .nav-links a[aria-current="page"] {
+    color: var(--accent-ink); border-bottom-color: var(--line);
+  }
+  .mainnav.nav-enhanced .ghost-btn {
+    margin-left: 0; width: 44px; height: 44px; padding: 0; border-radius: 10px;
+    font-size: 0; gap: 0; justify-content: center; flex: none;
+  }
+  .mainnav.nav-enhanced .ghost-btn svg { width: 20px; height: 20px; }
+  .mainnav.nav-enhanced .nav-toggle {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 44px; height: 44px; padding: 0; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  .mainnav.nav-enhanced .nav-toggle svg { width: 22px; height: 22px; }
+  .mainnav.nav-enhanced .nav-toggle .icon-close { display: none; }
+  .mainnav.nav-enhanced.nav-open .nav-toggle .icon-menu { display: none; }
+  .mainnav.nav-enhanced.nav-open .nav-toggle .icon-close { display: block; }
+  .mainnav.nav-enhanced .nav-toggle[aria-expanded="true"] {
+    border-color: var(--accent); color: var(--accent);
+  }
+}
+
+/* ---------- Editor mobile: khung cao cố định, cuộn trong khung ---------- */
+@media (max-width: 640px) {
+  .editor-body { flex: none; height: 18rem; }
+  .pg-embed .editor-body { height: 11rem; }
+  .hero-vi-demo .editor-body { height: 9rem; }
+  .mg-editor .editor-body { height: 18rem; }
+  .editor-stack { height: 100%; }
+  .editor-stack textarea,
+  .pg-embed .editor-stack textarea,
+  .mg-editor .editor-stack textarea {
+    height: 100%; min-height: 0; resize: none; overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .editor-stack pre.highlight { overflow: hidden; }
+  .editor-shell .gutter { height: 100%; min-height: 0; }
+}
+
+/* Khi tự cuộn tới kết quả, chừa chỗ cho thanh nav dính trên desktop. */
+.out-head { scroll-margin-top: 5rem; }
