@@ -679,7 +679,7 @@ impl<'a> Lowerer<'a> {
             && self.opts.std_mods.iter().any(|m| m == name)
         {
             self.diag(
-                &vis_diag::SYNTAX_CODES[8],
+                &vis_diag::SYNTAX_CODES[7], // VD-585: VS0211 sau huỷ VS0205
                 format!(
                     "tên `{name}` là module std đã import — `{name}.xxx(...)` được hiểu là thành viên của giá trị, không phải module"
                 ),

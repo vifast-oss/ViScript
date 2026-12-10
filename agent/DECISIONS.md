@@ -8368,3 +8368,31 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: 0 `unsafe`, 0 dep mới; chữ ký API công khai của `parse` giữ nguyên;
   API-STD 317/26, API-CODES 57 (không mã mới — thu hồi chỉ đổi số lượng/thứ tự báo lỗi,
   mã vẫn lấy từ sổ `SYNTAX_CODES` sẵn có); chế độ lệnh giữ hợp đồng một-lỗi-đầu.
+
+### VD-585 — Legacy purge lát P2+P3 (`plan/legacy-purge`): xoá `AsyncNet::new` + atomic sổ mã *(A0, 2026-12-10)*
+
+- **Bối cảnh**: tiền phát hành dọn về mới nhất — hai điểm chết còn sống trong cây:
+  `AsyncNet::new` (wrapper panic giữ từ VD-559, **0 caller** toàn repo; `try_new` là đường
+  chuẩn) và hai mã 0-emitter trong sổ chẩn đoán (`VS0111` ngừng phát từ VD-212, `VS0205`
+  không emitter) cùng hai bản sao literal `VS0501-FUEL`/`VS0501-TIME` trong
+  `crates/vis-vm/src/vm_frame.rs` lệch khỏi sổ đóng băng.
+- **Sửa**:
+  1. **P2**: xoá `AsyncNet::new` (`async_net/conn.rs`) kèm doc link [`Self::new`] ở
+     `try_new` (ghi rõ đã xoá ở VD này). `try_new` giữ nguyên 8 điểm gọi.
+  2. **P3 (atomic)**: huỷ `VS0111` khỏi `CODES` (11→10) và `VS0205` khỏi `SYNTAX_CODES`
+     (9→8); cập nhật 5 điểm hằng chỉ số bị lệch −1 (`tyck/mod.rs` ELSE_KHONG_THOAT,
+     `lower/expr.rs`, `lower/co_so.rs`, `parse/expr.rs` ×2); thêm `VS0511`/`VS0512`
+     cuối `RUNTIME_CODES` (10→12) với thông điệp chuyển từ bản sao cũ; `vm_frame.rs`
+     trỏ `SAFETY_FUEL_CODE`/`DEADLINE_CODE` vào `RUNTIME_CODES[10]/[11]` (một nguồn);
+     header template `api_dong_bang.rs` thêm dòng VD-585 rồi regen `agent/API-CODES.txt`
+     bằng máy (`VIS_FREEZE_REGEN=1`, cấm sửa tay sổ) — diff đúng dự kiến: −VS0111,
+     −VS0205, +VS0511, +VS0512, tổng giữ **57**. Cập nhật test sổ trong `vis-diag`
+     (ids/len/index), literal mã trong test VM/budget (`VS0501-FUEL`→`VS0511`,
+     `VS0501-TIME`→`VS0512`), `docs/SPEC.md` §7.2 (xoá 2 hàng, thêm 2 hàng) và
+     `docs/SPEC-lex.md` §7 (xoá hàng VS0111).
+- **Test**: `vis-diag` + `vis-vm` xanh (ca deadline/fuel khóa mã mới); regen
+  `api_codes_khop_code` xanh; `gate --fast` PASS (kỳ vọng).
+- **Bất biến**: 0 dep mới, API-STD 317/26, API-CODES giữ 57; `VBC1 VERSION = 2` không
+  đổi; lát P1 (`--vm` native) **không** thuộc VD này — tách lát riêng chờ A0 chốt
+  (giữ cờ hay xoá shim), vùng cấm đụng (tag nội bộ, `st309-qa`, archive/JOURNAL/reports)
+  nguyên vẹn.

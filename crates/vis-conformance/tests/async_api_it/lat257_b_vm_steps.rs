@@ -44,7 +44,7 @@ fn do_steps(tag: &str, src: &str) {
             let vo = vm.run(&[]);
             let elapsed = t0.elapsed();
             let fuel = vis_vm::vm::SAFETY_FUEL;
-            let hit_fuel = vo.codes().contains(&"VS0501-FUEL");
+            let hit_fuel = vo.codes().contains(&"VS0511");
             eprintln!(
                 "VMSTEPS {tag2}: exit={} steps={} fuel={fuel} hit_fuel={hit_fuel} wall={elapsed:?}",
                 vo.exit, vo.steps

@@ -4,7 +4,7 @@
 //!
 //! Hợp đồng:
 //! 1. mặc định: interp charge ngay cả khi **không** bật test-hook; giới hạn phiên = `40M`;
-//! 2. vượt ngân sách ⇒ `VS0510` (không phải `VS0501`/`VS0501-FUEL`) trên **cả hai** engine;
+//! 2. vượt ngân sách ⇒ `VS0510` (không phải `VS0501`/`VS0511`) trên **cả hai** engine;
 //! 3. `--unlimited-budget` bỏ giới hạn nhưng vẫn giữ `VM_SAFETY_FUEL = 100M`;
 //! 4. cache VM lưu **cả** bảng phí: lần chạy ấm vẫn charge/trap đúng (không né bằng cache);
 //! 5. bảng phí bị cắt/rỗng ⇒ `verify_fee` từ chối (bytecode crafted không né phí);
@@ -110,7 +110,7 @@ fn cli_max_budget_trap_vs0510_ca_hai_engine_va_cache_am() {
             a.stderr
         );
         assert!(
-            !a.stderr.contains("VS0501-FUEL"),
+            !a.stderr.contains("VS0511"),
             "{co:?} không được báo fuel: {}",
             a.stderr
         );

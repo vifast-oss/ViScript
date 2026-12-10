@@ -234,14 +234,14 @@ fn iter_init_back_edge_khong_bac_hai_va_deadline() {
     let t1 = std::time::Instant::now();
     let o1 = vm1.run(&[]);
     let d1 = t1.elapsed().as_secs_f64().max(1e-4);
-    assert!(o1.diagnostics.iter().any(|d| d.code.short == "VS0501-FUEL"));
+    assert!(o1.diagnostics.iter().any(|d| d.code.short == "VS0511"));
 
     let mut vm2 = Vm::new(&m_repeat, "");
     vm2.set_safety_fuel(1_000_000);
     let t2 = std::time::Instant::now();
     let o2 = vm2.run(&[]);
     let d2 = t2.elapsed().as_secs_f64().max(1e-4);
-    assert!(o2.diagnostics.iter().any(|d| d.code.short == "VS0501-FUEL"));
+    assert!(o2.diagnostics.iter().any(|d| d.code.short == "VS0511"));
     // 5× fuel phải tốn < 15× thời gian (tuyến tính, không bậc hai 25×–160×).
     assert!(
         d2 / d1 < 15.0,
@@ -256,10 +256,8 @@ fn iter_init_back_edge_khong_bac_hai_va_deadline() {
     let dt_dl = t_dl.elapsed();
     assert_eq!(o_dl.exit, 1);
     assert!(
-        o_dl.diagnostics
-            .iter()
-            .any(|d| d.code.short == "VS0501-TIME"),
-        "phải trả VS0501-TIME, thật: {:?}",
+        o_dl.diagnostics.iter().any(|d| d.code.short == "VS0512"),
+        "phải trả VS0512 (VD-585, trước VS0501-TIME), thật: {:?}",
         o_dl.diagnostics
     );
     assert!(

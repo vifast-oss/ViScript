@@ -150,7 +150,7 @@ impl<'a> Lowerer<'a> {
                     if let Some(kn) = &knode {
                         if kn.kind == NodeKind::ListLit {
                             self.diag(
-                                &vis_diag::SYNTAX_CODES[7],
+                                &vis_diag::SYNTAX_CODES[6], // VD-585: VS0208 sau huỷ VS0205
                                 "`{[k]: …}` khoá là danh sách — dùng `{(k): v}`; viết `{([k]): …}` nếu muốn giữ danh sách làm khoá",
                                 kn.span,
                             );

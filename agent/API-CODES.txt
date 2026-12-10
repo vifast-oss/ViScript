@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # ĐÓNG BĂNG sổ mã chẩn đoán — sinh từ crates/vis-diag/src/lib.rs::all_codes().
+# VD-585 (2026-12-10): huỷ **VS0111**/**VS0205** (0 emitter), thêm **VS0511**/**VS0512** (hàng rào VM) — giữ 57 mã.
 # VD-224 (2026-11-19, uỷ quyền A0-proxy): +**VS0211** (tên trùng module std đã import; cảnh báo);
 # VD-223 (proxy A0): +**VS0209** (proxy — **huỷ ở VD-224**, `--b` hợp lệ mọi hàm); huỷ VS0111 (VD-212).
 #
@@ -16,12 +17,10 @@ VS0107	warning: tab (cảnh báo-lỗi; tab = 4)
 VS0108	error: nội suy `{` không đóng
 VS0109	error: thụt lề không khớp đơn vị/DEDENT sai
 VS0110	error: `^` sai ngữ cảnh (lexer chế độ lệnh biết đầu stage)
-VS0111	warning: tên biến thể nên viết **hoa** chữ đầu (`Some`/`None`/`Ok`/`Err`) — **ngừng phát từ VD-212** (sai hoa thường trong pattern nay báo `VS0203`)
 VS0201	error: lỗi cú pháp: token không mong đợi/thiếu vế
 VS0202	error: `%` dùng như phần trăm — viết `50pct`
 VS0203	error: từ khoá đã bỏ — dùng cú pháp mới (xem gợi ý)
 VS0204	error: `const` cần ghi kiểu tường minh — ví dụ: `const A: int = 1`
-VS0205	error: dựng bản ghi bằng `{…}` — dùng `Tên(trường: …)` hoặc khoá chuỗi cho map
 VS0206	error: khối `else` của `let … else` phải thoát (return/break/continue/panic)
 VS0207	error: trộn loại khoá trong `{…}` — bản ghi và map không trộn được
 VS0208	warning: `{[k]: …}` khoá là danh sách — dùng `{(k): v}`; viết `{([k]): …}` nếu muốn giữ danh sách làm khoá
@@ -49,6 +48,8 @@ VS0507	error: tràn `i64` lúc chạy
 VS0508	error: giá trị không gửi được sang tác vụ khác (không `Sendable`)
 VS0509	error: ghi biến cấp tệp chéo worker ở chế độ song song (W > 1)
 VS0510	error: chương trình vượt ngân sách thực thi ngữ nghĩa
+VS0511	error: VM safety fuel cạn (hàng rào an toàn bytecode, không phải ngân sách ngữ nghĩa)
+VS0512	error: VM hết thời gian chạy tối đa (deadline wall-clock)
 VS0601	error: không có lệnh này: tên không có trong bảng chữ ký (cmd/builtin/extern)
 VS0602	error: sai đối số lệnh: thiếu, thừa hoặc sai kiểu
 VS0603	error: pipeline không nối được: kiểu ra của stage trước ≠ kiểu vào của stage sau

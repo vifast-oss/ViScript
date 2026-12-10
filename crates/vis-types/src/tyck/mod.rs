@@ -67,7 +67,7 @@ pub(crate) const RANGE_KHONG_INT: &vis_diag::Code = &TYPE_CODES[8];
 pub(crate) const INT_LIT: &vis_diag::Code = &vis_diag::CODES[3];
 /// Mã `VS0206` — khối `else` của `let … else` phải thoát trên **mọi nhánh** (sổ cú pháp 02xx;
 /// mã đã có sẵn đúng nghĩa, VD-263 dùng lại thay vì thêm mã mới).
-pub(crate) const ELSE_KHONG_THOAT: &vis_diag::Code = &vis_diag::SYNTAX_CODES[5];
+pub(crate) const ELSE_KHONG_THOAT: &vis_diag::Code = &vis_diag::SYNTAX_CODES[4]; // VD-585: VS0205 huỷ ⇒ VS0206 lệch −1
 
 /// Kết quả một lượt kiểm kiểu.
 #[derive(Debug, Clone, Default)]

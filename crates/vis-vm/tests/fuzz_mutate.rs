@@ -253,10 +253,7 @@ fn than_fuzz() {
             let mut vm =
                 vis_vm::Vm::new(&m, "").with_timeout(std::time::Duration::from_secs(case_secs));
             let out = vm.run(&[]);
-            let hit_dl = out
-                .diagnostics
-                .iter()
-                .any(|d| d.code.short == "VS0501-TIME");
+            let hit_dl = out.diagnostics.iter().any(|d| d.code.short == "VS0512");
             (out.steps, vm.max_stack_used(), hit_dl)
         }));
         let ca_ms = t_ca.elapsed().as_millis();

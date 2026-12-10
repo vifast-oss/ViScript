@@ -14,7 +14,7 @@ use super::codes::{Code, Severity};
 /// - mọi mã phải có mặt trong SPEC-lex/errata trước khi vào sổ; `message_vi` ở đây là **placeholder
 ///   vòng 1** — bảng vi/en/ja thuộc ST-03;
 /// - đổi nghĩa/đánh số lại phải qua Agent 0 (VD-08), không tự sửa.
-pub const CODES: [Code; 11] = [
+pub const CODES: [Code; 10] = [
     Code {
         id: 101,
         short: "VS0101",
@@ -95,15 +95,8 @@ pub const CODES: [Code; 11] = [
         message_ja: "`^` の文脈が不正です（コマンドモードの字句解析器が stage 先頭を判定）",
         severity: Severity::Error,
     },
-    Code {
-        id: 111,
-        short: "VS0111",
-        message_vi:
-            "tên biến thể nên viết **hoa** chữ đầu (`Some`/`None`/`Ok`/`Err`) — **ngừng phát từ VD-212** (sai hoa thường trong pattern nay báo `VS0203`)",
-        message_en: "variant name should be UpperCamel (`Some`/`None`/`Ok`/`Err`) — **stops emitting from VD-212** (wrong case in patterns now report `VS0203`)",
-        message_ja: "列挙型の名前は先頭を大文字にしてください（`Some`/`None`/`Ok`/`Err`）",
-        severity: Severity::Warning,
-    },
+    // **VD-585**: huỷ `VS0111` (đã ngừng phát từ VD-212, 0 emitter) — tổng sổ giữ 57
+    // nhờ VS0511/VS0512 ở `RUNTIME_CODES`.
 ];
 
 /// Sổ **mã cú pháp** `02xx` (VD-35) — tách khỏi [`CODES`] để test "CODES khớp SPEC-lex §7" vẫn
@@ -114,7 +107,7 @@ pub const CODES: [Code; 11] = [
 /// VD-223 (2026-11-19, proxy A0): +**VS0211** (tên trùng module std đã import, **cảnh báo**).
 /// **VD-224 (2026-11-19, proxy A0)**: cấm `--b` (VS0209) **huỷ** — `--b` hợp lệ ở mọi hàm (docs §5.1)
 /// ⇒ **53** mã.
-pub const SYNTAX_CODES: [Code; 9] = [
+pub const SYNTAX_CODES: [Code; 8] = [
     Code {
         id: 201,
         short: "VS0201",
@@ -150,16 +143,8 @@ pub const SYNTAX_CODES: [Code; 9] = [
         message_ja: "`const` には型注釈が必要です — 例: `const A: int = 1`",
         severity: Severity::Error,
     },
-    Code {
-        id: 205,
-        short: "VS0205",
-        message_vi: "dựng bản ghi bằng `{…}` — dùng `Tên(trường: …)` hoặc khoá chuỗi cho map",
-        message_en:
-            "record construction with `{…}` — use `Name(field: …)` or string keys for a map",
-        message_ja:
-            "`{…}` によるレコード構築 — `Name(field: …)` か、マップには文字列キーを使ってください",
-        severity: Severity::Error,
-    },
+    // **VD-585**: huỷ `VS0205` (0 emitter) — các index sau lệch −1 đã cập nhật tại
+    // `tyck/mod.rs` (`ELSE_KHONG_THOAT`), `lower/expr.rs`, `lower/co_so.rs`, `parse/expr.rs`.
     Code {
         id: 206,
         short: "VS0206",
@@ -391,7 +376,7 @@ pub const COMMAND_CODES: [Code; 6] = [
     },
 ];
 
-pub const RUNTIME_CODES: [Code; 10] = [
+pub const RUNTIME_CODES: [Code; 12] = [
     Code {
         id: 501,
         short: "VS0501",
@@ -481,6 +466,25 @@ pub const RUNTIME_CODES: [Code; 10] = [
         message_vi: "chương trình vượt ngân sách thực thi ngữ nghĩa",
         message_en: "program exceeded the semantic execution budget",
         message_ja: "プログラムが意味実行予算を超過しました",
+        severity: Severity::Error,
+    },
+    // **VD-585**: hai hàng rào an toàn của VM (`vis-vm` `SAFETY_FUEL_CODE`/`DEADLINE_CODE`
+    // trước đây là bản sao literal `VS0501-FUEL`/`VS0501-TIME` trong `vm_frame.rs`) — nay
+    // một nguồn duy nhất ở sổ runtime; `vm_frame` trỏ vào hai mục cuối này.
+    Code {
+        id: 511,
+        short: "VS0511",
+        message_vi: "VM safety fuel cạn (hàng rào an toàn bytecode, không phải ngân sách ngữ nghĩa)",
+        message_en: "VM safety fuel exhausted (bytecode safety barrier, not a semantic budget)",
+        message_ja: "VM 安全フェイル枯渇（バイトコード安全装置、意味予算ではない）",
+        severity: Severity::Error,
+    },
+    Code {
+        id: 512,
+        short: "VS0512",
+        message_vi: "VM hết thời gian chạy tối đa (deadline wall-clock)",
+        message_en: "VM execution deadline exceeded (wall-clock safety barrier)",
+        message_ja: "VM 実行期限超過（ウォールクロック安全装置）",
         severity: Severity::Error,
     },
 ];

@@ -750,12 +750,10 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 | `VS0108` | error | nội suy `{` không đóng |
 | `VS0109` | error | thụt lề không khớp đơn vị/DEDENT sai |
 | `VS0110` | error | `^` sai ngữ cảnh |
-| `VS0111` | warning | tên biến thể nên viết hoa — **ngừng phát từ VD-212** (giữ số) |
 | `VS0201` | error | lỗi cú pháp: token không mong đợi/thiếu vế |
 | `VS0202` | error | `%` dùng như phần trăm — viết `50pct` |
 | `VS0203` | error | từ khoá đã bỏ — dùng cú pháp mới |
 | `VS0204` | error | `const` cần ghi kiểu tường minh — ví dụ `const A: int = 1` *(chuỗi sổ đóng băng `API-CODES.txt`; thông điệp cập nhật theo `VD-563`)* |
-| `VS0205` | error | dựng bản ghi bằng `{…}` — dùng `Tên(trường: …)` hoặc khoá chuỗi |
 | `VS0206` | error | khối `else` của `let … else` phải thoát |
 | `VS0207` | error | trộn loại khoá trong `{…}` |
 | `VS0208` | warning | `{[k]: …}` khoá là danh sách |
@@ -783,6 +781,8 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 | `VS0508` | error | giá trị không gửi được sang tác vụ khác |
 | `VS0509` | error | ghi biến cấp tệp chéo worker (`W > 1`) |
 | `VS0510` | error | vượt ngân sách thực thi ngữ nghĩa |
+| `VS0511` | error | VM safety fuel cạn (hàng rào an toàn bytecode, không phải ngân sách ngữ nghĩa) *(VD-585)* |
+| `VS0512` | error | VM hết thời gian chạy tối đa (deadline wall-clock) *(VD-585)* |
 | `VS0601` | error | không có lệnh này trong bảng chữ ký |
 | `VS0602` | error | sai đối số lệnh |
 | `VS0603` | error | pipeline không nối được |

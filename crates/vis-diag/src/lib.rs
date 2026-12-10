@@ -38,11 +38,11 @@ mod tests {
     fn so_ma_lien_mach_va_dung_spec_lex() {
         let ids: Vec<u16> = CODES.iter().map(|c| c.id).collect();
         assert_eq!(ids.first(), Some(&101));
-        // **R1a (VD-178)**: +**VS0111** (cảnh báo chữ hoa biến thể) ⇒ **11** mã.
-        assert_eq!(ids.last(), Some(&111));
-        assert_eq!(ids.len(), 11);
+        // **VD-585**: huỷ `VS0111` (0 emitter từ VD-212) ⇒ **10** mã liền mạch 0101..0110.
+        assert_eq!(ids.last(), Some(&110));
+        assert_eq!(ids.len(), 10);
         for (i, id) in ids.iter().enumerate() {
-            assert_eq!(CODES[i].id, 101 + i as u16, "sổ phải liền mạch 0101..0111");
+            assert_eq!(CODES[i].id, 101 + i as u16, "sổ phải liền mạch 0101..0110");
             assert_eq!(CODES[i].short, format!("VS{id:04}"));
             assert!(!CODES[i].message_vi.is_empty());
         }
@@ -51,7 +51,7 @@ mod tests {
     #[test]
     fn tra_ma_va_ma_la() {
         assert_eq!(lookup(103).map(|c| c.short), Some("VS0103"));
-        // **R1a (VD-178)**: `VS0111` **đã** cấp ⇒ mã lạ là `VS0112`.
+        // **VD-585**: `VS0111` đã huỷ ⇒ cả 111 lẫn 112 đều không tra được.
         assert!(lookup(112).is_none());
         assert_eq!(
             lookup_str("VS0107").map(|c| c.severity),
@@ -83,9 +83,10 @@ mod tests {
         // và **VS0505** (deadlock/khoá) — vẫn ở cuối khối, index 0..2 giữ nguyên.
         assert_eq!(
             ids,
-            vec![501, 502, 503, 504, 505, 506, 507, 508, 509, 510],
+            vec![501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512],
             "sổ runtime đúng thứ tự tăng dần (R9: +VS0507 tràn i64, +VS0508 không Sendable; \
-             ST-290/VD-273: +VS0509 ghi chéo worker, +VS0510 vượt ngân sách ngữ nghĩa)"
+             ST-290/VD-273: +VS0509 ghi chéo worker, +VS0510 vượt ngân sách ngữ nghĩa; \
+             VD-585: +VS0511/VS0512 hai hàng rào VM)"
         );
         for c in RUNTIME_CODES.iter() {
             assert_eq!(lookup(c.id).map(|x| x.short), Some(c.short));
@@ -163,6 +164,7 @@ mod tests {
         // **ST-288 (VD-273)**: +**VS0708** (chữ ký/khoá tin cậy registry) ⇒ **54** mã.
         // **ST-290 (VD-273)**: +**VS0509**/**VS0510** ⇒ **56** mã.
         // **ST-315d (VD-291)**: +**VS0304** (chu trình `const`) ⇒ **57** mã.
+        // **VD-585**: huỷ VS0111/VS0205, thêm VS0511/VS0512 ⇒ giữ **57** mã.
         assert_eq!(all_codes().count(), 57);
         assert_eq!(BOOKS.len(), 7);
         for id in [601u16, 602, 603, 604] {
@@ -196,24 +198,24 @@ mod tests {
         // Sổ cú pháp riêng: 6 mã (R9: +VS0203..0206), đúng thứ tự, đúng nghĩa, `CODES` KHÔNG bị đụng.
         let ids: Vec<u16> = SYNTAX_CODES.iter().map(|c| c.id).collect();
         // **VD-224 (uỷ quyền A0-proxy)**: huỷ VS0209 ⇒ ids [201..208, 211].
-        assert_eq!(ids, vec![201, 202, 203, 204, 205, 206, 207, 208, 211]);
+        // **VD-585**: huỷ VS0205 (0 emitter) ⇒ ids [201,202,203,204,206,207,208,211].
+        assert_eq!(ids, vec![201, 202, 203, 204, 206, 207, 208, 211]);
         assert_eq!(SYNTAX_CODES[0].short, "VS0201");
         assert_eq!(SYNTAX_CODES[1].short, "VS0202");
         assert_eq!(SYNTAX_CODES[2].short, "VS0203");
         assert_eq!(SYNTAX_CODES[3].short, "VS0204");
-        assert_eq!(SYNTAX_CODES[4].short, "VS0205");
-        assert_eq!(SYNTAX_CODES[5].short, "VS0206");
-        assert_eq!(SYNTAX_CODES[6].short, "VS0207");
-        assert_eq!(SYNTAX_CODES[7].short, "VS0208");
-        assert_eq!(SYNTAX_CODES[8].short, "VS0211");
+        assert_eq!(SYNTAX_CODES[4].short, "VS0206");
+        assert_eq!(SYNTAX_CODES[5].short, "VS0207");
+        assert_eq!(SYNTAX_CODES[6].short, "VS0208");
+        assert_eq!(SYNTAX_CODES[7].short, "VS0211");
+        assert_eq!(SYNTAX_CODES[6].severity, Severity::Warning);
         assert_eq!(SYNTAX_CODES[7].severity, Severity::Warning);
-        assert_eq!(SYNTAX_CODES[8].severity, Severity::Warning);
         assert!(
             SYNTAX_CODES[1].message_vi.contains("50pct"),
             "VS0202 phải gợi ý `50pct` (L3)"
         );
-        // **R1a (VD-178)**: +**VS0111** ⇒ **11** mã từ vựng.
-        assert_eq!(CODES.len(), 11, "sổ từ vựng đúng 11 mã của §7");
+        // **VD-585**: huỷ VS0111 ⇒ **10** mã từ vựng.
+        assert_eq!(CODES.len(), 10, "sổ từ vựng đúng 10 mã của §7");
         // Tra xuyên sổ: `vis explain VS0201` phải chạy.
         // **VD-224**: ids **không liên tục** (209 bị huỷ) — tra theo đúng `id` của từng mã.
         for c in SYNTAX_CODES.iter() {

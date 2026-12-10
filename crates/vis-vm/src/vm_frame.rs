@@ -29,24 +29,13 @@ mod budget;
 pub use budget::*;
 use budget::{FRAME_BUDGET_CFG, LAST_QUOTA_YIELDS};
 
-pub const SAFETY_FUEL_CODE: &vis_diag::Code = &vis_diag::Code {
-    id: 501,
-    short: "VS0501-FUEL",
-    message_vi: "VM safety fuel cạn (hàng rào an toàn bytecode, không phải ngân sách ngữ nghĩa)",
-    message_en: "VM safety fuel exhausted (bytecode safety barrier, not a semantic budget)",
-    message_ja: "VM 安全フェイル枯渇（バイトコード安全装置、意味予算ではない）",
-    severity: vis_diag::Severity::Error,
-};
+/// **VD-585**: một nguồn duy nhất ở sổ runtime (`VS0511`) — trước đây là bản sao
+/// literal `VS0501-FUEL` trong tệp này.
+pub const SAFETY_FUEL_CODE: &vis_diag::Code = &vis_diag::RUNTIME_CODES[10];
 
 /// **ST-311a (#195)**: hàng rào thời gian wall-clock monotonic của VM.
-pub const DEADLINE_CODE: &vis_diag::Code = &vis_diag::Code {
-    id: 501,
-    short: "VS0501-TIME",
-    message_vi: "VM hết thời gian chạy tối đa (deadline wall-clock)",
-    message_en: "VM execution deadline exceeded (wall-clock safety barrier)",
-    message_ja: "VM 実行期限超過（ウォールクロック安全装置）",
-    severity: vis_diag::Severity::Error,
-};
+/// (**VD-585**: một nguồn ở sổ runtime `VS0512`, thay bản sao literal `VS0501-TIME`.)
+pub const DEADLINE_CODE: &vis_diag::Code = &vis_diag::RUNTIME_CODES[11];
 
 /// Lỗi của VM khi bytecode hỏng — **không** panic.
 #[derive(Debug, Clone, PartialEq, Eq)]

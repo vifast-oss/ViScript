@@ -660,12 +660,12 @@ impl<'a> Parser<'a> {
             if (khoa == KhoaKhoa::Tran) != record {
                 return Err(if record {
                     self.err_code(
-                        &vis_diag::SYNTAX_CODES[6],
+                        &vis_diag::SYNTAX_CODES[5], // VD-585: VS0207 sau huỷ VS0205
                         "trộn loại khoá — bản ghi cần mọi khoá là định danh; muốn map thì viết `\"ten\"` hoặc `(ten)`",
                     )
                 } else {
                     self.err_code(
-                        &vis_diag::SYNTAX_CODES[6],
+                        &vis_diag::SYNTAX_CODES[5], // VD-585: VS0207 sau huỷ VS0205
                         "trộn loại khoá — map cần khoá chuỗi hoặc `(expr)`; định danh trần ở đây sẽ không phải biến, hãy viết `\"ten\"` hoặc `(ten)`",
                     )
                 });

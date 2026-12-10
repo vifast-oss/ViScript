@@ -16,7 +16,7 @@ mod tls;
 impl AsyncNet {
     /// **Sóng 161 (VD-559)** — trả `Err` thay vì panic khi tài nguyên OS cạn (`Poll`/`Waker`
     /// cần fd; `ulimit -n` thấp làm `mio` trả `TooManyOpenFiles`). CLI/host dùng hàm này để in
-    /// thông điệp user-facing + exit khác 101; embedder cũ dùng [`Self::new`].
+    /// thông điệp user-facing + exit khác 101. (Bản cũ `new` panic đã xoá ở VD-585 — 0 caller.)
     pub fn try_new(giai_thich: bool) -> std::io::Result<Self> {
         let poll = Poll::new()?;
         let waker = Waker::new(poll.registry(), Token(usize::MAX))?;
@@ -69,13 +69,6 @@ impl AsyncNet {
             next_listen: 0,
             giai_thich,
         })
-    }
-
-    /// **Sóng 161 (VD-559)** — giữ chữ ký cũ `new(bool) -> Self` cho embedder (source-compatible
-    /// từ trước S159). CLI dùng [`Self::try_new`]; panic chỉ xảy ra khi môi trường cạn fd — như
-    /// hành vi trước S159.
-    pub fn new(giai_thich: bool) -> Self {
-        Self::try_new(giai_thich).expect("khởi tạo reactor mạng (kiểm `ulimit -n`)")
     }
 
     pub(super) fn nhat_ky(&self, thao_tac: &str, p: &str) {

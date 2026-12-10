@@ -105,5 +105,6 @@ Quy ước vận hành:
 
 - **Chi phí**: Beam/Iceman là model **free** (0đ input/output). Chủ dự án chốt 2026-12-09: **không cần điều độ subagent theo khung giờ cao/thấp điểm DeepSeek**; có thể chạy nhiều subagent song song bất cứ lúc nào. Phiên chính vẫn ưu tiên low-peak cho refactor lớn, nhưng được phép chạy liên tục khi có việc.
 - **Không dùng 2 subagent cùng loại** cho một task; nếu một model không khả dụng, báo rõ và dùng model free khác có vai tương đương, không hạ chuẩn đối chiếu.
+- **Cặp đôi bắt buộc với Muse Ember 1.1 (chủ dự án, 2026-12-10)**: mỗi việc giao cho subagent thuộc model **khác** `opencode-go/muse-ember-1.1-free` (vd Iceman, SubQ) đều phải có thêm **một subagent Muse Ember 1.1 chạy cùng một prompt y hệt** (chỉ đổi tên tệp kết quả để tránh ghi đè) làm đối chiếu song song và bổ sung thông tin. Việc của chính Muse Ember 1.1 không cần bản sao. Khi một session của fleet kết thúc, giao việc mới ngay trong lượt xử lý kết quả đó — không để fleet hụt dưới 4 session chạy song song.
 - **Task cơ học nhỏ** (sửa import, chạy `fmt`, gom bảng) không cần cặp subagent; dùng trực tiếp phiên chính.
 - **Bằng chứng**: báo cáo subagent chỉ là đầu vào; kết luận cuối phải dựa trên A/B + test/cổng do phiên chính chạy và ghi vào `agent/reports/R<n>-viscript.{md,json}`.
