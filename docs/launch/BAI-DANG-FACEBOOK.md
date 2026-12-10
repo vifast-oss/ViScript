@@ -19,6 +19,7 @@ Mục tiêu: người mới học lập trình hiểu được ViScript là gì 
 ## Ảnh quảng bá
 
 - `web/brand/fb-viscript-1080x1350.png` — ảnh dọc 1080×1350 (xuất 2×, 2160×2700) cho Facebook/group; đính kèm bài đăng. Ảnh có sẵn domain, headline, code mẫu và thông số 0.3.0.
+- `web/brand/fb-viscript-cai-dat-1080x1350.png` — ảnh bổ sung về cài đặt: Windows, Linux, macOS (Apple Silicon + Intel), lệnh một dòng và lựa chọn không cần cài (web). Dùng khi bài đăng nhấn vào trải nghiệm cài đặt.
 - `web/brand/og-viscript.png` — ảnh ngang 1200×630 cho link preview/OG, đồng bộ style với ViFastOs/ViFastKey/ViFastTts.
 - Nguồn SVG: `web/brand/fb-viscript-1080x1350.svg` và `web/brand/og-viscript.svg`.
 

@@ -188,6 +188,13 @@ pathlib.Path(sys.argv[2]).write_text(
 print(f"# playground.json (dist): wasmUrl={sys.argv[3]}")
 PY
 
+# R3: mọi .json/.txt trong dist (kể cả tệp sinh) phải có sidecar SPDX.
+find "$DIST" -type f \( -name '*.json' -o -name '*.txt' \) -exec sh -c '
+  for f do
+    [ -f "$f.license" ] || printf "# SPDX-License-Identifier: MIT OR Apache-2.0\n" > "$f.license"
+  done
+' sh {} +
+
 # Kiểm cú pháp JS trong dist (node --check qua bản chép .mjs; thiếu node thì cảnh báo bỏ qua).
 if command -v node >/dev/null 2>&1; then
   for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST"/vendor/wasi-shim/*.js; do
