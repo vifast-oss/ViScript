@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Học theo tour — 12 bài chạy được ngay — ViScript trên web</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="./guide.css">
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
+<span class="brand"><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span>
 <a href="../index.html">Chạy code</a>
 <a href="./tour.html" aria-current="page">Học theo tour</a>
 <a href="./bat-dau-nhanh.html">Bắt đầu nhanh</a>
 <a href="./loi-thuong-gap.html">Lỗi thường gặp</a>
 </nav>
-<main>
+<main class="guide">
 <h1>Học theo tour — 12 bài chạy được ngay</h1>
 <p>Tour gồm 12 bài theo đúng thứ tự học: mỗi bài thêm một hoặc hai khái niệm mới, tái dùng khái niệm của các bài trước. Bấm <strong>Chạy bài này trên playground</strong> để nạp mã nguồn nguyên văn của bài vào ô soạn thảo rồi Chạy ngay tại chỗ — không cần cài đặt gì. Nếu gặp lỗi, xem trang <strong>Lỗi thường gặp</strong>.</p>
 <p>Kết quả mong đợi ghi dưới mỗi bài là các chuỗi mà bài đó phải in ra; chỉ cần thấy các chuỗi đó trong khung stdout là bài đã chạy đúng.</p>
@@ -24,6 +25,7 @@
 <pre class="code"><code># SPDX-License-Identifier: MIT OR Apache-2.0
 print(&quot;Xin chào, ViScript!&quot;)</code></pre>
 <p>Bạn sẽ thấy: <code>Xin chào, ViScript!</code>.</p>
+<div class="pg-embed" data-lesson="xin-chao"></div>
 <p><a href="../index.html?lesson=xin-chao">Chạy bài này trên playground</a></p>
 <h2>Bài 2 — Số có đơn vị (cấp độ 1/5)</h2>
 <p>Khám phá số có đơn vị: cộng dung lượng và thời lượng khác đơn vị vẫn đúng kết quả. Đơn vị đo là một phần của kiểu: dung lượng và thời lượng cộng được với nhau theo cùng loại.</p>
@@ -34,6 +36,7 @@ let b = 1kib
 print(a + b)          # 2.02kb
 print(2h + 30m)       # 2h30m</code></pre>
 <p>Bạn sẽ thấy: <code>2.02kb</code>, <code>2h30m</code>.</p>
+<div class="pg-embed" data-lesson="don-vi"></div>
 <p><a href="../index.html?lesson=don-vi">Chạy bài này trên playground</a></p>
 <h2>Bài 3 — Hàm đầu tiên (cấp độ 2/5)</h2>
 <p>Định nghĩa hàm có kiểu rõ ràng và dùng hàm để chào một người và bình phương một số. Hàm khai báo kiểu rõ ràng; biểu thức cuối thân hàm là giá trị trả về, không cần return.</p>
@@ -48,6 +51,7 @@ fn binh_phuong(x: int) -&gt; int:
 print(chao(&quot;Minh&quot;))
 print(binh_phuong(7))</code></pre>
 <p>Bạn sẽ thấy: <code>Chào Minh, hẹn gặp lại!</code>, <code>49</code>.</p>
+<div class="pg-embed" data-lesson="ham"></div>
 <p><a href="../index.html?lesson=ham">Chạy bài này trên playground</a></p>
 <h2>Bài 4 — Danh sách và biến đổi (cấp độ 2/5)</h2>
 <p>Dùng map, filter và sum để biến đổi và rút gọn một danh sách số. Ba dòng thực thi gồm hết ý tưởng: biến đổi từng phần tử, lọc theo điều kiện, rồi rút gọn.</p>
@@ -58,6 +62,7 @@ print(ds.map(x =&gt; x * 2))        # [2, 4, 6, 8]
 print(ds.filter(x =&gt; x &gt; 2))     # [3, 4]
 print(ds.sum())                  # 10</code></pre>
 <p>Bạn sẽ thấy: <code>[2, 4, 6, 8]</code>, <code>10</code>.</p>
+<div class="pg-embed" data-lesson="danh-sach"></div>
 <p><a href="../index.html?lesson=danh-sach">Chạy bài này trên playground</a></p>
 <h2>Bài 5 — Chuỗi Unicode (cấp độ 2/5)</h2>
 <p>Tách chuỗi thành từng ký tự Unicode, đảo ngược chuỗi và kiểm tra palindrome. Chuỗi được tách thành các scalar Unicode (ký tự), nên emoji và tiếng Việt có dấu đều xử lý đúng.</p>
@@ -80,6 +85,7 @@ fn main():
     print(&quot;madam palindrome={ok1}&quot;)
     print(&quot;abc palindrome={ok2}&quot;)</code></pre>
 <p>Bạn sẽ thấy: <code>tpircSiV</code>, <code>madam palindrome=true</code>.</p>
+<div class="pg-embed" data-lesson="chuoi-unicode"></div>
 <p><a href="../index.html?lesson=chuoi-unicode">Chạy bài này trên playground</a></p>
 <h2>Bài 6 — Tổng hợp danh sách và map (cấp độ 3/5)</h2>
 <p>Tính tổng bằng reduce, sắp xếp giảm dần và đảo ngược map mã vùng. Hai kỹ năng trước hợp lại: gộp danh sách bằng reduce và dùng map với khoá chuỗi.</p>
@@ -99,6 +105,7 @@ fn main():
     let nhan = list.reduce([&quot;đơn 1&quot;, &quot;đơn 2&quot;, &quot;đơn 3&quot;], &quot;&quot;, (acc, x) =&gt; acc + x + &quot;; &quot;)
     print(&quot;nhãn: &quot; + nhan)</code></pre>
 <p>Bạn sẽ thấy: <code>tổng: 305</code>, <code>đảo mã: {1: Bắc, 2: Nam, 3: Trung}</code>.</p>
+<div class="pg-embed" data-lesson="tong-hop"></div>
 <p><a href="../index.html?lesson=tong-hop">Chạy bài này trên playground</a></p>
 <h2>Bài 7 — Kiểm tra phiên bản (cấp độ 3/5)</h2>
 <p>So sánh các phiên bản với mốc tối thiểu và phân loại đạt, cũ hơn hay không hợp lệ. Điều kiện và vòng lặp trong một bài có kết quả đọc được: đạt, cũ hơn, hay không hợp lệ.</p>
@@ -132,6 +139,7 @@ fn main():
         Ok(s): s
         Err(e): e.message)</code></pre>
 <p>Bạn sẽ thấy: <code>1.10.0-rc.1 đạt</code>, <code>01.0.0 không hợp lệ</code>, <code>build bị bỏ qua: 0</code>.</p>
+<div class="pg-embed" data-lesson="version-gate"></div>
 <p><a href="../index.html?lesson=version-gate">Chạy bài này trên playground</a></p>
 <h2>Bài 8 — Báo cáo doanh số (cấp độ 3/5)</h2>
 <p>Gom doanh số theo khu vực, đếm tần suất và dùng gcd, lcm và kiểm tra số nguyên tố. Dữ liệu nằm trong hai danh sách song song; bài gom theo khu vực và đếm tần suất xuất hiện.</p>
@@ -161,6 +169,7 @@ fn main():
         Ok(s): print(&quot;2/3 = &quot; + s)
         Err(e): print(&quot;lỗi: &quot; + e.message)</code></pre>
 <p>Bạn sẽ thấy: <code>Bắc: 240</code>, <code>tổng: 520</code>, <code>97 nguyên tố? true</code>.</p>
+<div class="pg-embed" data-lesson="bao-cao-so"></div>
 <p><a href="../index.html?lesson=bao-cao-so">Chạy bài này trên playground</a></p>
 <h2>Bài 9 — Báo cáo TSV trong bộ nhớ (cấp độ 4/5)</h2>
 <p>Đọc dữ liệu TSV từ một chuỗi, cộng doanh thu theo khu vực và ghi lại thành TSV. Dữ liệu nằm trong một chuỗi vẫn xử lý được như một bảng: tách dòng, cộng dồn theo khu vực, ghi lại.</p>
@@ -194,6 +203,7 @@ fn main():
         Ok(s): print(s)
         Err(e): panic(&quot;encode: &quot; + e.message)</code></pre>
 <p>Bạn sẽ thấy: <code>Bắc	150</code>, <code>Nam	95</code>.</p>
+<div class="pg-embed" data-lesson="tsv-report"></div>
 <p><a href="../index.html?lesson=tsv-report">Chạy bài này trên playground</a></p>
 <h2>Bài 10 — Phân tích nhật ký (cấp độ 4/5)</h2>
 <p>Bóc tách từng dòng log bằng regex, đếm mức log và tính tổng thời gian cùng số lỗi. Mỗi dòng log được bóc bằng regex rồi đếm theo mức độ; đây là bài tách dữ liệu dài nhất tour.</p>
@@ -245,6 +255,7 @@ fn main():
         print(&quot;{khoa[j]}={dem[khoa[j]]}&quot;)
         j += 1</code></pre>
 <p>Bạn sẽ thấy: <code>lỗi=2 tổng_ms=145</code>, <code>INFO=3</code>.</p>
+<div class="pg-embed" data-lesson="log-analyzer"></div>
 <p><a href="../index.html?lesson=log-analyzer">Chạy bài này trên playground</a></p>
 <h2>Bài 11 — Cấu hình TOML và JSON (cấp độ 4/5)</h2>
 <p>Đọc cấu hình TOML nền, ghi đè bằng JSON merge patch và in cấu hình đã hợp nhất. Cấu hình nền viết bằng TOML, bản ghi đè bằng JSON merge patch: hai định dạng gặp nhau trong một bài.</p>
@@ -288,6 +299,7 @@ name = &quot;beta&quot;
         None: print(&quot;tls=?&quot;)
     print(json.encode_pretty(hop))</code></pre>
 <p>Bạn sẽ thấy: <code>port=9090</code>, <code>tls=true</code>.</p>
+<div class="pg-embed" data-lesson="toml-config"></div>
 <p><a href="../index.html?lesson=toml-config">Chạy bài này trên playground</a></p>
 <h2>Bài 12 — Báo cáo lớp học (tổng hợp) (cấp độ 5/5)</h2>
 <p>Tổng hợp kiểu SinhVien, điểm tuỳ chọn và kết quả có lỗi thành báo cáo lớp có xếp loại. Bài cuối tổng hợp: kiểu bản ghi, điểm tuỳ chọn kiểu <code>int?</code>, <code>Result</code> kèm <code>?</code>, và dấu <code>??</code> lấy mặc định.</p>
@@ -386,9 +398,11 @@ fn main():
         Err(loi):
             print(&quot;lỗi báo cáo: {loi}&quot;)</code></pre>
 <p>Bạn sẽ thấy: <code>An: 9 điểm (giỏi)</code>, <code>Em: 8 điểm (khá)</code>.</p>
+<div class="pg-embed" data-lesson="bao-cao-lop"></div>
 <p><a href="../index.html?lesson=bao-cao-lop">Chạy bài này trên playground</a></p>
 <hr>
 </main>
 <footer class="guide-foot"><a href="./tra-cuu.html">Tra cứu &amp; Thư viện chuẩn (khung chờ Pha 5)</a></footer>
+<script type="module" src="../playground.js"></script>
 </body>
 </html>

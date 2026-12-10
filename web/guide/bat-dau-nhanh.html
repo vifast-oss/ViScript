@@ -4,24 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bắt đầu nhanh trên web — ViScript trên web</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="./guide.css">
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
+<span class="brand"><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span>
 <a href="../index.html">Chạy code</a>
 <a href="./tour.html">Học theo tour</a>
 <a href="./bat-dau-nhanh.html" aria-current="page">Bắt đầu nhanh</a>
 <a href="./loi-thuong-gap.html">Lỗi thường gặp</a>
 </nav>
-<main>
+<main class="guide">
 <h1>Bắt đầu nhanh trên web</h1>
 <p>Trang này là bản web của tài liệu &quot;Bắt đầu nhanh với ViScript&quot;: khác biệt duy nhất là <strong>không cần cài đặt máy</strong>. Bạn viết mã ngay trong ô soạn thảo của trang Chơi/Chạy code và bấm <strong>Chạy</strong> — chương trình chạy trong trình duyệt của chính bạn, không gửi lên máy chủ.</p>
 <h2>1. Chương trình đầu tiên (30 giây)</h2>
 <p>Dán đoạn mã sau vào ô soạn thảo rồi bấm <strong>Chạy</strong>:</p>
 <pre class="code"><code>let ten = &quot;ViScript&quot;
 print(&quot;Xin chào, {ten}!&quot;)</code></pre>
+<div class="pg-embed" data-title="Thử ngay trên trang này"><template class="pg-source">let ten = "ViScript"
+print("Xin chào, {ten}!")
+</template></div>
 <p>Kết quả mong đợi ở khung <strong>stdout</strong>:</p>
 <pre class="code"><code>Xin chào, ViScript!</code></pre>
 <p>Hai điều cần để ý ngay từ chương trình đầu tiên:</p>
@@ -64,5 +68,6 @@ print(binh_phuong(7))</code></pre>
 <hr>
 </main>
 <footer class="guide-foot"><a href="./tra-cuu.html">Tra cứu &amp; Thư viện chuẩn (khung chờ Pha 5)</a></footer>
+<script type="module" src="../playground.js"></script>
 </body>
 </html>

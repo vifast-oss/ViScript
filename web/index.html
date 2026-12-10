@@ -3,46 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ViScript trên web — prototype</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'">
+<title>ViScript trên web — Chạy thử ngay, không cần cài đặt</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
-<a href="./index.html" aria-current="page">Chạy code</a>
-<a href="./guide/tour.html">Học theo tour</a>
-<a href="./guide/bat-dau-nhanh.html">Bắt đầu nhanh</a>
-<a href="./guide/loi-thuong-gap.html">Lỗi thường gặp</a>
+  <span class="brand"><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span>
+  <a href="./index.html" aria-current="page">Chạy code</a>
+  <a href="./guide/tour.html">Học theo tour</a>
+  <a href="./guide/bat-dau-nhanh.html">Bắt đầu nhanh</a>
+  <a href="./guide/loi-thuong-gap.html">Lỗi thường gặp</a>
 </nav>
+
 <main>
-  <h1>ViScript trên web <small>(prototype W1 — không có fs/net/proc/sqlite)</small></h1>
-
-  <label for="lesson">Bài học</label>
-  <select id="lesson">
-    <option value="">(mã tự soạn)</option>
-  </select>
-
-  <label for="source">Mã nguồn ViScript</label>
-  <textarea id="source" rows="12" spellcheck="false">print("Xin chào, ViScript!")
-</textarea>
-
-  <div class="row">
-    <button id="run" type="button">Chạy</button>
-    <label for="engine">Engine</label>
-    <select id="engine">
-      <option value="interp" selected>interp</option>
-      <option value="vm">vm</option>
-    </select>
-    <span id="status" role="status">đang khởi tạo worker…</span>
+  <h1>Chạy ViScript ngay trong trình duyệt
+    <small>Viết mã, bấm Chạy — chương trình biên dịch và chạy bằng WASM ngay trên máy bạn, không gửi đi đâu. Mặc định dùng engine VM.</small>
+  </h1>
+  <div class="chips" aria-label="Điểm nổi bật">
+    <span class="chip">12 bài học chạy được ngay</span>
+    <span class="chip">Không cần cài đặt</span>
+    <span class="chip">Không có fs/net/proc/sqlite trên web</span>
+    <span class="chip accent" id="engineChip">Engine mặc định: VM</span>
   </div>
 
-  <label for="stdout">stdout</label>
-  <pre id="stdout" class="out"></pre>
+  <div class="pg-layout">
+    <aside class="panel" aria-label="Danh sách bài học">
+      <h2>Bài học</h2>
+      <label class="sr-only" for="lesson">Chọn bài học</label>
+      <select id="lesson" class="lesson-search">
+        <option value="">(mã tự soạn)</option>
+      </select>
+      <input id="lessonFilter" type="search" class="lesson-search" placeholder="Lọc bài theo tên…" aria-label="Lọc bài học theo tên">
+      <ul id="lessonList" class="lesson-list"></ul>
+      <p class="hint">Chọn một bài để nạp mã nguồn vào ô soạn — hoặc cứ gõ mã của riêng bạn.</p>
+    </aside>
 
-  <label for="stderr">stderr / chẩn đoán</label>
-  <pre id="stderr" class="out"></pre>
+    <section aria-label="Khu vực chạy code">
+      <div id="lessonDesc" class="lesson-desc" hidden>
+        <strong id="lessonTitle"></strong>
+        <p id="lessonText"></p>
+      </div>
 
-  <div id="exit" class="exit"></div>
+      <label class="field-label" for="source">Mã nguồn ViScript</label>
+      <div class="editor-shell">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <div class="editor-stack">
+          <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+          <textarea id="source" rows="14" spellcheck="false" aria-label="Mã nguồn ViScript">print("Xin chào, ViScript!")
+</textarea>
+        </div>
+      </div>
+
+      <div class="runrow">
+        <button id="run" class="btn-run" type="button">▶ Chạy</button>
+        <div class="seg" role="group" aria-label="Engine chạy">
+          <button type="button" data-engine="vm" aria-pressed="true">VM</button>
+          <button type="button" data-engine="interp" aria-pressed="false">Interp</button>
+        </div>
+        <select id="engine" class="sr-only" aria-label="Engine">
+          <option value="interp">interp</option>
+          <option value="vm" selected>vm</option>
+        </select>
+        <button id="copyCode" class="btn-ghost" type="button">Sao chép mã</button>
+        <button id="downloadCode" class="btn-ghost" type="button">Tải .vis</button>
+        <span id="status" class="status-pill" role="status">đang khởi tạo worker…</span>
+        <span class="kbd-hint">Chạy nhanh: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+      </div>
+
+      <div class="out-head">
+        <h3 id="stdoutLabel">Kết quả (stdout)</h3>
+        <span class="spacer"></span>
+        <button id="copyOut" class="btn-ghost" type="button">Sao chép</button>
+      </div>
+      <pre id="stdout" class="out" aria-labelledby="stdoutLabel"></pre>
+
+      <div class="out-head">
+        <h3 id="stderrLabel">Chẩn đoán (stderr)</h3>
+      </div>
+      <pre id="stderr" class="out" aria-labelledby="stderrLabel"></pre>
+
+      <div id="exit" class="exit-line"></div>
+    </section>
+  </div>
 </main>
 <script type="module" src="app.js"></script>
 </body>

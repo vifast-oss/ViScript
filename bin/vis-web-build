@@ -58,7 +58,7 @@ if [ "$MODE" = dry-run ]; then
   plan "SHA8=\$(sha256sum $WASM_SRC | cut -c1-8)  # đặt tên assets/vis-wasm-run-<sha8>.wasm"
   plan "# TODO strip name section: chưa chốt — xem chú thích đầu file, bước này bị bỏ qua"
   plan "python3: kiểm web/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ vi-du/"
-  plan "lắp web/dist/: index.html style.css app.js worker.js vendor/ + guide/ nếu có + wasm <sha8> + playground.json (ghi thêm wasmUrl)"
+  plan "lắp web/dist/: index.html style.css app.js worker.js playground.js highlight.js vendor/ + guide/ nếu có + wasm <sha8> + playground.json (ghi thêm wasmUrl)"
   plan "node --check (qua bản chép .mjs tạm): dist/app.js dist/worker.js dist/vendor/wasi-shim/*.js"
   plan "cổng ngân sách: gzip -9 của wasm đích <= 2097152 B"
   plan "unset CARGO_TARGET_DIR  # artifact đích là đường canonical của workspace"
@@ -100,7 +100,7 @@ esac
 rm -rf "$DIST"
 mkdir -p "$DIST/assets"
 
-cp web/index.html web/style.css web/app.js web/worker.js "$DIST/"
+cp web/index.html web/style.css web/app.js web/worker.js web/playground.js web/highlight.js "$DIST/"
 cp -r web/vendor "$DIST/vendor"
 if [ -d web/guide ]; then cp -r web/guide "$DIST/guide"; fi
 cp "$WASM_SRC" "$DIST/assets/vis-wasm-run-$SHA8.wasm"
@@ -190,7 +190,7 @@ PY
 
 # Kiểm cú pháp JS trong dist (node --check qua bản chép .mjs; thiếu node thì cảnh báo bỏ qua).
 if command -v node >/dev/null 2>&1; then
-  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST"/vendor/wasi-shim/*.js; do
+  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/highlight.js" "$DIST"/vendor/wasi-shim/*.js; do
     tmp="$(mktemp "${TMPDIR:-/tmp}/vis-web-check-XXXXXX.mjs")"
     cp "$f" "$tmp"
     node --check "$tmp"

@@ -1,12 +1,221 @@
-body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 52rem; padding: 0 1rem; }
-h1 small { font-size: 0.9rem; font-weight: 400; }
-label { display: block; margin-top: 1rem; font-weight: 600; }
-textarea { width: 100%; font-family: ui-monospace, monospace; }
-.row { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.75rem; }
-.row label { display: inline; margin-top: 0; }
-.out { background: #111; color: #eee; padding: 0.75rem; min-height: 3rem; white-space: pre-wrap; word-break: break-word; }
-.exit { margin-top: 0.75rem; font-family: ui-monospace, monospace; }
-button:disabled { opacity: 0.5; }
-nav.mainnav { display: flex; gap: 1rem; flex-wrap: wrap; margin: 0 0 1rem; padding: 0.5rem 0; border-bottom: 1px solid #ccc; }
-nav.mainnav a { text-decoration: none; }
-nav.mainnav a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
+/* style.css — design system của playground ViScript trên web (VD-589, đồng bộ theme
+   hệ sinh thái từ VD-590): giấy kem ấm + điểm nhấn đỏ như vifast.org/key.vifast.org;
+   ô soạn là bảng mực nâu đậm cho tương phản. Font hệ thống phủ đủ tiếng Việt
+   (không đặt system-ui lên đầu vì bản CJK làm tách dấu — như các site anh em). */
+
+:root {
+  --paper: #fff8ec;
+  --surface: #fffcf7;
+  --surface-2: #f9efdc;
+  --ink: #3b2a22;
+  --ink-soft: #6b5546;
+  --muted: #7a6558;
+  --line: #eadbcc;
+  --accent: #c0392b;
+  --accent-2: #e5352b;
+  --accent-ink: #a93226;
+  --accent-strong: #a93226;
+  --accent-soft: #fbeae7;
+  --warn: #b45309;
+  --err: #b3261e;
+  --ok: #15803d;
+  --editor-bg: #2a1d16;
+  --editor-ink: #f5ebdd;
+  --hi-keyword: #ffb84d;
+  --hi-string: #a8e6a1;
+  --hi-number: #ff9e9e;
+  --hi-comment: #9a8778;
+  --hi-type: #7dd3c8;
+  --radius: 16px;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Helvetica, Arial, "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    "DejaVu Sans Mono", monospace;
+}
+
+::selection { background: #f3d9d4; color: var(--ink); }
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-ui);
+  background: var(--paper);
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.55;
+}
+a { color: var(--accent-ink); }
+a:hover { color: var(--accent); }
+
+.mainnav {
+  display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
+  padding: 0.8rem 1.25rem;
+  background: rgba(255, 248, 236, 0.94);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+  position: sticky; top: 0; z-index: 10;
+}
+.mainnav::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 62%, #f5a300 62%, #f5a300 100%);
+}
+.mainnav .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -1px; line-height: 1; color: var(--ink); margin-right: 0.4rem; }
+.mainnav .brand .red { color: var(--accent); }
+.mainnav .brand em { font-style: italic; }
+.mainnav .brand:hover .red { color: var(--accent-ink); }
+.mainnav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; padding: 0.2rem 0.1rem; }
+.mainnav a:hover { color: var(--accent); }
+.mainnav a[aria-current="page"] { color: var(--accent-ink); border-bottom: 2px solid var(--accent); }
+
+main { max-width: 76rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
+
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0.4rem 0 0.5rem; }
+h1 small { display: block; font-size: 0.98rem; font-weight: 400; color: var(--muted); margin-top: 0.35rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; }
+p.lede { color: var(--ink-soft); max-width: 46rem; }
+
+.chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.75rem 0 1.25rem; }
+.chip {
+  background: var(--paper); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 3px 10px; font-family: var(--font-mono); font-size: 0.78rem;
+}
+.chip.accent { background: var(--accent-soft); border-color: #f0c6be; color: var(--accent); font-weight: 700; }
+
+/* ---------- Bố cục playground chính ---------- */
+.pg-layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 880px) { .pg-layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 1rem;
+}
+.panel h2 { margin-top: 0; font-size: 1rem; }
+.panel .hint { color: var(--muted); font-size: 0.85rem; }
+
+.lesson-search { width: 100%; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; margin-bottom: 0.6rem; }
+.lesson-list { list-style: none; margin: 0; padding: 0; max-height: 26rem; overflow: auto; }
+.lesson-list button {
+  display: flex; width: 100%; gap: 0.5rem; align-items: baseline; text-align: left;
+  background: none; border: 0; border-radius: 8px; padding: 0.45rem 0.55rem;
+  font: inherit; color: var(--ink); cursor: pointer;
+}
+.lesson-list button:hover { background: var(--surface-2); }
+.lesson-list button[aria-current="true"] { background: var(--accent-soft); font-weight: 700; }
+.lesson-list .lv { color: var(--accent-ink); font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.lesson-list .free { color: var(--muted); }
+
+label.field-label { display: block; font-weight: 700; margin: 0 0 0.4rem; }
+select, input[type="search"] { font: inherit; }
+
+/* ---------- Ô soạn thảo (gutter + tô cú pháp sau textarea trong suốt) ---------- */
+.editor-shell {
+  display: flex; background: var(--editor-bg); border-radius: var(--radius);
+  border: 1px solid #4a3428; overflow: hidden;
+}
+.editor-shell .gutter {
+  padding: 0.8rem 0.45rem; text-align: right; user-select: none;
+  font-family: var(--font-mono); font-size: 0.92rem; line-height: 1.55;
+  color: #8a7364; background: #1d130d; overflow: hidden; white-space: pre;
+}
+.editor-stack { position: relative; flex: 1; min-width: 0; }
+.editor-stack pre.highlight, .editor-stack textarea {
+  margin: 0; padding: 0.8rem 0.9rem; font-family: var(--font-mono);
+  font-size: 0.92rem; line-height: 1.55; white-space: pre; overflow: auto;
+  tab-size: 4;
+}
+.editor-stack pre.highlight { position: absolute; inset: 0; color: var(--editor-ink); pointer-events: none; }
+.editor-stack textarea {
+  position: relative; width: 100%; height: 100%; min-height: 14rem;
+  background: transparent; color: transparent; caret-color: #ffb84d;
+  border: 0; outline: none; resize: vertical;
+}
+.editor-stack textarea:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.tok-kw { color: var(--hi-keyword); }
+.tok-str { color: var(--hi-string); }
+.tok-num { color: var(--hi-number); }
+.tok-com { color: var(--hi-comment); font-style: italic; }
+.tok-type { color: var(--hi-type); }
+
+/* ---------- Thanh chạy ---------- */
+.runrow { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-top: 0.8rem; }
+.btn-run {
+  background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+  padding: 0.55rem 1.4rem; font: inherit; font-weight: 700; cursor: pointer;
+}
+.btn-run:hover { background: var(--accent-strong, var(--accent-ink)); }
+.btn-run:disabled { opacity: 0.5; cursor: wait; }
+.btn-ghost {
+  background: var(--surface); color: var(--ink-soft); border: 1px solid var(--line);
+  border-radius: 8px; padding: 0.45rem 0.8rem; font: inherit; cursor: pointer;
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent-ink); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 0.45rem 0.85rem; font: inherit; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 700; }
+.seg button + button { border-left: 1px solid var(--line); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.status-pill {
+  display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; color: var(--ink-soft);
+}
+.status-pill::before {
+  content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%;
+  background: var(--warn); flex: none;
+}
+.status-pill[data-state="ready"]::before { background: var(--ok); }
+.status-pill[data-state="error"]::before { background: var(--err); }
+.status-pill[data-state="error"] { color: var(--err); }
+
+.kbd-hint { color: var(--muted); font-size: 0.82rem; }
+kbd { font-family: var(--font-mono); background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 0.3rem; }
+
+/* ---------- Khung kết quả ---------- */
+.out-head { display: flex; align-items: center; gap: 0.6rem; margin-top: 1.1rem; }
+.out-head h3 { margin: 0; font-size: 0.95rem; }
+.out-head .spacer { flex: 1; }
+pre.out {
+  background: var(--editor-bg); color: var(--editor-ink);
+  padding: 0.8rem 0.9rem; border-radius: var(--radius); min-height: 3.2rem;
+  white-space: pre-wrap; word-break: break-word;
+  font-family: var(--font-mono); font-size: 0.9rem; margin: 0.4rem 0 0;
+}
+pre.out.has-error { outline: 2px solid #7f1d1d; }
+.exit-line { margin-top: 0.6rem; font-family: var(--font-mono); font-size: 0.88rem; color: var(--ink-soft); }
+.exit-line .badge { border-radius: 999px; padding: 0.1rem 0.6rem; font-weight: 700; font-size: 0.82rem; }
+.exit-line .badge.ok { background: #dcfce7; color: var(--ok); }
+.exit-line .badge.bad { background: #fee2e2; color: var(--err); }
+
+.lesson-desc { background: var(--surface-2); border-radius: 8px; padding: 0.7rem 0.9rem; margin-bottom: 0.8rem; }
+.lesson-desc p { margin: 0.2rem 0; }
+
+/* ---------- Widget nhúng trong guide/tour ---------- */
+.pg-embed {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); padding: 0.8rem; margin: 0.8rem 0 1.4rem;
+}
+.pg-embed .editor-stack {
+  background: var(--editor-bg); border-radius: var(--radius); border: 1px solid #4a3428;
+}
+.pg-embed .editor-stack textarea { min-height: 7rem; font-size: 0.88rem; }
+.pg-embed .editor-stack pre.highlight { font-size: 0.88rem; }
+.pg-embed pre.out { min-height: 2.2rem; font-size: 0.86rem; }
+.pg-embed .runrow { margin-top: 0.6rem; }
+.pg-embed .pg-title { font-weight: 700; margin: 0 0 0.5rem; }
+.pg-embed .pg-title small { font-weight: 400; color: var(--muted); }
+
+/* ---------- Trang guide (dùng chung) ---------- */
+main.guide { max-width: 48rem; }
+pre.code {
+  background: var(--editor-bg); color: var(--editor-ink);
+  padding: 0.8rem 0.9rem; border-radius: var(--radius); overflow-x: auto;
+  font-family: var(--font-mono); font-size: 0.9rem;
+}
+code { font-family: var(--font-mono); font-size: 0.92em; background: var(--surface-2); border-radius: 4px; padding: 0 0.28em; }
+pre.code code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 0.8rem 0; }
+th, td { border: 1px solid var(--line); padding: 0.4rem 0.7rem; text-align: left; }
+
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,0 +1,229 @@
+// playground.js — widget playground nhúng vào trang guide/tour (VD-589).
+// Mỗi khối `.pg-embed` trở thành một ô soạn + nút Chạy + khung kết quả thu gọn,
+// chạy bằng cùng một Worker dùng chung (hàng đợi tuần tự, timeout cứng thì tạo
+// lại worker). Mã nguồn ban đầu lấy theo thứ tự: data-lesson (examples.json),
+// <template class="pg-source"> trong khối, rồi rỗng.
+// Engine mặc định VM (playground.json "defaultEngine", thiếu thì "vm").
+import { mountTextareaHighlight, highlightStaticBlocks } from "./highlight.js";
+
+const CONFIG = await (async () => {
+  try {
+    const r = await fetch(new URL("./playground.json", import.meta.url));
+    if (r.ok) return await r.json();
+  } catch { /* mặc định bên dưới */ }
+  return {};
+})();
+const TIMEOUT_MS = CONFIG.timeoutMs ?? 10000;
+const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
+const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
+const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
+const DEFAULT_ENGINE = CONFIG.defaultEngine === "interp" ? "interp" : "vm";
+
+let lessonsPromise = null;
+function loadLessons() {
+  if (!lessonsPromise) {
+    lessonsPromise = (async () => {
+      try {
+        const r = await fetch(new URL("./examples.json", import.meta.url));
+        return r.ok ? await r.json() : [];
+      } catch { return []; }
+    })();
+  }
+  return lessonsPromise;
+}
+
+// ---------- Worker dùng chung: một worker, hàng đợi tuần tự ----------
+let worker = null;
+let workerReady = false;
+let workerPromise = null;
+let seq = 0;
+let currentJob = null; // {id, resolve, timer}
+
+function spawnWorker() {
+  workerPromise = new Promise((resolve) => {
+    try { if (worker) worker.terminate(); } catch { /* bỏ qua */ }
+    workerReady = false;
+    worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+    const onMsg = (ev) => {
+      const msg = ev.data || {};
+      if (msg.type === "ready") {
+        workerReady = true;
+        worker.removeEventListener("message", onMsg);
+        worker.addEventListener("message", onWorkerMessage);
+        resolve(true);
+      } else if (msg.type === "init-error") {
+        worker.removeEventListener("message", onMsg);
+        resolve(false);
+      }
+    };
+    worker.addEventListener("message", onMsg);
+    worker.onerror = () => {
+      worker.removeEventListener("message", onMsg);
+      if (currentJob) { clearTimeout(currentJob.timer); currentJob.resolve({ error: "worker lỗi" }); currentJob = null; }
+      // Không spawn lại ngay (tránh vòng lặp spawn khi init hỏng liên tục) —
+      // lượt chạy kế tiếp tự spawn lười ở đầu task.
+      worker = null;
+      workerReady = false;
+      resolve(false);
+    };
+    worker.postMessage({ type: "init", wasmUrl: WASM_URL, outCapBytes: OUT_CAP_BYTES });
+  });
+  return workerPromise;
+}
+
+function onWorkerMessage(ev) {
+  const msg = ev.data || {};
+  if (!currentJob || msg.id !== currentJob.id) return;
+  const job = currentJob;
+  currentJob = null;
+  clearTimeout(job.timer);
+  if (msg.type === "run-done") job.resolve(msg);
+  else job.resolve({ error: msg.message || "lỗi lượt chạy" });
+}
+
+let queueTail = Promise.resolve();
+function runSource(source, engine) {
+  const task = async () => {
+    if (!worker || !workerReady) {
+      const ok = await spawnWorker();
+      if (!ok || !workerReady) return { error: "không khởi tạo được worker" };
+    }
+    const id = ++seq;
+    return await new Promise((resolve) => {
+      currentJob = { id, resolve, timer: null };
+      currentJob.timer = setTimeout(() => {
+        if (currentJob && currentJob.id === id) {
+          currentJob = null;
+          // Worker đang kẹt trong lượt vô hạn: terminate nó, nhưng KHÔNG spawn ngay —
+          // lượt chờ kế tiếp tự spawn ở đầu task (spawn eager ở đây bị lượt sau
+          // terminate mất worker vừa tạo, tốn một vòng init thừa).
+          try { if (worker) worker.terminate(); } catch { /* bỏ qua */ }
+          worker = null;
+          workerReady = false;
+          resolve({ timeout: true });
+        }
+      }, TIMEOUT_MS);
+      worker.postMessage({ type: "run", id, source, engine });
+    });
+  };
+  const p = queueTail.then(task, task);
+  queueTail = p.then(() => {}, () => {});
+  return p;
+}
+
+// ---------- Gắn widget vào từng khối .pg-embed ----------
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+async function mountEmbed(box) {
+  const lessonId = box.dataset.lesson || "";
+  const tpl = box.querySelector("template.pg-source");
+  const title = box.dataset.title || "";
+
+  const head = el("div", "pg-title");
+  head.append(document.createTextNode(title || "Chạy thử ngay trên trang này "));
+  const small = el("small");
+  small.textContent = "engine VM · không cần cài đặt";
+  head.appendChild(small);
+
+  const stack = el("div", "editor-stack");
+  const ta = document.createElement("textarea");
+  ta.spellcheck = false;
+  ta.setAttribute("aria-label", "Mã nguồn ViScript");
+  const pre = el("pre", "highlight");
+  pre.setAttribute("aria-hidden", "true");
+  stack.append(pre, ta);
+
+  const row = el("div", "runrow");
+  const btn = el("button", "btn-run", "▶ Chạy");
+  btn.type = "button";
+  const sel = document.createElement("select");
+  sel.setAttribute("aria-label", "Engine");
+  for (const v of ["vm", "interp"]) {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = v;
+    sel.appendChild(o);
+  }
+  sel.value = DEFAULT_ENGINE;
+  const status = el("span", "status-pill", "sẵn sàng");
+  status.dataset.state = "ready";
+  row.append(btn, sel, status);
+
+  const out = el("pre", "out");
+  out.hidden = true;
+
+  box.replaceChildren(head, stack, row, out);
+
+  let initial = "";
+  if (tpl) initial = tpl.content.textContent.replace(/^\n/, "");
+  if (lessonId) {
+    const lessons = await loadLessons();
+    const found = lessons.find((x) => x.id === lessonId);
+    if (found) {
+      initial = found.code;
+      if (!title) head.firstChild.textContent = found.title + " — chạy thử ngay tại chỗ ";
+    }
+  }
+  ta.value = initial;
+  ta.rows = Math.min(Math.max(initial.split("\n").length, 4), 14);
+  mountTextareaHighlight(ta, pre);
+
+  let widgetBusy = false;
+  async function doRun() {
+    if (widgetBusy) return; // Ctrl+Enter không xếp lượt trùng khi đang chạy
+    widgetBusy = true;
+    try {
+      await doRunInner();
+    } finally {
+      widgetBusy = false;
+    }
+  }
+
+  async function doRunInner() {
+    const source = ta.value;
+    if (new TextEncoder().encode(source).length > SOURCE_MAX_BYTES) {
+      out.hidden = false;
+      out.textContent = "source vượt " + SOURCE_MAX_BYTES + " byte — không gửi lên worker";
+      out.classList.add("has-error");
+      return;
+    }
+    btn.disabled = true;
+    status.textContent = "đang chạy…";
+    delete status.dataset.state;
+    out.hidden = false;
+    out.classList.remove("has-error");
+    out.textContent = "";
+    const r = await runSource(source, sel.value);
+    btn.disabled = false;
+    if (r.timeout) {
+      out.textContent = "Quá " + TIMEOUT_MS / 1000 + " giây — lượt chạy đã bị dừng. Hãy thử lại.";
+      out.classList.add("has-error");
+      status.textContent = "timeout"; status.dataset.state = "error";
+    } else if (r.error) {
+      out.textContent = r.error;
+      out.classList.add("has-error");
+      status.textContent = "lượt chạy lỗi"; status.dataset.state = "error";
+    } else {
+      out.textContent = (r.stdout || "") + (r.stderr ? "\n" + r.stderr : "");
+      if (r.stderr && r.exit !== 0) out.classList.add("has-error");
+      status.textContent = "exit " + r.exit + " · " + r.runMs + " ms";
+      status.dataset.state = r.exit === 0 ? "ready" : "error";
+    }
+  }
+  btn.addEventListener("click", doRun);
+  ta.addEventListener("keydown", (ev) => {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); doRun(); }
+  });
+}
+
+for (const box of document.querySelectorAll(".pg-embed")) {
+  mountEmbed(box);
+}
+
+// Tô màu các khối mã tĩnh trong guide (tour, bắt-đầu-nhanh, lỗi-thường-gặp…).
+highlightStaticBlocks(document);

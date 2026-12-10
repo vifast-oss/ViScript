@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lỗi thường gặp &amp; mã thoát — ViScript trên web</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="./guide.css">
 </head>
 <body>
 <nav class="mainnav" aria-label="Điều hướng chính">
+<span class="brand"><span class="red">Vi</span><em>Fast</em><span class="red">Script</span></span>
 <a href="../index.html">Chạy code</a>
 <a href="./tour.html">Học theo tour</a>
 <a href="./bat-dau-nhanh.html">Bắt đầu nhanh</a>
 <a href="./loi-thuong-gap.html" aria-current="page">Lỗi thường gặp</a>
 </nav>
-<main>
+<main class="guide">
 <h1>Lỗi thường gặp &amp; mã thoát</h1>
 <p>Khi chương trình chưa chạy được, hãy nhìn khung <strong>stderr / chẩn đoán</strong> trước: lỗi có dạng <code>Dòng X, cột Y: error VSxxxx: thông điệp</code> (bản thô có thể hiện đầu dòng kiểu <code>-:2:5: error VS…:</code>). Mã <code>VSxxxx</code> cho biết loại lỗi; ở máy thật còn tra được bằng <code>vis explain VSxxxx</code>.</p>
-<p>Một lưu ý quan trọng: parser <strong>báo lỗi đầu tiên trước</strong>. Sửa xong lỗi được báo đầu tiên rồi chạy lại để xem lỗi kế — đừng sửa lan man cả tệp cùng lúc.</p>
+<p>Một lưu ý quan trọng: parser <strong>thu hồi theo câu lệnh</strong> và báo các lỗi độc lập cùng lúc. Sửa từng lỗi được báo rồi chạy lại — đừng sửa lan man cả tệp cùng lúc.</p>
 <h2>Mã thoát</h2>
 <table><thead><tr><th>Mã</th><th>Ý nghĩa</th><th>Thường do</th></tr></thead><tbody><tr><td><code>0</code></td><td>Chạy sạch</td><td>—</td></tr><tr><td><code>1</code></td><td><code>main</code> trả <code>Err</code>, hoặc lệnh kiểm tra (<code>check</code>/<code>fmt --check</code>/<code>test</code>) thất bại</td><td>Chương trình tự báo lỗi dự kiến bằng <code>Result</code></td></tr><tr><td><code>2</code></td><td>Lỗi cú pháp/kiểu trước khi chạy; dùng sai lệnh; vi phạm quyền (<code>VS0604</code>)</td><td>Thường gặp nhất khi mới học</td></tr><tr><td><code>101</code></td><td>Trap lúc chạy (<code>VS05xx</code>)</td><td><code>assert</code> sai, chia cho 0, chỉ số ngoài phạm vi, tràn <code>i64</code>, <code>panic(...)</code>, vượt ngân sách</td></tr></tbody></table>
 <p>Lưu ý dễ lầm: <code>fn main() -&gt; int</code> trả về <code>3</code> vẫn thoát <strong>0</strong> — giá trị <code>int</code> trả về không phải mã thoát. Chỉ <code>Result::Err</code> từ <code>main</code> mới cho mã <strong>1</strong>.</p>
@@ -29,6 +30,10 @@ x = 2        # VS0413: let bất biến</code></pre>
 <p><code>let</code> không đổi được giá trị. Muốn thay đổi thì khai <code>var</code>:</p>
 <pre class="code"><code>var x = 1
 x = 2</code></pre>
+<div class="pg-embed" data-title="Thử lỗi VS0413 tại chỗ"><template class="pg-source">let x = 1
+x = 2        # VS0413: let bất biến
+</template></div>
+
 <h3>2. Khai trùng tên <code>var</code> — <code>VS0302</code></h3>
 <pre class="code"><code>var x = 1
 var x = 2    # VS0302: khai báo trùng trong cùng phạm vi</code></pre>
@@ -88,5 +93,6 @@ s[1]           # không đánh chỉ số trực tiếp vào chuỗi:
 <hr>
 </main>
 <footer class="guide-foot"><a href="./tra-cuu.html">Tra cứu &amp; Thư viện chuẩn (khung chờ Pha 5)</a></footer>
+<script type="module" src="../playground.js"></script>
 </body>
 </html>

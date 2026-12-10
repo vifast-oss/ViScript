@@ -8507,3 +8507,54 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   0 dep mới; không thêm test-binary cấp 1 (R8); wasm chỉ xuất hiện trong repo qua
   build ở `web/dist/` đã gitignore. Lát deploy `jp` là thao tác máy chủ tách riêng
   (không nằm trong commit sóng này, ghi ở báo cáo R124).
+
+### VD-589 — Web redesign (`plan/web-redesign`): giao diện playground hoàn chỉnh + nhúng vào bài học, mặc định VM *(A0, 2026-12-10)*
+
+- **Bối cảnh**: bản web lát repo (VD-588) dùng được nhưng thô — CSS tối thiểu 12 dòng,
+  không tô cú pháp, không số dòng, engine mặc định interp, trang guide/tour chỉ có
+  khối mã tĩnh + link sang trang chính. Chủ dự án yêu cầu làm lại cho dùng được thật:
+  CSS tử tế, playground nhúng vào từng bài học, engine mặc định VM.
+- **Sửa**:
+  1. `web/style.css` viết lại thành design system **đồng bộ theme hệ sinh thái ViFast**
+     (tham chiếu vifast.org/key.vifast.org theo chỉ đạo chủ dự án): giấy kem ấm
+     `#FFF8EC`, mực nâu `#3B2A22`, điểm nhấn đỏ `#C0392B`, viền `#EADBCC`, dải topline
+     đỏ/vàng 5px, wordmark `Vi`+`Fast` nghiêng; ô soạn giữ nền mực nâu đậm cho tương
+     phản mã. Thanh điều hướng dính sáng màu, chip giới thiệu, panel bài học, editor
+     tối có gutter, nút Chạy đỏ, segmented engine, status pill, khung kết quả + badge
+     exit, widget nhúng.
+  2. `web/index.html` bố cục mới: sidebar bài học (dropdown giữ nguyên hợp đồng cũ +
+     danh sách bấm được + ô lọc theo tên), mô tả bài đang chọn, editor có gutter số
+     dòng + lớp tô cú pháp sau textarea trong suốt (đồng bộ cuộn), thanh chạy với
+     segmented VM/Interp + nút sao chép mã/tải `.vis` + gợi ý Ctrl+Enter.
+  3. `web/app.js`: engine mặc định từ `playground.json` (`defaultEngine: "vm"`),
+     segmented control đồng bộ hai chiều với `<select id="engine">`, tô cú pháp bằng
+     scanner token (comment/chuỗi/từ khoá/số+đơn vị/kiểu) không innerHTML với dữ liệu
+     người dùng chưa escape, sao chép/tải xuống, badge exit màu theo kết quả,
+     `data-state` cho status pill. Mọi id cũ (`lesson/source/engine/run/status/stdout/
+     stderr/exit`) giữ nguyên — harness E2 không đổi một dòng.
+  4. `web/playground.js` (mới): widget nhúng dùng chung một Worker (hàng đợi tuần tự,
+     timeout cứng tạo lại worker) gắn vào mọi `.pg-embed` — tour nhúng **12 widget**
+     (mỗi bài một cái, mã nạp từ `examples.json`), bắt-đầu-nhanh và lỗi-thường-gặp
+     mỗi trang một widget từ `<template class="pg-source">` đi kèm. Widget mặc định VM.
+  5. `web/playground.json` thêm `"defaultEngine": "vm"`; CSP meta của mọi trang
+     guide đồng bộ với header nginx (`img-src 'self'`, thêm `frame-src 'none'`);
+     `main.guide` thu hẹp cột đọc; câu “parser báo lỗi đầu tiên trước” ở trang lỗi
+     thường gặp sửa thành mô tả thu hồi đúng VD-584.
+  6. `bin/vis-web-build` chép thêm `playground.js` vào dist + đưa vào danh sách
+     `node --check`.
+  7. Tô cú pháp dùng chung `web/highlight.js` (scanner trích từ `app.js`, qua
+     `node --check`): widget nhúng có overlay tô màu sau textarea như trang chính;
+     mọi khối mã tĩnh `<pre class="code">` trong guide được tô khi trang tải
+     (escape từng đoạn, gồm cả mã lỗi cố ý ở trang lỗi-thường-gặp).
+  8. `web/deploy/nginx.conf`: asset có đuôi không tồn tại trả 404 thật thay vì rơi
+     vào SPA fallback 200 HTML (location regex đuôi tệp + `^~` cho `/assets/` giữ
+     cache immutable); đường không đuôi vẫn fallback index như cũ.
+- **Test**: rebuild dist bằng `bin/vis-web-build --apply` (wasm không đổi sha
+  `095aadbd…`, gzip 1.476.339 B); `bin/vis-wasm-suite --no-build` **30/30**;
+  E2 trên `web/dist` mới **24/24 hai lần liên tiếp** (giao diện mới vẫn giữ đủ id
+  harness dùng); chụp màn hình Chrome headless kiểm tra trực quan trang chính +
+  tour (widget đủ 12, khối mã đọc được, trạng thái worker sẵn sàng);
+  `gate --fast` PASS (kỳ vọng, xoá dist trước khi chạy như các sóng trước).
+- **Bất biến**: 0 thay đổi mã runtime/CLI/worker (`worker.js` không đổi một dòng);
+  0 dep mới, không tài nguyên ngoài origin (CSP `font-src 'self'` giữ nguyên — font
+  hệ thống); wasm không chép vào repo (chỉ qua build ở `web/dist` đã gitignore).

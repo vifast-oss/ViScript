@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-581`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **577** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **578** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -591,3 +591,4 @@
 | VD-586 | Bin-hardening đợt 1 (`plan/bin-hardening`): vá đường nuốt lỗi lặng của script cổng (A1+1b) | đã chốt | 8400 |
 | VD-587 | Bin-hardening đợt 2 (`plan/bin-hardening`): `pipefail` + kiểm-mã process-substitution | đã chốt | 8442 |
 | VD-588 | Web W1 (`plan/web-w1-playground`): chép pack playground vào repo + rebuild wasm | đã chốt | 8476 |
+| VD-589 | Web redesign (`plan/web-redesign`): giao diện hoàn chỉnh + nhúng playground, mặc định VM | đã chốt | 8511 |
