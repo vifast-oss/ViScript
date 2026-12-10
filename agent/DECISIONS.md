@@ -8177,3 +8177,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   sau tệp không bị nuốt); `test/visup/install_test.sh` thêm ca 7d kênh stable qua latest
   (47 ok toàn bộ). `vis-dev gate --fast` PASS.
 - **Bất biến**: API giữ 317/26, 0 dep mới, không đổi hành vi runtime (chỉ installer + trợ giúp CLI).
+
+### VD-577 — Sóng 180 (`plan/std-getting-started`): bắt đầu nhanh + smoke vào cổng nhanh *(A0, 2026-12-10)*
+
+- **Bối cảnh**: MASTER-PLAN Pha 0 — người mới phải cài và chạy được trong 5 phút: README 503
+  dòng chôn bước dùng ngay sau chương cài đặt dài, thiếu trang riêng; `test/vi-du-smoke.sh`
+  (78 ca × 2 engine) chỉ chạy tay khi chốt sóng, không nằm trong `gate --fast` nên dễ bị bỏ sót.
+- **Sửa**:
+  1. `docs/getting-started.md` mới: cài (Linux/Windows, macOS ghi rõ chưa có asset), chương
+     trình đầu, lệnh thường gặp, bảng mã thoát, giới hạn thật (strict-caps mặc định bật,
+     parser báo lỗi đầu, macOS). README liên kết ngay đầu chương cài đặt.
+  2. `bin/vis-dev`: `do_gate_fast` chạy `test/vi-du-smoke.sh` sau L0 test (FAIL ⇒ cổng đỏ).
+  3. Test khóa `cli_it/getting_started`: trang tồn tại đủ mốc dùng-ngay, README liên kết,
+     cổng gọi smoke.
+- **Test**: lệnh trong tài liệu chạy thật (`vi-du/xin-chao.vis`, `vi-du/ham.vis` exit 0 đúng
+  output ghi); `vis-dev gate --fast` PASS (gồm smoke mới); `check_report --all` PASS.
+- **Bất biến**: API giữ 317/26, không đổi hành vi runtime/CLI; MASTER-PLAN: không GitHub
+  Actions, hạn chế soak, song song ps+psvn, `mps` bỏ qua (bận) ghi ở Pha phát hành.

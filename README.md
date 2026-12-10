@@ -37,6 +37,9 @@ visup.exe default stable
 
 *(Mở lại PowerShell sau khi chạy `install.ps1` để nhận `PATH` mới, hoặc thêm `%USERPROFILE%\.visup\bin` vào `PATH`.)*
 
+> **Mới dùng ViScript?** Đọc [Bắt đầu nhanh](docs/getting-started.md) — 5 phút từ cài đặt
+> tới chương trình đầu tiên, kèm bảng mã thoát và giới hạn thật cần biết.
+
 ### Kiểm tra sau khi cài
 
 ```sh
