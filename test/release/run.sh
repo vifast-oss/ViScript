@@ -89,7 +89,7 @@ if [ "${1:-}" = "build" ]; then
     printf 'stale test-child.exe — phải bị loại khỏi artifact\n' >"$dir/test-child.exe"
     exit 0
 fi
-echo "cargo 1.100.0 (fake test/release)"
+echo "cargo 1.100.1 (fake test/release)"
 EOF
 chmod +x "$TMP/bin/cargo"
 FAKE_PATH="$TMP/bin:$PATH"

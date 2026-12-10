@@ -10,23 +10,23 @@ tái lập được.
 
 | Tệp | Vai trò |
 |---|---|
-| `setup.ps1` | Kiểm + bảo đảm **đúng toolchain `1.100.0`** và **hai target std** của `bin/vis-targets`, in log môi trường; `-Check` thì chỉ kiểm, không cài |
+| `setup.ps1` | Kiểm + bảo đảm **đúng toolchain `1.100.1`** và **hai target std** của `bin/vis-targets`, in log môi trường; `-Check` thì chỉ kiểm, không cài |
 | `setup.md` | Tệp này: cách gọi, cái gì được cài, cái gì **không**, và cấu hình tham chiếu |
 
 ## 2. Vì sao phải ghim toolchain
 
-- Repo khai `rust-version = "1.100.0"` trong `Cargo.toml` và `channel = "1.100.0"` trong `rust-toolchain.toml`.
+- Repo khai `rust-version = "1.100.1"` trong `Cargo.toml` và `channel = "1.100.1"` trong `rust-toolchain.toml`.
 - Mọi lệnh đo/cổng vẫn đặt `RUSTUP_TOOLCHAIN` tường minh để không phụ thuộc kênh `stable` chuyển động:
 
 ```powershell
-$env:RUSTUP_TOOLCHAIN = "1.100.0-x86_64-pc-windows-msvc"
+$env:RUSTUP_TOOLCHAIN = "1.100.1-x86_64-pc-windows-msvc"
 $env:CARGO_TARGET_DIR = "C:\vis-target"
 $env:CARGO_TERM_COLOR = "never"
 ```
 
 ## 3. `setup.ps1` cài gì / không cài gì
 
-- **Cài:** toolchain `1.100.0-x86_64-pc-windows-msvc` **nếu thiếu** và **hai target std** (`wasm32-unknown-unknown`, `x86_64-unknown-linux-gnu`) phục vụ `bin/vis-targets`.
+- **Cài:** toolchain `1.100.1-x86_64-pc-windows-msvc` **nếu thiếu** và **hai target std** (`wasm32-unknown-unknown`, `x86_64-unknown-linux-gnu`) phục vụ `bin/vis-targets`.
 - **Không:** `rustup update`, không đổi toolchain mặc định, không cài target khác, không `sudo`, không cài Build Tools/gói OS, không reboot. `-Check` chỉ kiểm, **không cài** (thiếu ⇒ exit 1).
 
 ## 4. Chạy
@@ -52,7 +52,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File infra\windows\setup.ps1 -Che
 | Mục | Giá trị |
 |---|---|
 | Máy | `PSVN` · Microsoft Windows 11 Home 64-bit (`x86_64`) |
-| Toolchain ghim | `1.100.0-x86_64-pc-windows-msvc` (`cargo`, `clippy`, `rust-std`, `rustc`, `rustfmt`) |
+| Toolchain ghim | `1.100.1-x86_64-pc-windows-msvc` (`cargo`, `clippy`, `rust-std`, `rustc`, `rustfmt`) |
 | Build Tools | VS 2022 Community (MSVC + Windows SDK) |
 | Git Bash | `C:\Program Files\Git\bin\bash.exe` (không dùng bash WSL cho cổng Windows) |
 | Repo / target | `C:\Users\ps\viscript-moi` (`core.autocrlf false`) · dọn `target/` sau mỗi đợt chạy (giữ trống `C:` ≥ 20 GB) |

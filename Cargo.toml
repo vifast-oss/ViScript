@@ -42,7 +42,7 @@ members = [
 version = "0.2.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-rust-version = "1.100.0"
+rust-version = "1.100.1"
 repository = "https://github.com/vifast-oss/ViScript"
 
 # **ST-296b (VD-281/VD-282)**: gom **mọi phiên bản phụ thuộc bên ngoài** của workspace về một

@@ -8257,3 +8257,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `vis-plugin-host` 35 PASS, `vis-pkg` PASS; `gate --fast` PASS.
 - **Bất biến**: 0 `unsafe`, 0 dep mới, API 317/26; hành vi song song nhiều test/plugin giữ nguyên
   (tên riêng mỗi lần gọi — mạnh hơn cơ chế pid+đếm cũ).
+
+### VD-581 — Sóng toolchain (`plan/std-toolchain-1101`): nâng ghim 1.100.0 → 1.100.1 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: chủ dự án yêu cầu đặt toolchain mặc định lên bản mới nhất trên cả hai máy
+  `ps`/`psvn` và nâng ghim của dự án theo. Bản stable mới nhất hiện nay là **1.100.1**
+  (2026-11-27; con số "0.101.0" trong manifest là phiên bản nội bộ của cargo). Hai máy đã cài
+  1.100.1 và đặt mặc định từ trước sóng này; ghim trong repo còn ở 1.100.0.
+- **Sửa** (đồng bộ mọi chỗ ghim đang sống): `rust-toolchain.toml` (channel + comment VD-252),
+  `rust-version` của workspace gốc và của `vis-host-wasm`, fallback trong
+  `bin/_vis-toolchain.sh`, `infra/linux/Dockerfile` (`rust:1.100.1-bookworm`),
+  `infra/windows/setup.ps1` (kèm hash rustc `20ddd0171` của 1.100.1) + `measure.sh` + `setup.md`,
+  README/CONTRIBUTING, cargo giả trong `test/release/run.sh`. Giữ nguyên các ghi chép lịch sử
+  (BENCHMARKS đo ở 1.100.0, ADR, QUEUE cũ).
+- **Kiểm chứng**: trong thư mục dự án `rustc --version` = 1.100.1 (cả hai máy qua cổng);
+  `test/toolchain/run.sh` (khớp channel ↔ rust-version), `test/release/run.sh`,
+  `gate --fast` PASS trên cả hai máy dưới toolchain mới.
+- **Bất biến**: không đổi mã sản phẩm; MSRV nâng lên 1.100.1 (tiền phát hành, không người dùng ngoài).

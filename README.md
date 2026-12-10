@@ -476,7 +476,7 @@ ok 2 - cong_so_am
 
 ## Biên dịch từ mã nguồn
 
-Nếu bạn muốn build trực tiếp từ kho mã nguồn (cần **Rust `1.100.0`** — repo ghim qua [`rust-toolchain.toml`](rust-toolchain.toml), cài tại [rustup.rs](https://rustup.rs)):
+Nếu bạn muốn build trực tiếp từ kho mã nguồn (cần **Rust `1.100.1`** — repo ghim qua [`rust-toolchain.toml`](rust-toolchain.toml), cài tại [rustup.rs](https://rustup.rs)):
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git

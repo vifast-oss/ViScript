@@ -2,12 +2,12 @@
 # ST-136 (VD-136, VD-140) — tái lập **thành phần toolchain** cho máy đo Windows (`psvn`).
 #
 # Vì sao: số đo Windows trong VS2 chỉ so sánh được với `ps`/macOS khi **cùng một toolchain**.
-# `ps` đo bằng rustc 1.100.0 (0ef1bc386) và repo khai `rust-version = "1.100.0"`; trên `psvn`
+# `ps` đo bằng rustc 1.100.1 (20ddd0171) và repo khai `rust-version = "1.100.1"`; trên `psvn`
 # "stable" là kênh chuyển động ⇒ mọi lệnh đo phải ghim
-# `RUSTUP_TOOLCHAIN=1.100.0-x86_64-pc-windows-msvc`.
+# `RUSTUP_TOOLCHAIN=1.100.1-x86_64-pc-windows-msvc`.
 #
 # Dùng:
-#   powershell -NoProfile -File setup.ps1                   # kiểm + cài toolchain 1.100.0 + 2 target std (idempotent)
+#   powershell -NoProfile -File setup.ps1                   # kiểm + cài toolchain 1.100.1 + 2 target std (idempotent)
 #   powershell -NoProfile -File setup.ps1 -Check            # CHỈ kiểm; thiếu ⇒ exit 1, không cài gì
 #   powershell -NoProfile -File setup.ps1 -Log C:\env.log   # ghi thêm log môi trường (mặc định $HOME\vis-setup.log)
 #
@@ -34,7 +34,7 @@ param(
 $ErrorActionPreference = "Stop"
 # Console Windows mặc định cp1252 ⇒ đặt UTF-8 để tiếng Việt trong log không bị hỏng.
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
-$Toolchain = "1.100.0-x86_64-pc-windows-msvc"
+$Toolchain = "1.100.1-x86_64-pc-windows-msvc"
 $WantedTargets = @("wasm32-unknown-unknown", "x86_64-unknown-linux-gnu")   # cần cho bin/vis-targets
 
 function Say([string]$m) { Write-Output $m }

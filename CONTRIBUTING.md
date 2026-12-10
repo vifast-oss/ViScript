@@ -12,7 +12,7 @@ cd ViScript
 ./vis run vi-du/xin-chao.vis
 ```
 
-Cần: Rust `1.100.0` (ghim tại `rust-toolchain.toml`, kèm `rustfmt` và `clippy`), `python3` (cho bộ kiểm báo cáo và `test/readme-examples.py`), `git`.
+Cần: Rust `1.100.1` (ghim tại `rust-toolchain.toml`, kèm `rustfmt` và `clippy`), `python3` (cho bộ kiểm báo cáo và `test/readme-examples.py`), `git`.
 
 ## 2. Trước khi gửi thay đổi
 

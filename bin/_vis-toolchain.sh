@@ -18,7 +18,7 @@ vis_required_rust_version() {
     local v
     v="$(sed -n 's/^[[:space:]]*rust-version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' \
         "$root/Cargo.toml" 2>/dev/null | head -n1)"
-    printf '%s\n' "${v:-1.100.0}"
+    printf '%s\n' "${v:-1.100.1}"
 }
 
 vis_semver_of() {
