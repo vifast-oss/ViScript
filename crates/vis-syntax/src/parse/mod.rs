@@ -7,8 +7,10 @@
 //!
 //! - **Lossless**: nguồn parse thành công ⇒ `cst.render(&out.text) == out.text` (khoảng trắng là
 //!   gap giữa hai lá, chú thích được gắn tường minh — xem [`crate::cst`]).
-//! - **Mỗi tệp lỗi đúng 1 lỗi đầu** (VD-35): parser dừng ngay chẩn đoán cú pháp đầu tiên ở cấp
-//!   tệp, không báo dồn, không panic; CST vẫn chứa toàn bộ token để render lại được.
+//! - **Thu hồi theo câu lệnh** (VD-584, thay nửa (ii) của VD-35): parser dừng câu lệnh hỏng,
+//!   ghi chẩn đoán, đồng bộ tới cuối dòng rồi parse tiếp; trần 20 chẩn đoán (`MAX_PARSER_DIAGS`)
+//!   thì phần còn lại thành một node thô. Không panic; CST vẫn chứa toàn bộ token để render
+//!   lại được. Chế độ lệnh (`Mode::Command`) giữ gate một-lỗi-đầu ở tầng `parse` của `api.rs`.
 //! - Mã lỗi cú pháp lấy từ **sổ riêng** `vis_diag::SYNTAX_CODES` (`VS0201`, `VS0202`) — không
 //!   sửa sổ từ vựng `CODES` (VD-35).
 //!
@@ -40,7 +42,7 @@ pub struct ParseOutput {
     /// Văn bản đã chuẩn hoá (mốc của mọi `span`).
     pub text: String,
     pub cst: Cst,
-    /// Chẩn đoán từ vựng + **tối đa một** chẩn đoán cú pháp (lỗi đầu).
+    /// Chẩn đoán từ vựng + chẩn đoán cú pháp đã thu hồi (tối đa 20, `MAX_PARSER_DIAGS`).
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -61,7 +63,14 @@ pub struct Parser<'a> {
     /// nhận **kết thúc khối ngầm** cho `if`/`match` dạng biểu thức nằm trong đối số/danh sách/
     /// ngoặc — chỉ khi thật sự trong ngoặc, không nới lỏng cấp câu lệnh.
     delim: usize,
+    /// **VD-584**: chẩn đoán cú pháp đã thu hồi theo câu lệnh (thứ tự nguồn, trần
+    /// `MAX_PARSER_DIAGS`); `api.rs` drain vào [`ParseOutput::diagnostics`] sau chẩn đoán lex.
+    loi: Vec<Diagnostic>,
 }
+
+/// **VD-584**: trần số chẩn đoán cú pháp thu hồi trong một tệp — đạt trần thì phần token
+/// còn lại thành một node thô duy nhất rồi dừng (tránh dump chẩn đoán lặp lại vô ích).
+pub(super) const MAX_PARSER_DIAGS: usize = 20;
 
 /// Lỗi cú pháp đầu tiên — chuyển thành [`Diagnostic`] ở [`parse`].
 pub struct PErr(pub Diagnostic);

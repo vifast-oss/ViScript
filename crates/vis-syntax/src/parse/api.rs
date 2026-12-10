@@ -29,13 +29,9 @@ pub fn parse_voi(text: &str, tokens: Vec<Token>, mode: Mode) -> ParseOutput {
         }
     } else {
         let mut p = Parser::new(&tokens, text);
-        match p.file() {
-            Ok(n) => n,
-            Err(d) => {
-                diags.push(d.0);
-                p.raw_program_from_current()
-            }
-        }
+        let n = p.file();
+        diags.extend(std::mem::take(&mut p.loi));
+        n
     };
     let mut cst = Cst::new(root, tokens);
     if let Some(s) = cmd_sexp {
@@ -116,13 +112,9 @@ pub fn parse(src: &str, mode: Mode) -> ParseOutput {
         }
     } else {
         let mut p = Parser::new(&tokens, &text);
-        match p.file() {
-            Ok(n) => n,
-            Err(d) => {
-                diags.push(d.0);
-                p.raw_program_from_current()
-            }
-        }
+        let n = p.file();
+        diags.extend(std::mem::take(&mut p.loi));
+        n
     };
     let mut cst = Cst::new(root, tokens);
     if let Some(s) = cmd_sexp {

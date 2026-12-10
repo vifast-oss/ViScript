@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! "Mỗi tệp lỗi đúng **1 lỗi đầu**" (VD-35) — ngoài 3 ca `!ERR` của golden biểu thức.
+//! Thu hồi theo câu lệnh (**VD-584**, thay hợp đồng “1 lỗi đầu” VD-35) — ngoài 3 ca `!ERR`
+//! của golden biểu thức.
 //!
-//! Parser phải dừng ở chẩn đoán cú pháp đầu tiên ở cấp tệp, không báo dồn, không panic; mã lấy từ
-//! sổ cú pháp `vis_diag::SYNTAX_CODES` (`VS0201` chung, `VS0202` cho `50%`).
+//! Parser ghi chẩn đoán rồi đồng bộ tới cuối câu lệnh hỏng và parse tiếp (trần 20 chẩn
+//! đoán), không panic, không rơi token; mã lấy từ sổ cú pháp `vis_diag::SYNTAX_CODES`
+//! (`VS0201` chung, `VS0202` cho `50%`).
 
 use vis_syntax::{parse, Mode};
 
@@ -48,21 +50,26 @@ fn moi_tep_loi_dung_mot_loi_dau() {
             d[0].1 > 0,
             "nguồn {src:?}: lỗi phải tại chỗ vi phạm (không phải token đầu)"
         );
+        // **VD-584**: thu hồi không được rơi token — CST vẫn lossless trên đường lỗi.
+        let out = parse(src, Mode::Script);
+        assert!(day_du_la(&out), "nguồn {src:?}: token bị rơi khỏi leaves()");
+        assert_eq!(out.cst.render(&out.text), out.text, "nguồn {src:?}");
     }
 }
 
 #[test]
 fn ba_ca_err_cua_golden_dung_ma_va_vi_tri() {
     // Hai ca không kết hợp: lỗi tại **toán tử thứ hai**, không phải đầu tệp.
+    // (**VD-584**: kiểm chẩn đoán **đầu** — thu hồi có thể thêm chẩn đoán phụ sau đó.)
     for src in ["a .. b .. c", "1 < x < 10", "1 < x <= 10"] {
         let d = diags(src);
-        assert_eq!(d.len(), 1, "{src:?}: đúng 1 lỗi");
+        assert!(!d.is_empty(), "{src:?}: phải có lỗi");
         assert_eq!(d[0].0, "VS0201");
         assert!(d[0].1 > 0, "{src:?}: lỗi không được báo ở token đầu");
     }
     // `50%`: VS0202 + gợi ý `50pct` (L3, golden #30).
     let d = diags("50%");
-    assert_eq!(d.len(), 1);
+    assert!(!d.is_empty());
     assert_eq!(d[0].0, "VS0202");
     assert!(
         d[0].2.contains("50pct"),
@@ -74,6 +81,39 @@ fn ba_ca_err_cua_golden_dung_ma_va_vi_tri() {
 
 fn has_kind(n: &vis_syntax::Node, kind: vis_syntax::NodeKind) -> bool {
     n.kind == kind || n.children().any(|c| has_kind(c, kind))
+}
+
+/// **S186 lát 0 (parser recovery)**: mọi token sig (không chú thích/EOF) phải có mặt
+/// đúng thứ tự trong `leaves()` — token bị rơi khi `Err` unwind sẽ lộ ở đây dù
+/// `render` tự lấp gap vẫn khớp.
+fn day_du_la(out: &vis_syntax::ParseOutput) -> bool {
+    let toks = &out.cst.tokens;
+    let loc = |k: &vis_syntax::Kind| {
+        !matches!(
+            k,
+            vis_syntax::Kind::Comment | vis_syntax::Kind::DocComment | vis_syntax::Kind::Eof
+        )
+    };
+    let mong: Vec<u32> = toks
+        .iter()
+        .enumerate()
+        .filter(|(_, t)| loc(&t.kind))
+        .map(|(i, _)| i as u32)
+        .collect();
+    let co: Vec<u32> = out
+        .cst
+        .leaves()
+        .into_iter()
+        .filter(|i| loc(&toks[*i as usize].kind))
+        .collect();
+    co == mong
+}
+
+fn tim_kind(n: &vis_syntax::Node, kind: vis_syntax::NodeKind) -> Option<&vis_syntax::Node> {
+    if n.kind == kind {
+        return Some(n);
+    }
+    n.children().find_map(|c| tim_kind(c, kind))
 }
 
 #[test]
@@ -117,8 +157,112 @@ fn tep_sach_khong_co_chan_doan() {
     );
 }
 
-/// **Sóng 161 (VD-559)** — hồi quy recovery: hai lỗi **độc lập** (lexer `$` dòng 1, parser `@`
-/// dòng 2) vẫn cho **đúng 2** chẩn đoán theo thứ tự nguồn, không panic, không nuốt lỗi sau.
+/// **S186 lát 0 (VD-584)**: hai lỗi trong thân hàm phải thu hồi tại chỗ — FnDecl + các
+/// câu lệnh lành (let y, return) còn nguyên trong cây.
+#[test]
+fn hai_loi_trong_than_ham_thu_hoi() {
+    let src = "fn main():\n    let x =\n    let y = 1\n    1 +\n    return y\n";
+    let out = parse(src, Mode::Script);
+    let d = diags(src);
+    assert_eq!(d.len(), 2, "phải đúng 2 chẩn đoán: {d:?}");
+    assert!(d.iter().all(|x| x.0 == "VS0201"), "cả hai VS0201: {d:?}");
+    assert_eq!(d[0].1, 22, "lỗi 1 tại NEWLINE sau `let x =`: {d:?}");
+    assert_eq!(d[1].1, 44, "lỗi 2 tại NEWLINE sau `1 +`: {d:?}");
+    let f = tim_kind(&out.cst.root, vis_syntax::NodeKind::FnDecl)
+        .expect("FnDecl phải còn trong cây sau thu hồi");
+    assert!(
+        has_kind(f, vis_syntax::NodeKind::LetStmt),
+        "LetStmt (y) phải còn trong thân hàm"
+    );
+    assert!(
+        has_kind(f, vis_syntax::NodeKind::ReturnStmt),
+        "ReturnStmt phải còn trong thân hàm"
+    );
+    assert!(day_du_la(&out), "mọi token sig phải còn trong leaves()");
+    assert_eq!(out.cst.render(&out.text), out.text);
+}
+
+/// **S186 review P1**: thụt lề sai cấp (INDENT thừa ở đầu tệp / trong khối) phải là
+/// chẩn đoán, không bị nuốt lặng thành lá khi thu hồi.
+#[test]
+fn thut_le_sai_cap_phai_thanh_chan_doan() {
+    for src in [
+        "  let x = 1\n",
+        "fn f():\n    let x = 1\n        let y = 2\n",
+    ] {
+        let out = parse(src, Mode::Script);
+        let d = diags(src);
+        assert!(
+            d.iter().any(|x| x.0 == "VS0201"),
+            "{src:?}: thụt lề sai cấp phải có VS0201: {d:?}"
+        );
+        assert!(day_du_la(&out), "{src:?}: token không được rơi");
+        assert_eq!(out.cst.render(&out.text), out.text, "{src:?}");
+    }
+}
+
+/// **S186 lát 0**: lỗi tại EOF phải dừng gọn (1 chẩn đoán, không treo) và không rơi token.
+#[test]
+fn loi_tai_eof_khong_lap_vo_han() {
+    for (src, muon) in [("let x =", 7usize), ("fn f(:", 5usize)] {
+        let out = parse(src, Mode::Script);
+        let d = diags(src);
+        assert_eq!(d.len(), 1, "{src:?}: đúng 1 chẩn đoán: {d:?}");
+        assert_eq!(d[0].0, "VS0201", "{src:?}: {d:?}");
+        assert_eq!(d[0].1, muon, "{src:?}: vị trí lỗi: {d:?}");
+        assert!(
+            day_du_la(&out),
+            "{src:?}: token trước điểm lỗi không được rơi"
+        );
+        assert_eq!(out.cst.render(&out.text), out.text, "{src:?}");
+    }
+}
+
+/// **S186 lát 0**: lỗi trong khối thụt lề không được ăn mất DEDENT — câu lệnh sau
+/// khối ở cấp tệp vẫn parse thành LetStmt riêng.
+#[test]
+fn loi_trong_khoi_sau_dedent_nguyen_cau() {
+    let src = "fn f():\n    ...\nlet z = 1\n";
+    let out = parse(src, Mode::Script);
+    let d = diags(src);
+    assert_eq!(d.len(), 1, "đúng 1 chẩn đoán: {d:?}");
+    assert_eq!(d[0].0, "VS0201", "{d:?}");
+    assert_eq!(d[0].1, 12, "lỗi tại `..` đầu dòng 2: {d:?}");
+    assert!(
+        tim_kind(&out.cst.root, vis_syntax::NodeKind::FnDecl).is_some(),
+        "FnDecl phải còn trong cây"
+    );
+    assert!(
+        out.cst
+            .root
+            .children()
+            .any(|c| c.kind == vis_syntax::NodeKind::LetStmt),
+        "LetStmt (z) phải ở cấp tệp sau DEDENT"
+    );
+    assert!(day_du_la(&out), "mọi token sig phải còn trong leaves()");
+    assert_eq!(out.cst.render(&out.text), out.text);
+}
+
+/// **S186 lát 0**: trần chẩn đoán — 25 lỗi độc lập bị chặn đúng ở 20 (raw-node + dừng).
+#[test]
+fn tran_chan_doan_dung_o_max() {
+    let src = "1 +\n".repeat(25);
+    let d = diags(&src);
+    assert_eq!(d.len(), 20, "phải dừng đúng trần 20: {} chẩn đoán", d.len());
+    assert!(d.iter().all(|x| x.0 == "VS0201"), "tất cả VS0201");
+    let out = parse(&src, Mode::Script);
+    assert!(
+        day_du_la(&out),
+        "token sau trần vẫn phải còn trong leaves() (raw)"
+    );
+    assert_eq!(out.cst.render(&out.text), out.text);
+}
+
+/// **Sóng 161 (VD-559)**, giữ kỳ vọng đo thật ở **VD-584** — hai dòng đều hỏng cuối dòng
+/// (`$` lexer dòng 1, `@` dòng 2): đúng **2** chẩn đoán theo thứ tự nguồn. Token `$` bị
+/// lexer loại khỏi luồng sig nên câu dòng 1 vẫn kết thúc ở NEWLINE sạch (không phát sinh
+/// chẩn đoán parser tại `$` như dự đoán ban đầu của checklist); dòng 2 thiếu NEWLINE tại
+/// `@` là chẩn đoán parser duy nhất. Không panic, không nuốt lỗi sau.
 #[test]
 fn hai_loi_doc_lap_giu_thu_tu_va_khong_panic() {
     let src = "let a = 1 $\nlet b = 2 @\n";
@@ -126,6 +270,9 @@ fn hai_loi_doc_lap_giu_thu_tu_va_khong_panic() {
     assert_eq!(d.len(), 2, "phải đúng 2 chẩn đoán: {d:?}");
     assert_eq!(d[0].0, "VS0103", "lỗi 1 phải là lexer: {d:?}");
     assert_eq!(d[0].1, 10, "lỗi 1 tại `$` (byte 10): {d:?}");
-    assert_eq!(d[1].0, "VS0201", "lỗi 2 phải là parser: {d:?}");
-    assert!(d[1].1 > d[0].1, "lỗi 2 phải sau lỗi 1: {d:?}");
+    assert_eq!(
+        d[1].0, "VS0201",
+        "lỗi 2 phải là parser (thiếu NEWLINE dòng 2): {d:?}"
+    );
+    assert_eq!(d[1].1, 22, "lỗi 2 tại `@` (byte 22): {d:?}");
 }

@@ -24,6 +24,7 @@ impl<'a> Parser<'a> {
             pos: 0,
             da_bind: crate::parse::cmd::ten_mac_dinh(),
             delim: 0,
+            loi: Vec::new(),
         }
     }
 
@@ -200,6 +201,49 @@ impl<'a> Parser<'a> {
     /// Token không mong đợi ⇒ VS0201.
     pub(super) fn err_here(&mut self, msg: impl Into<String>) -> PErr {
         self.err_code(&vis_diag::SYNTAX_CODES[0], msg)
+    }
+
+    /// **VD-584**: ghi một chẩn đoán thu hồi — lặng lẽ bỏ qua khi đã đạt trần
+    /// [`super::MAX_PARSER_DIAGS`] (vòng lặp cấp tệp/khối xử lý trần bằng raw-node + dừng).
+    pub(super) fn bao_loi(&mut self, d: Diagnostic) {
+        if self.loi.len() < super::MAX_PARSER_DIAGS {
+            self.loi.push(d);
+        }
+    }
+
+    /// **VD-584 (P13/P14)**: khôi phục `delim` về điểm bắt đầu câu lệnh rồi đẩy thẳng các
+    /// token đã ăn dở (`sig[start_pos..pos]`, trừ EOF) thành lá — **không bump lại** để
+    /// khỏi cộng đôi `delim`/rơi token khi `Err` unwind qua nhiều tầng.
+    pub(super) fn tai_dung_doan(
+        &mut self,
+        elems: &mut Vec<Elem>,
+        start_pos: usize,
+        start_delim: usize,
+    ) {
+        self.delim = start_delim;
+        let end = self.pos.min(self.sig.len());
+        for i in start_pos..end {
+            let idx = self.sig[i];
+            if self.toks[idx as usize].kind != Kind::Eof {
+                elems.push(Elem::Token(idx));
+            }
+        }
+    }
+
+    /// **VD-584**: đồng bộ tới cuối câu lệnh hỏng — ăn token tới trước `NEWLINE` (ăn đúng
+    /// một `NEWLINE` đó), dừng **trước** `DEDENT` không ăn, dừng tại EOF. Tiến thẳng bằng
+    /// `pos` (không qua `bump()`) để không cộng đôi `delim` đã khôi phục ở bước trước.
+    pub(super) fn dong_bo_cau_lenh(&mut self, elems: &mut Vec<Elem>) {
+        while !self.at_eof() && !self.at_kind(Kind::Dedent) {
+            let la_newline = self.at_kind(Kind::Newline);
+            elems.push(Elem::Token(self.leaf()));
+            if self.pos + 1 < self.sig.len() {
+                self.pos += 1;
+            }
+            if la_newline {
+                break;
+            }
+        }
     }
 
     pub(crate) fn err_code(&self, code: &'static vis_diag::Code, msg: impl Into<String>) -> PErr {

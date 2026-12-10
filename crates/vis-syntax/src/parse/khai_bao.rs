@@ -2,7 +2,7 @@
 //! **ST-116**: nhóm khai báo cấp tệp của parser (A.1) — tách khỏi `parse/mod.rs` cho luật R1.
 //! Chỉ **di chuyển** mã; logic/thứ tự/API không đổi (ST-114a `file` vẫn do lex/parse gắn).
 
-use super::{PResult, Parser};
+use super::{PResult, Parser, MAX_PARSER_DIAGS};
 use crate::cst::{Elem, Node, NodeKind};
 use crate::lex::token::Kind;
 
@@ -11,22 +11,47 @@ impl<'a> Parser<'a> {
     ///
     /// A.1 viết `item*`, nhưng ví dụ tài liệu chạy được (dòng 290/342/535/549) đặt **câu lệnh**
     /// ở cấp tệp — script ViScript chạy được như vậy; nên cấp tệp nhận cả `stmt` của A.2.
-    pub(super) fn file(&mut self) -> PResult<Node> {
+    pub(super) fn file(&mut self) -> Node {
         let mut elems = Vec::new();
-        while self.at_kind(Kind::Newline) {
-            elems.push(self.bump());
-        }
+        // **VD-584**: bất biến tiến triển — mỗi vòng hoặc ăn ≥1 token (stray-consume,
+        // tai_dung/dong_bo sau lỗi), hoặc đứng tại EOF; trần thì raw-node một lần rồi dừng.
         while !self.at_eof() {
-            if self.at_item_start() {
-                let it = self.item()?;
-                Self::push_node(&mut elems, it);
-            } else {
-                let s = self.stmt()?;
-                Self::push_node(&mut elems, s);
+            if self.loi.len() >= MAX_PARSER_DIAGS {
+                let raw = self.raw_program_from_current();
+                Self::push_node(&mut elems, raw);
+                break;
             }
-            self.require_line_end(&mut elems)?;
+            // **S186 review P1**: không ăn `INDENT` thừa ở đây — thụt lề sai cấp phải
+            // thành chẩn đoán (qua đường Err + đồng bộ), không nuốt lặng thành lá.
+            while matches!(self.tok().kind, Kind::Newline | Kind::Dedent) {
+                elems.push(self.bump());
+            }
+            if self.at_eof() {
+                break;
+            }
+            let start_pos = self.pos;
+            let start_delim = self.delim;
+            let ket = if self.at_item_start() {
+                self.item()
+            } else {
+                self.stmt()
+            };
+            match ket {
+                Ok(n) => {
+                    Self::push_node(&mut elems, n);
+                    if let Err(d) = self.require_line_end(&mut elems) {
+                        self.bao_loi(d.0);
+                        self.dong_bo_cau_lenh(&mut elems);
+                    }
+                }
+                Err(d) => {
+                    self.bao_loi(d.0);
+                    self.tai_dung_doan(&mut elems, start_pos, start_delim);
+                    self.dong_bo_cau_lenh(&mut elems);
+                }
+            }
         }
-        Ok(self.node(NodeKind::Program, elems))
+        self.node(NodeKind::Program, elems)
     }
 
     /// Token bắt đầu một item A.1 (khác với câu lệnh).

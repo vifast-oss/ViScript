@@ -4,7 +4,7 @@
 //! **ST-318f** — tách **nguyên văn** khỏi `parse/mod.rs` (R1 mềm): chỉ đổi vị trí,
 //! token/AST/CST/thứ tự chẩn đoán/API không đổi.
 
-use super::{PResult, Parser};
+use super::{PResult, Parser, MAX_PARSER_DIAGS};
 use crate::cst::{Elem, Node, NodeKind};
 use crate::lex::token::Kind;
 
@@ -42,10 +42,36 @@ impl<'a> Parser<'a> {
         if self.at_kind(Kind::Newline) {
             elems.push(self.bump());
             elems.push(self.expect_indent()?);
+            // **VD-584**: thu hồi theo câu lệnh trong khối — lỗi một câu không mất
+            // FnDecl/câu lành quanh nó; đồng bộ dừng trước DEDENT để `take_dedent` ăn.
             while !self.at_kind(Kind::Dedent) && !self.at_eof() {
-                let s = self.stmt()?;
-                Self::push_node(&mut elems, s);
-                self.require_line_end(&mut elems)?;
+                if self.loi.len() >= MAX_PARSER_DIAGS {
+                    while !self.at_eof() && !self.at_kind(Kind::Dedent) {
+                        elems.push(self.bump());
+                    }
+                    break;
+                }
+                // **S186 review P1**: `INDENT` thừa không nuốt lặng — để `stmt()` báo lỗi.
+                if self.at_kind(Kind::Newline) {
+                    elems.push(self.bump());
+                    continue;
+                }
+                let start_pos = self.pos;
+                let start_delim = self.delim;
+                match self.stmt() {
+                    Ok(s) => {
+                        Self::push_node(&mut elems, s);
+                        if let Err(d) = self.require_line_end(&mut elems) {
+                            self.bao_loi(d.0);
+                            self.dong_bo_cau_lenh(&mut elems);
+                        }
+                    }
+                    Err(d) => {
+                        self.bao_loi(d.0);
+                        self.tai_dung_doan(&mut elems, start_pos, start_delim);
+                        self.dong_bo_cau_lenh(&mut elems);
+                    }
+                }
             }
             if let Some(d) = self.take_dedent() {
                 elems.push(d);

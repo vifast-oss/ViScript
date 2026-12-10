@@ -8333,3 +8333,38 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   thật thì bắt buộc thêm `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`); API-STD 317/26 +
   API-CODES 57 giữ nguyên, 0 dep mới; 18 lượt `VS0501` còn lại trong docs sống đã phân
   loại đúng và giữ nguyên; vùng cấm sửa (archive/JOURNAL/reports/ADR) không đụng.
+
+### VD-584 — Sóng 186 (`plan/std-parser-recovery`): parser thu hồi theo câu lệnh thay fail-fast VD-35 *(A0, 2026-12-10)*
+
+- **Bối cảnh**: VD-35 nửa (ii) bắt parser dừng ngay chẩn đoán cú pháp đầu tiên ở cấp tệp —
+  một lỗi trong thân hàm làm mất toàn bộ `FnDecl` và mọi khai báo lành phía sau trong cây
+  (LSP/tools mù theo). Tiền phát hành (chưa người dùng) là lúc thay hợp đồng này rẻ nhất.
+- **Sửa** (Đường A — thu hồi tại `file()` + `suite()`, thay VD-35 nửa (ii)):
+  1. `Parser` thêm trường `loi: Vec<Diagnostic>` + hằng `MAX_PARSER_DIAGS = 20`
+     (`parse/mod.rs`); `Parser::new` không đổi chữ ký (4 điểm gọi ở `api.rs` nguyên vẹn).
+  2. Ba helper trong `parse/co_so.rs`: `bao_loi` (ghi chẩn đoán, lặng khi quá trần),
+     `tai_dung_doan` (khôi phục `delim` về điểm bắt đầu câu lệnh rồi đẩy thẳng token đã
+     ăn dở thành lá, không bump lại — token không rơi khi `Err` unwind), và
+     `dong_bo_cau_lenh` (ăn tới trước `NEWLINE` ăn đúng một, dừng trước `DEDENT` không ăn,
+     dừng tại EOF, tiến thẳng bằng `pos` không qua `bump()`).
+  3. `file()` (`parse/khai_bao.rs`): đầu mỗi vòng ăn NEWLINE/INDENT/DEDENT thừa thành lá
+     (tiến triển ở cấp tệp); kiểm trần đầu vòng — đạt 20 thì đẩy node thô một lần rồi dừng;
+     bắt `Err` từ item/stmt và từ `require_line_end` theo khuôn trên. Chữ ký nội bộ đổi
+     `PResult<Node>` → `Node` (đúng 2 caller ở `api.rs`).
+  4. `suite()` khối thụt lề (`parse/lenh.rs`): cùng khuôn thu hồi trong khối; đồng bộ dừng
+     trước `DEDENT` để `take_dedent` tiêu thụ đúng vai trò — lỗi trong khối không ăn mất
+     DEDENT, câu lệnh sau khối ở cấp tệp vẫn nguyên.
+  5. `api.rs` hai nhánh Script drain `p.loi` sau chẩn đoán lex (thứ tự lex-trước-parser
+     giữ nguyên qua `parse_file`). Nhánh Command + gate một-lỗi-đầu ở `api.rs` **không đổi
+     một chữ** (golden ST-06 giữ nguyên).
+- **Test**: ca mới T1 (hai lỗi trong thân hàm — còn `FnDecl` + LetStmt/ReturnStmt lành),
+  T2 (lỗi tại EOF không treo + `day_du_la` khóa token không rơi), T3 (lỗi trong khối sau
+  DEDENT còn LetStmt cấp tệp), T12 (25 lỗi dừng đúng trần 20); helper `day_du_la` khóa
+  `leaves()` đủ token sig. Kỳ vọng cũ sửa kèm lý do: `hai_loi_doc_lap…` giữ 2 chẩn đoán
+  (token `$` của lexer không vào luồng sig — đo thật tại HEAD), `moi_tep_loi_dau…` thêm
+  `day_du_la`+render từng nguồn, `doc_fixtures` khối loại trừ: ≥1 lỗi + lossless (thay
+  đúng-1-lỗi VD-35), completion LSP fallback 54→55 mục (tên hàm `f` được thu hồi nên có
+  mặt). `syntax_it` 75/75; `gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`.
+- **Bất biến**: 0 `unsafe`, 0 dep mới; chữ ký API công khai của `parse` giữ nguyên;
+  API-STD 317/26, API-CODES 57 (không mã mới — thu hồi chỉ đổi số lượng/thứ tự báo lỗi,
+  mã vẫn lấy từ sổ `SYNTAX_CODES` sẵn có); chế độ lệnh giữ hợp đồng một-lỗi-đầu.

@@ -162,7 +162,7 @@ fn fixture_tai_lieu_15_khoi_du_than_parse_sach() {
         }
     }
 
-    // Mỗi khối đủ thân phải sạch; mỗi khối loại trừ phải **hỏng** (đúng vai trò) và đúng 1 lỗi.
+    // Mỗi khối đủ thân phải sạch; mỗi khối loại trừ phải **hỏng** (đúng vai trò, ≥1 lỗi).
     let mut unexpected: Vec<String> = Vec::new();
     for (line, msg) in &failing {
         if !DOC_EXCLUDED_SYNTAX.contains(line) {
@@ -196,7 +196,9 @@ fn fixture_tai_lieu_15_khoi_du_than_parse_sach() {
 
 #[test]
 fn khoi_loai_tru_dung_mot_loi_dau() {
-    // VD-35: lỗi đầu rồi dừng ⇒ mỗi khối loại trừ đúng **1** chẩn đoán (không báo dồn).
+    // **VD-584** (thay VD-35): parser thu hồi theo câu lệnh ⇒ khối loại trừ vẫn phải
+    // **hỏng** (≥1 chẩn đoán cú pháp) nhưng không còn đúng 1 lỗi — các lỗi độc lập
+    // trong cùng khối đều được báo (trần 20). CST vẫn lossless.
     let blocks = extract_vis_blocks(&doc_file_with_blocks());
     for (line, reason) in excluded() {
         let b = blocks
@@ -204,11 +206,9 @@ fn khoi_loai_tru_dung_mot_loi_dau() {
             .find(|b| b.start_line == line)
             .unwrap_or_else(|| panic!("không có khối dòng {line}"));
         let out = parse(&b.body, Mode::Script);
-        assert_eq!(
-            out.diagnostics.len(),
-            1,
-            "khối loại trừ dòng {line} ({reason}) phải đúng 1 lỗi, thật {}",
-            out.diagnostics.len()
+        assert!(
+            !out.diagnostics.is_empty(),
+            "khối loại trừ dòng {line} ({reason}) phải hỏng (≥1 lỗi), thật 0"
         );
         assert!(
             out.cst.render(&out.text) == out.text,
