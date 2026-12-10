@@ -85,3 +85,13 @@
   `/tmp/mg-{nv1-run,nv2-win,mobile}.png`, `/tmp/repl-{desktop,mobile}.png` ở máy làm việc.
 - **Rollback của lượt này:**
   `ssh root@100.104.111.17 "cd /opt/viscript-web && mv dist dist.bad-20261210174142 && mv dist.bak-20261210174142 dist && docker compose up -d --build"`
+
+## Deploy hợp nhất stdin + web song song — 2026-12-10 (sau R129)
+
+- **Đích:** cùng `/opt/viscript-web` trên `jp`; artifact từ mã nguồn
+  `8e3f8577` (merge `plan/web-stdin-input` vào `main`) qua `bin/vis-web-build --apply`
+  rồi `VIS_WEB_ROOT=/home/ps/ViScript web/deploy/vis-web-deploy.sh --apply`.
+- **Nghiệm thu:** `/healthz` ok; trang sân chơi có ô dữ liệu đầu vào và bài
+  nhập bàn phím; khối mã tĩnh có icon sao chép góc phải kèm padding chừa chỗ.
+- **Rollback của lượt này:**
+  `ssh root@100.104.111.17 "cd /opt/viscript-web && mv dist dist.bad-20261210190226 && mv dist.bak-20261210190226 dist && docker compose up -d --build"`

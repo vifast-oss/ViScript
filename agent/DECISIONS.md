@@ -8698,7 +8698,7 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   REPL từng dòng (`let x = 2` → `print(x * 3)` ra `6` một lần, khối `fn` nhiều
   dòng, dòng lỗi không chốt và giữ nguyên văn, xoá phiên);
   node round-trip 12 bài + lồng sâu 2000 mức 13 ms không tràn stack;
-  `gate --fast` hai máy (kỳ vọng).
+  `gate --fast` PASS trên `ps` (cây hợp nhất) và `psvn` (commit tính năng), smoke 94/94.
 - **Bất biến**: `worker.js` không đổi; `app.js` logic không đổi (chỉ chuyển
   trang); 0 tệp Rust; không thêm bài vào `examples.json`/`vi-du` đợt này
   (điểm cuối bị VD-593 sửa: đợt ví dụ thêm 7 bài vào `examples.json`/`vi-du`).
@@ -8814,7 +8814,8 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   1. Thêm `io.read_line() -> Result[str, Error]` ở **cuối** bảng registry
      (giữ nguyên index mọi hàm cũ, tiền lệ VD-556): đọc một dòng, bỏ `
 ` rồi
-     `` cuối, EOF trả `Ok("")`, cap 8 MiB/dòng; dispatch chặn ở frame async
+     `
+` cuối, EOF trả `Ok("")`, cap 8 MiB/dòng; dispatch chặn ở frame async
      như `read_stdin`. Trait `IoHost` có mặc định `Err` cho host chưa hỗ trợ.
   2. Host native đọc dòng thật từ stdin qua khoá đệm chung với `read_stdin`
      (đã kiểm chứng đọc hai dòng rồi đọc phần dư vẫn đúng thứ tự); host WASM
