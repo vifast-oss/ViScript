@@ -84,7 +84,7 @@ $VISUP_HOME/
 
 Khi chạy `vis ...` (proxy `visup`), toolchain được chọn theo thứ tự:
 
-1. `+spec` ở đối số đầu tiên (ví dụ `vis +0.1.0 run app.vis`) — chỉ áp dụng một lần.
+1. `+spec` ở đối số đầu tiên (ví dụ `vis +0.2.0 run app.vis`) — chỉ áp dụng một lần.
 2. Biến môi trường `VIS_TOOLCHAIN`.
 3. `override` theo thư mục (`visup override set ...`).
 4. Tệp ghim `vis-toolchain.toml` hoặc `.vis-version` (tìm từ CWD đi lên).
@@ -100,13 +100,13 @@ Nếu không xác định được, `visup` báo lỗi rõ và gợi ý lệnh c
 [toolchain]
 channel = "stable"
 # hoặc
-# channel = "0.1.0"
+# channel = "0.2.0"
 ```
 
 `.vis-version`:
 
 ```text
-0.1.0
+0.2.0
 ```
 
 ## Bảng lệnh CLI
@@ -151,9 +151,9 @@ Extension ViScript ưu tiên `vis` theo thứ tự: `viscript.serverPath` (nếu
 Thành phần hỗ trợ: `wasm-runtime`, `vscode-ext`. Tệp cài đặt được lưu tại `<toolchain>/components/<name>/` cùng `SHA256SUMS` và `component.meta`.
 
 ```bash
-visup component list --toolchain 0.1.0
-visup component add vscode-ext --from-file ./viscript.vsix --sha256 <64-hex> --toolchain 0.1.0
-visup component remove vscode-ext --toolchain 0.1.0
+visup component list --toolchain 0.2.0
+visup component add vscode-ext --from-file ./viscript.vsix --sha256 <64-hex> --toolchain 0.2.0
+visup component remove vscode-ext --toolchain 0.2.0
 ```
 
 ## CI / Air-gapped
@@ -164,9 +164,9 @@ visup component remove vscode-ext --toolchain 0.1.0
 - name: Cài visup
   run: sh install.sh --from-dir ./dist --home $HOME/.visup --no-modify-path
 - name: Cài toolchain
-  run: $HOME/.visup/bin/visup toolchain install 0.1.0 --from-archive ./dist/vis-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+  run: $HOME/.visup/bin/visup toolchain install 0.2.0 --from-archive ./dist/vis-0.2.0-x86_64-unknown-linux-gnu.tar.gz
 - name: Kiểm tra
-  run: $HOME/.visup/bin/visup verify 0.1.0
+  run: $HOME/.visup/bin/visup verify 0.2.0
 ```
 
 ### Mirror nội bộ / air-gapped

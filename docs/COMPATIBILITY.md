@@ -15,7 +15,7 @@
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
 | Khoá gói `vis.lock` (`crates/vis-loader/src/lock_meta.rs`) | `LOCK_PHIEN_BAN = 3` (trường `manifest_hash`, `sig`, `checksum_db`, `deps`) |
 | Giá trị lõi | `size_of::<Value>() == 32` |
-| Mã thoát CLI | `0` (thành công) / `1` (lỗi chẩn đoán/thất bại) / `2` (dùng sai) / `101` (panic) / `130` (ngắt) |
+| Mã thoát CLI | `0` (thành công) / `1` (lỗi chẩn đoán/thất bại) / `2` (dùng sai) / `3`/`4` (sandbox không cưỡng chế/đọc được) / `101` (panic) / `130` (ngắt) |
 
 ## 2. Hợp đồng ngôn ngữ & an toàn
 

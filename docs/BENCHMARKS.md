@@ -3,7 +3,7 @@
 
 Tài liệu này ghi lại kết quả đo **thực tế** của bộ 11 bài benchmark so sánh đa ngôn ngữ tại `test/bench/compare/` (10 bài lịch sử + `str_concat` từ Sóng 116). Số liệu được sinh tự động bằng `bin/vis-bench-compare` và lưu bản thô ngoài repo (xem mục Tái lập).
 
-> Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 10 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
+> Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 11 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
 
 ## Sóng 116 — bộ 11 bài (2026-12-09)
 
@@ -274,4 +274,4 @@ bin/vis-lock -- ./bin/vis-bench-compare --bin target/release/vis --runs 5 --warm
 bin/vis-lock -- ./bin/vis-bench-compare --bin target/release/vis --runs 5 --warmup 1 --markdown > /tmp/visbench/bench.md
 ```
 
-Ghi chú: giữ máy yên tĩnh (`loadavg < 2.0`) khi so sánh số; không ghim CPU. Kết quả thô của lần công bố Sóng 110 nằm ngoài repo tại `/home/ps/vislogs/st419b-bench-compare.{json,md}` kèm `.sha256` (`json` sha256 `e0316f20…6cdb563c`, `md` sha256 `e7415137…effdfedd`); lần đo Markdown lặp lại cho kết quả tương đương (ví dụ `fib_iter` 10.102 ms, `fib_rec` 31.653 ms).
+Ghi chú: giữ máy yên tĩnh (`loadavg < 2.0`) khi so sánh số; không ghim CPU. Kết quả thô của lần công bố Sóng 110 nằm ngoài repo tại thư mục log cá nhân `st419b-bench-compare.{json,md}` kèm `.sha256` (`json` sha256 `e0316f20…6cdb563c`, `md` sha256 `e7415137…effdfedd`); lần đo Markdown lặp lại cho kết quả tương đương (ví dụ `fib_iter` 10.102 ms, `fib_rec` 31.653 ms).

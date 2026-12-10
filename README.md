@@ -467,7 +467,7 @@ ok 2 - cong_so_am
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — bảng tra cứu chi tiết ViScript ↔ Python ↔ Rust ↔ TS/JS.
 - [`vi-du/`](vi-du/) — các ví dụ chạy được: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert).
 - [`docs/VISUP.md`](docs/VISUP.md) — hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
-- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 10 bài micro-benchmark, kèm cách tái lập.
+- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 11 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.2.0` (SemVer `0.x`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) — cài đặt và cấu hình extension VS Code.
@@ -492,7 +492,7 @@ cd ViScript
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` — 24 crate Rust trong workspace chính (`0.1.0`), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `crates/` — 24 crate Rust trong workspace chính (`0.2.0`), kiến trúc 5 tầng DAG, 0 `unsafe`.
 - `vis-host-wasm/` — workspace độc lập cho runner WASI (`wasm32-wasip1`).
 - `bin/` — bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `vi-du/`, `test/`, `editors/vscode/` — đặc tả, ví dụ, bộ kiểm thử và extension VS Code.

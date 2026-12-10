@@ -802,7 +802,7 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 
 | Mã | Nghĩa |
 |---|---|
-| `0` | thành công; `main` trả `Ok`/giá trị thường |
+| `0` | thành công; `main` trả `Ok`/giá trị thường; trợ giúp `--help`/`-h`/`help` |
 | `1` | `main` trả `Err`; `vis check`/`vis fmt --check` có chẩn đoán; `vis test` có ca đỏ |
 | `2` | lỗi dùng, lỗi cú pháp/kiểu **trước khi chạy**, vi phạm quyền `[quyền]` |
 | `3` | `--sandbox`/`--sandbox-check` trên nền không cưỡng chế được |
@@ -909,7 +909,7 @@ vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public
 vis doctor [--json] | vis version [--json]
 ```
 
-Từ `v0.1.1`, `vis run`/`vis test` mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` vẫn được nhận để tương thích script cũ. Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
+Từ `v0.1.1`, `vis run`/`vis test` mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` vẫn được nhận để tương thích script cũ. Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua). `--help`/`-h`/`help` và `vis <lệnh> --help` in trợ giúp ra **stdout**, exit **0** (không phải lỗi dùng); đối số sau `--` không bị nuốt.
 
 ### 9.2 `vis run`
 
@@ -1107,7 +1107,7 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 | `test/doc-examples` | mọi khối `vis`/`vish-session` trong `docs/*.md` phải parse/check được (trừ allowlist) |
 | `test/cmd`, `test/modules`, `test/pkg`, `test/plugin-wasi` | chế độ lệnh, module, gói, plugin WASI |
 | `crates/*/tests` | unit/integration toàn bộ 24 crate (gồm `crates/vis-host-linux/tests`), host conformance, LSP, security, Landlock (`R8 ≤ 40`, hiện `37/40`) |
-| `./vis-dev gate --fast` | fmt + clippy + luật R1..R10 + DAG 5 tầng + rustdoc + readme-examples + vscode-check + self-test + build + doc-examples + L0 |
+| `./vis-dev gate --fast` | fmt + clippy + luật R1..R10 + DAG 5 tầng + rustdoc + readme-examples + vscode-check + self-test + build + doc-examples + L0 + vi-du-smoke |
 | `./vis-dev nightly` | gate + fuzz parser + vòng tròn fmt |
 
 ### 11.3 Cách kiểm chứng bản đặc tả này
@@ -1163,9 +1163,9 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08):
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Mọi thay đổi ngữ nghĩa hoặc mở rộng
 từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md`).
 
-### 12.1 Phạm vi phát hành `v0.1.0` & định hướng `0.x`
+### 12.1 Phạm vi phát hành `v0.2.0` & định hướng `0.x`
 
-**`ViScript v0.1.0`** là bản phát hành công khai đầu tiên (SemVer `0.x`, xem hợp đồng chi tiết tại
+**`ViScript v0.2.0`** là bản phát hành hiện hành (SemVer `0.x`, xem hợp đồng chi tiết tại
 [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
 
 - **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương
