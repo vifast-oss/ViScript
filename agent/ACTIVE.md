@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-580` · **HOÀN TẤT SÓNG 183 `ST-496a..b` · thư mục tạm độc quyền không đoán được · API-STD 317/26 module · `935` QUEUE · SÓNG TOOLCHAIN 1.100.1 ĐANG CHẠY (MASTER-PLAN)**)
+# Trạng thái hiện hành ViScript (`VD-581` · **HOÀN TẤT SÓNG TOOLCHAIN `ST-497a..b` · nâng ghim Rust 1.100.1 · API-STD 317/26 module · `937` QUEUE · SÓNG 185 ERROR-POLICY ĐANG CHẠY (MASTER-PLAN)**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,24 +28,24 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-580` | **ỔN ĐỊNH** | Sóng 183 ghép `--ff-only` từ `plan/std-tempdir`; `ST-496a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
-| **`plan/std-tempdir`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
+| **`main`** | commit chốt `[ST-00]` `VD-581` | **ỔN ĐỊNH** | Sóng toolchain ghép `--ff-only` từ `plan/std-toolchain-1101`; `ST-497a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`plan/std-toolchain-1101`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Dọn theo `VD-288`. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
 - **Khoá cache**: `0.2.0+v020-2026-12-09` (ghim `42f748a5...`); cache `0.1.x` tự vô hiệu.
 
-## 2. Sóng 183 đã hoàn tất (`VD-580` — thư mục tạm độc quyền)
+## 2. Sóng toolchain đã hoàn tất (`VD-581` — nâng ghim 1.100.1)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-580`) · [`reports/R116-viscript.md`](reports/R116-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-581`) · [`reports/R117-viscript.md`](reports/R117-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---:|---|
-| **`ST-496a`** | **DONE** | Helper `tao_thu_muc_tam_rieng` (độc quyền 0700+entropy, chỉ std) cho driver/sandbox plugin-host + bản cục bộ ở `vis-pkg` + dùng ở `vistest/ca.rs`; test trồng thư mục/symlink tên cũ cả 3 điểm. |
-| **`ST-496b`** | **DONE** | `VD-580` + 935 QUEUE. |
+| **`ST-497a`** | **DONE** | Ghim toolchain 1.100.0 → 1.100.1 ở mọi chỗ sống (toolchain file, rust-version gốc+wasm, infra linux/windows, README/CONTRIBUTING, test/release). |
+| **`ST-497b`** | **DONE** | `VD-581` + 937 QUEUE. |
 
-- **API-STD**: giữ **317 hàm**, 26 module.
-- **Test**: psvn **4364/4364** (gồm smoke trong cổng); test trồng sẵn xanh cả Linux/Windows.
+- **API-STD**: giữ **317 hàm**, 26 module. Mặc định rustup hai máy đã là 1.100.1 từ trước sóng.
+- **Test**: psvn **4364/4364** (gồm smoke trong cổng); clippy 1.100.1 xanh ngay lượt đầu.
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
@@ -53,4 +53,4 @@
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, tệp `src/` ≤ 1.500 dòng (R1 cứng), `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — blueprint `opencode-go/muse-ember-1.1-free#max` (thay Beam Contributor cũ), đối chiếu `opencode-go/iceman-contributor-free`, kiểm chứng ba `opencode-go/subq-savant-1.4-free#max`; chỉ đọc; phiên chính implement/merge.
 - **Cao điểm 08:00–11:00 ICT (đã xong)**: 5×`vis-diff` 100k `EXIT=0`, WASI `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0`, fuzz mutate 120m `EXIT=0` — 39.137.052 ca, vi phạm 0; log + `sha256` (`19b458e0…`) tại `/home/ps/vislogs/highpeak-20261210/`.
-- **Thiết kế lại toàn hệ thống (đang triển khai theo MASTER-PLAN)**: `/tmp/opencode/audit-fleet/redesign-20261210/MASTER-PLAN.md`; ràng buộc chủ dự án: **không GitHub Actions**, hạn chế soak dài (chỉ đóng băng), song song `ps`+`psvn`, `mps` tạm bỏ qua (bận). Pha 0 xong (S179+S180); Pha 1: S181+S182+S183 xong; tiếp sóng toolchain 1.100.1 (VD-581) rồi S184 error-policy. Pha 6 web: playground trình duyệt qua `vis-host-wasm`, `jp` đã vào được bằng `root@100.104.111.17` qua Tailscale, Traefik đã nghe 80/443 (chưa vhost) — sóng thiết kế W0–W4 theo `/tmp/opencode/audit-fleet/web-20261210/plan.md`.
+- **Thiết kế lại toàn hệ thống (đang triển khai theo MASTER-PLAN)**: `/tmp/opencode/audit-fleet/redesign-20261210/MASTER-PLAN.md`; ràng buộc chủ dự án: **không GitHub Actions**, hạn chế soak dài (chỉ đóng băng), song song `ps`+`psvn`, `mps` tạm bỏ qua (bận). Pha 0 xong (S179+S180); Pha 1 xong tới S183 + toolchain 1.100.1 (VD-581); S185 error-policy đang chạy. Pha 6 web: playground trình duyệt qua `vis-host-wasm`, `jp` đã vào được bằng `root@100.104.111.17` qua Tailscale, Traefik đã nghe 80/443 (chưa vhost) — sóng thiết kế W0–W4 theo `/tmp/opencode/audit-fleet/web-20261210/plan.md`.

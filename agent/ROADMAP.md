@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-580` — Sóng 183 đã xong thư mục tạm độc quyền, API-STD 317/26; cổng `ps`+`psvn` PASS; sóng toolchain 1.100.1 theo MASTER-PLAN).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R116-viscript.md`](reports/R116-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..580`) trước.
+> **TRẠNG THÁI HIỆN HÀNG — 2026-12-10 (`VD-581` — Sóng toolchain đã xong nâng ghim 1.100.1, API-STD 317/26; cổng `ps`+`psvn` PASS; S185 error-policy theo MASTER-PLAN).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R117-viscript.md`](reports/R117-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..581`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `9ad8a43d` — Sóng 183 đã ghép `--ff-only`; `935` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `e1e8f570` — Sóng toolchain đã ghép `--ff-only`; `937` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -76,7 +76,8 @@
 - **S181 (`VD-578`, `plan/std-diag-honest`) — DONE**: `chan[T]()` VS0401 + guard spawn VS0508; 317/26; cổng PASS.
 - **S182 (`VD-579`, `plan/std-remove-index`) — DONE**: `HashIndex::xoa` + gom `index_of`; A/B 55s→17s; cổng PASS.
 - **S183 (`VD-580`, `plan/std-tempdir`) — DONE**: thư mục tạm độc quyền 0700+entropy (plugin-host/vis-pkg/vistest); cổng PASS.
-- **S184 (`plan/std-toolchain-1101`) — đang chạy**: nâng ghim dự án 1.100.0 → 1.100.1 (MASTER-PLAN).
+- **Sóng toolchain (`VD-581`, `plan/std-toolchain-1101`) — DONE**: nâng ghim 1.100.1 đồng bộ hai máy; cổng PASS.
+- **S185 (`plan/std-error-policy`) — đang chạy**: kênh Result cho base64/json.encode, VS0507 overflow, take/drop trap, parse_query thứ tự chèn (MASTER-PLAN Pha 2).
 - **Fuzz mutate 120m — EXIT=0**: 39.137.052 ca, vi phạm 0, `sha256` `19b458e0…` (log tại `/home/ps/vislogs/highpeak-20261210/`); cùng đợt 5×`vis-diff` 100k + WASI 373 ca + fuzz verify 5M đều EXIT=0.
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40` (hiện 37/40), tệp `src/` ≤ 1.500 dòng (R1 cứng; 2 tệp >1.000 đang theo dõi: `vis-vm/src/vm/tests.rs` 1165, `fast_code.rs` 1025), `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
 
