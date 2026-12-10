@@ -40,6 +40,11 @@ impl SetIndex {
         .map(|h| Box::new(SetIndex { ix: *h }))
     }
 
+    /// Xoá phần tử `i` khỏi chỉ mục (đi trước dịch chuyển `items`).
+    fn xoa(&mut self, i: usize, h: Option<u64>) {
+        self.ix.xoa(i, h);
+    }
+
     /// Nối phần tử `i` vào đầu bucket của nó (nhận sẵn băm).
     fn them_bam(&mut self, h: Option<u64>, i: usize) {
         self.ix.them_bam(h, i);
@@ -244,8 +249,11 @@ impl VisSet {
         let Some(i) = self.vi_tri(v) else {
             return false;
         };
+        let h = bam_khoa_vo_huong(&self.items[i]);
         self.items.remove(i);
-        self.index = SetIndex::dung(&self.items);
+        if let Some(ix) = &mut self.index {
+            ix.xoa(i, h);
+        }
         true
     }
 

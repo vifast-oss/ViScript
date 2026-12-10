@@ -58,6 +58,11 @@ impl MapIndex {
         .map(|h| Box::new(MapIndex { ix: *h }))
     }
 
+    /// Xoá entry `i` khỏi chỉ mục (đi trước dịch chuyển `entries`).
+    fn xoa(&mut self, i: usize, h: Option<u64>) {
+        self.ix.xoa(i, h);
+    }
+
     /// Nối entry `i` vào đầu bucket của nó (nhận sẵn băm).
     fn them_bam(&mut self, h: Option<u64>, i: usize) {
         self.ix.them_bam(h, i);
@@ -295,8 +300,11 @@ impl VisMap {
     /// chèn **cuối** (Q3).
     pub fn remove(&mut self, k: &Value) -> Option<Value> {
         let i = self.vi_tri(k)?;
+        let h = bam_khoa_vo_huong(&self.entries[i].0);
         let (_, v) = self.entries.remove(i);
-        self.index = MapIndex::dung(&self.entries);
+        if let Some(ix) = &mut self.index {
+            ix.xoa(i, h);
+        }
         Some(v)
     }
 

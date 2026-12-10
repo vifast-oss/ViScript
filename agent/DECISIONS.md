@@ -8214,3 +8214,22 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `st317b w4_khong_sendable_vs0508` tăng cường khẳng định theo **mã** `d.code.short == "VS0508"`
   ở ca spawn-arg; probe `vis check` chan thiếu dung lượng đỏ ngay.
 - **Bất biến**: `API-CODES` giữ 57 (chỉ dùng mã đã đăng ký), API 317/26, 0 dep mới.
+
+### VD-579 — Sóng 182 (`plan/std-remove-index`): xoá khỏi chỉ mục tăng dần + gom `index_of` *(A0, 2026-12-10)*
+
+- **Bối cảnh**: review hiệu năng P1 + correctness P2 — (1) `VisMap::remove`/`VisSet::remove`
+  dựng lại toàn bộ chỉ mục băm mỗi lần xoá (`MapIndex::dung` lại từ đầu) ⇒ xoá vòng O(n²)
+  kèm cấp phát HashMap; (2) `frame/helper::index_of` chép tay 44 dòng của
+  `value_ops::chi_so` — mirror chưa gom (cùng bệnh `field_of` đã vá ở S164).
+- **Sửa**:
+  1. `HashIndex::xoa(i, h)`: tháo entry khỏi chuỗi bucket rồi giảm mọi chỉ số > `i` trong
+     `dau`/`sau` — O(n) số nguyên thuần, không băm lại, không cấp phát. `VisMap`/`VisSet::remove`
+     gọi `ix.xoa` thay vì dựng lại chỉ mục.
+  2. `frame::index_of` ủy quyền thẳng `crate::gan::doc_chi_so` như `field_of` đã làm ở S164.
+- **Đo A/B** (cùng máy, bản debug, chương trình chèn+xoá 20.000 khoá `int`): trước vá
+  **55,2s / 53,8s**, sau vá **16,8s / 16,7s** (cả chương trình ~3,3×; phần xoá nhanh hơn
+  nhiều vì phần chèn/interp chiếm phần còn lại).
+- **Test**: unit mới `hash_index::s172_tests::xoa_giu_chuoi_va_dich_chi_so` (tháo giữa chuỗi
+  + đầu chuỗi, dịch chỉ số); `vis-core` + `vis-interp` + `map_insert` PASS; `gate --fast` PASS.
+- **Bất biến**: `Clone` chỉ mục giữ nguyên (memcpy), ngữ nghĩa oldest-match/`co`/`co_cap`
+  không đổi, API 317/26, 0 dep mới.

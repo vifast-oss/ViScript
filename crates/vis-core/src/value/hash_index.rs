@@ -42,6 +42,50 @@ impl HashIndex {
         Some(Box::new(ix))
     }
 
+    /// Xoá entry `i` (**trước** khi caller dịch chuyển danh sách tại `i`): tháo `i` khỏi
+    /// chuỗi bucket của nó rồi giảm mọi chỉ số lớn hơn `i` trong `dau`/`sau` — O(n) số nguyên
+    /// thuần, không băm lại/không cấp phát (trước đây remove dựng lại toàn bộ chỉ mục).
+    pub(super) fn xoa(&mut self, i: usize, h: Option<u64>) {
+        if let Some(h) = h {
+            let mut tim_thay = false;
+            if let Some(&dau) = self.dau.get(&h) {
+                let mut truoc: Option<usize> = None;
+                let mut cur = dau;
+                while cur != usize::MAX {
+                    let nxt = self.sau[cur];
+                    if cur == i {
+                        tim_thay = true;
+                        match truoc {
+                            None => {
+                                if nxt == usize::MAX {
+                                    self.dau.remove(&h);
+                                } else {
+                                    self.dau.insert(h, nxt);
+                                }
+                            }
+                            Some(p) => self.sau[p] = nxt,
+                        }
+                        break;
+                    }
+                    truoc = Some(cur);
+                    cur = nxt;
+                }
+            }
+            debug_assert!(tim_thay, "entry {i} phải nằm trong bucket {h}");
+        }
+        self.sau.remove(i);
+        for v in self.dau.values_mut() {
+            if *v > i {
+                *v -= 1;
+            }
+        }
+        for s in self.sau.iter_mut() {
+            if *s != usize::MAX && *s > i {
+                *s -= 1;
+            }
+        }
+    }
+
     /// Nối entry `i` vào đầu bucket (băm `None` ⇒ chỉ đẩy ô `usize::MAX`).
     #[inline]
     pub(super) fn them_bam(&mut self, h: Option<u64>, i: usize) {
@@ -61,5 +105,20 @@ mod s172_tests {
         let ix = HashIndex::dung(8, 8, |i| Some(i as u64)).expect("đủ ngưỡng");
         assert_eq!(ix.sau.len(), 8, "mỗi entry một ô `sau`");
         assert!(ix.dau.contains_key(&7));
+    }
+
+    #[test]
+    fn xoa_giu_chuoi_va_dich_chi_so() {
+        // Bucket theo băm i/3: 0:[2,1,0] 1:[5,4,3] 2:[7,6] (đầu → cuối chuỗi).
+        let mut ix = HashIndex::dung(8, 8, |i| Some((i / 3) as u64)).expect("đủ ngưỡng");
+        ix.xoa(4, Some(1));
+        assert_eq!(ix.sau.len(), 7);
+        assert_eq!(ix.dau.get(&1), Some(&4), "đầu bucket 1: cũ 5 -> 4 sau dịch");
+        assert_eq!(ix.dau.get(&2), Some(&6));
+        assert_eq!(ix.sau[4], 3, "mắt xích cũ 5 (nay 4) trỏ tới cũ 3");
+        ix.xoa(2, Some(0));
+        assert_eq!(ix.sau.len(), 6);
+        assert_eq!(ix.dau.get(&0), Some(&1), "đầu bucket 0 sau tháo cũ 2");
+        assert_eq!(ix.dau.get(&1), Some(&3));
     }
 }

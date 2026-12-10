@@ -44,50 +44,12 @@ pub(super) fn field_of(b: Value, name: &str, span: Span) -> R<Value> {
     crate::gan::doc_truong(b, name, span)
 }
 
-/// Chỉ số (mirror `Interp::index_of`).
+/// Chỉ số — **một nguồn** với `Interp`/VM qua [`crate::gan::doc_chi_so`].
+///
+/// **Sóng 182 (VD-579)**: bản chép tay (44 dòng) dễ lệch ngữ nghĩa biên/message
+/// khi luật chỉ số đổi ở bản chung (như bệnh `field_of` trước S164).
 pub(super) fn index_of(b: Value, i: Value, span: Span) -> R<Value> {
-    match (b, i) {
-        (Value::List(xs), Value::Int(n)) => {
-            let len = xs.len() as i64;
-            if n < 0 {
-                return Err(Abort::Trap(Trap::new(
-                    crate::interp::IDX,
-                    format!("chỉ số âm `{n}` (dùng `.last()` hoặc `xs[i]?`)"),
-                    span,
-                )));
-            }
-            xs.get(n as usize).cloned().ok_or_else(|| {
-                Abort::Trap(Trap::new(
-                    crate::interp::IDX,
-                    format!("chỉ số {n} ngoài phạm vi (độ dài {len})"),
-                    span,
-                ))
-            })
-        }
-        (Value::Map(kv), k) => kv.get(&k).cloned().ok_or_else(|| {
-            Abort::Trap(Trap::new(
-                crate::interp::IDX,
-                format!("khoá `{}` không có trong map", k.show()),
-                span,
-            ))
-        }),
-        (Value::Bytes(bs), Value::Int(n)) => {
-            let len = bs.len() as i64;
-            if n < 0 || n >= len {
-                return Err(Abort::Trap(Trap::new(
-                    crate::interp::IDX,
-                    format!("chỉ số {n} ngoài phạm vi (độ dài {len})"),
-                    span,
-                )));
-            }
-            Ok(Value::Int(bs[n as usize] as i64))
-        }
-        (other, idx) => Err(Abort::Trap(Trap::new(
-            RT,
-            format!("không chỉ số được `{}` bằng `{}`", other.show(), idx.show()),
-            span,
-        ))),
-    }
+    crate::gan::doc_chi_so(b, i, span)
 }
 
 /// Tên kiểu record/enum từ `TypeTable` (mirror `Interp::type_name`).
