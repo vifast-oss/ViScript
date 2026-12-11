@@ -9127,5 +9127,5 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   2. `lower/trait_impl/kiem.rs` điểm B: bỏ điều kiện `(mac || der)` — prior `Some(ta)≠tb`, cùng `ten_chuan` ⇒ `VS0302` kể cả prior là thân ghi-đè thật.
 - **Không đổi**: ABI/VBC1/Value 32 B/API-STD 331; không mở khoá bộ ba (lát full vẫn cần VD mới đảo Q-F/Q-A).
 - **Test**: ca c3 trong `lang_it/dyn_ret_bprime.rs` phải `VS0302` cả hai engine; giữ c1/c2/c4 và dyn siêu-trait/derives; corpus `test/sem` chỉ có `pham-vi/trung-ten.err` mang `VS0302` (không đổi).
-- **Đóng nợ**: #235 `mở → đóng` (SO-NO 9 → 8 mở; 238 → 239 đóng; tổng 251). #225 giữ mở (lát full cần VD).
+- **Đóng nợ**: **#235 vẫn mở** — P0 chặn c3 bằng `VS0302`, nhưng `lower_fn` còn fallback `ten_kieu` (pass 1b giữ RecId khai báo chưa instantiation) nên chưa phải khoá bộ ba; #225 cũng giữ mở (lát full cần VD đảo Q-F). SO-NO giữ **251 = 8 mở / 238 đóng**.
 - **Bất biến**: 0 `unsafe`; `gate --fast` + `vis-diff 100000 lech=0`; `psvn` hoãn theo `VD-618`; tag/release PAUSED.
