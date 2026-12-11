@@ -218,6 +218,11 @@ pub(crate) struct Checker<'a> {
     /// **#223 A1**: `empty_sym[sym]` = giá trị của sym **sinh từ container literal
     /// rỗng** (provenance, không xoá khi push) — cổng cuối #223 miễn trừ nguồn này.
     empty_sym: Vec<bool>,
+    /// **ST-515 #242**: `pat_err_sym[sym]` = biến được pattern-bind **trích ra
+    /// `{error}` trần** (subject chưa suy — vd `Result[{error},{error}]` từ
+    /// lambda không chú thích). Provenance song song `env` như `gen_sym`;
+    /// **phải** vào `EnvSnap`. Cổng `kiem_kieu_cuoi` đọc cờ này cho vế trần.
+    pat_err_sym: Vec<bool>,
     types_of_expr: Vec<Type>,
     file_expr_types: Vec<Type>,
     item_types: Vec<(String, Type)>,
@@ -230,6 +235,9 @@ pub(crate) struct Checker<'a> {
     /// trong `kiem_than_ngu_canh`, đọc ngay sau bởi biên return/lambda). **Không**
     /// vào `EnvSnap` — scratch đọc-ngay, khôi phục sẽ ghi đè chính capture.
     cuoi_co_gen: bool,
+    /// **ST-515 #242**: cờ pat-ẩn của đuôi thân vừa kiểm (capture trước
+    /// `tra_env` trong `kiem_than_ngu_canh`, như `cuoi_co_gen`). Không vào EnvSnap.
+    cuoi_pat_err: bool,
     /// >0 ⇒ **không** ghi chẩn đoán (lượt khai báo trước, tránh báo trùng — ST-12b).
     quiet: u32,
     /// Chữ ký đầy đủ của hàm **khai trong tệp** (tên tham số + có mặc định), theo `sym`.
@@ -270,12 +278,14 @@ impl<'a> Checker<'a> {
             let_cap_tep: vec![false; n],
             gen_sym: vec![false; n],
             empty_sym: vec![false; n],
+            pat_err_sym: vec![false; n],
             types_of_expr: Vec::new(),
             file_expr_types: Vec::new(),
             item_types: Vec::new(),
             cur_ret: None,
             cur_ret_raw: None,
             cuoi_co_gen: false,
+            cuoi_pat_err: false,
             quiet: 0,
             sigs: vec![None; n],
             loop_depth: 0,
@@ -440,6 +450,13 @@ impl<'a> Checker<'a> {
     pub(crate) fn dat_rong_pat(&mut self, pat: &HPat, rong: bool) {
         if rong {
             ghi_nhan_let_cap_tep(pat, &mut self.empty_sym);
+        }
+    }
+
+    /// **ST-515 #242**: ghi cờ trích-{error}-trần cho một sym (overwrite, guard như `set_gen`).
+    pub(crate) fn set_pat_err(&mut self, sym: u32, co: bool) {
+        if let Some(slot) = self.pat_err_sym.get_mut(sym as usize) {
+            *slot = co;
         }
     }
 
@@ -752,8 +769,11 @@ impl<'a> Checker<'a> {
                     }
                     // Tên lỗi của `else` chỉ sống trong khối `else`.
                     if let Some(sym) = e.bind_sym {
+                        let pat_e =
+                            loi.is_error() && matches!(got, Type::Result(..) | Type::Opt(..));
                         self.set_ty(sym, loi);
                         self.set_gen(sym, co_init);
+                        self.set_pat_err(sym, pat_e);
                     }
                     let _ = self.kiem_than_ngu_canh(&e.body, false);
                     // **VD-263**: khối `else` phải phân kỳ trên **mọi** nhánh; nếu rơi xuống cuối
@@ -795,9 +815,11 @@ impl<'a> Checker<'a> {
                 let _ = name;
                 let co_init = self.expr_co_gen(init);
                 let rong_init = self.expr_rong_sym(init);
+                let pat_init = self.expr_pat_err(init);
                 self.set_ty(*sym, declared);
                 self.set_gen(*sym, co_init);
                 self.set_rong(*sym, rong_init);
+                self.set_pat_err(*sym, pat_init);
                 self.set_mutable(*sym);
                 let _ = span;
                 Type::Unit
@@ -816,8 +838,10 @@ impl<'a> Checker<'a> {
                     if let HExpr::Var { sym: Some(id), .. } = target {
                         let co = self.expr_co_gen(value);
                         let rong = self.expr_rong_sym(value);
+                        let pat = self.expr_pat_err(value);
                         self.set_gen(*id, co);
                         self.set_rong(*id, rong);
+                        self.set_pat_err(*id, pat);
                     }
                 }
                 // **VD-262**: thân phương thức — đích gán đã do `kiem_impl` (lượt khai báo) kiểm;
@@ -946,6 +970,7 @@ impl<'a> Checker<'a> {
                                 &want,
                                 dest_raw.as_ref(),
                                 "`return`",
+                                None,
                                 None,
                             );
                         }

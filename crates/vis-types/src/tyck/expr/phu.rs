@@ -565,6 +565,124 @@ impl<'a> super::super::Checker<'a> {
             HCond::Let { value, .. } => self.expr_co_gen(value),
         }
     }
+
+    /// **ST-515 #242** — biểu thức có chứa biến trích `{error}` trần từ pattern
+    /// chưa suy (`pat_err_sym`): bản sao cấu trúc của `expr_co_gen` với cờ riêng,
+    /// thuần đọc (không chẩn đoán/env), chỉ dùng để gắn cờ cho binding mới và
+    /// đọc ở cổng `kiem_kieu_cuoi` (vế trần). Match **không wildcard**.
+    pub(crate) fn expr_pat_err(&self, e: &HExpr) -> bool {
+        match e {
+            HExpr::Lit { .. }
+            | HExpr::Lambda { .. }
+            | HExpr::ChanNew { .. }
+            | HExpr::CmdBlock { .. }
+            | HExpr::Interp { .. }
+            | HExpr::Error { .. } => false,
+            HExpr::Var { sym, .. } => match sym {
+                Some(id) => self.pat_err_sym.get(*id as usize).copied().unwrap_or(false),
+                None => false,
+            },
+            HExpr::Bin { lhs, rhs, .. } => self.expr_pat_err(lhs) || self.expr_pat_err(rhs),
+            HExpr::Un { expr, .. } => self.expr_pat_err(expr),
+            HExpr::Call {
+                callee,
+                args,
+                named,
+                ..
+            } => {
+                self.expr_pat_err(callee)
+                    || args.iter().any(|a| self.expr_pat_err(a))
+                    || named.iter().any(|(_, a)| self.expr_pat_err(a))
+            }
+            HExpr::Field { base, .. } => self.expr_pat_err(base),
+            HExpr::Index { base, index, .. } => self.expr_pat_err(base) || self.expr_pat_err(index),
+            HExpr::List { items, .. } | HExpr::Set { items, .. } => {
+                items.iter().any(|a| self.expr_pat_err(a))
+            }
+            HExpr::Map { entries, .. } => entries
+                .iter()
+                .any(|(k, v)| self.expr_pat_err(k) || self.expr_pat_err(v)),
+            HExpr::Record { fields, .. } => fields.iter().any(|(_, f)| self.expr_pat_err(f)),
+            HExpr::EnumLit { args, .. } => args.iter().any(|a| self.expr_pat_err(a)),
+            HExpr::Opt { value, .. } => match value {
+                Some(v) => self.expr_pat_err(v),
+                None => false,
+            },
+            HExpr::Try { expr, .. } => self.expr_pat_err(expr),
+            HExpr::With { base, fields, .. } => {
+                self.expr_pat_err(base) || fields.iter().any(|(_, f)| self.expr_pat_err(f))
+            }
+            HExpr::If {
+                cond,
+                then,
+                elifs,
+                else_,
+                ..
+            } => {
+                self.cond_pat_err(cond)
+                    || self.than_pat_err(then)
+                    || elifs.iter().any(|(_, ss)| self.than_pat_err(ss))
+                    || self.than_pat_err(else_)
+            }
+            HExpr::Match { subject, arms, .. } => {
+                self.expr_pat_err(subject) || arms.iter().any(|a| self.than_pat_err(&a.body))
+            }
+            HExpr::Tuple { items, .. } => items.iter().any(|a| self.expr_pat_err(a)),
+            HExpr::Ref { expr, .. } | HExpr::Await { expr, .. } => self.expr_pat_err(expr),
+            HExpr::Spawn {
+                callee,
+                args,
+                named,
+                ..
+            } => {
+                self.expr_pat_err(callee)
+                    || args.iter().any(|a| self.expr_pat_err(a))
+                    || named.iter().any(|(_, a)| self.expr_pat_err(a))
+            }
+        }
+    }
+
+    pub(crate) fn stmt_pat_err(&self, s: &HStmt) -> bool {
+        match s {
+            HStmt::Expr(e) => self.expr_pat_err(e),
+            HStmt::If {
+                cond,
+                then,
+                elifs,
+                else_,
+                ..
+            } => {
+                self.cond_pat_err(cond)
+                    || self.than_pat_err(then)
+                    || elifs.iter().any(|(_, ss)| self.than_pat_err(ss))
+                    || else_.as_deref().is_some_and(|ss| self.than_pat_err(ss))
+            }
+            HStmt::Match { subject, arms, .. } => {
+                self.expr_pat_err(subject) || arms.iter().any(|a| self.than_pat_err(&a.body))
+            }
+            HStmt::Scope { body, .. } | HStmt::Block { body, .. } => self.than_pat_err(body),
+            HStmt::Let { .. }
+            | HStmt::Var { .. }
+            | HStmt::Assign { .. }
+            | HStmt::For { .. }
+            | HStmt::While { .. }
+            | HStmt::Loop { .. }
+            | HStmt::Return { .. }
+            | HStmt::Break { .. }
+            | HStmt::Continue { .. } => false,
+        }
+    }
+
+    pub(crate) fn than_pat_err(&self, body: &[HStmt]) -> bool {
+        body.last().is_some_and(|s| self.stmt_pat_err(s))
+    }
+
+    pub(crate) fn cond_pat_err(&self, c: &HCond) -> bool {
+        match c {
+            HCond::Expr(e) => self.expr_pat_err(e),
+            HCond::Let { value, .. } => self.expr_pat_err(value),
+        }
+    }
 }
 
 /// **VD-258** — kiểu chung của dãy phần tử `list`/`set` (gọi từ `tyck/expr.rs`).

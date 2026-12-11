@@ -15,10 +15,26 @@ use crate::tyck::{Checker, ARG_COUNT, MISMATCH, NO_FIELD};
 impl<'a> Checker<'a> {
     /// Gán kiểu cho các tên trong pattern; kiểm literal/ctor khớp `subj`.
     pub(crate) fn bind_pat(&mut self, pat: &HPat, subj: &Type) {
+        self.bind_pat_go(pat, subj, false);
+    }
+
+    /// **ST-515 #242**: `trong_cau_truc` = pattern con nằm trong một pattern cấu
+    /// trúc đã khớp (ctor/tuple/list/record) — chỉ lá ở trong mới gắn cờ trích
+    /// `{error}`; bind trần ở gốc (vd `let v = r?` khi `r?` đã báo lỗi) không
+    /// gắn, tránh chẩn đoán kép trên chương trình đã lỗi (R6).
+    fn bind_pat_go(&mut self, pat: &HPat, subj: &Type, trong_cau_truc: bool) {
         match pat {
             HPat::Wild { .. } => {}
             HPat::Rest { .. } => {}
-            HPat::Bind { sym, .. } => self.set_ty(*sym, subj.clone()),
+            HPat::Bind { sym, .. } => {
+                self.set_ty(*sym, subj.clone());
+                // **ST-515 #242**: trích `{error}` trần thì gắn cờ provenance,
+                // tích-lũy-true (or-pattern bind tuần tự từng alt — overwrite
+                // theo alt-cuối sẽ xoá cờ oan; xoá thuộc Assign/Var/snapshot).
+                if trong_cau_truc && subj.is_error() {
+                    self.set_pat_err(*sym, true);
+                }
+            }
             HPat::Lit { lit, span } => {
                 // **VD-266**: pattern `int` cũng phải biểu diễn được trong `i64`; lexer chỉ
                 // kiểm **độ lớn** nên literal dương 2^63 bị chặn ở đây (pattern không đi qua
@@ -36,12 +52,12 @@ impl<'a> Checker<'a> {
             }
             HPat::Or { alts, .. } => {
                 for a in alts {
-                    self.bind_pat(a, subj);
+                    self.bind_pat_go(a, subj, trong_cau_truc);
                 }
             }
             HPat::Range { lo, hi, .. } => {
                 for p in [lo, hi].into_iter().flatten() {
-                    self.bind_pat(p, subj);
+                    self.bind_pat_go(p, subj, trong_cau_truc);
                 }
             }
             HPat::Tuple { items, .. } => {
@@ -51,7 +67,7 @@ impl<'a> Checker<'a> {
                 };
                 for (i, it) in items.iter().enumerate() {
                     let t = elem.get(i).cloned().unwrap_or(Type::Error);
-                    self.bind_pat(it, &t);
+                    self.bind_pat_go(it, &t, true);
                 }
             }
             HPat::List { items, rest, .. } => {
@@ -60,11 +76,11 @@ impl<'a> Checker<'a> {
                     _ => Type::Error,
                 };
                 for it in items {
-                    self.bind_pat(it, &elem);
+                    self.bind_pat_go(it, &elem, true);
                 }
                 if let Some(r) = rest {
                     let rt = Type::List(Box::new(elem));
-                    self.bind_pat(r, &rt);
+                    self.bind_pat_go(r, &rt, true);
                 }
             }
             HPat::Record { fields, .. } => {
@@ -113,7 +129,7 @@ impl<'a> Checker<'a> {
                         );
                     }
                     if let Some(s) = sub {
-                        self.bind_pat(s, &fty);
+                        self.bind_pat_go(s, &fty, id.is_some());
                     }
                 }
             }
@@ -122,7 +138,7 @@ impl<'a> Checker<'a> {
                 match subj {
                     Type::Error => {
                         for a in args {
-                            self.bind_pat(a, &Type::Error);
+                            self.bind_pat_go(a, &Type::Error, trong_cau_truc);
                         }
                     }
                     Type::Enum(id) => {
@@ -164,7 +180,7 @@ impl<'a> Checker<'a> {
                                             *span,
                                         );
                                         for a in args {
-                                            self.bind_pat(a, &Type::Error);
+                                            self.bind_pat_go(a, &Type::Error, trong_cau_truc);
                                         }
                                     }
                                 }
@@ -182,7 +198,7 @@ impl<'a> Checker<'a> {
                             }
                             let t = (**inner).clone();
                             for a in args {
-                                self.bind_pat(a, &t);
+                                self.bind_pat_go(a, &t, true);
                             }
                         }
                         "None" => {
@@ -209,7 +225,7 @@ impl<'a> Checker<'a> {
                                         );
                                     }
                                     for a in args {
-                                        self.bind_pat(a, &t);
+                                        self.bind_pat_go(a, &t, true);
                                     }
                                 } else if !args.is_empty() {
                                     self.diag(
@@ -225,7 +241,7 @@ impl<'a> Checker<'a> {
                                     *span,
                                 );
                                 for a in args {
-                                    self.bind_pat(a, &Type::Error);
+                                    self.bind_pat_go(a, &Type::Error, trong_cau_truc);
                                 }
                             }
                         }
@@ -237,7 +253,7 @@ impl<'a> Checker<'a> {
                                 self.diag(ARG_COUNT, "`Ok` cần 1 đối số", *span);
                             }
                             for x in args {
-                                self.bind_pat(x, &t);
+                                self.bind_pat_go(x, &t, true);
                             }
                         }
                         "Err" => {
@@ -246,7 +262,7 @@ impl<'a> Checker<'a> {
                                 self.diag(ARG_COUNT, "`Err` cần 1 đối số", *span);
                             }
                             for x in args {
-                                self.bind_pat(x, &t);
+                                self.bind_pat_go(x, &t, true);
                             }
                         }
                         other => {
@@ -263,7 +279,7 @@ impl<'a> Checker<'a> {
                                     self.diag(ARG_COUNT, format!("`{cap}` cần 1 đối số"), *span);
                                 }
                                 for x in args {
-                                    self.bind_pat(x, &t);
+                                    self.bind_pat_go(x, &t, true);
                                 }
                             } else {
                                 self.diag(
@@ -272,7 +288,7 @@ impl<'a> Checker<'a> {
                                     *span,
                                 );
                                 for x in args {
-                                    self.bind_pat(x, &Type::Error);
+                                    self.bind_pat_go(x, &Type::Error, trong_cau_truc);
                                 }
                             }
                         }
@@ -287,7 +303,7 @@ impl<'a> Checker<'a> {
                             *span,
                         );
                         for a in args {
-                            self.bind_pat(a, &Type::Error);
+                            self.bind_pat_go(a, &Type::Error, trong_cau_truc);
                         }
                     }
                 }
@@ -315,7 +331,7 @@ impl<'a> Checker<'a> {
         }
         for (i, a) in args.iter().enumerate() {
             let t = fields.get(i).map(|f| f.ty.clone()).unwrap_or(Type::Error);
-            self.bind_pat(a, &t);
+            self.bind_pat_go(a, &t, true);
         }
     }
 }

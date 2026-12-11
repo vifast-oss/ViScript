@@ -28,6 +28,8 @@ impl<'a> Lowerer<'a> {
                     .into_boxed_slice(),
                 Box::new(ret.clone()),
             ),
+            // **ST-515 (#243)**: `await` suy qua `static_ty` (giữ tên bản ghi
+            // trả của lời gọi async) thay vì rơi `{error}` mặc định.
             HExpr::Await { .. } => self.static_ty(e).unwrap_or(Type::Error),
             _ => Type::Error,
         }

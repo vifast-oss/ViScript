@@ -375,6 +375,7 @@ impl<'a> Checker<'a> {
                                 Some(&dest_raw),
                                 "thân lambda",
                                 None,
+                                None,
                             );
                         }
                         vis_hir::hir::HBody::Stmts(st) => match st.last() {
@@ -386,6 +387,7 @@ impl<'a> Checker<'a> {
                                     Some(&dest_raw),
                                     "thân lambda",
                                     Some(self.cuoi_co_gen),
+                                    Some(self.cuoi_pat_err),
                                 );
                             }
                             _ => {
@@ -396,6 +398,7 @@ impl<'a> Checker<'a> {
                                     *span,
                                     "thân lambda",
                                     self.cuoi_co_gen,
+                                    self.cuoi_pat_err,
                                 );
                             }
                         },

@@ -560,6 +560,9 @@ impl<'a> Checker<'a> {
     /// của `same` nhưng kiểu nguồn còn `{error}` lồng ở phần tử cuối mà không có
     /// nguồn generic (`co_gen`), không sinh từ rỗng (`rong`, A1), và đích không tự
     /// gánh `{error}` ⇒ `VS0412` gợi ý chú thích tại điểm khai báo.
+    /// **ST-515 #242**: vế hai `(pat_ban && chua_error_bat_ky(from))` waive
+    /// `truc_tiep` theo provenance — biểu thức chứa biến trích `{error}` trần
+    /// từ pattern chưa suy (`pat_err_sym`) thì trần cũng bẩn; vế một giữ nguyên.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn kiem_kieu_cuoi(
         &mut self,
@@ -568,17 +571,14 @@ impl<'a> Checker<'a> {
         to: &Type,
         co_gen: bool,
         rong: bool,
+        pat_ban: bool,
         truc_tiep: bool,
         span: Span,
         what: &str,
     ) -> bool {
-        if ok
-            && truc_tiep
-            && self.chua_error_long(from)
-            && !co_gen
-            && !rong
-            && !self.chua_error_bat_ky(to)
-        {
+        let ban_long = truc_tiep && self.chua_error_long(from);
+        let ban_pat = pat_ban && self.chua_error_bat_ky(from);
+        if ok && (ban_long || ban_pat) && !co_gen && !rong && !self.chua_error_bat_ky(to) {
             self.diag(
                 MISMATCH,
                 format!(
@@ -596,10 +596,14 @@ impl<'a> Checker<'a> {
     /// Wrapper A (#223): base `coerce_e`, nguồn là biểu thức.
     pub(crate) fn coerce_cuoi(&mut self, e: &HExpr, from: &Type, to: &Type, what: &str) -> bool {
         let ok = self.coerce_e(e, from, to, what);
-        let (cg, cr) = (self.expr_co_gen(e), self.expr_rong_sym(e));
+        let (cg, cr, cp) = (
+            self.expr_co_gen(e),
+            self.expr_rong_sym(e),
+            self.expr_pat_err(e),
+        );
         let from_hieu = self.bo_phantom_kieu(e, from, to);
         let truc = truc_tiep_mo_rong(e);
-        self.kiem_kieu_cuoi(ok, &from_hieu, to, cg, cr, truc, e.span(), what)
+        self.kiem_kieu_cuoi(ok, &from_hieu, to, cg, cr, cp, truc, e.span(), what)
     }
 
     /// Wrapper A ép buộc cổng (#223): biên khai báo trường (`with`) luôn áp cổng
@@ -612,12 +616,17 @@ impl<'a> Checker<'a> {
         what: &str,
     ) -> bool {
         let ok = self.coerce_e(e, from, to, what);
-        let (cg, cr) = (self.expr_co_gen(e), self.expr_rong_sym(e));
+        let (cg, cr, cp) = (
+            self.expr_co_gen(e),
+            self.expr_rong_sym(e),
+            self.expr_pat_err(e),
+        );
         let from_hieu = self.bo_phantom_kieu(e, from, to);
-        self.kiem_kieu_cuoi(ok, &from_hieu, to, cg, cr, true, e.span(), what)
+        self.kiem_kieu_cuoi(ok, &from_hieu, to, cg, cr, cp, true, e.span(), what)
     }
 
     /// Wrapper B (#223): base `coerce_e_dest`; `co_gen_opt` = cờ capture ở đuôi thân.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn coerce_e_dest_cuoi(
         &mut self,
         e: &HExpr,
@@ -626,9 +635,11 @@ impl<'a> Checker<'a> {
         dest_raw: Option<&Type>,
         what: &str,
         co_gen_opt: Option<bool>,
+        pat_opt: Option<bool>,
     ) -> bool {
         let ok = self.coerce_e_dest(e, from, to, dest_raw, what);
         let cg = co_gen_opt.unwrap_or_else(|| self.expr_co_gen(e));
+        let cp = pat_opt.unwrap_or_else(|| self.expr_pat_err(e));
         let from_hieu = self.bo_phantom_kieu(e, from, to);
         let truc = truc_tiep_mo_rong(e);
         self.kiem_kieu_cuoi(
@@ -637,6 +648,7 @@ impl<'a> Checker<'a> {
             to,
             cg,
             self.expr_rong_sym(e),
+            cp,
             truc,
             e.span(),
             what,
@@ -662,10 +674,12 @@ impl<'a> Checker<'a> {
             Some(e) => self.bo_phantom_kieu(e, from, to),
             None => from.clone(),
         };
-        self.kiem_kieu_cuoi(ok, &from_hieu, to, co_gen, rong, truc_tiep, span, what)
+        let cp = expr.map(|e| self.expr_pat_err(e)).unwrap_or(false);
+        self.kiem_kieu_cuoi(ok, &from_hieu, to, co_gen, rong, cp, truc_tiep, span, what)
     }
 
     /// Wrapper D (#223): đuôi thân dạng câu lệnh; cờ nguồn là giá trị đã capture.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn coerce_cuoi_st(
         &mut self,
         body: &[vis_hir::hir::HStmt],
@@ -674,6 +688,7 @@ impl<'a> Checker<'a> {
         span: Span,
         what: &str,
         co_gen_captured: bool,
+        pat_captured: bool,
     ) -> bool {
         let ok = self.coerce(from, to, span, what);
         let from_hieu: Type = self.bo_phantom_than(body, from, to);
@@ -683,6 +698,7 @@ impl<'a> Checker<'a> {
             to,
             co_gen_captured,
             self.than_rong_sym(body),
+            pat_captured,
             than_truc_tiep(body),
             span,
             what,

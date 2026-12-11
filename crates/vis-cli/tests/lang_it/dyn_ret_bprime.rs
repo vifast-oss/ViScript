@@ -518,15 +518,15 @@ fn main():
     );
 }
 
-/// **Khoá hiện trạng (#242, Đợt 2 — luật dừng ST-514)**: lá `Var` từ pattern-bind
-/// mang `{error}` trần nên `let w: int = x` lọt cổng `chua_error_long` và chạy
-/// in `s` exit 0, dù `x` thật là `str` từ `h("s")`. Dạng trần không `else` bị
-/// VD-260 chặn riêng nên dùng `let … else` để cô lập lỗ hổng này; đối chứng
-/// bọc `[x]` vào `list[int]` vẫn bị chối `VS0412` tại chú thích trần. Nợ #242
-/// gắn Đợt 2 kiến trúc kiểu — khi vá xong phải lật test này (kỳ vọng chối).
+/// **ST-515b đóng lõi #242**: biến trích `{error}` trần từ pattern chưa suy
+/// mang cờ `pat_err_sym` — cổng kiểu-cuối đọc cờ ở vế trần (waive `truc` có
+/// provenance) nên `let w: int = x` bị `VS0412` tại biên, thay vì chạy lặng
+/// in `s`. Đối chứng bọc `[x]` vào `list[int]` giữ bị chối. Phần sót đã biết
+/// (đuôi match/if arm-local bị `gom_nhanh` rửa, alias qua container) ghi nợ
+/// trong VD-602, không thuộc lát này.
 #[test]
-fn ret_destructure_tran_242_hientrang() {
-    chay_hai_ok(
+fn ret_destructure_tran_242() {
+    chay_hai_loi(
         "destr242tran",
         r#"
 fn main():
@@ -537,7 +537,72 @@ fn main():
     let w: int = x
     print(w)
 "#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "destr242iflet",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    if let Ok(x) = h("s"):
+        let w: int = x
+        print(w)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "destr242ctor",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let Ok(x) = h("s") else e:
+        print(e)
+        return
+    let r: Result[int, str] = Ok(x)
+    print(r)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "destr242assign",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let Ok(x) = h("s") else e:
+        print(e)
+        return
+    var w: int = 0
+    w = x
+    print(w)
+"#,
+        "VS0412",
+    );
+    chay_hai_ok(
+        "destr242typed",
+        r#"
+fn h(x: str) -> Result[str, str]:
+    Ok(x)
+fn main():
+    let Ok(x) = h("s") else e:
+        print(e)
+        return
+    let w: str = x
+    print(w)
+"#,
         "s\n",
+    );
+    chay_hai_ok(
+        "destr242free",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let Ok(x) = h("s") else e:
+        print(e)
+        return
+    print(x)
+    print(x.upper())
+"#,
+        "s\nS\n",
     );
     chay_hai_loi(
         "destr242list",
