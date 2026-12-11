@@ -121,7 +121,11 @@ impl<'a> Checker<'a> {
             for p in &m.params {
                 let raw = self.resolve_ann(&p.ty, p.span);
                 let co = super::ty_chua_gen(&raw, &m.generics);
-                let ty = self.chuan(&super::erase_gen(&raw, &m.generics));
+                let ty = if self.la_than(&raw) {
+                    raw.clone()
+                } else {
+                    self.chuan(&raw)
+                };
                 self.set_ty(p.sym, ty.clone());
                 self.set_gen(p.sym, co);
                 if p.is_var_self {
@@ -133,7 +137,11 @@ impl<'a> Checker<'a> {
                 }
             }
             let raw_ret = self.resolve_ann(&m.ret, m.span);
-            let ret = self.chuan(&super::erase_gen(&raw_ret, &m.generics));
+            let ret = if self.la_than(&raw_ret) {
+                raw_ret.clone()
+            } else {
+                self.chuan(&raw_ret)
+            };
             self.generic_scope = luu;
 
             let saved_ret = self.cur_ret.replace(ret.clone());

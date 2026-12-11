@@ -51,6 +51,7 @@ use std::process::Command;
 /// 3 `.err` `VS0402` + 3 `.out` xanh); **482 `.vis`** + 50 `.vish`, **93 `.err`**. Core 488 → **494**.
 /// **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: 532 → **537** (+5 fixture `generic/prov-*`: 3 `.out` + 2 `.err`); **487 `.vis`** + 50 `.vish`, **94 `.err`**. Core 494 → **499**.
 /// **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: 537 → **549** (+12 ca lambda-expect: 8 `.err` + 4 `.out`); **499 `.vis`** + 50 `.vish`, **102 `.err`**. Core 499 → **511**.
+/// **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ 103 `.err`.
 #[cfg(feature = "sqlite")]
 const SO_CA: usize = 549;
 /// **VD-258** — `--no-default-features` không có host `std.sqlite`; `vis test` bỏ nhóm

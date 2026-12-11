@@ -173,6 +173,7 @@ fn than_chay() {
     // (**482** `.vis` + 50 `.vish`, **93** `.err`); sqlite/ bỏ qua vẫn 38.
     // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +5 fixture `generic/prov-*` ⇒ **537 ca** (**487** `.vis` + 50 `.vish`, **94** `.err`); sqlite/ bỏ qua vẫn 38.
     // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: +12 ca lambda-expect ⇒ **549 ca** (**499** `.vis` + 50 `.vish`, **102** `.err`); sqlite/ bỏ qua vẫn 38.
+    // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ 103 `.err`.
     assert_eq!(tat_ca.len(), 549, "phải đủ 549 ca");
     let mut khop = 0;
     let mut lech: Vec<String> = Vec::new();

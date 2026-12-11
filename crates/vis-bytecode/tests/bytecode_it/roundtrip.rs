@@ -151,6 +151,7 @@ fn roundtrip_tren_toan_bo_323_ca() {
     // 1 `loi/`; 3 `.err` `VS0402` + 3 `.out`) ⇒ **532** (**482** `.vis` + 50 `.vish`, **93** `.err`).
     // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +5 fixture `generic/prov-*` (3 `.out` + 2 `.err`) ⇒ **537** (**487** `.vis` + 50 `.vish`, **94** `.err`).
     // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: +12 ca `ham/`+`list/` lambda-expect (8 `.err` + 4 `.out`) ⇒ **549** (**499** `.vis` + 50 `.vish`, **102** `.err`).
+    // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ 103 `.err`.
     assert_eq!(tat_ca.len(), 549, "phải đủ 549 ca (499 .vis + 50 .vish)");
     // Ca **cố ý lỗi tĩnh** (có `.err`) không sinh mã — `sem.rs` kiểm chúng bằng chẩn đoán.
     let so_loi = so_ca_loi(&tat_ca);

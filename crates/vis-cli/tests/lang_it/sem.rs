@@ -241,6 +241,7 @@ fn sem_323_ca_qua_binary() {
         // **93 `.err`**); core **494 ca / 22 nhóm**. `generic/` 20→25, `loi/` 24→25 (không nhóm mới).
         // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +5 fixture `generic/prov-*` (3 `.out` xanh + 2 `.err` `VS0412` kiểu-cuối) ⇒ **537 ca / 23 nhóm** (**487 `.vis`** + 50 `.vish`, **94 `.err`**); core **499 ca / 22 nhóm**.
         // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: +12 ca lambda điền Fn-expect (`ham/` +10, `list/` +2; 8 `.err` + 4 `.out`) ⇒ **549 ca / 23 nhóm** (**499 `.vis`** + 50 `.vish`, **102 `.err`**); core **511 ca / 22 nhóm**.
+        // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ 103 `.err`.
         SO_CA,
         "phải đúng {SO_CA} ca, thật {} — nhóm: {theo_nhom:?}",
         ds.len()
