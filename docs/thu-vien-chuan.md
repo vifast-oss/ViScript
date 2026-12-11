@@ -5,8 +5,8 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **320 hàm / 26 module** (`API-STD = 320`, sau `ST-518a/VD-611`
-thêm `str.slice`/`list.slice`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
+Mốc hiện tại trên `main`: **322 hàm / 26 module** (`API-STD = 322`, sau `ST-519a/VD-612`
+thêm `regex.escape`/`json.decode_lines`, tiếp nối `str.slice`/`list.slice` ở `ST-518a`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
 có test trong `test/std`/`test/conformance` và case smoke ở `test/vi-du-smoke.sh`.
 
 ## 1. Dùng thư viện trong 30 giây
@@ -76,13 +76,13 @@ fn main():
 | `std.map` | Ánh xạ | `keys`, `values`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key` |
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `basename`, `dirname`, `ext`, `stem`, `normalize`, `relative`, `components`, `with_extension` |
 | `std.fs` | Tệp/thư mục | `read`, `write`, `read_lines`, `list`, `walk`, `glob`, `copy`, `rename`, `mkdir_all`, `read_json`, `write_json` |
-| `std.json` | JSON | `encode`, `encode_pretty`, `decode`, `get_path`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
+| `std.json` | JSON | `encode`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
 | `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with` |
 | `std.toml` | TOML subset | `decode`, `encode` |
 | `std.ini` | INI phẳng | `parse`, `encode` |
 | `std.time` | Thời gian UTC | `now_ms`, `from_utc`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms` |
 | `std.url` | URL/query | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
-| `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_all`, `split`, `captures`, `captures_all` |
+| `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_all`, `split`, `captures`, `captures_all`, `escape` |
 | `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `pi`, `e` |
 | `std.bytes` | Byte thô | `from_str`, `to_str`, `len`, `slice`, `hex`, `concat`, `starts_with`, `index_of` |
 | `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
@@ -170,6 +170,7 @@ fn main():
         None: print("thiếu")
 ```
 
+- NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, bỏ dòng trắng, lỗi nêu **dòng vật lý** và trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`.
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.
 - TOML: subset bảng/mảng bảng/dotted key/inline table; **date/time chưa hỗ trợ**.
@@ -245,6 +246,7 @@ fn main():
     let q = url.parse_query("lang=vi&q=ViScript")
     print(q.get_or("lang", "?"))
     print(url.build_query({"lang": "ja", "q": "型"}))
+    print(regex.escape("a.b*"))                    # a\.b\*
     match regex.captures(r"^(\w+)=(\d+)$", "port=8080"):
         Ok(g):
             match g[2]:
