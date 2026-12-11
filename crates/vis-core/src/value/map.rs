@@ -15,12 +15,13 @@
 //!
 //! # Chỉ mục băm
 //!
-//! [`MapIndex`] chỉ dựng khi `entries.len() >= NGUONG_CHI_MUC` **và** có ít nhất một khoá vô
-//! hướng (map nhỏ như JSON-RPC của LSP không cấp phát thêm; map toàn khoá phức tạp cũng **0
-//! alloc chỉ mục** — ST-315b review F2). Chỉ mục chỉ phủ khoá **vô hướng** — cùng hợp đồng băm
-//! với `bam_khoa_vo_huong` ở [`super::show_eq`] (`Int`/`Float`/`Percent` cùng miền số, `-0.0 ==
-//! +0.0`, trùng băm do bucket `eq_value` quyết). Khoá phức tạp (`List`/`Map`/`Record`/…) luôn
-//! rơi về quét tuyến tính, nên chỉ mục **không thể** trả sai.
+//! [`MapIndex`] chỉ dựng khi `entries.len() >= NGUONG_CHI_MUC` **và** có ít nhất một khoá băm
+//! được (map nhỏ như JSON-RPC của LSP không cấp phát thêm). Chỉ mục phủ mọi khoá `bam_khoa`
+//! băm được (`Some`) ở [`super::show_eq`] — nhất quán `eq_value` (`Int`/`Float`/`Percent`
+//! cùng miền số, `-0.0 == +0.0`, trùng băm do bucket `eq_value` quyết). Khoá `None`
+//! (Dyn/Range/Fn/task…, record trùng tên trường) rơi về quét tuyến tính; khi chỉ mục chứa
+//! entry `None` nào (`so_none > 0`) thì **mọi** tra đều quét để giữ ngữ nghĩa `eq` không
+//! đối xứng, nên chỉ mục **không thể** trả sai.
 //!
 //! Đột biến nào cũng giữ chỉ mục đồng bộ: [`VisMap::insert`] nối thêm vào bucket, [`VisMap::remove`]
 //! dựng lại (hoặc bỏ) chỉ mục. **ST-421e (VD-504)**: `Clone` **chép cả** chỉ mục — bản cũ bỏ
@@ -31,7 +32,7 @@
 use std::fmt;
 use std::ops::Deref;
 
-use super::show_eq::{bam_khoa_vo_huong, bam_str};
+use super::show_eq::{bam_khoa, bam_str};
 use super::Value;
 
 /// Ngưỡng dựng chỉ mục băm (số entry). Dưới ngưỡng, quét tuyến tính rẻ hơn cấp phát `HashMap`.
@@ -50,12 +51,10 @@ impl MapIndex {
     fn dung(entries: &[(Value, Value)]) -> Option<Box<MapIndex>> {
         let so_khoa_bam = entries
             .iter()
-            .filter(|(k, _)| bam_khoa_vo_huong(k).is_some())
+            .filter(|(k, _)| bam_khoa(k).is_some())
             .count();
-        super::hash_index::HashIndex::dung(entries.len(), so_khoa_bam, |i| {
-            bam_khoa_vo_huong(&entries[i].0)
-        })
-        .map(|h| Box::new(MapIndex { ix: *h }))
+        super::hash_index::HashIndex::dung(entries.len(), so_khoa_bam, |i| bam_khoa(&entries[i].0))
+            .map(|h| Box::new(MapIndex { ix: *h }))
     }
 
     /// Xoá entry `i` khỏi chỉ mục (đi trước dịch chuyển `entries`).
@@ -217,8 +216,10 @@ impl VisMap {
     /// Vị trí entry khớp `k` theo [`Value::eq_value`]; dùng chỉ mục khi có và khoá vô hướng.
     fn vi_tri(&self, k: &Value) -> Option<usize> {
         if let Some(ix) = &self.index {
-            if let Some(h) = bam_khoa_vo_huong(k) {
-                return ix.tim(&self.entries, h, k);
+            if ix.ix.so_none == 0 {
+                if let Some(h) = bam_khoa(k) {
+                    return ix.tim(&self.entries, h, k);
+                }
             }
         }
         self.entries.iter().position(|(k2, _)| k2.eq_value(k))
@@ -262,8 +263,10 @@ impl VisMap {
     /// bất kỳ khớp cả khoá lẫn giá trị, không chỉ entry đầu khớp khoá).
     pub fn co_cap(&self, k: &Value, v: &Value) -> bool {
         if let Some(ix) = &self.index {
-            if let Some(h) = bam_khoa_vo_huong(k) {
-                return ix.co_cap(&self.entries, h, k, v);
+            if ix.ix.so_none == 0 {
+                if let Some(h) = bam_khoa(k) {
+                    return ix.co_cap(&self.entries, h, k, v);
+                }
             }
         }
         self.entries
@@ -279,9 +282,9 @@ impl VisMap {
         if self.index.is_none() && self.entries.len() >= NGUONG_CHI_MUC {
             self.index = MapIndex::dung(&self.entries);
         }
-        let h = bam_khoa_vo_huong(&k);
+        let h = bam_khoa(&k);
         let da_co = match (&self.index, h) {
-            (Some(ix), Some(h)) => ix.tim(&self.entries, h, &k),
+            (Some(ix), Some(h)) if ix.ix.so_none == 0 => ix.tim(&self.entries, h, &k),
             _ => self.entries.iter().position(|(kk, _)| kk.eq_value(&k)),
         };
         if let Some(i) = da_co {
@@ -300,7 +303,7 @@ impl VisMap {
     /// chèn **cuối** (Q3).
     pub fn remove(&mut self, k: &Value) -> Option<Value> {
         let i = self.vi_tri(k)?;
-        let h = bam_khoa_vo_huong(&self.entries[i].0);
+        let h = bam_khoa(&self.entries[i].0);
         let (_, v) = self.entries.remove(i);
         if let Some(ix) = &mut self.index {
             ix.xoa(i, h);
@@ -575,15 +578,18 @@ mod tests {
     }
 
     #[test]
-    fn toan_khoa_phuc_tap_khong_cap_chi_muc() {
+    fn toan_khoa_phuc_tap_co_cap_chi_muc() {
         // **ST-315b review F2**: N ≥ ngưỡng nhưng **mọi** khoá đều không băm được ⇒ tuyệt đối
         // không dựng `dau`/`sau`; get/insert/remove vẫn đúng bằng quét tuyến tính.
+        // **ST-516 (#232)**: khoá phức hợp nay băm được đệ quy (`bam_khoa`) ⇒
+        // map toàn khoá phức tạp **có** chỉ mục từ ngưỡng trở lên; ngữ nghĩa
+        // get/insert/remove không đổi.
         let mut m =
             VisMap::from_pairs((0..16).map(|i| (Value::list(vec![Value::Int(i)]), Value::Int(i))));
         assert_eq!(m.len(), 16);
         assert!(
-            !m.co_chi_muc(),
-            "toàn khoá phức tạp không được cấp phát chỉ mục"
+            m.co_chi_muc(),
+            "toàn khoá phức tạp (list) nay được cấp phát chỉ mục"
         );
         assert!(m
             .get(&Value::list(vec![Value::Int(3)]))
@@ -592,25 +598,19 @@ mod tests {
             .insert(Value::list(vec![Value::Int(3)]), Value::Int(99))
             .is_some_and(|v| v.eq_value(&Value::Int(3))));
         assert_eq!(m.len(), 16, "insert khoá trùng không thêm entry");
-        assert!(
-            !m.co_chi_muc(),
-            "insert khoá phức tạp vẫn không dựng chỉ mục"
-        );
+        assert!(m.co_chi_muc(), "insert khoá phức tạp giữ chỉ mục");
         assert!(m
             .remove(&Value::list(vec![Value::Int(5)]))
             .is_some_and(|v| v.eq_value(&Value::Int(5))));
         assert_eq!(m.len(), 15);
-        assert!(
-            !m.co_chi_muc(),
-            "remove không dựng chỉ mục cho khoá phức tạp"
-        );
+        assert!(m.co_chi_muc(), "remove giữ chỉ mục cho khoá phức tạp");
 
         // `merge` last-wins + nối cuối, vẫn không dựng chỉ mục khi mọi khoá phức tạp.
         let khac =
             VisMap::from_pairs((16..20).map(|i| (Value::list(vec![Value::Int(i)]), Value::Int(i))));
         m.merge(&khac);
         assert_eq!(m.len(), 19);
-        assert!(!m.co_chi_muc(), "merge khoá phức tạp không dựng chỉ mục");
+        assert!(m.co_chi_muc(), "merge khoá phức tạp giữ chỉ mục");
         assert!(m
             .get(&Value::list(vec![Value::Int(19)]))
             .is_some_and(|v| v.eq_value(&Value::Int(19))));
@@ -652,5 +652,127 @@ mod tests {
         m.insert(Value::Int(2), Value::Int(2));
         assert!(m.get_str("p").is_none(), "Path không phải Str");
         assert!(m.get_str("2").is_none(), "Int không phải Str");
+    }
+    /// **ST-516 (#232)**: khoá phức hợp hoà-hợp `eq_value` phải cùng băm
+    /// (`eq ⇒ hash bằng nhau`); chiều ngược do bucket so lại quyết.
+    #[test]
+    fn bam_khoa_phuc_nhat_quan_eq() {
+        use super::super::show_eq::bam_khoa;
+        let rec_ab = Value::record(
+            "Hop",
+            vec![("a".into(), Value::Int(1)), ("b".into(), s("x"))],
+        );
+        let rec_ba = Value::record(
+            "TenKhac",
+            vec![("b".into(), s("x")), ("a".into(), Value::Int(1))],
+        );
+        let set_12 = Value::set(vec![Value::Int(1), Value::Int(2)]);
+        let set_21 = Value::set(vec![Value::Int(2), Value::Int(1)]);
+        let pairs: Vec<(Value, Value)> = vec![
+            (rec_ab, rec_ba),
+            (
+                Value::list(vec![Value::Int(0)]),
+                Value::list(vec![Value::Float(0.0)]),
+            ),
+            (
+                Value::list(vec![Value::Float(-0.0)]),
+                Value::list(vec![Value::Float(0.0)]),
+            ),
+            (
+                Value::map(vec![(s("a"), Value::Int(1)), (s("b"), Value::Int(2))]),
+                Value::map(vec![(s("b"), Value::Int(2)), (s("a"), Value::Int(1))]),
+            ),
+            (set_12, set_21),
+            (Value::Unit, Value::Unit),
+            (
+                Value::list(vec![Value::record("", vec![("k".into(), Value::Int(3))])]),
+                Value::list(vec![Value::record(
+                    "Ten",
+                    vec![("k".into(), Value::Int(3))],
+                )]),
+            ),
+        ];
+        for (a, b) in &pairs {
+            assert!(a.eq_value(b), "cặp phải eq: {} vs {}", a.show(), b.show());
+            assert_eq!(
+                bam_khoa(a),
+                bam_khoa(b),
+                "eq phải cùng băm: {} vs {}",
+                a.show(),
+                b.show()
+            );
+        }
+        // Enum khác tên enum: không eq, và băm phải khác nhánh enum.
+        let e1 = Value::enum_val("Option", "Some", vec![Value::Int(1)]);
+        let e2 = Value::enum_val("Foo", "Some", vec![Value::Int(1)]);
+        assert!(!e1.eq_value(&e2));
+        assert_ne!(bam_khoa(&e1), bam_khoa(&e2));
+        // Trường trùng tên: eq may đúng theo đa tập nhưng băm từ chối (None ⇒ quét tuyến tính).
+        let dup = Value::record(
+            "",
+            vec![("a".into(), Value::Int(1)), ("a".into(), Value::Int(1))],
+        );
+        assert_eq!(bam_khoa(&dup), None);
+        // Khoá record trong map lớn thật: get đúng sau khi có chỉ mục.
+        let mut m = VisMap::new();
+        for i in 0..16 {
+            m.insert(
+                Value::record("", vec![("i".into(), Value::Int(i))]),
+                Value::Int(i * 10),
+            );
+        }
+        assert!(m.co_chi_muc(), "16 khoá bản ghi phải có chỉ mục");
+        assert!(m
+            .get(&Value::record("TenKhac", vec![("i".into(), Value::Int(7))]))
+            .is_some_and(|v| v.eq_value(&Value::Int(70))));
+    }
+    /// **ST-516 (#232, AN)**: ca chéo trùng-tên/không-trùng-tên qua `so_none` —
+    /// `dup=[a:1,a:1]` băm `None` nhưng `eq` với `nodup=[a:1,b:1]` ở một chiều
+    /// (đa tập của `eq_value`); map chứa entry `None` phải quét tuyến tính để
+    /// không mất khoá, và trở lại đường bucket sau khi gỡ hết entry `None`.
+    #[test]
+    fn khoa_trung_ten_truong_qua_so_none() {
+        let dup = Value::record(
+            "",
+            vec![("a".into(), Value::Int(1)), ("a".into(), Value::Int(1))],
+        );
+        let nodup = Value::record(
+            "",
+            vec![("a".into(), Value::Int(1)), ("b".into(), Value::Int(1))],
+        );
+        assert!(dup.eq_value(&nodup));
+        assert!(!nodup.eq_value(&dup));
+        let mut m = VisMap::new();
+        for i in 0..8 {
+            m.insert(s(&format!("k{i}")), Value::Int(i as i64));
+        }
+        m.insert(dup.clone(), Value::Int(111));
+        assert_eq!(m.len(), 9);
+        assert!(
+            m.get(&nodup).is_some_and(|v| v.eq_value(&Value::Int(111))),
+            "get(nodup) phải quét trúng entry dup"
+        );
+        let cu = m.insert(nodup.clone(), Value::Int(113));
+        assert!(
+            matches!(cu.as_ref(), Some(v) if v.eq_value(&Value::Int(111))),
+            "insert phải cập nhật entry dup: {cu:?}"
+        );
+        assert_eq!(m.len(), 9, "không thêm entry mới");
+        assert!(m
+            .remove(&nodup)
+            .is_some_and(|v| v.eq_value(&Value::Int(113))));
+        assert_eq!(m.len(), 8);
+        // Sau khi gỡ entry None, bucket lại dùng được với khoá cũ.
+        assert!(m.get(&s("k3")).is_some_and(|v| v.eq_value(&Value::Int(3))));
+        // Chiều ngược: map chỉ chứa nodup + padding, get(dup) phải None.
+        let mut m2 = VisMap::new();
+        for i in 0..8 {
+            m2.insert(s(&format!("k{i}")), Value::Int(i as i64));
+        }
+        m2.insert(nodup.clone(), Value::Int(5));
+        assert!(
+            m2.get(&dup).is_none(),
+            "nodup.eq(dup)=false và query None ⇒ quét ra None"
+        );
     }
 }

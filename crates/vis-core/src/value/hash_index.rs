@@ -19,6 +19,10 @@ pub(super) const NGUONG_CHI_MUC: usize = 8;
 pub(super) struct HashIndex {
     pub(super) dau: HashMap<u64, usize, BuildHasherDefault<IdHash>>,
     pub(super) sau: Vec<usize>,
+    /// Số entry có băm `None` (không nằm trong bucket nào). `> 0` ⇒ caller **cấm** đường
+    /// bucket-only và phải quét tuyến tính (một entry `None` vẫn có thể `eq` một khoá `Some`
+    /// khi eq không đối xứng — record trùng tên trường, xem `bam_khoa`).
+    pub(super) so_none: usize,
 }
 
 impl HashIndex {
@@ -35,6 +39,7 @@ impl HashIndex {
         let mut ix = HashIndex {
             dau: HashMap::with_capacity_and_hasher(so_bam, BuildHasherDefault::default()),
             sau: Vec::with_capacity(len),
+            so_none: 0,
         };
         for i in 0..len {
             ix.them_bam(bam(i), i);
@@ -46,6 +51,13 @@ impl HashIndex {
     /// chuỗi bucket của nó rồi giảm mọi chỉ số lớn hơn `i` trong `dau`/`sau` — O(n) số nguyên
     /// thuần, không băm lại/không cấp phát (trước đây remove dựng lại toàn bộ chỉ mục).
     pub(super) fn xoa(&mut self, i: usize, h: Option<u64>) {
+        if h.is_none() {
+            debug_assert!(
+                self.so_none > 0,
+                "entry {i} băm None phải đã được đếm ở so_none"
+            );
+            self.so_none -= 1;
+        }
         if let Some(h) = h {
             let mut tim_thay = false;
             if let Some(&dau) = self.dau.get(&h) {
@@ -89,6 +101,9 @@ impl HashIndex {
     /// Nối entry `i` vào đầu bucket (băm `None` ⇒ chỉ đẩy ô `usize::MAX`).
     #[inline]
     pub(super) fn them_bam(&mut self, h: Option<u64>, i: usize) {
+        if h.is_none() {
+            self.so_none += 1;
+        }
         let truoc = h.and_then(|h| self.dau.insert(h, i));
         self.sau.push(truoc.unwrap_or(usize::MAX));
     }
@@ -103,6 +118,10 @@ mod s172_tests {
         assert!(HashIndex::dung(7, 7, |i| Some(i as u64)).is_none());
         assert!(HashIndex::dung(8, 0, |_| None).is_none());
         let ix = HashIndex::dung(8, 8, |i| Some(i as u64)).expect("đủ ngưỡng");
+        assert_eq!(ix.so_none, 0);
+        let ix2 = HashIndex::dung(8, 6, |i| if i < 6 { Some(i as u64) } else { None })
+            .expect("6 khoá băm được phải dựng chỉ mục");
+        assert_eq!(ix2.so_none, 2, "hai entry băm None phải được đếm");
         assert_eq!(ix.sau.len(), 8, "mỗi entry một ô `sau`");
         assert!(ix.dau.contains_key(&7));
     }

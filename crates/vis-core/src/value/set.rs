@@ -7,8 +7,9 @@
 //!   `-0.0 == +0.0`; `NaN` **không** bằng chính nó ⇒ mỗi lần `insert(NaN)` là một phần tử mới
 //!   — y hệt quét tuyến tính trước đây).
 //! - Chỉ mục băm lười dựng khi `items.len() >= NGUONG_CHI_MUC` **và** có ít nhất một phần tử
-//!   vô hướng (dùng [`bam_khoa_vo_huong`], hợp đồng băm đồng nhất với `VisMap`). Phần tử phức
-//!   tạp luôn rơi về quét tuyến tính nên chỉ mục **không thể** trả sai.
+//!   băm được (dùng [`bam_khoa`], hợp đồng băm đồng nhất với `VisMap`). Phần tử `None`
+//!   rơi về quét tuyến tính; khi chỉ mục chứa entry `None` nào (`so_none > 0`) thì **mọi**
+//!   tra đều quét để giữ ngữ nghĩa `eq` không đối xứng, nên chỉ mục **không thể** trả sai.
 //! - **ST-421e (VD-504)**: `Clone` **chép cả** chỉ mục (memcpy) thay vì bỏ rồi băm lại N phần
 //!   tử ở `insert` đầu tiên sau CoW (vd `union`). `insert()` vẫn dựng chỉ mục khi
 //!   `index.is_none() && items.len() >= NGUONG_CHI_MUC` (đường dựng từ `Vec` chưa có chỉ mục).
@@ -16,7 +17,7 @@
 use std::fmt;
 use std::ops::Deref;
 
-use super::show_eq::bam_khoa_vo_huong;
+use super::show_eq::bam_khoa;
 use super::Value;
 
 /// Ngưỡng dựng chỉ mục băm (số phần tử). Dưới ngưỡng, quét tuyến tính rẻ hơn cấp phát `HashMap`.
@@ -30,14 +31,9 @@ pub struct SetIndex {
 
 impl SetIndex {
     fn dung(items: &[Value]) -> Option<Box<SetIndex>> {
-        let so_vo_huong = items
-            .iter()
-            .filter(|v| bam_khoa_vo_huong(v).is_some())
-            .count();
-        super::hash_index::HashIndex::dung(items.len(), so_vo_huong, |i| {
-            bam_khoa_vo_huong(&items[i])
-        })
-        .map(|h| Box::new(SetIndex { ix: *h }))
+        let so_vo_huong = items.iter().filter(|v| bam_khoa(v).is_some()).count();
+        super::hash_index::HashIndex::dung(items.len(), so_vo_huong, |i| bam_khoa(&items[i]))
+            .map(|h| Box::new(SetIndex { ix: *h }))
     }
 
     /// Xoá phần tử `i` khỏi chỉ mục (đi trước dịch chuyển `items`).
@@ -188,8 +184,10 @@ impl VisSet {
     /// Vị trí phần tử khớp `v` theo [`Value::eq_value`]; dùng chỉ mục khi có và vô hướng.
     fn vi_tri(&self, v: &Value) -> Option<usize> {
         if let Some(ix) = &self.index {
-            if let Some(h) = bam_khoa_vo_huong(v) {
-                return ix.tim(&self.items, h, v);
+            if ix.ix.so_none == 0 {
+                if let Some(h) = bam_khoa(v) {
+                    return ix.tim(&self.items, h, v);
+                }
             }
         }
         self.items.iter().position(|x| x.eq_value(v))
@@ -198,8 +196,10 @@ impl VisSet {
     /// Có phần tử `v` không.
     pub fn contains(&self, v: &Value) -> bool {
         if let Some(ix) = &self.index {
-            if let Some(h) = bam_khoa_vo_huong(v) {
-                return ix.co(&self.items, h, v);
+            if ix.ix.so_none == 0 {
+                if let Some(h) = bam_khoa(v) {
+                    return ix.co(&self.items, h, v);
+                }
             }
         }
         self.items.iter().any(|x| x.eq_value(v))
@@ -227,9 +227,9 @@ impl VisSet {
             self.index = SetIndex::dung(&self.items);
         }
         // **ST-420b (VD-503)**: băm **một lần** cho cả bước tra lẫn bước nối bucket.
-        let h = bam_khoa_vo_huong(&v);
+        let h = bam_khoa(&v);
         let da_co = match (&self.index, h) {
-            (Some(ix), Some(h)) => ix.co(&self.items, h, &v),
+            (Some(ix), Some(h)) if ix.ix.so_none == 0 => ix.co(&self.items, h, &v),
             _ => self.items.iter().any(|x| x.eq_value(&v)),
         };
         if da_co {
@@ -249,7 +249,7 @@ impl VisSet {
         let Some(i) = self.vi_tri(v) else {
             return false;
         };
-        let h = bam_khoa_vo_huong(&self.items[i]);
+        let h = bam_khoa(&self.items[i]);
         self.items.remove(i);
         if let Some(ix) = &mut self.index {
             ix.xoa(i, h);

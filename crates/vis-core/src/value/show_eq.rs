@@ -281,6 +281,70 @@ pub(super) fn bam_khoa_vo_huong(v: &Value) -> Option<u64> {
     })
 }
 
+/// **ST-516 (#232)** — băm khoá **đệ quy** cho cả khoá phức hợp, nhất quán
+/// `eq_value` (`eq ⇒ cùng băm`; chiều ngược do bucket so lại bằng `eq_value`
+/// quyết): vô hướng qua [`bam_khoa_vo_huong`]; `List` có thứ tự; `Record` bỏ
+/// tên kiểu + gộp giao hoán theo trường (trùng tên trường ⇒ `None` để rơi về
+/// quét tuyến tính, vì phép so đa tập của `eq_value` lúc đó không còn là hàm
+/// của một đa tập khoá-duy-nhất); `Set`/`Map` gộp giao hoán; `Enum` gồm cả
+/// tên enum. `None` lan truyền — caller giữ đường quét tuyến tính cũ.
+pub(super) fn bam_khoa(v: &Value) -> Option<u64> {
+    if let Some(h) = bam_khoa_vo_huong(v) {
+        return Some(h);
+    }
+    match v {
+        Value::Unit => Some(bam_raw(9, &[])),
+        Value::List(xs) => {
+            let mut h = bam_raw(10, &xs.len().to_ne_bytes());
+            for x in xs.iter() {
+                let xh = bam_khoa(x)?;
+                h = mix64(h ^ xh);
+            }
+            Some(h)
+        }
+        Value::Record(r) => {
+            let mut sum = bam_raw(11, &r.fields.len().to_ne_bytes());
+            for (idx, (n, val)) in r.fields.iter().enumerate() {
+                // Trùng tên trường ⇒ `None` (xem `so_none` ở `HashIndex` cho
+                // ca chéo trùng/không-trùng) — kiểm O(f²) không cấp phát.
+                if r.fields[..idx].iter().any(|(pn, _)| pn == n) {
+                    return None;
+                }
+                let vh = bam_khoa(val)?;
+                sum = sum.wrapping_add(mix64(bam_raw(12, n.as_bytes()) ^ vh));
+            }
+            Some(sum)
+        }
+        Value::Set(xs) => {
+            let mut sum = bam_raw(13, &xs.len().to_ne_bytes());
+            for x in xs.iter() {
+                sum = sum.wrapping_add(mix64(bam_khoa(x)?));
+            }
+            Some(sum)
+        }
+        Value::Map(m) => {
+            let mut sum = bam_raw(14, &m.len().to_ne_bytes());
+            for (k, val) in m.iter() {
+                let kh = bam_khoa(k)?;
+                let vh = bam_khoa(val)?;
+                sum = sum.wrapping_add(mix64(kh ^ vh));
+            }
+            Some(sum)
+        }
+        Value::Enum(e) => {
+            let mut h = bam_raw(15, e.enum_name.as_bytes());
+            h = mix64(h ^ bam_raw(16, e.variant.as_bytes()));
+            h = mix64(h ^ (e.args.len() as u64));
+            for a in e.args.iter() {
+                let ah = bam_khoa(a)?;
+                h = mix64(h ^ ah);
+            }
+            Some(h)
+        }
+        _ => None,
+    }
+}
+
 /// Chỉ mục băm một vế map đã gộp (`dau` mở, `sau` liên kết; không `Vec` cho từng bucket).
 #[derive(Default)]
 struct ChiMucKhoa {
