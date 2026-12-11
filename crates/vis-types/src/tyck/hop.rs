@@ -433,13 +433,15 @@ impl<'a> Checker<'a> {
         // Gợi ý cho record literal ẩn danh đi thẳng vào `dyn Trait`: literal chưa có
         // tên kiểu để dispatch, nên chỉ cách sửa là dựng bằng constructor có tên
         // hoặc gán vào biến có annot kiểu trước khi truyền.
-        if let (HExpr::Record { .. }, Type::DynTrait(tr), Type::Record(from_id)) = (e, to, from) {
+        if let (HExpr::Record { fields, .. }, Type::DynTrait(tr), Type::Record(from_id)) =
+            (e, to, from)
+        {
             let la_an_danh = self
                 .types
                 .rec(*from_id)
                 .is_some_and(|d| d.name.is_none() && d.anonymous);
             if la_an_danh && !self.thoa_dyn_trait(from, tr) {
-                let mut ung_vien: Vec<(String, String)> = Vec::new();
+                let mut ung_vien: Vec<(RecId, String, String)> = Vec::new();
                 for (i, def) in self.types.recs().iter().enumerate() {
                     let Some(ten) = &def.name else {
                         continue;
@@ -455,11 +457,44 @@ impl<'a> Checker<'a> {
                             .iter()
                             .map(|f| format!("{}: ...", f.name))
                             .collect();
-                        ung_vien.push((ten.clone(), truong.join(", ")));
+                        ung_vien.push((RecId(i as u32), ten.clone(), truong.join(", ")));
+                    }
+                }
+                // Ứng viên duy nhất + mọi trường khớp thật (không {error}, không
+                // int→float): ghi ngược id rồi cho qua thay vì chỉ gợi ý.
+                if ung_vien.len() == 1 {
+                    let (cand_id, _, _) = ung_vien[0];
+                    if let Some(def) = self.types.rec(cand_id).cloned() {
+                        let da_luu = self.diags.len();
+                        let mut ok_all = fields.len() == def.fields.len();
+                        let mut co_loi = false;
+                        if ok_all {
+                            for f in &def.fields {
+                                let Some((_, fe)) = fields.iter().find(|(n, _)| n == &f.name)
+                                else {
+                                    ok_all = false;
+                                    break;
+                                };
+                                let vt = self.kiem_expr(fe);
+                                self.diags.truncate(da_luu);
+                                if vt.is_error() {
+                                    co_loi = true;
+                                    ok_all = false;
+                                    break;
+                                }
+                                if !self.coerce_e(fe, &vt, &f.ty.clone(), "trường bản ghi") {
+                                    return false;
+                                }
+                            }
+                        }
+                        if ok_all && !co_loi {
+                            self.ghi_rec_ghi(e.span(), cand_id);
+                            return true;
+                        }
                     }
                 }
                 let goi_y = if ung_vien.len() == 1 {
-                    let (ten, truong) = &ung_vien[0];
+                    let (_, ten, truong) = &ung_vien[0];
                     format!(
                         "dùng constructor `{ten}({truong})` hoặc gán bản ghi vào biến có annot kiểu `{ten}` trước khi truyền"
                     )
@@ -505,7 +540,7 @@ impl<'a> Checker<'a> {
         // Record literal ẩn danh sang đích bản ghi có tên: kiểm từng trường bằng
         // kiểu tyck suy cho biểu thức trường thay vì tin kiểu trường `{error}` do
         // tầng hạ chốt vào định nghĩa ẩn danh. Chẩn đoán từ lần kiểm lại bị cắt bỏ
-        // để không trùng; số nguyên literal vào trường `float` giữ đường cũ.
+        // để không trùng.
         if let (HExpr::Record { fields, .. }, Type::Record(from_id)) = (e, from) {
             let la_an_danh = self
                 .types
@@ -527,6 +562,7 @@ impl<'a> Checker<'a> {
                         {
                             let da_luu = self.diags.len();
                             let mut ok_all = true;
+                            let mut co_truong_error = false;
                             for f in &def.fields {
                                 let Some((_, fe)) = fields.iter().find(|(n, _)| n == &f.name)
                                 else {
@@ -535,6 +571,9 @@ impl<'a> Checker<'a> {
                                 };
                                 let vt = self.kiem_expr(fe);
                                 self.diags.truncate(da_luu);
+                                if vt.is_error() {
+                                    co_truong_error = true;
+                                }
                                 // `Opt[T]` viết tường minh lưu dạng TypeRef chưa chuẩn hoá:
                                 // quy về `Type::Opt` để so với kiểu tyck suy cho `Some(…)`.
                                 let want_n = match &f.ty {
@@ -546,15 +585,15 @@ impl<'a> Checker<'a> {
                                     }
                                     other => other.clone(),
                                 };
-                                if matches!((&vt, &want_n), (Type::Int, Type::Float)) {
-                                    ok_all = false;
-                                    break;
-                                }
                                 if !self.coerce_e(fe, &vt, &want_n, "trường bản ghi") {
                                     return false;
                                 }
                             }
                             if ok_all {
+                                // B′: chỉ ghi ngược id khi không trường nào mang {error}.
+                                if !co_truong_error {
+                                    self.ghi_rec_ghi(e.span(), *to_id);
+                                }
                                 return true;
                             }
                         }

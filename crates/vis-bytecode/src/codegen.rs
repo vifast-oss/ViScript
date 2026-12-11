@@ -49,6 +49,8 @@ struct Gen {
     /// `EnumId` → tên enum (để đặt tên hàm impl cho dispatch dyn; tách khỏi
     /// `enums` theo `sym` vì hai không gian khóa khác nhau).
     enum_ids: HashMap<u32, String>,
+    /// **B′**: `(file, start, end)` của span literal → `RecId` đích do tyck ghi ngược.
+    rec_ghi: HashMap<(u16, usize, usize), u32>,
     /// **R11 (VD-178)**: `RecId` → tên bản ghi (để `U(n: 1)` in `U(...)`).
     recs: HashMap<u32, String>,
     /// Tên hàm → chỉ số (dự phòng khi `sym` của lời gọi là `None`).
@@ -161,6 +163,19 @@ pub fn compile_kiem_voi_bang_co_phi(
     text: &str,
     chan_doan: &[vis_syntax::Diagnostic],
 ) -> Result<(Module, FeeTable), CodegenError> {
+    compile_kiem_voi_bang_co_phi_voi_bang_ghi(hir, symbols, types, text, chan_doan, &HashMap::new())
+}
+
+/// **B′** — như [`compile_kiem_voi_bang_co_phi`] nhưng nhận bảng ghi ngược
+/// literal→đích từ tyck để dựng bản ghi mang đúng tên/id đích.
+pub fn compile_kiem_voi_bang_co_phi_voi_bang_ghi(
+    hir: &Hir,
+    symbols: &Symbols,
+    types: Option<&vis_hir::TypeTable>,
+    text: &str,
+    chan_doan: &[vis_syntax::Diagnostic],
+    rec_ghi: &HashMap<(u16, usize, usize), vis_hir::ty::RecId>,
+) -> Result<(Module, FeeTable), CodegenError> {
     if let Some(d) = chan_doan
         .iter()
         .find(|d| d.code.severity == vis_diag::Severity::Error)
@@ -172,7 +187,7 @@ pub fn compile_kiem_voi_bang_co_phi(
             msg: d.message.clone(),
         });
     }
-    compile_with_fee_voi_bang(hir, symbols, types, text)
+    compile_with_fee_voi_bang_va_ghi(hir, symbols, types, text, rec_ghi)
 }
 
 /// Hạ một chương trình HIR xuống module VBC1 (API cũ — **không** kèm chẩn đoán; xem
@@ -208,6 +223,17 @@ pub fn compile_with_fee_voi_bang(
     types: Option<&vis_hir::TypeTable>,
     text: &str,
 ) -> Result<(Module, FeeTable), CodegenError> {
+    compile_with_fee_voi_bang_va_ghi(hir, symbols, types, text, &HashMap::new())
+}
+
+/// **B′** — như [`compile_with_fee_voi_bang`] nhưng nhận bảng ghi ngược từ tyck.
+pub fn compile_with_fee_voi_bang_va_ghi(
+    hir: &Hir,
+    symbols: &Symbols,
+    types: Option<&vis_hir::TypeTable>,
+    text: &str,
+    rec_ghi: &HashMap<(u16, usize, usize), vis_hir::ty::RecId>,
+) -> Result<(Module, FeeTable), CodegenError> {
     let mut g = Gen {
         consts: Vec::new(),
         funcs: Vec::new(),
@@ -215,6 +241,7 @@ pub fn compile_with_fee_voi_bang(
         fmap: HashMap::new(),
         enums: HashMap::new(),
         enum_ids: HashMap::new(),
+        rec_ghi: rec_ghi.iter().map(|(k, v)| (*k, v.0)).collect(),
         recs: HashMap::new(),
         fmap_ten: HashMap::new(),
         fparams: HashMap::new(),

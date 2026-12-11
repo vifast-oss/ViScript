@@ -103,9 +103,12 @@ use std::path::PathBuf;
 // **SỬA KÈM LÝ DO (2026-12-11, Show nhất quán)**: thân `derives Show` đổi dạng in
 // sang có tên kiểu ⇒ bytecode cũ chứa thân derive cũ không được tái dùng; nhãn
 // thêm hậu tố `show`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, B′ ghi ngược id)**: tyck ghi bảng literal→id đích và
+// codegen/interp dựng bản ghi theo bảng ⇒ bytecode cũ với tên rỗng ở các điểm ép
+// thành công không được tái dùng; nhãn thêm hậu tố `bprime`. `VERSION` VBC1 giữ 2.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show"
+    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -352,6 +355,9 @@ mod tests {
     ///
     /// **Show nhất quán (2026-12-11)**: thân derives Show đổi dạng in có tên kiểu ⇒
     /// `PHIEN_BAN` thêm hậu tố `show`; cache `vd241` (`2286d2fd...`) tự vô hiệu.
+    ///
+    /// **B′ ghi ngược id (2026-12-11)**: bảng span→id đích từ tyck vào codegen/interp ⇒
+    /// `PHIEN_BAN` thêm hậu tố `bprime`; cache `show` (`994719c1...`) tự vô hiệu.
     #[test]
     fn khoa_cache_ghim() {
         let k = hex(&khoa_multi(&don_vi(), vis_syntax::Mode::Script));
@@ -385,7 +391,7 @@ mod tests {
             "v0.4.0 (2026-12-10): cache sinh trước sửa dyn-record-lit không được tái dùng"
         );
         assert_eq!(
-            k, "994719c14be4eac83f12ec1e5a0eee99a9577f1602bd3891b11422b3ae70a633",
+            k, "2b33fa90150db92ed2e3ac0483a7834c38b83ca186a9ac809f6317e449d71d26",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert!(
@@ -412,11 +418,15 @@ mod tests {
             k, "2286d2fdd4042444c0acc82cb5d658e52df47ddc6025a849296e7bebb90c7d8a",
             "dynlit vd241 (2026-12-11): cache sinh trước lát Show nhất quán không được tái dùng"
         );
+        assert_ne!(
+            k, "994719c14be4eac83f12ec1e5a0eee99a9577f1602bd3891b11422b3ae70a633",
+            "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
+        );
         assert!(
             PHIEN_BAN.contains(
-                "v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show"
+                "v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime"
             ),
-            "cache phải mang nhãn dynlit Show nhất quán 2026-12-11"
+            "cache phải mang nhãn dynlit B′ 2026-12-11"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
         assert_eq!(vis_bytecode::fee::WEIGHT_TABLE_VERSION, 1);

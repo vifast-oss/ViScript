@@ -92,6 +92,44 @@ impl<'a> Checker<'a> {
                     self.hop_nhat(&raw, t, &sig.generics, &mut bang, &sig.name, args[i].span());
                 }
             }
+            // B′: đối số là record literal ẩn danh mà đích đã chốt cụ thể sau khi
+            // thay tham số kiểu thì ghi ngược id (instantiation nếu có trong bảng,
+            // không thì id gốc cùng tên). Bỏ qua khi trường nào mang {error}.
+            for (i, a) in args.iter().enumerate() {
+                let Some(raw) = sig.raw_params.get(i) else {
+                    continue;
+                };
+                let want_raw = crate::tyck::thay_gen(raw, &bang);
+                let want_chuan = self.chuan(&want_raw);
+                let id_opt = match &want_chuan {
+                    Type::Record(id) => Some(*id),
+                    Type::TypeRef { name, args } if !args.is_empty() => self
+                        .types
+                        .find_rec_inst(name, args)
+                        .or_else(|| self.types.find_rec_base(name)),
+                    _ => None,
+                };
+                if let (
+                    Some(id),
+                    HExpr::Record {
+                        ty: Type::Record(from_id),
+                        ..
+                    },
+                ) = (id_opt, a)
+                {
+                    let an_danh = self
+                        .types
+                        .rec(*from_id)
+                        .is_some_and(|d| d.name.is_none() && d.anonymous);
+                    let co_loi = self
+                        .types
+                        .rec(*from_id)
+                        .is_some_and(|d| d.fields.iter().any(|f| f.ty.is_error()));
+                    if an_danh && !co_loi {
+                        self.ghi_rec_ghi(a.span(), id);
+                    }
+                }
+            }
             return crate::tyck::thay_gen(&sig.ret_raw(), &bang);
         }
         let ct = self.kiem_expr(callee);

@@ -95,6 +95,8 @@ pub(crate) struct Interp<'a> {
     /// (closure tạo trong vòng lặp vẫn dùng chung span); nội dung được **xác minh** trước khi
     /// dùng để hai literal khác nhau lỡ trùng span không bao giờ nhận nhầm tên.
     enum_tags: RefCell<HashMap<EnumTagKey, EnumTag>>,
+    /// **B′**: `(file, start, end)` của span literal → `RecId` đích do tyck ghi ngược.
+    rec_ghi: HashMap<(u16, usize, usize), u32>,
     symbols: &'a Symbols,
     /// Host chương trình ngoài (ST-27); `None` ⇒ `VS0604` — interp **không** biết OS.
     pub(crate) ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
@@ -185,6 +187,7 @@ impl<'a> Interp<'a> {
             depth: 0,
             types,
             enum_tags: RefCell::new(HashMap::new()),
+            rec_ghi: HashMap::new(),
             symbols,
             ngoai: None,
             fs: None,
@@ -361,6 +364,60 @@ impl<'a> Interp<'a> {
             }
         }
         Ok(Ctrl::Normal)
+    }
+
+    /// **B′**: gắn bảng ghi ngược literal→đích từ tyck (đổi `RecId` sang số).
+    pub(crate) fn dat_bang_ghi(
+        &mut self,
+        bang: &std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>,
+    ) {
+        self.rec_ghi = bang.iter().map(|(k, v)| (*k, v.0)).collect();
+    }
+
+    /// **B′**: gắn bảng đã đổi sang số (đường worker qua `HirImage`).
+    pub(crate) fn dat_bang_ghi_u32(
+        &mut self,
+        bang: &std::collections::HashMap<(u16, usize, usize), u32>,
+    ) {
+        self.rec_ghi = bang.clone();
+    }
+
+    /// Tên kiểu + id hiệu lực cho một nút bản ghi tại `span`: ưu tiên id trong bảng
+    /// ghi ngược khi tên của nó khớp tên hiện tại của nút (hoặc nút vô danh).
+    pub(crate) fn ten_va_id_bang(
+        &self,
+        span: vis_syntax::Span,
+        ty: &vis_hir::Type,
+    ) -> (String, Option<vis_hir::ty::RecId>) {
+        let (name_cur, id_cur) = match ty {
+            vis_hir::Type::Record(id) => (
+                self.types
+                    .rec(*id)
+                    .and_then(|r| r.name.clone())
+                    .unwrap_or_default(),
+                Some(*id),
+            ),
+            _ => (self.type_name(ty), None),
+        };
+        if let Some(id) = id_cur {
+            let khoa = (span.file, span.start, span.end);
+            if let Some(&rid) = self.rec_ghi.get(&khoa) {
+                let ten_bang = self
+                    .types
+                    .rec(vis_hir::ty::RecId(rid))
+                    .and_then(|r| r.name.clone());
+                let hop_le = match (&ten_bang, &name_cur) {
+                    (Some(a), b) if b.is_empty() => true,
+                    (Some(a), b) => a == b,
+                    _ => false,
+                };
+                if hop_le {
+                    return (ten_bang.unwrap_or_default(), Some(vis_hir::ty::RecId(rid)));
+                }
+            }
+            return (name_cur, Some(id));
+        }
+        (name_cur, None)
     }
 
     fn type_name(&self, ty: &vis_hir::Type) -> String {

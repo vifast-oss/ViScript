@@ -413,6 +413,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     quyen.dat_audit(audit_caps);
     // ST-240 (#177): giữ bảng `file_id → rel` trước khi partial-move `loaded` vào `h`.
     let file_rel = loaded.file_rel.clone();
+    // **B′**: giữ bảng ghi ngược literal→đích từ tyck cho cả hai engine.
+    let rec_ghi = loaded.rec_ghi.clone();
     let mut h = vis_types::HirOutput {
         hir: loaded.hir,
         diagnostics: Vec::new(),
@@ -532,12 +534,13 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                             // **VD-263**: kèm `TypeTable` để codegen thấy trường instantiation.
                             // **ST-290 (VD-273)**: lấy **cả** bảng phí để bật ngân sách mặc định;
                             // cache lưu artifact có trailer `VFEE` ⇒ lần sau khỏi tính lại.
-                            match vis_bytecode::compile_kiem_voi_bang_co_phi(
+                            match vis_bytecode::compile_kiem_voi_bang_co_phi_voi_bang_ghi(
                                 &h.hir,
                                 &h.symbols,
                                 Some(&h.types),
                                 &text,
                                 &chan_doan,
+                                &rec_ghi,
                             ) {
                                 Ok((m, fee)) => {
                                     if dung_cache {
@@ -665,7 +668,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                             #[cfg(any(unix, windows))]
                             {
                                 if workers > 1 {
-                                    vis_interp::run_async_workers_with_hosts_caps(
+                                    vis_interp::run_async_workers_with_hosts_caps_voi_bang_ghi(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -679,9 +682,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         workers,
                                         worker_budget.clone(),
                                         async_backend.clone(),
+                                        &rec_ghi,
                                     )
                                 } else {
-                                    vis_interp::run_async_with_hosts_caps_backend_sys(
+                                    vis_interp::run_async_with_hosts_caps_backend_sys_voi_bang_ghi(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -695,13 +699,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut io_tho),
                                         &quyen.gia_tri(),
                                         async_backend.clone(),
+                                        &rec_ghi,
                                     )
                                 }
                             }
                             #[cfg(not(any(unix, windows)))]
                             {
                                 if workers > 1 {
-                                    vis_interp::run_async_workers_with_hosts_caps(
+                                    vis_interp::run_async_workers_with_hosts_caps_voi_bang_ghi(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -715,9 +720,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         workers,
                                         worker_budget.clone(),
                                         None,
+                                        &rec_ghi,
                                     )
                                 } else {
-                                    vis_interp::run_async_with_hosts_caps_sys(
+                                    vis_interp::run_async_with_hosts_caps_sys_voi_bang_ghi(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -730,12 +736,13 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut env_tho),
                                         Some(&mut io_tho),
                                         &quyen.gia_tri(),
+                                        &rec_ghi,
                                     )
                                 }
                             }
                         } else {
                             if workers > 1 {
-                                vis_interp::run_workers_parallel_with_hosts_caps(
+                                vis_interp::run_workers_parallel_with_hosts_caps_voi_bang_ghi(
                                     &text,
                                     &h.hir,
                                     &h.symbols,
@@ -748,9 +755,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     &quyen.gia_tri(),
                                     workers,
                                     worker_budget.clone(),
+                                    &rec_ghi,
                                 )
                             } else {
-                                vis_interp::run_with_hosts_caps_sys(
+                                vis_interp::run_with_hosts_caps_sys_voi_bang_ghi(
                                     &text,
                                     &h.hir,
                                     &h.symbols,
@@ -764,6 +772,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut io_tho),
                                     Some(&mut rand_tho),
                                     &quyen.gia_tri(),
+                                    &rec_ghi,
                                 )
                             }
                         }
@@ -775,7 +784,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                             #[cfg(any(unix, windows))]
                             {
                                 if workers > 1 {
-                                    vis_interp::run_async_workers_with_hosts_caps(
+                                    vis_interp::run_async_workers_with_hosts_caps_voi_bang_ghi(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -789,9 +798,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         workers,
                                         worker_budget.clone(),
                                         async_backend.clone(),
+                                        &rec_ghi,
                                     )
                                 } else {
-                                    vis_interp::run_async_with_hosts_caps_backend_sys(
+                                    vis_interp::run_async_with_hosts_caps_backend_sys_voi_bang_ghi(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -805,13 +815,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut io_tho),
                                         &quyen.gia_tri(),
                                         async_backend.clone(),
+                                        &rec_ghi,
                                     )
                                 }
                             }
                             #[cfg(not(any(unix, windows)))]
                             {
                                 if workers > 1 {
-                                    vis_interp::run_async_workers_with_hosts_caps(
+                                    vis_interp::run_async_workers_with_hosts_caps_voi_bang_ghi(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -825,9 +836,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         workers,
                                         worker_budget.clone(),
                                         None,
+                                        &rec_ghi,
                                     )
                                 } else {
-                                    vis_interp::run_async_with_hosts_caps_sys(
+                                    vis_interp::run_async_with_hosts_caps_sys_voi_bang_ghi(
                                         &text,
                                         &h.hir,
                                         &h.symbols,
@@ -840,12 +852,13 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                         Some(&mut env_tho),
                                         Some(&mut io_tho),
                                         &quyen.gia_tri(),
+                                        &rec_ghi,
                                     )
                                 }
                             }
                         } else {
                             if workers > 1 {
-                                vis_interp::run_workers_parallel_with_hosts_caps(
+                                vis_interp::run_workers_parallel_with_hosts_caps_voi_bang_ghi(
                                     &text,
                                     &h.hir,
                                     &h.symbols,
@@ -858,9 +871,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     &quyen.gia_tri(),
                                     workers,
                                     worker_budget.clone(),
+                                    &rec_ghi,
                                 )
                             } else {
-                                vis_interp::run_with_hosts_caps_sys(
+                                vis_interp::run_with_hosts_caps_sys_voi_bang_ghi(
                                     &text,
                                     &h.hir,
                                     &h.symbols,
@@ -874,6 +888,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                     Some(&mut io_tho),
                                     Some(&mut rand_tho),
                                     &quyen.gia_tri(),
+                                    &rec_ghi,
                                 )
                             }
                         }

@@ -421,13 +421,30 @@ impl Emit<'_> {
         ty: &vis_hir::Type,
         span: Span,
     ) -> Result<(), CodegenError> {
+        // **B′**: tyck đã ghi ngược id đích cho literal ẩn danh được ép thành công
+        // vào bản ghi có tên — ưu tiên id đó (đối chiếu tên với id hiện tại của nút)
+        // cho cả tên in lẫn nâng trường `T?`.
+        let eff_id: Option<u32> = match ty {
+            vis_hir::Type::Record(id) => {
+                let khoa = (span.file, span.start, span.end);
+                let dung_bang = self.g.rec_ghi.get(&khoa).copied().filter(|rid| {
+                    match (self.g.recs.get(rid), self.g.recs.get(&id.0)) {
+                        (Some(a), Some(b)) => a == b,
+                        (Some(_), None) => true,
+                        _ => false,
+                    }
+                });
+                Some(dung_bang.unwrap_or(id.0))
+            }
+            _ => None,
+        };
         for (n, v) in fields {
             let c = self.g.cst_str(n);
             self.f.push(Instr::Const(c), span, 1);
             self.expr(v)?;
             // **VD-258**: trường `T?` nhận giá trị plain ⇒ nâng ở biên dựng bản ghi.
-            if let vis_hir::Type::Record(id) = ty {
-                if let Some(ft) = self.g.rec_fields.get(&(id.0, n.clone())).cloned() {
+            if let Some(eid) = eff_id {
+                if let Some(ft) = self.g.rec_fields.get(&(eid, n.clone())).cloned() {
                     let depth = super::than::opt_depth(&ft);
                     if depth > 0 {
                         self.lift_opt(depth, span)?;
@@ -435,10 +452,9 @@ impl Emit<'_> {
                 }
             }
         }
-        let ten = match ty {
-            vis_hir::Type::Record(id) => self.g.recs.get(&id.0).cloned().unwrap_or_default(),
-            _ => String::new(),
-        };
+        let ten = eff_id
+            .and_then(|eid| self.g.recs.get(&eid).cloned())
+            .unwrap_or_default();
         let t = self.g.cst_str(&ten);
         self.f.push(
             Instr::MakeRecord(t, fields.len() as u16),

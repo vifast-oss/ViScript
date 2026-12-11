@@ -146,7 +146,7 @@ pub fn run_with_hosts_caps<'a>(
 /// (`None` ở host nào ⇒ `std.env.*`/`std.io.*` ⇒ `VS0604`). Giữ hàm cũ làm wrapper để không
 /// phá chữ ký của test/host hiện có.
 #[allow(clippy::too_many_arguments)]
-pub fn run_with_hosts_caps_sys<'a>(
+fn run_with_hosts_caps_sys_noi<'a>(
     text: &'a str,
     hir: &'a Hir,
     symbols: &'a Symbols,
@@ -160,6 +160,7 @@ pub fn run_with_hosts_caps_sys<'a>(
     io: Option<&'a mut dyn vis_core::host::IoHost>,
     rand: Option<&'a mut dyn vis_core::host::RandHost>,
     caps: &[(u32, Value)],
+    rec_ghi: Option<&std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>>,
 ) -> RunOutput {
     let out = run_with_hosts_caps_mode(
         text,
@@ -179,9 +180,67 @@ pub fn run_with_hosts_caps_sys<'a>(
         None,
         false,
         None,
+        rec_ghi,
     );
     let _ = vis_core::value::gc::collect();
     out
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn run_with_hosts_caps_sys<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
+    rand: Option<&'a mut dyn vis_core::host::RandHost>,
+    caps: &[(u32, Value)],
+) -> RunOutput {
+    run_with_hosts_caps_sys_noi(
+        text, hir, symbols, types, args, ngoai, fs, net, db, env, io, rand, caps, None,
+    )
+}
+
+/// **B′** — như [`run_with_hosts_caps_sys`] nhưng nhận bảng ghi ngược literal→đích từ tyck.
+#[allow(clippy::too_many_arguments)]
+pub fn run_with_hosts_caps_sys_voi_bang_ghi<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
+    rand: Option<&'a mut dyn vis_core::host::RandHost>,
+    caps: &[(u32, Value)],
+    rec_ghi: &std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>,
+) -> RunOutput {
+    run_with_hosts_caps_sys_noi(
+        text,
+        hir,
+        symbols,
+        types,
+        args,
+        ngoai,
+        fs,
+        net,
+        db,
+        env,
+        io,
+        rand,
+        caps,
+        Some(rec_ghi),
+    )
 }
 
 /// **VS3-3b/W5 (P1)** — thân chung `run_with_hosts_caps` + chọn chế độ evaluator.
@@ -205,11 +264,15 @@ fn run_with_hosts_caps_mode<'a>(
     budget: Option<Arc<crate::rt::fee::SharedBudget>>,
     cancel_before: bool,
     cancel_after_ms: Option<u64>,
+    rec_ghi: Option<&std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>>,
 ) -> RunOutput {
     // **ST-290 (VD-273)**: ngân sách ngữ nghĩa bật **mặc định** cho mọi lần chạy; test-hook
     // VD-256/VD-257 đặt `explicit` thì giữ nguyên ngân sách của ca.
     crate::rt::fee::bat_dau_phien();
     let mut it = interp::Interp::new(hir, symbols, types);
+    if let Some(bang) = rec_ghi {
+        it.dat_bang_ghi(bang);
+    }
     if mode != crate::rt::exec::WorkerMode::Off {
         let mut s = it.sched.borrow_mut();
         s.exec.mode = mode;
@@ -219,6 +282,9 @@ fn run_with_hosts_caps_mode<'a>(
                 symbols: symbols.clone(),
                 types: types.clone(),
                 text: Arc::from(text),
+                rec_ghi: rec_ghi
+                    .map(|b| b.iter().map(|(k, v)| (*k, v.0)).collect())
+                    .unwrap_or_default(),
             }));
             s.exec.budget = budget;
             s.exec.cancel_before = cancel_before;
@@ -342,6 +408,7 @@ pub fn run_workers_local_with_hosts_caps<'a>(
         None,
         false,
         None,
+        None,
     )
 }
 
@@ -368,7 +435,7 @@ pub fn run_workers_parallel(
 /// **ST-292 (P4)** — `Parallel(n)` có đủ host/caps (CLI `vis run --workers`).
 #[doc(hidden)]
 #[allow(clippy::too_many_arguments)]
-pub fn run_workers_parallel_with_hosts_caps<'a>(
+fn run_workers_parallel_with_hosts_caps_noi<'a>(
     text: &'a str,
     hir: &'a Hir,
     symbols: &'a Symbols,
@@ -381,6 +448,7 @@ pub fn run_workers_parallel_with_hosts_caps<'a>(
     caps: &[(u32, Value)],
     workers: usize,
     budget: Option<Arc<crate::rt::fee::SharedBudget>>,
+    rec_ghi: Option<&std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>>,
 ) -> RunOutput {
     run_with_hosts_caps_mode(
         text,
@@ -400,6 +468,61 @@ pub fn run_workers_parallel_with_hosts_caps<'a>(
         budget,
         false,
         None,
+        rec_ghi,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn run_workers_parallel_with_hosts_caps<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    caps: &[(u32, Value)],
+    workers: usize,
+    budget: Option<Arc<crate::rt::fee::SharedBudget>>,
+) -> RunOutput {
+    run_workers_parallel_with_hosts_caps_noi(
+        text, hir, symbols, types, args, ngoai, fs, net, db, caps, workers, budget, None,
+    )
+}
+
+/// **B′** — như [`run_workers_parallel_with_hosts_caps`] nhưng nhận bảng ghi ngược.
+#[allow(clippy::too_many_arguments)]
+pub fn run_workers_parallel_with_hosts_caps_voi_bang_ghi<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    caps: &[(u32, Value)],
+    workers: usize,
+    budget: Option<Arc<crate::rt::fee::SharedBudget>>,
+    rec_ghi: &std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>,
+) -> RunOutput {
+    run_workers_parallel_with_hosts_caps_noi(
+        text,
+        hir,
+        symbols,
+        types,
+        args,
+        ngoai,
+        fs,
+        net,
+        db,
+        caps,
+        workers,
+        budget,
+        Some(rec_ghi),
     )
 }
 
@@ -493,6 +616,7 @@ fn run_workers_parallel_mode(
         budget,
         cancel_before,
         cancel_after_ms,
+        None,
     )
 }
 
@@ -545,6 +669,29 @@ pub fn run_async_with_hosts_caps_sys<'a>(
     )
 }
 
+/// **B′** — như [`run_async_with_hosts_caps_sys`] nhưng nhận bảng ghi ngược.
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_async_with_hosts_caps_sys_voi_bang_ghi<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
+    caps: &[(u32, Value)],
+    rec_ghi: &std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>,
+) -> RunOutput {
+    run_async_with_hosts_caps_backend_sys_voi_bang_ghi(
+        text, hir, symbols, types, args, ngoai, fs, net, db, env, io, caps, None, rec_ghi,
+    )
+}
+
 /// **VS3-1d/W1f** — như [`run_async_with_hosts_caps`] nhưng gắn thêm reactor backend production
 /// (async net). Backend chia sẻ token/deadline với scheduler; `None` giữ đường test/fake.
 #[doc(hidden)]
@@ -569,9 +716,8 @@ pub fn run_async_with_hosts_caps_backend<'a>(
 
 /// **Sóng 118 (VD-515)** — như [`run_async_with_hosts_caps_backend`] nhưng nhận thêm host
 /// `EnvHost`/`IoHost` cho đường async (main frame).
-#[doc(hidden)]
 #[allow(clippy::too_many_arguments)]
-pub fn run_async_with_hosts_caps_backend_sys<'a>(
+fn run_async_with_hosts_caps_backend_sys_noi<'a>(
     text: &'a str,
     hir: &'a Hir,
     symbols: &'a Symbols,
@@ -585,10 +731,14 @@ pub fn run_async_with_hosts_caps_backend_sys<'a>(
     io: Option<&'a mut dyn vis_core::host::IoHost>,
     caps: &[(u32, Value)],
     backend: Option<std::rc::Rc<std::cell::RefCell<dyn crate::rt::FrameReactorBackend>>>,
+    rec_ghi: Option<&std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>>,
 ) -> RunOutput {
     // **ST-290 (VD-273)**: frame path dùng **cùng** ngân sách phiên (mặc định bật).
     crate::rt::fee::bat_dau_phien();
     let mut it = interp::Interp::new(hir, symbols, types);
+    if let Some(bang) = rec_ghi {
+        it.dat_bang_ghi(bang);
+    }
     if !caps.is_empty() {
         it.set_caps(caps.to_vec());
     }
@@ -631,11 +781,69 @@ pub fn run_async_with_hosts_caps_backend_sys<'a>(
     }
 }
 
-/// **ST-292 (P4)** — như [`run_async_with_hosts_caps_backend`] nhưng chạy frame + evaluator
-/// **`Parallel(workers)`** (main frame đẩy `spawn` lên pool, task frame chạy local).
 #[doc(hidden)]
 #[allow(clippy::too_many_arguments)]
-pub fn run_async_workers_with_hosts_caps<'a>(
+pub fn run_async_with_hosts_caps_backend_sys<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
+    caps: &[(u32, Value)],
+    backend: Option<std::rc::Rc<std::cell::RefCell<dyn crate::rt::FrameReactorBackend>>>,
+) -> RunOutput {
+    run_async_with_hosts_caps_backend_sys_noi(
+        text, hir, symbols, types, args, ngoai, fs, net, db, env, io, caps, backend, None,
+    )
+}
+
+/// **B′** — như [`run_async_with_hosts_caps_backend_sys`] nhưng nhận bảng ghi ngược.
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_async_with_hosts_caps_backend_sys_voi_bang_ghi<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    env: Option<&'a mut dyn vis_core::host::EnvHost>,
+    io: Option<&'a mut dyn vis_core::host::IoHost>,
+    caps: &[(u32, Value)],
+    backend: Option<std::rc::Rc<std::cell::RefCell<dyn crate::rt::FrameReactorBackend>>>,
+    rec_ghi: &std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>,
+) -> RunOutput {
+    run_async_with_hosts_caps_backend_sys_noi(
+        text,
+        hir,
+        symbols,
+        types,
+        args,
+        ngoai,
+        fs,
+        net,
+        db,
+        env,
+        io,
+        caps,
+        backend,
+        Some(rec_ghi),
+    )
+}
+
+/// **ST-292 (P4)** — như [`run_async_with_hosts_caps_backend`] nhưng chạy frame + evaluator
+/// **`Parallel(workers)`** (main frame đẩy `spawn` lên pool, task frame chạy local).
+#[allow(clippy::too_many_arguments)]
+fn run_async_workers_with_hosts_caps_noi<'a>(
     text: &'a str,
     hir: &'a Hir,
     symbols: &'a Symbols,
@@ -649,9 +857,13 @@ pub fn run_async_workers_with_hosts_caps<'a>(
     workers: usize,
     budget: Option<Arc<crate::rt::fee::SharedBudget>>,
     backend: Option<std::rc::Rc<std::cell::RefCell<dyn crate::rt::FrameReactorBackend>>>,
+    rec_ghi: Option<&std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>>,
 ) -> RunOutput {
     crate::rt::fee::bat_dau_phien();
     let mut it = interp::Interp::new(hir, symbols, types);
+    if let Some(bang) = rec_ghi {
+        it.dat_bang_ghi(bang);
+    }
     {
         let mut s = it.sched.borrow_mut();
         s.exec.mode = crate::rt::exec::WorkerMode::Parallel(workers.max(2));
@@ -660,6 +872,9 @@ pub fn run_async_workers_with_hosts_caps<'a>(
             symbols: symbols.clone(),
             types: types.clone(),
             text: Arc::from(text),
+            rec_ghi: rec_ghi
+                .map(|b| b.iter().map(|(k, v)| (*k, v.0)).collect())
+                .unwrap_or_default(),
         }));
         s.exec.budget = budget;
     }
@@ -697,4 +912,63 @@ pub fn run_async_workers_with_hosts_caps<'a>(
         exit: fo.exit,
         steps: it.steps,
     }
+}
+
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_async_workers_with_hosts_caps<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    caps: &[(u32, Value)],
+    workers: usize,
+    budget: Option<Arc<crate::rt::fee::SharedBudget>>,
+    backend: Option<std::rc::Rc<std::cell::RefCell<dyn crate::rt::FrameReactorBackend>>>,
+) -> RunOutput {
+    run_async_workers_with_hosts_caps_noi(
+        text, hir, symbols, types, args, ngoai, fs, net, db, caps, workers, budget, backend, None,
+    )
+}
+
+/// **B′** — như [`run_async_workers_with_hosts_caps`] nhưng nhận bảng ghi ngược.
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_async_workers_with_hosts_caps_voi_bang_ghi<'a>(
+    text: &'a str,
+    hir: &'a Hir,
+    symbols: &'a Symbols,
+    types: &'a TypeTable,
+    args: &[String],
+    ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
+    fs: Option<&'a mut dyn vis_core::host::FsHost>,
+    net: Option<&'a mut dyn vis_core::host::NetHost>,
+    db: Option<&'a mut dyn vis_core::host::DbHost>,
+    caps: &[(u32, Value)],
+    workers: usize,
+    budget: Option<Arc<crate::rt::fee::SharedBudget>>,
+    backend: Option<std::rc::Rc<std::cell::RefCell<dyn crate::rt::FrameReactorBackend>>>,
+    rec_ghi: &std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>,
+) -> RunOutput {
+    run_async_workers_with_hosts_caps_noi(
+        text,
+        hir,
+        symbols,
+        types,
+        args,
+        ngoai,
+        fs,
+        net,
+        db,
+        caps,
+        workers,
+        budget,
+        backend,
+        Some(rec_ghi),
+    )
 }

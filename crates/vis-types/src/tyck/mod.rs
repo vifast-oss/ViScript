@@ -29,7 +29,7 @@ mod truong;
 mod tuy_chon;
 mod vd238;
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use sig::FnSig;
 
@@ -79,6 +79,10 @@ pub struct CheckOutput {
     pub file_expr_types: Vec<Type>,
     /// Kiểu của từng item cấp tệp (`fn`/`const`/…).
     pub item_types: Vec<(String, Type)>,
+    /// **B′**: record literal ẩn danh được tyck ép thành công vào bản ghi có tên
+    /// thì ghi ngược id đích theo khóa `(file, start, end)` của span, để engine
+    /// dựng giá trị mang đúng tên kiểu. Span xung đột khác id bị bỏ entry.
+    pub rec_ghi: HashMap<(u16, usize, usize), RecId>,
 }
 
 impl CheckOutput {
@@ -216,6 +220,10 @@ pub(crate) struct Checker<'a> {
     mret: vis_hir::MethodRet,
     /// **ST-412f (VD-485)** — tập `(tên_kiểu, tên_trait)` đã `impl` tường minh.
     impl_traits: HashSet<(String, String)>,
+    /// **B′**: bảng ghi ngược literal ẩn danh → id bản ghi đích (xem `CheckOutput::rec_ghi`).
+    rec_ghi: HashMap<(u16, usize, usize), RecId>,
+    /// Các khóa span đã xung đột id khác nhau — không ghi lại nữa.
+    rec_xung_dot: HashSet<(u16, usize, usize)>,
 }
 
 impl<'a> Checker<'a> {
@@ -241,6 +249,8 @@ impl<'a> Checker<'a> {
             bo_qua_gan_pt: false,
             mret,
             impl_traits: HashSet::new(),
+            rec_ghi: HashMap::new(),
+            rec_xung_dot: HashSet::new(),
         }
     }
 
@@ -282,6 +292,29 @@ impl<'a> Checker<'a> {
             types_of_expr: self.types_of_expr,
             file_expr_types: self.file_expr_types,
             item_types: self.item_types,
+            rec_ghi: self.rec_ghi,
+        }
+    }
+
+    /// **B′**: ghi ngược id đích cho record literal ẩn danh tại `span` khi tyck đã
+    /// ép thành công vào bản ghi có tên. Bỏ qua ở lượt pre-pass (`quiet`),
+    /// span đã xung đột, và khi cùng span bị ghi hai id khác nhau.
+    pub(crate) fn ghi_rec_ghi(&mut self, span: Span, id: RecId) {
+        if self.quiet > 0 {
+            return;
+        }
+        let k = (span.file, span.start, span.end);
+        if self.rec_xung_dot.contains(&k) {
+            return;
+        }
+        match self.rec_ghi.get(&k) {
+            Some(old) if *old != id => {
+                self.rec_ghi.remove(&k);
+                self.rec_xung_dot.insert(k);
+            }
+            _ => {
+                self.rec_ghi.insert(k, id);
+            }
         }
     }
 

@@ -36,6 +36,8 @@ pub struct Loaded {
     pub deps: Vec<(String, Vec<String>)>,
     /// **ST-84**: `rel` của từng item trong `hir.items` (cùng thứ tự) — để LSP biết item thuộc tệp nào.
     pub item_rel: Vec<String>,
+    /// **B′**: bảng ghi ngược literal ẩn danh → id bản ghi đích từ tyck, khóa `(file, start, end)`.
+    pub rec_ghi: std::collections::HashMap<(u16, usize, usize), vis_hir::ty::RecId>,
 }
 
 impl Loaded {

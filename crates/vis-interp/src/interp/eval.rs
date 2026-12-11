@@ -249,11 +249,7 @@ impl<'a> Interp<'a> {
                 Ok(Value::map(kv))
             }
             HExpr::Record { fields, ty, span } => {
-                let name = self.type_name(ty);
-                let rec_id = match ty {
-                    vis_hir::Type::Record(id) => Some(*id),
-                    _ => None,
-                };
+                let (name, rec_id) = self.ten_va_id_bang(*span, ty);
                 let mut out = Vec::with_capacity(fields.len());
                 for (n, v) in fields {
                     let vv = self.eval(v)?;

@@ -150,6 +150,8 @@ impl<'a> Lowerer<'a> {
             (HExpr::EnumLit { variant, args, .. }, Type::Opt(_)) => {
                 variant == "None" && args.is_empty()
             }
+            // Số nguyên literal vào trường `float`: theo quy tắc biên let/ctor.
+            (HExpr::Lit { lit, .. }, Type::Float) => lit.kind == LitKind::Int,
             // `Some(x)`/`Ok(x)`/`Err(x)` có thể hạ thành lời gọi tới hàm dựng sẵn
             // thay vì enum literal: nhận diện theo tên callee và soát đối số duy nhất.
             (HExpr::Call { callee, args, .. }, Type::Opt(e)) => {

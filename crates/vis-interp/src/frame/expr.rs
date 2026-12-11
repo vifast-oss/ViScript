@@ -284,7 +284,7 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
         }
         HExpr::Record { fields, ty, span } => {
             frame.cur().work.push(Work::BuildRecord {
-                name: type_name(it, ty),
+                name: it.ten_va_id_bang(*span, ty).0,
                 fields,
                 span: *span,
             });

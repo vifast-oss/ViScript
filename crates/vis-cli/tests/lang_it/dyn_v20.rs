@@ -476,8 +476,9 @@ fn main():
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Literal đưa thẳng vào đích `dyn` bị VS0412 kèm gợi ý dùng constructor hoặc
-/// biến có annot; constructor không cài trait và biến ẩn danh không được gợi ý sai.
+/// B′: literal đưa thẳng vào đích `dyn` với ứng viên duy nhất khớp cấu trúc được
+/// tyck ghi ngược id đích nên chạy đúng ở cả hai engine; biến ẩn danh đã tạo thì
+/// vẫn bị VS0412 không gợi ý (không có literal tại điểm ép để ghi).
 #[test]
 fn dyn_literal_thang_co_goi_y_vs0412() {
     let truc_tiep = tam("hintdirect");
@@ -500,18 +501,17 @@ fn main():
 "#,
     )
     .unwrap();
-    let o = chay(&["check", "main.vis"], &truc_tiep);
-    let s = stderr(&o).to_string() + &stdout(&o);
+    let a = chay(&["run", "main.vis"], &truc_tiep);
+    let b = chay(&["run", "--vm", "main.vis"], &truc_tiep);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
-        !o.status.success(),
-        "literal thẳng vào dyn phải bị chối: {s}"
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
     );
-    assert!(s.contains("VS0412"), "cần VS0412, got: {s}");
-    assert!(s.contains("gợi ý:"), "cần gợi ý, got: {s}");
-    assert!(
-        s.contains("HocSinh(ten: ..."),
-        "gợi ý phải nêu constructor HocSinh, got: {s}"
-    );
+    assert_eq!(stdout(&a), "An\n");
+    assert_eq!(stdout(&b), "An\n");
     let _ = std::fs::remove_dir_all(&truc_tiep);
 
     let qua_bien = tam("hintvar");
@@ -549,11 +549,10 @@ fn main():
     let _ = std::fs::remove_dir_all(&qua_bien);
 }
 
-/// Số nguyên literal vào trường `float` qua record literal bị chối tĩnh VS0412
-/// (khác constructor vốn nới int→float cho literal): giữ hành vi hiện tại, không
-/// nới ở tầng hạ. Ép dyn cũng không tới được runtime.
+/// Số nguyên literal vào trường `float` qua record literal được nhận như
+/// constructor và biên let (`let x: float = 1`), kể cả khi ép dyn.
 #[test]
-fn dyn_int_literal_vao_float_bi_choi() {
+fn dyn_int_literal_vao_float_chay_duoc() {
     let d = tam("floatlit");
     let f = d.join("main.vis");
     std::fs::write(
@@ -575,13 +574,17 @@ fn main():
 "#,
     )
     .unwrap();
-    let o = chay(&["check", "main.vis"], &d);
-    let s = stderr(&o).to_string() + &stdout(&o);
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
-        !o.status.success(),
-        "int literal vào float phải bị chối: {s}"
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
     );
-    assert!(s.contains("VS0412"), "cần VS0412, got: {s}");
+    assert_eq!(stdout(&a), "An:1\n");
+    assert_eq!(stdout(&b), "An:1\n");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -1007,5 +1010,43 @@ fn main():
     );
     assert_eq!(stdout(&a), "D[INT:3]\nD[INT:42]\n");
     assert_eq!(stdout(&b), "D[INT:3]\nD[INT:42]\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// B′: literal vào tham số generic được ghi ngược id instantiation tại điểm gọi,
+/// nên ép dyn trong thân hàm generic dispatch đúng ở cả hai engine.
+#[test]
+fn dyn_generic_literal_ep_dyn_trong_than_ham() {
+    let d = tam("dyngenlit");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Hien:
+    fn hien(self) -> str
+type Hop[T]:
+    gia_tri: T
+impl Hien for Hop[int]:
+    fn hien(self) -> str:
+        "Hop {self.gia_tri}"
+fn lay_dyn[T](x: T, h: Hop[T]) -> str:
+    let d: dyn Hien = h
+    d.hien()
+fn main():
+    print(lay_dyn(1, {gia_tri: 2}))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "Hop 2\n");
+    assert_eq!(stdout(&b), "Hop 2\n");
     let _ = std::fs::remove_dir_all(&d);
 }

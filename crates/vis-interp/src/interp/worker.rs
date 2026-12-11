@@ -103,6 +103,7 @@ fn tao_interp<'a>(
     deadline: Option<Instant>,
 ) -> Result<Interp<'a>, String> {
     let mut it = Interp::new(&image.hir, &image.symbols, &image.types);
+    it.dat_bang_ghi_u32(&image.rec_ghi);
     // Task không chạy khởi tạo cấp tệp: nạp lại tập `var` cấp tệp để gán đúng luật mutable.
     for s in it.stmts {
         if let HStmt::Var { sym, .. } = s {

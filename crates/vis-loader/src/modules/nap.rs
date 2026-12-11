@@ -511,6 +511,7 @@ pub(super) fn load_full_voi(
             types_of_expr: Vec::new(),
             file_expr_types: Vec::new(),
             item_types: Vec::new(),
+            rec_ghi: std::collections::HashMap::new(),
         }
     };
     let item_rel = n.item_rel.clone();
@@ -574,5 +575,6 @@ pub(super) fn load_full_voi(
         diags: n.diags,
         deps: n.deps,
         item_rel,
+        rec_ghi: kq.rec_ghi,
     })
 }

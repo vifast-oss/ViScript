@@ -31,6 +31,8 @@ pub struct HirImage {
     pub types: TypeTable,
     /// Nguồn để chẩn đoán (worker hiện chỉ dùng cho tương lai; không đổi semantics).
     pub text: Arc<str>,
+    /// **B′**: `(file, start, end)` của span literal → `RecId` đích (đã đổi sang số).
+    pub rec_ghi: std::collections::HashMap<(u16, usize, usize), u32>,
 }
 
 /// Chế độ evaluator. `Parallel` chỉ nhận task **CPU thuần** trong P2.
