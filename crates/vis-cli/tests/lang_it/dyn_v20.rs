@@ -761,3 +761,251 @@ fn main():
     assert_eq!(stdout(&b), "INT:3\n");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Chuỗi thân mặc định hai tầng chạm phương thức bắt buộc, ở cả đường tĩnh lẫn dyn.
+#[test]
+fn dyn_trait_default_chain_va_ghi_de() {
+    let d = tam("defchain");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Hien:
+    fn goc(self) -> str
+    fn lop1(self) -> str:
+        "1[{self.goc()}]"
+    fn lop2(self) -> str:
+        "2[{self.lop1()}]"
+type The:
+    ten: str
+impl Hien for The:
+    fn goc(self) -> str:
+        "G:{self.ten}"
+fn nhan(x: dyn Hien) -> str:
+    x.lop2()
+fn main():
+    let t: The = The(ten: "An")
+    print(t.lop2())
+    print(t.lop1())
+    print(nhan(t))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "2[1[G:An]]\n1[G:An]\n2[1[G:An]]\n");
+    assert_eq!(stdout(&b), "2[1[G:An]]\n1[G:An]\n2[1[G:An]]\n");
+    let _ = std::fs::remove_dir_all(&d);
+
+    // Ghi đè tầng giữa phải thắng bên trong thân mặc định của tầng trên.
+    let d2 = tam("defchainovr");
+    let f2 = d2.join("main.vis");
+    std::fs::write(
+        &f2,
+        r#"
+trait Hien:
+    fn goc(self) -> str
+    fn lop1(self) -> str:
+        "1[{self.goc()}]"
+    fn lop2(self) -> str:
+        "2[{self.lop1()}]"
+type The:
+    ten: str
+impl Hien for The:
+    fn goc(self) -> str:
+        "G:{self.ten}"
+    fn lop1(self) -> str:
+        "OVR[{self.goc()}]"
+fn nhan(x: dyn Hien) -> str:
+    x.lop2()
+fn main():
+    let t: The = The(ten: "An")
+    print(t.lop2())
+    print(nhan(t))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d2);
+    let b = chay(&["run", "--vm", "main.vis"], &d2);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "2[OVR[G:An]]\n2[OVR[G:An]]\n");
+    assert_eq!(stdout(&b), "2[OVR[G:An]]\n2[OVR[G:An]]\n");
+    let _ = std::fs::remove_dir_all(&d2);
+}
+
+/// Thân mặc định trên impl cho enum, gọi qua dyn và đường tĩnh.
+#[test]
+fn dyn_trait_default_tren_enum() {
+    let d = tam("defenum");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Tinh:
+    fn tinh(self) -> int
+    fn mo_ta(self) -> str:
+        "tinh={self.tinh()}"
+enum Hinh:
+    Tron(r: int)
+    Vuong(canh: int)
+impl Tinh for Hinh:
+    fn tinh(self) -> int:
+        match self:
+            Tron(r): r * 2
+            Vuong(canh): canh * 4
+fn lay(x: dyn Tinh) -> str:
+    x.mo_ta()
+fn main():
+    print(lay(Tron(3)))
+    print(lay(Vuong(5)))
+    let h: Hinh = Vuong(5)
+    print(h.mo_ta())
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "tinh=6\ntinh=20\ntinh=20\n");
+    assert_eq!(stdout(&b), "tinh=6\ntinh=20\ntinh=20\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Thân mặc định trên impl generic `Hop[T]`, gọi qua dyn từ `Hop[int]`.
+#[test]
+fn dyn_trait_default_tren_impl_generic() {
+    let d = tam("defgen");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Hien:
+    fn ten_goi(self) -> str
+    fn gioi_thieu(self) -> str:
+        "GT[{self.ten_goi()}]"
+type Hop[T]:
+    gia_tri: T
+impl Hien for Hop[T]:
+    fn ten_goi(self) -> str:
+        "Hop:{self.gia_tri}"
+fn nhan(x: dyn Hien) -> str:
+    x.gioi_thieu()
+fn main():
+    let h: Hop[int] = Hop(gia_tri: 2)
+    print(nhan(h))
+    print(h.gioi_thieu())
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "GT[Hop:2]\nGT[Hop:2]\n");
+    assert_eq!(stdout(&b), "GT[Hop:2]\nGT[Hop:2]\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Thân mặc định có tham số phụ và trả chính `self` với kiểu dyn tường minh.
+#[test]
+fn dyn_trait_default_co_tham_so_va_tra_self_dyn() {
+    let d = tam("defselfuse");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Vi:
+    fn so(self) -> int
+    fn so_cong(self, them: int) -> int:
+        self.so() + them
+    fn chinh_no(self) -> dyn Vi:
+        self
+type Tui:
+    n: int
+impl Vi for Tui:
+    fn so(self) -> int:
+        self.n
+fn lay(x: dyn Vi) -> int:
+    x.so_cong(100)
+fn main():
+    let t: Tui = Tui(n: 5)
+    print(lay(t))
+    print(t.so_cong(1))
+    print(lay(t.chinh_no()))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "105\n6\n105\n");
+    assert_eq!(stdout(&b), "105\n6\n105\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Thân mặc định trên impl cho kiểu nguyên thủy `int` (trait người dùng), qua dyn.
+#[test]
+fn dyn_trait_default_tren_int() {
+    let d = tam("defprim");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait DanhDau:
+    fn nhan(self) -> str
+    fn dai(self) -> str:
+        "D[{self.nhan()}]"
+impl DanhDau for int:
+    fn nhan(self) -> str:
+        "INT:{self}"
+fn lay(x: dyn DanhDau) -> str:
+    x.dai()
+fn main():
+    print(lay(3))
+    print(lay(42))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "D[INT:3]\nD[INT:42]\n");
+    assert_eq!(stdout(&b), "D[INT:3]\nD[INT:42]\n");
+    let _ = std::fs::remove_dir_all(&d);
+}

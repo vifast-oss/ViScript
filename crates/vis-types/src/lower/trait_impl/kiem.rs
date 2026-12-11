@@ -101,20 +101,44 @@ impl<'a> Lowerer<'a> {
             else {
                 continue;
             };
-            let Some(ten) = self.ten_kieu(ty) else {
-                continue;
+            // Kiểu nguyên thủy không có trong `rec_names`/`enum_names` nên
+            // `ten_kieu` trả None — dùng thẳng tên kiểu (`int`, `str`, ...) để
+            // wrapper vẫn đăng ký được (dispatch tra theo tên runtime).
+            let ten = match self.ten_kieu(ty) {
+                Some(t) => t,
+                None => match ty {
+                    Type::Int
+                    | Type::Float
+                    | Type::Str
+                    | Type::Bool
+                    | Type::Bytes
+                    | Type::Path
+                    | Type::Char
+                    | Type::Size
+                    | Type::Duration
+                    | Type::Percent
+                    | Type::Unit => ty.name(),
+                    _ => continue,
+                },
             };
             for (mn, _, _, _, co_than) in &sig.methods {
                 if !co_than {
                     continue;
                 }
-                if !self.khop_impl(&ten, mn).is_empty() {
+                // Đã có impl thật cho method này (không tính chính các wrapper đã
+                // chờ của trait khác cùng tên) hoặc wrapper của trait này đã chờ.
+                let da_co_thuc = self.impls.iter().any(|(ty2, mn2, sym2)| {
+                    ty2 == ty
+                        && mn2 == mn
+                        && !self.cho_wrapper.iter().any(|(_, _, _, sw, _)| sw == sym2)
+                });
+                if da_co_thuc {
                     continue;
                 }
                 if self
                     .cho_wrapper
                     .iter()
-                    .any(|(ty2, _, mn2, _, _)| ty2 == ty && mn2 == mn)
+                    .any(|(ty2, tn2, mn2, _, _)| ty2 == ty && tn2 == tn && mn2 == mn)
                 {
                     continue;
                 }

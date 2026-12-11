@@ -78,10 +78,12 @@ pub fn method(
             host.call_dyn_method(d.inner.clone(), name, args, span)
         }
         other => {
-            // ST-412c: fallback dyn dispatch cho user-impl method (receiver concrete).
-            match &other {
-                Value::Record(_) | Value::Enum(_) => host.call_dyn_method(other, name, args, span),
-                _ => Err(trap(
+            // ST-412c: fallback dyn dispatch cho user-impl method (receiver concrete
+            // gồm cả kiểu nguyên thủy cài trait người dùng). Trượt thì giữ nguyên
+            // thông điệp trap cũ để không đổi chẩn đoán ở các đường khác.
+            match host.call_dyn_method(other.clone(), name, args.clone(), span) {
+                Ok(v) => Ok(v),
+                Err(_) => Err(trap(
                     RT,
                     format!("`{}` không có phương thức `{name}`", other.show()),
                     span,
