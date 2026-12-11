@@ -553,6 +553,48 @@ ROUNDS[137] = {
     "license": "# R137 — ViScript, vòng 137 (ST-522 fast-path ASCII str.slice/char_at) — sinh bởi gen_report_json.py\n",
 }
 
+
+# **R138**: Sóng ST-523 4 phương thức lõi list/set.
+ROUNDS[138] = {
+    "head": "bf9cf7ea24f4ce9005f59c1ff81470329d8dda9e",
+    "build_id": "R138-viscript-2026-12-12",
+    "commits": {
+        "ST-523a": ["bf9cf7ea"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-523a": "DONE bf9cf7ea: list.to_set + set.symmetric_diff/is_subset/is_superset; chặn list[fn].to_set() như literal set; METHODS 53→57, docs 58; API-STD giữ 323",
+    },
+    "blocked_q": {},
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại bf9cf7ea; psvn PASS tại bf9cf7ea (smoke 126/126, 0 fail).",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 (seed 3523158054, 68,3 s) sau ST-523a; không đổi VBC1/Value/ABI/API-STD.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 577,
+        "note": "lang_it 608 (thêm 2 test set); LSP 34; stdlib_it 345; smoke 126/126; methods 57/58 docs.",
+    },
+    "perf": {
+        "baseline": "Không đổi engine/VM; chỉ thêm method lõi.",
+        "host": "ps (Linux x86_64) + psvn (Windows x86_64)",
+        "linux_gate": "PASS: gate --fast; vis-diff 100k lech=0; lang_it 608; LSP 34; smoke 126/126.",
+        "windows_gate": "PASS: psvn gate --fast tại bf9cf7ea; smoke 126/126.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "0 đổi VBC1/Value/ABI; API-STD giữ 323/26 module; METHODS 53→57.",
+    },
+    "license": "# R138 — ViScript, vòng 138 (ST-523 list.to_set + set.symmetric_diff/is_subset/is_superset) — sinh bởi gen_report_json.py\n",
+}
+
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()

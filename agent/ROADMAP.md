@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-522 đã đóng; `VD-601..615`; tag/release giữ PAUSED; API-STD 323/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R137-viscript.md`](reports/R137-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..615`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-523 đã đóng; `VD-601..616`; tag/release giữ PAUSED; API-STD 323/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R138-viscript.md`](reports/R138-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..616`) trước.
 
 ## 1. Mốc hiện hành
 
