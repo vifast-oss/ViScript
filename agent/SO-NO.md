@@ -81,7 +81,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 - Báo cáo R## **không** sửa nội dung (VD-142); sai sót đính chính bằng dòng trong QUEUE + mục “Đính chính R##” ở báo cáo kế tiếp.
 - Nợ phát sinh trong task: thêm số mới **ngay trong task đó**, không chờ báo cáo.
 
-## 4. Bảng nợ chính (249 dòng: 1..249, thiếu #205, #109 tách a/b)
+## 4. Bảng nợ chính (250 dòng: 1..250, thiếu #205, #109 tách a/b)
 
 | Số | Mô tả | Nguồn | Trạng thái |
 |---|---|---|---|
@@ -322,9 +322,9 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 233 | **Biên return/container chối int→float trong khi `let` nhận (không nhất quán có chủ đích đợt này)**: `return 1` vào `-> float`, `list[float]=[1,2]`, enum annot… bị `VS0412` trong khi `let x: float = 1` được nhận; lát #227 giữ chối các biên này theo Q2 và chỉ sửa các biên đang nhận. | Quyết định Agent 0 Q2 (VD-597) | **đóng ở ST-514b** (Agent 0 chốt có điều kiện sau ST-514: định giá mở rẻ hơn giữ-chối nên lát #227 mở return/container/enum/Some ở tầng hạ luôn, corpus đổi 0; plain vào `float?` và generic suy-`T` giữ chối) |
 | 234 | **Variadic trait cần cờ riêng khi gỡ impl-match variadic**: lát trait_methods (ST-514a) kiểm `want=list[elem]` nguyên xi cho ô `...rest` và không kiểm đối số thừa theo phần tử — hiện vacuous vì impl-match variadic chối cả hai cách viết impl; khi gỡ impl-match variadic bắt buộc thêm cờ `variadic` + unwrap như `kiem_args`. | Rà soát lát 1 ST-514 (`lat1-diff-review-iceman`) · Agent 0 ghi sổ sau ST-514 | **mở** (chưa làm; nằm cùng lát gỡ impl-match variadic trong tương lai) |
 | 235 | **`lower_fn` tra sym bằng `.find()` đầu tiên (điểm 14)**: hai thân cùng `(type, method)` khác trait có thể dùng chung sym ở tầng HIR (probe: cùng `sym=21`) — hiện bị VS0302/VS0403 che ở CLI (trừ ngoại lệ generic `[T]` vs `[int]` crash lớn tiếng VS0501). Bắt buộc sửa kèm VD nới VS0302/khoá bộ ba tương lai. | Recon P1 ST-514 điểm 14 · đối chiếu lát 3 | **mở** (ghi sổ theo VD-597 Q3; không sửa trong ST-514) |
-| 236 | **Derives gộp chung một `HImpl{trait_name: None}` (điểm 15b)**: một HImpl chứa lẫn `Show`+`Eq` không biểu diễn được bằng một trait; phần dedup đã sửa ở ST-514e (điểm C) nhưng biểu diễn HIR giữ nguyên tới VD khoá `(trait, type, method)` + nới VS0302 + `Trait.m(x)`. Hàng 19 xuyên module (mặc định ở module a + inherent ở module b cùng tên) còn lặng — cùng VD tương lai. | Recon P1 ST-514 điểm 15 · checklist lát 3 | **mở** (ghi sổ theo VD-597 Q3)**Kế hoạch Đợt 3**: đóng mặt lặng xuyên module (hàng 19/A3 — mặc-định ở module a + inherent ở module b cùng tên còn lặng) bằng mở rộng VS0302 xuyên module cho ca inherent-vs-mặc-định theo VD-600 (mở rộng kiểm trùng tên trên cùng một kiểu xuyên module dưới luật VD-600, không phải nới/khoá bộ ba theo Q-A); nghiệm thu khi ca hàng 19/A3 bị VS0302 chối tĩnh tại điểm tập hợp impl xuyên module ở cả hai engine. |
+| 236 | **Derives gộp chung một `HImpl{trait_name: None}` (điểm 15b)**: một HImpl chứa lẫn `Show`+`Eq` không biểu diễn được bằng một trait; phần dedup đã sửa ở ST-514e (điểm C) nhưng biểu diễn HIR giữ nguyên tới VD khoá `(trait, type, method)` + nới VS0302 + `Trait.m(x)`. Hàng 19 xuyên module (mặc định ở module a + inherent ở module b cùng tên) còn lặng — cùng VD tương lai. | Recon P1 ST-514 điểm 15 · checklist lát 3 | **đóng ở ST-516b** (`5358cad7`, VD-603: nhánh inherent-mới trong `collect_impl` gặp wrapper thân mặc định xuyên module ⇒ đúng một VS0302, loại derives giữ VD-93; biểu diễn `HImpl{trait_name: None}` của derives giữ nguyên như mô tả gốc; caveat first-match `tim_cung_cap` với generic đã ghi ở VD đóng sổ) |
 | 237 | **Kiểm xét-hết tại instantiation cho thân generic/lambda (P-C1)**: phương án B của #222 chặn oan thân generic/lambda thiếu nhánh có thể được instantiation cứu/chứng minh tại điểm dùng; cần kiểm xét-hết tại instantiation thay vì chỉ treo ở VD-597 Q6 + cụm chữ trong #222, nay cấp số riêng. | Đợt ST-514/đo lượt này · thiết kế chi tiết `/tmp/opencode/audit-fleet/p2-xethet-error-design-iceman-2026-12-11.md` (chỉ nêu nguồn) · VD-597 Q6 · #222 | **mở** (gỡ chặn-oan phương án B của #222; chưa làm trong ST-514/Đợt 1) |
-| 238 | **Upcast `dyn Sub` → `dyn Base` bị `VS0412` (P1/upcast)**: truyền giá trị `dyn Sub` vào tham số/annot `dyn Base` bị `VS0412`, dù flatten đã cho gọi method tổ tiên qua `dyn Sub`; recon xác nhận giá trị dyn không bọc `VisDyn` nên có thể chỉ đổi tyck (thay tên trait tĩnh tại điểm gọi). | Đợt ST-514/đo lượt này (recon: giá trị dyn không bọc `VisDyn`) · #228 (flatten method tổ tiên đã đóng ở ST-514d) | **mở** (làm cùng Đợt 3 sau VD-600; có thể chỉ đổi tyck, thay tên trait tĩnh tại điểm gọi) |
+| 238 | **Upcast `dyn Sub` → `dyn Base` bị `VS0412` (P1/upcast)**: truyền giá trị `dyn Sub` vào tham số/annot `dyn Base` bị `VS0412`, dù flatten đã cho gọi method tổ tiên qua `dyn Sub`; recon xác nhận giá trị dyn không bọc `VisDyn` nên có thể chỉ đổi tyck (thay tên trait tĩnh tại điểm gọi). | Đợt ST-514/đo lượt này (recon: giá trị dyn không bọc `VisDyn`) · #228 (flatten method tổ tiên đã đóng ở ST-514d) | **đóng ở ST-516a** (`22982a68` lõi + `c12193bb` container, VD-603: `thoa_dyn_trait` quét `sig.origin` tổ tiên + predicate `dyn_upcast_ok` chỉ nới lá dyn→dyn kể cả trong map/Opt/Result/list; gate PASS hai máy, `vis-diff` 100000 `lech=0` — concrete→dyn trong container ở #250) |
 | 239 | **`-1` chưa được coi là literal cho biên `float` (P2/int→float)**: `let x: float = -1` bị `VS0412` — chối oan ứng viên vì `-1` là literal phủ định; phần sót tách từ #227 đã đóng ở ST-514b. | Đợt ST-514/đo lượt này, đo cả hai engine · tách từ #227/ST-514b | **mở** (chối oan literal phủ định ở biên `float`; sửa cùng nhánh int→float, chưa chốt lịch) |
 | 240 | **`float?` chưa nhận literal int trần (P2/int→float)**: `let x: float? = 1` bị `VS0412`, trong khi `Some(1)` vào `float?` nhận; phần sót tách từ #227 đã đóng ở ST-514b. | Đợt ST-514/đo lượt này, đo cả hai engine · tách từ #227/ST-514b · #233 | **mở** (giữ chối theo #233 tới khi chốt; `Some(1)` vào `float?` vẫn nhận) |
 | 241 | **Dọn `Value::Dyn`/`VisDyn` chết (P3/dọn biểu diễn)**: 0 điểm tạo trong sản phẩm (chỉ `gc_tests` `cfg(test)`); cân nhắc xoá biểu diễn + nhánh đọc chết ở VM/runtime/interp. | Đợt ST-514/đo lượt này (0 điểm tạo sản phẩm; chỉ `gc_tests` `cfg(test)`) | **mở** (ưu tiên thấp; gắn VD-600) |
@@ -336,6 +336,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 247 | **Annot `task[...]` chữ thường ở kiểu trường bản ghi bị tyck chối oan**: trường `t: task[Result[int,str]]`, `await b.t` → `cần Task[T], được task[...]` (audit Task Q trên ST-515c) — peel `Task`/`task` mới có ở `static_ty` lower, chưa ở `kieu_nut`/tyck-await; bảng kiểu lower giữ verbatim. Không hồi quy, không lỗ âm. | Audit Task Q trên ST-515c `59950fb0` | **mở** (nới peel đồng nhịp ở tyck `expr/mod.rs` await + `hop_phantom.rs` `kieu_nut`; lát nhỏ kèm 1 test field-type thường) |
 | 248 | **Unknown trần/container rửa qua lời-gọi-phương-thức còn lọt cổng**: kết quả method trên biến `Unknown` (`x.upper()` với `x` tham-số-lambda chưa suy) hạ xuống `{error}` trong dispatcher nên biên annot không bắt (audit Task X/Z trên ST-515e/g); dạng container chứa Unknown đi qua Call/Method không-trực-tiếp cũng chưa bắt (N2). | Audit Task X/Z · ST-515g | **mở** (vá cùng lát S2b: dispatcher học Unknown trả Unknown + cổng bắt container-Unknown không-trực-tiếp kèm ngoại lệ Opt; không thuộc hồi quy C1-C3 vì `{error}` cũ cũng lọt đường này) |
 | 249 | **Phần sót đường E ngoài phạm vi lát E tối thiểu**: `self` của `impl Hop[T]` vẫn `{error}` từ tầng hạ (method trên self chưa có `T` thật); mặc định trường bản ghi generic (`truong.rs:211` vẫn erase); ép `T` trần lên `dyn Trait` bị chối (`co_show(TypeRef)=false`) dù bound có thể thoả khi instantiate. | Blueprint Task G/V · VD-602 | **mở** (lát riêng sau E: self cần sửa tầng hạ/HParam, mặc-định-trường đổi erase ở `truong.rs:211`, dyn-từ-T cần bound — không gộp vào đóng #224) |
+| 250 | **Concrete → `dyn` trong container chưa nhận (ngoài chữ #238)**: `Ten` vào annot `dyn Base?` / literal `map[str, dyn Base]` vẫn `VS0412` dù `coerce` lá đơn qua `thoa_dyn_trait` — predicate `dyn_upcast_ok` cố ý chỉ nới lá dyn→dyn (probe x01/x08 Task AC). | Patch-plan Task AC trên ST-516a · VD-603 | **mở** (lát riêng nếu muốn: đệ quy `coerce` từng ô kèm khử chẩn đoán phụ; không thuộc đóng #238) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
@@ -443,22 +444,24 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 
 | Chỉ số | Số |
 |---|---|
-| Tổng dòng bảng chính | **249** (1..249; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **18** (#225, #226, #229, #230, #231, #232, #234, #235, #236, #237, #238, #239, #240, #241, #245, #247, #248, #249) |
-| `đóng` | **226** |
+| Tổng dòng bảng chính | **250** (1..250; thiếu `#205`; #109 tách `a`/`b`) |
+| `mở` | **17** (#225, #226, #229, #230, #231, #232, #234, #235, #237, #239, #240, #241, #245, #247, #248, #249, #250) |
+| `đóng` | **228** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
 | Không phải nợ (điều hướng `#141`) | **1** |
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 18 mở + 226 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **249** dòng.
+Kiểm: 17 mở + 228 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **250** dòng.
 
 ## 9. Nhật ký cập nhật
 
 > Lịch sử cập nhật sổ — giữ nguyên văn, chỉ tách dòng để đọc; số hiện hành ở §8.
 
 ### 9.1 Cập nhật theo mốc
+
+- **Cập nhật**: 2026-12-11 (**Đợt 3 ST-516a/b đóng #238/#236 + cấp số #250** (quyết thay Agent 0, VD-603); **#238 `mở→đóng`** ở ST-516a (`22982a68`+`c12193bb`), **#236 `mở→đóng`** ở ST-516b (`5358cad7`), thêm **#250 mở** concrete→dyn trong container (ngoài chữ #238); §8 **250 = 17 mở / 228 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng**; gate `--fast` PASS hai máy, `vis-diff` 100000 `lech=0` cả hai lát; tag/release giữ PAUSED);
 
 - **Cập nhật**: 2026-12-11 (**Đợt 2 lát E đóng #224 + cấp số #248/#249** (quyết thay Agent 0, VD-602); **#224 `mở→đóng`** ở ST-515f/h/i (`812fb919`/`3278b298`/`40b769d7`; gate `--fast` PASS hai máy cả ba commit, `vis-diff` 100000 `lech=0`), thêm **#248 mở** Unknown rửa qua method/container (audit Task X/Z), **#249 mở** phần sót đường E (self `impl[T]`, mặc-định-trường, dyn-từ-T); §8 **249 = 18 mở / 226 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng**; tag/release giữ PAUSED);
 
