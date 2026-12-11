@@ -1,0 +1,208 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Sổ tay phương thức lõi
+
+ViScript có **54 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
+`stream`, `chan`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
+`std.*` (phải `use std.<module>` và gọi `module.hàm(...)`). Cùng một tên có thể có ở nhiều kiểu
+(`len`, `is_empty`, `first`…), tầng kiểm chọn theo kiểu thật của giá trị nhận.
+
+> Các khối mã dùng thẻ ```` ```python ```` theo quy ước tô màu của repo; nội dung bên trong là **ViScript** và đã chạy thật.
+
+Quy ước gọi: `giá_trị.phương_thức(đối_số...)`. Không có UFCS (không viết `len(xs)`); phương
+thức thắng hàm trần cùng tên nếu cả hai cùng tồn tại. Đa số phương thức **không sửa** giá trị
+nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị cũ giữ nguyên.
+
+| Kiểu nhận | Số phương thức | Danh sách |
+|---|---|---|
+| `list[T]` | 16 | `len` `get` `first` `last` `push` `map` `filter` `enumerate` `any` `all` `find` `stream` `each` `is_empty` `sum` `join` |
+| `str` | 7 | `len` `upper` `lower` `is_empty` `chars` `contains` `split` |
+| `map[K, V]` | 6 | `len` `get` `has` `is_empty` `keys` `values` |
+| `set[T]` | 10 | `len` `is_empty` `has` `add` `remove` `union` `intersect` `diff` `to_list` `stream` |
+| `stream[T]` | 7 | `map` `filter` `take` `skip` `collect` `count` `first` |
+| `Chan[T]` | 5 | `send` `recv` `recv_timeout` `send_timeout` `close` |
+| `Span` | 1 | `to_str` |
+| `Error` | 1 | `show` |
+| mọi giá trị | 1 | `show` |
+
+## 1. `list[T]`
+
+| Phương thức | Chữ ký | Ghi chú |
+|---|---|---|
+| `len` | `list.len(list[T]) -> int` | số phần tử, O(1) |
+| `get` | `list.get(list[T], int) -> T?` | chỉ số 0-based; âm hoặc vượt cuối ⇒ `None` |
+| `first` / `last` | `list.first(list[T]) -> T?` | danh sách rỗng ⇒ `None` |
+| `push` | `list.push(list[T], T) -> list[T]` | trả **bản mới**; bản cũ không đổi |
+| `map` | `list.map(list[T], fn(T) -> U) -> list[U]` | giữ thứ tự, cấp phát đúng `len` |
+| `filter` | `list.filter(list[T], fn(T) -> bool) -> list[T]` | giữ thứ tự |
+| `enumerate` | `list.enumerate(list[T]) -> list[tuple[int, T]]` | in ra dạng `[[0, x], [1, y], …]` |
+| `any` / `all` | `list.any(list[T], fn(T) -> bool) -> bool` | **dừng sớm**; rỗng: `any` ⇒ `false`, `all` ⇒ `true` |
+| `find` | `list.find(list[T], fn(T) -> bool) -> T?` | phần tử **đầu tiên** thoả; không có ⇒ `None` |
+| `stream` | `list.stream(list[T]) -> stream[T]` | tạo luồng kéo lười |
+| `each` | `list.each(list[T], fn(T) -> ()) -> ()` | gọi hàm cho từng phần tử, bỏ kết quả |
+| `is_empty` | `list.is_empty(list[T]) -> bool` | |
+| `sum` | `list.sum(list[T]) -> T` | cộng bằng `+`; rỗng ⇒ `0` |
+| `join` | `list.join(list[T], str) -> str` | nối bằng `show()` từng phần tử |
+
+```python
+fn main():
+    let xs = [1, 2, 3]
+    print(xs.len())                 # 3
+    print(xs.get(1))                # Some(2)
+    print(xs.get(-1))               # None
+    print(xs.push(4))               # [1, 2, 3, 4]  (xs vẫn [1, 2, 3])
+    print(xs.map(n => n * 2))       # [2, 4, 6]
+    print(xs.filter(n => n > 1))    # [2, 3]
+    print(xs.any(n => n == 2))      # true
+    print(xs.all(n => n > 0))       # true
+    print(xs.find(n => n > 1))      # Some(2)
+    print(xs.find(n => n > 9))      # None
+    print(xs.enumerate())           # [[0, 1], [1, 2], [2, 3]]
+    print(xs.sum())                 # 6
+    print(xs.join("-"))             # 1-2-3
+```
+
+Hàm truyền vào `map/filter/any/all/find/each` là hàm **1 tham số**; hàm lọc phải trả `bool`.
+
+## 2. `str`
+
+| Phương thức | Chữ ký | Ghi chú |
+|---|---|---|
+| `len` | `str.len(str) -> int` | số **scalar Unicode**, không phải byte/grapheme |
+| `upper` / `lower` | `str.upper(str) -> str` | Unicode-aware |
+| `is_empty` | `str.is_empty(str) -> bool` | |
+| `chars` | `str.chars(str) -> list[str]` | mỗi scalar thành chuỗi 1 ký tự |
+| `contains` | `str.contains(str, str) -> bool` | tìm chuỗi con |
+| `split` | `str.split(str, str) -> list[str]` | tách theo dấu ngăn |
+
+```python
+fn main():
+    let s = "ViScript"
+    print(s.len())              # 8
+    print(s.upper())            # VISCRIPT
+    print(s.lower())            # viscript
+    print(s.chars())            # [V, i, S, c, r, i, p, t]
+    print(s.contains("Script")) # true
+    print(s.split("S"))         # [Vi, cript]
+```
+
+## 3. `map[K, V]`
+
+| Phương thức | Chữ ký | Ghi chú |
+|---|---|---|
+| `len` / `is_empty` | `map.len(map[K, V]) -> int` | |
+| `get` | `map.get(map[K, V], K) -> V?` | khoá so **cấu trúc**; thiếu ⇒ `None` |
+| `has` | `map.has(map[K, V], K) -> bool` | |
+| `keys` / `values` | `map.keys(map[K, V]) -> list[K]` | **thứ tự chèn** (cả hai engine) |
+
+```python
+fn main():
+    let m = {"b": 2, "a": 1}
+    print(m.len())          # 2
+    print(m.get("b"))       # Some(2)
+    print(m.get("z"))       # None
+    print(m.has("a"))       # true
+    print(m.keys())         # [b, a]
+    print(m.values())       # [2, 1]
+```
+
+## 4. `set[T]`
+
+| Phương thức | Chữ ký | Ghi chú |
+|---|---|---|
+| `len` / `is_empty` | `set.len(set[T]) -> int` | |
+| `has` | `set.has(set[T], T) -> bool` | so cấu trúc |
+| `add` / `remove` | `set.add(set[T], T) -> set[T]` | trả **bản mới** |
+| `union` / `intersect` / `diff` | `set.<tên>(set[T], set[T]) -> set[T]` | hợp / giao / hiệu |
+| `to_list` | `set.to_list(set[T]) -> list[T]` | thứ tự không được cam kết |
+| `stream` | `set.stream(set[T]) -> stream[T]` | |
+
+```python
+fn main():
+    let a = set{1, 2, 3}
+    let b = set{3, 4}
+    print(a.len())              # 3
+    print(a.has(2))             # true
+    print(a.add(9))             # set{1, 2, 3, 9}
+    print(a.remove(1))          # set{2, 3}
+    print(a.union(b))           # set{1, 2, 3, 4}
+    print(a.intersect(b))       # set{3}
+    print(a.diff(b))            # set{1, 2}
+    print(a.to_list())          # [1, 2, 3]  (thứ tự không cam kết)
+```
+
+## 5. `stream[T]`
+
+Luồng **kéo lười**; `collect`/`count`/`first` sẽ **tiêu thụ** luồng. `take(n)` lấy tối đa `n`
+phần tử đầu; `skip(n)` bỏ `n` phần tử đầu.
+
+| Phương thức | Chữ ký |
+|---|---|
+| `map` | `stream.map(stream[T], fn(T) -> U) -> stream[U]` |
+| `filter` | `stream.filter(stream[T], fn(T) -> bool) -> stream[T]` |
+| `take` / `skip` | `stream.take(stream[T], int) -> stream[T]` |
+| `collect` | `stream.collect(stream[T]) -> list[T]` |
+| `count` | `stream.count(stream[T]) -> int` |
+| `first` | `stream.first(stream[T]) -> T?` (kéo **một** phần tử) |
+
+```python
+fn main():
+    let xs = [1, 2, 3, 4]
+    print(xs.stream().filter(n => n % 2 == 0).map(n => n * 10).collect())  # [20, 40]
+    print(xs.stream().skip(2).collect())                                    # [3, 4]
+    print(xs.stream().take(2).count())                                      # 2
+    print(xs.stream().first())                                              # Some(1)
+```
+
+## 6. `Chan[T]`
+
+| Phương thức | Chữ ký | Ghi chú |
+|---|---|---|
+| `send` | `chan.send(Chan[T], T) -> ()` | |
+| `recv` | `chan.recv(Chan[T]) -> T?` | kênh đã đóng & hết dữ liệu ⇒ `None` |
+| `recv_timeout` | `chan.recv_timeout(Chan[T], int) -> T?` | `ms`, không âm; hết giờ ⇒ `None` |
+| `send_timeout` | `chan.send_timeout(Chan[T], int, T) -> bool` | `ms`; gửi được ⇒ `true` |
+| `close` | `chan.close(Chan[T]) -> ()` | |
+
+```python
+fn main():
+    let c = chan[int](2)    # sức chứa 2 (0 = rendezvous)
+    c.send(1)
+    c.send(2)
+    print(c.recv())         # Some(1)
+    print(c.recv())         # Some(2)
+    c.close()
+    print(c.recv())         # None
+```
+
+> `recv_timeout`/`send_timeout` cần đường frame async; runtime đồng bộ hiện báo `VS0501`
+> “cần đường frame test/async” (W1 sẽ bật async mặc định). Trong chế độ đồng bộ, dùng
+> `send`/`recv` hoặc `select_*` theo tài liệu đồng thời.
+
+## 7. `Span`, `Error` và `show()`
+
+| Phương thức | Chữ ký | Ghi chú |
+|---|---|---|
+| `Span.to_str` | `Span.to_str(Span) -> str` | `file:line:col` (dùng qua `e.span?.to_str()`) |
+| `Error.show` | `Error.show(Error) -> str` | câu lỗi của `std.*` |
+| `show` phổ quát | `*.show() -> str` | dạng hiển thị: `123` ⇒ `"123"`, chuỗi không thêm nháy, list `[1, 2]` |
+
+```python
+use std.json
+
+fn main():
+    match json.decode("[1,"):
+        Ok(v):
+            print(v)
+        Err(e):
+            print(e.show())     # JSON không hợp lệ ở byte 3: ...
+```
+
+`show()` cũng là cách `print` và nội suy chuỗi hiển thị giá trị.
+
+## 8. Ghi chú
+
+- Phương thức lõi **không** cần `use`; hàm `std.*` cần `use std.<module>`.
+- Callback trả sai kiểu (ví dụ `filter` trả `int`) là **lỗi chạy** `VS0501`, không bị bỏ qua.
+- `list.push`, `set.add`, `set.remove` không sửa tại chỗ — hãy gán lại: `xs = xs.push(4)`.
+- Bảng chữ ký đầy đủ của hàm `std.*`: [`thu-vien-chuan.md`](thu-vien-chuan.md) và `agent/API-STD.txt`.
+- Cú pháp ngôn ngữ và mã lỗi: [`SPEC.md`](SPEC.md), [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

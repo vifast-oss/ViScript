@@ -11,7 +11,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `v0.4.0`:** `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 318` (bản phát hành; `main` sau `ST-519a`: 322), `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `v0.4.0`:** `set[T]` (literal `set{...}`, 10 phương thức), `stream[T]` kéo lười (7 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 318` (bản phát hành; `main` sau `ST-519a`: 322), `API-CODES = 57`, `visup`.
 
 ---
 
@@ -435,10 +435,10 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
   (`{file: str, line: int, col: int, end_line: int, end_col: int}`, có `.to_str() -> str`);
   `Error` là bản ghi dựng sẵn `{message: str, source: Error?, span: Span?}`; `AnyError` là **alias**
   của `Error`.
-- `set[T]` là kiểu tập hợp tách biệt (literal `set{…}`, 8 phương thức nội tại: `len`, `has`, `add`,
-  `remove`, `union`, `intersect`, `diff`, `to_list`).
-- `stream[T]` là kiểu luồng kéo lười (khởi tạo từ `.stream()`, 9 phương thức nội tại: `next`, `map`,
-  `filter`, `take`, `skip`, `collect`, `count`, `fold`, `for_each`, hỗ trợ vòng lặp `for` lười).
+- `set[T]` là kiểu tập hợp tách biệt (literal `set{…}`, 10 phương thức nội tại: `len`, `is_empty`,
+  `has`, `add`, `remove`, `union`, `intersect`, `diff`, `to_list`, `stream`).
+- `stream[T]` là kiểu luồng kéo lười (khởi tạo từ `.stream()`, 7 phương thức nội tại: `map`,
+  `filter`, `take`, `skip`, `collect`, `count`, `first`, hỗ trợ vòng lặp `for` lười).
 - `Json` là enum dựng sẵn `Null | Bool(bool) | Num(int|float) | Str(str) | Arr(list[Json]) | Obj(map[str, Json])`.
 - `SqlValue`/`RowSet` chỉ hiện khi `use std.sqlite`.
 - `never` là kiểu của `panic(...)` và biểu thức phân kỳ (`return`, `break`, `continue`).
@@ -904,8 +904,8 @@ trên **26 module**):
 | `std.io` | `eprint eprintln is_tty read_line read_stdin` (native qua `IoHost`; ghi **stderr thật**, không đụng buffer `stdout`; `is_tty` xét **stdout** — pipe/tệp ⇒ `false`; `read_line` đọc một dòng (bỏ `\n` rồi `\r` cuối; EOF trả `Ok("")`; trên WASM đọc từ hàng đợi nhập do host truyền vào); `read_stdin` đọc tới EOF, cap 8 MiB, UTF-8 lossy, frame async ⇒ `Err` dữ liệu cho cả hai hàm đọc; thiếu IoHost ⇒ `VS0604`) |
 
 Method sugar (`s.f(args)` ≡ `str.f(s, args)` cho hàm nhận `str` đầu) có cho `str`, `list`, `map`;
-`std.*` chỉ nhận đối số **vị trí**, không nhận `--named`. Riêng `set[T]` (8 phương thức) và `stream[T]`
-(9 phương thức) là phương thức nội tại của kiểu, không thuộc bảng `std.*`.
+`std.*` chỉ nhận đối số **vị trí**, không nhận `--named`. Riêng `set[T]` (10 phương thức) và `stream[T]`
+(7 phương thức) là phương thức nội tại của kiểu, không thuộc bảng `std.*`.
 
 ---
 
@@ -1166,7 +1166,7 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 | Hạng mục | Trạng thái thực tế (`v0.1.0`) | Ghi chú |
 |---|---|---|
 | `ref[T]`, `weak[T]` | Parser nhận cú pháp; tyck báo `VS0303` “chưa hỗ trợ” | `ref(expr)` được chấp nhận và **hạ như chính expr**; không có tham chiếu/ô nhớ |
-| `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (9 phương thức lõi) và `for` lười trên range **đã có**; không có kiểu `Future`/`Iterator` tổng quát |
+| `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (7 phương thức lõi) và `for` lười trên range **đã có**; không có kiểu `Future`/`Iterator` tổng quát |
 | `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`from_utc` bên cạnh `now_ms`/`monotonic_ms` (biểu diễn epoch `int` ms) |
 | `scope` structured concurrency | `scope` chỉ là khối có nhãn; task không bị huỷ theo scope | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát / cancel cây |
 | `spawn` biểu thức phức tạp | Chỉ nhận lời gọi hàm/phương thức `async` | `spawn f` không gọi là lỗi cú pháp/kiểu |
@@ -1190,7 +1190,7 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
 **`ViScript v0.4.0`** là bản phát hành hiện hành (SemVer `0.x`, xem hợp đồng chi tiết tại
 [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
 
-- **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương
+- **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 10 phương thức), `stream[T]` kéo lười (7 phương
   thức lõi), `dyn Trait` / `list[dyn Trait]` (dispatch tra tên kiểu + method, 0 `unsafe`),
   `Error.span: Span?` (`e.span?.to_str()`),
   `int(x)`/`float(x)`, pattern enum tiền tố `Shape.Circle(r)`, `cmd` tự sinh `--help`/`-h`,
