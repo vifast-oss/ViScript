@@ -93,9 +93,12 @@ use std::path::PathBuf;
 // bảng theo EnumId và cho generic suy từ tên gốc thay vì `enum#<id>`/`Hop[T]` ⇒ tên
 // hàm trong bytecode cũ (khóa tra dyn trượt) không được tái dùng; nhãn thêm hậu tố
 // `dispatch`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, trait mặc định qua dyn)**: tầng hạ tổng hợp wrapper
+// impl từ thân mặc định của trait ⇒ bytecode có thêm hàm mới; nhãn thêm hậu tố
+// `traitdefault`. `VERSION` VBC1 giữ 2.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch"
+    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -332,6 +335,9 @@ mod tests {
     ///
     /// **Chuẩn hoá tên dispatch (2026-12-11)**: tên hàm impl cho enum/generic suy từ
     /// tên gốc ⇒ `PHIEN_BAN` thêm hậu tố `dispatch`; cache `lata` (`1d2d376d...`) tự vô hiệu.
+    ///
+    /// **Trait mặc định qua dyn (2026-12-11)**: wrapper impl tổng hợp từ thân mặc định
+    /// ⇒ `PHIEN_BAN` thêm hậu tố `traitdefault`; cache `dispatch` (`952293e1...`) tự vô hiệu.
     #[test]
     fn khoa_cache_ghim() {
         let k = hex(&khoa_multi(&don_vi(), vis_syntax::Mode::Script));
@@ -365,7 +371,7 @@ mod tests {
             "v0.4.0 (2026-12-10): cache sinh trước sửa dyn-record-lit không được tái dùng"
         );
         assert_eq!(
-            k, "952293e1f479f92d0a93c2087ac278a63a68b82becdc2704853e2ea4b9f95337",
+            k, "3d80a7a784badfdc87ce82319974c3308d553a9fb385923e99f50d5d2419d46e",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert!(
@@ -380,9 +386,13 @@ mod tests {
             k, "1d2d376d764d63b5e945bd03608e329f7ea2d26dc4c36e60a38103caaeefa1da",
             "dynlit lát A (2026-12-11): cache sinh trước chuẩn hoá tên dispatch không được tái dùng"
         );
+        assert_ne!(
+            k, "952293e1f479f92d0a93c2087ac278a63a68b82becdc2704853e2ea4b9f95337",
+            "dynlit dispatch (2026-12-11): cache sinh trước lát trait mặc định không được tái dùng"
+        );
         assert!(
-            PHIEN_BAN.contains("v040-2026-12-10-dynlit-2026-12-11-lata-dispatch"),
-            "cache phải mang nhãn dynlit chuẩn hoá dispatch 2026-12-11"
+            PHIEN_BAN.contains("v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault"),
+            "cache phải mang nhãn dynlit trait mặc định 2026-12-11"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
         assert_eq!(vis_bytecode::fee::WEIGHT_TABLE_VERSION, 1);

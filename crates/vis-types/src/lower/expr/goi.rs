@@ -493,7 +493,7 @@ impl<'a> Lowerer<'a> {
                     .traits
                     .iter()
                     .chain(self.traits_ngoai.iter())
-                    .find(|t| t.methods.iter().any(|(mn, _, _, _)| mn == name))
+                    .find(|t| t.methods.iter().any(|(mn, _, _, _, _)| mn == name))
                     .map(|t| t.name.clone());
                 let msg = match co_trait {
                     Some(tn) => format!(

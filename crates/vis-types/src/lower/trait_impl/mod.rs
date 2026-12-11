@@ -9,7 +9,7 @@
 //! `sinh` (sinh HIR cho `Eq/Show`), `json` (sinh `to_json`/`from_json`), `sieu` (siêu trait).
 
 use super::{ImplDangKy, Lowerer};
-use vis_hir::hir::HExpr;
+use vis_hir::hir::{HExpr, HFn};
 use vis_hir::ty::Type;
 use vis_syntax::Node;
 
@@ -18,18 +18,22 @@ mod kiem;
 mod sieu;
 mod sinh;
 
-/// Chữ ký một phương thức trait: `(tên, số tham số, kiểu trả, kiểu từng tham số)` (ST-29).
-pub type PhuongThucTrait = (String, usize, Type, Vec<Type>);
+/// Chữ ký một phương thức trait: `(tên, số tham số kể cả self, kiểu trả, kiểu từng
+/// tham số kể cả self, có thân mặc định)` (ST-29).
+pub type PhuongThucTrait = (String, usize, Type, Vec<Type>, bool);
 
 /// **ST-57 (VD-98 (1))** — chữ ký **công khai** của `trait`: dùng để **xuất qua module**
 /// (`pub_traits`) và kiểm `impl`/siêu trait ở tệp khác. Thay tuple `ChuKyTrait` cũ (thêm
-/// `supertraits`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// `supertraits`). `bodies` chỉ có với trait nhập từ module khác (loader điền từ HIR đã hạ);
+/// trait nội tệp lấy thân từ kho `trait_defaults` của lowerer.
+#[derive(Debug, Clone, PartialEq)]
 pub struct TraitSig {
     pub name: String,
     /// Siêu trait khai `trait T: A, B:` — kiểm **một tầng** (VD-98 (2)).
     pub supertraits: Vec<String>,
     pub methods: Vec<PhuongThucTrait>,
+    /// Thân mặc định đã hạ của trait nhập (chỉ method có thân), theo thứ tự khai báo.
+    pub bodies: Vec<HFn>,
 }
 
 impl<'a> Lowerer<'a> {

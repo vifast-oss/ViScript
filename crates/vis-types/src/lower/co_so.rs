@@ -45,6 +45,9 @@ impl<'a> Lowerer<'a> {
             cur_impl_ty: None,
             cur_impl_generics: Vec::new(),
             self_ty: std::collections::HashMap::new(),
+            cur_trait: None,
+            trait_defaults: std::collections::HashMap::new(),
+            cho_wrapper: Vec::new(),
             cst,
             text: &lex.text,
             opts,
@@ -147,6 +150,9 @@ impl<'a> Lowerer<'a> {
         self.sinh_derives();
         // **ST-57 (VD-98 (2))**: siêu trait kiểm **một tầng**, **sau** 1b+1c ⇒ thứ tự `impl` tự do.
         self.kiem_sieu_trait();
+        // **Dynlit lát trait mặc định**: đăng ký sym wrapper cho method có thân
+        // mà impl chưa ghi đè (thân lắp ở cuối lượt hạ từ kho `trait_defaults`).
+        self.dang_ky_wrapper_mac_dinh();
         // **VD-265**: pre-pass template generic + chữ ký **mọi** hàm/phương thức — call-site
         // trước khai báo vẫn biết `Box[int?]`/kiểu trả về (không phát chẩn đoán).
         self.chuan_bi_chu_ky();
@@ -160,6 +166,7 @@ impl<'a> Lowerer<'a> {
                 self.stmts.push(s);
             }
         }
+        self.sinh_wrapper_mac_dinh();
         // **ST-57**: `impl` sinh từ `derives` nối **cuối** (sym/bảng `impls` đã có từ lượt 1c).
         self.items.append(&mut self.derived);
     }
@@ -309,7 +316,8 @@ impl<'a> Lowerer<'a> {
             self.traits.push(TraitSig {
                 name: "Show".into(),
                 supertraits: Vec::new(),
-                methods: vec![("show".into(), 1, Type::Str, vec![Type::Error])],
+                methods: vec![("show".into(), 1, Type::Str, vec![Type::Error], false)],
+                bodies: Vec::new(),
             });
         }
         if !self.traits.iter().any(|t| t.name == "Error") {
@@ -317,26 +325,29 @@ impl<'a> Lowerer<'a> {
                 name: "Error".into(),
                 supertraits: vec!["Show".into()],
                 methods: vec![
-                    ("message".into(), 1, Type::Str, vec![Type::Error]),
+                    ("message".into(), 1, Type::Str, vec![Type::Error], false),
                     (
                         "source".into(),
                         1,
                         Type::Opt(Box::new(Type::Record(error_id))),
                         vec![Type::Error],
+                        false,
                     ),
                     (
                         "span".into(),
                         1,
                         Type::Opt(Box::new(Type::Record(span_id))),
                         vec![Type::Error],
+                        false,
                     ),
                 ],
+                bodies: Vec::new(),
             });
         } else {
             // ST-410d: cập nhật id khi Error/Span đã được dựng (trường hợp .vish/prelude).
             for t in &mut self.traits {
                 if t.name == "Error" {
-                    for (name, _, ty, _) in &mut t.methods {
+                    for (name, _, ty, _, _) in &mut t.methods {
                         if name == "source" {
                             *ty = Type::Opt(Box::new(Type::Record(error_id)));
                         } else if name == "span" {

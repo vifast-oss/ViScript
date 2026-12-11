@@ -421,11 +421,11 @@ fn main():
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Giới hạn hiện tại (khóa đặc tả): phương thức mặc định của trait chưa được
-/// miễn khỏi kiểm completeness của `impl`, nên gọi qua `dyn` bị chối VS0403.
-/// Khi lát riêng hỗ trợ thân mặc định xong thì test này phải đổi thành kỳ vọng chạy.
+/// Phương thức mặc định của trait: impl thiếu method có thân vẫn hợp lệ và gọi
+/// tĩnh lẫn qua dyn đều dùng thân mặc định; ghi đè thắng ở cả hai đường. Thân
+/// mặc định tự gọi method bắt buộc qua `self` phải dispatch ảo tới impl cụ thể.
 #[test]
-fn dyn_trait_default_method_chua_ho_tro() {
+fn dyn_trait_default_method_qua_dyn_va_tinh() {
     let d = tam("defaultmethod");
     let f = d.join("main.vis");
     std::fs::write(
@@ -434,26 +434,45 @@ fn dyn_trait_default_method_chua_ho_tro() {
 trait Hien:
     fn hien(self) -> str
     fn loi_chao(self) -> str:
-        "chào"
+        "chào {self.hien()}"
 type HocSinh:
     ten: str
     diem: int
 impl Hien for HocSinh:
     fn hien(self) -> str:
         "{self.ten} được {self.diem} điểm"
+type GiaoVien:
+    ten: str
+    mon: str
+impl Hien for GiaoVien:
+    fn hien(self) -> str:
+        "{self.ten} dạy môn {self.mon}"
+    fn loi_chao(self) -> str:
+        "chào từ impl"
 fn nhan(x: dyn Hien) -> str:
     x.loi_chao()
 fn main():
     let hs: HocSinh = {ten: "An", diem: 9}
+    print(hs.loi_chao())
     print(nhan(hs))
+    let gv: GiaoVien = GiaoVien(ten: "Lan", mon: "Toán")
+    print(nhan(gv))
+    print(gv.loi_chao())
 "#,
     )
     .unwrap();
-    let o = chay(&["check", "main.vis"], &d);
-    let s = stderr(&o).to_string() + &stdout(&o);
-    assert!(!o.status.success(), "hiện tại phải bị chối tĩnh: {s}");
-    assert!(s.contains("VS0403"), "cần VS0403, got: {s}");
-    assert!(s.contains("loi_chao"), "cần nêu tên phương thức, got: {s}");
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    let want = "chào An được 9 điểm\nchào An được 9 điểm\nchào từ impl\nchào từ impl\n";
+    assert_eq!(stdout(&a), want);
+    assert_eq!(stdout(&b), want);
     let _ = std::fs::remove_dir_all(&d);
 }
 

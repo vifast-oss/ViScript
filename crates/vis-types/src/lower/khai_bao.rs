@@ -287,6 +287,15 @@ impl<'a> Lowerer<'a> {
                     self.self_ty.insert(p.sym, t.clone());
                 }
             }
+        } else if kind == FnKind::TraitMethod {
+            // Thân mặc định: `self` là `dyn Trait` để lời gọi nội bộ đi đường động
+            // (dispatch tới bản ghi đè của kiểu cụ thể lúc chạy), không phải tĩnh.
+            if let Some(tn) = &self.cur_trait {
+                let dyn_ty = Type::DynTrait(tn.clone());
+                for p in params.iter().filter(|p| p.is_self) {
+                    self.self_ty.insert(p.sym, dyn_ty.clone());
+                }
+            }
         }
         let ret = node
             .child(NodeKind::Type)
@@ -632,15 +641,26 @@ impl<'a> Lowerer<'a> {
             .map(|p| self.dotted_text(p))
             .collect();
         let mut methods = Vec::new();
+        let luu_trait = self.cur_trait.replace(name.clone());
         for m in node.children().filter(|n| n.kind == NodeKind::TraitItem) {
             let f = self.lower_fn(m, FnKind::TraitMethod);
+            if m.child(NodeKind::Suite).is_some() {
+                self.trait_defaults
+                    .insert((name.clone(), f.name.clone()), f.clone());
+            }
             // ST-412c: lưu chữ ký tối thiểu cho gọi method qua `dyn Trait`.
             let arity = f.params.iter().filter(|p| p.name != "self").count();
-            self.tbl
-                .trait_methods
-                .push((name.clone(), f.name.clone(), arity, f.ret.clone()));
+            let co_than = m.child(NodeKind::Suite).is_some();
+            self.tbl.trait_methods.push((
+                name.clone(),
+                f.name.clone(),
+                arity,
+                f.ret.clone(),
+                co_than,
+            ));
             methods.push(f);
         }
+        self.cur_trait = luu_trait;
         Some(HItem::Trait(HTrait {
             name,
             span: node.span,

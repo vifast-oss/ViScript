@@ -30,6 +30,55 @@ impl<'a> Lowerer<'a> {
         self.sinh_derives_json();
     }
 
+    /// Lắp wrapper cho phương thức mặc định mà `impl` chưa ghi đè: bản sao thân
+    /// mặc định (đã hạ với `self: dyn Trait`) thành phương thức `impl` tổng hợp
+    /// cho từng kiểu, đăng ký sym từ lượt 1d. Gọi ở cuối lượt hạ, trước khi nối
+    /// `derived` vào `items` — mọi đường dispatch (tĩnh/interp/VM) thấy nó như
+    /// một phương thức impl bình thường.
+    pub(crate) fn sinh_wrapper_mac_dinh(&mut self) {
+        let pending = std::mem::take(&mut self.cho_wrapper);
+        let mut nhom: Vec<((Type, String, vis_syntax::Span), Vec<HFn>)> = Vec::new();
+        for (ty, tn, mn, sym, span) in pending {
+            let Some(mut f) = self
+                .trait_defaults
+                .get(&(tn.clone(), mn.clone()))
+                .cloned()
+                .or_else(|| {
+                    self.traits_ngoai
+                        .iter()
+                        .find(|t| t.name == tn)
+                        .and_then(|t| t.bodies.iter().find(|b| b.name == mn).cloned())
+                })
+            else {
+                continue;
+            };
+            f.sym = sym;
+            self.fn_params.insert(
+                sym,
+                f.params
+                    .iter()
+                    .map(|p| (p.name.clone(), p.ty.clone()))
+                    .collect(),
+            );
+            self.fn_ret.insert(sym, f.ret.clone());
+            match nhom
+                .iter_mut()
+                .find(|((ty2, tn2, _), _)| ty2 == &ty && tn2 == &tn)
+            {
+                Some((_, ms)) => ms.push(f),
+                None => nhom.push(((ty, tn, span), vec![f])),
+            }
+        }
+        for ((ty, _, span), methods) in nhom {
+            self.derived.push(HItem::Impl(HImpl {
+                trait_name: None,
+                ty,
+                span,
+                methods,
+            }));
+        }
+    }
+
     fn sinh_derive_rec(&mut self, node: &Node, ra: &mut Vec<HItem>) {
         let Some(name) = self.decl_name(node) else {
             return;

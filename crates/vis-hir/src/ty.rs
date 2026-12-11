@@ -211,8 +211,9 @@ pub struct TypeTable {
     rec_pos: Vec<Vec<Option<usize>>>,
     /// ST-35: như `rec_pos` nhưng cho enum — `[biến thể][trường]`.
     enum_pos: Vec<Vec<Vec<Option<usize>>>>,
-    /// ST-412c (ADR-014 Pha 3B): chữ ký phương thức trait cho `dyn Trait` (trait, method, arity, ret).
-    pub trait_methods: Vec<(String, String, usize, Type)>,
+    /// ST-412c (ADR-014 Pha 3B): chữ ký phương thức trait cho `dyn Trait`
+    /// (trait, method, arity không kể self, ret, có thân mặc định).
+    pub trait_methods: Vec<(String, String, usize, Type, bool)>,
 }
 
 impl TypeTable {

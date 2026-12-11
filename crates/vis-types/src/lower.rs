@@ -195,6 +195,13 @@ struct Lowerer<'a> {
     /// **VD-265**: `sym` tham số `self` của các phương thức `impl` → kiểu nhận. `static_ty`
     /// tra bảng này để `self.m()` hạ thành `Call(Var(sym))` như `p.m()` với `p` có annot.
     self_ty: std::collections::HashMap<u32, Type>,
+    /// Trait đang hạ (để `self` trong thân mặc định mang kiểu `dyn Trait`).
+    cur_trait: Option<String>,
+    /// Thân mặc định của trait nội tệp theo `(trait, method)` — dùng để sinh
+    /// wrapper cho các `impl` thiếu phương thức đó ở cuối lượt hạ.
+    trait_defaults: std::collections::HashMap<(String, String), HFn>,
+    /// Wrapper chờ lắp cuối lượt: `(kiểu nhận, trait, method, sym đã đăng ký, span impl)`.
+    cho_wrapper: Vec<(Type, String, String, u32, Span)>,
     /// ST-35: **template** trường của `type T[..]` — kiểu còn **ký hiệu** `TypeRef{"T"}` để thay khi
     /// instantiation (`Hop[int]`), thay vì xoá kiểu như ST-28.
     rec_tmpl: Vec<(String, Vec<String>, Vec<Type>)>,

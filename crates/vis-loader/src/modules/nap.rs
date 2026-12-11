@@ -402,8 +402,15 @@ impl Nap<'_> {
                                     m.params.len(),
                                     m.ret.clone(),
                                     m.params.iter().map(|p| p.ty.clone()).collect(),
+                                    !m.body.is_empty(),
                                 )
                             })
+                            .collect(),
+                        bodies: t
+                            .methods
+                            .iter()
+                            .filter(|m| !m.body.is_empty())
+                            .cloned()
                             .collect(),
                     });
                 }

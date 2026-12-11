@@ -218,13 +218,14 @@ impl<'a> Checker<'a> {
             if self.impl_traits.contains(&(tn.clone(), tr.to_string())) {
                 return true;
             }
-            // Fallback: chỉ nhận khi trait có >=1 method và kiểu thoả MỌI phương thức của trait.
+            // Fallback: chỉ nhận khi trait có >=1 method bắt buộc và kiểu thoả MỌI
+            // phương thức bắt buộc (method có thân mặc định không bắt buộc cài).
             let methods: Vec<_> = self
                 .types
                 .trait_methods
                 .iter()
-                .filter(|(t, _, _, _)| t == tr)
-                .map(|(_, m, _, _)| m.as_str())
+                .filter(|(t, _, _, _, co_than)| t == tr && !co_than)
+                .map(|(_, m, _, _, _)| m.as_str())
                 .collect();
             if methods.is_empty() {
                 return false;
@@ -552,7 +553,7 @@ impl<'a> Checker<'a> {
                         .types
                         .trait_methods
                         .iter()
-                        .any(|(t, _, _, _)| t == name);
+                        .any(|(t, _, _, _, _)| t == name);
                 if !exists {
                     self.diag(NO_TYPE, format!("không tìm thấy trait `{name}`"), span);
                 }

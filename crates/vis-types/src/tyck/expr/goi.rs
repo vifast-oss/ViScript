@@ -525,11 +525,11 @@ impl<'a> Checker<'a> {
                     self.arity(args, 0, name, span);
                     return Some(Type::Str);
                 }
-                if let Some((_, _, arity, ret)) = self
+                if let Some((_, _, arity, ret, _)) = self
                     .types
                     .trait_methods
                     .iter()
-                    .find(|(t, m, _, _)| t == trait_name && m == name)
+                    .find(|(t, m, _, _, _)| t == trait_name && m == name)
                 {
                     self.arity(args, *arity, name, span);
                     return Some(ret.clone());
@@ -544,7 +544,7 @@ impl<'a> Checker<'a> {
                     .types
                     .trait_methods
                     .iter()
-                    .any(|(t, _, _, _)| t == trait_name)
+                    .any(|(t, _, _, _, _)| t == trait_name)
                 {
                     self.diag(
                         NO_TYPE,

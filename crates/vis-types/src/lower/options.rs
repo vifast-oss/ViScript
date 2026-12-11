@@ -17,7 +17,7 @@ pub enum NamePolicy {
 }
 
 /// Tuỳ chọn hạ.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct LowerOptions {
     pub names: NamePolicy,
     /// Module của tệp đang hạ (ST-25); `0` = biên dịch một tệp.

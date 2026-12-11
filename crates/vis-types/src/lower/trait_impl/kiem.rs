@@ -43,12 +43,14 @@ impl<'a> Lowerer<'a> {
                 .child(NodeKind::Type)
                 .map(|t| self.resolve_type(t))
                 .unwrap_or(Type::Unit);
-            methods.push((mn, params.len(), ret, params));
+            let co_than = m.child(NodeKind::Suite).is_some();
+            methods.push((mn, params.len(), ret, params, co_than));
         }
         self.traits.push(TraitSig {
             name,
             supertraits,
             methods,
+            bodies: Vec::new(),
         });
     }
 
@@ -81,6 +83,46 @@ impl<'a> Lowerer<'a> {
             self.suppress_dup = saved;
             // Đăng ký cả trường hợp trùng để dispatch còn báo "mơ hồ" (VD-270).
             self.dang_ky_impl(&ty, &mn, sym);
+        }
+    }
+
+    /// Lượt 1d — đăng ký sym cho wrapper của phương thức mặc định mà `impl`
+    /// chưa ghi đè (thân được lắp ở cuối lượt hạ). Chạy sau 1b+1c để cả cặp
+    /// `impl` viết tay lẫn cặp sinh từ `derives` đều được xét.
+    pub(crate) fn dang_ky_wrapper_mac_dinh(&mut self) {
+        let pairs = self.impl_pairs.clone();
+        for (ty, tn, span) in &pairs {
+            let Some(sig) = self
+                .traits
+                .iter()
+                .chain(self.traits_ngoai.iter())
+                .find(|t| &t.name == tn)
+                .cloned()
+            else {
+                continue;
+            };
+            let Some(ten) = self.ten_kieu(ty) else {
+                continue;
+            };
+            for (mn, _, _, _, co_than) in &sig.methods {
+                if !co_than {
+                    continue;
+                }
+                if !self.khop_impl(&ten, mn).is_empty() {
+                    continue;
+                }
+                if self
+                    .cho_wrapper
+                    .iter()
+                    .any(|(ty2, _, mn2, _, _)| ty2 == ty && mn2 == mn)
+                {
+                    continue;
+                }
+                let sym = self.declare(&format!("{ten}.{mn}"), SymKind::Item, *span, None);
+                self.dang_ky_impl(ty, mn, sym);
+                self.cho_wrapper
+                    .push((ty.clone(), tn.clone(), mn.clone(), sym, *span));
+            }
         }
     }
 
@@ -209,8 +251,8 @@ impl<'a> Lowerer<'a> {
                 let mong = sig.methods;
                 // Mồ côi: `Type` không khai trong tệp ⇒ phải có trait khai trong tệp (đã có).
                 let co: Vec<&str> = methods.iter().map(|m| m.name.as_str()).collect();
-                for (mn, _, _, _) in &mong {
-                    if !co.contains(&mn.as_str()) {
+                for (mn, _, _, _, co_than) in &mong {
+                    if !co_than && !co.contains(&mn.as_str()) {
                         self.diag(
                             &TYPE_CODES[2],
                             format!("`impl {tn} for …` thiếu phương thức `{mn}` của trait"),
@@ -219,8 +261,8 @@ impl<'a> Lowerer<'a> {
                     }
                 }
                 for m in methods {
-                    let Some((_, so_mong, ret_mong, params_mong)) =
-                        mong.iter().find(|(n, _, _, _)| n == &m.name)
+                    let Some((_, so_mong, ret_mong, params_mong, _)) =
+                        mong.iter().find(|(n, _, _, _, _)| n == &m.name)
                     else {
                         self.diag(
                             &TYPE_CODES[2],
