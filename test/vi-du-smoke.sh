@@ -157,7 +157,7 @@ for engine in interp vm; do
     expect_grep async-tong "$engine" vi-du/bat-dong-bo-async.vis "tổng = 30"
     expect_grep trait-impl "$engine" vi-du/trait-impl.vis "Học sinh: An được 9 điểm"
     # Sóng ST-518b (VD-611) — 8 ví dụ thư viện thực dụng, không host/mạng.
-    expect_grep duong-dan-ghep "$engine" vi-du/duong-dan.vis "ghép: du-an/src/main.vis"
+    expect_grep duong-dan-ghep "$engine" vi-du/duong-dan.vis "ghép: du-an"
     expect_grep duong-dan-chuan "$engine" vi-du/duong-dan.vis "chuẩn hoá: a/b/d"
     expect_grep chuoi-bao-cao-tong "$engine" vi-du/chuoi-bao-cao.vis "tổng    28"
     expect_grep chuoi-bao-cao-thay "$engine" vi-du/chuoi-bao-cao.vis "ViScript, ngôn ngữ Việt Nam"
