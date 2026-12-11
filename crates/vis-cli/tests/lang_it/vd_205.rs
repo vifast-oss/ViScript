@@ -831,3 +831,141 @@ fn span_annot_to_str_chay_duoc() {
     }
     assert_eq!(a.1, b.1);
 }
+
+/// **ST-516 S2-3a**: khoá nguyên văn chẩn đoán method lõi **trước** refactor
+/// tra bảng (S2-3b). Mỗi ca assert đúng mã + đúng câu chữ đang chạy; đổi chữ
+/// trong cùng mã phải là commit/VD riêng.
+#[test]
+fn loi_method_loi_nguyen_van_s2_3a() {
+    // (tag, src, mã, đoạn câu chữ khoá)
+    let loi: &[(&str, &str, &str, &str)] = &[
+        (
+            "s23a-arity-list",
+            "fn main():\n    let xs = [1, 2]\n    print(xs.len(1))\n",
+            "VS0401",
+            "`len` cần 0 đối số, được 1",
+        ),
+        (
+            "s23a-arity-set",
+            "fn main():\n    let s = set{1}\n    print(s.len(1))\n",
+            "VS0401",
+            "`len` cần 0 đối số, được 1",
+        ),
+        (
+            "s23a-arity-chan",
+            "fn main():\n    let c = chan[int](1)\n    print(c.send_timeout(1))\n",
+            "VS0401",
+            "`send_timeout` cần 2 đối số, được 1",
+        ),
+        (
+            "s23a-push-sai",
+            "fn main():\n    var xs = [1, 2]\n    print(xs.push(\"a\"))\n",
+            "VS0412",
+            "đối số `push`: cần `int`, được `str`",
+        ),
+        (
+            "s23a-mapget-sai",
+            "fn main():\n    let m = {\"a\": 1}\n    print(m.get(1))\n",
+            "VS0412",
+            "đối số `get`: cần `str`, được `int`",
+        ),
+        (
+            "s23a-filter-2tham",
+            "fn main():\n    let xs = [1, 2]\n    print(xs.filter((a, b) => a > b))\n",
+            "VS0412",
+            "`filter` cần hàm **1 tham số**",
+        ),
+        (
+            "s23a-filter-int",
+            "fn main():\n    let xs = [1, 2]\n    print(xs.filter((a) => a + 1))\n",
+            "VS0412",
+            "`filter` cần hàm trả `bool`",
+        ),
+        (
+            "s23a-filter-khongham",
+            "fn main():\n    let xs = [1, 2]\n    print(xs.filter(1))\n",
+            "VS0412",
+            "`filter` cần **hàm**, được `int`",
+        ),
+        (
+            "s23a-any-sai",
+            "fn main():\n    let xs = [1, 2]\n    print(xs.any((a, b) => a > b))\n",
+            "VS0412",
+            "`any` cần hàm **1 tham số**",
+        ),
+        (
+            "s23a-each-2tham",
+            "fn main():\n    let xs = [1, 2]\n    xs.each((a, b) => print(a))\n",
+            "VS0412",
+            "`each` cần hàm **1 tham số**, được 2",
+        ),
+        (
+            "s23a-map-1",
+            "fn main():\n    let xs = [1, 2]\n    print(xs.map(1))\n",
+            "VS0412",
+            "`map` cần hàm, được `int`",
+        ),
+        (
+            "s23a-sum-str",
+            "fn main():\n    let xs = [\"a\"]\n    print(xs.sum())\n",
+            "VS0412",
+            "`sum` chỉ dùng cho list số, phần tử là `str`",
+        ),
+        (
+            "s23a-set-foo",
+            "fn main():\n    let s = set{1}\n    print(s.foo())\n",
+            "VS0412",
+            "`set` không có phương thức `foo`",
+        ),
+        (
+            "s23a-stream-foo",
+            "fn main():\n    let xs = [1, 2]\n    print(xs.stream().foo())\n",
+            "VS0412",
+            "`stream` không có phương thức `foo`",
+        ),
+        (
+            "s23a-list-foo",
+            "fn main():\n    let xs = [1, 2]\n    print(xs.foo())\n",
+            "VS0403",
+            "`list[int]` không có trường `foo`",
+        ),
+        (
+            "s23a-opt-set-foo",
+            "fn main():\n    let s: set[int]? = set{1}\n    print(s?.foo())\n",
+            "VS0412",
+            "`set` không có phương thức `foo`",
+        ),
+    ];
+    for (tag, src, ma, doan) in loi {
+        let [a, b] = chay_ca_hai(tag, src);
+        assert_eq!(a, b, "{tag}: interp ≠ vm\n{a:?}\n{b:?}");
+        assert_eq!(a.0, 2, "{tag}: phải exit 2, stderr: {}", a.2);
+        assert!(a.2.contains(ma), "{tag}: thiếu mã {ma}: {}", a.2);
+        assert!(
+            a.2.contains(doan),
+            "{tag}: thiếu câu khoá `{doan}`: {}",
+            a.2
+        );
+    }
+    // Quirk HamLocLong: `any(1)` không bị tyck chặn (check xanh), trap runtime.
+    let [a, b] = chay_ca_hai(
+        "s23a-any-1",
+        "fn main():\n    let xs = [1, 2]\n    print(xs.any(1))\n",
+    );
+    assert_eq!(a, b, "any(1): interp ≠ vm\n{a:?}\n{b:?}");
+    assert_ne!(a.0, 0, "any(1) phải trap runtime: {a:?}");
+    assert!(a.2.contains("không phải hàm"), "any(1): {}", a.2);
+    // Đường `?.` trên method lõi vẫn chạy (opt_get) và sugar sort vẫn sống.
+    let [a, b] = chay_ca_hai(
+        "s23a-opt-get",
+        "fn main():\n    let xs: list[int]? = [1]\n    print(xs?.get(0))\n",
+    );
+    assert_eq!(a, b, "opt_get: interp ≠ vm");
+    assert_eq!(a.1, "Some(1)\n", "opt_get stdout: {a:?}");
+    let [a, b] = chay_ca_hai(
+        "s23a-sort",
+        "fn main():\n    let xs = [2, 1]\n    print(xs.sort())\n",
+    );
+    assert_eq!(a, b, "sort: interp ≠ vm");
+    assert_eq!(a.0, 0, "sort sugar phải chạy: {a:?}");
+}
