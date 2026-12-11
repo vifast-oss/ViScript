@@ -81,7 +81,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 - Báo cáo R## **không** sửa nội dung (VD-142); sai sót đính chính bằng dòng trong QUEUE + mục “Đính chính R##” ở báo cáo kế tiếp.
 - Nợ phát sinh trong task: thêm số mới **ngay trong task đó**, không chờ báo cáo.
 
-## 4. Bảng nợ chính (233 dòng: 1..233, thiếu #205, #109 tách a/b)
+## 4. Bảng nợ chính (234 dòng: 1..234, thiếu #205, #109 tách a/b)
 
 | Số | Mô tả | Nguồn | Trạng thái |
 |---|---|---|---|
@@ -320,6 +320,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 231 | **Thân mặc định gọi phương thức trait khác không được kiểm tĩnh (P0-3 F3)**: method mặc định gọi `self.…` của trait khác (không siêu-trait) chạy được nhờ phân giải theo kiểu cụ thể nhưng thiếu impl thì `check` vẫn xanh, runtime trap `VS0501`. | Đo P0-3 ST-514 | **mở** (ghi sổ theo quyết định Agent 0) |
 | 232 | **Map key bản ghi dùng quét tuyến tính (hiệu năng, không đúng/sai)**: không có băm của bản ghi (`bam_khoa_vo_huong` trả None cho record/list/map/enum), khoá phức tạp quét tuyến tính bằng `eq_value` đệ quy; đúng ngữ nghĩa mọi độ sâu đã kiểm kể cả NaN nhất quán `==`. | Recon P3 ST-514 (23 ca×2 engine) · quyết định Agent 0 Q8 | **mở** (vấn đề hiệu năng thuần; ghi sổ để cân nhắc chỉ mục khoá phức tạp sau) |
 | 233 | **Biên return/container chối int→float trong khi `let` nhận (không nhất quán có chủ đích đợt này)**: `return 1` vào `-> float`, `list[float]=[1,2]`, enum annot… bị `VS0412` trong khi `let x: float = 1` được nhận; lát #227 giữ chối các biên này theo Q2 và chỉ sửa các biên đang nhận. | Quyết định Agent 0 Q2 (VD-597) | **đóng ở ST-514b** (Agent 0 chốt có điều kiện sau ST-514: định giá mở rẻ hơn giữ-chối nên lát #227 mở return/container/enum/Some ở tầng hạ luôn, corpus đổi 0; plain vào `float?` và generic suy-`T` giữ chối) |
+| 234 | **Variadic trait cần cờ riêng khi gỡ impl-match variadic**: lát trait_methods (ST-514a) kiểm `want=list[elem]` nguyên xi cho ô `...rest` và không kiểm đối số thừa theo phần tử — hiện vacuous vì impl-match variadic chối cả hai cách viết impl; khi gỡ impl-match variadic bắt buộc thêm cờ `variadic` + unwrap như `kiem_args`. | Rà soát lát 1 ST-514 (`lat1-diff-review-iceman`) · Agent 0 ghi sổ sau ST-514 | **mở** (chưa làm; nằm cùng lát gỡ impl-match variadic trong tương lai) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
@@ -427,8 +428,8 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 
 | Chỉ số | Số |
 |---|---|
-| Tổng dòng bảng chính | **233** (1..233; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **12** (#217, #222, #223, #224, #225, #226, #227, #228, #229, #230, #231, #232) |
+| Tổng dòng bảng chính | **234** (1..234; thiếu `#205`; #109 tách `a`/`b`) |
+| `mở` | **13** (#217, #222, #223, #224, #225, #226, #227, #228, #229, #230, #231, #232, #234) |
 | `đóng` | **216** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
@@ -436,7 +437,7 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 12 mở + 216 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **233** dòng.
+Kiểm: 13 mở + 216 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **234** dòng.
 
 ## 9. Nhật ký cập nhật
 
@@ -444,6 +445,7 @@ Kiểm: 12 mở + 216 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **23
 
 ### 9.1 Cập nhật theo mốc
 
+- **Cập nhật**: 2026-12-11 (**ST-514b int→float runtime + dọn `$dyn`**; #233 `mở→đóng` (mở return/container theo định giá), thêm **#234 mở** variadic trait cờ riêng; xoá builtin `$dyn` chết (4 điểm, không bump cache); §8 **234 = 13 mở / 216 đóng / 0 VS3 / 4 không làm / 1 điều hướng**);
 - **Cập nhật**: 2026-12-11 (**Agent 0 chốt Q1–Q8 đợt ST-514 (VD-597)**; thêm **#229/#230/#231/#232/#233 mở** theo mục ghi sổ mới, #228 đã ghi ở mốc trước; §8 **233 = 13 mở / 215 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; lưu ý báo cáo thiết kế int→float trên đĩa bị cụt giữa §3(a) — phần §3(b)/(c)/§4/§5 chưa có, lát #227 phải bổ sung thiết kế trước khi sửa);
 - **Cập nhật**: 2026-12-11 (**P0-1 ST-514: int vào float là int trá hình ở runtime**; thêm **#227 mở** lỗ hổng kiểu runtime kèm theo #218 đã đóng ở tầng tĩnh, dừng báo Agent 0); §8 **227 = 7 mở / 215 đóng / 0 VS3 / 4 không làm / 1 điều hướng**);
 - **Cập nhật**: 2026-12-11 (**đánh giá Agent 0 đợt chốt VD-241/B′/Show/int→float**; thêm **#222/#223/#224 mở** (ba đường `{error}` còn lại: match subject, phần tử container, thân generic), **#225 mở** (dispatch dyn thiếu chiều trait), **#226 mở** (gom bảng đăng ký builtin, ghi sổ chưa làm); §8 **226 = 6 mở / 215 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; sóng P0/P1 ST-514 đang mở trên `plan/st514-dyn-trait-dispatch`, tag/release giữ PAUSED);

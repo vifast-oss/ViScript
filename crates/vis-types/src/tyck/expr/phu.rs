@@ -501,9 +501,6 @@ pub(super) fn ten_duoc_mien(c: &super::super::Checker<'_>, name: &str) -> bool {
     if name == "std" || name.starts_with("std.") || name.starts_with("exec.") {
         return true;
     }
-    if name == "$dyn" {
-        return true;
-    }
     if crate::lower::BUILTIN_VALUE_NAMES.contains(&name) {
         return true;
     }

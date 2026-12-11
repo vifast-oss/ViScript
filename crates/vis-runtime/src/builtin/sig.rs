@@ -15,7 +15,7 @@ pub struct BuiltinSig {
 /// Bảng chữ ký: **8 tên dựng sẵn** cũ + **3 lệnh chế độ lệnh** (ST-18) + `assert` + `panic`.
 // **ST-79**: `assert` (dùng cho `test fn`); **VD-267**: `panic`; **ST-293**: 4 `select_*` — 27 mục.
 // **ST-380a**: +`int`/`float` (ép kiểu lõi) — 29 mục.
-pub const SIGS: [BuiltinSig; 31] = [
+pub const SIGS: [BuiltinSig; 30] = [
     BuiltinSig {
         name: "print",
         // **R6d (VD-178)**: `print(a, b, …)` — cách nhau 1 dấu cách; `print()` ⇒ `\n`.
@@ -171,11 +171,6 @@ pub const SIGS: [BuiltinSig; 31] = [
         name: "stream",
         min: 1,
         max: 1,
-    },
-    BuiltinSig {
-        name: "$dyn",
-        min: 2,
-        max: 2,
     },
 ];
 

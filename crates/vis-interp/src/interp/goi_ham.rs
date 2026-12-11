@@ -108,7 +108,7 @@ impl<'a> Interp<'a> {
             name, sym: None, ..
         } = callee
         {
-            if builtin_name(name).is_some() || name.starts_with("$json:") || name == "$dyn" {
+            if builtin_name(name).is_some() || name.starts_with("$json:") {
                 let (pos, _nm) = self.eval_args(args, named)?;
                 // **Sóng 163 (VD-561)** — dạng `m = map.insert(m, k, v)`: tách ô đích sau khi
                 // eval đối số; chỉ ba hàm `map.*` cần sở hữu mới đụng tới.

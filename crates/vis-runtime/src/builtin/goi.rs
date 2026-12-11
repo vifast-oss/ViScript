@@ -100,27 +100,6 @@ pub fn call(
     args: Vec<Value>,
     span: Span,
 ) -> vis_core::trap::R<Value> {
-    // **ST-412c (ADR-014 Pha 3B)**: ép động sang `dyn Trait` (builtin nội bộ, 0 opcode mới).
-    if name == "$dyn" {
-        if args.len() != 2 {
-            return Err(trap(RT, "`$dyn` cần 2 đối số (value, trait_name)", span));
-        }
-        let trait_name = match &args[1] {
-            Value::Str(s) => s.clone(),
-            other => {
-                return Err(trap(
-                    RT,
-                    format!("`$dyn` cần tên trait str, được `{}`", other.show()),
-                    span,
-                ))
-            }
-        };
-        let inner = args.into_iter().next().unwrap();
-        return Ok(Value::Dyn(std::rc::Rc::new(vis_core::value::VisDyn {
-            trait_name: trait_name.into(),
-            inner,
-        })));
-    }
     // **Sóng 185 (VD-582)**: `$json:encode[_pretty]` nội bộ của sugar `to json` — bóc Ok,
     // Err (không hữu hạn...) thành trap như hành vi cũ của `std.json.encode` qua sugar.
     if name == "$json:encode" || name == "$json:encode_pretty" {
