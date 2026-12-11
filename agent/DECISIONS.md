@@ -8852,3 +8852,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   workspace, workspace test, vis-diff 100k `lech=0`, wasm targets, bench
   self-test, vscode check/pack); E2E cài đặt từ release đạt trên Linux, Windows
   và macOS arm64 native, x86_64 qua Rosetta; `SHA256SUMS` tải về tự kiểm 12/12.
+
+### VD-597 — Sóng ST-514: chốt Q1–Q8 sau recon VD-241/B′ *(A0, 2026-12-11)*
+
+- **Bối cảnh**: recon đợt chốt VD-241/B′/Show/int→float (P0/P1/P2/P3 trên `main c7061936`) đo được: int→float chỉ nới tĩnh, runtime lưu `Value::Int` (23 biên, nợ #227); đối số qua `dyn` chỉ kiểm arity; ca trộn trait mặc định/ghi đè cùng tên method chạy sai lặng im; ba đường `{error}` còn lại (#222/#223/#224); map key bản ghi đúng ngữ nghĩa nhưng `set` literal bị vị từ chặn riêng (#217).
+- **Q1 (thứ tự lát)**: `trait_methods` (siết đối số dyn, không bump cache) → #227 int→float → P1 theo Q3 → B′ return (Q5) → P2 theo Q7 → #217 (Q8).
+- **Q2**: phương án (a) viết lại literal ở lower + cầu expect qua `dyn` + siết đối số dyn; biên return/container **giữ chối** trong lát #227 (ghi sổ riêng #233), chỉ mọi biên đang nhận mới phải lưu Float thật; test bất biến cả 23 biên (phải là Float ở runtime, parity hai engine) và phải trả lời biên nào nhận biểu thức int không-literal (đổi kiểu ở điểm ép, không chỉ cú pháp literal).
+- **Q3**: **chưa nới VS0302** trong đợt này; thay vào đó mở rộng `VS0302` chối ca trộn mặc định/ghi đè và hai thân mặc định trùng tên trên cùng kiểu (quy tắc: một kiểu không có hai trait cùng cấp tên phương thức); giữ `VS0403` gọi tĩnh mơ hồ; không thêm `Trait.m(x)`. Khoá bộ ba + nới VS0302 + `Trait.m(x)` để VD riêng sau. Inherent↔trait giữ chặn `VS0302` nhánh riêng theo chiều (#225).
+- **Q4**: `dyn Eq` giữ `VS0301` (Eq có tham số kiểu Self, không hợp dyn), ghi tài liệu.
+- **Q5**: nối B′ cho return gồm trường BinOp/if; `-> dyn` literal theo đúng quy tắc tham số dyn; int→float ở return gộp #227 (giữ chối ở lát B′); đổi span chẩn đoán chấp nhận nếu chỉ là vị trí, phải liệt kê mọi golden đổi.
+- **Q6**: phương án B cho #222 ngay (một điểm ở `xet_het`, thông điệp gợi ý thoát bằng `_`/chú thích kiểu); P-C1 kiểm tại instantiation để lát sau.
+- **Q7**: thứ tự P2 `#222 → #224(P provenance) → #223 (kiểu cuối) → lambda-expect`.
+- **Q8**: một vị từ đệ quy chung cho phần tử `set` và khoá `map`; float/NaN cho qua, tài liệu hoá ngữ nghĩa NaN.
+- **Bất biến**: `API-CODES = 57`; `VBC1 VERSION = 2`; bump `PHIEN_BAN` khi codegen đổi; tag/release giữ PAUSED.
