@@ -39,7 +39,7 @@ impl<'a> Checker<'a> {
 
     /// `true` nếu pattern khớp **mọi** giá trị của `subj` (không cần runtime bác).
     fn pat_phu_het(&self, p: &HPat, subj: &Type) -> bool {
-        if subj.is_error() || matches!(subj, Type::Never) {
+        if subj.is_error_or_unknown() || matches!(subj, Type::Never) {
             return true;
         }
         match p {

@@ -38,7 +38,7 @@ impl<'a> Checker<'a> {
             // kiểu (`{error}` — tham số generic bị xoá, lambda chưa chú thích) chỉ an
             // toàn khi có nhánh bắt-tất-cả (đã qua ở đầu hàm); thiếu thì lỗi tĩnh
             // `VS0402` có gợi ý đường thoát, thay vì xanh oan rồi trap lúc chạy.
-            Type::Error => {
+            Type::Error | Type::Unknown => {
                 // **ST-514 #222 ngoại lệ self (VD-262)**: `self` trong thân impl mang
                 // kiểu `{error}` ở tyck; match trên gốc `self` giữ đường cũ (runtime
                 // vẫn trap lớn tiếng nếu thiếu nhánh) thay vì chặn oan toàn bộ mẫu

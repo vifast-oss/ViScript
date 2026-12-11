@@ -63,12 +63,24 @@ pub enum Type {
     Never,
     /// `{error}` — kiểu "không biết/không hợp lệ", lan truyền im lặng (thiết kế §14.3).
     Error,
+    /// `{chua-suy}` — chưa suy được (E-UNK, ST-515 spike N), phân biệt `{error}` đã-báo-lỗi/chữ-ký-động.
+    Unknown,
 }
 
 impl Type {
     /// `true` nếu là `{error}`.
     pub const fn is_error(&self) -> bool {
         matches!(self, Type::Error)
+    }
+
+    /// `true` nếu là `{chua-suy}` (spike N).
+    pub const fn is_unknown(&self) -> bool {
+        matches!(self, Type::Unknown)
+    }
+
+    /// `true` nếu là `{error}` hoặc `{chua-suy}` (spike N).
+    pub const fn is_error_or_unknown(&self) -> bool {
+        matches!(self, Type::Error | Type::Unknown)
     }
 
     /// `true` nếu là `T?`.
@@ -150,6 +162,7 @@ impl Type {
             Type::Unit => "()".into(),
             Type::Never => "never".into(),
             Type::Error => "{error}".into(),
+            Type::Unknown => "{chua-suy}".into(),
         }
     }
 }
@@ -442,7 +455,7 @@ impl TypeTable {
 /// trả `Opt(Unit)` vì đó là kiểu khai **tường minh**.
 pub fn nang_optional(t: Type) -> Type {
     match t {
-        Type::Error | Type::Opt(_) | Type::Unit | Type::Never => t,
+        Type::Error | Type::Unknown | Type::Opt(_) | Type::Unit | Type::Never => t,
         other => Type::Opt(Box::new(other)),
     }
 }

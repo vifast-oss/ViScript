@@ -35,7 +35,7 @@ pub struct Inlay {
 /// `true` nếu `t` còn `{error}` ở bất kỳ đâu — không hiển thị.
 fn chua_loi(t: &Type) -> bool {
     match t {
-        Type::Error => true,
+        Type::Error | Type::Unknown => true,
         Type::List(a) | Type::Opt(a) | Type::Set(a) | Type::Stream(a) => chua_loi(a),
         Type::Map(a, b) | Type::Result(a, b) => chua_loi(a) || chua_loi(b),
         Type::Fn(ps, r) => ps.iter().any(chua_loi) || chua_loi(r),
@@ -94,7 +94,7 @@ impl<'a> Suy<'a> {
         if !self.ghi_hint {
             return;
         }
-        if kieu.is_error() || matches!(kieu, Type::Never) || chua_loi(kieu) {
+        if kieu.is_error_or_unknown() || matches!(kieu, Type::Never) || chua_loi(kieu) {
             return;
         }
         self.out.push(Inlay {

@@ -721,6 +721,7 @@ impl<'a> Checker<'a> {
                         }
                         Type::Opt(t) => ((**t).clone(), Type::Unit),
                         Type::Error => (Type::Error, Type::Error),
+                        Type::Unknown => (Type::Unknown, Type::Unknown),
                         other => {
                             let o = other.clone();
                             self.diag(

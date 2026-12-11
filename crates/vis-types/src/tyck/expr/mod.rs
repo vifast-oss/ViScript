@@ -90,6 +90,7 @@ impl<'a> Checker<'a> {
                                 | Type::Duration
                                 | Type::Percent
                                 | Type::Error
+                                | Type::Unknown
                         );
                         if ok {
                             t
@@ -103,7 +104,7 @@ impl<'a> Checker<'a> {
                         }
                     }
                     UnOp::Not => {
-                        if matches!(t, Type::Bool | Type::Error) {
+                        if matches!(t, Type::Bool | Type::Error | Type::Unknown) {
                             Type::Bool
                         } else {
                             self.diag(

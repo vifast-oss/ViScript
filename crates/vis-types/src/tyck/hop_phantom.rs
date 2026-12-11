@@ -67,19 +67,22 @@ impl<'a> Checker<'a> {
         match t {
             // `{error}` trần một mình là chưa-suy (vd kiểu trả của lambda identity),
             // không phải ô ảo; chỉ ô của Result/Opt có anh em đã biết mới là ảo.
-            Type::Error => false,
+            Type::Error | Type::Unknown => false,
             Type::Result(a, b) => {
-                !(matches!(a.as_ref(), Type::Error) && matches!(b.as_ref(), Type::Error))
-                    && (matches!(a.as_ref(), Type::Error) || self.ao_rec(a, seen))
-                    && (matches!(b.as_ref(), Type::Error) || self.ao_rec(b, seen))
+                !(matches!(a.as_ref(), Type::Error | Type::Unknown)
+                    && matches!(b.as_ref(), Type::Error | Type::Unknown))
+                    && (matches!(a.as_ref(), Type::Error | Type::Unknown) || self.ao_rec(a, seen))
+                    && (matches!(b.as_ref(), Type::Error | Type::Unknown) || self.ao_rec(b, seen))
             }
             Type::List(a) | Type::Set(a) | Type::Stream(a) => {
-                matches!(a.as_ref(), Type::Error) || self.ao_rec(a, seen)
+                matches!(a.as_ref(), Type::Error | Type::Unknown) || self.ao_rec(a, seen)
             }
-            Type::Opt(a) => matches!(a.as_ref(), Type::Error) || self.ao_rec(a, seen),
+            Type::Opt(a) => {
+                matches!(a.as_ref(), Type::Error | Type::Unknown) || self.ao_rec(a, seen)
+            }
             Type::Map(k, v) => {
-                (matches!(k.as_ref(), Type::Error) || self.ao_rec(k, seen))
-                    && (matches!(v.as_ref(), Type::Error) || self.ao_rec(v, seen))
+                (matches!(k.as_ref(), Type::Error | Type::Unknown) || self.ao_rec(k, seen))
+                    && (matches!(v.as_ref(), Type::Error | Type::Unknown) || self.ao_rec(v, seen))
             }
             Type::Fn(ps, r) => ps.iter().all(|a| self.ao_rec(a, seen)) && self.ao_rec(r, seen),
             Type::TypeRef { args, .. } => args.iter().all(|a| self.ao_rec(a, seen)),
@@ -118,7 +121,7 @@ impl<'a> Checker<'a> {
     /// của suy-diễn constructor builtin tại điểm khai báo (vd `let r = Err("e")`).
     fn hop_theo_dich(&self, from: &Type, to: &Type) -> Type {
         match (from, to) {
-            (Type::Error, _) => to.clone(),
+            (Type::Error, _) | (Type::Unknown, _) => to.clone(),
             (Type::List(a), Type::List(b)) => Type::List(Box::new(self.hop_theo_dich(a, b))),
             (Type::Set(a), Type::Set(b)) => Type::Set(Box::new(self.hop_theo_dich(a, b))),
             (Type::Stream(a), Type::Stream(b)) => Type::Stream(Box::new(self.hop_theo_dich(a, b))),
@@ -207,7 +210,7 @@ impl<'a> Checker<'a> {
                     // trường ẩn danh chốt `{error}` trần được cứu bởi kiểu nút sạch
                     // (vd `Some([1.0])`).
                     match self.kieu_nut(fe) {
-                        Some(Type::Error) => {
+                        Some(Type::Error) | Some(Type::Unknown) => {
                             // Kiểu nút trần `{error}` (vd biến cục bộ env chưa kịp đặt):
                             // rơi về phantom theo (f,t) nhất quán với lá thông thường.
                             self.chua_error_bat_ky(&self.bo_phantom_kieu(fe, &f, &t))
@@ -402,7 +405,7 @@ impl<'a> Checker<'a> {
                     if ten == "Ok" {
                         Type::Result(
                             Box::new(self.bo_phantom_kieu(arg, fa, ta)),
-                            Box::new(if matches!(fb.as_ref(), Type::Error) {
+                            Box::new(if matches!(fb.as_ref(), Type::Error | Type::Unknown) {
                                 (**tb).clone()
                             } else {
                                 (**fb).clone()
@@ -410,7 +413,7 @@ impl<'a> Checker<'a> {
                         )
                     } else {
                         Type::Result(
-                            Box::new(if matches!(fa.as_ref(), Type::Error) {
+                            Box::new(if matches!(fa.as_ref(), Type::Error | Type::Unknown) {
                                 (**ta).clone()
                             } else {
                                 (**fa).clone()
@@ -552,7 +555,7 @@ impl<'a> Checker<'a> {
             // `than_value`) thì xét chính ô nguồn `from`.
             _ => {
                 let cand = match self.kieu_nut(e) {
-                    Some(Type::Error) | None => from.clone(),
+                    Some(Type::Error) | Some(Type::Unknown) | None => from.clone(),
                     Some(at) => at,
                 };
                 if self.ao_ctor(&cand) {

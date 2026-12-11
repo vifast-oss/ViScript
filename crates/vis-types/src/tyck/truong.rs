@@ -32,6 +32,7 @@ impl<'a> Checker<'a> {
         }
         match &bt {
             Type::Error => Type::Error,
+            Type::Unknown => Type::Unknown,
             Type::Record(id) => match self.types.field(*id, name) {
                 Some(f) => f.ty.clone(),
                 None => {
@@ -115,6 +116,7 @@ impl<'a> Checker<'a> {
                         }
                     }
                     Type::Error => Type::Error,
+                    Type::Unknown => Type::Unknown,
                     other => {
                         // Kiểu **không phải bản ghi**: giữ mã cũ `VS0403` (không phải "trường
                         // của bản ghi"); chỉ bản ghi/enum mới dùng `VS0405` (ST-50).
@@ -167,6 +169,7 @@ impl<'a> Checker<'a> {
                 Type::Error
             }
             Type::Error => Type::Error,
+            Type::Unknown => Type::Unknown,
             other => {
                 self.diag(
                     MISMATCH,

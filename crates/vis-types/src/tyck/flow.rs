@@ -72,6 +72,7 @@ impl<'a> Checker<'a> {
                 }
             }
             Type::Error => Type::Error,
+            Type::Unknown => Type::Unknown,
             _ => Type::Error,
         }
     }

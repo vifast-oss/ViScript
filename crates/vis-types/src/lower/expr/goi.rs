@@ -44,11 +44,11 @@ impl<'a> Lowerer<'a> {
     /// không-lỗi). Chỉ tiêu thụ ở tầng hạ để viết lại literal int thành float khi
     /// kênh đã suy ra `Float`; không đổi chẩn đoán tyck.
     pub(super) fn kieu_item_ha(&self, e: &HExpr) -> Option<Type> {
-        if let Some(t) = self.static_ty(e).filter(|t| !t.is_error()) {
+        if let Some(t) = self.static_ty(e).filter(|t| !t.is_error_or_unknown()) {
             return Some(t);
         }
         let t = self.type_of(e);
-        if !t.is_error() {
+        if !t.is_error_or_unknown() {
             return Some(t);
         }
         match e {
@@ -239,7 +239,7 @@ impl<'a> Lowerer<'a> {
                 ps.iter().any(|p| self.chua_typeref_chua_biet(p)) || self.chua_typeref_chua_biet(r)
             }
             // `{error}` lồng cũng chặn điền (trần đã có `!is_error()` ở cổng).
-            Type::Error => true,
+            Type::Error | Type::Unknown => true,
             _ => false,
         }
     }
@@ -247,7 +247,7 @@ impl<'a> Lowerer<'a> {
     /// Cổng chỉ-điền-kiểu-cụ-thể (lambda-expect): không `{error}`, không tham số
     /// generic chưa giải, không `TypeRef` chưa biết.
     pub(super) fn duoc_dien_tu_expect(&self, t: &Type) -> bool {
-        !t.is_error() && !self.chua_tham_so_kieu(t) && !self.chua_typeref_chua_biet(t)
+        !t.is_error_or_unknown() && !self.chua_tham_so_kieu(t) && !self.chua_typeref_chua_biet(t)
     }
 
     /// Khớp **chính xác** về cấu trúc khi quyết định record literal có mang id của
@@ -260,7 +260,7 @@ impl<'a> Lowerer<'a> {
         if depth > 32 || a == b {
             return true;
         }
-        if a.is_error() || b.is_error() {
+        if a.is_error_or_unknown() || b.is_error_or_unknown() {
             return false;
         }
         match (a, b) {

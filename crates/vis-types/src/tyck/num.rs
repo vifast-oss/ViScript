@@ -26,6 +26,9 @@ pub(super) fn so_hoc(op: BinOp, l: &Type, r: &Type, l_lit: bool, r_lit: bool) ->
     if l.is_error() || r.is_error() {
         return Some(Type::Error);
     }
+    if l.is_unknown() || r.is_unknown() {
+        return Some(Type::Unknown);
+    }
     let (l, r) = promote(l, r, l_lit, r_lit);
     // Khoảng `a..b`: hai đầu cùng kiểu số; kết quả là `range[T]` (mã hoá nội bộ của ST-11/12).
     if matches!(op, Range | RangeIncl) {

@@ -97,7 +97,7 @@ pub(super) fn collect_enum_fields(
 }
 
 fn la_error(t: &Type) -> bool {
-    matches!(t, Type::Error)
+    matches!(t, Type::Error | Type::Unknown)
 }
 
 /// **VD-260** — `sym` hàm thường/phương thức `impl` → kiểu trả về. `HExpr::Call` chỉ có `sym`
@@ -137,7 +137,7 @@ pub(super) fn do_match_emit(g: &Gen, arms: &[vis_hir::hir::HArm]) -> (usize, usi
 /// suy từ phần tử: kiểu suy chỉ thắng khi **ít lỗi hơn** (không đổi kiểu đã biết đầy đủ).
 fn so_loi(t: &Type) -> usize {
     match t {
-        Type::Error => 1,
+        Type::Error | Type::Unknown => 1,
         Type::Opt(x) | Type::List(x) | Type::Set(x) => so_loi(x),
         Type::Map(k, v) | Type::Result(k, v) => so_loi(k) + so_loi(v),
         Type::TypeRef { args, .. } => args.iter().map(so_loi).sum(),

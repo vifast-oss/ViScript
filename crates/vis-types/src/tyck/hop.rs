@@ -82,7 +82,7 @@ impl<'a> Checker<'a> {
         ten: &str,
         span: Span,
     ) -> bool {
-        if matches!(that, Type::Error) {
+        if matches!(that, Type::Error | Type::Unknown) {
             return true;
         }
         match mau {
@@ -213,7 +213,7 @@ impl<'a> Checker<'a> {
             },
             Type::DynTrait(tr) => match that {
                 Type::DynTrait(b) if b == tr => true,
-                Type::Error | Type::Never => true,
+                Type::Error | Type::Unknown | Type::Never => true,
                 other => {
                     if self.thoa_dyn_trait(other, tr) {
                         true
@@ -301,7 +301,7 @@ impl<'a> Checker<'a> {
     }
 
     pub(crate) fn thoa_dyn_trait(&self, from: &Type, tr: &str) -> bool {
-        if matches!(from, Type::Error | Type::Never) {
+        if matches!(from, Type::Error | Type::Unknown | Type::Never) {
             return true;
         }
         if let Type::DynTrait(b) = from {
@@ -322,7 +322,7 @@ impl<'a> Checker<'a> {
 
     pub(crate) fn chua_err_rec(&self, t: &Type, seen: &mut Vec<(u8, u32)>) -> bool {
         match t {
-            Type::Error => true,
+            Type::Error | Type::Unknown => true,
             Type::List(a) | Type::Set(a) | Type::Stream(a) | Type::Opt(a) => {
                 self.chua_err_rec(a, seen)
             }
@@ -365,13 +365,13 @@ impl<'a> Checker<'a> {
 
     /// **ST-514 #223**: `{error}` LỒNG (độ sâu ≥ 1); trần `{error}` không tính (đường ST-28).
     pub(crate) fn chua_error_long(&self, t: &Type) -> bool {
-        !matches!(t, Type::Error) && self.chua_error_bat_ky(t)
+        !matches!(t, Type::Error | Type::Unknown) && self.chua_error_bat_ky(t)
     }
 
     /// So khớp **cấu trúc**; `{error}` tương thích mọi kiểu (lan truyền im lặng).
     pub(crate) fn same(&self, a: &Type, b: &Type) -> bool {
         match (a, b) {
-            (Type::Error, _) | (_, Type::Error) => true,
+            (Type::Error, _) | (_, Type::Error) | (Type::Unknown, _) | (_, Type::Unknown) => true,
             (Type::Record(x), Type::Record(y)) => self.same_record(*x, *y),
             (Type::Enum(x), Type::Enum(y)) => self.same_enum(*x, *y),
             (Type::List(x), Type::List(y)) => self.same(x, y),
@@ -1010,6 +1010,7 @@ impl<'a> Checker<'a> {
             | Type::Unit
             | Type::Never
             | Type::Error
+            | Type::Unknown
             | Type::Record(_)
             | Type::Enum(_) => ty.clone(),
             Type::Opt(inner) => {
@@ -1320,6 +1321,7 @@ fn khoa_hop_le_rec(t: &Type, types: &TypeTable, da_tham: &mut Vec<(u8, u32)>) ->
         | Type::Char
         | Type::Unit
         | Type::Error
+        | Type::Unknown
         | Type::Never => true,
         Type::List(e) | Type::Set(e) | Type::Opt(e) => khoa_hop_le_rec(e, types, da_tham),
         Type::Map(k, v) | Type::Result(k, v) => {

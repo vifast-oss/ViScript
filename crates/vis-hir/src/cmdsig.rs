@@ -269,13 +269,13 @@ pub fn hop_nhat_cmd(
     gens: &[String],
     bang: &mut Vec<(String, Type)>,
 ) -> bool {
-    if matches!(that, Type::Error) {
+    if matches!(that, Type::Error | Type::Unknown) {
         return true;
     }
     match mau {
         Type::TypeRef { name, args } if args.is_empty() && gens.iter().any(|g| g == name) => {
             match bang.iter().find(|(n, _)| n == name) {
-                Some((_, da)) => same_cmd(da, that) || matches!(that, Type::Error),
+                Some((_, da)) => same_cmd(da, that) || matches!(that, Type::Error | Type::Unknown),
                 None => {
                     bang.push((name.clone(), that.clone()));
                     true
@@ -309,7 +309,7 @@ pub fn hop_nhat_cmd(
 /// So bằng **cấu trúc** (đã thay hết tham số kiểu), `{error}` nhận mọi kiểu.
 pub fn same_cmd(a: &Type, b: &Type) -> bool {
     match (a, b) {
-        (Type::Error, _) | (_, Type::Error) => true,
+        (Type::Error, _) | (_, Type::Error) | (Type::Unknown, _) | (_, Type::Unknown) => true,
         (Type::Int, Type::Int)
         | (Type::Float, Type::Float)
         | (Type::Str, Type::Str)

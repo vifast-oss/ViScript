@@ -99,7 +99,7 @@ impl<'a> Checker<'a> {
                 }
                 let id = match subj {
                     Type::Record(id) => Some(*id),
-                    Type::Error => None,
+                    Type::Error | Type::Unknown => None,
                     other => {
                         self.diag(
                             MISMATCH,
@@ -143,6 +143,11 @@ impl<'a> Checker<'a> {
                     Type::Error => {
                         for a in args {
                             self.bind_pat_go(a, &Type::Error, trong_cau_truc);
+                        }
+                    }
+                    Type::Unknown => {
+                        for a in args {
+                            self.bind_pat_go(a, &Type::Unknown, trong_cau_truc);
                         }
                     }
                     Type::Enum(id) => {

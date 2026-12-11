@@ -321,7 +321,7 @@ pub(super) fn hop_ve_literal(
     t: &Type,
     what: &str,
 ) {
-    if acc.is_error() {
+    if acc.is_error_or_unknown() {
         *acc = t.clone();
         return;
     }
@@ -340,15 +340,19 @@ pub(super) fn hop_ve_literal(
         return;
     }
     if let Type::Opt(inner) = acc {
-        if inner.is_error() {
+        if inner.is_error_or_unknown() {
             *acc = t.clone();
             return;
         }
     }
     if let Type::Opt(inner) = t {
-        if inner.is_error() {
+        if inner.is_error_or_unknown() {
             return;
         }
+    }
+    if let Some(hop) = hop_nhat_la(acc, t) {
+        *acc = hop;
+        return;
     }
     c.coerce_e(e, t, acc, what);
 }
@@ -686,6 +690,57 @@ impl<'a> super::super::Checker<'a> {
 }
 
 /// **VD-258** — kiểu chung của dãy phần tử `list`/`set` (gọi từ `tyck/expr.rs`).
+/// **ST-515 spike N (S1 §2.7)**: hợp nhất lá `{chua-suy}` với anh-em đã biết;
+/// `{error}` giữ phía acc (E-REP thắng). `None` = khác hình thật (giữ đường diag cũ).
+fn hop_nhat_la(a: &Type, b: &Type) -> Option<Type> {
+    if a == b {
+        return Some(a.clone());
+    }
+    match (a, b) {
+        (Type::Unknown, _) => Some(b.clone()),
+        (_, Type::Unknown) => Some(a.clone()),
+        (Type::Error, _) => Some(a.clone()),
+        (_, Type::Error) => Some(a.clone()),
+        (Type::List(x), Type::List(y)) => Some(Type::List(Box::new(hop_nhat_la(x, y)?))),
+        (Type::Set(x), Type::Set(y)) => Some(Type::Set(Box::new(hop_nhat_la(x, y)?))),
+        (Type::Stream(x), Type::Stream(y)) => Some(Type::Stream(Box::new(hop_nhat_la(x, y)?))),
+        (Type::Opt(x), Type::Opt(y)) => Some(Type::Opt(Box::new(hop_nhat_la(x, y)?))),
+        (Type::Map(x1, x2), Type::Map(y1, y2)) => Some(Type::Map(
+            Box::new(hop_nhat_la(x1, y1)?),
+            Box::new(hop_nhat_la(x2, y2)?),
+        )),
+        (Type::Result(x1, x2), Type::Result(y1, y2)) => Some(Type::Result(
+            Box::new(hop_nhat_la(x1, y1)?),
+            Box::new(hop_nhat_la(x2, y2)?),
+        )),
+        (Type::Fn(p1, r1), Type::Fn(p2, r2)) if p1.len() == p2.len() => {
+            let ps: Vec<Type> = p1
+                .iter()
+                .zip(p2.iter())
+                .map(|(x, y)| hop_nhat_la(x, y))
+                .collect::<Option<Vec<_>>>()?;
+            Some(Type::Fn(
+                ps.into_boxed_slice(),
+                Box::new(hop_nhat_la(r1, r2)?),
+            ))
+        }
+        (Type::TypeRef { name: n1, args: a1 }, Type::TypeRef { name: n2, args: a2 })
+            if n1 == n2 && a1.len() == a2.len() =>
+        {
+            let args: Vec<Type> = a1
+                .iter()
+                .zip(a2.iter())
+                .map(|(x, y)| hop_nhat_la(x, y))
+                .collect::<Option<Vec<_>>>()?;
+            Some(Type::TypeRef {
+                name: n1.clone(),
+                args,
+            })
+        }
+        _ => None,
+    }
+}
+
 pub(super) fn unify_all(
     c: &mut super::super::Checker,
     items: &[vis_hir::hir::HExpr],
@@ -712,13 +767,17 @@ pub(super) fn unify_branch(
     t: &Type,
     span: vis_syntax::Span,
 ) {
-    if matches!(acc, Type::Error) {
+    if matches!(acc, Type::Error | Type::Unknown) {
         *acc = t.clone();
         return;
     }
     // **VD-241 §6/B-A (A0, 2026-11-19)** — `Never` khớp mọi kiểu; một nhánh toàn `return`/di
     // không bao giờ ép bên kia.
-    if matches!(t, Type::Error) || matches!(t, Type::Never) || c.same(acc, t) {
+    if matches!(t, Type::Error)
+        || matches!(t, Type::Unknown)
+        || matches!(t, Type::Never)
+        || c.same(acc, t)
+    {
         return;
     }
     if matches!(acc, Type::Never) {
@@ -729,7 +788,7 @@ pub(super) fn unify_branch(
         if !matches!(acc, Type::Opt(_)) {
             // `None` (`Opt[{error}]`) hoặc nhánh `Some(…)` gặp nhánh thường: kiểu chung là `T?`;
             // runtime nâng nhánh thường (`than::do_if`/`do_match` + `lift_opt`).
-            if inner.is_error() || c.same(acc, inner) {
+            if inner.is_error_or_unknown() || c.same(acc, inner) {
                 *acc = Type::Opt(Box::new(acc.clone()));
                 return;
             }
@@ -739,6 +798,10 @@ pub(super) fn unify_branch(
         if c.same(inner, t) {
             return;
         }
+    }
+    if let Some(hop) = hop_nhat_la(acc, t) {
+        *acc = hop;
+        return;
     }
     let msg = format!("hai nhánh khác kiểu: `{}` và `{}`", c.show(acc), c.show(t));
     c.diag(super::super::MISMATCH, msg, span);

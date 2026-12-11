@@ -5,13 +5,13 @@
 use super::*;
 
 pub(crate) fn la_error(t: &Type) -> bool {
-    matches!(t, Type::Error)
+    matches!(t, Type::Error | Type::Unknown)
 }
 
 /// **VD-264** — số nút `Error` trong một kiểu (mirror codegen `so_loi`).
 pub(crate) fn so_loi(t: &Type) -> usize {
     match t {
-        Type::Error => 1,
+        Type::Error | Type::Unknown => 1,
         Type::Opt(x) | Type::List(x) | Type::Set(x) | Type::Stream(x) => so_loi(x),
         Type::Map(k, v) | Type::Result(k, v) => so_loi(k) + so_loi(v),
         Type::TypeRef { args, .. } => args.iter().map(so_loi).sum(),

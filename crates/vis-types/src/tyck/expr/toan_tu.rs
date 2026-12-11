@@ -47,6 +47,7 @@ impl<'a> Checker<'a> {
                 let inner = match l {
                     Type::Opt(i) => (**i).clone(),
                     Type::Error => return Type::Error,
+                    Type::Unknown => return Type::Unknown,
                     other => {
                         self.diag(
                             MISMATCH,
@@ -76,6 +77,9 @@ impl<'a> Checker<'a> {
                 if is_percent_float(l, r) {
                     return Type::Bool;
                 }
+                if l.is_unknown() || r.is_unknown() {
+                    return Type::Bool;
+                }
                 let (a, b) = num::promote(l, r, l_lit, r_lit);
                 if !self.same(&a, &b) {
                     self.diag(
@@ -92,7 +96,7 @@ impl<'a> Checker<'a> {
             }
             BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
                 // `{error}` lan truyền im lặng (lambda chưa có kiểu tham số ở VS0).
-                if l.is_error() || r.is_error() {
+                if l.is_error_or_unknown() || r.is_error_or_unknown() {
                     return Type::Bool;
                 }
                 // ST-12b (MAJOR #6): `percent` so sánh `float` **theo tỉ lệ** (§3.1/§3.6).
@@ -114,7 +118,8 @@ impl<'a> Checker<'a> {
                 Type::Bool
             }
             BinOp::And | BinOp::Or => {
-                if !matches!(l, Type::Bool | Type::Error) || !matches!(r, Type::Bool | Type::Error)
+                if !matches!(l, Type::Bool | Type::Error | Type::Unknown)
+                    || !matches!(r, Type::Bool | Type::Error | Type::Unknown)
                 {
                     self.diag(
                         MISMATCH,
@@ -146,6 +151,7 @@ impl<'a> Checker<'a> {
                     (**ret).clone()
                 }
                 Type::Error => Type::Error,
+                Type::Unknown => Type::Unknown,
                 other => {
                     self.diag(
                         MISMATCH,
