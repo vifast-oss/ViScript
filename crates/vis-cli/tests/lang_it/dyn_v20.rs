@@ -1127,3 +1127,105 @@ fn main():
     assert_eq!(stdout(&b), "42\n1\n");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// ST-514 flatten #228: `dyn Sub` gọi được method của siêu trait `Base`
+/// (trước đây `VS0412` kể cả đúng kiểu); `dyn Hien: Show` gọi `show()` thừa hưởng.
+#[test]
+fn dyn_sub_goi_method_sieu_trait() {
+    let d = tam("dynsuper");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Base:
+    fn b(self) -> str:
+        "B"
+trait Sub: Base:
+    fn s(self) -> str:
+        "S"
+trait Hien: Show:
+    fn ten(self) -> str
+type Ten:
+    ten: str
+impl Base for Ten:
+    fn b(self) -> str:
+        "B:"+self.ten
+impl Sub for Ten:
+    fn s(self) -> str:
+        "S:"+self.ten
+impl Show for Ten:
+    fn show(self) -> str:
+        "show:"+self.ten
+impl Hien for Ten:
+    fn ten(self) -> str:
+        self.ten
+fn qua_sub(v: dyn Sub) -> str:
+    v.b()
+fn qua_hien(v: dyn Hien) -> str:
+    v.show()
+fn main():
+    let t: Ten = Ten(ten: "An")
+    print(qua_sub(t))
+    print(qua_hien(t))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "B:An\nshow:An\n");
+    assert_eq!(stdout(&b), "B:An\nshow:An\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// ST-514 flatten #228: method thừa hưởng có tham số `float` qua `dyn Sub` —
+/// literal được viết lại thành Float thật ở tầng hạ (reader expect BFS tổ tiên).
+#[test]
+fn dyn_sub_method_thua_huong_float() {
+    let d = tam("dynsubfloat");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+use std.json
+trait Base:
+    fn bf(self, x: float) -> float:
+        x
+trait Sub: Base:
+    fn s(self) -> str:
+        "S"
+type Ten:
+    ten: str
+impl Base for Ten:
+    fn bf(self, x: float) -> float:
+        x
+impl Sub for Ten:
+    fn s(self) -> str:
+        "S"
+fn qua(v: dyn Sub) -> float:
+    v.bf(1)
+fn main():
+    let t: Ten = Ten(ten: "An")
+    print(json.encode(qua(t)))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "Ok(1.0)\n");
+    assert_eq!(stdout(&b), "Ok(1.0)\n");
+    let _ = std::fs::remove_dir_all(&d);
+}

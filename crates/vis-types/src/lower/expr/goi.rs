@@ -587,8 +587,26 @@ impl<'a> Lowerer<'a> {
                         .collect(),
                 );
             }
-            for bang in [&self.traits, &self.traits_ngoai] {
-                if let Some(ts) = bang.iter().find(|t| &t.name == tr) {
+            // Fallback lượt 1b + **ST-514 flatten**: BFS cả tổ tiên (method thừa
+            // hưởng chưa có hàng `trait_methods` lúc hạ thân — flatten ở finish()
+            // chạy sau lượt 2 nên không kịp cho expect ở tầng hạ).
+            {
+                use std::collections::HashSet;
+                let mut hang_doi: Vec<String> = vec![tr.clone()];
+                let mut da_tham: HashSet<String> = HashSet::new();
+                while let Some(co) = hang_doi.first().cloned() {
+                    hang_doi.remove(0);
+                    if !da_tham.insert(co.clone()) {
+                        continue;
+                    }
+                    let ts = self
+                        .traits
+                        .iter()
+                        .chain(self.traits_ngoai.iter())
+                        .find(|t| t.name == co);
+                    let Some(ts) = ts else {
+                        continue;
+                    };
                     if let Some((_, _, _, params, _)) =
                         ts.methods.iter().find(|(mn, _, _, _, _)| mn == name)
                     {
@@ -604,7 +622,11 @@ impl<'a> Lowerer<'a> {
                                 .collect(),
                         );
                     }
-                    break;
+                    for st in &ts.supertraits {
+                        if !da_tham.contains(st) {
+                            hang_doi.push(st.clone());
+                        }
+                    }
                 }
             }
             return None;

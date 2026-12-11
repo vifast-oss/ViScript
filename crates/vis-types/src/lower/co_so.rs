@@ -171,7 +171,9 @@ impl<'a> Lowerer<'a> {
         self.items.append(&mut self.derived);
     }
 
-    pub(crate) fn finish(self) -> HirOutput {
+    pub(crate) fn finish(mut self) -> HirOutput {
+        // **ST-514 flatten #228**: sao hàng tổ tiên vào `trait_methods` trước khi clone.
+        self.flatten_sieu_trait();
         let symbols = self.symbols.clone();
         let types = self.tbl.clone();
         HirOutput {
