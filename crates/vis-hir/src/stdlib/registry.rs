@@ -295,6 +295,7 @@ std_registry! {
     MathFloor => "math.floor": [Ty::Float] -> Ty::Float,
     MathCeil => "math.ceil": [Ty::Float] -> Ty::Float,
     MathRound => "math.round": [Ty::Float] -> Ty::Float,
+    MathSignum => "math.signum": [Ty::Float] -> Ty::Float,
     MathTrunc => "math.trunc": [Ty::Float] -> Ty::Float,
     MathSqrt => "math.sqrt": [Ty::Float] -> Ty::Float,
     MathPow => "math.pow": [Ty::Float, Ty::Float] -> Ty::Float,
@@ -311,6 +312,7 @@ std_registry! {
     MathHypot => "math.hypot": [Ty::Float, Ty::Float] -> Ty::Float,
     MathIsNan => "math.is_nan": [Ty::Float] -> Ty::Bool,
     MathIsInf => "math.is_inf": [Ty::Float] -> Ty::Bool,
+    MathIsFinite => "math.is_finite": [Ty::Float] -> Ty::Bool,
     MathPi => "math.pi": [] -> Ty::Float,
     MathE => "math.e": [] -> Ty::Float,
     // ----- std.base64 (Sóng 117, VD-514) -----
@@ -386,6 +388,7 @@ std_registry! {
     BytesHex => "bytes.hex": [Ty::Bytes] -> Ty::Str,
     BytesList => "bytes.list": [Ty::Bytes] -> Ty::ListInt,
     BytesFromList => "bytes.from_list": [Ty::List(&Ty::Int)] -> Ty::ResultBytesErr,
+    BytesFromHex => "bytes.from_hex": [Ty::Str] -> Ty::ResultBytesErr,
     BytesStartsWith => "bytes.starts_with": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
     BytesEndsWith => "bytes.ends_with": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
     BytesIndexOf => "bytes.index_of": [Ty::Bytes, Ty::Bytes] -> Ty::OptInt,

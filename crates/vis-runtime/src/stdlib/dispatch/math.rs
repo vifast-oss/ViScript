@@ -86,6 +86,22 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         StdId::MathHypot => Ok(Value::Float(f(args, 0).hypot(f(args, 1)))),
         StdId::MathIsNan => Ok(Value::Bool(f(args, 0).is_nan())),
         StdId::MathIsInf => Ok(Value::Bool(f(args, 0).is_infinite())),
+        StdId::MathIsFinite => Ok(Value::Bool(f(args, 0).is_finite())),
+        // **VD-619 (ST-525a)**: `signum` giữ `±0.0` (trả lại chính `x`), khác
+        // `f64::signum` vốn cho `±0.0 ⇒ ±1.0`; NaN ⇒ NaN, ±inf ⇒ ±1.
+        StdId::MathSignum => {
+            let x = f(args, 0);
+            let s = if x == 0.0 {
+                x
+            } else if x.is_nan() {
+                f64::NAN
+            } else if x > 0.0 {
+                1.0
+            } else {
+                -1.0
+            };
+            Ok(Value::Float(s))
+        }
         StdId::MathPi => Ok(Value::Float(std::f64::consts::PI)),
         StdId::MathE => Ok(Value::Float(std::f64::consts::E)),
         _ => unreachable!("dispatch::math::goi chỉ nhận StdId::Math*"),
@@ -154,6 +170,34 @@ mod tests {
         match goi(StdId::MathPi, &[], Span::new(0, 0)).unwrap() {
             Value::Float(v) => assert!((v - std::f64::consts::PI).abs() < 1e-15),
             _ => panic!(),
+        }
+    }
+
+    #[test]
+    fn signum_va_is_finite() {
+        assert_eq!(goi1(StdId::MathSignum, 3.5), 1.0);
+        assert_eq!(goi1(StdId::MathSignum, -3.5), -1.0);
+        assert_eq!(goi1(StdId::MathSignum, f64::INFINITY), 1.0);
+        assert_eq!(goi1(StdId::MathSignum, f64::NEG_INFINITY), -1.0);
+        assert!(goi1(StdId::MathSignum, f64::NAN).is_nan());
+        let duong = goi1(StdId::MathSignum, 0.0);
+        assert_eq!(duong, 0.0);
+        assert!(!duong.is_sign_negative());
+        let am = goi1(StdId::MathSignum, -0.0);
+        assert_eq!(am, 0.0);
+        assert!(am.is_sign_negative(), "signum(-0.0) phải giữ dấu âm");
+        for (x, mong) in [
+            (0.0, true),
+            (-0.0, true),
+            (1.5, true),
+            (f64::NAN, false),
+            (f64::INFINITY, false),
+            (f64::NEG_INFINITY, false),
+        ] {
+            match goi(StdId::MathIsFinite, &[Value::Float(x)], Span::new(0, 0)).unwrap() {
+                Value::Bool(b) => assert_eq!(b, mong, "is_finite({x})"),
+                _ => panic!("phải trả bool"),
+            }
         }
     }
 

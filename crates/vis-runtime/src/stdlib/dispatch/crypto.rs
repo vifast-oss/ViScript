@@ -112,20 +112,27 @@ fn ct_eq_bytes(a: &[u8], b: &[u8]) -> bool {
     diff == 0
 }
 
-fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
+/// **VD-619 (ST-525a)** — parser hex dùng chung cho `crypto.hex_decode` và `bytes.from_hex`.
+/// Lỗi trả `(vị trí byte 0-based, lý do)`; độ dài lẻ báo vị trí cuối chuỗi.
+pub(crate) fn hex_parse(s: &str) -> Result<Vec<u8>, (usize, String)> {
     let bytes = s.as_bytes();
     if !bytes.len().is_multiple_of(2) {
-        return Err("chuỗi hex có độ dài lẻ".to_string());
+        return Err((bytes.len(), "chuỗi hex có độ dài lẻ".to_string()));
     }
     let mut out = Vec::with_capacity(bytes.len() / 2);
     let mut i = 0usize;
     while i < bytes.len() {
-        let hi = hex_val(bytes[i]).ok_or_else(|| "ký tự hex không hợp lệ".to_string())?;
-        let lo = hex_val(bytes[i + 1]).ok_or_else(|| "ký tự hex không hợp lệ".to_string())?;
+        let hi = hex_val(bytes[i]).ok_or_else(|| (i, "ký tự hex không hợp lệ".to_string()))?;
+        let lo =
+            hex_val(bytes[i + 1]).ok_or_else(|| (i + 1, "ký tự hex không hợp lệ".to_string()))?;
         out.push((hi << 4) | lo);
         i += 2;
     }
     Ok(out)
+}
+
+fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
+    hex_parse(s).map_err(|(pos, e)| format!("{e} tại vị trí byte {pos}"))
 }
 
 fn hex_val(b: u8) -> Option<u8> {

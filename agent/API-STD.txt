@@ -20,6 +20,7 @@ base64.encode_str	(str) -> str
 base64.encode_url	(list[int]) -> Result[str, Error]
 bytes.concat	(bytes, bytes) -> bytes
 bytes.ends_with	(bytes, bytes) -> bool
+bytes.from_hex	(str) -> Result[bytes, Error]
 bytes.from_list	(list[int]) -> Result[bytes, Error]
 bytes.from_str	(str) -> bytes
 bytes.hex	(bytes) -> str
@@ -172,6 +173,7 @@ math.floor	(float) -> float
 math.gcd	(int, int) -> int
 math.hypot	(float, float) -> float
 math.is_inf	(float) -> bool
+math.is_finite	(float) -> bool
 math.is_nan	(float) -> bool
 math.is_prime	(int) -> bool
 math.lcm	(int, int) -> int
@@ -183,6 +185,7 @@ math.min	(float, float) -> float
 math.pi	() -> float
 math.pow	(float, float) -> float
 math.round	(float) -> float
+math.signum	(float) -> float
 math.sin	(float) -> float
 math.sqrt	(float) -> float
 math.tan	(float) -> float

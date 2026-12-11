@@ -66,6 +66,20 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::ok(Value::Bytes(out)))
         }
+        // **VD-619 (ST-525a)**: nghịch đảo `bytes.hex`; lỗi nêu vị trí byte 0-based,
+        // dùng chung parser với `crypto.hex_decode` (một nguồn sự thật).
+        StdId::BytesFromHex => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("`{name}`: đối số 1 đã được kiểm là str")
+            };
+            match super::crypto::hex_parse(s) {
+                Ok(bs) => Ok(Value::ok(Value::Bytes(bs))),
+                Err((pos, e)) => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: {e} tại vị trí byte {pos}"),
+                    None,
+                ))),
+            }
+        }
         StdId::BytesConcat => {
             let a = bytes_arg(args, 0, name);
             let b = bytes_arg(args, 1, name);
@@ -192,6 +206,32 @@ mod tests {
             .unwrap(),
             Value::Bytes(vec![1, 2, 3, 4]),
         );
+    }
+
+    #[test]
+    fn from_hex_va_vi_tri_loi() {
+        // `bytes.from_hex` trả Result; so khớp cụ thể qua `eq_value`.
+        bang(
+            goi1(StdId::BytesFromHex, Value::Str("00ffAB".into())),
+            Value::ok(Value::Bytes(vec![0x00, 0xff, 0xab])),
+        );
+        let err = goi1(StdId::BytesFromHex, Value::Str("0g".into()));
+        let Value::Enum(e) = &err else {
+            panic!("phải trả Result: {}", err.show());
+        };
+        assert_eq!(e.variant, "Err");
+        assert!(
+            e.args[0].show().contains("vị trí byte 1"),
+            "{}",
+            e.args[0].show()
+        );
+        // Parser dùng chung: độ dài lẻ, vị trí ký tự lạ, chuỗi rỗng.
+        let parse = super::super::crypto::hex_parse;
+        assert!(parse("0").is_err());
+        assert_eq!(parse("0g").unwrap_err().0, 1);
+        assert_eq!(parse("g0").unwrap_err().0, 0);
+        assert!(parse("").unwrap().is_empty());
+        assert_eq!(parse("00ffAB").unwrap(), vec![0x00, 0xff, 0xab]);
     }
 
     #[test]

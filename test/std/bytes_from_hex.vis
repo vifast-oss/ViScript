@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-525a (VD-619): bytes.from_hex — nghịch đảo bytes.hex; lỗi nêu vị trí byte.
+use std.bytes
+
+fn main():
+    match bytes.from_hex("00ffAB"):
+        Ok(b):
+            print(bytes.hex(b))
+            print(bytes.len(b))
+        Err(e):
+            print(e.show())
+    match bytes.from_hex(""):
+        Ok(b):
+            print(bytes.len(b))
+        Err(e):
+            print(e.show())
+    match bytes.from_hex("0g"):
+        Ok(b):
+            print("bad")
+        Err(e):
+            print(e.message)
+    match bytes.from_hex("abc"):
+        Ok(b):
+            print("bad")
+        Err(e):
+            print(e.message)

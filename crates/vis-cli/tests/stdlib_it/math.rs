@@ -63,6 +63,26 @@ fn main():
 }
 
 #[test]
+fn math_signum_va_is_finite() {
+    ca(
+        r#"use std.math
+fn main():
+    print(math.signum(-3.5) == -1.0)
+    print(math.signum(3.5) == 1.0)
+    print(math.signum(0.0) == 0.0)
+    print(math.signum(-0.0) == 0.0)
+    print(1.0 / math.signum(-0.0) < 0.0)
+    print(math.signum(1.0 / 0.0) == 1.0)
+    print(math.signum(-1.0 / 0.0) == -1.0)
+    print(math.is_finite(1.5))
+    print(math.is_finite(0.0 / 0.0) == false)
+    print(math.is_finite(1.0 / 0.0) == false)
+"#,
+        "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+    );
+}
+
+#[test]
 fn math_goc_va_tran_abs_int() {
     ca(
         r#"use std.math

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! ST-26 — **`std.*` lõi**: 68 ca `test/std/**` qua binary + lỗi module + differential interp ↔ VM.
+//! ST-26 — **`std.*` lõi**: 80 ca `test/std/**` qua binary + lỗi module + differential interp ↔ VM.
 //!
 //! Kỳ vọng `.out` viết **theo thiết kế** (không chép từ hiện thực); `std` phải chạy **cùng** kết quả
 //! trên cả hai đường (VD-55).
@@ -75,7 +75,7 @@ fn std_70_ca_qua_binary() {
     // **SỬA KÈM LÝ DO (ST-518a/VD-611)**: 74 → **76** (+`str_slice.vis`, `list_slice.vis` —
     // `slice` clamp/âm tính từ cuối, scalar Unicode cho `str`).
     // **SỬA KÈM LÝ DO (ST-521c/VD-614)**: 78 → **79** (+`bytes_from_list.vis`).
-    assert_eq!(ds.len(), 79, "phải đủ 79 ca `test/std`");
+    assert_eq!(ds.len(), 80, "phải đủ 80 ca `test/std`");
     let mut sai = Vec::new();
     for p in &ds {
         let k = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);

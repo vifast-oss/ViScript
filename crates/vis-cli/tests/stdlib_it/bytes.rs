@@ -56,6 +56,57 @@ fn main():
 }
 
 #[test]
+fn bytes_from_hex_parity() {
+    let d = super::TamDir::moi("vis-bytes-hex");
+    let p: PathBuf = d.0.join("bytes_hex.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.bytes
+
+fn main():
+    match bytes.from_hex("00ffAB"):
+        Ok(b): print(bytes.hex(b))
+        Err(e): print("bad")
+    match bytes.from_hex(""):
+        Ok(b): print(bytes.len(b))
+        Err(e): print("bad")
+    match bytes.from_hex("0g"):
+        Ok(b): print("bad")
+        Err(e): print(e.message)
+    match bytes.from_hex("abc"):
+        Ok(b): print("bad")
+        Err(e): print(e.message)
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .arg(engine)
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp exit; stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm exit; stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "00ffab\n0\n`bytes.from_hex`: ký tự hex không hợp lệ tại vị trí byte 1\n`bytes.from_hex`: chuỗi hex có độ dài lẻ tại vị trí byte 3\n",
+        "stdout không khớp"
+    );
+}
+
+#[test]
 fn bytes_muoi_ham_parity() {
     let i = chay("--interp");
     let v = chay("--vm");

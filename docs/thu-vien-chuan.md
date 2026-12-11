@@ -5,9 +5,10 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **323 hàm / 26 module** (`API-STD = 323`, sau `ST-521c/VD-614`
-thêm `bytes.from_list`, tiếp nối `regex.escape`/`json.decode_lines` ở `ST-519a` và
-`str.slice`/`list.slice` ở `ST-518a`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
+Mốc hiện tại trên `main`: **326 hàm / 26 module** (`API-STD = 326`, sau `ST-525a/VD-619`
+thêm `math.signum`/`math.is_finite`/`bytes.from_hex`, tiếp nối `bytes.from_list` ở
+`ST-521c/VD-614`, `regex.escape`/`json.decode_lines` ở `ST-519a` và `str.slice`/`list.slice`
+ở `ST-518a`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
 có test trong `test/std`/`test/conformance` và case smoke ở `test/vi-du-smoke.sh`.
 
 ## 1. Dùng thư viện trong 30 giây
@@ -84,8 +85,8 @@ fn main():
 | `std.time` | Thời gian UTC | `now_ms`, `from_utc`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms` |
 | `std.url` | URL/query | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_all`, `split`, `captures`, `captures_all`, `escape` |
-| `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `pi`, `e` |
-| `std.bytes` | Byte thô | `from_str`, `from_list`, `to_str`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
+| `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
+| `std.bytes` | Byte thô | `from_str`, `from_list`, `from_hex`, `to_str`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
 | `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
 | `std.base64` | Base64 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |
 | `std.env` | Môi trường | `get`, `get_or`, `require`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
@@ -266,12 +267,14 @@ Mẫu: [`../vi-du/url-truy-van.vis`](../vi-du/url-truy-van.vis),
 
 `bytes` là kiểu riêng, không phải `list[int]`; `bytes.to_str` giải mã UTF-8 **nghiêm
 ngặt** (lỗi ⇒ `Err`). `crypto.hex_encode` nhận `list[int]` byte; `bytes.hex` trả chuỗi
-hex của `bytes`.
+hex của `bytes`, còn `bytes.from_hex` là nghịch đảo (nhận hoa/thường, lỗi nêu vị trí byte).
+`math.signum` giữ `±0.0` (khác `f64::signum`); `math.is_finite` bù `is_inf`/`is_nan`.
 
 ```python
 use std.base64
 use std.bytes
 use std.crypto
+use std.math
 
 fn main():
     let b = bytes.from_str("ViScript ✓")
@@ -284,6 +287,13 @@ fn main():
             print(bytes.to_str(bs))
         Err(e):
             print(e.show())
+    match bytes.from_hex("00ffAB"):
+        Ok(bs):
+            print(bytes.hex(bs))
+        Err(e):
+            print(e.show())
+    print(math.signum(-0.0) == 0.0)
+    print(math.is_finite(1.0))
 ```
 
 Mẫu: [`../vi-du/bytes-bam.vis`](../vi-du/bytes-bam.vis).
