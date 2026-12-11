@@ -11,7 +11,8 @@
 
 ## 1. Tóm tắt
 
-- **Đợt 2 khởi động theo quyết định Agent 0: kiến trúc kiểu — chỉ recon + VD thiết kế, không sửa code trong đợt này** (bảy câu hỏi recon ở mục 6). Trên cây chốt `42791b8b`, `gate --fast` PASS ở `ps`+`psvn`, `vis-diff` 100000 tại `42791b8b` `lech=0` (seed `3523158054`, 68,6s).
+- **Quy mô hai đợt**: ST-514a–n tính từ mốc hợp nhất ST-513 `c7061936..42791b8b` là
+  **30 commit / 99 tệp / +3721/−193**; dải đo gộp `5343e9c2..42791b8b` phủ ST-513b–i + ST-514a–n là
   **42 commit / 129 tệp / +5870/−319** (ST-513b–i riêng: 56 tệp +2197/−177; ST-513a `5f3c87e8`
   riêng: 21 tệp +231/−38, đứng trước mốc `5343e9c2` nên không nằm trong dải gộp).
 - **ST-513a–i (dynlit→B′/Show, VD-598)**: record literal có annot kiểu tên ép `dyn` không còn trap
@@ -193,7 +194,7 @@ Fleet đo và đối chiếu độc lập: thống kê từng lát ST-514a–m b
 
 - **Tiền-hợp-nhất bắt F1/F2 → vá l**: F1 cổng #223 bắn oan ca hợp lệ khi `Ok`/`Err`/`Some`/`None` nằm trong container ở nhánh if/match; F2 `VS0302` nhân đôi ở ca xuyên module điểm B. Cả hai vá ở lát l.
 - **Lát m vá gốc** theo rà soát đa góc: thay-phantom đệ quy theo đích thay cho cơ chế `moi_ctor` cũ.
-### Kiểm chứng — chuỗi đỏ→xanh lát ST-514n (`42791b8b`) trên máy `ps`
+- **Chuỗi đỏ→xanh của lát n** (`42791b8b`, trên máy `ps`): bốn bước lifetime → R1 → `diag_cmp` opt-list → `lat255` thuộc **nền lát m** (`9d5a5406`), không gộp vào n; chuỗi thật của n tách riêng như bảng dưới.
 - **Săn phá trên m bắt F-1/F-2/F-3 → vá n**: F-1 hoà-hợp `Var` mù cả hai ô `Result` (lọt qua mọi vị trí container/record/return/đối số); F-2 trường `With` chứa lời gọi chưa-suy lọt qua `record_co_error_long`; F-3 `await` lời-gọi async hợp lệ trong bản ghi bị chối oan. Ba họ vá ở lát n và khoá bằng test var-bẩn/chuỗi-`With`/`await`-lồng trong `dyn_ret_bprime.rs`.
 
 ### Kiểm chứng — chuỗi đỏ→xanh lát ST-514n (`42791b8b`) trên máy `ps`

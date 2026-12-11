@@ -31,14 +31,14 @@
 | **`main`** | `04a18e24` (tip sau hợp nhất + docs Đợt 1/R131; trước commit D3 — đầu nhánh trước docs = `42791b8b`; nhánh `plan/st514-dyn-trait-dispatch` đã xoá) | **ỔN ĐỊNH** | ST-514 ghép `--ff-only` từ `plan/st514-dyn-trait-dispatch` @ `42791b8b` (15 lát `ST-514a..o` + 18 `[ST-00]` = 33 commit trên nền `c7061936` tới tip `04a18e24`, gồm `[ST-514o]` + `[ST-00]` D1 `9069de3a` + D2 `04a18e24`), `VD-599` đóng sóng + đảo Q2, `VD-600` Q-F/Q-A/Q-E. `988` QUEUE, SO-NO `243 = 17/221/0/4/1`. Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11); **tag/release PAUSED theo `VD-600`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
-| **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
+| **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1343 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 318`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 17/221/0/4/1 = 243`.
 - **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..600`) · [`reports/R130-viscript.md`](reports/R130-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..600`) · [`reports/R131-viscript.md`](reports/R131-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---|---|
@@ -51,7 +51,7 @@
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
-- **Bất biến phát hành**: KHÔNG rewrite/xoá tag/Release `v0.1.0`/`v0.1.1`/`v0.2.0`; Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11); **tag/release PAUSED theo `VD-600` — không tag mới đợt này**; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
+- **Bất biến phát hành**: KHÔNG rewrite/xoá tag/Release `v0.1.0`/`v0.1.1`/`v0.2.0`; Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11); **tag/release PAUSED theo `VD-600` — không tag mới đợt này**; journal ST-309 giữ trên `main`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, tệp `src/` ≤ 1.500 dòng (R1 cứng), `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): từ `VD-600` fleet **chỉ** model `opencode-go/*` — blueprint `opencode-go/muse-ember-1.1-free#max` (thay Beam Contributor cũ), đối chiếu `opencode-go/iceman-contributor-free`, kiểm chứng ba `opencode-go/subq-savant-1.4-free#max`; chỉ đọc; phiên chính implement/merge. **Luật cặp đôi (chủ dự án 2026-12-10)**: mỗi việc giao model khác Muse Ember 1.1 phải có thêm một subagent Muse Ember 1.1 làm y hệt để đối chiếu.
 - **Cao điểm 08:00–11:00 ICT (đã xong)**: 5×`vis-diff` 100k `EXIT=0`, WASI `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0`, fuzz mutate 120m `EXIT=0` — 39.137.052 ca, vi phạm 0; log + `sha256` (`19b458e0…`) tại `/home/ps/vislogs/highpeak-20261210/`.
