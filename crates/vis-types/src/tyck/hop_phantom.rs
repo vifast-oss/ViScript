@@ -185,8 +185,16 @@ impl<'a> Checker<'a> {
                 self.types.field(fid, name).map(|f| f.ty.clone()),
                 self.types.field(tid, name).map(|f| f.ty.clone()),
             ) {
-                (Some(f), Some(t)) if matches!(fe, HExpr::Record { .. } | HExpr::With { .. }) => {
-                    // Literal bản ghi/`with` lồng: đệ quy phantom vào trong (ST-514n):
+                (Some(f), Some(t))
+                    if matches!(fe, HExpr::Record { .. } | HExpr::With { .. })
+                        || matches!(fe, HExpr::List { items, .. } if !items.is_empty())
+                        || matches!(fe, HExpr::Set { items, .. } if !items.is_empty())
+                        || matches!(fe, HExpr::Map { entries, .. } if !entries.is_empty())
+                        || matches!(fe, HExpr::Tuple { .. }) =>
+                {
+                    // Literal cấu trúc lồng (record/`with`/container): đệ quy phantom
+                    // vào trong (ST-514n + ST-515 #243 — container rỗng rơi nhánh
+                    // chung để giữ cứu hộ container rỗng cạnh anh-em sạch):
                     // kiểu nút của cả literal bị lower chốt {error} ở trường trong
                     // (await) hoặc sạch theo base (`with`) đều che trường con.
                     self.chua_error_bat_ky(&self.bo_phantom_kieu(fe, &f, &t))

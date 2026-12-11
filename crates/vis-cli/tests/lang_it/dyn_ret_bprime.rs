@@ -554,14 +554,15 @@ fn main():
     );
 }
 
-/// **Khoá hiện trạng (#243, Đợt 2 — luật dừng ST-514)**: `await` lồng
-/// `list` → bản ghi (`Outer{xs: [{v: await tao()}]}`) bị chối oan `VS0412`
-/// exit 2, trong khi `await` lồng bản ghi → bản ghi và `Err` không-`await`
-/// cùng hình dạng đều qua. Nợ #243 gắn Đợt 2 — khi vá xong phải lật test này
-/// (ca chối-oan thành kỳ vọng chạy đúng).
+/// **ST-515a đóng #243**: `await` lồng qua container trong bản ghi ngoài
+/// (`Outer{xs: [{v: await tao()}]}`) chạy đúng — gốc hai lớp: lower học
+/// `static_ty`/`type_of` cho `Await` nên bản ghi trong giữ tên `Inner`, và
+/// `record_co_error_long` đệ quy phantom vào literal container (guard rỗng
+/// giữ cứu hộ rỗng). Hệ quả phụ: phần tử bẩn thật trong container tại
+/// trường bản ghi (`R{xs: [h("s")]}`) bị chối như đường let trực tiếp.
 #[test]
-fn ret_await_long_243_hientrang() {
-    chay_hai_loi(
+fn ret_await_long_243() {
+    chay_hai_ok(
         "awaitlong243",
         r#"
 type Inner:
@@ -572,6 +573,65 @@ async fn tao() -> Result[int, str]:
     Err("e")
 fn main():
     let o: Outer = {xs: [{v: await tao()}]}
+    print(o)
+"#,
+        "Outer(xs: [Inner(v: Err(e))])\n",
+    );
+    chay_hai_ok(
+        "awaitmap243",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    m: map[str, Inner]
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let o: Outer = {m: {"k": {v: await tao()}}}
+    print(o)
+"#,
+        "Outer(m: {\"k\": Inner(v: Err(e))})\n",
+    );
+    chay_hai_ok(
+        "awaitsib243",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]
+    inner: Inner
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let o: Outer = {xs: [], inner: {v: await tao()}}
+    print(o)
+"#,
+        "Outer(xs: [], inner: Inner(v: Err(e)))\n",
+    );
+    chay_hai_loi(
+        "awaitdirty243",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let h = fn(x): Ok(x)
+    let o: Outer = {xs: [{v: await tao()}, {v: h("s")}]}
+    print(o)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "leafh243",
+        r#"
+type R:
+    xs: list[Result[int, str]]
+fn main():
+    let h = fn(x): Ok(x)
+    let o: R = {xs: [h("s")]}
     print(o)
 "#,
         "VS0412",

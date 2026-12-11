@@ -28,6 +28,7 @@ impl<'a> Lowerer<'a> {
                     .into_boxed_slice(),
                 Box::new(ret.clone()),
             ),
+            HExpr::Await { .. } => self.static_ty(e).unwrap_or(Type::Error),
             _ => Type::Error,
         }
     }

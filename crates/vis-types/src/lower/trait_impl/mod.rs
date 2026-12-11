@@ -143,6 +143,16 @@ impl<'a> Lowerer<'a> {
                 }
                 _ => None,
             },
+            // **ST-515 (#243)**: `await` lồng trong bản ghi phải giữ tên kiểu
+            // trả của lời gọi async (quy ước như `kieu_nut` phía tyck: `Task[T]`
+            // bóc một lớp, còn lại mang thẳng kiểu trả) — thiếu nhánh này trường
+            // bản ghi rớt tên thành ẩn danh `{error}`.
+            HExpr::Await { expr, .. } => match self.static_ty(expr)? {
+                Type::TypeRef { name, args } if name == "Task" && args.len() == 1 => {
+                    Some(args[0].clone())
+                }
+                t => Some(t),
+            },
             HExpr::Lit { ty, .. }
             | HExpr::Record { ty, .. }
             | HExpr::EnumLit { ty, .. }
