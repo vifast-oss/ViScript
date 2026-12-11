@@ -1422,3 +1422,49 @@ fn main():
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-516 (#238)**: upcast `dyn Sub → dyn Base` trong container (map/list)
+/// và qua lớp nâng `Opt` đều chạy đúng cả hai engine (predicate thuần
+/// `dyn_upcast_ok` chỉ nới lá dyn→dyn).
+#[test]
+fn dyn_upcast_container_238() {
+    let d = tam("dynupcastcont");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Base:
+    fn b(self) -> int
+trait Sub: Base:
+    fn s(self) -> int
+type N:
+    v: int
+impl Base for N:
+    fn b(self) -> int:
+        self.v
+impl Sub for N:
+    fn s(self) -> int:
+        self.v * 2
+fn main():
+    let n: dyn Sub = N(v: 5)
+    let m: map[str, dyn Base] = {"a": n}
+    print(m["a"].b())
+    let xs: list[dyn Base] = [n]
+    print(xs[0].b())
+    let o: dyn Base? = n
+    print(o)
+"#,
+    )
+    .unwrap();
+    for vm in [false, true] {
+        let args: &[&str] = if vm {
+            &["run", "--vm", "main.vis"]
+        } else {
+            &["run", "main.vis"]
+        };
+        let o = chay(args, &d);
+        assert!(o.status.success(), "vm={vm}: {}", stderr(&o));
+        assert_eq!(stdout(&o), "5\n5\nSome(N(v: 5))\n", "vm={vm}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

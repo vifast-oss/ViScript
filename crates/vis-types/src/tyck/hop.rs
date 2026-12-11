@@ -326,6 +326,31 @@ impl<'a> Checker<'a> {
         self.co_impl_trait(from, tr)
     }
 
+    /// **ST-516 (#238)**: chiều `dyn → dyn` tổ tiên đệ quy qua container —
+    /// chỉ nới lá `dyn` theo chiều tổ tiên (`thoa_dyn_trait`), mọi lá khác
+    /// giữ `same` như cũ (kể cả concrete→`dyn` trong map/Opt vốn vẫn bị
+    /// chối — ngoài chữ #238). Hàm thuần (không phát chẩn đoán) để
+    /// `coerce` chỉ phát đúng một `VS0412` ở tầng ngoài khi không khớp.
+    fn dyn_upcast_ok(&self, from: &Type, to: &Type) -> bool {
+        match (from, to) {
+            (Type::DynTrait(_), Type::DynTrait(tr)) => self.thoa_dyn_trait(from, tr),
+            (Type::Opt(a), Type::Opt(b)) => self.dyn_upcast_ok(a, b),
+            // Nâng một lớp chỉ cho lá `dyn` (vd `dyn Sub → dyn Base?`) — nguồn
+            // thường vào `T??` vẫn bị chối như cũ (`long-reject-d`, VD-241).
+            (Type::DynTrait(_), Type::Opt(b)) => self.dyn_upcast_ok(from, b),
+            (Type::List(a), Type::List(b)) => self.dyn_upcast_ok(a, b),
+            (Type::Set(a), Type::Set(b)) => self.dyn_upcast_ok(a, b),
+            (Type::Stream(a), Type::Stream(b)) => self.dyn_upcast_ok(a, b),
+            (Type::Map(k1, v1), Type::Map(k2, v2)) => {
+                self.dyn_upcast_ok(k1, k2) && self.dyn_upcast_ok(v1, v2)
+            }
+            (Type::Result(a1, b1), Type::Result(a2, b2)) => {
+                self.dyn_upcast_ok(a1, a2) && self.dyn_upcast_ok(b1, b2)
+            }
+            _ => self.same(from, to),
+        }
+    }
+
     /// **ST-514 #223**: `{error}` ở BẤT KỲ độ sâu nào (kể cả trần).
     /// **ST-514m**: đệ quy cả vào trường bản ghi/biến thể (trước đây mù với
     /// `Record(id)` — điểm mù ca C6); tự-tham-chiếu dừng bằng `seen`.
@@ -494,6 +519,11 @@ impl<'a> Checker<'a> {
             to_peel = inner;
         }
         if to_layers >= 1 && from_layers == to_layers - 1 && self.same(from_peel, to_peel) {
+            return true;
+        }
+        // ST-516 (#238): container lồng chỉ khác nhau ở lá dyn theo chiều
+        // tổ tiên (map/Opt/Result/list lồng) — `same` giữ nguyên ở trên.
+        if self.dyn_upcast_ok(from, to) {
             return true;
         }
         // ST-12b (BLOCKER #2): **không** nâng `int → float` đại trà — chỉ literal số nguyên
