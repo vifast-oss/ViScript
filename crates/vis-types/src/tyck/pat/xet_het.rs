@@ -13,7 +13,13 @@ use crate::tyck::{Checker, NON_EXHAUSTIVE};
 
 impl<'a> Checker<'a> {
     /// `match` phải **xét hết** — `guard` không tính (thiết kế §4.3).
-    pub(crate) fn xet_het(&mut self, subj: &Type, arms: &[HArm], span: Span) {
+    pub(crate) fn xet_het(
+        &mut self,
+        subj: &Type,
+        subj_expr: Option<&vis_hir::hir::HExpr>,
+        arms: &[HArm],
+        span: Span,
+    ) {
         if arms.is_empty() {
             self.diag(NON_EXHAUSTIVE, "`match` không có nhánh nào", span);
             return;
@@ -28,7 +34,33 @@ impl<'a> Checker<'a> {
             return;
         }
         match subj {
-            Type::Error => {}
+            // **ST-514 #222 (VD-597 Q6, phương án B)**: subject chưa xác định được
+            // kiểu (`{error}` — tham số generic bị xoá, lambda chưa chú thích) chỉ an
+            // toàn khi có nhánh bắt-tất-cả (đã qua ở đầu hàm); thiếu thì lỗi tĩnh
+            // `VS0402` có gợi ý đường thoát, thay vì xanh oan rồi trap lúc chạy.
+            Type::Error => {
+                // **ST-514 #222 ngoại lệ self (VD-262)**: `self` trong thân impl mang
+                // kiểu `{error}` ở tyck; match trên gốc `self` giữ đường cũ (runtime
+                // vẫn trap lớn tiếng nếu thiếu nhánh) thay vì chặn oan toàn bộ mẫu
+                // impl-enum match-self đang chạy đúng.
+                let goc_self = subj_expr.is_some_and(|e| {
+                    fn goc(e: &vis_hir::hir::HExpr) -> bool {
+                        match e {
+                            vis_hir::hir::HExpr::Var { name, .. } => name == "self",
+                            vis_hir::hir::HExpr::Field { base, .. } => goc(base),
+                            _ => false,
+                        }
+                    }
+                    goc(e)
+                });
+                if !goc_self {
+                    self.diag(
+                    NON_EXHAUSTIVE,
+                    "`match` trên kiểu chưa xác định (`{error}`) bắt buộc có nhánh `_`/tên trần không guard — thêm nhánh `_` hoặc chú thích kiểu của biểu thức bị thử",
+                    span,
+                    );
+                }
+            }
             Type::Enum(id) => {
                 let Some(def) = self.types.enum_def(*id) else {
                     return;

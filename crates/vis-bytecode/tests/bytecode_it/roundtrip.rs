@@ -147,7 +147,9 @@ fn roundtrip_tren_toan_bo_323_ca() {
     // **SỬA KÈM LÝ DO (VD-241 pre-merge, 2026-11-19)**: 514 → **525** (+11 ca `sqlite/`; 8 `.err` → `.out`).
     // **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: +1 ca hợp lệ `field-optional-dung`;
     // hai ca cũ thành `.err` ⇒ **526** (**476** `.vis` + 50 `.vish`).
-    assert_eq!(tat_ca.len(), 526, "phải đủ 526 ca (476 .vis + 50 .vish)");
+    // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +6 ca `match` trên subject `{error}` (5 `generic/` +
+    // 1 `loi/`; 3 `.err` `VS0402` + 3 `.out`) ⇒ **532** (**482** `.vis` + 50 `.vish`, **93** `.err`).
+    assert_eq!(tat_ca.len(), 532, "phải đủ 532 ca (482 .vis + 50 .vish)");
     // Ca **cố ý lỗi tĩnh** (có `.err`) không sinh mã — `sem.rs` kiểm chúng bằng chẩn đoán.
     let so_loi = so_ca_loi(&tat_ca);
     let ds: Vec<PathBuf> = tat_ca
@@ -155,7 +157,7 @@ fn roundtrip_tren_toan_bo_323_ca() {
         .filter(|p| !p.with_extension("err").exists())
         .cloned()
         .collect();
-    assert_eq!(ds.len() + so_loi, 526);
+    assert_eq!(ds.len() + so_loi, 532);
     let mut loi = Vec::new();
     let mut tong_lenh = 0usize;
     for p in &ds {

@@ -65,15 +65,20 @@ use std::process::Command;
 // **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: `ban-ghi/field-optional` + `optional/hoi-cham-co`
 //   thành lỗi tĩnh `VS0412`, thêm ca hợp lệ `ban-ghi/field-optional-dung` ⇒
 //   **436 xanh / 57 lỗi biên dịch / 33 lỗi lúc chạy**. Tổng 526.
+// **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +6 ca `match` trên subject `{error}` — 3 `.err` `VS0402`
+// (`generic/match-error-thieu`, `generic/match-error-guard`, `loi/match-lambda-error`; lỗi **biên dịch**)
+// + 3 `.out` xanh (`generic/match-error-catchall`, `generic/match-error-bind`,
+// `generic/match-opt-error-du`) ⇒ **439 xanh / 60 lỗi biên dịch / 33 lỗi lúc chạy**. Tổng 532 (core 494:
+// **401 xanh / 60 lỗi biên dịch / 33 lỗi lúc chạy**).
 #[cfg(feature = "sqlite")]
-const TONG: usize = 526;
+const TONG: usize = 532;
 #[cfg(feature = "sqlite")]
-const XANH: usize = 436;
+const XANH: usize = 439;
 #[cfg(not(feature = "sqlite"))]
-const TONG: usize = 488;
+const TONG: usize = 494;
 #[cfg(not(feature = "sqlite"))]
-const XANH: usize = 398;
-const LOI_BIEN_DICH: usize = 57;
+const XANH: usize = 401;
+const LOI_BIEN_DICH: usize = 60;
 const LOI_LUC_CHAY: usize = 33;
 
 /// **VD-258** — nhóm `sqlite/` chỉ có nghĩa khi feature `sqlite` bật; cấu hình core bỏ qua.

@@ -310,7 +310,9 @@ fn moi_ca_loi_bien_dich_khong_panic_va_bi_tu_choi() {
     //   `VS0501` sang lỗi tĩnh `VS0301` ⇒ **55**.
     // **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: +2 ca — `ban-ghi/field-optional` +
     //   `optional/hoi-cham-co` (trường `B` nhận `B?` qua literal) thành lỗi tĩnh `VS0412` ⇒ **57**.
-    assert_eq!(ds.len(), 57, "phải đúng 57 ca lỗi biên dịch");
+    // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +3 ca — `generic/match-error-thieu` +
+    // `generic/match-error-guard` + `loi/match-lambda-error` (`VS0402` trên subject `{error}`) ⇒ **60**.
+    assert_eq!(ds.len(), 60, "phải đúng 60 ca lỗi biên dịch");
     for (src, ma) in ds {
         let (hir, syms, text, chan_doan) = phan_tich(&src);
         let kq = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

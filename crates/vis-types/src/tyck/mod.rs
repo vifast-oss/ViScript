@@ -893,7 +893,7 @@ impl<'a> Checker<'a> {
                         Some(a) => self.unify_branch(a, &t, arm.span),
                     }
                 }
-                self.xet_het(&subj, arms, *span);
+                self.xet_het(&subj, Some(subject), arms, *span);
                 // VD-47: `match` ở vị trí câu lệnh vẫn cho giá trị (hợp nhất các arm).
                 acc.unwrap_or(Type::Unit)
             }

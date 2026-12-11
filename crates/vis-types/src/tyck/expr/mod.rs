@@ -302,7 +302,7 @@ impl<'a> Checker<'a> {
                         Some(a) => self.unify_branch(a, &t, arm.span),
                     }
                 }
-                self.xet_het(&subj, arms, *span);
+                self.xet_het(&subj, Some(subject.as_ref()), arms, *span);
                 acc.unwrap_or(Type::Unit)
             }
             HExpr::Lambda {

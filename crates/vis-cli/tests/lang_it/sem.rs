@@ -129,14 +129,14 @@ fn steps_cua(stderr: &str) -> usize {
     0
 }
 
-/// Tổng ca/nhóm theo cấu hình feature. Mặc định (`sqlite`) giữ nguyên 526/23; core bỏ nhóm
-/// `sqlite/` (38 ca) ⇒ 488/22. Không nới bất kỳ nhóm nào khác.
+/// Tổng ca/nhóm theo cấu hình feature. Mặc định (`sqlite`) giữ nguyên 532/23; core bỏ nhóm
+/// `sqlite/` (38 ca) ⇒ 494/22. Không nới bất kỳ nhóm nào khác.
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 526;
+const SO_CA: usize = 532;
 #[cfg(feature = "sqlite")]
 const SO_NHOM: usize = 23;
 #[cfg(not(feature = "sqlite"))]
-const SO_CA: usize = 488;
+const SO_CA: usize = 494;
 #[cfg(not(feature = "sqlite"))]
 const SO_NHOM: usize = 22;
 
@@ -234,6 +234,11 @@ fn sem_323_ca_qua_binary() {
         // **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: +1 ca hợp lệ `ban-ghi/field-optional-dung`;
         //   `ban-ghi/field-optional` + `optional/hoi-cham-co` đổi `.out`→`.err` (VS0412) ⇒
         //   **526 ca / 23 nhóm** (**476 `.vis`** + 50 `.vish`, **90 `.err`**).
+        // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +6 ca `match` trên subject `{error}` — thêm
+        // `generic/match-error-thieu` + `generic/match-error-guard` + `loi/match-lambda-error`
+        // (`.err` `VS0402`) và `generic/match-error-catchall` + `generic/match-error-bind` +
+        // `generic/match-opt-error-du` (`.out` xanh) ⇒ **532 ca / 23 nhóm** (**482 `.vis`** + 50 `.vish`,
+        // **93 `.err`**); core **494 ca / 22 nhóm**. `generic/` 20→25, `loi/` 24→25 (không nhóm mới).
         SO_CA,
         "phải đúng {SO_CA} ca, thật {} — nhóm: {theo_nhom:?}",
         ds.len()

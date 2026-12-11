@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+fn chon[T](x: T):
+    match x:
+        true: print("dung")
+        _ if false: print("khong bao gio")
+
+chon(false)

@@ -169,7 +169,9 @@ fn than_chay() {
     //   `Result.Err`) ⇒ **525 ca** (**475** `.vis` + 50 `.vish`, **88 `.err`**); sqlite/ bỏ qua (38).
     // **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: +1 ca hợp lệ `field-optional-dung`; hai ca
     // `field-optional`/`hoi-cham-co` thành lỗi biên dịch ⇒ **526 ca** (**476** `.vis` + 50 `.vish`, **90 `.err`**).
-    assert_eq!(tat_ca.len(), 526, "phải đủ 526 ca");
+    // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +6 ca `match` trên subject `{error}` ⇒ **532 ca**
+    // (**482** `.vis` + 50 `.vish`, **93** `.err`); sqlite/ bỏ qua vẫn 38.
+    assert_eq!(tat_ca.len(), 532, "phải đủ 532 ca");
     let mut khop = 0;
     let mut lech: Vec<String> = Vec::new();
     let mut bien_dich = 0;
@@ -261,8 +263,8 @@ fn than_chay() {
     );
     assert_eq!(
         khop + so_biet + bien_dich + bo_qua_sqlite,
-        526,
-        "526 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
+        532,
+        "532 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
     );
     // **SỬA KÈM LÝ DO (ST-72)**: +3 ca cap xanh, +3 ca cap lỗi biên dịch ⇒ (395,46) → (398,49).
     // **SỬA KÈM LÝ DO (R19b, VD-178)**: +`loi/doi-dau-tran` (VS0507, lỗi lúc chạy) ⇒ 465 ca.
@@ -280,10 +282,13 @@ fn than_chay() {
     // **(432, 55) = 487**; tổng số ca không đổi.
     // **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: `field-optional` + `hoi-cham-co` chuyển từ
     // chạy được sang lỗi tĩnh `VS0412`, thêm ca hợp lệ `field-optional-dung` ⇒ **(431, 57) = 488**.
+    // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +3 ca `.out` xanh chạy được (`match-error-catchall`,
+    // `match-error-bind`, `match-opt-error-du`) + 3 ca `.err` `VS0402` (`match-error-thieu`,
+    // `match-error-guard`, `match-lambda-error`) ⇒ **(434, 60) = 494** (core; + sqlite bỏ qua 38 = 532).
     assert_eq!(
         (khop, bien_dich),
-        (431, 57),
-        "431 ca chạy được khớp + 57 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
+        (434, 60),
+        "434 ca chạy được khớp + 60 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
     );
 }
 
@@ -351,7 +356,8 @@ fn hai_duong_cung_so_chan_doan() {
             // **VD-241 Gate 1 (2026-11-19)**: sqlite/ **bỏ qua** (27 ca cần host) ⇒ vẫn **434**.
             // **VD-260**: hai ca tên chưa khai chuyển sang lỗi tĩnh ⇒ **432**.
             // **dynlit VD-241**: hai ca VD-241 thành lỗi tĩnh, thêm một ca hợp lệ ⇒ **431**.
-            assert_eq!(so_ca, 431, "phải so đủ 431 ca chạy được");
+            // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +3 ca `.out` xanh chạy được ⇒ **434**.
+            assert_eq!(so_ca, 434, "phải so đủ 434 ca chạy được");
             // **SỬA KÈM LÝ DO (ST-60)**: 32 → **34** (+2 ca `VS0506` lúc chạy).
             // **SỬA KÈM LÝ DO (ST-61)**: 34 → **38** (+4 ca kênh: 3 `VS0505` + 1 `VS0504`).
             // **SỬA KÈM LÝ DO (R19b, VD-178)**: **38 → 39** (+`loi/doi-dau-tran` VS0507).
