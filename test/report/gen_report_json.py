@@ -595,6 +595,48 @@ ROUNDS[138] = {
     "license": "# R138 — ViScript, vòng 138 (ST-523 list.to_set + set.symmetric_diff/is_subset/is_superset) — sinh bởi gen_report_json.py\n",
 }
 
+
+# **R139**: Sóng ST-524 vá #239/#240 literal int cho float/float?.
+ROUNDS[139] = {
+    "head": "09d84f781c0c7e0da08e9223600f32ec0cfa953e",
+    "build_id": "R139-viscript-2026-12-12",
+    "commits": {
+        "ST-524a": ["09d84f78"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-524a": "DONE 09d84f78: #239/#240 — literal int âm vào float, literal int vào float? (một lớp Opt); tyck is_int_lit + coerce Opt(Float); lowering phát Float thật, auto-lift Some; lật test plain-opt, thêm ca chối biến int/int?/float??",
+    },
+    "blocked_q": {},
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại 09d84f78; psvn hoãn theo VD-618 (chỉ chạy ở Pha Phát hành).",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 (seed 3523158054, 67,9 s) sau ST-524a; không đổi VBC1/Value/ABI.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 577,
+        "note": "lang_it 609 (thêm intfloat_neg_literal, lật plain-opt + ca chối); SO-NO 250 = 9 mở / 236 đóng; smoke 126/126.",
+    },
+    "perf": {
+        "baseline": "Không đổi engine/VM; chỉ tyck/lowering.",
+        "host": "ps (Linux x86_64) + psvn (Windows x86_64)",
+        "linux_gate": "PASS: gate --fast; vis-diff 100k lech=0; lang_it 609; smoke 126/126.",
+        "windows_gate": "—: psvn hoãn theo VD-618 (không sửa mã đặc thù Windows).",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "0 đổi VBC1/Value/ABI/API; #239/#240 đóng; json.encode xác nhận -1.0/1.0 (không Int trá hình).",
+    },
+    "license": "# R139 — ViScript, vòng 139 (ST-524 vá #239/#240 literal int cho float/float?) — sinh bởi gen_report_json.py\n",
+}
+
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()

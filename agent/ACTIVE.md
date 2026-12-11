@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-616` · **ST-523 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 323/26 module · `1045` QUEUE (cuối `ST-523b` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-617` · **ST-524 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 323/26 module · `1048` QUEUE (cuối `ST-524b` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,17 +28,17 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | `bf9cf7ea` (tip R138; sóng ST-523 mở ở `6ec356da`) | **ỔN ĐỊNH** | ST-523 đóng: `list.to_set` + `set.symmetric_diff/is_subset/is_superset` (METHODS 57, sổ tay 58; API-STD giữ 323). `1045` QUEUE, SO-NO `250 = 11/234/0/4/1`. Release `v0.4.0` Latest trên GitHub; **tag/release PAUSED theo `VD-616`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | `09d84f78` (tip R139; sóng ST-524 mở ở `a10cd9e7`) | **ỔN ĐỊNH** | ST-524 đóng #239/#240: literal `int` âm vào `float`, `int` vào `float?` (một lớp Opt), hạ `Float` thật. `1048` QUEUE, SO-NO `250 = 9/236/0/4/1`. Release `v0.4.0` Latest trên GitHub; **tag/release PAUSED theo `VD-617`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1465 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 323`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 11/234/0/4/1 = 250`.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1465 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 323`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 9/236/0/4/1 = 250`.
 - **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..616`) · [`reports/R138-viscript.md`](reports/R138-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..617`) · [`reports/R139-viscript.md`](reports/R139-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---|---|

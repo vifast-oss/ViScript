@@ -9057,3 +9057,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: API/ABI/`Value`/VBC1; `API-STD` 323; chỉ tyck + lowering. Test lật `intfloat-plain-opt` sang `chay_sach` (`json.encode(float?=1)` = `Ok(1.0)`), thêm `float=-1`, `float?=-1`, return/đối số/container/record; giữ chối biến `int` thường, `int? → float?`, `float?? = 1`.
 - **Đóng nợ**: #239/#240 `mở → đóng` trong `agent/SO-NO.md` (11 mở → 9; 234 đóng → 236; tổng 250 giữ nguyên), kèm nguồn commit.
 - **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0` (chạm tyck/lowering); cổng `ps` + `psvn`; tag/release PAUSED.
+
+### VD-618 — Cổng `psvn`/3-OS chỉ ở Pha Phát hành; phát triển kiến trúc chỉ `ps` + `vis-diff` *(chủ dự án chốt 2026-12-12)*
+
+- **Quyết định**: trong **Pha Phát triển Kiến trúc** (`VD-289`), mỗi lát chỉ chạy `./vis-dev gate --fast` trên **`ps`** + `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) khi chạm compiler/runtime/VM. **Không** chạy `psvn`/3-OS mỗi lát.
+- **Khi nào chạy `psvn`/3-OS**: chỉ khi mở lại **Pha Phát hành/Pre-Freeze** (`VD-288`) — trước khi đóng băng mốc soak: `clippy --workspace --all-targets -- -D warnings` 3 OS + smoke soak 1 chu kỳ 3 OS + `bin/vis-targets` + WASI smoke. Ngoại lệ: lát sửa **mã đặc thù Windows** (đường dẫn/console/FS guard) hoặc cần xác nhận hành vi Windows thì chạy `psvn` cho lát đó.
+- **Lý do**: `psvn` tốn ~15–20 phút/lần, không thêm tín hiệu cho thay đổi chưa phát hành; `vis-diff 100k` + gate `ps` + test đích đã chặn regression chính. Giữ cổng 2 máy cho mốc phát hành để không hạ chuẩn nghiệm thu.
+- **Hiệu lực**: từ Sóng ST-525 trở đi; các báo cáo trước giữ nguyên số `psvn` đã đo (không sửa lịch sử).

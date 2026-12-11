@@ -486,12 +486,13 @@ type Email(str)            # newtype trong suốt; Email("a@b") / let Email(s) =
   (container dựng từ container rỗng, vd `let xs = []`), hoặc phần tử suy từ tham số generic
   (vd `fn wrap[T](x: T) -> list[int]: let xs = [x]`). Đối chiếu: các fixture `prov-*` trong
   `test/sem/generic/` và test `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs`.
-- Không chuyển đổi ngầm giữa số. Ngoại lệ chuẩn tắc (VD-599): literal `int` **trần** được nới tại
-  mọi biên `float` đã nhận — `let`/`var`, đối số, `return`, phần tử container, trường enum/bản ghi,
-  `Some(…)`, và đối số qua `dyn` — và được hạ thành `Float` thật ở runtime (không còn lưu `Int`
-  trá hình; `json.encode` ra `1.0`). Biến `int` và biểu thức `int` không-phải-literal-trần vẫn bị
-  chối `VS0412`; kể cả `-1` hiện **chưa** được coi là literal trần (nợ #239). Literal trần vào
-  `float?` (không bọc `Some`) vẫn bị chối `VS0412` (nợ #240).
+- Không chuyển đổi ngầm giữa số. Ngoại lệ chuẩn tắc (VD-599, mở rộng VD-617): literal `int`
+  **trần** — kể cả literal phủ định `-1`/`--1` — được nới tại mọi biên `float` đã nhận
+  (`let`/`var`, đối số, `return`, phần tử container, trường enum/bản ghi, `Some(…)`, đối số qua
+  `dyn`) và được hạ thành `Float` thật ở runtime (không lưu `Int` trá hình; `json.encode` ra
+  `1.0`). Literal trần vào `float?` (**một lớp** `Opt`) cũng được nhận; auto-lift `T → T?` bọc
+  `Some(Float)` tại `let`/gán/return. Biến `int`, `int? → float?`, `float?? = 1` và biểu thức
+  không-phải-literal vẫn bị chối `VS0412`.
 - `str(x)` = `x.show()`; in dùng `Show`. Hàm chuyển đổi tường minh `int(x)` và `float(x)` hỗ trợ
   `int`/`float`/`bool` (chuyển từ `str` dùng `str.parse_int`/`str.parse_float`); `path(x)` **chưa**
   có trong `v0.2.0` (xem §12).
