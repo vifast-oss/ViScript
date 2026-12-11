@@ -28,7 +28,7 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | `[tip-sau-hop-nhat]` (sau hợp nhất; trước commit docs = `42791b8b`) | **ỔN ĐỊNH** | ST-514 ghép `--ff-only` từ `plan/st514-dyn-trait-dispatch` @ `42791b8b` (14 lát `ST-514a..n` + 16 `[ST-00]` trên nền `c7061936`), `VD-599` đóng sóng + đảo Q2, `VD-600` Q-F/Q-A/Q-E. `988` QUEUE, SO-NO `243 = 17/221/0/4/1`. Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11); **tag/release PAUSED theo `VD-600`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | `04a18e24` (tip sau hợp nhất + docs Đợt 1/R131; trước commit D3 — đầu nhánh trước docs = `42791b8b`; nhánh `plan/st514-dyn-trait-dispatch` đã xoá) | **ỔN ĐỊNH** | ST-514 ghép `--ff-only` từ `plan/st514-dyn-trait-dispatch` @ `42791b8b` (15 lát `ST-514a..o` + 18 `[ST-00]` = 33 commit trên nền `c7061936` tới tip `04a18e24`, gồm `[ST-514o]` + `[ST-00]` D1 `9069de3a` + D2 `04a18e24`), `VD-599` đóng sóng + đảo Q2, `VD-600` Q-F/Q-A/Q-E. `988` QUEUE, SO-NO `243 = 17/221/0/4/1`. Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11); **tag/release PAUSED theo `VD-600`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |

@@ -2,7 +2,7 @@
 # R131 — Báo cáo ViScript (Sóng ST-513/ST-514: dynlit→B′, siết dyn, cổng kiểu-cuối và vá tiền-hợp-nhất)
 
 - **Round:** R131
-- **HEAD:** `42791b8b` [ST-514n] `9069de3a` ([ST-00] đóng sóng Đợt 1 — head của báo cáo này)
+- **HEAD:** `9069de3a` ([ST-00] đóng sóng Đợt 1 — head của báo cáo này; `42791b8b` [ST-514n] là mốc mã/cổng cuối Đợt 1, không phải head)
 - **Ngày:** 2026-12-11
 - **Phạm vi:** `ST-513a–i` (dynlit→B′/Show, đã hợp nhất `main` tại `c7061936`) +
   `ST-514a–n` (trait_methods→flatten→VS0302→B′ return→#222/#224P/#223/lambda-expect/#217→
@@ -11,8 +11,7 @@
 
 ## 1. Tóm tắt
 
-- **Quy mô hai đợt**: ST-514a–n tính từ mốc hợp nhất ST-513 `c7061936..42791b8b` là
-  **30 commit / 99 tệp / +3721/−193**; dải đo gộp `5343e9c2..42791b8b` phủ ST-513b–i + ST-514a–n là
+- **Đợt 2 khởi động theo quyết định Agent 0: kiến trúc kiểu — chỉ recon + VD thiết kế, không sửa code trong đợt này** (bảy câu hỏi recon ở mục 6). Trên cây chốt `42791b8b`, `gate --fast` PASS ở `ps`+`psvn`, `vis-diff` 100000 tại `42791b8b` `lech=0` (seed `3523158054`, 68,6s).
   **42 commit / 129 tệp / +5870/−319** (ST-513b–i riêng: 56 tệp +2197/−177; ST-513a `5f3c87e8`
   riêng: 21 tệp +231/−38, đứng trước mốc `5343e9c2` nên không nằm trong dải gộp).
 - **ST-513a–i (dynlit→B′/Show, VD-598)**: record literal có annot kiểu tên ép `dyn` không còn trap
@@ -56,14 +55,14 @@
 
 | Hạng mục | Kết quả |
 |---|---|
-| Cổng `gate --fast` trên `ps` (lát n, `42791b8b`) | **PASS** ở lượt chốt `ps6` (clippy OK, luật R1..R10 OK, vi-du-smoke 94/94, `lang_it` 585 passed; `dyn_ret_bprime` đủ **13/13** test `ok`). Lượt PASS tạm `ps4` không phải lượt chốt (xem mục 5). |
+| Cổng `gate --fast` trên `ps` (lát n, `42791b8b` — mốc đo cổng ST-514n) | **PASS** ở lượt chốt `ps6` (clippy OK, luật R1..R10 OK, vi-du-smoke 94/94, `lang_it` 585 passed; `dyn_ret_bprime` đủ **13/13** test `ok`). Lượt PASS tạm `ps4` không phải lượt chốt (xem mục 5). |
 | Cổng `gate --fast` trên `psvn` (lát n) | **PASS** (`vis-remote-exit=0`, vi-du-smoke 94/94, 13 dòng `PASS … dyn_ret_bprime::*`) |
 | `clippy` workspace `-D warnings` | **PASS** ở lượt chốt (các lượt đỏ trung gian ở mục 5) |
-| `vis-diff` 100000 tại `42791b8b` | `lech=0`, seed `3523158054`, 68,6 giây |
-| Tip gộp sau hợp nhất `--ff-only` | `9069de3a` ([ST-00] đóng sóng Đợt 1 — head của báo cáo này) |
+| `vis-diff` 100000 tại `42791b8b` (mốc đo ST-514n) | `lech=0`, seed `3523158054`, 68,6 giây |
+| Head của báo cáo (tip gộp Đợt 1 trước khi đưa bộ ba R131 vào `main`) | `9069de3a` ([ST-00] đóng sóng Đợt 1 — head của báo cáo này; commit đưa R131 vào là con trực tiếp của nó, chỉ thêm bộ ba báo cáo) |
 | Corpus trục runnable `sem` | 526 → 532 (ST-514g) → 537 (ST-514i) → **549** (ST-514j) = 499 `.vis` + 50 `.vish`; lõi core 511 |
 | Corpus trục `diag_cmp` | **447 xanh / 69 lỗi biên dịch / 33 lỗi chạy = 549** (core 409/69/33 = 511) — trục đối chiếu chẩn đoán `check`/`run`/`run-vm`, không trộn với trục runnable ở trên |
-| Coverage/conformance | `fixtures=577` ca `.vis` giữ nguyên theo sim-xcheck (danh sách tệp conformance không đổi giữa hai mốc; 577/577 xanh khi `gate --fast` PASS trên cây cuối) |
+| Coverage/conformance | `fixtures=577` ca `.vis` giữ nguyên theo sim-xcheck (danh sách tệp conformance không đổi giữa hai mốc; 577/577 xanh khi `gate --fast` PASS trên cây chốt ST-514n `42791b8b`) |
 | Quy mô thay đổi | ST-514a–n (`c7061936..42791b8b`): 99 tệp +3721/−193; dải gộp (`5343e9c2..42791b8b`): 129 tệp +5870/−319; ST-513b–i: 56 tệp +2197/−177; ST-513a riêng: 21 tệp +231/−38 |
 | Nhãn cache | `PHIEN_BAN` chốt ở hậu tố `intfloat`, khoá ghim `6ff4ad08…` tại `crates/vis-loader/src/cache.rs:439` (chỉ ST-514b bump trong ST-514; l/m/n không bump) |
 | Test tích hợp mới chính | `dyn_v20.rs` (ST-513 + ST-514a/e), `dyn_ret_bprime.rs` mới ở ST-514f và được nối tiếp ở các lát l/m/n (chốt 13/13 ở lát n) |
@@ -186,7 +185,7 @@ Kỹ thuật từng lát (đọc kèm mục 1): ST-513a–i (`5f3c87e8` → `fe0
 
 Bất biến giữ nguyên: `API-CODES` **57**, `VBC1 VERSION = 2`, `Value` **32B**, **0 `unsafe`**; tag/release giữ **PAUSED** theo VD-600, **không tag mới** (tag mới nhất vẫn `v0.4.0`). Chế độ Phát triển Kiến trúc (VD-289): `./vis-dev gate --fast` mỗi lát, kèm `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) khi chạm compiler/runtime/VM; không soak dài, không fuzz dài, không lặp 3× full gate trong đợt này.
 
-Chốt lượt cuối: `gate --fast` PASS trên `ps` (lượt chốt `ps6`) và `psvn`; `vis-diff` 100000 tại `42791b8b` `lech=0` (seed `3523158054`). Chi tiết ở bảng mục 2, chuỗi đỏ→xanh ở mục 5.
+Chốt lượt cuối của lát n (mốc đo `42791b8b` [ST-514n]): `gate --fast` PASS trên `ps` (lượt chốt `ps6`) và `psvn`; `vis-diff` 100000 tại `42791b8b` `lech=0` (seed `3523158054`) — mốc cổng này không tự nó khẳng định cổng đã chạy lại trên head `9069de3a`. Chi tiết ở bảng mục 2, chuỗi đỏ→xanh ở mục 5.
 
 ## 5. Kiểm chứng subagent
 
@@ -194,7 +193,7 @@ Fleet đo và đối chiếu độc lập: thống kê từng lát ST-514a–m b
 
 - **Tiền-hợp-nhất bắt F1/F2 → vá l**: F1 cổng #223 bắn oan ca hợp lệ khi `Ok`/`Err`/`Some`/`None` nằm trong container ở nhánh if/match; F2 `VS0302` nhân đôi ở ca xuyên module điểm B. Cả hai vá ở lát l.
 - **Lát m vá gốc** theo rà soát đa góc: thay-phantom đệ quy theo đích thay cho cơ chế `moi_ctor` cũ.
-- **Chuỗi đỏ→xanh của lát n** (`42791b8b`, trên máy `ps`): bốn bước lifetime → R1 → `diag_cmp` opt-list → `lat255` thuộc **nền lát m** (`9d5a5406`), không gộp vào n; chuỗi thật của n tách riêng như bảng dưới.
+### Kiểm chứng — chuỗi đỏ→xanh lát ST-514n (`42791b8b`) trên máy `ps`
 - **Săn phá trên m bắt F-1/F-2/F-3 → vá n**: F-1 hoà-hợp `Var` mù cả hai ô `Result` (lọt qua mọi vị trí container/record/return/đối số); F-2 trường `With` chứa lời gọi chưa-suy lọt qua `record_co_error_long`; F-3 `await` lời-gọi async hợp lệ trong bản ghi bị chối oan. Ba họ vá ở lát n và khoá bằng test var-bẩn/chuỗi-`With`/`await`-lồng trong `dyn_ret_bprime.rs`.
 
 ### Kiểm chứng — chuỗi đỏ→xanh lát ST-514n (`42791b8b`) trên máy `ps`
@@ -253,8 +252,8 @@ Sổ nợ sau đợt docs này: **243 = 17 mở / 221 đóng / 0 chuyển VS3 / 
 | #240 | `float?` literal (plain vào `float?` còn chối) | chối oan (chờ chốt) | Nhỏ/chờ chốt |
 | #241 | Dọn `VisDyn`/`Value::Dyn` | tổ chức | Nhỏ/chờ chốt |
 
-- Hợp nhất tip: merge `--ff-only` về `main`, điền placeholder HEAD ở dòng đầu báo cáo (tip hash + kết quả cổng trên tip gộp), cập nhật HEAD nếu tip khác `42791b8b`, rồi xoá nhánh theo VD-288 sau khi cổng xanh.
-- **Đợt 2 — kiến trúc kiểu: chỉ recon + VD thiết kế, không sửa code trong đợt này.** Mốc nền là `42791b8b` ([ST-514n]): cổng kiểu-cuối (#223), phantom theo đích (`hop_phantom.rs`), `gen_sym`/`empty_sym` đã vào cây ở Đợt 1 — Đợt 2 không vá tiếp các lớp này, chỉ trả lời bảy câu hỏi và chốt thành VD để Agent 0 duyệt trước mọi lát code:
+- Hợp nhất tip (Đợt 1 đã xong): đã merge `--ff-only` về `main` tới `9069de3a`, head của báo cáo này đã ghi ở dòng đầu — `42791b8b` [ST-514n] chỉ là mốc mã/cổng cuối, không cập nhật HEAD của R131 sang tip sau này; xoá nhánh theo VD-288 sau khi cổng xanh.
+- **Đợt 2 — kiến trúc kiểu: chỉ recon + VD thiết kế, không sửa code trong đợt này.** Mốc nền về mã là `42791b8b` ([ST-514n] — mốc mã cuối Đợt 1, không phải tip `main`): cổng kiểu-cuối (#223), phantom theo đích (`hop_phantom.rs`), `gen_sym`/`empty_sym` đã vào cây ở Đợt 1 — Đợt 2 không vá tiếp các lớp này, chỉ trả lời bảy câu hỏi và chốt thành VD để Agent 0 duyệt trước mọi lát code:
   - **(1) Tham số kiểu cứng (E) trong thân generic:** `T` chỉ khớp `T` (và bound), thay `erase_gen` → `{error}`. Recon chốt điểm sửa tại 6 điểm `erase_gen` vào thân (`tyck/mod.rs:496,592`, `tyck/hop.rs:1259`, `tyck/truong.rs:211`, `tyck/phuong_thuc.rs:123,135`), env hai lớp có cần không bên cạnh `gen_sym`/`empty_sym` (`tyck/mod.rs:217-220`), `same()`/`coerce` hiểu `TypeRef T` chưa giải thế nào (nhánh `TypeRef` ở `hop.rs:389-393` hiện so tên + đối số), và phần nào của phantom/provenance/cổng kiểu-cuối rút bỏ được sau E (`ao_ctor`/`hop_theo_dich`/`kieu_nut` ở `hop_phantom.rs:59,119,259`, `gen_sym`, `empty_sym` — mỗi ứng viên nêu rút hẳn / giữ thu hẹp / giữ nguyên kèm lý do).
   - **(2) Tách `{error}` “phục hồi sau lỗi” khỏi “chưa suy”:** một `Type::Error` hiện gánh hai nghĩa (lỗi đã báo lan truyền im lặng để khỏi lỗi dây chuyền, và “chưa suy được” bị wildcard `({error},_)=>true` trong `same()` tại `hop.rs:374` chấp nhận mọi kiểu — gốc các ca xanh oan). Recon đề xuất kiểu riêng/cờ đi kèm và lộ trình bỏ wildcard theo lát nhỏ, mỗi lát giữ nguyên hành vi phục hồi sau lỗi.
   - **(3) Đo thực nghiệm (không commit):** bật thử `same()` chặt trên cây tạm rồi đếm trên corpus trục runnable 549 (499 `.vis` + 50 `.vish`) + `lang_it`: bao nhiêu ca đổi phân loại, phân nhóm nguyên nhân. Đây là việc của recon Đợt 2 — Đợt 1 chưa đo, không ghi số đoán vào sổ; kết quả đo là đầu vào bắt buộc của VD thiết kế.
