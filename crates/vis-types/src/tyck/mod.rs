@@ -318,6 +318,11 @@ impl<'a> Checker<'a> {
                     Type::Str => "str".to_string(),
                     Type::Bool => "bool".to_string(),
                     Type::Unit => "()".to_string(),
+                    // **ST-517b (S3b/#250)**: đăng ký impl trên container theo tên trần.
+                    Type::List(_) => "list".to_string(),
+                    Type::Map(..) => "map".to_string(),
+                    Type::Set(_) => "set".to_string(),
+                    Type::Stream(_) => "stream".to_string(),
                     Type::Record(id) => self
                         .types
                         .rec(*id)

@@ -1047,3 +1047,79 @@ fn main():
         "Some(hi)\nSome(99)\nSome( hi )\n",
     );
 }
+
+/// **ST-517b (S3b)**: ép `dyn` cho container (`list`/`map`/`set`/`stream`)
+/// qua tên trần chạy cả hai engine; không cài impl vẫn `VS0412`.
+#[test]
+fn dyn_container_s3b_517() {
+    let d = tam("dynconts3b");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Dai:
+    fn dai(self) -> int
+impl Dai for list[int]:
+    fn dai(self) -> int:
+        7
+impl Dai for map[str, int]:
+    fn dai(self) -> int:
+        8
+impl Dai for set[int]:
+    fn dai(self) -> int:
+        4
+impl Dai for stream[int]:
+    fn dai(self) -> int:
+        6
+fn nhan(x: dyn Dai) -> int:
+    x.dai()
+fn main():
+    print(nhan([1, 2]))
+    let m: map[str, int] = {"a": 1}
+    print(nhan(m))
+    let s: set[int] = set{}
+    print(nhan(s.add(1)))
+    print(nhan([1, 2].stream()))
+"#,
+    )
+    .unwrap();
+    for vm in [false, true] {
+        let args: &[&str] = if vm {
+            &["run", "--vm", "main.vis"]
+        } else {
+            &["run", "main.vis"]
+        };
+        let o = chay(args, &d);
+        assert!(o.status.success(), "vm={vm}: {}", stderr(&o));
+        assert_eq!(stdout(&o), "7\n8\n4\n6\n", "vm={vm}");
+    }
+    // Âm: list không cài trait vẫn bị chối tĩnh VS0412.
+    let g = d.join("khong_impl.vis");
+    std::fs::write(
+        &g,
+        r#"
+trait Dai:
+    fn dai(self) -> int
+fn nhan(x: dyn Dai) -> int:
+    x.dai()
+fn main():
+    print(nhan([1, 2]))
+"#,
+    )
+    .unwrap();
+    for vm in [false, true] {
+        let args: &[&str] = if vm {
+            &["run", "--vm", "khong_impl.vis"]
+        } else {
+            &["run", "khong_impl.vis"]
+        };
+        let o = chay(args, &d);
+        assert!(!o.status.success(), "không impl phải bị chối (vm={vm})");
+        assert!(
+            stderr(&o).contains("VS0412"),
+            "vm={vm}: cần VS0412, got: {}",
+            stderr(&o)
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

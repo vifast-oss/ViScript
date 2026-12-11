@@ -272,6 +272,12 @@ impl<'a> Checker<'a> {
             Type::Str => Some("str".to_string()),
             Type::Bool => Some("bool".to_string()),
             Type::Unit => Some("()".to_string()),
+            // **ST-517b (S3b/#250)**: container ép `dyn` theo tên trần — runtime
+            // host/MethodRet đã đăng ký `list`/`map`/`set`/`stream` (S4).
+            Type::List(_) => Some("list".to_string()),
+            Type::Map(..) => Some("map".to_string()),
+            Type::Set(_) => Some("set".to_string()),
+            Type::Stream(_) => Some("stream".to_string()),
             Type::Record(id) => self.types.rec(*id).and_then(|r| r.name.clone()),
             Type::Enum(id) => self.types.enum_def(*id).map(|e| e.name.clone()),
             _ => None,
