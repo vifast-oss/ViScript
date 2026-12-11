@@ -737,6 +737,53 @@ ROUNDS[141] = {
     "license": "# R141 — ViScript, vòng 141 (ST-528: 5 hàm math/json/str) — sinh bởi gen_report_json.py\n",
 }
 
+
+# **R142**: Sóng ST-529 P0 (chặn trùng method generic khác trait).
+ROUNDS[142] = {
+    "head": "400d7a6513118f21020ffe9ce024a986bf616df8",
+    "build_id": "R142-viscript-2026-12-12",
+    "commits": {
+        "ST-529a": ["400d7a65"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-529": "DONE: P0 chặn c3 `Hop[T]`/`Hop[int]` bằng VS0302; #235/#225 giữ mở; R142",
+        "ST-529a": "DONE 400d7a65: lower_fn ưu tiên full Type + fallback ten_kieu; điểm B bỏ (mac||der); lang_it 611; gate PASS; diff 100k lech=0",
+        "ST-529b": "DONE: R142 + ROADMAP/STATE/ACTIVE; report-check PASS 1062 hàng QUEUE",
+        "ST-526b": "BLOCKED: chuyển nợ #251 — cần contextual typing cho lambda; xem R140",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — leak Bin với operand Unknown cần contextual typing cho lambda/đối số generic; thử lan Unknown ở toan_tu.rs làm đỏ filter/VD-205 nên đã revert.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại 400d7a65; psvn hoãn theo VD-618.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 sau ST-529a (seed 3523158054, 68,0 s).",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 577,
+        "note": "lang_it 611 (thêm 2 ca generic trait); stdlib_it 350; test/std 80; smoke 126/126; SO-NO 251 = 8 mở / 238 đóng.",
+    },
+    "perf": {
+        "baseline": "Không đổi engine/VM; chỉ lower/trait_impl.",
+        "host": "ps (Linux x86_64)",
+        "linux_gate": "PASS: gate --fast; vis-diff 100k lech=0; smoke 126/126.",
+        "windows_gate": "—: psvn hoãn theo VD-618.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "0 đổi VBC1/Value 32 B/ABI/API-STD; #235/#225 giữ mở; không mở nợ mới.",
+    },
+    "license": "# R142 — ViScript, vòng 142 (ST-529a: chặn trùng method generic khác trait) — sinh bởi gen_report_json.py\n",
+}
+
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()

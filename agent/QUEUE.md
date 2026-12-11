@@ -2933,4 +2933,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-528b | **(Sóng ST-528 · `VD-622`) báo cáo R141, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-528a / VD-622 | 0,5 ngày | DONE | DONE: R141 + ROADMAP/STATE/ACTIVE; report-check 1059 hàng QUEUE |
 | ST-529 | **(Sóng ST-529 · `VD-623`) P0: chặn trùng phương thức generic khác trait (`impl A for Hop[T]` + `impl B for Hop[int]`) — `lower_fn` full Type + điểm B bỏ `(mac||der)`** | DONE | DONE: P0 chặn c3 bằng VS0302; #235/#225 giữ mở | READY | Muse tái hiện; chờ Iceman đối chiếu |
 | ST-529a | **(Sóng ST-529 · `VD-623`) thi công P0 + test c3 `VS0302` + gate/diff; đóng #235** | ST-529 / VD-623 | 0,5 ngày | DONE | DONE: lower_fn full Type + fallback; điểm B bỏ (mac||der); lang_it 611; gate/diff |
-| ST-529b | **(Sóng ST-529 · `VD-623`) báo cáo R142, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-529a / VD-623 | 0,5 ngày | READY | R142 sau khi gate/diff PASS |
+| ST-529b | **(Sóng ST-529 · `VD-623`) báo cáo R142, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-529a / VD-623 | 0,5 ngày | DONE | DONE: R142 + ROADMAP/STATE/ACTIVE; report-check 1062 hàng QUEUE |

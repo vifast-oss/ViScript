@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-622` · **ST-528 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 331/26 module · `1059` QUEUE (cuối `ST-528b` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-623` · **ST-529 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 331/26 module · `1062` QUEUE (cuối `ST-529b` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,7 +28,7 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | `529ed61e` (tip R141; sóng ST-528 mở ở `c61a5805`) | **ỔN ĐỊNH** | ST-528 thêm `math.atan/cbrt/tanh`, `json.encode_lines`, `str.is_alphabetic` (API-STD 331). `1059` QUEUE, SO-NO `251 = 8/238/0/4/1`. Release `v0.4.0` Latest trên GitHub; **tag/release PAUSED theo `VD-622`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | `400d7a65` (tip R142; sóng ST-529 mở ở `5f0520a8`) | **ỔN ĐỊNH** | ST-529a chặn trùng method generic khác trait (`Hop[T]`/`Hop[int]`) bằng `VS0302`; #235/#225 giữ mở. `1062` QUEUE, SO-NO `251 = 8/238/0/4/1`. Release `v0.4.0` Latest trên GitHub; **tag/release PAUSED theo `VD-623`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
@@ -38,7 +38,7 @@
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..622`) · [`reports/R141-viscript.md`](reports/R141-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..623`) · [`reports/R142-viscript.md`](reports/R142-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---|---|

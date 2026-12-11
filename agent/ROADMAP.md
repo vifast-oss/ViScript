@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-528 đã đóng; `VD-601..622`; tag/release giữ PAUSED; API-STD 331/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R141-viscript.md`](reports/R141-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..622`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-529 đã đóng; `VD-601..623`; tag/release giữ PAUSED; API-STD 331/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R142-viscript.md`](reports/R142-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..623`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `529ed61e` — R141 (ST-528a) thêm `math.atan/cbrt/tanh`, `json.encode_lines`, `str.is_alphabetic`; API-STD 326→331, vẫn 26 module; `1059` hàng QUEUE (cuối: `ST-528b` DONE); sổ SO-NO `251 = 8 mở / 238 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest trên GitHub, `v0.2.0`/`v0.1.0`/`v0.1.1` giữ nguyên; **tag/release PAUSED theo `VD-622`, không tag mới đợt này**.
+- **`main`**: `400d7a65` — R142 (ST-529a) chặn trùng method generic khác trait: `impl A for Hop[T]` + `impl B for Hop[int]` thành `VS0302`, hết in sai/VM crash; `lower_fn` ưu tiên full `Type` + fallback `ten_kieu`; #235/#225 giữ mở; `1062` hàng QUEUE (cuối: `ST-529b` DONE); sổ SO-NO `251 = 8 mở / 238 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest trên GitHub, `v0.2.0`/`v0.1.0`/`v0.1.1` giữ nguyên; **tag/release PAUSED theo `VD-623`, không tag mới đợt này**.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
