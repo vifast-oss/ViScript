@@ -1050,3 +1050,80 @@ fn main():
     assert_eq!(stdout(&b), "Hop 2\n");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// ST-514 lát 1 (VD-597 Q1): đối số sai kiểu qua `dyn` bị chối tĩnh `VS0412`
+/// (trước đây nhánh DynTrait chỉ kiểm arity nên lọt lặng exit 0); đúng kiểu
+/// vẫn chạy parity hai engine; int-literal→float qua dyn vẫn được nhận
+/// (tag runtime đổi ở lát #227, lát này không đụng).
+#[test]
+fn dyn_doi_so_sai_kieu_bi_choi() {
+    let d = tam("dynargbad");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait F:
+    fn lay(self, x: int) -> int
+type HocSinh:
+    ten: str
+impl F for HocSinh:
+    fn lay(self, x: int) -> int:
+        x
+fn qua(v: dyn F, s: str) -> int:
+    v.lay(s)
+fn main():
+    let h: HocSinh = HocSinh(ten: "An")
+    print(qua(h, "x"))
+"#,
+    )
+    .unwrap();
+    let o = chay(&["check", "main.vis"], &d);
+    let s = stderr(&o).to_string() + &stdout(&o);
+    assert!(!o.status.success(), "sai kiểu qua dyn phải bị chối: {s}");
+    assert!(s.contains("VS0412"), "cần VS0412, got: {s}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn dyn_doi_so_dung_kieu_va_int_float() {
+    let d = tam("dynargok");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait F:
+    fn lay(self, x: int) -> int
+trait G:
+    fn layf(self, x: float) -> float
+type HocSinh:
+    ten: str
+impl F for HocSinh:
+    fn lay(self, x: int) -> int:
+        x + 1
+impl G for HocSinh:
+    fn layf(self, x: float) -> float:
+        x
+fn qua(v: dyn F, n: int) -> int:
+    v.lay(n)
+fn qua_f(v: dyn G) -> float:
+    v.layf(1)
+fn main():
+    let h: HocSinh = HocSinh(ten: "An")
+    print(qua(h, 41))
+    print(qua_f(h))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "42\n1\n");
+    assert_eq!(stdout(&b), "42\n1\n");
+    let _ = std::fs::remove_dir_all(&d);
+}

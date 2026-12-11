@@ -197,6 +197,17 @@ pub struct EnumDef {
     pub span: Span,
 }
 
+/// **ST-514 lát 1 (VD-597 Q1)**: chữ ký một phương thức trait cho gọi qua `dyn` —
+/// kiểu từng tham số (không kể `self`), trait khai báo gốc (`origin`, giữ cho lát
+/// flatten siêu-trait #228), kiểu trả và cờ có thân mặc định. Arity suy từ `params`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TraitMethodSig {
+    pub params: Vec<Type>,
+    pub origin: String,
+    pub ret: Type,
+    pub co_than: bool,
+}
+
 /// Bảng kiểu người dùng của **một** lượt hạ: bản ghi + enum, đánh số ổn định theo thứ tự khai báo.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TypeTable {
@@ -212,8 +223,9 @@ pub struct TypeTable {
     /// ST-35: như `rec_pos` nhưng cho enum — `[biến thể][trường]`.
     enum_pos: Vec<Vec<Vec<Option<usize>>>>,
     /// ST-412c (ADR-014 Pha 3B): chữ ký phương thức trait cho `dyn Trait`
-    /// (trait, method, arity không kể self, ret, có thân mặc định).
-    pub trait_methods: Vec<(String, String, usize, Type, bool)>,
+    /// (trait, method, chữ ký). ST-514 lát 1: sig mang kiểu tham số để tyck
+    /// kiểm từng đối số qua `dyn` (trước đây chỉ có arity).
+    pub trait_methods: Vec<(String, String, TraitMethodSig)>,
 }
 
 impl TypeTable {

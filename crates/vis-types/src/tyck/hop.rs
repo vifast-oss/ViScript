@@ -224,8 +224,8 @@ impl<'a> Checker<'a> {
                 .types
                 .trait_methods
                 .iter()
-                .filter(|(t, _, _, _, co_than)| t == tr && !co_than)
-                .map(|(_, m, _, _, _)| m.as_str())
+                .filter(|(t, _, sig)| t == tr && !sig.co_than)
+                .map(|(_, m, _)| m.as_str())
                 .collect();
             if methods.is_empty() {
                 return false;
@@ -647,12 +647,8 @@ impl<'a> Checker<'a> {
             Type::Set(t) => Type::Set(Box::new(self.resolve_ann(t, span))),
             Type::Stream(t) => Type::Stream(Box::new(self.resolve_ann(t, span))),
             Type::DynTrait(name) => {
-                let exists = name == "Show"
-                    || self
-                        .types
-                        .trait_methods
-                        .iter()
-                        .any(|(t, _, _, _, _)| t == name);
+                let exists =
+                    name == "Show" || self.types.trait_methods.iter().any(|(t, _, _)| t == name);
                 if !exists {
                     self.diag(NO_TYPE, format!("không tìm thấy trait `{name}`"), span);
                 }

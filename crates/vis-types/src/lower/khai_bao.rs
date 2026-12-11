@@ -648,15 +648,25 @@ impl<'a> Lowerer<'a> {
                 self.trait_defaults
                     .insert((name.clone(), f.name.clone()), f.clone());
             }
-            // ST-412c: lưu chữ ký tối thiểu cho gọi method qua `dyn Trait`.
-            let arity = f.params.iter().filter(|p| p.name != "self").count();
+            // ST-412c: lưu chữ ký cho gọi method qua `dyn Trait`.
+            // ST-514 lát 1: mang kiểu từng tham số (không kể self) để tyck siết
+            // đối số qua dyn; `origin` là trait khai báo gốc (lát flatten #228).
+            let params: Vec<vis_hir::ty::Type> = f
+                .params
+                .iter()
+                .filter(|p| !p.is_self)
+                .map(|p| p.ty.clone())
+                .collect();
             let co_than = m.child(NodeKind::Suite).is_some();
             self.tbl.trait_methods.push((
                 name.clone(),
                 f.name.clone(),
-                arity,
-                f.ret.clone(),
-                co_than,
+                vis_hir::TraitMethodSig {
+                    params,
+                    origin: name.clone(),
+                    ret: f.ret.clone(),
+                    co_than,
+                },
             ));
             methods.push(f);
         }

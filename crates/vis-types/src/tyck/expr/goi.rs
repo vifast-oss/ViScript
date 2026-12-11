@@ -563,14 +563,25 @@ impl<'a> Checker<'a> {
                     self.arity(args, 0, name, span);
                     return Some(Type::Str);
                 }
-                if let Some((_, _, arity, ret, _)) = self
+                // ST-514 lát 1 (VD-597 Q1): clone chữ ký trước vòng lặp (tránh
+                // giữ borrow qua `&mut self`), kiểm arity cứng rồi `coerce_e`
+                // từng đối số — int-literal→float vẫn được nhận như gọi tĩnh.
+                if let Some(sig) = self
                     .types
                     .trait_methods
                     .iter()
-                    .find(|(t, m, _, _, _)| t == trait_name && m == name)
+                    .find(|(t, m, _)| t == trait_name && m == name)
+                    .map(|(_, _, s)| s.clone())
                 {
-                    self.arity(args, *arity, name, span);
-                    return Some(ret.clone());
+                    self.arity(args, sig.params.len(), name, span);
+                    let ret = sig.ret.clone();
+                    for (i, a) in args.iter().enumerate() {
+                        if let (Some(want), Some(t)) = (sig.params.get(i), arg_tys.get(i)) {
+                            let want = want.clone();
+                            self.coerce_e(a, t, &want, "đối số");
+                        }
+                    }
+                    return Some(ret);
                 }
                 if trait_name == "Show" {
                     self.diag(
@@ -582,7 +593,7 @@ impl<'a> Checker<'a> {
                     .types
                     .trait_methods
                     .iter()
-                    .any(|(t, _, _, _, _)| t == trait_name)
+                    .any(|(t, _, _)| t == trait_name)
                 {
                     self.diag(
                         NO_TYPE,

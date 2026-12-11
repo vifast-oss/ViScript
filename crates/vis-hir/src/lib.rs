@@ -28,5 +28,6 @@ pub use hir::{
 pub use method_ret::MethodRet;
 pub use symbols::{EnumTmpl, FrameKind, HFrame, HSym, ImplDangKy, ModInfo, SymKind, Symbols};
 pub use ty::{
-    nang_optional, EnumDef, EnumId, FieldDef, RecDef, RecId, Type, TypeTable, VariantDef,
+    nang_optional, EnumDef, EnumId, FieldDef, RecDef, RecId, TraitMethodSig, Type, TypeTable,
+    VariantDef,
 };
