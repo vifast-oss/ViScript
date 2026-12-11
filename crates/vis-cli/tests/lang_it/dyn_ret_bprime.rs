@@ -1443,3 +1443,52 @@ fn main():
         "1\n",
     );
 }
+
+/// **ST-529a (VD-623)** — hai trait cùng tên nhưng khác instantiation
+/// (`Hop[T]` vs `Hop[int]`) phải `VS0302`, không lọt check rồi in sai/VM crash.
+#[test]
+fn generic_impl_khac_trait_trung_ten_vs0302() {
+    chay_hai_loi(
+        "dyn-gen-dup",
+        r#"
+trait A:
+    fn m(self) -> str
+trait B:
+    fn m(self) -> str
+type Hop[T]:
+    gia_tri: T
+impl A for Hop[T]:
+    fn m(self) -> str:
+        "A-gen"
+impl B for Hop[int]:
+    fn m(self) -> str:
+        "B-int"
+fn main():
+    let h: Hop[int] = Hop(gia_tri: 2)
+    print(h.m())
+"#,
+        "VS0302",
+    );
+}
+
+/// **ST-529a (VD-623)** — một trait generic vẫn chạy đúng sau khi `lower_fn`
+/// so full `Type` (không hồi quy ca sạch).
+#[test]
+fn generic_impl_mot_trait_chay_dung() {
+    chay_hai_ok(
+        "dyn-gen-one",
+        r#"
+trait A:
+    fn m(self) -> str
+type Hop[T]:
+    gia_tri: T
+impl A for Hop[T]:
+    fn m(self) -> str:
+        "A-gen"
+fn main():
+    let h: Hop[int] = Hop(gia_tri: 2)
+    print(h.m())
+"#,
+        "A-gen\n",
+    );
+}

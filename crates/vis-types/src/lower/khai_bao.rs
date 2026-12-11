@@ -255,11 +255,23 @@ impl<'a> Lowerer<'a> {
             FnKind::Fn | FnKind::Cmd | FnKind::Test => self.item_sym(&name),
             FnKind::ImplMethod => {
                 // ST-29: sym đã khai ở **lượt 1b** (để call-site trỏ tới trước khi thân hạ).
-                let tim = self.cur_impl.clone().and_then(|t| {
+                // **ST-529a (VD-623)**: ưu tiên **full `Type`** (hai instantiation
+                // khác nhau không dùng chung sym); nếu pass 1b còn giữ RecId khai báo
+                // (chưa instantiation) thì fallback `ten_kieu` để không hồi quy ca sạch.
+                // #235 vẫn mở: fallback này chưa phải khoá bộ ba đầy đủ.
+                let tim = self.cur_impl_ty.clone().and_then(|cur| {
+                    let ten_cur = self.ten_kieu(&cur);
                     self.impls
                         .iter()
-                        .find(|(ty, mn, _)| {
-                            self.ten_kieu(ty).as_deref() == Some(t.as_str()) && mn == &name
+                        .find(|(ty, mn, _)| ty == &cur && mn == &name)
+                        .or_else(|| {
+                            self.impls.iter().find(|(ty, mn, _)| {
+                                mn == &name
+                                    && match (&ten_cur, self.ten_kieu(ty)) {
+                                        (Some(a), Some(b)) => a.as_str() == b.as_str(),
+                                        _ => false,
+                                    }
+                            })
                         })
                         .map(|(_, _, sym)| *sym)
                 });

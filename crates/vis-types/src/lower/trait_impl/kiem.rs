@@ -90,15 +90,22 @@ impl<'a> Lowerer<'a> {
                 if let Some(ten) = self.ten_chuan(&ty) {
                     if let Some((Some(ta), mac, der, sym_cu, mod_cu)) = self.tim_cung_cap(&ten, &mn)
                     {
-                        if ta.as_str() != tb.as_str() && (mac || der) {
+                        // **ST-529a (VD-623)**: bỏ điều kiện `(mac || der)` — prior
+                        // ghi-đè thật của trait khác cùng tên cũng phải `VS0302`,
+                        // không chỉ wrapper/derives.
+                        if ta.as_str() != tb.as_str() {
                             let vt = self.vi_tri_khai(sym_cu, mod_cu);
                             let msg = if der {
                                 format!(
                                     "phương thức `{mn}` cho kiểu `{ten}` đã có bản `derives {ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
                                 )
-                            } else {
+                            } else if mac {
                                 format!(
                                     "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
+                                )
+                            } else {
+                                format!(
+                                    "phương thức `{mn}` cho kiểu `{ten}` đã có bản ghi đè của trait `{ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
                                 )
                             };
                             self.diag(&NAME_CODES[1], msg, m.span);
