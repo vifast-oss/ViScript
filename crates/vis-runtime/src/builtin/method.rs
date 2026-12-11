@@ -75,17 +75,6 @@ pub fn method(
         Value::Set(xs) => set_method(host, xs, name, args, span),
         Value::Record(r) if r.name == "Span" => span_method(host, &r, name, args, span),
         Value::Stream(s) => stream_method(host, s, name, args, span),
-        Value::Dyn(d) => {
-            // ST-412c (ADR-014 Pha 3B): dispatch động qua host (interp/vm tự resolve impl).
-            if name == "show" && args.is_empty() {
-                // host có thể ưu tiên impl Show; fallback inner.show() nếu host không có impl.
-                return match host.call_dyn_method(d.inner.clone(), name, args.clone(), span) {
-                    Ok(v) => Ok(v),
-                    Err(_) => Ok(Value::Str(d.inner.show())),
-                };
-            }
-            host.call_dyn_method(d.inner.clone(), name, args, span)
-        }
         other => {
             // ST-412c: fallback dyn dispatch cho user-impl method (receiver concrete
             // gồm cả kiểu nguyên thủy cài trait người dùng). Trượt thì giữ nguyên

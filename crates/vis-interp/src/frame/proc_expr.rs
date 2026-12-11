@@ -422,7 +422,6 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                     | Value::Chan(_)
                     | Value::Set(_)
                     | Value::Stream(_)
-                    | Value::Dyn(_)
                     | Value::Record(_)
                     | Value::Enum(_)
             ) {

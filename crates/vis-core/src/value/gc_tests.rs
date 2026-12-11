@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 use super::*;
-use crate::value::{Closure, Value};
+use crate::value::{Closure, Value, VisRecord};
 use vis_hir::hir::HBody;
 
 fn mk_env() -> Env {
@@ -341,28 +341,28 @@ fn cycle_mot_env_hai_bien_cung_chan_ve_env() {
 }
 
 #[test]
-fn cycle_qua_dyn_duoc_thu() {
+fn cycle_qua_record_duoc_thu() {
     reset_for_test();
     let a = mk_env();
     let cl = mk_closure(Rc::clone(&a));
-    // env -> Dyn(closure -> env) tạo chu trình qua Value::Dyn
-    let d = Rc::new(crate::value::VisDyn {
-        trait_name: "Show".into(),
-        inner: cl,
+    // env -> Record(closure -> env) tạo chu trình qua Value::Record
+    let rec = Rc::new(VisRecord {
+        name: "D".into(),
+        fields: vec![("x".into(), cl)],
     });
-    a.borrow_mut().insert(1, Value::Dyn(d));
+    a.borrow_mut().insert(1, Value::Record(rec));
     track_env(&a);
     drop(a);
     let st = collect();
     assert_eq!(
         st.live_after, 0,
-        "chu trình qua Dyn phải thu được: {:?}",
+        "chu trình qua Record phải thu được: {:?}",
         st
     );
 }
 
 #[test]
-fn soundness_dyn_chia_se_khong_bi_xoa_nham() {
+fn soundness_record_chia_se_khong_bi_xoa_nham() {
     reset_for_test();
     let c = Rc::new(RefCell::new(crate::value::runtime::Chan {
         id: 99,
@@ -375,34 +375,34 @@ fn soundness_dyn_chia_se_khong_bi_xoa_nham() {
         recv_values: HashMap::new(),
     }));
     c.borrow_mut().buf.push_back(Value::Int(123));
-    let d = Rc::new(crate::value::VisDyn {
-        trait_name: "Show".into(),
-        inner: Value::Chan(Rc::clone(&c)),
+    let rec = Rc::new(VisRecord {
+        name: "D".into(),
+        fields: vec![("x".into(), Value::Chan(Rc::clone(&c)))],
     });
-    // Env A chết giữ clone của d (d còn sống ngoài, d giữ chan).
+    // Env A chết giữ clone của rec (rec còn sống ngoài, rec giữ chan).
     let a = mk_env();
     let self_cl = mk_closure(Rc::clone(&a));
     a.borrow_mut().insert(1, self_cl);
-    a.borrow_mut().insert(2, Value::Dyn(Rc::clone(&d)));
+    a.borrow_mut().insert(2, Value::Record(Rc::clone(&rec)));
     track_env(&a);
     track_chan(&c);
     drop(a);
-    drop(c); // chỉ còn d (ngoài) giữ chan
+    drop(c); // chỉ còn rec (ngoài) giữ chan
     let _st = collect();
-    // env tạm đã bị thu, nhưng chan vẫn sống vì d (ngoài) còn giữ.
-    match &d.inner {
+    // env tạm đã bị thu, nhưng chan vẫn sống vì rec (ngoài) còn giữ.
+    match &rec.fields[0].1 {
         Value::Chan(ch) => {
             assert_eq!(
                 ch.borrow().buf.len(),
                 1,
-                "buf của chan trong Dyn bị xoá nhầm"
+                "buf của chan trong Record bị xoá nhầm"
             );
             match ch.borrow().buf.front().cloned() {
                 Some(Value::Int(123)) => {}
                 other => panic!("buf giá trị sai: {:?}", other),
             }
         }
-        _ => panic!("Dyn.inner phải là Chan"),
+        _ => panic!("Record.x phải là Chan"),
     }
 }
 

@@ -209,12 +209,6 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
                 dem_container(vv, seen);
             }
         }
-        Value::Dyn(d) => {
-            let p = Rc::as_ptr(d) as usize;
-            let en = seen.entry(p).or_insert((0, Rc::strong_count(d)));
-            en.0 += 1;
-            dem_container(&d.inner, seen);
-        }
         Value::Stream(s) => {
             let p = Rc::as_ptr(s) as usize;
             let en = seen.entry(p).or_insert((0, Rc::strong_count(s)));
@@ -455,27 +449,6 @@ fn visit_edges(
                     child_sub,
                 );
             }
-        }
-        Value::Dyn(d) => {
-            let cp = Rc::as_ptr(d) as usize;
-            let (seen_n, strong_n) = container_refs
-                .get(&cp)
-                .copied()
-                .unwrap_or((0, Rc::strong_count(d)));
-            let internal = seen_n == strong_n;
-            let first = visited_containers.insert(cp);
-            let child_sub = may_subtract && internal && first;
-            visit_edges(
-                u,
-                &d.inner,
-                live,
-                ext_rc,
-                edges,
-                edges_seen,
-                container_refs,
-                visited_containers,
-                child_sub,
-            );
         }
         Value::Stream(s) => {
             let cp = Rc::as_ptr(s) as usize;

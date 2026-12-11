@@ -26,30 +26,6 @@ use super::{
 };
 use crate::vm_frame::{MethodKind, MethodLoop};
 
-fn type_name_of_value(v: &Value) -> String {
-    match v {
-        Value::Record(r) => r.name.clone(),
-        Value::Enum(e) => e.enum_name.to_string(),
-        Value::Int(_) => "int".into(),
-        Value::Float(_) => "float".into(),
-        Value::Bool(_) => "bool".into(),
-        Value::Str(_) => "str".into(),
-        Value::List(_) => "list".into(),
-        Value::Map(_) => "map".into(),
-        Value::Set(_) => "set".into(),
-        Value::Bytes(_) => "bytes".into(),
-        Value::Char(_) => "char".into(),
-        Value::Path(_) => "path".into(),
-        Value::Unit => "()".into(),
-        // **ST-516 S4 hậu-audit**: tên host cho stream/số-đơn-vị.
-        Value::Stream(_) => "stream".into(),
-        Value::Size(_) => "size".into(),
-        Value::Duration(_) => "duration".into(),
-        Value::Percent(_) => "percent".into(),
-        _ => "<unknown>".into(),
-    }
-}
-
 impl<'m> Th<'m> {
     pub(crate) fn exec(&mut self, vm: &mut Vm<'_>) -> R<Value> {
         let m = self.m;
@@ -354,51 +330,6 @@ impl<'m> Th<'m> {
                     let sp = span_at(f, pc);
                     let args = self.pop_n(vm, argc, sp)?;
                     let recv = self.pop(vm, sp)?;
-                    // ST-412c: dispatch động cho `dyn Trait`.
-                    if let Value::Dyn(d) = &recv {
-                        let inner = d.inner.clone();
-                        let type_name = type_name_of_value(&inner);
-                        let fi_opt = vm
-                            .dyn_methods
-                            .get(&(type_name.clone(), ten_s.to_string()))
-                            .copied();
-                        if let Some(dyn_fi) = fi_opt {
-                            if self.frames.len() + vm.depth + 1 >= MAX_FRAMES {
-                                return Err(Abort::Trap(Trap::new(
-                                    RT,
-                                    format!("gọi hàm quá sâu (>{MAX_FRAMES} khung) — đệ quy không có điểm dừng?"),
-                                    sp,
-                                )));
-                            }
-                            let nlocals = vm.m.funcs[dyn_fi as usize].nlocals.max(1) as usize;
-                            let local_base = self.locals.len();
-                            self.locals.push(inner);
-                            let extra = args.len().min(nlocals.saturating_sub(1));
-                            self.locals.extend(args.into_iter().take(extra));
-                            if nlocals > 1 + extra {
-                                self.locals.resize(local_base + nlocals, Value::Unit);
-                            }
-                            let st_base = self.st.len();
-                            let iter_base = self.iters.len();
-                            self.frames.push(Frame {
-                                fi: dyn_fi,
-                                pc: 0,
-                                st_base,
-                                local_base,
-                                local_len: nlocals,
-                                iter_base,
-                                extras: None,
-                            });
-                            continue;
-                        }
-                        if ten_s == "show" && args.is_empty() {
-                            self.st.push(Value::Str(inner.show()));
-                            continue;
-                        }
-                        let v = vis_runtime::builtin::method(vm, inner, ten_s, args, sp)?;
-                        self.st.push(v);
-                        continue;
-                    }
                     if frame_on {
                         let kind = match (&recv, ten_s) {
                             (Value::List(_), "map") => Some(MethodKind::Map),
