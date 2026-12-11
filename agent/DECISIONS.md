@@ -9075,3 +9075,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **API-STD `323 → 326`**, vẫn **26 module**; `test/std` 79 → **80** (thêm `bytes_from_hex.vis`); unit test math trong `dispatch/math.rs`. `ResultBytesErr` đã có từ ST-521c nên không thêm biến thể `Ty`.
 - **Đồng bộ**: `registry.rs` (3 hàng), `dispatch/{math.rs,bytes.rs}`, `stdlib.rs` route, `stdid_tests`/`stdlib_ty` (326), `agent/API-STD.txt`, `test/std`, SPEC/CHEAT/COMPAT/README/CHANGELOG/thu-vien-chuan/web (326), docs-check/R8.
 - **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0` (chạm runtime); `psvn` **không chạy** mỗi lát (`VD-618`); tag/release PAUSED.
+
+### VD-620 — Sóng ST-526: `Unknown` ≠ `{error}` ở so sánh/logic/`?.` và phantom Bin (nợ #248 phần hẹp) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: #248 còn hẹp: (a) `Unknown` bị nuốt ở so sánh/logic nên `let r: bool = x.upper() == "hi"` lọt `check`, trap runtime cả hai engine khi `x=123`; (b) `x?.upper()`/`x?.v` với base `Unknown` bị `VS0412` oan ("cần base Option[U]") hoặc `VS0403` sai mã, vì `Unknown` bị gộp vào `Error`. Review cặp `VD-511`: **Iceman** tách 2 lát (`toan_tu.rs`+`tuy_chon.rs` trước, `hop_phantom.rs` sau); **Muse** một lát nhưng cùng gốc `Unknown≠Error`.
+- **Lát 1 `[ST-526a]`**:
+  1. `tyck/expr/toan_tu.rs`: `Eq/Ne` gặp `Unknown` trả `Unknown` (giữ `Error → Bool` phục hồi); `Lt/Le/Gt/Ge` tách `Error → Bool` và `Unknown → Unknown`; `And/Or` trả `Unknown` nếu một vế `Unknown` (sau kiểm `bool`).
+  2. `tyck/tuy_chon.rs`: arm `Type::Unknown` cho `?.` phương thức — args/named vẫn được kiểm qua `kiem_method`, trả `Opt[Unknown]` thay vì `VS0412`; nhánh `ret_opt == None` khi `inner.is_unknown()` trả `Opt[Unknown]` thay vì `VS0403`.
+  3. Twin `tyck/truong.rs`: guard `?.` tha `Type::Unknown`; arm `Unknown` trả `Opt[Unknown]` khi `optional`.
+- **Lát 2 `[ST-526b]`**: `tyck/hop_phantom.rs::kieu_nut(Bin)` không che operand bẩn — cmp/logic trả `Unknown` khi một vế `None`/chứa `Unknown`; nhánh số học chỉ trả `Some(lhs)` khi **cả hai** vế `Some` và không chứa `Unknown`, còn lại `None` để lá giữ `from` thật (`kiem_bin`).
+- **Test**: đỏ-trước trong `lang_it/dyn_ret_bprime.rs::ret_unknown_tran_c3` — `bool = (x.upper()=="hi")`, `bool = x.upper()+1`, `list[int] = [x.upper()+1]`, `-> int`; `x?.upper()`/`x?.v` chạy đúng với `Some(...)`, `None` trả `None`; giữ `str?.upper()` `VS0412`; ca sạch `s.len()+1`, nối chuỗi, `print(x.upper()+1)` không annot vẫn xanh (trap runtime theo thiết kế).
+- **Không đổi**: API/ABI/VBC1/Value; không đụng #249/#225; ca không-biên vẫn trap runtime theo thiết kế.
+- **Đóng nợ**: #248 `mở → đóng` sau ST-526b (SO-NO 9 → 8 mở; 236 → 237 đóng; tổng 250).
+- **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; API-STD 326; mỗi lát `gate --fast` + `vis-diff 100000 lech=0`; `psvn` hoãn theo `VD-618`; tag/release PAUSED.
