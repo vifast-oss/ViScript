@@ -9042,3 +9042,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   - **NaN**: `NaN != NaN` nên `[NaN, NaN].to_set().len() == 2`, `s.is_subset(s) == false` khi `s` chứa NaN, `s.symmetric_diff(s)` giữ 2 bản NaN — **nhất quán set literal/`list.unique`**, ghi rõ và khoá test, không “vá” NaN.
 - **Đồng bộ**: `builtin_method.rs` (METHODS `53 → 57`, enum + 4 hàng `DacThu::Thuong`), `builtin/method.rs` (4 nhánh + thông báo list), `lower/trait_impl/sieu.rs` (danh sách method chép tay), LSP `phuong_loi.rs` (nhãn gợi ý + test), `docs/phuong-thuc-loi.md` (54 → 58; list 16 → 17, set 10 → 13), `SPEC`/`COMPATIBILITY`/`CHEAT-SHEET`/`ViScript-thiet-ke`. Test trong `crates/vis-cli/tests/lang_it/set_v20.rs` (không tạo binary cấp 1 — R8).
 - **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-STD 323; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0` (chạm runtime/tyck); cổng `ps` + `psvn`; tag/release PAUSED.
+
+### VD-617 — Sóng ST-524: vá #239/#240 literal `int` cho `float`/`float?` (tyck + lowering đồng bộ) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: #239 `let a: float = -1` và #240 `let b: float? = 1` bị `VS0412`, trong khi `float = 1` và `float? = Some(1)` đã nhận. Test `lang_it/vd266_intlit.rs::intfloat_mo_return_container` đang **khoá chối** ca #240.
+- **Review cặp đôi `VD-511`**: **Iceman** + **Muse Ember 1.1** (`opencode/muse-ember-1.1-free`) đều **SỬA có điều kiện**, cảnh báo **chỉ vá tyck sẽ tái phát #227** (`Value::Int` trá hình trong ô float, `json.encode` ra `-1` thay `-1.0`). Bắt buộc vá lowering đồng bộ.
+- **Tyck**:
+  1. `vd238::is_int_lit` nhận thêm `HExpr::Un { op: UnOp::Neg, expr, .. }` đệ quy **chỉ qua `Neg`** trên literal `int` (không nới biến `int`, không nới `int?`).
+  2. `hop::coerce_e_g` nhận literal `int` khi đích là `Type::Opt(inner)` với `inner == Float` — **đúng một lớp**; `float??` vẫn chối.
+- **Lowering** (đường chịu tải):
+  3. `lower/expr/chuoi.rs::muon_float` nhận `expect == Float` **hoặc** `Opt(Float)` một lớp ⇒ literal `1` vào `float?` phát `Float` thật; auto-lift `T → T?` sẵn có của interp/codegen bọc `Some(Float)` tại `let`/gán/return.
+  4. `lower/expr.rs` nhánh `UnOp`: truyền `expect` xuống con của `Neg` (để `-1` thành `Un(Neg, Float)` khi đích là `Float`/`Opt(Float)`; `--1` cũng đúng vì đệ quy), giữ nguyên nhánh gập `-9223372036854775808`.
+  5. Các đường container/record sẵn có (`lower/expr/goi.rs`) đã nhận `expect` Float; test xác nhận `[1.0, -1]`, `Some(-1)`, return/đối số.
+- **Không đổi**: API/ABI/`Value`/VBC1; `API-STD` 323; chỉ tyck + lowering. Test lật `intfloat-plain-opt` sang `chay_sach` (`json.encode(float?=1)` = `Ok(1.0)`), thêm `float=-1`, `float?=-1`, return/đối số/container/record; giữ chối biến `int` thường, `int? → float?`, `float?? = 1`.
+- **Đóng nợ**: #239/#240 `mở → đóng` trong `agent/SO-NO.md` (11 mở → 9; 234 đóng → 236; tổng 250 giữ nguyên), kèm nguồn commit.
+- **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0` (chạm tyck/lowering); cổng `ps` + `psvn`; tag/release PAUSED.

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-616`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-617`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **605** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **606** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -619,3 +619,4 @@
 | VD-614 | Sóng ST-521: hợp nhất đếm scalar `char_count`, sổ tay phương thức lõi, `bytes.from_list` | đã chốt | 9014 |
 | VD-615 | Sóng ST-522: fast-path ASCII cho `str.slice` và `str.char_at` | đã chốt | 9023 |
 | VD-616 | Sóng ST-523: 4 phương thức lõi `list.to_set`, `set.symmetric_diff`, `set.is_subset`, `set.is_superset` | đã chốt | 9034 |
+| VD-617 | Sóng ST-524: vá #239/#240 literal `int` cho `float`/`float?` (tyck + lowering đồng bộ) | đã chốt | 9046 |
