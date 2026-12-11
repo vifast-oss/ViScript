@@ -772,6 +772,7 @@ impl<'a> Checker<'a> {
                 let rong_init = self.expr_rong_sym(init);
                 let pat_init = self.expr_pat_err(init)
                     || (else_.is_some()
+                        && ty.is_none()
                         && pat_subj.is_error()
                         && matches!(got, Type::Result(..) | Type::Opt(..)));
                 self.bind_pat(pat, &pat_subj);
