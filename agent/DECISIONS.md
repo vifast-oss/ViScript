@@ -9089,3 +9089,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Đóng nợ**: #248 `mở → đóng` sau ST-526b (SO-NO 9 → 8 mở; 236 → 237 đóng; tổng 250).
 - **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; API-STD 326; mỗi lát `gate --fast` + `vis-diff 100000 lech=0`; `psvn` hoãn theo `VD-618`; tag/release PAUSED.
 - **Cập nhật sau thi công (ST-526a, `65465cc1`, 2026-12-12)**: phần `?.` đã đóng — base `Unknown` trả `Opt[Unknown]`, hết `VS0412`/`VS0403` oan; test `optsome`/`optfield` xanh + `vis-diff 100k lech=0`. Thử lan `Unknown` qua `toan_tu.rs` và bỏ cứu `kieu_nut(Bin)` làm đỏ 4 ca `filter`/VD-205 (`(a) => a + 1` hết bị chối tĩnh vì lambda chưa có contextual typing) ⇒ **đã revert**; phần leak Bin chuyển thành nợ **#251**, ST-526b **hoãn** tới khi có thiết kế kiểu hai chiều.
+
+### VD-621 — Sóng ST-527: xoá biểu diễn chết `Value::Dyn`/`VisDyn` (nợ #241) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: #241 — `Value::Dyn`/`VisDyn` **0 điểm tạo** ngoài `cfg(test)` (grep toàn repo: chỉ `gc_tests.rs`), nhưng còn nhánh đọc ở show/eq, GC, VM dispatch, interp route, runtime method, worker proto, plugin-host. Dyn thật đi bằng tên kiểu concrete + bảng `dyn_methods`, không bọc wrapper (tyck `hop.rs:321` xác nhận).
+- **Cặp review `VD-511`**: **Iceman** và **Muse** đều **LÀM**, rủi ro thấp, compiler bắt match sót; Iceman đề nghị thay 2 gc_test bằng chu trình `Value::Record`, Muse đề nghị xoá 2 test (đã có Enum/closure/list-chan/enum-chan phủ).
+- **Phạm vi**:
+  1. Xoá variant `Dyn(Rc<VisDyn>)` (`vis-core/src/value/mod.rs:186`) và struct `VisDyn` (`:201-207`).
+  2. Xoá nhánh đọc: `show_eq.rs:90,172`; `gc.rs:212-217,459-477`; `builtin/method.rs:78-88` (rơi về `other` hiện có); `vis-vm/src/vm/exec.rs:358-402`; `vis-interp/src/frame/proc_expr.rs:425`; `worker/proto.rs:97,355`; `plugin-host/convert.rs:87`.
+  3. Thay 2 `gc_tests` qua Dyn bằng ca tương đương còn sống: chu trình qua `Value::Record` (env → record → closure → env) và ca chia sẻ `Value::some(chan)`; giữ `size_of::<Value>() == 32`.
+- **Không đổi**: VBC1=2, ABI plugin, worker wire format, cache format; **không bump `PHIEN_BAN`** (bytecode không chứa `Value`, 0 điểm tạo). API-STD 326, METHODS 57.
+- **Đóng nợ**: #241 `mở → đóng` (SO-NO 9 → 8 mở; 237 → 238 đóng; tổng 251).
+- **Bất biến**: 0 `unsafe`; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0`; `psvn` hoãn theo `VD-618`; tag/release PAUSED.

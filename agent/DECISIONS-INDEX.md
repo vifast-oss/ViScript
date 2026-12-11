@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-620`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-621`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **609** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **610** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -623,3 +623,4 @@
 | VD-618 | Cổng `psvn`/3-OS chỉ ở Pha Phát hành; phát triển kiến trúc chỉ `ps` + `vis-diff` | đã chốt | 9061 |
 | VD-619 | Sóng ST-525: `math.signum`, `math.is_finite`, `bytes.from_hex` | đã chốt | 9068 |
 | VD-620 | Sóng ST-526: `Unknown` ≠ `{error}` ở so sánh/logic/`?.` và phantom Bin (nợ #248 phần hẹp) | đã chốt | 9079 |
+| VD-621 | Sóng ST-527: xoá biểu diễn chết `Value::Dyn`/`VisDyn` (nợ #241) | đã chốt | 9093 |
