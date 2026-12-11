@@ -81,7 +81,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 - Báo cáo R## **không** sửa nội dung (VD-142); sai sót đính chính bằng dòng trong QUEUE + mục “Đính chính R##” ở báo cáo kế tiếp.
 - Nợ phát sinh trong task: thêm số mới **ngay trong task đó**, không chờ báo cáo.
 
-## 4. Bảng nợ chính (227 dòng: 1..227, thiếu #205, #109 tách a/b)
+## 4. Bảng nợ chính (228 dòng: 1..228, thiếu #205, #109 tách a/b)
 
 | Số | Mô tả | Nguồn | Trạng thái |
 |---|---|---|---|
@@ -314,6 +314,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 225 | **Dispatch dyn khoá `(type, method)` thiếu chiều trait (P1/lỗi ngữ nghĩa im lặng)**: hai trait cùng tên phương thức trên một kiểu có thể đè nhau trong bảng tra — dyn của trait thứ hai trả thân trait thứ nhất; tái hiện với thân mặc định (ST-513e/g), ca cả-hai-ghi-đè đang recon ở P1. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) · recon P1 ST-514 | **mở** (đóng khi xong lát P1: khoá `(trait, type, method)`, gọi tĩnh mơ hồ bị chối lúc biên dịch). **Recon ST-514 bổ sung**: ca cả-hai-ghi-đè đã bị `VS0302` chặn sớm (corpus đổi 0 nếu nới hai-trait-khác-nhau kèm sửa `lower_fn` `.find()` và derives một `HImpl{None}`); lỗi lặng im tái hiện là ca trộn mặc-định/ghi-đè. Inherent impl là bề mặt có thật: inherent↔trait cùng method phải giữ chặn `VS0302` bằng nhánh thông điệp riêng theo chiều — khoá bộ ba thuần sẽ tự cho lọt ca hỗn hợp này nếu không chốt luật riêng |
 | 226 | **Đặc cách phương thức builtin viết tay rải rác (P3/tổ chức)**: `Span.to_str` rồi `Error.show()` đều là ngoại lệ cứng ở lower và tyck; thêm nữa sẽ rối. Hướng gom thành một bảng đăng ký phương thức builtin dùng chung cho lower, tyck và runtime. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) | **mở** (ghi sổ, chưa làm trong đợt này) |
 | 227 | **Int trá hình trong ô `float` ở runtime (P0/lỗ hổng kiểu kiểu VD-241)**: int literal vào `float` được nới tĩnh (ST-513i thống nhất theo biên let, đóng #218) nhưng không có chuyển đổi runtime — `let x: float = 1` lưu `Value::Int`, lộ qua `json.encode(x)` = `1` (không phải `1.0`), hằng `9007199254740993` giữ nguyên chính xác, `math.abs(x)` trap `VS0501`; không tồn tại `Op::IntToFloat`. #218 đóng ở tầng tĩnh; mục này là hệ quả runtime của cùng lát gỡ carve-out. | P0 ST-514 đo thật hai đường interp/VM (`/tmp/opencode/audit-fleet/p0-int-float-beam-2026-12-11.md`, phiên chính tái hiện khớp) | **mở** (dừng báo Agent 0 theo chỉ đạo P0-1; chờ chốt lát chuyển đổi runtime tại biên lưu trữ, thiết kế recon đang chạy) |
+| 228 | **`dyn Sub` không gọi được method của siêu-trait (P1 kề/loi thiếu)**: `lower_trait` chỉ push method trực tiếp vào `trait_methods` (`khai_bao.rs:645-660`) nên `dyn Sub→b()` bị `VS0412` kể cả đúng kiểu trong khi tĩnh và `dyn Base` chạy; runtime phía dưới đã trait-blind đủ. Upcast `dyn Sub→dyn Base` cũng `VS0412` (nợ riêng cùng mục). | Đo P1 kề ST-514 (`/tmp/opencode/audit-fleet/p1-supertrait-dyn-beam-2026-12-11.md`, chiếu interp≡VM) | **mở** (lát tối thiểu: flatten BFS hàng tổ tiên vào `trait_methods` kèm trường origin, sau/cùng lát P0 struct; corpus đổi 0) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
@@ -421,8 +422,8 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 
 | Chỉ số | Số |
 |---|---|
-| Tổng dòng bảng chính | **227** (1..227; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **7** (#217, #222, #223, #224, #225, #226, #227) |
+| Tổng dòng bảng chính | **228** (1..228; thiếu `#205`; #109 tách `a`/`b`) |
+| `mở` | **8** (#217, #222, #223, #224, #225, #226, #227, #228) |
 | `đóng` | **215** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
@@ -430,7 +431,7 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 7 mở + 215 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **227** dòng.
+Kiểm: 8 mở + 215 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **228** dòng.
 
 ## 9. Nhật ký cập nhật
 
