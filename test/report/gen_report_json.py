@@ -511,6 +511,48 @@ ROUNDS[136] = {
     "license": "# R136 — ViScript, vòng 136 (ST-521 char_count + sổ tay phương thức + bytes.from_list) — sinh bởi gen_report_json.py\n",
 }
 
+
+# **R137**: Sóng ST-522 fast-path ASCII cho str.slice/char_at.
+ROUNDS[137] = {
+    "head": "29f14ba0a81562e25ca57adb355263e88cf0b32b",
+    "build_id": "R137-viscript-2026-12-12",
+    "commits": {
+        "ST-522a": ["29f14ba0"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-522a": "DONE 29f14ba0: fast-path ASCII cho str.slice/char_at (tiền tố byte ASCII ⇒ cắt byte/một byte), fallback chars(); release hậu tố 1490→93 ms (~16×), worst +4,6%",
+    },
+    "blocked_q": {},
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại 29f14ba0; psvn PASS tại 29f14ba0 (smoke 126/126, 0 fail).",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 (seed 3523158054, 68,0 s) sau ST-522a; không đổi VBC1/Value/ABI.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 577,
+        "note": "test/std 79 ca (str_slice thêm 11 ca ASCII/hỗn hợp); stdlib_it 345; test char_at mới; smoke 126/126; API-STD 323 không đổi.",
+    },
+    "perf": {
+        "baseline": "Release, 2000 vòng, chuỗi 1M 'a': hậu tố 1490 ms, tiền tố 68 ms; Vi hậu tố 746 ms; worst (ASCII + 'đ' cuối) 1493 ms.",
+        "host": "ps (Linux x86_64) + psvn (Windows x86_64)",
+        "linux_gate": "PASS: gate --fast; vis-diff 100k lech=0; stdlib_it 345; smoke 126/126.",
+        "windows_gate": "PASS: psvn gate --fast tại 29f14ba0; smoke 126/126.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "Sau vá: hậu tố ASCII 93 ms (~16×), tiền tố 66 ms, Vi hậu tố 772 ms (+3,5%), worst 1562 ms (+4,6%); debug hậu tố 19,0→1,82 s (~10,6×), worst +28% (chỉ debug).",
+    },
+    "license": "# R137 — ViScript, vòng 137 (ST-522 fast-path ASCII str.slice/char_at) — sinh bởi gen_report_json.py\n",
+}
+
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()

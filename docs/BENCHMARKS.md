@@ -159,7 +159,10 @@ Kỹ thuật tạo bước nhảy Sóng 111 (`ST-420a`/`ST-420b`/`ST-420c`, VD-5
 > **Đo lại 2026-12-12 (`ST-521a`/`VD-614`)**: nhánh `char_count` ngoài ASCII bằng bộ lọc byte
 > đã bị thay bằng `chars().count()` — trên `str.repeat("ế", 250000)` 2000 vòng (50M scalar):
 > release **51 → 13 ms** (~3,9×), debug **1227 → 13 ms** (~94×). ASCII vẫn giữ `s.len()` O(1);
-> phương thức `str.len` giữ nguyên (`chars().count()`) vì đo release không cải thiện.
+> phương thức `str.len` giữ nguyên (`chars().count()`) vì đo release không cải thiện.>
+> **Đo lại 2026-12-12 (`ST-522a`/`VD-615`)**: fast-path ASCII cho `str.slice`/`str.char_at` —
+> release hậu tố 1M×2000 **1490 → 93 ms** (~16×), chuỗi Việt +3,5%, worst +4,6%; debug hậu tố
+> **19,0 → 1,82 s** (~10,6×), worst +28% (chỉ binary debug).
 
 Parity: `VIS_DIFF_N=100000 ./bin/vis-diff` cho `lech=0` (95.471/100.000 chương trình chạy được, seed 3523158054); `fuzz_mutate` + `worker_leak_it` sạch; clippy `-D warnings` toàn workspace PASS.
 
