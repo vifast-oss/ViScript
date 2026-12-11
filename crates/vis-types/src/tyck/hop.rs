@@ -6,6 +6,131 @@
 
 use super::*;
 
+/// **ST-514 #223 constructor-shaped**: biểu thức dựng bằng constructor
+/// `Some`/`Ok`/`Err`/`None` (kể cả đuôi if/match toàn constructor) — tyck để
+/// `{error}` thay chỗ suy từ đích cho các constructor này (placeholder của
+/// builtin inference), nên cổng coi như đã xác định bởi đích.
+fn co_tao_hinh_ctor(e: &HExpr) -> bool {
+    fn than_ctor(stmts: &[vis_hir::hir::HStmt]) -> bool {
+        match stmts.last() {
+            Some(vis_hir::hir::HStmt::Expr(e)) => co_tao_hinh_ctor(e),
+            Some(vis_hir::hir::HStmt::If {
+                then, elifs, else_, ..
+            }) => {
+                than_ctor(then)
+                    && elifs.iter().all(|(_, ss)| than_ctor(ss))
+                    && else_
+                        .as_deref()
+                        .is_some_and(|ss| !ss.is_empty() && than_ctor(ss))
+            }
+            Some(vis_hir::hir::HStmt::Match { arms, .. }) => {
+                !arms.is_empty() && arms.iter().all(|a| than_ctor(&a.body))
+            }
+            _ => false,
+        }
+    }
+    match e {
+        HExpr::Call { callee, .. } => match callee.as_ref() {
+            HExpr::Var { name, .. } => matches!(name.as_str(), "Some" | "Ok" | "Err" | "None"),
+            _ => false,
+        },
+        HExpr::EnumLit { variant, .. } => {
+            matches!(variant.as_str(), "Some" | "Ok" | "Err" | "None")
+        }
+        HExpr::Opt { value: None, .. } => true,
+        // `None` trần ở HIR là `Var{name:"None"}` (xem `vd238::la_none_bare`).
+        HExpr::Var { name, .. } if name == "None" => true,
+        // `Some(x)` hạ thành nút `Opt` (không phải Call) — placeholder `{error}`
+        // của builtin inference nằm ở phía trong, đã được coerce so với đích.
+        HExpr::Opt { value: Some(_), .. } => true,
+        HExpr::If {
+            then, elifs, else_, ..
+        } => {
+            than_ctor(then)
+                && elifs.iter().all(|(_, ss)| than_ctor(ss))
+                && !else_.is_empty()
+                && than_ctor(else_)
+        }
+        HExpr::Match { arms, .. } => !arms.is_empty() && arms.iter().all(|a| than_ctor(&a.body)),
+        _ => false,
+    }
+}
+
+// **ST-514 #223 trực-tiếp-dựng**: cổng kiểu-cuối chỉ áp cho biểu thức dựng giá trị
+// trực tiếp tại chỗ (literal/container/record/lambda/đuôi if-match toàn trực-tiếp).
+// Nguồn qua pipeline/call/field/variable mang `{error}` placeholder của suy-diễn
+// tyck (vd `[...] | get a`, `cmd ls | where`) không bị cổng chạm.
+pub(crate) fn truc_tiep_dung(e: &HExpr) -> bool {
+    match e {
+        HExpr::List { .. }
+        | HExpr::Set { .. }
+        | HExpr::Map { .. }
+        | HExpr::Tuple { .. }
+        | HExpr::Record { .. }
+        | HExpr::EnumLit { .. }
+        | HExpr::With { .. } => true,
+        // Lambda trực tiếp: thuộc miền lát lambda-expect (điền param từ Fn-expect),
+        // cổng này không chạm — lambda trong list vẫn bị bắt qua ListLit bao ngoài.
+        HExpr::Lambda { .. } => false,
+        HExpr::Opt { value: Some(v), .. } => truc_tiep_dung(v),
+        HExpr::If {
+            then, elifs, else_, ..
+        } => {
+            than_truc_tiep(then)
+                && elifs.iter().all(|(_, ss)| than_truc_tiep(ss))
+                && !else_.is_empty()
+                && than_truc_tiep(else_)
+        }
+        HExpr::Match { arms, .. } => {
+            !arms.is_empty() && arms.iter().all(|a| than_truc_tiep(&a.body))
+        }
+        _ => false,
+    }
+}
+
+fn than_truc_tiep(body: &[vis_hir::hir::HStmt]) -> bool {
+    match body.last() {
+        Some(vis_hir::hir::HStmt::Expr(e)) => truc_tiep_dung(e),
+        Some(vis_hir::hir::HStmt::If {
+            then, elifs, else_, ..
+        }) => {
+            than_truc_tiep(then)
+                && elifs.iter().all(|(_, ss)| than_truc_tiep(ss))
+                && else_
+                    .as_deref()
+                    .is_some_and(|ss| !ss.is_empty() && than_truc_tiep(ss))
+        }
+        Some(vis_hir::hir::HStmt::Match { arms, .. }) => {
+            !arms.is_empty() && arms.iter().all(|a| than_truc_tiep(&a.body))
+        }
+        Some(vis_hir::hir::HStmt::Scope { body, .. })
+        | Some(vis_hir::hir::HStmt::Block { body, .. }) => than_truc_tiep(body),
+        _ => false,
+    }
+}
+
+/// Đuôi thân toàn constructor-shaped (cho wrapper D dùng phantom theo thân).
+fn than_ctor_hinh(body: &[vis_hir::hir::HStmt]) -> bool {
+    match body.last() {
+        Some(vis_hir::hir::HStmt::Expr(e)) => co_tao_hinh_ctor(e),
+        Some(vis_hir::hir::HStmt::If {
+            then, elifs, else_, ..
+        }) => {
+            than_ctor_hinh(then)
+                && elifs.iter().all(|(_, ss)| than_ctor_hinh(ss))
+                && else_
+                    .as_deref()
+                    .is_some_and(|ss| !ss.is_empty() && than_ctor_hinh(ss))
+        }
+        Some(vis_hir::hir::HStmt::Match { arms, .. }) => {
+            !arms.is_empty() && arms.iter().all(|a| than_ctor_hinh(&a.body))
+        }
+        Some(vis_hir::hir::HStmt::Scope { body, .. })
+        | Some(vis_hir::hir::HStmt::Block { body, .. }) => than_ctor_hinh(body),
+        _ => false,
+    }
+}
+
 impl<'a> Checker<'a> {
     // ----- kiểu: so khớp, tự nâng, tên kiểu -----
 
@@ -251,6 +376,27 @@ impl<'a> Checker<'a> {
         self.co_impl_trait(from, tr)
     }
 
+    /// **ST-514 #223**: `{error}` ở BẤT KỲ độ sâu nào (kể cả trần).
+    fn chua_error_bat_ky(t: &Type) -> bool {
+        match t {
+            Type::Error => true,
+            Type::List(a) | Type::Set(a) | Type::Stream(a) | Type::Opt(a) => {
+                Self::chua_error_bat_ky(a)
+            }
+            Type::Map(k, v) | Type::Result(k, v) => {
+                Self::chua_error_bat_ky(k) || Self::chua_error_bat_ky(v)
+            }
+            Type::Fn(ps, r) => ps.iter().any(Self::chua_error_bat_ky) || Self::chua_error_bat_ky(r),
+            Type::TypeRef { args, .. } => args.iter().any(Self::chua_error_bat_ky),
+            _ => false,
+        }
+    }
+
+    /// **ST-514 #223**: `{error}` LỒNG (độ sâu ≥ 1); trần `{error}` không tính (đường ST-28).
+    fn chua_error_long(t: &Type) -> bool {
+        !matches!(t, Type::Error) && Self::chua_error_bat_ky(t)
+    }
+
     /// So khớp **cấu trúc**; `{error}` tương thích mọi kiểu (lan truyền im lặng).
     pub(crate) fn same(&self, a: &Type, b: &Type) -> bool {
         match (a, b) {
@@ -437,6 +583,194 @@ impl<'a> Checker<'a> {
             },
             _ => None,
         }
+    }
+
+    /// **ST-514 #223**: cổng kiểu-cuối — ép biên thành công nhờ wildcard `{error}`
+    /// của `same` nhưng kiểu nguồn còn `{error}` lồng ở phần tử cuối mà không có
+    /// nguồn generic (`co_gen`), không sinh từ rỗng (`rong`, A1), và đích không tự
+    /// gánh `{error}` ⇒ `VS0412` gợi ý chú thích tại điểm khai báo.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn kiem_kieu_cuoi(
+        &mut self,
+        ok: bool,
+        from: &Type,
+        to: &Type,
+        co_gen: bool,
+        rong: bool,
+        truc_tiep: bool,
+        span: Span,
+        what: &str,
+    ) -> bool {
+        if ok
+            && truc_tiep
+            && Self::chua_error_long(from)
+            && !co_gen
+            && !rong
+            && !Self::chua_error_bat_ky(to)
+        {
+            self.diag(
+                MISMATCH,
+                format!(
+                    "{what}: kiểu cuối còn chứa `{{error}}` (được `{}`) — phần tử chưa suy được kiểu và không suy từ tham số generic; chú thích kiểu tường minh tại điểm khai báo hoặc điền phần tử cụ thể",
+                    self.types.show(from)
+                ),
+                span,
+            );
+            false
+        } else {
+            ok
+        }
+    }
+
+    /// **ST-514 #223 phantom Ok/Err**: `Err(e)` để tham số `Ok` là `{error}` ảo và
+    /// ngược lại — thay phía ảo bằng phía đích trước khi cổng xét `{error}` lồng,
+    /// tránh bắn oan idiom `return Err("...")` / tham số `Ok(v)`. Constructor-shaped
+    /// (kể cả đuôi hợp toàn constructor) ⇒ coi như đã xác định bởi đích.
+    pub(crate) fn bo_phantom_kieu(&self, e: &HExpr, from: &Type, to: &Type) -> Type {
+        if co_tao_hinh_ctor(e) {
+            return to.clone();
+        }
+        // Đệ quy theo cấu trúc: phần tử constructor trong container được thay bằng
+        // kiểu đích tương ứng (vd `[Ok(8)]` vào `list[Result[int, str]]`).
+        match (e, from, to) {
+            (HExpr::List { items, .. }, Type::List(fa), Type::List(ta)) => {
+                let eff = items
+                    .iter()
+                    .map(|it| self.bo_phantom_kieu(it, fa, ta))
+                    .find(|t| !Self::chua_error_long(t))
+                    .unwrap_or_else(|| (**fa).clone());
+                Type::List(Box::new(eff))
+            }
+            (HExpr::Set { items, .. }, Type::Set(fa), Type::Set(ta)) => {
+                let eff = items
+                    .iter()
+                    .map(|it| self.bo_phantom_kieu(it, fa, ta))
+                    .find(|t| !Self::chua_error_long(t))
+                    .unwrap_or_else(|| (**fa).clone());
+                Type::Set(Box::new(eff))
+            }
+            (HExpr::Map { entries, .. }, Type::Map(fk, fv), Type::Map(tk, tv)) => {
+                let eff_k = entries
+                    .iter()
+                    .map(|(k, _)| self.bo_phantom_kieu(k, fk, tk))
+                    .find(|t| !Self::chua_error_long(t))
+                    .unwrap_or_else(|| (**fk).clone());
+                let eff_v = entries
+                    .iter()
+                    .map(|(_, v)| self.bo_phantom_kieu(v, fv, tv))
+                    .find(|t| !Self::chua_error_long(t))
+                    .unwrap_or_else(|| (**fv).clone());
+                Type::Map(Box::new(eff_k), Box::new(eff_v))
+            }
+            (
+                HExpr::Tuple { items, .. },
+                Type::TypeRef {
+                    name: fn_name,
+                    args: fargs,
+                },
+                Type::TypeRef {
+                    name: tn_name,
+                    args: targs,
+                },
+            ) if fn_name == tn_name && fn_name == "tuple" && fargs.len() == targs.len() => {
+                Type::TypeRef {
+                    name: fn_name.clone(),
+                    args: items
+                        .iter()
+                        .enumerate()
+                        .map(|(idx, it)| self.bo_phantom_kieu(it, &fargs[idx], &targs[idx]))
+                        .collect(),
+                }
+            }
+            (HExpr::Opt { value: Some(v), .. }, Type::Opt(fa), Type::Opt(ta)) => {
+                Type::Opt(Box::new(self.bo_phantom_kieu(v, fa, ta)))
+            }
+            (HExpr::Call { callee, args, .. }, _, _) => {
+                // `Ok`/`Err`/`Some` là constructor đã bắt ở đầu; còn lại giữ nguyên.
+                let _ = (callee, args);
+                from.clone()
+            }
+            _ => from.clone(),
+        }
+    }
+
+    /// Wrapper A (#223): base `coerce_e`, nguồn là biểu thức.
+    pub(crate) fn coerce_cuoi(&mut self, e: &HExpr, from: &Type, to: &Type, what: &str) -> bool {
+        let ok = self.coerce_e(e, from, to, what);
+        let (cg, cr) = (self.expr_co_gen(e), self.expr_rong_sym(e));
+        let from_hieu = self.bo_phantom_kieu(e, from, to);
+        let truc = truc_tiep_dung(e);
+        self.kiem_kieu_cuoi(ok, &from_hieu, to, cg, cr, truc, e.span(), what)
+    }
+
+    /// Wrapper B (#223): base `coerce_e_dest`; `co_gen_opt` = cờ capture ở đuôi thân.
+    pub(crate) fn coerce_e_dest_cuoi(
+        &mut self,
+        e: &HExpr,
+        from: &Type,
+        to: &Type,
+        dest_raw: Option<&Type>,
+        what: &str,
+        co_gen_opt: Option<bool>,
+    ) -> bool {
+        let ok = self.coerce_e_dest(e, from, to, dest_raw, what);
+        let cg = co_gen_opt.unwrap_or_else(|| self.expr_co_gen(e));
+        let from_hieu = self.bo_phantom_kieu(e, from, to);
+        let truc = truc_tiep_dung(e);
+        self.kiem_kieu_cuoi(
+            ok,
+            &from_hieu,
+            to,
+            cg,
+            self.expr_rong_sym(e),
+            truc,
+            e.span(),
+            what,
+        )
+    }
+
+    /// Wrapper C (#223): base `coerce` thẳng (giữ chẩn đoán cũ từng byte).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn coerce_cuoi_thang(
+        &mut self,
+        from: &Type,
+        to: &Type,
+        span: Span,
+        what: &str,
+        co_gen: bool,
+        rong: bool,
+        truc_tiep: bool,
+    ) -> bool {
+        let ok = self.coerce(from, to, span, what);
+        self.kiem_kieu_cuoi(ok, from, to, co_gen, rong, truc_tiep, span, what)
+    }
+
+    /// Wrapper D (#223): đuôi thân dạng câu lệnh; cờ nguồn là giá trị đã capture.
+    pub(crate) fn coerce_cuoi_st(
+        &mut self,
+        body: &[vis_hir::hir::HStmt],
+        from: &Type,
+        to: &Type,
+        span: Span,
+        what: &str,
+        co_gen_captured: bool,
+    ) -> bool {
+        let ok = self.coerce(from, to, span, what);
+        let from_hieu: Type = if than_ctor_hinh(body) {
+            to.clone()
+        } else {
+            from.clone()
+        };
+        self.kiem_kieu_cuoi(
+            ok,
+            &from_hieu,
+            to,
+            co_gen_captured,
+            self.than_rong_sym(body),
+            than_truc_tiep(body),
+            span,
+            what,
+        )
     }
 
     pub(crate) fn coerce_e(&mut self, e: &HExpr, from: &Type, to: &Type, what: &str) -> bool {

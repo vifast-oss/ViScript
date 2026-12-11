@@ -17,6 +17,7 @@ pub(crate) struct EnvSnap {
     env: Vec<Option<Type>>,
     mutable: Vec<bool>,
     gen_sym: Vec<bool>,
+    empty_sym: Vec<bool>,
 }
 
 impl<'a> Checker<'a> {
@@ -26,6 +27,7 @@ impl<'a> Checker<'a> {
             env: self.env.clone(),
             mutable: self.mutable.clone(),
             gen_sym: self.gen_sym.clone(),
+            empty_sym: self.empty_sym.clone(),
         }
     }
 
@@ -34,6 +36,7 @@ impl<'a> Checker<'a> {
         self.env = snap.env;
         self.mutable = snap.mutable;
         self.gen_sym = snap.gen_sym;
+        self.empty_sym = snap.empty_sym;
     }
 
     /// Kiểu phần tử khi `for` duyệt `iter` (tách khỏi `mod.rs` để giữ R1).
@@ -97,10 +100,18 @@ impl<'a> Checker<'a> {
             match body.last() {
                 Some(vis_hir::hir::HStmt::Expr(e)) => {
                     let dest_raw = self.cur_ret_raw.clone();
-                    self.coerce_e_dest(e, &t, want, dest_raw.as_ref(), "giá trị trả về");
+                    let cg = self.cuoi_co_gen;
+                    self.coerce_e_dest_cuoi(
+                        e,
+                        &t,
+                        want,
+                        dest_raw.as_ref(),
+                        "giá trị trả về",
+                        Some(cg),
+                    );
                 }
                 _ => {
-                    self.coerce(&t, want, at, "giá trị trả về");
+                    self.coerce_cuoi_st(body, &t, want, at, "giá trị trả về", self.cuoi_co_gen);
                 }
             }
         }
@@ -124,6 +135,9 @@ impl<'a> Checker<'a> {
             }
         }
         self.in_value = saved;
+        // **ST-514 #223**: capture cờ generic của đuôi thân TRƯỚC khi tra_env xoá
+        // binding trong thân — biên return/lambda đọc scratch này sau than_value.
+        self.cuoi_co_gen = self.than_co_gen(body);
         self.tra_env(snap);
         kq
     }

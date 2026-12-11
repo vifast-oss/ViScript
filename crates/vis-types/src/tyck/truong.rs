@@ -210,7 +210,7 @@ pub(super) fn kiem_default_rec(c: &mut Checker<'_>, r: &vis_hir::hir::HRec) {
             let raw = c.resolve_ann(&f.ty, f.span);
             let want = c.chuan(&super::erase_gen(&raw, &r.generics));
             let got = c.kiem_expr(d);
-            c.coerce_e(d, &got, &want, "giá trị mặc định của trường");
+            c.coerce_cuoi(d, &got, &want, "giá trị mặc định của trường");
         }
     }
     c.generic_scope = luu;
@@ -266,5 +266,5 @@ pub(super) fn kiem_const(c: &mut Checker<'_>, h: &vis_hir::hir::HConst) {
         );
         return;
     }
-    c.coerce_e(&h.value, &got, &want, "hằng");
+    c.coerce_cuoi(&h.value, &got, &want, "hằng");
 }

@@ -151,7 +151,7 @@ impl<'a> Checker<'a> {
                 for (i, a) in arg_tys.iter().enumerate() {
                     if let Some(p) = params.get(i) {
                         let p = p.clone();
-                        self.coerce_e(&args[i], a, &p, "đối số");
+                        self.coerce_cuoi(&args[i], a, &p, "đối số");
                     }
                 }
                 for (n, t, sp) in &named_tys {
@@ -209,13 +209,13 @@ impl<'a> Checker<'a> {
                     (Type::List(elem), true) => (**elem).clone(),
                     _ => p.1.clone(),
                 };
-                self.coerce_e(&args[i], t, &want, "đối số");
+                self.coerce_cuoi(&args[i], t, &want, "đối số");
             } else if sig.variadic {
                 // ST-27: đối số **thừa** rơi vào `...rest` — kiểm theo **kiểu phần tử** của nó.
                 if let Some(p) = sig.params.last() {
                     if let Type::List(elem) = &p.1 {
                         let want = (**elem).clone();
-                        self.coerce_e(&args[i], t, &want, "đối số");
+                        self.coerce_cuoi(&args[i], t, &want, "đối số");
                     }
                 }
             }
@@ -231,7 +231,7 @@ impl<'a> Checker<'a> {
                     }
                     da_gap.push(n);
                     let want = p.1.clone();
-                    self.coerce_e(a, &t, &want, "đối số có tên");
+                    self.coerce_cuoi(a, &t, &want, "đối số có tên");
                 }
                 None => self.diag(
                     ARG_COUNT,
@@ -578,7 +578,7 @@ impl<'a> Checker<'a> {
                     for (i, a) in args.iter().enumerate() {
                         if let (Some(want), Some(t)) = (sig.params.get(i), arg_tys.get(i)) {
                             let want = want.clone();
-                            self.coerce_e(a, t, &want, "đối số");
+                            self.coerce_cuoi(a, t, &want, "đối số");
                         }
                     }
                     return Some(ret);

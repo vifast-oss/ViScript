@@ -304,7 +304,7 @@ pub(crate) fn kiem_std_method(
         let at = c.kiem_expr(a);
         if let Some(p) = f.params.get(i + 1) {
             let pt = crate::tyck::thay_gen(&p.sang_type(), &bang);
-            c.coerce_e(a, &at, &pt, "đối số");
+            c.coerce_cuoi(a, &at, &pt, "đối số");
         }
     }
     Some(crate::tyck::thay_gen(&f.ret.sang_type(), &bang))
@@ -430,6 +430,69 @@ impl<'a> super::super::Checker<'a> {
         }
     }
 
+    /// **#223 A1**: biểu thức "sinh từ container rỗng" (provenance đệ quy):
+    /// literal rỗng và container toàn phần tử-rỗng là rỗng; `Var` đọc cờ `empty_sym`;
+    /// `push` trên base rỗng giữ rỗng (assign `xs = xs.push(..)`); còn lại false.
+    pub(crate) fn expr_rong_sym(&self, e: &HExpr) -> bool {
+        match e {
+            // `None` trần (Var tên "None", có thể mang sym builtin) tự xác định.
+            HExpr::Var { name, .. } if name == "None" => true,
+            HExpr::Var { sym, .. } => match sym {
+                Some(id) => self.empty_sym.get(*id as usize).copied().unwrap_or(false),
+                None => false,
+            },
+            HExpr::List { items, .. } | HExpr::Set { items, .. } | HExpr::Tuple { items, .. } => {
+                items.iter().all(|a| self.expr_rong_sym(a))
+            }
+            HExpr::Map { entries, .. } => entries
+                .iter()
+                .all(|(k, v)| self.expr_rong_sym(k) && self.expr_rong_sym(v)),
+            HExpr::Call {
+                callee,
+                args,
+                named,
+                ..
+            } => {
+                let la_push = matches!(
+                    callee.as_ref(),
+                    HExpr::Field { name, .. } if name == "push"
+                );
+                if la_push && args.len() == 1 && named.is_empty() {
+                    if let HExpr::Field { base, .. } = callee.as_ref() {
+                        return self.expr_rong_sym(base);
+                    }
+                }
+                false
+            }
+            // `None` trần: giá trị tự nó xác định (không mang tải `{error}`) —
+            // nhập vai `rong` để cổng #223 không bắn `[None]` vào `list[T?]` hợp lệ.
+            HExpr::Opt { value, .. } => match value {
+                Some(v) => self.expr_rong_sym(v),
+                None => true,
+            },
+            HExpr::Try { expr, .. } => self.expr_rong_sym(expr),
+            HExpr::Ref { expr, .. } | HExpr::Await { expr, .. } => self.expr_rong_sym(expr),
+            HExpr::With { base, fields, .. } => {
+                self.expr_rong_sym(base) && fields.iter().all(|(_, f)| self.expr_rong_sym(f))
+            }
+            HExpr::EnumLit { args, .. } => args.iter().all(|a| self.expr_rong_sym(a)),
+            HExpr::Lit { .. }
+            | HExpr::Bin { .. }
+            | HExpr::Un { .. }
+            | HExpr::Field { .. }
+            | HExpr::Index { .. }
+            | HExpr::Record { .. }
+            | HExpr::If { .. }
+            | HExpr::Match { .. }
+            | HExpr::Lambda { .. }
+            | HExpr::ChanNew { .. }
+            | HExpr::Spawn { .. }
+            | HExpr::CmdBlock { .. }
+            | HExpr::Interp { .. }
+            | HExpr::Error { .. } => false,
+        }
+    }
+
     pub(crate) fn stmt_co_gen(&self, s: &HStmt) -> bool {
         match s {
             HStmt::Expr(e) => self.expr_co_gen(e),
@@ -463,6 +526,37 @@ impl<'a> super::super::Checker<'a> {
 
     pub(crate) fn than_co_gen(&self, body: &[HStmt]) -> bool {
         body.last().is_some_and(|s| self.stmt_co_gen(s))
+    }
+
+    /// **#223 A1**: câu lệnh "sinh từ rỗng" theo **giá trị chảy ra** của nó
+    /// (điểm khác `stmt_co_gen` ở phép nối: đuôi if/match là rỗng chỉ khi **mọi**
+    /// nhánh đuôi đều rỗng — cổng cuối chỉ miễn trừ khi chắc chắn).
+    pub(crate) fn stmt_rong_sym(&self, s: &HStmt) -> bool {
+        match s {
+            HStmt::Expr(e) => self.expr_rong_sym(e),
+            HStmt::If {
+                then, elifs, else_, ..
+            } => {
+                self.than_rong_sym(then)
+                    && elifs.iter().all(|(_, ss)| self.than_rong_sym(ss))
+                    && else_.as_deref().is_some_and(|ss| self.than_rong_sym(ss))
+            }
+            HStmt::Match { arms, .. } => arms.iter().all(|a| self.than_rong_sym(&a.body)),
+            HStmt::Scope { body, .. } | HStmt::Block { body, .. } => self.than_rong_sym(body),
+            HStmt::Let { .. }
+            | HStmt::Var { .. }
+            | HStmt::Assign { .. }
+            | HStmt::For { .. }
+            | HStmt::While { .. }
+            | HStmt::Loop { .. }
+            | HStmt::Return { .. }
+            | HStmt::Break { .. }
+            | HStmt::Continue { .. } => false,
+        }
+    }
+
+    pub(crate) fn than_rong_sym(&self, body: &[HStmt]) -> bool {
+        body.last().is_some_and(|s| self.stmt_rong_sym(s))
     }
 
     pub(crate) fn cond_co_gen(&self, c: &HCond) -> bool {
@@ -590,7 +684,7 @@ pub(super) fn kiem_truong_ban_ghi(
         match c.types.field(*id, n) {
             Some(f) => {
                 let want = f.ty.clone();
-                c.coerce_e(v, &vt, &want, "trường bản ghi");
+                c.coerce_cuoi(v, &vt, &want, "trường bản ghi");
             }
             None => c.diag(
                 super::super::NO_FIELD,

@@ -226,7 +226,7 @@ impl<'a> Checker<'a> {
                             match self.types.field(id, n) {
                                 Some(f) => {
                                     let want = f.ty.clone();
-                                    self.coerce_e(v, &vt, &want, "`with` cập nhật trường");
+                                    self.coerce_cuoi(v, &vt, &want, "`with` cập nhật trường");
                                 }
                                 None => self.diag(
                                     NO_FIELD,
@@ -282,6 +282,7 @@ impl<'a> Checker<'a> {
             } => {
                 let subj = self.kiem_expr(subject);
                 let co_subj = self.expr_co_gen(subject);
+                let rong_subj = self.expr_rong_sym(subject);
                 let mut acc: Option<Type> = None;
                 for arm in arms {
                     // **VD-260**: binding của nhánh chỉ sống trong nhánh.
@@ -293,6 +294,7 @@ impl<'a> Checker<'a> {
                     self.kiem_or_bind(&arm.pat, &subj, &uses);
                     self.bind_pat(&arm.pat, &subj);
                     self.dat_co_pat(&arm.pat, co_subj);
+                    self.dat_rong_pat(&arm.pat, rong_subj);
                     if let Some(g) = &arm.guard {
                         let gt = self.kiem_expr(g);
                         self.coerce(&gt, &Type::Bool, g.span(), "guard `if`");
@@ -356,26 +358,35 @@ impl<'a> Checker<'a> {
                     let dest_raw = (*ret).clone();
                     match body {
                         vis_hir::hir::HBody::Expr(e) => {
-                            self.coerce_e_dest(
+                            self.coerce_e_dest_cuoi(
                                 e,
                                 &body_ty,
                                 &declared,
                                 Some(&dest_raw),
                                 "thân lambda",
+                                None,
                             );
                         }
                         vis_hir::hir::HBody::Stmts(st) => match st.last() {
                             Some(vis_hir::hir::HStmt::Expr(e)) => {
-                                self.coerce_e_dest(
+                                self.coerce_e_dest_cuoi(
                                     e,
                                     &body_ty,
                                     &declared,
                                     Some(&dest_raw),
                                     "thân lambda",
+                                    Some(self.cuoi_co_gen),
                                 );
                             }
                             _ => {
-                                self.coerce(&body_ty, &declared, *span, "thân lambda");
+                                self.coerce_cuoi_st(
+                                    st,
+                                    &body_ty,
+                                    &declared,
+                                    *span,
+                                    "thân lambda",
+                                    self.cuoi_co_gen,
+                                );
                             }
                         },
                     }
@@ -518,8 +529,10 @@ impl<'a> Checker<'a> {
                 let uses = super::pat::than_uses(then_body);
                 self.kiem_or_bind(pat, &vt, &uses);
                 let co_val = self.expr_co_gen(value);
+                let rong_val = self.expr_rong_sym(value);
                 self.bind_pat(pat, &vt);
                 self.dat_co_pat(pat, co_val);
+                self.dat_rong_pat(pat, rong_val);
             }
         }
     }
@@ -558,7 +571,15 @@ impl<'a> Checker<'a> {
             let g = g.clone();
             let w = want.clone();
             let at = args.get(i).map(|a| a.span()).unwrap_or(span);
-            self.coerce(&g, &w, at, &format!("đối số `{name}`"));
+            let (cg, cr) = match args.get(i) {
+                Some(a) => (self.expr_co_gen(a), self.expr_rong_sym(a)),
+                None => (false, false),
+            };
+            let truc = match args.get(i) {
+                Some(a) => super::hop::truc_tiep_dung(a),
+                None => false,
+            };
+            self.coerce_cuoi_thang(&g, &w, at, &format!("đối số `{name}`"), cg, cr, truc);
         }
     }
 
@@ -624,7 +645,15 @@ impl<'a> Checker<'a> {
             let t = self.kiem_expr(a);
             if let Some(f) = fields.get(i) {
                 let want = f.ty.clone();
-                self.coerce(&t, &want, a.span(), "đối số biến thể");
+                self.coerce_cuoi_thang(
+                    &t,
+                    &want,
+                    a.span(),
+                    "đối số biến thể",
+                    self.expr_co_gen(a),
+                    self.expr_rong_sym(a),
+                    super::hop::truc_tiep_dung(a),
+                );
             }
         }
         Type::Enum(id)

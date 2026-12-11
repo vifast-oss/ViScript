@@ -214,6 +214,9 @@ pub(crate) struct Checker<'a> {
     /// **Phải** vào [`EnvSnap`](super::flow::EnvSnap) như `env` (khác `let_cap_tep`
     /// đơn điệu cấp tệp): cờ binding nhánh chết khi ra khỏi nhánh.
     gen_sym: Vec<bool>,
+    /// **#223 A1**: `empty_sym[sym]` = giá trị của sym **sinh từ container literal
+    /// rỗng** (provenance, không xoá khi push) — cổng cuối #223 miễn trừ nguồn này.
+    empty_sym: Vec<bool>,
     types_of_expr: Vec<Type>,
     file_expr_types: Vec<Type>,
     item_types: Vec<(String, Type)>,
@@ -222,6 +225,10 @@ pub(crate) struct Checker<'a> {
     /// **ST-514 lát B′**: kiểu trả **khai báo gốc** (chưa erase/resolve — `TypeRef{Hop,[T]}`)
     /// của hàm/method đang kiểm, làm đích cổng chặt khi ghi B′ ở return. `None` trong lambda.
     cur_ret_raw: Option<Type>,
+    /// **ST-514 #223**: cờ generic của đuôi thân vừa kiểm (capture trước `tra_env`
+    /// trong `kiem_than_ngu_canh`, đọc ngay sau bởi biên return/lambda). **Không**
+    /// vào `EnvSnap` — scratch đọc-ngay, khôi phục sẽ ghi đè chính capture.
+    cuoi_co_gen: bool,
     /// >0 ⇒ **không** ghi chẩn đoán (lượt khai báo trước, tránh báo trùng — ST-12b).
     quiet: u32,
     /// Chữ ký đầy đủ của hàm **khai trong tệp** (tên tham số + có mặc định), theo `sym`.
@@ -261,11 +268,13 @@ impl<'a> Checker<'a> {
             mutable: vec![false; n],
             let_cap_tep: vec![false; n],
             gen_sym: vec![false; n],
+            empty_sym: vec![false; n],
             types_of_expr: Vec::new(),
             file_expr_types: Vec::new(),
             item_types: Vec::new(),
             cur_ret: None,
             cur_ret_raw: None,
+            cuoi_co_gen: false,
             quiet: 0,
             sigs: vec![None; n],
             loop_depth: 0,
@@ -416,6 +425,20 @@ impl<'a> Checker<'a> {
     pub(crate) fn dat_co_pat(&mut self, pat: &HPat, co: bool) {
         if co {
             ghi_nhan_let_cap_tep(pat, &mut self.gen_sym);
+        }
+    }
+
+    /// **#223 A1**: ghi cờ sinh-từ-rỗng cho một sym (overwrite, guard như `set_gen`).
+    pub(crate) fn set_rong(&mut self, sym: u32, rong: bool) {
+        if let Some(slot) = self.empty_sym.get_mut(sym as usize) {
+            *slot = rong;
+        }
+    }
+
+    /// **#223 A1**: đặt cờ rỗng cho mọi sym của pattern (set-only-true).
+    pub(crate) fn dat_rong_pat(&mut self, pat: &HPat, rong: bool) {
+        if rong {
+            ghi_nhan_let_cap_tep(pat, &mut self.empty_sym);
         }
     }
 
@@ -573,7 +596,7 @@ impl<'a> Checker<'a> {
                     }
                     if let Some(d) = &p.default {
                         let dty = self.kiem_expr(d);
-                        self.coerce_e(d, &dty, &ty, "giá trị mặc định");
+                        self.coerce_cuoi(d, &dty, &ty, "giá trị mặc định");
                     }
                 }
                 let raw_ret = self.resolve_ann(&f.ret, f.span);
@@ -688,7 +711,7 @@ impl<'a> Checker<'a> {
                 let declared = match ty {
                     Some(ann) => {
                         let ann = self.resolve_ann(ann, init.span());
-                        self.coerce_e(init, &declared, &ann, "khai báo `let`");
+                        self.coerce_cuoi(init, &declared, &ann, "khai báo `let`");
                         ann
                     }
                     None => declared,
@@ -718,8 +741,10 @@ impl<'a> Checker<'a> {
                 // Chỉ chụp khi thật có `else` (không làm chậm mọi `let` thường).
                 let truoc = else_.as_ref().map(|_| self.luu_env());
                 let co_init = self.expr_co_gen(init);
+                let rong_init = self.expr_rong_sym(init);
                 self.bind_pat(pat, &pat_subj);
                 self.dat_co_pat(pat, co_init);
+                self.dat_rong_pat(pat, rong_init);
                 if let Some(e) = else_ {
                     if let Some(truoc) = truoc {
                         self.tra_env(truoc);
@@ -745,6 +770,7 @@ impl<'a> Checker<'a> {
                     // chính khối `else` đã bị từ chối.
                     self.bind_pat(pat, &pat_subj);
                     self.dat_co_pat(pat, co_init);
+                    self.dat_rong_pat(pat, rong_init);
                 }
                 Type::Unit
             }
@@ -760,15 +786,17 @@ impl<'a> Checker<'a> {
                 let declared = match ty {
                     Some(ann) => {
                         let ann = self.resolve_ann(ann, init.span());
-                        self.coerce_e(init, &got, &ann, "khai báo `var`");
+                        self.coerce_cuoi(init, &got, &ann, "khai báo `var`");
                         ann
                     }
                     None => got,
                 };
                 let _ = name;
                 let co_init = self.expr_co_gen(init);
+                let rong_init = self.expr_rong_sym(init);
                 self.set_ty(*sym, declared);
                 self.set_gen(*sym, co_init);
+                self.set_rong(*sym, rong_init);
                 self.set_mutable(*sym);
                 let _ = span;
                 Type::Unit
@@ -786,7 +814,9 @@ impl<'a> Checker<'a> {
                 if matches!(*op, vis_hir::hir::AssignOp::Set) {
                     if let HExpr::Var { sym: Some(id), .. } = target {
                         let co = self.expr_co_gen(value);
+                        let rong = self.expr_rong_sym(value);
                         self.set_gen(*id, co);
+                        self.set_rong(*id, rong);
                     }
                 }
                 // **VD-262**: thân phương thức — đích gán đã do `kiem_impl` (lượt khai báo) kiểm;
@@ -801,7 +831,7 @@ impl<'a> Checker<'a> {
                 let _ = span;
                 match op {
                     vis_hir::hir::AssignOp::Set => {
-                        self.coerce_e(value, &got, &wanted, "gán");
+                        self.coerce_cuoi(value, &got, &wanted, "gán");
                     }
                     _ => {
                         // `+=` … ⇒ kiểm như `target + value` rồi ép về kiểu đích.
@@ -859,8 +889,10 @@ impl<'a> Checker<'a> {
                 self.kiem_or_bind(pat, &elem, &uses);
                 self.kiem_for_phu_het(pat, &elem);
                 let co_iter = self.expr_co_gen(iter);
+                let rong_iter = self.expr_rong_sym(iter);
                 self.bind_pat(pat, &elem);
                 self.dat_co_pat(pat, co_iter);
+                self.dat_rong_pat(pat, rong_iter);
                 // ST-13b (mục 3): thân vòng lặp **bỏ** giá trị cuối, không ép `unit`.
                 self.loop_depth += 1;
                 self.kiem_than_bo(body);
@@ -907,7 +939,14 @@ impl<'a> Checker<'a> {
                             );
                         } else if !want.is_error() {
                             let dest_raw = self.cur_ret_raw.clone();
-                            self.coerce_e_dest(e, &t, &want, dest_raw.as_ref(), "`return`");
+                            self.coerce_e_dest_cuoi(
+                                e,
+                                &t,
+                                &want,
+                                dest_raw.as_ref(),
+                                "`return`",
+                                None,
+                            );
                         }
                     }
                     None => {
@@ -930,6 +969,7 @@ impl<'a> Checker<'a> {
             } => {
                 let subj = self.kiem_expr(subject);
                 let co_subj = self.expr_co_gen(subject);
+                let rong_subj = self.expr_rong_sym(subject);
                 let value = self.in_value;
                 let mut acc: Option<Type> = None;
                 for arm in arms {
@@ -939,6 +979,7 @@ impl<'a> Checker<'a> {
                     self.kiem_or_bind(&arm.pat, &subj, &uses); // ST-239 / VD-259
                     self.bind_pat(&arm.pat, &subj);
                     self.dat_co_pat(&arm.pat, co_subj);
+                    self.dat_rong_pat(&arm.pat, rong_subj);
                     if let Some(g) = &arm.guard {
                         let gt = self.kiem_expr(g);
                         self.coerce(&gt, &Type::Bool, g.span(), "guard `if`");

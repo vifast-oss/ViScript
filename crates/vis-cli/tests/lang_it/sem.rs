@@ -129,14 +129,14 @@ fn steps_cua(stderr: &str) -> usize {
     0
 }
 
-/// Tổng ca/nhóm theo cấu hình feature. Mặc định (`sqlite`) giữ nguyên 532/23; core bỏ nhóm
-/// `sqlite/` (38 ca) ⇒ 494/22. Không nới bất kỳ nhóm nào khác.
+/// Tổng ca/nhóm theo cấu hình feature. Mặc định (`sqlite`) giữ nguyên 537/23; core bỏ nhóm
+/// `sqlite/` (38 ca) ⇒ 499/22. Không nới bất kỳ nhóm nào khác.
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 532;
+const SO_CA: usize = 537;
 #[cfg(feature = "sqlite")]
 const SO_NHOM: usize = 23;
 #[cfg(not(feature = "sqlite"))]
-const SO_CA: usize = 494;
+const SO_CA: usize = 499;
 #[cfg(not(feature = "sqlite"))]
 const SO_NHOM: usize = 22;
 
@@ -239,6 +239,7 @@ fn sem_323_ca_qua_binary() {
         // (`.err` `VS0402`) và `generic/match-error-catchall` + `generic/match-error-bind` +
         // `generic/match-opt-error-du` (`.out` xanh) ⇒ **532 ca / 23 nhóm** (**482 `.vis`** + 50 `.vish`,
         // **93 `.err`**); core **494 ca / 22 nhóm**. `generic/` 20→25, `loi/` 24→25 (không nhóm mới).
+        // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +5 fixture `generic/prov-*` (3 `.out` xanh + 2 `.err` `VS0412` kiểu-cuối) ⇒ **537 ca / 23 nhóm** (**487 `.vis`** + 50 `.vish`, **94 `.err`**); core **499 ca / 22 nhóm**.
         SO_CA,
         "phải đúng {SO_CA} ca, thật {} — nhóm: {theo_nhom:?}",
         ds.len()

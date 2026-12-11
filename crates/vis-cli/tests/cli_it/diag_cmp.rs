@@ -70,15 +70,16 @@ use std::process::Command;
 // + 3 `.out` xanh (`generic/match-error-catchall`, `generic/match-error-bind`,
 // `generic/match-opt-error-du`) ⇒ **439 xanh / 60 lỗi biên dịch / 33 lỗi lúc chạy**. Tổng 532 (core 494:
 // **401 xanh / 60 lỗi biên dịch / 33 lỗi lúc chạy**).
+// **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +5 fixture `generic/prov-*` (3 `.out` xanh + 2 `.err` `VS0412`) ⇒ **443 xanh / 61 lỗi biên dịch / 33 lỗi lúc chạy**. Tổng 537 (core 499: **405 xanh / 61 lỗi biên dịch / 33 lỗi lúc chạy**).
 #[cfg(feature = "sqlite")]
-const TONG: usize = 532;
+const TONG: usize = 537;
 #[cfg(feature = "sqlite")]
-const XANH: usize = 439;
+const XANH: usize = 443;
 #[cfg(not(feature = "sqlite"))]
-const TONG: usize = 494;
+const TONG: usize = 499;
 #[cfg(not(feature = "sqlite"))]
-const XANH: usize = 401;
-const LOI_BIEN_DICH: usize = 60;
+const XANH: usize = 405;
+const LOI_BIEN_DICH: usize = 61;
 const LOI_LUC_CHAY: usize = 33;
 
 /// **VD-258** — nhóm `sqlite/` chỉ có nghĩa khi feature `sqlite` bật; cấu hình core bỏ qua.

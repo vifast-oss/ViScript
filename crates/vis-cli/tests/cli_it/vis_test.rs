@@ -49,12 +49,13 @@ use std::process::Command;
 /// `generic/match-error-thieu`, `generic/match-error-catchall`, `generic/match-error-bind`,
 /// `generic/match-error-guard`, `generic/match-opt-error-du` + `loi/match-lambda-error`;
 /// 3 `.err` `VS0402` + 3 `.out` xanh); **482 `.vis`** + 50 `.vish`, **93 `.err`**. Core 488 → **494**.
+/// **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: 532 → **537** (+5 fixture `generic/prov-*`: 3 `.out` + 2 `.err`); **487 `.vis`** + 50 `.vish`, **94 `.err`**. Core 494 → **499**.
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 532;
+const SO_CA: usize = 537;
 /// **VD-258** — `--no-default-features` không có host `std.sqlite`; `vis test` bỏ nhóm
-/// `sqlite/` (38 ca) nên kế hoạch TAP là 494, không phải 532.
+/// `sqlite/` (38 ca) nên kế hoạch TAP là 499, không phải 537.
 #[cfg(not(feature = "sqlite"))]
-const SO_CA: usize = 494;
+const SO_CA: usize = 499;
 
 /// PATH có thêm thư mục chứa `test-child` — cho fixture `.vish` gọi `test-child` bare.
 fn path_voi_tc() -> std::ffi::OsString {

@@ -128,7 +128,7 @@ impl<'a> Checker<'a> {
                 }
                 if let Some(d) = &p.default {
                     let dty = self.kiem_expr(d);
-                    self.coerce_e(d, &dty, &ty, "giá trị mặc định");
+                    self.coerce_cuoi(d, &dty, &ty, "giá trị mặc định");
                 }
             }
             let raw_ret = self.resolve_ann(&m.ret, m.span);

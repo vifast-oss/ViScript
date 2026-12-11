@@ -201,10 +201,11 @@ fn than_fuzz() {
     // `field-optional-dung`, hai ca VD-241 cũ thành `.err`).
     // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: **439** (532 ca − 93 `.err`: +3 xanh `.out`
     // `match-error-catchall`/`match-error-bind`/`match-opt-error-du`; 3 `.err` `VS0402` không vào module nguồn).
+    // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: **443** (537 ca − 94 `.err`: +3 xanh `.out` `prov-*`; 2 `.err` `VS0412` không vào module nguồn).
     assert_eq!(
         goc.len(),
-        439,
-        "phải đủ 439 module nguồn (532 ca − 93 `.err`)"
+        443,
+        "phải đủ 443 module nguồn (537 ca − 94 `.err`)"
     );
     let phut = so_phut();
     // **ST-311a (#195)**: watchdog wall-clock cho mỗi ca đột biến (mặc định 300 s khớp R37 §4.2;
