@@ -792,3 +792,18 @@ fn escape_multibyte_order_preserved() {
     assert_eq!(a.1, "中国\n", "interp: {a:?}");
     assert_eq!(b.1, a.1, "vm lệch byte; vm={b:?}");
 }
+
+/// `Span.to_str()` trên biến có annot kiểu `Span` chạy được (dispatch động về
+/// `span_method` của runtime, không kết luận thiếu impl ở tầng hạ).
+#[test]
+fn span_annot_to_str_chay_duoc() {
+    let [a, b] = chay_ca_hai(
+        "span_annot",
+        "fn main() -> ():\n    let sp: Span = Span(file: \"m.vis\", line: 3, col: 1, end_line: 3, end_col: 2)\n    print(sp.to_str())\n",
+    );
+    for r in [&a, &b] {
+        assert_eq!(r.0, 0, "{r:?}");
+        assert_eq!(r.1, "m.vis:3:1\n");
+    }
+    assert_eq!(a.1, b.1);
+}

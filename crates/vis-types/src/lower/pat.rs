@@ -279,17 +279,6 @@ impl<'a> Lowerer<'a> {
         }
         match pat {
             HPat::Bind { sym, .. } => {
-                // `Span` là kiểu dựng sẵn có phương thức ở runtime (`span_method`),
-                // không có hàm impl để dispatch tĩnh tra: giữ đường động như cũ.
-                if let Type::Record(id) = subj {
-                    if self
-                        .tbl
-                        .rec(*id)
-                        .is_some_and(|d| d.name.as_deref() == Some("Span"))
-                    {
-                        return;
-                    }
-                }
                 if self.type_env.contains_key(sym) {
                     return;
                 }
