@@ -317,7 +317,25 @@ impl<'a> Checker<'a> {
                             let want = super::super::thay_gen(&prm.sang_type(), &bang);
                             self.arg_ty(&arg_tys, i, &want, name, args, span);
                         }
-                        super::super::thay_gen(&row.ret.sang_type(), &bang)
+                        let ret = super::super::thay_gen(&row.ret.sang_type(), &bang);
+                        // **ST-523a (VD-616)**: `list.to_set()` phải áp **cùng luật khoá hợp lệ**
+                        // như literal `set{…}` — chặn `fn`/`chan`/`task`/`cap`/`dyn`/`stream`
+                        // lọt qua suy luận `set[T]` (literal đã chặn, còn đường method thì chưa).
+                        if row.id == BuiltinMethodId::ListToSet
+                            && !e.is_error()
+                            && !super::super::hop::la_kieu_khoa_hop_le(&e, self.types)
+                        {
+                            self.diag(
+                                MISMATCH,
+                                format!(
+                                    "phần tử `set` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                                    self.show(&e)
+                                ),
+                                span,
+                            );
+                            return Some(Type::Set(Box::new(Type::Error)));
+                        }
+                        ret
                     }
                     _ => match row.id {
                         BuiltinMethodId::ListMap => {

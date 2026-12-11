@@ -10,7 +10,7 @@
 | [`VISUP.md`](VISUP.md) | Hướng dẫn `visup` (trình quản lý toolchain): cài đặt, lệnh, xác thực, tích hợp. |
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, hàm, module, lỗi, thư viện chuẩn, kiến trúc. |
 | [`thu-vien-chuan.md`](thu-vien-chuan.md) | Hướng dẫn dùng 26 module thư viện chuẩn theo tác vụ, kèm ví dụ chạy thật. |
-| [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 54 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
+| [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |
 | [`cli.md`](cli.md) | Sổ tay CLI thực hành: run/check/test/fmt/doc/repl/pkg/plugin/cache và mẫu CI. |
 | [`adr/`](adr/) | Sổ quyết định kiến trúc (ADR). |

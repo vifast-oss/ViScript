@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay phương thức lõi
 
-ViScript có **54 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
+ViScript có **58 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
 `stream`, `chan`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
 `std.*` (phải `use std.<module>` và gọi `module.hàm(...)`). Cùng một tên có thể có ở nhiều kiểu
 (`len`, `is_empty`, `first`…), tầng kiểm chọn theo kiểu thật của giá trị nhận.
@@ -14,10 +14,10 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 
 | Kiểu nhận | Số phương thức | Danh sách |
 |---|---|---|
-| `list[T]` | 16 | `len` `get` `first` `last` `push` `map` `filter` `enumerate` `any` `all` `find` `stream` `each` `is_empty` `sum` `join` |
+| `list[T]` | 17 | `len` `get` `first` `last` `push` `map` `filter` `enumerate` `any` `all` `find` `stream` `each` `is_empty` `sum` `join` `to_set` |
 | `str` | 7 | `len` `upper` `lower` `is_empty` `chars` `contains` `split` |
 | `map[K, V]` | 6 | `len` `get` `has` `is_empty` `keys` `values` |
-| `set[T]` | 10 | `len` `is_empty` `has` `add` `remove` `union` `intersect` `diff` `to_list` `stream` |
+| `set[T]` | 13 | `len` `is_empty` `has` `add` `remove` `union` `intersect` `diff` `symmetric_diff` `is_subset` `is_superset` `to_list` `stream` |
 | `stream[T]` | 7 | `map` `filter` `take` `skip` `collect` `count` `first` |
 | `Chan[T]` | 5 | `send` `recv` `recv_timeout` `send_timeout` `close` |
 | `Span` | 1 | `to_str` |
@@ -42,6 +42,7 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 | `is_empty` | `list.is_empty(list[T]) -> bool` | |
 | `sum` | `list.sum(list[T]) -> T` | cộng bằng `+`; rỗng ⇒ `0` |
 | `join` | `list.join(list[T], str) -> str` | nối bằng `show()` từng phần tử |
+| `to_set` | `list.to_set(list[T]) -> set[T]` | bỏ trùng theo cấu trúc; giữ một bản mỗi giá trị (bản xuất hiện đầu) |
 
 ```python
 fn main():
@@ -59,6 +60,7 @@ fn main():
     print(xs.enumerate())           # [[0, 1], [1, 2], [2, 3]]
     print(xs.sum())                 # 6
     print(xs.join("-"))             # 1-2-3
+    print([1, 2, 2, 3].to_set())    # set{1, 2, 3}
 ```
 
 Hàm truyền vào `map/filter/any/all/find/each` là hàm **1 tham số**; hàm lọc phải trả `bool`.
@@ -113,6 +115,8 @@ fn main():
 | `has` | `set.has(set[T], T) -> bool` | so cấu trúc |
 | `add` / `remove` | `set.add(set[T], T) -> set[T]` | trả **bản mới** |
 | `union` / `intersect` / `diff` | `set.<tên>(set[T], set[T]) -> set[T]` | hợp / giao / hiệu |
+| `symmetric_diff` | `set.symmetric_diff(set[T], set[T]) -> set[T]` | hiệu đối xứng: `(A\B)` rồi `(B\A)` |
+| `is_subset` / `is_superset` | `set.<tên>(set[T], set[T]) -> bool` | ngắn mạch; tập rỗng là con của mọi tập |
 | `to_list` | `set.to_list(set[T]) -> list[T]` | thứ tự không được cam kết |
 | `stream` | `set.stream(set[T]) -> stream[T]` | |
 
@@ -127,6 +131,9 @@ fn main():
     print(a.union(b))           # set{1, 2, 3, 4}
     print(a.intersect(b))       # set{3}
     print(a.diff(b))            # set{1, 2}
+    print(a.symmetric_diff(b))  # set{1, 2, 4}
+    print(set{1, 2}.is_subset(a))   # true
+    print(a.is_superset(set{1}))    # true
     print(a.to_list())          # [1, 2, 3]  (thứ tự không cam kết)
 ```
 

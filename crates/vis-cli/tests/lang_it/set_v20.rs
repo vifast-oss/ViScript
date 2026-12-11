@@ -94,6 +94,34 @@ fn set_union_intersect_diff() {
     );
 }
 
+/// **ST-523a (VD-616)** — `to_set`/`symmetric_diff`/`is_subset`/`is_superset` + NaN.
+#[test]
+fn set_to_set_subset_symmetric_diff() {
+    ok_eq(
+        "to_set",
+        "fn main() -> ():\n    let xs = [3, 1, 3, 2]\n    let s = xs.to_set()\n    print(s)\n    print([].to_set().len())\n    print([[1], [1], [2]].to_set().len())\n    print([0.0 / 0.0, 0.0 / 0.0].to_set().len())\n",
+        "set{3, 1, 2}\n0\n2\n2\n",
+    );
+    ok_eq(
+        "subset_symdiff",
+        "fn main() -> ():\n    let a = set{1, 2, 3}\n    let b = set{3, 4}\n    let c = set{1, 2}\n    print(c.is_subset(a))\n    print(a.is_subset(c))\n    print(a.is_superset(c))\n    print(set{}.is_subset(a))\n    print(a.is_superset(set{}))\n    print(a.symmetric_diff(b))\n    print(a.symmetric_diff(a).len())\n",
+        "true\nfalse\ntrue\ntrue\ntrue\nset{1, 2, 4}\n0\n",
+    );
+}
+
+/// **ST-523a (VD-616)** — `list[fn].to_set()` bị chối cùng luật khoá như literal `set{…}`.
+#[test]
+fn to_set_fn_bi_tu_choi() {
+    let [a, b] = chay_ca_hai(
+        "bad_to_set_fn",
+        "fn main() -> ():\n    let g = fn(x: int) -> int: x\n    let xs = [g]\n    print(xs.to_set())\n",
+    );
+    for r in [&a, &b] {
+        assert_ne!(r.0, 0, "phải từ chối fn qua to_set: {r:?}");
+        assert!(r.2.contains("VS0412"), "phải báo VS0412: {r:?}");
+    }
+}
+
 /// (4) to_list + len(set).
 #[test]
 fn set_to_list_va_len() {

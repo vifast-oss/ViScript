@@ -251,6 +251,53 @@ fn set_method(
                 vis_core::value::VisSet::from_unique(out),
             )))
         }
+        // **ST-523a (VD-616)**: hiệu đối xứng — (A\B theo thứ tự A) ++ (B\A theo thứ tự B),
+        // hai đoạn rời nhau nên `from_unique` dựng chỉ mục một lần.
+        "symmetric_diff" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`symmetric_diff` nhận 1 đối số", span));
+            }
+            let other = match &args[0] {
+                Value::Set(v) => v.as_ref(),
+                _ => return Err(trap(RT, "`symmetric_diff` cần `set`", span)),
+            };
+            let mut out: Vec<Value> = Vec::with_capacity(rc.len() + other.len());
+            for v in rc.iter() {
+                if !other.contains(v) {
+                    out.push(v.clone());
+                }
+            }
+            for v in other.iter() {
+                if !rc.contains(v) {
+                    out.push(v.clone());
+                }
+            }
+            Ok(Value::Set(std::rc::Rc::new(
+                vis_core::value::VisSet::from_unique(out),
+            )))
+        }
+        // Ngắn mạch; tập rỗng là tập con của mọi tập. NaN không bằng chính nó nên
+        // set chứa NaN không là tập con của chính nó — nhất quán `eq_value`.
+        "is_subset" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`is_subset` nhận 1 đối số", span));
+            }
+            let other = match &args[0] {
+                Value::Set(v) => v.as_ref(),
+                _ => return Err(trap(RT, "`is_subset` cần `set`", span)),
+            };
+            Ok(Value::Bool(rc.iter().all(|v| other.contains(v))))
+        }
+        "is_superset" => {
+            if args.len() != 1 {
+                return Err(trap(RT, "`is_superset` nhận 1 đối số", span));
+            }
+            let other = match &args[0] {
+                Value::Set(v) => v.as_ref(),
+                _ => return Err(trap(RT, "`is_superset` cần `set`", span)),
+            };
+            Ok(Value::Bool(other.iter().all(|v| rc.contains(v))))
+        }
         _ => thu_host(
             host,
             Value::Set(rc.clone()),
@@ -389,6 +436,16 @@ fn list_method(
             let parts: Vec<String> = xs.iter().map(Value::show).collect();
             Ok(Value::Str(parts.join(&sep)))
         }
+        // **ST-523a (VD-616)**: bỏ trùng theo `eq_value`, giữ phần tử xuất hiện đầu và
+        // thứ tự chèn (cùng `list.unique`/`VisSet::from_items`); NaN giữ mọi bản (NaN != NaN).
+        "to_set" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`to_set` nhận 0 đối số", span));
+            }
+            Ok(Value::Set(std::rc::Rc::new(
+                vis_core::value::VisSet::from_items(xs),
+            )))
+        }
         // **R20b (VD-178)**: `enumerate`/`any`/`all`/`find` — tách sang `builtin/list.rs`.
         "enumerate" | "any" | "all" | "find" => {
             super::list::duyet_nang_cao(host, xs, name, args, span)
@@ -399,7 +456,7 @@ fn list_method(
             other,
             args,
             span,
-            format!("`list.{other}()` chưa hỗ trợ (danh sách: len get first last push map filter each sum join enumerate any all find)"),
+            format!("`list.{other}()` chưa hỗ trợ (danh sách: len get first last push map filter each sum join to_set enumerate any all find)"),
         ),
     }
 }

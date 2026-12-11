@@ -577,6 +577,7 @@ fn la_method_loi(ty: &Type, ten_ty: &str, m: &str) -> bool {
                 | "is_empty"
                 | "sum"
                 | "join"
+                | "to_set"
         ),
         Type::Str => matches!(
             m,
@@ -595,6 +596,9 @@ fn la_method_loi(ty: &Type, ten_ty: &str, m: &str) -> bool {
                 | "union"
                 | "intersect"
                 | "diff"
+                | "symmetric_diff"
+                | "is_subset"
+                | "is_superset"
         ),
         Type::Stream(_) => matches!(
             m,

@@ -327,7 +327,7 @@ Method trên giá trị (không cần `use`):
 
 - **CLI**: `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` là engine tham chiếu/debug;
   `vis run -e`, tự định tuyến `vis <tệp.vis>`, shebang `#!...` dòng 1.
-- `set[T]`: literal `set{1, 2}`; 10 phương thức `len/is_empty/has/add/remove/union/intersect/diff/to_list/stream`.
+- `set[T]`: literal `set{1, 2}`; 13 phương thức `len/is_empty/has/add/remove/union/intersect/diff/symmetric_diff/is_subset/is_superset/to_list/stream`.
 - `stream[T]` (lazy): `xs.stream().filter(...).map(...).take(n).collect()`; 7 phương thức lõi `map/filter/take/skip/collect/count/first` (không phải `std.stream.*`).
 - `dyn Trait` / `list[dyn Trait]`: dispatch động 0 `unsafe` (vtable), dùng với `impl Trait for Type`.
 - `Error.span` là `Span?`: truy cập an toàn `e.span?.to_str()`.

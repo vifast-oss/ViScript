@@ -33,6 +33,7 @@ pub enum BuiltinMethodId {
     ListIsEmpty,
     ListSum,
     ListJoin,
+    ListToSet,
     StrLen,
     StrUpper,
     StrLower,
@@ -56,6 +57,9 @@ pub enum BuiltinMethodId {
     SetUnion,
     SetIntersect,
     SetDiff,
+    SetSymmetricDiff,
+    SetIsSubset,
+    SetIsSuperset,
     StreamMap,
     StreamFilter,
     StreamTake,
@@ -122,7 +126,7 @@ pub struct BuiltinMethod {
     pub dac_thu: DacThu,
 }
 
-/// Bảng builtin (53 hàng: 2 hàng S1 + 51 method lõi).
+/// Bảng builtin (57 hàng: 2 hàng S1 + 55 method lõi).
 pub const METHODS: &[BuiltinMethod] = &[
     BuiltinMethod {
         id: BuiltinMethodId::SpanToStr,
@@ -321,6 +325,17 @@ pub const METHODS: &[BuiltinMethod] = &[
         params: &[Ty::Str],
         ret: Ty::Str,
         hien_thi: "list.join(list[T], str) -> str",
+        dac_thu: DacThu::Thuong,
+    },
+    BuiltinMethod {
+        id: BuiltinMethodId::ListToSet,
+        recv: RecvKind::List,
+        recv_ten: "list",
+        ten: "to_set",
+        arity: 0,
+        params: &[],
+        ret: Ty::Set(&Ty::Var(0)),
+        hien_thi: "list.to_set(list[T]) -> set[T]",
         dac_thu: DacThu::Thuong,
     },
     // ----- str (7) -----
@@ -579,6 +594,39 @@ pub const METHODS: &[BuiltinMethod] = &[
         hien_thi: "set.diff(set[T], set[T]) -> set[T]",
         dac_thu: DacThu::Thuong,
     },
+    BuiltinMethod {
+        id: BuiltinMethodId::SetSymmetricDiff,
+        recv: RecvKind::Set,
+        recv_ten: "set",
+        ten: "symmetric_diff",
+        arity: 1,
+        params: &[Ty::Set(&Ty::Var(0))],
+        ret: Ty::Set(&Ty::Var(0)),
+        hien_thi: "set.symmetric_diff(set[T], set[T]) -> set[T]",
+        dac_thu: DacThu::Thuong,
+    },
+    BuiltinMethod {
+        id: BuiltinMethodId::SetIsSubset,
+        recv: RecvKind::Set,
+        recv_ten: "set",
+        ten: "is_subset",
+        arity: 1,
+        params: &[Ty::Set(&Ty::Var(0))],
+        ret: Ty::Bool,
+        hien_thi: "set.is_subset(set[T], set[T]) -> bool",
+        dac_thu: DacThu::Thuong,
+    },
+    BuiltinMethod {
+        id: BuiltinMethodId::SetIsSuperset,
+        recv: RecvKind::Set,
+        recv_ten: "set",
+        ten: "is_superset",
+        arity: 1,
+        params: &[Ty::Set(&Ty::Var(0))],
+        ret: Ty::Bool,
+        hien_thi: "set.is_superset(set[T], set[T]) -> bool",
+        dac_thu: DacThu::Thuong,
+    },
     // ----- stream (7) -----
     BuiltinMethod {
         id: BuiltinMethodId::StreamMap,
@@ -767,7 +815,7 @@ mod tests {
     #[test]
     fn bang_khoa_song_anh() {
         use std::collections::HashSet;
-        assert_eq!(METHODS.len(), 53, "S1 2 hàng + 51 method lõi");
+        assert_eq!(METHODS.len(), 57, "S1 2 hàng + 55 method lõi");
         let mut id_seen = HashSet::new();
         let mut pair_seen = HashSet::new();
         for m in METHODS {

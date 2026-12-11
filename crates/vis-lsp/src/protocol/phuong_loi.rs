@@ -125,11 +125,17 @@ mod tests {
             "intersect",
             "diff",
             "to_list",
+            "symmetric_diff",
+            "is_subset",
+            "is_superset",
         ] {
             assert!(labels.contains(&m), "thiếu {m}");
         }
         // Bảng mới: có `first`, không còn ba nhãn giả next/fold/for_each.
         assert!(labels.contains(&"is_empty"), "set thiếu is_empty (S2-5)");
+        // **ST-523a (VD-616)**: `list.to_set` phải xuất hiện trong gợi ý của list.
+        let list = goi_y_loi("list", "");
+        assert!(list.iter().any(|(l, _)| l == "to_set"), "list thiếu to_set");
         let st = goi_y_loi("stream", "");
         let labels: Vec<_> = st.iter().map(|(l, _)| l.as_str()).collect();
         for m in ["map", "filter", "take", "skip", "collect", "count", "first"] {
