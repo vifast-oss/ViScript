@@ -334,9 +334,10 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 245 | **Phần sót #242 ngoài lõi ST-515b (R1–R6)**: ~~R1 đuôi if/match (biểu-thức lẫn câu-lệnh) arm-local bị `gom_nhanh` rửa + cờ arm đã-restore~~ (**đóng ở ST-517f/VD-608**); R2 alias qua container đã lưu (`ys=[x]; ys[0]`, đọc trường); R3 annot trực tiếp trên let-else (`let Ok(x): int = ...`); R4 trần không-qua-pattern (tham-số lambda không chú thích, `ref`); R5 qua biên chữ-ký hàm không annot trả; R6 chẩn-đoán-kép trên chương trình đã lỗi ở site bind ngoài `let` (match/for/cond — `let` đã chắn bằng tu_cau_truc). | Patch-plan Task I · audit Task O trên ST-515b · ST-517f | **mở** (R1 đóng VD-608; R2 gộp họ container/#248-B, R3 hoãn ngữ nghĩa, R4/R5 chưa repro, R6 cần probe riêng) |
 | 246 | **Alias plain-bind mất cờ #242 (N1, audit Task O)**: `let y = x`, plain match/for/if-let bind và let-else payload trần lọt cổng vì lá Bind bị thu hẹp còn trong pattern cấu trúc (`tu_cau_truc`) mà chưa có đường lan từ biểu-thức nguồn. | Audit Task O trên ST-515b `219c6e7c` · Task I §4 | **đóng ở ST-515d** (`66a39fe4` + sửa hậu `45c66ecd`: `dat_pat_err_pat` set-only-true tại Let/For/Match/if-let + điều kiện payload-trần-structured + guard trường-không-tồn-tại; gate PASS hai máy, `vis-diff` 100000 `lech=0`) |
 | 247 | **Annot `task[...]` chữ thường ở kiểu trường bản ghi bị tyck chối oan**: trường `t: task[Result[int,str]]`, `await b.t` → `cần Task[T], được task[...]` (audit Task Q trên ST-515c) — peel `Task`/`task` mới có ở `static_ty` lower, chưa ở `kieu_nut`/tyck-await; bảng kiểu lower giữ verbatim. Không hồi quy, không lỗ âm. | Audit Task Q trên ST-515c `59950fb0` | **đóng ở ST-516d** (`df8a1227`, VD-603: chuẩn hoá `task[T]→Task[T]` tại `named_type` ở lower (sửa tại nguồn) + nới peel `Task|task` phòng thủ ở tyck await/`kieu_nut`; test `ret_field_task_lower_247`) |
-| 248 | **Unknown trần/container rửa qua lời-gọi-phương-thức còn lọt cổng**: ~~kết quả method trên biến `Unknown` hạ xuống `{error}` trong dispatcher~~ (**đóng ở ST-517c/VD-605**); ~~container chứa Unknown đi qua Call/Method không-trực-tiếp (N2)~~ (**đóng ở ST-517g/VD-609**: predicate `chua_unknown_long` xét `from_hieu`, lá `Call` không cứu-hộ, `rong` qua phương thức giữ-rỗng; 12/12 ca S2 bắt tĩnh). | Audit Task X/Z · ST-515g · ST-517c/g | **mở phần hẹp** (nợ: ca 98 `kieu_nut(Bin)` lấy operand còn lại; đường `?.` `tuy_chon.rs:187,225-227` còn gộp Unknown→Error gây nhiễu; ca không biên annot vẫn trap runtime theo thiết kế) |
+| 248 | **Unknown trần/container rửa qua lời-gọi-phương-thức còn lọt cổng**: ~~kết quả method trên biến `Unknown` hạ xuống `{error}` trong dispatcher~~ (**đóng ở ST-517c/VD-605**); ~~container chứa Unknown đi qua Call/Method không-trực-tiếp (N2)~~ (**đóng ở ST-517g/VD-609**: predicate `chua_unknown_long` xét `from_hieu`, lá `Call` không cứu-hộ, `rong` qua phương thức giữ-rỗng; 12/12 ca S2 bắt tĩnh). | Audit Task X/Z · ST-515g · ST-517c/g | **đóng ở ST-526a** (`65465cc1`, VD-620: `tuy_chon.rs`/`truong.rs` trả `Opt[Unknown]` cho `?.` trên base chưa suy, hết `VS0412`/`VS0403` oan; test `optsome`/`optfield`; ca không biên annot vẫn trap runtime theo thiết kế); **phần leak Bin chuyển #251** |
 | 249 | **Phần sót đường E ngoài phạm vi lát E tối thiểu**: `self` của `impl Hop[T]` vẫn `{error}` từ tầng hạ (method trên self chưa có `T` thật); mặc định trường bản ghi generic (`truong.rs:211` vẫn erase); ép `T` trần lên `dyn Trait` bị chối (`co_show(TypeRef)=false`) dù bound có thể thoả khi instantiate. | Blueprint Task G/V · VD-602 | **mở** (lát riêng sau E: self cần sửa tầng hạ/HParam, mặc-định-trường đổi erase ở `truong.rs:211`, dyn-từ-T cần bound — không gộp vào đóng #224); **ST-517d** đóng phần khai-báo: mặc-định trường generic được kiểm tại khai báo như bản không-generic (mẫu E-lat + `rec_tmpl` recovery), thu hẹp VD-606 cấm mặc-định concrete cho trường chứa `T` (corpus 0 flip); còn mở A (self `impl[T]`, patch-plan AT đầy đủ), B-residual (b7b dựng-trong-thân-generic lặng, b6 literal ẩn danh trap VS0501), C (C1 có lỗ bind-only lặng — chờ chốt C2/C1b theo VD-606); **ST-517e** đóng A: `self` của `impl Hop[T]` mang `T` thật từ tầng hạ (HParam.ty ký hiệu + dời nhánh symbolic trong `resolve_named`), `self.v:T` vào `->int` bị `VS0412` tĩnh; impl không-generic giữ `VS0501` runtime (khoá VD-265); `self.khong_co` generic đổi `VS0501`→`VS0405` tĩnh có chủ đích; nợ cũ còn: `Pair[A,B]` trả `Pair[B,A]` đọc trường `VS0403` (baseline cũng lỗi), annot `let x: T` trong thân `VS0303` |
 | 250 | **Concrete → `dyn` trong container chưa nhận (ngoài chữ #238)**: ~~`Ten` vào annot `dyn Base?` / literal `map[str, dyn Base]` vẫn `VS0412` dù `coerce` lá đơn qua `thoa_dyn_trait`~~ (**đóng ở ST-517h/VD-610**: `dyn_upcast_ok_n` đệ quy Opt/List/Set/Stream/Map/Result + tuple, lá `DynTrait` nhận `thoa_dyn_trait`; nâng Opt đúng 1 lớp có `da_nang`; 17 ca dương AR + probe AX 33/38 đúng). | Patch-plan Task AC trên ST-516a · VD-603 · ST-517h | **mở phần hẹp** (nợ: Tier B generic record/enum `Box[N]→Box[dyn]` không sound vì nghịch biến; map-key `dyn` cần bound `Hashable`; set literal chưa probe được do cú pháp VS0201; ST-517b chiều container→dyn vẫn giữ, va chạm tên trần hai impl cùng trait last-wins) |
+| 251 | **Leak Bin với operand `Unknown` (tách từ #248)**: `let w: int = x.upper() + 1` và `let r: bool = x.upper() == "hi"` lọt `check`, trap runtime khi `x=123`; gốc `hop_phantom.rs::kieu_nut(Bin)` cứu operand còn lại + lambda chưa có contextual typing nên `a + 1` và `x.upper() == "hi"` đều `Unknown`. Thử lan `Unknown` ở `toan_tu.rs` làm vỡ `filter`/VD-205 (`(a) => a + 1` hết bị chối tĩnh); cần thiết kế kiểu hai chiều cho lambda/đối số generic. | ST-526a/VD-620 · thử nghiệm bị revert (gate đỏ `filter`) | **mở** (P2; cần VD riêng khi làm) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
@@ -444,16 +445,16 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 
 | Chỉ số | Số |
 |---|---|
-| Tổng dòng bảng chính | **250** (1..250; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **9** (#225, #234, #235, #237, #241, #245, #248, #249, #250) |
-| `đóng` | **236** |
+| Tổng dòng bảng chính | **251** (1..251; thiếu `#205`; #109 tách `a`/`b`) |
+| `mở` | **9** (#225, #234, #235, #237, #241, #245, #249, #250, #251) |
+| `đóng` | **237** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
 | Không phải nợ (điều hướng `#141`) | **1** |
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 9 mở + 236 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **250** dòng.
+Kiểm: 9 mở + 237 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **251** dòng.
 
 ## 9. Nhật ký cập nhật
 
@@ -461,6 +462,7 @@ Kiểm: 9 mở + 236 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **250
 
 ### 9.1 Cập nhật theo mốc
 
+- **Cập nhật**: 2026-12-12 (**ST-526a đóng #248 phần `?.`** (VD-620, `65465cc1`); `?.` trên base `Unknown` trả `Opt[Unknown]`, hết `VS0412`/`VS0403` oan; thử lan `Unknown` qua Bin làm đỏ `filter`/VD-205 nên revert, mở **#251** cho leak Bin cần contextual typing; §8 **251 = 9 mở / 237 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; gate `--fast` PASS, `vis-diff` 100000 `lech=0`; tag/release giữ PAUSED).
 - **Cập nhật**: 2026-12-12 (**ST-524a đóng #239/#240** (quyết thay Agent 0, VD-617, `09d84f78`); **#239/#240 `mở→đóng`** — literal `int` âm vào `float`, literal `int` vào `float?` một lớp Opt; tyck + lowering hạ `Float` thật, auto-lift bọc `Some`; §8 **250 = 9 mở / 236 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; gate `--fast` PASS hai máy, `vis-diff` 100000 `lech=0`; tag/release giữ PAUSED).
 - **Cập nhật**: 2026-12-11 (**Đợt 3 ST-516 đóng #226/#230/#231** (quyết thay Agent 0, VD-603); **#230 `mở→đóng`** ở ST-516h+i, **#231 `mở→đóng`** ở ST-516l, **#226 `mở→đóng`** ở chuỗi S1/S2-1..5 (ST-516c/f/g/i/j/k); §8 **250 = 12 mở / 233 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng**; gate `--fast` PASS hai máy mọi lát, `vis-diff` 100000 `lech=0`; tag/release giữ PAUSED);
 

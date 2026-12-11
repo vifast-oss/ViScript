@@ -9088,3 +9088,4 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: API/ABI/VBC1/Value; không đụng #249/#225; ca không-biên vẫn trap runtime theo thiết kế.
 - **Đóng nợ**: #248 `mở → đóng` sau ST-526b (SO-NO 9 → 8 mở; 236 → 237 đóng; tổng 250).
 - **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; API-STD 326; mỗi lát `gate --fast` + `vis-diff 100000 lech=0`; `psvn` hoãn theo `VD-618`; tag/release PAUSED.
+- **Cập nhật sau thi công (ST-526a, `65465cc1`, 2026-12-12)**: phần `?.` đã đóng — base `Unknown` trả `Opt[Unknown]`, hết `VS0412`/`VS0403` oan; test `optsome`/`optfield` xanh + `vis-diff 100k lech=0`. Thử lan `Unknown` qua `toan_tu.rs` và bỏ cứu `kieu_nut(Bin)` làm đỏ 4 ca `filter`/VD-205 (`(a) => a + 1` hết bị chối tĩnh vì lambda chưa có contextual typing) ⇒ **đã revert**; phần leak Bin chuyển thành nợ **#251**, ST-526b **hoãn** tới khi có thiết kế kiểu hai chiều.
