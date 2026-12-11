@@ -332,26 +332,45 @@ impl<'a> Checker<'a> {
         self.co_impl_trait(from, tr)
     }
 
-    /// **ST-516 (#238)**: chiều `dyn → dyn` tổ tiên đệ quy qua container —
-    /// chỉ nới lá `dyn` theo chiều tổ tiên (`thoa_dyn_trait`), mọi lá khác
-    /// giữ `same` như cũ (kể cả concrete→`dyn` trong map/Opt vốn vẫn bị
-    /// chối — ngoài chữ #238). Hàm thuần (không phát chẩn đoán) để
+    /// **ST-516 (#238)**: chiều `dyn → dyn` tổ tiên đệ quy qua container.
+    /// **ST-517 (#250)**: lá đích `dyn` nhận mọi nguồn `thoa_dyn_trait` (concrete
+    /// cài trait, `dyn` tổ tiên, `Show`) nên concrete→`dyn` trong Opt/map/Result/
+    /// tuple/lồng hai lớp cũng qua; `da_nang` chặn nâng quá một lớp `Opt` mỗi ô
+    /// (bài học `int → int??`, VD-241). Hàm thuần (không phát chẩn đoán) để
     /// `coerce` chỉ phát đúng một `VS0412` ở tầng ngoài khi không khớp.
     fn dyn_upcast_ok(&self, from: &Type, to: &Type) -> bool {
+        self.dyn_upcast_ok_n(from, to, false)
+    }
+
+    fn dyn_upcast_ok_n(&self, from: &Type, to: &Type, da_nang: bool) -> bool {
         match (from, to) {
-            (Type::DynTrait(_), Type::DynTrait(tr)) => self.thoa_dyn_trait(from, tr),
-            (Type::Opt(a), Type::Opt(b)) => self.dyn_upcast_ok(a, b),
+            (_, Type::DynTrait(tr)) => self.thoa_dyn_trait(from, tr),
+            (Type::Opt(a), Type::Opt(b)) => self.dyn_upcast_ok_n(a, b, da_nang),
             // Nâng một lớp chỉ cho lá `dyn` (vd `dyn Sub → dyn Base?`) — nguồn
             // thường vào `T??` vẫn bị chối như cũ (`long-reject-d`, VD-241).
-            (Type::DynTrait(_), Type::Opt(b)) => self.dyn_upcast_ok(from, b),
-            (Type::List(a), Type::List(b)) => self.dyn_upcast_ok(a, b),
-            (Type::Set(a), Type::Set(b)) => self.dyn_upcast_ok(a, b),
-            (Type::Stream(a), Type::Stream(b)) => self.dyn_upcast_ok(a, b),
+            (Type::DynTrait(_), Type::Opt(b)) => self.dyn_upcast_ok_n(from, b, da_nang),
+            // **#250**: nâng đúng một lớp `Opt` khi lõi khác `same` (nếu giống thì
+            // `coerce` đã xử ở tầng ngoài) và chưa nâng lần nào trên đường này
+            // (`da_nang`) — giữ `int → int??`/`int → int?` trong container bị chối.
+            (f, Type::Opt(b)) if !matches!(f, Type::Opt(_)) && !da_nang && !self.same(f, b) => {
+                self.dyn_upcast_ok_n(f, b, true)
+            }
+            (Type::List(a), Type::List(b)) => self.dyn_upcast_ok_n(a, b, da_nang),
+            (Type::Set(a), Type::Set(b)) => self.dyn_upcast_ok_n(a, b, da_nang),
+            (Type::Stream(a), Type::Stream(b)) => self.dyn_upcast_ok_n(a, b, da_nang),
             (Type::Map(k1, v1), Type::Map(k2, v2)) => {
-                self.dyn_upcast_ok(k1, k2) && self.dyn_upcast_ok(v1, v2)
+                self.dyn_upcast_ok_n(k1, k2, da_nang) && self.dyn_upcast_ok_n(v1, v2, da_nang)
             }
             (Type::Result(a1, b1), Type::Result(a2, b2)) => {
-                self.dyn_upcast_ok(a1, a2) && self.dyn_upcast_ok(b1, b2)
+                self.dyn_upcast_ok_n(a1, a2, da_nang) && self.dyn_upcast_ok_n(b1, b2, da_nang)
+            }
+            // ST-11: tuple là `TypeRef{name:"tuple"}`; chỉ nới đúng tuple cùng arity.
+            (Type::TypeRef { name: n1, args: a1 }, Type::TypeRef { name: n2, args: a2 })
+                if n1 == "tuple" && n2 == "tuple" && a1.len() == a2.len() =>
+            {
+                a1.iter()
+                    .zip(a2.iter())
+                    .all(|(x, y)| self.dyn_upcast_ok_n(x, y, da_nang))
             }
             _ => self.same(from, to),
         }

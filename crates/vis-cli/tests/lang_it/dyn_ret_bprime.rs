@@ -1025,6 +1025,89 @@ fn main():
     );
 }
 
+/// **ST-517 #250**: concrete → `dyn` trong container (Opt/map/Result/tuple/
+/// lồng hai lớp) qua cửa `dyn_upcast_ok`; nâng `Opt` vẫn đúng một lớp,
+/// generic record/enum (Tier B) hoãn vì nghịch biến.
+#[test]
+fn dyn_trong_container_250() {
+    chay_hai_ok(
+        "d250_opt",
+        r#"
+trait Base:
+    fn b(self) -> int
+type N:
+    v: int
+impl Base for N:
+    fn b(self) -> int: self.v
+fn main():
+    let o: dyn Base? = Some(N(v: 5))
+    match o:
+        Some(v): print(v.b())
+        None: print("none")
+    let m: map[str, dyn Base] = {"a": N(v: 7)}
+    print(m["a"].b())
+    let r: Result[dyn Base, str] = Ok(N(v: 9))
+    match r:
+        Ok(v): print(v.b())
+        Err(e): print(e)
+"#,
+        "5
+7
+9
+",
+    );
+    chay_hai_ok(
+        "d250_tuple_nested",
+        r#"
+trait Base:
+    fn b(self) -> int
+type N:
+    v: int
+impl Base for N:
+    fn b(self) -> int: self.v
+fn main():
+    let t: (dyn Base, int) = (N(v: 1), 2)
+    match t:
+        (a, n):
+            print(a.b())
+            print(n)
+    let xs: list[dyn Base?] = [Some(N(v: 3)), None]
+    match xs[0]:
+        Some(v): print(v.b())
+        None: print("none")
+"#,
+        "1
+2
+3
+",
+    );
+    // Âm: nâng hai lớp Opt vẫn chối (`int -> int??`, `N -> dyn Base??`).
+    chay_hai_loi(
+        "d250_int_opt2",
+        r#"
+fn main():
+    let x: int?? = 1
+    print(x)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "d250_dyn_opt2",
+        r#"
+trait Base:
+    fn b(self) -> int
+type N:
+    v: int
+impl Base for N:
+    fn b(self) -> int: self.v
+fn main():
+    let o: dyn Base?? = N(v: 5)
+    print(o)
+"#,
+        "VS0412",
+    );
+}
+
 /// **ST-516 (#247)**: trường kiểu `task[...]` chữ thường được chuẩn hoá ở
 /// lowering nên `await` trên trường chạy đúng cả hai engine (trước đây bị
 /// chối oan `cần Task[T], được task[...]`).
