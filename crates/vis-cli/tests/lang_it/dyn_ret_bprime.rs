@@ -202,3 +202,23 @@ fn ret_let_t_vs0303() {
     assert!(s.contains("VS0303"), "cần VS0303, got: {s}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **Pre-merge F1**: container chứa `Err`/`Ok` trong hai nhánh if — phantom
+/// đệ quy theo container/đuôi nên cổng không bắn oan.
+#[test]
+fn ret_if_list_err_ok() {
+    chay_hai_ok(
+        "retiflist",
+        r#"
+fn f(b: bool) -> list[Result[int, str]]:
+    if b:
+        [Err("x")]
+    else:
+        [Ok(1)]
+fn main():
+    print(f(true))
+    print(f(false))
+"#,
+        "[Err(x)]\n[Ok(1)]\n",
+    );
+}

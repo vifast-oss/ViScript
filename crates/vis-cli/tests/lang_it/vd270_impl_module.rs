@@ -493,3 +493,35 @@ fn main():
         "5\nz\n",
     );
 }
+
+/// **Pre-merge F2 (ST-514)**: prior `derives Show` ở lib + trait `B` mặc định ở
+/// main ghi đè `show` ⇒ đúng **một** `VS0302` (điểm B ở collect_impl của main,
+/// điểm A ở wrapper không phát lại).
+#[test]
+fn derives_lib_gap_trait_b_mot_vs0302() {
+    let (d, p) = cay(
+        "derive-lib-b",
+        &[
+            (
+                "lib.vis",
+                "pub type P derives Show:\n    x: int\npub trait Bd:\n    fn mac(self) -> int:\n        9\n",
+            ),
+            (
+                "main.vis",
+                "use ./lib\ntrait B:\n    fn show(self) -> str:\n        \"d\"\nimpl B for P:\n    fn show(self) -> str:\n        \"b\"\nfn main():\n    print(1)\n",
+            ),
+        ],
+    );
+    let [a, b] = hai_duong(&p);
+    for (name, o) in [("interp", &a), ("vm", &b)] {
+        assert_eq!(o.0, 2, "{name}: phải exit 2: {o:?}");
+        assert_eq!(
+            o.2.matches("VS0302").count(),
+            1,
+            "{name}: đúng một VS0302, stderr: {}",
+            o.2
+        );
+        assert!(o.2.contains("derives Show"), "{name}: {}", o.2);
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -13,7 +13,7 @@ use super::*;
 fn co_tao_hinh_ctor(e: &HExpr) -> bool {
     fn than_ctor(stmts: &[vis_hir::hir::HStmt]) -> bool {
         match stmts.last() {
-            Some(vis_hir::hir::HStmt::Expr(e)) => co_tao_hinh_ctor(e),
+            Some(vis_hir::hir::HStmt::Expr(e)) => co_tao_hinh_ctor(e) || moi_ctor(e),
             Some(vis_hir::hir::HStmt::If {
                 then, elifs, else_, ..
             }) => {
@@ -88,6 +88,55 @@ pub(crate) fn truc_tiep_dung(e: &HExpr) -> bool {
     }
 }
 
+/// Mọi phần tử/đuôi đều constructor-shaped hoặc container toàn constructor
+/// (vd `[Err("x")]`, `[Ok(1)]` trong nhánh if) — phantom theo đệ quy cấu trúc.
+fn moi_ctor(e: &HExpr) -> bool {
+    if co_tao_hinh_ctor(e) {
+        return true;
+    }
+    fn than_moi(stmts: &[vis_hir::hir::HStmt]) -> bool {
+        match stmts.last() {
+            Some(vis_hir::hir::HStmt::Expr(e)) => moi_ctor(e),
+            Some(vis_hir::hir::HStmt::If {
+                then, elifs, else_, ..
+            }) => {
+                than_moi(then)
+                    && elifs.iter().all(|(_, ss)| than_moi(ss))
+                    && else_
+                        .as_deref()
+                        .is_some_and(|ss| !ss.is_empty() && than_moi(ss))
+            }
+            Some(vis_hir::hir::HStmt::Match { arms, .. }) => {
+                !arms.is_empty() && arms.iter().all(|a| than_moi(&a.body))
+            }
+            Some(vis_hir::hir::HStmt::Scope { body, .. })
+            | Some(vis_hir::hir::HStmt::Block { body, .. }) => than_moi(body),
+            _ => false,
+        }
+    }
+    match e {
+        HExpr::List { items, .. } | HExpr::Set { items, .. } | HExpr::Tuple { items, .. } => {
+            items.iter().all(moi_ctor)
+        }
+        HExpr::Map { entries, .. } => entries.iter().all(|(k, v)| moi_ctor(k) && moi_ctor(v)),
+        HExpr::Record { fields, .. } => fields.iter().all(|(_, f)| moi_ctor(f)),
+        HExpr::With { base, fields, .. } => {
+            moi_ctor(base) && fields.iter().all(|(_, f)| moi_ctor(f))
+        }
+        HExpr::Opt { value: Some(v), .. } => moi_ctor(v),
+        HExpr::If {
+            then, elifs, else_, ..
+        } => {
+            than_moi(then)
+                && elifs.iter().all(|(_, ss)| than_moi(ss))
+                && !else_.is_empty()
+                && than_moi(else_)
+        }
+        HExpr::Match { arms, .. } => !arms.is_empty() && arms.iter().all(|a| than_moi(&a.body)),
+        _ => false,
+    }
+}
+
 fn than_truc_tiep(body: &[vis_hir::hir::HStmt]) -> bool {
     match body.last() {
         Some(vis_hir::hir::HStmt::Expr(e)) => truc_tiep_dung(e),
@@ -112,7 +161,7 @@ fn than_truc_tiep(body: &[vis_hir::hir::HStmt]) -> bool {
 /// Đuôi thân toàn constructor-shaped (cho wrapper D dùng phantom theo thân).
 fn than_ctor_hinh(body: &[vis_hir::hir::HStmt]) -> bool {
     match body.last() {
-        Some(vis_hir::hir::HStmt::Expr(e)) => co_tao_hinh_ctor(e),
+        Some(vis_hir::hir::HStmt::Expr(e)) => co_tao_hinh_ctor(e) || moi_ctor(e),
         Some(vis_hir::hir::HStmt::If {
             then, elifs, else_, ..
         }) => {
@@ -627,7 +676,7 @@ impl<'a> Checker<'a> {
     /// tránh bắn oan idiom `return Err("...")` / tham số `Ok(v)`. Constructor-shaped
     /// (kể cả đuôi hợp toàn constructor) ⇒ coi như đã xác định bởi đích.
     pub(crate) fn bo_phantom_kieu(&self, e: &HExpr, from: &Type, to: &Type) -> Type {
-        if co_tao_hinh_ctor(e) {
+        if co_tao_hinh_ctor(e) || moi_ctor(e) {
             return to.clone();
         }
         // Đệ quy theo cấu trúc: phần tử constructor trong container được thay bằng

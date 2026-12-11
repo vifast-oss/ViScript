@@ -182,7 +182,16 @@ impl<'a> Lowerer<'a> {
                             ),
                         };
                         let _ = prior_mac;
-                        self.diag(&NAME_CODES[1], msg, *span);
+                        // Khử trùng với điểm B (collect_impl) khi prior ở module khác:
+                        // cùng cặp (method, kiểu) đã có VS0302 thì không phát lại ở 1d.
+                        let da_co_b = self.diags.iter().any(|d| {
+                            d.code.short == NAME_CODES[1].short
+                                && d.message
+                                    .contains(&format!("phương thức `{mn}` cho kiểu `{ten}`"))
+                        });
+                        if !da_co_b {
+                            self.diag(&NAME_CODES[1], msg, *span);
+                        }
                         continue;
                     }
                 }
