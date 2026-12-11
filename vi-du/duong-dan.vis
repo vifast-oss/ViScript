@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Bộ công cụ đường dẫn: ghép, tách, chuẩn hoá, đổi đuôi.
+# Chạy: ./vis run vi-du/duong-dan.vis
+use std.path
+
+fn main():
+    let p = path.join_all(["du-an", "src", "main.vis"])
+    print("ghép: {p}")
+    print("thư mục: {path.dirname(p)}")
+    print("tên: {path.basename(p)}")
+    print("đuôi: {path.ext(p)}")
+    print("stem: {path.stem(p)}")
+    print("đổi đuôi: {path.with_extension(p, "md")}")
+    print("chuẩn hoá: {path.normalize("a//b/./c/../d/")}")
+    print("tương đối: {path.relative("du-an/src", "du-an/docs/huong-dan.md")}")
+    print("thành phần: {path.components("/a//b/./c")}")
+    print("tuyệt đối: {path.is_absolute("/tmp")} {path.is_relative("tmp")}")

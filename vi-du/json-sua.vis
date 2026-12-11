@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Sửa cấu hình JSON: đọc, ghi đè bằng merge patch, đọc lại theo JSON Pointer.
+# Chạy: ./vis run vi-du/json-cau-hinh.vis
+use std.json
+
+fn main():
+    let goc = r"""
+{
+  "ten": "demo",
+  "server": {"host": "127.0.0.1", "port": 8080},
+  "bat": false
+}
+"""
+    let cfg = match json.decode(goc):
+        Ok(v): v
+        Err(e): panic("JSON hỏng: " + e.message)
+    let sua = match json.decode(r"""{"server":{"port":9090},"bat":true}"""):
+        Ok(v): v
+        Err(e): panic("JSON hỏng: " + e.message)
+    let moi = json.merge_patch(cfg, sua)
+    match json.pointer(moi, "/server/port"):
+        Some(v):
+            match json.as_int(v):
+                Some(n): print("cổng mới: {n}")
+                None: print("cổng không phải số")
+        None: print("thiếu /server/port")
+    match json.pointer(moi, "/bat"):
+        Some(v):
+            match json.as_bool(v):
+                Some(b): print("bật: {b}")
+                None: print("bat không phải bool")
+        None: print("thiếu /bat")
+    match json.encode_pretty(moi):
+        Ok(s): print(s)
+        Err(e): print("lỗi mã hoá: " + e.message)

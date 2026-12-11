@@ -1,0 +1,83 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Ví dụ ViScript — mục lục theo tác vụ
+
+Mỗi tệp `.vis` chạy được ngay, không cần cấu hình:
+
+```sh
+vis run vi-du/xin-chao.vis
+```
+
+Các ví dụ thuộc bộ smoke `test/vi-du-smoke.sh` được chạy trên **cả hai engine** (interp và VM)
+ở mỗi lượt `./vis-dev gate --fast`; ví dụ cần hệ thống tệp ghi rõ `--no-strict-caps`.
+Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../docs/thu-vien-chuan.md).
+
+## 1. Bắt đầu
+
+| Tệp | Nội dung |
+|---|---|
+| [`xin-chao.vis`](xin-chao.vis) | Chương trình đầu tiên: biến + nội suy chuỗi. |
+| [`ham.vis`](ham.vis) | Hàm có kiểu rõ ràng, tham số mặc định. |
+| [`danh-sach.vis`](danh-sach.vis) | `map` / `filter` / `sum` trên danh sách. |
+| [`ket-qua-result.vis`](ket-qua-result.vis) | `Result` + `match` thay cho ngoại lệ. |
+| [`test.vis`](test.vis) | Viết `test` ngay trong tệp: `vis test vi-du/test.vis`. |
+
+## 2. Kiểu dữ liệu và hành vi
+
+| Tệp | Nội dung |
+|---|---|
+| [`ban-ghi-with.vis`](ban-ghi-with.vis) | Bản ghi + `with` tạo bản sao đã sửa. |
+| [`enum-match.vis`](enum-match.vis) | Enum, `match` có guard và nhánh mặc định. |
+| [`trait-impl.vis`](trait-impl.vis) | `trait` + `impl` cho nhiều kiểu. |
+| [`don-vi.vis`](don-vi.vis) | Đơn vị đo nằm trong kiểu (`2.02kb`, `2h30m`). |
+| [`closure-ham-bac-cao.vis`](closure-ham-bac-cao.vis) | Lambda bắt biến ngoài, truyền hàm. |
+| [`ten-tieng-viet.vis`](ten-tieng-viet.vis) | Định danh tiếng Việt có dấu. |
+
+## 3. Chuỗi, số, thời gian, đường dẫn
+
+| Tệp | Nội dung |
+|---|---|
+| [`chuoi-unicode.vis`](chuoi-unicode.vis) | Tách/ghép scalar Unicode, palindrome. |
+| [`chuoi-bao-cao.vis`](chuoi-bao-cao.vis) | `trim` / `split_once` / `parse_int` / canh cột. |
+| [`thong-ke.vis`](thong-ke.vis) | `mean` / `median` / `frequency` / `group_by` / `partition`. |
+| [`thoi-gian.vis`](thoi-gian.vis) | Mốc UTC, `format_utc`, `parse_duration`. |
+| [`duong-dan.vis`](duong-dan.vis) | `path.join_all` / `normalize` / `relative` / `components`. |
+| [`bytes-bam.vis`](bytes-bam.vis) | `bytes` thật, hex, SHA-256, base64. |
+
+## 4. Dữ liệu có cấu trúc
+
+| Tệp | Nội dung |
+|---|---|
+| [`json-sua.vis`](json-sua.vis) | `json.merge_patch` + JSON Pointer, không cần tệp. |
+| [`json-cau-hinh.vis`](json-cau-hinh.vis) | Ghi/đọc cấu hình JSON qua tệp tạm, dọn sạch. (cần `--no-strict-caps`) |
+| [`toml-config.vis`](toml-config.vis) | TOML nền + JSON Merge Patch ghi đè. |
+| [`csv-tong-hop.vis`](csv-tong-hop.vis) | CSV có dấu phẩy trong ngoặc kép, cộng theo nhóm. |
+| [`tsv-report.vis`](tsv-report.vis) | TSV: `csv.parse_with` / `csv.encode_with`. |
+| [`csv-join.vis`](csv-join.vis) | Ghép hai CSV theo cột `id` (demo nghiệp vụ). |
+| [`etl-sqlite.vis`](etl-sqlite.vis) | CSV → SQLite in-memory → báo cáo. |
+| [`url-truy-van.vis`](url-truy-van.vis) | `url.parse` / `parse_query` / `build_query` / `join`. |
+
+## 5. Báo cáo và xử lý log
+
+| Tệp | Nội dung |
+|---|---|
+| [`bao-cao-lop.vis`](bao-cao-lop.vis) | Pipeline `filter` + `map` + `??` + `match`. |
+| [`bao-cao-so.vis`](bao-cao-so.vis) | `group_by`, `frequency`, `math`. |
+| [`tong-hop.vis`](tong-hop.vis) | `reduce`, `sort_desc`, `map.invert`. |
+| [`log-analyzer.vis`](log-analyzer.vis) | `regex.captures` + `map` + `str.parse_int`. |
+
+## 6. CLI, nhập liệu, bất đồng bộ
+
+| Tệp | Nội dung |
+|---|---|
+| [`cli-chao.vis`](cli-chao.vis) | Tham số sau `--`, cờ `--ten`, `--so-lan`, `--giup`. |
+| [`args-log.vis`](args-log.vis) | `std.args` + `std.log` + `std.env`. |
+| [`nhap-ban-phim.vis`](nhap-ban-phim.vis) | `io.eprint` hỏi + `io.read_line` đọc một dòng. |
+| [`bat-dong-bo-async.vis`](bat-dong-bo-async.vis) | `spawn` / `await`, tổng kết quả. |
+| [`version-gate.vis`](version-gate.vis) | So sánh SemVer với mốc tối thiểu. |
+
+## Ghi chú
+
+- Ví dụ dùng `std.fs`/`std.proc` cần quyền tương ứng; chạy tạm bằng
+  `vis run --no-strict-caps <tệp>` khi học.
+- Thêm ví dụ mới: đặt tên không dấu, có SPDX, thêm một dòng vào bảng này và một cặp
+  `expect_grep` vào `test/vi-du-smoke.sh` để cổng kiểm cả hai engine.

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Thống kê nhanh: đếm, nhóm, trung bình, trung vị.
+# Chạy: ./vis run vi-du/thong-ke.vis
+use std.list
+use std.map
+
+fn main():
+    let diem = [7.5, 9.0, 8.0, 7.5, 10.0, 6.5]
+    print("điểm: {diem}")
+    print("trung bình: {list.mean(diem)}")
+    print("trung vị: {list.median(diem)}")
+    print("cao nhất: {list.max_float(diem)}")
+    match list.max_float(diem):
+        Some(m): print("thang 10: {m} / 10")
+        None: print("không có điểm")
+    let tu = ["táo", "lê", "táo", "cam", "lê", "táo"]
+    print("đếm: {list.frequency(tu)}")
+    let nhom = list.group_by(tu, s => s)
+    print("nhóm: {nhom}")
+    let chia = list.partition([1, 2, 3, 4, 5, 6], n => n % 2 == 0)
+    print("chẵn: {chia[0]}")
+    print("lẻ: {chia[1]}")
+    let sap = list.sort_by([{ten: "B", diem: 8.0}, {ten: "A", diem: 9.5}], r => r.ten)
+    print("theo tên: {sap}")

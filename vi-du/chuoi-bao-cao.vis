@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Xử lý chuỗi: tách dòng, phân tích số, canh cột.
+# Chạy: ./vis run vi-du/chuoi-bao-cao.vis
+use std.list
+use std.str
+
+fn main():
+    let dong = [
+        "  an:12 ",
+        "binh:7",
+        "chi : 9",
+    ]
+    var tong = 0
+    print("Tên    Điểm")
+    print("------ -----")
+    for d in dong:
+        let sach = str.trim(d)
+        match str.split_once(sach, ":"):
+            Some(parts):
+                let ten = str.title(str.trim(parts[0]))
+                let so = match str.parse_int(str.trim(parts[1])):
+                    Some(n): n
+                    None: 0
+                tong += so
+                let cot_ten = str.pad_left(ten, 6, " ")
+                let cot_so = str.pad_left("{so}", 5, " ")
+                print("{cot_ten} {cot_so}")
+            None:
+                print("bỏ qua: {d}")
+    print("------ -----")
+    let nhan = str.pad_left("tổng", 6, " ")
+    let gt = str.pad_left("{tong}", 5, " ")
+    print("{nhan} {gt}")
+    let cau = "ViScript, ngôn ngữ Việt"
+    print(str.replace(cau, "Việt", "Việt Nam"))
+    let tu = str.split_whitespace(cau)
+    print("từ: {tu}")
+    print("số từ: {len(tu)}")

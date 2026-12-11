@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Tách/ghép URL và chuỗi truy vấn.
+# Chạy: ./vis run vi-du/url-truy-van.vis
+use std.map
+use std.url
+
+fn main():
+    let u = "https://viscript.vifast.org/guide/tour.html?lang=vi&utm=doc#phan-2"
+    let p = match url.parse(u):
+        Ok(m): m
+        Err(e): panic("URL hỏng: " + e.message)
+    print("scheme: {p.get_or("scheme", "?")}")
+    print("host: {p.get_or("host", "?")}")
+    print("path: {p.get_or("path", "?")}")
+    print("query: {p.get_or("query", "?")}")
+    let q = url.parse_query("lang=vi&q=ViScript%20hay&q=ngon-ngu")
+    print("lang: {q.get_or("lang", "?")}")
+    print("q: {q.get_or("q", "?")}")
+    let moi = {"lang": "ja", "q": "型システム"}
+    print("query mới: {url.build_query(moi)}")
+    print("mã hoá: {url.encode("a b/c?d=ế")}")
+    match url.decode("a%20b%2Fc%3Fd%3D%E1%BA%BF"):
+        Ok(s): print("giải mã: {s}")
+        Err(e): print("lỗi: " + e.message)
+    match url.join("https://viscript.vifast.org/guide/", "../docs/SPEC.html"):
+        Ok(s): print("ghép: {s}")
+        Err(e): print("lỗi: " + e.message)

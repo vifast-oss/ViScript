@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Bytes, băm và mã hoá: UTF-8 → bytes → hex/SHA-256/base64.
+# Chạy: ./vis run vi-du/bytes-bam.vis
+use std.base64
+use std.bytes
+use std.crypto
+
+fn main():
+    let thong_diep = "ViScript ✓"
+    let b = bytes.from_str(thong_diep)
+    print("số byte: {bytes.len(b)}")
+    print("hex: {bytes.hex(b)}")
+    print("sha256: {crypto.sha256(thong_diep)}")
+    print("base64: {base64.encode_str(thong_diep)}")
+    match base64.decode_str("VmlTY3JpcHQg4pyT"):
+        Ok(s): print("giải mã: {s}")
+        Err(e): print("lỗi: " + e.message)
+    match bytes.to_str(b):
+        Ok(s): print("về chuỗi: {s}")
+        Err(e): print("lỗi: " + e.message)

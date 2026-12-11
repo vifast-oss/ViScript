@@ -156,6 +156,23 @@ for engine in interp vm; do
     expect_grep closure-tan-suat "$engine" vi-du/closure-ham-bac-cao.vis "tần suất An=3, Bình=2, Chi=1"
     expect_grep async-tong "$engine" vi-du/bat-dong-bo-async.vis "tổng = 30"
     expect_grep trait-impl "$engine" vi-du/trait-impl.vis "Học sinh: An được 9 điểm"
+    # Sóng ST-518b (VD-611) — 8 ví dụ thư viện thực dụng, không host/mạng.
+    expect_grep duong-dan-ghep "$engine" vi-du/duong-dan.vis "ghép: du-an/src/main.vis"
+    expect_grep duong-dan-chuan "$engine" vi-du/duong-dan.vis "chuẩn hoá: a/b/d"
+    expect_grep chuoi-bao-cao-tong "$engine" vi-du/chuoi-bao-cao.vis "tổng    28"
+    expect_grep chuoi-bao-cao-thay "$engine" vi-du/chuoi-bao-cao.vis "ViScript, ngôn ngữ Việt Nam"
+    expect_grep json-sua-cong "$engine" vi-du/json-sua.vis "cổng mới: 9090"
+    expect_grep json-sua-bat "$engine" vi-du/json-sua.vis "bật: true"
+    expect_grep csv-tong-hop-tong "$engine" vi-du/csv-tong-hop.vis "tổng: 28"
+    expect_grep csv-tong-hop-ngoac "$engine" vi-du/csv-tong-hop.vis "Nam | Hồ Chí Minh, trung tâm | 7"
+    expect_grep url-truy-van-ghep "$engine" vi-du/url-truy-van.vis "ghép: https://viscript.vifast.org/docs/SPEC.html"
+    expect_grep url-truy-van-query "$engine" vi-du/url-truy-van.vis "query mới: lang=ja"
+    expect_grep thoi-gian-utc "$engine" vi-du/thoi-gian.vis "UTC: 2026-12-12T09:30:00.000Z"
+    expect_grep thoi-gian-khoang "$engine" vi-du/thoi-gian.vis "khoảng: 1h1m1s1ms"
+    expect_grep bytes-bam-sha "$engine" vi-du/bytes-bam.vis "sha256: a23533c24f1d685fd5825da887fa5fcf8533de90cdf65b6399d817142e22d3ee"
+    expect_grep bytes-bam-base64 "$engine" vi-du/bytes-bam.vis "base64: VmlTY3JpcHQg4pyT"
+    expect_grep thong-ke-trung-binh "$engine" vi-du/thong-ke.vis "trung bình: Some(8.083333333333334)"
+    expect_grep thong-ke-chan "$engine" vi-du/thong-ke.vis "chẵn: [2, 4, 6]"
 done
 
 echo "vi-du-smoke: $PASS/$TOTAL PASS, $FAIL FAIL"

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Thời gian UTC: dựng mốc, định dạng, đọc lại, đo khoảng.
+# Chạy: ./vis run vi-du/thoi-gian.vis
+use std.time
+
+fn main():
+    let ms = match time.from_utc(2026, 12, 12, 9, 30, 0, 0):
+        Ok(n): n
+        Err(e): panic("mốc hỏng: " + e.message)
+    print("mốc: {ms}")
+    match time.format_utc(ms):
+        Ok(s): print("UTC: {s}")
+        Err(e): print("lỗi: " + e.message)
+    match time.parse_utc("2026-12-12T09:30:00Z"):
+        Ok(n): print("đọc lại: {n}")
+        Err(e): print("lỗi: " + e.message)
+    match time.format_duration(3_661_001):
+        Ok(s): print("khoảng: {s}")
+        Err(e): print("lỗi: " + e.message)
+    match time.parse_duration("1h 30m"):
+        Ok(n): print("1h30m = {n} ms")
+        Err(e): print("lỗi: " + e.message)
