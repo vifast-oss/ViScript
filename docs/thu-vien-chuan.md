@@ -19,7 +19,7 @@ use std.str
 
 fn main():
     let s = str.trim("  ViScript  ")
-    let j = json.encode({"ten": s, "phien_ban": 2})
+    let j = json.encode({ten: s, phien_ban: 2})
     match j:
         Ok(text): print(text)
         Err(e): print("lỗi mã hoá: " + e.message)
@@ -112,7 +112,7 @@ ViScript đếm **scalar Unicode**, không phải byte: `str.byte_len("ế")` = 
 use std.str
 
 fn main():
-    let dong = "  an:12, binh:7  "
+    let dong = "  an:12  "
     let sach = str.trim(dong)
     match str.split_once(sach, ":"):
         Some(parts):
