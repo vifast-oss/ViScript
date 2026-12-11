@@ -153,37 +153,22 @@ fn ret_lambda_lit_ep_dyn() {
     chay_hai_ok("retlambda", &src, "Hop 5\n");
 }
 
-/// **Neo hành vi (gắn #224)**: return `Hop[T]` trường BinOp chạm `T` vào dyn vẫn
-/// trap `VS0501` exit 101 cả hai engine; bản tĩnh cùng thân chạy đúng exit 0.
+/// **ST-515 lát E (E-b)**: return `Hop[T]` trường BinOp chạm `T` vào dyn nay
+/// chạy đúng cả hai engine (`Hop 4`) — trước E-b thân generic bị xoá kiểu
+/// làm mất id đích ghi ngược nên dispatch trap `VS0501` exit 101 (neo cũ
+/// `ret_gen_binop_giu_trap`, nay lật thành kỳ vọng chạy đúng). Bản tĩnh cùng
+/// thân in `Hop(v: 4)` (tên kiểu được giữ nhờ `T` không còn bị xoá).
 #[test]
-fn ret_gen_binop_giu_trap() {
-    let src_trap = format!(
+fn ret_gen_binop_dyn_chay() {
+    let src_dyn = format!(
         "{HDR}\nfn tao_genbin[T](x: T) -> Hop[T]:\n    return {{v: x + 1}}\nfn main():\n    let g = tao_genbin(3)\n    let d: dyn Hien = g\n    print(d.hien())\n"
     );
-    let d = tam("retgenbinop");
-    let f = d.join("main.vis");
-    std::fs::write(&f, &src_trap).unwrap();
-    for vm in [false, true] {
-        let args: &[&str] = if vm {
-            &["run", "--vm", "main.vis"]
-        } else {
-            &["run", "main.vis"]
-        };
-        let o = chay(args, &d);
-        assert!(!o.status.success(), "gen-binop vào dyn phải trap (vm={vm})");
-        assert_eq!(o.status.code(), Some(101), "vm={vm}: {}", stderr(&o));
-        assert!(
-            stderr(&o).contains("VS0501"),
-            "vm={vm}: cần VS0501, got: {}",
-            stderr(&o)
-        );
-    }
-    let _ = std::fs::remove_dir_all(&d);
+    chay_hai_ok("retgenbinop", &src_dyn, "Hop 4\n");
 
     let src_tinh = format!(
         "{HDR}\nfn tao_genbin[T](x: T) -> Hop[T]:\n    return {{v: x + 1}}\nfn main():\n    let g = tao_genbin(3)\n    print(g)\n"
     );
-    chay_hai_ok("retgenbinstatic", &src_tinh, "{v: 4}\n");
+    chay_hai_ok("retgenbinstatic", &src_tinh, "Hop(v: 4)\n");
 }
 
 /// `let y: T = v` trong thân generic: đã bị chối tĩnh `VS0303` từ trước (neo).

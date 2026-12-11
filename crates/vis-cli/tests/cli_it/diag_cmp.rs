@@ -72,15 +72,16 @@ use std::process::Command;
 // **401 xanh / 60 lỗi biên dịch / 33 lỗi lúc chạy**).
 // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +5 fixture `generic/prov-*` (3 `.out` xanh + 2 `.err` `VS0412`) ⇒ **443 xanh / 61 lỗi biên dịch / 33 lỗi lúc chạy**. Tổng 537 (core 499: **405 xanh / 61 lỗi biên dịch / 33 lỗi lúc chạy**).
 // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: +12 ca (8 `.err` + 4 `.out`) ⇒ **447 xanh / 69 lỗi biên dịch / 33 lỗi lúc chạy**. Tổng 549 (core 511: **409 xanh / 69 lỗi biên dịch / 33 lỗi lúc chạy**).
+// **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `generic/prov-list-t-tra-list-int` chuyển `.out`→`.err` `VS0412` (return `list[T]` vào `list[int]` nay bị chối tĩnh) ⇒ **446 xanh / 70 lỗi biên dịch / 33 lỗi lúc chạy** (core 511: **408/70/33**).
 #[cfg(feature = "sqlite")]
 const TONG: usize = 549;
 #[cfg(feature = "sqlite")]
-const XANH: usize = 447;
+const XANH: usize = 446;
 #[cfg(not(feature = "sqlite"))]
 const TONG: usize = 511;
 #[cfg(not(feature = "sqlite"))]
-const XANH: usize = 409;
-const LOI_BIEN_DICH: usize = 69;
+const XANH: usize = 408;
+const LOI_BIEN_DICH: usize = 70;
 const LOI_LUC_CHAY: usize = 33;
 
 /// **VD-258** — nhóm `sqlite/` chỉ có nghĩa khi feature `sqlite` bật; cấu hình core bỏ qua.

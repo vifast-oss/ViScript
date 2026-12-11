@@ -188,12 +188,15 @@ fn gan_truong_tren_kieu_khong_ro_cung_chan_doan_giong_nhau() {
     // "kiểu tĩnh không rõ". Dùng **tham số generic** `T` (bị **xoá kiểu** ở VS0 ⇒ `{error}`) trong
     // một biến **`var`**: tyck **không** chặn (Error), **lúc chạy** hai đường phải cho **cùng**
     // `(mã, dòng, cột, thông điệp)`.
+    // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: thân generic giữ `TypeRef{T}` thật
+    // (không còn xoá thành `{error}`) nên gán trường trên `T` bị chặn **tĩnh**
+    // `VS0412` exit 2 ở cả hai đường thay vì trap lúc chạy — cùng chẩn đoán,
+    // cùng mã/dòng/cột/thông điệp (điểm chính của test này giữ nguyên).
     let d = tam("khong-ro");
     let src = "fn gan[T](x: T) -> int:\n    var y = x\n    y.f = 3\n    return 0\n\nfn main():\n    print(gan(1))\n";
     let (c, _, e) = hai_duong(&d, "khong-ro", src);
-    // **R9 (VD-178, C1)**: lỗi chạy có mã ⇒ exit **101** (trước: 1).
-    assert_eq!(c, 101, "phải là lỗi **lúc chạy**: {e}");
-    assert!(e.contains("VS0501"), "stderr: {e}");
+    assert_eq!(c, 2, "phải là lỗi **tĩnh**: {e}");
+    assert!(e.contains("VS0412"), "stderr: {e}");
     let _ = std::fs::remove_dir_all(&d);
 }
 

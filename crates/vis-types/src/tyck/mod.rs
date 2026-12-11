@@ -624,15 +624,22 @@ impl<'a> Checker<'a> {
                         f.span,
                     );
                 }
-                // ST-28: trong thân hàm, tham số kiểu `T` là **đã xoá** (`{error}`) ⇒ phép toán trên
-                // `T` được phép tĩnh, sai kiểu thật bắt **lúc chạy** (`VS0501`, nợ VS1b).
+                // **ST-515 lát E (E-b)**: trong thân hàm, tham số kiểu `T` **giữ nguyên**
+                // `TypeRef{T}` (không xoá thành `{error}`) — return/gán `T` vào kiểu cụ thể
+                // bị chối tĩnh; phép toán/method chạm `T` đi qua carve của E-a và runtime
+                // phân xử (trap `VS0501` khi instantiation sai). Sig call-site giữ nguyên
+                // bản đã xoá ở lượt khai báo.
                 let luu = std::mem::take(&mut self.generic_scope);
                 self.generic_scope = f.generics.clone();
                 let luu_gens = std::mem::replace(&mut self.gens_than, f.generics.clone());
                 for p in &f.params {
                     let raw = self.resolve_ann(&p.ty, p.span);
                     let co = ty_chua_gen(&raw, &f.generics);
-                    let ty = self.chuan(&erase_gen(&raw, &f.generics));
+                    let ty = if self.la_than(&raw) {
+                        raw.clone()
+                    } else {
+                        self.chuan(&raw)
+                    };
                     self.set_ty(p.sym, ty.clone());
                     self.set_gen(p.sym, co);
                     if p.is_var_self {
@@ -644,7 +651,11 @@ impl<'a> Checker<'a> {
                     }
                 }
                 let raw_ret = self.resolve_ann(&f.ret, f.span);
-                let ret = self.chuan(&erase_gen(&raw_ret, &f.generics));
+                let ret = if self.la_than(&raw_ret) {
+                    raw_ret.clone()
+                } else {
+                    self.chuan(&raw_ret)
+                };
                 self.generic_scope = luu;
                 let saved = self.cur_ret.replace(ret.clone());
                 let saved_raw = self.cur_ret_raw.replace(f.ret.clone());
