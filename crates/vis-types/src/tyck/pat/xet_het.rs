@@ -61,6 +61,20 @@ impl<'a> Checker<'a> {
                     );
                 }
             }
+            // **ST-515 lát E**: subject là tham số kiểu trần của thân đang kiểm — cùng luật
+            // phương án B như nhánh `{error}` ở trên (catch-all đã xử lý sớm ở đầu hàm)
+            // nhưng thông điệp nói đúng nghĩa; gỡ hoàn toàn ở lát P-C1 (#237).
+            Type::TypeRef { name, args }
+                if args.is_empty() && self.gens_than.iter().any(|g| g == name) =>
+            {
+                self.diag(
+                    NON_EXHAUSTIVE,
+                    format!(
+                        "`match` trên tham số kiểu `{name}` chưa xác định bắt buộc có nhánh `_`/tên trần không guard — thêm nhánh `_` (xét-hết theo instantiation là nợ P-C1 #237)"
+                    ),
+                    span,
+                );
+            }
             Type::Enum(id) => {
                 let Some(def) = self.types.enum_def(*id) else {
                     return;

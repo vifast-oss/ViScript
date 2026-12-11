@@ -73,6 +73,19 @@ impl<'a> Checker<'a> {
             }
             Type::Error => Type::Error,
             Type::Unknown => Type::Unknown,
+            // **ST-515 lát E**: duyệt trực tiếp trên tham số kiểu trần — lỗi tĩnh thay vì
+            // `v: {error}` chảy tiếp rồi trap lúc chạy.
+            t if self.la_than(t) => {
+                self.diag(
+                    MISMATCH,
+                    format!(
+                        "`for` không duyệt được tham số kiểu `{}` chưa xác định — hãy duyệt trên `list[T]`/`str` cụ thể",
+                        self.show(t)
+                    ),
+                    span,
+                );
+                Type::Error
+            }
             _ => Type::Error,
         }
     }

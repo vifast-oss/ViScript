@@ -244,6 +244,12 @@ pub(crate) struct Checker<'a> {
     sigs: Vec<Option<FnSig>>,
     /// Tham số kiểu đang có hiệu lực (ST-28) — `resolve_ann` giữ `TypeRef{"T"}` thay vì `VS0301`.
     generic_scope: Vec<String>,
+    /// **ST-515 lát E** — tham số kiểu của thân hàm/method **đang kiểm** (`fn f[T]` → `["T"]`;
+    /// method của `impl Hop[T]` → `["T"]` vì tầng hạ đã gộp `generics` của `impl`).
+    /// Chỉ để các carve hẹp (toán tử/`bind_pat` Lit/`xet_het`/`elem_of_iter`) nhận biết
+    /// `TypeRef{T}` trần; **không** vào `EnvSnap`, không cho `resolve_ann` đọc (annot `T`
+    /// trong thân vẫn `VS0303`). Đặt/khôi phục tại biên `kiem_item`/`kiem_impl_than`.
+    gens_than: Vec<String>,
     /// **VD-259** — độ sâu vòng lặp **tĩnh** trong hàm hiện tại (`break`/`continue` ngoài vòng ⇒
     /// `VS0412`). Đặt lại **0** khi vào hàm/lambda: `break` không xuyên qua biên hàm.
     loop_depth: u32,
@@ -270,6 +276,7 @@ impl<'a> Checker<'a> {
         let n = symbols.syms.len();
         Self {
             generic_scope: Vec::new(),
+            gens_than: Vec::new(),
             symbols,
             types,
             diags: Vec::new(),
@@ -470,6 +477,14 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// **ST-515 lát E** — `t` có phải chính một tham số kiểu của thân đang kiểm không
+    /// (`TypeRef{T}` trần, `T` thuộc `gens_than`). Đối tác của hàm tự do `ty_chua_gen`
+    /// (kiểm chứa ở mọi độ sâu) — carve Lit dùng bản chứa, toán tử/`xet_het`/`for` dùng bản trần này.
+    pub(crate) fn la_than(&self, t: &Type) -> bool {
+        matches!(t, Type::TypeRef { name, args }
+            if args.is_empty() && self.gens_than.iter().any(|g| g == name))
+    }
+
     fn is_mutable(&self, sym: u32) -> bool {
         self.mutable.get(sym as usize).copied().unwrap_or(false)
     }
@@ -613,6 +628,7 @@ impl<'a> Checker<'a> {
                 // `T` được phép tĩnh, sai kiểu thật bắt **lúc chạy** (`VS0501`, nợ VS1b).
                 let luu = std::mem::take(&mut self.generic_scope);
                 self.generic_scope = f.generics.clone();
+                let luu_gens = std::mem::replace(&mut self.gens_than, f.generics.clone());
                 for p in &f.params {
                     let raw = self.resolve_ann(&p.ty, p.span);
                     let co = ty_chua_gen(&raw, &f.generics);
@@ -642,6 +658,7 @@ impl<'a> Checker<'a> {
                 self.loop_depth = saved_loop;
                 self.cur_ret = saved;
                 self.cur_ret_raw = saved_raw;
+                self.gens_than = luu_gens;
             }
             HItem::Rec(r) => truong::kiem_khai_rec(self, r),
             HItem::Enum(e) => truong::kiem_khai_enum(self, e),

@@ -82,6 +82,7 @@ impl<'a> Checker<'a> {
                 let t = self.kiem_expr(expr);
                 match op {
                     UnOp::Neg => {
+                        // **ST-515 lát E**: carve đối xứng với `kiem_bin` — `-` trên `T` trần trả `T`.
                         let ok = matches!(
                             t,
                             Type::Int
@@ -91,7 +92,7 @@ impl<'a> Checker<'a> {
                                 | Type::Percent
                                 | Type::Error
                                 | Type::Unknown
-                        );
+                        ) || self.la_than(&t);
                         if ok {
                             t
                         } else {

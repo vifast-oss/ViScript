@@ -10,7 +10,7 @@ use vis_hir::hir::HPat;
 use vis_hir::ty::Type;
 
 use super::phu::cap_dau;
-use crate::tyck::{Checker, ARG_COUNT, MISMATCH, NO_FIELD};
+use crate::tyck::{ty_chua_gen, Checker, ARG_COUNT, MISMATCH, NO_FIELD};
 
 impl<'a> Checker<'a> {
     /// Gán kiểu cho các tên trong pattern; kiểm literal/ctor khớp `subj`.
@@ -41,7 +41,10 @@ impl<'a> Checker<'a> {
                 // phép gộp `-` của tầng hạ biểu thức).
                 self.kiem_int_lit(lit, *span);
                 let t = lit.ty();
-                if !self.same(&t, subj) {
+                // **ST-515 lát E**: subject chứa tham số kiểu của thân đang kiểm ⇒ bỏ qua kiểm
+                // khớp literal (chưa có bound; `xet_het` nhánh-T vẫn buộc catch-all — lát P-C1
+                // #237 gỡ cả hai). Giữ xanh `match-error-bind/catchall`.
+                if !self.same(&t, subj) && !ty_chua_gen(subj, &self.gens_than) {
                     let msg = format!(
                         "pattern literal: cần `{}`, được `{}`",
                         self.show(subj),

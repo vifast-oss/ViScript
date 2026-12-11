@@ -117,6 +117,7 @@ impl<'a> Checker<'a> {
         for m in &im.methods {
             let luu = std::mem::take(&mut self.generic_scope);
             self.generic_scope = m.generics.clone();
+            let luu_gens = std::mem::replace(&mut self.gens_than, m.generics.clone());
             for p in &m.params {
                 let raw = self.resolve_ann(&p.ty, p.span);
                 let co = super::ty_chua_gen(&raw, &m.generics);
@@ -149,6 +150,7 @@ impl<'a> Checker<'a> {
             self.loop_depth = saved_loop;
             self.cur_ret = saved_ret;
             self.cur_ret_raw = saved_raw;
+            self.gens_than = luu_gens;
         }
     }
 }

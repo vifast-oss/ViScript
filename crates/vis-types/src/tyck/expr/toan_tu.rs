@@ -26,23 +26,38 @@ impl<'a> Checker<'a> {
             | BinOp::Rem
             | BinOp::Pow
             | BinOp::Range
-            | BinOp::RangeIncl => match num::so_hoc(op, l, r, l_lit, r_lit) {
-                Some(t) => t,
-                None => {
-                    // **R9 (VD-178)**: toán tử không hỗ trợ cho kiểu ⇒ `VS0414` (tách khỏi `VS0412`).
-                    self.diag(
-                        super::super::TOAN_TU,
-                        format!(
-                            "toán tử `{}`: `{}` và `{}` không cùng kiểu/đơn vị",
-                            op.text(),
-                            self.show(l),
-                            self.show(r)
-                        ),
-                        span,
-                    );
-                    Type::Error
+            | BinOp::RangeIncl => {
+                // **ST-515 lát E (carve toán tử-T)**: toán tử chạm tham số kiểu của thân đang
+                // kiểm (`a + b`, `x + 1` với `x: T`) không có bound để chứng minh tĩnh — trả
+                // chính `T` và để runtime phân xử (trap `VS0501` nếu instantiation không hỗ
+                // trợ), như triết lý ST-28 nhưng thu hẹp đúng thân generic. Khoảng `a..b`
+                // loại khỏi carve: kết quả phải là `range[T]`, trả `T` sẽ sai kiểu thầm lặng.
+                if !matches!(op, BinOp::Range | BinOp::RangeIncl) {
+                    if self.la_than(l) {
+                        return l.clone();
+                    }
+                    if self.la_than(r) {
+                        return r.clone();
+                    }
                 }
-            },
+                match num::so_hoc(op, l, r, l_lit, r_lit) {
+                    Some(t) => t,
+                    None => {
+                        // **R9 (VD-178)**: toán tử không hỗ trợ cho kiểu ⇒ `VS0414` (tách khỏi `VS0412`).
+                        self.diag(
+                            super::super::TOAN_TU,
+                            format!(
+                                "toán tử `{}`: `{}` và `{}` không cùng kiểu/đơn vị",
+                                op.text(),
+                                self.show(l),
+                                self.show(r)
+                            ),
+                            span,
+                        );
+                        Type::Error
+                    }
+                }
+            }
             BinOp::Coalesce => {
                 let inner = match l {
                     Type::Opt(i) => (**i).clone(),
@@ -97,6 +112,12 @@ impl<'a> Checker<'a> {
             BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
                 // `{error}` lan truyền im lặng (lambda chưa có kiểu tham số ở VS0).
                 if l.is_error_or_unknown() || r.is_error_or_unknown() {
+                    return Type::Bool;
+                }
+                // **ST-515 lát E**: so thứ tự chạm `T` trần ⇒ `bool` (cùng carve số học; runtime
+                // phân xử theo instantiation) — nếu không, `ordered(T)=false` ở `num.rs` sẽ
+                // chối mọi `x < y` trong thân generic.
+                if self.la_than(l) || self.la_than(r) {
                     return Type::Bool;
                 }
                 // ST-12b (MAJOR #6): `percent` so sánh `float` **theo tỉ lệ** (§3.1/§3.6).
