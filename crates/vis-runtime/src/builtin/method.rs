@@ -26,16 +26,25 @@ pub fn method(
         };
     }
     // **R5c (VD-178)**: `x.f(a) ≡ std.<mod>.f(x, a)` — chỉ khi `f` **không** phải phương thức lõi.
-    let (m, loi) = match &recv {
+    // **ST-516 S2-4**: phép loại trừ lõi tra bảng dùng chung (`tra_id`) thay
+    // cho chuỗi viết tay — đủ 51 method lõi; thân handler giữ nguyên.
+    let (m, la_loi) = match &recv {
         Value::List(_) => (
             "list",
-            "len get first last push map filter each sum join is_empty",
+            vis_hir::builtin_method::tra_id(vis_hir::builtin_method::RecvKind::List, name)
+                .is_some(),
         ),
-        Value::Str(_) => ("str", "len upper lower split chars contains is_empty"),
-        Value::Map(_) => ("map", "len get has keys values is_empty"),
-        _ => ("", ""),
+        Value::Str(_) => (
+            "str",
+            vis_hir::builtin_method::tra_id(vis_hir::builtin_method::RecvKind::Str, name).is_some(),
+        ),
+        Value::Map(_) => (
+            "map",
+            vis_hir::builtin_method::tra_id(vis_hir::builtin_method::RecvKind::Map, name).is_some(),
+        ),
+        _ => ("", false),
     };
-    if !m.is_empty() && !loi.split(' ').any(|x| x == name) {
+    if !m.is_empty() && !la_loi {
         // **VD-270 (path.normalize)**: `s.normalize()` là sugar của `path.normalize`.
         let m = vis_hir::stdlib::module_sugar(m, name).unwrap_or(m);
         let ngan = format!("{m}.{name}");
