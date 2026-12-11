@@ -194,7 +194,25 @@ impl MethodRet {
                     .unwrap_or_default();
                 (name.clone(), g, args.clone())
             }
-            _ => (String::new(), Vec::new(), Vec::new()),
+            _ => {
+                // Impl trên kiểu nguyên thủy: tên gốc là tên kiểu giúp dispatch
+                // theo tên ở runtime tra trúng (trước đây bị bỏ qua hoàn toàn).
+                let ten = match &im.ty {
+                    Type::Int
+                    | Type::Float
+                    | Type::Str
+                    | Type::Bool
+                    | Type::Bytes
+                    | Type::Path
+                    | Type::Char
+                    | Type::Size
+                    | Type::Duration
+                    | Type::Percent
+                    | Type::Unit => im.ty.name(),
+                    _ => String::new(),
+                };
+                (ten, Vec::new(), Vec::new())
+            }
         };
         if ten.is_empty() {
             return;
@@ -207,8 +225,15 @@ impl MethodRet {
             _ => {}
         }
         for m in &im.methods {
+            // Derives đặt tên hàm dạng chấm `{Ten}.{method}`: khóa tra theo tên
+            // phương thức trơn để khớp cách gọi từ phía người dùng.
+            let mten = m
+                .name
+                .strip_prefix(&format!("{ten}."))
+                .unwrap_or(&m.name)
+                .to_string();
             for k in &khoa {
-                self.chi_muc_sym.insert((k.clone(), m.name.clone()), m.sym);
+                self.chi_muc_sym.insert((k.clone(), mten.clone()), m.sym);
             }
             if matches!(m.ret, Type::Error) {
                 continue;
@@ -222,7 +247,7 @@ impl MethodRet {
                 ret: m.ret.clone(),
             });
             for k in &khoa {
-                self.chi_muc.insert((k.clone(), m.name.clone()), i);
+                self.chi_muc.insert((k.clone(), mten.clone()), i);
             }
         }
     }

@@ -237,7 +237,11 @@ impl<'a> Vm<'a> {
                 .enumerate()
                 .filter_map(|(i, f)| {
                     let (ty, mname) = f.name.rsplit_once("::")?;
-                    Some(((ty.to_string(), mname.to_string()), i as u32))
+                    // Derives đặt tên dạng chấm `{Ten}.{method}`: sau `::` thành
+                    // `{Ten}.{Ten}.{method}` — chuẩn hoá về tên phương thức trơn.
+                    let dot = format!("{ty}.");
+                    let m2 = mname.strip_prefix(&dot).unwrap_or(mname);
+                    Some(((ty.to_string(), m2.to_string()), i as u32))
                 })
                 .collect(),
             // **ST-379b**: resolve tên builtin một lần cho toàn bộ const pool. Dùng cùng phép

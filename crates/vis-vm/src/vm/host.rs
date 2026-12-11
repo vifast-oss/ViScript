@@ -498,23 +498,6 @@ impl Host for Vm<'_> {
             all.extend(args);
             return self.goi_than(fi, all, span);
         }
-        // fallback: quét theo hậu tố ::method (tên type có thể khác cách đặt)
-        let mut found: Option<u32> = None;
-        for (i, f) in self.m.funcs.iter().enumerate() {
-            if f.name == format!("{}::{}", tn, method)
-                || f.name.ends_with(&format!("::{}", method))
-                    && f.name.starts_with(&format!("{}::", tn))
-            {
-                found = Some(i as u32);
-                break;
-            }
-        }
-        if let Some(fi) = found {
-            let mut all = Vec::with_capacity(args.len() + 1);
-            all.push(recv);
-            all.extend(args);
-            return self.goi_than(fi, all, span);
-        }
         if method == "show" && args.is_empty() {
             return Ok(Value::Str(recv.show()));
         }

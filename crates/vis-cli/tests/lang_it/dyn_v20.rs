@@ -565,3 +565,180 @@ fn main():
     assert!(s.contains("VS0412"), "cần VS0412, got: {s}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Chuẩn hoá tên dispatch: enum cài trait rồi ép dyn gọi được ở cả hai engine.
+#[test]
+fn dyn_enum_impl_trait() {
+    let d = tam("dynenum");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Tinh:
+    fn tinh(self) -> int
+enum Hinh:
+    Tron(r: int)
+    Vuong(canh: int)
+impl Tinh for Hinh:
+    fn tinh(self) -> int:
+        match self:
+            Tron(r): r * 2
+            Vuong(canh): canh * 4
+fn lay(x: dyn Tinh) -> int:
+    x.tinh()
+fn main():
+    print(lay(Tron(3)))
+    print(lay(Vuong(5)))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "6\n20\n");
+    assert_eq!(stdout(&b), "6\n20\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Generic: cài trait cho instantiation cụ thể và cho mẫu generic đều gọi qua
+/// dyn được ở cả hai engine (tên hàm VM suy từ tên gốc của bản ghi).
+#[test]
+fn dyn_generic_inst_va_impl() {
+    let d = tam("dyngen");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Hien:
+    fn hien(self) -> str
+type Hop[T]:
+    gia_tri: T
+impl Hien for Hop[int]:
+    fn hien(self) -> str:
+        "Hop int!"
+fn nhan(x: dyn Hien) -> str:
+    x.hien()
+fn main():
+    let h: Hop[int] = Hop(gia_tri: 2)
+    print(nhan(h))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "Hop int!\n");
+    assert_eq!(stdout(&b), "Hop int!\n");
+    let _ = std::fs::remove_dir_all(&d);
+
+    let d2 = tam("dyngenimpl");
+    let f2 = d2.join("main.vis");
+    std::fs::write(
+        &f2,
+        r#"
+trait Hien:
+    fn hien(self) -> str
+type Hop[T]:
+    gia_tri: T
+impl Hien for Hop[T]:
+    fn hien(self) -> str:
+        "Hop!"
+fn nhan(x: dyn Hien) -> str:
+    x.hien()
+fn main():
+    let h: Hop[int] = Hop(gia_tri: 2)
+    print(nhan(h))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d2);
+    let b = chay(&["run", "--vm", "main.vis"], &d2);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "Hop!\n");
+    assert_eq!(stdout(&b), "Hop!\n");
+    let _ = std::fs::remove_dir_all(&d2);
+}
+
+/// Derives Show qua dyn gọi thân derive thật, không rơi về show mặc định của giá trị.
+#[test]
+fn dyn_derives_show_goi_than_derive() {
+    let d = tam("dyndershow");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+type P derives Show:
+    x: int
+    ten: str
+fn nhan(x: dyn Show) -> str:
+    x.show()
+fn main():
+    let p: P = {x: 1, ten: "a"}
+    print(p.show())
+    print(nhan(p))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "{x: 1, ten: a}\n{x: 1, ten: a}\n");
+    assert_eq!(stdout(&b), "{x: 1, ten: a}\n{x: 1, ten: a}\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// `impl Show for int` qua dyn: cả hai engine đều gọi thân impl tùy biến.
+#[test]
+fn dyn_prim_show_goi_impl() {
+    let d = tam("dynprimshow");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+impl Show for int:
+    fn show(self) -> str:
+        "INT:{self}"
+fn nhan(x: dyn Show) -> str:
+    x.show()
+fn main():
+    print(nhan(3))
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), "INT:3\n");
+    assert_eq!(stdout(&b), "INT:3\n");
+    let _ = std::fs::remove_dir_all(&d);
+}

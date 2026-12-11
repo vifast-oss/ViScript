@@ -356,16 +356,7 @@ impl<'m> Th<'m> {
                         let fi_opt = vm
                             .dyn_methods
                             .get(&(type_name.clone(), ten_s.to_string()))
-                            .copied()
-                            .or_else(|| {
-                                vm.m.funcs
-                                    .iter()
-                                    .position(|func| {
-                                        func.name == format!("{}::{}", type_name, ten_s)
-                                            || func.name == format!("{}.{}", type_name, ten_s)
-                                    })
-                                    .map(|idx| idx as u32)
-                            });
+                            .copied();
                         if let Some(dyn_fi) = fi_opt {
                             if self.frames.len() + vm.depth + 1 >= MAX_FRAMES {
                                 return Err(Abort::Trap(Trap::new(

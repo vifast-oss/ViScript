@@ -46,6 +46,9 @@ struct Gen {
     fmap: HashMap<u32, u32>,
     /// `sym` enum → tên enum (để `E.A` thành `MakeEnum`, không phải `Field`).
     enums: HashMap<u32, String>,
+    /// `EnumId` → tên enum (để đặt tên hàm impl cho dispatch dyn; tách khỏi
+    /// `enums` theo `sym` vì hai không gian khóa khác nhau).
+    enum_ids: HashMap<u32, String>,
     /// **R11 (VD-178)**: `RecId` → tên bản ghi (để `U(n: 1)` in `U(...)`).
     recs: HashMap<u32, String>,
     /// Tên hàm → chỉ số (dự phòng khi `sym` của lời gọi là `None`).
@@ -211,6 +214,7 @@ pub fn compile_with_fee_voi_bang(
         fees: Vec::new(),
         fmap: HashMap::new(),
         enums: HashMap::new(),
+        enum_ids: HashMap::new(),
         recs: HashMap::new(),
         fmap_ten: HashMap::new(),
         fparams: HashMap::new(),
@@ -238,6 +242,9 @@ pub fn compile_with_fee_voi_bang(
                 g.recs.entry(i as u32).or_insert_with(|| n.clone());
             }
         }
+        for (i, e) in types.enums().iter().enumerate() {
+            g.enum_ids.entry(i as u32).or_insert_with(|| e.name.clone());
+        }
     }
     // Lượt 1: cấp chỉ số cho mọi hàm cấp tệp + ghi tên enum.
     for it in &hir.items {
@@ -260,9 +267,12 @@ pub fn compile_with_fee_voi_bang(
                     vis_hir::ty::Type::Record(id) => {
                         g.recs.get(&id.0).cloned().unwrap_or_else(|| i.ty.name())
                     }
-                    vis_hir::ty::Type::Enum(id) => {
-                        g.enums.get(&id.0).cloned().unwrap_or_else(|| i.ty.name())
-                    }
+                    vis_hir::ty::Type::Enum(id) => g
+                        .enum_ids
+                        .get(&id.0)
+                        .cloned()
+                        .unwrap_or_else(|| i.ty.name()),
+                    vis_hir::ty::Type::TypeRef { name, .. } => name.clone(),
                     _ => i.ty.name(),
                 };
                 i.methods
@@ -334,9 +344,12 @@ pub fn compile_with_fee_voi_bang(
                     vis_hir::ty::Type::Record(id) => {
                         g.recs.get(&id.0).cloned().unwrap_or_else(|| i.ty.name())
                     }
-                    vis_hir::ty::Type::Enum(id) => {
-                        g.enums.get(&id.0).cloned().unwrap_or_else(|| i.ty.name())
-                    }
+                    vis_hir::ty::Type::Enum(id) => g
+                        .enum_ids
+                        .get(&id.0)
+                        .cloned()
+                        .unwrap_or_else(|| i.ty.name()),
+                    vis_hir::ty::Type::TypeRef { name, .. } => name.clone(),
                     _ => i.ty.name(),
                 };
                 i.methods
