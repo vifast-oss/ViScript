@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-613`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-614`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **602** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **603** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -616,3 +616,4 @@
 | VD-611 | Mở Sóng ST-518: `str.slice`/`list.slice` (API 318→320), bộ ví dụ thư viện, tài liệu thư viện chuẩn, và kết luận về chẩn đoán đa ngữ | đã chốt | 8982 |
 | VD-612 | Mở Sóng ST-519: `regex.escape` + `json.decode_lines` (API 320→322), tài liệu CLI/web, báo cáo R134 | đã chốt | 8995 |
 | VD-613 | Sóng ST-520: tối ưu `str.slice` tiền tố/hậu tố (một lượt `chars()` thay vì `count()+skip`), giữ nguyên ngữ nghĩa | đã chốt | 9006 |
+| VD-614 | Sóng ST-521: hợp nhất đếm scalar `char_count`, sổ tay phương thức lõi, `bytes.from_list` | đã chốt | 9014 |
