@@ -300,14 +300,35 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         // Cùng chính sách với `bytes.slice`, **khác** `list.take/drop` (trap khi âm — VD-582).
         StdId::StrSlice => {
             let s = chuoi(name, &args[0], 0, span)?;
-            let n = s.chars().count();
-            let start = chuan_hoa_chi_so(so(name, &args[1], 1, span)?, n);
-            let end = chuan_hoa_chi_so(so(name, &args[2], 2, span)?, n);
-            let out: String = if start < end {
-                s.chars().skip(start).take(end - start).collect()
+            let raw_start = so(name, &args[1], 1, span)?;
+            let raw_end = so(name, &args[2], 2, span)?;
+            // **ST-520a (VD-613)** — đường nhanh cho chỉ số không âm: quét `chars()` **một
+            // lượt tới `end`**, không đếm cả chuỗi trước như bản cũ (tiền tố dừng sớm; hậu tố
+            // một lượt thay vì `count()` + `skip`). Nhánh âm giữ `chuan_hoa_chi_so`.
+            let (start, end) = if raw_start >= 0 && raw_end >= 0 {
+                (
+                    usize::try_from(raw_start).unwrap_or(usize::MAX),
+                    usize::try_from(raw_end).unwrap_or(usize::MAX),
+                )
             } else {
-                String::new()
+                let n = s.chars().count();
+                (chuan_hoa_chi_so(raw_start, n), chuan_hoa_chi_so(raw_end, n))
             };
+            if start >= end {
+                return Ok(Value::Str(String::new()));
+            }
+            // Cấp phát cận dưới: không vượt quá số byte còn lại sau `start` (với Unicode có
+            // thể realloc nhỏ) và không vượt quá `end - start` scalar.
+            let cap = s.len().saturating_sub(start).min(end.saturating_sub(start));
+            let mut out = String::with_capacity(cap);
+            for (i, ch) in s.chars().enumerate() {
+                if i >= end {
+                    break;
+                }
+                if i >= start {
+                    out.push(ch);
+                }
+            }
             Ok(Value::Str(out))
         }
         // **VD-270 (is-blank)**: rỗng hoặc **mọi scalar** `char::is_whitespace` ⇒ `true`.

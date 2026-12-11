@@ -13,3 +13,8 @@ fn main():
     print(str.char_count(s))
     print("[{str.slice(s, -9223372036854775808, 9223372036854775807)}]")
     print("[{str.slice(s, 9223372036854775807, -9223372036854775808)}]")
+    print("[{str.slice(s, 0, 9223372036854775807)}]")
+    print("[{str.slice(s, 2, 9223372036854775807)}]")
+    print("[{str.slice(s, 9223372036854775807, 9223372036854775807)}]")
+    print("[{str.slice(s, 2, 2)}]")
+    print("[{str.slice(s, 3, 99)}]")
