@@ -53,6 +53,66 @@ impl<'a> Checker<'a> {
             .unwrap_or_else(|| from.clone())
     }
 
+    /// **ST-514n (#223)**: mọi lá `{error}` trong `t` đều là ô ảo của constructor
+    /// builtin (phía còn lại của `Ok`/`Err`/`None`) mà đích có thể lấp —
+    /// cấm `Result[{error},{error}]` (cả hai ô chưa suy, vd `h("s")` qua biến).
+    fn ao_ctor(&self, t: &Type) -> bool {
+        self.ao_rec(t, &mut Vec::new())
+    }
+
+    fn ao_rec(&self, t: &Type, seen: &mut Vec<(u8, u32)>) -> bool {
+        if !self.chua_error_bat_ky(t) {
+            return true;
+        }
+        match t {
+            // `{error}` trần một mình là chưa-suy (vd kiểu trả của lambda identity),
+            // không phải ô ảo; chỉ ô của Result/Opt có anh em đã biết mới là ảo.
+            Type::Error => false,
+            Type::Result(a, b) => {
+                !(matches!(a.as_ref(), Type::Error) && matches!(b.as_ref(), Type::Error))
+                    && (matches!(a.as_ref(), Type::Error) || self.ao_rec(a, seen))
+                    && (matches!(b.as_ref(), Type::Error) || self.ao_rec(b, seen))
+            }
+            Type::List(a) | Type::Set(a) | Type::Stream(a) => {
+                matches!(a.as_ref(), Type::Error) || self.ao_rec(a, seen)
+            }
+            Type::Opt(a) => matches!(a.as_ref(), Type::Error) || self.ao_rec(a, seen),
+            Type::Map(k, v) => {
+                (matches!(k.as_ref(), Type::Error) || self.ao_rec(k, seen))
+                    && (matches!(v.as_ref(), Type::Error) || self.ao_rec(v, seen))
+            }
+            Type::Fn(ps, r) => ps.iter().all(|a| self.ao_rec(a, seen)) && self.ao_rec(r, seen),
+            Type::TypeRef { args, .. } => args.iter().all(|a| self.ao_rec(a, seen)),
+            Type::Record(id) => {
+                if seen.contains(&(0, id.0)) {
+                    return true;
+                }
+                seen.push((0, id.0));
+                let o_truong = self
+                    .types
+                    .rec(*id)
+                    .is_none_or(|d| d.fields.iter().all(|f| self.ao_rec(&f.ty, seen)));
+                let o_inst = self
+                    .types
+                    .rec_inst_of(*id)
+                    .is_none_or(|(_, args)| args.iter().all(|a| self.ao_rec(a, seen)));
+                o_truong && o_inst
+            }
+            Type::Enum(id) => {
+                if seen.contains(&(1, id.0)) {
+                    return true;
+                }
+                seen.push((1, id.0));
+                self.types.enum_def(*id).is_none_or(|d| {
+                    d.variants
+                        .iter()
+                        .all(|v| v.fields.iter().all(|f| self.ao_rec(&f.ty, seen)))
+                })
+            }
+            _ => true,
+        }
+    }
+
     /// Hoà hợp theo đích (ST-514m): thay mọi lá `{error}` trong `from` bằng cây
     /// đích tương ứng — dùng cho lá `Var` mà kiểu môi trường mang dư lượng ảo
     /// của suy-diễn constructor builtin tại điểm khai báo (vd `let r = Err("e")`).
@@ -94,6 +154,24 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// Kiểu sentinel mang cờ bẩn cho cổng kiểu-cuối (ST-514n): khi trường bản ghi
+    /// bẩn nhưng kiểu khai báo sạch (vd `with` trên bản ghi có tên), trả `from`
+    /// sạch sẽ làm mất dấu bẩn — dùng `Ten[{error}]` để cổng nhận thấy được.
+    fn kieu_ban_ghi_ban(&self, tid: vis_hir::ty::RecId, from: &Type) -> Type {
+        if self.chua_error_long(from) {
+            return from.clone();
+        }
+        let ten = self
+            .types
+            .rec(tid)
+            .and_then(|d| d.name.clone())
+            .unwrap_or_else(|| "ban_ghi".into());
+        Type::TypeRef {
+            name: ten,
+            args: vec![Type::Error],
+        }
+    }
+
     /// Bản ghi có trường nào còn `{error}` lồng sau thay-phantom không (đệ quy từng
     /// trường theo cặp kiểu trường nguồn/đích).
     fn record_co_error_long(
@@ -107,14 +185,32 @@ impl<'a> Checker<'a> {
                 self.types.field(fid, name).map(|f| f.ty.clone()),
                 self.types.field(tid, name).map(|f| f.ty.clone()),
             ) {
+                (Some(f), Some(t)) if matches!(fe, HExpr::Record { .. } | HExpr::With { .. }) => {
+                    // Literal bản ghi/`with` lồng: đệ quy phantom vào trong (ST-514n):
+                    // kiểu nút của cả literal bị lower chốt {error} ở trường trong
+                    // (await) hoặc sạch theo base (`with`) đều che trường con.
+                    self.chua_error_bat_ky(&self.bo_phantom_kieu(fe, &f, &t))
+                }
                 (Some(f), Some(t)) => {
-                    // Kiểu trường của bản ghi ẩn danh do tầng hạ chốt có thể là
-                    // `{error}` trần dù biểu thức trường tự nó sạch (vd
-                    // `Some([1.0])`) — khi đó kiểu nút cứu như các lá khác.
-                    let nut_sach = self
-                        .kieu_nut(fe)
-                        .is_some_and(|nt| !self.chua_error_long(&nt));
-                    !nut_sach && self.chua_error_bat_ky(&self.bo_phantom_kieu(fe, &f, &t))
+                    // Kiểu THẬT của biểu thức trường quyết định (ST-514n): trường
+                    // `With` dùng cặp (f,t) khai báo sẽ che lá bẩn — `h("s")` có
+                    // kiểu thật `Result[{error},{error}]` (không phải ô ảo) ⇒ bẩn.
+                    // Không suy được kiểu nút thì quay về phantom theo (f,t); kiểu
+                    // trường ẩn danh chốt `{error}` trần được cứu bởi kiểu nút sạch
+                    // (vd `Some([1.0])`).
+                    match self.kieu_nut(fe) {
+                        Some(Type::Error) => {
+                            // Kiểu nút trần `{error}` (vd biến cục bộ env chưa kịp đặt):
+                            // rơi về phantom theo (f,t) nhất quán với lá thông thường.
+                            self.chua_error_bat_ky(&self.bo_phantom_kieu(fe, &f, &t))
+                        }
+                        Some(at) => {
+                            self.chua_error_bat_ky(&at)
+                                && !(self.ao_ctor(&at)
+                                    && !self.chua_error_long(&self.hop_theo_dich(&at, &t)))
+                        }
+                        None => self.chua_error_bat_ky(&self.bo_phantom_kieu(fe, &f, &t)),
+                    }
                 }
                 (Some(f), None) => self.chua_error_bat_ky(&f),
                 _ => false,
@@ -164,15 +260,24 @@ impl<'a> Checker<'a> {
         use vis_hir::hir::{BinOp, UnOp};
         match e {
             HExpr::Lit { ty, .. } => Some(ty.clone()),
+            HExpr::Var { name, sym, .. } if name == "None" => {
+                Some(Type::Opt(Box::new(Type::Error)))
+            }
             HExpr::Var { sym, .. } => sym.map(|s| self.ty_of(s)),
             HExpr::List { elem, .. } => Some(Type::List(Box::new(elem.clone()))),
             HExpr::Set { elem, .. } => Some(Type::Set(Box::new(elem.clone()))),
             HExpr::Map { key, value, .. } => {
                 Some(Type::Map(Box::new(key.clone()), Box::new(value.clone())))
             }
+            HExpr::Opt { value: None, .. } => Some(Type::Opt(Box::new(Type::Error))),
+            HExpr::Opt {
+                value: Some(v), ty, ..
+            } => match self.kieu_nut(v) {
+                Some(at) => Some(Type::Opt(Box::new(at))),
+                None => Some(ty.clone()),
+            },
             HExpr::Record { ty, .. }
             | HExpr::EnumLit { ty, .. }
-            | HExpr::Opt { ty, .. }
             | HExpr::Tuple { ty, .. }
             | HExpr::If { ty, .. }
             | HExpr::Match { ty, .. } => Some(ty.clone()),
@@ -255,7 +360,7 @@ impl<'a> Checker<'a> {
                 Type::TypeRef { name, args } if name == "Task" && args.len() == 1 => {
                     Some(args[0].clone())
                 }
-                _ => None,
+                t => Some(t), // lời gọi async fn: env mang thẳng kiểu trả, không bọc Task
             },
             HExpr::Spawn { callee, .. } => match self.kieu_nut(callee)? {
                 Type::Fn(_, ret) => Some(Type::TypeRef {
@@ -394,7 +499,7 @@ impl<'a> Checker<'a> {
             HExpr::Record { fields, .. } => match (from, to) {
                 (Type::Record(fid), Type::Record(tid)) => {
                     if self.record_co_error_long(fields, *fid, *tid) {
-                        from.clone()
+                        self.kieu_ban_ghi_ban(*tid, from)
                     } else {
                         to.clone()
                     }
@@ -407,7 +512,10 @@ impl<'a> Checker<'a> {
                     || matches!((from, to), (Type::Record(fid), Type::Record(tid))
                         if self.record_co_error_long(fields, *fid, *tid));
                 if dirty {
-                    from.clone()
+                    match to {
+                        Type::Record(tid) => self.kieu_ban_ghi_ban(*tid, from),
+                        _ => from.clone(),
+                    }
                 } else {
                     to.clone()
                 }
@@ -429,23 +537,27 @@ impl<'a> Checker<'a> {
                     .collect();
                 self.gom_nhanh(effs, from, to)
             }
-            // Lá không-cấu-trúc: Var hoà hợp theo đích (dư lượng ảo của điểm khai
-            // báo constructor); còn lại suy được kiểu cụ thể sạch thì dùng nó
-            // (Call cụ thể trong nhánh trộn), không thì giữ kiểu nguồn.
-            _ => match e {
-                HExpr::Var { sym: Some(sy), .. } => {
-                    let eff = self.hop_theo_dich(&self.ty_of(*sy), to);
+            // Lá không-cấu-trúc: kiểu nút thật (Var qua env, Call qua chữ ký...)
+            // chỉ được hoà-hợp theo đích khi mọi `{error}` là ô ảo constructor
+            // (`ao_ctor`, ST-514n) — `h("s")` qua biến vẫn bị chối như gọi trực tiếp.
+            // Kiểu nút trần/không suy được (vd env đã khôi phục snapshot sau
+            // `than_value`) thì xét chính ô nguồn `from`.
+            _ => {
+                let cand = match self.kieu_nut(e) {
+                    Some(Type::Error) | None => from.clone(),
+                    Some(at) => at,
+                };
+                if self.ao_ctor(&cand) {
+                    let eff = self.hop_theo_dich(&cand, to);
                     if !self.chua_error_long(&eff) {
                         eff
                     } else {
                         from.clone()
                     }
+                } else {
+                    from.clone()
                 }
-                _ => match self.kieu_nut(e) {
-                    Some(t) if !self.chua_error_long(&t) => t,
-                    _ => from.clone(),
-                },
-            },
+            }
         }
     }
 }

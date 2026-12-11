@@ -38,9 +38,18 @@ pub(crate) fn truc_tiep_dung(e: &HExpr) -> bool {
     }
 }
 
+/// **ST-514n (#223)**: cổng kiểu-cuối mở rộng cho lá `Var` — biến đã lưu mang
+/// kiểu thật chưa suy (`let v = h("s")` rồi `let w: Result[int,str] = v`) bị
+/// chối như nằm trong container; ô ảo constructor qua `ao_ctor` vẫn được cứu ở
+/// `bo_phantom_kieu`. Các lá khác (Call/Field/Try/pipeline) giữ miễn trừ
+/// ST-514i vì kiểu của chúng chứa `{error}` placeholder hợp lệ (vd lệnh `cmd`).
+pub(crate) fn truc_tiep_mo_rong(e: &HExpr) -> bool {
+    truc_tiep_dung(e) || matches!(e, HExpr::Var { .. })
+}
+
 fn than_truc_tiep(body: &[vis_hir::hir::HStmt]) -> bool {
     match body.last() {
-        Some(vis_hir::hir::HStmt::Expr(e)) => truc_tiep_dung(e),
+        Some(vis_hir::hir::HStmt::Expr(e)) => truc_tiep_mo_rong(e),
         Some(vis_hir::hir::HStmt::If {
             then, elifs, else_, ..
         }) => {
@@ -589,8 +598,23 @@ impl<'a> Checker<'a> {
         let ok = self.coerce_e(e, from, to, what);
         let (cg, cr) = (self.expr_co_gen(e), self.expr_rong_sym(e));
         let from_hieu = self.bo_phantom_kieu(e, from, to);
-        let truc = truc_tiep_dung(e);
+        let truc = truc_tiep_mo_rong(e);
         self.kiem_kieu_cuoi(ok, &from_hieu, to, cg, cr, truc, e.span(), what)
+    }
+
+    /// Wrapper A ép buộc cổng (#223): biên khai báo trường (`with`) luôn áp cổng
+    /// kiểu-cuối bất kể hình dạng biểu thức trường — đích là kiểu trường đã khai.
+    pub(crate) fn coerce_cuoi_bat(
+        &mut self,
+        e: &HExpr,
+        from: &Type,
+        to: &Type,
+        what: &str,
+    ) -> bool {
+        let ok = self.coerce_e(e, from, to, what);
+        let (cg, cr) = (self.expr_co_gen(e), self.expr_rong_sym(e));
+        let from_hieu = self.bo_phantom_kieu(e, from, to);
+        self.kiem_kieu_cuoi(ok, &from_hieu, to, cg, cr, true, e.span(), what)
     }
 
     /// Wrapper B (#223): base `coerce_e_dest`; `co_gen_opt` = cờ capture ở đuôi thân.
@@ -606,7 +630,7 @@ impl<'a> Checker<'a> {
         let ok = self.coerce_e_dest(e, from, to, dest_raw, what);
         let cg = co_gen_opt.unwrap_or_else(|| self.expr_co_gen(e));
         let from_hieu = self.bo_phantom_kieu(e, from, to);
-        let truc = truc_tiep_dung(e);
+        let truc = truc_tiep_mo_rong(e);
         self.kiem_kieu_cuoi(
             ok,
             &from_hieu,

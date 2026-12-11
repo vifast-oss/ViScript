@@ -402,3 +402,118 @@ fn main():
         "VS0412",
     );
 }
+
+/// **ST-514n (#223)**: săn phá tiền-hợp-nhất bắt ba đường lọt/bắn-oan của bản
+/// ST-514m — Var hoà-hợp bịt cả hai ô, trường `With` theo cặp khai báo, và
+/// `await` lời-gọi async fn trong bản ghi.
+#[test]
+fn ret_var_undet_va_with_await() {
+    // F-1: `h("s")` qua biến vẫn bị chối như gọi trực tiếp.
+    chay_hai_loi(
+        "varundet",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let v = h("s")
+    let xs: list[Result[int, str]] = [v]
+    print(xs)
+"#,
+        "VS0412",
+    );
+    // F-1 đối chứng: biến từ constructor thật vẫn qua.
+    chay_hai_ok(
+        "varctor",
+        r#"
+fn main():
+    let v = Err("e")
+    let xs: list[Result[int, str]] = [v]
+    print(xs)
+"#,
+        "[Err(e)]\n",
+    );
+    // F-2: trường `with` chưa-suy bị chối; constructor thật qua.
+    chay_hai_loi(
+        "withundet",
+        r#"
+type R:
+    v: Result[int, str]
+    n: int
+fn main():
+    let h = fn(x): Ok(x)
+    let r: R = {v: Ok(1), n: 1}
+    let r2: R = r with v: h("s")
+    print(r2)
+"#,
+        "VS0412",
+    );
+    chay_hai_ok(
+        "withvalid",
+        r#"
+type R:
+    v: Result[int, str]
+    n: int
+fn main():
+    let r: R = {v: Ok(1), n: 1}
+    let r2: R = r with v: Err("y")
+    print(r2)
+"#,
+        "R(v: Err(y), n: 1)\n",
+    );
+    // F-3: `await` lời-gọi async fn trong trường bản ghi chạy đúng.
+    chay_hai_ok(
+        "awaitrec",
+        r#"
+type R:
+    v: Result[int, str]
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let r: R = {v: await tao()}
+    print(r)
+"#,
+        "R(v: Err(e))\n",
+    );
+}
+
+/// **ST-514n (mở rộng)**: lá `Var` bẩn-thật bị cổng chối tại chú thích trần;
+/// trường `with` bẩn bị chối tại điểm cập nhật trường; đuôi thân không
+/// `return` cũng qua cổng (không chỉ `return` tường minh).
+#[test]
+fn ret_bare_var_va_with_tail() {
+    chay_hai_loi(
+        "barevar",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let v = h("s")
+    let w: Result[int, str] = v
+    print(w)
+"#,
+        "VS0412",
+    );
+    chay_hai_ok(
+        "barevarok",
+        r#"
+fn main():
+    let v = Err("e")
+    let w: Result[int, str] = v
+    print(w)
+"#,
+        "Err(e)\n",
+    );
+    chay_hai_loi(
+        "withtail",
+        r#"
+type R:
+    v: Result[int, str]
+    n: int
+fn lay(r: R) -> R:
+    let h = fn(x): Ok(x)
+    r with v: h("s")
+fn main():
+    let r: R = {v: Ok(1), n: 1}
+    print(lay(r))
+"#,
+        "VS0412",
+    );
+}

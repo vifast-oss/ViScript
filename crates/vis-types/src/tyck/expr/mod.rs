@@ -236,7 +236,7 @@ impl<'a> Checker<'a> {
                             match self.types.field(id, n) {
                                 Some(f) => {
                                     let want = f.ty.clone();
-                                    self.coerce_cuoi(v, &vt, &want, "`with` cập nhật trường");
+                                    self.coerce_cuoi_bat(v, &vt, &want, "`with` cập nhật trường");
                                 }
                                 None => self.diag(
                                     NO_FIELD,
@@ -586,7 +586,7 @@ impl<'a> Checker<'a> {
                 None => (false, false),
             };
             let truc = match args.get(i) {
-                Some(a) => super::hop::truc_tiep_dung(a),
+                Some(a) => super::hop::truc_tiep_mo_rong(a),
                 None => false,
             };
             self.coerce_cuoi_thang(
@@ -672,7 +672,7 @@ impl<'a> Checker<'a> {
                     "đối số biến thể",
                     self.expr_co_gen(a),
                     self.expr_rong_sym(a),
-                    super::hop::truc_tiep_dung(a),
+                    super::hop::truc_tiep_mo_rong(a),
                 );
             }
         }
