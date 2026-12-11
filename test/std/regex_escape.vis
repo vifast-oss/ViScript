@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-519a (VD-612): regex.escape — meta regex-lite, rỗng, Unicode, round-trip literal.
+use std.regex
+
+fn main():
+    print("[{regex.escape("")}]")
+    print(regex.escape("abc123"))
+    print(regex.escape(r""".^$*+?()[]{}|\-#&~"""))
+    print(regex.is_match(regex.escape("a.b[c]"), "a.b[c]"))
+    print(regex.is_match(regex.escape("a.b"), "axb"))
+    print(regex.escape("xin chào.+"))

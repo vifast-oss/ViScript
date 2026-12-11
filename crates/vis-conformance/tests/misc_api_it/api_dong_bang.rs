@@ -157,6 +157,7 @@ fn kieu_ty(t: &vis_hir::stdlib::Ty) -> String {
         Ty::Error => "Error".to_string(),
         Ty::Json => "Json".to_string(),
         Ty::ResultJsonErr => "Result[Json, Error]".to_string(),
+        Ty::ResultListJsonErr => "Result[list[Json], Error]".to_string(),
         // **VD-241 Gate 1 (2026-11-19)** — variant mới của `std.sqlite` MVP (prototype nội bộ).
         // CHỈ thêm arm render kiểu này — **không** đổi logic so khớp, **không** regen tệp đóng băng;
         // `agent/API-STD.txt` giữ nguyên cho tới cổng tích hợp phê duyệt chữ ký (VD-241 §11).

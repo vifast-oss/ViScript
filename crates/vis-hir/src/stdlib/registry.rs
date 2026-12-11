@@ -180,6 +180,7 @@ std_registry! {
     JsonEncode => "json.encode": [Ty::Var(0)] -> Ty::ResultStrErr,
     JsonEncodePretty => "json.encode_pretty": [Ty::Var(0)] -> Ty::ResultStrErr,
     JsonDecode => "json.decode": [Ty::Str] -> Ty::ResultJsonErr,
+    JsonDecodeLines => "json.decode_lines": [Ty::Str] -> Ty::ResultListJsonErr,
     // ----- std.net -----
     NetConnect => "net.connect": [Ty::Str] -> Ty::ResultStrStr,
     NetConnectTimeout => "net.connect_timeout": [Ty::Str, Ty::Int] -> Ty::ResultStrStr,
@@ -363,6 +364,7 @@ std_registry! {
     CsvEncodeWith => "csv.encode_with": [Ty::List(&Ty::ListStr), Ty::Str] -> Ty::ResultStrErr,
     // ----- std.regex (Sóng 124, VD-521) -----
     RegexIsValid => "regex.is_valid": [Ty::Str] -> Ty::Bool,
+    RegexEscape => "regex.escape": [Ty::Str] -> Ty::Str,
     RegexIsMatch => "regex.is_match": [Ty::Str, Ty::Str] -> Ty::ResultBoolErr,
     RegexFind => "regex.find": [Ty::Str, Ty::Str] -> Ty::ResultOptStrErr,
     RegexFindAll => "regex.find_all": [Ty::Str, Ty::Str] -> Ty::ResultListStrStr,

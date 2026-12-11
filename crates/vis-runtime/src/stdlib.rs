@@ -201,7 +201,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::TimeParseDuration
         | StdId::TimeFormatDuration | StdId::JsonEncode | StdId::JsonEncodePretty
-        | StdId::JsonDecode => dispatch::time_json::goi(id, args, span),
+        | StdId::JsonDecode | StdId::JsonDecodeLines => dispatch::time_json::goi(id, args, span),
         StdId::TimeSleepMs => dispatch::time_sleep::goi(host, id, args, span),
         StdId::UrlEncode
         | StdId::UrlDecode
@@ -216,6 +216,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         }
         id @ (StdId::ProcRun | StdId::ProcRunWith) => dispatch::proc::goi(host, id, args, span),
         StdId::RegexIsValid
+        | StdId::RegexEscape
         | StdId::RegexIsMatch
         | StdId::RegexFind
         | StdId::RegexFindAll

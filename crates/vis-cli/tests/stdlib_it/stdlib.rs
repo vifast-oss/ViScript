@@ -74,7 +74,8 @@ fn std_70_ca_qua_binary() {
     // dấu float + roundtrip `1e20`).
     // **SỬA KÈM LÝ DO (ST-518a/VD-611)**: 74 → **76** (+`str_slice.vis`, `list_slice.vis` —
     // `slice` clamp/âm tính từ cuối, scalar Unicode cho `str`).
-    assert_eq!(ds.len(), 76, "phải đủ 76 ca `test/std`");
+    // **SỬA KÈM LÝ DO (ST-519a/VD-612)**: 76 → **78** (+`regex_escape.vis`, `json_decode_lines.vis`).
+    assert_eq!(ds.len(), 78, "phải đủ 78 ca `test/std`");
     let mut sai = Vec::new();
     for p in &ds {
         let k = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);

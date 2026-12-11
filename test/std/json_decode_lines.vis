@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-519a (VD-612): json.decode_lines — NDJSON strict, bỏ dòng trắng, lỗi dòng vật lý.
+use std.json
+use std.str
+
+fn main():
+    let rong = match json.decode_lines(""):
+        Ok(xs): xs
+        Err(e): panic(e.message)
+    print(len(rong))
+    let trang = match json.decode_lines("  \n\t\r\n"):
+        Ok(xs): xs
+        Err(e): panic(e.message)
+    print(len(trang))
+    let nhieu = match json.decode_lines(r"""1
+"a"
+true
+null
+[1]
+{"k":2}
+"""):
+        Ok(xs): xs
+        Err(e): panic(e.message)
+    print(len(nhieu))
+    match json.encode(nhieu):
+        Ok(s): print(s)
+        Err(e): print(e.message)
+    let crlf = match json.decode_lines("1\r\n\r\n2\n"):
+        Ok(xs): xs
+        Err(e): panic(e.message)
+    match json.encode(crlf):
+        Ok(s): print(s)
+        Err(e): print(e.message)
+    match json.decode_lines("1\n\{bad\}\n3"):
+        Ok(_): print("không lỗi")
+        Err(e): print(str.starts_with(e.message, "`json.decode_lines`: dòng 2:"))
+    match json.decode_lines("1 2"):
+        Ok(_): print("không lỗi")
+        Err(e): print(str.starts_with(e.message, "`json.decode_lines`: dòng 1:"))
+    match json.decode_lines("\u{feff}1\n"):
+        Ok(_): print("không lỗi")
+        Err(e): print(str.starts_with(e.message, "`json.decode_lines`: dòng 1:"))

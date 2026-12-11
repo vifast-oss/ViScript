@@ -271,6 +271,7 @@ pub(crate) mod chung {
             | Ty::HttpResp
             | Ty::ResultHttpRespErr
             | Ty::ResultJsonErr
+            | Ty::ResultListJsonErr
             | Ty::Error
             // **VD-241 (Gate 1)**: `Result[RowSet, Error]` cũng là kiểu **trả** của `std.sqlite.query`.
             | Ty::ResultIntErr

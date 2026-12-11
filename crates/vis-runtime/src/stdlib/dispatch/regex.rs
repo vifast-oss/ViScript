@@ -23,6 +23,11 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let pat = chuoi(name, &args[0], 0, span)?;
             Ok(Value::Bool(Regex::new(pat).is_ok()))
         }
+        // **VD-612 (ST-519a)** — escape mọi meta của `regex-lite` để dùng literal.
+        StdId::RegexEscape => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            Ok(Value::Str(regex_lite::escape(s)))
+        }
         StdId::RegexIsMatch
         | StdId::RegexFind
         | StdId::RegexFindAll

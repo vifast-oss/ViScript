@@ -102,6 +102,7 @@ json.as_list	(Json) -> list[Json]?
 json.as_map	(Json) -> map[str, Json]?
 json.as_str	(Json) -> str?
 json.decode	(str) -> Result[Json, Error]
+json.decode_lines	(str) -> Result[list[Json], Error]
 json.encode	(T) -> Result[str, Error]
 json.encode_pretty	(T) -> Result[str, Error]
 json.get_path	(Json, str) -> Json?
@@ -224,6 +225,7 @@ rand.shuffle	(list[T]) -> list[T]
 rand.uuid	() -> str
 regex.captures	(str, str) -> Result[list[str?], Error]
 regex.captures_all	(str, str) -> Result[list[list[str?]], Error]
+regex.escape	(str) -> str
 regex.find	(str, str) -> Result[str?, Error]
 regex.find_all	(str, str) -> Result[list[str], Error]
 regex.is_match	(str, str) -> Result[bool, Error]

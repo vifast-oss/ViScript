@@ -62,6 +62,8 @@ pub enum Ty {
     Json,
     /// `Result[Json, Error]` — chữ ký `std.json.decode` (VD-222 điểm 4; VD-187 dòng buộc).
     ResultJsonErr,
+    /// **VD-612 (ST-519a)** — `Result[list[Json], Error]` cho `std.json.decode_lines` (NDJSON).
+    ResultListJsonErr,
     /// **VD-241 (Gate 1)** — enum `SqlValue` của module `std.sqlite` (`EnumId(1)`); **thuộc module**,
     /// không phải prelude toàn cục (hạ gate).
     SqlValue,
@@ -248,6 +250,10 @@ impl Ty {
                 Box::new(Type::Enum(crate::ty::EnumId(0))),
                 Box::new(Type::Record(crate::ty::RecId(0))),
             ),
+            Ty::ResultListJsonErr => Type::Result(
+                Box::new(Type::List(Box::new(Type::Enum(crate::ty::EnumId(0))))),
+                Box::new(Type::Record(crate::ty::RecId(0))),
+            ),
             Ty::ResultStrStr => {
                 Type::Result(Box::new(Type::Str), Box::new(Self::Error.sang_type()))
             }
@@ -311,6 +317,7 @@ impl Ty {
             Ty::Error => "Error",
             Ty::Json => "Json",
             Ty::ResultJsonErr => "Result[Json, Error]",
+            Ty::ResultListJsonErr => "Result[list[Json], Error]",
             // **VD-241 (Gate 1)**
             Ty::SqlValue => "SqlValue",
             Ty::RowSet => "RowSet",

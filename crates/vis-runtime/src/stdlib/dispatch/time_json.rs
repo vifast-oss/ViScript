@@ -392,6 +392,28 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
             }
         }
+        // **VD-612 (ST-519a)** — NDJSON: mỗi dòng một JSON strict; bỏ dòng toàn whitespace;
+        // lỗi nêu **dòng vật lý** (1-based), all-or-nothing; BOM bị từ chối như `json.decode`.
+        StdId::JsonDecodeLines => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let mut xs: Vec<Value> = Vec::new();
+            for (i, dong) in s.lines().enumerate() {
+                let dong = dong.trim();
+                if dong.is_empty() {
+                    continue;
+                }
+                match vis_core::json::decode_strict_boc(dong) {
+                    Ok(v) => xs.push(v),
+                    Err(e) => {
+                        return Ok(Value::err(Value::ban_ghi_error(
+                            format!("`{name}`: dòng {}: {e}", i + 1),
+                            None,
+                        )));
+                    }
+                }
+            }
+            Ok(Value::ok(Value::list(xs)))
+        }
         StdId::JsonEncode | StdId::JsonEncodePretty => {
             // **ST-238 / VD-242 (nợ #169, Q4b, §3.5)**: NaN/vô cực (kể cả `Percent`) ⇒ **lỗi**,
             // không xuất token `inf`/`NaN` và không tự đổi `null`.
