@@ -14,6 +14,9 @@ use crate::ty::Type;
 pub enum BuiltinMethodId {
     SpanToStr,
     ErrorShow,
+    /// `show()` phổ quát — **không** nằm trong [`METHODS`]; tyck dùng với
+    /// cổng `co_show` cho nguyên thủy/container (ST-516 S4).
+    ShowUniversal,
     ListLen,
     ListGet,
     ListFirst,
@@ -70,6 +73,8 @@ pub enum BuiltinMethodId {
 /// Loại receiver của một hàng (khoá chính khi tra ở tyck/runtime).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum RecvKind {
+    /// Mọi receiver (chỉ dùng cho [`SHOW_UNIVERSAL`]).
+    Any,
     List,
     Str,
     Map,
@@ -710,6 +715,22 @@ pub const METHODS: &[BuiltinMethod] = &[
     },
 ];
 
+/// Hàng `show()` phổ quát — tách riêng **không** bỏ vào [`METHODS`] và
+/// `tra()` không khớp wildcard: `tra()` còn được lower dùng để giữ lời gọi
+/// động, wildcard sẽ làm `Span.show()`/record lạ lọt qua lower rồi chết ở
+/// tyck bằng thông điệp khác. Tyck là nơi tiêu thụ duy nhất của hàng này.
+pub const SHOW_UNIVERSAL: BuiltinMethod = BuiltinMethod {
+    id: BuiltinMethodId::ShowUniversal,
+    recv: RecvKind::Any,
+    recv_ten: "*",
+    ten: "show",
+    arity: 0,
+    params: &[],
+    ret: crate::stdlib::Ty::Str,
+    hien_thi: "*.show() -> str",
+    dac_thu: DacThu::Thuong,
+};
+
 /// Tra hàng theo `(tên kiểu nhận, tên phương thức)`; `None` = không phải
 /// phương thức builtin trong bảng. Lưu ý: với `chan` (tên nội bộ `"Chan"`),
 /// tra theo chuỗi `"Chan"` sẽ trượt — đường chan dùng [`tra_id`].
@@ -791,6 +812,10 @@ mod tests {
             Some(BuiltinMethodId::ChanSend)
         );
         assert!(tra("Span", "show").is_none());
+        assert!(
+            tra("*", "show").is_none(),
+            "SHOW_UNIVERSAL không qua tra() wildcard"
+        );
         assert!(tra("Nope", "len").is_none());
     }
 }

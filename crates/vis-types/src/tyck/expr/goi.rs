@@ -324,14 +324,9 @@ impl<'a> Checker<'a> {
                         );
                         Type::Set(Box::new(e))
                     }
-                    _ => {
-                        self.diag(
-                            MISMATCH,
-                            format!("`set` không có phương thức `{name}`"),
-                            span,
-                        );
-                        Type::Error
-                    }
+                    // **ST-516 S4**: để `kiem_goi_field` thử sugar/user trước;
+                    // chẩn đoán cũ phát lại ở điểm rơi (`tuy_chon.rs`).
+                    _ => return None,
                 }
             }
             Type::List(_) => {
@@ -549,14 +544,8 @@ impl<'a> Checker<'a> {
                         self.arity(args, 0, name, span);
                         Type::Opt(Box::new(e))
                     }
-                    _ => {
-                        self.diag(
-                            MISMATCH,
-                            format!("`stream` không có phương thức `{name}`"),
-                            span,
-                        );
-                        Type::Error
-                    }
+                    // **ST-516 S4**: như nhánh `set` ở trên.
+                    _ => return None,
                 }
             }
             Type::DynTrait(trait_name) => {

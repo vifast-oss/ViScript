@@ -209,6 +209,13 @@ impl MethodRet {
                     | Type::Duration
                     | Type::Percent
                     | Type::Unit => im.ty.name(),
+                    // **ST-516 S4**: container nhận khoá tên trần như nguyên thủy
+                    // (khớp tên host runtime; xung đột hai instantiation list[T]
+                    // khác nhau cùng tên method là nợ đã ghi trong VD S4).
+                    Type::List(_) => "list".into(),
+                    Type::Map(..) => "map".into(),
+                    Type::Set(_) => "set".into(),
+                    Type::Stream(_) => "stream".into(),
                     _ => String::new(),
                 };
                 (ten, Vec::new(), Vec::new())
@@ -304,6 +311,24 @@ impl MethodRet {
                 }
             }
             Type::TypeRef { name, .. } => khoa.push(Khoa::Ten(name.clone())),
+            // **ST-516 S4**: nguyên thủy + container tra theo tên trần (khớp host).
+            Type::Int
+            | Type::Float
+            | Type::Str
+            | Type::Bool
+            | Type::Bytes
+            | Type::Path
+            | Type::Char
+            | Type::Size
+            | Type::Duration
+            | Type::Percent
+            | Type::Unit => {
+                khoa.push(Khoa::Ten(recv.name()));
+            }
+            Type::List(_) => khoa.push(Khoa::Ten("list".into())),
+            Type::Map(..) => khoa.push(Khoa::Ten("map".into())),
+            Type::Set(_) => khoa.push(Khoa::Ten("set".into())),
+            Type::Stream(_) => khoa.push(Khoa::Ten("stream".into())),
             _ => return None,
         }
         for k in khoa {
@@ -364,6 +389,38 @@ impl MethodRet {
             Type::TypeRef { name, args } => (
                 vec![Khoa::Ten(name.clone())],
                 Some((name.clone(), args.clone())),
+            ),
+            // **ST-516 S4**: nguyên thủy + container — khoá tên trần, không
+            // instantiation (groups rỗng nên `thay` là no-op).
+            Type::Int
+            | Type::Float
+            | Type::Str
+            | Type::Bool
+            | Type::Bytes
+            | Type::Path
+            | Type::Char
+            | Type::Size
+            | Type::Duration
+            | Type::Percent
+            | Type::Unit => (
+                vec![Khoa::Ten(recv.name())],
+                Some((recv.name(), Vec::new())),
+            ),
+            Type::List(_) => (
+                vec![Khoa::Ten("list".into())],
+                Some(("list".into(), Vec::new())),
+            ),
+            Type::Map(..) => (
+                vec![Khoa::Ten("map".into())],
+                Some(("map".into(), Vec::new())),
+            ),
+            Type::Set(_) => (
+                vec![Khoa::Ten("set".into())],
+                Some(("set".into(), Vec::new())),
+            ),
+            Type::Stream(_) => (
+                vec![Khoa::Ten("stream".into())],
+                Some(("stream".into(), Vec::new())),
             ),
             _ => return None,
         };

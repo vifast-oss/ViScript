@@ -962,3 +962,51 @@ fn main():
         "hi\n",
     );
 }
+
+/// **ST-516 S4 (#230)**: gọi tĩnh phương thức trait người dùng trên nguyên
+/// thủy chạy cả hai engine; `show()` tĩnh trên nguyên thủy qua cổng
+/// `co_show`; sugar vẫn thắng impl trùng tên.
+#[test]
+fn builtin_prim_tinh_230_s4() {
+    chay_hai_ok(
+        "prim230a",
+        r#"
+trait Dai:
+    fn dai(self) -> int
+impl Dai for str:
+    fn dai(self) -> int:
+        99
+impl Dai for int:
+    fn dai(self) -> int:
+        self
+fn main():
+    let s = "hello"
+    print(s.dai())
+    let n = 7
+    print(n.dai())
+"#,
+        "99\n7\n",
+    );
+    chay_hai_ok(
+        "prim230show",
+        r#"
+fn main():
+    print("hi".show())
+    print(3.show())
+"#,
+        "hi\n3\n",
+    );
+    chay_hai_ok(
+        "prim230sugar",
+        r#"
+trait Cat:
+    fn trim(self) -> str
+impl Cat for str:
+    fn trim(self) -> str:
+        "USER-TRIM"
+fn main():
+    print(" hi ".trim())
+"#,
+        "hi\n",
+    );
+}

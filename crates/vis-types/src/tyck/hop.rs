@@ -260,7 +260,7 @@ impl<'a> Checker<'a> {
         false
     }
 
-    fn co_show(&self, ty: &Type) -> bool {
+    pub(crate) fn co_show(&self, ty: &Type) -> bool {
         // ST-412c: gần như mọi giá trị Viscript có `show()`; từ chối hàm/kiểu chưa phân giải.
         !matches!(ty, Type::Fn(_, _) | Type::TypeRef { .. })
     }

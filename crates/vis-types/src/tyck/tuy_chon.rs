@@ -20,6 +20,31 @@ use vis_syntax::Span;
 
 use super::{Checker, MISMATCH, NO_FIELD};
 
+/// **ST-516 S4**: tập receiver đủ điều kiện thử impl người dùng / `show()`
+/// tĩnh — nguyên thủy + 4 container. Loại trừ có chủ đích: `Record`/`Enum`
+/// (lower đã dispatch tĩnh), `DynTrait` (nhánh riêng), `Fn`/`TypeRef`/
+/// `Result`/`Opt` (Opt đi đường `?.` với inner đã bóc).
+fn du_dieukien_user(ty: &Type) -> bool {
+    matches!(
+        ty,
+        Type::Int
+            | Type::Float
+            | Type::Str
+            | Type::Bool
+            | Type::Bytes
+            | Type::Path
+            | Type::Char
+            | Type::Size
+            | Type::Duration
+            | Type::Percent
+            | Type::Unit
+            | Type::List(_)
+            | Type::Map(..)
+            | Type::Set(_)
+            | Type::Stream(_)
+    )
+}
+
 impl<'a> Checker<'a> {
     /// **VD-269** — callee dạng `Field`: `recv.m(…)` (lõi/std) hoặc `recv?.m(…)` (qua Option).
     /// Trả `None` nếu callee không phải `Field` (để `kiem_call` đi tiếp hàm/biến).
@@ -47,7 +72,101 @@ impl<'a> Checker<'a> {
             return Some(t);
         }
         // **R5c (VD-178)**: `x.f(a) ≡ std.<mod>.f(x, a)` — tham số đầu có kiểu của `x`.
-        super::expr::phu::kiem_std_method(self, &recv, name, args, span)
+        if let Some(t) = super::expr::phu::kiem_std_method(self, &recv, name, args, span) {
+            return Some(t);
+        }
+        // **ST-516 S4**: `show()` tĩnh cho nguyên thủy/container qua cổng có
+        // sẵn `co_show` (Span/Error/record giữ nguyên đường cũ).
+        if name == vis_hir::builtin_method::SHOW_UNIVERSAL.ten
+            && du_dieukien_user(&recv)
+            && self.co_show(&recv)
+        {
+            self.arity(args, 0, name, span);
+            return Some(Type::Str);
+        }
+        // **ST-516 S4 (#230)**: thử impl người dùng (core > sugar > user).
+        if du_dieukien_user(&recv) {
+            if let Some((t, _)) = self.kiem_user_method(&recv, name, args, named, span) {
+                return Some(t);
+            }
+        }
+        // Giữ nguyên văn chẩn đoán cũ cho set/stream khi vẫn không có impl
+        // (hai nhánh này nay rơi xuống đây thay vì dừng ở `kiem_method`).
+        match &recv {
+            Type::Set(_) => {
+                self.diag(
+                    MISMATCH,
+                    format!("`set` không có phương thức `{name}`"),
+                    span,
+                );
+                return Some(Type::Error);
+            }
+            Type::Stream(_) => {
+                self.diag(
+                    MISMATCH,
+                    format!("`stream` không có phương thức `{name}`"),
+                    span,
+                );
+                return Some(Type::Error);
+            }
+            _ => {}
+        }
+        None
+    }
+
+    /// **ST-516 S4**: thử impl người dùng qua `MethodRet` cho một receiver
+    /// đã xác định — trích nguyên văn khối đầu của `kiem_goi_tuy_chon`
+    /// (VD-270, VD-284). Trả `(kiểu, is_async)`; `None` = không có impl.
+    pub(crate) fn kiem_user_method(
+        &mut self,
+        recv: &Type,
+        name: &str,
+        args: &[HExpr],
+        named: &[(String, HExpr)],
+        span: Span,
+    ) -> Option<(Type, bool)> {
+        // **VD-270**: tra **kèm `TypeTable`** — biến nhận có thể là **instantiation**
+        // (`Hop[int]`), chỉ bảng mới ánh xạ `RecId` instantiation về tên `impl`.
+        let mut sig = self
+            .mret
+            .sym(recv, name, self.types)
+            .and_then(|sym| self.sigs.get(sym as usize).and_then(|s| s.clone()))?;
+        // Chữ ký phương thức có `self` đầu; call-site **không** truyền `self`.
+        if sig
+            .params
+            .first()
+            .is_some_and(|p| p.0 == "self" || p.0 == "dt")
+        {
+            sig.params.remove(0);
+            if !sig.raw_params.is_empty() {
+                sig.raw_params.remove(0);
+            }
+        }
+        // Phương thức `impl`: chữ ký đầy đủ như gọi hàm cấp tệp (`kiem_args` kiểm **một**
+        // lần), kể cả hợp nhất generic để kiểu trả không còn `T`.
+        let arg_tys = self.kiem_args(&sig, args, named, span);
+        if sig.is_async {
+            // **VD-284/ST-302 (#13)**: gọi method async trả `Task[ret]` (không chạy thân).
+            return Some((
+                Type::TypeRef {
+                    name: "Task".into(),
+                    args: vec![sig.ret],
+                },
+                true,
+            ));
+        }
+        if sig.generics.is_empty() {
+            Some((sig.ret, false))
+        } else {
+            let mut bang: Vec<(String, Type)> = Vec::new();
+            for (i, t) in arg_tys.iter().enumerate() {
+                if let Some(raw) = sig.raw_params.get(i) {
+                    let raw = raw.clone();
+                    self.hop_nhat(&raw, t, &sig.generics, &mut bang, &sig.name, args[i].span());
+                }
+            }
+            Some((super::thay_gen(&sig.ret_raw(), &bang), false))
+        }
     }
 
     /// Kiểu của `recv?.name(args)` với `recv: Option[T]` (đã kiểm `recv` ở caller).
@@ -77,54 +196,51 @@ impl<'a> Checker<'a> {
                 return Type::Error;
             }
         };
-        // **VD-270**: tra **kèm `TypeTable`** — biến nhận có thể là **instantiation**
-        // (`Hop[int]`), chỉ bảng mới ánh xạ `RecId` instantiation về tên `impl`. Trước đây
-        // `sym_voi_types` (không bảng) bỏ sót ⇒ `VS0405` oan dù `impl` có thật.
-        let ret = if let Some(mut sig) = self
-            .mret
-            .sym(&inner, name, self.types)
-            .and_then(|sym| self.sigs.get(sym as usize).and_then(|s| s.clone()))
+        let ret = if let Some((t, is_async)) =
+            self.kiem_user_method(&inner, name, args, named, span)
         {
-            // Chữ ký phương thức có `self` đầu; call-site **không** truyền `self`.
-            if sig
-                .params
-                .first()
-                .is_some_and(|p| p.0 == "self" || p.0 == "dt")
-            {
-                sig.params.remove(0);
-                if !sig.raw_params.is_empty() {
-                    sig.raw_params.remove(0);
-                }
+            // Đường `?.` giữ nguyên vị trí đầu của impl người dùng (VD-269);
+            // async trả `Task[ret]` thẳng, không qua `nang_optional` (VD-284).
+            if is_async {
+                return t;
             }
-            // Phương thức `impl`: chữ ký đầy đủ như gọi hàm cấp tệp (`kiem_args` kiểm **một**
-            // lần), kể cả hợp nhất generic để kiểu trả không còn `T`.
-            let arg_tys = self.kiem_args(&sig, args, named, span);
-            if sig.is_async {
-                // **VD-284/ST-302 (#13)**: gọi method async trả `Task[ret]` (không chạy thân).
-                return Type::TypeRef {
-                    name: "Task".into(),
-                    args: vec![sig.ret],
-                };
-            }
-            if sig.generics.is_empty() {
-                sig.ret
-            } else {
-                let mut bang: Vec<(String, Type)> = Vec::new();
-                for (i, t) in arg_tys.iter().enumerate() {
-                    if let Some(raw) = sig.raw_params.get(i) {
-                        let raw = raw.clone();
-                        self.hop_nhat(&raw, t, &sig.generics, &mut bang, &sig.name, args[i].span());
-                    }
-                }
-                super::thay_gen(&sig.ret_raw(), &bang)
-            }
+            t
         } else if let Some(t) = self.kiem_method(&inner, name, args, span) {
             t
         } else if let Some(t) = super::expr::phu::kiem_std_method(self, &inner, name, args, span) {
             t
+        } else if name == vis_hir::builtin_method::SHOW_UNIVERSAL.ten
+            && du_dieukien_user(&inner)
+            && self.co_show(&inner)
+        {
+            // **ST-516 S4**: `show()` tĩnh qua `?.` cho nguyên thủy/container.
+            self.arity(args, 0, name, span);
+            Type::Str
         } else {
             if inner.is_error() {
                 return Type::Error;
+            }
+            // **ST-516 S4**: giữ nguyên văn chẩn đoán cũ cho set/stream khi
+            // mọi bước trên đều trượt (hai nhánh này trước đây dừng ở
+            // `kiem_method` bằng đúng hai câu này).
+            match &inner {
+                Type::Set(_) => {
+                    self.diag(
+                        MISMATCH,
+                        format!("`set` không có phương thức `{name}`"),
+                        span,
+                    );
+                    return Type::Error;
+                }
+                Type::Stream(_) => {
+                    self.diag(
+                        MISMATCH,
+                        format!("`stream` không có phương thức `{name}`"),
+                        span,
+                    );
+                    return Type::Error;
+                }
+                _ => {}
             }
             // Bản ghi/enum: giữ mã "không có trường" `VS0405` (cùng sổ với `?.f` lạ) nhưng nói
             // rõ **phương thức** để không gợi ý sai; kiểu khác giữ `VS0403` như gọi phương thức

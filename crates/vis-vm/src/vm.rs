@@ -241,7 +241,16 @@ impl<'a> Vm<'a> {
                     // `{Ten}.{Ten}.{method}` — chuẩn hoá về tên phương thức trơn.
                     let dot = format!("{ty}.");
                     let m2 = mname.strip_prefix(&dot).unwrap_or(mname);
-                    Some(((ty.to_string(), m2.to_string()), i as u32))
+                    // **ST-516 S4**: tên hàm container mang instantiation
+                    // (`list[int]::dai`) — khoá đọc phía host dùng tên trần
+                    // (`list`), rút gọn tiền tố container tại đây (phía đọc
+                    // chuẩn hoá, không đổi tên hàm codegen/bytecode).
+                    let ty_bare = ["list[", "map[", "set[", "stream["]
+                        .iter()
+                        .find(|p| ty.starts_with(**p))
+                        .map(|p| &ty[..p.len() - 1])
+                        .unwrap_or(ty);
+                    Some(((ty_bare.to_string(), m2.to_string()), i as u32))
                 })
                 .collect(),
             // **ST-379b**: resolve tên builtin một lần cho toàn bộ const pool. Dùng cùng phép

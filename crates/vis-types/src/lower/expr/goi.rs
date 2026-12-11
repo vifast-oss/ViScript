@@ -807,7 +807,13 @@ impl<'a> Lowerer<'a> {
         let Some(ty) = self.static_ty(base) else {
             // ST-29: kiểu bên nhận **không tĩnh** (generic/`{error}`) — nếu tên khớp một phương thức
             // `impl` nào đó thì báo rõ (VS1b), thay vì để lỗi mờ lúc chạy.
-            if self.impls.iter().any(|(_, n, _)| n == name) {
+            // **ST-516 S4**: VS1b chỉ dành cho kiểu tra tên được (`ten_kieu`);
+            // impl nguyên thủy/container đi đường động cho tyck phân giải.
+            if self
+                .impls
+                .iter()
+                .any(|(t, n, _)| n == name && self.ten_kieu(t).is_some())
+            {
                 self.diag(
                     &TYPE_CODES[2],
                     format!(

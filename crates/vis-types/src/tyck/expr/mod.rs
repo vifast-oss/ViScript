@@ -569,7 +569,13 @@ impl<'a> Checker<'a> {
 }
 
 impl<'a> Checker<'a> {
-    fn arity(&mut self, args: &[HExpr], want: usize, name: &str, span: vis_syntax::Span) {
+    pub(crate) fn arity(
+        &mut self,
+        args: &[HExpr],
+        want: usize,
+        name: &str,
+        span: vis_syntax::Span,
+    ) {
         if args.len() != want {
             self.diag(
                 ARG_COUNT,
