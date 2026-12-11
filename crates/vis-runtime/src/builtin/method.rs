@@ -63,8 +63,8 @@ pub fn method(
         Value::Map(kv) => map_method(host, kv, name, args, span),
         // **ST-61 (VD-96)**: `send`/`recv`/`close` — **một** hiện thực cho cả interp lẫn VM.
         Value::Chan(c) => chan_method(host, c, name, args, span),
-        Value::Set(xs) => set_method(xs, name, args, span),
-        Value::Record(r) if r.name == "Span" => span_method(&r, name, args, span),
+        Value::Set(xs) => set_method(host, xs, name, args, span),
+        Value::Record(r) if r.name == "Span" => span_method(host, &r, name, args, span),
         Value::Stream(s) => stream_method(host, s, name, args, span),
         Value::Dyn(d) => {
             // ST-412c (ADR-014 Pha 3B): dispatch động qua host (interp/vm tự resolve impl).
@@ -93,6 +93,24 @@ pub fn method(
     }
 }
 
+/// **ST-516 (#229, S3)**: thử impl người dùng qua host trước khi trap lõi.
+/// Trượt (host không có impl) ⇒ trap `loi` nguyên văn cũ để không đổi chẩn đoán.
+/// `Pending` (hủy treo async) được truyền tiếp nguyên vẹn — không nuốt thành trap.
+pub(crate) fn thu_host(
+    host: &mut dyn Host,
+    recv: Value,
+    name: &str,
+    args: Vec<Value>,
+    span: Span,
+    loi: String,
+) -> vis_core::trap::R<Value> {
+    match host.call_dyn_method(recv, name, args, span) {
+        Ok(v) => Ok(v),
+        Err(vis_core::trap::Abort::Pending(p)) => Err(vis_core::trap::Abort::Pending(p)),
+        Err(_) => Err(trap(RT, loi, span)),
+    }
+}
+
 /// **ST-61 (VD-96) / VS3-2a/2b**: phương thức kênh — chuyển sang `rt::chan` (wait-set `chan(0)`
 /// + `recv_timeout`/`send_timeout` chỉ đường frame test; cap ≥ 1 giữ nguyên run-to-completion
 /// + `VS0505` khi hết task).
@@ -109,6 +127,7 @@ fn chan_method(
 /// **ST-410c (ADR-014 Pha 2B) + ST-418a (VD-499)**: phương thức `set[T]` (CoW, thứ tự chèn tất định).
 /// Nhận `Rc<VisSet>` trực tiếp (0 clone cho `len/is_empty/has/stream`), CoW O(1) cho `add/remove/union`.
 fn set_method(
+    host: &mut dyn Host,
     mut rc: std::rc::Rc<vis_core::value::VisSet>,
     name: &str,
     args: Vec<Value>,
@@ -223,16 +242,20 @@ fn set_method(
                 vis_core::value::VisSet::from_unique(out),
             )))
         }
-        _ => Err(trap(
-            RT,
-            format!("`set` không có phương thức `{name}`"),
+        _ => thu_host(
+            host,
+            Value::Set(rc.clone()),
+            name,
+            args,
             span,
-        )),
+            format!("`set` không có phương thức `{name}`"),
+        ),
     }
 }
 
 /// **ST-410b (ADR-014 Pha 2A)**: `Span.to_str() -> "{file}:{line}:{col}"` (interp + VM).
 fn span_method(
+    host: &mut dyn Host,
     r: &vis_core::value::VisRecord,
     name: &str,
     args: Vec<Value>,
@@ -260,11 +283,14 @@ fn span_method(
             }
             Ok(Value::Str(format!("{file}:{line}:{col}")))
         }
-        _ => Err(trap(
-            RT,
-            format!("`Span` không có phương thức `{name}`"),
+        _ => thu_host(
+            host,
+            Value::Record(std::rc::Rc::new(r.clone())),
+            name,
+            args,
             span,
-        )),
+            format!("`Span` không có phương thức `{name}`"),
+        ),
     }
 }
 
@@ -358,16 +384,19 @@ fn list_method(
         "enumerate" | "any" | "all" | "find" => {
             super::list::duyet_nang_cao(host, xs, name, args, span)
         }
-        other => Err(trap(
-            RT,
-            format!("`list.{other}()` chưa hỗ trợ (danh sách: len get first last push map filter each sum join enumerate any all find)"),
+        other => thu_host(
+            host,
+            Value::list(xs),
+            other,
+            args,
             span,
-        )),
+            format!("`list.{other}()` chưa hỗ trợ (danh sách: len get first last push map filter each sum join enumerate any all find)"),
+        ),
     }
 }
 
 fn str_method(
-    _host: &mut dyn Host,
+    host: &mut dyn Host,
     s: String,
     name: &str,
     args: Vec<Value>,
@@ -400,18 +429,21 @@ fn str_method(
                     .collect(),
             ))
         }
-        other => Err(trap(
-            RT,
+        other => thu_host(
+            host,
+            Value::Str(s),
+            other,
+            args,
+            span,
             format!(
                 "`str.{other}()` chưa hỗ trợ (danh sách: len upper lower split chars contains)"
             ),
-            span,
-        )),
+        ),
     }
 }
 
 fn map_method(
-    _host: &mut dyn Host,
+    host: &mut dyn Host,
     kv: std::rc::Rc<VisMap>,
     name: &str,
     args: Vec<Value>,
@@ -435,11 +467,14 @@ fn map_method(
         }
         "keys" => Ok(Value::list(kv.keys().cloned().collect())),
         "values" => Ok(Value::list(kv.values().cloned().collect())),
-        other => Err(trap(
-            RT,
-            format!("`map.{other}()` chưa hỗ trợ (danh sách: len get has keys values)"),
+        other => thu_host(
+            host,
+            Value::Map(kv.clone()),
+            other,
+            args,
             span,
-        )),
+            format!("`map.{other}()` chưa hỗ trợ (danh sách: len get has keys values)"),
+        ),
     }
 }
 /// **ST-240 / VD-243 #172**: nhân `f64` rồi kiểm **kết quả cuối**, không `checked_mul` máy móc;
@@ -586,11 +621,14 @@ fn stream_method(
             let v = stream_next(host, &mut st, span)?;
             Ok(Value::opt(v))
         }
-        _ => Err(trap(
-            RT,
-            format!("`stream` không có phương thức `{name}`"),
+        _ => thu_host(
+            host,
+            Value::Stream(s.clone()),
+            name,
+            args,
             span,
-        )),
+            format!("`stream` không có phương thức `{name}`"),
+        ),
     }
 }
 

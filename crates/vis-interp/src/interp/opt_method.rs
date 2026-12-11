@@ -56,10 +56,19 @@ impl<'a> Interp<'a> {
             }
         };
         // Phương thức lõi: đối số chỉ được đánh giá **sau** khi biết base là `Some`.
-        if matches!(
+        // **ST-516 (S3)**: thêm `Set`/`Stream` (trước đây trap VD-269 ở interp trong khi
+        // VM chạy) và `Record` `Span` để `Span.to_str` đi qua `builtin::method` dùng
+        // chung như VM, xoá bản sao tay ở dưới.
+        let la_loi = matches!(
             v,
-            Value::List(_) | Value::Str(_) | Value::Map(_) | Value::Chan(_)
-        ) {
+            Value::List(_)
+                | Value::Str(_)
+                | Value::Map(_)
+                | Value::Chan(_)
+                | Value::Set(_)
+                | Value::Stream(_)
+        ) || matches!(&v, Value::Record(r) if r.name == "Span");
+        if la_loi {
             let (pos, _nm) = self.eval_args(args, named)?;
             let kq = crate::builtin::method(self, v, name, pos, span)?;
             return Ok(nang_ket_qua(kq));
@@ -83,30 +92,6 @@ impl<'a> Interp<'a> {
                 self.mret.sym_theo_ten(ten, name)
             });
         let Some(sym) = sym else {
-            // **ST-410b**: builtin Span.to_str() (dùng chung interp & VM).
-            if let Value::Record(r) = &v {
-                if r.name == "Span" && name == "to_str" {
-                    if !pos.is_empty() || !nm.is_empty() {
-                        return Err(Abort::Trap(crate::interp::Trap::new(
-                            RT,
-                            format!("`Span.to_str` nhận 0 đối số, nhận {}", pos.len() + nm.len()),
-                            span,
-                        )));
-                    }
-                    let mut file = "";
-                    let mut line: i64 = 0;
-                    let mut col: i64 = 0;
-                    for (k, val) in &r.fields {
-                        match (k.as_str(), val) {
-                            ("file", Value::Str(s)) => file = s.as_str(),
-                            ("line", Value::Int(n)) => line = *n,
-                            ("col", Value::Int(n)) => col = *n,
-                            _ => {}
-                        }
-                    }
-                    return Ok(nang_ket_qua(Value::Str(format!("{file}:{line}:{col}"))));
-                }
-            }
             return Err(Abort::Trap(crate::interp::Trap::new(
                 RT,
                 format!("không có phương thức `{name}` cho `{}` (VD-269)", v.show()),

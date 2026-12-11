@@ -40,7 +40,7 @@ pub(crate) fn method(
     // ST-411a: kênh xuyên luồng (SharedChan) — dùng khi đã promote hoặc from_shared.
     let shared = c.borrow().shared.clone();
     if let Some(sh) = shared {
-        return method_shared(host, &sh, name, args, span);
+        return method_shared(host, c.clone(), &sh, name, args, span);
     }
     let frame = host.sched().borrow().frame.enabled;
     let rendezvous = frame && c.borrow().cap == 0;
@@ -81,13 +81,16 @@ pub(crate) fn method(
                 Ok(Value::Unit)
             }
         }
-        _ => Err(trap(
-            RT,
+        _ => crate::builtin::thu_host(
+            host,
+            Value::Chan(c),
+            name,
+            args,
+            span,
             format!(
                 "kênh không có phương thức `{name}` (chỉ `send`, `recv`, `recv_timeout`, `send_timeout`, `close`)"
             ),
-            span,
-        )),
+        ),
     }
 }
 
@@ -787,6 +790,7 @@ fn recv_buffered(host: &mut dyn Host, c: Rc<RefCell<Chan>>, span: Span) -> R<Val
 /// **ST-411a**: đường kênh xuyên luồng (SharedChan, Mutex+Condvar).
 fn method_shared(
     host: &mut dyn Host,
+    c: Rc<RefCell<Chan>>,
     sh: &std::sync::Arc<vis_core::value::SharedChan>,
     name: &str,
     args: Vec<Value>,
@@ -858,12 +862,15 @@ fn method_shared(
             sh.close();
             Ok(Value::Unit)
         }
-        _ => Err(trap(
-            RT,
+        _ => crate::builtin::thu_host(
+            host,
+            Value::Chan(c),
+            name,
+            args,
+            span,
             format!(
                 "kênh không có phương thức `{name}` (chỉ `send`, `recv`, `recv_timeout`, `send_timeout`, `close`)"
             ),
-            span,
-        )),
+        ),
     }
 }

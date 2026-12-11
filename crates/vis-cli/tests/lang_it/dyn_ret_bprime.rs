@@ -927,3 +927,38 @@ fn main():
         "Err(e)\n",
     );
 }
+
+/// **ST-516 (#229, S3)**: `impl Dai for str` qua `dyn Dai` chạy qua fallback
+/// host ở cuối handler lõi (`thu_host`) cả hai engine; sugar `std.*` vẫn
+/// thắng impl người dùng trùng tên.
+#[test]
+fn builtin_upcast_str_dyn_229_s3() {
+    chay_hai_ok(
+        "dyn229",
+        r#"
+trait Dai:
+    fn dai(self) -> int
+impl Dai for str:
+    fn dai(self) -> int:
+        99
+fn nhan(x: dyn Dai) -> int:
+    x.dai()
+fn main():
+    print(nhan("hello"))
+"#,
+        "99\n",
+    );
+    chay_hai_ok(
+        "sugar229",
+        r#"
+trait Cat:
+    fn trim(self) -> str
+impl Cat for str:
+    fn trim(self) -> str:
+        "USER-TRIM"
+fn main():
+    print(" hi ".trim())
+"#,
+        "hi\n",
+    );
+}
