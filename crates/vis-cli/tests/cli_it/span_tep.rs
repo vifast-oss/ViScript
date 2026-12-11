@@ -8,7 +8,7 @@
 //! đều bị báo **sang tệp chính** (`main.vis:4:1`); nay phải đúng `mod.vish:<dòng>:<cột>`.
 //!
 //! Vì sao **không** đặt fixture trong `test/sem/…`: ba harness `sem.rs`/`diag_cmp.rs`/`vs_interp.rs`
-//! chỉ quét **một tầng** của `test/sem/<nhóm>/` và khoá cứng **447** ca, còn `vistest.rs::gom` thì
+//! chỉ quét **một tầng** của `test/sem/<nhóm>/` và khoá cứng **446** ca xanh (tổng 549), còn `vistest.rs::gom` thì
 //! **đệ quy** ⇒ tệp module trong `test/sem/**` sẽ bị `vis test` chạy như một ca độc lập (đỏ). Fixture
 //! đa tệp ở `test/modules/` là chỗ duy nhất không làm lệch `sem`/`vis test`/parity.
 //!
