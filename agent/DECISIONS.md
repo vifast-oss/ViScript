@@ -9116,3 +9116,4 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **API-STD `326 → 331`**, vẫn 26 module; `stdid_tests`/`stdlib_ty` khoá 331; **không thêm fixture `test/std`** (giữ 80), test ở `stdlib_it/{math,json_helpers,vd270_ascii_preds}.rs` + unit dispatch.
 - **Docs**: `SPEC.md` §8.3 + counts, `thu-vien-chuan.md`, `CHEAT-SHEET-ViScript.md`, `COMPATIBILITY.md`, `README.md`, `CHANGELOG.md`, `web/guide/tra-cuu.html`, `web/index.html` (331).
 - **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0` (chạm runtime); `psvn` hoãn theo `VD-618`; tag/release PAUSED.
+- **Cập nhật sau thi công (ST-528a, `529ed61e`)**: 5 hàm đã thêm cuối registry + route/dispatch; `math.atan/cbrt/tanh` dùng `f64`; `json.encode_lines` all-or-nothing nêu chỉ số; `str.is_alphabetic` Unicode (`"" ⇒ false`). `stdlib_it 350`, `api_std_khop_code` 331, docs-check OK, gate `--fast` PASS, `vis-diff 100k lech=0` (seed `3523158054`, 67,7 s).
