@@ -163,3 +163,47 @@ fn async_sai_cho_tren_khai_bao_la_vs0415() {
     let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
     assert_eq!(c, 0, "async fn cấp tệp không được báo: {o}{e}");
 }
+
+/// **ST-516 S5 (#231)** — thân mặc định gọi `self.b()` của trait `B` mà kiểu
+/// chưa cài `B` (không khai siêu trait) ⇒ `VS0403` *tĩnh tại `impl`*, không
+/// còn xanh ở `check` rồi trap `VS0501` lúc chạy.
+#[test]
+fn than_mac_dinh_goi_trait_khac_thieu_impl_la_vs0403() {
+    let p = tam(
+        "s5thieu",
+        "trait B:\n    fn b(self) -> str\ntrait A:\n    fn x(self) -> int\n    fn a(self) -> str:\n        self.b()\ntype T:\n    n: int\nimpl A for T:\n    fn x(self) -> int:\n        self.n\nfn main():\n    let t: T = T(n: 1)\n    print(t.a())\n",
+    );
+    let (c, o, _) = chay(&["check", p.to_str().unwrap()]);
+    assert_ne!(c, 0, "check phải bắt tĩnh: {o}");
+    assert!(o.contains("VS0403"), "thiếu VS0403: {o}");
+    assert!(
+        o.contains("thân mặc định"),
+        "thông điệp phải nêu thân mặc định: {o}"
+    );
+    assert!(o.contains("self.b"), "thông điệp phải nêu lời gọi: {o}");
+    assert!(o.contains("`B`"), "thông điệp phải nêu trait thiếu: {o}");
+    let (c2, _, e2) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    assert_ne!(c2, 0);
+    assert!(e2.contains("VS0403"), "run phải dừng ở lỗi tĩnh: {e2}");
+    assert!(
+        !e2.contains("VS0501"),
+        "không được còn trap runtime VS0501: {e2}"
+    );
+}
+
+/// **ST-516 S5 (#231)**: có cài `B` thì thân mặc định gọi qua vẫn chạy đúng.
+#[test]
+fn than_mac_dinh_goi_trait_khac_co_impl_van_chay() {
+    let p = tam(
+        "s5dub",
+        "trait B:\n    fn b(self) -> str\ntrait A:\n    fn x(self) -> int\n    fn a(self) -> str:\n        self.b()\ntype T:\n    n: int\nimpl B for T:\n    fn b(self) -> str:\n        \"B!\"\nimpl A for T:\n    fn x(self) -> int:\n        self.n\nfn main():\n    let t: T = T(n: 1)\n    print(t.a())\n",
+    );
+    for extra in [&[][..], &["--vm"][..]] {
+        let mut args = vec!["run", "--no-strict-caps", "--no-cache"];
+        args.extend(extra);
+        args.push(p.to_str().unwrap());
+        let (c, o, e) = chay(&args);
+        assert_eq!(c, 0, "phải chạy: {e}");
+        assert_eq!(o, "B!\n");
+    }
+}

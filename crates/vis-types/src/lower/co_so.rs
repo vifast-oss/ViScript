@@ -166,6 +166,9 @@ impl<'a> Lowerer<'a> {
                 self.stmts.push(s);
             }
         }
+        // **ST-516 S5 (#231)**: thân mặc định đã hạ xong (kho `trait_defaults` chỉ có
+        // từ lượt 2) ⇒ quét `self.<m>` gọi trait khác mà kiểu chưa cài (xem `sieu.rs`).
+        self.kiem_than_mac_dinh_goi_trait_khac();
         self.sinh_wrapper_mac_dinh();
         // **ST-57**: `impl` sinh từ `derives` nối **cuối** (sym/bảng `impls` đã có từ lượt 1c).
         self.items.append(&mut self.derived);
