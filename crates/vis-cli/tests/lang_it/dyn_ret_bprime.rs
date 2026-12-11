@@ -222,3 +222,183 @@ fn main():
         "[Err(x)]\n[Ok(1)]\n",
     );
 }
+
+/// Chạy cả hai engine kỳ vọng cùng bị chối `ma` (stderr interp≡VM chứa mã).
+fn chay_hai_loi(tag: &str, src: &str, ma: &str) {
+    let d = tam(tag);
+    let f = d.join("main.vis");
+    std::fs::write(&f, src).unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    for (ten, o) in [("interp", &a), ("vm", &b)] {
+        assert_eq!(
+            o.status.code(),
+            Some(2),
+            "{tag} [{ten}]: phải exit 2\nstderr: {}",
+            stderr(o)
+        );
+        assert!(
+            stderr(o).contains(ma),
+            "{tag} [{ten}]: thiếu {ma}: {}",
+            stderr(o)
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-514m (#223)**: nhánh trộn constructor + biến cụ thể (stmt-if/match/let-annot/
+/// phần tử if-expr/elif/call) không còn bị cổng bắn oan.
+#[test]
+fn ret_mixed_branches_ok() {
+    chay_hai_ok(
+        "mixedstmt",
+        r#"
+fn f(b: bool, r: Result[int, str]) -> list[Result[int, str]]:
+    if b:
+        [Ok(1)]
+    else:
+        [r]
+fn main():
+    let r: Result[int, str] = Err("e")
+    print(f(true, r))
+    print(f(false, r))
+"#,
+        "[Ok(1)]\n[Err(e)]\n",
+    );
+    chay_hai_ok(
+        "mixedlet",
+        r#"
+fn main():
+    let r: Result[int, str] = Ok(7)
+    var b = true
+    let v: list[Result[int, str]] = if b: [Ok(1)] else: [r]
+    print(v)
+"#,
+        "[Ok(1)]\n",
+    );
+    chay_hai_ok(
+        "mixedmatch",
+        r#"
+fn f(n: int, r: Result[int, str]) -> list[Result[int, str]]:
+    match n:
+        1:
+            [Ok(1)]
+        _:
+            [r]
+fn main():
+    let r: Result[int, str] = Err("e")
+    print(f(1, r))
+    print(f(2, r))
+"#,
+        "[Ok(1)]\n[Err(e)]\n",
+    );
+    chay_hai_ok(
+        "mixedelem",
+        r#"
+fn f(b: bool, r: Result[int, str]) -> list[Result[int, str]]:
+    [if b: Ok(1) else: r]
+fn main():
+    let r: Result[int, str] = Err("e")
+    print(f(true, r))
+    print(f(false, r))
+"#,
+        "[Ok(1)]\n[Err(e)]\n",
+    );
+    chay_hai_ok(
+        "mixedcall",
+        r#"
+fn mkr() -> Result[int, str]:
+    Err("e")
+fn f(b: bool) -> list[Result[int, str]]:
+    if b:
+        [Ok(1)]
+    else:
+        [mkr()]
+fn main():
+    print(f(true))
+    print(f(false))
+"#,
+        "[Ok(1)]\n[Err(e)]\n",
+    );
+}
+
+/// **ST-514m (#223)**: map/tuple hỗn hợp phần tử thường + constructor trong nhánh.
+#[test]
+fn ret_map_tuple_mixed_if_ok() {
+    chay_hai_ok(
+        "mapif",
+        r#"
+fn f(b: bool) -> map[str, Result[int, str]]:
+    if b:
+        {"a": Err("x")}
+    else:
+        {"a": Ok(1)}
+fn main():
+    print(f(true))
+    print(f(false))
+"#,
+        "{\"a\": Err(x)}\n{\"a\": Ok(1)}\n",
+    );
+    chay_hai_ok(
+        "tupif",
+        r#"
+fn f(b: bool) -> tuple[Result[int, str], int]:
+    if b:
+        (Err("x"), 3)
+    else:
+        (Ok(1), 4)
+fn main():
+    print(f(true))
+    print(f(false))
+"#,
+        "[Err(x), 3]\n[Ok(1), 4]\n",
+    );
+}
+
+/// **ST-514m (#223)**: phần tử/ruột/trường chưa suy thật vẫn bị cổng chối
+/// (không lọt qua phần tử sạch kề bên, ruột constructor hay trường record).
+#[test]
+fn ret_undet_elements_rejected() {
+    chay_hai_loi(
+        "undetpair",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let v: list[Result[int, str]] = [Ok(1), h("s")]
+    print(v)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "undetinner",
+        r#"
+fn main():
+    let h = fn(x): x
+    let v: list[Result[int, str]] = [Ok(h("s"))]
+    print(v)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "undetrecord",
+        r#"
+type R:
+    v: Result[int, str]
+fn main():
+    let h = fn(x): Ok(x)
+    let r: R = {v: h("s")}
+    print(r)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "undetmap",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let v: map[str, Result[int, str]] = {"a": Ok(1), "b": h("s")}
+    print(v)
+"#,
+        "VS0412",
+    );
+}

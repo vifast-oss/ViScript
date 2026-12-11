@@ -589,7 +589,16 @@ impl<'a> Checker<'a> {
                 Some(a) => super::hop::truc_tiep_dung(a),
                 None => false,
             };
-            self.coerce_cuoi_thang(&g, &w, at, &format!("đối số `{name}`"), cg, cr, truc);
+            self.coerce_cuoi_thang(
+                &g,
+                &w,
+                args.get(i),
+                at,
+                &format!("đối số `{name}`"),
+                cg,
+                cr,
+                truc,
+            );
         }
     }
 
@@ -658,6 +667,7 @@ impl<'a> Checker<'a> {
                 self.coerce_cuoi_thang(
                     &t,
                     &want,
+                    Some(a),
                     a.span(),
                     "đối số biến thể",
                     self.expr_co_gen(a),

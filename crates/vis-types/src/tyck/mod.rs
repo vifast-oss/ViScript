@@ -20,6 +20,7 @@ mod expr;
 mod flow;
 mod gan;
 mod hop;
+mod hop_phantom;
 mod main_sig;
 mod num;
 mod pat;
