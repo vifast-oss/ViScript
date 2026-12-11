@@ -173,7 +173,7 @@ Bốn ý cùng lúc mà không đánh nhau, vì mỗi ý có nhãn riêng. Đó 
 ## Phần này dùng ở đâu trong dự án ViScript thật
 
 - `agent/DECISIONS.md`, mục **VD-601** và **VD-602** — thứ tự lát, ngân sách từng nhóm G1–G6, và hàng rào S0 / S1 / S2a / S2b của lát `Unknown`.
-- `agent/QUEUE.md`, các dòng **ST-515a** và **ST-515b** — sổ ghi nhận hai lát đã đóng (#243 và #242) kèm cổng `gate --fast` và `vis-diff` 100000 `lech=0`.
+- `agent/QUEUE.md`, các dòng **ST-515a** đến **ST-515e** — sổ ghi nhận các lát đã đóng (#243, #242, #244, #246) kèm cổng `gate --fast` và `vis-diff` 100000 `lech=0`.
 - `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs` — các ca khoá như `ret_undet_elements_rejected` là mẫu cho “đỏ đúng ngân sách”, không phải đỏ oan.
 - `crates/vis-types/src/tyck/hop.rs` — hàm so kiểu `same()` và cổng `kiem_kieu_cuoi` là nơi hai nhãn `Unknown` / `{error}` sẽ được đọc riêng.
 

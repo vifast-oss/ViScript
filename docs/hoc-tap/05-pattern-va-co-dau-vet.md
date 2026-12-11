@@ -71,6 +71,8 @@ Nói gọn: nhãn trả lời câu hỏi “biến này sinh ra từ đâu, có 
 
 **Alias** (bí danh) nghĩa là thêm một tên khác cho cùng một giá trị. `let y = x` là tạo bí danh `y` của `x`.
 
+(Tiếp nối khối `Ok(x)` ở trên — `x` đã có nhãn `pat_err_sym`.)
+
 ```vis
 # x đã có nhãn pat_err_sym từ mẫu Ok(x) ở trên
 let y = x            # y là bí danh của x, mang cùng giá trị chữ "s"
@@ -96,12 +98,16 @@ print(w)
 
 Đường 2 — ép qua constructor, cũng bị chặn:
 
+(Tiếp nối Đường 1 — vẫn dùng `x` ở trên.)
+
 ```vis
 let r: Result[int, str] = Ok(x)  # gói lại x vào Ok cần int
 print(r)                            # vẫn VS0412, vì x là chữ thật
 ```
 
 Đường 3 — dùng tự do, được phép:
+
+(Tiếp nối trên.)
 
 ```vis
 print(x)          # chỉ in ra, không ép kiểu -> in s
@@ -115,8 +121,12 @@ print(x.upper())  # gọi hàm chữ trên x -> in S, được phép
 ```vis
 fn h2(x: str) -> Result[str, str]:  # hàm ghi rõ: ruột là str
     Ok(x)
-# let Ok(x) = h2("s") else e: ...   # tháo ra thì x là str rõ ràng
-# let w: str = x                    # ép vào str -> đúng, in s
+fn main():
+    let Ok(x) = h2("s") else e:   # tháo ra thì x là str rõ ràng
+        print(e)
+        return
+    let w: str = x                # ép vào str -> đúng
+    print(w)                      # in s
 ```
 
 Khi chủ thể ghi rõ kiểu ngay từ đầu, thầy suy ra được `x` là `str`. Không có gì để dán nhãn. Ép vào `str` thì qua, ép vào `int` thì sai thật.
