@@ -31,6 +31,10 @@ impl<'a> Lowerer<'a> {
             // **ST-515 (#243)**: `await` suy qua `static_ty` (giữ tên bản ghi
             // trả của lời gọi async) thay vì rơi `{error}` mặc định.
             HExpr::Await { .. } => self.static_ty(e).unwrap_or(Type::Error),
+            // **ST-515 (#244)**: `spawn` suy qua `static_ty` như `await`
+            // (ra `Task[ret]`) — đường tuple/set/map/Opt trong `lower/expr.rs`
+            // gọi thẳng `type_of`, không qua `static_ty` trước.
+            HExpr::Spawn { .. } => self.static_ty(e).unwrap_or(Type::Error),
             _ => Type::Error,
         }
     }

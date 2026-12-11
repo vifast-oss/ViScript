@@ -143,12 +143,54 @@ impl<'a> Lowerer<'a> {
                 }
                 _ => None,
             },
+            // **ST-515 (#244)**: `spawn` gương arm `Call` (callee `Var` trong
+            // `fn_ret`/Fn của `type_env`, phương thức qua `method_sym`) rồi
+            // bọc `Task[ret]` — quy ước như `kieu_nut(Spawn)` phía tyck
+            // (`hop_phantom.rs`). Thiếu nhánh này `await spawn …` lồng qua
+            // container rớt tên bản ghi thành `{error}` (qua `Opt` thành
+            // chối oan VS0412, sai kiểu-trả thành chấp nhận im lặng).
+            // Callee `Lambda` cố ý không nhận: cú pháp spawn không tới được
+            // HIR này và đối xứng arm `Call` (tyck cũng chỉ nhận `Var` async).
+            HExpr::Spawn { callee, .. } => {
+                let ret = match &**callee {
+                    HExpr::Var { sym: Some(id), .. } => {
+                        self.fn_ret
+                            .get(id)
+                            .cloned()
+                            .or_else(|| match self.type_env.get(id) {
+                                Some(Type::Fn(_, r)) => Some((**r).clone()),
+                                _ => None,
+                            })
+                    }
+                    HExpr::Field {
+                        base,
+                        name,
+                        optional: false,
+                        ..
+                    } => {
+                        let ty = self.static_ty(base)?;
+                        let sym = self.method_sym(&ty, name)?;
+                        self.fn_ret.get(&sym).cloned()
+                    }
+                    _ => None,
+                }?;
+                Some(Type::TypeRef {
+                    name: "Task".into(),
+                    args: vec![ret],
+                })
+            }
             // **ST-515 (#243)**: `await` lồng trong bản ghi phải giữ tên kiểu
             // trả của lời gọi async (quy ước như `kieu_nut` phía tyck: `Task[T]`
             // bóc một lớp, còn lại mang thẳng kiểu trả) — thiếu nhánh này trường
             // bản ghi rớt tên thành ẩn danh `{error}`.
             HExpr::Await { expr, .. } => match self.static_ty(expr)? {
-                Type::TypeRef { name, args } if name == "Task" && args.len() == 1 => {
+                // `task` chữ thường: annot giữ nguyên ở lower (`lower/kieu.rs`
+                // không có arm Task → TypeRef verbatim); tyck mới chuẩn hoá
+                // "Task" ở `resolve_ann` (`tyck/hop.rs`). Spawn dựng luôn
+                // "Task" viết hoa nên nhánh này chỉ ăn annot thường.
+                Type::TypeRef { name, args }
+                    if (name == "Task" || name == "task") && args.len() == 1 =>
+                {
                     Some(args[0].clone())
                 }
                 t => Some(t),

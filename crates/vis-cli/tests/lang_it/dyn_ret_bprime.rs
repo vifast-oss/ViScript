@@ -730,3 +730,87 @@ fn main():
         "Outer(xs: [Inner(v: Err(e))])\n",
     );
 }
+
+/// **ST-515c đóng #244**: `await spawn …` trong bản ghi lồng qua container giữ
+/// tên bản ghi như `await` trực tiếp (lower học arm `Spawn` gương `Call` bọc
+/// `Task[ret]`, peel `Task`/`task`); spawn sai kiểu trong list bị chối đúng
+/// kiểu cụ thể thay vì qua lặng.
+#[test]
+fn ret_spawn_long_244() {
+    chay_hai_ok(
+        "spawnlong244",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let o: Outer = {xs: [{v: await spawn tao()}]}
+    print(o)
+"#,
+        "Outer(xs: [Inner(v: Err(e))])\n",
+    );
+    chay_hai_ok(
+        "spawnopt244",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]?
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let o: Outer = {xs: Some([{v: await spawn tao()}])}
+    print(o)
+"#,
+        "Outer(xs: Some([Inner(v: Err(e))]))\n",
+    );
+    chay_hai_ok(
+        "spawnmap244",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    m: map[str, Inner]
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let o: Outer = {m: {"k": {v: await spawn tao()}}}
+    print(o)
+"#,
+        "Outer(m: {\"k\": Inner(v: Err(e))})\n",
+    );
+    chay_hai_ok(
+        "spawntasklower244",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let t: task[Result[int, str]] = tao()
+    let o: Outer = {xs: [{v: await t}]}
+    print(o)
+"#,
+        "Outer(xs: [Inner(v: Err(e))])\n",
+    );
+    chay_hai_loi(
+        "spawnwrong244",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]
+async fn sai() -> Result[str, str]:
+    Ok("s")
+fn main():
+    let o: Outer = {xs: [{v: await spawn sai()}]}
+    print(o)
+"#,
+        "VS0412",
+    );
+}
