@@ -11,6 +11,7 @@
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, hàm, module, lỗi, thư viện chuẩn, kiến trúc. |
 | [`thu-vien-chuan.md`](thu-vien-chuan.md) | Hướng dẫn dùng 26 module thư viện chuẩn theo tác vụ, kèm ví dụ chạy thật. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |
+| [`cli.md`](cli.md) | Sổ tay CLI thực hành: run/check/test/fmt/doc/repl/pkg/plugin/cache và mẫu CI. |
 | [`adr/`](adr/) | Sổ quyết định kiến trúc (ADR). |
 | [`doc-examples-allow.txt`](doc-examples-allow.txt) | Danh sách khối ví dụ trong thiết kế chưa chạy được (có lý do từng dòng). |
 

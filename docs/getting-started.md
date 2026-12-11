@@ -115,5 +115,6 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`vi-du/README.md`](../vi-du/README.md).
 - Hướng dẫn thư viện chuẩn (JSON, CSV, HTTP, SQLite, thời gian, regex…):
   [`docs/thu-vien-chuan.md`](thu-vien-chuan.md).
+- Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).
 - Đặc tả ngôn ngữ: [`docs/SPEC.md`](SPEC.md); quản lý phiên bản/cài đặt nâng cao: [`docs/VISUP.md`](VISUP.md).
