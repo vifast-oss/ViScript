@@ -293,6 +293,7 @@ impl<'a> Checker<'a> {
                 let subj = self.kiem_expr(subject);
                 let co_subj = self.expr_co_gen(subject);
                 let rong_subj = self.expr_rong_sym(subject);
+                let pat_subj = self.expr_pat_err(subject);
                 let mut acc: Option<Type> = None;
                 for arm in arms {
                     // **VD-260**: binding của nhánh chỉ sống trong nhánh.
@@ -305,6 +306,7 @@ impl<'a> Checker<'a> {
                     self.bind_pat(&arm.pat, &subj);
                     self.dat_co_pat(&arm.pat, co_subj);
                     self.dat_rong_pat(&arm.pat, rong_subj);
+                    self.dat_pat_err_pat(&arm.pat, pat_subj);
                     if let Some(g) = &arm.guard {
                         let gt = self.kiem_expr(g);
                         self.coerce(&gt, &Type::Bool, g.span(), "guard `if`");
@@ -543,9 +545,11 @@ impl<'a> Checker<'a> {
                 self.kiem_or_bind(pat, &vt, &uses);
                 let co_val = self.expr_co_gen(value);
                 let rong_val = self.expr_rong_sym(value);
+                let pat_val = self.expr_pat_err(value);
                 self.bind_pat(pat, &vt);
                 self.dat_co_pat(pat, co_val);
                 self.dat_rong_pat(pat, rong_val);
+                self.dat_pat_err_pat(pat, pat_val);
             }
         }
     }

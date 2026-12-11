@@ -591,6 +591,33 @@ fn main():
 "#,
         "s\n",
     );
+    chay_hai_loi(
+        "destr242alias",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let Ok(x) = h("s") else e:
+        print(e)
+        return
+    let y = x
+    let w: int = y
+    print(w)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "destr242letelse",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let x = h("s") else e:
+        print(e)
+        return
+    let w: int = x
+    print(w)
+"#,
+        "VS0412",
+    );
     chay_hai_ok(
         "destr242free",
         r#"
@@ -809,6 +836,49 @@ async fn sai() -> Result[str, str]:
     Ok("s")
 fn main():
     let o: Outer = {xs: [{v: await spawn sai()}]}
+    print(o)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "spawnwrongopt244",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]?
+async fn sai() -> Result[str, str]:
+    Ok("s")
+fn main():
+    let o: Outer = {xs: Some([{v: await spawn sai()}])}
+    print(o)
+"#,
+        "VS0412",
+    );
+    chay_hai_ok(
+        "spawnnoawait244",
+        r#"
+type Outer:
+    t: Task[Result[int, str]]
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let o: Outer = {t: spawn tao()}
+    print(await o.t)
+"#,
+        "Err(e)\n",
+    );
+    chay_hai_loi(
+        "spawnsync244",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]
+fn sync() -> Result[int, str]:
+    Err("e")
+fn main():
+    let o: Outer = {xs: [{v: await spawn sync()}]}
     print(o)
 "#,
         "VS0412",

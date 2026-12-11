@@ -129,7 +129,11 @@ impl<'a> Checker<'a> {
                         );
                     }
                     if let Some(s) = sub {
-                        self.bind_pat_go(s, &fty, id.is_some());
+                        // **ST-515 #246**: trường không tồn tại đã báo
+                        // `NO_FIELD` ở trên — không gắn cờ trích để khỏi
+                        // cộng thêm chẩn đoán cổng ở điểm dùng (R6 mở rộng).
+                        let co_truong = id.is_some_and(|id| self.types.field(id, name).is_some());
+                        self.bind_pat_go(s, &fty, co_truong);
                     }
                 }
             }

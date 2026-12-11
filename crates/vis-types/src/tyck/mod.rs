@@ -453,6 +453,16 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// **ST-515 #246**: đặt cờ trích-{error} cho mọi sym của pattern khi biểu-thức
+    /// nguồn mang cờ (set-only-true, tái dùng walker `let_cap_tep` như `dat_co_pat`).
+    /// Phủ đường plain-bind ở gốc (`let y = x_cờ`, match/for/if-let bind trần) mà
+    /// lá `Bind` trong cấu trúc không tới được — chỉ đúng khi nguồn chứa biến đã cờ.
+    pub(crate) fn dat_pat_err_pat(&mut self, pat: &HPat, co: bool) {
+        if co {
+            ghi_nhan_let_cap_tep(pat, &mut self.pat_err_sym);
+        }
+    }
+
     /// **ST-515 #242**: ghi cờ trích-{error}-trần cho một sym (overwrite, guard như `set_gen`).
     pub(crate) fn set_pat_err(&mut self, sym: u32, co: bool) {
         if let Some(slot) = self.pat_err_sym.get_mut(sym as usize) {
@@ -760,9 +770,14 @@ impl<'a> Checker<'a> {
                 let truoc = else_.as_ref().map(|_| self.luu_env());
                 let co_init = self.expr_co_gen(init);
                 let rong_init = self.expr_rong_sym(init);
+                let pat_init = self.expr_pat_err(init)
+                    || (else_.is_some()
+                        && pat_subj.is_error()
+                        && matches!(got, Type::Result(..) | Type::Opt(..)));
                 self.bind_pat(pat, &pat_subj);
                 self.dat_co_pat(pat, co_init);
                 self.dat_rong_pat(pat, rong_init);
+                self.dat_pat_err_pat(pat, pat_init);
                 if let Some(e) = else_ {
                     if let Some(truoc) = truoc {
                         self.tra_env(truoc);
@@ -792,6 +807,7 @@ impl<'a> Checker<'a> {
                     self.bind_pat(pat, &pat_subj);
                     self.dat_co_pat(pat, co_init);
                     self.dat_rong_pat(pat, rong_init);
+                    self.dat_pat_err_pat(pat, pat_init);
                 }
                 Type::Unit
             }
@@ -915,9 +931,11 @@ impl<'a> Checker<'a> {
                 self.kiem_for_phu_het(pat, &elem);
                 let co_iter = self.expr_co_gen(iter);
                 let rong_iter = self.expr_rong_sym(iter);
+                let pat_iter = self.expr_pat_err(iter);
                 self.bind_pat(pat, &elem);
                 self.dat_co_pat(pat, co_iter);
                 self.dat_rong_pat(pat, rong_iter);
+                self.dat_pat_err_pat(pat, pat_iter);
                 // ST-13b (mục 3): thân vòng lặp **bỏ** giá trị cuối, không ép `unit`.
                 self.loop_depth += 1;
                 self.kiem_than_bo(body);
@@ -996,6 +1014,7 @@ impl<'a> Checker<'a> {
                 let subj = self.kiem_expr(subject);
                 let co_subj = self.expr_co_gen(subject);
                 let rong_subj = self.expr_rong_sym(subject);
+                let pat_subj = self.expr_pat_err(subject);
                 let value = self.in_value;
                 let mut acc: Option<Type> = None;
                 for arm in arms {
@@ -1006,6 +1025,7 @@ impl<'a> Checker<'a> {
                     self.bind_pat(&arm.pat, &subj);
                     self.dat_co_pat(&arm.pat, co_subj);
                     self.dat_rong_pat(&arm.pat, rong_subj);
+                    self.dat_pat_err_pat(&arm.pat, pat_subj);
                     if let Some(g) = &arm.guard {
                         let gt = self.kiem_expr(g);
                         self.coerce(&gt, &Type::Bool, g.span(), "guard `if`");
