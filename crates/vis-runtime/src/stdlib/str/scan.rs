@@ -354,6 +354,15 @@ pub(crate) mod strcharat {
     /// `i` là `i64` để giữ đúng miền âm/dương trước khi chuyển `usize`.
     pub(crate) fn char_at(s: &str, i: i64) -> Option<char> {
         let i = usize::try_from(i).ok()?;
+        // **ST-522a (VD-615)** — `i >= s.len()` ⇒ chắc chắn vượt `char_count` (byte ≥ scalar):
+        // `None` O(1), đồng thời tránh `i + 1` tràn với `i64::MAX`.
+        if i >= s.len() {
+            return None;
+        }
+        // Tiền tố `0..=i` toàn ASCII ⇒ byte thứ `i` là scalar thứ `i`; ngược lại giải mã.
+        if s.as_bytes().get(..=i).is_some_and(|b| b.is_ascii()) {
+            return Some(char::from(s.as_bytes()[i]));
+        }
         s.chars().nth(i)
     }
 
@@ -388,6 +397,18 @@ pub(crate) mod strcharat {
             assert_eq!(char_at("👨‍👩‍👧", 0), Some('👨'));
             assert_eq!(char_at("👨‍👩‍👧", 1), Some('\u{200d}'));
             assert_eq!(char_at("👨‍👩‍👧", 2), Some('👩'));
+        }
+
+        /// **ST-522a (VD-615)** — fast-path chỉ đúng khi **cả** tiền tố `0..=i` ASCII; tiền tố
+        /// ASCII rồi non-ASCII phải rơi về `chars().nth(i)` và vẫn đếm theo scalar.
+        #[test]
+        fn ascii_tien_to_roi_unicode_van_dung_scalar() {
+            assert_eq!(char_at("abcđ", 2), Some('c'));
+            assert_eq!(char_at("abcđ", 3), Some('đ'));
+            assert_eq!(char_at("đabc", 1), Some('a'));
+            assert_eq!(char_at("a😀b", 0), Some('a'));
+            assert_eq!(char_at("a😀b", 1), Some('😀'));
+            assert_eq!(char_at("a😀b", 2), Some('b'));
         }
 
         #[test]

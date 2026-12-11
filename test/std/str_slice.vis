@@ -18,3 +18,17 @@ fn main():
     print("[{str.slice(s, 9223372036854775807, 9223372036854775807)}]")
     print("[{str.slice(s, 2, 2)}]")
     print("[{str.slice(s, 3, 99)}]")
+    let ascii = "abcdef"
+    print("[{str.slice(ascii, 0, 3)}]")
+    print("[{str.slice(ascii, 3, 6)}]")
+    print("[{str.slice(ascii, 0, 9223372036854775807)}]")
+    print("[{str.slice(ascii, 20, 30)}]")
+    print("[{str.slice(ascii, 9223372036854775807, 9223372036854775807)}]")
+    print("[{str.slice(ascii, 2, 2)}]")
+    let mixed = "abcđx"
+    print("[{str.slice(mixed, 0, 3)}]")
+    print("[{str.slice(mixed, 0, 4)}]")
+    print("[{str.slice(mixed, 3, 4)}]")
+    let uni = "đ😀x"
+    print("[{str.slice(uni, 0, 2)}]")
+    print("[{str.slice(uni, 2, 3)}]")

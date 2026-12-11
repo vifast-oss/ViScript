@@ -317,6 +317,14 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             if start >= end {
                 return Ok(Value::Str(String::new()));
             }
+            // **ST-522a (VD-615)** — fast-path ASCII: tiền tố tới `end` toàn byte ASCII thì mọi
+            // scalar trong đó là 1 byte ⇒ chỉ số scalar = chỉ số byte, cắt `&str` một lần
+            // (memcpy) thay vì giải mã từng `char`. Có byte `>= 0x80` ⇒ rơi về vòng dưới.
+            let end_b = end.min(s.len());
+            if s.as_bytes().get(..end_b).is_some_and(|b| b.is_ascii()) {
+                let start_b = start.min(s.len());
+                return Ok(Value::Str(s.get(start_b..end_b).unwrap_or("").to_string()));
+            }
             // Cấp phát cận dưới: không vượt quá số byte còn lại sau `start` (với Unicode có
             // thể realloc nhỏ) và không vượt quá `end - start` scalar.
             let cap = s.len().saturating_sub(start).min(end.saturating_sub(start));
