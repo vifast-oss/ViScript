@@ -247,6 +247,32 @@ fn record_default_sai_kieu_bi_tu_choi() {
     );
 }
 
+/// **#249-B (VD-605)**: trường `T` trần (và `list[T]`) trong bản ghi generic
+/// bị kiểm tại khai báo như bản không generic — trước lát này bị xoá thành
+/// `{error}` nên mặc-định sai kiểu lọt lặng.
+#[test]
+fn record_generic_default_t_sai_kieu_bi_tu_choi() {
+    assert_reject(
+        "rec_gen_default_wrong",
+        "type Hop[T]:\n    gia_tri: T = \"sai kieu\"\n\nfn main():\n    print(Hop[int](gia_tri: 1))\n",
+        "VS0412",
+    );
+    // Mặc-định concrete cho trường chứa tham-số-kiểu cũng bị cấm tại khai báo
+    // (thu hẹp có chủ đích của VD-605: không phân biệt tĩnh `T = 1` với `T = "sai"`).
+    assert_reject(
+        "rec_gen_default_concrete",
+        "type Box[T]:\n    v: T = 1\n\nfn main():\n    print(Box[int](v: 2))\n",
+        "VS0412",
+    );
+    // Mặc-định không chứa `T` và mặc-định `list[T] = []` vẫn hợp lệ.
+    let [(c, out, err), _] = chay_ca_hai(
+        "rec_gen_default_ok",
+        "type Box2[T]:\n    v: list[T] = []\n    n: int = 3\n\nfn main():\n    let b: Box2[int] = Box2(v: [1], n: 4)\n    print(b.v)\n",
+    );
+    assert_eq!(c, 0, "phải xanh; stdout: {out}; stderr: {err}");
+    assert_eq!(out, "[1]\n");
+}
+
 #[test]
 fn record_default_none_vao_int_bi_tu_choi_va_giu_vd238() {
     let (c, out, _err) = check_src(

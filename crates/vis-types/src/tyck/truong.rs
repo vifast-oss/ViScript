@@ -208,15 +208,45 @@ pub(super) fn kiem_khai_rec(c: &mut Checker<'_>, r: &vis_hir::hir::HRec) {
 pub(super) fn kiem_default_rec(c: &mut Checker<'_>, r: &vis_hir::hir::HRec) {
     let luu = std::mem::take(&mut c.generic_scope);
     c.generic_scope = r.generics.clone();
-    for f in &r.fields {
+    // **#249-B (VD-605)**: bật `gens_than` của bản ghi để `la_than` nhận `T` trần
+    // (mẫu E-lat ở biên hàm/method) — mặc-định cho trường tham-số-kiểu được kiểm
+    // như thân generic thay vì bị `erase_gen` xoá thành `{error}`.
+    let luu_gens = std::mem::replace(&mut c.gens_than, r.generics.clone());
+    for (i, f) in r.fields.iter().enumerate() {
         if let Some(d) = &f.default {
-            let raw = c.resolve_ann(&f.ty, f.span);
-            let want = c.chuan(&super::erase_gen(&raw, &r.generics));
+            let mut raw = c.resolve_ann(&f.ty, f.span);
+            // **#249-B (VD-605)**: trường `T` **trần** đã bị hạ thành `{error}` ở
+            // `named_type` (`sym_generic=false` ngoài template), nên bỏ `erase_gen`
+            // một mình không cứu được ca trần — khôi phục kiểu template ký hiệu của
+            // bản ghi (`Symbols::rec_tmpl`, chỉ khi khớp số trường) làm `want`.
+            if c.chua_error_bat_ky(&raw) {
+                let tmpl_ty = c
+                    .symbols
+                    .rec_tmpl
+                    .iter()
+                    .find(|(ten, _, _)| ten == &r.name)
+                    .and_then(|(_, _, tys)| {
+                        if tys.len() == r.fields.len() {
+                            tys.get(i).cloned()
+                        } else {
+                            None
+                        }
+                    });
+                if let Some(t) = tmpl_ty {
+                    raw = c.resolve_ann(&t, f.span);
+                }
+            }
+            let want = if c.la_than(&raw) {
+                raw.clone()
+            } else {
+                c.chuan(&raw)
+            };
             let got = c.kiem_expr(d);
             c.coerce_cuoi(d, &got, &want, "giá trị mặc định của trường");
         }
     }
     c.generic_scope = luu;
+    c.gens_than = luu_gens;
 }
 
 /// **VD-260** — khai báo enum: trùng **biến thể** hoặc trùng **tên trường** trong một biến thể
