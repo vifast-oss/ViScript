@@ -81,7 +81,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 - Báo cáo R## **không** sửa nội dung (VD-142); sai sót đính chính bằng dòng trong QUEUE + mục “Đính chính R##” ở báo cáo kế tiếp.
 - Nợ phát sinh trong task: thêm số mới **ngay trong task đó**, không chờ báo cáo.
 
-## 4. Bảng nợ chính (226 dòng: 1..226, thiếu #205, #109 tách a/b)
+## 4. Bảng nợ chính (227 dòng: 1..227, thiếu #205, #109 tách a/b)
 
 | Số | Mô tả | Nguồn | Trạng thái |
 |---|---|---|---|
@@ -313,6 +313,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 224 | **Thân generic bị xoá kiểu (`erase_gen` → `{error}`) (P2)**: trong thân hàm generic, tham số kiểu bị thay bằng `{error}` (ST-28) nên các kiểm tĩnh dựa trên kiểu tham số bị tắt; gắn với câu hỏi ST-513f lọc tham số generic chưa giải bằng gì trong `static_ty`. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) · ST-513f | **mở** (chốt ở P0 recon câu hỏi thay-bằng-gì; sửa sau #222/#223 theo đo đạc) |
 | 225 | **Dispatch dyn khoá `(type, method)` thiếu chiều trait (P1/lỗi ngữ nghĩa im lặng)**: hai trait cùng tên phương thức trên một kiểu có thể đè nhau trong bảng tra — dyn của trait thứ hai trả thân trait thứ nhất; tái hiện với thân mặc định (ST-513e/g), ca cả-hai-ghi-đè đang recon ở P1. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) · recon P1 ST-514 | **mở** (đóng khi xong lát P1: khoá `(trait, type, method)`, gọi tĩnh mơ hồ bị chối lúc biên dịch) |
 | 226 | **Đặc cách phương thức builtin viết tay rải rác (P3/tổ chức)**: `Span.to_str` rồi `Error.show()` đều là ngoại lệ cứng ở lower và tyck; thêm nữa sẽ rối. Hướng gom thành một bảng đăng ký phương thức builtin dùng chung cho lower, tyck và runtime. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) | **mở** (ghi sổ, chưa làm trong đợt này) |
+| 227 | **Int trá hình trong ô `float` ở runtime (P0/lỗ hổng kiểu kiểu VD-241)**: int literal vào `float` được nới tĩnh (ST-513i thống nhất theo biên let, đóng #218) nhưng không có chuyển đổi runtime — `let x: float = 1` lưu `Value::Int`, lộ qua `json.encode(x)` = `1` (không phải `1.0`), hằng `9007199254740993` giữ nguyên chính xác, `math.abs(x)` trap `VS0501`; không tồn tại `Op::IntToFloat`. #218 đóng ở tầng tĩnh; mục này là hệ quả runtime của cùng lát gỡ carve-out. | P0 ST-514 đo thật hai đường interp/VM (`/tmp/opencode/audit-fleet/p0-int-float-beam-2026-12-11.md`, phiên chính tái hiện khớp) | **mở** (dừng báo Agent 0 theo chỉ đạo P0-1; chờ chốt lát chuyển đổi runtime tại biên lưu trữ, thiết kế recon đang chạy) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
@@ -420,8 +421,8 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 
 | Chỉ số | Số |
 |---|---|
-| Tổng dòng bảng chính | **226** (1..226; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **6** (#217, #222, #223, #224, #225, #226) |
+| Tổng dòng bảng chính | **227** (1..227; thiếu `#205`; #109 tách `a`/`b`) |
+| `mở` | **7** (#217, #222, #223, #224, #225, #226, #227) |
 | `đóng` | **215** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
@@ -429,7 +430,7 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 6 mở + 215 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **226** dòng.
+Kiểm: 7 mở + 215 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **227** dòng.
 
 ## 9. Nhật ký cập nhật
 
@@ -437,6 +438,7 @@ Kiểm: 6 mở + 215 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **226
 
 ### 9.1 Cập nhật theo mốc
 
+- **Cập nhật**: 2026-12-11 (**P0-1 ST-514: int vào float là int trá hình ở runtime**; thêm **#227 mở** lỗ hổng kiểu runtime kèm theo #218 đã đóng ở tầng tĩnh, dừng báo Agent 0); §8 **227 = 7 mở / 215 đóng / 0 VS3 / 4 không làm / 1 điều hướng**);
 - **Cập nhật**: 2026-12-11 (**đánh giá Agent 0 đợt chốt VD-241/B′/Show/int→float**; thêm **#222/#223/#224 mở** (ba đường `{error}` còn lại: match subject, phần tử container, thân generic), **#225 mở** (dispatch dyn thiếu chiều trait), **#226 mở** (gom bảng đăng ký builtin, ghi sổ chưa làm); §8 **226 = 6 mở / 215 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; sóng P0/P1 ST-514 đang mở trên `plan/st514-dyn-trait-dispatch`, tag/release giữ PAUSED);
 - **Cập nhật**: 2026-12-11 (**Show nhất quán ST-513h (`bbdd28af`) + B′ ghi ngược id ST-513i (`fe041953`)**; **#216/#219 `mở→đóng` ở ST-513h** (derive Show in có tên kiểu như print; `Error.show()` qua đường động), **#218 `mở→đóng` ở ST-513i** (int literal vào `float` thống nhất theo biên `let`), thêm **#221 không làm có lý do** (lát B đóng dấu `VisDyn` bị thay bởi B′); §8 **221 = 1 mở (#217) / 215 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; gate `--fast` PASS hai máy trên `fe041953`, diff 100k `lech=0`, clippy xanh; tag/release giữ PAUSED);
 - **Cập nhật**: 2026-12-11 (**ST-513e trait mặc định qua dyn (`19a5a115`) + chuẩn hoá tên dispatch (ST-513d, `80e97cb3`)**; **#220 `mở→đóng`**; §8 **220 = 4 mở / 212 đóng / 0 VS3 / 3 không làm / 1 điều hướng**; gate `--fast` PASS hai máy trên cả hai commit mã, diff 100k `lech=0`; tag/release giữ PAUSED);
