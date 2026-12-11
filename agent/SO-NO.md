@@ -314,7 +314,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 225 | **Dispatch dyn khoá `(type, method)` thiếu chiều trait (P1/lỗi ngữ nghĩa im lặng)**: hai trait cùng tên phương thức trên một kiểu có thể đè nhau trong bảng tra — dyn của trait thứ hai trả thân trait thứ nhất; tái hiện với thân mặc định (ST-513e/g), ca cả-hai-ghi-đè đang recon ở P1. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) · recon P1 ST-514 | **mở** (đóng khi xong lát P1: khoá `(trait, type, method)`, gọi tĩnh mơ hồ bị chối lúc biên dịch). **Recon ST-514 bổ sung**: ca cả-hai-ghi-đè đã bị `VS0302` chặn sớm (corpus đổi 0 nếu nới hai-trait-khác-nhau kèm sửa `lower_fn` `.find()` và derives một `HImpl{None}`); lỗi lặng im tái hiện là ca trộn mặc-định/ghi-đè. Inherent impl là bề mặt có thật: inherent↔trait cùng method phải giữ chặn `VS0302` bằng nhánh thông điệp riêng theo chiều — khoá bộ ba thuần sẽ tự cho lọt ca hỗn hợp này nếu không chốt luật riêng |
 | 226 | **Đặc cách phương thức builtin viết tay rải rác (P3/tổ chức)**: `Span.to_str` rồi `Error.show()` đều là ngoại lệ cứng ở lower và tyck; thêm nữa sẽ rối. Hướng gom thành một bảng đăng ký phương thức builtin dùng chung cho lower, tyck và runtime. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) | **mở** (ghi sổ, chưa làm trong đợt này) |
 | 227 | **Int trá hình trong ô `float` ở runtime (P0/lỗ hổng kiểu kiểu VD-241)**: int literal vào `float` được nới tĩnh (ST-513i thống nhất theo biên let, đóng #218) nhưng không có chuyển đổi runtime — `let x: float = 1` lưu `Value::Int`, lộ qua `json.encode(x)` = `1` (không phải `1.0`), hằng `9007199254740993` giữ nguyên chính xác, `math.abs(x)` trap `VS0501`; không tồn tại `Op::IntToFloat`. #218 đóng ở tầng tĩnh; mục này là hệ quả runtime của cùng lát gỡ carve-out. | P0 ST-514 đo thật hai đường interp/VM (`/tmp/opencode/audit-fleet/p0-int-float-beam-2026-12-11.md`, phiên chính tái hiện khớp) | **mở** (chốt VD-597 Q1/Q2: làm sau lát trait_methods và trước P1; phương án (a) + cầu expect qua dyn, biên return/container giữ chối (#233); test bất biến Float cả 23 biên. Báo cáo thiết kế trên đĩa bị cụt giữa §3(a) — đã bổ sung ở lat2-intfloat-design-complete. **Cập nhật**: theo quyết định có điều kiện sau ST-514, lát này MỞ return/container/enum/Some ở tầng hạ (định giá rẻ hơn giữ-chối) và đóng #233; bump nhãn cache `intfloat`) |
-| 228 | **`dyn Sub` không gọi được method của siêu-trait (P1 kề/loi thiếu)**: `lower_trait` chỉ push method trực tiếp vào `trait_methods` (`khai_bao.rs:645-660`) nên `dyn Sub→b()` bị `VS0412` kể cả đúng kiểu trong khi tĩnh và `dyn Base` chạy; runtime phía dưới đã trait-blind đủ. Upcast `dyn Sub→dyn Base` cũng `VS0412` (nợ riêng cùng mục). | Đo P1 kề ST-514 (`/tmp/opencode/audit-fleet/p1-supertrait-dyn-beam-2026-12-11.md`, chiếu interp≡VM) | **mở** (lát tối thiểu: flatten BFS hàng tổ tiên vào `trait_methods` kèm trường origin, sau/cùng lát P0 struct; corpus đổi 0) |
+| 228 | **`dyn Sub` không gọi được method của siêu-trait (P1 kề/loi thiếu)**: `lower_trait` chỉ push method trực tiếp vào `trait_methods` (`khai_bao.rs:645-660`) nên `dyn Sub→b()` bị `VS0412` kể cả đúng kiểu trong khi tĩnh và `dyn Base` chạy; runtime phía dưới đã trait-blind đủ. Upcast `dyn Sub→dyn Base` cũng `VS0412` (nợ riêng cùng mục). | Đo P1 kề ST-514 (`/tmp/opencode/audit-fleet/p1-supertrait-dyn-beam-2026-12-11.md`, chiếu interp≡VM) | **đóng ở ST-514d** (flatten BFS ở đầu `finish()`, hàng tổng hợp Show/Error có origin tổ tiên, cấm đích Show/Error giữ `dyn Error` VS0301 theo Q4; corpus đổi 0, gate hai máy) |
 | 229 | **`str` cài trait người dùng gọi qua `dyn` trap `VS0501` (P0-3 F1)**: `impl Dai for str` + ép `dyn Dai` → `check` xanh nhưng runtime trap `str.dai()` chưa hỗ trợ cả hai engine (dispatch rơi xuống danh sách method host thay vì wrapper impl người dùng); đường Show đi riêng nên `impl Show for str` qua dyn vẫn chạy. | Đo P0-3 ST-514 (`dyn_v20.rs` đối chứng), phiên chính tái hiện khớp | **mở** (ghi sổ theo quyết định Agent 0 Q1–Q8; lát sửa cùng vùng dispatch nguyên thủy, sau trait_methods) |
 | 230 | **Gọi tĩnh phương thức trait trên kiểu nguyên thủy bị `VS0403` (P0-3 F2)**: `s.dai()`, `n.dai()`, kể cả `.show()` trên nguyên thủy đều bị chối tĩnh cả hai engine; nguyên thủy chỉ tới được qua `dyn`. | Đo P0-3 ST-514, phiên chính tái hiện khớp | **mở** (ghi sổ theo quyết định Agent 0; cân nhắc cùng lát mở đường tra method tĩnh cho receiver nguyên thủy) |
 | 231 | **Thân mặc định gọi phương thức trait khác không được kiểm tĩnh (P0-3 F3)**: method mặc định gọi `self.…` của trait khác (không siêu-trait) chạy được nhờ phân giải theo kiểu cụ thể nhưng thiếu impl thì `check` vẫn xanh, runtime trap `VS0501`. | Đo P0-3 ST-514 | **mở** (ghi sổ theo quyết định Agent 0) |
@@ -429,15 +429,15 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 | Chỉ số | Số |
 |---|---|
 | Tổng dòng bảng chính | **234** (1..234; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **13** (#217, #222, #223, #224, #225, #226, #227, #228, #229, #230, #231, #232, #234) |
-| `đóng` | **216** |
+| `mở` | **12** (#217, #222, #223, #224, #225, #226, #227, #229, #230, #231, #232, #234) |
+| `đóng` | **217** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
 | Không phải nợ (điều hướng `#141`) | **1** |
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 13 mở + 216 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **234** dòng.
+Kiểm: 12 mở + 217 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **234** dòng.
 
 ## 9. Nhật ký cập nhật
 
