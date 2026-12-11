@@ -309,10 +309,10 @@ const HAM: &[(&str, &str)] = &[
     ("fn g(a: int, --b: int = 1) -> int:\n    a\ng()", "!VS0401"),
     // kỳ vọng: !VS0401 — lambda **một** đối số, gọi **hai** đối số
     ("let f = (x) => x\nf(1, 2)", "!VS0401"),
-    // kỳ vọng: ok({error}) — parser VS0 **chưa** nhận kiểu cho tham số lambda (`(x: int) =>` ⇒
-    // `VS0201`), nên tham số là `{error}` (ST-11) và kiểu gọi cũng `{error}`; suy kiểu lambda
+    // kỳ vọng: ok({chua-suy}) — parser VS0 **chưa** nhận kiểu cho tham số lambda (`(x: int) =>` ⇒
+    // `VS0201`), nên tham số là `{chua-suy}` (ST-11 + ST-515e Unknown) và kiểu gọi cũng vậy; suy kiểu lambda
     // hai chiều thuộc ST-14. Ca này khoá **hành vi hiện tại**, ghi ở JOURNAL.
-    ("let f = (x) => x\nf(1)", "ok({error})"),
+    ("let f = (x) => x\nf(1)", "ok({chua-suy})"),
     // kỳ vọng: ok(int) — truyền hàm làm đối số
     (
         "fn apply(f: fn(int) -> int, x: int) -> int:\n    f(x)\nfn inc(y: int) -> int:\n    y + 1\napply(inc, 1)",

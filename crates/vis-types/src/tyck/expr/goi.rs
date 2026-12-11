@@ -164,7 +164,7 @@ impl<'a> Checker<'a> {
                 phu::kiem_goi_ban_ghi(self, id, args, named, span);
                 Type::Record(id)
             }
-            Type::Error => Type::Error,
+            Type::Error | Type::Unknown => Type::Error,
             other => {
                 self.diag(
                     MISMATCH,

@@ -276,7 +276,7 @@ impl<'a> Checker<'a> {
                 }
                 f => self.kiem_expr(f),
             };
-            if !matches!(kt, Type::Bool | Type::Error | Type::Fn(..)) {
+            if !matches!(kt, Type::Bool | Type::Error | Type::Unknown | Type::Fn(..)) {
                 self.diag(
                     MISMATCH,
                     format!("`where`: thân vị từ phải `bool`, được `{}`", self.show(&kt)),
@@ -475,19 +475,19 @@ impl<'a> Checker<'a> {
                 if !args.is_empty() {
                     self.diag(ARG_COUNT, "`None` không có đối số", span);
                 }
-                Some(Type::Opt(Box::new(Type::Error)))
+                Some(Type::Opt(Box::new(Type::Unknown)))
             }
             "Ok" => {
                 if !arity(1) {
                     self.diag(ARG_COUNT, "`Ok` cần 1 đối số", span);
                 }
-                Some(Type::Result(Box::new(t0()), Box::new(Type::Error)))
+                Some(Type::Result(Box::new(t0()), Box::new(Type::Unknown)))
             }
             "Err" => {
                 if !arity(1) {
                     self.diag(ARG_COUNT, "`Err` cần 1 đối số", span);
                 }
-                Some(Type::Result(Box::new(Type::Error), Box::new(t0())))
+                Some(Type::Result(Box::new(Type::Unknown), Box::new(t0())))
             }
             "ref" => {
                 if !arity(1) {

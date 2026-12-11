@@ -219,7 +219,7 @@ impl<'a> Checker<'a> {
                 ..
             } => self.kiem_enum_lit(*enum_id, variant, args, *span),
             HExpr::Opt { value, ty, .. } => match value {
-                None => Type::Opt(Box::new(Type::Error)),
+                None => Type::Opt(Box::new(Type::Unknown)),
                 Some(v) => {
                     let t = self.kiem_expr(v);
                     let _ = ty;
@@ -363,7 +363,7 @@ impl<'a> Checker<'a> {
                 self.cur_ret = saved;
                 self.cur_ret_raw = saved_raw;
                 let declared = self.resolve_ann(ret, *span);
-                let out = if declared.is_error() {
+                let out = if declared.is_error_or_unknown() {
                     body_ty
                 } else {
                     // **ST-514 lát B′**: thân lambda cũng nối B′ (cổng chặt qua dest_raw

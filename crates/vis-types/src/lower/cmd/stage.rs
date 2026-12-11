@@ -372,7 +372,7 @@ impl<'a> Lowerer<'a> {
                                 // `{error}`) ⇒ `where ( x => x.khong_co )` báo **VS0405** tĩnh.
                                 if let HExpr::Lambda { params, .. } = &mut lam {
                                     if let Some(p) = params.first_mut() {
-                                        if p.ty.is_error() {
+                                        if p.ty.is_error_or_unknown() {
                                             p.ty = pty.clone();
                                         }
                                     }

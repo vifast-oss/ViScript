@@ -112,7 +112,7 @@ use std::path::PathBuf;
 // không được tái dùng; nhãn thêm hậu tố `intfloat`. `VERSION` VBC1 giữ 2.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-2026-12-11"
+    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -431,12 +431,12 @@ mod tests {
         );
         assert!(
             PHIEN_BAN.contains(
-                "v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-2026-12-11"
+                "v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11"
             ),
-            "cache phải mang nhãn dynlit B′ + intfloat 2026-12-11"
+            "cache phải mang nhãn dynlit B′ + intfloat + unk1 2026-12-11"
         );
         assert_eq!(
-            k, "6ff4ad088205f68c590b64852ab199f68f37d12112f5a668dff6b7d23059bb64",
+            k, "c4fd90cf2c6bd89b1ffca7dc882013e3d1c8eb8410c9ea367e3f4dbda39eb774",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

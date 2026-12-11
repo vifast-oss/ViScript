@@ -774,7 +774,7 @@ impl<'a> Checker<'a> {
                 let pat_init = self.expr_pat_err(init)
                     || (else_.is_some()
                         && ty.is_none()
-                        && pat_subj.is_error()
+                        && pat_subj.is_error_or_unknown()
                         && matches!(got, Type::Result(..) | Type::Opt(..)));
                 self.bind_pat(pat, &pat_subj);
                 self.dat_co_pat(pat, co_init);
@@ -786,8 +786,8 @@ impl<'a> Checker<'a> {
                     }
                     // Tên lỗi của `else` chỉ sống trong khối `else`.
                     if let Some(sym) = e.bind_sym {
-                        let pat_e =
-                            loi.is_error() && matches!(got, Type::Result(..) | Type::Opt(..));
+                        let pat_e = loi.is_error_or_unknown()
+                            && matches!(got, Type::Result(..) | Type::Opt(..));
                         self.set_ty(sym, loi);
                         self.set_gen(sym, co_init);
                         self.set_pat_err(sym, pat_e);

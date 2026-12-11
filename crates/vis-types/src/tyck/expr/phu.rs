@@ -74,7 +74,7 @@ pub(super) fn builtin_is_value(name: &str) -> bool {
 /// Kiểu của 8 tên giá trị dựng sẵn (không phải hàm) — `None`/`Some`… không có kiểu riêng ở đây.
 pub(super) fn builtin_value_ty(name: &str) -> Type {
     match name {
-        "None" => Type::Opt(Box::new(Type::Error)),
+        "None" => Type::Opt(Box::new(Type::Unknown)),
         _ => Type::Error,
     }
 }

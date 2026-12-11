@@ -607,7 +607,7 @@ impl<'a> Lowerer<'a> {
                         .map(|c| self.text_of(c.span).to_string());
                     match ten.as_deref() {
                         Some("Ok") | Some("Err") => {
-                            Type::Result(Box::new(e.clone()), Box::new(Type::Error))
+                            Type::Result(Box::new(e.clone()), Box::new(Type::Unknown))
                         }
                         _ => Type::Opt(Box::new(e.clone())),
                     }
@@ -667,7 +667,7 @@ impl<'a> Lowerer<'a> {
                 HExpr::Match {
                     subject: Box::new(subject),
                     arms,
-                    ty: Type::Error,
+                    ty: Type::Unknown,
                     span,
                 }
             }
@@ -870,7 +870,7 @@ impl<'a> Lowerer<'a> {
             then,
             elifs,
             else_,
-            ty: Type::Error,
+            ty: Type::Unknown,
             span,
         }
     }
@@ -901,9 +901,9 @@ impl<'a> Lowerer<'a> {
                     None => match &fn_expect {
                         Some((ps, _)) => match ps.get(idx) {
                             Some(t) if self.duoc_dien_tu_expect(t) => t.clone(),
-                            _ => Type::Error,
+                            _ => Type::Unknown,
                         },
-                        None => Type::Error,
+                        None => Type::Unknown,
                     },
                 };
                 let sym = self.declare(&name, super::SymKind::Param, psp, Some(ty.clone()));
@@ -925,7 +925,7 @@ impl<'a> Lowerer<'a> {
             Some(t) => t.clone(),
             None => match &fn_expect {
                 Some((_, r)) if self.duoc_dien_tu_expect(r) => r.clone(),
-                _ => Type::Error,
+                _ => Type::Unknown,
             },
         };
         // Lambda không khai kiểu trả về mà nằm dưới expect dạng hàm: thân dùng
@@ -934,7 +934,7 @@ impl<'a> Lowerer<'a> {
             Some(t) => t.clone(),
             None => match parent_expect.as_ref().map(bo_opt) {
                 Some(Type::Fn(_, r)) => (**r).clone(),
-                _ => Type::Error,
+                _ => Type::Unknown,
             },
         };
         // **VD-263**: `return`/biểu thức cuối của **lambda** dùng kiểu trả về của chính nó.
@@ -965,11 +965,11 @@ impl<'a> Lowerer<'a> {
 /// Kiểu "đã biết" đầu tiên trong danh sách; `Type::Error` nếu không có.
 fn first_known(it: impl Iterator<Item = Type>) -> Type {
     for t in it {
-        if !t.is_error() {
+        if !t.is_error_or_unknown() {
             return t;
         }
     }
-    Type::Error
+    Type::Unknown
 }
 
 /// Giải một escape trong chuỗi (`\n`, `\t`, `\"`, `\\`, `\{`, …) — trả (ký tự, số byte đã dùng

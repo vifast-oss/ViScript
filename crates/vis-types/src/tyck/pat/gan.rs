@@ -31,7 +31,7 @@ impl<'a> Checker<'a> {
                 // **ST-515 #242**: trích `{error}` trần thì gắn cờ provenance,
                 // tích-lũy-true (or-pattern bind tuần tự từng alt — overwrite
                 // theo alt-cuối sẽ xoá cờ oan; xoá thuộc Assign/Var/snapshot).
-                if trong_cau_truc && subj.is_error() {
+                if trong_cau_truc && subj.is_error_or_unknown() {
                     self.set_pat_err(*sym, true);
                 }
             }
@@ -119,7 +119,13 @@ impl<'a> Checker<'a> {
                             if let (Some(id), "") = (id, name.as_str()) {
                                 let _ = id;
                             }
-                            Type::Error
+                            // **ST-515 C2 (R-a)**: chủ thể chưa suy (`Unknown`) thì
+                            // trường con cũng chưa suy, không chế `{error}` mới.
+                            if matches!(subj, Type::Unknown) {
+                                Type::Unknown
+                            } else {
+                                Type::Error
+                            }
                         });
                     if id.is_some() && fty.is_error() && !name.is_empty() {
                         self.diag(
@@ -132,7 +138,8 @@ impl<'a> Checker<'a> {
                         // **ST-515 #246**: trường không tồn tại đã báo
                         // `NO_FIELD` ở trên — không gắn cờ trích để khỏi
                         // cộng thêm chẩn đoán cổng ở điểm dùng (R6 mở rộng).
-                        let co_truong = id.is_some_and(|id| self.types.field(id, name).is_some());
+                        let co_truong = matches!(subj, Type::Unknown)
+                            || id.is_some_and(|id| self.types.field(id, name).is_some());
                         self.bind_pat_go(s, &fty, co_truong);
                     }
                 }

@@ -272,7 +272,7 @@ impl<'a> Checker<'a> {
         match e {
             HExpr::Lit { ty, .. } => Some(ty.clone()),
             HExpr::Var { name, sym, .. } if name == "None" => {
-                Some(Type::Opt(Box::new(Type::Error)))
+                Some(Type::Opt(Box::new(Type::Unknown)))
             }
             HExpr::Var { sym, .. } => sym.map(|s| self.ty_of(s)),
             HExpr::List { elem, .. } => Some(Type::List(Box::new(elem.clone()))),
@@ -280,7 +280,7 @@ impl<'a> Checker<'a> {
             HExpr::Map { key, value, .. } => {
                 Some(Type::Map(Box::new(key.clone()), Box::new(value.clone())))
             }
-            HExpr::Opt { value: None, .. } => Some(Type::Opt(Box::new(Type::Error))),
+            HExpr::Opt { value: None, .. } => Some(Type::Opt(Box::new(Type::Unknown))),
             HExpr::Opt {
                 value: Some(v), ty, ..
             } => match self.kieu_nut(v) {
@@ -300,16 +300,16 @@ impl<'a> Checker<'a> {
                 Some("Ok") => args
                     .first()
                     .and_then(|a| self.kieu_nut(a))
-                    .map(|t| Type::Result(Box::new(t), Box::new(Type::Error))),
+                    .map(|t| Type::Result(Box::new(t), Box::new(Type::Unknown))),
                 Some("Err") => args
                     .first()
                     .and_then(|a| self.kieu_nut(a))
-                    .map(|t| Type::Result(Box::new(Type::Error), Box::new(t))),
+                    .map(|t| Type::Result(Box::new(Type::Unknown), Box::new(t))),
                 Some("Some") => args
                     .first()
                     .and_then(|a| self.kieu_nut(a))
                     .map(|t| Type::Opt(Box::new(t))),
-                Some("None") => Some(Type::Opt(Box::new(Type::Error))),
+                Some("None") => Some(Type::Opt(Box::new(Type::Unknown))),
                 _ => {
                     let ft = match callee.as_ref() {
                         HExpr::Var { sym: Some(sy), .. } => Some(self.ty_of(*sy)),
