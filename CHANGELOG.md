@@ -3,6 +3,10 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Chưa phát hành — sau v0.4.0
+
+- **`std.str.slice` / `std.list.slice`** (`ST-518a`, `VD-611`): cắt chuỗi theo **scalar Unicode** và cắt danh sách theo phần tử; nửa mở `[start, end)`, chỉ số âm tính từ cuối, clamp `0..=len`, `start >= end` ⇒ rỗng/`""`, **không trap**. Đồng bộ chính sách với `bytes.slice`; API-STD `318 → 320`, vẫn 26 module.
+
 ## v0.4.0 — 2026-12-10
 
 Mốc **nhập từ bàn phím**: API thư viện chuẩn tăng `317 → 318` hàm trên 26 module (thêm `io.read_line`), khoá cache đổi theo nhãn phiên bản mới.

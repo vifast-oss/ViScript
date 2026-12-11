@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-518a (VD-611): list.slice theo phần tử — âm tính từ cuối, clamp, start>=end ⇒ [].
+use std.list
+
+fn main():
+    let xs = [1, 2, 3, 4]
+    print(list.slice(xs, 0, 2))
+    print(list.slice(xs, 1, -1))
+    print(list.slice(xs, -2, 99))
+    print(list.slice(xs, 3, 1))
+    print(list.slice([], 0, 1))
+    print(list.slice(xs, -9223372036854775808, 9223372036854775807))
+    print(list.slice(xs, 9223372036854775807, -9223372036854775808))
+    print(xs)

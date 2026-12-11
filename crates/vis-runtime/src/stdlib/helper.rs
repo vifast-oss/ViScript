@@ -1,6 +1,24 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-296c** — gom các module `stdlib` miền `helper` (giữ nguyên nội dung/đường dẫn).
 
+/// **ST-518a (VD-611)** — chuẩn hoá chỉ số `slice` kiểu Python: âm tính từ cuối,
+/// clamp vào `0..=len`; `start >= end` ⇒ rỗng. Dùng chung cho `bytes.slice`,
+/// `str.slice` (theo scalar Unicode) và `list.slice` (theo phần tử).
+pub(crate) fn chuan_hoa_chi_so(i: i64, len: usize) -> usize {
+    if i < 0 {
+        let x = len as i64 + i;
+        if x < 0 {
+            0
+        } else {
+            x as usize
+        }
+    } else if i >= len as i64 {
+        len
+    } else {
+        i as usize
+    }
+}
+
 pub(crate) mod bisect {
     //! **VD-270 (binary-search)** — tìm kiếm nhị phân trong danh sách **đã sắp tăng**:
     //! `std.list.binary_search`.

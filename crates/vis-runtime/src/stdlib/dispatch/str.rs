@@ -295,6 +295,21 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         )),
         // **VD-270 (char-at)**: scalar Unicode thứ `i` (zero-based); âm/quá dài/rỗng ⇒ `None`.
         StdId::StrCharAt => strcharat::goi(name, args, span),
+        // **ST-518a (VD-611)** — cắt chuỗi theo **scalar Unicode** (không theo byte), nửa mở
+        // `[start, end)`; chỉ số âm tính từ cuối, clamp `0..=char_count`; `start >= end` ⇒ `""`.
+        // Cùng chính sách với `bytes.slice`, **khác** `list.take/drop` (trap khi âm — VD-582).
+        StdId::StrSlice => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let n = s.chars().count();
+            let start = chuan_hoa_chi_so(so(name, &args[1], 1, span)?, n);
+            let end = chuan_hoa_chi_so(so(name, &args[2], 2, span)?, n);
+            let out: String = if start < end {
+                s.chars().skip(start).take(end - start).collect()
+            } else {
+                String::new()
+            };
+            Ok(Value::Str(out))
+        }
         // **VD-270 (is-blank)**: rỗng hoặc **mọi scalar** `char::is_whitespace` ⇒ `true`.
         StdId::StrIsBlank => Ok(strisblank::goi(chuoi(name, &args[0], 0, span)?)),
         _ => unreachable!("dispatch::str::goi chỉ nhận StdId::Str*"),

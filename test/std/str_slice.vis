@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-518a (VD-611): str.slice theo scalar Unicode — âm tính từ cuối, clamp, start>=end ⇒ "".
+use std.str
+
+fn main():
+    let s = "a😀bếc"
+    print("[{str.slice(s, 0, 1)}]")
+    print("[{str.slice(s, 1, 3)}]")
+    print("[{str.slice(s, -2, 99)}]")
+    print("[{str.slice(s, 3, 1)}]")
+    print("[{str.slice(s, -99, 2)}]")
+    print("[{str.slice("", 0, 1)}]")
+    print(str.char_count(s))
+    print("[{str.slice(s, -9223372036854775808, 9223372036854775807)}]")
+    print("[{str.slice(s, 9223372036854775807, -9223372036854775808)}]")

@@ -20,19 +20,6 @@ fn bytes_arg<'a>(args: &'a [Value], i: usize, ten: &str) -> &'a [u8] {
     }
 }
 
-fn chuan_hoa_chi_so(i: i64, len: usize) -> usize {
-    if i < 0 {
-        let x = len as i64 + i;
-        if x < 0 {
-            0
-        } else {
-            x as usize
-        }
-    } else {
-        (i as usize).min(len)
-    }
-}
-
 pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
     let name = id.as_str();
     match id {

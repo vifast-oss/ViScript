@@ -165,6 +165,20 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let xs = danh_sach(name, &args[0], 0, span)?;
             Ok(bisect::goi(xs, &args[1]))
         }
+        // **ST-518a (VD-611)** — cắt danh sách theo **chỉ số phần tử**, nửa mở `[start, end)`;
+        // chỉ số âm tính từ cuối, clamp `0..=len`; `start >= end` ⇒ `[]`. Khác `take/drop`
+        // (trap khi âm — VD-582) một cách **có chủ đích**; không đổi danh sách gốc.
+        StdId::ListSlice => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let start = chuan_hoa_chi_so(so(name, &args[1], 1, span)?, xs.len());
+            let end = chuan_hoa_chi_so(so(name, &args[2], 2, span)?, xs.len());
+            let out = if start < end {
+                xs[start..end].to_vec()
+            } else {
+                Vec::new()
+            };
+            Ok(Value::list(out))
+        }
         StdId::ListTake | StdId::ListDrop => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let n = so(name, &args[1], 1, span)?;

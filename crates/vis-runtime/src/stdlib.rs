@@ -29,7 +29,7 @@ mod str;
 pub(crate) use fs_net::fs::{
     fsbytes, fscanonicalize, fscurrentdir, fsissymlink, fsmkdirall, fsreadlink,
 };
-pub(crate) use helper::{bisect, chung, flatten, indexof};
+pub(crate) use helper::{bisect, chuan_hoa_chi_so, chung, flatten, indexof};
 pub(crate) use list::math::{listchunksexact, listcontains, listmath, listmean};
 pub(crate) use list::stats::{listmedian, listminmaxfloat, listsumfloat, mapcontainskey};
 pub(crate) use path::dispatch as path_d;
@@ -151,7 +151,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrTrimStartMatches | StdId::StrTrimEndMatches
         | StdId::StrPadLeft | StdId::StrPadRight | StdId::StrCenter
         | StdId::StrParseInt | StdId::StrParseFloat | StdId::StrByteLen
-        | StdId::StrCharCount | StdId::StrCharAt | StdId::StrIsEmpty
+        | StdId::StrCharCount | StdId::StrCharAt | StdId::StrSlice | StdId::StrIsEmpty
         | StdId::StrIsAscii | StdId::StrIsAsciiDigit
         | StdId::StrIsAsciiAlphabetic | StdId::StrIsAsciiAlphanumeric
         | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank
@@ -163,7 +163,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListFlatten | StdId::ListChunk | StdId::ListChunksExact
         | StdId::ListWindows | StdId::ListIndexOf | StdId::ListLastIndexOf
         | StdId::ListContains | StdId::ListBinarySearch | StdId::ListTake
-        | StdId::ListDrop | StdId::ListZip | StdId::ListMin | StdId::ListMax
+        | StdId::ListSlice | StdId::ListDrop | StdId::ListZip | StdId::ListMin | StdId::ListMax
         | StdId::ListSum | StdId::ListProduct | StdId::ListMean
         | StdId::ListMedian | StdId::ListSumFloat | StdId::ListMinFloat
         | StdId::ListMaxFloat | StdId::ListFrequency | StdId::ListGroupBy

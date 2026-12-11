@@ -72,7 +72,9 @@ fn std_70_ca_qua_binary() {
     // **kiểu trả generic** của `std.list.*`/`std.map.*`).
     // **SỬA KÈM LÝ DO (VD-258)**: 73 → **74** (+`json_float_giu_dau.vis` — `Json.Num(Float)` giữ
     // dấu float + roundtrip `1e20`).
-    assert_eq!(ds.len(), 74, "phải đủ 74 ca `test/std`");
+    // **SỬA KÈM LÝ DO (ST-518a/VD-611)**: 74 → **76** (+`str_slice.vis`, `list_slice.vis` —
+    // `slice` clamp/âm tính từ cuối, scalar Unicode cho `str`).
+    assert_eq!(ds.len(), 76, "phải đủ 76 ca `test/std`");
     let mut sai = Vec::new();
     for p in &ds {
         let k = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
