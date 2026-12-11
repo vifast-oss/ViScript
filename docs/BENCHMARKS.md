@@ -156,6 +156,11 @@ Kỹ thuật tạo bước nhảy Sóng 111 (`ST-420a`/`ST-420b`/`ST-420c`, VD-5
 - **ST-420b**: `IdHash` + finalizer `mix64` cho `MapIndex`/`SetIndex` (phân bố bucket tốt hơn); `VisSet::contains` thoát sớm ở phần tử khớp đầu tiên; `intersect`/`diff` gom thẳng + `from_unique` dựng chỉ mục **một lần**; `union` `reserve`; `VisMap::get_str` tra khoá `str` không dựng `Value::Str`; `sap_xep_theo_khoa` so `int` trực tiếp.
 - **ST-420c**: `Frame` gom `captured`/`writeback`/`loop_ends` vào `Option<Box<FrameExtras>>`, khung thường còn 6 trường nóng (56 byte thay vì ~128); truy cập qua accessor `captured()`/`writeback()`/`loop_ends_mut()`.
 
+> **Đo lại 2026-12-12 (`ST-521a`/`VD-614`)**: nhánh `char_count` ngoài ASCII bằng bộ lọc byte
+> đã bị thay bằng `chars().count()` — trên `str.repeat("ế", 250000)` 2000 vòng (50M scalar):
+> release **51 → 13 ms** (~3,9×), debug **1227 → 13 ms** (~94×). ASCII vẫn giữ `s.len()` O(1);
+> phương thức `str.len` giữ nguyên (`chars().count()`) vì đo release không cải thiện.
+
 Parity: `VIS_DIFF_N=100000 ./bin/vis-diff` cho `lech=0` (95.471/100.000 chương trình chạy được, seed 3523158054); `fuzz_mutate` + `worker_leak_it` sạch; clippy `-D warnings` toàn workspace PASS.
 
 ## Đối chiếu S108 → S109 → S110 → S111 (cùng máy `ps` i5-1235U)

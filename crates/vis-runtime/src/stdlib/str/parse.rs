@@ -24,13 +24,15 @@ pub(crate) mod strlen {
 
     /// Số **scalar Unicode** của `s` (`"đ😀x"` ⇒ 3), cùng đơn vị `chars()`.
     ///
-    /// **ST-420a (VD-503)**: ASCII thuần ⇒ `s.len()` O(1); ngoài ASCII đếm byte **không phải**
-    /// continuation (`(b & 0xC0) != 0x80`) — đúng bằng số scalar của UTF-8 hợp lệ, 0 cấp phát.
+    /// **ST-420a (VD-503)**: ASCII thuần ⇒ `s.len()` O(1). **ST-521a (VD-614)**: ngoài ASCII
+    /// dùng `s.chars().count()` — đo trên `str.repeat("ế", 250000)` 2000 vòng (50M scalar):
+    /// release **51 → 13 ms** (~3,9×), debug **1227 → 13 ms** (~94×). Bộ lọc byte
+    /// không-continuation (bản ST-420a) đã bị thay; kết quả hai đường **trùng** trên UTF-8 hợp lệ.
     pub(crate) fn char_count(s: &str) -> i64 {
         if s.is_ascii() {
             return s.len() as i64;
         }
-        s.bytes().filter(|b| (b & 0xC0) != 0x80).count() as i64
+        s.chars().count() as i64
     }
 
     /// `s` rỗng hay không (0 byte ⇔ 0 scalar).
@@ -74,7 +76,8 @@ pub(crate) mod strlen {
         }
 
         /// **ST-420a (VD-503)** — đường ASCII `s.len()` phải bằng `chars().count()` trên mọi
-        /// chuỗi; đếm byte không-continuation cũng đúng cho UTF-8 hỗn hợp.
+        /// chuỗi; **ST-521a (VD-614)** đổi nhánh ngoài ASCII sang `chars().count()` (release
+        /// nhanh hơn bộ lọc byte ~3,9×, debug ~94×) nên test khoá hai đường phải trùng.
         #[test]
         fn char_count_duong_ascii_khop_chars_count() {
             let ascii: String = (0u8..=0x7f).map(char::from).collect();
