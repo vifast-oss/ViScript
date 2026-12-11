@@ -9,6 +9,7 @@
 | [`BENCHMARKS.md`](BENCHMARKS.md) | Kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 10 micro-benchmark. |
 | [`VISUP.md`](VISUP.md) | Hướng dẫn `visup` (trình quản lý toolchain): cài đặt, lệnh, xác thực, tích hợp. |
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, hàm, module, lỗi, thư viện chuẩn, kiến trúc. |
+| [`thu-vien-chuan.md`](thu-vien-chuan.md) | Hướng dẫn dùng 26 module thư viện chuẩn theo tác vụ, kèm ví dụ chạy thật. |
 | [`adr/`](adr/) | Sổ quyết định kiến trúc (ADR). |
 | [`doc-examples-allow.txt`](doc-examples-allow.txt) | Danh sách khối ví dụ trong thiết kế chưa chạy được (có lý do từng dòng). |
 
