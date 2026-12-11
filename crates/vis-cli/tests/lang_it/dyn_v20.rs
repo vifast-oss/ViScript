@@ -234,3 +234,51 @@ fn main() -> ():
     assert!(s.contains("VS0412"), "cần VS0412, got: {s}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// Bản ghi literal `{...}` có annot kiểu tên (let/var/tham số/trả về) phải mang
+/// tên kiểu lúc chạy như constructor, nếu không dispatch `dyn` tra theo tên rỗng
+/// và trap VS0501 dù gọi trực tiếp trên biến typed vẫn chạy.
+#[test]
+fn dyn_record_literal_co_annot_kieu_ten() {
+    let d = tam("litannot");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Hien:
+    fn hien(self) -> str
+type HocSinh:
+    ten: str
+    diem: int
+impl Hien for HocSinh:
+    fn hien(self) -> str:
+        "{self.ten} được {self.diem} điểm"
+fn nhan(x: dyn Hien) -> str:
+    x.hien()
+fn lam_hs() -> HocSinh:
+    {ten: "Bình", diem: 7}
+fn main() -> ():
+    let hs: HocSinh = {ten: "An", diem: 9}
+    print(hs.hien())
+    print(nhan(hs))
+    let ds: list[dyn Hien] = [hs, lam_hs()]
+    for x in ds:
+        print(x.hien())
+    print(hs)
+"#,
+    )
+    .unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    let want = "An được 9 điểm\nAn được 9 điểm\nAn được 9 điểm\nBình được 7 điểm\nHocSinh(ten: An, diem: 9)\n";
+    assert_eq!(stdout(&a), want);
+    assert_eq!(stdout(&b), want);
+    let _ = std::fs::remove_dir_all(&d);
+}

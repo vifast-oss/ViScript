@@ -1,1 +1,1 @@
-Ok({b: true, c: 'z', p: ./a})
+Ok(B(b: true, c: 'z', p: ./a))

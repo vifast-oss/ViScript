@@ -116,10 +116,18 @@ impl<'a> Lowerer<'a> {
             NodeKind::Paren => node
                 .children()
                 .next()
-                .map(|c| self.lower_expr(c))
+                .map(|c| self.lower_expr_as(c, expect.clone()))
                 .unwrap_or(HExpr::Error { span }),
             NodeKind::Tuple => {
-                let items: Vec<HExpr> = node.children().map(|c| self.lower_expr(c)).collect();
+                let tuple_expect = match expect.as_ref().map(bo_opt) {
+                    Some(Type::TypeRef { name, args }) if name == "tuple" => args.clone(),
+                    _ => Vec::new(),
+                };
+                let items: Vec<HExpr> = node
+                    .children()
+                    .enumerate()
+                    .map(|(i, c)| self.lower_expr_as(c, tuple_expect.get(i).cloned()))
+                    .collect();
                 let ty = if items.is_empty() {
                     Type::Unit
                 } else {
@@ -131,16 +139,34 @@ impl<'a> Lowerer<'a> {
                 HExpr::Tuple { items, ty, span }
             }
             NodeKind::ListLit => {
-                let items: Vec<HExpr> = node.children().map(|c| self.lower_expr(c)).collect();
+                let elem_expect = match expect.as_ref().map(bo_opt) {
+                    Some(Type::List(e)) => Some((**e).clone()),
+                    _ => None,
+                };
+                let items: Vec<HExpr> = node
+                    .children()
+                    .map(|c| self.lower_expr_as(c, elem_expect.clone()))
+                    .collect();
                 let elem = first_known(items.iter().map(|i| self.type_of(i)));
                 HExpr::List { items, elem, span }
             }
             NodeKind::SetLit => {
-                let items: Vec<HExpr> = node.children().map(|c| self.lower_expr(c)).collect();
+                let elem_expect = match expect.as_ref().map(bo_opt) {
+                    Some(Type::Set(e)) => Some((**e).clone()),
+                    _ => None,
+                };
+                let items: Vec<HExpr> = node
+                    .children()
+                    .map(|c| self.lower_expr_as(c, elem_expect.clone()))
+                    .collect();
                 let elem = first_known(items.iter().map(|i| self.type_of(i)));
                 HExpr::Set { items, elem, span }
             }
             NodeKind::MapLit => {
+                let (key_expect, value_expect) = match expect.as_ref().map(bo_opt) {
+                    Some(Type::Map(k, v)) => (Some((**k).clone()), Some((**v).clone())),
+                    _ => (None, None),
+                };
                 let mut entries = Vec::new();
                 // **VD-215 (2026-11-18)**: `{[k]: …}` (khoá là danh sách) ⇒ **cảnh báo** `VS0208`;
                 // `{([k]): …}` (lồng trong ngoặc) là cách tắt cảnh báo. Khoá tính toán là `(expr)`.
@@ -157,11 +183,11 @@ impl<'a> Lowerer<'a> {
                         }
                     }
                     let k = knode
-                        .map(|n| self.lower_expr(n))
+                        .map(|n| self.lower_expr_as(n, key_expect.clone()))
                         .unwrap_or(HExpr::Error { span: e.span });
                     let v = it
                         .next()
-                        .map(|n| self.lower_expr(n))
+                        .map(|n| self.lower_expr_as(n, value_expect.clone()))
                         .unwrap_or(HExpr::Error { span: e.span });
                     entries.push((k, v));
                 }
@@ -183,18 +209,24 @@ impl<'a> Lowerer<'a> {
                     let name = self.decl_name(f).unwrap_or_default();
                     tho.push((name, f.children().next(), f.span));
                 }
-                let inst = match expect.as_ref().map(bo_opt) {
+                // Bản ghi có tên (gốc hoặc instantiation): literal mang đúng id đó để
+                // runtime giữ tên kiểu như constructor, kể cả khi ép sang `dyn Trait`.
+                // Riêng đường gốc: sau khi hạ trường còn phải khớp chính xác từng trường
+                // (xem `giu_ten_goc`) mới giữ id, nếu không quay về bản ghi ẩn danh như cũ.
+                let (inst, la_inst) = match expect.as_ref().map(bo_opt) {
                     Some(Type::Record(exp))
-                        if self.tbl.rec_inst_of(*exp).is_some()
+                        if (self.tbl.rec_inst_of(*exp).is_some()
+                            || self.tbl.rec(*exp).is_some_and(|d| d.name.is_some()))
                             && tho.iter().all(|(n, _, _)| {
                                 self.tbl
                                     .rec(*exp)
                                     .is_some_and(|d| d.fields.iter().any(|f| &f.name == n))
                             }) =>
                     {
-                        Some(*exp)
+                        let la = self.tbl.rec_inst_of(*exp).is_some();
+                        (Some(*exp), la)
                     }
-                    _ => None,
+                    _ => (None, false),
                 };
                 let mut fields: Vec<(String, HExpr)> = Vec::new();
                 let mut defs: Vec<FieldDef> = Vec::new();
@@ -229,9 +261,41 @@ impl<'a> Lowerer<'a> {
                 }
                 // **VD-263**: annot generic (`let a: Hop[int?] = {gia_tri: 5}`) ⇒ literal mang
                 // **id instantiation** để biên dựng nâng trường `T?` theo kiểu đã thay.
+                // Đường bản ghi gốc: chỉ giữ id khi đủ trường bắt buộc và kiểu tĩnh của
+                // từng trường khớp chính xác trường đã khai; lệch thì quay về ẩn danh
+                // như cũ để không đổi chẩn đoán của tyck ở các ca dựa vào đường đó.
+                let giu_ten_goc = match inst {
+                    Some(id) if !la_inst => {
+                        match self.tbl.rec(id).cloned() {
+                            Some(def_ten) => {
+                                // Đủ **mọi** trường khai báo (kể cả trường mặc định):
+                                // literal không tự điền mặc định như constructor, nên
+                                // thiếu trường mặc định phải quay về ẩn danh để bị
+                                // chối tĩnh như cũ, thay vì lọt qua rồi thiếu trường
+                                // lúc chạy.
+                                def_ten
+                                    .fields
+                                    .iter()
+                                    .all(|f| fields.iter().any(|(n, _)| n == &f.name))
+                                    && fields.iter().all(|(n, v)| {
+                                        def_ten.fields.iter().find(|f| &f.name == n).is_some_and(
+                                            |f| {
+                                                let tu = self
+                                                    .static_ty(v)
+                                                    .unwrap_or_else(|| self.type_of(v));
+                                                self.khop_exact_ha(&tu, &f.ty, 0)
+                                            },
+                                        )
+                                    })
+                            }
+                            None => false,
+                        }
+                    }
+                    _ => true,
+                };
                 let ty = match inst {
-                    Some(id) => Type::Record(id),
-                    None => {
+                    Some(id) if la_inst || giu_ten_goc => Type::Record(id),
+                    _ => {
                         let id = RecId(self.tbl.recs().len() as u32);
                         self.tbl.push_rec(RecDef {
                             name: None,

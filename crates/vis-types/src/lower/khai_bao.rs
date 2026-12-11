@@ -358,11 +358,13 @@ impl<'a> Lowerer<'a> {
                 None => Type::Error,
             };
             // Giá trị mặc định: node con không phải `Type`/`GrantList` (đối số `@path` là token).
+            // Hạ với kiểu tham số làm mong đợi để literal bản ghi trong mặc định mang
+            // đúng id có tên như các vị trí annot khác.
             let default = p
                 .children()
                 .filter(|c| c.kind != NodeKind::Type && c.kind != NodeKind::GrantList)
                 .last()
-                .map(|c| self.lower_expr(c));
+                .map(|c| self.lower_expr_as(c, Some(ty.clone())));
             // **ST-72 (VD-106 (2))**: `@ p"…"`/`@ "host"` + `(write)` chỉ hợp lệ trên `cap[...]`.
             self.kiem_cap_param(p, &ty);
             // ST-27: tham số variadic nhận **list** phần tử (vd `...rest: str` ⇒ `list[str]`).
@@ -423,7 +425,7 @@ impl<'a> Lowerer<'a> {
             .children()
             .filter(|c| c.kind != NodeKind::Type)
             .last()
-            .map(|c| self.lower_expr(c));
+            .map(|c| self.lower_expr_as(c, Some(ty.clone())));
         let has_default = default.is_some();
         HField {
             name,
@@ -608,7 +610,7 @@ impl<'a> Lowerer<'a> {
             .children()
             .filter(|c| c.kind != NodeKind::Type)
             .last()
-            .map(|c| self.lower_expr(c))
+            .map(|c| self.lower_expr_as(c, Some(ty.clone())))
             .unwrap_or(HExpr::Error { span: node.span });
         Some(HItem::Const(HConst {
             name,

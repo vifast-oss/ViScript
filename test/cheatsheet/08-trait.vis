@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # CHEAT-SHEET §8 — Trait, `impl`, `derives`
 # kỳ vọng: Tôi là An
-# kỳ vọng: {ten: An}
+# kỳ vọng: P(ten: An)
 trait Hien:
     fn hien(self) -> str
 

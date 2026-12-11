@@ -478,7 +478,7 @@ fn from_json_p(j: &Value, p: &mut P<'_>) -> Result<Value, String> {
                 }
             }
             p.eat(b'}')?;
-            Value::record(String::new(), out)
+            Value::record(name, out)
         }
         b'E' => {
             let name = p.name(b"{")?;

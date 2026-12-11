@@ -207,7 +207,7 @@
     "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Bản ghi và cập nhật with: type mô tả dữ liệu có tên trường; with tạo bản sao đã sửa mà bản gốc giữ nguyên.\n# Chạy: ./vis run vi-du/ban-ghi-with.vis\n\n# Alias kiểu: Id là tên khác của int, dùng cho dễ đọc.\ntype Id = int\n\n# Bản ghi 3 trường: mỗi sản phẩm có tên, giá và số lượng.\ntype SanPham:\n    ten: str\n    gia: int\n    so_luong: int\n\nfn tong_tien(sp: SanPham) -> int:\n    sp.gia * sp.so_luong\n\nfn mo_ta(sp: SanPham) -> str:\n    \"{sp.ten}: {sp.gia} x {sp.so_luong} = {tong_tien(sp)}\"\n\nlet ao: SanPham = {ten: \"Áo thun\", gia: 120, so_luong: 3}\nprint(ao)\nprint(mo_ta(ao))\n\n# with tạo bản sao mới đã đổi một trường; ao không bị sửa.\nlet ao_nhieu = ao with so_luong: 5\nprint(ao_nhieu)\nprint(mo_ta(ao_nhieu))\nprint(\"bản gốc còn {ao.so_luong} chiếc\")\n\n# Hai bản ghi bằng nhau khi mọi trường bằng nhau.\nlet ao_giong: SanPham = {ten: \"Áo thun\", gia: 120, so_luong: 3}\nprint(ao == ao_giong)\nprint(ao == ao_nhieu)\n\nlet ma: Id = 7\nprint(ma)\n",
     "expected_stdout": null,
     "smoke_patterns": [
-      "{ten: Áo thun, gia: 120, so_luong: 3}",
+      "SanPham(ten: Áo thun, gia: 120, so_luong: 3)",
       "Áo thun: 120 x 3 = 360",
       "Áo thun: 120 x 5 = 600",
       "bản gốc còn 3 chiếc",
@@ -300,8 +300,8 @@
     "smoke_patterns": [
       "An được 9 điểm",
       "Lan dạy môn Toán",
-      "{ten: An, diem: 9}",
-      "{ten: Lan, mon: Toán}",
+      "HocSinh(ten: An, diem: 9)",
+      "GiaoVien(ten: Lan, mon: Toán)",
       "Học sinh: An được 9 điểm",
       "Giáo viên: Lan dạy môn Toán"
     ]

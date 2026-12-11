@@ -1,1 +1,1 @@
-Ok({a: Some(2)})
+Ok(U(a: Some(2)))

@@ -74,7 +74,7 @@ fn derives_eq_show_json_chay_that() {
     );
     let (c, o, e) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
     assert_eq!(c, 0, "stderr: {e}");
-    assert_eq!(o, "true\n{gia_tri: 1}\n");
+    assert_eq!(o, "true\nHop(gia_tri: 1)\n");
     let (c2, o2, _) = chay(&[
         "run",
         "--no-strict-caps",

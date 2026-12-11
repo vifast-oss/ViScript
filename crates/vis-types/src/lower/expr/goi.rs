@@ -31,6 +31,70 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// Khớp **chính xác** về cấu trúc khi quyết định record literal có mang id của
+    /// bản ghi có tên hay không: chỉ khớp khi chứng minh được bằng nhau từng lớp
+    /// cấu trúc — `{error}` (chưa xác định được ở tầng hạ) **không** coi là khớp,
+    /// và không tính các nới ép của tyck (nâng `T?`, `int` sang `float`...). Giới
+    /// hạn độ sâu để kiểu đệ quy không lặp vô hạn; quá giới hạn thì coi như khớp
+    /// (tyck vẫn kiểm).
+    pub(super) fn khop_exact_ha(&self, a: &Type, b: &Type, depth: u32) -> bool {
+        if depth > 32 || a == b {
+            return true;
+        }
+        if a.is_error() || b.is_error() {
+            return false;
+        }
+        match (a, b) {
+            (Type::Record(x), Type::Record(y)) => {
+                let (Some(rx), Some(ry)) = (self.tbl.rec(*x), self.tbl.rec(*y)) else {
+                    return false;
+                };
+                rx.fields.len() == ry.fields.len()
+                    && rx.fields.iter().all(|af| {
+                        ry.fields
+                            .iter()
+                            .find(|bf| bf.name == af.name)
+                            .is_some_and(|bf| self.khop_exact_ha(&af.ty, &bf.ty, depth + 1))
+                    })
+            }
+            (Type::Enum(x), Type::Enum(y)) => {
+                match (self.tbl.enum_def(*x), self.tbl.enum_def(*y)) {
+                    (Some(ex), Some(ey)) => ex.name == ey.name,
+                    _ => false,
+                }
+            }
+            (Type::List(x), Type::List(y))
+            | (Type::Set(x), Type::Set(y))
+            | (Type::Stream(x), Type::Stream(y))
+            | (Type::Opt(x), Type::Opt(y)) => self.khop_exact_ha(x, y, depth + 1),
+            (Type::Map(k1, v1), Type::Map(k2, v2)) => {
+                self.khop_exact_ha(k1, k2, depth + 1) && self.khop_exact_ha(v1, v2, depth + 1)
+            }
+            (Type::Result(a1, b1), Type::Result(a2, b2)) => {
+                self.khop_exact_ha(a1, a2, depth + 1) && self.khop_exact_ha(b1, b2, depth + 1)
+            }
+            (Type::Fn(p1, r1), Type::Fn(p2, r2)) => {
+                p1.len() == p2.len()
+                    && p1
+                        .iter()
+                        .zip(p2.iter())
+                        .all(|(x, y)| self.khop_exact_ha(x, y, depth + 1))
+                    && self.khop_exact_ha(r1, r2, depth + 1)
+            }
+            (Type::TypeRef { name: n1, args: a1 }, Type::TypeRef { name: n2, args: a2 }) => {
+                n1 == n2
+                    && a1.len() == a2.len()
+                    && a1
+                        .iter()
+                        .zip(a2.iter())
+                        .all(|(x, y)| self.khop_exact_ha(x, y, depth + 1))
+            }
+            // Trường đích `dyn Trait`: nhận mọi bản ghi cụ thể ở tầng hạ, tyck phán trait.
+            (Type::Record(_), Type::DynTrait(_)) => true,
+            _ => false,
+        }
+    }
+
     /// (đối số vị trí, đối số có tên) từ node `Args`.
     pub(super) fn lower_args(&mut self, args: &Node) -> (Vec<HExpr>, Vec<(String, HExpr)>) {
         let mut positional = Vec::new();
