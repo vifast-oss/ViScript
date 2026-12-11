@@ -173,7 +173,7 @@ fn main():
         None: print("thiếu")
 ```
 
-- NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, bỏ dòng trắng, lỗi nêu **dòng vật lý** và trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`.
+- NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, bỏ dòng trắng, lỗi nêu **dòng vật lý** và trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`. `json.encode_lines` là chiều ngược: mỗi phần tử compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; lỗi phần tử (NaN/±inf) ⇒ `Err` toàn bộ nêu chỉ số.
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.
 - TOML: subset bảng/mảng bảng/dotted key/inline table; **date/time chưa hỗ trợ**.
@@ -330,6 +330,44 @@ fn main(argv: list[str]) -> int:
 
 Cần `use std.json` cho `json.get_path`. Mẫu đầy đủ:
 [`../vi-du/args-log.vis`](../vi-du/args-log.vis), [`../vi-du/cli-chao.vis`](../vi-du/cli-chao.vis).
+
+### 4.9. Toán, hyperbolic và NDJSON tròn vòng
+
+`math` là `f64`/`i64` thuần, không host: `atan`/`cbrt`/`tanh` bù bộ lượng giác, căn và
+hyperbolic; `signum` giữ `±0.0`, `is_finite` bù `is_inf`/`is_nan`.
+
+```python
+use std.json
+use std.math
+
+fn main():
+    print(math.atan(1.0) > 0.78)
+    print(math.cbrt(-8.0) == -2.0)
+    print(math.tanh(1.0 / 0.0) == 1.0)
+    print(math.signum(-0.0) == 0.0)
+    print(math.is_finite(0.0 / 0.0) == false)
+
+    match json.decode_lines(r"""{"a":1}
+{"b":true}"""):
+        Ok(xs):
+            match json.encode_lines(xs):
+                Ok(s): print(s)
+                Err(e): print(e.message)
+        Err(e): print(e.message)
+```
+
+`str.is_alphabetic(s)` kiểm **Unicode** (`char::is_alphabetic`), khác
+`str.is_ascii_alphabetic` chỉ `A-Z`/`a-z`:
+
+```python
+use std.str
+
+fn main():
+    print(str.is_alphabetic("Nguyễn"))
+    print(str.is_alphabetic("abc123"))
+    print(str.is_alphabetic(""))
+    print("Việt".is_alphabetic())
+```
 
 ## 5. Mười công thức thường gặp
 

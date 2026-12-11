@@ -9117,3 +9117,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Docs**: `SPEC.md` §8.3 + counts, `thu-vien-chuan.md`, `CHEAT-SHEET-ViScript.md`, `COMPATIBILITY.md`, `README.md`, `CHANGELOG.md`, `web/guide/tra-cuu.html`, `web/index.html` (331).
 - **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0` (chạm runtime); `psvn` hoãn theo `VD-618`; tag/release PAUSED.
 - **Cập nhật sau thi công (ST-528a, `529ed61e`)**: 5 hàm đã thêm cuối registry + route/dispatch; `math.atan/cbrt/tanh` dùng `f64`; `json.encode_lines` all-or-nothing nêu chỉ số; `str.is_alphabetic` Unicode (`"" ⇒ false`). `stdlib_it 350`, `api_std_khop_code` 331, docs-check OK, gate `--fast` PASS, `vis-diff 100k lech=0` (seed `3523158054`, 67,7 s).
+
+### VD-623 — Sóng ST-529 P0: chặn trùng phương thức generic khác trait (`lower_fn` full Type + điểm B) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Muse tái hiện tại `529ed61e` — c1/c2 (hai trait cùng tên trên cùng kiểu) đã bị `VS0302` đúng luật **VD-600 Q-F**; ca sống duy nhất là **c3**: `impl A for Hop[T]` + `impl B for Hop[int]`, chỉ gọi `dyn` ⇒ `check` xanh, interp in sai lặng (`dynA=B-int/dynB=B-int`), VM `VS0501 hàm 0 rỗng`.
+- **Gốc**: `collect_impl` so `ty2 == ty` sót giữa hai instantiation; điểm B chỉ bắn khi prior là wrapper/derives (`(mac || der)`), bỏ sót prior ghi-đè thật; `lower_fn` tìm sym theo `ten_kieu` nên hai thân `(Hop,m)` dùng chung sym.
+- **P0 (không cần VD đảo Q-F; ~20–30 dòng)**:
+  1. `lower/khai_bao.rs::lower_fn`: tìm sym bằng **full `Type`** (`ty == cur_impl_ty`) thay vì `ten_kieu` — hai instantiation khác nhau không dùng chung sym.
+  2. `lower/trait_impl/kiem.rs` điểm B: bỏ điều kiện `(mac || der)` — prior `Some(ta)≠tb`, cùng `ten_chuan` ⇒ `VS0302` kể cả prior là thân ghi-đè thật.
+- **Không đổi**: ABI/VBC1/Value 32 B/API-STD 331; không mở khoá bộ ba (lát full vẫn cần VD mới đảo Q-F/Q-A).
+- **Test**: ca c3 trong `lang_it/dyn_ret_bprime.rs` phải `VS0302` cả hai engine; giữ c1/c2/c4 và dyn siêu-trait/derives; corpus `test/sem` chỉ có `pham-vi/trung-ten.err` mang `VS0302` (không đổi).
+- **Đóng nợ**: #235 `mở → đóng` (SO-NO 9 → 8 mở; 238 → 239 đóng; tổng 251). #225 giữ mở (lát full cần VD).
+- **Bất biến**: 0 `unsafe`; `gate --fast` + `vis-diff 100000 lech=0`; `psvn` hoãn theo `VD-618`; tag/release PAUSED.
