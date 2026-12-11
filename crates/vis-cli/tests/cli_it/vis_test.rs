@@ -43,12 +43,14 @@ use std::process::Command;
 /// **SỬA KÈM LÝ DO (VD-241 pre-merge, 2026-11-19)**: 514 → **525** (+11 ca `sqlite/`: `execute-tra-hang`,
 ///   `bind-inf`, ma trận authorizer 9 ca — mọi lỗi dữ liệu nay là `Result.Err` ⇒ 8 `.err` đổi thành `.out`);
 ///   475 `.vis` + 50 `.vish`, **88 `.err`**.
+/// **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: +1 ca hợp lệ `ban-ghi/field-optional-dung`;
+///   hai ca VD-241 cũ thành `.err` ⇒ **526** (476 `.vis` + 50 `.vish`, **90 `.err`**).
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 525;
+const SO_CA: usize = 526;
 /// **VD-258** — `--no-default-features` không có host `std.sqlite`; `vis test` bỏ nhóm
-/// `sqlite/` (38 ca) nên kế hoạch TAP là 487, không phải 525.
+/// `sqlite/` (38 ca) nên kế hoạch TAP là 488, không phải 526.
 #[cfg(not(feature = "sqlite"))]
-const SO_CA: usize = 487;
+const SO_CA: usize = 488;
 
 /// PATH có thêm thư mục chứa `test-child` — cho fixture `.vish` gọi `test-child` bare.
 fn path_voi_tc() -> std::ffi::OsString {

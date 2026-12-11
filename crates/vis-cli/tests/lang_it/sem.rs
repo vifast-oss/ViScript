@@ -129,14 +129,14 @@ fn steps_cua(stderr: &str) -> usize {
     0
 }
 
-/// Tổng ca/nhóm theo cấu hình feature. Mặc định (`sqlite`) giữ nguyên 525/23; core bỏ nhóm
-/// `sqlite/` (38 ca) ⇒ 487/22. Không nới bất kỳ nhóm nào khác.
+/// Tổng ca/nhóm theo cấu hình feature. Mặc định (`sqlite`) giữ nguyên 526/23; core bỏ nhóm
+/// `sqlite/` (38 ca) ⇒ 488/22. Không nới bất kỳ nhóm nào khác.
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 525;
+const SO_CA: usize = 526;
 #[cfg(feature = "sqlite")]
 const SO_NHOM: usize = 23;
 #[cfg(not(feature = "sqlite"))]
-const SO_CA: usize = 487;
+const SO_CA: usize = 488;
 #[cfg(not(feature = "sqlite"))]
 const SO_NHOM: usize = 22;
 
@@ -231,6 +231,9 @@ fn sem_323_ca_qua_binary() {
         // **SỬA KÈM LÝ DO (VD-241 pre-merge, 2026-11-19)**: +**11** ca `sqlite/` (`execute-tra-hang`,
         //   `bind-inf`, ma trận authorizer 9 ca); mọi lỗi dữ liệu nay là `Result.Err` ⇒ 8 `.err` cũ đổi thành `.out`;
         //   nhóm `sqlite/` không còn `.err` ⇒ **525 ca / 23 nhóm** (**475 `.vis`** + 50 `.vish`, **88 `.err`**).
+        // **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: +1 ca hợp lệ `ban-ghi/field-optional-dung`;
+        //   `ban-ghi/field-optional` + `optional/hoi-cham-co` đổi `.out`→`.err` (VS0412) ⇒
+        //   **526 ca / 23 nhóm** (**476 `.vis`** + 50 `.vish`, **90 `.err`**).
         SO_CA,
         "phải đúng {SO_CA} ca, thật {} — nhóm: {theo_nhom:?}",
         ds.len()

@@ -502,6 +502,66 @@ impl<'a> Checker<'a> {
                 }
             }
         }
+        // Record literal ẩn danh sang đích bản ghi có tên: kiểm từng trường bằng
+        // kiểu tyck suy cho biểu thức trường thay vì tin kiểu trường `{error}` do
+        // tầng hạ chốt vào định nghĩa ẩn danh. Chẩn đoán từ lần kiểm lại bị cắt bỏ
+        // để không trùng; số nguyên literal vào trường `float` giữ đường cũ.
+        if let (HExpr::Record { fields, .. }, Type::Record(from_id)) = (e, from) {
+            let la_an_danh = self
+                .types
+                .rec(*from_id)
+                .is_some_and(|d| d.name.is_none() && d.anonymous);
+            if la_an_danh {
+                let mut t_core = self.chuan(to);
+                while let Type::Opt(inner) = &t_core {
+                    t_core = (**inner).clone();
+                }
+                if let Type::Record(to_id) = &t_core {
+                    if let Some(def) = self.types.rec(*to_id).cloned() {
+                        if def.name.is_some()
+                            && fields.len() == def.fields.len()
+                            && def
+                                .fields
+                                .iter()
+                                .all(|f| fields.iter().any(|(n, _)| n == &f.name))
+                        {
+                            let da_luu = self.diags.len();
+                            let mut ok_all = true;
+                            for f in &def.fields {
+                                let Some((_, fe)) = fields.iter().find(|(n, _)| n == &f.name)
+                                else {
+                                    ok_all = false;
+                                    break;
+                                };
+                                let vt = self.kiem_expr(fe);
+                                self.diags.truncate(da_luu);
+                                // `Opt[T]` viết tường minh lưu dạng TypeRef chưa chuẩn hoá:
+                                // quy về `Type::Opt` để so với kiểu tyck suy cho `Some(…)`.
+                                let want_n = match &f.ty {
+                                    Type::TypeRef { name, args }
+                                        if (name == "Opt" || name == "Option")
+                                            && args.len() == 1 =>
+                                    {
+                                        Type::Opt(Box::new(args[0].clone()))
+                                    }
+                                    other => other.clone(),
+                                };
+                                if matches!((&vt, &want_n), (Type::Int, Type::Float)) {
+                                    ok_all = false;
+                                    break;
+                                }
+                                if !self.coerce_e(fe, &vt, &want_n, "trường bản ghi") {
+                                    return false;
+                                }
+                            }
+                            if ok_all {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
         let span = e.span();
         self.coerce(from, to, span, what)
     }

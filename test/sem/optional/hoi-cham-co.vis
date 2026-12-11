@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
+# dynlit VD-241: như ban-ghi/field-optional — trường `b` khai `B` nhận `B?` qua literal bị chối VS0412.
 type A:
     b: B
 type B:

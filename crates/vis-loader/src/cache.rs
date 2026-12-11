@@ -96,9 +96,13 @@ use std::path::PathBuf;
 // **SỬA KÈM LÝ DO (2026-12-11, trait mặc định qua dyn)**: tầng hạ tổng hợp wrapper
 // impl từ thân mặc định của trait ⇒ bytecode có thêm hàm mới; nhãn thêm hậu tố
 // `traitdefault`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, dynlit VD-241 + wrapper nguyên thủy)**: kiểu trường
+// của bản ghi ẩn danh chốt theo kiểu tĩnh đã suy thay vì `{error}`, và wrapper mặc
+// định đăng ký cho cả kiểu nguyên thủy ⇒ tên bản ghi/hàm trong bytecode cũ không
+// được tái dùng; nhãn thêm hậu tố `vd241`. `VERSION` VBC1 giữ 2.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault"
+    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -338,6 +342,10 @@ mod tests {
     ///
     /// **Trait mặc định qua dyn (2026-12-11)**: wrapper impl tổng hợp từ thân mặc định
     /// ⇒ `PHIEN_BAN` thêm hậu tố `traitdefault`; cache `dispatch` (`952293e1...`) tự vô hiệu.
+    ///
+    /// **Dynlit VD-241 (2026-12-11)**: kiểu trường bản ghi ẩn danh theo kiểu tĩnh đã suy
+    /// và wrapper cho kiểu nguyên thủy ⇒ `PHIEN_BAN` thêm hậu tố `vd241`; cache
+    /// nhãn `traitdefault` (`3d80a7a7...`) tự vô hiệu.
     #[test]
     fn khoa_cache_ghim() {
         let k = hex(&khoa_multi(&don_vi(), vis_syntax::Mode::Script));
@@ -371,7 +379,7 @@ mod tests {
             "v0.4.0 (2026-12-10): cache sinh trước sửa dyn-record-lit không được tái dùng"
         );
         assert_eq!(
-            k, "3d80a7a784badfdc87ce82319974c3308d553a9fb385923e99f50d5d2419d46e",
+            k, "2286d2fdd4042444c0acc82cb5d658e52df47ddc6025a849296e7bebb90c7d8a",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert!(
@@ -390,9 +398,14 @@ mod tests {
             k, "952293e1f479f92d0a93c2087ac278a63a68b82becdc2704853e2ea4b9f95337",
             "dynlit dispatch (2026-12-11): cache sinh trước lát trait mặc định không được tái dùng"
         );
+        assert_ne!(
+            k, "3d80a7a784badfdc87ce82319974c3308d553a9fb385923e99f50d5d2419d46e",
+            "dynlit traitdefault (2026-12-11): cache sinh trước lát VD-241 không được tái dùng"
+        );
         assert!(
-            PHIEN_BAN.contains("v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault"),
-            "cache phải mang nhãn dynlit trait mặc định 2026-12-11"
+            PHIEN_BAN
+                .contains("v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241"),
+            "cache phải mang nhãn dynlit VD-241 2026-12-11"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
         assert_eq!(vis_bytecode::fee::WEIGHT_TABLE_VERSION, 1);

@@ -253,7 +253,14 @@ impl<'a> Lowerer<'a> {
                     }
                     defs.push(FieldDef {
                         name: name.clone(),
-                        ty: self.type_of(&value),
+                        // Kiểu trường của bản ghi ẩn danh lấy từ kiểu tĩnh đã suy ở
+                        // tầng hạ khi có (annot/bind/phụ thuộc đã biết), không mặc
+                        // định `{error}` — nếu không tyck sẽ coi trường đó là khớp
+                        // mọi thứ khi ép sang bản ghi có tên ở biên ngoài.
+                        ty: self
+                            .static_ty(&value)
+                            .filter(|t| !self.chua_tham_so_kieu(t))
+                            .unwrap_or_else(|| self.type_of(&value)),
                         span: fspan,
                         has_default: false,
                     });

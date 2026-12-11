@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # VD-241 §3 (A0, 2026-11-19) — trường `B?` của bản ghi đọc qua `?.`: không bọc chồng ở biên `?.f`.
+# dynlit VD-241: trường `b` khai `B` (không Option) nhận `B?` qua literal bị chối VS0412
+# (trước đây lọt nhờ kiểu trường `{error}` do tầng hạ sinh); ca hợp lệ ở field-optional-dung.
 type A:
     b: B
 type B:

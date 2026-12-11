@@ -197,10 +197,12 @@ fn than_fuzz() {
     //   +1 xanh `optional/long-option-matrix.vis`).
     // **SỬA KÈM LÝ DO (VD-241 Gate 1, 2026-11-19)**: **418** (514 ca − 96 `.err`: +19 `sqlite/*` xanh).
     // **SỬA KÈM LÝ DO (VD-241 pre-merge, 2026-11-19)**: **437** (525 ca − 88 `.err`: +11 `sqlite/*` xanh, 8 `.err`→`.out`).
+    // **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: **436** (526 ca − 90 `.err`: +1 ca hợp lệ
+    // `field-optional-dung`, hai ca VD-241 cũ thành `.err`).
     assert_eq!(
         goc.len(),
-        437,
-        "phải đủ 437 module nguồn (ST-41: 525 ca − 88 `.err`)"
+        436,
+        "phải đủ 436 module nguồn (526 ca − 90 `.err`)"
     );
     let phut = so_phut();
     // **ST-311a (#195)**: watchdog wall-clock cho mỗi ca đột biến (mặc định 300 s khớp R37 §4.2;

@@ -32,6 +32,27 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// `true` nếu kiểu còn chứa tham số kiểu chưa giải của generic đang hiệu lực
+    /// (`TypeRef{"T"}`): ở tầng hạ chưa chốt được kiểu này cho bản ghi ẩn danh,
+    /// coi như chưa suy được (để tyck phán bằng đường cũ).
+    pub(super) fn chua_tham_so_kieu(&self, ty: &Type) -> bool {
+        match ty {
+            Type::TypeRef { name, args } => {
+                self.generic_scope.iter().any(|g| g == name)
+                    || args.iter().any(|a| self.chua_tham_so_kieu(a))
+            }
+            Type::List(t) | Type::Set(t) | Type::Stream(t) | Type::Opt(t) => {
+                self.chua_tham_so_kieu(t)
+            }
+            Type::Map(k, v) => self.chua_tham_so_kieu(k) || self.chua_tham_so_kieu(v),
+            Type::Result(a, b) => self.chua_tham_so_kieu(a) || self.chua_tham_so_kieu(b),
+            Type::Fn(ps, r) => {
+                ps.iter().any(|p| self.chua_tham_so_kieu(p)) || self.chua_tham_so_kieu(r)
+            }
+            _ => false,
+        }
+    }
+
     /// Khớp **chính xác** về cấu trúc khi quyết định record literal có mang id của
     /// bản ghi có tên hay không: chỉ khớp khi chứng minh được bằng nhau từng lớp
     /// cấu trúc — `{error}` (chưa xác định được ở tầng hạ) **không** coi là khớp,

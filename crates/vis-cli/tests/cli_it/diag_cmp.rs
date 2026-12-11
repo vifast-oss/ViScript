@@ -62,15 +62,18 @@ use std::process::Command;
 //   nay là `Result.Err` ⇒ 8 `.err` VS0501 đổi thành `.out` xanh) ⇒ **437 xanh / 53 lỗi biên dịch / 35 lỗi lúc chạy**.
 // **SỬA KÈM LÝ DO (VD-260)**: `loi/ten-la` + `pham-vi/ten-la` chuyển từ lỗi lúc chạy `VS0501`
 //   sang lỗi tĩnh `VS0301` ⇒ **437 xanh / 55 lỗi biên dịch / 33 lỗi lúc chạy**. Tổng 525 không đổi.
+// **SỬA KÈM LÝ DO (dynlit VD-241, 2026-12-11)**: `ban-ghi/field-optional` + `optional/hoi-cham-co`
+//   thành lỗi tĩnh `VS0412`, thêm ca hợp lệ `ban-ghi/field-optional-dung` ⇒
+//   **436 xanh / 57 lỗi biên dịch / 33 lỗi lúc chạy**. Tổng 526.
 #[cfg(feature = "sqlite")]
-const TONG: usize = 525;
+const TONG: usize = 526;
 #[cfg(feature = "sqlite")]
-const XANH: usize = 437;
+const XANH: usize = 436;
 #[cfg(not(feature = "sqlite"))]
-const TONG: usize = 487;
+const TONG: usize = 488;
 #[cfg(not(feature = "sqlite"))]
-const XANH: usize = 399;
-const LOI_BIEN_DICH: usize = 55;
+const XANH: usize = 398;
+const LOI_BIEN_DICH: usize = 57;
 const LOI_LUC_CHAY: usize = 33;
 
 /// **VD-258** — nhóm `sqlite/` chỉ có nghĩa khi feature `sqlite` bật; cấu hình core bỏ qua.
