@@ -368,7 +368,9 @@ impl<'a> Checker<'a> {
                 t => Some(t),
             },
             HExpr::Await { expr, .. } => match self.kieu_nut(expr)? {
-                Type::TypeRef { name, args } if name == "Task" && args.len() == 1 => {
+                Type::TypeRef { name, args }
+                    if (name == "Task" || name == "task") && args.len() == 1 =>
+                {
                     Some(args[0].clone())
                 }
                 t => Some(t), // lời gọi async fn: env mang thẳng kiểu trả, không bọc Task

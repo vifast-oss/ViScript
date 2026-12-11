@@ -436,7 +436,9 @@ impl<'a> Checker<'a> {
             HExpr::Await { expr, span } => {
                 let t = self.kiem_expr(expr);
                 match t {
-                    Type::TypeRef { name, args } if name == "Task" && args.len() == 1 => {
+                    Type::TypeRef { name, args }
+                        if (name == "Task" || name == "task") && args.len() == 1 =>
+                    {
                         args[0].clone()
                     }
                     Type::Error => Type::Error,

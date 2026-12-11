@@ -238,6 +238,16 @@ impl<'a> Lowerer<'a> {
                 let b = it.next().unwrap_or(Type::Error);
                 return Type::Result(Box::new(a), Box::new(b));
             }
+            // **ST-516 (#247)**: `task[T]` chữ thường chuẩn hoá về `Task[T]` ngay
+            // ở lowering (như `Option`/`Result` ở trên) — để kiểu trường giữ
+            // verbatim chữ thường làm các điểm peel/same phía tyck trượt.
+            ("Task" | "task", 1) => {
+                let mut it = args.into_iter();
+                return Type::TypeRef {
+                    name: "Task".into(),
+                    args: vec![it.next().unwrap_or(Type::Error)],
+                };
+            }
             (_, 0) => {}
             _ => {
                 // ST-28: `Or[str, int]` / `Hop[T]` — enum/record **generic** đã khai ⇒ bỏ đối số

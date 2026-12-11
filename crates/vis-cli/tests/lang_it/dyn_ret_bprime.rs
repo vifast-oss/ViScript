@@ -907,3 +907,23 @@ fn main():
         "s\n",
     );
 }
+
+/// **ST-516 (#247)**: trường kiểu `task[...]` chữ thường được chuẩn hoá ở
+/// lowering nên `await` trên trường chạy đúng cả hai engine (trước đây bị
+/// chối oan `cần Task[T], được task[...]`).
+#[test]
+fn ret_field_task_lower_247() {
+    chay_hai_ok(
+        "tasklower247",
+        r#"
+type Holder:
+    t: task[Result[int, str]]
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let h: Holder = {t: spawn tao()}
+    print(await h.t)
+"#,
+        "Err(e)\n",
+    );
+}
