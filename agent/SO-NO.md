@@ -81,7 +81,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 - Báo cáo R## **không** sửa nội dung (VD-142); sai sót đính chính bằng dòng trong QUEUE + mục “Đính chính R##” ở báo cáo kế tiếp.
 - Nợ phát sinh trong task: thêm số mới **ngay trong task đó**, không chờ báo cáo.
 
-## 4. Bảng nợ chính (243 dòng: 1..243, thiếu #205, #109 tách a/b)
+## 4. Bảng nợ chính (245 dòng: 1..245, thiếu #205, #109 tách a/b)
 
 | Số | Mô tả | Nguồn | Trạng thái |
 |---|---|---|---|
@@ -328,8 +328,10 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 239 | **`-1` chưa được coi là literal cho biên `float` (P2/int→float)**: `let x: float = -1` bị `VS0412` — chối oan ứng viên vì `-1` là literal phủ định; phần sót tách từ #227 đã đóng ở ST-514b. | Đợt ST-514/đo lượt này, đo cả hai engine · tách từ #227/ST-514b | **mở** (chối oan literal phủ định ở biên `float`; sửa cùng nhánh int→float, chưa chốt lịch) |
 | 240 | **`float?` chưa nhận literal int trần (P2/int→float)**: `let x: float? = 1` bị `VS0412`, trong khi `Some(1)` vào `float?` nhận; phần sót tách từ #227 đã đóng ở ST-514b. | Đợt ST-514/đo lượt này, đo cả hai engine · tách từ #227/ST-514b · #233 | **mở** (giữ chối theo #233 tới khi chốt; `Some(1)` vào `float?` vẫn nhận) |
 | 241 | **Dọn `Value::Dyn`/`VisDyn` chết (P3/dọn biểu diễn)**: 0 điểm tạo trong sản phẩm (chỉ `gc_tests` `cfg(test)`); cân nhắc xoá biểu diễn + nhánh đọc chết ở VM/runtime/interp. | Đợt ST-514/đo lượt này (0 điểm tạo sản phẩm; chỉ `gc_tests` `cfg(test)`) | **mở** (ưu tiên thấp; gắn VD-600) |
-| 242 | **Destructure/`match`-bind sinh biến mang `{error}` trần lọt cổng kiểu-cuối (false negative)**: dạng trần `let Ok(x) = h("s")` (với `h = fn(x): Ok(x)`) bị `VS0412`/`VD-260` chặn trước ở dòng pattern vì pattern có thể không khớp — bị che khuất, không phải đã sửa lỗi kiểu; nhưng các dạng hợp lệ `if let Ok(x) = h("s"):`, `let Ok(x) = h("s") else err: return ...` hay nhánh `match` cho biến `x` mang `{error}` trần thì `let w: int = x` in `s` exit 0 (chuỗi thật vào biến `int`) và bọc `Ok(x)` vào `Result[int,str]` in `Ok(s)`, cả interp lẫn VM tại `42791b8b`. Cơ chế: pattern-bind bóc `Result[{error},{error}]` xuống `{error}` trần cho `x`; `chua_error_long` (`hop.rs`) cố ý loại `{error}` trần nên lá `Var` — vốn được ST-514n mở cổng để bắt var bẩn thật — vô hình với cổng khi còn trần, trong khi đối chứng bọc `[x]` vào `list[int]` hay `x` vào `map` chứa `x` thì `{error}` thành lồng và bị `VS0412` bắt đúng. | Săn phá chốt ST-514n trên `42791b8b`, chạy thật interp+VM · `/tmp/opencode/audit-fleet/st514n-final-adv-muse-twin-iceman-2026-12-11.md` + tái kiểm độc lập `/tmp/opencode/audit-fleet/st514n-final-recheck-muse-twin-iceman-2026-12-11.md` | **mở** (theo luật dừng Đợt 1: không vá thêm vòng phantom trong ST-514; gắn Đợt 2 kiến trúc kiểu; test hiện trạng khoá hành vi ở `dyn_ret_bprime.rs` `[ST-514o]`) |
+| 242 | **Destructure/`match`-bind sinh biến mang `{error}` trần lọt cổng kiểu-cuối (false negative)**: dạng trần `let Ok(x) = h("s")` (với `h = fn(x): Ok(x)`) bị `VS0412`/`VD-260` chặn trước ở dòng pattern vì pattern có thể không khớp — bị che khuất, không phải đã sửa lỗi kiểu; nhưng các dạng hợp lệ `if let Ok(x) = h("s"):`, `let Ok(x) = h("s") else err: return ...` hay nhánh `match` cho biến `x` mang `{error}` trần thì `let w: int = x` in `s` exit 0 (chuỗi thật vào biến `int`) và bọc `Ok(x)` vào `Result[int,str]` in `Ok(s)`, cả interp lẫn VM tại `42791b8b`. Cơ chế: pattern-bind bóc `Result[{error},{error}]` xuống `{error}` trần cho `x`; `chua_error_long` (`hop.rs`) cố ý loại `{error}` trần nên lá `Var` — vốn được ST-514n mở cổng để bắt var bẩn thật — vô hình với cổng khi còn trần, trong khi đối chứng bọc `[x]` vào `list[int]` hay `x` vào `map` chứa `x` thì `{error}` thành lồng và bị `VS0412` bắt đúng. | Săn phá chốt ST-514n trên `42791b8b`, chạy thật interp+VM · `/tmp/opencode/audit-fleet/st514n-final-adv-muse-twin-iceman-2026-12-11.md` + tái kiểm độc lập `/tmp/opencode/audit-fleet/st514n-final-recheck-muse-twin-iceman-2026-12-11.md` | **đóng phần lõi ở ST-515b** (`219c6e7c`, VD-602: cờ `pat_err_sym` gắn tại lá Bind trong pattern cấu trúc + snapshot `EnvSnap` + cổng đọc vế trần waive `truc`; lật `ret_destructure_tran_242`, gate PASS hai máy, `vis-diff` 100000 `lech=0` — phần sót R1–R6 ở #245) |
 | 243 | **await trong bản ghi lồng qua container bị cổng kiểu-cuối chối oan (false positive)**: `Outer{xs:[{v: await tao()}]}` → `VS0412` "kiểu cuối còn chứa `{error}` (được `{xs: list[{v: {error}}]}`)", exit 2 cả hai engine tại `42791b8b` (biến thể `Outer{m:{...}}` qua `map` cùng lỗi); cùng hình dạng không-`await` (`Err("e")`), `record>record>await` và `list>record>await` không bọc outer đều qua — biên lỗi đúng chuỗi outer-record chú thích > `list`/`map` > record-literal > `await` async-call. Cơ chế nghi ngờ: `record_co_error_long` xét kiểu nút của literal `list` (elem là bản ghi ẩn danh chốt `{error}` ở trường `await`) thay vì đệ quy phantom vào trong (đối chiếu `hop_phantom.rs` record rule + `kieu_nut`). | Săn phá chốt ST-514n trên `42791b8b`, chạy thật interp+VM · `/tmp/opencode/audit-fleet/st514n-final-adv-iceman-2026-12-11.md` + tái kiểm `/tmp/opencode/audit-fleet/st514n-final-recheck-iceman-2026-12-11.md` | **đóng ở ST-515a** (`b8af32b2`, VD-602: lower `static_ty`/`type_of` học nhánh `Await` giữ tên bản ghi + `record_co_error_long` đệ quy phantom vào literal container kèm guard rỗng; lật `ret_await_long_243`, gate PASS hai máy, `vis-diff` 100000 `lech=0`) |
+| 244 | **`await spawn` trong bản ghi lồng qua container mất tên/chối oan + lỗ âm spawn sai kiểu (residual #243)**: `static_ty`/`type_of` ở lower thiếu arm `Spawn` — `Some([{v: await spawn tao()}])` tại `list[Inner]?` bị `VS0412` `{error}` chối oan, các hình khác chạy nhưng in anon; ngược lại `await spawn sai()` sai kiểu trong list/map **qua lặng** hôm nay (đối chứng không-spawn bị chối đúng); peel `Task` chữ thường thiếu ở `static_ty` Await + `kieu_nut`. | Audit Task L trên ST-515a `b8af32b2` · recon Task M | **mở** (vá ở lát ST-515c: arm `Spawn` gương `Call` bọc `Task[ret]` + `type_of` qua `static_ty` + nới peel `Task|task`; không hồi quy #243 đã đóng) |
+| 245 | **Phần sót #242 ngoài lõi ST-515b (R1–R6)**: R1 đuôi if/match (biểu-thức lẫn câu-lệnh) arm-local bị `gom_nhanh` rửa + cờ arm đã-restore; R2 alias qua container đã lưu (`ys=[x]; ys[0]`, đọc trường); R3 annot trực tiếp trên let-else (`let Ok(x): int = ...`); R4 trần không-qua-pattern (tham-số lambda không chú thích, `ref`); R5 qua biên chữ-ký hàm không annot trả; R6 chẩn-đoán-kép trên chương trình đã lỗi ở site bind ngoài `let` (match/for/cond — `let` đã chắn bằng tu_cau_truc). | Patch-plan Task I · audit Task O trên ST-515b | **mở** (lát riêng sau Unknown; đóng lõi #242 không tuyên bố đóng trọn họ này) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
@@ -437,22 +439,24 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 
 | Chỉ số | Số |
 |---|---|
-| Tổng dòng bảng chính | **243** (1..243; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **16** (#224, #225, #226, #229, #230, #231, #232, #234, #235, #236, #237, #238, #239, #240, #241, #242) |
-| `đóng` | **222** |
+| Tổng dòng bảng chính | **245** (1..245; thiếu `#205`; #109 tách `a`/`b`) |
+| `mở` | **17** (#224, #225, #226, #229, #230, #231, #232, #234, #235, #236, #237, #238, #239, #240, #241, #244, #245) |
+| `đóng` | **223** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
 | Không phải nợ (điều hướng `#141`) | **1** |
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 16 mở + 222 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **243** dòng.
+Kiểm: 17 mở + 223 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **245** dòng.
 
 ## 9. Nhật ký cập nhật
 
 > Lịch sử cập nhật sổ — giữ nguyên văn, chỉ tách dòng để đọc; số hiện hành ở §8.
 
 ### 9.1 Cập nhật theo mốc
+
+- **Cập nhật**: 2026-12-11 (**Đợt 2 ST-515b đóng lõi #242 + cấp số #244/#245** (quyết thay Agent 0, VD-601/VD-602); **#242 `mở→đóng phần lõi`** ở ST-515b `219c6e7c` (gate `--fast` PASS `ps`+`psvn`, `vis-diff` 100000 `lech=0` seed `3523158054`; hồi quy R6 ở `hoi-cham-sai` đã chắn bằng `tu_cau_truc` trong cùng lát), thêm **#244 mở** residual spawn của #243 (audit Task L), **#245 mở** phần sót #242 R1–R6; §8 **245 = 17 mở / 223 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng**; tag/release giữ PAUSED);
 
 - **Cập nhật**: 2026-12-11 (**Đợt 2 ST-515a đóng #243 + VD-602 chốt thiết kế các lát còn lại** (quyết thay Agent 0, VD-601/VD-602); **#243 `mở→đóng`** ở ST-515a `b8af32b2` (gate `--fast` PASS `ps`+`psvn`, `vis-diff` 100000 `lech=0` seed `3523158054`); §8 **243 = 16 mở / 222 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng**; tag/release giữ PAUSED);
 
