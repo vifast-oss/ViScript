@@ -318,7 +318,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 229 | **`str` cài trait người dùng gọi qua `dyn` trap `VS0501` (P0-3 F1)**: `impl Dai for str` + ép `dyn Dai` → `check` xanh nhưng runtime trap `str.dai()` chưa hỗ trợ cả hai engine (dispatch rơi xuống danh sách method host thay vì wrapper impl người dùng); đường Show đi riêng nên `impl Show for str` qua dyn vẫn chạy. | Đo P0-3 ST-514 (`dyn_v20.rs` đối chứng), phiên chính tái hiện khớp | **đóng ở ST-516e (S3)** (`8353e448`, VD-603: helper `thu_host` thử `host.call_dyn_method` ở cuối bảy handler lõi trước trap — `impl Dai for str` qua `dyn Dai` chạy `99` cả hai engine; thứ tự lõi > sugar > user giữ nguyên, thông điệp trap giữ nguyên khi host trượt) |
 | 230 | **Gọi tĩnh phương thức trait trên kiểu nguyên thủy bị `VS0403` (P0-3 F2)**: `s.dai()`, `n.dai()`, kể cả `.show()` trên nguyên thủy đều bị chối tĩnh cả hai engine; nguyên thủy chỉ tới được qua `dyn`. | Đo P0-3 ST-514, phiên chính tái hiện khớp | **đóng ở ST-516h** (`136838b1` + vá hậu `12bb6c66`, VD-603: MethodRet nhận nguyên thủy/container theo tên trần, tyck thử impl người dùng sau lõi/sugar (đường `?.` nguyên thủy theo lõi>sugar>user>show), show tĩnh qua `SHOW_UNIVERSAL`/`co_show`; gate PASS hai máy) |
 | 231 | **Thân mặc định gọi phương thức trait khác không được kiểm tĩnh (P0-3 F3)**: method mặc định gọi `self.…` của trait khác (không siêu-trait) chạy được nhờ phân giải theo kiểu cụ thể nhưng thiếu impl thì `check` vẫn xanh, runtime trap `VS0501`. | Đo P0-3 ST-514 | **đóng ở ST-516l** (`5307707d`, VD-603: quét thân mặc định tại điểm đăng ký impl, thiếu impl trait chủ ⇒ `VS0403` tĩnh thay vì xanh rồi trap `VS0501`) |
-| 232 | **Map key bản ghi dùng quét tuyến tính (hiệu năng, không đúng/sai)**: không có băm của bản ghi (`bam_khoa_vo_huong` trả None cho record/list/map/enum), khoá phức tạp quét tuyến tính bằng `eq_value` đệ quy; đúng ngữ nghĩa mọi độ sâu đã kiểm kể cả NaN nhất quán `==`. | Recon P3 ST-514 (23 ca×2 engine) · quyết định Agent 0 Q8 | **mở** (vấn đề hiệu năng thuần; ghi sổ để cân nhắc chỉ mục khoá phức tạp sau) |
+| 232 | **Map key bản ghi dùng quét tuyến tính (hiệu năng, không đúng/sai)**: không có băm của bản ghi (`bam_khoa_vo_huong` trả None cho record/list/map/enum), khoá phức tạp quét tuyến tính bằng `eq_value` đệ quy; đúng ngữ nghĩa mọi độ sâu đã kiểm kể cả NaN nhất quán `==`. | Recon P3 ST-514 (23 ca×2 engine) · quyết định Agent 0 Q8 | **đóng ở ST-517a** (`ad4a6fc3`, VD-604: `bam_khoa` đệ quy nhất quán `eq_value` — record bỏ tên+gộp giao hoán, set/map giao hoán, enum gồm tên, list có thứ tự; `HashIndex.so_none` buộc quét tuyến tính khi chỉ mục chứa entry `None` (ca chéo trùng-tên/không-trùng-tên); probe 10k khoá bản ghi ~5,0s→25ms debug; `gate --fast` PASS hai máy, `vis-diff` 100000 `lech=0`) |
 | 233 | **Biên return/container chối int→float trong khi `let` nhận (không nhất quán có chủ đích đợt này)**: `return 1` vào `-> float`, `list[float]=[1,2]`, enum annot… bị `VS0412` trong khi `let x: float = 1` được nhận; lát #227 giữ chối các biên này theo Q2 và chỉ sửa các biên đang nhận. | Quyết định Agent 0 Q2 (VD-597) | **đóng ở ST-514b** (Agent 0 chốt có điều kiện sau ST-514: định giá mở rẻ hơn giữ-chối nên lát #227 mở return/container/enum/Some ở tầng hạ luôn, corpus đổi 0; plain vào `float?` và generic suy-`T` giữ chối) |
 | 234 | **Variadic trait cần cờ riêng khi gỡ impl-match variadic**: lát trait_methods (ST-514a) kiểm `want=list[elem]` nguyên xi cho ô `...rest` và không kiểm đối số thừa theo phần tử — hiện vacuous vì impl-match variadic chối cả hai cách viết impl; khi gỡ impl-match variadic bắt buộc thêm cờ `variadic` + unwrap như `kiem_args`. | Rà soát lát 1 ST-514 (`lat1-diff-review-iceman`) · Agent 0 ghi sổ sau ST-514 | **mở** (chưa làm; nằm cùng lát gỡ impl-match variadic trong tương lai) |
 | 235 | **`lower_fn` tra sym bằng `.find()` đầu tiên (điểm 14)**: hai thân cùng `(type, method)` khác trait có thể dùng chung sym ở tầng HIR (probe: cùng `sym=21`) — hiện bị VS0302/VS0403 che ở CLI (trừ ngoại lệ generic `[T]` vs `[int]` crash lớn tiếng VS0501). Bắt buộc sửa kèm VD nới VS0302/khoá bộ ba tương lai. | Recon P1 ST-514 điểm 14 · đối chiếu lát 3 | **mở** (ghi sổ theo VD-597 Q3; không sửa trong ST-514) |
@@ -445,15 +445,15 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 | Chỉ số | Số |
 |---|---|
 | Tổng dòng bảng chính | **250** (1..250; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **12** (#225, #232, #234, #235, #237, #239, #240, #241, #245, #248, #249, #250) |
-| `đóng` | **233** |
+| `mở` | **11** (#225, #234, #235, #237, #239, #240, #241, #245, #248, #249, #250) |
+| `đóng` | **234** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
 | Không phải nợ (điều hướng `#141`) | **1** |
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 12 mở + 233 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **250** dòng.
+Kiểm: 11 mở + 234 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **250** dòng.
 
 ## 9. Nhật ký cập nhật
 
