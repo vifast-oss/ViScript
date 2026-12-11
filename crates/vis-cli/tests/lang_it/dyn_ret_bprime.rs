@@ -1009,4 +1009,41 @@ fn main():
 "#,
         "hi\n",
     );
+    // Đường `?.`: sugar vẫn thắng user ở cả hai engine (hậu-audit AJ), còn
+    // method trait người dùng không có lõi/sugar tương ứng thì chạy.
+    chay_hai_ok(
+        "prim230usershow",
+        r#"
+trait Hien:
+    fn show(self) -> str
+impl Hien for str:
+    fn show(self) -> str:
+        "custom:" + self
+fn main():
+    let s = "hi"
+    print(s.show())
+"#,
+        "custom:hi\n",
+    );
+    chay_hai_ok(
+        "prim230opt",
+        r#"
+trait Cat:
+    fn trim(self) -> str
+trait Dai:
+    fn dai(self) -> int
+impl Cat for str:
+    fn trim(self) -> str:
+        "USER-TRIM"
+impl Dai for str:
+    fn dai(self) -> int:
+        99
+fn main():
+    let s: str? = " hi "
+    print(s?.trim())
+    print(s?.dai())
+    print(s?.show())
+"#,
+        "Some(hi)\nSome(99)\nSome( hi )\n",
+    );
 }

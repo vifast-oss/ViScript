@@ -490,6 +490,12 @@ impl Host for Vm<'_> {
             Value::Char(_) => "char".into(),
             Value::Path(_) => "path".into(),
             Value::Unit => "()".into(),
+            // **ST-516 S4 hậu-audit**: tên host cho stream/số-đơn-vị để impl người dùng
+            // trên các kiểu này tra trúng thay vì rơi "<unknown>".
+            Value::Stream(_) => "stream".into(),
+            Value::Size(_) => "size".into(),
+            Value::Duration(_) => "duration".into(),
+            Value::Percent(_) => "percent".into(),
             _ => "<unknown>".into(),
         };
         if let Some(&fi) = self.dyn_methods.get(&(tn.clone(), method.to_string())) {

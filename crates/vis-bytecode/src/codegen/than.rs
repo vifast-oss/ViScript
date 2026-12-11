@@ -865,8 +865,13 @@ impl Emit<'_> {
             &inner,
             None | Some(Type::Record(_)) | Some(Type::Enum(_)) | Some(Type::TypeRef { .. })
         );
+        // **ST-516 S4 hậu-audit (AJ)**: chốt symbol trực tiếp chỉ cho
+        // Record/Enum/TypeRef; nguyên thủy/container rơi về `CallMethod`
+        // để sugar/lõi thắng impl người dùng như interp (tránh VM chốt
+        // user cho `?.trim()` trong khi interp đi sugar).
         let sym = inner
             .as_ref()
+            .filter(|t| matches!(t, Type::Record(_) | Type::Enum(_) | Type::TypeRef { .. }))
             .and_then(|t| self.g.mret.sym_voi_types(t, name))
             .or_else(|| {
                 if co_the_theo_ten {

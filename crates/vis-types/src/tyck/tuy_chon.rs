@@ -75,6 +75,14 @@ impl<'a> Checker<'a> {
         if let Some(t) = super::expr::phu::kiem_std_method(self, &recv, name, args, span) {
             return Some(t);
         }
+        // **ST-516 S4 (#230)**: thử impl người dùng (core > sugar > user) —
+        // trước `show` đa dụng để chữ ký `show` của user được validate như
+        // mọi method khác (runtime vốn ưu tiên user, hậu-audit AJ).
+        if du_dieukien_user(&recv) {
+            if let Some((t, _)) = self.kiem_user_method(&recv, name, args, named, span) {
+                return Some(t);
+            }
+        }
         // **ST-516 S4**: `show()` tĩnh cho nguyên thủy/container qua cổng có
         // sẵn `co_show` (Span/Error/record giữ nguyên đường cũ).
         if name == vis_hir::builtin_method::SHOW_UNIVERSAL.ten
@@ -83,12 +91,6 @@ impl<'a> Checker<'a> {
         {
             self.arity(args, 0, name, span);
             return Some(Type::Str);
-        }
-        // **ST-516 S4 (#230)**: thử impl người dùng (core > sugar > user).
-        if du_dieukien_user(&recv) {
-            if let Some((t, _)) = self.kiem_user_method(&recv, name, args, named, span) {
-                return Some(t);
-            }
         }
         // Giữ nguyên văn chẩn đoán cũ cho set/stream khi vẫn không có impl
         // (hai nhánh này nay rơi xuống đây thay vì dừng ở `kiem_method`).
@@ -196,68 +198,78 @@ impl<'a> Checker<'a> {
                 return Type::Error;
             }
         };
-        let ret = if let Some((t, is_async)) =
-            self.kiem_user_method(&inner, name, args, named, span)
-        {
-            // Đường `?.` giữ nguyên vị trí đầu của impl người dùng (VD-269);
-            // async trả `Task[ret]` thẳng, không qua `nang_optional` (VD-284).
-            if is_async {
-                return t;
+        // **ST-516 S4 hậu-audit (AJ)**: receiver nguyên thủy/container đi
+        // theo thứ tự lõi > sugar > user > show như đường tĩnh; receiver
+        // khác giữ nguyên thứ tự user-trước của VD-269. Async trả thẳng
+        // `Task[ret]` không qua `nang_optional` ở cả hai đường (VD-284).
+        let ret_opt: Option<(Type, bool)> = if du_dieukien_user(&inner) {
+            if let Some(t) = self.kiem_method(&inner, name, args, span) {
+                Some((t, false))
+            } else if let Some(t) =
+                super::expr::phu::kiem_std_method(self, &inner, name, args, span)
+            {
+                Some((t, false))
+            } else if let Some(r) = self.kiem_user_method(&inner, name, args, named, span) {
+                Some(r)
+            } else if name == vis_hir::builtin_method::SHOW_UNIVERSAL.ten && self.co_show(&inner) {
+                self.arity(args, 0, name, span);
+                Some((Type::Str, false))
+            } else {
+                None
             }
-            t
+        } else if let Some(r) = self.kiem_user_method(&inner, name, args, named, span) {
+            Some(r)
         } else if let Some(t) = self.kiem_method(&inner, name, args, span) {
-            t
-        } else if let Some(t) = super::expr::phu::kiem_std_method(self, &inner, name, args, span) {
-            t
-        } else if name == vis_hir::builtin_method::SHOW_UNIVERSAL.ten
-            && du_dieukien_user(&inner)
-            && self.co_show(&inner)
-        {
-            // **ST-516 S4**: `show()` tĩnh qua `?.` cho nguyên thủy/container.
-            self.arity(args, 0, name, span);
-            Type::Str
+            Some((t, false))
         } else {
-            if inner.is_error() {
+            super::expr::phu::kiem_std_method(self, &inner, name, args, span).map(|t| (t, false))
+        };
+        let ret = match ret_opt {
+            Some((t, true)) => return t,
+            Some((t, false)) => t,
+            None => {
+                if inner.is_error() {
+                    return Type::Error;
+                }
+                // **ST-516 S4**: giữ nguyên văn chẩn đoán cũ cho set/stream khi
+                // mọi bước trên đều trượt (hai nhánh này trước đây dừng ở
+                // `kiem_method` bằng đúng hai câu này).
+                match &inner {
+                    Type::Set(_) => {
+                        self.diag(
+                            MISMATCH,
+                            format!("`set` không có phương thức `{name}`"),
+                            span,
+                        );
+                        return Type::Error;
+                    }
+                    Type::Stream(_) => {
+                        self.diag(
+                            MISMATCH,
+                            format!("`stream` không có phương thức `{name}`"),
+                            span,
+                        );
+                        return Type::Error;
+                    }
+                    _ => {}
+                }
+                // Bản ghi/enum: giữ mã "không có trường" `VS0405` (cùng sổ với `?.f` lạ) nhưng nói
+                // rõ **phương thức** để không gợi ý sai; kiểu khác giữ `VS0403` như gọi phương thức
+                // thường trên kiểu không có phương thức.
+                let (code, what) = match &inner {
+                    Type::Record(_) | Type::Enum(_) => (vis_diag::ma_truong(), "phương thức"),
+                    _ => (NO_FIELD, "phương thức"),
+                };
+                self.diag(
+                    code,
+                    format!(
+                        "`{}` không có {what} `{name}` (VD-269 — kiểm tra `impl`/tên)",
+                        self.show(&inner)
+                    ),
+                    span,
+                );
                 return Type::Error;
             }
-            // **ST-516 S4**: giữ nguyên văn chẩn đoán cũ cho set/stream khi
-            // mọi bước trên đều trượt (hai nhánh này trước đây dừng ở
-            // `kiem_method` bằng đúng hai câu này).
-            match &inner {
-                Type::Set(_) => {
-                    self.diag(
-                        MISMATCH,
-                        format!("`set` không có phương thức `{name}`"),
-                        span,
-                    );
-                    return Type::Error;
-                }
-                Type::Stream(_) => {
-                    self.diag(
-                        MISMATCH,
-                        format!("`stream` không có phương thức `{name}`"),
-                        span,
-                    );
-                    return Type::Error;
-                }
-                _ => {}
-            }
-            // Bản ghi/enum: giữ mã "không có trường" `VS0405` (cùng sổ với `?.f` lạ) nhưng nói
-            // rõ **phương thức** để không gợi ý sai; kiểu khác giữ `VS0403` như gọi phương thức
-            // thường trên kiểu không có phương thức.
-            let (code, what) = match &inner {
-                Type::Record(_) | Type::Enum(_) => (vis_diag::ma_truong(), "phương thức"),
-                _ => (NO_FIELD, "phương thức"),
-            };
-            self.diag(
-                code,
-                format!(
-                    "`{}` không có {what} `{name}` (VD-269 — kiểm tra `impl`/tên)",
-                    self.show(&inner)
-                ),
-                span,
-            );
-            return Type::Error;
         };
         vis_hir::nang_optional(ret)
     }
