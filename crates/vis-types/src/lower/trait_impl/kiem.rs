@@ -106,6 +106,23 @@ impl<'a> Lowerer<'a> {
                         }
                     }
                 }
+            } else if let Some(ten) = self.ten_chuan(&ty) {
+                // **ST-516 (#236 hàng 19)**: phía mới inherent gặp prior là
+                // **wrapper thân mặc định** xuyên module (đối xứng điểm B ở
+                // trên; điểm A ở lượt 1d chỉ bắt chiều inherent-hạ-trước).
+                // prior derives bị loại (`der`) để giữ luật VD-93 "inherent
+                // thắng derives lặng"; prior inherent-thật bị mẫu `Some(ta)`
+                // loại vì E1 tên trần đã lo.
+                if let Some((Some(ta), mac, der, sym_cu, mod_cu)) = self.tim_cung_cap(&ten, &mn) {
+                    if mac && !der {
+                        let vt = self.vi_tri_khai(sym_cu, mod_cu);
+                        let msg = format!(
+                            "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{ta}`{vt} — không dùng chung tên với bản inherent"
+                        );
+                        self.diag(&NAME_CODES[1], msg, m.span);
+                        da_phat_b = true;
+                    }
+                }
             }
             self.suppress_dup = diff_type_same_name || da_phat_b;
             let sym = self.declare(&mn, SymKind::Item, m.span, None);

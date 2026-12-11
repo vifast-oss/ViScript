@@ -525,3 +525,115 @@ fn derives_lib_gap_trait_b_mot_vs0302() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-516 (#236 hàng 19)**: thân mặc định ở module `a` + inherent cùng tên
+/// ở module `b` ⇒ đúng **một** `VS0302` tại điểm inherent (trước bản vá:
+/// lặng, `dyn A` gọi trúng inherent thắng).
+#[test]
+fn hang19_inherent_gap_mac_dinh_bi_vs0302() {
+    let (d, p) = cay(
+        "hang19",
+        &[
+            (
+                "a.vis",
+                r#"pub trait A:
+    fn a(self) -> str
+    fn m(self) -> str:
+        "A-default"
+
+pub type HocSinh:
+    ten: str
+
+impl A for HocSinh:
+    fn a(self) -> str:
+        "a-id"
+"#,
+            ),
+            (
+                "b.vis",
+                r#"use ./a
+
+impl HocSinh:
+    fn m(self) -> str:
+        "inherent-B"
+"#,
+            ),
+            (
+                "main.vis",
+                r#"use ./a
+use ./b
+
+fn qua_a(x: dyn A) -> str:
+    x.m()
+
+fn main():
+    let h: HocSinh = HocSinh(ten: "An")
+    print("dynA=" + qua_a(h))
+"#,
+            ),
+        ],
+    );
+    let (c, co, ce) = check_tep(&p);
+    assert_eq!(
+        c, 1,
+        "hang19: `vis check` phải đỏ\nstdout: {co}\nstderr: {ce}"
+    );
+    let [a, b] = hai_duong(&p);
+    for (name, o) in [("interp", &a), ("vm", &b)] {
+        assert_eq!(o.0, 2, "{name}: phải exit 2: {o:?}");
+        assert_eq!(
+            o.2.matches("VS0302").count(),
+            1,
+            "{name}: đúng một VS0302, stderr: {}",
+            o.2
+        );
+        assert!(
+            o.2.contains("thân mặc định của trait `A`"),
+            "{name}: thiếu tên trait sở hữu thân mặc định: {}",
+            o.2
+        );
+        assert!(o.2.contains("bản inherent"), "{name}: {}", o.2);
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-516 (#236 hàng 19)**: chiều derives âm — `derives Show` ở module
+/// `a` + inherent `show` ở module `b` vẫn lặng inherent-thắng qua `dyn`
+/// (luật VD-93; bản vá chỉ loại prior `la_derives`).
+#[test]
+fn hang19_derives_show_inherent_van_thang_vd93() {
+    chay_duoc(
+        "hang19-derives",
+        &[
+            (
+                "a.vis",
+                r#"pub type HocSinh derives Show:
+    ten: str
+"#,
+            ),
+            (
+                "b.vis",
+                r#"use ./a
+
+impl HocSinh:
+    fn show(self) -> str:
+        "inherent-show"
+"#,
+            ),
+            (
+                "main.vis",
+                r#"use ./a
+use ./b
+
+fn qua(x: dyn Show) -> str:
+    x.show()
+
+fn main():
+    let h: HocSinh = HocSinh(ten: "An")
+    print("dynShow=" + qua(h))
+"#,
+            ),
+        ],
+        "dynShow=inherent-show\n",
+    );
+}
