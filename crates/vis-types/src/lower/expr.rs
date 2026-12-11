@@ -81,10 +81,12 @@ impl<'a> Lowerer<'a> {
                     .map(|t| t.text.clone())
                     .unwrap_or_default();
                 let op = un_op(&op_text).unwrap_or(vis_hir::hir::UnOp::Neg);
+                // **ST-524a (VD-617)**: truyền `expect` xuống con của `Neg` để literal
+                // `-1` vào `float`/`float?` được hạ thành Float thật (kể cả `--1`).
                 let expr = node
                     .children()
                     .next()
-                    .map(|c| self.lower_expr(c))
+                    .map(|c| self.lower_expr_as(c, expect.clone()))
                     .unwrap_or(HExpr::Error { span });
                 // **VD-266**: gộp `-` quanh literal `int` ở **biên** 2^63. Lexer cho qua độ lớn
                 // `i64::MAX + 1` (để `-9223372036854775808` thành `i64::MIN`), nên nếu không gộp

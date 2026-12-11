@@ -465,7 +465,8 @@ fn intfloat_cac_bien_luu_float_that() {
 
 /// #227 (Agent 0 chốt có điều kiện): mở return/container/Some ở tầng hạ —
 /// chi phí mở rẻ hơn giữ-chối (định giá ở báo cáo lat2-open-vs-keep-cost),
-/// corpus đổi 0. Plain `1` vào `float?` (không bóc Opt) vẫn chối.
+/// corpus đổi 0. **ST-524a (VD-617)** mở thêm `float? = 1` (một lớp Opt);
+/// `float?? = 1`, biến `int` thường và `int? → float?` vẫn chối.
 #[test]
 fn intfloat_mo_return_container() {
     chay_sach(
@@ -478,9 +479,34 @@ fn intfloat_mo_return_container() {
         "use std.json\nfn main():\n    let ys: list[float] = [1, 2]\n    print(json.encode(ys))\n    let x: float? = Some(1)\n    print(json.encode(x))\n",
         "Ok([1.0,2.0])\nOk(1.0)\n",
     );
-    tu_choi_ma(
+    chay_sach(
         "intfloat-plain-opt",
-        "fn main():\n    let x: float? = 1\n    print(x)\n",
+        "use std.json\nfn main():\n    let x: float? = 1\n    let y: float? = -1\n    print(json.encode(x))\n    print(json.encode(y))\n",
+        "Ok(1.0)\nOk(-1.0)\n",
+    );
+    tu_choi_ma(
+        "intfloat-bien-int",
+        "fn main():\n    let i: int = 1\n    let f: float = i\n",
         "VS0412",
+    );
+    tu_choi_ma(
+        "intfloat-intopt",
+        "fn main():\n    let i: int? = 1\n    let f: float? = i\n",
+        "VS0412",
+    );
+    tu_choi_ma(
+        "intfloat-floatopt2",
+        "fn main():\n    let f: float?? = 1\n",
+        "VS0412",
+    );
+}
+
+/// **ST-524a (VD-617)** — #239: literal âm (`-1`, `--1`) vào float/return/đối số/container.
+#[test]
+fn intfloat_neg_literal() {
+    chay_sach(
+        "intfloat-neg",
+        "use std.json\nfn f() -> float:\n    return -1\nfn g(x: float) -> float:\n    return x\nfn main():\n    let a: float = -1\n    let b: float = --1\n    print(json.encode(a))\n    print(json.encode(b))\n    print(json.encode(f()))\n    print(json.encode(g(-2)))\n    let xs: list[float] = [1.0, -1]\n    print(json.encode(xs))\n",
+        "Ok(-1.0)\nOk(1.0)\nOk(-1.0)\nOk(-2.0)\nOk([1.0,-1.0])\n",
     );
 }

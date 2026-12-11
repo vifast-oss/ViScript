@@ -67,8 +67,14 @@ impl<'a> Lowerer<'a> {
         }
         // **ST-514 lát 2 (#227)**: expect `Float` ⇒ phát Float thật thay vì Int
         // trá hình (mở return/container theo quyết định có điều kiện của Agent 0).
-        // Không bóc Opt: `let x: float? = 1` giữ chối như hôm nay (ghi sổ #233).
-        let muon_float = kind == LitKind::Int && expect.as_ref() == Some(&Type::Float);
+        // **ST-524a (VD-617)**: nhận thêm `Opt(Float)` **một lớp** — auto-lift `T → T?`
+        // của interp/codegen bọc `Some(Float)` tại let/gán/return.
+        let muon_float = kind == LitKind::Int
+            && match expect.as_ref() {
+                Some(Type::Float) => true,
+                Some(Type::Opt(inner)) => matches!(inner.as_ref(), Type::Float),
+                _ => false,
+            };
         let (kind, text) = if muon_float {
             match so_nguyen_thap_phan(&t.text) {
                 Some(s) => (LitKind::Float, s),

@@ -23,8 +23,19 @@ pub(super) fn la_none_dich_opt(to: &Type) -> bool {
 }
 
 /// `true` nếu biểu thức là **literal số nguyên** (§3.5: chỉ literal được nâng `int → float`).
+///
+/// **ST-524a (VD-617)**: `-1` là `HExpr::Un { op: Neg, expr: Lit(Int) }`; nhận đệ quy **chỉ qua
+/// `Neg`** để literal phủ định cũng được nâng, nhưng **không** nới biến `int` thường.
 pub(crate) fn is_int_lit(e: &HExpr) -> bool {
-    matches!(e, HExpr::Lit { lit, .. } if lit.kind == vis_hir::hir::LitKind::Int)
+    match e {
+        HExpr::Lit { lit, .. } => lit.kind == vis_hir::hir::LitKind::Int,
+        HExpr::Un {
+            op: vis_hir::hir::UnOp::Neg,
+            expr,
+            ..
+        } => is_int_lit(expr),
+        _ => false,
+    }
 }
 
 /// Kiểu **không thuộc VS0** (VD-48(a)) — vẫn `VS0301` nhưng thông điệp nêu rõ vis-std/vòng 2.

@@ -936,6 +936,13 @@ impl<'a> Checker<'a> {
         if matches!((from, to), (Type::Int, Type::Float)) && vd238::is_int_lit(e) {
             return true;
         }
+        // **ST-524a (VD-617)**: literal `int` vào `float?` — **đúng một lớp** `Opt`;
+        // `float?? = 1` vẫn chối. Auto-lift `T → T?` của interp/codegen bọc `Some` sau đó.
+        if let Type::Opt(inner) = to {
+            if matches!((from, inner.as_ref()), (Type::Int, Type::Float)) && vd238::is_int_lit(e) {
+                return true;
+            }
+        }
         // ST-35: `Or.Trai(1)` gán vào `Or[int, str]` — kiểm **đối số biến thể** theo bản
         // instantiation (bản gốc đã xoá kiểu nên không tự bắt được).
         if let (HExpr::EnumLit { variant, args, .. }, Type::Enum(inst)) = (e, to) {
