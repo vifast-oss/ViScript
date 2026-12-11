@@ -223,7 +223,8 @@ fn mo_b_chan_doan_b() {
     assert!(out.contains(&format!(r#""uri":"{ub}""#)), "{out}");
     assert!(!out.contains(&ua), "không được publish a: {out}");
     assert_eq!(dem_ca(&out), 1, "đúng 1 lỗi b: {out}");
-    assert!(out.contains(r#""line":3,"character":4"#), "{out}");
+    // ST-514 lát B′: chẩn đoán `return` nay ở vị trí biểu thức (cột 11), không phải từ khoá `return` (cột 4).
+    assert!(out.contains(r#""line":3,"character":11"#), "{out}");
     let _ = std::fs::remove_dir_all(&d);
 }
 

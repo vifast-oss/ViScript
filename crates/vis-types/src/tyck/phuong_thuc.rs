@@ -134,6 +134,7 @@ impl<'a> Checker<'a> {
             self.generic_scope = luu;
 
             let saved_ret = self.cur_ret.replace(ret.clone());
+            let saved_raw = self.cur_ret_raw.replace(m.ret.clone());
             // **VD-259/VD-262**: `break`/`continue` không xuyên biên hàm — đặt lại ngữ cảnh.
             let saved_loop = std::mem::replace(&mut self.loop_depth, 0);
             let saved_value = std::mem::replace(&mut self.in_value, false);
@@ -145,6 +146,7 @@ impl<'a> Checker<'a> {
             self.in_value = saved_value;
             self.loop_depth = saved_loop;
             self.cur_ret = saved_ret;
+            self.cur_ret_raw = saved_raw;
         }
     }
 }

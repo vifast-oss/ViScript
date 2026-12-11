@@ -321,6 +321,8 @@ impl<'a> Checker<'a> {
                 }
                 let saved = self.cur_ret.clone();
                 self.cur_ret = None;
+                let saved_raw = self.cur_ret_raw.clone();
+                self.cur_ret_raw = None;
                 // **VD-259**: `break`/`continue` không xuyên biên lambda; use-set riêng.
                 let saved_loop = std::mem::replace(&mut self.loop_depth, 0);
                 let saved_value = std::mem::replace(&mut self.in_value, false);
@@ -340,11 +342,39 @@ impl<'a> Checker<'a> {
                 self.loop_depth = saved_loop;
                 self.bo_qua_gan_pt = saved_gan;
                 self.cur_ret = saved;
+                self.cur_ret_raw = saved_raw;
                 let declared = self.resolve_ann(ret, *span);
                 let out = if declared.is_error() {
                     body_ty
                 } else {
-                    self.coerce(&body_ty, &declared, *span, "thân lambda");
+                    // **ST-514 lát B′**: thân lambda cũng nối B′ (cổng chặt qua dest_raw
+                    // là kiểu khai báo của lambda). Stmts: chỉ khi đuôi là biểu thức.
+                    let dest_raw = (*ret).clone();
+                    match body {
+                        vis_hir::hir::HBody::Expr(e) => {
+                            self.coerce_e_dest(
+                                e,
+                                &body_ty,
+                                &declared,
+                                Some(&dest_raw),
+                                "thân lambda",
+                            );
+                        }
+                        vis_hir::hir::HBody::Stmts(st) => match st.last() {
+                            Some(vis_hir::hir::HStmt::Expr(e)) => {
+                                self.coerce_e_dest(
+                                    e,
+                                    &body_ty,
+                                    &declared,
+                                    Some(&dest_raw),
+                                    "thân lambda",
+                                );
+                            }
+                            _ => {
+                                self.coerce(&body_ty, &declared, *span, "thân lambda");
+                            }
+                        },
+                    }
                     declared
                 };
                 self.tra_env(snap);

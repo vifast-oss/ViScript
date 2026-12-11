@@ -96,14 +96,14 @@ fn loi_trong_fn_a() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// (c) lỗi trong b.vis ở dòng ≥5 ⇒ b.vis, line/col đúng trên b (dòng 5, cột 5).
+/// (c) lỗi trong b.vis ở dòng ≥5 ⇒ b.vis, line/col đúng trên b (dòng 5, cột 12 — vị trí biểu thức sau `return`, ST-514 lát B′).
 #[test]
 fn loi_trong_b_dong_sau() {
     let d = tam("b");
     ghi(&d, "a.vis", "use ./b\nprint(1)\n");
     ghi(&d, "b.vis", "pub fn f() -> int:\n\n\n\n    return \"s\"\n");
     let out = parse_json(&check_json(&d));
-    assert_eq!(out, "a.vis|0|||\nb.vis|1|VS0412|5|5|error\n", "{out}");
+    assert_eq!(out, "a.vis|0|||\nb.vis|1|VS0412|5|12|error\n", "{out}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -115,7 +115,7 @@ fn loi_ca_hai_tep() {
     ghi(&d, "b.vis", "pub fn f() -> int:\n\n\n\n    return \"t\"\n");
     let out = parse_json(&check_json(&d));
     assert_eq!(
-        out, "a.vis|1|VS0412|2|14|error\nb.vis|1|VS0412|5|5|error\n",
+        out, "a.vis|1|VS0412|2|14|error\nb.vis|1|VS0412|5|12|error\n",
         "{out}"
     );
     let _ = std::fs::remove_dir_all(&d);

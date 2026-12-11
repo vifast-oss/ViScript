@@ -199,6 +199,9 @@ pub(crate) struct Checker<'a> {
     item_types: Vec<(String, Type)>,
     /// Kiểu trả về của hàm đang kiểm (`None` = đang ở cấp tệp).
     cur_ret: Option<Type>,
+    /// **ST-514 lát B′**: kiểu trả **khai báo gốc** (chưa erase/resolve — `TypeRef{Hop,[T]}`)
+    /// của hàm/method đang kiểm, làm đích cổng chặt khi ghi B′ ở return. `None` trong lambda.
+    cur_ret_raw: Option<Type>,
     /// >0 ⇒ **không** ghi chẩn đoán (lượt khai báo trước, tránh báo trùng — ST-12b).
     quiet: u32,
     /// Chữ ký đầy đủ của hàm **khai trong tệp** (tên tham số + có mặc định), theo `sym`.
@@ -241,6 +244,7 @@ impl<'a> Checker<'a> {
             file_expr_types: Vec::new(),
             item_types: Vec::new(),
             cur_ret: None,
+            cur_ret_raw: None,
             quiet: 0,
             sigs: vec![None; n],
             loop_depth: 0,
@@ -538,6 +542,7 @@ impl<'a> Checker<'a> {
                 let ret = self.chuan(&erase_gen(&raw_ret, &f.generics));
                 self.generic_scope = luu;
                 let saved = self.cur_ret.replace(ret.clone());
+                let saved_raw = self.cur_ret_raw.replace(f.ret.clone());
                 // **VD-259**: `break`/`continue` không xuyên biên hàm — đặt lại ngữ cảnh.
                 let saved_loop = std::mem::replace(&mut self.loop_depth, 0);
                 let saved_value = std::mem::replace(&mut self.in_value, false);
@@ -547,6 +552,7 @@ impl<'a> Checker<'a> {
                 self.in_value = saved_value;
                 self.loop_depth = saved_loop;
                 self.cur_ret = saved;
+                self.cur_ret_raw = saved_raw;
             }
             HItem::Rec(r) => truong::kiem_khai_rec(self, r),
             HItem::Enum(e) => truong::kiem_khai_enum(self, e),
@@ -844,7 +850,8 @@ impl<'a> Checker<'a> {
                                 *span,
                             );
                         } else if !want.is_error() {
-                            self.coerce(&t, &want, *span, "`return`");
+                            let dest_raw = self.cur_ret_raw.clone();
+                            self.coerce_e_dest(e, &t, &want, dest_raw.as_ref(), "`return`");
                         }
                     }
                     None => {

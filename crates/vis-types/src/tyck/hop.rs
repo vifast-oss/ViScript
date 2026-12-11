@@ -396,7 +396,61 @@ impl<'a> Checker<'a> {
 
     /// Ép kiểu **có biết biểu thức nguồn**: chỉ nâng `int → float` khi nguồn là **literal** số
     /// nguyên (§3.5, ngoại lệ duy nhất của "không chuyển đổi ngầm").
+    /// **ST-514 lát B′ return**: `coerce_e` có cổng đích tường minh — `dest_raw` là
+    /// kiểu đích **khai báo gốc** (chưa erase) để cổng chặt ghi ngược id cho trường
+    /// generic `Var`/`Call` mang `{error}` ở lớp đã xoá nhưng khớp `args[pos]` gốc.
+    pub(crate) fn coerce_e_dest(
+        &mut self,
+        e: &HExpr,
+        from: &Type,
+        to: &Type,
+        dest_raw: Option<&Type>,
+        what: &str,
+    ) -> bool {
+        let gate = dest_raw.and_then(|d| self.trich_dest(d));
+        self.coerce_e_g(e, from, to, what, gate)
+    }
+
+    /// Trích `(base, args)` từ kiểu đích khai báo gốc: bóc mọi lớp `Opt`, rồi
+    /// `TypeRef` đã khai ⇒ base + args gốc; `Record(inst)` ⇒ base + args instantiation.
+    fn trich_dest(&self, dest: &Type) -> Option<(RecId, Vec<Type>)> {
+        let mut t = dest.clone();
+        loop {
+            match &t {
+                Type::Opt(inner) => t = (**inner).clone(),
+                Type::TypeRef { name, args }
+                    if (name == "Opt" || name == "Option") && args.len() == 1 =>
+                {
+                    t = args[0].clone();
+                }
+                _ => break,
+            }
+        }
+        match t {
+            Type::TypeRef { name, args } => self.types.find_rec_base(&name).map(|id| (id, args)),
+            Type::Record(id) => match self.types.rec_inst_of(id) {
+                Some((n, args)) => {
+                    let args = args.clone();
+                    self.types.find_rec_base(n).map(|b| (b, args))
+                }
+                None => Some((id, Vec::new())),
+            },
+            _ => None,
+        }
+    }
+
     pub(crate) fn coerce_e(&mut self, e: &HExpr, from: &Type, to: &Type, what: &str) -> bool {
+        self.coerce_e_g(e, from, to, what, None)
+    }
+
+    fn coerce_e_g(
+        &mut self,
+        e: &HExpr,
+        from: &Type,
+        to: &Type,
+        what: &str,
+        gate: Option<(RecId, Vec<Type>)>,
+    ) -> bool {
         // ST-412c: list literal -> list[dyn Trait] kiểm từng phần tử.
         if let (HExpr::List { items, .. }, Type::List(inner)) = (e, to) {
             if let Type::DynTrait(tr) = inner.as_ref() {
@@ -542,9 +596,9 @@ impl<'a> Checker<'a> {
         // tầng hạ chốt vào định nghĩa ẩn danh. Chẩn đoán từ lần kiểm lại bị cắt bỏ
         // để không trùng.
         if let (HExpr::Record { fields, .. }, Type::Record(from_id)) = (e, from) {
-            let la_an_danh = self
-                .types
-                .rec(*from_id)
+            let anon_def = self.types.rec(*from_id).cloned();
+            let la_an_danh = anon_def
+                .as_ref()
                 .is_some_and(|d| d.name.is_none() && d.anonymous);
             if la_an_danh {
                 let mut t_core = self.chuan(to);
@@ -590,8 +644,49 @@ impl<'a> Checker<'a> {
                                 }
                             }
                             if ok_all {
-                                // B′: chỉ ghi ngược id khi không trường nào mang {error}.
-                                if !co_truong_error {
+                                // B′: ghi ngược id khi không trường nào mang {error},
+                                // hoặc cổng chặt: đích gốc symbolic khớp mọi trường
+                                // (`af.ty == args[pos]`, base trùng, arg không lỗi) —
+                                // cứu trường Var/Call generic; BinOp chạm T có
+                                // `af={error}` nên không qua cổng (giữ trap, neo ở test).
+                                let ghi = !co_truong_error
+                                    || gate.as_ref().is_some_and(|(base, args)| {
+                                        let cung_base = *base == *to_id
+                                            || self
+                                                .types
+                                                .rec(*to_id)
+                                                .and_then(|d| d.name.clone())
+                                                .is_some_and(|tn| {
+                                                    self.types
+                                                        .rec(*base)
+                                                        .and_then(|d| d.name.clone())
+                                                        .as_deref()
+                                                        == Some(tn.as_str())
+                                                });
+                                        cung_base
+                                            && def.fields.iter().enumerate().all(|(idx, f)| {
+                                                let Some(Some(pi)) =
+                                                    self.types.rec_pos(*to_id).get(idx)
+                                                else {
+                                                    return false;
+                                                };
+                                                let Some(arg) = args.get(*pi) else {
+                                                    return false;
+                                                };
+                                                if arg.is_error() {
+                                                    return false;
+                                                }
+                                                match &anon_def {
+                                                    Some(ad) => ad
+                                                        .fields
+                                                        .iter()
+                                                        .find(|af| af.name == f.name)
+                                                        .is_some_and(|af| &af.ty == arg),
+                                                    None => false,
+                                                }
+                                            })
+                                    });
+                                if ghi {
                                     self.ghi_rec_ghi(e.span(), *to_id);
                                 }
                                 return true;

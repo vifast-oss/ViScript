@@ -89,7 +89,17 @@ impl<'a> Checker<'a> {
             return;
         }
         if !want.is_error() {
-            self.coerce(&t, want, at, "giá trị trả về");
+            // **ST-514 lát B′**: thân cuối dạng biểu thức đi đường `coerce_e_dest`
+            // để literal ẩn danh được ghi ngược id đích; dạng khác giữ `coerce`.
+            match body.last() {
+                Some(vis_hir::hir::HStmt::Expr(e)) => {
+                    let dest_raw = self.cur_ret_raw.clone();
+                    self.coerce_e_dest(e, &t, want, dest_raw.as_ref(), "giá trị trả về");
+                }
+                _ => {
+                    self.coerce(&t, want, at, "giá trị trả về");
+                }
+            }
         }
     }
 

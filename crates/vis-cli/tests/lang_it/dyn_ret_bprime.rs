@@ -1,0 +1,204 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-514 lát B′ return (VD-597 Q5)**: literal bản ghi ở vị trí `return` (và thân
+//! lambda) được tyck ghi ngược id đích qua `coerce_e_dest` + cổng chặt, nên ép
+//! `dyn` sau đó dispatch đúng thay vì trap `VS0501`. Ca generic-symbolic trường
+//! BinOp chạm `T` giữ trap (neo hành vi, gắn nợ #224).
+
+use std::path::PathBuf;
+use std::process::Command;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+static DEM: AtomicU32 = AtomicU32::new(0);
+
+fn tag_sach(t: &str) -> String {
+    t.chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
+}
+fn tam(tag: &str) -> PathBuf {
+    let tag = tag_sach(tag);
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-dynret-{tag}-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tạo thư mục tạm");
+    d
+}
+fn vis_bin() -> PathBuf {
+    PathBuf::from(env!("CARGO_BIN_EXE_vis"))
+}
+fn chay(args: &[&str], cwd: &PathBuf) -> std::process::Output {
+    let mut cmd = Command::new(vis_bin());
+    if args.first().copied() == Some("run") {
+        cmd.arg("run").arg("--no-cache");
+        for a in &args[1..] {
+            cmd.arg(a);
+        }
+    } else {
+        cmd.args(args);
+    }
+    cmd.current_dir(cwd).output().expect("chạy vis")
+}
+fn stdout(o: &std::process::Output) -> String {
+    String::from_utf8_lossy(&o.stdout).to_string()
+}
+fn stderr(o: &std::process::Output) -> String {
+    String::from_utf8_lossy(&o.stderr).to_string()
+}
+
+const HDR: &str = r#"
+trait Hien:
+    fn hien(self) -> str
+type Hop[T]:
+    v: T
+impl Hien for Hop[int]:
+    fn hien(self) -> str:
+        "Hop {self.v}"
+"#;
+
+/// Chạy cả hai engine kỳ vọng cùng stdout đích (parity interp≡VM).
+fn chay_hai_ok(tag: &str, src: &str, want: &str) {
+    let d = tam(tag);
+    let f = d.join("main.vis");
+    std::fs::write(&f, src).unwrap();
+    let a = chay(&["run", "main.vis"], &d);
+    let b = chay(&["run", "--vm", "main.vis"], &d);
+    assert!(a.status.success(), "interp fail: {}", stderr(&a));
+    assert!(
+        b.status.success(),
+        "vm fail (bin={}): {}",
+        vis_bin().display(),
+        stderr(&b)
+    );
+    assert_eq!(stdout(&a), want);
+    assert_eq!(stdout(&b), want);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Return literal trường Lit → ép dyn tại điểm gọi: dispatch đúng cả hai engine.
+#[test]
+fn ret_lit_ep_dyn() {
+    let src = format!(
+        "{HDR}\nfn tao() -> Hop[int]:\n    return {{v: 2}}\nfn qua(v: dyn Hien) -> str:\n    v.hien()\nfn main():\n    print(qua(tao()))\n"
+    );
+    chay_hai_ok("retlit", &src, "Hop 2\n");
+}
+
+/// Return literal trường Var (tham số cụ thể và generic `T`): cổng chặt ghi id.
+#[test]
+fn ret_var_ep_dyn() {
+    let src = format!(
+        "{HDR}\nfn tao_var(x: int) -> Hop[int]:\n    return {{v: x}}\nfn tao_gen[T](x: T) -> Hop[T]:\n    return {{v: x}}\nfn qua(v: dyn Hien) -> str:\n    v.hien()\nfn main():\n    print(qua(tao_var(4)))\n    print(qua(tao_gen(3)))\n"
+    );
+    chay_hai_ok("retvar", &src, "Hop 4\nHop 3\n");
+}
+
+/// Return literal trường BinOp trên kiểu cụ thể (`Ten`): vt thật nên được cứu.
+#[test]
+fn ret_ten_binop_cu_the() {
+    chay_hai_ok(
+        "rettenbinop",
+        r#"
+trait Hien:
+    fn hien(self) -> str
+type Ten:
+    diem: int
+impl Hien for Ten:
+    fn hien(self) -> str:
+        "diem {self.diem}"
+fn tao() -> Ten:
+    return {diem: 1 + 2}
+fn qua(v: dyn Hien) -> str:
+    v.hien()
+fn main():
+    print(qua(tao()))
+"#,
+        "diem 3\n",
+    );
+}
+
+/// `-> dyn Trait` trả literal trực tiếp: cùng quy tắc với tham số dyn (VD-597 Q5).
+#[test]
+fn ret_dyn_lit_truc_tiep() {
+    chay_hai_ok(
+        "retdynlit",
+        r#"
+trait Hien:
+    fn hien(self) -> str
+type Ten:
+    ten: str
+impl Hien for Ten:
+    fn hien(self) -> str:
+        self.ten
+fn tao() -> dyn Hien:
+    return {ten: "An"}
+fn main():
+    print(tao().hien())
+"#,
+        "An\n",
+    );
+}
+
+/// Thân lambda trả literal vào `Hop[int]`: nối B′ ở site lambda.
+#[test]
+fn ret_lambda_lit_ep_dyn() {
+    let src = format!(
+        "{HDR}\nfn main():\n    let f: fn() -> Hop[int] = fn() -> Hop[int]: {{v: 5}}\n    let d: dyn Hien = f()\n    print(d.hien())\n"
+    );
+    chay_hai_ok("retlambda", &src, "Hop 5\n");
+}
+
+/// **Neo hành vi (gắn #224)**: return `Hop[T]` trường BinOp chạm `T` vào dyn vẫn
+/// trap `VS0501` exit 101 cả hai engine; bản tĩnh cùng thân chạy đúng exit 0.
+#[test]
+fn ret_gen_binop_giu_trap() {
+    let src_trap = format!(
+        "{HDR}\nfn tao_genbin[T](x: T) -> Hop[T]:\n    return {{v: x + 1}}\nfn main():\n    let g = tao_genbin(3)\n    let d: dyn Hien = g\n    print(d.hien())\n"
+    );
+    let d = tam("retgenbinop");
+    let f = d.join("main.vis");
+    std::fs::write(&f, &src_trap).unwrap();
+    for vm in [false, true] {
+        let args: &[&str] = if vm {
+            &["run", "--vm", "main.vis"]
+        } else {
+            &["run", "main.vis"]
+        };
+        let o = chay(args, &d);
+        assert!(!o.status.success(), "gen-binop vào dyn phải trap (vm={vm})");
+        assert_eq!(o.status.code(), Some(101), "vm={vm}: {}", stderr(&o));
+        assert!(
+            stderr(&o).contains("VS0501"),
+            "vm={vm}: cần VS0501, got: {}",
+            stderr(&o)
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+
+    let src_tinh = format!(
+        "{HDR}\nfn tao_genbin[T](x: T) -> Hop[T]:\n    return {{v: x + 1}}\nfn main():\n    let g = tao_genbin(3)\n    print(g)\n"
+    );
+    chay_hai_ok("retgenbinstatic", &src_tinh, "{v: 4}\n");
+}
+
+/// `let y: T = v` trong thân generic: đã bị chối tĩnh `VS0303` từ trước (neo).
+#[test]
+fn ret_let_t_vs0303() {
+    let d = tam("retlett");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        "fn f[T](v: T) -> int:\n    let y: T = v\n    1\nfn main():\n    print(f(3))\n",
+    )
+    .unwrap();
+    let o = chay(&["check", "main.vis"], &d);
+    let s = stderr(&o).to_string() + &stdout(&o);
+    assert!(!o.status.success(), "let y: T phải bị chối: {s}");
+    assert!(s.contains("VS0303"), "cần VS0303, got: {s}");
+    let _ = std::fs::remove_dir_all(&d);
+}

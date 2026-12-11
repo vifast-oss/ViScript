@@ -263,7 +263,7 @@ print(d["files"][1]["diagnostics"][0]["line"], d["files"][1]["diagnostics"][0]["
     let out = py_json(code, &o);
     assert_eq!(
         out.lines().collect::<Vec<_>>(),
-        ["2", "a.vis", "0", "b.vis", "VS0412", "error", "2 5"],
+        ["2", "a.vis", "0", "b.vis", "VS0412", "error", "2 12"],
         "{o}"
     );
     let _ = std::fs::remove_dir_all(&d);
@@ -402,7 +402,7 @@ fn check_json_dedup_tap_khong_doi() {
     assert_eq!(c, 1, "{e}");
     assert_eq!(e, "");
     let mong = format!(
-        "TAP version 13\n1..2\nnot ok 1 - {ca} (common.vis:2:5)\n# VS0412 2:5 `return`: cần `int`, được `str`\nnot ok 2 - {cb} (common.vis:2:5)\n# VS0412 2:5 `return`: cần `int`, được `str`\n"
+        "TAP version 13\n1..2\nnot ok 1 - {ca} (common.vis:2:12)\n# VS0412 2:12 `return`: cần `int`, được `str`\nnot ok 2 - {cb} (common.vis:2:12)\n# VS0412 2:12 `return`: cần `int`, được `str`\n"
     );
     assert_eq!(o, mong);
     let _ = std::fs::remove_dir_all(&d);
