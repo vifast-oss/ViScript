@@ -183,6 +183,17 @@ impl<'a> Checker<'a> {
         let recv = self.kiem_expr(base);
         let inner = match &recv {
             Type::Error => return Type::Error,
+            // **ST-526a (VD-620)**: base `Unknown` chưa suy ⇒ giữ `Unknown` trong
+            // `Opt` thay vì phát `VS0412` oan; args vẫn được kiểm để không bỏ lỗi.
+            Type::Unknown => {
+                for a in args {
+                    let _ = self.kiem_expr(a);
+                }
+                for (_, a) in named {
+                    let _ = self.kiem_expr(a);
+                }
+                return Type::Opt(Box::new(Type::Unknown));
+            }
             Type::Opt(t) => (**t).clone(),
             other => {
                 // **VD-269**: cùng luật với `?.` trường (VD-242 §3.2): base phải `Option[U]`.
@@ -230,6 +241,11 @@ impl<'a> Checker<'a> {
             None => {
                 if inner.is_error() {
                     return Type::Error;
+                }
+                // **ST-526a (VD-620)**: inner `Unknown` ⇒ trả `Opt[Unknown]`,
+                // không biến thành `VS0403` sai mã (args đã kiểm qua `kiem_method`).
+                if inner.is_unknown() {
+                    return Type::Opt(Box::new(Type::Unknown));
                 }
                 // **ST-516 S4**: giữ nguyên văn chẩn đoán cũ cho set/stream khi
                 // mọi bước trên đều trượt (hai nhánh này trước đây dừng ở

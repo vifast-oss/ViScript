@@ -19,7 +19,9 @@ impl<'a> Checker<'a> {
         // **ST-239 (VD-242 Q2=A + §3.2, ca 6)**: `?.` chỉ có nghĩa trên base `Option[U]`.
         // Base thường `U` phải dùng `.`; cả hai engine từng chấp nhận chương trình sai
         // (interp trả trường thô, VM bọc `Some` rồi trap) ⇒ từ chối tĩnh `VS0412`.
-        if optional && !matches!(bt, Type::Opt(_) | Type::Error) {
+        // **ST-526a (VD-620)**: base `Unknown` chưa suy — không phát `VS0412` oan;
+        // trả `Opt[Unknown]` để cổng kiểu-cuối vẫn bắt nếu có annot.
+        if optional && !matches!(bt, Type::Opt(_) | Type::Error | Type::Unknown) {
             self.diag(
                 MISMATCH,
                 format!(
@@ -32,6 +34,7 @@ impl<'a> Checker<'a> {
         }
         match &bt {
             Type::Error => Type::Error,
+            Type::Unknown if optional => Type::Opt(Box::new(Type::Unknown)),
             Type::Unknown => Type::Unknown,
             Type::Record(id) => match self.types.field(*id, name) {
                 Some(f) => f.ty.clone(),

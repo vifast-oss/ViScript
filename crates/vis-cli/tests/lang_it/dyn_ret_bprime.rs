@@ -931,6 +931,37 @@ fn main():
 "#,
         "VS0412",
     );
+    // **ST-526a (VD-620)**: `?.` trên base `Unknown` trả `Opt[Unknown]` thay vì
+    // `VS0412` oan ("cần base Option[U]") — args vẫn được kiểm.
+    chay_hai_ok(
+        "unkoptsome",
+        r#"
+fn main():
+    let f = fn(x):
+        print(x?.upper() ?? "none")
+    f(Some("s"))
+"#,
+        "S\n",
+    );
+    chay_hai_ok(
+        "unkoptfield",
+        r#"
+fn main():
+    let f = fn(x):
+        print(x?.v ?? -1)
+    f(Some({v: 7}))
+"#,
+        "7\n",
+    );
+    chay_hai_loi(
+        "unkoptconcrete",
+        r#"
+fn main():
+    let x: int = 1
+    print(x?.upper())
+"#,
+        "VS0412",
+    );
     chay_hai_ok(
         "unkmethfree",
         r#"
