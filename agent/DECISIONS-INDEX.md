@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-611`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-612`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **600** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **601** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -614,3 +614,4 @@
 | VD-609 | Đóng #248-B: container chứa `Unknown` qua Call/Method bị bắt; không mở ngoại lệ Opt, mở `rong` qua phương thức giữ-rỗng | đã chốt | 8962 |
 | VD-610 | Đóng #250: concrete → `dyn` trong Opt/map/Result/tuple/lồng hai lớp; nâng `Opt` đúng một lớp có guard, Tier B generic record/enum hoãn | đã chốt | 8972 |
 | VD-611 | Mở Sóng ST-518: `str.slice`/`list.slice` (API 318→320), bộ ví dụ thư viện, tài liệu thư viện chuẩn, và kết luận về chẩn đoán đa ngữ | đã chốt | 8982 |
+| VD-612 | Mở Sóng ST-519: `regex.escape` + `json.decode_lines` (API 320→322), tài liệu CLI/web, báo cáo R134 | đã chốt | 8995 |
