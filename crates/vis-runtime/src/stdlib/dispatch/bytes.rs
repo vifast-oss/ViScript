@@ -20,7 +20,7 @@ fn bytes_arg<'a>(args: &'a [Value], i: usize, ten: &str) -> &'a [u8] {
     }
 }
 
-pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
+pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
         StdId::BytesLen => Ok(Value::Int(bytes_arg(args, 0, name).len() as i64)),
@@ -40,6 +40,31 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
                 Vec::new()
             };
             Ok(Value::Bytes(out))
+        }
+        // **VD-614 (ST-521c)**: nghịch đảo của `bytes.list`; là cầu `fs.read_bytes` (list[int])
+        // → `bytes`. Phần tử ngoài `0..=255` là **lỗi dữ liệu** ⇒ `Err` (không trap, không cắt dở).
+        StdId::BytesFromList => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut out = Vec::with_capacity(xs.len());
+            for (i, v) in xs.iter().enumerate() {
+                let Value::Int(n) = v else {
+                    return Err(loi(
+                        format!(
+                            "`{name}`: phần tử chỉ số {i} phải là `int`, được `{}`",
+                            v.show()
+                        ),
+                        span,
+                    ));
+                };
+                if !(0..=255).contains(n) {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!("`{name}`: phần tử chỉ số {i} = {n} ngoài 0..=255"),
+                        None,
+                    )));
+                }
+                out.push(*n as u8);
+            }
+            Ok(Value::ok(Value::Bytes(out)))
         }
         StdId::BytesConcat => {
             let a = bytes_arg(args, 0, name);

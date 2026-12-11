@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-521c (VD-614): bytes.from_list — nghịch đảo bytes.list, cầu fs.read_bytes → bytes.
+use std.bytes
+
+fn main():
+    match bytes.from_list([0, 1, 255]):
+        Ok(b):
+            print(bytes.list(b))
+            print(bytes.len(b))
+            print(bytes.hex(b))
+        Err(e):
+            print(e.show())
+    match bytes.from_list([]):
+        Ok(b):
+            print(bytes.len(b))
+        Err(e):
+            print(e.show())
+    match bytes.from_list([86, 105]):
+        Ok(b):
+            print(bytes.to_str(b))
+        Err(e):
+            print(e.show())
+    match bytes.from_list([1, 256]):
+        Ok(b):
+            print(bytes.list(b))
+        Err(e):
+            print(e.show())
+    match bytes.from_list([-1]):
+        Ok(b):
+            print(bytes.list(b))
+        Err(e):
+            print(e.show())

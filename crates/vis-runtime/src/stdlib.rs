@@ -284,6 +284,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::BytesToStr
         | StdId::BytesHex
         | StdId::BytesList
+        | StdId::BytesFromList
         | StdId::BytesStartsWith
         | StdId::BytesEndsWith
         | StdId::BytesIndexOf) => dispatch::bytes::goi(id, args, span),

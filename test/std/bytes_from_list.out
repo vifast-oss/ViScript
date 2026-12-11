@@ -1,0 +1,7 @@
+[0, 1, 255]
+3
+0001ff
+0
+Ok(Vi)
+`bytes.from_list`: phần tử chỉ số 1 = 256 ngoài 0..=255
+`bytes.from_list`: phần tử chỉ số 0 = -1 ngoài 0..=255

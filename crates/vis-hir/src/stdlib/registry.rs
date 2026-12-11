@@ -385,6 +385,7 @@ std_registry! {
     BytesToStr => "bytes.to_str": [Ty::Bytes] -> Ty::ResultStrErr,
     BytesHex => "bytes.hex": [Ty::Bytes] -> Ty::Str,
     BytesList => "bytes.list": [Ty::Bytes] -> Ty::ListInt,
+    BytesFromList => "bytes.from_list": [Ty::List(&Ty::Int)] -> Ty::ResultBytesErr,
     BytesStartsWith => "bytes.starts_with": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
     BytesEndsWith => "bytes.ends_with": [Ty::Bytes, Ty::Bytes] -> Ty::Bool,
     BytesIndexOf => "bytes.index_of": [Ty::Bytes, Ty::Bytes] -> Ty::OptInt,

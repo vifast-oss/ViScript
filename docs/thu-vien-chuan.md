@@ -5,8 +5,9 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **322 hàm / 26 module** (`API-STD = 322`, sau `ST-519a/VD-612`
-thêm `regex.escape`/`json.decode_lines`, tiếp nối `str.slice`/`list.slice` ở `ST-518a`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
+Mốc hiện tại trên `main`: **323 hàm / 26 module** (`API-STD = 323`, sau `ST-521c/VD-614`
+thêm `bytes.from_list`, tiếp nối `regex.escape`/`json.decode_lines` ở `ST-519a` và
+`str.slice`/`list.slice` ở `ST-518a`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
 có test trong `test/std`/`test/conformance` và case smoke ở `test/vi-du-smoke.sh`.
 
 ## 1. Dùng thư viện trong 30 giây
@@ -84,7 +85,7 @@ fn main():
 | `std.url` | URL/query | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_all`, `split`, `captures`, `captures_all`, `escape` |
 | `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `pi`, `e` |
-| `std.bytes` | Byte thô | `from_str`, `to_str`, `len`, `slice`, `hex`, `concat`, `starts_with`, `index_of` |
+| `std.bytes` | Byte thô | `from_str`, `from_list`, `to_str`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
 | `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
 | `std.base64` | Base64 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |
 | `std.env` | Môi trường | `get`, `get_or`, `require`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
@@ -278,6 +279,11 @@ fn main():
     print(bytes.hex(b))
     print(crypto.sha256("ViScript ✓"))
     print(base64.encode_str("ViScript ✓"))
+    match bytes.from_list([0x56, 0x69]):
+        Ok(bs):
+            print(bytes.to_str(bs))
+        Err(e):
+            print(e.show())
 ```
 
 Mẫu: [`../vi-du/bytes-bam.vis`](../vi-du/bytes-bam.vis).
