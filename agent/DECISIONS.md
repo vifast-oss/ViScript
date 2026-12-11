@@ -8865,3 +8865,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Q7**: thứ tự P2 `#222 → #224(P provenance) → #223 (kiểu cuối) → lambda-expect`.
 - **Q8**: một vị từ đệ quy chung cho phần tử `set` và khoá `map`; float/NaN cho qua, tài liệu hoá ngữ nghĩa NaN.
 - **Bất biến**: `API-CODES = 57`; `VBC1 VERSION = 2`; bump `PHIEN_BAN` khi codegen đổi; tag/release giữ PAUSED.
+
+### VD-598 — Đợt ST-513: dynlit→B′, đóng lỗ hổng trường ẩn danh, trait mặc định và Show nhất quán *(A0, 2026-12-11; ghi bổ sung hồi tố cho đợt đã merge `main c7061936`)*
+
+- **Bối cảnh**: đợt dynlit/dispatch trên `main` (ST-513a–i, `5f3c87e8`→`fe041953`) đã merge mà chưa có hàng QUEUE/VD riêng; mục này chốt hồi tố để sổ khớp mã (nợ #221 ghi lát B thay bởi B′ ở `c7061936`).
+- **dynlit + lát A (ST-513a/b)**: record literal có annot mang đúng id bản ghi có tên để ép `dyn` không trap `VS0501`; hậu kiểm giữ tên theo `expect` cho `[]`/`{}`/`None`, nối `expect` qua `with`/`try`/`ref`/lambda, điền kiểu tĩnh cho bind pattern, gợi ý `VS0412` cho literal thẳng vào `dyn` (nhãn cache `dynlit-2026-12-11`, `lata`).
+- **Dispatch (ST-513c/d)**: `Span.to_str` trên biến có annot đi đường động `span_method`, bỏ miễn trừ cứng `Span`; chuẩn hoá tên hàm impl theo `EnumId`/tên generic gốc và khoá derives/impl nguyên thủy, bỏ đường quét dự phòng ở VM host/exec (nhãn `dispatch`).
+- **Trait mặc định (ST-513e/g)**: miễn completeness cho method có thân, `self` trong thân mặc định mang `dyn Trait`, tổng hợp wrapper impl cho dispatch tĩnh lẫn dyn, đăng ký wrapper cho impl nguyên thủy (nhãn `traitdefault`).
+- **Lỗ hổng trường bản ghi ẩn danh (ST-513f)**: kiểu trường theo kiểu tĩnh đã suy, kiểm trường theo `expect` ở tyck, hai fixture sem thành `VS0412`; int literal vào float giữ bị chối ở lát này (nhãn `vd241`; về nhãn “VD-241” xem lưu ý rà soát ở báo cáo kèm).
+- **Show (ST-513h)**: derives `Show` in có tên kiểu như `print`, `Error.show()` qua đường động + kiểm arity ở tyck; đóng #216/#219 (nhãn `show`).
+- **B′ thay lát B (ST-513i)**: tyck ghi ngược id đích vào bảng phụ theo span chỉ khi ép thành công, codegen/interp dựng bản ghi theo bảng xuyên loader/`HirImage`; int literal vào float thống nhất theo biên `let`, đóng #218 ở tầng tĩnh (hệ quả runtime là #227, xử lý ở ST-514b); lát B đóng dấu `VisDyn` không triển khai, ghi #221 không-làm-có-lý-do (nhãn `bprime`).
+- **Bất biến**: không đổi biểu diễn runtime `Value::Dyn`/`VisDyn`; bump nhãn cache từng lát như trên; các quyết định tiếp theo của sóng ST-514 nằm ở VD-597.

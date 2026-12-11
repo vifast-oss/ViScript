@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-581`, 2026-12-10). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **586** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **587** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -600,3 +600,4 @@
 | VD-595 | Nhập bàn phím: io.read_line + dữ liệu đầu vào trên web (`plan/web-stdin-input`) | đã chốt | 8808 |
 | VD-596 | Phát hành v0.4.0 (`main` sau VD-595): bump minor cho nhập bàn phím | đã chốt | 8839 |
 | VD-597 | Sóng ST-514: chốt Q1–Q8 sau recon VD-241/B′ | đã chốt | 8856 |
+| VD-598 | Đợt ST-513: dynlit→B′, đóng lỗ hổng trường ẩn danh, trait mặc định và Show nhất quán | đã chốt | 8869 |
