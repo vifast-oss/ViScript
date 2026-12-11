@@ -11,6 +11,7 @@ use vis_hir::ty::Type;
 use super::super::sig::FnSig;
 use super::super::{Checker, ARG_COUNT, MISMATCH, NO_TYPE};
 use super::phu::{self, builtin_is_value};
+use vis_hir::builtin_method::{BuiltinMethodId, DacThu, RecvKind};
 
 impl<'a> Checker<'a> {
     pub(super) fn kiem_call(
@@ -285,267 +286,204 @@ impl<'a> Checker<'a> {
             }
             Type::Set(inner) => {
                 let e = (**inner).clone();
-                match name {
-                    "len" => {
-                        self.arity(args, 0, name, span);
-                        Type::Int
+                // **ST-516 S2-3b**: tra bảng dùng chung (arity hoist một lần).
+                let row = vis_hir::builtin_method::tra_id(RecvKind::Set, name)?;
+                self.arity(args, row.arity as usize, name, span);
+                match row.dac_thu {
+                    DacThu::Thuong => {
+                        let bang: Vec<(String, Type)> = vec![("T".to_string(), e)];
+                        for (i, prm) in row.params.iter().enumerate() {
+                            let want = super::super::thay_gen(&prm.sang_type(), &bang);
+                            self.arg_ty(&arg_tys, i, &want, name, args, span);
+                        }
+                        super::super::thay_gen(&row.ret.sang_type(), &bang)
                     }
-                    "is_empty" => {
-                        self.arity(args, 0, name, span);
-                        Type::Bool
-                    }
-                    "has" => {
-                        self.arity(args, 1, name, span);
-                        self.arg_ty(&arg_tys, 0, &e, name, args, span);
-                        Type::Bool
-                    }
-                    "add" | "remove" => {
-                        self.arity(args, 1, name, span);
-                        self.arg_ty(&arg_tys, 0, &e, name, args, span);
-                        Type::Set(Box::new(e))
-                    }
-                    "to_list" => {
-                        self.arity(args, 0, name, span);
-                        Type::List(Box::new(e.clone()))
-                    }
-                    "stream" => {
-                        self.arity(args, 0, name, span);
-                        Type::Stream(Box::new(e))
-                    }
-                    "union" | "intersect" | "diff" => {
-                        self.arity(args, 1, name, span);
-                        self.arg_ty(
-                            &arg_tys,
-                            0,
-                            &Type::Set(Box::new(e.clone())),
-                            name,
-                            args,
-                            span,
-                        );
-                        Type::Set(Box::new(e))
-                    }
-                    // **ST-516 S4**: để `kiem_goi_field` thử sugar/user trước;
-                    // chẩn đoán cũ phát lại ở điểm rơi (`tuy_chon.rs`).
-                    _ => return None,
+                    _ => Type::Error,
                 }
             }
             Type::List(_) => {
                 let e = elem(recv);
-                match name {
-                    "len" => {
-                        self.arity(args, 0, name, span);
-                        Type::Int
-                    }
-                    "get" => {
-                        self.arity(args, 1, name, span);
-                        self.arg_ty(&arg_tys, 0, &Type::Int, name, args, span);
-                        Type::Opt(Box::new(e))
-                    }
-                    "first" | "last" => {
-                        self.arity(args, 0, name, span);
-                        Type::Opt(Box::new(e))
-                    }
-                    "push" => {
-                        self.arity(args, 1, name, span);
-                        self.arg_ty(&arg_tys, 0, &e, name, args, span);
-                        Type::List(Box::new(e))
-                    }
-                    "map" => {
-                        self.arity(args, 1, name, span);
-                        let f = arg_tys.first().cloned().unwrap_or(Type::Error);
-                        match f {
-                            Type::Fn(_, ret) => Type::List(ret),
-                            Type::Error => Type::List(Box::new(Type::Error)),
-                            other => {
-                                self.diag(
-                                    MISMATCH,
-                                    format!("`map` cần hàm, được `{}`", self.show(&other)),
-                                    span,
-                                );
-                                Type::List(Box::new(Type::Error))
-                            }
+                // **ST-516 S2-3b**: tra bảng dùng chung; nhánh đặc thù giữ
+                // nguyên văn thân cũ (chỉ bỏ dòng arity đã hoist ở đầu arm).
+                let row = vis_hir::builtin_method::tra_id(RecvKind::List, name)?;
+                self.arity(args, row.arity as usize, name, span);
+                match row.dac_thu {
+                    DacThu::Thuong => {
+                        let bang: Vec<(String, Type)> = vec![("T".to_string(), e.clone())];
+                        for (i, prm) in row.params.iter().enumerate() {
+                            let want = super::super::thay_gen(&prm.sang_type(), &bang);
+                            self.arg_ty(&arg_tys, i, &want, name, args, span);
                         }
+                        super::super::thay_gen(&row.ret.sang_type(), &bang)
                     }
-                    "filter" => {
-                        self.arity(args, 1, name, span);
-                        // ST-13b (mục 6): `filter` phải nhận **hàm 1 tham số** trả `bool`.
-                        match arg_tys.first() {
-                            Some(Type::Fn(params, ret)) => {
-                                if params.len() != 1 {
-                                    self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
-                                }
-                                if !matches!(**ret, Type::Bool | Type::Error) {
-                                    self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
-                                }
-                            }
-                            Some(Type::Error) | None => {}
-                            Some(other) => {
-                                let o = other.clone();
-                                self.diag(
-                                    MISMATCH,
-                                    format!("`filter` cần **hàm**, được `{}`", self.show(&o)),
-                                    span,
-                                );
-                            }
-                        }
-                        Type::List(Box::new(e))
-                    }
-                    // **R20b (VD-178)**: `enumerate`/`any`/`all`/`find`.
-                    "enumerate" => {
-                        self.arity(args, 0, name, span);
-                        Type::List(Box::new(Type::TypeRef {
-                            name: "tuple".into(),
-                            args: vec![Type::Int, e],
-                        }))
-                    }
-                    "any" | "all" => {
-                        self.arity(args, 1, name, span);
-                        if let Some(Type::Fn(params, ret)) = arg_tys.first() {
-                            if params.len() != 1 {
-                                self.diag(
-                                    MISMATCH,
-                                    format!("`{name}` cần hàm **1 tham số**"),
-                                    span,
-                                );
-                            }
-                            if !matches!(**ret, Type::Bool | Type::Error) {
-                                self.diag(MISMATCH, format!("`{name}` cần hàm trả `bool`"), span);
-                            }
-                        }
-                        Type::Bool
-                    }
-                    "find" => {
-                        self.arity(args, 1, name, span);
-                        if let Some(Type::Fn(params, ret)) = arg_tys.first() {
-                            if params.len() != 1 {
-                                self.diag(MISMATCH, "`find` cần hàm **1 tham số**", span);
-                            }
-                            if !matches!(**ret, Type::Bool | Type::Error) {
-                                self.diag(MISMATCH, "`find` cần hàm trả `bool`", span);
-                            }
-                        }
-                        Type::Opt(Box::new(e))
-                    }
-                    "stream" => {
-                        self.arity(args, 0, name, span);
-                        Type::Stream(Box::new(e.clone()))
-                    }
-                    "each" => {
-                        self.arity(args, 1, name, span);
-                        // ST-13b (mục 6): `each` phải nhận **hàm 1 tham số**.
-                        match arg_tys.first() {
-                            Some(Type::Fn(params, _)) => {
-                                if params.len() != 1 {
-                                    let n = params.len();
+                    _ => match row.id {
+                        BuiltinMethodId::ListMap => {
+                            let f = arg_tys.first().cloned().unwrap_or(Type::Error);
+                            match f {
+                                Type::Fn(_, ret) => Type::List(ret),
+                                Type::Error => Type::List(Box::new(Type::Error)),
+                                other => {
                                     self.diag(
                                         MISMATCH,
-                                        format!("`each` cần hàm **1 tham số**, được {n}"),
+                                        format!("`map` cần hàm, được `{}`", self.show(&other)),
+                                        span,
+                                    );
+                                    Type::List(Box::new(Type::Error))
+                                }
+                            }
+                        }
+                        BuiltinMethodId::ListFilter => {
+                            // ST-13b (mục 6): `filter` phải nhận **hàm 1 tham số** trả `bool`.
+                            match arg_tys.first() {
+                                Some(Type::Fn(params, ret)) => {
+                                    if params.len() != 1 {
+                                        self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
+                                    }
+                                    if !matches!(**ret, Type::Bool | Type::Error) {
+                                        self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
+                                    }
+                                }
+                                Some(Type::Error) | None => {}
+                                Some(other) => {
+                                    let o = other.clone();
+                                    self.diag(
+                                        MISMATCH,
+                                        format!("`filter` cần **hàm**, được `{}`", self.show(&o)),
                                         span,
                                     );
                                 }
                             }
-                            Some(Type::Error) | None => {}
-                            Some(other) => {
-                                let o = other.clone();
+                            Type::List(Box::new(e))
+                        }
+                        BuiltinMethodId::ListAny | BuiltinMethodId::ListAll => {
+                            if let Some(Type::Fn(params, ret)) = arg_tys.first() {
+                                if params.len() != 1 {
+                                    self.diag(
+                                        MISMATCH,
+                                        format!("`{name}` cần hàm **1 tham số**"),
+                                        span,
+                                    );
+                                }
+                                if !matches!(**ret, Type::Bool | Type::Error) {
+                                    self.diag(
+                                        MISMATCH,
+                                        format!("`{name}` cần hàm trả `bool`"),
+                                        span,
+                                    );
+                                }
+                            }
+                            Type::Bool
+                        }
+                        BuiltinMethodId::ListFind => {
+                            if let Some(Type::Fn(params, ret)) = arg_tys.first() {
+                                if params.len() != 1 {
+                                    self.diag(MISMATCH, "`find` cần hàm **1 tham số**", span);
+                                }
+                                if !matches!(**ret, Type::Bool | Type::Error) {
+                                    self.diag(MISMATCH, "`find` cần hàm trả `bool`", span);
+                                }
+                            }
+                            Type::Opt(Box::new(e))
+                        }
+                        BuiltinMethodId::ListEach => {
+                            // ST-13b (mục 6): `each` phải nhận **hàm 1 tham số**.
+                            match arg_tys.first() {
+                                Some(Type::Fn(params, _)) => {
+                                    if params.len() != 1 {
+                                        let n = params.len();
+                                        self.diag(
+                                            MISMATCH,
+                                            format!("`each` cần hàm **1 tham số**, được {n}"),
+                                            span,
+                                        );
+                                    }
+                                }
+                                Some(Type::Error) | None => {}
+                                Some(other) => {
+                                    let o = other.clone();
+                                    self.diag(
+                                        MISMATCH,
+                                        format!("`each` cần **hàm**, được `{}`", self.show(&o)),
+                                        span,
+                                    );
+                                }
+                            }
+                            Type::Unit
+                        }
+                        BuiltinMethodId::ListSum => {
+                            // ST-13b (mục 6): `sum` chỉ trên list **số**.
+                            if !matches!(e, Type::Int | Type::Float | Type::Error) {
+                                let t = e.clone();
                                 self.diag(
                                     MISMATCH,
-                                    format!("`each` cần **hàm**, được `{}`", self.show(&o)),
+                                    format!(
+                                        "`sum` chỉ dùng cho list số, phần tử là `{}`",
+                                        self.show(&t)
+                                    ),
                                     span,
                                 );
+                                return Some(Type::Error);
                             }
+                            e
                         }
-                        Type::Unit
-                    }
-                    // **R17 (VD-178)**: `is_empty()` cho list/map/str — gợi ý của điều kiện.
-                    "is_empty" => phu::is_empty(self, args, name, span),
-                    "sum" => {
-                        self.arity(args, 0, name, span);
-                        // ST-13b (mục 6): `sum` chỉ trên list **số**.
-                        if !matches!(e, Type::Int | Type::Float | Type::Error) {
-                            let t = e.clone();
-                            self.diag(
-                                MISMATCH,
-                                format!(
-                                    "`sum` chỉ dùng cho list số, phần tử là `{}`",
-                                    self.show(&t)
-                                ),
-                                span,
-                            );
-                            return Some(Type::Error);
-                        }
-                        e
-                    }
-                    "join" => {
-                        self.arity(args, 1, name, span);
-                        self.arg_ty(&arg_tys, 0, &Type::Str, name, args, span);
-                        Type::Str
-                    }
-                    // **R5c (VD-178)**: thử `std.list.<name>` trước khi báo lỗi.
-                    _ => return None,
+                        _ => Type::Error,
+                    },
                 }
             }
             Type::Stream(inner) => {
                 let e = (**inner).clone();
-                match name {
-                    "map" => {
-                        self.arity(args, 1, name, span);
-                        let f = arg_tys.first().cloned().unwrap_or(Type::Error);
-                        match f {
-                            Type::Fn(_, ret) => Type::Stream(ret),
-                            Type::Error => Type::Stream(Box::new(Type::Error)),
-                            other => {
-                                self.diag(
-                                    MISMATCH,
-                                    format!("`map` cần hàm, được `{}`", self.show(&other)),
-                                    span,
-                                );
-                                Type::Stream(Box::new(Type::Error))
-                            }
+                let row = vis_hir::builtin_method::tra_id(RecvKind::Stream, name)?;
+                self.arity(args, row.arity as usize, name, span);
+                match row.dac_thu {
+                    DacThu::Thuong => {
+                        let bang: Vec<(String, Type)> = vec![("T".to_string(), e.clone())];
+                        for (i, prm) in row.params.iter().enumerate() {
+                            let want = super::super::thay_gen(&prm.sang_type(), &bang);
+                            self.arg_ty(&arg_tys, i, &want, name, args, span);
                         }
+                        super::super::thay_gen(&row.ret.sang_type(), &bang)
                     }
-                    "filter" => {
-                        self.arity(args, 1, name, span);
-                        // ST-412e: `filter` phải nhận hàm 1 tham số trả `bool` (giống list.filter).
-                        match arg_tys.first() {
-                            Some(Type::Fn(params, ret)) => {
-                                if params.len() != 1 {
-                                    self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
-                                }
-                                if !matches!(**ret, Type::Bool | Type::Error) {
-                                    self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
+                    _ => match row.id {
+                        BuiltinMethodId::StreamMap => {
+                            let f = arg_tys.first().cloned().unwrap_or(Type::Error);
+                            match f {
+                                Type::Fn(_, ret) => Type::Stream(ret),
+                                Type::Error => Type::Stream(Box::new(Type::Error)),
+                                other => {
+                                    self.diag(
+                                        MISMATCH,
+                                        format!("`map` cần hàm, được `{}`", self.show(&other)),
+                                        span,
+                                    );
+                                    Type::Stream(Box::new(Type::Error))
                                 }
                             }
-                            Some(Type::Error) | None => {}
-                            Some(other) => {
-                                let o = other.clone();
-                                self.diag(
-                                    MISMATCH,
-                                    format!("`filter` cần **hàm**, được `{}`", self.show(&o)),
-                                    span,
-                                );
-                            }
                         }
-                        Type::Stream(Box::new(e))
-                    }
-                    "take" | "skip" => {
-                        self.arity(args, 1, name, span);
-                        self.arg_ty(&arg_tys, 0, &Type::Int, name, args, span);
-                        Type::Stream(Box::new(e))
-                    }
-                    "collect" => {
-                        self.arity(args, 0, name, span);
-                        Type::List(Box::new(e))
-                    }
-                    "count" => {
-                        self.arity(args, 0, name, span);
-                        Type::Int
-                    }
-                    "first" => {
-                        self.arity(args, 0, name, span);
-                        Type::Opt(Box::new(e))
-                    }
-                    // **ST-516 S4**: như nhánh `set` ở trên.
-                    _ => return None,
+                        BuiltinMethodId::StreamFilter => {
+                            // ST-412e: `filter` phải nhận hàm 1 tham số trả `bool` (giống list.filter).
+                            match arg_tys.first() {
+                                Some(Type::Fn(params, ret)) => {
+                                    if params.len() != 1 {
+                                        self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
+                                    }
+                                    if !matches!(**ret, Type::Bool | Type::Error) {
+                                        self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
+                                    }
+                                }
+                                Some(Type::Error) | None => {}
+                                Some(other) => {
+                                    let o = other.clone();
+                                    self.diag(
+                                        MISMATCH,
+                                        format!("`filter` cần **hàm**, được `{}`", self.show(&o)),
+                                        span,
+                                    );
+                                }
+                            }
+                            Type::Stream(Box::new(e))
+                        }
+                        _ => Type::Error,
+                    },
                 }
             }
             Type::DynTrait(trait_name) => {
@@ -600,62 +538,37 @@ impl<'a> Checker<'a> {
                 }
                 return Some(Type::Error);
             }
-            Type::Str => match name {
-                "len" => {
-                    self.arity(args, 0, name, span);
-                    Type::Int
+            Type::Str => {
+                let row = vis_hir::builtin_method::tra_id(RecvKind::Str, name)?;
+                self.arity(args, row.arity as usize, name, span);
+                match row.dac_thu {
+                    DacThu::Thuong => {
+                        let bang: Vec<(String, Type)> = vec![];
+                        for (i, prm) in row.params.iter().enumerate() {
+                            let want = super::super::thay_gen(&prm.sang_type(), &bang);
+                            self.arg_ty(&arg_tys, i, &want, name, args, span);
+                        }
+                        super::super::thay_gen(&row.ret.sang_type(), &bang)
+                    }
+                    _ => Type::Error,
                 }
-                "upper" | "lower" => {
-                    self.arity(args, 0, name, span);
-                    Type::Str
-                }
-                "is_empty" => phu::is_empty(self, args, name, span),
-                "chars" => {
-                    self.arity(args, 0, name, span);
-                    Type::List(Box::new(Type::Str))
-                }
-                "contains" => {
-                    self.arity(args, 1, name, span);
-                    self.arg_ty(&arg_tys, 0, &Type::Str, name, args, span);
-                    Type::Bool
-                }
-                "split" => {
-                    self.arity(args, 1, name, span);
-                    self.arg_ty(&arg_tys, 0, &Type::Str, name, args, span);
-                    Type::List(Box::new(Type::Str))
-                }
-                // **R5c (VD-178)**: thử `std.str.<name>` trước khi báo lỗi.
-                _ => return None,
-            },
+            }
             Type::Map(k, v) => {
                 let kk = (**k).clone();
                 let vv = (**v).clone();
-                match name {
-                    "len" => {
-                        self.arity(args, 0, name, span);
-                        Type::Int
+                let row = vis_hir::builtin_method::tra_id(RecvKind::Map, name)?;
+                self.arity(args, row.arity as usize, name, span);
+                match row.dac_thu {
+                    DacThu::Thuong => {
+                        let bang: Vec<(String, Type)> =
+                            vec![("K".to_string(), kk), ("V".to_string(), vv)];
+                        for (i, prm) in row.params.iter().enumerate() {
+                            let want = super::super::thay_gen(&prm.sang_type(), &bang);
+                            self.arg_ty(&arg_tys, i, &want, name, args, span);
+                        }
+                        super::super::thay_gen(&row.ret.sang_type(), &bang)
                     }
-                    "get" => {
-                        self.arity(args, 1, name, span);
-                        self.arg_ty(&arg_tys, 0, &kk, name, args, span);
-                        Type::Opt(Box::new(vv))
-                    }
-                    "has" => {
-                        self.arity(args, 1, name, span);
-                        self.arg_ty(&arg_tys, 0, &kk, name, args, span);
-                        Type::Bool
-                    }
-                    "is_empty" => phu::is_empty(self, args, name, span),
-                    "keys" => {
-                        self.arity(args, 0, name, span);
-                        Type::List(Box::new(kk))
-                    }
-                    "values" => {
-                        self.arity(args, 0, name, span);
-                        Type::List(Box::new(vv))
-                    }
-                    // **R5c (VD-178)**: thử `std.map.<name>` trước khi báo lỗi.
-                    _ => return None,
+                    _ => Type::Error,
                 }
             }
             _ => return None,

@@ -44,35 +44,18 @@ impl<'a> Checker<'a> {
         span: Span,
     ) -> Option<Type> {
         let t = c_args[0].clone();
-        match name {
-            "send" => {
-                self.arity(args, 1, name, span);
-                self.arg_ty(arg_tys, 0, &t, name, args, span);
-                Some(Type::Unit)
-            }
-            "recv" => {
-                self.arity(args, 0, name, span);
-                Some(Type::Opt(Box::new(t)))
-            }
-            // Hợp đồng VS3-2b: None = timeout **hoặc** kênh đóng (không phân biệt).
-            "recv_timeout" => {
-                self.arity(args, 1, name, span);
-                self.arg_ty(arg_tys, 0, &Type::Int, name, args, span);
-                Some(Type::Opt(Box::new(t)))
-            }
-            // Hợp đồng VS3-2b: false = timeout **hoặc** kênh đóng.
-            "send_timeout" => {
-                self.arity(args, 2, name, span);
-                self.arg_ty(arg_tys, 0, &Type::Int, name, args, span);
-                self.arg_ty(arg_tys, 1, &t, name, args, span);
-                Some(Type::Bool)
-            }
-            "close" => {
-                self.arity(args, 0, name, span);
-                Some(Type::Unit)
-            }
-            _ => None,
+        // **ST-516 S2-3b**: tra bảng dùng chung (arity hoist một lần); hợp đồng
+        // VS3-2b giữ nguyên — `recv_timeout`: None = timeout **hoặc** kênh đóng;
+        // `send_timeout(ms, v)`: false = timeout **hoặc** kênh đóng, thứ tự
+        // `(int, T)` không đổi so với trước.
+        let row = vis_hir::builtin_method::tra_id(vis_hir::builtin_method::RecvKind::Chan, name)?;
+        self.arity(args, row.arity as usize, name, span);
+        let bang: Vec<(String, Type)> = vec![("T".to_string(), t)];
+        for (i, prm) in row.params.iter().enumerate() {
+            let want = super::super::thay_gen(&prm.sang_type(), &bang);
+            self.arg_ty(arg_tys, i, &want, name, args, span);
         }
+        Some(super::super::thay_gen(&row.ret.sang_type(), &bang))
     }
 
     /// **ST-293 (VD-274/VD-280)** — 4 `select_*` dựng sẵn: phần tử `T` suy từ `list[Chan[T]]`;

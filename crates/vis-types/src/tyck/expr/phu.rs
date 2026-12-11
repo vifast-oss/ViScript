@@ -129,17 +129,6 @@ pub(super) fn kiem_interp(c: &mut super::super::Checker, parts: &[vis_hir::hir::
     }
 }
 
-/// **R17 (VD-178)**: `is_empty()` — 0 đối số, trả `bool` (list/map/str).
-pub(super) fn is_empty(
-    c: &mut super::super::Checker,
-    args: &[vis_hir::hir::HExpr],
-    name: &str,
-    span: vis_syntax::Span,
-) -> Type {
-    c.arity(args, 0, name, span);
-    Type::Bool
-}
-
 /// **R8 (VD-178)**: `xs[i]?` — chỉ số **có kiểm tra** ⇒ `T?` (không cần hàm trả `T?`).
 pub(super) fn kiem_index_opt(
     c: &mut super::super::Checker,
