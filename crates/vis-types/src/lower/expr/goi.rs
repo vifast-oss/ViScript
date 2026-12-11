@@ -193,6 +193,56 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// **ST-514 lambda-expect**: `TypeRef` chưa khai bao giờ (tên không thuộc
+    /// rec/enum/alias/generic đang hiệu lực/builtin của hệ) — cổng chỉ-điền-kiểu-cụ-thể.
+    pub(super) fn chua_typeref_chua_biet(&self, ty: &Type) -> bool {
+        match ty {
+            Type::TypeRef { name, args } => {
+                let da_biet = self.rec_names.iter().any(|(n, _)| n == name)
+                    || self.enum_names.iter().any(|(n, _)| n == name)
+                    || self.aliases.iter().any(|(n, _)| n == name)
+                    || self.generic_scope.iter().any(|g| g == name)
+                    || Type::builtin(name).is_some()
+                    || matches!(
+                        name.as_str(),
+                        "list"
+                            | "set"
+                            | "map"
+                            | "stream"
+                            | "Chan"
+                            | "chan"
+                            | "Task"
+                            | "task"
+                            | "cap"
+                            | "Cap"
+                            | "tuple"
+                            | "Option"
+                            | "option"
+                            | "Result"
+                            | "result"
+                    );
+                !da_biet || args.iter().any(|a| self.chua_typeref_chua_biet(a))
+            }
+            Type::List(t) | Type::Set(t) | Type::Stream(t) | Type::Opt(t) => {
+                self.chua_typeref_chua_biet(t)
+            }
+            Type::Map(k, v) => self.chua_typeref_chua_biet(k) || self.chua_typeref_chua_biet(v),
+            Type::Result(a, b) => self.chua_typeref_chua_biet(a) || self.chua_typeref_chua_biet(b),
+            Type::Fn(ps, r) => {
+                ps.iter().any(|p| self.chua_typeref_chua_biet(p)) || self.chua_typeref_chua_biet(r)
+            }
+            // `{error}` lồng cũng chặn điền (trần đã có `!is_error()` ở cổng).
+            Type::Error => true,
+            _ => false,
+        }
+    }
+
+    /// Cổng chỉ-điền-kiểu-cụ-thể (lambda-expect): không `{error}`, không tham số
+    /// generic chưa giải, không `TypeRef` chưa biết.
+    pub(super) fn duoc_dien_tu_expect(&self, t: &Type) -> bool {
+        !t.is_error() && !self.chua_tham_so_kieu(t) && !self.chua_typeref_chua_biet(t)
+    }
+
     /// Khớp **chính xác** về cấu trúc khi quyết định record literal có mang id của
     /// bản ghi có tên hay không: chỉ khớp khi chứng minh được bằng nhau từng lớp
     /// cấu trúc — `{error}` (chưa xác định được ở tầng hạ) **không** coi là khớp,
@@ -488,7 +538,31 @@ impl<'a> Lowerer<'a> {
                     };
                     (ps.iter().map(|(_, t)| t.clone()).collect(), ps.to_vec())
                 }
-                None => (Vec::new(), Vec::new()),
+                None => {
+                    // **ST-514 lambda-expect tổng hợp HOF**: receiver `list[elem]`
+                    // với 6 list-method lõi ⇒ đối số lambda nhận Fn([elem], {error}).
+                    let hof = if matches!(
+                        name.as_str(),
+                        "map" | "filter" | "each" | "any" | "all" | "find"
+                    ) {
+                        match self.kieu_item_ha(base) {
+                            Some(Type::List(e)) => Some(*e),
+                            _ => None,
+                        }
+                    } else {
+                        None
+                    };
+                    match hof {
+                        Some(elem) => (
+                            vec![Type::Fn(
+                                vec![elem].into_boxed_slice(),
+                                Box::new(Type::Error),
+                            )],
+                            Vec::new(),
+                        ),
+                        None => (Vec::new(), Vec::new()),
+                    }
+                }
             },
             _ => (Vec::new(), Vec::new()),
         };

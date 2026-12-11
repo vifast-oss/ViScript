@@ -313,7 +313,8 @@ fn moi_ca_loi_bien_dich_khong_panic_va_bi_tu_choi() {
     // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +3 ca — `generic/match-error-thieu` +
     // `generic/match-error-guard` + `loi/match-lambda-error` (`VS0402` trên subject `{error}`) ⇒ **60**.
     // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +2 ca — `generic/prov-none-vao-list-opt` + `generic/prov-lambda-chua-chu-thich` (`VS0412` kiểu-cuối) ⇒ **61**.
-    assert_eq!(ds.len(), 61, "phải đúng 61 ca lỗi biên dịch");
+    // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: +8 ca — 6 `ham/lambda-*` + 2 `list/map-sai-than`/`filter-khong-bool` (`VS0414`/`VS0412` sau khi điền Fn-expect) ⇒ **69**.
+    assert_eq!(ds.len(), 69, "phải đúng 69 ca lỗi biên dịch");
     for (src, ma) in ds {
         let (hir, syms, text, chan_doan) = phan_tich(&src);
         let kq = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

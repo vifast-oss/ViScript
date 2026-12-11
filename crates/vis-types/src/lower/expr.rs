@@ -878,15 +878,33 @@ impl<'a> Lowerer<'a> {
     fn lower_lambda(&mut self, node: &Node, parent_expect: Option<Type>) -> HExpr {
         let span = node.span;
         self.push_frame(super::FrameKind::Fn, span);
+        // **ST-514 lambda-expect**: Fn-expect của cha (đã bóc Opt) nuôi param/ret
+        // chưa chú thích — chỉ khi qua cổng kiểu cụ thể (không `{error}`, không
+        // tham số generic chưa giải, không TypeRef chưa biết) để generic `ap[T]`
+        // không bị điền `T` rồi đỏ `VS0303`.
+        let fn_expect: Option<(Vec<Type>, Type)> = match parent_expect.as_ref().map(bo_opt) {
+            Some(Type::Fn(ps, r)) => Some((ps.to_vec(), (**r).clone())),
+            _ => None,
+        };
         let mut params: Vec<HParam> = Vec::new();
         if let Some(lp) = node.child(NodeKind::LambdaParams) {
-            for p in lp.children().filter(|n| n.kind == NodeKind::Param) {
+            for (idx, p) in lp
+                .children()
+                .filter(|n| n.kind == NodeKind::Param)
+                .enumerate()
+            {
                 let Some((name, psp)) = self.first_ident(p) else {
                     continue;
                 };
                 let ty = match p.child(NodeKind::Type) {
                     Some(t) => self.resolve_type(t),
-                    None => Type::Error,
+                    None => match &fn_expect {
+                        Some((ps, _)) => match ps.get(idx) {
+                            Some(t) if self.duoc_dien_tu_expect(t) => t.clone(),
+                            _ => Type::Error,
+                        },
+                        None => Type::Error,
+                    },
                 };
                 let sym = self.declare(&name, super::SymKind::Param, psp, Some(ty.clone()));
                 params.push(HParam {
@@ -903,7 +921,13 @@ impl<'a> Lowerer<'a> {
             }
         }
         let khai_ret = node.child(NodeKind::Type).map(|t| self.resolve_type(t));
-        let ret = khai_ret.clone().unwrap_or(Type::Error);
+        let ret = match &khai_ret {
+            Some(t) => t.clone(),
+            None => match &fn_expect {
+                Some((_, r)) if self.duoc_dien_tu_expect(r) => r.clone(),
+                _ => Type::Error,
+            },
+        };
         // Lambda không khai kiểu trả về mà nằm dưới expect dạng hàm: thân dùng
         // kiểu trả về của expect làm mong đợi (ret HIR giữ nguyên như khai báo).
         let body_expect = match &khai_ret {

@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+fn ap[T](f: fn(T) -> T, x: T) -> T:
+    f(x)
+print(ap((y) => y + 1, 41))

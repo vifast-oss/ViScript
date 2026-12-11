@@ -172,7 +172,8 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +6 ca `match` trên subject `{error}` ⇒ **532 ca**
     // (**482** `.vis` + 50 `.vish`, **93** `.err`); sqlite/ bỏ qua vẫn 38.
     // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +5 fixture `generic/prov-*` ⇒ **537 ca** (**487** `.vis` + 50 `.vish`, **94** `.err`); sqlite/ bỏ qua vẫn 38.
-    assert_eq!(tat_ca.len(), 537, "phải đủ 537 ca");
+    // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: +12 ca lambda-expect ⇒ **549 ca** (**499** `.vis` + 50 `.vish`, **102** `.err`); sqlite/ bỏ qua vẫn 38.
+    assert_eq!(tat_ca.len(), 549, "phải đủ 549 ca");
     let mut khop = 0;
     let mut lech: Vec<String> = Vec::new();
     let mut bien_dich = 0;
@@ -264,8 +265,8 @@ fn than_chay() {
     );
     assert_eq!(
         khop + so_biet + bien_dich + bo_qua_sqlite,
-        537,
-        "537 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
+        549,
+        "549 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
     );
     // **SỬA KÈM LÝ DO (ST-72)**: +3 ca cap xanh, +3 ca cap lỗi biên dịch ⇒ (395,46) → (398,49).
     // **SỬA KÈM LÝ DO (R19b, VD-178)**: +`loi/doi-dau-tran` (VS0507, lỗi lúc chạy) ⇒ 465 ca.
@@ -289,8 +290,8 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +3 ca `.out` (`prov-list-t-tra-list-int`, `prov-rong-co-annot`, `prov-trich-index-giua-than`) + 2 ca `.err` `VS0412` (`prov-none-vao-list-opt`, `prov-lambda-chua-chu-thich`) ⇒ **(438, 61) = 499** (core; + sqlite bỏ qua 38 = 537).
     assert_eq!(
         (khop, bien_dich),
-        (438, 61),
-        "438 ca chạy được khớp + 61 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
+        (442, 69),
+        "442 ca chạy được khớp + 69 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
     );
 }
 
@@ -360,7 +361,7 @@ fn hai_duong_cung_so_chan_doan() {
             // **dynlit VD-241**: hai ca VD-241 thành lỗi tĩnh, thêm một ca hợp lệ ⇒ **431**.
             // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +3 ca `.out` xanh chạy được ⇒ **434**.
             // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +3 ca `.out` xanh chạy được ⇒ **438**.
-            assert_eq!(so_ca, 438, "phải so đủ 438 ca chạy được");
+            assert_eq!(so_ca, 442, "phải so đủ 442 ca chạy được");
             // **SỬA KÈM LÝ DO (ST-60)**: 32 → **34** (+2 ca `VS0506` lúc chạy).
             // **SỬA KÈM LÝ DO (ST-61)**: 34 → **38** (+4 ca kênh: 3 `VS0505` + 1 `VS0504`).
             // **SỬA KÈM LÝ DO (R19b, VD-178)**: **38 → 39** (+`loi/doi-dau-tran` VS0507).
