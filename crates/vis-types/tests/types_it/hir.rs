@@ -94,7 +94,7 @@ const DOC_BLOCKS: [(usize, usize, usize, usize); FULL_BODIED] = [
     // dịch -1: 1481 → **1480**, 1528 → **1527**.
     (233, 7, 0, 15), // type User derives Eq/Show + enum Shape derives Show + alias + newtype
     // **VD-215 (2026-11-18)**: +12 dòng bảng quy tắc `{…}` sau bảng kiểu ⇒ mọi khối sau dịch +12.
-    (258, 1, 0, 4),  // fn total + R + rows + r (lambda)
+    (258, 1, 0, 3),  // fn total + rows + r (lambda)
     (310, 0, 5, 6),  // x, count, a, b, name, age
     (345, 0, 1, 4),  // r (arm1), r (arm2 = or-pattern dùng chung), w, h
     (362, 0, 3, 3),  // e, domain, mail (if let)

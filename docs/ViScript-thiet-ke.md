@@ -253,10 +253,10 @@ type Email(str)                 # kiểu mới, không tự chuyển đổi vớ
 
 ### 3.3 Kiểu cấu trúc cho dữ liệu bảng
 
-Bản ghi ẩn danh so khớp theo cấu trúc. Hàm có thể nhận "mọi bản ghi có trường `size: size`":
+Bản ghi ẩn danh so khớp theo cấu trúc. Hàm có thể nhận "mọi bản ghi có trường `size: int`":
 
 ```vis
-fn total[R: has {size: size}](rows: list[R]) -> size:
+fn total(rows: list[{size: int}]) -> int:
     rows.map(r => r.size).sum()
 ```
 
