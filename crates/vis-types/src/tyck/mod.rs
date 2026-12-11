@@ -166,6 +166,21 @@ pub(crate) fn thay_gen(ty: &Type, bang: &[(String, Type)]) -> Type {
     }
 }
 
+/// **#224(P)**: kiểu có chứa tham số kiểu (trong `gens`) ở bất kỳ độ sâu nào không —
+/// đối tác đọc của [`erase_gen`] (cùng hình đệ quy, `DynTrait` tường minh `false`).
+pub(crate) fn ty_chua_gen(ty: &Type, gens: &[String]) -> bool {
+    match ty {
+        Type::TypeRef { name, args } if args.is_empty() => gens.iter().any(|g| g == name),
+        Type::TypeRef { args, .. } => args.iter().any(|a| ty_chua_gen(a, gens)),
+        Type::List(t) | Type::Set(t) | Type::Stream(t) | Type::Opt(t) => ty_chua_gen(t, gens),
+        Type::DynTrait(_) => false,
+        Type::Map(k, v) => ty_chua_gen(k, gens) || ty_chua_gen(v, gens),
+        Type::Result(a, b) => ty_chua_gen(a, gens) || ty_chua_gen(b, gens),
+        Type::Fn(ps, r) => ps.iter().any(|p| ty_chua_gen(p, gens)) || ty_chua_gen(r, gens),
+        _ => false,
+    }
+}
+
 /// Kiểm kiểu một chương trình đã hạ.
 pub fn check(hir: &Hir, symbols: &Symbols, types: &TypeTable) -> CheckOutput {
     // **VD-269**: bảng phương thức `impl` (kiểu nhận + tên → `sym`) để `recv?.m(…)` phân giải
@@ -194,6 +209,11 @@ pub(crate) struct Checker<'a> {
     /// thân hàm được kiểm **trước** câu lệnh cấp tệp ⇒ `ty_of(sym)` còn `{error}`; nếu chỉ dựa
     /// vào `mutable`/kiểu thì phép gán trong `fn main` lọt qua (interp mới trap lúc chạy).
     let_cap_tep: Vec<bool>,
+    /// **ST-514 #224(P)**: `gen_sym[sym]` = kiểu của sym **chứa tham số kiểu generic
+    /// chưa giải** (provenance song song `env`, chỉ ghi — lát #223 mới đọc).
+    /// **Phải** vào [`EnvSnap`](super::flow::EnvSnap) như `env` (khác `let_cap_tep`
+    /// đơn điệu cấp tệp): cờ binding nhánh chết khi ra khỏi nhánh.
+    gen_sym: Vec<bool>,
     types_of_expr: Vec<Type>,
     file_expr_types: Vec<Type>,
     item_types: Vec<(String, Type)>,
@@ -240,6 +260,7 @@ impl<'a> Checker<'a> {
             env: vec![None; n],
             mutable: vec![false; n],
             let_cap_tep: vec![false; n],
+            gen_sym: vec![false; n],
             types_of_expr: Vec::new(),
             file_expr_types: Vec::new(),
             item_types: Vec::new(),
@@ -380,6 +401,21 @@ impl<'a> Checker<'a> {
     pub(crate) fn set_mutable(&mut self, sym: u32) {
         if let Some(slot) = self.mutable.get_mut(sym as usize) {
             *slot = true;
+        }
+    }
+
+    /// **#224(P)**: ghi cờ provenance cho một sym (overwrite cả hai chiều, guard như `set_ty`).
+    pub(crate) fn set_gen(&mut self, sym: u32, co: bool) {
+        if let Some(slot) = self.gen_sym.get_mut(sym as usize) {
+            *slot = co;
+        }
+    }
+
+    /// **#224(P)**: đặt cờ cho mọi sym của pattern khi nguồn mang cờ (set-only-true,
+    /// tái dùng walker của `let_cap_tep`).
+    pub(crate) fn dat_co_pat(&mut self, pat: &HPat, co: bool) {
+        if co {
+            ghi_nhan_let_cap_tep(pat, &mut self.gen_sym);
         }
     }
 
@@ -528,8 +564,10 @@ impl<'a> Checker<'a> {
                 self.generic_scope = f.generics.clone();
                 for p in &f.params {
                     let raw = self.resolve_ann(&p.ty, p.span);
+                    let co = ty_chua_gen(&raw, &f.generics);
                     let ty = self.chuan(&erase_gen(&raw, &f.generics));
                     self.set_ty(p.sym, ty.clone());
+                    self.set_gen(p.sym, co);
                     if p.is_var_self {
                         self.set_mutable(p.sym);
                     }
@@ -679,7 +717,9 @@ impl<'a> Checker<'a> {
                 // bằng môi trường trước binding; tên pattern không sống trong `else`.
                 // Chỉ chụp khi thật có `else` (không làm chậm mọi `let` thường).
                 let truoc = else_.as_ref().map(|_| self.luu_env());
+                let co_init = self.expr_co_gen(init);
                 self.bind_pat(pat, &pat_subj);
+                self.dat_co_pat(pat, co_init);
                 if let Some(e) = else_ {
                     if let Some(truoc) = truoc {
                         self.tra_env(truoc);
@@ -687,6 +727,7 @@ impl<'a> Checker<'a> {
                     // Tên lỗi của `else` chỉ sống trong khối `else`.
                     if let Some(sym) = e.bind_sym {
                         self.set_ty(sym, loi);
+                        self.set_gen(sym, co_init);
                     }
                     let _ = self.kiem_than_ngu_canh(&e.body, false);
                     // **VD-263**: khối `else` phải phân kỳ trên **mọi** nhánh; nếu rơi xuống cuối
@@ -703,6 +744,7 @@ impl<'a> Checker<'a> {
                     // Trả binding của nhánh khớp để các câu sau không báo `VS0301` oan khi
                     // chính khối `else` đã bị từ chối.
                     self.bind_pat(pat, &pat_subj);
+                    self.dat_co_pat(pat, co_init);
                 }
                 Type::Unit
             }
@@ -724,7 +766,9 @@ impl<'a> Checker<'a> {
                     None => got,
                 };
                 let _ = name;
+                let co_init = self.expr_co_gen(init);
                 self.set_ty(*sym, declared);
+                self.set_gen(*sym, co_init);
                 self.set_mutable(*sym);
                 let _ = span;
                 Type::Unit
@@ -735,6 +779,16 @@ impl<'a> Checker<'a> {
                 value,
                 span,
             } => {
+                // **#224(P) B9**: cập nhật cờ provenance theo giá trị gán mới — tính
+                // TRƯỚC khi ghi (capture-before-write) và đặt trước nhánh bỏ qua
+                // thân method (nếu không nằm ở đây thì idempotent hai lượt vẫn đúng
+                // vì helper thuần đọc; đặt trước để lượt method cũng ghi).
+                if matches!(*op, vis_hir::hir::AssignOp::Set) {
+                    if let HExpr::Var { sym: Some(id), .. } = target {
+                        let co = self.expr_co_gen(value);
+                        self.set_gen(*id, co);
+                    }
+                }
                 // **VD-262**: thân phương thức — đích gán đã do `kiem_impl` (lượt khai báo) kiểm;
                 // ở đây chỉ kiểm biểu thức (bắt tên lạ) để không báo trùng.
                 if self.bo_qua_gan_pt {
@@ -804,7 +858,9 @@ impl<'a> Checker<'a> {
                 let uses = pat::than_uses(body);
                 self.kiem_or_bind(pat, &elem, &uses);
                 self.kiem_for_phu_het(pat, &elem);
+                let co_iter = self.expr_co_gen(iter);
                 self.bind_pat(pat, &elem);
+                self.dat_co_pat(pat, co_iter);
                 // ST-13b (mục 3): thân vòng lặp **bỏ** giá trị cuối, không ép `unit`.
                 self.loop_depth += 1;
                 self.kiem_than_bo(body);
@@ -873,6 +929,7 @@ impl<'a> Checker<'a> {
                 span,
             } => {
                 let subj = self.kiem_expr(subject);
+                let co_subj = self.expr_co_gen(subject);
                 let value = self.in_value;
                 let mut acc: Option<Type> = None;
                 for arm in arms {
@@ -881,6 +938,7 @@ impl<'a> Checker<'a> {
                     let uses = pat::arm_uses(arm.guard.as_ref(), &arm.body);
                     self.kiem_or_bind(&arm.pat, &subj, &uses); // ST-239 / VD-259
                     self.bind_pat(&arm.pat, &subj);
+                    self.dat_co_pat(&arm.pat, co_subj);
                     if let Some(g) = &arm.guard {
                         let gt = self.kiem_expr(g);
                         self.coerce(&gt, &Type::Bool, g.span(), "guard `if`");

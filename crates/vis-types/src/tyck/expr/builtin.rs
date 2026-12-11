@@ -265,7 +265,9 @@ impl<'a> Checker<'a> {
                 HExpr::Lambda { body, params, .. } => {
                     for p in params {
                         let t = self.resolve_ann(&p.ty, p.span);
+                        let co = super::super::ty_chua_gen(&t, &self.generic_scope);
                         self.set_ty(p.sym, t);
+                        self.set_gen(p.sym, co);
                     }
                     match body {
                         vis_hir::hir::HBody::Expr(e) => self.kiem_expr(e),

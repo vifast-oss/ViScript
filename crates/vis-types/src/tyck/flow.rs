@@ -16,6 +16,7 @@ use super::{vd238, Checker, MISMATCH, RANGE_KHONG_INT};
 pub(crate) struct EnvSnap {
     env: Vec<Option<Type>>,
     mutable: Vec<bool>,
+    gen_sym: Vec<bool>,
 }
 
 impl<'a> Checker<'a> {
@@ -24,6 +25,7 @@ impl<'a> Checker<'a> {
         EnvSnap {
             env: self.env.clone(),
             mutable: self.mutable.clone(),
+            gen_sym: self.gen_sym.clone(),
         }
     }
 
@@ -31,6 +33,7 @@ impl<'a> Checker<'a> {
     pub(crate) fn tra_env(&mut self, snap: EnvSnap) {
         self.env = snap.env;
         self.mutable = snap.mutable;
+        self.gen_sym = snap.gen_sym;
     }
 
     /// Kiểu phần tử khi `for` duyệt `iter` (tách khỏi `mod.rs` để giữ R1).

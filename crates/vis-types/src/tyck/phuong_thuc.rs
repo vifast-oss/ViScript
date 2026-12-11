@@ -119,8 +119,10 @@ impl<'a> Checker<'a> {
             self.generic_scope = m.generics.clone();
             for p in &m.params {
                 let raw = self.resolve_ann(&p.ty, p.span);
+                let co = super::ty_chua_gen(&raw, &m.generics);
                 let ty = self.chuan(&super::erase_gen(&raw, &m.generics));
                 self.set_ty(p.sym, ty.clone());
+                self.set_gen(p.sym, co);
                 if p.is_var_self {
                     self.set_mutable(p.sym);
                 }

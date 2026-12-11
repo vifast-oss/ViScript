@@ -2,6 +2,7 @@
 //! **ST-61**: phụ trợ nhỏ của `tyck/expr.rs` — tách ra để `expr.rs` giữ **R1** ≤ 1.500 dòng.
 //! Đây là các hàm **thuần** (không trạng thái), chuyển nguyên văn từ `expr.rs`.
 
+use vis_hir::hir::{HCond, HExpr, HStmt};
 use vis_hir::ty::Type;
 
 /// **ST-239 (VD-242 Q4a + §3.4)**: dạng chuẩn của **khoá map literal xác định được tĩnh**.
@@ -350,6 +351,126 @@ pub(super) fn hop_ve_literal(
         }
     }
     c.coerce_e(e, t, acc, what);
+}
+
+/// **ST-514 #224(P)** — cờ provenance generic của một biểu thức: `true` khi giá trị
+/// của nó suy ra từ biến mang tham số kiểu chưa giải (`gen_sym`). Thuần đọc (không
+/// chẩn đoán/env), chỉ dùng để **gắn** cờ cho binding mới — lát #223 mới đọc cờ.
+/// Match **không wildcard**: variant mới trong HIR sẽ gãy biên dịch tại đây.
+impl<'a> super::super::Checker<'a> {
+    pub(crate) fn expr_co_gen(&self, e: &HExpr) -> bool {
+        match e {
+            HExpr::Lit { .. }
+            | HExpr::Lambda { .. }
+            | HExpr::ChanNew { .. }
+            | HExpr::CmdBlock { .. }
+            | HExpr::Interp { .. }
+            | HExpr::Error { .. } => false,
+            HExpr::Var { sym, .. } => match sym {
+                Some(id) => self.gen_sym.get(*id as usize).copied().unwrap_or(false),
+                None => false,
+            },
+            HExpr::Bin { lhs, rhs, .. } => self.expr_co_gen(lhs) || self.expr_co_gen(rhs),
+            HExpr::Un { expr, .. } => self.expr_co_gen(expr),
+            HExpr::Call {
+                callee,
+                args,
+                named,
+                ..
+            } => {
+                self.expr_co_gen(callee)
+                    || args.iter().any(|a| self.expr_co_gen(a))
+                    || named.iter().any(|(_, a)| self.expr_co_gen(a))
+            }
+            HExpr::Field { base, .. } => self.expr_co_gen(base),
+            HExpr::Index { base, index, .. } => self.expr_co_gen(base) || self.expr_co_gen(index),
+            HExpr::List { items, .. } | HExpr::Set { items, .. } => {
+                items.iter().any(|a| self.expr_co_gen(a))
+            }
+            HExpr::Map { entries, .. } => entries
+                .iter()
+                .any(|(k, v)| self.expr_co_gen(k) || self.expr_co_gen(v)),
+            HExpr::Record { fields, .. } => fields.iter().any(|(_, f)| self.expr_co_gen(f)),
+            HExpr::EnumLit { args, .. } => args.iter().any(|a| self.expr_co_gen(a)),
+            HExpr::Opt { value, .. } => match value {
+                Some(v) => self.expr_co_gen(v),
+                None => false,
+            },
+            HExpr::Try { expr, .. } => self.expr_co_gen(expr),
+            HExpr::With { base, fields, .. } => {
+                self.expr_co_gen(base) || fields.iter().any(|(_, f)| self.expr_co_gen(f))
+            }
+            HExpr::If {
+                cond,
+                then,
+                elifs,
+                else_,
+                ..
+            } => {
+                self.cond_co_gen(cond)
+                    || self.than_co_gen(then)
+                    || elifs.iter().any(|(_, ss)| self.than_co_gen(ss))
+                    || self.than_co_gen(else_)
+            }
+            HExpr::Match { subject, arms, .. } => {
+                self.expr_co_gen(subject) || arms.iter().any(|a| self.than_co_gen(&a.body))
+            }
+            HExpr::Tuple { items, .. } => items.iter().any(|a| self.expr_co_gen(a)),
+            HExpr::Ref { expr, .. } | HExpr::Await { expr, .. } => self.expr_co_gen(expr),
+            HExpr::Spawn {
+                callee,
+                args,
+                named,
+                ..
+            } => {
+                self.expr_co_gen(callee)
+                    || args.iter().any(|a| self.expr_co_gen(a))
+                    || named.iter().any(|(_, a)| self.expr_co_gen(a))
+            }
+        }
+    }
+
+    pub(crate) fn stmt_co_gen(&self, s: &HStmt) -> bool {
+        match s {
+            HStmt::Expr(e) => self.expr_co_gen(e),
+            HStmt::If {
+                cond,
+                then,
+                elifs,
+                else_,
+                ..
+            } => {
+                self.cond_co_gen(cond)
+                    || self.than_co_gen(then)
+                    || elifs.iter().any(|(_, ss)| self.than_co_gen(ss))
+                    || else_.as_deref().is_some_and(|ss| self.than_co_gen(ss))
+            }
+            HStmt::Match { subject, arms, .. } => {
+                self.expr_co_gen(subject) || arms.iter().any(|a| self.than_co_gen(&a.body))
+            }
+            HStmt::Scope { body, .. } | HStmt::Block { body, .. } => self.than_co_gen(body),
+            HStmt::Let { .. }
+            | HStmt::Var { .. }
+            | HStmt::Assign { .. }
+            | HStmt::For { .. }
+            | HStmt::While { .. }
+            | HStmt::Loop { .. }
+            | HStmt::Return { .. }
+            | HStmt::Break { .. }
+            | HStmt::Continue { .. } => false,
+        }
+    }
+
+    pub(crate) fn than_co_gen(&self, body: &[HStmt]) -> bool {
+        body.last().is_some_and(|s| self.stmt_co_gen(s))
+    }
+
+    pub(crate) fn cond_co_gen(&self, c: &HCond) -> bool {
+        match c {
+            HCond::Expr(e) => self.expr_co_gen(e),
+            HCond::Let { value, .. } => self.expr_co_gen(value),
+        }
+    }
 }
 
 /// **VD-258** — kiểu chung của dãy phần tử `list`/`set` (gọi từ `tyck/expr.rs`).

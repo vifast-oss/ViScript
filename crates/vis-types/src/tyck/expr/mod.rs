@@ -281,6 +281,7 @@ impl<'a> Checker<'a> {
                 ..
             } => {
                 let subj = self.kiem_expr(subject);
+                let co_subj = self.expr_co_gen(subject);
                 let mut acc: Option<Type> = None;
                 for arm in arms {
                     // **VD-260**: binding của nhánh chỉ sống trong nhánh.
@@ -291,6 +292,7 @@ impl<'a> Checker<'a> {
                     let uses = super::pat::arm_uses(arm.guard.as_ref(), &arm.body);
                     self.kiem_or_bind(&arm.pat, &subj, &uses);
                     self.bind_pat(&arm.pat, &subj);
+                    self.dat_co_pat(&arm.pat, co_subj);
                     if let Some(g) = &arm.guard {
                         let gt = self.kiem_expr(g);
                         self.coerce(&gt, &Type::Bool, g.span(), "guard `if`");
@@ -316,7 +318,9 @@ impl<'a> Checker<'a> {
                 let mut pts: Vec<Type> = Vec::new();
                 for p in params {
                     let t = self.resolve_ann(&p.ty, p.span);
+                    let co = super::ty_chua_gen(&t, &self.generic_scope);
                     self.set_ty(p.sym, t.clone());
+                    self.set_gen(p.sym, co);
                     pts.push(t);
                 }
                 let saved = self.cur_ret.clone();
@@ -513,7 +517,9 @@ impl<'a> Checker<'a> {
                 }
                 let uses = super::pat::than_uses(then_body);
                 self.kiem_or_bind(pat, &vt, &uses);
+                let co_val = self.expr_co_gen(value);
                 self.bind_pat(pat, &vt);
+                self.dat_co_pat(pat, co_val);
             }
         }
     }
