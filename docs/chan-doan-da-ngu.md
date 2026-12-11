@@ -1,0 +1,113 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Chẩn đoán đa ngữ — hiện trạng và lộ trình
+
+> Trả lời câu hỏi: *“Mã lỗi có thể cấu hình để ra ngôn ngữ lỗi không?”*
+> Kết luận ngắn: **mục tiêu ổn và nên làm, nhưng chưa nên mở `VIS_LANG` ngay** —
+> cần cấu trúc hoá chẩn đoán trước, nếu không sẽ ra bản dịch nửa Việt nửa Anh.
+
+## 1. Hiện trạng trong 4 dòng
+
+- **57 mã** `VSxxxx` (`API-CODES = 57`) đã có **ba ngôn ngữ** vi/en/ja cho câu mô tả ngắn
+  trong `crates/vis-diag/src/books.rs`.
+- `vis explain VS0412 --lang en` và `--list --lang ja` đã chạy; đây là **tra cứu sổ mã**,
+  không phải chẩn đoán của một chương trình cụ thể.
+- Chẩn đoán biên dịch (`vis check`, `vis run`) mang **câu chi tiết ghép tại chỗ** bằng
+  tiếng Việt; `Diagnostic.message` là `String`, không phải `mã + tham số`.
+- `vis check` in nguyên `d.message`; thêm cờ đổi ngôn ngữ chỉ đổi được nhãn mức, không
+  đổi được câu chi tiết — kết quả là **trộn ngôn ngữ**.
+
+## 2. Bằng chứng tái lập
+
+Chạy tại repo (HEAD bất kỳ sau `ST-518a`):
+
+```sh
+# 57 mã, mỗi mã có message_vi/message_en/message_ja
+grep -c 'message_vi:' crates/vis-diag/src/books.rs
+
+# ~290 điểm phát chẩn đoán có câu tiếng Việt ghép tại chỗ
+grep -rn '\.diag(' crates/vis-types/src --include='*.rs' | wc -l
+
+# 20 literal `Diagnostic {` toàn workspace (11 ở syntax/types/loader)
+grep -rn 'Diagnostic {' crates --include='*.rs' | wc -l
+
+# 271 chỗ nhắc mã VS trong ba tầng biên dịch
+grep -rn 'VS0[0-9][0-9][0-9]' crates/vis-syntax/src crates/vis-types/src \
+  crates/vis-loader/src --include='*.rs' | wc -l
+
+# Sổ mã ba ngôn ngữ đã có
+vis explain VS0412 --lang en
+vis explain --list --lang ja | head
+```
+
+Ví dụ câu chi tiết hiện được ghép bằng `format!` tại nơi phát hiện, không có mẫu chung:
+
+```text
+x.vis:3:9: lỗi VS0412: kiểu không khớp: `int` ≠ `str`
+x.vis:7:5: lỗi VS0301: tên `foo` không tồn tại trong phạm vi
+x.vis:9:1: lỗi VS0402: `match` thiếu nhánh: B
+```
+
+## 3. Vì sao không làm nhanh bằng `VIS_LANG`
+
+Ba cách “nhanh” đều có hại:
+
+| Cách | Vấn đề |
+|---|---|
+| Dịch chuỗi tiếng Việt bằng bảng thay thế | Câu có tham số (`int ≠ str`, tên biến, số dòng) không dịch máy móc được; dễ sai ngữ pháp/ngữ nghĩa |
+| Thêm `VIS_LANG` chỉ đổi nhãn `lỗi/error` + câu sổ mã | Người dùng thấy `error VS0412: kiểu không khớp…` — nửa Anh nửa Việt, tệ hơn để nguyên |
+| Dịch tay 290 điểm `self.diag` | 290 câu × 2 ngôn ngữ, phân tán khắp 20 tệp; test đang khoá nguyên văn tiếng Việt sẽ vỡ; khó giữ đồng bộ khi thêm mã mới |
+
+Nguyên tắc: **không dịch chuỗi đã ghép; dịch mẫu có tham số**. Mã lỗi ổn định, câu chữ
+mới là thứ đổi theo ngôn ngữ.
+
+## 4. Kiến trúc đề xuất (3 pha)
+
+### Pha 1 — Chẩn đoán có cấu trúc, giữ nguyên đầu ra
+
+- Thêm `MsgId` (hoặc `&'static str` key) + tham số (`Vec<MsgArg>`) vào `Diagnostic`;
+  `message: String` cũ giữ làm **fallback** để không phá test/golden hiện tại.
+- Renderer tiếng Việt đọc `MsgId` + tham số, in ra **đúng byte** như hiện nay.
+- Chỉ cần chạm `vis-syntax`, `vis-types`, `vis-loader`, `vis-diag`, `vis-cli`; không đổi
+  `VBC1`, `Value`, `API-STD`, `API-CODES`.
+- Tiêu chí nghiệm thu: toàn bộ `test/sem`, `test/std`, `diag_cmp`, `--json` giữ byte-y-hệt;
+  thêm test “mã + tham số” cho 10 câu mẫu.
+
+### Pha 2 — Dịch theo nhóm mã
+
+Thứ tự ưu tiên (theo tần suất người dùng gặp):
+
+1. `VS04xx` kiểu (`VS0412` mismatch, `VS0401` arity, `VS0405` thiếu trường…).
+2. `VS03xx` tên (`VS0301` không tồn tại, `VS0302` trùng, `VS0303` không suy được).
+3. `VS02xx` cú pháp (`VS0201` token, `VS0203` từ khoá bỏ, `VS0204` thiếu kiểu).
+4. `VS05xx` runtime/trap và `VS06xx` quyền, `VS07xx` gói — sau cùng.
+
+Mỗi nhóm: mẫu vi/en/ja + test ba ngôn ngữ + test fallback. Không dịch mã chưa có mẫu;
+renderer in rõ `[chưa dịch: vi]` thay vì lặng lẽ trộn.
+
+### Pha 3 — Cấu hình ngôn ngữ
+
+- `VIS_LANG=vi|en|ja` (env) và `[diagnostics] lang = "en"` trong `vis.toml`; cờ
+  `--lang` của `vis check`/`vis run` thắng env/tệp.
+- Chỉ bật khi **đã phủ đủ** nhóm mã người dùng; mã còn thiếu phải báo rõ.
+- `vis explain` giữ `--lang` như hiện tại; có thể dùng chung bảng mẫu.
+
+## 5. Ước lượng và rủi ro
+
+| Pha | Việc | Ước lượng | Rủi ro chính |
+|---|---|---|---|
+| 1 | Kiểu `MsgId` + tham số + renderer tương thích | 2–3 ngày | Vỡ byte output nếu tham số đổi thứ tự; cần golden trước |
+| 2 | Dịch nhóm `VS04xx` + `VS03xx` trước | 3–5 ngày | Câu tiếng Nhật cần người soát; thuật ngữ kiểu |
+| 3 | `VIS_LANG` + `vis.toml`, fallback | 1–2 ngày | Người dùng tưởng đã dịch 100% |
+
+Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát ngôn ngữ. Vì vậy sóng ST-518
+**không** mở code i18n; chỉ chốt hướng và giữ `vis explain` làm đường tra cứu.
+
+## 6. Trả lời trực tiếp
+
+- **Có ổn không?** Ổn về mục tiêu: đặc tả đã hứa vi/en/ja, người dùng quốc tế cần.
+- **Có nên làm ngay bằng cách thêm biến môi trường?** Không. Cần Pha 1 trước; nếu không
+  sẽ tạo “bản dịch giả” chỉ ở nhãn mức.
+- **Bây giờ dùng gì?** `vis explain <mã> --lang vi|en|ja` để đọc câu sổ mã; `--json` cho
+  công cụ; câu chi tiết của chương trình vẫn tiếng Việt **có chủ đích**, không trộn.
+- **Khi nào mở lại?** Khi có sóng i18n riêng với `VD` mở đầu, golden byte trước/sau và
+  tiêu chí phủ mã rõ ràng.

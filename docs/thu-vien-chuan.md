@@ -347,8 +347,8 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    ghi rõ mã nào đã dịch; mã chưa dịch phải báo rõ thay vì lặng lẽ trộn ngôn ngữ.
 
 Trong lúc chờ, `vis explain --lang vi|en|ja` là đường tra cứu **đã có** cho 57 mã; dùng
-`vis explain --list --json` khi cần máy đọc. Chi tiết số liệu và lộ trình nằm trong
-quyết định `VD-611` (`agent/DECISIONS.md`) và sẽ có trang riêng khi sóng chốt.
+`vis explain --list --json` khi cần máy đọc. Số liệu tái lập và lộ trình 3 pha:
+[`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
 ## 8. Tra cứu nhanh
 
