@@ -9064,3 +9064,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Khi nào chạy `psvn`/3-OS**: chỉ khi mở lại **Pha Phát hành/Pre-Freeze** (`VD-288`) — trước khi đóng băng mốc soak: `clippy --workspace --all-targets -- -D warnings` 3 OS + smoke soak 1 chu kỳ 3 OS + `bin/vis-targets` + WASI smoke. Ngoại lệ: lát sửa **mã đặc thù Windows** (đường dẫn/console/FS guard) hoặc cần xác nhận hành vi Windows thì chạy `psvn` cho lát đó.
 - **Lý do**: `psvn` tốn ~15–20 phút/lần, không thêm tín hiệu cho thay đổi chưa phát hành; `vis-diff 100k` + gate `ps` + test đích đã chặn regression chính. Giữ cổng 2 máy cho mốc phát hành để không hạ chuẩn nghiệm thu.
 - **Hiệu lực**: từ Sóng ST-525 trở đi; các báo cáo trước giữ nguyên số `psvn` đã đo (không sửa lịch sử).
+
+### VD-619 — Sóng ST-525: `math.signum`, `math.is_finite`, `bytes.from_hex` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `std.math` có `is_inf`/`is_nan` nhưng thiếu `is_finite` và `signum`; `std.bytes` có `hex` (encode) nhưng thiếu nghịch đảo decode, trong khi `crypto.hex_decode` trả `list[int]` (không phải `bytes`). Ba hàm nhỏ, phổ biến, không đổi cấu trúc ngôn ngữ.
+- **Hợp đồng** (Muse bắt lỗi `f64::signum`: `±0 → ±1`, không giữ dấu):
+  - `math.signum(float) -> float`: `NaN ⇒ NaN`; `+inf ⇒ 1.0`, `-inf ⇒ -1.0`; `x > 0 ⇒ 1.0`, `x < 0 ⇒ -1.0`; `±0.0 ⇒ trả lại chính x` (giữ dấu `-0.0`) — **không** gọi trần `f64::signum`.
+  - `math.is_finite(float) -> bool`: `true` ⇔ không `NaN` và không `±inf`; bù `is_inf`/`is_nan`.
+  - `bytes.from_hex(str) -> Result[bytes, Error]`: hex chữ thường/hoa `0-9a-fA-F`, độ dài **byte chẵn**, rỗng ⇒ bytes rỗng; lẻ hoặc ký tự lạ ⇒ `Err` nêu **vị trí byte 0-based** (lẻ báo trước); **không** nhận khoảng trắng/`0x`; nghịch đảo `bytes.hex`. Tái dùng `crypto::hex_decode` (nâng `pub(crate)`, thêm vị trí lỗi — cải thiện luôn `crypto.hex_decode`, test hiện chỉ kiểm `Err(_)`).
+- **API-STD `323 → 326`**, vẫn **26 module**; `test/std` 79 → **80** (thêm `bytes_from_hex.vis`); unit test math trong `dispatch/math.rs`. `ResultBytesErr` đã có từ ST-521c nên không thêm biến thể `Ty`.
+- **Đồng bộ**: `registry.rs` (3 hàng), `dispatch/{math.rs,bytes.rs}`, `stdlib.rs` route, `stdid_tests`/`stdlib_ty` (326), `agent/API-STD.txt`, `test/std`, SPEC/CHEAT/COMPAT/README/CHANGELOG/thu-vien-chuan/web (326), docs-check/R8.
+- **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0` (chạm runtime); `psvn` **không chạy** mỗi lát (`VD-618`); tag/release PAUSED.
