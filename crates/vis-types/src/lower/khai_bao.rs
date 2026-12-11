@@ -276,7 +276,7 @@ impl<'a> Lowerer<'a> {
         // ST-35: trong **chữ ký** hàm generic, `T` giữ dạng **ký hiệu** (không xoá thành `{error}`) để
         // call-site hợp nhất được; thân hàm vẫn dùng bản đã xoá (tyck `erase_gen`).
         let luu_sym = std::mem::replace(&mut self.sym_generic, !generics.is_empty());
-        let params = self.lower_params(node);
+        let mut params = self.lower_params(node);
         // **VD-265**: `self` trong phương thức `impl` mang kiểu nhận cho **dispatch tĩnh**
         // (`self.m()` → `Call(Var(sym))`, như `p.m()` với `p` có annot). Không ghi vào
         // `type_env`: checker vẫn thấy `self` là `{error}` như VD-262, nên `self.khong_co`
@@ -313,6 +313,44 @@ impl<'a> Lowerer<'a> {
                 .collect(),
         );
         self.fn_ret.insert(sym, ret.clone());
+        // **#249-A**: ngoại lệ **generic-only** — `impl Hop[T]` (đối số ký hiệu thuộc
+        // `generics` của phương thức) intern instantiation ký hiệu `Hop[T]` và ghi vào
+        // `HParam.ty` của `self`, để trường `T` mang `TypeRef{T}` thật trong thân
+        // (E-lat). Đặt **sau** `fn_params` ở trên: chữ ký call-site giữ nguyên
+        // `self = {error}` như cũ; chỉ HIR thân thấy instantiation ký hiệu.
+        // `impl` không-generic, `impl Hop[cụ-thể]` và receiver nguyên thuỷ giữ
+        // nguyên `{error}`/hành vi VD-265.
+        if kind == FnKind::ImplMethod {
+            let t = self.cur_impl_ty.clone();
+            if let Some(Type::TypeRef { name, args }) = t {
+                let co_ky_hieu = args.iter().any(|a| {
+                    matches!(a, Type::TypeRef { name: n, args: a2 }
+                        if a2.is_empty() && generics.iter().any(|g| g == n))
+                });
+                if co_ky_hieu {
+                    let rec_id = self
+                        .rec_names
+                        .iter()
+                        .find(|(n, _)| n == &name)
+                        .map(|(_, id)| *id);
+                    let enum_id = self
+                        .enum_names
+                        .iter()
+                        .find(|(n, _)| n == &name)
+                        .map(|(_, id)| *id);
+                    let ty_self = match (rec_id, enum_id) {
+                        (Some(id), _) => self.inst_rec(&name, id, args.clone()).map(Type::Record),
+                        (None, Some(id)) => self.inst_enum(&name, id, args.clone()).map(Type::Enum),
+                        (None, None) => None,
+                    };
+                    if let Some(ts) = ty_self {
+                        for p in params.iter_mut().filter(|p| p.is_self) {
+                            p.ty = ts.clone();
+                        }
+                    }
+                }
+            }
+        }
         let luu_ret = self.cur_ret.replace(ret.clone());
         let body = node
             .child(NodeKind::Suite)

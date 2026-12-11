@@ -326,3 +326,92 @@ fn main():
         &["không có phương thức `khong_co` cho `Hop`"],
     );
 }
+
+// ---------------------------------------------------------------------------
+// 8 — **#249-A (VD-607)**: `self` của `impl Hop[T]` mang `T` thật trong thân
+//     (trước lát này là `{error}` nên `self.v` vào `-> int` lọt lặng); impl
+//     không-generic/`Hop[int]` giữ hành vi VD-265.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn self_impl_generic_mang_t_that_249a() {
+    // P1: `self.v: T` trả về `-> int` phải bị chối tĩnh, không in `xin`.
+    tu_choi(
+        "self-gen-sai",
+        r#"type Hop[T]:
+    v: T
+
+impl Hop[T]:
+    fn sai(self) -> int:
+        self.v
+
+fn main():
+    let h: Hop[str] = Hop(v: "xin")
+    print(h.sai())
+"#,
+        "VS0412",
+        &["được `T`"],
+    );
+    // Trả `T` đúng kiểu vẫn chạy hai engine; `&self`-style tham số cùng kiểu chạy.
+    chay_duoc(
+        "self-gen-dung",
+        r#"type Hop[T]:
+    v: T
+
+impl Hop[T]:
+    fn lay(self) -> T:
+        self.v
+
+    fn cung(self, khac: Hop[T]) -> bool:
+        self.v == khac.v
+
+fn main():
+    let a: Hop[int] = Hop(v: 7)
+    let b: Hop[int] = Hop(v: 7)
+    print(a.lay())
+    print(a.cung(b))
+"#,
+        "7\ntrue\n",
+    );
+    // Enum generic: `self` cũng mang `T`.
+    chay_duoc(
+        "self-gen-enum",
+        r#"enum Hop[T]:
+    Co(T)
+    Khong
+
+impl Hop[T]:
+    fn lay(self) -> T:
+        match self:
+            Co(v): v
+            Khong: self.lay()
+
+fn main():
+    let h: Hop[int] = Co(7)
+    print(h.lay())
+"#,
+        "7\n",
+    );
+}
+
+#[test]
+fn self_impl_khong_generic_giu_vd265() {
+    // Khoá VD-265: impl không-generic `self.khong_ton_tai` vẫn lỗi **lúc chạy**
+    // (VS0501), không đổi thành VS0405 tĩnh.
+    let [a, _b] = hai_duong(
+        "vd265-giu",
+        r#"type Hop:
+    v: int
+
+impl Hop:
+    fn khong_co(self) -> int:
+        self.khong_ton_tai
+
+fn main():
+    let h: Hop = Hop(v: 1)
+    print(h.khong_co())
+"#,
+    );
+    assert_eq!(a.0, 101, "phải trap lúc chạy: {a:?}");
+    assert!(a.2.contains("VS0501"), "phải giữ VS0501 runtime: {}", a.2);
+}

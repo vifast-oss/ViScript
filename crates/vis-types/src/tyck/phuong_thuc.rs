@@ -112,7 +112,9 @@ impl<'a> Checker<'a> {
     /// phạm vi cục bộ (`EnvSnap`), `loop_depth = 0` (break không xuyên biên hàm) và use-set riêng.
     /// Phép gán đã do [`Self::kiem_impl`] kiểm ở lượt khai báo; ở đây chỉ kiểm biểu thức để không
     /// báo trùng (`bo_qua_gan_pt`). `self` giữ kiểu đã hạ (thường `{error}`) — định kiểu receiver
-    /// đầy đủ vẫn là nợ riêng, không mở rộng trong VD-262.
+    /// đầy đủ vẫn là nợ riêng, không mở rộng trong VD-262. **#249-A**: ngoại lệ generic-only —
+    /// `impl Hop[T]` đặt `HParam.ty` của `self` thành instantiation ký hiệu ở tầng hạ nên
+    /// `resolve_ann`/`chuan` ở đây giữ `Record` đó và trường mang `TypeRef{T}` thật.
     pub(crate) fn kiem_impl_than(&mut self, im: &HImpl) {
         for m in &im.methods {
             let luu = std::mem::take(&mut self.generic_scope);

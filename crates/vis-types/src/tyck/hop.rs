@@ -1221,6 +1221,20 @@ impl<'a> Checker<'a> {
                 args: Vec::new(),
             };
         }
+        // **#249-A**: đối số còn ký hiệu generic (`Hop[T]` trong thân/sig generic) ⇒
+        // giữ `TypeRef` ký hiệu, không chốt về instantiation ký hiệu trong bảng
+        // (instantiation đó chỉ dựng để `self` đọc trường ở tầng hạ). Nếu chốt ở
+        // đây, kiểu trả `Hop[T]` thành `Record(Hop[T])` và `thay_gen` tại call-site
+        // không thay được nữa.
+        if resolved
+            .iter()
+            .any(|t| matches!(t, Type::TypeRef { args, .. } if args.is_empty()))
+        {
+            return Type::TypeRef {
+                name: name.to_string(),
+                args: resolved,
+            };
+        }
         // ST-35: kiểu **người dùng generic** — instantiation đã dựng trong bảng, hoặc bản gốc.
         if let Some(id) = self.types.find_rec_inst(name, &resolved) {
             return Type::Record(id);
@@ -1235,14 +1249,6 @@ impl<'a> Checker<'a> {
             if let Some(id) = self.types.find_enum_base(name) {
                 return Type::Enum(id);
             }
-        } else if resolved
-            .iter()
-            .any(|t| matches!(t, Type::TypeRef { args, .. } if args.is_empty()))
-        {
-            return Type::TypeRef {
-                name: name.to_string(),
-                args: resolved,
-            };
         }
         // VD-48(a): kiểu **ngoài VS0** (`ref`, `set`, `stream`, …) vẫn là `VS0301` (thông điệp nói rõ "chưa hỗ trợ (VD-43)").
         let msg = if vd238::la_kieu_ngoai_vs0(name) {
