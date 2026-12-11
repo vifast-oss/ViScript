@@ -12,6 +12,8 @@ Thầy chấm đó tên là **trình kiểm kiểu tĩnh** (*static type checker
 
 Đợt 2 ST-515 của dự án ViScript là đợt sửa cách thầy chấm này để thầy ít chấm oan người vô tội, mà cũng ít bỏ lọt kẻ gian.
 
+Ba loại mã số bạn sẽ gặp trong bài: `ST-515a/b/c/d` là các lát việc (mỗi lát là một sửa nhỏ có kiểm tra riêng); `VD-nnn` là số thứ tự của một quyết định kiến trúc ghi trong tệp `agent/DECISIONS.md`; `#nnn` là số thứ tự của một việc còn nợ ghi trong `agent/SO-NO.md`.
+
 ## Bộ bài này kể một câu chuyện liền mạch
 
 Đọc theo đúng thứ tự 00 → 01 → 02 → 03 → 04 → 05 → 06. Mỗi bài tự đứng được, nhưng bài sau dùng lại ý của bài trước.
@@ -91,8 +93,8 @@ Chỉ cần chắc 4 vốn trên. Nếu quên, quay lại trang này là đủ. 
 Hãy nhìn đoạn này. Chưa cần hiểu hết. Chỉ cần thấy nó chứa nhiều ý sẽ học sau.
 
 ```vis
-fn h(x): Ok(x)                     # hàm h gói giá trị vào Ok, chưa nói rõ kiểu
 fn main():
+    let h = fn(x): Ok(x)           # hàm h gói giá trị vào Ok, chưa nói rõ kiểu
     let Ok(x) = h("s") else e:     # lấy chữ bên trong Ok ra, đặt tên x
         print(e)                   # nếu là Err thì in lỗi e rồi dừng
         return

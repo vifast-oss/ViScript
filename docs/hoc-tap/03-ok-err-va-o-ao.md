@@ -43,10 +43,10 @@ Chú thích thêm:
 
 ```vis
 fn f() -> Result[int, str]:   # cùng một kiểu trả như trên
-    Err("hong")               # tích ô Err, mang chữ hong
+    Err("hỏng")               # tích ô Err, mang chữ hỏng
 match f():                    # lại rẽ theo ô được tích
     Ok(v): print(v)           # nhánh này không đi qua lần này
-    Err(e): print(e)          # nhánh này đi qua, in: hong
+    Err(e): print(e)          # nhánh này đi qua, in: hỏng
 ```
 
 ## Vì sao `Err("e")` để trống ô `Ok` mà vẫn đúng?
@@ -168,7 +168,7 @@ Một phần tử bẩn là đủ. Phần tử sạch kề bên không cứu đ�
 
 ## Phần này dùng ở đâu trong dự án ViScript thật
 
-- `test/sem/result/ok.vis` và `test/sem/result/err.vis` — hai hàm `f` trả `Ok(1)` và `Err("hong")`.
+- `test/sem/result/ok.vis` và `test/sem/result/err.vis` — hai hàm `f` trả `Ok(1)` và `Err("hỏng")`.
 - `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs`, hàm `ret_if_list_err_ok` và `ret_mixed_branches_ok` — hai nhánh `Err` / `Ok` hợp lại qua `if`, `match`, `let`.
 - Cùng tệp, hàm `ret_undet_elements_rejected` — các ca `h("s")` bị chặn `VS0412` ở list, map và bản ghi.
 - `crates/vis-types/src/tyck/hop.rs`, hàm `kiem_kieu_cuoi` — định nghĩa cổng kiểu-cuối.

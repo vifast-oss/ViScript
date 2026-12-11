@@ -64,8 +64,8 @@ Ngược lại, `{error}` vẫn giữ cho lỗi thật.
 
 **Fence** (hàng rào) là ranh giới cấm vượt qua trong một lát sửa. VD-602 đặt fence cứng cho lát `Unknown`:
 
-- **Không đụng** 9 dòng gọi `erase_gen` (xoá kiểu ở Bài 02).
-- **Không đụng** hàm `thay_gen` ở dòng 143 của `mod.rs`.
+- **Không đụng** 9 dòng gọi `erase_gen` (xoá kiểu ở Bài 02) — cách đếm theo VD-602.
+- **Không đụng** hàm `thay_gen` ở đoạn “chưa suy” trong `mod.rs` (VD-602 ghi tắt là `thay_gen:143`).
 - Chỉ thêm `Unknown` và chuyển các nguồn rẻ ở trên, giữ nguyên wildcard (cho qua hết) ở cửa.
 
 Lý do: nếu vừa tách nhãn vừa gỡ wildcard một phát, 549 chương trình mẫu sẽ đỏ hàng loạt mà không biết đỏ vì lý do nào. Hàng rào giúp mỗi lát sửa chỉ đổi đúng một việc.
@@ -80,7 +80,7 @@ Bước nào cũng phải qua cổng máy trước khi đi bước sau. Không c
 
 ## Đo trên 549 chương trình mẫu như kiểm tra cả lớp
 
-**Corpus** (*kho mẫu*) ở đây là 549 chương trình `test/sem` cùng 577 chương trình conformance (*kiểm định hành vi hai máy chạy*). Mỗi chương trình có một đáp án kỳ vọng: chạy ra đúng chữ này, hoặc bị chối bằng mã lỗi kia.
+**Corpus** (*kho mẫu*) ở đây là 549 chương trình `test/sem` (499 tệp `.vis` + 50 tệp `.vish`) cùng 577 chương trình conformance (*kiểm định hành vi hai máy chạy*). Mỗi chương trình có một đáp án kỳ vọng: chạy ra đúng chữ này, hoặc bị chối bằng mã lỗi kia.
 
 Trước khi sửa, người ta đo thử một phương án mạnh tay: siết chặt hàm so kiểu `same()` (nghĩa là “hai kiểu có giống hệt nhau không”, không còn cho qua mọi `{error}` nữa).
 

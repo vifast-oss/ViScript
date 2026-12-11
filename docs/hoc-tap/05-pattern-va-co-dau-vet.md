@@ -80,7 +80,7 @@ print(w)             # phải vẫn bị chặn: nhãn đi theo qua bí danh
 
 Nếu nhãn chỉ dính trên tên `x` mà không đi theo giá trị, người viết chỉ cần đổi tên qua `y` là qua mặt được cửa. Giống việc dán nhãn áo mưa rồi đổi người mượn, nhãn phải đi theo chiếc áo, không đi theo người.
 
-Trong dự án thật, bí danh qua biến được kiểm bằng ca khoá riêng của ST-515b. Phần sót đã biết (bí danh qua container như `[x]`) ghi nợ riêng là #245, không thuộc lát này.
+Trong dự án thật, bí danh qua biến (`let y = x`) được khoá ở lát ST-515d (#246); phần sót còn mở là alias đã lưu qua container (`ys = [x]` rồi đọc `ys[0]`, nợ #245/R2).
 
 ## Ba đường đi của biến có nhãn
 

@@ -41,8 +41,10 @@ Chú thích:
 Cách rút gọn hay gặp:
 
 ```vis
-let d = await tao()      # gọi async rồi await ngay: đợi tại quầy luôn
-print(d.x)               # d là bản ghi thật đã lấy được, đọc trường x
+async fn tao_diem() -> {x: int}:   # một hàm async khác (đừng nhầm với tao() ở mục dưới)
+    {x: 5}
+let d = await tao_diem()  # gọi async rồi await ngay: đợi tại quầy luôn
+print(d.x)                # d là bản ghi thật đã lấy được, đọc trường x
 ```
 
 ## `spawn` khác `await` ở chỗ nào?
@@ -130,6 +132,8 @@ Sau khi vá:
 
 Ca đúng nhiều lớp, phải giữ tên:
 
+(Tiếp nối ví dụ ở khối trên — đã có sẵn `Inner`, `Outer`, `tao()` ở đó.)
+
 ```vis
 let o: Outer = {xs: [{v: await tao()}]}   # await lồng qua list vào bản ghi
 print(o)                                  # in: Outer(xs: [Inner(v: Err(e))])
@@ -138,7 +142,7 @@ print(o)                                  # in: Outer(xs: [Inner(v: Err(e))])
 Ca qua `map` (bảng tra theo khóa chữ):
 
 ```vis
-# Outer có ngăn m: map[str, Inner]
+# (đổi kiểu Outer ở khối trên thành: type Outer: m: map[str, Inner])
 let o: Outer = {m: {"k": {v: await tao()}}}  # await lồng qua map
 print(o)  # in: Outer(m: {"k": Inner(v: Err(e))})
 ```
@@ -146,16 +150,20 @@ print(o)  # in: Outer(m: {"k": Inner(v: Err(e))})
 Ca bẩn thật, phải bị chặn:
 
 ```vis
-let h = fn(x): Ok(x)   # hàm chưa chú thích như Bài 01
-# Outer{xs: [{v: await tao()}, {v: h("s")}]}
-# phần tử thứ hai mang chữ s trong ô cần int -> VS0412
+fn main():
+    let h = fn(x): Ok(x)   # hàm chưa chú thích như Bài 01
+    let o: Outer = {xs: [{v: await tao()}, {v: h("s")}]}
+    print(o)
 ```
+Phần tử thứ hai mang chữ `s` trong ô cần `int` nên bị thầy chấm lặng `VS0412` (tiếp nối khối trên: đã có sẵn `Inner`/`Outer`/`tao()`).
 
 Ca bẩn bị chặn là đúng. Vá lỗi chối oan không có nghĩa là tha hết. Bẩn thật vẫn bị giữ ở cửa.
 
 ## `spawn` lồng thì sao?
 
 ST-515c vá thêm ca `await spawn tao()`:
+
+(Tiếp nối ví dụ trên.)
 
 ```vis
 let o: Outer = {xs: [{v: await spawn tao()}]}  # giao bếp nền rồi đợi phiếu đó

@@ -25,7 +25,7 @@ Ví dụ đúng và ví dụ sai:
 ```vis
 let n: int = 7        # hộp n ghi kiểu int, chứa số 7 -> đúng, qua cổng
 let m: int = "s"      # hộp m ghi kiểu int, nhưng chứa chữ "s" -> bị chặn ở cổng
-print(n)              # in 7, chạy được vì hộp trên đúng
+print(n)              # dòng này không chạy tới: cả chương trình đã bị dừng ở cổng kiểm tra
 ```
 
 Dòng thứ hai bị chặn ngay lúc kiểm tra. Máy chưa chạy chương trình đã bị dừng. Mã lỗi thường gặp cho trường hợp này là `VS0412` (đọc là “lỗi không khớp kiểu khi ép biên”).

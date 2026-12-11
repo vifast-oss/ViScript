@@ -88,9 +88,11 @@ fn tao_genbin[T](x: T) -> Hop[T]:   # nhận T, trả hộp chứa T
 fn main():
     let g = tao_genbin(3)   # gọi với số 3 -> hộp số, tĩnh thì in bằng 4
     print(g)                # bản tĩnh in: {v: 4} -> đúng
+    let d: dyn Hien = g     # ép sang dạng động (xem giải thích ngay dưới)
+    print(d.hien())         # gọi hàm in qua khuôn hành vi — chỗ này sẽ chết
 ```
 
-Đoạn trên chạy tĩnh thì đúng. Nhưng nếu sau đó ép hộp này thành dạng động (*dyn* — dạng “chỉ biết hành vi qua trait”), máy cần biết tên kiểu thật của hộp để gọi đúng hàm in. Tên thật đó gọi là **id bản ghi** (nhãn nhận dạng kiểu).
+Đoạn trên chạy tĩnh thì đúng. Nhưng nếu sau đó ép hộp này thành dạng động (*dyn* — dạng “chỉ biết hành vi qua trait”), máy cần biết tên kiểu thật của hộp để gọi đúng hàm in. Tên thật đó gọi là **id bản ghi** (nhãn nhận dạng kiểu). Ở đây *trait* là khuôn hành vi: kiểu `dyn Hien` buộc hộp phải có sẵn các hàm trong khuôn `Hien` (ví dụ hàm `hien()` dùng để in hộp), và máy phải biết đúng kiểu thật của hộp mới tìm được hàm đó.
 
 Phép cộng `x + 1` chạm `T` đã bị xoá thành `{error}`. Thầy mất dấu vết để ghi id. Hậu quả trong repo thật:
 
