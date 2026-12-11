@@ -165,7 +165,10 @@ impl<'a> Checker<'a> {
                 phu::kiem_goi_ban_ghi(self, id, args, named, span);
                 Type::Record(id)
             }
-            Type::Error | Type::Unknown => Type::Error,
+            // **#248 lát A**: callee `Unknown` (chưa suy) giữ `Unknown` để cổng
+            // kiểu-cuối bắt ở biên annot; chỉ `{error}` phục hồi mới giữ `{error}`.
+            Type::Error => Type::Error,
+            Type::Unknown => Type::Unknown,
             other => {
                 self.diag(
                     MISMATCH,

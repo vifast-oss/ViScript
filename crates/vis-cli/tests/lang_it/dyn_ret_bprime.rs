@@ -896,6 +896,51 @@ fn main():
 "#,
         "VS0412",
     );
+    // **#248 lát A**: method trên biến `Unknown` (`x.upper()`) giữ `Unknown`
+    // ở dispatcher (không rửa thành `{error}`) ⇒ cổng bắt ở biên let/return.
+    chay_hai_loi(
+        "unkmethlet",
+        r#"
+fn main():
+    let f = fn(x):
+        let w: int = x.upper()
+        print(w)
+    f("s")
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "unkmethret",
+        r#"
+fn main():
+    let f = fn(x) -> int:
+        x.upper()
+    let w: int = f("s")
+    print(w)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "unkvarcall",
+        r#"
+fn main():
+    let f = fn(g):
+        let w: int = g(1)
+        print(w)
+    f(fn(n): "s")
+"#,
+        "VS0412",
+    );
+    chay_hai_ok(
+        "unkmethfree",
+        r#"
+fn main():
+    let f = fn(x):
+        print(x.upper())
+    f("s")
+"#,
+        "S\n",
+    );
     chay_hai_ok(
         "unkfree",
         r#"
