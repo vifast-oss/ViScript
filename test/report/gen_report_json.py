@@ -423,6 +423,48 @@ ROUNDS[134] = {
     "license": "# R134 — ViScript, vòng 134 (ST-519 regex.escape + json.decode_lines + tài liệu CLI/web) — sinh bởi gen_report_json.py\n",
 }
 
+
+# **R135**: Sóng ST-520 tối ưu `str.slice` một lượt (không đổi API).
+ROUNDS[135] = {
+    "head": "615bdc3763e0274c7dbfbbd4f40bb77b8983f990",
+    "build_id": "R135-viscript-2026-12-12",
+    "commits": {
+        "ST-520a": ["615bdc37"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-520a": "DONE 615bdc37: str.slice một lượt chars() tới end cho chỉ số không âm (tiền tố ~2x, hậu tố ~18%); nhánh âm giữ count()+chuan_hoa_chi_so; thêm 5 ca biên fixture",
+    },
+    "blocked_q": {},
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps (cây sạch tại 615bdc37) và psvn (smoke 126/126, 0 fail; git pull --ff-only sạch).",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 (seed 3523158054, 130,3 s) trên cây có bản vá str.slice; không đổi VBC1/Value/ABI.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 577,
+        "note": "test/std 78 ca (str_slice thêm 5 ca biên: 0/i64::MAX, 2/i64::MAX, i64::MAX/i64::MAX, 2/2, Unicode 3/99); stdlib_it 345 passed; smoke 126/126.",
+    },
+    "perf": {
+        "baseline": "Debug, 2000 lần trên chuỗi 1M 'a': tiền tố (0,10) 137–141 ms; hậu tố (999990,1000000) 23,1–23,4 s.",
+        "host": "ps (Linux x86_64) + psvn (Windows x86_64)",
+        "linux_gate": "PASS: gate --fast; vis-diff 100k lech=0; stdlib_it 345; smoke 126/126.",
+        "windows_gate": "PASS: psvn gate --fast tại 615bdc37; smoke 126/126.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "Sau vá: tiền tố 71–72 ms (~2x); hậu tố 19,2 s (~18%); SubQ đo độc lập hậu tố 10,86→6,18 ms (~43%). 0 đổi VBC1/Value/ABI/API.",
+    },
+    "license": "# R135 — ViScript, vòng 135 (ST-520 tối ưu str.slice một lượt chars()) — sinh bởi gen_report_json.py\n",
+}
+
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()

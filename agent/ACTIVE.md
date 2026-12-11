@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-612` · **ST-519 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 322/26 module · `1031` QUEUE (cuối `ST-519d` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-613` · **ST-520 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 322/26 module · `1034` QUEUE (cuối `ST-520b` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,7 +28,7 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | `268c04c7` (tip R134; sóng ST-519 mở ở `cddfa22f`) | **ỔN ĐỊNH** | ST-519 đóng: `regex.escape` + `json.decode_lines` (API 320→322), tài liệu/web 322, `docs/cli.md`. `1031` QUEUE, SO-NO `250 = 11/234/0/4/1`. Release `v0.4.0` Latest trên GitHub; **tag/release PAUSED theo `VD-612`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | `615bdc37` (tip R135; sóng ST-520 mở ở `617c7771`) | **ỔN ĐỊNH** | ST-520 đóng: `str.slice` một lượt `chars()` cho chỉ số không âm (tiền tố ~2×, hậu tố ~18%), ngữ nghĩa không đổi. `1034` QUEUE, SO-NO `250 = 11/234/0/4/1`. Release `v0.4.0` Latest trên GitHub; **tag/release PAUSED theo `VD-613`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
@@ -38,7 +38,7 @@
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..612`) · [`reports/R134-viscript.md`](reports/R134-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..613`) · [`reports/R135-viscript.md`](reports/R135-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---|---|
