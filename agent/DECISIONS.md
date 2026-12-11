@@ -9102,3 +9102,17 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Đóng nợ**: #241 `mở → đóng` (SO-NO 9 → 8 mở; 237 → 238 đóng; tổng 251).
 - **Bất biến**: 0 `unsafe`; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0`; `psvn` hoãn theo `VD-618`; tag/release PAUSED.
 - **Cập nhật sau thi công (ST-527a, `aa57d7b8`)**: đã xoá variant/struct + 8 nhánh đọc; 2 gc_test thay bằng chu trình `Value::Record` và ca chia sẻ Record/chan; `vis-core 102`, `vis-runtime 363`, `dyn_v20 30`, gate `--fast` PASS, `vis-diff 100k lech=0` (seed `3523158054`, 68,6 s).
+
+### VD-622 — Sóng ST-528: `math.atan/cbrt/tanh`, `json.encode_lines`, `str.is_alphabetic` (API 326→331) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp review `VD-511` (Iceman + Muse) chốt 5 hàm thiếu, giá trị cao, không trùng: bộ lượng giác thiếu `atan` một đối số; `cbrt` là đường duy nhất đúng cho căn bậc ba âm (`pow(x,1/3)` ra `NaN`); `tanh` hoàn thiện hyperbolic/sigmoid; `json.decode_lines` có nhưng thiếu chiều ghi NDJSON; `str.is_ascii_alphabetic` không kiểm được chữ tiếng Việt.
+- **Hợp đồng**:
+  - `math.atan(float) -> float`: `f64::atan`; `NaN ⇒ NaN`, `±inf ⇒ ±π/2`, `±0 ⇒ ±0`.
+  - `math.cbrt(float) -> float`: `f64::cbrt`; `cbrt(-8) = -2`, `±inf ⇒ ±inf`, `±0 ⇒ ±0`.
+  - `math.tanh(float) -> float`: `f64::tanh`; `±inf ⇒ ±1`, `NaN ⇒ NaN`, `±0 ⇒ ±0`.
+  - `json.encode_lines(list[Json]) -> Result[str, Error]`: mỗi phần tử `json.encode` compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; phần tử NaN/±inf ⇒ `Err` toàn bộ nêu chỉ số, không trả chuỗi dở.
+  - `str.is_alphabetic(str) -> bool`: `true` ⇔ chuỗi **không rỗng** và mọi scalar `char::is_alphabetic`; `"" ⇒ false` (cùng họ vị từ ASCII), `"Nguyễn" ⇒ true`, `"abc123"/" " ⇒ false`.
+- **Hiện thực**: thêm 5 hàng **cuối** bảng registry (giữ `index()` cũ) — `MathAtan/MathCbrt/MathTanh`, `JsonEncodeLines: [Ty::List(&Ty::Json)] -> Ty::ResultStrErr`, `StrIsAlphabetic: [Ty::Str] -> Ty::Bool`; route `stdlib.rs` (math/json/str); dispatch `math.rs`, `time_json.rs`, `str.rs` + `Nhom::UnicodeAlphabetic` ở `str/scan.rs`. Sugar `s.is_alphabetic()` tự có qua `FUNCS`, METHODS giữ 57.
+- **API-STD `326 → 331`**, vẫn 26 module; `stdid_tests`/`stdlib_ty` khoá 331; **không thêm fixture `test/std`** (giữ 80), test ở `stdlib_it/{math,json_helpers,vd270_ascii_preds}.rs` + unit dispatch.
+- **Docs**: `SPEC.md` §8.3 + counts, `thu-vien-chuan.md`, `CHEAT-SHEET-ViScript.md`, `COMPATIBILITY.md`, `README.md`, `CHANGELOG.md`, `web/guide/tra-cuu.html`, `web/index.html` (331).
+- **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0` (chạm runtime); `psvn` hoãn theo `VD-618`; tag/release PAUSED.
