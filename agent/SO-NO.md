@@ -81,7 +81,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 - Báo cáo R## **không** sửa nội dung (VD-142); sai sót đính chính bằng dòng trong QUEUE + mục “Đính chính R##” ở báo cáo kế tiếp.
 - Nợ phát sinh trong task: thêm số mới **ngay trong task đó**, không chờ báo cáo.
 
-## 4. Bảng nợ chính (221 dòng: 1..221, thiếu #205, #109 tách a/b)
+## 4. Bảng nợ chính (226 dòng: 1..226, thiếu #205, #109 tách a/b)
 
 | Số | Mô tả | Nguồn | Trạng thái |
 |---|---|---|---|
@@ -308,6 +308,11 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 219 | **`Error` không gọi được `show()` (P3/API)**: `e.show()` trên giá trị `Error` bị chối tĩnh (`VS0403` đường trực tiếp/`VS0405` đường bind pattern, đã chạy đối chiếu trước/sau dynlit) trong khi `print(e)` in được qua `Value::show`; chờ quyết mở đường `show()` cho `Error` hay chốt chỉ in qua `print`. | Recon Agent 0 sau lát A dyn Trait (ca `r2-error-show.vis` chạy cả hai bản) | **đóng ở ST-513h** (merge `bbdd28af`): `Error.show()` mở hẹp theo tiền lệ `Span.to_str` ở lower+tyck, runtime 0 dòng, bằng `print(e)`; sai arity `VS0401`; gate PASS hai máy |
 | 220 | **Lời gọi qua `dyn` chấp nhận phương thức mặc định trong khi impl bị chối (P2/chính xác)**: impl thiếu phương thức có thân mặc định bị `VS0403` ở completeness bất kể gọi tĩnh hay qua dyn, nhưng điểm gọi qua `dyn` lại được tyck chấp nhận nhờ bảng chữ ký trait (đã chạy ba ca tĩnh/dyn/ghi đè); đóng khi xong lát hỗ trợ phương thức mặc định qua dyn. | Recon Agent 0 sau lát A dyn Trait (ca `r3a`/`r3b`/`r3c`) | **đóng ở ST-513e** (merge `19a5a115`): miễn completeness cho method có thân + wrapper tổng hợp từ thân mặc định cho dispatch tĩnh/dyn cả hai engine; test `dyn_trait_default_method_qua_dyn_va_tinh` khóa; gate `--fast` PASS hai máy, diff 100k `lech=0` |
 | 221 | **Lát B đóng dấu `VisDyn` tại điểm ép: phương án đã cân nhắc bị thay bởi B′ (không làm có lý do)**: đóng dấu kiểu tại điểm ép dyn lúc hạ (thay vì ghi ngược id ở tyck) sẽ đổi biểu diễn runtime và chạm mọi đường tạo giá trị dyn; B′ (ST-513i, `fe041953`) đạt cùng kết quả bằng bảng phụ `(file,start,end) -> RecId` trong `CheckOutput.rec_ghi`, chỉ ghi khi ép thành công, không trường nào mang `{error}`, xung đột span thì bỏ entry. | Quyết định hướng B′ thay lát B của Agent 0 (2026-12-11) · ST-513i `fe041953` | **không làm có lý do** (thay bởi B′ đã merge; lát B đóng, không triển khai) |
+| 222 | **`match` trên subject `{error}` bỏ qua kiểm xét hết (P1/P2)**: `xet_het` gặp `Type::Error` thì qua im lặng (`crates/vis-types/src/tyck/pat/xet_het.rs:31`), nên subject suy `{error}` (tham số generic bị xoá, lambda chưa chú thích) có thể thiếu nhánh mà vẫn lọt compile rồi rơi nhánh không khớp lúc chạy. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11), ưu tiên cao nhất trong nhóm đường `{error}` còn lại | **mở** (đo số ca đổi theo mẫu VD-241 rồi mới sửa; bắt đầu lát P2 sau P1) |
+| 223 | **Phần tử list/map/tuple suy `{error}` (P2)**: container dựng từ phần tử chưa suy được kiểu mang `{error}` trong kiểu phần tử, lan truyền im lặng qua các phép kiểm khác như đã thấy ở thân generic/lambda. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) | **mở** (đo trước rồi mới sửa, sau #222) |
+| 224 | **Thân generic bị xoá kiểu (`erase_gen` → `{error}`) (P2)**: trong thân hàm generic, tham số kiểu bị thay bằng `{error}` (ST-28) nên các kiểm tĩnh dựa trên kiểu tham số bị tắt; gắn với câu hỏi ST-513f lọc tham số generic chưa giải bằng gì trong `static_ty`. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) · ST-513f | **mở** (chốt ở P0 recon câu hỏi thay-bằng-gì; sửa sau #222/#223 theo đo đạc) |
+| 225 | **Dispatch dyn khoá `(type, method)` thiếu chiều trait (P1/lỗi ngữ nghĩa im lặng)**: hai trait cùng tên phương thức trên một kiểu có thể đè nhau trong bảng tra — dyn của trait thứ hai trả thân trait thứ nhất; tái hiện với thân mặc định (ST-513e/g), ca cả-hai-ghi-đè đang recon ở P1. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) · recon P1 ST-514 | **mở** (đóng khi xong lát P1: khoá `(trait, type, method)`, gọi tĩnh mơ hồ bị chối lúc biên dịch) |
+| 226 | **Đặc cách phương thức builtin viết tay rải rác (P3/tổ chức)**: `Span.to_str` rồi `Error.show()` đều là ngoại lệ cứng ở lower và tyck; thêm nữa sẽ rối. Hướng gom thành một bảng đăng ký phương thức builtin dùng chung cho lower, tyck và runtime. | Đánh giá Agent 0 đợt chốt VD-241/B′ (2026-12-11) | **mở** (ghi sổ, chưa làm trong đợt này) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
@@ -415,8 +420,8 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 
 | Chỉ số | Số |
 |---|---|
-| Tổng dòng bảng chính | **221** (1..221; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **1** |
+| Tổng dòng bảng chính | **226** (1..226; thiếu `#205`; #109 tách `a`/`b`) |
+| `mở` | **6** (#217, #222, #223, #224, #225, #226) |
 | `đóng` | **215** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
@@ -424,7 +429,7 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 1 mở + 215 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **221** dòng.
+Kiểm: 6 mở + 215 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **226** dòng.
 
 ## 9. Nhật ký cập nhật
 
@@ -432,6 +437,7 @@ Kiểm: 1 mở + 215 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **221
 
 ### 9.1 Cập nhật theo mốc
 
+- **Cập nhật**: 2026-12-11 (**đánh giá Agent 0 đợt chốt VD-241/B′/Show/int→float**; thêm **#222/#223/#224 mở** (ba đường `{error}` còn lại: match subject, phần tử container, thân generic), **#225 mở** (dispatch dyn thiếu chiều trait), **#226 mở** (gom bảng đăng ký builtin, ghi sổ chưa làm); §8 **226 = 6 mở / 215 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; sóng P0/P1 ST-514 đang mở trên `plan/st514-dyn-trait-dispatch`, tag/release giữ PAUSED);
 - **Cập nhật**: 2026-12-11 (**Show nhất quán ST-513h (`bbdd28af`) + B′ ghi ngược id ST-513i (`fe041953`)**; **#216/#219 `mở→đóng` ở ST-513h** (derive Show in có tên kiểu như print; `Error.show()` qua đường động), **#218 `mở→đóng` ở ST-513i** (int literal vào `float` thống nhất theo biên `let`), thêm **#221 không làm có lý do** (lát B đóng dấu `VisDyn` bị thay bởi B′); §8 **221 = 1 mở (#217) / 215 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; gate `--fast` PASS hai máy trên `fe041953`, diff 100k `lech=0`, clippy xanh; tag/release giữ PAUSED);
 - **Cập nhật**: 2026-12-11 (**ST-513e trait mặc định qua dyn (`19a5a115`) + chuẩn hoá tên dispatch (ST-513d, `80e97cb3`)**; **#220 `mở→đóng`**; §8 **220 = 4 mở / 212 đóng / 0 VS3 / 3 không làm / 1 điều hướng**; gate `--fast` PASS hai máy trên cả hai commit mã, diff 100k `lech=0`; tag/release giữ PAUSED);
 - **Cập nhật**: 2026-12-11 (**recon Agent 0 sau lát A dyn Trait + lát dispatch dựng sẵn**; thêm **#219/#220 mở** (`Error` không gọi được `show()`; lời gọi qua `dyn` chấp nhận phương thức mặc định trong khi impl thiếu phương thức vẫn bị `VS0403` — đóng khi xong lát phương thức mặc định); §8 **220 = 5 mở / 211 đóng / 0 VS3 / 3 không làm / 1 điều hướng**; tag/release giữ PAUSED);
