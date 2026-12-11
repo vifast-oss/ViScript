@@ -579,9 +579,13 @@ impl<'a> Checker<'a> {
         // **ST-515e C3**: trần `Unknown` vào đích `Opt` là đường nâng `T → T?`
         // hợp lệ (vd thân lambda `fn(x) -> int?` trả tham số chưa chú thích) —
         // chỉ tha riêng trần-Unknown vào `Opt`, trần vào đích cụ thể vẫn bắt.
-        let ban_long = truc_tiep
-            && self.chua_error_long(from)
-            && !(matches!(from, Type::Unknown) && matches!(to, Type::Opt(_)));
+        // **ST-515f (N1)**: trần `Unknown` là *chưa suy* (khác `{error}` phục
+        // hồi sau lỗi) nên bắt ở mọi biên có chú thích bất kể dạng biểu-thức —
+        // không cho "rửa qua lời gọi" (`let w: int = f("s")` với `f` chưa chú
+        // thích) lọt như lỗ hổng cũ của đường `{error}`.
+        let tha_opt = matches!(from, Type::Unknown) && matches!(to, Type::Opt(_));
+        let ban_long = !tha_opt
+            && ((truc_tiep && self.chua_error_long(from)) || matches!(from, Type::Unknown));
         let ban_pat = pat_ban && self.chua_error_bat_ky(from);
         if ok && (ban_long || ban_pat) && !co_gen && !rong && !self.chua_error_bat_ky(to) {
             self.diag(

@@ -901,6 +901,16 @@ fn main():
 "#,
         "VS0412",
     );
+    chay_hai_loi(
+        "unkcall",
+        r#"
+fn main():
+    let f = fn(x): x
+    let w: int = f("s")
+    print(w)
+"#,
+        "VS0412",
+    );
     chay_hai_ok(
         "unkfree",
         r#"
