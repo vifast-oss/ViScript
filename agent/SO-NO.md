@@ -81,7 +81,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 - Báo cáo R## **không** sửa nội dung (VD-142); sai sót đính chính bằng dòng trong QUEUE + mục “Đính chính R##” ở báo cáo kế tiếp.
 - Nợ phát sinh trong task: thêm số mới **ngay trong task đó**, không chờ báo cáo.
 
-## 4. Bảng nợ chính (234 dòng: 1..234, thiếu #205, #109 tách a/b)
+## 4. Bảng nợ chính (236 dòng: 1..236, thiếu #205, #109 tách a/b)
 
 | Số | Mô tả | Nguồn | Trạng thái |
 |---|---|---|---|
@@ -321,6 +321,8 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 232 | **Map key bản ghi dùng quét tuyến tính (hiệu năng, không đúng/sai)**: không có băm của bản ghi (`bam_khoa_vo_huong` trả None cho record/list/map/enum), khoá phức tạp quét tuyến tính bằng `eq_value` đệ quy; đúng ngữ nghĩa mọi độ sâu đã kiểm kể cả NaN nhất quán `==`. | Recon P3 ST-514 (23 ca×2 engine) · quyết định Agent 0 Q8 | **mở** (vấn đề hiệu năng thuần; ghi sổ để cân nhắc chỉ mục khoá phức tạp sau) |
 | 233 | **Biên return/container chối int→float trong khi `let` nhận (không nhất quán có chủ đích đợt này)**: `return 1` vào `-> float`, `list[float]=[1,2]`, enum annot… bị `VS0412` trong khi `let x: float = 1` được nhận; lát #227 giữ chối các biên này theo Q2 và chỉ sửa các biên đang nhận. | Quyết định Agent 0 Q2 (VD-597) | **đóng ở ST-514b** (Agent 0 chốt có điều kiện sau ST-514: định giá mở rẻ hơn giữ-chối nên lát #227 mở return/container/enum/Some ở tầng hạ luôn, corpus đổi 0; plain vào `float?` và generic suy-`T` giữ chối) |
 | 234 | **Variadic trait cần cờ riêng khi gỡ impl-match variadic**: lát trait_methods (ST-514a) kiểm `want=list[elem]` nguyên xi cho ô `...rest` và không kiểm đối số thừa theo phần tử — hiện vacuous vì impl-match variadic chối cả hai cách viết impl; khi gỡ impl-match variadic bắt buộc thêm cờ `variadic` + unwrap như `kiem_args`. | Rà soát lát 1 ST-514 (`lat1-diff-review-iceman`) · Agent 0 ghi sổ sau ST-514 | **mở** (chưa làm; nằm cùng lát gỡ impl-match variadic trong tương lai) |
+| 235 | **`lower_fn` tra sym bằng `.find()` đầu tiên (điểm 14)**: hai thân cùng `(type, method)` khác trait có thể dùng chung sym ở tầng HIR (probe: cùng `sym=21`) — hiện bị VS0302/VS0403 che ở CLI (trừ ngoại lệ generic `[T]` vs `[int]` crash lớn tiếng VS0501). Bắt buộc sửa kèm VD nới VS0302/khoá bộ ba tương lai. | Recon P1 ST-514 điểm 14 · đối chiếu lát 3 | **mở** (ghi sổ theo VD-597 Q3; không sửa trong ST-514) |
+| 236 | **Derives gộp chung một `HImpl{trait_name: None}` (điểm 15b)**: một HImpl chứa lẫn `Show`+`Eq` không biểu diễn được bằng một trait; phần dedup đã sửa ở ST-514e (điểm C) nhưng biểu diễn HIR giữ nguyên tới VD khoá `(trait, type, method)` + nới VS0302 + `Trait.m(x)`. Hàng 19 xuyên module (mặc định ở module a + inherent ở module b cùng tên) còn lặng — cùng VD tương lai. | Recon P1 ST-514 điểm 15 · checklist lát 3 | **mở** (ghi sổ theo VD-597 Q3) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
