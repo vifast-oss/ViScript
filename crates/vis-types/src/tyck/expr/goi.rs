@@ -273,12 +273,14 @@ impl<'a> Checker<'a> {
                     .rec(*rec_id)
                     .and_then(|r| r.name.clone())
                     .unwrap_or_default();
-                match (rec_name.as_str(), name) {
-                    ("Span", "to_str") | ("Error", "show") => {
-                        self.arity(args, 0, name, span);
-                        Type::Str
-                    }
-                    _ => return None,
+                // **ST-516 (S1)**: cặp cứng trước đây nay tra bảng dùng chung
+                // `vis_hir::builtin_method` (hai hàng `Span.to_str`/`Error.show`
+                // đều không tham số, trả `str`).
+                if vis_hir::builtin_method::tra(rec_name.as_str(), name).is_some() {
+                    self.arity(args, 0, name, span);
+                    Type::Str
+                } else {
+                    return None;
                 }
             }
             Type::Set(inner) => {

@@ -846,10 +846,8 @@ impl<'a> Lowerer<'a> {
                 // Bản ghi dựng sẵn có phương thức ở runtime (không có hàm impl để
                 // tra): `Span.to_str` ở `span_method`, `Error.show` qua đường show
                 // phổ quát. Để nguyên lời gọi động thay vì kết luận thiếu impl.
-                if matches!(
-                    (ten.as_str(), name.as_str()),
-                    ("Span", "to_str") | ("Error", "show")
-                ) {
+                // (`vis_hir::builtin_method` — bảng dùng chung ST-516/S1.)
+                if vis_hir::builtin_method::tra(ten.as_str(), name.as_str()).is_some() {
                     return None;
                 }
                 let co_trait = self

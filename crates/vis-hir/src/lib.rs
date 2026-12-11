@@ -12,6 +12,7 @@
 //! - [`method_ret`] — bảng kiểu trả phương thức lõi.
 //! - [`stdlib`] — bảng chữ ký `stdlib` + tên module.
 
+pub mod builtin_method;
 pub mod cmdsig;
 pub mod hir;
 pub mod method_ret;
