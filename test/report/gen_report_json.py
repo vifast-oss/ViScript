@@ -465,6 +465,52 @@ ROUNDS[135] = {
     "license": "# R135 — ViScript, vòng 135 (ST-520 tối ưu str.slice một lượt chars()) — sinh bởi gen_report_json.py\n",
 }
 
+
+# **R136**: Sóng ST-521 đếm scalar + sổ tay phương thức + bytes.from_list.
+ROUNDS[136] = {
+    "head": "2e1b5e1bcca9a96f89a843f06f60190dd3bce29d",
+    "build_id": "R136-viscript-2026-12-12",
+    "commits": {
+        "ST-521a": ["b0948798"],
+        "ST-521b": ["17831a32"],
+        "ST-521c": ["2e1b5e1b"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-521a": "DONE b0948798: char_count ngoài ASCII dùng chars().count() (release 51→13 ms, debug 1227→13 ms); bỏ bộ lọc byte, ASCII giữ s.len()",
+        "ST-521b": "DONE 17831a32: docs/phuong-thuc-loi.md 54 phương thức lõi; vá SPEC/CHEAT/COMPAT set 10 / stream 7",
+        "ST-521c": "DONE 2e1b5e1b: bytes.from_list(list[int]) -> Result[bytes, Error]; API-STD 322→323; test/std 79",
+    },
+    "blocked_q": {},
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại b0948798/17831a32/2e1b5e1b và trên psvn tại 2e1b5e1b (smoke 126/126, 0 fail).",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 sau ST-521a (71,4 s) và sau ST-521c (69,8 s); không đổi VBC1/Value/ABI.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 577,
+        "note": "test/std 79 ca (thêm bytes_from_list); stdlib_it 345 passed; types_it stdlib_ty 62; API freeze 3/3; smoke 126/126; web 323 hàm.",
+    },
+    "perf": {
+        "baseline": "Debug: 50M scalar ngoài ASCII 1227 ms; release 51 ms.",
+        "host": "ps (Linux x86_64) + psvn (Windows x86_64)",
+        "linux_gate": "PASS: gate --fast ×3; vis-diff 100k lech=0; stdlib_it 345; smoke 126/126.",
+        "windows_gate": "PASS: psvn gate --fast tại 2e1b5e1b; smoke 126/126.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "char_count ngoài ASCII: release 51→13 ms (~3,9×), debug 1227→13 ms (~94×); ASCII và phương thức str.len không đổi.",
+    },
+    "license": "# R136 — ViScript, vòng 136 (ST-521 char_count + sổ tay phương thức + bytes.from_list) — sinh bởi gen_report_json.py\n",
+}
+
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()

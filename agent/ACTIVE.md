@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-613` · **ST-520 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 322/26 module · `1034` QUEUE (cuối `ST-520b` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-614` · **ST-521 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 323/26 module · `1039` QUEUE (cuối `ST-521d` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,17 +28,17 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | `615bdc37` (tip R135; sóng ST-520 mở ở `617c7771`) | **ỔN ĐỊNH** | ST-520 đóng: `str.slice` một lượt `chars()` cho chỉ số không âm (tiền tố ~2×, hậu tố ~18%), ngữ nghĩa không đổi. `1034` QUEUE, SO-NO `250 = 11/234/0/4/1`. Release `v0.4.0` Latest trên GitHub; **tag/release PAUSED theo `VD-613`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | `2e1b5e1b` (tip R136; sóng ST-521 mở ở `7b8c131c`) | **ỔN ĐỊNH** | ST-521 đóng: `char_count` ngoài ASCII nhanh ~3,9× (release), sổ tay 54 phương thức lõi, `bytes.from_list` (API 322→323). `1039` QUEUE, SO-NO `250 = 11/234/0/4/1`. Release `v0.4.0` Latest trên GitHub; **tag/release PAUSED theo `VD-614`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1465 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 322`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 11/234/0/4/1 = 250`.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1465 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 323`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 11/234/0/4/1 = 250`.
 - **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..613`) · [`reports/R135-viscript.md`](reports/R135-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..614`) · [`reports/R136-viscript.md`](reports/R136-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---|---|
@@ -46,7 +46,7 @@
 | **`ST-514l..n`** | **DONE** | Vá tiền-hợp-nhất: phantom đệ quy qua container/branch/trường (`hop_phantom.rs`), khử trùng `VS0302`, `ao_ctor` chỉ hoà-hợp ô ảo (lát n @ `42791b8b`). |
 | **`VD-599`/`VD-600`** | **DONE** | Đóng ST-514 + đảo Q2 (`VD-599`); Q-F/Q-A/Q-E + tag/release PAUSED (`VD-600`). |
 
-- **API-STD**: **322 hàm**, 26 module; `API-CODES` giữ 57.
+- **API-STD**: **323 hàm**, 26 module; `API-CODES` giữ 57.
 - **Cổng hiện hành (`VD-289`)**: `./vis-dev gate --fast` mỗi lát + `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) khi chạm compiler/runtime/VM; không soak dài/fuzz dài. (Số test cũ `4369/4369`, `577/577` là của đợt web `VD-589` — đã bỏ khỏi khối hiện hành, còn trong `R125`.)
 
 ## 3. Luật Cứng & Sóng kế tiếp
