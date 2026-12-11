@@ -92,3 +92,48 @@ fn json_tam_helper_parity() {
         "stdout không khớp"
     );
 }
+
+#[test]
+fn json_encode_lines_ndjson() {
+    let d = super::TamDir::moi("vis-json-lines");
+    let p: PathBuf = d.0.join("json_lines.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.json
+
+fn main():
+    match json.decode_lines(r"""{"a":1}
+{"b":true}"""):
+        Ok(xs):
+            match json.encode_lines(xs):
+                Ok(s): print(s)
+                Err(e): print(e.show())
+        Err(e): print("decode bad")
+    match json.encode_lines([]):
+        Ok(s): print(s == "")
+        Err(e): print("empty bad")
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .arg(engine)
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp exit; stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm exit; stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(i.1, "{\"a\":1}\n{\"b\":true}\ntrue\n", "stdout không khớp");
+}

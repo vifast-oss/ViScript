@@ -5,8 +5,9 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **326 hàm / 26 module** (`API-STD = 326`, sau `ST-525a/VD-619`
-thêm `math.signum`/`math.is_finite`/`bytes.from_hex`, tiếp nối `bytes.from_list` ở
+Mốc hiện tại trên `main`: **331 hàm / 26 module** (`API-STD = 331`, sau `ST-528a/VD-622`
+thêm `math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`, tiếp nối
+`ST-525a/VD-619` (`math.signum`/`math.is_finite`/`bytes.from_hex`), `bytes.from_list` ở
 `ST-521c/VD-614`, `regex.escape`/`json.decode_lines` ở `ST-519a` và `str.slice`/`list.slice`
 ở `ST-518a`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
 có test trong `test/std`/`test/conformance` và case smoke ở `test/vi-du-smoke.sh`.
@@ -73,19 +74,19 @@ fn main():
 
 | Module | Nhóm | Hàm tiêu biểu |
 |---|---|---|
-| `std.str` | Chuỗi Unicode | `split`, `split_once`, `trim`, `replace`, `pad_left`, `parse_int`, `parse_float`, `chars`, `slice`, `to_fixed` |
+| `std.str` | Chuỗi Unicode | `split`, `split_once`, `trim`, `replace`, `pad_left`, `parse_int`, `parse_float`, `chars`, `slice`, `to_fixed`, `is_alphabetic` |
 | `std.list` | Danh sách | `sort`, `sort_by`, `map`/`filter` (method), `slice`, `take`, `drop`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
 | `std.map` | Ánh xạ | `keys`, `values`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key` |
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `basename`, `dirname`, `ext`, `stem`, `normalize`, `relative`, `components`, `with_extension` |
 | `std.fs` | Tệp/thư mục | `read`, `write`, `read_lines`, `list`, `walk`, `glob`, `copy`, `rename`, `mkdir_all`, `read_json`, `write_json` |
-| `std.json` | JSON | `encode`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
+| `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
 | `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with` |
 | `std.toml` | TOML subset | `decode`, `encode` |
 | `std.ini` | INI phẳng | `parse`, `encode` |
 | `std.time` | Thời gian UTC | `now_ms`, `from_utc`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms` |
 | `std.url` | URL/query | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_all`, `split`, `captures`, `captures_all`, `escape` |
-| `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
+| `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `cbrt`, `tanh`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
 | `std.bytes` | Byte thô | `from_str`, `from_list`, `from_hex`, `to_str`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
 | `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
 | `std.base64` | Base64 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |

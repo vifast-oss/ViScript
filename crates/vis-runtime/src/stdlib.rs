@@ -155,6 +155,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrIsAscii | StdId::StrIsAsciiDigit
         | StdId::StrIsAsciiAlphabetic | StdId::StrIsAsciiAlphanumeric
         | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank
+        | StdId::StrIsAlphabetic
         | StdId::StrParseBool | StdId::StrToFixed
         | StdId::StrChars | StdId::StrFromChars => dispatch::str::goi(id, args, span),
         StdId::SemverIsValid | StdId::SemverCompare => dispatch::semver::goi(id, args, span),
@@ -201,7 +202,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::TimeParseDuration
         | StdId::TimeFormatDuration | StdId::JsonEncode | StdId::JsonEncodePretty
-        | StdId::JsonDecode | StdId::JsonDecodeLines => dispatch::time_json::goi(id, args, span),
+        | StdId::JsonDecode | StdId::JsonDecodeLines | StdId::JsonEncodeLines => {
+            dispatch::time_json::goi(id, args, span)
+        }
         StdId::TimeSleepMs => dispatch::time_sleep::goi(host, id, args, span),
         StdId::UrlEncode
         | StdId::UrlDecode
@@ -309,7 +312,10 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::MathTan
         | StdId::MathAsin
         | StdId::MathAcos
+        | StdId::MathAtan
         | StdId::MathAtan2
+        | StdId::MathCbrt
+        | StdId::MathTanh
         | StdId::MathHypot
         | StdId::MathIsNan
         | StdId::MathIsInf

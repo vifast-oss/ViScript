@@ -414,6 +414,31 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::ok(Value::list(xs)))
         }
+        // **ST-528 (VD-622)**: chiều ghi NDJSON — mỗi phần tử compact, nối `\n`,
+        // không newline cuối; lỗi một phần tử ⇒ `Err` toàn bộ nêu chỉ số.
+        StdId::JsonEncodeLines => {
+            let Value::List(xs) = &args[0] else {
+                unreachable!("`{name}`: đối số 1 đã được kiểm là list[Json]")
+            };
+            let mut out = String::new();
+            for (i, v) in xs.iter().enumerate() {
+                match vis_core::json::json_strict(v, false) {
+                    Ok(s) => {
+                        if i > 0 {
+                            out.push('\n');
+                        }
+                        out.push_str(&s);
+                    }
+                    Err(msg) => {
+                        return Ok(Value::err(Value::ban_ghi_error(
+                            format!("`{name}`: phần tử chỉ số {i}: {msg}"),
+                            None,
+                        )));
+                    }
+                }
+            }
+            Ok(Value::ok(Value::Str(out)))
+        }
         StdId::JsonEncode | StdId::JsonEncodePretty => {
             // **ST-238 / VD-242 (nợ #169, Q4b, §3.5)**: NaN/vô cực (kể cả `Percent`) ⇒ **lỗi**,
             // không xuất token `inf`/`NaN` và không tự đổi `null`.
@@ -460,5 +485,29 @@ mod tests_duration {
         assert_eq!(format_duration(90_000).unwrap(), "1m30s");
         assert_eq!(format_duration(3_661_001).unwrap(), "1h1m1s1ms");
         assert!(format_duration(-1).is_err());
+    }
+
+    #[test]
+    fn encode_lines_noi_bang_newline_va_all_or_nothing() {
+        let ok = Value::list(vec![Value::Int(1), Value::Bool(true)]);
+        match goi(StdId::JsonEncodeLines, &[ok], Span::new(0, 0)).unwrap() {
+            Value::Enum(e) => {
+                assert_eq!(e.variant, "Ok");
+                assert_eq!(e.args[0].show(), "1\ntrue");
+            }
+            other => panic!("phải trả Ok: {}", other.show()),
+        }
+        let bad = Value::list(vec![Value::Int(1), Value::Float(f64::NAN)]);
+        match goi(StdId::JsonEncodeLines, &[bad], Span::new(0, 0)).unwrap() {
+            Value::Enum(e) => {
+                assert_eq!(e.variant, "Err");
+                assert!(
+                    e.args[0].show().contains("chỉ số 1"),
+                    "{}",
+                    e.args[0].show()
+                );
+            }
+            other => panic!("phải trả Err: {}", other.show()),
+        }
     }
 }

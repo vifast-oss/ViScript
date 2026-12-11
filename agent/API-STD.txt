@@ -106,6 +106,7 @@ json.as_str	(Json) -> str?
 json.decode	(str) -> Result[Json, Error]
 json.decode_lines	(str) -> Result[list[Json], Error]
 json.encode	(T) -> Result[str, Error]
+json.encode_lines	(list[Json]) -> Result[str, Error]
 json.encode_pretty	(T) -> Result[str, Error]
 json.get_path	(Json, str) -> Json?
 json.is_null	(Json) -> bool
@@ -163,7 +164,9 @@ math.abs	(float) -> float
 math.abs_int	(int) -> int
 math.acos	(float) -> float
 math.asin	(float) -> float
+math.atan	(float) -> float
 math.atan2	(float, float) -> float
+math.cbrt	(float) -> float
 math.ceil	(float) -> float
 math.clamp	(float, float, float) -> float
 math.cos	(float) -> float
@@ -189,6 +192,7 @@ math.signum	(float) -> float
 math.sin	(float) -> float
 math.sqrt	(float) -> float
 math.tan	(float) -> float
+math.tanh	(float) -> float
 math.trunc	(float) -> float
 net.accept	(str) -> Result[str, Error]
 net.accept_timeout	(str, int) -> Result[str, Error]
@@ -278,6 +282,7 @@ str.ends_with	(str, str) -> bool
 str.find	(str, str) -> int?
 str.from_chars	(list[str]) -> Result[str, Error]
 str.is_ascii	(str) -> bool
+str.is_alphabetic	(str) -> bool
 str.is_ascii_alphabetic	(str) -> bool
 str.is_ascii_alphanumeric	(str) -> bool
 str.is_ascii_digit	(str) -> bool

@@ -163,6 +163,24 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// Chuỗi rỗng **không** thoả "không rỗng + mọi scalar thuộc nhóm" ⇒ `false` cả bốn;
 /// `str.is_ascii("")` vẫn `true` (hợp đồng cũ giữ nguyên).
 #[test]
+fn unicode_alphabetic_tieng_viet() {
+    dung(
+        "unicode-alpha",
+        r#"use std.str
+
+fn main():
+    print(str.is_alphabetic("Nguyễn"))
+    print(str.is_alphabetic("Đặng"))
+    print(str.is_alphabetic("Σ"))
+    print(str.is_alphabetic("abc123"))
+    print(str.is_alphabetic(""))
+    print("Việt".is_alphabetic())
+"#,
+        "true\ntrue\ntrue\nfalse\nfalse\ntrue\n",
+    );
+}
+
+#[test]
 fn rong_luon_false() {
     dung(
         "rong",

@@ -293,6 +293,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             strasciipreds::Nhom::Whitespace,
             chuoi(name, &args[0], 0, span)?,
         )),
+        StdId::StrIsAlphabetic => Ok(strasciipreds::goi(
+            strasciipreds::Nhom::UnicodeAlphabetic,
+            chuoi(name, &args[0], 0, span)?,
+        )),
         // **VD-270 (char-at)**: scalar Unicode thứ `i` (zero-based); âm/quá dài/rỗng ⇒ `None`.
         StdId::StrCharAt => strcharat::goi(name, args, span),
         // **ST-518a (VD-611)** — cắt chuỗi theo **scalar Unicode** (không theo byte), nửa mở

@@ -449,6 +449,12 @@ std_registry! {
     MapInsert => "map.insert": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Var(1), Ty::Var(2)] -> Ty::Map(&Ty::Var(1), &Ty::Var(2)),
     // ----- std.io read_line (VD-595): thêm cuối bảng để giữ nguyên index các hàm cũ -----
     IoReadLine => "io.read_line": [] -> Ty::ResultStrErr,
+    // ----- ST-528 (VD-622): 5 hàm thêm cuối bảng, giữ nguyên index cũ -----
+    MathAtan => "math.atan": [Ty::Float] -> Ty::Float,
+    MathCbrt => "math.cbrt": [Ty::Float] -> Ty::Float,
+    MathTanh => "math.tanh": [Ty::Float] -> Ty::Float,
+    JsonEncodeLines => "json.encode_lines": [Ty::List(&Ty::Json)] -> Ty::ResultStrErr,
+    StrIsAlphabetic => "str.is_alphabetic": [Ty::Str] -> Ty::Bool,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

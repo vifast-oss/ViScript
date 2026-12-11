@@ -83,6 +83,24 @@ fn main():
 }
 
 #[test]
+fn math_atan_cbrt_tanh() {
+    ca(
+        r#"use std.math
+fn main():
+    print(math.atan(0.0) == 0.0)
+    print(math.atan(1.0) > 0.78)
+    print(math.atan(1.0 / 0.0) > 1.57)
+    print(math.cbrt(-8.0) == -2.0)
+    print(math.cbrt(0.0) == 0.0)
+    print(math.tanh(0.0) == 0.0)
+    print(math.tanh(1.0 / 0.0) == 1.0)
+    print(math.is_nan(math.tanh(0.0 / 0.0)))
+"#,
+        "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+    );
+}
+
+#[test]
 fn math_goc_va_tran_abs_int() {
     ca(
         r#"use std.math

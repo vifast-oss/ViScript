@@ -92,7 +92,8 @@ pub(crate) mod strascii {
 }
 
 pub(crate) mod strasciipreds {
-    //! **VD-270 (ascii-preds)** — bốn vị từ ASCII của `std.str`:
+    //! **VD-270 (ascii-preds)** — bốn vị từ ASCII của `std.str` (và **VD-622/ST-528**
+    //! thêm `str.is_alphabetic` theo Unicode):
     //! `is_ascii_digit`, `is_ascii_alphabetic`, `is_ascii_alphanumeric`, `is_ascii_whitespace`.
     //!
     //! Hợp đồng (một hiện thực dùng chung interp + VM):
@@ -134,6 +135,8 @@ pub(crate) mod strasciipreds {
         Alphabetic,
         Alphanumeric,
         Whitespace,
+        /// **ST-528 (VD-622)** — `char::is_alphabetic` (Unicode), không giới hạn ASCII.
+        UnicodeAlphabetic,
     }
 
     impl Nhom {
@@ -145,6 +148,7 @@ pub(crate) mod strasciipreds {
                 Nhom::Alphabetic => c.is_ascii_alphabetic(),
                 Nhom::Alphanumeric => c.is_ascii_alphanumeric(),
                 Nhom::Whitespace => c.is_ascii_whitespace(),
+                Nhom::UnicodeAlphabetic => c.is_alphabetic(),
             }
         }
     }
