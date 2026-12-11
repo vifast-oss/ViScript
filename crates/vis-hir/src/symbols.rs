@@ -77,6 +77,14 @@ pub struct ImplDangKy {
     pub sym: u32,
     /// Module khai `impl` (chỉ số trong `Symbols::mods`).
     pub mod_id: u16,
+    /// `Some(t)` = thuộc trait `t` (thật viết tay / wrapper mặc định / derives `Show`/`Eq`);
+    /// `None` = inherent thật **hoặc** derives `Json` — phân biệt bằng `la_derives`
+    /// (lát 3 ST-514, VD-597 Q3).
+    pub trait_name: Option<String>,
+    /// `true` chỉ cho wrapper của thân mặc định (đăng ký ở `kiem.rs` lượt 1d).
+    pub la_mac_dinh: bool,
+    /// `true` cho mọi bản sinh từ `derives` qua `sinh_pt` (`Show`/`Eq`/`Json`).
+    pub la_derives: bool,
 }
 
 /// **ST-316b (`#199`)** — chỉ mục **dẫn xuất** `khung → tên → chỉ số ký hiệu cuối cùng`.

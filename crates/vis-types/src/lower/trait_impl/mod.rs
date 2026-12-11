@@ -65,6 +65,30 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// Tên chuẩn hoá để tra sổ toàn cục theo `(kiểu, method)` ở các điểm phát VS0302 lát 3:
+    /// `ten_kieu` trước, rồi **match tường minh 11 nguyên thuỷ** mới gọi `ty.name()` —
+    /// **không** `or_else(|| Some(ty.name()))` vô điều kiện (sẽ biến `TypeRef{"T"}` thành
+    /// `"T"`, `Error` thành `"{error}"` — va chạm giả).
+    pub(crate) fn ten_chuan(&self, ty: &Type) -> Option<String> {
+        if let Some(t) = self.ten_kieu(ty) {
+            return Some(t);
+        }
+        match ty {
+            Type::Int
+            | Type::Float
+            | Type::Str
+            | Type::Bool
+            | Type::Bytes
+            | Type::Path
+            | Type::Char
+            | Type::Size
+            | Type::Duration
+            | Type::Percent
+            | Type::Unit => Some(ty.name()),
+            _ => None,
+        }
+    }
+
     /// **Kiểu tĩnh** của một biểu thức đã hạ — chỉ dùng chú thích tường minh (không suy diễn).
     pub(crate) fn static_ty(&self, e: &HExpr) -> Option<Type> {
         match e {
@@ -144,7 +168,15 @@ impl<'a> Lowerer<'a> {
     /// **VD-270** — đăng ký một phương thức `impl` vào bảng **cục bộ** của tệp và bảng **chung**
     /// của đơn vị biên dịch (để module khác dispatch được). Bản ghi chung khử trùng theo
     /// `(module, sym)` — tệp bị hạ lại không nhân đôi.
-    pub(crate) fn dang_ky_impl(&mut self, ty: &Type, method: &str, sym: u32) {
+    pub(crate) fn dang_ky_impl(
+        &mut self,
+        ty: &Type,
+        method: &str,
+        sym: u32,
+        trait_name: Option<String>,
+        la_mac_dinh: bool,
+        la_derives: bool,
+    ) {
         self.impls.push((ty.clone(), method.to_string(), sym));
         if self
             .symbols
@@ -159,6 +191,9 @@ impl<'a> Lowerer<'a> {
             method: method.to_string(),
             sym,
             mod_id: self.opts.mod_id,
+            trait_name,
+            la_mac_dinh,
+            la_derives,
         });
     }
 
@@ -181,6 +216,44 @@ impl<'a> Lowerer<'a> {
         }
         ra
     }
+
+    /// Bản ghi **đầu** khớp `(ten, method)` trong sổ toàn cục `symbols.impls` (theo thứ tự
+    /// đăng ký), trả bản **sở hữu** kèm `mod_id` — caller lấy dữ liệu ra rồi mới gọi
+    /// `diag` (không giữ borrow vào sổ). Caveat first-match (xem checklist lát 3 §2.2).
+    pub(crate) fn tim_cung_cap(
+        &self,
+        ten: &str,
+        method: &str,
+    ) -> Option<(Option<String>, bool, bool, u32, u16)> {
+        self.symbols
+            .impls
+            .iter()
+            .find(|r| r.method == method && self.ten_chuan(&r.ty).as_deref() == Some(ten))
+            .map(|r| {
+                (
+                    r.trait_name.clone(),
+                    r.la_mac_dinh,
+                    r.la_derives,
+                    r.sym,
+                    r.mod_id,
+                )
+            })
+    }
+
+    /// Cụm vị trí "(đã khai ở {dòng}:{cột})" cho bản ghi trước — **chỉ khi cùng module**
+    /// (span của prior khác module là offset của tệp khác, `pos()` cho toạ độ vô nghĩa).
+    pub(crate) fn vi_tri_khai(&self, sym_cu: u32, mod_cu: u16) -> String {
+        if mod_cu != self.opts.mod_id {
+            return String::new();
+        }
+        match self.symbols.get(sym_cu) {
+            Some(sy) => {
+                let (d, c) = self.pos(sy.span);
+                format!(" (đã khai ở {d}:{c})")
+            }
+            None => String::new(),
+        }
+    }
 }
 
 /// Nguồn một lượt sinh `derives` (gói tham số cho [`Lowerer::sinh_derive`]).
@@ -197,6 +270,9 @@ pub(super) struct DeriveNguon<'n> {
 pub(super) struct PtSinh<'a> {
     ten: &'a str,
     ten_pt: &'a str,
+    /// Trait nguồn: `Some("Show"/"Eq")` cho derives Show/Eq, `None` cho derives Json
+    /// (lát 3: guard phát điểm C + giá trị `trait_name` ghi sổ).
+    trait_: Option<&'a str>,
     ret: Type,
     tham: Vec<(&'a str, Type)>,
     span: vis_syntax::Span,

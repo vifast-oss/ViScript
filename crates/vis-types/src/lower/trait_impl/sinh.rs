@@ -4,6 +4,7 @@
 
 use super::super::{FnKind, FrameKind, SymKind};
 use super::*;
+use vis_diag::NAME_CODES;
 use vis_hir::hir::{BinOp, HFn, HImpl, HItem, HParam, HStmt, InterpPart};
 use vis_syntax::NodeKind;
 
@@ -198,6 +199,25 @@ impl<'a> Lowerer<'a> {
         dung: impl FnOnce(&[u32]) -> Vec<HStmt>,
     ) -> Option<HFn> {
         let (ten, ten_pt, span) = (m.ten, m.ten_pt, m.span);
+        let trait_sinh = m.trait_;
+        // **Lát 3 (VD-597 Q3), điểm C**: phía mới từ derives có tên trait (`Some(td)`)
+        // chạm prior `Some(tp)≠td` trong sổ toàn cục ⇒ VS0302 + không sinh bản trùng.
+        // Json (`None`) rơi thẳng xuống dedup VD-93 — guard `Some(..)` là chốt.
+        if let Some(td) = trait_sinh {
+            if let Some((Some(tp), _mac, _der, sym_cu, mod_cu)) = self.tim_cung_cap(ten, ten_pt) {
+                if tp.as_str() != td {
+                    let vt = self.vi_tri_khai(sym_cu, mod_cu);
+                    self.diag(
+                        &NAME_CODES[1],
+                        format!(
+                            "phương thức `{ten_pt}` cho kiểu `{ten}` đã có bản của trait `{tp}`{vt} — không sinh thêm bản `derives {td}` cùng tên"
+                        ),
+                        span,
+                    );
+                    return None;
+                }
+            }
+        }
         if self
             .impls
             .iter()
@@ -206,7 +226,15 @@ impl<'a> Lowerer<'a> {
             return None;
         }
         let sym = self.declare(&format!("{ten}.{ten_pt}"), SymKind::Item, span, None);
-        self.dang_ky_impl(ty, ten_pt, sym);
+        // Mọi lần gọi `sinh_pt` đều là derives ⇒ `la_derives` luôn true ở điểm dựng này.
+        self.dang_ky_impl(
+            ty,
+            ten_pt,
+            sym,
+            trait_sinh.map(ToString::to_string),
+            false,
+            true,
+        );
         self.push_frame(FrameKind::Fn, span);
         let mut ids: Vec<u32> = Vec::with_capacity(m.tham.len());
         let mut params: Vec<HParam> = Vec::with_capacity(m.tham.len());
@@ -252,6 +280,7 @@ impl<'a> Lowerer<'a> {
             PtSinh {
                 ten,
                 ten_pt: "show",
+                trait_: Some("Show"),
                 ret: Type::Str,
                 tham: vec![("self", ty2)],
                 span,
@@ -285,6 +314,7 @@ impl<'a> Lowerer<'a> {
             PtSinh {
                 ten,
                 ten_pt: "show",
+                trait_: Some("Show"),
                 ret: Type::Str,
                 tham: vec![("self", ty.clone())],
                 span,
@@ -329,6 +359,7 @@ impl<'a> Lowerer<'a> {
             PtSinh {
                 ten,
                 ten_pt: "eq",
+                trait_: Some("Eq"),
                 ret: Type::Bool,
                 tham: vec![("self", ty.clone()), ("other", ty.clone())],
                 span,

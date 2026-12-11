@@ -1229,3 +1229,111 @@ fn main():
     assert_eq!(stdout(&b), "Ok(1.0)\n");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// ST-514 lát 3 (VD-597 Q3): ca trộn mặc định/ghi-đè cùng tên method trên cùng
+/// kiểu bị `VS0302` có hai tên trait thay vì lặng im trả thân trait kia.
+#[test]
+fn dyn_tron_mac_dinh_ghi_de_bi_vs0302() {
+    let d = tam("dynmixed");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait A:
+    fn a(self) -> str
+    fn m(self) -> str:
+        "A-default"
+trait B:
+    fn m(self) -> str
+type HocSinh:
+    ten: str
+impl A for HocSinh:
+    fn a(self) -> str:
+        "a-id"
+impl B for HocSinh:
+    fn m(self) -> str:
+        "B:{self.ten}"
+fn main():
+    print(1)
+"#,
+    )
+    .unwrap();
+    let o = chay(&["check", "main.vis"], &d);
+    let s = stderr(&o).to_string() + &stdout(&o);
+    assert!(!o.status.success(), "ca trộn phải bị chối: {s}");
+    assert!(s.contains("VS0302"), "cần VS0302, got: {s}");
+    assert!(
+        s.contains("`B`") && s.contains("`A`"),
+        "cần hai tên trait, got: {s}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// ST-514 lát 3: hai thân mặc định cùng tên trên cùng kiểu cũng `VS0302`.
+#[test]
+fn dyn_hai_mac_dinh_bi_vs0302() {
+    let d = tam("dyntwodefault");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait A:
+    fn m(self) -> str:
+        "A"
+trait B:
+    fn m(self) -> str:
+        "B"
+type HocSinh:
+    ten: str
+impl A for HocSinh:
+    fn a(self) -> str:
+        "a"
+impl B for HocSinh:
+    fn b(self) -> str:
+        "b"
+trait ChiA:
+    fn a(self) -> str
+trait ChiB:
+    fn b(self) -> str
+fn main():
+    print(1)
+"#,
+    )
+    .unwrap();
+    let o = chay(&["check", "main.vis"], &d);
+    let s = stderr(&o).to_string() + &stdout(&o);
+    assert!(!o.status.success(), "hai mặc định phải bị chối: {s}");
+    assert!(s.contains("VS0302"), "cần VS0302, got: {s}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// ST-514 lát 3 điểm C: `derives Show` gặp trait thứ hai ghi đè `show` ⇒ `VS0302`
+/// thay vì derives bị nuốt lặng và dyn trả thân trait kia.
+#[test]
+fn dyn_derives_show_gap_trait_thu_hai_vs0302() {
+    let d = tam("dynderivesshow");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait MyShow:
+    fn show(self) -> str
+type HocSinh derives Show:
+    ten: str
+impl MyShow for HocSinh:
+    fn show(self) -> str:
+        "MYSHOW:{self.ten}"
+fn main():
+    print(1)
+"#,
+    )
+    .unwrap();
+    let o = chay(&["check", "main.vis"], &d);
+    let s = stderr(&o).to_string() + &stdout(&o);
+    assert!(
+        !o.status.success(),
+        "derives gặp trait thứ hai phải bị chối: {s}"
+    );
+    assert!(s.contains("VS0302"), "cần VS0302, got: {s}");
+    let _ = std::fs::remove_dir_all(&d);
+}

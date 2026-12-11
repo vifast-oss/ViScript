@@ -5,7 +5,7 @@
 use super::super::SymKind;
 use super::sinh::co_float_sau;
 use super::*;
-use vis_diag::TYPE_CODES;
+use vis_diag::{NAME_CODES, TYPE_CODES};
 use vis_hir::hir::HFn;
 use vis_syntax::NodeKind;
 
@@ -61,9 +61,12 @@ impl<'a> Lowerer<'a> {
             .map(|t| self.resolve_type(t))
             .unwrap_or(Type::Error);
         // **ST-57 (VD-98 (2))**: ghi cặp `(kiểu, trait)` để kiểm **siêu trait** sau vòng 1b.
-        if let Some(p) = node.child(NodeKind::DottedPath) {
-            let tn = self.dotted_text(p);
-            self.impl_pairs.push((ty.clone(), tn, node.span));
+        // Lát 3: nâng tên trait ra trước vòng lặp để điểm B dùng làm phía mới `Some(tb)`.
+        let trait_name: Option<String> = node
+            .child(NodeKind::DottedPath)
+            .map(|p| self.dotted_text(p));
+        if let Some(tn) = &trait_name {
+            self.impl_pairs.push((ty.clone(), tn.clone(), node.span));
         }
         for m in node.children().filter(|n| n.kind == NodeKind::FnDecl) {
             let Some(mn) = self.decl_name(m) else {
@@ -78,11 +81,37 @@ impl<'a> Lowerer<'a> {
                 .any(|(ty2, mn2, _)| mn2 == &mn && ty2 == &ty);
             let diff_type_same_name =
                 !same_type_dup && self.impls.iter().any(|(_, mn2, _)| mn2 == &mn);
-            self.suppress_dup = diff_type_same_name;
+            // **Lát 3 (VD-597 Q3), điểm B**: phía mới `Some(tb)`, prior `Some(ta)≠tb` và prior là
+            // wrapper (`la_mac_dinh`) **hoặc** derives (`la_derives`) ⇒ VS0302 phân biệt hai
+            // trait + dập E1 kép bằng `suppress_dup`. Prior inherent/Json-`None` bị loại bởi
+            // mẫu `Some(ta)`; prior thật viết tay không bắn (giữ E1/VS0403 như hôm nay).
+            let mut da_phat_b = false;
+            if let Some(tb) = &trait_name {
+                if let Some(ten) = self.ten_chuan(&ty) {
+                    if let Some((Some(ta), mac, der, sym_cu, mod_cu)) = self.tim_cung_cap(&ten, &mn)
+                    {
+                        if ta.as_str() != tb.as_str() && (mac || der) {
+                            let vt = self.vi_tri_khai(sym_cu, mod_cu);
+                            let msg = if der {
+                                format!(
+                                    "phương thức `{mn}` cho kiểu `{ten}` đã có bản `derives {ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
+                                )
+                            } else {
+                                format!(
+                                    "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
+                                )
+                            };
+                            self.diag(&NAME_CODES[1], msg, m.span);
+                            da_phat_b = true;
+                        }
+                    }
+                }
+            }
+            self.suppress_dup = diff_type_same_name || da_phat_b;
             let sym = self.declare(&mn, SymKind::Item, m.span, None);
             self.suppress_dup = saved;
             // Đăng ký cả trường hợp trùng để dispatch còn báo "mơ hồ" (VD-270).
-            self.dang_ky_impl(&ty, &mn, sym);
+            self.dang_ky_impl(&ty, &mn, sym, trait_name.clone(), false, false);
         }
     }
 
@@ -125,6 +154,38 @@ impl<'a> Lowerer<'a> {
                 if !co_than {
                     continue;
                 }
+                // **Lát 3 (VD-597 Q3), điểm A**: prior trên `(ten, mn)` trong sổ **toàn cục**
+                // với trait khác (mọi loại) **hoặc** inherent-thật ⇒ VS0302 có hai tên
+                // trait, rồi `continue` (không đăng ký wrapper thứ hai). Prior derives Json
+                // `(None, la_derives=true)` và cùng-trait ⇒ không chấm, rơi xuống lặng.
+                if let Some((prior_trait, prior_mac, prior_der, prior_sym, prior_mod)) =
+                    self.tim_cung_cap(&ten, mn)
+                {
+                    let cham = match &prior_trait {
+                        Some(tb) => tb != tn,
+                        None => !prior_der,
+                    };
+                    if cham {
+                        let vt = self.vi_tri_khai(prior_sym, prior_mod);
+                        let msg = match &prior_trait {
+                            Some(tb) if prior_der => format!(
+                                "phương thức `{mn}` cho kiểu `{ten}` đã có bản `derives {tb}`{vt} — không dùng chung tên với thân mặc định của trait `{tn}`"
+                            ),
+                            Some(tb) if prior_mac => format!(
+                                "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{tb}`{vt} — không khai thêm thân mặc định của trait `{tn}` cùng tên"
+                            ),
+                            Some(tb) => format!(
+                                "phương thức `{mn}` cho kiểu `{ten}` đã có bản ghi đè của trait `{tb}`{vt} — không dùng chung tên với thân mặc định của trait `{tn}`"
+                            ),
+                            None => format!(
+                                "phương thức `{mn}` cho kiểu `{ten}` đã có bản inherent{vt} — không dùng chung tên với thân mặc định của trait `{tn}`"
+                            ),
+                        };
+                        let _ = prior_mac;
+                        self.diag(&NAME_CODES[1], msg, *span);
+                        continue;
+                    }
+                }
                 // Đã có impl thật cho method này (không tính chính các wrapper đã
                 // chờ của trait khác cùng tên) hoặc wrapper của trait này đã chờ.
                 let da_co_thuc = self.impls.iter().any(|(ty2, mn2, sym2)| {
@@ -143,7 +204,7 @@ impl<'a> Lowerer<'a> {
                     continue;
                 }
                 let sym = self.declare(&format!("{ten}.{mn}"), SymKind::Item, *span, None);
-                self.dang_ky_impl(ty, mn, sym);
+                self.dang_ky_impl(ty, mn, sym, Some(tn.clone()), true, false);
                 self.cho_wrapper
                     .push((ty.clone(), tn.clone(), mn.clone(), sym, *span));
             }

@@ -292,6 +292,7 @@ impl<'a> Lowerer<'a> {
             PtSinh {
                 ten,
                 ten_pt: "to_json",
+                trait_: None,
                 ret: Type::TypeRef {
                     name: "Json".into(),
                     args: Vec::new(),
@@ -336,6 +337,7 @@ impl<'a> Lowerer<'a> {
             PtSinh {
                 ten,
                 ten_pt: "from_json",
+                trait_: None,
                 ret,
                 tham: vec![("j", json)],
                 span,
