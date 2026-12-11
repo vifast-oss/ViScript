@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-605`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-606`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **594** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **595** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -608,3 +608,4 @@
 | VD-603 | Mở Đợt 3 ST-516 nguyên thủy/builtin: upcast #238 lõi tyck, VS0302 xuyên module #236, bảng builtin theo recon | đã chốt | 8912 |
 | VD-604 | Mở Đợt 4 ST-517 hiệu năng: đóng #232 hash đệ quy khoá phức hợp, giữ PAUSED phát hành | đã chốt | 8919 |
 | VD-605 | Chốt thứ tự lát soundness sau recon #245/#248/#249/#250: #248-A trước, #249-B/C defer có fence, #245-R1, #249-A sau spike | đã chốt | 8926 |
+| VD-606 | Thu hẹp #249: đóng B-khai-báo (cấm mặc-định concrete cho trường chứa `T`), hoãn C vì C1 còn lỗ bind-only lặng | đã chốt | 8934 |
