@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-609`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-610`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **598** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **599** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -612,3 +612,4 @@
 | VD-607 | Đóng #249-A: `self` của `impl Hop[T]` mang `T` thật trong thân, khoá VD-265 cho impl không-generic | đã chốt | 8942 |
 | VD-608 | Đóng #245-R1: cờ `pat_err` arm-local sống qua if/match, H1/H2 của Iceman bị bác bỏ vì chặn oan | đã chốt | 8951 |
 | VD-609 | Đóng #248-B: container chứa `Unknown` qua Call/Method bị bắt; không mở ngoại lệ Opt, mở `rong` qua phương thức giữ-rỗng | đã chốt | 8962 |
+| VD-610 | Đóng #250: concrete → `dyn` trong Opt/map/Result/tuple/lồng hai lớp; nâng `Opt` đúng một lớp có guard, Tier B generic record/enum hoãn | đã chốt | 8972 |
