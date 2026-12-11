@@ -135,6 +135,19 @@ pub enum Ty {
     List(&'static Ty),
     /// `map[K, V]`.
     Map(&'static Ty, &'static Ty),
+    /// **ST-516 S2** — `T?` tổng quát (ret của `get/first/find/recv…`). Chỉ dùng trong
+    /// chữ ký method lõi (`builtin_method`); registry `std.*` giữ nguyên các biến thể
+    /// cụ thể (`OptInt`…) ở lát này.
+    Opt(&'static Ty),
+    /// `set[T]` (method lõi `set.*`).
+    Set(&'static Ty),
+    /// `stream[T]` (method lõi `stream.*` / ret của `*.stream()`).
+    Stream(&'static Ty),
+    /// `tuple[…]` — hạ thành `TypeRef{name:"tuple"}` như mã hoá hiện hành ở tyck
+    /// (`goi.rs:401-404`); **không** thêm `Type::Tuple`.
+    Tuple(&'static [Ty]),
+    /// `()` — ret của `chan.send/close`, `list.each`.
+    Unit,
 }
 
 impl Ty {
@@ -260,6 +273,14 @@ impl Ty {
             },
             Ty::List(t) => Type::List(Box::new(t.sang_type())),
             Ty::Map(k, v) => Type::Map(Box::new(k.sang_type()), Box::new(v.sang_type())),
+            Ty::Opt(t) => Type::Opt(Box::new(t.sang_type())),
+            Ty::Set(t) => Type::Set(Box::new(t.sang_type())),
+            Ty::Stream(t) => Type::Stream(Box::new(t.sang_type())),
+            Ty::Tuple(ts) => Type::TypeRef {
+                name: "tuple".into(),
+                args: ts.iter().map(|t| t.sang_type()).collect(),
+            },
+            Ty::Unit => Type::Unit,
             // Closure chưa suy kiểu hai chiều (VS0 nợ, xem JOURNAL ST-26) ⇒ vẫn **không** kiểm tĩnh
             // ở tyck; tầng chạy kiểm "gọi được" và "khoá trả `int` **hoặc** `str`" (VS0501, ST-56).
             Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool => Type::Error,
@@ -329,6 +350,13 @@ impl Ty {
             Ty::ResultHttpRespErr => "Result[HttpResp, Error]",
             Ty::Var(_) => "biến kiểu",
             Ty::List(_) => "list",
+            // **ST-516 S2**: tên thô cho biến thể mới — **không** dùng để in chữ ký
+            // method lõi (tyck in từ `Type` đã hạ, LSP dùng `hien_thi` của bảng).
+            Ty::Opt(_) => "?",
+            Ty::Set(_) => "set",
+            Ty::Stream(_) => "stream",
+            Ty::Tuple(_) => "tuple",
+            Ty::Unit => "()",
             Ty::Map(..) => "map",
         }
     }

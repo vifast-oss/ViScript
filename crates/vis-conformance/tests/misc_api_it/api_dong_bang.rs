@@ -132,6 +132,15 @@ fn kieu_ty(t: &vis_hir::stdlib::Ty) -> String {
         Ty::Float => "float".to_string(),
         Ty::HttpResp => "HttpResp".to_string(),
         Ty::ResultHttpRespErr => "Result[HttpResp, Error]".to_string(),
+        // **ST-516 S2**: biến thể tổng quát mới (chưa dùng trong registry std.*).
+        Ty::Opt(t) => format!("{}?", kieu_ty(t)),
+        Ty::Set(t) => format!("set[{}]", kieu_ty(t)),
+        Ty::Stream(t) => format!("stream[{}]", kieu_ty(t)),
+        Ty::Tuple(ts) => format!(
+            "tuple[{}]",
+            ts.iter().map(kieu_ty).collect::<Vec<_>>().join(", ")
+        ),
+        Ty::Unit => "()".to_string(),
         Ty::ListInt => "list[int]".to_string(),
         Ty::ListStr => "list[str]".to_string(),
         Ty::FnKhoa => "fn(T) -> int | str".to_string(),

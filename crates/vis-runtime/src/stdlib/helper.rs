@@ -295,6 +295,9 @@ pub(crate) mod chung {
             Ty::RowSet => matches!(a.as_record(), Some(r) if r.name == "RowSet"),
             // **VD-267**: `never` chỉ là kiểu **trả** của builtin trần — không kiểm đối số.
             Ty::Never => true,
+            // **ST-516 S2**: biến thể mới chỉ dùng ở bảng method lõi (chưa vào
+            // registry `std.*`) — không kiểm đối số như `Var`/`Map` tự kiểm.
+            Ty::Opt(_) | Ty::Set(_) | Ty::Stream(_) | Ty::Tuple(_) | Ty::Unit => true,
         };
             if !ok {
                 return Err(loi(
