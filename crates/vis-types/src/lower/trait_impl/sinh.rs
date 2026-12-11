@@ -241,8 +241,8 @@ impl<'a> Lowerer<'a> {
         })
     }
 
-    /// `fn show(self) -> str` — **đúng byte** `Value::show` của bản ghi (tên động rỗng):
-    /// `{x: 1, ten: a}`. Dựng bằng `Interp` (không `+` nối chuỗi — tyck không có `(Add, Str, Str)`).
+    /// `fn show(self) -> str` — cùng dạng với `Value::show` của bản ghi có tên:
+    /// `Ten(x: 1, ten: a)`. Dựng bằng `Interp` (không `+` nối chuỗi — tyck không có `(Add, Str, Str)`).
     /// **ST-60c (B4)**: `show` cho **enum** = **một** phần nội suy của `self` ⇒ in đúng dạng giá trị
     /// (`A`, `B(1, 2)`) như `Value::show` lúc chạy; không gọi lại phương thức (không đệ quy).
     fn sinh_show_enum(&mut self, ty: Type, ten: &str, span: vis_syntax::Span) -> Option<HFn> {
@@ -279,6 +279,7 @@ impl<'a> Lowerer<'a> {
         span: vis_syntax::Span,
     ) -> Option<HFn> {
         let truong = truong.to_vec();
+        let ten_own = ten.to_string();
         self.sinh_pt(
             &ty,
             PtSinh {
@@ -292,7 +293,7 @@ impl<'a> Lowerer<'a> {
                 let me = ids[0];
                 let mut parts: Vec<InterpPart> = Vec::new();
                 if truong.is_empty() {
-                    parts.push(InterpPart::Str("{}".into()));
+                    parts.push(InterpPart::Str(format!("{ten_own}()")));
                 } else {
                     for (i, (fn_, _)) in truong.iter().enumerate() {
                         if i > 0 {
@@ -310,8 +311,8 @@ impl<'a> Lowerer<'a> {
                             span,
                         })));
                     }
-                    parts.insert(0, InterpPart::Str("{".into()));
-                    parts.push(InterpPart::Str("}".into()));
+                    parts.insert(0, InterpPart::Str(format!("{ten_own}(")));
+                    parts.push(InterpPart::Str(")".into()));
                 }
                 vec![HStmt::Return {
                     value: Some(HExpr::Interp { parts, span }),

@@ -725,8 +725,8 @@ fn main():
         vis_bin().display(),
         stderr(&b)
     );
-    assert_eq!(stdout(&a), "{x: 1, ten: a}\n{x: 1, ten: a}\n");
-    assert_eq!(stdout(&b), "{x: 1, ten: a}\n{x: 1, ten: a}\n");
+    assert_eq!(stdout(&a), "P(x: 1, ten: a)\nP(x: 1, ten: a)\n");
+    assert_eq!(stdout(&b), "P(x: 1, ten: a)\nP(x: 1, ten: a)\n");
     let _ = std::fs::remove_dir_all(&d);
 }
 

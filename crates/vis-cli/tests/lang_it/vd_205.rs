@@ -793,6 +793,30 @@ fn escape_multibyte_order_preserved() {
     assert_eq!(b.1, a.1, "vm lệch byte; vm={b:?}");
 }
 
+/// `Error.show()` chạy được như `print(e)` (message thuần), qua cả annot trực tiếp
+/// lẫn bind pattern từ `Err(e)`; sai arity bị chối VS0401.
+#[test]
+fn error_show_chay_duoc() {
+    let [a, b] = chay_ca_hai(
+        "error_show",
+        "fn lay(r: Result[int, Error]) -> str:\n    match r:\n        Ok(v): \"ok {v}\"\n        Err(e): e.show()\nfn main() -> ():\n    let e: Error = Error(message: \"boom\", source: None, span: None)\n    print(e.show())\n    print(e)\n    print(lay(Err(e)))\n",
+    );
+    for r in [&a, &b] {
+        assert_eq!(r.0, 0, "{r:?}");
+        assert_eq!(r.1, "boom\nboom\nboom\n");
+    }
+    assert_eq!(a.1, b.1);
+
+    let [c, d] = chay_ca_hai(
+        "error_show_arity",
+        "fn main() -> ():\n    let e: Error = Error(message: \"boom\", source: None, span: None)\n    print(e.show(1))\n",
+    );
+    for r in [&c, &d] {
+        assert_ne!(r.0, 0, "show(1) phải bị chối: {r:?}");
+        assert!(r.2.contains("VS0401"), "cần VS0401: {r:?}");
+    }
+}
+
 /// `Span.to_str()` trên biến có annot kiểu `Span` chạy được (dispatch động về
 /// `span_method` của runtime, không kết luận thiếu impl ở tầng hạ).
 #[test]

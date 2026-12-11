@@ -505,9 +505,12 @@ impl<'a> Lowerer<'a> {
             }
             0 => {
                 // Bản ghi dựng sẵn có phương thức ở runtime (không có hàm impl để
-                // tra): `Span.to_str` ở `span_method`. Để nguyên lời gọi động thay
-                // vì kết luận thiếu impl; runtime sẽ phán nếu tên phương thức sai.
-                if ten == "Span" && name == "to_str" {
+                // tra): `Span.to_str` ở `span_method`, `Error.show` qua đường show
+                // phổ quát. Để nguyên lời gọi động thay vì kết luận thiếu impl.
+                if matches!(
+                    (ten.as_str(), name.as_str()),
+                    ("Span", "to_str") | ("Error", "show")
+                ) {
                     return None;
                 }
                 let co_trait = self

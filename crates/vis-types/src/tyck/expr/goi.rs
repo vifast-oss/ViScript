@@ -236,7 +236,7 @@ impl<'a> Checker<'a> {
                     .and_then(|r| r.name.clone())
                     .unwrap_or_default();
                 match (rec_name.as_str(), name) {
-                    ("Span", "to_str") => {
+                    ("Span", "to_str") | ("Error", "show") => {
                         self.arity(args, 0, name, span);
                         Type::Str
                     }

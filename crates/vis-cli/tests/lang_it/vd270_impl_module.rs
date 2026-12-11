@@ -419,7 +419,7 @@ fn main():
 "#,
             ),
         ],
-        "{ten: banh, gia: 3}\ntrue\n",
+        "SanPham(ten: banh, gia: 3)\ntrue\n",
     );
 }
 
