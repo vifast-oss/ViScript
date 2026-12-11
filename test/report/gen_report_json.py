@@ -328,6 +328,54 @@ ROUNDS[132] = {
     "license": "# R132 — ViScript, vòng 132 (ST-515/ST-516/ST-517 kiến trúc kiểu + soundness) — sinh bởi gen_report_json.py\n",
 }
 
+# **R133**: Sóng ST-518 thư viện thường dùng + tài liệu chi tiết + kết luận chẩn đoán đa ngữ.
+# Chỉ thêm cấu hình; giữ nguyên các vòng lịch sử phía trên.
+ROUNDS[133] = {
+    "head": "ecd18000608d956c9a70f4435d71086db92d22a2",
+    "build_id": "R133-viscript-2026-12-12",
+    "commits": {
+        "ST-518a": ["f2bcd5b0"],
+        "ST-518b": ["1b600b8a", "ecd18000"],
+        "ST-518c": ["c7cbeec5"],
+        "ST-518d": ["d3f80bd9"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-518a": "DONE f2bcd5b0: str.slice (scalar Unicode) + list.slice (phần tử), âm từ cuối/clamp/không trap; API-STD 318→320; test/std 74→76",
+        "ST-518b": "DONE 1b600b8a+ecd18000: 8 ví dụ thư viện + vi-du/README + 32 case smoke; sửa mẫu smoke path không phụ thuộc dấu phân cách Windows",
+        "ST-518c": "DONE c7cbeec5: docs/thu-vien-chuan.md hướng dẫn 26 module theo tác vụ; trỏ từ docs/README + getting-started",
+        "ST-518d": "DONE d3f80bd9: docs/chan-doan-da-ngu.md số liệu 57 mã vi/en/ja vs 290 điểm ghép chuỗi; kết luận chưa mở VIS_LANG; lộ trình 3 pha",
+    },
+    "blocked_q": {},
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps và psvn tại ecd18000 (psvn 126/126 smoke, 0 fail; vis-docs-check/report-check/doc-examples PASS).",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054, 20261115],
+        "note": "vis-diff 100000 lech=0 (seed 3523158054) sau ST-518a; bộ nhanh 2000 seed 20261115 cũng lech=0.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 577,
+        "note": "test/std 76 ca (thêm str_slice/list_slice); stdlib_it 345 passed; vi-du-smoke 126/126; test/sem 549; diag_cmp 446/70/33; conformance fixtures 577 không đổi.",
+    },
+    "perf": {
+        "baseline": "Thư viện + tài liệu; không đổi engine/VM, không tag phát hành (PAUSED).",
+        "host": "ps (Linux x86_64) + psvn (Windows x86_64)",
+        "linux_gate": "PASS: gate --fast; vis-diff 100k lech=0; stdlib_it 345; test/std 76; smoke 126/126.",
+        "windows_gate": "PASS: psvn gate --fast tại ecd18000; smoke 126/126; test/std 76.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "ST-518a chỉ thêm hai hàm std (slice) và test; 0 đổi VBC1/Value/ABI/engine; không có A/B hiệu năng.",
+    },
+    "license": "# R133 — ViScript, vòng 133 (ST-518 thư viện thường dùng + tài liệu + chẩn đoán đa ngữ) — sinh bởi gen_report_json.py\n",
+}
+
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()
