@@ -107,6 +107,37 @@ fn main():
     );
 }
 
+/// **#217 (VD-597 Q8)**: khoá bản ghi chứa NaN — mỗi lần chèn một entry, không tra
+/// lại được (khớp `NaN` sẵn có của khoá float trực tiếp trong cùng file).
+#[test]
+fn map_khoa_ban_ghi_chua_nan() {
+    let src = r#"use std.map
+type D:
+    x: float
+fn main():
+    let nan = 0.0 / 0.0
+    var m: map[D, int] = {}
+    m = map.insert(m, D(x: nan), 1)
+    m = map.insert(m, D(x: nan), 2)
+    print(len(m))
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    assert_eq!(o, "2\n");
+}
+
+/// **#217**: khoá `fn` trong map literal bị chối `VS0412`.
+#[test]
+fn map_khoa_fn_bi_tu_choi() {
+    let src = r#"fn main():
+    let g = fn(x: int) -> int: x
+    print({(g): 1})
+"#;
+    let (c, _o, e) = hai_duong(src);
+    assert_eq!(c, 2, "phải bị từ chối tĩnh; stderr: {e}");
+    assert!(e.contains("VS0412"), "stderr: {e}");
+}
+
 #[test]
 fn map_insert_sai_arity_va_sai_kieu_bi_tu_choi() {
     let arity = r#"use std.map

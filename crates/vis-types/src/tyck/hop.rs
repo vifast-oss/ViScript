@@ -1050,6 +1050,19 @@ impl<'a> Checker<'a> {
     }
 
     /// Phân giải một kiểu **chú thích**: `TypeRef` chưa biết ⇒ `VS0301` (VD-43 #3).
+    /// **#217**: chẩn đoán khoá xấu qua chú thích, khử trùng khi cả literal lẫn
+    /// chú thích cùng sai tại một span (đường var/let resolve bằng `init.span()`).
+    fn chan_doan_khoa_neu_chua_co(&mut self, span: Span, msg: String) {
+        let da_co = self.diags.iter().any(|d| {
+            d.code.short == MISMATCH.short
+                && d.span == span
+                && d.message.contains("so sánh bằng được theo cấu trúc")
+        });
+        if !da_co {
+            self.diag(MISMATCH, msg, span);
+        }
+    }
+
     pub(crate) fn resolve_ann(&mut self, ty: &Type, span: Span) -> Type {
         match ty {
             Type::Int
@@ -1073,7 +1086,16 @@ impl<'a> Checker<'a> {
                 Type::Opt(Box::new(t))
             }
             Type::List(t) => Type::List(Box::new(self.resolve_ann(t, span))),
-            Type::Set(t) => Type::Set(Box::new(self.resolve_ann(t, span))),
+            Type::Set(t) => {
+                let e = self.resolve_ann(t, span);
+                if !e.is_error() && !la_kieu_khoa_hop_le(&e, self.types) {
+                    self.chan_doan_khoa_neu_chua_co(span, format!(
+                        "phần tử `set[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                        self.show(&e)));
+                    return Type::Error;
+                }
+                Type::Set(Box::new(e))
+            }
             Type::Stream(t) => Type::Stream(Box::new(self.resolve_ann(t, span))),
             Type::DynTrait(name) => {
                 let exists =
@@ -1083,10 +1105,17 @@ impl<'a> Checker<'a> {
                 }
                 Type::DynTrait(name.clone())
             }
-            Type::Map(k, v) => Type::Map(
-                Box::new(self.resolve_ann(k, span)),
-                Box::new(self.resolve_ann(v, span)),
-            ),
+            Type::Map(k, v) => {
+                let kk = self.resolve_ann(k, span);
+                let vv = self.resolve_ann(v, span);
+                if !kk.is_error() && !la_kieu_khoa_hop_le(&kk, self.types) {
+                    self.chan_doan_khoa_neu_chua_co(span, format!(
+                        "khoá `map[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                        self.show(&kk)));
+                    return Type::Error;
+                }
+                Type::Map(Box::new(kk), Box::new(vv))
+            }
             Type::Result(a, b) => Type::Result(
                 Box::new(self.resolve_ann(a, span)),
                 Box::new(self.resolve_ann(b, span)),
@@ -1143,10 +1172,24 @@ impl<'a> Checker<'a> {
         }
         match (name, resolved.len()) {
             ("list", 1) => return Type::List(Box::new(resolved[0].clone())),
-            ("set", 1) => return Type::Set(Box::new(resolved[0].clone())),
+            ("set", 1) => {
+                if !resolved[0].is_error() && !la_kieu_khoa_hop_le(&resolved[0], self.types) {
+                    self.chan_doan_khoa_neu_chua_co(span, format!(
+                        "phần tử `set[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                        self.show(&resolved[0])));
+                    return Type::Error;
+                }
+                return Type::Set(Box::new(resolved[0].clone()));
+            }
             ("stream", 1) => return Type::Stream(Box::new(resolved[0].clone())),
             ("map", 2) => {
-                return Type::Map(Box::new(resolved[0].clone()), Box::new(resolved[1].clone()))
+                if !resolved[0].is_error() && !la_kieu_khoa_hop_le(&resolved[0], self.types) {
+                    self.chan_doan_khoa_neu_chua_co(span, format!(
+                        "khoá `map[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                        self.show(&resolved[0])));
+                    return Type::Error;
+                }
+                return Type::Map(Box::new(resolved[0].clone()), Box::new(resolved[1].clone()));
             }
             // **ST-61 (VD-96)**: `Chan[T]` — kênh đệm hữu hạn (kiểu dựng sẵn, như `Task`).
             ("Chan" | "chan", 1) => {
@@ -1319,5 +1362,66 @@ impl<'a> Checker<'a> {
                 raw_ret,
             });
         }
+    }
+}
+
+/// Khoá/phần tử "so sánh bằng được theo cấu trúc ở mọi độ sâu" (VD-597 Q8, lát #217).
+/// Đây là vị từ eq-decidable theo `eq_value` runtime, không phải "hashable" (runtime chỉ
+/// băm vô hướng — còn lại quét tuyến tính). Leniency (giữ triết lý ST-28): `TypeRef`
+/// trần/generic chưa thay ⇒ `true`; `Record`/`Enum` thiếu id ⇒ `true`; gặp lại id ⇒ `true`.
+pub(crate) fn la_kieu_khoa_hop_le(t: &Type, types: &TypeTable) -> bool {
+    let mut da_tham: Vec<(u8, u32)> = Vec::new();
+    khoa_hop_le_rec(t, types, &mut da_tham)
+}
+
+fn khoa_hop_le_rec(t: &Type, types: &TypeTable, da_tham: &mut Vec<(u8, u32)>) -> bool {
+    match t {
+        Type::Int
+        | Type::Float
+        | Type::Size
+        | Type::Duration
+        | Type::Percent
+        | Type::Str
+        | Type::Bool
+        | Type::Bytes
+        | Type::Path
+        | Type::Char
+        | Type::Unit
+        | Type::Error
+        | Type::Never => true,
+        Type::List(e) | Type::Set(e) | Type::Opt(e) => khoa_hop_le_rec(e, types, da_tham),
+        Type::Map(k, v) | Type::Result(k, v) => {
+            khoa_hop_le_rec(k, types, da_tham) && khoa_hop_le_rec(v, types, da_tham)
+        }
+        Type::Record(id) => {
+            if da_tham.contains(&(0, id.0)) {
+                return true;
+            }
+            da_tham.push((0, id.0));
+            types.rec(*id).is_none_or(|d| {
+                d.fields
+                    .iter()
+                    .all(|f| khoa_hop_le_rec(&f.ty, types, da_tham))
+            })
+        }
+        Type::Enum(id) => {
+            if da_tham.contains(&(1, id.0)) {
+                return true;
+            }
+            da_tham.push((1, id.0));
+            types.enum_def(*id).is_none_or(|d| {
+                d.variants.iter().all(|v| {
+                    v.fields
+                        .iter()
+                        .all(|f| khoa_hop_le_rec(&f.ty, types, da_tham))
+                })
+            })
+        }
+        Type::TypeRef { name, args } => match name.as_str() {
+            "Chan" | "chan" | "Task" | "task" | "cap" | "Cap" | "stream" => false,
+            _ if args.is_empty() => true,
+            _ => args.iter().all(|a| khoa_hop_le_rec(a, types, da_tham)),
+        },
+        Type::Fn(..) | Type::Stream(_) | Type::DynTrait(_) => false,
     }
 }

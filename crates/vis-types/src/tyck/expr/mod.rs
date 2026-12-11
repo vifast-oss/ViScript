@@ -143,11 +143,11 @@ impl<'a> Checker<'a> {
                 span,
             } => {
                 let elem = self.unify_all(items, "phần tử `set`", *span);
-                if !elem.is_error() && !la_kieu_set_hop_le(&elem) {
+                if !elem.is_error() && !super::hop::la_kieu_khoa_hop_le(&elem, self.types) {
                     self.diag(
                         MISMATCH,
                         format!(
-                            "phần tử `set` phải là kiểu so sánh bằng được (`int`/`str`/`bool`/`char`/`bytes`/`path`/`size`/`duration`), không dùng `{}`",
+                            "phần tử `set` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
                             self.show(&elem)
                         ),
                         *span,
@@ -190,7 +190,17 @@ impl<'a> Checker<'a> {
                         phu::hop_ve_literal(self, &mut vt, v, &vt2, "giá trị `map` literal");
                     }
                 }
-                let _ = span;
+                if !kt.is_error() && !super::hop::la_kieu_khoa_hop_le(&kt, self.types) {
+                    self.diag(
+                        MISMATCH,
+                        format!(
+                            "khoá `map` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                            self.show(&kt)
+                        ),
+                        *span,
+                    );
+                    return Type::Error;
+                }
                 Type::Map(Box::new(kt), Box::new(vt))
             }
             HExpr::Record { fields, ty, .. } => {
@@ -658,19 +668,4 @@ impl<'a> Checker<'a> {
         }
         Type::Enum(id)
     }
-}
-
-/// **ST-410c**: kiểu phần tử hợp lệ cho `set[T]` (so sánh bằng được, băm ổn định).
-fn la_kieu_set_hop_le(t: &vis_hir::Type) -> bool {
-    matches!(
-        t,
-        vis_hir::Type::Int
-            | vis_hir::Type::Str
-            | vis_hir::Type::Bool
-            | vis_hir::Type::Char
-            | vis_hir::Type::Bytes
-            | vis_hir::Type::Path
-            | vis_hir::Type::Size
-            | vis_hir::Type::Duration
-    )
 }

@@ -124,15 +124,72 @@ fn set_eq_khong_thu_tu() {
     );
 }
 
-/// (7) từ chối phần tử không so sánh bằng được (float) => VS0412.
+/// **#217 (VD-597 Q8)**: float/NaN cho qua set — khử trùng theo `==`, NaN mỗi lần
+/// chèn một entry (hệ quả `NaN == NaN` là false, tài liệu hoá ở SPEC qua [ST-00]).
 #[test]
-fn set_float_bi_tu_choi() {
+fn set_float_va_nan_duoc_nhan() {
+    ok_eq(
+        "float_nan",
+        "fn main() -> ():\n    let s = set{1.5, 1.5, 2.5}\n    print(s.len())\n    let nan = 0.0 / 0.0\n    let t = set{nan, nan}\n    print(t.len())\n",
+        "2\n2\n",
+    );
+}
+
+/// **#217**: phần tử bản ghi (kể cả trường list) so sánh cấu trúc và khử trùng.
+#[test]
+fn set_record_va_list_trong_record() {
+    ok_eq(
+        "record_dedup",
+        "type P:\n    x: int\nfn main() -> ():\n    let s = set{P(x: 1), P(x: 1), P(x: 2)}\n    print(s.len())\n    print(s.has(P(x: 1)))\n",
+        "2\ntrue\n",
+    );
+    ok_eq(
+        "record_list_dedup",
+        "type R:\n    xs: list[int]\nfn main() -> ():\n    let s = set{R(xs: [1, 2]), R(xs: [1, 2]), R(xs: [2, 1])}\n    print(s.len())\n",
+        "2\n",
+    );
+}
+
+/// **#217**: khoá `fn` (trực tiếp hoặc trong trường bản ghi) bị chối ở set literal.
+#[test]
+fn set_fn_bi_tu_choi() {
     let [a, b] = chay_ca_hai(
-        "bad_float",
-        "fn main() -> ():\n    let s = set{1.0, 2.0}\n    print(s)\n",
+        "bad_fn",
+        "fn main() -> ():\n    let g = fn(x: int) -> int: x\n    print(set{g})\n",
     );
     for r in [&a, &b] {
-        assert_ne!(r.0, 0, "phải từ chối float: {r:?}");
+        assert_ne!(r.0, 0, "phải từ chối fn: {r:?}");
+        assert!(r.2.contains("VS0412"), "phải báo VS0412: {r:?}");
+    }
+    let [a, b] = chay_ca_hai(
+        "bad_fn_field",
+        "type Box:\n    f: fn(int) -> int\nfn main() -> ():\n    let g = fn(x: int) -> int: x\n    print(set{Box(f: g)})\n",
+    );
+    for r in [&a, &b] {
+        assert_ne!(r.0, 0, "phải từ chối trường fn: {r:?}");
+        assert!(r.2.contains("VS0412"), "phải báo VS0412: {r:?}");
+    }
+}
+
+/// **#217**: bản ghi tự tham chiếu vào được set/map không treo (chuỳ visited).
+#[test]
+fn set_map_node_tu_tham_chieu() {
+    ok_eq(
+        "node_selfref",
+        "use std.map\ntype Node:\n    v: int\n    next: Node?\nfn main() -> ():\n    let s = set{Node(v: 1, next: None)}\n    print(s.len())\n    var m: map[Node, int] = {}\n    m = map.insert(m, Node(v: 1, next: None), 9)\n    print(m[Node(v: 1, next: None)])\n",
+        "1\n9\n",
+    );
+}
+
+/// **#217**: chú thích khoá xấu (`map[fn, int]`) bị chối ngay ở resolve_ann.
+#[test]
+fn set_map_chu_thich_khoa_xau_bi_choi() {
+    let [a, b] = chay_ca_hai(
+        "bad_annot_key",
+        "fn main() -> ():\n    var m: map[fn(int) -> int, int] = {}\n    print(m.len())\n",
+    );
+    for r in [&a, &b] {
+        assert_ne!(r.0, 0, "phải từ chối khoá fn qua chú thích: {r:?}");
         assert!(r.2.contains("VS0412"), "phải báo VS0412: {r:?}");
     }
 }
