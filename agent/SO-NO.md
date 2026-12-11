@@ -81,7 +81,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 - Báo cáo R## **không** sửa nội dung (VD-142); sai sót đính chính bằng dòng trong QUEUE + mục “Đính chính R##” ở báo cáo kế tiếp.
 - Nợ phát sinh trong task: thêm số mới **ngay trong task đó**, không chờ báo cáo.
 
-## 4. Bảng nợ chính (220 dòng: 1..220, thiếu #205, #109 tách a/b)
+## 4. Bảng nợ chính (221 dòng: 1..221, thiếu #205, #109 tách a/b)
 
 | Số | Mô tả | Nguồn | Trạng thái |
 |---|---|---|---|
@@ -302,11 +302,12 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 213 | **Free HOF (`where`/`each`/`sort_by`) gọi callback non-frame ghi global nhưng không đánh `Dirty` (P2/correctness)**: frame peer giữ cache cũ; interp `[3],3,0,0` vs VM `[3],3,0,3`; pre-existing trên nền `d1254b05`. Không được gán vào `#212`. | Audit Sóng 9 (`R39` §2.4) · A0 `VD-305` (2026-11-27, R1) | **đóng ở ST-323c** (`VD-308`, 2026-11-28) — HOF free callback ghi global đánh `Dirty`, repro interp↔VM `[3],3,0,3`, ca **w28 (W=1)** red → green; F3 theo phiếu `b2fc7e12…` |
 | 214 | **Rò tham số (param leak) của hàm tên trong closure (P2 latent)**: tham số closure lọt ra môi trường hàm tên, có thể đọc/ghi ngoài phạm vi dự kiến. | Audit Sóng 9 (`R39` §2.4) · A0 `VD-305` (2026-11-27, R1) | **đóng ở ST-323d** (`VD-308`, 2026-11-28) — 2 unit red → xanh (`trap`/`ret` sớm), CLI không đổi; F5 theo phiếu `b2fc7e12…` |
 | 215 | **Khoảng trống test cho W > 1 (test gap)**: chưa có ca parity W=2/4 cho đường hàm tên/HOF trong closure; không chặn merge nhưng để lỗ hồi quy. | Audit Sóng 9 (`R39` §2.4) · A0 `VD-305` (2026-11-27, R1) | **đóng ở ST-323c** (`VD-308`, 2026-11-28) — ca **w29 (W=2/4)** parity interp↔VM xanh; F6 theo phiếu `b2fc7e12…` |
-| 216 | **`derives Show` in bản ghi dạng ẩn danh trong khi `print` in có tên (P3/hành vi)**: `p.show()` (derive sinh chuỗi `{...}` hard-code) giữ dạng `{x: 1, ten: a}`, còn `print(p)` sau dynlit (ST-513a/b) in `P(x: 1, ten: a)`; chờ A0 chốt chủ đích hay lệch hành vi cần sửa. | Recon dynlitA · đã chạy đối chiếu `test/sem/trait/derive-show.vis` trên `e538ecba` | **mở** (ghi sổ theo quyết định Agent 0 sau lát A dyn Trait; không sửa code trong lát này) |
+| 216 | **`derives Show` in bản ghi dạng ẩn danh trong khi `print` in có tên (P3/hành vi)**: `p.show()` (derive sinh chuỗi `{...}` hard-code) giữ dạng `{x: 1, ten: a}`, còn `print(p)` sau dynlit (ST-513a/b) in `P(x: 1, ten: a)`; chờ A0 chốt chủ đích hay lệch hành vi cần sửa. | Recon dynlitA · đã chạy đối chiếu `test/sem/trait/derive-show.vis` trên `e538ecba` | **đóng ở ST-513h** (merge `bbdd28af`): thân derives Show in có tên kiểu `Ten(...)` như `print`; fixture `derive-show`/`derive-show-sieu-trait` cập nhật, gate PASS hai máy |
 | 217 | **`set[T]` không nhận bản ghi làm phần tử trong khi map key nhận (P3/thiết kế)**: `set[HocSinh]` bị `VS0412` ở cả trước và sau dynlit (đã chạy đối chiếu binary `f5978812`/`e538ecba`), còn map key bản ghi tra cứu theo giá trị không phân biệt tên; ghi nhận bề mặt container chưa nhất quán, chờ quyết định mở rộng `set[T]` hay chốt thiết kế. | Recon dynlitA §3.1 (ca `g3-setonly.vis` chạy cả hai bản) | **mở** (ghi sổ theo quyết định Agent 0 sau lát A dyn Trait; không sửa code trong lát này) |
-| 218 | **Số nguyên literal vào trường `float`: literal bị chối, constructor được nhận (P3/ngữ nghĩa)**: `HocSinh(x: 1)` qua tyck nhờ nới int→float cho literal, còn `{x: 1}` có annot bị `VS0412` ở cả trước và sau dynlit (đã chạy đối chiếu); chờ Agent 0 quyết thống nhất hai đường hay giữ khác biệt chủ đích. | Recon dynlitA §1.2d (ca `g12d-float-intlit.vis`) · lát A giữ nguyên hành vi, khóa bằng test `dyn_int_literal_vao_float_bi_choi` | **mở** (ghi sổ theo quyết định Agent 0 sau lát A dyn Trait; không sửa code trong lát này) |
-| 219 | **`Error` không gọi được `show()` (P3/API)**: `e.show()` trên giá trị `Error` bị chối tĩnh (`VS0403` đường trực tiếp/`VS0405` đường bind pattern, đã chạy đối chiếu trước/sau dynlit) trong khi `print(e)` in được qua `Value::show`; chờ quyết mở đường `show()` cho `Error` hay chốt chỉ in qua `print`. | Recon Agent 0 sau lát A dyn Trait (ca `r2-error-show.vis` chạy cả hai bản) | **mở** (ghi sổ theo giao việc recon; không sửa code trong lát dispatch Span) |
+| 218 | **Số nguyên literal vào trường `float`: literal bị chối, constructor được nhận (P3/ngữ nghĩa)**: `HocSinh(x: 1)` qua tyck nhờ nới int→float cho literal, còn `{x: 1}` có annot bị `VS0412` ở cả trước và sau dynlit (đã chạy đối chiếu); chờ Agent 0 quyết thống nhất hai đường hay giữ khác biệt chủ đích. | Recon dynlitA §1.2d (ca `g12d-float-intlit.vis`) · lát A giữ nguyên hành vi, khóa bằng test `dyn_int_literal_vao_float_bi_choi` | **đóng ở ST-513i** (B′, merge `fe041953`): thống nhất theo biên `let` (`let x: float = 1` được nhận) — literal và constructor cùng nhận int→float, kể cả qua dyn; test lật thành `dyn_int_literal_vao_float_chay_duoc`, gate PASS hai máy |
+| 219 | **`Error` không gọi được `show()` (P3/API)**: `e.show()` trên giá trị `Error` bị chối tĩnh (`VS0403` đường trực tiếp/`VS0405` đường bind pattern, đã chạy đối chiếu trước/sau dynlit) trong khi `print(e)` in được qua `Value::show`; chờ quyết mở đường `show()` cho `Error` hay chốt chỉ in qua `print`. | Recon Agent 0 sau lát A dyn Trait (ca `r2-error-show.vis` chạy cả hai bản) | **đóng ở ST-513h** (merge `bbdd28af`): `Error.show()` mở hẹp theo tiền lệ `Span.to_str` ở lower+tyck, runtime 0 dòng, bằng `print(e)`; sai arity `VS0401`; gate PASS hai máy |
 | 220 | **Lời gọi qua `dyn` chấp nhận phương thức mặc định trong khi impl bị chối (P2/chính xác)**: impl thiếu phương thức có thân mặc định bị `VS0403` ở completeness bất kể gọi tĩnh hay qua dyn, nhưng điểm gọi qua `dyn` lại được tyck chấp nhận nhờ bảng chữ ký trait (đã chạy ba ca tĩnh/dyn/ghi đè); đóng khi xong lát hỗ trợ phương thức mặc định qua dyn. | Recon Agent 0 sau lát A dyn Trait (ca `r3a`/`r3b`/`r3c`) | **đóng ở ST-513e** (merge `19a5a115`): miễn completeness cho method có thân + wrapper tổng hợp từ thân mặc định cho dispatch tĩnh/dyn cả hai engine; test `dyn_trait_default_method_qua_dyn_va_tinh` khóa; gate `--fast` PASS hai máy, diff 100k `lech=0` |
+| 221 | **Lát B đóng dấu `VisDyn` tại điểm ép: phương án đã cân nhắc bị thay bởi B′ (không làm có lý do)**: đóng dấu kiểu tại điểm ép dyn lúc hạ (thay vì ghi ngược id ở tyck) sẽ đổi biểu diễn runtime và chạm mọi đường tạo giá trị dyn; B′ (ST-513i, `fe041953`) đạt cùng kết quả bằng bảng phụ `(file,start,end) -> RecId` trong `CheckOutput.rec_ghi`, chỉ ghi khi ép thành công, không trường nào mang `{error}`, xung đột span thì bỏ entry. | Quyết định hướng B′ thay lát B của Agent 0 (2026-12-11) · ST-513i `fe041953` | **không làm có lý do** (thay bởi B′ đã merge; lát B đóng, không triển khai) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
@@ -325,11 +326,12 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 127 | `JOURNAL/st132` §7 ghi VS3 | R23 §6 · ST-132 · JOURNAL/st132-landlock.md §7 |
 | 155 | VD-232: lambda params không parse annotation (VS0201) — lift params closure chỉ sau khi có syntax annot lambda; closure-biên return đã nâng (VD-229);  | VD-232 · `vd212-thiet-ke-ghi-chu.md` |
 
-## 6. Nợ “không làm có lý do” (1 mục)
+## 6. Nợ “không làm có lý do” (2 mục liệt kê tại đây; #53/#176 ở bảng chính)
 
 | Số | Mô tả | Lý do không làm | Nguồn |
 |---|---|---|---|
 | 104 | LSP chưa publish chẩn đoán tệp phụ cho tài liệu chính | **VD-126**: LSP chỉ publish chẩn đoán cho tài liệu client đang mở; lỗi module phụ báo qua vị trí import. Publish cho URI chưa mở gây hiển thị không nhất quán giữa các client | R22 §5 · VD-126 · R23 §4 hàng 5 |
+| 221 | Lát B đóng dấu `VisDyn` tại điểm ép dyn | Đã cân nhắc và bị thay bởi B′ (ST-513i): bảng phụ span→id ở tyck đạt cùng kết quả mà không đổi biểu diễn runtime | Quyết định hướng B′ của Agent 0 (2026-12-11) |
 
 Ghi chú: các mục **có chủ đích** trong báo cáo nhưng **chưa có văn bản đóng** vẫn giữ `mở`, chờ Agent 0:
 #3 (gán lồng sâu `VS0412` có chủ đích), #27 (LSP EOF ⇒ exit 0 khác spec, cần cho test/CI).
@@ -413,16 +415,16 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 
 | Chỉ số | Số |
 |---|---|
-| Tổng dòng bảng chính | **220** (1..220; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **4** |
-| `đóng` | **212** |
+| Tổng dòng bảng chính | **221** (1..221; thiếu `#205`; #109 tách `a`/`b`) |
+| `mở` | **1** |
+| `đóng` | **215** |
 | `chuyển VS3` | **0** |
-| `không làm có lý do` | **3** |
+| `không làm có lý do` | **4** |
 | Không phải nợ (điều hướng `#141`) | **1** |
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 4 mở + 212 đóng + 0 VS3 + 3 không làm + 1 điều hướng = **220** dòng.
+Kiểm: 1 mở + 215 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **221** dòng.
 
 ## 9. Nhật ký cập nhật
 
@@ -430,6 +432,7 @@ Kiểm: 4 mở + 212 đóng + 0 VS3 + 3 không làm + 1 điều hướng = **220
 
 ### 9.1 Cập nhật theo mốc
 
+- **Cập nhật**: 2026-12-11 (**Show nhất quán ST-513h (`bbdd28af`) + B′ ghi ngược id ST-513i (`fe041953`)**; **#216/#219 `mở→đóng` ở ST-513h** (derive Show in có tên kiểu như print; `Error.show()` qua đường động), **#218 `mở→đóng` ở ST-513i** (int literal vào `float` thống nhất theo biên `let`), thêm **#221 không làm có lý do** (lát B đóng dấu `VisDyn` bị thay bởi B′); §8 **221 = 1 mở (#217) / 215 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; gate `--fast` PASS hai máy trên `fe041953`, diff 100k `lech=0`, clippy xanh; tag/release giữ PAUSED);
 - **Cập nhật**: 2026-12-11 (**ST-513e trait mặc định qua dyn (`19a5a115`) + chuẩn hoá tên dispatch (ST-513d, `80e97cb3`)**; **#220 `mở→đóng`**; §8 **220 = 4 mở / 212 đóng / 0 VS3 / 3 không làm / 1 điều hướng**; gate `--fast` PASS hai máy trên cả hai commit mã, diff 100k `lech=0`; tag/release giữ PAUSED);
 - **Cập nhật**: 2026-12-11 (**recon Agent 0 sau lát A dyn Trait + lát dispatch dựng sẵn**; thêm **#219/#220 mở** (`Error` không gọi được `show()`; lời gọi qua `dyn` chấp nhận phương thức mặc định trong khi impl thiếu phương thức vẫn bị `VS0403` — đóng khi xong lát phương thức mặc định); §8 **220 = 5 mở / 211 đóng / 0 VS3 / 3 không làm / 1 điều hướng**; tag/release giữ PAUSED);
 - **Cập nhật**: 2026-12-11 (**dynlit lát A (ST-513b, `e538ecba`) + recon Agent 0 sau báo cáo dyn Trait**; thêm **#216/#217/#218 mở** (derive Show in ẩn danh; set không nhận bản ghi trong khi map key nhận; int literal vào trường float qua literal bị chối khác constructor — chờ A0 quyết); §8 **218 = 3 mở / 211 đóng / 0 VS3 / 3 không làm / 1 điều hướng**; gate `--fast` PASS hai máy trên `e538ecba`, tag/release giữ PAUSED);
