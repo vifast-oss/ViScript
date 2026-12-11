@@ -9101,3 +9101,4 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: VBC1=2, ABI plugin, worker wire format, cache format; **không bump `PHIEN_BAN`** (bytecode không chứa `Value`, 0 điểm tạo). API-STD 326, METHODS 57.
 - **Đóng nợ**: #241 `mở → đóng` (SO-NO 9 → 8 mở; 237 → 238 đóng; tổng 251).
 - **Bất biến**: 0 `unsafe`; Value 32 B; API-CODES 57; `gate --fast` + `vis-diff 100000 lech=0`; `psvn` hoãn theo `VD-618`; tag/release PAUSED.
+- **Cập nhật sau thi công (ST-527a, `aa57d7b8`)**: đã xoá variant/struct + 8 nhánh đọc; 2 gc_test thay bằng chu trình `Value::Record` và ca chia sẻ Record/chan; `vis-core 102`, `vis-runtime 363`, `dyn_v20 30`, gate `--fast` PASS, `vis-diff 100k lech=0` (seed `3523158054`, 68,6 s).

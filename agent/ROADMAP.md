@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-524 đã đóng; `VD-601..617`; tag/release giữ PAUSED; API-STD 323/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R139-viscript.md`](reports/R139-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..617`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-527 đã đóng; `VD-601..621`; tag/release giữ PAUSED; API-STD 326/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R140-viscript.md`](reports/R140-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..621`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `04a18e24` — ST-514 (`plan/st514-dyn-trait-dispatch` @ `42791b8b`, 15 lát `ST-514a..o` + 18 commit `[ST-00]` = 33 commit trên nền `c7061936` tới tip sau hợp nhất `04a18e24`, gồm `[ST-514o]` + `[ST-00]` D1 `9069de3a` + D2 `04a18e24`) đã ghép về `main`, nhánh đã xoá sau hợp nhất; `988` hàng QUEUE (cuối: `ST-514n` DONE); sổ SO-NO `243 = 17 mở / 221 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11), `v0.2.0`/`v0.1.0`/`v0.1.1` giữ nguyên; **tag/release PAUSED theo `VD-600`, không tag mới đợt này**.
+- **`main`**: `aa57d7b8` — R140 gộp Sóng ST-525 (`math.signum/is_finite`, `bytes.from_hex`; API-STD 326), ST-526a (`?.` trên `Unknown` trả `Opt[Unknown]`; #248 đóng phần `?.`, mở #251) và ST-527a (xoá `Value::Dyn`/`VisDyn` chết; #241 đóng); `1056` hàng QUEUE (cuối: `ST-527a` DONE); sổ SO-NO `251 = 8 mở / 238 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest trên GitHub, `v0.2.0`/`v0.1.0`/`v0.1.1` giữ nguyên; **tag/release PAUSED theo `VD-621`, không tag mới đợt này**.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.

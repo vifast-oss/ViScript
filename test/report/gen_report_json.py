@@ -637,6 +637,59 @@ ROUNDS[139] = {
     "license": "# R139 — ViScript, vòng 139 (ST-524 vá #239/#240 literal int cho float/float?) — sinh bởi gen_report_json.py\n",
 }
 
+
+# **R140**: Sóng ST-525 (3 hàm math/bytes) + ST-526a (?. Unknown) + ST-527a (dọn Value::Dyn).
+ROUNDS[140] = {
+    "head": "aa57d7b8922d570dfce02b365e6784ef6a125692",
+    "build_id": "R140-viscript-2026-12-12",
+    "commits": {
+        "ST-525a": ["8b5dff32"],
+        "ST-526a": ["65465cc1"],
+        "ST-527a": ["aa57d7b8"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-525": "DONE: Sóng ST-525, API-STD 323→326, vẫn 26 module; R140",
+        "ST-525a": "DONE 8b5dff32: math.signum/is_finite + bytes.from_hex; signum giữ ±0, hex lỗi theo vị trí byte, parser dùng chung crypto; test/std 80",
+        "ST-525b": "DONE: R140 gộp ST-525/526a/527a; report-check PASS, QUEUE 1056",
+        "ST-526": "DONE: phần ?. đóng #248; phần leak Bin chuyển #251",
+        "ST-526a": "DONE 65465cc1: base Unknown của ?. trả Opt[Unknown], hết VS0412/VS0403 oan; lang_it 609; diff 100k lech=0",
+        "ST-526b": "BLOCKED: chuyển nợ #251 — cần thiết kế contextual typing cho lambda; thử lan Unknown qua Bin làm đỏ filter/VD-205",
+        "ST-527": "DONE: xoá biểu diễn chết Value::Dyn/VisDyn, đóng #241",
+        "ST-527a": "DONE aa57d7b8: xoá variant/struct + 8 nhánh đọc, thay 2 gc_test bằng Record/chan; Value 32 B/ABI/cache không đổi; gate PASS, diff 100k lech=0",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — leak Bin với operand Unknown cần contextual typing cho lambda/đối số generic; thử lan Unknown ở toan_tu.rs làm đỏ filter/VD-205 nên đã revert.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại aa57d7b8; psvn hoãn theo VD-618 (chỉ chạy ở Pha Phát hành).",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 sau từng lát ST-525a/526a/527a (seed 3523158054; lần cuối 68,6 s).",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 577,
+        "note": "lang_it 609; stdlib_it 347; vis-core 102; vis-runtime 363; dyn_v20 30; smoke 126/126; test/std 80; SO-NO 251 = 8 mở / 238 đóng.",
+    },
+    "perf": {
+        "baseline": "Không đổi engine/VM; ST-525 thêm 3 hàm std, ST-526a/527a chỉ tyck/dọn biểu diễn.",
+        "host": "ps (Linux x86_64)",
+        "linux_gate": "PASS: gate --fast; vis-diff 100k lech=0; smoke 126/126.",
+        "windows_gate": "—: psvn hoãn theo VD-618 (không sửa mã đặc thù Windows).",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "0 đổi VBC1/Value 32 B/ABI/API-CODES; API-STD 326; METHODS 57; #241 đóng, #248 đóng phần ?., #251 mở.",
+    },
+    "license": "# R140 — ViScript, vòng 140 (ST-525 + ST-526a + ST-527a) — sinh bởi gen_report_json.py\n",
+}
+
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()
