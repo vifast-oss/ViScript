@@ -305,7 +305,20 @@ impl<'a> Checker<'a> {
             return true;
         }
         if let Type::DynTrait(b) = from {
-            return b == tr;
+            if b == tr {
+                return true;
+            }
+            // **ST-516 (#238)**: upcast `dyn Sub → dyn Base` — hàng flatten của
+            // `Sub` trong `trait_methods` mang `origin` = tên tổ tiên đã sao
+            // (kể cả `Show` qua hàng tổng hợp), nên chiều tổ tiên đọc được ở
+            // tyck mà không cần đồ thị siêu-trait riêng. Giá trị dyn không bọc
+            // `VisDyn`: chiều trait là tĩnh tại điểm gọi, runtime tra tên kiểu
+            // như cũ (VD-600 Q-E) nên 0 dòng lower/runtime.
+            return self
+                .types
+                .trait_methods
+                .iter()
+                .any(|(t, _, sig)| t == b && sig.origin == tr);
         }
         if tr == "Show" {
             return self.co_show(from);

@@ -1337,3 +1337,88 @@ fn main():
     assert!(s.contains("VS0302"), "cần VS0302, got: {s}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-516 (#238)**: upcast `dyn Sub → dyn Base` — truyền vào tham số
+/// `dyn Base`, annot let và gọi method tổ tiên qua biến đã upcast đều chạy
+/// đúng cả hai engine; chiều ngược (downcast) giữ `VS0412`.
+#[test]
+fn dyn_upcast_sub_base_238() {
+    let d = tam("dynupcast");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"
+trait Base:
+    fn b(self) -> int
+trait Sub: Base:
+    fn s(self) -> int
+type N:
+    v: int
+impl Base for N:
+    fn b(self) -> int:
+        self.v
+impl Sub for N:
+    fn s(self) -> int:
+        self.v * 2
+fn nhan_base(d: dyn Base) -> int:
+    d.b()
+fn main():
+    let n: dyn Sub = N(v: 21)
+    print(nhan_base(n))
+    let m: dyn Base = n
+    print(m.b())
+    print(n.s())
+"#,
+    )
+    .unwrap();
+    for vm in [false, true] {
+        let args: &[&str] = if vm {
+            &["run", "--vm", "main.vis"]
+        } else {
+            &["run", "main.vis"]
+        };
+        let o = chay(args, &d);
+        assert!(o.status.success(), "vm={vm}: {}", stderr(&o));
+        assert_eq!(stdout(&o), "21\n21\n42\n", "vm={vm}");
+    }
+    // Downcast phải bị chối tĩnh cả hai đường.
+    let g = d.join("down.vis");
+    std::fs::write(
+        &g,
+        r#"
+trait Base:
+    fn b(self) -> int
+trait Sub: Base:
+    fn s(self) -> int
+type N:
+    v: int
+impl Base for N:
+    fn b(self) -> int:
+        self.v
+impl Sub for N:
+    fn s(self) -> int:
+        self.v * 2
+fn nhan_sub(d: dyn Sub) -> int:
+    d.s()
+fn main():
+    let n: dyn Base = N(v: 21)
+    print(nhan_sub(n))
+"#,
+    )
+    .unwrap();
+    for vm in [false, true] {
+        let args: &[&str] = if vm {
+            &["run", "--vm", "down.vis"]
+        } else {
+            &["run", "down.vis"]
+        };
+        let o = chay(args, &d);
+        assert!(!o.status.success(), "downcast phải bị chối (vm={vm})");
+        assert!(
+            stderr(&o).contains("VS0412"),
+            "vm={vm}: cần VS0412, got: {}",
+            stderr(&o)
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
