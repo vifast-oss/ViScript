@@ -55,7 +55,7 @@ Toàn bộ 6 mục kỹ thuật còn lại trong sổ nợ `agent/SO-NO.md` (ngo
 ### 2.3 Pha 3 (Sóng 103): `dyn Trait`, `stream` Lười, `VIS_PLUGIN_ABI_V2` & Công cụ **`vis migrate`**
 
 1. **`dyn Trait` & `stream[T]` lười**:
-   - `dyn Trait`: hỗ trợ đa hình động qua bảng vtable tĩnh ở compile-time (0 `unsafe`), ưu tiên các trait tiêu chuẩn (`Show`/`Display`, `Eq`, `Iter`).
+   - `dyn Trait`: hỗ trợ đa hình động bằng dispatch tra theo tên kiểu runtime + tên method (0 `unsafe`; không dùng bảng vtable), ưu tiên các trait tiêu chuẩn (`Show`/`Display`, `Eq`, `Iter`).
    - `stream[T]`: iterator kéo lười (`map`/`filter`/`take`/`collect`) kết hợp tự nhiên với pipeline `|>` và `cmd` trả luồng dữ liệu lớn không ép tải hết vào RAM.
 2. **`VIS_PLUGIN_ABI_V2 = 2`**:
    - Nâng cấp `crates/vis-plugin-abi` thêm hỗ trợ `PluginValue::Set`, `Span` có cấu trúc trong `vis_plugin_abi::Error`, và capability streaming; host `vis-plugin-host` cung cấp lớp chuyển đổi rõ ràng (hoặc từ chối ABI v1 với thông điệp nâng cấp minh bạch).

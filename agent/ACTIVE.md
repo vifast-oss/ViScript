@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-589` · **HOÀN TẤT WEB REDESIGN `ST-505a..b` · giao diện ViFast + playground nhúng, mặc định VM · API-STD 317/26 module · `953` QUEUE · đợt 3 B -e (MASTER-PLAN))**
+# Trạng thái hiện hành ViScript (`VD-600` · **ST-514 ĐÃ ĐÓNG (`VD-599`, đảo Q2) · `VD-600` Q-F/Q-A/Q-E, tag/release PAUSED · API-STD 318/26 module · `988` QUEUE (cuối `ST-514n` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -11,8 +11,8 @@
 | Model | Session đang chạy | Ghi chú |
 |---|---|---|
 | `opencode-go/subq-savant-1.4-free` | fast-path `map.insert` `ses_da313a7ceffeMwlqKw2ne6Rb3p` · tests `VS0415`/`VS0205` `ses_da313a7cdffeej9qzHc0QI4Spv` | S158 design `ses_da3351474...` **DONE** — **P1 `m = m.insert` O(n)/lần** · dead code **DONE** — P2 StdId/resolver/metadata · P0 repro **DONE** — async_net reachable, worker/VM không · API consistency/R1–R9 **DONE** |
-| `opencode-go/iceman-contributor-free` | security recheck `ses_da313a7cbffetH5GGB9pS9f1AW` | docs recheck `ses_da313a7c9...` **DONE** (317/887/546 khớp) · S158 Iceman **DONE** · fs.walk repro **DONE** (đã vá S159) · list perf **DONE** · security/docs/examples/tests/errors **DONE** |
-| `opencode/*` + `beam-contributor` | **không dùng** | Chỉ đạo 2026-12-10: **chỉ model free của OpenCode Go**; kết quả cũ parity/perf của `opencode/iceman-free` giữ làm tham chiếu (`/tmp/opencode/audit-fleet/{parity,perf}.md`) |
+| `opencode-go/iceman-contributor-free` | săn phá chốt ST-514n `ses_d9bb76363ffeg4Ej54n0D5e67c` · tái kiểm 2 ca `ses_d9bb0044bffe378lG7ZceOnUQC` | docs recheck **DONE** (317/887/546 khớp) · S158 Iceman **DONE** · fs.walk repro **DONE** (đã vá S159) · list perf **DONE** · security/docs/examples/tests/errors **DONE** |
+| `opencode/*`, Beam và mọi model ngoài `opencode-go/*` | **không dùng** | Từ `VD-600`: fleet **chỉ** model `opencode-go/*` (free); kết quả cũ parity/perf của `opencode/iceman-free` giữ làm tham chiếu (`/tmp/opencode/audit-fleet/{parity,perf}.md`) |
 
 ### 0.2 Checklist mỗi vòng
 
@@ -28,29 +28,31 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | commit chốt `[ST-00]` `VD-589` | **ỔN ĐỊNH** | Web redesign ghép `--ff-only` từ `plan/web-redesign`; `ST-505a..b` `DONE`. Tag/Release `v0.2.0` @ `215610b7` (9 asset) giữ nguyên. |
+| **`main`** | `[tip-sau-hop-nhat]` (sau hợp nhất; trước commit docs = `42791b8b`) | **ỔN ĐỊNH** | ST-514 ghép `--ff-only` từ `plan/st514-dyn-trait-dispatch` @ `42791b8b` (14 lát `ST-514a..n` + 16 `[ST-00]` trên nền `c7061936`), `VD-599` đóng sóng + đảo Q2, `VD-600` Q-F/Q-A/Q-E. `988` QUEUE, SO-NO `243 = 17/221/0/4/1`. Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11); **tag/release PAUSED theo `VD-600`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **LƯU TRỮ BẤT BIẾN** | Không bao giờ xoá. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG**, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1165 dòng** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 317`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 0/211/0/3/1 = 215`.
-- **Khoá cache**: `0.2.0+v020-2026-12-10` (ghim `b2e6a309...`); cache `0.1.x` tự vô hiệu.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1343 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 318`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 17/221/0/4/1 = 243`.
+- **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
 
-## 2. Web redesign đã hoàn tất (`VD-589` — giao diện ViFast + nhúng playground)
+## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-589`) · [`reports/R125-viscript.md`](reports/R125-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..600`) · [`reports/R130-viscript.md`](reports/R130-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
-|---|---:|---|
-| **`ST-505a`** | **DONE** | Design system kem ấm/đỏ đồng bộ ViFast, editor gutter+tô cú pháp dùng chung, sidebar+lọc bài, mặc định VM; widget nhúng tour/guide; nginx 404 asset. Đã deploy lại `jp`. |
-| **`ST-505b`** | **DONE** | `VD-589` + 953 QUEUE; index 578. |
+|---|---|---|
+| **`ST-514a..k`** | **DONE** | dyn ↔ trait dispatch: khoá theo trait, trait mặc định, `Show` B′ (`VD-241`), int→float runtime; đóng nợ #217/#222/#223 (theo sổ SO-NO). |
+| **`ST-514l..n`** | **DONE** | Vá tiền-hợp-nhất: phantom đệ quy qua container/branch/trường (`hop_phantom.rs`), khử trùng `VS0302`, `ao_ctor` chỉ hoà-hợp ô ảo (lát n @ `42791b8b`). |
+| **`VD-599`/`VD-600`** | **DONE** | Đóng ST-514 + đảo Q2 (`VD-599`); Q-F/Q-A/Q-E + tag/release PAUSED (`VD-600`). |
 
-- **API-STD**: giữ **317 hàm**, 26 module; `API-CODES` giữ 57.
-- **Test**: `ps`+`psvn` **4369/4369** (gồm smoke 78/78); conformance 577/577.
+- **API-STD**: **318 hàm**, 26 module; `API-CODES` giữ 57.
+- **Cổng hiện hành (`VD-289`)**: `./vis-dev gate --fast` mỗi lát + `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) khi chạm compiler/runtime/VM; không soak dài/fuzz dài. (Số test cũ `4369/4369`, `577/577` là của đợt web `VD-589` — đã bỏ khỏi khối hiện hành, còn trong `R125`.)
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
-- **Bất biến phát hành `v0.1.0`/`v0.1.1`**: KHÔNG rewrite/xoá tag/Release; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
+- **Bất biến phát hành**: KHÔNG rewrite/xoá tag/Release `v0.1.0`/`v0.1.1`/`v0.2.0`; Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11); **tag/release PAUSED theo `VD-600` — không tag mới đợt này**; giữ `origin/plan/st309-qa@623f3ba5`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, tệp `src/` ≤ 1.500 dòng (R1 cứng), `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
-- **Subagent** (`VD-511`, `AGENTS.md` §7): **chỉ model free OpenCode Go** — blueprint `opencode-go/muse-ember-1.1-free#max` (thay Beam Contributor cũ), đối chiếu `opencode-go/iceman-contributor-free`, kiểm chứng ba `opencode-go/subq-savant-1.4-free#max`; chỉ đọc; phiên chính implement/merge. **Luật cặp đôi (chủ dự án 2026-12-10)**: mỗi việc giao model khác Muse Ember 1.1 phải có thêm một subagent Muse Ember 1.1 làm y hệt để đối chiếu.
+- **Subagent** (`VD-511`, `AGENTS.md` §7): từ `VD-600` fleet **chỉ** model `opencode-go/*` — blueprint `opencode-go/muse-ember-1.1-free#max` (thay Beam Contributor cũ), đối chiếu `opencode-go/iceman-contributor-free`, kiểm chứng ba `opencode-go/subq-savant-1.4-free#max`; chỉ đọc; phiên chính implement/merge. **Luật cặp đôi (chủ dự án 2026-12-10)**: mỗi việc giao model khác Muse Ember 1.1 phải có thêm một subagent Muse Ember 1.1 làm y hệt để đối chiếu.
 - **Cao điểm 08:00–11:00 ICT (đã xong)**: 5×`vis-diff` 100k `EXIT=0`, WASI `EXIT=0` (373 ca), fuzz verify 5M `EXIT=0`, fuzz mutate 120m `EXIT=0` — 39.137.052 ca, vi phạm 0; log + `sha256` (`19b458e0…`) tại `/home/ps/vislogs/highpeak-20261210/`.
-- **Thiết kế lại toàn hệ thống (đang triển khai theo MASTER-PLAN)**: `/tmp/opencode/audit-fleet/redesign-20261210/MASTER-PLAN.md`; ràng buộc chủ dự án: **không GitHub Actions**, hạn chế soak dài (chỉ đóng băng), song song `ps`+`psvn`, `mps` tạm bỏ qua (bận). Pha 0 xong (S179+S180); Pha 1 xong tới S183 + toolchain 1.100.1 (VD-581); S185 error-policy xong (VD-582). Nháp VD các sóng kế (parser recovery, bin-hardening, process-P3, plugin/pkg, legacy purge, LSP, docs generator, web W1, wasm-workspace) đã soạn ở `/tmp/opencode/audit-fleet/review-20261210/` + `web-20261210/`, chờ xếp thứ tự mở sóng. Pha 6 web: playground trình duyệt qua `vis-host-wasm`, pack W1 đã đo E2 22/24 (lệch duy nhất do wasm cũ đóng băng, sửa bằng rebuild từ HEAD), `jp` đã vào được bằng `root@100.104.111.17` qua Tailscale, Traefik đã nghe 80/443 (chưa vhost) — chờ lệnh triển khai theo `/tmp/opencode/audit-fleet/web-20261210/plan.md`.
+- **Chế độ phát triển hiện hành (`VD-289` + `VD-600`)**: cổng mỗi lát là `./vis-dev gate --fast` + `VIS_DIFF_N=100000 ./bin/vis-diff` khi chạm compiler/runtime/VM; **không** soak dài/fuzz dài/3× full gate (chỉ mở lại ở Pha Phát hành theo `VD-289`). MASTER-PLAN cũ tại `/tmp/opencode/audit-fleet/redesign-20261210/MASTER-PLAN.md` giữ tham chiếu lịch sử. (Bin-hardening đợt 3 B theo ROADMAP vẫn ở trạng thái chuẩn bị.)

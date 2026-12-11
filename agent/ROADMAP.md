@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-10 (`VD-589` — Web redesign đã xong giao diện ViFast, API-STD 317/26; cổng `ps`+`psvn` PASS; đợt 3 B theo MASTER-PLAN).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R125-viscript.md`](reports/R125-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-510..589`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-11 (`VD-599` đóng ST-514 + đảo Q2; `VD-600` Q-F/Q-A/Q-E — tag/release giữ PAUSED, không tag mới đợt này; API-STD 318/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R130-viscript.md`](reports/R130-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-590..600`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `f2a50667` — Web redesign đã ghép `--ff-only`; `953` hàng QUEUE; Release `v0.2.0` Latest, `v0.1.0`/`v0.1.1` giữ nguyên.
+- **`main`**: `[tip-sau-hop-nhat]` — ST-514 (`plan/st514-dyn-trait-dispatch` @ `42791b8b`, 14 lát `ST-514a..n` + 16 commit `[ST-00]`) đã ghép về `main`, nhánh đã xoá sau hợp nhất; `988` hàng QUEUE (cuối: `ST-514n` DONE); sổ SO-NO `243 = 17 mở / 221 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11), `v0.2.0`/`v0.1.0`/`v0.1.1` giữ nguyên; **tag/release PAUSED theo `VD-600`, không tag mới đợt này**.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
@@ -86,8 +86,11 @@
 - **Bin-hardening đợt 3 (`plan/bin-hardening`) — chuẩn bị**: B bật `-e` từng script sau cùng (`vis-targets` chốt cuối kèm fail-injection); checklist ở `/tmp/opencode/audit-fleet/review-20261210/bin-hardening-b-checklist.md`.
 - **Web W1 lát repo (`VD-588`, `plan/web-w1-playground`) — DONE**: chép pack vào `web/` (nguồn, wasm build lúc đóng gói) + `bin/vis-web-build` sums nguyên tử + ca suite mới; E2 dist 24/24×2; cổng PASS hai máy; đã deploy `jp` (kiểm chứng trực tiếp đạt).
 - **Web redesign (`VD-589`, `plan/web-redesign`) — DONE**: giao diện đồng bộ theme ViFast (kem ấm/đỏ), editor tô cú pháp + gutter, sidebar bài học, mặc định VM, playground nhúng tour/guide; đã deploy lại `jp` và nghiệm thu bằng agent-browser trực tiếp đạt.
+- **ST-514 (`VD-590..598`, `plan/st514-dyn-trait-dispatch`) — DONE**: 14 lát `ST-514a..n` về dyn ↔ trait dispatch (khoá dispatch theo trait, trait mặc định, `Show` nhất quán theo B′ `VD-241`, int trá hình trong ô `float` ở runtime + cầu expect qua dyn), cổng kiểu-cuối chặn phần tử `{error}` không nguồn generic tới kiểu cuối (đóng nợ #223; lát l/m/n vá tiền-hợp-nhất: phantom đệ quy qua container/branch/trường + khử trùng `VS0302`); API-STD 317→318/26; `PHIEN_BAN` lên bản `0.4.0+v040-…-intfloat-2026-12-11` (ghim `6ff4ad08…`); nhánh đã ghép `--ff-only` về `main` và xoá sau hợp nhất.
+- **Chốt ST-514 (`VD-599`)**: đóng sóng ST-514 và **đảo Q2**; chi tiết trong [`DECISIONS.md`](DECISIONS.md) (`VD-599`) và [`reports/R130-viscript.md`](reports/R130-viscript.md).
+- **Quyết định mới nhất (`VD-600`)**: Q-F/Q-A/Q-E; tag/release giữ **PAUSED**, không tag mới đợt này (Release `v0.4.0` Latest hiện tại giữ nguyên); cổng hiện hành theo `VD-289` — phát triển kiến trúc (`gate --fast` + `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` khi chạm compiler/runtime/VM), không soak dài/fuzz dài.
 - **Fuzz mutate 120m — EXIT=0**: 39.137.052 ca, vi phạm 0, `sha256` `19b458e0…` (log tại `/home/ps/vislogs/highpeak-20261210/`); cùng đợt 5×`vis-diff` 100k + WASI 373 ca + fuzz verify 5M đều EXIT=0.
-- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40` (hiện 37/40), tệp `src/` ≤ 1.500 dòng (R1 cứng; 2 tệp >1.000 đang theo dõi: `vis-vm/src/vm/tests.rs` 1165, `fast_code.rs` 1025), `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), giữ `origin/plan/st309-qa@623f3ba5`.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`, Sóng 124), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `R8 ≤ 40` (hiện 37/40), tệp `src/` ≤ 1.500 dòng (R1 cứng; 2 tệp >1.000 đang theo dõi: `tyck/hop.rs` 1343, `vis-vm/src/vm/tests.rs` 1163), `API-CODES = 57` (mã mới phải đồng bộ vi/en/ja + `vis explain`), `API-STD = 318/26`, `PHIEN_BAN = 0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-2026-12-11` (ghim `6ff4ad08…`), giữ `origin/plan/st309-qa@623f3ba5`.
 
 ## 2. Lộ trình Thực dụng `v0.1.1 → v0.5.0` (điều chỉnh số sóng theo thực tế)
 

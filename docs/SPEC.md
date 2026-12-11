@@ -380,7 +380,8 @@ record_type := IDENT ':' type (',' IDENT ':' type)*
   trên `Dir`/`File`; `@ path`/`@ "host"` chỉ xuất hiện trên **tham số**, không trong kiểu.
 - `fn(T, …) -> U` là kiểu hàm; `()` là unit; `(A, B)` là tuple; `{a: A, b: B}` là record ẩn danh.
 - `list[T]`, `set[T]`, `map[K, V]`, `stream[T]`, `Result[T, E]`, `Option[T]`, `Chan[T]`, `Task[T]`
-  là các kiểu tham số dựng sẵn; `dyn Trait` là kiểu đối tượng trait động (vtable 0 `unsafe`).
+  là các kiểu tham số dựng sẵn; `dyn Trait` là kiểu đối tượng trait động (dispatch tra theo tên
+  kiểu runtime + tên method, 0 `unsafe`).
 
 ### 3.6 Chế độ lệnh
 
@@ -476,10 +477,20 @@ type Email(str)            # newtype trong suốt; Email("a@b") / let Email(s) =
 - Suy kiểu **cục bộ hai chiều** trong một hàm; không suy toàn chương trình.
 - Bắt buộc ghi: chữ ký hàm cấp tệp (kiểu trả khi khác `()`), trường bản ghi, `const`, kiểu khai
   báo `type`/`enum`.
-- `let`/`var` có thể bỏ kiểu nếu RHS đủ thông tin; literal rỗng `[]`/`{}` hiện được chấp nhận
-  với kiểu `{error}` (xem §12 — không bắt buộc chú thích như thiết kế).
-- Không chuyển đổi ngầm giữa số; ngoại lệ **duy nhất**: literal `int` ở vị trí `float`
-  (`let x: float = 1` hợp lệ; biến `int` thì không).
+- `let`/`var` có thể bỏ kiểu nếu RHS đủ thông tin. Literal rỗng `[]`/`{}` tự nó không mang kiểu
+  phần tử: khi phần tử/kiểu của nó còn là `{error}` (chưa suy được) và **không có nguồn generic**,
+  việc ép tới một kiểu cuối cụ thể tại một trong 23 biên ép-kiểu-cuối (kể cả lá `Var`) bị chối
+  `VS0412` kèm gợi ý chú thích kiểu tường minh tại điểm khai báo (cổng kiểu-cuối ST-514i/m/n).
+  Vẫn được chấp nhận khi: literal rỗng có chú thích đích (`let xs: list[int] = []`), rỗng-sinh-từ-rỗng
+  (container dựng từ container rỗng, vd `let xs = []`), hoặc phần tử suy từ tham số generic
+  (vd `fn wrap[T](x: T) -> list[int]: let xs = [x]`). Đối chiếu: các fixture `prov-*` trong
+  `test/sem/generic/` và test `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs`.
+- Không chuyển đổi ngầm giữa số. Ngoại lệ chuẩn tắc (VD-599): literal `int` **trần** được nới tại
+  mọi biên `float` đã nhận — `let`/`var`, đối số, `return`, phần tử container, trường enum/bản ghi,
+  `Some(…)`, và đối số qua `dyn` — và được hạ thành `Float` thật ở runtime (không còn lưu `Int`
+  trá hình; `json.encode` ra `1.0`). Biến `int` và biểu thức `int` không-phải-literal-trần vẫn bị
+  chối `VS0412`; kể cả `-1` hiện **chưa** được coi là literal trần (nợ #239). Literal trần vào
+  `float?` (không bọc `Some`) vẫn bị chối `VS0412` (nợ #240).
 - `str(x)` = `x.show()`; in dùng `Show`. Hàm chuyển đổi tường minh `int(x)` và `float(x)` hỗ trợ
   `int`/`float`/`bool` (chuyển từ `str` dùng `str.parse_int`/`str.parse_float`); `path(x)` **chưa**
   có trong `v0.2.0` (xem §12).
@@ -564,7 +575,7 @@ Ngữ nghĩa số:
   `duration` ghép giảm dần (`150m` → `2h30m`), `percent` dạng `50pct`; phép khác đơn vị là
   `VS0412`/`VS0414`.
 - Bit: thiết kế có `bit_and/bit_or/bit_xor/bit_not/shl/shr/ushr`, nhưng **chưa có** trong API
-  `std.*` tại mốc `v0.2.0` (xem §12). `|` **không** phải bit-or.
+  `std.*` tại mốc hiện hành (xem §12). `|` **không** phải bit-or.
 
 ### 4.7 Hàm, closure, generic, trait
 
@@ -577,9 +588,15 @@ Ngữ nghĩa số:
 - Generic: `fn f[T](x: T) -> T`; ràng buộc `[T: Show]`, `[R: has {size: size}]`; gọi tường minh
   `f[int](x)`.
 - Trait: `trait T:` + method chữ ký (có thể có thân mặc định); `impl T for X:`; `impl X:` method
-  nội tại. Hỗ trợ đa hình động **`dyn Trait`** / **`list[dyn Trait]`** bằng vtable 0 `unsafe` cho
-  trait đối tượng an toàn (phương thức nhận `self`, không generic phương thức); không có kế thừa
-  cài đặt ngoài method mặc định.
+  nội tại. Hỗ trợ đa hình động **`dyn Trait`** / **`list[dyn Trait]`** bằng dispatch tra theo tên
+  kiểu runtime + tên method (0 `unsafe`) cho trait đối tượng an toàn (phương thức nhận `self`,
+  không generic phương thức); không có kế thừa cài đặt ngoài method mặc định.
+- Gọi method qua `dyn Trait` kiểm đối số theo chữ ký trait: đúng arity (sai ⇒ `VS0401`) và đúng
+  kiểu từng đối số so với chữ ký tại điểm gọi (sai ⇒ `VS0412`). Method thừa hưởng của siêu-trait
+  gọi được qua `dyn` của trait con (hàng chữ ký tổ tiên được làm phẳng — flatten — vào khóa trait
+  con). `dyn Eq` và `dyn Error` **trực tiếp** bị chối `VS0301` (theo VD-597 Q4 / VD-600). Dispatch
+  lúc chạy tra theo **tên kiểu runtime + tên method**; chiều trait được lấy tĩnh tại điểm gọi,
+  không nằm trong khóa runtime (theo VD-600).
 - `Show` dựng sẵn: `fn show(self) -> str`; `Error: Show` với `message/source/span`.
 - `derives Show/Eq/Json` sinh method thật; `Json` sinh `to_json() -> Json` và
   `Type.from_json(j: Json) -> Result[Type, Error]`.
@@ -1140,7 +1157,11 @@ Bản này **không** thay thế:
 ## 12. Phần chưa đặc tả đầy đủ / chỉ có thiết kế
 
 Mục này **không** mô tả tính năng như đã có. Đây là các hạng mục thiết kế **chưa** được triển khai
-tại mốc phát hành công khai **`v0.1.0`** (2026-12-08):
+tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **rà soát lại tại mốc `v0.4.0`
+(2026-12-11)**: hai ứng viên lệch tiềm năng đã kiểm và khớp đặc tả — `path(x)` đúng là chưa hỗ trợ
+(`VS0501` khi đã `use std.path`); literal `150` là `int`, không phải `percent` (percent cần dạng
+`150pct`), và tràn biểu diễn lúc chạy báo `VS0507` (exit `101`). Cột trạng thái dưới đây giữ mốc
+`v0.1.0` gốc; các hàng đã có ở `v0.4.0` được ghi rõ trong cột ghi chú.
 
 | Hạng mục | Trạng thái thực tế (`v0.1.0`) | Ghi chú |
 |---|---|---|
@@ -1149,16 +1170,17 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08):
 | `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`from_utc` bên cạnh `now_ms`/`monotonic_ms` (biểu diễn epoch `int` ms) |
 | `scope` structured concurrency | `scope` chỉ là khối có nhãn; task không bị huỷ theo scope | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát / cancel cây |
 | `spawn` biểu thức phức tạp | Chỉ nhận lời gọi hàm/phương thức `async` | `spawn f` không gọi là lỗi cú pháp/kiểu |
-| `async` trait method | Bị từ chối `VS0415` | Chỉ hỗ trợ `async` cho `fn` cấp tệp, `impl`, và `cmd` |
+| `async` trait method | Bị từ chối `VS0201` tại parser (chưa tới kiểm kiểu) | Chỉ hỗ trợ `async` cho `fn` cấp tệp, `impl`, và `cmd` |
 | `path(x)` | Chưa có; `VS0501` “chưa hỗ trợ” | `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`) đã có; chuỗi sang số dùng `str.parse_int`/`str.parse_float` |
 | `std.text`, `std.coll`, `std.stream`, `std.fmt`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi; `stream[T]` dùng phương thức nội tại, không phải module `std.stream` |
 | `std.fs`/`std.path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh và chú thích `cap` |
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi `std.*` |
 | `if let v = x` irrefutable | Được chấp nhận (không báo lỗi) | Khác thiết kế “phải là pattern” |
-| `let xs = []`/`let m = {}` | Được chấp nhận với `{error}` | Không bắt buộc chú thích kiểu như thiết kế |
+| `let xs = []`/`let m = {}` | Chấp nhận khi có chú thích đích, rỗng-sinh-từ-rỗng, hoặc suy từ generic; phần tử `{error}` không nguồn generic tới kiểu cuối bị chối `VS0412` | Gợi ý chú thích kiểu tại điểm khai báo (cổng kiểu-cuối ST-514i/m/n; xem §4.3) |
 | `vis plugin` liên kết tĩnh | ABI V2 (`vis-plugin-abi`) + macro có sẵn, nhưng bản `vis` phát hành không đăng ký sẵn plugin tĩnh | Cần bản build tuỳ biến |
 | `vis lsp` đặc tả giao thức đầy đủ | Mô tả tính năng ở mức CLI; chưa có tài liệu JSON-RPC độc lập | Dùng nguồn `crates/vis-lsp` làm tham chiếu |
 | `size`/`duration`/`percent` biên | Có giới hạn biểu diễn/làm tròn (R10); ca cực trị cần kiểm riêng | Tràn phép tính `percent` báo `VS0507` |
+| `bit_and`/`bit_or`/`bit_xor`/`bit_not`/`shl`/`shr`/`ushr` | Chưa có trong `std.*` tại mốc hiện hành | Thiết kế có đủ bảy hàm trên `int` (đếm dịch chuyển ngoài `0..63` là panic); `|` không phải bit-or (xem §4.6) |
 
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Mọi thay đổi ngữ nghĩa hoặc mở rộng
 từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md`).
@@ -1169,7 +1191,8 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
 [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
 
 - **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 8 phương thức), `stream[T]` kéo lười (9 phương
-  thức lõi), `dyn Trait` / `list[dyn Trait]` (vtable 0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`),
+  thức lõi), `dyn Trait` / `list[dyn Trait]` (dispatch tra tên kiểu + method, 0 `unsafe`),
+  `Error.span: Span?` (`e.span?.to_str()`),
   `int(x)`/`float(x)`, pattern enum tiền tố `Shape.Circle(r)`, `cmd` tự sinh `--help`/`-h`,
   `NamePolicy::Strict` mặc định.
 - **Đồng thời & Bộ nhớ**: `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool`

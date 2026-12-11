@@ -22,7 +22,7 @@
 - **Kiểu/cú pháp lõi**: `int`/`float`/`bool`/`str`/`()`/`list[T]`/`map[K,V]`/`set[T]`/`Option`/`Result`/`Error`/`Span`/`chan[T]`/`stream[T]`/`dyn Trait` theo `SPEC.md`/`SPEC-lex.md`.
 - **`set[T]`**: literal `set{...}`, 8 phương thức lõi (`len`, `has`, `add`, `remove`, `union`, `intersect`, `diff`, `to_list`).
 - **`stream[T]`**: 9 phương thức lõi (`next`, `map`, `filter`, `take`, `skip`, `collect`, `count`, `fold`, `for_each`), kiểu giá trị kéo lười (không có `std.stream.*` trong `API-STD`).
-- **`dyn Trait`**: dispatch vtable 0 `unsafe`; chỉ phương thức đối tượng an toàn.
+- **`dyn Trait`**: dispatch tra theo tên kiểu runtime + tên method, 0 `unsafe`; chỉ phương thức đối tượng an toàn.
 - **`Error.span`** là `Span?` (Option), `AnyError` là alias của bản ghi `Error`.
 - **`chan(0)`**: rendezvous; `chan(n>0)`: đệm hữu hạn. Mô hình chạy M:N `StealPool` (biến `VIS_WORKERS`), `CycleTracker` thu hồi chu trình cục bộ (0 `unsafe`).
 - **An ninh mặc định**: `--strict-caps` bật mặc định (cờ tắt tường minh `--no-strict-caps`); `NamePolicy::Strict` mặc định cho định danh.
