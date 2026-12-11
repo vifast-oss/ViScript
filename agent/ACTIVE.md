@@ -28,17 +28,17 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | `04a18e24` (tip sau hợp nhất + docs Đợt 1/R131; trước commit D3 — đầu nhánh trước docs = `42791b8b`; nhánh `plan/st514-dyn-trait-dispatch` đã xoá) | **ỔN ĐỊNH** | ST-514 ghép `--ff-only` từ `plan/st514-dyn-trait-dispatch` @ `42791b8b` (15 lát `ST-514a..o` + 18 `[ST-00]` = 33 commit trên nền `c7061936` tới tip `04a18e24`, gồm `[ST-514o]` + `[ST-00]` D1 `9069de3a` + D2 `04a18e24`), `VD-599` đóng sóng + đảo Q2, `VD-600` Q-F/Q-A/Q-E. `988` QUEUE, SO-NO `243 = 17/221/0/4/1`. Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11); **tag/release PAUSED theo `VD-600`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | `c357afd9` (tip docs R132 sau ST-517h; tip mã cuối `52c2db5e`, docs ST-517h `c357afd9`) | **ỔN ĐỊNH** | Ba đợt ST-515/516/517 đã đóng: Unknown/E-lat, bảng builtin, #232 hash, #245-R1, #248-A/B, #249-A/B, #250. `1020` QUEUE, SO-NO `250 = 11/234/0/4/1`. Release `v0.4.0` Latest trên GitHub; **tag/release PAUSED theo `VD-610`, không tag mới đợt này**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1343 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 318`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 17/221/0/4/1 = 243`.
-- **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1465 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 318`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 11/234/0/4/1 = 250`.
+- **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..600`) · [`reports/R131-viscript.md`](reports/R131-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..610`) · [`reports/R132-viscript.md`](reports/R132-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---|---|
