@@ -9,10 +9,10 @@ ViScript có cú pháp thụt lề như Python, kiểm tra kiểu tĩnh như Rus
 - Không có null ngầm: int? + Some/None.
 - Đơn vị đo trong kiểu: 1kb + 1kib = 2.02kb; 1kb + 1h là lỗi biên dịch.
 - spawn, await, chan kiểu Go; async/await.
-- 317 hàm/26 module; lõi Rust 0 unsafe; Windows, Linux, macOS.
+- 318 hàm/26 module; lõi Rust 0 unsafe; Windows, Linux, macOS.
 
 Về hiệu năng: có bài ngang Python, có bài chậm hơn 2–4 lần; bảng đo 11 bài trong repo, ai muốn có thể đo lại.
 
-Trên web có tour 19 bài, mini game mê cung điều khiển bằng code, REPL từng dòng và sân chơi. Bạn mới học cứ mở tour bài 1; bạn kỹ thuật thử bài trait/impl và async/await. Mã nguồn mở theo MIT hoặc Apache-2.0; link GitHub mình để ở comment.
+Trên web có tour 20 bài, mini game mê cung điều khiển bằng code, REPL từng dòng và sân chơi. Bạn mới học cứ mở tour bài 1; bạn kỹ thuật thử bài trait/impl và async/await. Mã nguồn mở theo MIT hoặc Apache-2.0; link GitHub mình để ở comment.
 
 Chạy thử rồi cho mình biết chỗ nào vướng nhé.

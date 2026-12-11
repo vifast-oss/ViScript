@@ -204,6 +204,13 @@ async function mountEmbed(box) {
   ta.addEventListener("scroll", syncGutter);
   syncGutter();
 
+  function scrollToOut() {
+    if (out.hidden) return;
+    const r = out.getBoundingClientRect();
+    if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+    out.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   let widgetBusy = false;
   async function doRun() {
     if (widgetBusy) return; // Ctrl+Enter không xếp lượt trùng khi đang chạy
@@ -221,6 +228,7 @@ async function mountEmbed(box) {
       out.hidden = false;
       out.textContent = "source vượt " + SOURCE_MAX_BYTES + " byte, không gửi lên worker";
       out.classList.add("has-error");
+      requestAnimationFrame(scrollToOut);
       return;
     }
     playBtn.disabled = true;
@@ -250,6 +258,7 @@ async function mountEmbed(box) {
       status.textContent = "exit " + r.exit + " · " + r.runMs + " ms";
       status.dataset.state = r.exit === 0 ? "ready" : "error";
     }
+    requestAnimationFrame(scrollToOut);
   }
   playBtn.addEventListener("click", doRun);
   ta.addEventListener("keydown", (ev) => {

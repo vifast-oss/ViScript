@@ -44,6 +44,12 @@ function setStatus(text, state) {
   else delete els.status.dataset.state;
 }
 
+function scrollToReplLog() {
+  const r = els.log.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+  els.log.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 function appendLog(text, cls) {
   for (const line of String(text).split("\n")) {
     const div = document.createElement("div");
@@ -211,6 +217,7 @@ async function sendBlock() {
     forceNextSendFor = block;
     setStatus("chưa xong, gõ tiếp", "");
     appendLog(`(chưa xong: ${reason}. Bản nháp vẫn trong ô nhập, bấm Gửi lần hai để chạy thử.)`, "repl-note");
+    scrollToReplLog();
     return;
   }
   forceNextSendFor = null;
@@ -221,6 +228,7 @@ async function sendBlock() {
     appendLog("vis> " + block.replace(/\n/g, "\n     "), "repl-in");
     appendLog(`source vượt ${SOURCE_MAX_BYTES} byte, không gửi lên worker`, "repl-err");
     setStatus("quá dài", "error");
+    scrollToReplLog();
     return;
   }
 
@@ -246,11 +254,13 @@ async function sendBlock() {
   if (r.timeout) {
     appendLog(`Quá ${TIMEOUT_MS / 1000} giây, lượt chạy chưa hoàn tất (không chốt phiên).`, "repl-err");
     setStatus("timeout, chưa chốt", "error");
+    scrollToReplLog();
     return;
   }
   if (r.error) {
     appendLog(r.error, "repl-err");
     setStatus("lượt chạy lỗi, chưa chốt", "error");
+    scrollToReplLog();
     return;
   }
   const stderr = r.stderr || "";
@@ -258,6 +268,7 @@ async function sendBlock() {
     // Lỗi: hiện nguyên văn chẩn đoán, KHÔNG chốt; giữ nguyên văn trong ô nhập.
     appendLog(stderr.trim() !== "" ? stderr.replace(/\n$/, "") : `vis repl: chương trình thoát ${r.exit}`, "repl-err");
     setStatus(`lỗi (exit ${r.exit}), chưa chốt`, "error");
+    scrollToReplLog();
     return;
   }
   // Sạch: chốt phiên, chỉ hiện phần stdout mới so với tiền tố đã chốt.
@@ -268,6 +279,7 @@ async function sendBlock() {
   syncReplGutter();
   if (extra) appendLog(extra.replace(/\n$/, ""));
   setStatus("sẵn sàng", "ready");
+  scrollToReplLog();
 }
 
 els.send.addEventListener("click", sendBlock);

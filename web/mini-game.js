@@ -185,7 +185,6 @@ const els = {
   stdout: $("mgStdout"), stderr: $("mgStderr"),
 };
 const ctx = els.canvas.getContext("2d");
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let mission = MISSIONS[0];
 let facing = "phai";
@@ -408,6 +407,12 @@ function pausePlayback() {
   els.playPause.disabled = playFrames.length <= 1;
 }
 
+function scrollToStage() {
+  const r = els.stage.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+  els.stage.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 function finishText() {
   if (!playbackIsReal) return;
   if (endInfo) {
@@ -421,10 +426,13 @@ function finishText() {
   }
 }
 
-function startPlayback() {
+function startPlayback(fromStart = false) {
   stopPlayback();
   if (playFrames.length <= 1) { showFrame(0); finishText(); return; }
-  if (reducedMotion()) { showFrame(playFrames.length - 1); finishText(); return; }
+  // Lượt chạy thật phải bắt đầu từ khung 0; trước đây playIndex còn ở khung
+  // cuối của phần xem trước nên interval dừng ngay và người chơi thấy nhảy
+  // thẳng tới kết quả. Giữ 450 ms/bước để thấy nhân vật đi từng bước.
+  if (fromStart || playIndex < 0 || playIndex >= playFrames.length - 1) showFrame(0);
   playing = true;
   els.playPause.disabled = false;
   els.playPause.textContent = "Tạm dừng";
@@ -432,7 +440,7 @@ function startPlayback() {
     if (playIndex >= playFrames.length - 1) { stopPlayback(); finishText(); return; }
     showFrame(playIndex + 1);
     if (playIndex >= playFrames.length - 1) { stopPlayback(); finishText(); }
-  }, 350);
+  }, 450);
 }
 
 // ---------- Xem trước JS ----------
@@ -459,7 +467,7 @@ function updatePreview(animate = false) {
   playFrames = sim.frames;
   els.mode.textContent = "Xem trước (mô phỏng JS)";
   delete els.mode.dataset.state;
-  if (animate && sim.frames.length > 1 && !reducedMotion()) {
+  if (animate && sim.frames.length > 1) {
     // Chèn bước bằng D-pad/phím: phát lại ngắn từ khung đang xem tới khung mới
     // thay vì nhảy thẳng tới đích, để người chơi thấy nhân vật đi từng bước.
     showFrame(Math.min(Math.max(prevIdx, 0), sim.frames.length - 2));
@@ -674,7 +682,8 @@ async function runReal() {
     if (parsed.end && parsed.end.win) els.mode.dataset.state = "ready";
     else delete els.mode.dataset.state;
     playbackIsReal = true;
-    startPlayback();
+    startPlayback(true);
+    scrollToStage();
   } else {
     els.mode.textContent = "Kết quả WASM thật";
     delete els.mode.dataset.state;
@@ -704,7 +713,7 @@ els.playPause.addEventListener("click", () => {
     if (playIndex >= playFrames.length - 1) { stopPlayback(); finishText(); return; }
     showFrame(playIndex + 1);
     if (playIndex >= playFrames.length - 1) { stopPlayback(); finishText(); }
-  }, 350);
+  }, 450);
 });
 
 // ---------- Editor: tô cú pháp + gutter ----------

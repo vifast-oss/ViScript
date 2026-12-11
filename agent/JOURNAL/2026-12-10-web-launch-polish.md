@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Nhật ký web polish + bộ ảnh/bài đăng 0.3.0 (2026-12-10)
 
+> **Cập nhật 2026-12-10 20:22**: v0.4.0 đã phát hành và web đã deploy lại
+> (wasm `a383a919`, 20 bài/318 hàm). Xem `2026-12-10-web-mobile-040.md`; phần
+> “bản web đang chạy 0.3.0” bên dưới chỉ đúng tại thời điểm viết.
+
 ## Phạm vi
 - Làm mượt web 0.3.0 trước khi đăng giới thiệu: nút sao chép, mobile, SEO/OG, lazy WASM,
   ảnh quảng bá và bộ bài đăng Facebook/group.

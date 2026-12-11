@@ -21,7 +21,7 @@
   <text x="330" y="238" font-family="Noto Sans, sans-serif" font-size="96" font-weight="700" fill="#1F2933"><tspan fill="#C0392B">Vi</tspan><tspan font-style="italic">Fast</tspan><tspan fill="#C0392B">Script</tspan></text>
   <text x="334" y="300" font-family="Noto Sans, sans-serif" font-size="27" font-weight="600" letter-spacing="4" fill="#6B5546">NGÔN NGỮ LẬP TRÌNH TIẾNG VIỆT</text>
   <line x1="100" y1="390" x2="1100" y2="390" stroke="#E5D2BF" stroke-width="2"/>
-  <text x="100" y="470" font-family="Noto Sans, sans-serif" font-size="38" font-weight="700" fill="#3B2A22">cú pháp <tspan fill="#C0392B">Python</tspan> · kiểu tĩnh <tspan fill="#C0392B">Rust</tspan> · 317 hàm · <tspan fill="#C0392B">WASM</tspan></text>
+  <text x="100" y="470" font-family="Noto Sans, sans-serif" font-size="38" font-weight="700" fill="#3B2A22">cú pháp <tspan fill="#C0392B">Python</tspan> · kiểu tĩnh <tspan fill="#C0392B">Rust</tspan> · 318 hàm · <tspan fill="#C0392B">WASM</tspan></text>
   <text x="100" y="555" font-family="Noto Sans, sans-serif" font-size="30" font-weight="700" fill="#A93226">viscript.vifast.org</text>
   <rect x="851" y="522" width="249" height="52" rx="26" fill="#FFF8EC" stroke="#E8B4AE" stroke-width="2"/>
   <text x="975" y="556" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="22" font-weight="600" fill="#A93226">chạy thử trên web</text>
