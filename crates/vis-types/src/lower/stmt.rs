@@ -101,6 +101,20 @@ impl<'a> Lowerer<'a> {
                             }
                         }
                     }
+                } else if let Some(it_ty) = self.static_ty(&iter) {
+                    // Pattern lồng (record/list/tuple): cùng walker với match/let.
+                    let elem = match it_ty {
+                        Type::List(e) | Type::Set(e) | Type::Stream(e) => Some(*e),
+                        Type::Str => Some(Type::Char),
+                        Type::Map(k, v) => Some(Type::TypeRef {
+                            name: "tuple".into(),
+                            args: vec![*k, *v],
+                        }),
+                        _ => None,
+                    };
+                    if let Some(e) = elem {
+                        self.gan_kieu_pat_ha(&pat, &e);
+                    }
                 }
                 let body = node
                     .child(NodeKind::Suite)
@@ -230,6 +244,10 @@ impl<'a> Lowerer<'a> {
             .child(NodeKind::Pattern)
             .map(|p| self.lower_pat(p))
             .unwrap_or(HPat::Wild { span: node.span });
+        // Điền kiểu tĩnh cho biến bind của pattern (kể cả lồng) từ annot/init.
+        if let Some(t) = ty.clone().or_else(|| self.static_ty(&init)) {
+            self.gan_kieu_pat_ha(&pat, &t);
+        }
         // ST-29: ghi kiểu tĩnh của biến khi có **chú thích** (`let h: Hop = …`).
         if let Some(t) = &ty {
             if let HPat::Bind { sym, .. } = &pat {
@@ -474,9 +492,10 @@ impl<'a> Lowerer<'a> {
             .find(|c| c.kind != NodeKind::Suite)
             .map(|c| self.lower_expr(c))
             .unwrap_or(HExpr::Error { span: node.span });
+        let subj_ty = self.static_ty(&subject);
         let arms = node
             .child(NodeKind::Suite)
-            .map(|s| self.lower_arms_ret(s, ret))
+            .map(|s| self.lower_arms_ret(s, ret, subj_ty))
             .unwrap_or_default();
         HStmt::Match {
             subject,
@@ -513,10 +532,14 @@ impl<'a> Lowerer<'a> {
                 .last()
                 .map(|n| self.lower_expr(n))
                 .unwrap_or(HExpr::Error { span: node.span });
+            let subj_ty = self.static_ty(&value);
             let pat = node
                 .child(NodeKind::Pattern)
                 .map(|p| self.lower_pat(p))
                 .unwrap_or(HPat::Wild { span: node.span });
+            if let Some(t) = &subj_ty {
+                self.gan_kieu_pat_ha(&pat, t);
+            }
             return HCond::Let {
                 pat,
                 value,
@@ -528,7 +551,12 @@ impl<'a> Lowerer<'a> {
 
     /// **VD-265** — như `lower_arms` cũ nhưng biểu thức cuối mỗi nhánh mang kiểu mong đợi
     /// (nhánh `match` ở vị trí giá trị của hàm/`let` generic).
-    pub(super) fn lower_arms_ret(&mut self, suite: &Node, ret: Option<Type>) -> Vec<HArm> {
+    pub(super) fn lower_arms_ret(
+        &mut self,
+        suite: &Node,
+        ret: Option<Type>,
+        subj_ty: Option<Type>,
+    ) -> Vec<HArm> {
         let mut out = Vec::new();
         for arm in suite.children().filter(|n| n.kind == NodeKind::MatchArm) {
             self.push_frame(FrameKind::Block, arm.span);
@@ -536,6 +564,9 @@ impl<'a> Lowerer<'a> {
                 .child(NodeKind::Pattern)
                 .map(|p| self.lower_pat(p))
                 .unwrap_or(HPat::Wild { span: arm.span });
+            if let Some(t) = &subj_ty {
+                self.gan_kieu_pat_ha(&pat, t);
+            }
             let guard = arm
                 .children()
                 .filter(|n| n.kind != NodeKind::Pattern && n.kind != NodeKind::Suite)

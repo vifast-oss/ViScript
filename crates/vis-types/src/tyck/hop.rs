@@ -429,6 +429,56 @@ impl<'a> Checker<'a> {
             );
             return false;
         }
+        // Gợi ý cho record literal ẩn danh đi thẳng vào `dyn Trait`: literal chưa có
+        // tên kiểu để dispatch, nên chỉ cách sửa là dựng bằng constructor có tên
+        // hoặc gán vào biến có annot kiểu trước khi truyền.
+        if let (HExpr::Record { .. }, Type::DynTrait(tr), Type::Record(from_id)) = (e, to, from) {
+            let la_an_danh = self
+                .types
+                .rec(*from_id)
+                .is_some_and(|d| d.name.is_none() && d.anonymous);
+            if la_an_danh && !self.thoa_dyn_trait(from, tr) {
+                let mut ung_vien: Vec<(String, String)> = Vec::new();
+                for (i, def) in self.types.recs().iter().enumerate() {
+                    let Some(ten) = &def.name else {
+                        continue;
+                    };
+                    if def.anonymous {
+                        continue;
+                    }
+                    let cand = Type::Record(RecId(i as u32));
+                    if self.co_impl_trait(&cand, tr) && self.same_record(*from_id, RecId(i as u32))
+                    {
+                        let truong: Vec<String> = def
+                            .fields
+                            .iter()
+                            .map(|f| format!("{}: ...", f.name))
+                            .collect();
+                        ung_vien.push((ten.clone(), truong.join(", ")));
+                    }
+                }
+                let goi_y = if ung_vien.len() == 1 {
+                    let (ten, truong) = &ung_vien[0];
+                    format!(
+                        "dùng constructor `{ten}({truong})` hoặc gán bản ghi vào biến có annot kiểu `{ten}` trước khi truyền"
+                    )
+                } else {
+                    format!(
+                        "dùng constructor của kiểu đã cài `dyn {tr}` hoặc gán bản ghi vào biến có annot kiểu tường minh trước khi truyền"
+                    )
+                };
+                self.diag(
+                    MISMATCH,
+                    format!(
+                        "{what}: cần `{}`, được `{}` — gợi ý: {goi_y}",
+                        self.types.show(to),
+                        self.types.show(from)
+                    ),
+                    e.span(),
+                );
+                return false;
+            }
+        }
         if matches!((from, to), (Type::Int, Type::Float)) && vd238::is_int_lit(e) {
             return true;
         }

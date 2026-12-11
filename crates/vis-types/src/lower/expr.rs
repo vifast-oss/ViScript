@@ -278,14 +278,11 @@ impl<'a> Lowerer<'a> {
                                     .iter()
                                     .all(|f| fields.iter().any(|(n, _)| n == &f.name))
                                     && fields.iter().all(|(n, v)| {
-                                        def_ten.fields.iter().find(|f| &f.name == n).is_some_and(
-                                            |f| {
-                                                let tu = self
-                                                    .static_ty(v)
-                                                    .unwrap_or_else(|| self.type_of(v));
-                                                self.khop_exact_ha(&tu, &f.ty, 0)
-                                            },
-                                        )
+                                        def_ten
+                                            .fields
+                                            .iter()
+                                            .find(|f| &f.name == n)
+                                            .is_some_and(|f| self.khop_expect_ha(v, &f.ty, 0))
                                     })
                             }
                             None => false,
@@ -514,10 +511,29 @@ impl<'a> Lowerer<'a> {
                 }
             }
             NodeKind::TryOp => {
-                let inner = node
-                    .children()
-                    .next()
-                    .map(|c| self.lower_expr(c))
+                // `expr?` bọc một lớp Option/Result: bên trong nhận Opt[expect]
+                // (Ok/Err nhận Result[expect, {error}]) để literal ở lõi giữ id có tên.
+                let inner_node = node.children().next();
+                let inner_expect = expect.as_ref().map(|e| {
+                    let callee = inner_node.and_then(|n| {
+                        if matches!(n.kind, NodeKind::Call | NodeKind::GenericCall) {
+                            n.children().next()
+                        } else {
+                            None
+                        }
+                    });
+                    let ten = callee
+                        .filter(|c| c.kind == NodeKind::Ident)
+                        .map(|c| self.text_of(c.span).to_string());
+                    match ten.as_deref() {
+                        Some("Ok") | Some("Err") => {
+                            Type::Result(Box::new(e.clone()), Box::new(Type::Error))
+                        }
+                        _ => Type::Opt(Box::new(e.clone())),
+                    }
+                });
+                let inner = inner_node
+                    .map(|c| self.lower_expr_as(c, inner_expect))
                     .unwrap_or(HExpr::Error { span });
                 HExpr::Try {
                     expr: Box::new(inner),
@@ -526,9 +542,10 @@ impl<'a> Lowerer<'a> {
             }
             NodeKind::WithOp => {
                 let mut it = node.children();
+                // `base with ...` cùng kiểu với cả biểu thức: nền nhận cùng expect.
                 let base = it
                     .next()
-                    .map(|c| self.lower_expr(c))
+                    .map(|c| self.lower_expr_as(c, expect.clone()))
                     .unwrap_or(HExpr::Error { span });
                 // **VD-265**: kiểu trường của **bản nhận** là kiểu mong đợi của giá trị `with`.
                 let base_ty = self.static_ty(&base);
@@ -562,9 +579,10 @@ impl<'a> Lowerer<'a> {
                     .map(|c| self.lower_expr(c))
                     .unwrap_or(HExpr::Error { span });
                 // **VD-265**: nhánh cuối của `match` ở vị trí giá trị mang kiểu mong đợi.
+                let subj_ty = self.static_ty(&subject);
                 let arms = node
                     .child(NodeKind::Suite)
-                    .map(|s| self.lower_arms_ret(s, expect))
+                    .map(|s| self.lower_arms_ret(s, expect, subj_ty))
                     .unwrap_or_default();
                 HExpr::Match {
                     subject: Box::new(subject),
@@ -573,12 +591,12 @@ impl<'a> Lowerer<'a> {
                     span,
                 }
             }
-            NodeKind::Lambda => self.lower_lambda(node),
+            NodeKind::Lambda => self.lower_lambda(node, expect),
             NodeKind::RefExpr => {
                 let inner = node
                     .children()
                     .next()
-                    .map(|c| self.lower_expr(c))
+                    .map(|c| self.lower_expr_as(c, expect.clone()))
                     .unwrap_or(HExpr::Error { span });
                 HExpr::Ref {
                     expr: Box::new(inner),
@@ -777,7 +795,7 @@ impl<'a> Lowerer<'a> {
         }
     }
 
-    fn lower_lambda(&mut self, node: &Node) -> HExpr {
+    fn lower_lambda(&mut self, node: &Node, parent_expect: Option<Type>) -> HExpr {
         let span = node.span;
         self.push_frame(super::FrameKind::Fn, span);
         let mut params: Vec<HParam> = Vec::new();
@@ -804,20 +822,27 @@ impl<'a> Lowerer<'a> {
                 });
             }
         }
-        let ret = node
-            .child(NodeKind::Type)
-            .map(|t| self.resolve_type(t))
-            .unwrap_or(Type::Error);
+        let khai_ret = node.child(NodeKind::Type).map(|t| self.resolve_type(t));
+        let ret = khai_ret.clone().unwrap_or(Type::Error);
+        // Lambda không khai kiểu trả về mà nằm dưới expect dạng hàm: thân dùng
+        // kiểu trả về của expect làm mong đợi (ret HIR giữ nguyên như khai báo).
+        let body_expect = match &khai_ret {
+            Some(t) => t.clone(),
+            None => match parent_expect.as_ref().map(bo_opt) {
+                Some(Type::Fn(_, r)) => (**r).clone(),
+                _ => Type::Error,
+            },
+        };
         // **VD-263**: `return`/biểu thức cuối của **lambda** dùng kiểu trả về của chính nó.
-        let luu_ret = self.cur_ret.replace(ret.clone());
+        let luu_ret = self.cur_ret.replace(body_expect.clone());
         let body = match node.child(NodeKind::Suite) {
-            Some(s) => HBody::Stmts(self.lower_suite_ret(s, Some(ret.clone()))),
+            Some(s) => HBody::Stmts(self.lower_suite_ret(s, Some(body_expect.clone()))),
             None => {
                 let e = node
                     .children()
                     .filter(|n| n.kind != NodeKind::LambdaParams && n.kind != NodeKind::Type)
                     .last()
-                    .map(|c| self.lower_expr_as(c, Some(ret.clone())))
+                    .map(|c| self.lower_expr_as(c, Some(body_expect.clone())))
                     .unwrap_or(HExpr::Error { span });
                 HBody::Expr(Box::new(e))
             }

@@ -2,6 +2,7 @@
 //! **ST-296c** — gọi hàm/phương thức, đối số, dispatch kiểu của `lower::expr`.
 
 use super::*;
+use vis_hir::symbols::SymKind;
 
 impl<'a> Lowerer<'a> {
     /// `nilai_kiểu` cho các vị trí cần suy ra kiểu phần tử (list/map/tuple).
@@ -91,6 +92,94 @@ impl<'a> Lowerer<'a> {
             }
             // Trường đích `dyn Trait`: nhận mọi bản ghi cụ thể ở tầng hạ, tyck phán trait.
             (Type::Record(_), Type::DynTrait(_)) => true,
+            _ => false,
+        }
+    }
+
+    /// Khớp kiểu của một biểu thức trường **có tính expect**: trước hết thử khớp
+    /// chính xác bằng kiểu tự suy; không được thì so theo hình dạng của biểu thức
+    /// với kiểu trường đã khai (literal rỗng `[]`/`{}`, `None`/`Some(x)`). Chỉ biến
+    /// bind từ pattern chưa có kiểu tĩnh ở tầng hạ mới được coi là khớp để tyck
+    /// phán; lời gọi chưa suy được kiểu và số nguyên vào trường `float` thì không.
+    pub(super) fn khop_expect_ha(&self, v: &HExpr, want: &Type, depth: u32) -> bool {
+        if depth > 32 {
+            return true;
+        }
+        let tu = self.static_ty(v).unwrap_or_else(|| self.type_of(v));
+        if self.khop_exact_ha(&tu, want, 0) {
+            return true;
+        }
+        match (v, want) {
+            (HExpr::List { items, .. }, Type::List(e)) => {
+                items.iter().all(|i| self.khop_expect_ha(i, e, depth + 1))
+            }
+            (HExpr::Set { items, .. }, Type::Set(e)) => {
+                items.iter().all(|i| self.khop_expect_ha(i, e, depth + 1))
+            }
+            (HExpr::Map { entries, .. }, Type::Map(k, val)) => entries.iter().all(|(ek, ev)| {
+                self.khop_expect_ha(ek, k, depth + 1) && self.khop_expect_ha(ev, val, depth + 1)
+            }),
+            (HExpr::Opt { value: None, .. }, Type::Opt(_)) => true,
+            (
+                HExpr::Opt {
+                    value: Some(inner), ..
+                },
+                Type::Opt(e),
+            ) => self.khop_expect_ha(inner, e, depth + 1),
+            (HExpr::EnumLit { variant, args, .. }, Type::Opt(_)) => {
+                variant == "None" && args.is_empty()
+            }
+            // `Some(x)`/`Ok(x)`/`Err(x)` có thể hạ thành lời gọi tới hàm dựng sẵn
+            // thay vì enum literal: nhận diện theo tên callee và soát đối số duy nhất.
+            (HExpr::Call { callee, args, .. }, Type::Opt(e)) => {
+                if let HExpr::Var { name, .. } = &**callee {
+                    if name == "None" && args.is_empty() {
+                        return true;
+                    }
+                    if name == "Some" && args.len() == 1 {
+                        return self.khop_expect_ha(&args[0], e, depth + 1);
+                    }
+                }
+                // Bóc đúng một lớp Option như coerce của tyck.
+                if matches!(e.as_ref(), Type::Opt(_)) {
+                    false
+                } else {
+                    self.khop_expect_ha(v, e, depth + 1)
+                }
+            }
+            (HExpr::Call { callee, args, .. }, Type::Result(ok, err)) => {
+                if let HExpr::Var { name, .. } = &**callee {
+                    let want = match name.as_str() {
+                        "Ok" => Some(ok),
+                        "Err" => Some(err),
+                        _ => None,
+                    };
+                    if let Some(w) = want {
+                        if args.len() == 1 {
+                            return self.khop_expect_ha(&args[0], w, depth + 1);
+                        }
+                    }
+                }
+                false
+            }
+            // `None` trần hạ thành biến dựng sẵn của Option.
+            (HExpr::Var { name, .. }, Type::Opt(_)) if name.as_str() == "None" => true,
+            // Bóc đúng một lớp Option như coerce của tyck (hop.rs): plain vào `T??`
+            // không khớp ở tầng hạ, giữ đường cũ.
+            (_, Type::Opt(e)) if !matches!(e.as_ref(), Type::Opt(_)) => {
+                self.khop_expect_ha(v, e, depth + 1)
+            }
+            (HExpr::Record { .. }, Type::DynTrait(_)) => true,
+            // Chỉ biến bind từ pattern chưa có kiểu tĩnh mới nhường cho tyck phán;
+            // các biến khác chưa suy được kiểu thì giữ đường cũ.
+            (HExpr::Var { sym: Some(id), .. }, _) => {
+                self.static_ty(v).is_none()
+                    && tu.is_error()
+                    && self
+                        .symbols
+                        .get(*id)
+                        .is_some_and(|s| s.kind == SymKind::PatBind)
+            }
             _ => false,
         }
     }

@@ -10,6 +10,7 @@ use vis_syntax::{Elem, Kind, Node, Span, Token};
 
 use super::{lit_kind, Lowerer, SymKind};
 use vis_hir::hir::{HPat, Lit, LitKind};
+use vis_hir::ty::Type;
 
 impl<'a> Lowerer<'a> {
     pub(super) fn lower_pat(&mut self, node: &Node) -> HPat {
@@ -265,6 +266,139 @@ impl<'a> Lowerer<'a> {
             fields,
             open,
             span: node.span,
+        }
+    }
+
+    /// Điền kiểu tĩnh cho biến bind của pattern **đã hạ** theo kiểu chủ thể — chỉ
+    /// điền `type_env` + `sym.ty` khi chưa có (first-wins cho or-pattern dùng chung
+    /// sym), không phát chẩn đoán (tyck giữ độc quyền báo lỗi). Nhờ vậy `static_ty`
+    /// thấy được biến bind từ pattern như biến có annot, thay vì `{error}`.
+    pub(super) fn gan_kieu_pat_ha(&mut self, pat: &HPat, subj: &Type) {
+        if subj.is_error() {
+            return;
+        }
+        match pat {
+            HPat::Bind { sym, .. } => {
+                // `Span` là kiểu dựng sẵn có phương thức ở runtime (`span_method`),
+                // không có hàm impl để dispatch tĩnh tra: giữ đường động như cũ.
+                if let Type::Record(id) = subj {
+                    if self
+                        .tbl
+                        .rec(*id)
+                        .is_some_and(|d| d.name.as_deref() == Some("Span"))
+                    {
+                        return;
+                    }
+                }
+                if self.type_env.contains_key(sym) {
+                    return;
+                }
+                self.type_env.insert(*sym, subj.clone());
+                if let Some(s) = self.symbols.syms.get_mut(*sym as usize) {
+                    s.ty = Some(subj.clone());
+                }
+            }
+            HPat::Or { alts, .. } => {
+                for a in alts {
+                    self.gan_kieu_pat_ha(a, subj);
+                }
+            }
+            HPat::Range { lo, hi, .. } => {
+                if let Some(p) = lo {
+                    self.gan_kieu_pat_ha(p, subj);
+                }
+                if let Some(p) = hi {
+                    self.gan_kieu_pat_ha(p, subj);
+                }
+            }
+            HPat::Tuple { items, .. } => {
+                let inner = match subj {
+                    Type::TypeRef { name, args } if name == "tuple" => Some(args.clone()),
+                    Type::Opt(i) => match &**i {
+                        Type::TypeRef { name, args } if name == "tuple" => Some(args.clone()),
+                        _ => None,
+                    },
+                    _ => None,
+                };
+                if let Some(args) = inner {
+                    for (p, t) in items.iter().zip(args.iter()) {
+                        self.gan_kieu_pat_ha(p, t);
+                    }
+                }
+            }
+            HPat::List { items, rest, .. } => {
+                let elem = match subj {
+                    Type::List(e) | Type::Set(e) | Type::Stream(e) => Some((**e).clone()),
+                    Type::Opt(i) => match &**i {
+                        Type::List(e) | Type::Set(e) | Type::Stream(e) => Some((**e).clone()),
+                        _ => None,
+                    },
+                    _ => None,
+                };
+                if let Some(e) = elem {
+                    for p in items {
+                        self.gan_kieu_pat_ha(p, &e);
+                    }
+                    if let Some(r) = rest {
+                        let lt = Type::List(Box::new(e));
+                        self.gan_kieu_pat_ha(r, &lt);
+                    }
+                }
+            }
+            HPat::Record { fields, .. } => {
+                let rid = match subj {
+                    Type::Record(id) => Some(*id),
+                    Type::Opt(i) => match &**i {
+                        Type::Record(id) => Some(*id),
+                        _ => None,
+                    },
+                    _ => None,
+                };
+                if let Some(id) = rid {
+                    for (fname, p) in fields {
+                        if let Some(p) = p {
+                            if let Some(ft) = self.tbl.field(id, fname).map(|f| f.ty.clone()) {
+                                self.gan_kieu_pat_ha(p, &ft);
+                            }
+                        }
+                    }
+                }
+            }
+            HPat::Ctor { path, args, .. } => {
+                let variant = path.last().map(|s| s.as_str()).unwrap_or("");
+                match subj {
+                    Type::Opt(inner) if variant == "Some" => {
+                        if args.len() == 1 {
+                            self.gan_kieu_pat_ha(&args[0], inner);
+                        }
+                    }
+                    Type::Opt(inner) => self.gan_kieu_pat_ha(pat, inner),
+                    Type::Result(a, b) => {
+                        let want = match variant {
+                            "Ok" => Some(a),
+                            "Err" => Some(b),
+                            _ => None,
+                        };
+                        if let Some(w) = want {
+                            if args.len() == 1 {
+                                self.gan_kieu_pat_ha(&args[0], w);
+                            }
+                        }
+                    }
+                    Type::Enum(id) => {
+                        if let Some(def) = self.tbl.enum_def(*id).cloned() {
+                            if let Some(v) = def.variants.iter().find(|v| v.name == variant) {
+                                for (p, f) in args.iter().zip(v.fields.iter()) {
+                                    let ft = f.ty.clone();
+                                    self.gan_kieu_pat_ha(p, &ft);
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            _ => {}
         }
     }
 
