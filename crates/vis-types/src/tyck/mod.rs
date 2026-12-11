@@ -238,6 +238,9 @@ pub(crate) struct Checker<'a> {
     /// **ST-515 #242**: cờ pat-ẩn của đuôi thân vừa kiểm (capture trước
     /// `tra_env` trong `kiem_than_ngu_canh`, như `cuoi_co_gen`). Không vào EnvSnap.
     cuoi_pat_err: bool,
+    /// **ST-517 #245 R1**: cờ gộp các arm if/match vừa kiểm có đuôi bẩn theo
+    /// `pat_err` (tích lũy trước `tra_env` từng arm). Scratch đọc-ngay, không vào EnvSnap.
+    arm_pat_ban: bool,
     /// >0 ⇒ **không** ghi chẩn đoán (lượt khai báo trước, tránh báo trùng — ST-12b).
     quiet: u32,
     /// Chữ ký đầy đủ của hàm **khai trong tệp** (tên tham số + có mặc định), theo `sym`.
@@ -293,6 +296,7 @@ impl<'a> Checker<'a> {
             cur_ret_raw: None,
             cuoi_co_gen: false,
             cuoi_pat_err: false,
+            arm_pat_ban: false,
             quiet: 0,
             sigs: vec![None; n],
             loop_depth: 0,
@@ -804,7 +808,15 @@ impl<'a> Checker<'a> {
                 let truoc = else_.as_ref().map(|_| self.luu_env());
                 let co_init = self.expr_co_gen(init);
                 let rong_init = self.expr_rong_sym(init);
+                // **ST-517 #245 R1 (p9)**: `let v = match/if …` — cờ arm-local đã
+                // restore env, chuyển sang provenance của chính `v` để lần annot sau
+                // (`let w: int = v`) còn thấy dấu bẩn.
+                let arm_ban = std::mem::take(&mut self.arm_pat_ban);
                 let pat_init = self.expr_pat_err(init)
+                    || (matches!(
+                        init,
+                        vis_hir::hir::HExpr::If { .. } | vis_hir::hir::HExpr::Match { .. }
+                    ) && arm_ban)
                     || (else_.is_some()
                         && ty.is_none()
                         && pat_subj.is_error_or_unknown()
@@ -866,7 +878,14 @@ impl<'a> Checker<'a> {
                 let _ = name;
                 let co_init = self.expr_co_gen(init);
                 let rong_init = self.expr_rong_sym(init);
-                let pat_init = self.expr_pat_err(init);
+                // **ST-517 #245 R1 (p9)**: như nhánh `let` — `var v = match/if …` giữ
+                // provenance bẩn cho các lần gán/annot sau.
+                let arm_ban = std::mem::take(&mut self.arm_pat_ban);
+                let pat_init = self.expr_pat_err(init)
+                    || (matches!(
+                        init,
+                        vis_hir::hir::HExpr::If { .. } | vis_hir::hir::HExpr::Match { .. }
+                    ) && arm_ban);
                 self.set_ty(*sym, declared);
                 self.set_gen(*sym, co_init);
                 self.set_rong(*sym, rong_init);
@@ -1052,6 +1071,7 @@ impl<'a> Checker<'a> {
                 let pat_subj = self.expr_pat_err(subject);
                 let value = self.in_value;
                 let mut acc: Option<Type> = None;
+                let mut arm_pat_ban = false;
                 for arm in arms {
                     // **VD-260**: binding của mỗi nhánh `match` chỉ sống trong nhánh đó.
                     let snap = self.luu_env();
@@ -1067,6 +1087,7 @@ impl<'a> Checker<'a> {
                     }
                     // **VD-259**: thân nhánh chỉ ở vị trí cần giá trị khi `match` đang ở đó.
                     let t = self.kiem_than_ngu_canh(&arm.body, value);
+                    arm_pat_ban |= self.cuoi_pat_err | std::mem::take(&mut self.arm_pat_ban);
                     self.tra_env(snap);
                     match &mut acc {
                         None => acc = Some(t),
@@ -1074,6 +1095,7 @@ impl<'a> Checker<'a> {
                     }
                 }
                 self.xet_het(&subj, Some(subject), arms, *span);
+                self.arm_pat_ban = arm_pat_ban;
                 // VD-47: `match` ở vị trí câu lệnh vẫn cho giá trị (hợp nhất các arm).
                 acc.unwrap_or(Type::Unit)
             }

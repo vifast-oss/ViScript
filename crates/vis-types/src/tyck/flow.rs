@@ -153,6 +153,8 @@ impl<'a> Checker<'a> {
         let saved = std::mem::replace(&mut self.in_value, false);
         for (i, s) in body.iter().enumerate() {
             self.in_value = value && i + 1 == n;
+            // **ST-517 #245 R1**: xoá stale từ stmt không-đuôi.
+            self.arm_pat_ban = false;
             let t = self.kiem_stmt(s);
             if i + 1 == n {
                 // §4/§6: câu lệnh cuối của khối **cho giá trị** (`Expr`, `if`/`match` có `else`,
@@ -164,7 +166,9 @@ impl<'a> Checker<'a> {
         // **ST-514 #223**: capture cờ generic của đuôi thân TRƯỚC khi tra_env xoá
         // binding trong thân — biên return/lambda đọc scratch này sau than_value.
         self.cuoi_co_gen = self.than_co_gen(body);
-        self.cuoi_pat_err = self.than_pat_err(body);
+        // **ST-517 #245 R1**: than_pat_err quét theo env đã khôi phục nên bỏ sót arm-local;
+        // OR với cờ arm tích lũy do handler match/if đặt (rồi consume).
+        self.cuoi_pat_err = self.than_pat_err(body) || std::mem::take(&mut self.arm_pat_ban);
         self.tra_env(snap);
         kq
     }
@@ -207,21 +211,26 @@ impl<'a> Checker<'a> {
         let snap = self.luu_env();
         let value = self.in_value;
         self.kiem_cond(cond, then);
+        let mut arm_pat_ban = false;
         let mut acc = self.kiem_than_ngu_canh(then, value);
+        arm_pat_ban |= self.cuoi_pat_err | std::mem::take(&mut self.arm_pat_ban);
         for (c, body) in elifs {
             self.kiem_cond(c, body);
             let t = self.kiem_than_ngu_canh(body, value);
+            arm_pat_ban |= self.cuoi_pat_err | std::mem::take(&mut self.arm_pat_ban);
             self.unify_branch(&mut acc, &t, span);
         }
         let out = match else_ {
             Some(e) if !e.is_empty() => {
                 let t = self.kiem_than_ngu_canh(e, value);
+                arm_pat_ban |= self.cuoi_pat_err | std::mem::take(&mut self.arm_pat_ban);
                 self.unify_branch(&mut acc, &t, span);
                 acc
             }
             _ => Type::Unit,
         };
         self.tra_env(snap);
+        self.arm_pat_ban = arm_pat_ban;
         out
     }
 }

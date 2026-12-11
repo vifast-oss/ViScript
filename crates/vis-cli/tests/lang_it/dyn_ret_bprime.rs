@@ -1168,3 +1168,92 @@ fn main():
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-517f (#245 R1)**: cờ `pat_err` arm-local của if/match bị `tra_env`
+/// rửa trước khi biên đọc — tích lũy cờ trước restore + gom_nhanh giữ bẩn
+/// (H1/H2) ⇒ đuôi nhánh destructure `{error}` vào biên annot bị `VS0412`
+/// thay vì in giá trị sai kiểu.
+#[test]
+fn ret_pat_err_arm_tich_luy_245r1() {
+    // match-stmt đuôi vào `-> int`.
+    chay_hai_loi(
+        "r1a_match_stmt",
+        r#"
+fn f() -> int:
+    let h = fn(x): Ok(x)
+    let v = h("s")
+    match v:
+        Ok(x): x
+        Err(e): 0
+fn main(): print(f())
+"#,
+        "VS0412",
+    );
+    // match-expr vào annot `let w: int = …`.
+    chay_hai_loi(
+        "r1b_match_expr_let",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let v = h("s")
+    let w: int = match v:
+        Ok(x): x
+        Err(e): 0
+    print(w)
+"#,
+        "VS0412",
+    );
+    // lambda-tail `-> int`.
+    chay_hai_loi(
+        "r1d_lambda_tail",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let v = h("s")
+    let g = fn() -> int:
+        match v:
+            Ok(x): x
+            Err(e): 0
+    print(g())
+"#,
+        "VS0412",
+    );
+    // lưu-rồi-annot: `let v = match …; let w: int = v` — provenance phải sống
+    // qua binding (p9 của đợt đối chiếu SubQ).
+    chay_hai_loi(
+        "r1f_store_then_annot",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let v = match h("s"):
+        Ok(x): x
+        Err(e): 0
+    let w: int = v
+    print(w)
+"#,
+        "VS0412",
+    );
+    // Ca hợp lệ giữ xanh: match trên Result cụ thể, if-let int, ctor Err/Ok.
+    chay_hai_ok(
+        "r1_ok_match_int",
+        r#"
+fn f() -> int:
+    let v: Result[int, str] = Ok(1)
+    match v:
+        Ok(x): x
+        Err(e): 0
+fn main(): print(f())
+"#,
+        "1\n",
+    );
+    chay_hai_ok(
+        "r1_ok_iflet_int",
+        r#"
+fn main():
+    let v: Result[int, str] = Ok(1)
+    let w: int = if true: 1 else: 0
+    print(w)
+"#,
+        "1\n",
+    );
+}

@@ -271,19 +271,25 @@ impl<'a> Checker<'a> {
                 // **VD-260**: binding `if let` chỉ sống trong biểu thức `if`.
                 let snap = self.luu_env();
                 self.kiem_cond(cond, then);
+                // **ST-517 #245 R1**: tích lũy cờ arm-local trước `tra_env` từng nhánh.
+                let mut arm_pat_ban = false;
                 let mut acc = self.than_value(then);
+                arm_pat_ban |= self.cuoi_pat_err | std::mem::take(&mut self.arm_pat_ban);
                 for (c, body) in elifs {
                     self.kiem_cond(c, body);
                     let t = self.than_value(body);
+                    arm_pat_ban |= self.cuoi_pat_err | std::mem::take(&mut self.arm_pat_ban);
                     self.unify_branch(&mut acc, &t, *span);
                 }
                 if !else_.is_empty() {
                     let t = self.than_value(else_);
+                    arm_pat_ban |= self.cuoi_pat_err | std::mem::take(&mut self.arm_pat_ban);
                     self.unify_branch(&mut acc, &t, *span);
                 } else {
                     acc = Type::Unit;
                 }
                 self.tra_env(snap);
+                self.arm_pat_ban = arm_pat_ban;
                 acc
             }
             HExpr::Match {
@@ -297,6 +303,7 @@ impl<'a> Checker<'a> {
                 let rong_subj = self.expr_rong_sym(subject);
                 let pat_subj = self.expr_pat_err(subject);
                 let mut acc: Option<Type> = None;
+                let mut arm_pat_ban = false;
                 for arm in arms {
                     // **VD-260**: binding của nhánh chỉ sống trong nhánh.
                     let snap = self.luu_env();
@@ -314,6 +321,7 @@ impl<'a> Checker<'a> {
                         self.coerce(&gt, &Type::Bool, g.span(), "guard `if`");
                     }
                     let t = self.than_value(&arm.body);
+                    arm_pat_ban |= self.cuoi_pat_err | std::mem::take(&mut self.arm_pat_ban);
                     self.tra_env(snap);
                     match &mut acc {
                         None => acc = Some(t),
@@ -321,6 +329,7 @@ impl<'a> Checker<'a> {
                     }
                 }
                 self.xet_het(&subj, Some(subject.as_ref()), arms, *span);
+                self.arm_pat_ban = arm_pat_ban;
                 acc.unwrap_or(Type::Unit)
             }
             HExpr::Lambda {

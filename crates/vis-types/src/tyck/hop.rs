@@ -635,7 +635,13 @@ impl<'a> Checker<'a> {
         let tha_opt = matches!(from, Type::Unknown) && matches!(to, Type::Opt(_));
         let ban_long = !tha_opt
             && ((truc_tiep && self.chua_error_long(from)) || matches!(from, Type::Unknown));
-        let ban_pat = pat_ban && self.chua_error_bat_ky(from);
+        // **ST-517 #245 R1**: `pat_ban` (biên đọc cờ arm-local đã restore env) là đủ
+        // khi biên mang **giá trị thật** — `from` phía trên là kiểu *hợp nhất* đã
+        // rửa sạch (vd `int`), không còn phản ánh Var trần trong nhánh. Biên `()`
+        // (thân chỉ in ấn / `return` trần) không mang giá trị nên giữ luật cũ để
+        // không chặn oan `print(x)` không chú thích (hợp đồng #242).
+        let ban_pat =
+            pat_ban && (!matches!(from, Type::Unit | Type::Never) || self.chua_error_bat_ky(from));
         if ok && (ban_long || ban_pat) && !co_gen && !rong && !self.chua_error_bat_ky(to) {
             self.diag(
                 MISMATCH,
@@ -654,11 +660,15 @@ impl<'a> Checker<'a> {
     /// Wrapper A (#223): base `coerce_e`, nguồn là biểu thức.
     pub(crate) fn coerce_cuoi(&mut self, e: &HExpr, from: &Type, to: &Type, what: &str) -> bool {
         let ok = self.coerce_e(e, from, to, what);
-        let (cg, cr, cp) = (
+        let (cg, cr, mut cp) = (
             self.expr_co_gen(e),
             self.expr_rong_sym(e),
             self.expr_pat_err(e),
         );
+        // **ST-517 #245 R1**: đuôi match/if có arm-local bẩn đã restore env — đọc scratch.
+        if matches!(e, HExpr::If { .. } | HExpr::Match { .. }) {
+            cp |= std::mem::take(&mut self.arm_pat_ban);
+        }
         let from_hieu = self.bo_phantom_kieu(e, from, to);
         let truc = truc_tiep_mo_rong(e);
         self.kiem_kieu_cuoi(ok, &from_hieu, to, cg, cr, cp, truc, e.span(), what)
@@ -674,11 +684,14 @@ impl<'a> Checker<'a> {
         what: &str,
     ) -> bool {
         let ok = self.coerce_e(e, from, to, what);
-        let (cg, cr, cp) = (
+        let (cg, cr, mut cp) = (
             self.expr_co_gen(e),
             self.expr_rong_sym(e),
             self.expr_pat_err(e),
         );
+        if matches!(e, HExpr::If { .. } | HExpr::Match { .. }) {
+            cp |= std::mem::take(&mut self.arm_pat_ban);
+        }
         let from_hieu = self.bo_phantom_kieu(e, from, to);
         self.kiem_kieu_cuoi(ok, &from_hieu, to, cg, cr, cp, true, e.span(), what)
     }
@@ -697,7 +710,10 @@ impl<'a> Checker<'a> {
     ) -> bool {
         let ok = self.coerce_e_dest(e, from, to, dest_raw, what);
         let cg = co_gen_opt.unwrap_or_else(|| self.expr_co_gen(e));
-        let cp = pat_opt.unwrap_or_else(|| self.expr_pat_err(e));
+        let mut cp = pat_opt.unwrap_or_else(|| self.expr_pat_err(e));
+        if matches!(e, HExpr::If { .. } | HExpr::Match { .. }) {
+            cp |= std::mem::take(&mut self.arm_pat_ban);
+        }
         let from_hieu = self.bo_phantom_kieu(e, from, to);
         let truc = truc_tiep_mo_rong(e);
         self.kiem_kieu_cuoi(
@@ -732,7 +748,10 @@ impl<'a> Checker<'a> {
             Some(e) => self.bo_phantom_kieu(e, from, to),
             None => from.clone(),
         };
-        let cp = expr.map(|e| self.expr_pat_err(e)).unwrap_or(false);
+        let mut cp = expr.map(|e| self.expr_pat_err(e)).unwrap_or(false);
+        if expr.is_some_and(|e| matches!(e, HExpr::If { .. } | HExpr::Match { .. })) {
+            cp |= std::mem::take(&mut self.arm_pat_ban);
+        }
         self.kiem_kieu_cuoi(ok, &from_hieu, to, co_gen, rong, cp, truc_tiep, span, what)
     }
 
