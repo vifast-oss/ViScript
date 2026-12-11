@@ -104,3 +104,45 @@ fn cache_nguon_hop_le_van_hit_sach() {
 
     let _ = std::fs::remove_dir_all(&cache);
 }
+
+/// **ST-514 lát 1 (VD-597)**: chương trình sai kiểu qua `dyn` bị frontend chối
+/// `VS0412` ở **mọi** lượt chạy với cache đã bật — khoá giả định "frontend chạy
+/// trước khi tra cache" (lát trait_methods thuần tyck, không bump PHIEN_BAN):
+/// lượt đầu không sinh `.vbc`, lượt sau vẫn chối chứ không chạy từ cache.
+#[test]
+fn cache_sai_kieu_qua_dyn_van_choi_o_luot_sau() {
+    let cache = std::env::temp_dir().join(format!("vis-cacheint3-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&cache);
+    std::fs::create_dir_all(&cache).expect("tmp");
+    let dir = cache.join("work");
+    std::fs::create_dir_all(&dir).expect("work");
+    let a = dir.join("a.vis");
+    std::fs::write(
+        &a,
+        "trait F:\n    fn lay(self, x: int) -> int\ntype HocSinh:\n    ten: str\nimpl F for HocSinh:\n    fn lay(self, x: int) -> int:\n        x\nfn qua(v: dyn F, s: str) -> int:\n    v.lay(s)\nfn main():\n    let h: HocSinh = HocSinh(ten: \"An\")\n    print(qua(h, \"x\"))\n",
+    )
+    .expect("ghi");
+
+    for lan in 1..=2 {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .current_dir(goc())
+            .env("VIS_CACHE_DIR", &cache)
+            .args(["run", "--no-strict-caps", "--vm"])
+            .arg(&a)
+            .output()
+            .expect("chạy vis");
+        let err =
+            String::from_utf8_lossy(&o.stderr).to_string() + &String::from_utf8_lossy(&o.stdout);
+        assert_eq!(
+            o.status.code().unwrap_or(-1),
+            2,
+            "lượt {lan}: phải chối tĩnh exit 2, got: {err}"
+        );
+        assert!(err.contains("VS0412"), "lượt {lan}: cần VS0412, got: {err}");
+    }
+    assert!(
+        tim_vbc(&cache).is_empty(),
+        "chương trình bị chối ở frontend không được sinh bytecode cache"
+    );
+    let _ = std::fs::remove_dir_all(&cache);
+}

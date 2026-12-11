@@ -32,6 +32,146 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// **ST-514 lát 2 post-pass**: kiểu tĩnh của một phần tử container — `static_ty`
+    /// trước, rồi `type_of`, rồi đuôi của `if`/`match` (thử then→elifs→else, arm đầu
+    /// không-lỗi). Chỉ tiêu thụ ở tầng hạ để viết lại literal int thành float khi
+    /// kênh đã suy ra `Float`; không đổi chẩn đoán tyck.
+    pub(super) fn kieu_item_ha(&self, e: &HExpr) -> Option<Type> {
+        if let Some(t) = self.static_ty(e).filter(|t| !t.is_error()) {
+            return Some(t);
+        }
+        let t = self.type_of(e);
+        if !t.is_error() {
+            return Some(t);
+        }
+        match e {
+            HExpr::If {
+                then, elifs, else_, ..
+            } => self
+                .kieu_duoi_stmt(then)
+                .or_else(|| elifs.iter().find_map(|(_, ss)| self.kieu_duoi_stmt(ss)))
+                .or_else(|| self.kieu_duoi_stmt(else_)),
+            HExpr::Match { arms, .. } => arms.iter().find_map(|a| self.kieu_duoi_stmt(&a.body)),
+            _ => None,
+        }
+    }
+
+    fn kieu_duoi_stmt(&self, stmts: &[vis_hir::hir::HStmt]) -> Option<Type> {
+        match stmts.last()? {
+            vis_hir::hir::HStmt::Expr(e) => self.kieu_item_ha(e),
+            vis_hir::hir::HStmt::If {
+                then, elifs, else_, ..
+            } => self
+                .kieu_duoi_stmt(then)
+                .or_else(|| elifs.iter().find_map(|(_, ss)| self.kieu_duoi_stmt(ss)))
+                .or_else(|| else_.as_deref().and_then(|ss| self.kieu_duoi_stmt(ss))),
+            _ => None,
+        }
+    }
+
+    /// **ST-514 lát 2**: viết lại trực tiếp mọi literal `Int` trong kênh thành
+    /// `Float` khi kênh đã suy ra `Float` (post-pass list/map). Text dương `2^63`
+    /// decode `Err` ⇒ giữ nguyên (tyck báo `VS0104`).
+    pub(super) fn viet_lai_int_float(items: &mut [HExpr]) {
+        for it in items.iter_mut() {
+            if let HExpr::Lit { lit, ty, .. } = it {
+                if lit.kind == LitKind::Int {
+                    if let Some(s2) = super::chuoi::so_nguyen_thap_phan(&lit.text) {
+                        lit.kind = LitKind::Float;
+                        lit.text = s2;
+                        *ty = Type::Float;
+                    }
+                }
+            }
+        }
+    }
+
+    /// **ST-514 lát 2 post-pass mở rộng (nhóm suy-luận-anh-em H02/A9/A11)**: list/map
+    /// không annot chứa bản ghi generic — kiểu trường `T` chỉ suy được từ phần tử
+    /// anh em (`Hop[float]` đã annot, hoặc trường float của `Record(base)` đầu tiên).
+    /// Rút binding `(base, param_idx) → Type` (đầu tiên thắng, như tyck suy `T`), rồi
+    /// viết lại literal `Int` trực tiếp trong các trường record cùng base khi binding
+    /// là `Float`. Không expect ngoài ⇒ không phụ thuộc ctx; không nới chấp nhận
+    /// (binding xung đột thì tyck vẫn chối như cũ).
+    pub(super) fn viet_lai_record_generic(&self, items: &mut [&mut HExpr]) {
+        use std::collections::HashMap;
+        let mut binds: HashMap<(u32, usize), Type> = HashMap::new();
+        // Giai đoạn 1: rút binding từ phần tử anh em.
+        for it in items.iter() {
+            let Some(Type::Record(rid)) = self.kieu_item_ha(it) else {
+                continue;
+            };
+            if let Some((bname, args)) = self.tbl.rec_inst_of(rid).cloned() {
+                let Some((_, base)) = self.rec_names.iter().find(|(n, _)| n == &bname) else {
+                    continue;
+                };
+                let base = *base;
+                let Some((_, params, _)) = self.rec_tmpl.iter().find(|(n, _, _)| n == &bname)
+                else {
+                    continue;
+                };
+                for (i, a) in args.iter().enumerate().take(params.len()) {
+                    binds.entry((base.0, i)).or_insert_with(|| a.clone());
+                }
+            } else if let HExpr::Record { fields, .. } = &**it {
+                let Some(def) = self.tbl.rec(rid) else {
+                    continue;
+                };
+                if def.fields.is_empty() {
+                    continue;
+                }
+                let pos: Vec<Option<usize>> = self.tbl.rec_pos(rid).to_vec();
+                for (fname, fexpr) in fields {
+                    let Some(idx) = def.fields.iter().position(|f| &f.name == fname) else {
+                        continue;
+                    };
+                    let Some(Some(pi)) = pos.get(idx) else {
+                        continue;
+                    };
+                    if let Some(bt) = self.kieu_item_ha(fexpr) {
+                        binds.entry((rid.0, *pi)).or_insert(bt);
+                    }
+                }
+            }
+        }
+        if binds.is_empty() {
+            return;
+        }
+        // Giai đoạn 2: viết lại literal int trong trường record cùng base.
+        for it in items.iter_mut() {
+            let HExpr::Record { fields, ty, .. } = &mut **it else {
+                continue;
+            };
+            let Type::Record(base) = ty else {
+                continue;
+            };
+            let pos: Vec<Option<usize>> = self.tbl.rec_pos(*base).to_vec();
+            let Some(def) = self.tbl.rec(*base) else {
+                continue;
+            };
+            for (fname, fexpr) in fields.iter_mut() {
+                let Some(idx) = def.fields.iter().position(|f| &f.name == fname) else {
+                    continue;
+                };
+                let Some(Some(pi)) = pos.get(idx) else {
+                    continue;
+                };
+                if binds.get(&(base.0, *pi)) != Some(&Type::Float) {
+                    continue;
+                }
+                if let HExpr::Lit { lit, ty: lty, .. } = fexpr {
+                    if lit.kind == LitKind::Int {
+                        if let Some(s2) = super::chuoi::so_nguyen_thap_phan(&lit.text) {
+                            lit.kind = LitKind::Float;
+                            lit.text = s2;
+                            *lty = Type::Float;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /// `true` nếu kiểu còn chứa tham số kiểu chưa giải của generic đang hiệu lực
     /// (`TypeRef{"T"}`): ở tầng hạ chưa chốt được kiểu này cho bản ghi ẩn danh,
     /// coi như chưa suy được (để tyck phán bằng đường cũ).
@@ -239,14 +379,27 @@ impl<'a> Lowerer<'a> {
         let (pos_expect, named_expect) = self.expect_call_args(callee, expect);
         let mut positional = Vec::new();
         let mut named = Vec::new();
+        let mut named_idx = 0usize;
         for e in args.children() {
             match e.kind {
                 NodeKind::NamedArg => {
                     let name = self.decl_name(e).unwrap_or_default();
+                    // **ST-514 lát 2 (iv)**: biến kiểu `Fn` không mang tên tham số
+                    // (`Type::Fn`) nên `named_expect` rỗng; runtime gắn named theo
+                    // thứ tự xuất hiện ⇒ expect theo đúng thứ tự đó để literal
+                    // int→float được viết lại. Nguồn có tên thật giữ nguyên.
                     let want = named_expect
                         .iter()
                         .find(|(n, _)| n == &name)
-                        .map(|(_, t)| t.clone());
+                        .map(|(_, t)| t.clone())
+                        .or_else(|| {
+                            if named_expect.is_empty() {
+                                pos_expect.get(named_idx).cloned()
+                            } else {
+                                None
+                            }
+                        });
+                    named_idx += 1;
                     let value = e
                         .children()
                         .next()
@@ -275,14 +428,42 @@ impl<'a> Lowerer<'a> {
         // **VD-265**: pre-pass nạp **mọi** chữ ký (hàm khai sau call-site), kiểu `fn(…)` của
         // biến (giá trị hàm/closure), và chữ ký phương thức `impl` khi bên nhận có kiểu tĩnh.
         let (mut pos, named) = match callee {
-            HExpr::Var { sym: Some(id), .. } => match self.fn_params.get(id) {
+            HExpr::Var {
+                name: vname,
+                sym: Some(id),
+                ..
+            } => match self.fn_params.get(id) {
                 Some(ps) => (
                     ps.iter().map(|(_, t)| t.clone()).collect::<Vec<_>>(),
                     ps.clone(),
                 ),
                 None => match self.type_env.get(id) {
                     Some(Type::Fn(ps, _)) => (ps.to_vec(), Vec::new()),
-                    _ => (Vec::new(), Vec::new()),
+                    _ => {
+                        // **ST-514 lát 2 (a)-1**: ctor chưa annot (kể cả khai trước
+                        // `type`) — fallback khung trường non-generic từ pre-pass.
+                        // Chỉ khi callee là chính item kiểu (Item), không phải biến thường.
+                        let la_item = self
+                            .symbols
+                            .get(*id)
+                            .is_some_and(|sy| sy.kind == SymKind::Item);
+                        let ctor_named = if la_item {
+                            self.rec_names
+                                .iter()
+                                .find(|(n, _)| n == vname)
+                                .and_then(|(_, rid)| self.tbl.rec(*rid))
+                                .map(|d| {
+                                    d.fields
+                                        .iter()
+                                        .map(|f| (f.name.clone(), f.ty.clone()))
+                                        .collect::<Vec<_>>()
+                                })
+                                .unwrap_or_default()
+                        } else {
+                            Vec::new()
+                        };
+                        (Vec::new(), ctor_named)
+                    }
                 },
             },
             HExpr::Lambda { params, .. } => (
@@ -316,22 +497,34 @@ impl<'a> Lowerer<'a> {
         };
         if let HExpr::Var { name, .. } = callee {
             match (name.as_str(), expect) {
-                ("Some", Type::Opt(inner)) => return (vec![(**inner).clone()], Vec::new()),
-                ("Ok", Type::Result(ok, _)) => return (vec![(**ok).clone()], Vec::new()),
-                ("Err", Type::Result(_, err)) => return (vec![(**err).clone()], Vec::new()),
+                ("Some", Type::Opt(inner)) => {
+                    return (vec![(**inner).clone()], Vec::new());
+                }
+                ("Ok", Type::Result(ok, _)) => {
+                    return (vec![(**ok).clone()], Vec::new());
+                }
+                ("Err", Type::Result(_, err)) => {
+                    return (vec![(**err).clone()], Vec::new());
+                }
                 _ => {}
             }
         }
         // Ctor trực tiếp dưới `T?`/`T??` vẫn dựng kiểu **lõi** trước khi biên annot nâng.
         match bo_opt(expect) {
             Type::Enum(inst) => {
-                let Some((ten_inst, _)) = self.tbl.enum_inst_of(*inst) else {
-                    return (pos, named);
+                // **ST-514 lát 2 (mở enum gốc)**: expect là enum gốc (không phải
+                // instantiation) cũng cấp trường biến thể làm expect đối số.
+                let ten_inst = match self.tbl.enum_inst_of(*inst) {
+                    Some((n, _)) => n.clone(),
+                    None => match self.tbl.enum_def(*inst) {
+                        Some(d) => d.name.clone(),
+                        None => return (pos, named),
+                    },
                 };
                 let variant = match callee {
                     HExpr::Var { name, .. } => Some(name.as_str()),
                     HExpr::Field { base, name, .. } => match &**base {
-                        HExpr::Var { name: en, .. } if en == ten_inst => Some(name.as_str()),
+                        HExpr::Var { name: en, .. } if en == &ten_inst => Some(name.as_str()),
                         _ => None,
                     },
                     _ => None,
@@ -375,6 +568,47 @@ impl<'a> Lowerer<'a> {
         name: &str,
     ) -> Option<Vec<(String, Type)>> {
         let ty = self.static_ty(base)?;
+        // **ST-514 lát 2 cầu dyn (a)-3**: receiver `dyn Trait` không có `method_sym`;
+        // lấy kiểu tham số từ bảng chữ ký trait. `trait_methods` chỉ đầy đủ khi trait
+        // đã hạ (fn khai trước trait sẽ miss) ⇒ fallback bảng lượt 1b `traits`/
+        // `traits_ngoai` (params kể cả self ⇒ bỏ đầu).
+        if let Type::DynTrait(tr) = &ty {
+            if let Some((_, _, sig)) = self
+                .tbl
+                .trait_methods
+                .iter()
+                .find(|(t, m, _)| t == tr && m == name)
+            {
+                return Some(
+                    sig.params
+                        .iter()
+                        .enumerate()
+                        .map(|(i, t)| (format!("p{i}"), t.clone()))
+                        .collect(),
+                );
+            }
+            for bang in [&self.traits, &self.traits_ngoai] {
+                if let Some(ts) = bang.iter().find(|t| &t.name == tr) {
+                    if let Some((_, _, _, params, _)) =
+                        ts.methods.iter().find(|(mn, _, _, _, _)| mn == name)
+                    {
+                        let bth: &[Type] = if params.is_empty() {
+                            &params[..]
+                        } else {
+                            &params[1..]
+                        };
+                        return Some(
+                            bth.iter()
+                                .enumerate()
+                                .map(|(i, t)| (format!("p{i}"), t.clone()))
+                                .collect(),
+                        );
+                    }
+                    break;
+                }
+            }
+            return None;
+        }
         let sym = self.method_sym(&ty, name)?;
         self.fn_params.get(&sym).cloned()
     }

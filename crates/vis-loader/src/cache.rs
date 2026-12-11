@@ -106,9 +106,13 @@ use std::path::PathBuf;
 // **SỬA KÈM LÝ DO (2026-12-11, B′ ghi ngược id)**: tyck ghi bảng literal→id đích và
 // codegen/interp dựng bản ghi theo bảng ⇒ bytecode cũ với tên rỗng ở các điểm ép
 // thành công không được tái dùng; nhãn thêm hậu tố `bprime`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (2026-12-11, int→float runtime #227)**: tầng hạ phát literal
+// `Float` thật tại các biên coerce_e đang nhận (thay `Int` trá hình) + post-pass
+// list/map + cầu expect qua dyn ⇒ bytecode cũ chứa `Const(Int)` ở các biên đó
+// không được tái dùng; nhãn thêm hậu tố `intfloat`. `VERSION` VBC1 giữ 2.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime"
+    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-2026-12-11"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -358,6 +362,9 @@ mod tests {
     ///
     /// **B′ ghi ngược id (2026-12-11)**: bảng span→id đích từ tyck vào codegen/interp ⇒
     /// `PHIEN_BAN` thêm hậu tố `bprime`; cache `show` (`994719c1...`) tự vô hiệu.
+    ///
+    /// **int→float runtime #227 (2026-12-11)**: literal Float thật ở tầng hạ tại biên
+    /// coerce_e ⇒ `PHIEN_BAN` thêm hậu tố `intfloat`; cache `bprime` (`2b33fa90...`) tự vô hiệu.
     #[test]
     fn khoa_cache_ghim() {
         let k = hex(&khoa_multi(&don_vi(), vis_syntax::Mode::Script));
@@ -390,9 +397,9 @@ mod tests {
             k, "afd2855cc9e830eb82b069c420f4b63497a9c9f42e481cf199ca34e8d6a55332",
             "v0.4.0 (2026-12-10): cache sinh trước sửa dyn-record-lit không được tái dùng"
         );
-        assert_eq!(
+        assert_ne!(
             k, "2b33fa90150db92ed2e3ac0483a7834c38b83ca186a9ac809f6317e449d71d26",
-            "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
+            "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
             PHIEN_BAN.starts_with("0.4.0+"),
@@ -424,9 +431,13 @@ mod tests {
         );
         assert!(
             PHIEN_BAN.contains(
-                "v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime"
+                "v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-2026-12-11"
             ),
-            "cache phải mang nhãn dynlit B′ 2026-12-11"
+            "cache phải mang nhãn dynlit B′ + intfloat 2026-12-11"
+        );
+        assert_eq!(
+            k, "6ff4ad088205f68c590b64852ab199f68f37d12112f5a668dff6b7d23059bb64",
+            "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
         assert_eq!(vis_bytecode::fee::WEIGHT_TABLE_VERSION, 1);

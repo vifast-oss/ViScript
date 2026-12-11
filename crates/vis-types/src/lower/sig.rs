@@ -74,9 +74,7 @@ impl<'a> Lowerer<'a> {
             return;
         };
         let generics = self.generics_of(node);
-        if generics.is_empty() {
-            return;
-        }
+        let khong_generic = generics.is_empty();
         let luu_gen = std::mem::replace(&mut self.generic_scope, generics.clone());
         let luu_sym = std::mem::replace(&mut self.sym_generic, true);
         let mut defs: Vec<FieldDef> = Vec::new();
@@ -87,11 +85,17 @@ impl<'a> Lowerer<'a> {
                 .child(NodeKind::Type)
                 .map(|t| self.resolve_type(t))
                 .unwrap_or(Type::Error);
-            // Khung **rỗng kiểu** (như `sym_generic = false` sẽ cho `T` ⇒ `{error}`); lượt hạ
-            // `lower_rec` ghi đè bằng kiểu thật. `inst_rec` chỉ cần **tên/số trường** từ khung.
+            // Generic: khung **rỗng kiểu** (`{error}`) như cũ — chỉ tên/số trường cho
+            // `inst_rec`. **ST-514 lát 2**: non-generic điền kiểu thật ngay ở pre-pass
+            // để call-site ctor không annot (khai trước `type`) thấy expect trường.
+            let khung_ty = if khong_generic {
+                ty.clone()
+            } else {
+                Type::Error
+            };
             defs.push(FieldDef {
                 name: ten,
-                ty: Type::Error,
+                ty: khung_ty,
                 span: f.span,
                 has_default: f
                     .children()
@@ -113,7 +117,9 @@ impl<'a> Lowerer<'a> {
                 def.fields = defs;
             }
         }
-        self.dung_template_rec_tu(&name, generics, tys);
+        if !khong_generic {
+            self.dung_template_rec_tu(&name, generics, tys);
+        }
     }
 
     fn chuan_bi_enum(&mut self, node: &Node) {

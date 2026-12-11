@@ -399,3 +399,88 @@ fn st380a_float_sang_int_vuot_mien_trap_parity() {
     assert_eq!(a.0, 101, "phải trap VS0507, được {a:?}");
     assert!(a.2.contains("VS0507"), "thiếu VS0507: {}", a.2);
 }
+
+/// **ST-514 lát 2 (#227)**: lỗi tĩnh tuỳ ý khi `check` đỏ — mẫu từ `tu_choi_tinh`.
+fn tu_choi_ma(tag: &str, src: &str, ma: &str) {
+    let (d, p) = ghi(tag, src);
+    let (cc, co, ce) = chay_check(&p);
+    assert_eq!(
+        cc, 1,
+        "{tag}: `vis check` phải đỏ exit 1\nstdout: {co}\nstderr: {ce}"
+    );
+    assert!(
+        co.contains(ma) || ce.contains(ma),
+        "{tag}: `vis check` thiếu {ma}\nstdout: {co}\nstderr: {ce}"
+    );
+    let a = chay_run(&p, false);
+    let b = chay_run(&p, true);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(
+        a, b,
+        "{tag}: interp↔VM lệch byte khi từ chối\ninterp: {a:?}\nvm: {b:?}"
+    );
+    assert_eq!(
+        a.0, 2,
+        "{tag}: `vis run` phải exit 2, được {}\nstdout: {}\nstderr: {}",
+        a.0, a.1, a.2
+    );
+    assert!(
+        a.1.contains(ma) || a.2.contains(ma),
+        "{tag}: `vis run` thiếu {ma}\nstdout: {}\nstderr: {}",
+        a.1,
+        a.2
+    );
+}
+
+/// #227: các biên đang nhận int vào float phải lưu Float thật (lộ qua json.encode),
+/// cả hai engine byte-identical.
+#[test]
+fn intfloat_cac_bien_luu_float_that() {
+    chay_sach(
+        "intfloat-bien",
+        "use std.json\nuse std.math\nconst C: float = 1\nfn mac_dinh(x: float = 1) -> float:\n    x\nfn main():\n    let a: float = 1\n    var b: float = 0x10\n    b = 2\n    print(json.encode(a))\n    print(json.encode(b))\n    print(json.encode(C))\n    print(json.encode(mac_dinh()))\n    print(json.encode(math.abs(a)))\n    let big: float = 9007199254740993\n    print(json.encode(big))\n",
+        "Ok(1.0)\nOk(2.0)\nOk(1.0)\nOk(1.0)\nOk(1.0)\nOk(9007199254740992.0)\n",
+    );
+    chay_sach(
+        "intfloat-ctor",
+        "use std.json\ntype Ten:\n    x: float\nfn lam() -> Ten:\n    return Ten(x: 1)\nfn main():\n    let a = Ten(x: 1)\n    print(json.encode(a.x))\n    print(json.encode(lam().x))\n    let b: Ten = {x: 1}\n    print(json.encode(b.x))\n    let c = b with x: 2\n    print(json.encode(c.x))\n",
+        "Ok(1.0)\nOk(1.0)\nOk(1.0)\nOk(2.0)\n",
+    );
+    chay_sach(
+        "intfloat-newtype-namedfn",
+        "use std.json\ntype F(float)\nfn main():\n    let x: float = F(1)\n    print(json.encode(x))\n    let f: fn(float) -> float = fn(v: float) -> float: v\n    print(json.encode(f(--v: 1)))\n",
+        "Ok(1.0)\nOk(1.0)\n",
+    );
+    chay_sach(
+        "intfloat-hop-anh-em",
+        "use std.json\ntype Hop[T]:\n    v: T\nfn main():\n    let xs = [Hop(v: 1.0), Hop(v: 1)]\n    print(json.encode(xs[1].v))\n    var m = {\"a\": Hop(v: 1.0), \"b\": Hop(v: 1)}\n    print(json.encode(m[\"b\"].v))\n",
+        "Ok(1.0)\nOk(1.0)\n",
+    );
+    chay_sach(
+        "intfloat-container-tron",
+        "use std.json\nfn main():\n    let xs = [1.0, 1]\n    print(json.encode(xs))\n    let ys: list[float] = [1.0, 2]\n    print(json.encode(ys))\n    var m = {\"a\": 1.0, \"b\": 2}\n    print(json.encode(m))\n",
+        "Ok([1.0,1.0])\nOk([1.0,2.0])\nOk({\"a\":1.0,\"b\":2.0})\n",
+    );
+}
+
+/// #227 (Agent 0 chốt có điều kiện): mở return/container/Some ở tầng hạ —
+/// chi phí mở rẻ hơn giữ-chối (định giá ở báo cáo lat2-open-vs-keep-cost),
+/// corpus đổi 0. Plain `1` vào `float?` (không bóc Opt) vẫn chối.
+#[test]
+fn intfloat_mo_return_container() {
+    chay_sach(
+        "intfloat-mo-ret",
+        "use std.json\nfn f() -> float:\n    return 1\nfn main():\n    print(json.encode(f()))\n",
+        "Ok(1.0)\n",
+    );
+    chay_sach(
+        "intfloat-mo-list",
+        "use std.json\nfn main():\n    let ys: list[float] = [1, 2]\n    print(json.encode(ys))\n    let x: float? = Some(1)\n    print(json.encode(x))\n",
+        "Ok([1.0,2.0])\nOk(1.0)\n",
+    );
+    tu_choi_ma(
+        "intfloat-plain-opt",
+        "fn main():\n    let x: float? = 1\n    print(x)\n",
+        "VS0412",
+    );
+}

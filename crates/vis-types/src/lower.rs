@@ -152,6 +152,9 @@ pub fn lower_into(
     l.finish()
 }
 
+// **ST-514 lát 2 (#227)**: khi `expect` là `Float`, literal `int` được phát thành
+// `Float` thật ngay ở tầng hạ (mở return/container/enum/Some theo quyết định có
+// điều kiện của Agent 0 sau khi định giá rẻ hơn giữ-chối).
 struct Lowerer<'a> {
     /// **ST-114a**: chỉ số tệp đang hạ (0 = một tệp).
     file: u16,

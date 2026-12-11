@@ -3,8 +3,17 @@
 
 use super::*;
 
+/// **ST-514 lát 2**: chuẩn hoá text số nguyên (thập phân/hex/bin, bỏ `_`) về thập
+/// phân để phát lại thành literal `Float`. `Err` (dương `2^63`) ⇒ giữ `Int` để tyck
+/// vẫn báo `VS0104` như cũ.
+pub(super) fn so_nguyen_thap_phan(text: &str) -> Option<String> {
+    vis_syntax::lit::decode_signed_int(text)
+        .ok()
+        .map(|n| n.to_string())
+}
+
 impl<'a> Lowerer<'a> {
-    pub(super) fn lower_literal(&mut self, node: &Node) -> HExpr {
+    pub(super) fn lower_literal(&mut self, node: &Node, expect: Option<Type>) -> HExpr {
         let span = node.span;
         let Some(t) = node.tokens(&self.cst.tokens).next() else {
             return HExpr::Error { span };
@@ -56,10 +65,19 @@ impl<'a> Lowerer<'a> {
                 return self.chuoi_noi_suy(trong, dau, t.kind == Kind::Path, span);
             }
         }
-        let lit = Lit {
-            kind,
-            text: t.text.clone(),
+        // **ST-514 lát 2 (#227)**: expect `Float` ⇒ phát Float thật thay vì Int
+        // trá hình (mở return/container theo quyết định có điều kiện của Agent 0).
+        // Không bóc Opt: `let x: float? = 1` giữ chối như hôm nay (ghi sổ #233).
+        let muon_float = kind == LitKind::Int && expect.as_ref() == Some(&Type::Float);
+        let (kind, text) = if muon_float {
+            match so_nguyen_thap_phan(&t.text) {
+                Some(s) => (LitKind::Float, s),
+                None => (kind, t.text.clone()),
+            }
+        } else {
+            (kind, t.text.clone())
         };
+        let lit = Lit { kind, text };
         let ty = lit.ty();
         HExpr::Lit { lit, ty, span }
     }

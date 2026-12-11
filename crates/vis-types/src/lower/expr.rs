@@ -38,7 +38,7 @@ impl<'a> Lowerer<'a> {
     fn lower_expr_voi(&mut self, node: &Node, expect: Option<Type>) -> HExpr {
         let span = node.span;
         match node.kind {
-            NodeKind::Literal => self.lower_literal(node),
+            NodeKind::Literal => self.lower_literal(node, expect),
             NodeKind::Ident => {
                 let name = self.text_of(span).to_string();
                 self.lower_var_use(&name, span)
@@ -94,6 +94,22 @@ impl<'a> Lowerer<'a> {
                     if let HExpr::Lit { lit, .. } = &expr {
                         if lit.kind == LitKind::Int {
                             if let Some(text) = vis_syntax::lit::fold_neg_min_int(&lit.text) {
+                                // **ST-514 lát 2**: biên negmin vào `float` (expect Float +
+                                // ctx cho-phép) ⇒ phát Float thật; decode Err (dương 2^63)
+                                // giữ Int để tyck vẫn báo VS0104 như cũ.
+                                let muon = expect.as_ref() == Some(&Type::Float);
+                                if muon {
+                                    if let Ok(n) = vis_syntax::lit::decode_signed_int(&text) {
+                                        return HExpr::Lit {
+                                            lit: Lit {
+                                                kind: LitKind::Float,
+                                                text: n.to_string(),
+                                            },
+                                            ty: Type::Float,
+                                            span,
+                                        };
+                                    }
+                                }
                                 return HExpr::Lit {
                                     lit: Lit {
                                         kind: LitKind::Int,
@@ -143,11 +159,23 @@ impl<'a> Lowerer<'a> {
                     Some(Type::List(e)) => Some((**e).clone()),
                     _ => None,
                 };
-                let items: Vec<HExpr> = node
+                let mut items: Vec<HExpr> = node
                     .children()
                     .map(|c| self.lower_expr_as(c, elem_expect.clone()))
                     .collect();
-                let elem = first_known(items.iter().map(|i| self.type_of(i)));
+                // **ST-514 lát 2 post-pass (đọc A, VD-597 Q2)**: kênh đã suy ra
+                // `Float` (phần tử float-trước) ⇒ literal int trực tiếp thành thật.
+                // Không nới tập chấp nhận: chỉ bắn khi tyck hôm nay đã nhận ca trộn.
+                let eff = items.iter().filter_map(|i| self.kieu_item_ha(i)).next();
+                if eff.as_ref() == Some(&Type::Float) {
+                    Lowerer::viet_lai_int_float(&mut items);
+                }
+                {
+                    let mut refs: Vec<&mut HExpr> = items.iter_mut().collect();
+                    self.viet_lai_record_generic(&mut refs);
+                }
+                let elem =
+                    eff.unwrap_or_else(|| first_known(items.iter().map(|i| self.type_of(i))));
                 HExpr::List { items, elem, span }
             }
             NodeKind::SetLit => {
@@ -191,8 +219,38 @@ impl<'a> Lowerer<'a> {
                         .unwrap_or(HExpr::Error { span: e.span });
                     entries.push((k, v));
                 }
-                let key = first_known(entries.iter().map(|(k, _)| self.type_of(k)));
-                let value = first_known(entries.iter().map(|(_, v)| self.type_of(v)));
+                // **ST-514 lát 2 post-pass map** (đọc A như list): tách kênh khoá/giá trị.
+                let eff_k = entries
+                    .iter()
+                    .filter_map(|(k, _)| self.kieu_item_ha(k))
+                    .next();
+                let eff_v = entries
+                    .iter()
+                    .filter_map(|(_, v)| self.kieu_item_ha(v))
+                    .next();
+                if eff_k.as_ref() == Some(&Type::Float) {
+                    let mut ks: Vec<HExpr> = entries.iter().map(|(k, _)| k.clone()).collect();
+                    Lowerer::viet_lai_int_float(&mut ks);
+                    for (e2, k2) in entries.iter_mut().zip(ks) {
+                        e2.0 = k2;
+                    }
+                }
+                if eff_v.as_ref() == Some(&Type::Float) {
+                    let mut vs: Vec<HExpr> = entries.iter().map(|(_, v)| v.clone()).collect();
+                    Lowerer::viet_lai_int_float(&mut vs);
+                    for (e2, v2) in entries.iter_mut().zip(vs) {
+                        e2.1 = v2;
+                    }
+                }
+                {
+                    let mut refs: Vec<&mut HExpr> =
+                        entries.iter_mut().map(|e2| &mut e2.1).collect();
+                    self.viet_lai_record_generic(&mut refs);
+                }
+                let key = eff_k
+                    .unwrap_or_else(|| first_known(entries.iter().map(|(k, _)| self.type_of(k))));
+                let value = eff_v
+                    .unwrap_or_else(|| first_known(entries.iter().map(|(_, v)| self.type_of(v))));
                 HExpr::Map {
                     entries,
                     key,
@@ -496,7 +554,22 @@ impl<'a> Lowerer<'a> {
                         && args.len() == 1
                         && named.is_empty()
                     {
-                        return args.into_iter().next().unwrap();
+                        let mut a = args.into_iter().next().unwrap();
+                        // **ST-514 lát 2**: newtype trong suốt dưới expect Float
+                        // (vd `let x: float = F(1)`) phải lưu Float thật như biên trực tiếp.
+                        let muon = expect.as_ref() == Some(&Type::Float);
+                        if muon {
+                            if let HExpr::Lit { lit, ty, .. } = &mut a {
+                                if lit.kind == LitKind::Int {
+                                    if let Some(s2) = chuoi::so_nguyen_thap_phan(&lit.text) {
+                                        lit.kind = LitKind::Float;
+                                        lit.text = s2;
+                                        *ty = Type::Float;
+                                    }
+                                }
+                            }
+                        }
+                        return a;
                     }
                 }
                 self.maybe_enum_lit(callee, args, named, expect.as_ref(), span)
@@ -555,7 +628,7 @@ impl<'a> Lowerer<'a> {
                     .map(|c| self.lower_expr_as(c, expect.clone()))
                     .unwrap_or(HExpr::Error { span });
                 // **VD-265**: kiểu trường của **bản nhận** là kiểu mong đợi của giá trị `with`.
-                let base_ty = self.static_ty(&base);
+                let base_ty = self.static_ty(&base).or_else(|| self.kieu_item_ha(&base));
                 let mut fields = Vec::new();
                 for f in node.children().filter(|n| n.kind == NodeKind::WithField) {
                     let name = self.decl_name(f).unwrap_or_default();
