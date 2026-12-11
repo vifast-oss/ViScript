@@ -53,8 +53,12 @@ fn doc_cong(text: str) -> int:
     let v = match json.decode(text):
         Ok(v): v
         Err(e): panic(e.message)
-    let cong = json.get_path(v, "server.port") ?? 8080
-    json.as_int(cong) ?? 8080
+    let cong = match json.get_path(v, "server.port"):
+        Some(x): x
+        None: return 8080
+    match json.as_int(cong):
+        Some(n): n
+        None: 8080
 
 fn main():
     print(doc_cong(r"""{"server":{"port":9090}}"""))
@@ -154,8 +158,12 @@ Mẫu đầy đủ: [`../vi-du/thong-ke.vis`](../vi-du/thong-ke.vis),
 use std.json
 
 fn main():
-    let cfg = json.decode(r"""{"server":{"port":8080},"bat":false}""") ?? panic("JSON")
-    let patch = json.decode(r"""{"server":{"port":9090},"bat":true}""") ?? panic("JSON")
+    let cfg = match json.decode(r"""{"server":{"port":8080},"bat":false}"""):
+        Ok(v): v
+        Err(e): panic(e.message)
+    let patch = match json.decode(r"""{"server":{"port":9090},"bat":true}"""):
+        Ok(v): v
+        Err(e): panic(e.message)
     let moi = json.merge_patch(cfg, patch)
     match json.pointer(moi, "/server/port"):
         Some(v): print(json.as_int(v) ?? 0)
@@ -182,17 +190,22 @@ use std.json
 use std.path
 
 fn main():
-    let p = path.join("du-an", "cau-hinh.json")
+    let p = path.join(".", "cau-hinh.json")
     match fs.write_json(p, {"ten": "demo"}):
         Ok(_): print("đã ghi {p}")
         Err(e): print("lỗi: " + e.message)
     match fs.read_json(p):
         Ok(v):
             match json.get_path(v, "ten"):
-                Some(x): print("tên: {x}")
+                Some(x):
+                    match json.as_str(x):
+                        Some(s): print("tên: {s}")
+                        None: print("ten không phải str")
                 None: print("thiếu ten")
         Err(e): print("lỗi: " + e.message)
-    fs.remove(p)
+    match fs.remove(p):
+        Ok(_): print("đã dọn")
+        Err(e): print("lỗi dọn: " + e.message)
 ```
 
 Cần `use std.json` khi dùng `json.get_path`. Mẫu chạy thật:
@@ -286,7 +299,10 @@ fn main(argv: list[str]) -> int:
             log.error(e.message)
             return 2
     let cong = match json.get_path(v, "values.port"):
-        Some(x): x
+        Some(x):
+            match json.as_int(x):
+                Some(n): n
+                None: 8080
         None: 8080
     print("cổng: {cong}")
     print(args.help("demo", spec))
