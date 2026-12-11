@@ -365,7 +365,7 @@ impl<'a> Checker<'a> {
 
     /// **ST-514 #223**: `{error}` LỒNG (độ sâu ≥ 1); trần `{error}` không tính (đường ST-28).
     pub(crate) fn chua_error_long(&self, t: &Type) -> bool {
-        !matches!(t, Type::Error | Type::Unknown) && self.chua_error_bat_ky(t)
+        !matches!(t, Type::Error) && self.chua_error_bat_ky(t)
     }
 
     /// So khớp **cấu trúc**; `{error}` tương thích mọi kiểu (lan truyền im lặng).
@@ -576,7 +576,12 @@ impl<'a> Checker<'a> {
         span: Span,
         what: &str,
     ) -> bool {
-        let ban_long = truc_tiep && self.chua_error_long(from);
+        // **ST-515e C3**: trần `Unknown` vào đích `Opt` là đường nâng `T → T?`
+        // hợp lệ (vd thân lambda `fn(x) -> int?` trả tham số chưa chú thích) —
+        // chỉ tha riêng trần-Unknown vào `Opt`, trần vào đích cụ thể vẫn bắt.
+        let ban_long = truc_tiep
+            && self.chua_error_long(from)
+            && !(matches!(from, Type::Unknown) && matches!(to, Type::Opt(_)));
         let ban_pat = pat_ban && self.chua_error_bat_ky(from);
         if ok && (ban_long || ban_pat) && !co_gen && !rong && !self.chua_error_bat_ky(to) {
             self.diag(

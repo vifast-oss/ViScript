@@ -884,3 +884,31 @@ fn main():
         "VS0412",
     );
 }
+
+/// **ST-515e C3 (S2a)**: trần `{chua-suy}` (Unknown) ở biên annot bị cổng
+/// kiểu-cuối bắt như `{error}` lồng — biến tham-số-lambda chưa suy chảy vào
+/// `let w: int = x` bị `VS0412`; dùng không-biên (in thẳng) vẫn chạy.
+#[test]
+fn ret_unknown_tran_c3() {
+    chay_hai_loi(
+        "unktran",
+        r#"
+fn main():
+    let f = fn(x):
+        let w: int = x
+        print(w)
+    f("s")
+"#,
+        "VS0412",
+    );
+    chay_hai_ok(
+        "unkfree",
+        r#"
+fn main():
+    let f = fn(x):
+        print(x)
+    f("s")
+"#,
+        "s\n",
+    );
+}
