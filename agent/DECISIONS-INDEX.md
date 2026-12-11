@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-602`, 2026-12-11). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-603`, 2026-12-11). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **591** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **592** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -605,3 +605,4 @@
 | VD-600 | Chốt Q-F/Q-A/Q-E: cấm trùng tên method là luật, không khoá bộ ba gần, bỏ vtable, dispatch tra tên runtime | đã chốt | 8887 |
 | VD-601 | Mở Đợt 2 ST-515 kiến trúc kiểu: thứ tự lát rẻ trước E sau cùng, giữ PAUSED phát hành | đã chốt | 8894 |
 | VD-602 | Chốt thiết kế Đợt 2 ST-515 sau recon: đóng #243 ở ST-515a, thứ tự #242 → Unknown có fence → E tối thiểu | đã chốt | 8902 |
+| VD-603 | Mở Đợt 3 ST-516 nguyên thủy/builtin: upcast #238 lõi tyck, VS0302 xuyên module #236, bảng builtin theo recon | đã chốt | 8912 |
