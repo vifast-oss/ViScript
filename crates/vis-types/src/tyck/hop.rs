@@ -634,7 +634,9 @@ impl<'a> Checker<'a> {
         // thích) lọt như lỗ hổng cũ của đường `{error}`.
         let tha_opt = matches!(from, Type::Unknown) && matches!(to, Type::Opt(_));
         let ban_long = !tha_opt
-            && ((truc_tiep && self.chua_error_long(from)) || matches!(from, Type::Unknown));
+            && ((truc_tiep && self.chua_error_long(from))
+                || matches!(from, Type::Unknown)
+                || self.chua_unknown_long(from));
         // **ST-517 #245 R1**: `pat_ban` (biên đọc cờ arm-local đã restore env) là đủ
         // khi biên mang **giá trị thật** — `from` phía trên là kiểu *hợp nhất* đã
         // rửa sạch (vd `int`), không còn phản ánh Var trần trong nhánh. Biên `()`

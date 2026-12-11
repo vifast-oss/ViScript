@@ -116,6 +116,61 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// **ST-517 #248 lát B**: `Unknown` (chưa suy) ở BẤT KỲ độ sâu nào;
+    /// khác `chua_error_bat_ky` ở chỗ KHÔNG đếm `{error}` (đường phục hồi lỗi thật).
+    pub(crate) fn chua_unknown_bat_ky(&self, t: &Type) -> bool {
+        self.chua_unknown_rec(t, &mut Vec::new())
+    }
+
+    fn chua_unknown_rec(&self, t: &Type, seen: &mut Vec<(u8, u32)>) -> bool {
+        match t {
+            Type::Unknown => true,
+            Type::Error => false,
+            Type::List(a) | Type::Set(a) | Type::Stream(a) | Type::Opt(a) => {
+                self.chua_unknown_rec(a, seen)
+            }
+            Type::Map(k, v) | Type::Result(k, v) => {
+                self.chua_unknown_rec(k, seen) || self.chua_unknown_rec(v, seen)
+            }
+            Type::Fn(ps, r) => {
+                ps.iter().any(|a| self.chua_unknown_rec(a, seen)) || self.chua_unknown_rec(r, seen)
+            }
+            Type::TypeRef { args, .. } => args.iter().any(|a| self.chua_unknown_rec(a, seen)),
+            Type::Record(id) => {
+                if seen.contains(&(0, id.0)) {
+                    return false;
+                }
+                seen.push((0, id.0));
+                let o_truong = self
+                    .types
+                    .rec(*id)
+                    .is_some_and(|d| d.fields.iter().any(|f| self.chua_unknown_rec(&f.ty, seen)));
+                let o_inst = self
+                    .types
+                    .rec_inst_of(*id)
+                    .is_some_and(|(_, args)| args.iter().any(|a| self.chua_unknown_rec(a, seen)));
+                o_truong || o_inst
+            }
+            Type::Enum(id) => {
+                if seen.contains(&(1, id.0)) {
+                    return false;
+                }
+                seen.push((1, id.0));
+                self.types.enum_def(*id).is_some_and(|d| {
+                    d.variants
+                        .iter()
+                        .any(|v| v.fields.iter().any(|f| self.chua_unknown_rec(&f.ty, seen)))
+                })
+            }
+            _ => false,
+        }
+    }
+
+    /// `Unknown` LỒNG (độ sâu ≥ 1); trần `Unknown` do `matches!` ở cổng lo.
+    pub(crate) fn chua_unknown_long(&self, t: &Type) -> bool {
+        !matches!(t, Type::Unknown) && self.chua_unknown_bat_ky(t)
+    }
+
     /// Hoà hợp theo đích (ST-514m): thay mọi lá `{error}` trong `from` bằng cây
     /// đích tương ứng — dùng cho lá `Var` mà kiểu môi trường mang dư lượng ảo
     /// của suy-diễn constructor builtin tại điểm khai báo (vd `let r = Err("e")`).
@@ -560,6 +615,12 @@ impl<'a> Checker<'a> {
                     Some(Type::Error) | Some(Type::Unknown) | None => from.clone(),
                     Some(at) => at,
                 };
+                // **ST-517 #248 lát B**: `Call` không-phải-ctor mà `cand` còn `Unknown`
+                // thì KHÔNG hoà theo đích (giữ dấu bẩn cho cổng); lá `Var` giữ cứu hộ
+                // phantom-ctor (`Err("e")` qua biến).
+                if matches!(e, HExpr::Call { .. }) && self.chua_unknown_bat_ky(&cand) {
+                    return from.clone();
+                }
                 if self.ao_ctor(&cand) {
                     let eff = self.hop_theo_dich(&cand, to);
                     if !self.chua_error_long(&eff) {

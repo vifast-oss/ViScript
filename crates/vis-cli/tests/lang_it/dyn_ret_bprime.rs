@@ -953,6 +953,78 @@ fn main():
     );
 }
 
+/// **ST-517 #248 lát B**: container chứa `Unknown` đi qua Call/Method
+/// không-trực-tiếp bị cổng kiểu-cuối bắt; phương thức giữ-rỗng trên base
+/// rỗng vẫn được miễn để không chặn oan.
+#[test]
+fn container_unknown_qua_call_248b() {
+    chay_hai_loi(
+        "u248b_call_list",
+        r#"
+fn main():
+    let f = fn(x): [x.upper()]
+    let xs: list[str] = f(123)
+    print(xs)
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "u248b_map_method",
+        r#"
+fn main():
+    let f = fn(x):
+        let ys = [x]
+        let xs: list[int] = ys.map(fn(v): v)
+        print(xs)
+    f("s")
+"#,
+        "VS0412",
+    );
+    // Opt không được tha: `ys.get(0)` từ list[Unknown] là lỗi thật.
+    chay_hai_loi(
+        "u248b_get_opt",
+        r#"
+fn main():
+    let f = fn(x):
+        let ys = [x]
+        let w: int? = ys.get(0)
+        print(w)
+    f("s")
+"#,
+        "VS0412",
+    );
+    chay_hai_loi(
+        "u248b_result_ctor",
+        r#"
+fn main():
+    let f = fn(x) -> Result[int, str]: Ok(x)
+    let w: Result[int, str] = f("s")
+    print(w)
+"#,
+        "VS0412",
+    );
+    // Ca âm: rỗng qua phương thức giữ-rỗng phải xanh cả hai engine.
+    chay_hai_ok(
+        "u248b_empty_map_ok",
+        r#"
+fn main():
+    let xs: list[int] = [].map(fn(v): v)
+    print(xs)
+"#,
+        "[]\n",
+    );
+    chay_hai_ok(
+        "u248b_stored_empty_get_ok",
+        r#"
+fn main():
+    let ys = []
+    let w: int? = ys.get(0)
+    print(w)
+"#,
+        "None\n",
+    );
+}
+
 /// **ST-516 (#247)**: trường kiểu `task[...]` chữ thường được chuẩn hoá ở
 /// lowering nên `await` trên trường chạy đúng cả hai engine (trước đây bị
 /// chối oan `cần Task[T], được task[...]`).

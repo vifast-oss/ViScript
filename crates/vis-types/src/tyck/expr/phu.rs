@@ -455,6 +455,17 @@ impl<'a> super::super::Checker<'a> {
                         return self.expr_rong_sym(base);
                     }
                 }
+                // **ST-517 #248 lát B**: phương thức giữ-rỗng trên base rỗng vẫn rỗng
+                // (map/filter của [] là [], get/find/first/last của [] là None) ⇒
+                // `Unknown` phần tử ở kết quả là vô hại, cổng được miễn.
+                if let HExpr::Field { base, name, .. } = callee.as_ref() {
+                    if matches!(
+                        name.as_str(),
+                        "get" | "map" | "filter" | "find" | "first" | "last"
+                    ) {
+                        return self.expr_rong_sym(base);
+                    }
+                }
                 false
             }
             // `None` trần: giá trị tự nó xác định (không mang tải `{error}`) —
