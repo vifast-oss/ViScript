@@ -517,3 +517,91 @@ fn main():
         "VS0412",
     );
 }
+
+/// **Khoá hiện trạng (#242, Đợt 2 — luật dừng ST-514)**: lá `Var` từ pattern-bind
+/// mang `{error}` trần nên `let w: int = x` lọt cổng `chua_error_long` và chạy
+/// in `s` exit 0, dù `x` thật là `str` từ `h("s")`. Dạng trần không `else` bị
+/// VD-260 chặn riêng nên dùng `let … else` để cô lập lỗ hổng này; đối chứng
+/// bọc `[x]` vào `list[int]` vẫn bị chối `VS0412` tại chú thích trần. Nợ #242
+/// gắn Đợt 2 kiến trúc kiểu — khi vá xong phải lật test này (kỳ vọng chối).
+#[test]
+fn ret_destructure_tran_242_hientrang() {
+    chay_hai_ok(
+        "destr242tran",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let Ok(x) = h("s") else e:
+        print(e)
+        return
+    let w: int = x
+    print(w)
+"#,
+        "s\n",
+    );
+    chay_hai_loi(
+        "destr242list",
+        r#"
+fn main():
+    let h = fn(x): Ok(x)
+    let Ok(x) = h("s") else e:
+        print(e)
+        return
+    let xs: list[int] = [x]
+    print(xs)
+"#,
+        "VS0412",
+    );
+}
+
+/// **Khoá hiện trạng (#243, Đợt 2 — luật dừng ST-514)**: `await` lồng
+/// `list` → bản ghi (`Outer{xs: [{v: await tao()}]}`) bị chối oan `VS0412`
+/// exit 2, trong khi `await` lồng bản ghi → bản ghi và `Err` không-`await`
+/// cùng hình dạng đều qua. Nợ #243 gắn Đợt 2 — khi vá xong phải lật test này
+/// (ca chối-oan thành kỳ vọng chạy đúng).
+#[test]
+fn ret_await_long_243_hientrang() {
+    chay_hai_loi(
+        "awaitlong243",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let o: Outer = {xs: [{v: await tao()}]}
+    print(o)
+"#,
+        "VS0412",
+    );
+    chay_hai_ok(
+        "awaitrec243",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    inner: Inner
+async fn tao() -> Result[int, str]:
+    Err("e")
+fn main():
+    let o: Outer = {inner: {v: await tao()}}
+    print(o)
+"#,
+        "Outer(inner: Inner(v: Err(e)))\n",
+    );
+    chay_hai_ok(
+        "awaitlongerr243",
+        r#"
+type Inner:
+    v: Result[int, str]
+type Outer:
+    xs: list[Inner]
+fn main():
+    let o: Outer = {xs: [{v: Err("e")}]}
+    print(o)
+"#,
+        "Outer(xs: [Inner(v: Err(e))])\n",
+    );
+}
