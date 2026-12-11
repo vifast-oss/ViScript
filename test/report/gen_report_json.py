@@ -376,6 +376,53 @@ ROUNDS[133] = {
     "license": "# R133 — ViScript, vòng 133 (ST-518 thư viện thường dùng + tài liệu + chẩn đoán đa ngữ) — sinh bởi gen_report_json.py\n",
 }
 
+
+# **R134**: Sóng ST-519 tiện ích dữ liệu (regex.escape/json.decode_lines) + tài liệu CLI/web.
+# Chỉ thêm cấu hình; giữ nguyên các vòng lịch sử phía trên.
+ROUNDS[134] = {
+    "head": "268c04c7cec25f737436de89497d23198cad0dcd",
+    "build_id": "R134-viscript-2026-12-12",
+    "commits": {
+        "ST-519a": ["95314993"],
+        "ST-519b": ["10098dc1"],
+        "ST-519c": ["268c04c7"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-519a": "DONE 95314993: regex.escape (regex-lite) + json.decode_lines (NDJSON strict, lỗi dòng vật lý, BOM từ chối); API-STD 320→322; test/std 76→78",
+        "ST-519b": "DONE 10098dc1: SPEC/CHEAT/COMPAT/README/CHANGELOG + docs/thu-vien-chuan + web tra-cuu/index lên 322 hàm, bổ sung slice",
+        "ST-519c": "DONE 268c04c7: docs/cli.md sổ tay CLI thực hành; trỏ từ docs/README + getting-started",
+    },
+    "blocked_q": {},
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps và psvn tại 268c04c7 (psvn smoke 126/126, 0 fail); vis-docs-check 210 liên kết/57 tệp, doc-examples 31 khối.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 (seed 3523158054, ~71 s) sau ST-519a; không đổi VBC1/Value/engine ngoài 2 hàm std.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 577,
+        "note": "test/std 78 ca (thêm regex_escape/json_decode_lines); stdlib_it 345 passed; lang_it 606; types_it 221; smoke 126/126; conformance fixtures 577 không đổi.",
+    },
+    "perf": {
+        "baseline": "Tiện ích dữ liệu + tài liệu; không đổi engine/VM, không tag phát hành (PAUSED).",
+        "host": "ps (Linux x86_64) + psvn (Windows x86_64)",
+        "linux_gate": "PASS: gate --fast; vis-diff 100k lech=0; stdlib_it 345; test/std 78; smoke 126/126.",
+        "windows_gate": "PASS: psvn gate --fast tại 268c04c7; smoke 126/126; test/std 78.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "ST-519a chỉ thêm hai hàm std (regex.escape/json.decode_lines) và test; 0 đổi VBC1/Value/ABI/engine.",
+    },
+    "license": "# R134 — ViScript, vòng 134 (ST-519 regex.escape + json.decode_lines + tài liệu CLI/web) — sinh bởi gen_report_json.py\n",
+}
+
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()
