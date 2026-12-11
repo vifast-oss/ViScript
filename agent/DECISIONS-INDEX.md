@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-600`, 2026-12-11). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-601`, 2026-12-11). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **589** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **590** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -603,3 +603,4 @@
 | VD-598 | Đợt ST-513: dynlit→B′, đóng lỗ hổng trường ẩn danh, trait mặc định và Show nhất quán | đã chốt | 8869 |
 | VD-599 | Đợt ST-514 đóng sóng: đảo Q2 hợp lệ, luật dừng ST-514n/#242/#243 | đã chốt | 8880 |
 | VD-600 | Chốt Q-F/Q-A/Q-E: cấm trùng tên method là luật, không khoá bộ ba gần, bỏ vtable, dispatch tra tên runtime | đã chốt | 8887 |
+| VD-601 | Mở Đợt 2 ST-515 kiến trúc kiểu: thứ tự lát rẻ trước E sau cùng, giữ PAUSED phát hành | đã chốt | 8894 |
