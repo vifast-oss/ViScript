@@ -5,7 +5,10 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **401 hàm / 27 module** (`API-STD = 401`, sau `ST-706/VD-757`
+Mốc hiện tại trên `main`: **413 hàm / 27 module** (`API-STD = 413`, sau `ST-734/VD-768`
+thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
+`ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
+`time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
 thêm `map.from_entries`; trước đó `ST-702/VD-753` thêm `hash.crc32`, `ST-594/VD-663`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
