@@ -9187,3 +9187,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (taskset, median 5 lần, stdout không đổi): drain **giảm dần** 20k map `371→21 ms` interp (−94,3%), VM `361→17 ms` (−95,3%); set `353→13 ms` (−96,3%), VM `342→8 ms` (−97,7%); control **tăng dần** +0,8% interp / −3,9% VM, **ngẫu nhiên** +0,7%/+0,1% (trong nhiễu).
 - **Test**: 2 unit mới `xoa_cuoi_giu_nguyen_bucket`, `xoa_cuoi_toan_bo_giam_dan` cạnh `xoa_giu_chuoi_va_dich_chi_so`; cổng `gate --fast` PASS; `VIS_DIFF_N=100000` **lech=0** (seed `3523158054`, 68,1 s).
 - **Không đổi**: VBC1/ABI/Value 32 B/API-STD 337; không dep mới.
+
+### VD-629 — Sóng ST-546: chặn upcast generic record/enum khác đối số (soundness) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp VD-511 (Iceman + Muse ST-546) phát hiện `check` xanh cho `let b: Box[dyn Base] = wrap(M(v:5))` khi `M` **không** cài `Base`; chạy interp/VM trap `VS0501` ("không có phương thức"). Gốc: `chuan()` hạ `TypeRef` generic về bản gốc, trường `T` đã erase `{error}`, `same()` wildcard nên nhận bừa; `dyn_upcast_ok_n` không có arm Record.
+- **Vá hẹp tại `coerce`** (không đổi `chuan` toàn cục — bản sửa `chuan` làm hỏng ca dương runtime `dyn_generic_literal_ep_dyn_trong_than_ham`): thêm `generic_family()` nhìn `(tên, đối số)` của `Record`/`Enum` instantiation và `TypeRef` generic có thật (loại `tuple`/`cap`), so từng đối số bằng `same`; khác ⇒ phát `VS0412` "đối số generic khác nhau" và **không** cho `same`/`dyn_upcast_ok` cứu. Tách `la_kieu_khoa_hop_le` sang `hop_khoa.rs` giữ R1 ≤ 1500 dòng.
+- **Bất biến**: ctor trực tiếp `Box(w: N(...))` (N cài `Base`) vẫn chạy hai engine; 4 ca dương ST-517h + toàn bộ `lang_it 636` xanh; `wrap(N) -> Box[N]` xanh; `tuple[N,int] → tuple[dyn Base,int]` vẫn được (không nằm trong generic_family).
+- **Test**: 4 ca mới `lang_it/st546_generic_sound.rs` (1 âm generic record, 1 dương ctor+dyn, 1 dương generic cùng đối số, 1 dương enum); cổng `gate --fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 70,0 s).
+- **Hệ quả chấp nhận**: `wrap(N) -> Box[dyn Base]` bị chối tĩnh (hẹp hơn #250 Tier B — đúng hướng thận trọng, có thể mở lại khi có thiết kế nghịch biến).
+- **Không đổi**: VBC1/ABI/Value 32 B/API-STD 337; không dep mới.
+
+### VD-630 — Sóng ST-549: suy instantiation ctor generic bottom-up, đóng #252 *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: nợ **#252** (Iceman+Muse ST-549): `var h = Box(w: N(...)); h.w = M(...)` `check` xanh rồi trap `VS0501` vì ctor record generic **không có `expect`** rơi về base template, trường `T` erase `{error}`. Cặp blueprint ST-549b (Iceman + Muse) cùng **GO có điều kiện**, ưu tiên `expect`, fallback base khi thiếu/ký hiệu/xung đột, không thêm chẩn đoán ở lower.
+- **Vá**: `goi.rs` thêm `suy_inst_rec_tu_truong`/`suy_inst_enum_tu_bien` + `hop_generic_ha` + `suy_long_record`; gắn sau `rec_inst_theo`/`enum_inst_theo` khi `rid/eid` vẫn là base. Unify theo vị trí template (`rec_tmpl`/`enum_tmpl`), bind `T` từ kiểu field đã hạ, đệ quy record lồng; **int literal tại vị trí float** nâng bind `Float` (khớp tyck §3.5); xung đột cứng **first-wins** để tyck chối đúng field lệch (không fallback base).
+- **Pass sibling**: `viet_lai_record_generic` chuyển `&mut self`, quy instantiation element về base, sau khi viết literal int→float thì nâng lại id (`Hop[int]→Hop[float]`) để `[Hop(v:1.0), Hop(v:1)]` không lệch đối số ST-546.
+- **Bất biến**: `lang_it 649` (5 ca mới `st549_ctor_infer`), 4 ca ST-546/ST-534 xanh; `[Hop(v:1.0), Hop(v:1)]` chạy `Ok(1.0)`; `Pair(a:1,b:2.5)` chạy; `P(a:1,b:"s")` bị `VS0412` tại trường; cổng `gate --fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 68,0 s).
+- **Không đổi**: VBC1/ABI/Value 32 B/API-STD 337; không dep mới.

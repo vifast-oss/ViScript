@@ -339,7 +339,7 @@ Báo cáo **không** có dòng nợ đánh số: `R1` (chưa có sổ nợ đán
 | 250 | **Concrete → `dyn` trong container chưa nhận (ngoài chữ #238)**: ~~`Ten` vào annot `dyn Base?` / literal `map[str, dyn Base]` vẫn `VS0412` dù `coerce` lá đơn qua `thoa_dyn_trait`~~ (**đóng ở ST-517h/VD-610**: `dyn_upcast_ok_n` đệ quy Opt/List/Set/Stream/Map/Result + tuple, lá `DynTrait` nhận `thoa_dyn_trait`; nâng Opt đúng 1 lớp có `da_nang`; 17 ca dương AR + probe AX 33/38 đúng). | Patch-plan Task AC trên ST-516a · VD-603 · ST-517h | **mở phần hẹp** (nợ: Tier B generic record/enum `Box[N]→Box[dyn]` không sound vì nghịch biến; map-key `dyn` bị chối ngay tại annotation kể cả map rỗng, `set[dyn]` cũng bị `VS0412` tại annotation (đã probe ST-534); ST-517b chiều container→dyn vẫn giữ, va chạm tên trần hai impl cùng trait last-wins); **ST-546** chặn thêm tại `coerce` họ generic khác đối số (`Box[M]→Box[dyn]` qua generic fn) bằng `generic_family`, giữ dòng này cho phần ctor trực tiếp) |
 | 251 | **Leak Bin với operand `Unknown` (tách từ #248)**: `let w: int = x.upper() + 1` và `let r: bool = x.upper() == "hi"` lọt `check`, trap runtime khi `x=123`; gốc `hop_phantom.rs::kieu_nut(Bin)` cứu operand còn lại + lambda chưa có contextual typing nên `a + 1` và `x.upper() == "hi"` đều `Unknown`. Thử lan `Unknown` ở `toan_tu.rs` làm vỡ `filter`/VD-205 (`(a) => a + 1` hết bị chối tĩnh); cần thiết kế kiểu hai chiều cho lambda/đối số generic. | ST-526a/VD-620 · thử nghiệm bị revert (gate đỏ `filter`) | **đóng ở ST-530a** (VD-625): contextual typing cho lambda HOF (`map/filter/any/all/find/each` trên `list`/`stream`) + lan `Unknown` qua `==`/thứ tự/`and`/`or`; biên annot `x.upper()+1`, `x.upper()=="hi"` thành `VS0412`; elem cụ thể bắt `VS0403`/`VS0414`; `lang_it 631`, gate PASS, diff 100k `lech=0`. |
 
-| 252 | **Ctor bản ghi generic không có `expect` rơi về base template, trường `T` bị erase `{error}` (unsound)**: `var b = Box(v: N(v:1)); b.v = M(...); print(b.v.truong_cua_M)` — `check` xanh nhưng interp/VM trap `VS0501`; gán/đọc trường sai kiểu đi qua lặng vì `same()` wildcard `{error}`. Cơ chế: `lower/expr/goi.rs` chỉ chọn instantiation từ `expect`, không có thì base; `lower/khai_bao.rs`/`kieu.rs` hạ field `T` thành `Error`; `tyck/truong.rs` trả `Error`. Đề xuất A1 (Iceman): suy instantiation bottom-up từ `type_of` trường ctor + helper unify (`lower/generic.rs`) rồi `inst_rec`; test đỏ-trước. | ST-549 (Iceman + Muse trên `0ad8123d`) · `/tmp/opencode/audit-fleet/ST-549-erased-{iceman,muse}.md` | **mở** (P1 soundness; A1 ~80–150 dòng, chờ VD mới) |
+| 252 | **Ctor bản ghi generic không có `expect` rơi về base template, trường `T` bị erase `{error}` (unsound)**: `var b = Box(v: N(v:1)); b.v = M(...); print(b.v.truong_cua_M)` — `check` xanh nhưng interp/VM trap `VS0501`; gán/đọc trường sai kiểu đi qua lặng vì `same()` wildcard `{error}`. Cơ chế: `lower/expr/goi.rs` chỉ chọn instantiation từ `expect`, không có thì base; `lower/khai_bao.rs`/`kieu.rs` hạ field `T` thành `Error`; `tyck/truong.rs` trả `Error`. Đề xuất A1 (Iceman): suy instantiation bottom-up từ `type_of` trường ctor + helper unify (`lower/generic.rs`) rồi `inst_rec`; test đỏ-trước. | ST-549 (Iceman + Muse trên `0ad8123d`) · `/tmp/opencode/audit-fleet/ST-549-erased-{iceman,muse}.md` | **đóng ở ST-549a** (VD-630: `suy_inst_rec_tu_truong`/`suy_inst_enum_tu_bien` + `hop_generic_ha`, first-wins conflict + pass sibling float; `lang_it 649`, gate PASS, diff 100k `lech=0`) |
 
 ## 5. Nợ chuyển VS3 (12 mục)
 
@@ -448,15 +448,15 @@ số mới, **kèm số cũ trong ngoặc** — ví dụ `#142` (`#113b`).
 | Chỉ số | Số |
 |---|---|
 | Tổng dòng bảng chính | **252** (1..252; thiếu `#205`; #109 tách `a`/`b`) |
-| `mở` | **7** (#225, #234, #235, #237, #249, #250, #252) |
-| `đóng` | **240** |
+| `mở` | **6** (#225, #234, #235, #237, #249, #250) |
+| `đóng` | **241** |
 | `chuyển VS3` | **0** |
 | `không làm có lý do` | **4** |
 | Không phải nợ (điều hướng `#141`) | **1** |
 | Ngoài dải chuẩn (nhãn tạm `#113b`, `#114b`) | **0** — đã nhận số **#142/#143** (VD-149, §7.3) |
 | Mục **không truy được nguồn** (không đưa vào sổ) | **0** |
 
-Kiểm: 7 mở + 240 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **252** dòng.
+Kiểm: 6 mở + 241 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **252** dòng.
 
 ## 9. Nhật ký cập nhật
 
@@ -464,6 +464,7 @@ Kiểm: 7 mở + 240 đóng + 0 VS3 + 4 không làm + 1 điều hướng = **252
 
 ### 9.1 Cập nhật theo mốc
 
+- **Cập nhật**: 2026-12-12 (**ST-549 đóng #252** (VD-630, `[ST-549a]`); ctor generic không `expect` suy instantiation bottom-up (lồng + enum + int-literal→float), xung đột first-wins để tyck chối; `lang_it 649`, gate `--fast` PASS, `vis-diff` 100000 `lech=0`; §8 **252 = 6 mở / 241 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; tag/release giữ PAUSED).
 - **Cập nhật**: 2026-12-12 (**ST-546 chặn soundness generic upcast** (VD-629, `[ST-546a]`); `Box[M]→Box[dyn Base]` qua generic fn hết lọt check; thêm **#252** cho ctor generic không `expect` (ST-549, P1); §8 **252 = 7 mở / 240 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; gate `--fast` PASS, `vis-diff` 100000 `lech=0`; tag/release giữ PAUSED).
 - **Cập nhật**: 2026-12-12 (**ST-530a đóng #251** (VD-625, `[ST-530a]`); contextual typing lambda HOF + lan `Unknown` qua `==`/thứ tự/`and`/`or`, `kieu_nut(Bin)` chỉ trả kiểu khi hai vế sạch; biên annot Bin/Eq thành `VS0412`; `lang_it 631`, gate `--fast` PASS, `vis-diff` 100000 `lech=0`; §8 **251 = 6 mở / 240 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; tag/release giữ PAUSED).
 - **Cập nhật**: 2026-12-12 (**ST-531a đóng #245** (VD-624, `[ST-531a]`); hết `VS0412` kép khi subject `{error}` + pattern tuple/list (R6), `VS0402` giữ theo luật #222; R2/R4/R5 giữ hành vi hợp đồng #242, R3 chốt annot `let … else` = payload; `lang_it 620`, gate `--fast` PASS, `vis-diff` 100000 `lech=0`; §8 **251 = 7 mở / 239 đóng / 0 VS3 / 4 không làm / 1 điều hướng**; tag/release giữ PAUSED).
