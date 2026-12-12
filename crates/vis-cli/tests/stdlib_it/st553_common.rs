@@ -64,8 +64,10 @@ fn main():
     let ss: list[str] = ["a", "b"]
     print(list.first(ss) ?? "?")
     print(list.last(ss) ?? "?")
+    print(xs.first() ?? -1)
+    print(xs.last() ?? -1)
 "#,
-        "10\n30\n-1\n-1\na\nb\n",
+        "10\n30\n-1\n-1\na\nb\n10\n30\n",
     );
 }
 
@@ -81,7 +83,9 @@ fn main():
     let ms: map[int, str] = {1: "x"}
     print(map.get(ms, 1) ?? "?")
     print(map.get(ms, 2) ?? "?")
+    print(m.get("a") ?? -1)
+    print(m.get("z") ?? -1)
 "#,
-        "2\n-1\nx\n?\n",
+        "2\n-1\nx\n?\n1\n-1\n",
     );
 }
