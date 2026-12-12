@@ -114,7 +114,15 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `COMPATIBILITY` hàng `v0.4.0` 401→**318/26** (bỏ `std.hash`), ghi rõ `main` 401.
 - `gate --fast` PASS (4776/0/5); `vis-diff 100000` **lech=0**.
 
-## 6. Kiểm chứng
+## 6. A7 — tối gọn `ACTIVE.md` (`ST-718`)
+
+- Chuyển nguyên văn bảng fleet §0.1 (2026-12-10..13) sang
+  [`agent/archive/state/ACTIVE-fleet-2026-12-13.md`](../../agent/archive/state/ACTIVE-fleet-2026-12-13.md),
+  `agent/archive/INDEX.md` thêm hàng 70; ACTIVE 62 → **58 dòng** (≤ 100).
+- Ghi chú fleet tạm dừng (`iceman` 429) giữ 1 dòng + liên kết archive.
+- `vis-docs-check`: **566 liên kết / 105 tệp**, OK; `rules` OK (R11 khớp số liệu).
+
+## 7. Kiểm chứng
 
 | Hạng mục | Kết quả |
 |---|---|
