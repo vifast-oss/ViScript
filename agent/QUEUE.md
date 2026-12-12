@@ -3071,3 +3071,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-657 | **(ST-657 · `VD-716`) gợi ý thuộc tính `.length`/`.size`/`.keys`** | ST-656 / VD-716 | 0,1 ngày | DONE | DONE: str/list/map length/size, list first/last, map keys/values; lang_it 697; gate PASS, diff lech=0 |
 | ST-658 | **(ST-658 · `VD-717`) trang `docs/xu-ly-vong-lap.md`** | ST-657 / VD-717 | 0,3 ngày | DONE | DONE: 7 mục, 6 khối; range/while/loop/snapshot; smoke 178, docs 322/83 |
 | ST-659 | **(ST-659 · `VD-718`) gợi ý `in`/`is`/mẫu tuple khi parse** | ST-658 / VD-718 | 0,1 ngày | DONE | DONE: in⇒contains/has, is⇒==/match, for (k,v); lang_it 699; gate PASS, diff lech=0 |
+| ST-660 | **(ST-660 · `VD-719`) trang `docs/xu-ly-map-va-set.md`** | ST-659 / VD-719 | 0,3 ngày | DONE | DONE: 7 mục, 6 khối; smoke 190, docs 334/85 |
+| ST-661 | **(ST-661 · `VD-719`) trang `docs/xu-ly-bien-doi-day.md`** | ST-660 / VD-719 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; smoke 190, docs 334/85 |

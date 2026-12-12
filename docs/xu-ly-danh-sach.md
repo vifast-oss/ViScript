@@ -6,6 +6,8 @@ mới** và không sửa bản gốc. Trang này chốt pipeline, sắp xếp, n
 `take/drop`, thứ tự chèn của `map` và bẫy `NaN`/tràn. `set` chỉ có method, không có `std.set`.
 
 Vòng lặp `for`/`while`, range và bẫy snapshot: [`xu-ly-vong-lap.md`](xu-ly-vong-lap.md).
+Map/set chuyên sâu: [`xu-ly-map-va-set.md`](xu-ly-map-va-set.md). Biến đổi dãy nâng cao
+(zip, chunk, group_by, binary_search, thống kê): [`xu-ly-bien-doi-day.md`](xu-ly-bien-doi-day.md).
 
 ## 1. Bất biến và pipeline
 

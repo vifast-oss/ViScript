@@ -1034,6 +1034,8 @@ ROUNDS[150] = {
         "ST-657": "DONE: goi y thuoc tinh length/size/keys/first/last; lang_it 697",
         "ST-658": "DONE: trang docs/xu-ly-vong-lap.md; smoke 178, docs 322/83",
         "ST-659": "DONE: goi y in/is/mau tuple khi parse; lang_it 699",
+        "ST-660": "DONE: trang docs/xu-ly-map-va-set.md; smoke 190, docs 334/85",
+        "ST-661": "DONE: trang docs/xu-ly-bien-doi-day.md; smoke 190, docs 334/85",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

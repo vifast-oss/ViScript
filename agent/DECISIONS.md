@@ -9927,3 +9927,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 2 test (5 ca `in`/`is` + mẫu tuple); `lang_it` **697→699**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm 3 hàng; `xu-ly-vong-lap` thêm bẫy `in`/`is`.
+
+### VD-719 — ST-660/661: trang map/set và biến đổi dãy *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: map/set chỉ có bảng API lướt; các hàm dãy nâng cao (`zip`, `chunk`, `windows`, `group_by`, `binary_search`, thống kê) chưa có trang dạy, dễ đoán sai tên (`intersection`/`difference`/`contains` của set) và bẫy trap.
+- **ST-660**: `docs/xu-ly-map-va-set.md` 7 mục, **6 khối ```python tất định** — map thứ tự chèn, `get`/`get_or`/`contains_key`, trap `m[k]` thiếu khoá `VS0503`, COW `insert/remove`, `merge` + `keys_sorted`, set literal/`to_set`/`add`/`has`, toán tử `union/intersect/diff/symmetric_diff/is_subset`, map lồng + JSON.
+- **ST-661**: `docs/xu-ly-bien-doi-day.md` 7 mục, **6 khối** — `zip` dừng ở list ngắn/cùng kiểu, `xs.enumerate()` (không `list.enumerate`), `chunk` giữ dư vs `chunks_exact` bỏ, `windows`, `flatten` một mức, `unique/frequency`, `group_by` khoá `str`, `partition`, `binary_search` cần sort trước, `mean/median/stdev` cần `list[float]` và `stdev` quần thể.
+- **Sửa docs**: `thu-vien-chuan` ghi chú `enumerate` dùng method (bỏ “chưa có”); link §4.2.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy cả 12 khối và chỉ ra khác biệt `map.keys()` trả list, set tên method thật, `for k in m` là cặp.
+- **Cổng docs**: `doc-python-smoke` **190 khối OK**; `docs-check` **334 liên kết / 85 tệp**.

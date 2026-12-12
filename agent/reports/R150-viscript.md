@@ -464,3 +464,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `if 2 in xs` ⇒ gợi ý `contains`/`has`/`map.contains_key`; `not in` ⇒ `!contains`/`!has`.
 - `x is None` ⇒ gợi ý `==`/`!=` hoặc `match`/`??`; `for i, v in xs` ⇒ `for (k, v) in ...`.
 - `st592_chan_doan` thêm 2 test (6 ca); `lang_it` **697→699**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 73. Phụ lục — trang map/set + biến đổi dãy (`ST-660/661`, `VD-719`)
+
+- `docs/xu-ly-map-va-set.md`: thứ tự chèn, `get`/`get_or`/`contains_key`, `m[k]` thiếu trap `VS0503`, COW, `merge`/`keys_sorted`, set `union/intersect/diff/symmetric_diff/is_subset`, map lồng + JSON.
+- `docs/xu-ly-bien-doi-day.md`: `zip`/`xs.enumerate()`, `chunk`/`chunks_exact`/`windows`, `flatten`/`unique`/`frequency`, `group_by` khoá `str`, `partition`, `binary_search` sau sort, `mean/median/stdev` (`stdev` quần thể, rỗng `None`).
+- Sửa `thu-vien-chuan`: `enumerate` là method, không phải “chưa có”.
+- `doc-python-smoke` **190 khối**; `docs-check` **334 liên kết / 85 tệp**.
