@@ -10393,3 +10393,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: README ghi `API-STD = 414` sau `ST-745/VD-779`, bổ sung `serve`/`serve_once`/`resp`/`json` (http), `random_bytes`/`random_token`/`uuid_v4` (crypto), `parse_with`/`weekday`/`add_days`/`parts` (time), `pid`/`exit` (proc); ví dụ webhook `/health` dùng `http.json(200, {"ok": true})`.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; `vis check` ví dụ xanh.
 - **Bằng chứng**: `grep API-STD = 414` README; docs-check **610 liên kết / 111 tệp**; ví dụ `vis check` xanh.
+
+### VD-781 — ST-747: FAQ `http.json` + ghi nhận A/B `str.split` không đạt ngưỡng (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `http.json` (`VD-779`) và `check --json suggestion` (`VD-775`) chưa có mục FAQ; đồng thời D1 còn `str_transform` thua Python ~2,25×, thử tối ưu `str.split` (nút thắt lớn nhất trong bài).
+- **A/B (ghim CPU 2, `--only str_transform --runs 5 --warmup 1`, loadavg 2,2–2,9)**: baseline **2,999–3,026 ms**; reserve đúng số phần (`Vec::with_capacity(s.split(sep).count())`) **2,881 ms** (−4,0%); reserve 16 chỗ **2,955 ms** (−1,5%); Python 1,35 ms. Dưới ngưỡng **≥5%** ⇒ **revert**, không đổi mã; ghi bằng chứng no-go.
+- **Quyết định FAQ**: §9 nêu `check --json suggestion`; thêm §13 "Làm sao trả JSON từ server?" (`http.serve_once` + `http.json`, bản ghi `derives Json`); §14 thêm link `huong-dan-webhook.md`/`huong-dan-etl.md`; đổi số mục cũ 13 → 14.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block FAQ `vis check` xanh; docs-check **614 liên kết / 111 tệp**; cây mã sạch sau revert (`git status` không còn `split.rs`).

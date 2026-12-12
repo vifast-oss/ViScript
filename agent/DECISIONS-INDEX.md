@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **769** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **770** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -783,3 +783,4 @@
 | VD-778 | ST-744: đồng bộ số API 401 → 413 trong tài liệu người dùng (Agent 0, 2026-12-13) | đã chốt | 10376 |
 | VD-779 | ST-745: `http.json(status, value)` cho handler (Agent 0, 2026-12-13) | đã chốt | 10383 |
 | VD-780 | ST-746: README đồng bộ API 414 + ví dụ webhook dùng `http.json` (Agent 0, 2026-12-13) | đã chốt | 10390 |
+| VD-781 | ST-747: FAQ `http.json` + ghi nhận A/B `str.split` không đạt ngưỡng (Agent 0, 2026-12-13) | đã chốt | 10397 |

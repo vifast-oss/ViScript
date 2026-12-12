@@ -446,3 +446,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `random_bytes`/`random_token`/`uuid_v4`, `parse_with`/`weekday`/`add_days`/`parts`, `pid`/`exit`.
 - `vi-du/webhook-don-gian.vis` `/health` dùng `http.json(200, {"ok": true})`.
 - `vis check` ví dụ xanh; docs-check **610 liên kết / 111 tệp**; không đổi API.
+
+## 32. FAQ `http.json` + A/B `str.split` no-go (ST-747)
+
+- FAQ §9 nêu `check --json suggestion`; §13 "Làm sao trả JSON từ server?"; §14 link
+  `huong-dan-webhook.md`/`huong-dan-etl.md` (đổi số mục cũ 13 → 14); docs-check **614/111**.
+- A/B `str.split` (ghim CPU 2, 5 runs, loadavg 2,2–2,9): baseline **2,999–3,026 ms**; reserve đúng
+  số phần **2,881 ms** (−4,0%); reserve 16 chỗ **2,955 ms** (−1,5%). Dưới ngưỡng ≥5% ⇒ **revert**,
+  cây mã sạch; ghi bằng chứng để lần sau không thử lại mù.
