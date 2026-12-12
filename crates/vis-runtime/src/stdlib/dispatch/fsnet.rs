@@ -7,6 +7,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         id @ (StdId::FsAppend
         | StdId::FsCanonicalize
         | StdId::FsCopy
+        | StdId::FsCopyAll
         | StdId::FsCurrentDir
         | StdId::FsExists
         | StdId::FsGlob

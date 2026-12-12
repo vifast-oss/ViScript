@@ -97,6 +97,31 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
                 _ => Ok(Value::none()),
             }
         }
+        // **ST-594 (VD-663)**: bản typed cho `Arr`/`Obj` — thiếu/sai kiểu ⇒ `None`.
+        StdId::JsonGetPathList => {
+            let Some(node) = lay_node(args, name) else {
+                return Ok(Value::none());
+            };
+            match json_enum(&node) {
+                Some(("Arr", a)) => match a.first() {
+                    Some(Value::List(xs)) => Ok(Value::opt(Some(Value::list(xs.to_vec())))),
+                    _ => Ok(Value::none()),
+                },
+                _ => Ok(Value::none()),
+            }
+        }
+        StdId::JsonGetPathMap => {
+            let Some(node) = lay_node(args, name) else {
+                return Ok(Value::none());
+            };
+            match json_enum(&node) {
+                Some(("Obj", a)) => match a.first() {
+                    Some(Value::Map(kv)) => Ok(Value::opt(Some(Value::Map(kv.clone())))),
+                    _ => Ok(Value::none()),
+                },
+                _ => Ok(Value::none()),
+            }
+        }
         StdId::JsonGetPathInt => {
             let Some(node) = lay_node(args, name) else {
                 return Ok(Value::none());

@@ -124,6 +124,12 @@ fn main():
             print("glob-co-link=" + str(xs.any(x => path.basename(x) == "link.txt")))
             print("glob-co-b=" + str(xs.any(x => path.basename(x) == "b.txt")))
         Err(e): print("glob loi=" + e.message)
+    match fs.copy_all(d + "/sub", d + "/subcopy"):
+        Ok(_): print("copy_all ok")
+        Err(e): print("copy_all loi=" + e.message)
+    match fs.read(d + "/subcopy/b.txt"):
+        Ok(s): print("copy_all-noi-dung=" + str(s == "b"))
+        Err(e): print("copy_all-doc loi=" + e.message)
     match fs.canonicalize(d + "/a.txt"):
         Ok(p): print("canon-a=" + path.basename(p))
         Err(e): print("canon-a loi=" + e.message)
@@ -281,6 +287,8 @@ fn fs_20_ham_parity_tren_tempdir() {
          glob-co-mv=true\n\
          glob-co-link=false\n\
          glob-co-b=true\n\
+         copy_all ok\n\
+         copy_all-noi-dung=true\n\
          canon-a=a.txt\n\
          canon-dotdot=a.txt\n\
          cwd-khong-rong=true\n\

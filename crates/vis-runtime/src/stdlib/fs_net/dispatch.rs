@@ -139,6 +139,35 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.copy(tu, den).map(|()| Value::Unit), span)
         }
+        // **ST-594 (VD-663)**: chép tệp **hoặc cả cây thư mục**; đích đã tồn tại ⇒ `Err`
+        // (không ghi đè, như `fs.copy`); symlink trong cây bị `walk` bỏ qua.
+        StdId::FsCopyAll => {
+            let tu = chuoi(name, &args[0], 0, span)?;
+            let den = chuoi(name, &args[1], 1, span)?;
+            let host = host.fs().ok_or_else(|| khong_host(name, span))?;
+            let kq = (|| -> Result<(), String> {
+                if !host.is_dir(tu)? {
+                    return host.copy(tu, den);
+                }
+                if host.exists(den) {
+                    return Err(format!("`{name}`: đích `{den}` đã tồn tại"));
+                }
+                host.mkdir_all(den)?;
+                let goc = den.trim_end_matches('/');
+                let goc = if goc.is_empty() { "/" } else { goc };
+                let nguon = tu.trim_end_matches('/');
+                for p in host.walk(tu)? {
+                    let dich = format!("{goc}/{p}");
+                    if p.ends_with('/') {
+                        host.mkdir_all(dich.trim_end_matches('/'))?;
+                    } else {
+                        host.copy(&format!("{nguon}/{p}"), &dich)?;
+                    }
+                }
+                Ok(())
+            })();
+            hop_nhat_fs(kq.map(|()| Value::Unit), span)
+        }
         StdId::FsRename => {
             let tu = chuoi(name, &args[0], 0, span)?;
             let den = chuoi(name, &args[1], 1, span)?;

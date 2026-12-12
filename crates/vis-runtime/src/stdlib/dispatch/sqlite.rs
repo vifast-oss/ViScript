@@ -295,6 +295,56 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 _ => Ok(Value::none()),
             }
         }
+        // **ST-594 (VD-663)**: `RowSet` → `list[map[str, SqlValue]]`; hàng ngắn pad
+        // `SqlValue.Null()`; cột trùng last-wins theo `VisMap::from_pairs`.
+        StdId::SqliteRowMaps => {
+            let Some(rec) = args[0].as_record() else {
+                return Err(loi(format!("`{name}`: đối số cần `RowSet`"), span));
+            };
+            if rec.name != "RowSet" {
+                return Err(loi(format!("`{name}`: đối số cần `RowSet`"), span));
+            }
+            let mut cols: Vec<String> = Vec::new();
+            let mut rows: Vec<Vec<Value>> = Vec::new();
+            for (k, v) in &rec.fields {
+                match k.as_str() {
+                    "columns" => {
+                        let Value::List(xs) = v else {
+                            return Err(loi(format!("`{name}`: `RowSet.columns` hỏng"), span));
+                        };
+                        for x in xs.iter() {
+                            let Value::Str(s) = x else {
+                                return Err(loi(format!("`{name}`: tên cột phải là `str`"), span));
+                            };
+                            cols.push(s.clone());
+                        }
+                    }
+                    "rows" => {
+                        let Value::List(xs) = v else {
+                            return Err(loi(format!("`{name}`: `RowSet.rows` hỏng"), span));
+                        };
+                        for r in xs.iter() {
+                            let Value::List(fs) = r else {
+                                return Err(loi(format!("`{name}`: hàng phải là `list`"), span));
+                            };
+                            rows.push(fs.to_vec());
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            let null = || Value::enum_val("SqlValue", "Null", Vec::new());
+            let mut out = Vec::with_capacity(rows.len());
+            for r in rows {
+                let mut pairs = Vec::with_capacity(cols.len());
+                for (i, c) in cols.iter().enumerate() {
+                    let v = r.get(i).cloned().unwrap_or_else(&null);
+                    pairs.push((Value::Str(c.clone()), v));
+                }
+                out.push(Value::map(pairs));
+            }
+            Ok(Value::list(out))
+        }
         _ => unreachable!("dispatch::sqlite::goi chỉ nhận StdId::Sqlite*"),
     }
 }

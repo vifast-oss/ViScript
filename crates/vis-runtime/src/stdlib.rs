@@ -228,7 +228,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CsvEncode
         | StdId::CsvParseWith
         | StdId::CsvEncodeWith
-        | StdId::CsvColumnIndex => {
+        | StdId::CsvColumnIndex
+        | StdId::CsvColumn => {
             dispatch::csv::goi(id, args, span)
         }
         id @ (StdId::ProcRun | StdId::ProcRunWith) => dispatch::proc::goi(host, id, args, span),
@@ -250,7 +251,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::FsIsSymlink | StdId::FsReadLink | StdId::FsCanonicalize
         | StdId::FsReadBytes | StdId::FsWriteBytes | StdId::FsRemoveDir
         | StdId::FsRemoveAll | StdId::FsReadJson
-        | StdId::FsWriteJson | StdId::FsWriteLines | StdId::NetConnect
+        | StdId::FsWriteJson | StdId::FsWriteLines | StdId::FsCopyAll | StdId::NetConnect
         | StdId::NetConnectTimeout | StdId::NetRead | StdId::NetWrite
         | StdId::NetClose | StdId::NetListen | StdId::NetLocalAddr
         | StdId::NetAccept | StdId::NetAcceptTimeout | StdId::NetCloseListen
@@ -265,7 +266,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::SqliteLastInsertRowid | StdId::SqliteChanges
         | StdId::SqliteBegin | StdId::SqliteCommit | StdId::SqliteRollback
         | StdId::SqliteInTransaction | StdId::SqliteTables | StdId::SqliteAsInt
-        | StdId::SqliteAsStr | StdId::SqliteAsFloat
+        | StdId::SqliteAsStr | StdId::SqliteAsFloat | StdId::SqliteRowMaps
         | StdId::SqliteTableExists | StdId::SqliteIndexExists
         | StdId::SqliteColumns | StdId::SqliteIndexes | StdId::SqliteSchemaSql
         | StdId::SqliteIndexColumns | StdId::SqlitePrimaryKeys
@@ -290,6 +291,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::JsonMergePatch
         | StdId::JsonGetPath
         | StdId::JsonGetPathStr
+        | StdId::JsonGetPathList
+        | StdId::JsonGetPathMap
         | StdId::JsonGetPathInt
         | StdId::JsonGetPathBool
         | StdId::JsonGetPathFloat

@@ -198,6 +198,23 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::none())
         }
+        // **ST-594 (VD-663)**: trích một cột; `idx < 0` trap; hàng ngắn ⇒ `""`.
+        StdId::CsvColumn => {
+            let rows = hang(name, &args[0], span)?;
+            let idx = so(name, &args[1], 1, span)?;
+            if idx < 0 {
+                return Err(loi(
+                    format!("`{name}`: chỉ số cột phải ≥ 0, được {idx}"),
+                    span,
+                ));
+            }
+            let idx = idx as usize;
+            let out: Vec<Value> = rows
+                .iter()
+                .map(|r| Value::Str(r.get(idx).cloned().unwrap_or_default()))
+                .collect();
+            Ok(Value::list(out))
+        }
         _ => unreachable!("dispatch::csv::goi chỉ nhận StdId::Csv*"),
     }
 }
