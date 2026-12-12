@@ -943,3 +943,5 @@ impl<'m> Th<'m> {
 // ST-252 (VD-246): test nội bộ cho hàng rào runtime (helper private, không gọi được từ integration test).
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_fastops;

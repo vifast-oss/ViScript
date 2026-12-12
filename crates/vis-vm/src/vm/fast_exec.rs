@@ -658,6 +658,51 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 commit(vm, 9, w);
                 pc += 9;
             }
+            FastOp::AddMapIndexInterpRemAssignToSlot {
+                map,
+                idx,
+                acc,
+                ci,
+                c,
+                w,
+            } => {
+                if has_writeback
+                    || (map as usize) >= ll
+                    || (idx as usize) >= ll
+                    || (acc as usize) >= ll
+                    || !preflight(vm, 10, w)
+                {
+                    break;
+                }
+                let (j, c) = match (&th.locals[lb + idx as usize], c) {
+                    (Value::Int(j), c) if *j >= 0 && c > 0 => (*j, c),
+                    _ => break,
+                };
+                let Some(Some(Ok(Value::Str(prefix)))) = vm.decoded_consts.get(ci as usize) else {
+                    break;
+                };
+                let phan_tu = {
+                    let Value::Map(m) = &th.locals[lb + map as usize] else {
+                        break;
+                    };
+                    let mut key = String::with_capacity(prefix.len() + 20);
+                    key.push_str(prefix);
+                    super::fast_ops::push_i64(&mut key, j % c);
+                    match m.get(&Value::Str(key)) {
+                        Some(Value::Int(x)) => *x,
+                        _ => break,
+                    }
+                };
+                let Value::Int(cur) = th.locals[lb + acc as usize] else {
+                    break;
+                };
+                let Some(moi) = cur.checked_add(phan_tu) else {
+                    break;
+                };
+                th.locals[lb + acc as usize] = Value::Int(moi);
+                commit(vm, 10, w);
+                pc += 10;
+            }
             FastOp::AddListIndexToSlot {
                 list,
                 idx,

@@ -374,6 +374,51 @@ pub(crate) fn compile_fast_code(
                 }
             }
 
+            // **ST-558 F5 (VD-638)** — gộp 10 lệnh `acc += m[prefix + str(idx % c)]`
+            // (mapbench). Chỉ fuse khi mọi slot là local và không có nhảy vào giữa;
+            // miss map / khoá không phải int / tràn / `c <= 0` / idx âm ⇒ exec bail về
+            // đường chuẩn từ `pc` nên giữ nguyên trap `VS0503`/`VS0507` byte-for-byte.
+            if pc + 10 <= n && no_inner_target(pc, 10) {
+                if let (
+                    Instr::LoadLocal(acc1),
+                    Instr::LoadLocal(map),
+                    Instr::Const(ci),
+                    Instr::LoadLocal(idx),
+                    Instr::Const(ck),
+                    Instr::Bin(BinOp::Rem),
+                    Instr::Interp(2),
+                    Instr::Index,
+                    Instr::Bin(BinOp::Add),
+                    store,
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                    code[pc + 6],
+                    code[pc + 7],
+                    code[pc + 8],
+                    code[pc + 9],
+                ) {
+                    let luu = matches!(store, Instr::Assign(s) | Instr::StoreLocal(s) if s == acc1);
+                    if luu && is_local(map) && is_local(idx) {
+                        if let Some(c) = const_int(decoded, ck) {
+                            ops[pc] = FastOp::AddMapIndexInterpRemAssignToSlot {
+                                map,
+                                idx,
+                                acc: acc1,
+                                ci,
+                                c,
+                                w: sum_w(bw, pc, 10),
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+
             // **ST-556 F4 (VD-636)** — tail `x ?? const`: thay Option trên đỉnh ngăn xếp.
             // Hai nhảy nội bộ (pc+1 → pc+4, pc+3 → pc+6) nên kiểm `in_edges` thủ công
             // thay `no_inner_target` (giống mẫu MapGetCoalesceInt).

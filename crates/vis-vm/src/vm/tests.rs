@@ -343,7 +343,10 @@ fn record_tach_dich_ghi_tai_cho_va_alias() {
     assert_eq!(ptr(&th.locals[0]), sau);
 }
 
-fn vm_with_funcs(funcs: Vec<vis_bytecode::Func>, consts: Vec<vis_bytecode::Const>) -> Vm<'static> {
+pub(super) fn vm_with_funcs(
+    funcs: Vec<vis_bytecode::Func>,
+    consts: Vec<vis_bytecode::Const>,
+) -> Vm<'static> {
     let m = Box::leak(Box::new(Module {
         version: vis_bytecode::VERSION,
         source_hash: [0u8; vis_bytecode::HASH_LEN],
@@ -354,7 +357,7 @@ fn vm_with_funcs(funcs: Vec<vis_bytecode::Func>, consts: Vec<vis_bytecode::Const
     Vm::new(m, "")
 }
 
-fn f(name: &str, nlocals: u16, code: Vec<Instr>) -> vis_bytecode::Func {
+pub(super) fn f(name: &str, nlocals: u16, code: Vec<Instr>) -> vis_bytecode::Func {
     let spans = vec![
         vis_bytecode::Span {
             start: 0,

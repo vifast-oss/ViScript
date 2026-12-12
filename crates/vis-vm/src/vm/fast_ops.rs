@@ -58,7 +58,7 @@ pub(super) fn fast_bin_int(op: BinOp, l: &Value, r: &Value) -> Option<Value> {
 /// toàn bộ chỉ để in một `i64`. Đường này ghi chữ số vào mảng stack rồi `push_str` một lần;
 /// kết quả **byte-identical** với `Display for i64` (kể cả `i64::MIN`, dấu `-`).
 #[inline]
-fn push_i64(s: &mut String, v: i64) {
+pub(super) fn push_i64(s: &mut String, v: i64) {
     let mut buf = [0u8; 20];
     let mut i = buf.len();
     let mut u: u128 = if v < 0 {
