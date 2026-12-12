@@ -883,6 +883,57 @@ ROUNDS[146] = {
     },
     "license": "# R146 — ViScript, vòng 146 (list/map + F2 fusion + ví dụ + i18n chốt) — sinh bởi gen_report_json.py\n",
 }
+# **R149**: API vòng 2 + get_str map + ví dụ mới.
+ROUNDS[149] = {
+    "head": "38bc2e1f",
+    "build_id": "R149-viscript-2026-12-12",
+    "commits": {
+        "ST-561g": ["cfe70dd7"],
+        "ST-568a": ["1c014858"],
+        "ST-567a": ["69e1efcf"],
+        "ST-569a": ["38bc2e1f"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-561g": "DONE cfe70dd7: ví dụ time.format/list.stdev/fs.modified; smoke 144/144",
+        "ST-567": "DONE: API 351→356 (list.count/take_while/drop_while + str.remove_prefix/suffix); 2 ca parity",
+        "ST-567a": "DONE 69e1efcf: gate PASS, smoke 144/144, diff 100k lech=0",
+        "ST-568": "DONE: F6/F7 dùng VisMap::get_str; map_lookup 10→8 ms (−20%), opt-bench 9→8 ms (−11,1%)",
+        "ST-568a": "DONE 1c014858: 0 hồi quy; gate PASS, diff 100k lech=0",
+        "ST-569": "DONE: API 359 (min_by/max_by/remove_at); hoà giữ đầu, remove_at trap biên",
+        "ST-569a": "DONE 38bc2e1f: 2 ca parity + trap; gate PASS, smoke 144/144, diff 100k lech=0",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — đã đóng ở ST-530a; dòng giữ trạng thái lịch sử BLOCKED.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại ST-568/567/569; smoke 144/144; psvn hoãn theo VD-618.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 ×3: get_str 69,0 s; ST-567 75,4 s; ST-569 69,4 s.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 590,
+        "note": "st567 2 ca; st569 2 ca; 8 unit fast_map*; smoke 144/144; doc-python 25/25; API-STD 359.",
+    },
+    "perf": {
+        "baseline": "map_lookup 10→8 ms; opt-bench 9→8 ms; mapbench 5 ms; trim 8 ms; fib_rec 20 ms.",
+        "host": "ps (Linux x86_64), release, taskset -c 2",
+        "linux_gate": "PASS: get_str −20%/−11,1%; mapbench/listbench/trim/fib_iter 0%; fib_rec median 20 ms hai bên.",
+        "windows_gate": "—: psvn hoãn theo VD-618.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "Không đổi VBC1; API 359.",
+    },
+    "license": "# R149 — ViScript, vòng 149 (API vòng 2 + get_str + ví dụ) — sinh bởi gen_report_json.py\n",
+}
 # **R148**: thư viện thường dùng (6+1+1+1 hàm), docs sâu, kiểm chứng R147.
 ROUNDS[148] = {
     "head": "2f2164b6",

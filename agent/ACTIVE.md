@@ -38,7 +38,7 @@
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..640`) · [`reports/R148-viscript.md`](reports/R148-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..640`) · [`reports/R149-viscript.md`](reports/R149-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---|---|
