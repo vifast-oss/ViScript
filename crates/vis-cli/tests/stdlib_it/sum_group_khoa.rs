@@ -76,3 +76,52 @@ fn khoa_hop_le_van_qua_check() {
         assert_eq!(c, 0, "khoá hợp lệ phải qua check: {out}");
     }
 }
+
+/// **ST-690 (VD-742)** — 8 hàm điều kiện (`FnBool`) chối lambda trả kiểu đã biết ≠ `bool`
+/// tại `check`, thay vì `check` xanh rồi trap `VS0501`.
+#[test]
+fn ham_dieu_kien_tra_khong_bool_bi_choli_tai_check() {
+    for ten in [
+        "partition",
+        "find",
+        "position",
+        "any",
+        "all",
+        "count",
+        "take_while",
+        "drop_while",
+    ] {
+        let body = format!("print(list.{ten}([1, 2], x => x + 1))");
+        let (c, out) = check("fnbool", &body);
+        assert_eq!(c, 1, "`{ten}` phải lỗi tĩnh, được {c}: {out}");
+        assert!(out.contains("VS0412"), "{out}");
+        assert!(
+            out.contains("hàm điều kiện phải trả `bool`"),
+            "`{ten}` thiếu thông điệp: {out}"
+        );
+    }
+}
+
+/// **ST-690 (VD-742)** — khoá `sort_by`/`min_by`/`max_by` phải so sánh được; bool/list bị
+/// chối tại `check`, còn `int`/`float`/`str` vẫn qua.
+#[test]
+fn khoa_khong_so_sanh_duoc_bi_choli_tai_check() {
+    for body in [
+        "print(list.sort_by([1, 2], x => true))",
+        "print(list.sort_by([1, 2], x => [x]))",
+        "print(list.min_by([1, 2], x => [x]))",
+        "print(list.max_by([1, 2], x => true))",
+    ] {
+        let (c, out) = check("khoa-xau", body);
+        assert_eq!(c, 1, "phải lỗi tĩnh, được {c}: {out}");
+        assert!(out.contains("khoá phải so sánh được"), "{out}");
+    }
+    for body in [
+        "print(list.sort_by([2.5, 1.5], x => x))",
+        "print(list.sort_by([\"b\", \"a\"], x => x))",
+        "print(list.min_by([{d: 1.5}, {d: 2.5}], r => r.d))",
+    ] {
+        let (c, out) = check("khoa-tot", body);
+        assert_eq!(c, 0, "khoá hợp lệ phải qua check: {out}");
+    }
+}

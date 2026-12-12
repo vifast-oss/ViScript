@@ -409,6 +409,13 @@ impl<'a> Checker<'a> {
                     _ => match row.id {
                         BuiltinMethodId::ListMap => {
                             let f = arg_tys.first().cloned().unwrap_or(Type::Error);
+                            // **ST-690 (VD-742)**: `map` cần hàm **1 tham số** — trước đây
+                            // hàm 2 tham số qua `check` rồi trap ở `collect()`.
+                            if let Type::Fn(params, _) = &f {
+                                if params.len() != 1 {
+                                    self.diag(MISMATCH, "`map` cần hàm **1 tham số**", span);
+                                }
+                            }
                             match f {
                                 Type::Fn(_, ret) => Type::List(ret),
                                 Type::Error => Type::List(Box::new(Type::Error)),
@@ -536,6 +543,11 @@ impl<'a> Checker<'a> {
                     _ => match row.id {
                         BuiltinMethodId::StreamMap => {
                             let f = arg_tys.first().cloned().unwrap_or(Type::Error);
+                            if let Type::Fn(params, _) = &f {
+                                if params.len() != 1 {
+                                    self.diag(MISMATCH, "`map` cần hàm **1 tham số**", span);
+                                }
+                            }
                             match f {
                                 Type::Fn(_, ret) => Type::Stream(ret),
                                 Type::Error => Type::Stream(Box::new(Type::Error)),

@@ -41,7 +41,18 @@ impl<'a> Checker<'a> {
         let mut tys: Vec<Type> = Vec::with_capacity(args.len());
         for (i, a) in args.iter().enumerate() {
             let mut ctx = false;
-            if i == 1 && matches!(ngan, "list.sum_by" | "list.group_by") {
+            // **ST-690 (VD-742)**: lambda của `FnBool`/`FnKhoa`/`FnStr` nhận kiểu phần tử
+            // **list** (đối số 1) để kiểm kiểu trả ngay tại `check`.
+            if i > 0
+                && matches!(
+                    sig.params.get(i),
+                    Some(
+                        vis_hir::stdlib::Ty::FnBool
+                            | vis_hir::stdlib::Ty::FnKhoa
+                            | vis_hir::stdlib::Ty::FnStr
+                    )
+                )
+            {
                 if let Some(Type::List(elem)) = tys.first() {
                     if !elem.is_error_or_unknown() {
                         self.muc_tieu_lambda.push((**elem).clone());
@@ -82,9 +93,11 @@ impl<'a> Checker<'a> {
                 // thay vì `check` xanh rồi trap `VS0501` ở tầng chạy.
                 if matches!(
                     mong,
-                    vis_hir::stdlib::Ty::FnKhoa | vis_hir::stdlib::Ty::FnStr
+                    vis_hir::stdlib::Ty::FnKhoa
+                        | vis_hir::stdlib::Ty::FnStr
+                        | vis_hir::stdlib::Ty::FnBool
                 ) {
-                    kiem_khoa_rieng(self, ngan, that, args[i].span());
+                    kiem_lambda_ret(self, ngan, mong, that, args[i].span());
                 }
                 ham.push((i, that.clone()));
                 continue;
@@ -554,32 +567,61 @@ impl<'a> Checker<'a> {
 /// **ST-682 (VD-732)** — khoá **riêng** của `list.sum_by` (`int`) và `list.group_by` (`str`):
 /// `FnKhoa`/`FnStr` vốn là ngoại lệ "tầng chạy kiểm", nên trước đây `check` xanh rồi trap
 /// `VS0501`. Chỉ chối khi kiểu trả **đã biết** và sai; `{error}`/`{unknown}` giữ nguyên.
-pub(super) fn kiem_khoa_rieng(c: &mut Checker, full: &str, that: &Type, span: vis_syntax::Span) {
-    let (mong, goi_y) = match full {
-        "list.sum_by" => ("int", " — khoá `float` dùng `list.sum_float(xs.map(f))`"),
-        "list.group_by" => ("str", " — đổi khoá bằng `str(x)`"),
-        _ => return,
-    };
+pub(super) fn kiem_lambda_ret(
+    c: &mut Checker,
+    full: &str,
+    mong: &vis_hir::stdlib::Ty,
+    that: &Type,
+    span: vis_syntax::Span,
+) {
     let Type::Fn(_, ret) = that else {
         return;
     };
-    if ret.is_error_or_unknown() {
+    if ret.is_error_or_unknown() || c.la_than(ret) {
         return;
     }
-    let dung = matches!(
-        (full, &**ret),
-        ("list.sum_by", Type::Int) | ("list.group_by", Type::Str)
-    );
-    if !dung {
-        c.diag(
-            MISMATCH,
-            format!(
-                "`std.{full}`: khoá phải `{mong}`, được `{}`{goi_y}",
-                c.show(ret)
+    let (dung, msg) = match mong {
+        vis_hir::stdlib::Ty::FnBool => {
+            (matches!(**ret, Type::Bool), "hàm điều kiện phải trả `bool`")
+        }
+        vis_hir::stdlib::Ty::FnStr => (matches!(**ret, Type::Str), "khoá phải `str`"),
+        vis_hir::stdlib::Ty::FnKhoa => match full {
+            "list.sum_by" => (matches!(**ret, Type::Int), "khoá phải `int`"),
+            "list.sort_by" | "list.sort_by_desc" | "list.min_by" | "list.max_by" => (
+                matches!(
+                    **ret,
+                    Type::Int
+                        | Type::Float
+                        | Type::Str
+                        | Type::Size
+                        | Type::Duration
+                        | Type::Percent
+                        | Type::Char
+                        | Type::Bytes
+                        | Type::Path
+                ),
+                "khoá phải so sánh được (`int`/`float`/`str`/…)",
             ),
-            span,
-        );
+            _ => return,
+        },
+        _ => return,
+    };
+    if dung {
+        return;
     }
+    let goi_y = match mong {
+        vis_hir::stdlib::Ty::FnBool => " — gợi ý: `x => x > 0`",
+        vis_hir::stdlib::Ty::FnStr => " — đổi khoá bằng `str(x)`",
+        vis_hir::stdlib::Ty::FnKhoa if full == "list.sum_by" => {
+            " — khoá `float` dùng `list.sum_float(xs.map(f))`"
+        }
+        _ => "",
+    };
+    c.diag(
+        MISMATCH,
+        format!("`std.{full}`: {msg}, được `{}`{goi_y}", c.show(ret)),
+        span,
+    );
 }
 
 impl Checker<'_> {

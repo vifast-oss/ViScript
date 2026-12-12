@@ -144,18 +144,16 @@ fn tron_int_va_str_la_vs0412_tinh() {
 }
 
 #[test]
-fn khoa_bool_bao_vs0501_va_neu_kieu_that() {
+fn khoa_bool_bi_choli_tai_check() {
     let d = tam("bool");
     let src = "use std.list\nfn main():\n    print(list.sort_by([1, 2], x => x > 1))\n";
     let (c, _, e) = hai_duong(&d, "bool", src, "vis");
-    // **R9 (VD-178, C1)**: lỗi chạy có mã ⇒ exit **101** (trước: 1).
-    assert_eq!(c, 101, "stderr: {e}");
-    assert!(e.contains("VS0501"), "stderr: {e}");
-    // Thông điệp nêu **giá trị khoá thật** (`show()` của `false` — cùng quy ước thông điệp cũ).
-    assert!(e.contains("`false`"), "phải nêu khoá thật: {e}");
+    // **ST-690 (VD-741)**: khoá `bool` bị chối tại `check` (VS0412), không còn trap 101.
+    assert_eq!(c, 2, "stderr: {e}");
+    assert!(e.contains("VS0412"), "stderr: {e}");
     assert!(
-        e.contains("`int`") && e.contains("`str`"),
-        "hợp đồng mới phải nêu `int` hoặc `str`: {e}"
+        e.contains("khoá phải so sánh được") && e.contains("bool"),
+        "thông điệp phải nêu kiểu khoá: {e}"
     );
     let _ = std::fs::remove_dir_all(&d);
 }

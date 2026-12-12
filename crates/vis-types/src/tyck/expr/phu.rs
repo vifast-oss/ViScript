@@ -298,8 +298,18 @@ pub(crate) fn kiem_std_method(
     for (i, a) in args.iter().enumerate() {
         // **ST-682 (VD-732)**: `sum_by`/`group_by` — lambda biết kiểu phần tử của list để
         // chối khoá sai tại `check` (không đợi trap `VS0501`).
+        let ky_vong = f.params.get(i + 1);
+        let ham = i == 0
+            && matches!(
+                ky_vong,
+                Some(
+                    vis_hir::stdlib::Ty::FnBool
+                        | vis_hir::stdlib::Ty::FnKhoa
+                        | vis_hir::stdlib::Ty::FnStr
+                )
+            );
         let mut ctx = false;
-        if i == 0 && (full == "list.sum_by" || full == "list.group_by") {
+        if ham {
             if let Type::List(elem) = recv {
                 if !elem.is_error_or_unknown() {
                     c.muc_tieu_lambda.push((**elem).clone());
@@ -311,8 +321,8 @@ pub(crate) fn kiem_std_method(
         if ctx {
             c.muc_tieu_lambda.pop();
         }
-        if i == 0 && (full == "list.sum_by" || full == "list.group_by") {
-            super::builtin::kiem_khoa_rieng(c, &full, &at, a.span());
+        if let Some(mong) = ky_vong.filter(|_| ham) {
+            super::builtin::kiem_lambda_ret(c, &full, mong, &at, a.span());
         }
         if let Some(p) = f.params.get(i + 1) {
             let pt = crate::tyck::thay_gen(&p.sang_type(), &bang);

@@ -69,17 +69,18 @@ fn main():
 
 #[test]
 fn hof_arity_va_tran_byte_bang() {
-    // Lambda 2 đối số cho HOF 1 đối số ⇒ `VS0501` arity, cùng văn bản cả hai engine.
+    // **ST-690 (VD-742)**: lambda 2 đối số cho HOF 1 đối số bị chối tại `check` (VS0412);
+    // trước đây `check` xanh rồi trap `VS0501` ở lúc chạy.
     let arity =
         "use std.list\nfn main():\n    let xs = [1, 2, 3]\n    print(xs.map((a, b) => a + b))\n";
     let a = chay("arity", arity, false);
     let b = chay("arity", arity, true);
-    assert_eq!(a.0, 101, "interp stderr: {}", a.2);
-    assert_eq!(b.0, 101, "vm stderr: {}", b.2);
+    assert_eq!(a.0, 2, "interp stderr: {}", a.2);
+    assert_eq!(b.0, 2, "vm stderr: {}", b.2);
     for (ten, t) in [("interp", &a), ("vm", &b)] {
-        assert!(t.2.contains("VS0501"), "[{ten}] stderr: {}", t.2);
+        assert!(t.2.contains("VS0412"), "[{ten}] stderr: {}", t.2);
         assert!(
-            t.2.contains("hàm `<fn>` cần 2 đối số, được 1"),
+            t.2.contains("`map` cần hàm **1 tham số**"),
             "[{ten}] phải cùng thông điệp arity: {}",
             t.2
         );

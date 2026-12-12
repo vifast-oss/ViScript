@@ -84,9 +84,16 @@ fn main():
 fn main():
     print(list.partition([1, 2], n => n + 1))
 "#;
+    // **ST-690 (VD-742)**: hàm điều kiện trả `int` bị chối tại `check` (VS0412).
     let (c, o, e) = hai_duong(loc);
-    assert_eq!(c, 101, "hàm lọc trả `int` phải trap runtime; stdout: {o}");
-    assert!(e.contains("hàm lọc phải trả `bool`"), "stderr: {e}");
+    assert_eq!(
+        c, 2,
+        "hàm điều kiện trả `int` phải là lỗi tĩnh; stdout: {o}"
+    );
+    assert!(
+        e.contains("VS0412") && e.contains("hàm điều kiện phải trả `bool`"),
+        "stderr: {e}"
+    );
 }
 
 /// **Sóng 162 (VD-560)** — `unique`/`frequency` dùng `VisMap` (băm) thay quét tuyến tính:
