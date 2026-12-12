@@ -128,7 +128,9 @@ Khuyến nghị: giữ **mã ổn định**, dịch **mẫu câu có tham số**
 runtime khi câu chi tiết còn ghép tại chỗ (sẽ ra bản dịch nửa Việt nửa Anh).
 Chẩn đoán runtime vẫn tiếng Việt — lý do ổn định thông điệp/golden và lộ trình 3 pha ở
 [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Mã `VSxxxx` không đổi theo ngôn ngữ, nên script
-của bạn có thể bắt mã thay vì so chuỗi.
+của bạn có thể bắt mã thay vì so chuỗi. `vis check --json` còn phát `suggestion`
+(`title`/`replacement`/vị trí) khi có gợi ý sửa máy đọc được — script/editor dùng trực tiếp,
+không phải so chuỗi thông điệp.
 
 ## 10. Duyệt map và dựng map từ danh sách cặp thế nào?
 
@@ -183,7 +185,33 @@ gói từ chối khi chương trình còn lỗi hoặc có đường dẫn khôn
 tên thiết bị Windows). Hiện gói mang **nguồn** (`kind = 1`); `kind = 2` dành cho bytecode ở phase
 sau. Chi tiết: [`cli.md`](cli.md) §2c, [`xu-ly-du-an.md`](xu-ly-du-an.md) §8.
 
-## 13. Nên đọc gì tiếp?
+## 13. Làm sao trả JSON từ server?
+
+Handler của `http.serve`/`http.serve_once` trả `HttpResp`; dùng `http.json(status, value)` để
+mã hoá JSON compact và tự đặt `Content-Type: application/json`:
+
+```python
+use std.http
+use std.map
+
+fn main():
+    let xu_ly = fn(req):
+        let p = map.get_or(req, "path", "/")
+        if p == "/health":
+            http.json(200, {"ok": true})
+        else:
+            http.json(404, {"loi": "khong thay " + p})
+    match http.serve_once("127.0.0.1:8080", xu_ly):
+        Ok(_): print("xong")
+        Err(e): print("lỗi: " + e.message)
+```
+
+Nhiều trường khác kiểu (`bool` + `int`) thì dựng bản ghi `type KQ derives Json` rồi truyền vào —
+map literal của ViScript phải đồng nhất kiểu. Hướng dẫn đầu-cuối:
+[`huong-dan-webhook.md`](huong-dan-webhook.md); chi tiết trần/kết nối:
+[`xu-ly-http.md`](xu-ly-http.md) §8.
+
+## 14. Nên đọc gì tiếp?
 
 - Mới bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) và [`getting-started.md`](getting-started.md).
 - Tra nhanh cú pháp: [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
@@ -191,4 +219,5 @@ sau. Chi tiết: [`cli.md`](cli.md) §2c, [`xu-ly-du-an.md`](xu-ly-du-an.md) §8
   [Rust](xu-ly-tu-rust.md) · [Java](xu-ly-tu-java.md) · [Go](xu-ly-tu-go.md) ·
   [C/C++](xu-ly-tu-c.md) · [Kotlin](xu-ly-tu-kotlin.md) · [C#](xu-ly-tu-csharp.md) ·
   [Swift](xu-ly-tu-swift.md).
+- Việc thật đầu-cuối: [webhook JSON](huong-dan-webhook.md) · [ETL CSV → JSON](huong-dan-etl.md).
 - Toàn bộ module: [`thu-vien-chuan.md`](thu-vien-chuan.md).
