@@ -10,3 +10,4 @@ pub(crate) mod plugin;
 pub(crate) mod run;
 pub(crate) mod run_cmd;
 pub(crate) mod version;
+pub(crate) mod watch;
