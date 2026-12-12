@@ -454,3 +454,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - A/B `str.split` (ghim CPU 2, 5 runs, loadavg 2,2–2,9): baseline **2,999–3,026 ms**; reserve đúng
   số phần **2,881 ms** (−4,0%); reserve 16 chỗ **2,955 ms** (−1,5%). Dưới ngưỡng ≥5% ⇒ **revert**,
   cây mã sạch; ghi bằng chứng để lần sau không thử lại mù.
+
+## 33. `vis-state-check` kiểm README + tài liệu API (ST-748)
+
+- `VD-782`: đọc thêm `README.md`, `docs/thu-vien-chuan.md`, `docs/COMPATIBILITY.md`; neo và so
+  `API-STD` + số module với `agent/API-STD.txt`; tệp vắng (cây thử) bỏ qua.
+- Cây thật OK; cây thử README `999` ⇒ `SỐ-LIỆU API-STD: sổ ghi 999 ≠ thực tế 414 (README.md:471)`,
+  exit 1; fixture mới ca 39.
+- `test/fixtures/run_fixtures.sh` **PASS 44** (ca 35 "R11: README lệch bị bắt"); không đổi API.

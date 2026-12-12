@@ -10401,3 +10401,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định FAQ**: §9 nêu `check --json suggestion`; thêm §13 "Làm sao trả JSON từ server?" (`http.serve_once` + `http.json`, bản ghi `derives Json`); §14 thêm link `huong-dan-webhook.md`/`huong-dan-etl.md`; đổi số mục cũ 13 → 14.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block FAQ `vis check` xanh; docs-check **614 liên kết / 111 tệp**; cây mã sạch sau revert (`git status` không còn `split.rs`).
+
+### VD-782 — ST-748: `vis-state-check` kiểm cả README và tài liệu API người dùng (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: sổ điều khiển đã được `vis-state-check` đối chiếu, nhưng `README.md`, `docs/thu-vien-chuan.md`, `docs/COMPATIBILITY.md` vẫn trôi lệch (đã ghi 401 khi thực tế 413/414) vì không có cổng nào bắt.
+- **Quyết định**: mở rộng `bin/vis-state-check`: đọc thêm 3 tệp, neo dòng `API-STD = ` (README), `Mốc hiện tại trên \`main\`` (thu-vien-chuan), `` `main` hiện hành`` (COMPATIBILITY) và so số hàm/số module với `agent/API-STD.txt`; tệp vắng (cây thử) thì bỏ qua. Thêm ca fixture 39: README lệch ⇒ đỏ.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ công cụ + fixture.
+- **Bằng chứng**: cây thật `vis-state-check: OK`; cây thử README `API-STD = 999` ⇒ `SỐ-LIỆU API-STD: sổ ghi 999 ≠ thực tế 414 (README.md:471)`, exit 1; `test/fixtures/run_fixtures.sh` **PASS 44** (ca 35 "R11: README lệch bị bắt").
