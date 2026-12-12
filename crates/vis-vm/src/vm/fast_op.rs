@@ -156,6 +156,15 @@ pub(crate) enum FastOp {
         val: bool,
         w: u32,
     },
+    /// **ST-538 F1 (VD-631)** — `LoadLocal(g); LoadLocal(i); LoadLocal(g); LoadLocal(i);
+    /// Index; Const(c); Bin(Add); Set; Assign|StoreLocal(g)` (9 lệnh), `g` ô global:
+    /// `xs[i] = xs[i] + c` tại chỗ trên slot global (COW/tràn/biên giữ nguyên).
+    IncGlobalListIndexLocalConst {
+        list: u16,
+        idx: u16,
+        c: i64,
+        w: u32,
+    },
     /// **Sóng 115** — vòng marking `idx` theo bước `step` (14 lệnh):
     /// `LoadLocal(idx); LoadLocal(limit); Bin(Le); JumpIfFalse(exit);
     /// LoadLocal(list); LoadLocal(idx); ConstBool(val); Set; Assign(list);

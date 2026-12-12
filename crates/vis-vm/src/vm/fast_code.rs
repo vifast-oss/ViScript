@@ -249,6 +249,47 @@ pub(crate) fn compile_fast_code(
                 }
             }
 
+            // **ST-538 F1 (VD-631)** — 9-lệnh ghi `xs[i] = xs[i] + c` với `xs` ô **global**
+            // (`GLOBAL_SLOT_BASE + k`): gộp 9 dispatch thành 1, cập nhật tại chỗ qua
+            // `Rc::make_mut` trên slot global. Mọi lỗi ⇒ bail, chạy lại 9 lệnh gốc.
+            if pc + 9 <= n && no_inner_target(pc, 9) {
+                if let (
+                    Instr::LoadLocal(g1),
+                    Instr::LoadLocal(idx1),
+                    Instr::LoadLocal(g2),
+                    Instr::LoadLocal(idx2),
+                    Instr::Index,
+                    Instr::Const(ci),
+                    Instr::Bin(BinOp::Add),
+                    Instr::Set,
+                    store,
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                    code[pc + 6],
+                    code[pc + 7],
+                    code[pc + 8],
+                ) {
+                    let luu_g = matches!(store, Instr::Assign(s) | Instr::StoreLocal(s) if s == g1);
+                    if g1 == g2 && g1 >= GLOBAL_SLOT_BASE && is_local(idx1) && idx1 == idx2 && luu_g
+                    {
+                        if let Some(ci) = const_int(decoded, ci) {
+                            ops[pc] = FastOp::IncGlobalListIndexLocalConst {
+                                list: g1,
+                                idx: idx1,
+                                c: ci,
+                                w: sum_w(bw, pc, 9),
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+
             // 9-lệnh: `LoadLocal(m); LoadLocal(k); CallMethod("get",1); Dup; JumpIfNone(3);
             // UnwrapOpt; Jump(3); Pop; ConstInt(def)` (chỉ có 1 cạnh nội bộ vào pc+7).
             if pc + 9 <= n {

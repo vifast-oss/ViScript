@@ -7,6 +7,7 @@
 
 use std::rc::Rc;
 
+use vis_bytecode::GLOBAL_SLOT_BASE;
 use vis_core::value::Value;
 
 use super::fast_code::FastOp;
@@ -599,6 +600,42 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 }
                 commit(vm, 5, w);
                 pc += 5;
+            }
+            FastOp::IncGlobalListIndexLocalConst { list, idx, c, w } => {
+                if has_writeback || (idx as usize) >= ll || !preflight(vm, 9, w) {
+                    break;
+                }
+                let i = match th.locals[lb + idx as usize] {
+                    Value::Int(i) if i >= 0 => i as usize,
+                    _ => break,
+                };
+                let gi = match (list as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
+                    Some(g) if g < vm.globals.len() => g,
+                    _ => break,
+                };
+                // Kiểm **trước** mọi ghi: sai ⇒ rơi về 9 lệnh gốc giữ nguyên trap/span.
+                let cu = match vm.globals[gi].as_ref() {
+                    Some(Value::List(rc)) if i < rc.len() => match &rc[i] {
+                        Value::Int(x) => *x,
+                        _ => break,
+                    },
+                    _ => break,
+                };
+                let Some(moi) = cu.checked_add(c) else {
+                    break;
+                };
+                // take() tách Rc khỏi ô global ⇒ `make_mut` thấy unique khi không alias (O(1));
+                // có alias thì clone đúng ngữ nghĩa giá trị (bản cũ giữ nguyên).
+                let mut slot = vm.globals[gi].take();
+                if let Some(Value::List(rc)) = slot.as_mut() {
+                    Rc::make_mut(rc)[i] = Value::Int(moi);
+                } else {
+                    vm.globals[gi] = slot;
+                    break;
+                }
+                vm.globals[gi] = slot;
+                commit(vm, 9, w);
+                pc += 9;
             }
             FastOp::SetListStrideConstBool {
                 list,

@@ -1161,3 +1161,111 @@ fn tiny_lambda_call_1_khop_va_tran_so() {
         _ => panic!("expected trap"),
     }
 }
+
+// **ST-538 F1 (VD-631)** — superinstruction `xs[i] = xs[i] + c` với `xs` ô global.
+fn inc_global_code() -> Vec<Instr> {
+    vec![
+        Instr::LoadLocal(GLOBAL_SLOT_BASE),
+        Instr::LoadLocal(0),
+        Instr::LoadLocal(GLOBAL_SLOT_BASE),
+        Instr::LoadLocal(0),
+        Instr::Index,
+        Instr::Const(0),
+        Instr::Bin(vis_hir::BinOp::Add),
+        Instr::Set,
+        Instr::Assign(GLOBAL_SLOT_BASE),
+    ]
+}
+
+fn inc_global_vm(code: Vec<Instr>) -> Vm<'static> {
+    let consts = vec![vis_bytecode::Const {
+        kind: 0,
+        text: "1".into(),
+    }];
+    let mut vm = vm_with_funcs(vec![f("main", 1, code)], consts);
+    vm.globals = vec![Some(Value::list(vec![Value::Int(10)]))];
+    vm
+}
+
+#[test]
+fn fast_inc_global_list_index_matcher_va_exec() {
+    let mut vm = inc_global_vm(inc_global_code());
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::IncGlobalListIndexLocalConst {
+                list,
+                idx: 0,
+                c: 1,
+                ..
+            } if list == GLOBAL_SLOT_BASE
+        ),
+        "matcher phải nhận IncGlobalListIndexLocalConst"
+    );
+    let mut th = Th::new(vm.m, 0, vec![Value::Int(0)], CapturedEnv::Empty);
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(vm.steps, 9, "commit đúng 9 bước");
+    assert_eq!(
+        vm.globals[0].as_ref().map(Value::show).as_deref(),
+        Some("[11]")
+    );
+}
+
+#[test]
+fn fast_inc_global_list_index_alias_giu_ban_cu() {
+    let mut vm = inc_global_vm(inc_global_code());
+    let Some(Value::List(rc)) = vm.globals[0].clone() else {
+        panic!("global phải là list");
+    };
+    let alias = Value::List(rc); // chia sẻ Rc với ô global
+    let mut th = Th::new(vm.m, 0, vec![Value::Int(0)], CapturedEnv::Empty);
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(
+        vm.globals[0].as_ref().map(Value::show).as_deref(),
+        Some("[11]")
+    );
+    assert_eq!(alias.show(), "[10]", "alias phải giữ bản cũ (COW)");
+}
+
+#[test]
+fn fast_inc_global_list_index_bail_giu_nguyen() {
+    // Chỉ số âm / ngoài biên / tràn: bail trước khi ghi, không commit.
+    for (local, glob) in [
+        (Value::Int(-1), Value::Int(10)),
+        (Value::Int(1), Value::Int(10)),
+        (Value::Int(0), Value::Int(i64::MAX)),
+    ] {
+        let mut vm = inc_global_vm(inc_global_code());
+        vm.globals = vec![Some(Value::list(vec![glob.clone()]))];
+        let mut th = Th::new(vm.m, 0, vec![local], CapturedEnv::Empty);
+        let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+        assert_eq!(vm.steps, 0, "bail không được commit");
+        assert_eq!(
+            vm.globals[0].as_ref().map(Value::show).as_deref(),
+            Some(Value::list(vec![glob]).show().as_str()),
+            "bail phải giữ nguyên list"
+        );
+    }
+}
+
+#[test]
+fn fast_inc_global_list_index_jump_vao_giua_khong_fuse() {
+    let code = vec![
+        Instr::Jump(5),
+        Instr::LoadLocal(GLOBAL_SLOT_BASE),
+        Instr::LoadLocal(0),
+        Instr::LoadLocal(GLOBAL_SLOT_BASE),
+        Instr::LoadLocal(0),
+        Instr::Index,
+        Instr::Const(0),
+        Instr::Bin(vis_hir::BinOp::Add),
+        Instr::Set,
+        Instr::Assign(GLOBAL_SLOT_BASE),
+        Instr::Return,
+    ];
+    let vm = inc_global_vm(code);
+    assert!(
+        matches!(vm.fast_code[0][1], super::fast_code::FastOp::None),
+        "có đích nhảy vào giữa chuỗi ⇒ không fuse"
+    );
+}
