@@ -2975,3 +2975,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-566 | **(ST-566 · `VD-644`) thêm `fs.modified(path)` epoch ms, symlink không đi theo (API 351)** | ST-565 / VD-644 | 0,25 ngày | DONE | DONE: API 351; parity tệp/thư mục/thiếu; host-parity 87; gate PASS, smoke 138/138, diff 100k lech=0 |
 | ST-568 | **(ST-568 · `VD-645`) F6/F7 dùng `VisMap::get_str`, bỏ cấp phát Value::Str mỗi vòng** | ST-566 / VD-645 | 0,25 ngày | DONE | DONE: map_lookup 10→8 ms (−20%), opt-bench 9→8 ms (−11,1%); 0 hồi quy; gate PASS, diff 100k lech=0 |
 | ST-567 | **(ST-567 · `VD-646`) thêm `list.count/take_while/drop_while` + `str.remove_prefix/remove_suffix` (API 356)** | ST-566 / VD-646 | 0,25 ngày | DONE | DONE: API 356; 2 ca parity; gate PASS, smoke 144/144, diff 100k lech=0 |
+| ST-569 | **(ST-569 · `VD-647`) thêm `list.min_by/max_by/remove_at` (API 359)** | ST-567 / VD-647 | 0,25 ngày | DONE | DONE: API 359; 2 ca parity + trap biên; gate PASS, smoke 144/144, diff 100k lech=0 |

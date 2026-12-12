@@ -9334,3 +9334,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st567_common` 2 ca parity interp≡VM — count rỗng/chẵn, take/drop while dừng sớm/toàn bộ/rỗng, remove prefix/suffix khớp/không/rỗng/Unicode; `stdid_tests`/`types_it` 356; `api_std_khop_code` PASS.
 - **Cổng**: `gate --fast` **PASS** (smoke 144/144); `vis-diff 100000` **lech=0** (seed `3523158054`, 75,4 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.
+
+### VD-647 — Sóng ST-569: `list.min_by/max_by/remove_at` (API 359) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit API vòng 2 — Muse đề xuất `min_by`/`max_by` (thay mẫu sort rồi lấy đầu/cuối) và `remove_at` (thay vòng lọc thủ công); Iceman không phản đối. Chữ ký dùng `Ty::FnKhoa` (`fn(T) -> int | str`) như `list.sort_by`; append cuối registry; `API-STD = 359`.
+- **Bổ sung**: `list.min_by`/`max_by` gọi khoá **một lần**/phần tử, so `cmp_value`, rỗng ⇒ `None`, hoà giữ **phần tử đầu**; `list.remove_at` trả **danh sách mới**, âm/ngoài biên trap `VS0501` (cùng chính sách `take/drop/slice`), gốc không đổi.
+- **Test**: `st569_common` 2 ca — min/max theo khoá int + hoà + rỗng + khoá str; remove_at giữa/đầu/cuối + gốc bất biến; ca âm/ngoài biên trap ở cả hai engine; `stdid_tests`/`types_it` 359.
+- **Cổng**: `gate --fast` **PASS** (smoke 144/144); `vis-diff 100000` **lech=0** (seed `3523158054`, 69,4 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED. (`map.entries` vẫn NO-GO do `Ty` cặp dị kiểu.)
