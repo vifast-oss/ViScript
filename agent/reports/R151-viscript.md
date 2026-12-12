@@ -45,7 +45,27 @@ Kết quả:
 - Fixtures: 6 ca mới (thiếu allowlist, ngoài allowlist, tăng trần, mục thừa, header lệch, đúng trần xanh);
   `test/fixtures/run_fixtures.sh` **PASS** (30 ca).
 
-## 3. Kiểm chứng
+## 3. A3 — tách `vm/tests.rs` + `fast_code.rs` (`ST-715a/b`)
+
+Mục tiêu: không tệp `crates/*/src/**/*.rs` nào > 1.000 dòng; **chỉ di chuyển mã**, 0 đổi hành vi.
+
+Kết quả:
+
+- `vm/tests.rs` 1.449 → `vm/tests/` 9 tệp: `mod.rs` 13, `common.rs` 79, `khung.rs` 161,
+  `vong_lap.rs` 250, `ghi_tai_cho.rs` 80, `fastop_so_hoc.rs` 225, `fastop_ds.rs` 178,
+  `fastop_map.rs` 91, `fastop_khac.rs` 368 (max **368**). Giữ nguyên path `vis_vm::vm::tests`;
+  `pub(crate) use common::{f, vm_with_funcs}` để `tests_fastops.rs` cũ không đổi.
+  `super::fast_code::*`/`super::fast_exec::*` → `crate::vm::…` vì tầng module sâu thêm 1.
+- `fast_code.rs` 1.375 → **318** + `fast_code/{mau_vong_lap.rs 400, mau_map_tail.rs 98,
+  mau_ds_so_hoc.rs 635}`. Ba `macro_rules!` (`#[macro_use]`) chứa **nguyên văn** 16 khối mẫu
+  theo đúng thứ tự ưu tiên; ngữ cảnh (`ops, pc, n, code, decoded, bw, in_edges,
+  no_inner_target, m`) truyền qua **tham số macro** (macro_rules! hygienic với biến cục bộ)
+  nên mã sau khai triển **y hệt** bản gốc — kiểm bằng so token: 17.429 token khớp (khác duy nhất
+  1 dấu phẩy cuối tuple do `rustfmt`).
+- `allowlist R1-mềm`: 8 → 6 mục (xoá `vm/tests.rs`, `vm/fast_code.rs`).
+- 43 lib test `vis-vm` xanh; `cargo test --workspace` **4776/0/5**; `vis-diff 100000` **lech=0**.
+
+## 4. Kiểm chứng
 
 | Hạng mục | Kết quả |
 |---|---|
