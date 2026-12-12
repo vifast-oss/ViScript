@@ -149,7 +149,22 @@ fn main():
 
 Chi tiết: [`phuong-thuc-loi.md`](phuong-thuc-loi.md) §3, [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.2.
 
-## 11. Nên đọc gì tiếp?
+## 11. Có chế độ tự chạy lại khi sửa tệp không?
+
+Có — `vis watch` quét metadata rồi chạy lại `check`/`test`/`run` sau mỗi thay đổi (debounce),
+thông báo watcher ra stderr:
+
+```sh
+vis watch check app.vis          # sửa ⇒ chạy lại vis check
+vis watch test test/sem          # theo dõi cả thư mục test
+vis watch run app.vis -- --port 8080
+vis watch --once check app.vis   # CI: chạy một lần, trả mã thoát
+```
+
+`test` nhận thư mục; `check`/`run` cần tệp (thư mục ⇒ exit 2 nêu rõ). `--poll` mặc định 300 ms
+(tối thiểu 50), Ctrl-C để dừng. Chi tiết: [`cli.md`](cli.md) §2b.
+
+## 12. Nên đọc gì tiếp?
 
 - Mới bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) và [`getting-started.md`](getting-started.md).
 - Tra nhanh cú pháp: [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
