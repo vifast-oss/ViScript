@@ -17,7 +17,7 @@ REAL_GREP="$(command -v grep)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..41"
+echo "1..42"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -386,5 +386,24 @@ chmod +x "$tmp/41/stubbin/cargo"
 printf '#!/bin/sh\nexit 2\n' > "$tmp/41/stubbin/sort"
 chmod +x "$tmp/41/stubbin/sort"
 expect_fail_dev "A6: vis-targets sort hỏng bị bắt" "sort hỏng" env PATH="$tmp/41/stubbin:$PATH" CARGO="$tmp/41/stubbin/cargo" bash "$tmp/41/bin/vis-targets"
+# 42) vis-gc-targets: grep kiểm worktree hỏng ⇒ từ chối dọn (không xoá target đang build)
+mkdir -p "$tmp/42/bin" "$tmp/42/wt/target" "$tmp/42/stubbin"
+cp "$VIS_ROOT/bin/vis-gc-targets" "$tmp/42/bin/vis-gc-targets"
+cat > "$tmp/42/stubbin/git" <<EOS
+#!/bin/sh
+case "\$*" in
+  *"worktree list --porcelain"*) echo "worktree $tmp/42/wt" ;;
+esac
+exit 0
+EOS
+chmod +x "$tmp/42/stubbin/git"
+cat > "$tmp/42/stubbin/ps" <<'EOS'
+#!/bin/sh
+echo "cargo build"
+EOS
+chmod +x "$tmp/42/stubbin/ps"
+printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -F) exit 2;; esac; done\nexec "%s" "$@"\n' "$REAL_GREP" > "$tmp/42/stubbin/grep"
+chmod +x "$tmp/42/stubbin/grep"
+expect_fail_dev "A6: vis-gc-targets grep ps hỏng bị bắt" "grep lỗi" env PATH="$tmp/42/stubbin:$PATH" bash "$tmp/42/bin/vis-gc-targets" --force
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"

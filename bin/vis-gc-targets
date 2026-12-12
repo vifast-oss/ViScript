@@ -82,10 +82,22 @@ for wt in ${worktrees[@]+"${worktrees[@]}"}; do
         echo "vis-gc-targets: ps lỗi — không kiểm được worktree đang dùng; từ chối dọn" >&2
         exit 3
     fi
-    if printf '%s\n' "$ps_args" | grep -F -- "$wt_real" | grep -vq 'vis-gc-targets'; then
+    # **VD-764 A6**: `grep` hỏng (rc 2) từng bị coi là "không khớp" ⇒ có thể xoá `target/`
+    # đang build. Tách 2 bước, rc 2 ⇒ từ chối dọn.
+    grep_ps="$(mktemp "${TMPDIR:-/tmp}/vis-gc-ps.XXXXXX")" || { echo "vis-gc-targets: không tạo được tệp tạm" >&2; exit 3; }
+    printf '%s\n' "$ps_args" | grep -F -- "$wt_real" >"$grep_ps" 2>/dev/null
+    g_rc=$?
+    if [ "$g_rc" -eq 2 ]; then
+        echo "vis-gc-targets: grep lỗi — không kiểm được worktree đang dùng; từ chối dọn" >&2
+        rm -f "$grep_ps"
+        exit 3
+    fi
+    if [ "$g_rc" -eq 0 ] && grep -vq 'vis-gc-targets' "$grep_ps"; then
         echo "SKIP (đang dùng): $wt_real"
+        rm -f "$grep_ps"
         continue
     fi
+    rm -f "$grep_ps"
     # **ST-314a (hậu-kiểm low-peak)**: `cargo`/`rustc` chạy với **cwd** trong worktree thường
     # KHÔNG có path trong args ⇒ lần trước vẫn có thể xoá `target` đang dùng. Trên Linux kiểm
     # thêm `/proc/<pid>/cwd` (quyền đọc tiến trình khác có thể bị từ chối — bỏ qua an toàn).
