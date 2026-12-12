@@ -795,6 +795,10 @@ fn main():
 | `VS0201` `!x` | Viết phủ định kiểu C/Rust/JS | Dùng `not x`; thông điệp đã kèm gợi ý |
 | `VS0201` `else if` | Viết `else if` | Dùng `elif <điều kiện>:` (cả if câu lệnh và if biểu thức) |
 | `VS0201` thiếu `:` / thừa `;` / `//` | Quen cú pháp C/Python | Thêm `:` cuối dòng, bỏ `;`, chú thích dùng `#`; khối ViScript không bọc `{}` |
+| `VS0201` `switch` / `case` | Viết theo C/JS | Dùng `match x:` với nhánh `pattern:` trực tiếp |
+| `VS0201` `try`/`catch`/`throw`/`raise` | Ném bắt ngoại lệ kiểu Python/JS | Dùng `Result[T, str]`, `?`, `match`/`else` |
+| `VS0201` `lambda x: …` | Viết lambda kiểu Python | Dùng `fn(x): expr` hoặc `x => expr` |
+| `VS0301` `True`/`False`/`nil` | Viết hoa/kiểu ngôn ngữ khác | Dùng `true`, `false`, `None` |
 | `VS0201` `x++` / `x--` | Toán tử tăng/giảm kiểu C/JS | Dùng `x = x + 1` / `x -= 1`; thông điệp đã kèm gợi ý |
 | `VS0201` `&&` / `||` | Viết logic kiểu C/JS | Dùng `and` / `or` |
 | `VS0201` `let mut` / `let x` / `elif` lạc / tham số thiếu kiểu | Thói quen Rust/JS | `var x = …`; `let x = …`; `elif` ngay sau `if`; `fn f(x: int)` |

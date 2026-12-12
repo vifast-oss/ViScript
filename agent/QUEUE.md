@@ -3057,3 +3057,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-645 | **(ST-645 · `VD-705`) gợi ý sorted/sum/min/max/zip/enumerate** | ST-643 / VD-705 | 0,1 ngày | DONE | DONE: 6 hint VS0301; lang_it 695; gate PASS, diff lech=0 |
 | ST-643 | **(ST-643 · `VD-706`) trang `docs/xu-ly-trait.md`** | ST-645 / VD-706 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối chạy thật; smoke 139, docs 294/76 |
 | ST-644 | **(ST-644 · `VD-706`) trang `docs/xu-ly-bat-dong-bo.md`** | ST-643 / VD-706 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; smoke 139, docs 294/76 |
+| ST-646 | **(ST-646 · `VD-707`) gợi ý từ khoá ngôn ngữ khác** | ST-644 / VD-707 | 0,2 ngày | DONE | DONE: switch/try/throw/lambda/True/nil; lang_it 696; gate PASS, diff lech=0 |

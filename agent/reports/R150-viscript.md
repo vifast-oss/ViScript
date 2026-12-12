@@ -401,3 +401,8 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-trait.md`: trait + impl, default/override, `derives Show/Eq`, `dyn Trait`/`list[dyn Trait]`, trait cho enum, supertrait; cảnh báo bound `[T: Trait]` chưa enforce.
 - `docs/xu-ly-bat-dong-bo.md`: `Task[T]`/`await` (cache, gọi ≠ chạy), `spawn` FIFO, `Result` trong task, `chan` send/recv/close, `recv_timeout(0)` trong async, `stream` đồng bộ; giới hạn không `for await`/`select {}`/cancel.
 - `doc-python-smoke` **139 khối**; `docs-check` **294 liên kết / 76 tệp**.
+
+## 62. Phụ lục — từ khoá ngôn ngữ khác (`ST-646`, `VD-707`)
+
+- `switch`/`case` ⇒ `match`; `try`/`except`/`throw`/`raise` ⇒ `Result` + `?`/`match`; `lambda` ⇒ `fn(x): expr`/`x => expr`; `True`/`False`/`nil` ⇒ `true`/`false`/`None`.
+- `st592_chan_doan` thêm 9 ca; `lang_it` **695→696**; gate PASS, `vis-diff 100000` `lech=0`.

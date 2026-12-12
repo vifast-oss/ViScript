@@ -9830,3 +9830,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu parser/lower/`kiem.rs`/`rt/chan.rs`; Muse chạy 6+6 khối trên cả VM, xác nhận `dyn` chạy được và FIFO tất định.
 - **Sửa bảng/link**: `docs/README`, `getting-started`.
 - **Cổng docs**: `doc-python-smoke` **139 khối OK**; `docs-check` **294 liên kết / 76 tệp**.
+
+### VD-707 — ST-646: gợi ý từ khoá ngôn ngữ khác (`switch`/`try`/`throw`/`lambda`/`True`/`nil`) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Python/JS/C# viết `switch`/`case`, `try`/`except`/`throw`/`raise`, `lambda`, `True`/`False`/`nil`; thông điệp cũ chỉ là `mong xuống dòng` hoặc `tên không tồn tại`.
+- **Sửa**:
+  - `stmt`: `switch` ⇒ `match x:`; `case` ⇒ nhánh `pattern:`; `throw`/`raise` (theo sau Ident/Str) ⇒ trả `Err(...)` + `?`/`match`; `try`/`except`/`finally` + `:` ⇒ không có try/catch, dùng `Result`.
+  - `primary`: `lambda` + Ident/Kw ⇒ `fn(x): expr` hoặc `x => expr`.
+  - `VS0301`: `True`/`False` ⇒ `true`/`false`; `nil`/`undefined` ⇒ `None`.
+- **Test**: `st592_chan_doan` thêm 9 ca; `lang_it` **695→696**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 4 hàng.
