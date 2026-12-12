@@ -81,6 +81,45 @@ fn list_lang_in_du_ba_ngon_ngu_tung_ma() {
     assert!(ja.contains("文字列が閉じられていません"), "{ja}");
 }
 
+/// **ST-680 (VD-730)**: `VIS_LANG` là mặc định của `explain`; `--lang` thắng env; env lạ
+/// bỏ qua (không làm hỏng CLI). Chỉ `explain`, không phải chẩn đoán runtime.
+#[test]
+fn vis_lang_lam_mac_dinh_cho_explain() {
+    let chay_env = |env_lang: &str, args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .env("VIS_LANG", env_lang)
+            .args(args)
+            .output()
+            .expect("chạy được binary vis");
+        (
+            out.status.code().unwrap_or(-1),
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&out.stdout),
+                String::from_utf8_lossy(&out.stderr)
+            ),
+        )
+    };
+    let (code, text) = chay_env("ja", &["explain", "VS0202"]);
+    assert_eq!(code, 0, "{text}");
+    assert!(
+        text.contains("パーセント"),
+        "VIS_LANG=ja phải in tiếng Nhật: {text}"
+    );
+    let (code, text) = chay_env("ja", &["explain", "--lang", "vi", "VS0101"]);
+    assert_eq!(code, 0, "{text}");
+    assert!(
+        text.contains("chuỗi chưa đóng"),
+        "`--lang vi` phải thắng VIS_LANG=ja: {text}"
+    );
+    let (code, text) = chay_env("khong-co", &["explain", "VS0101"]);
+    assert_eq!(code, 0, "{text}");
+    assert!(
+        text.contains("chuỗi chưa đóng"),
+        "VIS_LANG lạ phải rơi về vi: {text}"
+    );
+}
+
 #[test]
 fn explain_lang_sai_hoac_thieu_gia_tri_la_loi_dung() {
     let (code, _) = vis(&["explain", "--lang", "fr", "VS0101"]);

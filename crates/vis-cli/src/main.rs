@@ -158,7 +158,14 @@ fn main() -> ExitCode {
             }
         },
         Some("explain") => {
-            let mut lang = Lang::Vi;
+            // **ST-680 (VD-730)**: `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho sổ mã
+            // `vis explain`; `--lang` thắng env; giá trị lạ **bỏ qua** (không làm hỏng CLI).
+            // Chỉ ảnh hưởng `explain` — chẩn đoán runtime vẫn tiếng Việt (xem
+            // `docs/chan-doan-da-ngu.md`).
+            let mut lang = std::env::var("VIS_LANG")
+                .ok()
+                .and_then(|v| Lang::parse(&v))
+                .unwrap_or(Lang::Vi);
             // **ST-631 (VD-697)**: `--lang all` in cùng một mã (hoặc toàn sổ) bằng cả
             // vi/en/ja; mặc định và `--lang vi|en|ja` giữ nguyên từng byte.
             let mut all_lang = false;
