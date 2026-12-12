@@ -137,3 +137,16 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Sửa `CHEAT-SHEET`: `if let` chỉ bắt buộc pattern với `Option`/`Result`; `stream[T]` 7 method lõi; `set[T]` 13 method.
 - `docs/SPEC.md`: API-STD `350`→**386** hàm/26 module.
 - `doc-python-smoke` **33 khối OK**; `vis-docs-check` **230 liên kết / 59 tệp**; không đổi code/API.
+
+## 17. Phụ lục — đọc trường generic trả về (`ST-596`, `VD-662`, nợ #249b)
+
+- `truong_typeref`: thử `find_rec_inst`, fallback `rec_tmpl` + `thay_gen` theo vị trí; áp cho base và `Opt` inner.
+- `Hop[T].v`, `Pair[B,A].a/.b`, `o?.v` chạy; kiểu trường thật (`let n: int = swap(...).a` ⇒ `VS0412`); thiếu trường `VS0405`.
+- `st596_249b` 5 ca (interp+VM); `lang_it` **659→664**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 18. Phụ lục — API vòng 8 (`ST-594`, `VD-663`)
+
+- Thêm `json.get_path_list/map`, `csv.column`, `fs.copy_all`, `sqlite.row_maps`; API-STD **386→391**.
+- `csv.column` âm trap, hàng ngắn `""`; `fs.copy_all` không ghi đè đích, bỏ symlink; `row_maps` pad `Null`.
+- `host_parity` **91→93**; `st594_common` 5 ca; `stdlib_it` **380→385**, conformance 437.
+- Gate `--fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0`.

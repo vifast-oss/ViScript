@@ -9452,3 +9452,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Thêm**: `docs/han-che-ngon-ngu.md` — 10 mục (union type, `T` trong generic, JSON nội suy, `path(x)`, số học `%`/`//`/tràn/float, map-key `dyn`, `if let`, `ref/Future/datetime/select`, `T → dyn`, đọc chẩn đoán), ví dụ ```python `vis check` xanh; liên kết từ `docs/README.md` và cheat-sheet.
 - **Sửa lỗi thời**: `CHEAT-SHEET` — `if let v = x` chỉ bắt buộc pattern với `Option`/`Result`; `stream[T]` còn đúng 7 method lõi (bỏ `next/fold/for_each`); `set[T]` 8→13 method. `docs/SPEC.md` API-STD `350`→**386** hàm/26 module (bản `v0.4.0` vẫn đóng băng 318).
 - **Kiểm**: `doc-python-smoke` **33 khối OK, 0 FAIL**; `vis-docs-check` **OK (230 liên kết / 59 tệp)**. Không đổi code/API.
+
+### VD-662 — ST-596: đọc trường trên `Hop[T]`/`Pair[B,A]` trả từ hàm generic (nợ #249b) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp Iceman + Muse (ST-596) cùng GO: call-site generic trả `TypeRef{Hop,[int]}` chưa intern, `kiem_field` chỉ hiểu `Record` nên `idh(Hop(v:5)).v` báo `VS0403` oan; `Pair[A,B]` swap còn đảo args đúng nhưng vẫn mất trường.
+- **Sửa**: helper `truong_typeref` — thử `find_rec_inst(name,args)`, nếu chưa có thì tra `find_rec_base` + `Symbols::rec_tmpl` rồi `thay_gen` theo **vị trí** params→args; áp cho cả base thường và nhánh `Opt` inner. Không đổi `coerce`/ST-546, không intern inst mới.
+- **Hành vi**: `Hop[T].v`, `Pair[B,A].a/.b`, `o?.v` chạy; kiểu trường vẫn thật (`let n: int = swap(...).a` ⇒ `VS0412`); trường không tồn tại ⇒ `VS0405`.
+- **Test**: `lang_it/st596_249b` 5 ca (interp+VM, sai kiểu, thiếu trường); `lang_it` **659→664**.
+- **No-GO trong lát**: method call trên kết quả generic (`idh(...).lay()`) vẫn `VS0412` — nợ riêng.
+- **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0** (70,8 s). Không đổi API/VBC1.
+
+### VD-663 — Sóng ST-594: API vòng 8 (`json.get_path_list/map`, `csv.column`, `fs.copy_all`, `sqlite.row_maps`) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit API vòng 8 (Iceman + Muse) cho hai danh sách rời nhau. Chốt 5 hàm có bằng chứng thật và rủi ro thấp: `json.get_path_list`, `json.get_path_map` (lấp họ typed getter), `csv.column` (vòng tay `rows[i][j]` trong 3 `vi-du`), `fs.copy_all` (chỉ có `copy` tệp đơn), `sqlite.row_maps` (match lồng `row[0]/row[1]`).
+- **Loại/hoãn**: `list.get_or` (Muse: ≡ `xs.get(i) ?? d`, không thêm năng lực), `http.get_json`/`json.set_path` (host/async/70 dòng — lát riêng), `sqlite.row_maps` chỉ sau khi probe `list[map[str,int]]` hợp lệ.
+- **Ngữ nghĩa**: `json.get_path_list/map` thiếu/sai kiểu ⇒ `None`; `csv.column` `idx < 0` trap `VS0501`, hàng ngắn ⇒ `""`, rỗng ⇒ `[]`; `fs.copy_all` tệp ⇒ như `copy`, thư mục ⇒ đích tồn tại `Err` (không ghi đè), `walk` bỏ symlink; `sqlite.row_maps` hàng ngắn pad `SqlValue.Null()`, cột trùng last-wins.
+- **Hạ tầng**: 5 `StdId` append cuối; router thêm `fsnet`/`json`/`csv`/`sqlite`; `host_parity` **91→93** (`fs.copy_all`, `sqlite.row_maps`) + lời gọi thật.
+- **Test/cổng**: `st594_common` 5 ca parity/trap; `stdlib_it` **380→385**, `types_it` 224, conformance 437; gate `--fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0**.
+- **Không đổi**: VBC1/Value 32 B; `API-CODES = 57`; 0 dep mới. API-STD **386→391**.
