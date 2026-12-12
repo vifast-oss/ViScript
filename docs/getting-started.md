@@ -88,6 +88,7 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 | `vis check <tệp…>` | kiểm cú pháp + kiểu, không chạy |
 | `vis fmt <tệp>` | định dạng lại mã nguồn |
 | `vis test` | chạy bộ kiểm thử của thư mục/dự án |
+| `vis watch <check\|run\|test> <tệp…>` | tự chạy lại khi tệp/thư mục đổi (`--once` cho CI) |
 | `vis new <thư-mục>` | tạo dự án mẫu |
 | `vis explain <VSxxxx>` | giải thích một mã chẩn đoán |
 | `vis --help` | trợ giúp (in ra stdout, exit 0) |
@@ -204,6 +205,6 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 - Từ Swift/iOS: [`docs/xu-ly-tu-swift.md`](xu-ly-tu-swift.md).
 - Câu hỏi thường gặp (in ấn `size`, float, `//`/`%`, `s.len()`): [`docs/faq.md`](faq.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
-- Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
+- Sổ tay 62 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).
 - Đặc tả ngôn ngữ: [`docs/SPEC.md`](SPEC.md); quản lý phiên bản/cài đặt nâng cao: [`docs/VISUP.md`](VISUP.md).

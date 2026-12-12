@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay phương thức lõi
 
-ViScript có **61 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
+ViScript có **62 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
 `stream`, `chan`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
 `std.*` (gọi đầy đủ `module.hàm(...)` sau `use std.<module>`). Ngoài ra nhiều hàm `std.*` có
 đối số đầu cùng kiểu giá trị nhận cũng gọi được **dạng chấm** — sugar, **không cần** `use`
@@ -25,7 +25,7 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 |---|---|---|
 | `list[T]` | 19 | `len` `get` `first` `last` `push` `map` `flat_map` `filter_map` `filter` `enumerate` `any` `all` `find` `stream` `each` `is_empty` `sum` `join` `to_set` |
 | `str` | 7 | `len` `upper` `lower` `is_empty` `chars` `contains` `split` |
-| `map[K, V]` | 6 | `len` `get` `has` `is_empty` `keys` `values` |
+| `map[K, V]` | 7 | `len` `get` `has` `is_empty` `keys` `values` `entries` |
 | `set[T]` | 13 | `len` `is_empty` `has` `add` `remove` `union` `intersect` `diff` `symmetric_diff` `is_subset` `is_superset` `to_list` `stream` |
 | `stream[T]` | 8 | `map` `filter_map` `filter` `take` `skip` `collect` `count` `first` |
 | `Chan[T]` | 5 | `send` `recv` `recv_timeout` `send_timeout` `close` |
@@ -115,6 +115,8 @@ fn main():
 - `len`/`has` **chỉ-method**; hàm tương ứng là `map.contains_key` (không phải `map.has`).
 - `get`/`keys`/`values`/`is_empty` có **cả hàm**; sugar dạng chấm: `m.get_or(k, d)`,
   `m.contains_key(k)`, `m.merge(o)`, `m.remove(k)`, `m.insert(k, v)`, `m.keys_sorted()`.
+- `entries` là **method-only** (không có `std.map.entries`): trả `list[tuple[K, V]]` theo
+  **thứ tự chèn**, duyệt gọn bằng `for (k, v) in m.entries()`.
 
 | Phương thức | Chữ ký | Ghi chú |
 |---|---|---|
@@ -124,6 +126,7 @@ fn main():
 | `has` | `m.has(K) -> bool` (method) | hàm thật là `map.contains_key(m, K)` |
 | `keys` | `map.keys(map[K, V]) -> list[K]` | **thứ tự chèn** (cả hai engine); cả hàm và method |
 | `values` | `map.values(map[K, V]) -> list[V]` | cùng thứ tự chèn với `keys`; cả hàm và method |
+| `entries` | `m.entries() -> list[tuple[K, V]]` (method) | từng cặp `(k, v)` theo **thứ tự chèn**; `m` không đổi |
 
 ```python
 fn main():
@@ -134,6 +137,9 @@ fn main():
     print(m.has("a"))       # true
     print(m.keys())         # [b, a]
     print(m.values())       # [2, 1]
+    print(m.entries())      # [[b, 2], [a, 1]]
+    for (k, v) in m.entries():
+        print(k, v)         # b 2 / a 1
 ```
 
 ## 4. `set[T]`

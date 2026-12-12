@@ -186,6 +186,9 @@ fn main():
     print(dem.get("a"))                          # Some(2)
     print(dem.get("z"))                          # None (không trap)
     print(map.keys_sorted(dem))                  # ["a", "b"]
+    print(dem.entries())                         # [["a", 2], ["b", 1]] — method, thứ tự chèn
+    for (k, v) in dem.entries():
+        print(k, v)                              # a 2 / b 1
 ```
 
 Mẫu đầy đủ: [`../vi-du/danh-sach-nang-cao.vis`](../vi-du/danh-sach-nang-cao.vis),
@@ -845,7 +848,7 @@ fn main():
 | `VS0403` list `append`/`extend`/`remove`/`pop` | Method kiểu Python/JS | `push`, `list.concat`, `list.remove_at`/`filter`, `last()`; gợi ý nằm trong thông điệp |
 | `VS0403` list `indexOf`/`removeAt` | CamelCase kiểu Java/JS | Dùng `index_of`/`remove_at` (snake_case) |
 | `VS0403` map `isEmpty`/`containsKey`/`put`/`getOrDefault` | Tên method kiểu Java/JS | Dùng `is_empty()`/`has` hoặc `contains_key`/`insert`/`get_or`; gợi ý trong thông điệp |
-| `VS0403` map `items`/`update` | Method kiểu Python | Dùng `m.keys()` + `m[k]`; `map.merge(m, khác)` |
+| `VS0403` map `items`/`update` | Method kiểu Python | Dùng `m.entries()` (cặp `(k, v)` theo thứ tự chèn); `map.merge(m, khác)` |
 | `VS0403` `map` không có trường `a` | Dùng `.a` cho map (chỉ bản ghi mới có trường) | Dùng `m["a"]`; thông điệp đã kèm gợi ý |
 | `VS0201` mong `:`, thật `=` trong `if`/`while` | Viết `=` thay vì `==` | So sánh dùng `==`; `=` chỉ dùng khi gán |
 | `VS0501` sai kiểu lúc chạy | Lambda truyền qua biến (chưa chú thích) trả sai kiểu | Chú thích lambda/đổi kiểu; đọc thông điệp nêu hàm + kiểu nhận |

@@ -77,7 +77,7 @@ tối thiểu → dữ liệu → lỗi/kiểu → hệ thống → dự án. C�
 ## 6. Cấp 5 — Tra cứu và đóng góp
 
 - [`thu-vien-chuan.md`](thu-vien-chuan.md) — bảng API std + bảng mã lỗi.
-- [`phuong-thuc-loi.md`](phuong-thuc-loi.md) — 58 phương thức lõi list/str/map/set/stream.
+- [`phuong-thuc-loi.md`](phuong-thuc-loi.md) — 62 phương thức lõi list/str/map/set/stream/chan/Span/Error.
 - [`SPEC.md`](SPEC.md), [`SPEC-lex.md`](SPEC-lex.md) — đặc tả ngôn ngữ.
 - [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) — giới hạn hiện tại (đọc trước khi thiết kế lớn).
 - [`../agent/DECISIONS.md`](../agent/DECISIONS.md) — quyết định thiết kế (VD-*).

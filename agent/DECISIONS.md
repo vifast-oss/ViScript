@@ -10196,3 +10196,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hợp đồng**: `vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]`; polling metadata (đường dẫn + `mtime` + kích thước; thư mục đệ quy, bỏ `target`/`.git`/`.vis`/`node_modules`, trần 20k mục/sâu 32); debounce một nhịp; chạy lại **cùng binary `vis`**; watcher báo stderr, stdout thuộc chương trình con; `--poll` mặc định 300 ms, tối thiểu 50; `--once` trả mã thoát lệnh con; sai tham số/path ⇒ 2.
 - **Sửa race**: chụp fingerprint **trước** lần chạy đầu — sửa tệp trong lúc lệnh con đang chạy vẫn được phát hiện.
 - **Test**: 3 unit (fingerprint file/thư mục, parse chặn cờ sai) + 3 E2E (once ok/lỗi trả mã, `--` chuyển args, vòng lặp sửa tệp A→B2).
+
+### VD-756 — ST-705: `map.entries()` *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: người dùng Python quen `dict.items()`, hiện phải `m.keys()` + `m[k]` (hai lần tra). `list.enumerate` đã có tiền lệ `list[tuple]`.
+- **Hợp đồng**: `m.entries() -> list[tuple[K, V]]` — **method-only** (không thêm `std.map.entries`, API-STD giữ 400/27), giữ **thứ tự chèn**, không đổi `m`; tuple lúc chạy dùng cùng mã hoá `Value::list` như `list.enumerate` nên `for (k, v) in …` khớp pattern.
+- **Tyck**: hàng `MapEntries` trong `METHODS` (`Ty::List(&Ty::Tuple(&[Var(1), Var(2)]))`); kiểu `K`/`V` suy ra đúng (test khoá bằng `k + 1` ⇒ VS0414, `v.upper()` ⇒ VS0403).
+- **Test**: `stdlib_it/map_entries.rs` 4 ca — parity interp≡VM (thứ tự chèn/rỗng), không đổi map gốc + khoá `int`, suy kiểu từng phần tử, chặn sai độ dài/sai receiver.
+- **Docs**: `phuong-thuc-loi.md` 62 phương thức (map 7), `thu-vien-chuan.md` ví dụ + gợi ý thay `items`; 3 trang đếm 61→62.

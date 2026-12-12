@@ -678,3 +678,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]`: polling metadata (mtime+len, đệ quy, bỏ target/.git/.vis/node_modules), debounce, chạy lại cùng binary `vis`; stderr cho watcher.
 - `--once` trả mã thoát lệnh con; `--poll` mặc định 300 ms/tối thiểu 50; sửa race fingerprint trước lần chạy đầu.
 - Test: 3 unit + 3 E2E (once ok/lỗi, `--` args, live A→B2); gate PASS, diff lech=0.
+
+## 109. Phụ lục — `map.entries()` (`ST-705`, `VD-756`)
+
+- `m.entries()` trả `list[tuple[K, V]]` theo **thứ tự chèn**, không đổi `m`; method-only (API-STD giữ 400/27).
+- Tyck suy `K`/`V` (khoá `str` + `int`, giá trị `int`); runtime dùng chung mã hoá tuple `Value::list` như `list.enumerate` nên `for (k, v) in m.entries()` chạy cả interp lẫn VM.
+- Test `stdlib_it/map_entries.rs` 4 ca: parity (thứ tự/rỗng), map gốc + khoá `int`, suy kiểu từng phần tử, chặn `entries(1)` và `[1].entries()`.
+- Docs: `phuong-thuc-loi.md` 62 phương thức (map 7), `thu-vien-chuan.md` ví dụ + gợi ý thay `items`.
