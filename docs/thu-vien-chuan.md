@@ -477,6 +477,8 @@ Hướng dẫn thực hành URL/query + TCP loopback (parse/join, query, echo, t
 ### 4.7. Bytes, băm, mã hoá
 
 Bytes/mã hoá thực hành (hex, base64, SHA/HMAC, bẫy JSON): [`xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md).
+Bảo mật thực hành (cap, path traversal, SQL `?`, TLS, secret): [`xu-ly-bao-mat.md`](xu-ly-bao-mat.md).
+Dữ liệu lớn (eager I/O, lô, CSV/NDJSON, SQLite transaction): [`xu-ly-du-lieu-lon.md`](xu-ly-du-lieu-lon.md).
 
 `bytes` là kiểu riêng, không phải `list[int]`; `bytes.to_str` giải mã UTF-8 **nghiêm
 ngặt** (lỗi ⇒ `Err`). `crypto.hex_encode` nhận `list[int]` byte; `bytes.hex` trả chuỗi

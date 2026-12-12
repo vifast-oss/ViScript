@@ -180,6 +180,10 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-generic.md`](xu-ly-generic.md).
 - Bytes và mã hoá thực hành (hex, base64, SHA/HMAC):
   [`docs/xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md).
+- Bảo mật thực hành (cap, traversal, SQL, TLS, secret):
+  [`docs/xu-ly-bao-mat.md`](xu-ly-bao-mat.md).
+- Dữ liệu lớn (eager I/O, lô, CSV/NDJSON, SQLite transaction):
+  [`docs/xu-ly-du-lieu-lon.md`](xu-ly-du-lieu-lon.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

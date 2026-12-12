@@ -9952,3 +9952,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 1 test 3 ca; `lang_it` **699→700**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm 1 hàng; bẫy ở `xu-ly-map-va-set` và `xu-ly-danh-sach`.
+
+### VD-722 — ST-664/665: trang bảo mật và dữ liệu lớn *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cap/strict, traversal, SQL placeholder, TLS, secret nằm rải rác; người dùng dễ tưởng strict-caps là sandbox, `rand`/base64 là bảo mật, `fs.read` có trần 8 MiB hoặc có streaming.
+- **ST-664**: `docs/xu-ly-bao-mat.md` 7 mục, **5 khối** — `VS0604` là trap, `--no-strict-caps` không nới cap đã khai, `..`/symlink/`canonicalize` + TOCTOU, `proc.run` argv không shell, `cap[Proc]` không allowlist, SQL `?` (batch không tham số/không nguyên tử), HTTPS/cert lỗi `Err`, secret chỉ log độ dài, HMAC + `ct_eq`, `seeded`/`rand.bytes` không CSPRNG, base64/hex không mã hoá, SHA-256 không phải KDF.
+- **ST-665**: `docs/xu-ly-du-lieu-lon.md` 7 mục, **5 khối** — mọi `fs.read*`/`csv.parse`/NDJSON đều eager (fs không trần 8 MiB), `fs.size` trước khi đọc, đếm/tổng theo dòng, `append`/`write_lines`, CSV parse cả chuỗi (field nhiều dòng), NDJSON lặp `decode` cứu dòng hỏng, `chunk`, SQLite `begin`+`execute(?)`+`commit`.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy trap traversal/symlink, SQL payload, `ct_eq`, TLS tự ký/hết hạn, và đo `fs.read` tệp 8 MiB vẫn Ok.
+- **Cổng docs**: `doc-python-smoke` **211 khối OK**; `docs-check` **361 liên kết / 89 tệp**.

@@ -483,3 +483,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `m.get(k, mặc_định)` ⇒ gợi ý `get_or(k, mặc_định)`; `xs.get(i, mặc_định)` ⇒ `xs.get(i) ?? mặc_định`.
 - Giữ mã `VS0401`; vẫn kiểm kiểu đối số đầu và trả `Option`.
 - `st592_chan_doan` thêm 1 test 3 ca; `lang_it` **699→700**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 76. Phụ lục — trang bảo mật + dữ liệu lớn (`ST-664/665`, `VD-722`)
+
+- `docs/xu-ly-bao-mat.md`: `VS0604` trap, `..`/symlink/`canonicalize` (openat2), `proc.run` không shell, `cap[Proc]` không allowlist, SQL `?` + transaction, HTTPS/cert, secret chỉ log độ dài, HMAC + `ct_eq`, `seeded`/`rand.bytes` không CSPRNG, base64/hex không mã hoá.
+- `docs/xu-ly-du-lieu-lon.md`: `fs.read*`/`csv.parse`/NDJSON eager (fs không trần 8 MiB), `fs.size`, đếm/tổng theo dòng, `append`/`write_lines`, CSV cả chuỗi, NDJSON lặp `decode`, `chunk`, SQLite `begin`+`execute(?)`+`commit`.
+- `doc-python-smoke` **211 khối**; `docs-check` **361 liên kết / 89 tệp**.
