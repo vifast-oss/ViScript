@@ -94,6 +94,7 @@ Chọn đúng trang khi đã có nền:
 - C/C++: [`xu-ly-tu-c.md`](xu-ly-tu-c.md).
 - Kotlin: [`xu-ly-tu-kotlin.md`](xu-ly-tu-kotlin.md).
 - C#/.NET: [`xu-ly-tu-csharp.md`](xu-ly-tu-csharp.md).
+- Swift/iOS: [`xu-ly-tu-swift.md`](xu-ly-tu-swift.md).
 - Câu hỏi nhanh: [`faq.md`](faq.md).
 
 Bẫy chung: `True/False` hoa, truthiness, `0..n` nửa mở, `/` float, `append`→`push`,

@@ -54,6 +54,7 @@
 | [`xu-ly-tu-c.md`](xu-ly-tu-c.md) | Chuyển từ C/C++: không con trỏ/macro/`++`, struct/class → type/impl, malloc → list/bytes, `sizeof` → `bytes.len`/`str.byte_len`. |
 | [`xu-ly-tu-csharp.md`](xu-ly-tu-csharp.md) | Chuyển từ C#/.NET: class/property → type/impl, interface → trait, LINQ → map/filter/sort_by, `T?` → Option, exception → Result. |
 | [`xu-ly-tu-kotlin.md`](xu-ly-tu-kotlin.md) | Chuyển từ Kotlin: không `!!`/`copy`/extension, data class → type/impl, nullable → Option, coroutine → async/spawn/await. |
+| [`xu-ly-tu-swift.md`](xu-ly-tu-swift.md) | Chuyển từ Swift: struct/class → type, protocol → trait, Optional/`if let`, `throws` → Result, flatMap, async/await. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 59 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Chẩn đoán vi/en/ja; `VIS_LANG` cho `vis explain` (ST-680), vì sao **chưa** mở cho runtime, lộ trình 3 pha. |

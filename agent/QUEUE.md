@@ -3109,3 +3109,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-695 | **(ST-695 · `VD-747`) trang FAQ từ comment cộng đồng** | ST-694 / VD-747 | 0,3 ngày | DONE | DONE: 10 câu, 5 khối (1 skip); sửa `s.len()` không phải byte; docs 278/526 |
 | ST-696 | **(ST-696 · `VD-748`) trang `docs/xu-ly-tu-csharp.md`** | ST-695 / VD-748 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối parity; link README/getting-started/lộ trình/cheat sheet/FAQ; docs 284/537 |
 | ST-697 | **(ST-697 · `VD-749`) thêm `list.flat_map`** | ST-696 / VD-749 | 0,4 ngày | DONE | DONE: method T->list[U], tyck+runtime, 2 test parity; docs 284/537; gate PASS, diff lech=0 |
+| ST-698 | **(ST-698 · `VD-750`) trang `docs/xu-ly-tu-swift.md`** | ST-697 / VD-750 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối parity; link README/getting-started/lộ trình/cheat sheet/FAQ; docs 290/547 |

@@ -10154,3 +10154,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hợp đồng**: `xs.flat_map(f)` với `f: T -> list[U]`, trả `list[U]` nối phẳng **một mức**, giữ thứ tự; list rỗng ⇒ `[]`; COW như các method khác.
 - **Chẩn đoán**: lambda 2 tham số ⇒ `VS0412` "`flat_map` cần hàm **1 tham số**"; trả không phải `list` ⇒ nêu kiểu thật; không phải hàm ⇒ "cần hàm"; runtime phòng vệ nếu lambda trả không `list`.
 - **Bảng**: `METHODS` 57→58 hàng, docs 58→59 phương thức; test parity `stdlib_it/list_flat_map.rs` (2 ca).
+
+### VD-750 — ST-698: trang chuyển từ Swift/iOS *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người Swift quen `struct`/`class`, protocol, Optional, `if let`, `throws`, `defer`/`guard`; cần bảng dịch có kiểm chứng.
+- **Sản phẩm**: `docs/xu-ly-tu-swift.md` — 7 mục, bảng dịch 18 dòng, 6 khối ```python (6/6 `check` + parity VM=interp).
+- **Bẫy nêu rõ**: không class kế thừa, không `defer`/`guard`/`!`; `if let Some(v)` có hỗ trợ; `compactMap` không có; `s.count` là scalar; `String` không đánh chỉ số; `Int` chia khác.
+- **Cổng docs**: `doc-python-smoke` **290 khối OK, 2 skip**; `vis-docs-check` **547 liên kết / 104 tệp**.

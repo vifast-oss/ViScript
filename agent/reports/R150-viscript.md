@@ -638,3 +638,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Tyck chối lambda 2 tham số / trả không `list`; runtime phòng vệ; `METHODS` 57→58.
 - Test `stdlib_it/list_flat_map.rs`: 2 ca (parity + chẩn đoán); doc `phuong-thuc-loi` 59 phương thức.
 - Cổng: `gate --fast` PASS; `vis-diff 100000` lech=0.
+
+## 103. Phụ lục — trang chuyển từ Swift (`ST-698`, `VD-750`)
+
+- `docs/xu-ly-tu-swift.md`: 7 mục, bảng dịch 18 dòng, 6 khối tự chứa; 6/6 `check` + parity VM=interp.
+- Bẫy: struct/class → type, protocol → trait, `if let Some(v)`, không `defer`/`guard`/`!`, `compactMap`, `s.count`, chia `Int`.
+- Docs gates: 290 khối OK/2 skip; 547 liên kết/104 tệp.
