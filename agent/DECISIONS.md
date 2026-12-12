@@ -10464,3 +10464,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: tại CLI (`check_all_loaded`), nhận diện **mẫu thông điệp** `module \`std.<m>\` chưa được \`use\`` (có test khoá mẫu; mẫu đổi chỉ mất gợi ý, không đổi chẩn đoán) và dựng gợi ý chèn `use std.<m>\n` sau khối dòng trống/chú thích `#` đầu tệp; bỏ qua nếu tệp đã có `use std.<m>`. `--fix` hỗ trợ span **rỗng** (chèn) ngoài thay thế.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; TAP/`message` giữ nguyên; `check --json` thêm `suggestion` cho `VS0301` dạng này.
 - **Bằng chứng**: 3 ca `cli_it` PASS (`fix_chen_use_std` + 2 ca cũ); chạy tay `--json` thấy `Thêm \`use std.json\``, `--fix` chèn đúng một dòng, kiểm lại `ok` exit 0; `docs/cli.md` + FAQ cập nhật.
+
+### VD-791 — ST-757: `--fix` chèn `use` sau khối `use` sẵn có + test module CRLF (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `VD-790` chèn `use std.<m>` ngay sau khối chú thích, nên có thể nằm **trước** các `use` sẵn có; chưa có ca khoá việc module CRLF bị từ chối mà không ghi đè.
+- **Quyết định**: mở rộng vùng chèn qua cả dòng `use ` (giữ thứ tự use cũ trước, use mới sau); thêm ca `fix_tu_choi_module_crlf` (exit 2, stderr NFC/LF, `phu.vis` giữ nguyên `contains`).
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; chẩn đoán/TAP giữ nguyên.
+- **Bằng chứng**: 4 ca `cli_it` (`check::fix_`) PASS, gồm thứ tự `use std.http` < `use std.json` và module CRLF; `docs/cli.md` ghi “sau khối chú thích `#`/`use`”.

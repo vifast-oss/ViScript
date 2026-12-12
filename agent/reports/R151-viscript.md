@@ -523,3 +523,9 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   chú thích `#` đầu tệp; bỏ qua nếu đã có. `--fix` hỗ trợ span rỗng (chèn) ngoài thay thế.
 - 3 ca `cli_it` PASS; chạy tay `--json` thấy `Thêm `use std.json``, `--fix` chèn đúng một dòng,
   kiểm lại `ok`; `docs/cli.md` + FAQ; không đổi API.
+
+## 42. `--fix` chèn `use` sau khối use + test CRLF module (ST-757)
+
+- `VD-791`: vùng chèn đi qua cả dòng `use ` (use cũ trước, use mới sau); thêm ca module CRLF:
+  exit 2, stderr NFC/LF, `phu.vis` **không** bị ghi đè.
+- 4 ca `cli_it` (`check::fix_`) PASS; `docs/cli.md` cập nhật; không đổi API.
