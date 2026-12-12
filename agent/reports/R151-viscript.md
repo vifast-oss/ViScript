@@ -207,10 +207,17 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - Không đụng compiler/runtime/VM, không đổi `API-STD`/`VBC1`/`Value`; `vis-diff` không bắt buộc.
 - Phần còn lại của B5 (quick-fix `cap[...]`, gợi ý chẩn đoán có cấu trúc) **chưa làm**.
 
-## 12. Ví dụ SQLite metadata (ST-00)
+## 12. Ví dụ bổ sung cho module chưa có mẫu (ST-00)
 
 - [`vi-du/sqlite-metadata.vis`](../../vi-du/sqlite-metadata.vis): `open_with(":memory:", true, 1000)`,
   tạo bảng + index, rồi in `tables`, `primary_keys`, `index_columns`, `explain`,
   `schema_version`, `user_version`, `application_id`, `data_version`, `database_list`.
-- Chạy giống nhau trên interp và VM; 5 ca × 2 engine mới trong `test/vi-du-smoke.sh`
-  (tổng **206/206 PASS**), dòng mục lục trong `vi-du/README.md` và link từ `thu-vien-chuan` §4.10.
+- [`vi-du/hash-crc32.vis`](../../vi-du/hash-crc32.vis): `hash.crc32` (ISO-HDLC) khớp
+  `zlib.crc32` (`"123456789"` ⇒ `3421780262`), dùng làm cache key.
+- [`vi-du/ini-cau-hinh.vis`](../../vi-du/ini-cau-hinh.vis): `ini.parse` phẳng `section.key`,
+  last-wins, `ini.encode` (khoá không section lên đầu).
+- [`vi-du/proc-chay.vis`](../../vi-du/proc-chay.vis): `proc.run` + `proc.run_with` (cwd/env),
+  exit ≠ 0 vẫn `Ok` (`code=7, ok=false`); chạy `--no-strict-caps` vì cần `cap[Proc]`.
+- Ba module trước đây không có mẫu nào (`hash`, `ini`, `proc`) nay đã có; smoke tăng
+  **196 → 220 ca** (7 ca mới × 2 engine), tất cả **220/220 PASS**; mục lục `vi-du/README.md`
+  và link từ `thu-vien-chuan` đã cập nhật.

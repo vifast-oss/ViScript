@@ -43,6 +43,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`thoi-gian.vis`](thoi-gian.vis) | Mốc UTC, `format_utc`, `parse_duration`. |
 | [`duong-dan.vis`](duong-dan.vis) | `path.join_all` / `normalize` / `relative` / `components`. |
 | [`bytes-bam.vis`](bytes-bam.vis) | `bytes` thật, hex, SHA-256, base64. |
+| [`hash-crc32.vis`](hash-crc32.vis) | `hash.crc32` (ISO-HDLC, khớp `zlib.crc32`) cho checksum/cache key. |
 
 ## 4. Dữ liệu có cấu trúc
 
@@ -52,6 +53,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`json-sua.vis`](json-sua.vis) | `json.merge_patch`, `set_path`/`remove_path` + JSON Pointer, không cần tệp. |
 | [`json-cau-hinh.vis`](json-cau-hinh.vis) | Ghi/đọc cấu hình JSON qua tệp tạm, dọn sạch. (cần `--no-strict-caps`) |
 | [`toml-config.vis`](toml-config.vis) | TOML nền + JSON Merge Patch ghi đè. |
+| [`ini-cau-hinh.vis`](ini-cau-hinh.vis) | INI: `ini.parse` phẳng `section.key`, `ini.encode`, trùng khoá last-wins. |
 | [`csv-ban-ghi.vis`](csv-ban-ghi.vis) | `csv.records` (header → map) rồi `csv.encode_records` (schema `cols`) — round-trip. |
 | [`csv-cot.vis`](csv-cot.vis) | `csv.parse` + `csv.column`: trích cột, hàng ngắn ⇒ `""`. |
 | [`csv-tong-hop.vis`](csv-tong-hop.vis) | CSV có dấu phẩy trong ngoặc kép, cộng theo nhóm. |
@@ -80,6 +82,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`nhap-ban-phim.vis`](nhap-ban-phim.vis) | `io.eprint` hỏi + `io.read_line` đọc một dòng. |
 | [`bat-dong-bo-async.vis`](bat-dong-bo-async.vis) | `spawn` / `await`, tổng kết quả. |
 | [`version-gate.vis`](version-gate.vis) | So sánh SemVer với mốc tối thiểu. |
+| [`proc-chay.vis`](proc-chay.vis) | `proc.run` + `proc.run_with` (cwd/env), exit ≠ 0 vẫn `Ok`; cần `cap[Proc]`. |
 
 ## 7. Hệ thống tệp, mạng và cơ sở dữ liệu
 

@@ -364,6 +364,8 @@ fn main():
 - TOML: subset bảng/mảng bảng/dotted key/inline table; **date/time chưa hỗ trợ**.
 - INI: biểu diễn phẳng `section.key`, trùng khoá last-wins.
 
+Ví dụ INI parse/encode: [`../vi-du/ini-cau-hinh.vis`](../vi-du/ini-cau-hinh.vis).
+
 Mẫu: [`../vi-du/json-sua.vis`](../vi-du/json-sua.vis),
 [`../vi-du/csv-tong-hop.vis`](../vi-du/csv-tong-hop.vis),
 [`../vi-du/toml-config.vis`](../vi-du/toml-config.vis).
@@ -584,6 +586,7 @@ chữ thường**; khác `crypto.sha256/sha512` nhận `str`. `rand.bool()` tr�
 phi mã hoá, xem cảnh báo ở [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
 
 Mẫu: [`../vi-du/bytes-bam.vis`](../vi-du/bytes-bam.vis).
+CRC-32 chạy được: [`../vi-du/hash-crc32.vis`](../vi-du/hash-crc32.vis).
 Hướng dẫn thực hành ngẫu nhiên/băm/base64 (seed tất định, HMAC, `ct_eq`, URL-safe): [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
 
 ### 4.8. CLI, môi trường, log, tiến trình
@@ -639,6 +642,8 @@ trường tiến trình. `io.eprintln(s)` như `io.eprint` nhưng thêm `\n` và
 
 Cần `use std.json` cho `json.get_path`. Mẫu đầy đủ:
 [`../vi-du/args-log.vis`](../vi-du/args-log.vis), [`../vi-du/cli-chao.vis`](../vi-du/cli-chao.vis).
+Ví dụ tiến trình con (cwd/env, exit ≠ 0): [`../vi-du/proc-chay.vis`](../vi-du/proc-chay.vis).
+
 Hướng dẫn thực hành CLI/môi trường/log (`main(argv)`, `args.parse`, `env`, `io`, `proc.run`): [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md).
 
 ### 4.9. Toán, hyperbolic và NDJSON tròn vòng

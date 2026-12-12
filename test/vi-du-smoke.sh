@@ -186,6 +186,10 @@ for engine in interp vm; do
     expect_grep thoi-gian-tuy-bien "$engine" vi-du/thoi-gian.vis "tuỳ biến: 12/12/2026 09:30:00"
     expect_grep bytes-bam-sha "$engine" vi-du/bytes-bam.vis "sha256: a23533c24f1d685fd5825da887fa5fcf8533de90cdf65b6399d817142e22d3ee"
     expect_grep bytes-bam-base64 "$engine" vi-du/bytes-bam.vis "base64: VmlTY3JpcHQg4pyT"
+    expect_grep hash-crc32 "$engine" vi-du/hash-crc32.vis "123456789: 3421780262 (khớp zlib: true)"
+    expect_grep ini-parse "$engine" vi-du/ini-cau-hinh.vis "server.host: 127.0.0.1"
+    expect_grep ini-last-wins "$engine" vi-du/ini-cau-hinh.vis "last-wins: 2"
+    expect_grep ini-encode "$engine" vi-du/ini-cau-hinh.vis "host=0.0.0.0"
     expect_grep thong-ke-trung-binh "$engine" vi-du/thong-ke.vis "trung bình: Some(8.083333333333334)"
     expect_grep thong-ke-chan "$engine" vi-du/thong-ke.vis "chẵn: [2, 4, 6]"
     expect_grep thong-ke-do-lech "$engine" vi-du/thong-ke.vis "độ lệch: Some("
@@ -194,6 +198,10 @@ for engine in interp vm; do
     expect_grep danh-sach-nang-cao-drop "$engine" vi-du/danh-sach-nang-cao.vis "bỏ while: [5, 3]"
     expect_grep danh-sach-nang-cao-chen "$engine" vi-du/danh-sach-nang-cao.vis "chèn: [1, 2, 4]"
     expect_grep danh-sach-nang-cao-tong "$engine" vi-du/danh-sach-nang-cao.vis "tổng điểm: 24"
+    # proc.run/run_with cần cap[Proc] ⇒ chạy --no-strict-caps như tài liệu.
+    expect_grep_nocap proc-run "$engine" vi-du/proc-chay.vis "stdout=xin chào"
+    expect_grep_nocap proc-run-with "$engine" vi-du/proc-chay.vis "stdout=42:"
+    expect_grep_nocap proc-exit-7 "$engine" vi-du/proc-chay.vis "exit 7 -> code=7, ok=false"
     # Sóng ST-551 — ví dụ net/fs/sqlite chạy được ngay, không tiến trình nền.
     expect_grep_nocap mang-echo "$engine" vi-du/mang-echo.vis "client: pong"
     # Server HTTP/1.1 tối giản bằng std.net (http.serve chờ ADR-018).
