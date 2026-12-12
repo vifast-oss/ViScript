@@ -631,3 +631,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-tu-csharp.md`: 7 mục, bảng dịch 18 dòng, 6 khối tự chứa; 6/6 `check` + parity VM=interp.
 - Bẫy: không kế thừa/property/`null`/`!`; LINQ → method; `List` COW; `s.len()` scalar; `decimal`; async.
 - Docs gates: 284 khối OK/2 skip; 537 liên kết/103 tệp.
+
+## 102. Phụ lục — `list.flat_map` (`ST-697`, `VD-749`)
+
+- Method mới `xs.flat_map(f)`, `f: T -> list[U]`, trả `list[U]` phẳng một mức, giữ thứ tự, COW.
+- Tyck chối lambda 2 tham số / trả không `list`; runtime phòng vệ; `METHODS` 57→58.
+- Test `stdlib_it/list_flat_map.rs`: 2 ca (parity + chẩn đoán); doc `phuong-thuc-loi` 59 phương thức.
+- Cổng: `gate --fast` PASS; `vis-diff 100000` lech=0.

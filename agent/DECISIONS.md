@@ -10147,3 +10147,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sản phẩm**: `docs/xu-ly-tu-csharp.md` — 7 mục, bảng dịch 18 dòng, 6 khối ```python (6/6 `check` + parity VM=interp).
 - **Bẫy nêu rõ**: không kế thừa/property/`null`/`!`; `List` COW; `s.len()` scalar; `decimal` không có; `switch` vét cạn; async chỉ chạy khi `spawn`/`await`.
 - **Cổng docs**: `doc-python-smoke` **284 khối OK, 2 skip**; `vis-docs-check` **537 liên kết / 103 tệp**.
+
+### VD-749 — ST-697: `list.flat_map` (method) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người C#/Kotlin/JS quen `SelectMany`/`flatMap`; ViScript chỉ có `map` + `flatten`, thiếu hàm tổ hợp một bước.
+- **Hợp đồng**: `xs.flat_map(f)` với `f: T -> list[U]`, trả `list[U]` nối phẳng **một mức**, giữ thứ tự; list rỗng ⇒ `[]`; COW như các method khác.
+- **Chẩn đoán**: lambda 2 tham số ⇒ `VS0412` "`flat_map` cần hàm **1 tham số**"; trả không phải `list` ⇒ nêu kiểu thật; không phải hàm ⇒ "cần hàm"; runtime phòng vệ nếu lambda trả không `list`.
+- **Bảng**: `METHODS` 57→58 hàng, docs 58→59 phương thức; test parity `stdlib_it/list_flat_map.rs` (2 ca).
