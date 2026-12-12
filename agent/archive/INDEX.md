@@ -104,3 +104,4 @@
 | 67 | `agent/ROADMAP.md` (các khối lịch sử) | `agent/archive/proposals/ROADMAP-lich-su-2026-12-09.md` | proposals | Trích nguyên văn trước khi tối gọn; SHA-256 phần lịch sử `3500a25e0b7b7fd7e0beae4a255d459e720870df2e8af7ce63029cb027df809b`. |
 | 68 | `agent/HOST-BAO-DAM.md` (khối lịch sử/chi tiết) | `agent/archive/proposals/HOST-BAO-DAM-lich-su-2026-12-09.md` | proposals | Trích nguyên văn trước khi tối gọn; SHA-256 `e58bcb922ff4d8b026991e735372ee4298db3565e66cead100639cb278f98899`. |
 | 69 | `agent/ACTIVE.md` (bản 2026-11-28) | `agent/archive/state/ACTIVE-2026-11-28.md` | state | Bổ sung khi rà soát 2026-12-09 (`VD-508`): tệp đã nằm trong archive nhưng chưa có hàng trong INDEX; không sửa nội dung. |
+| 70 | `agent/ACTIVE.md` §0.1 (bảng fleet) | `agent/archive/state/ACTIVE-fleet-2026-12-13.md` | state | Tối gọn `ACTIVE.md` (A7, `VD-764`): bảng fleet 2026-12-10..13; không sửa nội dung. |
