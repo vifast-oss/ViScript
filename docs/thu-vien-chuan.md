@@ -212,6 +212,13 @@ fn main():
     match fs.remove(p):
         Ok(_): print("đã dọn")
         Err(e): print("lỗi dọn: " + e.message)
+    # Xoá thư mục: remove_dir chỉ thư mục RỖNG, remove_all xoá đệ quy.
+    match fs.remove_dir("demo-fs/rong"):
+        Ok(_): print("đã xoá thư mục rỗng")
+        Err(e): print("lỗi: " + e.message)
+    match fs.remove_all("demo-fs"):
+        Ok(_): print("đã dọn cả cây")
+        Err(e): print("lỗi: " + e.message)
 ```
 
 Cần `use std.json` khi dùng `json.get_path`. Mẫu chạy thật cho walk/glob/copy/size/write_bytes:

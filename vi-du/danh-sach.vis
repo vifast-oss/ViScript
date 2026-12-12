@@ -4,3 +4,7 @@ let ds = [1, 2, 3, 4]
 print(ds.map(x => x * 2))        # [2, 4, 6, 8]
 print(ds.filter(x => x > 2))     # [3, 4]
 print(ds.sum())                  # 10
+print(ds.first())                # Some(1) — rỗng ⇒ None, không trap
+print(ds.last())                 # Some(4)
+let rong: list[int] = []
+print(rong.first())              # None
