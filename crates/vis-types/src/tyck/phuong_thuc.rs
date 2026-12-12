@@ -144,8 +144,8 @@ impl<'a> Checker<'a> {
             } else {
                 self.chuan(&raw_ret)
             };
-            self.generic_scope = luu;
-
+            // **ST-591 (VD-659, nợ #249)**: giữ scope suốt thân (như hàm) để annot `T` trong
+            // method generic phân giải được; trả lại sau `kiem_than`.
             let saved_ret = self.cur_ret.replace(ret.clone());
             let saved_raw = self.cur_ret_raw.replace(m.ret.clone());
             // **VD-259/VD-262**: `break`/`continue` không xuyên biên hàm — đặt lại ngữ cảnh.
@@ -161,6 +161,7 @@ impl<'a> Checker<'a> {
             self.cur_ret = saved_ret;
             self.cur_ret_raw = saved_raw;
             self.gens_than = luu_gens;
+            self.generic_scope = luu;
         }
     }
 }

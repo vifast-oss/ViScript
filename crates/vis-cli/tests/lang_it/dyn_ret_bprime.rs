@@ -171,21 +171,15 @@ fn ret_gen_binop_dyn_chay() {
     chay_hai_ok("retgenbinstatic", &src_tinh, "Hop(v: 4)\n");
 }
 
-/// `let y: T = v` trong thân generic: đã bị chối tĩnh `VS0303` từ trước (neo).
+/// **ST-591 (VD-659, nợ #249)** — `let y: T = v` trong thân generic nay **chạy đúng**
+/// (neo cũ `ret_let_t_vs0303` lật thành kỳ vọng xanh): `generic_scope` giữ suốt thân như
+/// E-lat, annot `T` không còn rơi `VS0303`; interp ≡ VM.
 #[test]
-fn ret_let_t_vs0303() {
-    let d = tam("retlett");
-    let f = d.join("main.vis");
-    std::fs::write(
-        &f,
-        "fn f[T](v: T) -> int:\n    let y: T = v\n    1\nfn main():\n    print(f(3))\n",
-    )
-    .unwrap();
-    let o = chay(&["check", "main.vis"], &d);
-    let s = stderr(&o).to_string() + &stdout(&o);
-    assert!(!o.status.success(), "let y: T phải bị chối: {s}");
-    assert!(s.contains("VS0303"), "cần VS0303, got: {s}");
-    let _ = std::fs::remove_dir_all(&d);
+fn ret_let_t_trong_than_generic_chay() {
+    let src = format!(
+        "{HDR}\nfn f[T](v: T) -> int:\n    let y: T = v\n    print(y)\n    1\nfn main():\n    print(f(3))\n"
+    );
+    chay_hai_ok("retlett", &src, "3\n1\n");
 }
 
 /// **Pre-merge F1**: container chứa `Err`/`Ok` trong hai nhánh if — phantom

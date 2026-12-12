@@ -673,7 +673,9 @@ impl<'a> Checker<'a> {
                 } else {
                     self.chuan(&raw_ret)
                 };
-                self.generic_scope = luu;
+                // **ST-591 (VD-659, nợ #249)**: giữ `generic_scope` suốt thân để annot
+                // `let y: T`/`Hop[T]` trong thân generic phân giải được (trước đây restore
+                // trước `kiem_than` ⇒ `T` rơi VS0303). Trả lại sau thân.
                 let saved = self.cur_ret.replace(ret.clone());
                 let saved_raw = self.cur_ret_raw.replace(f.ret.clone());
                 // **VD-259**: `break`/`continue` không xuyên biên hàm — đặt lại ngữ cảnh.
@@ -687,6 +689,7 @@ impl<'a> Checker<'a> {
                 self.cur_ret = saved;
                 self.cur_ret_raw = saved_raw;
                 self.gens_than = luu_gens;
+                self.generic_scope = luu;
             }
             HItem::Rec(r) => truong::kiem_khai_rec(self, r),
             HItem::Enum(e) => truong::kiem_khai_enum(self, e),
@@ -784,7 +787,14 @@ impl<'a> Checker<'a> {
                 };
                 let declared = match ty {
                     Some(ann) => {
-                        let ann = self.resolve_ann(ann, init.span());
+                        let raw = self.resolve_ann(ann, init.span());
+                        // **ST-591 (VD-659)**: annot chứa generic (`Hop[T]`) chuẩn hoá như
+                        // tham số (không `la_than`) để không rơi VS0403 khi đọc trường.
+                        let ann = if self.la_than(&raw) {
+                            raw
+                        } else {
+                            self.chuan(&raw)
+                        };
                         self.coerce_cuoi(init, &declared, &ann, "khai báo `let`");
                         ann
                     }
@@ -877,7 +887,12 @@ impl<'a> Checker<'a> {
                 let got = self.kiem_expr(init);
                 let declared = match ty {
                     Some(ann) => {
-                        let ann = self.resolve_ann(ann, init.span());
+                        let raw = self.resolve_ann(ann, init.span());
+                        let ann = if self.la_than(&raw) {
+                            raw
+                        } else {
+                            self.chuan(&raw)
+                        };
                         self.coerce_cuoi(init, &got, &ann, "khai báo `var`");
                         ann
                     }

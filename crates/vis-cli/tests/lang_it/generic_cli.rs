@@ -93,3 +93,65 @@ fn generic_hai_kieu_cung_chuong_trinh_hai_duong() {
     assert_eq!(oi, "1\na\n");
     assert_eq!(ov, oi);
 }
+
+/// **ST-591 (VD-659, nợ #249)** — annot `let y: T` trong thân generic phải phân giải được
+/// (trước đây `generic_scope` bị đóng trước thân ⇒ `VS0303` oan); interp ≡ VM.
+#[test]
+fn let_annot_t_trong_than_generic_parity() {
+    let p = tam(
+        "annot-t",
+        "fn giu[T](x: T) -> T:\n    let y: T = x\n    return y\n\nfn main() -> ():\n    print(giu(42))\n    print(giu(\"hi\"))\n",
+    );
+    let path = p.to_str().unwrap();
+    let (c1, o1, e1) = chay(&["check", path]);
+    assert_eq!(c1, 0, "check phải xanh: {o1} {e1}");
+    let (c2, o2, e2) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
+    assert_eq!(c2, 0, "interp phải chạy: {o2} {e2}");
+    assert_eq!(o2, "42\nhi\n");
+    let (c3, o3, e3) = chay(&["run", "--no-cache", "--no-strict-caps", "--vm", path]);
+    assert_eq!(c3, 0, "vm phải chạy: {o3} {e3}");
+    assert_eq!(o3, o2, "interp ≢ vm");
+}
+
+/// Mở scope **không** được nới lỏng kiểu: `let y: T = 1` vẫn `VS0412`.
+#[test]
+fn let_annot_t_sai_kieu_van_vs0412() {
+    let p = tam(
+        "annot-t-sai",
+        "fn giu[T](x: T) -> T:\n    let y: T = 1\n    return y\n\nfn main() -> ():\n    print(giu(true))\n",
+    );
+    let path = p.to_str().unwrap();
+    let (c, o, _e) = chay(&["check", path]);
+    assert_ne!(c, 0, "phải bị chối tĩnh: {o}");
+    assert!(o.contains("VS0412"), "cần VS0412: {o}");
+    assert!(
+        o.contains("`T`") && o.contains("`int`"),
+        "cần nêu T/int: {o}"
+    );
+}
+
+/// Annot chứa generic (`Hop[T]`) trong thân generic đọc trường được (không `VS0403`).
+#[test]
+fn let_annot_hopt_trong_than_generic() {
+    let p = tam(
+        "annot-hop",
+        "type Hop[T]:\n    v: T\n\nfn idh[T](h: Hop[T]) -> T:\n    let hh: Hop[T] = h\n    return hh.v\n\nfn main():\n    print(idh(Hop(v: 5)))\n",
+    );
+    let path = p.to_str().unwrap();
+    let (c, o, e) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
+    assert_eq!(c, 0, "phải chạy: {o} {e}");
+    assert_eq!(o, "5\n");
+}
+
+/// Cùng quy tắc cho thân method của `impl Hop[T]`.
+#[test]
+fn let_annot_t_trong_method_generic() {
+    let p = tam(
+        "annot-method",
+        "type Hop[T]:\n    v: T\n\nimpl Hop[T]:\n    fn lay(self) -> T:\n        let y: T = self.v\n        return y\n\nfn main():\n    print(Hop(v: 7).lay())\n",
+    );
+    let path = p.to_str().unwrap();
+    let (c, o, e) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
+    assert_eq!(c, 0, "phải chạy: {o} {e}");
+    assert_eq!(o, "7\n");
+}
