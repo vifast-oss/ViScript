@@ -47,8 +47,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             Ok(Value::list(ds))
         }
-        // ST-53: **cùng lõi** `sap_xep_theo_khoa` với shell `sort_by`; ST-56: khoá nhận **`int`
-        // hoặc `str`** (một kiểu trong cả lần gọi) — ca `int` cũ **không đổi**.
+        // ST-53: **cùng lõi** `sap_xep_theo_khoa` với shell `sort_by`; ST-56/ST-677: khoá
+        // `int`/`float`/`str` (một kiểu trong cả lần gọi) — ca `int` cũ **không đổi**.
         StdId::ListSortBy => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             crate::builtin::sap_xep_theo_khoa(
@@ -56,7 +56,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 xs,
                 &args[1],
                 false,
-                crate::builtin::KieuKhoa::ChiIntHoacStr,
+                crate::builtin::KieuKhoa::ChiIntStrFloat,
                 name,
                 span,
             )
@@ -69,7 +69,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 xs,
                 &args[1],
                 true,
-                crate::builtin::KieuKhoa::ChiIntHoacStr,
+                crate::builtin::KieuKhoa::ChiIntStrFloat,
                 name,
                 span,
             )

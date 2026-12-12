@@ -139,3 +139,20 @@ fn main():
     assert_eq!(oi, mong, "[interp] stdout khác kỳ vọng");
     assert_eq!(oi, ov, "VM khác byte stdout");
 }
+
+#[test]
+fn sort_by_khoa_float_va_record() {
+    let src = r#"use std.list
+
+fn main():
+    print(list.sort_by([3.5, 1.5, 2.5], x => x))
+    print(list.sort_by([{ten: "A", diem: 8.5}, {ten: "B", diem: 9.5}], r => r.diem))
+"#;
+    let (ci, oi, ei) = chay("sort-float-interp", src, false);
+    let (cv, ov, ev) = chay("sort-float-vm", src, true);
+    assert_eq!(ci, 0, "[interp] exit {ci}, stderr: {ei}");
+    assert_eq!(cv, 0, "[vm] exit {cv}, stderr: {ev}");
+    let mong = "[1.5, 2.5, 3.5]\n[{ten: A, diem: 8.5}, {ten: B, diem: 9.5}]\n";
+    assert_eq!(oi, mong, "[interp] stdout khác kỳ vọng");
+    assert_eq!(oi, ov, "VM khác byte stdout");
+}

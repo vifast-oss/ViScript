@@ -55,17 +55,18 @@ pub(crate) enum KieuKhoa {
     /// `std.list.sort_by` **ST-56**: `int` **hoặc** `str`, nhưng **một** kiểu trong cả lần gọi
     /// (trộn ⇒ `VS0501` nêu **cả hai** kiểu thật). Cùng comparator `cmp_value` với shell ⇒ thứ tự
     /// chuỗi **nhất quán** shell `sort_by` (byte UTF-8).
-    ChiIntHoacStr,
+    ChiIntStrFloat,
     /// Shell `sort_by`: `int/float/size/duration/percent/str` (bool/không so được ⇒ lỗi).
     Moi,
 }
 
 /// **ST-428d** — khoá đã tách theo kiểu để sort không cần `Value` cho từng phần tử.
-/// `ChiIntHoacStr` không cho trộn kiểu, nên `Int`/`Str` là hai vector chuyên biệt; `Moi`
+/// `ChiIntStrFloat` không cho trộn kiểu, nên `Int`/`Str`/`Float` là ba vector chuyên biệt; `Moi`
 /// (shell `sort_by`) vẫn giữ `Value` để bảo toàn mọi kiểu so sánh được.
 enum KhoaVec {
     Int(Vec<(i64, usize)>),
     Str(Vec<(String, usize)>),
+    Float(Vec<(f64, usize)>),
     Khac(Vec<(Value, usize)>),
 }
 
@@ -83,7 +84,7 @@ pub(crate) fn sap_xep_theo_khoa(
     for (i, x) in xs.iter().enumerate() {
         let k = host.call_1(f, x.clone(), span)?;
         match kieu {
-            KieuKhoa::ChiIntHoacStr => match k {
+            KieuKhoa::ChiIntStrFloat => match k {
                 Value::Int(n) => {
                     if cap.is_none() {
                         cap = Some(KhoaVec::Int(Vec::with_capacity(so_phan)));
@@ -99,7 +100,16 @@ pub(crate) fn sap_xep_theo_khoa(
                                 span,
                             ))
                         }
-                        KhoaVec::Khac(_) => unreachable!("ChiIntHoacStr không tạo KhoaVec::Khac"),
+                        KhoaVec::Float(_) => {
+                            return Err(trap(
+                                RT,
+                                format!(
+                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`int` và `float`)"
+                                ),
+                                span,
+                            ))
+                        }
+                        KhoaVec::Khac(_) => unreachable!("ChiIntStrFloat không tạo KhoaVec::Khac"),
                     }
                 }
                 Value::Str(s) => {
@@ -117,14 +127,56 @@ pub(crate) fn sap_xep_theo_khoa(
                                 span,
                             ))
                         }
-                        KhoaVec::Khac(_) => unreachable!("ChiIntHoacStr không tạo KhoaVec::Khac"),
+                        KhoaVec::Float(_) => {
+                            return Err(trap(
+                                RT,
+                                format!(
+                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`float` và `str`)"
+                                ),
+                                span,
+                            ))
+                        }
+                        KhoaVec::Khac(_) => unreachable!("ChiIntStrFloat không tạo KhoaVec::Khac"),
+                    }
+                }
+                Value::Float(f) => {
+                    if f.is_nan() {
+                        return Err(trap(
+                            RT,
+                            format!("`{ten}`: khoá float không so được (NaN)"),
+                            span,
+                        ));
+                    }
+                    if cap.is_none() {
+                        cap = Some(KhoaVec::Float(Vec::with_capacity(so_phan)));
+                    }
+                    match cap.as_mut().expect("vừa khởi tạo") {
+                        KhoaVec::Float(v) => v.push((f, i)),
+                        KhoaVec::Int(_) => {
+                            return Err(trap(
+                                RT,
+                                format!(
+                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`int` và `float`)"
+                                ),
+                                span,
+                            ))
+                        }
+                        _ => {
+                            return Err(trap(
+                                RT,
+                                format!(
+                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`float` và `str`)"
+                                ),
+                                span,
+                            ))
+                        }
                     }
                 }
                 other => {
                     return Err(trap(
                         RT,
                         format!(
-                            "`{ten}`: khoá phải là `int` hoặc `str`, được `{}`",
+                            "`{ten}`: khoá phải là `int`/`float` hoặc `str`, được `{}`",
                             other.show()
                         ),
                         span,
@@ -165,6 +217,17 @@ pub(crate) fn sap_xep_theo_khoa(
         Some(KhoaVec::Str(mut v)) => {
             v.sort_by(|a, b| {
                 let o = a.0.cmp(&b.0);
+                if desc {
+                    o.reverse()
+                } else {
+                    o
+                }
+            });
+            v.into_iter().map(|(_, i)| xs[i].clone()).collect()
+        }
+        Some(KhoaVec::Float(mut v)) => {
+            v.sort_by(|a, b| {
+                let o = a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal);
                 if desc {
                     o.reverse()
                 } else {
