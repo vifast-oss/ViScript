@@ -634,6 +634,9 @@ pub(crate) fn kt_moc_sua(goc: &Path, rel: &Path) -> io::Result<i64> {
         phan_giai(goc, rel)?;
         return Err(loi_data("là symlink (không đi theo)"));
     }
+    if !(ft.is_file() || ft.is_dir()) {
+        return Err(loi_data("không phải tệp/thư mục thường"));
+    }
     let ns = (st.st_mtime as i128) * 1_000_000_000 + st.st_mtime_nsec as i128;
     Ok(ns
         .div_euclid(1_000_000)

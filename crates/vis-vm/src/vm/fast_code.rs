@@ -406,10 +406,15 @@ pub(crate) fn compile_fast_code(
                     if ok_edges
                         && luu
                         && key2 == key
+                        // **ST-573 (VD-649)**: đường chuẩn ghi `key` trước khi đọc map/acc;
+                        // nếu `key` trùng slot thì thứ tự quan trọng ⇒ không fuse.
+                        && key != map
+                        && key != acc
                         && is_local(x)
                         && is_local(dem)
                         && is_local(key)
                         && is_local(map)
+                        && is_local(acc)
                         && const_str(m, mi) == Some("get")
                     {
                         if let Some(def) = const_int(decoded, cd) {
@@ -530,9 +535,9 @@ pub(crate) fn compile_fast_code(
                     if let (Some(a_dst), Some(b_dst)) =
                         (is_store_local(store_a), is_store_local(store_b))
                     {
-                        // Đọc `t_src` **sau** khi ghi `a_dst` ở đường chuẩn; nếu trùng slot
-                        // thì thứ tự quan trọng ⇒ không fuse.
-                        if t_src != a_dst {
+                        // Chỉ fuse khi nguồn local và `t_src != a_dst` (đường chuẩn đọc `t`
+                        // **sau** khi ghi `a`; trùng slot thì thứ tự quan trọng).
+                        if is_local(b_src) && is_local(t_src) && t_src != a_dst {
                             ops[pc] = FastOp::RotateLocalAssign {
                                 b_src,
                                 a_dst,

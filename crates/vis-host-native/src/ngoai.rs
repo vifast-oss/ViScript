@@ -691,10 +691,16 @@ impl vis_core::host::FsHost for Runner {
                 "không lấy được mốc sửa `{p}`: là symlink (không đi theo)"
             ));
         }
+        if !(md.is_file() || md.is_dir()) {
+            return Err(format!(
+                "không lấy được mốc sửa `{p}`: không phải tệp/thư mục thường"
+            ));
+        }
         let t = md.modified().map_err(loi)?;
         let ms = match t.duration_since(std::time::UNIX_EPOCH) {
             Ok(d) => d.as_millis() as i64,
-            Err(e) => -(e.duration().as_millis() as i64),
+            // Trước epoch: làm tròn **xuống** (cùng `div_euclid` của đường cap), không cắt 0.
+            Err(e) => -(e.duration().as_nanos().div_ceil(1_000_000) as i64),
         };
         Ok(ms)
     }

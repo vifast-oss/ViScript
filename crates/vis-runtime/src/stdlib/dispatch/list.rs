@@ -478,7 +478,14 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 let thay = match &tot {
                     None => true,
                     Some((_, k_best)) => {
-                        let ord = k.cmp_value(k_best).unwrap_or(std::cmp::Ordering::Equal);
+                        // **ST-573 (VD-649)**: khoá khác kiểu (int vs str) không được coi là
+                        // hoà — cùng chính sách trap `VS0501` như `list.sort_by`.
+                        let Some(ord) = k.cmp_value(k_best) else {
+                            return Err(loi(
+                                format!("`{name}`: không so được các khoá (khác kiểu hoặc NaN)"),
+                                span,
+                            ));
+                        };
                         if lay_max {
                             ord == std::cmp::Ordering::Greater
                         } else {

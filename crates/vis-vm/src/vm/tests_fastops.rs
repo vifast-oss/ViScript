@@ -308,18 +308,21 @@ fn fast_map_get_interp_add_global_hit() {
         ),
         "matcher phải nhận bản global"
     );
-    vm.globals = vec![
-        Some(map_get_map("7", Value::Int(40))),
-        Some(Value::Int(100)),
-    ];
-    let mut th = Th::new(vm.m, 0, vec![Value::Int(7)], CapturedEnv::Empty);
-    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
-    assert_eq!(vm.steps, 11);
-    assert_eq!(
-        vm.globals[1].as_ref().map(Value::show).as_deref(),
-        Some("140")
-    );
-    assert!(th.st.is_empty());
+    for (map, mong) in [
+        (map_get_map("7", Value::Int(40)), "140"),
+        (map_get_map("8", Value::Int(40)), "100"),
+    ] {
+        vm.globals = vec![Some(map), Some(Value::Int(100))];
+        let mut th = Th::new(vm.m, 0, vec![Value::Int(7)], CapturedEnv::Empty);
+        vm.steps = 0;
+        let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+        assert_eq!(vm.steps, 11);
+        assert_eq!(
+            vm.globals[1].as_ref().map(Value::show).as_deref(),
+            Some(mong)
+        );
+        assert!(th.st.is_empty());
+    }
 }
 
 // **ST-570 F8 (VD-648)** — gộp 4 lệnh `a = b; b = t`.
@@ -375,4 +378,67 @@ fn fast_rotate_local_assign_alias_t_src_khong_fuse() {
         ),
         "alias t_src == a_dst không được fuse thành RotateLocalAssign"
     );
+}
+
+// **ST-573 (VD-649)** — F6: không fuse khi `key` trùng slot map/acc (thứ tự ghi khác chuẩn).
+fn f6_code(key: u16, map: u16, acc: u16) -> Vec<Instr> {
+    vec![
+        Instr::Const(0),
+        Instr::LoadLocal(0),
+        Instr::LoadLocal(1),
+        Instr::Bin(vis_hir::hir::BinOp::Rem),
+        Instr::Interp(2),
+        Instr::StoreLocal(key),
+        Instr::LoadLocal(acc),
+        Instr::LoadLocal(map),
+        Instr::LoadLocal(key),
+        Instr::CallMethod(1, 1),
+        Instr::Dup,
+        Instr::JumpIfNone(3),
+        Instr::UnwrapOpt,
+        Instr::Jump(3),
+        Instr::Pop,
+        Instr::Const(2),
+        Instr::Bin(vis_hir::hir::BinOp::Add),
+        Instr::Assign(acc),
+    ]
+}
+
+fn f6_consts() -> Vec<vis_bytecode::Const> {
+    vec![
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"k\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"get\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 0,
+            text: "0".into(),
+        },
+    ]
+}
+
+#[test]
+fn fast_f6_binh_thuong_fuse_alias_key_khong() {
+    let vm = vm_with_funcs(vec![f("main", 5, f6_code(2, 3, 4))], f6_consts());
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::MapGetInterpRemAddAssignToSlot { .. }
+        ),
+        "mẫu chuẩn phải fuse"
+    );
+    for (key, map, acc) in [(3, 3, 4), (4, 3, 4)] {
+        let vm = vm_with_funcs(vec![f("main", 5, f6_code(key, map, acc))], f6_consts());
+        assert!(
+            !matches!(
+                vm.fast_code[0][0],
+                super::fast_code::FastOp::MapGetInterpRemAddAssignToSlot { .. }
+            ),
+            "alias key={key} map={map} acc={acc} không được fuse"
+        );
+    }
 }
