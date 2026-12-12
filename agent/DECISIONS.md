@@ -10457,3 +10457,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-cli-todo.md`: `add/list/done/rm`, `todo.json`, `type Viec derives Json` + `from_json`, `var ds = ds.push(...)`, `proc.exit(2/1)`, kiểm thử shell, bẫy `push` trên `let` là no-op/ghi tệp không nguyên tử/không lock; link từ `docs/README.md`, `getting-started.md`, `xu-ly-cli-va-moi-truong.md`.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block `vis check` xanh và **trùng byte** với chương trình đã chạy thật; `add` → `thêm #1`, `list` → `1 [ ] …`, `done` → `1 [x] …`, `rm` → `xoá #…`, lệnh lạ exit 2; docs-check **634 liên kết / 113 tệp**.
+
+### VD-790 — ST-756: `check --fix` chèn `use std.<module>` còn thiếu (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `VS0301` "module `std.X` chưa được `use`" không có `Diagnostic.suggestion`, nên `--fix` bó tay dù LSP đã có quick-fix; người dùng vẫn phải tự thêm dòng `use`.
+- **Quyết định**: tại CLI (`check_all_loaded`), nhận diện **mẫu thông điệp** `module \`std.<m>\` chưa được \`use\`` (có test khoá mẫu; mẫu đổi chỉ mất gợi ý, không đổi chẩn đoán) và dựng gợi ý chèn `use std.<m>\n` sau khối dòng trống/chú thích `#` đầu tệp; bỏ qua nếu tệp đã có `use std.<m>`. `--fix` hỗ trợ span **rỗng** (chèn) ngoài thay thế.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; TAP/`message` giữ nguyên; `check --json` thêm `suggestion` cho `VS0301` dạng này.
+- **Bằng chứng**: 3 ca `cli_it` PASS (`fix_chen_use_std` + 2 ca cũ); chạy tay `--json` thấy `Thêm \`use std.json\``, `--fix` chèn đúng một dòng, kiểm lại `ok` exit 0; `docs/cli.md` + FAQ cập nhật.

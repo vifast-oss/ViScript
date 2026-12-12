@@ -516,3 +516,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   bẫy `push` trên `let`/ghi tệp không nguyên tử/không lock.
 - Code block `vis check` xanh, trùng byte chương trình đã chạy thật (`add`, `list`, `done`,
   `rm`, lệnh lạ exit 2); link README + getting-started + xu-ly-cli; docs-check **634/113**.
+
+## 41. `check --fix` chèn `use std.<module>` (ST-756)
+
+- `VD-790`: nhận mẫu `VS0301` "module `std.<m>` chưa được `use`", chèn `use std.<m>` sau khối
+  chú thích `#` đầu tệp; bỏ qua nếu đã có. `--fix` hỗ trợ span rỗng (chèn) ngoài thay thế.
+- 3 ca `cli_it` PASS; chạy tay `--json` thấy `Thêm `use std.json``, `--fix` chèn đúng một dòng,
+  kiểm lại `ok`; `docs/cli.md` + FAQ; không đổi API.
