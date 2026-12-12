@@ -162,8 +162,8 @@ impl<'a> Checker<'a> {
                 name,
                 optional,
                 span,
-                ..
-            } => self.kiem_field(base, name, *optional, *span),
+                name_span,
+            } => self.kiem_field(base, name, *optional, *span, *name_span),
             HExpr::Index { base, index, span } => self.kiem_index(base, index, *span),
             HExpr::List {
                 items,

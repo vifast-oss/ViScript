@@ -710,3 +710,96 @@ fn lsp_code_action_goi_y_get_thanh_get_or() {
         String::from_utf8_lossy(&o.stderr)
     );
 }
+
+/// **B5c (VD-764)** — `m.length` → `m.len()` (gợi ý có cấu trúc thay cả tên + ngoặc).
+#[test]
+fn lsp_code_action_goi_y_map_length_thanh_len() {
+    let text = "fn main():\n    let m: map[str, int] = {\"a\": 1}\n    print(m.length)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    let i = ds
+        .iter()
+        .position(|a| {
+            matches!(a, Value::Map(kv)
+                if truong_chuoi(kv, "kind") == "quickfix"
+                    && truong_chuoi(kv, "title").contains("length")
+                    && truong_chuoi(kv, "title").contains("len()"))
+        })
+        .unwrap_or_else(|| panic!("thiếu quick-fix length→len(): {ds:?}"));
+    let Value::Map(action) = &ds[i] else {
+        panic!("action phải là object")
+    };
+    let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
+    assert_eq!(edits.len(), 1);
+    let moi = ap_dung(text, &edits[0]);
+    assert!(moi.contains("m.len()"), "edit phải thành m.len(): {moi}");
+    let p = std::env::temp_dir().join(format!("vis-goi-y-map-len-{}.vis", std::process::id()));
+    std::fs::write(&p, &moi).unwrap();
+    let o = Command::new(crate::common::vis_bin())
+        .args(["check", p.to_str().unwrap()])
+        .output()
+        .expect("chạy vis check");
+    let _ = std::fs::remove_file(&p);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "sau quick-fix phải check được: {}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+}
+
+/// **B5c (VD-764)** — `s.isEmpty` → `s.is_empty()`.
+#[test]
+fn lsp_code_action_goi_y_str_is_empty() {
+    let text = "fn main():\n    let s = \" x \"\n    print(s.isEmpty)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    let i = ds
+        .iter()
+        .position(|a| {
+            matches!(a, Value::Map(kv)
+                if truong_chuoi(kv, "kind") == "quickfix"
+                    && truong_chuoi(kv, "title").contains("isEmpty")
+                    && truong_chuoi(kv, "title").contains("is_empty()"))
+        })
+        .unwrap_or_else(|| panic!("thiếu quick-fix isEmpty→is_empty(): {ds:?}"));
+    let Value::Map(action) = &ds[i] else {
+        panic!("action phải là object")
+    };
+    let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
+    assert_eq!(edits.len(), 1);
+    let moi = ap_dung(text, &edits[0]);
+    assert!(
+        moi.contains("s.is_empty()"),
+        "edit phải thành s.is_empty(): {moi}"
+    );
+    let p = std::env::temp_dir().join(format!("vis-goi-y-str-empty-{}.vis", std::process::id()));
+    std::fs::write(&p, &moi).unwrap();
+    let o = Command::new(crate::common::vis_bin())
+        .args(["check", p.to_str().unwrap()])
+        .output()
+        .expect("chạy vis check");
+    let _ = std::fs::remove_file(&p);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "sau quick-fix phải check được: {}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+}

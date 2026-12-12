@@ -44,6 +44,7 @@ impl<'a> Checker<'a> {
         name: &str,
         optional: bool,
         span: vis_syntax::Span,
+        name_span: vis_syntax::Span,
     ) -> Type {
         let bt = self.kiem_expr(base);
         // **ST-239 (VD-242 Q2=A + §3.2, ca 6)**: `?.` chỉ có nghĩa trên base `Option[U]`.
@@ -198,7 +199,14 @@ impl<'a> Checker<'a> {
                     other => {
                         // Kiểu **không phải bản ghi**: giữ mã cũ `VS0403` (không phải "trường
                         // của bản ghi"); chỉ bản ghi/enum mới dùng `VS0405` (ST-50).
-                        self.diag(
+                        let goi_y = Self::goi_y_map_sua(other, name).map(|rep| {
+                            Box::new(vis_syntax::Suggestion {
+                                title: format!("Thay `{name}` bằng `{rep}`"),
+                                span: name_span,
+                                replacement: rep.to_string(),
+                            })
+                        });
+                        self.diag_goi_y(
                             NO_FIELD,
                             format!(
                                 "`{}` không có trường `{name}`{}",
@@ -206,6 +214,7 @@ impl<'a> Checker<'a> {
                                 Self::goi_y_map(other, name)
                             ),
                             span,
+                            goi_y,
                         );
                         Type::Error
                     }
@@ -213,7 +222,14 @@ impl<'a> Checker<'a> {
             }
             other => {
                 // Kiểu **không phải bản ghi** ⇒ `VS0403` như trước (ST-50 giữ nghĩa cũ).
-                self.diag(
+                let goi_y = Self::goi_y_map_sua(other, name).map(|rep| {
+                    Box::new(vis_syntax::Suggestion {
+                        title: format!("Thay `{name}` bằng `{rep}`"),
+                        span: name_span,
+                        replacement: rep.to_string(),
+                    })
+                });
+                self.diag_goi_y(
                     NO_FIELD,
                     format!(
                         "`{}` không có trường `{name}`{}",
@@ -221,9 +237,32 @@ impl<'a> Checker<'a> {
                         Self::goi_y_map(other, name)
                     ),
                     span,
+                    goi_y,
                 );
                 Type::Error
             }
+        }
+    }
+
+    /// **B5c (VD-764)** — các tên quen Java/JS/Python có **thay thế một-span** an toàn.
+    fn goi_y_map_sua(t: &Type, name: &str) -> Option<&'static str> {
+        match t {
+            Type::Map(k, _) if matches!(**k, Type::Str) => match name {
+                "length" | "size" | "count" | "len" => Some("len()"),
+                "isEmpty" => Some("is_empty()"),
+                _ => None,
+            },
+            Type::Str => match name {
+                "strip" => Some("trim()"),
+                "trimStart" | "stripStart" | "lstrip" => Some("trim_start()"),
+                "trimEnd" | "stripEnd" | "rstrip" => Some("trim_end()"),
+                "isEmpty" => Some("is_empty()"),
+                "toUpperCase" => Some("upper()"),
+                "toLowerCase" => Some("lower()"),
+                "length" | "size" => Some("len()"),
+                _ => None,
+            },
+            _ => None,
         }
     }
 
