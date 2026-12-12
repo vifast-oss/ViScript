@@ -235,3 +235,8 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Sửa `derive.rs`: Obj key dùng `Value::Str` trần (như `json.decode`), đọc được cả `Json.Str` cũ; map khoá không str/path/char ⇒ trap rõ.
 - record/enum/`map[str,V]` round-trip đúng; `json.encode/get_path/set_path/pointer` hoạt động trên JSON sinh từ record.
 - `st611_derive_json` 2 ca parity; `lang_it` **669→671**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 34. Phụ lục — gợi ý `str + int` (`ST-612`, `VD-679`)
+
+- `VS0414` khi `Add` có đúng một vế `Str` nay kèm gợi ý f-string/`str(x)`; `str+str`/`int+int` không gợi ý.
+- `lang_it/st592_chan_doan` thêm ca dương + âm; `lang_it` **671→672**; gate PASS, `vis-diff 100000` `lech=0`.

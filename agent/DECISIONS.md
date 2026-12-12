@@ -9587,3 +9587,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/st611_derive_json` 2 ca parity interp≡VM (record: encode/get_path/set_path/from_json; enum+map). `lang_it` **669→671**.
 - **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**. Không đổi API/ABI/VBC1/Value.
 - **Docs**: `docs/xu-ly-json.md` §8 “Record/enum ↔ Json” (kèm giới hạn generic + khoá map) — trước đó tính năng chỉ có trong tài liệu thiết kế.
+
+### VD-679 — ST-612: gợi ý `str + int` dùng f-string/`str(x)` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `"x" + 1` là lỗi người mới hay gặp; `VS0414` chỉ nêu “không cùng kiểu/đơn vị”. Thêm gợi ý, **không thêm mã** (`API-CODES = 57`).
+- **Sửa** (`tyck/expr/toan_tu.rs`): khi `op == Add` và đúng một vế là `Str` ⇒ nối ` — gợi ý: ghép chuỗi bằng f-string "…{x}" hoặc `str(x)``. Các phép khác/`str + str`/`int + int` giữ nguyên.
+- **Test**: `lang_it/st592_chan_doan` thêm ca dương (`str + int`) + âm (`int + int`, `str + str` không gợi ý). `lang_it` **671→672**.
+- **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**. Không đổi API/ABI/VBC1/Value.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0414`.

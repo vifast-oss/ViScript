@@ -122,6 +122,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`vi-du/README.md`](../vi-du/README.md).
 - Hướng dẫn thư viện chuẩn (JSON, CSV, HTTP, SQLite, thời gian, regex…):
   [`docs/thu-vien-chuan.md`](thu-vien-chuan.md).
+- Xử lý JSON thực hành (dot-path, JSON Pointer, `derives Json`, NDJSON):
+  [`docs/xu-ly-json.md`](xu-ly-json.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

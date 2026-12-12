@@ -3024,3 +3024,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-610 | **(ST-610 · `VD-677`) audit sổ tay 58 phương thức lõi** | ST-609a / VD-677 | 0,2 ngày | DONE | DONE: 58 khớp mã; 6 câu chữ cần sửa |
 | ST-610a | **(ST-610a · `VD-677`) sửa intro sugar/set order/split rỗng + §8 ?./??/?** | ST-610 / VD-677 | 0,2 ngày | DONE | DONE: doc-smoke 50; docs-check 240; không đổi mã/API |
 | ST-611 | **(ST-611 · `VD-678`) sửa khoá Obj `derives Json` + test/doc** | ST-610a / VD-678 | 0,3 ngày | DONE | DONE: key Str trần; get_path/set_path/from_json chạy; lang_it 671; gate PASS |
+| ST-612 | **(ST-612 · `VD-679`) gợi ý chẩn đoán `str + int` (f-string/str(x))** | ST-611 / VD-679 | 0,1 ngày | DONE | DONE: VS0414 kèm gợi ý; lang_it 672; gate PASS, diff 100k lech=0 |

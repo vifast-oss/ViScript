@@ -933,6 +933,7 @@ ROUNDS[150] = {
         "ST-610": [],
         "ST-610a": [],
         "ST-611": [],
+        "ST-612": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -986,6 +987,7 @@ ROUNDS[150] = {
         "ST-610": "DONE: audit sổ tay 58 phương thức; 58 khớp mã, 6 câu chữ",
         "ST-610a": "DONE: sửa sổ tay (sugar/set order/split rỗng/?.); doc-smoke 50",
         "ST-611": "DONE: sửa khoá Obj derives Json; get_path/set_path/from_json chạy; lang_it 671; gate PASS",
+        "ST-612": "DONE: gợi ý VS0414 str+int (f-string/str(x)); lang_it 672; gate PASS",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {
