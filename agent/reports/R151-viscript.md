@@ -462,3 +462,12 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - Cây thật OK; cây thử README `999` ⇒ `SỐ-LIỆU API-STD: sổ ghi 999 ≠ thực tế 414 (README.md:471)`,
   exit 1; fixture mới ca 39.
 - `test/fixtures/run_fixtures.sh` **PASS 44** (ca 35 "R11: README lệch bị bắt"); không đổi API.
+
+## 34. Hướng dẫn API JSON + SQLite (ST-749)
+
+- `VD-783`: `docs/huong-dan-api-sqlite.md` — CRUD `/notes` với `http.serve`, `http.json`,
+  SQLite; mở DB một lần, `?` + `SqlValue`, `Note derives Json`, `changes`/`last_insert_rowid`,
+  201/204/404/405.
+- Code block `vis check` xanh và **trùng byte** với chương trình đã chạy thật: `GET` `[]`,
+  `POST` 201, `PATCH` done true, `DELETE` 204, 404/405 đúng.
+- Link README + `xu-ly-sqlite.md` + `xu-ly-http.md` §8; docs-check **623/112**; không đổi API.

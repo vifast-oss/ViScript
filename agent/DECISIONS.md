@@ -10408,3 +10408,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: mở rộng `bin/vis-state-check`: đọc thêm 3 tệp, neo dòng `API-STD = ` (README), `Mốc hiện tại trên \`main\`` (thu-vien-chuan), `` `main` hiện hành`` (COMPATIBILITY) và so số hàm/số module với `agent/API-STD.txt`; tệp vắng (cây thử) thì bỏ qua. Thêm ca fixture 39: README lệch ⇒ đỏ.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ công cụ + fixture.
 - **Bằng chứng**: cây thật `vis-state-check: OK`; cây thử README `API-STD = 999` ⇒ `SỐ-LIỆU API-STD: sổ ghi 999 ≠ thực tế 414 (README.md:471)`, exit 1; `test/fixtures/run_fixtures.sh` **PASS 44** (ca 35 "R11: README lệch bị bắt").
+
+### VD-783 — ST-749: hướng dẫn đầu-cuối API JSON + SQLite (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `http.serve`/`http.json` (`VD-766`/`VD-779`) và `std.sqlite` đã có, nhưng chưa có ví dụ CRUD thật nối routing + JSON + SQL tham số hoá + mã trạng thái.
+- **Quyết định**: thêm `docs/huong-dan-api-sqlite.md`: schema `note`, chương trình 106 dòng (mở DB một lần, closure handler, `?` + `SqlValue`, `Note derives Json`, `changes`/`last_insert_rowid`, 201/204/404/405), curl đã chạy thật, kiểm thử shell, triển khai + cảnh báo `--no-strict-caps` cho DB tệp, bẫy + bài tập. Link từ `docs/README.md`, `xu-ly-sqlite.md`, `xu-ly-http.md` §8.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block `vis check` xanh và **trùng byte** với chương trình đã chạy thật; `GET /notes` `[]`, `POST` 201 `{"id":1,…}`, `PATCH` done true, `DELETE` 204, thiếu id 404, method sai 405; docs-check **623 liên kết / 112 tệp**.
