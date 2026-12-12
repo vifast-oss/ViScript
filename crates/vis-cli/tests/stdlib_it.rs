@@ -103,6 +103,9 @@ mod st566_common;
 mod st567_common;
 #[path = "stdlib_it/st569_common.rs"]
 mod st569_common;
+#[path = "stdlib_it/st606_common.rs"]
+mod st606_common;
+
 #[path = "stdlib_it/st603_common.rs"]
 mod st603_common;
 

@@ -24,7 +24,7 @@ pub fn duyet_nang_cao(
         "any" => {
             let f = args.first().cloned().unwrap_or(Value::Unit);
             for x in xs {
-                if host.call(&f, vec![x], span)?.truthy(span)? {
+                if host.call_1(&f, x, span)?.truthy(span)? {
                     return Ok(Value::Bool(true));
                 }
             }
@@ -33,7 +33,7 @@ pub fn duyet_nang_cao(
         "all" => {
             let f = args.first().cloned().unwrap_or(Value::Unit);
             for x in xs {
-                if !host.call(&f, vec![x], span)?.truthy(span)? {
+                if !host.call_1(&f, x, span)?.truthy(span)? {
                     return Ok(Value::Bool(false));
                 }
             }
@@ -42,7 +42,7 @@ pub fn duyet_nang_cao(
         _ => {
             let f = args.first().cloned().unwrap_or(Value::Unit);
             for x in xs {
-                if host.call(&f, vec![x.clone()], span)?.truthy(span)? {
+                if host.call_1(&f, x.clone(), span)?.truthy(span)? {
                     return Ok(Value::some(x));
                 }
             }

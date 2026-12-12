@@ -373,7 +373,7 @@ fn list_method(
             let f = args.first().cloned().unwrap_or(Value::Unit);
             let mut out = Vec::with_capacity(xs.len());
             for x in xs {
-                out.push(host.call(&f, vec![x], span)?);
+                out.push(host.call_1(&f, x, span)?);
             }
             Ok(Value::list(out))
         }
@@ -381,7 +381,7 @@ fn list_method(
             let f = args.first().cloned().unwrap_or(Value::Unit);
             let mut out = Vec::new();
             for x in xs {
-                let keep = host.call(&f, vec![x.clone()], span)?;
+                let keep = host.call_1(&f, x.clone(), span)?;
                 if keep.truthy(span)? {
                     out.push(x);
                 }
@@ -391,7 +391,7 @@ fn list_method(
         "each" => {
             let f = args.first().cloned().unwrap_or(Value::Unit);
             for x in xs {
-                host.call(&f, vec![x], span)?;
+                host.call_1(&f, x, span)?;
             }
             Ok(Value::Unit)
         }

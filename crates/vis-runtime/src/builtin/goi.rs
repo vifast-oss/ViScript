@@ -452,7 +452,7 @@ pub fn call(
             let f = f.clone();
             let mut out: Vec<Value> = Vec::with_capacity(xs.len());
             for x in xs.iter().cloned() {
-                out.push(host.call(&f, vec![x], span)?);
+                out.push(host.call_1(&f, x, span)?);
             }
             Ok(Value::list(out))
         }
@@ -488,7 +488,7 @@ pub fn call(
             let f = args[1].clone();
             let mut out: Vec<Value> = Vec::new();
             for x in xs.iter().cloned() {
-                match host.call(&f, vec![x.clone()], span)? {
+                match host.call_1(&f, x.clone(), span)? {
                     Value::Bool(true) => out.push(x),
                     Value::Bool(false) => {}
                     other => {
@@ -511,7 +511,7 @@ pub fn call(
             };
             let f = args[1].clone();
             for x in xs.iter().cloned() {
-                host.call(&f, vec![x], span)?;
+                host.call_1(&f, x, span)?;
             }
             Ok(Value::Unit)
         }
