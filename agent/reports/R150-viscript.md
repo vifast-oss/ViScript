@@ -727,4 +727,4 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Container `VISB` v1 kind=1 (nguồn): magic/version/kind/main_rel/danh sách `(rel,text)`/sha256 toàn khối; `rel` theo `goc_khoa` (loader lộ `goc_khoa`), kèm `vis.lock` + `.vis/pkg/…` khi dùng gói.
 - `vis bundle <entry> [-o ra.visb] [--force]` từ chối khi còn lỗi, đường dẫn nguy hiểm/trùng/tên Windows hoặc vượt trần; ghi qua tệp tạm + rename.
 - `vis run x.visb` kiểm sha → giải nén tạm 0700 + sentinel `.git` → chạy lại binary `vis` với nguyên cờ/argv; chẩn đoán hiện `<gói>!<rel>`; exit theo con (128+sig).
-- 5 unit + 6 E2E; gate PASS; `vis-diff 100000` lech=0; không thêm dependency/`unsafe`, API-STD vẫn 401/27.
+- 5 unit + 7 E2E (kể cả `use pkg.*` với `vis.lock` v3 + `.vis/pkg` thật, và lock giả ở thư mục cha); gate PASS; `vis-diff 100000` lech=0; không thêm dependency/`unsafe`, API-STD vẫn 401/27.

@@ -164,7 +164,24 @@ vis watch --once check app.vis   # CI: chạy một lần, trả mã thoát
 `test` nhận thư mục; `check`/`run` cần tệp (thư mục ⇒ exit 2 nêu rõ). `--poll` mặc định 300 ms
 (tối thiểu 50), Ctrl-C để dừng. Chi tiết: [`cli.md`](cli.md) §2b.
 
-## 12. Nên đọc gì tiếp?
+## 12. `vis bundle` / tệp `.visb` là gì?
+
+Là cách gói **cả đồ thị module** (tệp chính + mọi `use`, kể cả `use pkg.*` thì kèm `vis.lock` và
+cây `.vis/pkg/…`) thành **một** tệp để copy/phát hành:
+
+```sh
+vis bundle app.vis -o dist/app.visb
+vis run dist/app.visb -- --port 8080
+```
+
+Gói có `sha256` toàn khối; khi chạy, `vis` kiểm toàn vẹn, giải nén vào thư mục tạm `0700` rồi chạy
+lại chính nó với **nguyên** cờ/argv/cwd/stdio — nên `--interp`, `--workers`, `--dry`, `--tap`,
+`--max-budget`, đối số sau `--` và chẩn đoán vẫn như chạy nguồn (nhãn hiện `<gói>!<tệp>`). Đóng
+gói từ chối khi chương trình còn lỗi hoặc có đường dẫn không an toàn (`..`, tuyệt đối, trùng tên,
+tên thiết bị Windows). Hiện gói mang **nguồn** (`kind = 1`); `kind = 2` dành cho bytecode ở phase
+sau. Chi tiết: [`cli.md`](cli.md) §2c, [`xu-ly-du-an.md`](xu-ly-du-an.md) §8.
+
+## 13. Nên đọc gì tiếp?
 
 - Mới bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) và [`getting-started.md`](getting-started.md).
 - Tra nhanh cú pháp: [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
