@@ -19,6 +19,8 @@
 | [`xu-ly-http.md`](xu-ly-http.md) | Hướng dẫn thực hành HTTP client: get/get_resp/get_json, POST/request, timeout, status/header, cap & bẫy. |
 | [`xu-ly-sqlite.md`](xu-ly-sqlite.md) | Hướng dẫn thực hành SQLite: open/execute/query, RowSet/SqlValue, transaction, metadata, tệp DB & strict-caps. |
 | [`xu-ly-regex.md`](xu-ly-regex.md) | Hướng dẫn thực hành regex: is_match/find/captures, thay `$1`, split/escape, cờ inline, giới hạn regex-lite & bẫy ASCII. |
+| [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md) | Hướng dẫn thực hành ngẫu nhiên/băm: rand.seeded, SHA-256/512, HMAC + ct_eq, base64 chuẩn/URL, bytes/hex & bẫy bảo mật. |
+| [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) | Hướng dẫn thực hành CLI: main(argv), args.parse/help, env, io/stdin/stderr, log, proc.run + cap & mã thoát. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |

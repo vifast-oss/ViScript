@@ -3046,3 +3046,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-632 | **(ST-632 · `VD-698`) gợi ý thói quen C/JS/Python** | ST-631 / VD-698 | 0,4 ngày | DONE | DONE: `:`, `&&/||`, `;`, `//`, elif, let mut, thiếu kiểu, void; lang_it 687; gate PASS, diff lech=0 |
 | ST-633 | **(ST-633 · `VD-699`) trang `docs/xu-ly-regex.md`** | ST-632 / VD-699 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối chạy thật; smoke 94, docs 269/68 |
 | ST-634 | **(ST-634 · `VD-699`) gợi ý tyck Option/arity/match** | ST-633 / VD-699 | 0,3 ngày | DONE | DONE: 4 gợi ý hậu tố; `None == Some(1)` giữ hợp lệ; lang_it 692; gate PASS, diff lech=0 |
+| ST-635 | **(ST-635 · `VD-700`) trang `docs/xu-ly-rand-va-bam.md`** | ST-634 / VD-700 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối tất định; smoke 106, docs 277/70 |
+| ST-636 | **(ST-636 · `VD-700`) trang `docs/xu-ly-cli-va-moi-truong.md`** | ST-635 / VD-700 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; smoke 106, docs 277/70 |

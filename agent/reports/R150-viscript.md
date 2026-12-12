@@ -360,3 +360,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `thu-vien-chuan` §4.6 đủ 11 hàm + liên kết; `docs/README`/`getting-started` thêm dòng.
 - Tyck: so sánh `Option` nêu rõ vế + `Some(…)`/`??`/`match`; `??` gợi ý bọc/bỏ; arity in chữ ký; `match` thiếu nhánh nêu ví dụ.
 - Giữ `None == Some(1)` hợp lệ; `lang_it` **687→692**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 55. Phụ lục — trang ngẫu nhiên/băm + CLI/môi trường (`ST-635/636`, `VD-700`)
+
+- `docs/xu-ly-rand-va-bam.md`: 6 khối tất định — `rand.seeded(42)` (`int`, `choice`, `shuffle` không tại chỗ), độ dài khi không seed, SHA-256/512, HMAC + `ct_eq`, base64 `+/` vs `-_`, `bytes`/hex.
+- `docs/xu-ly-cli-va-moi-truong.md`: 6 khối — `main(argv)` + `--`, `args.parse(argv, spec)`, `env.get_or/require`, `io` + stdin/stderr, `log` stderr + `VIS_LOG_LEVEL`, `proc.run` + `cap[Proc]`; bảng mã thoát.
+- Cảnh báo bảo mật: rand không CSPRNG; SHA-256 không phải hàm băm mật khẩu; `ct_eq` vẫn lộ độ dài.
+- `doc-python-smoke` **106 khối**; `docs-check` **277 liên kết / 70 tệp**.

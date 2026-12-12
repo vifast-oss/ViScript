@@ -1,0 +1,143 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Xử lý ngẫu nhiên, băm và mã hoá thực hành
+
+`std.rand` (Xoshiro256\*\*), `std.crypto` (SHA-256/512, HMAC, hex), `std.base64` và `std.bytes`
+phục vụ token, kiểm toàn vẹn và mã hoá dữ liệu. Trang này phân biệt ba kiểu `str`/`bytes`/
+`list[int]`, cách làm **tất định** bằng `rand.seeded`, và các bẫy bảo mật thường gặp.
+
+## 1. Ba kiểu dữ liệu và cầu nối
+
+- `str` là UTF-8; `bytes` là kiểu riêng (đếm theo **byte**, không theo ký tự); `list[int]` là
+  danh sách số `0..=255` dùng cho API base64.
+- `bytes.from_str`/`bytes.to_str` chuyển `str` ↔ `bytes`; `bytes.list`/`bytes.from_list`
+  chuyển `bytes` ↔ `list[int]`; `bytes.from_hex`/`bytes.hex` cho hex.
+- `crypto.sha256`/`sha512`/`hmac_*` nhận `str`; bản `*_bytes` nhận `list[int]` và trả `Result`.
+
+```python
+use std.bytes
+use std.crypto
+
+fn main():
+    let b = bytes.from_str("abc")
+    print(bytes.len(b))
+    print(bytes.hex(b))
+    print(crypto.sha256("abc"))
+    print(crypto.sha256_bytes(bytes.list(b)))
+    match bytes.from_hex("00FFab"):
+        Ok(x): print(bytes.hex(x))
+        Err(e): print("hex lỗi: " + e.message)
+```
+
+## 2. Ngẫu nhiên tất định: `rand.seeded`
+
+`rand.seeded(n)` đặt seed cho **phiên** (luôn `Ok(())`); sau đó `rand.int/choice/shuffle` cho
+cùng kết quả ở mọi lần chạy — dùng trong test/giáo trình. `rand.int(min, max)` lấy **cả hai
+đầu**; `rand.shuffle` trả **list mới**, list gốc không đổi.
+
+```python
+use std.rand
+
+fn main():
+    rand.seeded(42)
+    print(rand.int(0, 10))
+    print(rand.choice(["a", "b", "c"]))
+    let xs = [1, 2, 3, 4, 5]
+    let ys = rand.shuffle(xs)
+    print(ys)
+    print(xs)
+```
+
+## 3. Không seed: chỉ in độ dài
+
+Không gọi `seeded` thì nguồn ngẫu nhiên lấy thời gian + pid, **khác mỗi phiên** — đừng in giá
+trị thô trong tài liệu/test. `rand.bytes(n)` trả `list[int]` (trần 1 MiB), `rand.uuid()` trả
+chuỗi 36 ký tự. Đây **không phải CSPRNG**: không dùng cho mật khẩu/token bảo mật.
+
+```python
+use std.rand
+
+fn main():
+    print(rand.bytes(16).len())
+    print(rand.uuid().len())
+```
+
+## 4. Băm dữ liệu: `crypto.sha256`, `sha512`
+
+`crypto.sha256(s)`/`sha512(s)` trả hex **chữ thường**, không `Result`. `sha256_bytes`/
+`sha512_bytes` nhận `list[int]` và trả `Result[str, Error]` (phần tử ngoài `0..=255` ⇒ `Err`).
+SHA-256 **không phải** hàm băm mật khẩu: ví dụ dưới chỉ minh hoạ salt; sản phẩm thật cần
+Argon2/bcrypt (chưa có trong `std`).
+
+```python
+use std.crypto
+
+fn main():
+    let ho = crypto.sha256("salt-co-dinh-de-minh-hoa:mat-khau-123")
+    print(ho.len())
+    print(crypto.sha512("abc").len())
+    print(crypto.sha256("abc") == ho)
+    match crypto.sha256_bytes([0, 255]):
+        Ok(s): print(s.len())
+        Err(e): print(e.message)
+```
+
+## 5. HMAC và so sánh hằng thời gian: `hmac_sha256`, `ct_eq`
+
+`hmac_sha256(key, msg)`/`hmac_sha512` nhận hai `str` và trả hex (không `Result`). Khi so sánh
+MAC/token, dùng `crypto.ct_eq(a, b)` thay `==` để giảm lộ thời gian; hàm vẫn lộ **độ dài**
+(so sánh trên độ dài ngắn hơn + cờ lệch độ dài).
+
+```python
+use std.crypto
+
+fn main():
+    let mac = crypto.hmac_sha256("key", "msg")
+    print(mac.len())
+    print(crypto.ct_eq(mac, mac))
+    print(crypto.ct_eq(mac, crypto.hmac_sha256("key", "msg2")))
+    print(crypto.hmac_sha512("key", "msg").len())
+```
+
+## 6. Base64 chuẩn và URL-safe
+
+`base64.encode(list[int])` dùng bảng chuẩn `+/` **có** padding `=`; `encode_url` dùng `-_`
+**không** padding. `decode` chỉ nhận bảng chuẩn, `decode_url` chỉ nhận bảng URL — giải mã sai
+bảng hoặc ký tự lạ ⇒ `Err` (không trap). `encode_str`/`decode_str` là đường tắt cho `str`
+UTF-8; `decode_str` từ chối byte không phải UTF-8.
+
+```python
+use std.base64
+
+fn main():
+    print(base64.encode_str("foo"))
+    print(base64.encode([251, 255]))
+    print(base64.encode_url([251, 255]))
+    print(base64.decode_url("-_8"))
+    print(base64.decode_str("Zm9v"))
+    match base64.decode("-_8"):
+        Ok(_): print("không thể tới đây")
+        Err(e): print("sai bảng: " + e.message)
+```
+
+## 7. Chọn nhanh & bẫy
+
+| Nhu cầu | Dùng |
+|---|---|
+| Ngẫu nhiên tất định trong test | `rand.seeded(n)` rồi `rand.int/choice/shuffle` |
+| Token/hash minh hoạ | `crypto.sha256`/`sha512` |
+| MAC có khoá | `crypto.hmac_sha256`/`hmac_sha512` |
+| So sánh MAC/token | `crypto.ct_eq` |
+| Nhị phân ↔ text | `base64.encode_str`/`decode_str` (chuẩn), `encode_url`/`decode_url` |
+| Hex ↔ bytes | `bytes.hex`/`from_hex`, `crypto.hex_encode`/`hex_decode` |
+
+Bẫy thường gặp:
+
+- **`rand` không seed ⇒ khác mỗi lần**; `seeded` chỉ tất định trong phiên, không phải CSPRNG.
+- **`shuffle` không tại chỗ** — phải gán kết quả; list gốc giữ nguyên.
+- **`rand.bytes` trả `list[int]`**, không phải `bytes`; `rand.int` lấy **cả** `min` và `max`.
+- **`bytes` ≠ `list[int]`** — dùng `bytes.list`/`from_list`, đừng truyền thẳng.
+- **Base64 URL-safe khác bảng chuẩn** và thiếu padding; giải mã chéo bảng ⇒ `Err`.
+- **HMAC chỉ nhận `str`**; dữ liệu nhị phân phải hex/base64 trước, và key là đối số **đầu**.
+- **`ct_eq` chỉ `str, str`**, vẫn lộ độ dài; không thay `==` cho dữ liệu thường.
+- **Hex xuất luôn chữ thường**, nhập nhận cả hoa/thường; lỗi decode/hex/UTF-8 là `Err` phải
+  `match`, riêng biên sai của `rand` (`min > max`, `choice([])`, `bytes` âm) là **trap**.

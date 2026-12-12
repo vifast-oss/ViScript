@@ -9769,3 +9769,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không làm**: không báo `None == Some(1)` — `None` là `Option[?]`, so sánh hợp lệ (runtime `false`); chặn sẽ là false-positive.
 - **Test**: `st592_chan_doan` thêm 4 ca dương + 1 ca âm `None == Some(1)`; `lang_it` **687→692**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**; doc-smoke **94 khối**, docs-check **269 liên kết / 68 tệp**.
+
+### VD-700 — ST-635/636: trang ngẫu nhiên/băm và CLI/môi trường *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `rand`/`crypto`/`base64`/`bytes` và `args`/`env`/`io`/`log`/`proc` chỉ có ví dụ rải rác trong `thu-vien-chuan`; hai cặp Iceman/Muse xác nhận thiếu trang thực hành và nhiều bẫy (rand không CSPRNG, `shuffle` trả list mới, `bytes` ≠ `list[int]`, base64 URL-safe, log ra stderr, `proc` cần `cap[Proc]`, `main` trả `int` bị bỏ qua).
+- **ST-635**: `docs/xu-ly-rand-va-bam.md` 7 mục, **6 khối ```python tất định** — cầu nối `str`/`bytes`/`list[int]`, `rand.seeded` (Xoshiro256**, int đóng, shuffle mới), độ dài khi không seed, SHA-256/512 + cảnh báo không phải hàm băm mật khẩu, HMAC + `ct_eq`, base64 chuẩn/URL, bảng chọn + 8 bẫy.
+- **ST-636**: `docs/xu-ly-cli-va-moi-truong.md` 7 mục, **6 khối** — `main(argv)` + `--`, `args.parse(argv, spec)` (argv trước) + `args.help`, `env.get_or/require`, `io.eprint/read_line/is_tty`, `log.*` + `VIS_LOG_LEVEL/FORMAT` (stderr), `proc.run` + `cap[Proc]`, bảng mã thoát (int bị bỏ qua; Err=1; trap=101; thiếu quyền=2) + 7 bẫy.
+- **Sửa bảng**: `thu-vien-chuan` thêm `bytes.list`, `sha256_bytes`/`sha512_bytes`; liên kết §4.7/§4.8; `docs/README` + `getting-started` thêm hai dòng.
+- **Kiểm chứng**: hai cặp Iceman/Muse cùng GO (điều kiện: ghi rõ rand không CSPRNG; `args.parse` nhận argv trước); mọi khối chạy thật, stdout ghi trong trang.
+- **Cổng docs**: `doc-python-smoke` **106 khối OK**; `docs-check` **277 liên kết / 70 tệp**.

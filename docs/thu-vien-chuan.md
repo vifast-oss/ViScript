@@ -89,8 +89,8 @@ fn main():
 | `std.url` | URL/query | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
 | `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `exp2`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
-| `std.bytes` | Byte thô | `from_str`, `from_list`, `from_hex`, `to_str`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
-| `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
+| `std.bytes` | Byte thô | `from_str`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
+| `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
 | `std.base64` | Base64 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |
 | `std.env` | Môi trường | `get`, `get_or`, `require`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
 | `std.io` | Vào/ra | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
@@ -497,6 +497,7 @@ fn main():
 ```
 
 Mẫu: [`../vi-du/bytes-bam.vis`](../vi-du/bytes-bam.vis).
+Hướng dẫn thực hành ngẫu nhiên/băm/base64 (seed tất định, HMAC, `ct_eq`, URL-safe): [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
 
 ### 4.8. CLI, môi trường, log, tiến trình
 
@@ -544,6 +545,7 @@ fn main():
 
 Cần `use std.json` cho `json.get_path`. Mẫu đầy đủ:
 [`../vi-du/args-log.vis`](../vi-du/args-log.vis), [`../vi-du/cli-chao.vis`](../vi-du/cli-chao.vis).
+Hướng dẫn thực hành CLI/môi trường/log (`main(argv)`, `args.parse`, `env`, `io`, `proc.run`): [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md).
 
 ### 4.9. Toán, hyperbolic và NDJSON tròn vòng
 
