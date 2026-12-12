@@ -501,3 +501,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   100 header/5 s, auth/rate-limit ở proxy hoặc handler); §6 CSPRNG `crypto.random_bytes`/
   `random_token`/`uuid_v4`; §7 sửa bullet `rand.*` + hai bẫy (mở server trực tiếp, tin input).
 - `thu-vien-chuan.md` nhắc `http.json` trong mục server; docs-check **627/112**; không đổi API.
+
+## 39. `check --fix` sửa cả module (ST-754)
+
+- `VD-788`: `TepJson.abs` + gom gợi ý theo `rel`; `sua_mot_tep` sửa từng tệp (NFC/LF, sort offset,
+  bỏ chồng lấn, ghi phải→trái); `--dry-run` liệt kê theo tệp; lỗi một tệp không chặn tệp khác.
+- 2 ca `cli_it` PASS; chạy tay `main.vis` + `phu.vis`: `phu.vis` `contains`→`has`, TAP `ok`.
+- Usage/`DUNG` + `docs/cli.md`; không đổi API.

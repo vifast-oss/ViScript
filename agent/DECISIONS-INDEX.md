@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **776** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **777** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -790,3 +790,4 @@
 | VD-785 | ST-751: `vis check --fix` áp gợi ý sửa (Agent 0, 2026-12-13) | đã chốt | 10426 |
 | VD-786 | ST-752: bài học A/B trong hướng dẫn hiệu năng + FAQ `check --fix` (Agent 0, 2026-12-13) | đã chốt | 10433 |
 | VD-787 | ST-753: bảo mật server + CSPRNG trong tài liệu bảo mật (Agent 0, 2026-12-13) | đã chốt | 10440 |
+| VD-788 | ST-754: `check --fix` sửa cả module được `use` (Agent 0, 2026-12-13) | đã chốt | 10447 |

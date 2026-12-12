@@ -10443,3 +10443,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: §5 thêm mục server (bind loopback, reverse proxy TLS, trần 64 KiB/8 MiB/100 header/5 s, auth/rate-limit ở proxy hoặc handler); §6 nêu `crypto.random_bytes/random_token/uuid_v4` là CSPRNG `/dev/urandom`; §7 sửa bullet `rand.*` và thêm hai bẫy (mở server trực tiếp, tin body/headers/query); `thu-vien-chuan.md` nhắc `http.json` trong mục server.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: `grep` không còn "không có CSPRNG công khai"; docs-check **627 liên kết / 112 tệp**.
+
+### VD-788 — ST-754: `check --fix` sửa cả module được `use` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `VD-785` giới hạn `--fix` ở tệp chính; gợi ý trong `lib.vis`/module bị bỏ qua dù chẩn đoán đã có span+tệp.
+- **Quyết định**: thêm `TepJson.abs` (đường dẫn tuyệt đối từ `loaded.files`), gom gợi ý theo `rel` (`phu` hoặc tệp chính), sửa từng tệp bằng helper `sua_mot_tep` (cùng kiểm NFC/LF, sort offset, bỏ chồng lấn, ghi phải→trái). `--dry-run` liệt kê theo tệp; tệp hỏng/CRLF ⇒ exit 2 nhưng vẫn thử tệp khác; áp xong kiểm lại tệp chính, in TAP.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; hành vi `check` không cờ giữ nguyên.
+- **Bằng chứng**: 2 ca `cli_it` (`fix_ap_dung_goi_y_va_dry_run`, `fix_ap_dung_cho_module`) PASS; chạy tay `main.vis` + `phu.vis` sửa `phu.vis` `contains`→`has`, TAP `ok`; usage/`DUNG` + `docs/cli.md` cập nhật.
