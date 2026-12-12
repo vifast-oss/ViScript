@@ -148,6 +148,13 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - [`docs/faq.md`](../../docs/faq.md) #9: khuyến nghị không mở `VIS_LANG` cho runtime trước Pha 1
   (chẩn đoán có cấu trúc) — dẫn [`chan-doan-da-ngu.md`](../../docs/chan-doan-da-ngu.md).
 
+- **P1 làm tiếp (`ST-720`)**: `vis-jobs` đếm rỗng ⇒ `exit 3` (trước in bảng rỗng exit 0);
+  `vis-targets` `sort` hỏng ⇒ `exit 2` "sort hỏng" (trước báo thiếu crate oan); fixtures 40/41.
+  Còn **chưa làm**: `vis-soak` tee, `vis-gc-targets` grep rc2 + `/proc/*/environ` (nguy cơ xoá
+  `target/` đang build) — cần stub `ps`/`df`/`tee` và dựng worktree giả, để lát A6c.
+- **Tài liệu**: [`docs/xu-ly-cau-hinh.md`](../../docs/xu-ly-cau-hinh.md) §6.1 minh hoạ **mã lỗi
+  cấu hình ổn định** + `thong_diep(ma, ngon_ngu)` cho vi/en/ja; `doc-examples` 31 khối OK.
+
 ## 9. Kiểm chứng
 
 | Hạng mục | Kết quả |
