@@ -650,3 +650,31 @@ fn thuoc_tinh_quen_kieu_js_duoc_goi_y() {
         );
     }
 }
+
+#[test]
+fn toan_tu_python_in_is_duoc_goi_y() {
+    for (body, goi_y) in [
+        ("if 2 in xs:", "`contains(x)`"),
+        ("if \"a\" in s:", "`contains(x)`"),
+        ("if 2 not in xs:", "`!contains(x)`"),
+        ("if x is None:", "không có toán tử `is`"),
+        ("if x is not None:", "không có toán tử `is`"),
+    ] {
+        let src = format!(
+            "fn main():\n    let xs = [1, 2]\n    let s = \"abc\"\n    let x = None\n    {body}\n        print(1)\n"
+        );
+        let (c, out, err) = chay(body, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{body}] phải đỏ: {all}");
+        assert!(all.contains(goi_y), "[{body}] cần gợi ý `{goi_y}`: {all}");
+    }
+}
+
+#[test]
+fn for_thieu_ngoac_mau_duoc_goi_y() {
+    let src = "fn main():\n    let xs = [(1, 2)]\n    for i, v in xs:\n        print(i)\n";
+    let (c, out, err) = chay("for-pattern", src, &["check"]);
+    let all = format!("{out}{err}");
+    assert_eq!(c, 1, "phải đỏ: {all}");
+    assert!(all.contains("for (k, v) in"), "cần gợi ý ngoặc: {all}");
+}

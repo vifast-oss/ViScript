@@ -198,6 +198,22 @@ impl<'a> Parser<'a> {
                 "phép `and` dùng `and` (không dùng `&&` hay `&`) — gợi ý: `a and b`".to_string(),
             ));
         }
+        // **ST-659 (VD-718)**: toán tử `in`/`is`/`not in` kiểu Python.
+        if self.at_kw("in") {
+            return Err(self.err_here(
+                "không có toán tử `in` — gợi ý: `contains(x)` (list/str), `has(x)` (set), `map.contains_key(k)`".to_string(),
+            ));
+        }
+        if self.tok().kind == Kind::Ident && self.tok().text == "is" {
+            return Err(self.err_here(
+                "không có toán tử `is` — gợi ý: dùng `==`/`!=`, hoặc `match`/`??` cho `Option`"
+                    .to_string(),
+            ));
+        }
+        if self.at_kw("not") && self.peek_kw(1, "in") {
+            return Err(self
+                .err_here("không có `not in` — gợi ý: dùng `!contains(x)`/`!has(x)`".to_string()));
+        }
         if self.at_punct("|") {
             return Err(self
                 .err_here("phép `or` dùng `or` (không dùng `||`) — gợi ý: `a or b`".to_string()));
@@ -209,7 +225,16 @@ impl<'a> Parser<'a> {
         if self.at_kw(s) {
             Ok(self.bump())
         } else {
-            Err(self.err_here(format!("mong từ khoá `{s}`, thật `{}`", self.tok().text)))
+            // **ST-659 (VD-718)**: `for i, v in ...` thiếu ngoặc quanh mẫu.
+            let goi_y = if s == "in" && self.at_punct(",") {
+                " — gợi ý: mẫu nhiều biến cần ngoặc: `for (k, v) in ...`"
+            } else {
+                ""
+            };
+            Err(self.err_here(format!(
+                "mong từ khoá `{s}`, thật `{}`{goi_y}",
+                self.tok().text
+            )))
         }
     }
 
