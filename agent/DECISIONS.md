@@ -9220,3 +9220,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Đồng bộ**: route `stdlib.rs`, dispatch `list.rs`/`map.rs`, `API-STD.txt` 3 dòng, `stdid_tests` **340**, `types_it/stdlib_ty` **340**, docs/SPEC/CHEAT-SHEET/thu-vien/web tra-cuu 340 + tên hàm.
 - **Test**: 2 ca `stdlib_it/st553_common` (int/str/rỗng, khoá vắng) chạy interp≡VM; `stdlib_it 353`, `types_it 221`, `api_std_khop_code` PASS; gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 72,6 s).
 - **Không đổi**: VBC1/ABI/Value 32 B/API-CODES 57; không dep mới.
+
+### VD-633 — Sóng ST-550 F2: fusion VM nhánh đọc `acc = acc + xs[i]` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: sau F1 (VD-631), đo tách nhánh cho thấy nhánh **đọc** `tong = tong + xs[i]` còn chiếm ~64–95% phần thời gian lại; IcEman+Muse cùng **GO có điều kiện** (ước 30–56%).
+- **Vá**: FastOp RAM `AddListIndexToSlot` cho 6 lệnh `LoadLocal(acc); LoadLocal(list); LoadLocal(idx); Index; Bin(Add); Assign|StoreLocal(acc)`; `list`/`acc` chấp nhận **local hoặc global**, `idx` local; chỉ **đọc** list (0 COW/mutate); bail trước ghi khi `has_writeback`/idx âm/OOB/global `None`/sai kiểu/tràn `checked_add`; không bump VBC1.
+- **A/B release `ps`** (`taskset -c 2`, median 7): F1→F2 ×20 **135→55 ms (−59,3%)**; pre-F1→F2 **260→54 ms (−79,2%)**; canonical `listbench` **6→2 ms**; stdout/sha không đổi. Control `writebench/mapbench/sieve/fib_rec/stream_pipeline` **0,0%**.
+- **Test**: 4 unit `fast_add_slot_*` (global/local, bail âm/OOB/sai kiểu/tràn, đích nhảy giữa); gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 73,0 s).
+- **Không đổi**: VBC1/ABI/Value 32 B/API-STD 340; không dep mới.
