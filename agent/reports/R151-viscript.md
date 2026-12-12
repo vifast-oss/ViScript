@@ -494,3 +494,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   ngưỡng 5% nên loại, ghi kết quả âm.
 - FAQ §13 "Có cách tự sửa lỗi không?" (`--fix`, `--dry-run`, tệp chính/NFC-LF); đổi mục 14/15.
 - docs-check **627/112**; không đổi API.
+
+## 38. Bảo mật server + CSPRNG trong tài liệu (ST-753)
+
+- `VD-787`: `xu-ly-bao-mat.md` §5 thêm server (loopback, reverse proxy TLS, trần 64 KiB/8 MiB/
+  100 header/5 s, auth/rate-limit ở proxy hoặc handler); §6 CSPRNG `crypto.random_bytes`/
+  `random_token`/`uuid_v4`; §7 sửa bullet `rand.*` + hai bẫy (mở server trực tiếp, tin input).
+- `thu-vien-chuan.md` nhắc `http.json` trong mục server; docs-check **627/112**; không đổi API.

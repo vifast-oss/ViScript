@@ -10436,3 +10436,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm bullet ca thật vào `xu-ly-hieu-nang.md` §5 (baseline 2,999–3,026 ms; reserve đúng phần −4,0%; reserve 16 −1,5%; Python 1,35 ms; dưới 5% nên loại, ghi kết quả âm); thêm FAQ §13 "Có cách tự sửa lỗi không?" (`--fix`, `--dry-run`, giới hạn tệp chính/NFC-LF), đổi mục cũ 13 → 14, 14 → 15.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: docs-check **627 liên kết / 112 tệp**; số đo lấy từ A/B đã chạy (`VD-781`).
+
+### VD-787 — ST-753: bảo mật server + CSPRNG trong tài liệu bảo mật (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `xu-ly-bao-mat.md` §7 còn ghi "không có CSPRNG công khai … nếu bổ sung sau" (sai từ `ST-731/VD-765`), và chưa nói gì về `http.serve` (TLS, trần body, auth/rate-limit, dữ liệu không tin cậy).
+- **Quyết định**: §5 thêm mục server (bind loopback, reverse proxy TLS, trần 64 KiB/8 MiB/100 header/5 s, auth/rate-limit ở proxy hoặc handler); §6 nêu `crypto.random_bytes/random_token/uuid_v4` là CSPRNG `/dev/urandom`; §7 sửa bullet `rand.*` và thêm hai bẫy (mở server trực tiếp, tin body/headers/query); `thu-vien-chuan.md` nhắc `http.json` trong mục server.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: `grep` không còn "không có CSPRNG công khai"; docs-check **627 liên kết / 112 tệp**.
