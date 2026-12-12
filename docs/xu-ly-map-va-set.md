@@ -11,6 +11,9 @@ bảng API đầy đủ xem [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.2.
 - Literal `{"b": 2, "a": 1}` giữ **thứ tự chèn**, in ra đúng thứ tự đó.
 - `m.len()`, `m.keys()`, `m.values()` trả `list` (không phải stream), cùng thứ tự chèn.
 - `map.keys_sorted(m)` trả khoá đã sắp — dùng khi cần in ổn định A→Z.
+- `m.entries()` trả `list[tuple[K, V]]` (cùng thứ tự chèn) để dùng `.map`/`.filter`/`.len`;
+  `map.from_entries(pairs)` là **nghịch đảo**, khoá trùng **last-wins**, dựng một lần O(n)
+  (nhanh hơn `m = m.insert(...)` lặp — mỗi vòng trả map mới).
 
 ```python
 use std.map
@@ -21,6 +24,8 @@ fn main():
     print(m.len())
     print(m.keys())
     print(m.values())
+    print(m.entries())
+    print(map.from_entries([("x", 1), ("x", 2), ("y", 3)]))
     print(m.insert("c", 3))
     print(m)
     var n = {"a": 1}
@@ -149,6 +154,8 @@ fn main():
 | Thêm/sửa | `m.insert(k, v)` (COW) hoặc `var m[k] = v` |
 | Xoá | `map.remove(m, k)` |
 | Khoá/giá trị | `m.keys()` / `m.values()` / `map.keys_sorted(m)` |
+| Duyệt cặp | `for (k, v) in m` hoặc `m.entries()` (list, dùng được `.map`/`.filter`) |
+| Dựng map từ cặp | `map.from_entries(pairs)` — last-wins, O(n) |
 | Ghép map | `map.merge(a, b)` |
 | Set từ list | `xs.to_set()` |
 | Hợp/giao/hiệu | `union` / `intersect` / `diff` |

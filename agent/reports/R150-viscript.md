@@ -694,3 +694,4 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Docs: README/COMPATIBILITY/SPEC §8.3+§12/thu-vien-chuan 401 + `from_entries`; `phuong-thuc-loi` ghi nghịch đảo.
 - FAQ câu 10 (duyệt map bằng `entries`, dựng map bằng `from_entries`, tránh COW O(n²)); doc-smoke **292 khối OK/2 skip**, docs-check **549 liên kết/104 tệp**.
 - Đo release (`taskset -c 2`, 20.000 cặp): `map.from_entries` **2 ms** so với vòng `m = m.insert(...)` **18 ms** (~9x); debug 2.000 cặp: 1 ms so với 18 ms.
+- Thêm mục thực hành: `xu-ly-map-va-set` §1/§7 (`entries`/`from_entries`, last-wins, O(n)); `xu-ly-hieu-nang` §5 (method `insert` COW vs `from_entries` 2 ms/18 ms, phân biệt dạng hàm `map.insert` được VM tối ưu).
