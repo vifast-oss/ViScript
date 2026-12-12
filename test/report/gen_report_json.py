@@ -832,6 +832,72 @@ ROUNDS[143] = {
     },
     "license": "# R143 — ViScript, vòng 143 (ST-531 #245 R6 + ST-530 #251) — sinh bởi gen_report_json.py\n",
 }
+# **R145**: docs SQLite/Net/FS + ST-543 perf + ST-546/549 soundness + ST-538 VM fusion.
+ROUNDS[145] = {
+    "head": "29261027",
+    "build_id": "R145-viscript-2026-12-12",
+    "commits": {
+        "ST-545": ["b851f43e"],
+        "ST-547": ["b851f43e"],
+        "ST-548": ["b851f43e"],
+        "ST-543a": ["d270593c"],
+        "ST-546a": ["209db10e"],
+        "ST-549a": ["072ec820"],
+        "ST-534a": ["88bc9dd1"],
+        "ST-541a": ["6c25d83e"],
+        "ST-538a": ["29261027"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-545": "DONE b851f43e: §4.10 SQLite + CHEAT-SHEET 11 hàm lõi + bẫy SqlValue.Null(); chạy thật interp≡VM",
+        "ST-547": "DONE b851f43e: §4.11 Net/HTTP (timeout, EOF, trần 8 MiB, redirect get vs get_resp); mock chạy thật",
+        "ST-548": "DONE b851f43e: mở rộng §4.4 FS/path + bảng module; cây demo-fs chạy thật interp≡VM",
+        "ST-543": "DONE: fast-path HashIndex xoá-cuối; map 371→21 ms, set 353→13 ms; control ~0%",
+        "ST-543a": "DONE d270593c: 2 unit test; gate PASS; diff 100k lech=0",
+        "ST-543b": "DONE: R145",
+        "ST-546": "DONE: generic_family chặn Box[M]→Box[dyn]",
+        "ST-546a": "DONE 209db10e: 4 test st546_generic_sound; lang_it 640; gate PASS; diff 100k lech=0",
+        "ST-546b": "DONE: R145",
+        "ST-549": "DONE: thi công ở ST-549a; #252 đóng",
+        "ST-549a": "DONE 072ec820: suy instantiation ctor generic (lồng/enum/int-float), first-wins; lang_it 649; gate PASS; diff 100k lech=0",
+        "ST-534": "DONE 88bc9dd1: 4 test Tier B #250; lang_it 644",
+        "ST-541": "DONE 6c25d83e: doc-python-smoke 25/25; hook vis-dev check",
+        "ST-538": "DONE: F1 FastOp IncGlobalListIndexLocalConst; listbench VM −48,3% (×20), 13→6 ms canonical",
+        "ST-538a": "DONE 29261027: 4 unit test; gate PASS; diff 100k lech=0; không bump VBC1",
+        "ST-536b": "DONE 0ad8123d: R144",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — đã đóng ở ST-530a; dòng giữ trạng thái lịch sử BLOCKED.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại 29261027; check PASS (doc-python-smoke 25/25, readme 11/11); psvn hoãn theo VD-618.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 cho ST-543/546/549/538 (68,0–71,7 s).",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 586,
+        "note": "lang_it 649; stdlib_it 351; types_it 221; test/std 80; smoke 126/126; doc-python-smoke 25/25; SO-NO 252 = 6 mở / 241 đóng.",
+    },
+    "perf": {
+        "baseline": "set drain 20k map 371 ms/set 353 ms; listbench VM ×20 259 ms, canonical 13 ms.",
+        "host": "ps (Linux x86_64), release, taskset -c 2, median 5–9 lần",
+        "linux_gate": "PASS: map −94,3%, set −96,3%; listbench −48,3% (×20)/−53,8% canonical; control ±2%.",
+        "windows_gate": "—: psvn hoãn theo VD-618.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "Hai tối ưu độc lập: HashIndex xoá-cuối (hash drain) và FastOp fusion listbench; 0 đổi VBC1/Value 32 B/ABI.",
+    },
+    "license": "# R145 — ViScript, vòng 145 (docs + HashIndex + soundness generic + VM fusion) — sinh bởi gen_report_json.py\n",
+}
+
 
 # **R144**: ST-532 perf interp set.add/remove + ST-533 docs + ST-536 6 math.
 ROUNDS[144] = {

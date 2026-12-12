@@ -2945,13 +2945,13 @@ APPROVED 2026-11-14 Agent 0
 | ST-532b | **(Sóng ST-532 · `VD-626`) báo cáo R144, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-532a / VD-626 | 0,5 ngày | READY | R144 sau gate |
 | ST-536 | **(Sóng ST-536 · `VD-627`) 6 hàm `math.sinh/cosh/asinh/acosh/atanh/exp2`, API-STD 331→337** | ST-532b / VD-627 | 0,5 ngày | DONE | DONE: append cuối registry; 16 assert parity; API/web/docs 337 |
 | ST-536a | **(Sóng ST-536 · `VD-627`) thi công + test parity + API-STD/docs/web + gate/diff** | ST-536 / VD-627 | 0,5 ngày | DONE | DONE: stdlib_it 351; api_std_khop_code PASS; gate PASS; diff 100k lech=0 |
-| ST-536b | **(Sóng ST-536 · `VD-627`) báo cáo R144, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-536a / VD-627 | 0,5 ngày | READY | R144 sau gate |
+| ST-536b | **(Sóng ST-536 · `VD-627`) báo cáo R144, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-536a / VD-627 | 0,5 ngày | DONE | DONE (`0ad8123d`): R144; report-check 1075 hàng |
 | ST-533 | **(ST-533 · VD-624/625) vá tài liệu API mới: signum giữ dấu, from_hex vị trí byte 0-based, NDJSON list[Json], §5 trỏ đúng ví dụ** | ST-530b / VD-625 | 0,25 ngày | DONE | DONE (`6bf1783c`): docs-check OK; check PASS; rà cặp Iceman+Muse |
 | ST-543 | **(ST-543 · `VD-628`) fast-path `HashIndex::xoa` xoá-phần-tử-cuối: bỏ 2 vòng dịch chỉ số khi `i` cuối** | ST-538 / VD-628 | 0,5 ngày | DONE | DONE: drain giảm dần map −94%, set −96% (interp), VM ≈ −95%; control ~0%; gate PASS, diff 100k lech=0 |
-| ST-543b | **(Sóng ST-543 · `VD-628`) báo cáo R145 + đồng bộ ROADMAP/STATE/ACTIVE** | ST-543 / VD-628 | 0,25 ngày | READY | R145 sau đợt docs/tyck kế tiếp |
+| ST-543b | **(Sóng ST-543 · `VD-628`) báo cáo R145 + đồng bộ ROADMAP/STATE/ACTIVE** | ST-543 / VD-628 | 0,25 ngày | DONE | DONE: R145 |
 | ST-546 | **(ST-546 · `VD-629`) soundness: chặn `Box[M] → Box[dyn Base]` qua generic fn (check xanh, runtime trap)** | ST-543 / VD-629 | 0,5 ngày | DONE | DONE: `generic_family` trong `coerce`; 4 test `st546_generic_sound`; lang_it 640; gate PASS, diff 100k lech=0 |
-| ST-546b | **(Sóng ST-546 · `VD-629`) báo cáo R145 + đồng bộ SO-NO/ROADMAP/STATE/ACTIVE** | ST-546 / VD-629 | 0,25 ngày | READY | R145 |
-| ST-549 | **(ST-549 · nợ #252) unsound generic record ctor: không `expect` ⇒ base template trường `T` erase `{error}`, gán/đọc trường lọt check rồi trap** | ST-546 / #252 | 1 ngày | READY | Iceman+Muse cùng LÀM A1 (`goi.rs` suy instantiation bottom-up); chờ VD mới |
+| ST-546b | **(Sóng ST-546 · `VD-629`) báo cáo R145 + đồng bộ SO-NO/ROADMAP/STATE/ACTIVE** | ST-546 / VD-629 | 0,25 ngày | DONE | DONE: R145 |
+| ST-549 | **(ST-549 · nợ #252) unsound generic record ctor: không `expect` ⇒ base template trường `T` erase `{error}`, gán/đọc trường lọt check rồi trap** | ST-546 / #252 | 1 ngày | DONE | DONE: thi công ở ST-549a (`072ec820`, VD-630); #252 đóng |
 | ST-534 | **(ST-534 · PA1 #250) ghim hành vi Tier B: 3 ca âm `Box[N]→Box[dyn]`, `map[dyn,…]`, `set[dyn]` + 1 ca dương `map[str, dyn Base]`** | ST-546 / #250 | 0,25 ngày | DONE | DONE: `st534_dyn_neg250` 4 ca; lang_it 644; probe Muse khớp interp≡VM |
 | ST-541 | **(ST-541) cổng smoke khối ` ```python ` trong docs bằng `vis check` (bù lỗ cổng QD chỉ nhận ` ```vis `)** | ST-546b / docs | 0,25 ngày | DONE | DONE: `test/doc-python-smoke.py` + hook `vis-dev check`; 25/25 khối OK |
 | ST-549a | **(Sóng ST-549 · `VD-630`, nợ #252) thi công suy instantiation ctor generic bottom-up + pass sibling float + 5 test** | ST-549 / VD-630 | 0,75 ngày | DONE | DONE: lang_it 649; gate PASS; diff 100k lech=0; #252 đóng |
