@@ -229,6 +229,9 @@ fn main():
                         None: print("ten không phải str")
                 None: print("thiếu ten")
         Err(e): print("lỗi: " + e.message)
+    match fs.modified(p):
+        Ok(ms): print("mốc sửa: {ms}")
+        Err(e): print("lỗi mốc sửa: " + e.message)
     match fs.remove(p):
         Ok(_): print("đã dọn")
         Err(e): print("lỗi dọn: " + e.message)
@@ -286,7 +289,7 @@ fn main():
 ### 4.5. Thời gian UTC
 
 `time.now_ms()` là mili-giây từ epoch; `from_utc` dựng mốc; `format_utc`/`parse_utc`
-dùng ISO-8601; `parse_duration`/`format_duration` cho `1h30m`, `1h1m1s1ms`.
+dùng ISO-8601; `format(ms, fmt)` in tuỳ biến (`%Y %m %d %H %M %S %f %%`); `parse_duration`/`format_duration` cho `1h30m`, `1h1m1s1ms`.
 `sleep_ms` chỉ chạy đồng bộ, frame async trả `Err` thay vì chặn scheduler.
 
 ```python
@@ -297,6 +300,9 @@ fn main():
         Ok(n): n
         Err(e): panic(e.message)
     match time.format_utc(ms):
+        Ok(s): print(s)
+        Err(e): print(e.message)
+    match time.format(ms, "%d/%m/%Y %H:%M"):
         Ok(s): print(s)
         Err(e): print(e.message)
     match time.parse_duration("1h 30m"):
