@@ -1269,3 +1269,121 @@ fn fast_inc_global_list_index_jump_vao_giua_khong_fuse() {
         "có đích nhảy vào giữa chuỗi ⇒ không fuse"
     );
 }
+
+// **ST-550 F2 (VD-633)** — superinstruction `acc = acc + xs[i]` (đọc, 0 COW).
+fn add_slot_code(acc: u16, list: u16, idx: u16) -> Vec<Instr> {
+    vec![
+        Instr::LoadLocal(acc),
+        Instr::LoadLocal(list),
+        Instr::LoadLocal(idx),
+        Instr::Index,
+        Instr::Bin(vis_hir::BinOp::Add),
+        Instr::Assign(acc),
+    ]
+}
+
+#[test]
+fn fast_add_slot_toan_cuc_matcher_va_exec() {
+    let code = add_slot_code(GLOBAL_SLOT_BASE + 1, GLOBAL_SLOT_BASE, 0);
+    let mut vm = vm_with_funcs(vec![f("main", 1, code)], vec![]);
+    vm.globals = vec![Some(Value::list(vec![Value::Int(10)])), Some(Value::Int(5))];
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::AddListIndexToSlot {
+                idx: 0,
+                list_global: true,
+                acc_global: true,
+                ..
+            }
+        ),
+        "matcher phải nhận AddListIndexToSlot"
+    );
+    let mut th = Th::new(vm.m, 0, vec![Value::Int(0)], CapturedEnv::Empty);
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(vm.steps, 6);
+    assert_eq!(
+        vm.globals[1].as_ref().map(Value::show).as_deref(),
+        Some("15")
+    );
+}
+
+#[test]
+fn fast_add_slot_cuc_bo_chay_dung() {
+    let code = add_slot_code(0, 1, 2);
+    let consts = vec![];
+    let mut vm = vm_with_funcs(vec![f("main", 3, code)], consts);
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::AddListIndexToSlot {
+                idx: 2,
+                list_global: false,
+                acc_global: false,
+                ..
+            }
+        ),
+        "matcher phải nhận bản local"
+    );
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![
+            Value::Int(5),
+            Value::list(vec![Value::Int(10)]),
+            Value::Int(0),
+        ],
+        CapturedEnv::Empty,
+    );
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(vm.steps, 6);
+    assert_eq!(th.locals[0].show(), "15");
+    assert_eq!(th.locals[1].show(), "[10]", "list chỉ đọc, không đổi");
+}
+
+#[test]
+fn fast_add_slot_bail_giu_nguyen() {
+    // idx âm / OOB / acc không Int / phần tử tràn: bail trước ghi, steps 0.
+    for (acc, list, idx) in [
+        (
+            Value::Int(5),
+            Value::list(vec![Value::Int(10)]),
+            Value::Int(-1),
+        ),
+        (
+            Value::Int(5),
+            Value::list(vec![Value::Int(10)]),
+            Value::Int(1),
+        ),
+        (
+            Value::Str("x".into()),
+            Value::list(vec![Value::Int(10)]),
+            Value::Int(0),
+        ),
+        (
+            Value::Int(i64::MAX),
+            Value::list(vec![Value::Int(1)]),
+            Value::Int(0),
+        ),
+    ] {
+        let code = add_slot_code(0, 1, 2);
+        let mut vm = vm_with_funcs(vec![f("main", 3, code)], vec![]);
+        let acc0 = acc.show();
+        let mut th = Th::new(vm.m, 0, vec![acc, list, idx], CapturedEnv::Empty);
+        let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+        assert_eq!(vm.steps, 0, "bail không commit");
+        assert_eq!(th.locals[0].show(), acc0, "acc phải giữ nguyên");
+    }
+}
+
+#[test]
+fn fast_add_slot_jump_vao_giua_khong_fuse() {
+    let mut code = vec![Instr::Jump(4)];
+    code.extend(add_slot_code(0, 1, 2));
+    code.push(Instr::Return);
+    let vm = vm_with_funcs(vec![f("main", 3, code)], vec![]);
+    assert!(
+        matches!(vm.fast_code[0][1], super::fast_code::FastOp::None),
+        "có đích nhảy vào giữa chuỗi ⇒ không fuse"
+    );
+}

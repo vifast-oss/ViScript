@@ -341,6 +341,39 @@ pub(crate) fn compile_fast_code(
                 }
             }
 
+            // **ST-550 F2 (VD-633)** — 6-lệnh `acc = acc + xs[i]` (nhánh đọc listbench):
+            // `list`/`acc` local hoặc global, `idx` local; chỉ đọc list nên 0 COW.
+            if pc + 6 <= n && no_inner_target(pc, 6) {
+                if let (
+                    Instr::LoadLocal(acc),
+                    Instr::LoadLocal(list),
+                    Instr::LoadLocal(idx),
+                    Instr::Index,
+                    Instr::Bin(BinOp::Add),
+                    store,
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                ) {
+                    let luu = matches!(store, Instr::Assign(s) | Instr::StoreLocal(s) if s == acc);
+                    if is_local(idx) && luu {
+                        ops[pc] = FastOp::AddListIndexToSlot {
+                            list,
+                            idx,
+                            acc,
+                            list_global: list >= GLOBAL_SLOT_BASE,
+                            acc_global: acc >= GLOBAL_SLOT_BASE,
+                            w: sum_w(bw, pc, 6),
+                        };
+                        continue;
+                    }
+                }
+            }
+
             // 6-lệnh
             if pc + 6 <= n && no_inner_target(pc, 6) {
                 if let (

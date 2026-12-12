@@ -637,6 +637,76 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 commit(vm, 9, w);
                 pc += 9;
             }
+            FastOp::AddListIndexToSlot {
+                list,
+                idx,
+                acc,
+                list_global,
+                acc_global,
+                w,
+            } => {
+                if has_writeback || (idx as usize) >= ll || !preflight(vm, 6, w) {
+                    break;
+                }
+                let i = match th.locals[lb + idx as usize] {
+                    Value::Int(i) if i >= 0 => i as usize,
+                    _ => break,
+                };
+                // Đọc phần tử list (không sửa list).
+                let phan_tu = if list_global {
+                    let gi = match (list as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
+                        Some(g) if g < vm.globals.len() => g,
+                        _ => break,
+                    };
+                    match vm.globals[gi].as_ref() {
+                        Some(Value::List(rc)) => match rc.get(i) {
+                            Some(Value::Int(x)) => *x,
+                            _ => break,
+                        },
+                        _ => break,
+                    }
+                } else {
+                    if (list as usize) >= ll {
+                        break;
+                    }
+                    match &th.locals[lb + list as usize] {
+                        Value::List(rc) => match rc.get(i) {
+                            Some(Value::Int(x)) => *x,
+                            _ => break,
+                        },
+                        _ => break,
+                    }
+                };
+                let hien_tai = if acc_global {
+                    let gi = match (acc as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
+                        Some(g) if g < vm.globals.len() => g,
+                        _ => break,
+                    };
+                    match vm.globals[gi].as_ref() {
+                        Some(Value::Int(x)) => *x,
+                        _ => break,
+                    }
+                } else {
+                    if (acc as usize) >= ll {
+                        break;
+                    }
+                    match &th.locals[lb + acc as usize] {
+                        Value::Int(x) => *x,
+                        _ => break,
+                    }
+                };
+                let Some(moi) = hien_tai.checked_add(phan_tu) else {
+                    break;
+                };
+                if acc_global {
+                    let gi = (acc - GLOBAL_SLOT_BASE) as usize;
+                    vm.globals[gi] = Some(Value::Int(moi));
+                } else {
+                    th.locals[lb + acc as usize] = Value::Int(moi);
+                }
+                commit(vm, 6, w);
+                pc += 6;
+            }
             FastOp::SetListStrideConstBool {
                 list,
                 idx,
