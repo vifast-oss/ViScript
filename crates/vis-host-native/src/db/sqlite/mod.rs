@@ -232,14 +232,6 @@ impl Db {
     /// ổn định, không lộ ra `std.sqlite`.
     #[doc(hidden)]
     pub fn moi_voi_query_ms(giai_thich: bool, query_ms: u64) -> Self {
-        if giai_thich {
-            let (ver, cc) = thong_tin_sqlite();
-            eprintln!(
-                "SQLITE version={} (libsqlite3-sys bundled) compile_options={}",
-                ver,
-                cc.join(",")
-            );
-        }
         Db {
             giai_thich,
             query_ms,
@@ -251,6 +243,16 @@ impl Db {
 
     /// Bật/tắt thông điệp thô từ SQLite (`--sqlite-debug`) — opt-in, chỉ CLI.
     pub fn dat_sqlite_debug(&mut self, on: bool) {
+        // **ST-615 (VD-680)**: banner phiên bản đi theo `--sqlite-debug`, không theo
+        // `--explain-perms` (trước đây flag quyền in rác SQLite ra stderr).
+        if on && !self.sqlite_debug {
+            let (ver, cc) = thong_tin_sqlite();
+            eprintln!(
+                "SQLITE version={} (libsqlite3-sys bundled) compile_options={}",
+                ver,
+                cc.join(",")
+            );
+        }
         self.sqlite_debug = on;
     }
 

@@ -51,6 +51,22 @@ fn chay(p: &Path, vm: bool, explain: bool) -> (i32, String, String) {
     )
 }
 
+/// **ST-615 (VD-681)**: banner phiên bản SQLite chỉ in khi `--sqlite-debug`.
+fn chay_debug(p: &Path, vm: bool) -> (i32, String, String) {
+    let mut c = Command::new(crate::common::vis_bin());
+    c.arg("run").arg("--no-strict-caps").arg("--sqlite-debug");
+    if vm {
+        c.arg("--vm");
+        c.arg("--no-cache");
+    }
+    let o = c.arg(p).output().expect("chạy `vis run --sqlite-debug`");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
 /// **Review độc lập (2026-11-19)** — ép `SqlValue.Null()` (constructor zero-arg, mẫu `Json.Null()`)
 /// **phải chạy** ở cả hai đường (trước báo cáo ghi sai là "không tồn tại ở tầng giá trị" — P3).
 #[test]
@@ -344,19 +360,46 @@ fn main():
 }
 
 #[test]
-fn phien_ban_sqlite_duoc_log_o_diagnostics() {
+fn phien_ban_sqlite_duoc_log_o_sqlite_debug() {
     let d = tam("ver");
     let p = ghi(&d, "phien-ban", MO_DONG);
     for vm in [false, true] {
-        let (code, _, err) = chay(&p, vm, true);
+        let (code, _, err) = chay_debug(&p, vm);
         assert_eq!(code, 0);
         assert!(
             err.contains("SQLITE version=3."),
-            "vm={vm}: diagnostics phải in version, được: {err}"
+            "vm={vm}: --sqlite-debug phải in version, được: {err}"
         );
         assert!(
             err.contains("compile_options="),
-            "vm={vm}: diagnostics phải in compile_options, được: {err}"
+            "vm={vm}: --sqlite-debug phải in compile_options, được: {err}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-615 (VD-681)**: `--explain-perms` không được in banner SQLite (trước đây lẫn sang),
+/// nhưng vẫn phải báo rò connection.
+#[test]
+fn explain_perms_khong_in_banner_sqlite() {
+    let d = tam("perms");
+    let src = r#"use std.sqlite
+fn main():
+    match sqlite.open(":memory:"):
+        Ok(_): print("mo")
+        Err(e): print("loi {e.message}")
+"#;
+    let p = ghi(&d, "perms-sach", src);
+    for vm in [false, true] {
+        let (code, _, err) = chay(&p, vm, true);
+        assert_eq!(code, 0, "vm={vm}: {err}");
+        assert!(
+            err.contains("SQLITE leak: 1 connection"),
+            "vm={vm}: --explain-perms vẫn phải báo rò, được: {err}"
+        );
+        assert!(
+            !err.contains("SQLITE version="),
+            "vm={vm}: --explain-perms không được in banner SQLite, được: {err}"
         );
     }
     let _ = std::fs::remove_dir_all(&d);
