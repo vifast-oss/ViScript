@@ -78,3 +78,10 @@
   2. Cân nhắc thêm hàm thư viện từ kết quả audit (giữ append-cuối, test interp≡VM).
   3. Bổ sung ví dụ/cookbook cho `fs.remove_all`, `map.get`, `list.first/last`.
   4. Nợ #249/#250/#234/#237 khi có thiết kế.
+
+## Phụ lục kiểm chứng (ST-562, Iceman + Muse)
+
+- HEAD thật khi kiểm: `0034d207` (sau các commit docs R147); số smoke lúc đó **138/138** (R147 ghi 132 tại head `cb1e4b8b` — đúng lịch sử, đã tăng do `vi-du/don-thu-muc.vis`).
+- Nhãn `ST-554a/556a/557a/558a/559a` là **commit con** của hàng QUEUE `ST-554/556/557/558/559`; không phải task mới.
+- “0 `unsafe`” = **0 unsafe block/fn/impl** trong `crates/` (grep thô còn comment/`forbid(unsafe_code)`).
+- “1 dependency ngoài” = ngoài các crate workspace chỉ có `regex-lite`; 14 dep workspace nội bộ không tính.

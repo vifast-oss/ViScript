@@ -65,3 +65,8 @@
   1. Rà benchmark compare đầy đủ sau F3..F7 để chọn lát VM kế tiếp (`fib_rec` ~20 ms, ROI thấp).
   2. Ví dụ/cookbook cho `time.format`, `fs.modified`, `list.stdev`.
   3. Nợ #249/#250/#234/#237 khi có thiết kế; cân nhắc `map.entries`/`str.split_whitespace` nếu có nhu cầu thật.
+
+## Phụ lục
+
+- Sau head `2f2164b6`, `ST-561g` mở rộng `vi-du/thoi-gian.vis` (`time.format`), `thong-ke.vis` (`list.stdev`), `tep-walk.vis` (`fs.modified`) ⇒ smoke hiện **144/144**.
+- `list.get` **không** được thêm: trùng method lõi `xs.get(i)` và test LSP khoá `get` là core-only.
