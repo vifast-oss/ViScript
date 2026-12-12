@@ -926,6 +926,7 @@ vis check [cờ] <tệp…> | vis check --stdin
 vis test [cờ] [thư mục|tệp]
 vis fmt ... | vis lsp --stdio | vis pkg ... | vis cache ... | vis plugin ...
 vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl
+vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]
 vis doctor [--json] | vis version [--json]
 ```
 
@@ -1064,6 +1065,14 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
   [`docs/VISUP.md`](VISUP.md).
 
 ---
+
+### 9.12 `vis watch`
+
+- `vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]`: polling metadata
+  (đường dẫn + `mtime` + kích thước; thư mục đệ quy, bỏ `target`/`.git`/`.vis`/`node_modules`)
+  rồi chạy lại **cùng binary `vis`**; debounce một nhịp cho thay đổi liên tiếp; thông báo watcher
+  ra stderr. `--poll` mặc định 300 ms, tối thiểu 50 ms; `--once` chạy một lần, trả mã thoát của
+  lệnh con (CI/test). Ctrl-C để dừng; exit 2 khi tham số/path sai.
 
 ## 10. ABI plugin
 

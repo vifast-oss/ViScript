@@ -65,6 +65,20 @@ Dùng `jq` để lấy mã:
 vis check --json app.vis | jq -r '.files[].diagnostics[].code' | sort -u
 ```
 
+## 2b. Tự chạy lại khi sửa: `vis watch`
+
+```sh
+vis watch check app.vis              # sửa tệp ⇒ tự chạy lại vis check
+vis watch test test/sem              # theo dõi cả thư mục, chạy lại vis test
+vis watch run app.vis -- --ten Minh # đối số sau -- chuyển cho chương trình
+vis watch --poll 100 check app.vis   # chu kỳ quét 100 ms (tối thiểu 50)
+vis watch --once run app.vis         # CI: chạy một lần, trả mã thoát của vis run
+```
+
+Watcher quét metadata (không thêm dependency), gộp thay đổi liên tiếp bằng debounce rồi mới
+chạy lại; thông báo của watcher ra **stderr**, stdout là của chương trình con. `--once` không
+vòng lặp — hợp với CI hoặc test. Ctrl-C để dừng.
+
 ## 3. Chạy test
 
 ```sh

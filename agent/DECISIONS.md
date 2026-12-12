@@ -10189,3 +10189,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bối cảnh**: `hash.crc32` mới nhận `bytes`; lỗi hay gặp là truyền `str` hoặc `list[int]`, thông điệp chung "cần `bytes`" chưa chỉ cách sửa.
 - **Sửa**: `tyck/expr/builtin.rs::goi_y_kieu` thêm nhánh `hash.crc32` — `str` ⇒ gợi ý `bytes.from_str(s)`; `list` ⇒ `bytes.from_list(xs)` (nêu trả `Result`); test `stdlib_it/hash.rs` assert gợi ý.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` lech=0.
+
+### VD-755 — ST-704: `vis watch` (DX) *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: roadmap Chặng 4 có `vis watch`; người dùng phải tự bấm chạy lại sau mỗi sửa. Không thêm dependency/`unsafe`.
+- **Hợp đồng**: `vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]`; polling metadata (đường dẫn + `mtime` + kích thước; thư mục đệ quy, bỏ `target`/`.git`/`.vis`/`node_modules`, trần 20k mục/sâu 32); debounce một nhịp; chạy lại **cùng binary `vis`**; watcher báo stderr, stdout thuộc chương trình con; `--poll` mặc định 300 ms, tối thiểu 50; `--once` trả mã thoát lệnh con; sai tham số/path ⇒ 2.
+- **Sửa race**: chụp fingerprint **trước** lần chạy đầu — sửa tệp trong lúc lệnh con đang chạy vẫn được phát hiện.
+- **Test**: 3 unit (fingerprint file/thư mục, parse chặn cờ sai) + 3 E2E (once ok/lỗi trả mã, `--` chuyển args, vòng lặp sửa tệp A→B2).

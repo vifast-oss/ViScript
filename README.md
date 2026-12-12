@@ -84,6 +84,7 @@ Xin chào, ViScript!
 
 ```sh
 vis repl
+vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]
 ```
 
 Gõ biểu thức để chạy ngay; dùng `:type <biểu-thức>` để xem kiểu, `:help` để xem lệnh, `:quit` để thoát.

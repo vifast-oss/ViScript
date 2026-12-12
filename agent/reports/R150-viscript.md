@@ -672,3 +672,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `hash.crc32("x")` ⇒ VS0412 kèm `bytes.from_str(s)`; `hash.crc32([1,2])` ⇒ `bytes.from_list(xs)` (nêu `Result`).
 - Test `stdlib_it/hash.rs` assert gợi ý; gate PASS, diff lech=0.
 - Kiểm cấu trúc bổ sung: `cargo clippy --workspace --all-targets -- -D warnings` **0 warning**; `vis-dev rules` OK; `vis-dag-check` OK (24 crate/5 tầng).
+
+## 108. Phụ lục — `vis watch` (`ST-704`, `VD-755`)
+
+- `vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]`: polling metadata (mtime+len, đệ quy, bỏ target/.git/.vis/node_modules), debounce, chạy lại cùng binary `vis`; stderr cho watcher.
+- `--once` trả mã thoát lệnh con; `--poll` mặc định 300 ms/tối thiểu 50; sửa race fingerprint trước lần chạy đầu.
+- Test: 3 unit + 3 E2E (once ok/lỗi, `--` args, live A→B2); gate PASS, diff lech=0.
