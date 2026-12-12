@@ -10307,3 +10307,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `time.parse_with(s, fmt) -> Result[int, Error]` — nghịch đảo **chính xác** của `format`: `%Y` 4 chữ số; `%m/%d/%H/%M/%S` 2; `%f` 3; `%%` dấu `%`; ký tự khác trong `fmt` khớp từng ký tự; phải dùng hết `s`; thiếu/thừa/ngoài biên ⇒ `Err` **dữ liệu** (không trap). Thuần UTC, không tzdb, dải `0000..=9999`.
 - **API freeze**: `API-STD` `412 → 413`, module giữ **27**; `API-CODES` không đổi; 0 dep/0 `unsafe`.
 - **Bằng chứng**: `test/std/time_parse_with.vis` 6 ca (đúng/thiếu ngày/`%%` sai/30-02/thừa ký tự) chạy cả hai engine; `host_parity` 101 → 102; docs `xu-ly-thoi-gian.md` §2 + `thu-vien-chuan.md`.
+
+### VD-769 — ST-735: `vis doc --format html` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `vis doc` chỉ có `md`/`json`; người dùng thư viện muốn đọc tài liệu trong trình duyệt mà không cần dựng site (D3 playground/HTML).
+- **Quyết định**: thêm `--format html` cho **tệp đơn** và **thư mục**: escape HTML (`& < > " '`), mục lục anchor, liên kết `use ./` nội bộ trỏ anchor, CSS inline **tự chứa**, không JS/asset ngoài; `--public-only` áp cho cả ba định dạng. Đầu ra `md`/`json` giữ nguyên byte.
+- **Không đổi**: `API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ CLI dev + tài liệu.
+- **Bằng chứng**: 1 ca `cli_it` mới (doctype/charset, anchor `#util-vis`, escape `Tiện ích <&>`, chữ ký `->` thành `-&gt;`, không chèn `<script>`, `--public-only` ẩn hàm nội bộ); docs `cli.md` + `xu-ly-du-an.md`.

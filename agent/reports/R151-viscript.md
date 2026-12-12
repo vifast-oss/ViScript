@@ -328,3 +328,13 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   hai engine; `host_parity` 101 → **102**; docs `xu-ly-thoi-gian.md` §2 + `thu-vien-chuan.md`.
 - `API-STD` `412 → 413`, module 27; `API-CODES` không đổi.
 - **Cổng**: `gate --fast` PASS **4802**, smoke 256/256; `vis-diff 100000` `lech=0`.
+
+## 20. `vis doc --format html` — tài liệu tự chứa từ chú thích `##` (ST-735)
+
+- `VD-769`: thêm `--format html` cho tệp đơn và thư mục; escape `& < > " '`, mục lục anchor,
+  liên kết `use ./` nội bộ trỏ anchor, CSS inline **tự chứa**, không JS/asset ngoài.
+- `--public-only` áp cho cả `md`/`json`/`html`; đầu ra `md`/`json` giữ nguyên byte.
+- 1 ca `cli_it` mới: doctype/charset, anchor `#util-vis`, escape `Tiện ích <&>`,
+  `pub fn cong(a: int) -> int:` thành `-&gt;`, không chèn `<script>`, public-only ẩn hàm nội bộ.
+- Docs `cli.md` + `xu-ly-du-an.md`; không đổi `API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Cổng**: `gate --fast` PASS **4803**, smoke 256/256; `vis-diff 100000` `lech=0`.
