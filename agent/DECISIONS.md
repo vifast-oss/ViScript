@@ -10450,3 +10450,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `TepJson.abs` (đường dẫn tuyệt đối từ `loaded.files`), gom gợi ý theo `rel` (`phu` hoặc tệp chính), sửa từng tệp bằng helper `sua_mot_tep` (cùng kiểm NFC/LF, sort offset, bỏ chồng lấn, ghi phải→trái). `--dry-run` liệt kê theo tệp; tệp hỏng/CRLF ⇒ exit 2 nhưng vẫn thử tệp khác; áp xong kiểm lại tệp chính, in TAP.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; hành vi `check` không cờ giữ nguyên.
 - **Bằng chứng**: 2 ca `cli_it` (`fix_ap_dung_goi_y_va_dry_run`, `fix_ap_dung_cho_module`) PASS; chạy tay `main.vis` + `phu.vis` sửa `phu.vis` `contains`→`has`, TAP `ok`; usage/`DUNG` + `docs/cli.md` cập nhật.
+
+### VD-789 — ST-755: hướng dẫn đầu-cuối CLI quản lý việc bằng JSON (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: đã có template `cli` (`VD-767`) và các guide webhook/ETL/API, nhưng thiếu bài CLI **subcommand + lưu JSON** — dạng công cụ cá nhân phổ biến.
+- **Quyết định**: thêm `docs/huong-dan-cli-todo.md`: `add/list/done/rm`, `todo.json`, `type Viec derives Json` + `from_json`, `var ds = ds.push(...)`, `proc.exit(2/1)`, kiểm thử shell, bẫy `push` trên `let` là no-op/ghi tệp không nguyên tử/không lock; link từ `docs/README.md`, `getting-started.md`, `xu-ly-cli-va-moi-truong.md`.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block `vis check` xanh và **trùng byte** với chương trình đã chạy thật; `add` → `thêm #1`, `list` → `1 [ ] …`, `done` → `1 [x] …`, `rm` → `xoá #…`, lệnh lạ exit 2; docs-check **634 liên kết / 113 tệp**.

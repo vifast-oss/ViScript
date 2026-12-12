@@ -508,3 +508,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   bỏ chồng lấn, ghi phải→trái); `--dry-run` liệt kê theo tệp; lỗi một tệp không chặn tệp khác.
 - 2 ca `cli_it` PASS; chạy tay `main.vis` + `phu.vis`: `phu.vis` `contains`→`has`, TAP `ok`.
 - Usage/`DUNG` + `docs/cli.md`; không đổi API.
+
+## 40. Hướng dẫn CLI todo + JSON (ST-755)
+
+- `VD-789`: `docs/huong-dan-cli-todo.md` — `add/list/done/rm` với `todo.json`,
+  `Viec derives Json` + `from_json`, `var ds = ds.push(...)`, `proc.exit`, kiểm thử shell,
+  bẫy `push` trên `let`/ghi tệp không nguyên tử/không lock.
+- Code block `vis check` xanh, trùng byte chương trình đã chạy thật (`add`, `list`, `done`,
+  `rm`, lệnh lạ exit 2); link README + getting-started + xu-ly-cli; docs-check **634/113**.
