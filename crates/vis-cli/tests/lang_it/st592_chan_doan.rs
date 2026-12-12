@@ -497,3 +497,21 @@ fn ten_kieu_viet_hoa_duoc_goi_y() {
         assert!(all.contains(goi_y), "[{ten}] cần gợi ý {goi_y}: {all}");
     }
 }
+
+#[test]
+fn ham_dung_san_python_duoc_goi_y() {
+    for (ten, goi_y) in [
+        ("sorted", "`list.sort(xs)`"),
+        ("sum", "`list.sum(xs)`"),
+        ("min", "`math.min(a, b)`"),
+        ("max", "`math.max(a, b)`"),
+        ("zip", "`list.zip(xs, ys)`"),
+        ("enumerate", "biến đếm `i`"),
+    ] {
+        let src = format!("fn main():\n    print({ten}([1]))\n");
+        let (c, out, err) = chay(ten, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{ten}] phải đỏ: {all}");
+        assert!(all.contains(goi_y), "[{ten}] cần gợi ý {goi_y}: {all}");
+    }
+}

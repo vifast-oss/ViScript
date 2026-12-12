@@ -868,6 +868,12 @@ impl<'a> Lowerer<'a> {
                                 "tên không tồn tại: `range` — gợi ý: dùng range `0..n` hoặc `0..=n`"
                                     .to_string()
                             }
+                            "sorted" => "tên không tồn tại: `sorted` — gợi ý: dùng `list.sort(xs)` (trả list mới)".to_string(),
+                            "sum" => "tên không tồn tại: `sum` — gợi ý: dùng `list.sum(xs)` hoặc `xs.sum()`".to_string(),
+                            "min" => "tên không tồn tại: `min` — gợi ý: dùng `math.min(a, b)` hoặc `list.min(xs)`".to_string(),
+                            "max" => "tên không tồn tại: `max` — gợi ý: dùng `math.max(a, b)` hoặc `list.max(xs)`".to_string(),
+                            "zip" => "tên không tồn tại: `zip` — gợi ý: dùng `list.zip(xs, ys)`".to_string(),
+                            "enumerate" => "tên không tồn tại: `enumerate` — ViScript chưa có `enumerate`: dùng biến đếm `i` trong `for`, hoặc `list.zip` khi có hai list".to_string(),
                             _ => format!("tên không tồn tại: `{name}`"),
                         },
                     };

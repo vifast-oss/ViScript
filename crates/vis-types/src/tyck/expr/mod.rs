@@ -62,6 +62,14 @@ impl<'a> Checker<'a> {
                             "println" => " — gợi ý: dùng `print(...)`",
                             "null" => " — gợi ý: dùng `None`",
                             "range" => " — gợi ý: dùng range `0..n` hoặc `0..=n`",
+                            "sorted" => " — gợi ý: dùng `list.sort(xs)` (trả list mới)",
+                            "sum" => " — gợi ý: dùng `list.sum(xs)` hoặc `xs.sum()`",
+                            "min" => " — gợi ý: dùng `math.min(a, b)` hoặc `list.min(xs)`",
+                            "max" => " — gợi ý: dùng `math.max(a, b)` hoặc `list.max(xs)`",
+                            "zip" => " — gợi ý: dùng `list.zip(xs, ys)`",
+                            "enumerate" => {
+                                " — ViScript chưa có `enumerate`: dùng biến đếm `i` trong `for`, hoặc `list.zip` khi có hai list"
+                            }
                             _ => "",
                         };
                         self.diag(
