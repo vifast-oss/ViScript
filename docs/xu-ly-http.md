@@ -294,3 +294,51 @@ Vận hành:
 - **Không** mở cổng ViScript trực tiếp ra Internet: không TLS, không keep-alive, không chống
   slowloris phân tán (chỉ có timeout 5 s mỗi lần đọc).
 - **Kiểm tra sức khoẻ**: `curl -fsS https://example.com/health` trong cron/uptime check.
+
+### 8.3 Log và đo độ trễ: bọc handler
+
+`http.serve` không tự log. Cách sạch nhất là **bọc handler**: một hàm nhận `HttpReq`, gọi handler
+thật, đo thời gian rồi in **một dòng** ra stderr (stdout để dành cho dữ liệu). Vì `serve` tuần tự,
+log ra theo đúng thứ tự request; dưới systemd/proxy chúng vào `journalctl`.
+
+```python
+use std.http
+use std.io
+use std.map
+use std.time
+
+fn main():
+    let xu_ly = fn(req):
+        http.json(200, {"ok": true})
+    let co_log = fn(req):
+        let t0 = time.monotonic_ms()
+        let dap = xu_ly(req)
+        let ms = time.monotonic_ms() - t0
+        let m = map.get_or(req, "method", "?")
+        let p = map.get_or(req, "path", "/")
+        let st = map.get_or(dap, "status", 0)
+        io.eprintln("{m} {p} -> {st} {ms}ms")
+        dap
+    match http.serve_once("127.0.0.1:18080", co_log):
+        Ok(_): print("xong")
+        Err(e): print("lỗi: " + e.message)
+```
+
+Chạy và `curl -sS http://127.0.0.1:18080/health`, stderr nhận:
+
+```text
+GET /health -> 200 0ms
+```
+
+Đổi `serve_once` thành `http.serve` cho server chạy dài; phần bọc giữ nguyên. Lưu ý:
+
+- **Đo bằng `time.monotonic_ms`** (không phải đồng hồ treo tường) để miễn nhiễm chỉnh giờ NTP;
+  đơn vị mili giây đủ cho ngưỡng cảnh báo `> 1000`.
+- **`status` lấy từ map đáp** (`HttpResp` là map có `status`/`headers`/`body`); handler trap thì
+  runtime đáp 500 **sau khi** wrapper của bạn đã thoát — muốn log cả trap, đặt `match`/`Err` bên
+  trong handler thay vì bọc ngoài.
+- **Đừng log body/header thô**: có thể chứa token, cookie, PII. Log `method`, `path`, `status`, `ms`
+  là đủ cho hầu hết sự cố; cần tương quan thì thêm một id ngắn do proxy sinh.
+- **Một dòng một request** giữ log dễ parse (`awk '{print $NF}'`); log nhiều dòng làm hỏng các bộ
+  đếm đơn giản.
+- **`io.eprintln` khoá ghi theo tiến trình**, nhưng `serve` vốn tuần tự nên không có chen dòng.
