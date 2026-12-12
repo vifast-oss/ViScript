@@ -78,8 +78,8 @@ fn main():
 | `std.str` | Chuỗi Unicode | `split`, `split_once`, `trim`, `replace`, `pad_left`, `parse_int`, `parse_float`, `chars`, `slice`, `to_fixed`, `is_alphabetic` |
 | `std.list` | Danh sách | `sort`, `sort_by`, `map`/`filter` (method), `slice`, `take`, `drop`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
 | `std.map` | Ánh xạ | `keys`, `values`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key` |
-| `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `basename`, `dirname`, `ext`, `stem`, `normalize`, `relative`, `components`, `with_extension` |
-| `std.fs` | Tệp/thư mục | `read`, `write`, `read_lines`, `list`, `walk`, `glob`, `copy`, `rename`, `mkdir_all`, `read_json`, `write_json` |
+| `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
+| `std.fs` | Tệp/thư mục | `exists`, `size`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `copy`, `rename` |
 | `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
 | `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with` |
 | `std.toml` | TOML subset | `decode`, `encode` |
@@ -98,7 +98,7 @@ fn main():
 | `std.proc` | Tiến trình ngoài | `run`, `run_with` |
 | `std.net` | TCP | `listen`, `accept`, `connect`, `read`, `write`, `close` |
 | `std.http` | HTTP client | `get`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete` |
-| `std.sqlite` | SQLite | `open`, `execute`, `query`, `query_one`, `execute_batch`, `tables`, `schema_sql` |
+| `std.sqlite` | SQLite | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction` |
 | `std.rand` | Ngẫu nhiên | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std.semver` | SemVer 2.0.0 | `is_valid`, `compare` |
 
@@ -215,6 +215,44 @@ fn main():
 
 Cần `use std.json` khi dùng `json.get_path`. Mẫu chạy thật:
 [`../vi-du/json-cau-hinh.vis`](../vi-du/json-cau-hinh.vis) (chạy `--no-strict-caps`).
+
+`fs.*` trả `Result` — in thẳng để thấy `Ok`/`Err` (chương trình thật match như đoạn trên): `fs.walk(root)` duyệt đệ quy tương đối so root (thư mục kèm `/`, DFS, mỗi cấp sắp theo byte, mục ẩn vẫn gồm), **bỏ symlink bên trong** nhưng **chính root thì theo** (`walk("link")` với `link -> dir` vẫn liệt kê nội dung đích); `fs.glob(root, mau)` lọc danh sách `walk`, sắp theo byte, mẫu không `/` khớp **basename** mọi tầng (`**/` gồm 0 thư mục; `"sub/"` chỉ chọn thư mục; `"sub/**"` gồm cả `sub/`; `"a**b"` ⇒ `Err`). Ví dụ tự tạo cây `demo-fs/`:
+
+```python
+use std.fs
+
+fn main():
+    fs.mkdir_all("demo-fs/sub")
+    fs.write("demo-fs/a.txt", "hello\n")
+    fs.write("demo-fs/sub/c.txt", "x\n")
+    fs.write("demo-fs/sub/d.md", "md\n")
+    print(fs.walk("demo-fs"))                          # Ok([a.txt, sub/, sub/c.txt, sub/d.md])
+    print(fs.glob("demo-fs", "**/*.txt"))              # Ok([a.txt, sub/c.txt]) — `**/` gồm 0 thư mục
+    print(fs.glob("demo-fs", "*.txt"))                 # Ok([a.txt, sub/c.txt]) — khớp basename mọi tầng
+    print(fs.copy("demo-fs/a.txt", "demo-fs/b.txt"))   # Ok(())
+    print(fs.copy("demo-fs/a.txt", "demo-fs/b.txt"))   # Err(…: đích đã tồn tại) — không ghi đè
+    print(fs.size("demo-fs/a.txt"))                    # Ok(6) — số byte
+    print(fs.write_bytes("demo-fs/raw.bin", [0, 255])) # Ok(())
+    print(fs.write_bytes("demo-fs/raw.bin", [0, 256])) # Err(… phần tử thứ 1 = 256 …) — kiểm hết, không cắt tệp
+    print(fs.size("demo-fs/raw.bin"))                  # Ok(2)
+```
+
+`path.*` thuần chuỗi (không chạm đĩa): `components` tách thành phần, `ancestors` gồm cả chính `p`, `relative` từ vựng, `strip_prefix` theo **thành phần**, `with_stem` giữ đuôi, `is_relative` là bù của `is_absolute` (`""` ⇒ `true`):
+
+```python
+use std.path
+
+fn main():
+    print(path.components("/a//b/./c/.."))   # [/, a, b, ., c, ..]
+    print(path.ancestors("/a/b"))            # [/a/b, /a, /]
+    print(path.relative("a/b", "a/c"))       # ../c
+    print(path.strip_prefix("a/b/c", "a"))   # Some(b/c)
+    print(path.strip_prefix("abc", "ab"))    # None — không phải thành phần đầy đủ
+    print(path.with_stem("a/b.txt", "c"))    # a/c.txt
+    print(path.is_relative("a/b"))           # true
+    print(path.is_relative(""))              # true
+    print(path.is_relative("/a"))            # false
+```
 
 ### 4.5. Thời gian UTC
 
@@ -378,6 +416,116 @@ fn main():
     print("Việt".is_alphabetic())
 ```
 
+### 4.10. SQLite
+
+`sqlite.open(path)` trả `Result[str, Error]` gồm một handle chuỗi; `":memory:"` cho database riêng theo từng connection, còn `open_with(path, tạo_mới, thời_gian_chờ_ms)` chỉnh hai mặc định của `open` (tạo tệp mới và chờ khoá 5 giây).
+`execute(h, sql, params)` chạy DDL/DML và trả **số hàng bị thay đổi** (`CREATE` ⇒ `0`, `INSERT`/`UPDATE`/`DELETE` ⇒ số hàng khớp, không khớp ⇒ `0`); `query(h, sql, params)` trả `RowSet` với `columns` và `rows`, mỗi ô là một `SqlValue` (`Integer`/`Real`/`Text`/`Blob`/`Null`).
+Tham số đặt bằng dấu `?` và truyền theo đúng thứ tự trong `list[SqlValue]` — thiếu hoặc thừa tham số đều là `Err(Error)`; đừng nối chuỗi SQL bằng tay.
+`journal_mode(h)` **chỉ đọc** chế độ hiện tại của connection (`memory` với `:memory:`, `delete` với tệp mới) — hàm này không đặt được mode, và ghi `PRAGMA journal_mode = …` cũng bị chặn.
+**Bẫy NULL:** dựng giá trị NULL bằng `SqlValue.Null()` (**có ngoặc**), nhưng pattern trong `match` viết trần `Null:` (dạng có tiền tố `SqlValue.Null:` cũng được) — hai phía là hai cú pháp khác nhau.
+
+```python
+use std.sqlite
+
+fn main():
+    match sqlite.open(":memory:"):
+        Err(e): print("lỗi mở: " + e.message)
+        Ok(h):
+            match sqlite.execute(h, "CREATE TABLE t (id INTEGER, ten TEXT, diem REAL)", []):
+                Ok(n): print("create: {n} hàng")
+                Err(e): print("lỗi tạo bảng: " + e.message)
+            match sqlite.execute(h, "INSERT INTO t VALUES (?, ?, ?)", [SqlValue.Integer(1), SqlValue.Text("An"), SqlValue.Real(9.5)]):
+                Ok(n): print("insert An: {n} hàng")
+                Err(e): print("lỗi insert: " + e.message)
+            match sqlite.execute(h, "INSERT INTO t VALUES (?, ?, ?)", [SqlValue.Integer(2), SqlValue.Text("Bình"), SqlValue.Null()]):
+                Ok(n): print("insert Bình: {n} hàng")
+                Err(e): print("lỗi insert: " + e.message)
+            match sqlite.execute(h, "UPDATE t SET diem = ? WHERE id = ?", [SqlValue.Real(8.0), SqlValue.Integer(1)]):
+                Ok(n): print("update: {n} hàng")
+                Err(e): print("lỗi update: " + e.message)
+            match sqlite.query(h, "SELECT id, ten, diem FROM t ORDER BY id", []):
+                Ok(rs):
+                    print("cột: {rs.columns}")
+                    for row in rs.rows:
+                        print(row)
+                        match row[2]:
+                            Null: print("  -> diem NULL")
+                            SqlValue.Real(d): print("  -> diem {d}")
+                            _: print("  -> diem ?")
+                Err(e): print("lỗi query: " + e.message)
+            match sqlite.journal_mode(h):
+                Ok(m): print("journal_mode: {m}")
+                Err(e): print("lỗi journal: " + e.message)
+            match sqlite.execute(h, "INSERT INTO bang_khong_co VALUES (?)", [SqlValue.Integer(1)]):
+                Ok(n): print("insert lậu: {n}")
+                Err(e): print("lỗi SQL: " + e.message)
+            match sqlite.close(h):
+                Ok(_): print("đã đóng")
+                Err(e): print("lỗi đóng: " + e.message)
+```
+
+### 4.11. Net & HTTP — TCP loopback và HTTP client
+
+`std.net` là TCP thô **chỉ loopback** (`localhost`, `127.0.0.0/8`, `::1`) qua `cap[Net]`; thiếu
+host/cap ⇒ trap `VS0604`, lỗi mạng ⇒ `Err(Error)`. Tay cầm là chuỗi mờ `"C<n>"` (kết nối) /
+`"L<n>"` (listener) — đừng tự chế. `listen("127.0.0.1:0")` chọn cổng trống, `local_addr` đọc cổng
+thật. `connect` mặc định **1000 ms**, `accept` mặc định **chặn tới khi có kết nối** (hai bản
+`*_timeout` đổi hạn); `read(h, max_bytes, timeout_ms)` trả `str` UTF-8 lossy, trần **8 MiB** mỗi
+lần đọc, **EOF ⇒ `Ok("")`**; hết giờ/peer đóng bất hợp lệ ⇒ `Err`. `close` đóng cả kết nối lẫn
+listener; `close_listen` đóng riêng listener.
+
+```python
+use std.net
+
+fn phuc_vu() -> Result[(), Error]:
+    let l = net.listen("127.0.0.1:0")?
+    let a = net.local_addr(l)?
+    let c = net.connect(a)?                    # xếp hàng chờ accept nhờ backlog
+    let s = net.accept_timeout(l, 2000)?
+    net.write(c, "ping")?
+    print("server: " + net.read(s, 64, 2000)?)   # server: ping
+    net.write(s, "pong")?
+    net.close(s)?
+    print("client: " + net.read(c, 64, 2000)?)   # client: pong
+    print("eof: [" + net.read(c, 64, 2000)? + "]")  # eof: []
+    net.close(c)?
+    net.close_listen(l)
+
+fn main():
+    match phuc_vu():
+        Ok(_): print("xong")
+        Err(e): print("lỗi: " + e.message)
+```
+
+Khi học, chạy bằng `vis run --no-strict-caps <tệp>` (hoặc khai `cap[Net]` đúng host); mặc định
+`--strict-caps` sẽ chặn bằng `VS0604`.
+
+`std.http`: `get` trả **thân `str`** khi 2xx (mã khác ⇒ `Err`) và theo redirect GET tối đa 5 lần;
+`head` chỉ lấy header, không theo redirect. Họ đầy đủ `get_resp`/`request`/`post`/`post_json`/
+`put`/`patch`/`delete` trả `Ok` cho **mọi** mã HTTP, **không tự theo redirect**, dưới dạng
+`HttpResp = {status: int, headers: map[str, str], body: str}` (khoá header thường, truy cập
+`r["status"]` / `r["headers"]["content-type"]` / `r["body"]`). Mọi hàm mặc định **5000 ms**
+(`*_timeout(url, ms)`). `http://` đồng bộ **chỉ loopback**; `https://` qua TLS (rustls +
+webpki-roots) tới host bất kỳ, vẫn qua `cap[Net]`. Trần: phản hồi **8 MiB**, header **64 KiB** —
+vượt ⇒ `Err`, không OOM. `post_json` đặt `Content-Type: application/json`. HTTP đồng bộ chiếm
+luồng nên server phải là **tiến trình khác**; ví dụ dưới cần một mock nhỏ ở `127.0.0.1:8765`
+(`/x` → `200`, `/redir` → `302` + `Location: /x`).
+
+```python
+use std.http
+
+fn main():
+    match http.get_resp("http://127.0.0.1:8765/x"):
+        Ok(r):
+            print(r["status"])                          # 200
+            print(r["body"])                            # xin chao
+            print(r["headers"]["content-type"] ?? "?")  # text/plain; charset=utf-8
+        Err(e): print("lỗi: " + e.message)
+    match http.get_resp("http://127.0.0.1:8765/redir"):
+        Ok(r): print(r["status"])     # 302: get_resp không tự theo redirect
+        Err(e): print("lỗi: " + e.message)
+```
+
 ## 5. Mười công thức thường gặp
 
 | Việc | Công thức | Ví dụ |
@@ -405,6 +553,7 @@ fn main():
 | `fs.read` trả `Err` | Thiếu tệp/quyền/cap | Kiểm `fs.exists`, khai cap, đọc `e.message` |
 | `regex` trả `Err` | Mẫu sai cú pháp | `regex.is_valid` trước, hoặc in `e.message` |
 | `str.slice` ra chuỗi rỗng | `start >= end`, hoặc chỉ số âm vượt đầu | Nhớ nửa mở `[start, end)` và clamp |
+| `sqlite.execute`/`query` trả `Err` (SQL sai, bảng thiếu, sai số tham số `?`, handle đã đóng) | Lỗi dữ liệu `Error` của host, không phải trap | In `e.message`; kiểm đủ tham số theo thứ tự, bảng đã tạo chưa, và handle còn mở chưa |
 
 ## 7. Ngôn ngữ chẩn đoán — trả lời câu hỏi "có nên cấu hình?"
 
