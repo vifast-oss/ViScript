@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **758** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **759** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -772,3 +772,4 @@
 | VD-767 | ST-733: `vis new --template cli|http|etl` (Agent 0, 2026-12-13) | đã chốt | 10294 |
 | VD-768 | ST-734: `time.parse_with(s, fmt)` nghịch đảo `time.format` (Agent 0, 2026-12-13) | đã chốt | 10304 |
 | VD-769 | ST-735: `vis doc --format html` (Agent 0, 2026-12-13) | đã chốt | 10311 |
+| VD-770 | ST-736: `vis doc --format html --out <thư-mục>` (Agent 0, 2026-12-13) | đã chốt | 10318 |

@@ -10314,3 +10314,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `--format html` cho **tệp đơn** và **thư mục**: escape HTML (`& < > " '`), mục lục anchor, liên kết `use ./` nội bộ trỏ anchor, CSS inline **tự chứa**, không JS/asset ngoài; `--public-only` áp cho cả ba định dạng. Đầu ra `md`/`json` giữ nguyên byte.
 - **Không đổi**: `API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ CLI dev + tài liệu.
 - **Bằng chứng**: 1 ca `cli_it` mới (doctype/charset, anchor `#util-vis`, escape `Tiện ích <&>`, chữ ký `->` thành `-&gt;`, không chèn `<script>`, `--public-only` ẩn hàm nội bộ); docs `cli.md` + `xu-ly-du-an.md`.
+
+### VD-770 — ST-736: `vis doc --format html --out <thư-mục>` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `--format html` in một trang ra stdout; thư viện nhiều tệp cần bộ trang tĩnh mở được từng tệp và đưa lên hosting tĩnh.
+- **Quyết định**: thêm `--out <thư-mục>` **chỉ** với `--format html` (cặp khác ⇒ exit 2). Thư mục: ghi `index.html` + `<slug>.html` cho mỗi tệp (slug từ `anchor_slug`, giữ ổn định), liên kết tương đối, mỗi trang có link `← Mục lục`; tệp đơn ghi `index.html`. Chạy lại **ghi đè** (đầu ra sinh tự động); lỗi I/O ⇒ exit 2.
+- **Không đổi**: `API-STD`/`API-CODES`/`VBC1`/`Value`; `md`/`json` giữ nguyên byte.
+- **Bằng chứng**: 1 ca `cli_it` mới (index link 2 tệp, escape, quay lại mục lục, chạy lại ghi đè, json + `--out` exit 2, tệp đơn ghi `index.html`); docs `cli.md` + `xu-ly-du-an.md`.

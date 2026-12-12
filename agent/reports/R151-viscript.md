@@ -338,3 +338,12 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `pub fn cong(a: int) -> int:` thành `-&gt;`, không chèn `<script>`, public-only ẩn hàm nội bộ.
 - Docs `cli.md` + `xu-ly-du-an.md`; không đổi `API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Cổng**: `gate --fast` PASS **4803**, smoke 256/256; `vis-diff 100000` `lech=0`.
+
+## 21. `vis doc --format html --out` — bộ trang tĩnh (ST-736)
+
+- `VD-770`: `--out <thư-mục>` chỉ với `--format html`; ghi `index.html` + `<slug>.html` mỗi tệp,
+  liên kết tương đối, mỗi trang có `← Mục lục`, chạy lại **ghi đè**; tệp đơn ghi `index.html`;
+  cặp `json`/`md` + `--out` ⇒ exit 2.
+- 1 ca `cli_it` mới: index link 2 tệp, escape, quay lại mục lục, ghi đè, từ chối cặp sai, tệp đơn.
+- Docs `cli.md` + `xu-ly-du-an.md`; `md`/`json` giữ byte; không đổi API.
+- **Cổng**: `gate --fast` PASS **4804**, smoke 256/256; `vis-diff 100000` `lech=0`.
