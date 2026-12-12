@@ -148,6 +148,11 @@ fn main():
     print(c < b)
 ```
 
+> **Chưa có trong `std` (đang đề xuất)**: `time.weekday`, `time.add_days`, `time.parts` —
+> xem [`ADR-017`](adr/ADR-017-time-civil-no-tzdb.md) (chờ Agent 0 duyệt). Trong lúc chờ: thứ trong
+> tuần và cộng ngày có thể tính từ `ms // 86_400_000` (nhớ `//` cho số âm) rồi kiểm lại dải
+> `0000..=9999`; đừng chép công thức lịch vào từng dự án — chờ hàm chuẩn để tránh lệch năm nhuận.
+
 ## 7. Chọn nhanh & bẫy
 
 | Nhu cầu | Dùng |
