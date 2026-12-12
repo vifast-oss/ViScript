@@ -31,6 +31,7 @@
 | [`xu-ly-url-va-tcp.md`](xu-ly-url-va-tcp.md) | Hướng dẫn thực hành URL/query + TCP loopback: parse/join, query, encode/decode, echo một tiến trình, timeout & cap. |
 | [`xu-ly-hieu-nang.md`](xu-ly-hieu-nang.md) | Hiệu năng thực hành: fast-path nối chuỗi, bẫy O(n²), COW list, số đo map/sort/split, stream vs eager. |
 | [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md) | Kiểm thử thực hành: test fn/assert, fixture .out/.err, filter/shard/jobs/repeat, CI & bẫy. |
+| [`xu-ly-ham.md`](xu-ly-ham.md) | Hướng dẫn thực hành hàm/closure: fn, mặc định/named/variadic, đệ quy/generic, lambda, capture, HOF, pipe `|>` & bẫy. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |

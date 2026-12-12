@@ -430,3 +430,8 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - list: `append`⇒`push`, `extend`⇒`list.concat`, `remove`⇒`remove_at`/`filter`, `pop`⇒`last()`, `indexOf`/`removeAt`⇒snake_case.
 - map: `items`⇒`m.keys()` + `m[k]`, `update`⇒`map.merge`; giữ mã `VS0403`.
 - `st592_chan_doan` thêm 7 ca; `lang_it` **697→698**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 67. Phụ lục — trang hàm/closure (`ST-653`, `VD-712`)
+
+- `docs/xu-ly-ham.md`: mặc định/named/variadic (mặc định đánh giá lúc gọi), đệ quy/generic (không ép `f[int]`), ba dạng lambda, capture theo giá trị lúc tạo, HOF, pipe `|>` cần hàm 1 đối số, hàm trả closure.
+- `doc-python-smoke` **165 khối**; `docs-check` **312 liên kết / 81 tệp**.

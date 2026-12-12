@@ -9875,3 +9875,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 7 ca; `lang_it` **697→698**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm 3 hàng.
+
+### VD-712 — ST-653: trang hàm/closure thực hành *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: hàm/closure là chỗ dùng nhiều nhất nhưng chưa có trang thực hành; dễ hiểu sai named/variadic, capture theo giá trị, và pipe `|>` (tưởng là call-sugar).
+- **Trang**: `docs/xu-ly-ham.md` 8 mục, **8 khối ```python tất định** — `fn` bắt buộc kiểu tham số, mặc định `--b = 10` đánh giá lúc gọi, named sau positional (`VS0401`), `...rest` = `list[int]`, đệ quy + generic (không ép kiểu `f[int]`), ba dạng lambda, capture **theo giá trị lúc tạo**, HOF (`map/filter/reduce/sort_by`), pipe cần hàm 1 đối số dạng giá trị, hàm trả closure `-> fn(int) -> int`.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy trực tiếp 8 khối và chỉ ra `xs |> filter(...)`/`|> list.sort`/`fn` lồng đều không chạy; Iceman đối chiếu `parse/{lenh,expr}`, `test/sem/ham`.
+- **Cổng docs**: `doc-python-smoke` **165 khối OK**; `docs-check` **312 liên kết / 81 tệp**.

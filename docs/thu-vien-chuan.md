@@ -140,6 +140,8 @@ Mẫu đầy đủ: [`../vi-du/chuoi-bao-cao.vis`](../vi-du/chuoi-bao-cao.vis),
 
 ### 4.2. Danh sách, map, set
 
+Hàm, closure, HOF và pipe `|>` thực hành: [`xu-ly-ham.md`](xu-ly-ham.md).
+
 `map`/`filter`/`each` là **method** trả list ngay (eager). `list.*` là hàm thư viện cho
 sort/chunk/analytics. `slice` cắt theo phần tử, âm tính từ cuối, **không trap**; `take`/
 `drop` vẫn trap khi `n < 0` (quy ước cũ).
