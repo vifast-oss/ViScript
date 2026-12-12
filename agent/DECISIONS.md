@@ -9795,3 +9795,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sửa bảng**: `thu-vien-chuan` §4.2/§4.9 thêm liên kết; `docs/README` + `getting-started` thêm hai dòng.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman nhấn `push`/`sort` trả mới, `slice` clamp vs `take` trap, `map` thứ tự chèn, set NaN; Muse đo stdout và chốt `to_fixed`/`list.mean`.
 - **Cổng docs**: `doc-python-smoke` **118 khối OK**; `docs-check` **283 liên kết / 72 tệp**.
+
+### VD-703 — ST-642: gợi ý tên kiểu viết hoa (`String`/`Int`/`Float`/`Bool`) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Rust/C#/Java viết `let x: String`; checker chỉ báo “kiểu `String` không tồn tại… (VD-43)”, không nêu tên đúng của ViScript.
+- **Sửa**: `tyck/hop.rs` tại nhánh tên kiểu chưa phân giải: `String→str`, `Int/Integer→int`, `Float/Double→float`, `Bool/Boolean→bool`, `Char→char`, thông điệp “ViScript dùng `<tên>` (chữ thường)”; giữ mã `VS0303`.
+- **Test**: `st592_chan_doan` thêm 4 ca (`String`/`Int`/`Float`/`Bool`); `lang_it` **693→694**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0303` tên kiểu viết hoa.

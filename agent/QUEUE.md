@@ -3051,3 +3051,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-639 | **(ST-639 · `VD-701`) gợi ý `x++`/`x--`** | ST-636 / VD-701 | 0,1 ngày | DONE | DONE: 2 hint VS0201; lang_it 693; gate PASS, diff lech=0 |
 | ST-637 | **(ST-637 · `VD-702`) trang `docs/xu-ly-danh-sach.md`** | ST-639 / VD-702 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối chạy thật; smoke 118, docs 283/72 |
 | ST-638 | **(ST-638 · `VD-702`) trang `docs/xu-ly-so-va-tien.md`** | ST-637 / VD-702 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; smoke 118, docs 283/72 |
+| ST-642 | **(ST-642 · `VD-703`) gợi ý tên kiểu viết hoa** | ST-642 / VD-703 | 0,1 ngày | DONE | DONE: String/Int/Float/Bool/Char; lang_it 694; gate PASS, diff lech=0 |

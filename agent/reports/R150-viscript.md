@@ -378,3 +378,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-danh-sach.md`: pipeline eager + `reduce`, `.push`/`sort`/`insert` trả list mới, `sort_by` là hàm khoá (`int|str`), `group_by` khoá `str`, `slice` clamp vs `take/drop` trap, `get/first` Option, `map` giữ thứ tự chèn, set method (`union/diff` nhận set).
 - `docs/xu-ly-so-va-tien.md`: tiền `int` đồng, `//`/`%` dấu số chia, `math.round` nửa-xa-0 vs `str.to_fixed` nửa-chẵn (`2.675 → 2.67`), `percent` cắt cụt, `list.mean/stdev` dân số, parse chặt, tràn `VS0507`/`NaN`.
 - `doc-python-smoke` **118 khối**; `docs-check` **283 liên kết / 72 tệp**.
+
+## 58. Phụ lục — gợi ý tên kiểu viết hoa (`ST-642`, `VD-703`)
+
+- `String/Int/Integer/Float/Double/Bool/Boolean/Char` ⇒ `str/int/float/bool/char` (chữ thường), mã `VS0303`.
+- `st592_chan_doan` thêm 4 ca; `lang_it` **693→694**; gate PASS, `vis-diff 100000` `lech=0`.
+- `thu-vien-chuan` §6 thêm hàng.
