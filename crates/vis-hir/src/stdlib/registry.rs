@@ -507,6 +507,12 @@ std_registry! {
     JsonGetPathBool => "json.get_path_bool": [Ty::Json, Ty::Str] -> Ty::OptBool,
     JsonGetPathFloat => "json.get_path_float": [Ty::Json, Ty::Str] -> Ty::OptFloat,
     StrParseFloatOr => "str.parse_float_or": [Ty::Str, Ty::Float] -> Ty::Float,
+    // ----- ST-580 (VD-652): pointer có kiểu + parse bool mặc định -----
+    JsonPointerStr => "json.pointer_str": [Ty::Json, Ty::Str] -> Ty::OptStr,
+    JsonPointerInt => "json.pointer_int": [Ty::Json, Ty::Str] -> Ty::OptInt,
+    JsonPointerBool => "json.pointer_bool": [Ty::Json, Ty::Str] -> Ty::OptBool,
+    JsonPointerFloat => "json.pointer_float": [Ty::Json, Ty::Str] -> Ty::OptFloat,
+    StrParseBoolOr => "str.parse_bool_or": [Ty::Str, Ty::Bool] -> Ty::Bool,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

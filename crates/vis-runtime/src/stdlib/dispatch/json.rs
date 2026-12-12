@@ -70,6 +70,15 @@ fn lay_node(args: &[Value], name: &str) -> Option<Value> {
     Some(cur)
 }
 
+/// **ST-580 (VD-652)** — phân giải RFC 6901 tới node; `None` nếu pointer hỏng/thiếu.
+fn lay_pointer(args: &[Value], name: &str) -> Option<Value> {
+    let ptr = match &args[1] {
+        Value::Str(s) => s,
+        _ => unreachable!("`{name}`: đối số 2 đã được kiểm là str"),
+    };
+    vis_core::json::patch::pointer(&args[0], ptr)
+}
+
 pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
@@ -173,14 +182,59 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             }
         }
         StdId::JsonPointer => {
-            let (_, _) = json_arg(args, 0, name);
-            let ptr = match &args[1] {
-                Value::Str(s) => s,
-                _ => unreachable!("`{name}`: đối số 2 đã được kiểm là str"),
+            let _ = json_arg(args, 0, name);
+            Ok(Value::opt(lay_pointer(args, name)))
+        }
+        // **ST-580 (VD-652)**: `pointer` + `as_*` một lời gọi; thiếu/sai kiểu ⇒ `None`.
+        StdId::JsonPointerStr => {
+            let Some(node) = lay_pointer(args, name) else {
+                return Ok(Value::none());
             };
-            match vis_core::json::patch::pointer(&args[0], ptr) {
-                Some(v) => Ok(Value::opt(Some(v))),
-                None => Ok(Value::none()),
+            let Some((variant, a)) = json_enum(&node) else {
+                return Ok(Value::none());
+            };
+            match (variant, a.first()) {
+                ("Str", Some(Value::Str(s))) => Ok(Value::opt(Some(Value::Str(s.clone())))),
+                _ => Ok(Value::none()),
+            }
+        }
+        StdId::JsonPointerInt => {
+            let Some(node) = lay_pointer(args, name) else {
+                return Ok(Value::none());
+            };
+            let Some((variant, a)) = json_enum(&node) else {
+                return Ok(Value::none());
+            };
+            match (variant, a.first()) {
+                ("Num", Some(Value::Int(n))) => Ok(Value::opt(Some(Value::Int(*n)))),
+                _ => Ok(Value::none()),
+            }
+        }
+        StdId::JsonPointerBool => {
+            let Some(node) = lay_pointer(args, name) else {
+                return Ok(Value::none());
+            };
+            let Some((variant, a)) = json_enum(&node) else {
+                return Ok(Value::none());
+            };
+            match (variant, a.first()) {
+                ("Bool", Some(Value::Bool(b))) => Ok(Value::opt(Some(Value::Bool(*b)))),
+                _ => Ok(Value::none()),
+            }
+        }
+        StdId::JsonPointerFloat => {
+            let Some(node) = lay_pointer(args, name) else {
+                return Ok(Value::none());
+            };
+            let Some((variant, a)) = json_enum(&node) else {
+                return Ok(Value::none());
+            };
+            match (variant, a.first()) {
+                ("Num", Some(Value::Int(n))) => Ok(Value::opt(Some(Value::Float(*n as f64)))),
+                ("Num", Some(Value::Float(f))) if f.is_finite() => {
+                    Ok(Value::opt(Some(Value::Float(*f))))
+                }
+                _ => Ok(Value::none()),
             }
         }
         StdId::JsonMergePatch => {

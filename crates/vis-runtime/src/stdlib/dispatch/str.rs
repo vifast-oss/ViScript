@@ -246,6 +246,14 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             Ok(strparsebool::goi(s))
         }
+        // **ST-580 (VD-652)**: `parse_bool_or` — chỉ `true`/`false`; khác ⇒ mặc định.
+        StdId::StrParseBoolOr => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let Value::Bool(mac) = &args[1] else {
+                return Err(loi(format!("`{name}`: tham số 2 phải `bool`"), span));
+            };
+            Ok(Value::Bool(strparsebool::parse_bool(s).unwrap_or(*mac)))
+        }
         // **Sóng 151 (VD-549)** — scalar Unicode; `from_chars` đòi đúng 1 scalar/phần tử.
         StdId::StrChars => {
             let s = chuoi(name, &args[0], 0, span)?;
