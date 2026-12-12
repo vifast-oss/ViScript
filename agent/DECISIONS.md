@@ -10422,3 +10422,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: sửa hàng `http-server-thu-cong.vis` thành "bản thủ công; đối chiếu `http-server.vis`"; thêm hàng `http-server.vis` (`serve_once` + `http.resp`/`http.json`) và `webhook-don-gian.vis` (`serve` nhiều tuyến); thêm 3 gạch đầu dòng trong `getting-started.md` cho webhook/ETL/API SQLite.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ mục lục/lối học.
 - **Bằng chứng**: docs-check **626 liên kết / 112 tệp**; các link mới trỏ đúng tệp.
+
+### VD-785 — ST-751: `vis check --fix` áp gợi ý sửa (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `Diagnostic.suggestion` có từ B5c (`VD-764`) và `check --json` phát ra từ `VD-775`, nhưng người dùng vẫn phải sửa tay; chưa có lệnh áp dụng.
+- **Quyết định**: thêm `vis check --fix [--dry-run] <tệp…>`: chỉ áp gợi ý của **tệp chính**; sắp theo offset byte, bỏ gợi ý chồng lấn, ghi từ phải sang trái, kiểm lại và in TAP còn lại. Từ chối tệp **CRLF/không NFC** (exit 2) để span không lệch; `--dry-run` chỉ liệt kê và exit 1 nếu còn gợi ý; `--fix` không đi với `--json`/`--stdin`.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; `check` không cờ giữ nguyên byte TAP/JSON.
+- **Bằng chứng**: 1 ca `cli_it` mới (`contains`→`has`; dry-run không ghi; CRLF exit 2; `--fix --json` exit 2); chạy tay `--fix` ghi `s.has(1)` và TAP `ok`, `--dry-run` in `1 gợi ý sẽ sửa`; usage/`vis --help` + `docs/cli.md` cập nhật.

@@ -477,3 +477,12 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - `VD-784`: `vi-du/README.md` bỏ ghi chú "chờ ADR-018" ở `http-server-thu-cong.vis`, thêm
   `http-server.vis` (`serve_once` + `http.resp`/`http.json`) và `webhook-don-gian.vis` (`serve`).
 - `getting-started.md` §5 thêm link webhook/ETL/API SQLite; docs-check **626/112**; không đổi API.
+
+## 36. `vis check --fix [--dry-run]` (ST-751)
+
+- `VD-785`: áp `Diagnostic.suggestion` vào tệp chính; sắp theo offset, bỏ chồng lấn, ghi phải→trái,
+  kiểm lại và in TAP còn lại. Từ chối CRLF/không NFC (exit 2); `--dry-run` exit 1 nếu còn gợi ý;
+  không đi với `--json`/`--stdin`.
+- 1 ca `cli_it` mới: `contains`→`has`, dry-run không ghi, CRLF exit 2, cặp cờ sai exit 2.
+- Chạy tay: `--fix` ghi `s.has(1)`, TAP `ok`; `--dry-run` in `1 gợi ý sẽ sửa`; usage/help + docs
+  `cli.md` cập nhật; không đổi API.
