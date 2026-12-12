@@ -9326,3 +9326,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`, median 21): `map_lookup` **10→8 ms (−20%)**; `opt-bench` **9→8 ms (−11,1%)**; `mapbench/listbench/trim-matches/fib_iter` 0,0%; `fib_rec` median 20 ms hai bên (nhiễu 1 ms). stdout không đổi.
 - **Test**: 8 unit `fast_map*` xanh (hit/miss/bail local+global); gate `--fast` **PASS** (smoke 144/144); `vis-diff 100000` **lech=0** (seed `3523158054`, 69,0 s).
 - **Không đổi**: API 351/VBC1/ABI/Value 32 B; không dep mới.
+
+### VD-646 — Sóng ST-567: predicate list + xoá tiền tố/đuôi str (API 356) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit API vòng 2. Giao nhau hai báo cáo: `list.count` (Iceman+Muse cùng GO). Iceman thêm `list.take_while/drop_while`, `str.remove_prefix/remove_suffix`; Muse thêm `remove_at/min_by/max_by` và `map.entries` — **loại** `map.entries` (Iceman: kiểu cặp dị kiểu không biểu đạt sạch bằng `Ty`), hoãn `remove_at/min_by/max_by` sang sóng sau.
+- **Bổ sung**: `list.count(list[T], fn(T)->bool) -> int` (quét hết), `list.take_while`/`drop_while` (dừng ở `false` đầu, gọi đúng 1 lần/phần tử, lỗi callback lan truyền), `str.remove_prefix`/`remove_suffix` (**không lỗi**: khớp ⇒ phần còn lại, không khớp/tiền tố rỗng ⇒ nguyên `s`; khác `strip_*` trả `T?`). Append cuối registry; `API-STD = 356`, 26 module.
+- **Test**: `st567_common` 2 ca parity interp≡VM — count rỗng/chẵn, take/drop while dừng sớm/toàn bộ/rỗng, remove prefix/suffix khớp/không/rỗng/Unicode; `stdid_tests`/`types_it` 356; `api_std_khop_code` PASS.
+- **Cổng**: `gate --fast` **PASS** (smoke 144/144); `vis-diff 100000` **lech=0** (seed `3523158054`, 75,4 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.

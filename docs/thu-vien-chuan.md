@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **351 hàm / 26 module** (`API-STD = 351`, sau `ST-553/VD-632`
+Mốc hiện tại trên `main`: **356 hàm / 26 module** (`API-STD = 356`, sau `ST-553/VD-632`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -76,8 +76,8 @@ fn main():
 
 | Module | Nhóm | Hàm tiêu biểu |
 |---|---|---|
-| `std.str` | Chuỗi Unicode | `split`, `split_once`, `trim`, `reverse`, `replace`, `pad_left`, `parse_int`, `parse_float`, `chars`, `slice`, `to_fixed`, `is_alphabetic` |
-| `std.list` | Danh sách | `sort`, `sort_by`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `any`, `all`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
+| `std.str` | Chuỗi Unicode | `split`, `split_once`, `trim`, `reverse`, `remove_prefix`, `remove_suffix`, `replace`, `pad_left`, `parse_int`, `parse_float`, `chars`, `slice`, `to_fixed`, `is_alphabetic` |
+| `std.list` | Danh sách | `sort`, `sort_by`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
 | `std.map` | Ánh xạ | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key` |
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
 | `std.fs` | Tệp/thư mục | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `modified`, `copy`, `rename` |
@@ -125,6 +125,8 @@ fn main():
             print(str.parse_int(str.trim(parts[1])) ?? 0)
         None:
             print("dòng sai định dạng")
+    print(str.remove_prefix("abc", "ab"))    # c
+    print(str.remove_suffix("abc", "bc"))    # a
     print(str.reverse("aế"))                 # ếa (đảo scalar, không byte)
     print(str.slice("ViScript", 2, 7))       # Scrip
     print(str.slice("ViScript", -4, 99))    # ript
@@ -154,6 +156,9 @@ fn main():
     print(list.stdev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]))  # Some(2)
     print(list.find(xs, n => n > 2))             # Some(3)
     print(list.position(xs, n => n == 1))        # Some(1)
+    print(list.count(xs, n => n > 1))            # 2
+    print(list.take_while(xs, n => n < 4))       # [3, 1]
+    print(list.drop_while(xs, n => n < 4))       # [4]
     print(list.any(xs, n => n == 4))             # true
     print(list.all(xs, n => n > 0))              # true
     print(xs.first())                            # Some(3) — rỗng ⇒ None
