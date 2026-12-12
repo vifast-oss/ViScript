@@ -115,6 +115,8 @@ mod st530_lambda_ctx;
 mod st531_r6;
 #[path = "lang_it/st532_set_cow.rs"]
 mod st532_set_cow;
+#[path = "lang_it/st546_generic_sound.rs"]
+mod st546_generic_sound;
 #[path = "lang_it/stream_v20.rs"]
 mod stream_v20;
 #[path = "lang_it/vd_208.rs"]

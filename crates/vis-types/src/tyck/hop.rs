@@ -506,10 +506,54 @@ impl<'a> Checker<'a> {
         t.clone()
     }
 
+    /// **ST-546 (soundness)**: nhìn `t` theo "họ generic + đối số" (`Hop[int]`, `Or[int,str]`)
+    /// để so **chặt** trước khi `chuan` hạ `TypeRef` về bản gốc và làm mất đối số. Trả `None`
+    /// với kiểu không generic.
+    fn generic_family(&self, t: &Type) -> Option<(u8, String, Vec<Type>)> {
+        match t {
+            Type::Record(id) => self
+                .types
+                .rec_inst_of(*id)
+                .map(|(n, args)| (0, n.clone(), args.clone())),
+            Type::Enum(id) => self
+                .types
+                .enum_inst_of(*id)
+                .map(|(n, args)| (1, n.clone(), args.clone())),
+            Type::TypeRef { name, args }
+                if !args.is_empty()
+                    && (self.types.find_rec_base(name).is_some()
+                        || self.types.find_enum_base(name).is_some()) =>
+            {
+                Some((2, name.clone(), args.clone()))
+            }
+            _ => None,
+        }
+    }
+
     pub(crate) fn coerce(&mut self, from: &Type, to: &Type, span: Span, what: &str) -> bool {
         // ST-13b (mục 1): khối phân kỳ (`never`) nhận mọi kiểu — không có giá trị để sai kiểu.
         if matches!(from, Type::Never) || matches!(to, Type::Never) {
             return true;
+        }
+        // **ST-546 (soundness)**: cùng họ generic nhưng đối số khác nhau (vd `Hop[M]` → `Hop[dyn Base]`)
+        // phải bị chối. Trước đây `chuan` hạ cả hai về bản gốc, trường generic đã erase `{error}`
+        // nên `same` wildcard nhận bừa ⇒ check xanh, chạy trap `VS0501`.
+        let generic_lech = match (self.generic_family(from), self.generic_family(to)) {
+            // Bỏ qua `a.0/b.0`: cùng họ có thể đến từ `TypeRef{Box,[M]}` (generic fn)
+            // và `Record(inst Box[dyn])` (annotation) — tên + arity mới là chuẩn so.
+            (Some(a), Some(b)) if a.1 == b.1 && a.2.len() == b.2.len() => {
+                !a.2.iter().zip(b.2.iter()).all(|(x, y)| self.same(x, y))
+            }
+            _ => false,
+        };
+        if generic_lech {
+            let msg = format!(
+                "{what}: đối số generic khác nhau — cần `{}`, được `{}`",
+                self.types.show(to),
+                self.types.show(from)
+            );
+            self.diag(MISMATCH, msg, span);
+            return false;
         }
         let (from, to) = (&self.chuan(from), &self.chuan(to));
         if self.same(from, to) {
@@ -1409,64 +1453,4 @@ impl<'a> Checker<'a> {
     }
 }
 
-/// Khoá/phần tử "so sánh bằng được theo cấu trúc ở mọi độ sâu" (VD-597 Q8, lát #217).
-/// Đây là vị từ eq-decidable theo `eq_value` runtime, không phải "hashable" (runtime chỉ
-/// băm vô hướng — còn lại quét tuyến tính). Leniency (giữ triết lý ST-28): `TypeRef`
-/// trần/generic chưa thay ⇒ `true`; `Record`/`Enum` thiếu id ⇒ `true`; gặp lại id ⇒ `true`.
-pub(crate) fn la_kieu_khoa_hop_le(t: &Type, types: &TypeTable) -> bool {
-    let mut da_tham: Vec<(u8, u32)> = Vec::new();
-    khoa_hop_le_rec(t, types, &mut da_tham)
-}
-
-fn khoa_hop_le_rec(t: &Type, types: &TypeTable, da_tham: &mut Vec<(u8, u32)>) -> bool {
-    match t {
-        Type::Int
-        | Type::Float
-        | Type::Size
-        | Type::Duration
-        | Type::Percent
-        | Type::Str
-        | Type::Bool
-        | Type::Bytes
-        | Type::Path
-        | Type::Char
-        | Type::Unit
-        | Type::Error
-        | Type::Unknown
-        | Type::Never => true,
-        Type::List(e) | Type::Set(e) | Type::Opt(e) => khoa_hop_le_rec(e, types, da_tham),
-        Type::Map(k, v) | Type::Result(k, v) => {
-            khoa_hop_le_rec(k, types, da_tham) && khoa_hop_le_rec(v, types, da_tham)
-        }
-        Type::Record(id) => {
-            if da_tham.contains(&(0, id.0)) {
-                return true;
-            }
-            da_tham.push((0, id.0));
-            types.rec(*id).is_none_or(|d| {
-                d.fields
-                    .iter()
-                    .all(|f| khoa_hop_le_rec(&f.ty, types, da_tham))
-            })
-        }
-        Type::Enum(id) => {
-            if da_tham.contains(&(1, id.0)) {
-                return true;
-            }
-            da_tham.push((1, id.0));
-            types.enum_def(*id).is_none_or(|d| {
-                d.variants.iter().all(|v| {
-                    v.fields
-                        .iter()
-                        .all(|f| khoa_hop_le_rec(&f.ty, types, da_tham))
-                })
-            })
-        }
-        Type::TypeRef { name, args } => match name.as_str() {
-            "Chan" | "chan" | "Task" | "task" | "cap" | "Cap" | "stream" => false,
-            _ if args.is_empty() => true,
-            _ => args.iter().all(|a| khoa_hop_le_rec(a, types, da_tham)),
-        },
-        Type::Fn(..) | Type::Stream(_) | Type::DynTrait(_) => false,
-    }
-}
+pub(crate) use hop_khoa::la_kieu_khoa_hop_le;
