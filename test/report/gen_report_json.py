@@ -1044,6 +1044,8 @@ ROUNDS[150] = {
         "ST-669": "DONE: goi y replace_n/splitn/find(slice); lang_it 701",
         "ST-667": "DONE: trang docs/xu-ly-tu-python.md; smoke 222, docs 374/91",
         "ST-668": "DONE: trang docs/xu-ly-cheat-sheet.md; smoke 222, docs 374/91",
+        "ST-670": "DONE: trang docs/xu-ly-tu-javascript.md; smoke 234, docs 393/93",
+        "ST-671": "DONE: trang docs/xu-ly-tu-rust.md; smoke 234, docs 393/93",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

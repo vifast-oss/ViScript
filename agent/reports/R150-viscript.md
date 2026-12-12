@@ -502,3 +502,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-cheat-sheet.md`: 4 chương trình chạy được (biến/kiểu, hàm, record/enum/match/Result, cap/test), bảng một dòng + bẫy; trỏ root `CHEAT-SHEET`.
 - Sửa `xu-ly-loi`: `??` chỉ Option, không dùng cho Result.
 - `doc-python-smoke` **222 khối**; `docs-check` **374 liên kết / 91 tệp**.
+
+## 79. Phụ lục — chuyển từ JavaScript/Rust (`ST-670/671`, `VD-725`)
+
+- `docs/xu-ly-tu-javascript.md`: bảng dịch, array pipeline, `sort` trả list mới, object hỗn hợp→record/Json, class→record, `switch`→`match`, `Promise`→`Task`/`spawn`, `?.`/`??` chỉ Option.
+- `docs/xu-ly-tu-rust.md`: `let mut`→`var`, không borrow/lifetime/move/`unsafe`/macro, COW, struct/enum/impl/derives, `Option`/`Result`/`?`/`if let`, collection+iterator, trait/`dyn`, async.
+- `doc-python-smoke` **234 khối**; `docs-check` **393 liên kết / 93 tệp**.

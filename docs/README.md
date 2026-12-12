@@ -42,6 +42,8 @@
 | [`xu-ly-du-lieu-lon.md`](xu-ly-du-lieu-lon.md) | Dữ liệu lớn: eager I/O, fs.size, đọc/ghi theo dòng, CSV cả tệp, NDJSON, SQLite transaction. |
 | [`xu-ly-tu-python.md`](xu-ly-tu-python.md) | Chuyển từ Python: bảng dịch, chuỗi/list/map, `class`→record, exception→`Result`, bẫy truthiness/zip/`//`. |
 | [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md) | Cheat sheet chạy được: biến/kiểu, hàm, record/enum/`match`/`Result`, cap/test, bảng một dòng & bẫy. |
+| [`xu-ly-tu-javascript.md`](xu-ly-tu-javascript.md) | Chuyển từ JS/TS: bảng dịch, array pipeline, object→map/record, class→record, Promise→Task, `?.`/`??`. |
+| [`xu-ly-tu-rust.md`](xu-ly-tu-rust.md) | Chuyển từ Rust: không borrow/unsafe, COW, struct/enum/impl, Option/Result/`?`, collection, trait/async. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |

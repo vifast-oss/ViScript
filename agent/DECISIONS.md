@@ -9977,3 +9977,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sửa docs**: `xu-ly-loi` bỏ gợi ý `??` cho `Result` (chỉ Option); root `CHEAT-SHEET` trỏ bản thực hành.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse hiệu đính `//` có thật, `list.join` không tồn tại, zip không destructure; xác nhận `??` Result là `VS0412`.
 - **Cổng docs**: `doc-python-smoke` **222 khối OK**; `docs-check` **374 liên kết / 91 tệp**.
+
+### VD-725 — ST-670/671: trang chuyển từ JavaScript và Rust *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen JS/TS và Rust cần bảng dịch riêng; nhiều điểm dễ hiểu sai: `===`, `null/undefined`, truthiness, `.sort()` không tại chỗ, object hỗn hợp kiểu, `try/catch`/`Promise`; phía Rust: borrow/move/lifetime/`unsafe`/macro không tồn tại, `String/&str` gộp `str`, `#[derive]` bị bỏ qua.
+- **ST-670**: `docs/xu-ly-tu-javascript.md` 7 mục, **6 khối ```python tất định** — bảng dịch; array pipeline + `sort` trả mới; object→map/record + JSON; class→record + `switch`→`match`; `Promise`→`Task`/`async`/`spawn`; `Result`, `?.`/`??` chỉ Option, `xs.get(i)`.
+- **ST-671**: `docs/xu-ly-tu-rust.md` 7 mục, **6 khối** — `let mut`→`var`, không borrow/`&x`/`*x`/`.clone()` (COW), `struct`/`enum`/`impl`/`derives`, `Option`/`Result`/`?`/`if let`, collection + iterator (`collect` qua `stream()`), trait/`dyn`, async; module tệp riêng.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse đo `sort` không tại chỗ, object hỗn hợp `VS0412`, `#[derive]` lặng lẽ bị bỏ qua, bound chưa enforce.
+- **Cổng docs**: `doc-python-smoke` **234 khối OK**; `docs-check` **393 liên kết / 93 tệp**.

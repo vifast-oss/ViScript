@@ -15,6 +15,8 @@
 - Bảng "Mức hiện thực VS2" ở cuối tài liệu thiết kế là nơi ghi chênh lệch thiết kế ↔ code.
 
 > Bản thực hành 5 phút (4 chương trình chạy được): [`docs/xu-ly-cheat-sheet.md`](docs/xu-ly-cheat-sheet.md).
+>
+> Hướng dẫn chuyển ngôn ngữ: [Python](docs/xu-ly-tu-python.md) · [JavaScript/TypeScript](docs/xu-ly-tu-javascript.md) · [Rust](docs/xu-ly-tu-rust.md).
 
 **Chạy thử**
 
