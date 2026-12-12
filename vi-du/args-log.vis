@@ -14,19 +14,19 @@ fn lay(j: Json, p: str) -> Json:
         None: panic("thiếu khoá " + p)
 
 fn co_bool(j: Json, p: str) -> bool:
-    match json.as_bool(lay(j, p)):
-        Some(b): b
-        None: false
+    match json.get_path_bool(j, p):
+        Some(b): return b
+        None: return false
 
 fn chuoi(j: Json, p: str, mac_dinh: str) -> str:
-    match json.as_str(lay(j, p)):
-        Some(s): s
-        None: mac_dinh
+    match json.get_path_str(j, p):
+        Some(s): return s
+        None: return mac_dinh
 
 fn so(j: Json, p: str, mac_dinh: int) -> int:
-    match json.as_int(lay(j, p)):
-        Some(n): n
-        None: mac_dinh
+    match json.get_path_int(j, p):
+        Some(n): return n
+        None: return mac_dinh
 
 fn main(argv: list[str]) -> int:
     let spec = ["verbose|v:flag", "port|p:int=8080", "mode:str=dev", "help|h:flag"]
