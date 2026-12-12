@@ -265,7 +265,10 @@ impl<'a> Checker<'a> {
                     " — gợi ý: dùng `push` (trên `var` sửa tại chỗ; `let` phải gán lại)".to_string()
                 }
                 "extend" => " — gợi ý: dùng `list.concat(xs, ys)`".to_string(),
-                "remove" => " — gợi ý: dùng `list.remove_at(xs, i)` hoặc `filter`".to_string(),
+                "remove" => {
+                    " — gợi ý: `remove(v)` kiểu Python bỏ theo giá trị — dùng `filter`; `list.remove_at(xs, i)` bỏ theo chỉ số"
+                        .to_string()
+                }
                 "pop" => {
                     " — gợi ý: dùng `last()` hoặc `list.remove_at(xs, xs.len() - 1)`".to_string()
                 }

@@ -283,9 +283,15 @@ pub(crate) fn kiem_std_method(
     // lời gọi — không để rơi xuống tầng chạy thành trap `VS0501`.
     let can = f.params.len().saturating_sub(1);
     if args.len() != can {
+        // **ST-669 (VD-723)**: `replace(old,new,count)`/`find(sub,start)` kiểu Python.
+        let goi_y = match (full.as_str(), args.len()) {
+            ("str.replace", 3) => " — gợi ý: dùng `str.replace_n(s, cũ, mới, n)`",
+            ("str.find", 2) => " — gợi ý: cắt trước bằng `str.slice` rồi `find`",
+            _ => "",
+        };
         c.diag(
             super::super::ARG_COUNT,
-            format!("`{full}` cần {can} đối số, được {}", args.len()),
+            format!("`{full}` cần {can} đối số, được {}{goi_y}", args.len()),
             span,
         );
     }

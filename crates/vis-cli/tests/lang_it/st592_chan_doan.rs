@@ -695,3 +695,21 @@ fn get_hai_doi_so_duoc_goi_y() {
         assert!(all.contains(goi_y), "[{expr}] cần gợi ý `{goi_y}`: {all}");
     }
 }
+
+#[test]
+fn chuoi_python_co_tham_so_phu_duoc_goi_y() {
+    for (expr, goi_y) in [
+        (
+            "s.replace(\"a\", \"b\", 1)",
+            "`str.replace_n(s, cũ, mới, n)`",
+        ),
+        ("s.split(\",\", 2)", "`str.splitn(s, sep, n)`"),
+        ("s.find(\"a\", 1)", "`str.slice` rồi `find`"),
+    ] {
+        let src = format!("fn main():\n    let s = \"a,b,c\"\n    print({expr})\n");
+        let (c, out, err) = chay(expr, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{expr}] phải đỏ: {all}");
+        assert!(all.contains(goi_y), "[{expr}] cần gợi ý `{goi_y}`: {all}");
+    }
+}

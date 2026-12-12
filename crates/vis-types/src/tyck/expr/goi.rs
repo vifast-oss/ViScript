@@ -630,6 +630,28 @@ impl<'a> Checker<'a> {
             }
             Type::Str => {
                 let row = vis_hir::builtin_method::tra_id(RecvKind::Str, name)?;
+                // **ST-669 (VD-723)**: method chuỗi Python có tham số phụ.
+                let want = row.arity as usize;
+                if args.len() == want + 1 {
+                    let goi_y = match name {
+                        "replace" if want == 2 => " — gợi ý: dùng `str.replace_n(s, cũ, mới, n)`",
+                        "split" if want == 1 => " — gợi ý: dùng `str.splitn(s, sep, n)`",
+                        "find" if want == 1 => " — gợi ý: cắt trước bằng `str.slice` rồi `find`",
+                        _ => "",
+                    };
+                    if !goi_y.is_empty() {
+                        self.diag(
+                            ARG_COUNT,
+                            format!("`{name}` cần {want} đối số, được {}{goi_y}", args.len()),
+                            span,
+                        );
+                        for (i, prm) in row.params.iter().enumerate() {
+                            let w = super::super::thay_gen(&prm.sang_type(), &[]);
+                            self.arg_ty(&arg_tys, i, &w, name, args, span);
+                        }
+                        return Some(super::super::thay_gen(&row.ret.sang_type(), &[]));
+                    }
+                }
                 self.arity(args, row.arity as usize, name, span);
                 match row.dac_thu {
                     DacThu::Thuong => {
