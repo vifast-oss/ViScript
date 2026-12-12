@@ -86,7 +86,25 @@ impl<'a> Checker<'a> {
                 );
                 Type::Error
             }
-            _ => Type::Error,
+            // **ST-616 (VD-682)**: kiểu cụ thể không duyệt được (int/float/bool/char/record/enum/
+            // `T?`/`Result`/...). Trước đây trả `{error}` im lặng ⇒ `vis check` xanh rồi trap
+            // `VS0501` lúc chạy. Báo tĩnh `VS0412` + gợi ý, đúng triết lý "kiểm trước khi chạy".
+            // `Error`/`Unknown`/`Never`/`dyn Trait` ở trên vẫn im lặng: giá trị động có thể là
+            // `list` nên chỉ runtime biết. **`TypeRef` cũng im lặng**: biến thể phổ biến là
+            // `tuple[...]` — tuple duyệt được lúc chạy (Muse audit ST-616), nên chặn tĩnh sẽ
+            // là dương tính giả. Range đã bắt riêng ở trên.
+            Type::DynTrait(_) | Type::Never | Type::TypeRef { .. } => Type::Error,
+            _ => {
+                self.diag(
+                    MISMATCH,
+                    format!(
+                        "`for` không duyệt được `{}` — cần `list`, `set`, `map`, `str`, `range` hoặc `stream`",
+                        self.show(it)
+                    ),
+                    span,
+                );
+                Type::Error
+            }
         }
     }
 }
