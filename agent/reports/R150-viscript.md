@@ -508,3 +508,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-tu-javascript.md`: bảng dịch, array pipeline, `sort` trả list mới, object hỗn hợp→record/Json, class→record, `switch`→`match`, `Promise`→`Task`/`spawn`, `?.`/`??` chỉ Option.
 - `docs/xu-ly-tu-rust.md`: `let mut`→`var`, không borrow/lifetime/move/`unsafe`/macro, COW, struct/enum/impl/derives, `Option`/`Result`/`?`/`if let`, collection+iterator, trait/`dyn`, async.
 - `doc-python-smoke` **234 khối**; `docs-check` **393 liên kết / 93 tệp**.
+
+## 80. Phụ lục — lộ trình học + dự án mẫu (`ST-672/673`, `VD-726`)
+
+- `docs/xu-ly-lo-trinh.md`: 5 cấp, bảng trang/prereq, bài tập, phân biệt trang tra cứu.
+- `docs/xu-ly-du-an-mau.md`: `thongke.vis` + `main.vis` + bash; CSV→JSON, `args.parse`, cap, `Result`/`?`, `test fn`; bẫy `max_by` float `VS0501`, `main->Result` Err im lặng.
+- Sửa `phuong-thuc-loi`: `join`/`enumerate` chỉ là method `xs.join`/`xs.enumerate`.
+- `doc-python-smoke` **235 khối (1 skip)**; `docs-check` **449 liên kết / 95 tệp**.

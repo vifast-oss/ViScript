@@ -37,14 +37,14 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 | `push` | `list.push(list[T], T) -> list[T]` | trả **bản mới**; bản cũ không đổi |
 | `map` | `list.map(list[T], fn(T) -> U) -> list[U]` | giữ thứ tự, cấp phát đúng `len` |
 | `filter` | `list.filter(list[T], fn(T) -> bool) -> list[T]` | giữ thứ tự |
-| `enumerate` | `list.enumerate(list[T]) -> list[tuple[int, T]]` | in ra dạng `[[0, x], [1, y], …]` |
+| `enumerate` | `xs.enumerate() -> list[list]` (method) | in ra dạng `[[0, x], [1, y], …]`; **không** có `list.enumerate(xs)` |
 | `any` / `all` | `list.any(list[T], fn(T) -> bool) -> bool` | **dừng sớm**; rỗng: `any` ⇒ `false`, `all` ⇒ `true` |
 | `find` | `list.find(list[T], fn(T) -> bool) -> T?` | phần tử **đầu tiên** thoả; không có ⇒ `None` |
 | `stream` | `list.stream(list[T]) -> stream[T]` | tạo luồng kéo lười |
 | `each` | `list.each(list[T], fn(T) -> ()) -> ()` | gọi hàm cho từng phần tử, bỏ kết quả |
 | `is_empty` | `list.is_empty(list[T]) -> bool` | |
 | `sum` | `list.sum(list[T]) -> T` | cộng bằng `+`; rỗng ⇒ `0` |
-| `join` | `list.join(list[T], str) -> str` | nối bằng `show()` từng phần tử |
+| `join` | `xs.join(str) -> str` (method) | nối bằng `show()` từng phần tử; **không** có `list.join(xs, sep)` |
 | `to_set` | `list.to_set(list[T]) -> set[T]` | bỏ trùng theo cấu trúc; giữ một bản mỗi giá trị (bản xuất hiện đầu) |
 
 ```python

@@ -132,6 +132,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
 - Xử lý chuỗi thực hành (Unicode scalar, slice, tách, parse số, đệm):
   [`docs/xu-ly-chuoi.md`](xu-ly-chuoi.md).
+- Lộ trình học 5 cấp (kèm bài tập): [`docs/xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md).
+- Dự án mẫu end-to-end (CLI CSV→JSON + test): [`docs/xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md).
 - Xử lý lỗi thực hành (`Result`/`Option`, `?`, `else`, `??`/`?.`, trap vs `Err`):
   [`docs/xu-ly-loi.md`](xu-ly-loi.md).
 - Xử lý tệp/đường dẫn thực hành (`path.*`, đọc/ghi, JSON/byte, copy/xoá, `cap`):

@@ -3083,3 +3083,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-668 | **(ST-668 · `VD-724`) trang `docs/xu-ly-cheat-sheet.md`** | ST-667 / VD-724 | 0,3 ngày | DONE | DONE: 5 mục, 5 khối; bảng một dòng + 9 bẫy; smoke 222, docs 374/91 |
 | ST-670 | **(ST-670 · `VD-725`) trang `docs/xu-ly-tu-javascript.md`** | ST-668 / VD-725 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; Promise→Task, sort trả mới; smoke 234, docs 393/93 |
 | ST-671 | **(ST-671 · `VD-725`) trang `docs/xu-ly-tu-rust.md`** | ST-670 / VD-725 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; không borrow/unsafe, COW, derive bỏ qua; smoke 234, docs 393/93 |
+| ST-672 | **(ST-672 · `VD-726`) trang `docs/xu-ly-lo-trinh.md`** | ST-671 / VD-726 | 0,3 ngày | DONE | DONE: 5 cấp, prereq, bài tập; smoke 235, docs 449/95 |
+| ST-673 | **(ST-673 · `VD-726`) trang `docs/xu-ly-du-an-mau.md`** | ST-672 / VD-726 | 0,4 ngày | DONE | DONE: 3 python + 2 bash; CLI CSV→JSON; smoke 235, docs 449/95 |

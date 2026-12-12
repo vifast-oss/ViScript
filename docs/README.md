@@ -10,6 +10,8 @@
 | [`VISUP.md`](VISUP.md) | Hướng dẫn `visup` (trình quản lý toolchain): cài đặt, lệnh, xác thực, tích hợp. |
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, hàm, module, lỗi, thư viện chuẩn, kiến trúc. |
 | [`thu-vien-chuan.md`](thu-vien-chuan.md) | Hướng dẫn dùng 26 module thư viện chuẩn theo tác vụ, kèm ví dụ chạy thật. |
+| [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) | Lộ trình học 5 cấp: chạy chương trình đầu → dữ liệu → kiểu/lỗi → hệ thống → dự án, kèm bài tập. |
+| [`xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md) | Dự án mẫu end-to-end: CLI CSV→JSON, `args.parse`, cap, `Result`/`?`, `test fn`, bảng bẫy. |
 | [`xu-ly-json.md`](xu-ly-json.md) | Hướng dẫn thực hành JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON, bẫy. |
 | [`xu-ly-csv.md`](xu-ly-csv.md) | Hướng dẫn thực hành CSV: parse/encode, header → records, chọn cột, tổng hợp nhóm, delimiter, ghi theo schema, bẫy. |
 | [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) | Hướng dẫn thực hành thời gian UTC: from_utc/format/parse_utc, duration, đo monotonic, chia ngày, bẫy. |

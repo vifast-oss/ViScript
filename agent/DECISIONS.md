@@ -9985,3 +9985,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **ST-671**: `docs/xu-ly-tu-rust.md` 7 mục, **6 khối** — `let mut`→`var`, không borrow/`&x`/`*x`/`.clone()` (COW), `struct`/`enum`/`impl`/`derives`, `Option`/`Result`/`?`/`if let`, collection + iterator (`collect` qua `stream()`), trait/`dyn`, async; module tệp riêng.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse đo `sort` không tại chỗ, object hỗn hợp `VS0412`, `#[derive]` lặng lẽ bị bỏ qua, bound chưa enforce.
 - **Cổng docs**: `doc-python-smoke` **234 khối OK**; `docs-check` **393 liên kết / 93 tệp**.
+
+### VD-726 — ST-672/673: lộ trình học + dự án mẫu *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: tài liệu đã nhiều trang nhưng thiếu thứ tự học; người mới dễ nhảy vào async/mạng trước hàm/`Result`. Đồng thời chưa có ví dụ end-to-end nối CLI + CSV + JSON + test.
+- **ST-672**: `docs/xu-ly-lo-trinh.md` 7 mục — 5 cấp (chạy chương trình → dữ liệu → kiểu/lỗi → hệ thống → dự án), bảng trang/prereq, bài tập từng cấp, phân biệt trang tra cứu (`thu-vien`, `phuong-thuc-loi`, `cli`).
+- **ST-673**: `docs/xu-ly-du-an-mau.md` 7 mục, **3 khối ```python** (1 `skip` cho `use ./thongke`) + **2 khối bash** — `thongke.vis` (`pub type/fn`, CSV→records, mean/median, max vòng tay vì `max_by` float trap), `main.vis` (`main(argv, cap)`, `args.parse`, `?`, `Json.Obj`, `fs.write`), chạy mặc định/đổi cờ/test, bảng 8 bẫy.
+- **Sửa docs**: `phuong-thuc-loi` bỏ `list.join`/`list.enumerate` dạng hàm (chỉ method `xs.join`/`xs.enumerate`).
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy end-to-end exit 0, `vis test` 2/2, phát hiện `max_by` float `VS0501` và `main->Result` Err im lặng.
+- **Cổng docs**: `doc-python-smoke` **235 khối OK, 1 skip**; `docs-check` **449 liên kết / 95 tệp**.
