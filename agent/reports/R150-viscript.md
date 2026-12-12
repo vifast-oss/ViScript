@@ -666,3 +666,8 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Vector: `""` 0, `"123456789"` 3421780262, fox 1095738169, `"Tiếng Việt"` 1010232344; parity interp=VM.
 - API-STD `399→400`, module `26→27`; `StdId::COUNT` 400; SPEC §8.3/COMPATIBILITY/CHANGELOG/docs cập nhật.
 - Cổng: `gate --fast` PASS; `vis-diff 100000` lech=0.
+
+## 107. Phụ lục — gợi ý `bytes` cho `hash.crc32` (`ST-703`, `VD-754`)
+
+- `hash.crc32("x")` ⇒ VS0412 kèm `bytes.from_str(s)`; `hash.crc32([1,2])` ⇒ `bytes.from_list(xs)` (nêu `Result`).
+- Test `stdlib_it/hash.rs` assert gợi ý; gate PASS, diff lech=0.

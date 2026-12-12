@@ -3113,3 +3113,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-699 | **(ST-699 · `VD-751`) đo lại 11 bài sau Sóng 150** | ST-698 / VD-751 | 0,3 ngày | DONE | DONE: runs=5 taskset, VM thắng Python runtime 5/11, wall 11/11; docs BENCHMARKS + README 11 bài |
 | ST-700 | **(ST-700 · `VD-752`) thêm `filter_map` cho list + stream** | ST-699 / VD-752 | 0,5 ngày | DONE | DONE: list/stream T->U?, tyck+runtime, 4 test parity/lười; docs 61 phương thức; gate PASS, diff lech=0 |
 | ST-702 | **(ST-702 · `VD-753`) thêm `std.hash.crc32`** | ST-700 / VD-753 | 0,5 ngày | DONE | DONE: CRC-32 IEEE + vector Python zlib, parity; API-STD 400/27; test loại `str`; gate PASS, diff lech=0; workspace 4740/0/5 |
+| ST-703 | **(ST-703 · `VD-754`) gợi ý `bytes` cho `hash.crc32`** | ST-702 / VD-754 | 0,2 ngày | DONE | DONE: str→`bytes.from_str`, list→`bytes.from_list`; 1 test; gate PASS, diff lech=0 |

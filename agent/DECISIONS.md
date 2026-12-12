@@ -10183,3 +10183,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **API**: API-STD `399 → 400`, module `26 → 27`; bảng `MODULES` thêm `hash`; `StdId::COUNT`/`FUNCS`/`StdId::ALL` 400; `agent/API-STD.txt` thêm `hash.crc32 (bytes) -> int`; SPEC §8.3 + COMPATIBILITY cập nhật.
 - **Test**: vector chuẩn (`""` 0, `"123456789"` 3421780262, câu fox 1095738169, `"Tiếng Việt"` 1010232344) + parity interp=VM; test `hash.crc32("x")` chối `bytes`.
 - **Workspace**: `cargo test --workspace` **4740 passed / 0 failed / 5 ignored**; 8 ca HTTP/2 từng fail do `/tmp` đầy (`Disk quota exceeded`), dọn `/tmp/vis-*` rồi 8/8 PASS.
+
+### VD-754 — ST-703: gợi ý `bytes` cho `hash.crc32` *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: `hash.crc32` mới nhận `bytes`; lỗi hay gặp là truyền `str` hoặc `list[int]`, thông điệp chung "cần `bytes`" chưa chỉ cách sửa.
+- **Sửa**: `tyck/expr/builtin.rs::goi_y_kieu` thêm nhánh `hash.crc32` — `str` ⇒ gợi ý `bytes.from_str(s)`; `list` ⇒ `bytes.from_list(xs)` (nêu trả `Result`); test `stdlib_it/hash.rs` assert gợi ý.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` lech=0.
