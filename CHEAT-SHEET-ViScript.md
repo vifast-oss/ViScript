@@ -215,7 +215,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn (đóng băng — 323 hàm / 26 module)
+## 9. Thư viện chuẩn — 340 hàm / 26 module trên `main` (bản phát hành `v0.4.0`: 318)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 

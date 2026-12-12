@@ -6,7 +6,8 @@ từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
 Mốc hiện tại trên `main`: **340 hàm / 26 module** (`API-STD = 340`, sau `ST-553/VD-632`
-thêm `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
+thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
+`math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
 `ST-525a/VD-619` (`math.signum`/`math.is_finite`/`bytes.from_hex`), `bytes.from_list` ở
 `ST-521c/VD-614`, `regex.escape`/`json.decode_lines` ở `ST-519a` và `str.slice`/`list.slice`
@@ -213,7 +214,8 @@ fn main():
         Err(e): print("lỗi dọn: " + e.message)
 ```
 
-Cần `use std.json` khi dùng `json.get_path`. Mẫu chạy thật:
+Cần `use std.json` khi dùng `json.get_path`. Mẫu chạy thật cho walk/glob/copy/size/write_bytes:
+[`../vi-du/tep-walk.vis`](../vi-du/tep-walk.vis). Ví dụ JSON:
 [`../vi-du/json-cau-hinh.vis`](../vi-du/json-cau-hinh.vis) (chạy `--no-strict-caps`).
 
 `fs.*` trả `Result` — in thẳng để thấy `Ok`/`Err` (chương trình thật match như đoạn trên): `fs.walk(root)` duyệt đệ quy tương đối so root (thư mục kèm `/`, DFS, mỗi cấp sắp theo byte, mục ẩn vẫn gồm), **bỏ symlink bên trong** nhưng **chính root thì theo** (`walk("link")` với `link -> dir` vẫn liệt kê nội dung đích); `fs.glob(root, mau)` lọc danh sách `walk`, sắp theo byte, mẫu không `/` khớp **basename** mọi tầng (`**/` gồm 0 thư mục; `"sub/"` chỉ chọn thư mục; `"sub/**"` gồm cả `sub/`; `"a**b"` ⇒ `Err`). Ví dụ tự tạo cây `demo-fs/`:
@@ -421,6 +423,7 @@ fn main():
 `sqlite.open(path)` trả `Result[str, Error]` gồm một handle chuỗi; `":memory:"` cho database riêng theo từng connection, còn `open_with(path, tạo_mới, thời_gian_chờ_ms)` chỉnh hai mặc định của `open` (tạo tệp mới và chờ khoá 5 giây).
 `execute(h, sql, params)` chạy DDL/DML và trả **số hàng bị thay đổi** (`CREATE` ⇒ `0`, `INSERT`/`UPDATE`/`DELETE` ⇒ số hàng khớp, không khớp ⇒ `0`); `query(h, sql, params)` trả `RowSet` với `columns` và `rows`, mỗi ô là một `SqlValue` (`Integer`/`Real`/`Text`/`Blob`/`Null`).
 Tham số đặt bằng dấu `?` và truyền theo đúng thứ tự trong `list[SqlValue]` — thiếu hoặc thừa tham số đều là `Err(Error)`; đừng nối chuỗi SQL bằng tay.
+Mẫu đầy đủ (transaction + NULL): [`../vi-du/sqlite-giao-dich.vis`](../vi-du/sqlite-giao-dich.vis).
 `journal_mode(h)` **chỉ đọc** chế độ hiện tại của connection (`memory` với `:memory:`, `delete` với tệp mới) — hàm này không đặt được mode, và ghi `PRAGMA journal_mode = …` cũng bị chặn.
 **Bẫy NULL:** dựng giá trị NULL bằng `SqlValue.Null()` (**có ngoặc**), nhưng pattern trong `match` viết trần `Null:` (dạng có tiền tố `SqlValue.Null:` cũng được) — hai phía là hai cú pháp khác nhau.
 
@@ -465,6 +468,9 @@ fn main():
 ```
 
 ### 4.11. Net & HTTP — TCP loopback và HTTP client
+
+Mẫu đầy đủ: [`../vi-du/mang-echo.vis`](../vi-du/mang-echo.vis) (echo) và
+[`../vi-du/http-get.vis`](../vi-du/http-get.vis) + [`../vi-du/http-mock.py`](../vi-du/http-mock.py) (HTTP + mock).
 
 `std.net` là TCP thô **chỉ loopback** (`localhost`, `127.0.0.0/8`, `::1`) qua `cap[Net]`; thiếu
 host/cap ⇒ trap `VS0604`, lỗi mạng ⇒ `Err(Error)`. Tay cầm là chuỗi mờ `"C<n>"` (kết nối) /

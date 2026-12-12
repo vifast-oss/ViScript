@@ -30,7 +30,7 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 |---|---|---|
 | `len` | `list.len(list[T]) -> int` | số phần tử, O(1) |
 | `get` | `list.get(list[T], int) -> T?` | chỉ số 0-based; âm hoặc vượt cuối ⇒ `None` |
-| `first` / `last` | `list.first(list[T]) -> T?` | danh sách rỗng ⇒ `None` |
+| `first` / `last` | `list.first(list[T]) -> T?` / `list.last(list[T]) -> T?` | danh sách rỗng ⇒ `None` |
 | `push` | `list.push(list[T], T) -> list[T]` | trả **bản mới**; bản cũ không đổi |
 | `map` | `list.map(list[T], fn(T) -> U) -> list[U]` | giữ thứ tự, cấp phát đúng `len` |
 | `filter` | `list.filter(list[T], fn(T) -> bool) -> list[T]` | giữ thứ tự |

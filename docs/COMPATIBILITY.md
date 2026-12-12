@@ -18,7 +18,8 @@
 > (`ST-519a`, `VD-612`), `bytes.from_list` (`ST-521c`, `VD-614`),
 > `math.signum`/`math.is_finite`/`bytes.from_hex` (`ST-525a`, `VD-619`) và
 > `math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`
-> (`ST-528a`, `VD-622`); các bất biến khác giữ nguyên.
+> (`ST-528a`, `VD-622`) và `list.first`/`list.last`/`map.get` (`ST-553`, `VD-632`);
+các bất biến khác giữ nguyên.
 
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
