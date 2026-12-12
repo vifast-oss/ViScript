@@ -10,6 +10,8 @@ mod async_10k;
 mod async_vis;
 #[path = "async_it/closure_cmd.rs"]
 mod closure_cmd;
+#[path = "async_it/frame_lambda_expr.rs"]
+mod frame_lambda_expr;
 #[path = "async_it/get_select.rs"]
 mod get_select;
 #[path = "async_it/kenh.rs"]

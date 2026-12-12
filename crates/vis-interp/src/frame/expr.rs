@@ -733,8 +733,11 @@ pub(super) fn call_value<'a>(
             // `'static` để `Work` sống qua suspend; closure cache bản dựng **một lần cho mỗi
             // closure** (VD-259) — không còn `Box::leak` ở mỗi lần gọi.
             let body: &'static HBody = c.frame_body_static();
+            // **ST-681 (VD-731)**: thân closure **biểu thức** (lambda `x => …`) phải kết thúc
+            // bằng `SetLast` — bản cũ dùng `PushLast` nên giá trị vừa eval bị bỏ và khung trả
+            // `()`; chỉ đường frame (chương trình có `async fn`) mắc, VM/interp thường đúng.
             let work = match body {
-                HBody::Expr(e) => vec![Work::PushLast, Work::Eval(e.as_ref())],
+                HBody::Expr(e) => vec![Work::SetLast, Work::Eval(e.as_ref())],
                 HBody::Stmts(st) => initial_work(st.as_slice()),
             };
             frame.calls.push(CallFrame {
