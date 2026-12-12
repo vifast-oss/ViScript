@@ -9445,3 +9445,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **No-GO**: `if let v = x` irrefutable (SPEC hiện hành chấp nhận; cần mã warning mới) và đổi wording VS0303 (chạm golden, chỉ nên làm kèm patch ngữ nghĩa).
 - **Test**: `lang_it/st592_chan_doan.rs` 4 ca (path bị chặn, path.join chạy, JSON hint, hai dạng gợi ý chạy); `lang_it` **655→659**.
 - **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0**. Không đổi API/VBC1; 0 dep mới.
+
+### VD-661 — ST-595: trang "Hạn chế ngôn ngữ & cách xử lý" + sửa cheat-sheet/SPEC lỗi thời *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp Iceman + Muse (ST-595) cùng GO một trang tổng hợp hạn chế + workaround; audit cũng phát hiện cheat-sheet sai hành vi (`if let` irrefutable, `stream` 7 method, `set` 13 method) và `docs/SPEC.md` còn ghi `350` hàm.
+- **Thêm**: `docs/han-che-ngon-ngu.md` — 10 mục (union type, `T` trong generic, JSON nội suy, `path(x)`, số học `%`/`//`/tràn/float, map-key `dyn`, `if let`, `ref/Future/datetime/select`, `T → dyn`, đọc chẩn đoán), ví dụ ```python `vis check` xanh; liên kết từ `docs/README.md` và cheat-sheet.
+- **Sửa lỗi thời**: `CHEAT-SHEET` — `if let v = x` chỉ bắt buộc pattern với `Option`/`Result`; `stream[T]` còn đúng 7 method lõi (bỏ `next/fold/for_each`); `set[T]` 8→13 method. `docs/SPEC.md` API-STD `350`→**386** hàm/26 module (bản `v0.4.0` vẫn đóng băng 318).
+- **Kiểm**: `doc-python-smoke` **33 khối OK, 0 FAIL**; `vis-docs-check` **OK (230 liên kết / 59 tệp)**. Không đổi code/API.

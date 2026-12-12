@@ -5,7 +5,7 @@
 - **HEAD:** `6ed5ed99` (ST-575a; ST-575 `VD-650`; sau R149 `2b04f607` + phụ lục)
 - **Ngày:** 2026-12-12
 - **Phạm vi:** audit vòng 3 (Iceman+Muse, ST-575/576) → thêm 7 hàm thư viện (API-STD 359→366), FastOp F10 `IterNext; StoreLocal` cho `opt-bench`, ví dụ + tài liệu đồng bộ.
-- Bất biến: 0 `unsafe`; `VBC1 VERSION = 2`; `size_of::<Value>() == 32`; `API-CODES = 57`; `API-STD = 381`; 1 dependency ngoài (`regex-lite`); tag/release **PAUSED**.
+- Bất biến: 0 `unsafe`; `VBC1 VERSION = 2`; `size_of::<Value>() == 32`; `API-CODES = 57`; `API-STD = 386`; 1 dependency ngoài (`regex-lite`); tag/release **PAUSED**.
 
 ## 1. Tóm tắt
 
@@ -130,3 +130,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `path("a/b")` sau `use std.path`: `check` báo `VS0301 "tên module std.path không phải hàm — gọi path.<tên>(...)"`; `path.join("a","b")` vẫn chạy; `.vish` miễn trừ.
 - `"{\"a\":1}"`: `VS0101` kèm gợi ý `{{`/`}}` hoặc `r"""…"""`; không sửa catalog 57 mã (VD-634).
 - `st592_chan_doan` 4 ca; `lang_it` **655→659**; `gate --fast` PASS, `vis-diff 100000` `lech=0`.
+
+## 16. Phụ lục — tài liệu hạn chế ngôn ngữ (`ST-595`, `VD-661`)
+
+- Thêm `docs/han-che-ngon-ngu.md` (10 mục: union type, `T` generic, JSON nội suy, `path`, số học, map-key `dyn`, `if let`, `ref/Future/datetime`, `T → dyn`, chẩn đoán), liên kết từ `docs/README.md` + cheat-sheet.
+- Sửa `CHEAT-SHEET`: `if let` chỉ bắt buộc pattern với `Option`/`Result`; `stream[T]` 7 method lõi; `set[T]` 13 method.
+- `docs/SPEC.md`: API-STD `350`→**386** hàm/26 module.
+- `doc-python-smoke` **33 khối OK**; `vis-docs-check` **230 liên kết / 59 tệp**; không đổi code/API.

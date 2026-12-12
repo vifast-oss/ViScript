@@ -899,6 +899,8 @@ ROUNDS[150] = {
         "ST-593": [],
         "ST-591": [],
         "ST-592": [],
+        "ST-595": [],
+        "ST-595a": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -918,6 +920,8 @@ ROUNDS[150] = {
         "ST-593": "DONE: vá phòng thủ #235 — tra sym theo chiều trait ở lower_fn/chuan_bi_impl; 3 ca st593, types_it 224; gate PASS, diff 100k lech=0",
         "ST-591": "DONE: giữ generic_scope suốt thân hàm/method; let y:T và Hop[T] trong generic chạy; lang_it 655; gate PASS, diff 100k lech=0",
         "ST-592": "DONE: path() gọi như hàm ⇒ VS0301 sớm; VS0101 kèm gợi ý JSON (không đụng catalog); lang_it 659; gate PASS, diff 100k lech=0",
+        "ST-595": "DONE: audit tài liệu Iceman+Muse; 3 lỗi cheat-sheet + SPEC 350 hàm",
+        "ST-595a": "DONE: docs/han-che-ngon-ngu.md 10 mục; doc-smoke 33 khối OK, docs-check 230 liên kết",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

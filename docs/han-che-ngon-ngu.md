@@ -1,0 +1,166 @@
+# Hạn chế ngôn ngữ & cách xử lý
+
+Trang này tổng hợp **những chỗ người mới hay vấp** khi viết ViScript, kèm cách xử lý
+hoặc workaround đang được hỗ trợ. Đây là tài liệu thực hành; đặc tả đầy đủ ở
+[`SPEC.md`](SPEC.md), danh sách hàm ở [`thu-vien-chuan.md`](thu-vien-chuan.md).
+
+> Quy ước: mọi khối mã dưới đây là ViScript chạy được (`vis check` xanh), trừ khối có
+> ghi rõ là giả mã.
+
+## 1. Không có kiểu hợp `A | B`
+
+ViScript **không** có union type. Viết `let x: int | str` sẽ báo `VS0201` kèm gợi ý.
+Cách thay thế:
+
+- Dùng `enum` khi tập giá trị hữu hạn.
+- Dùng `dyn Trait` khi các kiểu cùng hành vi.
+- Tách hàm nếu chỉ khác kiểu trả về.
+
+```python
+enum SoHoacChu:
+    So(n: int)
+    Chu(s: str)
+
+fn doc(x: SoHoacChu) -> str:
+    match x:
+        SoHoacChu.So(n): str(n)
+        SoHoacChu.Chu(s): s
+
+fn main():
+    print(doc(SoHoacChu.So(3)))
+    print(doc(SoHoacChu.Chu("ba")))
+```
+
+## 2. `T` trong thân hàm generic
+
+Chú thích `let y: T` / `Hop[T]` trong thân generic nay phân giải được (từ `VD-659`).
+Lưu ý: `T` vẫn là kiểu **chưa xác định**, nên `let y: T = 1` bị `VS0412` — hãy để suy luận
+hoặc dùng kiểu cụ thể.
+
+```python
+type Hop[T]:
+    v: T
+
+fn giu[T](x: T) -> T:
+    let y: T = x
+    return y
+
+fn main():
+    print(giu(5))
+    print(giu("nam"))
+```
+
+Hàm generic trả `Hop[T]` rồi đọc trường là **hạn chế còn mở** (`#249b`): hãy gán vào biến
+có kiểu cụ thể hoặc đọc trường ngay trong thân trước khi trả.
+
+## 3. Chuỗi `"..."` có nội suy `{expr}` — JSON inline dễ lỗi
+
+`"{\"a\":1}"` báo `VS0101` vì `{` mở nội suy. Hai cách đúng:
+
+```python
+fn main():
+    print("{{\"a\":1}}")
+    print(r"""{"a":1}""")
+```
+
+Gợi ý: dùng chuỗi thô `r"""..."""` cho JSON/đường dẫn Windows; dùng `{{`/`}}` khi cần
+in ngoặc nhọn trong chuỗi có nội suy.
+
+## 4. `path(x)` chưa hỗ trợ
+
+`std.path` cung cấp hàm trên chuỗi (`path.join`, `path.parent`, ...), **không** có
+constructor `path("a/b")`. Câu gọi dạng đó nay bị chặn sớm bằng `VS0301`.
+
+```python
+use std.path
+
+fn main():
+    print(path.join("a", "b"))
+    print(path.basename("a/b.txt"))
+```
+
+## 5. Số học: `%`, `//`, tràn, float
+
+- `%` theo dấu **số chia**: `-7 % 2 == 1`, `7 % -2 == -1`.
+- `//` làm tròn **xuống**: `-7 // 2 == -4`.
+- Tràn `int` lúc chạy là trap `VS0507`; literal tràn là lỗi biên dịch `VS0104`.
+- `float` không có `Eq`; `NaN == NaN` là `false`. So sánh số thực nên dùng sai số.
+
+```python
+use std.math
+
+fn main():
+    print(-7 % 2)
+    print(-7 // 2)
+    let a = 0.1 + 0.2
+    let b = 0.3
+    print(math.abs(a - b) < 0.000001)
+```
+
+## 6. Khoá `map` không nhận `dyn`
+
+`map[dyn Trait, V]` bị chối tại annotation vì khoá phải so sánh/băm được theo cấu trúc.
+Dùng khoá cụ thể (`str`, `int`, bản ghi không chứa `fn/chan/task/cap/dyn/stream`) hoặc
+gán một id ổn định.
+
+```python
+fn main():
+    let diem: map[str, int] = {"an": 8, "binh": 9}
+    print(diem["an"])
+```
+
+## 7. `if let` với bind trần
+
+`if let v = x` (pattern bất khả bác) được chấp nhận, nhưng với `Option`/`Result` phải dùng
+pattern thật (`Some(v)`, `Ok(v)`, ...). Khi chỉ cần đổi tên, dùng `let`.
+
+```python
+fn main():
+    let x = 5
+    if let v = x:
+        print(v)
+
+    let co: int? = Some(7)
+    if let Some(n) = co:
+        print(n)
+```
+
+## 8. Chưa có `ref`, `Future`, `datetime`, `select` tổng quát
+
+| Hạng mục | Hiện trạng | Workaround |
+|---|---|---|
+| `ref[T]`, `weak[T]` | Parser nhận, tyck `VS0303` | Dùng giá trị/`var` thông thường |
+| `Future[T]`, `Iterator[T]` | Chưa có | `async`/`Task[T]`/`await`, `stream[T]`, vòng `for` |
+| `datetime`, `instant` | Chưa có kiểu | `std.time` với epoch `int` ms (`now_ms`, `format_utc`, `parse_utc`) |
+| `select` tổng quát | Chưa có | `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` |
+| `async` trait method | Bị từ chối | Hàm `async` cấp tệp hoặc trong `impl` |
+
+## 9. `T` trần → `dyn Trait`
+
+Chưa có bound (`T: Trait`) nên không ép `T` thành `dyn Trait` được. Workaround: trả `dyn`
+từ hàm cụ thể, hoặc ép tại call-site nơi kiểu đã cụ thể.
+
+```python
+trait Hien:
+    fn hien(self) -> str
+
+type Diem:
+    x: int
+
+impl Hien for Diem:
+    fn hien(self) -> str: "Diem(" + str(self.x) + ")"
+
+fn main():
+    let d: dyn Hien = Diem(x: 3)
+    print(d.hien())
+```
+
+## 10. Đọc chẩn đoán
+
+- `vis check file.vis` in TAP; `vis run file.vis` in lỗi kèm mã `VSxxxx`.
+- `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja` đổi ngôn ngữ.
+- Mã lỗi **không** cấu hình bằng biến môi trường (`VIS_LANG` chưa mở — xem
+  [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md)).
+
+Xem thêm: [`getting-started.md`](getting-started.md), [`cli.md`](cli.md),
+[`phuong-thuc-loi.md`](phuong-thuc-loi.md).
