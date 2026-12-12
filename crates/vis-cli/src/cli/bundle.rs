@@ -574,6 +574,14 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
             .to_string_lossy()
             .into_owned()
     });
+    // **ST-712d (VD-763)** — không cho `-o` trỏ lại chính tệp đầu vào: `--force` sẽ ghi đè nguồn
+    // bằng gói và người dùng mất mã. So **canonical** (đầu ra chưa tồn tại ⇒ bỏ qua).
+    if let (Ok(a), Ok(b)) = (std::fs::canonicalize(&tep), std::fs::canonicalize(&out)) {
+        if a == b {
+            eprintln!("vis bundle: đầu ra trùng tệp đầu vào `{tep}` — chọn tên khác");
+            return ExitCode::from(2);
+        }
+    }
     let loaded = match crate::modules::load_with(&tep, true) {
         Ok(l) => l,
         Err(e) => {

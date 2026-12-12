@@ -391,3 +391,15 @@ fn bundle_chay_song_song_khong_dung_thu_muc_tam() {
     assert_eq!(dem_tam(&d), truoc, "không được sót thư mục tạm");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn bundle_tu_choi_dau_ra_trung_dau_vao() {
+    let d = tam("trung");
+    let goc = "fn main():\n    print(1)\n";
+    std::fs::write(d.join("app.vis"), goc).unwrap();
+    let (c, _o, e) = chay(&d, &["bundle", "app.vis", "-o", "app.vis", "--force"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("trùng tệp đầu vào"), "{e}");
+    assert_eq!(std::fs::read_to_string(d.join("app.vis")).unwrap(), goc);
+    let _ = std::fs::remove_dir_all(&d);
+}
