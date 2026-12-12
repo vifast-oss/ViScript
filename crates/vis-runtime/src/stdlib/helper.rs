@@ -235,7 +235,7 @@ pub(crate) mod chung {
             let ok = match t {
             // **ST-58 (VD-94/VD-99)**: biến kiểu / `list[T]` / `map[K,V]` — thân hàm tự kiểm như
             // trước với `Any` (tyck đã chặn **tĩnh** phần lớn; dữ liệu không kiểu vẫn tới đây).
-            Ty::Var(_) | Ty::Map(..) => true,
+            Ty::Var(_) | Ty::Map(..) | Ty::HttpReq => true,
             // **VD-241**: `list[SqlValue]` (params của `std.sqlite`) — kiểm **phần tử** là `SqlValue`.
             Ty::List(inner) if **inner == Ty::SqlValue => {
                 matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v.as_enum(), Some((e, _, _)) if e == "SqlValue")))
@@ -257,7 +257,7 @@ pub(crate) mod chung {
             Ty::ListStr => {
                 matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Str(_))))
             }
-            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool => {
+            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool | Ty::FnHttpReqResp => {
                 matches!(a, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_))
             }
             // **ST-33: `std.fs` trả `Result[..]` — kiểu **trả**, không dùng để kiểm đối số.

@@ -30,6 +30,8 @@ pub const MAX_HTTP: usize = 8 * 1024 * 1024;
 #[doc(hidden)]
 pub const MAX_HEADER: usize = 64 * 1024;
 
+pub mod server;
+
 mod client;
 mod header;
 mod request;

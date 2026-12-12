@@ -98,17 +98,17 @@ fn quet_dispatcher(src: &str, ten: &[&str]) -> Result<(usize, Vec<bool>), String
 /// việc xoá nhánh dispatch của một id.
 #[test]
 fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
-    // Số thật: **409** (ST-731a/VD-765 thêm `crypto.random_*` ×3, `proc.pid/exit`, `time.weekday/
-    // add_days/parts`; trước đó ST-757 lên 401 với `map.from_entries`). Đổi số này là **đổi API
-    // std** (`VD-129`) — phải có VD nêu đích danh tên thêm/xoá và regen `agent/API-STD.txt`;
-    // không sửa lặng lẽ.
+    // Số thật: **412** (ST-732a/VD-766 thêm `http.serve`, `http.serve_once`, `http.resp`; trước đó
+    // ST-731a/VD-765 lên 409 với CSPRNG/proc/time dân dụng). Đổi số này là **đổi API std**
+    // (`VD-129`) — phải có VD nêu đích danh tên thêm/xoá và regen `agent/API-STD.txt`; không sửa
+    // lặng lẽ.
     assert_eq!(
         StdId::COUNT,
-        409,
-        "StdId::COUNT (số hàm std.* tại VD-765: CSPRNG/proc/time dân dụng)"
+        412,
+        "StdId::COUNT (số hàm std.* tại VD-766: http.serve/serve_once/resp)"
     );
-    assert_eq!(FUNCS.len(), 409, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 409, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 412, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 412, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();

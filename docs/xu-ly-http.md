@@ -2,8 +2,9 @@
 # Xử lý HTTP thực hành
 
 `std.http` là HTTP client đồng bộ: `get` lấy **thân** khi 2xx, `get_resp` trả `HttpResp`
-cho **mọi** mã, `get_json` = `get` + `json.decode`. Trang này phân biệt ba nhóm hàm, cách gửi
-dữ liệu, timeout và các bẫy về status/header/cap. Ví dụ dùng mock loopback
+cho **mọi** mã, `get_json` = `get` + `json.decode`; từ `VD-766` có thêm **server**
+`http.serve`/`serve_once`. Trang này phân biệt các nhóm hàm, cách gửi dữ liệu, timeout, server và
+các bẫy về status/header/cap. Ví dụ dùng mock loopback
 [`../vi-du/http-mock.py`](../vi-du/http-mock.py) (chạy `python3 vi-du/http-mock.py` trước).
 
 ## 1. Chọn hàm theo nhu cầu
@@ -17,6 +18,9 @@ dữ liệu, timeout và các bẫy về status/header/cap. Ví dụ dùng mock 
 | POST form/JSON | `http.post`/`post_json` | `Ok` | không |
 | PUT/PATCH/DELETE | `http.put`/`patch`/`delete` | `Ok` | không |
 | Chỉ header | `http.head`/`head_timeout` | `Ok` | không |
+| Nhận một yêu cầu | `http.serve_once` | — | — |
+| Nhận yêu cầu liên tục | `http.serve` | — | — |
+| Dựng đáp cho handler | `http.resp(status, headers, body)` | — | — |
 
 Mọi hàm nhận URL `str` và trả `Result[_, Error]`; timeout tính bằng **ms** (mặc định 5000).
 
@@ -151,6 +155,7 @@ fn main(net: cap[Net] @ "127.0.0.1"):
 | JSON đã decode | `http.get_json` |
 | Method/body/header tuỳ ý | `http.request` |
 | Chỉ kiểm tra tồn tại/header | `http.head` |
+| Server webhook/healthcheck | `http.serve` / `serve_once` + `http.resp` |
 
 Bẫy thường gặp:
 
@@ -164,30 +169,50 @@ Bẫy thường gặp:
   `vis check` nên không tự chạy mạng.
 - **Timeout tính bằng ms**, không phải giây; mặc định 5000 ms.
 
-## 8. Server hiện tại: tự dựng bằng `std.net`
+## 8. Server: `http.serve` / `http.serve_once`
 
-`std.http` **chưa có** `http.serve`/`http.serve_once` — đề xuất
-[`ADR-018`](adr/ADR-018-http-serve.md) đang chờ Agent 0 duyệt. Hôm nay muốn nhận **một** yêu cầu
-(webhook, healthcheck, test E2E) thì dựng bằng `std.net`; ví dụ chạy được:
-[`vi-du/http-server-thu-cong.vis`](../vi-du/http-server-thu-cong.vis).
+Từ `VD-766` (ADR-018), `std.http` có server HTTP/1.1 PA-A: **một yêu cầu một kết nối**, không TLS,
+không keep-alive, không chunked; chạy tuần tự (một client một lúc). Cần `cap[Net]` như `net.listen`;
+WASI/không host ⇒ trap `VS0604`; lỗi bind ⇒ `Err` dữ liệu.
 
-```text
-listen("127.0.0.1:0") → local_addr → (client connect) → accept_timeout
-→ read tới khi thấy "\r\n\r\n" (giới hạn số vòng + timeout)
-→ tách dòng đầu: METHOD target HTTP/1.1; target.split("?")[0] là path
-→ write("HTTP/1.1 200 OK\r\nContent-Length: N\r\nConnection: close\r\n\r\n" + body)
-→ close
+| Hàm | Việc |
+|---|---|
+| `http.serve(addr, xu_ly)` | `net.listen(addr)` rồi vòng lặp vô hạn; mỗi kết nối một yêu cầu |
+| `http.serve_once(addr, xu_ly)` | như `serve` nhưng đúng một kết nối rồi `Ok(())` (test/E2E) |
+| `http.resp(status, headers, body)` | dựng `HttpResp` — map literal trộn `int`/map/str không viết trực tiếp được |
+
+Handler nhận map `{method, path, query, headers, body}`: `path` đã tách query + percent-decode,
+`query`/`headers` là `map[str, str]` (header khoá **chữ thường**, trùng thì nối `", "`), `body`
+UTF-8 lossy. Handler trả `HttpResp` (`http.resp`); status ngoài `100..=599` ⇒ 500.
+
+```python
+use std.http
+use std.map
+
+fn main():
+    let xu_ly = fn(req):
+        let p = map.get_or(req, "path", "/")
+        if p == "/health":
+            http.resp(200, {"Content-Type": "application/json"}, r"""{"ok": true}""")
+        else:
+            http.resp(404, {}, "không thấy: " + p)
+    match http.serve_once("127.0.0.1:8080", xu_ly):
+        Ok(_): print("đã phục vụ 1 yêu cầu")
+        Err(e): print("lỗi: " + e.message)
 ```
 
-Chạy: `./vis run --no-strict-caps vi-du/http-server-thu-cong.vis` (cần `cap[Net]`, chỉ loopback).
+Chạy rồi `curl -i http://127.0.0.1:8080/health`. Ví dụ đầy đủ:
+[`../vi-du/http-server.vis`](../vi-du/http-server.vis).
 
-Tự dựng thì **bạn** phải tự chặn, đừng bỏ qua:
+Trần fail-closed (ADR-018 §3): header + dòng yêu cầu **64 KiB** (431), body **8 MiB** (413),
+`Content-Length` + `Transfer-Encoding` cùng lúc ⇒ 400, chunked ⇒ 501, mỗi lần đọc chờ **5 000 ms**
+(408 chống Slowloris), tối đa **100** header. Handler trap ⇒ log stderr + đáp 500 rồi **tiếp tục**
+(riêng `serve_once` kết thúc sau kết nối đó). `Content-Length`/`Transfer-Encoding` do handler đặt bị
+bỏ; runtime tự tính từ `body` (chống response splitting).
 
-- **Trần header 64 KiB** và **trần body** (đọc `Content-Length`, từ chối số âm/quá lớn) — không có
-  trần là bom bộ nhớ.
-- **Timeout mỗi lần đọc** (ví dụ 2 000 ms) — không có là Slowloris giữ kết nối.
-- **Chỉ một yêu cầu mỗi kết nối** (`Connection: close`) — không tự viết keep-alive nếu chưa xử lý
-  pipelining.
-- **Không dùng cho Internet công khai**: chưa có TLS, chưa lọc header độc hại, chưa giới hạn kết nối
-  đồng thời. Sau khi ADR-018 được duyệt, thay bằng `http.serve_once`/`http.serve` để có các trần này
-  sẵn.
+### 8.1 Tự dựng bằng `std.net` (khi cần kiểm soát khác)
+
+Vẫn dùng được `net.listen/accept/read/write`; ví dụ
+[`../vi-du/http-server-thu-cong.vis`](../vi-du/http-server-thu-cong.vis). Khi tự dựng, **bạn** phải
+tự chặn trần header/body, timeout đọc và một yêu cầu mỗi kết nối; đừng mở Internet công khai
+(chưa TLS).

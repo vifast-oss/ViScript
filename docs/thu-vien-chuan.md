@@ -102,7 +102,7 @@ fn main():
 | `std.log` | Log stderr | `debug`, `info`, `warn`, `error`, `with_fields` |
 | `std.proc` | Tiến trình ngoài | `run`, `run_with`, `pid`, `exit` |
 | `std.net` | TCP | `listen`, `accept`, `connect`, `read`, `write`, `close` |
-| `std.http` | HTTP client | `get`, `get_json`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete` |
+| `std.http` | HTTP client + server | `get`, `get_json`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp` |
 | `std.sqlite` | SQLite | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `as_int`, `as_str`, `as_float`, `row_maps` |
 | `std.rand` | Ngẫu nhiên | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std.semver` | SemVer 2.0.0 | `is_valid`, `compare` |
@@ -874,6 +874,14 @@ Tên đầy đủ của các biến thể timeout/ghi đè:
 | `http.request_timeout(url, method, body, headers, ms)` | `request` đủ method/body/header + hạn. |
 | `http.patch(url, body)` | `PATCH` body `str`, trả `HttpResp` cho mọi mã (không theo redirect). |
 | `net.connect_timeout(addr, ms)` | `net.connect` với hạn riêng (mặc định `connect` là 1000 ms). |
+
+**Server HTTP/1.1** (`VD-766`, ADR-018): `http.serve(addr, xu_ly)` lặp vô hạn, `http.serve_once`
+đúng một kết nối rồi `Ok(())`; `xu_ly` nhận map `{method, path, query, headers, body}` (path đã
+percent-decode, header khoá thường) và trả `HttpResp` dựng bằng `http.resp(status, headers, body)`.
+Một yêu cầu một kết nối, không TLS/keep-alive/chunked; trần header 64 KiB (431), body 8 MiB (413),
+timeout đọc 5 s (408), handler trap ⇒ 500 rồi tiếp tục. Cần `cap[Net]`; WASI ⇒ `VS0604`. Ví dụ:
+[`../vi-du/http-server.vis`](../vi-du/http-server.vis); hướng dẫn:
+[`xu-ly-http.md`](xu-ly-http.md) §8.
 
 `http.get_json(url)` ghép `http.get` + `json.decode` một bước: 2xx ⇒ decode **strict** ⇒
 `Result[Json, Error]`; lỗi HTTP/mạng/JSON đều là `Err` (dữ liệu, không trap). Chạy được cả

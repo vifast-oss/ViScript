@@ -36,7 +36,7 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
             // còn lại **mọi** tham số phải hạ được (tổng).
             if matches!(
                 p,
-                Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool
+                Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool | Ty::FnHttpReqResp
             ) {
                 assert_eq!(p.sang_type(), Type::Error);
                 continue;
@@ -60,8 +60,8 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     // chi tiết trong `CHANGELOG.md` / `agent/archive/journal-pre-v040/vd260-report.md`. Assertion dưới khoá tổng.
     assert_eq!(
         FUNCS.len(),
-        409,
-        "bảng chữ ký phải đủ 409 hàm (VD-765: CSPRNG/proc.pid/exit/thời gian dân dụng)"
+        412,
+        "bảng chữ ký phải đủ 412 hàm (VD-766: http.serve/serve_once/resp)"
     );
 }
 

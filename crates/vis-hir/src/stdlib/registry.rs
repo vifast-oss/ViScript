@@ -216,6 +216,10 @@ std_registry! {
     HttpPut => "http.put": [Ty::Str, Ty::Str] -> Ty::ResultHttpRespErr,
     HttpPatch => "http.patch": [Ty::Str, Ty::Str] -> Ty::ResultHttpRespErr,
     HttpDelete => "http.delete": [Ty::Str] -> Ty::ResultHttpRespErr,
+    // ----- std.http server (ST-732a, ADR-018/VD-765) -----
+    HttpServe => "http.serve": [Ty::Str, Ty::FnHttpReqResp] -> Ty::ResultUnitStr,
+    HttpServeOnce => "http.serve_once": [Ty::Str, Ty::FnHttpReqResp] -> Ty::ResultUnitStr,
+    HttpResp => "http.resp": [Ty::Int, Ty::Map(&Ty::Str, &Ty::Str), Ty::Str] -> Ty::HttpResp,
     // ----- std.sqlite -----
     SqliteOpen => "sqlite.open": [Ty::Str] -> Ty::ResultStrStr,
     SqliteOpenWith => "sqlite.open_with": [Ty::Str, Ty::Bool, Ty::Int] -> Ty::ResultStrStr,

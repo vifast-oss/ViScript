@@ -56,6 +56,12 @@ pub enum Ty {
     HttpResp,
     /// `Result[HttpResp, Error]` — kiểu trả `std.http.request`/`get_resp`/`post`/…
     ResultHttpRespErr,
+    /// **ST-732a (ADR-018/VD-765)** — yêu cầu HTTP server:
+    /// map `{method, path, query, headers, body}` (đồng nhất map nên hạ như `HttpResp`).
+    HttpReq,
+    /// **ST-732a** — handler `fn(HttpReq) -> HttpResp`; hạ `Type::Error` (tầng chạy kiểm như
+    /// `FnKhoa`/`Fn2`).
+    FnHttpReqResp,
     /// Bản ghi dựng sẵn `Error` (VD-222 điểm 2–3) — `RecId(0)` trong mọi bảng.
     Error,
     /// Enum dựng sẵn `Json` (VD-222 điểm 4) — `EnumId(0)` trong mọi bảng.
@@ -282,6 +288,7 @@ impl Ty {
                 Box::new(Self::Error.sang_type()),
             ),
             Ty::HttpResp => Type::Map(Box::new(Type::Str), Box::new(Type::Error)),
+            Ty::HttpReq => Type::Map(Box::new(Type::Str), Box::new(Type::Error)),
             Ty::ResultHttpRespErr => Type::Result(
                 Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Error))),
                 Box::new(Self::Error.sang_type()),
@@ -302,7 +309,9 @@ impl Ty {
             Ty::Unit => Type::Unit,
             // Closure chưa suy kiểu hai chiều (VS0 nợ, xem JOURNAL ST-26) ⇒ vẫn **không** kiểm tĩnh
             // ở tyck; tầng chạy kiểm "gọi được" và "khoá trả `int` **hoặc** `str`" (VS0501, ST-56).
-            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool => Type::Error,
+            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool | Ty::FnHttpReqResp => {
+                Type::Error
+            }
         }
     }
 
@@ -371,6 +380,8 @@ impl Ty {
             Ty::ResultHead => "Result[map[str, {error}], Error]",
             Ty::HttpResp => "HttpResp",
             Ty::ResultHttpRespErr => "Result[HttpResp, Error]",
+            Ty::HttpReq => "HttpReq",
+            Ty::FnHttpReqResp => "fn(HttpReq) -> HttpResp",
             Ty::Var(_) => "biến kiểu",
             Ty::List(_) => "list",
             // **ST-516 S2**: tên thô cho biến thể mới — **không** dùng để in chữ ký
@@ -401,6 +412,8 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::Float => "float".to_string(),
         Ty::HttpResp => "HttpResp".to_string(),
         Ty::ResultHttpRespErr => "Result[HttpResp, Error]".to_string(),
+        Ty::HttpReq => "HttpReq".to_string(),
+        Ty::FnHttpReqResp => "fn(HttpReq) -> HttpResp".to_string(),
         Ty::Opt(t) => format!("{}?", ten_ty(t)),
         Ty::Set(t) => format!("set[{}]", ten_ty(t)),
         Ty::Stream(t) => format!("stream[{}]", ten_ty(t)),
