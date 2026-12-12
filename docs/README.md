@@ -21,7 +21,8 @@
 | [`xu-ly-chuoi.md`](xu-ly-chuoi.md) | Hướng dẫn thực hành chuỗi: scalar/byte/grapheme, slice, 7 hàm tách, trim/tìm/thay, parse số, đệm, bẫy. |
 | [`xu-ly-loi.md`](xu-ly-loi.md) | Hướng dẫn thực hành lỗi: `Option`/`Result`, `?`, `else`, `??`/`?.`, trap vs `Err`, `Error` nominal, bẫy. |
 | [`xu-ly-tep.md`](xu-ly-tep.md) | Hướng dẫn thực hành tệp/đường dẫn: `path.*` thuần, đọc/ghi dòng, JSON/byte, list/walk/glob, copy/xoá, `cap` & strict-caps. |
-| [`xu-ly-http.md`](xu-ly-http.md) | Hướng dẫn thực hành HTTP client: get/get_resp/get_json, POST/request, timeout, status/header, cap & bẫy. |
+| [`xu-ly-http.md`](xu-ly-http.md) | Hướng dẫn thực hành HTTP client: get/get_resp/get_json, POST/request, timeout, status/header, cap & bẫy; server `http.serve`. |
+| [`huong-dan-webhook.md`](huong-dan-webhook.md) | Hướng dẫn đầu-cuối: tạo dự án webhook, handler JSON + `time.parse_with`, curl, test CI, sinh docs HTML, triển khai. |
 | [`xu-ly-sqlite.md`](xu-ly-sqlite.md) | Hướng dẫn thực hành SQLite: open/execute/query, RowSet/SqlValue, transaction, metadata, tệp DB & strict-caps. |
 | [`xu-ly-regex.md`](xu-ly-regex.md) | Hướng dẫn thực hành regex: is_match/find/captures, thay `$1`, split/escape, cờ inline, giới hạn regex-lite & bẫy ASCII. |
 | [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md) | Hướng dẫn thực hành ngẫu nhiên/băm: rand.seeded, SHA-256/512, HMAC + ct_eq, base64 chuẩn/URL, bytes/hex & bẫy bảo mật. |

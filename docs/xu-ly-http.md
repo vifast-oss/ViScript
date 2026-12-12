@@ -220,7 +220,7 @@ tự chặn trần header/body, timeout đọc và một yêu cầu mỗi kết 
 ### 8.2 Triển khai webhook trên máy chủ
 
 `http.serve` chỉ nên nghe **loopback** (`127.0.0.1:8080`): nó không TLS, không chống DDoS và xử lý
-tuần tự. Đặt reverse proxy làm TLS/giới hạn phía trước, systemd giữ tiến trình sống. Ví dụ nhiều
+tuần tự. Bài đầu-cuối (webhook JSON + `time.parse_with` + sinh docs): [`huong-dan-webhook.md`](huong-dan-webhook.md). Đặt reverse proxy làm TLS/giới hạn phía trước, systemd giữ tiến trình sống. Ví dụ nhiều
 tuyến chạy được: [`../vi-du/webhook-don-gian.vis`](../vi-du/webhook-don-gian.vis).
 
 Caddy (tự động chứng chỉ):
