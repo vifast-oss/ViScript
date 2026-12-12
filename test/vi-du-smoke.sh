@@ -6,7 +6,7 @@
 #   VIS=/đường/dẫn/vis test/vi-du-smoke.sh
 #
 # Không cần mạng. Kiểm stdout/stderr + mã thoát; `main -> int` không ánh xạ exit code
-# (VD-444), nên mọi ca hợp lệ kỳ vọng `0`.
+# (VD-444), nên ca hợp lệ kỳ vọng `0`; ca lỗi âm dùng `expect_ma` với mã kỳ vọng (2).
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -69,6 +69,19 @@ expect_stderr() { # <tên> <engine> <tệp> <grep> [args...]
     fi
 }
 
+expect_ma() { # <mã> <tên> <engine> <tệp> <grep> [args...]
+    local want="$1" name="$2" engine="$3" tep="$4" grep1="$5"; shift 5
+    local code=0
+    chay "$engine" "$tep" "$@" || code=$?
+    if [ "$code" -eq "$want" ] && { grep -qF -- "$grep1" "$TMP/err" || grep -qF -- "$grep1" "$TMP/out"; }; then
+        ok_case "$name/$engine"
+    else
+        bad_case "$name/$engine (exit=$code, cần $want + lỗi: $grep1)"
+        sed -n '1,5p' "$TMP/out" >&2
+        sed -n '1,5p' "$TMP/err" >&2
+    fi
+}
+
 expect_fail() { # <tên> <engine> <tệp> <grep> [args...]
     local name="$1" engine="$2" tep="$3" grep1="$4"; shift 4
     local code=0
@@ -108,7 +121,7 @@ expect_grep_nocap() { # <tên> <engine> <tệp> <grep> [args...]
 for engine in interp vm; do
     expect_grep args-log "$engine" vi-du/args-log.vis "mode=fast" --mode fast --port 9090 input.txt
     expect_grep args-log-help "$engine" vi-du/args-log.vis "--port <số nguyên>" --help
-    expect_stderr args-log-loi "$engine" vi-du/args-log.vis "[error] tham số" --khong-co
+    expect_ma 2 args-log-loi "$engine" vi-du/args-log.vis "[error] tham số" --khong-co
     expect_stderr args-log-log "$engine" vi-du/args-log.vis "[info] khởi động: mode=fast port=9090" --mode fast --port 9090
     expect_grep toml-config "$engine" vi-du/toml-config.vis "port=9090"
     expect_grep toml-config-tls "$engine" vi-du/toml-config.vis "tls=true"
@@ -151,7 +164,7 @@ for engine in interp vm; do
     expect_grep cli-chao-giup "$engine" vi-du/cli-chao.vis "--ten TEN" --giup
     expect_fail cli-chao-thieu "$engine" vi-du/cli-chao.vis "thiếu tham số bắt buộc --ten"
     expect_fail cli-chao-la "$engine" vi-du/cli-chao.vis "tham số lạ: '--khong-co'" --khong-co
-    expect_grep csv-join-giup "$engine" vi-du/csv-join.vis "cần đúng 3 tham số"
+    expect_ma 2 csv-join-giup "$engine" vi-du/csv-join.vis "cần đúng 3 tham số"
     # Sóng ví dụ nâng cao web (VD-593) — type/with, Result, enum, closure, async, trait.
     expect_grep ten-tieng-viet "$engine" vi-du/ten-tieng-viet.vis "Thành tiền: 255"
     expect_grep nhap-ban-phim "$engine" vi-du/nhap-ban-phim.vis "Xin chào, bạn!"

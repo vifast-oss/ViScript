@@ -220,6 +220,14 @@ fn new_cli_template_chay_duoc() {
     );
     assert_eq!(c, 0, "run: {e}");
     assert_eq!(o, "Chào Minh!\nChào Minh!\n");
+    // **ST-742a (VD-776)**: lỗi tham số phải thoát **2** thật (template dùng `proc.exit`);
+    // `return 2` của `main` không phải mã thoát.
+    let (c, _o, e) = chay(
+        &p,
+        &["run", "--no-strict-caps", "main.vis", "--", "--lan", "abc"],
+    );
+    assert_eq!(c, 2, "tham số sai phải exit 2: {e}");
+    assert!(e.contains("tham số"), "stderr phải có thông điệp: {e}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -300,5 +308,9 @@ fn new_http_template_phuc_vu_health() {
         String::from_utf8_lossy(&o.stderr)
     );
     assert!(String::from_utf8_lossy(&o.stdout).contains("đã phục vụ 1 yêu cầu"));
+    // **ST-742a (VD-776)**: cổng sai ⇒ `serve_once` Err ⇒ `proc.exit(2)` (không phải `return 2`).
+    let (c, _o, e) = chay(&p, &["run", "--no-strict-caps", "main.vis", "--", "99999"]);
+    assert_eq!(c, 2, "cổng sai phải exit 2: {e}");
+    assert!(e.contains("lỗi"), "stderr phải có thông điệp: {e}");
     let _ = std::fs::remove_dir_all(&d);
 }

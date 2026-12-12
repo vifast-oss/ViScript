@@ -11,12 +11,13 @@ dự án và bẫy.
 vis new duan-demo                 # template bin (mặc định)
 vis new thu-vien --template lib   # thêm lib.vis + use ./lib
 vis new webhook --template http   # http.serve_once + http.resp (cổng từ argv)
-vis new cong-cu --template cli    # std.args + mã thoát
+vis new cong-cu --template cli    # std.args + proc.exit (mã thoát thật)
 vis new bao-cao --template etl    # đọc stdin, tổng/trung bình
 ```
 
 Năm khung đều qua `vis check`/`vis test` ngay; `http` chạy
-`vis run main.vis -- 8080` rồi `curl -i http://127.0.0.1:8080/health`.
+`vis run main.vis -- 8080` rồi `curl -i http://127.0.0.1:8080/health`. Khung `cli`/`http` dùng
+`proc.exit(2)` khi tham số/khởi động lỗi — `int` trả về của `main` **không** phải mã thoát (§7).
 
 Cây `--template lib` (bin không có `lib.vis`, `main.vis` chỉ in `hello`):
 

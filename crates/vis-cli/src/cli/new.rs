@@ -31,14 +31,16 @@ const CLI_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 # Chạy: vis run main.vis -- --ten Minh --lan 2
 use std.args
 use std.json
+use std.log
+use std.proc
 
 fn main(argv: list[str]) -> int:
     let spec = ["ten|t:str=ban", "lan|l:int=1"]
     let v = match args.parse(argv, spec):
         Ok(v): v
         Err(e):
-            print("tham số: " + e.message)
-            return 2
+            log.error("tham số: " + e.message)
+            proc.exit(2)
     let ten = match json.get_path_str(v, "values.ten"):
         Some(s): s
         None: "ban"
@@ -54,7 +56,9 @@ const HTTP_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 # Server HTTP mẫu: http.serve_once + http.resp (ADR-018).
 # Chạy: vis run main.vis -- 8080   rồi: curl -i http://127.0.0.1:8080/health
 use std.http
+use std.log
 use std.map
+use std.proc
 use std.str
 
 fn main(argv: list[str]) -> int:
@@ -70,8 +74,8 @@ fn main(argv: list[str]) -> int:
             print("đã phục vụ 1 yêu cầu")
             0
         Err(e):
-            print("lỗi: " + e.message)
-            2
+            log.error("lỗi: " + e.message)
+            proc.exit(2)
 "#;
 
 const ETL_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0

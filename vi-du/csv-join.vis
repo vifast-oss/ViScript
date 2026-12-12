@@ -36,6 +36,7 @@
 
 use std.fs
 use std.list
+use std.proc
 use std.str
 
 # ---------------------------------------------------------------- CSV mini
@@ -293,7 +294,7 @@ fn main(argv: list[str]) -> int:
     if vi_tri_output.len() > 1:
         print("lỗi: --output lặp lại")
         usage()
-        return 2
+        proc.exit(2)
     var dau_ra = ""
     var co_out = false
     if vi_tri_output.len() == 1:
@@ -305,7 +306,7 @@ fn main(argv: list[str]) -> int:
             None:
                 print("lỗi: --output thiếu giá trị")
                 usage()
-                return 2
+                proc.exit(2)
     var j: int = 0
     var positional: list[str] = []
     for arg in argv:
@@ -321,10 +322,16 @@ fn main(argv: list[str]) -> int:
         if positional.len() != 2:
             print("lỗi: --output cần đúng 2 tệp đầu vào (trái, phải)")
             usage()
-            return 2
-        return chay(positional[0], positional[1], dau_ra)
+            proc.exit(2)
+        let ma = chay(positional[0], positional[1], dau_ra)
+        if ma != 0:
+            proc.exit(ma)
+        0
     if positional.len() == 3:
-        return chay(positional[0], positional[1], positional[2])
+        let ma = chay(positional[0], positional[1], positional[2])
+        if ma != 0:
+            proc.exit(ma)
+        0
     print("lỗi: cần đúng 3 tham số (trái, phải, kết quả) — hoặc dùng --output")
     usage()
-    2
+    proc.exit(2)

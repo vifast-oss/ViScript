@@ -610,6 +610,7 @@ tiếp, **không qua shell**, và trả map `stdout/stderr/code/ok`. `proc.pid()
 use std.args
 use std.json
 use std.log
+use std.proc
 
 fn main(argv: list[str]) -> int:
     let spec = ["port|p:int=8080", "verbose|v:flag"]
@@ -617,7 +618,7 @@ fn main(argv: list[str]) -> int:
         Ok(v): v
         Err(e):
             log.error(e.message)
-            return 2
+            proc.exit(2)
     let cong = match json.get_path(v, "values.port"):
         Some(x):
             match json.as_int(x):
