@@ -229,3 +229,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - 58 lõi khớp mã; sửa intro sugar dạng chấm, bỏ “không UFCS”, callback lambda trực tiếp bị `VS0412`, `set.to_list` thứ tự chèn, `str.split("")` trap `VS0501`, thêm §8 ngoài lõi `?.`/`??`/`?`.
 - doc-smoke **49→50**, docs-check **240 liên kết / 60 tệp**; không đổi API.
+
+## 33. Phụ lục — `derives Json` khoá chuẩn (`ST-611`, `VD-678`)
+
+- Sửa `derive.rs`: Obj key dùng `Value::Str` trần (như `json.decode`), đọc được cả `Json.Str` cũ; map khoá không str/path/char ⇒ trap rõ.
+- record/enum/`map[str,V]` round-trip đúng; `json.encode/get_path/set_path/pointer` hoạt động trên JSON sinh từ record.
+- `st611_derive_json` 2 ca parity; `lang_it` **669→671**; gate PASS, `vis-diff 100000` `lech=0`.

@@ -9578,3 +9578,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bối cảnh**: Iceman + Muse cùng xác nhận **58 phương thức lõi khớp mã** (`builtin_method.rs` 57 hàng + `show`), nhưng trang có câu sai. Sửa tối thiểu, không đổi số đếm.
 - **Sửa**: (1) intro giải thích **sugar dạng chấm** cho hàm `std.list/str/map` (không cần `use`, vd `xs.sort()`, `s.trim()`, `m.get_or(...)`); (2) bỏ câu “không có UFCS” — `len(xs)` là builtin trần; (3) callback sai kiểu: lambda trực tiếp bị chối tĩnh `VS0412`, callback qua biến mới trap `VS0501`; (4) `set.to_list` giữ **thứ tự chèn** (sửa “không cam kết”); (5) `str.split("")` trap `VS0501`; (6) thêm §8 **ngoài lõi** `?.`/`??`/`?` kèm link SPEC §4.4.
 - **Cổng**: `doc-smoke` **49→50 khối OK**; `docs-check` **240 liên kết / 60 tệp**; không đổi mã/API.
+
+### VD-678 — ST-611: sửa khoá `Obj` của `derives Json` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `derives Json` sinh `Obj` với khoá `Json.Str(...)` thay vì `Value::Str` trần như `json.decode`/patch. Hệ quả: `json.encode` in `"Str(port)"`, `json.get_path`/`pointer` không thấy trường, `set_path` thêm khoá `port` song song khoá rác. Phát hiện khi tự chạy thử; tính năng gần như không có test runtime.
+- **Sửa** (`crates/vis-core/src/json/derive.rs`): thêm `key_str` (Str trần) + `ten_khoa` (đọc cả Str trần và `Json.Str` cũ); record/Result/enum-payload/`map` dùng `key_str`; `map` khoá không phải str/path/char ⇒ trap rõ; `from_json` nhận cả hai dạng khoá, và `s`/`h`/`c` nhận `Value::Str` trần.
+- **Hành vi sau sửa**: record → `{"port":8080,...}`; `get_path("port")` = 8080; `set_path` sửa đúng; `from_json` round-trip; enum unit `"Dung"`, payload `{"Di":3}`; `map[str,int]` lồng đúng; `map[int,str]` trap “khoá map phải là str/path/char”.
+- **Test**: `lang_it/st611_derive_json` 2 ca parity interp≡VM (record: encode/get_path/set_path/from_json; enum+map). `lang_it` **669→671**.
+- **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**. Không đổi API/ABI/VBC1/Value.
+- **Docs**: `docs/xu-ly-json.md` §8 “Record/enum ↔ Json” (kèm giới hạn generic + khoá map) — trước đó tính năng chỉ có trong tài liệu thiết kế.

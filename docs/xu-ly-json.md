@@ -165,7 +165,32 @@ fn main():
         Err(e): print("lỗi: " + e.message)
 ```
 
-## 8. Chọn nhanh & bẫy thường gặp
+## 8. Record/enum ↔ Json: `derives Json`
+
+Thêm `derives Json` vào `type`/`enum` để sinh `.to_json()` (chuyển giá trị, trap nếu không
+chuyển được) và `.from_json(j) -> Result[T, Error]`. Khoá object là `str` trần giống
+`json.decode`, nên `json.encode`/`get_path`/`set_path` dùng được ngay. `map` lồng phải có khoá
+`str`/`path`/`char` (khoá số ⇒ trap); `type` generic `derives Json` chưa hỗ trợ.
+
+```python
+use std.json
+
+type CauHinh derives Json:
+    port: int
+    host: str
+
+fn main():
+    let c = CauHinh(port: 8080, host: "127.0.0.1")
+    let j = c.to_json()
+    match json.encode(j):
+        Ok(s): print(s)
+        Err(e): print(e.message)
+    match CauHinh.from_json(j):
+        Ok(v): print("{v.host}:{v.port}")
+        Err(e): print("lỗi: " + e.message)
+```
+
+## 9. Chọn nhanh & bẫy thường gặp
 
 | Việc | Dùng | Ghi nhớ |
 |---|---|---|
