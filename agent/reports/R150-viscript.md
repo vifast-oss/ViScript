@@ -447,3 +447,14 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-thoi-gian.md`: thêm §6 literal `Duration` (`100ms`, `2h30m`), `Duration` không đổi ngầm sang `int` (`VS0412`/`VS0414`); 6 khối, stdout tất định.
 - `docs/xu-ly-unicode.md`: 8 mục, 6 khối — byte/scalar/grapheme, `slice`/`char_at`/`chars`, `from_chars`, hoa/thường VN, NFD≠NFC, sort codepoint, emoji tách cụm.
 - `doc-python-smoke` **172 khối**; `docs-check` **317 liên kết / 82 tệp**.
+
+## 70. Phụ lục — thuộc tính kiểu JS/Java (`ST-657`, `VD-716`)
+
+- str: `chars`⇒`chars()`, `upper`/`lower`/`trim`⇒gọi hàm; list/map: `length`/`size`⇒`len()`, map `count`⇒`len()`.
+- list: `first`/`last`⇒gọi hàm; map: `keys`/`values`⇒gọi hàm, không còn gợi ý `["keys"]` sai.
+- `st592_chan_doan` thêm 1 test 11 ca; `lang_it` **696→697**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 71. Phụ lục — trang vòng lặp (`ST-658`, `VD-717`)
+
+- `docs/xu-ly-vong-lap.md`: range nửa mở/bao gồm (không bước/đảo), `for` list/map/set/str/stream, map thứ tự chèn `(k,v)`, `while`/`loop`, `break`/`continue` không nhãn, lồng dùng cờ, snapshot, giảm/bước bằng `while`, `if/match/return`.
+- `doc-python-smoke` **178 khối**; `docs-check` **322 liên kết / 83 tệp**.

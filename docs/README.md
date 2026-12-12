@@ -33,6 +33,7 @@
 | [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md) | Kiểm thử thực hành: test fn/assert, fixture .out/.err, filter/shard/jobs/repeat, CI & bẫy. |
 | [`xu-ly-ham.md`](xu-ly-ham.md) | Hướng dẫn thực hành hàm/closure: fn, mặc định/named/variadic, đệ quy/generic, lambda, capture, HOF, pipe `|>` & bẫy. |
 | [`xu-ly-unicode.md`](xu-ly-unicode.md) | Unicode/tiếng Việt thực hành: byte vs scalar vs grapheme, cắt an toàn, hoa/thường VN, NFC/NFD, sort codepoint & emoji. |
+| [`xu-ly-vong-lap.md`](xu-ly-vong-lap.md) | Vòng lặp thực hành: range nửa mở, for list/map/set/stream, while/loop, break/continue, snapshot, cờ thay nhãn. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |

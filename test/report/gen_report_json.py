@@ -376,7 +376,6 @@ ROUNDS[133] = {
     "license": "# R133 — ViScript, vòng 133 (ST-518 thư viện thường dùng + tài liệu + chẩn đoán đa ngữ) — sinh bởi gen_report_json.py\n",
 }
 
-
 # **R134**: Sóng ST-519 tiện ích dữ liệu (regex.escape/json.decode_lines) + tài liệu CLI/web.
 # Chỉ thêm cấu hình; giữ nguyên các vòng lịch sử phía trên.
 ROUNDS[134] = {
@@ -423,7 +422,6 @@ ROUNDS[134] = {
     "license": "# R134 — ViScript, vòng 134 (ST-519 regex.escape + json.decode_lines + tài liệu CLI/web) — sinh bởi gen_report_json.py\n",
 }
 
-
 # **R135**: Sóng ST-520 tối ưu `str.slice` một lượt (không đổi API).
 ROUNDS[135] = {
     "head": "615bdc3763e0274c7dbfbbd4f40bb77b8983f990",
@@ -464,7 +462,6 @@ ROUNDS[135] = {
     },
     "license": "# R135 — ViScript, vòng 135 (ST-520 tối ưu str.slice một lượt chars()) — sinh bởi gen_report_json.py\n",
 }
-
 
 # **R136**: Sóng ST-521 đếm scalar + sổ tay phương thức + bytes.from_list.
 ROUNDS[136] = {
@@ -511,7 +508,6 @@ ROUNDS[136] = {
     "license": "# R136 — ViScript, vòng 136 (ST-521 char_count + sổ tay phương thức + bytes.from_list) — sinh bởi gen_report_json.py\n",
 }
 
-
 # **R137**: Sóng ST-522 fast-path ASCII cho str.slice/char_at.
 ROUNDS[137] = {
     "head": "29f14ba0a81562e25ca57adb355263e88cf0b32b",
@@ -552,7 +548,6 @@ ROUNDS[137] = {
     },
     "license": "# R137 — ViScript, vòng 137 (ST-522 fast-path ASCII str.slice/char_at) — sinh bởi gen_report_json.py\n",
 }
-
 
 # **R138**: Sóng ST-523 4 phương thức lõi list/set.
 ROUNDS[138] = {
@@ -595,7 +590,6 @@ ROUNDS[138] = {
     "license": "# R138 — ViScript, vòng 138 (ST-523 list.to_set + set.symmetric_diff/is_subset/is_superset) — sinh bởi gen_report_json.py\n",
 }
 
-
 # **R139**: Sóng ST-524 vá #239/#240 literal int cho float/float?.
 ROUNDS[139] = {
     "head": "09d84f781c0c7e0da08e9223600f32ec0cfa953e",
@@ -636,7 +630,6 @@ ROUNDS[139] = {
     },
     "license": "# R139 — ViScript, vòng 139 (ST-524 vá #239/#240 literal int cho float/float?) — sinh bởi gen_report_json.py\n",
 }
-
 
 # **R140**: Sóng ST-525 (3 hàm math/bytes) + ST-526a (?. Unknown) + ST-527a (dọn Value::Dyn).
 ROUNDS[140] = {
@@ -690,7 +683,6 @@ ROUNDS[140] = {
     "license": "# R140 — ViScript, vòng 140 (ST-525 + ST-526a + ST-527a) — sinh bởi gen_report_json.py\n",
 }
 
-
 # **R141**: Sóng ST-528 (5 hàm math/json/str).
 ROUNDS[141] = {
     "head": "529ed61e87507bedbe74e054d9653aa673893c10",
@@ -736,7 +728,6 @@ ROUNDS[141] = {
     },
     "license": "# R141 — ViScript, vòng 141 (ST-528: 5 hàm math/json/str) — sinh bởi gen_report_json.py\n",
 }
-
 
 # **R142**: Sóng ST-529 P0 (chặn trùng method generic khác trait).
 ROUNDS[142] = {
@@ -977,6 +968,8 @@ ROUNDS[150] = {
         "ST-654": [],
         "ST-655": [],
         "ST-656": [],
+        "ST-657": [],
+        "ST-658": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -1074,6 +1067,8 @@ ROUNDS[150] = {
         "ST-654": "DONE: goi y method chuoi Python/Java/JS + set contains; lang_it 696",
         "ST-655": "DONE: bo sung literal Duration vao trang thoi gian; smoke 172, docs 317/82",
         "ST-656": "DONE: trang docs/xu-ly-unicode.md; smoke 172, docs 317/82",
+        "ST-657": "DONE: goi y thuoc tinh length/size/keys/first/last; lang_it 697",
+        "ST-658": "DONE: trang docs/xu-ly-vong-lap.md; smoke 178, docs 322/83",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {
@@ -1342,7 +1337,6 @@ ROUNDS[145] = {
     "license": "# R145 — ViScript, vòng 145 (docs + HashIndex + soundness generic + VM fusion) — sinh bởi gen_report_json.py\n",
 }
 
-
 # **R144**: ST-532 perf interp set.add/remove + ST-533 docs + ST-536 6 math.
 ROUNDS[144] = {
     "head": "d0fc2d7def3cb848e9695932d7eed57a0626596f",
@@ -1395,7 +1389,6 @@ ROUNDS[144] = {
     "license": "# R144 — ViScript, vòng 144 (ST-532 perf + ST-533 docs + ST-536 math) — sinh bởi gen_report_json.py\n",
 }
 
-
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
     line = line.strip()
@@ -1411,7 +1404,6 @@ def split_row(line: str) -> list[str]:
     out.append(cur.strip())
     return out
 
-
 def queue_rows(head: str) -> dict[str, str]:
     text = subprocess.check_output(
         ["git", "show", f"{head}:agent/QUEUE.md"], cwd=ROOT, text=True
@@ -1425,7 +1417,6 @@ def queue_rows(head: str) -> dict[str, str]:
                 rows[c[0]] = c[4].strip("`* ")
     return rows
 
-
 def chuan(raw: str) -> str:
     if raw.startswith("BLOCKED"):
         return "BLOCKED"
@@ -1434,7 +1425,6 @@ def chuan(raw: str) -> str:
     if raw.startswith("READY"):
         return "READY"
     return "DONE"
-
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Sinh JSON báo cáo vòng ViScript từ QUEUE@head")
@@ -1497,7 +1487,6 @@ def main() -> None:
         encoding="utf-8",
     )
     print(f"R{args.round} JSON: {len(tasks)} tasks, {len(blocked)} blocked, head={head}")
-
 
 if __name__ == "__main__":
     main()

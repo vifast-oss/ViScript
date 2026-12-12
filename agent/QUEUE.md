@@ -3068,3 +3068,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-654 | **(ST-654 · `VD-713`) gợi ý method chuỗi kiểu Python/Java/JS** | ST-653 / VD-713 | 0,1 ngày | DONE | DONE: strip/length/size/isEmpty/startsWith/endsWith/indexOf/toUpperCase/substring/equals + set contains; lang_it 696; gate PASS, diff lech=0 |
 | ST-655 | **(ST-655 · `VD-714`) bổ sung literal `Duration`** | ST-654 / VD-714 | 0,1 ngày | DONE | DONE: §6 literal 100ms/2h30m/45m; smoke 172, docs 317/82 |
 | ST-656 | **(ST-656 · `VD-715`) trang `docs/xu-ly-unicode.md`** | ST-655 / VD-715 | 0,4 ngày | DONE | DONE: 8 mục, 6 khối; smoke 172, docs 317/82 |
+| ST-657 | **(ST-657 · `VD-716`) gợi ý thuộc tính `.length`/`.size`/`.keys`** | ST-656 / VD-716 | 0,1 ngày | DONE | DONE: str/list/map length/size, list first/last, map keys/values; lang_it 697; gate PASS, diff lech=0 |
+| ST-658 | **(ST-658 · `VD-717`) trang `docs/xu-ly-vong-lap.md`** | ST-657 / VD-717 | 0,3 ngày | DONE | DONE: 7 mục, 6 khối; range/while/loop/snapshot; smoke 178, docs 322/83 |

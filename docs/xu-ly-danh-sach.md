@@ -5,6 +5,8 @@
 mới** và không sửa bản gốc. Trang này chốt pipeline, sắp xếp, nhóm/đếm, biên `slice` vs
 `take/drop`, thứ tự chèn của `map` và bẫy `NaN`/tràn. `set` chỉ có method, không có `std.set`.
 
+Vòng lặp `for`/`while`, range và bẫy snapshot: [`xu-ly-vong-lap.md`](xu-ly-vong-lap.md).
+
 ## 1. Bất biến và pipeline
 
 - `.map`/`.filter`/`.each` chạy **eager**, trả list mới; `list.reduce(xs, init, f)` fold trái,

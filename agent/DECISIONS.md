@@ -9904,3 +9904,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Trang**: `docs/xu-ly-unicode.md` 8 mục, **6 khối ```python tất định** — ba thước byte/scalar/grapheme; `slice`/`char_at`/`chars`+`take/drop` (không có `s[i]`/`s.get`); `from_chars` đòi đúng 1 scalar; `upper` đổi đủ `đ→Đ`, `ß→SS`; không có normalize nên NFD ≠ NFC; sort/so sánh theo codepoint; emoji gia đình/cờ bị tách.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy 6 khối hai lần, bác bỏ ba bẫy giả (len byte, cắt trap, upper không đổi đ) và cảnh báo binary cũ — phiên chính chạy lại toàn bộ trên binary mới.
 - **Cổng docs**: `doc-python-smoke` **172 khối OK**; `docs-check` **317 liên kết / 82 tệp**.
+
+### VD-716 — ST-657: gợi ý thuộc tính `.length`/`.size`/`.keys` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: viết theo JS/Java hay đọc thuộc tính không gọi hàm: `s.length`, `xs.size`, `m.keys`, `xs.first`; checker báo “không có trường”, riêng map còn gợi ý sai `["length"]`/`["keys"]` (hiểu nhầm là khoá).
+- **Sửa**: `tyck/truong.rs` `goi_y_map` — str `chars`⇒`chars()`, `upper/lower/trim`⇒gọi hàm; list/map `length`/`size`⇒`len()`, map `count`⇒`len()`, list `first/last`⇒gọi hàm, map `keys/values`⇒gọi hàm; map không còn rơi vào gợi ý `["…"]` cho các tên này.
+- **Test**: `st592_chan_doan` thêm 1 test 11 ca; `lang_it` **696→697**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 3 hàng.
+
+### VD-717 — ST-658: trang vòng lặp thực hành *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `for`/`while`/`loop` chỉ có văn phạm trong SPEC; người dùng dễ sai `0..n` nửa mở, tưởng có nhãn/`for … else`/bước range, và bất ngờ khi sửa list trong `for`.
+- **Trang**: `docs/xu-ly-vong-lap.md` 7 mục, **6 khối ```python tất định** — range `a..b` nửa mở/`a..=b`, không bước/không đảo; `for` list/map/set/str/stream, map theo thứ tự chèn `(k,v)`; `while`/`loop` + `break`/`continue`; lồng nhau không nhãn (dùng cờ); snapshot khi `push` trong `for`; giảm/bước bằng `while`; `if/match/return` trong vòng.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy 6 khối và xác nhận `3..0` rỗng, `0..6..2` là `VS0201`, `break ngoai` là `VS0201`, `for i in 3` là `VS0412`; biến vòng là `let` (`VS0413`).
+- **Cổng docs**: `doc-python-smoke` **178 khối OK**; `docs-check` **322 liên kết / 83 tệp**.

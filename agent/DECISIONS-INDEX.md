@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-715`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-717`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **704** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **706** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -718,3 +718,5 @@
 | VD-713 | ST-654: gợi ý method chuỗi kiểu Python/Java/JS | đã chốt | 9886 |
 | VD-714 | ST-655: bổ sung mục literal `Duration` | đã chốt | 9894 |
 | VD-715 | ST-656: trang Unicode/tiếng Việt thực hành | đã chốt | 9901 |
+| VD-716 | ST-657: gợi ý thuộc tính `.length`/`.size`/`.keys` | đã chốt | 9908 |
+| VD-717 | ST-658: trang vòng lặp thực hành | đã chốt | 9916 |
