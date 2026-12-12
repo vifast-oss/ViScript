@@ -11,7 +11,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `v0.4.0`:** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (7 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 350` trên `main` (bản phát hành `v0.4.0` đóng băng 318), `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `v0.4.0`:** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (7 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 351` trên `main` (bản phát hành `v0.4.0` đóng băng 318), `API-CODES = 57`, `visup`.
 
 ---
 
@@ -871,9 +871,9 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
   lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 350`)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 351`)
 
-Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**350 hàm**
+Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**351 hàm**
 trên **26 module**):
 
 | Module | Hàm |
@@ -1202,7 +1202,7 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
   `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 350` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 351` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
   `std.env`, `std.io`, `std.bytes`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
   `vis doc` thư mục/`--public-only`, LSP + VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 

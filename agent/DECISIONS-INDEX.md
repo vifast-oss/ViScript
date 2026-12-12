@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-643`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-644`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **632** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **633** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -646,3 +646,4 @@
 | VD-641 | Sóng ST-560: sáu hàm thư viện thường dùng (`list.find/position/any/all`, `map.keys_sorted`, `str.reverse`) | đã chốt | 9288 |
 | VD-642 | Sóng ST-564: `list.stdev` (độ lệch chuẩn dân số), giữ `xs.get()` là method lõi | đã chốt | 9297 |
 | VD-643 | Sóng ST-565: `time.format(ms, fmt)` định dạng UTC tuỳ biến | đã chốt | 9305 |
+| VD-644 | Sóng ST-566: `fs.modified(path)` trả mốc sửa epoch ms | đã chốt | 9313 |

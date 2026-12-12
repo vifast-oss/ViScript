@@ -2972,3 +2972,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-563 | **Đo lại độc lập perf F3..F7 (Muse)** | ST-558 / VD-638 | 0,25 ngày | DONE | DONE: mapbench −68,8%, map_lookup −41,2%, opt-bench −47,1%, trim 0%, fib_rec 0% |
 | ST-564 | **(ST-564 · `VD-642`) thêm `list.stdev` (dân số); giữ `xs.get()` là method lõi, không thêm `list.get` (API 349)** | ST-560 / VD-642 | 0,25 ngày | DONE | DONE: API 349; parity `xs.get` + stdev; gate PASS, smoke 138/138, diff 100k lech=0 |
 | ST-565 | **(ST-565 · `VD-643`) thêm `time.format(ms, fmt)` UTC tuỳ biến (API 350)** | ST-564 / VD-643 | 0,25 ngày | DONE | DONE: API 350; parity epoch/mili/âm/%%/lỗi; host-parity 86; gate PASS, smoke 138/138, diff 100k lech=0 |
+| ST-566 | **(ST-566 · `VD-644`) thêm `fs.modified(path)` epoch ms, symlink không đi theo (API 351)** | ST-565 / VD-644 | 0,25 ngày | DONE | DONE: API 351; parity tệp/thư mục/thiếu; host-parity 87; gate PASS, smoke 138/138, diff 100k lech=0 |

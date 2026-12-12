@@ -9309,3 +9309,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st565_common` parity interp≡VM — epoch, `1700000000123` → `14/11/2023 22:13:20.123`, `-1` → `1969-12-31 23:59:59.999`, `%%`, `%q`/`abc%`/ngoài dải ⇒ `Err`; harness host-parity 85→86 hàm (thêm lời gọi thật trong `SRC_TIME`).
 - **Cổng**: `gate --fast` **PASS** (smoke 138/138); `vis-diff 100000` **lech=0** (seed `3523158054`, 71,8 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.
+
+### VD-644 — Sóng ST-566: `fs.modified(path)` trả mốc sửa epoch ms *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Muse audit xếp `fs.modified` hạng 2 (thường cần biết tệp cũ/mới); Iceman không phản đối. Chữ ký `fs.modified(str) -> Result[int, Error]`, append cuối registry; `API-STD = 351`, 26 module.
+- **Ngữ nghĩa**: epoch **mili-giây** UTC của tệp **hoặc** thư mục; dùng `symlink_metadata` ⇒ symlink (kể cả dangling) ⇒ `Err` **không đi theo**; thiếu/lỗi OS ⇒ `Err`. Pre-1970 trả số âm. Native dùng `md.modified()`; đường cap dùng `statat(SYMLINK_NOFOLLOW)` (`kt_moc_sua`, ns→ms `div_euclid`).
+- **Host**: thêm `FsHost::modified` (default “chưa hỗ trợ”), `MetadataOp::Modified`, guard openat (`loi_meta`), wrapper `HostFs`; mock giữ default ⇒ `Err` dữ liệu xác định.
+- **Test**: `st566_common` parity interp≡VM (tệp/thư mục `> 0 && <= now`, thiếu ⇒ `Err`, dọn cây); host-parity 86→87 hàm có lời gọi thật trong `SRC_FS`.
+- **Cổng**: `gate --fast` **PASS** (smoke 138/138); `vis-diff 100000` **lech=0** (seed `3523158054`, 71,4 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.
