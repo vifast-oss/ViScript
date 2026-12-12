@@ -86,6 +86,33 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(Value::ok(Value::Str(out)))
         }
+        // **ST-583 (VD-654)**: `group(pat, s, idx)` — nhóm 0 = toàn khớp; không khớp/
+        // nhóm vắng/quá biên ⇒ `Ok(None)`; mẫu hỏng ⇒ `Err`; `idx < 0` trap `VS0501`.
+        StdId::RegexGroup => {
+            let pat = chuoi(name, &args[0], 0, span)?;
+            let s = chuoi(name, &args[1], 1, span)?;
+            let idx = so(name, &args[2], 2, span)?;
+            if idx < 0 {
+                return Err(loi(
+                    format!("`{name}`: chỉ số nhóm phải ≥ 0, được {idx}"),
+                    span,
+                ));
+            }
+            let re = match Regex::new(pat) {
+                Ok(re) => re,
+                Err(e) => return Ok(loi_mau(name, e)),
+            };
+            let Some(c) = re.captures(s) else {
+                return Ok(Value::ok(Value::none()));
+            };
+            let Ok(idx) = usize::try_from(idx) else {
+                return Ok(Value::ok(Value::none()));
+            };
+            match c.get(idx) {
+                Some(m) => Ok(Value::ok(Value::some(Value::Str(m.as_str().to_string())))),
+                None => Ok(Value::ok(Value::none())),
+            }
+        }
         _ => unreachable!("dispatch::regex::goi chỉ nhận StdId::Regex*"),
     }
 }

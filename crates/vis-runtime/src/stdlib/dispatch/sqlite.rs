@@ -255,6 +255,19 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.db_in_transaction(h).map(Value::Bool), span)
         }
+        // **ST-583 (VD-654)**: chỉ nhận ô `Integer`; Real/Text/Blob/Null ⇒ `None` (không ép).
+        StdId::SqliteAsInt => {
+            let Some((e, variant, a)) = args[0].as_enum() else {
+                return Err(loi(format!("`{name}`: đối số cần `SqlValue`"), span));
+            };
+            if e != "SqlValue" {
+                return Err(loi(format!("`{name}`: đối số cần `SqlValue`"), span));
+            }
+            match (variant.as_str(), a.first()) {
+                ("Integer", Some(Value::Int(n))) => Ok(Value::opt(Some(Value::Int(*n)))),
+                _ => Ok(Value::none()),
+            }
+        }
         _ => unreachable!("dispatch::sqlite::goi chỉ nhận StdId::Sqlite*"),
     }
 }

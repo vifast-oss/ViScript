@@ -177,7 +177,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListFind | StdId::ListPosition | StdId::ListAny | StdId::ListAll
         | StdId::ListStdev | StdId::ListCount | StdId::ListTakeWhile
         | StdId::ListDropWhile | StdId::ListMinBy | StdId::ListMaxBy
-        | StdId::ListRemoveAt | StdId::ListSumBy | StdId::ListInsert => {
+        | StdId::ListRemoveAt | StdId::ListSumBy | StdId::ListInsert | StdId::ListTakeLast => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
@@ -223,7 +223,11 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::UrlBuildQuery => {
             dispatch::url::goi(id, args, span)
         }
-        StdId::CsvParse | StdId::CsvEncode | StdId::CsvParseWith | StdId::CsvEncodeWith => {
+        StdId::CsvParse
+        | StdId::CsvEncode
+        | StdId::CsvParseWith
+        | StdId::CsvEncodeWith
+        | StdId::CsvColumnIndex => {
             dispatch::csv::goi(id, args, span)
         }
         id @ (StdId::ProcRun | StdId::ProcRunWith) => dispatch::proc::goi(host, id, args, span),
@@ -236,7 +240,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::RegexReplaceAll
         | StdId::RegexSplit
         | StdId::RegexCaptures
-        | StdId::RegexCapturesAll => dispatch::regex::goi(id, args, span),
+        | StdId::RegexCapturesAll | StdId::RegexGroup => dispatch::regex::goi(id, args, span),
         StdId::FsRead | StdId::FsWrite | StdId::FsExists | StdId::FsList
         | StdId::FsReadLines | StdId::FsAppend | StdId::FsMkdir
         | StdId::FsMkdirAll | StdId::FsRemove | StdId::FsCopy
@@ -245,7 +249,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::FsIsSymlink | StdId::FsReadLink | StdId::FsCanonicalize
         | StdId::FsReadBytes | StdId::FsWriteBytes | StdId::FsRemoveDir
         | StdId::FsRemoveAll | StdId::FsReadJson
-        | StdId::FsWriteJson | StdId::NetConnect
+        | StdId::FsWriteJson | StdId::FsWriteLines | StdId::NetConnect
         | StdId::NetConnectTimeout | StdId::NetRead | StdId::NetWrite
         | StdId::NetClose | StdId::NetListen | StdId::NetLocalAddr
         | StdId::NetAccept | StdId::NetAcceptTimeout | StdId::NetCloseListen
@@ -259,7 +263,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::SqliteQuery | StdId::SqliteQueryOne | StdId::SqliteExplain
         | StdId::SqliteLastInsertRowid | StdId::SqliteChanges
         | StdId::SqliteBegin | StdId::SqliteCommit | StdId::SqliteRollback
-        | StdId::SqliteInTransaction | StdId::SqliteTables
+        | StdId::SqliteInTransaction | StdId::SqliteTables | StdId::SqliteAsInt
         | StdId::SqliteTableExists | StdId::SqliteIndexExists
         | StdId::SqliteColumns | StdId::SqliteIndexes | StdId::SqliteSchemaSql
         | StdId::SqliteIndexColumns | StdId::SqlitePrimaryKeys

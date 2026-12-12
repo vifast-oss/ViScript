@@ -180,6 +180,24 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(Value::ok(Value::Str(encode_with(&out, delim))))
         }
+        // **ST-583 (VD-654)**: tìm chỉ số cột theo tên (trim + lower hai phía), trùng ⇒ đầu tiên.
+        StdId::CsvColumnIndex => {
+            let header = danh_sach(name, &args[0], 0, span)?;
+            let ten = chuoi(name, &args[1], 1, span)?;
+            let ten = ten.trim().to_lowercase();
+            for (i, c) in header.iter().enumerate() {
+                let Value::Str(c) = c else {
+                    return Err(loi(
+                        format!("`{name}`: phần tử {i} cần `str`, được `{}`", c.show()),
+                        span,
+                    ));
+                };
+                if c.trim().to_lowercase() == ten {
+                    return Ok(Value::opt(Some(Value::Int(i as i64))));
+                }
+            }
+            Ok(Value::none())
+        }
         _ => unreachable!("dispatch::csv::goi chỉ nhận StdId::Csv*"),
     }
 }

@@ -535,6 +535,23 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             Ok(Value::list(vec![Value::list(dung), Value::list(sai)]))
         }
+        // **ST-583 (VD-654)**: `take_last` — `n < 0` trap `VS0501` (như `take`/`drop`),
+        // `n == 0` ⇒ `[]`, `n >= len` ⇒ bản sao; trả danh sách mới.
+        StdId::ListTakeLast => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let n = so(name, &args[1], 1, span)?;
+            if n < 0 {
+                return Err(loi(
+                    format!("`{name}`: số phần tử `n` phải ≥ 0, được {n}"),
+                    span,
+                ));
+            }
+            let Ok(n) = usize::try_from(n) else {
+                return Ok(Value::list(xs.to_vec()));
+            };
+            let bat = xs.len().saturating_sub(n);
+            Ok(Value::list(xs[bat..].to_vec()))
+        }
         // **ST-575 (VD-650)**: `sum_by` — cộng khoá `int` có kiểm tràn (`VS0507`),
         // khoá khác `int` ⇒ trap `VS0501`; rỗng ⇒ `0`.
         StdId::ListSumBy => {

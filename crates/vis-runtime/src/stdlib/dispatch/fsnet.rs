@@ -31,6 +31,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::FsWrite
         | StdId::FsWriteBytes
         | StdId::FsWriteJson
+        | StdId::FsWriteLines
         | StdId::HttpGet
         | StdId::HttpGetTimeout
         | StdId::HttpHead

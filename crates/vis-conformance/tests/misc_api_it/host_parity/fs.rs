@@ -161,6 +161,12 @@ fn main():
         Ok(_): print("remove_all ok")
         Err(e): print("remove_all loi=" + e.message)
     print("exists-sau-remove_all=" + str(fs.exists(d + "/cay")))
+    match fs.write_lines(d + "/lines.txt", ["x", "y"]):
+        Ok(_):
+            match fs.read(d + "/lines.txt"):
+                Ok(s): print("write_lines=" + str(s == "x\ny\n"))
+                Err(e): print("write_lines-doc loi=" + e.message)
+        Err(e): print("write_lines loi=" + e.message)
     match fs.modified(d + "/a.txt"):
         Ok(ms): print("modified-khong-am=" + str(ms > 0))
         Err(e): print("modified loi=" + e.message)
@@ -288,6 +294,7 @@ fn fs_20_ham_parity_tren_tempdir() {
          write-cay ok\n\
          remove_all ok\n\
          exists-sau-remove_all=false\n\
+         write_lines=true\n\
          modified-khong-am=true\n"
     );
     assert_eq!(out, mong, "fs đường thành công: {out}\nstderr: {err}");

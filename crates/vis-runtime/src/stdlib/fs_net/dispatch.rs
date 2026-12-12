@@ -84,6 +84,31 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 span,
             )
         }
+        // **ST-583 (VD-654)**: đối xứng `read_lines`; mỗi dòng một `\n`, dòng rỗng giữ;
+        // phần tử chứa `\n`/`\r` ⇒ `Err` (không thể roundtrip).
+        StdId::FsWriteLines => {
+            let p = chuoi(name, &args[0], 0, span)?;
+            let lines = danh_sach(name, &args[1], 1, span)?;
+            let mut noi_dung = String::new();
+            for (i, x) in lines.iter().enumerate() {
+                let Value::Str(s) = x else {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!("`{name}`: phần tử {i} cần `str`, được `{}`", x.show()),
+                        None,
+                    )));
+                };
+                if s.contains('\n') || s.contains('\r') {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!("`{name}`: phần tử {i} chứa xuống dòng"),
+                        None,
+                    )));
+                }
+                noi_dung.push_str(s);
+                noi_dung.push('\n');
+            }
+            let host = host.fs().ok_or_else(|| khong_host(name, span))?;
+            hop_nhat_fs(host.write(p, &noi_dung).map(|()| Value::Unit), span)
+        }
         StdId::FsAppend => {
             let p = chuoi(name, &args[0], 0, span)?;
             let v = chuoi(name, &args[1], 1, span)?;

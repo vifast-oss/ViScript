@@ -513,6 +513,12 @@ std_registry! {
     JsonPointerBool => "json.pointer_bool": [Ty::Json, Ty::Str] -> Ty::OptBool,
     JsonPointerFloat => "json.pointer_float": [Ty::Json, Ty::Str] -> Ty::OptFloat,
     StrParseBoolOr => "str.parse_bool_or": [Ty::Str, Ty::Bool] -> Ty::Bool,
+    // ----- ST-583 (VD-654): tiện ích fs/csv/regex/sqlite/list -----
+    FsWriteLines => "fs.write_lines": [Ty::Str, Ty::List(&Ty::Str)] -> Ty::ResultUnitStr,
+    CsvColumnIndex => "csv.column_index": [Ty::List(&Ty::Str), Ty::Str] -> Ty::OptInt,
+    RegexGroup => "regex.group": [Ty::Str, Ty::Str, Ty::Int] -> Ty::ResultOptStrErr,
+    SqliteAsInt => "sqlite.as_int": [Ty::SqlValue] -> Ty::OptInt,
+    ListTakeLast => "list.take_last": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::Var(0)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
