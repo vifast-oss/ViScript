@@ -10471,3 +10471,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: mở rộng vùng chèn qua cả dòng `use ` (giữ thứ tự use cũ trước, use mới sau); thêm ca `fix_tu_choi_module_crlf` (exit 2, stderr NFC/LF, `phu.vis` giữ nguyên `contains`).
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; chẩn đoán/TAP giữ nguyên.
 - **Bằng chứng**: 4 ca `cli_it` (`check::fix_`) PASS, gồm thứ tự `use std.http` < `use std.json` và module CRLF; `docs/cli.md` ghi “sau khối chú thích `#`/`use`”.
+
+
+### VD-792 — ST-758: log + đo độ trễ khi bọc handler server (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `http.serve`/`serve_once` không log; người triển khai phải tự thêm, nhưng tài liệu chưa có mẫu đúng (dùng stdout hay stderr, đo bằng gì, log gì để không lộ token).
+- **Quyết định**: thêm `xu-ly-http.md` §8.3 "Log và đo độ trễ: bọc handler" — wrapper nhận `HttpReq`, đo `time.monotonic_ms`, in **một dòng** `method path -> status ms` ra stderr bằng `io.eprintln`, trả nguyên `HttpResp`; nêu 5 lưu ý (monotonic, trap không đi qua wrapper, không log body/header, một dòng/request, serve tuần tự). FAQ §14 trỏ tới §8.3.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block `vis check` xanh; chạy thật `curl /health` ⇒ stderr `GET /health -> 200 0ms`; docs-check PASS.

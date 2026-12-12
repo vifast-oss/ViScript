@@ -529,3 +529,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - `VD-791`: vùng chèn đi qua cả dòng `use ` (use cũ trước, use mới sau); thêm ca module CRLF:
   exit 2, stderr NFC/LF, `phu.vis` **không** bị ghi đè.
 - 4 ca `cli_it` (`check::fix_`) PASS; `docs/cli.md` cập nhật; không đổi API.
+
+## 43. Log + đo độ trễ quanh handler server (ST-758)
+
+- `VD-792`: `xu-ly-http.md` §8.3 — bọc handler, `time.monotonic_ms`, một dòng
+  `method path -> status ms` qua `io.eprintln`, trả nguyên `HttpResp`; 5 lưu ý
+  (monotonic/trap/không log body/một dòng/serve tuần tự); FAQ §14 trỏ §8.3.
+- Code block `vis check` xanh; chạy thật `curl /health` ⇒ `GET /health -> 200 0ms`.
