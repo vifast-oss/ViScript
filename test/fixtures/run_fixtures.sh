@@ -10,10 +10,14 @@ set -u
 export PYTHONIOENCODING=utf-8
 export PYTHONUTF8=1
 VIS_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+REAL_AWK="$(command -v awk)"
+REAL_WC="$(command -v wc)"
+REAL_SED="$(command -v sed)"
+REAL_GREP="$(command -v grep)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..34"
+echo "1..39"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -324,5 +328,46 @@ expect_fail_dev "R11: thiếu dòng chuẩn" "thiếu dòng chuẩn" "$SL" --roo
 # 34) nguồn sống đổi (thêm hàm) ⇒ đỏ
 mk_sl "$tmp/34" 1 1 1
 expect_fail_dev "R11: nguồn sống đổi" "SỐ-LIỆU" "$SL" --root "$tmp/34"
+# --- A6 (**VD-764**): phát hiện công cụ hỏng thay vì xanh giả ---
+# 35) R6: awk chết khi quét danh sách cấm ⇒ đỏ, không "không có vi phạm"
+mkdir -p "$tmp/35/docs" "$tmp/35/test/gate" "$tmp/35/stubbin"
+cp "$VIS_ROOT/test/gate/cu-cam.txt" "$tmp/35/test/gate/cu-cam.txt"
+cp "$VIS_ROOT/test/gate/cu-cam.txt.license" "$tmp/35/test/gate/cu-cam.txt.license"
+printf '# tài liệu\n' > "$tmp/35/docs/x.md"
+printf '#!/bin/sh\nfor a in "$@"; do case "$a" in LIST=*cu-cam*) exit 1;; esac; done\nexec "%s" "$@"\n' "$REAL_AWK" > "$tmp/35/stubbin/awk"
+chmod +x "$tmp/35/stubbin/awk"
+expect_fail_dev "A6: R6 awk hỏng bị bắt" "R6: awk hỏng" env PATH="$tmp/35/stubbin:$PATH" bash "$DEV" rules --root "$tmp/35"
+# 36) R1: wc trả rỗng (mã 0) ⇒ đỏ, không so -gt với chuỗi rỗng
+mkdir -p "$tmp/36/stubbin"
+{ echo '// SPDX-License-Identifier: MIT OR Apache-2.0'; echo '// a'; echo '// b'; } > "$tmp/36/a.rs"
+printf '#!/bin/sh\nfor a in "$@"; do case "$a" in *.rs) exit 0;; esac; done\nif [ "$#" -eq 1 ] && [ "$1" = "-l" ]; then exit 0; fi\nexec "%s" "$@"\n' "$REAL_WC" > "$tmp/36/stubbin/wc"
+chmod +x "$tmp/36/stubbin/wc"
+expect_fail_dev "A6: R1 wc rỗng bị bắt" "không đếm được" env PATH="$tmp/36/stubbin:$PATH" bash "$DEV" rules --root "$tmp/36"
+# 37) R9: sed hỏng khi đọc tệp ⇒ đỏ, không coi là "không khớp openat2"
+mkdir -p "$tmp/37/crates/x/src" "$tmp/37/test/gate" "$tmp/37/stubbin"
+{ echo '// SPDX-License-Identifier: MIT OR Apache-2.0'; echo '// a'; echo '// b'; } > "$tmp/37/crates/x/src/sao.rs"
+printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n# đóng băng 1 mục\ncrates/x/src/sao.rs\t3\n' > "$tmp/37/test/gate/r1-tran-src.txt"
+printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$tmp/37/test/gate/r1-tran-src.txt.license"
+printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$tmp/37/test/gate/r9-openat2-ngoai-le.txt"
+printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$tmp/37/test/gate/r9-openat2-ngoai-le.txt.license"
+printf '#!/bin/sh\nfor a in "$@"; do case "$a" in *sao.rs) exit 2;; esac; done\nexec "%s" "$@"\n' "$REAL_SED" > "$tmp/37/stubbin/sed"
+chmod +x "$tmp/37/stubbin/sed"
+expect_fail_dev "A6: R9 sed hỏng bị bắt" "sed lỗi" env PATH="$tmp/37/stubbin:$PATH" bash "$DEV" rules --root "$tmp/37"
+# 38) vis-host-suite: grep đếm ca xanh hỏng ⇒ đỏ, không rơi xuống nhánh POSIX xanh
+mkdir -p "$tmp/38/stubbin"
+printf '#!/bin/sh\necho "1..1"\necho "ok 1 - ca gia"\n' > "$tmp/38/stubbin/cargo"
+chmod +x "$tmp/38/stubbin/cargo"
+printf '#!/bin/sh\nfor a in "$@"; do case "$a" in "^ok [0-9]+ - "*) exit 2;; esac; done\nexec "%s" "$@"\n' "$REAL_GREP" > "$tmp/38/stubbin/grep"
+chmod +x "$tmp/38/stubbin/grep"
+expect_fail_dev "A6: host-suite grep hỏng bị bắt" "không đếm được số ca xanh" env PATH="$tmp/38/stubbin:$PATH" CARGO="$tmp/38/stubbin/cargo" bash "$VIS_ROOT/bin/vis-host-suite"
+# 39) vis-gate-windows: không đọc được HEAD cục bộ ⇒ BLOCKED-ENV exit 3
+mkdir -p "$tmp/39/bin" "$tmp/39/stubbin"
+cp "$VIS_ROOT/bin/vis-gate-windows" "$tmp/39/bin/vis-gate-windows"
+printf '#!/bin/sh\necho "head_full: abc"
+' > "$tmp/39/bin/vis-remote"
+chmod +x "$tmp/39/bin/vis-remote"
+printf '#!/bin/sh\nfor a in "$@"; do case "$a" in rev-parse) exit 128;; esac; done\nexec "%s" "$@"\n' "$(command -v git)" > "$tmp/39/stubbin/git"
+chmod +x "$tmp/39/stubbin/git"
+expect_fail_dev "A6: gate-windows HEAD cục bộ hỏng" "không đọc được HEAD cục bộ" env PATH="$tmp/39/stubbin:$PATH" VIS_GATE_WINDOWS_REMOTE=fake bash "$tmp/39/bin/vis-gate-windows" --quick
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"

@@ -44,6 +44,14 @@ printf '%-28s %s\n' ca ket-qua
   fi
 done
 so_ok=$(grep -c -E '^ok [0-9]+ - ' "$LOG" || true)
+# **VD-764 A6**: grep hỏng/rỗng từng làm phép so `-ne` lỗi rồi script rơi xuống nhánh POSIX
+# và exit 0 — xanh giả. Không đếm được số ca xanh ⇒ FAIL.
+case "$so_ok" in
+  '' | *[!0-9]*)
+    echo "vis-host-suite: không đếm được số ca xanh (grep hỏng)" >&2
+    exit 1
+    ;;
+esac
 echo "vis-host-suite: $so_ok/$so_ca ca xanh (nền: $(uname -sm); các nền khác chưa đo)"
 if [ "$so_ok" -ne "$so_ca" ]; then
   echo "vis-host-suite: số ca không khớp suite" >&2

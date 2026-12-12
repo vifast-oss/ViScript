@@ -156,7 +156,12 @@ rule_forbidden_list() {
         }
     ' "${scan[@]}")
     rc=$?
-    if [ $rc -eq 2 ]; then printf '%s\n' "$out" >&2; return 1; fi
+    # **VD-764 A6**: awk chết (rc ≠ 0) không được thành "không có vi phạm".
+    if [ "$rc" -ne 0 ]; then
+        [ -n "$out" ] && printf '%s\n' "$out" >&2
+        [ "$rc" -eq 2 ] || echo "R6: awk hỏng (mã $rc) — không quét được danh sách cấm" >&2
+        return 1
+    fi
     if [ -n "$out" ]; then printf '%s\n' "$out" >&2; return 1; fi
     return 0
 }
@@ -322,18 +327,25 @@ rule_openat2() {
         rm -f "$_tmpf9"
         return 1
     fi
+    local _tmpf9s
+    _tmpf9s="$(mktemp "${TMPDIR:-/tmp}/vis-dev-r9s.XXXXXX")" || { echo "R9: không tạo được tệp tạm sed" >&2; rm -f "$_tmpf9"; return 1; }
     while IFS= read -r f; do
         rel="${f#"$root"/}"
         case "$rel" in crates/vis-host-native/*) continue ;; esac
         if grep -Fxq "$rel" "$list"; then
             continue
         fi
-        if sed 's://.*::' "$f" | grep -qE '(^|[^A-Za-z0-9_])openat2([^A-Za-z0-9_]|$)'; then
+        if ! sed 's://.*::' "$f" >"$_tmpf9s" 2>/dev/null; then
+            echo "R9 $rel: đọc tệp hỏng (sed lỗi) — không kết luận được" >&2
+            found=1
+            continue
+        fi
+        if grep -qE '(^|[^A-Za-z0-9_])openat2([^A-Za-z0-9_]|$)' "$_tmpf9s"; then
             echo "R9 $rel: bản sao openat2 ngoài crates/vis-host-native (ST-310e)" >&2
             found=1
         fi
     done <"$_tmpf9"
-    rm -f "$_tmpf9"
+    rm -f "$_tmpf9" "$_tmpf9s"
     return "$found"
 }
 
@@ -579,6 +591,9 @@ run_rules() {
             # Giữ nguyên hành vi cũ (một `wc` cho mỗi tệp) cho ca hiếm này.
             for f in "${lo[@]}"; do
                 n=$(wc -l <"$f" | tr -d ' ') || { echo "R1: không đếm được $f" >&2; found=1; n=0; }
+                case "$n" in
+                    '' | *[!0-9]*) echo "R1: không đếm được $f (wc trả `$n`)" >&2; found=1; n=0 ;;
+                esac
                 if [ "$n" -gt 1500 ]; then
                     echo "R1 $(relpath "$f"): $n dòng > 1500" >&2
                     found=1
@@ -590,6 +605,9 @@ run_rules() {
                 [ "$k" -ge "$nl" ] && break
                 n="${line#"${line%%[![:space:]]*}"}"
                 n="${n%% *}"
+                case "$n" in
+                    '' | *[!0-9]*) echo "R1: không đếm được ${lo[$k]} (wc trả `$n`)" >&2; found=1; n=0 ;;
+                esac
                 if [ "$n" -gt 1500 ]; then
                     echo "R1 $(relpath "${lo[$k]}"): $n dòng > 1500" >&2
                     found=1

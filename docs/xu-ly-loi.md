@@ -176,3 +176,33 @@ Bẫy thường gặp:
 - **`?` không đổi kiểu lỗi**: hàm khai `Result[_, str]` mà `?` trên `Result[_, Error]` có thể
   qua `vis check` nhưng giá trị lỗi vẫn là `Error`; ghép chuỗi với nó có thể trap. Giữ **cùng
   kiểu lỗi** ở mọi bước.
+
+## 8. Mã lỗi ổn định & thông điệp đa ngữ
+
+Chẩn đoán **của trình biên dịch** (`VSxxxx`) là hợp đồng ổn định: **mã không đổi theo ngôn ngữ**,
+chỉ câu chữ đổi. Tra sổ mã ba ngôn ngữ bằng `vis explain VS0412 --lang en|ja|all` (hoặc đặt
+`VIS_LANG=en`); chẩn đoán runtime hiện vẫn tiếng Việt — lý do và lộ trình 3 pha ở
+[`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Vì mã ổn định, script nên bắt **mã** thay vì so chuỗi.
+
+Lỗi **của chương trình bạn** thì bạn chọn ngôn ngữ: giữ **mã nghiệp vụ ổn định** (một `str`/enum)
+ở tầng logic, chỉ dịch câu `message` ở tầng hiển thị:
+
+```python
+fn loi_cau_hinh(ngon_ngu: str) -> Error:
+    match ngon_ngu:
+        "en": Error(message: "invalid configuration", source: None, span: None)
+        "ja": Error(message: "設定が不正です", source: None, span: None)
+        _: Error(message: "cấu hình không hợp lệ", source: None, span: None)
+
+fn main():
+    let e = loi_cau_hinh("en")
+    print(e.message)          # invalid configuration
+```
+
+Quy tắc thực dụng:
+
+- **Đừng dịch chuỗi đã ghép** (`"kiểu `int` ≠ `str`"`): dịch **mẫu có tham số**, giữ nguyên tên
+  biến/kiểu/số dòng — lý do ở [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) §3.
+- Mã lỗi **không** phụ thuộc locale; đổi ngôn ngữ không được đổi mã (test/script dựa vào mã).
+- `Result[T, str]` đủ cho mã đơn giản (`Err("E_CFG")`); cần ngữ cảnh/nguyên nhân lồng thì dùng
+  `Error{message, source}` như trên.

@@ -124,6 +124,8 @@ khoá sang số/`str`/`char`, hoặc lọc bỏ `NaN` trước khi sort. Chi ti�
 ## 9. Mã lỗi có đổi được sang tiếng Anh/Nhật không?
 
 Có, nhưng **chỉ cho sổ mã**: `vis explain VS0412 --lang en|ja|all` (hoặc đặt `VIS_LANG=en`).
+Khuyến nghị: giữ **mã ổn định**, dịch **mẫu câu có tham số** — đừng mở `VIS_LANG` cho chẩn đoán
+runtime khi câu chi tiết còn ghép tại chỗ (sẽ ra bản dịch nửa Việt nửa Anh).
 Chẩn đoán runtime vẫn tiếng Việt — lý do ổn định thông điệp/golden và lộ trình 3 pha ở
 [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Mã `VSxxxx` không đổi theo ngôn ngữ, nên script
 của bạn có thể bắt mã thay vì so chuỗi.
