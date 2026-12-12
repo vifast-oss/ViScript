@@ -404,8 +404,10 @@ pub(crate) mod strtrim {
     //!
     //! **Tối ưu (VD-270 trim-perf)**: `chars` ≤ [`NGUONG_BANG_TRA`] scalar ⇒ duyệt tuyến tính
     //! (không cấp phát); lớn hơn ⇒ sắp xếp `Vec<char>` **một lần** rồi tìm nhị phân
-    //! O(log |chars|) mỗi scalar. Kết quả không đổi: bảng tra vẫn là **tập** scalar (lặp/bỏ
-    //! trùng như cũ), và ngưỡng chỉ chọn cách tra.
+    //! O(log |chars|) mỗi scalar. **ST-554 F3**: khi `s` dài (> 4096 byte) và tập lớn, dùng
+    //! **bitmap BMP 64K bit** — tra O(1) mỗi scalar, scalar astral (hiếm) vẫn tìm nhị phân
+    //! trên danh sách đã sắp. Kết quả không đổi: bảng tra vẫn là **tập** scalar (lặp/bỏ trùng),
+    //! ngưỡng chỉ chọn cách tra.
 
     use vis_syntax::Span;
 
@@ -430,6 +432,40 @@ pub(crate) mod strtrim {
         }
     }
 
+    /// **ST-554 F3** — tập scalar dạng bitmap cho BMP (U+0000..=U+FFFF) + danh sách đã sắp cho
+    /// scalar astral (hiếm). Dựng một lần/ca; tra BMP O(1).
+    struct TapBmp {
+        bmp: Vec<u64>,
+        astral: Vec<char>,
+    }
+
+    impl TapBmp {
+        fn dung(chars: &str) -> Self {
+            let mut bmp = vec![0u64; 1024];
+            let mut astral = Vec::new();
+            for c in chars.chars() {
+                let u = c as u32;
+                if u < 0x1_0000 {
+                    bmp[(u >> 6) as usize] |= 1u64 << (u & 63);
+                } else {
+                    astral.push(c);
+                }
+            }
+            astral.sort_unstable();
+            astral.dedup();
+            Self { bmp, astral }
+        }
+
+        fn co(&self, c: char) -> bool {
+            let u = c as u32;
+            if u < 0x1_0000 {
+                self.bmp[(u >> 6) as usize] & (1u64 << (u & 63)) != 0
+            } else {
+                self.astral.binary_search(&c).is_ok()
+            }
+        }
+    }
+
     /// Cắt `s` theo `name` (`"str.trim_matches"` / `"str.trim_start_matches"` /
     /// `"str.trim_end_matches"`); `chars` rỗng ⇒ `s` nguyên vẹn, toàn bộ thuộc tập ⇒ `""`.
     pub(crate) fn cat(name: &str, s: &str, chars: &str) -> String {
@@ -437,6 +473,12 @@ pub(crate) mod strtrim {
             return s.to_string();
         }
         if chars.chars().count() > NGUONG_BANG_TRA {
+            // **ST-554 F3**: chuỗi dài mới đáng dựng bitmap 8 KiB; chuỗi ngắn giữ nhị phân
+            // (tránh hồi quy cấp phát ở ca nhỏ).
+            if s.len() > 4096 {
+                let tap = TapBmp::dung(chars);
+                return cat_voi(name, s, |c| tap.co(c));
+            }
             let mut tap: Vec<char> = chars.chars().collect();
             tap.sort_unstable();
             tap.dedup();
@@ -548,6 +590,28 @@ pub(crate) mod strtrim {
                         "lệch kết quả: {name}({s:?}, tập lớn)"
                     );
                 }
+            }
+        }
+
+        #[test]
+        fn bitmap_chuoi_dai_khop_tuyen_tinh() {
+            // Tập > 8 scalar + s > 4096 byte ⇒ nhánh bitmap; đối chiếu tuyến tính.
+            let mut bo = String::new();
+            for c in (0x100u32..0x140).filter_map(char::from_u32) {
+                bo.push(c);
+            }
+            for c in ['đ', '😀', '\u{10FFFF}', '丂', '丁'] {
+                bo.push(c);
+            }
+            let giua = "x".repeat(5000);
+            let s = format!("\u{100}đ😀丂{}丁\u{10FFFF}\u{100}", giua);
+            assert!(s.len() > 4096 && bo.chars().count() > NGUONG_BANG_TRA);
+            for name in TEN {
+                assert_eq!(
+                    cat(name, &s, &bo),
+                    cat_tuyen_tinh(name, &s, &bo),
+                    "bitmap lệch: {name}"
+                );
             }
         }
 
