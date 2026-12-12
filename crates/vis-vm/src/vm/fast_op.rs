@@ -345,4 +345,11 @@ pub(crate) enum FastOp {
         field_const: u32,
         w: u32,
     },
+    /// **ST-575 F10 (VD-650)** — 2 lệnh `IterNext; StoreLocal(s)` trên range không âm
+    /// (opt-bench); 4 lệnh `LoadLocal; Const; Rem; StoreLocal` ngay sau do
+    /// `RemLocalConstAssign` sẵn có gộp tiếp. Hết range ⇒ bail để đường chuẩn pop + nhảy.
+    IterNextStoreLocal {
+        s_dst: u16,
+        w: u32,
+    },
 }

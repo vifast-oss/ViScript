@@ -103,6 +103,8 @@ mod st566_common;
 mod st567_common;
 #[path = "stdlib_it/st569_common.rs"]
 mod st569_common;
+#[path = "stdlib_it/st575_common.rs"]
+mod st575_common;
 #[path = "stdlib_it/stdlib.rs"]
 mod stdlib;
 #[path = "stdlib_it/time_io.rs"]
@@ -163,6 +165,7 @@ mod vd270_split_once;
 mod vd270_split_terminator;
 #[path = "stdlib_it/vd270_splitn.rs"]
 mod vd270_splitn;
+
 #[path = "stdlib_it/vd270_str_is_ascii.rs"]
 mod vd270_str_is_ascii;
 #[path = "stdlib_it/vd270_str_strip.rs"]

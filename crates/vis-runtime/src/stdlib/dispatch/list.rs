@@ -535,6 +535,45 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             Ok(Value::list(vec![Value::list(dung), Value::list(sai)]))
         }
+        // **ST-575 (VD-650)**: `sum_by` — cộng khoá `int` có kiểm tràn (`VS0507`),
+        // khoá khác `int` ⇒ trap `VS0501`; rỗng ⇒ `0`.
+        StdId::ListSumBy => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut acc: i64 = 0;
+            for (i, x) in xs.iter().enumerate() {
+                let k = host.call_1(&args[1], x.clone(), span)?;
+                let Value::Int(n) = k else {
+                    return Err(loi(
+                        format!("`{name}`: khoá phần tử {i} phải `int`, được `{}`", k.show()),
+                        span,
+                    ));
+                };
+                acc = acc.checked_add(n).ok_or_else(|| {
+                    use crate::codes::OVERFLOW;
+                    Abort::Trap(Trap::new(
+                        OVERFLOW,
+                        format!("`{name}`: tràn i64 khi cộng dồn (VD-650)"),
+                        span,
+                    ))
+                })?;
+            }
+            Ok(Value::Int(acc))
+        }
+        // **ST-575 (VD-650)**: `insert` — trả danh sách mới chèn trước `i`;
+        // `0..=len` hợp lệ (`i == len` nối cuối), âm/vượt ⇒ trap `VS0501`; gốc không đổi.
+        StdId::ListInsert => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let i = so(name, &args[1], 1, span)?;
+            if i < 0 || i as usize > xs.len() {
+                return Err(loi(
+                    format!("`{name}`: chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
+                    span,
+                ));
+            }
+            let mut out = xs.to_vec();
+            out.insert(i as usize, args[2].clone());
+            Ok(Value::list(out))
+        }
         _ => unreachable!("dispatch::list::goi chỉ nhận StdId::List*"),
     }
 }

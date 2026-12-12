@@ -1081,6 +1081,23 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 th.st.push(found.unwrap_or(Value::Int(def)));
                 track_dinh(vm, th.st.len(), st_base);
             }
+            FastOp::IterNextStoreLocal { s_dst, w } => {
+                if (s_dst as usize) >= ll || !preflight(vm, 2, w) {
+                    break;
+                }
+                // Xem trước **không tiêu thụ**; biên/hết range ⇒ bail về đường chuẩn.
+                let Some(v) = th.iters.last().and_then(|it| it.range_preview_nonneg()) else {
+                    break;
+                };
+                if let Some(it) = th.iters.last_mut() {
+                    it.range_advance();
+                } else {
+                    break;
+                }
+                commit(vm, 2, w);
+                th.locals[lb + s_dst as usize] = Value::Int(v);
+                pc += 2;
+            }
         }
     }
 

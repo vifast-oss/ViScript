@@ -526,6 +526,22 @@ pub(crate) fn compile_fast_code(
                 }
             }
 
+            // **ST-575 F10 (VD-650)** — 2 lệnh `for x in range: ...` (opt-bench):
+            // `IterNext` vốn không có FastOp nên mỗi vòng phải thoát vòng fast.
+            // Chỉ fuse `IterNext; StoreLocal` khi range không âm (exec kiểm); 4 lệnh
+            // `LoadLocal; Const; Rem; StoreLocal` sau đó do `RemLocalConstAssign` lo.
+            if pc + 2 <= n && no_inner_target(pc, 2) {
+                if let (Instr::IterNext(_), store_s) = (code[pc], code[pc + 1]) {
+                    if let Some(s_dst) = is_store_local(store_s) {
+                        ops[pc] = FastOp::IterNextStoreLocal {
+                            s_dst,
+                            w: sum_w(bw, pc, 2),
+                        };
+                        continue;
+                    }
+                }
+            }
+
             // **ST-570 F8 (VD-648)** — 4 lệnh `a = b; b = t` (fib_iter): đọc cả hai nguồn
             // trước khi ghi nên an toàn cả khi slot chồng nhau; chỉ local, không nhảy vào giữa.
             if pc + 4 <= n && no_inner_target(pc, 4) {

@@ -442,3 +442,76 @@ fn fast_f6_binh_thuong_fuse_alias_key_khong() {
         );
     }
 }
+
+// **ST-575 F10 (VD-650)** — gộp 6 lệnh `IterNext; StoreLocal; LoadLocal; Const; Rem; StoreLocal`
+// trên range không âm (opt-bench); alias `s == i` vẫn đúng thứ tự (đọc giá trị vừa lưu).
+fn iter_rem_code(d: i32, s_dst: u16, i_src: u16, s2_dst: u16) -> Vec<Instr> {
+    vec![
+        Instr::IterNext(d),
+        Instr::StoreLocal(s_dst),
+        Instr::LoadLocal(i_src),
+        Instr::Const(0),
+        Instr::Bin(vis_hir::hir::BinOp::Rem),
+        Instr::StoreLocal(s2_dst),
+    ]
+}
+
+#[test]
+fn fast_iter_next_store_rem_fuse() {
+    let mut vm = vm_with_funcs(
+        vec![f("main", 3, iter_rem_code(6, 1, 1, 2))],
+        vec![vis_bytecode::Const {
+            kind: 0,
+            text: "3".into(),
+        }],
+    );
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::IterNextStoreLocal { s_dst: 1, .. }
+        ),
+        "matcher phải nhận F10"
+    );
+    let mut th = Th::new(vm.m, 0, vec![Value::Int(0); 3], CapturedEnv::Empty);
+    th.iters.push(
+        vis_runtime::iter_items(Value::Range(4, 7, false), vis_syntax::Span::new(0, 0))
+            .expect("iter range"),
+    );
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(vm.steps, 6);
+    assert_eq!(th.locals[1].show(), "4");
+    assert_eq!(th.locals[2].show(), "1");
+    // Lần hai: phần tử 5 ⇒ 5 % 3 = 2 (đặt lại pc vì mẫu kết thúc ở cuối code).
+    th.frames.last_mut().expect("khung").pc = 0;
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(th.locals[1].show(), "5");
+    assert_eq!(th.locals[2].show(), "2");
+}
+
+#[test]
+fn fast_iter_next_store_rem_list_khong_fuse_va_khong_tieu_thu() {
+    let mut vm = vm_with_funcs(
+        vec![f("main", 3, iter_rem_code(6, 1, 1, 2))],
+        vec![vis_bytecode::Const {
+            kind: 0,
+            text: "3".into(),
+        }],
+    );
+    let mut th = Th::new(vm.m, 0, vec![Value::Int(0); 3], CapturedEnv::Empty);
+    th.iters.push(
+        vis_runtime::iter_items(
+            Value::list(vec![Value::Int(9)]),
+            vis_syntax::Span::new(0, 0),
+        )
+        .expect("iter list"),
+    );
+    let r = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(matches!(r, super::fast_exec::FastLoopExit::Fallback));
+    assert_eq!(vm.steps, 0, "bail không được tiêu thụ/đếm bước");
+    assert_eq!(th.locals[1].show(), "0");
+    assert_eq!(
+        th.iters.last().map(|_| 1).unwrap_or(0),
+        1,
+        "iterator còn nguyên"
+    );
+}

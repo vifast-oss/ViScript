@@ -217,6 +217,13 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             Ok(strparse::goi(s))
         }
+        // **ST-575 (VD-650)**: `parse_int_or` — cùng cú pháp chặt như `parse_int`;
+        // sai/tràn ⇒ giá trị mặc định (không trap).
+        StdId::StrParseIntOr => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let mac = so(name, &args[1], 1, span)?;
+            Ok(Value::Int(strparse::parse_int(s).unwrap_or(mac)))
+        }
         // **VD-270 (parse-float)**: cú pháp thập phân Rust (`f64::from_str`: dấu, `.5`/`5.`,
         // mũ) rồi **từ chối non-finite** (`inf`/`NaN`/tràn) ⇒ `None`; underflow `±0.0` vẫn
         // `Some`; sai cú pháp ⇒ `None`, không trap.

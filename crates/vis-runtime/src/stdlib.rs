@@ -158,7 +158,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrIsAlphabetic
         | StdId::StrParseBool | StdId::StrToFixed
         | StdId::StrChars | StdId::StrFromChars | StdId::StrReverse
-        | StdId::StrRemovePrefix | StdId::StrRemoveSuffix => {
+        | StdId::StrRemovePrefix | StdId::StrRemoveSuffix | StdId::StrParseIntOr => {
             dispatch::str::goi(id, args, span)
         }
         StdId::SemverIsValid | StdId::SemverCompare => dispatch::semver::goi(id, args, span),
@@ -176,7 +176,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListFind | StdId::ListPosition | StdId::ListAny | StdId::ListAll
         | StdId::ListStdev | StdId::ListCount | StdId::ListTakeWhile
         | StdId::ListDropWhile | StdId::ListMinBy | StdId::ListMaxBy
-        | StdId::ListRemoveAt => {
+        | StdId::ListRemoveAt | StdId::ListSumBy | StdId::ListInsert => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
@@ -331,6 +331,10 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::MathAcosh
         | StdId::MathAtanh
         | StdId::MathExp2
+        | StdId::MathMinInt
+        | StdId::MathMaxInt
+        | StdId::MathClampInt
+        | StdId::MathSignumInt
         | StdId::MathHypot
         | StdId::MathIsNan
         | StdId::MathIsInf

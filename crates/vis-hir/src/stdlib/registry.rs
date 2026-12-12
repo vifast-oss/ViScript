@@ -492,6 +492,15 @@ std_registry! {
     ListMinBy => "list.min_by": [Ty::List(&Ty::Var(0)), Ty::FnKhoa] -> Ty::Opt(&Ty::Var(0)),
     ListMaxBy => "list.max_by": [Ty::List(&Ty::Var(0)), Ty::FnKhoa] -> Ty::Opt(&Ty::Var(0)),
     ListRemoveAt => "list.remove_at": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::Var(0)),
+    // ----- ST-575 (VD-650): vòng 3 — parse có mặc định + tổng theo khoá -----
+    StrParseIntOr => "str.parse_int_or": [Ty::Str, Ty::Int] -> Ty::Int,
+    ListSumBy => "list.sum_by": [Ty::List(&Ty::Var(0)), Ty::FnKhoa] -> Ty::Int,
+    // ----- ST-575 (VD-650): tiện ích int scalar + chèn danh sách (Iceman) -----
+    MathMinInt => "math.min_int": [Ty::Int, Ty::Int] -> Ty::Int,
+    MathMaxInt => "math.max_int": [Ty::Int, Ty::Int] -> Ty::Int,
+    MathClampInt => "math.clamp_int": [Ty::Int, Ty::Int, Ty::Int] -> Ty::Int,
+    MathSignumInt => "math.signum_int": [Ty::Int] -> Ty::Int,
+    ListInsert => "list.insert": [Ty::List(&Ty::Var(0)), Ty::Int, Ty::Var(0)] -> Ty::List(&Ty::Var(0)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

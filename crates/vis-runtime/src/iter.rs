@@ -65,6 +65,40 @@ impl Iterator for ForIter {
 }
 
 impl ForIter {
+    /// **ST-575 F10 (VD-650)** — xem phần tử kế nếu là **range không âm, chưa hết**;
+    /// `None` (không tiêu thụ gì) cho mọi kiểu khác/range âm/đã hết để VM rơi về đường chuẩn.
+    pub fn range_preview_nonneg(&self) -> Option<i64> {
+        match &self.kind {
+            ForIterKind::Range {
+                cur,
+                end,
+                incl,
+                done,
+            } => {
+                if *done || *cur < 0 {
+                    return None;
+                }
+                let het = if *incl { *cur > *end } else { *cur >= *end };
+                if het {
+                    return None;
+                }
+                Some(*cur)
+            }
+            _ => None,
+        }
+    }
+
+    /// **ST-575 F10 (VD-650)** — tiêu thụ **đúng một** phần tử range đã xem bằng
+    /// [`Self::range_preview_nonneg`]; tràn `i64::MAX` ⇒ đánh dấu hết như `next`.
+    pub fn range_advance(&mut self) {
+        if let ForIterKind::Range { cur, done, .. } = &mut self.kind {
+            match cur.checked_add(1) {
+                Some(n) => *cur = n,
+                None => *done = true,
+            }
+        }
+    }
+
     /// **ST-412e**: lấy Rc stream để kéo lười qua `stream_next_rc` (cần host).
     pub fn stream_rc(&self) -> Option<Rc<RefCell<VisStream>>> {
         match &self.kind {
