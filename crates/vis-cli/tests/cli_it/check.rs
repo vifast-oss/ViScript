@@ -597,3 +597,24 @@ fn fix_ap_dung_cho_module() {
     assert!(!sau.contains("contains"), "{sau}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-756a (VD-790)** — `--fix` chèn `use std.<m>` khi `VS0301` báo module chưa `use`; không nhân đôi.
+#[test]
+fn fix_chen_use_std() {
+    let d = tmp_dir("fixuse");
+    let p = d.join("a.vis");
+    std::fs::write(
+        &p,
+        "# SPDX-License-Identifier: MIT OR Apache-2.0\n\nfn main():\n    print(json.encode({\"a\": 1}))\n",
+    )
+    .expect("ghi tệp");
+    let o = run_strs(&["--fix", "--dry-run", p.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(stderr(&o).contains("Thêm `use std.json`"), "{}", stderr(&o));
+    let o = run_strs(&["--fix", p.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(0), "{}{}", stdout(&o), stderr(&o));
+    let sau = std::fs::read_to_string(&p).unwrap();
+    assert!(sau.contains("use std.json"), "{sau}");
+    assert_eq!(sau.matches("use std.json").count(), 1, "{sau}");
+    let _ = std::fs::remove_dir_all(&d);
+}

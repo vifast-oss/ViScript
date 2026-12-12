@@ -58,6 +58,59 @@ struct GoiYSua {
     end: usize,
 }
 
+/// **ST-756a (VD-790)** — gợi ý chèn `use std.<m>` khi gặp `VS0301` dạng
+/// "module `std.<m>` chưa được `use`". Mẫu thông điệp do `vis-types` sinh (có test khoá mẫu);
+/// nếu mẫu đổi, chỉ mất gợi ý, không đổi chẩn đoán. Chèn sau khối dòng trống/chú thích `#` đầu tệp.
+fn goi_y_use_std(
+    d: &vis_syntax::Diagnostic,
+    rel: &str,
+    loaded: &modules::Loaded,
+) -> Option<GoiYSua> {
+    if d.code.short != "VS0301" {
+        return None;
+    }
+    let i = d.message.find("module `std.")?;
+    let sau = &d.message[i + "module `std.".len()..];
+    let j = sau.find('`')?;
+    let m = &sau[..j];
+    if m.is_empty()
+        || !m
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+        || !d.message.contains("chưa được `use`")
+    {
+        return None;
+    }
+    let text = loaded.files.iter().find(|f| f.rel == rel)?.text.as_str();
+    let needle = format!("use std.{m}");
+    if text
+        .lines()
+        .any(|l| l.trim() == needle || l.trim().starts_with(&(needle.clone() + " ")))
+    {
+        return None;
+    }
+    let mut off = 0usize;
+    for line in text.split_inclusive('\n') {
+        let t = line.trim();
+        if t.is_empty() || t.starts_with('#') {
+            off += line.len();
+        } else {
+            break;
+        }
+    }
+    let (line, col) = vis_loader::modules::vi_tri(text, vis_syntax::Span::new(off, off));
+    Some(GoiYSua {
+        title: format!("Thêm `use std.{m}`"),
+        replacement: format!("use std.{m}\n"),
+        line,
+        col,
+        end_line: line,
+        end_col: col,
+        start: off,
+        end: off,
+    })
+}
+
 /// Tệp trong `check --json`: `rel` để khớp chẩn đoán, `hien` để in (tệp chính = đường dẫn đối số).
 struct TepJson {
     rel: String,
@@ -281,22 +334,27 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
                 continue;
             }
         }
-        let suggestion = d.suggestion.as_ref().and_then(|g| {
-            let text = loaded.files.iter().find(|f| &f.rel == rel)?.text.as_str();
-            let (line, col) = vis_loader::modules::vi_tri(text, g.span);
-            let (end_line, end_col) =
-                vis_loader::modules::vi_tri(text, vis_syntax::Span::new(g.span.end, g.span.end));
-            Some(Box::new(GoiYSua {
-                title: g.title.clone(),
-                replacement: g.replacement.clone(),
-                line,
-                col,
-                end_line,
-                end_col,
-                start: g.span.start,
-                end: g.span.end,
-            }))
-        });
+        let suggestion = match d.suggestion.as_ref() {
+            Some(g) => loaded.files.iter().find(|f| &f.rel == rel).map(|f| {
+                let text = f.text.as_str();
+                let (line, col) = vis_loader::modules::vi_tri(text, g.span);
+                let (end_line, end_col) = vis_loader::modules::vi_tri(
+                    text,
+                    vis_syntax::Span::new(g.span.end, g.span.end),
+                );
+                Box::new(GoiYSua {
+                    title: g.title.clone(),
+                    replacement: g.replacement.clone(),
+                    line,
+                    col,
+                    end_line,
+                    end_col,
+                    start: g.span.start,
+                    end: g.span.end,
+                })
+            }),
+            None => goi_y_use_std(d, rel, &loaded).map(Box::new),
+        };
         diags.push(ChanDoanCheck {
             ma,
             line: d.line,
@@ -504,7 +562,7 @@ fn sua_mot_tep(
             "`{hien}` không ở dạng NFC/LF — không sửa để tránh lệch vị trí"
         ));
     }
-    sua.retain(|(_, a, b)| a < b && *b <= raw.len());
+    sua.retain(|(_, a, b)| a <= b && *b <= raw.len());
     sua.sort_by_key(|(_, a, _)| *a);
     let mut giu: Vec<(&GoiYSua, usize, usize)> = Vec::new();
     let mut cuoi = 0usize;
@@ -553,7 +611,7 @@ fn run_check_fix(args: &[&String], cho_ngoai: bool, kiem_kieu: bool, dry_run: bo
                     continue;
                 }
                 if let Some(g) = &d.suggestion {
-                    if g.start < g.end {
+                    if g.start <= g.end {
                         sua.push((g, g.start, g.end));
                     }
                 }

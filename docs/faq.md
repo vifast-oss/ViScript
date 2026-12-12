@@ -195,8 +195,9 @@ vis check --fix --dry-run app.vis
 vis check --fix app.vis
 ```
 
-Chỉ sửa **tệp chính**, tệp phải ở dạng **NFC/LF** (CRLF bị từ chối), và chỉ chẩn đoán có
-`suggestion`; `--fix` không đi với `--json`/`--stdin`. Chi tiết: [`cli.md`](cli.md) §2.
+Sửa **mọi tệp của chương trình** (tệp chính + module được `use`), kể cả chèn `use std.<module>`
+còn thiếu; tệp phải ở dạng **NFC/LF** (CRLF bị từ chối). `--fix` không đi với `--json`/`--stdin`.
+Chi tiết: [`cli.md`](cli.md) §2.
 
 ## 14. Làm sao trả JSON từ server?
 
