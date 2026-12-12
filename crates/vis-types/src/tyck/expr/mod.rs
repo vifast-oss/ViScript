@@ -16,6 +16,7 @@ mod goi;
 mod kenh;
 /// **ST-61**: phụ trợ thuần (tách cùng lý do R1).
 pub(super) mod phu;
+mod provenance;
 mod toan_tu;
 use phu::{builtin_value_ty, static_key};
 

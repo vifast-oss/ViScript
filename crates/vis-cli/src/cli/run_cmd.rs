@@ -8,6 +8,9 @@ use crate::cli::run::{
 use crate::*;
 use vis_cli::net::Net as HostNet;
 
+mod co;
+use co::{doc_co, Co};
+
 mod host_fs;
 use host_fs::HostFs;
 use vis_host_native::env::EnvHostNative;
@@ -23,208 +26,36 @@ pub(crate) use ho_tro::{
 /// `vis run [--tap] [--stdin] <tệp.vis> [-- args…]` — parse → lower → check → **VM (mặc định)** hoặc interp (`--interp`) (ST-14, ST-425).
 /// **VD-270**: `--stdin` thay tệp bằng bộ đệm UTF-8, tên ảo `-`, luôn **script mode**.
 pub(crate) fn run_run(rest: &[String]) -> ExitCode {
-    let mut tap = false;
-    let mut dung_vm = true;
-    // **ST-292 (P4)**: số worker evaluator; mặc định 1 = đường cũ, không đổi default.
-    let mut workers = 1usize;
-    let mut da_dat_workers = false;
-    let mut dump = false;
-    let mut dung_cache = true;
-    let mut dump_deps = false;
-    // **ST-72 (VD-106 (2))**: in quyền khai báo của `main` rồi exit 0, **không** chạy.
-    let mut dry = false;
-    // **ST-73 (VD-107)**: probe Landlock (chỉ đọc) + mức cưỡng chế runtime; **không** chạy chương trình.
-    let mut sandbox_check = false;
-    // **ST-132 (VD-120)**: cưỡng chế **thật** bằng kernel (Landlock) khi chạy — opt-in, chỉ Linux.
-    let mut sandbox = false;
-    // **ST-72b (VD-103)**: `--grant <tên>=<path>` thay root của cap đã khai (không thêm quyền mới).
-    let mut grants: Vec<(String, String)> = Vec::new();
-    let mut explain_perms = false;
-    // **VD-241 pre-merge §8 (2026-11-19)**: opt-in thông điệp thô từ SQLite (có thể chứa SQL
-    // fragment/bound values); mặc định mọi thông điệp từ SQLite chỉ gồm mã lỗi + tên lớp + offset.
-    let mut sqlite_debug = false;
-    // **ST-81 (VD-108)**: mọi truy cập fs/net phải nằm trong `cap` đã khai (mặc định: không siết).
-    let mut strict_caps = false;
-    // **ST-130 (VD-124)**: thoát **tường minh** khỏi chế độ siết mặc định khi chương trình dùng gói
-    // (`use pkg.*`) — khi đó in **một** dòng cảnh báo ra stderr.
-    let mut no_strict_caps = false;
-    // **ST-395b (Sóng 84)**: `--audit-caps` — chỉ ghi nhận thiếu quyền, không chặn.
-    let mut audit_caps = false;
-    // `vis run --no-extern`: tắt chương trình ngoài (lệnh lạ ⇒ `VS0601`).
-    let mut co_no_extern = false;
-    // **VD-270**: nguồn chương trình là **stdin** (tệp ảo `-`), không phải đường tệp.
-    let mut stdin_ra = false;
-    // **ST-426 (VD-507)**: `-e '<mã>'` — chạy một đoạn mã như tệp ảo `-` (như `--stdin`).
-    let mut ma_nguon: Option<String> = None;
-    // **VD-270**: `--time` — in một dòng đồng hồ tường quanh **đúng lời gọi runtime** ra stderr.
-    let mut do_thoi_gian = false;
-    // **ST-290 (VD-273)**: ngân sách thực thi ngữ nghĩa — mặc định 40M, đổi bằng một trong hai cờ.
-    let mut ngan_sach = NganSach::MacDinh;
-    let mut da_chon_budget = false;
-    let mut tep: Option<String> = None;
-    // **ST-711 (VD-762)**: chỉ số token tệp trong `rest` — cần khi chạy lại gói `.visb`.
-    let mut tep_i: Option<usize> = None;
-    let mut prog_args: Vec<String> = Vec::new();
-    let mut mock_tep: Option<String> = None;
-    let mut i = 0;
-    while i < rest.len() {
-        match rest[i].as_str() {
-            "--tap" => tap = true,
-            // **ST-425 (VD-507)**: VM là **mặc định**; `--vm` giữ để tương thích script cũ.
-            // `--interp` chọn engine thông dịch HIR (tham chiếu/debug) — cùng ngữ nghĩa.
-            "--vm" => dung_vm = true,
-            "--interp" => dung_vm = false,
-            // **ST-292 (P4)**: `--workers <N>` — N=1 giữ đường cũ; N=0/không phải số ⇒ lỗi dùng.
-            "--workers" => {
-                i += 1;
-                let Some(v) = rest.get(i) else {
-                    eprintln!("vis run: `--workers` cần số nguyên >= 1");
-                    return ExitCode::from(2);
-                };
-                match v.parse::<usize>() {
-                    Ok(0) => {
-                        eprintln!("vis run: `--workers 0` không hợp lệ (phải >= 1)");
-                        return ExitCode::from(2);
-                    }
-                    Ok(n) => {
-                        workers = n;
-                        da_dat_workers = true;
-                    }
-                    Err(_) => {
-                        eprintln!("vis run: `--workers {v}` phải là số nguyên >= 1");
-                        return ExitCode::from(2);
-                    }
-                }
-            }
-            "--dump-bytecode" => dump = true,
-            // ST-23: cache bytecode bật **mặc định** cho đường VM; `--no-cache` để tắt.
-            "--no-cache" => dung_cache = false,
-            // ST-25: in cây phụ thuộc của module.
-            "--dump-deps" => dump_deps = true,
-            "--dry" => dry = true,
-            "--strict-caps" => strict_caps = true,
-            "--no-strict-caps" => no_strict_caps = true,
-            "--audit-caps" => audit_caps = true,
-            "--sandbox-check" => sandbox_check = true,
-            "--sandbox" => sandbox = true,
-            "--grant" => {
-                i += 1;
-                let Some(v) = rest.get(i) else {
-                    eprintln!("vis run: `--grant` cần giá trị dạng <tên>=<đường-dẫn>");
-                    return ExitCode::from(2);
-                };
-                let Some((ten, duong)) = v.split_once('=') else {
-                    eprintln!("vis run: `--grant {v}` phải dạng <tên>=<đường-dẫn>");
-                    return ExitCode::from(2);
-                };
-                grants.push((ten.to_string(), duong.to_string()));
-            }
-            // ST-27: in nhật ký quyền trước mỗi lần chạy chương trình ngoài.
-            "--explain-perms" => explain_perms = true,
-            // VD-241 pre-merge §8: thông điệp thô từ SQLite (chỉ khi user chủ động bật).
-            "--sqlite-debug" => sqlite_debug = true,
-            // ST-27: tắt chương trình ngoài ⇒ lệnh lạ `VS0601`.
-            "--no-extern" => co_no_extern = true,
-            // **VD-270**: đọc chương trình từ stdin (tệp ảo `-`).
-            "--stdin" => stdin_ra = true,
-            // **ST-426 (VD-507)**: `vis run -e '<mã>'` — chạy một dòng, không cần tệp.
-            "-e" => {
-                i += 1;
-                let Some(code) = rest.get(i) else {
-                    eprintln!("vis run: `-e` cần mã nguồn sau nó");
-                    return ExitCode::from(2);
-                };
-                if ma_nguon.is_some() {
-                    eprintln!("vis run: chỉ nhận một `-e`");
-                    return ExitCode::from(2);
-                }
-                ma_nguon = Some(code.clone());
-            }
-            // **VD-270**: đo đồng hồ tường quanh lời gọi runtime (xem `usage_run`/`in_thoi_gian`).
-            "--time" => do_thoi_gian = true,
-            // **ST-290 (VD-273)**: ngân sách ngữ nghĩa của lần chạy.
-            "--max-budget" => {
-                if da_chon_budget {
-                    eprintln!("vis run: chỉ nhận **một** cờ ngân sách");
-                    return ExitCode::from(2);
-                }
-                i += 1;
-                let Some(v) = rest.get(i) else {
-                    eprintln!("vis run: `--max-budget` cần số nguyên dương");
-                    return ExitCode::from(2);
-                };
-                match doc_gioi_han(v) {
-                    Ok(n) => ngan_sach = NganSach::GioiHan(n),
-                    Err(e) => {
-                        eprintln!("vis run: {e}");
-                        return ExitCode::from(2);
-                    }
-                }
-                da_chon_budget = true;
-            }
-            "--unlimited-budget" => {
-                if da_chon_budget {
-                    eprintln!("vis run: chỉ nhận **một** cờ ngân sách");
-                    return ExitCode::from(2);
-                }
-                ngan_sach = NganSach::KhongGioiHan;
-                da_chon_budget = true;
-            }
-            // ST-42: `FsHost` **mock tất định** từ kịch bản JSON (test hermetic).
-            "--fs-mock" => {
-                if i + 1 >= rest.len() {
-                    eprintln!("vis run: `--fs-mock` cần đường dẫn tệp kịch bản");
-                    return ExitCode::from(2);
-                }
-                i += 1;
-                mock_tep = Some(rest[i].clone());
-            }
-            "--" => {
-                prog_args = rest[i + 1..].to_vec();
-                break;
-            }
-            a if a.starts_with('-') => {
-                eprintln!("vis run: không hỗ trợ cờ `{a}`");
-                return ExitCode::from(2);
-            }
-            a => {
-                if tep.is_some() {
-                    eprintln!("vis run: chỉ nhận **một** tệp");
-                    return ExitCode::from(2);
-                }
-                tep = Some(a.to_string());
-                tep_i = Some(i);
-            }
-        }
-        i += 1;
-    }
-    // **VD-270/ST-426**: `--stdin`/`-e` là nguồn chương trình **riêng** — không lẫn với tệp.
-    let nguon_chuoi = stdin_ra || ma_nguon.is_some();
-    if stdin_ra && ma_nguon.is_some() {
-        eprintln!("vis run: `--stdin` không đi với `-e`");
-        return usage_run();
-    }
-    if nguon_chuoi {
-        if let Some(t) = &tep {
-            eprintln!("vis run: `--stdin` không đi với tệp `{t}` (chỉ một nguồn chương trình)");
-            return usage_run();
-        }
-        // Ba cờ chỉ có nghĩa với **đường dẫn tệp**; stdin không có tên ổn định để in/nạp lại.
-        for (bat, ten) in [
-            (dump, "--dump-bytecode"),
-            (dump_deps, "--dump-deps"),
-            (dry, "--dry"),
-        ] {
-            if bat {
-                eprintln!("vis run: không hỗ trợ `{ten}` khi dùng --stdin");
-                return usage_run();
-            }
-        }
-    }
-    let tep = match tep {
-        Some(t) => t,
-        None if nguon_chuoi => "-".to_string(),
-        None => return usage_run(),
+    let Co {
+        tap,
+        dung_vm,
+        mut workers,
+        da_dat_workers,
+        dump,
+        mut dung_cache,
+        dump_deps,
+        dry,
+        sandbox_check,
+        sandbox,
+        grants,
+        explain_perms,
+        sqlite_debug,
+        strict_caps,
+        no_strict_caps,
+        audit_caps,
+        co_no_extern,
+        stdin_ra,
+        nguon_chuoi,
+        ma_nguon,
+        do_thoi_gian,
+        ngan_sach,
+        tep,
+        tep_i,
+        prog_args,
+        mock_tep,
+    } = match doc_co(rest) {
+        Ok(c) => c,
+        Err(e) => return e,
     };
     // **ST-711 (VD-762)**: gói `.visb` ⇒ giải nén ra thư mục tạm rồi chạy lại chính binary này
     // với **nguyên** `rest` (thay token tệp gói bằng tệp chính đã giải nén) — giữ cwd/stdio/mọi cờ.
