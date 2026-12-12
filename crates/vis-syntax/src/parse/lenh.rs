@@ -157,6 +157,24 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn stmt(&mut self) -> PResult<Node> {
+        // **ST-630 (VD-696)**: người quen Python viết `import`/`def`/`class` ở đầu câu.
+        // Hai định danh liền nhau không hợp lệ trong ViScript, nên chỉ gợi ý khi chắc chắn.
+        if self.tok().kind == Kind::Ident && self.tok_at(1).kind == Kind::Ident {
+            match self.tok().text.as_str() {
+                "import" => {
+                    return Err(
+                        self.err_here("ViScript dùng `use std.<module>` (không dùng `import`)")
+                    )
+                }
+                "def" => {
+                    return Err(self.err_here("ViScript dùng `fn tên(...):` (không dùng `def`)"))
+                }
+                "class" => {
+                    return Err(self.err_here("ViScript dùng `type`/`enum` (không dùng `class`)"))
+                }
+                _ => {}
+            }
+        }
         match self.tok().kind {
             Kind::Kw => match self.tok().text.as_str() {
                 "let" => self.let_stmt(),

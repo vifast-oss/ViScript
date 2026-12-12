@@ -295,3 +295,34 @@ fn ten_quen_thuoc_python_js_duoc_goi_y() {
         assert!(all.contains(thong), "[{tag}] cần gợi ý `{thong}`: {all}");
     }
 }
+
+#[test]
+fn tu_khoa_python_duoc_goi_y_cu_phap() {
+    for (tag, src, thong) in [
+        (
+            "import",
+            "import std.fs\nfn main():\n    print(1)\n",
+            "`use std.<module>`",
+        ),
+        (
+            "def",
+            "def f():\n    print(1)\nfn main():\n    f()\n",
+            "dùng `fn tên(...):`",
+        ),
+        (
+            "class",
+            "fn main():\n    class A:\n        print(1)\n",
+            "không dùng `class`",
+        ),
+        (
+            "fstring",
+            "fn main():\n    print(f\"chào {1}\")\n",
+            "không dùng tiền tố `f`",
+        ),
+    ] {
+        let (c, out, err) = chay(tag, src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{tag}] phải đỏ: {all}");
+        assert!(all.contains(thong), "[{tag}] cần gợi ý `{thong}`: {all}");
+    }
+}

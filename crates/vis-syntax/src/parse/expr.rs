@@ -546,6 +546,14 @@ impl<'a> Parser<'a> {
                 elems.push(Elem::Node(Box::new(goi)));
                 return Ok(self.node(NodeKind::SpawnExpr, elems));
             }
+            // **ST-630 (VD-696)**: Python viết `f"chào {ten}"`; ViScript nội suy trực tiếp.
+            Kind::Ident
+                if matches!(t.text.as_str(), "f" | "F") && self.tok_at(1).kind == Kind::Str =>
+            {
+                return Err(self.err_here(
+                    "chuỗi nội suy viết trực tiếp `\"chào {ten}\"` (không dùng tiền tố `f`)",
+                ));
+            }
             Kind::Ident => {
                 let e = self.bump();
                 return Ok(self.node(NodeKind::Ident, vec![e]));
