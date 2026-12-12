@@ -3,11 +3,10 @@
 # Định dạng: <đường-dẫn tương đối><TAB><trần dòng>; trần phải bằng ĐÚNG `wc -l` hiện tại
 # và CHỈ được giảm (so với bản ở HEAD hoặc tệp trỏ bởi `VIS_R1_BASE`). Tệp mới > 1.000 dòng
 # không được thêm mục — phải tách tệp. Số mục phải khớp header `đóng băng N mục`.
-# đóng băng 7 mục
+# đóng băng 6 mục
 crates/vis-cli/src/cli/run_cmd.rs	1020
 crates/vis-types/src/lower/expr.rs	1059
 crates/vis-types/src/lower/expr/goi.rs	1329
 crates/vis-types/src/tyck/expr/phu.rs	1040
 crates/vis-types/src/tyck/mod.rs	1180
-crates/vis-vm/src/vm/fast_code.rs	1375
 crates/vis-vm/src/vm/fast_exec.rs	1130
