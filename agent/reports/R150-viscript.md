@@ -110,3 +110,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `parse_type` bắt token `|` sau kiểu và báo `VS0201: ViScript không có kiểu hợp A | B; dùng enum, dyn Trait, hoặc tách hàm` (không đụng `|>`).
 - Test `st590_kieu_hop` 2 ca let/return; `lang_it` **649→651**.
 - `gate --fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0` (76,2 s); API/VBC1 không đổi.
+
+## 13. Phụ lục — vá phòng thủ #235 (`ST-593`, `VD-658`)
+
+- Thêm `cur_impl_trait` + `impl_cung_trait`; `lower_fn`/`chuan_bi_impl` lọc ứng viên theo chiều trait, giữ ưu tiên full `Type` rồi fallback `ten_kieu` trong cùng trait.
+- Không đổi shape `impls`, không nới `VS0302` (luật VD-600 Q-F); chỉ HIR của chương trình đã bị chối mới tách sym.
+- Test `st593_impl_trait` 3 ca (P, Hop[T], đường sạch); `types_it` **221→224**.
+- `gate --fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0` (76,7 s).

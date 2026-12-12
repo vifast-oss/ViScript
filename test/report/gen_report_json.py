@@ -896,6 +896,7 @@ ROUNDS[150] = {
         "ST-585": [],
         "ST-585a": [],
         "ST-590": [],
+        "ST-593": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -912,6 +913,7 @@ ROUNDS[150] = {
         "ST-585": "DONE: API 381→386 (list.drop_last/split_at/repeat + sqlite.as_str/as_float); 3 ca parity; stdlib_it 380, host_parity 91; gate PASS, diff 100k lech=0",
         "ST-585a": "DONE: fake cargo vis-up 1.100.1 + dọn quota /tmp; net_update PASS 0,17 s; gate --fast PASS",
         "ST-590": "DONE: parse_type báo VS0201 kèm gợi ý khi gặp kiểu hợp A | B; 2 ca st590; lang_it 651; gate PASS, diff 100k lech=0",
+        "ST-593": "DONE: vá phòng thủ #235 — tra sym theo chiều trait ở lower_fn/chuan_bi_impl; 3 ca st593, types_it 224; gate PASS, diff 100k lech=0",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

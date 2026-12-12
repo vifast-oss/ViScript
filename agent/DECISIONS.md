@@ -9419,3 +9419,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sửa**: cuối `parse_type`, nếu token kế là `|` (không phải `|>`), báo `VS0201` với thông điệp "ViScript không có kiểu hợp `A | B`; dùng `enum`, `dyn Trait`, hoặc tách hàm". Áp cho mọi vị trí kiểu (let/var/param/return/field), không đụng `|>` pipeline.
 - **Test**: `lang_it/st590_kieu_hop.rs` 2 ca (let + return), khẳng định exit 1, `VS0201`, thông điệp có "không có kiểu hợp"; `lang_it` **649→651**.
 - **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0** (76,2 s). Không đổi VBC1/ABI/API; 0 dep mới.
+
+### VD-658 — ST-593: vá phòng thủ #235 — tra `sym` theo chiều trait ở `lower_fn`/`chuan_bi_impl` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp Iceman + Muse vòng 8 (ST-587) cùng kết luận: **GO vá phòng thủ B1**, **NO-GO mở khoá bộ ba `(trait, type, method)`/nới `VS0302`** trong sóng này (trái VD-600 Q-F/Q-A; cần VD mới đảo luật).
+- **Sửa**: thêm `cur_impl_trait` (set/restore trong `lower_impl`) + helper `impl_cung_trait(sym, trait)` tra chiều trait từ bản ghi chung `symbols.impls`; `lower_fn` và `sig::chuan_bi_impl` lọc ứng viên theo trait, giữ ưu tiên full `Type` (ST-529a) rồi fallback `ten_kieu` **trong cùng trait**. Không đổi shape bảng cục bộ `impls`; derives/wrapper giữ `None`/`Show`/`Eq` như cũ.
+- **Hành vi**: chương trình sạch không đổi (khoá bộ ba duy nhất theo Q-F); chỉ HIR của chương trình **đã bị `VS0302` chối** mới tách sym. `VS0302` và `VS0403` giữ nguyên.
+- **Test**: `types_it/st593_impl_trait` 3 ca — hai trait cùng `(P, m)` tách sym, hai trait cùng `(Hop[T], m)` tách sym, đường sạch 0 chẩn đoán; `types_it` **221→224**.
+- **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0** (76,7 s). Không đổi VBC1/ABI/API; 0 dep mới.
