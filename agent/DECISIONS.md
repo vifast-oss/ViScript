@@ -9867,3 +9867,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sửa docs kèm**: `xu-ly-danh-sach` phân biệt `push` trên `var` (tại chỗ) vs `let` (trả mới); `xu-ly-du-an` sửa "thiếu test/sem exit 2".
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse đo fast-path/COW và chạy thật `vis test` các cờ; Iceman đối chiếu `fast_code.rs`/`fast_exec.rs`/`vistest*`.
 - **Cổng docs**: `doc-python-smoke` **157 khối OK**; `docs-check` **308 liên kết / 80 tệp**.
+
+### VD-711 — ST-652: gợi ý method kiểu Python/JS trên list/map *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Python/JS gọi `xs.append`, `xs.extend`, `xs.remove`, `xs.pop`, `xs.indexOf`, `xs.removeAt`, `m.items()`, `m.update(...)`; checker chỉ báo “`list[int]` không có trường …” (thậm chí gợi ý `["items"]` sai hướng).
+- **Sửa**: `tyck/truong.rs` mở rộng `goi_y_map`: list `append` ⇒ `push` (nêu var/let), `extend` ⇒ `list.concat`, `remove` ⇒ `remove_at`/`filter`, `pop` ⇒ `last()`/`remove_at`, `indexOf`/`removeAt` ⇒ snake_case; map `items` ⇒ `m.keys()` + `m[k]`, `update` ⇒ `map.merge`.
+- **Test**: `st592_chan_doan` thêm 7 ca; `lang_it` **697→698**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 3 hàng.

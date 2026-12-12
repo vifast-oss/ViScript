@@ -424,3 +424,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-kiem-thu.md`: `test fn`/assert, fixture `.out` byte/`.err`, TAP/exit, `--filter/--fail-fast/--repeat/--shuffle --seed/--shard/--jobs/--slowest/--json/--timeout`, CI, bẫy.
 - Sửa: `push` trên `var` tại chỗ vs `let` trả mới; thiếu `test/sem` là exit 2.
 - `doc-python-smoke` **157 khối**; `docs-check` **308 liên kết / 80 tệp**.
+
+## 66. Phụ lục — method kiểu Python/JS (`ST-652`, `VD-711`)
+
+- list: `append`⇒`push`, `extend`⇒`list.concat`, `remove`⇒`remove_at`/`filter`, `pop`⇒`last()`, `indexOf`/`removeAt`⇒snake_case.
+- map: `items`⇒`m.keys()` + `m[k]`, `update`⇒`map.merge`; giữ mã `VS0403`.
+- `st592_chan_doan` thêm 7 ca; `lang_it` **697→698**; gate PASS, `vis-diff 100000` `lech=0`.

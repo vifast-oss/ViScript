@@ -3063,3 +3063,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-649 | **(ST-649 · `VD-709`) gợi ý tên container** | ST-648 / VD-709 | 0,1 ngày | DONE | DONE: dict/Dict/Map/List/array/Set; lang_it 697; gate PASS, diff lech=0 |
 | ST-650 | **(ST-650 · `VD-710`) trang `docs/xu-ly-hieu-nang.md`** | ST-649 / VD-710 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối + bảng số đo; smoke 157, docs 308/80 |
 | ST-651 | **(ST-651 · `VD-710`) trang `docs/xu-ly-kiem-thu.md`** | ST-650 / VD-710 | 0,4 ngày | DONE | DONE: 7 mục, 2 python + 5 bash; smoke 157, docs 308/80 |
+| ST-652 | **(ST-652 · `VD-711`) gợi ý method kiểu Python/JS** | ST-651 / VD-711 | 0,1 ngày | DONE | DONE: append/extend/remove/pop/indexOf/removeAt/items/update; lang_it 698; gate PASS, diff lech=0 |
