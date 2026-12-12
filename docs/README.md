@@ -18,6 +18,7 @@
 | [`xu-ly-json.md`](xu-ly-json.md) | Hướng dẫn thực hành JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON, bẫy. |
 | [`xu-ly-csv.md`](xu-ly-csv.md) | Hướng dẫn thực hành CSV: parse/encode, header → records, chọn cột, tổng hợp nhóm, delimiter, ghi theo schema, bẫy. |
 | [`huong-dan-etl.md`](huong-dan-etl.md) | Hướng dẫn đầu-cuối ETL: `vis new --template etl`, CSV → nhóm/tổng/sắp xếp → JSON, `proc.exit`, kiểm thử shell, bẫy. |
+| [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) | Hướng dẫn đầu-cuối API JSON + SQLite: CRUD `/notes`, `http.json`, `sqlite` tham số hoá, curl, triển khai, bẫy. |
 | [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) | Hướng dẫn thực hành thời gian UTC: from_utc/format/parse_utc, duration, đo monotonic, chia ngày, bẫy. |
 | [`xu-ly-chuoi.md`](xu-ly-chuoi.md) | Hướng dẫn thực hành chuỗi: scalar/byte/grapheme, slice, 7 hàm tách, trim/tìm/thay, parse số, đệm, bẫy. |
 | [`xu-ly-loi.md`](xu-ly-loi.md) | Hướng dẫn thực hành lỗi: `Option`/`Result`, `?`, `else`, `??`/`?.`, trap vs `Err`, `Error` nominal, bẫy. |

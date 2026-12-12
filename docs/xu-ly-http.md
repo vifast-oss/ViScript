@@ -206,7 +206,8 @@ fn main():
 ```
 
 Chạy rồi `curl -i http://127.0.0.1:8080/health`. Ví dụ đầy đủ:
-[`../vi-du/http-server.vis`](../vi-du/http-server.vis).
+[`../vi-du/http-server.vis`](../vi-du/http-server.vis); API CRUD + SQLite:
+[`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
 
 Trần fail-closed (ADR-018 §3): header + dòng yêu cầu **64 KiB** (431), body **8 MiB** (413),
 `Content-Length` + `Transfer-Encoding` cùng lúc ⇒ 400, chunked ⇒ 501, mỗi lần đọc chờ **5 000 ms**
