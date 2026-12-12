@@ -10328,3 +10328,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `vis doc --std` (không nhận `<path>`): sinh danh sách từ `vis_hir::stdlib::FUNCS` + `chu_ky`, nhóm theo `MODULES` (27), sắp tên trong mỗi module. `--format md|json|html`; `--out` chỉ với `html`, ghi `index.html`; cặp `--std <path>` ⇒ exit 2.
 - **Không đổi**: `API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ CLI dev + tài liệu.
 - **Bằng chứng**: 1 ca `cli_it` mới (md có `## std.str` + `str.trim(str) -> str`; json có `"modules"`/`"name":"str.trim"`; html escape `-&gt;`; `--out` ghi `index.html`; `--std` + path exit 2); docs `cli.md` + `thu-vien-chuan.md`.
+
+### VD-772 — ST-738: tài liệu triển khai webhook + ví dụ nhiều tuyến (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `http.serve`/`serve_once` đã có (`VD-766`) nhưng thiếu hướng dẫn đưa lên máy chủ; người dùng dễ mở trực tiếp cổng không TLS hoặc quên khai `cap[Net]`.
+- **Quyết định**: thêm `docs/xu-ly-http.md` §8.2 — Caddy/nginx làm TLS + giới hạn body, unit systemd hardening (`NoNewPrivileges`, `ProtectSystem=strict`, `ReadWritePaths`), log qua `journalctl`, dừng SIGTERM (chưa shutdown mềm), healthcheck; thêm `vi-du/webhook-don-gian.vis` (GET `/health` JSON, POST `/echo` trả body, còn lại 404).
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; ví dụ **không** vào smoke vì `serve` chặn — kiểm bằng `vis check` + `curl` tay (đã ghi trong đầu tệp).
+- **Bằng chứng**: `vis check` xanh; `curl /health` ⇒ 200 JSON, `POST /echo` ⇒ 200 `xin chào`.

@@ -356,3 +356,13 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `"name":"str.trim"`; html escape `-&gt;`; `--out` ghi `index.html`; `--std` + path exit 2.
 - Docs `cli.md` + `thu-vien-chuan.md`; không đổi `API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Cổng**: `gate --fast` PASS **4805**, smoke 256/256; `vis-diff 100000` `lech=0`.
+
+## 23. Tài liệu triển khai webhook + ví dụ nhiều tuyến (ST-738)
+
+- `VD-772`: `docs/xu-ly-http.md` §8.2 — Caddy/nginx TLS + `client_max_body_size 8m`, systemd
+  hardening (`NoNewPrivileges`, `ProtectSystem=strict`, `ReadWritePaths`), log `journalctl`,
+  dừng SIGTERM (chưa shutdown mềm), healthcheck, cảnh báo không mở cổng trực tiếp.
+- `vi-du/webhook-don-gian.vis`: `GET /health` → JSON, `POST /echo` → body, còn lại 404.
+- `vis check` xanh; `curl /health` 200 JSON, `POST /echo` 200 `xin chào`; ví dụ **không** vào smoke
+  vì `serve` chặn (đã ghi lý do trong tệp). Không đổi API.
+- **Cổng**: `gate --fast` PASS **4805**, smoke 256/256; `vis-diff 100000` `lech=0`.
