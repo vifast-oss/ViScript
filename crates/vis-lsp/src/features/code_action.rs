@@ -7,8 +7,9 @@
 use std::collections::BTreeSet;
 
 use vis_core::value::Value;
-use vis_hir::hir::{HExpr, HItem, HStmt};
-use vis_syntax::Mode;
+use vis_hir::hir::{FnKind, HExpr, HItem, HStmt};
+use vis_hir::ty::Type;
+use vis_syntax::{Kind, Mode};
 
 use super::dinh_dang::edit_toan_tep;
 use super::jsonrpc::{m, phan_hoi, s};
@@ -424,6 +425,191 @@ fn quickfix_use_std(kq: &KetQua, uri: &str, mode: Mode, ctx_diags: &[Value]) -> 
     actions
 }
 
+/// Loại `cap[...]` của một kiểu tham số đã resolve (`cap[Dir]` ⇒ `Some("Dir")`).
+fn cap_kind(ty: &Type) -> Option<&str> {
+    let Type::TypeRef { name, args } = ty else {
+        return None;
+    };
+    if name != "cap" || args.len() != 1 {
+        return None;
+    }
+    match &args[0] {
+        Type::TypeRef { name, args } if args.is_empty() => Some(name.as_str()),
+        _ => None,
+    }
+}
+
+/// Tên tham số chưa dùng: `base`, `base2`, `base3`…
+fn ten_chua_dung(base: &str, da_dung: &mut BTreeSet<String>) -> String {
+    if da_dung.insert(base.to_string()) {
+        return base.to_string();
+    }
+    let mut i = 2u32;
+    loop {
+        let ten = format!("{base}{i}");
+        if da_dung.insert(ten.clone()) {
+            return ten;
+        }
+        i += 1;
+    }
+}
+
+/// Khai báo cap an toàn mặc định: Dir = cwd, Net = loopback, Proc = không allowlist.
+fn cap_decl(kind: &str, ten: &str) -> Option<String> {
+    match kind {
+        "Dir" => Some(format!("{ten}: cap[Dir] @ p\".\"")),
+        "Net" => Some(format!("{ten}: cap[Net] @ \"localhost\"")),
+        "Proc" => Some(format!("{ten}: cap[Proc]")),
+        _ => None,
+    }
+}
+
+/// **B5b (VD-764)** — quick-fix thêm tham số `cap[...]` còn thiếu cho `main` khi thân hàm gọi
+/// `fs.*`/`net.*`/`proc.*`. Trả `(byte chèn, có tham số sẵn, các loại cap thiếu)`.
+fn cap_con_thieu(kq: &KetQua, mode: Mode) -> Option<(usize, bool, Vec<&'static str>)> {
+    if matches!(mode, Mode::Command) {
+        return None;
+    }
+    let f = kq.hir.items.iter().find_map(|it| match it {
+        HItem::Fn(f) if f.name == "main" && f.kind == FnKind::Fn => Some(f),
+        _ => None,
+    })?;
+    let mut da_khai: BTreeSet<&str> = BTreeSet::new();
+    for p in &f.params {
+        if let Some(k) = cap_kind(&p.ty) {
+            da_khai.insert(k);
+        }
+    }
+    let parsed = vis_syntax::parse(&kq.text, mode);
+    let toks = &parsed.cst.tokens;
+    let mut thay_main = false;
+    let mut chen: Option<usize> = None;
+    let mut sau_chen = 0usize;
+    let mut can: BTreeSet<&'static str> = BTreeSet::new();
+    for (i, t) in toks.iter().enumerate() {
+        if t.span.start < f.span.start || t.span.end > f.span.end {
+            continue;
+        }
+        if !thay_main && t.kind == Kind::Ident && t.text == "main" {
+            thay_main = true;
+            continue;
+        }
+        if thay_main && chen.is_none() && t.is_punct("(") {
+            chen = Some(t.span.end);
+            sau_chen = i + 1;
+            continue;
+        }
+        if !thay_main || t.kind != Kind::Ident {
+            continue;
+        }
+        let Some(dot) = toks.get(i + 1) else { continue };
+        let Some(ham) = toks.get(i + 2) else { continue };
+        if !dot.is_punct(".") || ham.kind != Kind::Ident {
+            continue;
+        }
+        // Bỏ qua `obj.fs.read` (không phải module toàn cục) và module **chưa** `use`
+        // (khi đó quick-fix `use std.*` mới là sửa đúng, không thêm cap nửa vời).
+        if i > 0 && toks[i - 1].is_punct(".") {
+            continue;
+        }
+        if !da_co_use(&kq.text, &t.text) {
+            continue;
+        }
+        match t.text.as_str() {
+            "fs" => {
+                can.insert("Dir");
+            }
+            "net" => {
+                can.insert("Net");
+            }
+            "proc" => {
+                can.insert("Proc");
+            }
+            _ => {}
+        }
+    }
+    let chen = chen?;
+    let thieu: Vec<&'static str> = can.into_iter().filter(|k| !da_khai.contains(k)).collect();
+    if thieu.is_empty() {
+        return None;
+    }
+    let co_san = toks
+        .get(sau_chen)
+        .map(|t| !t.is_punct(")"))
+        .unwrap_or(false);
+    Some((chen, co_san, thieu))
+}
+
+/// **B5b (VD-764)** — một quick-fix gộp mọi `cap[...]` còn thiếu vào chữ ký `main`.
+fn quickfix_cap(kq: &KetQua, uri: &str, mode: Mode) -> Vec<Value> {
+    let Some((byte, co_san, thieu)) = cap_con_thieu(kq, mode) else {
+        return Vec::new();
+    };
+    let mut da_dung: BTreeSet<String> = kq
+        .hir
+        .items
+        .iter()
+        .find_map(|it| match it {
+            HItem::Fn(f) if f.name == "main" => Some(f),
+            _ => None,
+        })
+        .map(|f| f.params.iter().map(|p| p.name.clone()).collect())
+        .unwrap_or_default();
+    let mut decls = Vec::new();
+    let mut nhan = Vec::new();
+    for kind in &thieu {
+        let base = match *kind {
+            "Dir" => "dir",
+            "Net" => "net_cap",
+            _ => "proc_cap",
+        };
+        let ten = ten_chua_dung(base, &mut da_dung);
+        if let Some(d) = cap_decl(kind, &ten) {
+            decls.push(d);
+            nhan.push(format!("cap[{kind}]"));
+        }
+    }
+    if decls.is_empty() {
+        return Vec::new();
+    }
+    let new_text = if co_san {
+        format!("{}, ", decls.join(", "))
+    } else {
+        decls.join(", ")
+    };
+    let (line, character) = super::vi_tri::vi_tri_utf16(&kq.text, byte);
+    let edit = m(vec![
+        (
+            "range",
+            m(vec![
+                (
+                    "start",
+                    m(vec![
+                        ("line", Value::Int(line as i64)),
+                        ("character", Value::Int(character as i64)),
+                    ]),
+                ),
+                (
+                    "end",
+                    m(vec![
+                        ("line", Value::Int(line as i64)),
+                        ("character", Value::Int(character as i64)),
+                    ]),
+                ),
+            ]),
+        ),
+        ("newText", s(&new_text)),
+    ]);
+    vec![m(vec![
+        ("title", s(&format!("Thêm {} cho `main`", nhan.join(" + ")))),
+        ("kind", s(LOAI_QUICKFIX)),
+        (
+            "edit",
+            m(vec![("changes", m(vec![(uri, Value::list(vec![edit]))]))]),
+        ),
+    ])]
+}
+
 /// Phản hồi `textDocument/codeAction`.
 pub fn tra_loi(
     kq: &KetQua,
@@ -450,6 +636,7 @@ pub fn tra_loi(
 
     if cho_phep(only, LOAI_QUICKFIX) {
         actions.extend(quickfix_use_std(kq, uri, mode, ctx_diags));
+        actions.extend(quickfix_cap(kq, uri, mode));
     }
 
     phan_hoi(id, Value::list(actions))

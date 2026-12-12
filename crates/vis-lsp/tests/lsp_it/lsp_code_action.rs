@@ -481,3 +481,140 @@ fn lsp_code_action_vish_dung_che_do_lenh() {
     assert_eq!(code, 0, "stderr: {err}");
     assert_eq!(frame_cuoi(&out), r#"{"jsonrpc":"2.0","id":2,"result":[]}"#);
 }
+
+/// **B5b (VD-764)** — quick-fix thêm `cap[Proc]` cho `main` khi thân gọi `proc.run`.
+#[test]
+fn lsp_code_action_them_cap_proc() {
+    let text =
+        "use std.proc\n\nfn main():\n    let _ = proc.run(\"echo\", [\"x\"], \"\")\n    ()\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    let i = ds
+        .iter()
+        .position(|a| {
+            matches!(a, Value::Map(kv)
+                if truong_chuoi(kv, "kind") == "quickfix"
+                    && truong_chuoi(kv, "title").contains("cap[Proc]"))
+        })
+        .unwrap_or_else(|| panic!("thiếu quick-fix cap[Proc]: {ds:?}"));
+    let Value::Map(action) = &ds[i] else {
+        panic!("action phải là object")
+    };
+    let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
+    assert_eq!(edits.len(), 1);
+    let moi = ap_dung(text, &edits[0]);
+    assert!(
+        moi.contains("fn main(proc_cap: cap[Proc]):"),
+        "edit phải thêm tham số cap[Proc]: {moi}"
+    );
+    let p = std::env::temp_dir().join(format!("vis-cap-proc-{}.vis", std::process::id()));
+    std::fs::write(&p, &moi).unwrap();
+    let o = Command::new(crate::common::vis_bin())
+        .args(["check", p.to_str().unwrap()])
+        .output()
+        .expect("chạy vis check");
+    let _ = std::fs::remove_file(&p);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "sau quick-fix phải check được: {}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+}
+
+/// **B5b (VD-764)** — gộp `cap[Dir]` + `cap[Net]` vào **một** chỗ sửa, không đụng `main` khác.
+#[test]
+fn lsp_code_action_them_cap_dir_net_gop() {
+    let text = "use std.fs\nuse std.net\n\nfn main():\n    let _ = fs.read(\"a\")\n    let _ = net.listen(\"127.0.0.1:0\")\n    ()\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    let i = ds
+        .iter()
+        .position(|a| {
+            matches!(a, Value::Map(kv)
+                if truong_chuoi(kv, "kind") == "quickfix"
+                    && truong_chuoi(kv, "title").contains("cap[Dir]")
+                    && truong_chuoi(kv, "title").contains("cap[Net]"))
+        })
+        .unwrap_or_else(|| panic!("thiếu quick-fix gộp cap[Dir]+cap[Net]: {ds:?}"));
+    let Value::Map(action) = &ds[i] else {
+        panic!("action phải là object")
+    };
+    let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
+    assert_eq!(edits.len(), 1);
+    let moi = ap_dung(text, &edits[0]);
+    assert!(
+        moi.contains("fn main(dir: cap[Dir] @ p\".\", net_cap: cap[Net] @ \"localhost\"):"),
+        "edit phải thêm cả hai cap đúng thứ tự: {moi}"
+    );
+    let p = std::env::temp_dir().join(format!("vis-cap-dirnet-{}.vis", std::process::id()));
+    std::fs::write(&p, &moi).unwrap();
+    let o = Command::new(crate::common::vis_bin())
+        .args(["check", p.to_str().unwrap()])
+        .output()
+        .expect("chạy vis check");
+    let _ = std::fs::remove_file(&p);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "sau quick-fix phải check được: {}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+}
+
+/// **B5b (VD-764)** — đã khai đủ cap ⇒ không sinh quick-fix trùng.
+#[test]
+fn lsp_code_action_khong_them_cap_trung() {
+    let text = "use std.proc\n\nfn main(proc_cap: cap[Proc]):\n    let _ = proc.run(\"echo\", [\"x\"], \"\")\n    ()\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    assert!(
+        !ds.iter().any(|a| matches!(a, Value::Map(kv)
+            if truong_chuoi(kv, "kind") == "quickfix" && truong_chuoi(kv, "title").contains("cap["))),
+        "không được thêm cap trùng: {ds:?}"
+    );
+}
+
+/// **B5b (VD-764)** — chỉ xét thân `main`; hàm phụ gọi `fs.*` không kéo cap vào `main`.
+#[test]
+fn lsp_code_action_cap_chi_xet_than_main() {
+    let text =
+        "use std.fs\n\nfn phu():\n    let _ = fs.read(\"a\")\n    ()\n\nfn main():\n    print(1)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    assert!(
+        !ds.iter().any(|a| matches!(a, Value::Map(kv)
+            if truong_chuoi(kv, "kind") == "quickfix" && truong_chuoi(kv, "title").contains("cap["))),
+        "không được thêm cap cho main khi chỉ hàm phụ dùng fs: {ds:?}"
+    );
+}
