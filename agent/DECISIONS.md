@@ -9251,3 +9251,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`, median 15): `opt-bench` **20→17 ms (−15%)**; `mapbench` 16 ms không đổi (15/15), `listbench/trim-matches/writebench/fib_rec/map_lookup/sieve` 0,0%; stdout không đổi.
 - **Test**: 3 unit `fast_unwrap_or_const_*` (Some/None, bail non-Option, đích nhảy sai không fuse); gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 71,0 s).
 - **Không đổi**: API-STD 340/VBC1/ABI/Value 32 B; không dep mới.
+
+### VD-637 — Sóng ST-557: hai API mới `fs.remove_dir` / `fs.remove_all` (API-STD 342) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `fs.remove` chỉ xoá **tệp**; không có API xoá thư mục nên ví dụ `vi-du/tep-walk.vis` (ST-551) phải bỏ lại thư mục rỗng trong temp. Hai cặp subagent (Iceman/Muse) cùng đề xuất bổ sung, Muse nêu 4 điểm cứng (openat, mock, chặn gốc cap, API/docs).
+- **Bổ sung**: `fs.remove_dir(path)` xoá **một thư mục rỗng** (tệp/symlink/còn nội dung ⇒ `Err`); `fs.remove_all(path)` xoá **đệ quy** (gốc phải thư mục thật; symlink bên trong bị xoá **chính nó**, không đi theo; từ chối xoá chính gốc `cap`). Cả hai append **cuối** registry, giữ nguyên index cũ; `API-STD = 342`, 26 module.
+- **An toàn**: trên Unix có `cap`, `FsGuard` đi đường `openat` như `remove` — `xoa_dir_rong` (`unlinkat(REMOVEDIR)`) và `xoa_cay` (mở từng cấp `NOFOLLOW`, `statat(SYMLINK_NOFOLLOW)`, symlink ⇒ `unlinkat` chính nó; `ELOOP/XDEV/NOTDIR` ⇒ `VS0604`). Không `unsafe`; fallback path-based giữ nguyên hành vi cũ cho host không cap.
+- **Test**: `st557_fs_remove` — parity interp/VM cho thư mục rỗng, non-empty, `remove` trên thư mục, tệp ở gốc `remove_all`; ca symlink (link trong cây bị xoá, đích ngoài còn nguyên; symlink ở gốc ⇒ `Err`); harness host parity mở rộng 83→85 hàm (thêm lời gọi thật trong `SRC_FS`).
+- **Cổng**: `gate --fast` PASS nhiều lần; `vis-diff 100000` **lech=0**; docs-check 220 liên kết. Docs: SPEC §8.3 + tóm tắt, CHEAT-SHEET, thu-vien-chuan, COMPATIBILITY, README, web 342; `vi-du/tep-walk.vis` dọn cây bằng `remove_all`.
+- **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.

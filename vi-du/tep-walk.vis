@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# Cây tệp tạm dưới env.temp_dir(): walk/glob, copy, size, write_bytes; xoá tệp cuối
-# (chưa có API xoá thư mục nên hai thư mục rỗng còn lại trong temp_dir).
+# Cây tệp tạm dưới env.temp_dir(): walk/glob, copy, size, write_bytes; cuối cùng
+# remove_all dọn cả cây (symlink bên trong bị xoá chính nó, không đi theo).
 # Chạy: ./vis run --no-strict-caps vi-du/tep-walk.vis  (cần std.fs)
 use std.env
 use std.fs
@@ -37,6 +37,6 @@ fn main():
     match fs.size(raw):
         Ok(n): print("size raw.bin: {n}")
         Err(e): print("lỗi size raw: " + e.message)
-    for p in [a, path.join(goc, "b.txt"), raw, path.join(sub, "c.txt"), path.join(sub, "d.md")]:
-        fs.remove(p)
-    print("đã xoá tệp tạm")
+    match fs.remove_all(goc):
+        Ok(_): print("đã dọn cây tạm")
+        Err(e): print("lỗi dọn: " + e.message)
