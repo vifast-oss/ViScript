@@ -141,6 +141,23 @@ fn main():
     print(str.slice("ViScript", -4, 99))    # ript
 ```
 
+Các hàm cùng họ (không trap trừ khi ghi rõ):
+
+| Hàm | Nghĩa |
+|---|---|
+| `str.starts_with(s, p)` / `str.ends_with(s, p)` | tiền tố/hậu tố, so theo **chuỗi con** (không phải scalar). |
+| `str.is_ascii_alphanumeric(s)` | `A-Z a-z 0-9`; chuỗi rỗng ⇒ `false`. |
+| `str.is_ascii_digit(s)` | chỉ `0-9`; rỗng ⇒ `false`. |
+| `str.is_ascii_whitespace(s)` | khoảng trắng ASCII; rỗng ⇒ `false`. |
+| `str.is_blank(s)` | rỗng **hoặc** mọi scalar là khoảng trắng Unicode ⇒ `true` (`""` ⇒ `true`). |
+| `str.replace_last(s, from, to)` | thay **lần cuối**; `from` không có ⇒ nguyên văn. |
+| `str.rsplit(s, sep)` | tách từ phải; kết quả **đảo** so với `str.split` (`"a,b,c"` ⇒ `["c","b","a"]`). |
+| `str.rsplit_once(s, sep)` | `Some([trước, sau])` tại dấu **cuối** (`"a=b=c"` ⇒ `["a=b","c"]`); không có ⇒ `None`. |
+| `str.strip_suffix(s, p)` | bỏ hậu tố một lần ⇒ `str?`; không khớp ⇒ `None`. |
+| `str.trim_start/trim_end(s)` | bỏ khoảng trắng Unicode một phía. |
+| `str.trim_matches(s, p)` | bỏ lặp `p` ở **cả hai** phía (`"xxabcxx"` ⇒ `"abc"`). |
+| `str.trim_start_matches`/`str.trim_end_matches(s, p)` | như trên, một phía. |
+
 Mẫu đầy đủ: [`../vi-du/chuoi-bao-cao.vis`](../vi-du/chuoi-bao-cao.vis),
 [`../vi-du/chuoi-unicode.vis`](../vi-du/chuoi-unicode.vis). Hướng dẫn thực hành: [`xu-ly-chuoi.md`](xu-ly-chuoi.md).
 
@@ -193,6 +210,17 @@ fn main():
         print(k, v)                              # a 2 / b 1
     print(map.from_entries([("x", 1), ("x", 2)]))  # {"x": 2} — tuple → map, last-wins
 ```
+
+Bảng bổ sung (cùng họ, đều trả list/map **mới**, không sửa tại chỗ):
+
+| Hàm | Nghĩa |
+|---|---|
+| `list.contains(xs, v)` / `list.index_of` / `list.last_index_of` | tìm theo `==` của ngôn ngữ; `index_of`/`last_index_of` trả `int?`, `contains` = `index_of(...).is_some()`. `NaN` không bằng chính nó nên không bao giờ khớp. |
+| `list.reverse(xs)` | đảo thứ tự, trả list mới. |
+| `list.product(xs)` | tích `int` trái→phải; rỗng ⇒ `1`; tràn ⇒ `VS0507`. |
+| `list.sort_desc(xs)` / `list.sort_by_desc(xs, khoa)` | sắp **giảm**, **ổn định**; `sort_by_desc` nhận hàm khoá `int|str`; phần tử/khoá không so được hoặc `NaN` ⇒ trap. |
+| `list.min_float(xs)` / `list.max_float(xs)` | `float?`; rỗng ⇒ `None`; có `NaN` ở **bất kỳ** vị trí ⇒ `None`; bằng nhau giữ phần tử **đầu**. |
+| `map.filter(m, f)` | giữ cặp khi `f(k, v) == true`; trả map mới **giữ thứ tự chèn**; predicate trả không phải `bool` ⇒ trap. |
 
 Mẫu đầy đủ: [`../vi-du/danh-sach-nang-cao.vis`](../vi-du/danh-sach-nang-cao.vis),
 [`../vi-du/thong-ke.vis`](../vi-du/thong-ke.vis), [`../vi-du/danh-sach.vis`](../vi-du/danh-sach.vis).
@@ -269,6 +297,18 @@ fn main():
 ```
 
 Xem thêm hướng dẫn thực hành: [`xu-ly-json.md`](xu-ly-json.md). CSV: [`xu-ly-csv.md`](xu-ly-csv.md).
+
+Bảng bóc kiểu còn lại (đều **không trap**, sai kiểu/thiếu ⇒ `None`):
+
+| Hàm | Nghĩa |
+|---|---|
+| `json.as_bool(v)` | chỉ `Bool` ⇒ `bool?`. |
+| `json.as_float(v)` | `Num(Int)` hoặc `Num(Float)` hữu hạn ⇒ `float?`. |
+| `json.as_list(v)` | chỉ `Arr` ⇒ `list[Json]?`. |
+| `json.is_null(v)` | `v` là `Null` ⇒ `true` (khác `as_*` trả `None`). |
+| `json.get_path_bool/get_path_float(v, "a.b")` | gộp `get_path` + `as_*` theo dot-path. |
+| `json.pointer_bool(v, "/a/0")` | như `get_path_bool` nhưng theo **JSON Pointer** RFC 6901 (`~0`/`~1`). |
+| `json.pointer_float(v, "/a/0")` | như `get_path_float` nhưng theo JSON Pointer. |
 
 - `json.set_path`/`remove_path` dùng **dot-path** (`a.b.0`) nên khoá chứa dấu chấm không
   sửa được; `json.set_pointer`/`remove_pointer` nhận **JSON Pointer** RFC 6901
@@ -411,6 +451,19 @@ fn main():
     print(path.is_relative("/a"))            # false
 ```
 
+Bảng bổ sung cho đường dẫn (thuần chuỗi, không chạm đĩa):
+
+| Hàm | Nghĩa |
+|---|---|
+| `path.dirname(p)` | thư mục cha; `"/a"` ⇒ `"/"`, `"a"`/`""` ⇒ `"."`. |
+| `path.ext(p)` | phần mở rộng **không** dấu chấm; `"a.tar.gz"` ⇒ `"gz"`, `".bashrc"`/`"a"` ⇒ `""`. |
+| `path.stem(p)` | tên tệp bỏ phần mở rộng; `".bashrc"` ⇒ `".bashrc"` (tệp ẩn không có ext). |
+| `path.with_file_name(p, ten)` | thay **thành phần cuối** bằng `ten` (không chuẩn hoá `..`/`//`). |
+| `path.is_abs(p)` / `path.is_absolute(p)` | hai tên **cùng nghĩa** (đường dẫn tuyệt đối theo từ vựng); `""` ⇒ `false`. |
+
+`fs.is_symlink(p)` kiểm **chính** `p` (không đi theo link) ⇒ `Result[bool, Error]`;
+`fs.read_link(p)` đọc đích của symlink ⇒ `Result[str, Error]` (không phải symlink ⇒ `Err`).
+
 `fs.copy_all(src, dst)`: tệp ⇒ như `fs.copy`; thư mục ⇒ chép cả cây, **từ chối đích đã tồn tại**
 (không ghi đè), bỏ qua symlink; lỗi giữa chừng trả `Err`, không rollback.
 
@@ -476,6 +529,11 @@ fn main():
         Err(e): print(e.message)
 ```
 
+`semver.is_valid(s)` chỉ kiểm cú pháp SemVer 2.0.0 (`bool`, **không** trap/không `Err`);
+`semver.compare(a, b)` trả `-1/0/1` hoặc `Err` khi một chuỗi sai. `url.encode(s)` percent-encode
+giữ `A-Z a-z 0-9 - . _ ~`; `url.decode(s)` giải mã `%XX` (**không** đổi `+` thành space) và
+`Err` khi `%` hỏng; `url.join(base, rel)` theo RFC 3986 (base không tuyệt đối ⇒ `Err`).
+
 Mẫu: [`../vi-du/url-truy-van.vis`](../vi-du/url-truy-van.vis),
 [`../vi-du/log-analyzer.vis`](../vi-du/log-analyzer.vis).
 Hướng dẫn thực hành regex (validate, nhóm bắt, thay `$1`, cờ inline, bẫy ASCII): [`xu-ly-regex.md`](xu-ly-regex.md).
@@ -519,6 +577,11 @@ fn main():
     print(math.signum(-0.0))
     print(math.is_finite(1.0))
 ```
+
+`crypto.sha256_bytes`/`crypto.sha512_bytes` nhận `list[int]` byte (0..=255) và trả **hex
+chữ thường**; khác `crypto.sha256/sha512` nhận `str`. `rand.bool()` trả 50/50;
+`rand.float()` trả `[0.0, 1.0)` (53 bit mantissa, **không bao giờ** `1.0`) — cả hai vẫn là PRNG
+phi mã hoá, xem cảnh báo ở [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
 
 Mẫu: [`../vi-du/bytes-bam.vis`](../vi-du/bytes-bam.vis).
 Hướng dẫn thực hành ngẫu nhiên/băm/base64 (seed tất định, HMAC, `ct_eq`, URL-safe): [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
@@ -567,6 +630,13 @@ fn main():
         Err(e): print("lỗi đọc: " + e.message)
 ```
 
+`env.os()`/`env.arch()` trả hằng chuỗi của nền (`"linux"`/`"macos"`/`"windows"`,
+`"x86_64"`/`"aarch64"`…). `env.home_dir()` ⇒ `str?` (`HOME` hoặc `USERPROFILE`; thiếu/không
+UTF-8 ⇒ `None`), `env.temp_dir()` ⇒ `Result[str, Error]` (đường dẫn tạm có thể lỗi),
+`env.vars()` ⇒ **bản chụp** toàn bộ biến môi trường dạng `map[str, str]` sắp theo tên.
+`env.parse(chuỗi)` đọc nội dung `.env` ⇒ `Result[map[str, str], Error]`, **không** đọc môi
+trường tiến trình. `io.eprintln(s)` như `io.eprint` nhưng thêm `\n` và xả stderr.
+
 Cần `use std.json` cho `json.get_path`. Mẫu đầy đủ:
 [`../vi-du/args-log.vis`](../vi-du/args-log.vis), [`../vi-du/cli-chao.vis`](../vi-du/cli-chao.vis).
 Hướng dẫn thực hành CLI/môi trường/log (`main(argv)`, `args.parse`, `env`, `io`, `proc.run`): [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md).
@@ -582,6 +652,22 @@ Biên IEEE (đã đo): `atan(±inf)=±π/2`, `atan(NaN)=NaN`, miền `(-π/2, π
 Hyperbolic/exp2 (ST-536): `sinh/asinh` giữ dấu `-0.0`, `sinh(±inf)=±inf`; `cosh(0)=1`,
 `cosh(±inf)=+inf`; `acosh(x<1)=NaN`, `acosh(1)=+0.0`; `atanh(±1)=±inf`, `atanh(|x|>1)=NaN`;
 `exp2(10)=1024`, `exp2(1024)=+inf`, `exp2(-inf)=+0.0`.
+
+Bảng bổ sung (IEEE-754, **không trap** trừ `math.abs_int(i64::MIN)`):
+
+| Hàm | Nghĩa |
+|---|---|
+| `math.abs_int(n)` | trị tuyệt đối `int`; `i64::MIN` ⇒ trap `VS0501` (không biểu diễn được). |
+| `math.atan2(y, x)` | góc `atan(y/x)` đúng góc phần tư (tham số **y trước**, như C/Rust). |
+| `math.ceil(x)` | trần ⇒ `float`. |
+| `math.trunc(x)` | bỏ phần lẻ về 0 ⇒ `float`. |
+| `math.round(x)` | làm tròn nửa ra xa 0 (`2.5` ⇒ `3`, `-2.5` ⇒ `-3`). |
+| `math.hypot(x, y)` | `sqrt(x² + y²)` chống tràn/underflow (`hypot(3,4) = 5`). |
+| `math.ln(x)` | log tự nhiên; `x < 0` ⇒ `NaN`, `x == 0` ⇒ `-inf`. |
+| `math.log2(x)` | log cơ số 2; miền như `ln`. |
+| `math.log10(x)` | log cơ số 10; miền như `ln`. |
+| `math.pi()` | hằng số π (`float`). |
+| `math.is_inf(x)` | `true` cho `±inf` (bù `is_nan`/`is_finite`). |
 
 ```python
 use std.json
@@ -629,6 +715,18 @@ Hướng dẫn thực hành số/tiền (chọn int đồng, làm tròn, %, pars
 Tham số đặt bằng dấu `?` và truyền theo đúng thứ tự trong `list[SqlValue]` — thiếu hoặc thừa tham số đều là `Err(Error)`; đừng nối chuỗi SQL bằng tay.
 Mẫu đầy đủ (transaction + NULL): [`../vi-du/sqlite-giao-dich.vis`](../vi-du/sqlite-giao-dich.vis).
 `journal_mode(h)` **chỉ đọc** chế độ hiện tại của connection (`memory` với `:memory:`, `delete` với tệp mới) — hàm này không đặt được mode, và ghi `PRAGMA journal_mode = …` cũng bị chặn.
+**Bảng metadata & chẩn đoán** (đều chỉ **đọc**, trả `Result`, không trap):
+
+| Hàm | Nghĩa |
+|---|---|
+| `sqlite.open_with(path, tao_moi, cho_ms)` | như `sqlite.open` nhưng đặt `create_if_missing` và thời gian chờ khoá (ms). |
+| `sqlite.explain(h, sql, params)` | `EXPLAIN QUERY PLAN` cho `SELECT`/`WITH` ⇒ `RowSet` kế hoạch; loại câu khác ⇒ `Err`. |
+| `sqlite.index_columns(h, index)` | cột của index theo `seqno` ⇒ `list[str]`; thiếu/autoindex ⇒ `[]`. |
+| `sqlite.primary_keys(h, table)` | cột khoá chính theo thứ tự `pk` ⇒ `list[str]`; không PK/view ⇒ `[]`. |
+| `sqlite.schema_version(h)` / `sqlite.user_version(h)` / `sqlite.application_id(h)` | `PRAGMA` tương ứng ⇒ `int`; DDL/ghi dữ liệu không đổi `user_version`/`application_id` (lưu theo tệp). |
+| `sqlite.data_version(h)` | bộ đếm thay đổi **do connection khác** commit vào cùng DB ⇒ `int`; ghi của chính connection không đổi. |
+| `sqlite.database_list(h)` | `PRAGMA database_list` ⇒ `list[RowSet]` (`seq`, `name`, `file`), sắp theo `seq`. |
+
 **Bẫy NULL:** dựng giá trị NULL bằng `SqlValue.Null()` (**có ngoặc**), nhưng pattern trong `match` viết trần `Null:` (dạng có tiền tố `SqlValue.Null:` cũng được) — hai phía là hai cú pháp khác nhau.
 
 ```python
@@ -750,6 +848,16 @@ webpki-roots) tới host bất kỳ, vẫn qua `cap[Net]`. Trần: phản hồi 
 vượt ⇒ `Err`, không OOM. `post_json` đặt `Content-Type: application/json`. HTTP đồng bộ chiếm
 luồng nên server phải là **tiến trình khác**; ví dụ dưới cần một mock nhỏ ở `127.0.0.1:8765`
 (`/x` → `200`, `/redir` → `302` + `Location: /x`).
+
+Tên đầy đủ của các biến thể timeout/ghi đè:
+
+| Hàm | Nghĩa |
+|---|---|
+| `http.get_resp_timeout(url, ms)` | `get_resp` với hạn `ms` (không theo redirect). |
+| `http.head_timeout(url, ms)` | `head` với hạn `ms`. |
+| `http.request_timeout(url, method, body, headers, ms)` | `request` đủ method/body/header + hạn. |
+| `http.patch(url, body)` | `PATCH` body `str`, trả `HttpResp` cho mọi mã (không theo redirect). |
+| `net.connect_timeout(addr, ms)` | `net.connect` với hạn riêng (mặc định `connect` là 1000 ms). |
 
 `http.get_json(url)` ghép `http.get` + `json.decode` một bước: 2xx ⇒ decode **strict** ⇒
 `Result[Json, Error]`; lỗi HTTP/mạng/JSON đều là `Err` (dữ liệu, không trap). Chạy được cả

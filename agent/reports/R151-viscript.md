@@ -189,3 +189,9 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   vi/en/ja + `Error.message`; 5 ca × 2 engine. [`vi-du/http-server-thu-cong.vis`](../../vi-du/http-server-thu-cong.vis)
   — HTTP/1.1 một yêu cầu bằng `std.net` (listen/accept/read/write, tự parse dòng đầu, tự tính
   `Content-Length`); 3 ca × 2 engine. Tổng smoke **196/196 PASS**.
+- **Phủ tài liệu API**: rà `agent/API-STD.txt` với `docs/**/*.md` — trước lát này **71/401**
+  tên hàm không xuất hiện; đã bổ sung bảng ngữ nghĩa cho `str.*` (vị từ/trim/rsplit),
+  `list.*`/`map.filter`, `json.as_*`/`pointer_*`, `path.*`/`fs.is_symlink`/`read_link`,
+  `env.*`/`io.eprintln`, `math.*`, 9 hàm metadata `sqlite.*`, `http.*_timeout`/`patch`,
+  `net.connect_timeout`, `crypto.sha512_bytes`, `rand.bool/float`, `semver.is_valid`.
+  Bây giờ **401/401** tên hàm có mặt trong `docs/` (0 thiếu).
