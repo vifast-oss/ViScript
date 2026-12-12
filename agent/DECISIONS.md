@@ -9318,3 +9318,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st566_common` parity interp≡VM (tệp/thư mục `> 0 && <= now`, thiếu ⇒ `Err`, dọn cây); host-parity 86→87 hàm có lời gọi thật trong `SRC_FS`.
 - **Cổng**: `gate --fast` **PASS** (smoke 138/138); `vis-diff 100000` **lech=0** (seed `3523158054`, 71,4 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.
+
+### VD-645 — Sóng ST-568: `VisMap::get_str` trong FastOp map (bỏ cấp phát mỗi vòng) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Muse+Iceman audit perf vòng 2 cùng GO lát hẹp: F6/F7 đang gọi `m.get(&Value::Str(khoa.clone()))`, tạo `String`/`Value` mỗi vòng dù `VisMap` đã có `get_str(&str)` với **cùng** hàm băm `bam_str` (đã có test `get_str_khop_get_value_str`).
+- **Vá**: hai arm F6 (`fast_exec.rs:939`) và F7 (`:1014`) đổi sang `m.get_str(&khoa)`; hit/miss/bail giữ nguyên; key slot/acc vẫn ghi đúng; 0 đổi VBC1.
+- **A/B release `ps`** (`taskset -c 2`, median 21): `map_lookup` **10→8 ms (−20%)**; `opt-bench` **9→8 ms (−11,1%)**; `mapbench/listbench/trim-matches/fib_iter` 0,0%; `fib_rec` median 20 ms hai bên (nhiễu 1 ms). stdout không đổi.
+- **Test**: 8 unit `fast_map*` xanh (hit/miss/bail local+global); gate `--fast` **PASS** (smoke 144/144); `vis-diff 100000` **lech=0** (seed `3523158054`, 69,0 s).
+- **Không đổi**: API 351/VBC1/ABI/Value 32 B; không dep mới.

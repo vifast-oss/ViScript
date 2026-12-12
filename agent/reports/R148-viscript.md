@@ -70,3 +70,10 @@
 
 - Sau head `2f2164b6`, `ST-561g` mở rộng `vi-du/thoi-gian.vis` (`time.format`), `thong-ke.vis` (`list.stdev`), `tep-walk.vis` (`fs.modified`) ⇒ smoke hiện **144/144**.
 - `list.get` **không** được thêm: trùng method lõi `xs.get(i)` và test LSP khoá `get` là core-only.
+
+## 6. Ghi chú đo lường
+
+- A/B perf dùng binary release `ps`, `taskset -c 2`, median 7–11; `--time` phân giải 1 ms nên lát <1 ms phải xen kẽ ≥15 cặp.
+- Trước head `2f2164b6`, `list.get` bị loại sau khi test LSP khoá `get` là core-only; đã ghi ở VD-642.
+- Mọi số liệu test/smoke lấy từ log gate tại HEAD tương ứng, không chép từ báo cáo cũ.
+- Sau head, `ST-568` (VD-645) đổi F6/F7 sang `VisMap::get_str`: map_lookup **10→8 ms (−20%)**, opt-bench **9→8 ms (−11,1%)**, 0 hồi quy; diff 100k `lech=0`.

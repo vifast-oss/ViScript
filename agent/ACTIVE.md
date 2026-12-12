@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-644` · **ST-557..566 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 351/26 module · `1101` QUEUE (cuối `ST-566` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-645` · **ST-557..568 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 351/26 module · `1102` QUEUE (cuối `ST-568` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,7 +28,7 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | tip **R148** (ST-560 `7b6126ed`, ST-564 `5c1fb648`, ST-565 `0cf018cd`, ST-566 `2f2164b6`) | **ỔN ĐỊNH** | API 351 (`fs.remove_dir/remove_all/modified` + 7 hàm list/map/str + `time.format`); bốn FastOp RAM: trim −63,6%, `?? const` −15%, mapbench −68,8%, map_lookup −42,9%, opt-bench −47,1%; smoke 144/144. `1101` QUEUE, SO-NO `252 = 6/241/0/4/1`. Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | tip **R148** (ST-560 `7b6126ed`, ST-564 `5c1fb648`, ST-565 `0cf018cd`, ST-566 `2f2164b6`) | **ỔN ĐỊNH** | API 351 (`fs.remove_dir/remove_all/modified` + 7 hàm list/map/str + `time.format`); bốn FastOp RAM + `get_str`: trim −63,6%, `?? const` −15%, mapbench −68,8%, map_lookup −61,9%, opt-bench −60,0%; smoke 144/144. `1102` QUEUE, SO-NO `252 = 6/241/0/4/1`. Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |

@@ -7,19 +7,19 @@ Tài liệu này ghi lại kết quả đo **thực tế** của bộ 11 bài be
 
 ## Sóng 147 — bốn FastOp RAM trên benchmark vi mô (2026-12-12)
 
-Bốn superinstruction mới trong `vis-vm` (RAM-only, **không** đổi VBC1) đo trên `ps`
+Bốn superinstruction + `get_str` trong `vis-vm` (RAM-only, **không** đổi VBC1) đo trên `ps`
 i5-1235U, release, `taskset -c 2`, `median 7–9`, engine `vis-vm`, `--no-cache`:
 
 | Bài | Trước | Sau | Thay đổi | Lát |
 |---|---:|---:|---:|---|
 | `trim-matches` (2M scalar) | 22 ms | 8 ms | **−63,6%** | F3 bitmap BMP |
 | `mapbench` (100k) | 16 ms | 5 ms | **−68,8%** | F5 gộp 10 lệnh |
-| `map_lookup` (100k) | 21 ms | 12 ms | **−42,9%** | F6 gộp 18 lệnh |
-| `opt-bench` (100k) | 20 ms | 9 ms | **−55,0%** | F4 + F7 (global map) |
+| `map_lookup` (100k) | 21 ms | 8 ms | **−61,9%** | F6 + `get_str` |
+| `opt-bench` (100k) | 20 ms | 8 ms | **−60,0%** | F4 + F7 + `get_str` |
 | `listbench` / `writebench` / `sieve` / `fib_rec` | — | — | **0,0%** | đối chứng |
 
-- Sau F3–F7, các bài vi mô còn lại: `mapbench` 5 ms, `trim-matches` 8 ms, `opt-bench` 9 ms,
-  `map_lookup` 12 ms; `fib_rec` ~20 ms (đệ quy, chưa tối ưu thêm — ROI thấp).
+- Sau F3–F7, các bài vi mô còn lại: `mapbench` 5 ms, `trim-matches` 8 ms, `opt-bench` 8 ms,
+  `map_lookup` 8 ms; `fib_rec` ~20 ms (đệ quy, chưa tối ưu thêm — ROI thấp).
 - Mọi bài giữ **stdout không đổi**; `vis-diff 100000` `lech=0` sau từng lát.
 - Bảng này là benchmark vi mô nội bộ, **không** thay bộ 11 bài so sánh đa ngôn ngữ bên dưới.
 
