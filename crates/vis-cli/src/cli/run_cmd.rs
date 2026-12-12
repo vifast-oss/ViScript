@@ -62,6 +62,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     let mut ngan_sach = NganSach::MacDinh;
     let mut da_chon_budget = false;
     let mut tep: Option<String> = None;
+    // **ST-711 (VD-762)**: chỉ số token tệp trong `rest` — cần khi chạy lại gói `.visb`.
+    let mut tep_i: Option<usize> = None;
     let mut prog_args: Vec<String> = Vec::new();
     let mut mock_tep: Option<String> = None;
     let mut i = 0;
@@ -191,6 +193,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                     return ExitCode::from(2);
                 }
                 tep = Some(a.to_string());
+                tep_i = Some(i);
             }
         }
         i += 1;
@@ -223,6 +226,11 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         None if nguon_chuoi => "-".to_string(),
         None => return usage_run(),
     };
+    // **ST-711 (VD-762)**: gói `.visb` ⇒ giải nén ra thư mục tạm rồi chạy lại chính binary này
+    // với **nguyên** `rest` (thay token tệp gói bằng tệp chính đã giải nén) — giữ cwd/stdio/mọi cờ.
+    if tep.ends_with(".visb") {
+        return crate::cli::bundle::chay_goi(&tep, rest, tep_i.unwrap_or(0));
+    }
     // ST-411b (VD-479): VIS_WORKERS (chỉ khi chưa đặt --workers).
     if !da_dat_workers {
         if let Ok(v) = std::env::var("VIS_WORKERS") {
@@ -385,7 +393,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         if !loi.is_empty() {
             if tap {
                 let ma = loi.first().map(|(_, d)| d.code.short).unwrap_or("VS0201");
-                eprintln!("not ok 1 - {} ({ma})", tep);
+                eprintln!("not ok 1 - {} ({ma})", crate::cli::bundle::ten_hien(&tep));
             }
             return ExitCode::from(2);
         }
@@ -905,8 +913,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                         vis_runtime::rt::fee::da_dung_phien()
                     };
                     match vis_runtime::rt::fee::gioi_han_phien() {
-                        Some(limit) => eprintln!("# budget: used={used} limit={limit} file={tep}"),
-                        None => eprintln!("# budget: used={used} limit=unlimited file={tep}"),
+                        Some(limit) => eprintln!(
+                            "# budget: used={used} limit={limit} file={}",
+                            crate::cli::bundle::ten_hien(&tep)
+                        ),
+                        None => eprintln!(
+                            "# budget: used={used} limit=unlimited file={}",
+                            crate::cli::bundle::ten_hien(&tep)
+                        ),
                     }
                 }
                 // **VD-241 §9**: kết thúc **phiên** Host ⇒ đóng mọi connection còn mở
@@ -940,7 +954,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     });
     if loi_codegen {
         if tap {
-            eprintln!("not ok 1 - {tep} (codegen)");
+            eprintln!(
+                "not ok 1 - {} (codegen)",
+                crate::cli::bundle::ten_hien(&tep)
+            );
         }
         return ExitCode::from(1);
     }
@@ -949,7 +966,11 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     }
     if diags.is_empty() {
         if tap {
-            eprintln!("ok 1 - {} (steps={})", tep, steps);
+            eprintln!(
+                "ok 1 - {} (steps={})",
+                crate::cli::bundle::ten_hien(&tep),
+                steps
+            );
         }
         // **VD-270**: dòng thời gian là **dòng cuối** trên stderr, sau cả dòng TAP `ok`.
         in_thoi_gian(do_thoi_gian, thoi_gian_us);
@@ -959,7 +980,12 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             eprintln!("{tep_that}:{line}:{col}: error {ma}: {msg}");
         }
         if tap {
-            eprintln!("not ok 1 - {} ({}, steps={})", tep, diags[0].0, steps);
+            eprintln!(
+                "not ok 1 - {} ({}, steps={})",
+                crate::cli::bundle::ten_hien(&tep),
+                diags[0].0,
+                steps
+            );
         }
         // **VD-270**: trap/lỗi **lúc chạy** ⇒ runtime đã chạy ⇒ vẫn in dòng thời gian, sau TAP.
         in_thoi_gian(do_thoi_gian, thoi_gian_us);

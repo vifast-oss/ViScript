@@ -22,7 +22,7 @@ use vis_diag::{all_codes, lookup_str, severity_label, Code, Lang, Severity};
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja] | vis run [--tap] [--stdin|-e <mã>] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
+    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja] | vis run [--tap] [--stdin|-e <mã>] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
     s.push('\n');
     s.push_str("  vis test --timeout <ms>: áp mọi ca — `test fn` và fixture `.out/.err`; quá hạn ⇒ kill + `not ok` (`quá hạn <ms> ms`), mặc định không giới hạn");
     s.push('\n');
@@ -83,6 +83,7 @@ fn tro_giup(args: &[String]) -> Option<ExitCode> {
                 "test" => vistest::usage_ok(),
                 "fmt" => cli::fmt::usage_fmt_ok(),
                 "check" => cli::check::usage_check_ok(),
+                "bundle" => cli::bundle::usage_bundle_ok(),
                 _ => usage_ok(),
             });
         }
@@ -297,6 +298,8 @@ fn main() -> ExitCode {
             }
         }
         Some("run") => cli::run_cmd::run_run(&args[1..]),
+        // **ST-711 (VD-762)**: đóng gói đồ thị module thành một tệp `.visb`.
+        Some("bundle") => cli::bundle::run_bundle(&args[1..]),
         Some("watch") => cli::watch::run(&args[1..]),
         Some("check") => cli::check::run_check(&args[1..]),
         // VD-270: thông tin chẩn đoán tất định (không đọc môi trường/tệp/mạng).
@@ -319,10 +322,10 @@ fn main() -> ExitCode {
             pkg::run(&args[1..], &mut net)
         }
         Some("fmt") => cli::fmt::run_fmt(&args[1..]),
-        // **ST-426 (VD-507)**: `vis <tệp.vis|.vish> [-- args…]` tự định tuyến như `vis run`.
+        // **ST-426 (VD-507)**: `vis <tệp.vis|.vish|.visb> [-- args…]` tự định tuyến như `vis run`.
         _ if args
             .iter()
-            .any(|a| a.ends_with(".vis") || a.ends_with(".vish")) =>
+            .any(|a| a.ends_with(".vis") || a.ends_with(".vish") || a.ends_with(".visb")) =>
         {
             cli::run_cmd::run_run(&args)
         }

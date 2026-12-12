@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-116b**: tách lệnh con khỏi `main.rs` để `main.rs` ≤1.000 dòng (R1); chỉ di chuyển mã.
 
+pub(crate) mod bundle;
 pub(crate) mod check;
 pub(crate) mod doc;
 pub(crate) mod doctor;

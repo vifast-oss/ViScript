@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-711 (VD-762)** — E2E `vis bundle` + `vis run <gói>.visb`.
+//!
+//! Khoá hợp đồng phase 1: gói `.visb` (kind = 1, **nguồn**) chạy lại cho **cùng stdout/mã thoát**
+//! với bản nguồn; chẩn đoán đổi tiền tố thư mục tạm thành `<gói>!<rel>`; gói hỏng/nguồn lỗi bị
+//! từ chối **trước** khi ghi; dọn thư mục tạm sau mỗi lần chạy.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn tam(tag: &str) -> PathBuf {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static DEM: AtomicUsize = AtomicUsize::new(0);
+    let d = std::env::temp_dir().join(format!(
+        "vis-bundle-{tag}-{}-{}",
+        std::process::id(),
+        DEM.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("thư mục tạm");
+    d
+}
+
+fn chay(dir: &Path, args: &[&str]) -> (i32, String, String) {
+    // `TMPDIR` riêng từng ca: đếm thư mục tạm của gói không bị ca chạy song song xen vào.
+    let tmp = dir.join("tmp");
+    let _ = std::fs::create_dir_all(&tmp);
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .current_dir(dir)
+        .env("TMPDIR", &tmp)
+        .args(args)
+        .output()
+        .expect("chạy vis");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+fn dem_tam(dir: &Path) -> usize {
+    std::fs::read_dir(dir.join("tmp"))
+        .map(|it| {
+            it.filter_map(|e| e.ok())
+                .filter(|e| e.file_name().to_string_lossy().starts_with("visb-"))
+                .count()
+        })
+        .unwrap_or(0)
+}
+
+const MAIN: &str =
+    "use ./util\n\nfn main(xs: list[str]):\n    print(\"hi \" + ten())\n    print(len(xs))\n";
+const UTIL: &str = "pub fn ten() -> str:\n    \"vis\"\n";
+
+#[test]
+fn bundle_roi_chay_lai_cung_stdout_va_ma_thoat() {
+    let d = tam("parity");
+    std::fs::write(d.join("app.vis"), MAIN).unwrap();
+    std::fs::write(d.join("util.vis"), UTIL).unwrap();
+
+    let (c0, out0, err0) = chay(&d, &["run", "app.vis", "--", "a", "b"]);
+    assert_eq!(c0, 0, "nguồn: {err0}");
+    let truoc = dem_tam(&d);
+    let (cb, _o, eb) = chay(&d, &["bundle", "app.vis"]);
+    assert_eq!(cb, 0, "bundle: {eb}");
+    assert!(d.join("app.visb").is_file(), "phải tạo app.visb");
+    let (c1, out1, err1) = chay(&d, &["run", "app.visb", "--", "a", "b"]);
+    assert_eq!(c1, 0, "gói: {err1}");
+    assert_eq!(out0, out1, "stdout phải giống hệt bản nguồn");
+    assert_eq!(dem_tam(&d), truoc, "phải dọn sạch thư mục tạm");
+    // Tự định tuyến `vis app.visb` cũng phải chạy như `vis run`.
+    let (c2, out2, _e2) = chay(&d, &["app.visb", "--", "a", "b"]);
+    assert_eq!(c2, 0);
+    assert_eq!(out0, out2);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn bundle_trap_trong_module_hien_thi_ten_goi_khong_lo_duong_tam() {
+    let d = tam("trap");
+    std::fs::write(d.join("app.vis"), "use ./util\n\nfn main():\n    no()\n").unwrap();
+    std::fs::write(d.join("util.vis"), "pub fn no():\n    panic(\"bom\")\n").unwrap();
+    let (c, _o, e) = chay(&d, &["bundle", "app.vis"]);
+    assert_eq!(c, 0, "{e}");
+    let (c, _o, e) = chay(&d, &["run", "app.visb"]);
+    assert_eq!(c, 101, "trap phải exit 101: {e}");
+    assert!(
+        e.contains("app.visb!util.vis:"),
+        "phải hiện `<gói>!<rel>`: {e}"
+    );
+    assert!(!e.contains("visb-"), "không được lộ đường dẫn tạm: {e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn bundle_tu_choi_nguon_loi_va_khong_tao_tep() {
+    let d = tam("loi");
+    std::fs::write(d.join("app.vis"), "fn main():\n    khong_ton_tai()\n").unwrap();
+    let (c, _o, e) = chay(&d, &["bundle", "app.vis"]);
+    assert_eq!(c, 2, "nguồn lỗi phải exit 2: {e}");
+    assert!(e.contains("không đóng gói khi còn lỗi"), "{e}");
+    assert!(!d.join("app.visb").exists(), "không được tạo gói dở");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn bundle_tep_hong_bi_tu_choi_va_khong_ghi_de() {
+    let d = tam("hong");
+    std::fs::write(d.join("app.vis"), "fn main():\n    print(1)\n").unwrap();
+    std::fs::write(d.join("rac.visb"), b"khong phai goi").unwrap();
+    let (c, _o, e) = chay(&d, &["run", "rac.visb"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("không hợp lệ"), "{e}");
+
+    assert_eq!(chay(&d, &["bundle", "app.vis"]).0, 0);
+    let (c, _o, e) = chay(&d, &["bundle", "app.vis"]);
+    assert_eq!(c, 2, "đã tồn tại phải exit 2: {e}");
+    assert!(e.contains("--force"), "{e}");
+    assert_eq!(chay(&d, &["bundle", "app.vis", "--force"]).0, 0);
+
+    // Sửa một byte trong gói ⇒ sha256 lệch, phải từ chối trước khi chạy.
+    let mut b = std::fs::read(d.join("app.visb")).unwrap();
+    let n = b.len();
+    b[n - 1] ^= 0xFF;
+    std::fs::write(d.join("sua.visb"), b).unwrap();
+    let (c, _o, e) = chay(&d, &["run", "sua.visb"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("sha256"), "{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn bundle_giu_co_dry_va_interp() {
+    let d = tam("co");
+    std::fs::write(d.join("app.vis"), "fn main():\n    print(7)\n").unwrap();
+    assert_eq!(chay(&d, &["bundle", "app.vis"]).0, 0);
+    let (c, o, e) = chay(&d, &["run", "app.visb", "--dry"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(e.contains("(không khai báo quyền)"), "{e}");
+    assert!(e.contains("strict-caps: bật"), "{e}");
+    assert!(o.is_empty(), "stdout --dry phải rỗng: {o}");
+    let (c, o, e) = chay(&d, &["run", "app.visb", "--interp"]);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(o.trim(), "7");
+    let (c, o, e) = chay(&d, &["run", "app.visb", "--workers", "2"]);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(o.trim(), "7");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn bundle_giu_che_do_lenh_cua_vish() {
+    let d = tam("vish");
+    // `.vish`: `main` chỉ khai `cap`, pipeline cấp tệp mới là chương trình.
+    std::fs::write(
+        d.join("app.vish"),
+        "fn main():\n    pass\n\nprint(\"hi vish\")\n",
+    )
+    .unwrap();
+    let (c0, out0, e0) = chay(&d, &["run", "app.vish"]);
+    assert_eq!(c0, 0, "{e0}");
+    assert_eq!(chay(&d, &["bundle", "app.vish", "-o", "cong.visb"]).0, 0);
+    let (c1, out1, e1) = chay(&d, &["run", "cong.visb"]);
+    assert_eq!(c1, 0, "{e1}");
+    assert_eq!(out0, out1, "chế độ lệnh phải giữ nguyên qua gói");
+    let _ = std::fs::remove_dir_all(&d);
+}

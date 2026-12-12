@@ -567,6 +567,7 @@ pub(super) fn load_full_voi(
     }
     Ok(Loaded {
         main: n.main,
+        goc_khoa: n.goc_khoa,
         file_rel: n.file_rel,
         files: n.files,
         hir,

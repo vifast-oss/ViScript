@@ -22,6 +22,11 @@ pub struct Loaded {
     /// Đường dẫn tuyệt đối của tệp chính.
     #[allow(dead_code)]
     pub main: PathBuf,
+    /// **ST-711 (VD-762)** — gốc khoá (`tim_goc_khoa`: nơi có `vis.lock`, có thể là **cha** của
+    /// thư mục chứa tệp chính). `vis bundle` dùng để tính `rel` của **mọi** tệp đã nạp (kể cả tệp
+    /// gói `.vis/pkg/<tên>/<ver>/…`) bằng `path.strip_prefix(goc_khoa)` — một quy ước duy nhất,
+    /// không trùng lẫn giữa tệp dự án và tệp gói.
+    pub goc_khoa: PathBuf,
     /// Tệp theo **hậu duyệt** (phụ thuộc trước, tệp chính cuối).
     pub files: Vec<FileUnit>,
     pub hir: Hir,

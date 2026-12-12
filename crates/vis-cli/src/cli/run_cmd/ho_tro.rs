@@ -51,7 +51,8 @@ pub(crate) fn vi_tri_runtime(
         }
     }
     // Đường dẫn hiển thị: tệp chính giữ nguyên đối số người dùng; module ⇒ `thư_mục_chính/rel`.
-    let hien = if rel == rel_chinh {
+    // **ST-711 (VD-762)**: chạy từ gói `.visb` ⇒ đổi tiền tố thư mục tạm thành `<gói>!<rel>`.
+    let duong = if rel == rel_chinh {
         tep.to_string()
     } else {
         std::path::Path::new(tep)
@@ -61,6 +62,7 @@ pub(crate) fn vi_tri_runtime(
             .to_string_lossy()
             .to_string()
     };
+    let hien = crate::cli::bundle::ten_hien(&duong);
     let (mut line, mut col) = (d.line, d.col);
     if let Some(f) = files.iter().find(|f| f.rel == rel) {
         let norm = vis_syntax::lex::normalize_source(&f.text);
