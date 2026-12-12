@@ -200,6 +200,7 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 - Từ Go: [`docs/xu-ly-tu-go.md`](xu-ly-tu-go.md).
 - Từ C/C++: [`docs/xu-ly-tu-c.md`](xu-ly-tu-c.md).
 - Từ Kotlin: [`docs/xu-ly-tu-kotlin.md`](xu-ly-tu-kotlin.md).
+- Câu hỏi thường gặp (in ấn `size`, float, `//`/`%`, `s.len()`): [`docs/faq.md`](faq.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

@@ -1,0 +1,138 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Câu hỏi thường gặp (FAQ)
+
+Trang này gom các câu hỏi **người dùng thật** hay gặp, trả lời ngắn kèm ví dụ chạy được và
+link tới trang chi tiết. Nếu câu trả lời chưa đủ, đọc trang chuyên đề tương ứng trước khi mở
+issue.
+
+## 1. Vì sao `1kb + 1kb` in `2kb` còn `2024b` in `2.02kb`?
+
+`size` lưu **số byte nguyên** (`i64`), không lưu số thực. `kb = 1000`, `kib = 1024`; mọi phép
+`+ - * / %` tính trên byte gốc, **không làm tròn từng bước**. Chỉ lúc `print`/`show` mới in tối
+đa 2 chữ số lẻ (làm tròn nửa lên), nên con số trên màn hình có thể rút gọn nhưng giá trị trong
+biến vẫn chính xác đến từng byte.
+
+```python
+fn main():
+    print(1kb + 1kb)              # 2kb (2000 byte)
+    print(1kib + 1kb)             # 2.02kb (2024 byte)
+    print(int((1kib + 1kb) / 1b)) # 2024 — xem đủ số byte
+    print(999995b)                # 1000kb — làm tròn khi in, không tự nhảy 1mb
+```
+
+Chi tiết: [`xu-ly-so-va-tien.md`](xu-ly-so-va-tien.md) §8.
+
+## 2. `kb` và `kib` khác nhau thế nào?
+
+`kb` là thang **thập phân** (1000), `kib` là thang **nhị phân** (1024). Hai hậu tố này chỉ dùng
+ở **literal**; kết quả hiển thị luôn theo thang thập phân `b kb mb gb tb` (`1024b` in `1.02kb`).
+Trộn `size` với `int` là lỗi tĩnh `VS0414`; tràn `i64` trap `VS0507`, chia 0 trap `VS0502`.
+
+## 3. Vì sao `0.1 + 0.2` không bằng `0.3`?
+
+`float` là IEEE-754 binary64, không biểu diễn chính xác `0.1`/`0.2`. Đừng so sánh `==` hai số
+thực; so hiệu tuyệt đối với epsilon, hoặc in/so chuỗi đã làm tròn bằng `str.to_fixed`.
+
+```python
+use std.math
+use std.str
+
+fn main():
+    print(0.1 + 0.2)                            # 0.30000000000000004
+    print(math.abs((0.1 + 0.2) - 0.3) < 1e-9)   # true — so sánh có sai số
+    let r: Result[str, Error] = str.to_fixed(0.1 + 0.2, 2)
+    match r:
+        Ok(s): print(s)                         # 0.30
+        Err(e): print(e.message)
+```
+
+## 4. `/`, `//`, `%` và `int()` khác nhau ra sao?
+
+- `/` **luôn** ra `float` (`7 / 2 == 3.5`).
+- `//` chia lấy phần nguyên, **làm tròn xuống** (`-7 // 3 == -3`).
+- `%` lấy dư, dấu theo **số chia** (`-7 % 3 == 2`, `7 % -3 == -2`).
+- `int(x)` **cắt về 0** (`int(-2.9) == -2`), khác `math.floor` (`-3.0`).
+
+```python
+use std.math
+
+fn main():
+    print(7 / 2, 7 // 2)          # 3.5 3
+    print(-7 // 3, -7 % 3)        # -3 2
+    print(int(-2.9), math.floor(-2.9))  # -2 -3
+```
+
+## 5. Vì sao `s[i]` báo lỗi, và `s.len()` đếm gì?
+
+ViScript **không có** `s[i]` (lỗi tĩnh `VS0412`): chỉ số chuỗi tính theo **scalar Unicode**,
+không theo byte, nên dùng method rõ nghĩa:
+
+- `s.len()` / `s.char_count()` — số **scalar** (`"đ😀".len() == 2`).
+- `str.byte_len(s)` — số **byte UTF-8** (`"đ😀".byte_len() == 6`).
+- `s.char_at(i)` — `str?`; `s.slice(start, end)` — nửa mở theo scalar.
+
+```python
+use std.str
+
+fn main():
+    let s = "đ😀"
+    print(s.len(), s.char_count(), s.byte_len())  # 2 2 6
+    print(s.char_at(1))                           # Some(😀)
+    print(s.slice(0, 1))                          # đ
+```
+
+Chi tiết: [`xu-ly-chuoi.md`](xu-ly-chuoi.md), [`xu-ly-unicode.md`](xu-ly-unicode.md).
+
+## 6. `vis check` xanh nhưng chạy vẫn trap — vì sao?
+
+Một số lỗi **cố ý** để runtime vì phụ thuộc dữ liệu: chỉ số ngoài biên (`xs[99]`), khoá thiếu
+(`m["z"]`), `panic`, `2 ** -1`, `NaN`, tràn `i64`. Muốn an toàn, dùng API trả `Option`:
+
+```python
+use std.list
+
+fn main():
+    let xs = [10, 20]
+    let m = {"a": 1}
+    print(xs.get(99))          # None — không trap
+    print(m.get("z") ?? -1)    # -1 — giá trị mặc định
+```
+
+Danh sách đầy đủ: [`xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md) §"check xanh vẫn trap".
+
+## 7. `main -> Result` trả `Err` mà không in gì?
+
+Đó là quy ước: `Err` là **exit 1 im lặng** (không phải trap). Muốn thấy thông điệp, in trước khi
+trả, hoặc dùng `?` trong hàm `Result` để chuyển lỗi lên `main` rồi tự in ở nơi gọi. Trap runtime
+thì exit **101** và in `VSxxxx`; lỗi tĩnh exit **2**.
+
+```python
+# doc-smoke: skip
+fn main() -> Result[(), str]:
+    let loi = "không đọc được cấu hình"
+    print("lỗi: {loi}")       # tự in trước khi trả Err
+    return Err(loi)           # exit 1, không in thêm
+```
+
+## 8. Vì sao `sort_by` báo lỗi khoá hoặc trap?
+
+`sort_by/min_by/max_by` cần khoá **so sánh được**. Từ ST-690, khoá `bool`/`list` bị chối ngay
+khi `check` (`VS0412`); khoá `NaN` vẫn là trap runtime `VS0501` vì `NaN` không sắp được. Đổi
+khoá sang số/`str`/`char`, hoặc lọc bỏ `NaN` trước khi sort. Chi tiết:
+[`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
+
+## 9. Mã lỗi có đổi được sang tiếng Anh/Nhật không?
+
+Có, nhưng **chỉ cho sổ mã**: `vis explain VS0412 --lang en|ja|all` (hoặc đặt `VIS_LANG=en`).
+Chẩn đoán runtime vẫn tiếng Việt — lý do ổn định thông điệp/golden và lộ trình 3 pha ở
+[`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Mã `VSxxxx` không đổi theo ngôn ngữ, nên script
+của bạn có thể bắt mã thay vì so chuỗi.
+
+## 10. Nên đọc gì tiếp?
+
+- Mới bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) và [`getting-started.md`](getting-started.md).
+- Tra nhanh cú pháp: [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
+- Theo ngôn ngữ cũ: [Python](xu-ly-tu-python.md) · [JavaScript](xu-ly-tu-javascript.md) ·
+  [Rust](xu-ly-tu-rust.md) · [Java](xu-ly-tu-java.md) · [Go](xu-ly-tu-go.md) ·
+  [C/C++](xu-ly-tu-c.md) · [Kotlin](xu-ly-tu-kotlin.md).
+- Toàn bộ module: [`thu-vien-chuan.md`](thu-vien-chuan.md).

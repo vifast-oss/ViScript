@@ -826,7 +826,7 @@ fn main():
 | `VS0412` `assert` cần `bool` | Viết `assert 1` / `assert true, 1` | Điều kiện phải `bool`, thông điệp (tuỳ chọn) phải `str`; viết `x != 0` thay vì `x` |
 | `VS0412` `s[i]` trên `str` | Viết chỉ số như list | Dùng `.chars()`, `.char_at(i)` hoặc `.slice(start, end)`; gợi ý trong thông điệp đã đúng |
 | `VS0412` `for` không duyệt được `int` | Viết `for i in n` thay vì range/list | Dùng `for i in 0..n:` (hoặc `list`/`str`/`map`/`set`/`stream`); thông điệp nêu kiểu duyệt được |
-| `VS0403` str `strip`/`length`/`size`/`isEmpty`/`len` | Method/thuộc tính kiểu Python/JS/Java | `trim`, `len()` (byte)/`char_count()` (ký tự), `is_empty()`; gợi ý trong thông điệp |
+| `VS0403` str `strip`/`length`/`size`/`isEmpty`/`len` | Method/thuộc tính kiểu Python/JS/Java | `trim`, `len()`/`char_count()` (scalar), `byte_len()` (byte), `is_empty()`; gợi ý trong thông điệp |
 | `VS0403` str `startsWith`/`endsWith`/`indexOf`/`substring` | CamelCase kiểu Java/JS | `starts_with`, `ends_with`, `find`, `slice` |
 | `VS0403` str `toUpperCase`/`toLowerCase` | CamelCase kiểu Java | `upper()`/`lower()`; `equals` ⇒ `==` |
 | `VS0401` `s.replace(a, b, n)` | Kiểu Python (3 đối số) | Dùng `str.replace_n(s, a, b, n)` |

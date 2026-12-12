@@ -93,6 +93,7 @@ Chọn đúng trang khi đã có nền:
 - Go: [`xu-ly-tu-go.md`](xu-ly-tu-go.md).
 - C/C++: [`xu-ly-tu-c.md`](xu-ly-tu-c.md).
 - Kotlin: [`xu-ly-tu-kotlin.md`](xu-ly-tu-kotlin.md).
+- Câu hỏi nhanh: [`faq.md`](faq.md).
 
 Bẫy chung: `True/False` hoa, truthiness, `0..n` nửa mở, `/` float, `append`→`push`,
 `get(k,d)`→`get_or`, `??` chỉ Option, không `class`/`try`/macro.

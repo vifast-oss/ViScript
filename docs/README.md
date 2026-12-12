@@ -10,6 +10,7 @@
 | [`VISUP.md`](VISUP.md) | Hướng dẫn `visup` (trình quản lý toolchain): cài đặt, lệnh, xác thực, tích hợp. |
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, hàm, module, lỗi, thư viện chuẩn, kiến trúc. |
 | [`thu-vien-chuan.md`](thu-vien-chuan.md) | Hướng dẫn dùng 26 module thư viện chuẩn theo tác vụ, kèm ví dụ chạy thật. |
+| [`faq.md`](faq.md) | Câu hỏi thường gặp: `size`/`kib`, float, `//`/`%`, `s.len()` vs `byte_len`, check xanh vẫn trap, `main -> Result`, đa ngữ. |
 | [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) | Lộ trình học 5 cấp: chạy chương trình đầu → dữ liệu → kiểu/lỗi → hệ thống → dự án, kèm bài tập. |
 | [`xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md) | Dự án mẫu end-to-end: CLI CSV→JSON, `args.parse`, cap, `Result`/`?`, `test fn`, bảng bẫy. |
 | [`xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md) | Tra lỗi theo mã VS: thông điệp thật, cách sửa, trap runtime, cap/module. |

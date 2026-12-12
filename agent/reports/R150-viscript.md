@@ -619,3 +619,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `size` = byte nguyên i64; phép toán chính xác từng byte, chỉ `show` làm tròn 2 chữ số lẻ.
 - `1kb+1kb=2kb`, `1kib+1kb=2024b→2.02kb`; §8 `xu-ly-so-va-tien` + ví dụ đã chạy.
+
+## 100. Phụ lục — FAQ từ câu hỏi cộng đồng (`ST-695`, `VD-747`)
+
+- `docs/faq.md`: 10 câu (size/kib, float, `//`/`%`, `s.len()`/`byte_len`, trap chủ đích, `main -> Result`, `sort_by`, `vis explain` đa ngữ, lộ trình); 5 khối, 4 chạy + 1 skip.
+- Sửa `thu-vien-chuan.md`: `s.len()` là **scalar** (không phải byte); `byte_len()` mới là byte.
+- Docs gates: 278 khối OK/2 skip; 526 liên kết/102 tệp.

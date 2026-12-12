@@ -10133,3 +10133,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Câu hỏi**: cộng nhiều `size` có làm tròn từng bước và tích lũy sai số không?
 - **Trả lời (đo trên `vis 0.4.0`)**: `size` lưu **byte nguyên i64**; `kb`=1000, `kib`=1024; `1kb+1kb=2kb`, `1kib+1kb=2024b` in `2.02kb`. Phép toán trên byte gốc, **không làm tròn từng bước**; chỉ `show` làm tròn tối đa 2 chữ số lẻ (nửa lên, số nguyên). So sánh trên byte gốc; trộn `size`+`int` VS0414, tràn VS0507, chia 0 VS0502.
 - **Sản phẩm**: thêm `docs/xu-ly-so-va-tien.md` §8 + khối ví dụ đã chạy; dùng để trả lời comment Facebook.
+
+### VD-747 — ST-695: trang FAQ từ câu hỏi cộng đồng *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: comment Facebook hỏi vì sao `2024b` in `2.02kb`; kiểm lại phát hiện thêm tài liệu ghi sai `s.len()` là byte (thực tế là **scalar**).
+- **Sản phẩm**: `docs/faq.md` — 10 câu hỏi thực tế (size/kib, float, `//`/`%`, `s.len()` vs `byte_len`, check xanh vẫn trap, `main -> Result`, `sort_by`, đa ngữ, lộ trình); 5 khối ```python (4 chạy, 1 skip cho `Err` exit 1).
+- **Sửa kèm**: `thu-vien-chuan.md` §6 hàng `VS0403` ghi đúng `len()`/`char_count()` scalar, `byte_len()` byte.
+- **Cổng docs**: `doc-python-smoke` **278 khối OK, 2 skip**; `vis-docs-check` **526 liên kết / 102 tệp**.
