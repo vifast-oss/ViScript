@@ -476,6 +476,8 @@ std_registry! {
     ListAll => "list.all": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::Bool,
     MapKeysSorted => "map.keys_sorted": [Ty::Map(&Ty::Var(1), &Ty::Var(2))] -> Ty::List(&Ty::Var(1)),
     StrReverse => "str.reverse": [Ty::Str] -> Ty::Str,
+    // ----- ST-564 (VD-642): độ lệch chuẩn dân số -----
+    ListStdev => "list.stdev": [Ty::List(&Ty::Float)] -> Ty::OptFloat,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -413,6 +413,12 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             Ok(Value::Bool(dung_moi))
         }
+        // **ST-564 (VD-642)**: `list.stdev` — độ lệch chuẩn **dân số** (chia `n`), cùng
+        // ngũ nghĩa `mean` với IEEE 754; rỗng ⇒ `None`, NaN lan truyền; phần tử lạ ⇒ trap.
+        StdId::ListStdev => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            liststdev::goi(xs, span)
+        }
         StdId::ListPartition => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let mut dung = Vec::new();

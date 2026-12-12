@@ -30,7 +30,7 @@ pub(crate) use fs_net::fs::{
     fsbytes, fscanonicalize, fscurrentdir, fsissymlink, fsmkdirall, fsreadlink,
 };
 pub(crate) use helper::{bisect, chuan_hoa_chi_so, chung, flatten, indexof};
-pub(crate) use list::math::{listchunksexact, listcontains, listmath, listmean};
+pub(crate) use list::math::{listchunksexact, listcontains, listmath, listmean, liststdev};
 pub(crate) use list::stats::{listmedian, listminmaxfloat, listsumfloat, mapcontainskey};
 pub(crate) use path::dispatch as path_d;
 pub(crate) use sqlite::explain::{sqlite_explain, sqliteschemaver, sqlitetables, sqliteuserver};
@@ -172,7 +172,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListMaxFloat | StdId::ListFrequency | StdId::ListGroupBy
         | StdId::ListPartition | StdId::ListSortDesc | StdId::ListSortByDesc
         | StdId::ListReduce | StdId::ListFirst | StdId::ListLast
-        | StdId::ListFind | StdId::ListPosition | StdId::ListAny | StdId::ListAll => {
+        | StdId::ListFind | StdId::ListPosition | StdId::ListAny | StdId::ListAll
+        | StdId::ListStdev => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys

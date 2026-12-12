@@ -535,3 +535,51 @@ pub(crate) mod listmean {
         }
     }
 }
+
+pub(crate) mod liststdev {
+    //! **ST-564 (VD-642)** — độ lệch chuẩn **dân số**: `std.list.stdev`.
+    //!
+    //! Hợp đồng (một hiện thực dùng chung interp + VM):
+    //! - `stdev(xs)`: `xs` rỗng ⇒ `None` (không chia 0, không trap).
+    //! - Ngược lại: `mean` cộng **trái → phải** như `list.mean`; rồi
+    //!   `sqrt(Σ (x - mean)² / n)` cộng trái → phải bằng `f64`.
+    //! - IEEE 754: `NaN` đầu vào ⇒ `NaN`; `±inf` thường ⇒ `NaN` (`inf - inf`); không trap.
+    //! - Phần tử không phải `float` ⇒ trap `VS0501` nêu vị trí (cùng quy ước `mean`).
+    //! - Cấp phát **một** `Vec<f64>` snapshot; không đổi `Value` nào.
+
+    use vis_syntax::Span;
+
+    use vis_core::trap::Abort;
+    use vis_core::value::Value;
+
+    use super::super::super::chung::loi;
+
+    /// Độ lệch chuẩn dân số `xs`; `Err` là trap `VS0501` khi phần tử không phải `float`.
+    pub(crate) fn goi(xs: &[Value], span: Span) -> Result<Value, Abort> {
+        if xs.is_empty() {
+            return Ok(Value::none());
+        }
+        let mut so: Vec<f64> = Vec::with_capacity(xs.len());
+        for (i, x) in xs.iter().enumerate() {
+            let Value::Float(f) = x else {
+                return Err(loi(
+                    format!("`list.stdev`: phần tử {i} cần `float`, được `{}`", x.show()),
+                    span,
+                ));
+            };
+            so.push(*f);
+        }
+        let n = so.len() as f64;
+        let mut tong = so[0];
+        for f in &so[1..] {
+            tong += f;
+        }
+        let mean = tong / n;
+        let mut phuong_sai = 0.0;
+        for f in &so {
+            let d = f - mean;
+            phuong_sai += d * d;
+        }
+        Ok(Value::some(Value::Float((phuong_sai / n).sqrt())))
+    }
+}
