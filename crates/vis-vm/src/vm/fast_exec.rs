@@ -899,6 +899,84 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 commit(vm, 6, w);
                 pc += 6;
             }
+            FastOp::MapGetInterpAddAssignToSlot {
+                map,
+                key,
+                acc,
+                map_global,
+                acc_global,
+                def,
+                w_hit,
+                w_miss,
+            } => {
+                if has_writeback || (key as usize) >= ll {
+                    break;
+                }
+                let Value::Int(k) = th.locals[lb + key as usize] else {
+                    break;
+                };
+                let mut khoa = String::with_capacity(20);
+                super::fast_ops::push_i64(&mut khoa, k);
+                let found = {
+                    let mv = if map_global {
+                        let gi = match (map as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
+                            Some(g) if g < vm.globals.len() => g,
+                            _ => break,
+                        };
+                        match vm.globals[gi].as_ref() {
+                            Some(v) => v,
+                            None => break,
+                        }
+                    } else {
+                        if (map as usize) >= ll {
+                            break;
+                        }
+                        &th.locals[lb + map as usize]
+                    };
+                    let Value::Map(ref m) = mv else {
+                        break;
+                    };
+                    m.get(&Value::Str(khoa.clone())).cloned()
+                };
+                let phan_tu = match found.as_ref() {
+                    Some(Value::Int(v)) => *v,
+                    Some(_) => break,
+                    None => def,
+                };
+                let w = if found.is_some() { w_hit } else { w_miss };
+                if !preflight(vm, 11, w) {
+                    break;
+                }
+                let cur = if acc_global {
+                    let gi = match (acc as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
+                        Some(g) if g < vm.globals.len() => g,
+                        _ => break,
+                    };
+                    match vm.globals[gi].as_ref() {
+                        Some(Value::Int(x)) => *x,
+                        _ => break,
+                    }
+                } else {
+                    if (acc as usize) >= ll {
+                        break;
+                    }
+                    match &th.locals[lb + acc as usize] {
+                        Value::Int(x) => *x,
+                        _ => break,
+                    }
+                };
+                let Some(moi) = cur.checked_add(phan_tu) else {
+                    break;
+                };
+                if acc_global {
+                    let gi = (acc - GLOBAL_SLOT_BASE) as usize;
+                    vm.globals[gi] = Some(Value::Int(moi));
+                } else {
+                    th.locals[lb + acc as usize] = Value::Int(moi);
+                }
+                commit(vm, 11, w);
+                pc += 13;
+            }
             FastOp::MapGetInterpRemAddAssignToSlot {
                 x,
                 n,

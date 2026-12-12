@@ -218,3 +218,106 @@ fn fast_map_get_interp_rem_add_bail_giu_nguyen() {
         assert_eq!(th.locals[2].show(), "", "{nhan}: key không đổi");
     }
 }
+
+// **ST-559b F7 (VD-640)** — gộp 13 lệnh `acc += m[str(k)] ?? def` (map/acc local hoặc global).
+fn map_get_interp_code(acc: u16, map: u16, key: u16) -> Vec<Instr> {
+    vec![
+        Instr::LoadLocal(acc),
+        Instr::LoadLocal(map),
+        Instr::LoadLocal(key),
+        Instr::Interp(1),
+        Instr::CallMethod(0, 1),
+        Instr::Dup,
+        Instr::JumpIfNone(3),
+        Instr::UnwrapOpt,
+        Instr::Jump(3),
+        Instr::Pop,
+        Instr::Const(1),
+        Instr::Bin(vis_hir::hir::BinOp::Add),
+        Instr::Assign(acc),
+    ]
+}
+
+fn map_get_interp_consts() -> Vec<vis_bytecode::Const> {
+    vec![
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"get\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 0,
+            text: "0".into(),
+        },
+    ]
+}
+
+#[test]
+fn fast_map_get_interp_add_local_hit_miss_va_am() {
+    for (k, map, mong) in [
+        (7, map_get_map("7", Value::Int(40)), "140"),
+        (7, map_get_map("8", Value::Int(40)), "100"),
+        (-7, map_get_map("-7", Value::Int(5)), "105"),
+    ] {
+        let mut vm = vm_with_funcs(
+            vec![f("main", 3, map_get_interp_code(2, 1, 0))],
+            map_get_interp_consts(),
+        );
+        assert!(
+            matches!(
+                vm.fast_code[0][0],
+                super::fast_code::FastOp::MapGetInterpAddAssignToSlot {
+                    map_global: false,
+                    acc_global: false,
+                    def: 0,
+                    ..
+                }
+            ),
+            "matcher phải nhận MapGetInterpAddAssignToSlot"
+        );
+        let mut th = Th::new(
+            vm.m,
+            0,
+            vec![Value::Int(k), map, Value::Int(100)],
+            CapturedEnv::Empty,
+        );
+        let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+        assert_eq!(vm.steps, 11);
+        assert_eq!(th.locals[2].show(), mong, "k={k}");
+        assert!(th.st.is_empty());
+    }
+}
+
+#[test]
+fn fast_map_get_interp_add_global_hit() {
+    let mut vm = vm_with_funcs(
+        vec![f(
+            "main",
+            1,
+            map_get_interp_code(GLOBAL_SLOT_BASE + 1, GLOBAL_SLOT_BASE, 0),
+        )],
+        map_get_interp_consts(),
+    );
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::MapGetInterpAddAssignToSlot {
+                map_global: true,
+                acc_global: true,
+                ..
+            }
+        ),
+        "matcher phải nhận bản global"
+    );
+    vm.globals = vec![
+        Some(map_get_map("7", Value::Int(40))),
+        Some(Value::Int(100)),
+    ];
+    let mut th = Th::new(vm.m, 0, vec![Value::Int(7)], CapturedEnv::Empty);
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(vm.steps, 11);
+    assert_eq!(
+        vm.globals[1].as_ref().map(Value::show).as_deref(),
+        Some("140")
+    );
+    assert!(th.st.is_empty());
+}

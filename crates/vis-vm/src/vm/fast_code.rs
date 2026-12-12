@@ -290,6 +290,70 @@ pub(crate) fn compile_fast_code(
                 }
             }
 
+            // **ST-559b F7 (VD-640)** — 13 lệnh `acc += m[str(k)] ?? def`; map/acc có thể
+            // là **global** (opt-bench), `k` local int. Hai nhảy nội bộ pc+6→pc+9 và
+            // pc+8→pc+11 nên kiểm `in_edges` thủ công.
+            if pc + 13 <= n {
+                if let (
+                    Instr::LoadLocal(acc),
+                    Instr::LoadLocal(map),
+                    Instr::LoadLocal(key),
+                    Instr::Interp(1),
+                    Instr::CallMethod(mi, 1),
+                    Instr::Dup,
+                    Instr::JumpIfNone(3),
+                    Instr::UnwrapOpt,
+                    Instr::Jump(3),
+                    Instr::Pop,
+                    Instr::Const(cd),
+                    Instr::Bin(BinOp::Add),
+                    store,
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                    code[pc + 6],
+                    code[pc + 7],
+                    code[pc + 8],
+                    code[pc + 9],
+                    code[pc + 10],
+                    code[pc + 11],
+                    code[pc + 12],
+                ) {
+                    let luu = matches!(store, Instr::Assign(s) | Instr::StoreLocal(s) if s == acc);
+                    let ok_edges = (1..=8).all(|d| in_edges[pc + d] == 0)
+                        && in_edges[pc + 9] == 1
+                        && in_edges[pc + 10] == 0
+                        && in_edges[pc + 11] == 1
+                        && in_edges[pc + 12] == 0;
+                    if ok_edges && luu && is_local(key) && const_str(m, mi) == Some("get") {
+                        if let Some(def) = const_int(decoded, cd) {
+                            let w_base = sum_w(bw, pc, 5);
+                            let w_hit = w_base
+                                .saturating_add(sum_w(bw, pc + 5, 4))
+                                .saturating_add(sum_w(bw, pc + 11, 2));
+                            let w_miss = w_base
+                                .saturating_add(sum_w(bw, pc + 5, 2))
+                                .saturating_add(sum_w(bw, pc + 9, 4));
+                            ops[pc] = FastOp::MapGetInterpAddAssignToSlot {
+                                map,
+                                key,
+                                acc,
+                                map_global: map >= GLOBAL_SLOT_BASE,
+                                acc_global: acc >= GLOBAL_SLOT_BASE,
+                                def,
+                                w_hit,
+                                w_miss,
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+
             // **ST-559 F6 (VD-639)** — 18 lệnh: `const key = prefix + str(x % n);`
             // `acc += m.get(key) ?? def` (map_lookup). Hai nhảy nội bộ pc+11→pc+14 và
             // pc+13→pc+16 nên kiểm `in_edges` thủ công; mọi slot phải local.
