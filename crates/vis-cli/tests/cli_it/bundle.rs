@@ -240,3 +240,37 @@ fn bundle_giu_goi_va_chan_lock_gia_o_thu_muc_cha() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn bundle_verify_va_list_goi() {
+    let d = tam("kiem");
+    std::fs::write(d.join("app.vis"), MAIN).unwrap();
+    std::fs::write(d.join("util.vis"), UTIL).unwrap();
+    assert_eq!(chay(&d, &["bundle", "app.vis"]).0, 0);
+
+    let (c, o, e) = chay(&d, &["bundle", "--verify", "app.visb"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(o.contains("OK") && o.contains("main=app.vis"), "{o}");
+
+    let (c, o, _e) = chay(&d, &["bundle", "--list", "app.visb"]);
+    assert_eq!(c, 0);
+    let dong: Vec<&str> = o.lines().collect();
+    assert_eq!(dong.len(), 2, "phải đúng 2 tệp: {o}");
+    assert!(dong[0].starts_with("app.vis\t"), "{o}");
+    assert!(dong[1].starts_with("util.vis\t"), "{o}");
+
+    // Gói sửa 1 byte: cả --verify lẫn --list phải từ chối.
+    let mut b = std::fs::read(d.join("app.visb")).unwrap();
+    let n = b.len();
+    b[n - 1] ^= 0xFF;
+    std::fs::write(d.join("sua.visb"), b).unwrap();
+    for co in [["--verify", "sua.visb"], ["--list", "sua.visb"]] {
+        let (c, _o, e) = chay(&d, &["bundle", co[0], co[1]]);
+        assert_eq!(c, 2, "{e}");
+        assert!(e.contains("sha256"), "{e}");
+    }
+    // Cờ không đi cùng `-o`.
+    let (c, _o, e) = chay(&d, &["bundle", "--verify", "app.visb", "-o", "x.visb"]);
+    assert_eq!(c, 2, "{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}

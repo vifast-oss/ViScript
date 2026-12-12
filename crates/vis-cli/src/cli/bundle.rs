@@ -468,6 +468,8 @@ fn giai_nen(goi: &GoiNguon, root: &Path) -> Result<(), String> {
 
 fn usage_text() -> &'static str {
     "dùng: vis bundle <tệp.vis|tệp.vish> [-o <ra.visb>] [--force]\n  \
+     vi   vis bundle --verify <gói.visb>   kiểm toàn vẹn (sha256/định dạng), không chạy\n  \
+     vi   vis bundle --list <gói.visb>     liệt kê `<rel>\\t<số byte>` từng tệp\n  \
      đóng gói cả đồ thị module (kể cả `use pkg.*` + vis.lock) thành một tệp `.visb`\n  \
      chạy lại: vis run <ra.visb> [-- <đối số>]\n"
 }
@@ -488,6 +490,8 @@ fn usage_bundle() -> ExitCode {
 pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
     let mut out: Option<String> = None;
     let mut force = false;
+    let mut kiem = false;
+    let mut liet_ke = false;
     let mut tep: Option<String> = None;
     let mut i = 0;
     while i < rest.len() {
@@ -501,6 +505,9 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
                 out = Some(v.clone());
             }
             "--force" => force = true,
+            // **ST-712 (VD-763)**: kiểm/liệt kê gói — cửa CI, không nạp nguồn.
+            "--verify" => kiem = true,
+            "--list" => liet_ke = true,
             a if a.starts_with('-') => {
                 eprintln!("vis bundle: không hỗ trợ cờ `{a}`");
                 return usage_bundle();
@@ -518,6 +525,45 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
     let Some(tep) = tep else {
         return usage_bundle();
     };
+    if (kiem || liet_ke) && (out.is_some() || force) {
+        eprintln!("vis bundle: `--verify`/`--list` không đi với `-o`/`--force`");
+        return ExitCode::from(2);
+    }
+    if kiem || liet_ke {
+        let bytes = match std::fs::read(&tep) {
+            Ok(b) => b,
+            Err(e) => {
+                eprintln!("vis bundle: không đọc được gói `{tep}`: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        let goi = match GoiNguon::giai_ma(&bytes) {
+            Ok(g) => g,
+            Err(e) => {
+                eprintln!("vis bundle: gói `{tep}` không hợp lệ: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        if liet_ke {
+            for (rel, text) in &goi.files {
+                println!("{rel}\t{}", text.len());
+            }
+            eprintln!(
+                "# main={} · {} tệp · {} byte",
+                goi.main_rel,
+                goi.files.len(),
+                bytes.len()
+            );
+        } else {
+            println!(
+                "vis bundle: OK — {} tệp, {} byte, main={}",
+                goi.files.len(),
+                bytes.len(),
+                goi.main_rel
+            );
+        }
+        return ExitCode::SUCCESS;
+    }
     if tep.ends_with(".visb") {
         eprintln!("vis bundle: đầu vào phải là nguồn `.vis`/`.vish`, không phải gói");
         return ExitCode::from(2);
