@@ -81,6 +81,19 @@ Mục tiêu: đưa 5 tệp còn lại xuống ≤ 1.000 dòng, chỉ di chuyển
   `expr.rs` gọi từ tầng `goi::inst`). Các hàm còn lại giữ `pub(super)`; 0 đổi thân hàm.
 - `types_it` **225 passed**; `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 
+- `tyck/mod.rs` 1.180 → **746** + `tyck/stmt.rs` **443** (`than_value`/`kiem_stmt`/`kiem_than_bo`);
+  `impl<'a> Checker<'a>`, 0 nới visibility (`pub(crate)` sẵn).
+- `tyck/expr/phu.rs` 1.040 → **698** + `phu/provenance.rs` **351**: chọn **tệp anh em** nên
+  `super::super::Checker` giữ nguyên độ sâu, **0 dòng thân hàm** phải sửa; bỏ import `HExpr/HCond/HStmt`
+  còn thừa ở `phu.rs`.
+- `lower/expr.rs` 1.059 → **988** + `expr/tien_ich.rs` **80** (`first_known`, `giai_escape`,
+  `tach_spec`, `bo_opt`); `pub(super) use tien_ich::*;` để `chuoi.rs`/`goi/*` giữ `super::*`.
+- `cli/run_cmd.rs` 1.020 → **851** + `run_cmd/co.rs` **271**: `doc_co` + struct `Co` (24 trường),
+  mọi `return ExitCode::from(2)`/`usage_run()` thành `Err(...)`; giữ **nguyên** thứ tự parse,
+  `.visb` chạy trước `VIS_WORKERS`/kiểm mâu thuẫn (hành vi cũ).
+- Allowlist R1-mềm **5 → 1 mục** (chỉ còn `fast_exec.rs` 1.130, hoãn theo A/B > 2%).
+- `types_it` **225**, `lang_it` **701**, `cli_it` **608** giữ nguyên; gate PASS; `vis-diff` lech=0.
+
 ## 5. Kiểm chứng
 
 | Hạng mục | Kết quả |
