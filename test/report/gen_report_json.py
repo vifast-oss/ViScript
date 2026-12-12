@@ -783,6 +783,56 @@ ROUNDS[142] = {
     },
     "license": "# R142 — ViScript, vòng 142 (ST-529a: chặn trùng method generic khác trait) — sinh bởi gen_report_json.py\n",
 }
+# **R143**: Sóng ST-531 (#245 R6) + ST-530 (#251 contextual typing + Unknown).
+ROUNDS[143] = {
+    "head": "93e31262687ab4d0e42143bef4cc7bb20d7ede1c",
+    "build_id": "R143-viscript-2026-12-12",
+    "commits": {
+        "ST-531a": ["af94ee49"],
+        "ST-530a": ["93e31262"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-531": "DONE: R6 tuple/list trên subject `{error}` hết `VS0412` kép; annot `let … else` = payload",
+        "ST-531a": "DONE af94ee49: `pat/gan.rs` trong = trong_cau_truc || !subj.is_error(); 12 test st531_r6; lang_it 620; gate PASS; diff 100k lech=0",
+        "ST-531b": "DONE: R143 gộp ST-531+ST-530; report-check 1068 hàng QUEUE",
+        "ST-530": "DONE: contextual typing lambda HOF + lan Unknown qua toán tử; đóng #251",
+        "ST-530a": "DONE 93e31262: muc_tieu_lambda + toan_tu/kieu_nut(Bin); 8 test st530_lambda_ctx; lang_it 631; gate PASS; diff 100k lech=0",
+        "ST-530b": "DONE: R143; report-check 1068 hàng QUEUE",
+        "ST-526b": "BLOCKED: chuyển nợ #251 — đã đóng ở ST-530a; giữ dòng lịch sử BLOCKED",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — đã đóng ở ST-530a (contextual typing + lan Unknown); dòng giữ trạng thái lịch sử BLOCKED.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại 93e31262; psvn hoãn theo VD-618.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 sau ST-530a (seed 3523158054, 67,6 s).",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 579,
+        "note": "lang_it 631 (+20: 12 st531_r6, 8 st530_lambda_ctx); stdlib_it 350; test/std 80; smoke 126/126; SO-NO 251 = 6 mở / 240 đóng.",
+    },
+    "perf": {
+        "baseline": "Không đổi engine/VM; chỉ tyck/pat.",
+        "host": "ps (Linux x86_64)",
+        "linux_gate": "PASS: gate --fast; vis-diff 100k lech=0; smoke 126/126.",
+        "windows_gate": "—: psvn hoãn theo VD-618.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "0 đổi VBC1/Value 32 B/ABI/API-STD; đóng #245/#251; #237/#250 chờ recon.",
+    },
+    "license": "# R143 — ViScript, vòng 143 (ST-531 #245 R6 + ST-530 #251) — sinh bởi gen_report_json.py\n",
+}
+
 
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0
