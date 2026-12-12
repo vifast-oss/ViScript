@@ -1362,9 +1362,13 @@ impl<'a> Checker<'a> {
             "Float" | "Double" => Some("float"),
             "Bool" | "Boolean" => Some("bool"),
             "Char" => Some("char"),
+            // **ST-649 (VD-709)**: tên container kiểu Python/Java/C#/JS.
+            "dict" | "Dict" | "Map" => Some("map"),
+            "List" | "Array" | "array" => Some("list"),
+            "Set" => Some("set"),
             _ => None,
         } {
-            format!("kiểu `{name}` không tồn tại — ViScript dùng `{goi_y}` (chữ thường)")
+            format!("kiểu `{name}` không tồn tại — ViScript dùng `{goi_y}`")
         } else if vd238::la_kieu_ngoai_vs0(name) {
             format!(
                 "kiểu `{name}` chưa hỗ trợ — thuộc vis-std/vòng 2; dùng kiểu khác hoặc bỏ chú thích"

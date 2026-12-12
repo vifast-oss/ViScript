@@ -551,3 +551,21 @@ fn tu_khoa_ngon_ngu_khac_duoc_goi_y() {
         assert!(all.contains(thong), "[{tag}] cần gợi ý `{thong}`: {all}");
     }
 }
+
+#[test]
+fn ten_container_kieu_khac_duoc_goi_y() {
+    for (ten, goi_y, gia_tri) in [
+        ("dict[str, int]", "`map`", "{\"a\": 1}"),
+        ("Dict[str, int]", "`map`", "{\"a\": 1}"),
+        ("Map[str, int]", "`map`", "{\"a\": 1}"),
+        ("List[int]", "`list`", "[1]"),
+        ("array[int]", "`list`", "[1]"),
+        ("Set[int]", "`set`", "[1].to_set()"),
+    ] {
+        let src = format!("fn main():\n    let x: {ten} = {gia_tri}\n    print(x)\n");
+        let (c, out, err) = chay(ten, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{ten}] phải đỏ: {all}");
+        assert!(all.contains(goi_y), "[{ten}] cần gợi ý {goi_y}: {all}");
+    }
+}
