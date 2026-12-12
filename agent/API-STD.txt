@@ -119,6 +119,10 @@ json.get_path_str	(Json, str) -> str?
 json.is_null	(Json) -> bool
 json.merge_patch	(Json, Json) -> Json
 json.pointer	(Json, str) -> Json?
+json.pointer_bool	(Json, str) -> bool?
+json.pointer_float	(Json, str) -> float?
+json.pointer_int	(Json, str) -> int?
+json.pointer_str	(Json, str) -> str?
 list.all	(list[T], fn(T) -> bool) -> bool
 list.any	(list[T], fn(T) -> bool) -> bool
 list.binary_search	(list[T], T) -> int?
@@ -330,6 +334,7 @@ str.matches	(str, str) -> list[str]
 str.pad_left	(str, int, str) -> str
 str.pad_right	(str, int, str) -> str
 str.parse_bool	(str) -> bool?
+str.parse_bool_or	(str, bool) -> bool
 str.parse_float	(str) -> float?
 str.parse_float_or	(str, float) -> float
 str.parse_int	(str) -> int?

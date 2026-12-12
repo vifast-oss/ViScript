@@ -9,10 +9,10 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 371` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env), `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 376` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env), `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 
-> **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 371` do thêm
+> **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 376` do thêm
 > `math.sinh`/`math.cosh`/`math.asinh`/`math.acosh`/`math.atanh`/`math.exp2` (`ST-536`, `VD-627`),
 > `str.slice`/`list.slice` (`ST-518a`, `VD-611`), `regex.escape`/`json.decode_lines`
 > (`ST-519a`, `VD-612`), `bytes.from_list` (`ST-521c`, `VD-614`),
@@ -20,7 +20,8 @@
 > `math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`
 > (`ST-528a`, `VD-622`), `list.first`/`list.last`/`map.get` (`ST-553`, `VD-632`),
 > `str.parse_int_or`/`list.sum_by`/`list.insert`/`math.{min,max,clamp,signum}_int`,
-> `json.get_path_str/int/bool/float` và `str.parse_float_or` (`ST-579`, `VD-651`)
+> `json.get_path_str/int/bool/float`, `str.parse_float_or` (`ST-579`, `VD-651`),
+> `json.pointer_str/int/bool/float` và `str.parse_bool_or` (`ST-580`, `VD-652`)
 > (`ST-575`, `VD-650`) — cùng `math.min_int`/`max_int`/`clamp_int`/`signum_int`;
 > `fs.remove_dir`/`remove_all` (`ST-557`, `VD-637`) và 12 hàm list/map/str/time/fs
 > (`ST-560/564..569`, `VD-641..647`); `ST-570` chỉ FastOp, không đổi API;

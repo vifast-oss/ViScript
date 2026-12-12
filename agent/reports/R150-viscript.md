@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# R150 — Báo cáo ViScript (API vòng 3–4 · F10 `IterNext;StoreLocal` · docs)
+# R150 — Báo cáo ViScript (API vòng 3–5 · F10 `IterNext;StoreLocal` · F11 scratch · docs)
 
 - **Round:** R150
-- **HEAD:** `ac4ad021` (ST-575a; ST-575 `VD-650`; sau R149 `2b04f607` + phụ lục)
+- **HEAD:** `564ee981` (ST-575a; ST-575 `VD-650`; sau R149 `2b04f607` + phụ lục)
 - **Ngày:** 2026-12-12
 - **Phạm vi:** audit vòng 3 (Iceman+Muse, ST-575/576) → thêm 7 hàm thư viện (API-STD 359→366), FastOp F10 `IterNext; StoreLocal` cho `opt-bench`, ví dụ + tài liệu đồng bộ.
-- Bất biến: 0 `unsafe`; `VBC1 VERSION = 2`; `size_of::<Value>() == 32`; `API-CODES = 57`; `API-STD = 371`; 1 dependency ngoài (`regex-lite`); tag/release **PAUSED**.
+- Bất biến: 0 `unsafe`; `VBC1 VERSION = 2`; `size_of::<Value>() == 32`; `API-CODES = 57`; `API-STD = 376`; 1 dependency ngoài (`regex-lite`); tag/release **PAUSED**.
 
 ## 1. Tóm tắt
 
@@ -35,7 +35,7 @@ Hai danh sách Iceman/Muse **rời nhau**; phiên chính chọn 7 hàm rủi ro 
 |---|---|
 | `gate --fast` trên `ps` | **PASS** (fmt + clippy + R1..R4 + self-test + build + doc-examples + smoke **160/160**) |
 | `VIS_DIFF_N=100000 ./bin/vis-diff` | **lech=0** — 100000 ca, 93640 chạy, seed `3523158054`, 73,5 s |
-| `stdlib_it` | **371 passed**, 0 failed (thêm 4 ca `st575_common` + 2 ca `st579_common`) |
+| `stdlib_it` | **374 passed**, 0 failed (`st575` 5 ca, `st579` 2 ca, `st580` 2 ca) |
 | `lang_it` / `types_it` | **649** / **221** passed, 0 failed |
 | `doc-python-smoke` | 25/25 khối OK |
 | `vis-docs-check` | **221 liên kết** / 58 tệp, 0 lỗi |
@@ -76,3 +76,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Thêm 5 hàm: `json.get_path_str/int/bool/float` (gộp `get_path` + `as_*`, thiếu khoá/sai kiểu ⇒ `None`) và `str.parse_float_or` (đối xứng `parse_int_or`, từ chối non-finite rồi lấy mặc định); API-STD **366→371**.
 - Chọn dạng **nullable** thay vì `*_or` của Muse: `json.get_path_int(v, p) ?? d` ngắn tương đương và giữ được phân biệt "thiếu" với "sai kiểu"; `env.temp_path`/`csv.group_sum` để vòng sau (đua/`Ty` mới).
 - Test `st579_common` 2 ca parity (thiếu khoá, sai kiểu, `arr.0`, float từ int, `inf`/`nan` ⇒ mặc định); `stdlib_it` **371**, `types_it` **221**, gate PASS, smoke 160/160, `vis-diff 100000` `lech=0` (69,5 s).
+
+## 8. Phụ lục — API vòng 5 + F11 (`ST-580/582`, `VD-652/653`)
+
+- Thêm `json.pointer_str/int/bool/float` (pointer RFC 6901 + `as_*`, thiếu/sai kiểu ⇒ `None`) và `str.parse_bool_or`; API-STD **371→376**.
+- F11: F5/F7 dùng chung `scratch_khoa` 64 B, F5 chuyển `get_str`; wall 40 cặp: `mapbench` **−5,2%**, `opt-bench` −1,3%, `map_lookup` +0,4% — không hồi quy >2%.
+- **NO-GO FibLike direct-eval**: Iceman ước call overhead 1–3%; Muse đề xuất 35–60% nhưng chưa đo, rủi ro shape/frame/steps cao — chỉ xét lại khi có prototype đo được.
+- Test `st580_common` 2 ca; `stdlib_it` **374**, `types_it` 221, `stdid_tests` 376; gate PASS, smoke 160/160, `vis-diff 100000` `lech=0` (74,2 s).

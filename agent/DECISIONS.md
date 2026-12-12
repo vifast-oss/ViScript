@@ -9374,3 +9374,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Ngữ nghĩa**: `get_path_*` dùng đúng `lay_node` của `get_path`; thiếu khoá/đường dẫn hỏng/sai kiểu ⇒ `None`, không trap; `get_path_float` nhận `Num(Int)` và `Num(Float)` hữu hạn; `parse_float_or` cùng cú pháp/lọc non-finite như `parse_float`, sai ⇒ mặc định.
 - **Test/cổng**: `st579_common` 2 ca parity interp≡VM (thiếu, sai kiểu, `arr.0`, `inf`/`nan`); `stdlib_it` **371**, `types_it` 221, `stdid_tests` 371; gate `--fast` **PASS** (smoke **160/160**); `vis-diff 100000` **lech=0** (69,5 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; `API-CODES = 57`; không dep mới. API-STD **366→371**.
+
+### VD-652 — Sóng ST-580: API vòng 5 (4 `json.pointer_*` + `str.parse_bool_or`) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit vòng 5 (Iceman+Muse, ST-580). Giao nhau: `json.pointer_int/bool`; chốt cả bộ **pointer có kiểu** (Iceman) + `str.parse_bool_or` để đối xứng họ `parse_*_or`; **không** thêm `list.min_or/max_or` (Iceman NO-GO: bằng chứng yếu, `min`/`max` có guard), `list.filter_map` (cần `Ty::FnOpt` mới), giữ hoãn `env.temp_path`/`csv.group_sum`.
+- **Ngữ nghĩa**: `pointer_*` dùng đúng `patch::pointer` RFC 6901; thiếu/pointer hỏng/sai kiểu ⇒ `None`; `pointer_float` nhận `Num(Int)` và `Num(Float)` hữu hạn; `parse_bool_or` chỉ `true`/`false`, khác ⇒ mặc định.
+- **Test/cổng**: `st580_common` 2 ca parity interp≡VM (pointer lồng `"/a/b/1/ok"`, sai kiểu); `stdlib_it` **374**, `types_it` 221, `stdid_tests` 376; gate `--fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0** (74,2 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; `API-CODES = 57`; không dep mới. API-STD **371→376**.
+
+### VD-653 — ST-582: F11 tái dùng buffer khoá; NO-GO FibLike direct-eval *(quyết thay Agent 0, 2026-12-12)*
+
+- **F11**: F5/F7 dùng chung `scratch_khoa` (String 64 B) trong `exec_fast_loop`, `clear()` mỗi vòng; F5 đổi `m.get(&Value::Str(key))` → `m.get_str(&key)` như F6/F7. **A/B wall 40 cặp**: `mapbench` **7,66→7,26 ms (−5,2%)**; `opt-bench` −1,3%, `map_lookup` +0,4%, fib_iter/trim 0% — giữ (đạt ngưỡng 5%, 0 hồi quy >2%).
+- **FibLike direct-eval** (Muse ST-581): Iceman NO-GO (overhead gọi chỉ 1–3% micro), Muse GO **chưa đo** 35–60% nhưng cần shape-evaluator riêng cho fib, rủi ro ngữ nghĩa/steps/frame cao. **Quyết định NO-GO vòng này**; chỉ xét lại nếu có prototype đo ≥5% và test tương đương đầy đủ.
+- **Không đổi**: VBC1/ABI/API; 0 dep mới.

@@ -18,6 +18,7 @@ i5-1235U, release, `taskset -c 2`, `median 7–9`, engine `vis-vm`, `--no-cache`
 | `opt-bench` (100k) | 20 ms | 8 ms | **−60,0%** | F4 + F7 + `get_str` |
 | `fib_iter` (200k) | 7 ms | 5 ms | **−28,6%** | F8 rotate local |
 | `opt-bench` (sau F10) | 8 ms | 7 ms | **−12,5%** (wall −11,8%) | F10 `IterNext;StoreLocal` |
+| `mapbench` (sau F11) | 7,66 ms wall | 7,26 ms wall | **−5,2%** | F11 scratch khoá + `get_str` |
 | `listbench` / `writebench` / `sieve` / `fib_rec` | — | — | **0,0%** | đối chứng |
 
 - Sau F3–F7, các bài vi mô còn lại: `mapbench` 5 ms, `trim-matches` 8 ms, `opt-bench` 8 ms,
