@@ -57,6 +57,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`csv-tong-hop.vis`](csv-tong-hop.vis) | CSV có dấu phẩy trong ngoặc kép, cộng theo nhóm. |
 | [`tsv-report.vis`](tsv-report.vis) | TSV: `csv.parse_with` / `csv.encode_with`. |
 | [`csv-join.vis`](csv-join.vis) | Ghép hai CSV theo cột `id` (demo nghiệp vụ). |
+| [`map-duyet.vis`](map-duyet.vis) | `entries()` theo thứ tự chèn, `map.from_entries` dựng lại map, `keys`/`values`. |
 | [`etl-sqlite.vis`](etl-sqlite.vis) | CSV → SQLite in-memory → báo cáo. |
 | [`url-truy-van.vis`](url-truy-van.vis) | `url.parse` / `parse_query` / `build_query` / `join`. |
 

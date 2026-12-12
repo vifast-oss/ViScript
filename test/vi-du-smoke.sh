@@ -134,6 +134,8 @@ for engine in interp vm; do
     expect_grep chuoi-unicode-suffix "$engine" vi-du/chuoi-unicode.vis "bỏ hậu tố: ViScript đ"
     expect_grep tong-hop-tong "$engine" vi-du/tong-hop.vis "tổng: 305"
     expect_grep tong-hop-dao "$engine" vi-du/tong-hop.vis "đảo mã: {1: Bắc, 2: Nam, 3: Trung}"
+    expect_grep map-duyet-gioi "$engine" vi-du/map-duyet.vis 'giỏi: {"An": 9, "Chi": 10}'
+    expect_grep map-duyet-khoa "$engine" vi-du/map-duyet.vis "khoá: [An, Bình, Chi]"
     # Sóng 175 — phủ 8 ví dụ chưa smoke + lỗi âm cli-chao/csv-join.
     expect_grep bao-cao-lop-an "$engine" vi-du/bao-cao-lop.vis "An: 9 điểm (giỏi)"
     expect_grep bao-cao-lop-em "$engine" vi-du/bao-cao-lop.vis "Em: 8 điểm (khá)"
