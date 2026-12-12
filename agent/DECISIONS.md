@@ -9564,3 +9564,17 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hạ tầng**: gộp arm `HttpGetJson | HttpGetJsonTimeout` (5 dòng sản phẩm: registry + router + 2 nhánh dispatch). `get_json_resp`/`post_json_value` **NO-GO** (shape/status chưa chốt, compose được).
 - **Test**: `net_pkg_it/http_v12` ca mới — JSON hợp lệ sync+async × interp+VM; timeout 80 ms trên server ngủ 300 ms ⇒ `Err` chứa “thời gian” (cả async, lần đầu được phủ); `net_pkg_it` **174→175**. `host_parity` HOST_69 **94→95**, `SRC_HTTP` thêm 2 lời gọi (`/json` + `/cham`).
 - **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**. API-STD **397→398**.
+
+### VD-676 — ST-609: `csv.encode_records` (map → CSV có schema) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `csv.records` (VD-674) đọc CSV có header; chiều ngược bị hoãn. Iceman + Muse cùng GO; tên khác nhau (`write_records` vs `encode_records`). A0 chốt **`csv.encode_records`** — họ `encode_*` là biến đổi chuỗi, tránh gợi ý IO (tiền lệ `encode_with`).
+- **Ngữ nghĩa**: luôn ghi header `cols`; mỗi bản ghi lấy `cols` theo thứ tự (thiếu khoá ⇒ `""`, khoá thừa bỏ); `cols` rỗng ⇒ `Err` (không nuốt im lặng); `recs` rỗng ⇒ chỉ header; trùng tên cột ghi lặp; dùng chung `encode` (CRLF giữa hàng, không CRLF cuối).
+- **Hạ tầng**: `CsvEncodeRecords` trong `dispatch/csv.rs` (dùng `danh_sach`/`ban_do`/`get_str`/`encode`), registry/router. ~40 dòng.
+- **Test/cổng**: `st609_common` parity interp≡VM (round-trip `parse`+`records`, quote/unicode, thiếu/thừa khoá, chỉ-header, cols rỗng); `stdlib_it` **391→392**. API-STD **398→399**.
+- **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**.
+
+### VD-677 — ST-610: sửa sổ tay phương thức lõi *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Iceman + Muse cùng xác nhận **58 phương thức lõi khớp mã** (`builtin_method.rs` 57 hàng + `show`), nhưng trang có câu sai. Sửa tối thiểu, không đổi số đếm.
+- **Sửa**: (1) intro giải thích **sugar dạng chấm** cho hàm `std.list/str/map` (không cần `use`, vd `xs.sort()`, `s.trim()`, `m.get_or(...)`); (2) bỏ câu “không có UFCS” — `len(xs)` là builtin trần; (3) callback sai kiểu: lambda trực tiếp bị chối tĩnh `VS0412`, callback qua biến mới trap `VS0501`; (4) `set.to_list` giữ **thứ tự chèn** (sửa “không cam kết”); (5) `str.split("")` trap `VS0501`; (6) thêm §8 **ngoài lõi** `?.`/`??`/`?` kèm link SPEC §4.4.
+- **Cổng**: `doc-smoke` **49→50 khối OK**; `docs-check` **240 liên kết / 60 tệp**; không đổi mã/API.

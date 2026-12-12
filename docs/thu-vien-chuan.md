@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **398 hàm / 26 module** (`API-STD = 398`, sau `ST-594/VD-663`
+Mốc hiện tại trên `main`: **399 hàm / 26 module** (`API-STD = 399`, sau `ST-594/VD-663`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -82,7 +82,7 @@ fn main():
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
 | `std.fs` | Tệp/thư mục | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `modified` |
 | `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `get_path_list`, `get_path_map`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
-| `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records` |
+| `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records` |
 | `std.toml` | TOML subset | `decode`, `encode` |
 | `std.ini` | INI phẳng | `parse`, `encode` |
 | `std.time` | Thời gian UTC | `now_ms`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms` |
@@ -265,6 +265,20 @@ Xem thêm hướng dẫn thực hành: [`xu-ly-json.md`](xu-ly-json.md).
 - `csv.records(rows)` biến `list[list[str]]` có **dòng tiêu đề** thành
   `list[map[str, str]]`: khoá **nguyên văn** (không trim/lowercase); header trùng tên ⇒
   **last-wins tại vị trí đầu**; hàng ngắn pad `""`; cột thừa ngoài header bị bỏ; `[]`/chỉ-header ⇒ `[]`.
+
+- `csv.encode_records(recs, cols)` là chiều ngược: luôn ghi header `cols`, mỗi bản ghi lấy
+  `cols` theo thứ tự (thiếu khoá ⇒ `""`, khoá thừa bỏ), `cols` rỗng ⇒ `Err`, `recs` rỗng ⇒
+  chỉ header; dùng CRLF giữa hàng, không CRLF cuối.
+
+```python
+use std.csv
+
+fn main():
+    let recs: list[map[str, str]] = [{"ten": "An", "diem": "8"}, {"ten": "Bình", "diem": "9"}]
+    match csv.encode_records(recs, ["ten", "diem"]):
+        Ok(s): print(s)
+        Err(e): print("lỗi: " + e.message)
+```
 
 ```python
 use std.csv

@@ -9,10 +9,10 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 398` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env), `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 399` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env), `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 
-> **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 398` do thêm
+> **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 399` do thêm
 > `math.sinh`/`math.cosh`/`math.asinh`/`math.acosh`/`math.atanh`/`math.exp2` (`ST-536`, `VD-627`),
 > `str.slice`/`list.slice` (`ST-518a`, `VD-611`), `regex.escape`/`json.decode_lines`
 > (`ST-519a`, `VD-612`), `bytes.from_list` (`ST-521c`, `VD-614`),
@@ -28,7 +28,7 @@
 > (`ST-585`, `VD-656`), `json.get_path_list`/`json.get_path_map`/`csv.column`/
 > `fs.copy_all`/`sqlite.row_maps` (`ST-594`, `VD-663`), `json.set_path`
 > (`ST-597`, `VD-664`), `json.remove_path` (`ST-600`, `VD-667`),
-> `http.get_json` (`ST-601`, `VD-668`), `csv.records` (`ST-607`, `VD-674`), `http.get_json_timeout` (`ST-608`, `VD-675`), cùng `fs.remove_dir`/`remove_all`
+> `http.get_json` (`ST-601`, `VD-668`), `csv.records` (`ST-607`, `VD-674`), `csv.encode_records` (`ST-609`, `VD-676`), `http.get_json_timeout` (`ST-608`, `VD-675`), cùng `fs.remove_dir`/`remove_all`
 > (`ST-557`, `VD-637`) và 12 hàm list/map/str/time/fs (`ST-560/564..569`,
 > `VD-641..647`); `ST-570` chỉ FastOp, không đổi API; các bất biến khác giữ nguyên.
 

@@ -3,13 +3,16 @@
 
 ViScript có **58 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
 `stream`, `chan`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
-`std.*` (phải `use std.<module>` và gọi `module.hàm(...)`). Cùng một tên có thể có ở nhiều kiểu
+`std.*` (gọi đầy đủ `module.hàm(...)` sau `use std.<module>`). Ngoài ra nhiều hàm `std.*` có
+đối số đầu cùng kiểu giá trị nhận cũng gọi được **dạng chấm** — sugar, **không cần** `use`
+(ví dụ `xs.sort()`, `s.trim()`, `m.get_or("k", 0)`); danh sách chuẩn vẫn ở
+[`thu-vien-chuan.md`](thu-vien-chuan.md). Cùng một tên có thể có ở nhiều kiểu
 (`len`, `is_empty`, `first`…), tầng kiểm chọn theo kiểu thật của giá trị nhận.
 
 > Các khối mã dùng thẻ ```` ```python ```` theo quy ước tô màu của repo; nội dung bên trong là **ViScript** và đã chạy thật.
 
-Quy ước gọi: `giá_trị.phương_thức(đối_số...)`. Không có UFCS (không viết `len(xs)`); phương
-thức thắng hàm trần cùng tên nếu cả hai cùng tồn tại. Đa số phương thức **không sửa** giá trị
+Quy ước gọi: `giá_trị.phương_thức(đối_số...)`. `len(xs)` vẫn chạy được vì `len` là **builtin
+trần** (không phải UFCS); phương thức thắng hàm trần cùng tên nếu cả hai cùng tồn tại. Đa số phương thức **không sửa** giá trị
 nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị cũ giữ nguyên.
 
 | Kiểu nhận | Số phương thức | Danh sách |
@@ -74,7 +77,7 @@ Hàm truyền vào `map/filter/any/all/find/each` là hàm **1 tham số**; hàm
 | `is_empty` | `str.is_empty(str) -> bool` | |
 | `chars` | `str.chars(str) -> list[str]` | mỗi scalar thành chuỗi 1 ký tự |
 | `contains` | `str.contains(str, str) -> bool` | tìm chuỗi con |
-| `split` | `str.split(str, str) -> list[str]` | tách theo dấu ngăn |
+| `split` | `str.split(str, str) -> list[str]` | tách theo dấu ngăn; dấu ngăn **rỗng** ⇒ trap `VS0501` |
 
 ```python
 fn main():
@@ -117,7 +120,7 @@ fn main():
 | `union` / `intersect` / `diff` | `set.<tên>(set[T], set[T]) -> set[T]` | hợp / giao / hiệu |
 | `symmetric_diff` | `set.symmetric_diff(set[T], set[T]) -> set[T]` | hiệu đối xứng: `(A\B)` rồi `(B\A)` |
 | `is_subset` / `is_superset` | `set.<tên>(set[T], set[T]) -> bool` | ngắn mạch; tập rỗng là con của mọi tập |
-| `to_list` | `set.to_list(set[T]) -> list[T]` | thứ tự không được cam kết |
+| `to_list` | `set.to_list(set[T]) -> list[T]` | giữ **thứ tự chèn** (như `map.keys`/`values`) |
 | `stream` | `set.stream(set[T]) -> stream[T]` | |
 
 ```python
@@ -134,7 +137,7 @@ fn main():
     print(a.symmetric_diff(b))  # set{1, 2, 4}
     print(set{1, 2}.is_subset(a))   # true
     print(a.is_superset(set{1}))    # true
-    print(a.to_list())          # [1, 2, 3]  (thứ tự không cam kết)
+    print(a.to_list())          # [1, 2, 3]  (thứ tự chèn)
 ```
 
 ## 5. `stream[T]`
@@ -206,10 +209,46 @@ fn main():
 
 `show()` cũng là cách `print` và nội suy chuỗi hiển thị giá trị.
 
-## 8. Ghi chú
+## 8. Nhắc nhanh **ngoài lõi**: `?.`, `??`, `?`
+
+Ba dấu này là **toán tử/cú pháp**, không phải phương thức lõi; đặc tả đầy đủ ở
+[`SPEC.md`](SPEC.md) §4.4. Nhắc nhanh:
+
+- `a?.b`: `a` là `None` ⇒ `None` (không trap); ngược lại là `Some(a.b)`.
+- `x ?? y`: lấy `Some(v)` ⇒ `v`, `None` ⇒ `y`.
+- `f()?`: trong hàm trả `Result`, lỗi ⇒ `return Err(...)` sớm; với `Option` cần hàm trả `Option`.
+
+```python
+use std.csv
+
+type Diem:
+    x: int
+
+fn tim(xs: list[int], k: int) -> Diem?:
+    for x in xs:
+        if x == k:
+            return Some(Diem(x: x * 10))
+    return None
+
+fn so_dong(s: str) -> Result[int, Error]:
+    let rows = csv.parse(s)?
+    return Ok(rows.len())
+
+fn main():
+    let xs = [1, 2, 3]
+    print(tim(xs, 2)?.x ?? 0)
+    print(tim(xs, 9)?.x ?? 0)
+    match so_dong("a,b\n1,2"):
+        Ok(n): print(n)
+        Err(e): print(e.message)
+```
+
+## 9. Ghi chú
 
 - Phương thức lõi **không** cần `use`; hàm `std.*` cần `use std.<module>`.
-- Callback trả sai kiểu (ví dụ `filter` trả `int`) là **lỗi chạy** `VS0501`, không bị bỏ qua.
+- Lambda viết trực tiếp trả sai kiểu (ví dụ `xs.filter(x => x + 1)`) bị **chối tĩnh**
+  `VS0412` (`filter` cần hàm trả `bool`); callback truyền qua biến/giá trị hàm chỉ còn
+  trap `VS0501` lúc chạy.
 - `list.push`, `set.add`, `set.remove` không sửa tại chỗ — hãy gán lại: `xs = xs.push(4)`.
 - Bảng chữ ký đầy đủ của hàm `std.*`: [`thu-vien-chuan.md`](thu-vien-chuan.md) và `agent/API-STD.txt`.
 - Cú pháp ngôn ngữ và mã lỗi: [`SPEC.md`](SPEC.md), [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

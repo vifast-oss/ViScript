@@ -219,3 +219,13 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Gộp arm với `HttpGetJson` (helper `http_get_value` đã nhận 2 đối số, cả async); registry/router/dispatch +5 dòng.
 - `net_pkg_it` thêm ca JSON hợp lệ sync+async × interp+VM + timeout 80 ms (server ngủ 300 ms, cả async), **174→175**; `host_parity` **94→95**.
 - API-STD **397→398**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 31. Phụ lục — `csv.encode_records` (`ST-609`, `VD-676`)
+
+- Header `cols` luôn ghi; thiếu khoá `""`, thừa bỏ; `cols` rỗng ⇒ `Err`; `recs` rỗng ⇒ header-only; dùng `encode` (CRLF, không cuối).
+- `st609_common` parity (round-trip, quote/unicode, thiếu/thừa khoá, chỉ-header, cols rỗng); `stdlib_it` **391→392**; API-STD **398→399**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 32. Phụ lục — sổ tay phương thức lõi (`ST-610`, `VD-677`)
+
+- 58 lõi khớp mã; sửa intro sugar dạng chấm, bỏ “không UFCS”, callback lambda trực tiếp bị `VS0412`, `set.to_list` thứ tự chèn, `str.split("")` trap `VS0501`, thêm §8 ngoài lõi `?.`/`??`/`?`.
+- doc-smoke **49→50**, docs-check **240 liên kết / 60 tệp**; không đổi API.

@@ -3019,3 +3019,7 @@ APPROVED 2026-11-14 Agent 0
 | ST-607a | **(ST-607a · `VD-674`) `csv.records` + parity + docs** | ST-607 / VD-674 | 0,3 ngày | DONE | DONE: API 398 (cùng commit [ST-607a] với ST-608a); st607 parity; stdlib_it 391; gate PASS |
 | ST-608 | **(ST-608 · `VD-675`) audit `http.get_json_timeout`** | ST-607a / VD-675 | 0,1 ngày | DONE | DONE: Iceman+Muse GO; get_json_resp/post_json_value NO-GO |
 | ST-608a | **(ST-608a · `VD-675`) `http.get_json_timeout` + async timeout + host_parity** | ST-608 / VD-675 | 0,3 ngày | DONE | DONE: net_pkg_it 175; host_parity 95 (cùng commit [ST-607a]); gate PASS |
+| ST-609 | **(ST-609 · `VD-676`) audit `csv.encode_records` (chiều ngược `records`)** | ST-608a / VD-676 | 0,2 ngày | DONE | DONE: Iceman+Muse GO; A0 chốt tên `encode_records`, cols rỗng Err |
+| ST-609a | **(ST-609a · `VD-676`) thi công `encode_records` + parity + docs** | ST-609 / VD-676 | 0,3 ngày | DONE | DONE: API 399; st609 parity; stdlib_it 392; gate PASS, diff 100k lech=0 |
+| ST-610 | **(ST-610 · `VD-677`) audit sổ tay 58 phương thức lõi** | ST-609a / VD-677 | 0,2 ngày | DONE | DONE: 58 khớp mã; 6 câu chữ cần sửa |
+| ST-610a | **(ST-610a · `VD-677`) sửa intro sugar/set order/split rỗng + §8 ?./??/?** | ST-610 / VD-677 | 0,2 ngày | DONE | DONE: doc-smoke 50; docs-check 240; không đổi mã/API |

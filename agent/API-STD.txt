@@ -42,6 +42,7 @@ crypto.sha512_bytes	(list[int]) -> Result[str, Error]
 csv.column	(list[list[str]], int) -> list[str]
 csv.column_index	(list[str], str) -> int?
 csv.encode	(list[list[str]]) -> str
+csv.encode_records	(list[map[str, str]], list[str]) -> Result[str, Error]
 csv.encode_with	(list[list[str]], str) -> Result[str, Error]
 csv.parse	(str) -> Result[list[list[str]], Error]
 csv.parse_with	(str, str) -> Result[list[list[str]], Error]
