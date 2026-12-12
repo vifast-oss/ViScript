@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """vis-state-check — đối chiếu **số liệu sống** với số ghi trong sổ điều khiển.
 
-Mục tiêu (A5, `VD-764`): một con số sai trong `agent/ACTIVE.md`, `agent/STATE.md`,
-`agent/ROADMAP.md` ⇒ đỏ, để số liệu không trôi lệch giữa các tệp.
+Mục tiêu (A5, `VD-764`, mở rộng `VD-782`): một con số sai trong `agent/ACTIVE.md`,
+`agent/STATE.md`, `agent/ROADMAP.md`, `README.md`, `docs/thu-vien-chuan.md`,
+`docs/COMPATIBILITY.md` ⇒ đỏ, để số liệu không trôi lệch giữa các tệp.
 
 Nguồn sống: `agent/API-STD.txt` (số hàm + số module), `agent/API-CODES.txt`,
 `agent/QUEUE.md` (số hàng `| ST-`/`| KT-` + ST lớn nhất), `crates/*/tests` (R8),
@@ -115,6 +116,9 @@ def main(argv: list[str] | None = None) -> int:
     active = read(root / "agent/ACTIVE.md")
     state = read(root / "agent/STATE.md")
     roadmap = read(root / "agent/ROADMAP.md")
+    readme = read(root / "README.md")
+    thuvien = read(root / "docs/thu-vien-chuan.md")
+    compat = read(root / "docs/COMPATIBILITY.md")
     if active is None and state is None and roadmap is None:
         return 0  # cây tạm không có sổ điều khiển
 
@@ -154,6 +158,9 @@ def main(argv: list[str] | None = None) -> int:
     s_item = anchor(state, STATE_ITEM_ANCHOR)
     s_mode = anchor(state, STATE_MODE_ANCHOR)
     r_inv = anchor(roadmap, ROADMAP_INVARIANT)
+    r_api = anchor(readme, "API-STD = ")
+    tv_api = anchor(thuvien, "Mốc hiện tại trên `main`")
+    c_api = anchor(compat, "`main` hiện hành")
 
     if api is not None:
         n, m = api
@@ -161,10 +168,14 @@ def main(argv: list[str] | None = None) -> int:
         one("API-STD", a_arch, r"API-STD = (\d+)", str(n), "agent/ACTIVE.md")
         one("API-STD", s_mode, r"API-STD (\d+)/\d+", str(n), "agent/STATE.md")
         one("API-STD", r_inv, r"API-STD = (\d+)/\d+", str(n), "agent/ROADMAP.md")
+        one("API-STD", r_api, r"API-STD = (\d+)", str(n), "README.md")
+        one("API-STD", tv_api, r"\*\*(\d+) hàm /\s*\d+ module\*\*", str(n), "docs/thu-vien-chuan.md")
+        one("API-STD", c_api, r"`main` hiện hành (\d+)", str(n), "docs/COMPATIBILITY.md")
         if m:
             one("API-STD module", a_title, r"API-STD \d+/(\d+) module", str(m), "agent/ACTIVE.md")
             one("API-STD module", s_mode, r"API-STD \d+/(\d+)", str(m), "agent/STATE.md")
             one("API-STD module", r_inv, r"API-STD = \d+/(\d+)", str(m), "agent/ROADMAP.md")
+            one("API-STD module", tv_api, r"\*\*\d+ hàm /\s*(\d+) module\*\*", str(m), "docs/thu-vien-chuan.md")
     if codes is not None:
         n, _ = codes
         one("API-CODES", a_arch, r"API-CODES = (\d+)", str(n), "agent/ACTIVE.md")

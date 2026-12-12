@@ -315,6 +315,10 @@ mk_sl() { # $1=dir $2=api-std ghi ở tiêu đề $3=có bullet kiến trúc (1/
         echo '- **Kiến trúc & Chất lượng kho**: `API-STD = 1`, `API-CODES = 1`'
       fi
     } > "$d/agent/ACTIVE.md"
+    printf 'API-STD = %s\n' "$v" > "$d/README.md"
+    mkdir -p "$d/docs"
+    printf 'Mốc hiện tại trên `main`: **%s hàm / 1 module**\n' "$v" > "$d/docs/thu-vien-chuan.md"
+    printf '`main` hiện hành %s — xem ghi chú\n' "$v" > "$d/docs/COMPATIBILITY.md"
 }
 # 31) sổ khớp sống ⇒ xanh
 mk_sl "$tmp/31" 1 1 0
@@ -328,6 +332,10 @@ expect_fail_dev "R11: thiếu dòng chuẩn" "thiếu dòng chuẩn" "$SL" --roo
 # 34) nguồn sống đổi (thêm hàm) ⇒ đỏ
 mk_sl "$tmp/34" 1 1 1
 expect_fail_dev "R11: nguồn sống đổi" "SỐ-LIỆU" "$SL" --root "$tmp/34"
+# 39) README lệch nguồn sống ⇒ đỏ
+cp -r "$tmp/31" "$tmp/39"
+printf 'API-STD = 2\n' > "$tmp/39/README.md"
+expect_fail_dev "R11: README lệch" "README.md" "$SL" --root "$tmp/39"
 # --- A6 (**VD-764**): phát hiện công cụ hỏng thay vì xanh giả ---
 # 35) R6: awk chết khi quét danh sách cấm ⇒ đỏ, không "không có vi phạm"
 mkdir -p "$tmp/35/docs" "$tmp/35/test/gate" "$tmp/35/stubbin"
