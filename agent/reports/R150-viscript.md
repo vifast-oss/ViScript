@@ -395,3 +395,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `sorted/sum/min/max/zip` ⇒ `list.sort`/`list.sum`/`math.min`/`math.max`/`list.zip`; `enumerate` chưa có, dùng biến đếm hoặc `list.zip`.
 - `st592_chan_doan` thêm 6 ca; `lang_it` **694→695**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 61. Phụ lục — trang trait + bất đồng bộ (`ST-643/644`, `VD-706`)
+
+- `docs/xu-ly-trait.md`: trait + impl, default/override, `derives Show/Eq`, `dyn Trait`/`list[dyn Trait]`, trait cho enum, supertrait; cảnh báo bound `[T: Trait]` chưa enforce.
+- `docs/xu-ly-bat-dong-bo.md`: `Task[T]`/`await` (cache, gọi ≠ chạy), `spawn` FIFO, `Result` trong task, `chan` send/recv/close, `recv_timeout(0)` trong async, `stream` đồng bộ; giới hạn không `for await`/`select {}`/cancel.
+- `doc-python-smoke` **139 khối**; `docs-check` **294 liên kết / 76 tệp**.

@@ -9821,3 +9821,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 6 ca; `lang_it` **694→695**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0301` hàm Python.
+
+### VD-706 — ST-643/644: trang trait và bất đồng bộ *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `trait`/`impl`/`dyn` và `async`/`spawn`/`chan`/`stream` chỉ có SPEC + một ví dụ; người dùng dễ hiểu sai `dyn` vs bound, `spawn` FIFO, timeout chỉ trong frame async.
+- **ST-643**: `docs/xu-ly-trait.md` 7 mục, **6 khối ```python chạy thật** — trait + impl 2 kiểu, method mặc định/ghi đè, `derives Show/Eq`, `dyn Trait` + `list[dyn Trait]`, trait cho enum, supertrait + inherent. Ghi rõ `[T: Trait]` **mới parse, chưa enforce** — dùng `dyn` cho đa hình thật.
+- **ST-644**: `docs/xu-ly-bat-dong-bo.md` 7 mục, **6 khối** — `Task[T]`/`await` (gọi ≠ chạy), `spawn` FIFO, `Result` trong task, `chan[T]` send/recv/close, `recv_timeout(0)` trong `async fn`, `stream` đồng bộ. Bảng giới hạn: không `for await`/`select {}`/cancel task; timeout/select ở main đồng bộ là `VS0501`.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu parser/lower/`kiem.rs`/`rt/chan.rs`; Muse chạy 6+6 khối trên cả VM, xác nhận `dyn` chạy được và FIFO tất định.
+- **Sửa bảng/link**: `docs/README`, `getting-started`.
+- **Cổng docs**: `doc-python-smoke` **139 khối OK**; `docs-check` **294 liên kết / 76 tệp**.

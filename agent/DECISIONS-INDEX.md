@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-705`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-706`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **694** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **695** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -708,3 +708,4 @@
 | VD-703 | ST-642: gợi ý tên kiểu viết hoa (`String`/`Int`/`Float`/`Bool`) | đã chốt | 9799 |
 | VD-704 | ST-640/641: trang kiểu/match + tổ chức dự án | đã chốt | 9807 |
 | VD-705 | ST-645: gợi ý hàm dựng sẵn kiểu Python (`sorted`/`sum`/`min`/`max`/`zip`/`enumerate`) | đã chốt | 9816 |
+| VD-706 | ST-643/644: trang trait và bất đồng bộ | đã chốt | 9825 |
