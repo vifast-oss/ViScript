@@ -68,9 +68,15 @@ impl<'a> Checker<'a> {
                     Type::TypeRef { name, args } if name == "tuple" => args.clone(),
                     _ => Vec::new(),
                 };
+                // **ST-531 (#245 R6)**: subject `{error}` ở gốc đã có chẩn đoán
+                // (vd `VS0301` tại biểu thức bị thử) — không gắn cờ provenance
+                // cho lá, tránh `VS0412` kép ở điểm dùng. Subject `Unknown` vẫn
+                // gắn (chưa có lỗi gốc, cần chối tại biên). Lồng trong pattern
+                // cấu trúc khác (`Ok((a,b))`) giữ nguyên cờ.
+                let trong = trong_cau_truc || !subj.is_error();
                 for (i, it) in items.iter().enumerate() {
                     let t = elem.get(i).cloned().unwrap_or(Type::Error);
-                    self.bind_pat_go(it, &t, true);
+                    self.bind_pat_go(it, &t, trong);
                 }
             }
             HPat::List { items, rest, .. } => {
@@ -78,12 +84,13 @@ impl<'a> Checker<'a> {
                     Type::List(t) => (**t).clone(),
                     _ => Type::Error,
                 };
+                let trong = trong_cau_truc || !subj.is_error();
                 for it in items {
-                    self.bind_pat_go(it, &elem, true);
+                    self.bind_pat_go(it, &elem, trong);
                 }
                 if let Some(r) = rest {
                     let rt = Type::List(Box::new(elem));
-                    self.bind_pat_go(r, &rt, true);
+                    self.bind_pat_go(r, &rt, trong);
                 }
             }
             HPat::Record { fields, .. } => {
