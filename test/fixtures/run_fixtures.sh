@@ -13,7 +13,7 @@ VIS_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..20"
+echo "1..30"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -257,5 +257,35 @@ expect_fail_dev "awk hỏng bị bắt (không xanh giả R2/R3)" "awk hỏng" e
 mkdir -p "$tmp/23/stubbin"
 printf '#!/bin/sh\nexit 1\n' > "$tmp/23/stubbin/comm"; chmod +x "$tmp/23/stubbin/comm"
 expect_fail_dev "comm hỏng bị bắt" "comm hỏng" env PATH="$tmp/23/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-targets"
+# --- R1-mềm (**VD-764** A2): allowlist đóng băng src > 1.000 dòng ---
+mk_r1m() { # $1=dir $2=số dòng $3=nội dung allowlist $4=header
+    local d="$1" n="$2" body="$3" hdr="$4" i=1
+    mkdir -p "$d/crates/x/src" "$d/test/gate"
+    { echo '// SPDX-License-Identifier: MIT OR Apache-2.0'; while [ "$i" -lt "$n" ]; do echo "// d$i"; i=$((i+1)); done; } > "$d/crates/x/src/a.rs"
+    { echo '# SPDX-License-Identifier: MIT OR Apache-2.0'; echo "# $hdr"; [ -n "$body" ] && printf '%b' "$body"; } > "$d/test/gate/r1-tran-src.txt"
+    printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$d/test/gate/r1-tran-src.txt.license"
+    printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$d/test/gate/r9-openat2-ngoai-le.txt"
+    printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n' > "$d/test/gate/r9-openat2-ngoai-le.txt.license"
+}
+# 24) thiếu allowlist khi có crates/ ⇒ đỏ
+mkdir -p "$tmp/24/crates/x/src"
+{ echo '// SPDX-License-Identifier: MIT OR Apache-2.0'; for i in $(seq 1 1000); do echo "// d$i"; done; } > "$tmp/24/crates/x/src/a.rs"
+expect_fail "R1-mềm: thiếu allowlist" "R1-mềm" "$tmp/24"
+# 25) tệp 1.001 dòng ngoài allowlist ⇒ đỏ
+mk_r1m "$tmp/25" 1001 "" "đóng băng 0 mục"
+expect_fail "R1-mềm: ngoài allowlist" "ngoài allowlist" "$tmp/25"
+# 26) tăng trần so với bản cũ ⇒ đỏ
+mk_r1m "$tmp/26" 1002 'crates/x/src/a.rs\t1002\n' "đóng băng 1 mục"
+printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n# đóng băng 1 mục\ncrates/x/src/a.rs\t1001\n' > "$tmp/26/base.txt"
+expect_fail_dev "R1-mềm: tăng trần" "chỉ được giảm" env VIS_R1_BASE="$tmp/26/base.txt" bash "$DEV" rules --root "$tmp/26"
+# 27) mục thừa (không còn tệp) ⇒ đỏ
+mk_r1m "$tmp/27" 1001 'crates/x/src/a.rs\t1001\ncrates/x/src/khong-co.rs\t1001\n' "đóng băng 2 mục"
+expect_fail "R1-mềm: mục thừa" "mục thừa" "$tmp/27"
+# 28) header lệch số mục ⇒ đỏ
+mk_r1m "$tmp/28" 1001 'crates/x/src/a.rs\t1001\n' "đóng băng 2 mục"
+expect_fail "R1-mềm: header lệch" "header khai" "$tmp/28"
+# 29) đúng trần ⇒ xanh
+mk_r1m "$tmp/29" 1001 'crates/x/src/a.rs\t1001\n' "đóng băng 1 mục"
+expect_ok_dev "R1-mềm: đúng trần xanh" "$tmp/29"
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"

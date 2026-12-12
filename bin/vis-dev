@@ -399,6 +399,104 @@ rule_api_codes() {
     esac
 }
 
+# R1-mềm (**VD-764** A2): tệp `crates/*/src/**/*.rs` > 1.000 dòng ⇒ đỏ, trừ allowlist
+# `test/gate/r1-tran-src.txt` ghi trần = ĐÚNG `wc -l` hiện tại. Trần **chỉ được giảm**: so với
+# bản cùng tệp ở `HEAD` (hoặc `VIS_R1_BASE` khi chạy fixture trên cây tạm). Tệp mới > 1.000 dòng
+# không được thêm mục — phải tách; mục thừa/trần lệch thực tế cũng đỏ.
+rule_r1_ratchet() {
+    local root="$1"
+    local list="$root/test/gate/r1-tran-src.txt"
+    [ -d "$root/crates" ] || return 0
+    if [ ! -f "$list" ]; then
+        echo "R1-mềm: thiếu $list — danh sách đóng băng tệp src > 1.000 dòng" >&2
+        return 1
+    fi
+    local d
+    d="$(mktemp -d "${TMPDIR:-/tmp}/vis-dev-r1m.XXXXXX")" || {
+        echo "R1-mềm: không tạo được thư mục tạm" >&2
+        return 1
+    }
+    if ! find "$root/crates" -type d -name target -prune -o -path '*/src/*' -type f -name '*.rs' -print0 >"$d/files" 2>/dev/null; then
+        echo "R1-mềm: quét crates/*/src hỏng (find lỗi)" >&2
+        rm -rf "$d"
+        return 1
+    fi
+    : >"$d/actual"
+    local f n rel
+    while IFS= read -r -d '' f; do
+        n="$(wc -l <"$f" | tr -d ' ')" || {
+            echo "R1-mềm: không đếm được $f" >&2
+            rm -rf "$d"
+            return 1
+        }
+        rel="${f#"$root"/}"
+        printf '%s\t%s\n' "$n" "$rel" >>"$d/actual"
+    done <"$d/files"
+    local base="${VIS_R1_BASE:-}"
+    if [ -z "$base" ] && git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        if git -C "$root" cat-file -e "HEAD:test/gate/r1-tran-src.txt" 2>/dev/null; then
+            base="$d/base"
+            git -C "$root" show "HEAD:test/gate/r1-tran-src.txt" >"$base" 2>/dev/null || base=""
+        fi
+    fi
+    local kq
+    kq="$(awk -F'\t' -v LIST="$list" -v ACT="$d/actual" -v BASE="$base" '
+        function loi(m) { bad = bad m "; " }
+        function so(s) { gsub(/[^0-9]/, "", s); return s + 0 }
+        BEGIN {
+            khai = -1; m = 0
+            while ((getline ln < LIST) > 0) {
+                sub(/\r$/, "", ln)
+                if (ln ~ /^[ \t]*(#|$)/) {
+                    if (match(ln, /đóng băng [0-9]+ mục/)) khai = so(substr(ln, RSTART, RLENGTH))
+                    continue
+                }
+                if (split(ln, a, "\t") != 2) { loi("mục sai định dạng `" ln "`"); continue }
+                p = a[1]; t = a[2] + 0
+                if (p !~ /^crates\/[^\/]+\/src\/.*\.rs$/ || index(p, "*") + index(p, "?") + index(p, "[") > 0) {
+                    loi("mục sai đường dẫn `" p "`"); continue
+                }
+                if (t < 1001 || t > 1500) { loi("trần `" p "` = " t " ngoài (1000, 1500]"); continue }
+                if (p in tran) { loi("trùng mục `" p "`"); continue }
+                tran[p] = t; m++
+            }
+            close(LIST)
+            if (khai < 0) loi("thiếu header `đóng băng N mục`")
+            else if (khai != m) loi("header khai " khai " mục nhưng có " m " mục")
+            while ((getline ln < ACT) > 0) {
+                split(ln, a, "\t"); n = a[1] + 0; p = a[2]
+                if (p in tran) {
+                    seen[p] = 1
+                    if (n > tran[p]) loi("R1-mềm " p ": " n " dòng > trần đóng băng " tran[p] " — tách tệp, không tăng trần")
+                    else if (n < tran[p]) loi("R1-mềm " p ": thực tế " n " dòng ≠ trần " tran[p] " — hạ trần xuống " n " (≤1000 thì xoá mục)")
+                } else if (n > 1000) {
+                    loi("R1-mềm " p ": " n " dòng > 1000, ngoài allowlist — tách tệp")
+                }
+            }
+            close(ACT)
+            for (p in tran) if (!(p in seen)) loi("R1-mềm " p ": mục thừa (không còn tệp)")
+            if (BASE != "") {
+                while ((getline ln < BASE) > 0) {
+                    sub(/\r$/, "", ln)
+                    if (ln ~ /^[ \t]*(#|$)/) continue
+                    split(ln, a, "\t"); if (a[1] != "") base[a[1]] = a[2] + 0
+                }
+                close(BASE)
+                for (p in tran) {
+                    if (!(p in base)) loi("R1-mềm " p ": mục mới không được phép — tệp mới > 1.000 dòng phải tách")
+                    else if (tran[p] > base[p]) loi("R1-mềm " p ": trần " tran[p] " > trần cũ " base[p] " — chỉ được giảm")
+                }
+            }
+            if (bad == "") print "OK"; else print "BAD " bad
+        }' 2>/dev/null)" || kq="BAD R1-mềm: máy kiểm hỏng"
+    rm -rf "$d"
+    case "$kq" in
+        OK) return 0 ;;
+        "BAD "*) echo "${kq#BAD }" >&2; return 1 ;;
+        *) echo "R1-mềm: máy kiểm hỏng" >&2; return 1 ;;
+    esac
+}
+
 # R1..R10 trên một cây bất kỳ (dùng cho self-test với --root).
 # **SỬA KÈM LÝ DO (VD-182, nợ #147)**: bản cũ tạo **một tiến trình cho mỗi tệp** — `wc`+`tr` cho R1,
 # `awk` cho R2, `head`+`grep` cho R3 — và **ba** lượt `find` đi qua cả `target/` (2,2 GB, 433 000 tệp).
@@ -565,6 +663,8 @@ run_rules() {
     rule_openat2 "$root" || found=1
     # R10: sổ mã API-CODES ↔ bảng §7.2 SPEC.md (ST-317c, nợ #75).
     rule_api_codes "$root" || found=1
+    # R1-mềm (**VD-764** A2): chặn tệp src > 1.000 dòng ngoài allowlist đóng băng.
+    rule_r1_ratchet "$root" || found=1
     return "$found"
 }
 
