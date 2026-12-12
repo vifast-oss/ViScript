@@ -9260,3 +9260,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st557_fs_remove` — parity interp/VM cho thư mục rỗng, non-empty, `remove` trên thư mục, tệp ở gốc `remove_all`; ca symlink (link trong cây bị xoá, đích ngoài còn nguyên; symlink ở gốc ⇒ `Err`); harness host parity mở rộng 83→85 hàm (thêm lời gọi thật trong `SRC_FS`).
 - **Cổng**: `gate --fast` PASS nhiều lần; `vis-diff 100000` **lech=0**; docs-check 220 liên kết. Docs: SPEC §8.3 + tóm tắt, CHEAT-SHEET, thu-vien-chuan, COMPATIBILITY, README, web 342; `vi-du/tep-walk.vis` dọn cây bằng `remove_all`.
 - **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.
+
+### VD-638 — Sóng ST-558 F5: FastOp gộp 10 lệnh `acc += m[prefix + str(idx % c)]` (mapbench) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `mapbench` (~16–21 ms) là bench VM đắt nhất còn lại sau F3/F4; vòng nóng pc32–41 chạy 10 lệnh tổng quát (`LoadLocal/Const/Rem/Interp/Index/Add/Assign`). Lát hẹp "Map hit trong `try_fast_index`" **đo được 0,0%** ⇒ hoàn nguyên theo tiêu chí dừng; Muse đề xuất gộp cả 10 lệnh theo khuôn `AddListIndexToSlot`.
+- **Vá**: FastOp RAM `AddMapIndexInterpRemAssignToSlot { map, idx, acc, ci, c, w }` (10 lệnh). Matcher đòi mọi slot **local**, `no_inner_target(pc, 10)`, `c` là hằng int. Exec: `idx >= 0 && c > 0` (âm/0 ⇒ bail giữ `%`/trap chuẩn), dựng khoá `prefix + itoa(j % c)` bằng `push_i64` của `fast_interp`, `VisMap::get`; miss map/khoá không int/tràn add ⇒ **bail không commit** để đường chuẩn giữ nguyên `VS0503`/`VS0507` + span.
+- **A/B release `ps`** (`taskset -c 2`, median 9): `mapbench` **16→5 ms (−68,8%)**; `map_lookup/opt-bench/listbench/trim-matches/writebench/fib_rec/sieve` **0,0%**; stdout không đổi.
+- **Test**: 3 unit `fast_map_index_*` (hit 100+42=142; miss bail steps=0; idx âm bail) — tách `vm/tests_fastops.rs` giữ R1; gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 69,4 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; API-STD 342; không dep mới.
