@@ -365,6 +365,19 @@ impl<'a> Checker<'a> {
                 // **ST-516 S2-3b**: tra bảng dùng chung; nhánh đặc thù giữ
                 // nguyên văn thân cũ (chỉ bỏ dòng arity đã hoist ở đầu arm).
                 let row = vis_hir::builtin_method::tra_id(RecvKind::List, name)?;
+                // **ST-666 (VD-721)**: `.get(i, mặc_định)` kiểu Python.
+                if name == "get" && args.len() == 2 && row.arity == 1 {
+                    self.diag(
+                        ARG_COUNT,
+                        "`get` cần 1 đối số, được 2 — gợi ý: dùng `xs.get(i) ?? mặc_định`"
+                            .to_string(),
+                        span,
+                    );
+                    let bang: Vec<(String, Type)> = vec![("T".to_string(), e.clone())];
+                    let want = super::super::thay_gen(&row.params[0].sang_type(), &bang);
+                    self.arg_ty(&arg_tys, 0, &want, name, args, span);
+                    return Some(super::super::thay_gen(&row.ret.sang_type(), &bang));
+                }
                 self.arity(args, row.arity as usize, name, span);
                 match row.dac_thu {
                     DacThu::Thuong => {
@@ -634,6 +647,20 @@ impl<'a> Checker<'a> {
                 let kk = (**k).clone();
                 let vv = (**v).clone();
                 let row = vis_hir::builtin_method::tra_id(RecvKind::Map, name)?;
+                // **ST-666 (VD-721)**: `.get(k, mặc_định)` kiểu Python.
+                if name == "get" && args.len() == 2 && row.arity == 1 {
+                    self.diag(
+                        ARG_COUNT,
+                        "`get` cần 1 đối số, được 2 — gợi ý: map dùng `get_or(k, mặc_định)`"
+                            .to_string(),
+                        span,
+                    );
+                    let bang: Vec<(String, Type)> =
+                        vec![("K".to_string(), kk.clone()), ("V".to_string(), vv.clone())];
+                    let want = super::super::thay_gen(&row.params[0].sang_type(), &bang);
+                    self.arg_ty(&arg_tys, 0, &want, name, args, span);
+                    return Some(super::super::thay_gen(&row.ret.sang_type(), &bang));
+                }
                 self.arity(args, row.arity as usize, name, span);
                 match row.dac_thu {
                     DacThu::Thuong => {

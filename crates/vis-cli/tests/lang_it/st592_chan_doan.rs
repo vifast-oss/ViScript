@@ -678,3 +678,20 @@ fn for_thieu_ngoac_mau_duoc_goi_y() {
     assert_eq!(c, 1, "phải đỏ: {all}");
     assert!(all.contains("for (k, v) in"), "cần gợi ý ngoặc: {all}");
 }
+
+#[test]
+fn get_hai_doi_so_duoc_goi_y() {
+    for (expr, goi_y) in [
+        ("m.get(\"z\", 0)", "`get_or(k, mặc_định)`"),
+        ("m.get(\"a\", 9)", "`get_or(k, mặc_định)`"),
+        ("xs.get(9, 0)", "`xs.get(i) ?? mặc_định`"),
+    ] {
+        let src = format!(
+            "fn main():\n    let xs = [1, 2]\n    let m = {{\"a\": 1}}\n    print({expr})\n"
+        );
+        let (c, out, err) = chay(expr, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{expr}] phải đỏ: {all}");
+        assert!(all.contains(goi_y), "[{expr}] cần gợi ý `{goi_y}`: {all}");
+    }
+}
