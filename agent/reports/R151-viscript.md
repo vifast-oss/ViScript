@@ -94,7 +94,27 @@ Mục tiêu: đưa 5 tệp còn lại xuống ≤ 1.000 dòng, chỉ di chuyển
 - Allowlist R1-mềm **5 → 1 mục** (chỉ còn `fast_exec.rs` 1.130, hoãn theo A/B > 2%).
 - `types_it` **225**, `lang_it` **701**, `cli_it` **608** giữ nguyên; gate PASS; `vis-diff` lech=0.
 
-## 5. Kiểm chứng
+## 5. A5 — `vis-state-check` (R11) + dọn số liệu (`ST-717`)
+
+Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; dọn toàn bộ lệch hiện có.
+
+- [`bin/vis-state-check`](../../bin/vis-state-check) (python3 stdlib, `--root`/`--quiet`):
+  tính **số sống** từ `agent/API-STD.txt` (hàm + module), `agent/API-CODES.txt`,
+  `agent/QUEUE.md` (hàng `| ST-`/`| KT-`, ST lớn nhất), `crates/*/tests` (R8),
+  `crates/*/src/**/*.rs` (tệp lớn nhất + số tệp > 1.000).
+- Neo theo **dòng chuẩn** (`# Trạng thái hiện hành`, `**Kiến trúc & Chất lượng kho**`,
+  `3. [reports/]`, `> **Chế độ hiện hành`, `- **Bất biến**`); thiếu dòng/mẫu ⇒ **đỏ fail-closed**;
+  cây tạm không có sổ ⇒ bỏ qua (fixtures cũ giữ xanh).
+- Tích hợp **R11** trong `vis-dev rules` (sau R1-mềm); `rules --root` là cửa vào fixtures.
+- Fixtures 31..34: sổ khớp ⇒ xanh; ghi sai 1 số ⇒ đỏ; thiếu dòng chuẩn ⇒ đỏ; nguồn sống đổi ⇒ đỏ;
+  **34/34 PASS**.
+- Dọn 12 số lệch: `ACTIVE` 1252→1255/`ST-716`, API-STD 399→401, max `src/` 1465→**1130**
+  (`fast_exec`), API 386→401; `STATE` 1252→1255/ST-716 + báo cáo R151; `ROADMAP` API-STD
+  `340/26`→`401/27`, `2 tệp >1.000`→`1 tệp` + `fast_exec` 1130, `PHIEN_BAN` thêm `-unk1`;
+  `COMPATIBILITY` hàng `v0.4.0` 401→**318/26** (bỏ `std.hash`), ghi rõ `main` 401.
+- `gate --fast` PASS (4776/0/5); `vis-diff 100000` **lech=0**.
+
+## 6. Kiểm chứng
 
 | Hạng mục | Kết quả |
 |---|---|
