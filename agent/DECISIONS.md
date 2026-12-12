@@ -9130,3 +9130,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Đóng nợ**: **#235 vẫn mở** — P0 chặn c3 bằng `VS0302`, nhưng `lower_fn` còn fallback `ten_kieu` (pass 1b giữ RecId khai báo chưa instantiation) nên chưa phải khoá bộ ba; #225 cũng giữ mở (lát full cần VD đảo Q-F). SO-NO giữ **251 = 8 mở / 238 đóng**.
 - **Bất biến**: 0 `unsafe`; `gate --fast` + `vis-diff 100000 lech=0`; `psvn` hoãn theo `VD-618`; tag/release PAUSED.
 - **Cập nhật sau thi công (ST-529a, `400d7a65`)**: c3 giờ `VS0302` cả hai engine; c4/`impl Hop[T]` một trait vẫn chạy đúng; `lang_it 611`, gate `--fast` PASS, `vis-diff 100k lech=0`. Iceman đối chiếu: #225 full khoá bộ ba **hoãn** (cần VD đảo Q-F/Q-A); B1 (#235, thêm `trait_name` vào lookup local `impls`/`lower_fn`, không đụng bytecode) khả thi ~40–80 dòng nhưng cần A0 xác nhận không vi phạm Q-A trước khi làm.
+
+### VD-624 — Sóng ST-531: đóng #245 R6 (hết `VS0412` kép khi subject `{error}` + pattern tuple/list); chốt ngữ nghĩa annot `let … else` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: #245 theo dõi phần sót #242 (R1–R6). Recon cặp VD-511:
+  - **Muse**: R2 (có biên)/R3/R4/R5 đã được vá gián tiếp (ST-515d/e/f, ST-517g); R6 **còn thật** — `match khong_co(): (a, b): let w: int = a` in `VS0301 + VS0412 + VS0402`, `for`/`if let`/`let` tuple in `VS0301 + VS0412`.
+  - **Iceman**: R6 “không tái hiện” vì probe **thiếu dòng dùng có annot** (`let (a,b)=khong_co()` một mình chỉ có `VS0301`); Iceman thấy thêm họ leak không-biên `ys=[x]; print(ys[0])` — nhưng đây là **hợp đồng #242** (free-use không biên; test `destr242free` đã khoá), có biên vẫn bị `VS0412`.
+- **Quyết định R6**: `tyck/pat/gan.rs` nhánh `HPat::Tuple`/`HPat::List` truyền `trong = trong_cau_truc || !subj.is_error()` thay vì luôn `true`. Subject `{error}` ở gốc đã có chẩn đoán gốc (VS0301/mismatch) ⇒ không gắn cờ provenance cho lá, hết `VS0412` ở điểm dùng. Subject `Unknown` (lambda chưa chú thích) vẫn gắn cờ; tuple lồng trong ctor (`Ok((a,b))`) vẫn giữ cờ — hai ca đối chứng vẫn `VS0412`.
+- **`VS0402` giữ nguyên**: `match` trên kiểu chưa xác định vẫn bắt buộc nhánh `_` (luật ST-514 #222/VD-597 Q6), không phải chẩn đoán kép của R6.
+- **R3 — chốt ngữ nghĩa**: annot trên `let … else` so với **kiểu payload đã bóc** (`let Ok(v): str = h("s")` chạy; `: int` và `: Result[str,str]` bị `VS0412`). Khoá bằng 2 test; không đổi mã.
+- **R2/R4/R5**: giữ nguyên hành vi hiện hữu — có biên annot thì `VS0412`; free-use không biên là hợp đồng #242. Không mở rộng chặn free-use (sẽ phá `destr242free` và `print` không chú thích).
+- **Đóng nợ**: **#245 `mở → đóng`**; SO-NO **251 = 7 mở / 239 đóng / 0 VS3 / 4 không làm / 1 điều hướng**. #251 (leak Bin với operand `Unknown`) **vẫn mở** — sóng ST-530 riêng.
+- **Bằng chứng**: `lang_it 620` (12 test mới `st531_r6`), `gate --fast` PASS, `vis-diff 100000 lech=0` (seed `3523158054`). Bất biến: 0 `unsafe`; VBC1=2; Value 32 B; API-STD 331/26; tag/release PAUSED.
