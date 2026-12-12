@@ -175,6 +175,9 @@ for engine in interp vm; do
     expect_grep thong-ke-trung-binh "$engine" vi-du/thong-ke.vis "trung bình: Some(8.083333333333334)"
     expect_grep thong-ke-chan "$engine" vi-du/thong-ke.vis "chẵn: [2, 4, 6]"
     expect_grep thong-ke-do-lech "$engine" vi-du/thong-ke.vis "độ lệch: Some("
+    expect_grep danh-sach-nang-cao-max "$engine" vi-du/danh-sach-nang-cao.vis "cao nhất: An (9)"
+    expect_grep danh-sach-nang-cao-count "$engine" vi-du/danh-sach-nang-cao.vis "số >=8: 2"
+    expect_grep danh-sach-nang-cao-drop "$engine" vi-du/danh-sach-nang-cao.vis "bỏ while: [5, 3]"
     # Sóng ST-551 — ví dụ net/fs/sqlite chạy được ngay, không tiến trình nền.
     expect_grep_nocap mang-echo "$engine" vi-du/mang-echo.vis "client: pong"
     expect_grep_nocap tep-walk "$engine" vi-du/tep-walk.vis "walk: [a.txt, sub/, sub/c.txt, sub/d.md]"

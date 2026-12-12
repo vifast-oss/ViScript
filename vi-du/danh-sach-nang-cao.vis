@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Danh sách nâng cao: min_by/max_by theo khoá, count/take_while/drop_while, remove_at.
+# Chạy: ./vis run vi-du/danh-sach-nang-cao.vis
+use std.list
+
+fn main():
+    let ds = [{ten: "An", diem: 9}, {ten: "Bình", diem: 7}, {ten: "Chi", diem: 8}]
+    match list.max_by(ds, r => r.diem):
+        Some(r): print("cao nhất: {r.ten} ({r.diem})")
+        None: print("cao nhất: không có")
+    match list.min_by(ds, r => r.diem):
+        Some(r): print("thấp nhất: {r.ten} ({r.diem})")
+        None: print("thấp nhất: không có")
+    print("số >=8: {list.count(ds, r => r.diem >= 8)}")
+    match list.find(ds, r => r.ten == "Chi"):
+        Some(r): print("tìm Chi: {r.diem}")
+        None: print("tìm Chi: không có")
+    print("bỏ while: {list.drop_while([1, 2, 5, 3], n => n < 4)}")
+    print("lấy while: {list.take_while([1, 2, 5, 3], n => n < 4)}")
+    print("bỏ đầu: {list.remove_at([1, 2, 3], 0)}")
+    print("bỏ cuối: {list.remove_at([1, 2, 3], 2)}")

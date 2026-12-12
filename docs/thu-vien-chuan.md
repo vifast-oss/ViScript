@@ -171,8 +171,8 @@ fn main():
     print(map.keys_sorted(dem))                  # ["a", "b"]
 ```
 
-Mẫu đầy đủ: [`../vi-du/thong-ke.vis`](../vi-du/thong-ke.vis),
-[`../vi-du/danh-sach.vis`](../vi-du/danh-sach.vis).
+Mẫu đầy đủ: [`../vi-du/danh-sach-nang-cao.vis`](../vi-du/danh-sach-nang-cao.vis),
+[`../vi-du/thong-ke.vis`](../vi-du/thong-ke.vis), [`../vi-du/danh-sach.vis`](../vi-du/danh-sach.vis).
 
 ### 4.3. JSON, TOML, CSV, INI
 

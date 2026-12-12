@@ -39,6 +39,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`chuoi-unicode.vis`](chuoi-unicode.vis) | Tách/ghép scalar Unicode, palindrome. |
 | [`chuoi-bao-cao.vis`](chuoi-bao-cao.vis) | `trim` / `split_once` / `parse_int` / canh cột. |
 | [`thong-ke.vis`](thong-ke.vis) | `mean` / `median` / `frequency` / `group_by` / `partition`. |
+| [`danh-sach-nang-cao.vis`](danh-sach-nang-cao.vis) | `min_by`/`max_by`, `count`, `take_while`/`drop_while`, `remove_at`. |
 | [`thoi-gian.vis`](thoi-gian.vis) | Mốc UTC, `format_utc`, `parse_duration`. |
 | [`duong-dan.vis`](duong-dan.vis) | `path.join_all` / `normalize` / `relative` / `components`. |
 | [`bytes-bam.vis`](bytes-bam.vis) | `bytes` thật, hex, SHA-256, base64. |
