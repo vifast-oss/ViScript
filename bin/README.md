@@ -6,6 +6,7 @@
 | `vis` | chạy chương trình `.vis` (shim gọi `crates/vis-cli`) | mọi người |
 | `vis-dev` | cổng phát triển: `check`, `gate --fast`, `core-test`, `nightly`, `doc-examples`, `rules` | người đóng góp |
 | `vis-docs-check` | cổng tài liệu: liên kết tương đối, index archive/DECISIONS, trần `STATE`/`ROADMAP`/`HOST`/`SO-NO` (`--self-test`) | người đóng góp |
+| `vis-state-check` | đối chiếu số liệu sống (`API-STD`, `API-CODES`, QUEUE, R8, tệp `src/` lớn nhất) với `ACTIVE`/`STATE`/`ROADMAP`; là R11 của `vis-dev rules` (`--root`, `--quiet`) | người đóng góp |
 | `vis-release` | build + stage artifact phát hành `vis` + đóng gói `channel-*.json`/`SHA256SUMS` (không kèm `test-child`); **`visup` build riêng** `cargo build --release -p vis-up --bin visup --features net-sig` | phát hành |
 | `vis-diff` | so sánh kết quả hai lần chạy (differential) | kiểm thử |
 | `vis-bench` | đo `test/bench/*.vis` trên binary release: interp + `--vm`, median/p90 + sha256, `--json` | đo hiệu năng |

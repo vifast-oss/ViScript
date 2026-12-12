@@ -497,6 +497,28 @@ rule_r1_ratchet() {
     esac
 }
 
+# R11 (**VD-764** A5): số liệu sống (`API-STD`/`API-CODES`/QUEUE/R8/tệp src lớn nhất)
+# so với số ghi trong sổ điều khiển. Cây tạm không có sổ ⇒ bỏ qua (fixtures cũ giữ xanh).
+rule_state_check() {
+    local root="$1"
+    local py=""
+    if [ ! -f "$root/agent/ACTIVE.md" ] && [ ! -f "$root/agent/STATE.md" ] \
+        && [ ! -f "$root/agent/ROADMAP.md" ]; then
+        return 0
+    fi
+    for c in python3.12 python3.11 python3; do
+        if command -v "$c" >/dev/null 2>&1; then
+            py="$c"
+            break
+        fi
+    done
+    if [ -z "$py" ]; then
+        echo "R11: không thấy python3 để đối chiếu số liệu" >&2
+        return 1
+    fi
+    "$py" "$VIS_ROOT/bin/vis-state-check" --root "$root" || return 1
+}
+
 # R1..R10 trên một cây bất kỳ (dùng cho self-test với --root).
 # **SỬA KÈM LÝ DO (VD-182, nợ #147)**: bản cũ tạo **một tiến trình cho mỗi tệp** — `wc`+`tr` cho R1,
 # `awk` cho R2, `head`+`grep` cho R3 — và **ba** lượt `find` đi qua cả `target/` (2,2 GB, 433 000 tệp).
@@ -665,6 +687,8 @@ run_rules() {
     rule_api_codes "$root" || found=1
     # R1-mềm (**VD-764** A2): chặn tệp src > 1.000 dòng ngoài allowlist đóng băng.
     rule_r1_ratchet "$root" || found=1
+    # R11 (**VD-764** A5): số liệu sống ↔ sổ (ACTIVE/STATE/ROADMAP).
+    rule_state_check "$root" || found=1
     return "$found"
 }
 
@@ -771,9 +795,9 @@ do_check() {
     fi
     echo "--- rustdoc: OK"
     if ! run_rules "$VIS_ROOT"; then
-        echo "--- luật R1..R10: FAIL" >&2; return 1
+        echo "--- luật R1..R11: FAIL" >&2; return 1
     fi
-    echo "--- luật R1..R10: OK"
+    echo "--- luật R1..R11: OK"
     do_dag_guard || return 1
     # **VD-258** — pin toolchain/hạ tầng phải khớp `Cargo.toml`; test này từng không được cổng
     # gọi nên `1.99.1` lệch workspace `1.100.0` vẫn xanh.

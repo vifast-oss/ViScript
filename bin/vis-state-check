@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+"""vis-state-check — đối chiếu **số liệu sống** với số ghi trong sổ điều khiển.
+
+Mục tiêu (A5, `VD-764`): một con số sai trong `agent/ACTIVE.md`, `agent/STATE.md`,
+`agent/ROADMAP.md` ⇒ đỏ, để số liệu không trôi lệch giữa các tệp.
+
+Nguồn sống: `agent/API-STD.txt` (số hàm + số module), `agent/API-CODES.txt`,
+`agent/QUEUE.md` (số hàng `| ST-`/`| KT-` + ST lớn nhất), `crates/*/tests` (R8),
+`crates/*/src/**/*.rs` (tệp lớn nhất + số tệp > 1.000 dòng).
+
+    bin/vis-state-check
+    bin/vis-state-check --root /đường/dẫn/repo --quiet
+
+Mã thoát: 0 = khớp, 1 = lệch/thiếu mốc, 2 = lỗi tham số.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ACTIVE_ANCHOR = "# Trạng thái hiện hành"
+ARCH_ANCHOR = "**Kiến trúc & Chất lượng kho**"
+STATE_ITEM_ANCHOR = "3. [`reports/`]"
+STATE_MODE_ANCHOR = "> **Chế độ hiện hành"
+ROADMAP_INVARIANT = "- **Bất biến**"
+
+
+def read(path: Path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+
+
+def count_api(path: Path) -> tuple[int, int] | None:
+    s = read(path)
+    if s is None:
+        return None
+    mods: set[str] = set()
+    n = 0
+    for line in s.splitlines():
+        if not line or line.startswith("#") or "\t" not in line:
+            continue
+        key = line.split("\t", 1)[0].strip()
+        if not key:
+            continue
+        n += 1
+        mods.add(key.split(".", 1)[0])
+    return n, len(mods)
+
+
+def count_queue(path: Path) -> tuple[int, str] | None:
+    s = read(path)
+    if s is None:
+        return None
+    n = 0
+    last = 0
+    for line in s.splitlines():
+        if line.startswith("| ST-") or line.startswith("| KT-"):
+            n += 1
+            m = re.search(r"ST-(\d+)", line)
+            if m:
+                last = max(last, int(m.group(1)))
+    return n, f"ST-{last}"
+
+
+def count_r8(root: Path) -> tuple[int, int] | None:
+    cli = root / "crates/vis-cli/tests"
+    if not cli.is_dir():
+        return None
+    n_cli = sum(1 for p in cli.glob("*.rs") if p.is_file())
+    total = 0
+    crates = root / "crates"
+    if crates.is_dir():
+        for p in crates.glob("*/tests/*.rs"):
+            if p.is_file():
+                total += 1
+    return n_cli, total
+
+
+def max_src(root: Path) -> tuple[int, str, int] | None:
+    crates = root / "crates"
+    if not crates.is_dir():
+        return None
+    mx, mf, over = 0, "", 0
+    for p in crates.glob("*/src/**/*.rs"):
+        if "target" in p.parts or not p.is_file():
+            continue
+        try:
+            n = p.read_bytes().count(b"\n")
+        except OSError:
+            continue
+        if n > mx:
+            mx, mf = n, str(p.relative_to(root))
+        if n > 1000:
+            over += 1
+    return mx, mf, over
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Đối chiếu số liệu sổ điều khiển ViScript")
+    ap.add_argument("--root", default=str(ROOT), help="gốc repo (mặc định: repo hiện tại)")
+    ap.add_argument("--quiet", action="store_true", help="chỉ in lỗi")
+    args = ap.parse_args(argv)
+
+    root = Path(args.root).resolve()
+    if not root.is_dir():
+        print(f"vis-state-check: --root không tồn tại: {root}", file=sys.stderr)
+        return 2
+
+    active = read(root / "agent/ACTIVE.md")
+    state = read(root / "agent/STATE.md")
+    roadmap = read(root / "agent/ROADMAP.md")
+    if active is None and state is None and roadmap is None:
+        return 0  # cây tạm không có sổ điều khiển
+
+    api = count_api(root / "agent/API-STD.txt")
+    codes = count_api(root / "agent/API-CODES.txt")
+    queue = count_queue(root / "agent/QUEUE.md")
+    r8 = count_r8(root)
+    src = max_src(root)
+
+    loi: list[str] = []
+
+    def anchor(text: str | None, marker: str) -> tuple[int, str] | None:
+        if text is None:
+            return None
+        for n, line in enumerate(text.splitlines(), 1):
+            if marker in line:
+                return n, line
+        return -1, ""
+
+    def one(name: str, an: tuple[int, str] | None, pat: str, want: str, where: str) -> None:
+        if an is None:
+            return  # tệp vắng: cây tạm
+        n, line = an
+        if n < 0:
+            loi.append(f"SỐ-LIỆU {name}: thiếu dòng chuẩn `{where}` — sổ phải ghi rõ")
+            return
+        m = re.search(pat, line)
+        if not m:
+            loi.append(f"SỐ-LIỆU {name}: thiếu mẫu `{pat}` ở {where}:{n}")
+            return
+        got = m.group(1)
+        if got != want:
+            loi.append(f"SỐ-LIỆU {name}: sổ ghi {got} ≠ thực tế {want} ({where}:{n})")
+
+    a_title = anchor(active, ACTIVE_ANCHOR)
+    a_arch = anchor(active, ARCH_ANCHOR)
+    s_item = anchor(state, STATE_ITEM_ANCHOR)
+    s_mode = anchor(state, STATE_MODE_ANCHOR)
+    r_inv = anchor(roadmap, ROADMAP_INVARIANT)
+
+    if api is not None:
+        n, m = api
+        one("API-STD", a_title, r"API-STD (\d+)/\d+ module", str(n), "agent/ACTIVE.md")
+        one("API-STD", a_arch, r"API-STD = (\d+)", str(n), "agent/ACTIVE.md")
+        one("API-STD", s_mode, r"API-STD (\d+)/\d+", str(n), "agent/STATE.md")
+        one("API-STD", r_inv, r"API-STD = (\d+)/\d+", str(n), "agent/ROADMAP.md")
+        if m:
+            one("API-STD module", a_title, r"API-STD \d+/(\d+) module", str(m), "agent/ACTIVE.md")
+            one("API-STD module", s_mode, r"API-STD \d+/(\d+)", str(m), "agent/STATE.md")
+            one("API-STD module", r_inv, r"API-STD = \d+/(\d+)", str(m), "agent/ROADMAP.md")
+    if codes is not None:
+        n, _ = codes
+        one("API-CODES", a_arch, r"API-CODES = (\d+)", str(n), "agent/ACTIVE.md")
+        one("API-CODES", s_mode, r"API-CODES=(\d+)", str(n), "agent/STATE.md")
+        one("API-CODES", r_inv, r"API-CODES = (\d+)", str(n), "agent/ROADMAP.md")
+    if queue is not None:
+        n, last = queue
+        one("QUEUE", a_title, r"`(\d+)`\s*QUEUE", str(n), "agent/ACTIVE.md")
+        one("QUEUE cuối", a_title, r"QUEUE \(cuối `(ST-\d+)`", last, "agent/ACTIVE.md")
+        one("QUEUE", s_item, r"\(`?(\d+)`? hàng", str(n), "agent/STATE.md")
+        one("QUEUE cuối", s_item, r"hàng, cuối `?(ST-\d+)`? DONE", last, "agent/STATE.md")
+        one("QUEUE", s_mode, r"`(\d+)` hàng QUEUE", str(n), "agent/STATE.md")
+        one("QUEUE cuối", s_mode, r"hàng QUEUE \(cuối `(ST-\d+)`", last, "agent/STATE.md")
+    if r8 is not None:
+        _n_cli, total = r8
+        one("R8", a_arch, r"R8 = (\d+)/40", str(total), "agent/ACTIVE.md")
+        one("R8", s_mode, r"R8=(\d+)/40", str(total), "agent/STATE.md")
+        one("R8", r_inv, r"\(hiện (\d+)/40\)", str(total), "agent/ROADMAP.md")
+    if src is not None:
+        mx, mf, over = src
+        one("max src", a_arch, r"max `src/` (\d+) dòng", str(mx), "agent/ACTIVE.md")
+        one("tệp >1.000", r_inv, r"(\d+) tệp >1\.000", str(over), "agent/ROADMAP.md")
+        one("max src (path)", a_arch, r"max `src/` \d+ dòng \(`([^`]+)`\)", mf, "agent/ACTIVE.md")
+
+    if loi:
+        for line in loi:
+            print(line)
+        return 1
+    if not args.quiet:
+        print("vis-state-check: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

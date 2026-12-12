@@ -13,7 +13,7 @@ VIS_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..30"
+echo "1..34"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -42,6 +42,16 @@ expect_ok_dev() {
     n=$((n + 1))
     local name="$1" dir="$2"
     if bash "$DEV" rules --root "$dir" >"$tmp/out" 2>&1; then
+        echo "ok $n - $name"
+    else
+        echo "not ok $n - $name (phải xanh)"; sed 's/^/    /' "$tmp/out"; bad=$((bad + 1))
+    fi
+}
+expect_ok_cmd() {
+    n=$((n + 1))
+    local name="$1"
+    shift
+    if "$@" >"$tmp/out" 2>&1; then
         echo "ok $n - $name"
     else
         echo "not ok $n - $name (phải xanh)"; sed 's/^/    /' "$tmp/out"; bad=$((bad + 1))
@@ -287,5 +297,32 @@ expect_fail "R1-mềm: header lệch" "header khai" "$tmp/28"
 # 29) đúng trần ⇒ xanh
 mk_r1m "$tmp/29" 1001 'crates/x/src/a.rs\t1001\n' "đóng băng 1 mục"
 expect_ok_dev "R1-mềm: đúng trần xanh" "$tmp/29"
+# --- R11 (**VD-764** A5): số liệu sống ↔ sổ điều khiển ---
+SL="$VIS_ROOT/bin/vis-state-check"
+mk_sl() { # $1=dir $2=api-std ghi ở tiêu đề $3=có bullet kiến trúc (1/0) $4=thêm dòng API-STD (1/0)
+    local d="$1" v="$2" arch="$3" extra="$4"
+    mkdir -p "$d/agent"
+    { echo '# SPDX-License-Identifier: MIT OR Apache-2.0'; printf 'f\tf()\n'; } > "$d/agent/API-STD.txt"
+    [ "$extra" = 1 ] && printf 'g\tg()\n' >> "$d/agent/API-STD.txt"
+    { echo '# SPDX-License-Identifier: MIT OR Apache-2.0'; printf 'VS0001\tx\n'; } > "$d/agent/API-CODES.txt"
+    { echo '# SPDX-License-Identifier: MIT OR Apache-2.0'; echo '| ST-1 | x |'; } > "$d/agent/QUEUE.md"
+    { echo "# Trạng thái hiện hành ViScript (API-STD $v/1 module · \`1\` QUEUE (cuối \`ST-1\` DONE))"
+      if [ "$arch" = 1 ]; then
+        echo '- **Kiến trúc & Chất lượng kho**: `API-STD = 1`, `API-CODES = 1`'
+      fi
+    } > "$d/agent/ACTIVE.md"
+}
+# 31) sổ khớp sống ⇒ xanh
+mk_sl "$tmp/31" 1 1 0
+expect_ok_cmd "R11: sổ khớp sống xanh" "$SL" --root "$tmp/31"
+# 32) tiêu đề ghi sai 1 số ⇒ đỏ
+mk_sl "$tmp/32" 2 1 0
+expect_fail_dev "R11: sổ ghi sai" "SỐ-LIỆU" "$SL" --root "$tmp/32"
+# 33) thiếu dòng chuẩn (bullet kiến trúc) ⇒ đỏ fail-closed
+mk_sl "$tmp/33" 1 0 0
+expect_fail_dev "R11: thiếu dòng chuẩn" "thiếu dòng chuẩn" "$SL" --root "$tmp/33"
+# 34) nguồn sống đổi (thêm hàm) ⇒ đỏ
+mk_sl "$tmp/34" 1 1 1
+expect_fail_dev "R11: nguồn sống đổi" "SỐ-LIỆU" "$SL" --root "$tmp/34"
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"
