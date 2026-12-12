@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# CSV có header → list[map[str,str]] bằng csv.records; ghi lại theo schema cols bằng
+# csv.encode_records (round-trip). Chạy: ./vis run vi-du/csv-ban-ghi.vis
+use std.csv
+
+fn main():
+    let text = "ten,diem\nAn,8\nBinh,9\n"
+    let rows = match csv.parse(text):
+        Ok(r): r
+        Err(e): panic("CSV hỏng: " + e.message)
+    let recs = csv.records(rows)
+    print(recs.len())
+    print(recs[1]["ten"])
+    let out = match csv.encode_records(recs, ["diem", "ten"]):
+        Ok(s): s
+        Err(e): panic("encode_records: " + e.message)
+    print(out)

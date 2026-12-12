@@ -171,6 +171,8 @@ for engine in interp vm; do
     expect_grep json-duong-dan-port "$engine" vi-du/json-duong-dan.vis "port: 8080"
     expect_grep json-duong-dan-ptr "$engine" vi-du/json-duong-dan.vis "{\"server\":{\"port\":9090},\"a.b\":7}"
     expect_grep csv-cot-ten "$engine" vi-du/csv-cot.vis "[ten, An, Binh]"
+    expect_grep csv-ban-ghi-ten "$engine" vi-du/csv-ban-ghi.vis "Binh"
+    expect_grep csv-ban-ghi-cot "$engine" vi-du/csv-ban-ghi.vis "9,Binh"
     expect_grep_nocap fs-copy-all-b "$engine" vi-du/fs-copy-all.vis "b=B"
     expect_grep_nocap fs-copy-all-chan "$engine" vi-du/fs-copy-all.vis "ghi đè bị chặn"
     expect_grep csv-tong-hop-tong "$engine" vi-du/csv-tong-hop.vis "tổng: 28"

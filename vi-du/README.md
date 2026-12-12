@@ -52,6 +52,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`json-sua.vis`](json-sua.vis) | `json.merge_patch`, `set_path`/`remove_path` + JSON Pointer, không cần tệp. |
 | [`json-cau-hinh.vis`](json-cau-hinh.vis) | Ghi/đọc cấu hình JSON qua tệp tạm, dọn sạch. (cần `--no-strict-caps`) |
 | [`toml-config.vis`](toml-config.vis) | TOML nền + JSON Merge Patch ghi đè. |
+| [`csv-ban-ghi.vis`](csv-ban-ghi.vis) | `csv.records` (header → map) rồi `csv.encode_records` (schema `cols`) — round-trip. |
 | [`csv-cot.vis`](csv-cot.vis) | `csv.parse` + `csv.column`: trích cột, hàng ngắn ⇒ `""`. |
 | [`csv-tong-hop.vis`](csv-tong-hop.vis) | CSV có dấu phẩy trong ngoặc kép, cộng theo nhóm. |
 | [`tsv-report.vis`](tsv-report.vis) | TSV: `csv.parse_with` / `csv.encode_with`. |
