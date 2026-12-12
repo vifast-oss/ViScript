@@ -25,6 +25,26 @@ fn json_str(s: String) -> Value {
     Value::enum_val("Json", "Str", vec![Value::Str(s)])
 }
 
+/// Khoá **Obj** dùng `Value::Str` trần (cùng biểu diễn `json.decode`/patch), không bọc `Json.Str`.
+fn key_str(s: String) -> Value {
+    Value::Str(s)
+}
+
+/// Tên khoá của một cặp `Obj`: chấp nhận `Value::Str` trần (đúng chuẩn) **và** `Json.Str`
+/// (dữ liệu cũ do bug trước VD-678) để đọc được cả hai.
+fn ten_khoa(k: &Value) -> Option<&str> {
+    match k {
+        Value::Str(s) => Some(s),
+        Value::Enum(e) if e.enum_name == "Json" && e.variant == "Str" && e.args.len() == 1 => {
+            match &e.args[0] {
+                Value::Str(s) => Some(s),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
 fn json_bool(b: bool) -> Value {
     Value::enum_val("Json", "Bool", vec![Value::Bool(b)])
 }
@@ -161,8 +181,14 @@ fn to_json_p(v: &Value, p: &mut P<'_>) -> Result<Value, String> {
             let mut out = Vec::with_capacity(kv.len());
             for (k, val) in kv.iter() {
                 let kj = to_json(k, ks)?;
+                let Some(ten) = ten_khoa(&kj) else {
+                    return Err(format!(
+                        "to_json: khoá map phải là str/path/char, được {}",
+                        k.show()
+                    ));
+                };
                 let vj = to_json(val, vs)?;
-                out.push((kj, vj));
+                out.push((key_str(ten.to_string()), vj));
             }
             json_obj(out)
         }
@@ -174,9 +200,9 @@ fn to_json_p(v: &Value, p: &mut P<'_>) -> Result<Value, String> {
                 return Err(format!("to_json: cần Result, được {}", v.show()));
             }
             if va == "Ok" {
-                json_obj(vec![(json_str("Ok".into()), to_json_p(&ag[0], p)?)])
+                json_obj(vec![(key_str("Ok".into()), to_json_p(&ag[0], p)?)])
             } else {
-                json_obj(vec![(json_str("Err".into()), to_json_p(&ag[0], p)?)])
+                json_obj(vec![(key_str("Err".into()), to_json_p(&ag[0], p)?)])
             }
         }
         b'T' => {
@@ -193,7 +219,7 @@ fn to_json_p(v: &Value, p: &mut P<'_>) -> Result<Value, String> {
                 let Some((_, fv)) = fields.iter().find(|(n, _)| n == &fn_) else {
                     return Err(format!("to_json: record {name} thiếu trường `{fn_}`"));
                 };
-                out.push((json_str(fn_), to_json_p(fv, p)?));
+                out.push((key_str(fn_), to_json_p(fv, p)?));
                 if *p.s.get(p.i).unwrap_or(&b'}') == b';' {
                     p.i += 1;
                 }
@@ -243,7 +269,7 @@ fn to_json_p(v: &Value, p: &mut P<'_>) -> Result<Value, String> {
                 json_str(va.to_string())
             } else if ag.len() == 1 {
                 let sub = std::str::from_utf8(&d).map_err(|_| "descriptor lỗi")?;
-                json_obj(vec![(json_str(va.to_string()), to_json(&ag[0], sub)?)])
+                json_obj(vec![(key_str(va.to_string()), to_json(&ag[0], sub)?)])
             } else {
                 let sub = std::str::from_utf8(&d).map_err(|_| "descriptor lỗi")?;
                 let parts: Vec<&str> = sub.split('|').collect();
@@ -252,7 +278,7 @@ fn to_json_p(v: &Value, p: &mut P<'_>) -> Result<Value, String> {
                     let sd = parts.get(i).copied().unwrap_or("_");
                     xs.push(to_json(a, sd)?);
                 }
-                json_obj(vec![(json_str(va.to_string()), json_arr(xs))])
+                json_obj(vec![(key_str(va.to_string()), json_arr(xs))])
             }
         }
         _ => {
@@ -324,9 +350,12 @@ fn from_json_p(j: &Value, p: &mut P<'_>) -> Result<Value, String> {
             },
             _ => return Err(loi("float", j)),
         },
-        b's' => match j.as_enum() {
-            Some((e, v, a)) if e == "Json" && v == "Str" && a.len() == 1 => a[0].clone(),
-            _ => return Err(loi("str", j)),
+        b's' => match j {
+            Value::Str(s) => Value::Str(s.clone()),
+            _ => match j.as_enum() {
+                Some((e, v, a)) if e == "Json" && v == "Str" && a.len() == 1 => a[0].clone(),
+                _ => return Err(loi("str", j)),
+            },
         },
         b'b' => match j.as_enum() {
             Some((e, v, a)) if e == "Json" && v == "Bool" && a.len() == 1 => a[0].clone(),
@@ -351,19 +380,27 @@ fn from_json_p(j: &Value, p: &mut P<'_>) -> Result<Value, String> {
             },
             _ => return Err(loi("bytes", j)),
         },
-        b'h' => match j.as_enum() {
-            Some((e, v, a)) if e == "Json" && v == "Str" && a.len() == 1 => match &a[0] {
-                Value::Str(s) => Value::Path(s.clone()),
+        b'h' => match j {
+            Value::Str(s) => Value::Path(s.clone()),
+            _ => match j.as_enum() {
+                Some((e, v, a)) if e == "Json" && v == "Str" && a.len() == 1 => match &a[0] {
+                    Value::Str(s) => Value::Path(s.clone()),
+                    _ => return Err(loi("path", j)),
+                },
                 _ => return Err(loi("path", j)),
             },
-            _ => return Err(loi("path", j)),
         },
-        b'c' => match j.as_enum() {
-            Some((e, v, a)) if e == "Json" && v == "Str" && a.len() == 1 => match &a[0] {
-                Value::Str(s) if s.chars().count() == 1 => Value::Char(s.chars().next().unwrap()),
+        b'c' => match j {
+            Value::Str(s) if s.chars().count() == 1 => Value::Char(s.chars().next().unwrap()),
+            _ => match j.as_enum() {
+                Some((e, v, a)) if e == "Json" && v == "Str" && a.len() == 1 => match &a[0] {
+                    Value::Str(s) if s.chars().count() == 1 => {
+                        Value::Char(s.chars().next().unwrap())
+                    }
+                    _ => return Err(loi("char", j)),
+                },
                 _ => return Err(loi("char", j)),
             },
-            _ => return Err(loi("char", j)),
         },
         b'u' => Value::Unit,
         b'p' => match j.as_enum() {
@@ -427,7 +464,7 @@ fn from_json_p(j: &Value, p: &mut P<'_>) -> Result<Value, String> {
             Some((e, v, a)) if e == "Json" && v == "Obj" && a.len() == 1 => match &a[0] {
                 Value::Map(kv) if kv.len() == 1 => {
                     let (k, val) = &kv[0];
-                    let Some((_, kvn, _)) = k.as_enum() else {
+                    let Some(kvn) = ten_khoa(k) else {
                         return Err(loi("Result", j));
                     };
                     if kvn == "Ok" {
@@ -456,10 +493,8 @@ fn from_json_p(j: &Value, p: &mut P<'_>) -> Result<Value, String> {
             while *p.s.get(p.i).unwrap_or(&b'}') != b'}' {
                 let fn_ = p.name(b":")?;
                 p.eat(b':')?;
-                let Some((_, jv)) = kv.iter().find(|(k, _)| {
-                    matches!(k.as_enum(), Some((e, v, a))
-                        if e == "Json" && v == "Str" && a.len() == 1 && matches!(&a[0], Value::Str(s) if s == &fn_))
-                }) else {
+                let Some((_, jv)) = kv.iter().find(|(k, _)| ten_khoa(k) == Some(fn_.as_str()))
+                else {
                     // trường Option thiếu ⇒ None (hợp đồng default); trường khác ⇒ lỗi.
                     if *p.s.get(p.i).unwrap_or(&b';') == b'O' {
                         p.i += 1;
@@ -523,13 +558,7 @@ fn from_json_p(j: &Value, p: &mut P<'_>) -> Result<Value, String> {
                         return Err(loi(&name, j));
                     }
                     let (k, val) = &kv[0];
-                    let Some((_, kvn, ka)) = k.as_enum() else {
-                        return Err(loi(&name, j));
-                    };
-                    if kvn != "Str" || ka.len() != 1 {
-                        return Err(loi(&name, j));
-                    }
-                    let Value::Str(vn) = &ka[0] else {
+                    let Some(vn) = ten_khoa(k) else {
                         return Err(loi(&name, j));
                     };
                     // Tìm descriptor biến thể trong enum descriptor.
@@ -548,14 +577,14 @@ fn from_json_p(j: &Value, p: &mut P<'_>) -> Result<Value, String> {
                                             parts.get(i).copied().unwrap_or("_"),
                                         )?);
                                     }
-                                    Value::enum_val(name.clone(), vn.as_str(), out)
+                                    Value::enum_val(name.clone(), vn, out)
                                 }
                                 _ => return Err(loi(&name, j)),
                             },
                             _ => return Err(loi(&name, j)),
                         }
                     } else {
-                        Value::enum_val(name.clone(), vn.as_str(), vec![from_json(val, &sub)?])
+                        Value::enum_val(name.clone(), vn, vec![from_json(val, &sub)?])
                     };
                     val
                 }

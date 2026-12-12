@@ -119,6 +119,9 @@ mod st532_set_cow;
 mod st534_dyn_neg250;
 #[path = "lang_it/st546_generic_sound.rs"]
 mod st546_generic_sound;
+#[path = "lang_it/st611_derive_json.rs"]
+mod st611_derive_json;
+
 #[path = "lang_it/st599_method_typeref.rs"]
 mod st599_method_typeref;
 
