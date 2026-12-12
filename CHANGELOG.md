@@ -5,6 +5,10 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Chưa phát hành — sau v0.4.0
 
+- **`map.entries` / `map.from_entries`** (`ST-705`/`ST-706`, `VD-756`/`VD-757`): `m.entries()` trả `list[tuple[K, V]]` theo **thứ tự chèn** (method-only); `map.from_entries(pairs)` là **nghịch đảo**, khoá trùng **last-wins** giữ vị trí chèn đầu, dựng O(n) qua `VisMap::from_pairs`. Tyck buộc được biến kiểu trong `tuple` ở **vị trí tham số** (trước chỉ xử lý ở vị trí trả). Sổ phương thức `60 → 61` (docs **62** gồm `show()`), API-STD `400 → 401`, vẫn 27 module; test parity + chặn sai kiểu/sai độ dài.
+
+- **`vis watch`** (`ST-704`, `VD-755`): `vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…]` — polling metadata + debounce, chạy lại **cùng binary `vis`**, thông báo watcher ra stderr; `--once` trả mã thoát lệnh con cho CI. Không thêm dependency/`unsafe`, không đổi API/VBC1.
+
 - **`std.hash.crc32`** (`ST-702`, `VD-753`): checksum **CRC-32/ISO-HDLC (IEEE)**, cùng giá trị Python `zlib.crc32`/Go `crc32.ChecksumIEEE`; nhận `bytes`, trả `int` `0..=4294967295`, không mật mã. API-STD `399 → 400`, module `26 → 27`; có vector chuẩn + parity interp=VM.
 
 - **`list.flat_map` / `list.filter_map` / `stream.filter_map`** (`ST-697`/`ST-700`, `VD-749`/`VD-752`): ba method tổ hợp còn thiếu. `flat_map(f)` nối phẳng kết quả `list` một mức; `filter_map(f)` bỏ `None` và giữ payload `Some`; bản `stream` giữ độ lười (`take(n)` không chạm phần tử sau). Tyck chối lambda sai tham số/kiểu trả tại `check`, không đợi trap. Sổ phương thức `57 → 60`, không đổi API-STD (vẫn 399 hàm/26 module).
