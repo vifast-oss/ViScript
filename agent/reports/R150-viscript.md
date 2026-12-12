@@ -27,7 +27,7 @@ Hai danh sách Iceman/Muse **rời nhau**; phiên chính chọn 7 hàm rủi ro 
 ### Ví dụ và tài liệu
 
 - `vi-du/danh-sach-nang-cao.vis` thêm `list.insert`/`list.sum_by`; `vi-du/bao-cao-so.vis` thêm `math.min_int`/`max_int`/`clamp_int`; smoke **160/160**.
-- `web/guide/tra-cuu.html` + `web/index.html` 366 hàm; README/CHEAT/SPEC/thu-vien/COMPATIBILITY/BENCHMARKS đồng bộ (docs-check **221 liên kết**).
+- `web/guide/tra-cuu.html` + `web/index.html` 371 hàm (sau phụ lục vòng 4); README/CHEAT/SPEC/thu-vien/COMPATIBILITY/BENCHMARKS đồng bộ (docs-check **221 liên kết**).
 
 ## 2. Kiểm chứng
 
