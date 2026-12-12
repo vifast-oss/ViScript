@@ -1067,8 +1067,7 @@ ROUNDS[150] = {
         "ST-698": "DONE: docs/xu-ly-tu-swift.md 7 muc, 6 khoi parity; docs 290/547",
         "ST-699": "DONE: do lai 11 bai runs=5 taskset; VM thang Python runtime 5/11, wall 11/11",
         "ST-700": "DONE: list/stream filter_map T->U?; 4 test parity/luoi; docs 61 phuong thuc; gate PASS, diff lech=0",
-        "ST-702": "DONE: std.hash.crc32 IEEE; API-STD 400/27; vector Python zlib; gate PASS, diff lech=0",
-        "ST-703": "DONE: goi y bytes.from_str/from_list cho hash.crc32; 1 test; gate PASS, diff lech=0",
+        "ST-702": "DONE: std.hash.crc32 IEEE; API-STD 400/27; vector Python zlib; gate PASS, diff lech=0", "ST-703": "DONE: goi y bytes.from_str/from_list; 1 test; gate PASS",
         "ST-704": "DONE: vis watch polling+debounce, once; 3 unit + 3 E2E; gate PASS, diff lech=0",
         "ST-705": "DONE: map.entries list[tuple[K,V]] thứ tự chèn; 4 test; docs 62 method; gate PASS, diff lech=0",
         "ST-706": "DONE: map.from_entries list[tuple[K,V]]→map last-wins O(n); hop_nhat tuple tham số; API 401; 2 test; gate PASS, diff lech=0",
@@ -1077,6 +1076,7 @@ ROUNDS[150] = {
         "ST-709": "DONE: benchmark map_build 12 bài; from_entries vs dict vs HashMap; self-test 12/12; vm 2ms",
         "ST-710": "DONE: vis repl :doc + ten_ty dùng chung; 5 PTY + api_dong_bang 3; gate PASS, diff lech=0",
         "ST-711": "DONE: vis bundle + .visb (VISB v1 nguồn); 5 unit + 6 E2E; gate PASS, diff lech=0",
+        "ST-712": "DONE: bundle --verify/--list; 8 E2E; gate PASS, diff lech=0",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

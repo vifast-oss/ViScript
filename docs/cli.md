@@ -89,6 +89,8 @@ vis bundle app.vis                      # → app.visb (mặc định cùng tên
 vis bundle app.vis -o dist/app.visb     # chọn đích
 vis bundle app.vis --force              # ghi đè gói đã có
 vis run dist/app.visb -- --ten Minh     # chạy y như bản nguồn
+vis bundle --verify dist/app.visb       # CI: kiểm sha256/định dạng, không chạy
+vis bundle --list dist/app.visb         # liệt kê `<rel>\t<số byte>` từng tệp
 ```
 
 Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg.*` thì kèm `vis.lock` + `.vis/pkg/…`),

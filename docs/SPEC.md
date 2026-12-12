@@ -977,6 +977,9 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
   biệt hoa/thường), tên thiết bị Windows, hoặc quá trần 8192 tệp / 32 MiB mỗi tệp / 128 MiB tổng.
   Ghi qua tệp tạm + `rename`; đã tồn tại ⇒ exit 2 trừ khi `--force`. Gói có sha256 toàn khối —
   **toàn vẹn**, không phải chữ ký.
+- `--verify <gói>`: chỉ giải mã + kiểm sha/định dạng, in `OK — <n> tệp, <byte>, main=<rel>`,
+  exit 0; hỏng ⇒ exit 2. `--list <gói>`: in `<rel>\\t<số byte>` mỗi tệp (stdout), dòng
+  `# main=… · n tệp · byte` ra stderr; cả hai **không** đi với `-o`/`--force`.
 - `vis run <gói>.visb` giải mã + kiểm sha, giải nén vào thư mục tạm `0700` (kèm sentinel `.git`
   để `tim_goc_khoa` không leo ra ngoài), rồi chạy lại **chính binary `vis`** với nguyên cờ/argv
   (chỉ thay token tệp gói bằng tệp chính đã giải nén) — giữ cwd, stdin/stdout/stderr, caps,

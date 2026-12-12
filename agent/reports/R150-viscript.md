@@ -728,3 +728,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `vis bundle <entry> [-o ra.visb] [--force]` từ chối khi còn lỗi, đường dẫn nguy hiểm/trùng/tên Windows hoặc vượt trần; ghi qua tệp tạm + rename.
 - `vis run x.visb` kiểm sha → giải nén tạm 0700 + sentinel `.git` → chạy lại binary `vis` với nguyên cờ/argv; chẩn đoán hiện `<gói>!<rel>`; exit theo con (128+sig).
 - 5 unit + 7 E2E (kể cả `use pkg.*` với `vis.lock` v3 + `.vis/pkg` thật, và lock giả ở thư mục cha); gate PASS; `vis-diff 100000` lech=0; không thêm dependency/`unsafe`, API-STD vẫn 401/27.
+
+## 116. Phụ lục — `vis bundle --verify` / `--list` (`ST-712`, `VD-763`)
+
+- `--verify` giải mã + kiểm định dạng/sha256, in `OK — n tệp, byte, main=…`, exit 0; hỏng ⇒ exit 2.
+- `--list` in `<rel>\t<số byte>` mỗi tệp ra stdout (thứ tự đã sắp khi đóng), tổng kết ra stderr; không đi với `-o`/`--force`.
+- Dùng chung `GoiNguon::giai_ma` ⇒ mọi kiểm an toàn (đường dẫn/trần/UTF-8) áp y hệt lúc chạy; 8 E2E bundle; gate PASS, diff lech=0.

@@ -5,7 +5,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Chưa phát hành — sau v0.4.0
 
-- **`vis bundle` + chạy `.visb`** (`ST-711`, `VD-762`): `vis bundle <tệp.vis> [-o ra.visb] [--force]` đóng gói cả đồ thị module (kèm `vis.lock` + `.vis/pkg/…` khi dùng gói) thành **một** tệp container `VISB` v1 kind = 1 (nguồn) có `sha256` toàn khối; `vis run <gói>.visb` (và `vis <gói>.visb`) kiểm toàn vẹn, giải nén vào thư mục tạm `0700` có sentinel `.git`, rồi chạy lại chính binary `vis` với **nguyên** cờ/argv/cwd/stdio; chẩn đoán hiện `<gói>!<rel>` thay vì đường tạm. Từ chối gói hỏng (magic/version/kind/sha), đường dẫn tuyệt đối/`..`/trùng tên/tên thiết bị Windows, và trần 8192 tệp/32 MiB mỗi tệp/128 MiB tổng. Không thêm dependency/`unsafe`, không đổi API-STD/VBC1.
+- **`vis bundle` + chạy `.visb`** (`ST-711`, `VD-762`): `vis bundle <tệp.vis> [-o ra.visb] [--force]` đóng gói cả đồ thị module (kèm `vis.lock` + `.vis/pkg/…` khi dùng gói) thành **một** tệp container `VISB` v1 kind = 1 (nguồn) có `sha256` toàn khối; `vis run <gói>.visb` (và `vis <gói>.visb`) kiểm toàn vẹn, giải nén vào thư mục tạm `0700` có sentinel `.git`, rồi chạy lại chính binary `vis` với **nguyên** cờ/argv/cwd/stdio; chẩn đoán hiện `<gói>!<rel>` thay vì đường tạm. Từ chối gói hỏng (magic/version/kind/sha), đường dẫn tuyệt đối/`..`/trùng tên/tên thiết bị Windows, và trần 8192 tệp/32 MiB mỗi tệp/128 MiB tổng. Thêm `vis bundle --verify` (kiểm toàn vẹn cho CI) và `--list` (liệt kê tệp trong gói). Không thêm dependency/`unsafe`, không đổi API-STD/VBC1.
 
 - **`vis repl :doc`** (`ST-710`, `VD-761`): tra chữ ký `std.*`/builtin/method ngay trong phiên (vd `:doc str.split`, `:doc map.entries`); dùng chung bộ in kiểu `vis_hir::stdlib::ten_ty` với test đóng băng `API-STD.txt`.
 

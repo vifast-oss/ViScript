@@ -10252,3 +10252,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không làm**: không đổi `VBC1 VERSION`, không thêm dependency/`unsafe`, không đụng API-STD (401/27); phase 2 (`kind=2`, VBC1+VFE) để sóng sau khi có nhu cầu giấu nguồn/khởi động nhanh.
 - **Test**: 5 unit codec (roundtrip/tất định/truncation/đường dẫn nguy hiểm) + 6 E2E `cli_it/bundle.rs` (parity stdout, argv, trap 101 + tên gói, nguồn lỗi, gói hỏng/`--force`, `--dry`/`--interp`/`--workers`, `.vish`).
 - **Cổng**: gate PASS; `vis-diff 100000` lech=0.
+
+### VD-763 — ST-712: `vis bundle --verify` / `--list` *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: gói `.visb` đã chạy được nhưng CI/phát hành chưa có cách kiểm toàn vẹn mà **không chạy** chương trình; gỡ lỗi gói cũng cần xem bên trong.
+- **Thêm** `vis bundle --verify <gói>` (giải mã + kiểm magic/version/kind/sha, in `OK — n tệp, byte, main=…`) và `vis bundle --list <gói>` (stdout mỗi dòng `<rel>\t<số byte>` theo thứ tự đã sắp, stderr `# main=… · n tệp · byte`). Cả hai **không** đi với `-o`/`--force`; gói hỏng ⇒ exit 2, không panic.
+- **Không đổi** định dạng `VISB` v1, không đụng `run`; dùng chung `GoiNguon::giai_ma` nên mọi kiểm an toàn (đường dẫn/trần/UTF-8) áp y hệt.
+- **Test**: thêm 1 E2E `bundle_verify_va_list_goi` (OK/list đúng 2 dòng; sửa 1 byte ⇒ cả hai exit 2 kèm `sha256`; cờ không đi với `-o`) ⇒ **8 E2E** bundle.
+- **Docs**: `cli.md` §2c, SPEC §9.2b, CHANGELOG, usage `vis bundle --help`.
+- **Cổng**: gate PASS; `vis-diff 100000` lech=0.
