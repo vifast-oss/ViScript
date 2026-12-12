@@ -72,7 +72,16 @@ Kết quả:
   Theo bất biến A/B ≤ 2% của `VD-764` ⇒ **revert**, `fast_exec.rs` giữ 1.130 dòng trong allowlist
   (ratchet chặn phình; lát tách sâu cần refactor có đo lại riêng).
 
-## 4. Kiểm chứng
+## 4. A4 — tách tệp `vis-types` / `vis-cli` > 1.000 dòng (`ST-716`)
+
+Mục tiêu: đưa 5 tệp còn lại xuống ≤ 1.000 dòng, chỉ di chuyển mã, giữ số ca test.
+
+- `lower/expr/goi.rs` 1.329 → **921** + `goi/inst.rs` **417**: nhóm instantiation record/enum
+  (`suy_inst_rec_tu_truong` … `enum_inst_theo`) + `maybe_enum_lit` (nay `pub(crate)` vì
+  `expr.rs` gọi từ tầng `goi::inst`). Các hàm còn lại giữ `pub(super)`; 0 đổi thân hàm.
+- `types_it` **225 passed**; `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+
+## 5. Kiểm chứng
 
 | Hạng mục | Kết quả |
 |---|---|
