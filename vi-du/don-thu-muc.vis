@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Dọn thư mục tạm: mkdir_all → write → remove_dir (chỉ thư mục rỗng) → remove_all (đệ quy).
+# Chạy: ./vis run --no-strict-caps vi-du/don-thu-muc.vis
+use std.env
+use std.fs
+use std.path
+use std.rand
+
+fn main():
+    let base = match env.temp_dir():
+        Ok(s): s
+        Err(e): panic(e.message)
+    let goc = path.join(base, "vis-don-" + rand.uuid())
+    let sau = path.join(goc, "a/b")
+    fs.mkdir_all(sau)
+    fs.write(path.join(sau, "x.txt"), "x")
+    match fs.remove_dir(sau):
+        Ok(_): print("remove_dir: sai (xoá được thư mục còn nội dung)")
+        Err(_): print("remove_dir: err đúng (còn nội dung)")
+    match fs.remove_all(goc):
+        Ok(_): print("remove_all: ok")
+        Err(e): print("remove_all: lỗi " + e.message)
+    print("còn tồn tại: " + str(fs.exists(goc)))

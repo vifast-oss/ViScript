@@ -82,6 +82,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`mang-echo.vis`](mang-echo.vis) | TCP loopback một tiến trình: `listen`/`connect`/`accept`/`read`/`write` (chạy `--no-strict-caps`). |
 | [`http-get.vis`](http-get.vis) | `http.get` + `get_resp`/`HttpResp`; cần chạy mock `python3 vi-du/http-mock.py` ở terminal khác. |
 | [`tep-walk.vis`](tep-walk.vis) | `fs.walk`/`glob`/`copy`/`size`/`write_bytes` trên cây tạm (`--no-strict-caps`). |
+| [`don-thu-muc.vis`](don-thu-muc.vis) | Dọn cây tạm: `mkdir_all` + `write` + `remove_dir` (rỗng) + `remove_all` (đệ quy, `--no-strict-caps`). |
 | [`sqlite-giao-dich.vis`](sqlite-giao-dich.vis) | transaction + `RowSet` + `SqlValue.Null()` và pattern `Null:`. |
 
 ## Ghi chú

@@ -558,7 +558,7 @@ fn main():
 | Băm/mã hoá | `crypto.sha256` / `base64.encode_str` | `vi-du/bytes-bam.vis` |
 | Mốc UTC + khoảng | `time.from_utc` / `format_duration` | `vi-du/thoi-gian.vis` |
 | Đọc map an toàn | `map.get(m, k)` → `V?` (vắng ⇒ `None`), hoặc `?? mặc-định` | `vi-du/thong-ke.vis` |
-| Dọn thư mục tạm | `fs.mkdir_all` + `fs.remove_dir` (rỗng) / `fs.remove_all` (đệ quy) | `vi-du/tep-walk.vis` |
+| Dọn thư mục tạm | `fs.mkdir_all` + `fs.remove_dir` (rỗng) / `fs.remove_all` (đệ quy) | `vi-du/don-thu-muc.vis` |
 
 ## 6. Lỗi thường gặp
 

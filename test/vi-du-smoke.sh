@@ -176,6 +176,9 @@ for engine in interp vm; do
     # Sóng ST-551 — ví dụ net/fs/sqlite chạy được ngay, không tiến trình nền.
     expect_grep_nocap mang-echo "$engine" vi-du/mang-echo.vis "client: pong"
     expect_grep_nocap tep-walk "$engine" vi-du/tep-walk.vis "walk: [a.txt, sub/, sub/c.txt, sub/d.md]"
+    expect_grep_nocap don-thu-muc-rong "$engine" vi-du/don-thu-muc.vis "remove_dir: err đúng (còn nội dung)"
+    expect_grep_nocap don-thu-muc-cay "$engine" vi-du/don-thu-muc.vis "remove_all: ok"
+    expect_grep_nocap don-thu-muc-sach "$engine" vi-du/don-thu-muc.vis "còn tồn tại: false"
     expect_grep sqlite-giao-dich "$engine" vi-du/sqlite-giao-dich.vis "-> diem NULL"
     # http-get cần mock python riêng ở 127.0.0.1:8765 (vi-du/http-mock.py) — cổng cố định dễ
     # đụng khi chạy song song, script chưa có hạ tầng tiến trình nền nên CHƯA đăng ký;
