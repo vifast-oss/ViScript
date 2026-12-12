@@ -9204,3 +9204,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Pass sibling**: `viet_lai_record_generic` chuyển `&mut self`, quy instantiation element về base, sau khi viết literal int→float thì nâng lại id (`Hop[int]→Hop[float]`) để `[Hop(v:1.0), Hop(v:1)]` không lệch đối số ST-546.
 - **Bất biến**: `lang_it 649` (5 ca mới `st549_ctor_infer`), 4 ca ST-546/ST-534 xanh; `[Hop(v:1.0), Hop(v:1)]` chạy `Ok(1.0)`; `Pair(a:1,b:2.5)` chạy; `P(a:1,b:"s")` bị `VS0412` tại trường; cổng `gate --fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 68,0 s).
 - **Không đổi**: VBC1/ABI/Value 32 B/API-STD 337; không dep mới.
+
+### VD-631 — Sóng ST-538 F1: fusion VM `xs[i] = xs[i] + c` trên ô global *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp blueprint VD-511 (Beam + Muse) cùng **GO có điều kiện** cho F1 — pattern 9 lệnh `LoadLocal(g); LoadLocal(i); LoadLocal(g); LoadLocal(i); Index; Const(c); Bin(Add); Set; Assign|StoreLocal(g)` với `g` **ô global** (`GLOBAL_SLOT_BASE+k`), đúng vòng ghi của `listbench`. Chọn **FastOp trong RAM**, **không** thêm opcode `Instr` ⇒ **không bump `VBC1 VERSION = 2`**.
+- **Vá**: variant `FastOp::IncGlobalListIndexLocalConst { list, idx, c, w }` (`fast_op.rs`); matcher 9 lệnh đặt trước mẫu MapGet, `no_inner_target`, đòi `g1==g2==đích ghi`, `g>=BASE`, `idx` local trùng nhau, const int (`fast_code.rs`); exec kiểm **trước mọi ghi**: `has_writeback`/idx âm/OOB/global `None`/không phải list/phần tử không `Int`/`checked_add` tràn ⇒ bail về 9 lệnh gốc (giữ trap/span byte-for-byte). Ghi bằng `take()` slot global + `Rc::make_mut` ⇒ unique không alias O(1), alias giữ bản cũ (COW).
+- **A/B release `ps`** (`taskset -c 2`, median): bản khuếch đại ×20 (`0..4000`) VM **259 → 134 ms (−48,3%)**; canonical `listbench` **13 → 6 ms (−53,8%)**, stdout/sha không đổi. Control: `fib_rec −5,0%` (nhiễu), `sieve/mapbench/writebench/stream_pipeline 0%`, `set_ops −1,8%` — **0 hồi quy >2%**.
+- **Test**: 4 unit `fast_inc_global_*` (matcher+exec, alias COW, bail âm/OOB/tràn, đích nhảy vào giữa không fuse); `gate --fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 71,7 s).
+- **Không đổi**: VBC1=2/ABI/Value 32 B/API-STD 337; không dep mới; `fast_code.rs` vẫn < 1.500 dòng.
