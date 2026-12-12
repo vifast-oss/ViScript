@@ -458,3 +458,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `docs/xu-ly-vong-lap.md`: range nửa mở/bao gồm (không bước/đảo), `for` list/map/set/str/stream, map thứ tự chèn `(k,v)`, `while`/`loop`, `break`/`continue` không nhãn, lồng dùng cờ, snapshot, giảm/bước bằng `while`, `if/match/return`.
 - `doc-python-smoke` **178 khối**; `docs-check` **322 liên kết / 83 tệp**.
+
+## 72. Phụ lục — gợi ý `in`/`is`/mẫu tuple (`ST-659`, `VD-718`)
+
+- `if 2 in xs` ⇒ gợi ý `contains`/`has`/`map.contains_key`; `not in` ⇒ `!contains`/`!has`.
+- `x is None` ⇒ gợi ý `==`/`!=` hoặc `match`/`??`; `for i, v in xs` ⇒ `for (k, v) in ...`.
+- `st592_chan_doan` thêm 2 test (6 ca); `lang_it` **697→699**; gate PASS, `vis-diff 100000` `lech=0`.

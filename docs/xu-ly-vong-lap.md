@@ -130,3 +130,5 @@ Bẫy thường gặp:
 - **Map theo thứ tự chèn**, không sắp khoá; `e[0]` trên tuple là `VS0412` — dùng `(k, v)`.
 - **Biến vòng là `let`** — gán lại `VS0413`; không dùng được ngoài vòng (`VS0301`).
 - **Không có `for … else`**; cú pháp một dòng `if c: a; b` là `VS0201` — viết khối nhiều dòng.
+- **Không có toán tử `in`/`is` kiểu Python** — kiểm phần tử bằng `contains`/`has`, so `None` bằng
+  `==` hoặc `match`/`??`.

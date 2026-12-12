@@ -9919,3 +9919,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Trang**: `docs/xu-ly-vong-lap.md` 7 mục, **6 khối ```python tất định** — range `a..b` nửa mở/`a..=b`, không bước/không đảo; `for` list/map/set/str/stream, map theo thứ tự chèn `(k,v)`; `while`/`loop` + `break`/`continue`; lồng nhau không nhãn (dùng cờ); snapshot khi `push` trong `for`; giảm/bước bằng `while`; `if/match/return` trong vòng.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy 6 khối và xác nhận `3..0` rỗng, `0..6..2` là `VS0201`, `break ngoai` là `VS0201`, `for i in 3` là `VS0412`; biến vòng là `let` (`VS0413`).
 - **Cổng docs**: `doc-python-smoke` **178 khối OK**; `docs-check` **322 liên kết / 83 tệp**.
+
+### VD-718 — ST-659: gợi ý `in`/`is`/mẫu tuple khi parse *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Python viết `if 2 in xs:`, `if x is None:`, `for i, v in xs:`; parser báo `mong `:`, thật `in`` hoặc `mong từ khoá `in`, thật `,`` — đúng cú pháp nhưng không nói cách sửa, lại dễ hiểu là lỗi thiếu dấu hai chấm.
+- **Sửa**: `parse/co_so.rs` `expect_colon_dieu_kien` thêm nhánh `in` (contains/has/contains_key), `is` (==/!= hoặc match/??), `not in` (`!contains`/`!has`); `expect_kw` khi `s == "in"` gặp `,` thêm gợi ý `for (k, v) in ...`.
+- **Test**: `st592_chan_doan` thêm 2 test (5 ca `in`/`is` + mẫu tuple); `lang_it` **697→699**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 3 hàng; `xu-ly-vong-lap` thêm bẫy `in`/`is`.
