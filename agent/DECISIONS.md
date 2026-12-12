@@ -10168,3 +10168,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Cách đo**: HEAD `eff55240`, release sạch sha256 `7677d8c1…`, `taskset -c 2`, `runs=5`, `warmup=2`, loadavg `1,92/1,78`.
 - **Kết quả chính**: VM nhanh hơn Python runtime **5/11** (fib_iter 0,56x, map_lookup 0,50x, sha256 0,69x, sieve 0,96x, str_concat 0,58x); gần bằng fib_rec 1,05x, sort 1,17x; chậm hơn str_transform 2,23x, set_ops 1,80x, json 1,54x, stream 1,28x. Wall nhanh hơn Python **11/11**.
 - **Ghi chú**: micro-benchmark, dưới 1 ms dao động mạnh; số liệu lưu ở `docs/BENCHMARKS.md` mục đầu; README sửa "10"→"11" bài.
+
+### VD-752 — ST-700: `list.filter_map` (method) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Rust `filter_map` / Swift `compactMap` / Kotlin `mapNotNull` là mẫu phổ biến; ViScript chỉ có `.filter` + `.map`.
+- **Hợp đồng**: `xs.filter_map(f)` với `f: T -> U?`, bỏ `None`, giữ payload `Some`, trả `list[U]`, giữ thứ tự, COW.
+- **Chẩn đoán**: lambda 2 tham số / trả không `Option` ⇒ `VS0412` nêu kiểu thật; runtime phòng vệ; contextual typing cho tham số lambda (thêm `filter_map` vào `hof_elem_ky_vong`, cùng `map`/`flat_map`).
+- **Bảng**: `METHODS` 58→60 hàng (list + stream), docs 61 phương thức; test `stdlib_it/list_filter_map.rs` + `stream_filter_map.rs` (4 ca parity/chẩn đoán/lười).

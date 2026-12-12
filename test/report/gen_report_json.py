@@ -1074,6 +1074,7 @@ ROUNDS[150] = {
         "ST-697": "DONE: list.flat_map method; 2 test parity; gate PASS, diff lech=0",
         "ST-698": "DONE: docs/xu-ly-tu-swift.md 7 muc, 6 khoi parity; docs 290/547",
         "ST-699": "DONE: do lai 11 bai runs=5 taskset; VM thang Python runtime 5/11, wall 11/11",
+        "ST-700": "DONE: list/stream filter_map T->U?; 4 test parity/luoi; docs 61 phuong thuc; gate PASS, diff lech=0",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

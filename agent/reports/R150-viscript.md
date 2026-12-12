@@ -651,3 +651,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - VM/Python runtime: thắng 5/11 (fib_iter 0,56x, map_lookup 0,50x, sha256 0,69x, sieve 0,96x, str_concat 0,58x); gần bằng fib_rec 1,05x/sort 1,17x; chậm str_transform 2,23x, set_ops 1,80x, json 1,54x, stream 1,28x.
 - Wall: nhanh hơn Python 11/11; Rust -O dẫn 1,27x–38x.
 - Cập nhật `docs/BENCHMARKS.md` mục đầu + README 11 micro-benchmark.
+
+## 105. Phụ lục — `filter_map` cho list + stream (`ST-700`, `VD-752`)
+
+- `list.filter_map(f)` và `stream.filter_map(f)` với `f: T -> U?`: bỏ `None`, giữ `Some`; list COW, stream lười (test `take(2)` không chạm phần tử panic).
+- Contextual typing tham số lambda; tyck chối lambda 2 tham số/trả không `Option`; runtime phòng vệ.
+- Test `stdlib_it/list_filter_map.rs` + `stream_filter_map.rs` 4 ca; `METHODS` 58→60; docs 61 phương thức.
+- Cổng: `gate --fast` PASS; `vis-diff 100000` lech=0.
