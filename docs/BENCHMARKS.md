@@ -5,9 +5,9 @@ Tài liệu này ghi lại kết quả đo **thực tế** của bộ 11 bài be
 
 > Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 11 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
 
-## Sóng 147–149 — FastOp RAM trên benchmark vi mô (2026-12-12)
+## Sóng 147–150 — FastOp RAM trên benchmark vi mô (2026-12-12)
 
-Bốn superinstruction + `get_str` trong `vis-vm` (RAM-only, **không** đổi VBC1) đo trên `ps`
+Các superinstruction + `get_str` trong `vis-vm` (RAM-only, **không** đổi VBC1) đo trên `ps`
 i5-1235U, release, `taskset -c 2`, `median 7–9`, engine `vis-vm`, `--no-cache`:
 
 | Bài | Trước | Sau | Thay đổi | Lát |
@@ -17,10 +17,12 @@ i5-1235U, release, `taskset -c 2`, `median 7–9`, engine `vis-vm`, `--no-cache`
 | `map_lookup` (100k) | 21 ms | 8 ms | **−61,9%** | F6 + `get_str` |
 | `opt-bench` (100k) | 20 ms | 8 ms | **−60,0%** | F4 + F7 + `get_str` |
 | `fib_iter` (200k) | 7 ms | 5 ms | **−28,6%** | F8 rotate local |
+| `opt-bench` (sau F10) | 8 ms | 6 ms | **−25,0%** | F10 `IterNext;StoreLocal` |
 | `listbench` / `writebench` / `sieve` / `fib_rec` | — | — | **0,0%** | đối chứng |
 
 - Sau F3–F7, các bài vi mô còn lại: `mapbench` 5 ms, `trim-matches` 8 ms, `opt-bench` 8 ms,
-  `map_lookup` 8 ms, `fib_iter` 5 ms; `fib_rec` ~20 ms (đệ quy, chưa tối ưu thêm — ROI thấp).
+  `map_lookup` 8 ms, `fib_iter` 5 ms, `opt-bench` 6 ms; `fib_rec` ~20 ms (đệ quy, chưa tối ưu thêm — ROI thấp).
+- F10 đo lại với `fib_iter` 2M vòng: 42→42 ms (**0,0%**), không hồi quy.
 - Mọi bài giữ **stdout không đổi**; `vis-diff 100000` `lech=0` sau từng lát.
 - Bảng này là benchmark vi mô nội bộ, **không** thay bộ 11 bài so sánh đa ngôn ngữ bên dưới.
 

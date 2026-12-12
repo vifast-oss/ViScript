@@ -9358,3 +9358,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Vá FastOp**: F6 `MapGetInterpRemAddAssignToSlot` không fuse khi `key == map` hoặc `key == acc` (đường chuẩn ghi `key` trước khi đọc map/acc); F5/F6/F8 thêm `is_local` cho slot đích/nguồn để không fuse chết (exec vốn bail).
 - **Test**: `fast_f6_binh_thuong_fuse_alias_key_khong` (alias không fuse); global-miss F7; 35 test `fast_*`; gate `--fast` **PASS** (smoke 150/150); `vis-diff 100000` **lech=0** (seed `3523158054`, 76,1 s). Docs SPEC bổ sung `modified`/`format`/`remove_prefix`/`remove_suffix`, CHEAT `time.format`.
 - **Không đổi**: API 359/VBC1/ABI/Value 32 B; không dep mới.
+
+### VD-650 — Sóng ST-575: API vòng 3 (7 hàm) + F10 `IterNext; StoreLocal` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit vòng 3 (Iceman+Muse, ST-575/576) cho hai danh sách **rời nhau**; phiên chính chọn 7 hàm rủi ro thấp có bằng chứng dùng trong `vi-du/`: `str.parse_int_or`, `list.sum_by` (Muse) và `math.min_int/max_int/clamp_int/signum_int`, `list.insert` (Iceman). **Loại**: `map.entries_sorted` (cặp dị kiểu không biểu đạt sạch bằng `Ty`, như VD-647), `env.temp_path` (dễ đua, trùng `temp_dir`+`rand.uuid`), `time.parse_with` (lớn, để lát riêng).
+- **Ngữ nghĩa**: `parse_int_or(s, mac)` dùng đúng cú pháp chặt `parse_int`, sai/tràn ⇒ `mac`; `sum_by` cộng khoá `int` checked (`VS0507`), khoá khác `int` trap `VS0501`, rỗng ⇒ `0`; `min_int/max_int/signum_int` không trap; `clamp_int` `lo > hi` không panic (kẹp `lo` trước, đối xứng float); `list.insert(xs, i, v)` trả list mới, `0..=len` hợp lệ, âm/vượt trap `VS0501`, gốc không đổi.
+- **F10**: Iceman perf NO-GO, Muse GO `IterNext;Store...`; phiên chính A/B và chốt bản **2 lệnh** `IterNext; StoreLocal` (không gộp cả 6) để `RemLocalConstAssign` sẵn có làm 4 lệnh còn lại — bản 6 lệnh làm fib_iter +2,4% (2M vòng), bản 2 lệnh **0,0%**. `ForIter::range_preview_nonneg` + `range_advance` xem trước rồi mới nhích con trỏ; range âm/không phải range/hết ⇒ bail, đường chuẩn giữ nguyên bước/trap.
+- **A/B release `ps`** (`taskset -c 2`): `opt-bench` **8→6 ms (−25,0%)**; `fib_iter` 2M vòng 42→42 ms (**0,0%**), fib_rec/map_lookup/mapbench/trim 0,0%; stdout không đổi.
+- **Test/cổng**: `st575_common` 4 ca (2 parity + trap tràn + insert biên); 2 unit `fast_iter_next_*` (alias `s == i`, list bail không tiêu thụ); gate `--fast` **PASS** (smoke **160/160**); `vis-diff 100000` **lech=0** (seed `3523158054`, 73,5 s).
+- **Không đổi**: VBC1/ABI/`Value` 32 B; `API-CODES = 57`; không dep mới. API-STD **359→366** (26 module).

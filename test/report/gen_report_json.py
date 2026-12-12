@@ -883,6 +883,49 @@ ROUNDS[146] = {
     },
     "license": "# R146 — ViScript, vòng 146 (list/map + F2 fusion + ví dụ + i18n chốt) — sinh bởi gen_report_json.py\n",
 }
+# **R150**: API vòng 3 (7 hàm) + F10 IterNext;StoreLocal + ví dụ/docs.
+ROUNDS[150] = {
+    "head": "28124789",
+    "build_id": "R150-viscript-2026-12-12",
+    "commits": {
+        "ST-575a": ["28124789"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-575": "DONE: API 359→366 (parse_int_or/sum_by/insert + 4 math int); F10 IterNext;StoreLocal; opt-bench 8→6 ms (−25%)",
+        "ST-575a": "DONE 28124789: 4 ca parity + 2 unit F10; gate PASS, smoke 160/160, diff 100k lech=0",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — đã đóng ở ST-530a; dòng giữ trạng thái lịch sử BLOCKED.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps; smoke 160/160; psvn hoãn theo VD-618.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0: 73,5 s (F10).",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 590,
+        "note": "st575 4 ca; 2 unit fast_iter_next; lang_it 649; stdlib_it 369; types_it 221; smoke 160/160; doc-python 25/25; API-STD 366.",
+    },
+    "perf": {
+        "baseline": "opt-bench 8→6 ms; fib_iter 2M 42→42 ms; fib_rec 20 ms; map_lookup 8 ms.",
+        "host": "ps (Linux x86_64), release, taskset -c 2",
+        "linux_gate": "PASS: F10 −25,0%; fib_iter 2M 0,0%; fib_rec/map_lookup/mapbench/trim 0,0%.",
+        "windows_gate": "—: psvn hoãn theo VD-618.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "Không đổi VBC1; API 366.",
+    },
+    "license": "# R150 — ViScript, vòng 150 (API vòng 3 + F10 + docs) — sinh bởi gen_report_json.py\n",
+}
 # **R149**: API vòng 2 + get_str map + ví dụ mới.
 ROUNDS[149] = {
     "head": "38bc2e1f",

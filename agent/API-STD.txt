@@ -131,6 +131,7 @@ list.flatten	(list[list[T]]) -> list[T]
 list.frequency	(list[T]) -> map[T, int]
 list.group_by	(list[T], fn(T) -> str) -> map[str, list[T]]
 list.index_of	(list[T], T) -> int?
+list.insert	(list[T], int, T) -> list[T]
 list.is_empty	(list[T]) -> bool
 list.last	(list[T]) -> T?
 list.last_index_of	(list[T], T) -> int?
@@ -155,6 +156,7 @@ list.sort_by_desc	(list[T], fn(T) -> int | str) -> list[T]
 list.sort_desc	(list[T]) -> list[T]
 list.stdev	(list[float]) -> float?
 list.sum	(list[int]) -> int
+list.sum_by	(list[T], fn(T) -> int | str) -> int
 list.sum_float	(list[float]) -> float
 list.take	(list[T], int) -> list[T]
 list.take_while	(list[T], fn(T) -> bool) -> list[T]
@@ -190,6 +192,7 @@ math.atanh	(float) -> float
 math.cbrt	(float) -> float
 math.ceil	(float) -> float
 math.clamp	(float, float, float) -> float
+math.clamp_int	(int, int, int) -> int
 math.cos	(float) -> float
 math.cosh	(float) -> float
 math.e	() -> float
@@ -207,11 +210,14 @@ math.ln	(float) -> float
 math.log10	(float) -> float
 math.log2	(float) -> float
 math.max	(float, float) -> float
+math.max_int	(int, int) -> int
 math.min	(float, float) -> float
+math.min_int	(int, int) -> int
 math.pi	() -> float
 math.pow	(float, float) -> float
 math.round	(float) -> float
 math.signum	(float) -> float
+math.signum_int	(int) -> int
 math.sin	(float) -> float
 math.sinh	(float) -> float
 math.sqrt	(float) -> float
@@ -322,6 +328,7 @@ str.pad_right	(str, int, str) -> str
 str.parse_bool	(str) -> bool?
 str.parse_float	(str) -> float?
 str.parse_int	(str) -> int?
+str.parse_int_or	(str, int) -> int
 str.remove_prefix	(str, str) -> str
 str.remove_suffix	(str, str) -> str
 str.repeat	(str, int) -> str

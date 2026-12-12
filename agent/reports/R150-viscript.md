@@ -1,0 +1,65 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# R150 — Báo cáo ViScript (API vòng 3 · F10 `IterNext;StoreLocal` · docs)
+
+- **Round:** R150
+- **HEAD:** `28124789` (ST-575a; ST-575 `VD-650`; sau R149 `2b04f607` + phụ lục)
+- **Ngày:** 2026-12-12
+- **Phạm vi:** audit vòng 3 (Iceman+Muse, ST-575/576) → thêm 7 hàm thư viện (API-STD 359→366), FastOp F10 `IterNext; StoreLocal` cho `opt-bench`, ví dụ + tài liệu đồng bộ.
+- Bất biến: 0 `unsafe`; `VBC1 VERSION = 2`; `size_of::<Value>() == 32`; `API-CODES = 57`; `API-STD = 366`; 1 dependency ngoài (`regex-lite`); tag/release **PAUSED**.
+
+## 1. Tóm tắt
+
+### API vòng 3 — 7 hàm (`VD-650`)
+
+- `str.parse_int_or(s, mac)`: cùng cú pháp **chặt** như `parse_int`; sai cú pháp/tràn ⇒ `mac`, không trap. Thay mẫu `match parse_int(...) Some(n): n None: 0` lặp 7 chỗ trong `vi-du/`.
+- `list.sum_by(xs, f)`: cộng khoá `int` có kiểm tràn (`VS0507`), khoá khác `int` trap `VS0501`, rỗng ⇒ `0`; gọi `f` một lần/phần tử.
+- `math.min_int`, `math.max_int`, `math.clamp_int`, `math.signum_int`: bản `int` của họ float; không trap; `clamp_int` với `lo > hi` không panic (kẹp `lo` trước, đối xứng float).
+- `list.insert(xs, i, v)`: trả **danh sách mới**, chèn trước `i`; `0..=len` hợp lệ (`i == len` nối cuối), âm/vượt trap `VS0501`; gốc không đổi.
+
+Hai danh sách Iceman/Muse **rời nhau**; phiên chính chọn 7 hàm rủi ro thấp có bằng chứng dùng, loại `map.entries_sorted` (cặp dị kiểu không biểu đạt sạch bằng `Ty`), `env.temp_path` (dễ đua, trùng `temp_dir`+`rand.uuid`), `time.parse_with` (lớn — lát riêng).
+
+### F10 — `IterNextStoreLocal` (`VD-650`)
+
+- `IterNext` vốn **không** có FastOp nên mỗi vòng `for i in 0..n` phải thoát vòng fast; F10 gộp 2 lệnh `IterNext; StoreLocal(s)` để 4 lệnh `LoadLocal; Const(Rem); Bin(Rem); StoreLocal` ngay sau do `RemLocalConstAssign` sẵn có xử lý.
+- `ForIter::range_preview_nonneg` **xem trước** không tiêu thụ; chỉ `range_advance` sau khi mọi kiểm tra đạt. Range âm/không phải range/đã hết ⇒ bail, đường chuẩn giữ nguyên bước, `Span` và trap.
+- Bản 6 lệnh gộp cả cụm từng làm `fib_iter` +2,4% (2M vòng) do phình vòng dispatch; bản 2 lệnh: **0,0%**.
+
+### Ví dụ và tài liệu
+
+- `vi-du/danh-sach-nang-cao.vis` thêm `list.insert`/`list.sum_by`; `vi-du/bao-cao-so.vis` thêm `math.min_int`/`max_int`/`clamp_int`; smoke **160/160**.
+- `web/guide/tra-cuu.html` + `web/index.html` 366 hàm; README/CHEAT/SPEC/thu-vien/COMPATIBILITY/BENCHMARKS đồng bộ (docs-check **221 liên kết**).
+
+## 2. Kiểm chứng
+
+| Hạng mục | Kết quả |
+|---|---|
+| `gate --fast` trên `ps` | **PASS** (fmt + clippy + R1..R4 + self-test + build + doc-examples + smoke **160/160**) |
+| `VIS_DIFF_N=100000 ./bin/vis-diff` | **lech=0** — 100000 ca, 93640 chạy, seed `3523158054`, 73,5 s |
+| `stdlib_it` | **369 passed**, 0 failed (thêm 4 ca `st575_common`) |
+| `lang_it` / `types_it` | **649** / **221** passed, 0 failed |
+| `doc-python-smoke` | 25/25 khối OK |
+| `vis-docs-check` | **221 liên kết** / 58 tệp, 0 lỗi |
+| Unit FastOp | 37 test `fast_*` (2 test F10: alias `s == i`, list bail không tiêu thụ) |
+
+## 3. A/B hiệu năng (release `ps`, `taskset -c 2`, engine `vis-vm`, `--no-cache`)
+
+| Bài | Trước (HEAD 4488d6b1) | Sau (F10) | Thay đổi |
+|---|---:|---:|---:|
+| `opt-bench` (100k) | 8 ms | 6 ms | **−25,0%** |
+| `fib_iter` 2M vòng | 42 ms | 42 ms | **0,0%** |
+| `fib_iter` 200k (`--time` 1 ms) | 5 ms | 5–6 ms | trong lượng tử 1 ms; wall-clock +1,0% |
+| `fib_rec` / `map_lookup` / `mapbench` / `trim-matches` | — | — | **0,0%** |
+
+stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
+
+## 4. Quyết định & loại
+
+- `VD-650`: API-STD **359→366**; F10 bản 2 lệnh; giữ trần R8 (test mới trong `stdlib_it/st575_common.rs` + `#[path]`).
+- **NO-GO**: `map.entries_sorted`, `env.temp_path`, `time.parse_with` (lý do trên); Iceman perf NO-GO không ép thêm fusion 6–15 lệnh khác.
+- Không mở `VIS_LANG`; catalog mã lỗi 57 × vi/en/ja + `vis explain --lang` giữ nguyên.
+
+## 5. Bước tiếp
+
+- Đo lại `opt-bench` sau F10 trên bộ 11 bài; rà `vi-du/` dùng `parse_int_or`/`sum_by` để giảm mẫu thủ công.
+- Chỉ mở FastOp mới nếu A/B **≥5%** và 0 hồi quy >2% (đo wall-clock khi `--time` chạm lượng tử 1 ms).
+- Tiếp tục API/tài liệu tới mốc 10h sáng thứ 2; `psvn`/3-OS hoãn theo `VD-618`.
