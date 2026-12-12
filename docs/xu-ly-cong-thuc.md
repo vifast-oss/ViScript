@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Công thức thường dùng
 
-Mười mẩu ngắn tra nhanh; mỗi mục link trang chi tiết. Khối có `cap`/mạng chỉ cần chạy tay
+Mười ba mẩu ngắn tra nhanh; mỗi mục link trang chi tiết. Khối có `cap`/mạng chỉ cần chạy tay
 đúng môi trường — `vis check` vẫn xanh.
 
 ## 1. Đọc tệp, đếm dòng → [`xu-ly-tep.md`](xu-ly-tep.md)
@@ -163,4 +163,54 @@ fn cong(a: int, b: int) -> int:
 test fn cong_dung():
     assert cong(1, 2) == 3
     assert cong(-1, 1) == 0
+```
+
+## 11. `map.entries` / `map.from_entries` + top-N → [`phuong-thuc-loi.md`](phuong-thuc-loi.md)
+
+`entries()` trả list cặp theo thứ tự chèn; `from_entries()` là nghịch đảo (last-wins, O(n)).
+Tuple không chỉ số được — chuyển sang record khi cần `sort_by`.
+
+```python
+use std.list
+use std.map
+use std.str
+
+fn main():
+    let dem = list.frequency(str.split("vi script vi chạy nhanh vi script", " "))
+    var rows: list[{ten: str, n: int}] = []
+    for (k, v) in dem.entries():
+        rows.push({ten: k, n: v})
+    print(rows.sort_by(r => r.n).reverse().take(2))
+    var chuan: list[tuple[str, str]] = []
+    for (ten, sdt) in [(" An ", "1"), ("Bình", "2"), ("An", "3")]:
+        chuan.push((str.trim(ten), sdt))
+    let ds = map.from_entries(chuan)
+    print(ds, ds.get("An"))
+```
+
+## 12. Bytes, hex và SHA-256 → [`xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md)
+
+`bytes.len` đếm **byte**, khác `str.char_count` (scalar Unicode).
+
+```python
+use std.bytes
+use std.crypto
+
+fn main():
+    let bs = bytes.from_str("ViScript")
+    print(bytes.len(bs))          # 8
+    print(bytes.hex(bs))          # 5669536372697074
+    print(crypto.sha256("ViScript"))
+```
+
+## 13. Stream lười: dừng trước khi tính hết → [`xu-ly-hieu-nang.md`](xu-ly-hieu-nang.md)
+
+`stream()` lười; `collect()` mới chạy. Dùng khi chỉ cần vài phần tử đầu.
+
+```python
+fn main():
+    let xs = [1, 2, 3, 4, 5, 6]
+    let kq = xs.stream().filter(n => n % 2 == 0).map(n => n * n).take(2).collect()
+    print(kq)     # [4, 16]
+    print(xs)     # list gốc không đổi
 ```
