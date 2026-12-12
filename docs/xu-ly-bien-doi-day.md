@@ -154,4 +154,7 @@ Bẫy thường gặp:
 - **`partition` trả list hai list**, không phải tuple; đừng bóc bằng `(a, b)`.
 - **`max_by`/`min_by`/`sort_by` nhận khoá so sánh được** (`int`/`float`/`str`/…); trộn kiểu
   khoá hoặc NaN trap `VS0501`.
+- **Lambda điều kiện trả sai kiểu** (`partition/find/any/all/count/take_while/drop_while`)
+  bị chối tại `check` (`VS0412`), không đợi trap.
+- **Khoá `sort_by`/`min_by`/`max_by` sai kiểu** (`bool`, `list`…) bị chối tại `check`.
 - **`sum_by` khoá phải `int`** dù tài liệu API cũ ghi `int|str`; khoá `str`/`float` bị chối tại `check`.

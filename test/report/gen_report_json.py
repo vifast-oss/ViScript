@@ -1061,6 +1061,10 @@ ROUNDS[150] = {
         "ST-684": "DONE: sua bang phuong thuc loi theo audit; docs 261/487",
         "ST-685": "DONE: goi y list[int]/float; 2 test; gate PASS, diff lech=0",
         "ST-686": "DONE: goi y truthiness if xs / if not xs; test tyck_v2; gate PASS",
+        "ST-687": "DONE: goi y // % float; 1 test; gate PASS, diff lech=0",
+        "ST-688": "DONE: trang docs/xu-ly-tu-c.md; 5 khoi parity; docs 266/496",
+        "ST-689": "DONE: audit check xanh nhung trap; P1+P2 -> ST-690",
+        "ST-690": "DONE: chan som 8 FnBool + khoa sort/min/max + arity map; 4 test",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

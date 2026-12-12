@@ -3098,3 +3098,7 @@ APPROVED 2026-11-14 Agent 0
 | ST-684 | **(ST-684 · `VD-736`) sửa bảng phương thức lõi** | ST-683 / VD-736 | 0,3 ngày | DONE | DONE: phân loại method/hàm, enumerate tuple, map.has, set/stream/chan; docs 261/487 |
 | ST-685 | **(ST-685 · `VD-737`) gợi ý lệch `list[int]`/`float`** | ST-684 / VD-737 | 0,2 ngày | DONE | DONE: hint `xs.map(x => float(x))`, `*_int`, `**`, `float(n)`; 2 test; gate PASS, diff lech=0 |
 | ST-686 | **(ST-686 · `VD-738`) sửa gợi ý truthiness `if xs`/`if not xs`** | ST-685 / VD-738 | 0,2 ngày | DONE | DONE: cả hai chiều `is_empty`; test tyck_v2; gate PASS, diff lech=0 |
+| ST-687 | **(ST-687 · `VD-739`) gợi ý `//`/`%` trên float** | ST-686 / VD-739 | 0,2 ngày | DONE | DONE: math.floor(a / b) / a - floor(a/b)*b; 1 test; gate PASS, diff lech=0 |
+| ST-688 | **(ST-688 · `VD-740`) trang `docs/xu-ly-tu-c.md`** | ST-687 / VD-740 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối parity; 5 bẫy; Muse+Beam GO; docs 266/496 |
+| ST-689 | **(ST-689 · `VD-741`) kiểm kê check xanh nhưng trap** | ST-688 / VD-741 | 0,3 ngày | DONE | DONE: audit; 3 họ false-accept; P1+P2 → ST-690, P3/P4/P5 NO |
+| ST-690 | **(ST-690 · `VD-742`) chặn sớm lambda sai kiểu + arity map** | ST-689 / VD-742 | 0,4 ngày | DONE | DONE: 8 FnBool + khoá sort/min/max + map arity; 4 test cập nhật; gate PASS, diff lech=0 |

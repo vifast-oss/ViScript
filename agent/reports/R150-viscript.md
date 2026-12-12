@@ -583,3 +583,19 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `if xs:` gợi ý đúng `not xs.is_empty()` (trước đây thiếu `not`); `if not xs:` thêm gợi ý `xs.is_empty()`.
 - Test `types_it/tyck_v2.rs`; gate PASS, `vis-diff 100000` lech=0.
+
+## 93. Phụ lục — gợi ý `//`/`%` float (`ST-687`, `VD-739`)
+
+- `//` float gợi ý `math.floor(a / b)`; `%` float gợi ý `a - math.floor(a / b) * b`; test `goi_y_kieu`.
+- Sửa tài liệu lỗi thời: `assert 1` chối tại check, range float là `VS0416`; gate PASS, diff lech=0.
+
+## 94. Phụ lục — trang C/C++ (`ST-688`, `VD-740`)
+
+- `docs/xu-ly-tu-c.md`: 7 mục, 5 khối parity VM=interp, bảng dịch 13 dòng, 5 bẫy; `sizeof` → `bytes.len`/`str.byte_len`.
+- Muse GO (9/10) + Beam GO; docs 266/496.
+
+## 95. Phụ lục — kiểm kê check-vs-trap + chặn sớm (`ST-689/690`, `VD-741/742`)
+
+- Audit: false-accept thật còn 8 hàm `FnBool`, khoá sort/min/max, arity `map`; còn lại trap chủ đích/tài liệu.
+- `kiem_lambda_ret` chối ret đã biết sai + contextual typing `FnBool/FnKhoa/FnStr`; `map`/`stream.map` đòi 1 tham số.
+- Test cập nhật `list_analytics`, `sort_by_str`, `st606_common`, `sum_group_khoa`; gate PASS, diff lech=0.

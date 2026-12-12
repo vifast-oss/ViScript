@@ -134,6 +134,8 @@ Bẫy thường gặp:
 - **`sort_by` là hàm khoá**, không phải comparator; khoá chỉ `int`/`str`, không trộn.
 - **`map` in theo thứ tự chèn** (không ABC); muốn ổn định theo khoá dùng `keys_sorted`.
 - **`group_by` khoá phải `str`** (sai ⇒ `VS0412` tại `check`), `frequency` khoá bất kỳ; cả hai giữ thứ tự xuất hiện đầu.
+- **Hàm điều kiện/ khoá sai kiểu** bị chối tại `check` (`VS0412`): `partition/find/any/all/...`
+  cần lambda trả `bool`; `sort_by`/`min_by`/`max_by` cần khoá so sánh được.
 - **`sum`/`product`/`sum_by` tràn `int` ⇒ `VS0507`**; `mean/median/stdev` rỗng trả `None`;
   `min/max` rỗng hoặc gặp `NaN` trap.
 - **`binary_search` chỉ đúng trên list đã sắp tăng** và không kiểm thứ tự hộ bạn.

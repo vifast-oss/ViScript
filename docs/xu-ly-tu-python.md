@@ -132,7 +132,8 @@ fn main():
 
 - Không có `try/except`: trả `Result[T, E]`, lan truyền bằng `?`, xử lý bằng `match`/`else`.
 - `panic` là **trap** (không bắt được); lỗi dữ liệu nên trả `Err`.
-- Comprehension thay bằng `map`/`filter`; `//` chia nguyên tròn xuống, `/` luôn `float`.
+- Comprehension thay bằng `map`/`filter`; `//` chia nguyên tròn xuống (**chỉ `int`**; float dùng
+  `math.floor(a / b)`), `/` luôn `float`.
 
 ```python
 fn nua(x: int) -> Result[int, str]:
@@ -156,7 +157,7 @@ fn main():
 - **`True/False/None` viết hoa** — ViScript dùng `true/false/None`.
 - **`if xs:` không chạy** — dùng `not xs.is_empty()`.
 - **`0..n` không gồm `n`**; `0..=n` mới gồm.
-- **`/` luôn float**, `//` mới chia nguyên — `7/2` là `3.5`.
+- **`/` luôn float**, `//` mới chia nguyên — `7/2` là `3.5`; `//`/`%` **chỉ cho `int`**.
 - **`append`/`insert`/`strip`** — dùng `push`/`insert`/`trim`; `let` + `push` phải gán lại.
 - **`d.get(k, d)`** — dùng `get_or`; `get` chỉ 1 đối số.
 - **`"-".join(xs)`** — đổi thành `xs.join("-")`.

@@ -10081,3 +10081,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bối cảnh**: `if xs:` gợi ý `xs.is_empty()` — **sai nghĩa** (thiếu `not`); `if not xs:` chỉ báo “`not` cần bool” mà không gợi ý gì.
 - **Sửa**: `coerce_cond` nêu **cả hai** chiều (`not xs.is_empty()` cho khác rỗng, `xs.is_empty()` cho rỗng); `UnOp::Not` trên `list/set/map/str` thêm gợi ý `xs.is_empty()`.
 - **Test**: mở rộng `types_it/tyck_v2.rs` với `if not xs`; gate PASS, `vis-diff 100000` lech=0.
+
+### VD-739 — ST-687: gợi ý `//`/`%` trên `float` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Python viết `7.0 // 2`, `7 % 2.0` và nhận `VS0414` chung “không cùng kiểu/đơn vị”, không biết `//`/`%` chỉ dành cho `int`.
+- **Sửa**: `toan_tu.rs` nêu công thức thay thế — `//` float ⇒ `math.floor(a / b)`; `%` float ⇒ `a - math.floor(a / b) * b`; áp cho cả cùng-float và trộn int/float.
+- **Test**: `stdlib_it/goi_y_kieu.rs` thêm ca chia/dư float; gate PASS, `vis-diff 100000` lech=0.
+- **Docs**: `xu-ly-tu-python`, `xu-ly-so-va-tien` ghi rõ; sửa `xu-ly-loi-thuong-gap` (assert 1 nay chối tĩnh, range float là VS0416).
+
+### VD-740 — ST-688: trang chuyển từ C/C++ *(quyết thay Agent 0, 2026-12-12)*
+
+- **Sản phẩm**: `docs/xu-ly-tu-c.md` — 7 mục, bảng dịch 13 dòng, 5 khối ```python (vòng/số; type+impl+COW; enum/match; Result/Option; list/bytes/str), 5/5 `check` + parity VM=interp.
+- **Bẫy**: không con trỏ/`new`/`delete`/macro; `sizeof` → `bytes.len(b)` (hàm, `b.len()` là VS0403) / `str.byte_len`; `char` ≠ `str`; `x++` VS0201; `#define` còn tên ⇒ VS0301; tràn i64 trap VS0507 lúc chạy.
+- **Đối chiếu**: Muse **GO** (9/10), Beam **GO**; link README/getting-started/lộ trình/cheat sheet.
+- **Cổng docs**: `doc-python-smoke` **266 khối (1 skip)**; `docs-check` **496 liên kết / 100 tệp**.
+
+### VD-741 — ST-689: kiểm kê "check xanh nhưng trap" *(quyết thay Agent 0, 2026-12-12)*
+
+- **Kết quả**: false-accept thật còn 3 họ — 8 hàm điều kiện `FnBool` trả sai kiểu; khoá `sort_by/min_by/max_by` sai kiểu đã biết; arity `map`/`stream.map`. `assert 1`, `sum_by` float, `.find/.any/.filter` method đã chặn; `panic`/`xs[9]`/`m[k]`/`remove_at`/`2**-1`/`NaN <` là trap chủ đích; `main->Result` là hành vi tài liệu.
+- **Quyết định**: làm P1 (chặn ret đã biết của `FnBool`/`FnKhoa`) + P2 (arity `map`) ở ST-690; **không** làm P3 (builtin-as-value), P4 (const-fold hằng âm), P5 (đổi thông điệp `int(NaN)`) trong lát này.
+
+### VD-742 — ST-690: chặn sớm lambda sai kiểu + arity `map` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Sửa**: `kiem_std`/`kiem_std_method` cho lambda biết kiểu phần tử list khi tham số là `FnBool`/`FnKhoa`/`FnStr`; helper `kiem_lambda_ret` chối ret đã biết sai — `FnBool` cần `bool`, khoá `sort_by/min_by/max_by` phải so sánh được, `sum_by` `int`, `group_by` `str`.
+- **Arity**: `map`/`stream.map` đòi hàm **1 tham số** (VS0412), thay trap `VS0501` ở `collect()`.
+- **Test**: `sum_group_khoa` thêm 2 ca (8 predicate, khoá xấu/hợp lệ); cập nhật `list_analytics`, `sort_by_str`, `st606_common` sang lỗi tĩnh.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.

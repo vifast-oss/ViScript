@@ -84,7 +84,7 @@ fn main():
 | dựng record thiếu trường | truyền đủ trường bắt buộc |
 | VS0413 | gán cho `let` | đổi `var` |
 | VS0414 | `str + int`, `float % float` | f-string/đổi phép/kiểu |
-| VS0416 | range không `int` (`size`…) | range `int`; float là VS0414 |
+| VS0416 | range không `int` (`float`, `size`…) | range `int`; float/size cũng là VS0416 |
 | thống kê `list[int]` | `mean/median/stdev/sum_float` cần `list[float]` — đổi bằng `xs.map(x => float(x))` |
 
 ```python
@@ -144,4 +144,4 @@ fn main():
 | Bảng triệu chứng đầy đủ | [`thu-vien-chuan.md`](thu-vien-chuan.md) §6 |
 
 Bẫy: **cùng mã nhiều nguyên nhân** (VS0201/VS0412); **VS0405 chỉ khi đọc** trường;
-**`check` xanh vẫn trap** với `sort_by`/`max_by` khoá `float`, `assert 1`, `main->Result`.
+**`check` xanh vẫn trap** với `sort_by` trộn kiểu khoá/NaN, `xs[i]` ngoài biên, `m[k]` thiếu khoá, `panic`, và `main -> Result` trả `Err` (exit 1 im lặng).

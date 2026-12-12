@@ -91,6 +91,7 @@ Chọn đúng trang khi đã có nền:
 - Rust: [`xu-ly-tu-rust.md`](xu-ly-tu-rust.md).
 - Java: [`xu-ly-tu-java.md`](xu-ly-tu-java.md).
 - Go: [`xu-ly-tu-go.md`](xu-ly-tu-go.md).
+- C/C++: [`xu-ly-tu-c.md`](xu-ly-tu-c.md).
 
 Bẫy chung: `True/False` hoa, truthiness, `0..n` nửa mở, `/` float, `append`→`push`,
 `get(k,d)`→`get_or`, `??` chỉ Option, không `class`/`try`/macro.

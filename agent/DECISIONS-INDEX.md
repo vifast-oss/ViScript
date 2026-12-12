@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-738`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-742`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **727** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **731** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -741,3 +741,7 @@
 | VD-736 | ST-684: sửa bảng phương thức lõi theo audit | đã chốt | 10066 |
 | VD-737 | ST-685: gợi ý cụ thể cho lệch `list[int]`/`float` | đã chốt | 10073 |
 | VD-738 | ST-686: sửa gợi ý truthiness `if xs:` / `if not xs:` | đã chốt | 10079 |
+| VD-739 | ST-687: gợi ý `//`/`%` trên `float` | đã chốt | 10085 |
+| VD-740 | ST-688: trang chuyển từ C/C++ | đã chốt | 10092 |
+| VD-741 | ST-689: kiểm kê "check xanh nhưng trap" | đã chốt | 10099 |
+| VD-742 | ST-690: chặn sớm lambda sai kiểu + arity `map` | đã chốt | 10104 |

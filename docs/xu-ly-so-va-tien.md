@@ -149,7 +149,8 @@ Bẫy thường gặp:
 - **`int / 0` trap `VS0502`**, còn `float / 0.0` thành `inf`/`NaN`.
 - **`NaN == NaN` là `false`**; dùng `math.is_nan`/`is_finite`, và cẩn thận `min/max` với `NaN`.
 - **`//`/`%` với số âm** (làm tròn xuống): `-7 // 2 = -4`, `-7 % 2 = 1`, `7 % -2 = -1`.
-- **`1.5 % 2.0` bị `VS0414`** — `%`/`//` chỉ cho `int`; dùng `math` cho float.
+- **`1.5 % 2.0` bị `VS0414`** — `%`/`//` chỉ cho `int`; `check` gợi ý `math.floor(a / b)` (cho `//`)
+  và `a - math.floor(a / b) * b` (cho `%`).
 - **`int(float)` cắt về 0** (`2.9 → 2`, `-2.9 → -2`), khác `math.round` (nửa ra xa 0);
   `int(NaN/±inf/1e30)` trap `VS0507`.
 - **`print` không phân biệt `int`/`float`**: `2.0` in `2`, `-0.0` in `-0`; `float` mất
