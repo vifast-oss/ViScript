@@ -206,3 +206,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   map có `entries`; `is_empty` không trùng). `cargo test -p vis-lsp`: **185 PASS**.
 - Không đụng compiler/runtime/VM, không đổi `API-STD`/`VBC1`/`Value`; `vis-diff` không bắt buộc.
 - Phần còn lại của B5 (quick-fix `cap[...]`, gợi ý chẩn đoán có cấu trúc) **chưa làm**.
+
+## 12. Ví dụ SQLite metadata (ST-00)
+
+- [`vi-du/sqlite-metadata.vis`](../../vi-du/sqlite-metadata.vis): `open_with(":memory:", true, 1000)`,
+  tạo bảng + index, rồi in `tables`, `primary_keys`, `index_columns`, `explain`,
+  `schema_version`, `user_version`, `application_id`, `data_version`, `database_list`.
+- Chạy giống nhau trên interp và VM; 5 ca × 2 engine mới trong `test/vi-du-smoke.sh`
+  (tổng **206/206 PASS**), dòng mục lục trong `vi-du/README.md` và link từ `thu-vien-chuan` §4.10.

@@ -206,6 +206,11 @@ for engine in interp vm; do
     expect_grep_nocap don-thu-muc-cay "$engine" vi-du/don-thu-muc.vis "remove_all: ok"
     expect_grep_nocap don-thu-muc-sach "$engine" vi-du/don-thu-muc.vis "còn tồn tại: false"
     expect_grep sqlite-giao-dich "$engine" vi-du/sqlite-giao-dich.vis "-> diem NULL"
+    expect_grep sqlite-metadata-tables "$engine" vi-du/sqlite-metadata.vis "tables: [t]"
+    expect_grep sqlite-metadata-pk "$engine" vi-du/sqlite-metadata.vis "primary_keys: [id]"
+    expect_grep sqlite-metadata-index "$engine" vi-du/sqlite-metadata.vis "index_columns: [diem]"
+    expect_grep sqlite-metadata-explain "$engine" vi-du/sqlite-metadata.vis "explain rows >= 1: true"
+    expect_grep sqlite-metadata-db "$engine" vi-du/sqlite-metadata.vis "database_list >= 1: true"
     # Mã lỗi ổn định + thông điệp đa ngữ (docs/xu-ly-loi.md §8).
     expect_grep loi-da-ngu-vi "$engine" vi-du/loi-da-ngu.vis "E_CFG/vi: cấu hình không hợp lệ"
     expect_grep loi-da-ngu-en "$engine" vi-du/loi-da-ngu.vis "E_CFG/en: invalid configuration"

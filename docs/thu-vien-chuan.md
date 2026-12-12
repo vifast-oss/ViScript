@@ -714,6 +714,7 @@ Hướng dẫn thực hành số/tiền (chọn int đồng, làm tròn, %, pars
 `execute(h, sql, params)` chạy DDL/DML và trả **số hàng bị thay đổi** (`CREATE` ⇒ `0`, `INSERT`/`UPDATE`/`DELETE` ⇒ số hàng khớp, không khớp ⇒ `0`); `query(h, sql, params)` trả `RowSet` với `columns` và `rows`, mỗi ô là một `SqlValue` (`Integer`/`Real`/`Text`/`Blob`/`Null`).
 Tham số đặt bằng dấu `?` và truyền theo đúng thứ tự trong `list[SqlValue]` — thiếu hoặc thừa tham số đều là `Err(Error)`; đừng nối chuỗi SQL bằng tay.
 Mẫu đầy đủ (transaction + NULL): [`../vi-du/sqlite-giao-dich.vis`](../vi-du/sqlite-giao-dich.vis).
+Metadata/chẩn đoán chạy được: [`../vi-du/sqlite-metadata.vis`](../vi-du/sqlite-metadata.vis).
 `journal_mode(h)` **chỉ đọc** chế độ hiện tại của connection (`memory` với `:memory:`, `delete` với tệp mới) — hàm này không đặt được mode, và ghi `PRAGMA journal_mode = …` cũng bị chặn.
 **Bảng metadata & chẩn đoán** (đều chỉ **đọc**, trả `Result`, không trap):
 
