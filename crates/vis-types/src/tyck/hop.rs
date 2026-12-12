@@ -127,6 +127,16 @@ impl<'a> Checker<'a> {
                 let inst = match that {
                     Type::Record(id) => self.types.rec_inst_of(*id).cloned(),
                     Type::Enum(id) => self.types.enum_inst_of(*id).cloned(),
+                    // **ST-599 (VD-666, nợ #249b)**: `thay_gen` giữ `TypeRef{Hop,[int]}` ở
+                    // call-site generic; buộc `T` theo **vị trí** như instantiation `Record`.
+                    Type::TypeRef { name: n2, args: a2 }
+                        if n2 == name
+                            && a2.len() == args.len()
+                            && (self.types.find_rec_base(name).is_some()
+                                || self.types.find_enum_base(name).is_some()) =>
+                    {
+                        Some((n2.clone(), a2.clone()))
+                    }
                     _ => None,
                 };
                 if let Some((ten, ds)) = inst {
