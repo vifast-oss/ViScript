@@ -93,6 +93,8 @@ vis check src/*.vis      # kiểm cú pháp + kiểu, không chạy
 vis test                 # fixture + test fn trong test/sem
 ```
 
+Chi tiết `test fn`/fixture/`--shard`/`--jobs`: [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md).
+
 Khi học/ETL cục bộ, nhớ strict-caps bật mặc định: `vis check` xanh nhưng chạy thiếu quyền vẫn
 trap `VS0604` — dùng `--no-strict-caps` cho thử nghiệm, đừng dùng trong CI.
 

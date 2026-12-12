@@ -162,6 +162,10 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-cau-hinh.md`](xu-ly-cau-hinh.md).
 - URL/query và TCP loopback thực hành:
   [`docs/xu-ly-url-va-tcp.md`](xu-ly-url-va-tcp.md).
+- Hiệu năng thực hành (fast-path, O(n²), COW, số đo):
+  [`docs/xu-ly-hieu-nang.md`](xu-ly-hieu-nang.md).
+- Kiểm thử thực hành (test fn, fixture, shard/jobs, CI):
+  [`docs/xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

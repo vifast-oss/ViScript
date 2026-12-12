@@ -417,3 +417,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `dict`/`Dict`/`Map` ⇒ `map`; `List`/`Array`/`array` ⇒ `list`; `Set` ⇒ `set`, mã `VS0303`.
 - `st592_chan_doan` thêm 6 ca; `lang_it` **696→697**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 65. Phụ lục — trang hiệu năng + kiểm thử (`ST-650/651`, `VD-710`)
+
+- `docs/xu-ly-hieu-nang.md`: fast-path `s=s+t`/`s+=`/const, O(n²) với nội suy/`str(i)`/`t+s`/interp, COW list, map/sort/split, stream.take; bảng ms tham khảo (`--vm --no-cache`, i5-1235U).
+- `docs/xu-ly-kiem-thu.md`: `test fn`/assert, fixture `.out` byte/`.err`, TAP/exit, `--filter/--fail-fast/--repeat/--shuffle --seed/--shard/--jobs/--slowest/--json/--timeout`, CI, bẫy.
+- Sửa: `push` trên `var` tại chỗ vs `let` trả mới; thiếu `test/sem` là exit 2.
+- `doc-python-smoke` **157 khối**; `docs-check` **308 liên kết / 80 tệp**.

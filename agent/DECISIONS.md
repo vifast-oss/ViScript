@@ -9858,3 +9858,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 6 ca; `lang_it` **696→697**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0303` container.
+
+### VD-710 — ST-650/651: trang hiệu năng và kiểm thử *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: BENCHMARKS có số nhưng thiếu trang hướng dẫn dùng; `vis test` có nhiều cờ (shard/jobs/repeat/shuffle) nhưng tài liệu rải rác, dễ hiểu sai "xanh rỗng".
+- **ST-650**: `docs/xu-ly-hieu-nang.md` 7 mục, **6 khối ```python tất định** — đo đúng (`--time`/`--no-cache`/median), fast-path `s=s+t`/`s+=`/const, bẫy O(n²) (nội suy/`str(i)`/`t+s`/hàm/interp), list COW (`var push` tại chỗ vs `let` trả mới), map/sort/split, `stream.take` vs eager. Bảng số đo tham khảo ghi rõ máy/phương pháp.
+- **ST-651**: `docs/xu-ly-kiem-thu.md` 7 mục, **2 khối python** + **5 khối bash** — `test fn`/assert, fixture `.out` byte/.err mã, TAP/exit, `--filter/--fail-fast/--list/--repeat/--shuffle --seed/--shard/--jobs/--slowest/--json/--timeout`, CI, bẫy (`fn main`+test fn `VS0302`, thiếu `test/sem` exit 2, `--seed` cần `--shuffle`).
+- **Sửa docs kèm**: `xu-ly-danh-sach` phân biệt `push` trên `var` (tại chỗ) vs `let` (trả mới); `xu-ly-du-an` sửa "thiếu test/sem exit 2".
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse đo fast-path/COW và chạy thật `vis test` các cờ; Iceman đối chiếu `fast_code.rs`/`fast_exec.rs`/`vistest*`.
+- **Cổng docs**: `doc-python-smoke` **157 khối OK**; `docs-check` **308 liên kết / 80 tệp**.

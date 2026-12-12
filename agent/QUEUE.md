@@ -3061,3 +3061,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-647 | **(ST-647 · `VD-708`) trang `docs/xu-ly-cau-hinh.md`** | ST-646 / VD-708 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối; smoke 149, docs 302/78 |
 | ST-648 | **(ST-648 · `VD-708`) trang `docs/xu-ly-url-va-tcp.md`** | ST-647 / VD-708 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối (TCP loopback chạy thật); smoke 149, docs 302/78 |
 | ST-649 | **(ST-649 · `VD-709`) gợi ý tên container** | ST-648 / VD-709 | 0,1 ngày | DONE | DONE: dict/Dict/Map/List/array/Set; lang_it 697; gate PASS, diff lech=0 |
+| ST-650 | **(ST-650 · `VD-710`) trang `docs/xu-ly-hieu-nang.md`** | ST-649 / VD-710 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối + bảng số đo; smoke 157, docs 308/80 |
+| ST-651 | **(ST-651 · `VD-710`) trang `docs/xu-ly-kiem-thu.md`** | ST-650 / VD-710 | 0,4 ngày | DONE | DONE: 7 mục, 2 python + 5 bash; smoke 157, docs 308/80 |
