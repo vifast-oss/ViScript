@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Dựng map 20.000 cặp bằng `map.from_entries` (một lần O(n)).
+use std.io
+use std.map
+use std.time
+
+fn main():
+    let n = 20000
+    var pairs: list[tuple[str, int]] = []
+    var i = 0
+    while i < n:
+        pairs.push(("k{i}", i * 3))
+        i = i + 1
+    let t0 = time.monotonic_ms()
+    let m = map.from_entries(pairs)
+    let t1 = time.monotonic_ms()
+    let v = m.get("k19999") ?? -1
+    print("map_build")
+    print(n)
+    print(m.len())
+    print(v)
+    match io.eprintln("# time: {t1 - t0} ms"):
+        Ok(_): ()
+        Err(e): panic(e.message)
