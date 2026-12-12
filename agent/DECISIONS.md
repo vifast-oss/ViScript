@@ -9630,3 +9630,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Liên kết**: `docs/README.md`, `getting-started.md`, `thu-vien-chuan.md`; bổ sung `column_index` vào bảng `std.csv` của `thu-vien-chuan` + `CHEAT-SHEET`.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; hai bên kiểm chứng bằng `vis run` các hành vi (BOM, CRLF, quote lỗi, last-wins, trim+lower, `cols` rỗng, delimiter) và cùng đề xuất dạng trang + bẫy.
 - **Cổng docs**: `doc-python-smoke` **52→58 khối OK**; `docs-check` **246 liên kết / 61 tệp**.
+
+### VD-684 — ST-618: trang `docs/xu-ly-thoi-gian.md` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `std.time` chỉ có ví dụ happy-path trong `thu-vien-chuan` §4.5; thiếu trang thực hành về dải năm, specifier, offset, duration và đồng hồ đo.
+- **Nội dung**: 6 mục — `from_utc` (biên/nhuận/mốc âm), `format_utc`/`format` (`%Y %m %d %H %M %S %f %%`, lỗi `Err`), `parse_utc` (`T`/`Z`/`±HH:MM`, phân số cắt 3 chữ số), duration (`d/h/m/s/ms`, không âm/thập phân), `now_ms` vs `monotonic_ms`/`sleep_ms`, bảng chọn + 7 bẫy. **5 khối ```python** chạy thật, tất định (mốc cố định, `sleep_ms(0)`).
+- **Sửa kèm**: `CHEAT-SHEET` `time.format_utc(0)` thiếu `.000`; `thu-vien-chuan` §4.5 bổ sung `monotonic_ms`.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu `time_json.rs`/`time_sleep.rs` từng hàm, Muse bắt lỗi `.000` ở CHEAT-SHEET.
+- **Cổng docs**: `doc-python-smoke` **63 khối OK**; `docs-check` **249 liên kết / 62 tệp** (trước trang chuỗi).
+
+### VD-685 — ST-619: trang `docs/xu-ly-chuoi.md` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: ngữ nghĩa `std.str` nằm rải trong `phuong-thuc-loi`/`thu-vien-chuan`/`CHEAT-SHEET`; thiếu trang thực hành, nhất là Unicode scalar vs byte vs grapheme và 7 hàm tách.
+- **Nội dung**: 7 mục — scalar/byte/grapheme + NFC nguồn; `slice`/`reverse`/`repeat`; bảng 7 hàm tách; trim/tìm/thay literal; parse chặt vs `_or`; đệm/nội suy; bảng chọn + 8 bẫy. **6 khối ```python** chạy thật (stdout khớp).
+- **Bẫy nhấn**: `s.len()` = scalar; `str.split(s,"")` tách scalar còn method `s.split("")` trap `VS0501`; `split_terminator`/`split_inclusive` với `s==""` ⇒ `[]`; `matches` literal (rỗng khớp mọi biên); `parse_*_or` nuốt lỗi; `to_fixed` tròn nhị phân.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse cung cấp 6 khối đã chạy + phát hiện NFC/`split` lệch tầng; Iceman đối chiếu `str/parse.rs`, `str/split.rs`, `str/scan.rs`, `str/replace.rs`.
+- **Cổng docs**: `doc-python-smoke` **69 khối OK**; `docs-check` **252 liên kết / 63 tệp**.

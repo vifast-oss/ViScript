@@ -136,7 +136,7 @@ fn main():
 ```
 
 Mẫu đầy đủ: [`../vi-du/chuoi-bao-cao.vis`](../vi-du/chuoi-bao-cao.vis),
-[`../vi-du/chuoi-unicode.vis`](../vi-du/chuoi-unicode.vis).
+[`../vi-du/chuoi-unicode.vis`](../vi-du/chuoi-unicode.vis). Hướng dẫn thực hành: [`xu-ly-chuoi.md`](xu-ly-chuoi.md).
 
 ### 4.2. Danh sách, map, set
 
@@ -409,7 +409,7 @@ fn main():
 
 ### 4.5. Thời gian UTC
 
-`time.now_ms()` là mili-giây từ epoch; `from_utc` dựng mốc; `format_utc`/`parse_utc`
+`time.now_ms()` là mili-giây từ epoch; `time.monotonic_ms()` chỉ tăng để đo khoảng (không nhảy khi chỉnh giờ); `from_utc` dựng mốc; `format_utc`/`parse_utc`
 dùng ISO-8601; `format(ms, fmt)` in tuỳ biến (`%Y %m %d %H %M %S %f %%`); `parse_duration`/`format_duration` cho `1h30m`, `1h1m1s1ms`.
 `sleep_ms` chỉ chạy đồng bộ, frame async trả `Err` thay vì chặn scheduler.
 
@@ -431,7 +431,7 @@ fn main():
         Err(e): print(e.message)
 ```
 
-Mẫu: [`../vi-du/thoi-gian.vis`](../vi-du/thoi-gian.vis).
+Mẫu: [`../vi-du/thoi-gian.vis`](../vi-du/thoi-gian.vis). Hướng dẫn thực hành: [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
 
 ### 4.6. URL, regex, semver
 

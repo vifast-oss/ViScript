@@ -262,3 +262,15 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `docs/xu-ly-csv.md`: 7 mục, 6 khối ```python chạy thật (BOM/CRLF/quote, records last-wins, column_index trim+lower, nhóm/tổng hợp, delimiter `;`, encode_records + bẫy).
 - `doc-python-smoke` **52→58 khối**; `docs-check` **246 liên kết / 61 tệp**; bổ sung `column_index` vào bảng `std.csv` + `CHEAT-SHEET`.
+
+## 39. Phụ lục — trang thời gian (`ST-618`, `VD-684`)
+
+- `docs/xu-ly-thoi-gian.md`: 6 mục, 5 khối ```python tất định (from_utc/nhuận/mốc âm, format specifier, parse_utc offset/phân số, duration, monotonic/sleep, chia ngày bằng `//`).
+- Sửa `CHEAT-SHEET` `format_utc(0)` thêm `.000`; `thu-vien-chuan` §4.5 bổ sung `monotonic_ms`.
+- `doc-python-smoke` **63 khối**; `docs-check` **249 liên kết / 62 tệp**.
+
+## 40. Phụ lục — trang chuỗi (`ST-619`, `VD-685`)
+
+- `docs/xu-ly-chuoi.md`: 7 mục, 6 khối chạy thật — scalar/byte/grapheme + NFC, slice/reverse, 7 hàm tách, trim/tìm/thay literal, parse chặt vs `_or`, đệm/nội suy, bảng chọn + bẫy.
+- Nhấn bất đối xứng method `s.split("")` trap vs hàm `str.split(s,"")`; `matches` literal; `to_fixed` tròn nhị phân.
+- `doc-python-smoke` **69 khối**; `docs-check` **252 liên kết / 63 tệp**.

@@ -128,6 +128,10 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-json.md`](xu-ly-json.md).
 - Xử lý CSV thực hành (header → records, chọn cột, tổng hợp nhóm, ghi theo schema):
   [`docs/xu-ly-csv.md`](xu-ly-csv.md).
+- Xử lý thời gian UTC thực hành (from_utc, format/parse, duration, đo monotonic):
+  [`docs/xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
+- Xử lý chuỗi thực hành (Unicode scalar, slice, tách, parse số, đệm):
+  [`docs/xu-ly-chuoi.md`](xu-ly-chuoi.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).
