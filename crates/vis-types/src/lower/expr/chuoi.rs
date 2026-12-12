@@ -218,9 +218,17 @@ impl<'a> Lowerer<'a> {
         let parsed = parse(&src, Mode::Script);
         if !parsed.diagnostics.is_empty() {
             for d in &parsed.diagnostics {
+                // **ST-592 (VD-660, nợ UX)**: JSON inline kiểu `"{\"a\":1}"` làm mảnh nội suy
+                // chứa `\"` ⇒ VS0101 khó hiểu. Thêm gợi ý tại chỗ, **không** đụng catalog 57 mã.
+                let mut msg = d.message.clone();
+                if d.code.short == "VS0101" && manh.contains("\\\"") {
+                    msg.push_str(
+                        " (gợi ý: trong `{…}` dùng `{{`/`}}` cho ngoặc nhọn, hoặc chuỗi thô r\"\"\"…\"\"\" để in JSON)",
+                    );
+                }
                 self.diag(
                     d.code,
-                    d.message.clone(),
+                    msg,
                     Span::new_file(self.file, off, off + manh.len()),
                 );
             }

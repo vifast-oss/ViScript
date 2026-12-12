@@ -119,6 +119,9 @@ mod st532_set_cow;
 mod st534_dyn_neg250;
 #[path = "lang_it/st546_generic_sound.rs"]
 mod st546_generic_sound;
+#[path = "lang_it/st592_chan_doan.rs"]
+mod st592_chan_doan;
+
 #[path = "lang_it/st590_kieu_hop.rs"]
 mod st590_kieu_hop;
 

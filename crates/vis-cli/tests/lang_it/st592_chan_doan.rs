@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-592 (VD-660)** — hai chẩn đoán UX: gọi tên module `std` như hàm (VS0301 sớm) và
+//! gợi ý khi JSON inline trong chuỗi nội suy (VS0101, không đụng catalog 57 mã).
+
+use std::path::PathBuf;
+use std::process::Command;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+static DEM: AtomicU32 = AtomicU32::new(0);
+
+fn tam(tag: &str) -> PathBuf {
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-st592-{tag}-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tạo thư mục tạm");
+    d
+}
+
+fn chay(tag: &str, src: &str, mode: &[&str]) -> (i32, String, String) {
+    let d = tam(tag);
+    let f = d.join("main.vis");
+    std::fs::write(&f, src).expect("ghi tệp tạm");
+    let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+    c.args(mode);
+    let o = c.arg(&f).output().expect("chạy vis");
+    let r = (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    );
+    let _ = std::fs::remove_dir_all(&d);
+    r
+}
+
+#[test]
+fn path_goi_nhu_ham_bi_bat_som() {
+    let src = "use std.path\nfn main():\n    print(path(\"a/b\"))\n";
+    let (c, o, e) = chay("path-bad", src, &["check"]);
+    assert_eq!(c, 1, "phải là TAP not ok: {o} {e}");
+    assert!(o.contains("VS0301"), "cần VS0301: {o}");
+    assert!(
+        o.contains("không phải hàm"),
+        "cần gợi ý module-không-phải-hàm: {o}"
+    );
+    assert!(o.contains("path.<tên>"), "cần chỉ cách gọi: {o}");
+}
+
+#[test]
+fn path_join_van_chay() {
+    let src = "use std.path\nfn main():\n    print(path.join(\"a\", \"b\"))\n";
+    let (c, o, e) = chay("path-ok", src, &["run", "--no-cache"]);
+    assert_eq!(c, 0, "path.join phải chạy: {o} {e}");
+    assert_eq!(o, "a/b\n");
+}
+
+#[test]
+fn json_inline_co_goi_y() {
+    let src = "fn main():\n    print(\"{\\\"a\\\":1}\")\n";
+    let (c, o, e) = chay("json-bad", src, &["check"]);
+    assert_eq!(c, 1, "phải là TAP not ok: {o} {e}");
+    assert!(o.contains("VS0101"), "cần VS0101: {o}");
+    assert!(o.contains("gợi ý:"), "cần gợi ý: {o}");
+    assert!(o.contains("{{"), "cần gợi ý `{{`/`}}`: {o}");
+    assert!(o.contains("r\"\"\""), "cần gợi ý chuỗi thô: {o}");
+}
+
+#[test]
+fn json_escape_va_raw_chay() {
+    let src = "fn main():\n    print(\"{{\\\"a\\\":1}}\")\n    print(r\"\"\"{\"a\":1}\"\"\")\n";
+    let (c, o, e) = chay("json-ok", src, &["run", "--no-cache"]);
+    assert_eq!(c, 0, "hai dạng gợi ý phải chạy: {o} {e}");
+    assert_eq!(o, "{\"a\":1}\n{\"a\":1}\n");
+}

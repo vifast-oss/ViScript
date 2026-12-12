@@ -460,6 +460,26 @@ impl<'a> Lowerer<'a> {
                     .next()
                     .map(|c| self.lower_callee(c))
                     .unwrap_or(HExpr::Error { span });
+                // **ST-592 (VD-660, nợ UX)**: tên **module std** bị gọi như hàm
+                // (`path("a/b")`) trước đây lọt `check` rồi trap `VS0501` lúc chạy. Báo sớm
+                // `VS0301`; tiền tố `path.join(…)` là `Field` nên không đụng.
+                if let HExpr::Var {
+                    name,
+                    sym: None,
+                    span: sp_c,
+                } = &callee
+                {
+                    if !self.opts.che_do_lenh && self.opts.std_mods.iter().any(|m| m == name) {
+                        self.diag(
+                            &NAME_CODES[0],
+                            format!(
+                                "tên module `std.{name}` không phải hàm — gọi `{name}.<tên>(...)`"
+                            ),
+                            *sp_c,
+                        );
+                        return HExpr::Error { span };
+                    }
+                }
                 let (args, named) = node
                     .child(NodeKind::Args)
                     .map(|a| self.lower_args_expect(a, &callee, expect.as_ref()))
