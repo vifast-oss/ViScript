@@ -6,6 +6,8 @@
 
 ## 0. Nhắc việc BẮT BUỘC mỗi vòng: subagent (`VD-511`, `AGENTS.md` §7)
 
+> **Tạm dừng fleet từ 2026-12-13 (ST-700..703)**: `opencode-go/iceman-contributor-free` trả `provider.rate-limit` (429, `retryAfterMs` ~9,5 giờ) và harness **tự retry** nên session con trông như treo; phiên chính đã hủy 18 session cũ và **không spawn thêm** cho tới khi provider hồi phục. Guard 0-token (`automation` 2 phút/lần) quét message `retry.error` của session con, `interrupt` + `DELETE` session lỗi; chạy 35 lần, 0 session kẹt. Trong thời gian này phiên chính tự làm, vẫn giữ luật tách commit/gate. Khi mở lại fleet, bật cặp Muse + đối chiếu theo §7.
+
 ### 0.1 Trạng thái fleet (cập nhật mỗi sóng, không xoá dòng)
 
 | Model | Session đang chạy | Ghi chú |
