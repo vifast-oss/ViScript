@@ -290,6 +290,89 @@ pub(crate) fn compile_fast_code(
                 }
             }
 
+            // **ST-559 F6 (VD-639)** — 18 lệnh: `const key = prefix + str(x % n);`
+            // `acc += m.get(key) ?? def` (map_lookup). Hai nhảy nội bộ pc+11→pc+14 và
+            // pc+13→pc+16 nên kiểm `in_edges` thủ công; mọi slot phải local.
+            if pc + 18 <= n {
+                if let (
+                    Instr::Const(ci),
+                    Instr::LoadLocal(x),
+                    Instr::LoadLocal(dem),
+                    Instr::Bin(BinOp::Rem),
+                    Instr::Interp(2),
+                    Instr::StoreLocal(key),
+                    Instr::LoadLocal(acc),
+                    Instr::LoadLocal(map),
+                    Instr::LoadLocal(key2),
+                    Instr::CallMethod(mi, 1),
+                    Instr::Dup,
+                    Instr::JumpIfNone(3),
+                    Instr::UnwrapOpt,
+                    Instr::Jump(3),
+                    Instr::Pop,
+                    Instr::Const(cd),
+                    Instr::Bin(BinOp::Add),
+                    store,
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                    code[pc + 6],
+                    code[pc + 7],
+                    code[pc + 8],
+                    code[pc + 9],
+                    code[pc + 10],
+                    code[pc + 11],
+                    code[pc + 12],
+                    code[pc + 13],
+                    code[pc + 14],
+                    code[pc + 15],
+                    code[pc + 16],
+                    code[pc + 17],
+                ) {
+                    let luu = matches!(store, Instr::Assign(s) | Instr::StoreLocal(s) if s == acc);
+                    let ok_edges = (1..=13).all(|d| in_edges[pc + d] == 0)
+                        && in_edges[pc + 14] == 1
+                        && in_edges[pc + 15] == 0
+                        && in_edges[pc + 16] == 1
+                        && in_edges[pc + 17] == 0;
+                    if ok_edges
+                        && luu
+                        && key2 == key
+                        && is_local(x)
+                        && is_local(dem)
+                        && is_local(key)
+                        && is_local(map)
+                        && const_str(m, mi) == Some("get")
+                    {
+                        if let Some(def) = const_int(decoded, cd) {
+                            let w_base = sum_w(bw, pc, 11);
+                            let w_hit = w_base
+                                .saturating_add(sum_w(bw, pc + 11, 3))
+                                .saturating_add(sum_w(bw, pc + 16, 2));
+                            let w_miss = w_base
+                                .saturating_add(sum_w(bw, pc + 11, 1))
+                                .saturating_add(sum_w(bw, pc + 14, 4));
+                            ops[pc] = FastOp::MapGetInterpRemAddAssignToSlot {
+                                x,
+                                n: dem,
+                                key,
+                                map,
+                                acc,
+                                ci,
+                                def,
+                                w_hit,
+                                w_miss,
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+
             // 9-lệnh: `LoadLocal(m); LoadLocal(k); CallMethod("get",1); Dup; JumpIfNone(3);
             // UnwrapOpt; Jump(3); Pop; ConstInt(def)` (chỉ có 1 cạnh nội bộ vào pc+7).
             if pc + 9 <= n {

@@ -168,6 +168,21 @@ pub(crate) enum FastOp {
     /// **ST-550 F2 (VD-633)** — `LoadLocal(acc); LoadLocal(list); LoadLocal(idx); Index;
     /// Bin(Add); Assign|StoreLocal(acc)` (6 lệnh): `acc = acc + xs[i]`; `list`/`acc` có
     /// thể local hoặc global, chỉ đọc list (0 COW).
+    /// **ST-559 F6 (VD-639)** — `const key = prefix + str(x % n); acc += m.get(key) ?? def`
+    /// (18 lệnh): `Const(prefix); LoadLocal(x); LoadLocal(n); Bin(Rem); Interp(2);
+    /// StoreLocal(key); LoadLocal(acc); LoadLocal(map); LoadLocal(key); CallMethod(get,1);
+    /// Dup; JumpIfNone(3); UnwrapOpt; Jump(3); Pop; Const(def); Bin(Add); Assign(acc)`.
+    MapGetInterpRemAddAssignToSlot {
+        x: u16,
+        n: u16,
+        key: u16,
+        map: u16,
+        acc: u16,
+        ci: u32,
+        def: i64,
+        w_hit: u32,
+        w_miss: u32,
+    },
     /// **ST-558 F5 (VD-638)** — `acc = acc + m[prefix + str(idx % c)]` (10 lệnh):
     /// `LoadLocal(acc); LoadLocal(map); Const(prefix); LoadLocal(idx); Const(c);
     /// Bin(Rem); Interp(2); Index; Bin(Add); Assign(acc)`.

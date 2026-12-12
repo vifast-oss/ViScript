@@ -899,6 +899,62 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 commit(vm, 6, w);
                 pc += 6;
             }
+            FastOp::MapGetInterpRemAddAssignToSlot {
+                x,
+                n,
+                key: key_slot,
+                map,
+                acc,
+                ci,
+                def,
+                w_hit,
+                w_miss,
+            } => {
+                if has_writeback
+                    || (x as usize) >= ll
+                    || (n as usize) >= ll
+                    || (key_slot as usize) >= ll
+                    || (map as usize) >= ll
+                    || (acc as usize) >= ll
+                {
+                    break;
+                }
+                let (xv, nv) = match (&th.locals[lb + x as usize], &th.locals[lb + n as usize]) {
+                    (Value::Int(x), Value::Int(n)) if *x >= 0 && *n > 0 => (*x, *n),
+                    _ => break,
+                };
+                let Some(Some(Ok(Value::Str(prefix)))) = vm.decoded_consts.get(ci as usize) else {
+                    break;
+                };
+                let mut khoa = String::with_capacity(prefix.len() + 20);
+                khoa.push_str(prefix);
+                super::fast_ops::push_i64(&mut khoa, xv % nv);
+                let found = {
+                    let Value::Map(ref m) = th.locals[lb + map as usize] else {
+                        break;
+                    };
+                    m.get(&Value::Str(khoa.clone())).cloned()
+                };
+                let phan_tu = match found.as_ref() {
+                    Some(Value::Int(v)) => *v,
+                    Some(_) => break,
+                    None => def,
+                };
+                let w = if found.is_some() { w_hit } else { w_miss };
+                if !preflight(vm, 16, w) {
+                    break;
+                }
+                let Value::Int(cur) = th.locals[lb + acc as usize] else {
+                    break;
+                };
+                let Some(moi) = cur.checked_add(phan_tu) else {
+                    break;
+                };
+                th.locals[lb + key_slot as usize] = Value::Str(khoa);
+                th.locals[lb + acc as usize] = Value::Int(moi);
+                commit(vm, 16, w);
+                pc += 18;
+            }
             FastOp::MapGetCoalesceInt {
                 map,
                 key,
