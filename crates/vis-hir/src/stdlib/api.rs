@@ -19,6 +19,27 @@ pub fn sig_of(name: &str) -> Option<&'static StdFn> {
     FUNCS.iter().find(|f| f.name == name)
 }
 
+/// **ST-710 (VD-761)** — chữ ký in được cho một hàm `std.*`/builtin/method (`vis repl :doc`).
+///
+/// - Tên đầy đủ `str.split` hoặc builtin `len` ⇒ `(tham số) -> kiểu trả`;
+/// - Tên method dạng `<recv_ten>.<ten>` (vd `map.entries`) ⇒ dùng `hien_thi` của bảng method.
+pub fn chu_ky(ten: &str) -> Option<String> {
+    if let Some(f) = sig_of(ten).or_else(|| sig_builtin(ten)) {
+        let mut out = format!("{}(", f.name);
+        for (i, p) in f.params.iter().enumerate() {
+            if i > 0 {
+                out.push_str(", ");
+            }
+            out.push_str(&super::ty::ten_ty(p));
+        }
+        out.push_str(") -> ");
+        out.push_str(&super::ty::ten_ty(&f.ret));
+        return Some(out);
+    }
+    let (recv, method) = ten.rsplit_once('.')?;
+    crate::builtin_method::tra(recv, method).map(|m| m.hien_thi.to_string())
+}
+
 /// `true` nếu `name` là hàm `std.*` đã cấp.
 pub fn la_std(name: &str) -> bool {
     sig_of(name).is_some()

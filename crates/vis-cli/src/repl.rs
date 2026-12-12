@@ -76,6 +76,7 @@ fn help() -> Vec<&'static str> {
     vec![
         ":help          trợ giúp",
         ":type <expr>   in kiểu tĩnh của biểu thức",
+        ":doc <tên>     in chữ ký std/builtin/method (vd :doc str.split, :doc map.entries)",
         ":reset         xoá trạng thái phiên",
         ":quit          thoát",
     ]
@@ -154,6 +155,27 @@ impl Phien {
                         vec![SuKien::RaDong("(đã xoá trạng thái)".to_string())],
                         true,
                     );
+                }
+                // **ST-710 (VD-761)**: tra chữ ký ngay trong REPL — `:doc str.split`, `:doc map.entries`.
+                "doc" | "d" => {
+                    let ten = rest.trim();
+                    if ten.is_empty() {
+                        return (
+                            vec![SuKien::Loi(
+                                "vis repl: :doc cần tên hàm (vd :doc str.split)".to_string(),
+                            )],
+                            true,
+                        );
+                    }
+                    return match vis_hir::stdlib::chu_ky(ten) {
+                        Some(s) => (vec![SuKien::RaDong(format!("{ten}  {s}"))], true),
+                        None => (
+                            vec![SuKien::Loi(format!(
+                                "vis repl: không thấy `{ten}` trong std/builtin/method (thử :doc str.split)"
+                            ))],
+                            true,
+                        ),
+                    };
                 }
                 "type" | "t" => {
                     let expr = rest.trim();
@@ -468,6 +490,28 @@ mod pty_tests {
             "stdout: {out:?}"
         );
         assert!(err.contains("VS0412"), "lỗi kiểu phải ở stderr: {err:?}");
+    }
+
+    #[test]
+    fn pty_gia_doc_in_chu_ky_std_va_method() {
+        let (ma, out, err) = chay_phien(
+            ":doc str.split\r:doc map.entries\r:doc khong.co\r:quit\r",
+            true,
+            Format::Text,
+        );
+        assert_eq!(ma, 0);
+        assert!(
+            out.contains("str.split(str, str) -> list[str]"),
+            "thiếu chữ ký std: {out:?}"
+        );
+        assert!(
+            out.contains("map.entries(map[K, V]) -> list[tuple[K, V]]"),
+            "thiếu chữ ký method: {out:?}"
+        );
+        assert!(
+            err.contains("không thấy `khong.co`"),
+            "lỗi :doc phải ở stderr: {err:?}"
+        );
     }
 
     #[test]

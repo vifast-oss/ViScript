@@ -379,6 +379,70 @@ impl Ty {
 }
 
 /// Tên biến kiểu theo chỉ số: `0=T`, `1=K`, `2=V` (VD-99 (1)); ngoài phạm vi ⇒ `T` (không panic).
+/// **ST-710 (VD-761)** — in một `Ty` theo cú pháp người dùng (`list[str]`, `Result[Json, Error]`,
+/// `tuple[K, V]`…). Nguồn **duy nhất** cho `agent/API-STD.txt` (test đóng băng) và `vis repl :doc`.
+pub fn ten_ty(t: &Ty) -> String {
+    match t {
+        Ty::Int => "int".to_string(),
+        Ty::Str => "str".to_string(),
+        Ty::Bool => "bool".to_string(),
+        Ty::Bytes => "bytes".to_string(),
+        Ty::OptBool => "bool?".to_string(),
+        Ty::OptJson => "Json?".to_string(),
+        Ty::OptListJson => "list[Json]?".to_string(),
+        Ty::OptMapStrJson => "map[str, Json]?".to_string(),
+        Ty::Float => "float".to_string(),
+        Ty::HttpResp => "HttpResp".to_string(),
+        Ty::ResultHttpRespErr => "Result[HttpResp, Error]".to_string(),
+        Ty::Opt(t) => format!("{}?", ten_ty(t)),
+        Ty::Set(t) => format!("set[{}]", ten_ty(t)),
+        Ty::Stream(t) => format!("stream[{}]", ten_ty(t)),
+        Ty::Tuple(ts) => format!(
+            "tuple[{}]",
+            ts.iter().map(ten_ty).collect::<Vec<_>>().join(", ")
+        ),
+        Ty::Unit => "()".to_string(),
+        Ty::ListInt => "list[int]".to_string(),
+        Ty::ListStr => "list[str]".to_string(),
+        Ty::FnKhoa => "fn(T) -> int | str".to_string(),
+        Ty::FnStr => "fn(T) -> str".to_string(),
+        Ty::FnBool => "fn(T) -> bool".to_string(),
+        Ty::Fn2 => "fn(U, T) -> U".to_string(),
+        Ty::Fn2Bool => "fn(K, V) -> bool".to_string(),
+        Ty::ResultStrStr => "Result[str, Error]".to_string(),
+        Ty::ResultUnitStr => "Result[(), Error]".to_string(),
+        Ty::ResultListStrStr => "Result[list[str], Error]".to_string(),
+        Ty::ResultHead => "Result[map[str, {error}], Error]".to_string(),
+        Ty::Error => "Error".to_string(),
+        Ty::Json => "Json".to_string(),
+        Ty::ResultJsonErr => "Result[Json, Error]".to_string(),
+        Ty::ResultListJsonErr => "Result[list[Json], Error]".to_string(),
+        Ty::ResultBytesErr => "Result[bytes, Error]".to_string(),
+        Ty::SqlValue => "SqlValue".to_string(),
+        Ty::RowSet => "RowSet".to_string(),
+        Ty::ResultIntErr => "Result[int, Error]".to_string(),
+        Ty::ResultStrErr => "Result[str, Error]".to_string(),
+        Ty::ResultBoolErr => "Result[bool, Error]".to_string(),
+        Ty::ResultRowSetErr => "Result[RowSet, Error]".to_string(),
+        Ty::ListRowSet => "list[RowSet]".to_string(),
+        Ty::ResultListRowSetErr => "Result[list[RowSet], Error]".to_string(),
+        Ty::ResultListListStrErr => "Result[list[list[str]], Error]".to_string(),
+        Ty::ResultMapStrErr => "Result[map[str, str], Error]".to_string(),
+        Ty::Never => "never".to_string(),
+        Ty::OptInt => "int?".to_string(),
+        Ty::ResultListIntErr => "Result[list[int], Error]".to_string(),
+        Ty::OptStr => "str?".to_string(),
+        Ty::OptFloat => "float?".to_string(),
+        Ty::OptListStr => "list[str]?".to_string(),
+        Ty::ResultOptStrErr => "Result[str?, Error]".to_string(),
+        Ty::ResultListOptStrErr => "Result[list[str?], Error]".to_string(),
+        Ty::ResultListListOptStrErr => "Result[list[list[str?]], Error]".to_string(),
+        Ty::Var(i) => ten_bien(*i).to_string(),
+        Ty::List(t) => format!("list[{}]", ten_ty(t)),
+        Ty::Map(k, v) => format!("map[{}, {}]", ten_ty(k), ten_ty(v)),
+    }
+}
+
 pub fn ten_bien(i: u8) -> &'static str {
     match i {
         1 => "K",

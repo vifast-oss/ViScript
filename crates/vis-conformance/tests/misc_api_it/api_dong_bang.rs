@@ -116,91 +116,6 @@ fn so_khop(ten: &str, mo_ta: &str, code: DanhSach) {
 
 // ----- 1) API-STD.txt -----
 
-fn kieu_ty(t: &vis_hir::stdlib::Ty) -> String {
-    use vis_hir::stdlib::Ty;
-    match t {
-        Ty::Int => "int".to_string(),
-        Ty::Str => "str".to_string(),
-        Ty::Bool => "bool".to_string(),
-        // **Sóng 131 (VD-528)** — kiểu `bytes` thật.
-        Ty::Bytes => "bytes".to_string(),
-        Ty::OptBool => "bool?".to_string(),
-        Ty::OptJson => "Json?".to_string(),
-        Ty::OptListJson => "list[Json]?".to_string(),
-        Ty::OptMapStrJson => "map[str, Json]?".to_string(),
-        // **VD-270 (list-mean)**: `float` vô hướng (phần tử `list[float]`).
-        Ty::Float => "float".to_string(),
-        Ty::HttpResp => "HttpResp".to_string(),
-        Ty::ResultHttpRespErr => "Result[HttpResp, Error]".to_string(),
-        // **ST-516 S2**: biến thể tổng quát mới (chưa dùng trong registry std.*).
-        Ty::Opt(t) => format!("{}?", kieu_ty(t)),
-        Ty::Set(t) => format!("set[{}]", kieu_ty(t)),
-        Ty::Stream(t) => format!("stream[{}]", kieu_ty(t)),
-        Ty::Tuple(ts) => format!(
-            "tuple[{}]",
-            ts.iter().map(kieu_ty).collect::<Vec<_>>().join(", ")
-        ),
-        Ty::Unit => "()".to_string(),
-        Ty::ListInt => "list[int]".to_string(),
-        Ty::ListStr => "list[str]".to_string(),
-        Ty::FnKhoa => "fn(T) -> int | str".to_string(),
-        Ty::FnStr => "fn(T) -> str".to_string(),
-        Ty::FnBool => "fn(T) -> bool".to_string(),
-        Ty::Fn2 => "fn(U, T) -> U".to_string(),
-        Ty::Fn2Bool => "fn(K, V) -> bool".to_string(),
-        Ty::ResultStrStr => "Result[str, Error]".to_string(),
-        Ty::ResultUnitStr => "Result[(), Error]".to_string(),
-        Ty::ResultListStrStr => "Result[list[str], Error]".to_string(),
-        Ty::ResultHead => "Result[map[str, {error}], Error]".to_string(),
-        // **VD-222 (18/11/2026, uỷ quyền A0-proxy)**: lỗi std → bản ghi dựng sẵn `Error`
-        // (`RecId(0)`); `std.json.decode` → `Result[Json, Error]` (enum dựng sẵn `EnumId(0)`).
-        Ty::Error => "Error".to_string(),
-        Ty::Json => "Json".to_string(),
-        Ty::ResultJsonErr => "Result[Json, Error]".to_string(),
-        Ty::ResultListJsonErr => "Result[list[Json], Error]".to_string(),
-        // **VD-614 (ST-521c)**
-        Ty::ResultBytesErr => "Result[bytes, Error]".to_string(),
-        // **VD-241 Gate 1 (2026-11-19)** — variant mới của `std.sqlite` MVP (prototype nội bộ).
-        // CHỈ thêm arm render kiểu này — **không** đổi logic so khớp, **không** regen tệp đóng băng;
-        // `agent/API-STD.txt` giữ nguyên cho tới cổng tích hợp phê duyệt chữ ký (VD-241 §11).
-        Ty::SqlValue => "SqlValue".to_string(),
-        Ty::RowSet => "RowSet".to_string(),
-        Ty::ResultIntErr => "Result[int, Error]".to_string(),
-        // **VD-270 (sqlite-journal-mode)**: `Result[str, Error]` (`sqlite.journal_mode`).
-        Ty::ResultStrErr => "Result[str, Error]".to_string(),
-        Ty::ResultBoolErr => "Result[bool, Error]".to_string(),
-        Ty::ResultRowSetErr => "Result[RowSet, Error]".to_string(),
-        // **VD-270 (sqlite-database-list)**: `list[RowSet]` / `Result[list[RowSet], Error]`.
-        Ty::ListRowSet => "list[RowSet]".to_string(),
-        Ty::ResultListRowSetErr => "Result[list[RowSet], Error]".to_string(),
-        // **Sóng 123 (VD-520)**: `Result[list[list[str]], Error]` (`csv.parse`).
-        Ty::ResultListListStrErr => "Result[list[list[str]], Error]".to_string(),
-        // **Sóng 125 (VD-522)**: `Result[map[str, str], Error]` (`url.parse`).
-        Ty::ResultMapStrErr => "Result[map[str, str], Error]".to_string(),
-        // **VD-267**: `never` chỉ dùng cho chữ ký builtin trần, không có mục `FUNCS` nào.
-        Ty::Never => "never".to_string(),
-        // **VD-270 (strfind)**: `int?` = `Option[int]` (kiểu trả `str.find`/`str.rfind`).
-        Ty::OptInt => "int?".to_string(),
-        // **VD-270 (fsbytes)**: `Result[list[int], Error]` (`std.fs.read_bytes`).
-        Ty::ResultListIntErr => "Result[list[int], Error]".to_string(),
-        // **VD-270 (strstrip)**: `str?` = `Option[str]` (kiểu trả `str.strip_prefix`/`strip_suffix`).
-        Ty::OptStr => "str?".to_string(),
-        // **VD-270 (parse-float)**: `float?` = `Option[float]` (kiểu trả `str.parse_float`).
-        Ty::OptFloat => "float?".to_string(),
-        // **VD-270 (split-once)**: `list[str]?` = `Option[list[str]]` (`str.split_once`).
-        Ty::OptListStr => "list[str]?".to_string(),
-        // **VD-270 (sqlite-schema-sql)**: `Result[str?, Error]` (`sqlite.schema_sql`).
-        Ty::ResultOptStrErr => "Result[str?, Error]".to_string(),
-        // **Sóng 139 (VD-537)**: captures.
-        Ty::ResultListOptStrErr => "Result[list[str?], Error]".to_string(),
-        Ty::ResultListListOptStrErr => "Result[list[list[str?]], Error]".to_string(),
-        // Biến kiểu: `T`/`K`/`V` — **cùng** tên với `Ty::sang_type` để chữ ký không mơ hồ.
-        Ty::Var(i) => vis_hir::stdlib::ten_bien(*i).to_string(),
-        Ty::List(t) => format!("list[{}]", kieu_ty(t)),
-        Ty::Map(k, v) => format!("map[{}, {}]", kieu_ty(k), kieu_ty(v)),
-    }
-}
-
 fn ds_std() -> DanhSach {
     let mut ds = DanhSach::new();
     for f in vis_hir::stdlib::FUNCS.iter() {
@@ -209,10 +124,10 @@ fn ds_std() -> DanhSach {
             if i > 0 {
                 chu_ky.push_str(", ");
             }
-            chu_ky.push_str(&kieu_ty(p));
+            chu_ky.push_str(&vis_hir::stdlib::ten_ty(p));
         }
         chu_ky.push_str(") -> ");
-        chu_ky.push_str(&kieu_ty(&f.ret));
+        chu_ky.push_str(&vis_hir::stdlib::ten_ty(&f.ret));
         // Trùng tên là lỗi chữ ký — nêu rõ thay vì để `BTreeMap` nuốt im lặng.
         if ds.insert(f.name.to_string(), chu_ky.clone()).is_some() {
             panic!("FUNCS có hai hàm cùng tên `{}` — {VD}", f.name);

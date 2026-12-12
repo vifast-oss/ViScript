@@ -12,9 +12,10 @@ mod registry;
 mod ty;
 
 pub use api::{
-    funcs_cua, hoan, la_std, module_ho_tro, module_sugar, sig_builtin, sig_of, HA_CHUA_HO_TRO,
+    chu_ky, funcs_cua, hoan, la_std, module_ho_tro, module_sugar, sig_builtin, sig_of,
+    HA_CHUA_HO_TRO,
 };
 pub use builtin::BUILTIN_FUNCS;
 pub use dinh_nghia::StdFn;
 pub use registry::{StdId, FUNCS, MODULES, MODULES_HOAN};
-pub use ty::{ten_bien, Ty};
+pub use ty::{ten_bien, ten_ty, Ty};
