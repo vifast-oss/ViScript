@@ -186,3 +186,28 @@ fn explain_vs0204_khop_emitter_moi_ngon_ngu() {
     assert_eq!(c, 0, "{ja}");
     assert!(ja.contains("型注釈"), "{ja}");
 }
+
+/// **ST-631 (VD-697)**: `--lang all` in cùng một mã bằng vi/en/ja (3 dòng); mặc định vẫn
+/// đúng một dòng tiếng Việt; `--list --lang all` chia ba khối 57 dòng; `--json` từ chối.
+#[test]
+fn explain_lang_all_ba_ngon_ngu() {
+    let (code, text) = vis(&["explain", "VS0301", "--lang", "all"]);
+    assert_eq!(code, 0, "{text}");
+    assert!(text.contains("tên không tồn tại"), "{text}");
+    assert!(text.contains("name does not exist"), "{text}");
+    assert!(text.contains("名前が見つかりません"), "{text}");
+    assert_eq!(text.trim_end().lines().count(), 3, "{text:?}");
+
+    let (code, vi) = vis(&["explain", "VS0301"]);
+    assert_eq!(code, 0, "{vi}");
+    assert_eq!(vi.trim_end().lines().count(), 1, "{vi:?}");
+    assert!(!vi.contains("name does not exist"), "{vi}");
+
+    let (code, list) = vis(&["explain", "--list", "--lang", "all"]);
+    assert_eq!(code, 0, "{list}");
+    assert_eq!(list.trim_end().lines().count(), 3 * 57 + 3 + 2, "{list}");
+
+    let (code, err) = vis(&["explain", "VS0301", "--lang", "all", "--json"]);
+    assert_eq!(code, 2, "{err}");
+    assert!(err.contains("--lang all"), "{err}");
+}

@@ -159,6 +159,9 @@ fn main() -> ExitCode {
         },
         Some("explain") => {
             let mut lang = Lang::Vi;
+            // **ST-631 (VD-697)**: `--lang all` in cùng một mã (hoặc toàn sổ) bằng cả
+            // vi/en/ja; mặc định và `--lang vi|en|ja` giữ nguyên từng byte.
+            let mut all_lang = false;
             let mut list = false;
             // **VD-270**: đầu ra máy đọc — một dòng JSON nén; không trộn văn bản người đọc.
             let mut json_ra = false;
@@ -169,18 +172,24 @@ fn main() -> ExitCode {
                     "--list" => list = true,
                     "--json" => json_ra = true,
                     "--lang" => match args.get(i + 1) {
+                        Some(v) if v.eq_ignore_ascii_case("all") => {
+                            all_lang = true;
+                            i += 1; // bỏ qua giá trị ngôn ngữ
+                        }
                         Some(v) => match Lang::parse(v) {
                             Some(l) => {
                                 lang = l;
                                 i += 1; // bỏ qua giá trị ngôn ngữ
                             }
                             None => {
-                                eprintln!("vis explain: ngôn ngữ không hỗ trợ `{v}` (vi|en|ja)");
+                                eprintln!(
+                                    "vis explain: ngôn ngữ không hỗ trợ `{v}` (vi|en|ja|all)"
+                                );
                                 return ExitCode::from(2);
                             }
                         },
                         None => {
-                            eprintln!("vis explain: `--lang` cần giá trị vi|en|ja");
+                            eprintln!("vis explain: `--lang` cần giá trị vi|en|ja|all");
                             return ExitCode::from(2);
                         }
                     },
@@ -193,8 +202,32 @@ fn main() -> ExitCode {
                 i += 1;
             }
             if list {
+                if all_lang && json_ra {
+                    eprintln!("vis explain: `--json` không hỗ trợ `--lang all` (chọn vi|en|ja)");
+                    return ExitCode::from(2);
+                }
                 // `explain --list` phủ **cả ba** sổ đã cấp (01xx + 02xx + 03xx, VD-44 #7).
-                if json_ra {
+                if all_lang {
+                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja].into_iter().enumerate() {
+                        if k > 0 {
+                            println!();
+                        }
+                        let tag = match l {
+                            Lang::Vi => "vi",
+                            Lang::En => "en",
+                            Lang::Ja => "ja",
+                        };
+                        println!("# {tag}");
+                        for c in all_codes() {
+                            println!(
+                                "{}  {:<8} {}",
+                                c.short,
+                                severity_label(c.severity, l),
+                                c.message(l)
+                            );
+                        }
+                    }
+                } else if json_ra {
                     let mut ra = String::from("{\"codes\":[");
                     for (n, c) in all_codes().enumerate() {
                         if n > 0 {
@@ -220,8 +253,24 @@ fn main() -> ExitCode {
                 None => usage_explain(lang),
                 Some(code) => match lookup_str(&code) {
                     Some(c) => {
+                        if all_lang && json_ra {
+                            eprintln!(
+                                "vis explain: `--json` không hỗ trợ `--lang all` (chọn vi|en|ja)"
+                            );
+                            return ExitCode::from(2);
+                        }
                         if json_ra {
                             println!("{}", explain_json_mot(c, lang));
+                        } else if all_lang {
+                            // **ST-631 (VD-697)**: cùng một mã, ba ngôn ngữ liền nhau.
+                            for l in [Lang::Vi, Lang::En, Lang::Ja] {
+                                println!(
+                                    "{} — {}: {}",
+                                    c.short,
+                                    severity_label(c.severity, l),
+                                    c.message(l)
+                                );
+                            }
                         } else {
                             println!(
                                 "{} — {}: {}",
