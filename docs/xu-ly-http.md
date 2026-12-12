@@ -216,3 +216,76 @@ Vẫn dùng được `net.listen/accept/read/write`; ví dụ
 [`../vi-du/http-server-thu-cong.vis`](../vi-du/http-server-thu-cong.vis). Khi tự dựng, **bạn** phải
 tự chặn trần header/body, timeout đọc và một yêu cầu mỗi kết nối; đừng mở Internet công khai
 (chưa TLS).
+
+### 8.2 Triển khai webhook trên máy chủ
+
+`http.serve` chỉ nên nghe **loopback** (`127.0.0.1:8080`): nó không TLS, không chống DDoS và xử lý
+tuần tự. Đặt reverse proxy làm TLS/giới hạn phía trước, systemd giữ tiến trình sống. Ví dụ nhiều
+tuyến chạy được: [`../vi-du/webhook-don-gian.vis`](../vi-du/webhook-don-gian.vis).
+
+Caddy (tự động chứng chỉ):
+
+```text
+example.com {
+    reverse_proxy 127.0.0.1:8080
+    request_body {
+        max_size 8MB
+    }
+}
+```
+
+nginx:
+
+```nginx
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name example.com;
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    client_max_body_size 8m;          # khớp trần body của ViScript
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_read_timeout 10s;        # handler đồng bộ, đừng treo lâu
+        proxy_http_version 1.1;
+        proxy_set_header Connection close;
+    }
+}
+```
+
+systemd (user riêng, hệ tệp chỉ đọc, chỉ mở đúng thư mục ghi):
+
+```ini
+[Unit]
+Description=ViScript webhook
+After=network.target
+
+[Service]
+Type=simple
+User=visapp
+Group=visapp
+WorkingDirectory=/opt/webhook
+ExecStart=/opt/webhook/vis run /opt/webhook/main.vis
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/visapp
+# Nếu bật strict-caps: mã phải khai cap[Net] cho đúng host:port.
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Vận hành:
+
+- **Log**: handler trap in một dòng ra stderr → `journalctl -u viscript-webhook -f`.
+- **Dừng**: `systemctl stop` gửi SIGTERM; `serve` chưa có shutdown mềm — request đang đọc bị cắt và
+  proxy trả 502, nên stop lúc rảnh hoặc sau healthcheck.
+- **Giới hạn**: một kết nối một lúc; proxy nên đặt `proxy_read_timeout` ngắn và
+  `limit_conn`/rate-limit; body/header vượt trần đã bị 413/431 (proxy nên chặn sớm cùng ngưỡng).
+- **Không** mở cổng ViScript trực tiếp ra Internet: không TLS, không keep-alive, không chống
+  slowloris phân tán (chỉ có timeout 5 s mỗi lần đọc).
+- **Kiểm tra sức khoẻ**: `curl -fsS https://example.com/health` trong cron/uptime check.
