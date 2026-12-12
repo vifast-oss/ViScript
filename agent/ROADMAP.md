@@ -3,6 +3,8 @@
 
 > **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-557..712 ĐÃ ĐÓNG; `VD-601..763`; tag/release giữ PAUSED; API-STD 401/27; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R150-viscript.md`](reports/R150-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..681`) trước.
 
+> **KẾ HOẠCH TƯƠNG LAI (`VD-764`, 2026-12-13)**: [`KE-HOACH-v0.5-v1.0.md`](KE-HOACH-v0.5-v1.0.md) — Pha A vệ sinh kiến trúc (**khẩn**: `tyck/hop.rs` 1.499/1.500 dòng, 9 tệp `src/` > 1.000, ratchet R1-mềm, `vis-state-check`) → Pha B ứng viên `v0.5.0` (`http.serve`, CSPRNG, `proc.pid/exit`, thời gian, LSP) → Pha C hệ kiểu (`T: Trait`, dispatch bộ ba, SO-NO 0 mở) → Pha D hiệu năng/phân phối. Lộ trình Chặng 0–4 ở §2 giữ làm lịch sử.
+
 ## 1. Mốc hiện hành
 
 - **`main`**: `cb1e4b8b` — R147 gộp: **`fs.remove_dir`/`fs.remove_all`** (API-STD 340→342, ST-557, openat + symlink test); **bốn FastOp RAM**: trim bitmap (22→8 ms, F3), `?? const` (opt-bench −15%, F4), gộp 10 lệnh mapbench (16→5 ms, F5), gộp 18 lệnh map_lookup (21→12 ms, F6), gộp 13 lệnh opt-bench (17→9 ms, F7); parity `first/last/get` + docs 342. `1094` hàng QUEUE (cuối `ST-559b` DONE); SO-NO `252 = 6 mở / 241 đóng / 0 VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**. (R146 trước đó: `b6c673c1` — `list.first/last` + `map.get` API 340, F2 fusion, 4 ví dụ, i18n phase 1.)

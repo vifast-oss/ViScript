@@ -53,6 +53,7 @@
 
 ## 3. Luật Cứng & Sóng kế tiếp
 
+- **Sóng kế tiếp (`VD-764`)**: theo [`KE-HOACH-v0.5-v1.0.md`](KE-HOACH-v0.5-v1.0.md) — **Pha A trước mọi tính năng**: A1 tách `tyck/hop.rs` (1.499/1.500 dòng) → A2 ratchet R1-mềm > 1.000 trong `rules` → A3/A4 tách 8 tệp còn lại → A5 `vis-state-check` + dọn lệch số liệu → A6 bin-hardening B. `vis bundle` phase 1 **đóng băng**.
 - **Bất biến phát hành**: KHÔNG rewrite/xoá tag/Release `v0.1.0`/`v0.1.1`/`v0.2.0`; Release `v0.4.0` Latest trên GitHub (kiểm bằng `gh` 2026-12-11); **tag/release PAUSED theo `VD-600` — không tag mới đợt này**; journal ST-309 giữ trên `main`; KHÔNG đổi `VBC1 VERSION = 2`.
 - **Commit tiếng Việt có dấu UTF-8** (`VD-453`), tách `[ST-###]` khỏi `[ST-00]` (`VD-279`), **0 `unsafe`**, **0 dep Cargo ngoài mới** (ngoại lệ duy nhất `regex-lite` — ADR `VD-521`), **`Value` 32B**, tệp `src/` ≤ 1.500 dòng (R1 cứng), `R8 ≤ 40`, `BLOCK_COUNT = 31`, R7 log ngoài repo, giữ đĩa `ps` ≥ 10G (`VD-288`).
 - **Subagent** (`VD-511`, `AGENTS.md` §7): từ `VD-600` fleet **chỉ** model `opencode-go/*` — blueprint `opencode-go/muse-ember-1.1-free#max` (thay Beam Contributor cũ), đối chiếu `opencode-go/iceman-contributor-free`, kiểm chứng ba `opencode-go/subq-savant-1.4-free#max`; chỉ đọc; phiên chính implement/merge. **Luật cặp đôi (chủ dự án 2026-12-10)**: mỗi việc giao model khác Muse Ember 1.1 phải có thêm một subagent Muse Ember 1.1 làm y hệt để đối chiếu.
