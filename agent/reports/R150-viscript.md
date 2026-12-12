@@ -521,3 +521,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-loi-thuong-gap.md`: TAP/`explain`; bảng VS02xx/03xx/04xx/0412/05xx/06xx–07xx; trap runtime, `main->Result` im lặng; 5 khối viết đúng.
 - `docs/xu-ly-cong-thuc.md`: 10 công thức ngắn (tệp, JSON, CSV, HTTP mock, SQLite, regex, args, env, async, test), link trang chi tiết.
 - `doc-python-smoke` **250 khối (1 skip)**; `docs-check` **466 liên kết / 97 tệp**.
+
+## 82. Phụ lục — `min_by`/`max_by` khoá float (`ST-676`, `VD-728`)
+
+- `stdlib/dispatch/list.rs`: bỏ guard `Int|Str`; khoá `bool`/NaN/không so được ⇒ `VS0501`; float/char/bytes/size/duration/percent/path chạy.
+- `st569_common`: 1 test parity interp ≡ VM (float list, record field float, rỗng `None`).
+- Docs: `xu-ly-bien-doi-day` thêm `Some(3.5)`; `sort_by` vẫn chỉ `int|str`.
+- `doc-python-smoke` **250 khối (1 skip)**; `docs-check` **466 liên kết / 97 tệp**.

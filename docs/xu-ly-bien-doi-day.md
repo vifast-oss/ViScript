@@ -68,8 +68,8 @@ fn main():
 - `list.group_by(xs, f)` nhóm theo khoá; khoá **phải `str`** (khoá `int` trap `VS0501`).
 - `list.partition(xs, f)` trả `[[đúng], [sai]]` — **list hai list**, không phải tuple.
 - `take_while`/`drop_while` cắt theo điều kiện **liên tiếp từ đầu** (khác `filter`).
-- `max_by`/`min_by` nhận hàm khoá **`int` hoặc `str`**; khoá `float` trap `VS0501`
-  (dùng `list.max_float/min_float` cho list float, hoặc vòng lặp tay).
+- `max_by`/`min_by` nhận hàm khoá **so sánh được** (`int`/`float`/`str`/`size`/`duration`/
+  `percent`/`char`/`bytes`/`path`); bool/NaN trap `VS0501`.
 - `sum_by` yêu cầu khoá `int` (khoá `str` trap).
 
 ```python
@@ -82,6 +82,7 @@ fn main():
     print(list.drop_while([1, 2, 9, 1], x => x < 5))
     print(list.max_by(["a", "bb", "ccc"], s => s.len()))
     print(list.min_by(["a", "bb", "ccc"], s => s.len()))
+    print(list.max_by([1.5, 3.5, 2.5], x => x))
     print(list.sum_by([10, 20, 30], x => x))
 ```
 
@@ -152,6 +153,6 @@ Bẫy thường gặp:
 - **`binary_search` không kiểm thứ tự** — list chưa sort có thể trả `None` dù có phần tử.
 - **`mean/median/stdev` cần `list[float]`**, list `int` là `VS0412`; rỗng trả `None`.
 - **`partition` trả list hai list**, không phải tuple; đừng bóc bằng `(a, b)`.
-- **`max_by`/`min_by`/`sort_by` khoá phải `int` hoặc `str`**; khoá `float` trap `VS0501`
-  (dùng `min_float`/`max_float` hoặc `list.sort`).
+- **`max_by`/`min_by` nhận khoá so sánh được** (kể cả `float`); **`sort_by` vẫn chỉ `int`/`str`**
+  — list float dùng `list.sort` hoặc `max_by`/`min_by`.
 - **`sum_by` khoá phải `int`** dù tài liệu API cũ ghi `int|str`; khoá `str` trap.

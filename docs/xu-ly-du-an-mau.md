@@ -29,8 +29,8 @@ Chạy `vis run main.vis` trong thư mục dự án ghi `ket-qua.json`:
 - `csv.parse` nhận **cả chuỗi**, `csv.records(rows)` biến header thành map; khoá header là
   **nguyên văn** (`ten`, `diem` — sai hoa/thường là trap `VS0503`).
 - `str.parse_float` chặt (cấm khoảng trắng) — `trim` trước; dòng hỏng bị bỏ qua.
-- **Không dùng `list.max_by` với khoá `float`**: `check` xanh nhưng chạy trap `VS0501`
-  (“khoá phải int hoặc str”). Tìm max bằng vòng lặp tay.
+- `list.max_by` **hỗ trợ khoá `float`** từ `VD-728`; ví dụ vẫn dùng vòng lặp tay để minh hoạ
+  cách làm không phụ thuộc API (và để thấy rõ bước so sánh).
 - `list.mean/median` cần `list[float]`, trả `float?`; list rỗng ⇒ `None`.
 
 ```python
@@ -142,7 +142,7 @@ vis run main.vis -- --loi; echo "exit=$?"      # exit=1, không in gì
 
 | Bẫy | Triệu chứng / cách đúng |
 |---|---|
-| `list.max_by(ds, h => h.diem)` | `check` xanh, chạy trap `VS0501` (khoá float) — dùng vòng lặp tay |
+| `list.sort_by(ds, h => h.diem)` | khoá `float` trap `VS0501` — dùng `list.sort`/`max_by`/`min_by` |
 | Header sai hoa/thường | `map.get_or` trả `""` / trap `VS0503` — dùng đúng `ten`,`diem` |
 | `list.mean(diems)` với `list[int]` | `VS0412` — `ds.map(h => h.diem)` để thành `list[float]` |
 | `fs.write("bao-cao/kq.json", …)` | `Err` nếu thư mục cha chưa có — `fs.mkdir_all` trước |

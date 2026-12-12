@@ -10002,3 +10002,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **ST-675**: `docs/xu-ly-cong-thuc.md` 10 mục, **10 khối ```python ngắn** — tệp/đếm dòng, JSON get/set, CSV, HTTP mock, SQLite, regex, args, env/file, async `spawn`, `test fn`; mỗi mục link trang chi tiết.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse đo toàn bộ mẫu lỗi (kể cả `assert 1` check xanh→trap, range float là VS0414, `sort_by/max_by` float trap) và chạy 10/10 công thức.
 - **Cổng docs**: `doc-python-smoke` **250 khối OK, 1 skip**; `docs-check` **466 liên kết / 97 tệp**.
+
+### VD-728 — ST-676: `min_by`/`max_by` nhận khoá float và mọi khoá so sánh được *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `list.max_by(ds, h => h.diem)` với `diem: float` qua `check` nhưng chạy trap `VS0501` (“khoá phải int hoặc str”) — chối oan vì `cmp_value` đã so được float/char/bytes/…; người dùng phải tự viết vòng lặp.
+- **Sửa**: `stdlib/dispatch/list.rs` bỏ guard `Int|Str`, kiểm `bool` hoặc `k.cmp_value(&k).is_none()` ⇒ `VS0501` “khoá không so được”; `int`/`float`/`size`/`duration`/`percent`/`str`/`char`/`bytes`/`path` chạy. `sort_by` vẫn giữ `int|str` (đặc tả ST-56).
+- **Test**: `st569_common` thêm 1 test parity interp ≡ VM (float list, record field float, rỗng `None`).
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `xu-ly-bien-doi-day` bỏ ghi chú “max_by float trap”, thêm ví dụ `Some(3.5)`; sửa `xu-ly-du-an-mau`/`xu-ly-loi-thuong-gap` (chỉ `sort_by` còn trap float).
