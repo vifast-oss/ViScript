@@ -145,6 +145,8 @@ vis doc src/                    # Markdown cho cả thư mục
 vis doc src/ --format json      # máy đọc
 vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duyệt)
 vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
+vis doc --std                   # tra cứu 413 hàm std.* (nhóm theo module)
+vis doc --std --format html --out api/   # API HTML tĩnh, không cần mã nguồn
 vis doc src/ --public-only      # chỉ mục công khai
 ```
 
@@ -153,6 +155,8 @@ Chú thích `##` gắn với item cấp tệp; `vis doc` hỗ trợ tệp đơn 
 inline tự chứa — **không** JS/asset ngoài; `--public-only` áp cho cả ba định dạng. Đầu ra `md`/`json`
 giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` + một trang cho mỗi tệp
 (`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
+`--std` sinh trang tra cứu **từ bảng `FUNCS`** (tên + chữ ký, nhóm theo 27 module), không cần
+`<path>`; `md`/`json`/`html` như trên, `--out` ghi `index.html`.
 (liên kết chéo `use ./`). Lỗi parse ⇒ exit 2.
 
 ## 6. REPL

@@ -107,7 +107,8 @@ fn main():
 | `std.rand` | Ngẫu nhiên | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std.semver` | SemVer 2.0.0 | `is_valid`, `compare` |
 
-Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng `std.*` trong
+Tra cứu nhanh toàn bộ chữ ký: `vis doc --std` (hoặc `--format html --out api/` để có trang
+tĩnh). Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng `std.*` trong
 [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
 ## 4. Hướng dẫn theo tác vụ

@@ -9,7 +9,9 @@ use std::process::ExitCode;
 use vis_syntax::{Elem, Kind, Mode, NodeKind};
 
 fn usage() -> ExitCode {
-    eprintln!("dùng: vis doc <path> [--format md|json|html] [--out <thư-mục>] [--public-only]");
+    eprintln!(
+        "dùng: vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only]"
+    );
     ExitCode::from(2)
 }
 
@@ -316,6 +318,110 @@ fn ghi_html_thu_muc(out: &Path, files: &[TaiLieuTep], public_only: bool) -> Resu
     Ok(())
 }
 
+struct NhomStd {
+    module: String,
+    items: Vec<(String, String)>,
+}
+
+fn gom_std() -> Vec<NhomStd> {
+    use vis_hir::stdlib::{chu_ky, FUNCS, MODULES};
+    let mut out: Vec<NhomStd> = MODULES
+        .iter()
+        .map(|m| NhomStd {
+            module: (*m).to_string(),
+            items: Vec::new(),
+        })
+        .collect();
+    for f in FUNCS {
+        let module = f.name.split('.').next().unwrap_or("");
+        let sig = chu_ky(f.name).unwrap_or_else(|| f.name.to_string());
+        if let Some(n) = out.iter_mut().find(|n| n.module == module) {
+            n.items.push((f.name.to_string(), sig));
+        }
+    }
+    for n in &mut out {
+        n.items.sort_by(|a, b| a.0.cmp(&b.0));
+    }
+    out.retain(|n| !n.items.is_empty());
+    out
+}
+
+fn tong_std(nhom: &[NhomStd]) -> usize {
+    nhom.iter().map(|n| n.items.len()).sum()
+}
+
+fn in_md_std(nhom: &[NhomStd]) -> String {
+    let mut s = format!(
+        "# API std ViScript\n\nTổng: {} hàm / {} module (sinh từ bảng `FUNCS`, không cần mã nguồn).\n",
+        tong_std(nhom),
+        nhom.len()
+    );
+    for n in nhom {
+        s.push_str(&format!("\n## std.{}\n", n.module));
+        for (_, sig) in &n.items {
+            s.push_str(&format!("\n### {sig}\n"));
+        }
+    }
+    s
+}
+
+fn in_json_std(nhom: &[NhomStd]) -> String {
+    let mut s = format!(
+        "{{\"total\":{},\"module_count\":{},\"modules\":[",
+        tong_std(nhom),
+        nhom.len()
+    );
+    for (i, n) in nhom.iter().enumerate() {
+        if i > 0 {
+            s.push(',');
+        }
+        s.push_str(&format!("{{\"module\":\"{}\",\"items\":[", esc(&n.module)));
+        for (j, (name, sig)) in n.items.iter().enumerate() {
+            if j > 0 {
+                s.push(',');
+            }
+            s.push_str(&format!(
+                "{{\"name\":\"{}\",\"signature\":\"{}\"}}",
+                esc(name),
+                esc(sig)
+            ));
+        }
+        s.push_str("]}");
+    }
+    s.push_str("]}\n");
+    s
+}
+
+fn in_html_std(nhom: &[NhomStd]) -> String {
+    let mut b = format!(
+        "<h1>API std ViScript</h1>\n<p>Tổng: {} hàm / {} module (sinh từ bảng <code>FUNCS</code>).</p>\n",
+        tong_std(nhom),
+        nhom.len()
+    );
+    b.push_str("<nav>\n<h2>Module</h2>\n<ul>\n");
+    for n in nhom {
+        b.push_str(&format!(
+            "<li><a href=\"#std-{}\">std.{}</a> ({} hàm)</li>\n",
+            esc(&n.module),
+            esc(&n.module),
+            n.items.len()
+        ));
+    }
+    b.push_str("</ul>\n</nav>\n");
+    for n in nhom {
+        b.push_str(&format!(
+            "<section id=\"std-{}\">\n<h2>std.{}</h2>\n",
+            esc(&n.module),
+            esc(&n.module)
+        ));
+        for (_, sig) in &n.items {
+            b.push_str(&format!("<h3><code>{}</code></h3>\n", esc_html(sig)));
+        }
+        b.push_str("</section>\n");
+    }
+    html_trang("API std ViScript", &b)
+}
+
 fn la_cong_khai(sig: &str) -> bool {
     sig.starts_with("pub ") || sig.starts_with("cmd ") || sig.starts_with("extern ")
 }
@@ -522,6 +628,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     let mut path: Option<String> = None;
     let mut format = "md".to_string();
     let mut public_only = false;
+    let mut std_api = false;
     let mut out: Option<String> = None;
     let mut i = 0;
     while i < args.len() {
@@ -542,6 +649,10 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             }
             "--public-only" => {
                 public_only = true;
+                i += 1;
+            }
+            "--std" => {
+                std_api = true;
                 i += 1;
             }
             a if a.starts_with('-') => {
@@ -565,6 +676,29 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     if out.is_some() && format != "html" {
         eprintln!("vis doc: `--out` chỉ dùng với `--format html`");
         return usage();
+    }
+    if std_api {
+        if path.is_some() {
+            eprintln!("vis doc: `--std` không nhận thêm <path>");
+            return usage();
+        }
+        let nhom = gom_std();
+        let noi_dung = match format.as_str() {
+            "json" => in_json_std(&nhom),
+            "html" => in_html_std(&nhom),
+            _ => in_md_std(&nhom),
+        };
+        if let Some(out_dir) = &out {
+            let p_out = Path::new(out_dir).join("index.html");
+            if let Err(e) = ghi_trang(&p_out, &noi_dung) {
+                eprintln!("vis doc: {e}");
+                return ExitCode::from(2);
+            }
+            println!("đã ghi trang HTML vào `{}`", p_out.display());
+        } else {
+            print!("{noi_dung}");
+        }
+        return ExitCode::SUCCESS;
     }
     let Some(path_s) = path else {
         return usage();

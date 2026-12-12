@@ -317,3 +317,48 @@ fn doc_html_out_ghi_bo_trang_tinh() {
     assert_eq!(c4, 0, "tệp đơn: {e4}");
     assert!(co_index, "tệp đơn phải ghi index.html");
 }
+
+/// **ST-737a (VD-771)** — `vis doc --std`: tra cứu 413 hàm từ `FUNCS` (md/json/html/out).
+#[test]
+fn doc_std_md_json_html_va_out() {
+    let d = tmp_dir("docstd");
+    let (c, o, e) = vis(&d, &["doc", "--std"]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("# API std ViScript"), "thiếu tiêu đề: {o}");
+    assert!(o.contains("## std.str"), "thiếu module: {o}");
+    assert!(o.contains("### str.trim(str) -> str"), "thiếu chữ ký: {o}");
+    let (c2, o2, e2) = vis(&d, &["doc", "--std", "--format", "json"]);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert!(o2.contains("\"modules\""), "json thiếu modules: {o2}");
+    assert!(
+        o2.contains("\"name\":\"str.trim\""),
+        "json thiếu str.trim: {o2}"
+    );
+    let (c3, o3, e3) = vis(&d, &["doc", "--std", "--format", "html"]);
+    assert_eq!(c3, 0, "stderr: {e3}");
+    assert!(
+        o3.starts_with("<!doctype html>"),
+        "html thiếu doctype: {o3}"
+    );
+    assert!(o3.contains("str.trim(str) -&gt; str"), "html escape: {o3}");
+    let out = d.join("api");
+    let (c4, o4, e4) = vis(
+        &d,
+        &[
+            "doc",
+            "--std",
+            "--format",
+            "html",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c4, 0, "stderr: {e4}");
+    assert!(o4.contains("đã ghi"), "thiếu thông báo: {o4}");
+    let index = std::fs::read_to_string(out.join("index.html")).expect("index.html");
+    assert!(index.contains("str.trim"), "index thiếu str.trim: {index}");
+    let (c5, _o5, e5) = vis(&d, &["doc", "--std", "x.vis"]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c5, 2, "`--std` + path phải exit 2");
+    assert!(e5.contains("--std"), "stderr: {e5}");
+}
