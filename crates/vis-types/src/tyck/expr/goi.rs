@@ -43,7 +43,7 @@ impl<'a> Checker<'a> {
             // `get`/`sort_by` không nằm trong 8 tên giá trị dựng sẵn nhưng là Call có tên).
             let la_lenh = matches!(
                 name.as_str(),
-                "where" | "each" | "select" | "get" | "sort_by"
+                "where" | "each" | "select" | "get" | "sort_by" | "assert"
             );
             if la_builtin || la_lenh {
                 if let Some(t) = phu::kiem_builtin_sig(self, name, args, span) {

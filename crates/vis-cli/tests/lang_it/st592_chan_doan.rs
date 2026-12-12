@@ -118,3 +118,41 @@ fn str_index_goi_y_dung_ham_co_that() {
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "[đ, 😀, x]\nSome(😀)\n😀\n");
 }
+
+#[test]
+fn assert_sai_kieu_bi_tu_choi_tinh() {
+    // Trước đây `assert <không-bool>` check xanh rồi trap VS0501 lúc chạy.
+    for (tag, src, ma, thong) in [
+        (
+            "assert-int",
+            "fn main():\n    assert 1\n",
+            "VS0412",
+            "`assert` cần `bool`",
+        ),
+        (
+            "assert-msg",
+            "fn main():\n    assert true, 1\n",
+            "VS0412",
+            "thông điệp phải là `str`",
+        ),
+        (
+            "assert-arity",
+            "fn main():\n    assert()\n",
+            "VS0401",
+            "1 hoặc 2 đối số",
+        ),
+    ] {
+        let (c, out, err) = chay(tag, src, &["check"]);
+        assert_eq!(c, 1, "[{tag}] phải đỏ tĩnh: {out}{err}");
+        let all = format!("{out}{err}");
+        assert!(all.contains(ma), "[{tag}] cần {ma}: {all}");
+        assert!(all.contains(thong), "[{tag}] cần `{thong}`: {all}");
+    }
+
+    // 1 đối số và 2 đối số hợp lệ vẫn qua check; chạy thật in đúng.
+    let ok =
+        "fn main():\n    assert 1 > 0\n    assert 2 > 1, \"phải lớn hơn\"\n    print(\"qua\")\n";
+    let (c, out, err) = chay("assert-ok", ok, &["run", "--no-cache", "--vm"]);
+    assert_eq!(c, 0, "phải chạy: {out}{err}");
+    assert_eq!(out, "qua\n");
+}

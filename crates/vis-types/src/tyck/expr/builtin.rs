@@ -386,14 +386,35 @@ impl<'a> Checker<'a> {
                 })
             }
             "assert" => {
-                if !arity(1) {
-                    self.diag(ARG_COUNT, "`assert` cần 1 đối số", span);
-                } else if !matches!(t0(), Type::Bool | Type::Error) {
+                // **ST-623 (VD-689)**: `assert` là lệnh gọi-được gọi qua đường builtin, nên
+                // trước đây `assert 1`/`assert true, 1` **check xanh** rồi trap `VS0501` lúc chạy.
+                // Nhận 1 hoặc 2 đối số: điều kiện `bool`, thông điệp tuỳ chọn `str` (R20a).
+                if !matches!(args.len(), 1 | 2) {
                     self.diag(
-                        MISMATCH,
-                        format!("`assert` cần `bool`, được `{}`", self.show(&t0())),
+                        ARG_COUNT,
+                        format!("`assert` cần 1 hoặc 2 đối số, được {}", args.len()),
                         span,
                     );
+                } else {
+                    if !matches!(t0(), Type::Bool | Type::Error) {
+                        self.diag(
+                            MISMATCH,
+                            format!("`assert` cần `bool`, được `{}`", self.show(&t0())),
+                            span,
+                        );
+                    }
+                    if let Some(t1) = tys.get(1) {
+                        if !matches!(t1, Type::Str | Type::Error) {
+                            self.diag(
+                                MISMATCH,
+                                format!(
+                                    "`assert` thông điệp phải là `str`, được `{}`",
+                                    self.show(t1)
+                                ),
+                                args[1].span(),
+                            );
+                        }
+                    }
                 }
                 Some(Type::Unit)
             }
