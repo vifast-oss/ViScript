@@ -150,6 +150,10 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-so-va-tien.md`](xu-ly-so-va-tien.md).
 - Danh sách/map/set thực hành (pipeline, sort_by, group_by, biên, COW):
   [`docs/xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
+- Kiểu & match thực hành (record, enum, Option/Result, derives):
+  [`docs/xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md).
+- Tổ chức dự án (module, test/sem, CI, pkg, vis.toml):
+  [`docs/xu-ly-du-an.md`](xu-ly-du-an.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

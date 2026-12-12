@@ -1,0 +1,141 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Tổ chức dự án ViScript thực hành
+
+Trang này đi từ `vis new`, cây thư mục, tách module/`pub`, test fixture tới `vis.toml`, `pkg`
+và bộ cổng CI tối thiểu. Các lệnh chi tiết đã có ở [`cli.md`](cli.md); ở đây chỉ nêu quy ước
+dự án và bẫy.
+
+## 1. Tạo dự án
+
+```bash
+vis new duan-demo                 # template bin (mặc định)
+vis new thu-vien --template lib   # thêm lib.vis + use ./lib
+```
+
+Cây `--template lib` (bin không có `lib.vis`, `main.vis` chỉ in `hello`):
+
+```text
+duan-demo/
+├── main.vis
+├── lib.vis
+├── README.md
+└── test/sem/
+    ├── smoke.vis
+    └── smoke.out
+```
+
+`vis new` **không** sinh `vis.toml`/`.gitignore`; thư mục đã tồn tại (kể cả rỗng) hoặc template
+lạ ⇒ exit 2.
+
+## 2. `vis.toml` tối thiểu
+
+Tên tệp là **`vis.toml`** (không có `package.toml`). Bắt buộc `[package] name`, `version`;
+các khoá khác tuỳ chọn:
+
+```toml
+[package]
+name = "duan-demo"
+version = "0.1.0"
+entry = "main.vis"        # tuỳ chọn
+edition = "2026"
+
+[dependencies]            # chỉ khi dùng vis pkg
+# util = "0.1"
+
+[caps]                    # tuỳ chọn, xem cli.md
+# net = ["api.example.com"]
+```
+
+`vis.lock` do `vis pkg lock/add` sinh; đừng sửa tay.
+
+## 3. Tách module, `use` và `pub`
+
+`use` giải **tương đối theo thư mục của tệp đang nhập**, thử `.vis` rồi `.vish`; hỗ trợ
+`use ./lib`, `use lib`, `use ./sub/tien`, `use pkg.util`. Không lên cấp cha (`use ../x`), không
+có index thư mục. Mặc định **private**; `pub` đặt trước `fn`/`cmd`/`type`/`enum`/`trait`/`const`,
+gọi mục không `pub` ⇒ `VS0301`.
+
+```text
+# lib.vis
+pub fn greeting() -> str:
+    "hello from ViScript"
+
+# main.vis
+use ./lib
+
+fn main():
+    print(greeting())
+```
+
+Hai tệp cùng có `main` (module được nhập) ⇒ `VS0302`. Tệp `./json` sống chung `std.json`;
+`use json` trần lấy tệp cục bộ trước.
+
+## 4. Test: fixture và `test fn`
+
+`vis test` (không đối số) leo lên tìm `test/sem`, chạy đệ quy mọi `.vis/.vish`:
+
+- Fixture `<tên>.vis` + `<tên>.out`: so **byte** stdout; `<tên>.err`: chờ đỏ đúng mã lỗi.
+- Ngoài `test/sem` **không** được chọn nếu không truyền đường dẫn; `_test` không có ý nghĩa.
+- Không có `test/sem` ⇒ `1..0` exit 0 (xanh rỗng) — đừng nhầm là đã test.
+
+```python
+test fn cong_dung():
+    assert 1 + 1 == 2
+```
+
+`vis check` nhận nhiều **tệp**, không nhận thư mục; `vis fmt` nhận cả thư mục (đệ quy).
+
+## 5. Cổng CI tối thiểu
+
+```bash
+vis fmt --check .        # 0 đúng định dạng, 1 cần sửa, 2 lỗi dùng
+vis check src/*.vis      # kiểm cú pháp + kiểu, không chạy
+vis test                 # fixture + test fn trong test/sem
+```
+
+Khi học/ETL cục bộ, nhớ strict-caps bật mặc định: `vis check` xanh nhưng chạy thiếu quyền vẫn
+trap `VS0604` — dùng `--no-strict-caps` cho thử nghiệm, đừng dùng trong CI.
+
+## 6. Gói: `vis pkg`
+
+```bash
+vis pkg lock                    # giải vis.toml -> vis.lock (không tải blob)
+vis pkg add util@0.1            # tải vào .vis/store + .vis/pkg, KHÔNG sửa vis.toml
+vis pkg list                    # đọc lock
+vis pkg tree
+vis pkg verify                  # kiểm blob + hash
+vis pkg install                 # khôi phục offline từ store
+vis pkg add util@0.1 --registry ./registry   # offline hoàn toàn
+```
+
+Không có `--registry` mà cần tải ⇒ `VS0704`; HTTPS cần khoá Ed25519. `use pkg.util` đọc
+`.vis/pkg` theo lock và kiểm sha; chưa cài ⇒ `VS0706`.
+
+## 7. Entrypoint, `cap` và bẫy
+
+`fn main()` chạy khi có; không có `main` thì chạy câu lệnh cấp tệp. `main(argv: list[str])` nhận
+đối số sau `--`; `main(goc: cap[Dir] @ p".")` khai quyền. `int` trả về **không** là mã thoát;
+`Result.Err` ⇒ exit 1; trap ⇒ 101.
+
+```python
+fn main(argv: list[str]):
+    print("tham số: {len(argv)}")
+```
+
+```python
+use std.fs
+
+fn main(goc: cap[Dir] @ p"."):
+    print(fs.exists("vis.toml"))
+```
+
+Bẫy thường gặp:
+
+- **`use ../x` / `use ./sub/`** không hợp lệ — `use` chỉ đi xuống, không có index thư mục.
+- **Mặc định private** — quên `pub` là `VS0301` khi tệp khác gọi.
+- **Hai `main`** (tệp chính + module nhập) ⇒ `VS0302`.
+- **Test xanh rỗng** — thiếu `test/sem` vẫn exit 0 với `1..0`; luôn kiểm số test.
+- **`vis check` không nhận thư mục** — truyền tệp/glob (shell lo phần mở rộng).
+- **`pkg` cần mạng** — không `--registry` là `VS0704`; môi trường offline dùng registry cục bộ.
+- **Strict-caps mặc định** — `check` xanh ≠ chạy được; thiếu cap là `VS0604`.
+- **Cache** ở `~/.cache/vifast/vis`; thư mục dự án `.vis/` nên thêm vào `.gitignore`.

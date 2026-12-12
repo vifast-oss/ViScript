@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay dùng CLI `vis`
 
-Trang này là **hướng dẫn thực hành** cho các lệnh thường dùng. Đặc tả chuẩn tắc đầy đủ
+Trang này là **hướng dẫn thực hành** cho các lệnh thường dùng. Cấu trúc dự án (module, test/sem, pkg, CI): [`xu-ly-du-an.md`](xu-ly-du-an.md). Đặc tả chuẩn tắc đầy đủ
 nằm ở [`SPEC.md`](SPEC.md) §9; trang này chỉ đưa ví dụ và mẹo CI.
 
 ## 0. Một phút làm quen

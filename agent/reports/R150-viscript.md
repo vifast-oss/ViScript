@@ -384,3 +384,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `String/Int/Integer/Float/Double/Bool/Boolean/Char` ⇒ `str/int/float/bool/char` (chữ thường), mã `VS0303`.
 - `st592_chan_doan` thêm 4 ca; `lang_it` **693→694**; gate PASS, `vis-diff 100000` `lech=0`.
 - `thu-vien-chuan` §6 thêm hàng.
+
+## 59. Phụ lục — trang kiểu/match + tổ chức dự án (`ST-640/641`, `VD-704`)
+
+- `docs/xu-ly-kieu-va-match.md`: record/`with`/`impl`, enum + guard, `?`/`??`, record chứa enum, `derives Json` (payload `{"Di":3}`), generic; bẫy dựng variant rỗng `E.Unit`, pattern lồng `VS0201`, `Eq` cấm float.
+- `docs/xu-ly-du-an.md`: `vis new` (bin/lib), `vis.toml` tối thiểu, module/`use`/`pub`, `test/sem` fixture + `test fn`, CI, `pkg`, entrypoint/strict-caps.
+- `doc-python-smoke` **127 khối**; `docs-check` **289 liên kết / 74 tệp**.

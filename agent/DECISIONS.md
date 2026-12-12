@@ -9803,3 +9803,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 4 ca (`String`/`Int`/`Float`/`Bool`); `lang_it` **693→694**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0303` tên kiểu viết hoa.
+
+### VD-704 — ST-640/641: trang kiểu/match + tổ chức dự án *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người mới cần trang thực hành cho `type`/`enum`/`match`/`derives` và cho cấu trúc dự án (`vis new`, module, `test/sem`, `pkg`, CI); tài liệu hiện chỉ rải ví dụ và SPEC.
+- **ST-640**: `docs/xu-ly-kieu-va-match.md` 7 mục, **6 khối ```python chạy thật** — record + `with` (cần chú thích kiểu khi gọi method), enum + guard, `?`/`??`, record chứa enum (pattern lồng trực tiếp là `VS0201`), `derives Json` (enum payload `{"Di":3}`), generic `Hop[T]`.
+- **ST-641**: `docs/xu-ly-du-an.md` 7 mục, **3 khối python** (main/argv, `cap[Dir]`, `test fn`) + **3 khối bash** (new/CI/pkg) + khối text cho cây tệp/`vis.toml`/module. Chốt: chỉ `vis.toml` (không `package.toml`), `use` tương đối không lên cấp cha, mặc định private, `vis test` chỉ `test/sem` (thiếu ⇒ xanh rỗng), `pkg add` không sửa manifest, strict-caps bật mặc định.
+- **Sửa bảng/link**: `docs/README`, `getting-started`, `cli.md`.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy 26 probe cho kiểu và cảnh báo lệch SPEC (`E.A(x: 5)` là `VS0401`); Iceman nhấn `with` CoW, `Eq` cấm float, `vis test` fixture.
+- **Cổng docs**: `doc-python-smoke` **127 khối OK**; `docs-check` **289 liên kết / 74 tệp**.

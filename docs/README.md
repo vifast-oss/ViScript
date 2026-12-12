@@ -23,6 +23,8 @@
 | [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) | Hướng dẫn thực hành CLI: main(argv), args.parse/help, env, io/stdin/stderr, log, proc.run + cap & mã thoát. |
 | [`xu-ly-so-va-tien.md`](xu-ly-so-va-tien.md) | Hướng dẫn thực hành số & tiền: int/float/percent, làm tròn vs to_fixed, chia dư, parse, thống kê, tràn/NaN. |
 | [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md) | Hướng dẫn thực hành list/map/set: pipeline, sort_by, group_by/frequency, slice & biên, thứ tự chèn, COW & bẫy. |
+| [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md) | Hướng dẫn thực hành kiểu: record/with/impl, enum + match vét cạn, Option/Result, derives Json/Eq/Show, generic. |
+| [`xu-ly-du-an.md`](xu-ly-du-an.md) | Tổ chức dự án: vis new, vis.toml, module/use/pub, test/sem, CI, pkg, entrypoint & strict-caps. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |
