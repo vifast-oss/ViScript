@@ -18,18 +18,12 @@ fn main():
         Ok(v): v
         Err(e): panic("JSON hỏng: " + e.message)
     let moi = json.merge_patch(cfg, sua)
-    match json.pointer(moi, "/server/port"):
-        Some(v):
-            match json.as_int(v):
-                Some(n): print("cổng mới: {n}")
-                None: print("cổng không phải số")
-        None: print("thiếu /server/port")
-    match json.pointer(moi, "/bat"):
-        Some(v):
-            match json.as_bool(v):
-                Some(b): print("bật: {b}")
-                None: print("bat không phải bool")
-        None: print("thiếu /bat")
+    match json.pointer_int(moi, "/server/port"):
+        Some(n): print("cổng mới: {n}")
+        None: print("thiếu/sai /server/port")
+    match json.pointer_bool(moi, "/bat"):
+        Some(b): print("bật: {b}")
+        None: print("thiếu/sai /bat")
     match json.encode_pretty(moi):
         Ok(s): print(s)
         Err(e): print("lỗi mã hoá: " + e.message)
