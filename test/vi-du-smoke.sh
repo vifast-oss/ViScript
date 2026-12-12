@@ -124,6 +124,7 @@ for engine in interp vm; do
     expect_grep bao-cao-bac "$engine" vi-du/bao-cao-so.vis "Bắc: 240"
     expect_grep bao-cao-tong "$engine" vi-du/bao-cao-so.vis "tổng: 520"
     expect_grep bao-cao-prime "$engine" vi-du/bao-cao-so.vis "97 nguyên tố? true"
+    expect_grep bao-cao-kep "$engine" vi-du/bao-cao-so.vis "kẹp 130 vào 0..120: 120 (min 95, max 120)"
     expect_grep_nocap json-cau-hinh "$engine" vi-du/json-cau-hinh.vis "phiên bản: 0.2.0"
     expect_grep_nocap json-cau-hinh-don "$engine" vi-du/json-cau-hinh.vis "đã dọn"
     # Tránh emoji trong mẫu grep: `grep -F` trên MSYS/Windows không khớp non-BMP dù stdout đúng.
@@ -180,6 +181,8 @@ for engine in interp vm; do
     expect_grep danh-sach-nang-cao-max "$engine" vi-du/danh-sach-nang-cao.vis "cao nhất: An (9)"
     expect_grep danh-sach-nang-cao-count "$engine" vi-du/danh-sach-nang-cao.vis "số >=8: 2"
     expect_grep danh-sach-nang-cao-drop "$engine" vi-du/danh-sach-nang-cao.vis "bỏ while: [5, 3]"
+    expect_grep danh-sach-nang-cao-chen "$engine" vi-du/danh-sach-nang-cao.vis "chèn: [1, 2, 4]"
+    expect_grep danh-sach-nang-cao-tong "$engine" vi-du/danh-sach-nang-cao.vis "tổng điểm: 24"
     # Sóng ST-551 — ví dụ net/fs/sqlite chạy được ngay, không tiến trình nền.
     expect_grep_nocap mang-echo "$engine" vi-du/mang-echo.vis "client: pong"
     expect_grep_nocap tep-walk "$engine" vi-du/tep-walk.vis "walk: [a.txt, sub/, sub/c.txt, sub/d.md]"

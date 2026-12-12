@@ -19,3 +19,5 @@ fn main():
     print("lấy while: {list.take_while([1, 2, 5, 3], n => n < 4)}")
     print("bỏ đầu: {list.remove_at([1, 2, 3], 0)}")
     print("bỏ cuối: {list.remove_at([1, 2, 3], 2)}")
+    print("chèn: {list.insert([1, 4], 1, 2)}")
+    print("tổng điểm: {list.sum_by(ds, r => r.diem)}")

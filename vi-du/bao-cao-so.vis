@@ -21,6 +21,7 @@ fn main():
     print("số lần: {list.frequency(vung)}")
     print("gcd(84,30)={math.gcd(84, 30)} lcm(4,6)={math.lcm(4, 6)}")
     print("97 nguyên tố? {math.is_prime(97)}")
+    print("kẹp 130 vào 0..120: {math.clamp_int(130, 0, 120)} (min {math.min_int(95, 120)}, max {math.max_int(95, 120)})")
     match str.to_fixed(2.0 / 3.0, 3):
         Ok(s): print("2/3 = " + s)
         Err(e): print("lỗi: " + e.message)
