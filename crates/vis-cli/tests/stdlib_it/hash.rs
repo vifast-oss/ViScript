@@ -73,4 +73,5 @@ fn crc32_chan_sai_kieu() {
         String::from_utf8_lossy(&o.stderr)
     );
     assert!(out.contains("cần `bytes`, được `str`"), "{out}");
+    assert!(out.contains("bytes.from_str(s)"), "thiếu gợi ý: {out}");
 }

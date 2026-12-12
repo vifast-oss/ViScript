@@ -635,6 +635,25 @@ impl Checker<'_> {
         that: &Type,
         span: vis_syntax::Span,
     ) -> bool {
+        // **ST-703 (VD-754)**: `hash.crc32` nhận `bytes`; người dùng hay truyền `str`/`list[int]`.
+        if ngan == "hash.crc32" {
+            let goi_y = match that {
+                Type::Str => Some(" — gợi ý: `bytes.from_str(s)`"),
+                Type::List(_) => Some(" — gợi ý: `bytes.from_list(xs)` (trả `Result`)"),
+                _ => None,
+            };
+            if let Some(goi_y) = goi_y {
+                self.diag(
+                    MISMATCH,
+                    format!(
+                        "`std.hash.crc32`: cần `bytes`, được `{}`{goi_y}",
+                        self.show(that)
+                    ),
+                    span,
+                );
+                return true;
+            }
+        }
         if let vis_hir::stdlib::Ty::List(inner) = mong {
             if matches!(**inner, vis_hir::stdlib::Ty::Float)
                 && matches!(that, Type::List(e) if matches!(**e, Type::Int))
