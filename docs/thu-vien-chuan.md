@@ -173,7 +173,7 @@ fn main():
         None: print("thiếu")
 ```
 
-- NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, bỏ dòng trắng, lỗi nêu **dòng vật lý** và trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`. `json.encode_lines` là chiều ngược: mỗi phần tử compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; lỗi phần tử (NaN/±inf) ⇒ `Err` toàn bộ nêu chỉ số.
+- NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, **bỏ dòng trắng nhưng vẫn đếm dòng vật lý** (`"\n\n{...}\nbad"` báo dòng `3`), trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`. `json.encode_lines` là chiều ngược: nhận **`list[Json]`** (giá trị đã qua `json.decode`/`decode_lines` — map/float literal không tự thành `Json`), mỗi phần tử compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; lỗi phần tử (NaN/±inf) ⇒ `Err` toàn bộ nêu **chỉ số phần tử**.
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.
 - TOML: subset bảng/mảng bảng/dotted key/inline table; **date/time chưa hỗ trợ**.
@@ -268,8 +268,9 @@ Mẫu: [`../vi-du/url-truy-van.vis`](../vi-du/url-truy-van.vis),
 
 `bytes` là kiểu riêng, không phải `list[int]`; `bytes.to_str` giải mã UTF-8 **nghiêm
 ngặt** (lỗi ⇒ `Err`). `crypto.hex_encode` nhận `list[int]` byte; `bytes.hex` trả chuỗi
-hex của `bytes`, còn `bytes.from_hex` là nghịch đảo (nhận hoa/thường, lỗi nêu vị trí byte).
-`math.signum` giữ `±0.0` (khác `f64::signum`); `math.is_finite` bù `is_inf`/`is_nan`.
+hex của `bytes`, còn `bytes.from_hex` là nghịch đảo (nhận hoa/thường; lỗi nêu **vị trí byte 0-based trong chuỗi nguồn**: `"0"` ⇒ độ dài lẻ tại vị trí `1`, `"0g"` ⇒ ký tự không hợp lệ tại `1`; `""` ⇒ `Ok` rỗng).
+`math.signum` giữ **dấu** `±0.0` (khác `f64::signum`; `NaN`→`NaN`, `±inf`→`±1`);
+`math.is_finite` bù `is_inf`/`is_nan` — chỉ `false` cho `±inf`/`NaN`, `-0.0` vẫn `true`.
 
 ```python
 use std.base64
@@ -293,7 +294,7 @@ fn main():
             print(bytes.hex(bs))
         Err(e):
             print(e.show())
-    print(math.signum(-0.0) == 0.0)
+    print(math.signum(-0.0))
     print(math.is_finite(1.0))
 ```
 
@@ -336,6 +337,10 @@ Cần `use std.json` cho `json.get_path`. Mẫu đầy đủ:
 `math` là `f64`/`i64` thuần, không host: `atan`/`cbrt`/`tanh` bù bộ lượng giác, căn và
 hyperbolic; `signum` giữ `±0.0`, `is_finite` bù `is_inf`/`is_nan`.
 
+Biên IEEE (đã đo): `atan(±inf)=±π/2`, `atan(NaN)=NaN`, miền `(-π/2, π/2)`;
+`atan2` chọn đúng góc phần tư; `cbrt(-0.0)=-0.0` (`1/cbrt(-0.0)=-inf`), `cbrt(NaN)=NaN`;
+`tanh(-inf)=-1`, `tanh(+inf)=1`; `signum(NaN)=NaN`, `signum(±inf)=±1`.
+
 ```python
 use std.json
 use std.math
@@ -356,8 +361,8 @@ fn main():
         Err(e): print(e.message)
 ```
 
-`str.is_alphabetic(s)` kiểm **Unicode** (`char::is_alphabetic`), khác
-`str.is_ascii_alphabetic` chỉ `A-Z`/`a-z`:
+`str.is_alphabetic(s)` kiểm **Unicode** (`char::is_alphabetic`; `"a b"` ⇒ `false` vì khoảng trắng không phải chữ), khác
+`str.is_ascii_alphabetic` chỉ `A-Z`/`a-z`; lưu ý `str.is_ascii("")` ⇒ `true` còn bốn vị từ ASCII digit/alpha/alnum/whitespace trên `""` ⇒ `false`:
 
 ```python
 use std.str
@@ -377,12 +382,12 @@ fn main():
 | Ghi cấu hình an toàn | `fs.write_json` (compact, từ chối NaN) | `vi-du/json-cau-hinh.vis` |
 | Ghép đường dẫn | `path.join_all([...])` | `vi-du/duong-dan.vis` |
 | Nhóm và đếm | `list.group_by` / `list.frequency` | `vi-du/thong-ke.vis` |
-| Cắt chuỗi an toàn | `str.slice(s, a, b)` (scalar, clamp) | `vi-du/chuoi-bao-cao.vis` |
-| Cắt danh sách | `list.slice(xs, a, b)` (phần tử, clamp) | `vi-du/thong-ke.vis` |
+| Làm sạch/tách chuỗi | `str.trim` + `str.split_once` | `vi-du/chuoi-bao-cao.vis` |
+| Chia theo điều kiện | `list.partition(xs, p)` | `vi-du/thong-ke.vis` |
 | CSV có ngoặc kép | `csv.parse` / `csv.encode` | `vi-du/csv-tong-hop.vis` |
 | URL + query | `url.parse_query` / `url.build_query` | `vi-du/url-truy-van.vis` |
 | Băm/mã hoá | `crypto.sha256` / `base64.encode_str` | `vi-du/bytes-bam.vis` |
-| Đo thời gian | `time.monotonic_ms` + `format_duration` | `vi-du/thoi-gian.vis` |
+| Mốc UTC + khoảng | `time.from_utc` / `format_duration` | `vi-du/thoi-gian.vis` |
 
 ## 6. Lỗi thường gặp
 
