@@ -638,6 +638,7 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Tyck chối lambda 2 tham số / trả không `list`; runtime phòng vệ; `METHODS` 57→58.
 - Test `stdlib_it/list_flat_map.rs`: 2 ca (parity + chẩn đoán); doc `phuong-thuc-loi` 59 phương thức.
 - Cổng: `gate --fast` PASS; `vis-diff 100000` lech=0.
+- Toàn workspace: `RUST_TEST_THREADS=4 cargo test --workspace` **4740 passed / 0 failed / 5 ignored**. Lần chạy trước 8 ca HTTP/2 fail do `/tmp` đầy (`Disk quota exceeded`); dọn `/tmp/vis-*` rồi 8/8 PASS, xác nhận lỗi môi trường không phải mã.
 
 ## 103. Phụ lục — trang chuyển từ Swift (`ST-698`, `VD-750`)
 

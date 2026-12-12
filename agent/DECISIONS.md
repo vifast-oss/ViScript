@@ -10182,3 +10182,4 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hợp đồng**: `hash.crc32(bytes) -> int` — CRC-32/ISO-HDLC (IEEE, đa thức `0xEDB88320`), cùng giá trị Python `zlib.crc32`/Go `crc32.ChecksumIEEE`; kết quả `0..=4_294_967_295`; không mật mã, không trap.
 - **API**: API-STD `399 → 400`, module `26 → 27`; bảng `MODULES` thêm `hash`; `StdId::COUNT`/`FUNCS`/`StdId::ALL` 400; `agent/API-STD.txt` thêm `hash.crc32 (bytes) -> int`; SPEC §8.3 + COMPATIBILITY cập nhật.
 - **Test**: vector chuẩn (`""` 0, `"123456789"` 3421780262, câu fox 1095738169, `"Tiếng Việt"` 1010232344) + parity interp=VM; test `hash.crc32("x")` chối `bytes`.
+- **Workspace**: `cargo test --workspace` **4740 passed / 0 failed / 5 ignored**; 8 ca HTTP/2 từng fail do `/tmp` đầy (`Disk quota exceeded`), dọn `/tmp/vis-*` rồi 8/8 PASS.
