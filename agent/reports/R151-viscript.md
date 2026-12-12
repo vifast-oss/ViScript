@@ -254,3 +254,14 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   2 ca mới áp edit rồi `vis check` xanh (`s.has(1)`, `m.get_or("a", 0)`).
 - `cargo test -p vis-lsp`: **191 PASS**; gate PASS **4783** test; không đổi `API-STD`/`API-CODES`.
 - Các chẩn đoán khác mới có câu gợi ý dạng chữ (chưa có `Suggestion`) — mở rộng dần ở lát sau.
+
+## 15. B5c mở rộng: gợi ý trường `map`/`str` (ST-730)
+
+- `kiem_field` nhận thêm `name_span`; `goi_y_map_sua` trả thay thế một-span an toàn:
+  `length/size/count/len` → `len()`, `isEmpty` → `is_empty()`, `strip` → `trim()`,
+  `trimStart/stripStart/lstrip` → `trim_start()`, `trimEnd/stripEnd/rstrip` → `trim_end()`,
+  `toUpperCase` → `upper()`, `toLowerCase` → `lower()`.
+- Chỉ gợi ý khi tên có thay thế chắc chắn; các ca cần thêm đối số (`containsKey`, `put`, …)
+  vẫn chỉ có câu chữ.
+- 2 ca LSP mới (`m.length`, `s.isEmpty`) áp edit rồi `vis check` xanh; `vis-lsp` **193 PASS**;
+  gate PASS **4785**.
