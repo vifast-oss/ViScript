@@ -60,8 +60,8 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     // chi tiết trong `CHANGELOG.md` / `agent/archive/journal-pre-v040/vd260-report.md`. Assertion dưới khoá tổng.
     assert_eq!(
         FUNCS.len(),
-        391,
-        "bảng chữ ký phải đủ 391 hàm (VD-663: json.get_path_list/map + csv.column + fs.copy_all + sqlite.row_maps)"
+        392,
+        "bảng chữ ký phải đủ 392 hàm (VD-664: json.set_path)"
     );
 }
 

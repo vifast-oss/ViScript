@@ -289,6 +289,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         id @ (StdId::LogDebug | StdId::LogInfo | StdId::LogWarn | StdId::LogError | StdId::LogWithFields) => dispatch::log::goi(host, id, args, span),
         id @ (StdId::JsonPointer
         | StdId::JsonMergePatch
+        | StdId::JsonSetPath
         | StdId::JsonGetPath
         | StdId::JsonGetPathStr
         | StdId::JsonGetPathList

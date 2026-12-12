@@ -531,6 +531,8 @@ std_registry! {
     CsvColumn => "csv.column": [Ty::List(&Ty::List(&Ty::Str)), Ty::Int] -> Ty::List(&Ty::Str),
     FsCopyAll => "fs.copy_all": [Ty::Str, Ty::Str] -> Ty::ResultUnitStr,
     SqliteRowMaps => "sqlite.row_maps": [Ty::RowSet] -> Ty::List(&Ty::Map(&Ty::Str, &Ty::SqlValue)),
+    // ----- ST-597 (VD-664): đặt giá trị tại dot-path -----
+    JsonSetPath => "json.set_path": [Ty::Json, Ty::Str, Ty::Json] -> Ty::ResultJsonErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

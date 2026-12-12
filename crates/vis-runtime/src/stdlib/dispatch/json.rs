@@ -79,7 +79,7 @@ fn lay_pointer(args: &[Value], name: &str) -> Option<Value> {
     vis_core::json::patch::pointer(&args[0], ptr)
 }
 
-pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
+pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
         StdId::JsonGetPath => Ok(Value::opt(lay_node(args, name))),
@@ -266,6 +266,19 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             let _ = json_arg(args, 0, name);
             let _ = json_arg(args, 1, name);
             Ok(vis_core::json::patch::merge_patch(&args[0], &args[1]))
+        }
+        // **ST-597 (VD-664)**: đặt giá trị tại dot-path; lỗi dữ liệu ⇒ `Err(Error)`.
+        StdId::JsonSetPath => {
+            let _ = json_arg(args, 0, name);
+            let path = chuoi(name, &args[1], 1, span)?;
+            let _ = json_arg(args, 2, name);
+            match vis_core::json::patch::set_path(&args[0], path, &args[2]) {
+                Ok(v) => Ok(Value::ok(v)),
+                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: {e}"),
+                    None,
+                ))),
+            }
         }
         StdId::JsonIsNull => {
             let (variant, a) = json_arg(args, 0, name);
