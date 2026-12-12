@@ -964,6 +964,8 @@ ROUNDS[150] = {
         "ST-640": [],
         "ST-641": [],
         "ST-645": [],
+        "ST-643": [],
+        "ST-644": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -1048,6 +1050,8 @@ ROUNDS[150] = {
         "ST-640": "DONE: trang docs/xu-ly-kieu-va-match.md; smoke 127, docs 289/74",
         "ST-641": "DONE: trang docs/xu-ly-du-an.md; smoke 127, docs 289/74",
         "ST-645": "DONE: goi y sorted/sum/min/max/zip/enumerate; lang_it 695",
+        "ST-643": "DONE: trang docs/xu-ly-trait.md; smoke 139, docs 294/76",
+        "ST-644": "DONE: trang docs/xu-ly-bat-dong-bo.md; smoke 139, docs 294/76",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {
