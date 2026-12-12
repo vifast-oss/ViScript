@@ -10280,3 +10280,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **API freeze**: `API-STD` `401 → 409` (3 crypto + 2 proc + 3 time); module giữ **27**; `API-CODES` không đổi. Sinh lại `agent/API-STD.txt` bằng `VIS_FREEZE_REGEN=1` sau khi code xanh; commit `[ST-00]` tách khỏi `[ST-###a]`.
 - **Bằng chứng bắt buộc**: parse/check/run hai engine (interp ≡ VM); ca âm miền `n`/mã thoát; test/std mới; gate `--fast`; `vis-diff 100000` `lech=0` (chạm runtime).
 - **Không làm**: HTTPS server/HTTP2/keep-alive; `rand.*` vẫn là PRNG phi mã hoá; tag/release PAUSED giữ nguyên.
+
+### VD-766 — ST-732: server HTTP/1.1 trong `std.http` PA-A + `http.resp` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `ADR-018` đã được duyệt PA-A qua `VD-765` nhưng hoãn triển khai; nay làm. Handler cần trả `HttpResp`, nhưng map literal ViScript **đồng nhất kiểu** nên không viết trực tiếp được map trộn `int`/`map`/`str`; thêm `http.resp` để dựng đáp (tên mới, VD này nêu đích danh).
+- **Quyết định**: thêm 3 hàm `http.serve(addr, fn(HttpReq) -> HttpResp)`, `http.serve_once` (đúng một kết nối), `http.resp(status, headers, body)`; `Ty::HttpReq` hạ `map[str, {error}]`, `Ty::FnHttpReqResp` hạ `Type::Error` (tầng chạy kiểm như `FnKhoa`). Parse/dựng đáp thuần byte ở `vis-http::server`; vòng lặp I/O ở `vis-runtime::stdlib::http_server` qua `NetHost` + `Host::call`.
+- **Giới hạn fail-closed**: header + dòng yêu cầu 64 KiB ⇒ 431; body 8 MiB ⇒ 413; `Content-Length` + `Transfer-Encoding` cùng lúc ⇒ 400; chunked ⇒ 501; mỗi lần đọc 5 000 ms ⇒ 408; tối đa 100 header; một kết nối một yêu cầu. Handler trap ⇒ log stderr + 500 rồi **tiếp tục** (một request hỏng không giết server); `Content-Length`/`Transfer-Encoding` do handler đặt bị bỏ, runtime tự tính (chống response splitting).
+- **Cap**: cần `cap[Net]` như `net.listen`; lỗi `[quyền]` ⇒ trap `VS0604` (dùng `hop_nhat_fs`), lỗi bind khác ⇒ `Err` dữ liệu; WASI ⇒ `VS0604`.
+- **API freeze**: `API-STD` `409 → 412` (3 hàm), module giữ **27**; `API-CODES` không đổi; 0 dep/0 `unsafe`; không đổi `VBC1`/`Value`.
+- **Bằng chứng bắt buộc**: 6 unit test parse/dựng đáp; 4 ca E2E loopback (serve_once parity interp≡VM, trap→500→200, 431/413/501/400 rồi 200, thiếu cap `VS0604` hai engine); `vi-du/http-server.vis`; docs `xu-ly-http.md` §8 + `thu-vien-chuan.md`; gate `--fast`; `vis-diff 100000` `lech=0`.
+- **Không làm**: TLS/HTTP2/keep-alive/chunked/đa kết nối (PA-B sau); không đổi `std.net`.

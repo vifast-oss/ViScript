@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **754** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **755** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -768,3 +768,4 @@
 | VD-763 | ST-712: `vis bundle --verify` / `--list` | đã chốt | 10256 |
 | VD-764 | Kế hoạch tương lai `v0.5.0 → v1.0.0` (Agent 0, 2026-12-13) | đã chốt | 10265 |
 | VD-765 | Chấp thuận PA-A ADR-015..018: CSPRNG, `proc.pid/exit`, thời gian dân dụng (Agent 0, 2026-12-13) | đã chốt | 10273 |
+| VD-766 | ST-732: server HTTP/1.1 trong `std.http` PA-A + `http.resp` (Agent 0, 2026-12-13) | đã chốt | 10284 |

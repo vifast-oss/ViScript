@@ -288,3 +288,21 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - **Sự cố cổng (ghi lại)**: lần 1 đỏ `host_parity` (bảng 95 thiếu 3 hàm `time`), lần 2 đỏ
   `StdId::COUNT` 401, lần 3 đỏ `FUNCS.len()` 401 + `proc.exit` trả `unit`; đã sửa đúng chỗ
   (không nới test) rồi xanh.
+
+## 17. Pha B — B1: server HTTP/1.1 `http.serve`/`serve_once`/`resp` (ST-732)
+
+- **`VD-766`**: triển khai `ADR-018` PA-A. Parse + dựng đáp thuần byte trong
+  `crates/vis-http/src/server.rs` (unit test 6 ca); vòng lặp I/O trong
+  `vis-runtime/src/stdlib/http_server.rs` qua `NetHost` + `Host::call`.
+- 3 hàm: `http.serve` (vô hạn), `http.serve_once` (một kết nối), `http.resp(status, headers, body)`
+  — hàm thứ ba cần vì map literal ViScript **đồng nhất kiểu**, không dựng trực tiếp được map trộn
+  `int`/map/str. `Ty::HttpReq`, `Ty::FnHttpReqResp` thêm vào bảng kiểu.
+- Trần fail-closed: header 64 KiB/431, body 8 MiB/413, 100 header/431, đọc 5 s/408, CL+TE/400,
+  chunked/501; một kết nối một yêu cầu; handler trap ⇒ stderr + 500 rồi tiếp tục; bỏ
+  `Content-Length`/`Transfer-Encoding` do handler đặt và tự tính lại. `cap[Net]` ⇒ `VS0604`.
+- **Bằng chứng**: 4 ca E2E loopback (`serve_once` parity interp ≡ VM + percent-decode; trap ⇒ 500
+  rồi 200; 4 lỗi giao thức rồi vẫn 200; thiếu cap `VS0604` hai engine); `vi-du/http-server.vis`
+  chạy thật với `curl`; docs `xu-ly-http.md` §8 + `thu-vien-chuan.md`.
+- **Cổng**: `gate --fast` PASS **4799** test, smoke **256/256**; `vis-diff 100000` `lech=0`;
+  `API-STD` `409 → 412`, module 27;
+  `API-CODES` không đổi; 0 dep/0 `unsafe`.

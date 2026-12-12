@@ -3,7 +3,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`ACCEPTED`** — Agent 0 duyệt **PA-A** qua **`VD-765`** (2026-12-13); lát **B1** **triển khai sau** (server lớn hơn, giữ tuần tự) — `API-STD` chưa đổi cho tới khi làm |
+| **Trạng thái** | **`ACCEPTED` + đã triển khai** — duyệt PA-A qua **`VD-765`**; thi công ở **`ST-732a/b`** theo **`VD-766`** (thêm `http.resp`; `API-STD` `409 → 412`) |
 | **Căn cứ** | `VD-764` §Pha B (B1: `std.http.serve` + `serve_once`, `HttpReq`, dùng lại `HttpResp`); `agent/KE-HOACH-v0.5-v1.0.md:58,116`; bài học `#25` (trần header); `ADR-008` (dải UTC chỉ liên quan ví dụ) |
 | **Phạm vi** | **Additive**: `API-STD` `401 → 404`; module giữ **27**; **0** dep; **0** `unsafe`; **0** đổi `VBC1`/`Value`/`API-CODES`; thêm **2** biến thể `Ty` (`HttpReq`, `FnHttpReqResp`) |
 
