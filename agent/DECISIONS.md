@@ -9235,3 +9235,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hiện trạng (đã kiểm)**: catalog Rust const 57 mã × `vi/en/ja` (`vis-diag/src/books.rs`, `codes.rs`, 0 dep); CLI `vis explain <mã> --lang vi|en|ja`, `--list`, `--json`, fail-closed exit 2 khi mã/lang sai (`vis-cli/src/main.rs`); test vét cạn 57×3 (`cli_it/explain_moi.rs::toan_bo_so_du_ba_ngon_ngu`, `--list` 57 dòng đúng thứ tự, `--lang` sai); thông điệp runtime `Diagnostic.message` **vẫn tiếng Việt có chủ đích**, không trộn.
 - **Quyết định**: giữ phạm vi phase 1; không thêm env/config ngôn ngữ, không dịch runtime; mở lại khi có sóng i18n riêng với `MsgId`/golden byte + tiêu chí phủ mã (ước 6–10 ngày theo `docs/chan-doan-da-ngu.md`).
 - **Không đổi**: API-STD/ABI/VBC1; không dep mới.
+
+### VD-635 — Sóng ST-554 F3: bitmap BMP cho `str.trim*_matches` chuỗi dài *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `trim-matches` là bench VM đắt nhất (22–25 ms); nút thắt `trim.rs` dựng `Vec<char>` sắp xếp rồi `binary_search` cho **từng** scalar khi tập > 8 (2 triệu scalar × ~10 so sánh). Muse đo tách: binary-search 16,3 ms vs bitmap 2,2 ms trên đúng dữ liệu bench; Iceman cùng hướng F3.
+- **Vá**: `TapBmp` — bitmap 64K bit (8 KiB) cho BMP, scalar astral (hiếm) giữ `Vec<char>` đã sắp + binary-search; chỉ dùng khi `chars > 8` **và** `s.len() > 4096` (chuỗi ngắn giữ đường cũ, tránh hồi quy cấp phát). 0 đổi ngữ nghĩa tập scalar; 0 đổi VBC1/FastOp.
+- **A/B release `ps`** (`taskset -c 2`, median 7): `trim-matches` **22→8 ms (−63,6%)**; `listbench/mapbench/writebench/sieve/fib_rec` **0,0%**; stdout không đổi.
+- **Test**: ca `bitmap_chuoi_dai_khop_tuyen_tinh` đối chiếu tuyến tính trên chuỗi >4096 byte + astral; toàn bộ 27 test trim cũ xanh; gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 72,7 s).
+- **Không đổi**: API-STD 340/VBC1/ABI/Value 32 B; không dep mới.
