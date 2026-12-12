@@ -29,10 +29,21 @@ Kết quả (1.499 → 4 tệp, tổng 1.521 dòng gồm header/mod):
   **nội bộ** `tyck::hop`, không mở API crate.
 - `lang_it` **701 passed**, `types_it` **225 passed** (không đổi số ca).
 
-## 2. A2 — ratchet R1-mềm trong `vis-dev rules`
+## 2. A2 — ratchet R1-mềm trong `vis-dev rules` (`ST-714`)
 
 Mục tiêu: tệp `src/` > 1.000 dòng ⇒ đỏ, trừ allowlist ghi **trần dòng hiện tại** (chỉ giảm);
 ca âm trong `test/fixtures/run_fixtures.sh`.
+
+Kết quả:
+
+- Thêm `rule_r1_ratchet` (**chỉ** `crates/*/src/**/*.rs`; prune `target/`; bash 3.2, không `declare -A`)
+  gọi sau R10 trong `run_rules`; R1 cứng 1.500 giữ nguyên.
+- Allowlist [`test/gate/r1-tran-src.txt`](../../test/gate/r1-tran-src.txt) + sidecar `.license`:
+  header `đóng băng 8 mục`, mỗi dòng `<path>\t<trần>`; trần = **đúng** `wc -l`.
+- Bất biến máy kiểm: thiếu allowlist/trần lệch thực tế/mục thừa/header lệch/ngoài allowlist ⇒ đỏ;
+  **tăng trần bị chặn** bằng so với bản ở `HEAD` (hoặc `VIS_R1_BASE`), mục mới > 1.000 ⇒ đỏ.
+- Fixtures: 6 ca mới (thiếu allowlist, ngoài allowlist, tăng trần, mục thừa, header lệch, đúng trần xanh);
+  `test/fixtures/run_fixtures.sh` **PASS** (30 ca).
 
 ## 3. Kiểm chứng
 
