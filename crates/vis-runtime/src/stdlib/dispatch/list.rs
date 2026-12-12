@@ -462,16 +462,18 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             Ok(Value::list(out))
         }
         // **ST-569 (VD-647)**: `min_by`/`max_by` — gọi khoá **một lần**/phần tử, so bằng
-        // `cmp_value`; rỗng ⇒ `None`; hoà giữ **phần tử đầu**; khoá phải `int`/`str`.
+        // `cmp_value`; rỗng ⇒ `None`; hoà giữ **phần tử đầu**.
+        // **ST-676 (VD-728)**: khoá so sánh được (`int`/`float`/`size`/`duration`/`percent`/
+        // `str`/`char`/`bytes`/`path`), cùng chính sách shell `sort_by`; bool/NaN ⇒ `VS0501`.
         StdId::ListMinBy | StdId::ListMaxBy => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let lay_max = id == StdId::ListMaxBy;
             let mut tot: Option<(Value, Value)> = None;
             for x in xs.iter() {
                 let k = host.call_1(&args[1], x.clone(), span)?;
-                if !matches!(k, Value::Int(_) | Value::Str(_)) {
+                if matches!(k, Value::Bool(_)) || k.cmp_value(&k).is_none() {
                     return Err(loi(
-                        format!("`{name}`: khoá phải `int` hoặc `str`, được `{}`", k.show()),
+                        format!("`{name}`: khoá không so được: `{}`", k.show()),
                         span,
                     ));
                 }

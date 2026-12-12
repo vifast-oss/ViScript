@@ -114,3 +114,28 @@ fn main():
     assert_ne!(chay("interp-am", am, false).0, 0);
     assert_ne!(chay("vm-am", am, true).0, 0);
 }
+
+#[test]
+fn min_max_by_khoa_float_va_so_sanh_duoc() {
+    let src = r#"use std.list
+
+fn main():
+    match list.min_by([9.5, 8.0, 8.0], x => x):
+        Some(v): print(v)
+        None: print("none")
+    match list.max_by([9.5, 8.0, 10.5], x => x):
+        Some(v): print(v)
+        None: print("none")
+    match list.max_by([{ten: "A", diem: 8.5}, {ten: "B", diem: 9.5}], r => r.diem):
+        Some(r): print(r.ten)
+        None: print("none")
+    print(list.min_by([], x => x))
+"#;
+    let (ci, oi, ei) = chay("float-interp", src, false);
+    let (cv, ov, ev) = chay("float-vm", src, true);
+    assert_eq!(ci, 0, "[interp] exit {ci}, stderr: {ei}");
+    assert_eq!(cv, 0, "[vm] exit {cv}, stderr: {ev}");
+    let mong = "8\n10.5\nB\nNone\n";
+    assert_eq!(oi, mong, "[interp] stdout khác kỳ vọng");
+    assert_eq!(oi, ov, "VM khác byte stdout");
+}
