@@ -40,7 +40,7 @@ fn main():
             Err(e): print("regex: " + e.message)
         i += 1
     print("dòng={len(dong)} lỗi={loi} tổng_ms={tong_ms}")
-    let khoa = dem.keys()
+    let khoa = map.keys_sorted(dem)   # thứ tự byte, ổn định
     var j = 0
     while j < len(khoa):
         print("{khoa[j]}={dem[khoa[j]]}")

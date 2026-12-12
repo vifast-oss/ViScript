@@ -2,6 +2,7 @@
 # Báo cáo TSV mẫu: `std.csv.parse_with` + `std.csv.encode_with`.
 # Chạy: ./vis run vi-du/tsv-report.vis
 use std.csv
+use std.map
 use std.str
 
 fn main():
@@ -19,7 +20,7 @@ fn main():
         tong[ten] = tong.get_or(ten, 0) + so
         i += 1
     var ra: list[list[str]] = [["khu vực", "doanh thu"]]
-    let khoa = tong.keys()
+    let khoa = map.keys_sorted(tong)   # thứ tự byte, ổn định
     var j = 0
     while j < len(khoa):
         ra.push([khoa[j], "{tong[khoa[j]]}"])
