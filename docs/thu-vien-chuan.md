@@ -218,9 +218,7 @@ fn main():
     let v = match json.decode(r"""{"a":{"b":1},"arr":[1]}"""):
         Ok(v): v
         Err(e): panic(e.message)
-    let x = match json.decode("\"x\""):
-        Ok(v): v
-        Err(e): panic(e.message)
+    let x = Json.Str("x")
     # set_path: dot-path; tạo Obj trung gian; Arr chỉ idx < len; Null được ĐẶT (không xoá).
     match json.set_path(v, "a.b", x):
         Ok(j):

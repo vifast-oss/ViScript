@@ -11,6 +11,8 @@ Danh sách chữ ký đầy đủ ở [`thu-vien-chuan.md`](thu-vien-chuan.md) �
 
 `json.decode` nhận **một chuỗi JSON strict** và trả `Result[Json, Error]`; `json.encode`
 ngược lại (compact), `json.encode_pretty` thụt dòng. Lỗi cú pháp là `Err` dữ liệu — không trap.
+Tạo `Json` trực tiếp bằng constructor của enum: `Json.Num(9090)` (int hoặc float),
+`Json.Str("x")`, `Json.Bool(true)`, `Json.Null()`, `Json.Arr([...])`, `Json.Obj({"k": …})`.
 
 ```python
 use std.json
@@ -57,11 +59,6 @@ thật (khác `merge_patch`).
 ```python
 use std.json
 
-fn num(n: int) -> Json:
-    match json.decode(str(n)):
-        Ok(v): v
-        Err(e): panic(e.message)
-
 fn enc(j: Json) -> str:
     match json.encode(j):
         Ok(s): s
@@ -71,7 +68,7 @@ fn main():
     let v = match json.decode(r"""{"server":{"port":8080}}"""):
         Ok(v): v
         Err(e): panic(e.message)
-    let moi = match json.set_path(v, "server.port", num(9090)):
+    let moi = match json.set_path(v, "server.port", Json.Num(9090)):
         Ok(j): j
         Err(e): panic(e.message)
     let xoa = match json.remove_path(moi, "server.port"):
@@ -91,16 +88,11 @@ Trong đoạn, `/` viết `~1`, `~` viết `~0`. `-` (append) **không** hỗ tr
 ```python
 use std.json
 
-fn num(n: int) -> Json:
-    match json.decode(str(n)):
-        Ok(v): v
-        Err(e): panic(e.message)
-
 fn main():
     let v = match json.decode(r"""{"server":{"host":"127.0.0.1","port":8080},"a.b":1}"""):
         Ok(v): v
         Err(e): panic(e.message)
-    let v2 = match json.set_pointer(v, "/a.b", num(7)):
+    let v2 = match json.set_pointer(v, "/a.b", Json.Num(7)):
         Ok(j): j
         Err(e): panic(e.message)
     let v3 = match json.remove_pointer(v2, "/server/host"):
