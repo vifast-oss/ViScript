@@ -10175,3 +10175,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hợp đồng**: `xs.filter_map(f)` với `f: T -> U?`, bỏ `None`, giữ payload `Some`, trả `list[U]`, giữ thứ tự, COW.
 - **Chẩn đoán**: lambda 2 tham số / trả không `Option` ⇒ `VS0412` nêu kiểu thật; runtime phòng vệ; contextual typing cho tham số lambda (thêm `filter_map` vào `hof_elem_ky_vong`, cùng `map`/`flat_map`).
 - **Bảng**: `METHODS` 58→60 hàng (list + stream), docs 61 phương thức; test `stdlib_it/list_filter_map.rs` + `stream_filter_map.rs` (4 ca parity/chẩn đoán/lười).
+
+### VD-753 — ST-702: `std.hash.crc32` (module 27) *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: thiếu checksum nhanh cho tải file/cache key; `crypto.sha256` đúng nhưng nặng và không cần chống giả mạo.
+- **Hợp đồng**: `hash.crc32(bytes) -> int` — CRC-32/ISO-HDLC (IEEE, đa thức `0xEDB88320`), cùng giá trị Python `zlib.crc32`/Go `crc32.ChecksumIEEE`; kết quả `0..=4_294_967_295`; không mật mã, không trap.
+- **API**: API-STD `399 → 400`, module `26 → 27`; bảng `MODULES` thêm `hash`; `StdId::COUNT`/`FUNCS`/`StdId::ALL` 400; `agent/API-STD.txt` thêm `hash.crc32 (bytes) -> int`; SPEC §8.3 + COMPATIBILITY cập nhật.
+- **Test**: vector chuẩn (`""` 0, `"123456789"` 3421780262, câu fox 1095738169, `"Tiếng Việt"` 1010232344) + parity interp=VM; test `hash.crc32("x")` chối `bytes`.

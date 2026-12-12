@@ -5,7 +5,8 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **399 hàm / 26 module** (`API-STD = 399`, sau `ST-594/VD-663`
+Mốc hiện tại trên `main`: **400 hàm / 27 module** (`API-STD = 400`, sau `ST-702/VD-753`
+thêm `hash.crc32`; trước đó `ST-594/VD-663`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -72,7 +73,7 @@ fn main():
 `Error` là bản ghi dựng sẵn `{ message: str, source: Error?, span: Span? }`; in lỗi bằng
 `e.message`, không nối chuỗi `e` trực tiếp.
 
-## 3. Bản đồ 26 module
+## 3. Bản đồ 27 module
 
 | Module | Nhóm | Hàm tiêu biểu |
 |---|---|---|
@@ -91,6 +92,7 @@ fn main():
 | `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `exp2`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
 | `std.bytes` | Byte thô | `from_str`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
 | `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
+| `std.hash` | Checksum (không mật mã) | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
 | `std.base64` | Base64 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |
 | `std.env` | Môi trường | `get`, `get_or`, `require`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
 | `std.io` | Vào/ra | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |

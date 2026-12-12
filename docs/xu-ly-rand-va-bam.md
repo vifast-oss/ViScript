@@ -121,7 +121,26 @@ fn main():
         Err(e): print("sai bảng: " + e.message)
 ```
 
-## 7. Chọn nhanh & bẫy
+## 7. Checksum nhanh: `hash.crc32`
+
+`hash.crc32(bytes)` trả **CRC-32/ISO-HDLC (IEEE)** dạng `int` không dấu `0..=4294967295`,
+cùng giá trị với Python `zlib.crc32`, Go `crc32.ChecksumIEEE`, C# `System.IO.Hashing.Crc32`.
+Đây là checksum **không mật mã**: dùng kiểm tra tải file/cache key/phát hiện sửa bit, **không**
+dùng thay `crypto.sha256` khi cần chống giả mạo. Đầu vào là `bytes`; chuỗi đổi bằng
+`bytes.from_str`.
+
+```python
+use std.bytes
+use std.hash
+
+fn main():
+    print(hash.crc32(bytes.from_str("")))                         # 0
+    print(hash.crc32(bytes.from_str("123456789")))                # 3421780262 (0xCBF43926)
+    print(hash.crc32(bytes.from_str("The quick brown fox jumps over the lazy dog")))
+    print(hash.crc32(bytes.from_str("Tiếng Việt")))               # 1010232344
+```
+
+## 8. Chọn nhanh & bẫy
 
 | Nhu cầu | Dùng |
 |---|---|
@@ -130,6 +149,7 @@ fn main():
 | MAC có khoá | `crypto.hmac_sha256`/`hmac_sha512` |
 | So sánh MAC/token | `crypto.ct_eq` |
 | Nhị phân ↔ text | `base64.encode_str`/`decode_str` (chuẩn), `encode_url`/`decode_url` |
+| Checksum tải file/cache key | `hash.crc32(bytes)` (không mật mã) |
 | Hex ↔ bytes | `bytes.hex`/`from_hex`, `crypto.hex_encode`/`hex_decode` |
 
 Bẫy thường gặp:
@@ -138,6 +158,7 @@ Bẫy thường gặp:
 - **`shuffle` không tại chỗ** — phải gán kết quả; list gốc giữ nguyên.
 - **`rand.bytes` trả `list[int]`**, không phải `bytes`; `rand.int` lấy **cả** `min` và `max`.
 - **`bytes` ≠ `list[int]`** — dùng `bytes.list`/`from_list`, đừng truyền thẳng.
+- **CRC-32 không chống giả mạo** — kẻ tấn công sửa dữ liệu kèm checksum; dùng `crypto.sha256`/HMAC khi cần toàn vẹn có xác thực.
 - **Base64 URL-safe khác bảng chuẩn** và thiếu padding; giải mã chéo bảng ⇒ `Err`.
 - **HMAC chỉ nhận `str`**; dữ liệu nhị phân phải hex/base64 trước, và key là đối số **đầu**.
 - **`ct_eq` chỉ `str, str`**, vẫn lộ độ dài; không thay `==` cho dữ liệu thường.

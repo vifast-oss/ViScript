@@ -658,3 +658,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Contextual typing tham số lambda; tyck chối lambda 2 tham số/trả không `Option`; runtime phòng vệ.
 - Test `stdlib_it/list_filter_map.rs` + `stream_filter_map.rs` 4 ca; `METHODS` 58→60; docs 61 phương thức.
 - Cổng: `gate --fast` PASS; `vis-diff 100000` lech=0.
+
+## 106. Phụ lục — `std.hash.crc32` (`ST-702`, `VD-753`)
+
+- `hash.crc32(bytes) -> int`: CRC-32/ISO-HDLC IEEE; khớp Python `zlib.crc32`/Go `crc32.ChecksumIEEE`; `0..=4294967295`; không mật mã.
+- Vector: `""` 0, `"123456789"` 3421780262, fox 1095738169, `"Tiếng Việt"` 1010232344; parity interp=VM.
+- API-STD `399→400`, module `26→27`; `StdId::COUNT` 400; SPEC §8.3/COMPATIBILITY/CHANGELOG/docs cập nhật.
+- Cổng: `gate --fast` PASS; `vis-diff 100000` lech=0.
