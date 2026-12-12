@@ -276,3 +276,33 @@ fn hai_loi_doc_lap_giu_thu_tu_va_khong_panic() {
     );
     assert_eq!(d[1].1, 22, "lỗi 2 tại `@` (byte 22): {d:?}");
 }
+
+#[test]
+fn gan_trong_dieu_kien_if_while_goi_y_so_sanh() {
+    // **ST-604 (VD-670)**: `if/while/elif x = …` ⇒ `VS0201` + gợi ý `==`.
+    let co_loi = [
+        "if x = 5:\n    print(x)\n",
+        "while x = 5:\n    print(x)\n",
+        "if x:\n    print(1)\nelif y = 2:\n    print(2)\n",
+    ];
+    for src in co_loi {
+        let ds = diags(src);
+        assert!(
+            ds.iter()
+                .any(|(c, _, m)| c == "VS0201" && m.contains("so sánh dùng `==`")),
+            "phải có gợi ý `==` cho {src:?}: {ds:?}"
+        );
+    }
+    // `if let` và so sánh đúng không được mang gợi ý này.
+    let sach = [
+        "if let v = x:\n    print(v)\n",
+        "if x == 5:\n    print(x)\n",
+    ];
+    for src in sach {
+        let ds = diags(src);
+        assert!(
+            ds.iter().all(|(_, _, m)| !m.contains("so sánh dùng `==`")),
+            "không được gợi ý sai cho {src:?}: {ds:?}"
+        );
+    }
+}

@@ -294,7 +294,7 @@ impl<'a> Parser<'a> {
         // **ST-226 (R18b)**: `while let PAT = EXPR:` — dùng chung `if_cond` với `if let`/`elif`.
         let e = self.if_cond()?;
         Self::push_node(&mut elems, e);
-        elems.push(self.expect_punct(":")?);
+        elems.push(self.expect_colon_dieu_kien()?);
         let s = self.suite()?;
         Self::push_node(&mut elems, s);
         Ok(self.node(NodeKind::WhileStmt, elems))
@@ -323,14 +323,14 @@ impl<'a> Parser<'a> {
         let mut elems = vec![self.expect_kw("if")?];
         let c = self.if_cond()?;
         Self::push_node(&mut elems, c);
-        elems.push(self.expect_punct(":")?);
+        elems.push(self.expect_colon_dieu_kien()?);
         let s = self.suite()?;
         Self::push_node(&mut elems, s);
         while self.at_kw("elif") {
             let mut arm = vec![self.bump()];
             let c = self.if_cond()?;
             Self::push_node(&mut arm, c);
-            arm.push(self.expect_punct(":")?);
+            arm.push(self.expect_colon_dieu_kien()?);
             let s = self.suite()?;
             Self::push_node(&mut arm, s);
             Self::push_node(&mut elems, self.node(NodeKind::ElifArm, arm));

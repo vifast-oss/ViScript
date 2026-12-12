@@ -165,6 +165,18 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// **ST-604 (VD-670)** — dấu `:` sau điều kiện `if`/`elif`/`while`; gặp `=` (không phải
+    /// `if let`) thì thêm gợi ý `==`, giữ nguyên mã `VS0201`.
+    pub(super) fn expect_colon_dieu_kien(&mut self) -> PResult<Elem> {
+        if self.at_punct("=") {
+            return Err(self.err_here(
+                "mong `:`, thật `=` — gợi ý: so sánh dùng `==` (gán không phải biểu thức)"
+                    .to_string(),
+            ));
+        }
+        self.expect_punct(":")
+    }
+
     pub(super) fn expect_kw(&mut self, s: &str) -> PResult<Elem> {
         if self.at_kw(s) {
             Ok(self.bump())

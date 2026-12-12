@@ -459,3 +459,24 @@ fn du_80_ca() {
     let n = LITERAL.len() + SO_HOC.len() + SO_SANH_LOGIC.len() + KIEN_TRUC.len() + HAM.len();
     assert!(n >= 80, "bảng ca phải ≥ 80, thật {n}");
 }
+
+#[test]
+fn goi_y_map_dung_index_thay_vi_truong() {
+    // **ST-604 (VD-670)**: `.a` trên `map[str, int]` ⇒ `VS0403` + gợi ý `["a"]`.
+    let src = "fn main():\n    let m = {\"a\": 1}\n    print(m.a)\n";
+    let (out, _) = run(src);
+    let msgs: Vec<&str> = out.diags.iter().map(|d| d.message.as_str()).collect();
+    assert!(
+        msgs.iter()
+            .any(|m| m.contains("không có trường `a`") && m.contains("[\"a\"]")),
+        "phải có gợi ý map: {msgs:?}"
+    );
+    // Không gợi ý bừa cho `list[int]`.
+    let src2 = "fn main():\n    let xs = [1]\n    print(xs.a)\n";
+    let (out2, _) = run(src2);
+    assert!(
+        out2.diags.iter().all(|d| !d.message.contains("[\"a\"]")),
+        "list không được gợi ý index: {:?}",
+        out2.diags.iter().map(|d| &d.message).collect::<Vec<_>>()
+    );
+}

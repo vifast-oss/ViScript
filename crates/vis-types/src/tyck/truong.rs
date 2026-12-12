@@ -200,7 +200,11 @@ impl<'a> Checker<'a> {
                         // của bản ghi"); chỉ bản ghi/enum mới dùng `VS0405` (ST-50).
                         self.diag(
                             NO_FIELD,
-                            format!("`{}` không có trường `{name}`", self.show(other)),
+                            format!(
+                                "`{}` không có trường `{name}`{}",
+                                self.show(other),
+                                Self::goi_y_map(other, name)
+                            ),
                             span,
                         );
                         Type::Error
@@ -211,11 +215,25 @@ impl<'a> Checker<'a> {
                 // Kiểu **không phải bản ghi** ⇒ `VS0403` như trước (ST-50 giữ nghĩa cũ).
                 self.diag(
                     NO_FIELD,
-                    format!("`{}` không có trường `{name}`", self.show(other)),
+                    format!(
+                        "`{}` không có trường `{name}`{}",
+                        self.show(other),
+                        Self::goi_y_map(other, name)
+                    ),
                     span,
                 );
                 Type::Error
             }
+        }
+    }
+
+    /// **ST-604 (VD-670)** — gợi ý khi truy cập `.khoá` trên `map[str, V]`: phải dùng `["khoá"]`.
+    fn goi_y_map(t: &Type, name: &str) -> String {
+        match t {
+            Type::Map(k, _) if matches!(**k, Type::Str) => {
+                format!(" — gợi ý: truy cập phần tử map dùng [\"{name}\"]")
+            }
+            _ => String::new(),
         }
     }
 

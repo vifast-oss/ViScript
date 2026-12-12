@@ -703,14 +703,14 @@ impl<'a> Parser<'a> {
         let mut elems = vec![self.expect_kw("if")?];
         let cond = self.if_cond()?;
         elems.push(Elem::Node(Box::new(cond)));
-        elems.push(self.expect_punct(":")?);
+        elems.push(self.expect_colon_dieu_kien()?);
         let then = self.suite()?;
         elems.push(Elem::Node(Box::new(then)));
         while self.at_kw("elif") {
             let mut arm = vec![self.bump()];
             let c = self.if_cond()?;
             arm.push(Elem::Node(Box::new(c)));
-            arm.push(self.expect_punct(":")?);
+            arm.push(self.expect_colon_dieu_kien()?);
             arm.push(Elem::Node(Box::new(self.suite()?)));
             elems.push(Elem::Node(Box::new(self.node(NodeKind::ElifArm, arm))));
         }
