@@ -477,3 +477,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-bytes-va-ma-hoa.md`: literal `b"…"`, `from_str/from_hex/from_list`, hex/list, `slice/concat/index_of`, `to_str` nghiêm ngặt, JSON lossy, base64 chuẩn/URL (decode nới padding), `sha256(str)` vs `sha256_bytes(list)`, HMAC `(key,msg)` chỉ `str`, `ct_eq`, chỉ số lỗi 0/1-based.
 - `docs/xu-ly-generic.md`: hàm generic (không ép khi gọi tường minh), record/enum generic, `impl Hop[T]`, lồng & `Pair[B,A]`, đệ quy hàm; giới hạn đệ quy kiểu, bound chưa enforce, `derives` generic `VS0403`, không variadic generic.
 - `doc-python-smoke` **201 khối**; `docs-check` **349 liên kết / 87 tệp**.
+
+## 75. Phụ lục — gợi ý `get` hai đối số (`ST-666`, `VD-721`)
+
+- `m.get(k, mặc_định)` ⇒ gợi ý `get_or(k, mặc_định)`; `xs.get(i, mặc_định)` ⇒ `xs.get(i) ?? mặc_định`.
+- Giữ mã `VS0401`; vẫn kiểm kiểu đối số đầu và trả `Option`.
+- `st592_chan_doan` thêm 1 test 3 ca; `lang_it` **699→700**; gate PASS, `vis-diff 100000` `lech=0`.

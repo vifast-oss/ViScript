@@ -157,6 +157,7 @@ fn main():
 Bẫy thường gặp:
 
 - **`m[k]` thiếu khoá là trap `VS0503`**, không phải `None` — dùng `get`/`get_or`.
+- **`m.get(k, mặc_định)` kiểu Python là `VS0401`** — map chỉ `get(k)`; dùng `get_or(k, mặc_định)`.
 - **`insert`/`remove`/`add` là COW** — quên gán lại là mất kết quả; `var m[k]=v` mới sửa tại chỗ.
 - **In map/set theo thứ tự chèn** — muốn A→Z dùng `keys_sorted`/`to_list` rồi sort.
 - **`for k in m` cho cặp `[k, v]`**, không phải khoá trần — viết `for (k, v) in m`.

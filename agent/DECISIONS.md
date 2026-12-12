@@ -9944,3 +9944,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **ST-663**: `docs/xu-ly-generic.md` 7 mục, **6 khối** — hàm generic (suy luận chặn lẫn kiểu, gọi tường minh không ép), record generic nhiều tham số, `impl Hop[T]`, enum generic + match vét cạn, lồng & `Pair[B,A]`, đệ quy hàm OK; nêu giới hạn đệ quy kiểu, bound chưa enforce, `derives` generic `VS0403`, không variadic generic.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy cả 11 khối, phát hiện `bytes.index_of` trả `Option`, `sha256(b)` là `VS0412`, base64 decode nới padding; cảnh báo `Node[T]?` không chạy.
 - **Cổng docs**: `doc-python-smoke` **201 khối OK**; `docs-check` **349 liên kết / 87 tệp**.
+
+### VD-721 — ST-666: gợi ý `get(k, mặc_định)` kiểu Python *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Python viết `m.get(k, 0)`/`xs.get(i, 0)`; checker báo `get cần 1 đối số, được 2` nhưng không nói cách thay thế.
+- **Sửa**: `tyck/expr/goi.rs` nhánh `Map`/`List` bắt riêng `get` 2 đối số (arity 1): map gợi ý `get_or(k, mặc_định)`, list gợi ý `xs.get(i) ?? mặc_định`; vẫn kiểm kiểu đối số đầu và trả `Option` như cũ.
+- **Test**: `st592_chan_doan` thêm 1 test 3 ca; `lang_it` **699→700**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 1 hàng; bẫy ở `xu-ly-map-va-set` và `xu-ly-danh-sach`.

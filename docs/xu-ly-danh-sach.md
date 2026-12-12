@@ -130,6 +130,7 @@ Bẫy thường gặp:
 - **Với `let`, `.push`/`sort`/`insert` trả list mới, không sửa biến** — quên gán lại là mất kết quả; `var` mới sửa tại chỗ.
 - **`slice` clamp, còn `take`/`drop`/`remove_at` trap** — chọn đúng API theo dữ liệu.
 - **`xs[i]` trap ngoài biên**, `xs.get(i)` trả `None`; chỉ số âm là trap, không đếm từ cuối.
+- **`xs.get(i, mặc_định)` kiểu Python là `VS0401`** — dùng `xs.get(i) ?? mặc_định`.
 - **`sort_by` là hàm khoá**, không phải comparator; khoá chỉ `int`/`str`, không trộn.
 - **`map` in theo thứ tự chèn** (không ABC); muốn ổn định theo khoá dùng `keys_sorted`.
 - **`group_by` khoá phải `str`**, `frequency` khoá bất kỳ; cả hai giữ thứ tự xuất hiện đầu.
