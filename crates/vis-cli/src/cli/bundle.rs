@@ -745,6 +745,77 @@ mod tests {
         assert!(GoiNguon::moi("khong-co.vis", vec![("a.vis".into(), String::new())]).is_err());
     }
 
+    /// **ST-713 (VD-764)** — đột biến ngẫu nhiên trên gói hợp lệ: mọi ca chỉ `Err`/`Ok`, **không
+    /// panic**, kể cả khi trailer được tính lại để đi sâu vào nhánh giải mã trường.
+    #[test]
+    fn dot_bien_ngau_nhien_khong_panic() {
+        let goc = goi_mau().ma_hoa();
+        let mut x = 0x9E37_79B9_7F4A_7C15u64;
+        for _ in 0..2000 {
+            x = x
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            let mut b = goc.clone();
+            let n = (x as usize % 3) + 1;
+            for k in 0..n {
+                let i = ((x >> (k * 8)) as usize) % b.len();
+                b[i] ^= 0xA5;
+            }
+            let cut = (x as usize) % (b.len() + 1);
+            b.truncate(cut);
+            let _ = GoiNguon::giai_ma(&b);
+        }
+        // Đột biến **phần thân** rồi tính lại sha: ép decoder đi vào các nhánh độ dài.
+        for _ in 0..2000 {
+            x = x
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            let mut b = goc.clone();
+            let n = b.len();
+            let i = (x as usize) % (n - 32);
+            b[i] ^= 0x5A;
+            let (than, _) = b.split_at(n - 32);
+            let h = vis_bytecode::format::bytes_hash(than);
+            b[n - 32..].copy_from_slice(&h);
+            let _ = GoiNguon::giai_ma(&b);
+        }
+    }
+
+    /// Header khai số tệp/độ dài khổng lồ nhưng sha hợp lệ: phải bị chặn bởi trần **trước** khi
+    /// cấp phát (không treo/OOM).
+    #[test]
+    fn header_bom_bi_chan_truoc_cap_phat() {
+        let mut than = Vec::new();
+        than.extend_from_slice(&MAGIC);
+        than.extend_from_slice(&PHIEN_BAN.to_le_bytes());
+        than.push(KIND_NGUON);
+        than.push(0);
+        than.extend_from_slice(&1u32.to_le_bytes());
+        than.push(b'a');
+        than.extend_from_slice(&u32::MAX.to_le_bytes()); // n_files
+        let mut b = than.clone();
+        b.extend_from_slice(&vis_bytecode::format::bytes_hash(&than));
+        let e = GoiNguon::giai_ma(&b).unwrap_err();
+        assert!(e.contains("số tệp"), "{e}");
+
+        // n = 1 nhưng độ dài tệp = u64::MAX (vượt trần trước khi đọc byte).
+        let mut than = Vec::new();
+        than.extend_from_slice(&MAGIC);
+        than.extend_from_slice(&PHIEN_BAN.to_le_bytes());
+        than.push(KIND_NGUON);
+        than.push(0);
+        than.extend_from_slice(&1u32.to_le_bytes());
+        than.push(b'a');
+        than.extend_from_slice(&1u32.to_le_bytes());
+        than.extend_from_slice(&1u32.to_le_bytes());
+        than.push(b'a');
+        than.extend_from_slice(&u64::MAX.to_le_bytes());
+        let mut b = than.clone();
+        b.extend_from_slice(&vis_bytecode::format::bytes_hash(&than));
+        let e = GoiNguon::giai_ma(&b).unwrap_err();
+        assert!(e.contains("vượt trần"), "{e}");
+    }
+
     #[test]
     fn goi_cut_giua_truong_khong_panic() {
         let good = goi_mau().ma_hoa();

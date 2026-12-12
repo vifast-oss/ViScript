@@ -274,3 +274,34 @@ fn bundle_verify_va_list_goi() {
     assert_eq!(c, 2, "{e}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn bundle_giu_rel_thu_muc_con_va_lock_o_goc() {
+    let d = tam("sub");
+    std::fs::create_dir_all(d.join("sub")).unwrap();
+    // `vis.lock` ở gốc khoá ⇒ `goc_khoa` là gốc, tệp chính có rel `sub/app.vis`.
+    std::fs::write(
+        d.join("vis.lock"),
+        "{\"lock\":3,\"roots\":{},\"packages\":[]}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("sub/app.vis"),
+        "use ./util\n\nfn main():\n    print(\"sub \" + ten())\n",
+    )
+    .unwrap();
+    std::fs::write(d.join("sub/util.vis"), "pub fn ten() -> str:\n    \"ok\"\n").unwrap();
+
+    let (c0, out0, e0) = chay(&d, &["run", "sub/app.vis"]);
+    assert_eq!(c0, 0, "{e0}");
+    assert_eq!(out0.trim(), "sub ok");
+    assert_eq!(chay(&d, &["bundle", "sub/app.vis", "-o", "sub.visb"]).0, 0);
+    let (c, o, _e) = chay(&d, &["bundle", "--list", "sub.visb"]);
+    assert_eq!(c, 0);
+    assert!(o.lines().any(|l| l.starts_with("sub/app.vis\t")), "{o}");
+    assert!(o.lines().any(|l| l.starts_with("sub/util.vis\t")), "{o}");
+    let (c1, out1, e1) = chay(&d, &["run", "sub.visb"]);
+    assert_eq!(c1, 0, "{e1}");
+    assert_eq!(out0, out1);
+    let _ = std::fs::remove_dir_all(&d);
+}
