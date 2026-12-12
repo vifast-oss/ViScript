@@ -31,8 +31,9 @@ duan-demo/
 ```
 
 `vis new` **không** sinh `vis.toml`/`.gitignore`; thư mục đã tồn tại (kể cả rỗng) hoặc template
-lạ ⇒ exit 2. Sinh tài liệu từ chú thích `##`: `vis doc .` (Markdown) hoặc `vis doc . --format html`
-(trang tự chứa, có mục lục + liên kết `use ./`).
+lạ ⇒ exit 2. Sinh tài liệu từ chú thích `##`: `vis doc .` (Markdown), `vis doc . --format html`
+(trang tự chứa, có mục lục + liên kết `use ./`) hoặc `vis doc . --format html --out site/`
+(bộ trang tĩnh `index.html` + mỗi tệp một trang, đưa lên hosting tĩnh được ngay).
 
 ## 2. `vis.toml` tối thiểu
 

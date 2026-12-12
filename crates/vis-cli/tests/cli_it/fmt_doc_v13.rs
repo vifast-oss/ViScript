@@ -233,3 +233,87 @@ fn doc_html_escape_va_lien_ket_noi_bo() {
     assert!(o2.contains("pub fn cong"), "thiếu item: {o2}");
     assert!(!o2.contains("noi_bo"), "public-only lộ hàm nội bộ: {o2}");
 }
+
+/// **ST-736a (VD-770)** — `vis doc --format html --out <dir>`: bộ trang tĩnh + index + ghi đè.
+#[test]
+fn doc_html_out_ghi_bo_trang_tinh() {
+    let d = tmp_dir("docout");
+    std::fs::write(
+        d.join("util.vis"),
+        "## Tiện ích <&>\npub fn cong(a: int) -> int:\n    a\n",
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("main.vis"),
+        "use ./util\n\n## Chạy\ncmd run():\n    print(1)\n",
+    )
+    .unwrap();
+    let out = d.join("site");
+    let (c, o, e) = vis(
+        &d,
+        &[
+            "doc",
+            d.to_str().unwrap(),
+            "--format",
+            "html",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("đã ghi"), "thiếu thông báo: {o}");
+    let index = std::fs::read_to_string(out.join("index.html")).expect("index.html");
+    assert!(index.contains("href=\"main-vis.html\""), "index: {index}");
+    assert!(index.contains("href=\"util-vis.html\""), "index: {index}");
+    let util = std::fs::read_to_string(out.join("util-vis.html")).expect("util-vis.html");
+    assert!(util.contains("Tiện ích &lt;&amp;&gt;"), "escape: {util}");
+    assert!(
+        util.contains("href=\"index.html\""),
+        "thiếu quay lại mục lục: {util}"
+    );
+    // chạy lại phải ghi đè, không lỗi
+    let (c2, _o2, e2) = vis(
+        &d,
+        &[
+            "doc",
+            d.to_str().unwrap(),
+            "--format",
+            "html",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c2, 0, "ghi đè: {e2}");
+    // --out chỉ đi với html
+    let (c3, _o3, e3) = vis(
+        &d,
+        &[
+            "doc",
+            d.to_str().unwrap(),
+            "--format",
+            "json",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+    );
+    // tệp đơn: ghi index.html
+    let f = d.join("util.vis");
+    let out1 = d.join("site1");
+    let (c4, _o4, e4) = vis(
+        &d,
+        &[
+            "doc",
+            f.to_str().unwrap(),
+            "--format",
+            "html",
+            "--out",
+            out1.to_str().unwrap(),
+        ],
+    );
+    let co_index = out1.join("index.html").is_file();
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c3, 2, "json + --out phải exit 2");
+    assert!(e3.contains("--out"), "stderr: {e3}");
+    assert_eq!(c4, 0, "tệp đơn: {e4}");
+    assert!(co_index, "tệp đơn phải ghi index.html");
+}

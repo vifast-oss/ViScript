@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use vis_syntax::{Elem, Kind, Mode, NodeKind};
 
 fn usage() -> ExitCode {
-    eprintln!("dùng: vis doc <path> [--format md|json|html] [--public-only]");
+    eprintln!("dùng: vis doc <path> [--format md|json|html] [--out <thư-mục>] [--public-only]");
     ExitCode::from(2)
 }
 
@@ -239,6 +239,83 @@ fn in_html_thu_muc(dir: &str, files: &[TaiLieuTep], public_only: bool) -> String
     html_trang(dir, &b)
 }
 
+fn ten_trang(rel: &str) -> String {
+    format!("{}.html", anchor_slug(rel))
+}
+
+fn ghi_trang(p: &Path, noi_dung: &str) -> Result<(), String> {
+    if let Some(d) = p.parent() {
+        std::fs::create_dir_all(d).map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
+    }
+    std::fs::write(p, noi_dung).map_err(|e| format!("không ghi được `{}`: {e}", p.display()))
+}
+
+fn html_uses_trang(f: &TaiLieuTep, files: &[TaiLieuTep]) -> Option<String> {
+    if f.uses.is_empty() {
+        return None;
+    }
+    let mut links: Vec<String> = Vec::new();
+    for u in &f.uses {
+        let name = u.trim_start_matches("./");
+        let mut found = None;
+        for g in files {
+            let stem = g.path.trim_end_matches(".vis").trim_end_matches(".vish");
+            if stem == name || g.path == format!("{name}.vis") || g.path == format!("{name}.vish") {
+                found = Some(ten_trang(&g.path));
+                break;
+            }
+        }
+        links.push(match found {
+            Some(h) => format!("<a href=\"{h}\">{}</a>", esc_html(u)),
+            None => esc_html(u),
+        });
+    }
+    Some(format!("<p>Phụ thuộc nội bộ: {}</p>\n", links.join(", ")))
+}
+
+fn in_html_tep(f: &TaiLieuTep, files: &[TaiLieuTep], public_only: bool) -> String {
+    let mut b = format!(
+        "<h1>{}</h1>\n<p><a href=\"index.html\">← Mục lục</a></p>\n",
+        esc_html(&f.path)
+    );
+    if let Some(u) = html_uses_trang(f, files) {
+        b.push_str(&u);
+    }
+    let hien: Vec<&Muc> = f
+        .items
+        .iter()
+        .filter(|m| !m.docs.is_empty() || public_only)
+        .collect();
+    if hien.is_empty() {
+        b.push_str("<p>(không có tài liệu <code>##</code>)</p>\n");
+    }
+    for m in hien {
+        b.push_str(&html_item(m));
+    }
+    html_trang(&f.path, &b)
+}
+
+fn ghi_html_thu_muc(out: &Path, files: &[TaiLieuTep], public_only: bool) -> Result<(), String> {
+    std::fs::create_dir_all(out).map_err(|e| format!("không tạo được `{}`: {e}", out.display()))?;
+    let mut idx = String::from("<h1>Mục lục</h1>\n<ul>\n");
+    for f in files {
+        idx.push_str(&format!(
+            "<li><a href=\"{}\">{}</a></li>\n",
+            ten_trang(&f.path),
+            esc_html(&f.path)
+        ));
+    }
+    idx.push_str("</ul>\n");
+    ghi_trang(&out.join("index.html"), &html_trang("Mục lục", &idx))?;
+    for f in files {
+        ghi_trang(
+            &out.join(ten_trang(&f.path)),
+            &in_html_tep(f, files, public_only),
+        )?;
+    }
+    Ok(())
+}
+
 fn la_cong_khai(sig: &str) -> bool {
     sig.starts_with("pub ") || sig.starts_with("cmd ") || sig.starts_with("extern ")
 }
@@ -445,6 +522,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     let mut path: Option<String> = None;
     let mut format = "md".to_string();
     let mut public_only = false;
+    let mut out: Option<String> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -453,6 +531,13 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
                     return usage();
                 };
                 format = v.clone();
+                i += 2;
+            }
+            "--out" => {
+                let Some(v) = args.get(i + 1) else {
+                    return usage();
+                };
+                out = Some(v.clone());
                 i += 2;
             }
             "--public-only" => {
@@ -477,6 +562,10 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         eprintln!("vis doc: `--format` phải là `md`, `json` hoặc `html`");
         return usage();
     }
+    if out.is_some() && format != "html" {
+        eprintln!("vis doc: `--out` chỉ dùng với `--format html`");
+        return usage();
+    }
     let Some(path_s) = path else {
         return usage();
     };
@@ -498,6 +587,14 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
                     return ExitCode::from(2);
                 }
             }
+        }
+        if let Some(out_dir) = &out {
+            if let Err(e) = ghi_html_thu_muc(Path::new(out_dir), &files, public_only) {
+                eprintln!("vis doc: {e}");
+                return ExitCode::from(2);
+            }
+            println!("đã ghi {} trang HTML vào `{out_dir}`", files.len() + 1);
+            return ExitCode::SUCCESS;
         }
         if format == "json" {
             print!("{}", in_json_thu_muc(&dir_hien, &files));
@@ -567,6 +664,15 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     let mode = mode_tu_path(p);
     match trich_tep(&path_s, &text, mode, public_only) {
         Ok(td) => {
+            if let Some(out_dir) = &out {
+                let p_out = Path::new(out_dir).join("index.html");
+                if let Err(e) = ghi_trang(&p_out, &in_html_don(&path_s, &td.items, public_only)) {
+                    eprintln!("vis doc: {e}");
+                    return ExitCode::from(2);
+                }
+                println!("đã ghi trang HTML vào `{}`", p_out.display());
+                return ExitCode::SUCCESS;
+            }
             if format == "json" {
                 print!("{}", in_json_don(&path_s, &td.items));
             } else if format == "html" {
