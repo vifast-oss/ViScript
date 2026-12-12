@@ -122,7 +122,8 @@ fn main():
     match str.split_once(sach, ":"):
         Some(parts):
             print(str.title(str.trim(parts[0])))
-            print(str.parse_int(str.trim(parts[1])) ?? 0)
+            # parse_int_or: cùng cú pháp chặt, sai/tràn ⇒ giá trị mặc định (không trap).
+            print(str.parse_int_or(str.trim(parts[1]), 0))
         None:
             print("dòng sai định dạng")
     print(str.remove_prefix("abc", "ab"))    # c
@@ -159,6 +160,8 @@ fn main():
     print(list.min_by(xs, n => n))                # Some(1)
     print(list.max_by(xs, n => n))                # Some(4)
     print(list.remove_at(xs, 1))                  # [3, 2, 4]
+    print(list.insert(xs, 1, 9))                  # [3, 9, 1, 2, 4] — chèn trước i, i == len ⇒ nối cuối
+    print(list.sum_by(xs, n => n * 2))            # 20 — cộng khoá int, tràn ⇒ trap VS0507
     print(list.count(xs, n => n > 1))            # 2
     print(list.take_while(xs, n => n < 4))       # [3, 1]
     print(list.drop_while(xs, n => n < 4))       # [4]
@@ -428,6 +431,10 @@ fn main():
     print(math.tanh(1.0 / 0.0) == 1.0)
     print(math.signum(-0.0) == 0.0)
     print(math.is_finite(0.0 / 0.0) == false)
+    # Bản int: không trap; clamp_int lo > hi kẹp theo lo trước (đối xứng float).
+    print(math.min_int(3, 5), math.max_int(3, 5))          # 3 5
+    print(math.clamp_int(130, 0, 120))                    # 120
+    print(math.signum_int(-7))                            # -1
 
     match json.decode_lines(r"""{"a":1}
 {"b":true}"""):

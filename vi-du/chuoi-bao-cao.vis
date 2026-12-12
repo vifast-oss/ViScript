@@ -18,9 +18,7 @@ fn main():
         match str.split_once(sach, ":"):
             Some(parts):
                 let ten = str.title(str.trim(parts[0]))
-                let so = match str.parse_int(str.trim(parts[1])):
-                    Some(n): n
-                    None: 0
+                let so = str.parse_int_or(str.trim(parts[1]), 0)
                 tong += so
                 let cot_ten = str.pad_left(ten, 6, " ")
                 let cot_so = str.pad_left("{so}", 5, " ")

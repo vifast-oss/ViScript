@@ -17,9 +17,7 @@ fn main():
             print("dòng thiếu cột: {i}")
         if row.len() >= 3:
             let vung = row[1]
-            let so = match str.parse_int(row[2]):
-                Some(n): n
-                None: 0
+            let so = str.parse_int_or(row[2], 0)
             tong += so
             print("{row[0]} | {vung} | {so}")
         i += 1
