@@ -55,6 +55,9 @@
 - **Manifest**: `vis.toml` (parser thuần Rust, 0 dep ngoài mới), SemVer chặt 3 thành phần.
 - **Khoá**: `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`), bộ giải MVS, `manifest_hash` SHA-256; xác minh Ed25519 + Checksum DB (`sumdb.rs`) fail-closed (`VS0708`).
 - **Công cụ**: `vis pkg add|install|update|list|remove|gc|lock|tree|verify|migrate`, `visup` quản lý toolchain.
+- **Gói một tệp**: `vis bundle <entry> [-o ra.visb]` tạo container `VISB` v1 (`kind = 1`: nguồn cả đồ thị
+  module + `vis.lock`/`.vis/pkg/…` khi dùng gói) có `sha256` toàn khối; `vis run <gói>.visb` chạy lại
+  với nguyên cờ/argv; `--verify`/`--list` để CI kiểm/liệt kê mà không chạy.
 - **Plugin**: WASI/WASM, ABI V2 tương thích V1, kiểm ABI bắt buộc.
 - **Thư viện thực dụng `v0.2.0`**: thêm `std.math` (26), `std.base64` (6), `std.env` (10), `std.io` (3 + `read_stdin`), `std.http` v2 (9), `std.rand` (8, Xoshiro256** seed tường minh), `std.url` (6), `std.csv` (4, RFC 4180 + delimiter tuỳ chỉnh), `std.regex` (9, `regex-lite` + captures), `std.proc` (2: run, run_with), `time.parse_duration`/`format_duration`, `crypto.sha512`/`sha512_bytes`/`hmac_sha512`; `std.bytes` (10 hàm trên kiểu `bytes` thật), 11 helper `std.json` (`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch`), `std.toml` (2 hàm decode/encode subset), `std.args` (2 hàm parse/help), `std.log` (5 hàm debug/info/warn/error/with_fields), `std.ini` (2 hàm parse/encode), `std.list` (+3 hàm frequency/group_by/partition), `std.str` (+4 hàm parse_bool/to_fixed/chars/from_chars), `std.semver` (2 hàm is_valid/compare), `std.math` (+3 hàm gcd/lcm/is_prime), `std.list` (+3 hàm sort_desc/sort_by_desc/reduce), `std.fs` (+2 hàm read_json/write_json), `std.map` (+3 hàm insert/invert/filter).
 
@@ -62,13 +65,15 @@
 
 - `vis run`/`vis test` mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` vẫn tương thích.
 - `vis run -e '<mã>'` chạy mã nguồn inline (không dùng cache bytecode).
-- Tự định tuyến `vis <tệp.vis|.vish> [-- args…]` tương đương `vis run <tệp> [-- args…]`.
+- Tự định tuyến `vis <tệp.vis|.vish|.visb> [-- args…]` tương đương `vis run <tệp> [-- args…]`.
 - Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
 - `vis repl` giữ engine interp.
 
 ## 4. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
 
 - Chuỗi thông điệp chẩn đoán (chỉ mã `VSxxyy`/mức là hợp đồng).
+- Định dạng container `.visb`/`VISB` v1 và các trường của nó — còn trong `0.x`, có thể đổi khi thêm
+  `kind = 2` (bytecode); chỉ hành vi `vis bundle`/`vis run <gói>` là hợp đồng.
 - Định dạng văn bản con người của `vis fmt`/`vis doc` (trừ khi được ghi là hợp đồng).
 - Chi tiết hiệu năng/chiến lược lập lịch, miễn là bất biến ngữ nghĩa và giới hạn an toàn giữ nguyên.
 - API nội bộ crate (chỉ CLI/hành vi ngôn ngữ/bất biến trên là hợp đồng công khai).

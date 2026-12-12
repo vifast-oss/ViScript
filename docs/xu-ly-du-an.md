@@ -111,6 +111,17 @@ vis test                 # fixture + test fn trong test/sem
 
 Chi tiết `test fn`/fixture/`--shard`/`--jobs`: [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md).
 
+Khi phát hành, đóng gói + kiểm toàn vẹn trong **cùng** một bước CI (không cần chạy chương trình):
+
+```bash
+vis bundle app.vis -o dist/app.visb
+vis bundle --verify dist/app.visb    # sha256/định dạng; hỏng ⇒ exit 2
+vis bundle --list dist/app.visb      # <rel>\t<số byte> từng tệp
+```
+
+`dist/app.visb` là **một** tệp để upload làm artifact; người nhận chạy
+`vis run app.visb -- <đối số>`.
+
 Khi học/ETL cục bộ, nhớ strict-caps bật mặc định: `vis check` xanh nhưng chạy thiếu quyền vẫn
 trap `VS0604` — dùng `--no-strict-caps` cho thử nghiệm, đừng dùng trong CI.
 

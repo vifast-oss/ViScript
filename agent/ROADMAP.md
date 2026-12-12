@@ -134,7 +134,7 @@
 
 | Sóng | Nhánh | Nội dung | Phát hành |
 |---|---|---|---|
-| **125** | `plan/dx-watch-bundle-lsp` | `vis watch [check|test|run] <path>` (polling `std::fs::metadata`, debounce), `vis bundle <entry.vis> -o <out.visb>` (đồ thị module, VBC1 module-level), LSP quick-fix `use std.<mod>`/`cap[...]`, hover/completion module mới, goto-def xuyên gói | — |
+| **125** | `plan/dx-watch-bundle-lsp` | `vis watch` **DONE** (ST-704/708, polling metadata + debounce); `vis bundle` **phase 1 DONE** — `.visb` container `VISB` v1 kind=1 (nguồn + `vis.lock/.vis/pkg`), `--verify/--list` (ST-711/712); **phase 2 (VBC1 module-level) CHƯA làm** — đo 2026-12-13: cache bytecode theo nội dung nên chạy `.visb` lần 2 đã nhanh bằng nguồn, phase 2 chỉ cứu lần đầu vài ms ⇒ chờ nhu cầu giấu nguồn; LSP quick-fix `use std.<mod>`/`cap[...]`, hover/completion module mới, goto-def xuyên gói **CHƯA làm** | — |
 | **126** | `plan/examples-v050` | `examples/` chạy thật (CLI args+env, REST client json+http, ETL csv→sqlite, log analyzer regex, microservice http.serve+log), `docs/COOKBOOK.md`, test tự động | **`v0.5.0`** |
 
 ## 3. Cổng nghiệm thu bắt buộc mỗi sóng

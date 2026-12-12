@@ -734,3 +734,4 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `--verify` giải mã + kiểm định dạng/sha256, in `OK — n tệp, byte, main=…`, exit 0; hỏng ⇒ exit 2.
 - `--list` in `<rel>\t<số byte>` mỗi tệp ra stdout (thứ tự đã sắp khi đóng), tổng kết ra stderr; không đi với `-o`/`--force`.
 - Dùng chung `GoiNguon::giai_ma` ⇒ mọi kiểm an toàn (đường dẫn/trần/UTF-8) áp y hệt lúc chạy; 8 E2E bundle; gate PASS, diff lech=0.
+- `[ST-712b]` hardening: 4000 đột biến ngẫu nhiên (cắt cụt + sửa thân rồi tính lại sha) không panic; header bom `n_files=u32::MAX`/`len=u64::MAX` bị chặn trước cấp phát ⇒ 7 unit codec.

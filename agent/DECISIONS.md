@@ -10258,6 +10258,6 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bối cảnh**: gói `.visb` đã chạy được nhưng CI/phát hành chưa có cách kiểm toàn vẹn mà **không chạy** chương trình; gỡ lỗi gói cũng cần xem bên trong.
 - **Thêm** `vis bundle --verify <gói>` (giải mã + kiểm magic/version/kind/sha, in `OK — n tệp, byte, main=…`) và `vis bundle --list <gói>` (stdout mỗi dòng `<rel>\t<số byte>` theo thứ tự đã sắp, stderr `# main=… · n tệp · byte`). Cả hai **không** đi với `-o`/`--force`; gói hỏng ⇒ exit 2, không panic.
 - **Không đổi** định dạng `VISB` v1, không đụng `run`; dùng chung `GoiNguon::giai_ma` nên mọi kiểm an toàn (đường dẫn/trần/UTF-8) áp y hệt.
-- **Test**: thêm 1 E2E `bundle_verify_va_list_goi` (OK/list đúng 2 dòng; sửa 1 byte ⇒ cả hai exit 2 kèm `sha256`; cờ không đi với `-o`) ⇒ **8 E2E** bundle.
+- **Test**: thêm 1 E2E `bundle_verify_va_list_goi` (OK/list đúng 2 dòng; sửa 1 byte ⇒ cả hai exit 2 kèm `sha256`; cờ không đi với `-o`) ⇒ **8 E2E** bundle; **hardening codec** (`[ST-712b]`): 2 unit mới — 4000 đột biến ngẫu nhiên (cắt cụt + sửa thân rồi tính lại sha) không panic, và header bom (`n_files=u32::MAX`, `len=u64::MAX`) bị chặn **trước** cấp phát ⇒ **7 unit** codec.
 - **Docs**: `cli.md` §2c, SPEC §9.2b, CHANGELOG, usage `vis bundle --help`.
 - **Cổng**: gate PASS; `vis-diff 100000` lech=0.
