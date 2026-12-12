@@ -70,9 +70,15 @@ impl<'a> Interp<'a> {
             // **Sóng 163 (VD-561)** — sau khi eval đối số (chúng có thể đọc `m`), tách ô đích
             // nếu receiver chính là biến đó và là map; `map.insert/remove/merge` sửa tại chỗ.
             if let (Some(id), HExpr::Var { sym: Some(bid), .. }) = (gan, &**base) {
+                // **ST-532 (VD-626)**: cùng mẫu VD-561 cho `set.add/remove` — tách ô
+                // đích trước `Rc::make_mut` để sửa tại chỗ. Alias khác giữ
+                // `strong_count > 1` nên vẫn CoW đúng ngữ nghĩa giá trị.
                 if *bid == id
-                    && matches!(recv, Value::Map(_))
-                    && matches!(name.as_str(), "insert" | "remove" | "merge")
+                    && matches!(
+                        (&recv, name.as_str()),
+                        (Value::Map(_), "insert" | "remove" | "merge")
+                            | (Value::Set(_), "add" | "remove")
+                    )
                 {
                     self.tach_o(id, &recv);
                 }
