@@ -539,20 +539,22 @@ fn main():
         Err(e): print("lỗi: " + e.message)
 ```
 
-## 5. Mười công thức thường gặp
+## 5. Mười hai công thức thường gặp
 
 | Việc | Công thức | Ví dụ |
 |---|---|---|
 | Đọc cấu hình JSON | `fs.read_json` + `json.get_path` + `??` | `vi-du/json-cau-hinh.vis` |
 | Ghi cấu hình an toàn | `fs.write_json` (compact, từ chối NaN) | `vi-du/json-cau-hinh.vis` |
 | Ghép đường dẫn | `path.join_all([...])` | `vi-du/duong-dan.vis` |
-| Nhóm và đếm | `list.group_by` / `list.frequency` | `vi-du/thong-ke.vis` |
+| Nhóm và đếm | `list.group_by` / `list.frequency` / `map.get` | `vi-du/thong-ke.vis` |
 | Làm sạch/tách chuỗi | `str.trim` + `str.split_once` | `vi-du/chuoi-bao-cao.vis` |
 | Chia theo điều kiện | `list.partition(xs, p)` | `vi-du/thong-ke.vis` |
 | CSV có ngoặc kép | `csv.parse` / `csv.encode` | `vi-du/csv-tong-hop.vis` |
 | URL + query | `url.parse_query` / `url.build_query` | `vi-du/url-truy-van.vis` |
 | Băm/mã hoá | `crypto.sha256` / `base64.encode_str` | `vi-du/bytes-bam.vis` |
 | Mốc UTC + khoảng | `time.from_utc` / `format_duration` | `vi-du/thoi-gian.vis` |
+| Đọc map an toàn | `map.get(m, k)` → `V?` (vắng ⇒ `None`), hoặc `?? mặc-định` | `vi-du/thong-ke.vis` |
+| Dọn thư mục tạm | `fs.mkdir_all` + `fs.remove_dir` (rỗng) / `fs.remove_all` (đệ quy) | `vi-du/tep-walk.vis` |
 
 ## 6. Lỗi thường gặp
 
