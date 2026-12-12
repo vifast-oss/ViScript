@@ -9485,3 +9485,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **`io.prompt`**: cả hai NO-GO — `io.eprint` + `io.read_line` đã đủ, gộp gây mơ hồ stdout/stderr; thay bằng **recipe tài liệu**.
 - **`list.sort_by_float`**: cả hai NO-GO — cần `Ty::FnFloat`/`KhoaVec::Float` + chính sách NaN (đụng hệ kiểu), nhu cầu chưa rõ.
 - **Không đổi** API (giữ 392); 0 dep mới.
+
+### VD-666 — ST-599: method/chuỗi generic trên kết quả trả `TypeRef` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: sau VD-662, đọc trường `Hop[T].v` đã chạy nhưng **gọi method** `idh(Hop(v:5)).lay()` vẫn `VS0412 cần Hop[T], được Hop[int]`; Muse ST-599 phát hiện cả `un(idh(...))` (hàm generic thường) cũng đỏ — gốc ở `hop_nhat`, không riêng method.
+- **Sửa**: thêm arm `TypeRef` cùng tên/arity (guard có rec/enum base) vào khối buộc generic theo vị trí của `hop_nhat`; `thay_gen` trả `TypeRef{Hop,[int]}` nay buộc được `T = int` như `Record(inst)`.
+- **Hành vi**: `idh(Hop(v:5)).lay()`, `lay_or(9)`, `swap(...).lay_a/b`, `un(idh(...)).v` chạy; sai instantiation (`can_int(Hop(v:"x"))`) vẫn `VS0412`.
+- **Test**: `lang_it/st599_method_typeref` 5 ca (interp+VM + âm); `lang_it` **664→669**.
+- **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0** (77,0 s). Không đổi API/VBC1.
+
+### VD-667 — ST-600: `json.remove_path` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp Iceman + Muse cùng GO; chốt **strict** (A0): `path=""`, khoá/đoạn trung gian thiếu, Arr OOB/không chính tắc, đi qua scalar/`Null` đều `Err`; `Arr` xoá bằng `Vec::remove` (dịch trái, không thưa); trần 128 đoạn; không sửa đầu vào.
+- **Hạ tầng**: `vis_core::json::patch::remove_path` + nhánh `JsonRemovePath`; dùng lại `parts`/`chi_so_chinh_tac`/`obj`; `Ty::ResultJsonErr` sẵn có.
+- **Test/cổng**: `st600_common` parity (Obj lồng, Arr dịch trái, thiếu khoá, root, OOB, scalar, gốc không đổi); `stdlib_it` **386→387**, `stdid`/`types_it` 393.
+- **NO-GO sóng này**: `remove_pointer`/`set_pointer` (RFC 6902 `add/replace/remove` khác nhau, `-`, root — cần VD riêng).
+- **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0**. API-STD **392→393**.

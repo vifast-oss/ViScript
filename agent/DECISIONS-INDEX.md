@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-665`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-667`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **654** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **656** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -668,3 +668,5 @@
 | VD-663 | Sóng ST-594: API vòng 8 (`json.get_path_list/map`, `csv.column`, `fs.copy_all`, `sqlite.row_maps`) | đã chốt | 9465 |
 | VD-664 | ST-597: `json.set_path` đặt giá trị tại dot-path | đã chốt | 9474 |
 | VD-665 | ST-598: chốt 3 hàm treo — hoãn `http.get_json`, NO-GO `io.prompt`/`list.sort_by_float` | đã chốt | 9482 |
+| VD-666 | ST-599: method/chuỗi generic trên kết quả trả `TypeRef` | đã chốt | 9489 |
+| VD-667 | ST-600: `json.remove_path` | đã chốt | 9497 |

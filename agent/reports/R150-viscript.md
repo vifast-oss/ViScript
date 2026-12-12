@@ -162,3 +162,15 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `http.get_json`: **hoãn** — cần parity async như `http.get` (`get_resp`/request có thân đang chặn trong frame); Iceman NO-GO ngay, Muse GO sync, A0 theo Iceman.
 - `io.prompt`: **NO-GO** — `io.eprint` + `io.read_line` đủ; thay bằng recipe tài liệu.
 - `list.sort_by_float`: **NO-GO** — cần `Ty::FnFloat`/`KhoaVec::Float` + NaN; nhu cầu chưa rõ.
+
+## 21. Phụ lục — method trên kết quả generic (`ST-599`, `VD-666`)
+
+- `hop_nhat` thêm arm `TypeRef` cùng tên/arity (guard rec/enum base) ⇒ buộc `T` theo vị trí như `Record(inst)`.
+- `idh(Hop(v:5)).lay()`, `lay_or(9)`, `swap(...).lay_a/b`, `un(idh(...)).v` chạy; `can_int(Hop(v:"x"))` vẫn `VS0412`.
+- `st599_method_typeref` 5 ca; `lang_it` **664→669**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 22. Phụ lục — `json.remove_path` (`ST-600`, `VD-667`)
+
+- Strict: `path=""`, thiếu khoá, Arr OOB/không chính tắc, scalar/Null ⇒ `Err`; Arr xoá dịch trái; depth 128; không sửa gốc.
+- `st600_common` parity; `stdlib_it` **386→387**; `stdid`/`types_it` 393; API-STD **392→393**.
+- `remove_pointer`/`set_pointer` NO-GO sóng này; gate PASS, `vis-diff 100000` `lech=0`.

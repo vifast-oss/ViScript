@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **392 hàm / 26 module** (`API-STD = 392`, sau `ST-594/VD-663`
+Mốc hiện tại trên `main`: **393 hàm / 26 module** (`API-STD = 393`, sau `ST-594/VD-663`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -228,6 +228,13 @@ fn main():
                 Ok(s): print(s)
                 Err(e): print("encode loi: " + e.message)
         Err(e): print("set loi: " + e.message)
+    # remove_path: xoá nút; strict (thiếu khoá/OOB/root "" ⇒ Err), Arr dịch trái.
+    match json.remove_path(v, "arr.0"):
+        Ok(j):
+            match json.encode(j):
+                Ok(s): print(s)
+                Err(e): print("encode loi: " + e.message)
+        Err(e): print("remove loi: " + e.message)
     # get_path_list/map: thiếu khoá hoặc sai kiểu ⇒ None.
     print(json.get_path_list(v, "arr"))
     print(json.get_path_map(v, "a"))

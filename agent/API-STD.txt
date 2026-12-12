@@ -122,6 +122,7 @@ json.get_path_float	(Json, str) -> float?
 json.get_path_int	(Json, str) -> int?
 json.get_path_map	(Json, str) -> map[str, Json]?
 json.set_path	(Json, str, Json) -> Result[Json, Error]
+json.remove_path	(Json, str) -> Result[Json, Error]
 json.get_path_str	(Json, str) -> str?
 json.is_null	(Json) -> bool
 json.merge_patch	(Json, Json) -> Json

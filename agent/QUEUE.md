@@ -2999,3 +2999,7 @@ APPROVED 2026-11-14 Agent 0
 | ST-597 | **(ST-597 · `VD-664`) audit + thiết kế `json.set_path` (Iceman + Muse)** | ST-594a / VD-664 | 0,3 ngày | DONE | DONE: GO cả hai; A0 chốt v1 chỉ Obj, idx==len Err, Null đặt thật |
 | ST-597a | **(ST-597a · `VD-664`) thi công `json.set_path` + parity + docs** | ST-597 / VD-664 | 0,4 ngày | DONE | DONE: API 392; st597 parity; stdlib_it 386; gate PASS, diff 100k lech=0 |
 | ST-598 | **(ST-598 · `VD-665`) đánh giá 3 hàm treo: http.get_json / io.prompt / list.sort_by_float** | ST-597a / VD-665 | 0,2 ngày | DONE | DONE: hoãn http.get_json (async parity); NO-GO io.prompt + sort_by_float |
+| ST-599 | **(ST-599 · `VD-666`, nợ #249b) audit method/chuỗi generic trên kết quả TypeRef** | ST-598 / VD-666 | 0,2 ngày | DONE | DONE: Iceman+Muse GO; gốc `hop_nhat` chưa nhận TypeRef; sửa 6 dòng |
+| ST-599a | **(ST-599a · `VD-666`) hop_nhat nhận TypeRef cùng tên/arity + 5 test** | ST-599 / VD-666 | 0,3 ngày | DONE | DONE: method/chuỗi chạy; âm tính VS0412; lang_it 669; gate PASS, diff 100k lech=0 |
+| ST-600 | **(ST-600 · `VD-667`) audit + thiết kế `json.remove_path`** | ST-599a / VD-667 | 0,3 ngày | DONE | DONE: Iceman+Muse GO; chốt strict, Arr dịch trái; pointer NO-GO |
+| ST-600a | **(ST-600a · `VD-667`) thi công `json.remove_path` + parity + docs** | ST-600 / VD-667 | 0,4 ngày | DONE | DONE: API 393; st600 parity; stdlib_it 387; gate PASS, diff 100k lech=0 |

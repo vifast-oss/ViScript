@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tra cứu nhanh &amp; Thư viện chuẩn — ViScript 0.4.0</title>
-<meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 392 hàm trên 26 module.">
+<meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 393 hàm trên 26 module.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/tra-cuu.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ViScript">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="https://viscript.vifast.org/guide/tra-cuu.html">
 <meta property="og:title" content="Tra cứu ViScript">
-<meta property="og:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 392 hàm trên 26 module.">
+<meta property="og:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 393 hàm trên 26 module.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript — ngôn ngữ lập trình tiếng Việt">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tra cứu ViScript">
-<meta name="twitter:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 392 hàm trên 26 module.">
+<meta name="twitter:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 393 hàm trên 26 module.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
@@ -44,8 +44,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>Tra cứu nhanh &amp; Thư viện chuẩn</h1>
-<p class="lede">Dành cho lúc đang viết code: cú pháp ngắn gọn, mã lỗi, và toàn bộ <strong>392 hàm trên 26 module</strong> của ViScript 0.4.0. Gõ vào ô lọc để tìm nhanh.</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">Tìm hàm hoặc module</label><input id="apiFilter" type="search" placeholder="Ví dụ: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">392 hàm / 26 module</span></div>
+<p class="lede">Dành cho lúc đang viết code: cú pháp ngắn gọn, mã lỗi, và toàn bộ <strong>393 hàm trên 26 module</strong> của ViScript 0.4.0. Gõ vào ô lọc để tìm nhanh.</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">Tìm hàm hoặc module</label><input id="apiFilter" type="search" placeholder="Ví dụ: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">393 hàm / 26 module</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">Cú pháp trong 2 phút</h2>
 <h3>In và biến</h3>
 <pre class="code"><code>let tên = &quot;Việt&quot;
@@ -122,7 +122,7 @@ fn main():
 vis explain VS0412   # giải thích mã lỗi
 vis run x.vis        # chạy bằng VM</code></pre>
 </section>
-<section id="thu-vien" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">Thư viện chuẩn — 26 module, 392 hàm</h2>
+<section id="thu-vien" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">Thư viện chuẩn — 26 module, 393 hàm</h2>
 <p>Chữ ký dưới đây sinh từ <code>agent/API-STD.txt</code> trên <code>main</code> sau <code>ST-553</code> (bản phát hành <code>v0.4.0</code> đóng băng 318 hàm). Bấm vào từng module để mở; gõ ô lọc để chỉ hiện hàm khớp. Toàn bộ đặc tả và ví dụ nằm trong <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md">SPEC</a> và <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md">cheat sheet</a>.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std.args" id="std-args">
@@ -260,7 +260,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="io.read_stdin () -&gt; result[str, error]"><code>io.read_stdin</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std.json" id="std-json">
-<summary><span>std.json</span><small>26 hàm</small></summary>
+<summary><span>std.json</span><small>27 hàm</small></summary>
 <ul class="api-list">
 <li data-search="json.as_bool (json) -&gt; bool?"><code>json.as_bool</code><span class="api-sig">(Json) -&gt; bool?</span></li>
 <li data-search="json.as_float (json) -&gt; float?"><code>json.as_float</code><span class="api-sig">(Json) -&gt; float?</span></li>
@@ -279,6 +279,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="json.get_path_int (json, str) -&gt; int?"><code>json.get_path_int</code><span class="api-sig">(Json, str) -&gt; int?</span></li>
 <li data-search="json.get_path_str (json, str) -&gt; str?"><code>json.get_path_str</code><span class="api-sig">(Json, str) -&gt; str?</span></li>
 <li data-search="json.set_path (json, str, json) -&gt; result[json, error]"><code>json.set_path</code><span class="api-sig">(Json, str, Json) -&gt; Result[Json, Error]</span></li>
+<li data-search="json.remove_path (json, str) -&gt; result[json, error]"><code>json.remove_path</code><span class="api-sig">(Json, str) -&gt; Result[Json, Error]</span></li>
 <li data-search="json.get_path_list (json, str) -&gt; list[json]?"><code>json.get_path_list</code><span class="api-sig">(Json, str) -&gt; list[Json]?</span></li>
 <li data-search="json.get_path_map (json, str) -&gt; map[str, json]?"><code>json.get_path_map</code><span class="api-sig">(Json, str) -&gt; map[str, Json]?</span></li>
 <li data-search="json.is_null (json) -&gt; bool"><code>json.is_null</code><span class="api-sig">(Json) -&gt; bool</span></li>
