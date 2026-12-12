@@ -68,3 +68,4 @@
 - A/B dùng release `ps`, `taskset -c 2`, median 9–21; `--time` phân giải 1 ms nên xen kẽ ≥15 cặp cho lát nhỏ.
 - Stdout hai bên A/B giống nhau từng byte; không đổi VBC1/API-CODES.
 - Sau head, `vi-du/danh-sach-nang-cao.vis` (min_by/max_by/count/take_while/drop_while/remove_at) + 3 grep ×2 engine ⇒ smoke **150/150**, docs-check **221** liên kết.
+- Sau head, `vi-du/danh-sach-nang-cao.vis` + smoke 150/150; `ST-570` (VD-648) gộp 4 lệnh rotate local: fib_iter **7→5 ms (−28,6%)**, các bench khác 0%; diff 100k `lech=0`.

@@ -5,7 +5,7 @@ Tài liệu này ghi lại kết quả đo **thực tế** của bộ 11 bài be
 
 > Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 11 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
 
-## Sóng 147 — bốn FastOp RAM trên benchmark vi mô (2026-12-12)
+## Sóng 147–149 — FastOp RAM trên benchmark vi mô (2026-12-12)
 
 Bốn superinstruction + `get_str` trong `vis-vm` (RAM-only, **không** đổi VBC1) đo trên `ps`
 i5-1235U, release, `taskset -c 2`, `median 7–9`, engine `vis-vm`, `--no-cache`:

@@ -18,7 +18,9 @@
 > (`ST-519a`, `VD-612`), `bytes.from_list` (`ST-521c`, `VD-614`),
 > `math.signum`/`math.is_finite`/`bytes.from_hex` (`ST-525a`, `VD-619`) và
 > `math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`
-> (`ST-528a`, `VD-622`) và `list.first`/`list.last`/`map.get` (`ST-553`, `VD-632`);
+> (`ST-528a`, `VD-622`), `list.first`/`list.last`/`map.get` (`ST-553`, `VD-632`),
+> `fs.remove_dir`/`remove_all` (`ST-557`, `VD-637`) và 12 hàm list/map/str/time/fs
+> (`ST-560/564..569`, `VD-641..647`); `ST-570` chỉ FastOp, không đổi API;
 các bất biến khác giữ nguyên.
 
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
