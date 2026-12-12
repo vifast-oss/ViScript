@@ -215,6 +215,30 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 .collect();
             Ok(Value::list(out))
         }
+        // **ST-607 (VD-674)**: CSV có dòng tiêu đề → `list[map[str, str]]`. Khoá **nguyên văn**
+        // (không trim/lowercase); header trùng ⇒ **last-wins tại vị trí đầu** (giống
+        // `csv.DictReader`/`VisMap::insert`); hàng ngắn pad `""`, cột thừa bỏ; `[]`/chỉ-header ⇒ `[]`.
+        StdId::CsvRecords => {
+            let rows = hang(name, &args[0], span)?;
+            let Some(header) = rows.first() else {
+                return Ok(Value::list(Vec::new()));
+            };
+            let mut out = Vec::with_capacity(rows.len().saturating_sub(1));
+            for row in rows.iter().skip(1) {
+                let pairs: Vec<(Value, Value)> = header
+                    .iter()
+                    .enumerate()
+                    .map(|(i, cot)| {
+                        (
+                            Value::Str(cot.clone()),
+                            Value::Str(row.get(i).cloned().unwrap_or_default()),
+                        )
+                    })
+                    .collect();
+                out.push(Value::map(pairs));
+            }
+            Ok(Value::list(out))
+        }
         _ => unreachable!("dispatch::csv::goi chỉ nhận StdId::Csv*"),
     }
 }

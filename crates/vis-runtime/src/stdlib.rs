@@ -229,6 +229,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CsvParseWith
         | StdId::CsvEncodeWith
         | StdId::CsvColumnIndex
+        | StdId::CsvRecords
         | StdId::CsvColumn => {
             dispatch::csv::goi(id, args, span)
         }
@@ -255,7 +256,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::NetConnectTimeout | StdId::NetRead | StdId::NetWrite
         | StdId::NetClose | StdId::NetListen | StdId::NetLocalAddr
         | StdId::NetAccept | StdId::NetAcceptTimeout | StdId::NetCloseListen
-        | StdId::HttpGet | StdId::HttpGetTimeout | StdId::HttpGetJson | StdId::HttpHead
+        | StdId::HttpGet | StdId::HttpGetTimeout | StdId::HttpGetJson | StdId::HttpGetJsonTimeout | StdId::HttpHead
         | StdId::HttpHeadTimeout | StdId::HttpGetResp | StdId::HttpGetRespTimeout
         | StdId::HttpRequest | StdId::HttpRequestTimeout | StdId::HttpPost
         | StdId::HttpPostJson | StdId::HttpPut | StdId::HttpPatch

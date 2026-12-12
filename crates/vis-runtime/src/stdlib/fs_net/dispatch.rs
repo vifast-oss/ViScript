@@ -388,7 +388,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::HttpGet | StdId::HttpGetTimeout => http_get_value(host, args, span, name),
         // **ST-601 (VD-668)**: `http.get_json` đi **đúng** đường `http.get` (sync/async) rồi
         // decode thân bằng cùng cửa `json.decode`; lỗi HTTP giữ nguyên, lỗi JSON ⇒ `Err`.
-        StdId::HttpGetJson => {
+        StdId::HttpGetJson | StdId::HttpGetJsonTimeout => {
             let r = http_get_value(host, args, span, name)?;
             Ok(http_json_tu_ket_qua(r, name))
         }

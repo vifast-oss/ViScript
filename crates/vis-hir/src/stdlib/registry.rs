@@ -539,6 +539,10 @@ std_registry! {
     // ----- ST-603 (VD-671): sửa/xoá theo JSON Pointer (khoá chứa `.`/`/`/`~`) -----
     JsonSetPointer => "json.set_pointer": [Ty::Json, Ty::Str, Ty::Json] -> Ty::ResultJsonErr,
     JsonRemovePointer => "json.remove_pointer": [Ty::Json, Ty::Str] -> Ty::ResultJsonErr,
+    // ----- ST-607 (VD-674): CSV có header → list[map[str, str]] -----
+    CsvRecords => "csv.records": [Ty::List(&Ty::List(&Ty::Str))] -> Ty::List(&Ty::Map(&Ty::Str, &Ty::Str)),
+    // ----- ST-608 (VD-675): bản timeout của http.get_json -----
+    HttpGetJsonTimeout => "http.get_json_timeout": [Ty::Str, Ty::Int] -> Ty::ResultJsonErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -415,6 +415,15 @@ fn main():
                 Some(n): print("get_json={n}")
                 None: print("get_json=?")
         Err(e): print("get_json loi {e.message}")
+    match http.get_json_timeout("__JSON__", 2000):
+        Ok(v):
+            match json.get_path_int(v, "a"):
+                Some(n): print("get_json_timeout={n}")
+                None: print("get_json_timeout=?")
+        Err(e): print("get_json_timeout loi {e.message}")
+    match http.get_json_timeout("__SLOW__", 80):
+        Ok(_): print("get_json_slow: KHONG DUOC PHEP")
+        Err(e): print("get_json_slow={e.message}")
 "#;
 
 /// **#202** — thay số mili-giây **đo thật** trong thông điệp hết giờ (`… sau 78 ms`) bằng `<N>`.
@@ -468,7 +477,7 @@ fn chuan_hoa_ms_chi_thay_so_do_thuc() {
 /// engine lệch 1 ms là flake; [`chuan_hoa_ms`] thay đúng token số, giữ nguyên phần còn lại.
 #[test]
 fn http_bon_ham_parity() {
-    let (addr, stop, h) = http_server(42);
+    let (addr, stop, h) = http_server(46);
     // Cổng **đóng** thật: bind rồi thả ⇒ `connect` bị từ chối (không dùng cổng cố định).
     let l = TcpListener::bind("127.0.0.1:0").expect("bind cổng đóng");
     let dong_addr = l.local_addr().expect("addr cổng đóng").to_string();
@@ -485,7 +494,7 @@ fn http_bon_ham_parity() {
         .replace("__JSON__", &format!("http://{addr}/json"));
     let (out, err) = hai_duong_chuan_hoa(&d, "http", &src, || {}, chuan_hoa_ms);
     let dong: Vec<&str> = out.lines().collect();
-    assert_eq!(dong.len(), 17, "http: {out}\nstderr: {err}");
+    assert_eq!(dong.len(), 19, "http: {out}\nstderr: {err}");
     assert_eq!(
         &dong[..4],
         &[
@@ -526,6 +535,7 @@ fn http_bon_ham_parity() {
         "patch=200",
         "delete=200",
         "get_json=1",
+        "get_json_timeout=1",
     ];
     for (i, tien_to) in ky_vong.iter().enumerate() {
         assert!(
@@ -535,6 +545,13 @@ fn http_bon_ham_parity() {
             dong[7 + i]
         );
     }
+    assert!(
+        dong[18].starts_with("get_json_slow=")
+            && dong[18].contains("quá thời gian")
+            && dong[18].ends_with(" sau <N> ms"),
+        "get_json_timeout phải hết giờ: {}",
+        dong[18]
+    );
     stop.store(true, Ordering::Relaxed);
     let thay = h.join().expect("join server HTTP");
     let mot = [
@@ -554,6 +571,8 @@ fn http_bon_ham_parity() {
         "PATCH /ok HTTP/1.1",
         "DELETE /ok HTTP/1.1",
         "GET /json HTTP/1.1",
+        "GET /json HTTP/1.1",
+        "GET /cham HTTP/1.1",
     ];
     let mong: Vec<&str> = mot.iter().chain(mot.iter()).copied().collect();
     assert_eq!(

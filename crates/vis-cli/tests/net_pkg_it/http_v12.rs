@@ -440,3 +440,97 @@ fn http_get_json_loi_json_va_http_la_err_du_lieu() {
         assert_eq!(stdout, "http-err: true\n", "vm={vm} stdout: {stdout}");
     }
 }
+
+/// **ST-608 (VD-675)** — `http.get_json_timeout`: valid JSON sync+async, và timeout 80 ms
+/// trên server ngủ 300 ms phải là `Err` dữ liệu (không treo) trên cả interp lẫn VM.
+#[cfg(any(unix, windows))]
+fn server_json_ngu(body: &'static str, so_lan: usize, ngu_ms: u64) -> String {
+    let l = TcpListener::bind("127.0.0.1:0").expect("bind");
+    let addr = l.local_addr().unwrap().to_string();
+    thread::spawn(move || {
+        for _ in 0..so_lan {
+            if let Ok((mut s, _)) = l.accept() {
+                let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
+                let mut buf = [0u8; 4096];
+                let _ = s.read(&mut buf);
+                thread::sleep(Duration::from_millis(ngu_ms));
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = s.write_all(resp.as_bytes());
+            }
+        }
+    });
+    addr
+}
+
+#[test]
+#[cfg(any(unix, windows))]
+fn http_get_json_timeout_sync_va_async() {
+    let body = r#"{"a":{"b":[1,2,3]}}"#;
+    for vm in [false, true] {
+        let addr = server_json_ngu(body, 1, 0);
+        let src = format!(
+            "use std.http\nuse std.json\n\nfn main():\n    match http.get_json_timeout(\"http://{addr}/\", 2000):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.1\"):\n                Some(n): print(\"b1={{n}}\")\n                None: print(\"b1=?\")\n        Err(e): print(\"loi: \" + e.message)\n"
+        );
+        let o = chay_vis_stdin_vm(&src, vm);
+        let stdout = String::from_utf8_lossy(&o.stdout);
+        let stderr = String::from_utf8_lossy(&o.stderr);
+        assert_eq!(
+            o.status.code().unwrap_or(-1),
+            0,
+            "sync vm={vm} stderr: {stderr}"
+        );
+        assert_eq!(stdout, "b1=2\n", "sync vm={vm} stdout: {stdout}");
+
+        let addr2 = server_json_ngu(body, 1, 0);
+        let src2 = format!(
+            "use std.http\nuse std.json\n\nasync fn lay(url: str) -> str:\n    match http.get_json_timeout(url, 2000):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.2\"):\n                Some(n): \"b2=\" + str(n)\n                None: \"b2=?\"\n        Err(e): \"loi: \" + e.message\n\nfn main():\n    print(await spawn lay(\"http://{addr2}/\"))\n"
+        );
+        let o2 = chay_vis_stdin_vm(&src2, vm);
+        let stdout2 = String::from_utf8_lossy(&o2.stdout);
+        let stderr2 = String::from_utf8_lossy(&o2.stderr);
+        assert_eq!(
+            o2.status.code().unwrap_or(-1),
+            0,
+            "async vm={vm} stderr: {stderr2}"
+        );
+        assert_eq!(stdout2, "b2=3\n", "async vm={vm} stdout: {stdout2}");
+
+        // Timeout 80 ms, server ngủ 300 ms ⇒ Err (không panic, không treo).
+        let addr3 = server_json_ngu(body, 1, 300);
+        let src3 = format!(
+            "use std.http\n\nfn main():\n    match http.get_json_timeout(\"http://{addr3}/\", 80):\n        Ok(_): print(\"KHONG-DUOC\")\n        Err(e): print(\"timeout-err: \" + str(e.message.contains(\"thời gian\")))\n"
+        );
+        let o3 = chay_vis_stdin_vm(&src3, vm);
+        let stdout3 = String::from_utf8_lossy(&o3.stdout);
+        let stderr3 = String::from_utf8_lossy(&o3.stderr);
+        assert_eq!(
+            o3.status.code().unwrap_or(-1),
+            0,
+            "timeout vm={vm} stderr: {stderr3}"
+        );
+        assert_eq!(
+            stdout3, "timeout-err: true\n",
+            "timeout vm={vm} stdout: {stdout3}"
+        );
+
+        let addr4 = server_json_ngu(body, 1, 300);
+        let src4 = format!(
+            "use std.http\n\nasync fn lay(url: str) -> str:\n    match http.get_json_timeout(url, 80):\n        Ok(_): \"KHONG-DUOC\"\n        Err(e): \"timeout-err: \" + str(e.message.contains(\"thời gian\"))\n\nfn main():\n    print(await spawn lay(\"http://{addr4}/\"))\n"
+        );
+        let o4 = chay_vis_stdin_vm(&src4, vm);
+        let stdout4 = String::from_utf8_lossy(&o4.stdout);
+        let stderr4 = String::from_utf8_lossy(&o4.stderr);
+        assert_eq!(
+            o4.status.code().unwrap_or(-1),
+            0,
+            "async timeout vm={vm} stderr: {stderr4}"
+        );
+        assert_eq!(
+            stdout4, "timeout-err: true\n",
+            "async timeout vm={vm} stdout: {stdout4}"
+        );
+    }
+}
