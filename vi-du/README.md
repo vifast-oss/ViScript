@@ -43,6 +43,10 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`thoi-gian.vis`](thoi-gian.vis) | Mốc UTC, `format_utc`, `parse_duration`. |
 | [`duong-dan.vis`](duong-dan.vis) | `path.join_all` / `normalize` / `relative` / `components`. |
 | [`bytes-bam.vis`](bytes-bam.vis) | `bytes` thật, hex, SHA-256, base64. |
+| [`crypto-hmac.vis`](crypto-hmac.vis) | `crypto.sha256/hmac_sha256/ct_eq`, hex round-trip; MAC đúng RFC. |
+| [`regex-thuc-te.vis`](regex-thuc-te.vis) | `regex.is_match/find/find_all/captures/captures_all/replace_*/split`. |
+| [`rand-mo-phong.vis`](rand-mo-phong.vis) | `rand.seeded` + int/float/bool/bytes/choice/shuffle/uuid (PRNG, không CSPRNG). |
+| [`math-bo-sung.vis`](math-bo-sung.vis) | `atan2`, `ceil/trunc/round`, `hypot`, `ln/log2/log10`, `pi`, `is_inf`. |
 | [`hash-crc32.vis`](hash-crc32.vis) | `hash.crc32` (ISO-HDLC, khớp `zlib.crc32`) cho checksum/cache key. |
 
 ## 4. Dữ liệu có cấu trúc
@@ -79,6 +83,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 |---|---|
 | [`cli-chao.vis`](cli-chao.vis) | Tham số sau `--`, cờ `--ten`, `--so-lan`, `--giup`. |
 | [`args-log.vis`](args-log.vis) | `std.args` + `std.log` + `std.env`. |
+| [`env-moi-truong.vis`](env-moi-truong.vis) | `env.os/arch`, home/temp, `get/get_or/has/require`, `vars`, `parse` dotenv. |
 | [`nhap-ban-phim.vis`](nhap-ban-phim.vis) | `io.eprint` hỏi + `io.read_line` đọc một dòng. |
 | [`bat-dong-bo-async.vis`](bat-dong-bo-async.vis) | `spawn` / `await`, tổng kết quả. |
 | [`version-gate.vis`](version-gate.vis) | So sánh SemVer với mốc tối thiểu. |

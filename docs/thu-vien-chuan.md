@@ -538,7 +538,7 @@ giữ `A-Z a-z 0-9 - . _ ~`; `url.decode(s)` giải mã `%XX` (**không** đổi
 
 Mẫu: [`../vi-du/url-truy-van.vis`](../vi-du/url-truy-van.vis),
 [`../vi-du/log-analyzer.vis`](../vi-du/log-analyzer.vis).
-Hướng dẫn thực hành regex (validate, nhóm bắt, thay `$1`, cờ inline, bẫy ASCII): [`xu-ly-regex.md`](xu-ly-regex.md).
+Ví dụ chạy được: [`../vi-du/regex-thuc-te.vis`](../vi-du/regex-thuc-te.vis). Hướng dẫn thực hành regex (validate, nhóm bắt, thay `$1`, cờ inline, bẫy ASCII): [`xu-ly-regex.md`](xu-ly-regex.md).
 
 Hướng dẫn thực hành URL/query + TCP loopback (parse/join, query, echo, timeout): [`xu-ly-url-va-tcp.md`](xu-ly-url-va-tcp.md).
 
@@ -587,7 +587,7 @@ phi mã hoá, xem cảnh báo ở [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md)
 
 Mẫu: [`../vi-du/bytes-bam.vis`](../vi-du/bytes-bam.vis).
 CRC-32 chạy được: [`../vi-du/hash-crc32.vis`](../vi-du/hash-crc32.vis).
-Hướng dẫn thực hành ngẫu nhiên/băm/base64 (seed tất định, HMAC, `ct_eq`, URL-safe): [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
+Ví dụ chạy được: [`../vi-du/crypto-hmac.vis`](../vi-du/crypto-hmac.vis) (MAC đúng RFC) và [`../vi-du/rand-mo-phong.vis`](../vi-du/rand-mo-phong.vis). Hướng dẫn thực hành ngẫu nhiên/băm/base64 (seed tất định, HMAC, `ct_eq`, URL-safe): [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
 
 ### 4.8. CLI, môi trường, log, tiến trình
 
@@ -644,7 +644,7 @@ Cần `use std.json` cho `json.get_path`. Mẫu đầy đủ:
 [`../vi-du/args-log.vis`](../vi-du/args-log.vis), [`../vi-du/cli-chao.vis`](../vi-du/cli-chao.vis).
 Ví dụ tiến trình con (cwd/env, exit ≠ 0): [`../vi-du/proc-chay.vis`](../vi-du/proc-chay.vis).
 
-Hướng dẫn thực hành CLI/môi trường/log (`main(argv)`, `args.parse`, `env`, `io`, `proc.run`): [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md).
+Ví dụ môi trường: [`../vi-du/env-moi-truong.vis`](../vi-du/env-moi-truong.vis). Hướng dẫn thực hành CLI/môi trường/log (`main(argv)`, `args.parse`, `env`, `io`, `proc.run`): [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md).
 
 ### 4.9. Toán, hyperbolic và NDJSON tròn vòng
 
@@ -711,7 +711,7 @@ fn main():
     print("Việt".is_alphabetic())
 ```
 
-Hướng dẫn thực hành số/tiền (chọn int đồng, làm tròn, %, parse, thống kê, tràn): [`xu-ly-so-va-tien.md`](xu-ly-so-va-tien.md).
+Ví dụ toán bổ sung: [`../vi-du/math-bo-sung.vis`](../vi-du/math-bo-sung.vis). Hướng dẫn thực hành số/tiền (chọn int đồng, làm tròn, %, parse, thống kê, tràn): [`xu-ly-so-va-tien.md`](xu-ly-so-va-tien.md).
 
 ### 4.10. SQLite
 

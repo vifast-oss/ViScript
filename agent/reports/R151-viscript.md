@@ -218,6 +218,16 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   last-wins, `ini.encode` (khoá không section lên đầu).
 - [`vi-du/proc-chay.vis`](../../vi-du/proc-chay.vis): `proc.run` + `proc.run_with` (cwd/env),
   exit ≠ 0 vẫn `Ok` (`code=7, ok=false`); chạy `--no-strict-caps` vì cần `cap[Proc]`.
+- [`vi-du/regex-thuc-te.vis`](../../vi-du/regex-thuc-te.vis): `is_match/find/find_all/captures/
+  captures_all/group/replace_first/replace_all/split/escape/is_valid`.
+- [`vi-du/crypto-hmac.vis`](../../vi-du/crypto-hmac.vis): SHA-256 rỗng, HMAC-SHA256
+  `f7bc83f4…` đúng RFC, `ct_eq`, hex round-trip, `sha{256,512}_bytes`.
+- [`vi-du/rand-mo-phong.vis`](../../vi-du/rand-mo-phong.vis): `seeded` + int/float/bool/bytes/
+  choice/shuffle/uuid (PRNG, cảnh báo không CSPRNG).
+- [`vi-du/env-moi-truong.vis`](../../vi-du/env-moi-truong.vis): `os/arch`, home/temp,
+  `get/get_or/has/require`, `vars`, `parse` dotenv.
+- [`vi-du/math-bo-sung.vis`](../../vi-du/math-bo-sung.vis): `abs_int/atan2/ceil/trunc/round/
+  hypot/ln/log2/log10/pi/is_inf`.
 - Ba module trước đây không có mẫu nào (`hash`, `ini`, `proc`) nay đã có; smoke tăng
-  **196 → 220 ca** (7 ca mới × 2 engine), tất cả **220/220 PASS**; mục lục `vi-du/README.md`
-  và link từ `thu-vien-chuan` đã cập nhật.
+  **196 → 250 ca** (mục tiêu ban đầu 7 ca, sau bổ sung tiếp 5 ví dụ), tất cả **250/250 PASS**;
+  mục lục `vi-du/README.md` và link từ `thu-vien-chuan` đã cập nhật.
