@@ -4,7 +4,7 @@
 `std.csv` theo **RFC 4180** (dấu phẩy, quote kép), có thêm `parse_with`/`encode_with` cho dấu
 phân cách khác. `csv.parse` nhận **toàn bộ chuỗi** và trả `Result[list[list[str]], Error]`;
 `csv.encode` là chiều ngược. Trang này đi từ parse/encode tới `records`, chọn cột, tổng hợp
-nhóm và các bẫy thường gặp.
+nhóm và các bẫy thường gặp. Bài đầu-cuối (CSV → nhóm/tổng → JSON): [`huong-dan-etl.md`](huong-dan-etl.md).
 
 ## 1. Parse và encode
 
