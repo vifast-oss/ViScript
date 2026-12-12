@@ -883,6 +883,69 @@ ROUNDS[146] = {
     },
     "license": "# R146 — ViScript, vòng 146 (list/map + F2 fusion + ví dụ + i18n chốt) — sinh bởi gen_report_json.py\n",
 }
+# **R148**: thư viện thường dùng (6+1+1+1 hàm), docs sâu, kiểm chứng R147.
+ROUNDS[148] = {
+    "head": "2f2164b6",
+    "build_id": "R148-viscript-2026-12-12",
+    "commits": {
+        "ST-555b": ["4e5e58f9"],
+        "ST-561a": ["0aab1cb7"],
+        "ST-561b": ["a7f8f81f"],
+        "ST-561c": ["fb8d5ec8"],
+        "ST-561d": ["ccf14337"],
+        "ST-561e": ["e8981107"],
+        "ST-561f": ["0034d207"],
+        "ST-560a": ["7b6126ed"],
+        "ST-564a": ["5c1fb648"],
+        "ST-565a": ["0cf018cd"],
+        "ST-566a": ["2f2164b6"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-555b": "DONE 4e5e58f9: sửa số đếm web fs/list/map + ví dụ first/last/map.get/remove_dir",
+        "ST-560": "DONE: API 342→348 (list.find/position/any/all + map.keys_sorted + str.reverse); 2 ca parity",
+        "ST-560a": "DONE 7b6126ed: gate PASS, smoke 138/138, diff 100k lech=0",
+        "ST-561": "DONE: web 26/40/12 + 351; don-thu-muc.vis; cookbook; doc-python 25/25, docs-check 220",
+        "ST-562": "DONE: Iceman+Muse đối chiếu R147; invariant khớp; đã vá smoke 138 + QUEUE thiếu hàng",
+        "ST-563": "DONE: Muse đo lại mapbench −68,8%, map_lookup −41,2%, opt-bench −47,1%; trim/fib_rec 0%",
+        "ST-564": "DONE: API 349 (list.stdev); không thêm list.get vì trùng method lõi",
+        "ST-564a": "DONE 5c1fb648: parity xs.get + stdev; gate PASS, smoke 138/138, diff 100k lech=0",
+        "ST-565": "DONE: API 350 (time.format); 7 ca parity; host-parity 86",
+        "ST-565a": "DONE 0cf018cd: gate PASS, smoke 138/138, diff 100k lech=0",
+        "ST-566": "DONE: API 351 (fs.modified epoch ms, openat); parity 3 ca; host-parity 87",
+        "ST-566a": "DONE 2f2164b6: gate PASS, smoke 138/138, diff 100k lech=0",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — đã đóng ở ST-530a; dòng giữ trạng thái lịch sử BLOCKED.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại ST-560/564/565/566; smoke 138/138; host-parity 13/13; psvn hoãn theo VD-618.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 ×4: ST-560 72,1 s; ST-564 69,5 s; ST-565 71,8 s; ST-566 71,4 s.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 590,
+        "note": "st560 2 ca; st564/st565/st566 mỗi 1 ca; doc-python 25/25; smoke 138/138; API-STD 351 khớp registry.",
+    },
+    "perf": {
+        "baseline": "Muse đo lại F3..F7: mapbench 16→5 ms; map_lookup 17→10 ms; opt-bench 17→9 ms; trim 8 ms; fib_rec 20 ms.",
+        "host": "ps (Linux x86_64), release",
+        "linux_gate": "PASS: F5 −68,8%; F6 −41,2%; F7 −47,1%; F3/F4 control 0%; fib_rec 0%.",
+        "windows_gate": "—: psvn hoãn theo VD-618.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "Không đổi VBC1; API 351.",
+    },
+    "license": "# R148 — ViScript, vòng 148 (thư viện thường dùng + docs sâu + kiểm chứng) — sinh bởi gen_report_json.py\n",
+}
 # **R147**: fs.remove_dir/remove_all + F3..F7 FastOp + parity/docs.
 ROUNDS[147] = {
     "head": "cb1e4b8b",
