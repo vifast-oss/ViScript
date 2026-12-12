@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-531 + ST-530 đã đóng; `VD-601..625`; tag/release giữ PAUSED; API-STD 331/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R143-viscript.md`](reports/R143-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..625`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-532/533/536 đã đóng; `VD-601..627`; tag/release giữ PAUSED; API-STD 337/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R144-viscript.md`](reports/R144-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..627`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `93e31262` — R143 gộp hai sóng: ST-531a (#245 R6) hết `VS0412` kép khi subject `{error}` + pattern tuple/list, chốt annot `let … else` = payload; ST-530a (#251) contextual typing lambda HOF + lan `Unknown` qua `==`/thứ tự/`and`/`or`, hai ca `x.upper()+1`/`x.upper()=="hi"` thành `VS0412`; `1068` hàng QUEUE (cuối: `ST-530b` DONE); sổ SO-NO `251 = 6 mở / 240 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest trên GitHub, `v0.2.0`/`v0.1.0`/`v0.1.1` giữ nguyên; **tag/release PAUSED theo `VD-625`, không tag mới đợt này**.
+- **`main`**: `d0fc2d7d` — R144 gộp: ST-532a tách ô đích `set.add/remove` ở interp (micro 8k 332→3 ms, set_ops 10,53→2,93 ms), ST-533 vá tài liệu API mới, ST-536a thêm `math.sinh/cosh/asinh/acosh/atanh/exp2` (API-STD 331→337); `1075` hàng QUEUE (cuối: `ST-533` DONE); sổ SO-NO `251 = 6 mở / 240 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-627`**. (R143 trước đó: `93e31262` — R143 gộp hai sóng: ST-531a (#245 R6) hết `VS0412` kép khi subject `{error}` + pattern tuple/list, chốt annot `let … else` = payload; ST-530a (#251) contextual typing lambda HOF + lan `Unknown`; `1068` hàng QUEUE; `VD-625`.)
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.

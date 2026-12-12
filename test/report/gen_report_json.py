@@ -833,6 +833,58 @@ ROUNDS[143] = {
     "license": "# R143 — ViScript, vòng 143 (ST-531 #245 R6 + ST-530 #251) — sinh bởi gen_report_json.py\n",
 }
 
+# **R144**: ST-532 perf interp set.add/remove + ST-533 docs + ST-536 6 math.
+ROUNDS[144] = {
+    "head": "d0fc2d7def3cb848e9695932d7eed57a0626596f",
+    "build_id": "R144-viscript-2026-12-12",
+    "commits": {
+        "ST-533": ["6bf1783c"],
+        "ST-532a": ["59d28edd"],
+        "ST-536a": ["d0fc2d7d"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-532": "DONE: tách ô đích set.add/remove ở interp; micro 8k 332→3 ms, set_ops 10,53→2,93 ms; VM 0 đổi",
+        "ST-532a": "DONE 59d28edd: guard goi_ham.rs + 5 test st532_set_cow; lang_it 636; diff 100k lech=0",
+        "ST-532b": "DONE: R144; report-check 1075 hàng QUEUE",
+        "ST-533": "DONE 6bf1783c: vá signum/from_hex/NDJSON/§5; docs-check OK; check PASS",
+        "ST-536": "DONE: 6 hàm math.sinh/cosh/asinh/acosh/atanh/exp2; API 331→337",
+        "ST-536a": "DONE d0fc2d7d: registry append + dispatch + 20 assert; stdlib_it 351; types_it 221; check PASS; diff 100k lech=0",
+        "ST-536b": "DONE: R144; report-check 1075 hàng QUEUE",
+        "ST-526b": "BLOCKED: chuyển nợ #251 — đã đóng ở ST-530a; giữ dòng lịch sử BLOCKED",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — đã đóng ở ST-530a; dòng giữ trạng thái lịch sử BLOCKED.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại d0fc2d7d; check PASS sau vá docs; psvn hoãn theo VD-618.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 sau ST-532a (68,3 s) và ST-536a (68,4 s).",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 581,
+        "note": "lang_it 636 (+5 st532_set_cow); stdlib_it 351 (+1 math hyperbolic); types_it 221; test/std 80; smoke 126/126; SO-NO 251 = 6 mở / 240 đóng.",
+    },
+    "perf": {
+        "baseline": "interp set.add 8k 332 ms; add+remove 636 ms; set_ops 10,53 ms.",
+        "host": "ps (Linux x86_64), release, 5 lần",
+        "linux_gate": "PASS: set.add 8k 332→3 ms; set_ops 10,53→2,93 ms; gate --fast; diff 100k lech=0.",
+        "windows_gate": "—: psvn hoãn theo VD-618.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "ST-532 −72% interp set_ops; ST-536 API 331→337; 0 đổi VBC1/Value 32 B/ABI.",
+    },
+    "license": "# R144 — ViScript, vòng 144 (ST-532 perf + ST-533 docs + ST-536 math) — sinh bởi gen_report_json.py\n",
+}
+
 
 def split_row(line: str) -> list[str]:
     out, cur, i = [], "", 0

@@ -2946,3 +2946,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-536 | **(Sóng ST-536 · `VD-627`) 6 hàm `math.sinh/cosh/asinh/acosh/atanh/exp2`, API-STD 331→337** | ST-532b / VD-627 | 0,5 ngày | DONE | DONE: append cuối registry; 16 assert parity; API/web/docs 337 |
 | ST-536a | **(Sóng ST-536 · `VD-627`) thi công + test parity + API-STD/docs/web + gate/diff** | ST-536 / VD-627 | 0,5 ngày | DONE | DONE: stdlib_it 351; api_std_khop_code PASS; gate PASS; diff 100k lech=0 |
 | ST-536b | **(Sóng ST-536 · `VD-627`) báo cáo R144, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-536a / VD-627 | 0,5 ngày | READY | R144 sau gate |
+| ST-533 | **(ST-533 · VD-624/625) vá tài liệu API mới: signum giữ dấu, from_hex vị trí byte 0-based, NDJSON list[Json], §5 trỏ đúng ví dụ** | ST-530b / VD-625 | 0,25 ngày | DONE | DONE (`6bf1783c`): docs-check OK; check PASS; rà cặp Iceman+Muse |
