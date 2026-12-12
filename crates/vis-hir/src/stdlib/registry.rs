@@ -455,6 +455,13 @@ std_registry! {
     MathTanh => "math.tanh": [Ty::Float] -> Ty::Float,
     JsonEncodeLines => "json.encode_lines": [Ty::List(&Ty::Json)] -> Ty::ResultStrErr,
     StrIsAlphabetic => "str.is_alphabetic": [Ty::Str] -> Ty::Bool,
+    // ----- ST-536 (VD-627): 6 hàm hyperbolic/exp2, append cuối để giữ index cũ -----
+    MathSinh => "math.sinh": [Ty::Float] -> Ty::Float,
+    MathCosh => "math.cosh": [Ty::Float] -> Ty::Float,
+    MathAsinh => "math.asinh": [Ty::Float] -> Ty::Float,
+    MathAcosh => "math.acosh": [Ty::Float] -> Ty::Float,
+    MathAtanh => "math.atanh": [Ty::Float] -> Ty::Float,
+    MathExp2 => "math.exp2": [Ty::Float] -> Ty::Float,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

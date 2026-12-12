@@ -86,6 +86,13 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         StdId::MathAtan2 => Ok(Value::Float(f(args, 0).atan2(f(args, 1)))),
         StdId::MathCbrt => Ok(Value::Float(f(args, 0).cbrt())),
         StdId::MathTanh => Ok(Value::Float(f(args, 0).tanh())),
+        // **ST-536 (VD-627)**: hyperbolic + exp2 — IEEE như Rust, không trap.
+        StdId::MathSinh => Ok(Value::Float(f(args, 0).sinh())),
+        StdId::MathCosh => Ok(Value::Float(f(args, 0).cosh())),
+        StdId::MathAsinh => Ok(Value::Float(f(args, 0).asinh())),
+        StdId::MathAcosh => Ok(Value::Float(f(args, 0).acosh())),
+        StdId::MathAtanh => Ok(Value::Float(f(args, 0).atanh())),
+        StdId::MathExp2 => Ok(Value::Float(f(args, 0).exp2())),
         StdId::MathHypot => Ok(Value::Float(f(args, 0).hypot(f(args, 1)))),
         StdId::MathIsNan => Ok(Value::Bool(f(args, 0).is_nan())),
         StdId::MathIsInf => Ok(Value::Bool(f(args, 0).is_infinite())),

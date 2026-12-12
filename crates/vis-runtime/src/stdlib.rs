@@ -316,6 +316,12 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::MathAtan2
         | StdId::MathCbrt
         | StdId::MathTanh
+        | StdId::MathSinh
+        | StdId::MathCosh
+        | StdId::MathAsinh
+        | StdId::MathAcosh
+        | StdId::MathAtanh
+        | StdId::MathExp2
         | StdId::MathHypot
         | StdId::MathIsNan
         | StdId::MathIsInf

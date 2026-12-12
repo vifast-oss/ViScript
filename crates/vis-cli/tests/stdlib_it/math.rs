@@ -154,3 +154,35 @@ fn main():
         "Zm9v\nOk(+/8=)\nOk(-_8)\n",
     );
 }
+
+/// **ST-536 (VD-627)** — 6 hàm hyperbolic/exp2: giữ dấu `-0.0`, miền IEEE
+/// (`acosh(<1)`/`atanh(|x|>1)` ⇒ `NaN`), `±inf` đúng, `exp2` tràn ⇒ `inf`.
+#[test]
+fn math_hyperbolic_va_exp2() {
+    ca(
+        r#"use std.math
+fn main():
+    print(math.sinh(0.0) == 0.0)
+    print(1.0 / math.sinh(-0.0) < 0.0)
+    print(math.sinh(1.0 / 0.0) == 1.0 / 0.0)
+    print(math.is_nan(math.sinh(0.0 / 0.0)))
+    print(math.cosh(0.0) == 1.0)
+    print(math.cosh(1.0 / 0.0) == 1.0 / 0.0)
+    print(math.asinh(-0.0) == 0.0)
+    print(1.0 / math.asinh(-0.0) < 0.0)
+    print(math.acosh(1.0) == 0.0)
+    print(math.is_nan(math.acosh(0.5)))
+    print(math.acosh(1.0 / 0.0) == 1.0 / 0.0)
+    print(math.atanh(1.0) == 1.0 / 0.0)
+    print(math.atanh(-1.0) == -1.0 / 0.0)
+    print(math.is_nan(math.atanh(2.0)))
+    print(math.exp2(10.0) == 1024.0)
+    print(math.exp2(1024.0) == 1.0 / 0.0)
+    print(math.exp2(0.0 - 1.0 / 0.0) == 0.0)
+    print(math.cosh(0.0 - 1.0 / 0.0) == 1.0 / 0.0)
+    print(math.asinh(1.0 / 0.0) == 1.0 / 0.0)
+    print(math.asinh(0.0 - 1.0 / 0.0) == 0.0 - 1.0 / 0.0)
+"#,
+        "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+    );
+}
