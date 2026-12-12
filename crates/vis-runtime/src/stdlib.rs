@@ -230,6 +230,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CsvEncodeWith
         | StdId::CsvColumnIndex
         | StdId::CsvRecords
+        | StdId::CsvEncodeRecords
         | StdId::CsvColumn => {
             dispatch::csv::goi(id, args, span)
         }

@@ -239,6 +239,45 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::list(out))
         }
+        // **ST-609 (VD-676)**: chiều ngược `csv.records` — `list[map[str, str]]` + `cols` schema
+        // → CSV có header. `cols` rỗng ⇒ `Err`; thiếu khoá ⇒ `""`; thừa khoá bỏ; trùng cột ghi lặp;
+        // `recs` rỗng ⇒ chỉ header. Dùng chung `encode` (CRLF giữa hàng, không CRLF cuối).
+        StdId::CsvEncodeRecords => {
+            let recs = danh_sach(name, &args[0], 0, span)?;
+            let cot = danh_sach(name, &args[1], 1, span)?;
+            let mut cols: Vec<String> = Vec::with_capacity(cot.len());
+            for v in cot {
+                match v {
+                    Value::Str(s) => cols.push(s.clone()),
+                    other => {
+                        return Err(loi(
+                            format!("`{name}`: cols phải là `list[str]`, gặp `{}`", other.show()),
+                            span,
+                        ))
+                    }
+                }
+            }
+            if cols.is_empty() {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: cols rỗng"),
+                    None,
+                )));
+            }
+            let mut rows: Vec<Vec<String>> = Vec::with_capacity(recs.len() + 1);
+            rows.push(cols.clone());
+            for r in recs {
+                let m = ban_do(name, r, 0, span)?;
+                let mut row = Vec::with_capacity(cols.len());
+                for c in &cols {
+                    row.push(match m.get_str(c) {
+                        Some(Value::Str(s)) => s.clone(),
+                        _ => String::new(),
+                    });
+                }
+                rows.push(row);
+            }
+            Ok(Value::ok(Value::Str(encode(&rows))))
+        }
         _ => unreachable!("dispatch::csv::goi chỉ nhận StdId::Csv*"),
     }
 }

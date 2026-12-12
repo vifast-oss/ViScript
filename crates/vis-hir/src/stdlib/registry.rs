@@ -541,6 +541,8 @@ std_registry! {
     JsonRemovePointer => "json.remove_pointer": [Ty::Json, Ty::Str] -> Ty::ResultJsonErr,
     // ----- ST-607 (VD-674): CSV có header → list[map[str, str]] -----
     CsvRecords => "csv.records": [Ty::List(&Ty::List(&Ty::Str))] -> Ty::List(&Ty::Map(&Ty::Str, &Ty::Str)),
+    // ----- ST-609 (VD-676): chiều ngược `records` — map → CSV (có schema `cols`) -----
+    CsvEncodeRecords => "csv.encode_records": [Ty::List(&Ty::Map(&Ty::Str, &Ty::Str)), Ty::List(&Ty::Str)] -> Ty::ResultStrErr,
     // ----- ST-608 (VD-675): bản timeout của http.get_json -----
     HttpGetJsonTimeout => "http.get_json_timeout": [Ty::Str, Ty::Int] -> Ty::ResultJsonErr,
 }
