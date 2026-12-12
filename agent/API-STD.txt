@@ -39,6 +39,7 @@ crypto.sha256	(str) -> str
 crypto.sha256_bytes	(list[int]) -> Result[str, Error]
 crypto.sha512	(str) -> str
 crypto.sha512_bytes	(list[int]) -> Result[str, Error]
+csv.column_index	(list[str], str) -> int?
 csv.encode	(list[list[str]]) -> str
 csv.encode_with	(list[list[str]], str) -> Result[str, Error]
 csv.parse	(str) -> Result[list[list[str]], Error]
@@ -79,6 +80,7 @@ fs.size	(str) -> Result[int, Error]
 fs.walk	(str) -> Result[list[str], Error]
 fs.write	(str, str) -> Result[(), Error]
 fs.write_bytes	(str, list[int]) -> Result[(), Error]
+fs.write_lines	(str, list[str]) -> Result[(), Error]
 fs.write_json	(str, T) -> Result[(), Error]
 http.delete	(str) -> Result[HttpResp, Error]
 http.get	(str) -> Result[str, Error]
@@ -167,6 +169,7 @@ list.sum	(list[int]) -> int
 list.sum_by	(list[T], fn(T) -> int | str) -> int
 list.sum_float	(list[float]) -> float
 list.take	(list[T], int) -> list[T]
+list.take_last	(list[T], int) -> list[T]
 list.take_while	(list[T], fn(T) -> bool) -> list[T]
 list.unique	(list[T]) -> list[T]
 list.windows	(list[T], int) -> list[list[T]]
@@ -274,6 +277,7 @@ regex.captures_all	(str, str) -> Result[list[list[str?]], Error]
 regex.escape	(str) -> str
 regex.find	(str, str) -> Result[str?, Error]
 regex.find_all	(str, str) -> Result[list[str], Error]
+regex.group	(str, str, int) -> Result[str?, Error]
 regex.is_match	(str, str) -> Result[bool, Error]
 regex.is_valid	(str) -> bool
 regex.replace_all	(str, str, str) -> Result[str, Error]
@@ -281,6 +285,7 @@ regex.replace_first	(str, str, str) -> Result[str, Error]
 regex.split	(str, str) -> Result[list[str], Error]
 semver.compare	(str, str) -> Result[int, Error]
 semver.is_valid	(str) -> bool
+sqlite.as_int	(SqlValue) -> int?
 sqlite.application_id	(str) -> Result[int, Error]
 sqlite.begin	(str) -> Result[(), Error]
 sqlite.changes	(str) -> Result[int, Error]

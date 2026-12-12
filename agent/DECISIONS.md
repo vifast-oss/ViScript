@@ -9387,3 +9387,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **F11**: F5/F7 dùng chung `scratch_khoa` (String 64 B) trong `exec_fast_loop`, `clear()` mỗi vòng; F5 đổi `m.get(&Value::Str(key))` → `m.get_str(&key)` như F6/F7. **A/B wall 40 cặp**: `mapbench` **7,66→7,26 ms (−5,2%)**; `opt-bench` −1,3%, `map_lookup` +0,4%, fib_iter/trim 0% — giữ (đạt ngưỡng 5%, 0 hồi quy >2%).
 - **FibLike direct-eval** (Muse ST-581): Iceman NO-GO (overhead gọi chỉ 1–3% micro), Muse GO **chưa đo** 35–60% nhưng cần shape-evaluator riêng cho fib, rủi ro ngữ nghĩa/steps/frame cao. **Quyết định NO-GO vòng này**; chỉ xét lại nếu có prototype đo ≥5% và test tương đương đầy đủ.
 - **Không đổi**: VBC1/ABI/API; 0 dep mới.
+
+### VD-654 — Sóng ST-583: API vòng 6 (5 hàm fs/csv/regex/sqlite/list) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit vòng 6 (Iceman+Muse, ST-583/584). Hai danh sách rời nhau; chốt 5 hàm có bằng chứng mạnh: `fs.write_lines`, `csv.column_index`, `regex.group`, `sqlite.as_int`, `list.take_last`. **Không** thêm 4 biến thể `json.get_path_*_or` (Iceman) vì `get_path_* ?? default` tương đương; **hoãn** `time.parse_with` (cần chốt mặc định trường thiếu), `list.flat_map`/`min_or`/`max_or`/`filter_map`.
+- **Ngữ nghĩa**: `fs.write_lines(p, xs)` nối mỗi dòng + `\n` (roundtrip `read_lines`), `[]` ⇒ tệp rỗng, dòng chứa `\n`/`\r` ⇒ `Err` **dữ liệu** (không trap); `csv.column_index(header, ten)` trim+lower hai phía, trùng ⇒ đầu tiên, vắng ⇒ `None`; `regex.group(pat, s, idx)` nhóm 0 = toàn khớp, mẫu hỏng ⇒ `Err`, `idx < 0` trap `VS0501`, không khớp/nhóm vắng/quá biên ⇒ `Ok(None)`; `sqlite.as_int` chỉ nhận `SqlValue.Integer`, còn lại `None` (không ép); `list.take_last(xs, n)` `n < 0` trap `VS0501`, `n == 0` ⇒ `[]`, `n >= len` ⇒ bản sao.
+- **Hạ tầng**: `regex.group` dùng lại `Ty::ResultOptStrErr` sẵn có (không thêm biến thể `Ty`); `host_parity` mở rộng **87→89** hàm host (`fs.write_lines`, `sqlite.as_int`) + lời gọi thật trong `SRC_FS`/`SRC_SQLITE_DML`.
+- **Test/cổng**: `st583_common` 3 ca (parity + trap biên + sqlite), `stdlib_it` **377**, `types_it` 221, `host_parity` **13/13**, conformance **437**; gate `--fast` **PASS** (smoke **160/160**); `vis-diff 100000` **lech=0** (71,5 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; `API-CODES = 57`; không dep mới. API-STD **376→381**.

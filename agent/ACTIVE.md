@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-653` · **ST-557..582 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 376/26 module · `1110` QUEUE (cuối `ST-582` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-654` · **ST-557..583 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 381/26 module · `1111` QUEUE (cuối `ST-583` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,12 +28,12 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | tip **R148** (ST-560 `7b6126ed`, ST-564 `5c1fb648`, ST-565 `0cf018cd`, ST-566 `2f2164b6`) | **ỔN ĐỊNH** | API 376 (`fs.remove_dir/remove_all/modified` + 30 hàm list/map/str/math/json + `time.format`); các FastOp RAM + `get_str`: trim −63,6%, `?? const` −15%, mapbench −68,8% rồi −5,2% (F11), map_lookup −61,9%, opt-bench −60,0% rồi −12,5% (F10, wall −11,8%), fib_iter −28,6%; smoke 160/160. `1110` QUEUE, SO-NO `252 = 6/241/0/4/1`. Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | tip **R148** (ST-560 `7b6126ed`, ST-564 `5c1fb648`, ST-565 `0cf018cd`, ST-566 `2f2164b6`) | **ỔN ĐỊNH** | API 381 (`fs.remove_dir/remove_all/modified/write_lines` + 34 hàm list/map/str/math/json/csv/regex/sqlite + `time.format`); các FastOp RAM + `get_str`: trim −63,6%, `?? const` −15%, mapbench −68,8% rồi −5,2% (F11), map_lookup −61,9%, opt-bench −60,0% rồi −12,5% (F10, wall −11,8%), fib_iter −28,6%; smoke 160/160. `1111` QUEUE, SO-NO `252 = 6/241/0/4/1`. Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1465 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 376`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 6/241/0/4/1 = 252`.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1465 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 381`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 6/241/0/4/1 = 252`.
 - **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
@@ -46,7 +46,7 @@
 | **`ST-514l..n`** | **DONE** | Vá tiền-hợp-nhất: phantom đệ quy qua container/branch/trường (`hop_phantom.rs`), khử trùng `VS0302`, `ao_ctor` chỉ hoà-hợp ô ảo (lát n @ `42791b8b`). |
 | **`VD-599`/`VD-600`** | **DONE** | Đóng ST-514 + đảo Q2 (`VD-599`); Q-F/Q-A/Q-E + tag/release PAUSED (`VD-600`). |
 
-- **API-STD**: **376 hàm**, 26 module (`fs.remove_dir/remove_all/modified`, `list.find/position/any/all/count/take_while/drop_while/min_by/max_by/remove_at/stdev/insert/sum_by`, `map.keys_sorted`, `str.reverse/remove_prefix/remove_suffix/parse_int_or/parse_float_or`, `json.get_path_str/int/bool/float`, `json.pointer_str/int/bool/float`, `str.parse_bool_or`, `math.min_int/max_int/clamp_int/signum_int`, `time.format`); `API-CODES` giữ 57.
+- **API-STD**: **381 hàm**, 26 module (`fs.remove_dir/remove_all/modified`, `list.find/position/any/all/count/take_while/drop_while/min_by/max_by/remove_at/stdev/insert/sum_by`, `map.keys_sorted`, `str.reverse/remove_prefix/remove_suffix/parse_int_or/parse_float_or`, `json.get_path_str/int/bool/float`, `json.pointer_str/int/bool/float`, `str.parse_bool_or`, `fs.write_lines`, `csv.column_index`, `regex.group`, `sqlite.as_int`, `list.take_last`, `math.min_int/max_int/clamp_int/signum_int`, `time.format`); `API-CODES` giữ 57.
 - **Cổng hiện hành (`VD-289`)**: `./vis-dev gate --fast` mỗi lát + `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) khi chạm compiler/runtime/VM; không soak dài/fuzz dài. (Số test cũ `4369/4369`, `577/577` là của đợt web `VD-589` — đã bỏ khỏi khối hiện hành, còn trong `R125`.)
 
 ## 3. Luật Cứng & Sóng kế tiếp

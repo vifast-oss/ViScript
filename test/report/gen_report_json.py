@@ -885,13 +885,14 @@ ROUNDS[146] = {
 }
 # **R150**: API vòng 3 (7 hàm) + F10 IterNext;StoreLocal + ví dụ/docs.
 ROUNDS[150] = {
-    "head": "564ee981",
+    "head": "6ed5ed99",
     "build_id": "R150-viscript-2026-12-12",
     "commits": {
         "ST-575a": ["28124789"],
         "ST-579a": ["ac4ad021"],
         "ST-580a": ["d84b30fb"],
         "ST-582a": ["943d6510"],
+        "ST-583a": ["6ed5ed99"],
     },
     "overrides": {},
     "blocked_mode": "raw",
@@ -902,6 +903,8 @@ ROUNDS[150] = {
         "ST-579a": "DONE ac4ad021: stdlib_it 371; gate PASS, smoke 160/160, diff 100k lech=0",
         "ST-580": "DONE: API 371→376 (json.pointer_* + str.parse_bool_or); 2 ca parity",
         "ST-582": "DONE: F11 mapbench −5,2% wall; 0 hồi quy; NO-GO FibLike",
+        "ST-583": "DONE: API 376→381 (fs.write_lines/csv.column_index/regex.group/sqlite.as_int/list.take_last)",
+        "ST-583a": "DONE 6ed5ed99: 3 ca parity, host_parity 89; gate PASS, smoke 160/160, diff 100k lech=0",
     },
     "blocked_q": {
         "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — đã đóng ở ST-530a; dòng giữ trạng thái lịch sử BLOCKED.",
@@ -921,7 +924,7 @@ ROUNDS[150] = {
     "coverage": {
         "tokens": 0,
         "fixtures": 590,
-        "note": "st575 4 ca; st579 2 ca; 2 unit fast_iter_next; lang_it 649; stdlib_it 374; types_it 221; smoke 160/160; doc-python 25/25; API-STD 376.",
+        "note": "st575 4 ca; st579 2 ca; 2 unit fast_iter_next; lang_it 649; stdlib_it 377; types_it 221; smoke 160/160; doc-python 25/25; API-STD 381.",
     },
     "perf": {
         "baseline": "opt-bench 8→7 ms (wall 10,15→8,95); fib_iter 2M 44,6→45,0 ms; fib_rec 20 ms; map_lookup 8 ms.",
@@ -929,7 +932,7 @@ ROUNDS[150] = {
         "linux_gate": "PASS: F10 −12,5% (wall −11,8%); fib_iter 2M +1,0% wall; fib_rec/map_lookup/mapbench/trim 0,0%.",
         "windows_gate": "—: psvn hoãn theo VD-618.",
         "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
-        "note": "Không đổi VBC1; API 376.",
+        "note": "Không đổi VBC1; API 381.",
     },
     "license": "# R150 — ViScript, vòng 150 (API vòng 3 + F10 + docs) — sinh bởi gen_report_json.py\n",
 }

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-653`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-654`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **642** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **643** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -656,3 +656,4 @@
 | VD-651 | Sóng ST-579: API vòng 4 (5 hàm JSON/str) | đã chốt | 9371 |
 | VD-652 | Sóng ST-580: API vòng 5 (4 `json.pointer_*` + `str.parse_bool_or`) | đã chốt | 9378 |
 | VD-653 | ST-582: F11 tái dùng buffer khoá; NO-GO FibLike direct-eval | đã chốt | 9385 |
+| VD-654 | Sóng ST-583: API vòng 6 (5 hàm fs/csv/regex/sqlite/list) | đã chốt | 9391 |

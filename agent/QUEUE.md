@@ -2982,3 +2982,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-579 | **(ST-579 · `VD-651`) API vòng 4: 4 `json.get_path_*` + `str.parse_float_or`** | ST-578 / VD-651 | 0,25 ngày | DONE | DONE: API 366→371; 2 ca parity; stdlib_it 371, types_it 221; gate PASS, smoke 160/160, diff 100k lech=0 |
 | ST-580 | **(ST-580 · `VD-652`) API vòng 5: 4 `json.pointer_*` + `str.parse_bool_or`** | ST-578 / VD-652 | 0,25 ngày | DONE | DONE: API 371→376; 2 ca parity; stdlib_it 374, types_it 221; gate PASS, smoke 160/160, diff 100k lech=0 |
 | ST-582 | **(ST-582 · `VD-653`) F11 tái dùng buffer khoá F5/F7 + get_str F5; NO-GO FibLike** | ST-581 / VD-653 | 0,25 ngày | DONE | DONE: mapbench −5,2% wall; opt/map_lookup 0%; 0 hồi quy; gate PASS, diff 100k lech=0 |
+| ST-583 | **(ST-583 · `VD-654`) API vòng 6: fs.write_lines/csv.column_index/regex.group/sqlite.as_int/list.take_last** | ST-581 / VD-654 | 0,3 ngày | DONE | DONE: API 376→381; 3 ca parity, host_parity 89; gate PASS, smoke 160/160, diff 100k lech=0 |
