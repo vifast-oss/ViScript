@@ -410,3 +410,13 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `thu-vien-chuan.md` §4.8; không đổi API.
 - Smoke `test/vi-du-smoke.sh`: thêm `expect_ma <mã>` (mã thoát kỳ vọng + thông điệp) cho hai ca
   lỗi âm; chạy lại **256/256 PASS** (helper cũ đòi exit 0 nên báo 4 FAIL đúng lúc mã thoát đã thật).
+
+## 28. Hướng dẫn đầu-cuối ETL CSV → JSON (ST-743)
+
+- `VD-777`: `docs/huong-dan-etl.md` — `vis new --template etl`, CSV mẫu, chương trình dùng
+  `type DongKQ derives Json`, `csv.parse`/`csv.records`, `list.group_by`, `map.keys_sorted`,
+  `list.sort_by_desc`, `json.encode_pretty`, `proc.exit(2)`; output thật, mở rộng, test shell,
+  bẫy + bài tập.
+- Code block đã `vis check` xanh; chạy thật `Bac 802000 / Nam 530000 / Mien Trung 375000`; tệp
+  thiếu/rỗng thoát **2**.
+- Link từ `docs/README.md` + `xu-ly-csv.md`; `docs-check` **610 liên kết / 111 tệp**; không đổi API.

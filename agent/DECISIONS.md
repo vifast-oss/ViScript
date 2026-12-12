@@ -10365,3 +10365,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: template `cli`/`http` dùng `log.error` + `proc.exit(2)` cho lỗi tham số/khởi động; `vi-du/args-log.vis` và `vi-du/csv-join.vis` chuyển các nhánh lỗi của `main` sang `proc.exit` (riêng `csv-join` truyền mã của `chay` qua `proc.exit(ma)`); cập nhật `docs/cli.md`, `docs/xu-ly-du-an.md`, `docs/thu-vien-chuan.md` §4.8.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; nhánh thành công giữ nguyên stdout.
 - **Bằng chứng**: 7 ca `st303_cli_dev::new_*` PASS, thêm assert `--lan abc` ⇒ exit 2 và cổng `99999` ⇒ exit 2; `vis run vi-du/args-log.vis -- --khong-co` RC=2; `csv-join` thiếu tham số RC=2; `vis check` cả hai ví dụ xanh. Smoke thêm `expect_ma <mã>` (mã thoát kỳ vọng + thông điệp) cho hai ca lỗi âm ⇒ **256/256 PASS** (trước đó 4 FAIL vì helper cũ đòi exit 0).
+
+### VD-777 — ST-743: hướng dẫn đầu-cuối ETL CSV → JSON (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: template `etl` (`VD-767`) chỉ đọc stdin tính tổng/trung bình; chưa có bài nối `csv.records` → nhóm → tổng hợp → `json.encode_pretty`, và người dùng dễ dùng `return 2` làm mã thoát (bẫy vừa chốt ở `VD-776`).
+- **Quyết định**: thêm `docs/huong-dan-etl.md`: `vis new --template etl`; CSV mẫu; chương trình dùng `type DongKQ derives Json`, `csv.parse`/`csv.records`, `list.group_by`, `map.keys_sorted`, `list.sort_by_desc`, `json.encode_pretty`, `proc.exit(2)`; output thật; mở rộng (top-N, CSV ra, lọc, nhiều tệp); kiểm thử shell; bẫy (dòng trống, số thực, dấu phẩy trong ô, thiếu cột, thứ tự map, mã thoát); bài tập. Link từ `docs/README.md` và `xu-ly-csv.md`.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block trong bài `vis check` xanh; chạy thật `vis run main.vis -- don-hang.csv` ⇒ `Bac 802000 / Nam 530000 / Mien Trung 375000`; tệp thiếu/rỗng ⇒ exit **2**; `docs-check` **610 liên kết / 111 tệp**.
