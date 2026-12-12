@@ -197,6 +197,15 @@ pub(crate) enum FastOp {
         w_hit: u32,
         w_miss: u32,
     },
+    /// **ST-570 F8 (VD-648)** — 4 lệnh `a = b; b = t` (rotate local):
+    /// `LoadLocal(b_src); Assign(a_dst); LoadLocal(t_src); Assign(b_dst)`, mọi slot local.
+    RotateLocalAssign {
+        b_src: u16,
+        a_dst: u16,
+        t_src: u16,
+        b_dst: u16,
+        w: u32,
+    },
     /// **ST-558 F5 (VD-638)** — `acc = acc + m[prefix + str(idx % c)]` (10 lệnh):
     /// `LoadLocal(acc); LoadLocal(map); Const(prefix); LoadLocal(idx); Const(c);
     /// Bin(Rem); Interp(2); Index; Bin(Add); Assign(acc)`.

@@ -601,6 +601,29 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 commit(vm, 5, w);
                 pc += 5;
             }
+            FastOp::RotateLocalAssign {
+                b_src,
+                a_dst,
+                t_src,
+                b_dst,
+                w,
+            } => {
+                if has_writeback
+                    || (b_src as usize) >= ll
+                    || (a_dst as usize) >= ll
+                    || (t_src as usize) >= ll
+                    || (b_dst as usize) >= ll
+                    || !preflight(vm, 4, w)
+                {
+                    break;
+                }
+                let vb = th.locals[lb + b_src as usize].clone();
+                let vt = th.locals[lb + t_src as usize].clone();
+                th.locals[lb + a_dst as usize] = vb;
+                th.locals[lb + b_dst as usize] = vt;
+                commit(vm, 4, w);
+                pc += 4;
+            }
             FastOp::UnwrapOrConstInt { c, w } => {
                 if !preflight(vm, 6, w) {
                     break;

@@ -321,3 +321,58 @@ fn fast_map_get_interp_add_global_hit() {
     );
     assert!(th.st.is_empty());
 }
+
+// **ST-570 F8 (VD-648)** — gộp 4 lệnh `a = b; b = t`.
+#[test]
+fn fast_rotate_local_assign_hop() {
+    let code = vec![
+        Instr::LoadLocal(1),
+        Instr::Assign(0),
+        Instr::LoadLocal(2),
+        Instr::Assign(1),
+    ];
+    let mut vm = vm_with_funcs(vec![f("main", 0, code)], vec![]);
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::RotateLocalAssign {
+                b_src: 1,
+                a_dst: 0,
+                t_src: 2,
+                b_dst: 1,
+                ..
+            }
+        ),
+        "matcher phải nhận RotateLocalAssign"
+    );
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Int(1), Value::Int(2), Value::Int(3)],
+        CapturedEnv::Empty,
+    );
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(vm.steps, 4);
+    assert_eq!(th.locals[0].show(), "2");
+    assert_eq!(th.locals[1].show(), "3");
+    assert!(th.st.is_empty());
+}
+
+#[test]
+fn fast_rotate_local_assign_alias_t_src_khong_fuse() {
+    // `t_src == a_dst`: đường chuẩn đọc `t` sau khi ghi `a`; pre-read sẽ sai ⇒ không fuse.
+    let code = vec![
+        Instr::LoadLocal(1),
+        Instr::Assign(0),
+        Instr::LoadLocal(0),
+        Instr::Assign(1),
+    ];
+    let vm = vm_with_funcs(vec![f("main", 0, code)], vec![]);
+    assert!(
+        !matches!(
+            vm.fast_code[0][0],
+            super::fast_code::FastOp::RotateLocalAssign { .. }
+        ),
+        "alias t_src == a_dst không được fuse thành RotateLocalAssign"
+    );
+}

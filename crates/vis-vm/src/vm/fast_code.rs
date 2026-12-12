@@ -521,6 +521,31 @@ pub(crate) fn compile_fast_code(
                 }
             }
 
+            // **ST-570 F8 (VD-648)** — 4 lệnh `a = b; b = t` (fib_iter): đọc cả hai nguồn
+            // trước khi ghi nên an toàn cả khi slot chồng nhau; chỉ local, không nhảy vào giữa.
+            if pc + 4 <= n && no_inner_target(pc, 4) {
+                if let (Instr::LoadLocal(b_src), store_a, Instr::LoadLocal(t_src), store_b) =
+                    (code[pc], code[pc + 1], code[pc + 2], code[pc + 3])
+                {
+                    if let (Some(a_dst), Some(b_dst)) =
+                        (is_store_local(store_a), is_store_local(store_b))
+                    {
+                        // Đọc `t_src` **sau** khi ghi `a_dst` ở đường chuẩn; nếu trùng slot
+                        // thì thứ tự quan trọng ⇒ không fuse.
+                        if t_src != a_dst {
+                            ops[pc] = FastOp::RotateLocalAssign {
+                                b_src,
+                                a_dst,
+                                t_src,
+                                b_dst,
+                                w: sum_w(bw, pc, 4),
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+
             // **ST-558 F5 (VD-638)** — gộp 10 lệnh `acc += m[prefix + str(idx % c)]`
             // (mapbench). Chỉ fuse khi mọi slot là local và không có nhảy vào giữa;
             // miss map / khoá không phải int / tràn / `c <= 0` / idx âm ⇒ exec bail về
