@@ -156,3 +156,35 @@ fn assert_sai_kieu_bi_tu_choi_tinh() {
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "qua\n");
 }
+
+#[test]
+fn range_khong_int_bao_vs0416_de_hieu() {
+    for (tag, src) in [
+        (
+            "range-float",
+            "fn main():\n    for i in 1.5..3.0:\n        print(i)\n",
+        ),
+        (
+            "range-mixed",
+            "fn main():\n    for i in 1.5..3:\n        print(i)\n",
+        ),
+    ] {
+        let (c, out, err) = chay(tag, src, &["check"]);
+        assert_eq!(c, 1, "[{tag}] phải đỏ: {out}{err}");
+        let all = format!("{out}{err}");
+        assert!(all.contains("VS0416"), "[{tag}] cần VS0416: {all}");
+        assert!(
+            all.contains("chỉ hỗ trợ `int`"),
+            "[{tag}] cần thông điệp range-int: {all}"
+        );
+        assert!(
+            !all.contains("không cùng kiểu/đơn vị"),
+            "[{tag}] không được dùng câu mismatch chung: {all}"
+        );
+    }
+    // Range int vẫn xanh và chạy.
+    let ok = "fn main():\n    for i in 0..3:\n        print(i)\n";
+    let (c, out, err) = chay("range-ok", ok, &["run", "--no-cache", "--vm"]);
+    assert_eq!(c, 0, "phải chạy: {out}{err}");
+    assert_eq!(out, "0\n1\n2\n");
+}

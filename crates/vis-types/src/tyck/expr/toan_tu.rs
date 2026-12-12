@@ -5,7 +5,7 @@
 use vis_hir::hir::BinOp;
 use vis_hir::ty::Type;
 
-use super::super::{num, Checker, ARG_COUNT, MISMATCH};
+use super::super::{num, Checker, ARG_COUNT, MISMATCH, RANGE_KHONG_INT};
 use super::phu::{is_percent_float, la_cap};
 
 impl<'a> Checker<'a> {
@@ -44,6 +44,21 @@ impl<'a> Checker<'a> {
                     Some(t) => t,
                     None => {
                         // **R9 (VD-178)**: toán tử không hỗ trợ cho kiểu ⇒ `VS0414` (tách khỏi `VS0412`).
+                        // **ST-624 (VD-690)**: range không phải `int` là `VS0416`, thay vì câu
+                        // “`float` và `float` không cùng kiểu/đơn vị” vô nghĩa.
+                        if matches!(op, BinOp::Range | BinOp::RangeIncl) {
+                            self.diag(
+                                RANGE_KHONG_INT,
+                                format!(
+                                    "`{}` chỉ hỗ trợ `int`, được `{}` và `{}`",
+                                    op.text(),
+                                    self.show(l),
+                                    self.show(r)
+                                ),
+                                span,
+                            );
+                            return Type::Error;
+                        }
                         // **ST-612 (VD-679)**: `str + int` là lỗi phổ biến — gợi ý f-string/`str(x)`.
                         let goi_y = if op == BinOp::Add
                             && (matches!(l, Type::Str) != matches!(r, Type::Str))
