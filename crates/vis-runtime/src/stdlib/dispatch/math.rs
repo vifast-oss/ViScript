@@ -14,6 +14,7 @@ fn f(args: &[Value], i: usize) -> f64 {
 }
 
 pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
+    let name = id.as_str();
     match id {
         StdId::MathAbs => Ok(Value::Float(f(args, 0).abs())),
         StdId::MathAbsInt => {
@@ -101,46 +102,30 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         // `f64::signum` vốn cho `±0.0 ⇒ ±1.0`; NaN ⇒ NaN, ±inf ⇒ ±1.
         // **ST-575 (VD-650)**: bản `int` — không trap, kẹp `lo > hi` giữ đối xứng float.
         StdId::MathMinInt => {
-            let Value::Int(a) = &args[0] else {
-                unreachable!("kiem_by_id đã kiểm int")
-            };
-            let Value::Int(b) = &args[1] else {
-                unreachable!("kiem_by_id đã kiểm int")
-            };
-            Ok(Value::Int(*a.min(b)))
+            let a = so(name, &args[0], 0, span)?;
+            let b = so(name, &args[1], 1, span)?;
+            Ok(Value::Int(a.min(b)))
         }
         StdId::MathMaxInt => {
-            let Value::Int(a) = &args[0] else {
-                unreachable!("kiem_by_id đã kiểm int")
-            };
-            let Value::Int(b) = &args[1] else {
-                unreachable!("kiem_by_id đã kiểm int")
-            };
-            Ok(Value::Int(*a.max(b)))
+            let a = so(name, &args[0], 0, span)?;
+            let b = so(name, &args[1], 1, span)?;
+            Ok(Value::Int(a.max(b)))
         }
         StdId::MathClampInt => {
-            let Value::Int(x) = &args[0] else {
-                unreachable!("kiem_by_id đã kiểm int")
-            };
-            let Value::Int(lo) = &args[1] else {
-                unreachable!("kiem_by_id đã kiểm int")
-            };
-            let Value::Int(hi) = &args[2] else {
-                unreachable!("kiem_by_id đã kiểm int")
-            };
+            let x = so(name, &args[0], 0, span)?;
+            let lo = so(name, &args[1], 1, span)?;
+            let hi = so(name, &args[2], 2, span)?;
             // Cùng chính sách `math.clamp` float: `lo > hi` không panic, kẹp theo `lo` trước.
             Ok(Value::Int(if x < lo {
-                *lo
+                lo
             } else if x > hi {
-                *hi
+                hi
             } else {
-                *x
+                x
             }))
         }
         StdId::MathSignumInt => {
-            let Value::Int(x) = &args[0] else {
-                unreachable!("kiem_by_id đã kiểm int")
-            };
+            let x = so(name, &args[0], 0, span)?;
             Ok(Value::Int(x.signum()))
         }
         StdId::MathSignum => {

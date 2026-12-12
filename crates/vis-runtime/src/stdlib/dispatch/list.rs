@@ -564,14 +564,21 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::ListInsert => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let i = so(name, &args[1], 1, span)?;
-            if i < 0 || i as usize > xs.len() {
+            // `i64 -> usize` phải kiểm trước khi ép: trên nền 32-bit `as` cắt bit.
+            let Ok(i) = usize::try_from(i) else {
+                return Err(loi(
+                    format!("`{name}`: chỉ số ngoài phạm vi (độ dài {})", xs.len()),
+                    span,
+                ));
+            };
+            if i > xs.len() {
                 return Err(loi(
                     format!("`{name}`: chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
                     span,
                 ));
             }
             let mut out = xs.to_vec();
-            out.insert(i as usize, args[2].clone());
+            out.insert(i, args[2].clone());
             Ok(Value::list(out))
         }
         _ => unreachable!("dispatch::list::goi chỉ nhận StdId::List*"),

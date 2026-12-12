@@ -1095,6 +1095,9 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                     break;
                 }
                 commit(vm, 2, w);
+                // Đường chuẩn `IterNext` đẩy giá trị lên stack trước `StoreLocal`: giữ
+                // `max_stack_used` (dinh) đúng +1 như `MoveLocal`.
+                track_dinh(vm, st_base + 1, st_base);
                 th.locals[lb + s_dst as usize] = Value::Int(v);
                 pc += 2;
             }
