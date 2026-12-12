@@ -10372,3 +10372,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-etl.md`: `vis new --template etl`; CSV mẫu; chương trình dùng `type DongKQ derives Json`, `csv.parse`/`csv.records`, `list.group_by`, `map.keys_sorted`, `list.sort_by_desc`, `json.encode_pretty`, `proc.exit(2)`; output thật; mở rộng (top-N, CSV ra, lọc, nhiều tệp); kiểm thử shell; bẫy (dòng trống, số thực, dấu phẩy trong ô, thiếu cột, thứ tự map, mã thoát); bài tập. Link từ `docs/README.md` và `xu-ly-csv.md`.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block trong bài `vis check` xanh; chạy thật `vis run main.vis -- don-hang.csv` ⇒ `Bac 802000 / Nam 530000 / Mien Trung 375000`; tệp thiếu/rỗng ⇒ exit **2**; `docs-check` **610 liên kết / 111 tệp**.
+
+### VD-778 — ST-744: đồng bộ số API 401 → 413 trong tài liệu người dùng (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `agent/API-STD.txt` đã 413 hàm/27 module sau các lát `ST-731..734`, nhưng `docs/thu-vien-chuan.md` và `docs/COMPATIBILITY.md` vẫn ghi `main` 401; bảng module của COMPATIBILITY còn thiếu `std.hash` và chưa nêu `proc.pid/exit`.
+- **Quyết định**: cập nhật `thu-vien-chuan.md` (413 hàm, nêu 12 hàm mới: `crypto.random_bytes/random_token/uuid_v4`, `proc.pid/exit`, `time.weekday/add_days/parts`, `http.serve/serve_once/resp`, `time.parse_with`) và `COMPATIBILITY.md` (413; thêm `std.hash`; `proc` có `pid/exit`); giữ nguyên mốc phát hành `v0.4.0 = 318`.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; không sửa `docs/SPEC.md` (thuộc Agent 0).
+- **Bằng chứng**: `grep 'API-STD = 401\|401 hàm'` chỉ còn trong ngữ cảnh lịch sử/`SPEC.md`; `docs-check` **610 liên kết / 111 tệp**.

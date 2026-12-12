@@ -420,3 +420,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - Code block đã `vis check` xanh; chạy thật `Bac 802000 / Nam 530000 / Mien Trung 375000`; tệp
   thiếu/rỗng thoát **2**.
 - Link từ `docs/README.md` + `xu-ly-csv.md`; `docs-check` **610 liên kết / 111 tệp**; không đổi API.
+
+## 29. Đồng bộ số API 401 → 413 trong tài liệu (ST-744)
+
+- `VD-778`: `thu-vien-chuan.md` ghi **413 hàm/27 module** và nêu 12 hàm mới (`crypto.random_*`,
+  `proc.pid/exit`, `time.weekday/add_days/parts`, `http.serve/serve_once/resp`, `time.parse_with`);
+  `COMPATIBILITY.md` 413, bổ sung `std.hash`, `proc` có `pid/exit`; mốc `v0.4.0 = 318` giữ nguyên.
+- Không sửa `docs/SPEC.md` (thuộc Agent 0); không đổi API.
+- `docs-check` **610 liên kết / 111 tệp**.
