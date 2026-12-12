@@ -697,3 +697,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Thêm mục thực hành: `xu-ly-map-va-set` §1/§7 (`entries`/`from_entries`, last-wins, O(n)); `xu-ly-hieu-nang` §5 (method `insert` COW vs `from_entries` 2 ms/18 ms, phân biệt dạng hàm `map.insert` được VM tối ưu).
 - Toàn workspace sau ST-706: `RUST_TEST_THREADS=4 cargo test --workspace` **4752 passed / 0 failed / 5 ignored**.
 - `xu-ly-cong-thuc` thêm công thức 11–13: `entries`/`from_entries` + top-N, bytes/hex/SHA-256, stream lười `take`; doc-smoke **295 khối OK/2 skip**, docs-check **552 liên kết/104 tệp**.
+
+## 111. Phụ lục — gợi ý API map mới + cố định harness HTTP/2 (`ST-707`, `VD-758`)
+
+- DX: `m.items()` ⇒ gợi ý `m.entries()`; `xs.to_map()`/`toMap()` ⇒ `map.from_entries(xs)`; test `lang_it/st592_chan_doan` cập nhật + thêm ca.
+- Harness `http2_it`: snapshot `hard_link` thay `rename` (không đè binary đang exec ⇒ hết `ETXTBSY`); soak chỉ assert fd/thread khi soak thật (`VS3_W2_SOAK_SECS >= 60`/`VS3_W2_SOAK_STRICT`), smoke 5 giây bỏ đếm toàn cục (tránh đỏ oan khi test song song).
+- Bằng chứng: `h2_async_spike` 3× **15 pass/1 ignore**; `gate --fast` PASS; `vis-diff 100000` lech=0.

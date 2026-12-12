@@ -10212,3 +10212,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Tyck**: thêm nhánh trong `hop_nhat` cho `TypeRef{name:"tuple"}` ở **vị trí tham số** — khớp arity rồi buộc từng biến kiểu. Trước đây tuple chỉ đi qua `thay_gen` ở vị trí **trả** nên `K`/`V` chưa suy; nay tổng quát cho mọi chữ ký có `tuple` trong tham số.
 - **Test**: `stdlib_it/map_entries.rs` thêm 2 ca — parity interp≡VM (last-wins, round-trip `entries()`, rỗng có chú thích) và chối `list[list[int]]` với `cần tuple[K, V], được list[int]`.
 - **Docs**: `API-STD.txt` 401; README/COMPATIBILITY/SPEC §8.3+§12/thu-vien-chuan 400→401 + `from_entries`; phuong-thuc-loi ghi nghịch đảo.
+
+### VD-758 — ST-707: gợi ý API map mới + cố định harness HTTP/2 *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: `m.items()` kiểu Python còn gợi ý `m.keys()` + `m[k]` (cũ hơn `entries`); `xs.to_map()` chưa có gợi ý. Cổng gặp hai flake **harness**: `ETXTBSY` khi snapshot binary (rename đè file đang exec) và soak đỏ oan `rò fd` khi `cargo test` chạy song song (đếm fd/thread toàn process).
+- **Sửa DX**: `m.items()` ⇒ `m.entries()`; `xs.to_map()`/`toMap()` ⇒ `map.from_entries(xs)`; test `st592_chan_doan` thêm ca `to_map`, đổi kỳ vọng `items`.
+- **Sửa harness**: snapshot dùng `hard_link(tmp, dst)` + nhánh EEXIST dùng bản có sẵn (không bao giờ ghi đè binary đang exec); soak chỉ assert `fd/thread` khi soak thật (`VS3_W2_SOAK_SECS >= 60` hoặc `VS3_W2_SOAK_STRICT`), smoke 5 giây chạy đủ vòng nhưng bỏ đếm toàn cục.
+- **Bằng chứng**: `http2_it h2_async_spike` 3× **15 pass/1 ignore**; `gate --fast` PASS; `vis-diff 100000` lech=0.
