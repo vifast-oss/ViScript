@@ -3027,3 +3027,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-612 | **(ST-612 · `VD-679`) gợi ý chẩn đoán `str + int` (f-string/str(x))** | ST-611 / VD-679 | 0,1 ngày | DONE | DONE: VS0414 kèm gợi ý; lang_it 672; gate PASS, diff 100k lech=0 |
 | ST-613 | **(ST-613 · `VD-680`) fast-op nối chuỗi biến `s = s + t`** | ST-612 / VD-680 | 0,2 ngày | DONE | DONE: VM 3375→5 ms (1e5×10); lang_it 676; gate PASS, diff lech=0 |
 | ST-615 | **(ST-615 · `VD-681`) banner SQLite theo `--sqlite-debug`** | ST-613 / VD-681 | 0,1 ngày | DONE | DONE: explain-perms hết in banner; sqlite_it 107/107; gate PASS |
+| ST-616 | **(ST-616 · `VD-682`) `for` không duyệt được báo tĩnh `VS0412`** | ST-615 / VD-682 | 0,2 ngày | DONE | DONE: 9 kiểu bị chối tĩnh; tuple/dyn/alias không chặn oan; lang_it 679; gate PASS, diff lech=0 |
+| ST-617 | **(ST-617 · `VD-683`) trang `docs/xu-ly-csv.md`** | ST-616 / VD-683 | 0,5 ngày | DONE | DONE: 7 mục, 6 khối chạy thật; smoke 58, docs 246/61 |

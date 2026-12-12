@@ -252,7 +252,7 @@ fn main():
     print(json.get_path_map(v, "a"))
 ```
 
-Xem thêm hướng dẫn thực hành: [`xu-ly-json.md`](xu-ly-json.md).
+Xem thêm hướng dẫn thực hành: [`xu-ly-json.md`](xu-ly-json.md). CSV: [`xu-ly-csv.md`](xu-ly-csv.md).
 
 - `json.set_path`/`remove_path` dùng **dot-path** (`a.b.0`) nên khoá chứa dấu chấm không
   sửa được; `json.set_pointer`/`remove_pointer` nhận **JSON Pointer** RFC 6901
@@ -261,7 +261,7 @@ Xem thêm hướng dẫn thực hành: [`xu-ly-json.md`](xu-ly-json.md).
 - NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, **bỏ dòng trắng nhưng vẫn đếm dòng vật lý** (`"\n\n{...}\nbad"` báo dòng `3`), trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`. `json.encode_lines` là chiều ngược: nhận **`list[Json]`** (giá trị đã qua `json.decode`/`decode_lines` — map/float literal không tự thành `Json`), mỗi phần tử compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; lỗi phần tử (NaN/±inf) ⇒ `Err` toàn bộ nêu **chỉ số phần tử**.
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.
-  `csv.column(rows, i)`: `i < 0` trap `VS0501`; hàng ngắn hơn `i` ⇒ `""`; rỗng ⇒ `[]`.
+  `csv.column(rows, i)`: `i < 0` trap `VS0501`; hàng ngắn hơn `i` ⇒ `""`; rỗng ⇒ `[]`. `csv.column_index(header, tên)` so **trim + lower** (khác `records` giữ khoá nguyên văn).
 - `csv.records(rows)` biến `list[list[str]]` có **dòng tiêu đề** thành
   `list[map[str, str]]`: khoá **nguyên văn** (không trim/lowercase); header trùng tên ⇒
   **last-wins tại vị trí đầu**; hàng ngắn pad `""`; cột thừa ngoài header bị bỏ; `[]`/chỉ-header ⇒ `[]`.
@@ -776,6 +776,7 @@ fn main():
 | `VS0301` không thấy hàm `std.x` | Thiếu `use std.x` hoặc sai tên hàm | Thêm `use`, đối chiếu `agent/API-STD.txt` |
 | `VS0604` thiếu quyền/host | `--strict-caps` chặn, hoặc chạy WASM không có host | Khai `cap` đúng, hoặc `--no-strict-caps` khi học |
 | `VS0414` `str` + `int` | Ghép chuỗi với số bằng `+` | Dùng f-string `"{x}"` hoặc `str(x)`; thông điệp đã kèm gợi ý |
+| `VS0412` `for` không duyệt được `int` | Viết `for i in n` thay vì range/list | Dùng `for i in 0..n:` (hoặc `list`/`str`/`map`/`set`/`stream`); thông điệp nêu kiểu duyệt được |
 | `VS0403` `map` không có trường `a` | Dùng `.a` cho map (chỉ bản ghi mới có trường) | Dùng `m["a"]`; thông điệp đã kèm gợi ý |
 | `VS0201` mong `:`, thật `=` trong `if`/`while` | Viết `=` thay vì `==` | So sánh dùng `==`; `=` chỉ dùng khi gán |
 | `VS0501` sai kiểu lúc chạy | Lambda chưa chú thích, hoặc `list.sum` nhận không phải `list[int]` | Chú thích lambda/đổi kiểu; đọc thông điệp nêu hàm + kiểu nhận |

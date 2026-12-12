@@ -11,6 +11,7 @@
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, hàm, module, lỗi, thư viện chuẩn, kiến trúc. |
 | [`thu-vien-chuan.md`](thu-vien-chuan.md) | Hướng dẫn dùng 26 module thư viện chuẩn theo tác vụ, kèm ví dụ chạy thật. |
 | [`xu-ly-json.md`](xu-ly-json.md) | Hướng dẫn thực hành JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON, bẫy. |
+| [`xu-ly-csv.md`](xu-ly-csv.md) | Hướng dẫn thực hành CSV: parse/encode, header → records, chọn cột, tổng hợp nhóm, delimiter, ghi theo schema, bẫy. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |

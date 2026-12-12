@@ -936,6 +936,8 @@ ROUNDS[150] = {
         "ST-612": [],
         "ST-613": [],
         "ST-615": [],
+        "ST-616": [],
+        "ST-617": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -992,6 +994,8 @@ ROUNDS[150] = {
         "ST-612": "DONE: gợi ý VS0414 str+int (f-string/str(x)); lang_it 672; gate PASS",
         "ST-613": "DONE: fast-op nối chuỗi biến s=s+t; VM 3375->5 ms; lang_it 676; gate PASS",
         "ST-615": "DONE: banner SQLite theo --sqlite-debug; sqlite_it 107/107; gate PASS",
+        "ST-616": "DONE: for khong duyet duoc bao tinh VS0412; lang_it 679; gate PASS",
+        "ST-617": "DONE: trang docs/xu-ly-csv.md; smoke 58, docs 246/61",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

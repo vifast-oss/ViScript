@@ -9613,3 +9613,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `sqlite_it` đổi ca phiên bản sang helper `chay_debug` (`--sqlite-debug`) + ca âm mới `explain_perms_khong_in_banner_sqlite` (có rò, không banner). `sqlite_it` **106→107**, chạy đủ **107/107 pass**.
 - **Cổng**: dùng chung lượt gate với `ST-613a`: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `cli.md` §1 thêm `--sqlite-debug` và giải thích `--explain-perms`.
+
+### VD-682 — ST-616: `for` trên kiểu không duyệt được báo tĩnh `VS0412` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `elem_of_iter` nhánh fallback trả `{error}` im lặng ⇒ `for i in 3` (và float/bool/char/record/enum/`T?`/`Result`/bytes/fn) `vis check` xanh rồi trap `VS0501` lúc chạy. Trái triết lý kiểm trước khi chạy (ST-515 đã làm cho `T` generic).
+- **Sửa** (`crates/vis-types/src/tyck/flow.rs`): fallback báo `VS0412` "`for` không duyệt được `<kiểu>` — cần `list`, `set`, `map`, `str`, `range` hoặc `stream`". Giữ im lặng `Error`/`Unknown`/`Never`/`DynTrait` và **`TypeRef`** (tuple `tuple[int,int]` duyệt được lúc chạy — Muse audit bắt dương tính giả này); `T` generic và `range` khác `int` giữ thông điệp cũ.
+- **Test**: `lang_it/st616_for_chan_doan` 3 ca — 9 kiểu bị chối (int/float/bool/char/record/`int?`/`Result`/bytes/fn), ca xanh (alias `Ten = list[str]`, str, range, map, **tuple**), ca `dyn Hien` giữ `list[int]` không bị chặn oan. `lang_it` **676→679**.
+- **Đối chiếu cặp**: Iceman GO (không test nào phụ thuộc trap cũ); Muse GO có điều kiện và phát hiện dương tính giả `TypeRef` — đã sửa + thêm ca tuple.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0412` `for`; `getting-started` mục giới hạn thật nêu `0..n`.
+
+### VD-683 — ST-617: trang `docs/xu-ly-csv.md` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: CSV chỉ có một hàng bảng + vài mẫu trong `thu-vien-chuan`; thiếu trang thực hành như `xu-ly-json.md`, và `csv.column_index` vắng khỏi bảng chữ ký ở `CHEAT-SHEET`.
+- **Nội dung**: 7 mục — parse/encode (BOM/CRLF/quote/Err), header → `records` (last-wins/pad/cột thừa), chọn cột (`column_index` trim+lower vs `records` nguyên văn; `column` âm trap), recipe nhóm/tổng hợp/lọc, delimiter `;`, `encode_records` + luồng tệp (chưa streaming), bảng chọn nhanh + 8 bẫy. **6 khối ```python** đã chạy thật (stdout khớp), không IO/cap.
+- **Liên kết**: `docs/README.md`, `getting-started.md`, `thu-vien-chuan.md`; bổ sung `column_index` vào bảng `std.csv` của `thu-vien-chuan` + `CHEAT-SHEET`.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; hai bên kiểm chứng bằng `vis run` các hành vi (BOM, CRLF, quote lỗi, last-wins, trim+lower, `cols` rỗng, delimiter) và cùng đề xuất dạng trang + bẫy.
+- **Cổng docs**: `doc-python-smoke` **52→58 khối OK**; `docs-check` **246 liên kết / 61 tệp**.

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-681`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-683`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **670** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **672** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -684,3 +684,5 @@
 | VD-679 | ST-612: gợi ý `str + int` dùng f-string/`str(x)` | đã chốt | 9591 |
 | VD-680 | ST-613: fast-op nối chuỗi biến `s = s + t` | đã chốt | 9599 |
 | VD-681 | ST-615: banner SQLite đi theo `--sqlite-debug`, không theo `--explain-perms` | đã chốt | 9609 |
+| VD-682 | ST-616: `for` trên kiểu không duyệt được báo tĩnh `VS0412` | đã chốt | 9617 |
+| VD-683 | ST-617: trang `docs/xu-ly-csv.md` | đã chốt | 9626 |

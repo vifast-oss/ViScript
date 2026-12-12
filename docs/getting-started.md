@@ -114,6 +114,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 - **Tràn `int`:** `vis check` vẫn xanh; lúc chạy tràn là trap `VS0507` (exit `101`). Kiểm biên trước khi cộng/nhân số lớn.
 - **Không có kiểu hợp `int | str`:** dùng `enum`/`dyn Trait` hoặc tách hàm — xem
   [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md).
+- **`for` chỉ duyệt** `list`/`set`/`map`/`str`/`range`/`stream` (và tuple); `for i in n` báo
+  `VS0412` — dùng `for i in 0..n:`.
 - **macOS:** xem ghi chú ở mục 1.
 
 ## 5. Học tiếp
@@ -124,6 +126,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/thu-vien-chuan.md`](thu-vien-chuan.md).
 - Xử lý JSON thực hành (dot-path, JSON Pointer, `derives Json`, NDJSON):
   [`docs/xu-ly-json.md`](xu-ly-json.md).
+- Xử lý CSV thực hành (header → records, chọn cột, tổng hợp nhóm, ghi theo schema):
+  [`docs/xu-ly-csv.md`](xu-ly-csv.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

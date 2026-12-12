@@ -251,3 +251,14 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `--explain-perms` không còn in banner `SQLITE version/compile_options`; banner chỉ in với `--sqlite-debug`; cảnh báo rò connection giữ nguyên.
 - `sqlite_it` **106→107** (ca âm mới), chạy đủ **107/107 pass**; gate PASS chung lượt ST-613.
+
+## 37. Phụ lục — `for` báo tĩnh (`ST-616`, `VD-682`)
+
+- `elem_of_iter` fallback báo `VS0412` kèm gợi ý cho kiểu cụ thể không duyệt được; im lặng `Error/Unknown/Never/dyn/TypeRef` (tuple) và giữ ca `T` generic/range.
+- 9 kiểu bị chối tĩnh (int/float/bool/char/record/`T?`/`Result`/bytes/fn); alias/str/range/map/tuple/dyn xanh. `lang_it` **676→679**; gate PASS, `vis-diff 100000` `lech=0`.
+- Muse bắt dương tính giả `tuple`; đã loại `TypeRef` và thêm ca hồi quy.
+
+## 38. Phụ lục — trang CSV thực hành (`ST-617`, `VD-683`)
+
+- `docs/xu-ly-csv.md`: 7 mục, 6 khối ```python chạy thật (BOM/CRLF/quote, records last-wins, column_index trim+lower, nhóm/tổng hợp, delimiter `;`, encode_records + bẫy).
+- `doc-python-smoke` **52→58 khối**; `docs-check` **246 liên kết / 61 tệp**; bổ sung `column_index` vào bảng `std.csv` + `CHEAT-SHEET`.
