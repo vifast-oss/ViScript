@@ -1,0 +1,489 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **VD-764 A1** — hợp nhất generic, so khớp, dyn-upcast, `same`, `chuan`.
+
+use crate::tyck::*;
+
+impl<'a> Checker<'a> {
+    /// ST-28 — **hợp nhất** kiểu khai báo generic với kiểu đối số thật; trả `false` (và báo
+    /// `VS0412`) khi mâu thuẫn. `bang` giữ `T → int` đã suy.
+    pub(crate) fn hop_nhat(
+        &mut self,
+        mau: &Type,
+        that: &Type,
+        gens: &[String],
+        bang: &mut Vec<(String, Type)>,
+        ten: &str,
+        span: Span,
+    ) -> bool {
+        if matches!(that, Type::Error | Type::Unknown) {
+            return true;
+        }
+        match mau {
+            Type::TypeRef { name, args } if args.is_empty() && gens.iter().any(|g| g == name) => {
+                match bang.iter().find(|(n, _)| n == name) {
+                    Some((_, da)) => {
+                        if self.same(da, that) {
+                            true
+                        } else {
+                            let msg = format!(
+                                "`{ten}`: tham số kiểu `{name}` đã suy là `{}`, đối số này có `{}`",
+                                self.types.show(da),
+                                self.types.show(that)
+                            );
+                            self.diag(MISMATCH, msg, span);
+                            false
+                        }
+                    }
+                    None => {
+                        bang.push((name.clone(), that.clone()));
+                        true
+                    }
+                }
+            }
+            // ST-35: `Hop[T]` — thay ràng buộc đã biết; khớp theo **instantiation** (id riêng) nên
+            // `Hop[int]` ≠ `Hop[str]`; chưa suy được `T` ⇒ **bỏ qua** (giữ hành vi xoá kiểu ST-28).
+            Type::TypeRef { name, args } if !args.is_empty() => {
+                // **ST-706 (VD-757)**: `tuple[K, V]` ở **vị trí tham số** (vd
+                // `map.from_entries`) — khớp cấu trúc theo arity rồi buộc từng biến kiểu.
+                // Trước đây tuple chỉ đi qua `thay_gen` ở vị trí **trả** nên `K`/`V` chưa suy.
+                if name == "tuple" {
+                    if let Type::TypeRef { name: n2, args: a2 } = that {
+                        if n2 == "tuple" && a2.len() == args.len() {
+                            return args
+                                .iter()
+                                .zip(a2.iter())
+                                .all(|(m, t)| self.hop_nhat(m, t, gens, bang, ten, span));
+                        }
+                    }
+                    return self.hop_nhat_loi(mau, that, ten, span);
+                }
+                // ST-412e: `stream[T]` có thể còn ở dạng TypeRef trong raw param.
+                if name == "stream" && args.len() == 1 {
+                    return match that {
+                        Type::Stream(b) => self.hop_nhat(&args[0], b, gens, bang, ten, span),
+                        Type::TypeRef { name: n2, args: a2 } if n2 == "stream" && a2.len() == 1 => {
+                            self.hop_nhat(&args[0], &a2[0], gens, bang, ten, span)
+                        }
+                        _ => self.hop_nhat_loi(mau, that, ten, span),
+                    };
+                }
+                // **VD-270**: kiểu nhận của phương thức `impl Hop[T]` là `TypeRef{"Hop",[T]}`;
+                // đối số thật thường là **instantiation** `Record(id)` (không phải `TypeRef`) ⇒
+                // buộc `T` theo **vị trí** từ `rec_inst_of`/`enum_inst_of`. Nhờ vậy `a.get()`
+                // trả `int` (không còn ký hiệu `T`) và đối số sau bị kiểm theo `T` đã suy.
+                let inst = match that {
+                    Type::Record(id) => self.types.rec_inst_of(*id).cloned(),
+                    Type::Enum(id) => self.types.enum_inst_of(*id).cloned(),
+                    // **ST-599 (VD-666, nợ #249b)**: `thay_gen` giữ `TypeRef{Hop,[int]}` ở
+                    // call-site generic; buộc `T` theo **vị trí** như instantiation `Record`.
+                    Type::TypeRef { name: n2, args: a2 }
+                        if n2 == name
+                            && a2.len() == args.len()
+                            && (self.types.find_rec_base(name).is_some()
+                                || self.types.find_enum_base(name).is_some()) =>
+                    {
+                        Some((n2.clone(), a2.clone()))
+                    }
+                    _ => None,
+                };
+                if let Some((ten, ds)) = inst {
+                    if ten == *name && ds.len() == args.len() {
+                        let mut ok = true;
+                        for (mau, that_arg) in args.iter().zip(ds.iter()) {
+                            if !self.hop_nhat(mau, that_arg, gens, bang, &ten, span) {
+                                ok = false;
+                            }
+                        }
+                        return ok;
+                    }
+                }
+                let cu: Vec<Type> = args.iter().map(|a| thay_gen(a, bang)).collect();
+                if cu
+                    .iter()
+                    .any(|t| matches!(t, Type::TypeRef { args, .. } if args.is_empty()))
+                {
+                    return true;
+                }
+                if let Some(id) = self.types.find_rec_inst(name, &cu) {
+                    return self.hop_nhat(&Type::Record(id), that, gens, bang, ten, span);
+                }
+                if let Some(id) = self.types.find_enum_inst(name, &cu) {
+                    return self.hop_nhat(&Type::Enum(id), that, gens, bang, ten, span);
+                }
+                // Chưa có instantiation trong bảng (vd chưa ai viết `let x: Hop[int]`): khớp
+                // **cấu trúc** theo vị trí tham số của trường ⇒ vẫn buộc được `T` và báo sai kiểu.
+                if let (Type::Record(that_id), Some(base)) = (that, self.types.find_rec_base(name))
+                {
+                    let (Some(def), Some(that_def)) = (
+                        self.types.rec(base).cloned(),
+                        self.types.rec(*that_id).cloned(),
+                    ) else {
+                        return self.hop_nhat_loi(mau, that, ten, span);
+                    };
+                    let pos = self.types.rec_pos(base).to_vec();
+                    if def.fields.len() == that_def.fields.len()
+                        && def
+                            .fields
+                            .iter()
+                            .zip(that_def.fields.iter())
+                            .all(|(f, g)| f.name == g.name)
+                    {
+                        let mut ok = true;
+                        for (i, g) in that_def.fields.iter().enumerate() {
+                            match pos.get(i).copied().flatten() {
+                                Some(p) => {
+                                    let want = cu.get(p).cloned().unwrap_or(Type::Error);
+                                    if !self.hop_nhat(&want, &g.ty, gens, bang, ten, span) {
+                                        ok = false;
+                                    }
+                                }
+                                None => {
+                                    if !self.same(&def.fields[i].ty, &g.ty) {
+                                        ok = false;
+                                    }
+                                }
+                            }
+                        }
+                        return ok;
+                    }
+                }
+                if self.same(mau, that) {
+                    true
+                } else {
+                    self.hop_nhat_loi(mau, that, ten, span)
+                }
+            }
+            Type::List(a) => match that {
+                Type::List(b) => self.hop_nhat(a, b, gens, bang, ten, span),
+                _ => self.hop_nhat_loi(mau, that, ten, span),
+            },
+            Type::Set(a) => match that {
+                Type::Set(b) => self.hop_nhat(a, b, gens, bang, ten, span),
+                _ => self.hop_nhat_loi(mau, that, ten, span),
+            },
+            Type::Stream(a) => match that {
+                Type::Stream(b) => self.hop_nhat(a, b, gens, bang, ten, span),
+                Type::TypeRef { name, args } if name == "stream" && args.len() == 1 => {
+                    self.hop_nhat(a, &args[0], gens, bang, ten, span)
+                }
+                _ => self.hop_nhat_loi(mau, that, ten, span),
+            },
+            Type::DynTrait(tr) => match that {
+                Type::DynTrait(b) if b == tr => true,
+                Type::Error | Type::Unknown | Type::Never => true,
+                other => {
+                    if self.thoa_dyn_trait(other, tr) {
+                        true
+                    } else {
+                        self.hop_nhat_loi(mau, that, ten, span)
+                    }
+                }
+            },
+            Type::Opt(a) => match that {
+                Type::Opt(b) => self.hop_nhat(a, b, gens, bang, ten, span),
+                _ => true, // tự nâng `T → T?` (§4.4)
+            },
+            Type::Map(k1, v1) => match that {
+                Type::Map(k2, v2) => {
+                    self.hop_nhat(k1, k2, gens, bang, ten, span)
+                        && self.hop_nhat(v1, v2, gens, bang, ten, span)
+                }
+                _ => self.hop_nhat_loi(mau, that, ten, span),
+            },
+            Type::Result(a1, b1) => match that {
+                Type::Result(a2, b2) => {
+                    self.hop_nhat(a1, a2, gens, bang, ten, span)
+                        && self.hop_nhat(b1, b2, gens, bang, ten, span)
+                }
+                _ => self.hop_nhat_loi(mau, that, ten, span),
+            },
+            _ => {
+                if self.same(mau, that) {
+                    true
+                } else {
+                    self.hop_nhat_loi(mau, that, ten, span)
+                }
+            }
+        }
+    }
+
+    pub(super) fn hop_nhat_loi(&mut self, mau: &Type, that: &Type, ten: &str, span: Span) -> bool {
+        let msg = format!(
+            "`{ten}`: cần `{}`, được `{}`",
+            self.types.show(mau),
+            self.types.show(that)
+        );
+        self.diag(MISMATCH, msg, span);
+        false
+    }
+
+    pub(crate) fn co_show(&self, ty: &Type) -> bool {
+        // ST-412c: gần như mọi giá trị Viscript có `show()`; từ chối hàm/kiểu chưa phân giải.
+        !matches!(ty, Type::Fn(_, _) | Type::TypeRef { .. })
+    }
+
+    pub(super) fn co_impl_trait(&self, ty: &Type, tr: &str) -> bool {
+        let tn = match ty {
+            Type::Int => Some("int".to_string()),
+            Type::Float => Some("float".to_string()),
+            Type::Str => Some("str".to_string()),
+            Type::Bool => Some("bool".to_string()),
+            Type::Unit => Some("()".to_string()),
+            // **ST-517b (S3b/#250)**: container ép `dyn` theo tên trần — runtime
+            // host/MethodRet đã đăng ký `list`/`map`/`set`/`stream` (S4).
+            Type::List(_) => Some("list".to_string()),
+            Type::Map(..) => Some("map".to_string()),
+            Type::Set(_) => Some("set".to_string()),
+            Type::Stream(_) => Some("stream".to_string()),
+            Type::Record(id) => self.types.rec(*id).and_then(|r| r.name.clone()),
+            Type::Enum(id) => self.types.enum_def(*id).map(|e| e.name.clone()),
+            _ => None,
+        };
+        if let Some(tn) = tn {
+            if self.impl_traits.contains(&(tn.clone(), tr.to_string())) {
+                return true;
+            }
+            // Fallback: chỉ nhận khi trait có >=1 method bắt buộc và kiểu thoả MỌI
+            // phương thức bắt buộc (method có thân mặc định không bắt buộc cài).
+            let methods: Vec<_> = self
+                .types
+                .trait_methods
+                .iter()
+                .filter(|(t, _, sig)| t == tr && !sig.co_than)
+                .map(|(_, m, _)| m.as_str())
+                .collect();
+            if methods.is_empty() {
+                return false;
+            }
+            return methods.iter().all(|m| {
+                self.mret.sym(ty, m, self.types).is_some()
+                    || self.mret.sym_theo_ten(&tn, m).is_some()
+            });
+        }
+        false
+    }
+
+    pub(crate) fn thoa_dyn_trait(&self, from: &Type, tr: &str) -> bool {
+        if matches!(from, Type::Error | Type::Unknown | Type::Never) {
+            return true;
+        }
+        if let Type::DynTrait(b) = from {
+            if b == tr {
+                return true;
+            }
+            // **ST-516 (#238)**: upcast `dyn Sub → dyn Base` — hàng flatten của
+            // `Sub` trong `trait_methods` mang `origin` = tên tổ tiên đã sao
+            // (kể cả `Show` qua hàng tổng hợp), nên chiều tổ tiên đọc được ở
+            // tyck mà không cần đồ thị siêu-trait riêng. Giá trị dyn không bọc
+            // `VisDyn`: chiều trait là tĩnh tại điểm gọi, runtime tra tên kiểu
+            // như cũ (VD-600 Q-E) nên 0 dòng lower/runtime.
+            return self
+                .types
+                .trait_methods
+                .iter()
+                .any(|(t, _, sig)| t == b && sig.origin == tr);
+        }
+        if tr == "Show" {
+            return self.co_show(from);
+        }
+        self.co_impl_trait(from, tr)
+    }
+
+    /// **ST-516 (#238)**: chiều `dyn → dyn` tổ tiên đệ quy qua container.
+    /// **ST-517 (#250)**: lá đích `dyn` nhận mọi nguồn `thoa_dyn_trait` (concrete
+    /// cài trait, `dyn` tổ tiên, `Show`) nên concrete→`dyn` trong Opt/map/Result/
+    /// tuple/lồng hai lớp cũng qua; `da_nang` chặn nâng quá một lớp `Opt` mỗi ô
+    /// (bài học `int → int??`, VD-241). Hàm thuần (không phát chẩn đoán) để
+    /// `coerce` chỉ phát đúng một `VS0412` ở tầng ngoài khi không khớp.
+    pub(super) fn dyn_upcast_ok(&self, from: &Type, to: &Type) -> bool {
+        self.dyn_upcast_ok_n(from, to, false)
+    }
+
+    pub(super) fn dyn_upcast_ok_n(&self, from: &Type, to: &Type, da_nang: bool) -> bool {
+        match (from, to) {
+            (_, Type::DynTrait(tr)) => self.thoa_dyn_trait(from, tr),
+            (Type::Opt(a), Type::Opt(b)) => self.dyn_upcast_ok_n(a, b, da_nang),
+            // Nâng một lớp chỉ cho lá `dyn` (vd `dyn Sub → dyn Base?`) — nguồn
+            // thường vào `T??` vẫn bị chối như cũ (`long-reject-d`, VD-241).
+            (Type::DynTrait(_), Type::Opt(b)) => self.dyn_upcast_ok_n(from, b, da_nang),
+            // **#250**: nâng đúng một lớp `Opt` khi lõi khác `same` (nếu giống thì
+            // `coerce` đã xử ở tầng ngoài) và chưa nâng lần nào trên đường này
+            // (`da_nang`) — giữ `int → int??`/`int → int?` trong container bị chối.
+            (f, Type::Opt(b)) if !matches!(f, Type::Opt(_)) && !da_nang && !self.same(f, b) => {
+                self.dyn_upcast_ok_n(f, b, true)
+            }
+            (Type::List(a), Type::List(b)) => self.dyn_upcast_ok_n(a, b, da_nang),
+            (Type::Set(a), Type::Set(b)) => self.dyn_upcast_ok_n(a, b, da_nang),
+            (Type::Stream(a), Type::Stream(b)) => self.dyn_upcast_ok_n(a, b, da_nang),
+            (Type::Map(k1, v1), Type::Map(k2, v2)) => {
+                self.dyn_upcast_ok_n(k1, k2, da_nang) && self.dyn_upcast_ok_n(v1, v2, da_nang)
+            }
+            (Type::Result(a1, b1), Type::Result(a2, b2)) => {
+                self.dyn_upcast_ok_n(a1, a2, da_nang) && self.dyn_upcast_ok_n(b1, b2, da_nang)
+            }
+            // ST-11: tuple là `TypeRef{name:"tuple"}`; chỉ nới đúng tuple cùng arity.
+            (Type::TypeRef { name: n1, args: a1 }, Type::TypeRef { name: n2, args: a2 })
+                if n1 == "tuple" && n2 == "tuple" && a1.len() == a2.len() =>
+            {
+                a1.iter()
+                    .zip(a2.iter())
+                    .all(|(x, y)| self.dyn_upcast_ok_n(x, y, da_nang))
+            }
+            _ => self.same(from, to),
+        }
+    }
+
+    /// **ST-514 #223**: `{error}` ở BẤT KỲ độ sâu nào (kể cả trần).
+    /// **ST-514m**: đệ quy cả vào trường bản ghi/biến thể (trước đây mù với
+    /// `Record(id)` — điểm mù ca C6); tự-tham-chiếu dừng bằng `seen`.
+    pub(crate) fn chua_error_bat_ky(&self, t: &Type) -> bool {
+        self.chua_err_rec(t, &mut Vec::new())
+    }
+
+    pub(crate) fn chua_err_rec(&self, t: &Type, seen: &mut Vec<(u8, u32)>) -> bool {
+        match t {
+            Type::Error | Type::Unknown => true,
+            Type::List(a) | Type::Set(a) | Type::Stream(a) | Type::Opt(a) => {
+                self.chua_err_rec(a, seen)
+            }
+            Type::Map(k, v) | Type::Result(k, v) => {
+                self.chua_err_rec(k, seen) || self.chua_err_rec(v, seen)
+            }
+            Type::Fn(ps, r) => {
+                ps.iter().any(|a| self.chua_err_rec(a, seen)) || self.chua_err_rec(r, seen)
+            }
+            Type::TypeRef { args, .. } => args.iter().any(|a| self.chua_err_rec(a, seen)),
+            Type::Record(id) => {
+                if seen.contains(&(0, id.0)) {
+                    return false;
+                }
+                seen.push((0, id.0));
+                let o_truong = self
+                    .types
+                    .rec(*id)
+                    .is_some_and(|d| d.fields.iter().any(|f| self.chua_err_rec(&f.ty, seen)));
+                let o_inst = self
+                    .types
+                    .rec_inst_of(*id)
+                    .is_some_and(|(_, args)| args.iter().any(|a| self.chua_err_rec(a, seen)));
+                o_truong || o_inst
+            }
+            Type::Enum(id) => {
+                if seen.contains(&(1, id.0)) {
+                    return false;
+                }
+                seen.push((1, id.0));
+                self.types.enum_def(*id).is_some_and(|d| {
+                    d.variants
+                        .iter()
+                        .any(|v| v.fields.iter().any(|f| self.chua_err_rec(&f.ty, seen)))
+                })
+            }
+            _ => false,
+        }
+    }
+
+    /// **ST-514 #223**: `{error}` LỒNG (độ sâu ≥ 1); trần `{error}` không tính (đường ST-28).
+    pub(crate) fn chua_error_long(&self, t: &Type) -> bool {
+        !matches!(t, Type::Error) && self.chua_error_bat_ky(t)
+    }
+
+    /// So khớp **cấu trúc**; `{error}` tương thích mọi kiểu (lan truyền im lặng).
+    pub(crate) fn same(&self, a: &Type, b: &Type) -> bool {
+        match (a, b) {
+            (Type::Error, _) | (_, Type::Error) | (Type::Unknown, _) | (_, Type::Unknown) => true,
+            (Type::Record(x), Type::Record(y)) => self.same_record(*x, *y),
+            (Type::Enum(x), Type::Enum(y)) => self.same_enum(*x, *y),
+            (Type::List(x), Type::List(y)) => self.same(x, y),
+            (Type::Set(x), Type::Set(y)) => self.same(x, y),
+            (Type::Stream(x), Type::Stream(y)) => self.same(x, y),
+            (Type::DynTrait(a), Type::DynTrait(b)) => a == b,
+            (Type::Map(k1, v1), Type::Map(k2, v2)) => self.same(k1, k2) && self.same(v1, v2),
+            (Type::Opt(x), Type::Opt(y)) => self.same(x, y),
+            (Type::Result(a1, b1), Type::Result(a2, b2)) => self.same(a1, a2) && self.same(b1, b2),
+            (Type::Fn(p1, r1), Type::Fn(p2, r2)) => {
+                p1.len() == p2.len()
+                    && p1.iter().zip(p2.iter()).all(|(x, y)| self.same(x, y))
+                    && self.same(r1, r2)
+            }
+            (Type::TypeRef { name: n1, args: a1 }, Type::TypeRef { name: n2, args: a2 }) => {
+                n1 == n2
+                    && a1.len() == a2.len()
+                    && a1.iter().zip(a2.iter()).all(|(x, y)| self.same(x, y))
+            }
+            _ => a == b,
+        }
+    }
+
+    /// ST-35: bản gốc ↔ bản instantiation **cùng tên enum** ⇒ coi là cùng họ (kiểm đối số ở
+    /// `coerce_e` khi là literal); hai instantiation **khác đối số** vẫn **khác** (`Or[int,str] ≠ Or[str,int]`).
+    pub(super) fn same_enum(&self, x: EnumId, y: EnumId) -> bool {
+        if x == y {
+            return true;
+        }
+        let nx = self.types.enum_def(x).map(|d| d.name.clone());
+        let ny = self.types.enum_def(y).map(|d| d.name.clone());
+        match (self.types.enum_inst_of(x), self.types.enum_inst_of(y)) {
+            (Some((b, _)), None) => ny.as_deref() == Some(b.as_str()),
+            (None, Some((b, _))) => nx.as_deref() == Some(b.as_str()),
+            _ => false,
+        }
+    }
+
+    pub(super) fn same_record(&self, x: RecId, y: RecId) -> bool {
+        if x == y {
+            return true;
+        }
+        let (Some(rx), Some(ry)) = (self.types.rec(x), self.types.rec(y)) else {
+            return false;
+        };
+        // **VD-241 §6/B-B (A0, 2026-11-19)** — bản ghi so khớp theo **tên trường**; thứ tự khai báo
+        // không quyết định (`{b: 1, a: "s"}` ≡ `{a: "s", b: 1}`).
+        rx.fields.len() == ry.fields.len()
+            && rx.fields.iter().all(|af| {
+                ry.fields
+                    .iter()
+                    .find(|bf| bf.name == af.name)
+                    .map(|bf| self.same(&af.ty, &bf.ty))
+                    .unwrap_or(false)
+            })
+    }
+
+    /// Ép `from` về `to` **có báo lỗi**: tự nâng `T → T?`, literal `int` ở vị trí `float` (§3.5).
+    /// ST-35: `Hop[{error}]` (đã xoá generic) ⇒ bản ghi **gốc** `Hop`; `Or[..]` ⇒ enum gốc.
+    pub(crate) fn chuan(&self, t: &Type) -> Type {
+        if let Type::TypeRef { name, .. } = t {
+            if let Some(id) = self.types.find_rec_base(name) {
+                return Type::Record(id);
+            }
+            if let Some(id) = self.types.find_enum_base(name) {
+                return Type::Enum(id);
+            }
+        }
+        t.clone()
+    }
+
+    /// **ST-546 (soundness)**: nhìn `t` theo "họ generic + đối số" (`Hop[int]`, `Or[int,str]`)
+    /// để so **chặt** trước khi `chuan` hạ `TypeRef` về bản gốc và làm mất đối số. Trả `None`
+    /// với kiểu không generic.
+    pub(super) fn generic_family(&self, t: &Type) -> Option<(u8, String, Vec<Type>)> {
+        match t {
+            Type::Record(id) => self
+                .types
+                .rec_inst_of(*id)
+                .map(|(n, args)| (0, n.clone(), args.clone())),
+            Type::Enum(id) => self
+                .types
+                .enum_inst_of(*id)
+                .map(|(n, args)| (1, n.clone(), args.clone())),
+            Type::TypeRef { name, args }
+                if !args.is_empty()
+                    && (self.types.find_rec_base(name).is_some()
+                        || self.types.find_enum_base(name).is_some()) =>
+            {
+                Some((2, name.clone(), args.clone()))
+            }
+            _ => None,
+        }
+    }
+}

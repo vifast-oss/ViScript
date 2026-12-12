@@ -1,0 +1,332 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **VD-764 A1** — phân giải tên kiểu + đăng ký chữ ký phương thức.
+
+use super::la_kieu_khoa_hop_le;
+use crate::tyck::*;
+
+impl<'a> Checker<'a> {
+    pub(crate) fn resolve_ann(&mut self, ty: &Type, span: Span) -> Type {
+        match ty {
+            Type::Int
+            | Type::Float
+            | Type::Size
+            | Type::Duration
+            | Type::Percent
+            | Type::Str
+            | Type::Bool
+            | Type::Bytes
+            | Type::Path
+            | Type::Char
+            | Type::Unit
+            | Type::Never
+            | Type::Error
+            | Type::Unknown
+            | Type::Record(_)
+            | Type::Enum(_) => ty.clone(),
+            Type::Opt(inner) => {
+                let t = self.resolve_ann(inner, span);
+                // **R2 (VD-178)**: `T??` hợp lệ — optional lồng tuỳ ý (`Opt[Opt[T]]`).
+                Type::Opt(Box::new(t))
+            }
+            Type::List(t) => Type::List(Box::new(self.resolve_ann(t, span))),
+            Type::Set(t) => {
+                let e = self.resolve_ann(t, span);
+                if !e.is_error() && !la_kieu_khoa_hop_le(&e, self.types) {
+                    self.chan_doan_khoa_neu_chua_co(span, format!(
+                        "phần tử `set[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                        self.show(&e)));
+                    return Type::Error;
+                }
+                Type::Set(Box::new(e))
+            }
+            Type::Stream(t) => Type::Stream(Box::new(self.resolve_ann(t, span))),
+            Type::DynTrait(name) => {
+                let exists =
+                    name == "Show" || self.types.trait_methods.iter().any(|(t, _, _)| t == name);
+                if !exists {
+                    self.diag(NO_TYPE, format!("không tìm thấy trait `{name}`"), span);
+                }
+                Type::DynTrait(name.clone())
+            }
+            Type::Map(k, v) => {
+                let kk = self.resolve_ann(k, span);
+                let vv = self.resolve_ann(v, span);
+                if !kk.is_error() && !la_kieu_khoa_hop_le(&kk, self.types) {
+                    self.chan_doan_khoa_neu_chua_co(span, format!(
+                        "khoá `map[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                        self.show(&kk)));
+                    return Type::Error;
+                }
+                Type::Map(Box::new(kk), Box::new(vv))
+            }
+            Type::Result(a, b) => Type::Result(
+                Box::new(self.resolve_ann(a, span)),
+                Box::new(self.resolve_ann(b, span)),
+            ),
+            Type::Fn(args, ret) => Type::Fn(
+                args.iter()
+                    .map(|a| self.resolve_ann(a, span))
+                    .collect::<Vec<_>>()
+                    .into_boxed_slice(),
+                Box::new(self.resolve_ann(ret, span)),
+            ),
+            Type::TypeRef { name, args } => {
+                // ST-28: `T` là **tham số kiểu** đang có hiệu lực ⇒ giữ nguyên làm **dấu** để
+                // hợp nhất ở call-site; nơi dùng cho thân hàm sẽ được `erase_gen` xoá thành `{error}`.
+                if args.is_empty() && self.generic_scope.iter().any(|g| g == name) {
+                    return Type::TypeRef {
+                        name: name.clone(),
+                        args: Vec::new(),
+                    };
+                }
+                self.resolve_named(name, args, span)
+            }
+        }
+    }
+
+    pub(super) fn resolve_named(&mut self, name: &str, args: &[Type], span: Span) -> Type {
+        // **ST-72 (VD-106 (1))**: `cap[Dir|File|Net|Proc|Env|Term]` — kiểu quyền **dựng sẵn**.
+        // Đối số **không** resolve như kiểu thường: `Dir/File/…` **không** có nghĩa ngoài `cap`
+        // (tránh biến chúng thành kiểu toàn cục).
+        if name == "cap" || name == "Cap" {
+            return self.resolve_cap(args, span);
+        }
+        let resolved: Vec<Type> = args.iter().map(|a| self.resolve_ann(a, span)).collect();
+        // **VD-222** — Json=EnumId(0)·Error/AnyError/Span tra theo tên (ST-410d: .vish có prelude).
+        if args.is_empty() {
+            match name {
+                "Json" => return Type::Enum(vis_hir::ty::EnumId(0)),
+                "Error" | "AnyError" => {
+                    return Type::Record(
+                        self.types
+                            .rec_by_name("Error")
+                            .unwrap_or(vis_hir::ty::RecId(0)),
+                    );
+                }
+                "Span" => {
+                    return Type::Record(
+                        self.types
+                            .rec_by_name("Span")
+                            .unwrap_or(vis_hir::ty::RecId(2)),
+                    );
+                }
+                _ => {}
+            }
+        }
+        match (name, resolved.len()) {
+            ("list", 1) => return Type::List(Box::new(resolved[0].clone())),
+            ("set", 1) => {
+                if !resolved[0].is_error() && !la_kieu_khoa_hop_le(&resolved[0], self.types) {
+                    self.chan_doan_khoa_neu_chua_co(span, format!(
+                        "phần tử `set[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                        self.show(&resolved[0])));
+                    return Type::Error;
+                }
+                return Type::Set(Box::new(resolved[0].clone()));
+            }
+            ("stream", 1) => return Type::Stream(Box::new(resolved[0].clone())),
+            ("map", 2) => {
+                if !resolved[0].is_error() && !la_kieu_khoa_hop_le(&resolved[0], self.types) {
+                    self.chan_doan_khoa_neu_chua_co(span, format!(
+                        "khoá `map[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
+                        self.show(&resolved[0])));
+                    return Type::Error;
+                }
+                return Type::Map(Box::new(resolved[0].clone()), Box::new(resolved[1].clone()));
+            }
+            // **ST-61 (VD-96)**: `Chan[T]` — kênh đệm hữu hạn (kiểu dựng sẵn, như `Task`).
+            ("Chan" | "chan", 1) => {
+                return Type::TypeRef {
+                    name: "Chan".into(),
+                    args: vec![resolved[0].clone()],
+                }
+            }
+            // **ST-60 (VD-95 (3))**: `Task[T]` — kiểu dựng sẵn của tác vụ `async`.
+            ("Task" | "task", 1) => {
+                return Type::TypeRef {
+                    name: "Task".into(),
+                    args: vec![resolved[0].clone()],
+                }
+            }
+            ("Result" | "result", 2) => {
+                return Type::Result(Box::new(resolved[0].clone()), Box::new(resolved[1].clone()))
+            }
+            ("Option" | "option", 1) => return Type::Opt(Box::new(resolved[0].clone())),
+            // ST-11 mã hoá kiểu tuple là `TypeRef{name:"tuple"}` — giữ nguyên (kiểu cấu trúc).
+            ("tuple", _) => {
+                return Type::TypeRef {
+                    name: "tuple".into(),
+                    args: resolved,
+                }
+            }
+            (_, 0) => {
+                if let Some(t) = Type::builtin(name) {
+                    return t;
+                }
+            }
+            _ => {}
+        }
+        // ST-35: tham số kiểu **đang có hiệu lực** (`T` trong `fn f[T]`) ⇒ giữ ký hiệu.
+        if resolved.is_empty() && self.generic_scope.iter().any(|g| g == name) {
+            return Type::TypeRef {
+                name: name.to_string(),
+                args: Vec::new(),
+            };
+        }
+        // **#249-A**: đối số còn ký hiệu generic (`Hop[T]` trong thân/sig generic) ⇒
+        // giữ `TypeRef` ký hiệu, không chốt về instantiation ký hiệu trong bảng
+        // (instantiation đó chỉ dựng để `self` đọc trường ở tầng hạ). Nếu chốt ở
+        // đây, kiểu trả `Hop[T]` thành `Record(Hop[T])` và `thay_gen` tại call-site
+        // không thay được nữa.
+        if resolved
+            .iter()
+            .any(|t| matches!(t, Type::TypeRef { args, .. } if args.is_empty()))
+        {
+            return Type::TypeRef {
+                name: name.to_string(),
+                args: resolved,
+            };
+        }
+        // ST-35: kiểu **người dùng generic** — instantiation đã dựng trong bảng, hoặc bản gốc.
+        if let Some(id) = self.types.find_rec_inst(name, &resolved) {
+            return Type::Record(id);
+        }
+        if let Some(id) = self.types.find_enum_inst(name, &resolved) {
+            return Type::Enum(id);
+        }
+        if resolved.is_empty() {
+            if let Some(id) = self.types.find_rec_base(name) {
+                return Type::Record(id);
+            }
+            if let Some(id) = self.types.find_enum_base(name) {
+                return Type::Enum(id);
+            }
+        }
+        // VD-48(a): kiểu **ngoài VS0** (`ref`, `set`, `stream`, …) vẫn là `VS0301` (thông điệp nói rõ "chưa hỗ trợ (VD-43)").
+        let msg = if name == "void" {
+            "kiểu `void` chưa hỗ trợ — dùng `-> ()` hoặc bỏ hẳn `->` khi hàm không trả về"
+                .to_string()
+        } else if let Some(goi_y) = match name {
+            // **ST-642 (VD-703)**: tên kiểu viết hoa kiểu Rust/C# — ViScript dùng chữ thường.
+            "String" => Some("str"),
+            "Int" | "Integer" => Some("int"),
+            "Float" | "Double" => Some("float"),
+            "Bool" | "Boolean" => Some("bool"),
+            "Char" => Some("char"),
+            // **ST-649 (VD-709)**: tên container kiểu Python/Java/C#/JS.
+            "dict" | "Dict" | "Map" => Some("map"),
+            "List" | "Array" | "array" => Some("list"),
+            "Set" => Some("set"),
+            _ => None,
+        } {
+            format!("kiểu `{name}` không tồn tại — ViScript dùng `{goi_y}`")
+        } else if vd238::la_kieu_ngoai_vs0(name) {
+            format!(
+                "kiểu `{name}` chưa hỗ trợ — thuộc vis-std/vòng 2; dùng kiểu khác hoặc bỏ chú thích"
+            )
+        } else {
+            format!(
+                "tên không tồn tại: kiểu `{name}` chưa hỗ trợ (VD-43) và không được khai trong tệp"
+            )
+        };
+        self.diag(NO_TYPE_NAME, msg, span);
+        Type::Error
+    }
+
+    /// `cap[X]`: đúng 1 đối số, `X` ∈ {Dir, File, Net, Proc, Env, Term}; biểu diễn
+    /// `TypeRef{"cap", [TypeRef{X}]}` (rẻ: dùng lại `TypeRef`, không thêm biến thể `Type`).
+    pub(super) fn resolve_cap(&mut self, args: &[Type], span: Span) -> Type {
+        const KINDS: [&str; 6] = ["Dir", "File", "Net", "Proc", "Env", "Term"];
+        if args.len() != 1 {
+            self.diag(
+                NO_TYPE,
+                format!(
+                    "`cap` cần đúng 1 tham số (Dir/File/Net/Proc/Env/Term), được {}",
+                    args.len()
+                ),
+                span,
+            );
+            return Type::Error;
+        }
+        let kind = match &args[0] {
+            Type::TypeRef { name, args } if args.is_empty() => name.clone(),
+            _ => {
+                self.diag(
+                    NO_TYPE,
+                    "tham số `cap[...]` phải là một trong Dir/File/Net/Proc/Env/Term".to_string(),
+                    span,
+                );
+                return Type::Error;
+            }
+        };
+        if !KINDS.contains(&kind.as_str()) {
+            self.diag(
+                NO_TYPE,
+                format!(
+                    "kiểu quyền `{kind}` không hợp lệ — chỉ Dir/File/Net/Proc/Env/Term (VD-106)"
+                ),
+                span,
+            );
+            return Type::Error;
+        }
+        Type::TypeRef {
+            name: "cap".into(),
+            args: vec![Type::TypeRef {
+                name: kind,
+                args: Vec::new(),
+            }],
+        }
+    }
+
+    // ----- duyệt chương trình -----
+
+    /// **VD-265** — chữ ký phương thức `impl` vào `sigs`/`env` (cùng quy tắc hàm cấp tệp:
+    /// giữ `TypeRef{"T"}` khi hợp nhất call-site, thân dùng bản đã xoá generic).
+    /// Không đẩy vào `item_types` (tên phương thức không phải item cấp tệp).
+    pub(crate) fn dang_ky_sig_phuong_thuc(&mut self, f: &HFn, recv: Option<&Type>) {
+        let luu = std::mem::take(&mut self.generic_scope);
+        self.generic_scope = f.generics.clone();
+        let raw_params: Vec<Type> = f
+            .params
+            .iter()
+            .map(|p| {
+                // **VD-270**: `self` của `impl Hop[T]` mang kiểu nhận **còn ký hiệu**
+                // (`TypeRef{"Hop", [T]}`) để `hop_nhat` buộc được `T` từ đối số thật
+                // (`Hop[int]`) rồi thay vào kiểu trả. HParam.ty vẫn `{error}` (VD-262) nên
+                // chỉ chèn ở đây — thân phương thức không đổi chẩn đoán.
+                if p.is_self && !f.generics.is_empty() {
+                    if let Some(t) = recv {
+                        return t.clone();
+                    }
+                }
+                self.resolve_ann(&p.ty, p.span)
+            })
+            .collect();
+        let raw_ret = self.resolve_ann(&f.ret, f.span);
+        self.generic_scope = luu;
+        let params: Vec<Type> = raw_params
+            .iter()
+            .map(|t| self.chuan(&erase_gen(t, &f.generics)))
+            .collect();
+        let ret = self.chuan(&erase_gen(&raw_ret, &f.generics));
+        let ty = Type::Fn(params.clone().into_boxed_slice(), Box::new(ret.clone()));
+        self.set_ty(f.sym, ty);
+        if let Some(slot) = self.sigs.get_mut(f.sym as usize) {
+            *slot = Some(FnSig {
+                name: f.name.clone(),
+                is_async: f.is_async,
+                params: f
+                    .params
+                    .iter()
+                    .zip(params.iter())
+                    .map(|(p, t)| (p.name.clone(), t.clone(), p.default.is_some(), p.named))
+                    .collect(),
+                ret,
+                variadic: f.params.last().map(|p| p.variadic).unwrap_or(false),
+                generics: f.generics.clone(),
+                raw_params,
+                raw_ret,
+            });
+        }
+    }
+}
