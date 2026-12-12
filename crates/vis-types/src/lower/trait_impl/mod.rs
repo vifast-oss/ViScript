@@ -217,6 +217,18 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// **ST-593 (VD-658, nợ #235)** — `sym` có thuộc `impl` mang đúng `trait_name` không.
+    /// Bảng cục bộ `impls` chỉ giữ `(Type, method, sym)`; chiều trait đã có trong bản ghi
+    /// chung `symbols.impls`, nên tra qua đó thay vì đổi shape bảng cục bộ.
+    pub(crate) fn impl_cung_trait(&self, sym: u32, trait_name: &Option<String>) -> bool {
+        self.symbols
+            .impls
+            .iter()
+            .find(|r| r.sym == sym && r.mod_id == self.opts.mod_id)
+            .map(|r| &r.trait_name == trait_name)
+            .unwrap_or(false)
+    }
+
     /// **VD-270** — đăng ký một phương thức `impl` vào bảng **cục bộ** của tệp và bảng **chung**
     /// của đơn vị biên dịch (để module khác dispatch được). Bản ghi chung khử trùng theo
     /// `(module, sym)` — tệp bị hạ lại không nhân đôi.

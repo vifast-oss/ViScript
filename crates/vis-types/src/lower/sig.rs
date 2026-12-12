@@ -210,6 +210,11 @@ impl<'a> Lowerer<'a> {
             .map(|t| self.resolve_type(t))
             .unwrap_or(Type::Error);
         let ten = self.ten_kieu(&ty);
+        // **ST-593 (VD-658, nợ #235)**: chữ ký cũng phải tra theo chiều trait — nếu không,
+        // hai `impl` cùng `(Type, method)` khác trait ghi đè `fn_params`/`fn_ret` của nhau.
+        let trait_name = node
+            .child(NodeKind::DottedPath)
+            .map(|p| self.dotted_text(p));
         // **VD-270**: `impl Hop[T]` — `T` thuộc chữ ký mọi phương thức (giữ ký hiệu để hợp nhất).
         let impl_generics = self.impl_generics_of(node);
         for m in node.children().filter(|n| n.kind == NodeKind::FnDecl) {
@@ -219,7 +224,11 @@ impl<'a> Lowerer<'a> {
             let Some(sym) = self
                 .impls
                 .iter()
-                .find(|(t, n, _)| n == &mn && self.ten_kieu(t).as_deref() == ten.as_deref())
+                .find(|(t, n, sym)| {
+                    n == &mn
+                        && self.ten_kieu(t).as_deref() == ten.as_deref()
+                        && self.impl_cung_trait(*sym, &trait_name)
+                })
                 .map(|(_, _, sym)| *sym)
             else {
                 continue;

@@ -17,6 +17,9 @@ mod hir;
 mod method_ret;
 #[path = "types_it/names.rs"]
 mod names;
+#[path = "types_it/st593_impl_trait.rs"]
+mod st593_impl_trait;
+
 #[path = "types_it/stdlib_strmatches.rs"]
 mod stdlib_strmatches;
 #[path = "types_it/stdlib_ty.rs"]

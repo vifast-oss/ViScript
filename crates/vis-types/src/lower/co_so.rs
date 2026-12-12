@@ -43,6 +43,7 @@ impl<'a> Lowerer<'a> {
             type_env: std::collections::HashMap::new(),
             cur_impl: None,
             cur_impl_ty: None,
+            cur_impl_trait: None,
             cur_impl_generics: Vec::new(),
             self_ty: std::collections::HashMap::new(),
             cur_trait: None,
