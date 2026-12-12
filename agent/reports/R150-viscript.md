@@ -693,7 +693,7 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Test `stdlib_it/map_entries.rs` 6 ca (4 entries + 2 from_entries); API-STD 400→401, 27 module.
 - Docs: README/COMPATIBILITY/SPEC §8.3+§12/thu-vien-chuan 401 + `from_entries`; `phuong-thuc-loi` ghi nghịch đảo.
 - FAQ câu 10 (duyệt map bằng `entries`, dựng map bằng `from_entries`, tránh COW O(n²)); doc-smoke **292 khối OK/2 skip**, docs-check **549 liên kết/104 tệp**.
-- Đo release (`taskset -c 2`, 20.000 cặp): `map.from_entries` **2 ms** so với vòng `m = m.insert(...)` **18 ms** (~9x); debug 2.000 cặp: 1 ms so với 18 ms.
+- Đo release (`taskset -c 2`, 20.000 cặp, median 7 lần): `map.from_entries` **2 ms** so với vòng `m = m.insert(...)` **16 ms** (~8x); 2.000 cặp: 0 ms so với 1 ms.
 - Thêm mục thực hành: `xu-ly-map-va-set` §1/§7 (`entries`/`from_entries`, last-wins, O(n)); `xu-ly-hieu-nang` §5 (method `insert` COW vs `from_entries` 2 ms/18 ms, phân biệt dạng hàm `map.insert` được VM tối ưu).
 - Toàn workspace sau ST-706: `RUST_TEST_THREADS=4 cargo test --workspace` **4752 passed / 0 failed / 5 ignored**.
 - `xu-ly-cong-thuc` thêm công thức 11–13: `entries`/`from_entries` + top-N, bytes/hex/SHA-256, stream lười `take`; doc-smoke **295 khối OK/2 skip**, docs-check **552 liên kết/104 tệp**.

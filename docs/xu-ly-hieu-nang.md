@@ -79,7 +79,7 @@ fn main():
 - `map.insert` là COW: `m = map.insert(m, k, v)` trong vòng lặp 1e5 vẫn nhanh (~31 ms, VM tối ưu
   đúng dạng gán lại ô đích), nhưng nhớ **gán lại**; in map theo thứ tự chèn.
 - Dựng map từ nhiều cặp: `map.from_entries(pairs)` một lần O(n), nhanh hơn dạng method
-  `m = m.insert(...)` (COW mỗi vòng). Đo release 20.000 cặp: **2 ms** so với **18 ms**.
+  `m = m.insert(...)` (COW mỗi vòng). Đo release 20.000 cặp (median 7 lần): **2 ms** so với **16 ms** (~8x).
 - `list.sort` 1e5 `int` ~14 ms; `str.split` 1 MB ~14 ms (đã gồm dựng chuỗi gốc).
 - Vòng `for 0..1e6` rỗng ~24 ms — đừng tối ưu vi mô dưới ngưỡng này.
 
