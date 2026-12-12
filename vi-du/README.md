@@ -86,6 +86,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | Tệp | Nội dung |
 |---|---|
 | [`mang-echo.vis`](mang-echo.vis) | TCP loopback một tiến trình: `listen`/`connect`/`accept`/`read`/`write` (chạy `--no-strict-caps`). |
+| [`http-server-thu-cong.vis`](http-server-thu-cong.vis) | HTTP/1.1 một yêu cầu **bằng `std.net`** (chưa có `http.serve` — chờ ADR-018). |
 | [`http-get.vis`](http-get.vis) | `http.get` + `get_resp`/`HttpResp`; cần chạy mock `python3 vi-du/http-mock.py` ở terminal khác. |
 | [`fs-copy-all.vis`](fs-copy-all.vis) | `fs.copy_all` chép cả cây, chặn ghi đè đích, dọn bằng `remove_all`. |
 | [`tep-walk.vis`](tep-walk.vis) | `fs.walk`/`glob`/`copy`/`size`/`write_bytes` trên cây tạm (`--no-strict-caps`). |

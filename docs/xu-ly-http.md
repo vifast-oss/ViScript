@@ -163,3 +163,31 @@ Bẫy thường gặp:
 - **Quên mock server**: ví dụ trong trang cần `python3 vi-du/http-mock.py`; doc-smoke chỉ
   `vis check` nên không tự chạy mạng.
 - **Timeout tính bằng ms**, không phải giây; mặc định 5000 ms.
+
+## 8. Server hiện tại: tự dựng bằng `std.net`
+
+`std.http` **chưa có** `http.serve`/`http.serve_once` — đề xuất
+[`ADR-018`](adr/ADR-018-http-serve.md) đang chờ Agent 0 duyệt. Hôm nay muốn nhận **một** yêu cầu
+(webhook, healthcheck, test E2E) thì dựng bằng `std.net`; ví dụ chạy được:
+[`vi-du/http-server-thu-cong.vis`](../vi-du/http-server-thu-cong.vis).
+
+```text
+listen("127.0.0.1:0") → local_addr → (client connect) → accept_timeout
+→ read tới khi thấy "\r\n\r\n" (giới hạn số vòng + timeout)
+→ tách dòng đầu: METHOD target HTTP/1.1; target.split("?")[0] là path
+→ write("HTTP/1.1 200 OK\r\nContent-Length: N\r\nConnection: close\r\n\r\n" + body)
+→ close
+```
+
+Chạy: `./vis run --no-strict-caps vi-du/http-server-thu-cong.vis` (cần `cap[Net]`, chỉ loopback).
+
+Tự dựng thì **bạn** phải tự chặn, đừng bỏ qua:
+
+- **Trần header 64 KiB** và **trần body** (đọc `Content-Length`, từ chối số âm/quá lớn) — không có
+  trần là bom bộ nhớ.
+- **Timeout mỗi lần đọc** (ví dụ 2 000 ms) — không có là Slowloris giữ kết nối.
+- **Chỉ một yêu cầu mỗi kết nối** (`Connection: close`) — không tự viết keep-alive nếu chưa xử lý
+  pipelining.
+- **Không dùng cho Internet công khai**: chưa có TLS, chưa lọc header độc hại, chưa giới hạn kết nối
+  đồng thời. Sau khi ADR-018 được duyệt, thay bằng `http.serve_once`/`http.serve` để có các trần này
+  sẵn.

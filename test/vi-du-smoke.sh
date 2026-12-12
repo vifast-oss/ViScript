@@ -196,6 +196,10 @@ for engine in interp vm; do
     expect_grep danh-sach-nang-cao-tong "$engine" vi-du/danh-sach-nang-cao.vis "tổng điểm: 24"
     # Sóng ST-551 — ví dụ net/fs/sqlite chạy được ngay, không tiến trình nền.
     expect_grep_nocap mang-echo "$engine" vi-du/mang-echo.vis "client: pong"
+    # Server HTTP/1.1 tối giản bằng std.net (http.serve chờ ADR-018).
+    expect_grep_nocap http-server-yeu-cau "$engine" vi-du/http-server-thu-cong.vis "server nhận: GET /suc-khoe?x=1 HTTP/1.1"
+    expect_grep_nocap http-server-dap "$engine" vi-du/http-server-thu-cong.vis "client nhận: HTTP/1.1 200 OK"
+    expect_grep_nocap http-server-body "$engine" vi-du/http-server-thu-cong.vis "client body: method=GET path=/suc-khoe"
     expect_grep_nocap tep-walk "$engine" vi-du/tep-walk.vis "walk: [a.txt, sub/, sub/c.txt, sub/d.md]"
     expect_grep_nocap tep-walk-moc-sua "$engine" vi-du/tep-walk.vis "mốc sửa dương: true"
     expect_grep_nocap don-thu-muc-rong "$engine" vi-du/don-thu-muc.vis "remove_dir: err đúng (còn nội dung)"

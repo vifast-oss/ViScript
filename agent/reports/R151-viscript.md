@@ -180,6 +180,12 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `time.weekday(int) -> int`, `time.add_days(int, int) -> Result[int, Error]`,
   `time.parts(int) -> Result[map[str, int], Error]` (thêm 1 biến thể `Ty::ResultMapStrIntErr`);
   `API-STD 401 → 404`; không tzdb/không kiểu `datetime`.
-- Cả ba **chưa sửa code/API**; `API-STD.txt` chỉ Agent 0 sinh lại sau khi duyệt (`VD-129`).
+- [`docs/adr/ADR-018-http-serve.md`](../../docs/adr/ADR-018-http-serve.md) —
+  `http.serve`/`http.serve_once` + `HttpReq`; HTTP/1.1 một yêu cầu/kết nối, trần header 64 KiB,
+  body 8 MiB, timeout 5 s, chống smuggling CL+TE, handler trap ⇒ 500; PA-A tuần tự (PA-B pool hoãn);
+  `API-STD 401 → 404`; thêm 2 biến thể `Ty`.
+- Cả bốn **chưa sửa code/API**; `API-STD.txt` chỉ Agent 0 sinh lại sau khi duyệt (`VD-129`).
 - **Ví dụ chạy được**: [`vi-du/loi-da-ngu.vis`](../../vi-du/loi-da-ngu.vis) — mã ổn định + câu
-  vi/en/ja + `Error.message`; 5 ca × 2 engine trong `test/vi-du-smoke.sh` (**190/190 PASS**).
+  vi/en/ja + `Error.message`; 5 ca × 2 engine. [`vi-du/http-server-thu-cong.vis`](../../vi-du/http-server-thu-cong.vis)
+  — HTTP/1.1 một yêu cầu bằng `std.net` (listen/accept/read/write, tự parse dòng đầu, tự tính
+  `Content-Length`); 3 ca × 2 engine. Tổng smoke **196/196 PASS**.
