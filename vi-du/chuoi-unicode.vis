@@ -9,9 +9,9 @@ fn main():
     let ds = str.chars(s)
     print("scalar={len(ds)}")
     print(ds)
-    match str.from_chars(list.reverse(ds)):
-        Ok(d): print("ngược: " + d)
-        Err(e): print("lỗi: " + e.message)
+    print("ngược: " + str.reverse(s))
+    print("bỏ tiền tố: " + str.remove_prefix(s, "Vi"))
+    print("bỏ hậu tố: " + str.remove_suffix(s, "😀"))
     let ok1 = list.reverse(str.chars("madam")) == str.chars("madam")
     let ok2 = list.reverse(str.chars("abc")) == str.chars("abc")
     print("madam palindrome={ok1}")

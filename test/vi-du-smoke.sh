@@ -129,6 +129,8 @@ for engine in interp vm; do
     # Tránh emoji trong mẫu grep: `grep -F` trên MSYS/Windows không khớp non-BMP dù stdout đúng.
     expect_grep chuoi-unicode-nguoc "$engine" vi-du/chuoi-unicode.vis "tpircSiV"
     expect_grep chuoi-unicode-palindrome "$engine" vi-du/chuoi-unicode.vis "madam palindrome=true"
+    expect_grep chuoi-unicode-prefix "$engine" vi-du/chuoi-unicode.vis "bỏ tiền tố: Script đ😀"
+    expect_grep chuoi-unicode-suffix "$engine" vi-du/chuoi-unicode.vis "bỏ hậu tố: ViScript đ"
     expect_grep tong-hop-tong "$engine" vi-du/tong-hop.vis "tổng: 305"
     expect_grep tong-hop-dao "$engine" vi-du/tong-hop.vis "đảo mã: {1: Bắc, 2: Nam, 3: Trung}"
     # Sóng 175 — phủ 8 ví dụ chưa smoke + lỗi âm cli-chao/csv-join.
