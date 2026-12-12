@@ -601,6 +601,27 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 commit(vm, 5, w);
                 pc += 5;
             }
+            FastOp::UnwrapOrConstInt { c, w } => {
+                if !preflight(vm, 6, w) {
+                    break;
+                }
+                let Some(top) = th.st.last() else {
+                    break;
+                };
+                let moi = if let Some(v) = top.opt_payload() {
+                    v.clone()
+                } else if top.is_none() {
+                    Value::Int(c)
+                } else {
+                    // Không phải Option: để đường chuẩn chạy `UnwrapOpt` giữ đúng trap.
+                    break;
+                };
+                if let Some(slot) = th.st.last_mut() {
+                    *slot = moi;
+                }
+                commit(vm, 6, w);
+                pc += 6;
+            }
             FastOp::IncGlobalListIndexLocalConst { list, idx, c, w } => {
                 if has_writeback || (idx as usize) >= ll || !preflight(vm, 9, w) {
                     break;

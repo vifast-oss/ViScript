@@ -374,6 +374,44 @@ pub(crate) fn compile_fast_code(
                 }
             }
 
+            // **ST-556 F4 (VD-636)** — tail `x ?? const`: thay Option trên đỉnh ngăn xếp.
+            // Hai nhảy nội bộ (pc+1 → pc+4, pc+3 → pc+6) nên kiểm `in_edges` thủ công
+            // thay `no_inner_target` (giống mẫu MapGetCoalesceInt).
+            if pc + 6 <= n {
+                if let (
+                    Instr::Dup,
+                    Instr::JumpIfNone(d1),
+                    Instr::UnwrapOpt,
+                    Instr::Jump(d2),
+                    Instr::Pop,
+                    Instr::Const(ci),
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                ) {
+                    let ok_edges = in_edges[pc + 1] == 0
+                        && in_edges[pc + 2] == 0
+                        && in_edges[pc + 3] == 0
+                        && in_edges[pc + 4] == 1
+                        && in_edges[pc + 5] == 0
+                        && jump_target(pc + 1, d1, n) == Some(pc + 4)
+                        && jump_target(pc + 3, d2, n) == Some(pc + 6);
+                    if ok_edges {
+                        if let Some(ci) = const_int(decoded, ci) {
+                            ops[pc] = FastOp::UnwrapOrConstInt {
+                                c: ci,
+                                w: sum_w(bw, pc, 6),
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+
             // 6-lệnh
             if pc + 6 <= n && no_inner_target(pc, 6) {
                 if let (

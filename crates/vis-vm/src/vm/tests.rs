@@ -1387,3 +1387,60 @@ fn fast_add_slot_jump_vao_giua_khong_fuse() {
         "có đích nhảy vào giữa chuỗi ⇒ không fuse"
     );
 }
+
+// **ST-556 F4 (VD-636)** — tail `x ?? const_int` trên đỉnh ngăn xếp.
+fn unwrap_or_code(c: usize) -> Vec<Instr> {
+    vec![
+        Instr::Dup,
+        Instr::JumpIfNone(3),
+        Instr::UnwrapOpt,
+        Instr::Jump(3),
+        Instr::Pop,
+        Instr::Const(c as u32),
+    ]
+}
+
+#[test]
+fn fast_unwrap_or_const_some_va_none() {
+    for (dau, mong) in [(Value::some(Value::Int(7)), "7"), (Value::none(), "0")] {
+        let consts = vec![vis_bytecode::Const {
+            kind: 0,
+            text: "0".into(),
+        }];
+        let mut vm = vm_with_funcs(vec![f("main", 0, unwrap_or_code(0))], consts);
+        assert!(
+            matches!(
+                vm.fast_code[0][0],
+                super::fast_code::FastOp::UnwrapOrConstInt { c: 0, .. }
+            ),
+            "matcher phải nhận UnwrapOrConstInt"
+        );
+        let mut th = Th::new(vm.m, 0, vec![], CapturedEnv::Empty);
+        th.st.push(dau);
+        let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+        assert_eq!(vm.steps, 6);
+        assert_eq!(th.st.last().map(Value::show).as_deref(), Some(mong));
+        assert_eq!(th.st.len(), 1, "không để lại rác trên ngăn xếp");
+    }
+}
+
+#[test]
+fn fast_unwrap_or_const_bail_khong_phai_option() {
+    let mut vm = vm_with_funcs(vec![f("main", 0, unwrap_or_code(0))], vec![]);
+    let mut th = Th::new(vm.m, 0, vec![], CapturedEnv::Empty);
+    th.st.push(Value::Int(5));
+    let _ = super::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert_eq!(vm.steps, 0, "bail không commit");
+    assert_eq!(th.st.last().map(Value::show).as_deref(), Some("5"));
+}
+
+#[test]
+fn fast_unwrap_or_const_dich_nhay_sai_khong_fuse() {
+    let mut code = unwrap_or_code(0);
+    code[3] = Instr::Jump(2); // nhảy sai đích (không tới Const)
+    let vm = vm_with_funcs(vec![f("main", 0, code)], vec![]);
+    assert!(
+        matches!(vm.fast_code[0][0], super::fast_code::FastOp::None),
+        "đích nhảy sai ⇒ không fuse"
+    );
+}
