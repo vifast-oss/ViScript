@@ -612,7 +612,7 @@ pub(super) fn kiem_lambda_ret(
     let goi_y = match mong {
         vis_hir::stdlib::Ty::FnBool => " — gợi ý: `x => x > 0`",
         vis_hir::stdlib::Ty::FnStr => " — đổi khoá bằng `str(x)`",
-        vis_hir::stdlib::Ty::FnKhoa if full == "list.sum_by" => {
+        vis_hir::stdlib::Ty::FnKhoa if full == "list.sum_by" && matches!(**ret, Type::Float) => {
             " — khoá `float` dùng `list.sum_float(xs.map(f))`"
         }
         _ => "",

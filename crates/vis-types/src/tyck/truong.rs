@@ -236,6 +236,12 @@ impl<'a> Checker<'a> {
                 "update" => " — gợi ý: dùng `map.merge(m, khác)`".to_string(),
                 "length" | "size" | "count" => " — gợi ý: dùng `len()`".to_string(),
                 "keys" | "values" => format!(" — gợi ý: gọi `{name}()`"),
+                // **ST-691 (VD-743)**: tên quen Java/JS trên map.
+                "len" => " — gợi ý: dùng `len()`".to_string(),
+                "isEmpty" => " — gợi ý: dùng `is_empty()`".to_string(),
+                "containsKey" => " — gợi ý: dùng `has(...)` hoặc `contains_key(...)`".to_string(),
+                "put" => " — gợi ý: dùng `insert(...)`".to_string(),
+                "getOrDefault" => " — gợi ý: dùng `get_or(...)`".to_string(),
                 _ => format!(" — gợi ý: truy cập phần tử map dùng [\"{name}\"]"),
             },
             // **ST-654 (VD-713)**: method chuỗi kiểu Python/JS/Java.
@@ -257,6 +263,7 @@ impl<'a> Checker<'a> {
                 // **ST-657 (VD-716)**: đọc thuộc tính quen kiểu JS/Java.
                 "chars" => " — gợi ý: gọi `chars()`".to_string(),
                 "upper" | "lower" | "trim" => format!(" — gợi ý: gọi `{name}()`"),
+                "len" => " — gợi ý: dùng `len()`".to_string(),
                 _ => String::new(),
             },
             // **ST-652 (VD-711)**: method kiểu Python/JS trên list.
@@ -276,6 +283,7 @@ impl<'a> Checker<'a> {
                 "removeAt" => " — gợi ý: dùng `remove_at` (snake_case)".to_string(),
                 "length" | "size" => " — gợi ý: dùng `len()`".to_string(),
                 "first" | "last" => format!(" — gợi ý: gọi `{name}()`"),
+                "len" => " — gợi ý: dùng `len()`".to_string(),
                 _ => String::new(),
             },
             // **ST-654 (VD-713)**: `Set.contains` quen thuộc (Java/JS) là `has`.

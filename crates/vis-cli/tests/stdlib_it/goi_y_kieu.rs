@@ -80,3 +80,20 @@ fn goi_y_chia_nguyen_va_du_float() {
         assert!(out.contains(goi_y), "thiếu gợi ý {goi_y}: {out}");
     }
 }
+
+/// **ST-691 (VD-743)** — đọc thuộc tính kiểu Java/JS trên map/str/list phải gợi ý method đúng.
+#[test]
+fn goi_y_thuoc_tinh_kieu_java_js() {
+    for (body, goi_y) in [
+        ("print({\"a\": 1}.isEmpty())", "is_empty()"),
+        ("print({\"a\": 1}.containsKey(\"a\"))", "contains_key"),
+        ("print({\"a\": 1}.put(\"b\", 2))", "insert"),
+        ("print({\"a\": 1}.getOrDefault(\"z\", 0))", "get_or"),
+        ("print(\"ab\".len)", "`len()`"),
+        ("print([1, 2].len)", "`len()`"),
+    ] {
+        let out = check("field-hint", body);
+        assert!(out.contains("VS0403"), "{out}");
+        assert!(out.contains(goi_y), "thiếu gợi ý {goi_y}: {out}");
+    }
+}
