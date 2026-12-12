@@ -10415,3 +10415,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-api-sqlite.md`: schema `note`, chương trình 106 dòng (mở DB một lần, closure handler, `?` + `SqlValue`, `Note derives Json`, `changes`/`last_insert_rowid`, 201/204/404/405), curl đã chạy thật, kiểm thử shell, triển khai + cảnh báo `--no-strict-caps` cho DB tệp, bẫy + bài tập. Link từ `docs/README.md`, `xu-ly-sqlite.md`, `xu-ly-http.md` §8.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block `vis check` xanh và **trùng byte** với chương trình đã chạy thật; `GET /notes` `[]`, `POST` 201 `{"id":1,…}`, `PATCH` done true, `DELETE` 204, thiếu id 404, method sai 405; docs-check **623 liên kết / 112 tệp**.
+
+### VD-784 — ST-750: đồng bộ mục lục ví dụ + lối học tài liệu mới (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `vi-du/README.md` còn ghi `http-server-thu-cong.vis` "chưa có `http.serve` — chờ ADR-018" (sai từ `VD-766`) và thiếu hai ví dụ server mới; `getting-started.md` §5 chưa link ba hướng dẫn đầu-cuối vừa thêm.
+- **Quyết định**: sửa hàng `http-server-thu-cong.vis` thành "bản thủ công; đối chiếu `http-server.vis`"; thêm hàng `http-server.vis` (`serve_once` + `http.resp`/`http.json`) và `webhook-don-gian.vis` (`serve` nhiều tuyến); thêm 3 gạch đầu dòng trong `getting-started.md` cho webhook/ETL/API SQLite.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ mục lục/lối học.
+- **Bằng chứng**: docs-check **626 liên kết / 112 tệp**; các link mới trỏ đúng tệp.

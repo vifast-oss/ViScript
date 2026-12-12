@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **772** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **773** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -786,3 +786,4 @@
 | VD-781 | ST-747: FAQ `http.json` + ghi nhận A/B `str.split` không đạt ngưỡng (Agent 0, 2026-12-13) | đã chốt | 10397 |
 | VD-782 | ST-748: `vis-state-check` kiểm cả README và tài liệu API người dùng (Agent 0, 2026-12-13) | đã chốt | 10405 |
 | VD-783 | ST-749: hướng dẫn đầu-cuối API JSON + SQLite (Agent 0, 2026-12-13) | đã chốt | 10412 |
+| VD-784 | ST-750: đồng bộ mục lục ví dụ + lối học tài liệu mới (Agent 0, 2026-12-13) | đã chốt | 10419 |

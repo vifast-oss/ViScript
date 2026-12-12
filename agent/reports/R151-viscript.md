@@ -471,3 +471,9 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - Code block `vis check` xanh và **trùng byte** với chương trình đã chạy thật: `GET` `[]`,
   `POST` 201, `PATCH` done true, `DELETE` 204, 404/405 đúng.
 - Link README + `xu-ly-sqlite.md` + `xu-ly-http.md` §8; docs-check **623/112**; không đổi API.
+
+## 35. Đồng bộ mục lục ví dụ + getting-started (ST-750)
+
+- `VD-784`: `vi-du/README.md` bỏ ghi chú "chờ ADR-018" ở `http-server-thu-cong.vis`, thêm
+  `http-server.vis` (`serve_once` + `http.resp`/`http.json`) và `webhook-don-gian.vis` (`serve`).
+- `getting-started.md` §5 thêm link webhook/ETL/API SQLite; docs-check **626/112**; không đổi API.
