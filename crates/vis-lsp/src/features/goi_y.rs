@@ -336,9 +336,11 @@ fn goi_y_phuong_loi(module: &str, tien_to: &str) -> Vec<GoiY> {
             })
         })
         .collect();
-    // ST-414a: bổ sung phương thức lõi cho set/stream (không có trong FUNCS).
-    // Giữ list/map/str theo FUNCS để không đổi hành vi completion cũ.
-    if module == "set" || module == "stream" {
+    // **B5 (VD-764)** — bổ sung **phương thức lõi chỉ có trong bảng** `builtin_method::METHODS`
+    // (vd `list.get`, `list.push`, `map.entries`, `str.len`): trước đây chỉ set/stream được
+    // ghép, nên `xs.` thiếu các phương thức lõi không có hàm `std.*` tương ứng. Khử trùng theo
+    // label; giữ detail từ `FUNCS` (đường sugar `std.*`) khi cả hai nguồn đều có.
+    if matches!(module, "str" | "list" | "map" | "set" | "stream") {
         for (label, detail) in super::phuong_loi::goi_y_loi(module, tien_to) {
             if !ds.iter().any(|x| x.label == label) {
                 ds.push(GoiY {

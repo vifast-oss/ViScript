@@ -214,6 +214,29 @@ fn lsp_completion_sau_module_sqlite() {
     );
 }
 
+/// **B5 (VD-764)** — `m.` gộp phương thức lõi `map.entries` (không có hàm `std.map.entries`).
+#[test]
+fn lsp_completion_map_entries_loi() {
+    let text = "fn main():\n    let m: map[str, int] = {\"a\": 1}\n    m.\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&completion(2, URI, 2, 6))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""label":"entries""#),
+        "thiếu map.entries: {body}"
+    );
+    assert!(
+        body.contains(r#""label":"len""#),
+        "phải còn map.len từ FUNCS: {body}"
+    );
+}
+
 fn completion(id: i64, uri: &str, line: i64, ch: i64) -> String {
     req_vi_tri(id, "textDocument/completion", uri, line, ch)
 }

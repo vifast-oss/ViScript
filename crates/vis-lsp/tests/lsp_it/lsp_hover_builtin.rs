@@ -366,10 +366,10 @@ fn hover_phuong_thuc_nguoi_dung_thang_builtin() {
     );
 }
 
-/// Ca 10 — **ST-380c**: completion sau `xs.` lấy phương thức `std.list.*` từ `FUNCS`, nhưng KHÔNG
-/// thêm phương thức lõi chỉ có trong bảng hover (vd `get` — không nằm trong `FUNCS`).
+/// Ca 10 — **B5 (VD-764)**: completion sau `xs.` gộp `FUNCS` với **phương thức lõi** trong
+/// `builtin_method::METHODS`; `get`/`push` (core-only) phải xuất hiện, không trùng `sort`.
 #[test]
-fn completion_khong_them_phuong_thuc_loi() {
+fn completion_them_phuong_thuc_loi() {
     let vao = format!(
         "{}{}{}",
         khung(&init()),
@@ -380,8 +380,12 @@ fn completion_khong_them_phuong_thuc_loi() {
     assert_eq!(code, 0, "stderr: {err}");
     let body = frame_cuoi(&out);
     assert!(
-        !body.contains(r#""label":"get""#),
-        "`get` là core-only, không có trong FUNCS ⇒ không gợi ý: {body}"
+        body.contains(r#""label":"get""#),
+        "`get` là phương thức lõi, phải được gợi ý: {body}"
+    );
+    assert!(
+        body.contains(r#""label":"push""#),
+        "`push` là phương thức lõi, phải được gợi ý: {body}"
     );
     assert!(
         body.contains(r#""label":"sort""#),
@@ -389,7 +393,12 @@ fn completion_khong_them_phuong_thuc_loi() {
     );
     assert!(
         body.contains(r#""label":"is_empty""#),
-        "phải có list.is_empty từ FUNCS: {body}"
+        "phải có list.is_empty (gộp, không trùng): {body}"
+    );
+    assert_eq!(
+        body.matches(r#""label":"is_empty""#).count(),
+        1,
+        "is_empty không được trùng: {body}"
     );
 }
 
