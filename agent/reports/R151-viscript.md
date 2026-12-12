@@ -1,0 +1,43 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# R151 — Báo cáo ViScript (Pha A: vệ sinh kiến trúc · ratchet R1 · chống lệch số liệu)
+
+- **Round:** R151 (mở khi bắt đầu **Pha A** theo `VD-764` / [`KE-HOACH-v0.5-v1.0.md`](../KE-HOACH-v0.5-v1.0.md))
+- **HEAD:** không ghim cứng — xem `git rev-parse --short HEAD` (`VD-419` §2.3)
+- **Ngày:** 2026-12-13
+- **Phạm vi:** Pha A — A1 tách `tyck/hop.rs`; A2 ratchet R1-mềm; A3/A4 tách các tệp > 1.000 dòng;
+  A5 `vis-state-check`; A6/A7 hardening script + dọn bảng fleet. **Không** mở tính năng mới, không
+  đụng tag/release (`VD-600`/`VD-640`), không dựng lại GitHub Actions.
+- Bất biến: 0 `unsafe`; `VBC1 VERSION = 2`; `size_of::<Value>() == 32`; `API-CODES = 57`;
+  `API-STD = 401/27`; 1 dependency ngoài (`regex-lite`); R8 ≤ 40.
+
+## 1. A1 — tách `crates/vis-types/src/tyck/hop.rs` (`ST-713`)
+
+Mục tiêu: 1.499 dòng → các tệp **≤ 900** dòng, **chỉ di chuyển mã**, 0 đổi hành vi; số ca
+`lang_it`/`types_it` giữ nguyên; `gate --fast` PASS + `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`.
+
+Kết quả (1.499 → 4 tệp, tổng 1.521 dòng gồm header/mod):
+
+| Tệp | Dòng | Nội dung |
+|---|---:|---|
+| `tyck/hop/mod.rs` | 77 | 3 hàm `truc_tiep_*` + `than_truc_tiep`, khai báo mod, re-export `la_kieu_khoa_hop_le` |
+| `tyck/hop/hop_nhat.rs` | 489 | `hop_nhat`/`hop_nhat_loi`, `co_show`/`co_impl_trait`/`thoa_dyn_trait`, `dyn_upcast_ok*`, `chua_error*`, `same*`, `chuan`, `generic_family` |
+| `tyck/hop/coerce.rs` | 623 | `coerce`/`coerce_cond`/`coerce_e*`/`coerce_cuoi*`, `kiem_kieu_cuoi`, `trich_dest`, `coerce_lit`, `chan_doan_khoa_neu_chua_co` |
+| `tyck/hop/resolve.rs` | 332 | `resolve_ann`/`resolve_named`/`resolve_cap`, `dang_ky_sig_phuong_thuc` |
+
+- Chỉ di chuyển mã; **0 đổi** biểu thức/điều kiện/thứ tự chẩn đoán.
+- 12 helper trước đây `fn` (private trong một module) nay `pub(super)` để 3 nhóm gọi chéo — vẫn
+  **nội bộ** `tyck::hop`, không mở API crate.
+- `lang_it` **701 passed**, `types_it` **225 passed** (không đổi số ca).
+
+## 2. A2 — ratchet R1-mềm trong `vis-dev rules`
+
+Mục tiêu: tệp `src/` > 1.000 dòng ⇒ đỏ, trừ allowlist ghi **trần dòng hiện tại** (chỉ giảm);
+ca âm trong `test/fixtures/run_fixtures.sh`.
+
+## 3. Kiểm chứng
+
+| Hạng mục | Kết quả |
+|---|---|
+| `gate --fast` | **PASS** (fmt + clippy + R1..R4 + self-test + build + doc-examples + smoke 180/180) — workspace **4776/0/5** |
+| `VIS_DIFF_N=100000 ./bin/vis-diff` | **lech=0** (100000 ca; 93640 chạy; 70,0 s) |
+| Số ca `lang_it` / `types_it` | **701 / 225** passed, 0 failed |
