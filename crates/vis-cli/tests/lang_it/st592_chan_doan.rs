@@ -621,3 +621,32 @@ fn set_contains_duoc_goi_y_has() {
     assert_eq!(c, 1, "phải đỏ: {all}");
     assert!(all.contains("`has`"), "cần gợi ý `has`: {all}");
 }
+
+#[test]
+fn thuoc_tinh_quen_kieu_js_duoc_goi_y() {
+    for (expr, goi_y) in [
+        ("s.length", "`len()`"),
+        ("s.size", "`len()`"),
+        ("s.chars", "`chars()`"),
+        ("xs.length", "`len()`"),
+        ("xs.size", "`len()`"),
+        ("xs.first", "`first()`"),
+        ("m.length", "`len()`"),
+        ("m.size", "`len()`"),
+        ("m.count", "`len()`"),
+        ("m.keys", "`keys()`"),
+        ("m.values", "`values()`"),
+    ] {
+        let src = format!(
+            "fn main():\n    let s = \"abc\"\n    let xs = [1, 2]\n    let m = {{\"a\": 1}}\n    print({expr})\n"
+        );
+        let (c, out, err) = chay(expr, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{expr}] phải đỏ: {all}");
+        assert!(all.contains(goi_y), "[{expr}] cần gợi ý `{goi_y}`: {all}");
+        assert!(
+            !all.contains("[\"length\"]") && !all.contains("[\"keys\"]"),
+            "[{expr}] không được gợi ý truy cập map sai: {all}"
+        );
+    }
+}
