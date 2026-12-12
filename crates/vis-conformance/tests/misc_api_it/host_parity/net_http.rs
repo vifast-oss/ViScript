@@ -324,6 +324,7 @@ fn http_server(
                     let cham = matches!(duong_dan.as_str(), "/cham" | "/cham-head");
                     let phan = match duong_dan.as_str() {
                         "/ok" => dap_ung("200 OK", "xin chào".as_bytes(), "X-Test: yes"),
+                        "/json" => dap_ung("200 OK", br#"{"a":1}"#, "X-Test: yes"),
                         "/head" => {
                             b"HTTP/1.1 200 OK\r\nContent-Length: 999999\r\nX-Test: yes\r\n\r\n"
                                 .to_vec()
@@ -357,6 +358,7 @@ fn http_server(
 
 /// Script 4 hàm `http`; mỗi URL là một token để test gắn cổng loopback thật.
 pub(super) const SRC_HTTP: &str = r#"use std.http
+use std.json
 
 fn main():
     match http.get("__OK__"):
@@ -407,6 +409,12 @@ fn main():
     match http.delete("__OK__"):
         Ok(r): print("delete={r["status"]}")
         Err(e): print("delete loi {e.message}")
+    match http.get_json("__JSON__"):
+        Ok(v):
+            match json.get_path_int(v, "a"):
+                Some(n): print("get_json={n}")
+                None: print("get_json=?")
+        Err(e): print("get_json loi {e.message}")
 "#;
 
 /// **#202** — thay số mili-giây **đo thật** trong thông điệp hết giờ (`… sau 78 ms`) bằng `<N>`.
@@ -460,7 +468,7 @@ fn chuan_hoa_ms_chi_thay_so_do_thuc() {
 /// engine lệch 1 ms là flake; [`chuan_hoa_ms`] thay đúng token số, giữ nguyên phần còn lại.
 #[test]
 fn http_bon_ham_parity() {
-    let (addr, stop, h) = http_server(40);
+    let (addr, stop, h) = http_server(42);
     // Cổng **đóng** thật: bind rồi thả ⇒ `connect` bị từ chối (không dùng cổng cố định).
     let l = TcpListener::bind("127.0.0.1:0").expect("bind cổng đóng");
     let dong_addr = l.local_addr().expect("addr cổng đóng").to_string();
@@ -473,10 +481,11 @@ fn http_bon_ham_parity() {
         .replace("__HEADFAST__", &format!("http://{addr}/head-nhanh"))
         .replace("__SLOW__", &format!("http://{addr}/cham"))
         .replace("__SLOWHEAD__", &format!("http://{addr}/cham-head"))
-        .replace("__CLOSED__", &format!("http://{dong_addr}/"));
+        .replace("__CLOSED__", &format!("http://{dong_addr}/"))
+        .replace("__JSON__", &format!("http://{addr}/json"));
     let (out, err) = hai_duong_chuan_hoa(&d, "http", &src, || {}, chuan_hoa_ms);
     let dong: Vec<&str> = out.lines().collect();
-    assert_eq!(dong.len(), 16, "http: {out}\nstderr: {err}");
+    assert_eq!(dong.len(), 17, "http: {out}\nstderr: {err}");
     assert_eq!(
         &dong[..4],
         &[
@@ -516,6 +525,7 @@ fn http_bon_ham_parity() {
         "put=200",
         "patch=200",
         "delete=200",
+        "get_json=1",
     ];
     for (i, tien_to) in ky_vong.iter().enumerate() {
         assert!(
@@ -543,6 +553,7 @@ fn http_bon_ham_parity() {
         "PUT /ok HTTP/1.1",
         "PATCH /ok HTTP/1.1",
         "DELETE /ok HTTP/1.1",
+        "GET /json HTTP/1.1",
     ];
     let mong: Vec<&str> = mot.iter().chain(mot.iter()).copied().collect();
     assert_eq!(

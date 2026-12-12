@@ -329,3 +329,114 @@ fn async_http1_head_keep_alive_tai_su_dung_ket_noi() {
     assert_eq!(stdout, "200\n200\n", "stdout: {stdout}, stderr: {stderr}");
     assert_eq!(count.load(Ordering::SeqCst), 1, "accept_count phải là 1");
 }
+
+/// **ST-601 (VD-668)** — `http.get_json`: composition trên `http.get`, chạy **sync + async**
+/// và **interp + VM**. Server loopback trả JSON hợp lệ.
+#[cfg(any(unix, windows))]
+fn server_json(body: &'static str, so_lan: usize) -> String {
+    let l = TcpListener::bind("127.0.0.1:0").expect("bind");
+    let addr = l.local_addr().unwrap().to_string();
+    thread::spawn(move || {
+        for _ in 0..so_lan {
+            if let Ok((mut s, _)) = l.accept() {
+                let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
+                let mut buf = [0u8; 4096];
+                let _ = s.read(&mut buf);
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = s.write_all(resp.as_bytes());
+            }
+        }
+    });
+    addr
+}
+
+fn chay_vis_stdin_vm(src: &str, vm: bool) -> std::process::Output {
+    let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+    c.args(["run", "--no-strict-caps", "--stdin"]);
+    if vm {
+        c.args(["--vm", "--no-cache"]);
+    }
+    let mut child = c
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .expect("spawn vis");
+    child
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(src.as_bytes())
+        .unwrap();
+    child.wait_with_output().expect("wait")
+}
+
+#[test]
+#[cfg(any(unix, windows))]
+fn http_get_json_sync_va_async_hai_engine() {
+    let body = r#"{"a":{"b":[1,2,3]},"ok":true}"#;
+    for vm in [false, true] {
+        // Sync: interp + VM.
+        let addr = server_json(body, 1);
+        let src = format!(
+            "use std.http\nuse std.json\n\nfn main():\n    match http.get_json(\"http://{addr}/\"):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.1\"):\n                Some(n): print(\"b1={{n}}\")\n                None: print(\"b1=?\")\n            match json.get_path_bool(v, \"ok\"):\n                Some(b): print(\"ok={{b}}\")\n                None: print(\"ok=?\")\n        Err(e): print(\"loi: \" + e.message)\n"
+        );
+        let o = chay_vis_stdin_vm(&src, vm);
+        let stdout = String::from_utf8_lossy(&o.stdout);
+        let stderr = String::from_utf8_lossy(&o.stderr);
+        assert_eq!(
+            o.status.code().unwrap_or(-1),
+            0,
+            "sync vm={vm} stderr: {stderr}"
+        );
+        assert_eq!(stdout, "b1=2\nok=true\n", "sync vm={vm} stdout: {stdout}");
+
+        // Async: `await spawn` (frame/reactor) cũng trả `Result[Json, Error]`.
+        let addr2 = server_json(body, 1);
+        let src2 = format!(
+            "use std.http\nuse std.json\n\nasync fn lay(url: str) -> str:\n    match http.get_json(url):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.2\"):\n                Some(n): \"b2=\" + str(n)\n                None: \"b2=?\"\n        Err(e): \"loi: \" + e.message\n\nfn main():\n    print(await spawn lay(\"http://{addr2}/\"))\n"
+        );
+        let o2 = chay_vis_stdin_vm(&src2, vm);
+        let stdout2 = String::from_utf8_lossy(&o2.stdout);
+        let stderr2 = String::from_utf8_lossy(&o2.stderr);
+        assert_eq!(
+            o2.status.code().unwrap_or(-1),
+            0,
+            "async vm={vm} stderr: {stderr2}"
+        );
+        assert_eq!(stdout2, "b2=3\n", "async vm={vm} stdout: {stdout2}");
+    }
+}
+
+#[test]
+#[cfg(any(unix, windows))]
+fn http_get_json_loi_json_va_http_la_err_du_lieu() {
+    let addr = server_json("not json", 2);
+    let src = format!(
+        "use std.http\n\nfn main():\n    match http.get_json(\"http://{addr}/\"):\n        Ok(_): print(\"KHONG-DUOC\")\n        Err(e): print(\"json-err: \" + str(e.message.len() > 0))\n"
+    );
+    for vm in [false, true] {
+        let o = chay_vis_stdin_vm(&src, vm);
+        let stdout = String::from_utf8_lossy(&o.stdout);
+        let stderr = String::from_utf8_lossy(&o.stderr);
+        assert_eq!(o.status.code().unwrap_or(-1), 0, "vm={vm} stderr: {stderr}");
+        assert_eq!(stdout, "json-err: true\n", "vm={vm} stdout: {stdout}");
+    }
+    // Cổng đóng ⇒ lỗi HTTP là `Err` dữ liệu, không trap.
+    let l = TcpListener::bind("127.0.0.1:0").expect("bind");
+    let dia_chi = l.local_addr().unwrap().to_string();
+    drop(l);
+    let src2 = format!(
+        "use std.http\n\nfn main():\n    match http.get_json(\"http://{dia_chi}/\"):\n        Ok(_): print(\"KHONG-DUOC\")\n        Err(e): print(\"http-err: \" + str(e.message.len() > 0))\n"
+    );
+    for vm in [false, true] {
+        let o = chay_vis_stdin_vm(&src2, vm);
+        let stdout = String::from_utf8_lossy(&o.stdout);
+        let stderr = String::from_utf8_lossy(&o.stderr);
+        assert_eq!(o.status.code().unwrap_or(-1), 0, "vm={vm} stderr: {stderr}");
+        assert_eq!(stdout, "http-err: true\n", "vm={vm} stdout: {stdout}");
+    }
+}

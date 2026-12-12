@@ -534,6 +534,8 @@ std_registry! {
     // ----- ST-597 (VD-664): đặt giá trị tại dot-path -----
     JsonSetPath => "json.set_path": [Ty::Json, Ty::Str, Ty::Json] -> Ty::ResultJsonErr,
     JsonRemovePath => "json.remove_path": [Ty::Json, Ty::Str] -> Ty::ResultJsonErr,
+    // ----- ST-601 (VD-668): HTTP lấy JSON — composition trên `http.get`, không đụng async_http -----
+    HttpGetJson => "http.get_json": [Ty::Str] -> Ty::ResultJsonErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

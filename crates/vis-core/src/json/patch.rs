@@ -97,10 +97,10 @@ fn la_obj(v: &Value) -> Option<&VisMap> {
 }
 
 /// **ST-597 (VD-664)** — đặt giá trị tại **dot-path** (`a.b.0`), trả cây mới (không sửa
-/// đầu vào). `path=""` ⇒ thay gốc. Khoá `Obj` thiếu ⇒ tạo container theo đoạn kế (số chính
-/// tắc ⇒ `Arr`, còn lại ⇒ `Obj`); `Arr` `idx < len` thay, `idx == len` append, `idx > len`
-/// hoặc chỉ số không chính tắc ⇒ `Err`; đi qua scalar/`Null` ⇒ `Err`; `Null` được **đặt**
-/// (khác `merge_patch` — ở đó `Null` là xoá khoá). Trần 128 đoạn.
+/// đầu vào). `path=""` ⇒ thay gốc. Khoá `Obj` thiếu ⇒ **chỉ** tạo `Obj` trung gian (không
+/// đoán `Arr`: khoá `"0"` của object là hợp lệ); `Arr` chỉ thay khi `idx < len`,
+/// `idx >= len`/chỉ số không chính tắc ⇒ `Err` (v1 **không** append); đi qua scalar/`Null`
+/// ⇒ `Err`; `Null` được **đặt** (khác `merge_patch` — ở đó `Null` là xoá khoá). Trần 128 đoạn.
 pub fn set_path(root: &Value, path: &str, val: &Value) -> Result<Value, String> {
     if path.is_empty() {
         return Ok(val.clone());

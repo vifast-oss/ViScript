@@ -385,29 +385,12 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         }
         // **ST-64 (VD-100/VD-105)**: giao thức HTTP **trong crate này** (`net.rs`), socket qua host.
         // Lỗi HTTP/mạng là `Err(str)` (dữ liệu); thiếu host ⇒ `VS0604`. Mặc định 5000 ms.
-        StdId::HttpGet | StdId::HttpGetTimeout => {
-            let url = chuoi(name, &args[0], 0, span)?;
-            let timeout = if args.len() == 2 {
-                so(name, &args[1], 1, span)?
-            } else {
-                5_000
-            };
-            // **VS3-1d/W1f-HTTP**: chương trình async chạy state machine reactor, không gọi
-            // host blocking giữa request. Không backend ⇒ lỗi rõ, không fallback chặn.
-            if host.sched().borrow().frame.enabled {
-                if host.sched().borrow().frame.backend.is_some() {
-                    return crate::net::http_get_async(host, url, timeout.max(0) as u64, span);
-                }
-                return Ok(Value::err(Value::ban_ghi_error(
-                    "async HTTP cần reactor backend thật (không fallback blocking)",
-                    None,
-                )));
-            }
-            let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
-                vis_http::http_get(host, url, timeout.max(0) as u64).map(Value::Str),
-                span,
-            )
+        StdId::HttpGet | StdId::HttpGetTimeout => http_get_value(host, args, span, name),
+        // **ST-601 (VD-668)**: `http.get_json` đi **đúng** đường `http.get` (sync/async) rồi
+        // decode thân bằng cùng cửa `json.decode`; lỗi HTTP giữ nguyên, lỗi JSON ⇒ `Err`.
+        StdId::HttpGetJson => {
+            let r = http_get_value(host, args, span, name)?;
+            Ok(http_json_tu_ket_qua(r, name))
         }
         // **ST-109**: `http.head` — chỉ header, không đọc thân; không theo redirect.
         StdId::HttpHead | StdId::HttpHeadTimeout => {
@@ -562,4 +545,53 @@ fn headers_tu(name: &str, v: &Value, i: usize, span: Span) -> Result<Vec<(String
         }
     }
     Ok(out)
+}
+
+/// Thân `http.get`/`http.get_timeout` — tách cho `http.get_json` tái dùng (**ST-601**, VD-668).
+fn http_get_value(host: &mut dyn Host, args: &[Value], span: Span, name: &str) -> R<Value> {
+    let url = chuoi(name, &args[0], 0, span)?;
+    let timeout = if args.len() == 2 {
+        so(name, &args[1], 1, span)?
+    } else {
+        5_000
+    };
+    // **VS3-1d/W1f-HTTP**: chương trình async chạy state machine reactor, không gọi
+    // host blocking giữa request. Không backend ⇒ lỗi rõ, không fallback chặn.
+    if host.sched().borrow().frame.enabled {
+        if host.sched().borrow().frame.backend.is_some() {
+            return crate::net::http_get_async(host, url, timeout.max(0) as u64, span);
+        }
+        return Ok(Value::err(Value::ban_ghi_error(
+            "async HTTP cần reactor backend thật (không fallback blocking)",
+            None,
+        )));
+    }
+    let host = host.net().ok_or_else(|| khong_host(name, span))?;
+    hop_nhat_fs(
+        vis_http::http_get(host, url, timeout.max(0) as u64).map(Value::Str),
+        span,
+    )
+}
+
+/// `Result[Str, Error]` của `http.get` → `Result[Json, Error]`: `Ok` ⇒ `decode_strict_boc`,
+/// `Err` giữ nguyên (lỗi HTTP/mạng là dữ liệu). **ST-601**, VD-668.
+fn http_json_tu_ket_qua(r: Value, name: &str) -> Value {
+    match r {
+        Value::Enum(e) if e.enum_name == "Result" && e.variant == "Ok" && e.args.len() == 1 => {
+            match &e.args[0] {
+                Value::Str(s) => match vis_core::json::decode_strict_boc(s) {
+                    Ok(v) => Value::ok(v),
+                    Err(err) => Value::err(Value::ban_ghi_error(
+                        format!("`{name}`: JSON không hợp lệ: {err}"),
+                        None,
+                    )),
+                },
+                _ => Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: thân HTTP không phải chuỗi"),
+                    None,
+                )),
+            }
+        }
+        other => other,
+    }
 }
