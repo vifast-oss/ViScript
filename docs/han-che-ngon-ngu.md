@@ -173,7 +173,24 @@ fn main():
     print(d.hien())
 ```
 
-## 10. Đọc chẩn đoán
+## 10. Nối chuỗi trong vòng lặp
+
+`s = s + x` trong vòng lặp tạo chuỗi mới mỗi lần ⇒ **O(n²)** với đầu ra lớn. Cách đúng là gom
+vào `list[str]` rồi `join` một lần (O(n)):
+
+```python
+fn main():
+    let tu = ["vi", "script", "rat", "muot"]
+    var phan: list[str] = []
+    for w in tu:
+        phan = phan.push(w.upper())
+    print(phan.join("-"))
+```
+
+Với báo cáo nhiều dòng, gom từng dòng vào list rồi `fs.write` một lần cũng tránh mở/ghi tệp
+lặp lại.
+
+## 11. Đọc chẩn đoán
 
 - `vis check file.vis` in TAP; `vis run file.vis` in lỗi kèm mã `VSxxxx`.
 - `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja` đổi ngôn ngữ.
