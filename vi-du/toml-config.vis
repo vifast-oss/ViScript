@@ -24,16 +24,10 @@ name = "beta"
         Ok(v): v
         Err(e): panic("JSON: " + e.message)
     let hop = json.merge_patch(cfg, ghi_de)
-    match json.get_path(hop, "server.port"):
-        Some(v):
-            match json.as_int(v):
-                Some(n): print("port={n}")
-                None: print("port=?")
+    match json.get_path_int(hop, "server.port"):
+        Some(n): print("port={n}")
         None: print("port=?")
-    match json.get_path(hop, "server.tls.enabled"):
-        Some(v):
-            match json.as_bool(v):
-                Some(b): print("tls={b}")
-                None: print("tls=?")
+    match json.get_path_bool(hop, "server.tls.enabled"):
+        Some(b): print("tls={b}")
         None: print("tls=?")
     print(json.encode_pretty(hop))
