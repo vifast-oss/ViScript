@@ -3034,3 +3034,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-620 | **(ST-620 · `VD-686`) trang `docs/xu-ly-loi.md`** | ST-619 / VD-686 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối chạy thật; smoke 79, docs 258/65 |
 | ST-621 | **(ST-621 · `VD-687`) trang `docs/xu-ly-tep.md`** | ST-620 / VD-687 | 0,5 ngày | DONE | DONE: 7 mục, 5 khối (path + IO tự chứa) chạy thật; smoke 79, docs 258/65 |
 | ST-622 | **(ST-622 · `VD-688`) sửa gợi ý `s[i]` trỏ method không tồn tại** | ST-621 / VD-688 | 0,1 ngày | DONE | DONE: gợi ý .chars()/.char_at/.slice; lang_it 680; gate PASS, diff lech=0 |
+| ST-623 | **(ST-623 · `VD-689`) `assert` sai kiểu bị từ chối tĩnh** | ST-622 / VD-689 | 0,1 ngày | DONE | DONE: assert 1/msg-sai/arity ⇒ VS0412/VS0401; lang_it 681; gate PASS |

@@ -9670,3 +9670,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/st592_chan_doan` thêm ca dương (`s[0]` ⇒ VS0412 chứa 3 gợi ý, **không** chứa `graphemes`/`byte_at`) + ca chạy `.chars()/.char_at/.slice` stdout đúng. `lang_it` **679→680**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0412` `s[i]`; `CHEAT-SHEET` vốn đã gợi ý đúng.
+
+### VD-689 — ST-623: `assert` sai kiểu bị từ chối tĩnh *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: parser hạ `assert <expr>` thành `Call(assert, …)`, nhưng `goi.rs` không xếp `assert` vào nhóm lệnh gọi-được nên nhánh kiểm chữ ký trong `builtin.rs` **không chạy**. Hệ quả: `assert 1`, `assert true, 1` **check xanh** rồi trap `VS0501` lúc chạy (thậm chí khi điều kiện đúng).
+- **Sửa** (`tyck/expr/goi.rs` + `builtin.rs`): thêm `assert` vào `la_lenh`; nhánh `assert` nhận **1 hoặc 2** đối số — điều kiện `bool`, thông điệp tuỳ chọn `str` (R20a); sai số đối số ⇒ `VS0401`, sai kiểu ⇒ `VS0412`.
+- **Test**: `lang_it/st592_chan_doan` thêm 3 ca âm (`assert 1`, `assert true, 1`, `assert()`) + ca chạy `assert 1 > 0` / `assert 2 > 1, "…"`. `lang_it` **680→681**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0412` `assert` (điều kiện bool, thông điệp str).

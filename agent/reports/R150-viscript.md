@@ -292,3 +292,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `tyck/truong.rs`: bỏ `.graphemes()`/`.byte_at(i)?` (không tồn tại), còn `.chars()`/`.char_at(i)`/`.slice(start, end)`.
 - `st592_chan_doan` thêm ca dương + ca chạy 3 method; `lang_it` **679→680**; gate PASS, `vis-diff 100000` `lech=0`.
 - `thu-vien-chuan` §6 thêm hàng `VS0412` `s[i]`.
+
+## 44. Phụ lục — `assert` kiểm tĩnh (`ST-623`, `VD-689`)
+
+- `assert` vào nhóm lệnh callable; kiểm 1–2 đối số: điều kiện `bool`, thông điệp `str`; sai ⇒ VS0412/VS0401.
+- Hết cảnh `check` xanh rồi trap `VS0501` với `assert 1`/`assert true, 1`. `lang_it` **680→681**; gate PASS, `vis-diff 100000` `lech=0`.
+- `thu-vien-chuan` §6 thêm hàng `VS0412` `assert`.
