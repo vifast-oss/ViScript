@@ -975,7 +975,8 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
   bytecode về sau. `rel` tương đối so với gốc khoá, dùng `/`; tệp gói có dạng `.vis/pkg/<tên>/<ver>/…`.
 - Đóng gói **từ chối** khi nạp còn lỗi, khi `rel` tuyệt đối/`..`/ổ đĩa/NUL, trùng tên (không phân
   biệt hoa/thường), tên thiết bị Windows, hoặc quá trần 8192 tệp / 32 MiB mỗi tệp / 128 MiB tổng.
-  Ghi qua tệp tạm + `rename`; đã tồn tại ⇒ exit 2 trừ khi `--force`. Gói có sha256 toàn khối —
+  Ghi qua tệp tạm + `rename`; đã tồn tại ⇒ exit 2 trừ khi `--force`; `-o` trùng tệp đầu vào
+  (kể cả `--force`) ⇒ exit 2 để không ghi đè nguồn. Gói có sha256 toàn khối —
   **toàn vẹn**, không phải chữ ký.
 - `--verify <gói>`: chỉ giải mã + kiểm sha/định dạng, in `OK — <n> tệp, <byte>, main=<rel>`,
   exit 0; hỏng ⇒ exit 2. `--list <gói>`: in `<rel>\\t<số byte>` mỗi tệp (stdout), dòng

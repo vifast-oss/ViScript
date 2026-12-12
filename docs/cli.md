@@ -94,7 +94,7 @@ vis bundle --list dist/app.visb         # liệt kê `<rel>\t<số byte>` từng
 ```
 
 Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg.*` thì kèm `vis.lock` + `.vis/pkg/…`),
-được kiểm `sha256` toàn khối khi mở. Đóng gói **từ chối** khi chương trình còn lỗi hoặc đường dẫn
+được kiểm `sha256` toàn khối khi mở. Đóng gói **từ chối** khi chương trình còn lỗi, khi `-o` trùng tệp đầu vào, hoặc đường dẫn
 không an toàn (tuyệt đối, `..`, trùng tên, tên thiết bị Windows…). Chạy `.visb` giữ nguyên cờ
 `vis run` (`--interp`, `--workers`, `--dry`, `--tap`, `--max-budget`…), đối số sau `--`, cwd và
 stdio; chẩn đoán hiện `<gói>!<rel>` thay vì đường tạm. Đuôi `.visb` là container `VISB` v1 —
