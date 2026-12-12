@@ -144,6 +144,8 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
     let mut st_base = fr.st_base;
     let mut has_loop_ends = fr.has_loop_ends();
     let mut has_writeback = fr.has_writeback();
+    // **ST-582 F11 (VD-653)**: buffer khoá dùng lại cho F5/F7, bỏ cấp phát `String` mỗi vòng.
+    let mut scratch_khoa = String::with_capacity(64);
 
     macro_rules! fast_return {
         ($val:expr) => {{
@@ -708,10 +710,11 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                     let Value::Map(m) = &th.locals[lb + map as usize] else {
                         break;
                     };
-                    let mut key = String::with_capacity(prefix.len() + 20);
-                    key.push_str(prefix);
-                    super::fast_ops::push_i64(&mut key, j % c);
-                    match m.get(&Value::Str(key)) {
+                    scratch_khoa.clear();
+                    scratch_khoa.push_str(prefix);
+                    super::fast_ops::push_i64(&mut scratch_khoa, j % c);
+                    // **ST-582 (VD-653)**: tra thẳng `&str` (như F6/F7), không dựng `Value::Str`.
+                    match m.get_str(&scratch_khoa) {
                         Some(Value::Int(x)) => *x,
                         _ => break,
                     }
@@ -938,8 +941,8 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 let Value::Int(k) = th.locals[lb + key as usize] else {
                     break;
                 };
-                let mut khoa = String::with_capacity(20);
-                super::fast_ops::push_i64(&mut khoa, k);
+                scratch_khoa.clear();
+                super::fast_ops::push_i64(&mut scratch_khoa, k);
                 let found = {
                     let mv = if map_global {
                         let gi = match (map as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
@@ -960,7 +963,7 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                         break;
                     };
                     // **ST-568 (VD-645)**: tra thẳng khoá `&str`, không dựng `Value::Str` mỗi vòng.
-                    m.get_str(&khoa).cloned()
+                    m.get_str(&scratch_khoa).cloned()
                 };
                 let phan_tu = match found.as_ref() {
                     Some(Value::Int(v)) => *v,
