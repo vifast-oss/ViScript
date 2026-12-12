@@ -3060,3 +3060,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-646 | **(ST-646 · `VD-707`) gợi ý từ khoá ngôn ngữ khác** | ST-644 / VD-707 | 0,2 ngày | DONE | DONE: switch/try/throw/lambda/True/nil; lang_it 696; gate PASS, diff lech=0 |
 | ST-647 | **(ST-647 · `VD-708`) trang `docs/xu-ly-cau-hinh.md`** | ST-646 / VD-708 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối; smoke 149, docs 302/78 |
 | ST-648 | **(ST-648 · `VD-708`) trang `docs/xu-ly-url-va-tcp.md`** | ST-647 / VD-708 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối (TCP loopback chạy thật); smoke 149, docs 302/78 |
+| ST-649 | **(ST-649 · `VD-709`) gợi ý tên container** | ST-648 / VD-709 | 0,1 ngày | DONE | DONE: dict/Dict/Map/List/array/Set; lang_it 697; gate PASS, diff lech=0 |

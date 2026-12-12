@@ -412,3 +412,8 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-cau-hinh.md`: TOML + `json.get_path_*`/mặc định, `merge_patch`, INI round-trip sort khoá, precedence env > file > mặc định, trùng khoá; TOML không date/time, encode root `Obj`.
 - `docs/xu-ly-url-va-tcp.md`: `url.parse` 7 khoá, `join` base tuyệt đối, `parse_query` last-wins/`+`, `build_query` sort/`%20`, encode/decode, TCP echo một tiến trình với `cap[Net]`, read ngắn hơn `n`/EOF/lossy.
 - `doc-python-smoke` **149 khối**; `docs-check` **302 liên kết / 78 tệp**.
+
+## 64. Phụ lục — tên container (`ST-649`, `VD-709`)
+
+- `dict`/`Dict`/`Map` ⇒ `map`; `List`/`Array`/`array` ⇒ `list`; `Set` ⇒ `set`, mã `VS0303`.
+- `st592_chan_doan` thêm 6 ca; `lang_it` **696→697**; gate PASS, `vis-diff 100000` `lech=0`.

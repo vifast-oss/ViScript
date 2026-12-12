@@ -9850,3 +9850,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu `vis-core/src/{toml,ini,env}` và `rt`/`net.rs`; Muse chạy khối và cảnh báo `parse_query` vs `build_query`, `read` ngắn hơn `n`.
 - **Sửa bảng/link**: `docs/README`, `getting-started`, `thu-vien-chuan` §4.3/§4.6.
 - **Cổng docs**: `doc-python-smoke` **149 khối OK**; `docs-check` **302 liên kết / 78 tệp**.
+
+### VD-709 — ST-649: gợi ý tên container (`dict`/`Dict`/`Map`/`List`/`array`/`Set`) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Python/Java/C#/JS viết `dict[str, int]`, `List[int]`, `Map[K,V]`, `Set[int]`, `array[int]`; checker chỉ báo “kiểu chưa hỗ trợ”.
+- **Sửa**: `tyck/hop.rs` mở rộng gợi ý tên kiểu: `dict`/`Dict`/`Map` ⇒ `map`, `List`/`Array`/`array` ⇒ `list`, `Set` ⇒ `set`; bỏ hậu tố “(chữ thường)” để câu đúng cả với tên khác gốc.
+- **Test**: `st592_chan_doan` thêm 6 ca; `lang_it` **696→697**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0303` container.

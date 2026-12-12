@@ -806,6 +806,7 @@ fn main():
 | `VS0201` `x++` / `x--` | Toán tử tăng/giảm kiểu C/JS | Dùng `x = x + 1` / `x -= 1`; thông điệp đã kèm gợi ý |
 | `VS0201` `&&` / `||` | Viết logic kiểu C/JS | Dùng `and` / `or` |
 | `VS0201` `let mut` / `let x` / `elif` lạc / tham số thiếu kiểu | Thói quen Rust/JS | `var x = …`; `let x = …`; `elif` ngay sau `if`; `fn f(x: int)` |
+| `VS0303` `dict`/`Dict`/`Map`/`List`/`array`/`Set` | Tên container kiểu Python/Java/C#/JS | Dùng `map`, `list`, `set`; thông điệp đã kèm gợi ý |
 | `VS0303` `String`/`Int`/`Float`/`Bool` | Viết hoa tên kiểu kiểu Rust/C# | Dùng `str`/`int`/`float`/`bool` (chữ thường); thông điệp đã kèm gợi ý |
 | `VS0303` `void` | Viết `fn f() -> void` | Dùng `-> ()` hoặc bỏ `->` khi hàm không trả về |
 | `VS0412` so sánh `Option` với giá trị trần | `x == 1` khi `x: int?` | Bóc bằng `Some(…)`, `(x ?? …) == …`, hoặc `match`; thông điệp nêu vế `Option` |

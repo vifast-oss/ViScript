@@ -9,8 +9,8 @@ mới** và không sửa bản gốc. Trang này chốt pipeline, sắp xếp, n
 
 - `.map`/`.filter`/`.each` chạy **eager**, trả list mới; `list.reduce(xs, init, f)` fold trái,
   list rỗng trả `init`, kết quả phải cùng kiểu `init`.
-- `.push`, `sort`, `insert`, `remove_at`… trả **giá trị mới** — phải gán lại. Trên `var`,
-  `xs.push(v)` cập nhật biến gốc; trên `let`, bỏ kết quả là vô nghĩa.
+- `.push`, `sort`, `insert`, `remove_at`… trả **giá trị mới**. Trên `var`, `xs.push(v)` sửa
+  tại chỗ (bỏ kết quả được); trên `let`, phải gán lại, bỏ kết quả là vô nghĩa.
 - `for` duyệt **snapshot** lúc bắt đầu; sửa list trong vòng lặp không đổi vòng đang chạy.
 
 ```python
@@ -123,7 +123,7 @@ fn main():
 
 Bẫy thường gặp:
 
-- **`.push`/`sort`/`insert` trả list mới**, không sửa tại chỗ — quên gán lại là mất kết quả.
+- **Với `let`, `.push`/`sort`/`insert` trả list mới, không sửa biến** — quên gán lại là mất kết quả; `var` mới sửa tại chỗ.
 - **`slice` clamp, còn `take`/`drop`/`remove_at` trap** — chọn đúng API theo dữ liệu.
 - **`xs[i]` trap ngoài biên**, `xs.get(i)` trả `None`; chỉ số âm là trap, không đếm từ cuối.
 - **`sort_by` là hàm khoá**, không phải comparator; khoá chỉ `int`/`str`, không trộn.

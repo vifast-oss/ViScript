@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-708`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-709`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **697** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **698** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -711,3 +711,4 @@
 | VD-706 | ST-643/644: trang trait và bất đồng bộ | đã chốt | 9825 |
 | VD-707 | ST-646: gợi ý từ khoá ngôn ngữ khác (`switch`/`try`/`throw`/`lambda`/`True`/`nil`) | đã chốt | 9834 |
 | VD-708 | ST-647/648: trang cấu hình và URL/TCP | đã chốt | 9845 |
+| VD-709 | ST-649: gợi ý tên container (`dict`/`Dict`/`Map`/`List`/`array`/`Set`) | đã chốt | 9854 |

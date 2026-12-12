@@ -76,7 +76,7 @@ Hai tệp cùng có `main` (module được nhập) ⇒ `VS0302`. Tệp `./json`
 
 - Fixture `<tên>.vis` + `<tên>.out`: so **byte** stdout; `<tên>.err`: chờ đỏ đúng mã lỗi.
 - Ngoài `test/sem` **không** được chọn nếu không truyền đường dẫn; `_test` không có ý nghĩa.
-- Không có `test/sem` ⇒ `1..0` exit 0 (xanh rỗng) — đừng nhầm là đã test.
+- Không có `test/sem` ⇒ **exit 2** (báo không tìm thấy); có thư mục nhưng bộ chọn rỗng ⇒ `1..0` exit 0 — đừng nhầm là đã test.
 
 ```python
 test fn cong_dung():
@@ -134,7 +134,7 @@ Bẫy thường gặp:
 - **`use ../x` / `use ./sub/`** không hợp lệ — `use` chỉ đi xuống, không có index thư mục.
 - **Mặc định private** — quên `pub` là `VS0301` khi tệp khác gọi.
 - **Hai `main`** (tệp chính + module nhập) ⇒ `VS0302`.
-- **Test xanh rỗng** — thiếu `test/sem` vẫn exit 0 với `1..0`; luôn kiểm số test.
+- **Test xanh rỗng** — thiếu `test/sem` là exit 2; bộ chọn rỗng (`1..0`) mới exit 0 — luôn kiểm số test.
 - **`vis check` không nhận thư mục** — truyền tệp/glob (shell lo phần mở rộng).
 - **`pkg` cần mạng** — không `--registry` là `VS0704`; môi trường offline dùng registry cục bộ.
 - **Strict-caps mặc định** — `check` xanh ≠ chạy được; thiếu cap là `VS0604`.

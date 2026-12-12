@@ -969,6 +969,7 @@ ROUNDS[150] = {
         "ST-646": [],
         "ST-647": [],
         "ST-648": [],
+        "ST-649": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -1058,6 +1059,7 @@ ROUNDS[150] = {
         "ST-646": "DONE: goi y switch/try/throw/lambda/True/nil; lang_it 696",
         "ST-647": "DONE: trang docs/xu-ly-cau-hinh.md; smoke 149, docs 302/78",
         "ST-648": "DONE: trang docs/xu-ly-url-va-tcp.md; smoke 149, docs 302/78",
+        "ST-649": "DONE: goi y dict/Dict/Map/List/array/Set; lang_it 697",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {
