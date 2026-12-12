@@ -9595,3 +9595,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/st592_chan_doan` thêm ca dương (`str + int`) + âm (`int + int`, `str + str` không gợi ý). `lang_it` **671→672**.
 - **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**. Không đổi API/ABI/VBC1/Value.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0414`.
+
+### VD-680 — ST-613: fast-op nối chuỗi biến `s = s + t` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `AddLocalLocalAssign` chỉ xử lý `Int`; `s = s + t` (t là biến) rơi về đường tổng quát, clone `String` mỗi vòng ⇒ O(n²). Đo baseline VM `--no-cache` 1e5 × 10 ký tự: **3375–3408 ms**.
+- **Sửa** (`crates/vis-vm/src/vm/fast_exec.rs`): thêm nhánh `Str` khi `dst == a && a != b && !has_writeback` — clone vế phải rồi `push_str` vào `String` đang sở hữu (không alias vì `Value::Str(String)` sao chép sâu); sai khuôn ⇒ rơi đường cũ. Chỉ superinstruction RAM, **không** đổi VBC1/opcode.
+- **A/B** (cùng máy, median 3): **3375–3408 ms → 4–5 ms** (~−99,8%). Engine thông dịch vẫn ~5310 ms — tài liệu nêu rõ.
+- **Test**: `lang_it/st613_str_append` 4 ca parity interp≡VM (vòng lặp biến, tham chiếu/tự nối, đích ≠ nguồn trái + trộn hằng, closure capture). `lang_it` **672→676**.
+- **Đối chiếu cặp**: Iceman đo nối hằng (`s + "x"`, ~0,02 s/1e6) ⇒ NO-GO; Muse đo nối biến (21 s/1e6) ⇒ GO. A/B của phiên chính xác nhận Muse; giữ phần hẹp, không mở lại map micro.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `han-che-ngon-ngu.md` §10 nêu VM nối tại chỗ nhưng interp/dạng khác vẫn O(n²) + khuyên `list` + `join`; `BENCHMARKS.md` Sóng 147–150 thêm dòng A/B.
+
+### VD-681 — ST-615: banner SQLite đi theo `--sqlite-debug`, không theo `--explain-perms` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `vis run --explain-perms` in `SQLITE version=… compile_options=…` ra stderr dù flag này chỉ nói về quyền — phát hiện khi rà CLI (ST-614, Iceman + Muse cùng chỉ).
+- **Sửa**: banner chuyển từ `Db::moi_voi_query_ms(giai_thich)` sang `dat_sqlite_debug(on)` (`crates/vis-host-native/src/db/sqlite/mod.rs`); `--explain-perms` vẫn báo `SQLITE leak: N connection…` nhưng không in banner. `vis run --help` thêm mô tả `--explain-perms` + `--sqlite-debug`.
+- **Test**: `sqlite_it` đổi ca phiên bản sang helper `chay_debug` (`--sqlite-debug`) + ca âm mới `explain_perms_khong_in_banner_sqlite` (có rò, không banner). `sqlite_it` **106→107**, chạy đủ **107/107 pass**.
+- **Cổng**: dùng chung lượt gate với `ST-613a`: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `cli.md` §1 thêm `--sqlite-debug` và giải thích `--explain-perms`.

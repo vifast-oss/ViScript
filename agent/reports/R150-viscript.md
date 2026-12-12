@@ -240,3 +240,14 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `VS0414` khi `Add` có đúng một vế `Str` nay kèm gợi ý f-string/`str(x)`; `str+str`/`int+int` không gợi ý.
 - `lang_it/st592_chan_doan` thêm ca dương + âm; `lang_it` **671→672**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 35. Phụ lục — nối chuỗi biến `s = s + t` (`ST-613`, `VD-680`)
+
+- `AddLocalLocalAssign` thêm nhánh `Str` (`dst == a && a != b && !has_writeback`): clone vế phải, `push_str` tại chỗ; không đổi VBC1.
+- A/B VM 1e5 × 10 ký tự: **3375–3408 ms → 4–5 ms** (−99,8%); interp vẫn ~5310 ms (tài liệu nêu rõ).
+- `st613_str_append` 4 ca parity; `lang_it` **672→676**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 36. Phụ lục — banner SQLite đúng flag (`ST-615`, `VD-681`)
+
+- `--explain-perms` không còn in banner `SQLITE version/compile_options`; banner chỉ in với `--sqlite-debug`; cảnh báo rò connection giữ nguyên.
+- `sqlite_it` **106→107** (ca âm mới), chạy đủ **107/107 pass**; gate PASS chung lượt ST-613.

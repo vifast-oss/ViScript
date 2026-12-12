@@ -3025,3 +3025,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-610a | **(ST-610a · `VD-677`) sửa intro sugar/set order/split rỗng + §8 ?./??/?** | ST-610 / VD-677 | 0,2 ngày | DONE | DONE: doc-smoke 50; docs-check 240; không đổi mã/API |
 | ST-611 | **(ST-611 · `VD-678`) sửa khoá Obj `derives Json` + test/doc** | ST-610a / VD-678 | 0,3 ngày | DONE | DONE: key Str trần; get_path/set_path/from_json chạy; lang_it 671; gate PASS |
 | ST-612 | **(ST-612 · `VD-679`) gợi ý chẩn đoán `str + int` (f-string/str(x))** | ST-611 / VD-679 | 0,1 ngày | DONE | DONE: VS0414 kèm gợi ý; lang_it 672; gate PASS, diff 100k lech=0 |
+| ST-613 | **(ST-613 · `VD-680`) fast-op nối chuỗi biến `s = s + t`** | ST-612 / VD-680 | 0,2 ngày | DONE | DONE: VM 3375→5 ms (1e5×10); lang_it 676; gate PASS, diff lech=0 |
+| ST-615 | **(ST-615 · `VD-681`) banner SQLite theo `--sqlite-debug`** | ST-613 / VD-681 | 0,1 ngày | DONE | DONE: explain-perms hết in banner; sqlite_it 107/107; gate PASS |

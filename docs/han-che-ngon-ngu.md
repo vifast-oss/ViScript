@@ -175,8 +175,10 @@ fn main():
 
 ## 10. Nối chuỗi trong vòng lặp
 
-`s = s + x` trong vòng lặp tạo chuỗi mới mỗi lần ⇒ **O(n²)** với đầu ra lớn. Cách đúng là gom
-vào `list[str]` rồi `join` một lần (O(n)):
+`s = s + x` trong vòng lặp có thể tạo chuỗi mới mỗi lần ⇒ **O(n²)** với đầu ra lớn. VM đã có
+fast-op nối tại chỗ cho đúng dạng `s = s + t` (t là biến), nhưng **engine thông dịch** và các
+dạng khác (đích khác vế trái, nối qua hàm) vẫn chậm. Cách portable là gom vào `list[str]` rồi
+`join` một lần (O(n)):
 
 ```python
 fn main():

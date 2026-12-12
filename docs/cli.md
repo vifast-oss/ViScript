@@ -32,8 +32,10 @@ vis run --stdin < app.vis               # đọc chương trình từ stdin
 vis run --time app.vis                  # thêm "# time: …" ra stderr
 ```
 
-- `--strict-caps` bật mặc định; `--no-strict-caps` tắt tường minh (có cảnh báo).
-- `--dry` in cap rồi thoát; `--sandbox-check` in chẩn đoán sandbox.
+- `--strict-caps` bật mặc định; `--no-strict-caps` tắt tường minh (cảnh báo chỉ khi chương trình dùng `use pkg.*`).
+- `--dry` in cap rồi thoát; `--sandbox-check` in chẩn đoán sandbox;
+- `--explain-perms` in giải thích quyền đã cấp/bị chặn khi chạy.
+- `--sqlite-debug` in banner phiên bản SQLite + thông điệp thô từ SQLite (không lẫn với `--explain-perms`).
 - `--tap` xuất TAP 13 cho một lần chạy.
 - `VIS_WORKERS`/`--workers` chọn số worker; `--max-budget` đặt ngân sách bước chạy.
 
@@ -46,6 +48,8 @@ vis check --no-extern app.vis       # tắt chương trình ngoài
 vis check --json app.vis            # một object JSON nén cho CI
 vis check --stdin < app.vis
 ```
+
+Mặc định `vis check` in TAP (`ok 1 - <tệp>` / `not ok 1 - <tệp>` + chẩn đoán);
 
 `vis check --json` có dạng:
 
@@ -74,6 +78,8 @@ vis test --repeat 3 --shuffle --seed 7
 vis test --shard 1/4             # chia đều cho 4 máy
 vis test --jobs 4                # chạy song song
 vis test --slowest 5             # in 5 ca chậm nhất ra stderr
+vis test --json-out kq.json      # ghi TAP/JSON ra tệp
+vis test --timeout 2000          # mỗi ca ≤ 2000 ms
 ```
 
 - `vis test` **không** nhận `--`/đối số chương trình; nó chạy test, không chạy `main`.
@@ -88,7 +94,8 @@ vis fmt app.vis                  # in bản đã định dạng
 vis fmt --write app.vis          # ghi đè
 vis fmt --check app.vis          # CI: 0 đúng, 1 cần sửa, 2 lỗi cú pháp
 vis fmt --check --stat src/      # tóm tắt số tệp
-vis fmt --diff app.vis           # xem diff
+vis fmt --check --diff app.vis   # xem diff (--diff chỉ đi với --check)
+vis fmt --indent-report src/     # báo cáo thụt lề từng tệp
 vis fmt --stdin --mode command < app.vish
 ```
 
@@ -110,7 +117,8 @@ Chú thích `##` gắn với item cấp tệp; `vis doc` hỗ trợ tệp đơn 
 ## 6. REPL
 
 ```sh
-vis repl
+vis repl                    # giao diện text
+vis repl --format viterm    # giao diện Viterm
 :type 1 + 2
 :help
 :reset
@@ -125,6 +133,8 @@ REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi
 vis pkg add mypkg@0.1.0
 vis pkg lock
 vis pkg install
+vis pkg update
+vis pkg remove mypkg
 vis pkg list --json
 vis pkg tree --json
 vis pkg verify
@@ -157,6 +167,8 @@ vis cache --clear
 vis doctor            # vis/os/arch/sqlite/features
 vis doctor --json
 vis version --json
+vis new ung-dung --template bin   # tạo dự án mẫu
+vis lsp --stdio                   # Language Server cho trình soạn thảo
 ```
 
 `vis doctor` không đọc môi trường/tệp/mạng; đầu ra tất định cho CI.

@@ -21,7 +21,7 @@ sh install.sh --version stable --dist-server https://github.com/vifast-oss/ViScr
 sh install.sh --url https://example.invalid/visup --sha256 <64-hex>
 ```
 
-Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--url`, `--sha256`, `--dry-run`, `--no-modify-path`, `-h|--help`.
+Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--url`, `--sha256`, `--dry-run`, `--no-modify-path`, `--no-toolchain`, `-h|--help`.
 
 ### Windows (`install.ps1`)
 
@@ -36,7 +36,7 @@ Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--
 .\install.ps1 -Url https://example.invalid/visup.exe -Sha256 <64-hex>
 ```
 
-Tuỳ chọn: `-Version`, `-DistServer`, `-HomeDir`, `-Key`, `-FromDir`, `-Url`, `-Sha256`, `-DryRun`, `-NoModifyPath`, `-Help`.
+Tuỳ chọn: `-Version`, `-DistServer`, `-HomeDir`, `-Key`, `-FromDir`, `-Url`, `-Sha256`, `-DryRun`, `-NoModifyPath`, `-NoToolchain`, `-Help`.
 
 ### Cài trực tuyến từ GitHub Release (curl / irm)
 

@@ -214,13 +214,15 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 | `vis <tệp.vis\|.vish> [-- args…]` | Tự định tuyến như `vis run` |
 | `vis check [--stdin] [--json] <tệp…>` | Kiểm tra cú pháp và kiểu mà không chạy |
 | `vis test [--vm|--interp] [--filter <tên>] [đường-dẫn]` | Chạy các hàm `test fn` và bộ fixture (mặc định **VM**) |
-| `vis fmt [--write\|--check\|--diff] <tệp\|thư-mục>` | Định dạng mã nguồn (hỗ trợ `--normalize-space`) |
+| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <tệp\|thư-mục>` | Định dạng mã nguồn (hỗ trợ `--normalize-space`) |
 | `vis new <thư-mục> [--template bin\|lib]` | Tạo nhanh cấu trúc dự án mẫu |
 | `vis repl` | Mở môi trường chạy tương tác từng dòng |
 | `vis explain [--lang vi\|en\|ja] <VSxxxx>` | Giải thích chi tiết mã lỗi |
 | `vis doc <đường-dẫn> [--public-only]` | Sinh tài liệu Markdown/JSON từ chú thích `##` |
 | `vis pkg <lệnh>` | Quản lý gói (`add`, `lock`, `install`, `update`, `list`, `tree`, `verify`, `remove`, `gc`) |
 | `vis cache [--path\|--clear]` | Xem hoặc xoá bộ đệm bytecode |
+| `vis version [--json]` | In phiên bản `vis`/toolchain (JSON cho CI) |
+| `vis plugin check\|run <plugin.wasm>` | Kiểm/chạy plugin WASI |
 | `vis lsp --stdio` | Khởi chạy Language Server cho trình soạn thảo |
 | `vis doctor [--json]` | Kiểm tra thông tin môi trường & tính năng bản dựng |
 

@@ -25,6 +25,9 @@ i5-1235U, release, `taskset -c 2`, `median 7–9`, engine `vis-vm`, `--no-cache`
   `map_lookup` 8 ms, `fib_iter` 5–6 ms, `opt-bench` 7 ms; `fib_rec` ~20 ms (đệ quy, chưa tối ưu thêm — ROI thấp).
 - F10 đo lại `fib_iter` 2M vòng: wall 44,6→45,0 ms (**+1,0%**, nhiễu layout, dưới ngưỡng 2%).
 - Mọi bài giữ **stdout không đổi**; `vis-diff 100000` `lech=0` sau từng lát.
+- `str_concat_var` (`s = s + t` với `t` là biến, 1e5 × 10 ký tự): **3375–3408 ms → 4–5 ms**
+  (VM, `--no-cache`, median 3) — fast-op `AddLocalLocalAssign` nhánh `Str` (ST-613/VD-680);
+  engine thông dịch không đổi (~5310 ms), xem `docs/han-che-ngon-ngu.md` §10.
 - Bảng này là benchmark vi mô nội bộ, **không** thay bộ 11 bài so sánh đa ngôn ngữ bên dưới.
 
 ## Sóng 116 — bộ 11 bài (2026-12-09)
