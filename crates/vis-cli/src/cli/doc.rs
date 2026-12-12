@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-303 (VD-283)** + **ST-401b (ADR-009)** — `vis doc <path> [--format md|json] [--public-only]`:
+//! **ST-303 (VD-283)** + **ST-401b (ADR-009)** — `vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only]`:
 //! trích tài liệu `##` gắn với item cấp tệp bằng **CST** của `vis-syntax` (không regex trên văn bản thô).
 //! Hỗ trợ tệp đơn (tương thích ngược) và thư mục (mục lục + liên kết chéo `use ./`).
 
@@ -629,6 +629,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     let mut format = "md".to_string();
     let mut public_only = false;
     let mut std_api = false;
+    let mut module: Option<String> = None;
     let mut out: Option<String> = None;
     let mut i = 0;
     while i < args.len() {
@@ -654,6 +655,13 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             "--std" => {
                 std_api = true;
                 i += 1;
+            }
+            "--module" => {
+                let Some(v) = args.get(i + 1) else {
+                    return usage();
+                };
+                module = Some(v.clone());
+                i += 2;
             }
             a if a.starts_with('-') => {
                 eprintln!("vis doc: không hỗ trợ cờ `{a}`");
@@ -682,7 +690,15 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             eprintln!("vis doc: `--std` không nhận thêm <path>");
             return usage();
         }
-        let nhom = gom_std();
+        let mut nhom = gom_std();
+        if let Some(m) = &module {
+            let m = m.trim_start_matches("std.");
+            nhom.retain(|n| n.module == m);
+            if nhom.is_empty() {
+                eprintln!("vis doc: không có module `std.{m}` (xem `vis doc --std` để liệt kê)");
+                return ExitCode::from(2);
+            }
+        }
         let noi_dung = match format.as_str() {
             "json" => in_json_std(&nhom),
             "html" => in_html_std(&nhom),
@@ -699,6 +715,10 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             print!("{noi_dung}");
         }
         return ExitCode::SUCCESS;
+    }
+    if module.is_some() {
+        eprintln!("vis doc: `--module` chỉ dùng với `--std`");
+        return usage();
     }
     let Some(path_s) = path else {
         return usage();

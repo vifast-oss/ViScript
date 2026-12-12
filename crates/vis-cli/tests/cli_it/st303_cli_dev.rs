@@ -267,20 +267,29 @@ fn new_http_template_phuc_vu_health() {
         .stderr(Stdio::piped())
         .spawn()
         .expect("spawn server");
+    // **ST-740a**: không dò cổng bằng một kết nối riêng — `serve_once` chỉ phục vụ **một**
+    // kết nối, nên kết nối dò có thể bị nhận (request rỗng) và server thoát trước request thật
+    // (flake `ConnectionReset`). Gộp dò + request: nối, ghi, đọc trong cùng một lần thử.
     let han = Instant::now() + Duration::from_secs(5);
-    let mut s = loop {
-        match TcpStream::connect(("127.0.0.1", port)) {
-            Ok(s) => break s,
-            Err(e) => {
-                assert!(Instant::now() < han, "không nối được cổng {port}: {e}");
-                std::thread::sleep(Duration::from_millis(10));
-            }
+    let out = loop {
+        let thu = (|| -> std::io::Result<String> {
+            let mut s = TcpStream::connect(("127.0.0.1", port))?;
+            s.write_all(b"GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")?;
+            let mut out = String::new();
+            s.read_to_string(&mut out)?;
+            Ok(out)
+        })();
+        match thu {
+            Ok(o) if o.starts_with("HTTP/1.1 ") => break o,
+            Ok(_) => {}
+            Err(_) => {}
         }
+        assert!(
+            Instant::now() < han,
+            "không nhận được đáp HTTP trên cổng {port} trong 5 s"
+        );
+        std::thread::sleep(Duration::from_millis(10));
     };
-    s.write_all(b"GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
-        .expect("ghi request");
-    let mut out = String::new();
-    s.read_to_string(&mut out).expect("đọc đáp");
     assert!(out.starts_with("HTTP/1.1 200 OK"), "{out}");
     assert!(out.ends_with(r#"{"ok": true}"#), "{out}");
     let o = child.wait_with_output().expect("chờ server");

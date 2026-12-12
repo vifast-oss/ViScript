@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-303 (VD-283)** — `vis new <dir> [--template bin|lib]`: khung dự án chạy được
+//! **ST-303 (VD-283)** / **ST-733 (VD-767)** — `vis new <dir> [--template bin|lib|cli|http|etl]`: khung dự án chạy được
 //! `vis check` / `vis test` / `vis run`. Không đọc mạng, không ghi đè thư mục đã có.
 
 use std::fs;

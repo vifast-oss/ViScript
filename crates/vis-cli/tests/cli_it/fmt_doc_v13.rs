@@ -362,3 +362,21 @@ fn doc_std_md_json_html_va_out() {
     assert_eq!(c5, 2, "`--std` + path phải exit 2");
     assert!(e5.contains("--std"), "stderr: {e5}");
 }
+
+/// **ST-740a (VD-774)** — `vis doc --std --module <tên>`: lọc một module, từ chối tên lạ/cặp sai.
+#[test]
+fn doc_std_module_loc_va_tu_choi() {
+    let d = tmp_dir("docstdmod");
+    let (c, o, e) = vis(&d, &["doc", "--std", "--module", "http"]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("## std.http"), "thiếu std.http: {o}");
+    assert!(o.contains("http.serve"), "thiếu http.serve: {o}");
+    assert!(!o.contains("## std.str"), "không được lẫn module khác: {o}");
+    let (c2, _o2, e2) = vis(&d, &["doc", "--std", "--module", "khong_co"]);
+    assert_eq!(c2, 2, "module lạ phải exit 2");
+    assert!(e2.contains("không có module"), "stderr: {e2}");
+    let (c3, _o3, e3) = vis(&d, &["doc", "x.vis", "--module", "http"]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c3, 2, "`--module` không có `--std` phải exit 2");
+    assert!(e3.contains("--std"), "stderr: {e3}");
+}
