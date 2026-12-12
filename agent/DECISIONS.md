@@ -9228,3 +9228,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`, median 7): F1→F2 ×20 **135→55 ms (−59,3%)**; pre-F1→F2 **260→54 ms (−79,2%)**; canonical `listbench` **6→2 ms**; stdout/sha không đổi. Control `writebench/mapbench/sieve/fib_rec/stream_pipeline` **0,0%**.
 - **Test**: 4 unit `fast_add_slot_*` (global/local, bail âm/OOB/sai kiểu/tràn, đích nhảy giữa); gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 73,0 s).
 - **Không đổi**: VBC1/ABI/Value 32 B/API-STD 340; không dep mới.
+
+### VD-634 — Sóng ST-552: chốt i18n phase 1 (catalog + `vis explain --lang`), KHÔNG mở `VIS_LANG` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: câu hỏi “mã lỗi có thể cấu hình để ra ngôn ngữ lỗi có ổn không?”. Cặp VD-511 (Iceman + Muse ST-552) khảo sát độc lập và **cùng kết luận**: phase 1 đã có sẵn và đã được test vét cạn; **không** triển khai `VIS_LANG` nửa vời.
+- **Hiện trạng (đã kiểm)**: catalog Rust const 57 mã × `vi/en/ja` (`vis-diag/src/books.rs`, `codes.rs`, 0 dep); CLI `vis explain <mã> --lang vi|en|ja`, `--list`, `--json`, fail-closed exit 2 khi mã/lang sai (`vis-cli/src/main.rs`); test vét cạn 57×3 (`cli_it/explain_moi.rs::toan_bo_so_du_ba_ngon_ngu`, `--list` 57 dòng đúng thứ tự, `--lang` sai); thông điệp runtime `Diagnostic.message` **vẫn tiếng Việt có chủ đích**, không trộn.
+- **Quyết định**: giữ phạm vi phase 1; không thêm env/config ngôn ngữ, không dịch runtime; mở lại khi có sóng i18n riêng với `MsgId`/golden byte + tiêu chí phủ mã (ước 6–10 ngày theo `docs/chan-doan-da-ngu.md`).
+- **Không đổi**: API-STD/ABI/VBC1; không dep mới.

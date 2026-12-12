@@ -111,3 +111,8 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
   công cụ; câu chi tiết của chương trình vẫn tiếng Việt **có chủ đích**, không trộn.
 - **Khi nào mở lại?** Khi có sóng i18n riêng với `VD` mở đầu, golden byte trước/sau và
   tiêu chí phủ mã rõ ràng.
+
+> **Cập nhật 2026-12-12 (ST-552/VD-634):** phase 1 đã có trong sản phẩm — catalog 57 mã ×
+> `vi/en/ja` (Rust const, 0 dep), `vis explain <mã> --lang vi|en|ja`, `--list`, `--json`,
+> fail-closed exit 2; test vét cạn 57×3 ở `cli_it/explain_moi.rs`. **Không mở `VIS_LANG`**
+> và không dịch thông điệp runtime cho tới khi có sóng i18n riêng.

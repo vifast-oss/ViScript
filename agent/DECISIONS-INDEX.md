@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-633`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-634`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **622** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **623** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -636,3 +636,4 @@
 | VD-631 | Sóng ST-538 F1: fusion VM `xs[i] = xs[i] + c` trên ô global | đã chốt | 9208 |
 | VD-632 | Sóng ST-553: thêm `list.first`/`list.last`/`map.get` (API-STD 337→340) | đã chốt | 9216 |
 | VD-633 | Sóng ST-550 F2: fusion VM nhánh đọc `acc = acc + xs[i]` | đã chốt | 9224 |
+| VD-634 | Sóng ST-552: chốt i18n phase 1 (catalog + `vis explain --lang`), KHÔNG mở `VIS_LANG` | đã chốt | 9232 |
