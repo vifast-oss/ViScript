@@ -488,6 +488,10 @@ std_registry! {
     ListDropWhile => "list.drop_while": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::List(&Ty::Var(0)),
     StrRemovePrefix => "str.remove_prefix": [Ty::Str, Ty::Str] -> Ty::Str,
     StrRemoveSuffix => "str.remove_suffix": [Ty::Str, Ty::Str] -> Ty::Str,
+    // ----- ST-569 (VD-647): min/max theo khoá + xoá theo chỉ số -----
+    ListMinBy => "list.min_by": [Ty::List(&Ty::Var(0)), Ty::FnKhoa] -> Ty::Opt(&Ty::Var(0)),
+    ListMaxBy => "list.max_by": [Ty::List(&Ty::Var(0)), Ty::FnKhoa] -> Ty::Opt(&Ty::Var(0)),
+    ListRemoveAt => "list.remove_at": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::Var(0)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -461,6 +461,55 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             };
             Ok(Value::list(out))
         }
+        // **ST-569 (VD-647)**: `min_by`/`max_by` — gọi khoá **một lần**/phần tử, so bằng
+        // `cmp_value`; rỗng ⇒ `None`; hoà giữ **phần tử đầu**; khoá phải `int`/`str`.
+        StdId::ListMinBy | StdId::ListMaxBy => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let lay_max = id == StdId::ListMaxBy;
+            let mut tot: Option<(Value, Value)> = None;
+            for x in xs.iter() {
+                let k = host.call_1(&args[1], x.clone(), span)?;
+                if !matches!(k, Value::Int(_) | Value::Str(_)) {
+                    return Err(loi(
+                        format!("`{name}`: khoá phải `int` hoặc `str`, được `{}`", k.show()),
+                        span,
+                    ));
+                }
+                let thay = match &tot {
+                    None => true,
+                    Some((_, k_best)) => {
+                        let ord = k.cmp_value(k_best).unwrap_or(std::cmp::Ordering::Equal);
+                        if lay_max {
+                            ord == std::cmp::Ordering::Greater
+                        } else {
+                            ord == std::cmp::Ordering::Less
+                        }
+                    }
+                };
+                if thay {
+                    tot = Some((x.clone(), k));
+                }
+            }
+            Ok(match tot {
+                Some((v, _)) => Value::some(v),
+                None => Value::none(),
+            })
+        }
+        // **ST-569 (VD-647)**: `remove_at` — trả **danh sách mới** bỏ phần tử tại chỉ số;
+        // âm/ngoài biên ⇒ trap `VS0501` (cùng chính sách `take/drop/slice`); gốc không đổi.
+        StdId::ListRemoveAt => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let i = so(name, &args[1], 1, span)?;
+            if i < 0 || i as usize >= xs.len() {
+                return Err(loi(
+                    format!("`{name}`: chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
+                    span,
+                ));
+            }
+            let mut out = xs.to_vec();
+            out.remove(i as usize);
+            Ok(Value::list(out))
+        }
         StdId::ListPartition => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let mut dung = Vec::new();

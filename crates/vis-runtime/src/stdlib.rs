@@ -175,7 +175,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListReduce | StdId::ListFirst | StdId::ListLast
         | StdId::ListFind | StdId::ListPosition | StdId::ListAny | StdId::ListAll
         | StdId::ListStdev | StdId::ListCount | StdId::ListTakeWhile
-        | StdId::ListDropWhile => {
+        | StdId::ListDropWhile | StdId::ListMinBy | StdId::ListMaxBy
+        | StdId::ListRemoveAt => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
