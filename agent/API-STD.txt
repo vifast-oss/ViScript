@@ -35,10 +35,13 @@ crypto.hex_decode	(str) -> Result[list[int], Error]
 crypto.hex_encode	(list[int]) -> Result[str, Error]
 crypto.hmac_sha256	(str, str) -> str
 crypto.hmac_sha512	(str, str) -> str
+crypto.random_bytes	(int) -> Result[bytes, Error]
+crypto.random_token	(int) -> Result[str, Error]
 crypto.sha256	(str) -> str
 crypto.sha256_bytes	(list[int]) -> Result[str, Error]
 crypto.sha512	(str) -> str
 crypto.sha512_bytes	(list[int]) -> Result[str, Error]
+crypto.uuid_v4	() -> Result[str, Error]
 csv.column	(list[list[str]], int) -> list[str]
 csv.column_index	(list[str], str) -> int?
 csv.encode	(list[list[str]]) -> str
@@ -59,8 +62,8 @@ env.temp_dir	() -> Result[str, Error]
 env.vars	() -> map[str, str]
 fs.append	(str, str) -> Result[(), Error]
 fs.canonicalize	(str) -> Result[str, Error]
-fs.copy_all	(str, str) -> Result[(), Error]
 fs.copy	(str, str) -> Result[(), Error]
+fs.copy_all	(str, str) -> Result[(), Error]
 fs.current_dir	() -> Result[str, Error]
 fs.exists	(str) -> bool
 fs.glob	(str, str) -> Result[list[str], Error]
@@ -76,16 +79,16 @@ fs.read_bytes	(str) -> Result[list[int], Error]
 fs.read_json	(str) -> Result[Json, Error]
 fs.read_lines	(str) -> Result[list[str], Error]
 fs.read_link	(str) -> Result[str, Error]
+fs.remove	(str) -> Result[(), Error]
 fs.remove_all	(str) -> Result[(), Error]
 fs.remove_dir	(str) -> Result[(), Error]
-fs.remove	(str) -> Result[(), Error]
 fs.rename	(str, str) -> Result[(), Error]
 fs.size	(str) -> Result[int, Error]
 fs.walk	(str) -> Result[list[str], Error]
 fs.write	(str, str) -> Result[(), Error]
 fs.write_bytes	(str, list[int]) -> Result[(), Error]
-fs.write_lines	(str, list[str]) -> Result[(), Error]
 fs.write_json	(str, T) -> Result[(), Error]
+fs.write_lines	(str, list[str]) -> Result[(), Error]
 hash.crc32	(bytes) -> int
 http.delete	(str) -> Result[HttpResp, Error]
 http.get	(str) -> Result[str, Error]
@@ -122,14 +125,10 @@ json.encode_lines	(list[Json]) -> Result[str, Error]
 json.encode_pretty	(T) -> Result[str, Error]
 json.get_path	(Json, str) -> Json?
 json.get_path_bool	(Json, str) -> bool?
-json.get_path_list	(Json, str) -> list[Json]?
 json.get_path_float	(Json, str) -> float?
 json.get_path_int	(Json, str) -> int?
+json.get_path_list	(Json, str) -> list[Json]?
 json.get_path_map	(Json, str) -> map[str, Json]?
-json.set_path	(Json, str, Json) -> Result[Json, Error]
-json.set_pointer	(Json, str, Json) -> Result[Json, Error]
-json.remove_path	(Json, str) -> Result[Json, Error]
-json.remove_pointer	(Json, str) -> Result[Json, Error]
 json.get_path_str	(Json, str) -> str?
 json.is_null	(Json) -> bool
 json.merge_patch	(Json, Json) -> Json
@@ -138,6 +137,10 @@ json.pointer_bool	(Json, str) -> bool?
 json.pointer_float	(Json, str) -> float?
 json.pointer_int	(Json, str) -> int?
 json.pointer_str	(Json, str) -> str?
+json.remove_path	(Json, str) -> Result[Json, Error]
+json.remove_pointer	(Json, str) -> Result[Json, Error]
+json.set_path	(Json, str, Json) -> Result[Json, Error]
+json.set_pointer	(Json, str, Json) -> Result[Json, Error]
 list.all	(list[T], fn(T) -> bool) -> bool
 list.any	(list[T], fn(T) -> bool) -> bool
 list.binary_search	(list[T], T) -> int?
@@ -229,8 +232,8 @@ math.exp2	(float) -> float
 math.floor	(float) -> float
 math.gcd	(int, int) -> int
 math.hypot	(float, float) -> float
-math.is_inf	(float) -> bool
 math.is_finite	(float) -> bool
+math.is_inf	(float) -> bool
 math.is_nan	(float) -> bool
 math.is_prime	(int) -> bool
 math.lcm	(int, int) -> int
@@ -279,6 +282,8 @@ path.strip_prefix	(str, str) -> str?
 path.with_extension	(str, str) -> str
 path.with_file_name	(str, str) -> str
 path.with_stem	(str, str) -> str
+proc.exit	(int) -> never
+proc.pid	() -> int
 proc.run	(str, list[str], str) -> Result[map[str, str], Error]
 proc.run_with	(str, list[str], str, str, map[str, str]) -> Result[map[str, str], Error]
 rand.bool	() -> bool
@@ -302,10 +307,10 @@ regex.replace_first	(str, str, str) -> Result[str, Error]
 regex.split	(str, str) -> Result[list[str], Error]
 semver.compare	(str, str) -> Result[int, Error]
 semver.is_valid	(str) -> bool
+sqlite.application_id	(str) -> Result[int, Error]
 sqlite.as_float	(SqlValue) -> float?
 sqlite.as_int	(SqlValue) -> int?
 sqlite.as_str	(SqlValue) -> str?
-sqlite.application_id	(str) -> Result[int, Error]
 sqlite.begin	(str) -> Result[(), Error]
 sqlite.changes	(str) -> Result[int, Error]
 sqlite.close	(str) -> Result[(), Error]
@@ -344,8 +349,8 @@ str.count	(str, str) -> int
 str.ends_with	(str, str) -> bool
 str.find	(str, str) -> int?
 str.from_chars	(list[str]) -> Result[str, Error]
-str.is_ascii	(str) -> bool
 str.is_alphabetic	(str) -> bool
+str.is_ascii	(str) -> bool
 str.is_ascii_alphabetic	(str) -> bool
 str.is_ascii_alphanumeric	(str) -> bool
 str.is_ascii_digit	(str) -> bool
@@ -394,6 +399,7 @@ str.trim_matches	(str, str) -> str
 str.trim_start	(str) -> str
 str.trim_start_matches	(str, str) -> str
 str.upper	(str) -> str
+time.add_days	(int, int) -> Result[int, Error]
 time.format	(int, str) -> Result[str, Error]
 time.format_duration	(int) -> Result[str, Error]
 time.format_utc	(int) -> Result[str, Error]
@@ -402,7 +408,9 @@ time.monotonic_ms	() -> int
 time.now_ms	() -> int
 time.parse_duration	(str) -> Result[int, Error]
 time.parse_utc	(str) -> Result[int, Error]
+time.parts	(int) -> Result[map[str, int], Error]
 time.sleep_ms	(int) -> Result[(), Error]
+time.weekday	(int) -> int
 toml.decode	(str) -> Result[Json, Error]
 toml.encode	(Json) -> Result[str, Error]
 url.build_query	(map[str, str]) -> str

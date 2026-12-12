@@ -3,7 +3,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`PROPOSED`** — Agent 2 soạn 2026-12-13 theo **`VD-764`** (Pha B, lát **B2**); **chờ Agent 0 quyết** rồi mới sửa `agent/API-STD.txt` |
+| **Trạng thái** | **`ACCEPTED`** — Agent 0 duyệt **PA-A** qua **`VD-765`** (2026-12-13); đã triển khai, `API-STD` sinh lại kèm `VD-765` |
 | **Căn cứ** | `VD-764` §Pha B (nêu đích danh 3 tên hàm), [`docs/chan-doan-da-ngu.md`](../chan-doan-da-ngu.md) không liên quan; API freeze `VD-129`; luật 0 `unsafe`, 1 dep ngoài `regex-lite` (`VD-521`) |
 | **Phạm vi SemVer** | **Additive**: `API-STD` `401 → 404`, module giữ **27** (`std.crypto` đã có); **0** đổi `VBC1`, `Value`, `API-CODES`, `PHIEN_BAN`; **0** dep Cargo mới nếu chọn PA-A |
 

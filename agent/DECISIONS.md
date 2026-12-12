@@ -10269,3 +10269,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Đóng băng**: `vis bundle` phase 1 coi là đủ (chạy, `--verify`, `--list`, fuzz codec); phase 2 chỉ mở khi có số đo nhu cầu.
 - **Không đổi**: tag/release giữ PAUSED (`VD-600`/`VD-640`); cổng `VD-289`; 0 `unsafe`; dep ngoài mới chỉ qua ADR (CSPRNG Windows: ADR chọn `getrandom` hoặc `VS0604`); CI GitHub Actions không dựng lại (đã gỡ theo yêu cầu chủ dự án).
 - **Không sửa QUEUE** ở commit này (Agent 2 cấp `ST-###` khi mở từng lát để tránh xung đột sổ).
+
+### VD-765 — Chấp thuận PA-A ADR-015..018: CSPRNG, `proc.pid/exit`, thời gian dân dụng (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: chủ dự án uỷ quyền Agent 2 tự quyết và cho phép xử lý như Agent 0 ("Bạn tự quyết định thấy Agent0 cũng được", 2026-12-13). Bốn ADR đã soạn nhưng còn `PROPOSED`: CSPRNG (`ADR-015`), `proc.pid/exit` (`ADR-016`), `time.weekday/add_days/parts` (`ADR-017`), `http.serve/serve_once` (`ADR-018`). `VD-764` đã nêu đích danh các tên hàm.
+- **Quyết định**: duyệt **PA-A** cho `ADR-015`/`ADR-016`/`ADR-017`; `ADR-018` duyệt PA-A nhưng **triển khai sau** (server lớn hơn, giữ tuần tự).
+  - CSPRNG Unix đọc `/dev/urandom` (0 dep, 0 `unsafe`); Windows/WASI trả trap `VS0604` — **không** thêm `getrandom` trong sóng này.
+  - `proc.exit` dùng `Host::exit_now` mặc định (xả `out()` + stderr rồi `process::exit`), mã `0..=255`, ngoài miền trap `VS0501`; `proc.pid` trả `int` (WASI 0).
+  - `time.weekday/add_days/parts` thuần UTC, không tzdb, dải `0000..=9999`; thêm `Ty::ResultMapStrIntErr`.
+- **API freeze**: `API-STD` `401 → 409` (3 crypto + 2 proc + 3 time); module giữ **27**; `API-CODES` không đổi. Sinh lại `agent/API-STD.txt` bằng `VIS_FREEZE_REGEN=1` sau khi code xanh; commit `[ST-00]` tách khỏi `[ST-###a]`.
+- **Bằng chứng bắt buộc**: parse/check/run hai engine (interp ≡ VM); ca âm miền `n`/mã thoát; test/std mới; gate `--fast`; `vis-diff 100000` `lech=0` (chạm runtime).
+- **Không làm**: HTTPS server/HTTP2/keep-alive; `rand.*` vẫn là PRNG phi mã hoá; tag/release PAUSED giữ nguyên.

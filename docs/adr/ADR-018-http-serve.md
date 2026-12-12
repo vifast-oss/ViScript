@@ -3,7 +3,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`PROPOSED`** — Agent 2 soạn 2026-12-13 theo **`VD-764`** (Pha B, lát **B1**); **chờ Agent 0 quyết** |
+| **Trạng thái** | **`ACCEPTED`** — Agent 0 duyệt **PA-A** qua **`VD-765`** (2026-12-13); lát **B1** **triển khai sau** (server lớn hơn, giữ tuần tự) — `API-STD` chưa đổi cho tới khi làm |
 | **Căn cứ** | `VD-764` §Pha B (B1: `std.http.serve` + `serve_once`, `HttpReq`, dùng lại `HttpResp`); `agent/KE-HOACH-v0.5-v1.0.md:58,116`; bài học `#25` (trần header); `ADR-008` (dải UTC chỉ liên quan ví dụ) |
 | **Phạm vi** | **Additive**: `API-STD` `401 → 404`; module giữ **27**; **0** dep; **0** `unsafe`; **0** đổi `VBC1`/`Value`/`API-CODES`; thêm **2** biến thể `Ty` (`HttpReq`, `FnHttpReqResp`) |
 
@@ -30,8 +30,7 @@ Không làm TLS/HTTP/2/keep-alive ở bản này: TLS cần dep ngoài/ADR riên
 
 **Vì sao 2 hàm**: `serve` là đường chạy thật; `serve_once` cho test không cần kill tiến trình và cho
 người dùng tự kiểm soát vòng lặp (kết nối luân phiên, giới hạn số yêu cầu). `serve` không có tham số
-"dừng" vì chưa có `proc.exit` (ADR-016): dừng bằng tín hiệu HĐH (Ctrl-C) hoặc `proc.exit` khi ADR-016
-được duyệt.
+"dừng" vì chưa cần: dừng bằng tín hiệu HĐH (Ctrl-C) hoặc `proc.exit` (ADR-016, đã có từ `VD-765`).
 
 **Vì sao `HttpReq` là map, không `RecId`**: cùng lý do `HttpResp` (`crates/vis-hir/src/stdlib/ty.rs:54`):
 không đụng bảng record dựng sẵn / `Value` 32 B; `Ty::HttpReq => Type::Map(Str, Error)` và

@@ -265,3 +265,26 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   vẫn chỉ có câu chữ.
 - 2 ca LSP mới (`m.length`, `s.isEmpty`) áp edit rồi `vis check` xanh; `vis-lsp` **193 PASS**;
   gate PASS **4785**.
+
+## 16. Pha B — B2/B3/B4: CSPRNG, `proc.pid/exit`, thời gian dân dụng (ST-731)
+
+- **`VD-765`** (chủ dự án uỷ quyền xử lý như Agent 0): duyệt **PA-A** cho `ADR-015` (CSPRNG),
+  `ADR-016` (`proc.pid/exit`), `ADR-017` (thời gian dân dụng); `ADR-018` (`http.serve`) duyệt
+  nhưng **triển khai sau**.
+- `crypto.random_bytes(n)` → `Result[bytes, Error]` đọc `/dev/urandom` (0 dep, 0 `unsafe`),
+  `n` trong `1..=65536`; `crypto.random_token(n)` base64url **không padding**; `crypto.uuid_v4()`
+  đặt đủ bit version/variant. Nền không Unix ⇒ trap `VS0604`.
+- `proc.pid()` → `int` (WASI `0`); `proc.exit(code)` kiểu trả **`never`**, xả stdout đã đệm rồi
+  `process::exit`, mã `0..=255` (ngoài miền trap `VS0501`). `Host::exit_now` có mặc định để host
+  nhúng (LSP) override.
+- `time.weekday(ms)` (0 = thứ Hai), `time.add_days(ms, n)` (`checked_*`, dải `0000..=9999`),
+  `time.parts(ms)` (`Result[map[str, int], Error]`, 8 khoá) — thuần UTC, thêm biến thể
+  `Ty::ResultMapStrIntErr`.
+- **Bằng chứng**: 5 ca `test/std` (80 → **85**) chạy cả hai engine; 1 ca CLI `proc.exit`/`pid`
+  hai engine (thoát 7, stdout xả đúng, 256 ⇒ `VS0501`); `host_parity` 95 → **98** hàm host;
+  `vi-du/crypto-ngau-nhien.vis` + 6 case smoke (**256/256**); docs 4 trang cập nhật.
+- **Cổng**: `gate --fast` PASS **4789** test; `vis-diff 100000` **lech=0**; `API-STD` `401 → 409`,
+  module giữ **27**; `API-CODES` không đổi; ADR-015..018 chuyển `ACCEPTED`.
+- **Sự cố cổng (ghi lại)**: lần 1 đỏ `host_parity` (bảng 95 thiếu 3 hàm `time`), lần 2 đỏ
+  `StdId::COUNT` 401, lần 3 đỏ `FUNCS.len()` 401 + `proc.exit` trả `unit`; đã sửa đúng chỗ
+  (không nới test) rồi xanh.

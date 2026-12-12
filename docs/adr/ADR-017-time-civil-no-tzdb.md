@@ -3,7 +3,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`PROPOSED`** — Agent 2 soạn 2026-12-13 theo **`VD-764`** (Pha B, lát **B4**); **chờ Agent 0 quyết** |
+| **Trạng thái** | **`ACCEPTED`** — Agent 0 duyệt **PA-A** qua **`VD-765`** (2026-12-13); đã triển khai, `API-STD` sinh lại kèm `VD-765` |
 | **Căn cứ** | `VD-764` §Pha B (B4: "thời gian dân dụng không tzdb"; **không** thêm kiểu `datetime`); `ADR-008`/`VD-462` (dải UTC `0000..=9999`) |
 | **Phạm vi** | **Additive**: `API-STD` `401 → 404`; module giữ **27**; **0** dep; **0** `unsafe`; **0** đổi `VBC1`/`Value`/`API-CODES`; thêm **1** biến thể `Ty` (`ResultMapStrIntErr`) |
 

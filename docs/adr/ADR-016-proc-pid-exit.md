@@ -3,7 +3,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`PROPOSED`** — Agent 2 soạn 2026-12-13 theo **`VD-764`** (Pha B, lát **B3**); **chờ Agent 0 quyết** |
+| **Trạng thái** | **`ACCEPTED`** — Agent 0 duyệt **PA-A** qua **`VD-765`** (2026-12-13); đã triển khai, `API-STD` sinh lại kèm `VD-765` |
 | **Căn cứ** | `VD-764` §Pha B (nêu đích danh `proc.pid/exit`); hiện `docs/xu-ly-cli-va-moi-truong.md` §6 ghi "Không có `proc.exit`" |
 | **Phạm vi** | **Additive**: `API-STD` `401 → 403` (pid + exit), module giữ **27**; **0** đổi `VBC1`/`Value`/`API-CODES`; **0** dep; **0** `unsafe` |
 
@@ -19,7 +19,7 @@ nghiệp vụ (hiện chỉ thoát 0/1 bằng `main` trả `Result`, hoặc trap
 | `StdId` | Tên & chữ ký | Ngữ nghĩa chuẩn tắc |
 |---|---|---|
 | `ProcPid` | `proc.pid() -> int` | PID tiến trình hiện tại (`std::process::id() as i64`). Nền không có khái niệm PID (WASI) trả **0**; tài liệu ghi rõ "0 = không xác định". |
-| `ProcExit` | `proc.exit(int) -> ()` | **Không bao giờ trả về**: xả bộ đệm `stdout` của chương trình + `stderr`, rồi kết thúc tiến trình với mã `code`. `code` ngoài `0..=255` ⇒ trap `VS0501` **trước khi** thoát (lỗi lập trình, không thoát câm). |
+| `ProcExit` | `proc.exit(int) -> never` | **Không bao giờ trả về**: xả bộ đệm `stdout` của chương trình + `stderr`, rồi kết thúc tiến trình với mã `code`. `code` ngoài `0..=255` ⇒ trap `VS0501` **trước khi** thoát (lỗi lập trình, không thoát câm). |
 
 **Vì sao `()`, không `Result`**: hàm không trả về; kiểu `()` cho phép dùng ở mọi vị trí như `panic`.
 Lỗi miền `code` là trap, cùng loại với `assert` sai — không phải `Err` dữ liệu.
