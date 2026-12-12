@@ -9178,3 +9178,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hoãn**: `math.log(x, base)` (Iceman phản đối, cần nhu cầu thật); `list.first/last` (thiếu kiểu `Option` sạch cho registry, trap-empty sẽ đổi kỳ vọng an toàn); `str.split_at` (lệch nghĩa byte/panic scalar).
 - **Bằng chứng**: `stdlib_it 351` (test mới `math_hyperbolic_va_exp2`, 16 assert), `api_std_khop_code` PASS, `vis-docs-check OK`, `gate --fast` PASS, `vis-diff 100000 lech=0`.
 - **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES=57; 1 dep ngoài; tag/release PAUSED.
+
+### VD-628 — Sóng ST-543: fast-path `HashIndex::xoa` xoá-phần-tử-cuối *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `HashIndex::xoa(i, h)` luôn `sau.remove(i)` rồi quét toàn bộ `dau`/`sau` giảm chỉ số `> i` — khi xoá phần tử **cuối** thì hai vòng quét vô ích, biến drain giảm dần thành O(n²). Cặp VD-511 (Iceman ST-543 + Muse ST-543) cùng chốt LÀM, rủi ro thấp/cục bộ.
+- **Patch**: thêm `let cuoi = i + 1 == self.sau.len();` trước `sau.remove(i)`, chỉ chạy hai vòng dịch chỉ số khi `!cuoi`; giữ **một điểm thoát** (bản `return` sớm gây hồi quy interp +4,7% ở control tăng dần, đã loại bằng A/B).
+- **Bất biến**: `dau`/`sau`/`so_none`/bucket chain/oldest giữ nguyên; `h == None` (khoá không băm được) cũng đúng; COW/alias không đổi (caller `VisMap::remove`/`VisSet::remove` vẫn `entries.remove(i)`).
+- **A/B release `ps`** (taskset, median 5 lần, stdout không đổi): drain **giảm dần** 20k map `371→21 ms` interp (−94,3%), VM `361→17 ms` (−95,3%); set `353→13 ms` (−96,3%), VM `342→8 ms` (−97,7%); control **tăng dần** +0,8% interp / −3,9% VM, **ngẫu nhiên** +0,7%/+0,1% (trong nhiễu).
+- **Test**: 2 unit mới `xoa_cuoi_giu_nguyen_bucket`, `xoa_cuoi_toan_bo_giam_dan` cạnh `xoa_giu_chuoi_va_dich_chi_so`; cổng `gate --fast` PASS; `VIS_DIFF_N=100000` **lech=0** (seed `3523158054`, 68,1 s).
+- **Không đổi**: VBC1/ABI/Value 32 B/API-STD 337; không dep mới.
