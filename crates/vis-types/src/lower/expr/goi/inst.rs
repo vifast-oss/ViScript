@@ -1,0 +1,417 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **VD-764 A4** — instantiation generic record/enum + `maybe_enum_lit` của
+//! `lower::expr::goi`, tách khỏi `goi.rs` để giữ tệp ≤ 1.000 dòng (**chỉ di chuyển mã**).
+
+use super::*;
+
+impl<'a> Lowerer<'a> {
+    /// **ST-549 (#252)** — suy **instantiation** record generic từ kiểu field của literal
+    /// ngay tại tầng hạ (khi không có `expect`): `Box(w: N(v:1))` ⇒ `Box[N]` thay vì rơi
+    /// về base có trường `T` đã erase `{error}`. Trả `None` ⇒ giữ base (hành vi cũ) khi
+    /// tham số còn ký hiệu generic, field `{error}`, thiếu tham số hoặc xung đột.
+    fn suy_inst_rec_tu_truong(
+        &mut self,
+        base: RecId,
+        fields: &mut [(String, HExpr)],
+    ) -> Option<RecId> {
+        let ten = self.rec_names.iter().find(|(_, b)| *b == base)?.0.clone();
+        let (params, tmpl) = self
+            .rec_tmpl
+            .iter()
+            .find(|(n, _, _)| n == &ten)
+            .map(|(_, p, t)| (p.clone(), t.clone()))
+            .or_else(|| {
+                self.symbols
+                    .rec_tmpl
+                    .iter()
+                    .find(|(n, _, _)| n == &ten)
+                    .map(|(_, p, t)| (p.clone(), t.clone()))
+            })?;
+        if params.is_empty() {
+            return None;
+        }
+        let def = self.tbl.rec(base)?.clone();
+        if def.fields.len() != tmpl.len() {
+            return None;
+        }
+        let mut binds: Vec<Option<Type>> = vec![None; params.len()];
+        for (fname, fexpr) in fields.iter_mut() {
+            self.suy_long_record(fexpr);
+            let Some(idx) = def.fields.iter().position(|f| &f.name == fname) else {
+                continue;
+            };
+            let Some(that) = self.kieu_item_ha(fexpr) else {
+                continue;
+            };
+            if that.is_error_or_unknown() {
+                continue;
+            }
+            // Xung đột cứng: `hop_generic_ha` trả false nhưng bind đầu vẫn giữ —
+            // instantiation cụ thể để tyck chối field lệch (không rơi base erase).
+            self.hop_generic_ha(&tmpl[idx], &that, &params, &mut binds);
+        }
+        self.chot_inst_rec(&ten, base, binds)
+    }
+
+    /// **ST-549** — như [`Self::suy_inst_rec_tu_truong`] cho biến thể enum positional.
+    fn suy_inst_enum_tu_bien(
+        &mut self,
+        eid: EnumId,
+        variant: &str,
+        args: &mut [HExpr],
+    ) -> Option<EnumId> {
+        let ten = self.enum_names.iter().find(|(_, id)| *id == eid)?.0.clone();
+        let (params, vs) = self
+            .enum_tmpl
+            .iter()
+            .find(|(n, _, _)| n == &ten)
+            .map(|(_, p, v)| (p.clone(), v.clone()))
+            .or_else(|| {
+                self.symbols
+                    .enum_tmpl
+                    .iter()
+                    .find(|(n, _, _)| n == &ten)
+                    .map(|(_, p, v)| (p.clone(), v.clone()))
+            })?;
+        if params.is_empty() {
+            return None;
+        }
+        let tmpl = vs.iter().find(|(n, _)| n == variant)?.1.clone();
+        if tmpl.len() != args.len() {
+            return None;
+        }
+        let mut binds: Vec<Option<Type>> = vec![None; params.len()];
+        for (mau, that) in tmpl.iter().zip(args.iter_mut()) {
+            self.suy_long_record(that);
+            let Some(ty) = self.kieu_item_ha(that) else {
+                continue;
+            };
+            if ty.is_error_or_unknown() {
+                continue;
+            }
+            self.hop_generic_ha(mau, &ty, &params, &mut binds);
+        }
+        let args = self.chot_args_inst(binds)?;
+        self.inst_enum(&ten, eid, args)
+    }
+
+    /// **ST-549** — literal record generic lồng chưa có instantiation: suy & ghi đè `ty`
+    /// trước khi outer unify đọc `kieu_item_ha`.
+    fn suy_long_record(&mut self, e: &mut HExpr) {
+        if let HExpr::Record { fields, ty, .. } = e {
+            if let Type::Record(id) = *ty {
+                if self.tbl.rec_inst_of(id).is_none() {
+                    if let Some(fid) = self.suy_inst_rec_tu_truong(id, fields) {
+                        *ty = Type::Record(fid);
+                    }
+                }
+            }
+        }
+    }
+
+    /// **ST-549** — hợp nhất kiểu template `mau` với kiểu thật `that`, buộc tham số
+    /// generic theo vị trí; trả `false` khi ràng buộc xung đột (fallback base).
+    fn hop_generic_ha(
+        &self,
+        mau: &Type,
+        that: &Type,
+        params: &[String],
+        binds: &mut [Option<Type>],
+    ) -> bool {
+        match mau {
+            Type::TypeRef { name, args } if args.is_empty() => {
+                if let Some(i) = params.iter().position(|p| p == name) {
+                    match &binds[i] {
+                        None => {
+                            binds[i] = Some(that.clone());
+                            true
+                        }
+                        Some(cur) => match (cur, that) {
+                            // Literal `int` ở vị trí `float` (như tyck §3.5): nâng bind.
+                            (Type::Int, Type::Float) => {
+                                binds[i] = Some(Type::Float);
+                                true
+                            }
+                            (Type::Float, Type::Int) => true,
+                            // Xung đột cứng: giữ bind đầu để instantiation còn kiểu
+                            // cụ thể — tyck sẽ chối đúng field lệch (không fallback base).
+                            _ => self.khop_exact_ha(cur, that, 0),
+                        },
+                    }
+                } else {
+                    match that {
+                        Type::TypeRef { name: n2, args: a2 } if n2 == name => {
+                            args.len() == a2.len()
+                                && args
+                                    .iter()
+                                    .zip(a2)
+                                    .all(|(x, y)| self.hop_generic_ha(x, y, params, binds))
+                        }
+                        // Kiểu cụ thể không phải param: để tyck phán, không chặn suy.
+                        _ => true,
+                    }
+                }
+            }
+            Type::Error | Type::Unknown => true,
+            Type::List(x) | Type::Set(x) | Type::Stream(x) | Type::Opt(x) => match that {
+                Type::List(y) | Type::Set(y) | Type::Stream(y) | Type::Opt(y) => {
+                    self.hop_generic_ha(x, y, params, binds)
+                }
+                _ => true,
+            },
+            Type::Map(k, v) => match that {
+                Type::Map(k2, v2) => {
+                    self.hop_generic_ha(k, k2, params, binds)
+                        && self.hop_generic_ha(v, v2, params, binds)
+                }
+                _ => true,
+            },
+            Type::Result(a, b) => match that {
+                Type::Result(a2, b2) => {
+                    self.hop_generic_ha(a, a2, params, binds)
+                        && self.hop_generic_ha(b, b2, params, binds)
+                }
+                _ => true,
+            },
+            Type::TypeRef { name, args } => match that {
+                Type::TypeRef { name: n2, args: a2 } if n2 == name && args.len() == a2.len() => {
+                    args.iter()
+                        .zip(a2)
+                        .all(|(x, y)| self.hop_generic_ha(x, y, params, binds))
+                }
+                _ => true,
+            },
+            _ => true,
+        }
+    }
+
+    fn chot_args_inst(&self, binds: Vec<Option<Type>>) -> Option<Vec<Type>> {
+        let args: Vec<Type> = binds.into_iter().collect::<Option<_>>()?;
+        if args
+            .iter()
+            .any(|a| self.chua_tham_so_kieu(a) || a.is_error_or_unknown())
+        {
+            return None;
+        }
+        Some(args)
+    }
+
+    fn chot_inst_rec(&mut self, ten: &str, base: RecId, binds: Vec<Option<Type>>) -> Option<RecId> {
+        let args = self.chot_args_inst(binds)?;
+        self.inst_rec(ten, base, args)
+    }
+
+    /// **VD-263** — chọn `RecId` **instantiation** khi kiểu mong đợi là `Type::Record(id)` cùng
+    /// họ tên với bản khai báo `base`; ngược lại giữ `base`.
+    pub(super) fn rec_inst_theo(&self, base: RecId, expect: Option<&Type>) -> RecId {
+        let Some(Type::Record(id)) = expect.map(bo_opt) else {
+            return base;
+        };
+        let Some((ten_inst, _)) = self.tbl.rec_inst_of(*id) else {
+            return base;
+        };
+        let Some((ten_base, _)) = self.rec_names.iter().find(|(_, b)| *b == base) else {
+            return base;
+        };
+        if ten_inst == ten_base {
+            *id
+        } else {
+            base
+        }
+    }
+
+    /// Như [`Lowerer::rec_inst_theo`] cho enum.
+    pub(super) fn enum_inst_theo(&self, base: EnumId, expect: Option<&Type>) -> EnumId {
+        let Some(Type::Enum(id)) = expect.map(bo_opt) else {
+            return base;
+        };
+        let Some((ten_inst, _)) = self.tbl.enum_inst_of(*id) else {
+            return base;
+        };
+        let Some((ten_base, _)) = self.enum_names.iter().find(|(_, b)| *b == base) else {
+            return base;
+        };
+        if ten_inst == ten_base {
+            *id
+        } else {
+            base
+        }
+    }
+
+    /// `Circle(1.0)` / `Shape.Circle(1.0)` ⇒ [`HExpr::EnumLit`] khi biến thể **đã khai**.
+    pub(crate) fn maybe_enum_lit(
+        &mut self,
+        callee: HExpr,
+        mut args: Vec<HExpr>,
+        named: Vec<(String, HExpr)>,
+        expect: Option<&Type>,
+        span: Span,
+    ) -> HExpr {
+        match &callee {
+            HExpr::Var { name, .. } => {
+                // **R11 (VD-178)**: `U(n: 1)` — dựng bản ghi theo **tên kiểu**.
+                if !named.is_empty() {
+                    if name == "RowSet" && !self.sqlite_duoc_thay() {
+                        // **VD-241**: `RowSet` thuộc module `std.sqlite` — dựng ngoài phạm vi ⇒
+                        // lỗi biên dịch rõ ràng, không âm thầm thành tên lạ.
+                        self.diag(
+                            &NAME_CODES[0],
+                            "không thấy tên `RowSet`: module `std.sqlite` chưa được `use`"
+                                .to_string(),
+                            span,
+                        );
+                        return HExpr::Error { span };
+                    }
+                    if let Some((_, base_rid)) =
+                        self.rec_names.iter().find(|(n, _)| n == name).cloned()
+                    {
+                        // **VD-263**: annot `Box[int?]` ⇒ dựng bằng **id instantiation** (trường
+                        // `T?` đã thay) để biên dựng nâng đúng lớp.
+                        let rid = self.rec_inst_theo(base_rid, expect);
+                        // **R5a (VD-178)**: trường **thiếu** lấy **giá trị mặc định** của khai báo.
+                        let mut fields = named;
+                        // **VD-241 §6/B-B (A0, 2026-11-19)**: trường trùng tên ⇒ lỗi biên dịch.
+                        let mut seen = std::collections::HashSet::with_capacity(fields.len());
+                        for (n, _) in &fields {
+                            if !seen.insert(n.clone()) {
+                                self.diag(
+                                    &vis_diag::TYPE_CODES[4],
+                                    format!(
+                                        "trường `{}` xuất hiện nhiều lần trên bản ghi `{}`",
+                                        n, name
+                                    ),
+                                    span,
+                                );
+                                return HExpr::Error { span };
+                            }
+                        }
+                        if let Some(rec) = self.items.iter().find_map(|it| match it {
+                            vis_hir::hir::HItem::Rec(r) if r.id == base_rid => Some(r.clone()),
+                            _ => None,
+                        }) {
+                            for f in &rec.fields {
+                                if !fields.iter().any(|(n, _)| n == &f.name) {
+                                    if let Some(d) = &f.default {
+                                        fields.push((f.name.clone(), d.clone()));
+                                    } else {
+                                        // **VD-241 §6/B-B (A0, 2026-11-19)**: trường bắt buộc thiếu ⇒ lỗi tĩnh.
+                                        self.diag(
+                                            &vis_diag::TYPE_CODES[4],
+                                            format!(
+                                                "thiếu trường bắt buộc `{}` của bản ghi `{}`",
+                                                f.name, name
+                                            ),
+                                            span,
+                                        );
+                                        return HExpr::Error { span };
+                                    }
+                                }
+                            }
+                        }
+                        // **ST-549 (#252)**: không có `expect` ⇒ suy instantiation từ
+                        // kiểu các field đã hạ; `None` thì giữ base như cũ.
+                        let rid = if self.tbl.rec_inst_of(rid).is_none() {
+                            self.suy_inst_rec_tu_truong(base_rid, &mut fields)
+                                .unwrap_or(rid)
+                        } else {
+                            rid
+                        };
+                        return HExpr::Record {
+                            fields,
+                            ty: Type::Record(rid),
+                            span,
+                        };
+                    }
+                }
+                if let Some((_, eid, _)) = self
+                    .variant_index
+                    .iter()
+                    .find(|(n, _, _)| n == name)
+                    .cloned()
+                {
+                    // **VD-241**: ctor dựng sẵn của enum `SqlValue` (thuộc module `std.sqlite`)
+                    // ngoài phạm vi `use std.sqlite` ⇒ **không** phân giải thành biến thể — rơi
+                    // qua đường gọi hàm (báo lỗi tên), tránh âm thầm tạo `SqlValue` "miễn phí".
+                    let la_sqlvalue = self.sqlvalue_id() == Some(eid);
+                    if la_sqlvalue && !self.sqlite_duoc_thay() {
+                        // rơi xuống nhánh gọi hàm thường
+                    } else {
+                        // **VD-241 §3/T3 (A0, 2026-11-19)**: giữ **tên enum** cho `MakeEnum` — VM dựng
+                        // `Value::Enum` đúng tên (ví dụ `Arr`/`Str` ⇒ `Json`), không còn tạo biệt danh
+                        // `Arr.Arr` (trước đây json.encode của VM rơi vào fallback `{"variant":…}`).
+                        let e_path = self
+                            .enum_names
+                            .iter()
+                            .find(|(_, id)| id == &eid)
+                            .map(|(n, _)| n.clone())
+                            .unwrap_or_else(|| name.clone());
+                        let mut eid = self.enum_inst_theo(eid, expect);
+                        if self.tbl.enum_inst_of(eid).is_none() {
+                            if let Some(id) = self.suy_inst_enum_tu_bien(eid, name, &mut args) {
+                                eid = id;
+                            }
+                        }
+                        return HExpr::EnumLit {
+                            enum_id: Some(eid),
+                            path: vec![e_path],
+                            variant: name.clone(),
+                            args,
+                            ty: Type::Enum(eid),
+                            span,
+                        };
+                    }
+                }
+            }
+            HExpr::Field {
+                base,
+                name,
+                optional: false,
+                ..
+            } => {
+                if let HExpr::Var {
+                    name: enum_name, ..
+                } = &**base
+                {
+                    if let Some((_, eid)) = self
+                        .enum_names
+                        .iter()
+                        .find(|(n, _)| n == enum_name)
+                        .cloned()
+                    {
+                        // **VD-241**: ctor có tiền tố `SqlValue.` ngoài `use std.sqlite` ⇒ từ chối.
+                        if enum_name == "SqlValue" && !self.sqlite_duoc_thay() {
+                            self.diag(
+                                &NAME_CODES[0],
+                                "không thấy tên `SqlValue`: module `std.sqlite` chưa được `use`"
+                                    .to_string(),
+                                span,
+                            );
+                            return HExpr::Error { span };
+                        }
+                        let mut eid = self.enum_inst_theo(eid, expect);
+                        if self.tbl.enum_inst_of(eid).is_none() {
+                            if let Some(id) = self.suy_inst_enum_tu_bien(eid, name, &mut args) {
+                                eid = id;
+                            }
+                        }
+                        return HExpr::EnumLit {
+                            enum_id: Some(eid),
+                            path: vec![enum_name.clone()],
+                            variant: name.clone(),
+                            args,
+                            ty: Type::Enum(eid),
+                            span,
+                        };
+                    }
+                }
+            }
+            _ => {}
+        }
+        HExpr::Call {
+            callee: Box::new(callee),
+            args,
+            named,
+            span,
+        }
+    }
+}
