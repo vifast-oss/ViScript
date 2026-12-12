@@ -117,3 +117,16 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Không đổi shape `impls`, không nới `VS0302` (luật VD-600 Q-F); chỉ HIR của chương trình đã bị chối mới tách sym.
 - Test `st593_impl_trait` 3 ca (P, Hop[T], đường sạch); `types_it` **221→224**.
 - `gate --fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0` (76,7 s).
+
+## 14. Phụ lục — annot `T` trong thân generic (`ST-591`, `VD-659`)
+
+- Dời restore `generic_scope` xuống sau thân ở `tyck/mod.rs` (hàm) và `tyck/phuong_thuc.rs` (method); annot `let`/`var` chứa generic không phải `T` trần được `chuan` như tham số.
+- `let y: T = x` chạy; `let y: T = 1` vẫn `VS0412`; `let hh: Hop[T] = h; hh.v` chạy; method `impl Hop[T]` chạy.
+- `generic_cli` +4 ca parity/trap/`Hop[T]`/method; neo `ret_let_t_vs0303` lật thành chạy đúng; `lang_it` **651→655**.
+- `gate --fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0`.
+
+## 15. Phụ lục — chẩn đoán UX (`ST-592`, `VD-660`)
+
+- `path("a/b")` sau `use std.path`: `check` báo `VS0301 "tên module std.path không phải hàm — gọi path.<tên>(...)"`; `path.join("a","b")` vẫn chạy; `.vish` miễn trừ.
+- `"{\"a\":1}"`: `VS0101` kèm gợi ý `{{`/`}}` hoặc `r"""…"""`; không sửa catalog 57 mã (VD-634).
+- `st592_chan_doan` 4 ca; `lang_it` **655→659**; `gate --fast` PASS, `vis-diff 100000` `lech=0`.

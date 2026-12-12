@@ -9427,3 +9427,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hành vi**: chương trình sạch không đổi (khoá bộ ba duy nhất theo Q-F); chỉ HIR của chương trình **đã bị `VS0302` chối** mới tách sym. `VS0302` và `VS0403` giữ nguyên.
 - **Test**: `types_it/st593_impl_trait` 3 ca — hai trait cùng `(P, m)` tách sym, hai trait cùng `(Hop[T], m)` tách sym, đường sạch 0 chẩn đoán; `types_it` **221→224**.
 - **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0** (76,7 s). Không đổi VBC1/ABI/API; 0 dep mới.
+
+### VD-659 — ST-591: annot `T` trong thân generic — giữ `generic_scope` suốt thân *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp Iceman + Muse (ST-591) cùng GO phương án (i): `let y: T = x` trong thân generic báo `VS0303 "kiểu T chưa hỗ trợ"` vì `generic_scope` bị trả trước `kiem_than` (tyck `mod.rs:676`, `phuong_thuc.rs:147`). Lower đã giữ `TypeRef{T}` đúng hình nên chỉ sửa tyck.
+- **Sửa**: dời restore `generic_scope` xuống **sau** thân ở cả hàm và method; tại annot `let`/`var`, nếu kiểu chứa generic nhưng **không** phải `T` trần thì `chuan` như tham số (mirror `params`) để đọc trường `Hop[T]` không rơi `VS0403`.
+- **Hành vi**: `let y: T = x` chạy; `let y: T = 1` vẫn `VS0412`; `let hh: Hop[T] = h; return hh.v` chạy; method `impl Hop[T]` chạy. Không nới lỏng kiểu (E-lat giữ nguyên).
+- **Test**: `lang_it/generic_cli.rs` +4 ca (parity interp/VM, sai kiểu, `Hop[T]`, method); lật neo cũ `ret_let_t_vs0303` → `ret_let_t_trong_than_generic_chay`; `lang_it` **651→655**.
+- **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0**. Không đổi API/VBC1.
+- **No-GO trong sóng**: `Pair[A,B]` field (Iceman P2, Muse lát riêng — chưa đủ đồng thuận) và `T → dyn Trait` (cần bound C2).
+
+### VD-660 — ST-592: chẩn đoán UX — module std gọi như hàm + gợi ý JSON nội suy *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit ST-592 (Iceman + Muse) cùng GO hai sửa nhỏ: (1) `path("a/b")` sau `use std.path` check xanh nhưng runtime `VS0501`; (2) `"{\"a\":1}"` báo `VS0101 chuỗi chưa đóng` khó hiểu.
+- **Sửa (1)**: tại nhánh `Call` ở `lower/expr.rs`, callee `Var { sym: None }` thuộc `std_mods` ⇒ `VS0301 "tên module std.<m> không phải hàm — gọi <m>.<tên>(...)"` và trả `Error`; miễn chế độ lệnh `.vish`. `path.join(...)` (callee `Field`) không đụng. Sót chấp nhận: `let x = path` vẫn lọt check (runtime bắt).
+- **Sửa (2)**: khi mảnh nội suy `{…}` sub-parse lỗi `VS0101` và chứa `\"`, nối gợi ý tại `lower/expr/chuoi.rs`: dùng `{{`/`}}` cho ngoặc nhọn hoặc chuỗi thô `r"""…"""`. **Không** sửa catalog 57 mã / i18n (VD-634).
+- **No-GO**: `if let v = x` irrefutable (SPEC hiện hành chấp nhận; cần mã warning mới) và đổi wording VS0303 (chạm golden, chỉ nên làm kèm patch ngữ nghĩa).
+- **Test**: `lang_it/st592_chan_doan.rs` 4 ca (path bị chặn, path.join chạy, JSON hint, hai dạng gợi ý chạy); `lang_it` **655→659**.
+- **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0**. Không đổi API/VBC1; 0 dep mới.

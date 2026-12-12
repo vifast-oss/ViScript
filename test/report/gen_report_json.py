@@ -897,6 +897,8 @@ ROUNDS[150] = {
         "ST-585a": [],
         "ST-590": [],
         "ST-593": [],
+        "ST-591": [],
+        "ST-592": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -914,6 +916,8 @@ ROUNDS[150] = {
         "ST-585a": "DONE: fake cargo vis-up 1.100.1 + dọn quota /tmp; net_update PASS 0,17 s; gate --fast PASS",
         "ST-590": "DONE: parse_type báo VS0201 kèm gợi ý khi gặp kiểu hợp A | B; 2 ca st590; lang_it 651; gate PASS, diff 100k lech=0",
         "ST-593": "DONE: vá phòng thủ #235 — tra sym theo chiều trait ở lower_fn/chuan_bi_impl; 3 ca st593, types_it 224; gate PASS, diff 100k lech=0",
+        "ST-591": "DONE: giữ generic_scope suốt thân hàm/method; let y:T và Hop[T] trong generic chạy; lang_it 655; gate PASS, diff 100k lech=0",
+        "ST-592": "DONE: path() gọi như hàm ⇒ VS0301 sớm; VS0101 kèm gợi ý JSON (không đụng catalog); lang_it 659; gate PASS, diff 100k lech=0",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {
