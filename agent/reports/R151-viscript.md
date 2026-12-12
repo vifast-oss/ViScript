@@ -347,3 +347,12 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - 1 ca `cli_it` mới: index link 2 tệp, escape, quay lại mục lục, ghi đè, từ chối cặp sai, tệp đơn.
 - Docs `cli.md` + `xu-ly-du-an.md`; `md`/`json` giữ byte; không đổi API.
 - **Cổng**: `gate --fast` PASS **4804**, smoke 256/256; `vis-diff 100000` `lech=0`.
+
+## 22. `vis doc --std` — tra cứu 413 hàm sinh từ `FUNCS` (ST-737)
+
+- `VD-771`: `--std` (không nhận `<path>`) sinh danh sách từ `vis_hir::stdlib::FUNCS` + `chu_ky`,
+  nhóm theo `MODULES` (27), sắp tên trong module; `md`/`json`/`html`; `--out` chỉ với `html`.
+- 1 ca `cli_it` mới: md `## std.str` + `str.trim(str) -> str`; json `"modules"` +
+  `"name":"str.trim"`; html escape `-&gt;`; `--out` ghi `index.html`; `--std` + path exit 2.
+- Docs `cli.md` + `thu-vien-chuan.md`; không đổi `API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Cổng**: `gate --fast` PASS **4805**, smoke 256/256; `vis-diff 100000` `lech=0`.

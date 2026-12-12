@@ -10321,3 +10321,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `--out <thư-mục>` **chỉ** với `--format html` (cặp khác ⇒ exit 2). Thư mục: ghi `index.html` + `<slug>.html` cho mỗi tệp (slug từ `anchor_slug`, giữ ổn định), liên kết tương đối, mỗi trang có link `← Mục lục`; tệp đơn ghi `index.html`. Chạy lại **ghi đè** (đầu ra sinh tự động); lỗi I/O ⇒ exit 2.
 - **Không đổi**: `API-STD`/`API-CODES`/`VBC1`/`Value`; `md`/`json` giữ nguyên byte.
 - **Bằng chứng**: 1 ca `cli_it` mới (index link 2 tệp, escape, quay lại mục lục, chạy lại ghi đè, json + `--out` exit 2, tệp đơn ghi `index.html`); docs `cli.md` + `xu-ly-du-an.md`.
+
+### VD-771 — ST-737: `vis doc --std` tra cứu `FUNCS` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `agent/API-STD.txt` là tệp nội bộ; người dùng không có repo không tra được chữ ký 413 hàm, và D3 muốn trang tra cứu sinh tự động thay vì cập nhật tay.
+- **Quyết định**: thêm `vis doc --std` (không nhận `<path>`): sinh danh sách từ `vis_hir::stdlib::FUNCS` + `chu_ky`, nhóm theo `MODULES` (27), sắp tên trong mỗi module. `--format md|json|html`; `--out` chỉ với `html`, ghi `index.html`; cặp `--std <path>` ⇒ exit 2.
+- **Không đổi**: `API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ CLI dev + tài liệu.
+- **Bằng chứng**: 1 ca `cli_it` mới (md có `## std.str` + `str.trim(str) -> str`; json có `"modules"`/`"name":"str.trim"`; html escape `-&gt;`; `--out` ghi `index.html`; `--std` + path exit 2); docs `cli.md` + `thu-vien-chuan.md`.
