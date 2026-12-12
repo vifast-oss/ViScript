@@ -70,3 +70,4 @@
 - Sau head, `vi-du/danh-sach-nang-cao.vis` (min_by/max_by/count/take_while/drop_while/remove_at) + 3 grep ×2 engine ⇒ smoke **150/150**, docs-check **221** liên kết.
 - Sau head, `vi-du/danh-sach-nang-cao.vis` + smoke 150/150; `ST-570` (VD-648) gộp 4 lệnh rotate local: fib_iter **7→5 ms (−28,6%)**, các bench khác 0%; diff 100k `lech=0`.
 - `ST-573` (VD-649) vá review: min_by/max_by khoá hỗn hợp trap, fs.modified floor pre-1970 + chối FIFO, F6 alias key, fuse chết; 35 test fast_, gate PASS, smoke 150/150, diff 100k `lech=0`.
+- `ST-573b`: test Rust khoá pre-1970 (`FileTimes`, −500 µs ⇒ `-1`) + FIFO ⇒ `Err`; `vi-du/bao-cao-so.vis` dùng `map.keys_sorted`; gate PASS, smoke 150/150.

@@ -2,6 +2,7 @@
 # Báo cáo doanh số theo khu vực: group_by + frequency + math.
 # Chạy: ./vis run vi-du/bao-cao-so.vis
 use std.list
+use std.map
 use std.math
 use std.str
 
@@ -9,7 +10,7 @@ fn main():
     let doanh_so = [120, 95, 30, 95, 120, 60]
     let vung = ["Bắc", "Nam", "Trung", "Nam", "Bắc", "Trung"]
     let nhom = list.group_by([0, 1, 2, 3, 4, 5], i => vung[i])
-    let khoa = nhom.keys()
+    let khoa = map.keys_sorted(nhom)   # khoá theo thứ tự byte, ổn định
     var i = 0
     while i < len(khoa):
         let k = khoa[i]
