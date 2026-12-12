@@ -178,10 +178,13 @@ vis lsp --stdio                   # Language Server cho trình soạn thảo
 ```sh
 vis explain VS0412
 vis explain VS0412 --lang en
+vis explain VS0412 --lang all    # vi + en + ja cùng lúc
 vis explain --list --json
 ```
 
-- 57 mã có câu vi/en/ja; `--lang` chỉ áp cho `vis explain`.
+- 57 mã có câu vi/en/ja; `--lang` (kể cả `all`) chỉ áp cho `vis explain`.
+- `--lang all` với một mã in 3 dòng; với `--list` chia 3 khối `# vi`/`# en`/`# ja`.
+  `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - Chẩn đoán của chương trình (`vis check`/`vis run`) hiện in câu chi tiết tiếng Việt;
   xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) trước khi đề xuất `VIS_LANG`.
 

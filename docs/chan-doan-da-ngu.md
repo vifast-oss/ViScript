@@ -116,3 +116,9 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 > `vi/en/ja` (Rust const, 0 dep), `vis explain <mã> --lang vi|en|ja`, `--list`, `--json`,
 > fail-closed exit 2; test vét cạn 57×3 ở `cli_it/explain_moi.rs`. **Không mở `VIS_LANG`**
 > và không dịch thông điệp runtime cho tới khi có sóng i18n riêng.
+
+> **Cập nhật 2026-12-12 (ST-631/VD-697):** thêm `vis explain <mã> --lang all` (và
+> `--list --lang all`) in **cùng lúc vi/en/ja** để người soát bản dịch/người đọc quốc tế
+> tra một lượt; mặc định và `--lang vi|en` giữ nguyên từng byte, `--json` vẫn một dòng.
+> Vẫn **không mở `VIS_LANG`** cho chẩn đoán runtime: câu chi tiết ghép tại chỗ chưa có
+> `MsgId` + tham số, mở sớm sẽ ra bản dịch nửa Việt nửa Anh (xem §3–§4).

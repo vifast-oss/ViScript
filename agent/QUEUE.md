@@ -3042,3 +3042,7 @@ APPROVED 2026-11-14 Agent 0
 | ST-628 | **(ST-628 · `VD-694`) trang `docs/xu-ly-sqlite.md`** | ST-627 / VD-694 | 0,5 ngày | DONE | DONE: 7 mục, 5 khối in-memory; smoke 89, docs 266/67 |
 | ST-629 | **(ST-629 · `VD-695`) gợi ý `println`/`null`/`range`** | ST-628 / VD-695 | 0,1 ngày | DONE | DONE: 3 hint VS0301; lang_it 685; gate PASS, diff lech=0 |
 | ST-630 | **(ST-630 · `VD-696`) gợi ý cú pháp Python** | ST-629 / VD-696 | 0,2 ngày | DONE | DONE: import/def/class/f-string; lang_it 686; gate PASS, diff lech=0 |
+| ST-631 | **(ST-631 · `VD-697`) `explain --lang all`** | ST-630 / VD-697 | 0,2 ngày | DONE | DONE: vi+en+ja một lượt; JSON từ chối all; cli_it xanh; gate PASS, diff lech=0 |
+| ST-632 | **(ST-632 · `VD-698`) gợi ý thói quen C/JS/Python** | ST-631 / VD-698 | 0,4 ngày | DONE | DONE: `:`, `&&/||`, `;`, `//`, elif, let mut, thiếu kiểu, void; lang_it 687; gate PASS, diff lech=0 |
+| ST-633 | **(ST-633 · `VD-699`) trang `docs/xu-ly-regex.md`** | ST-632 / VD-699 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối chạy thật; smoke 94, docs 269/68 |
+| ST-634 | **(ST-634 · `VD-699`) gợi ý tyck Option/arity/match** | ST-633 / VD-699 | 0,3 ngày | DONE | DONE: 4 gợi ý hậu tố; `None == Some(1)` giữ hợp lệ; lang_it 692; gate PASS, diff lech=0 |

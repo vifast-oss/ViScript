@@ -140,6 +140,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-http.md`](xu-ly-http.md).
 - SQLite thực hành (in-memory, transaction, RowSet, metadata):
   [`docs/xu-ly-sqlite.md`](xu-ly-sqlite.md).
+- Regex thực hành (validate, nhóm bắt, thay thế, cờ inline):
+  [`docs/xu-ly-regex.md`](xu-ly-regex.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

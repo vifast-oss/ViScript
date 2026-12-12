@@ -87,7 +87,7 @@ fn main():
 | `std.ini` | INI phẳng | `parse`, `encode` |
 | `std.time` | Thời gian UTC | `now_ms`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms` |
 | `std.url` | URL/query | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
-| `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_all`, `split`, `captures`, `captures_all`, `escape` |
+| `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
 | `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `exp2`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
 | `std.bytes` | Byte thô | `from_str`, `from_list`, `from_hex`, `to_str`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
 | `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
@@ -460,6 +460,7 @@ fn main():
 
 Mẫu: [`../vi-du/url-truy-van.vis`](../vi-du/url-truy-van.vis),
 [`../vi-du/log-analyzer.vis`](../vi-du/log-analyzer.vis).
+Hướng dẫn thực hành regex (validate, nhóm bắt, thay `$1`, cờ inline, bẫy ASCII): [`xu-ly-regex.md`](xu-ly-regex.md).
 
 ### 4.7. Bytes, băm, mã hoá
 
@@ -787,6 +788,13 @@ fn main():
 | `VS0301` `println`/`null`/`range` | Tên quen từ Python/JS/Rust | Dùng `print(...)`, `None`, range `0..n`; thông điệp đã kèm gợi ý |
 | `VS0201` `!x` | Viết phủ định kiểu C/Rust/JS | Dùng `not x`; thông điệp đã kèm gợi ý |
 | `VS0201` `else if` | Viết `else if` | Dùng `elif <điều kiện>:` (cả if câu lệnh và if biểu thức) |
+| `VS0201` thiếu `:` / thừa `;` / `//` | Quen cú pháp C/Python | Thêm `:` cuối dòng, bỏ `;`, chú thích dùng `#`; khối ViScript không bọc `{}` |
+| `VS0201` `&&` / `||` | Viết logic kiểu C/JS | Dùng `and` / `or` |
+| `VS0201` `let mut` / `let x` / `elif` lạc / tham số thiếu kiểu | Thói quen Rust/JS | `var x = …`; `let x = …`; `elif` ngay sau `if`; `fn f(x: int)` |
+| `VS0303` `void` | Viết `fn f() -> void` | Dùng `-> ()` hoặc bỏ `->` khi hàm không trả về |
+| `VS0412` so sánh `Option` với giá trị trần | `x == 1` khi `x: int?` | Bóc bằng `Some(…)`, `(x ?? …) == …`, hoặc `match`; thông điệp nêu vế `Option` |
+| `VS0401` sai số đối số | Gọi hàm thiếu/thừa đối số | Đối chiếu chữ ký in trong thông điệp: `tên(kiểu, …) -> ret` |
+| `VS0402` `match` thiếu nhánh | Bỏ `None`/`Err`/`_` | Thêm nhánh `None: …`, `Err(e): …`, hoặc `_: …`; thông điệp nêu ví dụ |
 | `VS0412` `assert` cần `bool` | Viết `assert 1` / `assert true, 1` | Điều kiện phải `bool`, thông điệp (tuỳ chọn) phải `str`; viết `x != 0` thay vì `x` |
 | `VS0412` `s[i]` trên `str` | Viết chỉ số như list | Dùng `.chars()`, `.char_at(i)` hoặc `.slice(start, end)`; gợi ý trong thông điệp đã đúng |
 | `VS0412` `for` không duyệt được `int` | Viết `for i in n` thay vì range/list | Dùng `for i in 0..n:` (hoặc `list`/`str`/`map`/`set`/`stream`); thông điệp nêu kiểu duyệt được |

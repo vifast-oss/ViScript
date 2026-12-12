@@ -339,3 +339,24 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `import std.fs` ⇒ “dùng `use std.<module>`”; `def f():` ⇒ “dùng `fn tên(...):`”; `class A:` ⇒ “dùng `type`/`enum`”; `f"…"` ⇒ “không dùng tiền tố `f`”.
 - `st592_chan_doan` thêm 4 ca; `lang_it` **685→686**; gate PASS, `vis-diff 100000` `lech=0`.
 - `thu-vien-chuan` §6 thêm hàng.
+
+## 52. Phụ lục — `vis explain --lang all` (`ST-631`, `VD-697`)
+
+- Một mã in 3 dòng vi/en/ja; `--list --lang all` chia 3 khối `# vi`/`# en`/`# ja`; `--json` từ chối `all`.
+- Mặc định và `--lang vi|en|ja` giữ nguyên từng byte; help ba ngôn ngữ thêm `|all`.
+- Vẫn **không mở `VIS_LANG`** cho chẩn đoán runtime (xem `docs/chan-doan-da-ngu.md`).
+- `cli_it/explain` 28 test xanh; `vis-diag --lib` 12/12; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 53. Phụ lục — gợi ý thói quen C/JS/Python (`ST-632`, `VD-698`)
+
+- Thiếu `:` (cuối dòng/kiểu tham số/nhãn map), bỏ `;`, `//` ⇒ `#`, `&&/||` ⇒ `and/or`, `elif`/`else` lạc chỗ, `let mut` ⇒ `var`, `let x` ⇒ `let x = …`, tham số thiếu kiểu ⇒ `x: int`.
+- tyck: `-> void` ⇒ dùng `-> ()` hoặc bỏ `->` (mã `VS0303`).
+- `st592_chan_doan` thêm 10 ca; `lang_it` **686→687**; gate PASS, `vis-diff 100000` `lech=0`.
+- `thu-vien-chuan` §6 thêm 3 hàng; giữ nguyên API-CODES 57.
+
+## 54. Phụ lục — trang regex + gợi ý tyck Option/arity/match (`ST-633/634`, `VD-699`)
+
+- `docs/xu-ly-regex.md`: 7 mục, 5 khối chạy thật — validate SĐT, `captures`/`group`, `find_all`/`replace_all` (`$1`, `${ten}`), `split`/`escape`/`is_valid`, cờ inline; nêu `regex-lite` tuyến tính, không lookaround/backref, `\d\w\b` ASCII.
+- `thu-vien-chuan` §4.6 đủ 11 hàm + liên kết; `docs/README`/`getting-started` thêm dòng.
+- Tyck: so sánh `Option` nêu rõ vế + `Some(…)`/`??`/`match`; `??` gợi ý bọc/bỏ; arity in chữ ký; `match` thiếu nhánh nêu ví dụ.
+- Giữ `None == Some(1)` hợp lệ; `lang_it` **687→692**; gate PASS, `vis-diff 100000` `lech=0`.

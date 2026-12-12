@@ -9735,3 +9735,37 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 4 ca; `lang_it` **685→686**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0201` cú pháp Python.
+
+### VD-697 — ST-631: `vis explain --lang all` (vi/en/ja cùng lúc) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: chủ dự án hỏi có nên mở cấu hình ngôn ngữ chẩn đoán. Sổ 57 mã đã có `message_vi/en/ja` và `--lang vi|en|ja`, nhưng muốn soát/đọc một lượt phải gọi ba lần; mở `VIS_LANG` cho câu chi tiết runtime vẫn bị chặn bởi `docs/chan-doan-da-ngu.md` §3–§4 (câu ghép tại chỗ, chưa có `MsgId` + tham số).
+- **Sửa**: `vis explain [--list] --lang all` in cùng lúc vi/en/ja (một mã: 3 dòng; `--list`: 3 khối `# vi`/`# en`/`# ja`). Mặc định và `--lang vi|en|ja` giữ **nguyên từng byte**; `--json` từ chối `all` (exit 2) để giữ hợp đồng một dòng máy đọc. Help `explain_help` ba ngôn ngữ nêu thêm `|all`.
+- **Không làm**: không mở `VIS_LANG`, không dịch thông điệp runtime — chờ sóng i18n có `MsgId` như §4.
+- **Test**: `cli_it/explain` thêm ca `explain_lang_all_ba_ngon_ngu` (3 dòng, bảng 3×57+3+2 dòng, `--json` đỏ); `vis-diag --lib` 12/12.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+
+### VD-698 — ST-632: gợi ý thói quen C/JS/Python ở parser + kiểu *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp Iceman/Muse rà 131 mẫu lỗi người mới; nhóm thiếu gợi ý nặng nhất nằm ở parser: thiếu `:`, `&&`/`||`, `;`, `//`, `elif` lạc chỗ, `let mut`, `let x` thiếu `=`, tham số thiếu kiểu; tyck: `-> void`.
+- **Sửa**:
+  - `expect_punct(":")` nêu “thiếu `:` (cuối dòng điều kiện, kiểu tham số hoặc nhãn map); không dùng `{}` cho khối”.
+  - `expect_colon_dieu_kien` bắt `&`/`|` ⇒ `and`/`or`; `expect_punct` bắt `;` ở cuối câu ⇒ bỏ `;`.
+  - `stmt` chặn `//` (chú thích dùng `#`) và `elif`/`else` lạc chỗ; `let mut` ⇒ `var`; `let x` thiếu `=` ⇒ `let x = giá_trị`; tham số thiếu `:` ⇒ `x: int`.
+  - tyck: `-> void` ⇒ “dùng `-> ()` hoặc bỏ `->`” (giữ mã `VS0303`).
+- **Không làm**: `x++` (khó phân biệt `x + +y`, để vòng sau); `return` ngoài `fn` (cần chốt ngữ nghĩa cấp tệp).
+- **Test**: `st592_chan_doan` thêm 10 ca; `lang_it` **686→687**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 3 hàng nhóm thói quen C/JS/Python.
+
+### VD-699 — ST-633/634: trang regex + gợi ý tyck Option/arity/match *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: (a) `std.regex` có 11 hàm nhưng chỉ một mẩu `escape`+`captures` trong `thu-vien-chuan`, thiếu trang thực hành; (b) cặp Iceman/Muse rà tyck thấy `so sánh khác kiểu: `int?` và `int``, `hàm cần 2 đối số…`, `match thiếu nhánh: None` đúng nhưng không nói cách sửa.
+- **ST-633**: thêm `docs/xu-ly-regex.md` 7 mục, **5 khối ```python chạy thật**: validate SĐT, `captures`/`group`, `find_all`/`replace_all` (`$1`, `${ten}`), `split`/`escape`/`is_valid`, cờ inline + bẫy ASCII. `thu-vien-chuan` §4.6 thêm liên kết và đủ 11 hàm; `docs/README` + `getting-started` thêm dòng.
+- **ST-634** (chỉ hậu tố thông điệp, giữ mã `VS0412`/`VS0401`/`VS0402`):
+  - So sánh `Eq/Ne` và thứ tự: khi đúng một vế là `Option` và phần trong khớp vế kia, nêu “vế trái/phải là `Option`” + gợi ý `Some(…)`, `(x ?? …)`, hoặc `match` với `Some(v):`/`None:`.
+  - `??` vế trái không `Option`: thêm “bỏ `??` nếu không thể `None`, hoặc bọc `Some(…)`”.
+  - Arity hàm khai trong tệp: in chữ ký kỳ vọng từ `FnSig.params` (`tên: kiểu`, `= …` cho mặc định).
+  - `match` thiếu nhánh: nối ví dụ nhánh còn thiếu (`Some(v): …`/`None: …`, `Ok(v): …`/`Err(e): …`, `true:`/`false:`, hoặc `_: …`).
+- **Không làm**: không báo `None == Some(1)` — `None` là `Option[?]`, so sánh hợp lệ (runtime `false`); chặn sẽ là false-positive.
+- **Test**: `st592_chan_doan` thêm 4 ca dương + 1 ca âm `None == Some(1)`; `lang_it` **687→692**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**; doc-smoke **94 khối**, docs-check **269 liên kết / 68 tệp**.
