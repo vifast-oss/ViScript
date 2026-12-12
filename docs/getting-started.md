@@ -144,6 +144,12 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-tep.md`](xu-ly-tep.md).
 - HTTP client thực hành (get/get_resp/get_json, POST/request, timeout, cap):
   [`docs/xu-ly-http.md`](xu-ly-http.md).
+- Server HTTP + webhook đầu-cuối (JSON, `time.parse_with`, curl, triển khai):
+  [`docs/huong-dan-webhook.md`](huong-dan-webhook.md).
+- ETL CSV → JSON đầu-cuối (nhóm/tổng/sắp xếp, `proc.exit`, kiểm thử):
+  [`docs/huong-dan-etl.md`](huong-dan-etl.md).
+- API JSON + SQLite (CRUD `/notes`, `http.json`, `SqlValue`):
+  [`docs/huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
 - SQLite thực hành (in-memory, transaction, RowSet, metadata):
   [`docs/xu-ly-sqlite.md`](xu-ly-sqlite.md).
 - Regex thực hành (validate, nhóm bắt, thay thế, cờ inline):
