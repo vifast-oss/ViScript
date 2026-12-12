@@ -82,6 +82,11 @@ fn main():
   `m = m.insert(...)` (COW mỗi vòng). Đo release 20.000 cặp (median 7 lần): **2 ms** so với **16 ms** (~8x).
 - `list.sort` 1e5 `int` ~14 ms; `str.split` 1 MB ~14 ms (đã gồm dựng chuỗi gốc).
 - Vòng `for 0..1e6` rỗng ~24 ms — đừng tối ưu vi mô dưới ngưỡng này.
+- **Ca thật — reserve cho `str.split` (bị loại)**: benchmark `str_transform` (2000 vòng, ghim CPU,
+  median 5 lần): baseline **2,999–3,026 ms**; cấp đúng số phần bằng `Vec::with_capacity(s.split(sep).count())`
+  **2,881 ms** (−4,0%); cấp sẵn 16 chỗ **2,955 ms** (−1,5%); Python 1,35 ms. Dưới ngưỡng **≥5%** nên
+  **không nhận** — với 9 chuỗi ngắn, chi phí cấp `String` cho từng phần lớn hơn realloc của `Vec`.
+  Ghi lại kết quả âm để lần sau không thử lại mù.
 
 ```python
 use std.map

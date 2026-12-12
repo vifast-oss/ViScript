@@ -185,7 +185,20 @@ gói từ chối khi chương trình còn lỗi hoặc có đường dẫn khôn
 tên thiết bị Windows). Hiện gói mang **nguồn** (`kind = 1`); `kind = 2` dành cho bytecode ở phase
 sau. Chi tiết: [`cli.md`](cli.md) §2c, [`xu-ly-du-an.md`](xu-ly-du-an.md) §8.
 
-## 13. Làm sao trả JSON từ server?
+## 13. Có cách tự sửa lỗi không?
+
+Có, khi chẩn đoán kèm **gợi ý máy đọc được**: `vis check --fix app.vis` áp gợi ý vào tệp chính
+(vd `set.contains` → `has`) rồi kiểm lại. Xem trước bằng `--dry-run` (thoát 1 nếu còn gợi ý):
+
+```sh
+vis check --fix --dry-run app.vis
+vis check --fix app.vis
+```
+
+Chỉ sửa **tệp chính**, tệp phải ở dạng **NFC/LF** (CRLF bị từ chối), và chỉ chẩn đoán có
+`suggestion`; `--fix` không đi với `--json`/`--stdin`. Chi tiết: [`cli.md`](cli.md) §2.
+
+## 14. Làm sao trả JSON từ server?
 
 Handler của `http.serve`/`http.serve_once` trả `HttpResp`; dùng `http.json(status, value)` để
 mã hoá JSON compact và tự đặt `Content-Type: application/json`:
@@ -211,7 +224,7 @@ map literal của ViScript phải đồng nhất kiểu. Hướng dẫn đầu-c
 [`huong-dan-webhook.md`](huong-dan-webhook.md); chi tiết trần/kết nối:
 [`xu-ly-http.md`](xu-ly-http.md) §8.
 
-## 14. Nên đọc gì tiếp?
+## 15. Nên đọc gì tiếp?
 
 - Mới bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) và [`getting-started.md`](getting-started.md).
 - Tra nhanh cú pháp: [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
