@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-641`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-642`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **630** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **631** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -644,3 +644,4 @@
 | VD-639 | Sóng ST-559 F6: FastOp gộp 18 lệnh dựng khoá + `m.get(k) ?? def` + cộng (map_lookup) | đã chốt | 9272 |
 | VD-640 | Sóng ST-559b F7: FastOp gộp 13 lệnh `acc += m[str(k)] ?? def` với map/acc global (opt-bench) | đã chốt | 9280 |
 | VD-641 | Sóng ST-560: sáu hàm thư viện thường dùng (`list.find/position/any/all`, `map.keys_sorted`, `str.reverse`) | đã chốt | 9288 |
+| VD-642 | Sóng ST-564: `list.stdev` (độ lệch chuẩn dân số), giữ `xs.get()` là method lõi | đã chốt | 9297 |

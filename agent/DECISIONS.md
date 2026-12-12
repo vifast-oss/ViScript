@@ -9293,3 +9293,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st560_common` 2 ca interp≡VM (find/position/any/all + rỗng; keys_sorted + reverse Unicode/astral/rỗng); `stdid_tests`/`types_it` 348; `api_std_khop_code` PASS.
 - **Cổng**: `gate --fast` **PASS** (smoke **138/138** sau khi thêm `vi-du/don-thu-muc.vis` cho ST-557); `vis-diff 100000` **lech=0** (seed `3523158054`, 72,1 s). Docs/README/CHEAT/SPEC/thu-vien/web/COMPATIBILITY đồng bộ 348.
 - **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.
+
+### VD-642 — Sóng ST-564: `list.stdev` (độ lệch chuẩn dân số), giữ `xs.get()` là method lõi *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: sau VD-641, hai audit còn đề xuất `list.get` (Iceman) và `list.stdev` (Muse). `list.get` **trùng** method lõi `xs.get(i)` và làm vỡ test LSP `completion_khong_them_phuong_thuc_loi` (khẳng định `get` core-only) ⇒ **không thêm**; chỉ bổ sung `list.stdev`.
+- **Bổ sung**: `list.stdev(list[float]) -> float?` — độ lệch chuẩn **dân số**: rỗng ⇒ `None`; ngược lại `sqrt(Σ(x-mean)²/n)` với `mean` cộng trái→phải như `list.mean`; IEEE 754: `NaN` lan truyền, `±inf` thường ⇒ `NaN`, không trap; phần tử lạ ⇒ `VS0501` nêu vị trí. Append cuối registry; `API-STD = 349`, 26 module.
+- **Test**: `st564_common` parity interp≡VM — `xs.get(0/2/3/-1)` (method lõi) + `list.stdev` chuẩn `Some(2)` + rỗng `None`; `stdid_tests`/`types_it` 349; `api_std_khop_code` PASS.
+- **Cổng**: `gate --fast` **PASS** (smoke 138/138); `vis-diff 100000` **lech=0** (seed `3523158054`, 69,5 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.

@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **348 hàm / 26 module** (`API-STD = 348`, sau `ST-553/VD-632`
+Mốc hiện tại trên `main`: **349 hàm / 26 module** (`API-STD = 349`, sau `ST-553/VD-632`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -77,7 +77,7 @@ fn main():
 | Module | Nhóm | Hàm tiêu biểu |
 |---|---|---|
 | `std.str` | Chuỗi Unicode | `split`, `split_once`, `trim`, `reverse`, `replace`, `pad_left`, `parse_int`, `parse_float`, `chars`, `slice`, `to_fixed`, `is_alphabetic` |
-| `std.list` | Danh sách | `sort`, `sort_by`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `any`, `all`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
+| `std.list` | Danh sách | `sort`, `sort_by`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `any`, `all`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
 | `std.map` | Ánh xạ | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key` |
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
 | `std.fs` | Tệp/thư mục | `exists`, `size`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `rename` |
@@ -150,6 +150,8 @@ fn main():
     print(list.median([1.0, 2.0, 3.0, 4.0]))    # Some(2.5)
     let dem = list.frequency(["a", "b", "a"])    # {"a": 2, "b": 1}
     print(dem.get_or("a", 0))                    # 2
+    print(xs.get(9))                             # None (method lõi, âm/ngoài biên)
+    print(list.stdev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]))  # Some(2)
     print(list.find(xs, n => n > 2))             # Some(3)
     print(list.position(xs, n => n == 1))        # Some(1)
     print(list.any(xs, n => n == 4))             # true
