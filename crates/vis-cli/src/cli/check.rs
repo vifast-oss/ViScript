@@ -36,6 +36,21 @@ struct ChanDoanCheck {
     phu: String,
     /// **ST-110**: `"error"` hoặc `"warning"` (lấy từ `vis_diag::Code.severity`).
     severity: &'static str,
+    /// **ST-741 (VD-775)**: gợi ý sửa máy đọc được, đã quy về `dòng:cột` 1-based của **tệp chứa
+    /// chẩn đoán** (span gợi ý thường hẹp hơn span chẩn đoán, vd tên phương thức).
+    /// Box giữ `Err` nhỏ (clippy `result_large_err`) — cùng lý do `Diagnostic.suggestion`.
+    suggestion: Option<Box<GoiYSua>>,
+}
+
+/// **ST-741 (VD-775)** — gợi ý sửa đã quy về toạ độ dòng/cột để `check --json` phát ra.
+struct GoiYSua {
+    title: String,
+    replacement: String,
+    line: u32,
+    col: u32,
+    /// Kết thúc **exclusive** (cột ngay sau ký tự cuối), cùng quy ước LSP.
+    end_line: u32,
+    end_col: u32,
 }
 
 /// Tệp trong `check --json`: `rel` để khớp chẩn đoán, `hien` để in (tệp chính = đường dẫn đối số).
@@ -90,6 +105,7 @@ fn check_mode(path: &str, cho_ngoai: bool, kiem_kieu: bool) -> Result<(), ChanDo
             msg: format!("không đọc được: {e}"),
             phu: String::new(),
             severity: "error",
+            suggestion: None,
         });
     }
     let loaded = modules::load_full(path, cho_ngoai, kiem_kieu).map_err(loi_nap)?;
@@ -112,6 +128,7 @@ fn loi_nap(e: modules::LoadError) -> ChanDoanCheck {
         msg: e.to_string(),
         phu: String::new(),
         severity: "error",
+        suggestion: None,
     }
 }
 
@@ -166,6 +183,7 @@ fn check_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Result<
         msg: d.message.clone(),
         phu,
         severity: severity_cua(d.code.severity),
+        suggestion: None,
     })
 }
 
@@ -211,6 +229,7 @@ fn ket_qua_loi(path: &str, msg: String) -> KetQuaCheck {
             msg,
             phu: String::new(),
             severity: "error",
+            suggestion: None,
         }],
     }
 }
@@ -254,6 +273,20 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
                 continue;
             }
         }
+        let suggestion = d.suggestion.as_ref().and_then(|g| {
+            let text = loaded.files.iter().find(|f| &f.rel == rel)?.text.as_str();
+            let (line, col) = vis_loader::modules::vi_tri(text, g.span);
+            let (end_line, end_col) =
+                vis_loader::modules::vi_tri(text, vis_syntax::Span::new(g.span.end, g.span.end));
+            Some(Box::new(GoiYSua {
+                title: g.title.clone(),
+                replacement: g.replacement.clone(),
+                line,
+                col,
+                end_line,
+                end_col,
+            }))
+        });
         diags.push(ChanDoanCheck {
             ma,
             line: d.line,
@@ -261,6 +294,7 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
             msg: d.message.clone(),
             phu,
             severity: severity_cua(d.code.severity),
+            suggestion,
         });
     }
     let files = thu_tu
@@ -333,13 +367,27 @@ fn xuat_check_json(kqs: &[KetQuaCheck]) -> ExitCode {
                 files.push(',');
             }
             files.push_str(&format!(
-                "{{\"code\":\"{}\",\"line\":{},\"col\":{},\"severity\":\"{}\",\"message\":\"{}\"}}",
+                "{{\"code\":\"{}\",\"line\":{},\"col\":{},\"severity\":\"{}\",\"message\":\"{}\"",
                 json_esc::esc(x.ma),
                 x.line,
                 x.col,
                 x.severity,
                 json_esc::esc(&x.msg)
             ));
+            // **ST-741 (VD-775)**: khoá **tuỳ chọn** — vắng mặt khi chẩn đoán không có gợi ý,
+            // nên đầu ra của chẩn đoán cũ **byte-identical**.
+            if let Some(g) = &x.suggestion {
+                files.push_str(&format!(
+                    ",\"suggestion\":{{\"title\":\"{}\",\"replacement\":\"{}\",\"line\":{},\"col\":{},\"end_line\":{},\"end_col\":{}}}",
+                    json_esc::esc(&g.title),
+                    json_esc::esc(&g.replacement),
+                    g.line,
+                    g.col,
+                    g.end_line,
+                    g.end_col
+                ));
+            }
+            files.push('}');
         }
         files.push_str("]}");
     }

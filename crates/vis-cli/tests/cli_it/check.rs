@@ -507,3 +507,34 @@ fn thu_muc_tep_rong_va_non_utf8() {
     assert!(ls2[3].starts_with("# không đọc được:"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// **ST-741a (VD-775)** — `check --json` phát `suggestion` có cấu trúc khi chẩn đoán có gợi ý;
+/// khoá **vắng mặt** khi không có (đầu ra cũ byte-identical).
+#[test]
+fn json_co_goi_y_sua_co_cau_truc() {
+    let d = tmp_dir("goi-y");
+    let p = d.join("a.vis");
+    std::fs::write(
+        &p,
+        "fn main():\n    let s = [1, 2, 3].to_set()\n    print(s.contains(1))\n",
+    )
+    .expect("ghi tệp");
+    let o = run_strs(&["--json", p.to_str().unwrap()]);
+    let out = stdout(&o);
+    assert_eq!(o.status.code(), Some(1), "{out}");
+    assert!(
+        out.contains(
+            r#""suggestion":{"title":"Thay `contains` bằng `has`","replacement":"has","line":3,"col":13,"end_line":3,"end_col":21}"#
+        ),
+        "thiếu suggestion đúng toạ độ: {out}"
+    );
+    let q = d.join("b.vis");
+    std::fs::write(&q, "fn main():\n    let x: int = \"a\"\n").expect("ghi tệp");
+    let o2 = run_strs(&["--json", q.to_str().unwrap()]);
+    let out2 = stdout(&o2);
+    assert!(
+        !out2.contains("suggestion"),
+        "chẩn đoán không có gợi ý thì không được có khoá: {out2}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}

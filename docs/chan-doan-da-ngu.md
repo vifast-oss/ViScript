@@ -71,6 +71,9 @@ mới là thứ đổi theo ngôn ngữ.
   `VBC1`, `Value`, `API-STD`, `API-CODES`.
 - Tiêu chí nghiệm thu: toàn bộ `test/sem`, `test/std`, `diag_cmp`, `--json` giữ byte-y-hệt;
   thêm test “mã + tham số” cho 10 câu mẫu.
+- **Đã làm một phần (ST-741/VD-775)**: `Diagnostic.suggestion` (B5c) nay được `vis check --json`
+  phát ra thành `suggestion` có cấu trúc (`title`, `replacement`, `line/col/end_line/end_col`);
+  khoá **tuỳ chọn** nên chẩn đoán không có gợi ý giữ nguyên byte. Phần `msg_id` + `args` vẫn còn.
 
 ### Pha 2 — Dịch theo nhóm mã
 

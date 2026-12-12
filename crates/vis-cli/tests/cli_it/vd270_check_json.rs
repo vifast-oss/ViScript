@@ -4,6 +4,8 @@
 //! Hình dạng (một object **nén**, đúng **một dòng** + newline cuối, stdout):
 //! `{"ok":true|false,"files":[{"file":"…","diagnostics":[{"code":"VS0xxx","line":L,"col":C,
 //! "severity":"error|warning","message":"…"}]}]}`.
+//! **ST-741 (VD-775)** thêm khoá **tuỳ chọn** `suggestion` (khi có gợi ý); chẩn đoán không có
+//! gợi ý giữ nguyên byte, nên các hằng `KIEU_*` dưới đây không đổi.
 //! - `files` theo **thứ tự đối số** (mỗi đối số một mục; module theo `use` nằm cùng mục tệp chính);
 //! - `diagnostics` theo **thứ tự phát hiện**, `line`/`col` **1-based**;
 //! - exit 0 (sạch) / 1 (có chẩn đoán không mềm) / 2 (dùng sai, IO);

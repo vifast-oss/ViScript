@@ -55,14 +55,23 @@ Mặc định `vis check` in TAP (`ok 1 - <tệp>` / `not ok 1 - <tệp>` + ch�
 
 ```json
 {"ok":false,"files":[{"file":"app.vis","diagnostics":[
-  {"code":"VS0412","line":3,"col":9,"severity":"error","message":"…"}
+  {"code":"VS0412","line":3,"col":11,"severity":"error","message":"…",
+   "suggestion":{"title":"Thay `contains` bằng `has`","replacement":"has",
+                 "line":3,"col":13,"end_line":3,"end_col":21}}
 ]}]}
 ```
+
+`diagnostics[]` có thể kèm `suggestion` (tuỳ chọn) — gợi ý sửa **máy đọc được**: `title` để hiện,
+`replacement` thay vào vùng `[line:col, end_line:end_col)` (1-based, kết thúc **exclusive** như LSP).
+Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra cũ giữ nguyên byte).
 
 Dùng `jq` để lấy mã:
 
 ```sh
 vis check --json app.vis | jq -r '.files[].diagnostics[].code' | sort -u
+# xem gợi ý sửa (nếu có)
+vis check --json app.vis | jq -r '.files[].diagnostics[] | select(.suggestion)
+  | "\(.suggestion.line):\(.suggestion.col) \(.suggestion.title) → \(.suggestion.replacement)"'
 ```
 
 ## 2b. Tự chạy lại khi sửa: `vis watch`
