@@ -9284,3 +9284,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`, median 9): `opt-bench` **17→9 ms (−47,1%)**; `mapbench/map_lookup/listbench/trim-matches/writebench/fib_rec/sieve` **0,0%**; stdout không đổi.
 - **Test**: 2 test (local hit/miss/âm `-7`; global hit 100+40=140) — gate `--fast` PASS sau khi dọn `/tmp` đầy đĩa (lỗi `Disk quota exceeded` của `vis-up`, không phải logic); `vis-diff 100000` **lech=0** (seed `3523158054`, 69,0 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; API-STD 342; không dep mới.
+
+### VD-641 — Sóng ST-560: sáu hàm thư viện thường dùng (`list.find/position/any/all`, `map.keys_sorted`, `str.reverse`) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit cặp Iceman/Muse trên `API-STD = 342` tìm hàm thiếu. Iceman đề xuất nhóm `list` (get/find/position/any/all), Muse đề xuất `str.reverse`, `map.keys_sorted`, `time.format`, `fs.modified`, `list.stdev`. Chốt 6 hàm **rẻ, ít trùng method, dùng thường xuyên**; loại `list.get` (đã có method `xs.get(i)`), `time.format`/`fs.modified` (đụng trait/host, để sóng sau), `list.stdev` (ROI thấp).
+- **Bổ sung**: `list.find(list[T], fn(T)->bool) -> T?`, `list.position(...) -> int?`, `list.any(...) -> bool`, `list.all(...) -> bool` (rỗng ⇒ `false`/`true` — vacuous truth), `map.keys_sorted(map[K,V]) -> list[K]` (sắp theo `cmp_value`, khoá không so được ⇒ `VS0501`), `str.reverse(str) -> str` (đảo **scalar** Unicode, không byte/grapheme). Append **cuối** registry; `API-STD = 348`, 26 module.
+- **Ngữ nghĩa**: callback gọi **đúng một lần** mỗi phần tử, dừng sớm khi đã chắc; trap của callback lan truyền; `find/position` không khớp ⇒ `None` (không trap).
+- **Test**: `st560_common` 2 ca interp≡VM (find/position/any/all + rỗng; keys_sorted + reverse Unicode/astral/rỗng); `stdid_tests`/`types_it` 348; `api_std_khop_code` PASS.
+- **Cổng**: `gate --fast` **PASS** (smoke **138/138** sau khi thêm `vi-du/don-thu-muc.vis` cho ST-557); `vis-diff 100000` **lech=0** (seed `3523158054`, 72,1 s). Docs/README/CHEAT/SPEC/thu-vien/web/COMPATIBILITY đồng bộ 348.
+- **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.
