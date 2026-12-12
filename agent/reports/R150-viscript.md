@@ -489,3 +489,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-bao-mat.md`: `VS0604` trap, `..`/symlink/`canonicalize` (openat2), `proc.run` không shell, `cap[Proc]` không allowlist, SQL `?` + transaction, HTTPS/cert, secret chỉ log độ dài, HMAC + `ct_eq`, `seeded`/`rand.bytes` không CSPRNG, base64/hex không mã hoá.
 - `docs/xu-ly-du-lieu-lon.md`: `fs.read*`/`csv.parse`/NDJSON eager (fs không trần 8 MiB), `fs.size`, đếm/tổng theo dòng, `append`/`write_lines`, CSV cả chuỗi, NDJSON lặp `decode`, `chunk`, SQLite `begin`+`execute(?)`+`commit`.
 - `doc-python-smoke` **211 khối**; `docs-check` **361 liên kết / 89 tệp**.
+
+## 77. Phụ lục — method chuỗi Python có tham số phụ (`ST-669`, `VD-723`)
+
+- `s.replace(a,b,n)` ⇒ `str.replace_n(s, a, b, n)`; `s.split(sep,n)` ⇒ `str.splitn(s, sep, n)`; `s.find(sub,start)` ⇒ `str.slice` rồi `find`.
+- Gợi ý `list.remove` nói rõ bỏ theo giá trị (`filter`) vs theo chỉ số (`remove_at`).
+- `lang_it` **700→701**; gate PASS, `vis-diff 100000` `lech=0`.

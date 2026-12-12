@@ -9960,3 +9960,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **ST-665**: `docs/xu-ly-du-lieu-lon.md` 7 mục, **5 khối** — mọi `fs.read*`/`csv.parse`/NDJSON đều eager (fs không trần 8 MiB), `fs.size` trước khi đọc, đếm/tổng theo dòng, `append`/`write_lines`, CSV parse cả chuỗi (field nhiều dòng), NDJSON lặp `decode` cứu dòng hỏng, `chunk`, SQLite `begin`+`execute(?)`+`commit`.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy trap traversal/symlink, SQL payload, `ct_eq`, TLS tự ký/hết hạn, và đo `fs.read` tệp 8 MiB vẫn Ok.
 - **Cổng docs**: `doc-python-smoke` **211 khối OK**; `docs-check` **361 liên kết / 89 tệp**.
+
+### VD-723 — ST-669: gợi ý method chuỗi Python có tham số phụ *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Python cho `s.replace(old,new,count)`, `s.split(sep,maxsplit)`, `s.find(sub,start)`; ViScript tách thành `str.replace_n`, `str.splitn`, và `find` chỉ 1 đối số — checker chỉ báo “cần N đối số”.
+- **Sửa**: `tyck/expr/goi.rs` nhánh `Str` thêm gợi ý cho `split`; `tyck/expr/phu.rs` `kiem_std_method` thêm gợi ý cho `str.replace`/`str.find`; đổi câu gợi ý list `remove` để phân biệt **bỏ theo giá trị** (`filter`) và **theo chỉ số** (`list.remove_at`).
+- **Test**: `st592_chan_doan` thêm 1 test 3 ca (replace/split/find); `lang_it` **700→701**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 3 hàng.

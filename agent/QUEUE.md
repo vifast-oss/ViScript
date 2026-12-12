@@ -3078,3 +3078,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-666 | **(ST-666 · `VD-721`) gợi ý `get(k, mặc_định)` kiểu Python** | ST-665 / VD-721 | 0,1 ngày | DONE | DONE: map⇒get_or, list⇒??; lang_it 700; gate PASS, diff lech=0 |
 | ST-664 | **(ST-664 · `VD-722`) trang `docs/xu-ly-bao-mat.md`** | ST-663 / VD-722 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối; traversal/SQL/TLS/secret; smoke 211, docs 361/89 |
 | ST-665 | **(ST-665 · `VD-722`) trang `docs/xu-ly-du-lieu-lon.md`** | ST-664 / VD-722 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối; eager I/O, CSV/NDJSON, SQLite; smoke 211, docs 361/89 |
+| ST-669 | **(ST-669 · `VD-723`) gợi ý method chuỗi Python có tham số phụ** | ST-666 / VD-723 | 0,1 ngày | DONE | DONE: replace⇒replace_n, split⇒splitn, find⇒slice+find; lang_it 701; gate PASS, diff lech=0 |
