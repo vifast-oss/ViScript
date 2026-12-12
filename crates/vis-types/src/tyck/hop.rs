@@ -110,6 +110,20 @@ impl<'a> Checker<'a> {
             // ST-35: `Hop[T]` — thay ràng buộc đã biết; khớp theo **instantiation** (id riêng) nên
             // `Hop[int]` ≠ `Hop[str]`; chưa suy được `T` ⇒ **bỏ qua** (giữ hành vi xoá kiểu ST-28).
             Type::TypeRef { name, args } if !args.is_empty() => {
+                // **ST-706 (VD-757)**: `tuple[K, V]` ở **vị trí tham số** (vd
+                // `map.from_entries`) — khớp cấu trúc theo arity rồi buộc từng biến kiểu.
+                // Trước đây tuple chỉ đi qua `thay_gen` ở vị trí **trả** nên `K`/`V` chưa suy.
+                if name == "tuple" {
+                    if let Type::TypeRef { name: n2, args: a2 } = that {
+                        if n2 == "tuple" && a2.len() == args.len() {
+                            return args
+                                .iter()
+                                .zip(a2.iter())
+                                .all(|(m, t)| self.hop_nhat(m, t, gens, bang, ten, span));
+                        }
+                    }
+                    return self.hop_nhat_loi(mau, that, ten, span);
+                }
                 // ST-412e: `stream[T]` có thể còn ở dạng TypeRef trong raw param.
                 if name == "stream" && args.len() == 1 {
                     return match that {

@@ -105,6 +105,47 @@ fn entries_lambda_kieu_khoa_va_gia_tri_suy_ra() {
 }
 
 #[test]
+fn from_entries_nghich_dao_entries_va_last_wins() {
+    let src = r#"use std.map
+fn main():
+    let m = map.from_entries([("b", 2), ("a", 1), ("b", 9)])
+    print(m, m.get("b"), m.len())
+    print(map.from_entries(m.entries()))
+    let rong: map[str, int] = map.from_entries([])
+    print(rong, rong.len())
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    assert_eq!(
+        o,
+        "{\"b\": 9, \"a\": 1} Some(9) 2\n{\"b\": 9, \"a\": 1}\n{} 0\n"
+    );
+}
+
+#[test]
+fn from_entries_chan_list_khong_phai_cap_va_suy_k_v() {
+    let d = super::TamDir::moi("vis-map-from-entries-chan");
+    let p = d.0.join("main.vis");
+    std::fs::write(
+        &p,
+        "use std.map\nfn main():\n    print(map.from_entries([[1, 2]]))\n",
+    )
+    .expect("ghi tệp");
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .arg("check")
+        .arg(&p)
+        .output()
+        .expect("chạy vis check");
+    let out = format!(
+        "{}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+    assert!(out.contains("VS0412"), "thiếu VS0412: {out}");
+    assert!(out.contains("cần `tuple[K, V]`, được `list[int]`"), "{out}");
+}
+
+#[test]
 fn entries_chan_sai_do_i_va_sai_receiver() {
     let out = check(
         "vis-map-entries-arity",

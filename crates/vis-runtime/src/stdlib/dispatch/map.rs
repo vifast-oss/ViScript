@@ -13,6 +13,37 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         }
         // **VD-270 (map-contains-key)**: khoá có mặt theo `eq` cấu trúc như `map.has`.
         StdId::MapContainsKey => mapcontainskey::goi(name, args, span),
+        // **ST-706 (VD-757)**: `map.from_entries(pairs)` — mỗi phần tử là cặp 2 phần tử
+        // (tuple lúc chạy dùng chung mã hoá `Value::list`, như `list.enumerate`/`m.entries()`).
+        // `VisMap::from_pairs` last-wins tại chỗ (giữ khoá gốc + vị trí chèn đầu) ⇒ O(n).
+        StdId::MapFromEntries => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut pairs: Vec<(Value, Value)> = Vec::with_capacity(xs.len());
+            for (i, v) in xs.iter().enumerate() {
+                let Value::List(kv) = v else {
+                    return Err(loi(
+                        format!(
+                            "`{name}`: phần tử {i} cần cặp `(khoá, giá trị)`, được `{}`",
+                            v.show()
+                        ),
+                        span,
+                    ));
+                };
+                if kv.len() != 2 {
+                    return Err(loi(
+                        format!(
+                            "`{name}`: phần tử {i} cần đúng 2 phần tử, được {}",
+                            kv.len()
+                        ),
+                        span,
+                    ));
+                }
+                pairs.push((kv[0].clone(), kv[1].clone()));
+            }
+            Ok(Value::Map(std::rc::Rc::new(
+                vis_core::value::VisMap::from_pairs(pairs),
+            )))
+        }
         StdId::MapKeys | StdId::MapValues => {
             let kv = ban_do(name, &args[0], 0, span)?;
             let out: Vec<Value> = if name == "map.keys" {

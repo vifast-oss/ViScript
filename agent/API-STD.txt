@@ -197,6 +197,7 @@ log.warn	(str) -> Result[(), Error]
 log.with_fields	(str, str, map[str, str]) -> Result[(), Error]
 map.contains_key	(map[K, V], K) -> bool
 map.filter	(map[T, K], fn(K, V) -> bool) -> map[T, K]
+map.from_entries	(list[tuple[K, V]]) -> map[K, V]
 map.get	(map[K, V], K) -> V?
 map.get_or	(map[K, V], K, V) -> V
 map.insert	(map[K, V], K, V) -> map[K, V]

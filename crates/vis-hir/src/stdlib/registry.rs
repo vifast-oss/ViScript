@@ -154,6 +154,9 @@ std_registry! {
     MapContainsKey => "map.contains_key": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Var(1)] -> Ty::Bool,
     MapKeys => "map.keys": [Ty::Map(&Ty::Var(1), &Ty::Var(2))] -> Ty::List(&Ty::Var(1)),
     MapValues => "map.values": [Ty::Map(&Ty::Var(1), &Ty::Var(2))] -> Ty::List(&Ty::Var(2)),
+    // **ST-706 (VD-757)**: nghịch đảo của `m.entries()`; `VisMap::from_pairs` lo last-wins
+    // (giữ vị trí chèn đầu) nên dựng map O(n), không COW lặp như `m = m.insert(...)`.
+    MapFromEntries => "map.from_entries": [Ty::List(&Ty::Tuple(&[Ty::Var(1), Ty::Var(2)]))] -> Ty::Map(&Ty::Var(1), &Ty::Var(2)),
     MapMerge => "map.merge": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Map(&Ty::Var(1), &Ty::Var(2)),] -> Ty::Map(&Ty::Var(1), &Ty::Var(2)),
     MapGetOr => "map.get_or": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Var(1), Ty::Var(2)] -> Ty::Var(2),
     MapRemove => "map.remove": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Var(1)] -> Ty::Map(&Ty::Var(1), &Ty::Var(2)),
