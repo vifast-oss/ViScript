@@ -195,3 +195,14 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `env.*`/`io.eprintln`, `math.*`, 9 hàm metadata `sqlite.*`, `http.*_timeout`/`patch`,
   `net.connect_timeout`, `crypto.sha512_bytes`, `rand.bool/float`, `semver.is_valid`.
   Bây giờ **401/401** tên hàm có mặt trong `docs/` (0 thiếu).
+
+## 11. Pha B — B5a: completion phương thức lõi (ST-727)
+
+- `crates/vis-lsp/src/features/goi_y.rs`: `goi_y_phuong_loi` gộp hai nguồn — `FUNCS` (sugar
+  `std.<module>.*`) và `builtin_method::METHODS` (phương thức lõi **không** có hàm std tương ứng),
+  khử trùng theo label, giữ detail `FUNCS` khi cả hai có. Trước lát này chỉ `set`/`stream` được ghép,
+  nên `xs.` thiếu `get`/`push`, `m.` thiếu `entries`, `s.` thiếu `len`.
+- Test: cập nhật ca 10 (`completion_them_phuong_thuc_loi`) + 2 ca mới (list có `get`/`push`,
+  map có `entries`; `is_empty` không trùng). `cargo test -p vis-lsp`: **185 PASS**.
+- Không đụng compiler/runtime/VM, không đổi `API-STD`/`VBC1`/`Value`; `vis-diff` không bắt buộc.
+- Phần còn lại của B5 (quick-fix `cap[...]`, gợi ý chẩn đoán có cấu trúc) **chưa làm**.
