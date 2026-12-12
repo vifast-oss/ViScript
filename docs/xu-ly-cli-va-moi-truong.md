@@ -6,6 +6,9 @@ Trang này đi từ nhận đối số, đọc biến môi trường, I/O chuẩ
 các bẫy về `stderr`, mã thoát và `cap[Proc]`. Lưu ý: `vis run x.vis -- a b` mới chuyển `a b`
 vào `main`.
 
+Bài đầu-cuối CLI + JSON (subcommand, `proc.exit`, kiểm thử shell):
+[`huong-dan-cli-todo.md`](huong-dan-cli-todo.md).
+
 ## 1. Nhận đối số: `main(argv)` và `--`
 
 Đối số sau `--` **đầu tiên** vào `main(argv: list[str])`, **không** kèm tên chương trình.
