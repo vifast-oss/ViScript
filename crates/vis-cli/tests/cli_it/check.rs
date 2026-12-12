@@ -577,3 +577,23 @@ fn fix_ap_dung_goi_y_va_dry_run() {
     assert_eq!(o.status.code(), Some(2), "{}", stderr(&o));
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-754a (VD-788)** — `check --fix` sửa cả module được `use` (không chỉ tệp chính).
+#[test]
+fn fix_ap_dung_cho_module() {
+    let d = tmp_dir("fixmod");
+    let phu = d.join("phu.vis");
+    std::fs::write(
+        &phu,
+        "pub fn f(xs: list[int]) -> bool:\n    let s = xs.to_set()\n    s.contains(1)\n",
+    )
+    .expect("ghi module");
+    let m = d.join("main.vis");
+    std::fs::write(&m, "use ./phu\n\nfn main():\n    print(f([1, 2]))\n").expect("ghi main");
+    let o = run_strs(&["--fix", m.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(0), "{}{}", stdout(&o), stderr(&o));
+    let sau = std::fs::read_to_string(&phu).unwrap();
+    assert!(sau.contains("s.has(1)"), "{sau}");
+    assert!(!sau.contains("contains"), "{sau}");
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -67,8 +67,8 @@ Mặc định `vis check` in TAP (`ok 1 - <tệp>` / `not ok 1 - <tệp>` + ch�
 `replacement` thay vào vùng `[line:col, end_line:end_col)` (1-based, kết thúc **exclusive** như LSP).
 Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra cũ giữ nguyên byte).
 
-`vis check --fix` áp các gợi ý đó vào **tệp chính** (gợi ý ở tệp phụ bị bỏ qua): sắp theo offset,
-bỏ gợi ý chồng lấn, ghi rồi kiểm lại và in TAP còn lại. Tệp phải ở dạng **NFC/LF** (span byte trỏ
+`vis check --fix` áp các gợi ý đó vào **mọi tệp của chương trình** (tệp chính + module được `use`):
+mỗi tệp sắp theo offset, bỏ gợi ý chồng lấn, ghi rồi kiểm lại và in TAP còn lại. Tệp phải ở dạng **NFC/LF** (span byte trỏ
 vào văn bản đã chuẩn hoá; CRLF/không NFC ⇒ exit 2, không sửa). `--dry-run` không ghi, thoát 1 nếu
 còn gợi ý; `--fix` không đi với `--json`/`--stdin`.
 

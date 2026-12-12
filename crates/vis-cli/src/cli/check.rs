@@ -11,7 +11,7 @@ fn usage_check_text() -> String {
     s.push('\n');
     s.push_str("  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)");
     s.push('\n');
-    s.push_str("  --fix [--dry-run]: áp gợi ý sửa của tệp chính (cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin");
+    s.push_str("  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin");
     s.push('\n');
     s
 }
@@ -62,6 +62,8 @@ struct GoiYSua {
 struct TepJson {
     rel: String,
     hien: String,
+    /// **ST-754a (VD-788)**: đường dẫn tuyệt đối để `--fix` sửa cả module được `use`.
+    abs: String,
 }
 
 /// Kết quả `check_all`: **mọi tệp đã nạp** (chính trước, module theo thứ tự `use`) + chẩn đoán.
@@ -226,6 +228,7 @@ fn ket_qua_loi(path: &str, msg: String) -> KetQuaCheck {
         files: vec![TepJson {
             rel: path.to_string(),
             hien: path.to_string(),
+            abs: path.to_string(),
         }],
         diags: vec![ChanDoanCheck {
             ma: "VS0201",
@@ -306,13 +309,19 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
     }
     let files = thu_tu
         .into_iter()
-        .map(|rel| TepJson {
-            hien: if rel == root {
+        .map(|rel| {
+            let abs = loaded
+                .files
+                .iter()
+                .find(|f| f.rel == rel)
+                .map(|f| f.path.to_string_lossy().into_owned())
+                .unwrap_or_else(|| rel.clone());
+            let hien = if rel == root {
                 path.to_string()
             } else {
                 rel.clone()
-            },
-            rel,
+            };
+            TepJson { hien, rel, abs }
         })
         .collect();
     KetQuaCheck { files, diags }
@@ -478,11 +487,52 @@ fn run_check_stdin(
     }
 }
 
-/// **ST-751a (VD-785)** — `vis check --fix [--dry-run] <tệp…>`: áp `Diagnostic.suggestion`
-/// (B5c/`VD-764`) vào **tệp chính**. Chỉ sửa khi văn bản đang là NFC/LF (span byte trỏ vào văn
-/// bản đã chuẩn hoá); gợi ý ở **tệp phụ** bị bỏ qua (in TAP của tệp chính như thường).
-/// Thứ tự: sắp theo offset, bỏ gợi ý chồng lấn, áp từ phải sang trái. `--dry-run` không ghi,
-/// thoát 1 nếu còn gợi ý; áp xong kiểm lại và in TAP còn lại.
+/// **ST-751a (VD-785)** / **ST-754a (VD-788)** — `vis check --fix [--dry-run] <tệp…>`:
+/// áp `Diagnostic.suggestion` (B5c/`VD-764`) vào **mọi tệp của chương trình** (tệp chính + module
+/// được `use`). Chỉ sửa khi văn bản đang là NFC/LF (span byte trỏ vào văn bản đã chuẩn hoá).
+/// Mỗi tệp: sắp theo offset, bỏ gợi ý chồng lấn, áp từ phải sang trái. `--dry-run` không ghi,
+/// thoát 1 nếu còn gợi ý; áp xong kiểm lại tệp chính và in TAP còn lại.
+fn sua_mot_tep(
+    hien: &str,
+    abs: &str,
+    mut sua: Vec<(&GoiYSua, usize, usize)>,
+    dry_run: bool,
+) -> Result<usize, String> {
+    let raw = std::fs::read_to_string(abs).map_err(|e| format!("không đọc được `{hien}`: {e}"))?;
+    if raw.contains("\r\n") || vis_syntax::lex::normalize_source(&raw) != raw {
+        return Err(format!(
+            "`{hien}` không ở dạng NFC/LF — không sửa để tránh lệch vị trí"
+        ));
+    }
+    sua.retain(|(_, a, b)| a < b && *b <= raw.len());
+    sua.sort_by_key(|(_, a, _)| *a);
+    let mut giu: Vec<(&GoiYSua, usize, usize)> = Vec::new();
+    let mut cuoi = 0usize;
+    for (g, a, b) in sua {
+        if a >= cuoi {
+            cuoi = b;
+            giu.push((g, a, b));
+        }
+    }
+    if giu.is_empty() {
+        return Ok(0);
+    }
+    if dry_run {
+        eprintln!("vis check --fix: {hien}: {} gợi ý sẽ sửa", giu.len());
+        for (g, _, _) in &giu {
+            eprintln!("  {}:{} {} -> {}", g.line, g.col, g.title, g.replacement);
+        }
+        return Ok(giu.len());
+    }
+    let mut moi = raw;
+    for (g, a, b) in giu.iter().rev() {
+        moi.replace_range(*a..*b, &g.replacement);
+    }
+    std::fs::write(abs, &moi).map_err(|e| format!("không ghi được `{hien}`: {e}"))?;
+    eprintln!("vis check --fix: {hien}: đã sửa {} gợi ý", giu.len());
+    Ok(giu.len())
+}
+
 fn run_check_fix(args: &[&String], cho_ngoai: bool, kiem_kieu: bool, dry_run: bool) -> ExitCode {
     let mut tap = String::from("TAP version 13\n");
     tap.push_str(&format!("1..{}\n", args.len()));
@@ -490,91 +540,49 @@ fn run_check_fix(args: &[&String], cho_ngoai: bool, kiem_kieu: bool, dry_run: bo
     let mut dung_sai = false;
     for (i, path) in args.iter().enumerate() {
         let kq = check_all(path.as_str(), cho_ngoai, kiem_kieu);
-        let raw = match std::fs::read_to_string(path.as_str()) {
-            Ok(s) => s,
-            Err(e) => {
-                eprintln!("vis check --fix: không đọc được `{path}`: {e}");
-                tap.push_str(&format!(
-                    "not ok {} - {path}\n# --fix: không đọc được tệp\n",
-                    i + 1
-                ));
-                dung_sai = true;
+        let mut tong = 0usize;
+        for tep in &kq.files {
+            let mut sua: Vec<(&GoiYSua, usize, usize)> = Vec::new();
+            for d in &kq.diags {
+                let rel = if d.phu.is_empty() {
+                    kq.files[0].rel.as_str()
+                } else {
+                    d.phu.as_str()
+                };
+                if rel != tep.rel {
+                    continue;
+                }
+                if let Some(g) = &d.suggestion {
+                    if g.start < g.end {
+                        sua.push((g, g.start, g.end));
+                    }
+                }
+            }
+            if sua.is_empty() {
                 continue;
             }
-        };
-        if raw.contains("\r\n") || vis_syntax::lex::normalize_source(&raw) != raw {
-            eprintln!(
-                "vis check --fix: `{path}` không ở dạng NFC/LF — không sửa để tránh lệch vị trí"
-            );
-            tap.push_str(&format!(
-                "not ok {} - {path}\n# --fix: tệp không ở dạng NFC/LF\n",
-                i + 1
-            ));
-            dung_sai = true;
-            continue;
-        }
-        let mut sua: Vec<(&GoiYSua, usize, usize)> = Vec::new();
-        for d in &kq.diags {
-            if !d.phu.is_empty() {
-                continue;
-            }
-            if let Some(g) = &d.suggestion {
-                if g.start < g.end && g.end <= raw.len() {
-                    sua.push((g, g.start, g.end));
+            match sua_mot_tep(&tep.hien, &tep.abs, sua, dry_run) {
+                Ok(n) => tong += n,
+                Err(msg) => {
+                    eprintln!("vis check --fix: {msg}");
+                    dung_sai = true;
                 }
             }
         }
-        sua.sort_by_key(|(_, a, _)| *a);
-        let mut giu: Vec<(&GoiYSua, usize, usize)> = Vec::new();
-        let mut cuoi = 0usize;
-        for (g, a, b) in sua {
-            if a >= cuoi {
-                cuoi = b;
-                giu.push((g, a, b));
-            }
-        }
-        if giu.is_empty() {
+        if tong > 0 && dry_run {
+            tap.push_str(&format!(
+                "not ok {} - {path}\n# có {tong} gợi ý sửa (--fix để áp dụng)\n",
+                i + 1
+            ));
+            failed = true;
+        } else {
             let (dong, f) = match check_mode(path.as_str(), cho_ngoai, kiem_kieu) {
                 Ok(()) => (format!("ok {} - {path}\n", i + 1), false),
                 Err(d) => (dong_not_ok(i + 1, path, &d), true),
             };
             tap.push_str(&dong);
             failed |= f;
-            continue;
         }
-        if dry_run {
-            eprintln!("vis check --fix: {path}: {} gợi ý sẽ sửa", giu.len());
-            for (g, _, _) in &giu {
-                eprintln!("  {}:{} {} -> {}", g.line, g.col, g.title, g.replacement);
-            }
-            tap.push_str(&format!(
-                "not ok {} - {path}\n# có {} gợi ý sửa (--fix để áp dụng)\n",
-                i + 1,
-                giu.len()
-            ));
-            failed = true;
-            continue;
-        }
-        let mut moi = raw.clone();
-        for (g, a, b) in giu.iter().rev() {
-            moi.replace_range(*a..*b, &g.replacement);
-        }
-        if let Err(e) = std::fs::write(path.as_str(), &moi) {
-            eprintln!("vis check --fix: không ghi được `{path}`: {e}");
-            tap.push_str(&format!(
-                "not ok {} - {path}\n# --fix: không ghi được tệp\n",
-                i + 1
-            ));
-            dung_sai = true;
-            continue;
-        }
-        eprintln!("vis check --fix: {path}: đã sửa {} gợi ý", giu.len());
-        let (dong, f) = match check_mode(path.as_str(), cho_ngoai, kiem_kieu) {
-            Ok(()) => (format!("ok {} - {path}\n", i + 1), false),
-            Err(d) => (dong_not_ok(i + 1, path, &d), true),
-        };
-        tap.push_str(&dong);
-        failed |= f;
     }
     if !xuat_stdout(&tap) {
         return ExitCode::from(2);
