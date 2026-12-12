@@ -231,3 +231,15 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - Ba module trước đây không có mẫu nào (`hash`, `ini`, `proc`) nay đã có; smoke tăng
   **196 → 250 ca** (mục tiêu ban đầu 7 ca, sau bổ sung tiếp 5 ví dụ), tất cả **250/250 PASS**;
   mục lục `vi-du/README.md` và link từ `thu-vien-chuan` đã cập nhật.
+
+## 13. Pha B — B5b: quick-fix `cap[...]` cho `main` (ST-728)
+
+- `crates/vis-lsp/src/features/code_action.rs`: khi thân `main` gọi `fs.*`/`net.*`/`proc.*`,
+  quick-fix thêm **một lần** các cap còn thiếu vào chữ ký: `cap[Dir] @ p"."`,
+  `cap[Net] @ "localhost"`, `cap[Proc]` (tên `dir`/`net_cap`/`proc_cap`, tự tránh trùng).
+- Chỉ quét **thân `main`** (hàm phụ không kéo cap vào main); bỏ `obj.fs.read` và module chưa
+  `use` (khi đó quick-fix `use std.*` mới đúng); đã khai đủ cap ⇒ không sinh action trùng.
+- 4 ca LSP mới (Proc, Dir+Net gộp, không trùng, chỉ thân main) đều áp edit rồi `vis check` xanh;
+  `cargo test -p vis-lsp`: **189 PASS**.
+- Không đụng `API-STD`/compiler/runtime/VM; phần còn lại của B5 (gợi ý chẩn đoán có cấu trúc)
+  **chưa làm**.
