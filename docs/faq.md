@@ -134,5 +134,5 @@ của bạn có thể bắt mã thay vì so chuỗi.
 - Tra nhanh cú pháp: [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
 - Theo ngôn ngữ cũ: [Python](xu-ly-tu-python.md) · [JavaScript](xu-ly-tu-javascript.md) ·
   [Rust](xu-ly-tu-rust.md) · [Java](xu-ly-tu-java.md) · [Go](xu-ly-tu-go.md) ·
-  [C/C++](xu-ly-tu-c.md) · [Kotlin](xu-ly-tu-kotlin.md).
+  [C/C++](xu-ly-tu-c.md) · [Kotlin](xu-ly-tu-kotlin.md) · [C#](xu-ly-tu-csharp.md).
 - Toàn bộ module: [`thu-vien-chuan.md`](thu-vien-chuan.md).

@@ -3107,3 +3107,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-693 | **(ST-693 · `VD-745`) sửa bảng lỗi theo audit** | ST-692 / VD-745 | 0,3 ngày | DONE | DONE: tách dòng bảng, VS0416/sum/VS0502/VS0413, hint mới; docs 273/506 |
 | ST-694 | **(ST-694 · `VD-746`) FAQ `size` từ comment** | ST-693 / VD-746 | 0,1 ngày | DONE | DONE: §8 xu-ly-so-va-tien, byte nguyên không tích lũy sai số; docs 273/506 |
 | ST-695 | **(ST-695 · `VD-747`) trang FAQ từ comment cộng đồng** | ST-694 / VD-747 | 0,3 ngày | DONE | DONE: 10 câu, 5 khối (1 skip); sửa `s.len()` không phải byte; docs 278/526 |
+| ST-696 | **(ST-696 · `VD-748`) trang `docs/xu-ly-tu-csharp.md`** | ST-695 / VD-748 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối parity; link README/getting-started/lộ trình/cheat sheet/FAQ; docs 284/537 |

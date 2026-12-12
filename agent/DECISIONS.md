@@ -10140,3 +10140,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sản phẩm**: `docs/faq.md` — 10 câu hỏi thực tế (size/kib, float, `//`/`%`, `s.len()` vs `byte_len`, check xanh vẫn trap, `main -> Result`, `sort_by`, đa ngữ, lộ trình); 5 khối ```python (4 chạy, 1 skip cho `Err` exit 1).
 - **Sửa kèm**: `thu-vien-chuan.md` §6 hàng `VS0403` ghi đúng `len()`/`char_count()` scalar, `byte_len()` byte.
 - **Cổng docs**: `doc-python-smoke` **278 khối OK, 2 skip**; `vis-docs-check` **526 liên kết / 102 tệp**.
+
+### VD-748 — ST-696: trang chuyển từ C#/.NET *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: thiếu guide cho người C#/Unity/.NET; các bẫy hay gặp là kế thừa lớp, property accessor, exception, LINQ và `7/2`.
+- **Sản phẩm**: `docs/xu-ly-tu-csharp.md` — 7 mục, bảng dịch 18 dòng, 6 khối ```python (6/6 `check` + parity VM=interp).
+- **Bẫy nêu rõ**: không kế thừa/property/`null`/`!`; `List` COW; `s.len()` scalar; `decimal` không có; `switch` vét cạn; async chỉ chạy khi `spawn`/`await`.
+- **Cổng docs**: `doc-python-smoke` **284 khối OK, 2 skip**; `vis-docs-check` **537 liên kết / 103 tệp**.

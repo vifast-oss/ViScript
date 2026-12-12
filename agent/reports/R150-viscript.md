@@ -625,3 +625,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/faq.md`: 10 câu (size/kib, float, `//`/`%`, `s.len()`/`byte_len`, trap chủ đích, `main -> Result`, `sort_by`, `vis explain` đa ngữ, lộ trình); 5 khối, 4 chạy + 1 skip.
 - Sửa `thu-vien-chuan.md`: `s.len()` là **scalar** (không phải byte); `byte_len()` mới là byte.
 - Docs gates: 278 khối OK/2 skip; 526 liên kết/102 tệp.
+
+## 101. Phụ lục — trang chuyển từ C# (`ST-696`, `VD-748`)
+
+- `docs/xu-ly-tu-csharp.md`: 7 mục, bảng dịch 18 dòng, 6 khối tự chứa; 6/6 `check` + parity VM=interp.
+- Bẫy: không kế thừa/property/`null`/`!`; LINQ → method; `List` COW; `s.len()` scalar; `decimal`; async.
+- Docs gates: 284 khối OK/2 skip; 537 liên kết/103 tệp.
