@@ -9943,4 +9943,4 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **ST-662**: `docs/xu-ly-bytes-va-ma-hoa.md` 8 mục, **5 khối ```python tất định** — literal `b"…"`, `from_str/from_hex/from_list`, hex/list, `slice/concat/index_of`, `to_str` nghiêm ngặt + JSON lossy, base64 chuẩn/URL (decode nới padding), `sha256(str)` vs `sha256_bytes(list)`, HMAC key-trước chỉ `str`, `ct_eq`, `hex_encode` lỗi 1-based.
 - **ST-663**: `docs/xu-ly-generic.md` 7 mục, **6 khối** — hàm generic (suy luận chặn lẫn kiểu, gọi tường minh không ép), record generic nhiều tham số, `impl Hop[T]`, enum generic + match vét cạn, lồng & `Pair[B,A]`, đệ quy hàm OK; nêu giới hạn đệ quy kiểu, bound chưa enforce, `derives` generic `VS0403`, không variadic generic.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy cả 11 khối, phát hiện `bytes.index_of` trả `Option`, `sha256(b)` là `VS0412`, base64 decode nới padding; cảnh báo `Node[T]?` không chạy.
-- **Cổng docs**: `doc-python-smoke` **201 khối OK**; `docs-check` **347 liên kết / 87 tệp**.
+- **Cổng docs**: `doc-python-smoke` **201 khối OK**; `docs-check` **349 liên kết / 87 tệp**.
