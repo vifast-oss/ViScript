@@ -191,3 +191,45 @@ fn doc_cmd_khong_nuot_than_lenh() {
         "không được nuốt thân lệnh: {o}"
     );
 }
+
+/// **ST-735a (VD-769)** — `vis doc --format html`: escape HTML, mục lục + liên kết `use ./`.
+#[test]
+fn doc_html_escape_va_lien_ket_noi_bo() {
+    let d = tmp_dir("dochtml");
+    std::fs::write(
+        d.join("util.vis"),
+        "## Tiện ích <&>\npub fn cong(a: int) -> int:\n    a\n",
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("main.vis"),
+        "use ./util\n\n## Chạy\ncmd run():\n    print(1)\n",
+    )
+    .unwrap();
+    let (c, o, e) = vis(&d, &["doc", d.to_str().unwrap(), "--format", "html"]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.starts_with("<!doctype html>"), "thiếu doctype: {o}");
+    assert!(o.contains("<meta charset=\"utf-8\">"), "thiếu charset: {o}");
+    assert!(o.contains("href=\"#util-vis\""), "thiếu liên kết util: {o}");
+    assert!(o.contains("Tiện ích &lt;&amp;&gt;"), "escape sai: {o}");
+    assert!(
+        o.contains("pub fn cong(a: int) -&gt; int:"),
+        "escape chữ ký sai: {o}"
+    );
+    assert!(!o.contains("<script"), "không được chèn script: {o}");
+    let f = d.join("util.vis");
+    let (c2, o2, e2) = vis(
+        &d,
+        &[
+            "doc",
+            f.to_str().unwrap(),
+            "--format",
+            "html",
+            "--public-only",
+        ],
+    );
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert!(o2.contains("pub fn cong"), "thiếu item: {o2}");
+    assert!(!o2.contains("noi_bo"), "public-only lộ hàm nội bộ: {o2}");
+}

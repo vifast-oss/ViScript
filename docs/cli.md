@@ -143,10 +143,14 @@ nguyên.
 ```sh
 vis doc src/                    # Markdown cho cả thư mục
 vis doc src/ --format json      # máy đọc
+vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duyệt)
 vis doc src/ --public-only      # chỉ mục công khai
 ```
 
-Chú thích `##` gắn với item cấp tệp; `vis doc` hỗ trợ tệp đơn và thư mục đệ quy
+Chú thích `##` gắn với item cấp tệp; `vis doc` hỗ trợ tệp đơn và thư mục đệ quy.
+`--format html` thoát HTML (`&lt;`, `&amp;`…), có mục lục anchor + liên kết `use ./` nội bộ, CSS
+inline tự chứa — **không** JS/asset ngoài; `--public-only` áp cho cả ba định dạng. Đầu ra `md`/`json`
+giữ nguyên byte.
 (liên kết chéo `use ./`). Lỗi parse ⇒ exit 2.
 
 ## 6. REPL

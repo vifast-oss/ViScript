@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use vis_syntax::{Elem, Kind, Mode, NodeKind};
 
 fn usage() -> ExitCode {
-    eprintln!("dùng: vis doc <path> [--format md|json] [--public-only]");
+    eprintln!("dùng: vis doc <path> [--format md|json|html] [--public-only]");
     ExitCode::from(2)
 }
 
@@ -122,6 +122,121 @@ fn in_json_thu_muc(dir: &str, files: &[TaiLieuTep]) -> String {
     }
     s.push_str("]}\n");
     s
+}
+
+fn esc_html(s: &str) -> String {
+    let mut o = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => o.push_str("&amp;"),
+            '<' => o.push_str("&lt;"),
+            '>' => o.push_str("&gt;"),
+            '"' => o.push_str("&quot;"),
+            '\'' => o.push_str("&#39;"),
+            _ => o.push(c),
+        }
+    }
+    o
+}
+
+const HTML_STYLE: &str = "body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1f2328;background:#fff}@media (prefers-color-scheme:dark){body{color:#e6edf3;background:#0d1117}a{color:#58a6ff}}h1,h2,h3{line-height:1.25}h1{border-bottom:1px solid #d0d7de;padding-bottom:.4rem}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f6f8fa;padding:.1rem .3rem;border-radius:4px}@media (prefers-color-scheme:dark){code{background:#161b22}}nav ul{columns:2}nav a{text-decoration:none}section{margin-top:2rem}p{margin:.4rem 0}";
+
+fn html_trang(tieu_de: &str, than: &str) -> String {
+    format!(
+        "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{}</title>\n<style>{HTML_STYLE}</style>\n</head>\n<body>\n{than}</body>\n</html>\n",
+        esc_html(tieu_de)
+    )
+}
+
+fn html_item(m: &Muc) -> String {
+    let mut s = format!("<h3><code>{}</code></h3>\n", esc_html(&m.signature));
+    if m.docs.is_empty() {
+        s.push_str("<p>(không có chú thích <code>##</code>)</p>\n");
+    } else {
+        for d in &m.docs {
+            s.push_str(&format!("<p>{}</p>\n", esc_html(d)));
+        }
+    }
+    s
+}
+
+fn html_uses(f: &TaiLieuTep, files: &[TaiLieuTep]) -> Option<String> {
+    if f.uses.is_empty() {
+        return None;
+    }
+    let mut links: Vec<String> = Vec::new();
+    for u in &f.uses {
+        let name = u.trim_start_matches("./");
+        let mut found = None;
+        for g in files {
+            let stem = g.path.trim_end_matches(".vis").trim_end_matches(".vish");
+            if stem == name || g.path == format!("{name}.vis") || g.path == format!("{name}.vish") {
+                found = Some(anchor_tep(&g.path));
+                break;
+            }
+        }
+        links.push(match found {
+            Some(a) => format!("<a href=\"#{a}\">{}</a>", esc_html(u)),
+            None => esc_html(u),
+        });
+    }
+    Some(format!("<p>Phụ thuộc nội bộ: {}</p>\n", links.join(", ")))
+}
+
+fn in_html_don(path: &str, items: &[Muc], public_only: bool) -> String {
+    let mut b = format!("<h1>{}</h1>\n", esc_html(path));
+    let hien: Vec<&Muc> = items
+        .iter()
+        .filter(|m| !m.docs.is_empty() || public_only)
+        .collect();
+    if hien.is_empty() {
+        b.push_str("<p>(không có tài liệu <code>##</code>)</p>\n");
+    }
+    for m in hien {
+        b.push_str(&html_item(m));
+    }
+    html_trang(path, &b)
+}
+
+fn in_html_thu_muc(dir: &str, files: &[TaiLieuTep], public_only: bool) -> String {
+    let mut b = format!("<h1>{}</h1>\n", esc_html(dir));
+    b.push_str("<nav>\n<h2>Mục lục</h2>\n");
+    if files.is_empty() {
+        b.push_str("<p>(không có tệp nguồn <code>.vis</code>/<code>.vish</code>)</p>\n");
+    } else {
+        b.push_str("<ul>\n");
+        for f in files {
+            b.push_str(&format!(
+                "<li><a href=\"#{}\">{}</a></li>\n",
+                anchor_tep(&f.path),
+                esc_html(&f.path)
+            ));
+        }
+        b.push_str("</ul>\n</nav>\n");
+        for f in files {
+            b.push_str(&format!(
+                "<section id=\"{}\">\n<h2>{}</h2>\n",
+                anchor_tep(&f.path),
+                esc_html(&f.path)
+            ));
+            if let Some(u) = html_uses(f, files) {
+                b.push_str(&u);
+            }
+            let hien: Vec<&Muc> = f
+                .items
+                .iter()
+                .filter(|m| !m.docs.is_empty() || public_only)
+                .collect();
+            if hien.is_empty() {
+                b.push_str("<p>(không có tài liệu <code>##</code>)</p>\n");
+            }
+            for m in hien {
+                b.push_str(&html_item(m));
+            }
+            b.push_str("</section>\n");
+        }
+    }
+    html_trang(dir, &b)
 }
 
 fn la_cong_khai(sig: &str) -> bool {
@@ -358,8 +473,8 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             }
         }
     }
-    if format != "md" && format != "json" {
-        eprintln!("vis doc: `--format` phải là `md` hoặc `json`");
+    if !matches!(format.as_str(), "md" | "json" | "html") {
+        eprintln!("vis doc: `--format` phải là `md`, `json` hoặc `html`");
         return usage();
     }
     let Some(path_s) = path else {
@@ -386,6 +501,8 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         }
         if format == "json" {
             print!("{}", in_json_thu_muc(&dir_hien, &files));
+        } else if format == "html" {
+            print!("{}", in_html_thu_muc(&dir_hien, &files, public_only));
         } else {
             println!("# {dir_hien}\n");
             println!("## Mục lục\n");
@@ -452,6 +569,8 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         Ok(td) => {
             if format == "json" {
                 print!("{}", in_json_don(&path_s, &td.items));
+            } else if format == "html" {
+                print!("{}", in_html_don(&path_s, &td.items, public_only));
             } else {
                 println!("# {path_s}\n");
                 let hien: Vec<&Muc> = td
