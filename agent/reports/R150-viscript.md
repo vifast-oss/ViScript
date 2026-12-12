@@ -304,3 +304,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `1.5..3.0`/`1.5..3` báo `VS0416` “chỉ hỗ trợ `int`”, thay câu `VS0414` “float và float không cùng kiểu/đơn vị”.
 - `st592_chan_doan` thêm 2 ca âm + ca `0..3` chạy; `lang_it` **681→682**; gate PASS, `vis-diff 100000` `lech=0`.
 - `thu-vien-chuan` §6 thêm hàng `VS0416`.
+
+## 46. Phụ lục — toán tử cùng kiểu không hỗ trợ (`ST-625`, `VD-691`)
+
+- `bool + bool`, `"a" - "b"`, `1.5 % 2.0` ⇒ “toán tử X không hỗ trợ kiểu T” (hết câu “không cùng kiểu/đơn vị” khi hai vế cùng kiểu).
+- `true < false` ⇒ “so sánh thứ tự không hỗ trợ `bool`”; trộn số vẫn promote. `lang_it` **682→683**; gate PASS, `vis-diff 100000` `lech=0`.
+- `thu-vien-chuan` §6 thêm 2 hàng.

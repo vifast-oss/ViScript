@@ -9686,3 +9686,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/st592_chan_doan` thêm ca `1.5..3.0`, `1.5..3` (VS0416, **không** có câu “không cùng kiểu/đơn vị”) + ca `0..3` chạy. `lang_it` **681→682**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0416` range chỉ nhận `int`.
+
+### VD-691 — ST-625: toán tử cùng kiểu nhưng không hỗ trợ ⇒ câu rõ kiểu *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `true + true`, `"a" - "b"`, `1.5 % 2.0` báo “`bool` và `bool` không cùng kiểu/đơn vị” — sai vì hai vế **cùng** kiểu; `true < false` báo “cần cùng kiểu sắp được”. Người đọc dễ đi sửa nhầm hướng.
+- **Sửa** (`tyck/expr/toan_tu.rs`): nhánh `so_hoc` None — nếu `l == r` (cùng kiểu, không error/unknown) báo “toán tử `X` không hỗ trợ kiểu `T`”; khác kiểu giữ `VS0414` + gợi ý `str + int`. So sánh thứ tự tách: khác kiểu giữ “cần cùng kiểu sắp được”, cùng kiểu nhưng không `ordered` báo “so sánh thứ tự không hỗ trợ `T`”.
+- **Test**: `lang_it/st592_chan_doan` thêm 4 ca (`bool + bool`, `str - str`, `float % float`, `bool < bool`) + ca trộn số `1 + 2.5`, `1.0 < 2.0`. `lang_it` **682→683**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 2 hàng (`VS0414` cùng kiểu, `VS0412` so sánh thứ tự).

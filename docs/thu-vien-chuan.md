@@ -778,6 +778,8 @@ fn main():
 | `VS0301` không thấy hàm `std.x` | Thiếu `use std.x` hoặc sai tên hàm | Thêm `use`, đối chiếu `agent/API-STD.txt` |
 | `VS0604` thiếu quyền/host | `--strict-caps` chặn, hoặc chạy WASM không có host | Khai `cap` đúng, hoặc `--no-strict-caps` khi học |
 | `VS0414` `str` + `int` | Ghép chuỗi với số bằng `+` | Dùng f-string `"{x}"` hoặc `str(x)`; thông điệp đã kèm gợi ý |
+| `VS0414` toán tử cùng kiểu không hỗ trợ | `bool + bool`, `"a" - "b"`, `1.5 % 2.0` | Đổi phép/kiểu; thông điệp nay nêu rõ kiểu không hỗ trợ |
+| `VS0412` so sánh thứ tự không hỗ trợ | `true < false` | Chỉ so được kiểu sắp được (số/`str`/`char`…); bool không sắp được |
 | `VS0416` range không phải `int` | `1.5..3.0`, `1mb..2mb` | Dùng range `int` hoặc `list`; `for` chỉ nhận range `int` |
 | `VS0412` `assert` cần `bool` | Viết `assert 1` / `assert true, 1` | Điều kiện phải `bool`, thông điệp (tuỳ chọn) phải `str`; viết `x != 0` thay vì `x` |
 | `VS0412` `s[i]` trên `str` | Viết chỉ số như list | Dùng `.chars()`, `.char_at(i)` hoặc `.slice(start, end)`; gợi ý trong thông điệp đã đúng |
