@@ -149,6 +149,8 @@ fn main():
         Err(e): print(e.message)
 ```
 
+Generic nâng cao (record/enum generic, method, lồng/đảo tham số, bound chưa enforce): [`xu-ly-generic.md`](xu-ly-generic.md).
+
 ## 6. Generic tối giản
 
 Khai `type Hop[T]: gia_tri: T`, dùng `Hop[int]`; hàm generic `fn lay[T](h: Hop[T]) -> T`.

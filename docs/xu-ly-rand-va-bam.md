@@ -5,6 +5,8 @@
 phục vụ token, kiểm toàn vẹn và mã hoá dữ liệu. Trang này phân biệt ba kiểu `str`/`bytes`/
 `list[int]`, cách làm **tất định** bằng `rand.seeded`, và các bẫy bảo mật thường gặp.
 
+Bytes chuyên sâu (literal, hex/list, slice, base64 chuẩn & URL, SHA/HMAC, JSON lossy): [`xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md).
+
 ## 1. Ba kiểu dữ liệu và cầu nối
 
 - `str` là UTF-8; `bytes` là kiểu riêng (đếm theo **byte**, không theo ký tự); `list[int]` là

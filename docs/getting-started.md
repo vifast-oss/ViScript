@@ -176,6 +176,10 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-map-va-set.md`](xu-ly-map-va-set.md).
 - Biến đổi dãy nâng cao (zip, chunk, group_by, binary_search, thống kê):
   [`docs/xu-ly-bien-doi-day.md`](xu-ly-bien-doi-day.md).
+- Generic thực hành (record/enum generic, method, giới hạn):
+  [`docs/xu-ly-generic.md`](xu-ly-generic.md).
+- Bytes và mã hoá thực hành (hex, base64, SHA/HMAC):
+  [`docs/xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

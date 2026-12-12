@@ -143,6 +143,7 @@ Mẫu đầy đủ: [`../vi-du/chuoi-bao-cao.vis`](../vi-du/chuoi-bao-cao.vis),
 ### 4.2. Danh sách, map, set
 
 Hàm, closure, HOF và pipe `|>` thực hành: [`xu-ly-ham.md`](xu-ly-ham.md).
+Generic nâng cao (record/enum, method, bound chưa enforce): [`xu-ly-generic.md`](xu-ly-generic.md).
 Map/set chuyên sâu: [`xu-ly-map-va-set.md`](xu-ly-map-va-set.md). Biến đổi dãy nâng cao (zip, chunk,
 group_by, binary_search, thống kê): [`xu-ly-bien-doi-day.md`](xu-ly-bien-doi-day.md).
 
@@ -474,6 +475,8 @@ Hướng dẫn thực hành regex (validate, nhóm bắt, thay `$1`, cờ inline
 Hướng dẫn thực hành URL/query + TCP loopback (parse/join, query, echo, timeout): [`xu-ly-url-va-tcp.md`](xu-ly-url-va-tcp.md).
 
 ### 4.7. Bytes, băm, mã hoá
+
+Bytes/mã hoá thực hành (hex, base64, SHA/HMAC, bẫy JSON): [`xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md).
 
 `bytes` là kiểu riêng, không phải `list[int]`; `bytes.to_str` giải mã UTF-8 **nghiêm
 ngặt** (lỗi ⇒ `Err`). `crypto.hex_encode` nhận `list[int]` byte; `bytes.hex` trả chuỗi

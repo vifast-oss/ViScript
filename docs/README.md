@@ -36,6 +36,8 @@
 | [`xu-ly-vong-lap.md`](xu-ly-vong-lap.md) | Vòng lặp thực hành: range nửa mở, for list/map/set/stream, while/loop, break/continue, snapshot, cờ thay nhãn. |
 | [`xu-ly-map-va-set.md`](xu-ly-map-va-set.md) | Map/set thực hành: thứ tự chèn, get/get_or, COW, merge, toán tử set, map lồng & JSON. |
 | [`xu-ly-bien-doi-day.md`](xu-ly-bien-doi-day.md) | Biến đổi dãy nâng cao: zip/enumerate, chunk/windows, flatten/unique/frequency, group_by/partition, binary_search, thống kê. |
+| [`xu-ly-generic.md`](xu-ly-generic.md) | Generic thực hành: hàm/record/enum generic, method, lồng & đảo tham số, bound chưa enforce, giới hạn đệ quy kiểu. |
+| [`xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md) | Bytes/mã hoá thực hành: literal, hex/list, slice/concat, base64 chuẩn & URL, SHA/HMAC, bẫy JSON lossy. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |

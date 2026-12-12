@@ -3073,3 +3073,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-659 | **(ST-659 · `VD-718`) gợi ý `in`/`is`/mẫu tuple khi parse** | ST-658 / VD-718 | 0,1 ngày | DONE | DONE: in⇒contains/has, is⇒==/match, for (k,v); lang_it 699; gate PASS, diff lech=0 |
 | ST-660 | **(ST-660 · `VD-719`) trang `docs/xu-ly-map-va-set.md`** | ST-659 / VD-719 | 0,3 ngày | DONE | DONE: 7 mục, 6 khối; smoke 190, docs 334/85 |
 | ST-661 | **(ST-661 · `VD-719`) trang `docs/xu-ly-bien-doi-day.md`** | ST-660 / VD-719 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; smoke 190, docs 334/85 |
+| ST-662 | **(ST-662 · `VD-720`) trang `docs/xu-ly-bytes-va-ma-hoa.md`** | ST-661 / VD-720 | 0,4 ngày | DONE | DONE: 8 mục, 5 khối; hex/base64/SHA/HMAC; smoke 201, docs 347/87 |
+| ST-663 | **(ST-663 · `VD-720`) trang `docs/xu-ly-generic.md`** | ST-662 / VD-720 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; bound chưa enforce, Node[T] chưa chạy; smoke 201, docs 347/87 |
