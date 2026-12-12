@@ -9812,3 +9812,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sửa bảng/link**: `docs/README`, `getting-started`, `cli.md`.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy 26 probe cho kiểu và cảnh báo lệch SPEC (`E.A(x: 5)` là `VS0401`); Iceman nhấn `with` CoW, `Eq` cấm float, `vis test` fixture.
 - **Cổng docs**: `doc-python-smoke` **127 khối OK**; `docs-check` **289 liên kết / 74 tệp**.
+
+### VD-705 — ST-645: gợi ý hàm dựng sẵn kiểu Python (`sorted`/`sum`/`min`/`max`/`zip`/`enumerate`) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Python gọi `sorted(xs)`, `sum(xs)`, `min(a,b)`, `max(a,b)`, `zip(xs,ys)`, `enumerate(xs)`; checker chỉ báo “tên không tồn tại”, không nêu API ViScript.
+- **Sửa**: hai điểm phát `VS0301` (lower + tyck): `sorted` ⇒ `list.sort(xs)` (trả list mới), `sum` ⇒ `list.sum(xs)`/`xs.sum()`, `min`/`max` ⇒ `math.min/max(a,b)` hoặc `list.min/max(xs)`, `zip` ⇒ `list.zip(xs, ys)`, `enumerate` ⇒ chưa có, dùng biến đếm `i` hoặc `list.zip` khi có hai list.
+- **Không làm**: không thêm hàm `sorted/sum/...` vào API (API-STD 399/26 giữ nguyên); đây chỉ là chẩn đoán.
+- **Test**: `st592_chan_doan` thêm 6 ca; `lang_it` **694→695**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0301` hàm Python.

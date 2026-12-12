@@ -390,3 +390,8 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-kieu-va-match.md`: record/`with`/`impl`, enum + guard, `?`/`??`, record chứa enum, `derives Json` (payload `{"Di":3}`), generic; bẫy dựng variant rỗng `E.Unit`, pattern lồng `VS0201`, `Eq` cấm float.
 - `docs/xu-ly-du-an.md`: `vis new` (bin/lib), `vis.toml` tối thiểu, module/`use`/`pub`, `test/sem` fixture + `test fn`, CI, `pkg`, entrypoint/strict-caps.
 - `doc-python-smoke` **127 khối**; `docs-check` **289 liên kết / 74 tệp**.
+
+## 60. Phụ lục — gợi ý hàm Python (`ST-645`, `VD-705`)
+
+- `sorted/sum/min/max/zip` ⇒ `list.sort`/`list.sum`/`math.min`/`math.max`/`list.zip`; `enumerate` chưa có, dùng biến đếm hoặc `list.zip`.
+- `st592_chan_doan` thêm 6 ca; `lang_it` **694→695**; gate PASS, `vis-diff 100000` `lech=0`.

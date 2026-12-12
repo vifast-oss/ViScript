@@ -790,6 +790,7 @@ fn main():
 | `VS0412` so sánh thứ tự không hỗ trợ | `true < false` | Chỉ so được kiểu sắp được (số/`str`/`char`…); bool không sắp được |
 | `VS0416` range không phải `int` | `1.5..3.0`, `1mb..2mb` | Dùng range `int` hoặc `list`; `for` chỉ nhận range `int` |
 | `VS0201` `import`/`def`/`class`/`f"..."` | Viết theo cú pháp Python | Dùng `use std.<module>`, `fn tên(...):`, `type`/`enum`, chuỗi nội suy trực tiếp |
+| `VS0301` `sorted`/`sum`/`min`/`max`/`zip`/`enumerate` | Gọi hàm dựng sẵn kiểu Python | `list.sort`/`list.sum`/`math.min`/`math.max`/`list.zip`; `enumerate` chưa có, dùng biến đếm |
 | `VS0301` `println`/`null`/`range` | Tên quen từ Python/JS/Rust | Dùng `print(...)`, `None`, range `0..n`; thông điệp đã kèm gợi ý |
 | `VS0201` `!x` | Viết phủ định kiểu C/Rust/JS | Dùng `not x`; thông điệp đã kèm gợi ý |
 | `VS0201` `else if` | Viết `else if` | Dùng `elif <điều kiện>:` (cả if câu lệnh và if biểu thức) |

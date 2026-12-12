@@ -3054,3 +3054,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-642 | **(ST-642 · `VD-703`) gợi ý tên kiểu viết hoa** | ST-642 / VD-703 | 0,1 ngày | DONE | DONE: String/Int/Float/Bool/Char; lang_it 694; gate PASS, diff lech=0 |
 | ST-640 | **(ST-640 · `VD-704`) trang `docs/xu-ly-kieu-va-match.md`** | ST-642 / VD-704 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối chạy thật; smoke 127, docs 289/74 |
 | ST-641 | **(ST-641 · `VD-704`) trang `docs/xu-ly-du-an.md`** | ST-640 / VD-704 | 0,4 ngày | DONE | DONE: 7 mục, 3 khối python + 3 bash; smoke 127, docs 289/74 |
+| ST-645 | **(ST-645 · `VD-705`) gợi ý sorted/sum/min/max/zip/enumerate** | ST-643 / VD-705 | 0,1 ngày | DONE | DONE: 6 hint VS0301; lang_it 695; gate PASS, diff lech=0 |
