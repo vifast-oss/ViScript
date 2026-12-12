@@ -35,6 +35,7 @@ fn usage() -> ExitCode {
         "  --poll <ms>  chu kỳ quét, mặc định {POLL_MAC_DINH_MS}, tối thiểu {POLL_TOI_THIEU_MS}"
     );
     eprintln!("  --once       chạy một lần rồi thoát (CI/test), không theo dõi");
+    eprintln!("  test nhận thư mục; check/run cần tệp");
     ExitCode::from(2)
 }
 
@@ -96,6 +97,15 @@ fn parse(args: &[String]) -> Result<CauHinh, ExitCode> {
     };
     if !path.exists() {
         eprintln!("vis watch: không thấy `{}`", path.display());
+        return Err(ExitCode::from(2));
+    }
+    // **ST-708 (VD-759)**: `check`/`run` của `vis` nhận **tệp**, không nhận thư mục; chỉ `test`
+    // nhận thư mục. Chặn sớm thay vì để lệnh con báo `VS0201 không đọc được` khó hiểu.
+    if mode != "test" && path.is_dir() {
+        eprintln!(
+            "vis watch: `{mode}` cần tệp, không nhận thư mục `{}` (dùng `test` cho thư mục)",
+            path.display()
+        );
         return Err(ExitCode::from(2));
     }
     Ok(CauHinh {

@@ -48,6 +48,22 @@ fn watch_once_check_ok_va_loi_tra_ma_thoat() {
 }
 
 #[test]
+fn watch_chan_thu_muc_voi_check_va_run() {
+    let d = tam("dir-check");
+    std::fs::write(d.join("a.vis"), "fn main():\n    print(1)\n").unwrap();
+    let (c, _o, e) = chay(&["watch", "--once", "check", d.to_str().unwrap()]);
+    assert_eq!(c, 2, "check + thư mục phải exit 2: {e}");
+    assert!(e.contains("cần tệp, không nhận thư mục"), "{e}");
+    let (c, _o, e) = chay(&["watch", "--once", "run", d.to_str().unwrap()]);
+    assert_eq!(c, 2, "run + thư mục phải exit 2: {e}");
+    assert!(e.contains("cần tệp, không nhận thư mục"), "{e}");
+    // `test` nhận thư mục: không bị watch chặn (mã thoát do `vis test` quyết định).
+    let (_c, _o, e) = chay(&["watch", "--once", "test", d.to_str().unwrap()]);
+    assert!(!e.contains("cần tệp, không nhận thư mục"), "{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn watch_once_run_chuyen_tham_so_sau_hai_gach() {
     let d = tam("args");
     let p = d.join("args.vis");
