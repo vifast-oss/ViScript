@@ -398,3 +398,15 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `vd270_check_json` không đổi).
 - 1 ca `cli_it` mới: `set.contains` ⇒ `VS0412` + `has` tại 3:13–3:21; `let` sai kiểu không có khoá.
 - Docs `cli.md` (hình dạng + `jq`) và `chan-doan-da-ngu.md` (Pha 1 đã làm một phần); không đổi API.
+
+## 27. Mã thoát thật trong template và ví dụ (ST-742)
+
+- `VD-776`: `int` trả về của `main` **không** phải mã thoát, nhưng template `cli`/`http` và
+  `vi-du/args-log.vis`/`vi-du/csv-join.vis` dùng `return 1/2` ⇒ lỗi âm thoát 0. Nay template dùng
+  `log.error` + `proc.exit(2)`; ví dụ chuyển nhánh lỗi của `main` sang `proc.exit` (csv-join truyền
+  mã của `chay` qua `proc.exit(ma)`).
+- 7 ca `st303_cli_dev::new_*` PASS; thêm assert `--lan abc` ⇒ exit **2**, cổng `99999` ⇒ exit **2**.
+- `args-log --khong-co` RC=2; `csv-join` thiếu tham số RC=2; docs `cli.md`, `xu-ly-du-an.md`,
+  `thu-vien-chuan.md` §4.8; không đổi API.
+- Smoke `test/vi-du-smoke.sh`: thêm `expect_ma <mã>` (mã thoát kỳ vọng + thông điệp) cho hai ca
+  lỗi âm; chạy lại **256/256 PASS** (helper cũ đòi exit 0 nên báo 4 FAIL đúng lúc mã thoát đã thật).

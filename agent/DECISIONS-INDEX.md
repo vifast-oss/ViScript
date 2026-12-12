@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **764** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **765** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -778,3 +778,4 @@
 | VD-773 | ST-739: hướng dẫn đầu-cuối webhook + JSON + timestamp (Agent 0, 2026-12-13) | đã chốt | 10339 |
 | VD-774 | ST-740: `vis doc --std --module` + đồng bộ help (Agent 0, 2026-12-13) | đã chốt | 10346 |
 | VD-775 | ST-741: `vis check --json` phát gợi ý sửa có cấu trúc (Agent 0, 2026-12-13) | đã chốt | 10355 |
+| VD-776 | ST-742: template `cli`/`http` + ví dụ dùng `proc.exit` cho mã thoát thật (Agent 0, 2026-12-13) | đã chốt | 10362 |

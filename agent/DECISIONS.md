@@ -10358,3 +10358,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: khi chẩn đoán có gợi ý, `check --json` thêm khoá **tuỳ chọn** `suggestion: {title, replacement, line, col, end_line, end_col}`; toạ độ quy từ span byte bằng `vis_loader::modules::vi_tri` trên **văn bản của tệp chứa chẩn đoán** (đúng cả module), 1-based, kết thúc **exclusive** như LSP. Không có gợi ý ⇒ khoá vắng mặt, đầu ra cũ **byte-identical**.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; TAP giữ nguyên.
 - **Bằng chứng**: 1 ca `cli_it` (`set.contains` ⇒ `VS0412` + suggestion `has` tại 3:13–3:21; chẩn đoán `let` sai kiểu không có khoá); kiểm tay module `phu.vis` cho dòng/cột theo tệp phụ; docs `cli.md` + `chan-doan-da-ngu.md` (Pha 1 đã làm một phần).
+
+### VD-776 — ST-742: template `cli`/`http` + ví dụ dùng `proc.exit` cho mã thoát thật (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: SPEC §8/`xu-ly-du-an.md` §7 chốt `int` trả về của `main` **không** phải mã thoát, nhưng template `cli`/`http` và ví dụ `args-log`/`csv-join` dùng `return 1/2` ⇒ lỗi âm thoát `0`, trong khi tài liệu lại ghi "mã thoát".
+- **Quyết định**: template `cli`/`http` dùng `log.error` + `proc.exit(2)` cho lỗi tham số/khởi động; `vi-du/args-log.vis` và `vi-du/csv-join.vis` chuyển các nhánh lỗi của `main` sang `proc.exit` (riêng `csv-join` truyền mã của `chay` qua `proc.exit(ma)`); cập nhật `docs/cli.md`, `docs/xu-ly-du-an.md`, `docs/thu-vien-chuan.md` §4.8.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; nhánh thành công giữ nguyên stdout.
+- **Bằng chứng**: 7 ca `st303_cli_dev::new_*` PASS, thêm assert `--lan abc` ⇒ exit 2 và cổng `99999` ⇒ exit 2; `vis run vi-du/args-log.vis -- --khong-co` RC=2; `csv-join` thiếu tham số RC=2; `vis check` cả hai ví dụ xanh. Smoke thêm `expect_ma <mã>` (mã thoát kỳ vọng + thông điệp) cho hai ca lỗi âm ⇒ **256/256 PASS** (trước đó 4 FAIL vì helper cũ đòi exit 0).
