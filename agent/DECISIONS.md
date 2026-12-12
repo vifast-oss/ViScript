@@ -9726,3 +9726,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/st592_chan_doan` thêm 3 ca (`println`, `null`, `range(3)`). `lang_it` **684→685**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0301` tên quen Python/JS.
+
+### VD-696 — ST-630: gợi ý cú pháp Python (`import`/`def`/`class`/f-string) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người mới viết `import std.fs`, `def f():`, `class A:`, `f"chào {ten}"` chỉ nhận `VS0201 mong xuống dòng…`/`mong )` — không nói ViScript dùng gì.
+- **Sửa**: `parse/lenh.rs` nhận diện hai định danh liền nhau ở đầu câu (`import`/`def`/`class`) và trả thông điệp đúng cú pháp (`use std.<module>`, `fn tên(...):`, `type`/`enum`); `parse/expr.rs` nhận `f`/`F` + chuỗi ⇒ nhắc viết nội suy trực tiếp, không tiền tố.
+- **Giới hạn**: chỉ gợi ý khi chắc chắn (hai Ident liền nhau); `import` một mình hoặc `def` không tên giữ chẩn đoán cũ.
+- **Test**: `st592_chan_doan` thêm 4 ca; `lang_it` **685→686**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0201` cú pháp Python.

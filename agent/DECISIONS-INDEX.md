@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-695`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-696`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **684** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **685** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -698,3 +698,4 @@
 | VD-693 | ST-627: trang `docs/xu-ly-http.md` + mở rộng mock | đã chốt | 9706 |
 | VD-694 | ST-628: trang `docs/xu-ly-sqlite.md` | đã chốt | 9714 |
 | VD-695 | ST-629: gợi ý tên quen Python/JS/Rust | đã chốt | 9722 |
+| VD-696 | ST-630: gợi ý cú pháp Python (`import`/`def`/`class`/f-string) | đã chốt | 9730 |
