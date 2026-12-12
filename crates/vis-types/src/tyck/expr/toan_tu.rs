@@ -103,9 +103,13 @@ impl<'a> Checker<'a> {
                     Type::Error => return Type::Error,
                     Type::Unknown => return Type::Unknown,
                     other => {
+                        // **ST-634 (VD-699)**: nêu cách sửa thay vì chỉ báo kiểu.
                         self.diag(
                             MISMATCH,
-                            format!("`??` cần vế trái kiểu `T?`, được `{}`", self.show(other)),
+                            format!(
+                                "`??` cần vế trái kiểu `T?`, được `{}` — nếu vế trái không thể `None` thì bỏ `??`, nếu có thể thì bọc `Some(…)`",
+                                self.show(other)
+                            ),
                             lspan,
                         );
                         return Type::Error;
@@ -142,10 +146,11 @@ impl<'a> Checker<'a> {
                 }
                 let (a, b) = num::promote(l, r, l_lit, r_lit);
                 if !self.same(&a, &b) {
+                    let goi_y = self.goi_y_option(&a, &b, false);
                     self.diag(
                         MISMATCH,
                         format!(
-                            "so sánh khác kiểu: `{}` và `{}`",
+                            "so sánh khác kiểu: `{}` và `{}`{goi_y}",
                             self.show(l),
                             self.show(r)
                         ),
@@ -174,10 +179,11 @@ impl<'a> Checker<'a> {
                 }
                 let (a, b) = num::promote(l, r, l_lit, r_lit);
                 if !self.same(&a, &b) {
+                    let goi_y = self.goi_y_option(&a, &b, true);
                     self.diag(
                         MISMATCH,
                         format!(
-                            "so sánh thứ tự cần cùng kiểu sắp được: `{}` và `{}`",
+                            "so sánh thứ tự cần cùng kiểu sắp được: `{}` và `{}`{goi_y}",
                             self.show(l),
                             self.show(r)
                         ),
@@ -244,6 +250,29 @@ impl<'a> Checker<'a> {
                     Type::Error
                 }
             },
+        }
+    }
+}
+
+impl<'a> Checker<'a> {
+    /// **ST-634 (VD-699)**: khi đúng một vế là `Option` và phần trong khớp vế kia, nêu rõ
+    /// vế nào `Option` + cách bóc. `thu_tu` chọn gợi ý so sánh thứ tự (Option không sắp được).
+    fn goi_y_option(&self, a: &Type, b: &Type, thu_tu: bool) -> String {
+        let (ben, inner) = match (a, b) {
+            (Type::Opt(i), other) if self.same(i, other) => ("trái", i),
+            (other, Type::Opt(i)) if self.same(other, i) => ("phải", i),
+            _ => return String::new(),
+        };
+        if thu_tu {
+            format!(
+                " — vế {ben} là `Option` (bên trong `{}`): bóc bằng `(x ?? …)` hoặc `match` trước khi so sánh thứ tự",
+                self.show(inner)
+            )
+        } else {
+            format!(
+                " — vế {ben} là `Option` (bên trong `{}`): thử `x == Some(…)`, `(x ?? …) == …`, hoặc `match x:` với `Some(v): …`/`None: …`",
+                self.show(inner)
+            )
         }
     }
 }

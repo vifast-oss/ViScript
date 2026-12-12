@@ -195,10 +195,32 @@ impl<'a> Checker<'a> {
             sig.params.len()
         };
         if total > toi_da || total < required {
+            // **ST-634 (VD-699)**: in chữ ký kỳ vọng để người gọi đối chiếu ngay.
+            let ky_vong: Vec<String> = sig
+                .params
+                .iter()
+                .map(|(n, t, mac_dinh, _)| {
+                    let mut p = format!("{n}: {}", self.show(t));
+                    if *mac_dinh {
+                        p.push_str(" = …");
+                    }
+                    p
+                })
+                .collect();
+            let mut chu_ky = format!("{}(", sig.name);
+            chu_ky.push_str(&ky_vong.join(", "));
+            if sig.variadic {
+                if !ky_vong.is_empty() {
+                    chu_ky.push_str(", ");
+                }
+                chu_ky.push_str("...");
+            }
+            chu_ky.push_str(") -> ");
+            chu_ky.push_str(&self.show(&sig.ret));
             self.diag(
                 ARG_COUNT,
                 format!(
-                    "hàm `{}` cần {} đối số (tối thiểu {required}), được {total}",
+                    "hàm `{}` cần {} đối số (tối thiểu {required}), được {total} — chữ ký: `{chu_ky}`",
                     sig.name,
                     sig.params.len()
                 ),

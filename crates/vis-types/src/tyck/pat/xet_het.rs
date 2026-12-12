@@ -92,7 +92,10 @@ impl<'a> Checker<'a> {
                 if !missing.is_empty() {
                     self.diag(
                         NON_EXHAUSTIVE,
-                        format!("`match` thiếu nhánh: {}", missing.join(", ")),
+                        format!(
+                            "`match` thiếu nhánh: {} — thêm nhánh cho từng giá trị còn thiếu, hoặc nhánh bắt-tất-cả `_: …`",
+                            missing.join(", ")
+                        ),
                         span,
                     );
                 }
@@ -120,9 +123,13 @@ impl<'a> Checker<'a> {
                     .map(|n| hoa(n))
                     .collect();
                 if !missing.is_empty() {
+                    let goi_y = match subj {
+                        Type::Opt(_) => " — thêm nhánh `Some(v): …`/`None: …` (hoặc `_: …`)",
+                        _ => " — thêm nhánh `Ok(v): …`/`Err(e): …` (hoặc `_: …`)",
+                    };
                     self.diag(
                         NON_EXHAUSTIVE,
-                        format!("`match` thiếu nhánh: {}", missing.join(", ")),
+                        format!("`match` thiếu nhánh: {}{goi_y}", missing.join(", ")),
                         span,
                     );
                 }
@@ -139,7 +146,10 @@ impl<'a> Checker<'a> {
                 if !missing.is_empty() {
                     self.diag(
                         NON_EXHAUSTIVE,
-                        format!("`match` thiếu nhánh: {}", missing.join(", ")),
+                        format!(
+                            "`match` thiếu nhánh: {} — thêm `true: …`/`false: …` (hoặc `_: …`)",
+                            missing.join(", ")
+                        ),
                         span,
                     );
                 }

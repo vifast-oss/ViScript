@@ -388,3 +388,71 @@ fn thoi_quen_c_js_python_duoc_goi_y() {
         assert!(all.contains(thong), "[{tag}] cần gợi ý `{thong}`: {all}");
     }
 }
+
+#[test]
+fn goi_y_tyck_option_arity_match() {
+    // (1) so sánh Option với giá trị trần: nêu rõ vế + cách bóc.
+    let (c, out, err) = chay(
+        "option-eq",
+        "fn main():\n    let x: int? = Some(1)\n    print(x == 1)\n",
+        &["check"],
+    );
+    let all = format!("{out}{err}");
+    assert_eq!(c, 1, "{all}");
+    assert!(all.contains("VS0412"), "{all}");
+    assert!(all.contains("vế trái là `Option`"), "{all}");
+    assert!(all.contains("Some("), "{all}");
+
+    // (2) so sánh thứ tự: Option không sắp được, gợi ý bóc trước.
+    let (c, out, err) = chay(
+        "option-lt",
+        "fn main():\n    let x: int? = Some(1)\n    print(x < 1)\n",
+        &["check"],
+    );
+    let all = format!("{out}{err}");
+    assert_eq!(c, 1, "{all}");
+    assert!(all.contains("vế trái là `Option`"), "{all}");
+    assert!(all.contains("x ??"), "{all}");
+
+    // (3) `??` vế trái không Option.
+    let (c, out, err) = chay(
+        "coalesce-sai",
+        "fn main():\n    print(1 ?? 2)\n",
+        &["check"],
+    );
+    let all = format!("{out}{err}");
+    assert_eq!(c, 1, "{all}");
+    assert!(all.contains("bỏ `??`"), "{all}");
+    assert!(all.contains("bọc `Some(…)`"), "{all}");
+
+    // (4) arity in chữ ký kỳ vọng.
+    let (c, out, err) = chay(
+        "arity-chu-ky",
+        "fn cong(a: int, b: int) -> int:\n    a + b\nfn main():\n    print(cong(1))\n",
+        &["check"],
+    );
+    let all = format!("{out}{err}");
+    assert_eq!(c, 1, "{all}");
+    assert!(all.contains("VS0401"), "{all}");
+    assert!(all.contains("chữ ký"), "{all}");
+    assert!(all.contains("cong(a: int, b: int) -> int"), "{all}");
+
+    // (5) match thiếu nhánh: nêu ví dụ nhánh còn thiếu.
+    let (c, out, err) = chay(
+        "match-thieu-none",
+        "fn main():\n    let x: int? = Some(1)\n    match x:\n        Some(v): print(v)\n",
+        &["check"],
+    );
+    let all = format!("{out}{err}");
+    assert_eq!(c, 1, "{all}");
+    assert!(all.contains("VS0402"), "{all}");
+    assert!(all.contains("`None: …`"), "{all}");
+
+    // (6) âm: `None == Some(1)` là so sánh hợp lệ, không được chặn.
+    let (c, out, err) = chay(
+        "none-eq-some",
+        "fn main():\n    print(None == Some(1))\n",
+        &["check"],
+    );
+    assert_eq!(c, 0, "không được báo: {out}{err}");
+}
