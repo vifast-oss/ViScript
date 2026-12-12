@@ -703,3 +703,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - DX: `m.items()` ⇒ gợi ý `m.entries()`; `xs.to_map()`/`toMap()` ⇒ `map.from_entries(xs)`; test `lang_it/st592_chan_doan` cập nhật + thêm ca.
 - Harness `http2_it`: snapshot `hard_link` thay `rename` (không đè binary đang exec ⇒ hết `ETXTBSY`); soak chỉ assert fd/thread khi soak thật (`VS3_W2_SOAK_SECS >= 60`/`VS3_W2_SOAK_STRICT`), smoke 5 giây bỏ đếm toàn cục (tránh đỏ oan khi test song song).
 - Bằng chứng: `h2_async_spike` 3× **15 pass/1 ignore**; `gate --fast` PASS; `vis-diff 100000` lech=0.
+
+## 112. Phụ lục — `vis watch` chặn thư mục với `check`/`run` (`ST-708`, `VD-759`)
+
+- `vis check`/`run` nhận tệp; trước đây `vis watch check <thư mục>` để lệnh con báo `VS0201 Is a directory`. Nay `parse` chặn sớm: exit 2 + câu "`check` cần tệp, không nhận thư mục … (dùng `test` cho thư mục)".
+- `test` vẫn nhận thư mục; usage thêm dòng phân biệt; 4 E2E `cli_it/watch.rs`.
+- Docs: SPEC §9.12, `cli.md` §2b, `xu-ly-du-an` §4.1, CHANGELOG; gate PASS, diff lech=0.

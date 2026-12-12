@@ -3118,3 +3118,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-705 | **(ST-705 · `VD-756`) thêm `map.entries()`** | ST-704 / VD-756 | 0,3 ngày | DONE | DONE: method-only `list[tuple[K,V]]` thứ tự chèn; tyck K/V; 4 test parity/chặn; docs 62 phương thức; gate PASS, diff lech=0 |
 | ST-706 | **(ST-706 · `VD-757`) thêm `map.from_entries`** | ST-705 / VD-757 | 0,3 ngày | DONE | DONE: `list[tuple[K,V]]` → map, last-wins, O(n); hop_nhat buộc tuple tham số; 2 test; API-STD 401; gate PASS, diff lech=0 |
 | ST-707 | **(ST-707 · `VD-758`) gợi ý entries/from_entries + cố định harness HTTP/2** | ST-706 / VD-758 | 0,3 ngày | DONE | DONE: items→entries, to_map→from_entries; hard_link snapshot; soak strict >=60s; 3×15 pass; gate PASS, diff lech=0 |
+| ST-708 | **(ST-708 · `VD-759`) `vis watch` chặn thư mục với check/run** | ST-707 / VD-759 | 0,2 ngày | DONE | DONE: check/run + thư mục ⇒ exit 2 câu rõ; test vẫn nhận thư mục; 4 E2E; gate PASS, diff lech=0 |

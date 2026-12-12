@@ -1068,7 +1068,9 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 
 ### 9.12 `vis watch`
 
-- `vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]`: polling metadata
+- `vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]`: `test` nhận
+  **thư mục**, còn `check`/`run` cần **tệp** (thư mục ⇒ exit 2 nêu rõ, không để lệnh con báo
+  `VS0201` khó hiểu); polling metadata
   (đường dẫn + `mtime` + kích thước; thư mục đệ quy, bỏ `target`/`.git`/`.vis`/`node_modules`)
   rồi chạy lại **cùng binary `vis`**; debounce một nhịp cho thay đổi liên tiếp; thông báo watcher
   ra stderr. `--poll` mặc định 300 ms, tối thiểu 50 ms; `--once` chạy một lần, trả mã thoát của

@@ -97,7 +97,8 @@ vis watch --once check src/app.vis   # CI: chạy một lần, trả mã thoát
 Watcher quét **metadata** (đường dẫn + `mtime` + kích thước; thư mục đệ quy, bỏ
 `target`/`.git`/`.vis`/`node_modules`), gộp thay đổi liên tiếp bằng debounce rồi chạy lại **cùng
 binary `vis`**; thông báo watcher ra **stderr**, stdout thuộc chương trình con. `--poll` mặc định
-300 ms (tối thiểu 50); `--once` không vòng lặp; Ctrl-C để dừng.
+300 ms (tối thiểu 50); `--once` không vòng lặp; Ctrl-C để dừng. `test` nhận thư mục, còn
+`check`/`run` cần tệp (thư mục ⇒ watch báo lỗi dùng, exit 2).
 
 
 ## 5. Cổng CI tối thiểu

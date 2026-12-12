@@ -77,7 +77,8 @@ vis watch --once run app.vis         # CI: chạy một lần, trả mã thoát 
 
 Watcher quét metadata (không thêm dependency), gộp thay đổi liên tiếp bằng debounce rồi mới
 chạy lại; thông báo của watcher ra **stderr**, stdout là của chương trình con. `--once` không
-vòng lặp — hợp với CI hoặc test. Ctrl-C để dừng.
+vòng lặp — hợp với CI hoặc test. Ctrl-C để dừng. `test` nhận **thư mục**; `check`/`run` cần
+**tệp** (thư mục ⇒ exit 2 nêu rõ).
 
 ## 3. Chạy test
 

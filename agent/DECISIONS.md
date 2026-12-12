@@ -10219,3 +10219,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sửa DX**: `m.items()` ⇒ `m.entries()`; `xs.to_map()`/`toMap()` ⇒ `map.from_entries(xs)`; test `st592_chan_doan` thêm ca `to_map`, đổi kỳ vọng `items`.
 - **Sửa harness**: snapshot dùng `hard_link(tmp, dst)` + nhánh EEXIST dùng bản có sẵn (không bao giờ ghi đè binary đang exec); soak chỉ assert `fd/thread` khi soak thật (`VS3_W2_SOAK_SECS >= 60` hoặc `VS3_W2_SOAK_STRICT`), smoke 5 giây chạy đủ vòng nhưng bỏ đếm toàn cục.
 - **Bằng chứng**: `http2_it h2_async_spike` 3× **15 pass/1 ignore**; `gate --fast` PASS; `vis-diff 100000` lech=0.
+
+### VD-759 — ST-708: `vis watch` chặn thư mục với `check`/`run` *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: `vis check`/`vis run` nhận **tệp**, chỉ `vis test` nhận thư mục. `vis watch check <thư mục>` trước đây chuyển thẳng cho lệnh con ⇒ `VS0201 không đọc được: Is a directory`, khó hiểu.
+- **Sửa**: `parse` chặn sớm khi `mode != "test" && path.is_dir()` ⇒ exit 2, câu rõ "`check` cần tệp, không nhận thư mục … (dùng `test` cho thư mục)". `test` giữ nguyên nhận thư mục; usage thêm dòng phân biệt.
+- **Test**: `cli_it/watch.rs` thêm ca check/run với thư mục (exit 2 + câu lỗi) và test với thư mục (không bị chặn).
+- **Docs**: SPEC §9.12, `cli.md` §2b, `xu-ly-du-an` §4.1 nêu rõ; CHANGELOG cập nhật mục `vis watch`.
+- **Cổng**: gate PASS; `vis-diff 100000` lech=0.
