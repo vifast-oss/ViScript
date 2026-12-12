@@ -12,6 +12,8 @@
 | [`thu-vien-chuan.md`](thu-vien-chuan.md) | Hướng dẫn dùng 26 module thư viện chuẩn theo tác vụ, kèm ví dụ chạy thật. |
 | [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) | Lộ trình học 5 cấp: chạy chương trình đầu → dữ liệu → kiểu/lỗi → hệ thống → dự án, kèm bài tập. |
 | [`xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md) | Dự án mẫu end-to-end: CLI CSV→JSON, `args.parse`, cap, `Result`/`?`, `test fn`, bảng bẫy. |
+| [`xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md) | Tra lỗi theo mã VS: thông điệp thật, cách sửa, trap runtime, cap/module. |
+| [`xu-ly-cong-thuc.md`](xu-ly-cong-thuc.md) | Cookbook 10 công thức: tệp, JSON, CSV, HTTP, SQLite, regex, args, env, async, test. |
 | [`xu-ly-json.md`](xu-ly-json.md) | Hướng dẫn thực hành JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON, bẫy. |
 | [`xu-ly-csv.md`](xu-ly-csv.md) | Hướng dẫn thực hành CSV: parse/encode, header → records, chọn cột, tổng hợp nhóm, delimiter, ghi theo schema, bẫy. |
 | [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) | Hướng dẫn thực hành thời gian UTC: from_utc/format/parse_utc, duration, đo monotonic, chia ngày, bẫy. |

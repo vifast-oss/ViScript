@@ -3085,3 +3085,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-671 | **(ST-671 · `VD-725`) trang `docs/xu-ly-tu-rust.md`** | ST-670 / VD-725 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; không borrow/unsafe, COW, derive bỏ qua; smoke 234, docs 393/93 |
 | ST-672 | **(ST-672 · `VD-726`) trang `docs/xu-ly-lo-trinh.md`** | ST-671 / VD-726 | 0,3 ngày | DONE | DONE: 5 cấp, prereq, bài tập; smoke 235, docs 449/95 |
 | ST-673 | **(ST-673 · `VD-726`) trang `docs/xu-ly-du-an-mau.md`** | ST-672 / VD-726 | 0,4 ngày | DONE | DONE: 3 python + 2 bash; CLI CSV→JSON; smoke 235, docs 449/95 |
+| ST-674 | **(ST-674 · `VD-727`) trang `docs/xu-ly-loi-thuong-gap.md`** | ST-673 / VD-727 | 0,4 ngày | DONE | DONE: 8 mục, 5 khối; bảng mã VS + trap; smoke 250, docs 462/97 |
+| ST-675 | **(ST-675 · `VD-727`) trang `docs/xu-ly-cong-thuc.md`** | ST-674 / VD-727 | 0,4 ngày | DONE | DONE: 10 công thức, 10 khối; smoke 250, docs 462/97 |

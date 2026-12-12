@@ -9994,3 +9994,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sửa docs**: `phuong-thuc-loi` bỏ `list.join`/`list.enumerate` dạng hàm (chỉ method `xs.join`/`xs.enumerate`).
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy end-to-end exit 0, `vis test` 2/2, phát hiện `max_by` float `VS0501` và `main->Result` Err im lặng.
 - **Cổng docs**: `doc-python-smoke` **235 khối OK, 1 skip**; `docs-check` **449 liên kết / 95 tệp**.
+
+### VD-727 — ST-674/675: trang tra lỗi theo mã + cookbook *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người mới gặp cùng mã `VSxxxx` ở nhiều nguyên nhân; bảng §6 `thu-vien` dày, thiếu mục lục theo mã và mẩu sửa một dòng. Đồng thời các trang chi tiết nhiều, cần một cookbook tra nhanh 10 việc thường gặp.
+- **ST-674**: `docs/xu-ly-loi-thuong-gap.md` 8 mục, **5 khối ```python hợp lệ** — đọc TAP/`vis explain`; VS02xx cú pháp; VS03xx tên/kiểu; VS04xx arity/`match`/field; VS0412 quá tải + 0413/0414/0416; trap VS0501/0503 + `main->Result` im lặng; VS0604/0701/0705/0706; bảng tra.
+- **ST-675**: `docs/xu-ly-cong-thuc.md` 10 mục, **10 khối ```python ngắn** — tệp/đếm dòng, JSON get/set, CSV, HTTP mock, SQLite, regex, args, env/file, async `spawn`, `test fn`; mỗi mục link trang chi tiết.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse đo toàn bộ mẫu lỗi (kể cả `assert 1` check xanh→trap, range float là VS0414, `sort_by/max_by` float trap) và chạy 10/10 công thức.
+- **Cổng docs**: `doc-python-smoke` **250 khối OK, 1 skip**; `docs-check` **462 liên kết / 97 tệp**.

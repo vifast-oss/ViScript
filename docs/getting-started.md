@@ -134,6 +134,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-chuoi.md`](xu-ly-chuoi.md).
 - Lộ trình học 5 cấp (kèm bài tập): [`docs/xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md).
 - Dự án mẫu end-to-end (CLI CSV→JSON + test): [`docs/xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md).
+- Tra lỗi theo mã VS: [`docs/xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md).
+- Cookbook 10 công thức ngắn: [`docs/xu-ly-cong-thuc.md`](xu-ly-cong-thuc.md).
 - Xử lý lỗi thực hành (`Result`/`Option`, `?`, `else`, `??`/`?.`, trap vs `Err`):
   [`docs/xu-ly-loi.md`](xu-ly-loi.md).
 - Xử lý tệp/đường dẫn thực hành (`path.*`, đọc/ghi, JSON/byte, copy/xoá, `cap`):

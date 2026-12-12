@@ -515,3 +515,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-du-an-mau.md`: `thongke.vis` + `main.vis` + bash; CSV→JSON, `args.parse`, cap, `Result`/`?`, `test fn`; bẫy `max_by` float `VS0501`, `main->Result` Err im lặng.
 - Sửa `phuong-thuc-loi`: `join`/`enumerate` chỉ là method `xs.join`/`xs.enumerate`.
 - `doc-python-smoke` **235 khối (1 skip)**; `docs-check` **449 liên kết / 95 tệp**.
+
+## 81. Phụ lục — tra lỗi theo mã + cookbook (`ST-674/675`, `VD-727`)
+
+- `docs/xu-ly-loi-thuong-gap.md`: TAP/`explain`; bảng VS02xx/03xx/04xx/0412/05xx/06xx–07xx; trap runtime, `main->Result` im lặng; 5 khối viết đúng.
+- `docs/xu-ly-cong-thuc.md`: 10 công thức ngắn (tệp, JSON, CSV, HTTP mock, SQLite, regex, args, env, async, test), link trang chi tiết.
+- `doc-python-smoke` **250 khối (1 skip)**; `docs-check` **462 liên kết / 97 tệp**.
