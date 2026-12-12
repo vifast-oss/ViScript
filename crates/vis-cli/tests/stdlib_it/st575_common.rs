@@ -135,3 +135,34 @@ fn main():
         assert!(a.2.contains("VS0501"), "thiếu VS0501: {}", a.2);
     }
 }
+
+#[test]
+fn f10_range_bien_va_long_parity() {
+    let src = r#"fn main():
+    var s = 0
+    for i in 0..5:
+        s += i % 3
+    print(s)
+    var t = 0
+    for i in -2..3:
+        t += i % 3
+    print(t)
+    var u = 0
+    for i in 0..6:
+        if i == 4:
+            break
+        u += i % 2
+    print(u)
+    var v = 0
+    for i in 0..3:
+        for j in 0..3:
+            v += j % 2
+    print(v)
+"#;
+    let a = chay("f10-bien", src, false);
+    let b = chay("f10-bien", src, true);
+    assert_eq!(a.0, 0, "interp stderr: {}", a.2);
+    assert_eq!(b.0, 0, "vm stderr: {}", b.2);
+    assert_eq!(a.1, "4\n6\n2\n3\n", "stdout bất ngờ: {:?}", a.1);
+    assert_eq!(a.1, b.1, "interp ≢ vm");
+}
