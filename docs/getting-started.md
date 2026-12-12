@@ -107,6 +107,13 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   phạm vi đã khai bằng `cap`. Khi học tập với ví dụ đọc tệp tùy ý, chạy tạm bằng
   `vis run --no-strict-caps <tệp>` (chương trình dùng gói `use pkg.*` sẽ được cảnh báo).
 - **Parser thu hồi theo câu lệnh:** nhiều lỗi độc lập được báo cùng lúc, sửa từng lỗi được báo rồi chạy lại.
+- **JSON trong chuỗi `"..."`:** `{` mở nội suy, nên `"{\"a\":1}"` báo `VS0101`. Dùng chuỗi thô
+  `r"""{"a":1}"""` hoặc escape ngoặc `"{{\"a\":1}}"`.
+- **So sánh `float`:** `0.1 + 0.2 == 0.3` là `false`; dùng sai số (`math.abs(a - b) < 1e-6`).
+  `NaN == NaN` cũng là `false`.
+- **Tràn `int`:** `vis check` vẫn xanh; lúc chạy tràn là trap `VS0507` (exit `101`). Kiểm biên trước khi cộng/nhân số lớn.
+- **Không có kiểu hợp `int | str`:** dùng `enum`/`dyn Trait` hoặc tách hàm — xem
+  [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md).
 - **macOS:** xem ghi chú ở mục 1.
 
 ## 5. Học tiếp

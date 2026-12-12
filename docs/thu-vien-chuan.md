@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **391 hàm / 26 module** (`API-STD = 391`, sau `ST-594/VD-663`
+Mốc hiện tại trên `main`: **392 hàm / 26 module** (`API-STD = 392`, sau `ST-594/VD-663`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -211,9 +211,42 @@ fn main():
         None: print("pointer port ?")
 ```
 
+```python
+use std.json
+
+fn main():
+    let v = match json.decode(r"""{"a":{"b":1},"arr":[1]}"""):
+        Ok(v): v
+        Err(e): panic(e.message)
+    let x = match json.decode("\"x\""):
+        Ok(v): v
+        Err(e): panic(e.message)
+    # set_path: dot-path; tạo Obj trung gian; Arr chỉ idx < len; Null được ĐẶT (không xoá).
+    match json.set_path(v, "a.b", x):
+        Ok(j):
+            match json.encode(j):
+                Ok(s): print(s)
+                Err(e): print("encode loi: " + e.message)
+        Err(e): print("set loi: " + e.message)
+    # get_path_list/map: thiếu khoá hoặc sai kiểu ⇒ None.
+    print(json.get_path_list(v, "arr"))
+    print(json.get_path_map(v, "a"))
+```
+
 - NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, **bỏ dòng trắng nhưng vẫn đếm dòng vật lý** (`"\n\n{...}\nbad"` báo dòng `3`), trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`. `json.encode_lines` là chiều ngược: nhận **`list[Json]`** (giá trị đã qua `json.decode`/`decode_lines` — map/float literal không tự thành `Json`), mỗi phần tử compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; lỗi phần tử (NaN/±inf) ⇒ `Err` toàn bộ nêu **chỉ số phần tử**.
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.
+```python
+use std.csv
+
+fn main():
+    let rows = match csv.parse("ten,diem\nAn,8\nBinh,9"):
+        Ok(r): r
+        Err(e): panic(e.message)
+    print(csv.column(rows, 0))
+    print(csv.column(rows, 1))
+```
+
 - TOML: subset bảng/mảng bảng/dotted key/inline table; **date/time chưa hỗ trợ**.
 - INI: biểu diễn phẳng `section.key`, trùng khoá last-wins.
 
@@ -300,6 +333,20 @@ fn main():
     print(path.is_relative("a/b"))           # true
     print(path.is_relative(""))              # true
     print(path.is_relative("/a"))            # false
+```
+
+`fs.copy_all(src, dst)`: tệp ⇒ như `fs.copy`; thư mục ⇒ chép cả cây, **từ chối đích đã tồn tại**
+(không ghi đè), bỏ qua symlink; lỗi giữa chừng trả `Err`, không rollback.
+
+```python
+use std.fs
+use std.path
+
+fn main():
+    let dich = path.join(".", "ban-sao")
+    match fs.copy_all("nguon", dich):
+        Ok(_): print("đã chép vào {dich}")
+        Err(e): print("lỗi: " + e.message)
 ```
 
 ### 4.5. Thời gian UTC
@@ -518,6 +565,29 @@ fn main():
             match sqlite.close(h):
                 Ok(_): print("đã đóng")
                 Err(e): print("lỗi đóng: " + e.message)
+```
+
+`sqlite.row_maps(rs)` đổi `RowSet` thành `list[map[str, SqlValue]]` (mỗi hàng một map);
+hàng ngắn được pad `SqlValue.Null()`. Dùng `sqlite.as_int/as_str/as_float` để bóc giá trị.
+
+```python
+use std.sqlite
+
+fn main():
+    let h = match sqlite.open(":memory:"):
+        Ok(h): h
+        Err(e): panic(e.message)
+    match sqlite.execute(h, "CREATE TABLE t(x INTEGER)", []):
+        Ok(_): ()
+        Err(e): print("lỗi: " + e.message)
+    match sqlite.query(h, "SELECT x FROM t", []):
+        Ok(rs):
+            for m in sqlite.row_maps(rs):
+                print(sqlite.as_int(m["x"]) ?? -1)
+        Err(e): print("lỗi: " + e.message)
+    match sqlite.close(h):
+        Ok(_): ()
+        Err(_): ()
 ```
 
 ### 4.11. Net & HTTP — TCP loopback và HTTP client

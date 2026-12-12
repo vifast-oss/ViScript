@@ -9470,3 +9470,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hạ tầng**: 5 `StdId` append cuối; router thêm `fsnet`/`json`/`csv`/`sqlite`; `host_parity` **91→93** (`fs.copy_all`, `sqlite.row_maps`) + lời gọi thật.
 - **Test/cổng**: `st594_common` 5 ca parity/trap; `stdlib_it` **380→385**, `types_it` 224, conformance 437; gate `--fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0**.
 - **Không đổi**: VBC1/Value 32 B; `API-CODES = 57`; 0 dep mới. API-STD **386→391**.
+
+### VD-664 — ST-597: `json.set_path` đặt giá trị tại dot-path *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp Iceman + Muse cùng GO `json.set_path`; hai bên khác nhau ở `idx == len` (Muse: append; Iceman: Err) và trung gian thiếu (Muse: tạo `Arr` nếu đoạn kế là số; Iceman: chỉ `Obj`). A0 chốt **v1 an toàn**: chỉ tạo `Obj`, `idx == len` ⇒ `Err`.
+- **Ngữ nghĩa**: `path=""` thay gốc; `Obj` thiếu khoá ⇒ tạo `Obj` trung gian; `Arr` chỉ `idx < len`, `idx >= len`/không chính tắc ⇒ `Err`; đi qua scalar/`Null` ⇒ `Err`; đặt `Null` **thật** (khác `merge_patch` — ở đó `Null` là xoá khoá); trần 128 đoạn; không sửa đầu vào; giữ thứ tự khoá.
+- **Hạ tầng**: `vis_core::json::patch::set_path` + nhánh `JsonSetPath` trong dispatch/registry/router; `Ty::ResultJsonErr` sẵn có.
+- **Test/cổng**: `st597_common` parity interp/VM (thay lồng, tạo Obj, `arr.0`, Null, root, vượt mảng, scalar); `stdlib_it` **385→386**, `stdid`/`types_it` 392.
+- **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0** (75,2 s). API-STD **391→392**.
+
+### VD-665 — ST-598: chốt 3 hàm treo — hoãn `http.get_json`, NO-GO `io.prompt`/`list.sort_by_float` *(quyết thay Agent 0, 2026-12-12)*
+
+- **`http.get_json`**: Iceman NO-GO ngay (cần parity async như `http.get`; `get_resp`/request có thân đang bị chặn trong frame), Muse GO sync. A0 theo Iceman: **hoãn** tới khi có lát async parity; làm nửa vời sẽ tạo API lệch sync/async.
+- **`io.prompt`**: cả hai NO-GO — `io.eprint` + `io.read_line` đã đủ, gộp gây mơ hồ stdout/stderr; thay bằng **recipe tài liệu**.
+- **`list.sort_by_float`**: cả hai NO-GO — cần `Ty::FnFloat`/`KhoaVec::Float` + chính sách NaN (đụng hệ kiểu), nhu cầu chưa rõ.
+- **Không đổi** API (giữ 392); 0 dep mới.

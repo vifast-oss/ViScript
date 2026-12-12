@@ -150,3 +150,15 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `csv.column` âm trap, hàng ngắn `""`; `fs.copy_all` không ghi đè đích, bỏ symlink; `row_maps` pad `Null`.
 - `host_parity` **91→93**; `st594_common` 5 ca; `stdlib_it` **380→385**, conformance 437.
 - Gate `--fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0`.
+
+## 19. Phụ lục — `json.set_path` (`ST-597`, `VD-664`)
+
+- Dot-path: `""` thay gốc; Obj thiếu khoá tạo Obj trung gian; Arr chỉ `idx < len`; scalar/Null đi qua Err; đặt Null thật; depth 128.
+- `st597_common` parity (thay lồng, tạo Obj, `arr.0`, Null, root, vượt mảng, scalar); `stdlib_it` **385→386**; API-STD **391→392**.
+- Gate PASS, smoke 160/160, `vis-diff 100000` `lech=0`.
+
+## 20. Phụ lục — 3 hàm treo (`ST-598`, `VD-665`)
+
+- `http.get_json`: **hoãn** — cần parity async như `http.get` (`get_resp`/request có thân đang chặn trong frame); Iceman NO-GO ngay, Muse GO sync, A0 theo Iceman.
+- `io.prompt`: **NO-GO** — `io.eprint` + `io.read_line` đủ; thay bằng recipe tài liệu.
+- `list.sort_by_float`: **NO-GO** — cần `Ty::FnFloat`/`KhoaVec::Float` + NaN; nhu cầu chưa rõ.

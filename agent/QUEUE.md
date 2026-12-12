@@ -2996,3 +2996,6 @@ APPROVED 2026-11-14 Agent 0
 | ST-596a | **(ST-596a · `VD-662`) thi công helper + 5 test interp/VM cho #249b** | ST-596 / VD-662 | 0,5 ngày | DONE | DONE: Hop/Pair/Opt chạy; sai kiểu VS0412; thiếu trường VS0405; gate PASS |
 | ST-594 | **(ST-594 · `VD-663`) audit API vòng 8 (Iceman + Muse)** | ST-596a / VD-663 | 0,2 ngày | DONE | DONE: chốt 5 hàm; loại list.get_or/http.get_json/json.set_path |
 | ST-594a | **(ST-594a · `VD-663`) thi công 5 hàm API vòng 8 + parity + host_parity 93** | ST-594 / VD-663 | 0,6 ngày | DONE | DONE: json.get_path_list/map, csv.column, fs.copy_all, sqlite.row_maps; API 391; stdlib_it 385; gate PASS, diff 100k lech=0 |
+| ST-597 | **(ST-597 · `VD-664`) audit + thiết kế `json.set_path` (Iceman + Muse)** | ST-594a / VD-664 | 0,3 ngày | DONE | DONE: GO cả hai; A0 chốt v1 chỉ Obj, idx==len Err, Null đặt thật |
+| ST-597a | **(ST-597a · `VD-664`) thi công `json.set_path` + parity + docs** | ST-597 / VD-664 | 0,4 ngày | DONE | DONE: API 392; st597 parity; stdlib_it 386; gate PASS, diff 100k lech=0 |
+| ST-598 | **(ST-598 · `VD-665`) đánh giá 3 hàm treo: http.get_json / io.prompt / list.sort_by_float** | ST-597a / VD-665 | 0,2 ngày | DONE | DONE: hoãn http.get_json (async parity); NO-GO io.prompt + sort_by_float |
