@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay phương thức lõi
 
-ViScript có **59 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
+ViScript có **61 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
 `stream`, `chan`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
 `std.*` (gọi đầy đủ `module.hàm(...)` sau `use std.<module>`). Ngoài ra nhiều hàm `std.*` có
 đối số đầu cùng kiểu giá trị nhận cũng gọi được **dạng chấm** — sugar, **không cần** `use`
@@ -23,11 +23,11 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 
 | Kiểu nhận | Số phương thức | Danh sách |
 |---|---|---|
-| `list[T]` | 17 | `len` `get` `first` `last` `push` `map` `filter` `enumerate` `any` `all` `find` `stream` `each` `is_empty` `sum` `join` `to_set` |
+| `list[T]` | 19 | `len` `get` `first` `last` `push` `map` `flat_map` `filter_map` `filter` `enumerate` `any` `all` `find` `stream` `each` `is_empty` `sum` `join` `to_set` |
 | `str` | 7 | `len` `upper` `lower` `is_empty` `chars` `contains` `split` |
 | `map[K, V]` | 6 | `len` `get` `has` `is_empty` `keys` `values` |
 | `set[T]` | 13 | `len` `is_empty` `has` `add` `remove` `union` `intersect` `diff` `symmetric_diff` `is_subset` `is_superset` `to_list` `stream` |
-| `stream[T]` | 7 | `map` `filter` `take` `skip` `collect` `count` `first` |
+| `stream[T]` | 8 | `map` `filter_map` `filter` `take` `skip` `collect` `count` `first` |
 | `Chan[T]` | 5 | `send` `recv` `recv_timeout` `send_timeout` `close` |
 | `Span` | 1 | `to_str` |
 | `Error` | 1 | `show` |
@@ -35,7 +35,7 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 
 ## 1. `list[T]`
 
-- **Chỉ-method** (gọi `list.x(xs, …)` ⇒ `VS0301`): `len` `get` `push` `map` `flat_map` `filter`
+- **Chỉ-method** (gọi `list.x(xs, …)` ⇒ `VS0301`): `len` `get` `push` `map` `flat_map` `filter_map` `filter`
   `enumerate` `each` `stream` `join` `to_set`.
 - **Cả hai** (hàm thật + method): `first` `last` `any` `all` `find` `is_empty` `sum` —
   riêng hàm `list.sum` chỉ nhận `list[int] -> int`; method `xs.sum()` chạy với `list[float]`.
@@ -50,6 +50,7 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 | `push` | `xs.push(T) -> list[T]` (method) | trả **bản mới**; bản cũ không đổi |
 | `map` | `xs.map(fn(T) -> U) -> list[U]` (method) | giữ thứ tự, cấp phát đúng `len`; **không** có `list.map(xs, f)` |
 | `flat_map` | `xs.flat_map(fn(T) -> list[U]) -> list[U]` (method) | nối kết quả từng phần tử, giữ thứ tự; **không** có `list.flat_map(xs, f)` |
+| `filter_map` | `xs.filter_map(fn(T) -> U?) -> list[U]` (method) | bỏ `None`, giữ payload `Some`; giữ thứ tự; **không** có `list.filter_map(xs, f)` |
 | `filter` | `xs.filter(fn(T) -> bool) -> list[T]` (method) | giữ thứ tự; **không** có `list.filter(xs, f)` |
 | `enumerate` | `xs.enumerate() -> list[tuple[int, T]]` (method) | in ra dạng `[[0, x], [1, y], …]` (tuple hiển thị như list); **không** có `list.enumerate(xs)` |
 | `any` / `all` | `list.any(list[T], fn(T) -> bool) -> bool` | **dừng sớm**; rỗng: `any` ⇒ `false`, `all` ⇒ `true` |
@@ -180,6 +181,7 @@ phần tử đầu; `skip(n)` bỏ `n` phần tử đầu.
 | Phương thức | Chữ ký |
 |---|---|
 | `map` | `stream.map(stream[T], fn(T) -> U) -> stream[U]` |
+| `filter_map` | `stream.filter_map(stream[T], fn(T) -> U?) -> stream[U]` |
 | `filter` | `stream.filter(stream[T], fn(T) -> bool) -> stream[T]` |
 | `take` / `skip` | `stream.take(stream[T], int) -> stream[T]` |
 | `collect` | `stream.collect(stream[T]) -> list[T]` |

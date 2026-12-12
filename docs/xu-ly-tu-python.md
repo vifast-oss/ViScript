@@ -19,6 +19,8 @@ chi tiết: [`xu-ly-ham.md`](xu-ly-ham.md), [`xu-ly-danh-sach.md`](xu-ly-danh-sa
 | `try/except` | `Result` + `?`/`match`; `panic` là trap |
 | `import math` | `use std.math` |
 | `[x*x for x in xs]` | `xs.map(x => x * x)` |
+| `[y for x in xs for y in f(x)]` | `xs.flat_map(x => f(x))` |
+| `[v for v in map(f, xs) if v is not None]` | `xs.filter_map(x => f(x))` |
 | `range(n)` | `0..n` (nửa mở); `0..=n` bao gồm |
 | `d.get(k, 0)` | `m.get_or(k, 0)`; `m.get(k)` → `Option` |
 | `sorted(xs)` | `list.sort(xs)` / `xs.sort()` |
@@ -132,7 +134,7 @@ fn main():
 
 - Không có `try/except`: trả `Result[T, E]`, lan truyền bằng `?`, xử lý bằng `match`/`else`.
 - `panic` là **trap** (không bắt được); lỗi dữ liệu nên trả `Err`.
-- Comprehension thay bằng `map`/`filter`; `//` chia nguyên tròn xuống (**chỉ `int`**; float dùng
+- Comprehension thay bằng `map`/`filter`/`flat_map`/`filter_map`; `//` chia nguyên tròn xuống (**chỉ `int`**; float dùng
   `math.floor(a / b)`), `/` luôn `float`.
 
 ```python

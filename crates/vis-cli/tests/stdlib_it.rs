@@ -53,6 +53,8 @@ mod list_analytics;
 
 #[path = "stdlib_it/goi_y_kieu.rs"]
 mod goi_y_kieu;
+#[path = "stdlib_it/list_filter_map.rs"]
+mod list_filter_map;
 #[path = "stdlib_it/list_flat_map.rs"]
 mod list_flat_map;
 #[path = "stdlib_it/list_reduce.rs"]
@@ -85,6 +87,8 @@ mod regex_captures;
 mod semver;
 #[path = "stdlib_it/sort_by_str.rs"]
 mod sort_by_str;
+#[path = "stdlib_it/stream_filter_map.rs"]
+mod stream_filter_map;
 #[path = "stdlib_it/sum_group_khoa.rs"]
 mod sum_group_khoa;
 

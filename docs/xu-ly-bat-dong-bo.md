@@ -112,7 +112,7 @@ fn main():
 
 ## 6. `stream[T]` là đồng bộ
 
-`list.stream()` tạo stream lười, các method `filter/map/take/collect` chạy đồng bộ — **không**
+`list.stream()` tạo stream lười, các method `filter/map/filter_map/take/collect` chạy đồng bộ — **không**
 phải async stream và không có `for await`.
 
 ```python

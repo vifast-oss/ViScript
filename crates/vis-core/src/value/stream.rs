@@ -25,6 +25,7 @@ pub enum StreamSrc {
 #[derive(Debug, Clone)]
 pub enum StreamOp {
     Map(Value),
+    FilterMap(Value),
     Filter(Value),
     Take { left: usize },
     Skip { left: usize },

@@ -5,6 +5,8 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Chưa phát hành — sau v0.4.0
 
+- **`list.flat_map` / `list.filter_map` / `stream.filter_map`** (`ST-697`/`ST-700`, `VD-749`/`VD-752`): ba method tổ hợp còn thiếu. `flat_map(f)` nối phẳng kết quả `list` một mức; `filter_map(f)` bỏ `None` và giữ payload `Some`; bản `stream` giữ độ lười (`take(n)` không chạm phần tử sau). Tyck chối lambda sai tham số/kiểu trả tại `check`, không đợi trap. Sổ phương thức `57 → 60`, không đổi API-STD (vẫn 399 hàm/26 module).
+
 - **`math.atan` / `math.cbrt` / `math.tanh` / `json.encode_lines` / `str.is_alphabetic`** (`ST-528a`, `VD-622`): hoàn thiện bộ lượng giác/căn/hyperbolic (`cbrt(-8) = -2`, `tanh(±inf) = ±1`); ghi NDJSON đối xứng `decode_lines` (compact từng dòng, nối `\n`, không newline cuối, lỗi một phần tử ⇒ `Err` toàn bộ); `is_alphabetic` theo Unicode (`"Nguyễn" ⇒ true`, `"" ⇒ false`, khác `is_ascii_alphabetic`). API-STD `326 → 331`, vẫn 26 module.
 
 - **`math.signum` / `math.is_finite` / `bytes.from_hex`** (`ST-525a`, `VD-619`): `signum` trả dấu `-1.0/0.0/1.0`, **giữ `±0.0`** (khác `f64::signum`), `NaN ⇒ NaN`, `±inf ⇒ ±1`; `is_finite` bù `is_inf`/`is_nan`; `from_hex` là nghịch đảo `bytes.hex` (hoa/thường, rỗng ⇒ `bytes` rỗng, lẻ/ký tự lạ ⇒ `Err` nêu **vị trí byte 0-based**, dùng chung parser với `crypto.hex_decode`). API-STD `323 → 326`, vẫn 26 module.

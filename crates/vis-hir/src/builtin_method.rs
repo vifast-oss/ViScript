@@ -24,6 +24,7 @@ pub enum BuiltinMethodId {
     ListPush,
     ListMap,
     ListFlatMap,
+    ListFilterMap,
     ListFilter,
     ListEnumerate,
     ListAny,
@@ -62,6 +63,7 @@ pub enum BuiltinMethodId {
     SetIsSubset,
     SetIsSuperset,
     StreamMap,
+    StreamFilterMap,
     StreamFilter,
     StreamTake,
     StreamSkip,
@@ -227,6 +229,17 @@ pub const METHODS: &[BuiltinMethod] = &[
         params: &[],
         ret: Ty::Var(0),
         hien_thi: "list.flat_map(list[T], fn(T) -> list[U]) -> list[U]",
+        dac_thu: DacThu::HamMap,
+    },
+    BuiltinMethod {
+        id: BuiltinMethodId::ListFilterMap,
+        recv: RecvKind::List,
+        recv_ten: "list",
+        ten: "filter_map",
+        arity: 1,
+        params: &[],
+        ret: Ty::Var(0),
+        hien_thi: "list.filter_map(list[T], fn(T) -> U?) -> list[U]",
         dac_thu: DacThu::HamMap,
     },
     BuiltinMethod {
@@ -652,6 +665,17 @@ pub const METHODS: &[BuiltinMethod] = &[
         dac_thu: DacThu::HamMap,
     },
     BuiltinMethod {
+        id: BuiltinMethodId::StreamFilterMap,
+        recv: RecvKind::Stream,
+        recv_ten: "stream",
+        ten: "filter_map",
+        arity: 1,
+        params: &[],
+        ret: Ty::Var(0),
+        hien_thi: "stream.filter_map(stream[T], fn(T) -> U?) -> stream[U]",
+        dac_thu: DacThu::HamMap,
+    },
+    BuiltinMethod {
         id: BuiltinMethodId::StreamFilter,
         recv: RecvKind::Stream,
         recv_ten: "stream",
@@ -827,7 +851,7 @@ mod tests {
     #[test]
     fn bang_khoa_song_anh() {
         use std::collections::HashSet;
-        assert_eq!(METHODS.len(), 58, "S1 2 hàng + 56 method lõi");
+        assert_eq!(METHODS.len(), 60, "S1 2 hàng + 58 method lõi");
         let mut id_seen = HashSet::new();
         let mut pair_seen = HashSet::new();
         for m in METHODS {

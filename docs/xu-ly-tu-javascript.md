@@ -16,6 +16,7 @@ Bảng dịch và bẫy cho người quen JS/TS; không dạy lại từ đầu.
 | `` `${x}` `` | `"{x}"` |
 | `x => x*2` | `x => x * 2`; `(x: int) => x * 2` |
 | `arr.map/filter/reduce` | `xs.map/filter`; `list.reduce(xs, init, f)` |
+| `arr.flatMap(f)` / lọc `null` | `xs.flat_map(f)` / `xs.filter_map(f)` (hàm trả `Option`) |
 | `arr.push/sort/join` | `xs.push` (var tại chỗ), `list.sort`/`xs.sort()` trả list mới, `xs.join("-")` |
 | `arr.includes/indexOf` | `xs.contains(x)` / `xs.index_of(x)` → `Option[int]` |
 | `Object.keys(o)` | `m.keys()` (thứ tự chèn) |
@@ -49,7 +50,7 @@ fn main():
 
 ## 3. Array pipeline và vòng lặp
 
-- `.map`/`.filter` **eager**, trả list mới; `list.reduce(xs, init, f)` fold trái.
+- `.map`/`.filter`/`.flat_map`/`.filter_map` **eager**, trả list mới; `list.reduce(xs, init, f)` fold trái.
 - `push` trên `var` sửa tại chỗ; `sort` **luôn trả list mới** — phải `xs = xs.sort()` kể cả `var`.
 - `for x in xs` và `0..n` (nửa mở); `for (i, x) in xs.enumerate()`.
 

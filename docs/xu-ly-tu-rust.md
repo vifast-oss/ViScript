@@ -20,7 +20,7 @@ move**, gán là **copy-on-write**, và không có `unsafe`/macro. Các trang ch
 | `if let` / `while let` | **có** |
 | `Vec<T>` / `HashMap` / `HashSet` | `list[T]` / `map` / `set{…}` |
 | `String` / `&str` | gộp `str` |
-| `.map/.filter/.collect` | `.map/.filter`; `collect` chỉ qua `.stream()` |
+| `.map/.filter/.flat_map/.filter_map` | `.map/.filter/.flat_map/.filter_map`; `collect` chỉ qua `.stream()` |
 | `println!` | `print("{x}")` |
 | `trait` / `dyn Trait` | `trait` / `dyn Trait` |
 | `#[derive(...)]` | `derives Show/Eq/Json` (chỉ 3) |
@@ -98,7 +98,7 @@ fn main():
 
 - `Vec<T>` → `list[T]`; `HashMap` → `map` (giữ **thứ tự chèn**); `HashSet` → `set{…}`
   (không có `use std.set`).
-- `.map/.filter` trực tiếp trên list; `.collect()` chỉ có trên `.stream()`.
+- `.map/.filter/.flat_map/.filter_map` trực tiếp trên list; `filter_map` nhận hàm trả `Option`; `.collect()` chỉ có trên `.stream()`.
 - `push` trên `var` sửa tại chỗ; `sort` trả list mới (gán lại).
 
 ```python

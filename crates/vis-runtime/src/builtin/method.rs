@@ -397,6 +397,26 @@ fn list_method(
             }
             Ok(Value::list(out))
         }
+        "filter_map" => {
+            let f = args.first().cloned().unwrap_or(Value::Unit);
+            let mut out: Vec<Value> = Vec::new();
+            for x in xs {
+                let k = host.call_1(&f, x, span)?;
+                if let Some(v) = k.opt_payload() {
+                    out.push(v.clone());
+                } else if !k.is_none() {
+                    return Err(trap(
+                        RT,
+                        format!(
+                            "`filter_map` cần hàm trả `Option`, được `{}`",
+                            k.show()
+                        ),
+                        span,
+                    ));
+                }
+            }
+            Ok(Value::list(out))
+        }
         "filter" => {
             let f = args.first().cloned().unwrap_or(Value::Unit);
             let mut out = Vec::new();
@@ -621,7 +641,7 @@ fn stream_method(
     span: Span,
 ) -> vis_core::trap::R<Value> {
     match name {
-        "map" | "filter" => {
+        "map" | "filter_map" | "filter" => {
             if args.len() != 1 {
                 return Err(trap(RT, format!("`{name}` nhận 1 đối số"), span));
             }
@@ -632,6 +652,7 @@ fn stream_method(
             let f = args[0].clone();
             st.ops.push(match name {
                 "map" => vis_core::value::StreamOp::Map(f),
+                "filter_map" => vis_core::value::StreamOp::FilterMap(f),
                 _ => vis_core::value::StreamOp::Filter(f),
             });
             Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(st))))
@@ -782,6 +803,20 @@ pub(crate) fn stream_next(
             match &st.ops[i] {
                 vis_core::value::StreamOp::Map(f) => {
                     v = host.call_1(f, v, span)?;
+                }
+                vis_core::value::StreamOp::FilterMap(f) => {
+                    let k = host.call_1(f, v, span)?;
+                    if let Some(payload) = k.opt_payload() {
+                        v = payload.clone();
+                    } else if k.is_none() {
+                        continue 'outer;
+                    } else {
+                        return Err(trap(
+                            RT,
+                            format!("`filter_map` cần hàm trả `Option`, được `{}`", k.show()),
+                            span,
+                        ));
+                    }
                 }
                 vis_core::value::StreamOp::Filter(f) => {
                     let keep = host.call_1(f, v.clone(), span)?;

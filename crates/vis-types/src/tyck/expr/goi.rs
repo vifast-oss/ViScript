@@ -276,7 +276,7 @@ impl<'a> Checker<'a> {
     fn hof_elem_ky_vong(&self, recv: &Type, name: &str) -> Option<Type> {
         if !matches!(
             name,
-            "map" | "flat_map" | "filter" | "any" | "all" | "find" | "each"
+            "map" | "flat_map" | "filter_map" | "filter" | "any" | "all" | "find" | "each"
         ) {
             return None;
         }
@@ -468,6 +468,45 @@ impl<'a> Checker<'a> {
                                 }
                             }
                         }
+                        BuiltinMethodId::ListFilterMap => {
+                            // **ST-700 (VD-752)**: `filter_map` cần hàm **1 tham số** trả
+                            // `Option[U]`; bỏ `None`, giữ payload `Some` ⇒ `list[U]`.
+                            let f = arg_tys.first().cloned().unwrap_or(Type::Error);
+                            if let Type::Fn(params, _) = &f {
+                                if params.len() != 1 {
+                                    self.diag(MISMATCH, "`filter_map` cần hàm **1 tham số**", span);
+                                }
+                            }
+                            match f {
+                                Type::Fn(_, ret) => match *ret {
+                                    Type::Opt(inner) => Type::List(inner),
+                                    Type::Error => Type::List(Box::new(Type::Error)),
+                                    other => {
+                                        self.diag(
+                                            MISMATCH,
+                                            format!(
+                                                "`filter_map` cần hàm trả `Option`, được `{}`",
+                                                self.show(&other)
+                                            ),
+                                            span,
+                                        );
+                                        Type::List(Box::new(Type::Error))
+                                    }
+                                },
+                                Type::Error => Type::List(Box::new(Type::Error)),
+                                other => {
+                                    self.diag(
+                                        MISMATCH,
+                                        format!(
+                                            "`filter_map` cần hàm, được `{}`",
+                                            self.show(&other)
+                                        ),
+                                        span,
+                                    );
+                                    Type::List(Box::new(Type::Error))
+                                }
+                            }
+                        }
                         BuiltinMethodId::ListFilter => {
                             // ST-13b (mục 6): `filter` phải nhận **hàm 1 tham số** trả `bool`.
                             match arg_tys.first() {
@@ -594,6 +633,45 @@ impl<'a> Checker<'a> {
                                     self.diag(
                                         MISMATCH,
                                         format!("`map` cần hàm, được `{}`", self.show(&other)),
+                                        span,
+                                    );
+                                    Type::Stream(Box::new(Type::Error))
+                                }
+                            }
+                        }
+                        BuiltinMethodId::StreamFilterMap => {
+                            // **ST-701 (VD-753)**: lười như `map`, nhưng hàm trả `Option`;
+                            // bỏ `None`, giữ payload `Some` ⇒ `stream[U]`.
+                            let f = arg_tys.first().cloned().unwrap_or(Type::Error);
+                            if let Type::Fn(params, _) = &f {
+                                if params.len() != 1 {
+                                    self.diag(MISMATCH, "`filter_map` cần hàm **1 tham số**", span);
+                                }
+                            }
+                            match f {
+                                Type::Fn(_, ret) => match *ret {
+                                    Type::Opt(inner) => Type::Stream(inner),
+                                    Type::Error => Type::Stream(Box::new(Type::Error)),
+                                    other => {
+                                        self.diag(
+                                            MISMATCH,
+                                            format!(
+                                                "`filter_map` cần hàm trả `Option`, được `{}`",
+                                                self.show(&other)
+                                            ),
+                                            span,
+                                        );
+                                        Type::Stream(Box::new(Type::Error))
+                                    }
+                                },
+                                Type::Error => Type::Stream(Box::new(Type::Error)),
+                                other => {
+                                    self.diag(
+                                        MISMATCH,
+                                        format!(
+                                            "`filter_map` cần hàm, được `{}`",
+                                            self.show(&other)
+                                        ),
                                         span,
                                     );
                                     Type::Stream(Box::new(Type::Error))

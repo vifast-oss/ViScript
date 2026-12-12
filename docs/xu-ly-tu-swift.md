@@ -20,7 +20,7 @@ Bảng dịch và bẫy cho người quen Swift/iOS. Khác biệt lớn nhất: 
 | `Optional<T>`/`T?`/`!` | `T?` (Option); **không** force-unwrap |
 | `if let Some(v) = o` | `if let Some(v) = o:` (hỗ trợ pattern) |
 | `Array`/`Dictionary`/`Set` | `list[T]`/`map[K,V]`/`set[T]` (COW) |
-| `map`/`filter`/`flatMap` | `.map`/`.filter`/`.flat_map`; **không** có `compactMap` |
+| `map`/`filter`/`flatMap`/`compactMap` | `.map`/`.filter`/`.flat_map`/`.filter_map` |
 | `String`/`Int`/`Double`/`Bool`/`Void` | `str`/`int`/`float`/`bool`/`()` |
 | `throws`/`try`/`try?` | `Result[T, E]` + `?`/`match`; `try!` → `panic` |
 | `async`/`await`/`Task` | `async fn`/`spawn`/`await` |
@@ -102,8 +102,8 @@ fn main():
 
 - `Array` → `list` là **COW**: `xs.push(4)` trả bản mới; chỉ `var xs` mới sửa tại chỗ.
 - `Dictionary` giữ **thứ tự chèn**; `m.keys()`/`m.values()` trả list.
-- `flatMap` của Swift (nối mảng) → `.flat_map`; **không có `compactMap`** — lọc `None` bằng
-  `.filter` + `match`/`??` tùy bài toán.
+- `flatMap` của Swift (nối mảng) → `.flat_map`; `compactMap` (bỏ `nil`) → `.filter_map`
+  với hàm trả `Option` (`Some`/`None`).
 
 ```python
 use std.list

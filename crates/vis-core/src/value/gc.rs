@@ -236,9 +236,9 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
                 }
                 for op in &st.ops {
                     match op {
-                        super::stream::StreamOp::Map(f) | super::stream::StreamOp::Filter(f) => {
-                            dem_container(f, seen)
-                        }
+                        super::stream::StreamOp::Map(f)
+                        | super::stream::StreamOp::FilterMap(f)
+                        | super::stream::StreamOp::Filter(f) => dem_container(f, seen),
                         super::stream::StreamOp::Take { .. }
                         | super::stream::StreamOp::Skip { .. } => {}
                     }
@@ -512,7 +512,9 @@ fn visit_edges(
                 }
                 for op in &st.ops {
                     match op {
-                        super::stream::StreamOp::Map(f) | super::stream::StreamOp::Filter(f) => {
+                        super::stream::StreamOp::Map(f)
+                        | super::stream::StreamOp::FilterMap(f)
+                        | super::stream::StreamOp::Filter(f) => {
                             visit_edges(
                                 u,
                                 f,
