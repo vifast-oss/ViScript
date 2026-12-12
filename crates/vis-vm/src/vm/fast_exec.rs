@@ -936,7 +936,8 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                     let Value::Map(ref m) = mv else {
                         break;
                     };
-                    m.get(&Value::Str(khoa.clone())).cloned()
+                    // **ST-568 (VD-645)**: tra thẳng khoá `&str`, không dựng `Value::Str` mỗi vòng.
+                    m.get_str(&khoa).cloned()
                 };
                 let phan_tu = match found.as_ref() {
                     Some(Value::Int(v)) => *v,
@@ -1011,7 +1012,8 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                     let Value::Map(ref m) = th.locals[lb + map as usize] else {
                         break;
                     };
-                    m.get(&Value::Str(khoa.clone())).cloned()
+                    // **ST-568 (VD-645)**: tra thẳng khoá `&str`, không dựng `Value::Str` mỗi vòng.
+                    m.get_str(&khoa).cloned()
                 };
                 let phan_tu = match found.as_ref() {
                     Some(Value::Int(v)) => *v,
