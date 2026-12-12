@@ -16,7 +16,7 @@
 
 > Bản thực hành 5 phút (4 chương trình chạy được): [`docs/xu-ly-cheat-sheet.md`](docs/xu-ly-cheat-sheet.md).
 >
-> Hướng dẫn chuyển ngôn ngữ: [Python](docs/xu-ly-tu-python.md) · [JavaScript/TypeScript](docs/xu-ly-tu-javascript.md) · [Rust](docs/xu-ly-tu-rust.md) · [Java](docs/xu-ly-tu-java.md).
+> Hướng dẫn chuyển ngôn ngữ: [Python](docs/xu-ly-tu-python.md) · [JavaScript/TypeScript](docs/xu-ly-tu-javascript.md) · [Rust](docs/xu-ly-tu-rust.md) · [Java](docs/xu-ly-tu-java.md) · [Go](docs/xu-ly-tu-go.md).
 
 **Chạy thử**
 

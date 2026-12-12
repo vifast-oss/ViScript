@@ -9,6 +9,12 @@ ViScript có **58 phương thức lõi** gắn với kiểu của giá trị nh�
 [`thu-vien-chuan.md`](thu-vien-chuan.md). Cùng một tên có thể có ở nhiều kiểu
 (`len`, `is_empty`, `first`…), tầng kiểm chọn theo kiểu thật của giá trị nhận.
 
+> **Cách đọc bảng:** cột **Chữ ký** ghi dạng chuẩn hoá (như `builtin_method` cho LSP), **không**
+> có nghĩa là tồn tại hàm module cùng tên. Gọi dạng hàm `list.x(xs, …)` khi tên **chỉ-method**
+> ⇒ `VS0301`; gọi dạng chấm `xs.x(…)` luôn đúng. Tên **chỉ-hàm** vẫn gọi được dạng chấm nhờ
+> sugar R5c (`xs.sort()`, `s.trim()`, `m.get_or(…)`) mà **không** cần `use`. Chỉ khi bảng ghi
+> “cả hai” mới gọi được `std.<module>.x(…)` sau `use std.<module>`.
+
 > Các khối mã dùng thẻ ```` ```python ```` theo quy ước tô màu của repo; nội dung bên trong là **ViScript** và đã chạy thật.
 
 Quy ước gọi: `giá_trị.phương_thức(đối_số...)`. `len(xs)` vẫn chạy được vì `len` là **builtin
@@ -29,28 +35,30 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 
 ## 1. `list[T]`
 
-Cột **Chữ ký** ghi dạng chuẩn hoá để so kiểu; khi gọi thực tế hầu hết là **method** `xs.x(…)`.
-Các tên **chỉ có method**, gọi `list.x(xs, …)` là `VS0301` (module không có hàm):
-`map`, `filter`, `len`, `push`, `first`, `last`, `each`, `stream`, `to_set`, `enumerate`, `join`.
-(`list.any/all/find/sum/concat/slice/…` mới có hàm thật — đối chiếu `agent/API-STD.txt`.)
+- **Chỉ-method** (gọi `list.x(xs, …)` ⇒ `VS0301`): `len` `get` `push` `map` `filter`
+  `enumerate` `each` `stream` `join` `to_set`.
+- **Cả hai** (hàm thật + method): `first` `last` `any` `all` `find` `is_empty` `sum` —
+  riêng hàm `list.sum` chỉ nhận `list[int] -> int`; method `xs.sum()` chạy với `list[float]`.
+- **Chỉ-hàm**, gọi dạng chấm nhờ sugar R5c (không cần `use`): `sort` `concat` `slice`
+  `sum_by` (`xs.sum_by(f)`; khoá chỉ `int`). Đối chiếu `agent/API-STD.txt`.
 
 | Phương thức | Chữ ký | Ghi chú |
 |---|---|---|
-| `len` | `list.len(list[T]) -> int` | số phần tử, O(1) |
-| `get` | `list.get(list[T], int) -> T?` | chỉ số 0-based; âm hoặc vượt cuối ⇒ `None` |
-| `first` / `last` | `list.first(list[T]) -> T?` / `list.last(list[T]) -> T?` | danh sách rỗng ⇒ `None` |
-| `push` | `list.push(list[T], T) -> list[T]` | trả **bản mới**; bản cũ không đổi |
+| `len` | `xs.len() -> int` (method) | số phần tử, O(1); **không** có `list.len(xs)` |
+| `get` | `xs.get(int) -> T?` (method) | chỉ số 0-based; âm hoặc vượt cuối ⇒ `None`; **không** có `list.get(xs, i)` |
+| `first` / `last` | `list.first(list[T]) -> T?` / `list.last(list[T]) -> T?` | cả hàm và method; rỗng ⇒ `None` |
+| `push` | `xs.push(T) -> list[T]` (method) | trả **bản mới**; bản cũ không đổi |
 | `map` | `xs.map(fn(T) -> U) -> list[U]` (method) | giữ thứ tự, cấp phát đúng `len`; **không** có `list.map(xs, f)` |
 | `filter` | `xs.filter(fn(T) -> bool) -> list[T]` (method) | giữ thứ tự; **không** có `list.filter(xs, f)` |
-| `enumerate` | `xs.enumerate() -> list[list]` (method) | in ra dạng `[[0, x], [1, y], …]`; **không** có `list.enumerate(xs)` |
+| `enumerate` | `xs.enumerate() -> list[tuple[int, T]]` (method) | in ra dạng `[[0, x], [1, y], …]` (tuple hiển thị như list); **không** có `list.enumerate(xs)` |
 | `any` / `all` | `list.any(list[T], fn(T) -> bool) -> bool` | **dừng sớm**; rỗng: `any` ⇒ `false`, `all` ⇒ `true` |
 | `find` | `list.find(list[T], fn(T) -> bool) -> T?` | phần tử **đầu tiên** thoả; không có ⇒ `None` |
-| `stream` | `list.stream(list[T]) -> stream[T]` | tạo luồng kéo lười |
-| `each` | `list.each(list[T], fn(T) -> ()) -> ()` | gọi hàm cho từng phần tử, bỏ kết quả |
+| `stream` | `xs.stream() -> stream[T]` (method) | tạo luồng kéo lười; **không** có `list.stream(xs)` |
+| `each` | `xs.each(fn(T) -> ()) -> ()` (method) | gọi hàm cho từng phần tử, bỏ kết quả; **không** có `list.each(xs, f)` |
 | `is_empty` | `list.is_empty(list[T]) -> bool` | |
-| `sum` | `list.sum(list[T]) -> T` | cộng bằng `+`; rỗng ⇒ `0` |
+| `sum` | `xs.sum()` / `list.sum(list[int]) -> int` | method tổng quát (float được); hàm chỉ `list[int]`; rỗng ⇒ `0` |
 | `join` | `xs.join(str) -> str` (method) | nối bằng `show()` từng phần tử; **không** có `list.join(xs, sep)` |
-| `to_set` | `list.to_set(list[T]) -> set[T]` | bỏ trùng theo cấu trúc; giữ một bản mỗi giá trị (bản xuất hiện đầu) |
+| `to_set` | `xs.to_set() -> set[T]` (method) | bỏ trùng theo cấu trúc; giữ một bản mỗi giá trị (bản xuất hiện đầu); **không** có `list.to_set(xs)` |
 
 ```python
 fn main():
@@ -75,9 +83,14 @@ Hàm truyền vào `map/filter/any/all/find/each` là hàm **1 tham số**; hàm
 
 ## 2. `str`
 
+- `len` **chỉ-method** (`str.len(s)` ⇒ `VS0301`); muốn đếm byte/scalar dùng `str.byte_len`/
+  `str.char_count`. Sáu tên còn lại có **cả hàm** (`use std.str`).
+- `str.join(xs, sep)` là **hàm** (chỉ `list[str]`); `xs.join(sep)` là method lõi của `list`,
+  nối bằng `show()` nên chạy với mọi phần tử.
+
 | Phương thức | Chữ ký | Ghi chú |
 |---|---|---|
-| `len` | `str.len(str) -> int` | số **scalar Unicode**, không phải byte/grapheme |
+| `len` | `s.len() -> int` (method) | số **scalar Unicode**, không phải byte/grapheme; **không** có `str.len(s)` |
 | `upper` / `lower` | `str.upper(str) -> str` | Unicode-aware |
 | `is_empty` | `str.is_empty(str) -> bool` | |
 | `chars` | `str.chars(str) -> list[str]` | mỗi scalar thành chuỗi 1 ký tự |
@@ -97,12 +110,17 @@ fn main():
 
 ## 3. `map[K, V]`
 
+- `len`/`has` **chỉ-method**; hàm tương ứng là `map.contains_key` (không phải `map.has`).
+- `get`/`keys`/`values`/`is_empty` có **cả hàm**; sugar dạng chấm: `m.get_or(k, d)`,
+  `m.contains_key(k)`, `m.merge(o)`, `m.remove(k)`, `m.insert(k, v)`, `m.keys_sorted()`.
+
 | Phương thức | Chữ ký | Ghi chú |
 |---|---|---|
-| `len` / `is_empty` | `map.len(map[K, V]) -> int` | |
-| `get` | `map.get(map[K, V], K) -> V?` | khoá so **cấu trúc**; thiếu ⇒ `None` |
-| `has` | `map.has(map[K, V], K) -> bool` | |
-| `keys` / `values` | `map.keys(map[K, V]) -> list[K]` | **thứ tự chèn** (cả hai engine) |
+| `len` | `m.len() -> int` (method) | **không** có `map.len(m)` |
+| `is_empty` | `map.is_empty(map[K, V]) -> bool` | cả hàm và method |
+| `get` | `map.get(map[K, V], K) -> V?` | khoá so **cấu trúc**; thiếu ⇒ `None`; cả hàm và method |
+| `has` | `m.has(K) -> bool` (method) | hàm thật là `map.contains_key(m, K)` |
+| `keys` / `values` | `map.keys(map[K, V]) -> list[K]` | **thứ tự chèn** (cả hai engine); cả hàm và method |
 
 ```python
 fn main():
@@ -116,6 +134,9 @@ fn main():
 ```
 
 ## 4. `set[T]`
+
+> **Mọi tên dưới đây chỉ-method**: không có module `std.set`, gọi `set.add(s, x)` là `VS0301`
+> (dạng chấm `a.add(x)` mới đúng).
 
 | Phương thức | Chữ ký | Ghi chú |
 |---|---|---|
@@ -147,6 +168,9 @@ fn main():
 
 ## 5. `stream[T]`
 
+> **Mọi tên chỉ-method**; `stream.map(st, f)` lọt `check` nhưng chạy `VS0501` — không phải hàm.
+> Luồng dựng bằng builtin `stream(xs)`.
+
 Luồng **kéo lười**; `collect`/`count`/`first` sẽ **tiêu thụ** luồng. `take(n)` lấy tối đa `n`
 phần tử đầu; `skip(n)` bỏ `n` phần tử đầu.
 
@@ -169,6 +193,8 @@ fn main():
 ```
 
 ## 6. `Chan[T]`
+
+> **Mọi tên chỉ-method** trên giá trị `chan[T]`; không có `chan.send(c, x)`.
 
 | Phương thức | Chữ ký | Ghi chú |
 |---|---|---|

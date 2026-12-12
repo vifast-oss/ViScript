@@ -49,6 +49,7 @@
 | [`xu-ly-tu-javascript.md`](xu-ly-tu-javascript.md) | Chuyển từ JS/TS: bảng dịch, array pipeline, object→map/record, class→record, Promise→Task, `?.`/`??`. |
 | [`xu-ly-tu-rust.md`](xu-ly-tu-rust.md) | Chuyển từ Rust: không borrow/unsafe, COW, struct/enum/impl, Option/Result/`?`, collection, trait/async. |
 | [`xu-ly-tu-java.md`](xu-ly-tu-java.md) | Chuyển từ Java: class/record/interface → type/impl/trait, `main(argv)`, `7/2=3.5`, `char`≠`str`, `Map.get` Option, trap không bắt. |
+| [`xu-ly-tu-go.md`](xu-ly-tu-go.md) | Chuyển từ Go: không `defer`/`nil`/`:=`, struct/interface → type/trait, `error` → Result, goroutine → spawn/await, kênh. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Chẩn đoán vi/en/ja; `VIS_LANG` cho `vis explain` (ST-680), vì sao **chưa** mở cho runtime, lộ trình 3 pha. |

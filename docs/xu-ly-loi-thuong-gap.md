@@ -85,6 +85,7 @@ fn main():
 | VS0413 | gán cho `let` | đổi `var` |
 | VS0414 | `str + int`, `float % float` | f-string/đổi phép/kiểu |
 | VS0416 | range không `int` (`size`…) | range `int`; float là VS0414 |
+| thống kê `list[int]` | `mean/median/stdev/sum_float` cần `list[float]` — đổi bằng `xs.map(x => float(x))` |
 
 ```python
 fn main():
