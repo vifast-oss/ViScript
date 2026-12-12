@@ -10010,3 +10010,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st569_common` thêm 1 test parity interp ≡ VM (float list, record field float, rỗng `None`).
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `xu-ly-bien-doi-day` bỏ ghi chú “max_by float trap”, thêm ví dụ `Some(3.5)`; sửa `xu-ly-du-an-mau`/`xu-ly-loi-thuong-gap` (chỉ `sort_by` còn trap float).
+
+### VD-729 — ST-677: `sort_by` nhận khoá float *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `list.sort_by(records, r => r.diem)` với `diem: float` qua `check` nhưng trap `VS0501`; `min_by`/`max_by` vừa mở float (VD-728) nên `sort_by` là chỗ lệch cuối.
+- **Sửa**: `builtin/mod.rs` thêm `KhoaVec::Float` + `KieuKhoa::ChiIntStrFloat` (giữ fast path int/str); `sort_by`/`sort_by_desc` dùng kiểu này. Khoá NaN ⇒ `VS0501`; trộn int/float/str trong một lần gọi ⇒ `VS0501` nêu cả hai kiểu.
+- **Test**: `st569_common` thêm 1 test parity interp ≡ VM (list float + record field float).
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0** (lần đầu fail do `/tmp` đầy quota, đã dọn 1,3 GB probe cũ rồi chạy lại).
+- **Docs**: `xu-ly-bien-doi-day` bỏ “sort_by chỉ int/str”, thêm float; sửa dự án mẫu/lỗi thường gặp.

@@ -3088,3 +3088,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-674 | **(ST-674 · `VD-727`) trang `docs/xu-ly-loi-thuong-gap.md`** | ST-673 / VD-727 | 0,4 ngày | DONE | DONE: 8 mục, 5 khối; bảng mã VS + trap; smoke 250, docs 466/97 |
 | ST-675 | **(ST-675 · `VD-727`) trang `docs/xu-ly-cong-thuc.md`** | ST-674 / VD-727 | 0,4 ngày | DONE | DONE: 10 công thức, 10 khối; smoke 250, docs 466/97 |
 | ST-676 | **(ST-676 · `VD-728`) `min_by`/`max_by` nhận khoá float** | ST-675 / VD-728 | 0,2 ngày | DONE | DONE: bỏ guard Int/Str, so bằng cmp_value; 1 test parity; gate PASS, diff lech=0 |
+| ST-677 | **(ST-677 · `VD-729`) `sort_by` nhận khoá float** | ST-676 / VD-729 | 0,2 ngày | DONE | DONE: KhoaVec::Float, trộn kiểu/NaN trap; 1 test parity; gate PASS, diff lech=0 |

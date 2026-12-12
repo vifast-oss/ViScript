@@ -96,7 +96,7 @@ fn main():
 
 ## 6. Trap VS05xx và `main -> Result`
 
-- `VS0501`: `panic`/`assert` sai/`remove_at` ngoài biên/khoá `float` của `sort_by`/`max_by`.
+- `VS0501`: `panic`/`assert` sai/`remove_at` ngoài biên/khoá `sort_by` trộn kiểu hoặc NaN.
 - `VS0503`: `m["k"]` thiếu khoá; `xs[9]` ngoài biên — dùng `get`/`get_or`/`xs[i]?`.
 - `VS0503`/`VS0501` là **trap**, không bắt bằng `match`.
 - `main() -> Result` trả `Err` ⇒ exit **1 im lặng** (stdout/stderr rỗng) — tự `match` + print.

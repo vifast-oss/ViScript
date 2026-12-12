@@ -528,3 +528,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `st569_common`: 1 test parity interp ≡ VM (float list, record field float, rỗng `None`).
 - Docs: `xu-ly-bien-doi-day` thêm `Some(3.5)`; `sort_by` vẫn chỉ `int|str`.
 - `doc-python-smoke` **250 khối (1 skip)**; `docs-check` **466 liên kết / 97 tệp**.
+
+## 83. Phụ lục — `sort_by` khoá float (`ST-677`, `VD-729`)
+
+- `builtin/mod.rs`: `KhoaVec::Float` + `KieuKhoa::ChiIntStrFloat`; giữ fast path int/str; NaN/trộn kiểu ⇒ `VS0501`.
+- `st569_common`: 1 test parity interp ≡ VM (list float, record field float).
+- Docs: `xu-ly-bien-doi-day` cho phép float; `xu-ly-du-an-mau`/`xu-ly-loi-thuong-gap` chỉ còn trap trộn kiểu/NaN.
+- `doc-python-smoke` **250 khối (1 skip)**; `docs-check` **466 liên kết / 97 tệp**.

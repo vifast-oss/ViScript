@@ -88,9 +88,8 @@ fn main():
 
 ## 5. Sắp xếp và tìm nhị phân
 
-- `list.sort(xs)` sắp tăng (int/float/str…); `list.sort_by(xs, f)` theo khoá **`int`/`str`**;
-  `sort_desc`/`sort_by_desc` giảm. Khoá `float` trong `sort_by` trap `VS0501`; list float dùng
-  `list.sort(xs)` hoặc `sort_by` với khoá int.
+- `list.sort(xs)` sắp tăng; `list.sort_by(xs, f)` theo khoá **`int`/`float`/`str`**;
+  `sort_desc`/`sort_by_desc` giảm. Trộn kiểu khoá (int và float/str) hoặc NaN trap `VS0501`.
 - `list.binary_search(xs, x)` trả `Option[int]`, **không tự kiểm tra đã sort**: list chưa sort
   có thể trả `None` dù phần tử có mặt — luôn sort trước.
 
@@ -153,6 +152,6 @@ Bẫy thường gặp:
 - **`binary_search` không kiểm thứ tự** — list chưa sort có thể trả `None` dù có phần tử.
 - **`mean/median/stdev` cần `list[float]`**, list `int` là `VS0412`; rỗng trả `None`.
 - **`partition` trả list hai list**, không phải tuple; đừng bóc bằng `(a, b)`.
-- **`max_by`/`min_by` nhận khoá so sánh được** (kể cả `float`); **`sort_by` vẫn chỉ `int`/`str`**
-  — list float dùng `list.sort` hoặc `max_by`/`min_by`.
+- **`max_by`/`min_by`/`sort_by` nhận khoá so sánh được** (`int`/`float`/`str`/…); trộn kiểu
+  khoá hoặc NaN trap `VS0501`.
 - **`sum_by` khoá phải `int`** dù tài liệu API cũ ghi `int|str`; khoá `str` trap.

@@ -142,7 +142,7 @@ vis run main.vis -- --loi; echo "exit=$?"      # exit=1, không in gì
 
 | Bẫy | Triệu chứng / cách đúng |
 |---|---|
-| `list.sort_by(ds, h => h.diem)` | khoá `float` trap `VS0501` — dùng `list.sort`/`max_by`/`min_by` |
+| `list.sort_by(ds, r => r.diem)` | khoá `float` **đã hỗ trợ** từ VD-729; trộn int/float trong một lần gọi mới trap |
 | Header sai hoa/thường | `map.get_or` trả `""` / trap `VS0503` — dùng đúng `ten`,`diem` |
 | `list.mean(diems)` với `list[int]` | `VS0412` — `ds.map(h => h.diem)` để thành `list[float]` |
 | `fs.write("bao-cao/kq.json", …)` | `Err` nếu thư mục cha chưa có — `fs.mkdir_all` trước |
