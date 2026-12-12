@@ -230,9 +230,26 @@ impl<'a> Checker<'a> {
     /// **ST-604 (VD-670)** — gợi ý khi truy cập `.khoá` trên `map[str, V]`: phải dùng `["khoá"]`.
     fn goi_y_map(t: &Type, name: &str) -> String {
         match t {
-            Type::Map(k, _) if matches!(**k, Type::Str) => {
-                format!(" — gợi ý: truy cập phần tử map dùng [\"{name}\"]")
-            }
+            Type::Map(k, _) if matches!(**k, Type::Str) => match name {
+                // **ST-652 (VD-711)**: method kiểu Python/JS trên map.
+                "items" => " — gợi ý: map không có `items`; dùng `m.keys()` rồi `m[k]`".to_string(),
+                "update" => " — gợi ý: dùng `map.merge(m, khác)`".to_string(),
+                _ => format!(" — gợi ý: truy cập phần tử map dùng [\"{name}\"]"),
+            },
+            // **ST-652 (VD-711)**: method kiểu Python/JS trên list.
+            Type::List(_) => match name {
+                "append" => {
+                    " — gợi ý: dùng `push` (trên `var` sửa tại chỗ; `let` phải gán lại)".to_string()
+                }
+                "extend" => " — gợi ý: dùng `list.concat(xs, ys)`".to_string(),
+                "remove" => " — gợi ý: dùng `list.remove_at(xs, i)` hoặc `filter`".to_string(),
+                "pop" => {
+                    " — gợi ý: dùng `last()` hoặc `list.remove_at(xs, xs.len() - 1)`".to_string()
+                }
+                "indexOf" => " — gợi ý: dùng `index_of` (snake_case)".to_string(),
+                "removeAt" => " — gợi ý: dùng `remove_at` (snake_case)".to_string(),
+                _ => String::new(),
+            },
             _ => String::new(),
         }
     }

@@ -569,3 +569,24 @@ fn ten_container_kieu_khac_duoc_goi_y() {
         assert!(all.contains(goi_y), "[{ten}] cần gợi ý {goi_y}: {all}");
     }
 }
+
+#[test]
+fn phuong_thuc_kieu_python_duoc_goi_y() {
+    for (expr, goi_y) in [
+        ("xs.append(3)", "dùng `push`"),
+        ("xs.extend([3])", "`list.concat"),
+        ("xs.remove(2)", "`list.remove_at"),
+        ("xs.pop()", "`last()`"),
+        ("xs.indexOf(2)", "`index_of`"),
+        ("m.items()", "`m.keys()`"),
+        ("m.update({\"b\": 2})", "`map.merge"),
+    ] {
+        let src = format!(
+            "fn main():\n    var xs = [1, 2]\n    let m = {{\"a\": 1}}\n    print({expr})\n"
+        );
+        let (c, out, err) = chay(expr, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{expr}] phải đỏ: {all}");
+        assert!(all.contains(goi_y), "[{expr}] cần gợi ý `{goi_y}`: {all}");
+    }
+}
