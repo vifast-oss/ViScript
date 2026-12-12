@@ -85,15 +85,19 @@ impl HashIndex {
             }
             debug_assert!(tim_thay, "entry {i} phải nằm trong bucket {h}");
         }
+        let cuoi = i + 1 == self.sau.len();
         self.sau.remove(i);
-        for v in self.dau.values_mut() {
-            if *v > i {
-                *v -= 1;
+        if !cuoi {
+            // Xoá-phần-tử-cuối: không còn chỉ số > i nên hai vòng dịch chỉ số vô ích.
+            for v in self.dau.values_mut() {
+                if *v > i {
+                    *v -= 1;
+                }
             }
-        }
-        for s in self.sau.iter_mut() {
-            if *s != usize::MAX && *s > i {
-                *s -= 1;
+            for s in self.sau.iter_mut() {
+                if *s != usize::MAX && *s > i {
+                    *s -= 1;
+                }
             }
         }
     }
@@ -124,6 +128,31 @@ mod s172_tests {
         assert_eq!(ix2.so_none, 2, "hai entry băm None phải được đếm");
         assert_eq!(ix.sau.len(), 8, "mỗi entry một ô `sau`");
         assert!(ix.dau.contains_key(&7));
+    }
+
+    #[test]
+    fn xoa_cuoi_giu_nguyen_bucket() {
+        // Bucket theo băm i/3: 0:[2,1,0] 1:[5,4,3] 2:[7,6] (đầu → cuối chuỗi).
+        let mut ix = HashIndex::dung(8, 8, |i| Some((i / 3) as u64)).expect("đủ ngưỡng");
+        ix.xoa(7, Some(2));
+        assert_eq!(ix.sau.len(), 7, "xoá cuối chỉ pop, không dịch chỉ số");
+        assert_eq!(ix.dau.get(&2), Some(&6), "đầu bucket 2 giữ nguyên");
+        assert_eq!(ix.sau[6], usize::MAX, "đuôi bucket 2 còn 6");
+        ix.xoa(6, Some(2));
+        assert_eq!(ix.dau.get(&2), None, "xoá nốt cuối ⇒ bucket 2 rỗng");
+        assert_eq!(ix.sau.len(), 6);
+    }
+
+    #[test]
+    fn xoa_cuoi_toan_bo_giam_dan() {
+        // Drain giảm dần toàn bộ: chỉ đi fast-path, kết thúc phải sạch.
+        let mut ix = HashIndex::dung(8, 8, |i| Some((i % 3) as u64)).expect("đủ ngưỡng");
+        for i in (0..8).rev() {
+            ix.xoa(i, Some((i % 3) as u64));
+            assert_eq!(ix.sau.len(), i);
+        }
+        assert!(ix.dau.is_empty(), "drain hết ⇒ mọi bucket rỗng");
+        assert_eq!(ix.so_none, 0);
     }
 
     #[test]
