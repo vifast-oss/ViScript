@@ -9350,3 +9350,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`, median 15): `fib_iter` **7→5 ms (−28,6%)**; `fib_rec/mapbench/opt-bench/map_lookup/listbench/trim-matches/sieve/json_roundtrip` **0,0%**; stdout không đổi.
 - **Test**: 2 unit `fast_rotate_*` (hit 1,2,3 → a=2,b=3; alias `t_src == a_dst` không fuse); gate `--fast` **PASS** (smoke 150/150); `vis-diff 100000` **lech=0** (seed `3523158054`, 70,8 s).
 - **Không đổi**: API 359/VBC1/ABI/Value 32 B; không dep mới.
+
+### VD-649 — ST-573: vá 3 lỗi review API + alias F6, chặn fuse chết *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp review Muse/Iceman (ST-571/572). Muse phát hiện 3 lỗi; Iceman xác nhận và góp ý chặn fuse chết.
+- **Vá API**: `list.min_by/max_by` khi khoá **khác kiểu** (int vs str) nay trap `VS0501` (trước `unwrap_or(Equal)` coi là hoà); `fs.modified` trước 1970 dùng **floor** `div_ceil` (khớp `div_euclid` của đường cap, hết lệch sub-ms 0 vs −1); `fs.modified` chỉ nhận **tệp/thư mục thường** (FIFO/thiết bị ⇒ `Err`) ở cả native lẫn cap.
+- **Vá FastOp**: F6 `MapGetInterpRemAddAssignToSlot` không fuse khi `key == map` hoặc `key == acc` (đường chuẩn ghi `key` trước khi đọc map/acc); F5/F6/F8 thêm `is_local` cho slot đích/nguồn để không fuse chết (exec vốn bail).
+- **Test**: `fast_f6_binh_thuong_fuse_alias_key_khong` (alias không fuse); global-miss F7; 35 test `fast_*`; gate `--fast` **PASS** (smoke 150/150); `vis-diff 100000` **lech=0** (seed `3523158054`, 76,1 s). Docs SPEC bổ sung `modified`/`format`/`remove_prefix`/`remove_suffix`, CHEAT `time.format`.
+- **Không đổi**: API 359/VBC1/ABI/Value 32 B; không dep mới.

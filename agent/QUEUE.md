@@ -2977,3 +2977,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-567 | **(ST-567 · `VD-646`) thêm `list.count/take_while/drop_while` + `str.remove_prefix/remove_suffix` (API 356)** | ST-566 / VD-646 | 0,25 ngày | DONE | DONE: API 356; 2 ca parity; gate PASS, smoke 144/144, diff 100k lech=0 |
 | ST-569 | **(ST-569 · `VD-647`) thêm `list.min_by/max_by/remove_at` (API 359)** | ST-567 / VD-647 | 0,25 ngày | DONE | DONE: API 359; 2 ca parity + trap biên; gate PASS, smoke 144/144, diff 100k lech=0 |
 | ST-570 | **(ST-570 · `VD-648`) F8 FastOp gộp 4 lệnh rotate local `a = b; b = t` (fib_iter)** | ST-568 / VD-648 | 0,25 ngày | DONE | DONE: fib_iter 7→5 ms (−28,6%); 0 hồi quy; 2 unit test; gate PASS, smoke 150/150, diff 100k lech=0 |
+| ST-573 | **(ST-573 · `VD-649`) vá review: min_by/max_by khoá hỗn hợp, fs.modified pre-1970/FIFO, alias F6, fuse chết** | ST-569 / VD-649 | 0,25 ngày | DONE | DONE: 3 lỗi + alias F6 vá; 35 test fast_; gate PASS, smoke 150/150, diff 100k lech=0 |
