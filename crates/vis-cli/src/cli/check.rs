@@ -92,7 +92,7 @@ fn goi_y_use_std(
     let mut off = 0usize;
     for line in text.split_inclusive('\n') {
         let t = line.trim();
-        if t.is_empty() || t.starts_with('#') {
+        if t.is_empty() || t.starts_with('#') || t.starts_with("use ") {
             off += line.len();
         } else {
             break;

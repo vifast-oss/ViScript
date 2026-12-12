@@ -616,5 +616,40 @@ fn fix_chen_use_std() {
     let sau = std::fs::read_to_string(&p).unwrap();
     assert!(sau.contains("use std.json"), "{sau}");
     assert_eq!(sau.matches("use std.json").count(), 1, "{sau}");
+    // Chèn **sau** khối `use` sẵn có, không chen trước.
+    let q = d.join("b.vis");
+    std::fs::write(
+        &q,
+        "use std.http\n\nfn main():\n    print(json.encode({\"a\": 1}))\n",
+    )
+    .expect("ghi tệp");
+    let o = run_strs(&["--fix", q.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(0), "{}{}", stdout(&o), stderr(&o));
+    let sau = std::fs::read_to_string(&q).unwrap();
+    let i_http = sau.find("use std.http").expect("http");
+    let i_json = sau.find("use std.json").expect("json");
+    assert!(i_http < i_json, "{sau}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-757a (VD-791)** — module CRLF bị từ chối, không ghi đè; tệp chính vẫn được kiểm.
+#[test]
+fn fix_tu_choi_module_crlf() {
+    let d = tmp_dir("fixmodcrlf");
+    let phu = d.join("phu.vis");
+    std::fs::write(
+        &phu,
+        "pub fn f(xs: list[int]) -> bool:\r\n    let s = xs.to_set()\r\n    s.contains(1)\r\n",
+    )
+    .expect("ghi module");
+    let m = d.join("main.vis");
+    std::fs::write(&m, "use ./phu\n\nfn main():\n    print(f([1]))\n").expect("ghi main");
+    let o = run_strs(&["--fix", m.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(2), "{}", stderr(&o));
+    assert!(stderr(&o).contains("NFC/LF"), "{}", stderr(&o));
+    assert!(
+        std::fs::read_to_string(&phu).unwrap().contains("contains"),
+        "module CRLF không được sửa"
+    );
     let _ = std::fs::remove_dir_all(&d);
 }
