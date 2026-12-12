@@ -2937,3 +2937,6 @@ APPROVED 2026-11-14 Agent 0
 | ST-531 | **(Sóng ST-531 · `VD-624`) đóng #245 R6: subject `{error}` + pattern tuple/list hết `VS0412` kép; chốt annot `let … else` = kiểu payload** | ST-529b / VD-624 | 0,5 ngày | DONE | DONE: `pat/gan.rs` `trong = trong_cau_truc \|\| !subj.is_error()`; 12 test `st531_r6`; diff 100k lech=0 |
 | ST-531a | **(Sóng ST-531 · `VD-624`) thi công R6 + test đỏ-trước R2/R3/R4/R5/R6 + gate/diff** | ST-531 / VD-624 | 0,5 ngày | DONE | DONE: lang_it 620; gate PASS; vis-diff 100000 lech=0; đóng #245 |
 | ST-531b | **(Sóng ST-531 · `VD-624`) báo cáo R143, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-531a / VD-624 | 0,5 ngày | READY | R143 sau khi gate PASS |
+| ST-530 | **(Sóng ST-530 · `VD-625`) contextual typing cho lambda HOF (`list`/`stream` `map/filter/any/all/find/each`) + lan `Unknown` qua toán tử; đóng #251** | ST-531a / VD-625 | 1 ngày | DONE | DONE: `muc_tieu_lambda` + `toan_tu`/`kieu_nut(Bin)`; 8 test `st530_lambda_ctx`; diff 100k lech=0 |
+| ST-530a | **(Sóng ST-530 · `VD-625`) thi công A+B + test đỏ-trước + gate/diff; đóng #251** | ST-530 / VD-625 | 1 ngày | DONE | DONE: lang_it 631, stdlib_it 350; gate PASS; vis-diff 100000 lech=0 |
+| ST-530b | **(Sóng ST-530 · `VD-625`) báo cáo R143 (gộp ST-531+ST-530), cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-530a / VD-625 | 0,5 ngày | READY | R143 sau khi gate PASS |

@@ -9142,3 +9142,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **R2/R4/R5**: giữ nguyên hành vi hiện hữu — có biên annot thì `VS0412`; free-use không biên là hợp đồng #242. Không mở rộng chặn free-use (sẽ phá `destr242free` và `print` không chú thích).
 - **Đóng nợ**: **#245 `mở → đóng`**; SO-NO **251 = 7 mở / 239 đóng / 0 VS3 / 4 không làm / 1 điều hướng**. #251 (leak Bin với operand `Unknown`) **vẫn mở** — sóng ST-530 riêng.
 - **Bằng chứng**: `lang_it 620` (12 test mới `st531_r6`), `gate --fast` PASS, `vis-diff 100000 lech=0` (seed `3523158054`). Bất biến: 0 `unsafe`; VBC1=2; Value 32 B; API-STD 331/26; tag/release PAUSED.
+
+### VD-625 — Sóng ST-530: contextual typing cho lambda HOF + lan `Unknown` qua toán tử; đóng #251 *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: #251 (leak Bin với operand `Unknown`) tách từ #248/ST-526a. Hai ca sống: `let w: int = x.upper() + 1` và `let r: bool = x.upper() == "hi"` (lambda chưa chú thích) lọt `check` rồi trap/ăn kiểu sai lúc chạy; `let xs=[1,2]; xs.filter((a) => a.upper() == "x")` cũng lọt vì lower không điền kiểu tham số lambda khi receiver là biến.
+- **Thiết kế cặp VD-511**: Muse và Iceman cùng chọn **A (contextual typing)**; Muse đề nghị làm A+B, Iceman khuyến nghị hoãn B. Phiên chính đo A/B: B chạy sạch `lang_it 631` + `stdlib_it 350` + `vis-diff 100k lech=0` nên **làm cả A+B trong một sóng**.
+- **A — contextual typing**:
+  - `tyck/mod.rs`: thêm chồng `muc_tieu_lambda: Vec<Type>` (scratch, không vào `EnvSnap`).
+  - `tyck/expr/goi.rs::kiem_method`: trước khi kiểm đối số, đẩy `elem` của `list`/`stream` cho `map`/`filter`/`any`/`all`/`find`/`each`; `truncate` về độ dài cũ sau đối số đầu.
+  - `tyck/expr/mod.rs` nhánh `HExpr::Lambda`: tham số resolve ra `{error}`/`Unknown` lấy kiểu kỳ vọng; chú thích tường minh thắng. Elem `{error}`/`Unknown`/`T` (generic) không đẩy kỳ vọng — giữ carve `la_than`.
+- **B — lan `Unknown`**: `toan_tu.rs` `==`/`!=`, so sánh thứ tự, `and`/`or` trả `Unknown` khi vế `Unknown` (giữ `{error}` → `bool` phục hồi); `hop_phantom.rs::kieu_nut(Bin)` chỉ trả kiểu khi cả hai vế suy được và không chứa `Unknown`; predicate `filter`/`any`/`all`/`find` nhận thêm `Unknown` (vì `a > 0` trên elem chưa suy nay là `Unknown`).
+- **Hệ quả có chủ đích**: elem cụ thể ⇒ `a:int`, `a.upper()` `VS0403`, `a + "s"` `VS0414`; elem chưa suy/generic ⇒ predicate `Unknown` được chấp nhận (không kiểm được thân, runtime phân xử) — đây là carve hẹp, không nới cho elem cụ thể. Free-use không biên giữ hợp đồng #242 (`fn(x): print(x == 1)` vẫn chạy).
+- **Đóng nợ**: **#251 `mở → đóng`**; SO-NO **251 = 6 mở / 240 đóng / 0 VS3 / 4 không làm / 1 điều hướng**. #237 (xét-hết tại instantiation) **vẫn mở**, không gộp.
+- **Bằng chứng**: `lang_it 631` (8 test mới `st530_lambda_ctx`), `stdlib_it 350`, `gate --fast` PASS, `vis-diff 100000 lech=0` (seed `3523158054`). Bất biến: 0 `unsafe`; VBC1=2; Value 32 B; API-STD 331/26; tag/release PAUSED.
