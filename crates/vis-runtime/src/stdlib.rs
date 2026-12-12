@@ -158,7 +158,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrIsAlphabetic
         | StdId::StrParseBool | StdId::StrToFixed
         | StdId::StrChars | StdId::StrFromChars | StdId::StrReverse
-        | StdId::StrRemovePrefix | StdId::StrRemoveSuffix | StdId::StrParseIntOr => {
+        | StdId::StrRemovePrefix | StdId::StrRemoveSuffix | StdId::StrParseIntOr
+        | StdId::StrParseFloatOr => {
             dispatch::str::goi(id, args, span)
         }
         StdId::SemverIsValid | StdId::SemverCompare => dispatch::semver::goi(id, args, span),
@@ -282,6 +283,10 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         id @ (StdId::JsonPointer
         | StdId::JsonMergePatch
         | StdId::JsonGetPath
+        | StdId::JsonGetPathStr
+        | StdId::JsonGetPathInt
+        | StdId::JsonGetPathBool
+        | StdId::JsonGetPathFloat
         | StdId::JsonAsStr
         | StdId::JsonAsInt
         | StdId::JsonAsFloat

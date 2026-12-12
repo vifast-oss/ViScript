@@ -51,28 +51,81 @@ fn tra(cur: &Value, seg: &str) -> Option<Value> {
     }
 }
 
+/// **ST-579 (VD-651)** — phân giải dot-path tới node; rỗng ⇒ gốc, sai/thiếu ⇒ `None`.
+fn lay_node(args: &[Value], name: &str) -> Option<Value> {
+    let path = match &args[1] {
+        Value::Str(s) => s,
+        _ => unreachable!("`{name}`: đối số 2 đã được kiểm là str"),
+    };
+    if path.is_empty() {
+        return Some(args[0].clone());
+    }
+    let mut cur = args[0].clone();
+    for seg in path.split('.') {
+        if seg.is_empty() {
+            return None;
+        }
+        cur = tra(&cur, seg)?;
+    }
+    Some(cur)
+}
+
 pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
-        StdId::JsonGetPath => {
-            let path = match &args[1] {
-                Value::Str(s) => s,
-                _ => unreachable!("`{name}`: đối số 2 đã được kiểm là str"),
+        StdId::JsonGetPath => Ok(Value::opt(lay_node(args, name))),
+        // **ST-579 (VD-651)**: `get_path` + `as_*` trong một lời gọi; thiếu khoá/đi sai
+        // kiểu/đường dẫn hỏng ⇒ `None` (giữ phân biệt với giá trị sai kiểu).
+        StdId::JsonGetPathStr => {
+            let Some(node) = lay_node(args, name) else {
+                return Ok(Value::none());
             };
-            if path.is_empty() {
-                return Ok(Value::opt(Some(args[0].clone())));
+            let Some((variant, a)) = json_enum(&node) else {
+                return Ok(Value::none());
+            };
+            match (variant, a.first()) {
+                ("Str", Some(Value::Str(s))) => Ok(Value::opt(Some(Value::Str(s.clone())))),
+                _ => Ok(Value::none()),
             }
-            let mut cur = args[0].clone();
-            for seg in path.split('.') {
-                if seg.is_empty() {
-                    return Ok(Value::none());
-                }
-                match tra(&cur, seg) {
-                    Some(v) => cur = v,
-                    None => return Ok(Value::none()),
-                }
+        }
+        StdId::JsonGetPathInt => {
+            let Some(node) = lay_node(args, name) else {
+                return Ok(Value::none());
+            };
+            let Some((variant, a)) = json_enum(&node) else {
+                return Ok(Value::none());
+            };
+            match (variant, a.first()) {
+                ("Num", Some(Value::Int(n))) => Ok(Value::opt(Some(Value::Int(*n)))),
+                _ => Ok(Value::none()),
             }
-            Ok(Value::opt(Some(cur)))
+        }
+        StdId::JsonGetPathBool => {
+            let Some(node) = lay_node(args, name) else {
+                return Ok(Value::none());
+            };
+            let Some((variant, a)) = json_enum(&node) else {
+                return Ok(Value::none());
+            };
+            match (variant, a.first()) {
+                ("Bool", Some(Value::Bool(b))) => Ok(Value::opt(Some(Value::Bool(*b)))),
+                _ => Ok(Value::none()),
+            }
+        }
+        StdId::JsonGetPathFloat => {
+            let Some(node) = lay_node(args, name) else {
+                return Ok(Value::none());
+            };
+            let Some((variant, a)) = json_enum(&node) else {
+                return Ok(Value::none());
+            };
+            match (variant, a.first()) {
+                ("Num", Some(Value::Int(n))) => Ok(Value::opt(Some(Value::Float(*n as f64)))),
+                ("Num", Some(Value::Float(f))) if f.is_finite() => {
+                    Ok(Value::opt(Some(Value::Float(*f))))
+                }
+                _ => Ok(Value::none()),
+            }
         }
         StdId::JsonAsStr => {
             let (variant, a) = json_arg(args, 0, name);

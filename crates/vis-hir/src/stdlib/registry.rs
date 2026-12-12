@@ -501,6 +501,12 @@ std_registry! {
     MathClampInt => "math.clamp_int": [Ty::Int, Ty::Int, Ty::Int] -> Ty::Int,
     MathSignumInt => "math.signum_int": [Ty::Int] -> Ty::Int,
     ListInsert => "list.insert": [Ty::List(&Ty::Var(0)), Ty::Int, Ty::Var(0)] -> Ty::List(&Ty::Var(0)),
+    // ----- ST-579 (VD-651): get_path có kiểu + parse float mặc định -----
+    JsonGetPathStr => "json.get_path_str": [Ty::Json, Ty::Str] -> Ty::OptStr,
+    JsonGetPathInt => "json.get_path_int": [Ty::Json, Ty::Str] -> Ty::OptInt,
+    JsonGetPathBool => "json.get_path_bool": [Ty::Json, Ty::Str] -> Ty::OptBool,
+    JsonGetPathFloat => "json.get_path_float": [Ty::Json, Ty::Str] -> Ty::OptFloat,
+    StrParseFloatOr => "str.parse_float_or": [Ty::Str, Ty::Float] -> Ty::Float,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -231,6 +231,15 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             Ok(strparsefloat::goi(s))
         }
+        // **ST-579 (VD-651)**: `parse_float_or` — cùng lọc non-finite như `parse_float`;
+        // sai cú pháp/non-finite ⇒ giá trị mặc định (không trap).
+        StdId::StrParseFloatOr => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let Value::Float(mac) = &args[1] else {
+                return Err(loi(format!("`{name}`: tham số 2 phải `float`"), span));
+            };
+            Ok(Value::Float(strparsefloat::parse_float(s).unwrap_or(*mac)))
+        }
         // **Sóng 145 (VD-543)** — `parse_bool` chỉ đúng `true`/`false`; `to_fixed` trả
         // `Result` dữ liệu khi `n` ngoài `0..=17`, không trap.
         StdId::StrParseBool => {
