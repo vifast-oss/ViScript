@@ -158,6 +158,10 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-trait.md`](xu-ly-trait.md).
 - Bất đồng bộ thực hành (async/await, spawn, channel, stream):
   [`docs/xu-ly-bat-dong-bo.md`](xu-ly-bat-dong-bo.md).
+- Cấu hình thực hành (TOML/INI/dotenv, merge, precedence):
+  [`docs/xu-ly-cau-hinh.md`](xu-ly-cau-hinh.md).
+- URL/query và TCP loopback thực hành:
+  [`docs/xu-ly-url-va-tcp.md`](xu-ly-url-va-tcp.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

@@ -3058,3 +3058,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-643 | **(ST-643 · `VD-706`) trang `docs/xu-ly-trait.md`** | ST-645 / VD-706 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối chạy thật; smoke 139, docs 294/76 |
 | ST-644 | **(ST-644 · `VD-706`) trang `docs/xu-ly-bat-dong-bo.md`** | ST-643 / VD-706 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; smoke 139, docs 294/76 |
 | ST-646 | **(ST-646 · `VD-707`) gợi ý từ khoá ngôn ngữ khác** | ST-644 / VD-707 | 0,2 ngày | DONE | DONE: switch/try/throw/lambda/True/nil; lang_it 696; gate PASS, diff lech=0 |
+| ST-647 | **(ST-647 · `VD-708`) trang `docs/xu-ly-cau-hinh.md`** | ST-646 / VD-708 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối; smoke 149, docs 302/78 |
+| ST-648 | **(ST-648 · `VD-708`) trang `docs/xu-ly-url-va-tcp.md`** | ST-647 / VD-708 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối (TCP loopback chạy thật); smoke 149, docs 302/78 |

@@ -313,6 +313,8 @@ Mẫu: [`../vi-du/json-sua.vis`](../vi-du/json-sua.vis),
 [`../vi-du/csv-tong-hop.vis`](../vi-du/csv-tong-hop.vis),
 [`../vi-du/toml-config.vis`](../vi-du/toml-config.vis).
 
+Hướng dẫn thực hành cấu hình (TOML/INI/dotenv, merge, precedence, validate): [`xu-ly-cau-hinh.md`](xu-ly-cau-hinh.md).
+
 ### 4.4. Tệp và đường dẫn
 
 `path.*` thuần chuỗi, không chạm đĩa. `fs.*` chạm đĩa và trả `Result`; `fs.write_json`
@@ -462,6 +464,8 @@ fn main():
 Mẫu: [`../vi-du/url-truy-van.vis`](../vi-du/url-truy-van.vis),
 [`../vi-du/log-analyzer.vis`](../vi-du/log-analyzer.vis).
 Hướng dẫn thực hành regex (validate, nhóm bắt, thay `$1`, cờ inline, bẫy ASCII): [`xu-ly-regex.md`](xu-ly-regex.md).
+
+Hướng dẫn thực hành URL/query + TCP loopback (parse/join, query, echo, timeout): [`xu-ly-url-va-tcp.md`](xu-ly-url-va-tcp.md).
 
 ### 4.7. Bytes, băm, mã hoá
 

@@ -406,3 +406,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `switch`/`case` ⇒ `match`; `try`/`except`/`throw`/`raise` ⇒ `Result` + `?`/`match`; `lambda` ⇒ `fn(x): expr`/`x => expr`; `True`/`False`/`nil` ⇒ `true`/`false`/`None`.
 - `st592_chan_doan` thêm 9 ca; `lang_it` **695→696**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 63. Phụ lục — trang cấu hình + URL/TCP (`ST-647/648`, `VD-708`)
+
+- `docs/xu-ly-cau-hinh.md`: TOML + `json.get_path_*`/mặc định, `merge_patch`, INI round-trip sort khoá, precedence env > file > mặc định, trùng khoá; TOML không date/time, encode root `Obj`.
+- `docs/xu-ly-url-va-tcp.md`: `url.parse` 7 khoá, `join` base tuyệt đối, `parse_query` last-wins/`+`, `build_query` sort/`%20`, encode/decode, TCP echo một tiến trình với `cap[Net]`, read ngắn hơn `n`/EOF/lossy.
+- `doc-python-smoke` **149 khối**; `docs-check` **302 liên kết / 78 tệp**.

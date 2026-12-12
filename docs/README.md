@@ -27,6 +27,8 @@
 | [`xu-ly-du-an.md`](xu-ly-du-an.md) | Tổ chức dự án: vis new, vis.toml, module/use/pub, test/sem, CI, pkg, entrypoint & strict-caps. |
 | [`xu-ly-trait.md`](xu-ly-trait.md) | Hướng dẫn thực hành trait: impl cho nhiều kiểu, method mặc định, derives Show/Eq, dyn Trait, supertrait & bẫy. |
 | [`xu-ly-bat-dong-bo.md`](xu-ly-bat-dong-bo.md) | Hướng dẫn thực hành async: Task/await, spawn FIFO, chan send/recv/close, timeout thăm dò, stream & giới hạn. |
+| [`xu-ly-cau-hinh.md`](xu-ly-cau-hinh.md) | Hướng dẫn thực hành cấu hình: TOML/INI/dotenv, mặc định, merge_patch, precedence env > file, validate & bẫy. |
+| [`xu-ly-url-va-tcp.md`](xu-ly-url-va-tcp.md) | Hướng dẫn thực hành URL/query + TCP loopback: parse/join, query, encode/decode, echo một tiến trình, timeout & cap. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 58 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Hiện trạng chẩn đoán vi/en/ja, vì sao chưa mở `VIS_LANG`, lộ trình cấu trúc hoá 3 pha. |

@@ -9841,3 +9841,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 9 ca; `lang_it` **695→696**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm 4 hàng.
+
+### VD-708 — ST-647/648: trang cấu hình và URL/TCP *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: TOML/INI/dotenv và URL/TCP chỉ có mục tra cứu ngắn; người dùng dễ lẫn `vis.toml` (manifest pkg) với `std.toml`, `parse_query` (last-wins, `+`=space) với `build_query` (sort, `%20`), và tưởng `net.read` trả đủ `n` byte.
+- **ST-647**: `docs/xu-ly-cau-hinh.md` 7 mục, **5 khối ```python tất định** — TOML + mặc định, `json.merge_patch`, INI round-trip (sort khoá), precedence env > file > mặc định (`A=` rỗng khác thiếu), validate/trùng khoá. Không có date/time TOML; encode root phải `Obj`.
+- **ST-648**: `docs/xu-ly-url-va-tcp.md` 7 mục, **5 khối** — `url.parse` 7 khoá, `join` cần base tuyệt đối, query last-wins/sort, encode/decode (`+` không đổi), TCP echo một tiến trình `listen(:0)` + cap, timeout/EOF/8 MiB/lossy.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu `vis-core/src/{toml,ini,env}` và `rt`/`net.rs`; Muse chạy khối và cảnh báo `parse_query` vs `build_query`, `read` ngắn hơn `n`.
+- **Sửa bảng/link**: `docs/README`, `getting-started`, `thu-vien-chuan` §4.3/§4.6.
+- **Cổng docs**: `doc-python-smoke` **149 khối OK**; `docs-check` **302 liên kết / 78 tệp**.
