@@ -538,3 +538,42 @@ fn json_co_goi_y_sua_co_cau_truc() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-751a (VD-785)** — `check --fix`: `--dry-run` chỉ liệt kê; `--fix` ghi gợi ý `contains`→`has`;
+/// CRLF bị từ chối; `--fix --json` là lỗi dùng.
+#[test]
+fn fix_ap_dung_goi_y_va_dry_run() {
+    let d = tmp_dir("fix");
+    let p = d.join("a.vis");
+    std::fs::write(
+        &p,
+        "fn main():\n    let s = [1, 2, 3].to_set()\n    print(s.contains(1))\n",
+    )
+    .expect("ghi tệp");
+    let ps = p.to_str().unwrap().to_string();
+    let o = run_strs(&["--fix", "--dry-run", ps.as_str()]);
+    let err = stderr(&o);
+    assert_eq!(o.status.code(), Some(1), "{err}");
+    assert!(err.contains("1 gợi ý sẽ sửa"), "{err}");
+    assert!(
+        std::fs::read_to_string(&p).unwrap().contains("contains"),
+        "dry-run không được ghi"
+    );
+    let o = run_strs(&["--fix", ps.as_str()]);
+    assert_eq!(o.status.code(), Some(0), "{}{}", stdout(&o), stderr(&o));
+    let sau = std::fs::read_to_string(&p).unwrap();
+    assert!(sau.contains("s.has(1)"), "{sau}");
+    assert!(!sau.contains("contains"), "{sau}");
+    let c = d.join("crlf.vis");
+    std::fs::write(
+        &c,
+        "fn main():\r\n    let s = [1].to_set()\r\n    print(s.contains(1))\r\n",
+    )
+    .expect("ghi crlf");
+    let o = run_strs(&["--fix", c.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(2), "{}", stderr(&o));
+    assert!(stderr(&o).contains("NFC/LF"), "{}", stderr(&o));
+    let o = run_strs(&["--fix", "--json", ps.as_str()]);
+    assert_eq!(o.status.code(), Some(2), "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -7,9 +7,11 @@ use std::process::ExitCode;
 
 fn usage_check_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json]");
+    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json]");
     s.push('\n');
     s.push_str("  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)");
+    s.push('\n');
+    s.push_str("  --fix [--dry-run]: áp gợi ý sửa của tệp chính (cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin");
     s.push('\n');
     s
 }
@@ -51,6 +53,9 @@ struct GoiYSua {
     /// Kết thúc **exclusive** (cột ngay sau ký tự cuối), cùng quy ước LSP.
     end_line: u32,
     end_col: u32,
+    /// Offset byte trong **văn bản đã chuẩn hoá** của tệp chứa chẩn đoán — dùng cho `check --fix`.
+    start: usize,
+    end: usize,
 }
 
 /// Tệp trong `check --json`: `rel` để khớp chẩn đoán, `hien` để in (tệp chính = đường dẫn đối số).
@@ -285,6 +290,8 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
                 col,
                 end_line,
                 end_col,
+                start: g.span.start,
+                end: g.span.end,
             }))
         });
         diags.push(ChanDoanCheck {
@@ -471,6 +478,116 @@ fn run_check_stdin(
     }
 }
 
+/// **ST-751a (VD-785)** — `vis check --fix [--dry-run] <tệp…>`: áp `Diagnostic.suggestion`
+/// (B5c/`VD-764`) vào **tệp chính**. Chỉ sửa khi văn bản đang là NFC/LF (span byte trỏ vào văn
+/// bản đã chuẩn hoá); gợi ý ở **tệp phụ** bị bỏ qua (in TAP của tệp chính như thường).
+/// Thứ tự: sắp theo offset, bỏ gợi ý chồng lấn, áp từ phải sang trái. `--dry-run` không ghi,
+/// thoát 1 nếu còn gợi ý; áp xong kiểm lại và in TAP còn lại.
+fn run_check_fix(args: &[&String], cho_ngoai: bool, kiem_kieu: bool, dry_run: bool) -> ExitCode {
+    let mut tap = String::from("TAP version 13\n");
+    tap.push_str(&format!("1..{}\n", args.len()));
+    let mut failed = false;
+    let mut dung_sai = false;
+    for (i, path) in args.iter().enumerate() {
+        let kq = check_all(path.as_str(), cho_ngoai, kiem_kieu);
+        let raw = match std::fs::read_to_string(path.as_str()) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("vis check --fix: không đọc được `{path}`: {e}");
+                tap.push_str(&format!(
+                    "not ok {} - {path}\n# --fix: không đọc được tệp\n",
+                    i + 1
+                ));
+                dung_sai = true;
+                continue;
+            }
+        };
+        if raw.contains("\r\n") || vis_syntax::lex::normalize_source(&raw) != raw {
+            eprintln!(
+                "vis check --fix: `{path}` không ở dạng NFC/LF — không sửa để tránh lệch vị trí"
+            );
+            tap.push_str(&format!(
+                "not ok {} - {path}\n# --fix: tệp không ở dạng NFC/LF\n",
+                i + 1
+            ));
+            dung_sai = true;
+            continue;
+        }
+        let mut sua: Vec<(&GoiYSua, usize, usize)> = Vec::new();
+        for d in &kq.diags {
+            if !d.phu.is_empty() {
+                continue;
+            }
+            if let Some(g) = &d.suggestion {
+                if g.start < g.end && g.end <= raw.len() {
+                    sua.push((g, g.start, g.end));
+                }
+            }
+        }
+        sua.sort_by_key(|(_, a, _)| *a);
+        let mut giu: Vec<(&GoiYSua, usize, usize)> = Vec::new();
+        let mut cuoi = 0usize;
+        for (g, a, b) in sua {
+            if a >= cuoi {
+                cuoi = b;
+                giu.push((g, a, b));
+            }
+        }
+        if giu.is_empty() {
+            let (dong, f) = match check_mode(path.as_str(), cho_ngoai, kiem_kieu) {
+                Ok(()) => (format!("ok {} - {path}\n", i + 1), false),
+                Err(d) => (dong_not_ok(i + 1, path, &d), true),
+            };
+            tap.push_str(&dong);
+            failed |= f;
+            continue;
+        }
+        if dry_run {
+            eprintln!("vis check --fix: {path}: {} gợi ý sẽ sửa", giu.len());
+            for (g, _, _) in &giu {
+                eprintln!("  {}:{} {} -> {}", g.line, g.col, g.title, g.replacement);
+            }
+            tap.push_str(&format!(
+                "not ok {} - {path}\n# có {} gợi ý sửa (--fix để áp dụng)\n",
+                i + 1,
+                giu.len()
+            ));
+            failed = true;
+            continue;
+        }
+        let mut moi = raw.clone();
+        for (g, a, b) in giu.iter().rev() {
+            moi.replace_range(*a..*b, &g.replacement);
+        }
+        if let Err(e) = std::fs::write(path.as_str(), &moi) {
+            eprintln!("vis check --fix: không ghi được `{path}`: {e}");
+            tap.push_str(&format!(
+                "not ok {} - {path}\n# --fix: không ghi được tệp\n",
+                i + 1
+            ));
+            dung_sai = true;
+            continue;
+        }
+        eprintln!("vis check --fix: {path}: đã sửa {} gợi ý", giu.len());
+        let (dong, f) = match check_mode(path.as_str(), cho_ngoai, kiem_kieu) {
+            Ok(()) => (format!("ok {} - {path}\n", i + 1), false),
+            Err(d) => (dong_not_ok(i + 1, path, &d), true),
+        };
+        tap.push_str(&dong);
+        failed |= f;
+    }
+    if !xuat_stdout(&tap) {
+        return ExitCode::from(2);
+    }
+    if dung_sai {
+        ExitCode::from(2)
+    } else if failed {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    }
+}
+
 /// `vis check <tệp…>` — in TAP 13. Thoát 0 (sạch) / 1 (có tệp hỏng) / 2 (dùng sai, `.vish`).
 pub(crate) fn run_check(args: &[String]) -> ExitCode {
     if args.is_empty() {
@@ -483,6 +600,17 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     let kiem_kieu = !args.iter().any(|a| a == "--syntax");
     // **ST-101**: `--json` — đầu ra máy đọc, một dòng, stderr rỗng.
     let json_ra = args.iter().any(|a| a == "--json");
+    // **ST-751a (VD-785)**: `--fix` áp `suggestion`; `--dry-run` chỉ liệt kê.
+    let fix = args.iter().any(|a| a == "--fix");
+    let dry_run = args.iter().any(|a| a == "--dry-run");
+    if dry_run && !fix {
+        eprintln!("vis check: `--dry-run` chỉ dùng cùng `--fix`");
+        return usage_check();
+    }
+    if fix && json_ra {
+        eprintln!("vis check: `--fix` không đi với `--json`");
+        return usage_check();
+    }
     // **VD-269**: `--stdin` là chế độ riêng — không lẫn với đường tệp.
     let stdin_ra = args.iter().any(|a| a == "--stdin");
     let args: Vec<&String> = args
@@ -490,12 +618,26 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         .filter(|a| {
             !matches!(
                 a.as_str(),
-                "--no-extern" | "--syntax" | "--json" | "--stdin"
+                "--no-extern" | "--syntax" | "--json" | "--stdin" | "--fix" | "--dry-run"
             )
         })
         .collect();
     if stdin_ra {
+        if fix {
+            eprintln!("vis check: `--fix` không đi với `--stdin`");
+            return usage_check();
+        }
         return run_check_stdin(&args, cho_ngoai, kiem_kieu, json_ra);
+    }
+    if fix {
+        if args.is_empty() {
+            return usage_check();
+        }
+        if let Some(bad) = args.iter().find(|a| a.starts_with('-')) {
+            eprintln!("vis check: không hỗ trợ cờ `{bad}`");
+            return usage_check();
+        }
+        return run_check_fix(&args, cho_ngoai, kiem_kieu, dry_run);
     }
     if json_ra {
         if args.is_empty() {
