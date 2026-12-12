@@ -122,7 +122,33 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - Ghi chú fleet tạm dừng (`iceman` 429) giữ 1 dòng + liên kết archive.
 - `vis-docs-check`: **566 liên kết / 105 tệp**, OK; `rules` OK (R11 khớp số liệu).
 
-## 7. Kiểm chứng
+## 7. A6 P0 — chặn xanh giả khi công cụ hỏng (`ST-719`)
+
+Đợt 3 của bin-hardening (`VD-586`/`VD-587`), phần P0:
+
+| Sửa | Trước | Sau | Ca |
+|---|---|---|---|
+| `vis-dev` R6 | chỉ `rc == 2` mới đỏ; awk chết `rc=1` ⇒ "không có vi phạm" | `rc ≠ 0` ⇒ đỏ kèm `R6: awk hỏng` | 35 |
+| `vis-dev` R1 | `wc` trả rỗng mã 0 ⇒ so `-gt` với chuỗi rỗng | numeric-guard cả nhánh gom lẫn từng tệp | 36 |
+| `vis-dev` R9 | `sed` hỏng ⇒ pipe rỗng ⇒ "không khớp openat2" | `sed` lỗi ⇒ đỏ `sed lỗi` | 37 |
+| `vis-host-suite` | `so_ok` rỗng ⇒ `-ne` lỗi rồi rơi nhánh POSIX exit 0 | không đếm được ⇒ FAIL | 38 |
+| `vis-gate-windows` | `local_head` rỗng ⇒ in "HEAD khớp " rồi chạy | `exit 3` BLOCKED-ENV | 39 |
+
+- Fixtures `35..39` (stub chọn-lọc `awk`/`wc`/`sed`/`grep`/`git`), tổng **39/39 PASS**.
+- **Chưa làm (P1, ghi nợ)**: `vis-targets` sort/python guard + `-e` có kiểm soát, `vis-soak` tee,
+  `vis-jobs` đếm rỗng, `vis-gc-targets` grep rc2 (nguy cơ xoá `target/` đang build) — cần stub
+  `cargo`/`ps`/`df` đắt hơn; để lát A6b.
+- `gate --fast` PASS **4776/0/5**.
+
+## 8. Tài liệu — trả lời "mã lỗi cấu hình được ngôn ngữ lỗi?"
+
+- [`docs/xu-ly-loi.md`](../../docs/xu-ly-loi.md) §8 mới: **mã ổn định, câu chữ đổi theo ngôn ngữ**;
+  chẩn đoán biên dịch dùng `vis explain --lang` (sổ mã vi/en/ja), lỗi chương trình thì giữ mã
+  nghiệp vụ + dịch `Error.message`; kèm ví dụ `Error(message: ...)` cho en/ja/vi.
+- [`docs/faq.md`](../../docs/faq.md) #9: khuyến nghị không mở `VIS_LANG` cho runtime trước Pha 1
+  (chẩn đoán có cấu trúc) — dẫn [`chan-doan-da-ngu.md`](../../docs/chan-doan-da-ngu.md).
+
+## 9. Kiểm chứng
 
 | Hạng mục | Kết quả |
 |---|---|
