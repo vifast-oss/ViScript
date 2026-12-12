@@ -280,6 +280,18 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 ))),
             }
         }
+        // **ST-600 (VD-667)**: xoá nút tại dot-path (strict); lỗi dữ liệu ⇒ `Err(Error)`.
+        StdId::JsonRemovePath => {
+            let _ = json_arg(args, 0, name);
+            let path = chuoi(name, &args[1], 1, span)?;
+            match vis_core::json::patch::remove_path(&args[0], path) {
+                Ok(v) => Ok(Value::ok(v)),
+                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: {e}"),
+                    None,
+                ))),
+            }
+        }
         StdId::JsonIsNull => {
             let (variant, a) = json_arg(args, 0, name);
             Ok(Value::Bool(variant == "Null" && a.is_empty()))

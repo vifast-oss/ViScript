@@ -169,6 +169,71 @@ fn dat_path(cur: &Value, segs: &[&str], val: &Value, sau: usize) -> Result<Value
     }
 }
 
+/// **ST-600 (VD-667)** — xoá nút tại **dot-path**, trả cây mới. Strict: `path=""`, khoá/đoạn
+/// trung gian thiếu, chỉ số OOB/không chính tắc, đi qua scalar/`Null` đều `Err`; `Arr` xoá
+/// dịch trái (không thưa). Trần 128 đoạn.
+pub fn remove_path(root: &Value, path: &str) -> Result<Value, String> {
+    if path.is_empty() {
+        return Err("không thể xoá gốc bằng đường dẫn rỗng".to_string());
+    }
+    let segs: Vec<&str> = path.split('.').collect();
+    if segs.len() > 128 {
+        return Err("đường dẫn quá sâu (> 128 đoạn)".to_string());
+    }
+    xoa_path(root, &segs, 0)
+}
+
+fn xoa_path(cur: &Value, segs: &[&str], sau: usize) -> Result<Value, String> {
+    let seg = segs[sau];
+    if seg.is_empty() {
+        return Err("đoạn đường dẫn rỗng".to_string());
+    }
+    let cuoi = sau + 1 == segs.len();
+    let (variant, args) = parts(cur).ok_or_else(|| "giá trị không phải Json".to_string())?;
+    match variant {
+        "Obj" => {
+            let Value::Map(m) = args.first().ok_or_else(|| "Json.Obj hỏng".to_string())? else {
+                return Err("Json.Obj hỏng".to_string());
+            };
+            let mut base = m.as_ref().clone();
+            if cuoi {
+                if base.remove(&Value::Str(seg.to_string())).is_none() {
+                    return Err(format!("không tìm thấy khoá `{seg}`"));
+                }
+            } else {
+                let cu = base
+                    .get_str(seg)
+                    .cloned()
+                    .ok_or_else(|| format!("không tìm thấy khoá `{seg}`"))?;
+                let moi = xoa_path(&cu, segs, sau + 1)?;
+                base.insert(Value::Str(seg.to_string()), moi);
+            }
+            Ok(obj(base))
+        }
+        "Arr" => {
+            let Value::List(xs) = args.first().ok_or_else(|| "Json.Arr hỏng".to_string())? else {
+                return Err("Json.Arr hỏng".to_string());
+            };
+            let idx = chi_so_chinh_tac(seg)
+                .ok_or_else(|| format!("chỉ số mảng `{seg}` không chính tắc"))?;
+            if idx >= xs.len() {
+                return Err(format!(
+                    "chỉ số {idx} ngoài phạm vi mảng (độ dài {})",
+                    xs.len()
+                ));
+            }
+            let mut out = xs.to_vec();
+            if cuoi {
+                out.remove(idx);
+            } else {
+                out[idx] = xoa_path(&out[idx], segs, sau + 1)?;
+            }
+            Ok(Value::enum_val("Json", "Arr", vec![Value::list(out)]))
+        }
+        other => Err(format!("không đi qua được `Json.{other}`")),
+    }
+}
+
 /// JSON Merge Patch RFC 7386: patch không phải object ⇒ thay thế; object ⇒ gộp đệ quy,
 /// giá trị `Null` trong patch ⇒ **xoá** khoá. Không sửa đầu vào.
 pub fn merge_patch(target: &Value, patch: &Value) -> Value {

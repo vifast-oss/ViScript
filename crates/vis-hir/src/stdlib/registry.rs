@@ -533,6 +533,7 @@ std_registry! {
     SqliteRowMaps => "sqlite.row_maps": [Ty::RowSet] -> Ty::List(&Ty::Map(&Ty::Str, &Ty::SqlValue)),
     // ----- ST-597 (VD-664): đặt giá trị tại dot-path -----
     JsonSetPath => "json.set_path": [Ty::Json, Ty::Str, Ty::Json] -> Ty::ResultJsonErr,
+    JsonRemovePath => "json.remove_path": [Ty::Json, Ty::Str] -> Ty::ResultJsonErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

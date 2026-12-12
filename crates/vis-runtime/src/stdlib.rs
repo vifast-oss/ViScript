@@ -290,6 +290,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         id @ (StdId::JsonPointer
         | StdId::JsonMergePatch
         | StdId::JsonSetPath
+        | StdId::JsonRemovePath
         | StdId::JsonGetPath
         | StdId::JsonGetPathStr
         | StdId::JsonGetPathList
