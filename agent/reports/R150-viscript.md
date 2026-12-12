@@ -286,3 +286,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-tep.md`: 7 mục, 5 khối — path thuần; text theo dòng; JSON/byte; list/walk/glob + metadata; copy/rename/remove; `cap`/strict-caps + cờ; bảng chọn + 7 bẫy.
 - 4 khối IO tự chứa dưới `cap[Dir] @ p"." (write)`, tạo/dọn `vis-tmp-*`, đã chạy thật từ cwd tạm.
 - `doc-python-smoke` **79 khối**; `docs-check` **258 liên kết / 65 tệp**.
+
+## 43. Phụ lục — gợi ý `s[i]` đúng API (`ST-622`, `VD-688`)
+
+- `tyck/truong.rs`: bỏ `.graphemes()`/`.byte_at(i)?` (không tồn tại), còn `.chars()`/`.char_at(i)`/`.slice(start, end)`.
+- `st592_chan_doan` thêm ca dương + ca chạy 3 method; `lang_it` **679→680**; gate PASS, `vis-diff 100000` `lech=0`.
+- `thu-vien-chuan` §6 thêm hàng `VS0412` `s[i]`.

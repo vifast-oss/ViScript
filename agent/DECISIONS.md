@@ -9662,3 +9662,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bẫy nhấn**: strict-caps bật mặc định (`check` xanh, chạy `VS0604`); `--no-strict-caps` không nới cap đã khai; `--grant` thay root; `copy`/`copy_all` không ghi đè; `remove_dir` chỉ rỗng; `walk` bỏ symlink; `exists` vẫn trap ngoài cap; cwd là gốc đường dẫn tương đối.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu `fs_net/dispatch.rs`, `fs.rs`, `quyen/mod.rs`; Muse chạy thử khối cap `p"." (write)` và chỉ ra root chưa tồn tại ⇒ dùng `p"."`.
 - **Cổng docs**: `doc-python-smoke` **79 khối OK**; `docs-check` **258 liên kết / 65 tệp**.
+
+### VD-688 — ST-622: sửa gợi ý `s[i]` trỏ method không tồn tại *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: chẩn đoán `str` không có `s[i]` gợi ý “`.chars()`, `.graphemes()`, `.byte_at(i)?`”, nhưng **`graphemes`/`byte_at` không có** trong `std.str`/method (thử `s.graphemes()` ⇒ `VS0403`). Gợi ý cũ nằm ở `tyck/truong.rs` từ VD-18, lạc hậu so với API hiện tại.
+- **Sửa**: thông điệp còn “`.chars()`, `.char_at(i)` hoặc `.slice(start, end)`” — cả ba method tồn tại và đã chạy thử. Giữ mã `VS0412`, không đổi catalog 57 mã.
+- **Test**: `lang_it/st592_chan_doan` thêm ca dương (`s[0]` ⇒ VS0412 chứa 3 gợi ý, **không** chứa `graphemes`/`byte_at`) + ca chạy `.chars()/.char_at/.slice` stdout đúng. `lang_it` **679→680**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0412` `s[i]`; `CHEAT-SHEET` vốn đã gợi ý đúng.
