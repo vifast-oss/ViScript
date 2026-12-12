@@ -98,7 +98,7 @@ impl<'a> Checker<'a> {
             Type::Set(_) => {
                 self.diag(
                     MISMATCH,
-                    format!("`set` không có phương thức `{name}`"),
+                    format!("`set` không có phương thức `{name}`{}", goi_y_set(name)),
                     span,
                 );
                 return Some(Type::Error);
@@ -254,7 +254,7 @@ impl<'a> Checker<'a> {
                     Type::Set(_) => {
                         self.diag(
                             MISMATCH,
-                            format!("`set` không có phương thức `{name}`"),
+                            format!("`set` không có phương thức `{name}`{}", goi_y_set(name)),
                             span,
                         );
                         return Type::Error;
@@ -288,5 +288,13 @@ impl<'a> Checker<'a> {
             }
         };
         vis_hir::nang_optional(ret)
+    }
+}
+
+/// **ST-654 (VD-713)**: gợi ý method `set` quen thuộc từ Java/JS.
+fn goi_y_set(name: &str) -> &'static str {
+    match name {
+        "contains" => " — gợi ý: dùng `has`",
+        _ => "",
     }
 }

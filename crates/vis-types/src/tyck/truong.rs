@@ -236,6 +236,24 @@ impl<'a> Checker<'a> {
                 "update" => " — gợi ý: dùng `map.merge(m, khác)`".to_string(),
                 _ => format!(" — gợi ý: truy cập phần tử map dùng [\"{name}\"]"),
             },
+            // **ST-654 (VD-713)**: method chuỗi kiểu Python/JS/Java.
+            Type::Str => match name {
+                "strip" => " — gợi ý: dùng `trim`".to_string(),
+                "trimStart" | "stripStart" | "lstrip" => " — gợi ý: dùng `trim_start`".to_string(),
+                "trimEnd" | "stripEnd" | "rstrip" => " — gợi ý: dùng `trim_end`".to_string(),
+                "length" | "size" => {
+                    " — gợi ý: dùng `len()` (byte) hoặc `char_count()` (ký tự)".to_string()
+                }
+                "isEmpty" => " — gợi ý: dùng `is_empty()`".to_string(),
+                "startsWith" => " — gợi ý: dùng `starts_with`".to_string(),
+                "endsWith" => " — gợi ý: dùng `ends_with`".to_string(),
+                "indexOf" => " — gợi ý: dùng `find`".to_string(),
+                "toUpperCase" => " — gợi ý: dùng `upper()`".to_string(),
+                "toLowerCase" => " — gợi ý: dùng `lower()`".to_string(),
+                "substring" => " — gợi ý: dùng `slice`".to_string(),
+                "equals" => " — gợi ý: dùng `==`".to_string(),
+                _ => String::new(),
+            },
             // **ST-652 (VD-711)**: method kiểu Python/JS trên list.
             Type::List(_) => match name {
                 "append" => {
@@ -250,6 +268,8 @@ impl<'a> Checker<'a> {
                 "removeAt" => " — gợi ý: dùng `remove_at` (snake_case)".to_string(),
                 _ => String::new(),
             },
+            // **ST-654 (VD-713)**: `Set.contains` quen thuộc (Java/JS) là `has`.
+            Type::Set(_) if name == "contains" => " — gợi ý: dùng `has`".to_string(),
             _ => String::new(),
         }
     }

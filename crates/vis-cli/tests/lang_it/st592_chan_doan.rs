@@ -590,3 +590,34 @@ fn phuong_thuc_kieu_python_duoc_goi_y() {
         assert!(all.contains(goi_y), "[{expr}] cần gợi ý `{goi_y}`: {all}");
     }
 }
+
+#[test]
+fn phuong_thuc_chuoi_kieu_python_duoc_goi_y() {
+    for (expr, goi_y) in [
+        ("s.strip()", "`trim`"),
+        ("s.length()", "`len()`"),
+        ("s.size()", "`char_count()`"),
+        ("s.isEmpty()", "`is_empty()`"),
+        ("s.startsWith(\"a\")", "`starts_with`"),
+        ("s.endsWith(\"a\")", "`ends_with`"),
+        ("s.indexOf(\"a\")", "`find`"),
+        ("s.toUpperCase()", "`upper()`"),
+        ("s.toLowerCase()", "`lower()`"),
+        ("s.substring(1)", "`slice`"),
+    ] {
+        let src = format!("fn main():\n    let s = \"abc\"\n    print({expr})\n");
+        let (c, out, err) = chay(expr, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{expr}] phải đỏ: {all}");
+        assert!(all.contains(goi_y), "[{expr}] cần gợi ý `{goi_y}`: {all}");
+    }
+}
+
+#[test]
+fn set_contains_duoc_goi_y_has() {
+    let src = "fn main():\n    let st = [1, 2].to_set()\n    print(st.contains(1))\n";
+    let (c, out, err) = chay("set-contains", src, &["check"]);
+    let all = format!("{out}{err}");
+    assert_eq!(c, 1, "phải đỏ: {all}");
+    assert!(all.contains("`has`"), "cần gợi ý `has`: {all}");
+}
