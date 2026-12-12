@@ -419,6 +419,48 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let xs = danh_sach(name, &args[0], 0, span)?;
             liststdev::goi(xs, span)
         }
+        // **ST-567 (VD-646)**: `count`/`take_while`/`drop_while` — callback `fn(T)->bool`;
+        // gọi đúng một lần/phần tử; `count` quét hết, hai hàm while dừng ở `false` đầu.
+        StdId::ListCount => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut n = 0i64;
+            for x in xs.iter() {
+                match host.call_1(&args[1], x.clone(), span)? {
+                    Value::Bool(true) => n += 1,
+                    Value::Bool(false) => {}
+                    other => {
+                        return Err(loi(
+                            format!("`{name}`: hàm lọc phải trả `bool`, được `{}`", other.show()),
+                            span,
+                        ))
+                    }
+                }
+            }
+            Ok(Value::Int(n))
+        }
+        StdId::ListTakeWhile | StdId::ListDropWhile => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let giu_dau = id == StdId::ListDropWhile;
+            let mut cat = 0usize;
+            while cat < xs.len() {
+                match host.call_1(&args[1], xs[cat].clone(), span)? {
+                    Value::Bool(true) => cat += 1,
+                    Value::Bool(false) => break,
+                    other => {
+                        return Err(loi(
+                            format!("`{name}`: hàm lọc phải trả `bool`, được `{}`", other.show()),
+                            span,
+                        ))
+                    }
+                }
+            }
+            let out = if giu_dau {
+                xs[cat..].to_vec()
+            } else {
+                xs[..cat].to_vec()
+            };
+            Ok(Value::list(out))
+        }
         StdId::ListPartition => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let mut dung = Vec::new();

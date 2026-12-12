@@ -136,6 +136,19 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             Ok(Value::Str(s.chars().rev().collect()))
         }
+        // **ST-567 (VD-646)**: `remove_prefix`/`remove_suffix` — **không bao giờ lỗi**:
+        // khớp ⇒ phần còn lại; không khớp/tiền tố rỗng ⇒ trả **nguyên** `s`; khác `strip_*`
+        // (trả `T?`). Đơn vị byte như Rust `strip_prefix`, khớp `starts_with`/`ends_with`.
+        StdId::StrRemovePrefix | StdId::StrRemoveSuffix => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let mau = chuoi(name, &args[1], 1, span)?;
+            let out = if id == StdId::StrRemovePrefix {
+                s.strip_prefix(mau).unwrap_or(s)
+            } else {
+                s.strip_suffix(mau).unwrap_or(s)
+            };
+            Ok(Value::Str(out.to_string()))
+        }
         StdId::StrRepeat => {
             let s = chuoi(name, &args[0], 0, span)?;
             let n = so(name, &args[1], 1, span)?;

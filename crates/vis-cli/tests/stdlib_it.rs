@@ -99,6 +99,8 @@ mod st564_common;
 mod st565_common;
 #[path = "stdlib_it/st566_common.rs"]
 mod st566_common;
+#[path = "stdlib_it/st567_common.rs"]
+mod st567_common;
 #[path = "stdlib_it/stdlib.rs"]
 mod stdlib;
 #[path = "stdlib_it/time_io.rs"]

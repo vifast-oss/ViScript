@@ -122,7 +122,9 @@ list.chunk	(list[T], int) -> list[list[T]]
 list.chunks_exact	(list[T], int) -> list[list[T]]
 list.concat	(list[T], list[T]) -> list[T]
 list.contains	(list[T], T) -> bool
+list.count	(list[T], fn(T) -> bool) -> int
 list.drop	(list[T], int) -> list[T]
+list.drop_while	(list[T], fn(T) -> bool) -> list[T]
 list.find	(list[T], fn(T) -> bool) -> T?
 list.first	(list[T]) -> T?
 list.flatten	(list[list[T]]) -> list[T]
@@ -152,6 +154,7 @@ list.stdev	(list[float]) -> float?
 list.sum	(list[int]) -> int
 list.sum_float	(list[float]) -> float
 list.take	(list[T], int) -> list[T]
+list.take_while	(list[T], fn(T) -> bool) -> list[T]
 list.unique	(list[T]) -> list[T]
 list.windows	(list[T], int) -> list[list[T]]
 list.zip	(list[T], list[T]) -> list[list[T]]
@@ -316,6 +319,8 @@ str.pad_right	(str, int, str) -> str
 str.parse_bool	(str) -> bool?
 str.parse_float	(str) -> float?
 str.parse_int	(str) -> int?
+str.remove_prefix	(str, str) -> str
+str.remove_suffix	(str, str) -> str
 str.repeat	(str, int) -> str
 str.replace	(str, str, str) -> str
 str.replace_first	(str, str, str) -> str

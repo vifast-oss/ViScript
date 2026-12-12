@@ -103,11 +103,11 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     // đích danh tên thêm/xoá và regen `agent/API-STD.txt`; không sửa lặng lẽ.
     assert_eq!(
         StdId::COUNT,
-        351,
-        "StdId::COUNT (số hàm std.* tại VD-644, thêm fs.modified)"
+        356,
+        "StdId::COUNT (số hàm std.* tại VD-646, thêm list.count/take_while/drop_while + str.remove_prefix/suffix)"
     );
-    assert_eq!(FUNCS.len(), 351, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 351, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 356, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 356, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();

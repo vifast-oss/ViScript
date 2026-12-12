@@ -482,6 +482,12 @@ std_registry! {
     TimeFormat => "time.format": [Ty::Int, Ty::Str] -> Ty::ResultStrErr,
     // ----- ST-566 (VD-644): mốc sửa cuối -----
     FsModified => "fs.modified": [Ty::Str] -> Ty::ResultIntErr,
+    // ----- ST-567 (VD-646): predicate tiện dụng list + xoá tiền tố/đuôi str -----
+    ListCount => "list.count": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::Int,
+    ListTakeWhile => "list.take_while": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::List(&Ty::Var(0)),
+    ListDropWhile => "list.drop_while": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::List(&Ty::Var(0)),
+    StrRemovePrefix => "str.remove_prefix": [Ty::Str, Ty::Str] -> Ty::Str,
+    StrRemoveSuffix => "str.remove_suffix": [Ty::Str, Ty::Str] -> Ty::Str,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

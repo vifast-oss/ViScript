@@ -157,7 +157,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank
         | StdId::StrIsAlphabetic
         | StdId::StrParseBool | StdId::StrToFixed
-        | StdId::StrChars | StdId::StrFromChars | StdId::StrReverse => {
+        | StdId::StrChars | StdId::StrFromChars | StdId::StrReverse
+        | StdId::StrRemovePrefix | StdId::StrRemoveSuffix => {
             dispatch::str::goi(id, args, span)
         }
         StdId::SemverIsValid | StdId::SemverCompare => dispatch::semver::goi(id, args, span),
@@ -173,7 +174,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListPartition | StdId::ListSortDesc | StdId::ListSortByDesc
         | StdId::ListReduce | StdId::ListFirst | StdId::ListLast
         | StdId::ListFind | StdId::ListPosition | StdId::ListAny | StdId::ListAll
-        | StdId::ListStdev => {
+        | StdId::ListStdev | StdId::ListCount | StdId::ListTakeWhile
+        | StdId::ListDropWhile => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
