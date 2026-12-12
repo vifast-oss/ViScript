@@ -67,3 +67,4 @@
 
 - A/B dùng release `ps`, `taskset -c 2`, median 9–21; `--time` phân giải 1 ms nên xen kẽ ≥15 cặp cho lát nhỏ.
 - Stdout hai bên A/B giống nhau từng byte; không đổi VBC1/API-CODES.
+- Sau head, `vi-du/danh-sach-nang-cao.vis` (min_by/max_by/count/take_while/drop_while/remove_at) + 3 grep ×2 engine ⇒ smoke **150/150**, docs-check **221** liên kết.
