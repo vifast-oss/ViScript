@@ -439,3 +439,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   E2E `/health` ⇒ `{"ok":true}`, `POST /hook` ⇒ `{"ok":true,"ms":1797154200000}`.
 - `host_parity`: `HOST_69` 102→103 (`http.json`), 13 ca PASS; `stdid_tests` 414.
 - Docs `xu-ly-http.md`, `thu-vien-chuan.md`, `huong-dan-webhook.md`, `cli.md`, `COMPATIBILITY.md`.
+
+## 31. README đồng bộ API 414 + ví dụ webhook `http.json` (ST-746)
+
+- `VD-780`: `README.md` ghi `API-STD = 414` sau `ST-745/VD-779`, bổ sung `serve`/`serve_once`/`resp`/`json`,
+  `random_bytes`/`random_token`/`uuid_v4`, `parse_with`/`weekday`/`add_days`/`parts`, `pid`/`exit`.
+- `vi-du/webhook-don-gian.vis` `/health` dùng `http.json(200, {"ok": true})`.
+- `vis check` ví dụ xanh; docs-check **610 liên kết / 111 tệp**; không đổi API.

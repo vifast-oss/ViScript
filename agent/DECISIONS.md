@@ -10386,3 +10386,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `http.json(status, value) -> HttpResp` — `json_strict` **compact**, tự đặt `Content-Type: application/json`; giá trị không mã hoá được (NaN/vô cực, map khoá không phải chuỗi) ⇒ trap như `json.encode`. Với nhiều trường khác kiểu, dùng bản ghi `derives Json` (vd `KQ(ok: true, ms: 123)`). Cập nhật template `http` (`/health`) và hướng dẫn webhook.
 - **API freeze**: `API-STD` `413 → 414` (module giữ **27**), `API-CODES` giữ 57; không đổi `VBC1`/`Value`; sinh lại `agent/API-STD.txt` bằng `VIS_FREEZE_REGEN=1`.
 - **Bằng chứng**: `test/std/http_json.vis` (87 ca, hai engine) kiểm status/body/Content-Type/record; `st303_cli_dev::new_http_template_phuc_vu_health` kiểm body `{"ok":true}` qua server thật; `host_parity` cập nhật `HOST_69` 102→103 (http.json, 13 ca PASS); `stdid_tests` 414; E2E curl `/health` ⇒ `{"ok":true}`, `POST /hook` ⇒ `{"ok":true,"ms":1797154200000}`; `stdlib_ty` 414; docs `xu-ly-http.md`, `thu-vien-chuan.md`, `huong-dan-webhook.md`, `cli.md`, `COMPATIBILITY.md`.
+
+### VD-780 — ST-746: README đồng bộ API 414 + ví dụ webhook dùng `http.json` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `README.md` (mặt tiền dự án) vẫn ghi `API-STD = 401` sau `ST-706/VD-757` và thiếu các hàm đã thêm ở `ST-731..745`; `vi-du/webhook-don-gian.vis` còn tự đặt `Content-Type` + chuỗi JSON tay dù `http.json` đã có.
+- **Quyết định**: README ghi `API-STD = 414` sau `ST-745/VD-779`, bổ sung `serve`/`serve_once`/`resp`/`json` (http), `random_bytes`/`random_token`/`uuid_v4` (crypto), `parse_with`/`weekday`/`add_days`/`parts` (time), `pid`/`exit` (proc); ví dụ webhook `/health` dùng `http.json(200, {"ok": true})`.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; `vis check` ví dụ xanh.
+- **Bằng chứng**: `grep API-STD = 414` README; docs-check **610 liên kết / 111 tệp**; ví dụ `vis check` xanh.
