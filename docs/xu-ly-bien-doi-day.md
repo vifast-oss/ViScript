@@ -68,7 +68,9 @@ fn main():
 - `list.group_by(xs, f)` nhóm theo khoá; khoá **phải `str`** (khoá `int` trap `VS0501`).
 - `list.partition(xs, f)` trả `[[đúng], [sai]]` — **list hai list**, không phải tuple.
 - `take_while`/`drop_while` cắt theo điều kiện **liên tiếp từ đầu** (khác `filter`).
-- `max_by`/`min_by`/`sum_by` nhận hàm khoá; `sum_by` yêu cầu khoá `int` (khoá `str` trap).
+- `max_by`/`min_by` nhận hàm khoá **`int` hoặc `str`**; khoá `float` trap `VS0501`
+  (dùng `list.max_float/min_float` cho list float, hoặc vòng lặp tay).
+- `sum_by` yêu cầu khoá `int` (khoá `str` trap).
 
 ```python
 use std.list
@@ -85,7 +87,9 @@ fn main():
 
 ## 5. Sắp xếp và tìm nhị phân
 
-- `list.sort(xs)` sắp tăng; `list.sort_by(xs, f)` theo khoá; `sort_desc`/`sort_by_desc` giảm.
+- `list.sort(xs)` sắp tăng (int/float/str…); `list.sort_by(xs, f)` theo khoá **`int`/`str`**;
+  `sort_desc`/`sort_by_desc` giảm. Khoá `float` trong `sort_by` trap `VS0501`; list float dùng
+  `list.sort(xs)` hoặc `sort_by` với khoá int.
 - `list.binary_search(xs, x)` trả `Option[int]`, **không tự kiểm tra đã sort**: list chưa sort
   có thể trả `None` dù phần tử có mặt — luôn sort trước.
 
@@ -148,4 +152,6 @@ Bẫy thường gặp:
 - **`binary_search` không kiểm thứ tự** — list chưa sort có thể trả `None` dù có phần tử.
 - **`mean/median/stdev` cần `list[float]`**, list `int` là `VS0412`; rỗng trả `None`.
 - **`partition` trả list hai list**, không phải tuple; đừng bóc bằng `(a, b)`.
+- **`max_by`/`min_by`/`sort_by` khoá phải `int` hoặc `str`**; khoá `float` trap `VS0501`
+  (dùng `min_float`/`max_float` hoặc `list.sort`).
 - **`sum_by` khoá phải `int`** dù tài liệu API cũ ghi `int|str`; khoá `str` trap.
