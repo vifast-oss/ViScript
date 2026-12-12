@@ -98,7 +98,11 @@ check_workspace_coverage() {
     return 1
   fi
   local expected missing extra
-  expected=$(printf '%s\n' "${CRATES[@]}" | LC_ALL=C sort -u)
+  # **VD-764 A6**: `sort` hỏng ⇒ `expected` rỗng ⇒ báo "thiếu crate" sai lý do (hoặc phủ 100% giả).
+  if ! expected=$(printf '%s\n' "${CRATES[@]}" | LC_ALL=C sort -u); then
+    echo "vis-targets: sort hỏng — không so được danh sách crate" >&2
+    return 1
+  fi
   # **VD-587 (A3-9)**: `comm` hỏng ⇒ hai biến rỗng ⇒ phủ-100% giả — kiểm-mã tường minh,
   # dừng exit 2 đúng mã của hàm phủ này. Không cần tệp-tạm: `comm` là lệnh chính trong
   # `$()` (process-sub chỉ chứa `printf` không thể hỏng theo cách có nghĩa).

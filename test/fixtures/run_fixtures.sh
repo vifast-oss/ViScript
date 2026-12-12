@@ -17,7 +17,7 @@ REAL_GREP="$(command -v grep)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..39"
+echo "1..41"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -369,5 +369,22 @@ chmod +x "$tmp/39/bin/vis-remote"
 printf '#!/bin/sh\nfor a in "$@"; do case "$a" in rev-parse) exit 128;; esac; done\nexec "%s" "$@"\n' "$(command -v git)" > "$tmp/39/stubbin/git"
 chmod +x "$tmp/39/stubbin/git"
 expect_fail_dev "A6: gate-windows HEAD cục bộ hỏng" "không đọc được HEAD cục bộ" env PATH="$tmp/39/stubbin:$PATH" VIS_GATE_WINDOWS_REMOTE=fake bash "$tmp/39/bin/vis-gate-windows" --quick
+# 40) vis-jobs: grep đếm job hỏng ⇒ BLOCKED-ENV, không in bảng rỗng exit 0
+mkdir -p "$tmp/40/stubbin"
+printf '#!/bin/sh\nfor a in "$@"; do case "$a" in ".") exit 2;; esac; done\nexec "%s" "$@"\n' "$REAL_GREP" > "$tmp/40/stubbin/grep"
+chmod +x "$tmp/40/stubbin/grep"
+expect_fail_dev "A6: vis-jobs grep hỏng bị bắt" "không đếm được job nền" env PATH="$tmp/40/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-jobs"
+# 41) vis-targets: sort hỏng ⇒ đỏ rõ lý do, không "thiếu crate" oan
+mkdir -p "$tmp/41/bin" "$tmp/41/stubbin"
+cp "$VIS_ROOT/bin/vis-targets" "$tmp/41/bin/vis-targets"
+printf '[workspace]\nmembers = ["crates/x"]\n' > "$tmp/41/Cargo.toml"
+cat > "$tmp/41/stubbin/cargo" <<'EOS'
+#!/bin/sh
+case "$*" in *metadata*) echo '{"packages":[{"name":"x"}]}' ;; *) exit 0 ;; esac
+EOS
+chmod +x "$tmp/41/stubbin/cargo"
+printf '#!/bin/sh\nexit 2\n' > "$tmp/41/stubbin/sort"
+chmod +x "$tmp/41/stubbin/sort"
+expect_fail_dev "A6: vis-targets sort hỏng bị bắt" "sort hỏng" env PATH="$tmp/41/stubbin:$PATH" CARGO="$tmp/41/stubbin/cargo" bash "$tmp/41/bin/vis-targets"
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"

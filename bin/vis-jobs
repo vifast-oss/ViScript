@@ -60,6 +60,13 @@ if ! jobs="$(printf '%s\n' "$ps_out" | awk -v self="$SELF" -v parent="$PARENT" -
 fi
 
 count=$(printf '%s\n' "$jobs" | grep -c . || true)
+# **VD-764 A6**: grep hỏng ⇒ `count` rỗng làm phép so `-eq` lỗi rồi in bảng rỗng exit 0 (xanh giả).
+case "$count" in
+    '' | *[!0-9]*)
+        echo "vis-jobs: không đếm được job nền (grep hỏng)" >&2
+        exit 3
+        ;;
+esac
 if [ "$JSON" -eq 1 ]; then
     printf '%s\n' "$jobs" | while IFS=$'\t' read -r pid ppid etime mark cmd; do
         [ -n "${pid:-}" ] || continue

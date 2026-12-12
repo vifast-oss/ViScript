@@ -128,6 +128,37 @@ fn main():
         Err(e): print(e.message)
 ```
 
+### 6.1 Mã lỗi cấu hình + thông điệp theo ngôn ngữ
+
+Giữ **mã lỗi ổn định** (`E_PORT`, `E_DB`…) trong `Result[_, str]`, chỉ dịch **câu hiển thị** —
+đổi ngôn ngữ không đổi mã, nên test/script vẫn bắt được lỗi:
+
+```python
+fn thong_diep(ma: str, ngon_ngu: str) -> str:
+    match ma:
+        "E_PORT":
+            if ngon_ngu == "en":
+                "server.port must be an integer"
+            elif ngon_ngu == "ja":
+                "server.port は整数である必要があります"
+            else:
+                "server.port phải là số nguyên"
+        _:
+            if ngon_ngu == "en":
+                "invalid configuration ({ma})"
+            else:
+                "cấu hình không hợp lệ ({ma})"
+
+fn main():
+    for ngon_ngu in ["vi", "en", "ja"]:
+        print(thong_diep("E_PORT", ngon_ngu))
+```
+
+Quy tắc: **không dịch chuỗi đã ghép** (tên khoá, số dòng, giá trị) — dịch **mẫu câu có tham số**;
+mã lỗi **không** phụ thuộc locale. Chẩn đoán của trình biên dịch (`VSxxxx`) là hợp đồng riêng:
+tra bằng `vis explain VS0412 --lang en|ja` — xem [`xu-ly-loi.md`](xu-ly-loi.md) §8 và
+[`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
+
 ## 7. Chọn nhanh & bẫy
 
 | Nhu cầu | Dùng |
