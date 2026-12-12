@@ -9,6 +9,7 @@ fn main():
     print("điểm: {diem}")
     print("trung bình: {list.mean(diem)}")
     print("trung vị: {list.median(diem)}")
+    print("độ lệch: {list.stdev(diem)}")
     print("cao nhất: {list.max_float(diem)}")
     match list.max_float(diem):
         Some(m): print("thang 10: {m} / 10")

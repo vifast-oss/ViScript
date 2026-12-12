@@ -11,6 +11,9 @@ fn main():
     match time.format_utc(ms):
         Ok(s): print("UTC: {s}")
         Err(e): print("lỗi: " + e.message)
+    match time.format(ms, "%d/%m/%Y %H:%M:%S"):
+        Ok(s): print("tuỳ biến: {s}")
+        Err(e): print("lỗi: " + e.message)
     match time.parse_utc("2026-12-12T09:30:00Z"):
         Ok(n): print("đọc lại: {n}")
         Err(e): print("lỗi: " + e.message)

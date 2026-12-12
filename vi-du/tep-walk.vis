@@ -37,6 +37,9 @@ fn main():
     match fs.size(raw):
         Ok(n): print("size raw.bin: {n}")
         Err(e): print("lỗi size raw: " + e.message)
+    match fs.modified(a):
+        Ok(ms): print("mốc sửa dương: " + str(ms > 0))
+        Err(e): print("lỗi mốc sửa: " + e.message)
     match fs.remove_all(goc):
         Ok(_): print("đã dọn cây tạm")
         Err(e): print("lỗi dọn: " + e.message)
