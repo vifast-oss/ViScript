@@ -545,15 +545,17 @@ std_registry! {
     CsvEncodeRecords => "csv.encode_records": [Ty::List(&Ty::Map(&Ty::Str, &Ty::Str)), Ty::List(&Ty::Str)] -> Ty::ResultStrErr,
     // ----- ST-608 (VD-675): bản timeout của http.get_json -----
     HttpGetJsonTimeout => "http.get_json_timeout": [Ty::Str, Ty::Int] -> Ty::ResultJsonErr,
+    // ----- ST-702 (VD-753): checksum CRC-32 (IEEE) -----
+    HashCrc32 => "hash.crc32": [Ty::Bytes] -> Ty::Int,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 26] = [
+pub const MODULES: [&str; 27] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
-    "ini", "semver",
+    "ini", "semver", "hash",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

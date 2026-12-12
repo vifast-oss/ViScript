@@ -86,6 +86,7 @@ fs.write	(str, str) -> Result[(), Error]
 fs.write_bytes	(str, list[int]) -> Result[(), Error]
 fs.write_lines	(str, list[str]) -> Result[(), Error]
 fs.write_json	(str, T) -> Result[(), Error]
+hash.crc32	(bytes) -> int
 http.delete	(str) -> Result[HttpResp, Error]
 http.get	(str) -> Result[str, Error]
 http.get_json	(str) -> Result[Json, Error]

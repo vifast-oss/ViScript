@@ -163,6 +163,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
             dispatch::str::goi(id, args, span)
         }
         StdId::SemverIsValid | StdId::SemverCompare => dispatch::semver::goi(id, args, span),
+        StdId::HashCrc32 => dispatch::hash::goi(id, args, span),
         StdId::ListIsEmpty | StdId::ListSort | StdId::ListSortBy
         | StdId::ListReverse | StdId::ListUnique | StdId::ListConcat
         | StdId::ListFlatten | StdId::ListChunk | StdId::ListChunksExact
