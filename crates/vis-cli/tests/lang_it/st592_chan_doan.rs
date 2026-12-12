@@ -95,3 +95,26 @@ fn str_cong_int_goi_y_fstring() {
         );
     }
 }
+
+#[test]
+fn str_index_goi_y_dung_ham_co_that() {
+    // Gợi ý cũ nhắc `.graphemes()`/`.byte_at(i)?` — hai method **không tồn tại**.
+    let src = "fn main():\n    let s = \"đ😀x\"\n    print(s[0])\n";
+    let (c, out, err) = chay("str-index", src, &["check"]);
+    assert_eq!(c, 1, "phải đỏ: {out}{err}");
+    let all = format!("{out}{err}");
+    assert!(all.contains("VS0412"), "cần VS0412: {all}");
+    assert!(all.contains(".chars()"), "cần gợi ý .chars(): {all}");
+    assert!(all.contains(".char_at(i)"), "cần gợi ý .char_at(i): {all}");
+    assert!(all.contains(".slice("), "cần gợi ý .slice(: {all}");
+    assert!(
+        !all.contains("graphemes") && !all.contains("byte_at"),
+        "không được gợi ý method không tồn tại: {all}"
+    );
+
+    // Ba hàm được gợi ý phải chạy thật và cho kết quả đúng.
+    let ok = "use std.str\nfn main():\n    let s = \"đ😀x\"\n    print(s.chars())\n    print(s.char_at(1))\n    print(s.slice(1, 2))\n";
+    let (c, out, err) = chay("str-index-ok", ok, &["run", "--no-cache", "--vm"]);
+    assert_eq!(c, 0, "phải chạy: {out}{err}");
+    assert_eq!(out, "[đ, 😀, x]\nSome(😀)\n😀\n");
+}

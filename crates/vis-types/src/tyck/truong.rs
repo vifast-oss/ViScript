@@ -259,7 +259,7 @@ impl<'a> Checker<'a> {
             Type::Str => {
                 self.diag(
                     MISMATCH,
-                    "`str` không có `s[i]` — dùng `.chars()`, `.graphemes()`, `.byte_at(i)?` (VD-18)",
+                    "`str` không có `s[i]` — dùng `.chars()`, `.char_at(i)` hoặc `.slice(start, end)` (VD-18)",
                     base.span(),
                 );
                 Type::Error
