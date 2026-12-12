@@ -520,4 +520,4 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `docs/xu-ly-loi-thuong-gap.md`: TAP/`explain`; bảng VS02xx/03xx/04xx/0412/05xx/06xx–07xx; trap runtime, `main->Result` im lặng; 5 khối viết đúng.
 - `docs/xu-ly-cong-thuc.md`: 10 công thức ngắn (tệp, JSON, CSV, HTTP mock, SQLite, regex, args, env, async, test), link trang chi tiết.
-- `doc-python-smoke` **250 khối (1 skip)**; `docs-check` **462 liên kết / 97 tệp**.
+- `doc-python-smoke` **250 khối (1 skip)**; `docs-check` **466 liên kết / 97 tệp**.

@@ -1048,8 +1048,8 @@ ROUNDS[150] = {
         "ST-671": "DONE: trang docs/xu-ly-tu-rust.md; smoke 234, docs 393/93",
         "ST-672": "DONE: trang docs/xu-ly-lo-trinh.md; smoke 235, docs 449/95",
         "ST-673": "DONE: trang docs/xu-ly-du-an-mau.md; smoke 235, docs 449/95",
-        "ST-674": "DONE: trang docs/xu-ly-loi-thuong-gap.md; smoke 250, docs 462/97",
-        "ST-675": "DONE: trang docs/xu-ly-cong-thuc.md; smoke 250, docs 462/97",
+        "ST-674": "DONE: trang docs/xu-ly-loi-thuong-gap.md; smoke 250, docs 466/97",
+        "ST-675": "DONE: trang docs/xu-ly-cong-thuc.md; smoke 250, docs 466/97",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {
