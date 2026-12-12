@@ -10161,3 +10161,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sản phẩm**: `docs/xu-ly-tu-swift.md` — 7 mục, bảng dịch 18 dòng, 6 khối ```python (6/6 `check` + parity VM=interp).
 - **Bẫy nêu rõ**: không class kế thừa, không `defer`/`guard`/`!`; `if let Some(v)` có hỗ trợ; `compactMap` không có; `s.count` là scalar; `String` không đánh chỉ số; `Int` chia khác.
 - **Cổng docs**: `doc-python-smoke` **290 khối OK, 2 skip**; `vis-docs-check` **547 liên kết / 104 tệp**.
+
+### VD-751 — ST-699: đo lại 11 bài sau Sóng 150 *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `BENCHMARKS.md` dừng ở Sóng 116/150; cần ảnh chụp hiện tại sau các sóng FastOp và trước khi tiếp tục tối ưu.
+- **Cách đo**: HEAD `eff55240`, release sạch sha256 `7677d8c1…`, `taskset -c 2`, `runs=5`, `warmup=2`, loadavg `1,92/1,78`.
+- **Kết quả chính**: VM nhanh hơn Python runtime **5/11** (fib_iter 0,56x, map_lookup 0,50x, sha256 0,69x, sieve 0,96x, str_concat 0,58x); gần bằng fib_rec 1,05x, sort 1,17x; chậm hơn str_transform 2,23x, set_ops 1,80x, json 1,54x, stream 1,28x. Wall nhanh hơn Python **11/11**.
+- **Ghi chú**: micro-benchmark, dưới 1 ms dao động mạnh; số liệu lưu ở `docs/BENCHMARKS.md` mục đầu; README sửa "10"→"11" bài.

@@ -5,6 +5,38 @@ Tài liệu này ghi lại kết quả đo **thực tế** của bộ 11 bài be
 
 > Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 11 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
 
+## Đo lại sau Sóng 150 — 11 bài, `runs=5` (2026-12-12)
+
+Mốc `eff55240` (sau `ST-698`), release sạch `vis 0.4.0` sha256 `7677d8c1…`; máy `ps`
+i5-1235U; ghim một nhân `taskset -c 2`; loadavg trước/sau `1,92 / 1,78`; `runs=5`,
+`warmup=2`. Đơn vị ms, cột `rt/wall`; tỉ số tính trên `runtime_ms` median.
+
+| Bài | vis-vm (rt/wall) | python (rt/wall) | rust (rt/wall) | vm/python | vm/rust |
+|---|---:|---:|---:|---:|---:|
+| fib_iter | 6,045 / 8,520 | 10,808 / 21,798 | 0,555 / 2,180 | **0,56x** | 10,89x |
+| fib_rec | 21,102 / 23,622 | 20,120 / 29,316 | 0,550 / 2,127 | 1,05x | 38,37x |
+| json_roundtrip | 5,769 / 8,496 | 3,743 / 17,777 | skip | 1,54x | - |
+| map_lookup | 8,624 / 11,081 | 17,327 / 26,524 | 6,765 / 10,058 | **0,50x** | 1,27x |
+| set_ops | 0,353 / 2,966 | 0,196 / 10,468 | 0,167 / 1,792 | 1,80x | 2,11x |
+| sha256_hash | 0,572 / 3,003 | 0,826 / 11,317 | skip | **0,69x** | - |
+| sieve | 1,877 / 7,224 | 1,964 / 11,015 | 0,065 / 1,792 | **0,96x** | 28,88x |
+| sort_records | 1,285 / 4,063 | 1,098 / 20,925 | 0,060 / 1,801 | 1,17x | 21,42x |
+| str_concat | 0,823 / 3,112 | 1,418 / 10,371 | 0,033 / 1,622 | **0,58x** | 24,94x |
+| str_transform | 3,006 / 5,607 | 1,350 / 10,379 | 0,849 / 2,580 | 2,23x | 3,54x |
+| stream_pipeline | 1,959 / 4,361 | 1,526 / 10,918 | 0,126 / 1,963 | 1,28x | 15,55x |
+
+- **Runtime**: VM nhanh hơn Python ở **5/11** bài (`fib_iter` 0,56x, `map_lookup` 0,50x,
+  `sha256` 0,69x, `sieve` 0,96x, `str_concat` 0,58x); gần bằng `fib_rec` 1,05x và
+  `sort_records` 1,17x. Chậm hơn ở `str_transform` 2,23x, `set_ops` 1,80x (tuyệt đối
+  0,35 ms), `json_roundtrip` 1,54x, `stream_pipeline` 1,28x.
+- **Wall**: VM nhanh hơn Python **11/11** bài vì không phải khởi động interpreter/compile
+  mỗi lần; cách đo này phản ánh trải nghiệm chạy CLI, còn `runtime` phản ánh thân tính toán.
+- **So Rust `-O`**: Rust vẫn dẫn 1,27x (`map_lookup`) đến 38x (`fib_rec`); thời gian compile
+  Rust 124–381 ms/bài chưa tính vào `runtime`.
+- Đây là ảnh chụp micro-benchmark, không phải cam kết hiệu năng; máy đo có loadavg ~1,8 nên
+  các bài dưới 1 ms (`set_ops`, `sha256`) dao động mạnh hơn. Tái lập:
+  `taskset -c 2 ./bin/vis-bench-compare --runs 5 --warmup 2 --markdown`.
+
 ## Sóng 147–150 — FastOp RAM trên benchmark vi mô (2026-12-12)
 
 Các superinstruction + `get_str` trong `vis-vm` (RAM-only, **không** đổi VBC1) đo trên `ps`

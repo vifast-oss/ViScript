@@ -3110,3 +3110,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-696 | **(ST-696 · `VD-748`) trang `docs/xu-ly-tu-csharp.md`** | ST-695 / VD-748 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối parity; link README/getting-started/lộ trình/cheat sheet/FAQ; docs 284/537 |
 | ST-697 | **(ST-697 · `VD-749`) thêm `list.flat_map`** | ST-696 / VD-749 | 0,4 ngày | DONE | DONE: method T->list[U], tyck+runtime, 2 test parity; docs 284/537; gate PASS, diff lech=0 |
 | ST-698 | **(ST-698 · `VD-750`) trang `docs/xu-ly-tu-swift.md`** | ST-697 / VD-750 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối parity; link README/getting-started/lộ trình/cheat sheet/FAQ; docs 290/547 |
+| ST-699 | **(ST-699 · `VD-751`) đo lại 11 bài sau Sóng 150** | ST-698 / VD-751 | 0,3 ngày | DONE | DONE: runs=5 taskset, VM thắng Python runtime 5/11, wall 11/11; docs BENCHMARKS + README 11 bài |

@@ -644,3 +644,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-tu-swift.md`: 7 mục, bảng dịch 18 dòng, 6 khối tự chứa; 6/6 `check` + parity VM=interp.
 - Bẫy: struct/class → type, protocol → trait, `if let Some(v)`, không `defer`/`guard`/`!`, `compactMap`, `s.count`, chia `Int`.
 - Docs gates: 290 khối OK/2 skip; 547 liên kết/104 tệp.
+
+## 104. Phụ lục — đo lại 11 bài sau Sóng 150 (`ST-699`, `VD-751`)
+
+- HEAD `eff55240`, release sạch `7677d8c1…`, `taskset -c 2`, `runs=5`, warmup=2, loadavg 1,92/1,78.
+- VM/Python runtime: thắng 5/11 (fib_iter 0,56x, map_lookup 0,50x, sha256 0,69x, sieve 0,96x, str_concat 0,58x); gần bằng fib_rec 1,05x/sort 1,17x; chậm str_transform 2,23x, set_ops 1,80x, json 1,54x, stream 1,28x.
+- Wall: nhanh hơn Python 11/11; Rust -O dẫn 1,27x–38x.
+- Cập nhật `docs/BENCHMARKS.md` mục đầu + README 11 micro-benchmark.
