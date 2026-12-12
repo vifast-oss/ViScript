@@ -305,3 +305,89 @@ fn bundle_giu_rel_thu_muc_con_va_lock_o_goc() {
     assert_eq!(out0, out1);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn bundle_giu_cap_dir_va_chan_doc_ngoai_goc() {
+    let d = tam("cap");
+    std::fs::create_dir_all(d.join("data")).unwrap();
+    std::fs::write(d.join("data/hello.txt"), "xin chao cap\n").unwrap();
+    std::fs::write(
+        d.join("app.vis"),
+        "use std.fs\n\nfn main(goc: cap[Dir] @ p\"./data\"):\n    match fs.read(\"data/hello.txt\"):\n        Ok(s): print(\"OK:\" + s)\n        Err(e): print(\"ERR:\" + e.message)\n    match fs.read(\"app.vis\"):\n        Ok(_): print(\"RO!\")\n        Err(e): print(\"CHAN:\" + e.message)\n",
+    )
+    .unwrap();
+
+    // Nguồn: đọc trong cap OK rồi chạm ngoài cap ⇒ trap VS0604 (exit 2).
+    let (c0, o0, e0) = chay(&d, &["run", "app.vis"]);
+    assert_eq!(c0, 2, "{e0}");
+    assert!(o0.contains("OK:xin chao cap"), "{o0}");
+    assert!(!o0.contains("RO!"), "không được đọc ngoài cap: {o0}");
+
+    assert_eq!(chay(&d, &["bundle", "app.vis"]).0, 0);
+    // Gói giữ nguyên cap + cwd: cùng OK, cùng trap, chỉ khác nhãn `<gói>!<rel>`.
+    let (c1, o1, e1) = chay(&d, &["run", "app.visb"]);
+    assert_eq!(c1, 2, "{e1}");
+    assert!(o1.contains("OK:xin chao cap"), "{o1}");
+    assert!(!o1.contains("RO!"), "{o1}");
+    assert!(e1.contains("app.visb!app.vis"), "{e1}");
+    assert!(e1.contains("VS0604"), "{e1}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn bundle_sai_magic_bi_tu_choi_ro_rang() {
+    let d = tam("magic");
+    let mut b = vec![b'X'; 4];
+    b.extend_from_slice(&[0u8; 64]);
+    std::fs::write(d.join("la.visb"), b).unwrap();
+    let (c, _o, e) = chay(&d, &["run", "la.visb"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("VISB") || e.contains("không phải gói"), "{e}");
+    let (c, _o, e) = chay(&d, &["bundle", "--verify", "la.visb"]);
+    assert_eq!(c, 2, "{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn bundle_ten_tep_utf8_giu_nguyen() {
+    let d = tam("utf8");
+    std::fs::write(
+        d.join("app.vis"),
+        "use ./mô_đun\n\nfn main():\n    print(chao())\n",
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("mô_đun.vis"),
+        "pub fn chao() -> str:\n    \"xin chào\"\n",
+    )
+    .unwrap();
+    let (c0, out0, e0) = chay(&d, &["run", "app.vis"]);
+    assert_eq!(c0, 0, "{e0}");
+    assert_eq!(chay(&d, &["bundle", "app.vis"]).0, 0);
+    let (c, o, _e) = chay(&d, &["bundle", "--list", "app.visb"]);
+    assert_eq!(c, 0);
+    assert!(o.contains("mô_đun.vis"), "phải giữ tên UTF-8: {o}");
+    let (c1, out1, e1) = chay(&d, &["run", "app.visb"]);
+    assert_eq!(c1, 0, "{e1}");
+    assert_eq!(out0, out1);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn bundle_chay_song_song_khong_dung_thu_muc_tam() {
+    let d = tam("song-song");
+    std::fs::write(d.join("app.vis"), "fn main():\n    print(\"song song\")\n").unwrap();
+    assert_eq!(chay(&d, &["bundle", "app.vis"]).0, 0);
+    let truoc = dem_tam(&d);
+    let d1 = d.clone();
+    let d2 = d.clone();
+    let t1 = std::thread::spawn(move || chay(&d1, &["run", "app.visb"]));
+    let t2 = std::thread::spawn(move || chay(&d2, &["run", "app.visb"]));
+    let (c1, o1, e1) = t1.join().unwrap();
+    let (c2, o2, e2) = t2.join().unwrap();
+    assert_eq!((c1, c2), (0, 0), "{e1} / {e2}");
+    assert_eq!(o1, o2, "hai lần chạy phải cùng stdout");
+    assert_eq!(o1.trim(), "song song");
+    assert_eq!(dem_tam(&d), truoc, "không được sót thư mục tạm");
+    let _ = std::fs::remove_dir_all(&d);
+}
