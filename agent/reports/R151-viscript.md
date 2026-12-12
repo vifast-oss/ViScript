@@ -243,3 +243,14 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `cargo test -p vis-lsp`: **189 PASS**.
 - Không đụng `API-STD`/compiler/runtime/VM; phần còn lại của B5 (gợi ý chẩn đoán có cấu trúc)
   **chưa làm**.
+
+## 14. Pha B — B5c: gợi ý sửa có cấu trúc → quick-fix (ST-729)
+
+- `vis_syntax::Diagnostic` thêm `suggestion: Option<Box<Suggestion>>` (`title`, `span`,
+  `replacement`); `HExpr::Field` thêm `name_span` để trỏ **đúng tên** phương thức.
+- Tyck gắn gợi ý cho 2 chẩn đoán phổ biến: `set.contains` → `has`; `map.get(k, mặc_định)`
+  (2 đối số) → `get_or`. Span là tên phương thức, **không** phải cả lời gọi.
+- LSP `quickfix_goi_y` đổi gợi ý thành `TextEdit` (kind `quickfix`, title từ máy kiểm);
+  2 ca mới áp edit rồi `vis check` xanh (`s.has(1)`, `m.get_or("a", 0)`).
+- `cargo test -p vis-lsp`: **191 PASS**; gate PASS **4783** test; không đổi `API-STD`/`API-CODES`.
+- Các chẩn đoán khác mới có câu gợi ý dạng chữ (chưa có `Suggestion`) — mở rộng dần ở lát sau.
