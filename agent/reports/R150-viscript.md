@@ -298,3 +298,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `assert` vào nhóm lệnh callable; kiểm 1–2 đối số: điều kiện `bool`, thông điệp `str`; sai ⇒ VS0412/VS0401.
 - Hết cảnh `check` xanh rồi trap `VS0501` với `assert 1`/`assert true, 1`. `lang_it` **680→681**; gate PASS, `vis-diff 100000` `lech=0`.
 - `thu-vien-chuan` §6 thêm hàng `VS0412` `assert`.
+
+## 45. Phụ lục — range không int (`ST-624`, `VD-690`)
+
+- `1.5..3.0`/`1.5..3` báo `VS0416` “chỉ hỗ trợ `int`”, thay câu `VS0414` “float và float không cùng kiểu/đơn vị”.
+- `st592_chan_doan` thêm 2 ca âm + ca `0..3` chạy; `lang_it` **681→682**; gate PASS, `vis-diff 100000` `lech=0`.
+- `thu-vien-chuan` §6 thêm hàng `VS0416`.

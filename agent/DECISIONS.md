@@ -9678,3 +9678,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/st592_chan_doan` thêm 3 ca âm (`assert 1`, `assert true, 1`, `assert()`) + ca chạy `assert 1 > 0` / `assert 2 > 1, "…"`. `lang_it` **680→681**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0412` `assert` (điều kiện bool, thông điệp str).
+
+### VD-690 — ST-624: range không `int` báo `VS0416` dễ hiểu *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `for i in 1.5..3.0` báo `VS0414` “`float` và `float` không cùng kiểu/đơn vị” — vô nghĩa vì hai vế cùng `float`; `1.5..3` cũng cùng câu. Trong khi `1mb..2mb` đã báo đúng `VS0416` qua `elem_of_iter`.
+- **Sửa** (`tyck/expr/toan_tu.rs`): khi toán tử là `..`/`..=` và `num::so_hoc` không nhận, báo `RANGE_KHONG_INT` (`VS0416`) “`..` chỉ hỗ trợ `int`, được `<l>` và `<r>`”; các toán tử khác giữ `VS0414` + gợi ý `str + int`.
+- **Test**: `lang_it/st592_chan_doan` thêm ca `1.5..3.0`, `1.5..3` (VS0416, **không** có câu “không cùng kiểu/đơn vị”) + ca `0..3` chạy. `lang_it` **681→682**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0416` range chỉ nhận `int`.
