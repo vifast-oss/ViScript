@@ -3040,3 +3040,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-626 | **(ST-626 · `VD-692`) gợi ý `!x` → `not`, `else if` → `elif`** | ST-625 / VD-692 | 0,1 ngày | DONE | DONE: 2 hint parser + test; lang_it 684; gate PASS, diff lech=0 |
 | ST-627 | **(ST-627 · `VD-693`) trang `docs/xu-ly-http.md` + mock** | ST-626 / VD-693 | 0,5 ngày | DONE | DONE: 7 mục, 5 khối chạy với mock; smoke 89, docs 266/67 |
 | ST-628 | **(ST-628 · `VD-694`) trang `docs/xu-ly-sqlite.md`** | ST-627 / VD-694 | 0,5 ngày | DONE | DONE: 7 mục, 5 khối in-memory; smoke 89, docs 266/67 |
+| ST-629 | **(ST-629 · `VD-695`) gợi ý `println`/`null`/`range`** | ST-628 / VD-695 | 0,1 ngày | DONE | DONE: 3 hint VS0301; lang_it 685; gate PASS, diff lech=0 |

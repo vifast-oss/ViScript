@@ -327,3 +327,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `docs/xu-ly-sqlite.md`: 7 mục, 5 khối in-memory — open/execute/query, RowSet/SqlValue, transaction, lỗi, metadata; tệp DB bị strict-caps `VS0604`.
 - `doc-python-smoke` **89 khối**; `docs-check` **266 liên kết / 67 tệp**.
+
+## 50. Phụ lục — gợi ý tên quen Python/JS (`ST-629`, `VD-695`)
+
+- `println` ⇒ `print`, `null` ⇒ `None`, `range(3)` ⇒ `0..n`/`0..=n`, ngay trong VS0301.
+- `st592_chan_doan` thêm 3 ca; `lang_it` **684→685**; gate PASS, `vis-diff 100000` `lech=0`.
+- `thu-vien-chuan` §6 thêm hàng.

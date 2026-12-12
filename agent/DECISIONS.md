@@ -9718,3 +9718,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bẫy nhấn**: tệp DB bị `VS0604` dưới strict-caps (chỉ `:memory:` hoặc `--no-strict-caps`); lỗi giữa transaction không tự rollback; `as_int(Null)=None`; `Real(NaN)` bị từ chối; tham số `?` theo thứ tự.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu dispatch/`fs.rs`/`quyen`, Muse xác nhận `DbGuard` chặn file DB và 6 khối in-memory.
 - **Cổng docs**: `doc-python-smoke` **89 khối OK**; `docs-check` **266 liên kết / 67 tệp**.
+
+### VD-695 — ST-629: gợi ý tên quen Python/JS/Rust *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `println("x")`, `null`, `range(3)` chỉ báo “tên không tồn tại”, không nêu tên tương đương của ViScript; người chuyển từ Python/JS/Rust mất thời gian dò.
+- **Sửa**: tại hạ tên chưa phân giải (`lower/co_so.rs`) và tại tyck (`tyck/expr/mod.rs`): `println` ⇒ “dùng `print(...)`”, `null` ⇒ “dùng `None`”, `range` ⇒ “dùng range `0..n` hoặc `0..=n`”. Giữ mã `VS0301`.
+- **Test**: `lang_it/st592_chan_doan` thêm 3 ca (`println`, `null`, `range(3)`). `lang_it` **684→685**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0301` tên quen Python/JS.
