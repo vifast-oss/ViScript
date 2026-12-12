@@ -208,3 +208,14 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - 9 điểm HOF (`list.map/filter/each`, `any/all/find`, shell `get/select/where/each`) chuyển `host.call(f, vec![x])` → `host.call_1(f, x)` để dùng `eval_tiny`/`goi_ham_bytecode_1` của VM; interp chuyển tiếp mặc định.
 - A/B VM 1e6 (median 5, stdout sha giữ nguyên): map `x*x` **0,12→0,06 s (−50%)**, filter `x%3==0` **0,12→0,07 s (−42%)**; lambda không tí hon ≈0%.
 - `st606_common` 2 ca (kết quả + arity `VS0501` + tràn `VS0507` byte-bằng); `stdlib_it` **388→390**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 29. Phụ lục — `csv.records` (`ST-607`, `VD-674`)
+
+- Header nguyên văn, trùng tên last-wins tại vị trí đầu, hàng ngắn pad `""`, cột thừa bỏ; `[]`/chỉ-header ⇒ `[]`.
+- `st607_common` parity; `stdlib_it` **390→391**; API-STD **396→397**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 30. Phụ lục — `http.get_json_timeout` (`ST-608`, `VD-675`)
+
+- Gộp arm với `HttpGetJson` (helper `http_get_value` đã nhận 2 đối số, cả async); registry/router/dispatch +5 dòng.
+- `net_pkg_it` thêm ca JSON hợp lệ sync+async × interp+VM + timeout 80 ms (server ngủ 300 ms, cả async), **174→175**; `host_parity` **94→95**.
+- API-STD **397→398**; gate PASS, `vis-diff 100000` `lech=0`.

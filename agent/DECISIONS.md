@@ -9548,3 +9548,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st606_common` 2 ca — kết quả `map/filter/any/all/find/each` parity; trap arity 2-đối-số (`VS0501`) và tràn i64 (`VS0507`) **byte-bằng** sau khi bỏ tiền tố đường dẫn tạm. `stdlib_it` **388→390**.
 - **Không làm**: patch B frame-test (`method_poll` tiny) — chỉ ảnh hưởng test frame, rủi ro budget/await không cần.
 - **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**. 0 đổi VBC1/Value/API.
+
+### VD-674 — ST-607: `csv.records` (CSV có header → `list[map[str, str]]`) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: đọc CSV có dòng tiêu đề là việc phổ biến nhưng phải tự viết vòng lặp `column_index`; Iceman + Muse cùng GO `csv.records`. Hai bên khác nhau ở header trùng/chuẩn hoá: Iceman first-wins + trim/lower; Muse last-wins + nguyên văn. A0 chốt **nguyên văn + last-wins tại vị trí đầu** — không biến đổi ngầm khoá, khớp `csv.DictReader`/`VisMap::insert` và tiền lệ `sqlite.row_maps`.
+- **Ngữ nghĩa**: `rows=[]`/chỉ-header ⇒ `[]`; header giữ **nguyên văn** (kể cả `""`); hàng ngắn pad `""`; cột thừa bỏ; map giữ thứ tự chèn.
+- **Hạ tầng**: nhánh `CsvRecords` trong `dispatch/csv.rs` (dùng `hang()`), registry/router; `Ty::List/Ty::Map/Ty::Str` sẵn có.
+- **Test/cổng**: `st607_common` parity interp≡VM (chuẩn, trùng tên, hàng ngắn, rỗng/chỉ-header); `stdlib_it` **390→391**. API-STD **396→397** (cùng ST-608 thành 398).
+- **NO-GO cùng sóng**: `csv.records_with` (delimiter vô nghĩa trên rows đã parse), `csv.write_records` (chưa chốt schema/lệch khoá).
+- **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**.
+
+### VD-675 — ST-608: `http.get_json_timeout` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `http.get_json` (VD-668) chỉ có bản mặc định 5000 ms; Iceman + Muse cùng GO bản timeout để đối xứng `http.get`/`get_timeout`, tận dụng `http_get_value` đã xử lý `args.len()==2` và cả nhánh async.
+- **Hạ tầng**: gộp arm `HttpGetJson | HttpGetJsonTimeout` (5 dòng sản phẩm: registry + router + 2 nhánh dispatch). `get_json_resp`/`post_json_value` **NO-GO** (shape/status chưa chốt, compose được).
+- **Test**: `net_pkg_it/http_v12` ca mới — JSON hợp lệ sync+async × interp+VM; timeout 80 ms trên server ngủ 300 ms ⇒ `Err` chứa “thời gian” (cả async, lần đầu được phủ); `net_pkg_it` **174→175**. `host_parity` HOST_69 **94→95**, `SRC_HTTP` thêm 2 lời gọi (`/json` + `/cham`).
+- **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**. API-STD **397→398**.

@@ -45,6 +45,7 @@ csv.encode	(list[list[str]]) -> str
 csv.encode_with	(list[list[str]], str) -> Result[str, Error]
 csv.parse	(str) -> Result[list[list[str]], Error]
 csv.parse_with	(str, str) -> Result[list[list[str]], Error]
+csv.records	(list[list[str]]) -> list[map[str, str]]
 env.arch	() -> str
 env.get	(str) -> str?
 env.get_or	(str, str) -> str
@@ -87,6 +88,7 @@ fs.write_json	(str, T) -> Result[(), Error]
 http.delete	(str) -> Result[HttpResp, Error]
 http.get	(str) -> Result[str, Error]
 http.get_json	(str) -> Result[Json, Error]
+http.get_json_timeout	(str, int) -> Result[Json, Error]
 http.get_resp	(str) -> Result[HttpResp, Error]
 http.get_resp_timeout	(str, int) -> Result[HttpResp, Error]
 http.get_timeout	(str, int) -> Result[str, Error]

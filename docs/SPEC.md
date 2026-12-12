@@ -11,7 +11,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `v0.4.0`:** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (7 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 396` trên `main` (bản phát hành `v0.4.0` đóng băng 318), `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `v0.4.0`:** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (7 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 398` trên `main` (bản phát hành `v0.4.0` đóng băng 318), `API-CODES = 57`, `visup`.
 
 ---
 
@@ -871,9 +871,9 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
   lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 396`)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 398`)
 
-Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**396 hàm**
+Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**398 hàm**
 trên **26 module**):
 
 | Module | Hàm |
@@ -887,7 +887,7 @@ trên **26 module**):
 | `std.time` | `now_ms monotonic_ms format format_utc parse_utc from_utc sleep_ms parse_duration format_duration` (thuần UTC, lịch Gregory dải `0000..=9999`, ISO-8601 + offset `±HH:MM`; `sleep_ms` **sync-only**, validate âm/trần 24 h, frame async ⇒ `Err` dữ liệu — không block scheduler; `parse_duration` nhận `1h30m`/`500ms` (d/h/m/s/ms, số nguyên không âm), `format_duration` dạng gọn tất định) |
 | `std.crypto` | `sha256 sha256_bytes sha512 sha512_bytes hmac_sha256 hmac_sha512 ct_eq hex_encode hex_decode` (SHA-256/SHA-512, RFC 2104 HMAC, so sánh thời gian hằng; hex thường) |
 | `std.net` | `listen connect read write accept close close_listen local_addr accept_timeout connect_timeout` (TCP **chỉ loopback** `localhost`/`127.0.0.0/8`/`::1` qua `cap[Net]`, thiếu host/cap ⇒ `VS0604`; tay cầm mờ `C<n>`/`L<n>`; `connect` mặc định **1000 ms** (`connect_timeout(addr, ms)`), `accept` mặc định **chặn vô hạn** (`accept_timeout(h, ms)`), `read(h, max_bytes, timeout_ms)` trả `str` UTF-8 lossy, `max_bytes` ≤ **8 MiB** nếu không `Err`, **EOF ⇒ `Ok("")`**; `write(h, str)` ghi UTF-8; `close` đóng cả kết nối lẫn listener; mọi lỗi mạng ⇒ `Err(Error)` dữ liệu) |
-| `std.http` | `get get_json head get_timeout head_timeout get_resp get_resp_timeout request request_timeout post post_json put patch delete` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; giải nén `Content-Encoding: gzip` có trần chống zip-bomb `MAX_HTTP` trên cả sync H1, async H1 & H2 + HTTP/1.1 keep-alive pool theo phiên; `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô; **v2**: `HttpResp = {status: int, headers: map[str,str], body: str}`, `request`/`get_resp` trả `Ok` cho **mọi** mã HTTP và **không tự theo redirect** (an toàn cho POST/PUT/PATCH/DELETE), `post_json` đặt `Content-Type: application/json`, thân request ≤ 8 MiB, header chống CR/LF; method mới trên đường async trả `Err` rõ, không fallback blocking) |
+| `std.http` | `get get_json get_json_timeout head get_timeout head_timeout get_resp get_resp_timeout request request_timeout post post_json put patch delete` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; giải nén `Content-Encoding: gzip` có trần chống zip-bomb `MAX_HTTP` trên cả sync H1, async H1 & H2 + HTTP/1.1 keep-alive pool theo phiên; `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô; **v2**: `HttpResp = {status: int, headers: map[str,str], body: str}`, `request`/`get_resp` trả `Ok` cho **mọi** mã HTTP và **không tự theo redirect** (an toàn cho POST/PUT/PATCH/DELETE), `post_json` đặt `Content-Type: application/json`, thân request ≤ 8 MiB, header chống CR/LF; method mới trên đường async trả `Err` rõ, không fallback blocking) |
 | `std.sqlite` | `open open_with close execute execute_batch query query_one row_maps explain tables table_exists index_exists columns indexes index_columns primary_keys schema_sql data_version schema_version user_version application_id journal_mode database_list last_insert_rowid changes begin commit rollback in_transaction` |
 | `std.math` | `abs abs_int min_int max_int clamp_int signum_int min max clamp floor ceil round signum trunc sqrt pow exp ln log10 log2 sin cos tan tanh sinh cosh asinh acosh atanh exp2 asin acos atan atan2 cbrt hypot is_nan is_inf is_finite pi e gcd lcm is_prime` (thuần `f64`/`i64`, 0 host; `abs_int(i64::MIN)` trap `VS0507`, `clamp` không panic; `gcd`/`lcm` nhận `i64::MIN` qua `unsigned_abs`, `gcd`/`lcm` tràn ⇒ trap `VS0507`; `min`/`max` theo minNum (một đối số `NaN` ⇒ đối số còn lại), `clamp`/`abs` lan truyền `NaN`; `is_prime` Miller–Rabin **tất định** 12 cơ số, đúng mọi `u64`, âm/0/1 ⇒ `false`) |
 | `std.base64` | `encode encode_url decode decode_url encode_str decode_str` (bảng chuẩn có padding + URL-safe không padding; decode sai trả `Err`, encode/encode_url trả `Result` (byte ngoài 0..=255 là `Err`)) |
@@ -899,7 +899,7 @@ trên **26 module**):
 | `std.args` | `parse help` (`parse(argv, spec) -> Result[Json, Error]`: spec `"long|short:kind=default"` với `kind ∈ flag/str/int/float`; trả `Json.Obj {positionals: Arr[Json.Str], flags: Obj{bool}, values: Obj{Json}}`; `--` dừng, `--k=v`/`--k v`/`-sV`/`-s V`/gộp `-abc`; lỗi unknown/thiếu giá trị/sai kiểu ⇒ `Err(Error)`; `help(program, spec) -> str` tất định theo thứ tự spec) |
 | `std.proc` | `run`, `run_with` (chạy chương trình ngoài **không qua shell** qua `Host::ngoai_day_du`; `run(cmd, args, stdin)` trả `Result[map[str,str], Error]` với `stdout/stderr/code/ok`, `code`/`ok` dạng chuỗi; `run_with(cmd, args, stdin, cwd, env)` đặt thêm thư mục làm việc và biến môi trường, `cwd=""` ⇒ giữ nguyên; exit ≠ 0 vẫn `Ok`; timeout/allowlist/cap stdin do host; thiếu host/`cap[Proc]` từ chối ⇒ `VS0604`; frame async ⇒ `Err` dữ liệu (không block scheduler); `--no-extern` tắt) |
 | `std.regex` | `is_valid is_match find find_all group replace_first replace_all split captures captures_all escape` (qua `regex-lite` 0.1.9 — ngoại lệ dependency đã duyệt `VD-521`; mẫu hỏng ⇒ `Err` dữ liệu trừ `is_valid` trả `false`; `replace_*` hỗ trợ `$1`/`${name}`; `split` giữ đoạn rỗng ở biên; `captures`/`captures_all` trả nhóm bắt (nhóm 0 = toàn khớp, nhóm không tham gia ⇒ `None`, không khớp ⇒ list rỗng); `escape` escape 19 ký tự meta của `regex-lite` để dùng literal) |
-| `std.csv` | `parse encode parse_with encode_with` (RFC 4180 dấu phẩy; quote kép `""`, field chứa `,`/`"`/CR/LF; CRLF hoặc LF; BOM UTF-8 bỏ qua; `parse` lỗi quote/UTF-8 ⇒ `Err` dữ liệu; `encode` dùng CRLF, không thêm CRLF cuối; `parse_with`/`encode_with` nhận delimiter một ký tự (không `"`/CR/LF/NUL), sai ⇒ `Err`) |
+| `std.csv` | `parse encode parse_with encode_with column column_index records` (RFC 4180 dấu phẩy; quote kép `""`, field chứa `,`/`"`/CR/LF; CRLF hoặc LF; BOM UTF-8 bỏ qua; `parse` lỗi quote/UTF-8 ⇒ `Err` dữ liệu; `encode` dùng CRLF, không thêm CRLF cuối; `parse_with`/`encode_with` nhận delimiter một ký tự (không `"`/CR/LF/NUL), sai ⇒ `Err`) |
 | `std.url` | `encode decode parse parse_query build_query join` (percent-encode giữ unreserved RFC 3986 `A-Z a-z 0-9 - . _ ~`, byte khác ⇒ `%XX` chữ hoa; `decode` không đổi `+`, lỗi `%`/UTF-8 ⇒ `Err`; query dùng `+` = space, last-wins, `build_query` sắp khoá tất định; `parse` trả map 7 thành phần `scheme/userinfo/host/port/path/query/fragment` (thiếu ⇒ chuỗi rỗng, port sai ⇒ `Err`); `join` theo RFC 3986 §5.2, base phải tuyệt đối) |
 | `std.rand` | `seeded int float bool bytes uuid choice shuffle` (PRNG Xoshiro256** qua `RandHost`, **không phải CSPRNG**; `seeded(n)` đặt lại state; `int(min,max)` khoảng **đóng**, rejection sampling không lệch modulo; `float` `[0,1)`; `bytes(n)` ≤ 1 MiB; `uuid` hình thức v4; `choice`/`shuffle` generic, `choice([])` trap `VS0501`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.env` | `get has vars os arch home_dir temp_dir get_or require parse` (native qua `EnvHost`; `get`/`home_dir` trả `str?` — thiếu biến **hoặc** giá trị non-UTF-8 ⇒ `None`; `vars` sắp theo tên; `temp_dir` trả `Result[str, Error]`; `get_or` mặc định khi thiếu; `require` thiếu ⇒ `Err`; `parse` đọc `.env` (comment `#`, `export`, quote đơn/kép, escape, trùng khoá last-wins) ⇒ `Result[map[str,str], Error]`; thiếu host/WASI ⇒ `VS0604`) |
@@ -1149,7 +1149,7 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký thư viện chuẩn trên `main` (**396** hàm / 26 module; bản phát hành `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn trên `main` (**398** hàm / 26 module; bản phát hành `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
 - `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.4.0`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
@@ -1202,7 +1202,7 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
   `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 396` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 398` (gồm `std.time` UTC, `std.crypto`, `std.math`, `std.base64`,
   `std.env`, `std.io`, `std.bytes`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
   `vis doc` thư mục/`--public-only`, LSP + VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 

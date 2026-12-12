@@ -171,10 +171,11 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="crypto.sha512_bytes (list[int]) -&gt; result[str, error]"><code>crypto.sha512_bytes</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std.csv" id="std-csv">
-<summary><span>std.csv</span><small>6 hàm</small></summary>
+<summary><span>std.csv</span><small>7 hàm</small></summary>
 <ul class="api-list">
 <li data-search="csv.encode (list[list[str]]) -&gt; str"><code>csv.encode</code><span class="api-sig">(list[list[str]]) -&gt; str</span></li>
 <li data-search="csv.column_index (list[str], str) -&gt; int?"><code>csv.column_index</code><span class="api-sig">(list[str], str) -&gt; int?</span></li>
+<li data-search="csv.records (list[list[str]]) -&gt; list[map[str, str]]"><code>csv.records</code><span class="api-sig">(list[list[str]]) -&gt; list[map[str, str]]</span></li>
 <li data-search="csv.encode_with (list[list[str]], str) -&gt; result[str, error]"><code>csv.encode_with</code><span class="api-sig">(list[list[str]], str) -&gt; Result[str, Error]</span></li>
 <li data-search="csv.parse (str) -&gt; result[list[list[str]], error]"><code>csv.parse</code><span class="api-sig">(str) -&gt; Result[list[list[str]], Error]</span></li>
 <li data-search="csv.column (list[list[str]], int) -&gt; list[str]"><code>csv.column</code><span class="api-sig">(list[list[str]], int) -&gt; list[str]</span></li>
@@ -228,11 +229,12 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="fs.write_lines (str, list[str]) -&gt; result[(), error]"><code>fs.write_lines</code><span class="api-sig">(str, list[str]) -&gt; Result[(), Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std.http" id="std-http">
-<summary><span>std.http</span><small>14 hàm</small></summary>
+<summary><span>std.http</span><small>15 hàm</small></summary>
 <ul class="api-list">
 <li data-search="http.delete (str) -&gt; result[httpresp, error]"><code>http.delete</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get (str) -&gt; result[str, error]"><code>http.get</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
 <li data-search="http.get_json (str) -&gt; result[json, error]"><code>http.get_json</code><span class="api-sig">(str) -&gt; Result[Json, Error]</span></li>
+<li data-search="http.get_json_timeout (str, int) -&gt; result[json, error]"><code>http.get_json_timeout</code><span class="api-sig">(str, int) -&gt; Result[Json, Error]</span></li>
 <li data-search="http.get_resp (str) -&gt; result[httpresp, error]"><code>http.get_resp</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get_resp_timeout (str, int) -&gt; result[httpresp, error]"><code>http.get_resp_timeout</code><span class="api-sig">(str, int) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get_timeout (str, int) -&gt; result[str, error]"><code>http.get_timeout</code><span class="api-sig">(str, int) -&gt; Result[str, Error]</span></li>

@@ -155,7 +155,25 @@ fn main():
         Err(e): print("lỗi: " + e.message)
 ```
 
-## 7. Chọn nhanh & bẫy thường gặp
+## 7. JSON từ HTTP
+
+`http.get_json(url)` ghép `http.get` + `json.decode`: **chỉ 2xx** mới decode, lỗi HTTP/mạng/JSON
+đều là `Err(Error)` dữ liệu. Mặc định 5000 ms; cần hạn riêng dùng `http.get_json_timeout(url, ms)`.
+
+```python
+use std.http
+use std.json
+
+fn main():
+    match http.get_json("https://example.com/data.json"):
+        Ok(v):
+            match json.get_path_str(v, "ten"):
+                Some(ten): print("ten: " + ten)
+                None: print("ten: ?")
+        Err(e): print("lỗi: " + e.message)
+```
+
+## 8. Chọn nhanh & bẫy thường gặp
 
 | Việc | Dùng | Ghi nhớ |
 |---|---|---|

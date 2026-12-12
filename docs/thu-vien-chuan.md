@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **396 hàm / 26 module** (`API-STD = 396`, sau `ST-594/VD-663`
+Mốc hiện tại trên `main`: **398 hàm / 26 module** (`API-STD = 398`, sau `ST-594/VD-663`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -82,7 +82,7 @@ fn main():
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
 | `std.fs` | Tệp/thư mục | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `modified` |
 | `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `get_path_list`, `get_path_map`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
-| `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column` |
+| `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records` |
 | `std.toml` | TOML subset | `decode`, `encode` |
 | `std.ini` | INI phẳng | `parse`, `encode` |
 | `std.time` | Thời gian UTC | `now_ms`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms` |
@@ -264,6 +264,24 @@ Xem thêm hướng dẫn thực hành: [`xu-ly-json.md`](xu-ly-json.md).
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.
   `csv.column(rows, i)`: `i < 0` trap `VS0501`; hàng ngắn hơn `i` ⇒ `""`; rỗng ⇒ `[]`.
+- `csv.records(rows)` biến `list[list[str]]` có **dòng tiêu đề** thành
+  `list[map[str, str]]`: khoá **nguyên văn** (không trim/lowercase); header trùng tên ⇒
+  **last-wins tại vị trí đầu**; hàng ngắn pad `""`; cột thừa ngoài header bị bỏ; `[]`/chỉ-header ⇒ `[]`.
+
+```python
+use std.csv
+use std.json
+
+fn main():
+    let rows = match csv.parse("ten,diem\nAn,8\nBinh,9\n"):
+        Ok(r): r
+        Err(e): panic(e.message)
+    for rec in csv.records(rows):
+        match json.encode(rec):
+            Ok(s): print(s)
+            Err(e): print("lỗi: " + e.message)
+```
+
 ```python
 use std.csv
 
@@ -745,6 +763,8 @@ fn main():
 |---|---|---|
 | `VS0301` không thấy hàm `std.x` | Thiếu `use std.x` hoặc sai tên hàm | Thêm `use`, đối chiếu `agent/API-STD.txt` |
 | `VS0604` thiếu quyền/host | `--strict-caps` chặn, hoặc chạy WASM không có host | Khai `cap` đúng, hoặc `--no-strict-caps` khi học |
+| `VS0403` `map` không có trường `a` | Dùng `.a` cho map (chỉ bản ghi mới có trường) | Dùng `m["a"]`; thông điệp đã kèm gợi ý |
+| `VS0201` mong `:`, thật `=` trong `if`/`while` | Viết `=` thay vì `==` | So sánh dùng `==`; `=` chỉ dùng khi gán |
 | `VS0501` sai kiểu lúc chạy | Lambda chưa chú thích, hoặc `list.sum` nhận không phải `list[int]` | Chú thích lambda/đổi kiểu; đọc thông điệp nêu hàm + kiểu nhận |
 | `VS0507` tràn số | `sum`/`product`/`gcd`/`lcm` vượt `i64` | Dùng `float`/chia nhỏ; tràn là trap có chủ đích |
 | `json.decode` trả `Err` | JSON hỏng, `01` không hợp lệ, NaN/inf khi encode | In `e.message`, sửa dữ liệu; không dùng `unwrap` |
