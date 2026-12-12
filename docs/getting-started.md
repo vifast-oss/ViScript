@@ -132,6 +132,10 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
 - Xử lý chuỗi thực hành (Unicode scalar, slice, tách, parse số, đệm):
   [`docs/xu-ly-chuoi.md`](xu-ly-chuoi.md).
+- Xử lý lỗi thực hành (`Result`/`Option`, `?`, `else`, `??`/`?.`, trap vs `Err`):
+  [`docs/xu-ly-loi.md`](xu-ly-loi.md).
+- Xử lý tệp/đường dẫn thực hành (`path.*`, đọc/ghi, JSON/byte, copy/xoá, `cap`):
+  [`docs/xu-ly-tep.md`](xu-ly-tep.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

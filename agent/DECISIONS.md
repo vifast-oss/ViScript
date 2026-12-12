@@ -9646,3 +9646,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bẫy nhấn**: `s.len()` = scalar; `str.split(s,"")` tách scalar còn method `s.split("")` trap `VS0501`; `split_terminator`/`split_inclusive` với `s==""` ⇒ `[]`; `matches` literal (rỗng khớp mọi biên); `parse_*_or` nuốt lỗi; `to_fixed` tròn nhị phân.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse cung cấp 6 khối đã chạy + phát hiện NFC/`split` lệch tầng; Iceman đối chiếu `str/parse.rs`, `str/split.rs`, `str/scan.rs`, `str/replace.rs`.
 - **Cổng docs**: `doc-python-smoke` **69 khối OK**; `docs-check` **252 liên kết / 63 tệp**.
+
+### VD-686 — ST-620: trang `docs/xu-ly-loi.md` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `Result`/`Option`/`?`/`else`/`??`/`?.` có đặc tả và bảng tra, nhưng thiếu trang thực hành nối luồng lỗi; người mới dễ dùng `main` trả `Err` mà không in lỗi, hoặc nhầm trap với `Err`.
+- **Nội dung**: 7 mục — `Option`/`Result` + exit code; `?` cùng họ + `xs[i]?`; `else`/`else e:` (phải diverge, VS0206); `??`/`?.`/`T??`; bảng trap vs `Err`; `Error` nominal (`message/source/span`, dựng được với `None`) vs `Result[T, str]`; bảng chọn + 8 bẫy. **5 khối ```python** chạy sạch, tất định.
+- **Bẫy nhấn**: `main` trả `Err` exit `1` **im lặng**; `?` **không đổi kiểu lỗi** (lệch kiểu có thể qua `check` rồi trap khi ghép chuỗi); `else` rơi cuối ⇒ `VS0206`; không có `unwrap_or` trên `Result`; `panic`/`assert` là trap `VS0501`/exit 101.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman xác nhận `Error{...}` dựng được với `source: None`/`span: None` (trang đã sửa từ “không dựng được” thành hướng dẫn chọn `Result[T,str]` hoặc dựng `Error`).
+- **Cổng docs**: `doc-python-smoke` **79 khối OK**; `docs-check` **258 liên kết / 65 tệp**.
+
+### VD-687 — ST-621: trang `docs/xu-ly-tep.md` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `fs`/`path`/`cap` chỉ có API + ví dụ rời trong `thu-vien-chuan` §4.4; chưa có trang end-to-end về strict-caps, khác biệt `remove*`, copy không ghi đè, symlink.
+- **Nội dung**: 7 mục — `path.*` thuần; văn bản theo dòng; JSON/byte; `list/walk/glob` + metadata; copy/rename/xoá; `cap`/strict-caps + cờ CLI; bảng chọn + 7 bẫy. **5 khối ```python**: khối path chạy vô điều kiện; 4 khối IO tự chứa dưới `cap[Dir] @ p"." (write)`, tạo/dọn `vis-tmp-*` trong cwd — đã chạy thật từ thư mục tạm, stdout khớp.
+- **Bẫy nhấn**: strict-caps bật mặc định (`check` xanh, chạy `VS0604`); `--no-strict-caps` không nới cap đã khai; `--grant` thay root; `copy`/`copy_all` không ghi đè; `remove_dir` chỉ rỗng; `walk` bỏ symlink; `exists` vẫn trap ngoài cap; cwd là gốc đường dẫn tương đối.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu `fs_net/dispatch.rs`, `fs.rs`, `quyen/mod.rs`; Muse chạy thử khối cap `p"." (write)` và chỉ ra root chưa tồn tại ⇒ dùng `p"."`.
+- **Cổng docs**: `doc-python-smoke` **79 khối OK**; `docs-check` **258 liên kết / 65 tệp**.

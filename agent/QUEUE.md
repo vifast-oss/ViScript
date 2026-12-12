@@ -3031,3 +3031,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-617 | **(ST-617 · `VD-683`) trang `docs/xu-ly-csv.md`** | ST-616 / VD-683 | 0,5 ngày | DONE | DONE: 7 mục, 6 khối chạy thật; smoke 58, docs 246/61 |
 | ST-618 | **(ST-618 · `VD-684`) trang `docs/xu-ly-thoi-gian.md`** | ST-617 / VD-684 | 0,4 ngày | DONE | DONE: 6 mục, 5 khối chạy thật; smoke 63, docs 249/62 |
 | ST-619 | **(ST-619 · `VD-685`) trang `docs/xu-ly-chuoi.md`** | ST-618 / VD-685 | 0,5 ngày | DONE | DONE: 7 mục, 6 khối chạy thật; smoke 69, docs 252/63 |
+| ST-620 | **(ST-620 · `VD-686`) trang `docs/xu-ly-loi.md`** | ST-619 / VD-686 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối chạy thật; smoke 79, docs 258/65 |
+| ST-621 | **(ST-621 · `VD-687`) trang `docs/xu-ly-tep.md`** | ST-620 / VD-687 | 0,5 ngày | DONE | DONE: 7 mục, 5 khối (path + IO tự chứa) chạy thật; smoke 79, docs 258/65 |

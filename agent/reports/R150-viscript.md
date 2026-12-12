@@ -274,3 +274,15 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-chuoi.md`: 7 mục, 6 khối chạy thật — scalar/byte/grapheme + NFC, slice/reverse, 7 hàm tách, trim/tìm/thay literal, parse chặt vs `_or`, đệm/nội suy, bảng chọn + bẫy.
 - Nhấn bất đối xứng method `s.split("")` trap vs hàm `str.split(s,"")`; `matches` literal; `to_fixed` tròn nhị phân.
 - `doc-python-smoke` **69 khối**; `docs-check` **252 liên kết / 63 tệp**.
+
+## 41. Phụ lục — trang xử lý lỗi (`ST-620`, `VD-686`)
+
+- `docs/xu-ly-loi.md`: 7 mục, 5 khối ```python chạy sạch — Option/Result + exit, `?` cùng họ + `xs[i]?`, `else e:` (VS0206), `??`/`?.`/`T??`, trap vs Err, `Error` nominal vs `Result[T,str]`, bảng chọn + 8 bẫy.
+- Nhấn: `main` trả `Err` exit 1 im lặng; `?` không đổi kiểu lỗi; không có `unwrap_or` trên Result.
+- `doc-python-smoke` **79 khối**; `docs-check` **258 liên kết / 65 tệp**.
+
+## 42. Phụ lục — trang tệp/đường dẫn/quyền (`ST-621`, `VD-687`)
+
+- `docs/xu-ly-tep.md`: 7 mục, 5 khối — path thuần; text theo dòng; JSON/byte; list/walk/glob + metadata; copy/rename/remove; `cap`/strict-caps + cờ; bảng chọn + 7 bẫy.
+- 4 khối IO tự chứa dưới `cap[Dir] @ p"." (write)`, tạo/dọn `vis-tmp-*`, đã chạy thật từ cwd tạm.
+- `doc-python-smoke` **79 khối**; `docs-check` **258 liên kết / 65 tệp**.

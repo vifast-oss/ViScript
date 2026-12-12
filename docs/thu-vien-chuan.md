@@ -407,6 +407,8 @@ fn main():
         Err(e): print("lỗi: " + e.message)
 ```
 
+Hướng dẫn thực hành tệp/đường dẫn/quyền: [`xu-ly-tep.md`](xu-ly-tep.md).
+
 ### 4.5. Thời gian UTC
 
 `time.now_ms()` là mili-giây từ epoch; `time.monotonic_ms()` chỉ tăng để đo khoảng (không nhảy khi chỉnh giờ); `from_utc` dựng mốc; `format_utc`/`parse_utc`
@@ -786,6 +788,8 @@ fn main():
 | `regex` trả `Err` | Mẫu sai cú pháp | `regex.is_valid` trước, hoặc in `e.message` |
 | `str.slice` ra chuỗi rỗng | `start >= end`, hoặc chỉ số âm vượt đầu | Nhớ nửa mở `[start, end)` và clamp |
 | `sqlite.execute`/`query` trả `Err` (SQL sai, bảng thiếu, sai số tham số `?`, handle đã đóng) | Lỗi dữ liệu `Error` của host, không phải trap | In `e.message`; kiểm đủ tham số theo thứ tự, bảng đã tạo chưa, và handle còn mở chưa |
+
+Hướng dẫn thực hành xử lý lỗi (`?`, `else`, `??`, trap vs `Err`): [`xu-ly-loi.md`](xu-ly-loi.md).
 
 ## 7. Ngôn ngữ chẩn đoán — trả lời câu hỏi "có nên cấu hình?"
 
