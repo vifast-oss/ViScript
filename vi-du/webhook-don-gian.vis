@@ -16,7 +16,7 @@ fn main():
         let p = map.get_or(req, "path", "/")
         let m = map.get_or(req, "method", "GET")
         if p == "/health" and m == "GET":
-            http.resp(200, {"Content-Type": "application/json"}, r"""{"ok": true}""")
+            http.json(200, {"ok": true})
         elif p == "/echo" and m == "POST":
             http.resp(
                 200,
