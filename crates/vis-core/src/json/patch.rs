@@ -234,6 +234,150 @@ fn xoa_path(cur: &Value, segs: &[&str], sau: usize) -> Result<Value, String> {
     }
 }
 
+/// **ST-603 (VD-671)** — tách pointer RFC 6901 thành các đoạn đã unescape; `""` ⇒ gốc.
+/// Pointer phải rỗng hoặc bắt đầu `/`; escape `~` hỏng ⇒ `Err`.
+fn tach_pointer(p: &str) -> Result<Vec<String>, String> {
+    if p.is_empty() {
+        return Ok(Vec::new());
+    }
+    let rest = p
+        .strip_prefix('/')
+        .ok_or_else(|| "pointer phải bắt đầu bằng `/` (hoặc rỗng cho gốc)".to_string())?;
+    let mut out = Vec::new();
+    for raw in rest.split('/') {
+        let seg = giai_doan(raw)
+            .ok_or_else(|| format!("pointer hỏng: escape `~` không hợp lệ trong `{raw}`"))?;
+        out.push(seg);
+    }
+    if out.len() > 128 {
+        return Err("pointer quá sâu (> 128 đoạn)".to_string());
+    }
+    Ok(out)
+}
+
+/// **ST-603 (VD-671)** — đặt giá trị tại **JSON Pointer** (RFC 6901), trả cây mới.
+/// `pointer=""` ⇒ thay gốc; trung gian thiếu chỉ tạo `Obj` (không đoán `Arr`); `Arr` chỉ
+/// `idx < len`; `-` (append) ⇒ `Err` (nhất quán `set_path` v1 — không có append); đoạn rỗng
+/// hợp lệ cho khoá `Obj`; đi qua scalar/`Null` ⇒ `Err`; trần 128 đoạn.
+pub fn set_pointer(root: &Value, pointer: &str, val: &Value) -> Result<Value, String> {
+    let segs = tach_pointer(pointer)?;
+    if segs.is_empty() {
+        return Ok(val.clone());
+    }
+    dat_pointer(root, &segs, val, 0)
+}
+
+fn dat_pointer(cur: &Value, segs: &[String], val: &Value, sau: usize) -> Result<Value, String> {
+    let seg = segs[sau].as_str();
+    let cuoi = sau + 1 == segs.len();
+    let (variant, args) = parts(cur).ok_or_else(|| "giá trị không phải Json".to_string())?;
+    match variant {
+        "Obj" => {
+            let Value::Map(m) = args.first().ok_or_else(|| "Json.Obj hỏng".to_string())? else {
+                return Err("Json.Obj hỏng".to_string());
+            };
+            let mut base = m.as_ref().clone();
+            if cuoi {
+                base.insert(Value::Str(seg.to_string()), val.clone());
+            } else {
+                let cu = base
+                    .get_str(seg)
+                    .cloned()
+                    .unwrap_or_else(|| obj(VisMap::new()));
+                let moi = dat_pointer(&cu, segs, val, sau + 1)?;
+                base.insert(Value::Str(seg.to_string()), moi);
+            }
+            Ok(obj(base))
+        }
+        "Arr" => {
+            let Value::List(xs) = args.first().ok_or_else(|| "Json.Arr hỏng".to_string())? else {
+                return Err("Json.Arr hỏng".to_string());
+            };
+            if seg == "-" {
+                return Err("phần tử `-` (append) chưa hỗ trợ trong `set_pointer`".to_string());
+            }
+            let idx = chi_so_chinh_tac(seg)
+                .ok_or_else(|| format!("chỉ số mảng `{seg}` không chính tắc"))?;
+            if idx >= xs.len() {
+                return Err(format!(
+                    "chỉ số {idx} ngoài phạm vi mảng (độ dài {})",
+                    xs.len()
+                ));
+            }
+            let mut out = xs.to_vec();
+            if cuoi {
+                out[idx] = val.clone();
+            } else {
+                out[idx] = dat_pointer(&out[idx], segs, val, sau + 1)?;
+            }
+            Ok(Value::enum_val("Json", "Arr", vec![Value::list(out)]))
+        }
+        other => Err(format!("không đi qua được `Json.{other}`")),
+    }
+}
+
+/// **ST-603 (VD-671)** — xoá nút tại **JSON Pointer** (RFC 6901), trả cây mới. Strict như
+/// `remove_path`: `pointer=""`, đoạn thiếu, Arr OOB/`-`/không chính tắc, scalar/`Null` ⇒ `Err`;
+/// Arr xoá dịch trái; đoạn rỗng hợp lệ cho khoá `Obj`; trần 128 đoạn.
+pub fn remove_pointer(root: &Value, pointer: &str) -> Result<Value, String> {
+    let segs = tach_pointer(pointer)?;
+    if segs.is_empty() {
+        return Err("không thể xoá gốc bằng pointer rỗng".to_string());
+    }
+    xoa_pointer(root, &segs, 0)
+}
+
+fn xoa_pointer(cur: &Value, segs: &[String], sau: usize) -> Result<Value, String> {
+    let seg = segs[sau].as_str();
+    let cuoi = sau + 1 == segs.len();
+    let (variant, args) = parts(cur).ok_or_else(|| "giá trị không phải Json".to_string())?;
+    match variant {
+        "Obj" => {
+            let Value::Map(m) = args.first().ok_or_else(|| "Json.Obj hỏng".to_string())? else {
+                return Err("Json.Obj hỏng".to_string());
+            };
+            let mut base = m.as_ref().clone();
+            if cuoi {
+                if base.remove(&Value::Str(seg.to_string())).is_none() {
+                    return Err(format!("không tìm thấy khoá `{seg}`"));
+                }
+            } else {
+                let cu = base
+                    .get_str(seg)
+                    .cloned()
+                    .ok_or_else(|| format!("không tìm thấy khoá `{seg}`"))?;
+                let moi = xoa_pointer(&cu, segs, sau + 1)?;
+                base.insert(Value::Str(seg.to_string()), moi);
+            }
+            Ok(obj(base))
+        }
+        "Arr" => {
+            let Value::List(xs) = args.first().ok_or_else(|| "Json.Arr hỏng".to_string())? else {
+                return Err("Json.Arr hỏng".to_string());
+            };
+            if seg == "-" {
+                return Err("phần tử `-` không xoá được".to_string());
+            }
+            let idx = chi_so_chinh_tac(seg)
+                .ok_or_else(|| format!("chỉ số mảng `{seg}` không chính tắc"))?;
+            if idx >= xs.len() {
+                return Err(format!(
+                    "chỉ số {idx} ngoài phạm vi mảng (độ dài {})",
+                    xs.len()
+                ));
+            }
+            let mut out = xs.to_vec();
+            if cuoi {
+                out.remove(idx);
+            } else {
+                out[idx] = xoa_pointer(&out[idx], segs, sau + 1)?;
+            }
+            Ok(Value::enum_val("Json", "Arr", vec![Value::list(out)]))
+        }
+        other => Err(format!("không đi qua được `Json.{other}`")),
+    }
+}
+
 /// JSON Merge Patch RFC 7386: patch không phải object ⇒ thay thế; object ⇒ gộp đệ quy,
 /// giá trị `Null` trong patch ⇒ **xoá** khoá. Không sửa đầu vào.
 pub fn merge_patch(target: &Value, patch: &Value) -> Value {
