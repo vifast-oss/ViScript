@@ -93,8 +93,16 @@ fn main():
 - `http.get` chỉ nhận `https://` (và `http://` **loopback**); ra ngoài bằng `http://` là `Err`.
 - TLS xác thực chứng chỉ thật: tự ký ⇒ `UnknownIssuer`, hết hạn ⇒ lỗi — **không tắt** xác thực.
 - `cap[Net]` vẫn cần cho client; `std.net` chỉ loopback.
+- **Server**: `http.serve`/`serve_once` **không TLS**, chỉ nên nghe `127.0.0.1`; đặt Caddy/nginx
+  làm TLS + giới hạn body rồi `reverse_proxy`. Chưa có auth/rate-limit sẵn — làm ở proxy hoặc
+  trong handler; coi `path/query/headers/body` là **không tin cậy** (kiểm độ dài/kiểu trước khi dùng).
+- Trần fail-closed của runtime: header + dòng yêu cầu 64 KiB, body 8 MiB, tối đa 100 header,
+  5 s mỗi lần đọc (chống Slowloris); đừng nới trần khi chưa có lý do.
 
 ## 6. Secret: không log giá trị, MAC dùng `ct_eq`
+
+- Token/khoá/ID ngẫu nhiên: `crypto.random_bytes(n)`, `crypto.random_token(n)`,
+  `crypto.uuid_v4()` — CSPRNG từ `/dev/urandom` (`VD-765`); `rand.*` chỉ cho test/mô phỏng.
 
 - Không log/print secret; chỉ log **độ dài** hoặc `has=true/false`.
 - `crypto.ct_eq(a, b)` so sánh hằng thời gian cho MAC — dùng thay `==`. Nó vẫn **lộ độ dài**,
@@ -143,6 +151,9 @@ Bẫy thường gặp:
 - **So MAC bằng `==`** — dùng `crypto.ct_eq`.
 - **`http://` ra ngoài** — chỉ loopback; dùng `https`.
 - **Secret trong log/argv/env** — chỉ log độ dài/`has`.
-- **`rand.*` sinh token** — không có CSPRNG công khai; dùng nguồn hệ điều hành qua API phù hợp
-  nếu bổ sung sau.
+- **`rand.*` sinh token** — `rand.*` là PRNG tất định; token/khoá dùng `crypto.random_bytes`/
+  `random_token`/`uuid_v4` (CSPRNG).
+- **Mở `http.serve` trực tiếp ra Internet** — không TLS, tuần tự, không rate-limit; đặt sau
+  reverse proxy TLS và bind loopback.
+- **Tin `body`/`headers`/`query`** — là dữ liệu không tin cậy; kiểm độ dài/kiểu, trả 400 thay vì trap.
 - **Regex không giới hạn** — `regex-lite` tuyến tính nhưng vẫn nên chặn độ dài input.

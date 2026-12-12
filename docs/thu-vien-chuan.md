@@ -881,6 +881,7 @@ Tên đầy đủ của các biến thể timeout/ghi đè:
 | `net.connect_timeout(addr, ms)` | `net.connect` với hạn riêng (mặc định `connect` là 1000 ms). |
 
 **Server HTTP/1.1** (`VD-766`, ADR-018): `http.serve(addr, xu_ly)` lặp vô hạn, `http.serve_once`
+(như trên, đúng một kết nối), `http.json(status, value)` cho đáp JSON compact (`VD-779`); `http.serve_once`
 đúng một kết nối rồi `Ok(())`; `xu_ly` nhận map `{method, path, query, headers, body}` (path đã
 percent-decode, header khoá thường) và trả `HttpResp` dựng bằng `http.resp(status, headers, body)`.
 Một yêu cầu một kết nối, không TLS/keep-alive/chunked; trần header 64 KiB (431), body 8 MiB (413),
