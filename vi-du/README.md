@@ -69,6 +69,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`bao-cao-so.vis`](bao-cao-so.vis) | `group_by`, `frequency`, `math`. |
 | [`tong-hop.vis`](tong-hop.vis) | `reduce`, `sort_desc`, `map.invert`. |
 | [`log-analyzer.vis`](log-analyzer.vis) | `regex.captures` + `map` + `str.parse_int`. |
+| [`loi-da-ngu.vis`](loi-da-ngu.vis) | Mã lỗi **ổn định** + `Error.message` vi/en/ja (`match`, `Result`). |
 
 ## 6. CLI, nhập liệu, bất đồng bộ
 

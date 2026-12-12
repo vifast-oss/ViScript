@@ -176,4 +176,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - [`docs/adr/ADR-016-proc-pid-exit.md`](../../docs/adr/ADR-016-proc-pid-exit.md) —
   `proc.pid() -> int`, `proc.exit(int) -> ()`: PA-A thêm `Host::exit_now` mặc định (0 đụng 295 điểm
   `Abort::`), `API-STD 401 → 403`, exit code 0..=255, `vis test` con process.
-- Cả hai **chưa sửa code/API**; `API-STD.txt` chỉ Agent 0 sinh lại sau khi duyệt (`VD-129`).
+- [`docs/adr/ADR-017-time-civil-no-tzdb.md`](../../docs/adr/ADR-017-time-civil-no-tzdb.md) —
+  `time.weekday(int) -> int`, `time.add_days(int, int) -> Result[int, Error]`,
+  `time.parts(int) -> Result[map[str, int], Error]` (thêm 1 biến thể `Ty::ResultMapStrIntErr`);
+  `API-STD 401 → 404`; không tzdb/không kiểu `datetime`.
+- Cả ba **chưa sửa code/API**; `API-STD.txt` chỉ Agent 0 sinh lại sau khi duyệt (`VD-129`).
+- **Ví dụ chạy được**: [`vi-du/loi-da-ngu.vis`](../../vi-du/loi-da-ngu.vis) — mã ổn định + câu
+  vi/en/ja + `Error.message`; 5 ca × 2 engine trong `test/vi-du-smoke.sh` (**190/190 PASS**).

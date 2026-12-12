@@ -202,6 +202,12 @@ for engine in interp vm; do
     expect_grep_nocap don-thu-muc-cay "$engine" vi-du/don-thu-muc.vis "remove_all: ok"
     expect_grep_nocap don-thu-muc-sach "$engine" vi-du/don-thu-muc.vis "còn tồn tại: false"
     expect_grep sqlite-giao-dich "$engine" vi-du/sqlite-giao-dich.vis "-> diem NULL"
+    # Mã lỗi ổn định + thông điệp đa ngữ (docs/xu-ly-loi.md §8).
+    expect_grep loi-da-ngu-vi "$engine" vi-du/loi-da-ngu.vis "E_CFG/vi: cấu hình không hợp lệ"
+    expect_grep loi-da-ngu-en "$engine" vi-du/loi-da-ngu.vis "E_CFG/en: invalid configuration"
+    expect_grep loi-da-ngu-ja "$engine" vi-du/loi-da-ngu.vis "E_CFG/ja: 設定が不正です"
+    expect_grep loi-da-ngu-khac "$engine" vi-du/loi-da-ngu.vis "E_KHAC/ja: 不明なエラー (E_KHAC)"
+    expect_grep loi-da-ngu-error "$engine" vi-du/loi-da-ngu.vis "Error.message: invalid configuration"
     # http-get cần mock python riêng ở 127.0.0.1:8765 (vi-du/http-mock.py) — cổng cố định dễ
     # đụng khi chạy song song, script chưa có hạ tầng tiến trình nền nên CHƯA đăng ký;
     # lớp phủ http hermetic đã có ở crates/vis-cli/tests/net_pkg_it/http_v2.rs.
