@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **394 hàm / 26 module** (`API-STD = 394`, sau `ST-594/VD-663`
+Mốc hiện tại trên `main`: **396 hàm / 26 module** (`API-STD = 396`, sau `ST-594/VD-663`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -81,7 +81,7 @@ fn main():
 | `std.map` | Ánh xạ | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key` |
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
 | `std.fs` | Tệp/thư mục | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `modified` |
-| `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `get_path_list`, `get_path_map`, `set_path`, `remove_path`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
+| `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `get_path_list`, `get_path_map`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
 | `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column` |
 | `std.toml` | TOML subset | `decode`, `encode` |
 | `std.ini` | INI phẳng | `parse`, `encode` |
@@ -235,11 +235,29 @@ fn main():
                 Ok(s): print(s)
                 Err(e): print("encode loi: " + e.message)
         Err(e): print("remove loi: " + e.message)
+    # set_pointer/remove_pointer: RFC 6901 — khoá chứa `.`/`/`/`~` viết `~0`/`~1`;
+    # `-` (append) KHÔNG hỗ trợ (Err); `""` set = thay gốc, remove = Err.
+    match json.set_pointer(v, "/a.b", x):
+        Ok(j):
+            match json.encode(j):
+                Ok(s): print(s)
+                Err(e): print("encode loi: " + e.message)
+        Err(e): print("set ptr loi: " + e.message)
+    match json.remove_pointer(v, "/a.b"):
+        Ok(j):
+            match json.encode(j):
+                Ok(s): print(s)
+                Err(e): print("encode loi: " + e.message)
+        Err(e): print("remove ptr loi: " + e.message)
     # get_path_list/map: thiếu khoá hoặc sai kiểu ⇒ None.
     print(json.get_path_list(v, "arr"))
     print(json.get_path_map(v, "a"))
 ```
 
+- `json.set_path`/`remove_path` dùng **dot-path** (`a.b.0`) nên khoá chứa dấu chấm không
+  sửa được; `json.set_pointer`/`remove_pointer` nhận **JSON Pointer** RFC 6901
+  (`/a.b`, `/x~1y`, `/t~0u`), strict như bản dot-path: thiếu khoá/OOB/`-`/scalar ⇒ `Err`,
+  `Arr` xoá dịch trái, `""` set thay gốc còn remove là `Err`.
 - NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, **bỏ dòng trắng nhưng vẫn đếm dòng vật lý** (`"\n\n{...}\nbad"` báo dòng `3`), trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`. `json.encode_lines` là chiều ngược: nhận **`list[Json]`** (giá trị đã qua `json.decode`/`decode_lines` — map/float literal không tự thành `Json`), mỗi phần tử compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; lỗi phần tử (NaN/±inf) ⇒ `Err` toàn bộ nêu **chỉ số phần tử**.
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.

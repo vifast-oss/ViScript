@@ -3007,3 +3007,7 @@ APPROVED 2026-11-14 Agent 0
 | ST-601a | **(ST-601a · `VD-668`) `http.get_json` + 2 ca e2e sync/async + host_parity** | ST-601 / VD-668 | 0,4 ngày | DONE | DONE: API 394; net_pkg_it 174; host_parity 94; gate PASS, diff 100k lech=0 |
 | ST-602 | **(ST-602 · `VD-669`) rà tài liệu + ví dụ cho API vừa thêm** | ST-601a / VD-669 | 0,2 ngày | DONE | DONE: Iceman+Muse rà; thiếu bảng module + ví dụ chạy thật |
 | ST-602a | **(ST-602a · `VD-669`) vi-du csv/fs-copy-all + recipe io + bảng module + row_maps thật** | ST-602 / VD-669 | 0,3 ngày | DONE | DONE: vi-du-smoke 168; doc-smoke 40; docs-check OK |
+| ST-603 | **(ST-603 · `VD-671`) audit + thiết kế `json.set/remove_pointer`** | ST-602a / VD-671 | 0,2 ngày | DONE | DONE: Iceman+Muse GO; A0 chốt `-` = Err (nhất quán set_path v1) |
+| ST-603a | **(ST-603a · `VD-671`) thi công pointer set/remove + parity + docs** | ST-603 / VD-671 | 0,4 ngày | DONE | DONE: API 396; st603 parity; stdlib_it 388; gate PASS, diff 100k lech=0 |
+| ST-604 | **(ST-604 · `VD-670`) rà chẩn đoán UX: map `.a`, `if x =`** | ST-603a / VD-670 | 0,2 ngày | DONE | DONE: Iceman+Muse GO 2 mục; không thêm mã lỗi |
+| ST-604a | **(ST-604a · `VD-670`) gợi ý `["a"]` + `==` + test dương/âm** | ST-604 / VD-670 | 0,3 ngày | DONE | DONE: types_it 225; syntax 78; gate PASS, diff 100k lech=0 |

@@ -185,3 +185,14 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `vi-du/csv-cot.vis`, `vi-du/fs-copy-all.vis`; `json-sua.vis` thêm `set_path`/`remove_path`; recipe `io.eprint`+`io.read_line` ở `thu-vien-chuan` §4.8.
 - `vi-du-smoke` **160→168**; doc-smoke **39** khối; docs-check 231 liên kết.
+
+## 25. Phụ lục — JSON Pointer set/remove (`ST-603`, `VD-671`)
+
+- `json.set_pointer`/`remove_pointer` RFC 6901: unescape `~0`/`~1`, đoạn rỗng = khoá `""`, trung gian thiếu chỉ tạo `Obj`, `Arr` `idx < len`, `-` ⇒ `Err`, `""` set thay gốc / remove `Err`, xoá dịch trái, depth 128.
+- `st603_common` parity; `stdlib_it` **387→388**; API-STD **394→396**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 26. Phụ lục — gợi ý chẩn đoán (`ST-604`, `VD-670`)
+
+- `m.a` trên `map[str, V]` ⇒ `VS0403` + gợi ý `["a"]` (không gợi ý cho `list`/`map[int, V]`).
+- `if`/`elif`/`while x = …` ⇒ `VS0201` + gợi ý `==` (né `if let`); 5 điểm dùng helper `expect_colon_dieu_kien`.
+- `types_it` **224→225**, `syntax_it` **77→78**; gate PASS, `vis-diff 100000` `lech=0`.

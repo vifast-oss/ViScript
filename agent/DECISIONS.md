@@ -9515,3 +9515,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Ví dụ mới**: `vi-du/csv-cot.vis` (`csv.parse` + `csv.column`, hàng ngắn ⇒ `""`), `vi-du/fs-copy-all.vis` (`fs.copy_all` cả cây, chặn ghi đè đích, dọn `remove_all`); `vi-du/json-sua.vis` thêm `set_path`/`remove_path`.
 - **Recipe**: `io.eprint` + `io.read_line` (không có `io.prompt` — VD-665) đặt ở `thu-vien-chuan` §4.8.
 - **Smoke**: `vi-du-smoke` **160→168** ca (4 ca mới × 2 engine); doc-smoke 40 khối; `host_parity` 94.
+
+### VD-670 — ST-604: gợi ý chẩn đoán `map.a` và `if x =` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Iceman + Muse cùng GO 2 mục rẻ/nhiều giá trị, **không thêm mã** (giữ `API-CODES = 57`).
+- **`VS0403` + gợi ý map**: `m.a` trên `map[str, V]` nay kèm ` — gợi ý: truy cập phần tử map dùng ["a"]`; chỉ khi khoá `str`, không gợi ý cho `list[int]`/`map[int, V]` (`tyck/truong.rs`, helper `goi_y_map`).
+- **`VS0201` + gợi ý so sánh**: `if`/`elif`/`while` kết thúc điều kiện bằng `=` (không phải `if let`) nay kèm ` — gợi ý: so sánh dùng `==` (gán không phải biểu thức)`; helper `expect_colon_dieu_kien` dùng ở 5 điểm (`parse/lenh.rs` + `parse/expr.rs`), không đụng `expect_punct` chung.
+- **Test**: `types_it/tyck` `goi_y_map_dung_index_thay_vi_truong` (dương + âm `list`); `syntax_it/errors` `gan_trong_dieu_kien_if_while_goi_y_so_sanh` (if/while/elif + âm `if let`/`==`). `types_it` **224→225**.
+- **Cổng**: `gate --fast` **PASS** (smoke 168/168); `vis-diff 100000` **lech=0**. Không đổi API/VBC1/Value.
+
+### VD-671 — ST-603: `json.set_pointer`/`json.remove_pointer` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `set_path`/`remove_path` (VD-664/667) dùng dot-path nên khoá chứa `.`/`/`/`~` không sửa được; `merge_patch` chỉ xoá khoá trong `Obj`. Iceman + Muse cùng GO cả hai hàm; **khác nhau ở `-`**: Iceman muốn append cuối (RFC 6902), Muse muốn `Err`. A0 chốt **`-` ⇒ `Err`** — nhất quán `set_path` v1 (không có insert/append trong họ `set`), tránh nửa vời RFC 6902.
+- **Ngữ nghĩa**: `""` set = thay gốc / remove = `Err`; pointer rỗng hoặc bắt đầu `/`; unescape tái dùng `giai_doan` (`~1`→`/`, `~0`→`~`, hỏng ⇒ `Err`); đoạn rỗng hợp lệ cho khoá `Obj` (khớp `pointer` đọc); trung gian thiếu khi set chỉ tạo `Obj`; `Arr` chỉ `idx < len`, xoá dịch trái; scalar/`Null` đi qua ⇒ `Err`; trần 128 đoạn; không sửa đầu vào.
+- **Hạ tầng**: `patch.rs` `tach_pointer`/`dat_pointer`/`xoa_pointer` + 2 nhánh dispatch/registry/router; `Ty::ResultJsonErr` sẵn có.
+- **Test/cổng**: `st603_common` parity interp≡VM (khoá `.`/`/`/`~`, tạo Obj, root, `-`, removal dịch trái, thiếu/OOB/pointer sai/escape hỏng, gốc không đổi); `stdlib_it` **387→388**; `stdid`/`types_it` 396.
+- **Cổng**: `gate --fast` **PASS** (smoke 168/168); `vis-diff 100000` **lech=0**. API-STD **394→396**.

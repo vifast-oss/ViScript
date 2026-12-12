@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-669`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-671`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **658** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **660** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -672,3 +672,5 @@
 | VD-667 | ST-600: `json.remove_path` | đã chốt | 9497 |
 | VD-668 | ST-601: `http.get_json` bằng composition trên `http.get` | đã chốt | 9505 |
 | VD-669 | ST-601a: ví dụ CSV cột / `fs.copy_all` + recipe nhập bàn phím | đã chốt | 9513 |
+| VD-670 | ST-604: gợi ý chẩn đoán `map.a` và `if x =` | đã chốt | 9519 |
+| VD-671 | ST-603: `json.set_pointer`/`json.remove_pointer` | đã chốt | 9527 |
