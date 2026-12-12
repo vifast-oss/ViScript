@@ -53,6 +53,8 @@ mod list_analytics;
 
 #[path = "stdlib_it/goi_y_kieu.rs"]
 mod goi_y_kieu;
+#[path = "stdlib_it/list_flat_map.rs"]
+mod list_flat_map;
 #[path = "stdlib_it/list_reduce.rs"]
 mod list_reduce;
 #[path = "stdlib_it/list_sort_desc.rs"]

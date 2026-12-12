@@ -18,7 +18,7 @@ collection là COW. Trang chi tiết: [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-m
 | property `{ get; set; }` / field | trường record; **không** accessor, không `private` |
 | `interface` / lớp trừu tượng | `trait` + `impl Trait for K:`; `dyn Trait` |
 | `List<T>`/`Dictionary<K,V>`/`HashSet<T>` | `list[T]`/`map[K,V]`/`set[T]` |
-| LINQ (`Select`/`Where`/`OrderBy`) | method `.map`/`.filter`/`.sort_by` hoặc `list.*` |
+| LINQ (`Select`/`Where`/`SelectMany`/`OrderBy`) | `.map`/`.filter`/`.flat_map`/`.sort_by` hoặc `list.*` |
 | `foreach (var x in xs)` | `for x in xs`; dictionary `for (k, v) in m` |
 | `x?.Y ?? z` | `x?.y ?? z` (chỉ `Option`) |
 | `T?` + `!` | `T?` (Option); **không có** `!` — dùng `match`/`??` |
@@ -99,7 +99,7 @@ fn main():
 
 - `List<T>` → `list[T]` là **COW**: `xs.push(4)` trả bản mới, `xs` cũ không đổi; chỉ `var xs`
   mới sửa tại chỗ.
-- LINQ method ↔ ViScript: `Select`→`map`, `Where`→`filter`, `OrderBy`→`sort_by`,
+- LINQ method ↔ ViScript: `Select`→`map`, `Where`→`filter`, `SelectMany`→`flat_map`, `OrderBy`→`sort_by`,
   `GroupBy`→`group_by`, `First`→`first()` (trả `Option`).
 - Dictionary giữ **thứ tự chèn**; `foreach` viết `for (k, v) in m`.
 - Không có LINQ query syntax (`from x in xs select …`).

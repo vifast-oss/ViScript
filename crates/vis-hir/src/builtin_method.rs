@@ -23,6 +23,7 @@ pub enum BuiltinMethodId {
     ListLast,
     ListPush,
     ListMap,
+    ListFlatMap,
     ListFilter,
     ListEnumerate,
     ListAny,
@@ -215,6 +216,17 @@ pub const METHODS: &[BuiltinMethod] = &[
         params: &[],
         ret: Ty::Var(0),
         hien_thi: "list.map(list[T], fn(T) -> U) -> list[U]",
+        dac_thu: DacThu::HamMap,
+    },
+    BuiltinMethod {
+        id: BuiltinMethodId::ListFlatMap,
+        recv: RecvKind::List,
+        recv_ten: "list",
+        ten: "flat_map",
+        arity: 1,
+        params: &[],
+        ret: Ty::Var(0),
+        hien_thi: "list.flat_map(list[T], fn(T) -> list[U]) -> list[U]",
         dac_thu: DacThu::HamMap,
     },
     BuiltinMethod {
@@ -815,7 +827,7 @@ mod tests {
     #[test]
     fn bang_khoa_song_anh() {
         use std::collections::HashSet;
-        assert_eq!(METHODS.len(), 57, "S1 2 hàng + 55 method lõi");
+        assert_eq!(METHODS.len(), 58, "S1 2 hàng + 56 method lõi");
         let mut id_seen = HashSet::new();
         let mut pair_seen = HashSet::new();
         for m in METHODS {

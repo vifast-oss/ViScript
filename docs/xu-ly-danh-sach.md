@@ -11,7 +11,8 @@ Map/set chuyên sâu: [`xu-ly-map-va-set.md`](xu-ly-map-va-set.md). Biến đổ
 
 ## 1. Bất biến và pipeline
 
-- `.map`/`.filter`/`.each` chạy **eager**, trả list mới; `list.reduce(xs, init, f)` fold trái,
+- `.map`/`.filter`/`.flat_map`/`.each` chạy **eager**, trả list mới; `.flat_map` yêu cầu hàm trả
+  `list` (nối phẳng một mức, không lồng); `list.reduce(xs, init, f)` fold trái,
   list rỗng trả `init`, kết quả phải cùng kiểu `init`.
 - `.push`, `sort`, `insert`, `remove_at`… trả **giá trị mới**. Trên `var`, `xs.push(v)` sửa
   tại chỗ (bỏ kết quả được); trên `let`, phải gán lại, bỏ kết quả là vô nghĩa.
@@ -23,6 +24,7 @@ use std.list
 fn main():
     print([1, 2, 3, 4].map(x => x * x))
     print([1, 2, 3, 4].map(x => x * x).filter(x => x > 5))
+    print([1, 2, 3].flat_map(x => [x, -x]))
     print(list.reduce([1, 2, 3, 4], 0, (a, x) => a + x))
     let xs = [1, 2, 3]
     let ys = xs.push(4)

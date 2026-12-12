@@ -377,6 +377,26 @@ fn list_method(
             }
             Ok(Value::list(out))
         }
+        "flat_map" => {
+            let f = args.first().cloned().unwrap_or(Value::Unit);
+            let mut out: Vec<Value> = Vec::new();
+            for x in xs {
+                match host.call_1(&f, x, span)? {
+                    Value::List(ys) => out.extend(ys.iter().cloned()),
+                    other => {
+                        return Err(trap(
+                            RT,
+                            format!(
+                                "`flat_map` cần hàm trả `list`, được `{}`",
+                                other.show()
+                            ),
+                            span,
+                        ))
+                    }
+                }
+            }
+            Ok(Value::list(out))
+        }
         "filter" => {
             let f = args.first().cloned().unwrap_or(Value::Unit);
             let mut out = Vec::new();

@@ -21,6 +21,7 @@ là `async`/`spawn`/`await`. Trang chi tiết: [`xu-ly-kieu-va-match.md`](xu-ly-
 | exception/`try` | `Result[T, E]` + `?`/`match`; `panic` = trap, không bắt |
 | `object`/companion | biến/hàm module; hàm liên kết `Ten.goc()` |
 | `suspend`/coroutine | `async fn` + `spawn f(…)`/`await`; gọi `async` chưa chạy |
+| `map`/`filter`/`flatMap` | method `.map`/`.filter`/`.flat_map` (hàm trả `list`) |
 | lambda `{ it * 2 }` | `x => x * 2` (không có `it` ngầm) |
 | `for`/`while` | `for x in xs`, `0..n`/`0..=n`, `while` |
 | `"$x"`, `"${f()}"` | `"{x}"`, `"{f()}"` |

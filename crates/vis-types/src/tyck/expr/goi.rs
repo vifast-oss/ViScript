@@ -274,7 +274,10 @@ impl<'a> Checker<'a> {
     /// receiver không phải container, phần tử chưa suy (`{error}`/`Unknown`), hoặc
     /// là tham số kiểu của thân (carve `T` — để runtime/instantiation phân xử).
     fn hof_elem_ky_vong(&self, recv: &Type, name: &str) -> Option<Type> {
-        if !matches!(name, "map" | "filter" | "any" | "all" | "find" | "each") {
+        if !matches!(
+            name,
+            "map" | "flat_map" | "filter" | "any" | "all" | "find" | "each"
+        ) {
             return None;
         }
         let elem = match recv {
@@ -423,6 +426,42 @@ impl<'a> Checker<'a> {
                                     self.diag(
                                         MISMATCH,
                                         format!("`map` cần hàm, được `{}`", self.show(&other)),
+                                        span,
+                                    );
+                                    Type::List(Box::new(Type::Error))
+                                }
+                            }
+                        }
+                        BuiltinMethodId::ListFlatMap => {
+                            // **ST-697 (VD-749)**: `flat_map` cần hàm **1 tham số** trả `list`;
+                            // kết quả là `list[U]` (không lồng), khác `map` + `flatten`.
+                            let f = arg_tys.first().cloned().unwrap_or(Type::Error);
+                            if let Type::Fn(params, _) = &f {
+                                if params.len() != 1 {
+                                    self.diag(MISMATCH, "`flat_map` cần hàm **1 tham số**", span);
+                                }
+                            }
+                            match f {
+                                Type::Fn(_, ret) => match *ret {
+                                    Type::List(inner) => Type::List(inner),
+                                    Type::Error => Type::List(Box::new(Type::Error)),
+                                    other => {
+                                        self.diag(
+                                            MISMATCH,
+                                            format!(
+                                                "`flat_map` cần hàm trả `list`, được `{}`",
+                                                self.show(&other)
+                                            ),
+                                            span,
+                                        );
+                                        Type::List(Box::new(Type::Error))
+                                    }
+                                },
+                                Type::Error => Type::List(Box::new(Type::Error)),
+                                other => {
+                                    self.diag(
+                                        MISMATCH,
+                                        format!("`flat_map` cần hàm, được `{}`", self.show(&other)),
                                         span,
                                     );
                                     Type::List(Box::new(Type::Error))
