@@ -9212,3 +9212,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`, median): bản khuếch đại ×20 (`0..4000`) VM **259 → 134 ms (−48,3%)**; canonical `listbench` **13 → 6 ms (−53,8%)**, stdout/sha không đổi. Control: `fib_rec −5,0%` (nhiễu), `sieve/mapbench/writebench/stream_pipeline 0%`, `set_ops −1,8%` — **0 hồi quy >2%**.
 - **Test**: 4 unit `fast_inc_global_*` (matcher+exec, alias COW, bail âm/OOB/tràn, đích nhảy vào giữa không fuse); `gate --fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 71,7 s).
 - **Không đổi**: VBC1=2/ABI/Value 32 B/API-STD 337; không dep mới; `fast_code.rs` vẫn < 1.500 dòng.
+
+### VD-632 — Sóng ST-553: thêm `list.first`/`list.last`/`map.get` (API-STD 337→340) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: yêu cầu “thêm thư viện thường dùng”. `Ty` đã có biến thể `Opt(&Ty)` tổng quát (ST-516 S2) nên ba hàm `T?`/`V?` không cần biến thể mới; append **cuối** registry giữ nguyên `index()` cũ.
+- **Thêm**: `list.first(list[T]) -> T?`, `list.last(list[T]) -> T?`, `map.get(map[K,V], K) -> V?` — rỗng/vắng khoá ⇒ `None`, **không trap**; `map.get` dùng `VisMap::get` (chỉ mục băm khi đủ lớn).
+- **Đồng bộ**: route `stdlib.rs`, dispatch `list.rs`/`map.rs`, `API-STD.txt` 3 dòng, `stdid_tests` **340**, `types_it/stdlib_ty` **340**, docs/SPEC/CHEAT-SHEET/thu-vien/web tra-cuu 340 + tên hàm.
+- **Test**: 2 ca `stdlib_it/st553_common` (int/str/rỗng, khoá vắng) chạy interp≡VM; `stdlib_it 353`, `types_it 221`, `api_std_khop_code` PASS; gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 72,6 s).
+- **Không đổi**: VBC1/ABI/Value 32 B/API-CODES 57; không dep mới.

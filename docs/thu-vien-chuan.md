@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **337 hàm / 26 module** (`API-STD = 337`, sau `ST-536/VD-627`
+Mốc hiện tại trên `main`: **340 hàm / 26 module** (`API-STD = 340`, sau `ST-553/VD-632`
 thêm `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
 `ST-525a/VD-619` (`math.signum`/`math.is_finite`/`bytes.from_hex`), `bytes.from_list` ở
@@ -76,8 +76,8 @@ fn main():
 | Module | Nhóm | Hàm tiêu biểu |
 |---|---|---|
 | `std.str` | Chuỗi Unicode | `split`, `split_once`, `trim`, `replace`, `pad_left`, `parse_int`, `parse_float`, `chars`, `slice`, `to_fixed`, `is_alphabetic` |
-| `std.list` | Danh sách | `sort`, `sort_by`, `map`/`filter` (method), `slice`, `take`, `drop`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
-| `std.map` | Ánh xạ | `keys`, `values`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key` |
+| `std.list` | Danh sách | `sort`, `sort_by`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
+| `std.map` | Ánh xạ | `keys`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key` |
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
 | `std.fs` | Tệp/thư mục | `exists`, `size`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `copy`, `rename` |
 | `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |

@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tra cứu nhanh &amp; Thư viện chuẩn — ViScript 0.4.0</title>
-<meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 337 hàm trên 26 module.">
+<meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 340 hàm trên 26 module.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/tra-cuu.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ViScript">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="https://viscript.vifast.org/guide/tra-cuu.html">
 <meta property="og:title" content="Tra cứu ViScript">
-<meta property="og:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 337 hàm trên 26 module.">
+<meta property="og:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 340 hàm trên 26 module.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript — ngôn ngữ lập trình tiếng Việt">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tra cứu ViScript">
-<meta name="twitter:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 337 hàm trên 26 module.">
+<meta name="twitter:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 340 hàm trên 26 module.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
@@ -44,8 +44,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>Tra cứu nhanh &amp; Thư viện chuẩn</h1>
-<p class="lede">Dành cho lúc đang viết code: cú pháp ngắn gọn, mã lỗi, và toàn bộ <strong>337 hàm trên 26 module</strong> của ViScript 0.4.0. Gõ vào ô lọc để tìm nhanh.</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">Tìm hàm hoặc module</label><input id="apiFilter" type="search" placeholder="Ví dụ: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">337 hàm / 26 module</span></div>
+<p class="lede">Dành cho lúc đang viết code: cú pháp ngắn gọn, mã lỗi, và toàn bộ <strong>340 hàm trên 26 module</strong> của ViScript 0.4.0. Gõ vào ô lọc để tìm nhanh.</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">Tìm hàm hoặc module</label><input id="apiFilter" type="search" placeholder="Ví dụ: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">340 hàm / 26 module</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">Cú pháp trong 2 phút</h2>
 <h3>In và biến</h3>
 <pre class="code"><code>let tên = &quot;Việt&quot;
@@ -122,8 +122,8 @@ fn main():
 vis explain VS0412   # giải thích mã lỗi
 vis run x.vis        # chạy bằng VM</code></pre>
 </section>
-<section id="thu-vien" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">Thư viện chuẩn — 26 module, 337 hàm</h2>
-<p>Chữ ký dưới đây sinh từ <code>agent/API-STD.txt</code> trên <code>main</code> sau <code>ST-536</code> (bản phát hành <code>v0.4.0</code> đóng băng 318 hàm). Bấm vào từng module để mở; gõ ô lọc để chỉ hiện hàm khớp. Toàn bộ đặc tả và ví dụ nằm trong <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md">SPEC</a> và <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md">cheat sheet</a>.</p>
+<section id="thu-vien" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">Thư viện chuẩn — 26 module, 340 hàm</h2>
+<p>Chữ ký dưới đây sinh từ <code>agent/API-STD.txt</code> trên <code>main</code> sau <code>ST-553</code> (bản phát hành <code>v0.4.0</code> đóng băng 318 hàm). Bấm vào từng module để mở; gõ ô lọc để chỉ hiện hàm khớp. Toàn bộ đặc tả và ví dụ nằm trong <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md">SPEC</a> và <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md">cheat sheet</a>.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std.args" id="std-args">
 <summary><span>std.args</span><small>2 hàm</small></summary>
@@ -280,11 +280,13 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="list.concat (list[t], list[t]) -&gt; list[t]"><code>list.concat</code><span class="api-sig">(list[T], list[T]) -&gt; list[T]</span></li>
 <li data-search="list.contains (list[t], t) -&gt; bool"><code>list.contains</code><span class="api-sig">(list[T], T) -&gt; bool</span></li>
 <li data-search="list.drop (list[t], int) -&gt; list[t]"><code>list.drop</code><span class="api-sig">(list[T], int) -&gt; list[T]</span></li>
+<li data-search="list.first (list[t]) -&gt; t?"><code>list.first</code><span class="api-sig">(list[T]) -&gt; T?</span></li>
 <li data-search="list.flatten (list[list[t]]) -&gt; list[t]"><code>list.flatten</code><span class="api-sig">(list[list[T]]) -&gt; list[T]</span></li>
 <li data-search="list.frequency (list[t]) -&gt; map[t, int]"><code>list.frequency</code><span class="api-sig">(list[T]) -&gt; map[T, int]</span></li>
 <li data-search="list.group_by (list[t], fn(t) -&gt; str) -&gt; map[str, list[t]]"><code>list.group_by</code><span class="api-sig">(list[T], fn(T) -&gt; str) -&gt; map[str, list[T]]</span></li>
 <li data-search="list.index_of (list[t], t) -&gt; int?"><code>list.index_of</code><span class="api-sig">(list[T], T) -&gt; int?</span></li>
 <li data-search="list.is_empty (list[t]) -&gt; bool"><code>list.is_empty</code><span class="api-sig">(list[T]) -&gt; bool</span></li>
+<li data-search="list.last (list[t]) -&gt; t?"><code>list.last</code><span class="api-sig">(list[T]) -&gt; T?</span></li>
 <li data-search="list.last_index_of (list[t], t) -&gt; int?"><code>list.last_index_of</code><span class="api-sig">(list[T], T) -&gt; int?</span></li>
 <li data-search="list.max (list[t]) -&gt; t"><code>list.max</code><span class="api-sig">(list[T]) -&gt; T</span></li>
 <li data-search="list.max_float (list[float]) -&gt; float?"><code>list.max_float</code><span class="api-sig">(list[float]) -&gt; float?</span></li>
@@ -322,6 +324,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <ul class="api-list">
 <li data-search="map.contains_key (map[k, v], k) -&gt; bool"><code>map.contains_key</code><span class="api-sig">(map[K, V], K) -&gt; bool</span></li>
 <li data-search="map.filter (map[t, k], fn(k, v) -&gt; bool) -&gt; map[t, k]"><code>map.filter</code><span class="api-sig">(map[T, K], fn(K, V) -&gt; bool) -&gt; map[T, K]</span></li>
+<li data-search="map.get (map[k, v], k) -&gt; v?"><code>map.get</code><span class="api-sig">(map[K, V], K) -&gt; V?</span></li>
 <li data-search="map.get_or (map[k, v], k, v) -&gt; v"><code>map.get_or</code><span class="api-sig">(map[K, V], K, V) -&gt; V</span></li>
 <li data-search="map.insert (map[k, v], k, v) -&gt; map[k, v]"><code>map.insert</code><span class="api-sig">(map[K, V], K, V) -&gt; map[K, V]</span></li>
 <li data-search="map.invert (map[t, k]) -&gt; map[k, t]"><code>map.invert</code><span class="api-sig">(map[T, K]) -&gt; map[K, T]</span></li>
