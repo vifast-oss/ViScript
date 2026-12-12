@@ -253,6 +253,12 @@ pub(crate) struct Checker<'a> {
     /// `TypeRef{T}` trần; **không** vào `EnvSnap`, không cho `resolve_ann` đọc (annot `T`
     /// trong thân vẫn `VS0303`). Đặt/khôi phục tại biên `kiem_item`/`kiem_impl_than`.
     gens_than: Vec<String>,
+    /// **ST-530a (#251)** — contextual typing cho lambda: chồng kiểu tham số kỳ
+    /// vọng do HOF (`map`/`filter`/`any`/`all`/`find`/`each` trên `list`/`stream`)
+    /// đẩy vào trước khi kiểm đối số; nhánh `HExpr::Lambda` lấy ra cho tham số
+    /// chưa chú thích (chú thích tường minh thắng). Scratch thuần, không vào
+    /// `EnvSnap`; mỗi lần `kiem_method` truncate về độ dài cũ để cân bằng.
+    muc_tieu_lambda: Vec<Type>,
     /// **VD-259** — độ sâu vòng lặp **tĩnh** trong hàm hiện tại (`break`/`continue` ngoài vòng ⇒
     /// `VS0412`). Đặt lại **0** khi vào hàm/lambda: `break` không xuyên qua biên hàm.
     loop_depth: u32,
@@ -280,6 +286,7 @@ impl<'a> Checker<'a> {
         Self {
             generic_scope: Vec::new(),
             gens_than: Vec::new(),
+            muc_tieu_lambda: Vec::new(),
             symbols,
             types,
             diags: Vec::new(),

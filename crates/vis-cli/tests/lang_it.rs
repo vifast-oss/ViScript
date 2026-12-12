@@ -109,6 +109,8 @@ mod dyn_ret_bprime;
 mod dyn_v20;
 #[path = "lang_it/set_v20.rs"]
 mod set_v20;
+#[path = "lang_it/st530_lambda_ctx.rs"]
+mod st530_lambda_ctx;
 #[path = "lang_it/st531_r6.rs"]
 mod st531_r6;
 #[path = "lang_it/stream_v20.rs"]

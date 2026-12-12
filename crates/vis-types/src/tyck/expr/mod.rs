@@ -342,7 +342,15 @@ impl<'a> Checker<'a> {
                 let snap = self.luu_env();
                 let mut pts: Vec<Type> = Vec::new();
                 for p in params {
-                    let t = self.resolve_ann(&p.ty, p.span);
+                    let mut t = self.resolve_ann(&p.ty, p.span);
+                    // **ST-530a (#251)**: tham số chưa chú thích nhận kiểu kỳ vọng
+                    // từ HOF (`map`/`filter`/…) — contextual typing. Chú thích
+                    // tường minh đã resolve ra kiểu cụ thể thì giữ nguyên.
+                    if t.is_error_or_unknown() {
+                        if let Some(kt) = self.muc_tieu_lambda.pop() {
+                            t = kt;
+                        }
+                    }
                     let co = super::ty_chua_gen(&t, &self.generic_scope);
                     self.set_ty(p.sym, t.clone());
                     self.set_gen(p.sym, co);

@@ -92,8 +92,14 @@ impl<'a> Checker<'a> {
                 if is_percent_float(l, r) {
                     return Type::Bool;
                 }
-                if l.is_unknown() || r.is_unknown() {
+                // **ST-530b (#251)**: `{error}` phục hồi giữ `bool`; vế `Unknown`
+                // (lambda chưa chú thích) lan `Unknown` để cổng kiểu-cuối bắt ở biên
+                // annot, không rửa thành `bool` sạch.
+                if l.is_error() || r.is_error() {
                     return Type::Bool;
+                }
+                if l.is_unknown() || r.is_unknown() {
+                    return Type::Unknown;
                 }
                 let (a, b) = num::promote(l, r, l_lit, r_lit);
                 if !self.same(&a, &b) {
@@ -110,9 +116,12 @@ impl<'a> Checker<'a> {
                 Type::Bool
             }
             BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
-                // `{error}` lan truyền im lặng (lambda chưa có kiểu tham số ở VS0).
-                if l.is_error_or_unknown() || r.is_error_or_unknown() {
+                // `{error}` lan truyền im lặng; `Unknown` lan `Unknown` (ST-530b #251).
+                if l.is_error() || r.is_error() {
                     return Type::Bool;
+                }
+                if l.is_unknown() || r.is_unknown() {
+                    return Type::Unknown;
                 }
                 // **ST-515 lát E**: so thứ tự chạm `T` trần ⇒ `bool` (cùng carve số học; runtime
                 // phân xử theo instantiation) — nếu không, `ordered(T)=false` ở `num.rs` sẽ
@@ -153,7 +162,14 @@ impl<'a> Checker<'a> {
                         span,
                     );
                 }
-                Type::Bool
+                // **ST-530b (#251)**: vế `Unknown` ⇒ kết quả `Unknown` (không rửa `bool`).
+                if l.is_error() || r.is_error() {
+                    Type::Bool
+                } else if l.is_unknown() || r.is_unknown() {
+                    Type::Unknown
+                } else {
+                    Type::Bool
+                }
             }
             BinOp::Pipe => match r {
                 Type::Fn(params, ret) => {

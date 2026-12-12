@@ -247,6 +247,24 @@ impl<'a> Checker<'a> {
         arg_tys
     }
 
+    /// **ST-530a (#251)** — kiểu phần tử kỳ vọng cho tham số lambda của HOF
+    /// `list`/`stream` (`map`/`filter`/`any`/`all`/`find`/`each`). `None` khi
+    /// receiver không phải container, phần tử chưa suy (`{error}`/`Unknown`), hoặc
+    /// là tham số kiểu của thân (carve `T` — để runtime/instantiation phân xử).
+    fn hof_elem_ky_vong(&self, recv: &Type, name: &str) -> Option<Type> {
+        if !matches!(name, "map" | "filter" | "any" | "all" | "find" | "each") {
+            return None;
+        }
+        let elem = match recv {
+            Type::List(e) | Type::Stream(e) => (**e).clone(),
+            _ => return None,
+        };
+        if elem.is_error_or_unknown() || self.la_than(&elem) {
+            return None;
+        }
+        Some(elem)
+    }
+
     /// Phương thức lõi trên `list`/`str`/`map` (ST-13): trả `None` nếu `recv` không phải kiểu có
     /// phương thức (để nhánh bản ghi/enum xử lý). Phương thức lạ ⇒ `VS0403` (tyck chặn trước khi chạy).
     pub(crate) fn kiem_method(
@@ -256,7 +274,23 @@ impl<'a> Checker<'a> {
         args: &[HExpr],
         span: vis_syntax::Span,
     ) -> Option<Type> {
-        let arg_tys: Vec<Type> = args.iter().map(|a| self.kiem_expr(a)).collect();
+        // **ST-530a (#251)**: đẩy kiểu phần tử kỳ vọng trước khi kiểm đối số để
+        // lambda chưa chú thích nhận `elem` thật; truncate sau để cân bằng kể cả
+        // khi đối số không phải lambda.
+        let ky_vong = self.hof_elem_ky_vong(recv, name);
+        let saved_muc_tieu = self.muc_tieu_lambda.len();
+        let mut arg_tys: Vec<Type> = Vec::with_capacity(args.len());
+        for (i, a) in args.iter().enumerate() {
+            if i == 0 {
+                if let Some(t) = &ky_vong {
+                    self.muc_tieu_lambda.push(t.clone());
+                }
+            }
+            arg_tys.push(self.kiem_expr(a));
+            if i == 0 {
+                self.muc_tieu_lambda.truncate(saved_muc_tieu);
+            }
+        }
         let elem = |t: &Type| match t {
             Type::List(e) => (**e).clone(),
             _ => Type::Error,
@@ -360,7 +394,7 @@ impl<'a> Checker<'a> {
                                     if params.len() != 1 {
                                         self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
                                     }
-                                    if !matches!(**ret, Type::Bool | Type::Error) {
+                                    if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
                                         self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
                                     }
                                 }
@@ -385,7 +419,7 @@ impl<'a> Checker<'a> {
                                         span,
                                     );
                                 }
-                                if !matches!(**ret, Type::Bool | Type::Error) {
+                                if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
                                     self.diag(
                                         MISMATCH,
                                         format!("`{name}` cần hàm trả `bool`"),
@@ -400,7 +434,7 @@ impl<'a> Checker<'a> {
                                 if params.len() != 1 {
                                     self.diag(MISMATCH, "`find` cần hàm **1 tham số**", span);
                                 }
-                                if !matches!(**ret, Type::Bool | Type::Error) {
+                                if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
                                     self.diag(MISMATCH, "`find` cần hàm trả `bool`", span);
                                 }
                             }
@@ -487,7 +521,7 @@ impl<'a> Checker<'a> {
                                     if params.len() != 1 {
                                         self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
                                     }
-                                    if !matches!(**ret, Type::Bool | Type::Error) {
+                                    if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
                                         self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
                                     }
                                 }

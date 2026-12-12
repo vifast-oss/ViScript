@@ -398,21 +398,43 @@ impl<'a> Checker<'a> {
                 Type::Map(_, v) => Some((*v).clone()),
                 _ => None,
             },
-            HExpr::Bin { op, lhs, rhs, .. } => match *op {
-                BinOp::Eq
-                | BinOp::Ne
-                | BinOp::Lt
-                | BinOp::Le
-                | BinOp::Gt
-                | BinOp::Ge
-                | BinOp::And
-                | BinOp::Or => Some(Type::Bool),
-                BinOp::Coalesce => match self.kieu_nut(lhs)? {
-                    Type::Opt(a) => Some((*a).clone()),
-                    t => Some(t),
-                },
-                _ => self.kieu_nut(lhs).or_else(|| self.kieu_nut(rhs)),
-            },
+            HExpr::Bin { op, lhs, rhs, .. } => {
+                // **ST-530b (#251)**: chỉ trả kiểu khi **cả hai vế** suy được và
+                // không chứa `Unknown`; ngược lại `None` để cổng dùng kiểu nút thật
+                // (`Unknown`) thay vì cứu vế còn lại thành kiểu sạch.
+                let l = self.kieu_nut(lhs);
+                let r = self.kieu_nut(rhs);
+                let sach = |t: &Option<Type>| {
+                    t.as_ref()
+                        .is_some_and(|t| !matches!(t, Type::Unknown) && !self.chua_unknown_long(t))
+                };
+                match *op {
+                    BinOp::Eq
+                    | BinOp::Ne
+                    | BinOp::Lt
+                    | BinOp::Le
+                    | BinOp::Gt
+                    | BinOp::Ge
+                    | BinOp::And
+                    | BinOp::Or => {
+                        if sach(&l) && sach(&r) {
+                            Some(Type::Bool)
+                        } else {
+                            None
+                        }
+                    }
+                    BinOp::Coalesce => match self.kieu_nut(lhs)? {
+                        Type::Opt(a) => Some((*a).clone()),
+                        t => Some(t),
+                    },
+                    _ => match (l, r) {
+                        (Some(a), Some(b)) if sach(&Some(a.clone())) && sach(&Some(b.clone())) => {
+                            Some(a)
+                        }
+                        _ => None,
+                    },
+                }
+            }
             HExpr::Un { op, expr, .. } => match *op {
                 UnOp::Not => Some(Type::Bool),
                 _ => self.kieu_nut(expr),
