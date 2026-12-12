@@ -287,6 +287,14 @@ impl<'a> Parser<'a> {
     }
 
     fn expr_stmt(&mut self) -> PResult<Node> {
+        // **ST-639 (VD-701)**: `x--` kiểu C/JS — không có toán tử giảm; `x - -1` vẫn hợp lệ
+        // vì `-1` là literal số, chỉ cặp `-` `-` rời mới là lỗi.
+        if self.tok().kind == Kind::Ident
+            && self.tok_at(1).is_punct("-")
+            && self.tok_at(2).is_punct("-")
+        {
+            return Err(self.err_here("ViScript không có `x--` — dùng `x = x - 1` (hoặc `x -= 1`)"));
+        }
         // **VD-268**: parse **đủ** vế trái (đường `a.b[i].f`, không chỉ `IDENT`), rồi nhận
         // `=` hoặc cặp gán ghép. `expr.rs` đã dừng trước `+=`/`-=`/… dính nhau.
         let e = self.expr()?;

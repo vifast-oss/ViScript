@@ -128,6 +128,13 @@ impl<'a> Parser<'a> {
     }
 
     /// Kind của token **đã ăn gần nhất** (bỏ chú thích); `None` khi chưa ăn gì.
+    /// Token **ngay trước** vị trí hiện tại (nếu có) — dùng cho gợi ý cần ngữ cảnh như `x++`.
+    pub(super) fn tok_truoc(&self) -> Option<&'a Token> {
+        self.pos
+            .checked_sub(1)
+            .map(|i| &self.toks[self.sig[i] as usize])
+    }
+
     pub(super) fn last_kind(&self) -> Option<Kind> {
         self.pos
             .checked_sub(1)

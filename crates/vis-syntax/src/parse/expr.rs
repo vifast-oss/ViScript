@@ -611,6 +611,12 @@ impl<'a> Parser<'a> {
                     "ViScript không dùng `;` cuối dòng — bỏ dấu `;` (mỗi câu lệnh một dòng)",
                 ));
             }
+            // **ST-639 (VD-701)**: `x++` kiểu C/JS — không có toán tử tăng.
+            Kind::Punct if t.text == "+" && self.tok_truoc().is_some_and(|p| p.is_punct("+")) => {
+                return Err(
+                    self.err_here("ViScript không có `x++` — dùng `x = x + 1` (hoặc `x += 1`)")
+                );
+            }
             Kind::Punct if t.text == "&" => {
                 return Err(self.err_here(
                     "phép `and` dùng `and` (không dùng `&&` hay `&`) — gợi ý: `a and b`",

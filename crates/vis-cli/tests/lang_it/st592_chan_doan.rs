@@ -456,3 +456,27 @@ fn goi_y_tyck_option_arity_match() {
     );
     assert_eq!(c, 0, "không được báo: {out}{err}");
 }
+
+#[test]
+fn tang_giam_kieu_c_duoc_goi_y() {
+    for (tag, src, dau, sua) in [
+        (
+            "cong",
+            "fn main():\n    var x = 1\n    x++\n",
+            "`x++`",
+            "x = x + 1",
+        ),
+        (
+            "tru",
+            "fn main():\n    var x = 1\n    x--\n",
+            "`x--`",
+            "x = x - 1",
+        ),
+    ] {
+        let (c, out, err) = chay(tag, src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{tag}] phải đỏ: {all}");
+        assert!(all.contains(dau), "[{tag}] cần gợi ý {dau}: {all}");
+        assert!(all.contains(sua), "[{tag}] cần ví dụ sửa: {all}");
+    }
+}
