@@ -388,3 +388,13 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   Cổng đỏ `proxy_resolve` trước đó do `/tmp` chạm `usrquota` (1.410 thư mục `visup-*` + 1,4 GB cache
   `vs3-w2-*`), đã dọn 1,5 GB; chạy riêng 10/10 PASS.
 - **Cổng**: `gate --fast` PASS **4806**, smoke 256/256; `vis-diff 100000` `lech=0` (74,2 s).
+
+## 26. `check --json` phát gợi ý sửa có cấu trúc (ST-741)
+
+- `VD-775`: dùng `Diagnostic.suggestion` (B5c) — thêm khoá **tuỳ chọn**
+  `suggestion:{title,replacement,line,col,end_line,end_col}`; toạ độ quy từ span byte trên văn bản
+  của **tệp chứa chẩn đoán** (module đúng dòng/cột), 1-based, end **exclusive**.
+- Không có gợi ý ⇒ khoá vắng mặt; chẩn đoán cũ **byte-identical** (các hằng `KIEU_*` của
+  `vd270_check_json` không đổi).
+- 1 ca `cli_it` mới: `set.contains` ⇒ `VS0412` + `has` tại 3:13–3:21; `let` sai kiểu không có khoá.
+- Docs `cli.md` (hình dạng + `jq`) và `chan-doan-da-ngu.md` (Pha 1 đã làm một phần); không đổi API.

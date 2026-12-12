@@ -10351,3 +10351,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bằng chứng**: 1 ca `cli_it` mới (lọc `http` không lẫn `str`; module lạ exit 2; thiếu `--std` exit 2); docs `cli.md`; `vis --help` đã nêu template và format mới.
 - **Sửa kèm (flake)**: ca `st303_cli_dev::new_http_template_phuc_vu_health` dò cổng bằng **kết nối riêng** — `serve_once` có thể nhận kết nối dò (request rỗng) rồi thoát ⇒ request thật `ConnectionReset`; nay gộp dò + ghi request + đọc đáp trong **cùng một** kết nối, lặp 10/10 xanh.
 - **Nguyên nhân cổng đỏ `proxy_resolve`**: `/tmp` (tmpfs có `usrquota`) chạm hạn mức do 1.410 thư mục `visup-*` + 1,4 GB cache `vs3-w2-*`; đã dọn 1,5 GB (`df` còn 2,9 GB), chạy riêng 10/10 PASS rồi cổng xanh.
+
+### VD-775 — ST-741: `vis check --json` phát gợi ý sửa có cấu trúc (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `Diagnostic.suggestion` (B5c/`VD-764`) đã có `title`, `replacement`, `span` nhưng `vis check --json` chỉ phát `code/line/col/severity/message`; công cụ ngoài (CI, editor, codemod) không lấy được gợi ý máy đọc được.
+- **Quyết định**: khi chẩn đoán có gợi ý, `check --json` thêm khoá **tuỳ chọn** `suggestion: {title, replacement, line, col, end_line, end_col}`; toạ độ quy từ span byte bằng `vis_loader::modules::vi_tri` trên **văn bản của tệp chứa chẩn đoán** (đúng cả module), 1-based, kết thúc **exclusive** như LSP. Không có gợi ý ⇒ khoá vắng mặt, đầu ra cũ **byte-identical**.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; TAP giữ nguyên.
+- **Bằng chứng**: 1 ca `cli_it` (`set.contains` ⇒ `VS0412` + suggestion `has` tại 3:13–3:21; chẩn đoán `let` sai kiểu không có khoá); kiểm tay module `phu.vis` cho dòng/cột theo tệp phụ; docs `cli.md` + `chan-doan-da-ngu.md` (Pha 1 đã làm một phần).
