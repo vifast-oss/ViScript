@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.time
+
+fn in_ra(s: str, f: str):
+    match time.parse_with(s, f):
+        Ok(ms):
+            match time.format_utc(ms):
+                Ok(t): print(t)
+                Err(_): print("fmt Err")
+        Err(_): print("Err")
+
+fn main():
+    in_ra("2026-12-13 08:30:05.123", "%Y-%m-%d %H:%M:%S.%f")
+    in_ra("13/12/2026", "%d/%m/%Y")
+    in_ra("2026-12-13T08:30:05Z", "%Y-%m-%dT%H:%M:%SZ")
+    in_ra("2026-12-13", "%Y-%m-%d%%")
+    in_ra("2026-02-30", "%Y-%m-%d")
+    in_ra("2026-12-13 x", "%Y-%m-%d")

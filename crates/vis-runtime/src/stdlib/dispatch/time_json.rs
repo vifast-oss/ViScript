@@ -111,6 +111,83 @@ fn format(ms: i64, fmt: &str) -> R<Value> {
     Ok(Value::ok(Value::Str(out)))
 }
 
+/// **ST-734a (VD-768)** — nghịch đảo `time.format`: đọc mốc UTC theo đúng bộ
+/// `%Y %m %d %H %M %S %f %%` (mỗi specifier đúng số chữ số như `format` in ra). Ký tự khác
+/// trong `fmt` phải khớp **từng ký tự**; thiếu/thừa/ngoài biên ⇒ `Err` dữ liệu.
+fn parse_with(s: &str, fmt: &str) -> R<Value> {
+    let mut it = s.chars();
+    let (mut y, mut mo, mut d) = (1970i64, 1i64, 1i64);
+    let (mut h, mut mi, mut se, mut ms) = (0i64, 0i64, 0i64, 0i64);
+    let mut fi = fmt.chars();
+    while let Some(c) = fi.next() {
+        if c != '%' {
+            match it.next() {
+                Some(x) if x == c => {}
+                Some(x) => return err_res(format!("time.parse_with: cần `{c}`, được `{x}`")),
+                None => {
+                    return err_res("time.parse_with: chuỗi ngắn hơn định dạng".to_string());
+                }
+            }
+            continue;
+        }
+        let Some(k) = fi.next() else {
+            return err_res("time.parse_with: `%` ở cuối định dạng".to_string());
+        };
+        if k == '%' {
+            match it.next() {
+                Some('%') => continue,
+                _ => return err_res("time.parse_with: cần `%`".to_string()),
+            }
+        }
+        let so = match k {
+            'Y' => 4,
+            'm' | 'd' | 'H' | 'M' | 'S' => 2,
+            'f' => 3,
+            _ => {
+                return err_res(format!(
+                    "time.parse_with: `%{k}` không hỗ trợ (dùng %Y %m %d %H %M %S %f %%)"
+                ))
+            }
+        };
+        let mut v = 0i64;
+        for _ in 0..so {
+            match it.next().and_then(|c| c.to_digit(10)) {
+                Some(x) => v = v * 10 + x as i64,
+                None => return err_res(format!("time.parse_with: cần {so} chữ số cho `%{k}`")),
+            }
+        }
+        match k {
+            'Y' => y = v,
+            'm' => mo = v,
+            'd' => d = v,
+            'H' => h = v,
+            'M' => mi = v,
+            'S' => se = v,
+            _ => ms = v,
+        }
+    }
+    if let Some(x) = it.next() {
+        return err_res(format!("time.parse_with: còn ký tự thừa `{x}`"));
+    }
+    if !(0..=9999).contains(&y)
+        || !(1..=12).contains(&mo)
+        || !(1..=ngay_trong_thang(y, mo)).contains(&d)
+        || !(0..=23).contains(&h)
+        || !(0..=59).contains(&mi)
+        || !(0..=59).contains(&se)
+        || !(0..=999).contains(&ms)
+    {
+        return err_res("time.parse_with: thành phần ngoài biên".to_string());
+    }
+    let days = days_from_civil(y, mo, d);
+    let total = (days as i128) * 86_400_000i128
+        + (h as i128) * 3_600_000i128
+        + (mi as i128) * 60_000i128
+        + (se as i128) * 1_000i128
+        + ms as i128;
+    Ok(Value::ok(Value::Int(total as i64)))
+}
+
 fn format_utc(ms: i64) -> R<Value> {
     if !(MIN_UTC_MS..=MAX_UTC_MS).contains(&ms) {
         return err_res("time.format_utc: ms ngoài dải 0000..=9999".to_string());
@@ -427,6 +504,11 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let ms = so(name, &args[0], 0, span)?;
             let fmt = chuoi(name, &args[1], 1, span)?;
             format(ms, fmt)
+        }
+        StdId::TimeParseWith => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let fmt = chuoi(name, &args[1], 1, span)?;
+            parse_with(s, fmt)
         }
         StdId::TimeParseUtc => {
             let s = chuoi(name, &args[0], 0, span)?;

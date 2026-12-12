@@ -167,6 +167,7 @@ std_registry! {
     TimeParseUtc => "time.parse_utc": [Ty::Str] -> Ty::ResultIntErr,
     TimeFromUtc => "time.from_utc": [Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int] -> Ty::ResultIntErr,
     TimeSleepMs => "time.sleep_ms": [Ty::Int] -> Ty::ResultUnitStr,
+    TimeParseWith => "time.parse_with": [Ty::Str, Ty::Str] -> Ty::ResultIntErr,
     TimeParseDuration => "time.parse_duration": [Ty::Str] -> Ty::ResultIntErr,
     TimeFormatDuration => "time.format_duration": [Ty::Int] -> Ty::ResultStrErr,
     TimeWeekday => "time.weekday": [Ty::Int] -> Ty::Int,

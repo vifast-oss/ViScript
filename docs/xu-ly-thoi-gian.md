@@ -38,6 +38,9 @@ fn main():
   `%Y` năm, `%m` tháng, `%d` ngày, `%H` giờ, `%M` phút, `%S` giây, `%f` mili-giây (3 chữ số),
   `%%` dấu `%`. Ký tự khác giữ nguyên.
 - Specifier lạ, `%` ở cuối, hoặc ms ngoài dải `0000..=9999` ⇒ `Err`.
+- `time.parse_with(s, fmt)` là **nghịch đảo** của `format`: mỗi specifier đọc **đúng** số chữ số
+  mà `format` in ra (`%Y` 4; `%m/%d/%H/%M/%S` 2; `%f` 3), ký tự khác phải khớp từng ký tự và
+  phải dùng hết chuỗi; thiếu/thừa/ngoài biên ⇒ `Err`. Không có múi giờ — mốc trả về là UTC.
 
 ```python
 use std.time
@@ -52,6 +55,9 @@ fn main():
     match time.format(ms, "%q"):
         Ok(s): print(s)
         Err(e): print("định dạng sai: " + e.message)
+    match time.parse_with("12/12/2026 09:30:00.000", "%d/%m/%Y %H:%M:%S.%f"):
+        Ok(lai): print(lai == ms)
+        Err(e): print("đọc sai: " + e.message)
 ```
 
 ## 3. Đọc lại với `parse_utc`
@@ -189,6 +195,7 @@ fn main():
 | Mốc từ thành phần UTC | `time.from_utc(...)` |
 | In ISO-8601 | `time.format_utc(ms)` |
 | Định dạng tuỳ biến | `time.format(ms, "%d/%m/%Y %H:%M")` |
+| Chuỗi tuỳ biến → mốc | `time.parse_with(s, fmt)` (nghịch đảo `format`) |
 | Đọc chuỗi ISO/offset | `time.parse_utc(s)` |
 | Khoảng người đọc được | `time.parse_duration` / `time.format_duration` |
 | Đo thời gian chạy | `time.monotonic_ms()` |

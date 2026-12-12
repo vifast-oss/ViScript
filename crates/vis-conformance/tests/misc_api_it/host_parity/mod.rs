@@ -24,7 +24,7 @@ use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
 /// 93 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 101] = [
+pub const HOST_69: [&str; 102] = [
     // fs (28 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines)
     "fs.append",
     "fs.canonicalize",
@@ -133,6 +133,7 @@ pub const HOST_69: [&str; 101] = [
     "time.weekday",
     "time.add_days",
     "time.parts",
+    "time.parse_with",
 ];
 
 /// **Mọi script thật sự được chạy** trong harness (tag, nguồn) — nguồn duy nhất cho test khoá
@@ -361,7 +362,7 @@ fn phu_du_83_ham_host() {
     tu_all.sort_unstable();
     let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 101, "StdId host phải đúng 101: {tu_all:?}");
+    assert_eq!(tu_all.len(), 102, "StdId host phải đúng 102: {tu_all:?}");
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 
@@ -452,6 +453,10 @@ fn main():
     match time.parts(ms2):
         Ok(m): print(m["year"])
         Err(_): print(-1)
+    let ms3 = match time.parse_with("2026-12-01T00:00:00.000Z", "%Y-%m-%dT%H:%M:%S.%fZ"):
+        Ok(v): v
+        Err(_): -1
+    print(ms3 == ms)
 "#;
 
 /// **ST-732a (VD-766)** — chỉ để **quét tên** trong test phủ host (không chạy: server cần client).
@@ -475,7 +480,7 @@ fn time_hai_ham_parity_bat_bien() {
     let d = tam("time");
     let (out, err) = hai_duong(&d, "time", SRC_TIME);
     assert_eq!(
-        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n1\nOk(1796169600000)\n2026\n",
+        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n1\nOk(1796169600000)\n2026\ntrue\n",
         "time: {err}"
     );
 }
