@@ -9539,3 +9539,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Ví dụ**: `vi-du/json-duong-dan.vis` (minh hoạ cả 4 hàm + gốc không đổi), `vi-du/README.md` + `test/vi-du-smoke.sh` (2 ca × 2 engine).
 - **Liên kết**: `docs/README.md` (bảng tệp), `thu-vien-chuan` §4.3 + bảng công thức §5.
 - **Cổng**: `doc-smoke` **40→46 khối OK**; `docs-check` **238 liên kết / 60 tệp**; `vi-du-smoke` **168→172**.
+
+### VD-673 — ST-606: F13 — HOF 1 đối số dùng `Host::call_1` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp audit lệch — Muse đề xuất HOF `call_1` (proxy `stream` đã dùng), Iceman đề xuất gộp pre-scan `zero_dau` của JSON (0,5–2%, quá nhỏ). A0 tự đo A/B: 9 điểm HOF còn `host.call(f, vec![x])` chuyển sang `host.call_1`.
+- **Patch**: `builtin/method.rs` (`list.map/filter/each`), `builtin/list.rs` (`any/all/find`), `builtin/goi.rs` (shell `get/select/where/each`). VM `call_1` có `eval_tiny` (Mul/RemEq/Field) + `goi_ham_bytecode_1`; interp mặc định chuyển tiếp `call` ⇒ 0 hồi quy.
+- **Đo A/B** (VM, `list.repeat` 1e6, median 5 lần, stdout sha giữ nguyên): `xs.map(x => x*x)` **0,12→0,06 s (−50%)**; `xs.filter(x => x%3==0)` **0,12→0,07 s (−42%)**; lambda không tí hon ≈0% (đúng dự đoán). Iceman `zero_dau` không làm (dưới ngưỡng).
+- **Test**: `st606_common` 2 ca — kết quả `map/filter/any/all/find/each` parity; trap arity 2-đối-số (`VS0501`) và tràn i64 (`VS0507`) **byte-bằng** sau khi bỏ tiền tố đường dẫn tạm. `stdlib_it` **388→390**.
+- **Không làm**: patch B frame-test (`method_poll` tiny) — chỉ ảnh hưởng test frame, rủi ro budget/await không cần.
+- **Cổng**: `gate --fast` **PASS** (smoke 172/172); `vis-diff 100000` **lech=0**. 0 đổi VBC1/Value/API.

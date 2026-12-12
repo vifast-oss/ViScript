@@ -3013,3 +3013,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-604a | **(ST-604a · `VD-670`) gợi ý `["a"]` + `==` + test dương/âm** | ST-604 / VD-670 | 0,3 ngày | DONE | DONE: types_it 225; syntax 78; gate PASS, diff 100k lech=0 |
 | ST-605 | **(ST-605 · `VD-672`) audit + thiết kế trang hướng dẫn JSON** | ST-604a / VD-672 | 0,2 ngày | DONE | DONE: Iceman+Muse GO; A0 đặt ở docs/xu-ly-json.md (hoc-tap là tuyến kể tyck) |
 | ST-605a | **(ST-605a · `VD-672`) viết docs/xu-ly-json.md + vi-du json-duong-dan + links** | ST-605 / VD-672 | 0,3 ngày | DONE | DONE: 6 khối chạy; doc-smoke 46; docs-check 238; vi-du-smoke 172 |
+| ST-606 | **(ST-606 · `VD-673`) audit F13 — HOF `call_1` vs JSON pre-scan** | ST-605a / VD-673 | 0,2 ngày | DONE | DONE: Muse GO `call_1`, Iceman đề xuất JSON 0,5–2%; A0 tự A/B chọn `call_1` |
+| ST-606a | **(ST-606a · `VD-673`) F13: 9 điểm HOF sang `call_1` + 2 ca parity** | ST-606 / VD-673 | 0,3 ngày | DONE | DONE: map −50%, filter −42%; stdlib_it 390; gate PASS, diff 100k lech=0 |

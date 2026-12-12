@@ -202,3 +202,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-json.md`: decode/encode, dot-path + typed getters, `set_path`/`remove_path`, `set_pointer`/`remove_pointer` (khoá chứa `.`), `merge_patch`, NDJSON, bảng chọn nhanh + bẫy.
 - `vi-du/json-duong-dan.vis` + smoke (2 ca × 2 engine); doc-smoke **40→46**, docs-check **238 liên kết / 60 tệp**, vi-du-smoke **168→172**.
 - Không đổi API; hoc-tap giữ nguyên tuyến kể trình kiểm kiểu.
+
+## 28. Phụ lục — F13 HOF `call_1` (`ST-606`, `VD-673`)
+
+- 9 điểm HOF (`list.map/filter/each`, `any/all/find`, shell `get/select/where/each`) chuyển `host.call(f, vec![x])` → `host.call_1(f, x)` để dùng `eval_tiny`/`goi_ham_bytecode_1` của VM; interp chuyển tiếp mặc định.
+- A/B VM 1e6 (median 5, stdout sha giữ nguyên): map `x*x` **0,12→0,06 s (−50%)**, filter `x%3==0` **0,12→0,07 s (−42%)**; lambda không tí hon ≈0%.
+- `st606_common` 2 ca (kết quả + arity `VS0501` + tràn `VS0507` byte-bằng); `stdlib_it` **388→390**; gate PASS, `vis-diff 100000` `lech=0`.
