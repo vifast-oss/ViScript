@@ -832,6 +832,57 @@ ROUNDS[143] = {
     },
     "license": "# R143 — ViScript, vòng 143 (ST-531 #245 R6 + ST-530 #251) — sinh bởi gen_report_json.py\n",
 }
+# **R146**: list.first/last + map.get; F2 read fusion; vi-du net/fs/sqlite; i18n chốt.
+ROUNDS[146] = {
+    "head": "b6c673c1",
+    "build_id": "R146-viscript-2026-12-12",
+    "commits": {
+        "ST-553a": ["7c18969b"],
+        "ST-550a": ["027fe01c"],
+        "ST-551a": ["1bf2a847"],
+        "ST-552": ["b6c673c1"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-553": "DONE: API-STD 337→340 (list.first/last + map.get); docs/web đồng bộ",
+        "ST-553a": "DONE 7c18969b: 2 test st553_common; stdlib_it 353; types_it 221; gate PASS; diff 100k lech=0",
+        "ST-550": "DONE: F2 FastOp AddListIndexToSlot; listbench ×20 135→55 ms (F1→F2), canonical 6→2 ms",
+        "ST-550a": "DONE 027fe01c: 4 unit test; control 0%; gate PASS; diff 100k lech=0",
+        "ST-551": "DONE: 4 ví dụ net/http/fs/sqlite + mock python; smoke 132/132",
+        "ST-551a": "DONE 1bf2a847: mang-echo/tep-walk/sqlite-giao-dich chạy hai engine; http-get chạy tay với mock",
+        "ST-552": "DONE b6c673c1: i18n phase 1 đã có (57×3 + explain --lang); không mở VIS_LANG",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — đã đóng ở ST-530a; dòng giữ trạng thái lịch sử BLOCKED.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại 027fe01c và 1bf2a847; check PASS; smoke 132/132; psvn hoãn theo VD-618.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 cho ST-553 (72,6 s) và ST-550 (73,0 s).",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 590,
+        "note": "lang_it 649; stdlib_it 353; types_it 221; smoke 132/132; doc-python-smoke 25/25; SO-NO 252 = 6 mở / 241 đóng.",
+    },
+    "perf": {
+        "baseline": "listbench VM ×20: pre-F1 260 ms, F1 135 ms, F2 54 ms; canonical 13→2 ms.",
+        "host": "ps (Linux x86_64), release, taskset -c 2, median 7",
+        "linux_gate": "PASS: F2 on F1 −59,3%; pre-F1→F2 −79,2%; control writebench/mapbench/sieve/fib_rec/stream_pipeline 0,0%.",
+        "windows_gate": "—: psvn hoãn theo VD-618.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "Hai FastOp F1+F2 chỉ trong RAM, VBC1=2; API 340.",
+    },
+    "license": "# R146 — ViScript, vòng 146 (list/map + F2 fusion + ví dụ + i18n chốt) — sinh bởi gen_report_json.py\n",
+}
 # **R145**: docs SQLite/Net/FS + ST-543 perf + ST-546/549 soundness + ST-538 VM fusion.
 ROUNDS[145] = {
     "head": "29261027",

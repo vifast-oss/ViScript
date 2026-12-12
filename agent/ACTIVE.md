@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-631` · **ST-538/543/546/549/534/541/545/547/548 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 337/26 module · `1084` QUEUE (cuối `ST-538a` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-634` · **ST-550/551/552/553 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 340/26 module · `1088` QUEUE (cuối `ST-552` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,17 +28,17 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | `29261027` (tip R145; ST-549 `072ec820`, ST-538 `29261027`) | **ỔN ĐỊNH** | docs SQLite/Net/FS; HashIndex xoá-cuối (map −94%/set −96%); soundness generic (#252 đóng); fusion VM listbench −48,3% (13→6 ms). `1084` QUEUE, SO-NO `252 = 6/241/0/4/1`. Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-631`**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | `b6c673c1` (tip R146; ST-550 `027fe01c`, ST-553 `7c18969b`) | **ỔN ĐỊNH** | API 340 (`list.first/last`, `map.get`); F2 fusion listbench (×20 135→55 ms trên F1, canonical 2 ms); 4 ví dụ net/fs/sqlite + smoke 132/132; i18n chốt phase 1. `1088` QUEUE, SO-NO `252 = 6/241/0/4/1`. Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-634`**; `v0.2.0`/`v0.1.x` giữ nguyên. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1465 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 337`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 6/241/0/4/1 = 252`.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1465 dòng (`tyck/hop.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 340`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 6/241/0/4/1 = 252`.
 - **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
-> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..631`) · [`reports/R145-viscript.md`](reports/R145-viscript.md)
+> Chi tiết: [`DECISIONS.md`](DECISIONS.md) (`VD-590..634`) · [`reports/R146-viscript.md`](reports/R146-viscript.md)
 
 | Task | Trạng thái | Kết quả chính |
 |---|---|---|
@@ -46,7 +46,7 @@
 | **`ST-514l..n`** | **DONE** | Vá tiền-hợp-nhất: phantom đệ quy qua container/branch/trường (`hop_phantom.rs`), khử trùng `VS0302`, `ao_ctor` chỉ hoà-hợp ô ảo (lát n @ `42791b8b`). |
 | **`VD-599`/`VD-600`** | **DONE** | Đóng ST-514 + đảo Q2 (`VD-599`); Q-F/Q-A/Q-E + tag/release PAUSED (`VD-600`). |
 
-- **API-STD**: **337 hàm**, 26 module; `API-CODES` giữ 57.
+- **API-STD**: **340 hàm**, 26 module; `API-CODES` giữ 57.
 - **Cổng hiện hành (`VD-289`)**: `./vis-dev gate --fast` mỗi lát + `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) khi chạm compiler/runtime/VM; không soak dài/fuzz dài. (Số test cũ `4369/4369`, `577/577` là của đợt web `VD-589` — đã bỏ khỏi khối hiện hành, còn trong `R125`.)
 
 ## 3. Luật Cứng & Sóng kế tiếp

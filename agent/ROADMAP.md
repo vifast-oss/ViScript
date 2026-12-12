@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-538/543/546/549/534/541/545/547/548 đã đóng; `VD-601..631`; tag/release giữ PAUSED; API-STD 337/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R145-viscript.md`](reports/R145-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..631`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-550/551/552/553 đã đóng; `VD-601..634`; tag/release giữ PAUSED; API-STD 340/26; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R146-viscript.md`](reports/R146-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..634`) trước.
 
 ## 1. Mốc hiện hành
 
-- **`main`**: `29261027` — R145 gộp: docs **SQLite/Net/HTTP/FS** (ST-545/547/548, ví dụ chạy thật interp≡VM); **HashIndex xoá-cuối** (ST-543: map −94%, set −96%); **soundness generic** (ST-546 chặn `Box[M]→Box[dyn]`; ST-549 đóng #252 suy instantiation ctor generic); ghim Tier B #250 (ST-534); cổng **doc-python-smoke 25/25** (ST-541); **fusion VM `listbench`** (ST-538: −48,3% ×20, 13→6 ms canonical); `1084` hàng QUEUE (cuối `ST-538a` DONE); sổ SO-NO `252 = 6 mở / 241 đóng / 0 chuyển VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-631`**. (R144 trước đó: `d0fc2d7d` — set.add/remove 332→3 ms, docs API, 6 hàm math 331→337.)
+- **`main`**: `b6c673c1` — R146 gộp: **thêm `list.first`/`list.last`/`map.get`** (API-STD 337→340, ST-553); **F2 fusion đọc `acc = acc + xs[i]`** (ST-550: listbench VM 135→55 ms trên F1, pre-F1→F2 260→54 ms, canonical 13→2 ms); **4 ví dụ** net/http/fs/sqlite + mock, smoke **132/132** (ST-551); **chốt i18n phase 1** không mở `VIS_LANG` (ST-552); `1088` hàng QUEUE (cuối `ST-552` DONE); SO-NO `252 = 6 mở / 241 đóng / 0 VS3 / 4 không làm / 1 điều hướng`; Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-634`**. (R145 trước đó: `29261027` — docs SQLite/Net/FS, HashIndex xoá-cuối, soundness generic, F1 listbench −48%; `VD-631`.)
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.
