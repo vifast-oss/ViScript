@@ -64,6 +64,13 @@ Kết quả:
   1 dấu phẩy cuối tuple do `rustfmt`).
 - `allowlist R1-mềm`: 8 → 6 mục (xoá `vm/tests.rs`, `vm/fast_code.rs`).
 - 43 lib test `vis-vm` xanh; `cargo test --workspace` **4776/0/5**; `vis-diff 100000` **lech=0**.
+- **`fast_exec.rs` — thử tách, ĐO RỒI HOÀN NGUYÊN**: hai thiết kế (a) hàm trợ giúp
+  `Option<usize>` trong `fast_exec/{map_ds,map_get}.rs`, (b) `include!` nguyên khối `match`
+  (`fast_exec/match_fastop.rs`, token **y hệt** 15.420 ký tự) đều cho `.text` **cùng kích thước**
+  nhưng binary khác (build tất định — rebuild ra cùng md5) và **fib_iter chậm +2,4…+3,3%**
+  (6 vòng xen kẽ, 31–41 mẫu/lượt; `map_lookup` +1,3%, `fib_rec` −0,4%, `map_build` 0%).
+  Theo bất biến A/B ≤ 2% của `VD-764` ⇒ **revert**, `fast_exec.rs` giữ 1.130 dòng trong allowlist
+  (ratchet chặn phình; lát tách sâu cần refactor có đo lại riêng).
 
 ## 4. Kiểm chứng
 
