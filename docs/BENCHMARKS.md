@@ -5,6 +5,24 @@ Tài liệu này ghi lại kết quả đo **thực tế** của bộ 11 bài be
 
 > Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 11 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
 
+## Sóng 147 — bốn FastOp RAM trên benchmark vi mô (2026-12-12)
+
+Bốn superinstruction mới trong `vis-vm` (RAM-only, **không** đổi VBC1) đo trên `ps`
+i5-1235U, release, `taskset -c 2`, `median 7–9`, engine `vis-vm`, `--no-cache`:
+
+| Bài | Trước | Sau | Thay đổi | Lát |
+|---|---:|---:|---:|---|
+| `trim-matches` (2M scalar) | 22 ms | 8 ms | **−63,6%** | F3 bitmap BMP |
+| `mapbench` (100k) | 16 ms | 5 ms | **−68,8%** | F5 gộp 10 lệnh |
+| `map_lookup` (100k) | 21 ms | 12 ms | **−42,9%** | F6 gộp 18 lệnh |
+| `opt-bench` (100k) | 20 ms | 9 ms | **−55,0%** | F4 + F7 (global map) |
+| `listbench` / `writebench` / `sieve` / `fib_rec` | — | — | **0,0%** | đối chứng |
+
+- Sau F3–F7, các bài vi mô còn lại: `mapbench` 5 ms, `trim-matches` 8 ms, `opt-bench` 9 ms,
+  `map_lookup` 12 ms; `fib_rec` ~20 ms (đệ quy, chưa tối ưu thêm — ROI thấp).
+- Mọi bài giữ **stdout không đổi**; `vis-diff 100000` `lech=0` sau từng lát.
+- Bảng này là benchmark vi mô nội bộ, **không** thay bộ 11 bài so sánh đa ngôn ngữ bên dưới.
+
 ## Sóng 116 — bộ 11 bài (2026-12-09)
 
 Sóng 116 thêm bài `str_concat` (nối chuỗi trong vòng lặp) và tối ưu `s = s + "..."` bằng
