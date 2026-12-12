@@ -59,25 +59,40 @@ impl<'a> Checker<'a> {
                             );
                             return Type::Error;
                         }
-                        // **ST-612 (VD-679)**: `str + int` là lỗi phổ biến — gợi ý f-string/`str(x)`.
-                        let goi_y = if op == BinOp::Add
-                            && (matches!(l, Type::Str) != matches!(r, Type::Str))
-                        {
-                            " — gợi ý: ghép chuỗi bằng f-string \"…{x}\" hoặc `str(x)`"
+                        // **ST-625 (VD-691)**: hai vế **cùng kiểu** nhưng toán tử không hỗ trợ
+                        // (`bool + bool`, `"a" - "b"`, `1.5 % 2.0`) — câu "không cùng kiểu/đơn vị"
+                        // là sai; nói rõ kiểu không hỗ trợ.
+                        if l == r && !l.is_error_or_unknown() {
+                            self.diag(
+                                super::super::TOAN_TU,
+                                format!(
+                                    "toán tử `{}` không hỗ trợ kiểu `{}`",
+                                    op.text(),
+                                    self.show(l)
+                                ),
+                                span,
+                            );
                         } else {
-                            ""
-                        };
-                        self.diag(
-                            super::super::TOAN_TU,
-                            format!(
-                                "toán tử `{}`: `{}` và `{}` không cùng kiểu/đơn vị{}",
-                                op.text(),
-                                self.show(l),
-                                self.show(r),
-                                goi_y
-                            ),
-                            span,
-                        );
+                            // **ST-612 (VD-679)**: `str + int` là lỗi phổ biến — gợi ý f-string/`str(x)`.
+                            let goi_y = if op == BinOp::Add
+                                && (matches!(l, Type::Str) != matches!(r, Type::Str))
+                            {
+                                " — gợi ý: ghép chuỗi bằng f-string \"…{x}\" hoặc `str(x)`"
+                            } else {
+                                ""
+                            };
+                            self.diag(
+                                super::super::TOAN_TU,
+                                format!(
+                                    "toán tử `{}`: `{}` và `{}` không cùng kiểu/đơn vị{}",
+                                    op.text(),
+                                    self.show(l),
+                                    self.show(r),
+                                    goi_y
+                                ),
+                                span,
+                            );
+                        }
                         Type::Error
                     }
                 }
@@ -158,7 +173,7 @@ impl<'a> Checker<'a> {
                     return Type::Bool;
                 }
                 let (a, b) = num::promote(l, r, l_lit, r_lit);
-                if !self.same(&a, &b) || !num::ordered(&a) {
+                if !self.same(&a, &b) {
                     self.diag(
                         MISMATCH,
                         format!(
@@ -166,6 +181,13 @@ impl<'a> Checker<'a> {
                             self.show(l),
                             self.show(r)
                         ),
+                        span,
+                    );
+                } else if !num::ordered(&a) {
+                    // **ST-625 (VD-691)**: cùng kiểu nhưng không sắp được (vd `bool`) ⇒ câu rõ.
+                    self.diag(
+                        MISMATCH,
+                        format!("so sánh thứ tự không hỗ trợ `{}`", self.show(&a)),
                         span,
                     );
                 }

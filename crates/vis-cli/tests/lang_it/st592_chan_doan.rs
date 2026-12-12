@@ -188,3 +188,50 @@ fn range_khong_int_bao_vs0416_de_hieu() {
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "0\n1\n2\n");
 }
+
+#[test]
+fn toan_tu_cung_kieu_khong_ho_tro_bao_ro() {
+    for (tag, src, ma, thong, cam) in [
+        (
+            "bool-add",
+            "fn main():\n    print(true + true)\n",
+            "VS0414",
+            "không hỗ trợ kiểu `bool`",
+            "không cùng kiểu/đơn vị",
+        ),
+        (
+            "str-sub",
+            "fn main():\n    print(\"a\" - \"b\")\n",
+            "VS0414",
+            "không hỗ trợ kiểu `str`",
+            "không cùng kiểu/đơn vị",
+        ),
+        (
+            "float-rem",
+            "fn main():\n    print(1.5 % 2.0)\n",
+            "VS0414",
+            "không hỗ trợ kiểu `float`",
+            "không cùng kiểu/đơn vị",
+        ),
+        (
+            "bool-lt",
+            "fn main():\n    print(true < false)\n",
+            "VS0412",
+            "so sánh thứ tự không hỗ trợ `bool`",
+            "cần cùng kiểu sắp được",
+        ),
+    ] {
+        let (c, out, err) = chay(tag, src, &["check"]);
+        assert_eq!(c, 1, "[{tag}] phải đỏ: {out}{err}");
+        let all = format!("{out}{err}");
+        assert!(all.contains(ma), "[{tag}] cần {ma}: {all}");
+        assert!(all.contains(thong), "[{tag}] cần `{thong}`: {all}");
+        assert!(!all.contains(cam), "[{tag}] không được còn `{cam}`: {all}");
+    }
+
+    // Trộn số vẫn promote bình thường.
+    let ok = "fn main():\n    print(1 + 2.5)\n    print(1.0 < 2.0)\n";
+    let (c, out, err) = chay("num-mix", ok, &["run", "--no-cache", "--vm"]);
+    assert_eq!(c, 0, "phải chạy: {out}{err}");
+    assert_eq!(out, "3.5\ntrue\n");
+}
