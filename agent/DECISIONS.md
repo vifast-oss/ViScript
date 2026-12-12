@@ -10055,3 +10055,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bối cảnh**: `xu-ly-so-va-tien.md` thiếu/mơ hồ ở chia trộn kiểu, `math.*` float, thống kê `list[int]`, `sum_by`, in float và `NaN`. Cặp Iceman+Muse đo lại toàn bộ; Muse ghi 4 khối đã chạy.
 - **Sửa**: `/` luôn `float`; `+ - *` và so sánh trộn `int`/`float` **được phép** (chỉ `//`/`%` đòi hai `int`); `math.abs/min/max/pow` chỉ `float` (`2**10` cho int); `mean/median/stdev/sum_float` cần `list[float]`, đổi bằng `xs.map(x => float(x))` (không có `list.map`); `parse_float` nhận `.5`/`5.`/`+1.5`, chối `nan`/`inf`/`1e400`/khoảng trắng; thêm bẫy `int(float)` cắt về 0, `int(NaN/inf)` `VS0507`, `2**-1` `VS0501`, in float `2.0`→`2`, `-0.0`, `NaN < x` trap.
 - **Cổng docs**: `doc-python-smoke` **256 khối (1 skip)**; `docs-check` **477 liên kết / 98 tệp**.
+
+### VD-735 — ST-683: trang chuyển từ Go *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: bộ trang chuyển ngôn ngữ đã có Python/JS/Rust/Java; Go là nhóm còn thiếu, khác biệt lớn (`defer`, `nil`, `:=`, goroutine).
+- **Sản phẩm**: `docs/xu-ly-tu-go.md` — 7 mục, bảng dịch 14 dòng, 5 khối ```python tự chứa, 9 bẫy. Muse **GO** (5/5 khối `check` + parity VM=interp) và Beam **GO** sau khi thêm: `spawn` phải là **lời gọi** `spawn f(…)`, gửi kênh đã đóng `VS0504`, `chan(0)` rendezvous, quên `await` không quan sát kết quả.
+- **Link**: README/getting-started/lộ trình/cheat sheet.
+- **Cổng docs**: `doc-python-smoke` **261 khối (1 skip)**; `docs-check` **487 liên kết / 99 tệp**.
+
+### VD-736 — ST-684: sửa bảng phương thức lõi theo audit *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `docs/phuong-thuc-loi.md` trộn cách ghi hàm/method, khiến người đọc gọi `list.map(xs, …)`/`list.len(xs)` và nhận `VS0301`; `enumerate` ghi sai kiểu; `first/last` bị xếp nhầm chỉ-method; `map.has`/`str.len` không có hàm.
+- **Audit**: Muse **NO-GO** (8 nhóm lỗi, kèm probe); Beam **GO** sau khi sửa (phân loại chỉ-method/cả-hai/chỉ-hàm khớp nguồn 95%).
+- **Sửa**: câu đọc bảng đặt ở đầu tài liệu; `list`: chỉ-method `len get push map filter enumerate each stream join to_set`, cả hai `first last any all find is_empty sum` (hàm `sum` chỉ `list[int]`), chỉ-hàm+sugar `sort concat slice sum_by`; `enumerate -> list[tuple[int, T]]`; `str.len` chỉ-method; `map.has` ≡ `map.contains_key`; sugar map; set/stream/chan **toàn bộ chỉ-method**; tách hàng gộp `keys/values`, `len/is_empty`.
+- **Cổng docs**: 261 khối (1 skip); 487/99.
+
+### VD-737 — ST-685: gợi ý cụ thể cho lệch `list[int]`/`float` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `list.mean([1,2,3])` và `math.abs(-3)` bị `VS0412` chung “cần float, được int”; người mới không biết đổi cả list hay dùng bản `*_int`.
+- **Sửa**: `goi_y_kieu` trong `kiem_std` thay câu chung when only lệch: `list[float]` ↔ `list[int]` ⇒ gợi ý `xs.map(x => float(x))`; `math.abs/min/max/clamp/signum/pow` và `str.to_fixed` nhận `int` ⇒ gợi ý `*_int`/`**`/`float(n)`. Kiểu chưa biết giữ đường cũ.
+- **Test**: `stdlib_it/goi_y_kieu.rs` 2 ca; gate PASS, `vis-diff 100000` lech=0.
+
+### VD-738 — ST-686: sửa gợi ý truthiness `if xs:` / `if not xs:` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `if xs:` gợi ý `xs.is_empty()` — **sai nghĩa** (thiếu `not`); `if not xs:` chỉ báo “`not` cần bool” mà không gợi ý gì.
+- **Sửa**: `coerce_cond` nêu **cả hai** chiều (`not xs.is_empty()` cho khác rỗng, `xs.is_empty()` cho rỗng); `UnOp::Not` trên `list/set/map/str` thêm gợi ý `xs.is_empty()`.
+- **Test**: mở rộng `types_it/tyck_v2.rs` với `if not xs`; gate PASS, `vis-diff 100000` lech=0.

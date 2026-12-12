@@ -1057,6 +1057,10 @@ ROUNDS[150] = {
         "ST-680": "DONE: VIS_LANG mac dinh cho vis explain; test cli_it; gate PASS",
         "ST-681": "DONE: sua lambda x => ... tra () tren frame driver; 1 test parity",
         "ST-682": "DONE: sum_by/group_by choi khoa sai tai check; 3 test",
+        "ST-683": "DONE: trang docs/xu-ly-tu-go.md; 5 khoi parity; docs 261/487",
+        "ST-684": "DONE: sua bang phuong thuc loi theo audit; docs 261/487",
+        "ST-685": "DONE: goi y list[int]/float; 2 test; gate PASS, diff lech=0",
+        "ST-686": "DONE: goi y truthiness if xs / if not xs; test tyck_v2; gate PASS",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

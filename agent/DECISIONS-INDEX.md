@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-734`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-738`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **723** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **727** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -737,3 +737,7 @@
 | VD-732 | ST-682: `sum_by`/`group_by` chối khoá sai tại `check` | đã chốt | 10038 |
 | VD-733 | ST-678: trang chuyển từ Java | đã chốt | 10046 |
 | VD-734 | ST-679: số học và thống kê — sửa tài liệu theo đo thật | đã chốt | 10053 |
+| VD-735 | ST-683: trang chuyển từ Go | đã chốt | 10059 |
+| VD-736 | ST-684: sửa bảng phương thức lõi theo audit | đã chốt | 10066 |
+| VD-737 | ST-685: gợi ý cụ thể cho lệch `list[int]`/`float` | đã chốt | 10073 |
+| VD-738 | ST-686: sửa gợi ý truthiness `if xs:` / `if not xs:` | đã chốt | 10079 |

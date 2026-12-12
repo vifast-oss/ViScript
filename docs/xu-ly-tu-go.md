@@ -118,7 +118,7 @@ fn main():
 
 ## 6. Goroutine, kênh, `defer`
 
-- `spawn` chỉ nhận **tên hàm `async`**; `await` là điểm chờ (thay `WaitGroup`).
+- `spawn` chỉ nhận **lời gọi** hàm `async` (`spawn f(…)`, không phải tên trần); `await` là điểm chờ (thay `WaitGroup`). Không `await` thì kết quả không được quan sát.
 - `chan[T](n)` có sức chứa; `send`/`recv`/`close` là method; quên `close` có thể deadlock
   `VS0505`; không có `select` — dùng `select_recv*`/`select_send*` khi cần.
 - `defer` không có: đóng tệp/DB tường minh, hoặc gom vào hàm dọn dẹp.
@@ -149,7 +149,10 @@ fn main():
 - **Map thiếu khoá** — `m["z"]` trap `VS0503` exit 101; dùng `get`/`get_or`.
 - **`for k, v := range m`** — không tồn tại (`VS0201`); viết `for (k, v) in m`. `for e in m`
   cho cặp `[k, v]`, nhưng `e[0]` trên cặp là `VS0412` — dùng bóc mẫu `(k, v)`.
-- **Không `WaitGroup`** — `await` từng task; quên `close` kênh ⇒ deadlock `VS0505`.
+- **Không `WaitGroup`** — `await` từng task; quên `close` kênh ⇒ deadlock `VS0505`;
+  gửi vào kênh đã `close` ⇒ `VS0504`; `chan(0)` là rendezvous (gửi chặn tới khi có `recv`).
+- **`spawn f` thiếu `()`** — phải là lời gọi `spawn f(…)`; quên `await` thì task vẫn chạy nhưng
+  không ai đọc kết quả.
 - **`:=`** — `VS0201`, đổi thành `let`; gán lại `let` là `VS0413`.
 - **Chia số** — `7 / 2` là `3.5`; tràn `int` trap `VS0507`; `int(float)` cắt về 0.
 - **Module** — `use ./lib` gọi tên trần `gap("Go")`; `lib.gap()` là `VS0301`.

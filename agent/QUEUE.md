@@ -3094,3 +3094,7 @@ APPROVED 2026-11-14 Agent 0
 | ST-680 | **(ST-680 · `VD-730`) `VIS_LANG` mặc định cho `vis explain`** | ST-679 / VD-730 | 0,2 ngày | DONE | DONE: env vi/en/ja, `--lang` thắng, env lạ fallback vi; test cli_it; gate PASS |
 | ST-681 | **(ST-681 · `VD-731`) sửa lambda `x => …` trả `()` trên frame driver** | ST-680 / VD-731 | 0,3 ngày | DONE | DONE: `PushLast`→`SetLast`; test parity interp≡VM; gate PASS, diff lech=0 |
 | ST-682 | **(ST-682 · `VD-732`) `sum_by`/`group_by` chối khoá sai tại `check`** | ST-681 / VD-732 | 0,3 ngày | DONE | DONE: contextual typing + helper; 3 test; gate PASS, diff lech=0 |
+| ST-683 | **(ST-683 · `VD-735`) trang `docs/xu-ly-tu-go.md`** | ST-682 / VD-735 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối parity; 9 bẫy; Muse+Beam GO; docs 261/487 |
+| ST-684 | **(ST-684 · `VD-736`) sửa bảng phương thức lõi** | ST-683 / VD-736 | 0,3 ngày | DONE | DONE: phân loại method/hàm, enumerate tuple, map.has, set/stream/chan; docs 261/487 |
+| ST-685 | **(ST-685 · `VD-737`) gợi ý lệch `list[int]`/`float`** | ST-684 / VD-737 | 0,2 ngày | DONE | DONE: hint `xs.map(x => float(x))`, `*_int`, `**`, `float(n)`; 2 test; gate PASS, diff lech=0 |
+| ST-686 | **(ST-686 · `VD-738`) sửa gợi ý truthiness `if xs`/`if not xs`** | ST-685 / VD-738 | 0,2 ngày | DONE | DONE: cả hai chiều `is_empty`; test tyck_v2; gate PASS, diff lech=0 |

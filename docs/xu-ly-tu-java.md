@@ -29,7 +29,8 @@ Trang chi tiết: [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md),
 ## 2. `main`, kiểu nguyên thuỷ, vòng lặp
 
 - `main` nhận `argv: list[str]`; không có tên chương trình ở `argv[0]`, tham số sau `--`.
-- Không có `len(xs)` — dùng **method** `xs.len()`; `7 / 2` là `3.5` (float), `7 // 2` mới là `3`.
+- `len(xs)` vẫn chạy (builtin trần) nhưng **method** `xs.len()` là chuẩn; `7 / 2` là `3.5`
+  (float), `7 // 2` mới là `3`.
 
 ```python
 fn main(argv: list[str]):
@@ -78,7 +79,8 @@ fn main():
 ## 4. Collection, `StringBuilder`, `char`
 
 - `map`/`set` là **giá trị**; `Map.get` trả `Option`, `get_or` trả mặc định.
-- `list` là **COW**: `xs.push(3)` trả list mới; `var xs` mới sửa tại chỗ.
+- `list` là **COW**: `xs.push(3)` trả **bản mới**, bản cũ không đổi; chỉ khi `xs` khai `var`
+  thì `xs.push(3)` mới sửa tại chỗ.
 - Không có `char[]`; `'a'` là `char` và **khác** `str`. Lấy ký tự: `s.char_at(i)` → `str?`.
 
 ```python

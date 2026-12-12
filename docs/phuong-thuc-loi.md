@@ -120,7 +120,8 @@ fn main():
 | `is_empty` | `map.is_empty(map[K, V]) -> bool` | cả hàm và method |
 | `get` | `map.get(map[K, V], K) -> V?` | khoá so **cấu trúc**; thiếu ⇒ `None`; cả hàm và method |
 | `has` | `m.has(K) -> bool` (method) | hàm thật là `map.contains_key(m, K)` |
-| `keys` / `values` | `map.keys(map[K, V]) -> list[K]` | **thứ tự chèn** (cả hai engine); cả hàm và method |
+| `keys` | `map.keys(map[K, V]) -> list[K]` | **thứ tự chèn** (cả hai engine); cả hàm và method |
+| `values` | `map.values(map[K, V]) -> list[V]` | cùng thứ tự chèn với `keys`; cả hàm và method |
 
 ```python
 fn main():
@@ -140,7 +141,8 @@ fn main():
 
 | Phương thức | Chữ ký | Ghi chú |
 |---|---|---|
-| `len` / `is_empty` | `set.len(set[T]) -> int` | |
+| `len` | `s.len() -> int` (method) | số phần tử |
+| `is_empty` | `s.is_empty() -> bool` (method) | |
 | `has` | `set.has(set[T], T) -> bool` | so cấu trúc |
 | `add` / `remove` | `set.add(set[T], T) -> set[T]` | trả **bản mới** |
 | `union` / `intersect` / `diff` | `set.<tên>(set[T], set[T]) -> set[T]` | hợp / giao / hiệu |

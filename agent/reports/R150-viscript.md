@@ -562,3 +562,24 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - Sửa `xu-ly-so-va-tien`: `/` luôn float, trộn int/float được phép (trừ `//`/`%`), `math.*` float, `list[int]`→`float[x]` bằng `xs.map`, `sum_by`, bẫy in float/NaN/`int()`.
 - `doc-python-smoke` 256 khối (1 skip); `docs-check` 477/98.
+
+## 89. Phụ lục — trang Go (`ST-683`, `VD-735`)
+
+- `docs/xu-ly-tu-go.md`: 7 mục, bảng dịch 14 dòng, 5 khối parity VM=interp, 9 bẫy.
+- Beam bổ sung: `spawn f(…)` phải là lời gọi, gửi kênh đóng `VS0504`, `chan(0)` rendezvous, quên `await`.
+- `doc-python-smoke` 261 khối (1 skip); `docs-check` 487/99.
+
+## 90. Phụ lục — sửa bảng phương thức (`ST-684`, `VD-736`)
+
+- Phân loại chỉ-method/cả-hai/chỉ-hàm; `enumerate -> list[tuple[int, T]]`; `str.len`/`map.has` không có hàm; set/stream/chan toàn bộ chỉ-method; tách hàng gộp.
+- Muse NO-GO → sửa; Beam GO (95%); docs 261/487.
+
+## 91. Phụ lục — gợi ý `list[int]`/`float` (`ST-685`, `VD-737`)
+
+- `list.mean/median/stdev/sum_float` nhận `list[int]` ⇒ `VS0412` kèm `xs.map(x => float(x))`.
+- `math.abs/min/max/clamp/signum/pow`, `str.to_fixed` nhận `int` ⇒ gợi ý `*_int`/`**`/`float(n)`; test `goi_y_kieu.rs`; gate PASS, diff lech=0.
+
+## 92. Phụ lục — truthiness `if xs`/`if not xs` (`ST-686`, `VD-738`)
+
+- `if xs:` gợi ý đúng `not xs.is_empty()` (trước đây thiếu `not`); `if not xs:` thêm gợi ý `xs.is_empty()`.
+- Test `types_it/tyck_v2.rs`; gate PASS, `vis-diff 100000` lech=0.

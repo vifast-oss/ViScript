@@ -66,7 +66,7 @@ fn main():
 `min/max/clamp` (float) và `min_int/max_int/clamp_int`, `gcd/lcm/is_prime`,
 `is_finite/is_inf/is_nan`, hằng `pi()/e()`. Hàm float trả `float`; `sqrt(-1)` là `NaN`,
 `pow(10.0, 400.0)` là `inf` (không trap). `abs/min/max/pow` **chỉ nhận `float`** —
-`math.pow(2, 10)` là `VS0412`; luỹ thừa `int` dùng toán tử `2**10`.
+`math.pow(2, 10)` là `VS0412` **kèm gợi ý**; luỹ thừa `int` dùng toán tử `2**10`.
 
 ```python
 use std.math
@@ -85,7 +85,7 @@ fn main():
 
 `list.mean`/`median`/`stdev`/`sum_float` nhận **`list[float]`** và trả `Option[float]`
 (riêng `sum_float` trả `float`); `stdev` là **độ lệch chuẩn dân số** (chia `n`, không phải
-`n-1`). `list[int]` bị `VS0412` — đổi bằng **method** `xs.map(x => float(x))` (không có
+`n-1`). `list[int]` bị `VS0412` kèm gợi ý — đổi bằng **method** `xs.map(x => float(x))` (không có
 `list.map(xs, …)` — `VS0301`). Khoảng tin cậy 95% xấp xỉ `mean ± 1.96·stdev/√n`.
 
 ```python
