@@ -29,6 +29,60 @@ fn err_res(msg: String) -> R<Value> {
     Ok(Value::err(Value::ban_ghi_error(msg, None)))
 }
 
+/// **ST-731a (VD-765)** — nguồn CSPRNG của HĐH: `/dev/urandom` trên Unix (0 dep, 0 `unsafe`).
+#[cfg(unix)]
+fn doc_ngau_nhien(n: usize) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    let mut f = std::fs::File::open("/dev/urandom")?;
+    let mut out = vec![0u8; n];
+    f.read_exact(&mut out)?;
+    Ok(out)
+}
+
+#[cfg(not(unix))]
+fn doc_ngau_nhien(_n: usize) -> std::io::Result<Vec<u8>> {
+    Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "không có /dev/urandom trên nền này",
+    ))
+}
+
+/// Base64url **không padding** (RFC 4648 §5).
+fn base64url(bs: &[u8]) -> String {
+    const B: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let mut out = String::with_capacity(bs.len().div_ceil(3) * 4);
+    for c in bs.chunks(3) {
+        let b0 = c[0] as u32;
+        let b1 = *c.get(1).unwrap_or(&0) as u32;
+        let b2 = *c.get(2).unwrap_or(&0) as u32;
+        out.push(B[(b0 >> 2) as usize] as char);
+        out.push(B[(((b0 & 3) << 4) | (b1 >> 4)) as usize] as char);
+        if c.len() > 1 {
+            out.push(B[(((b1 & 15) << 2) | (b2 >> 6)) as usize] as char);
+        }
+        if c.len() > 2 {
+            out.push(B[(b2 & 63) as usize] as char);
+        }
+    }
+    out
+}
+
+fn uuid_v4_tu(bs: &[u8; 16]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut b = *bs;
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    let mut out = String::with_capacity(36);
+    for (i, x) in b.iter().enumerate() {
+        if matches!(i, 4 | 6 | 8 | 10) {
+            out.push('-');
+        }
+        out.push(HEX[(x >> 4) as usize] as char);
+        out.push(HEX[(x & 0x0f) as usize] as char);
+    }
+    out
+}
+
 fn bytes_tu_list_result(v: &Value) -> Result<Vec<u8>, String> {
     let xs = match v {
         Value::List(xs) => xs.as_ref(),
@@ -201,6 +255,45 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 Err(e) => err_res(format!("crypto.hex_decode: {e}")),
             }
         }
+        StdId::CryptoRandomBytes => {
+            let n = so(name, &args[0], 0, span)?;
+            if !(1..=65536).contains(&n) {
+                return err_res(format!("{name}: n phải trong 1..=65536, được {n}"));
+            }
+            if !cfg!(unix) {
+                return Err(khong_host(name, span));
+            }
+            match doc_ngau_nhien(n as usize) {
+                Ok(bs) => Ok(Value::ok(Value::Bytes(bs))),
+                Err(e) => err_res(format!("{name}: không đọc được nguồn ngẫu nhiên: {e}")),
+            }
+        }
+        StdId::CryptoRandomToken => {
+            let n = so(name, &args[0], 0, span)?;
+            if !(1..=65536).contains(&n) {
+                return err_res(format!("{name}: n phải trong 1..=65536, được {n}"));
+            }
+            if !cfg!(unix) {
+                return Err(khong_host(name, span));
+            }
+            match doc_ngau_nhien(n as usize) {
+                Ok(bs) => Ok(Value::ok(Value::Str(base64url(&bs)))),
+                Err(e) => err_res(format!("{name}: không đọc được nguồn ngẫu nhiên: {e}")),
+            }
+        }
+        StdId::CryptoUuidV4 => {
+            if !cfg!(unix) {
+                return Err(khong_host(name, span));
+            }
+            match doc_ngau_nhien(16) {
+                Ok(bs) => {
+                    let mut b = [0u8; 16];
+                    b.copy_from_slice(&bs);
+                    Ok(Value::ok(Value::Str(uuid_v4_tu(&b))))
+                }
+                Err(e) => err_res(format!("{name}: không đọc được nguồn ngẫu nhiên: {e}")),
+            }
+        }
         _ => unreachable!("dispatch::crypto::goi chỉ nhận StdId::Crypto*"),
     }
 }
@@ -250,5 +343,76 @@ mod tests {
         assert_eq!(hex_lower(&[0x00, 0x0f, 0xff]), "000fff");
         let m = hmac_sha256(b"k", b"m");
         assert_eq!(hex_lower(&m).len(), 64);
+    }
+
+    #[test]
+    fn base64url_khong_padding() {
+        assert_eq!(base64url(b""), "");
+        assert_eq!(base64url(&[0x00]), "AA");
+        assert_eq!(base64url(&[0xfb, 0xff]), "-_8");
+        assert_eq!(base64url(b"ViScript"), "VmlTY3JpcHQ");
+    }
+
+    #[test]
+    fn uuid_v4_dat_bit_va_chu_thuong() {
+        let id = uuid_v4_tu(&[0u8; 16]);
+        assert_eq!(id.len(), 36);
+        assert_eq!(&id[14..15], "4");
+        assert!(matches!(&id[19..20], "8" | "9" | "a" | "b"));
+        assert_eq!(id, "00000000-0000-4000-8000-000000000000");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn random_bytes_domain_va_token_charset() {
+        use vis_hir::stdlib::StdId;
+        use vis_syntax::Span;
+        let span = Span::default();
+        let goi_ok = |id, n| goi(id, &[Value::Int(n)], span).expect("không trap");
+        // miền n: 0 và 65537 là Err **dữ liệu**, không trap.
+        for n in [0, -1, 65537] {
+            let v = goi_ok(StdId::CryptoRandomBytes, n);
+            let Value::Enum(e) = v else {
+                panic!("phải là Result")
+            };
+            assert_eq!(e.variant.as_ref(), "Err", "n={n}");
+        }
+        let v = goi_ok(StdId::CryptoRandomBytes, 16);
+        let Value::Enum(e) = v else {
+            panic!("phải là Result")
+        };
+        assert_eq!(e.variant.as_ref(), "Ok");
+        let Value::Bytes(a) = &e.args.as_slice()[0] else {
+            panic!("phải bytes")
+        };
+        assert_eq!(a.len(), 16);
+        let v2 = goi_ok(StdId::CryptoRandomBytes, 16);
+        let Value::Enum(e2) = v2 else {
+            panic!("phải là Result")
+        };
+        let Value::Bytes(b) = &e2.args.as_slice()[0] else {
+            panic!("phải bytes")
+        };
+        assert_ne!(a, b, "hai lần 16 byte phải khác (2^-128)");
+        let v = goi_ok(StdId::CryptoRandomToken, 32);
+        let Value::Enum(e) = v else {
+            panic!("phải là Result")
+        };
+        let Value::Str(tok) = &e.args.as_slice()[0] else {
+            panic!("phải str")
+        };
+        assert_eq!(tok.len(), 43);
+        assert!(tok
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_'));
+        let v = goi(StdId::CryptoUuidV4, &[], span).expect("không trap");
+        let Value::Enum(e) = v else {
+            panic!("phải là Result")
+        };
+        let Value::Str(id) = &e.args.as_slice()[0] else {
+            panic!("phải str")
+        };
+        assert_eq!(id.len(), 36);
+        assert_eq!(&id[14..15], "4");
     }
 }

@@ -169,6 +169,9 @@ std_registry! {
     TimeSleepMs => "time.sleep_ms": [Ty::Int] -> Ty::ResultUnitStr,
     TimeParseDuration => "time.parse_duration": [Ty::Str] -> Ty::ResultIntErr,
     TimeFormatDuration => "time.format_duration": [Ty::Int] -> Ty::ResultStrErr,
+    TimeWeekday => "time.weekday": [Ty::Int] -> Ty::Int,
+    TimeAddDays => "time.add_days": [Ty::Int, Ty::Int] -> Ty::ResultIntErr,
+    TimeParts => "time.parts": [Ty::Int] -> Ty::ResultMapStrIntErr,
     // ----- std.crypto -----
     CryptoSha256 => "crypto.sha256": [Ty::Str] -> Ty::Str,
     CryptoSha256Bytes => "crypto.sha256_bytes": [Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
@@ -179,6 +182,9 @@ std_registry! {
     CryptoCtEq => "crypto.ct_eq": [Ty::Str, Ty::Str] -> Ty::Bool,
     CryptoHexEncode => "crypto.hex_encode": [Ty::List(&Ty::Int)] -> Ty::ResultStrErr,
     CryptoHexDecode => "crypto.hex_decode": [Ty::Str] -> Ty::ResultListIntErr,
+    CryptoRandomBytes => "crypto.random_bytes": [Ty::Int] -> Ty::ResultBytesErr,
+    CryptoRandomToken => "crypto.random_token": [Ty::Int] -> Ty::ResultStrErr,
+    CryptoUuidV4 => "crypto.uuid_v4": [] -> Ty::ResultStrErr,
     // ----- std.json -----
     JsonEncode => "json.encode": [Ty::Var(0)] -> Ty::ResultStrErr,
     JsonEncodePretty => "json.encode_pretty": [Ty::Var(0)] -> Ty::ResultStrErr,
@@ -382,6 +388,8 @@ std_registry! {
     // ----- std.proc (Sóng 126, VD-523) -----
     ProcRun => "proc.run": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultMapStrErr,
     ProcRunWith => "proc.run_with": [Ty::Str, Ty::ListStr, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultMapStrErr,
+    ProcPid => "proc.pid": [] -> Ty::Int,
+    ProcExit => "proc.exit": [Ty::Int] -> Ty::Never,
     // ----- std.bytes (Sóng 131, VD-528) -----
     BytesLen => "bytes.len": [Ty::Bytes] -> Ty::Int,
     BytesSlice => "bytes.slice": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::Bytes,

@@ -133,10 +133,14 @@ Chạy `echo` ⇒ `code=0`; `sh -c "exit 7"` ⇒ `code=7`, `ok=false` nhưng v�
 |---|---|
 | `main` trả `int` (kể cả 7) | **0** — `int` bị bỏ qua |
 | `main -> Result` trả `Err` | 1 |
+| `proc.exit(n)` với `0 <= n <= 255` | **n** (xả stdout đã đệm trước khi thoát) |
 | trap `VS05xx`/`panic` | 101 |
 | thiếu quyền/host (`VS0604`) | 2 |
 
-Không có `proc.exit`; muốn thoát khác 0 hãy cho `main` trả `Result` và trả `Err`.
+`proc.exit(code)` dừng **ngay** (không chạy câu lệnh sau), mã `0..=255`; ngoài miền là trap
+`VS0501`, không thoát. `proc.pid()` trả PID hiện tại (`int`, WASI `0`). Cả hai **không** cần
+`cap[Proc]` vì không chạm tiến trình ngoài. Muốn thoát 1 cách "sạch" theo kiểu `Result` vẫn có
+thể cho `main` trả `Result`.
 
 Bẫy thường gặp:
 
@@ -146,7 +150,8 @@ Bẫy thường gặp:
 - **`read_stdin` lossy UTF-8**, còn **`read_line` trả `Err`** với byte lạ; cả hai chặn trong
   frame `async`.
 - **`log`/`eprint*` ra stderr**: test chỉ đọc stdout sẽ không thấy; bắt riêng stderr.
-- **`proc.*` cần `cap[Proc]`**, không shell, `exit != 0` vẫn `Ok`.
+- **`proc.run`/`run_with` cần `cap[Proc]`**, không shell, `exit != 0` vẫn `Ok`; `proc.pid/exit`
+  không cần cap nhưng `proc.exit` bỏ qua mọi mã ngoài `0..=255` (trap `VS0501`).
 - **`env.vars`/`os`/`arch`/`temp_dir` phụ thuộc máy** — đừng in thô trong tài liệu/test.
 
 Hướng dẫn CLI đầy đủ: [`cli.md`](cli.md); mẫu chạy được:

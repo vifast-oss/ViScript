@@ -32,6 +32,26 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let stdin = chuoi(name, &args[2], 2, span)?;
             ket_qua(host.ngoai_day_du(cmd, &ds, stdin, span), name, span)
         }
+        StdId::ProcPid => {
+            // WASI không có khái niệm PID; tài liệu ghi 0 = không xác định.
+            let pid = if cfg!(target_arch = "wasm32") {
+                0
+            } else {
+                std::process::id() as i64
+            };
+            Ok(Value::Int(pid))
+        }
+        StdId::ProcExit => {
+            let code = so(name, &args[0], 0, span)?;
+            if !(0..=255).contains(&code) {
+                return Err(loi(
+                    format!("`{name}`: mã thoát phải trong 0..=255, được {code}"),
+                    span,
+                ));
+            }
+            host.exit_now(code as i32);
+            Ok(Value::Unit)
+        }
         StdId::ProcRunWith => {
             if host.sched().borrow().frame.enabled {
                 return Ok(Value::err(Value::ban_ghi_error(

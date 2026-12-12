@@ -291,6 +291,7 @@ pub(crate) mod chung {
             | Ty::ResultListListStrErr
             // **Sóng 125 (VD-522)**: `Result[map[str, str], Error]` là kiểu **trả** của `url.parse`.
             | Ty::ResultMapStrErr
+            | Ty::ResultMapStrIntErr
             // **Sóng 132 (VD-529)** — `bool?`/`Json?`/`list[Json]?`/`map[str,Json]?` là kiểu trả.
             | Ty::OptBool
             | Ty::OptJson

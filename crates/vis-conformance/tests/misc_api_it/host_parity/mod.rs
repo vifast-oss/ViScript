@@ -24,7 +24,7 @@ use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
 /// 93 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 95] = [
+pub const HOST_69: [&str; 98] = [
     // fs (28 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines)
     "fs.append",
     "fs.canonicalize",
@@ -116,7 +116,7 @@ pub const HOST_69: [&str; 95] = [
     "http.get_timeout",
     "http.head",
     "http.head_timeout",
-    // time (5)
+    // time (8 — VD-765 weekday/add_days/parts)
     "time.format",
     "time.format_utc",
     "time.format_duration",
@@ -126,6 +126,9 @@ pub const HOST_69: [&str; 95] = [
     "time.parse_duration",
     "time.parse_utc",
     "time.sleep_ms",
+    "time.weekday",
+    "time.add_days",
+    "time.parts",
 ];
 
 /// **Mọi script thật sự được chạy** trong harness (tag, nguồn) — nguồn duy nhất cho test khoá
@@ -353,7 +356,7 @@ fn phu_du_83_ham_host() {
     tu_all.sort_unstable();
     let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 95, "StdId host phải đúng 95: {tu_all:?}");
+    assert_eq!(tu_all.len(), 98, "StdId host phải đúng 98: {tu_all:?}");
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 
@@ -439,6 +442,11 @@ fn main():
     match time.format_duration(d):
         Ok(s): print(s == "1h30m")
         Err(_): print("format err")
+    print(time.weekday(ms2))
+    print(time.add_days(ms2, 1))
+    match time.parts(ms2):
+        Ok(m): print(m["year"])
+        Err(_): print(-1)
 "#;
 
 /// **ST-315d / ST-400a** — hàm `time` parity + bất biến đồng hồ + 3 hàm UTC thuần.
@@ -447,7 +455,7 @@ fn time_hai_ham_parity_bat_bien() {
     let d = tam("time");
     let (out, err) = hai_duong(&d, "time", SRC_TIME);
     assert_eq!(
-        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n",
+        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n1\nOk(1796169600000)\n2026\n",
         "time: {err}"
     );
 }

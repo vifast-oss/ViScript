@@ -13,6 +13,17 @@ use vis_core::value::Value;
 pub trait Host {
     /// Bộ đệm `stdout` của chương trình.
     fn out(&mut self) -> &mut String;
+
+    /// **ST-731a (VD-765)** — `proc.exit(code)`: xả bộ đệm stdout + stderr rồi kết thúc tiến trình.
+    /// Host nhúng/LSP có thể override để không giết tiến trình chủ.
+    fn exit_now(&mut self, code: i32) {
+        let s = std::mem::take(self.out());
+        print!("{s}");
+        use std::io::Write;
+        let _ = std::io::stdout().flush();
+        let _ = std::io::stderr().flush();
+        std::process::exit(code);
+    }
     /// Gọi một giá trị hàm (closure/builtin) với đối số đã đánh giá.
     fn call(&mut self, f: &Value, args: Vec<Value>, span: Span) -> vis_core::trap::R<Value>;
     /// **ST-419a (VD-501)**: gọi hàm 1 đối số không cấp phát `Vec` trên đường nóng (`stream`/`sort_by`).

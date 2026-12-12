@@ -88,19 +88,19 @@ fn main():
 | `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records` |
 | `std.toml` | TOML subset | `decode`, `encode` |
 | `std.ini` | INI phẳng | `parse`, `encode` |
-| `std.time` | Thời gian UTC | `now_ms`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms` |
+| `std.time` | Thời gian UTC | `now_ms`, `monotonic_ms`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
 | `std.url` | URL/query | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
 | `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `exp2`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
 | `std.bytes` | Byte thô | `from_str`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
-| `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
+| `std.crypto` | Băm/HMAC + CSPRNG | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode`, `random_bytes`, `random_token`, `uuid_v4` |
 | `std.hash` | Checksum (không mật mã) | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
 | `std.base64` | Base64 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |
 | `std.env` | Môi trường | `get`, `get_or`, `require`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
 | `std.io` | Vào/ra | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
 | `std.args` | Tham số CLI | `parse`, `help` |
 | `std.log` | Log stderr | `debug`, `info`, `warn`, `error`, `with_fields` |
-| `std.proc` | Tiến trình ngoài | `run`, `run_with` |
+| `std.proc` | Tiến trình ngoài | `run`, `run_with`, `pid`, `exit` |
 | `std.net` | TCP | `listen`, `accept`, `connect`, `read`, `write`, `close` |
 | `std.http` | HTTP client | `get`, `get_json`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete` |
 | `std.sqlite` | SQLite | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `as_int`, `as_str`, `as_float`, `row_maps` |
@@ -589,11 +589,21 @@ Mẫu: [`../vi-du/bytes-bam.vis`](../vi-du/bytes-bam.vis).
 CRC-32 chạy được: [`../vi-du/hash-crc32.vis`](../vi-du/hash-crc32.vis).
 Ví dụ chạy được: [`../vi-du/crypto-hmac.vis`](../vi-du/crypto-hmac.vis) (MAC đúng RFC) và [`../vi-du/rand-mo-phong.vis`](../vi-du/rand-mo-phong.vis). Hướng dẫn thực hành ngẫu nhiên/băm/base64 (seed tất định, HMAC, `ct_eq`, URL-safe): [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
 
+**CSPRNG** (ADR-015, `VD-765`): `crypto.random_bytes(n)` → `Result[bytes, Error]`,
+`crypto.random_token(n)` → `Result[str, Error]` (base64url không padding, `n` byte ngẫu nhiên),
+`crypto.uuid_v4()` → `Result[str, Error]`; `n` phải trong `1..=65536`, ngoài miền là `Err`
+**dữ liệu**. Nguồn là `/dev/urandom` (Unix, 0 dep, 0 `unsafe`); Windows/WASI trả trap `VS0604`
+trong sóng này. Khác `rand.*` (PRNG tất định, hợp mô phỏng/test): **không** dùng `rand.*` cho
+token/khoá/nonce. Ví dụ: [`../vi-du/crypto-ngau-nhien.vis`](../vi-du/crypto-ngau-nhien.vis).
+
 ### 4.8. CLI, môi trường, log, tiến trình
 
 `args.parse` nhận spec `"long|short:kind=default"` và trả cây `Json`; `log.*` ghi
 stderr, lọc bằng `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json`; `proc.run` chạy argv trực
-tiếp, **không qua shell**, và trả map `stdout/stderr/code/ok`.
+tiếp, **không qua shell**, và trả map `stdout/stderr/code/ok`. `proc.pid()` trả PID hiện tại
+(`int`, WASI trả `0`); `proc.exit(code)` xả stdout đã đệm rồi dừng **ngay** với mã `0..=255`
+(ngoài miền là trap `VS0501`) — dùng cho CLI cần mã thoát chính xác, không thay `return` của
+`main` khi chỉ cần 0/1.
 
 ```python
 use std.args

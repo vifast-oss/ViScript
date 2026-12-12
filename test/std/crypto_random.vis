@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.bytes
+use std.crypto
+
+fn main():
+    match crypto.random_bytes(16):
+        Ok(b): print(bytes.len(b) == 16)
+        Err(_): print("Err")
+    match crypto.random_token(32):
+        Ok(s): print(s.len() == 43)
+        Err(_): print("Err")
+    match crypto.uuid_v4():
+        Ok(u):
+            print(u.len() == 36)
+            print(u.slice(14, 15) == "4")
+        Err(_): print("Err")
+    match crypto.random_bytes(0):
+        Ok(_): print("Ok")
+        Err(_): print("Err")
+    match crypto.random_bytes(65537):
+        Ok(_): print("Ok")
+        Err(_): print("Err")

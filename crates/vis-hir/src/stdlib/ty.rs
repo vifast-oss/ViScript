@@ -97,6 +97,8 @@ pub enum Ty {
     ResultListListStrErr,
     /// **Sóng 125 (VD-522)** — `Result[map[str, str], Error]` (`std.url.parse`).
     ResultMapStrErr,
+    /// **ST-731a (VD-765)** — `Result[map[str, int], Error]` (`std.time.parts`).
+    ResultMapStrIntErr,
     /// **VD-267** — `never`: kiểu của biểu thức **không bao giờ cho giá trị** (`panic(…)`).
     /// Chỉ dùng cho chữ ký builtin trần ([`crate::stdlib::BUILTIN_FUNCS`]); `std.*` chưa có hàm nào
     /// trả `never`.
@@ -215,6 +217,10 @@ impl Ty {
             // **Sóng 125 (VD-522)** — `Result[map[str, str], Error]` (`std.url.parse`).
             Ty::ResultMapStrErr => Type::Result(
                 Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Str))),
+                Box::new(Self::Error.sang_type()),
+            ),
+            Ty::ResultMapStrIntErr => Type::Result(
+                Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Int))),
                 Box::new(Self::Error.sang_type()),
             ),
             // **VD-267** — `panic(…)` phân kỳ: kiểu `never` (khớp mọi kiểu đích ở `coerce`).
@@ -340,6 +346,7 @@ impl Ty {
             Ty::ResultListRowSetErr => "Result[list[RowSet], Error]",
             Ty::ResultListListStrErr => "Result[list[list[str]], Error]",
             Ty::ResultMapStrErr => "Result[map[str, str], Error]",
+            Ty::ResultMapStrIntErr => "Result[map[str, int], Error]",
             // **VD-267**
             Ty::Never => "never",
             // **VD-270 (strfind)**
@@ -428,6 +435,7 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultListRowSetErr => "Result[list[RowSet], Error]".to_string(),
         Ty::ResultListListStrErr => "Result[list[list[str]], Error]".to_string(),
         Ty::ResultMapStrErr => "Result[map[str, str], Error]".to_string(),
+        Ty::ResultMapStrIntErr => "Result[map[str, int], Error]".to_string(),
         Ty::Never => "never".to_string(),
         Ty::OptInt => "int?".to_string(),
         Ty::ResultListIntErr => "Result[list[int], Error]".to_string(),

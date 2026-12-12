@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.time
+print(time.weekday(0))
+print(time.weekday(-1))
+print(time.weekday(86_400_000))
+print(time.weekday(-172_800_000))

@@ -240,6 +240,10 @@ for engine in interp vm; do
     expect_grep loi-da-ngu-ja "$engine" vi-du/loi-da-ngu.vis "E_CFG/ja: 設定が不正です"
     expect_grep loi-da-ngu-khac "$engine" vi-du/loi-da-ngu.vis "E_KHAC/ja: 不明なエラー (E_KHAC)"
     expect_grep loi-da-ngu-error "$engine" vi-du/loi-da-ngu.vis "Error.message: invalid configuration"
+    # ST-731a (VD-765) — CSPRNG + pid + thời gian dân dụng, cả hai engine.
+    expect_grep crypto-ngau-nhien-bytes "$engine" vi-du/crypto-ngau-nhien.vis "bytes=16 hex=32"
+    expect_grep crypto-ngau-nhien-uuid "$engine" vi-du/crypto-ngau-nhien.vis "uuid v4: 36 ký tự, v4=true"
+    expect_grep crypto-ngau-nhien-weekday "$engine" vi-du/crypto-ngau-nhien.vis "thứ của 1970-01-01: 3"
     # http-get cần mock python riêng ở 127.0.0.1:8765 (vi-du/http-mock.py) — cổng cố định dễ
     # đụng khi chạy song song, script chưa có hạ tầng tiến trình nền nên CHƯA đăng ký;
     # lớp phủ http hermetic đã có ở crates/vis-cli/tests/net_pkg_it/http_v2.rs.

@@ -212,7 +212,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::PathWithStem) => path_d::goi(id, args, span),
         StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc | StdId::TimeFormat
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::TimeParseDuration
-        | StdId::TimeFormatDuration | StdId::JsonEncode | StdId::JsonEncodePretty
+        | StdId::TimeFormatDuration | StdId::TimeWeekday | StdId::TimeAddDays
+        | StdId::TimeParts | StdId::JsonEncode | StdId::JsonEncodePretty
         | StdId::JsonDecode | StdId::JsonDecodeLines | StdId::JsonEncodeLines => {
             dispatch::time_json::goi(id, args, span)
         }
@@ -235,7 +236,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CsvColumn => {
             dispatch::csv::goi(id, args, span)
         }
-        id @ (StdId::ProcRun | StdId::ProcRunWith) => dispatch::proc::goi(host, id, args, span),
+        id @ (StdId::ProcRun | StdId::ProcRunWith | StdId::ProcPid | StdId::ProcExit) => {
+            dispatch::proc::goi(host, id, args, span)
+        }
         StdId::RegexIsValid
         | StdId::RegexEscape
         | StdId::RegexIsMatch
@@ -284,9 +287,10 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CryptoHmacSha512
         | StdId::CryptoCtEq
         | StdId::CryptoHexEncode
-        | StdId::CryptoHexDecode => {
-            dispatch::crypto::goi(id, args, span)
-        }
+        | StdId::CryptoHexDecode
+        | StdId::CryptoRandomBytes
+        | StdId::CryptoRandomToken
+        | StdId::CryptoUuidV4 => dispatch::crypto::goi(id, args, span),
         id @ (StdId::TomlDecode | StdId::TomlEncode) => dispatch::toml::goi(id, args, span),
         id @ (StdId::ArgsParse | StdId::ArgsHelp) => dispatch::args::goi(id, args, span),
         id @ (StdId::LogDebug | StdId::LogInfo | StdId::LogWarn | StdId::LogError | StdId::LogWithFields) => dispatch::log::goi(host, id, args, span),

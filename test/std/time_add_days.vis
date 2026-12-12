@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.time
+
+fn in_ra(v: Result[int, Error]):
+    match v:
+        Ok(n): print(n)
+        Err(_): print("Err")
+
+fn main():
+    in_ra(time.add_days(0, 0))
+    in_ra(time.add_days(0, 1))
+    in_ra(time.add_days(0, -1))
+    in_ra(time.add_days(253_402_300_799_999, 1))
+    in_ra(time.add_days(0, 9223372036854775807))

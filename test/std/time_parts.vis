@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.time
+
+fn in_ra(ms: int):
+    match time.parts(ms):
+        Ok(m):
+            let y = m["year"]
+            let mo = m["month"]
+            let d = m["day"]
+            let h = m["hour"]
+            let mi = m["minute"]
+            let s = m["second"]
+            let milli = m["millisecond"]
+            let wd = m["weekday"]
+            print("{y}-{mo}-{d} {h}:{mi}:{s}.{milli} {wd}")
+        Err(_): print("Err")
+
+fn main():
+    in_ra(0)
+    match time.from_utc(2024, 2, 29, 12, 34, 56, 789):
+        Ok(ms): in_ra(ms)
+        Err(_): print("from Err")
+    in_ra(-62_167_219_200_001)

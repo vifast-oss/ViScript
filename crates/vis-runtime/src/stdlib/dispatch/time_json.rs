@@ -50,6 +50,23 @@ fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     (era * 146097 + doe - 719468) as i64
 }
 
+/// **ST-731a (VD-765)** — dải UTC dùng chung cho `weekday/add_days/parts`.
+fn trong_dai_utc(ms: i64) -> bool {
+    (MIN_UTC_MS..=MAX_UTC_MS).contains(&ms)
+}
+
+fn parts_utc(ms: i64) -> (i64, i64, i64, i64, i64, i64, i64, i64) {
+    let days = ms.div_euclid(86_400_000);
+    let rem = ms.rem_euclid(86_400_000);
+    let (y, mo, d) = civil_from_days(days);
+    let h = rem / 3_600_000;
+    let mi = (rem / 60_000) % 60;
+    let s = (rem / 1_000) % 60;
+    let milli = rem % 1_000;
+    let thu = (days + 3).rem_euclid(7);
+    (y, mo, d, h, mi, s, milli, thu)
+}
+
 fn err_res(msg: String) -> R<Value> {
     Ok(Value::err(Value::ban_ghi_error(msg, None)))
 }
@@ -497,6 +514,44 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
                 Err(msg) => Ok(Value::err(Value::ban_ghi_error(msg, None))),
             }
+        }
+        StdId::TimeWeekday => {
+            let ms = so(name, &args[0], 0, span)?;
+            let days = ms.div_euclid(86_400_000);
+            Ok(Value::Int((days + 3).rem_euclid(7)))
+        }
+        StdId::TimeAddDays => {
+            let ms = so(name, &args[0], 0, span)?;
+            let n = so(name, &args[1], 1, span)?;
+            let them = match n.checked_mul(86_400_000) {
+                Some(v) => v,
+                None => return err_res(format!("`{name}`: tràn khi nhân {n} × 86_400_000")),
+            };
+            let kq = match ms.checked_add(them) {
+                Some(v) => v,
+                None => return err_res(format!("`{name}`: tràn khi cộng {ms} + {them}")),
+            };
+            if !trong_dai_utc(kq) {
+                return err_res(format!("`{name}`: kết quả ngoài dải 0000..=9999"));
+            }
+            Ok(Value::ok(Value::Int(kq)))
+        }
+        StdId::TimeParts => {
+            let ms = so(name, &args[0], 0, span)?;
+            if !trong_dai_utc(ms) {
+                return err_res(format!("`{name}`: ms ngoài dải 0000..=9999"));
+            }
+            let (y, mo, d, h, mi, s, milli, thu) = parts_utc(ms);
+            Ok(Value::ok(Value::map(vec![
+                (Value::Str("year".into()), Value::Int(y)),
+                (Value::Str("month".into()), Value::Int(mo)),
+                (Value::Str("day".into()), Value::Int(d)),
+                (Value::Str("hour".into()), Value::Int(h)),
+                (Value::Str("minute".into()), Value::Int(mi)),
+                (Value::Str("second".into()), Value::Int(s)),
+                (Value::Str("millisecond".into()), Value::Int(milli)),
+                (Value::Str("weekday".into()), Value::Int(thu)),
+            ])))
         }
         _ => unreachable!("dispatch::time_json::goi chỉ nhận StdId::Time*/Json*"),
     }

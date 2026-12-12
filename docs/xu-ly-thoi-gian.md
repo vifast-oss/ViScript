@@ -148,12 +148,41 @@ fn main():
     print(c < b)
 ```
 
-> **Chưa có trong `std` (đang đề xuất)**: `time.weekday`, `time.add_days`, `time.parts` —
-> xem [`ADR-017`](adr/ADR-017-time-civil-no-tzdb.md) (chờ Agent 0 duyệt). Trong lúc chờ: thứ trong
-> tuần và cộng ngày có thể tính từ `ms // 86_400_000` (nhớ `//` cho số âm) rồi kiểm lại dải
-> `0000..=9999`; đừng chép công thức lịch vào từng dự án — chờ hàm chuẩn để tránh lệch năm nhuận.
+## 7. Thứ, cộng ngày, thành phần lịch (UTC)
 
-## 7. Chọn nhanh & bẫy
+Ba hàm thuần UTC, **không** tzdb, dải năm `0000..=9999` (ADR-017, `VD-765`):
+
+- `time.weekday(ms)` → `int` `0..=6`, **0 = thứ Hai** … `6` = Chủ nhật; mốc âm vẫn đúng
+  (`-1` = Chủ nhật).
+- `time.add_days(ms, n)` → `Result[int, Error]`: cộng `n` ngày (âm để lùi); tràn `i64` hoặc
+  kết quả ra ngoài dải năm ⇒ `Err`, không trap.
+- `time.parts(ms)` → `Result[map[str, int], Error]` với 8 khoá: `year`, `month` (1..12),
+  `day` (1..31), `hour`, `minute`, `second`, `millisecond`, `weekday`.
+
+```python
+use std.time
+
+fn main():
+    print(time.weekday(0))            # 3 — 1970-01-01 là thứ Năm
+    print(time.weekday(-1))           # 2 — lùi một ngày
+    match time.add_days(0, 30):
+        Ok(ms): print(ms)             # 2592000000
+        Err(e): print(e.message)
+    match time.parts(0):
+        Ok(m):
+            let y = m["year"]
+            let mo = m["month"]
+            let d = m["day"]
+            let wd = m["weekday"]
+            print("{y}-{mo}-{d} wd={wd}")   # 1970-1-1 wd=3
+        Err(e): print(e.message)
+```
+
+> Không có múi giờ/DST: `parts` là **UTC**. Muốn giờ Việt Nam, cộng `7 * 3_600_000` trước khi
+> gọi (và trừ lại khi ghép mốc); đừng chép công thức lịch vào từng dự án — hàm chuẩn đã xử lý
+> năm nhuận và mốc âm.
+
+## 8. Chọn nhanh & bẫy
 
 | Nhu cầu | Dùng |
 |---|---|
@@ -164,6 +193,9 @@ fn main():
 | Khoảng người đọc được | `time.parse_duration` / `time.format_duration` |
 | Đo thời gian chạy | `time.monotonic_ms()` |
 | “Bây giờ” | `time.now_ms()` |
+| Thứ trong tuần (0 = T2) | `time.weekday(ms)` |
+| Cộng/lùi ngày | `time.add_days(ms, n)` |
+| Tách năm/tháng/ngày/giờ | `time.parts(ms)` |
 
 Bẫy thường gặp:
 

@@ -75,3 +75,60 @@ fn proc_strict_caps_tu_choi() {
         );
     }
 }
+
+/// **ST-731a (VD-765)** — `proc.exit` dừng **ngay** với mã thoát đã cho, xả stdout đã đệm;
+/// mã ngoài `0..=255` là trap `VS0501` (không thoát), và `proc.pid` trả số dương trên cả engine.
+#[test]
+fn proc_exit_va_pid_tren_hai_engine() {
+    for engine in ["--interp", "--vm"] {
+        let d = super::TamDir::moi("vis-proc-exit");
+        let p: PathBuf = d.0.join("proc_exit.vis");
+        std::fs::write(
+            &p,
+            r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.proc
+
+fn main():
+    print("truoc")
+    print(proc.pid() > 0)
+    proc.exit(7)
+    print("sau")
+"#,
+        )
+        .expect("ghi tệp");
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .args(["run", "--no-cache", "--no-strict-caps", engine])
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        assert_eq!(
+            o.status.code(),
+            Some(7),
+            "{engine}: phải thoát 7; stderr={}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&o.stdout),
+            "truoc\ntrue\n",
+            "{engine}: stdout phải được xả trước khi thoát, không chạy dòng sau"
+        );
+
+        let p2: PathBuf = d.0.join("proc_exit_ngoai_dai.vis");
+        std::fs::write(
+            &p2,
+            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.proc\n\nfn main():\n    proc.exit(256)\n",
+        )
+        .expect("ghi tệp");
+        let o2 = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .args(["run", "--no-cache", "--no-strict-caps", engine])
+            .arg(&p2)
+            .output()
+            .expect("chạy vis");
+        assert_ne!(o2.status.code(), Some(0), "{engine}: 256 phải là lỗi");
+        assert!(
+            String::from_utf8_lossy(&o2.stderr).contains("VS0501"),
+            "{engine}: phải trap VS0501; stderr={}",
+            String::from_utf8_lossy(&o2.stderr)
+        );
+    }
+}

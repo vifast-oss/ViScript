@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Xử lý ngẫu nhiên, băm và mã hoá thực hành
 
-`std.rand` (Xoshiro256\*\*), `std.crypto` (SHA-256/512, HMAC, hex), `std.base64` và `std.bytes`
+`std.rand` (Xoshiro256\*\*), `std.crypto` (CSPRNG, SHA-256/512, HMAC, hex), `std.base64` và `std.bytes`
 phục vụ token, kiểm toàn vẹn và mã hoá dữ liệu. Trang này phân biệt ba kiểu `str`/`bytes`/
 `list[int]`, cách làm **tất định** bằng `rand.seeded`, và các bẫy bảo mật thường gặp.
 
@@ -62,6 +62,32 @@ fn main():
     print(rand.bytes(16).len())
     print(rand.uuid().len())
 ```
+
+## 3b. Bí mật thật: CSPRNG trong `std.crypto`
+
+Từ `VD-765` (ADR-015), `std.crypto` có ba hàm đọc nguồn ngẫu nhiên **của HĐH**
+(`/dev/urandom`, 0 dependency, 0 `unsafe`):
+
+- `crypto.random_bytes(n)` → `Result[bytes, Error]` — `n` byte thô (`1..=65536`).
+- `crypto.random_token(n)` → `Result[str, Error]` — base64url **không padding** của `n` byte
+  (32 byte ⇒ 43 ký tự), hợp cookie/header.
+- `crypto.uuid_v4()` → `Result[str, Error]` — UUID v4 chuẩn (36 ký tự, bit version/variant đã đặt).
+
+```python
+use std.crypto
+
+fn main():
+    match crypto.random_token(16):
+        Ok(t): print(t.len())          # 22
+        Err(e): print(e.message)
+    match crypto.uuid_v4():
+        Ok(u): print(u.slice(14, 15))  # "4"
+        Err(e): print(e.message)
+```
+
+Biên: `n` ngoài `1..=65536` là `Err` **dữ liệu** (không trap). Windows/WASI chưa có nguồn trong
+sóng này ⇒ trap `VS0604`; đừng hạ cấp về `rand.*`. Ví dụ chạy được:
+[`../vi-du/crypto-ngau-nhien.vis`](../vi-du/crypto-ngau-nhien.vis).
 
 ## 4. Băm dữ liệu: `crypto.sha256`, `sha512`
 
@@ -142,17 +168,15 @@ fn main():
 
 > **Cảnh báo bảo mật (đọc trước khi dùng `rand.*`)**: `rand.*` là **PRNG phi mã hoá** — cùng seed
 > cho cùng dãy, và trạng thái đoán được. **Không** dùng để sinh token, khoá phiên, muối (salt),
-> nonce hay UUID bảo mật. Hiện `std` **chưa có CSPRNG**; đề xuất
-> [`ADR-015`](adr/ADR-015-csprng-crypto-random.md) (`crypto.random_bytes/random_token/uuid_v4`)
-> đang chờ Agent 0 duyệt. Trong lúc chờ, nếu buộc phải sinh bí mật, dùng tiến trình ngoài có
-> CSPRNG của HĐH qua `proc.run` (cần `cap[Proc]`) — **không** tự ghép `rand.*` + thời gian/PID.
+> nonce hay UUID bảo mật. Dùng **`crypto.random_bytes/random_token/uuid_v4`** (§3b, CSPRNG của
+> HĐH) cho mọi bí mật; `rand.*` chỉ dành cho mô phỏng/test.
 
 ## 8. Chọn nhanh & bẫy
 
 | Nhu cầu | Dùng |
 |---|---|
 | Ngẫu nhiên tất định trong test | `rand.seeded(n)` rồi `rand.int/choice/shuffle` |
-| **Token/khoá/UUID bảo mật** | **chưa có trong `std`** — chờ `ADR-015`; **không** dùng `rand.*` |
+| **Token/khoá/UUID bảo mật** | `crypto.random_token` / `random_bytes` / `uuid_v4` (CSPRNG) |
 | Token/hash minh hoạ | `crypto.sha256`/`sha512` |
 | MAC có khoá | `crypto.hmac_sha256`/`hmac_sha512` |
 | So sánh MAC/token | `crypto.ct_eq` |
