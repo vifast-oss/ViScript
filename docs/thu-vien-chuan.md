@@ -148,7 +148,11 @@ fn main():
     print(xs.filter(n => n % 2 == 0))           # [2, 4]
     print(list.median([1.0, 2.0, 3.0, 4.0]))    # Some(2.5)
     let dem = list.frequency(["a", "b", "a"])    # {"a": 2, "b": 1}
-    print(dem.get_or("a", 0))
+    print(dem.get_or("a", 0))                    # 2
+    print(xs.first())                            # Some(3) — rỗng ⇒ None
+    print(xs.last())                             # Some(4)
+    print(dem.get("a"))                          # Some(2)
+    print(dem.get("z"))                          # None (không trap)
 ```
 
 Mẫu đầy đủ: [`../vi-du/thong-ke.vis`](../vi-du/thong-ke.vis),
