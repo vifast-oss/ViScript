@@ -232,7 +232,11 @@ impl<'a> Checker<'a> {
         match t {
             Type::Map(k, _) if matches!(**k, Type::Str) => match name {
                 // **ST-652 (VD-711)**: method kiểu Python/JS trên map.
-                "items" => " — gợi ý: map không có `items`; dùng `m.keys()` rồi `m[k]`".to_string(),
+                // **ST-707 (VD-758)**: `items` kiểu Python nay có API tương ứng `entries`.
+                "items" => {
+                    " — gợi ý: map không có `items`; dùng `m.entries()` (cặp `(k, v)` theo thứ tự chèn)"
+                        .to_string()
+                }
                 "update" => " — gợi ý: dùng `map.merge(m, khác)`".to_string(),
                 "length" | "size" | "count" => " — gợi ý: dùng `len()`".to_string(),
                 "keys" | "values" => format!(" — gợi ý: gọi `{name}()`"),
@@ -279,6 +283,8 @@ impl<'a> Checker<'a> {
                 "pop" => {
                     " — gợi ý: dùng `last()` hoặc `list.remove_at(xs, xs.len() - 1)`".to_string()
                 }
+                // **ST-707 (VD-758)**: dựng map từ list cặp — API mới `map.from_entries`.
+                "to_map" | "toMap" => " — gợi ý: dùng `map.from_entries(xs)`".to_string(),
                 "indexOf" => " — gợi ý: dùng `index_of` (snake_case)".to_string(),
                 "removeAt" => " — gợi ý: dùng `remove_at` (snake_case)".to_string(),
                 "length" | "size" => " — gợi ý: dùng `len()`".to_string(),

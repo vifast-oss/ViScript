@@ -578,7 +578,8 @@ fn phuong_thuc_kieu_python_duoc_goi_y() {
         ("xs.remove(2)", "`list.remove_at"),
         ("xs.pop()", "`last()`"),
         ("xs.indexOf(2)", "`index_of`"),
-        ("m.items()", "`m.keys()`"),
+        ("m.items()", "`m.entries()`"),
+        ("xs.to_map()", "`map.from_entries"),
         ("m.update({\"b\": 2})", "`map.merge"),
     ] {
         let src = format!(
