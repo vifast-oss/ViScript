@@ -82,6 +82,7 @@ impl Nap<'_> {
                 span,
                 line,
                 col,
+                suggestion: None,
             },
         ));
     }
@@ -169,6 +170,7 @@ impl Nap<'_> {
                             span: Span::new(0, 0),
                             line: 1,
                             col: 1,
+                            suggestion: None,
                         },
                     ));
                     return;
@@ -378,6 +380,7 @@ impl Nap<'_> {
                             span,
                             line,
                             col,
+                            suggestion: None,
                         },
                     ));
                 }

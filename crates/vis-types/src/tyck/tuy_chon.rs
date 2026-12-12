@@ -59,16 +59,17 @@ impl<'a> Checker<'a> {
             base,
             name,
             optional,
+            name_span,
             ..
         } = callee
         else {
             return None;
         };
         if *optional {
-            return Some(self.kiem_goi_tuy_chon(base, name, args, named, span));
+            return Some(self.kiem_goi_tuy_chon(base, name, args, named, span, *name_span));
         }
         let recv = self.kiem_expr(base);
-        if let Some(t) = self.kiem_method(&recv, name, args, span) {
+        if let Some(t) = self.kiem_method(&recv, name, args, span, *name_span) {
             return Some(t);
         }
         // **R5c (VD-178)**: `x.f(a) ≡ std.<mod>.f(x, a)` — tham số đầu có kiểu của `x`.
@@ -96,10 +97,18 @@ impl<'a> Checker<'a> {
         // (hai nhánh này nay rơi xuống đây thay vì dừng ở `kiem_method`).
         match &recv {
             Type::Set(_) => {
-                self.diag(
+                let goi_y = (name == "contains").then(|| {
+                    Box::new(vis_syntax::Suggestion {
+                        title: "Thay `contains` bằng `has`".to_string(),
+                        span: *name_span,
+                        replacement: "has".to_string(),
+                    })
+                });
+                self.diag_goi_y(
                     MISMATCH,
                     format!("`set` không có phương thức `{name}`{}", goi_y_set(name)),
                     span,
+                    goi_y,
                 );
                 return Some(Type::Error);
             }
@@ -179,6 +188,7 @@ impl<'a> Checker<'a> {
         args: &[HExpr],
         named: &[(String, HExpr)],
         span: Span,
+        ten_span: Span,
     ) -> Type {
         let recv = self.kiem_expr(base);
         let inner = match &recv {
@@ -214,7 +224,7 @@ impl<'a> Checker<'a> {
         // khác giữ nguyên thứ tự user-trước của VD-269. Async trả thẳng
         // `Task[ret]` không qua `nang_optional` ở cả hai đường (VD-284).
         let ret_opt: Option<(Type, bool)> = if du_dieukien_user(&inner) {
-            if let Some(t) = self.kiem_method(&inner, name, args, span) {
+            if let Some(t) = self.kiem_method(&inner, name, args, span, ten_span) {
                 Some((t, false))
             } else if let Some(t) =
                 super::expr::phu::kiem_std_method(self, &inner, name, args, span)
@@ -230,7 +240,7 @@ impl<'a> Checker<'a> {
             }
         } else if let Some(r) = self.kiem_user_method(&inner, name, args, named, span) {
             Some(r)
-        } else if let Some(t) = self.kiem_method(&inner, name, args, span) {
+        } else if let Some(t) = self.kiem_method(&inner, name, args, span, ten_span) {
             Some((t, false))
         } else {
             super::expr::phu::kiem_std_method(self, &inner, name, args, span).map(|t| (t, false))
@@ -252,10 +262,18 @@ impl<'a> Checker<'a> {
                 // `kiem_method` bằng đúng hai câu này).
                 match &inner {
                     Type::Set(_) => {
-                        self.diag(
+                        let goi_y = (name == "contains").then(|| {
+                            Box::new(vis_syntax::Suggestion {
+                                title: "Thay `contains` bằng `has`".to_string(),
+                                span: ten_span,
+                                replacement: "has".to_string(),
+                            })
+                        });
+                        self.diag_goi_y(
                             MISMATCH,
                             format!("`set` không có phương thức `{name}`{}", goi_y_set(name)),
                             span,
+                            goi_y,
                         );
                         return Type::Error;
                     }

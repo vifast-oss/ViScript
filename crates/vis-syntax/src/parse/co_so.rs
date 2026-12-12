@@ -319,6 +319,7 @@ impl<'a> Parser<'a> {
             span: t.span,
             line: t.line,
             col: t.col,
+            suggestion: None,
         })
     }
 

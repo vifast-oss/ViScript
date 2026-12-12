@@ -403,6 +403,7 @@ impl<'a> Vm<'a> {
                     span: Span::new(0, 0),
                     line: 1,
                     col: 1,
+                    suggestion: None,
                 }],
                 value: None,
                 exit: 1,

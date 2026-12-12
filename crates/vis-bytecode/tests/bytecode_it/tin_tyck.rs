@@ -36,6 +36,7 @@ fn chan(code: &'static vis_diag::Code, line: u32, col: u32, msg: &str) -> Diagno
         span: Span::new(0, 0),
         line,
         col,
+        suggestion: None,
     }
 }
 

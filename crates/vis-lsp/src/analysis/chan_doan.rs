@@ -41,6 +41,7 @@ fn chan_doan_module(
                 .replace('\n', "\\n")
                 .replace('\r', "\\r")
                 .replace('\t', "\\t"),
+            suggestion: d.suggestion.clone(),
         })
         .collect();
     ds.sort_by(|a, b| a.span.start.cmp(&b.span.start).then(a.ma.cmp(b.ma)));

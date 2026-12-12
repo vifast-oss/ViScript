@@ -339,6 +339,7 @@ impl<'a> Lowerer<'a> {
                             name: fn_.clone(),
                             optional: false,
                             span,
+                            name_span: span,
                         })));
                     }
                     parts.insert(0, InterpPart::Str(format!("{ten_own}(")));

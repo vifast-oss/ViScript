@@ -610,6 +610,71 @@ fn quickfix_cap(kq: &KetQua, uri: &str, mode: Mode) -> Vec<Value> {
     ])]
 }
 
+/// **B5c (VD-764)** — `TextEdit` thay đúng span gợi ý của chẩn đoán.
+fn edit_goi_y(text: &str, span: vis_syntax::Span, replacement: &str) -> Option<Value> {
+    if span.start > span.end || span.end > text.len() {
+        return None;
+    }
+    if text.get(span.start..span.end) == Some(replacement) {
+        return None;
+    }
+    let (l0, c0) = super::vi_tri::vi_tri_utf16(text, span.start);
+    let (l1, c1) = super::vi_tri::vi_tri_utf16(text, span.end);
+    Some(m(vec![
+        (
+            "range",
+            m(vec![
+                (
+                    "start",
+                    m(vec![
+                        ("line", Value::Int(l0 as i64)),
+                        ("character", Value::Int(c0 as i64)),
+                    ]),
+                ),
+                (
+                    "end",
+                    m(vec![
+                        ("line", Value::Int(l1 as i64)),
+                        ("character", Value::Int(c1 as i64)),
+                    ]),
+                ),
+            ]),
+        ),
+        ("newText", s(replacement)),
+    ]))
+}
+
+/// **B5c (VD-764)** — quick-fix từ gợi ý **có cấu trúc** do tầng kiểm sinh ra.
+fn quickfix_goi_y(kq: &KetQua, uri: &str) -> Vec<Value> {
+    let mut da: BTreeSet<(String, usize, usize, String)> = BTreeSet::new();
+    let mut actions = Vec::new();
+    for d in &kq.ds {
+        let Some(g) = &d.suggestion else {
+            continue;
+        };
+        let Some(edit) = edit_goi_y(&kq.text, g.span, &g.replacement) else {
+            continue;
+        };
+        if !da.insert((
+            g.title.clone(),
+            g.span.start,
+            g.span.end,
+            g.replacement.clone(),
+        )) {
+            continue;
+        }
+        actions.push(m(vec![
+            ("title", s(&g.title)),
+            ("kind", s(LOAI_QUICKFIX)),
+            (
+                "edit",
+                m(vec![("changes", m(vec![(uri, Value::list(vec![edit]))]))]),
+            ),
+        ]));
+    }
+    actions
+}
+
 /// Phản hồi `textDocument/codeAction`.
 pub fn tra_loi(
     kq: &KetQua,
@@ -637,6 +702,7 @@ pub fn tra_loi(
     if cho_phep(only, LOAI_QUICKFIX) {
         actions.extend(quickfix_use_std(kq, uri, mode, ctx_diags));
         actions.extend(quickfix_cap(kq, uri, mode));
+        actions.extend(quickfix_goi_y(kq, uri));
     }
 
     phan_hoi(id, Value::list(actions))

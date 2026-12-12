@@ -229,6 +229,7 @@ pub(crate) fn phan_tich_module(
                 .replace('\n', "\\n")
                 .replace('\r', "\\r")
                 .replace('\t', "\\t"),
+            suggestion: d.suggestion.clone(),
         });
     }
     kq.ds

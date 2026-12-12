@@ -520,6 +520,7 @@ fn run_frame_vm_driver<'m>(
                     span: Span::new(0, 0),
                     line: 1,
                     col: 1,
+                    suggestion: None,
                 }],
                 value: None,
                 exit: 1,

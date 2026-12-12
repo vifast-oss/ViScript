@@ -50,6 +50,7 @@ fn sexp_theo_quy_uoc_vd34_khong_paren() {
         name: "b".into(),
         optional: true,
         span: Span::new(0, 0),
+        name_span: Span::new(0, 0),
     };
     assert_eq!(fld.sexp(), "(?field a b)");
     let rec = HExpr::Record {

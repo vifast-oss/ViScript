@@ -28,6 +28,7 @@ fn doi_thanh_field(e: &mut HExpr) -> bool {
                     name: "io".into(),
                     optional: false,
                     span: *span,
+                    name_span: *span,
                 };
                 named.clear();
                 return true;

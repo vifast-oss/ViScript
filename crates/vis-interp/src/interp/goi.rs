@@ -712,6 +712,7 @@ mod tests {
                         name: "io".into(),
                         optional: false,
                         span: *span,
+                        name_span: *span,
                     };
                     named.clear();
                     return true;

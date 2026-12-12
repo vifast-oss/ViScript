@@ -353,6 +353,7 @@ impl<'g> Emit<'g> {
                 name,
                 optional,
                 span,
+                ..
             } => {
                 // `E.A` khi `E` là **enum đã khai**: dựng biến thể, không phải truy cập trường.
                 if let HExpr::Var { sym: Some(id), .. } = &**base {

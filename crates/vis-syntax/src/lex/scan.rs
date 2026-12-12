@@ -142,6 +142,7 @@ impl<'a> Lexer<'a> {
             span,
             line,
             col,
+            suggestion: None,
         });
     }
 

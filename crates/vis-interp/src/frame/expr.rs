@@ -235,6 +235,7 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
             name,
             optional,
             span,
+            ..
         } => {
             frame.cur().work.push(Work::ApplyField {
                 base,

@@ -618,3 +618,95 @@ fn lsp_code_action_cap_chi_xet_than_main() {
         "không được thêm cap cho main khi chỉ hàm phụ dùng fs: {ds:?}"
     );
 }
+
+/// **B5c (VD-764)** — gợi ý có cấu trúc `set.contains` → `has` thành quick-fix thay đúng tên.
+#[test]
+fn lsp_code_action_goi_y_contains_thanh_has() {
+    let text = "fn main():\n    let s: set[int] = set{1, 2}\n    print(s.contains(1))\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    let i = ds
+        .iter()
+        .position(|a| {
+            matches!(a, Value::Map(kv)
+                if truong_chuoi(kv, "kind") == "quickfix"
+                    && truong_chuoi(kv, "title").contains("contains")
+                    && truong_chuoi(kv, "title").contains("has"))
+        })
+        .unwrap_or_else(|| panic!("thiếu quick-fix contains→has: {ds:?}"));
+    let Value::Map(action) = &ds[i] else {
+        panic!("action phải là object")
+    };
+    let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
+    assert_eq!(edits.len(), 1);
+    let moi = ap_dung(text, &edits[0]);
+    assert!(moi.contains("s.has(1)"), "edit phải thay đúng tên: {moi}");
+    let p = std::env::temp_dir().join(format!("vis-goi-y-set-{}.vis", std::process::id()));
+    std::fs::write(&p, &moi).unwrap();
+    let o = Command::new(crate::common::vis_bin())
+        .args(["check", p.to_str().unwrap()])
+        .output()
+        .expect("chạy vis check");
+    let _ = std::fs::remove_file(&p);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "sau quick-fix phải check được: {}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+}
+
+/// **B5c (VD-764)** — `map.get(k, mặc_định)` → `get_or` (thay tên, giữ đối số).
+#[test]
+fn lsp_code_action_goi_y_get_thanh_get_or() {
+    let text = "fn main():\n    let m: map[str, int] = {\"a\": 1}\n    print(m.get(\"a\", 0))\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    let i = ds
+        .iter()
+        .position(|a| {
+            matches!(a, Value::Map(kv)
+                if truong_chuoi(kv, "kind") == "quickfix"
+                    && truong_chuoi(kv, "title").contains("get_or"))
+        })
+        .unwrap_or_else(|| panic!("thiếu quick-fix get→get_or: {ds:?}"));
+    let Value::Map(action) = &ds[i] else {
+        panic!("action phải là object")
+    };
+    let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
+    assert_eq!(edits.len(), 1);
+    let moi = ap_dung(text, &edits[0]);
+    assert!(
+        moi.contains("m.get_or(\"a\", 0)"),
+        "edit phải thành get_or: {moi}"
+    );
+    let p = std::env::temp_dir().join(format!("vis-goi-y-map-{}.vis", std::process::id()));
+    std::fs::write(&p, &moi).unwrap();
+    let o = Command::new(crate::common::vis_bin())
+        .args(["check", p.to_str().unwrap()])
+        .output()
+        .expect("chạy vis check");
+    let _ = std::fs::remove_file(&p);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "sau quick-fix phải check được: {}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+}

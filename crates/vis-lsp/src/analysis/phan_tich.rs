@@ -22,6 +22,8 @@ pub struct ChanDoan {
     /// 1 = Error, 2 = Warning (LSP `DiagnosticSeverity`).
     pub severity: u8,
     pub message: String,
+    /// **B5c (VD-764)**: gợi ý sửa có cấu trúc (nếu tầng kiểm sinh ra).
+    pub suggestion: Option<Box<vis_syntax::Suggestion>>,
 }
 
 /// Một gợi ý (completion) hoặc mục tra cứu (hover).
@@ -169,6 +171,7 @@ fn them(ds: &mut Vec<ChanDoan>, d: &Diagnostic) {
             Severity::Warning => 2,
         },
         message: lam_phang(&d.message),
+        suggestion: d.suggestion.clone(),
     });
 }
 

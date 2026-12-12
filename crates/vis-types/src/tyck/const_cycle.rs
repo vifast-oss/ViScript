@@ -62,6 +62,7 @@ pub(super) fn kiem(hir: &Hir, diags: &mut Vec<Diagnostic>) {
                     span: ds[i].span,
                     line: 0,
                     col: 0,
+                    suggestion: None,
                 });
             }
         } else {
@@ -77,6 +78,7 @@ pub(super) fn kiem(hir: &Hir, diags: &mut Vec<Diagnostic>) {
                 span: ds[i].span,
                 line: 0,
                 col: 0,
+                suggestion: None,
             });
         }
     }

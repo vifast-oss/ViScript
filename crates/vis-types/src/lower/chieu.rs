@@ -118,6 +118,7 @@ impl<'a> Lowerer<'a> {
                     name: ten.clone(),
                     optional: false,
                     span: *tspan,
+                    name_span: *tspan,
                 },
             ));
         }

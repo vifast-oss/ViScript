@@ -394,12 +394,12 @@ impl<'a> Lowerer<'a> {
                     Some(c) => self.lower_expr(c),
                     None => HExpr::Error { span },
                 };
-                let name = node
+                let (name, name_span) = node
                     .elems
                     .iter()
                     .rev()
                     .find_map(|e| match e {
-                        Elem::Token(i) => self.tok(*i).map(|t| t.text.clone()),
+                        Elem::Token(i) => self.tok(*i).map(|t| (t.text.clone(), t.span)),
                         Elem::Node(_) => None,
                     })
                     .unwrap_or_default();
@@ -408,6 +408,7 @@ impl<'a> Lowerer<'a> {
                     name,
                     optional: node.kind == NodeKind::OptField,
                     span,
+                    name_span,
                 }
             }
             NodeKind::Call | NodeKind::GenericCall => {

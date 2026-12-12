@@ -298,6 +298,7 @@ impl<'a> Checker<'a> {
         name: &str,
         args: &[HExpr],
         span: vis_syntax::Span,
+        ten_span: vis_syntax::Span,
     ) -> Option<Type> {
         // **ST-530a (#251)**: đẩy kiểu phần tử kỳ vọng trước khi kiểm đối số để
         // lambda chưa chú thích nhận `elem` thật; truncate sau để cân bằng kể cả
@@ -800,11 +801,16 @@ impl<'a> Checker<'a> {
                 let row = vis_hir::builtin_method::tra_id(RecvKind::Map, name)?;
                 // **ST-666 (VD-721)**: `.get(k, mặc_định)` kiểu Python.
                 if name == "get" && args.len() == 2 && row.arity == 1 {
-                    self.diag(
+                    self.diag_goi_y(
                         ARG_COUNT,
                         "`get` cần 1 đối số, được 2 — gợi ý: map dùng `get_or(k, mặc_định)`"
                             .to_string(),
                         span,
+                        Some(Box::new(vis_syntax::Suggestion {
+                            title: "Thay `get` bằng `get_or`".to_string(),
+                            span: ten_span,
+                            replacement: "get_or".to_string(),
+                        })),
                     );
                     let bang: Vec<(String, Type)> =
                         vec![("K".to_string(), kk.clone()), ("V".to_string(), vv.clone())];

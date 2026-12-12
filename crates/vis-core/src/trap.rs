@@ -36,6 +36,7 @@ impl Trap {
             span: self.span,
             line,
             col,
+            suggestion: None,
         }
     }
 }

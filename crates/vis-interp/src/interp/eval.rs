@@ -218,6 +218,7 @@ impl<'a> Interp<'a> {
                 name,
                 optional,
                 span,
+                ..
             } => self.eval_field(base, name, *optional, *span),
             HExpr::Index { base, index, span } => {
                 let b = self.eval(base)?;

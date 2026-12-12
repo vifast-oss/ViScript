@@ -398,12 +398,24 @@ impl<'a> Checker<'a> {
         msg: impl Into<String>,
         span: Span,
     ) {
+        self.diag_goi_y(code, msg, span, None);
+    }
+
+    /// **B5c (VD-764)** — như [`Self::diag`] nhưng kèm gợi ý sửa máy đọc được cho LSP.
+    pub(crate) fn diag_goi_y(
+        &mut self,
+        code: &'static vis_diag::Code,
+        msg: impl Into<String>,
+        span: Span,
+        suggestion: Option<Box<vis_syntax::Suggestion>>,
+    ) {
         self.diags.push(Diagnostic {
             code,
             message: msg.into(),
             span,
             line: 0,
             col: 0,
+            suggestion,
         });
     }
 

@@ -254,6 +254,7 @@ impl<'a> Lowerer<'a> {
             span,
             line,
             col,
+            suggestion: None,
         });
     }
 

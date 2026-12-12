@@ -45,6 +45,8 @@ pub enum HExpr {
         /// `?.` (khác `?` postfix).
         optional: bool,
         span: Span,
+        /// **B5c (VD-764)**: span **riêng tên trường/phương thức** (để quick-fix thay đúng tên).
+        name_span: Span,
     },
     Index {
         base: Box<HExpr>,
