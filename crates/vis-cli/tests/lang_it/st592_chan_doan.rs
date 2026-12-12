@@ -235,3 +235,36 @@ fn toan_tu_cung_kieu_khong_ho_tro_bao_ro() {
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "3.5\ntrue\n");
 }
+
+#[test]
+fn goi_y_not_va_elif() {
+    // Người quen C/Rust/JS viết `!x`.
+    let (c, out, err) = chay("not-hint", "fn main():\n    print(!true)\n", &["check"]);
+    assert_eq!(c, 1, "phải đỏ: {out}{err}");
+    let all = format!("{out}{err}");
+    assert!(all.contains("VS0201"), "cần VS0201: {all}");
+    assert!(all.contains("not expr"), "cần gợi ý `not`: {all}");
+
+    // `else if` (câu lệnh và biểu thức) gợi ý `elif`.
+    for (tag, src) in [
+        (
+            "else-if-stmt",
+            "fn main():\n    if true:\n        print(1)\n    else if false:\n        print(2)\n",
+        ),
+        (
+            "else-if-expr",
+            "fn main():\n    let x = if true: 1 else if false: 2 else: 3\n    print(x)\n",
+        ),
+    ] {
+        let (c, o, e) = chay(tag, src, &["check"]);
+        assert_eq!(c, 1, "[{tag}] phải đỏ: {o}{e}");
+        let all = format!("{o}{e}");
+        assert!(all.contains("elif"), "[{tag}] cần gợi ý `elif`: {all}");
+    }
+
+    // `not` và `elif` hợp lệ vẫn chạy.
+    let ok = "fn main():\n    print(not true)\n    if false:\n        print(1)\n    elif true:\n        print(2)\n    else:\n        print(3)\n";
+    let (c, out, err) = chay("not-elif-ok", ok, &["run", "--no-cache", "--vm"]);
+    assert_eq!(c, 0, "phải chạy: {out}{err}");
+    assert_eq!(out, "false\n2\n");
+}

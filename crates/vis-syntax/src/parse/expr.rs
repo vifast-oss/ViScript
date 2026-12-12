@@ -585,6 +585,12 @@ impl<'a> Parser<'a> {
                     "closure dùng `x => expr` (không dùng `|x|`) — gợi ý: `xs.map(x => x + 1)`",
                 ));
             }
+            // **ST-626 (VD-692)**: người quen C/Rust/JS viết `!x`; ViScript dùng `not`.
+            Kind::Punct if t.text == "!" => {
+                return Err(self.err_here(
+                    "phủ định logic dùng `not expr` (không dùng `!expr`) — gợi ý: `not x`",
+                ));
+            }
             _ => {}
         }
         Err(self.err_here(format!(
@@ -716,6 +722,11 @@ impl<'a> Parser<'a> {
         }
         if self.at_kw("else") {
             let mut arm = vec![self.bump()];
+            if self.at_kw("if") {
+                return Err(
+                    self.err_here("`else if` không có trong ViScript — dùng `elif <điều kiện>:`")
+                );
+            }
             arm.push(self.expect_punct(":")?);
             arm.push(Elem::Node(Box::new(self.suite()?)));
             elems.push(Elem::Node(Box::new(self.node(NodeKind::ElseArm, arm))));

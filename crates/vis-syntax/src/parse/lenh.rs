@@ -337,6 +337,11 @@ impl<'a> Parser<'a> {
         }
         if self.at_kw("else") {
             let mut arm = vec![self.bump()];
+            if self.at_kw("if") {
+                return Err(
+                    self.err_here("`else if` không có trong ViScript — dùng `elif <điều kiện>:`")
+                );
+            }
             arm.push(self.expect_punct(":")?);
             let s = self.suite()?;
             Self::push_node(&mut arm, s);
