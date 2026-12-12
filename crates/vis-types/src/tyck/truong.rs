@@ -8,6 +8,36 @@ use vis_hir::ty::Type;
 use super::{Checker, MISMATCH, NO_FIELD};
 
 impl<'a> Checker<'a> {
+    /// **ST-596 (VD-662, nợ #249b)** — trường của `TypeRef{ten, args}` chưa intern (kết quả
+    /// `thay_gen` ở call-site generic). Thử instantiation đã có; nếu chưa, tra template gốc
+    /// `Symbols::rec_tmpl` rồi thay tham số theo **vị trí** (xử lý đúng `Pair[B,A]`).
+    /// `None` = không phải bản ghi generic / không có trường / template không khớp.
+    fn truong_typeref(&self, ten: &str, args: &[Type], name: &str) -> Option<Type> {
+        if let Some(id) = self.types.find_rec_inst(ten, args) {
+            if let Some(f) = self.types.field(id, name) {
+                return Some(f.ty.clone());
+            }
+        }
+        let id = self.types.find_rec_base(ten)?;
+        let rec = self.types.rec(id)?;
+        let i = rec.fields.iter().position(|f| f.name == name)?;
+        let (params, tys) = self
+            .symbols
+            .rec_tmpl
+            .iter()
+            .find(|(n, _, _)| n == ten)
+            .map(|(_, p, t)| (p, t))?;
+        if params.len() != args.len() || tys.len() != rec.fields.len() {
+            return None;
+        }
+        // Đối số còn `{error}` (chưa suy) ⇒ không kết luận trường, để đường cũ xử lý.
+        if args.iter().any(|a| matches!(a, Type::Error)) {
+            return None;
+        }
+        let bang: Vec<(String, Type)> = params.iter().cloned().zip(args.iter().cloned()).collect();
+        Some(super::thay_gen(tys.get(i)?, &bang))
+    }
+
     pub(crate) fn kiem_field(
         &mut self,
         base: &HExpr,
@@ -63,6 +93,27 @@ impl<'a> Checker<'a> {
                     }
                 }
             }
+            // **ST-596 (VD-662, nợ #249b)**: `Hop[T]` trả từ call-site generic còn
+            // `TypeRef` chưa intern; tra trường theo template + args đã thay.
+            Type::TypeRef { name: ten, args } if ten != "SelectRecv" => {
+                if let Some(t) = self.truong_typeref(ten, args, name) {
+                    t
+                } else if self.types.find_rec_base(ten).is_some() {
+                    self.diag(
+                        vis_diag::ma_truong(),
+                        format!("bản ghi không có trường `{name}` (VD-43 #6)"),
+                        span,
+                    );
+                    Type::Error
+                } else {
+                    self.diag(
+                        NO_FIELD,
+                        format!("`{}` không có trường `{name}`", self.show(&bt)),
+                        span,
+                    );
+                    Type::Error
+                }
+            }
             Type::Enum(id) => {
                 if self.types.variant(*id, name).is_some() {
                     bt.clone()
@@ -116,6 +167,30 @@ impl<'a> Checker<'a> {
                                 );
                                 Type::Error
                             }
+                        }
+                    }
+                    // **ST-596 (VD-662, nợ #249b)**: nhánh `Opt` inner `Hop[int]` chưa intern.
+                    Type::TypeRef { name: ten, args } if ten != "SelectRecv" => {
+                        if let Some(t) = self.truong_typeref(ten, args, name) {
+                            Type::Opt(Box::new(t))
+                        } else if self.types.find_rec_base(ten).is_some() {
+                            self.diag(
+                                vis_diag::ma_truong(),
+                                format!("bản ghi không có trường `{name}`"),
+                                span,
+                            );
+                            Type::Error
+                        } else {
+                            let hien = Type::TypeRef {
+                                name: ten.clone(),
+                                args: args.clone(),
+                            };
+                            self.diag(
+                                NO_FIELD,
+                                format!("`{}` không có trường `{name}`", self.show(&hien)),
+                                span,
+                            );
+                            Type::Error
                         }
                     }
                     Type::Error => Type::Error,
