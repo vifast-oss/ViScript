@@ -10429,3 +10429,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `vis check --fix [--dry-run] <tệp…>`: chỉ áp gợi ý của **tệp chính**; sắp theo offset byte, bỏ gợi ý chồng lấn, ghi từ phải sang trái, kiểm lại và in TAP còn lại. Từ chối tệp **CRLF/không NFC** (exit 2) để span không lệch; `--dry-run` chỉ liệt kê và exit 1 nếu còn gợi ý; `--fix` không đi với `--json`/`--stdin`.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; `check` không cờ giữ nguyên byte TAP/JSON.
 - **Bằng chứng**: 1 ca `cli_it` mới (`contains`→`has`; dry-run không ghi; CRLF exit 2; `--fix --json` exit 2); chạy tay `--fix` ghi `s.has(1)` và TAP `ok`, `--dry-run` in `1 gợi ý sẽ sửa`; usage/`vis --help` + `docs/cli.md` cập nhật.
+
+### VD-786 — ST-752: bài học A/B trong hướng dẫn hiệu năng + FAQ `check --fix` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: A/B `str.split` (`VD-781`) là ca thật "tối ưu dưới ngưỡng"; FAQ chưa nói cách tự sửa lỗi bằng `check --fix` (`VD-785`).
+- **Quyết định**: thêm bullet ca thật vào `xu-ly-hieu-nang.md` §5 (baseline 2,999–3,026 ms; reserve đúng phần −4,0%; reserve 16 −1,5%; Python 1,35 ms; dưới 5% nên loại, ghi kết quả âm); thêm FAQ §13 "Có cách tự sửa lỗi không?" (`--fix`, `--dry-run`, giới hạn tệp chính/NFC-LF), đổi mục cũ 13 → 14, 14 → 15.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: docs-check **627 liên kết / 112 tệp**; số đo lấy từ A/B đã chạy (`VD-781`).

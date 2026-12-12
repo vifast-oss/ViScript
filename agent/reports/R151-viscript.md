@@ -486,3 +486,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - 1 ca `cli_it` mới: `contains`→`has`, dry-run không ghi, CRLF exit 2, cặp cờ sai exit 2.
 - Chạy tay: `--fix` ghi `s.has(1)`, TAP `ok`; `--dry-run` in `1 gợi ý sẽ sửa`; usage/help + docs
   `cli.md` cập nhật; không đổi API.
+
+## 37. Bài học A/B + FAQ `check --fix` (ST-752)
+
+- `VD-786`: `xu-ly-hieu-nang.md` §5 thêm ca thật reserve `str.split` — baseline 2,999–3,026 ms,
+  reserve đúng phần 2,881 ms (−4,0%), reserve 16 chỗ 2,955 ms (−1,5%), Python 1,35 ms; dưới
+  ngưỡng 5% nên loại, ghi kết quả âm.
+- FAQ §13 "Có cách tự sửa lỗi không?" (`--fix`, `--dry-run`, tệp chính/NFC-LF); đổi mục 14/15.
+- docs-check **627/112**; không đổi API.
