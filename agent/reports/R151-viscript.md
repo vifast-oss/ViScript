@@ -318,3 +318,13 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   http phục vụ `/health` 200 JSON rồi thoát 0; `st303_cli_dev` **7/7 PASS**; template lạ vẫn exit 2.
 - Không đổi `API-STD`/`API-CODES`/`VBC1`/`Value`; docs `cli.md` + `xu-ly-du-an.md`.
 - **Cổng**: `gate --fast` PASS **4802**, smoke 256/256; `vis-diff 100000` `lech=0`.
+
+## 19. Pha B bổ sung — `time.parse_with` nghịch đảo `time.format` (ST-734)
+
+- `VD-768`: thêm `time.parse_with(s, fmt) -> Result[int, Error]`. Mỗi specifier đọc đúng số chữ số
+  `format` in ra (`%Y` 4; `%m/%d/%H/%M/%S` 2; `%f` 3; `%%`), ký tự khác khớp từng ký tự, phải dùng
+  hết chuỗi; thiếu/thừa/ngoài biên ⇒ `Err` dữ liệu; UTC, dải `0000..=9999`.
+- 6 ca `test/std/time_parse_with` (đúng, không giờ ⇒ 00:00, `%%` sai, 30-02, thừa ký tự) chạy cả
+  hai engine; `host_parity` 101 → **102**; docs `xu-ly-thoi-gian.md` §2 + `thu-vien-chuan.md`.
+- `API-STD` `412 → 413`, module 27; `API-CODES` không đổi.
+- **Cổng**: `gate --fast` PASS **4802**, smoke 256/256; `vis-diff 100000` `lech=0`.

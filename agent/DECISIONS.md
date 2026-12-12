@@ -10300,3 +10300,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   - `etl`: `std.io.read_stdin` + `str.lines`/`parse_int_or`, in số dòng/tổng/trung bình.
 - **Không đổi**: `API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ `vis new` (CLI dev) và tài liệu. Template lạ vẫn exit 2.
 - **Bằng chứng**: 3 ca `cli_it` mới (check/test + chạy thật: cli in 2 dòng chào, etl `1 2 3` ⇒ tổng 6, http phục vụ `/health` 200 rồi thoát 0); `vis new --template la` vẫn bị từ chối; `st303_cli_dev` 7/7 PASS.
+
+### VD-768 — ST-734: `time.parse_with(s, fmt)` nghịch đảo `time.format` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `time.format` in tuỳ biến nhưng `std` chưa có hàm đọc lại; `time.parse_utc` chỉ nhận ISO cố định, nên đọc log/ngày `dd/mm/yyyy` phải tự tách chuỗi.
+- **Quyết định**: thêm `time.parse_with(s, fmt) -> Result[int, Error]` — nghịch đảo **chính xác** của `format`: `%Y` 4 chữ số; `%m/%d/%H/%M/%S` 2; `%f` 3; `%%` dấu `%`; ký tự khác trong `fmt` khớp từng ký tự; phải dùng hết `s`; thiếu/thừa/ngoài biên ⇒ `Err` **dữ liệu** (không trap). Thuần UTC, không tzdb, dải `0000..=9999`.
+- **API freeze**: `API-STD` `412 → 413`, module giữ **27**; `API-CODES` không đổi; 0 dep/0 `unsafe`.
+- **Bằng chứng**: `test/std/time_parse_with.vis` 6 ca (đúng/thiếu ngày/`%%` sai/30-02/thừa ký tự) chạy cả hai engine; `host_parity` 101 → 102; docs `xu-ly-thoi-gian.md` §2 + `thu-vien-chuan.md`.

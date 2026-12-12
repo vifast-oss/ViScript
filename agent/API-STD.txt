@@ -411,6 +411,7 @@ time.monotonic_ms	() -> int
 time.now_ms	() -> int
 time.parse_duration	(str) -> Result[int, Error]
 time.parse_utc	(str) -> Result[int, Error]
+time.parse_with	(str, str) -> Result[int, Error]
 time.parts	(int) -> Result[map[str, int], Error]
 time.sleep_ms	(int) -> Result[(), Error]
 time.weekday	(int) -> int
