@@ -428,3 +428,14 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `COMPATIBILITY.md` 413, bổ sung `std.hash`, `proc` có `pid/exit`; mốc `v0.4.0 = 318` giữ nguyên.
 - Không sửa `docs/SPEC.md` (thuộc Agent 0); không đổi API.
 - `docs-check` **610 liên kết / 111 tệp**.
+
+## 30. `http.json(status, value)` cho handler (ST-745)
+
+- `VD-779`: `http.json` = `http.resp` + `json.encode` compact + `Content-Type: application/json`;
+  giá trị không mã hoá được ⇒ trap như `json.encode`; trường khác kiểu dùng bản ghi
+  `derives Json` (`KQ(ok: true, ms: …)`).
+- API `413 → 414` (module 27, `API-CODES` 57); `agent/API-STD.txt` sinh lại.
+- `test/std/http_json.vis` (87 ca, hai engine); template `http` `/health` dùng `http.json`;
+  E2E `/health` ⇒ `{"ok":true}`, `POST /hook` ⇒ `{"ok":true,"ms":1797154200000}`.
+- `host_parity`: `HOST_69` 102→103 (`http.json`), 13 ca PASS; `stdid_tests` 414.
+- Docs `xu-ly-http.md`, `thu-vien-chuan.md`, `huong-dan-webhook.md`, `cli.md`, `COMPATIBILITY.md`.

@@ -10379,3 +10379,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: cập nhật `thu-vien-chuan.md` (413 hàm, nêu 12 hàm mới: `crypto.random_bytes/random_token/uuid_v4`, `proc.pid/exit`, `time.weekday/add_days/parts`, `http.serve/serve_once/resp`, `time.parse_with`) và `COMPATIBILITY.md` (413; thêm `std.hash`; `proc` có `pid/exit`); giữ nguyên mốc phát hành `v0.4.0 = 318`.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; không sửa `docs/SPEC.md` (thuộc Agent 0).
 - **Bằng chứng**: `grep 'API-STD = 401\|401 hàm'` chỉ còn trong ngữ cảnh lịch sử/`SPEC.md`; `docs-check` **610 liên kết / 111 tệp**.
+
+### VD-779 — ST-745: `http.json(status, value)` cho handler (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: handler `http.serve` thường trả JSON; người dùng phải tự `json.encode` + đặt `Content-Type`, và map literal trộn `bool`/`int` không viết được (hướng dẫn webhook phải nối chuỗi).
+- **Quyết định**: thêm `http.json(status, value) -> HttpResp` — `json_strict` **compact**, tự đặt `Content-Type: application/json`; giá trị không mã hoá được (NaN/vô cực, map khoá không phải chuỗi) ⇒ trap như `json.encode`. Với nhiều trường khác kiểu, dùng bản ghi `derives Json` (vd `KQ(ok: true, ms: 123)`). Cập nhật template `http` (`/health`) và hướng dẫn webhook.
+- **API freeze**: `API-STD` `413 → 414` (module giữ **27**), `API-CODES` giữ 57; không đổi `VBC1`/`Value`; sinh lại `agent/API-STD.txt` bằng `VIS_FREEZE_REGEN=1`.
+- **Bằng chứng**: `test/std/http_json.vis` (87 ca, hai engine) kiểm status/body/Content-Type/record; `st303_cli_dev::new_http_template_phuc_vu_health` kiểm body `{"ok":true}` qua server thật; `host_parity` cập nhật `HOST_69` 102→103 (http.json, 13 ca PASS); `stdid_tests` 414; E2E curl `/health` ⇒ `{"ok":true}`, `POST /hook` ⇒ `{"ok":true,"ms":1797154200000}`; `stdlib_ty` 414; docs `xu-ly-http.md`, `thu-vien-chuan.md`, `huong-dan-webhook.md`, `cli.md`, `COMPATIBILITY.md`.

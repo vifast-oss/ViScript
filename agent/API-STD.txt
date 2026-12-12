@@ -99,6 +99,7 @@ http.get_resp_timeout	(str, int) -> Result[HttpResp, Error]
 http.get_timeout	(str, int) -> Result[str, Error]
 http.head	(str) -> Result[map[str, {error}], Error]
 http.head_timeout	(str, int) -> Result[map[str, {error}], Error]
+http.json	(int, T) -> HttpResp
 http.patch	(str, str) -> Result[HttpResp, Error]
 http.post	(str, str) -> Result[HttpResp, Error]
 http.post_json	(str, str) -> Result[HttpResp, Error]
