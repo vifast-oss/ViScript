@@ -299,7 +299,8 @@ fn new_http_template_phuc_vu_health() {
         std::thread::sleep(Duration::from_millis(10));
     };
     assert!(out.starts_with("HTTP/1.1 200 OK"), "{out}");
-    assert!(out.ends_with(r#"{"ok": true}"#), "{out}");
+    assert!(out.contains("Content-Type: application/json"), "{out}");
+    assert!(out.ends_with(r#"{"ok":true}"#), "{out}");
     let o = child.wait_with_output().expect("chờ server");
     assert_eq!(
         o.status.code(),

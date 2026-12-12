@@ -28,6 +28,10 @@ use std.map
 use std.str
 use std.time
 
+type KQ derives Json:
+    ok: bool
+    ms: int
+
 fn tra_hook(body: str) -> map[str, Error]:
     match json.decode(body):
         Ok(v):
@@ -35,7 +39,7 @@ fn tra_hook(body: str) -> map[str, Error]:
                 Some(s): s
                 None: return http.resp(400, {}, "thiếu ts")
             match time.parse_with(ts, "%Y-%m-%d %H:%M:%S"):
-                Ok(ms): http.resp(200, {"Content-Type": "application/json"}, r"""{"ok": true, "ms": """ + str(ms) + "}")
+                Ok(ms): http.json(200, KQ(ok: true, ms: ms))
                 Err(_): http.resp(400, {}, "ts sai định dạng")
         Err(_): http.resp(400, {}, "body không phải JSON")
 
@@ -43,7 +47,7 @@ fn main():
     let xu_ly = fn(req):
         let p = map.get_or(req, "path", "/")
         if p == "/health":
-            http.resp(200, {"Content-Type": "application/json"}, r"""{"ok": true}""")
+            http.json(200, {"ok": true})
         elif p == "/hook":
             tra_hook(map.get_or(req, "body", ""))
         else:
@@ -61,8 +65,9 @@ Vì sao viết như vậy:
   nhánh lỗi giúp hàm không phải lồng thêm `match`.
 - **`time.parse_with`** là nghịch đảo của `time.format` (`VD-768`): `%Y` 4 chữ số, `%m/%d/%H/%M/%S`
   2, `%f` 3; chuỗi phải khớp hết, không có múi giờ (UTC).
-- Chuỗi JSON trả về ghép từ `str(ms)` (số nội bộ) nên an toàn; nếu ghép **dữ liệu người dùng** vào
-  JSON, hãy dùng `json.encode` thay vì nối chuỗi.
+- **`http.json(status, value)`** (`VD-779`) mã hoá JSON compact và tự đặt `Content-Type:
+  application/json`; `KQ derives Json` cho phép một đáp trộn `bool` + `int` (map literal phải đồng
+  nhất kiểu). Tuyệt đối không nối chuỗi dữ liệu người dùng vào JSON — dùng encoder.
 
 ## 3. Chạy thử
 
@@ -74,10 +79,10 @@ Terminal khác:
 
 ```bash
 curl -i http://127.0.0.1:8080/health
-# HTTP/1.1 200 OK ... {"ok": true}
+# HTTP/1.1 200 OK ... {"ok":true}
 
 curl -i -X POST --data '{"ts":"2026-12-13 09:30:00"}' http://127.0.0.1:8080/hook
-# HTTP/1.1 200 OK ... {"ok": true, "ms": 1797154200000}
+# HTTP/1.1 200 OK ... {"ok":true,"ms":1797154200000}
 
 curl -i -X POST --data '{"ts":"13/12/2026"}' http://127.0.0.1:8080/hook
 # HTTP/1.1 400 Bad Request ... ts sai định dạng
@@ -110,7 +115,7 @@ Các trần đã được runtime chặn sẵn (không cần tự viết): heade
 ```bash
 vis doc .                                  # Markdown từ chú thích ##
 vis doc . --format html --out site/        # bộ trang tĩnh: index.html + mỗi tệp
-vis doc --std --format html --out api/     # tra cứu 413 hàm std.*
+vis doc --std --format html --out api/     # tra cứu 414 hàm std.*
 ```
 
 Mở `site/index.html` hoặc `api/index.html` bằng trình duyệt; cả hai tự chứa CSS, không cần mạng.

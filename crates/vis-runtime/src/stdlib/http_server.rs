@@ -14,6 +14,27 @@ const HAN_DOC_MS: u64 = 5_000;
 
 pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
+    // **ST-745a (VD-779)**: `http.json(status, value)` — đáp JSON **compact** (không khoảng
+    // trắng, khoá sắp theo encoder) + `Content-Type: application/json`; giá trị không mã hoá
+    // được (NaN/vô cực, map khoá không phải chuỗi) ⇒ trap như `json.encode`.
+    if id == StdId::HttpJson {
+        let status = so(name, &args[0], 0, span)?;
+        let body = match vis_core::json::json_strict(&args[1], false) {
+            Ok(s) => s,
+            Err(msg) => return Err(loi(format!("`{name}`: {msg}"), span)),
+        };
+        return Ok(Value::map(vec![
+            (Value::Str("status".to_string()), Value::Int(status)),
+            (
+                Value::Str("headers".to_string()),
+                Value::map(vec![(
+                    Value::Str("Content-Type".to_string()),
+                    Value::Str("application/json".to_string()),
+                )]),
+            ),
+            (Value::Str("body".to_string()), Value::Str(body)),
+        ]));
+    }
     if id == StdId::HttpResp {
         let status = so(name, &args[0], 0, span)?;
         let headers = ban_do(name, &args[1], 1, span)?;

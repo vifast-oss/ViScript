@@ -9,11 +9,11 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 318` (bản phát hành `v0.4.0`; `main` hiện hành 413 — xem ghi chú dưới) (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 318` (bản phát hành `v0.4.0`; `main` hiện hành 414 — xem ghi chú dưới) (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 
-> **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 413` do thêm
-> `time.parse_with` (`ST-734`, `VD-768`), `http.serve`/`serve_once`/`resp` (`ST-732`, `VD-766`),
+> **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 414` do thêm
+> `http.json` (`ST-745`, `VD-779`), `time.parse_with` (`ST-734`, `VD-768`), `http.serve`/`serve_once`/`resp` (`ST-732`, `VD-766`),
 > `crypto.random_bytes`/`random_token`/`uuid_v4`/`proc.pid`/`proc.exit`/`time.weekday`/`add_days`/`parts`
 > (`ST-731`, `VD-765`), `map.from_entries` (`ST-706`, `VD-757`) — module 27; trước đó `hash.crc32` (`ST-702`, `VD-753`),
 > `math.sinh`/`math.cosh`/`math.asinh`/`math.acosh`/`math.atanh`/`math.exp2` (`ST-536`, `VD-627`),

@@ -66,7 +66,7 @@ fn main(argv: list[str]) -> int:
     let xu_ly = fn(req):
         let p = map.get_or(req, "path", "/")
         if p == "/health":
-            http.resp(200, {"Content-Type": "application/json"}, r"""{"ok": true}""")
+            http.json(200, {"ok": true})
         else:
             http.resp(404, {}, "không thấy: " + p)
     match http.serve_once("127.0.0.1:" + str(cong), xu_ly):

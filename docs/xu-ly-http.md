@@ -155,7 +155,7 @@ fn main(net: cap[Net] @ "127.0.0.1"):
 | JSON đã decode | `http.get_json` |
 | Method/body/header tuỳ ý | `http.request` |
 | Chỉ kiểm tra tồn tại/header | `http.head` |
-| Server webhook/healthcheck | `http.serve` / `serve_once` + `http.resp` |
+| Server webhook/healthcheck | `http.serve` / `serve_once` + `http.resp` / `http.json` |
 
 Bẫy thường gặp:
 
@@ -180,10 +180,14 @@ WASI/không host ⇒ trap `VS0604`; lỗi bind ⇒ `Err` dữ liệu.
 | `http.serve(addr, xu_ly)` | `net.listen(addr)` rồi vòng lặp vô hạn; mỗi kết nối một yêu cầu |
 | `http.serve_once(addr, xu_ly)` | như `serve` nhưng đúng một kết nối rồi `Ok(())` (test/E2E) |
 | `http.resp(status, headers, body)` | dựng `HttpResp` — map literal trộn `int`/map/str không viết trực tiếp được |
+| `http.json(status, value)` | như `resp` nhưng `body = json.encode` compact + `Content-Type: application/json` |
 
 Handler nhận map `{method, path, query, headers, body}`: `path` đã tách query + percent-decode,
 `query`/`headers` là `map[str, str]` (header khoá **chữ thường**, trùng thì nối `", "`), `body`
-UTF-8 lossy. Handler trả `HttpResp` (`http.resp`); status ngoài `100..=599` ⇒ 500.
+UTF-8 lossy. Handler trả `HttpResp` (`http.resp`/`http.json`); status ngoài `100..=599` ⇒ 500.
+`http.json(status, value)` (`VD-779`) mã hoá **compact**, tự đặt `Content-Type: application/json`;
+muốn nhiều trường khác kiểu (`bool` + `int`), dựng bản ghi `type KQ derives Json` rồi truyền vào —
+map literal của ViScript phải đồng nhất kiểu.
 
 ```python
 use std.http
@@ -193,7 +197,7 @@ fn main():
     let xu_ly = fn(req):
         let p = map.get_or(req, "path", "/")
         if p == "/health":
-            http.resp(200, {"Content-Type": "application/json"}, r"""{"ok": true}""")
+            http.json(200, {"ok": true})
         else:
             http.resp(404, {}, "không thấy: " + p)
     match http.serve_once("127.0.0.1:8080", xu_ly):

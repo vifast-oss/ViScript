@@ -24,7 +24,7 @@ use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
 /// 93 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 102] = [
+pub const HOST_69: [&str; 103] = [
     // fs (28 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines)
     "fs.append",
     "fs.canonicalize",
@@ -109,7 +109,8 @@ pub const HOST_69: [&str; 102] = [
     "net.local_addr",
     "net.read",
     "net.write",
-    // http server (3 — ST-732a/VD-766)
+    // http server (4 — ST-732a/VD-766; ST-745a/VD-779 http.json)
+    "http.json",
     "http.resp",
     "http.serve",
     "http.serve_once",
@@ -362,7 +363,7 @@ fn phu_du_83_ham_host() {
     tu_all.sort_unstable();
     let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 102, "StdId host phải đúng 102: {tu_all:?}");
+    assert_eq!(tu_all.len(), 103, "StdId host phải đúng 103: {tu_all:?}");
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 
@@ -464,6 +465,7 @@ const SRC_HTTP_SERVER: &str = r#"use std.http
 
 fn xu_ly(req):
     http.resp(200, {}, "ok")
+    http.json(200, {"ok": true})
 
 fn main():
     match http.serve_once("127.0.0.1:1", xu_ly):

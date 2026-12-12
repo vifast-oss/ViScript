@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std.http
+use std.map
+
+type KQ derives Json:
+    ok: bool
+    n: int
+
+fn main():
+    let r = http.json(201, {"ok": true})
+    print(map.get_or(r, "status", 0))
+    print(map.get_or(r, "body", ""))
+    let hs = map.get_or(r, "headers", {})
+    print(map.get_or(hs, "Content-Type", ""))
+    let r2 = http.json(200, KQ(ok: true, n: 2))
+    print(map.get_or(r2, "body", ""))

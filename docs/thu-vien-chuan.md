@@ -5,8 +5,8 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **413 hàm / 27 module** (`API-STD = 413`, sau `ST-734/VD-768`
-thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
+Mốc hiện tại trên `main`: **414 hàm / 27 module** (`API-STD = 414`, sau `ST-745/VD-779`
+thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
 thêm `map.from_entries`; trước đó `ST-702/VD-753` thêm `hash.crc32`, `ST-594/VD-663`
@@ -105,7 +105,7 @@ fn main():
 | `std.log` | Log stderr | `debug`, `info`, `warn`, `error`, `with_fields` |
 | `std.proc` | Tiến trình ngoài | `run`, `run_with`, `pid`, `exit` |
 | `std.net` | TCP | `listen`, `accept`, `connect`, `read`, `write`, `close` |
-| `std.http` | HTTP client + server | `get`, `get_json`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp` |
+| `std.http` | HTTP client + server | `get`, `get_json`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp`, `json` |
 | `std.sqlite` | SQLite | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `as_int`, `as_str`, `as_float`, `row_maps` |
 | `std.rand` | Ngẫu nhiên | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std.semver` | SemVer 2.0.0 | `is_valid`, `compare` |
