@@ -9301,3 +9301,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st564_common` parity interp≡VM — `xs.get(0/2/3/-1)` (method lõi) + `list.stdev` chuẩn `Some(2)` + rỗng `None`; `stdid_tests`/`types_it` 349; `api_std_khop_code` PASS.
 - **Cổng**: `gate --fast` **PASS** (smoke 138/138); `vis-diff 100000` **lech=0** (seed `3523158054`, 69,5 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.
+
+### VD-643 — Sóng ST-565: `time.format(ms, fmt)` định dạng UTC tuỳ biến *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Muse audit xếp `time.format` hạng 1 (người dùng thường cần định dạng ngày giờ ngoài ISO cứng `format_utc`); Iceman không phản đối. Chữ ký `time.format(int, str) -> Result[str, Error]`, append cuối registry; `API-STD = 350`, 26 module.
+- **Ngữ nghĩa**: UTC, cùng dải `0000..=9999` như `format_utc`. Hỗ trợ `%Y %m %d %H %M %S %f %%` (`%f` = mili giây 3 chữ số); `%` không hỗ trợ hoặc `%` cuối ⇒ `Err` dữ liệu; không trap. ms ngoài dải ⇒ `Err` như `format_utc`.
+- **Test**: `st565_common` parity interp≡VM — epoch, `1700000000123` → `14/11/2023 22:13:20.123`, `-1` → `1969-12-31 23:59:59.999`, `%%`, `%q`/`abc%`/ngoài dải ⇒ `Err`; harness host-parity 85→86 hàm (thêm lời gọi thật trong `SRC_TIME`).
+- **Cổng**: `gate --fast` **PASS** (smoke 138/138); `vis-diff 100000` **lech=0** (seed `3523158054`, 71,8 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED.
