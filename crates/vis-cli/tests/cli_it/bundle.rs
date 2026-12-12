@@ -38,6 +38,18 @@ fn chay(dir: &Path, args: &[&str]) -> (i32, String, String) {
     )
 }
 
+/// SHA-256 hex của nội dung đã chuẩn hoá (LF cuối) — dùng cho `vis.lock` giả lập.
+fn sha_hex(text: &str) -> String {
+    let mut t = text.replace("\r\n", "\n");
+    if !t.ends_with('\n') {
+        t.push('\n');
+    }
+    vis_bytecode::format::bytes_hash(t.as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
 fn dem_tam(dir: &Path) -> usize {
     std::fs::read_dir(dir.join("tmp"))
         .map(|it| {
@@ -163,5 +175,68 @@ fn bundle_giu_che_do_lenh_cua_vish() {
     let (c1, out1, e1) = chay(&d, &["run", "cong.visb"]);
     assert_eq!(c1, 0, "{e1}");
     assert_eq!(out0, out1, "chế độ lệnh phải giữ nguyên qua gói");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn bundle_giu_goi_va_chan_lock_gia_o_thu_muc_cha() {
+    let d = tam("pkg");
+    let lib = "pub fn chao() -> str:\n    \"pkg ok\"\n";
+    let lib_sha = sha_hex(lib);
+    let pkg_dir = d.join(".vis/pkg/demo/0.1.0");
+    std::fs::create_dir_all(&pkg_dir).unwrap();
+    std::fs::write(pkg_dir.join("lib.vis"), lib).unwrap();
+    std::fs::write(
+        d.join("vis.lock"),
+        format!(
+            "{{\"lock\":3,\"roots\":{{\"demo\":\"=0.1.0\"}},\"packages\":[{{\"name\":\"demo\",\
+             \"version\":\"0.1.0\",\"sha256\":\"{zero}\",\"entry\":\"lib.vis\",\
+             \"files\":[{{\"path\":\"lib.vis\",\"sha256\":\"{lib_sha}\"}}],\"deps\":{{}}}}]}}\n",
+            zero = "0".repeat(64),
+            lib_sha = lib_sha
+        ),
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("app.vis"),
+        "use pkg.demo\n\nfn main():\n    print(chao())\n",
+    )
+    .unwrap();
+
+    let (c0, out0, e0) = chay(&d, &["run", "app.vis"]);
+    assert_eq!(c0, 0, "nguồn + gói: {e0}");
+    assert_eq!(out0.trim(), "pkg ok");
+
+    let (cb, _o, eb) = chay(&d, &["bundle", "app.vis"]);
+    assert_eq!(cb, 0, "bundle có gói: {eb}");
+
+    // Đặt lock giả + gói khác ở **thư mục cha** của chỗ giải nén: gói phải dùng bản sao của
+    // chính nó (sentinel `.git` + `vis.lock` trong thư mục tạm), không nạp bản ở thư mục cha.
+    let tmp = d.join("tmp");
+    std::fs::create_dir_all(tmp.join(".vis/pkg/demo/0.1.0")).unwrap();
+    std::fs::write(
+        tmp.join(".vis/pkg/demo/0.1.0/lib.vis"),
+        "pub fn chao() -> str:\n    \"GIA MAO\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        tmp.join("vis.lock"),
+        format!(
+            "{{\"lock\":3,\"roots\":{{\"demo\":\"=0.1.0\"}},\"packages\":[{{\"name\":\"demo\",\
+             \"version\":\"0.1.0\",\"sha256\":\"{zero}\",\"entry\":\"lib.vis\",\
+             \"files\":[{{\"path\":\"lib.vis\",\"sha256\":\"{fake}\"}}],\"deps\":{{}}}}]}}\n",
+            zero = "0".repeat(64),
+            fake = sha_hex("pub fn chao() -> str:\n    \"GIA MAO\"\n")
+        ),
+    )
+    .unwrap();
+
+    let (c1, out1, e1) = chay(&d, &["run", "app.visb"]);
+    assert_eq!(c1, 0, "gói: {e1}");
+    assert_eq!(
+        out1.trim(),
+        "pkg ok",
+        "không được nạp gói giả ở thư mục cha"
+    );
     let _ = std::fs::remove_dir_all(&d);
 }
