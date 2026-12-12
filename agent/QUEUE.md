@@ -3037,3 +3037,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-623 | **(ST-623 · `VD-689`) `assert` sai kiểu bị từ chối tĩnh** | ST-622 / VD-689 | 0,1 ngày | DONE | DONE: assert 1/msg-sai/arity ⇒ VS0412/VS0401; lang_it 681; gate PASS |
 | ST-624 | **(ST-624 · `VD-690`) range không int báo VS0416 dễ hiểu** | ST-623 / VD-690 | 0,1 ngày | DONE | DONE: 1.5..3.0 ⇒ VS0416; lang_it 682; gate PASS, diff lech=0 |
 | ST-625 | **(ST-625 · `VD-691`) toán tử cùng kiểu không hỗ trợ báo rõ kiểu** | ST-624 / VD-691 | 0,1 ngày | DONE | DONE: bool+bool/str-str/float%float/bool< rõ nghĩa; lang_it 683; gate PASS |
+| ST-626 | **(ST-626 · `VD-692`) gợi ý `!x` → `not`, `else if` → `elif`** | ST-625 / VD-692 | 0,1 ngày | DONE | DONE: 2 hint parser + test; lang_it 684; gate PASS, diff lech=0 |

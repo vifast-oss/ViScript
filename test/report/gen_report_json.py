@@ -946,6 +946,7 @@ ROUNDS[150] = {
         "ST-623": [],
         "ST-624": [],
         "ST-625": [],
+        "ST-626": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -1012,6 +1013,7 @@ ROUNDS[150] = {
         "ST-623": "DONE: assert sai kieu bi tu choi tinh; lang_it 681; gate PASS",
         "ST-624": "DONE: range khong int bao VS0416; lang_it 682; gate PASS",
         "ST-625": "DONE: toan tu cung kieu khong ho tro bao ro kieu; lang_it 683; gate PASS",
+        "ST-626": "DONE: goi y !x->not, else if->elif; lang_it 684; gate PASS",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

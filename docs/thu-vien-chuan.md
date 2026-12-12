@@ -781,6 +781,8 @@ fn main():
 | `VS0414` toán tử cùng kiểu không hỗ trợ | `bool + bool`, `"a" - "b"`, `1.5 % 2.0` | Đổi phép/kiểu; thông điệp nay nêu rõ kiểu không hỗ trợ |
 | `VS0412` so sánh thứ tự không hỗ trợ | `true < false` | Chỉ so được kiểu sắp được (số/`str`/`char`…); bool không sắp được |
 | `VS0416` range không phải `int` | `1.5..3.0`, `1mb..2mb` | Dùng range `int` hoặc `list`; `for` chỉ nhận range `int` |
+| `VS0201` `!x` | Viết phủ định kiểu C/Rust/JS | Dùng `not x`; thông điệp đã kèm gợi ý |
+| `VS0201` `else if` | Viết `else if` | Dùng `elif <điều kiện>:` (cả if câu lệnh và if biểu thức) |
 | `VS0412` `assert` cần `bool` | Viết `assert 1` / `assert true, 1` | Điều kiện phải `bool`, thông điệp (tuỳ chọn) phải `str`; viết `x != 0` thay vì `x` |
 | `VS0412` `s[i]` trên `str` | Viết chỉ số như list | Dùng `.chars()`, `.char_at(i)` hoặc `.slice(start, end)`; gợi ý trong thông điệp đã đúng |
 | `VS0412` `for` không duyệt được `int` | Viết `for i in n` thay vì range/list | Dùng `for i in 0..n:` (hoặc `list`/`str`/`map`/`set`/`stream`); thông điệp nêu kiểu duyệt được |

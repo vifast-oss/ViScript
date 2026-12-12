@@ -9694,3 +9694,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/st592_chan_doan` thêm 4 ca (`bool + bool`, `str - str`, `float % float`, `bool < bool`) + ca trộn số `1 + 2.5`, `1.0 < 2.0`. `lang_it` **682→683**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm 2 hàng (`VS0414` cùng kiểu, `VS0412` so sánh thứ tự).
+
+### VD-692 — ST-626: gợi ý `!x` → `not x` và `else if` → `elif` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen C/Rust/JS viết `!x` nhận `VS0201 “mong biểu thức, thật !”`; viết `else if` nhận `VS0201 “mong :, thật if”`. Hai câu không nêu cách sửa dù ViScript có `not`/`elif`.
+- **Sửa** (`parse/expr.rs`, `parse/lenh.rs`): tại primary gặp punct `!` ⇒ “phủ định logic dùng `not expr`…”; tại nhánh `else` của `if` câu lệnh **và** `if` biểu thức gặp `if` ⇒ “`else if` không có trong ViScript — dùng `elif <điều kiện>:`”. Giữ mã `VS0201`.
+- **Test**: `lang_it/st592_chan_doan` thêm ca `!true` + `else if` (statement/expression) + ca chạy `not`/`elif`. `lang_it` **683→684**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 2 hàng (`!` và `else if`).

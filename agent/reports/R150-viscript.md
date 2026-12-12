@@ -310,3 +310,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `bool + bool`, `"a" - "b"`, `1.5 % 2.0` ⇒ “toán tử X không hỗ trợ kiểu T” (hết câu “không cùng kiểu/đơn vị” khi hai vế cùng kiểu).
 - `true < false` ⇒ “so sánh thứ tự không hỗ trợ `bool`”; trộn số vẫn promote. `lang_it` **682→683**; gate PASS, `vis-diff 100000` `lech=0`.
 - `thu-vien-chuan` §6 thêm 2 hàng.
+
+## 47. Phụ lục — gợi ý `not`/`elif` (`ST-626`, `VD-692`)
+
+- `!true` ⇒ “dùng `not expr`”; `else if` (câu lệnh/biểu thức) ⇒ “dùng `elif <điều kiện>:`”.
+- `st592_chan_doan` thêm 3 ca âm + ca chạy `not`/`elif`; `lang_it` **683→684**; gate PASS, `vis-diff 100000` `lech=0`.
+- `thu-vien-chuan` §6 thêm 2 hàng.
