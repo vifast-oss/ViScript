@@ -99,6 +99,13 @@ impl<'a> Parser<'a> {
         while self.at_punct("?") || self.at_punct("??") {
             elems.push(self.bump());
         }
+        // **ST-590 (VD-657)**: ViScript **không có kiểu hợp** `A | B`; báo thẳng thay vì
+        // để tầng sau than "mong `=`, thật `|`" (người dùng tưởng lỗi cú pháp `let`).
+        if self.at_punct("|") {
+            return Err(self.err_here(
+                "ViScript không có kiểu hợp `A | B`; dùng `enum`, `dyn Trait`, hoặc tách hàm",
+            ));
+        }
         Ok(self.node(NodeKind::Type, elems))
     }
 }
