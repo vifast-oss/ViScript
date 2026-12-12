@@ -66,3 +66,17 @@ fn goi_y_math_int_sang_float() {
         assert!(out.contains(goi_y), "thiếu gợi ý {goi_y}: {out}");
     }
 }
+
+/// **ST-687 (VD-739)** — `//`/`%` trên `float` (phản xạ Python) phải gợi ý công thức `math`.
+#[test]
+fn goi_y_chia_nguyen_va_du_float() {
+    for (body, goi_y) in [
+        ("print(7.0 // 2)", "math.floor(a / b)"),
+        ("print(7 % 2.0)", "a - math.floor(a / b) * b"),
+    ] {
+        let out = check("float-div", body);
+        assert!(out.contains("VS0414"), "{out}");
+        assert!(out.contains("chỉ cho `int`"), "thiếu giải thích: {out}");
+        assert!(out.contains(goi_y), "thiếu gợi ý {goi_y}: {out}");
+    }
+}

@@ -62,13 +62,27 @@ impl<'a> Checker<'a> {
                         // **ST-625 (VD-691)**: hai vế **cùng kiểu** nhưng toán tử không hỗ trợ
                         // (`bool + bool`, `"a" - "b"`, `1.5 % 2.0`) — câu "không cùng kiểu/đơn vị"
                         // là sai; nói rõ kiểu không hỗ trợ.
+                        // **ST-687 (VD-739)**: `7.0 // 2`, `7 % 2.0` là phản xạ Python —
+                        // `//`/`%` chỉ cho `int`, nêu công thức float thay thế.
+                        let goi_y_float = if matches!(op, BinOp::FloorDiv | BinOp::Rem)
+                            && (matches!(l, Type::Float) || matches!(r, Type::Float))
+                        {
+                            if op == BinOp::FloorDiv {
+                                " — gợi ý: `//` chỉ cho `int`; float dùng `math.floor(a / b)`"
+                            } else {
+                                " — gợi ý: `%` chỉ cho `int`; float dùng `a - math.floor(a / b) * b`"
+                            }
+                        } else {
+                            ""
+                        };
                         if l == r && !l.is_error_or_unknown() {
                             self.diag(
                                 super::super::TOAN_TU,
                                 format!(
-                                    "toán tử `{}` không hỗ trợ kiểu `{}`",
+                                    "toán tử `{}` không hỗ trợ kiểu `{}`{}",
                                     op.text(),
-                                    self.show(l)
+                                    self.show(l),
+                                    goi_y_float
                                 ),
                                 span,
                             );
@@ -79,7 +93,7 @@ impl<'a> Checker<'a> {
                             {
                                 " — gợi ý: ghép chuỗi bằng f-string \"…{x}\" hoặc `str(x)`"
                             } else {
-                                ""
+                                goi_y_float
                             };
                             self.diag(
                                 super::super::TOAN_TU,
