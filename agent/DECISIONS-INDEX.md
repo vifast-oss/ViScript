@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-647`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-648`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **636** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **637** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -650,3 +650,4 @@
 | VD-645 | Sóng ST-568: `VisMap::get_str` trong FastOp map (bỏ cấp phát mỗi vòng) | đã chốt | 9322 |
 | VD-646 | Sóng ST-567: predicate list + xoá tiền tố/đuôi str (API 356) | đã chốt | 9330 |
 | VD-647 | Sóng ST-569: `list.min_by/max_by/remove_at` (API 359) | đã chốt | 9338 |
+| VD-648 | Sóng ST-570 F8: gộp 4 lệnh rotate local `a = b; b = t` (fib_iter) | đã chốt | 9346 |

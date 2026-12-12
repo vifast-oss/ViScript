@@ -9342,3 +9342,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st569_common` 2 ca — min/max theo khoá int + hoà + rỗng + khoá str; remove_at giữa/đầu/cuối + gốc bất biến; ca âm/ngoài biên trap ở cả hai engine; `stdid_tests`/`types_it` 359.
 - **Cổng**: `gate --fast` **PASS** (smoke 144/144); `vis-diff 100000` **lech=0** (seed `3523158054`, 69,4 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; không dep mới; tag/release PAUSED. (`map.entries` vẫn NO-GO do `Ty` cặp dị kiểu.)
+
+### VD-648 — Sóng ST-570 F8: gộp 4 lệnh rotate local `a = b; b = t` (fib_iter) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: sau F3..F7 + `get_str`, `fib_iter` còn ~7 ms/200k vòng; audit perf nói top-3 bão hoà nhưng vòng `fib_iter` còn 4 lệnh chuyển giá trị `LoadLocal(b); Assign(a); LoadLocal(t); Assign(b)` chạy từng lệnh.
+- **Vá**: FastOp RAM `RotateLocalAssign { b_src, a_dst, t_src, b_dst, w }` đúng 4 lệnh, chỉ local, `no_inner_target`; đọc **cả hai** nguồn trước khi ghi; **không fuse** khi `t_src == a_dst` (đường chuẩn đọc `t` sau khi ghi `a`, thứ tự quan trọng). 0 đổi VBC1.
+- **A/B release `ps`** (`taskset -c 2`, median 15): `fib_iter` **7→5 ms (−28,6%)**; `fib_rec/mapbench/opt-bench/map_lookup/listbench/trim-matches/sieve/json_roundtrip` **0,0%**; stdout không đổi.
+- **Test**: 2 unit `fast_rotate_*` (hit 1,2,3 → a=2,b=3; alias `t_src == a_dst` không fuse); gate `--fast` **PASS** (smoke 150/150); `vis-diff 100000` **lech=0** (seed `3523158054`, 70,8 s).
+- **Không đổi**: API 359/VBC1/ABI/Value 32 B; không dep mới.
