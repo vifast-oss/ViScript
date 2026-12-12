@@ -316,3 +316,14 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `!true` ⇒ “dùng `not expr`”; `else if` (câu lệnh/biểu thức) ⇒ “dùng `elif <điều kiện>:`”.
 - `st592_chan_doan` thêm 3 ca âm + ca chạy `not`/`elif`; `lang_it` **683→684**; gate PASS, `vis-diff 100000` `lech=0`.
 - `thu-vien-chuan` §6 thêm 2 hàng.
+
+## 48. Phụ lục — trang HTTP client (`ST-627`, `VD-693`)
+
+- `docs/xu-ly-http.md`: 7 mục, 5 khối chạy thật với mock loopback (`cap[Net] @ "127.0.0.1"`) — get/get_resp/get_json, POST/request/DELETE, HEAD/timeout/404.
+- `vi-du/http-mock.py` thêm `/data.json`, `/slow`, `/missing`, HEAD và echo POST/PUT/PATCH/DELETE; không đổi `/x`,`/redir`.
+- `doc-python-smoke` **89 khối**; `docs-check` **266 liên kết / 67 tệp**.
+
+## 49. Phụ lục — trang SQLite (`ST-628`, `VD-694`)
+
+- `docs/xu-ly-sqlite.md`: 7 mục, 5 khối in-memory — open/execute/query, RowSet/SqlValue, transaction, lỗi, metadata; tệp DB bị strict-caps `VS0604`.
+- `doc-python-smoke` **89 khối**; `docs-check` **266 liên kết / 67 tệp**.

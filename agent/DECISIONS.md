@@ -9702,3 +9702,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/st592_chan_doan` thêm ca `!true` + `else if` (statement/expression) + ca chạy `not`/`elif`. `lang_it` **683→684**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm 2 hàng (`!` và `else if`).
+
+### VD-693 — ST-627: trang `docs/xu-ly-http.md` + mở rộng mock *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: HTTP client có 15 hàm nhưng chỉ một ví dụ GET nhỏ; người dùng dễ nhầm `get` (2xx, theo redirect) với `get_resp`/`request` (mọi mã, không redirect), và không biết bẫy header/cap/timeout.
+- **Nội dung**: 7 mục — bảng chọn hàm; `get`/`get_timeout`; `get_resp` (status/header/body, không redirect); `get_json`/timeout; `post_json`/`request`/DELETE; timeout/lỗi/giới hạn (8 MiB, 64 KiB, async); bảng chọn + 6 bẫy. **5 khối ```python** đều chạy thật với mock loopback, khai `cap[Net] @ "127.0.0.1"`.
+- **Mock**: mở rộng `vi-du/http-mock.py` thêm `/data.json`, `/slow`, `/missing`, `HEAD`, `POST/PUT/PATCH/DELETE` echo — phục vụ cả trang và ví dụ cũ, không đổi hành vi `/x`,`/redir`.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu `vis-http/src/{client,request,url,header}.rs` + dispatch; Muse chạy 15 hàm với server thật.
+- **Cổng docs**: `doc-python-smoke` **89 khối OK**; `docs-check` **266 liên kết / 67 tệp**.
+
+### VD-694 — ST-628: trang `docs/xu-ly-sqlite.md` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: SQLite có 31 hàm nhưng chỉ 2 ví dụ; thiếu trang thực hành về `RowSet`/`SqlValue`, transaction, metadata và bẫy **tệp DB bị strict-caps chặn**.
+- **Nội dung**: 7 mục — mở/tạo/ghi; đọc `RowSet`+`row_maps`+`as_*`; transaction; lỗi thường gặp (NOT NULL/thiếu tham số/SQL sai/handle đóng); metadata (`tables/columns/indexes/schema_sql`); tệp DB & quyền; bảng chọn + 7 bẫy. **5 khối ```python in-memory** tất định, đã chạy thật.
+- **Bẫy nhấn**: tệp DB bị `VS0604` dưới strict-caps (chỉ `:memory:` hoặc `--no-strict-caps`); lỗi giữa transaction không tự rollback; `as_int(Null)=None`; `Real(NaN)` bị từ chối; tham số `?` theo thứ tự.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman đối chiếu dispatch/`fs.rs`/`quyen`, Muse xác nhận `DbGuard` chặn file DB và 6 khối in-memory.
+- **Cổng docs**: `doc-python-smoke` **89 khối OK**; `docs-check` **266 liên kết / 67 tệp**.

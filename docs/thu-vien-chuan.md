@@ -670,10 +670,12 @@ fn main():
         Err(_): ()
 ```
 
+Hướng dẫn thực hành SQLite (in-memory, transaction, RowSet, metadata, tệp/cap): [`xu-ly-sqlite.md`](xu-ly-sqlite.md).
+
 ### 4.11. Net & HTTP — TCP loopback và HTTP client
 
 Mẫu đầy đủ: [`../vi-du/mang-echo.vis`](../vi-du/mang-echo.vis) (echo) và
-[`../vi-du/http-get.vis`](../vi-du/http-get.vis) + [`../vi-du/http-mock.py`](../vi-du/http-mock.py) (HTTP + mock).
+[`../vi-du/http-get.vis`](../vi-du/http-get.vis) + [`../vi-du/http-mock.py`](../vi-du/http-mock.py) (HTTP + mock). Hướng dẫn thực hành HTTP client: [`xu-ly-http.md`](xu-ly-http.md).
 
 `std.net` là TCP thô **chỉ loopback** (`localhost`, `127.0.0.0/8`, `::1`) qua `cap[Net]`; thiếu
 host/cap ⇒ trap `VS0604`, lỗi mạng ⇒ `Err(Error)`. Tay cầm là chuỗi mờ `"C<n>"` (kết nối) /

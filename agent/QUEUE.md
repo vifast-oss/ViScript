@@ -3038,3 +3038,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-624 | **(ST-624 · `VD-690`) range không int báo VS0416 dễ hiểu** | ST-623 / VD-690 | 0,1 ngày | DONE | DONE: 1.5..3.0 ⇒ VS0416; lang_it 682; gate PASS, diff lech=0 |
 | ST-625 | **(ST-625 · `VD-691`) toán tử cùng kiểu không hỗ trợ báo rõ kiểu** | ST-624 / VD-691 | 0,1 ngày | DONE | DONE: bool+bool/str-str/float%float/bool< rõ nghĩa; lang_it 683; gate PASS |
 | ST-626 | **(ST-626 · `VD-692`) gợi ý `!x` → `not`, `else if` → `elif`** | ST-625 / VD-692 | 0,1 ngày | DONE | DONE: 2 hint parser + test; lang_it 684; gate PASS, diff lech=0 |
+| ST-627 | **(ST-627 · `VD-693`) trang `docs/xu-ly-http.md` + mock** | ST-626 / VD-693 | 0,5 ngày | DONE | DONE: 7 mục, 5 khối chạy với mock; smoke 89, docs 266/67 |
+| ST-628 | **(ST-628 · `VD-694`) trang `docs/xu-ly-sqlite.md`** | ST-627 / VD-694 | 0,5 ngày | DONE | DONE: 7 mục, 5 khối in-memory; smoke 89, docs 266/67 |
