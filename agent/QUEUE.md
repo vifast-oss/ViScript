@@ -2953,3 +2953,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-546b | **(Sóng ST-546 · `VD-629`) báo cáo R145 + đồng bộ SO-NO/ROADMAP/STATE/ACTIVE** | ST-546 / VD-629 | 0,25 ngày | READY | R145 |
 | ST-549 | **(ST-549 · nợ #252) unsound generic record ctor: không `expect` ⇒ base template trường `T` erase `{error}`, gán/đọc trường lọt check rồi trap** | ST-546 / #252 | 1 ngày | READY | Iceman+Muse cùng LÀM A1 (`goi.rs` suy instantiation bottom-up); chờ VD mới |
 | ST-534 | **(ST-534 · PA1 #250) ghim hành vi Tier B: 3 ca âm `Box[N]→Box[dyn]`, `map[dyn,…]`, `set[dyn]` + 1 ca dương `map[str, dyn Base]`** | ST-546 / #250 | 0,25 ngày | DONE | DONE: `st534_dyn_neg250` 4 ca; lang_it 644; probe Muse khớp interp≡VM |
+| ST-541 | **(ST-541) cổng smoke khối ` ```python ` trong docs bằng `vis check` (bù lỗ cổng QD chỉ nhận ` ```vis `)** | ST-546b / docs | 0,25 ngày | DONE | DONE: `test/doc-python-smoke.py` + hook `vis-dev check`; 25/25 khối OK |
