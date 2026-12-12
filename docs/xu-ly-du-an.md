@@ -10,7 +10,13 @@ dự án và bẫy.
 ```bash
 vis new duan-demo                 # template bin (mặc định)
 vis new thu-vien --template lib   # thêm lib.vis + use ./lib
+vis new webhook --template http   # http.serve_once + http.resp (cổng từ argv)
+vis new cong-cu --template cli    # std.args + mã thoát
+vis new bao-cao --template etl    # đọc stdin, tổng/trung bình
 ```
+
+Năm khung đều qua `vis check`/`vis test` ngay; `http` chạy
+`vis run main.vis -- 8080` rồi `curl -i http://127.0.0.1:8080/health`.
 
 Cây `--template lib` (bin không có `lib.vis`, `main.vis` chỉ in `hello`):
 

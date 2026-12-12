@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-303 (VD-283)** — CLI dev: `vis new`, `vis doc`, `vis repl` trên Linux.
 
-use std::io::Write;
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::{Duration, Instant};
 
 static DEM: AtomicU32 = AtomicU32::new(0);
 
@@ -161,5 +163,133 @@ fn repl_help_va_quit() {
     assert_eq!(o.status.code(), Some(0));
     let out = String::from_utf8_lossy(&o.stdout);
     assert!(out.contains(":type") && out.contains(":reset") && out.contains(":quit"));
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+fn chay_stdin(d: &Path, args: &[&str], input: &[u8]) -> (i32, String, String) {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .current_dir(d)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn vis");
+    child
+        .stdin
+        .take()
+        .expect("stdin")
+        .write_all(input)
+        .expect("bơm stdin");
+    let o = child.wait_with_output().expect("chờ vis");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+fn cong_tu_do() -> u16 {
+    let l = TcpListener::bind("127.0.0.1:0").expect("bind :0");
+    l.local_addr().expect("local_addr").port()
+}
+
+/// **ST-733a (VD-767)** — template `cli`: check/test + chạy thật với tham số.
+#[test]
+fn new_cli_template_chay_duoc() {
+    let d = tam("new-cli");
+    let (c, _o, e) = chay(&d, &["new", "proj", "--template", "cli"]);
+    assert_eq!(c, 0, "{e}");
+    let p = d.join("proj");
+    let (c, o, e) = chay(&p, &["check", "main.vis"]);
+    assert_eq!(c, 0, "check: {o}{e}");
+    let (c, _o, e) = chay(&p, &["test"]);
+    assert_eq!(c, 0, "test: {e}");
+    let (c, o, e) = chay(
+        &p,
+        &[
+            "run",
+            "--no-strict-caps",
+            "main.vis",
+            "--",
+            "--ten",
+            "Minh",
+            "--lan",
+            "2",
+        ],
+    );
+    assert_eq!(c, 0, "run: {e}");
+    assert_eq!(o, "Chào Minh!\nChào Minh!\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-733a (VD-767)** — template `etl`: đọc stdin, tổng/trung bình.
+#[test]
+fn new_etl_template_doc_stdin() {
+    let d = tam("new-etl");
+    let (c, _o, e) = chay(&d, &["new", "proj", "--template", "etl"]);
+    assert_eq!(c, 0, "{e}");
+    let p = d.join("proj");
+    let (c, o, e) = chay(&p, &["check", "main.vis"]);
+    assert_eq!(c, 0, "check: {o}{e}");
+    let (c, _o, e) = chay(&p, &["test"]);
+    assert_eq!(c, 0, "test: {e}");
+    let (c, o, e) = chay_stdin(&p, &["run", "--no-strict-caps", "main.vis"], b"1\n2\n3\n");
+    assert_eq!(c, 0, "run: {e}");
+    assert!(o.contains("dòng: 3"), "{o}");
+    assert!(o.contains("tổng: 6"), "{o}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-733a (VD-767)** — template `http`: `serve_once` phục vụ `/health` rồi thoát 0.
+#[test]
+fn new_http_template_phuc_vu_health() {
+    let d = tam("new-http");
+    let (c, _o, e) = chay(&d, &["new", "proj", "--template", "http"]);
+    assert_eq!(c, 0, "{e}");
+    let p = d.join("proj");
+    let (c, o, e) = chay(&p, &["check", "main.vis"]);
+    assert_eq!(c, 0, "check: {o}{e}");
+    let (c, _o, e) = chay(&p, &["test"]);
+    assert_eq!(c, 0, "test: {e}");
+    let port = cong_tu_do();
+    let child = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .current_dir(&p)
+        .args([
+            "run",
+            "--no-cache",
+            "--no-strict-caps",
+            "main.vis",
+            "--",
+            &port.to_string(),
+        ])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn server");
+    let han = Instant::now() + Duration::from_secs(5);
+    let mut s = loop {
+        match TcpStream::connect(("127.0.0.1", port)) {
+            Ok(s) => break s,
+            Err(e) => {
+                assert!(Instant::now() < han, "không nối được cổng {port}: {e}");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        }
+    };
+    s.write_all(b"GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+        .expect("ghi request");
+    let mut out = String::new();
+    s.read_to_string(&mut out).expect("đọc đáp");
+    assert!(out.starts_with("HTTP/1.1 200 OK"), "{out}");
+    assert!(out.ends_with(r#"{"ok": true}"#), "{out}");
+    let o = child.wait_with_output().expect("chờ server");
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&o.stderr)
+    );
+    assert!(String::from_utf8_lossy(&o.stdout).contains("đã phục vụ 1 yêu cầu"));
     let _ = std::fs::remove_dir_all(&d);
 }

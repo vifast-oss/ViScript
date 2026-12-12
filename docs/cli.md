@@ -205,11 +205,16 @@ vis cache --clear
 vis doctor            # vis/os/arch/sqlite/features
 vis doctor --json
 vis version --json
-vis new ung-dung --template bin   # tạo dự án mẫu
+vis new ung-dung --template bin   # bin|lib|cli|http|etl
 vis lsp --stdio                   # Language Server cho trình soạn thảo
 ```
 
 `vis doctor` không đọc môi trường/tệp/mạng; đầu ra tất định cho CI.
+
+`vis new --template` có 5 khung chạy được ngay (`vis check`/`vis test` xanh, mỗi khung kèm
+`test/sem/smoke.vis`): `bin` (hello), `lib` (module + `use ./lib`), `cli` (`std.args` + mã thoát),
+`http` (`http.serve_once` + `http.resp`, cổng lấy từ argv: `vis run main.vis -- 8080` rồi
+`curl -i http://127.0.0.1:8080/health`), `etl` (đọc stdin, tổng/trung bình).
 
 ## 10. Mã lỗi và giải thích
 

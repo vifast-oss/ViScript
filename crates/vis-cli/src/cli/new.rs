@@ -26,6 +26,73 @@ fn main():
     print(greeting())
 "#;
 
+const CLI_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+# CLI mẫu: tham số có mặc định, mã thoát.
+# Chạy: vis run main.vis -- --ten Minh --lan 2
+use std.args
+use std.json
+
+fn main(argv: list[str]) -> int:
+    let spec = ["ten|t:str=ban", "lan|l:int=1"]
+    let v = match args.parse(argv, spec):
+        Ok(v): v
+        Err(e):
+            print("tham số: " + e.message)
+            return 2
+    let ten = match json.get_path_str(v, "values.ten"):
+        Some(s): s
+        None: "ban"
+    let lan = match json.get_path_int(v, "values.lan"):
+        Some(n): n
+        None: 1
+    for i in 0..lan:
+        print("Chào " + ten + "!")
+    0
+"#;
+
+const HTTP_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+# Server HTTP mẫu: http.serve_once + http.resp (ADR-018).
+# Chạy: vis run main.vis -- 8080   rồi: curl -i http://127.0.0.1:8080/health
+use std.http
+use std.map
+use std.str
+
+fn main(argv: list[str]) -> int:
+    let cong = if argv.len() > 0: str.parse_int_or(argv[0], 8080) else: 8080
+    let xu_ly = fn(req):
+        let p = map.get_or(req, "path", "/")
+        if p == "/health":
+            http.resp(200, {"Content-Type": "application/json"}, r"""{"ok": true}""")
+        else:
+            http.resp(404, {}, "không thấy: " + p)
+    match http.serve_once("127.0.0.1:" + str(cong), xu_ly):
+        Ok(_):
+            print("đã phục vụ 1 yêu cầu")
+            0
+        Err(e):
+            print("lỗi: " + e.message)
+            2
+"#;
+
+const ETL_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+# ETL mẫu: đọc stdin (mỗi dòng một số), tổng và trung bình.
+# Chạy: printf '1\n2\n3\n' | vis run main.vis
+use std.io
+use std.list
+use std.str
+
+fn main():
+    match io.read_stdin():
+        Ok(du):
+            let dong = str.lines(str.trim_end(du))
+            let so = dong.map(d => str.parse_int_or(str.trim(d), 0))
+            print("dòng: {dong.len()}")
+            print("tổng: {list.sum(so)}")
+            print("trung bình: {list.sum(so) / dong.len()}")
+        Err(e):
+            print("lỗi đọc stdin: " + e.message)
+"#;
+
 const SMOKE: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 
 print("ok")
@@ -34,7 +101,7 @@ print("ok")
 const SMOKE_OUT: &str = "ok\n";
 
 fn usage() -> ExitCode {
-    eprintln!("dùng: vis new <dir> [--template bin|lib]");
+    eprintln!("dùng: vis new <dir> [--template bin|lib|cli|http|etl]");
     ExitCode::from(2)
 }
 
@@ -51,7 +118,14 @@ fn tao(dir: &Path, template: &str) -> Result<(), String> {
     }
     fs::create_dir_all(dir).map_err(|e| format!("không tạo được `{}`: {e}", dir.display()))?;
     let lib = template == "lib";
-    ghi(&dir.join("main.vis"), if lib { LIB_MAIN } else { MAIN })?;
+    let main_src = match template {
+        "lib" => LIB_MAIN,
+        "cli" => CLI_MAIN,
+        "http" => HTTP_MAIN,
+        "etl" => ETL_MAIN,
+        _ => MAIN,
+    };
+    ghi(&dir.join("main.vis"), main_src)?;
     if lib {
         ghi(&dir.join("lib.vis"), LIB)?;
     }
@@ -100,8 +174,8 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     let Some(dir) = dir else {
         return usage();
     };
-    if template != "bin" && template != "lib" {
-        eprintln!("vis new: `--template` phải là `bin` hoặc `lib`");
+    if !matches!(template.as_str(), "bin" | "lib" | "cli" | "http" | "etl") {
+        eprintln!("vis new: `--template` phải là `bin`, `lib`, `cli`, `http` hoặc `etl`");
         return usage();
     }
     match tao(&dir, &template) {
