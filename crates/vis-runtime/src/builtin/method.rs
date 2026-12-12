@@ -562,13 +562,21 @@ fn map_method(
         }
         "keys" => Ok(Value::list(kv.keys().cloned().collect())),
         "values" => Ok(Value::list(kv.values().cloned().collect())),
+        // **ST-705 (VD-756)**: `entries()` trả `list[tuple[K, V]]` theo thứ tự chèn; tuple
+        // lúc chạy là `Value::list` (cùng mã hoá `list.enumerate`), nên `for (k, v) in …`
+        // khớp pattern mà không cần biến thể `Value` mới.
+        "entries" => Ok(Value::list(
+            kv.iter()
+                .map(|(k, v)| Value::list(vec![k.clone(), v.clone()]))
+                .collect(),
+        )),
         other => thu_host(
             host,
             Value::Map(kv.clone()),
             other,
             args,
             span,
-            format!("`map.{other}()` chưa hỗ trợ (danh sách: len get has keys values)"),
+            format!("`map.{other}()` chưa hỗ trợ (danh sách: len get has keys values entries)"),
         ),
     }
 }

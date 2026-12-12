@@ -59,12 +59,15 @@ mod goi_y_kieu;
 mod list_filter_map;
 #[path = "stdlib_it/list_flat_map.rs"]
 mod list_flat_map;
+
 #[path = "stdlib_it/list_reduce.rs"]
 mod list_reduce;
 #[path = "stdlib_it/list_sort_desc.rs"]
 mod list_sort_desc;
 #[path = "stdlib_it/log.rs"]
 mod log;
+#[path = "stdlib_it/map_entries.rs"]
+mod map_entries;
 #[path = "stdlib_it/map_filter.rs"]
 mod map_filter;
 #[path = "stdlib_it/map_insert.rs"]

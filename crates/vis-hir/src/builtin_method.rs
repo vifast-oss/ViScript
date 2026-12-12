@@ -49,6 +49,8 @@ pub enum BuiltinMethodId {
     MapIsEmpty,
     MapKeys,
     MapValues,
+    /// **ST-705 (VD-756)** — `map.entries()`: `list[tuple[K, V]]` theo thứ tự chèn.
+    MapEntries,
     SetLen,
     SetIsEmpty,
     SetHas,
@@ -508,6 +510,17 @@ pub const METHODS: &[BuiltinMethod] = &[
         hien_thi: "map.values(map[K, V]) -> list[V]",
         dac_thu: DacThu::Thuong,
     },
+    BuiltinMethod {
+        id: BuiltinMethodId::MapEntries,
+        recv: RecvKind::Map,
+        recv_ten: "map",
+        ten: "entries",
+        arity: 0,
+        params: &[],
+        ret: Ty::List(&Ty::Tuple(&[Ty::Var(1), Ty::Var(2)])),
+        hien_thi: "map.entries(map[K, V]) -> list[tuple[K, V]]",
+        dac_thu: DacThu::Thuong,
+    },
     // ----- set (10) -----
     BuiltinMethod {
         id: BuiltinMethodId::SetLen,
@@ -851,7 +864,13 @@ mod tests {
     #[test]
     fn bang_khoa_song_anh() {
         use std::collections::HashSet;
-        assert_eq!(METHODS.len(), 60, "S1 2 hàng + 58 method lõi");
+        // 2 hàng Span/Error + 59 method lõi = 61; `show()` phổ quát nằm ở `SHOW_UNIVERSAL`
+        // (không tính vào `METHODS` — docs đếm 62 gồm cả `show`).
+        assert_eq!(
+            METHODS.len(),
+            61,
+            "METHODS phải là 2 hàng nền + 59 method lõi"
+        );
         let mut id_seen = HashSet::new();
         let mut pair_seen = HashSet::new();
         for m in METHODS {
