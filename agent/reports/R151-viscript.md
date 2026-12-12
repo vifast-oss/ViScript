@@ -158,6 +158,8 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - **`vis-gc-targets` (`ST-721`)**: `grep -F` hỏng (rc 2) từng bị coi là "không khớp" ⇒ có thể
   xoá `target/` đang build; nay tách 2 bước, rc 2 ⇒ `exit 3` "grep lỗi". Fixture 42 (worktree giả
   + stub `git`/`ps`/`grep`). Còn `vis-soak` tee (P1) chờ.
+- **`vis-soak` (`ST-722`)**: `tee -a` hỏng từng mất bằng chứng lặng lẽ (dashboard đọc log);
+  `ghi_log()` bắt lỗi ⇒ `exit 2`; fixture 43 (LOG là thư mục ⇒ tee lỗi). **Pha A DONE (A1–A7)**.
 ## 9. Kiểm chứng
 
 | Hạng mục | Kết quả |

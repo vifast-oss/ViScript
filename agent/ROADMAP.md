@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-557..721 ĐÃ ĐÓNG; `VD-601..764`; tag/release giữ PAUSED; API-STD 401/27; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R151-viscript.md`](reports/R151-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..681`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-12 (ST-557..722 ĐÃ ĐÓNG; `VD-601..764`; tag/release giữ PAUSED; API-STD 401/27; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), báo cáo mới nhất [`reports/R151-viscript.md`](reports/R151-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-601..681`) trước.
 
 > **KẾ HOẠCH TƯƠNG LAI (`VD-764`, 2026-12-13)**: [`KE-HOACH-v0.5-v1.0.md`](KE-HOACH-v0.5-v1.0.md) — Pha A vệ sinh kiến trúc (**khẩn**: `tyck/hop.rs` 1.499/1.500 dòng, 9 tệp `src/` > 1.000, ratchet R1-mềm, `vis-state-check`) → Pha B ứng viên `v0.5.0` (`http.serve`, CSPRNG, `proc.pid/exit`, thời gian, LSP) → Pha C hệ kiểu (`T: Trait`, dispatch bộ ba, SO-NO 0 mở) → Pha D hiệu năng/phân phối. Lộ trình Chặng 0–4 ở §2 giữ làm lịch sử.
 
