@@ -1355,6 +1355,16 @@ impl<'a> Checker<'a> {
         let msg = if name == "void" {
             "kiểu `void` chưa hỗ trợ — dùng `-> ()` hoặc bỏ hẳn `->` khi hàm không trả về"
                 .to_string()
+        } else if let Some(goi_y) = match name {
+            // **ST-642 (VD-703)**: tên kiểu viết hoa kiểu Rust/C# — ViScript dùng chữ thường.
+            "String" => Some("str"),
+            "Int" | "Integer" => Some("int"),
+            "Float" | "Double" => Some("float"),
+            "Bool" | "Boolean" => Some("bool"),
+            "Char" => Some("char"),
+            _ => None,
+        } {
+            format!("kiểu `{name}` không tồn tại — ViScript dùng `{goi_y}` (chữ thường)")
         } else if vd238::la_kieu_ngoai_vs0(name) {
             format!(
                 "kiểu `{name}` chưa hỗ trợ — thuộc vis-std/vòng 2; dùng kiểu khác hoặc bỏ chú thích"

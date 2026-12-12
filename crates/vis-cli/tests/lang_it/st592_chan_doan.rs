@@ -480,3 +480,20 @@ fn tang_giam_kieu_c_duoc_goi_y() {
         assert!(all.contains(sua), "[{tag}] cần ví dụ sửa: {all}");
     }
 }
+
+#[test]
+fn ten_kieu_viet_hoa_duoc_goi_y() {
+    for (ten, goi_y, gia_tri) in [
+        ("String", "`str`", "\"a\""),
+        ("Int", "`int`", "1"),
+        ("Float", "`float`", "1.0"),
+        ("Bool", "`bool`", "true"),
+    ] {
+        let src = format!("fn main():\n    let x: {ten} = {gia_tri}\n    print(x)\n");
+        let (c, out, err) = chay(ten, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{ten}] phải đỏ: {all}");
+        assert!(all.contains("VS0303"), "[{ten}] cần VS0303: {all}");
+        assert!(all.contains(goi_y), "[{ten}] cần gợi ý {goi_y}: {all}");
+    }
+}
