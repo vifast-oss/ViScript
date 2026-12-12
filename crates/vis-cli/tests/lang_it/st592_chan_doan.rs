@@ -326,3 +326,65 @@ fn tu_khoa_python_duoc_goi_y_cu_phap() {
         assert!(all.contains(thong), "[{tag}] cần gợi ý `{thong}`: {all}");
     }
 }
+
+#[test]
+fn thoi_quen_c_js_python_duoc_goi_y() {
+    let cases = [
+        (
+            "thieu-colon",
+            "fn main():\n    if true\n        print(1)\n",
+            "thiếu `:`",
+        ),
+        (
+            "and",
+            "fn main():\n    if true && false:\n        print(1)\n",
+            "dùng `and`",
+        ),
+        (
+            "or",
+            "fn main():\n    if true || false:\n        print(1)\n",
+            "dùng `or`",
+        ),
+        (
+            "let-mut",
+            "fn main():\n    let mut x = 1\n    x = 2\n",
+            "`var x = …`",
+        ),
+        (
+            "let-thieu-eq",
+            "fn main():\n    let x\n    print(x)\n",
+            "`let x = giá_trị`",
+        ),
+        (
+            "elif-lac",
+            "fn main():\n    print(1)\n    elif true:\n        print(2)\n",
+            "chỉ đứng ngay sau",
+        ),
+        (
+            "comment-c",
+            "fn main():\n    // chú thích\n    print(1)\n",
+            "chú thích dùng `#`",
+        ),
+        (
+            "semicolon",
+            "fn main():\n    let x = 1;\n    print(x)\n",
+            "bỏ dấu `;`",
+        ),
+        (
+            "tham-so-khong-kieu",
+            "fn f(x):\n    print(x)\nfn main():\n    f(1)\n",
+            "tham số cần kiểu",
+        ),
+        (
+            "void",
+            "fn f() -> void:\n    print(1)\nfn main():\n    f()\n",
+            "dùng `-> ()`",
+        ),
+    ];
+    for (tag, src, thong) in cases {
+        let (c, out, err) = chay(tag, src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{tag}] phải đỏ: {all}");
+        assert!(all.contains(thong), "[{tag}] cần gợi ý `{thong}`: {all}");
+    }
+}

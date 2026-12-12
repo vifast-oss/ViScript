@@ -175,8 +175,18 @@ impl<'a> Parser<'a> {
                 _ => {}
             }
         }
+        // **ST-632 (VD-698)**: `elif`/`else` lạc chỗ và `//` chú thích kiểu C.
+        if self.tok().kind == Kind::Punct && self.tok().text == "//" {
+            return Err(self.err_here(
+                "chú thích dùng `#` (không dùng `//`; `//` là phép chia lấy dư nguyên)",
+            ));
+        }
         match self.tok().kind {
             Kind::Kw => match self.tok().text.as_str() {
+                "elif" | "else" => Err(self.err_here(format!(
+                    "`{}` chỉ đứng ngay sau `if`/`elif` — kiểm tra thụt lề và thứ tự nhánh",
+                    self.tok().text
+                ))),
                 "let" => self.let_stmt(),
                 "var" => self.var_stmt(),
                 "return" => self.return_stmt(),
@@ -196,11 +206,26 @@ impl<'a> Parser<'a> {
 
     fn let_stmt(&mut self) -> PResult<Node> {
         let mut elems = vec![self.expect_kw("let")?];
+        // **ST-632 (VD-698)**: `let mut x` kiểu Rust ⇒ ViScript dùng `var x`.
+        if self.tok().kind == Kind::Ident
+            && self.tok().text == "mut"
+            && self.tok_at(1).kind == Kind::Ident
+        {
+            return Err(self.err_here(
+                "`let` không có `mut` — dùng `var x = …` khi cần gán lại (gợi ý: `var x = 1`)",
+            ));
+        }
         let p = self.parse_pattern()?;
         Self::push_node(&mut elems, p);
         if self.eat_punct(":").is_some() {
             let t = self.parse_type()?;
             Self::push_node(&mut elems, t);
+        }
+        if !self.at_punct("=") {
+            return Err(self.err_here(format!(
+                "mong `=`, thật `{}` — gợi ý: `let x = giá_trị`",
+                self.tok().text
+            )));
         }
         elems.push(self.expect_punct("=")?);
         let v = self.expr()?;

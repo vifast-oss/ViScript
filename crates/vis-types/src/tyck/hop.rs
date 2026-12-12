@@ -1352,7 +1352,10 @@ impl<'a> Checker<'a> {
             }
         }
         // VD-48(a): kiểu **ngoài VS0** (`ref`, `set`, `stream`, …) vẫn là `VS0301` (thông điệp nói rõ "chưa hỗ trợ (VD-43)").
-        let msg = if vd238::la_kieu_ngoai_vs0(name) {
+        let msg = if name == "void" {
+            "kiểu `void` chưa hỗ trợ — dùng `-> ()` hoặc bỏ hẳn `->` khi hàm không trả về"
+                .to_string()
+        } else if vd238::la_kieu_ngoai_vs0(name) {
             format!(
                 "kiểu `{name}` chưa hỗ trợ — thuộc vis-std/vòng 2; dùng kiểu khác hoặc bỏ chú thích"
             )

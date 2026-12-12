@@ -151,8 +151,13 @@ impl<'a> Parser<'a> {
         {
             return Ok(());
         }
+        let goi_y = if self.at_punct(";") {
+            " — gợi ý: bỏ dấu `;` (mỗi câu lệnh một dòng)"
+        } else {
+            ""
+        };
         Err(self.err_here(format!(
-            "mong xuống dòng sau câu lệnh, thật `{}`",
+            "mong xuống dòng sau câu lệnh, thật `{}`{goi_y}",
             self.tok().text
         )))
     }
@@ -161,7 +166,13 @@ impl<'a> Parser<'a> {
         if self.at_punct(s) {
             Ok(self.bump())
         } else {
-            Err(self.err_here(format!("mong `{s}`, thật `{}`", self.tok().text)))
+            // **ST-632 (VD-698)**: người mới hay bỏ `:` cuối dòng hoặc bọc `{}`.
+            let goi_y = if s == ":" {
+                " — gợi ý: thiếu `:` (cuối dòng điều kiện, kiểu tham số hoặc nhãn map); ViScript không dùng `{}` cho khối"
+            } else {
+                ""
+            };
+            Err(self.err_here(format!("mong `{s}`, thật `{}`{goi_y}", self.tok().text)))
         }
     }
 
@@ -173,6 +184,16 @@ impl<'a> Parser<'a> {
                 "mong `:`, thật `=` — gợi ý: so sánh dùng `==` (gán không phải biểu thức)"
                     .to_string(),
             ));
+        }
+        // **ST-632 (VD-698)**: `&&`/`||` kiểu C/JS ⇒ `and`/`or`.
+        if self.at_punct("&") {
+            return Err(self.err_here(
+                "phép `and` dùng `and` (không dùng `&&` hay `&`) — gợi ý: `a and b`".to_string(),
+            ));
+        }
+        if self.at_punct("|") {
+            return Err(self
+                .err_here("phép `or` dùng `or` (không dùng `||`) — gợi ý: `a or b`".to_string()));
         }
         self.expect_punct(":")
     }

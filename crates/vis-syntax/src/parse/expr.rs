@@ -587,6 +587,12 @@ impl<'a> Parser<'a> {
             Kind::Punct if t.text == "(" => return self.paren_or_tuple(),
             Kind::Punct if t.text == "[" => return self.list_lit(),
             Kind::Punct if t.text == "{" => return self.map_or_record(),
+            // **ST-632 (VD-698)**: `||` kiểu C/JS ⇒ `or`.
+            Kind::Punct if t.text == "|" && self.tok_at(1).text == "|" => {
+                return Err(
+                    self.err_here("phép \"hoặc\" dùng `or` (không dùng `||`) — gợi ý: `a or b`")
+                );
+            }
             // **R9 (VD-178)**: gợi ý cho mẫu `|x|` (closure dùng `x => expr`).
             Kind::Punct if t.text == "|" => {
                 return Err(self.err_here(
@@ -597,6 +603,17 @@ impl<'a> Parser<'a> {
             Kind::Punct if t.text == "!" => {
                 return Err(self.err_here(
                     "phủ định logic dùng `not expr` (không dùng `!expr`) — gợi ý: `not x`",
+                ));
+            }
+            // **ST-632 (VD-698)**: dấu `;`/`&`/`|` kiểu C — nêu phép toán thay thế.
+            Kind::Punct if t.text == ";" => {
+                return Err(self.err_here(
+                    "ViScript không dùng `;` cuối dòng — bỏ dấu `;` (mỗi câu lệnh một dòng)",
+                ));
+            }
+            Kind::Punct if t.text == "&" => {
+                return Err(self.err_here(
+                    "phép `and` dùng `and` (không dùng `&&` hay `&`) — gợi ý: `a and b`",
                 ));
             }
             _ => {}

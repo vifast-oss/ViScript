@@ -520,6 +520,12 @@ impl<'a> Parser<'a> {
             elems.push(self.bump());
         }
         elems.push(self.expect_ident()?);
+        if !self.at_punct(":") {
+            return Err(self.err_here(format!(
+                "mong `:`, thật `{}` — gợi ý: tham số cần kiểu, vd `x: int`",
+                self.tok().text
+            )));
+        }
         elems.push(self.expect_punct(":")?);
         let t = self.parse_type()?;
         Self::push_node(&mut elems, t);
