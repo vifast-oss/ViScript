@@ -10290,3 +10290,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **API freeze**: `API-STD` `409 → 412` (3 hàm), module giữ **27**; `API-CODES` không đổi; 0 dep/0 `unsafe`; không đổi `VBC1`/`Value`.
 - **Bằng chứng bắt buộc**: 6 unit test parse/dựng đáp; 4 ca E2E loopback (serve_once parity interp≡VM, trap→500→200, 431/413/501/400 rồi 200, thiếu cap `VS0604` hai engine); `vi-du/http-server.vis`; docs `xu-ly-http.md` §8 + `thu-vien-chuan.md`; gate `--fast`; `vis-diff 100000` `lech=0`.
 - **Không làm**: TLS/HTTP2/keep-alive/chunked/đa kết nối (PA-B sau); không đổi `std.net`.
+
+### VD-767 — ST-733: `vis new --template cli|http|etl` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `vis new` chỉ có `bin`/`lib` (`VD-283`); Pha B **B6** cần khung thực dụng để người mới chạy được CLI/server/ETL ngay sau khi có `http.serve` (`VD-766`).
+- **Quyết định**: thêm 3 template sinh `main.vis` chạy được + `test/sem/smoke.vis` như cũ:
+  - `cli`: `std.args` + `std.json`, tham số `--ten/--lan`, `main -> int`;
+  - `http`: `http.serve_once` + `http.resp`, cổng lấy từ `argv[0]` (mặc định 8080), `/health` trả JSON;
+  - `etl`: `std.io.read_stdin` + `str.lines`/`parse_int_or`, in số dòng/tổng/trung bình.
+- **Không đổi**: `API-STD`/`API-CODES`/`VBC1`/`Value`; chỉ `vis new` (CLI dev) và tài liệu. Template lạ vẫn exit 2.
+- **Bằng chứng**: 3 ca `cli_it` mới (check/test + chạy thật: cli in 2 dòng chào, etl `1 2 3` ⇒ tổng 6, http phục vụ `/health` 200 rồi thoát 0); `vis new --template la` vẫn bị từ chối; `st303_cli_dev` 7/7 PASS.

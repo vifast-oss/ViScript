@@ -306,3 +306,15 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - **Cổng**: `gate --fast` PASS **4799** test, smoke **256/256**; `vis-diff 100000` `lech=0`;
   `API-STD` `409 → 412`, module 27;
   `API-CODES` không đổi; 0 dep/0 `unsafe`.
+
+## 18. Pha B — B6: template `cli`/`http`/`etl` cho `vis new` (ST-733)
+
+- `VD-767`: thêm 3 template cạnh `bin`/`lib`, mỗi khung sinh `main.vis` chạy được + `test/sem/smoke.vis`
+  (nên `vis check`/`vis test` xanh ngay).
+- `cli`: `std.args` + `std.json`, `--ten`/`--lan`, `main -> int`; `http`: `http.serve_once` +
+  `http.resp`, cổng lấy từ `argv[0]` (mặc định 8080), `/health` trả JSON; `etl`: `io.read_stdin` +
+  `str.lines`/`parse_int_or`, in dòng/tổng/trung bình.
+- **Bằng chứng**: 3 ca `cli_it` mới chạy thật — cli in `Chào Minh!` ×2, etl `1 2 3` ⇒ `tổng: 6`,
+  http phục vụ `/health` 200 JSON rồi thoát 0; `st303_cli_dev` **7/7 PASS**; template lạ vẫn exit 2.
+- Không đổi `API-STD`/`API-CODES`/`VBC1`/`Value`; docs `cli.md` + `xu-ly-du-an.md`.
+- **Cổng**: `gate --fast` PASS **4802**, smoke 256/256; `vis-diff 100000` `lech=0`.
