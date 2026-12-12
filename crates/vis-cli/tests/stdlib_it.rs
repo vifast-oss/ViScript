@@ -81,6 +81,8 @@ mod regex_captures;
 mod semver;
 #[path = "stdlib_it/sort_by_str.rs"]
 mod sort_by_str;
+#[path = "stdlib_it/sum_group_khoa.rs"]
+mod sum_group_khoa;
 
 #[path = "stdlib_it/str_chars.rs"]
 mod str_chars;

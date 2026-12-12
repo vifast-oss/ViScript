@@ -36,7 +36,24 @@ impl<'a> Checker<'a> {
                 sp,
             );
         }
-        let tys: Vec<Type> = args.iter().map(|a| self.kiem_expr(a)).collect();
+        // **ST-682 (VD-732)**: `sum_by`/`group_by` cho lambda biết kiểu **phần tử** của list
+        // (contextual typing) để khoá sai bị chối ngay tại `check`, không đợi trap.
+        let mut tys: Vec<Type> = Vec::with_capacity(args.len());
+        for (i, a) in args.iter().enumerate() {
+            let mut ctx = false;
+            if i == 1 && matches!(ngan, "list.sum_by" | "list.group_by") {
+                if let Some(Type::List(elem)) = tys.first() {
+                    if !elem.is_error_or_unknown() {
+                        self.muc_tieu_lambda.push((**elem).clone());
+                        ctx = true;
+                    }
+                }
+            }
+            tys.push(self.kiem_expr(a));
+            if ctx {
+                self.muc_tieu_lambda.pop();
+            }
+        }
         if tys.len() != sig.so_doi() {
             self.diag(
                 ARG_COUNT,
@@ -61,6 +78,14 @@ impl<'a> Checker<'a> {
                     | vis_hir::stdlib::Ty::Fn2
                     | vis_hir::stdlib::Ty::Fn2Bool
             ) {
+                // **ST-682 (VD-732)**: `sum_by` chỉ `int`, `group_by` chỉ `str` — chối sớm
+                // thay vì `check` xanh rồi trap `VS0501` ở tầng chạy.
+                if matches!(
+                    mong,
+                    vis_hir::stdlib::Ty::FnKhoa | vis_hir::stdlib::Ty::FnStr
+                ) {
+                    kiem_khoa_rieng(self, ngan, that, args[i].span());
+                }
                 ham.push((i, that.clone()));
                 continue;
             }
@@ -518,5 +543,36 @@ impl<'a> Checker<'a> {
             }
             _ => None,
         }
+    }
+}
+
+/// **ST-682 (VD-732)** — khoá **riêng** của `list.sum_by` (`int`) và `list.group_by` (`str`):
+/// `FnKhoa`/`FnStr` vốn là ngoại lệ "tầng chạy kiểm", nên trước đây `check` xanh rồi trap
+/// `VS0501`. Chỉ chối khi kiểu trả **đã biết** và sai; `{error}`/`{unknown}` giữ nguyên.
+pub(super) fn kiem_khoa_rieng(c: &mut Checker, full: &str, that: &Type, span: vis_syntax::Span) {
+    let (mong, goi_y) = match full {
+        "list.sum_by" => ("int", " — khoá `float` dùng `list.sum_float(xs.map(f))`"),
+        "list.group_by" => ("str", " — đổi khoá bằng `str(x)`"),
+        _ => return,
+    };
+    let Type::Fn(_, ret) = that else {
+        return;
+    };
+    if ret.is_error_or_unknown() {
+        return;
+    }
+    let dung = matches!(
+        (full, &**ret),
+        ("list.sum_by", Type::Int) | ("list.group_by", Type::Str)
+    );
+    if !dung {
+        c.diag(
+            MISMATCH,
+            format!(
+                "`std.{full}`: khoá phải `{mong}`, được `{}`{goi_y}",
+                c.show(ret)
+            ),
+            span,
+        );
     }
 }

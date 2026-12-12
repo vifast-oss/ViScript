@@ -72,9 +72,13 @@ fn list_analytics_loi_kieu_khoa_va_loc() {
 fn main():
     print(list.group_by([1, 2], n => n))
 "#;
+    // **ST-682 (VD-732)**: khoá `int` bị chối tại `check` (VS0412), không còn trap runtime.
     let (c, o, e) = hai_duong(khoa);
-    assert_eq!(c, 101, "khoá `int` phải trap runtime; stdout: {o}");
-    assert!(e.contains("khoá nhóm phải là `str`"), "stderr: {e}");
+    assert_eq!(c, 2, "khoá `int` phải là lỗi tĩnh; stdout: {o}");
+    assert!(
+        e.contains("VS0412") && e.contains("khoá phải `str`"),
+        "stderr: {e}"
+    );
 
     let loc = r#"use std.list
 fn main():

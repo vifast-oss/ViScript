@@ -296,7 +296,24 @@ pub(crate) fn kiem_std_method(
         );
     }
     for (i, a) in args.iter().enumerate() {
+        // **ST-682 (VD-732)**: `sum_by`/`group_by` — lambda biết kiểu phần tử của list để
+        // chối khoá sai tại `check` (không đợi trap `VS0501`).
+        let mut ctx = false;
+        if i == 0 && (full == "list.sum_by" || full == "list.group_by") {
+            if let Type::List(elem) = recv {
+                if !elem.is_error_or_unknown() {
+                    c.muc_tieu_lambda.push((**elem).clone());
+                    ctx = true;
+                }
+            }
+        }
         let at = c.kiem_expr(a);
+        if ctx {
+            c.muc_tieu_lambda.pop();
+        }
+        if i == 0 && (full == "list.sum_by" || full == "list.group_by") {
+            super::builtin::kiem_khoa_rieng(c, &full, &at, a.span());
+        }
         if let Some(p) = f.params.get(i + 1) {
             let pt = crate::tyck::thay_gen(&p.sang_type(), &bang);
             c.coerce_cuoi(a, &at, &pt, "đối số");
