@@ -173,6 +173,14 @@ for engine in interp vm; do
     expect_grep bytes-bam-base64 "$engine" vi-du/bytes-bam.vis "base64: VmlTY3JpcHQg4pyT"
     expect_grep thong-ke-trung-binh "$engine" vi-du/thong-ke.vis "trung bình: Some(8.083333333333334)"
     expect_grep thong-ke-chan "$engine" vi-du/thong-ke.vis "chẵn: [2, 4, 6]"
+    # Sóng ST-551 — ví dụ net/fs/sqlite chạy được ngay, không tiến trình nền.
+    expect_grep_nocap mang-echo "$engine" vi-du/mang-echo.vis "client: pong"
+    expect_grep_nocap tep-walk "$engine" vi-du/tep-walk.vis "walk: [a.txt, sub/, sub/c.txt, sub/d.md]"
+    expect_grep sqlite-giao-dich "$engine" vi-du/sqlite-giao-dich.vis "-> diem NULL"
+    # http-get cần mock python riêng ở 127.0.0.1:8765 (vi-du/http-mock.py) — cổng cố định dễ
+    # đụng khi chạy song song, script chưa có hạ tầng tiến trình nền nên CHƯA đăng ký;
+    # lớp phủ http hermetic đã có ở crates/vis-cli/tests/net_pkg_it/http_v2.rs.
+    # expect_grep_nocap http-get "$engine" vi-du/http-get.vis "get: xin chao"
 done
 
 echo "vi-du-smoke: $PASS/$TOTAL PASS, $FAIL FAIL"

@@ -75,6 +75,15 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`bat-dong-bo-async.vis`](bat-dong-bo-async.vis) | `spawn` / `await`, tổng kết quả. |
 | [`version-gate.vis`](version-gate.vis) | So sánh SemVer với mốc tối thiểu. |
 
+## 7. Hệ thống tệp, mạng và cơ sở dữ liệu
+
+| Tệp | Nội dung |
+|---|---|
+| [`mang-echo.vis`](mang-echo.vis) | TCP loopback một tiến trình: `listen`/`connect`/`accept`/`read`/`write` (chạy `--no-strict-caps`). |
+| [`http-get.vis`](http-get.vis) | `http.get` + `get_resp`/`HttpResp`; cần chạy mock `python3 vi-du/http-mock.py` ở terminal khác. |
+| [`tep-walk.vis`](tep-walk.vis) | `fs.walk`/`glob`/`copy`/`size`/`write_bytes` trên cây tạm (`--no-strict-caps`). |
+| [`sqlite-giao-dich.vis`](sqlite-giao-dich.vis) | transaction + `RowSet` + `SqlValue.Null()` và pattern `Null:`. |
+
 ## Ghi chú
 
 - Ví dụ dùng `std.fs`/`std.proc` cần quyền tương ứng; chạy tạm bằng

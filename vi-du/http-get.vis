@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# HTTP GET tới mock loopback ở 127.0.0.1:8765 (/x → 200 "xin chao",
+# /redir → 302 Location: /x): http.get lấy thân khi 2xx, http.get_resp trả
+# HttpResp cho mọi mã và không tự theo redirect.
+# Chạy trước: python3 vi-du/http-mock.py  (terminal khác)
+# Rồi:        ./vis run --no-strict-caps vi-du/http-get.vis  (cần cap[Net])
+use std.http
+
+fn main():
+    match http.get("http://127.0.0.1:8765/x"):
+        Ok(s): print("get: " + s)
+        Err(e): print("lỗi get: " + e.message)
+    match http.get_resp("http://127.0.0.1:8765/x"):
+        Ok(r):
+            print("status:")
+            print(r["status"])
+            print("body:")
+            print(r["body"])
+            print("content-type:")
+            print(r["headers"]["content-type"] ?? "?")
+        Err(e): print("lỗi get_resp: " + e.message)
+    match http.get_resp("http://127.0.0.1:8765/redir"):
+        Ok(r):
+            print("redirect:")
+            print(r["status"])
+        Err(e): print("lỗi redirect: " + e.message)

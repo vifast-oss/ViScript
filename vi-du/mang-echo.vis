@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Echo TCP loopback trong một tiến trình: nghe ở cổng trống, kết nối xếp vào
+# backlog rồi mới accept — client gửi "ping", server đáp "pong", sau EOF là "".
+# Chạy: ./vis run --no-strict-caps vi-du/mang-echo.vis  (cần cap[Net], chỉ loopback)
+use std.net
+
+fn phuc_vu() -> Result[(), Error]:
+    let l = net.listen("127.0.0.1:0")?
+    let a = net.local_addr(l)?
+    let c = net.connect(a)?
+    let s = net.accept_timeout(l, 2000)?
+    net.write(c, "ping")?
+    print("server: " + net.read(s, 64, 2000)?)
+    net.write(s, "pong")?
+    net.close(s)?
+    print("client: " + net.read(c, 64, 2000)?)
+    print("eof: [" + net.read(c, 64, 2000)? + "]")
+    net.close(c)?
+    net.close_listen(l)
+    Ok(())
+
+fn main():
+    match phuc_vu():
+        Ok(_): print("xong")
+        Err(e): print("lỗi: " + e.message)

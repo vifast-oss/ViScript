@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Giao dịch SQLite trong bộ nhớ: begin → chèn 2 hàng (một điểm NULL) → commit,
+# rồi đọc RowSet và phân biệt NULL với số thực bằng match trên SqlValue.
+# Chạy: ./vis run vi-du/sqlite-giao-dich.vis
+use std.sqlite
+
+fn main():
+    let h = match sqlite.open(":memory:"):
+        Ok(v): v
+        Err(e): panic("sqlite: " + e.message)
+    match sqlite.execute(h, "CREATE TABLE hoc_sinh (id INTEGER, ten TEXT, diem REAL)", []):
+        Ok(n): print("tạo bảng: {n} hàng")
+        Err(e): print("lỗi tạo bảng: " + e.message)
+    match sqlite.begin(h):
+        Ok(_): print("begin")
+        Err(e): print("lỗi begin: " + e.message)
+    match sqlite.execute(h, "INSERT INTO hoc_sinh VALUES (?, ?, ?)", [SqlValue.Integer(1), SqlValue.Text("An"), SqlValue.Real(9.5)]):
+        Ok(n): print("insert An: {n} hàng")
+        Err(e): print("lỗi insert An: " + e.message)
+    match sqlite.execute(h, "INSERT INTO hoc_sinh VALUES (?, ?, ?)", [SqlValue.Integer(2), SqlValue.Text("Bình"), SqlValue.Null()]):
+        Ok(n): print("insert Bình: {n} hàng")
+        Err(e): print("lỗi insert Bình: " + e.message)
+    match sqlite.commit(h):
+        Ok(_): print("commit")
+        Err(e): print("lỗi commit: " + e.message)
+    match sqlite.query(h, "SELECT id, ten, diem FROM hoc_sinh ORDER BY id", []):
+        Ok(rs):
+            print("cột: {rs.columns}")
+            for row in rs.rows:
+                print(row)
+                match row[2]:
+                    Null: print("-> diem NULL")
+                    SqlValue.Real(d): print("-> diem {d}")
+                    _: print("-> diem ?")
+        Err(e): print("lỗi query: " + e.message)
+    match sqlite.close(h):
+        Ok(_): print("đã đóng")
+        Err(e): print("lỗi đóng: " + e.message)
