@@ -623,8 +623,10 @@ impl<'a> Checker<'a> {
                 HExpr::Var { name, .. } => name.clone(),
                 _ => "xs".to_string(),
             };
+            // **ST-686 (VD-738)**: nêu **cả hai** chiều — `if xs:` cần `not xs.is_empty()`,
+            // còn `if not xs:` cần `xs.is_empty()`; trước đây gợi ý thiếu `not` nên sai nghĩa.
             let msg = format!(
-                "{what}: cần `bool`, được `{}` — gợi ý: `{ten}.is_empty()`",
+                "{what}: cần `bool`, được `{}` — gợi ý: `not {ten}.is_empty()` (khác rỗng) hoặc `{ten}.is_empty()` (rỗng)",
                 self.show(t)
             );
             self.diag(MISMATCH, msg, e.span());

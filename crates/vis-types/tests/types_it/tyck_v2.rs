@@ -368,6 +368,7 @@ fn dieu_kien_list_goi_y_is_empty() {
         "let xs = [1, 2]\nwhile xs:\n    print(1)\n",
         "let m = {\"a\": 1}\nif m:\n    print(1)\n",
         "if \"abc\":\n    print(1)\n",
+        "let xs = [1, 2]\nif not xs:\n    print(1)\n",
     ] {
         let (out, _) = run(src);
         assert!(

@@ -128,9 +128,21 @@ impl<'a> Checker<'a> {
                         if matches!(t, Type::Bool | Type::Error | Type::Unknown) {
                             Type::Bool
                         } else {
+                            // **ST-686 (VD-738)**: `if not xs:` — gợi ý `is_empty()` thay vì
+                            // bắt người dùng tự nghĩ ra phép phủ định.
+                            let goi_y = match &t {
+                                Type::List(_) | Type::Set(_) | Type::Map(..) | Type::Str => {
+                                    let ten = match &**expr {
+                                        HExpr::Var { name, .. } => name.clone(),
+                                        _ => "xs".to_string(),
+                                    };
+                                    format!(" — gợi ý: `{ten}.is_empty()`")
+                                }
+                                _ => String::new(),
+                            };
                             self.diag(
                                 MISMATCH,
-                                format!("`not` cần `bool`, được `{}`", self.show(&t)),
+                                format!("`not` cần `bool`, được `{}`{goi_y}", self.show(&t)),
                                 *span,
                             );
                             Type::Error
