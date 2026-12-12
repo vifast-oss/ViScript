@@ -90,3 +90,17 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `regex.group` dùng lại `Ty::ResultOptStrErr` (0 biến thể `Ty` mới); `fs.write_lines` lỗi dòng chứa `\n`/`\r` là `Err` dữ liệu, không trap.
 - `host_parity` mở rộng **87→89** hàm host + lời gọi thật trong script; conformance **437** test xanh.
 - Test `st583_common` 3 ca parity/trap; `stdlib_it` **377**, `types_it` 221; gate PASS, smoke 160/160, `vis-diff 100000` `lech=0` (71,5 s).
+
+## 10. Thí nghiệm F12 — borrow `trim*_matches` (hoàn nguyên)
+
+- Implement đủ FastOp `TrimBorrowToSlot` (local/global, alias `dst == s`, bail sai kiểu/`has_writeback`, `track_dinh +2`), 2 unit test xanh.
+- A/B wall **100 mẫu xen kẽ**: `trim-matches` 11,49→11,11 ms (**−3,3%**; `--time` nội bộ 8→7 ms), `fib_iter` 8,01→8,26 (**+3,2%**), `fib_rec` +1,7%.
+- Không đạt tiêu chí ≥5% + hồi quy ≤2% ⇒ **hoàn nguyên toàn bộ**, không commit code (`VD-655`). Iceman NO-GO; Muse ước −9…−12% không tái lập trên wall.
+
+## 11. Phụ lục — API vòng 7 (`ST-585`, `VD-656`)
+
+- Thêm `list.drop_last`, `list.split_at`, `list.repeat`, `sqlite.as_str`, `sqlite.as_float`; API-STD **381→386**.
+- Biên: `drop_last/repeat` âm ⇒ trap, `split_at` ngoài `0..=len` ⇒ trap; `repeat` cap `10^7` phần tử; `as_str` chỉ `Text`, `as_float` chỉ `Real` hữu hạn (không ép `Integer`).
+- `host_parity` **89→91** hàm host + lời gọi thật; test `st585_common` 3 ca parity/trap.
+- `stdlib_it` **380**, `types_it` 221; gate `--fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0` (75,1 s).
+- Sửa môi trường: fake cargo `vis-up` 1.100.1 (khớp `rust-version`) + dọn quota `/tmp`; test chuyển từ fail/timeout sang PASS 0,17 s.

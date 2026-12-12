@@ -9,10 +9,10 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 381` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env), `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 386` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env), `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 
-> **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 381` do thêm
+> **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 386` do thêm
 > `math.sinh`/`math.cosh`/`math.asinh`/`math.acosh`/`math.atanh`/`math.exp2` (`ST-536`, `VD-627`),
 > `str.slice`/`list.slice` (`ST-518a`, `VD-611`), `regex.escape`/`json.decode_lines`
 > (`ST-519a`, `VD-612`), `bytes.from_list` (`ST-521c`, `VD-614`),
@@ -22,7 +22,8 @@
 > `str.parse_int_or`/`list.sum_by`/`list.insert`/`math.{min,max,clamp,signum}_int`,
 > `json.get_path_str/int/bool/float`, `str.parse_float_or` (`ST-579`, `VD-651`),
 > `json.pointer_str/int/bool/float`, `str.parse_bool_or` (`ST-580`, `VD-652`),
-> `fs.write_lines`/`csv.column_index`/`regex.group`/`sqlite.as_int`/`list.take_last` (`ST-583`, `VD-654`)
+> `fs.write_lines`/`csv.column_index`/`regex.group`/`sqlite.as_int`/`list.take_last` (`ST-583`, `VD-654`),
+> `list.drop_last`/`list.split_at`/`list.repeat`/`sqlite.as_str`/`sqlite.as_float` (`ST-585`, `VD-656`)
 > (`ST-575`, `VD-650`) — cùng `math.min_int`/`max_int`/`clamp_int`/`signum_int`;
 > `fs.remove_dir`/`remove_all` (`ST-557`, `VD-637`) và 12 hàm list/map/str/time/fs
 > (`ST-560/564..569`, `VD-641..647`); `ST-570` chỉ FastOp, không đổi API;

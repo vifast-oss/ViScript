@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **381 hàm / 26 module** (`API-STD = 381`, sau `ST-583/VD-654`
+Mốc hiện tại trên `main`: **386 hàm / 26 module** (`API-STD = 386`, sau `ST-585/VD-656`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -163,6 +163,9 @@ fn main():
     print(list.max_by(xs, n => n))                # Some(4)
     print(list.remove_at(xs, 1))                  # [3, 2, 4]
     print(list.insert(xs, 1, 9))                  # [3, 9, 1, 2, 4] — chèn trước i, i == len ⇒ nối cuối
+    print(list.drop_last(xs, 1))                  # [3, 1, 2]
+    print(list.split_at(xs, 2))                   # [[3, 1], [2, 4]]
+    print(list.repeat([1, 2], 2))                 # [1, 2, 1, 2] — cap 10^7 phần tử
     print(list.sum_by(xs, n => n * 2))            # 20 — cộng khoá int, tràn ⇒ trap VS0507
     print(list.count(xs, n => n > 1))            # 2
     print(list.take_while(xs, n => n < 4))       # [3, 1]

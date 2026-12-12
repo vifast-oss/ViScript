@@ -9395,3 +9395,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hạ tầng**: `regex.group` dùng lại `Ty::ResultOptStrErr` sẵn có (không thêm biến thể `Ty`); `host_parity` mở rộng **87→89** hàm host (`fs.write_lines`, `sqlite.as_int`) + lời gọi thật trong `SRC_FS`/`SRC_SQLITE_DML`.
 - **Test/cổng**: `st583_common` 3 ca (parity + trap biên + sqlite), `stdlib_it` **377**, `types_it` 221, `host_parity` **13/13**, conformance **437**; gate `--fast` **PASS** (smoke **160/160**); `vis-diff 100000` **lech=0** (71,5 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; `API-CODES = 57`; không dep mới. API-STD **376→381**.
+
+### VD-655 — ST-586: thử F12 borrow `trim*_matches` rồi **hoàn nguyên** *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Muse ST-584/586 đề xuất FastOp 4 lệnh `LoadLocal; LoadLocal; CallMethod(trim*,1); StoreLocal` mượn `&str` thay vì clone; Iceman NO-GO (cho rằng `Value::Str` sở hữu và chi phí scan bitmap là chính).
+- **Đã implement**: `TrimBorrowToSlot` (local/global, `kind` 0/1/2, bail `has_writeback`/sai kiểu/ngoài tầm, `preflight(4,w)`, `track_dinh(+2)`) + cầu nối `vis_runtime::stdlib::str_trim_borrow`; 2 unit test local/global/alias/bail đều xanh.
+- **A/B release `ps`, wall 100 mẫu xen kẽ**: `trim-matches` 11,49→11,11 ms (**−3,3%**, `--time` nội bộ 8→7 ms); `fib_iter` 8,01→8,26 (**+3,2%**), `fib_rec` +1,7% — **không đạt** tiêu chí ≥5% và hồi quy >2% (đo 40 mẫu trước đó −6,4%/+2,7%, không tái lập).
+- **Quyết định**: **hoàn nguyên toàn bộ**, không commit code; ghi nhận F12 NO-GO cùng F9/FibLike. Muốn vượt phải đổi biểu diễn `Value::Str` (Rc/Cow) — nợ hệ thống lớn, không làm trong sóng này.
+- **Không đổi**: VBC1/ABI/API; 0 dep mới.
+
+### VD-656 — Sóng ST-585: API vòng 7 (`list.drop_last/split_at/repeat`, `sqlite.as_str/as_float`) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit vòng 7 (Iceman + Muse, ST-585) cho hai danh sách giao nhau ở `list.drop_last`; chốt 5 hàm có bằng chứng dùng thật trong `vi-du/`: `list.drop_last`, `list.split_at`, `list.repeat`, `sqlite.as_str`, `sqlite.as_float`. **Loại/hoãn**: `io.prompt` (chưa chốt hành vi khi stdin không phải terminal), `list.sort_by_float` (cần `Ty::FnFloat` + `KhoaVec::Float`, lát riêng), `list.range/get_or` (chưa có bằng chứng đủ mạnh), `sqlite.as_*` ép kiểu chéo (giữ đúng một biến thể như `as_int`).
+- **Ngữ nghĩa**: `drop_last(xs, n)` `n < 0` trap `VS0501`, `n == 0` ⇒ bản sao, `n >= len` ⇒ `[]`; `split_at(xs, i)` `i` ngoài `0..=len` trap `VS0501`, trả `[trái, phải]` hai danh sách mới; `repeat(xs, n)` `n < 0` trap, cap `len * n ≤ 10^7` phần tử (như `str.repeat`); `sqlite.as_str` chỉ `Text`, `sqlite.as_float` chỉ `Real` hữu hạn, còn lại `None` (không ép `Integer`).
+- **Hạ tầng**: 5 `StdId` mới append cuối registry; router `call_by_id_slice` thêm arm list/sqlite; `host_parity` mở rộng **89→91** hàm host + lời gọi thật cho `as_str/as_float`.
+- **Test/cổng**: `st585_common` 3 ca (parity list, parity sqlite, trap biên); `stdlib_it` **380**, `types_it` 221, `host_parity` **13/13**, conformance **437**; gate `--fast` **PASS** (smoke **160/160**), `vis-diff 100000` **lech=0** (75,1 s).
+- **Sửa môi trường cổng (không phải lỗi ngôn ngữ)**: test `vis-up::s4_lien_thong...` tạo fake `cargo 1.100.0` < `rust-version 1.100.1` nên `vis-release` rơi về cargo thật rồi build lạnh/timeout; nâng fake lên `1.100.1` và dọn artifact `/tmp` chạm quota ⇒ test PASS 0,17 s.
+- **Không đổi**: VBC1/ABI/Value 32 B; `API-CODES = 57`; 0 dep mới. API-STD **381→386**.

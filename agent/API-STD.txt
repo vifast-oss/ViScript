@@ -134,6 +134,7 @@ list.concat	(list[T], list[T]) -> list[T]
 list.contains	(list[T], T) -> bool
 list.count	(list[T], fn(T) -> bool) -> int
 list.drop	(list[T], int) -> list[T]
+list.drop_last	(list[T], int) -> list[T]
 list.drop_while	(list[T], fn(T) -> bool) -> list[T]
 list.find	(list[T], fn(T) -> bool) -> T?
 list.first	(list[T]) -> T?
@@ -158,12 +159,14 @@ list.position	(list[T], fn(T) -> bool) -> int?
 list.product	(list[int]) -> int
 list.reduce	(list[T], K, fn(U, T) -> U) -> K
 list.remove_at	(list[T], int) -> list[T]
+list.repeat	(list[T], int) -> list[T]
 list.reverse	(list[T]) -> list[T]
 list.slice	(list[T], int, int) -> list[T]
 list.sort	(list[T]) -> list[T]
 list.sort_by	(list[T], fn(T) -> int | str) -> list[T]
 list.sort_by_desc	(list[T], fn(T) -> int | str) -> list[T]
 list.sort_desc	(list[T]) -> list[T]
+list.split_at	(list[T], int) -> list[list[T]]
 list.stdev	(list[float]) -> float?
 list.sum	(list[int]) -> int
 list.sum_by	(list[T], fn(T) -> int | str) -> int
@@ -285,7 +288,9 @@ regex.replace_first	(str, str, str) -> Result[str, Error]
 regex.split	(str, str) -> Result[list[str], Error]
 semver.compare	(str, str) -> Result[int, Error]
 semver.is_valid	(str) -> bool
+sqlite.as_float	(SqlValue) -> float?
 sqlite.as_int	(SqlValue) -> int?
+sqlite.as_str	(SqlValue) -> str?
 sqlite.application_id	(str) -> Result[int, Error]
 sqlite.begin	(str) -> Result[(), Error]
 sqlite.changes	(str) -> Result[int, Error]
