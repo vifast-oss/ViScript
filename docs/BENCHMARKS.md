@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Benchmark so sánh ViScript / Python 3 / Rust
 
-Tài liệu này ghi lại kết quả đo **thực tế** của bộ 11 bài benchmark so sánh đa ngôn ngữ tại `test/bench/compare/` (10 bài lịch sử + `str_concat` từ Sóng 116). Số liệu được sinh tự động bằng `bin/vis-bench-compare` và lưu bản thô ngoài repo (xem mục Tái lập).
+Tài liệu này ghi lại kết quả đo **thực tế** của bộ 12 bài benchmark so sánh đa ngôn ngữ tại `test/bench/compare/` (11 bài lịch sử + `map_build` từ `ST-709`). Số liệu được sinh tự động bằng `bin/vis-bench-compare` và lưu bản thô ngoài repo (xem mục Tái lập).
 
-> Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 11 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
+> Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 12 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
 
 ## Đo lại sau Sóng 150 — 11 bài, `runs=5` (2026-12-12)
 
@@ -61,6 +61,22 @@ i5-1235U, release, `taskset -c 2`, `median 7–9`, engine `vis-vm`, `--no-cache`
   (VM, `--no-cache`, median 3) — fast-op `AddLocalLocalAssign` nhánh `Str` (ST-613/VD-680);
   engine thông dịch không đổi (~5310 ms), xem `docs/han-che-ngon-ngu.md` §10.
 - Bảng này là benchmark vi mô nội bộ, **không** thay bộ 11 bài so sánh đa ngôn ngữ bên dưới.
+
+## Bổ sung 2026-12-13 — `map_build` (`ST-709`)
+
+Bài thứ 12: dựng map 20.000 cặp `(k, v)` bằng `map.from_entries` (VM) so với `dict(pairs)`
+(Python) và `HashMap::from_iter` (Rust). Chỉ đo **thân dựng map** (đồng hồ trong chương trình),
+không tính dựng list cặp; `runs=5`, `warmup=1`, `taskset -c 2`, HEAD `c136a8b2`.
+
+| Engine | runtime median (ms) | wall median (ms) |
+|---|---:|---:|
+| vis-vm | 2 | 17,343 |
+| python | 0,902 | 13,381 |
+| rust | 0,623 | 4,157 |
+
+Tỉ số `vm/python = 2,22x`, `vm/rust = 3,21x`. Đây là bài **bất lợi** cho ViScript (map `Value`
+32 B + chỉ mục băm, Python `dict` tối ưu C); mục đích là khoá hồi quy cho `map.from_entries`,
+không phải tuyên bố thắng. Tái lập: `./bin/vis-bench-compare --only map_build --runs 5`.
 
 ## Sóng 116 — bộ 11 bài (2026-12-09)
 
@@ -330,7 +346,7 @@ Yêu cầu: Python 3, Rust toolchain (có `rustc`), và binary `vis`.
 # dựng binary release
 cargo build --release -p vis-cli --bin vis
 
-# tự kiểm parity stdout 11/11 (nhanh)
+# tự kiểm parity stdout 12/12 (nhanh)
 ./bin/vis-bench-compare --self-test --bin target/release/vis
 
 # đo đầy đủ (giống lần công bố) và xuất JSON/Markdown

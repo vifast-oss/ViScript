@@ -10227,3 +10227,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `cli_it/watch.rs` thêm ca check/run với thư mục (exit 2 + câu lỗi) và test với thư mục (không bị chặn).
 - **Docs**: SPEC §9.12, `cli.md` §2b, `xu-ly-du-an` §4.1 nêu rõ; CHANGELOG cập nhật mục `vis watch`.
 - **Cổng**: gate PASS; `vis-diff 100000` lech=0.
+
+### VD-760 — ST-709: benchmark `map_build` (12 bài) *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: `map.from_entries` mới thêm nhưng bộ so sánh 11 bài không có bài dựng map; hồi quy hiệu năng API này sẽ không bị bắt.
+- **Thêm bài thứ 12** `test/bench/compare/map_build`: dựng 20.000 cặp `(k, v)` bằng `map.from_entries` (vis), `dict(pairs)` (Python), `HashMap::from_iter` (Rust); chỉ đo **thân dựng map** (đồng hồ trong chương trình), stdout parity 5 engine.
+- **Số đo** (`runs=5`, `warmup=1`, `taskset -c 2`, HEAD `c136a8b2`): vm **2 ms**, python **0,902 ms**, rust **0,623 ms** ⇒ `vm/python 2,22x`, `vm/rust 3,21x`. Bài **bất lợi** cho ViScript (Value 32 B + chỉ mục băm) — mục tiêu là khoá hồi quy, không phải tuyên bố thắng.
+- **Cập nhật**: `bin/vis-bench-compare` 11→12 case (self-test 12/12 PASS); README/BENCHMARKS nêu bộ 12 bài + phụ lục số đo.

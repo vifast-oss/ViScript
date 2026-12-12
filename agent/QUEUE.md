@@ -3119,3 +3119,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-706 | **(ST-706 · `VD-757`) thêm `map.from_entries`** | ST-705 / VD-757 | 0,3 ngày | DONE | DONE: `list[tuple[K,V]]` → map, last-wins, O(n); hop_nhat buộc tuple tham số; 2 test; API-STD 401; gate PASS, diff lech=0 |
 | ST-707 | **(ST-707 · `VD-758`) gợi ý entries/from_entries + cố định harness HTTP/2** | ST-706 / VD-758 | 0,3 ngày | DONE | DONE: items→entries, to_map→from_entries; hard_link snapshot; soak strict >=60s; 3×15 pass; gate PASS, diff lech=0 |
 | ST-708 | **(ST-708 · `VD-759`) `vis watch` chặn thư mục với check/run** | ST-707 / VD-759 | 0,2 ngày | DONE | DONE: check/run + thư mục ⇒ exit 2 câu rõ; test vẫn nhận thư mục; 4 E2E; gate PASS, diff lech=0 |
+| ST-709 | **(ST-709 · `VD-760`) benchmark `map_build` (12 bài)** | ST-708 / VD-760 | 0,3 ngày | DONE | DONE: from_entries vs dict vs HashMap; self-test 12/12; đo 2 / 0,902 / 0,623 ms; docs BENCHMARKS |

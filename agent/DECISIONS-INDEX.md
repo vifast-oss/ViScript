@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-759`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-760`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **748** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **749** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -762,3 +762,4 @@
 | VD-757 | ST-706: `map.from_entries` + buộc biến kiểu trong `tuple` ở vị trí tham số | đã chốt | 10208 |
 | VD-758 | ST-707: gợi ý API map mới + cố định harness HTTP/2 | đã chốt | 10216 |
 | VD-759 | ST-708: `vis watch` chặn thư mục với `check`/`run` | đã chốt | 10223 |
+| VD-760 | ST-709: benchmark `map_build` (12 bài) | đã chốt | 10231 |
