@@ -554,6 +554,14 @@ impl<'a> Parser<'a> {
                     "chuỗi nội suy viết trực tiếp `\"chào {ten}\"` (không dùng tiền tố `f`)",
                 ));
             }
+            // **ST-646 (VD-707)**: Python `lambda x: ...` — ViScript dùng `fn(x): ...`.
+            Kind::Ident
+                if t.text == "lambda" && matches!(self.tok_at(1).kind, Kind::Ident | Kind::Kw) =>
+            {
+                return Err(self.err_here(
+                    "lambda viết `fn(x): expr` hoặc `x => expr` (không dùng từ khoá `lambda`)",
+                ));
+            }
             Kind::Ident => {
                 let e = self.bump();
                 return Ok(self.node(NodeKind::Ident, vec![e]));

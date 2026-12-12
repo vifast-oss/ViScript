@@ -515,3 +515,39 @@ fn ham_dung_san_python_duoc_goi_y() {
         assert!(all.contains(goi_y), "[{ten}] cần gợi ý {goi_y}: {all}");
     }
 }
+
+#[test]
+fn tu_khoa_ngon_ngu_khac_duoc_goi_y() {
+    for (tag, src, thong) in [
+        (
+            "switch",
+            "fn main():\n    switch x:\n        case 1: print(1)\n",
+            "dùng `match x:`",
+        ),
+        (
+            "case",
+            "fn main():\n    case 1:\n        print(1)\n",
+            "không dùng `case`",
+        ),
+        (
+            "try",
+            "fn main():\n    try:\n        print(1)\n",
+            "không có `try`/`catch`",
+        ),
+        ("throw", "fn main():\n    throw \"lỗi\"\n", "không ném lỗi"),
+        ("raise", "fn main():\n    raise \"lỗi\"\n", "không ném lỗi"),
+        (
+            "lambda",
+            "fn main():\n    let f = lambda x: x\n",
+            "`fn(x): expr`",
+        ),
+        ("True", "fn main():\n    print(True)\n", "dùng `true`"),
+        ("False", "fn main():\n    print(False)\n", "dùng `false`"),
+        ("nil", "fn main():\n    let x = nil\n", "dùng `None`"),
+    ] {
+        let (c, out, err) = chay(tag, src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{tag}] phải đỏ: {all}");
+        assert!(all.contains(thong), "[{tag}] cần gợi ý `{thong}`: {all}");
+    }
+}

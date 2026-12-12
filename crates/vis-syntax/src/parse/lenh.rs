@@ -175,6 +175,32 @@ impl<'a> Parser<'a> {
                 _ => {}
             }
         }
+        // **ST-646 (VD-707)**: từ khoá quen thuộc của Python/JS/C# ở đầu câu.
+        if self.tok().kind == Kind::Ident {
+            match self.tok().text.as_str() {
+                "switch" => {
+                    return Err(self.err_here(
+                        "ViScript dùng `match x:` với từng nhánh `pattern:` (không dùng `switch`)",
+                    ))
+                }
+                "case" => {
+                    return Err(self.err_here(
+                        "trong `match`, mỗi nhánh viết trực tiếp `pattern:` (không dùng `case`)",
+                    ))
+                }
+                "throw" | "raise" if matches!(self.tok_at(1).kind, Kind::Ident | Kind::Str) => {
+                    return Err(self.err_here(
+                        "ViScript không ném lỗi — trả `Err(...)` rồi lan bằng `?`/`match`",
+                    ))
+                }
+                "try" | "except" | "finally" if self.peek_punct(1, ":") => {
+                    return Err(self.err_here(
+                        "ViScript không có `try`/`catch` — dùng `Result`, `?` và `match`",
+                    ))
+                }
+                _ => {}
+            }
+        }
         // **ST-632 (VD-698)**: `elif`/`else` lạc chỗ và `//` chú thích kiểu C.
         if self.tok().kind == Kind::Punct && self.tok().text == "//" {
             return Err(self.err_here(

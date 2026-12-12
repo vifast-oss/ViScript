@@ -70,6 +70,9 @@ impl<'a> Checker<'a> {
                             "enumerate" => {
                                 " — ViScript chưa có `enumerate`: dùng biến đếm `i` trong `for`, hoặc `list.zip` khi có hai list"
                             }
+                            "True" => " — gợi ý: dùng `true` (chữ thường)",
+                            "False" => " — gợi ý: dùng `false` (chữ thường)",
+                            "nil" | "undefined" => " — gợi ý: dùng `None`",
                             _ => "",
                         };
                         self.diag(
