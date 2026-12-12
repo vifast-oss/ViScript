@@ -10342,3 +10342,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-webhook.md`: tạo dự án `vis new --template http`; handler `/health` + `/hook` (JSON + `ts` UTC); `time.parse_with`; 4 lệnh `curl` (200/400/400); test CI; sinh `site/` + `api/`; link triển khai `xu-ly-http.md` §8.2; bẫy + bài tập. Link từ `docs/README.md` và `xu-ly-http.md`.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block trong bài `vis check` xanh; chạy thật `POST /hook` trả 200 `{"ok": true, "ms": …}`; `docs-check` **604 liên kết / 110 tệp**.
+
+### VD-774 — ST-740: `vis doc --std --module` + đồng bộ help (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `--std` liệt kê 413 hàm/27 module, quá dài khi chỉ cần một module; đồng thời usage tổng còn ghi `--template bin|lib` và `--format md|json`, lỗi thời sau `VD-767`/`VD-769..771`.
+- **Quyết định**: thêm `vis doc --std --module <tên>` (nhận cả `std.http`), tên lạ hoặc `--module` không kèm `--std` ⇒ exit 2; cập nhật usage tổng (`vis new` 5 template; `vis doc <path>|--std … --out …`) và doc-comment `doc.rs`/`new.rs`.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: 1 ca `cli_it` mới (lọc `http` không lẫn `str`; module lạ exit 2; thiếu `--std` exit 2); docs `cli.md`; `vis --help` đã nêu template và format mới.
+- **Sửa kèm (flake)**: ca `st303_cli_dev::new_http_template_phuc_vu_health` dò cổng bằng **kết nối riêng** — `serve_once` có thể nhận kết nối dò (request rỗng) rồi thoát ⇒ request thật `ConnectionReset`; nay gộp dò + ghi request + đọc đáp trong **cùng một** kết nối, lặp 10/10 xanh.
+- **Nguyên nhân cổng đỏ `proxy_resolve`**: `/tmp` (tmpfs có `usrquota`) chạm hạn mức do 1.410 thư mục `visup-*` + 1,4 GB cache `vs3-w2-*`; đã dọn 1,5 GB (`df` còn 2,9 GB), chạy riêng 10/10 PASS rồi cổng xanh.

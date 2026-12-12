@@ -376,3 +376,15 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `{"ok": true, "ms": 1797154200000}`.
 - Link từ `docs/README.md` + `xu-ly-http.md`; `docs-check` **604 liên kết / 110 tệp**; không đổi API.
 - **Cổng**: `gate --fast` PASS **4805**, smoke 256/256; `vis-diff 100000` `lech=0`.
+
+## 25. `vis doc --std --module` + đồng bộ help (ST-740)
+
+- `VD-774`: `--module <tên>` (chỉ với `--std`, nhận `std.http`) lọc một module; tên lạ hoặc thiếu
+  `--std` ⇒ exit 2. Usage tổng cập nhật `vis new` 5 template + `vis doc <path>|--std … --out …`.
+- 1 ca `cli_it` mới: lọc `http` không lẫn `str`; module lạ exit 2; `--module` không `--std` exit 2.
+- Docs `cli.md`; không đổi API.
+- **Flake sửa kèm**: `new_http_template_phuc_vu_health` dò cổng bằng kết nối riêng; `serve_once` có
+  thể nhận kết nối dò rồi thoát ⇒ `ConnectionReset`; gộp dò + request cùng kết nối, lặp **10/10** xanh.
+  Cổng đỏ `proxy_resolve` trước đó do `/tmp` chạm `usrquota` (1.410 thư mục `visup-*` + 1,4 GB cache
+  `vs3-w2-*`), đã dọn 1,5 GB; chạy riêng 10/10 PASS.
+- **Cổng**: `gate --fast` PASS **4806**, smoke 256/256; `vis-diff 100000` `lech=0` (74,2 s).
