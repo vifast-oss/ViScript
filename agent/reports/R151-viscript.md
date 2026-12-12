@@ -366,3 +366,13 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - `vis check` xanh; `curl /health` 200 JSON, `POST /echo` 200 `xin chào`; ví dụ **không** vào smoke
   vì `serve` chặn (đã ghi lý do trong tệp). Không đổi API.
 - **Cổng**: `gate --fast` PASS **4805**, smoke 256/256; `vis-diff 100000` `lech=0`.
+
+## 24. Hướng dẫn đầu-cuối webhook JSON + timestamp (ST-739)
+
+- `VD-773`: `docs/huong-dan-webhook.md` nối `vis new --template http` → handler `/health` +
+  `/hook` (JSON, `ts` UTC qua `time.parse_with`) → 4 lệnh `curl` (200/400/400) → test CI →
+  `vis doc . --format html --out site/` + `vis doc --std --out api/` → link triển khai §8.2.
+- Code block trong bài đã `vis check` xanh; chạy thật `POST /hook` trả
+  `{"ok": true, "ms": 1797154200000}`.
+- Link từ `docs/README.md` + `xu-ly-http.md`; `docs-check` **604 liên kết / 110 tệp**; không đổi API.
+- **Cổng**: `gate --fast` PASS **4805**, smoke 256/256; `vis-diff 100000` `lech=0`.

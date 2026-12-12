@@ -10335,3 +10335,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/xu-ly-http.md` §8.2 — Caddy/nginx làm TLS + giới hạn body, unit systemd hardening (`NoNewPrivileges`, `ProtectSystem=strict`, `ReadWritePaths`), log qua `journalctl`, dừng SIGTERM (chưa shutdown mềm), healthcheck; thêm `vi-du/webhook-don-gian.vis` (GET `/health` JSON, POST `/echo` trả body, còn lại 404).
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; ví dụ **không** vào smoke vì `serve` chặn — kiểm bằng `vis check` + `curl` tay (đã ghi trong đầu tệp).
 - **Bằng chứng**: `vis check` xanh; `curl /health` ⇒ 200 JSON, `POST /echo` ⇒ 200 `xin chào`.
+
+### VD-773 — ST-739: hướng dẫn đầu-cuối webhook + JSON + timestamp (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `http.serve` (`VD-766`), `time.parse_with` (`VD-768`), `vis doc --std/--out` (`VD-769..771`) đã có nhưng chưa có bài nối thành một dự án thật để người dùng làm theo.
+- **Quyết định**: thêm `docs/huong-dan-webhook.md`: tạo dự án `vis new --template http`; handler `/health` + `/hook` (JSON + `ts` UTC); `time.parse_with`; 4 lệnh `curl` (200/400/400); test CI; sinh `site/` + `api/`; link triển khai `xu-ly-http.md` §8.2; bẫy + bài tập. Link từ `docs/README.md` và `xu-ly-http.md`.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block trong bài `vis check` xanh; chạy thật `POST /hook` trả 200 `{"ok": true, "ms": …}`; `docs-check` **604 liên kết / 110 tệp**.
