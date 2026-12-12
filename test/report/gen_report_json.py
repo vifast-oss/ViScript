@@ -893,7 +893,7 @@ ROUNDS[150] = {
     "overrides": {},
     "blocked_mode": "raw",
     "notes": {
-        "ST-575": "DONE: API 359→366 (parse_int_or/sum_by/insert + 4 math int); F10 IterNext;StoreLocal; opt-bench 8→6 ms (−25%)",
+        "ST-575": "DONE: API 359→366 (parse_int_or/sum_by/insert + 4 math int); F10 IterNext;StoreLocal; opt-bench 8→7 ms (−12,5%; wall −11,8%)",
         "ST-575a": "DONE 28124789: 4 ca parity + 2 unit F10; gate PASS, smoke 160/160, diff 100k lech=0",
     },
     "blocked_q": {
@@ -917,9 +917,9 @@ ROUNDS[150] = {
         "note": "st575 4 ca; 2 unit fast_iter_next; lang_it 649; stdlib_it 369; types_it 221; smoke 160/160; doc-python 25/25; API-STD 366.",
     },
     "perf": {
-        "baseline": "opt-bench 8→6 ms; fib_iter 2M 42→42 ms; fib_rec 20 ms; map_lookup 8 ms.",
+        "baseline": "opt-bench 8→7 ms (wall 10,15→8,95); fib_iter 2M 44,6→45,0 ms; fib_rec 20 ms; map_lookup 8 ms.",
         "host": "ps (Linux x86_64), release, taskset -c 2",
-        "linux_gate": "PASS: F10 −25,0%; fib_iter 2M 0,0%; fib_rec/map_lookup/mapbench/trim 0,0%.",
+        "linux_gate": "PASS: F10 −12,5% (wall −11,8%); fib_iter 2M +1,0% wall; fib_rec/map_lookup/mapbench/trim 0,0%.",
         "windows_gate": "—: psvn hoãn theo VD-618.",
         "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
         "note": "Không đổi VBC1; API 366.",

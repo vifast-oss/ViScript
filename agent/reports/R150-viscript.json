@@ -10009,9 +10009,9 @@
   },
   "perf": {
     "head_do": "28124789",
-    "baseline": "opt-bench 8→6 ms; fib_iter 2M 42→42 ms; fib_rec 20 ms; map_lookup 8 ms.",
+    "baseline": "opt-bench 8→7 ms (wall 10,15→8,95); fib_iter 2M 44,6→45,0 ms; fib_rec 20 ms; map_lookup 8 ms.",
     "host": "ps (Linux x86_64), release, taskset -c 2",
-    "linux_gate": "PASS: F10 −25,0%; fib_iter 2M 0,0%; fib_rec/map_lookup/mapbench/trim 0,0%.",
+    "linux_gate": "PASS: F10 −12,5% (wall −11,8%); fib_iter 2M +1,0% wall; fib_rec/map_lookup/mapbench/trim 0,0%.",
     "windows_gate": "—: psvn hoãn theo VD-618.",
     "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
     "note": "Không đổi VBC1; API 366."

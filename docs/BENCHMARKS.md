@@ -17,12 +17,12 @@ i5-1235U, release, `taskset -c 2`, `median 7–9`, engine `vis-vm`, `--no-cache`
 | `map_lookup` (100k) | 21 ms | 8 ms | **−61,9%** | F6 + `get_str` |
 | `opt-bench` (100k) | 20 ms | 8 ms | **−60,0%** | F4 + F7 + `get_str` |
 | `fib_iter` (200k) | 7 ms | 5 ms | **−28,6%** | F8 rotate local |
-| `opt-bench` (sau F10) | 8 ms | 6 ms | **−25,0%** | F10 `IterNext;StoreLocal` |
+| `opt-bench` (sau F10) | 8 ms | 7 ms | **−12,5%** (wall −11,8%) | F10 `IterNext;StoreLocal` |
 | `listbench` / `writebench` / `sieve` / `fib_rec` | — | — | **0,0%** | đối chứng |
 
 - Sau F3–F7, các bài vi mô còn lại: `mapbench` 5 ms, `trim-matches` 8 ms, `opt-bench` 8 ms,
-  `map_lookup` 8 ms, `fib_iter` 5 ms, `opt-bench` 6 ms; `fib_rec` ~20 ms (đệ quy, chưa tối ưu thêm — ROI thấp).
-- F10 đo lại với `fib_iter` 2M vòng: 42→42 ms (**0,0%**), không hồi quy.
+  `map_lookup` 8 ms, `fib_iter` 5–6 ms, `opt-bench` 7 ms; `fib_rec` ~20 ms (đệ quy, chưa tối ưu thêm — ROI thấp).
+- F10 đo lại `fib_iter` 2M vòng: wall 44,6→45,0 ms (**+1,0%**, nhiễu layout, dưới ngưỡng 2%).
 - Mọi bài giữ **stdout không đổi**; `vis-diff 100000` `lech=0` sau từng lát.
 - Bảng này là benchmark vi mô nội bộ, **không** thay bộ 11 bài so sánh đa ngôn ngữ bên dưới.
 

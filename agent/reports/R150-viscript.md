@@ -22,7 +22,7 @@ Hai danh sách Iceman/Muse **rời nhau**; phiên chính chọn 7 hàm rủi ro 
 
 - `IterNext` vốn **không** có FastOp nên mỗi vòng `for i in 0..n` phải thoát vòng fast; F10 gộp 2 lệnh `IterNext; StoreLocal(s)` để 4 lệnh `LoadLocal; Const(Rem); Bin(Rem); StoreLocal` ngay sau do `RemLocalConstAssign` sẵn có xử lý.
 - `ForIter::range_preview_nonneg` **xem trước** không tiêu thụ; chỉ `range_advance` sau khi mọi kiểm tra đạt. Range âm/không phải range/đã hết ⇒ bail, đường chuẩn giữ nguyên bước, `Span` và trap.
-- Bản 6 lệnh gộp cả cụm từng làm `fib_iter` +2,4% (2M vòng) do phình vòng dispatch; bản 2 lệnh: **0,0%**.
+- Bản 6 lệnh gộp cả cụm từng làm `fib_iter` +2,4% (2M vòng) do phình vòng dispatch; bản 2 lệnh: wall 200k 8,10→8,06 ms (−0,5%), 2M 44,6→45,0 ms (+1,0%, trong nhiễu layout).
 
 ### Ví dụ và tài liệu
 
@@ -45,9 +45,9 @@ Hai danh sách Iceman/Muse **rời nhau**; phiên chính chọn 7 hàm rủi ro 
 
 | Bài | Trước (HEAD 4488d6b1) | Sau (F10) | Thay đổi |
 |---|---:|---:|---:|
-| `opt-bench` (100k) | 8 ms | 6 ms | **−25,0%** |
-| `fib_iter` 2M vòng | 42 ms | 42 ms | **0,0%** |
-| `fib_iter` 200k (`--time` 1 ms) | 5 ms | 5–6 ms | trong lượng tử 1 ms; wall-clock +1,0% |
+| `opt-bench` (100k) | 8 ms | 7 ms | **−12,5%** (wall 10,15→8,95: **−11,8%**) |
+| `fib_iter` 2M vòng | 44,58 ms wall | 45,04 ms wall | **+1,0%** (nhiễu layout) |
+| `fib_iter` 200k (`--time` 1 ms) | 5–6 ms | 6 ms | trong lượng tử 1 ms; wall 8,10→8,06 (−0,5%) |
 | `fib_rec` / `map_lookup` / `mapbench` / `trim-matches` | — | — | **0,0%** |
 
 stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
