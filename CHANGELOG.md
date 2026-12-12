@@ -5,6 +5,8 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Chưa phát hành — sau v0.4.0
 
+- **`vis bundle` + chạy `.visb`** (`ST-711`, `VD-762`): `vis bundle <tệp.vis> [-o ra.visb] [--force]` đóng gói cả đồ thị module (kèm `vis.lock` + `.vis/pkg/…` khi dùng gói) thành **một** tệp container `VISB` v1 kind = 1 (nguồn) có `sha256` toàn khối; `vis run <gói>.visb` (và `vis <gói>.visb`) kiểm toàn vẹn, giải nén vào thư mục tạm `0700` có sentinel `.git`, rồi chạy lại chính binary `vis` với **nguyên** cờ/argv/cwd/stdio; chẩn đoán hiện `<gói>!<rel>` thay vì đường tạm. Từ chối gói hỏng (magic/version/kind/sha), đường dẫn tuyệt đối/`..`/trùng tên/tên thiết bị Windows, và trần 8192 tệp/32 MiB mỗi tệp/128 MiB tổng. Không thêm dependency/`unsafe`, không đổi API-STD/VBC1.
+
 - **`vis repl :doc`** (`ST-710`, `VD-761`): tra chữ ký `std.*`/builtin/method ngay trong phiên (vd `:doc str.split`, `:doc map.entries`); dùng chung bộ in kiểu `vis_hir::stdlib::ten_ty` với test đóng băng `API-STD.txt`.
 
 - **`map.entries` / `map.from_entries`** (`ST-705`/`ST-706`, `VD-756`/`VD-757`): `m.entries()` trả `list[tuple[K, V]]` theo **thứ tự chèn** (method-only); `map.from_entries(pairs)` là **nghịch đảo**, khoá trùng **last-wins** giữ vị trí chèn đầu, dựng O(n) qua `VisMap::from_pairs`. Tyck buộc được biến kiểu trong `tuple` ở **vị trí tham số** (trước chỉ xử lý ở vị trí trả). Sổ phương thức `60 → 61` (docs **62** gồm `show()`), API-STD `400 → 401`, vẫn 27 module; test parity + chặn sai kiểu/sai độ dài.

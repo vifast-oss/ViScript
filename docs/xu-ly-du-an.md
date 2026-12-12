@@ -157,3 +157,23 @@ Bẫy thường gặp:
 - **`pkg` cần mạng** — không `--registry` là `VS0704`; môi trường offline dùng registry cục bộ.
 - **Strict-caps mặc định** — `check` xanh ≠ chạy được; thiếu cap là `VS0604`.
 - **Cache** ở `~/.cache/vifast/vis`; thư mục dự án `.vis/` nên thêm vào `.gitignore`.
+
+## 8. Đóng gói một tệp để phát hành
+
+`vis bundle` gói cả đồ thị module thành một tệp `.visb` (container `VISB` v1, kind = 1 = nguồn)
+để copy sang máy khác hoặc đính kèm bản phát hành:
+
+```sh
+vis bundle app.vis -o dist/app.visb
+vis run dist/app.visb -- --port 8080
+```
+
+Gói giữ nguyên văn bản từng tệp + `vis.lock`/`.vis/pkg/…` nếu dùng gói, có `sha256` toàn khối.
+Đóng gói từ chối khi còn lỗi kiểu/cú pháp, khi có đường dẫn tuyệt đối/`..`/trùng tên, hoặc khi
+tệp nằm ngoài gốc khoá. Khi chạy, gói được giải nén vào thư mục tạm `0700` (có sentinel `.git`
+để không nạp nhầm `vis.lock` bên ngoài) rồi chạy lại chính binary `vis` với nguyên cờ và argv;
+chẩn đoán hiện `<gói>!<rel>` nên không lộ đường tạm. `SIGKILL` giữa chừng có thể để lại thư mục
+tạm — đây là giới hạn đã biết của phase 1.
+
+Giới hạn hiện tại: gói mang **nguồn** (không phải bytecode) nên lần chạy đầu vẫn biên dịch như
+chạy nguồn; đuôi `.visb` đã dành `kind = 2` cho bytecode ở phase sau.

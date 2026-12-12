@@ -89,6 +89,7 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 | `vis fmt <tệp>` | định dạng lại mã nguồn |
 | `vis test` | chạy bộ kiểm thử của thư mục/dự án |
 | `vis watch <check\|run\|test> <tệp…>` | tự chạy lại khi tệp/thư mục đổi (`--once` cho CI) |
+| `vis bundle <tệp.vis> -o <ra.visb>` | đóng gói nhiều tệp thành một `.visb` để phát hành |
 | `vis new <thư-mục>` | tạo dự án mẫu |
 | `vis explain <VSxxxx>` | giải thích một mã chẩn đoán |
 | `vis --help` | trợ giúp (in ra stdout, exit 0) |

@@ -3121,3 +3121,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-708 | **(ST-708 · `VD-759`) `vis watch` chặn thư mục với check/run** | ST-707 / VD-759 | 0,2 ngày | DONE | DONE: check/run + thư mục ⇒ exit 2 câu rõ; test vẫn nhận thư mục; 4 E2E; gate PASS, diff lech=0 |
 | ST-709 | **(ST-709 · `VD-760`) benchmark `map_build` (12 bài)** | ST-708 / VD-760 | 0,3 ngày | DONE | DONE: from_entries vs dict vs HashMap; self-test 12/12; đo 2 / 0,902 / 0,623 ms; docs BENCHMARKS |
 | ST-710 | **(ST-710 · `VD-761`) `vis repl :doc` + một nguồn `ten_ty`** | ST-709 / VD-761 | 0,4 ngày | DONE | DONE: `ten_ty`/`chu_ky` dùng chung, `:doc` std/builtin/method, 5 PTY + api_dong_bang 3; gate PASS, diff lech=0 |
+| ST-711 | **(ST-711 · `VD-762`) `vis bundle` + chạy `.visb` (container VISB v1)** | ST-710 / VD-762 | 0,8 ngày | DONE | DONE: đóng gói nguồn+lock, sha256, giải nén 0700 + sentinel `.git`, chạy lại binary với nguyên cờ; 5 unit + 6 E2E; gate PASS, diff lech=0 |

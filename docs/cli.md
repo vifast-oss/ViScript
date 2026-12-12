@@ -80,6 +80,24 @@ chạy lại; thông báo của watcher ra **stderr**, stdout là của chương
 vòng lặp — hợp với CI hoặc test. Ctrl-C để dừng. `test` nhận **thư mục**; `check`/`run` cần
 **tệp** (thư mục ⇒ exit 2 nêu rõ).
 
+## 2c. Đóng gói một tệp: `vis bundle`
+
+Chương trình nhiều tệp có thể gói thành **một** tệp `.visb` để copy/phát hành:
+
+```sh
+vis bundle app.vis                      # → app.visb (mặc định cùng tên)
+vis bundle app.vis -o dist/app.visb     # chọn đích
+vis bundle app.vis --force              # ghi đè gói đã có
+vis run dist/app.visb -- --ten Minh     # chạy y như bản nguồn
+```
+
+Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg.*` thì kèm `vis.lock` + `.vis/pkg/…`),
+được kiểm `sha256` toàn khối khi mở. Đóng gói **từ chối** khi chương trình còn lỗi hoặc đường dẫn
+không an toàn (tuyệt đối, `..`, trùng tên, tên thiết bị Windows…). Chạy `.visb` giữ nguyên cờ
+`vis run` (`--interp`, `--workers`, `--dry`, `--tap`, `--max-budget`…), đối số sau `--`, cwd và
+stdio; chẩn đoán hiện `<gói>!<rel>` thay vì đường tạm. Đuôi `.visb` là container `VISB` v1 —
+hiện `kind = 1` (nguồn), `kind = 2` dành cho bytecode về sau.
+
 ## 3. Chạy test
 
 ```sh
@@ -223,6 +241,7 @@ Với GitHub Actions, cài bằng `install.sh`/`install.ps1` (xem
 
 ## 12. Tra cứu nhanh
 
-- Đặc tả CLI đầy đủ: [`SPEC.md`](SPEC.md) §9.
+- Đặc tả CLI đầy đủ: [`SPEC.md`](SPEC.md) §9 (gói một tệp: §9.2b).
+- Đóng gói nhiều tệp thành `.visb`: [`xu-ly-du-an.md`](xu-ly-du-an.md) §8.
 - Cài đặt/visup: [`VISUP.md`](VISUP.md).
 - Hợp đồng mã thoát/ABI: [`COMPATIBILITY.md`](COMPATIBILITY.md).

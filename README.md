@@ -84,7 +84,6 @@ Xin chào, ViScript!
 
 ```sh
 vis repl
-vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]
 ```
 
 Gõ biểu thức để chạy ngay; dùng `:type <biểu-thức>` để xem kiểu, `:help` để xem lệnh, `:quit` để thoát.
@@ -212,11 +211,13 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 | Lệnh | Công dụng |
 |---|---|
 | `vis run [cờ] <tệp.vis> [-- args…]` | Chạy chương trình (mặc định **VM**; `-e <mã>`, `--interp`, `--stdin`, `--time`, `--grant`, `--dry`, `--sandbox`, `--workers N`) |
-| `vis <tệp.vis\|.vish> [-- args…]` | Tự định tuyến như `vis run` |
+| `vis <tệp.vis\|.vish\|.visb> [-- args…]` | Tự định tuyến như `vis run` |
 | `vis check [--stdin] [--json] <tệp…>` | Kiểm tra cú pháp và kiểu mà không chạy |
 | `vis test [--vm|--interp] [--filter <tên>] [đường-dẫn]` | Chạy các hàm `test fn` và bộ fixture (mặc định **VM**) |
 | `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <tệp\|thư-mục>` | Định dạng mã nguồn (hỗ trợ `--normalize-space`) |
 | `vis new <thư-mục> [--template bin\|lib]` | Tạo nhanh cấu trúc dự án mẫu |
+| `vis watch [--once] <check\|run\|test> <tệp> [-- args…]` | Tự chạy lại khi tệp đổi (polling, debounce) |
+| `vis bundle <tệp.vis> [-o ra.visb] [--force]` | Đóng gói cả đồ thị module thành một tệp `.visb` |
 | `vis repl` | Mở môi trường chạy tương tác từng dòng |
 | `vis explain [--lang vi\|en\|ja] <VSxxxx>` | Giải thích chi tiết mã lỗi |
 | `vis doc <đường-dẫn> [--public-only]` | Sinh tài liệu Markdown/JSON từ chú thích `##` |

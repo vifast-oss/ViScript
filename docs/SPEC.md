@@ -921,11 +921,12 @@ vis --version | vis -V
 vis explain [--json] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json]
 vis run -e '<mã>'
 vis run [cờ] <tệp.vis> [-- args…]
-vis <tệp.vis|.vish> [-- args…]
+vis <tệp.vis|.vish|.visb> [-- args…]
 vis check [cờ] <tệp…> | vis check --stdin
 vis test [cờ] [thư mục|tệp]
 vis fmt ... | vis lsp --stdio | vis pkg ... | vis cache ... | vis plugin ...
 vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl
+vis bundle <tệp.vis> [-o ra.visb] [--force]
 vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]
 vis doctor [--json] | vis version [--json]
 ```
@@ -942,7 +943,7 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
 - Mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` giữ tương thích.
 - `--stdin`: đọc UTF-8 từ stdin như tệp ảo `-`; không đọc/ghi cache; không đi với `--dump-*`/`--dry`.
 - `-e '<mã>'`: biên dịch/chạy mã nguồn inline như tệp ảo `-`; **không** đọc/ghi cache bytecode; không đi với tệp/`--stdin`.
-- **Tự định tuyến**: `vis <tệp.vis|.vish> [-- args…]` tương đương `vis run <tệp> [-- args…]` (cờ `vis run` đứng trước tệp vẫn được nhận).
+- **Tự định tuyến**: `vis <tệp.vis|.vish|.visb> [-- args…]` tương đương `vis run <tệp> [-- args…]` (cờ `vis run` đứng trước tệp vẫn được nhận).
 - **Shebang**: dòng đầu `#!...` bị bỏ qua vì `#` là chú thích trong script mode (ST-426).
 - `--time`: một dòng `# time: <ms> ms` (hoặc `us`) ra stderr, chỉ khi runtime đã chạy.
 - `--tap`: `TAP version 13`, `1..1`, `ok|not ok 1 - <tên> (steps=…)`.
@@ -963,6 +964,25 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
   trình (`main(args)`), không phải cờ của `vis`. `--list` (chỉ `vis test`) là **một** cờ boolean,
   không có dạng `-- list`; muốn truyền chuỗi `--list` cho chương trình thì viết
   `vis run app.vis -- --list`.
+
+### 9.2b `vis bundle`
+
+`vis bundle <tệp.vis|tệp.vish> [-o <ra.visb>] [--force]` đóng gói **cả đồ thị module** (mọi tệp
+đã nạp, kể cả `use pkg.*` thì kèm `vis.lock` + cây `.vis/pkg/…`) thành **một** tệp `.visb`.
+
+- Container `VISB` v1, little-endian: `magic(4) · version u16=1 · kind u8 · flags u8 · main_rel ·
+  n_files · [(rel, text)…] · sha256(32)`. `kind = 1` là **nguồn** (phase 1); `kind = 2` dành cho
+  bytecode về sau. `rel` tương đối so với gốc khoá, dùng `/`; tệp gói có dạng `.vis/pkg/<tên>/<ver>/…`.
+- Đóng gói **từ chối** khi nạp còn lỗi, khi `rel` tuyệt đối/`..`/ổ đĩa/NUL, trùng tên (không phân
+  biệt hoa/thường), tên thiết bị Windows, hoặc quá trần 8192 tệp / 32 MiB mỗi tệp / 128 MiB tổng.
+  Ghi qua tệp tạm + `rename`; đã tồn tại ⇒ exit 2 trừ khi `--force`. Gói có sha256 toàn khối —
+  **toàn vẹn**, không phải chữ ký.
+- `vis run <gói>.visb` giải mã + kiểm sha, giải nén vào thư mục tạm `0700` (kèm sentinel `.git`
+  để `tim_goc_khoa` không leo ra ngoài), rồi chạy lại **chính binary `vis`** với nguyên cờ/argv
+  (chỉ thay token tệp gói bằng tệp chính đã giải nén) — giữ cwd, stdin/stdout/stderr, caps,
+  ngân sách, `--interp`, `--workers`, `.vish`. Chẩn đoán hiển thị `<gói>!<rel>` thay vì đường tạm;
+  thoát theo mã của chương trình (chết vì tín hiệu ⇒ `128+sig`). Thư mục tạm được dọn sau khi con
+  thoát; `SIGKILL` có thể để lại (giới hạn đã biết).
 
 ### 9.3 `vis check`
 

@@ -10242,3 +10242,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Ví dụ**: `:doc str.split` → `str.split(str, str) -> list[str]`; `:doc map.entries` → `map.entries(map[K, V]) -> list[tuple[K, V]]`; tên lạ báo stderr, không làm mất trạng thái phiên.
 - **Test**: `repl::pty_tests` 5/5; `api_dong_bang` 3/3; docs `cli.md` §6, `SPEC.md` §9.9, `thu-vien-chuan` §1, CHANGELOG.
 - **Cổng**: gate PASS; `vis-diff 100000` lech=0.
+
+### VD-762 — ST-711: `vis bundle` + chạy `.visb` (phase 1, container `VISB` v1) *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: `agent/ROADMAP.md` (Chặng 4) ghi `vis bundle -o <out.visb>` "đồ thị module, VBC1 module-level"; chưa có lệnh. Chủ dự án uỷ quyền quyết thay A0 (2026-12-13) và yêu cầu mở subagent phân tích chéo.
+- **Quyết định**: làm **phase 1 = archive nguồn** trước (A), tách hẳn phase 2 bytecode; **không** hứa "100% parity". Hai phản biện độc lập (Muse Ember 1.1 + DeepSeek V4.1 Flash qua 9router) đều chốt: không dùng đuôi `.vispkg` (dễ lẫn format registry `vispkg1`/`vispkg-sig1`) ⇒ dùng **`.visb`** với `kind` trong header; kiểm an toàn giải nén ở **cả** writer lẫn reader.
+- **Container `VISB` v1** (LE): `magic "VISB" · version u16=1 · kind u8=1(nguồn) · flags u8 · main_rel · n_files · [(rel,text)…] · sha256(32)`. `rel` tương đối so với `goc_khoa` (loader lộ thêm trường `goc_khoa`), tệp gói dạng `.vis/pkg/<tên>/<ver>/…`; kèm `vis.lock` khi chương trình dùng gói. Trần 8192 tệp/32 MiB mỗi tệp/128 MiB tổng; từ chối `rel` tuyệt đối/`..`/`\`/`:`/NUL/tên thiết bị Windows/trùng không phân biệt hoa-thường; whitelist `.vis`/`.vish`/`vis.lock`.
+- **Chạy**: `vis run x.visb` (và tự định tuyến `vis x.visb`) kiểm sha → giải nén thư mục tạm `0700` có sentinel `.git` (chặn parent-walk nạp nhầm `vis.lock` ngoài) → chạy lại **chính binary `vis`** với **nguyên** `rest` (chỉ thay token tệp gói), giữ cwd/stdin/stdout/stderr/caps/ngân sách/`--interp`/`--workers`/`.vish`; thoát theo mã con (chết vì tín hiệu ⇒ `128+sig`); dọn tạm sau khi con thoát (`SIGKILL` có thể để lại — giới hạn đã biết). Chẩn đoán đổi tiền tố tạm thành `<gói>!<rel>` qua `ten_hien` (env `VIS_BUNDLE_GOC`/`VIS_BUNDLE_ROOT`), áp cho trap, `--budget`, TAP.
+- **Không làm**: không đổi `VBC1 VERSION`, không thêm dependency/`unsafe`, không đụng API-STD (401/27); phase 2 (`kind=2`, VBC1+VFE) để sóng sau khi có nhu cầu giấu nguồn/khởi động nhanh.
+- **Test**: 5 unit codec (roundtrip/tất định/truncation/đường dẫn nguy hiểm) + 6 E2E `cli_it/bundle.rs` (parity stdout, argv, trap 101 + tên gói, nguồn lỗi, gói hỏng/`--force`, `--dry`/`--interp`/`--workers`, `.vish`).
+- **Cổng**: gate PASS; `vis-diff 100000` lech=0.
