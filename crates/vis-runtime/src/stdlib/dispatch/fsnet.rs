@@ -22,6 +22,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::FsReadLines
         | StdId::FsReadLink
         | StdId::FsRemove
+        | StdId::FsRemoveDir
+        | StdId::FsRemoveAll
         | StdId::FsRename
         | StdId::FsSize
         | StdId::FsWalk

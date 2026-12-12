@@ -466,6 +466,9 @@ std_registry! {
     ListFirst => "list.first": [Ty::List(&Ty::Var(0))] -> Ty::Opt(&Ty::Var(0)),
     ListLast => "list.last": [Ty::List(&Ty::Var(0))] -> Ty::Opt(&Ty::Var(0)),
     MapGet => "map.get": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Var(1)] -> Ty::Opt(&Ty::Var(2)),
+    // ----- ST-557 (VD-637): xoá thư mục, append cuối giữ nguyên index cũ -----
+    FsRemoveDir => "fs.remove_dir": [Ty::Str] -> Ty::ResultUnitStr,
+    FsRemoveAll => "fs.remove_all": [Ty::Str] -> Ty::ResultUnitStr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

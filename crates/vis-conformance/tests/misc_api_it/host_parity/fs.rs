@@ -144,6 +144,23 @@ fn main():
         Ok(_): print("remove ok")
         Err(e): print("remove loi=" + e.message)
     print("exists-sau-remove=" + str(fs.exists(d + "/mv.txt")))
+    match fs.mkdir(d + "/rong"):
+        Ok(_): print("mkdir-rong ok")
+        Err(e): print("mkdir-rong loi=" + e.message)
+    match fs.remove_dir(d + "/rong"):
+        Ok(_): print("remove_dir ok")
+        Err(e): print("remove_dir loi=" + e.message)
+    print("exists-sau-remove_dir=" + str(fs.exists(d + "/rong")))
+    match fs.mkdir_all(d + "/cay/con"):
+        Ok(_): print("mkdir_all-cay ok")
+        Err(e): print("mkdir_all-cay loi=" + e.message)
+    match fs.write(d + "/cay/con/x.txt", "q"):
+        Ok(_): print("write-cay ok")
+        Err(e): print("write-cay loi=" + e.message)
+    match fs.remove_all(d + "/cay"):
+        Ok(_): print("remove_all ok")
+        Err(e): print("remove_all loi=" + e.message)
+    print("exists-sau-remove_all=" + str(fs.exists(d + "/cay")))
 "#;
 
 /// 17 hàm `fs` **nhánh lỗi** trên tệp/thư mục thiếu hoặc sai loại; in **nguyên văn**
@@ -260,7 +277,14 @@ fn fs_20_ham_parity_tren_tempdir() {
          cwd-khong-rong=true\n\
          cwd-khop=true\n\
          remove ok\n\
-         exists-sau-remove=false\n"
+         exists-sau-remove=false\n\
+         mkdir-rong ok\n\
+         remove_dir ok\n\
+         exists-sau-remove_dir=false\n\
+         mkdir_all-cay ok\n\
+         write-cay ok\n\
+         remove_all ok\n\
+         exists-sau-remove_all=false\n"
     );
     assert_eq!(out, mong, "fs đường thành công: {out}\nstderr: {err}");
 }

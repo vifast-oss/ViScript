@@ -96,6 +96,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.remove(p).map(|()| Value::Unit), span)
         }
+        // **ST-557 (VD-637)**: xoá thư mục rỗng / đệ quy; lỗi dữ liệu ⇒ `Err(Error)`.
+        StdId::FsRemoveDir | StdId::FsRemoveAll => {
+            let p = chuoi(name, &args[0], 0, span)?;
+            let host = host.fs().ok_or_else(|| khong_host(name, span))?;
+            let kq = match id {
+                StdId::FsRemoveDir => host.remove_dir(p),
+                _ => host.remove_all(p),
+            };
+            hop_nhat_fs(kq.map(|()| Value::Unit), span)
+        }
         // **VD-269**: sao chép/đổi tên tệp — thiếu host ⇒ `VS0604`; lỗi dữ liệu (nguồn thiếu,
         // đích đã tồn tại, thư mục/symlink) ⇒ `Err(Error)`, không trap.
         StdId::FsCopy => {

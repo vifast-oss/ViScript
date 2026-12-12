@@ -292,6 +292,37 @@ impl FsHost for FsMock {
         ))
     }
 
+    /// **ST-557**: xoá thư mục **rỗng** trong kịch bản; còn mục con ⇒ `Err`.
+    fn remove_dir(&mut self, p: &str) -> Result<(), String> {
+        if let Some(i) = self.dirs.iter().position(|(k, _)| k == p) {
+            let tien_to = format!("{p}/");
+            let con = !self.dirs[i].1.is_empty()
+                || self.files.iter().any(|(k, _)| k.starts_with(&tien_to));
+            if con {
+                return Err(format!("không xoá được `{p}`: thư mục còn nội dung"));
+            }
+            self.dirs.remove(i);
+            return Ok(());
+        }
+        Err(format!(
+            "không xoá được thư mục `{p}`: không có trong kịch bản `--fs-mock`"
+        ))
+    }
+
+    /// **ST-557**: xoá đệ quy thư mục + mọi mục con bắt đầu `p + "/"`.
+    fn remove_all(&mut self, p: &str) -> Result<(), String> {
+        let Some(i) = self.dirs.iter().position(|(k, _)| k == p) else {
+            return Err(format!(
+                "không xoá được thư mục `{p}`: không có trong kịch bản `--fs-mock`"
+            ));
+        };
+        self.dirs.remove(i);
+        let tien_to = format!("{p}/");
+        self.dirs.retain(|(k, _)| !k.starts_with(&tien_to));
+        self.files.retain(|(k, _)| !k.starts_with(&tien_to));
+        Ok(())
+    }
+
     /// **VD-269**: chép nội dung **trong bộ nhớ**; nguồn phải là tệp, đích phải **chưa có** (cùng
     /// chính sách với host thật). Kịch bản mock không biểu diễn được symlink.
     fn copy(&mut self, from: &str, to: &str) -> Result<(), String> {

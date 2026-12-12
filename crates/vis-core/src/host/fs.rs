@@ -137,6 +137,19 @@ pub trait FsHost {
         Err("chưa hỗ trợ".to_string())
     }
 
+    /// **ST-557 (VD-637)**: xoá **một thư mục rỗng**; tệp/symlink hoặc thư mục còn nội dung ⇒
+    /// `Err` dữ liệu. Default: **chưa hỗ trợ** ⇒ host cũ/mock vẫn biên dịch.
+    fn remove_dir(&mut self, _p: &str) -> Result<(), String> {
+        Err("chưa hỗ trợ".to_string())
+    }
+
+    /// **ST-557 (VD-637)**: xoá **thư mục và toàn bộ nội dung**; gốc phải là thư mục thật
+    /// (tệp/symlink ở chính `p` ⇒ `Err`); symlink bên trong bị xoá **chính nó**, không đi theo.
+    /// Default: **chưa hỗ trợ** ⇒ host cũ/mock vẫn biên dịch.
+    fn remove_all(&mut self, _p: &str) -> Result<(), String> {
+        Err("chưa hỗ trợ".to_string())
+    }
+
     /// **VD-268**: liệt kê **đệ quy** dưới `p` — mỗi mục là đường dẫn **tương đối** so với `p`,
     /// phân cách `/`; **thư mục** kèm `/` ở cuối; **DFS**, tại mỗi cấp sắp theo **byte của tên**;
     /// mục ẩn vẫn gồm; **symlink bị bỏ hoàn toàn** (không in, không đệ quy — tránh vòng).

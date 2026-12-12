@@ -608,6 +608,32 @@ impl vis_core::host::FsHost for Runner {
         }
     }
 
+    /// **ST-557 (VD-637)**: xoá thư mục **rỗng**; tệp/symlink ⇒ `Err` (không đi theo link).
+    fn remove_dir(&mut self, p: &str) -> Result<(), String> {
+        self.nhat_ky("remove_dir", p);
+        match std::fs::symlink_metadata(p) {
+            Ok(md) if md.file_type().is_dir() => {
+                std::fs::remove_dir(p).map_err(|e| format!("không xoá được thư mục `{p}`: {e}"))
+            }
+            Ok(_) => Err(format!("không xoá được `{p}`: không phải thư mục thật")),
+            Err(e) => Err(format!("không xoá được `{p}`: {e}")),
+        }
+    }
+
+    /// **ST-557 (VD-637)**: xoá **đệ quy** thư mục; gốc phải là thư mục thật. Dùng
+    /// `std::fs::remove_dir_all` (không đi theo symlink trong cây; symlink bị xoá chính nó).
+    fn remove_all(&mut self, p: &str) -> Result<(), String> {
+        self.nhat_ky("remove_all", p);
+        match std::fs::symlink_metadata(p) {
+            Ok(md) if md.file_type().is_dir() => std::fs::remove_dir_all(p)
+                .map_err(|e| format!("không xoá được cây thư mục `{p}`: {e}")),
+            Ok(_) => Err(format!(
+                "không xoá được `{p}`: không phải thư mục thật (tệp/symlink)"
+            )),
+            Err(e) => Err(format!("không xoá được `{p}`: {e}")),
+        }
+    }
+
     /// **VD-270 (fs-current-dir)**: `std::env::current_dir` trả đường dẫn **tuyệt đối**;
     /// `OsString::into_string` **từ chối** UTF-8 không hợp lệ (không cắt cụt bằng lossy). Không
     /// có đường dẫn người dùng nên **không** kiểm `cap` — tầng quyền không tham gia.

@@ -346,6 +346,59 @@ pub(crate) fn xoa_tep(goc: &Path, rel: &Path) -> io::Result<()> {
     fs::unlinkat(&fd, *ten, AtFlags::empty()).map_err(io::Error::from)
 }
 
+/// **ST-557 (VD-637)**: xoá **một thư mục rỗng** dưới gốc cap (không đệ quy).
+pub(crate) fn xoa_dir_rong(goc: &Path, rel: &Path) -> io::Result<()> {
+    let (fd, ten) = mo_cha(goc, rel)?;
+    fs::unlinkat(&fd, &ten, AtFlags::REMOVEDIR).map_err(io::Error::from)
+}
+
+/// **ST-557**: xoá **đệ quy** thư mục dưới gốc cap. Mọi thành phần mở bằng `openat` +
+/// `NOFOLLOW`; symlink bị `unlinkat` **chính nó** (không đi theo); gốc rỗng (chính `cap`) bị từ chối.
+pub(crate) fn xoa_cay(goc: &Path, rel: &Path) -> io::Result<()> {
+    let ds = thanh(rel)?;
+    if ds.is_empty() {
+        return Err(loi_os(rustix::io::Errno::INVAL));
+    }
+    let fd = mo_thu_muc_hoac_goc(goc, rel)?;
+    xoa_noi_dung(fd.as_fd())?;
+    drop(fd);
+    let (pfd, ten) = mo_cha(goc, rel)?;
+    fs::unlinkat(&pfd, &ten, AtFlags::REMOVEDIR).map_err(io::Error::from)
+}
+
+fn xoa_noi_dung(dirfd: BorrowedFd<'_>) -> io::Result<()> {
+    let mut ten: Vec<OsString> = Vec::new();
+    {
+        let mut dir = fs::Dir::read_from(dirfd)?;
+        while let Some(e) = dir.read() {
+            let e = e.map_err(io::Error::from)?;
+            let n = OsString::from(OsStr::from_bytes(e.file_name().to_bytes()));
+            if n == OsStr::new(".") || n == OsStr::new("..") {
+                continue;
+            }
+            ten.push(n);
+        }
+    }
+    for n in ten {
+        let st = fs::statat(dirfd, &n, AtFlags::SYMLINK_NOFOLLOW).map_err(io::Error::from)?;
+        let ft = fs::FileType::from_raw_mode(st.st_mode);
+        if ft.is_dir() {
+            let child = fs::openat(
+                dirfd,
+                &n,
+                OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::DIRECTORY | OFlags::CLOEXEC,
+                Mode::empty(),
+            )
+            .map_err(io::Error::from)?;
+            xoa_noi_dung(child.as_fd())?;
+            fs::unlinkat(dirfd, &n, AtFlags::REMOVEDIR).map_err(io::Error::from)?;
+        } else {
+            fs::unlinkat(dirfd, &n, AtFlags::empty()).map_err(io::Error::from)?;
+        }
+    }
+    Ok(())
+}
+
 fn mo_cha(goc: &Path, rel: &Path) -> io::Result<(OwnedFd, std::ffi::OsString)> {
     let ds = thanh(rel)?;
     let (ten, cha) = ds

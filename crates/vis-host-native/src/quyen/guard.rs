@@ -202,6 +202,29 @@ impl FsHost for FsGuard<'_> {
         self.quyen.kiem_fs(p, true)?;
         self.trong.remove(p)
     }
+    /// **ST-557**: `remove_dir`/`remove_all` là thao tác **ghi**; ưu tiên `openat` dưới gốc
+    /// `cap` (cùng chuẩn ST-295/311b) để không còn TOCTOU kiểm-theo-tên-rồi-xoá-theo-tên.
+    fn remove_dir(&mut self, p: &str) -> Result<(), String> {
+        #[cfg(unix)]
+        if let Some((goc, rel)) = self.goc_an_toan(p, true)? {
+            return crate::quyen_mo::xoa_dir_rong(&goc, &rel).map_err(|e| Self::loi_mo(p, e, true));
+        }
+        self.quyen.kiem_fs(p, true)?;
+        self.trong.remove_dir(p)
+    }
+
+    fn remove_all(&mut self, p: &str) -> Result<(), String> {
+        #[cfg(unix)]
+        if let Some((goc, rel)) = self.goc_an_toan(p, true)? {
+            if rel.as_os_str().is_empty() {
+                return Err(format!("không xoá được `{p}`: không xoá chính gốc cap"));
+            }
+            return crate::quyen_mo::xoa_cay(&goc, &rel).map_err(|e| Self::loi_mo(p, e, true));
+        }
+        self.quyen.kiem_fs(p, true)?;
+        self.trong.remove_all(p)
+    }
+
     /// **VD-269**: `copy` cần **đọc** nguồn + **ghi** đích — kiểm **cả hai** trước khi chạm đĩa.
     /// Nguồn kiểm `can_write=false`, đích kiểm `true` (đích chưa tồn tại ⇒ canonicalize thư mục cha).
     fn copy(&mut self, from: &str, to: &str) -> Result<(), String> {
