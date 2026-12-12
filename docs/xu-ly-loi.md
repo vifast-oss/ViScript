@@ -168,7 +168,7 @@ Bẫy thường gặp:
 
 - **`else` phải thoát**: khối rơi xuống cuối là `VS0206`, không phải cảnh báo.
 - **`main` trả `Err` im lặng**: exit `1` nhưng không in gì; tự in trong `main` nếu cần.
-- **Không có `unwrap_or` trên `Result`**: dùng `??`/`match`/`else`.
+- **Không có `unwrap_or` trên `Result`**: dùng `match`/`else`; `??` chỉ dành cho `Option`.
 - **`parse_*_or` nuốt lỗi**: sai cú pháp và tràn đều thành mặc định.
 - **`?` không dùng cho kiểu thường**, chỉ `T?`/`Result` (và `xs[i]?`).
 - **Trap không bắt được**: `panic`/`assert`/VS05xx là dừng chương trình, không phải `Err`.

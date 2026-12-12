@@ -184,6 +184,10 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-bao-mat.md`](xu-ly-bao-mat.md).
 - Dữ liệu lớn (eager I/O, lô, CSV/NDJSON, SQLite transaction):
   [`docs/xu-ly-du-lieu-lon.md`](xu-ly-du-lieu-lon.md).
+- Chuyển từ Python (bảng dịch, class→record, exception→Result, bẫy):
+  [`docs/xu-ly-tu-python.md`](xu-ly-tu-python.md).
+- Cheat sheet chạy được (5 phút, 4 chương trình):
+  [`docs/xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

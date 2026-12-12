@@ -9968,3 +9968,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 1 test 3 ca (replace/split/find); `lang_it` **700→701**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm 3 hàng.
+
+### VD-724 — ST-667/668: trang chuyển từ Python + cheat sheet chạy được *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người biết Python/JS cần bảng dịch và bẫy thật (`True` hoa, `if xs:` truthiness, `0..n`, `get(k,d)`, `class`, `try`); root `CHEAT-SHEET` đầy đủ nhưng không có bản chạy được ngắn.
+- **ST-667**: `docs/xu-ly-tu-python.md` 8 mục, **6 khối ```python tất định** — bảng dịch; `let/var` + `T?`; list/map/set (`get_or`, `push`, `set{}`); chuỗi (`trim`, `xs.join`, `replace_n`/`splitn`); vòng (`0..n`, `enumerate`, zip không destructure); record+`impl` thay class; `Result` thay `try`; `//` tròn xuống; bẫy truthiness/`list.join`/zip.
+- **ST-668**: `docs/xu-ly-cheat-sheet.md` 5 mục, **5 khối** — biến/kiểu/literal (`const` cấp tệp, `5mb/250ms/50pct`), hàm mặc định/named/variadic/generic/lambda, record/enum/`match` vét cạn/`Result`+`?`, `cap` ở `main`, `test fn`; bảng một dòng + 9 bẫy.
+- **Sửa docs**: `xu-ly-loi` bỏ gợi ý `??` cho `Result` (chỉ Option); root `CHEAT-SHEET` trỏ bản thực hành.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse hiệu đính `//` có thật, `list.join` không tồn tại, zip không destructure; xác nhận `??` Result là `VS0412`.
+- **Cổng docs**: `doc-python-smoke` **222 khối OK**; `docs-check` **374 liên kết / 91 tệp**.

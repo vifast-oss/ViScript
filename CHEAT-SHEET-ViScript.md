@@ -14,6 +14,8 @@
 - Cột Python/Rust/TS chỉ để **so cho quen mắt**, không phải cú pháp ViScript.
 - Bảng "Mức hiện thực VS2" ở cuối tài liệu thiết kế là nơi ghi chênh lệch thiết kế ↔ code.
 
+> Bản thực hành 5 phút (4 chương trình chạy được): [`docs/xu-ly-cheat-sheet.md`](docs/xu-ly-cheat-sheet.md).
+
 **Chạy thử**
 
 ```bash

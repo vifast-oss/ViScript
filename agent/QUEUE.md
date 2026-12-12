@@ -3079,3 +3079,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-664 | **(ST-664 · `VD-722`) trang `docs/xu-ly-bao-mat.md`** | ST-663 / VD-722 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối; traversal/SQL/TLS/secret; smoke 211, docs 361/89 |
 | ST-665 | **(ST-665 · `VD-722`) trang `docs/xu-ly-du-lieu-lon.md`** | ST-664 / VD-722 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối; eager I/O, CSV/NDJSON, SQLite; smoke 211, docs 361/89 |
 | ST-669 | **(ST-669 · `VD-723`) gợi ý method chuỗi Python có tham số phụ** | ST-666 / VD-723 | 0,1 ngày | DONE | DONE: replace⇒replace_n, split⇒splitn, find⇒slice+find; lang_it 701; gate PASS, diff lech=0 |
+| ST-667 | **(ST-667 · `VD-724`) trang `docs/xu-ly-tu-python.md`** | ST-669 / VD-724 | 0,4 ngày | DONE | DONE: 8 mục, 6 khối; bảng dịch + bẫy truthiness/zip; smoke 222, docs 374/91 |
+| ST-668 | **(ST-668 · `VD-724`) trang `docs/xu-ly-cheat-sheet.md`** | ST-667 / VD-724 | 0,3 ngày | DONE | DONE: 5 mục, 5 khối; bảng một dòng + 9 bẫy; smoke 222, docs 374/91 |

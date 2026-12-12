@@ -495,3 +495,10 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `s.replace(a,b,n)` ⇒ `str.replace_n(s, a, b, n)`; `s.split(sep,n)` ⇒ `str.splitn(s, sep, n)`; `s.find(sub,start)` ⇒ `str.slice` rồi `find`.
 - Gợi ý `list.remove` nói rõ bỏ theo giá trị (`filter`) vs theo chỉ số (`remove_at`).
 - `lang_it` **700→701**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 78. Phụ lục — chuyển từ Python + cheat sheet (`ST-667/668`, `VD-724`)
+
+- `docs/xu-ly-tu-python.md`: bảng dịch Python→ViScript, list/map/set, chuỗi (`trim`, `xs.join`, `replace_n`/`splitn`), `0..n`, `enumerate`, zip không destructure, record+`impl` thay class, `Result` thay `try`, `//` tròn xuống.
+- `docs/xu-ly-cheat-sheet.md`: 4 chương trình chạy được (biến/kiểu, hàm, record/enum/match/Result, cap/test), bảng một dòng + bẫy; trỏ root `CHEAT-SHEET`.
+- Sửa `xu-ly-loi`: `??` chỉ Option, không dùng cho Result.
+- `doc-python-smoke` **222 khối**; `docs-check` **374 liên kết / 91 tệp**.
