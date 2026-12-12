@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-667`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-669`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **656** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **658** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -670,3 +670,5 @@
 | VD-665 | ST-598: chốt 3 hàm treo — hoãn `http.get_json`, NO-GO `io.prompt`/`list.sort_by_float` | đã chốt | 9482 |
 | VD-666 | ST-599: method/chuỗi generic trên kết quả trả `TypeRef` | đã chốt | 9489 |
 | VD-667 | ST-600: `json.remove_path` | đã chốt | 9497 |
+| VD-668 | ST-601: `http.get_json` bằng composition trên `http.get` | đã chốt | 9505 |
+| VD-669 | ST-601a: ví dụ CSV cột / `fs.copy_all` + recipe nhập bàn phím | đã chốt | 9513 |

@@ -3003,3 +3003,7 @@ APPROVED 2026-11-14 Agent 0
 | ST-599a | **(ST-599a · `VD-666`) hop_nhat nhận TypeRef cùng tên/arity + 5 test** | ST-599 / VD-666 | 0,3 ngày | DONE | DONE: method/chuỗi chạy; âm tính VS0412; lang_it 669; gate PASS, diff 100k lech=0 |
 | ST-600 | **(ST-600 · `VD-667`) audit + thiết kế `json.remove_path`** | ST-599a / VD-667 | 0,3 ngày | DONE | DONE: Iceman+Muse GO; chốt strict, Arr dịch trái; pointer NO-GO |
 | ST-600a | **(ST-600a · `VD-667`) thi công `json.remove_path` + parity + docs** | ST-600 / VD-667 | 0,4 ngày | DONE | DONE: API 393; st600 parity; stdlib_it 387; gate PASS, diff 100k lech=0 |
+| ST-601 | **(ST-601 · `VD-668`) audit lại `http.get_json` sau khi ST-598 hoãn** | ST-600a / VD-668 | 0,2 ngày | DONE | DONE: Iceman+Muse GO theo composition trên `http.get`; không đụng async_http |
+| ST-601a | **(ST-601a · `VD-668`) `http.get_json` + 2 ca e2e sync/async + host_parity** | ST-601 / VD-668 | 0,4 ngày | DONE | DONE: API 394; net_pkg_it 174; host_parity 94; gate PASS, diff 100k lech=0 |
+| ST-602 | **(ST-602 · `VD-669`) rà tài liệu + ví dụ cho API vừa thêm** | ST-601a / VD-669 | 0,2 ngày | DONE | DONE: Iceman+Muse rà; thiếu bảng module + ví dụ chạy thật |
+| ST-602a | **(ST-602a · `VD-669`) vi-du csv/fs-copy-all + recipe io + bảng module + row_maps thật** | ST-602 / VD-669 | 0,3 ngày | DONE | DONE: vi-du-smoke 168; doc-smoke 40; docs-check OK |

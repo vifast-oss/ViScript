@@ -9501,3 +9501,17 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test/cổng**: `st600_common` parity (Obj lồng, Arr dịch trái, thiếu khoá, root, OOB, scalar, gốc không đổi); `stdlib_it` **386→387**, `stdid`/`types_it` 393.
 - **NO-GO sóng này**: `remove_pointer`/`set_pointer` (RFC 6902 `add/replace/remove` khác nhau, `-`, root — cần VD riêng).
 - **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0**. API-STD **392→393**.
+
+### VD-668 — ST-601: `http.get_json` bằng composition trên `http.get` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: ST-598 hoãn `http.get_json` vì tưởng phải mở async parity trong `vis-http`. Hai audit độc lập (Iceman + Muse) chỉ ra **composition** đủ: `http.get` đã có state machine async hoàn chỉnh; chỉ cần gọi lại đường đó rồi decode ở tầng dispatch, `Pending` lan qua `?`.
+- **Thi công**: tách thân `http.get`/`get_timeout` thành `http_get_value` (file `fs_net/dispatch.rs`); nhánh `HttpGetJson` gọi helper rồi `http_json_tu_ket_qua` (`Ok(Str)` ⇒ `decode_strict_boc` ⇒ `Result[Json, Error]`; `Err` HTTP/mạng giữ nguyên; lỗi JSON ⇒ `Err(Error)` dữ liệu). Không đụng `vis-http/src/async_http.rs`.
+- **API**: `http.get_json(str) -> Result[Json, Error]`, mặc định 5000 ms. **Chưa** thêm `get_json_timeout` — timeout riêng dùng `json.decode(http.get_timeout(url, ms)?)`, ghi trong tài liệu.
+- **Test/cổng**: `net_pkg_it/http_v12` 2 ca e2e loopback — JSON hợp lệ (sync + `await spawn`, interp + VM) và lỗi JSON/cổng đóng đều `Err` dữ liệu; `net_pkg_it` 172→174. API-STD **393→394**; `stdid`/`types_it` 394.
+- **Docs**: `thu-vien-chuan` §4.11 (đoạn + khối chạy được), bảng module, CHEAT-SHEET, SPEC §8.3, tra-cuu (14 hàm http); doc-smoke **39 khối OK**.
+
+### VD-669 — ST-601a: ví dụ CSV cột / `fs.copy_all` + recipe nhập bàn phím *(quyết thay Agent 0, 2026-12-12)*
+
+- **Ví dụ mới**: `vi-du/csv-cot.vis` (`csv.parse` + `csv.column`, hàng ngắn ⇒ `""`), `vi-du/fs-copy-all.vis` (`fs.copy_all` cả cây, chặn ghi đè đích, dọn `remove_all`); `vi-du/json-sua.vis` thêm `set_path`/`remove_path`.
+- **Recipe**: `io.eprint` + `io.read_line` (không có `io.prompt` — VD-665) đặt ở `thu-vien-chuan` §4.8.
+- **Smoke**: `vi-du-smoke` **160→168** ca (4 ca mới × 2 engine); doc-smoke 40 khối; `host_parity` 94.

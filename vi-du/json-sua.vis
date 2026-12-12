@@ -24,6 +24,16 @@ fn main():
     match json.pointer_bool(moi, "/bat"):
         Some(b): print("bật: {b}")
         None: print("thiếu/sai /bat")
-    match json.encode_pretty(moi):
+    # Sửa/xoá trực tiếp theo dot-path (không cần dựng patch lồng).
+    let port_moi = match json.decode("9091"):
+        Ok(v): v
+        Err(e): panic("JSON hỏng: " + e.message)
+    let buoc1 = match json.set_path(moi, "server.port", port_moi):
+        Ok(v): v
+        Err(e): panic("set_path: " + e.message)
+    let buoc2 = match json.remove_path(buoc1, "server.host"):
+        Ok(v): v
+        Err(e): panic("remove_path: " + e.message)
+    match json.encode_pretty(buoc2):
         Ok(s): print(s)
         Err(e): print("lỗi mã hoá: " + e.message)

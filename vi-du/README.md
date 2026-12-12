@@ -48,9 +48,10 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 
 | Tệp | Nội dung |
 |---|---|
-| [`json-sua.vis`](json-sua.vis) | `json.merge_patch` + JSON Pointer, không cần tệp. |
+| [`json-sua.vis`](json-sua.vis) | `json.merge_patch`, `set_path`/`remove_path` + JSON Pointer, không cần tệp. |
 | [`json-cau-hinh.vis`](json-cau-hinh.vis) | Ghi/đọc cấu hình JSON qua tệp tạm, dọn sạch. (cần `--no-strict-caps`) |
 | [`toml-config.vis`](toml-config.vis) | TOML nền + JSON Merge Patch ghi đè. |
+| [`csv-cot.vis`](csv-cot.vis) | `csv.parse` + `csv.column`: trích cột, hàng ngắn ⇒ `""`. |
 | [`csv-tong-hop.vis`](csv-tong-hop.vis) | CSV có dấu phẩy trong ngoặc kép, cộng theo nhóm. |
 | [`tsv-report.vis`](tsv-report.vis) | TSV: `csv.parse_with` / `csv.encode_with`. |
 | [`csv-join.vis`](csv-join.vis) | Ghép hai CSV theo cột `id` (demo nghiệp vụ). |
@@ -82,6 +83,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 |---|---|
 | [`mang-echo.vis`](mang-echo.vis) | TCP loopback một tiến trình: `listen`/`connect`/`accept`/`read`/`write` (chạy `--no-strict-caps`). |
 | [`http-get.vis`](http-get.vis) | `http.get` + `get_resp`/`HttpResp`; cần chạy mock `python3 vi-du/http-mock.py` ở terminal khác. |
+| [`fs-copy-all.vis`](fs-copy-all.vis) | `fs.copy_all` chép cả cây, chặn ghi đè đích, dọn bằng `remove_all`. |
 | [`tep-walk.vis`](tep-walk.vis) | `fs.walk`/`glob`/`copy`/`size`/`write_bytes` trên cây tạm (`--no-strict-caps`). |
 | [`don-thu-muc.vis`](don-thu-muc.vis) | Dọn cây tạm: `mkdir_all` + `write` + `remove_dir` (rỗng) + `remove_all` (đệ quy, `--no-strict-caps`). |
 | [`sqlite-giao-dich.vis`](sqlite-giao-dich.vis) | transaction + `RowSet` + `SqlValue.Null()` và pattern `Null:`. |

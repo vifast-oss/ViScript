@@ -166,6 +166,11 @@ for engine in interp vm; do
     expect_grep chuoi-bao-cao-thay "$engine" vi-du/chuoi-bao-cao.vis "ViScript, ngôn ngữ Việt Nam"
     expect_grep json-sua-cong "$engine" vi-du/json-sua.vis "cổng mới: 9090"
     expect_grep json-sua-bat "$engine" vi-du/json-sua.vis "bật: true"
+    # ST-600: ví dụ dùng set_path/remove_path (JSON sửa theo đường dẫn), csv.column, fs.copy_all.
+    expect_grep json-sua-set-path "$engine" vi-du/json-sua.vis "\"port\": 9091"
+    expect_grep csv-cot-ten "$engine" vi-du/csv-cot.vis "[ten, An, Binh]"
+    expect_grep_nocap fs-copy-all-b "$engine" vi-du/fs-copy-all.vis "b=B"
+    expect_grep_nocap fs-copy-all-chan "$engine" vi-du/fs-copy-all.vis "ghi đè bị chặn"
     expect_grep csv-tong-hop-tong "$engine" vi-du/csv-tong-hop.vis "tổng: 28"
     expect_grep csv-tong-hop-ngoac "$engine" vi-du/csv-tong-hop.vis "Nam | Hồ Chí Minh, trung tâm | 7"
     expect_grep url-truy-van-ghep "$engine" vi-du/url-truy-van.vis "ghép: https://viscript.vifast.org/docs/SPEC.html"

@@ -50,8 +50,26 @@ fn main():
     print(giu("nam"))
 ```
 
-Hàm generic trả `Hop[T]` rồi đọc trường là **hạn chế còn mở** (`#249b`): hãy gán vào biến
-có kiểu cụ thể hoặc đọc trường ngay trong thân trước khi trả.
+Hàm generic trả `Hop[T]` rồi đọc trường **hoặc gọi method** nay chạy (`VD-662`/`VD-666`),
+kể cả khi kết quả đi qua một hàm generic khác:
+
+```python
+type Hop[T]:
+    v: T
+
+impl Hop[T]:
+    fn lay(self) -> T:
+        return self.v
+
+fn idh[T](h: Hop[T]) -> Hop[T]:
+    return h
+
+fn main():
+    print(idh(Hop(v: 5)).v)
+    print(idh(Hop(v: 5)).lay())
+```
+
+Còn hạn chế: `T` trần → `dyn Trait` (mục 9) và bound `T: Trait` chưa có.
 
 ## 3. Chuỗi `"..."` có nội suy `{expr}` — JSON inline dễ lỗi
 

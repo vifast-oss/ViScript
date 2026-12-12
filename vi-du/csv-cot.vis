@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# CSV → cột: csv.parse rồi csv.column; hàng ngắn trả "" (không trap), idx âm trap.
+# Chạy: ./vis run vi-du/csv-cot.vis
+use std.csv
+
+fn main():
+    let text = "ten,diem\nAn,8\nBinh,9\n"
+    let rows = match csv.parse(text):
+        Ok(r): r
+        Err(e): panic("CSV hỏng: " + e.message)
+    print(csv.column(rows, 0))
+    print(csv.column(rows, 1))
+    # Hàng ngắn hơn chỉ số ⇒ "" (không trap).
+    print(csv.column([["chi-ten"], ["An", "8"]], 1))

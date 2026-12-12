@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Chép cả cây thư mục bằng fs.copy_all: tạo cây tạm, chép, đọc lại, thử ghi đè (bị chặn),
+# rồi dọn. Chạy: ./vis run --no-strict-caps vi-du/fs-copy-all.vis
+use std.env
+use std.fs
+use std.path
+use std.rand
+
+fn main():
+    let base = match env.temp_dir():
+        Ok(s): s
+        Err(e): panic("temp_dir: " + e.message)
+    let goc = path.join(base, "vis-copy-" + rand.uuid())
+    let dich = goc + "-copy"
+    fs.mkdir_all(path.join(goc, "sub"))
+    fs.write(path.join(goc, "a.txt"), "A")
+    fs.write(path.join(path.join(goc, "sub"), "b.txt"), "B")
+    match fs.copy_all(goc, dich):
+        Ok(_):
+            match fs.read(path.join(path.join(dich, "sub"), "b.txt")):
+                Ok(s): print("b=" + s)
+                Err(e): print("đọc lỗi: " + e.message)
+        Err(e): print("copy_all lỗi: " + e.message)
+    match fs.copy_all(goc, dich):
+        Ok(_): print("KHÔNG-ĐƯỢC-GHI-ĐÈ")
+        Err(_): print("ghi đè bị chặn")
+    match fs.remove_all(goc):
+        Ok(_): ()
+        Err(e): print("dọn lỗi: " + e.message)
+    match fs.remove_all(dich):
+        Ok(_): ()
+        Err(e): print("dọn lỗi: " + e.message)

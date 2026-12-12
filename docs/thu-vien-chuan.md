@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **393 hàm / 26 module** (`API-STD = 393`, sau `ST-594/VD-663`
+Mốc hiện tại trên `main`: **394 hàm / 26 module** (`API-STD = 394`, sau `ST-594/VD-663`
 thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
 (`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
@@ -80,9 +80,9 @@ fn main():
 | `std.list` | Danh sách | `sort`, `sort_by`, `min_by`/`max_by`, `remove_at`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
 | `std.map` | Ánh xạ | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key` |
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
-| `std.fs` | Tệp/thư mục | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `modified`, `copy`, `rename` |
-| `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
-| `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with` |
+| `std.fs` | Tệp/thư mục | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `modified` |
+| `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `get_path_list`, `get_path_map`, `set_path`, `remove_path`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
+| `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column` |
 | `std.toml` | TOML subset | `decode`, `encode` |
 | `std.ini` | INI phẳng | `parse`, `encode` |
 | `std.time` | Thời gian UTC | `now_ms`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms` |
@@ -98,8 +98,8 @@ fn main():
 | `std.log` | Log stderr | `debug`, `info`, `warn`, `error`, `with_fields` |
 | `std.proc` | Tiến trình ngoài | `run`, `run_with` |
 | `std.net` | TCP | `listen`, `accept`, `connect`, `read`, `write`, `close` |
-| `std.http` | HTTP client | `get`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete` |
-| `std.sqlite` | SQLite | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction` |
+| `std.http` | HTTP client | `get`, `get_json`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete` |
+| `std.sqlite` | SQLite | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `as_int`, `as_str`, `as_float`, `row_maps` |
 | `std.rand` | Ngẫu nhiên | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std.semver` | SemVer 2.0.0 | `is_valid`, `compare` |
 
@@ -243,6 +243,7 @@ fn main():
 - NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, **bỏ dòng trắng nhưng vẫn đếm dòng vật lý** (`"\n\n{...}\nbad"` báo dòng `3`), trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`. `json.encode_lines` là chiều ngược: nhận **`list[Json]`** (giá trị đã qua `json.decode`/`decode_lines` — map/float literal không tự thành `Json`), mỗi phần tử compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; lỗi phần tử (NaN/±inf) ⇒ `Err` toàn bộ nêu **chỉ số phần tử**.
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.
+  `csv.column(rows, i)`: `i < 0` trap `VS0501`; hàng ngắn hơn `i` ⇒ `""`; rỗng ⇒ `[]`.
 ```python
 use std.csv
 
@@ -473,6 +474,21 @@ fn main(argv: list[str]) -> int:
     0
 ```
 
+Nhập bàn phím: không có `io.prompt`; ghép `io.eprint` (stderr) + `io.read_line`
+(EOF ⇒ `Ok("")`). Cả hai bị chặn trong frame async như `io.read_line` hiện hành.
+
+```python
+use std.io
+
+fn main():
+    match io.eprint("Tên: "):
+        Ok(_): ()
+        Err(e): print("lỗi nhắc: " + e.message)
+    match io.read_line():
+        Ok(s): print("Chào " + s)
+        Err(e): print("lỗi đọc: " + e.message)
+```
+
 Cần `use std.json` cho `json.get_path`. Mẫu đầy đủ:
 [`../vi-du/args-log.vis`](../vi-du/args-log.vis), [`../vi-du/cli-chao.vis`](../vi-du/cli-chao.vis).
 
@@ -584,13 +600,18 @@ fn main():
     let h = match sqlite.open(":memory:"):
         Ok(h): h
         Err(e): panic(e.message)
-    match sqlite.execute(h, "CREATE TABLE t(x INTEGER)", []):
+    match sqlite.execute(h, "CREATE TABLE t(x INTEGER, ten TEXT)", []):
         Ok(_): ()
         Err(e): print("lỗi: " + e.message)
-    match sqlite.query(h, "SELECT x FROM t", []):
+    match sqlite.execute(h, "INSERT INTO t VALUES (?, ?)", [SqlValue.Integer(7), SqlValue.Text("An")]):
+        Ok(_): ()
+        Err(e): print("lỗi: " + e.message)
+    match sqlite.query(h, "SELECT x, ten FROM t", []):
         Ok(rs):
             for m in sqlite.row_maps(rs):
-                print(sqlite.as_int(m["x"]) ?? -1)
+                let x = sqlite.as_int(m["x"]) ?? -1
+                let ten = sqlite.as_str(m["ten"]) ?? "?"
+                print("{x}:{ten}")
         Err(e): print("lỗi: " + e.message)
     match sqlite.close(h):
         Ok(_): ()
@@ -647,6 +668,24 @@ vượt ⇒ `Err`, không OOM. `post_json` đặt `Content-Type: application/jso
 luồng nên server phải là **tiến trình khác**; ví dụ dưới cần một mock nhỏ ở `127.0.0.1:8765`
 (`/x` → `200`, `/redir` → `302` + `Location: /x`).
 
+`http.get_json(url)` ghép `http.get` + `json.decode` một bước: 2xx ⇒ decode **strict** ⇒
+`Result[Json, Error]`; lỗi HTTP/mạng/JSON đều là `Err` (dữ liệu, không trap). Chạy được cả
+**sync** lẫn `await spawn` (cùng một đường). Cần timeout riêng ⇒
+`json.decode(http.get_timeout(url, ms)?)`.
+
+```python
+use std.http
+use std.json
+
+fn main():
+    match http.get_json("http://127.0.0.1:8765/data.json"):
+        Ok(v):
+            match json.get_path_int(v, "server.port"):
+                Some(n): print("port {n}")
+                None: print("port ?")
+        Err(e): print("lỗi: " + e.message)
+```
+
 ```python
 use std.http
 
@@ -668,6 +707,7 @@ fn main():
 |---|---|---|
 | Đọc cấu hình JSON | `fs.read_json` + `json.get_path` + `??` | `vi-du/json-cau-hinh.vis` |
 | Ghi cấu hình an toàn | `fs.write_json` (compact, từ chối NaN) | `vi-du/json-cau-hinh.vis` |
+| Sửa JSON theo đường dẫn | `json.set_path` / `json.remove_path` | `vi-du/json-sua.vis` |
 | Ghép đường dẫn | `path.join_all([...])` | `vi-du/duong-dan.vis` |
 | Nhóm và đếm | `list.group_by` / `list.frequency` / `map.get` | `vi-du/thong-ke.vis` |
 | Làm sạch/tách chuỗi | `str.trim` + `str.split_once` | `vi-du/chuoi-bao-cao.vis` |

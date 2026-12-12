@@ -174,3 +174,14 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Strict: `path=""`, thiếu khoá, Arr OOB/không chính tắc, scalar/Null ⇒ `Err`; Arr xoá dịch trái; depth 128; không sửa gốc.
 - `st600_common` parity; `stdlib_it` **386→387**; `stdid`/`types_it` 393; API-STD **392→393**.
 - `remove_pointer`/`set_pointer` NO-GO sóng này; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 23. Phụ lục — `http.get_json` bằng composition (`ST-601`, `VD-668`)
+
+- Tách `http_get_value` từ nhánh `http.get`; `http.get_json` gọi lại rồi decode strict ⇒ sync/async cùng một đường, không sửa `vis-http` async.
+- `Ok(Str)` ⇒ `decode_strict_boc`; lỗi HTTP/mạng giữ nguyên; lỗi JSON ⇒ `Err(Error)` dữ liệu; mặc định 5000 ms, chưa có `_timeout`.
+- `net_pkg_it` 172→174 (valid sync+async interp+VM; JSON hỏng + cổng đóng); API-STD **393→394**.
+
+## 24. Phụ lục — ví dụ + recipe (`ST-602a`, `VD-669`)
+
+- `vi-du/csv-cot.vis`, `vi-du/fs-copy-all.vis`; `json-sua.vis` thêm `set_path`/`remove_path`; recipe `io.eprint`+`io.read_line` ở `thu-vien-chuan` §4.8.
+- `vi-du-smoke` **160→168**; doc-smoke **39** khối; docs-check 231 liên kết.
