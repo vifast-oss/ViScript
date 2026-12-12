@@ -11,6 +11,8 @@ phần trăm, parse chuỗi và các bẫy `NaN`/tràn.
   `float` khi hiển thị và làm tròn tường minh.
 - `float` cho đo lường/thống kê; `percent` cho tỉ lệ (`10pct`, `50pct`).
 - `/` **luôn** trả `float` (kể cả `int / int`); `//` là chia lấy nguyên, `%` là dư.
+- `+ - *` và **so sánh** trộn `int`/`float` **được phép**, kết quả `float` (`1 + 1.0 == 2.0`);
+  chỉ `//`/`%` đòi **cả hai** `int` (`1.5 % 2.0` ⇒ `VS0414`).
 
 ```python
 fn main():
@@ -63,7 +65,8 @@ fn main():
 `math` có 44 hàm: lượng giác/hyperbolic/log, `sqrt/pow/exp`, `floor/ceil/trunc/round`,
 `min/max/clamp` (float) và `min_int/max_int/clamp_int`, `gcd/lcm/is_prime`,
 `is_finite/is_inf/is_nan`, hằng `pi()/e()`. Hàm float trả `float`; `sqrt(-1)` là `NaN`,
-`pow(10.0, 400.0)` là `inf` (không trap).
+`pow(10.0, 400.0)` là `inf` (không trap). `abs/min/max/pow` **chỉ nhận `float`** —
+`math.pow(2, 10)` là `VS0412`; luỹ thừa `int` dùng toán tử `2**10`.
 
 ```python
 use std.math
@@ -80,8 +83,10 @@ fn main():
 
 ## 5. Thống kê: `list.mean`, `list.stdev`
 
-`list.mean`/`stdev` nhận `list[float]` và trả `Option[float]`; `stdev` là **độ lệch chuẩn
-dân số** (chia `n`, không phải `n-1`). Khoảng tin cậy 95% xấp xỉ `mean ± 1.96·stdev/√n`.
+`list.mean`/`median`/`stdev`/`sum_float` nhận **`list[float]`** và trả `Option[float]`
+(riêng `sum_float` trả `float`); `stdev` là **độ lệch chuẩn dân số** (chia `n`, không phải
+`n-1`). `list[int]` bị `VS0412` — đổi bằng **method** `xs.map(x => float(x))` (không có
+`list.map(xs, …)` — `VS0301`). Khoảng tin cậy 95% xấp xỉ `mean ± 1.96·stdev/√n`.
 
 ```python
 use std.list
@@ -104,7 +109,9 @@ fn main():
 ## 6. Parse chuỗi số
 
 `str.parse_int` chặt: nhận dấu `+`, **không** nhận khoảng trắng hay dấu phẩy, tràn ⇒ `None`.
-`str.parse_float` chối `"inf"`/`"1e400"` (non-finite) và `"1,5"`; bản `_or` trả mặc định.
+`str.parse_float` nhận `+1.5`, `.5`, `5.`, `1e-3`; chối `"inf"`/`"nan"`/`"1e400"` (non-finite),
+`"1,5"`, khoảng trắng và chuỗi rỗng; bản `_or` trả mặc định. `float(str)`/`int(str)` là
+`VS0412` — chuỗi phải qua `parse_*`.
 Dữ liệu người dùng thường có khoảng trắng/dấu phẩy — `trim` và thay dấu trước khi parse.
 
 ```python
@@ -141,5 +148,14 @@ Bẫy thường gặp:
   `VS0104`; `float` tràn thành `inf`/`NaN` không trap.
 - **`int / 0` trap `VS0502`**, còn `float / 0.0` thành `inf`/`NaN`.
 - **`NaN == NaN` là `false`**; dùng `math.is_nan`/`is_finite`, và cẩn thận `min/max` với `NaN`.
-- **`//`/`%` với số âm**: `-7 // 2 = -4`, `-7 % 2 = 1`, `7 % -2 = -1`.
-- **`1.5 % 2.0` bị `VS0414`** — `%` chỉ cho `int`; dùng `math` cho float.
+- **`//`/`%` với số âm** (làm tròn xuống): `-7 // 2 = -4`, `-7 % 2 = 1`, `7 % -2 = -1`.
+- **`1.5 % 2.0` bị `VS0414`** — `%`/`//` chỉ cho `int`; dùng `math` cho float.
+- **`int(float)` cắt về 0** (`2.9 → 2`, `-2.9 → -2`), khác `math.round` (nửa ra xa 0);
+  `int(NaN/±inf/1e30)` trap `VS0507`.
+- **`print` không phân biệt `int`/`float`**: `2.0` in `2`, `-0.0` in `-0`; `float` mất
+  chính xác trên `2^53` (`float(9007199254740993)` thành `...992`).
+- **`NaN`**: `NaN == NaN` là `false`, nhưng `NaN < 1.0` **trap `VS0501`**; `math.min/max(NaN, x)`
+  trả `x`, `list.min_float` trả `None`, còn `list.min` trap.
+- **`2**-1` trap `VS0501`** (mũ âm); `2**63` tràn `VS0507`.
+- **`list.sum_by` khoá phải `int`**; khoá `float` bị chối tại `check` (`VS0412`) — dùng
+  `list.sum_float(xs.map(x => f(x)))` hoặc `sum_by` với khoá `int`.

@@ -3089,3 +3089,8 @@ APPROVED 2026-11-14 Agent 0
 | ST-675 | **(ST-675 · `VD-727`) trang `docs/xu-ly-cong-thuc.md`** | ST-674 / VD-727 | 0,4 ngày | DONE | DONE: 10 công thức, 10 khối; smoke 250, docs 466/97 |
 | ST-676 | **(ST-676 · `VD-728`) `min_by`/`max_by` nhận khoá float** | ST-675 / VD-728 | 0,2 ngày | DONE | DONE: bỏ guard Int/Str, so bằng cmp_value; 1 test parity; gate PASS, diff lech=0 |
 | ST-677 | **(ST-677 · `VD-729`) `sort_by` nhận khoá float** | ST-676 / VD-729 | 0,2 ngày | DONE | DONE: KhoaVec::Float, trộn kiểu/NaN trap; 1 test parity; gate PASS, diff lech=0 |
+| ST-678 | **(ST-678 · `VD-733`) trang `docs/xu-ly-tu-java.md`** | ST-677 / VD-733 | 0,5 ngày | DONE | DONE: 7 mục, 6 khối check+run parity; 9 bẫy Java; docs 256/477 |
+| ST-679 | **(ST-679 · `VD-734`) số học/thống kê: sửa `xu-ly-so-va-tien`** | ST-678 / VD-734 | 0,4 ngày | DONE | DONE: chia trộn kiểu, math float, list[int]→float, sum_by, in float/NaN; docs 256/477 |
+| ST-680 | **(ST-680 · `VD-730`) `VIS_LANG` mặc định cho `vis explain`** | ST-679 / VD-730 | 0,2 ngày | DONE | DONE: env vi/en/ja, `--lang` thắng, env lạ fallback vi; test cli_it; gate PASS |
+| ST-681 | **(ST-681 · `VD-731`) sửa lambda `x => …` trả `()` trên frame driver** | ST-680 / VD-731 | 0,3 ngày | DONE | DONE: `PushLast`→`SetLast`; test parity interp≡VM; gate PASS, diff lech=0 |
+| ST-682 | **(ST-682 · `VD-732`) `sum_by`/`group_by` chối khoá sai tại `check`** | ST-681 / VD-732 | 0,3 ngày | DONE | DONE: contextual typing + helper; 3 test; gate PASS, diff lech=0 |

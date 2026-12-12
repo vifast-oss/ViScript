@@ -173,7 +173,7 @@ fn main():
     print(list.drop_last(xs, 1))                  # [3, 1, 2]
     print(list.split_at(xs, 2))                   # [[3, 1], [2, 4]]
     print(list.repeat([1, 2], 2))                 # [1, 2, 1, 2] — cap 10^7 phần tử
-    print(list.sum_by(xs, n => n * 2))            # 20 — cộng khoá int, tràn ⇒ trap VS0507
+    print(list.sum_by(xs, n => n * 2))            # 20 — cộng khoá int; khoá khác ⇒ VS0412; tràn ⇒ VS0507
     print(list.count(xs, n => n > 1))            # 2
     print(list.take_while(xs, n => n < 4))       # [3, 1]
     print(list.drop_while(xs, n => n < 4))       # [4]
@@ -851,8 +851,10 @@ Hướng dẫn thực hành xử lý lỗi (`?`, `else`, `??`, trap vs `Err`): [
 - Chẩn đoán của trình biên dịch (`vis check`, `vis run`) lại mang **câu chi tiết ghép
   tại chỗ** bằng tiếng Việt: `Diagnostic.message` là `String` được tạo ở ~290 điểm
   `self.diag(...)` trong `vis-types`, cộng các literal ở lexer/parser/loader.
-- Vì vậy thêm `VIS_LANG=en` chỉ đổi được nhãn mức/câu sổ mã, còn câu chi tiết vẫn tiếng
-  Việt — kết quả là **nửa Việt nửa Anh**, tệ hơn để nguyên.
+- Vì vậy `VIS_LANG=en` cho **chẩn đoán runtime** chỉ đổi được nhãn mức/câu sổ mã, còn câu
+  chi tiết vẫn tiếng Việt — **nửa Việt nửa Anh**, tệ hơn để nguyên. Từ ST-680, `VIS_LANG`
+  **chỉ** đặt mặc định cho `vis explain` (sổ mã đã dịch đủ ba ngôn ngữ), không đổi
+  `vis check`/`vis run`.
 
 **Kết luận:** mục tiêu đa ngữ là **ổn và nên làm**, nhưng **chưa nên** làm bằng cách dịch
 chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấu trúc hoá chẩn đoán:
@@ -861,8 +863,9 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    ghép; giữ nguyên văn tiếng Việt trong một bảng để test hiện tại không đổi.
 2. **Pha 2** — chuyển từng nhóm mã (ưu tiên `VS04xx` kiểu, `VS03xx` tên, `VS02xx` cú
    pháp) sang mẫu có tham số; mỗi nhóm có test ba ngôn ngữ.
-3. **Pha 3** — khi đã phủ đủ, mới thêm cấu hình `VIS_LANG`/`vis.toml [diagnostics]` và
-   ghi rõ mã nào đã dịch; mã chưa dịch phải báo rõ thay vì lặng lẽ trộn ngôn ngữ.
+3. **Pha 3** — khi đã phủ đủ, mới thêm cấu hình `VIS_LANG`/`vis.toml [diagnostics]` **cho
+   chẩn đoán runtime** và ghi rõ mã nào đã dịch; mã chưa dịch phải báo rõ thay vì lặng lẽ
+   trộn ngôn ngữ. (Mặc định `VIS_LANG` cho `vis explain` đã có từ ST-680.)
 
 Trong lúc chờ, `vis explain --lang vi|en|ja` là đường tra cứu **đã có** cho 57 mã; dùng
 `vis explain --list --json` khi cần máy đọc. Số liệu tái lập và lộ trình 3 pha:

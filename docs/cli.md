@@ -183,10 +183,12 @@ vis explain --list --json
 ```
 
 - 57 mã có câu vi/en/ja; `--lang` (kể cả `all`) chỉ áp cho `vis explain`.
+- `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680); `--lang` thắng
+  env, giá trị lạ bỏ qua. Biến này **không** đổi chẩn đoán của `vis check`/`vis run`.
 - `--lang all` với một mã in 3 dòng; với `--list` chia 3 khối `# vi`/`# en`/`# ja`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - Chẩn đoán của chương trình (`vis check`/`vis run`) hiện in câu chi tiết tiếng Việt;
-  xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) trước khi đề xuất `VIS_LANG`.
+  xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) trước khi mở `VIS_LANG` cho runtime.
 
 ## 11. Mẫu CI tối thiểu
 

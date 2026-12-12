@@ -65,12 +65,12 @@ fn main():
 
 ## 4. Nhóm, phân hoạch, tiền tố, cực trị
 
-- `list.group_by(xs, f)` nhóm theo khoá; khoá **phải `str`** (khoá `int` trap `VS0501`).
+- `list.group_by(xs, f)` nhóm theo khoá; khoá **phải `str`** (khoá `int` bị chối tại `check` — `VS0412`).
 - `list.partition(xs, f)` trả `[[đúng], [sai]]` — **list hai list**, không phải tuple.
 - `take_while`/`drop_while` cắt theo điều kiện **liên tiếp từ đầu** (khác `filter`).
 - `max_by`/`min_by` nhận hàm khoá **so sánh được** (`int`/`float`/`str`/`size`/`duration`/
   `percent`/`char`/`bytes`/`path`); bool/NaN trap `VS0501`.
-- `sum_by` yêu cầu khoá `int` (khoá `str` trap).
+- `sum_by` yêu cầu khoá `int`; khoá `str`/`float` bị chối tại `check` (`VS0412`).
 
 ```python
 use std.list
@@ -154,4 +154,4 @@ Bẫy thường gặp:
 - **`partition` trả list hai list**, không phải tuple; đừng bóc bằng `(a, b)`.
 - **`max_by`/`min_by`/`sort_by` nhận khoá so sánh được** (`int`/`float`/`str`/…); trộn kiểu
   khoá hoặc NaN trap `VS0501`.
-- **`sum_by` khoá phải `int`** dù tài liệu API cũ ghi `int|str`; khoá `str` trap.
+- **`sum_by` khoá phải `int`** dù tài liệu API cũ ghi `int|str`; khoá `str`/`float` bị chối tại `check`.

@@ -89,6 +89,7 @@ Chọn đúng trang khi đã có nền:
 - Python: [`xu-ly-tu-python.md`](xu-ly-tu-python.md).
 - JavaScript/TypeScript: [`xu-ly-tu-javascript.md`](xu-ly-tu-javascript.md).
 - Rust: [`xu-ly-tu-rust.md`](xu-ly-tu-rust.md).
+- Java: [`xu-ly-tu-java.md`](xu-ly-tu-java.md).
 
 Bẫy chung: `True/False` hoa, truthiness, `0..n` nửa mở, `/` float, `append`→`push`,
 `get(k,d)`→`get_or`, `??` chỉ Option, không `class`/`try`/macro.

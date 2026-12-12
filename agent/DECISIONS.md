@@ -10018,3 +10018,40 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st569_common` thêm 1 test parity interp ≡ VM (list float + record field float).
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0** (lần đầu fail do `/tmp` đầy quota, đã dọn 1,3 GB probe cũ rồi chạy lại).
 - **Docs**: `xu-ly-bien-doi-day` bỏ “sort_by chỉ int/str”, thêm float; sửa dự án mẫu/lỗi thường gặp.
+
+### VD-730 — ST-680: `VIS_LANG` mặc định cho `vis explain` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người dùng hỏi "mã lỗi có cấu hình ra ngôn ngữ lỗi được không"; kết luận trước (VD-634/VD-697) là **chưa mở `VIS_LANG`** vì câu chẩn đoán runtime ghép tại chỗ. Sổ mã 57 mã đã dịch đủ vi/en/ja nên phần `vis explain` cấu hình được an toàn.
+- **Sửa**: `vis-cli` đọc `VIS_LANG=vi|en|ja` làm **mặc định** cho `vis explain`; `--lang` thắng env; giá trị lạ **bỏ qua** (fallback `vi`, không lỗi). Phạm vi **chỉ** `explain`; `vis check`/`vis run` giữ tiếng Việt.
+- **Test**: `cli_it/explain.rs::vis_lang_lam_mac_dinh_cho_explain` — env `ja` in tiếng Nhật, `--lang vi` thắng, env lạ fallback vi.
+- **Docs**: `chan-doan-da-ngu`, `thu-vien-chuan` §7, `han-che-ngon-ngu`, `cli`, cheat sheet ghi rõ phạm vi.
+- **Cổng**: `gate --fast` PASS (chỉ `vis-cli`).
+
+### VD-731 — ST-681: sửa lambda thân biểu thức trả `()` trên frame driver *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: chỉ cần tệp **khai** một `async fn` là CLI chọn frame driver của interp; mọi lambda viết tắt `x => x * 2` khi đó trả `()` (`map` ra `[(), (), ()]`, `filter` trap `VS0501` “điều kiện cần bool, được ()”), trong khi VM đúng. Subagent ST-678 phát hiện khi kiểm trang Java.
+- **Nguyên nhân**: `frame/expr.rs` dựng work cho `HBody::Expr` là `[PushLast, Eval]`; `Eval` đẩy giá trị nhưng `PushLast` lại đẩy `last` (`None` ⇒ `()`), nên khung trả `()`. Phải là `[SetLast, Eval]`.
+- **Sửa**: một dòng trong `crates/vis-interp/src/frame/expr.rs` + comment; không đổi tree-walk/VM.
+- **Test**: `async_it/frame_lambda_expr.rs` — khai `async fn` + `map`/`filter`/lambda viết tắt + `spawn`, so **byte stdout** interp ≡ VM (`[2, 4, 6]`, `[3, 4]`, `10 20`).
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+
+### VD-732 — ST-682: `sum_by`/`group_by` chối khoá sai tại `check` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `list.sum_by(xs, x => x)` với khoá `float`/`str` và `list.group_by(xs, x => x)` với khoá `int` đều **qua `check`** rồi trap `VS0501` lúc chạy — “check xanh mà chết” khó hiểu, nhất là với người mới.
+- **Sửa**: `kiem_std`/`kiem_std_method` cho lambda biết **kiểu phần tử list** (contextual typing) khi gọi `sum_by`/`group_by`; helper `kiem_khoa_rieng` chối khi kiểu trả **đã biết** sai (`sum_by` cần `int`, `group_by` cần `str`), kèm gợi ý `list.sum_float(xs.map(f))`/`str(x)`. Lambda chưa suy kiểu vẫn để tầng chạy kiểm.
+- **Test**: `stdlib_it/sum_group_khoa.rs` 3 ca (float/int bị chối cả hàm lẫn method; khoá hợp lệ qua); cập nhật `list_analytics` — `group_by` khoá `int` nay exit 2 thay vì trap 101.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0** (chạm tyck).
+- **Docs**: `xu-ly-bien-doi-day`/`xu-ly-so-va-tien` ghi `VS0412` tại `check`.
+
+### VD-733 — ST-678: trang chuyển từ Java *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: đã có trang Python/JavaScript/Rust; Java là nhóm người dùng lớn còn thiếu. Cặp Iceman+Muse chuẩn bị, Muse đo 6 khối + phát hiện lỗi frame `x => …` (dẫn tới ST-681).
+- **Sản phẩm**: `docs/xu-ly-tu-java.md` — 7 mục, bảng dịch 13 dòng, 6 khối ```python tự chứa (main/kiểu/vòng lặp; record/trait; collection/`char`/`Map.get`; `switch`→`match`; `Result`/`Option`; `async`/`spawn`), 9 bẫy (`equals`→`==`, `7/2=3.5`, `char`≠`str`, trap không bắt, `[T: Trait]` chưa enforce…).
+- **Kiểm**: 6/6 khối `check` + `run` interp ≡ VM (byte stdout); link ở `docs/README`, `getting-started`, `xu-ly-lo-trinh`, cheat sheet.
+- **Cổng docs**: `doc-python-smoke` **256 khối (1 skip)**; `docs-check` **477 liên kết / 98 tệp**.
+
+### VD-734 — ST-679: số học và thống kê — sửa tài liệu theo đo thật *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `xu-ly-so-va-tien.md` thiếu/mơ hồ ở chia trộn kiểu, `math.*` float, thống kê `list[int]`, `sum_by`, in float và `NaN`. Cặp Iceman+Muse đo lại toàn bộ; Muse ghi 4 khối đã chạy.
+- **Sửa**: `/` luôn `float`; `+ - *` và so sánh trộn `int`/`float` **được phép** (chỉ `//`/`%` đòi hai `int`); `math.abs/min/max/pow` chỉ `float` (`2**10` cho int); `mean/median/stdev/sum_float` cần `list[float]`, đổi bằng `xs.map(x => float(x))` (không có `list.map`); `parse_float` nhận `.5`/`5.`/`+1.5`, chối `nan`/`inf`/`1e400`/khoảng trắng; thêm bẫy `int(float)` cắt về 0, `int(NaN/inf)` `VS0507`, `2**-1` `VS0501`, in float `2.0`→`2`, `-0.0`, `NaN < x` trap.
+- **Cổng docs**: `doc-python-smoke` **256 khối (1 skip)**; `docs-check` **477 liên kết / 98 tệp**.

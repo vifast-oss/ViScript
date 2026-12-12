@@ -196,8 +196,9 @@ lặp lại.
 
 - `vis check file.vis` in TAP; `vis run file.vis` in lỗi kèm mã `VSxxxx`.
 - `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja` đổi ngôn ngữ.
-- Mã lỗi **không** cấu hình bằng biến môi trường (`VIS_LANG` chưa mở — xem
-  [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md)).
+- **Chẩn đoán runtime** không cấu hình bằng biến môi trường; riêng `vis explain` đọc
+  `VIS_LANG=vi|en|ja` làm mặc định (ST-680, `--lang` thắng env) — xem
+  [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
 Xem thêm: [`getting-started.md`](getting-started.md), [`cli.md`](cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).

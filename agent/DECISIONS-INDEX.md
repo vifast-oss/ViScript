@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-729`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-734`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **718** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **723** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -732,3 +732,8 @@
 | VD-727 | ST-674/675: trang tra lỗi theo mã + cookbook | đã chốt | 9998 |
 | VD-728 | ST-676: `min_by`/`max_by` nhận khoá float và mọi khoá so sánh được | đã chốt | 10006 |
 | VD-729 | ST-677: `sort_by` nhận khoá float | đã chốt | 10014 |
+| VD-730 | ST-680: `VIS_LANG` mặc định cho `vis explain` | đã chốt | 10022 |
+| VD-731 | ST-681: sửa lambda thân biểu thức trả `()` trên frame driver | đã chốt | 10030 |
+| VD-732 | ST-682: `sum_by`/`group_by` chối khoá sai tại `check` | đã chốt | 10038 |
+| VD-733 | ST-678: trang chuyển từ Java | đã chốt | 10046 |
+| VD-734 | ST-679: số học và thống kê — sửa tài liệu theo đo thật | đã chốt | 10053 |

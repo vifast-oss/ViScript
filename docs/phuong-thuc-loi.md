@@ -29,14 +29,19 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 
 ## 1. `list[T]`
 
+Cột **Chữ ký** ghi dạng chuẩn hoá để so kiểu; khi gọi thực tế hầu hết là **method** `xs.x(…)`.
+Các tên **chỉ có method**, gọi `list.x(xs, …)` là `VS0301` (module không có hàm):
+`map`, `filter`, `len`, `push`, `first`, `last`, `each`, `stream`, `to_set`, `enumerate`, `join`.
+(`list.any/all/find/sum/concat/slice/…` mới có hàm thật — đối chiếu `agent/API-STD.txt`.)
+
 | Phương thức | Chữ ký | Ghi chú |
 |---|---|---|
 | `len` | `list.len(list[T]) -> int` | số phần tử, O(1) |
 | `get` | `list.get(list[T], int) -> T?` | chỉ số 0-based; âm hoặc vượt cuối ⇒ `None` |
 | `first` / `last` | `list.first(list[T]) -> T?` / `list.last(list[T]) -> T?` | danh sách rỗng ⇒ `None` |
 | `push` | `list.push(list[T], T) -> list[T]` | trả **bản mới**; bản cũ không đổi |
-| `map` | `list.map(list[T], fn(T) -> U) -> list[U]` | giữ thứ tự, cấp phát đúng `len` |
-| `filter` | `list.filter(list[T], fn(T) -> bool) -> list[T]` | giữ thứ tự |
+| `map` | `xs.map(fn(T) -> U) -> list[U]` (method) | giữ thứ tự, cấp phát đúng `len`; **không** có `list.map(xs, f)` |
+| `filter` | `xs.filter(fn(T) -> bool) -> list[T]` (method) | giữ thứ tự; **không** có `list.filter(xs, f)` |
 | `enumerate` | `xs.enumerate() -> list[list]` (method) | in ra dạng `[[0, x], [1, y], …]`; **không** có `list.enumerate(xs)` |
 | `any` / `all` | `list.any(list[T], fn(T) -> bool) -> bool` | **dừng sớm**; rỗng: `any` ⇒ `false`, `all` ⇒ `true` |
 | `find` | `list.find(list[T], fn(T) -> bool) -> T?` | phần tử **đầu tiên** thoả; không có ⇒ `None` |

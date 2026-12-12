@@ -54,7 +54,7 @@ Ba cách “nhanh” đều có hại:
 | Cách | Vấn đề |
 |---|---|
 | Dịch chuỗi tiếng Việt bằng bảng thay thế | Câu có tham số (`int ≠ str`, tên biến, số dòng) không dịch máy móc được; dễ sai ngữ pháp/ngữ nghĩa |
-| Thêm `VIS_LANG` chỉ đổi nhãn `lỗi/error` + câu sổ mã | Người dùng thấy `error VS0412: kiểu không khớp…` — nửa Anh nửa Việt, tệ hơn để nguyên |
+| Thêm `VIS_LANG` cho **chẩn đoán runtime** (chỉ đổi nhãn `lỗi/error` + câu sổ mã) | Người dùng thấy `error VS0412: kiểu không khớp…` — nửa Anh nửa Việt, tệ hơn để nguyên. Từ ST-680, `VIS_LANG` **chỉ** đặt mặc định cho `vis explain` (sổ mã đã dịch đủ), không chạm chẩn đoán runtime |
 | Dịch tay 290 điểm `self.diag` | 290 câu × 2 ngôn ngữ, phân tán khắp 20 tệp; test đang khoá nguyên văn tiếng Việt sẽ vỡ; khó giữ đồng bộ khi thêm mã mới |
 
 Nguyên tắc: **không dịch chuỗi đã ghép; dịch mẫu có tham số**. Mã lỗi ổn định, câu chữ
@@ -90,6 +90,8 @@ renderer in rõ `[chưa dịch: vi]` thay vì lặng lẽ trộn.
   `--lang` của `vis check`/`vis run` thắng env/tệp.
 - Chỉ bật khi **đã phủ đủ** nhóm mã người dùng; mã còn thiếu phải báo rõ.
 - `vis explain` giữ `--lang` như hiện tại; có thể dùng chung bảng mẫu.
+- **Đã làm một phần (ST-680/VD-730)**: `VIS_LANG=vi|en|ja` đặt mặc định cho `vis explain`
+  (cờ `--lang` thắng env, giá trị lạ bỏ qua). Chẩn đoán runtime **vẫn** tiếng Việt.
 
 ## 5. Ước lượng và rủi ro
 
@@ -107,8 +109,9 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 - **Có ổn không?** Ổn về mục tiêu: đặc tả đã hứa vi/en/ja, người dùng quốc tế cần.
 - **Có nên làm ngay bằng cách thêm biến môi trường?** Không. Cần Pha 1 trước; nếu không
   sẽ tạo “bản dịch giả” chỉ ở nhãn mức.
-- **Bây giờ dùng gì?** `vis explain <mã> --lang vi|en|ja` để đọc câu sổ mã; `--json` cho
-  công cụ; câu chi tiết của chương trình vẫn tiếng Việt **có chủ đích**, không trộn.
+- **Bây giờ dùng gì?** `vis explain <mã> --lang vi|en|ja`, hoặc đặt một lần
+  `VIS_LANG=en` cho cả phiên; `--json` cho công cụ; câu chi tiết của chương trình vẫn
+  tiếng Việt **có chủ đích**, không trộn.
 - **Khi nào mở lại?** Khi có sóng i18n riêng với `VD` mở đầu, golden byte trước/sau và
   tiêu chí phủ mã rõ ràng.
 
@@ -116,6 +119,11 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 > `vi/en/ja` (Rust const, 0 dep), `vis explain <mã> --lang vi|en|ja`, `--list`, `--json`,
 > fail-closed exit 2; test vét cạn 57×3 ở `cli_it/explain_moi.rs`. **Không mở `VIS_LANG`**
 > và không dịch thông điệp runtime cho tới khi có sóng i18n riêng.
+
+> **Cập nhật 2026-12-12 (ST-680/VD-730):** `VIS_LANG=vi|en|ja` nay là **mặc định của
+> `vis explain`** (env → mặc định; `--lang` thắng; giá trị lạ fallback `vi`, không lỗi).
+> Phạm vi **chỉ sổ mã** — `vis check`/`vis run` vẫn in câu chi tiết tiếng Việt; lộ trình
+> `MsgId` cho runtime giữ nguyên. Test: `cli_it/explain.rs::vis_lang_lam_mac_dinh_cho_explain`.
 
 > **Cập nhật 2026-12-12 (ST-631/VD-697):** thêm `vis explain <mã> --lang all` (và
 > `--list --lang all`) in **cùng lúc vi/en/ja** để người soát bản dịch/người đọc quốc tế

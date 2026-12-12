@@ -535,3 +535,30 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `st569_common`: 1 test parity interp ≡ VM (list float, record field float).
 - Docs: `xu-ly-bien-doi-day` cho phép float; `xu-ly-du-an-mau`/`xu-ly-loi-thuong-gap` chỉ còn trap trộn kiểu/NaN.
 - `doc-python-smoke` **250 khối (1 skip)**; `docs-check` **466 liên kết / 97 tệp**.
+
+## 84. Phụ lục — `VIS_LANG` cho `vis explain` (`ST-680`, `VD-730`)
+
+- `VIS_LANG=vi|en|ja` là mặc định của `explain`; `--lang` thắng env; env lạ ⇒ `vi`.
+- Chỉ sổ mã; `vis check`/`vis run` vẫn tiếng Việt (lộ trình `MsgId` giữ nguyên).
+- Test `cli_it/explain.rs`; docs `chan-doan-da-ngu`/`thu-vien-chuan` §7/`han-che-ngon-ngu`/`cli`.
+
+## 85. Phụ lục — lambda biểu thức trên frame driver (`ST-681`, `VD-731`)
+
+- Triệu chứng: tệp chỉ **khai** `async fn` ⇒ interp dùng frame driver; lambda `x => …` trả `()` (`[(), (), ()]`, `filter` VS0501), VM đúng.
+- Nguyên nhân: `HBody::Expr` dựng work `[PushLast, Eval]`; sửa `[SetLast, Eval]`.
+- Test `async_it/frame_lambda_expr.rs` parity byte; gate PASS, `vis-diff 100000` lech=0.
+
+## 86. Phụ lục — `sum_by`/`group_by` chối khoá sai tại `check` (`ST-682`, `VD-732`)
+
+- `sum_by` khoá `float`/`str` và `group_by` khoá `int` trước đây qua `check` rồi trap; nay `VS0412` tại chỗ với gợi ý.
+- Contextual typing cho lambda + helper `kiem_khoa_rieng`; test `sum_group_khoa.rs`; gate PASS, diff lech=0.
+
+## 87. Phụ lục — trang Java (`ST-678`, `VD-733`)
+
+- `docs/xu-ly-tu-java.md`: 7 mục, bảng dịch 13 dòng, 6 khối đã chạy interp ≡ VM, 9 bẫy.
+- Link ở README/getting-started/lộ trình/cheat sheet; `doc-python-smoke` 256 khối (1 skip), `docs-check` 477/98.
+
+## 88. Phụ lục — số học/thống kê (`ST-679`, `VD-734`)
+
+- Sửa `xu-ly-so-va-tien`: `/` luôn float, trộn int/float được phép (trừ `//`/`%`), `math.*` float, `list[int]`→`float[x]` bằng `xs.map`, `sum_by`, bẫy in float/NaN/`int()`.
+- `doc-python-smoke` 256 khối (1 skip); `docs-check` 477/98.
