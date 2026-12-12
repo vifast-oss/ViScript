@@ -104,3 +104,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `host_parity` **89→91** hàm host + lời gọi thật; test `st585_common` 3 ca parity/trap.
 - `stdlib_it` **380**, `types_it` 221; gate `--fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0` (75,1 s).
 - Sửa môi trường: fake cargo `vis-up` 1.100.1 (khớp `rust-version`) + dọn quota `/tmp`; test chuyển từ fail/timeout sang PASS 0,17 s.
+
+## 12. Phụ lục — gợi ý kiểu hợp (`ST-590`, `VD-657`)
+
+- `parse_type` bắt token `|` sau kiểu và báo `VS0201: ViScript không có kiểu hợp A | B; dùng enum, dyn Trait, hoặc tách hàm` (không đụng `|>`).
+- Test `st590_kieu_hop` 2 ca let/return; `lang_it` **649→651**.
+- `gate --fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0` (76,2 s); API/VBC1 không đổi.

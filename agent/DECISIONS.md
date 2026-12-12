@@ -9412,3 +9412,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test/cổng**: `st585_common` 3 ca (parity list, parity sqlite, trap biên); `stdlib_it` **380**, `types_it` 221, `host_parity` **13/13**, conformance **437**; gate `--fast` **PASS** (smoke **160/160**), `vis-diff 100000` **lech=0** (75,1 s).
 - **Sửa môi trường cổng (không phải lỗi ngôn ngữ)**: test `vis-up::s4_lien_thong...` tạo fake `cargo 1.100.0` < `rust-version 1.100.1` nên `vis-release` rơi về cargo thật rồi build lạnh/timeout; nâng fake lên `1.100.1` và dọn artifact `/tmp` chạm quota ⇒ test PASS 0,17 s.
 - **Không đổi**: VBC1/ABI/Value 32 B; `API-CODES = 57`; 0 dep mới. API-STD **381→386**.
+
+### VD-657 — ST-590: gợi ý "không có kiểu hợp" khi gặp `A | B` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người dùng viết `let x: int | str = 1` nhận `VS0201 mong `=`, thật `|`` — trông như lỗi cú pháp `let`, không cho biết ViScript không có kiểu hợp. Đây là điểm UX ngôn ngữ P0 trong danh sách vấn đề.
+- **Sửa**: cuối `parse_type`, nếu token kế là `|` (không phải `|>`), báo `VS0201` với thông điệp "ViScript không có kiểu hợp `A | B`; dùng `enum`, `dyn Trait`, hoặc tách hàm". Áp cho mọi vị trí kiểu (let/var/param/return/field), không đụng `|>` pipeline.
+- **Test**: `lang_it/st590_kieu_hop.rs` 2 ca (let + return), khẳng định exit 1, `VS0201`, thông điệp có "không có kiểu hợp"; `lang_it` **649→651**.
+- **Cổng**: `gate --fast` **PASS** (smoke 160/160); `vis-diff 100000` **lech=0** (76,2 s). Không đổi VBC1/ABI/API; 0 dep mới.

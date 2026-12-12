@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-656`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-657`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **645** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **646** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -659,3 +659,4 @@
 | VD-654 | Sóng ST-583: API vòng 6 (5 hàm fs/csv/regex/sqlite/list) | đã chốt | 9391 |
 | VD-655 | ST-586: thử F12 borrow `trim*_matches` rồi **hoàn nguyên** | đã chốt | 9399 |
 | VD-656 | Sóng ST-585: API vòng 7 (`list.drop_last/split_at/repeat`, `sqlite.as_str/as_float`) | đã chốt | 9407 |
+| VD-657 | ST-590: gợi ý "không có kiểu hợp" khi gặp `A | B` | đã chốt | 9416 |
