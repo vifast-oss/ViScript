@@ -715,3 +715,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Bài thứ 12 `test/bench/compare/map_build`: dựng 20.000 cặp bằng `map.from_entries` / `dict(pairs)` / `HashMap::from_iter`; chỉ đo thân dựng map.
 - `runs=5`, `warmup=1`, `taskset -c 2`, HEAD `c136a8b2`: vis-vm **2 ms**, python **0,902 ms**, rust **0,623 ms** (vm/python 2,22x, vm/rust 3,21x). Bài bất lợi cho ViScript (Value 32 B + chỉ mục) — khoá hồi quy, không phải tuyên bố thắng.
 - `bin/vis-bench-compare --self-test` **12 case × 5 engine PASS**; README/BENCHMARKS cập nhật bộ 12 bài.
+
+## 114. Phụ lục — `vis repl :doc` + một nguồn `ten_ty` (`ST-710`, `VD-761`)
+
+- `vis_hir::stdlib::ten_ty` là nguồn duy nhất in kiểu; test `api_dong_bang` bỏ bản sao `kieu_ty`, dùng hàm này (API-STD vẫn khớp).
+- `stdlib::chu_ky` in chữ ký std/builtin/method; REPL thêm `:doc str.split`, `:doc map.entries`, help + test PTY (5/5).
+- Docs: `cli.md` §6, `SPEC.md` §9.9, `thu-vien-chuan` §1, CHANGELOG; gate PASS, diff lech=0.

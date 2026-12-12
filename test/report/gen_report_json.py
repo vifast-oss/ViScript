@@ -1075,6 +1075,7 @@ ROUNDS[150] = {
         "ST-707": "DONE: items→entries, to_map→from_entries; hard_link snapshot; soak strict; 3×15 pass; gate PASS, diff lech=0",
         "ST-708": "DONE: vis watch chặn thư mục với check/run; test vẫn nhận; 4 E2E; gate PASS, diff lech=0",
         "ST-709": "DONE: benchmark map_build 12 bài; from_entries vs dict vs HashMap; self-test 12/12; vm 2ms",
+        "ST-710": "DONE: vis repl :doc + ten_ty dùng chung; 5 PTY + api_dong_bang 3; gate PASS, diff lech=0",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

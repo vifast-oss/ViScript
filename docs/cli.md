@@ -135,12 +135,15 @@ Chú thích `##` gắn với item cấp tệp; `vis doc` hỗ trợ tệp đơn 
 vis repl                    # giao diện text
 vis repl --format viterm    # giao diện Viterm
 :type 1 + 2
+:doc str.split             # in chữ ký: str.split(str, str) -> list[str]
+:doc map.entries           # cả method: map.entries(map[K, V]) -> list[tuple[K, V]]
 :help
 :reset
 :quit
 ```
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
+`:doc <tên>` tra chữ ký std/builtin/method mà không cần rời phiên.
 
 ## 7. Gói và phụ thuộc
 

@@ -1033,7 +1033,8 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
   `items`) lẫn thư mục đệ quy (mục lục, liên kết chéo `use ./`, JSON `dir` +
   `files[{path, uses[], items[]}]`); `--public-only` lọc mục công khai; lỗi parse ⇒ exit 2.
 - `vis repl`: đọc từng dòng; chỉ commit khi nạp + kiểm kiểu + chạy sạch; lệnh `:help`, `:type <expr>`,
-  `:reset`, `:quit`; lỗi không làm mất trạng thái trước.
+  `:doc <tên>` (chữ ký std/builtin/method, vd `:doc str.split`), `:reset`, `:quit`; lỗi không
+  làm mất trạng thái trước.
 
 ### 9.10 `vis lsp`, `vis doctor`, `vis version`, `vis explain`
 

@@ -10234,3 +10234,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Thêm bài thứ 12** `test/bench/compare/map_build`: dựng 20.000 cặp `(k, v)` bằng `map.from_entries` (vis), `dict(pairs)` (Python), `HashMap::from_iter` (Rust); chỉ đo **thân dựng map** (đồng hồ trong chương trình), stdout parity 5 engine.
 - **Số đo** (`runs=5`, `warmup=1`, `taskset -c 2`, HEAD `c136a8b2`): vm **2 ms**, python **0,902 ms**, rust **0,623 ms** ⇒ `vm/python 2,22x`, `vm/rust 3,21x`. Bài **bất lợi** cho ViScript (Value 32 B + chỉ mục băm) — mục tiêu là khoá hồi quy, không phải tuyên bố thắng.
 - **Cập nhật**: `bin/vis-bench-compare` 11→12 case (self-test 12/12 PASS); README/BENCHMARKS nêu bộ 12 bài + phụ lục số đo.
+
+### VD-761 — ST-710: `vis repl :doc` + một nguồn in kiểu `ten_ty` *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: người dùng phải rời REPL hoặc mở `agent/API-STD.txt` để tra chữ ký; test đóng băng `API-STD.txt` có bản in `Ty` riêng trong tệp test nên dễ lệch khi thêm biến thể.
+- **Sửa**: thêm `vis_hir::stdlib::ten_ty(&Ty) -> String` (nguồn duy nhất in `list[str]`, `Result[Json, Error]`, `tuple[K, V]`…); `stdlib::chu_ky(ten)` in chữ ký cho hàm std/builtin và method (dùng `hien_thi` của bảng method). Test `api_dong_bang` bỏ bản sao `kieu_ty`, dùng `ten_ty`; REPL thêm `:doc <tên>` + help + test PTY.
+- **Ví dụ**: `:doc str.split` → `str.split(str, str) -> list[str]`; `:doc map.entries` → `map.entries(map[K, V]) -> list[tuple[K, V]]`; tên lạ báo stderr, không làm mất trạng thái phiên.
+- **Test**: `repl::pty_tests` 5/5; `api_dong_bang` 3/3; docs `cli.md` §6, `SPEC.md` §9.9, `thu-vien-chuan` §1, CHANGELOG.
+- **Cổng**: gate PASS; `vis-diff 100000` lech=0.

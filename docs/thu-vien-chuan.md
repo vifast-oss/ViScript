@@ -36,6 +36,8 @@ Quy ước:
 - Tên đầy đủ là `module.hàm` (`json.encode`, `path.join`), không phải `std.json.encode`.
 - Nhiều hàm có **method sugar** trên giá trị: `s.trim()` ≡ `str.trim(s)`,
   `xs.sort()` ≡ `list.sort(xs)`, `m.get_or(k, 0)` ≡ `map.get_or(m, k, 0)`.
+- Tra chữ ký ngay trong REPL: `vis repl` rồi `:doc str.split`, `:doc map.entries` (không cần
+  rời phiên); ngoài shell dùng `vis explain`/`agent/API-STD.txt`.
 - Hàm thuần (chuỗi, danh sách, JSON, toán, URL, CSV, thời gian UTC…) **không cần host**.
   Hàm chạm hệ thống (`fs`, `env`, `io`, `proc`, `net`, `http`, `sqlite`, `rand`) đi qua
   host/capability; thiếu host hoặc thiếu `cap` ⇒ `VS0604`.
