@@ -9778,3 +9778,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Sửa bảng**: `thu-vien-chuan` thêm `bytes.list`, `sha256_bytes`/`sha512_bytes`; liên kết §4.7/§4.8; `docs/README` + `getting-started` thêm hai dòng.
 - **Kiểm chứng**: hai cặp Iceman/Muse cùng GO (điều kiện: ghi rõ rand không CSPRNG; `args.parse` nhận argv trước); mọi khối chạy thật, stdout ghi trong trang.
 - **Cổng docs**: `doc-python-smoke` **106 khối OK**; `docs-check` **277 liên kết / 70 tệp**.
+
+### VD-701 — ST-639: gợi ý `x++`/`x--` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen C/JS viết `x++`; parser báo `mong biểu thức, thật \`+\`` hoặc `thật NEWLINE` cho `x--`, không nói ViScript không có toán tử tăng/giảm.
+- **Sửa**: `expr.rs` bắt cặp `+` `+` (dùng `tok_truoc` mới trong `co_so.rs`) ⇒ “không có `x++` — dùng `x = x + 1` (hoặc `x += 1`)”; `lenh.rs` kiểm trước `Ident` + `-` `-` ⇒ “không có `x--` — dùng `x = x - 1` (hoặc `x -= 1`)”. `x - -1` vẫn hợp lệ vì `-1` là literal số.
+- **Test**: `st592_chan_doan` thêm 2 ca; `lang_it` **692→693**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0201` `x++`/`x--`.

@@ -596,6 +596,8 @@ fn main():
     print("Việt".is_alphabetic())
 ```
 
+Hướng dẫn thực hành số/tiền (chọn int đồng, làm tròn, %, parse, thống kê, tràn): [`xu-ly-so-va-tien.md`](xu-ly-so-va-tien.md).
+
 ### 4.10. SQLite
 
 `sqlite.open(path)` trả `Result[str, Error]` gồm một handle chuỗi; `":memory:"` cho database riêng theo từng connection, còn `open_with(path, tạo_mới, thời_gian_chờ_ms)` chỉnh hai mặc định của `open` (tạo tệp mới và chờ khoá 5 giây).
@@ -791,6 +793,7 @@ fn main():
 | `VS0201` `!x` | Viết phủ định kiểu C/Rust/JS | Dùng `not x`; thông điệp đã kèm gợi ý |
 | `VS0201` `else if` | Viết `else if` | Dùng `elif <điều kiện>:` (cả if câu lệnh và if biểu thức) |
 | `VS0201` thiếu `:` / thừa `;` / `//` | Quen cú pháp C/Python | Thêm `:` cuối dòng, bỏ `;`, chú thích dùng `#`; khối ViScript không bọc `{}` |
+| `VS0201` `x++` / `x--` | Toán tử tăng/giảm kiểu C/JS | Dùng `x = x + 1` / `x -= 1`; thông điệp đã kèm gợi ý |
 | `VS0201` `&&` / `||` | Viết logic kiểu C/JS | Dùng `and` / `or` |
 | `VS0201` `let mut` / `let x` / `elif` lạc / tham số thiếu kiểu | Thói quen Rust/JS | `var x = …`; `let x = …`; `elif` ngay sau `if`; `fn f(x: int)` |
 | `VS0303` `void` | Viết `fn f() -> void` | Dùng `-> ()` hoặc bỏ `->` khi hàm không trả về |

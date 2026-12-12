@@ -367,3 +367,8 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `docs/xu-ly-cli-va-moi-truong.md`: 6 khối — `main(argv)` + `--`, `args.parse(argv, spec)`, `env.get_or/require`, `io` + stdin/stderr, `log` stderr + `VIS_LOG_LEVEL`, `proc.run` + `cap[Proc]`; bảng mã thoát.
 - Cảnh báo bảo mật: rand không CSPRNG; SHA-256 không phải hàm băm mật khẩu; `ct_eq` vẫn lộ độ dài.
 - `doc-python-smoke` **106 khối**; `docs-check` **277 liên kết / 70 tệp**.
+
+## 56. Phụ lục — gợi ý `x++`/`x--` (`ST-639`, `VD-701`)
+
+- `x++` ⇒ “dùng `x = x + 1`/`x += 1`”; `x--` ⇒ “dùng `x = x - 1`/`x -= 1`”; `x - -1` vẫn hợp lệ.
+- `st592_chan_doan` thêm 2 ca; `lang_it` **692→693**; gate PASS, `vis-diff 100000` `lech=0`.

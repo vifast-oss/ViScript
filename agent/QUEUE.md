@@ -3048,3 +3048,4 @@ APPROVED 2026-11-14 Agent 0
 | ST-634 | **(ST-634 · `VD-699`) gợi ý tyck Option/arity/match** | ST-633 / VD-699 | 0,3 ngày | DONE | DONE: 4 gợi ý hậu tố; `None == Some(1)` giữ hợp lệ; lang_it 692; gate PASS, diff lech=0 |
 | ST-635 | **(ST-635 · `VD-700`) trang `docs/xu-ly-rand-va-bam.md`** | ST-634 / VD-700 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối tất định; smoke 106, docs 277/70 |
 | ST-636 | **(ST-636 · `VD-700`) trang `docs/xu-ly-cli-va-moi-truong.md`** | ST-635 / VD-700 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; smoke 106, docs 277/70 |
+| ST-639 | **(ST-639 · `VD-701`) gợi ý `x++`/`x--`** | ST-636 / VD-701 | 0,1 ngày | DONE | DONE: 2 hint VS0201; lang_it 693; gate PASS, diff lech=0 |
