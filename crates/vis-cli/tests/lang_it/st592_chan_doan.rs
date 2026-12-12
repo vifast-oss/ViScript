@@ -268,3 +268,30 @@ fn goi_y_not_va_elif() {
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "false\n2\n");
 }
+
+#[test]
+fn ten_quen_thuoc_python_js_duoc_goi_y() {
+    for (tag, src, thong) in [
+        (
+            "println",
+            "fn main():\n    println(\"x\")\n",
+            "dùng `print(...)`",
+        ),
+        (
+            "null",
+            "fn main():\n    let x = null\n    print(x)\n",
+            "dùng `None`",
+        ),
+        (
+            "range",
+            "fn main():\n    for i in range(3):\n        print(i)\n",
+            "range `0..n`",
+        ),
+    ] {
+        let (c, out, err) = chay(tag, src, &["check"]);
+        assert_eq!(c, 1, "[{tag}] phải đỏ: {out}{err}");
+        let all = format!("{out}{err}");
+        assert!(all.contains("VS0301"), "[{tag}] cần VS0301: {all}");
+        assert!(all.contains(thong), "[{tag}] cần gợi ý `{thong}`: {all}");
+    }
+}

@@ -57,9 +57,18 @@ impl<'a> Checker<'a> {
                     // **VD-260**: tên giá trị chưa phân giải không còn im lặng thành `{error}`.
                     // Tên dựng sẵn/module/tiền tố kiểu (`Json`, `std.str.split`, …) được miễn.
                     if !phu::ten_duoc_mien(self, name) {
+                        // **ST-629 (VD-695)**: gợi ý tên quen thuộc từ Python/JS/Rust.
+                        let goi_y = match name.as_str() {
+                            "println" => " — gợi ý: dùng `print(...)`",
+                            "null" => " — gợi ý: dùng `None`",
+                            "range" => " — gợi ý: dùng range `0..n` hoặc `0..=n`",
+                            _ => "",
+                        };
                         self.diag(
                             NO_TYPE,
-                            format!("tên không tồn tại: `{name}` chưa được khai báo (VD-260)"),
+                            format!(
+                                "tên không tồn tại: `{name}` chưa được khai báo (VD-260){goi_y}"
+                            ),
                             *span,
                         );
                     }

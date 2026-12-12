@@ -856,7 +856,20 @@ impl<'a> Lowerer<'a> {
                         {
                             format!("không thấy tên `{name}`: module `std.{name}` chưa được `use`")
                         }
-                        None => format!("tên không tồn tại: `{name}`"),
+                        // **ST-629 (VD-695)**: gợi ý tên quen thuộc từ Python/JS/Rust.
+                        None => match name {
+                            "println" => {
+                                "tên không tồn tại: `println` — gợi ý: dùng `print(...)`".to_string()
+                            }
+                            "null" => {
+                                "tên không tồn tại: `null` — gợi ý: dùng `None`".to_string()
+                            }
+                            "range" => {
+                                "tên không tồn tại: `range` — gợi ý: dùng range `0..n` hoặc `0..=n`"
+                                    .to_string()
+                            }
+                            _ => format!("tên không tồn tại: `{name}`"),
+                        },
                     };
                     self.diag(&NAME_CODES[0], msg, span);
                 }
