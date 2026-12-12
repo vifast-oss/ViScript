@@ -168,6 +168,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md).
 - Hàm/closure thực hành (mặc định, named, variadic, HOF, pipe):
   [`docs/xu-ly-ham.md`](xu-ly-ham.md).
+- Unicode và tiếng Việt thực hành (byte/scalar, NFD, sort, emoji):
+  [`docs/xu-ly-unicode.md`](xu-ly-unicode.md).
 - Sổ tay CLI thực hành (run/check/test/fmt/pkg/plugin/CI): [`docs/cli.md`](cli.md).
 - Sổ tay 58 phương thức lõi (list/str/map/set/stream/chan): [`docs/phuong-thuc-loi.md`](phuong-thuc-loi.md).
 - Bảng cú pháp đối chiếu nhanh: [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

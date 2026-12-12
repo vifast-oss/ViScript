@@ -5,6 +5,8 @@ Chuỗi ViScript là UTF-8, nhưng hầu hết hàm `std.str` đếm theo **scal
 Rust), **không** theo byte và **không** theo grapheme. Trang này gom cách đếm, cắt, tách, tìm,
 parse và định dạng — kèm các bẫy hay gặp.
 
+Unicode nâng cao (ba thước byte/scalar/grapheme, NFD, sort, emoji): [`xu-ly-unicode.md`](xu-ly-unicode.md).
+
 ## 1. Độ dài và ký tự
 
 - `str.byte_len(s)` đếm **byte** UTF-8; `str.char_count(s)` đếm **scalar**; method `s.len()`

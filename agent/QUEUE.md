@@ -3065,3 +3065,6 @@ APPROVED 2026-11-14 Agent 0
 | ST-651 | **(ST-651 · `VD-710`) trang `docs/xu-ly-kiem-thu.md`** | ST-650 / VD-710 | 0,4 ngày | DONE | DONE: 7 mục, 2 python + 5 bash; smoke 157, docs 308/80 |
 | ST-652 | **(ST-652 · `VD-711`) gợi ý method kiểu Python/JS** | ST-651 / VD-711 | 0,1 ngày | DONE | DONE: append/extend/remove/pop/indexOf/removeAt/items/update; lang_it 698; gate PASS, diff lech=0 |
 | ST-653 | **(ST-653 · `VD-712`) trang `docs/xu-ly-ham.md`** | ST-652 / VD-712 | 0,4 ngày | DONE | DONE: 8 mục, 8 khối (chạy thật); smoke 165, docs 311/81 |
+| ST-654 | **(ST-654 · `VD-713`) gợi ý method chuỗi kiểu Python/Java/JS** | ST-653 / VD-713 | 0,1 ngày | DONE | DONE: strip/length/size/isEmpty/startsWith/endsWith/indexOf/toUpperCase/substring/equals + set contains; lang_it 696; gate PASS, diff lech=0 |
+| ST-655 | **(ST-655 · `VD-714`) bổ sung literal `Duration`** | ST-654 / VD-714 | 0,1 ngày | DONE | DONE: §6 literal 100ms/2h30m/45m; smoke 172, docs 317/82 |
+| ST-656 | **(ST-656 · `VD-715`) trang `docs/xu-ly-unicode.md`** | ST-655 / VD-715 | 0,4 ngày | DONE | DONE: 8 mục, 6 khối; smoke 172, docs 317/82 |

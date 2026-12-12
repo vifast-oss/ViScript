@@ -128,7 +128,27 @@ fn main():
         Err(e): print(e.message)
 ```
 
-## 6. Chọn nhanh & bẫy
+## 6. Literal `Duration`: `100ms`, `2h30m`
+
+Ngoài `int` mili-giây, ViScript có literal **`Duration`** viết liền số + đơn vị
+(`ms/s/m/h/d`), ghép được (`2h30m`). In ra giữ dạng người viết; so sánh được với nhau.
+
+`Duration` là **kiểu riêng**, không tự đổi sang `int`: truyền vào `std.time.*(int)` là
+`VS0412`, cộng với `int` là `VS0414`. Cần mili-giây thì dùng `parse_duration`/`format_duration`
+hoặc giữ `int` từ đầu.
+
+```python
+fn main():
+    let a = 100ms
+    let b = 2h30m
+    let c = 45m
+    print(a)
+    print(b)
+    print(c)
+    print(c < b)
+```
+
+## 7. Chọn nhanh & bẫy
 
 | Nhu cầu | Dùng |
 |---|---|
@@ -150,3 +170,5 @@ Bẫy thường gặp:
 - **Phần thập phân bị cắt**, không làm tròn: `.9999` thành `999 ms`.
 - **`parse_duration` không nhận số âm/thập phân**; `format_duration` từ chối số âm.
 - **`sleep_ms` trong async** trả `Err`; không dùng để chờ dài trong worker.
+- **Literal `Duration` không phải `int`** (`100ms + 1` là `VS0414`, truyền vào
+  `time.format_utc` là `VS0412`); đừng trộn hai biểu diễn trong một biến.

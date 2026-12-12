@@ -110,6 +110,8 @@ Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng `st
 
 ### 4.1. Chuỗi và Unicode
 
+Unicode/tiếng Việt thực hành (byte vs scalar, NFD, sort, emoji): [`xu-ly-unicode.md`](xu-ly-unicode.md).
+
 ViScript đếm **scalar Unicode**, không phải byte: `str.byte_len("ế")` = 3 nhưng
 `str.char_count("ế")` = 1. `str.slice` cũng theo scalar.
 
@@ -817,7 +819,7 @@ fn main():
 | `VS0412` `assert` cần `bool` | Viết `assert 1` / `assert true, 1` | Điều kiện phải `bool`, thông điệp (tuỳ chọn) phải `str`; viết `x != 0` thay vì `x` |
 | `VS0412` `s[i]` trên `str` | Viết chỉ số như list | Dùng `.chars()`, `.char_at(i)` hoặc `.slice(start, end)`; gợi ý trong thông điệp đã đúng |
 | `VS0412` `for` không duyệt được `int` | Viết `for i in n` thay vì range/list | Dùng `for i in 0..n:` (hoặc `list`/`str`/`map`/`set`/`stream`); thông điệp nêu kiểu duyệt được |
-| `VS0403` list `append`/`extend`/`remove`/`pop` | Method kiểu Python/JS | `push`, `list.concat`, `list.remove_at`/`filter`, `last()`; gợi ý nằm trong thông điệp |
+| `VS0403` str `strip`/`length`/`size`/`isEmpty` | Method kiểu Python/JS/Java | `trim`, `len()` (byte)/`char_count()` (ký tự), `is_empty()`; gợi ý trong thông điệp |\n| `VS0403` str `startsWith`/`endsWith`/`indexOf`/`substring` | CamelCase kiểu Java/JS | `starts_with`, `ends_with`, `find`, `slice` |\n| `VS0403` str `toUpperCase`/`toLowerCase` | CamelCase kiểu Java | `upper()`/`lower()`; `equals` ⇒ `==` |\n| `VS0412` set `contains` | Quen kiểu Java/JS | Dùng `has`; gợi ý nằm trong thông điệp |\n| `VS0403` list `append`/`extend`/`remove`/`pop` | Method kiểu Python/JS | `push`, `list.concat`, `list.remove_at`/`filter`, `last()`; gợi ý nằm trong thông điệp |
 | `VS0403` list `indexOf`/`removeAt` | CamelCase kiểu Java/JS | Dùng `index_of`/`remove_at` (snake_case) |
 | `VS0403` map `items`/`update` | Method kiểu Python | Dùng `m.keys()` + `m[k]`; `map.merge(m, khác)` |
 | `VS0403` `map` không có trường `a` | Dùng `.a` cho map (chỉ bản ghi mới có trường) | Dùng `m["a"]`; thông điệp đã kèm gợi ý |

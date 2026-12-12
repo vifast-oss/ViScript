@@ -9882,3 +9882,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Trang**: `docs/xu-ly-ham.md` 8 mục, **8 khối ```python tất định** — `fn` bắt buộc kiểu tham số, mặc định `--b = 10` đánh giá lúc gọi, named sau positional (`VS0401`), `...rest` = `list[int]`, đệ quy + generic (không ép kiểu `f[int]`), ba dạng lambda, capture **theo giá trị lúc tạo**, HOF (`map/filter/reduce/sort_by`), pipe cần hàm 1 đối số dạng giá trị, hàm trả closure `-> fn(int) -> int`.
 - **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy trực tiếp 8 khối và chỉ ra `xs |> filter(...)`/`|> list.sort`/`fn` lồng đều không chạy; Iceman đối chiếu `parse/{lenh,expr}`, `test/sem/ham`.
 - **Cổng docs**: `doc-python-smoke` **165 khối OK**; `docs-check` **312 liên kết / 81 tệp**.
+
+### VD-713 — ST-654: gợi ý method chuỗi kiểu Python/Java/JS *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Python/Java/JS gọi `s.strip()`, `s.length()`, `s.size()`, `s.isEmpty()`, `s.startsWith(...)`, `s.endsWith(...)`, `s.indexOf(...)`, `s.toUpperCase()`, `s.substring(1)`, `s.equals(...)`; checker chỉ báo “`str` không có trường/phương thức …”. Set cũng báo `contains` không có, dù `has` tồn tại.
+- **Sửa**: `tyck/truong.rs` thêm nhánh `Type::Str` (strip⇒trim, length/size⇒len/char_count, isEmpty⇒is_empty, startsWith/endsWith⇒snake_case, indexOf⇒find, toUpperCase/toLowerCase⇒upper/lower, substring⇒slice, equals⇒`==`) và `Type::Set` (`contains`⇒`has`); `tyck/tuy_chon.rs` thêm `goi_y_set` cho hai chỗ phát “set không có phương thức”.
+- **Test**: `st592_chan_doan` thêm 11 ca (10 chuỗi + set); `lang_it` **694→696**.
+- **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+- **Docs**: `thu-vien-chuan` §6 thêm 4 hàng.
+
+### VD-714 — ST-655: bổ sung mục literal `Duration` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `docs/xu-ly-thoi-gian.md` có 6 mục nhưng thiếu literal `Duration` (`100ms`, `2h30m`) — kiểu riêng, dễ tưởng là `int` mili-giây và bị `VS0412`/`VS0414` khi trộn.
+- **Sửa**: thêm §6 "Literal `Duration`" với 1 khối ```python` in `100ms`, `2h30m`, `45m`, `true`; nêu `Duration` không tự đổi sang `int`, cộng `int` là `VS0414`, truyền vào `time.*(int)` là `VS0412`; thêm bẫy tương ứng; §6 cũ thành §7.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chỉ ra trang đã tồn tại từ VD-684/685 và khoảng thiếu duy nhất là literal `Duration`.
+- **Cổng docs**: `doc-python-smoke` **172 khối OK**; `docs-check` **317 liên kết / 82 tệp**.
+
+### VD-715 — ST-656: trang Unicode/tiếng Việt thực hành *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `xu-ly-chuoi` chỉ dạy API cơ bản; người dùng tiếng Việt cần chốt `len` là scalar hay byte, cắt an toàn, hoa/thường `đ/Đ`, NFD≠NFC, sort codepoint (không collation), emoji bị tách cụm.
+- **Trang**: `docs/xu-ly-unicode.md` 8 mục, **6 khối ```python tất định** — ba thước byte/scalar/grapheme; `slice`/`char_at`/`chars`+`take/drop` (không có `s[i]`/`s.get`); `from_chars` đòi đúng 1 scalar; `upper` đổi đủ `đ→Đ`, `ß→SS`; không có normalize nên NFD ≠ NFC; sort/so sánh theo codepoint; emoji gia đình/cờ bị tách.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Muse chạy 6 khối hai lần, bác bỏ ba bẫy giả (len byte, cắt trap, upper không đổi đ) và cảnh báo binary cũ — phiên chính chạy lại toàn bộ trên binary mới.
+- **Cổng docs**: `doc-python-smoke` **172 khối OK**; `docs-check` **317 liên kết / 82 tệp**.

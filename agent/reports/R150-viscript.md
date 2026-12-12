@@ -435,3 +435,15 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 
 - `docs/xu-ly-ham.md`: mặc định/named/variadic (mặc định đánh giá lúc gọi), đệ quy/generic (không ép `f[int]`), ba dạng lambda, capture theo giá trị lúc tạo, HOF, pipe `|>` cần hàm 1 đối số, hàm trả closure.
 - `doc-python-smoke` **165 khối**; `docs-check` **312 liên kết / 81 tệp**.
+
+## 68. Phụ lục — method chuỗi kiểu Python/Java/JS (`ST-654`, `VD-713`)
+
+- str: `strip`⇒`trim`, `length`/`size`⇒`len()`/`char_count()`, `isEmpty`⇒`is_empty`, `startsWith`/`endsWith`⇒snake_case, `indexOf`⇒`find`, `toUpperCase`/`toLowerCase`⇒`upper`/`lower`, `substring`⇒`slice`, `equals`⇒`==`.
+- set: `contains`⇒`has` (cả hai chỗ phát VS0412).
+- `st592_chan_doan` thêm 11 ca; `lang_it` **694→696**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 69. Phụ lục — literal `Duration` + trang Unicode (`ST-655/656`, `VD-714/715`)
+
+- `docs/xu-ly-thoi-gian.md`: thêm §6 literal `Duration` (`100ms`, `2h30m`), `Duration` không đổi ngầm sang `int` (`VS0412`/`VS0414`); 6 khối, stdout tất định.
+- `docs/xu-ly-unicode.md`: 8 mục, 6 khối — byte/scalar/grapheme, `slice`/`char_at`/`chars`, `from_chars`, hoa/thường VN, NFD≠NFC, sort codepoint, emoji tách cụm.
+- `doc-python-smoke` **172 khối**; `docs-check` **317 liên kết / 82 tệp**.
