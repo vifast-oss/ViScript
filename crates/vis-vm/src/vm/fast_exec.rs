@@ -388,6 +388,22 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 {
                     break;
                 }
+                // **ST-613 (VD-680)**: `s = s + t` (t là biến) nối **tại chỗ**. Trước đây
+                // nhánh này chỉ xử lý `Int` nên chuỗi rơi về đường tổng quát clone mỗi vòng
+                // (O(n²), ~21 s/1e6). Chỉ nhận khi đích trùng nguồn trái và hai nguồn khác
+                // nhau; `Value::Str` sở hữu `String` nên không có alias. `has_writeback`
+                // (closure đang chờ ghi) ⇒ nhường đường cũ như `StrAppendConstLocal`.
+                if dst == a && a != b && !has_writeback {
+                    if let Value::Str(y) = &th.locals[lb + b as usize] {
+                        let y = y.clone();
+                        if let Value::Str(s) = &mut th.locals[lb + dst as usize] {
+                            s.push_str(&y);
+                            commit(vm, 4, w);
+                            pc += 4;
+                            continue;
+                        }
+                    }
+                }
                 let (Value::Int(x), Value::Int(y)) =
                     (&th.locals[lb + a as usize], &th.locals[lb + b as usize])
                 else {
