@@ -128,7 +128,28 @@ Chẩn đoán runtime vẫn tiếng Việt — lý do ổn định thông điệ
 [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Mã `VSxxxx` không đổi theo ngôn ngữ, nên script
 của bạn có thể bắt mã thay vì so chuỗi.
 
-## 10. Nên đọc gì tiếp?
+## 10. Duyệt map và dựng map từ danh sách cặp thế nào?
+
+`m.entries()` trả `list[tuple[K, V]]` theo **thứ tự chèn** (method, không phải `std.map.entries`),
+nên `for (k, v) in m.entries()` là cách duyệt gọn. Nghịch đảo là `map.from_entries(pairs)`:
+khoá trùng **last-wins** (giữ vị trí chèn đầu), dựng một lần O(n) — đừng `m = m.insert(k, v)`
+trong vòng lặp vì mỗi lần trả map mới (COW, O(n²) cho n phần tử).
+
+```python
+use std.map
+
+fn main():
+    let m = {"b": 2, "a": 1}
+    for (k, v) in m.entries():
+        print(k, v)                       # b 2 / a 1 — thứ tự chèn
+    let m2 = map.from_entries([("x", 1), ("x", 2), ("y", 3)])
+    print(m2)                             # {"x": 2, "y": 3} — last-wins
+    print(m2.get("x"))                    # Some(2)
+```
+
+Chi tiết: [`phuong-thuc-loi.md`](phuong-thuc-loi.md) §3, [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.2.
+
+## 11. Nên đọc gì tiếp?
 
 - Mới bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) và [`getting-started.md`](getting-started.md).
 - Tra nhanh cú pháp: [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).

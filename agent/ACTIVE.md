@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-756` · **ST-557..705 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 400/27 module · `1244` QUEUE (cuối `ST-705` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-757` · **ST-557..706 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 401/27 module · `1245` QUEUE (cuối `ST-706` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -48,7 +48,7 @@
 | **`ST-514l..n`** | **DONE** | Vá tiền-hợp-nhất: phantom đệ quy qua container/branch/trường (`hop_phantom.rs`), khử trùng `VS0302`, `ao_ctor` chỉ hoà-hợp ô ảo (lát n @ `42791b8b`). |
 | **`VD-599`/`VD-600`** | **DONE** | Đóng ST-514 + đảo Q2 (`VD-599`); Q-F/Q-A/Q-E + tag/release PAUSED (`VD-600`). |
 
-- **API-STD**: **400 hàm**, 27 module (`fs.remove_dir/remove_all/modified`, `list.find/position/any/all/count/take_while/drop_while/min_by/max_by/remove_at/stdev/insert/sum_by`, `map.keys_sorted`, `str.reverse/remove_prefix/remove_suffix/parse_int_or/parse_float_or`, `json.get_path_str/int/bool/float`, `json.pointer_str/int/bool/float`, `str.parse_bool_or`, `fs.write_lines`, `csv.column_index`, `regex.group`, `sqlite.as_int`, `list.take_last`, `math.min_int/max_int/clamp_int/signum_int`, `time.format`, `list.drop_last/split_at/repeat`, `sqlite.as_str/as_float`, `json.get_path_list/map`, `csv.column`, `fs.copy_all`, `sqlite.row_maps`, `json.set_path`/`remove_path`, `http.get_json`, `json.set_pointer`/`remove_pointer`, `csv.records`/`encode_records`, `http.get_json_timeout`); `API-CODES` giữ 57.
+- **API-STD**: **401 hàm**, 27 module (`fs.remove_dir/remove_all/modified`, `list.find/position/any/all/count/take_while/drop_while/min_by/max_by/remove_at/stdev/insert/sum_by`, `map.keys_sorted`, `map.from_entries`, `str.reverse/remove_prefix/remove_suffix/parse_int_or/parse_float_or`, `json.get_path_str/int/bool/float`, `json.pointer_str/int/bool/float`, `str.parse_bool_or`, `fs.write_lines`, `csv.column_index`, `regex.group`, `sqlite.as_int`, `list.take_last`, `math.min_int/max_int/clamp_int/signum_int`, `time.format`, `list.drop_last/split_at/repeat`, `sqlite.as_str/as_float`, `json.get_path_list/map`, `csv.column`, `fs.copy_all`, `sqlite.row_maps`, `json.set_path`/`remove_path`, `http.get_json`, `json.set_pointer`/`remove_pointer`, `csv.records`/`encode_records`, `http.get_json_timeout`); `API-CODES` giữ 57.
 - **Cổng hiện hành (`VD-289`)**: `./vis-dev gate --fast` mỗi lát + `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) khi chạm compiler/runtime/VM; không soak dài/fuzz dài. (Số test cũ `4369/4369`, `577/577` là của đợt web `VD-589` — đã bỏ khỏi khối hiện hành, còn trong `R125`.)
 
 ## 3. Luật Cứng & Sóng kế tiếp

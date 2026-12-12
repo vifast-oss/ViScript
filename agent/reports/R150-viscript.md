@@ -685,3 +685,12 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Tyck suy `K`/`V` (khoá `str` + `int`, giá trị `int`); runtime dùng chung mã hoá tuple `Value::list` như `list.enumerate` nên `for (k, v) in m.entries()` chạy cả interp lẫn VM.
 - Test `stdlib_it/map_entries.rs` 4 ca: parity (thứ tự/rỗng), map gốc + khoá `int`, suy kiểu từng phần tử, chặn `entries(1)` và `[1].entries()`.
 - Docs: `phuong-thuc-loi.md` 62 phương thức (map 7), `thu-vien-chuan.md` ví dụ + gợi ý thay `items`.
+
+## 110. Phụ lục — `map.from_entries` (`ST-706`, `VD-757`)
+
+- `map.from_entries(list[tuple[K, V]]) -> map[K, V]`: nghịch đảo `m.entries()`; khoá trùng **last-wins**, giữ vị trí chèn đầu; dựng O(n) qua `VisMap::from_pairs` (không COW lặp).
+- Tyck: `hop_nhat` thêm nhánh `tuple` ở vị trí **tham số** (trước chỉ xử lý ở vị trí trả qua `thay_gen`) ⇒ suy `K`/`V`; `list[list[int]]` bị chối `cần tuple[K, V]`.
+- Test `stdlib_it/map_entries.rs` 6 ca (4 entries + 2 from_entries); API-STD 400→401, 27 module.
+- Docs: README/COMPATIBILITY/SPEC §8.3+§12/thu-vien-chuan 401 + `from_entries`; `phuong-thuc-loi` ghi nghịch đảo.
+- FAQ câu 10 (duyệt map bằng `entries`, dựng map bằng `from_entries`, tránh COW O(n²)); doc-smoke **292 khối OK/2 skip**, docs-check **549 liên kết/104 tệp**.
+- Đo release (`taskset -c 2`, 20.000 cặp): `map.from_entries` **2 ms** so với vòng `m = m.insert(...)` **18 ms** (~9x); debug 2.000 cặp: 1 ms so với 18 ms.

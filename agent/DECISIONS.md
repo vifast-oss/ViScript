@@ -10204,3 +10204,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Tyck**: hàng `MapEntries` trong `METHODS` (`Ty::List(&Ty::Tuple(&[Var(1), Var(2)]))`); kiểu `K`/`V` suy ra đúng (test khoá bằng `k + 1` ⇒ VS0414, `v.upper()` ⇒ VS0403).
 - **Test**: `stdlib_it/map_entries.rs` 4 ca — parity interp≡VM (thứ tự chèn/rỗng), không đổi map gốc + khoá `int`, suy kiểu từng phần tử, chặn sai độ dài/sai receiver.
 - **Docs**: `phuong-thuc-loi.md` 62 phương thức (map 7), `thu-vien-chuan.md` ví dụ + gợi ý thay `items`; 3 trang đếm 61→62.
+
+### VD-757 — ST-706: `map.from_entries` + buộc biến kiểu trong `tuple` ở vị trí tham số *(quyết thay Agent 0, 2026-12-13)*
+
+- **Bối cảnh**: `m = m.insert(k, v)` trong vòng lặp là COW O(n²) khi dựng map lớn; người dùng Python quen `dict(pairs)`. `VisMap::from_pairs` đã có sẵn (last-wins, giữ vị trí chèn đầu) nhưng chưa có API.
+- **Hợp đồng**: `map.from_entries(list[tuple[K, V]]) -> map[K, V]` — nghịch đảo của `m.entries()`; khoá trùng **last-wins** (giữ khoá gốc + vị trí chèn đầu); rỗng ⇒ map rỗng; phần tử không phải cặp 2 ⇒ `VS0501` (defense runtime). API-STD 400→401, vẫn 27 module.
+- **Tyck**: thêm nhánh trong `hop_nhat` cho `TypeRef{name:"tuple"}` ở **vị trí tham số** — khớp arity rồi buộc từng biến kiểu. Trước đây tuple chỉ đi qua `thay_gen` ở vị trí **trả** nên `K`/`V` chưa suy; nay tổng quát cho mọi chữ ký có `tuple` trong tham số.
+- **Test**: `stdlib_it/map_entries.rs` thêm 2 ca — parity interp≡VM (last-wins, round-trip `entries()`, rỗng có chú thích) và chối `list[list[int]]` với `cần tuple[K, V], được list[int]`.
+- **Docs**: `API-STD.txt` 401; README/COMPATIBILITY/SPEC §8.3+§12/thu-vien-chuan 400→401 + `from_entries`; phuong-thuc-loi ghi nghịch đảo.

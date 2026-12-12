@@ -1071,6 +1071,7 @@ ROUNDS[150] = {
         "ST-703": "DONE: goi y bytes.from_str/from_list cho hash.crc32; 1 test; gate PASS, diff lech=0",
         "ST-704": "DONE: vis watch polling+debounce, once; 3 unit + 3 E2E; gate PASS, diff lech=0",
         "ST-705": "DONE: map.entries list[tuple[K,V]] thứ tự chèn; 4 test; docs 62 method; gate PASS, diff lech=0",
+        "ST-706": "DONE: map.from_entries list[tuple[K,V]]→map last-wins O(n); hop_nhat tuple tham số; API 401; 2 test; gate PASS, diff lech=0",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {
