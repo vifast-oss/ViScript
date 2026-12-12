@@ -462,6 +462,10 @@ std_registry! {
     MathAcosh => "math.acosh": [Ty::Float] -> Ty::Float,
     MathAtanh => "math.atanh": [Ty::Float] -> Ty::Float,
     MathExp2 => "math.exp2": [Ty::Float] -> Ty::Float,
+    // ----- ST-553 (VD-632): list.first/last + map.get, append cuối giữ nguyên index cũ -----
+    ListFirst => "list.first": [Ty::List(&Ty::Var(0))] -> Ty::Opt(&Ty::Var(0)),
+    ListLast => "list.last": [Ty::List(&Ty::Var(0))] -> Ty::Opt(&Ty::Var(0)),
+    MapGet => "map.get": [Ty::Map(&Ty::Var(1), &Ty::Var(2)), Ty::Var(1)] -> Ty::Opt(&Ty::Var(2)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

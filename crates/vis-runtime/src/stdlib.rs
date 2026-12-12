@@ -169,11 +169,12 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListMedian | StdId::ListSumFloat | StdId::ListMinFloat
         | StdId::ListMaxFloat | StdId::ListFrequency | StdId::ListGroupBy
         | StdId::ListPartition | StdId::ListSortDesc | StdId::ListSortByDesc
-        | StdId::ListReduce => {
+        | StdId::ListReduce | StdId::ListFirst | StdId::ListLast => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
-        | StdId::MapValues | StdId::MapGetOr | StdId::MapInvert | StdId::MapFilter => {
+        | StdId::MapValues | StdId::MapGetOr | StdId::MapInvert | StdId::MapFilter
+        | StdId::MapGet => {
             dispatch::map::goi(host, id, args, span)
         }
         // `map.remove`/`merge`/`insert` cần sở hữu — không bao giờ tới đây (xem [`call_by_id`]).

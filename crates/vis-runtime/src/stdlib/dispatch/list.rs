@@ -145,6 +145,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 xs.windows(n).map(|c| Value::list(c.to_vec())).collect(),
             ))
         }
+        // **ST-553 (VD-632)**: phần tử đầu/cuối, rỗng ⇒ `None` (không trap).
+        StdId::ListFirst | StdId::ListLast => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let v = if name == "list.first" {
+                xs.first()
+            } else {
+                xs.last()
+            };
+            Ok(Value::opt(v.cloned()))
+        }
         // **VD-270 (indexof)**: vị trí **0-based** đầu/cuối theo `eq` cấu trúc (như `==`);
         // không có/`xs` rỗng ⇒ `None`.
         StdId::ListIndexOf | StdId::ListLastIndexOf => {

@@ -22,6 +22,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             };
             Ok(Value::list(out))
         }
+        // **ST-553 (VD-632)**: `map.get(k) -> V?` — khoá vắng ⇒ `None`, không trap.
+        StdId::MapGet => {
+            let kv = ban_do(name, &args[0], 0, span)?;
+            Ok(Value::opt(kv.get(&args[1]).cloned()))
+        }
         StdId::MapGetOr => {
             let kv = ban_do(name, &args[0], 0, span)?;
             // **ST-365a**: khoá là `Var(1)` như `map.contains_key` — nhận mọi `Value`,
