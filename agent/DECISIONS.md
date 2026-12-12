@@ -9243,3 +9243,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`, median 7): `trim-matches` **22→8 ms (−63,6%)**; `listbench/mapbench/writebench/sieve/fib_rec` **0,0%**; stdout không đổi.
 - **Test**: ca `bitmap_chuoi_dai_khop_tuyen_tinh` đối chiếu tuyến tính trên chuỗi >4096 byte + astral; toàn bộ 27 test trim cũ xanh; gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 72,7 s).
 - **Không đổi**: API-STD 340/VBC1/ABI/Value 32 B; không dep mới.
+
+### VD-636 — Sóng ST-556 F4: FastOp `UnwrapOrConstInt` cho `x ?? const_int` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: Iceman ST-554 chỉ ra `opt-bench` (100k vòng `m.get(k) ?? 0`) không khớp `MapGetCoalesceInt` vì key từ `Interp` và map global; tail `Dup; JumpIfNone(3); UnwrapOpt; Jump(3); Pop; Const(c)` chạy 6 dispatch. Muse đo `opt-bench` 23 ms wall, phần get-toàn-cục 19,8 ms.
+- **Vá**: FastOp RAM `UnwrapOrConstInt { c, w }` cho đúng 6 lệnh; kiểm `in_edges` + đích nhảy nội bộ `pc+1→pc+4`, `pc+3→pc+6`; exec thay Option trên đỉnh ngăn xếp bằng payload hoặc `Int(c)`; không phải Option ⇒ bail giữ `UnwrapOpt` trap; không đụng `st` khác; 0 đổi VBC1.
+- **A/B release `ps`** (`taskset -c 2`, median 15): `opt-bench` **20→17 ms (−15%)**; `mapbench` 16 ms không đổi (15/15), `listbench/trim-matches/writebench/fib_rec/map_lookup/sieve` 0,0%; stdout không đổi.
+- **Test**: 3 unit `fast_unwrap_or_const_*` (Some/None, bail non-Option, đích nhảy sai không fuse); gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 71,0 s).
+- **Không đổi**: API-STD 340/VBC1/ABI/Value 32 B; không dep mới.
