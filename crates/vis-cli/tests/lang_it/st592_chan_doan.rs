@@ -71,3 +71,27 @@ fn json_escape_va_raw_chay() {
     assert_eq!(c, 0, "hai dạng gợi ý phải chạy: {o} {e}");
     assert_eq!(o, "{\"a\":1}\n{\"a\":1}\n");
 }
+
+#[test]
+fn str_cong_int_goi_y_fstring() {
+    let src = "fn main():\n    print(\"x\" + 1)\n";
+    let (c, o, e) = chay("str-int", src, &["check"]);
+    assert_eq!(c, 1, "phải not ok: {o} {e}");
+    assert!(o.contains("VS0414"), "cần VS0414: {o}");
+    assert!(
+        o.contains("f-string") && o.contains("str(x)"),
+        "cần gợi ý f-string/str(x): {o}"
+    );
+    // `int + int` và `str + str` hợp lệ, không gợi ý.
+    for (tag, src) in [
+        ("int-int", "fn main():\n    print(1 + 2)\n"),
+        ("str-str", "fn main():\n    print(\"a\" + \"b\")\n"),
+    ] {
+        let (c2, o2, _e2) = chay(tag, src, &["check"]);
+        assert_eq!(c2, 0, "[{tag}] phải xanh: {o2}");
+        assert!(
+            !o2.contains("gợi ý: ghép chuỗi"),
+            "[{tag}] không được gợi ý: {o2}"
+        );
+    }
+}

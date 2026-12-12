@@ -44,13 +44,22 @@ impl<'a> Checker<'a> {
                     Some(t) => t,
                     None => {
                         // **R9 (VD-178)**: toán tử không hỗ trợ cho kiểu ⇒ `VS0414` (tách khỏi `VS0412`).
+                        // **ST-612 (VD-679)**: `str + int` là lỗi phổ biến — gợi ý f-string/`str(x)`.
+                        let goi_y = if op == BinOp::Add
+                            && (matches!(l, Type::Str) != matches!(r, Type::Str))
+                        {
+                            " — gợi ý: ghép chuỗi bằng f-string \"…{x}\" hoặc `str(x)`"
+                        } else {
+                            ""
+                        };
                         self.diag(
                             super::super::TOAN_TU,
                             format!(
-                                "toán tử `{}`: `{}` và `{}` không cùng kiểu/đơn vị",
+                                "toán tử `{}`: `{}` và `{}` không cùng kiểu/đơn vị{}",
                                 op.text(),
                                 self.show(l),
-                                self.show(r)
+                                self.show(r),
+                                goi_y
                             ),
                             span,
                         );
