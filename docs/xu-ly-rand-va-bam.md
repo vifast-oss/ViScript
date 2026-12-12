@@ -140,11 +140,19 @@ fn main():
     print(hash.crc32(bytes.from_str("Tiếng Việt")))               # 1010232344
 ```
 
+> **Cảnh báo bảo mật (đọc trước khi dùng `rand.*`)**: `rand.*` là **PRNG phi mã hoá** — cùng seed
+> cho cùng dãy, và trạng thái đoán được. **Không** dùng để sinh token, khoá phiên, muối (salt),
+> nonce hay UUID bảo mật. Hiện `std` **chưa có CSPRNG**; đề xuất
+> [`ADR-015`](adr/ADR-015-csprng-crypto-random.md) (`crypto.random_bytes/random_token/uuid_v4`)
+> đang chờ Agent 0 duyệt. Trong lúc chờ, nếu buộc phải sinh bí mật, dùng tiến trình ngoài có
+> CSPRNG của HĐH qua `proc.run` (cần `cap[Proc]`) — **không** tự ghép `rand.*` + thời gian/PID.
+
 ## 8. Chọn nhanh & bẫy
 
 | Nhu cầu | Dùng |
 |---|---|
 | Ngẫu nhiên tất định trong test | `rand.seeded(n)` rồi `rand.int/choice/shuffle` |
+| **Token/khoá/UUID bảo mật** | **chưa có trong `std`** — chờ `ADR-015`; **không** dùng `rand.*` |
 | Token/hash minh hoạ | `crypto.sha256`/`sha512` |
 | MAC có khoá | `crypto.hmac_sha256`/`hmac_sha512` |
 | So sánh MAC/token | `crypto.ct_eq` |

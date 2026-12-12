@@ -167,3 +167,13 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 | `gate --fast` | **PASS** (fmt + clippy + R1..R4 + self-test + build + doc-examples + smoke 180/180) — workspace **4776/0/5** |
 | `VIS_DIFF_N=100000 ./bin/vis-diff` | **lech=0** (100000 ca; 93640 chạy; 70,0 s) |
 | Số ca `lang_it` / `types_it` | **701 / 225** passed, 0 failed |
+
+## 10. Đề xuất Pha B (chờ Agent 0)
+
+- [`docs/adr/ADR-015-csprng-crypto-random.md`](../../docs/adr/ADR-015-csprng-crypto-random.md) —
+  `crypto.random_bytes/random_token/uuid_v4`: PA-A `/dev/urandom` (0 dep, Windows/WASI `VS0604`),
+  `API-STD 401 → 404`, kèm kế hoạch test/ca âm.
+- [`docs/adr/ADR-016-proc-pid-exit.md`](../../docs/adr/ADR-016-proc-pid-exit.md) —
+  `proc.pid() -> int`, `proc.exit(int) -> ()`: PA-A thêm `Host::exit_now` mặc định (0 đụng 295 điểm
+  `Abort::`), `API-STD 401 → 403`, exit code 0..=255, `vis test` con process.
+- Cả hai **chưa sửa code/API**; `API-STD.txt` chỉ Agent 0 sinh lại sau khi duyệt (`VD-129`).
