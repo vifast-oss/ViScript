@@ -155,6 +155,9 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - **Tài liệu**: [`docs/xu-ly-cau-hinh.md`](../../docs/xu-ly-cau-hinh.md) §6.1 minh hoạ **mã lỗi
   cấu hình ổn định** + `thong_diep(ma, ngon_ngu)` cho vi/en/ja; `doc-examples` 31 khối OK.
 
+- **`vis-gc-targets` (`ST-721`)**: `grep -F` hỏng (rc 2) từng bị coi là "không khớp" ⇒ có thể
+  xoá `target/` đang build; nay tách 2 bước, rc 2 ⇒ `exit 3` "grep lỗi". Fixture 42 (worktree giả
+  + stub `git`/`ps`/`grep`). Còn `vis-soak` tee (P1) chờ.
 ## 9. Kiểm chứng
 
 | Hạng mục | Kết quả |
