@@ -25,8 +25,9 @@ fn main():
 ## 2. Làm tròn: `math.round` khác `str.to_fixed`
 
 - `math.round(f)` trả `float`, làm tròn **nửa ra xa 0** (`2.5 → 3`, `-2.5 → -3`).
-- `str.to_fixed(f, n)` trả `Result[str, Error]`, `n ∈ 0..=17`, luôn dùng dấu **chấm**, và làm
-  tròn **nửa-chẵn trên biểu diễn nhị phân** — vì vậy `2.675 → "2.67"` (không phải `2.68`).
+- `str.to_fixed(f, n)` trả `Result[str, Error]`, `n ∈ 0..=17`, luôn dùng dấu **chấm**, làm
+  tròn **nửa-chẵn** với ca đúng `.5`; còn `2.675` thực tế nhỏ hơn `2.675` trong nhị phân nên
+  ra `"2.67"` (không phải `2.68`).
 - Muốn chuỗi tiền theo kiểu Việt Nam, thay `.` bằng `,` sau `to_fixed`.
 
 ```python

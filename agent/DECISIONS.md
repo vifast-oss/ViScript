@@ -9786,3 +9786,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `st592_chan_doan` thêm 2 ca; `lang_it` **692→693**.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
 - **Docs**: `thu-vien-chuan` §6 thêm hàng `VS0201` `x++`/`x--`.
+
+### VD-702 — ST-637/638: trang danh sách + số/tiền *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `list`/`map`/`set` và `math`/số học có nhiều hàm nhưng thiếu trang thực hành; người mới dễ hiểu sai COW (`.push` trả list mới), `sort_by` (hàm khoá chứ không comparator), `slice` (clamp) vs `take/drop` (trap), `map` giữ thứ tự chèn, và tiền/`float`/`to_fixed`.
+- **ST-637**: `docs/xu-ly-danh-sach.md` 7 mục, **6 khối ```python chạy thật** — pipeline `map/filter/reduce` + `push`, `sort/sort_by/group_by/frequency`, `partition/zip/slice/insert`, `get/first` Option, `map.insert/keys_sorted/invert`, set method (`union/diff` cần set, không list).
+- **ST-638**: `docs/xu-ly-so-va-tien.md` 7 mục, **6 khối** — tiền `int` đồng + chia `//`/`%`, `math.round` vs `str.to_fixed` (nửa-chẵn; `2.675 → 2.67` do nhị phân), `percent` cắt cụt, `math.*`/`*_int`, `list.mean/stdev` (dân số), parse chặt, tràn `VS0507`/`NaN`.
+- **Sửa bảng**: `thu-vien-chuan` §4.2/§4.9 thêm liên kết; `docs/README` + `getting-started` thêm hai dòng.
+- **Đối chiếu cặp**: Iceman + Muse cùng GO; Iceman nhấn `push`/`sort` trả mới, `slice` clamp vs `take` trap, `map` thứ tự chèn, set NaN; Muse đo stdout và chốt `to_fixed`/`list.mean`.
+- **Cổng docs**: `doc-python-smoke` **118 khối OK**; `docs-check` **283 liên kết / 72 tệp**.

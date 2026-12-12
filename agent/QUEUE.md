@@ -3049,3 +3049,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-635 | **(ST-635 · `VD-700`) trang `docs/xu-ly-rand-va-bam.md`** | ST-634 / VD-700 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối tất định; smoke 106, docs 277/70 |
 | ST-636 | **(ST-636 · `VD-700`) trang `docs/xu-ly-cli-va-moi-truong.md`** | ST-635 / VD-700 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; smoke 106, docs 277/70 |
 | ST-639 | **(ST-639 · `VD-701`) gợi ý `x++`/`x--`** | ST-636 / VD-701 | 0,1 ngày | DONE | DONE: 2 hint VS0201; lang_it 693; gate PASS, diff lech=0 |
+| ST-637 | **(ST-637 · `VD-702`) trang `docs/xu-ly-danh-sach.md`** | ST-639 / VD-702 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối chạy thật; smoke 118, docs 283/72 |
+| ST-638 | **(ST-638 · `VD-702`) trang `docs/xu-ly-so-va-tien.md`** | ST-637 / VD-702 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối; smoke 118, docs 283/72 |

@@ -958,6 +958,8 @@ ROUNDS[150] = {
         "ST-635": [],
         "ST-636": [],
         "ST-639": [],
+        "ST-637": [],
+        "ST-638": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -1036,6 +1038,8 @@ ROUNDS[150] = {
         "ST-635": "DONE: trang docs/xu-ly-rand-va-bam.md; smoke 106, docs 277/70",
         "ST-636": "DONE: trang docs/xu-ly-cli-va-moi-truong.md; smoke 106, docs 277/70",
         "ST-639": "DONE: goi y x++/x--; lang_it 693; gate PASS",
+        "ST-637": "DONE: trang docs/xu-ly-danh-sach.md; smoke 118, docs 283/72",
+        "ST-638": "DONE: trang docs/xu-ly-so-va-tien.md; smoke 118, docs 283/72",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

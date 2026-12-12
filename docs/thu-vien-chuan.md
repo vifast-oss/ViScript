@@ -181,6 +181,7 @@ fn main():
 
 Mẫu đầy đủ: [`../vi-du/danh-sach-nang-cao.vis`](../vi-du/danh-sach-nang-cao.vis),
 [`../vi-du/thong-ke.vis`](../vi-du/thong-ke.vis), [`../vi-du/danh-sach.vis`](../vi-du/danh-sach.vis).
+Hướng dẫn thực hành list/map/set (pipeline, sort_by, group_by/frequency, biên, COW, set): [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
 
 ### 4.3. JSON, TOML, CSV, INI
 
