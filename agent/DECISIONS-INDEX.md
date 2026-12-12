@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-639`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-640`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **628** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **629** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -642,3 +642,4 @@
 | VD-637 | Sóng ST-557: hai API mới `fs.remove_dir` / `fs.remove_all` (API-STD 342) | đã chốt | 9255 |
 | VD-638 | Sóng ST-558 F5: FastOp gộp 10 lệnh `acc += m[prefix + str(idx % c)]` (mapbench) | đã chốt | 9264 |
 | VD-639 | Sóng ST-559 F6: FastOp gộp 18 lệnh dựng khoá + `m.get(k) ?? def` + cộng (map_lookup) | đã chốt | 9272 |
+| VD-640 | Sóng ST-559b F7: FastOp gộp 13 lệnh `acc += m[str(k)] ?? def` với map/acc global (opt-bench) | đã chốt | 9280 |

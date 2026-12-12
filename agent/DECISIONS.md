@@ -9276,3 +9276,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`, median 9): `map_lookup` **21→12 ms (−42,9%)**; `mapbench/opt-bench/listbench/trim-matches/writebench/fib_rec/sieve` **0,0%**; stdout không đổi.
 - **Test**: 2 test (hit 100+40=140, miss giữ 100 + key đúng; bail x âm và giá trị không int, steps=0, acc/key không đổi); gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 70,6 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; API-STD 342; không dep mới.
+
+### VD-640 — Sóng ST-559b F7: FastOp gộp 13 lệnh `acc += m[str(k)] ?? def` với map/acc global (opt-bench) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `opt-bench` (~17–21 ms) có `tong` và `m` là **biến toàn cục** (slot `32769`/`32768`), key dựng bằng `Interp(1)` từ int local; `MapGetCoalesceInt` cũ chỉ nhận map/key **local** nên tail 13 lệnh vẫn chạy từng lệnh.
+- **Vá**: FastOp RAM `MapGetInterpAddAssignToSlot { map, key, acc, map_global, acc_global, def, w_hit, w_miss }` cho 13 lệnh `LoadLocal(acc); LoadLocal(map); LoadLocal(k); Interp(1); CallMethod(get,1); Dup; JumpIfNone(3); UnwrapOpt; Jump(3); Pop; Const(def); Bin(Add); Assign(acc)`. Map/acc đọc-ghi qua `vm.globals` khi slot ≥ `GLOBAL_SLOT_BASE`; `k` phải local int. Giá trị không `int`/tràn add ⇒ bail không commit giữ `VS0501`/`VS0507`; hai nhánh đúng **11 bước**, budget tách `w_hit`/`w_miss`.
+- **A/B release `ps`** (`taskset -c 2`, median 9): `opt-bench` **17→9 ms (−47,1%)**; `mapbench/map_lookup/listbench/trim-matches/writebench/fib_rec/sieve` **0,0%**; stdout không đổi.
+- **Test**: 2 test (local hit/miss/âm `-7`; global hit 100+40=140) — gate `--fast` PASS sau khi dọn `/tmp` đầy đĩa (lỗi `Disk quota exceeded` của `vis-up`, không phải logic); `vis-diff 100000` **lech=0** (seed `3523158054`, 69,0 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; API-STD 342; không dep mới.
