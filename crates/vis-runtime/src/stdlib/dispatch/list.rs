@@ -552,6 +552,72 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let bat = xs.len().saturating_sub(n);
             Ok(Value::list(xs[bat..].to_vec()))
         }
+        // **ST-585 (VD-656)**: `drop_last` — bỏ `n` phần tử cuối; `n < 0` trap,
+        // `n == 0` ⇒ bản sao, `n >= len` ⇒ `[]`.
+        StdId::ListDropLast => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let n = so(name, &args[1], 1, span)?;
+            if n < 0 {
+                return Err(loi(
+                    format!("`{name}`: số phần tử `n` phải ≥ 0, được {n}"),
+                    span,
+                ));
+            }
+            let Ok(n) = usize::try_from(n) else {
+                return Ok(Value::list(Vec::new()));
+            };
+            let giu = xs.len().saturating_sub(n);
+            Ok(Value::list(xs[..giu].to_vec()))
+        }
+        // **ST-585 (VD-656)**: `split_at` — `0..=len` hợp lệ, âm/vượt trap `VS0501`;
+        // trả `[trái, phải]`, cả hai là danh sách mới.
+        StdId::ListSplitAt => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let i = so(name, &args[1], 1, span)?;
+            let Ok(i) = usize::try_from(i) else {
+                return Err(loi(
+                    format!("`{name}`: chỉ số ngoài phạm vi (độ dài {})", xs.len()),
+                    span,
+                ));
+            };
+            if i > xs.len() {
+                return Err(loi(
+                    format!("`{name}`: chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
+                    span,
+                ));
+            }
+            Ok(Value::list(vec![
+                Value::list(xs[..i].to_vec()),
+                Value::list(xs[i..].to_vec()),
+            ]))
+        }
+        // **ST-585 (VD-656)**: `repeat` — `n < 0` trap; cap `len * n ≤ 10^7` phần tử
+        // (như `str.repeat`) để không cấp phát khổng lồ.
+        StdId::ListRepeat => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let n = so(name, &args[1], 1, span)?;
+            if n < 0 {
+                return Err(loi(
+                    format!("`{name}`: số lần lặp phải ≥ 0, được {n}"),
+                    span,
+                ));
+            }
+            let Ok(n) = usize::try_from(n) else {
+                return Err(loi(format!("`{name}`: kết quả quá lớn"), span));
+            };
+            let tong = xs.len().saturating_mul(n);
+            if tong > 10_000_000 {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({tong} phần tử > 10^7)"),
+                    span,
+                ));
+            }
+            let mut out = Vec::with_capacity(tong);
+            for _ in 0..n {
+                out.extend_from_slice(xs);
+            }
+            Ok(Value::list(out))
+        }
         // **ST-575 (VD-650)**: `sum_by` — cộng khoá `int` có kiểm tràn (`VS0507`),
         // khoá khác `int` ⇒ trap `VS0501`; rỗng ⇒ `0`.
         StdId::ListSumBy => {

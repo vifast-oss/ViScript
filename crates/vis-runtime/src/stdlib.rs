@@ -177,7 +177,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListFind | StdId::ListPosition | StdId::ListAny | StdId::ListAll
         | StdId::ListStdev | StdId::ListCount | StdId::ListTakeWhile
         | StdId::ListDropWhile | StdId::ListMinBy | StdId::ListMaxBy
-        | StdId::ListRemoveAt | StdId::ListSumBy | StdId::ListInsert | StdId::ListTakeLast => {
+        | StdId::ListRemoveAt | StdId::ListSumBy | StdId::ListInsert | StdId::ListTakeLast
+        | StdId::ListDropLast | StdId::ListSplitAt | StdId::ListRepeat => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
@@ -264,6 +265,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::SqliteLastInsertRowid | StdId::SqliteChanges
         | StdId::SqliteBegin | StdId::SqliteCommit | StdId::SqliteRollback
         | StdId::SqliteInTransaction | StdId::SqliteTables | StdId::SqliteAsInt
+        | StdId::SqliteAsStr | StdId::SqliteAsFloat
         | StdId::SqliteTableExists | StdId::SqliteIndexExists
         | StdId::SqliteColumns | StdId::SqliteIndexes | StdId::SqliteSchemaSql
         | StdId::SqliteIndexColumns | StdId::SqlitePrimaryKeys

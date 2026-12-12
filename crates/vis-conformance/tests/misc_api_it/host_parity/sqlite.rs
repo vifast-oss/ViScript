@@ -56,6 +56,9 @@ fn main():
                     print("cell={hien(rs.rows[0][0])} {hien(rs.rows[0][1])}")
                     print("as_int-int=" + str(sqlite.as_int(rs.rows[0][0])))
                     print("as_int-text=" + str(sqlite.as_int(rs.rows[0][1])))
+                    print("as_str-text=" + str(sqlite.as_str(rs.rows[0][1])))
+                    print("as_str-int=" + str(sqlite.as_str(rs.rows[0][0])))
+                    print("as_float-int=" + str(sqlite.as_float(rs.rows[0][0])))
                 Err(e): print("query loi {e.message}")
             match sqlite.query_one(h, "SELECT a FROM t WHERE a = ?", [SqlValue.Integer(9)]):
                 Ok(rs): print("q0={rs.rows.len()}")
@@ -143,6 +146,9 @@ fn sqlite_dml_va_giao_dich_parity() {
             "cell=int(1) text(mot)",
             "as_int-int=Some(1)",
             "as_int-text=None",
+            "as_str-text=Some(mot)",
+            "as_str-int=None",
+            "as_float-int=None",
             "q0=0",
             "q1=1 int(1)",
             "explain cols=[id, parent, notused, detail] co-plan=true",

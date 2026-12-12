@@ -268,6 +268,33 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 _ => Ok(Value::none()),
             }
         }
+        // **ST-585 (VD-656)**: `as_str` chỉ `Text`; `as_float` chỉ `Real` (không ép Integer).
+        StdId::SqliteAsStr => {
+            let Some((e, variant, a)) = args[0].as_enum() else {
+                return Err(loi(format!("`{name}`: đối số cần `SqlValue`"), span));
+            };
+            if e != "SqlValue" {
+                return Err(loi(format!("`{name}`: đối số cần `SqlValue`"), span));
+            }
+            match (variant.as_str(), a.first()) {
+                ("Text", Some(Value::Str(s))) => Ok(Value::opt(Some(Value::Str(s.clone())))),
+                _ => Ok(Value::none()),
+            }
+        }
+        StdId::SqliteAsFloat => {
+            let Some((e, variant, a)) = args[0].as_enum() else {
+                return Err(loi(format!("`{name}`: đối số cần `SqlValue`"), span));
+            };
+            if e != "SqlValue" {
+                return Err(loi(format!("`{name}`: đối số cần `SqlValue`"), span));
+            }
+            match (variant.as_str(), a.first()) {
+                ("Real", Some(Value::Float(f))) if f.is_finite() => {
+                    Ok(Value::opt(Some(Value::Float(*f))))
+                }
+                _ => Ok(Value::none()),
+            }
+        }
         _ => unreachable!("dispatch::sqlite::goi chỉ nhận StdId::Sqlite*"),
     }
 }

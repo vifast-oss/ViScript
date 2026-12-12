@@ -1128,7 +1128,7 @@ fn s4_lien_thong_vis_release_pack_dir_cai_bang_visup() {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(rel_dir.join(vn), std::fs::Permissions::from_mode(0o755));
     }
-    let fake_script = "#!/usr/bin/env bash\nif [ \"${1:-}\" = \"build\" ]; then exit 0; fi\necho \"cargo 1.100.0 (fake)\"\n";
+    let fake_script = "#!/usr/bin/env bash\nif [ \"${1:-}\" = \"build\" ]; then exit 0; fi\n# Phải đạt `rust-version` của workspace, nếu không vis-release rơi về cargo thật\n# và build lạnh vào target-fake (test timeout).\necho \"cargo 1.100.1 (fake)\"\n";
     std::fs::write(&fake_cargo, fake_script).unwrap();
     #[cfg(unix)]
     {

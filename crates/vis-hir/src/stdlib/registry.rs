@@ -519,6 +519,12 @@ std_registry! {
     RegexGroup => "regex.group": [Ty::Str, Ty::Str, Ty::Int] -> Ty::ResultOptStrErr,
     SqliteAsInt => "sqlite.as_int": [Ty::SqlValue] -> Ty::OptInt,
     ListTakeLast => "list.take_last": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::Var(0)),
+    // ----- ST-585 (VD-656): tiện ích list đối xứng + SqlValue có kiểu -----
+    ListDropLast => "list.drop_last": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::Var(0)),
+    ListSplitAt => "list.split_at": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::List(&Ty::Var(0))),
+    ListRepeat => "list.repeat": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::Var(0)),
+    SqliteAsStr => "sqlite.as_str": [Ty::SqlValue] -> Ty::OptStr,
+    SqliteAsFloat => "sqlite.as_float": [Ty::SqlValue] -> Ty::OptFloat,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
