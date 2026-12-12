@@ -85,6 +85,21 @@ test fn cong_dung():
 
 `vis check` nhận nhiều **tệp**, không nhận thư mục; `vis fmt` nhận cả thư mục (đệ quy).
 
+### 4.1. Tự chạy lại khi sửa: `vis watch`
+
+```sh
+vis watch check src/app.vis          # sửa tệp ⇒ chạy lại vis check
+vis watch test test/sem              # theo dõi cả thư mục test
+vis watch run app.vis -- --port 8080 # đối số sau -- chuyển cho chương trình
+vis watch --once check src/app.vis   # CI: chạy một lần, trả mã thoát
+```
+
+Watcher quét **metadata** (đường dẫn + `mtime` + kích thước; thư mục đệ quy, bỏ
+`target`/`.git`/`.vis`/`node_modules`), gộp thay đổi liên tiếp bằng debounce rồi chạy lại **cùng
+binary `vis`**; thông báo watcher ra **stderr**, stdout thuộc chương trình con. `--poll` mặc định
+300 ms (tối thiểu 50); `--once` không vòng lặp; Ctrl-C để dừng.
+
+
 ## 5. Cổng CI tối thiểu
 
 ```bash
