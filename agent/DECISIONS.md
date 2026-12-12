@@ -9155,3 +9155,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hệ quả có chủ đích**: elem cụ thể ⇒ `a:int`, `a.upper()` `VS0403`, `a + "s"` `VS0414`; elem chưa suy/generic ⇒ predicate `Unknown` được chấp nhận (không kiểm được thân, runtime phân xử) — đây là carve hẹp, không nới cho elem cụ thể. Free-use không biên giữ hợp đồng #242 (`fn(x): print(x == 1)` vẫn chạy).
 - **Đóng nợ**: **#251 `mở → đóng`**; SO-NO **251 = 6 mở / 240 đóng / 0 VS3 / 4 không làm / 1 điều hướng**. #237 (xét-hết tại instantiation) **vẫn mở**, không gộp.
 - **Bằng chứng**: `lang_it 631` (8 test mới `st530_lambda_ctx`), `stdlib_it 350`, `gate --fast` PASS, `vis-diff 100000 lech=0` (seed `3523158054`). Bất biến: 0 `unsafe`; VBC1=2; Value 32 B; API-STD 331/26; tag/release PAUSED.
+
+### VD-626 — Sóng ST-532: tách ô đích cho `set.add/remove` ở interp (A/B thật) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit perf cặp VD-511. Muse đo `a = a.add(i)` 8k trên interp **329–395 ms** trong khi VM ~1 ms; Iceman đề xuất fusion VM `listbench` (+5–15%, phức tạp hơn). Hai bên xung đột ứng viên — phiên chính đo lại: mục Muse rõ và rẻ hơn nên làm trước; fusion VM chuyển Sóng ST-538 (thiết kế cặp đôi).
+- **Gốc**: guard tách ô ở `crates/vis-interp/src/interp/goi_ham.rs` chỉ nhận `Value::Map` + `insert|remove|merge` (VD-561); `set.add/remove` rơi vào `Rc::make_mut` chép cả set + chỉ mục mỗi vòng ⇒ O(n²) ở interp.
+- **Patch**: mở rộng guard thêm `(Value::Set(_), "add" | "remove")`, dùng `tach_o`/`tach_neu_cung_rc` sẵn có. Alias khác giữ `strong_count > 1` nên vẫn CoW đúng ngữ nghĩa giá trị; `let b = a.add(x)` (không tự gán) không đổi `a`.
+- **A/B release (`ps`, 5 lần, `--interp`)**:
+  - micro `set.add 8k`: **332 → 3 ms** (−99%);
+  - micro add 8k + remove 7999: **636 → 76 ms** (−88%);
+  - `bin/vis-bench-compare --only set_ops`: interp runtime **10,53 → 2,93 ms** (−72%), wall **13,01 → 5,86 ms** (−55%); VM không đổi (0,65–0,85 ms).
+- **Test**: `lang_it/st532_set_cow.rs` 5 ca (alias add/remove, không tự gán, idempotent, chuỗi xen kẽ) interp≡VM; `lang_it 636`; `vis-diff 100000 lech=0`.
+- **Không đổi**: VBC1/ABI/Value 32 B/API-STD 331; không dep mới.
+- **Tiếp**: ST-538 fusion VM `listbench` (chờ Iceman chốt shape/ước tính); ST-536 6 hàm `math.*` hyperbolic + `exp2` (thống nhất Iceman/Muse = 6, hoãn `log(x,base)`/`list.first/last`).

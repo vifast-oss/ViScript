@@ -2940,3 +2940,6 @@ APPROVED 2026-11-14 Agent 0
 | ST-530 | **(Sóng ST-530 · `VD-625`) contextual typing cho lambda HOF (`list`/`stream` `map/filter/any/all/find/each`) + lan `Unknown` qua toán tử; đóng #251** | ST-531a / VD-625 | 1 ngày | DONE | DONE: `muc_tieu_lambda` + `toan_tu`/`kieu_nut(Bin)`; 8 test `st530_lambda_ctx`; diff 100k lech=0 |
 | ST-530a | **(Sóng ST-530 · `VD-625`) thi công A+B + test đỏ-trước + gate/diff; đóng #251** | ST-530 / VD-625 | 1 ngày | DONE | DONE: lang_it 631, stdlib_it 350; gate PASS; vis-diff 100000 lech=0 |
 | ST-530b | **(Sóng ST-530 · `VD-625`) báo cáo R143 (gộp ST-531+ST-530), cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-530a / VD-625 | 0,5 ngày | DONE | DONE: R143; report-check 1068 hàng QUEUE |
+| ST-532 | **(Sóng ST-532 · `VD-626`) perf interp: tách ô đích `set.add/remove` (mẫu VD-561), hết O(n²)** | ST-530b / VD-626 | 0,5 ngày | DONE | DONE: micro 8k 332→3 ms; set_ops 10,53→2,93 ms; VM 0 đổi |
+| ST-532a | **(Sóng ST-532 · `VD-626`) thi công + test alias CoW + A/B release + gate/diff** | ST-532 / VD-626 | 0,5 ngày | DONE | DONE: 5 test `st532_set_cow`; lang_it 636; diff 100k lech=0; gate PASS |
+| ST-532b | **(Sóng ST-532 · `VD-626`) báo cáo R144, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-532a / VD-626 | 0,5 ngày | READY | R144 sau gate |
