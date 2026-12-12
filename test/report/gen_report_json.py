@@ -883,6 +883,62 @@ ROUNDS[146] = {
     },
     "license": "# R146 — ViScript, vòng 146 (list/map + F2 fusion + ví dụ + i18n chốt) — sinh bởi gen_report_json.py\n",
 }
+# **R147**: fs.remove_dir/remove_all + F3..F7 FastOp + parity/docs.
+ROUNDS[147] = {
+    "head": "cb1e4b8b",
+    "build_id": "R147-viscript-2026-12-12",
+    "commits": {
+        "ST-553b": ["9201ca5d"],
+        "ST-555a": ["3cd12e9c"],
+        "ST-554a": ["6b7fabb6"],
+        "ST-556a": ["0e38bec7"],
+        "ST-557a": ["627f4f49"],
+        "ST-558a": ["ac2ebbc7"],
+        "ST-559a": ["9d95d806"],
+        "ST-559b": ["cb1e4b8b"],
+    },
+    "overrides": {},
+    "blocked_mode": "raw",
+    "notes": {
+        "ST-553b": "DONE 9201ca5d: parity method first/last/get trong st553_common",
+        "ST-555a": "DONE 3cd12e9c: đồng bộ 340/VD-634 + docs-check 220 liên kết",
+        "ST-554a": "DONE 6b7fabb6: bitmap BMP trim_matches; trim-matches VM 22→8 ms (−63,6%); 0 hồi quy; gate PASS, diff 100k lech=0",
+        "ST-556a": "DONE 0e38bec7: FastOp UnwrapOrConstInt; opt-bench 20→17 ms (−15%); 3 unit test; gate PASS, diff 100k lech=0",
+        "ST-557a": "DONE 627f4f49: fs.remove_dir/remove_all API 342 + openat/mock/symlink; 2 ca interp≡VM; host-parity 85; gate PASS, diff 100k lech=0",
+        "ST-558a": "DONE ac2ebbc7: FastOp gộp 10 lệnh mapbench 16→5 ms (−68,8%); 3 unit test; gate PASS, diff 100k lech=0",
+        "ST-559a": "DONE 9d95d806: FastOp gộp 18 lệnh map_lookup 21→12 ms (−42,9%); 2 test; gate PASS, diff 100k lech=0",
+        "ST-559b": "DONE cb1e4b8b: FastOp gộp 13 lệnh opt-bench 17→9 ms (−47,1%); 2 test; gate PASS, diff 100k lech=0",
+    },
+    "blocked_q": {
+        "ST-526b": "Hoãn kỹ thuật: chuyển nợ #251 — đã đóng ở ST-530a; dòng giữ trạng thái lịch sử BLOCKED.",
+    },
+    "gates": {
+        "fast": "PASS",
+        "full": "—",
+        "nightly": "—",
+        "note": "Gate --fast PASS trên ps tại ST-556/557/558/559/559b; smoke 132/132; host-parity 13/13; psvn hoãn theo VD-618.",
+    },
+    "sim": {
+        "seeds": 0,
+        "failures": 0,
+        "diff_seeds": [3523158054],
+        "note": "vis-diff 100000 lech=0 ×6: F3 72,7 s, F4 71,0 s, ST-557 69,9 s, F5 69,4 s, F6 70,6 s, F7 69,0 s.",
+    },
+    "coverage": {
+        "tokens": 0,
+        "fixtures": 590,
+        "note": "trim 27 ca; st557_fs_remove 2 ca; fast_* 7 ca; API-STD 342 khớp registry; SO-NO 252 = 6 mở / 241 đóng.",
+    },
+    "perf": {
+        "baseline": "Release ps, taskset -c 2, median 7–9: mapbench 16→5 ms; map_lookup 21→12 ms; opt-bench 17→9 ms; trim-matches 22→8 ms.",
+        "host": "ps (Linux x86_64), release",
+        "linux_gate": "PASS: F3 −63,6%; F4 −15%; F5 −68,8%; F6 −42,9%; F7 −47,1%; các bench control 0,0%.",
+        "windows_gate": "—: psvn hoãn theo VD-618.",
+        "tags": "v0.4.0 vẫn Latest; không tag mới (PAUSED).",
+        "note": "Bốn FastOp chỉ trong RAM, VBC1=2; API 342.",
+    },
+    "license": "# R147 — ViScript, vòng 147 (fs.remove_dir/remove_all + F3..F7 FastOp) — sinh bởi gen_report_json.py\n",
+}
 # **R145**: docs SQLite/Net/FS + ST-543 perf + ST-546/549 soundness + ST-538 VM fusion.
 ROUNDS[145] = {
     "head": "29261027",
