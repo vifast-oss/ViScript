@@ -89,6 +89,11 @@ impl<'a> Checker<'a> {
                 ham.push((i, that.clone()));
                 continue;
             }
+            // **ST-685 (VD-737)**: gợi ý cụ thể cho hai "chối oan" hay gặp thay vì câu
+            // "cần float, được int" chung: `list[int]` cho hàm thống kê và `int` cho `math.*`.
+            if self.goi_y_kieu(ngan, mong, that, span) {
+                continue;
+            }
             self.hop_nhat(
                 &mong.sang_type(),
                 that,
@@ -574,5 +579,52 @@ pub(super) fn kiem_khoa_rieng(c: &mut Checker, full: &str, that: &Type, span: vi
             ),
             span,
         );
+    }
+}
+
+impl Checker<'_> {
+    /// **ST-685 (VD-737)** — thay câu `VS0412` chung bằng gợi ý đúng khi chỉ lệch
+    /// `list[float]` ↔ `list[int]` hoặc `float` ↔ `int` ở các hàm hay gặp. Trả `true` khi
+    /// đã phát chẩn đoán (người gọi bỏ qua `hop_nhat` để không lặp).
+    fn goi_y_kieu(
+        &mut self,
+        ngan: &str,
+        mong: &vis_hir::stdlib::Ty,
+        that: &Type,
+        span: vis_syntax::Span,
+    ) -> bool {
+        if let vis_hir::stdlib::Ty::List(inner) = mong {
+            if matches!(**inner, vis_hir::stdlib::Ty::Float)
+                && matches!(that, Type::List(e) if matches!(**e, Type::Int))
+            {
+                self.diag(
+                    MISMATCH,
+                    format!(
+                        "`std.{ngan}`: cần `list[float]`, được `list[int]` — gợi ý: `xs.map(x => float(x))`"
+                    ),
+                    span,
+                );
+                return true;
+            }
+        }
+        if matches!(mong, vis_hir::stdlib::Ty::Float) && matches!(that, Type::Int) {
+            let goi_y = match ngan {
+                "math.abs" => " — dùng `math.abs_int`",
+                "math.min" => " — dùng `math.min_int`",
+                "math.max" => " — dùng `math.max_int`",
+                "math.clamp" => " — dùng `math.clamp_int`",
+                "math.signum" => " — dùng `math.signum_int`",
+                "math.pow" => " — luỹ thừa `int` dùng toán tử `**`",
+                "str.to_fixed" => " — dùng `float(n)`",
+                _ => return false,
+            };
+            self.diag(
+                MISMATCH,
+                format!("`std.{ngan}`: cần `float`, được `int`{goi_y}"),
+                span,
+            );
+            return true;
+        }
+        false
     }
 }
