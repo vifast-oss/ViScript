@@ -9268,3 +9268,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`, median 9): `mapbench` **16→5 ms (−68,8%)**; `map_lookup/opt-bench/listbench/trim-matches/writebench/fib_rec/sieve` **0,0%**; stdout không đổi.
 - **Test**: 3 unit `fast_map_index_*` (hit 100+42=142; miss bail steps=0; idx âm bail) — tách `vm/tests_fastops.rs` giữ R1; gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 69,4 s).
 - **Không đổi**: VBC1/ABI/Value 32 B; API-STD 342; không dep mới.
+
+### VD-639 — Sóng ST-559 F6: FastOp gộp 18 lệnh dựng khoá + `m.get(k) ?? def` + cộng (map_lookup) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: `map_lookup` (~17–22 ms) có vòng nóng pc40–63: PRNG `MulRemConstAssign`, rồi 18 lệnh `Const("k"); LoadLocal(x); LoadLocal(n); Rem; Interp(2); StoreLocal(key); LoadLocal(sum); LoadLocal(map); LoadLocal(key); CallMethod(get,1); Dup; JumpIfNone; UnwrapOpt; Jump; Pop; Const(0); Add; Assign(sum)`. FastOp cũ chỉ phủ 9 lệnh `m.get(k) ?? def`, còn dựng khoá chạy từng lệnh.
+- **Vá**: FastOp RAM `MapGetInterpRemAddAssignToSlot { x, n, key, map, acc, ci, def, w_hit, w_miss }` cho đúng 18 lệnh. Matcher kiểm `in_edges` thủ công cho hai nhảy nội bộ (`pc+11→pc+14`, `pc+13→pc+16`), mọi slot local, `CallMethod` là `get`. Exec: `x >= 0 && n > 0` (âm/0 ⇒ bail giữ `%`/trap chuẩn), dựng khoá `prefix + itoa(x % n)`, ghi lại slot key đúng ngữ nghĩa; miss ⇒ `def`; giá trị không `int`/tràn add ⇒ **bail không commit** để đường chuẩn giữ `VS0501`/`VS0507` + span. Cả hai nhánh đều đúng **16 bước**, budget tách `w_hit`/`w_miss`.
+- **A/B release `ps`** (`taskset -c 2`, median 9): `map_lookup` **21→12 ms (−42,9%)**; `mapbench/opt-bench/listbench/trim-matches/writebench/fib_rec/sieve` **0,0%**; stdout không đổi.
+- **Test**: 2 test (hit 100+40=140, miss giữ 100 + key đúng; bail x âm và giá trị không int, steps=0, acc/key không đổi); gate `--fast` PASS; `vis-diff 100000` **lech=0** (seed `3523158054`, 70,6 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; API-STD 342; không dep mới.
