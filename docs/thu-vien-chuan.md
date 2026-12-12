@@ -5,8 +5,9 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **331 hàm / 26 module** (`API-STD = 331`, sau `ST-528a/VD-622`
-thêm `math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`, tiếp nối
+Mốc hiện tại trên `main`: **337 hàm / 26 module** (`API-STD = 337`, sau `ST-536/VD-627`
+thêm `math.sinh/cosh/asinh/acosh/atanh/exp2`, tiếp nối `ST-528a/VD-622`
+(`math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`), tiếp nối
 `ST-525a/VD-619` (`math.signum`/`math.is_finite`/`bytes.from_hex`), `bytes.from_list` ở
 `ST-521c/VD-614`, `regex.escape`/`json.decode_lines` ở `ST-519a` và `str.slice`/`list.slice`
 ở `ST-518a`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
@@ -86,7 +87,7 @@ fn main():
 | `std.time` | Thời gian UTC | `now_ms`, `from_utc`, `format_utc`, `parse_utc`, `parse_duration`, `format_duration`, `sleep_ms` |
 | `std.url` | URL/query | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_all`, `split`, `captures`, `captures_all`, `escape` |
-| `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `cbrt`, `tanh`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
+| `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `exp2`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
 | `std.bytes` | Byte thô | `from_str`, `from_list`, `from_hex`, `to_str`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
 | `std.crypto` | Băm/HMAC | `sha256`, `sha512`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode` |
 | `std.base64` | Base64 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |
@@ -340,6 +341,9 @@ hyperbolic; `signum` giữ `±0.0`, `is_finite` bù `is_inf`/`is_nan`.
 Biên IEEE (đã đo): `atan(±inf)=±π/2`, `atan(NaN)=NaN`, miền `(-π/2, π/2)`;
 `atan2` chọn đúng góc phần tư; `cbrt(-0.0)=-0.0` (`1/cbrt(-0.0)=-inf`), `cbrt(NaN)=NaN`;
 `tanh(-inf)=-1`, `tanh(+inf)=1`; `signum(NaN)=NaN`, `signum(±inf)=±1`.
+Hyperbolic/exp2 (ST-536): `sinh/asinh` giữ dấu `-0.0`, `sinh(±inf)=±inf`; `cosh(0)=1`,
+`cosh(±inf)=+inf`; `acosh(x<1)=NaN`, `acosh(1)=+0.0`; `atanh(±1)=±inf`, `atanh(|x|>1)=NaN`;
+`exp2(10)=1024`, `exp2(1024)=+inf`, `exp2(-inf)=+0.0`.
 
 ```python
 use std.json

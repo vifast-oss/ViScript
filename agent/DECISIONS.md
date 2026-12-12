@@ -9168,3 +9168,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Test**: `lang_it/st532_set_cow.rs` 5 ca (alias add/remove, không tự gán, idempotent, chuỗi xen kẽ) interp≡VM; `lang_it 636`; `vis-diff 100000 lech=0`.
 - **Không đổi**: VBC1/ABI/Value 32 B/API-STD 331; không dep mới.
 - **Tiếp**: ST-538 fusion VM `listbench` (chờ Iceman chốt shape/ước tính); ST-536 6 hàm `math.*` hyperbolic + `exp2` (thống nhất Iceman/Muse = 6, hoãn `log(x,base)`/`list.first/last`).
+
+### VD-627 — Sóng ST-536: 6 hàm `math.*` hyperbolic + exp2, API-STD 331→337 *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: yêu cầu “thêm thư viện thường dùng”. Cặp VD-511 rà `agent/API-STD.txt`: `std.math` đã có `tanh` nhưng thiếu hyperbolic còn lại và `exp2`. Muse đề xuất 7 hàm (thêm `log(x, base)`); Iceman loại `log` (dễ nhầm thứ tự đối số với `ln/log2/log10`, chưa có nhu cầu) — giữ **6 hàm cả hai cùng ủng hộ**.
+- **Thêm** (append **cuối** `registry.rs` sau `StrIsAlphabetic` để giữ nguyên `index()` cũ): `math.sinh`, `math.cosh`, `math.asinh`, `math.acosh`, `math.atanh`, `math.exp2` — đều `(float) -> float`, Rust `f64`, không host/dep.
+- **Ngữ nghĩa IEEE**: `sinh/asinh` giữ `-0.0`, `sinh(±inf)=±inf`; `cosh(0)=1`, `cosh(±inf)=+inf`; `acosh(x<1)=NaN`, `acosh(1)=+0.0`; `atanh(±1)=±inf`, `atanh(|x|>1)=NaN`; `exp2(1024)=+inf`, `exp2(-inf)=+0.0`. Không trap.
+- **Đồng bộ**: `stdlib.rs` route, `dispatch/math.rs` arm, `stdid_tests` **331→337**, `agent/API-STD.txt` 6 dòng, `docs/thu-vien-chuan.md`/`CHEAT-SHEET`/`COMPATIBILITY`/`SPEC`/`web/guide/tra-cuu.html` (40 hàm math).
+- **Hoãn**: `math.log(x, base)` (Iceman phản đối, cần nhu cầu thật); `list.first/last` (thiếu kiểu `Option` sạch cho registry, trap-empty sẽ đổi kỳ vọng an toàn); `str.split_at` (lệch nghĩa byte/panic scalar).
+- **Bằng chứng**: `stdlib_it 351` (test mới `math_hyperbolic_va_exp2`, 16 assert), `api_std_khop_code` PASS, `vis-docs-check OK`, `gate --fast` PASS, `vis-diff 100000 lech=0`.
+- **Bất biến**: 0 `unsafe`; VBC1=2; Value 32 B; API-CODES=57; 1 dep ngoài; tag/release PAUSED.

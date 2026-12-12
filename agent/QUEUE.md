@@ -2943,3 +2943,6 @@ APPROVED 2026-11-14 Agent 0
 | ST-532 | **(Sóng ST-532 · `VD-626`) perf interp: tách ô đích `set.add/remove` (mẫu VD-561), hết O(n²)** | ST-530b / VD-626 | 0,5 ngày | DONE | DONE: micro 8k 332→3 ms; set_ops 10,53→2,93 ms; VM 0 đổi |
 | ST-532a | **(Sóng ST-532 · `VD-626`) thi công + test alias CoW + A/B release + gate/diff** | ST-532 / VD-626 | 0,5 ngày | DONE | DONE: 5 test `st532_set_cow`; lang_it 636; diff 100k lech=0; gate PASS |
 | ST-532b | **(Sóng ST-532 · `VD-626`) báo cáo R144, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-532a / VD-626 | 0,5 ngày | READY | R144 sau gate |
+| ST-536 | **(Sóng ST-536 · `VD-627`) 6 hàm `math.sinh/cosh/asinh/acosh/atanh/exp2`, API-STD 331→337** | ST-532b / VD-627 | 0,5 ngày | DONE | DONE: append cuối registry; 16 assert parity; API/web/docs 337 |
+| ST-536a | **(Sóng ST-536 · `VD-627`) thi công + test parity + API-STD/docs/web + gate/diff** | ST-536 / VD-627 | 0,5 ngày | DONE | DONE: stdlib_it 351; api_std_khop_code PASS; gate PASS; diff 100k lech=0 |
+| ST-536b | **(Sóng ST-536 · `VD-627`) báo cáo R144, cập nhật ROADMAP/STATE/ACTIVE/QUEUE** | ST-536a / VD-627 | 0,5 ngày | READY | R144 sau gate |
