@@ -160,3 +160,27 @@ Bẫy thường gặp:
 - **`2**-1` trap `VS0501`** (mũ âm); `2**63` tràn `VS0507`.
 - **`list.sum_by` khoá phải `int`**; khoá `float` bị chối tại `check` (`VS0412`) — dùng
   `list.sum_float(xs.map(x => f(x)))` hoặc `sum_by` với khoá `int`.
+
+## 8. `size`: byte nguyên, chỉ làm tròn khi in
+
+- `size` lưu **số byte nguyên** (`i64`), không lưu số thực. `kb` = 1000, `kib` = 1024
+  (chỉ thang **literal**); hiển thị luôn theo thang thập phân `b kb mb gb tb`.
+- Mọi phép `+ - * / %` trên `size` làm trên byte nguyên — **không làm tròn từng bước**.
+  Chỉ lúc `print`/`show` mới in tối đa 2 chữ số lẻ (làm tròn nửa lên bằng số nguyên), nên
+  cộng nhiều số hạng vẫn chính xác đến byte; sai số chỉ ở lần in cuối, không tích lũy.
+- `1kib + 1kb = 2024b` in `2.02kb`; `1kb + 1kb = 2000b` in `2kb`. So sánh/`==` cũng trên
+  byte gốc (`1kib == 1024b`). Trộn `size` với `int` là `VS0414`; tràn `i64` trap `VS0507`,
+  chia 0 trap `VS0502`.
+
+```python
+fn main():
+    let tong = 1kib + 1kb + 500b
+    print(tong)                  # 2.52kb (2524 byte)
+    print(tong == 2524b)         # true — so trên byte gốc
+    let nho = 999b + 1b
+    print(nho)                   # 1kb
+    print(1kb * 1000 == 1mb)     # true — 1.000.000 byte chính xác
+```
+
+> Bẫy hiển thị: `999995b` in `1000kb` (không tự nhảy lên `1mb`); con số trên màn hình đã
+> làm tròn, còn giá trị trong biến vẫn nguyên từng byte.

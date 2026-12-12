@@ -3102,3 +3102,7 @@ APPROVED 2026-11-14 Agent 0
 | ST-688 | **(ST-688 · `VD-740`) trang `docs/xu-ly-tu-c.md`** | ST-687 / VD-740 | 0,4 ngày | DONE | DONE: 7 mục, 5 khối parity; 5 bẫy; Muse+Beam GO; docs 266/496 |
 | ST-689 | **(ST-689 · `VD-741`) kiểm kê check xanh nhưng trap** | ST-688 / VD-741 | 0,3 ngày | DONE | DONE: audit; 3 họ false-accept; P1+P2 → ST-690, P3/P4/P5 NO |
 | ST-690 | **(ST-690 · `VD-742`) chặn sớm lambda sai kiểu + arity map** | ST-689 / VD-742 | 0,4 ngày | DONE | DONE: 8 FnBool + khoá sort/min/max + map arity; 4 test cập nhật; gate PASS, diff lech=0 |
+| ST-691 | **(ST-691 · `VD-743`) gợi ý thuộc tính Java/JS** | ST-690 / VD-743 | 0,2 ngày | DONE | DONE: map.isEmpty/containsKey/put/getOrDefault + .len; 1 test; gate PASS, diff lech=0 |
+| ST-692 | **(ST-692 · `VD-744`) trang `docs/xu-ly-tu-kotlin.md`** | ST-691 / VD-744 | 0,4 ngày | DONE | DONE: 7 mục, 6 khối parity; Muse+Beam GO; docs 273/506 |
+| ST-693 | **(ST-693 · `VD-745`) sửa bảng lỗi theo audit** | ST-692 / VD-745 | 0,3 ngày | DONE | DONE: tách dòng bảng, VS0416/sum/VS0502/VS0413, hint mới; docs 273/506 |
+| ST-694 | **(ST-694 · `VD-746`) FAQ `size` từ comment** | ST-693 / VD-746 | 0,1 ngày | DONE | DONE: §8 xu-ly-so-va-tien, byte nguyên không tích lũy sai số; docs 273/506 |

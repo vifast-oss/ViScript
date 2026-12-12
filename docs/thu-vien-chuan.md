@@ -801,9 +801,9 @@ fn main():
 | `VS0301` không thấy hàm `std.x` | Thiếu `use std.x` hoặc sai tên hàm | Thêm `use`, đối chiếu `agent/API-STD.txt` |
 | `VS0604` thiếu quyền/host | `--strict-caps` chặn, hoặc chạy WASM không có host | Khai `cap` đúng, hoặc `--no-strict-caps` khi học |
 | `VS0414` `str` + `int` | Ghép chuỗi với số bằng `+` | Dùng f-string `"{x}"` hoặc `str(x)`; thông điệp đã kèm gợi ý |
-| `VS0414` toán tử cùng kiểu không hỗ trợ | `bool + bool`, `"a" - "b"`, `1.5 % 2.0` | Đổi phép/kiểu; thông điệp nay nêu rõ kiểu không hỗ trợ |
+| `VS0414` toán tử cùng kiểu không hỗ trợ | `bool + bool`, `"a" - "b"`, `1.5 % 2.0`, `1.5 // 2.0` | Đổi phép/kiểu; `//`/`%` float có gợi ý `math.floor(a/b)` / `a - math.floor(a/b)*b` |
 | `VS0412` so sánh thứ tự không hỗ trợ | `true < false` | Chỉ so được kiểu sắp được (số/`str`/`char`…); bool không sắp được |
-| `VS0416` range không phải `int` | `1.5..3.0`, `1mb..2mb` | Dùng range `int` hoặc `list`; `for` chỉ nhận range `int` |
+| `VS0416` range không phải `int` | `1.5..3.0`, `for … in 1mb..2mb` | Dùng range `int`; `let r = 1mb..2mb` qua check nhưng trap `VS0501` — kiểm đơn vị trước |
 | `VS0201` `import`/`def`/`class`/`f"..."` | Viết theo cú pháp Python | Dùng `use std.<module>`, `fn tên(...):`, `type`/`enum`, chuỗi nội suy trực tiếp |
 | `VS0301` `sorted`/`sum`/`min`/`max`/`zip`/`enumerate` | Gọi hàm dựng sẵn kiểu Python | `list.sort`/`list.sum`/`math.min`/`math.max`/`list.zip`; `enumerate` dùng method `xs.enumerate()` |
 | `VS0301` `println`/`null`/`range` | Tên quen từ Python/JS/Rust | Dùng `print(...)`, `None`, range `0..n`; thông điệp đã kèm gợi ý |
@@ -826,13 +826,32 @@ fn main():
 | `VS0412` `assert` cần `bool` | Viết `assert 1` / `assert true, 1` | Điều kiện phải `bool`, thông điệp (tuỳ chọn) phải `str`; viết `x != 0` thay vì `x` |
 | `VS0412` `s[i]` trên `str` | Viết chỉ số như list | Dùng `.chars()`, `.char_at(i)` hoặc `.slice(start, end)`; gợi ý trong thông điệp đã đúng |
 | `VS0412` `for` không duyệt được `int` | Viết `for i in n` thay vì range/list | Dùng `for i in 0..n:` (hoặc `list`/`str`/`map`/`set`/`stream`); thông điệp nêu kiểu duyệt được |
-| `VS0403` str `strip`/`length`/`size`/`isEmpty` | Method kiểu Python/JS/Java | `trim`, `len()` (byte)/`char_count()` (ký tự), `is_empty()`; gợi ý trong thông điệp |\n| `VS0403` str `startsWith`/`endsWith`/`indexOf`/`substring` | CamelCase kiểu Java/JS | `starts_with`, `ends_with`, `find`, `slice` |\n| `VS0403` str `toUpperCase`/`toLowerCase` | CamelCase kiểu Java | `upper()`/`lower()`; `equals` ⇒ `==` |\n| `VS0401` `s.replace(a, b, n)` | Kiểu Python (3 đối số) | Dùng `str.replace_n(s, a, b, n)` |\n| `VS0401` `s.split(sep, n)` | Kiểu Python (maxsplit) | Dùng `str.splitn(s, sep, n)` |\n| `VS0401` `s.find(sub, start)` | Kiểu Python (start) | Cắt trước bằng `str.slice(s, start, s.len())` rồi `find` |\n| `VS0401` `m.get(k, mặc_định)` | Kiểu Python (2 đối số) | Map dùng `get_or(k, mặc_định)`; list dùng `xs.get(i) ?? mặc_định` |
-| `VS0201` `if x in xs` | Toán tử `in` kiểu Python | Dùng `xs.contains(x)` (list/str), `st.has(x)` (set), `m.contains_key(k)` |\n| `VS0201` `x is None` | Toán tử `is` kiểu Python | Dùng `==`/`!=`, hoặc `match`/`??` cho `Option` |\n| `VS0201` `for i, v in xs` | Thiếu ngoặc quanh mẫu | Viết `for (i, v) in ...`; thông điệp nhắc sẵn |\n| `VS0403` str/list/map `.length`/`.size` | Đọc thuộc tính kiểu JS/Java | Gọi `len()`; thông điệp gợi ý sẵn |\n| `VS0403` list `.first`/`.last` | Đọc thuộc tính | Gọi `first()`/`last()` |\n| `VS0403` map `.keys`/`.values` | Đọc thuộc tính | Gọi `keys()`/`values()`; không gợi ý `["keys"]` sai |\n| `VS0412` set `contains` | Quen kiểu Java/JS | Dùng `has`; gợi ý nằm trong thông điệp |\n| `VS0403` list `append`/`extend`/`remove`/`pop` | Method kiểu Python/JS | `push`, `list.concat`, `list.remove_at`/`filter`, `last()`; gợi ý nằm trong thông điệp |
+| `VS0403` str `strip`/`length`/`size`/`isEmpty`/`len` | Method/thuộc tính kiểu Python/JS/Java | `trim`, `len()` (byte)/`char_count()` (ký tự), `is_empty()`; gợi ý trong thông điệp |
+| `VS0403` str `startsWith`/`endsWith`/`indexOf`/`substring` | CamelCase kiểu Java/JS | `starts_with`, `ends_with`, `find`, `slice` |
+| `VS0403` str `toUpperCase`/`toLowerCase` | CamelCase kiểu Java | `upper()`/`lower()`; `equals` ⇒ `==` |
+| `VS0401` `s.replace(a, b, n)` | Kiểu Python (3 đối số) | Dùng `str.replace_n(s, a, b, n)` |
+| `VS0401` `s.split(sep, n)` | Kiểu Python (maxsplit) | Dùng `str.splitn(s, sep, n)` |
+| `VS0401` `s.find(sub, start)` | Kiểu Python (start) | Cắt trước bằng `str.slice(s, start, s.len())` rồi `find` |
+| `VS0401` `m.get(k, mặc_định)` | Kiểu Python (2 đối số) | Map dùng `get_or(k, mặc_định)`; list dùng `xs.get(i) ?? mặc_định` |
+| `VS0201` `if x in xs` | Toán tử `in` kiểu Python | Dùng `xs.contains(x)` (list/str), `st.has(x)` (set), `m.contains_key(k)` |
+| `VS0201` `x is None` | Toán tử `is` kiểu Python | Dùng `==`/`!=`, hoặc `match`/`??` cho `Option` |
+| `VS0201` `for i, v in xs` | Thiếu ngoặc quanh mẫu | Viết `for (i, v) in ...`; thông điệp nhắc sẵn |
+| `VS0403` str/list/map `.length`/`.size` | Đọc thuộc tính kiểu JS/Java | Gọi `len()`; thông điệp gợi ý sẵn |
+| `VS0403` list `.first`/`.last` | Đọc thuộc tính | Gọi `first()`/`last()` |
+| `VS0403` map `.keys`/`.values` | Đọc thuộc tính | Gọi `keys()`/`values()`; không gợi ý `["keys"]` sai |
+| `VS0412` set `contains` | Quen kiểu Java/JS | Dùng `has`; gợi ý nằm trong thông điệp |
+| `VS0403` list `append`/`extend`/`remove`/`pop` | Method kiểu Python/JS | `push`, `list.concat`, `list.remove_at`/`filter`, `last()`; gợi ý nằm trong thông điệp |
 | `VS0403` list `indexOf`/`removeAt` | CamelCase kiểu Java/JS | Dùng `index_of`/`remove_at` (snake_case) |
+| `VS0403` map `isEmpty`/`containsKey`/`put`/`getOrDefault` | Tên method kiểu Java/JS | Dùng `is_empty()`/`has` hoặc `contains_key`/`insert`/`get_or`; gợi ý trong thông điệp |
 | `VS0403` map `items`/`update` | Method kiểu Python | Dùng `m.keys()` + `m[k]`; `map.merge(m, khác)` |
 | `VS0403` `map` không có trường `a` | Dùng `.a` cho map (chỉ bản ghi mới có trường) | Dùng `m["a"]`; thông điệp đã kèm gợi ý |
 | `VS0201` mong `:`, thật `=` trong `if`/`while` | Viết `=` thay vì `==` | So sánh dùng `==`; `=` chỉ dùng khi gán |
-| `VS0501` sai kiểu lúc chạy | Lambda chưa chú thích, hoặc `list.sum` nhận không phải `list[int]` | Chú thích lambda/đổi kiểu; đọc thông điệp nêu hàm + kiểu nhận |
+| `VS0501` sai kiểu lúc chạy | Lambda truyền qua biến (chưa chú thích) trả sai kiểu | Chú thích lambda/đổi kiểu; đọc thông điệp nêu hàm + kiểu nhận |
+| `VS0412` `list.sum` nhận không phải `list[int]` | `list.sum([1.5, 2.5])` | Method `xs.sum()` chạy với float; hoặc `list.sum_float(xs)` |
+| `VS0412` predicate/khoá sai kiểu | Lambda `partition/find/any/all/count/take_while/drop_while` trả ≠ `bool`; khoá `sort_by/min_by/max_by` là `bool`/list | Sửa lambda trả `bool` hoặc khoá so sánh được; thông điệp kèm gợi ý |
+| `VS0412` `group_by`/`sum_by` sai khoá | `group_by` khoá ≠ `str`; `sum_by` khoá ≠ `int` | Đổi khoá `str(x)`/`int`; tổng float dùng `list.sum_float(xs.map(f))` |
+| `VS0413` gán cho `let` | `let x = 1` rồi `x = 2` | Khai `var x` nếu cần gán lại |
+| `VS0502` chia/lấy dư cho 0 | `1 / 0`, `1 // 0`, `1 % 0` | Kiểm 0 trước; float dùng `1.0 / 0.0` (inf/NaN) |
 | `VS0507` tràn số | `sum`/`product`/`gcd`/`lcm` vượt `i64` | Dùng `float`/chia nhỏ; tràn là trap có chủ đích |
 | `json.decode` trả `Err` | JSON hỏng, `01` không hợp lệ, NaN/inf khi encode | In `e.message`, sửa dữ liệu; không dùng `unwrap` |
 | `fs.read` trả `Err` | Thiếu tệp/quyền/cap | Kiểm `fs.exists`, khai cap, đọc `e.message` |

@@ -10107,3 +10107,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Arity**: `map`/`stream.map` đòi hàm **1 tham số** (VS0412), thay trap `VS0501` ở `collect()`.
 - **Test**: `sum_group_khoa` thêm 2 ca (8 predicate, khoá xấu/hợp lệ); cập nhật `list_analytics`, `sort_by_str`, `st606_common` sang lỗi tĩnh.
 - **Cổng**: `gate --fast` PASS; `vis-diff 100000` **lech=0**.
+
+### VD-743 — ST-691: gợi ý thuộc tính Java/JS trên map/str/list *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: người quen Java/JS đọc thuộc tính thay vì gọi method: `m.isEmpty()`, `m.containsKey(k)`, `m.put(k,v)`, `m.getOrDefault(k,d)`, `.len` trên list/str. Trước đây một số cho gợi ý sai (“truy cập map dùng ["isEmpty"]”), số khác không gợi ý.
+- **Sửa**: `tyck/truong.rs` thêm gợi ý `is_empty()`, `has`/`contains_key`, `insert`, `get_or`, `len()` cho map; `.len` cho list/str. Sửa hint `sum_by` chỉ gợi ý `sum_float` khi khoá là `float` (khoá `str` chỉ báo đúng).
+- **Test**: `stdlib_it/goi_y_kieu.rs` thêm ca thuộc tính; gate PASS, `vis-diff 100000` lech=0.
+
+### VD-744 — ST-692: trang chuyển từ Kotlin *(quyết thay Agent 0, 2026-12-12)*
+
+- **Sản phẩm**: `docs/xu-ly-tu-kotlin.md` — 7 mục, bảng dịch 13 dòng, 6 khối ```python, 6/6 `check` + parity VM=interp; bẫy `!!`/`copy()`/extension/`when` vét cạn/`Unit`.
+- **Đối chiếu**: Muse **GO** (9/10), Beam **GO** (9/10); link README/getting-started/lộ trình/cheat sheet.
+- **Cổng docs**: `doc-python-smoke` **272→273 khối (1 skip)**; `docs-check` **506 liên kết / 101 tệp**.
+
+### VD-745 — ST-693: sửa bảng lỗi theo audit *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: sau loạt hint mới, `docs/thu-vien-chuan.md` §6 và `xu-ly-loi-thuong-gap.md` lệch hành vi; hai dòng bảng còn dính `
+` nguyên văn làm hỏng render.
+- **Sửa**: tách dòng bảng; VS0416 nêu đúng `let r = 1mb..2mb` qua check nhưng trap VS0501; `list.sum` sai kiểu chuyển sang VS0412; thêm hàng VS0502/VS0413/VS0412 predicate-khoá/`group_by`/`sum_by`; VS0414 thêm `//` float + hint; thêm hàng `map.isEmpty/containsKey/put/getOrDefault`.
+- **Đối chiếu**: Muse **NO-GO→GO sau sửa**, Beam **NO-GO (docs)** cùng danh sách; đã áp cả hai.
+- **Cổng docs**: 273 khối (1 skip); 506/101.
+
+### VD-746 — ST-694: FAQ `size` từ comment cộng đồng *(quyết thay Agent 0, 2026-12-12)*
+
+- **Câu hỏi**: cộng nhiều `size` có làm tròn từng bước và tích lũy sai số không?
+- **Trả lời (đo trên `vis 0.4.0`)**: `size` lưu **byte nguyên i64**; `kb`=1000, `kib`=1024; `1kb+1kb=2kb`, `1kib+1kb=2024b` in `2.02kb`. Phép toán trên byte gốc, **không làm tròn từng bước**; chỉ `show` làm tròn tối đa 2 chữ số lẻ (nửa lên, số nguyên). So sánh trên byte gốc; trộn `size`+`int` VS0414, tràn VS0507, chia 0 VS0502.
+- **Sản phẩm**: thêm `docs/xu-ly-so-va-tien.md` §8 + khối ví dụ đã chạy; dùng để trả lời comment Facebook.

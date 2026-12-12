@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-742`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-746`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **731** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **735** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -745,3 +745,7 @@
 | VD-740 | ST-688: trang chuyển từ C/C++ | đã chốt | 10092 |
 | VD-741 | ST-689: kiểm kê "check xanh nhưng trap" | đã chốt | 10099 |
 | VD-742 | ST-690: chặn sớm lambda sai kiểu + arity `map` | đã chốt | 10104 |
+| VD-743 | ST-691: gợi ý thuộc tính Java/JS trên map/str/list | đã chốt | 10111 |
+| VD-744 | ST-692: trang chuyển từ Kotlin | đã chốt | 10117 |
+| VD-745 | ST-693: sửa bảng lỗi theo audit | đã chốt | 10123 |
+| VD-746 | ST-694: FAQ `size` từ comment cộng đồng | đã chốt | 10131 |

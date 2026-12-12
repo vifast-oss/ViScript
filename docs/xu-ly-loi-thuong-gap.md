@@ -84,7 +84,7 @@ fn main():
 | dựng record thiếu trường | truyền đủ trường bắt buộc |
 | VS0413 | gán cho `let` | đổi `var` |
 | VS0414 | `str + int`, `float % float` | f-string/đổi phép/kiểu |
-| VS0416 | range không `int` (`float`, `size`…) | range `int`; float/size cũng là VS0416 |
+| VS0416 | range không `int` (`float`; `size` khi duyệt `for`) | range `int`; `let r = 1mb..2mb` qua check nhưng trap `VS0501` |
 | thống kê `list[int]` | `mean/median/stdev/sum_float` cần `list[float]` — đổi bằng `xs.map(x => float(x))` |
 
 ```python
@@ -97,7 +97,7 @@ fn main():
 
 ## 6. Trap VS05xx và `main -> Result`
 
-- `VS0501`: `panic`/`assert` sai/`remove_at` ngoài biên/khoá `sort_by` trộn kiểu hoặc NaN.
+- `VS0501`: `panic`/`assert` sai, `remove_at` ngoài biên, khoá `sort_by` là `NaN` (trộn kiểu bool/list đã bị chối tĩnh).
 - `VS0503`: `m["k"]` thiếu khoá; `xs[9]` ngoài biên — dùng `get`/`get_or`/`xs[i]?`.
 - `VS0503`/`VS0501` là **trap**, không bắt bằng `match`.
 - `main() -> Result` trả `Err` ⇒ exit **1 im lặng** (stdout/stderr rỗng) — tự `match` + print.
@@ -144,4 +144,4 @@ fn main():
 | Bảng triệu chứng đầy đủ | [`thu-vien-chuan.md`](thu-vien-chuan.md) §6 |
 
 Bẫy: **cùng mã nhiều nguyên nhân** (VS0201/VS0412); **VS0405 chỉ khi đọc** trường;
-**`check` xanh vẫn trap** với `sort_by` trộn kiểu khoá/NaN, `xs[i]` ngoài biên, `m[k]` thiếu khoá, `panic`, và `main -> Result` trả `Err` (exit 1 im lặng).
+**`check` xanh vẫn trap** với `sort_by` khoá `NaN`, `xs[i]` ngoài biên, `m[k]` thiếu khoá, `panic`, và `main -> Result` trả `Err` (exit 1 im lặng).

@@ -1065,6 +1065,10 @@ ROUNDS[150] = {
         "ST-688": "DONE: trang docs/xu-ly-tu-c.md; 5 khoi parity; docs 266/496",
         "ST-689": "DONE: audit check xanh nhung trap; P1+P2 -> ST-690",
         "ST-690": "DONE: chan som 8 FnBool + khoa sort/min/max + arity map; 4 test",
+        "ST-691": "DONE: goi y thuoc tinh Java/JS; 1 test; gate PASS, diff lech=0",
+        "ST-692": "DONE: trang docs/xu-ly-tu-kotlin.md; 6 khoi parity; docs 273/506",
+        "ST-693": "DONE: sua bang loi theo audit; docs 273/506",
+        "ST-694": "DONE: FAQ size; byte nguyen, khong tich luy sai so; docs 273/506",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

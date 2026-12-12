@@ -599,3 +599,23 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Audit: false-accept thật còn 8 hàm `FnBool`, khoá sort/min/max, arity `map`; còn lại trap chủ đích/tài liệu.
 - `kiem_lambda_ret` chối ret đã biết sai + contextual typing `FnBool/FnKhoa/FnStr`; `map`/`stream.map` đòi 1 tham số.
 - Test cập nhật `list_analytics`, `sort_by_str`, `st606_common`, `sum_group_khoa`; gate PASS, diff lech=0.
+
+## 96. Phụ lục — gợi ý thuộc tính Java/JS (`ST-691`, `VD-743`)
+
+- `map.isEmpty/containsKey/put/getOrDefault` ⇒ `is_empty`/`has`/`contains_key`/`insert`/`get_or`; `.len` trên list/str ⇒ `len()`.
+- Hint `sum_by` chỉ gợi ý `sum_float` khi khoá float; test `goi_y_kieu`; gate PASS, diff lech=0.
+
+## 97. Phụ lục — trang Kotlin (`ST-692`, `VD-744`)
+
+- `docs/xu-ly-tu-kotlin.md`: 7 mục, 6 khối parity VM=interp, bảng dịch 13 dòng, bẫy `!!`/`copy`/extension/`when`.
+- Muse + Beam GO (9/10); docs 273/506.
+
+## 98. Phụ lục — sửa bảng lỗi (`ST-693`, `VD-745`)
+
+- Tách dòng bảng dính `\n`; VS0416 `1mb..2mb` nuance; `list.sum` → VS0412; thêm VS0502/VS0413/VS0412 HOF; VS0414 `//` float.
+- Muse + Beam audit; docs 273/506.
+
+## 99. Phụ lục — FAQ `size` (`ST-694`, `VD-746`)
+
+- `size` = byte nguyên i64; phép toán chính xác từng byte, chỉ `show` làm tròn 2 chữ số lẻ.
+- `1kb+1kb=2kb`, `1kib+1kb=2024b→2.02kb`; §8 `xu-ly-so-va-tien` + ví dụ đã chạy.
