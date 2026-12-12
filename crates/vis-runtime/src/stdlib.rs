@@ -204,7 +204,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::PathWithExtension
         | StdId::PathWithFileName
         | StdId::PathWithStem) => path_d::goi(id, args, span),
-        StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc
+        StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc | StdId::TimeFormat
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::TimeParseDuration
         | StdId::TimeFormatDuration | StdId::JsonEncode | StdId::JsonEncodePretty
         | StdId::JsonDecode | StdId::JsonDecodeLines | StdId::JsonEncodeLines => {

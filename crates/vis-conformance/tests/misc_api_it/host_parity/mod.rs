@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 85 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 85] = [
+/// 86 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 86] = [
     // fs (26 — VD-637 thêm remove_dir/remove_all)
     "fs.append",
     "fs.canonicalize",
@@ -108,6 +108,7 @@ pub const HOST_69: [&str; 85] = [
     "http.head",
     "http.head_timeout",
     // time (5)
+    "time.format",
     "time.format_utc",
     "time.format_duration",
     "time.from_utc",
@@ -343,7 +344,7 @@ fn phu_du_83_ham_host() {
     tu_all.sort_unstable();
     let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 85, "StdId host phải đúng 85: {tu_all:?}");
+    assert_eq!(tu_all.len(), 86, "StdId host phải đúng 86: {tu_all:?}");
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 
@@ -411,6 +412,10 @@ fn main():
         Ok(v): v
         Err(_): ""
     print(s)
+    let dinh_dang = match time.format(ms, "%d/%m/%Y %H:%M:%S.%f"):
+        Ok(v): v
+        Err(_): "err"
+    print(dinh_dang)
     let ms2 = match time.parse_utc("2026-12-01T00:00:00.000Z"):
         Ok(v): v
         Err(_): -1
@@ -433,7 +438,7 @@ fn time_hai_ham_parity_bat_bien() {
     let d = tam("time");
     let (out, err) = hai_duong(&d, "time", SRC_TIME);
     assert_eq!(
-        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\ntrue\nsleep ok\ntrue\ntrue\n",
+        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n",
         "time: {err}"
     );
 }

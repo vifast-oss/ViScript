@@ -54,6 +54,46 @@ fn err_res(msg: String) -> R<Value> {
     Ok(Value::err(Value::ban_ghi_error(msg, None)))
 }
 
+fn format(ms: i64, fmt: &str) -> R<Value> {
+    if !(MIN_UTC_MS..=MAX_UTC_MS).contains(&ms) {
+        return err_res("time.format: ms ngoài dải 0000..=9999".to_string());
+    }
+    let days = ms.div_euclid(86_400_000);
+    let rem = ms.rem_euclid(86_400_000);
+    let (y, mo, d) = civil_from_days(days);
+    let h = rem / 3_600_000;
+    let mi = (rem % 3_600_000) / 60_000;
+    let s = (rem % 60_000) / 1_000;
+    let ms_p = rem % 1_000;
+    let mut out = String::with_capacity(fmt.len() + 16);
+    let mut it = fmt.chars();
+    while let Some(c) = it.next() {
+        if c != '%' {
+            out.push(c);
+            continue;
+        }
+        let Some(k) = it.next() else {
+            return err_res("time.format: `%` ở cuối định dạng".to_string());
+        };
+        match k {
+            'Y' => out.push_str(&format!("{y:04}")),
+            'm' => out.push_str(&format!("{mo:02}")),
+            'd' => out.push_str(&format!("{d:02}")),
+            'H' => out.push_str(&format!("{h:02}")),
+            'M' => out.push_str(&format!("{mi:02}")),
+            'S' => out.push_str(&format!("{s:02}")),
+            'f' => out.push_str(&format!("{ms_p:03}")),
+            '%' => out.push('%'),
+            khac => {
+                return err_res(format!(
+                    "time.format: `%{khac}` không hỗ trợ (dùng %Y %m %d %H %M %S %f %%)"
+                ))
+            }
+        }
+    }
+    Ok(Value::ok(Value::Str(out)))
+}
+
 fn format_utc(ms: i64) -> R<Value> {
     if !(MIN_UTC_MS..=MAX_UTC_MS).contains(&ms) {
         return err_res("time.format_utc: ms ngoài dải 0000..=9999".to_string());
@@ -363,6 +403,13 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         StdId::TimeFormatUtc => {
             let ms = so(name, &args[0], 0, span)?;
             format_utc(ms)
+        }
+        // **ST-565 (VD-643)**: `time.format(ms, "%Y-%m-%d %H:%M")` — UTC tuỳ biến,
+        // cùng dải `0000..=9999` như `format_utc`; `%` hỏng/không hỗ trợ ⇒ `Err` dữ liệu.
+        StdId::TimeFormat => {
+            let ms = so(name, &args[0], 0, span)?;
+            let fmt = chuoi(name, &args[1], 1, span)?;
+            format(ms, fmt)
         }
         StdId::TimeParseUtc => {
             let s = chuoi(name, &args[0], 0, span)?;

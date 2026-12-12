@@ -478,6 +478,8 @@ std_registry! {
     StrReverse => "str.reverse": [Ty::Str] -> Ty::Str,
     // ----- ST-564 (VD-642): độ lệch chuẩn dân số -----
     ListStdev => "list.stdev": [Ty::List(&Ty::Float)] -> Ty::OptFloat,
+    // ----- ST-565 (VD-643): định dạng UTC tuỳ biến -----
+    TimeFormat => "time.format": [Ty::Int, Ty::Str] -> Ty::ResultStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
