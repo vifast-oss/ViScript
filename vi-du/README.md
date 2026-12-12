@@ -48,6 +48,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 
 | Tệp | Nội dung |
 |---|---|
+| [`json-duong-dan.vis`](json-duong-dan.vis) | `json.set_path`/`remove_path` + `set_pointer`/`remove_pointer` (khoá chứa dấu chấm), gốc không đổi. |
 | [`json-sua.vis`](json-sua.vis) | `json.merge_patch`, `set_path`/`remove_path` + JSON Pointer, không cần tệp. |
 | [`json-cau-hinh.vis`](json-cau-hinh.vis) | Ghi/đọc cấu hình JSON qua tệp tạm, dọn sạch. (cần `--no-strict-caps`) |
 | [`toml-config.vis`](toml-config.vis) | TOML nền + JSON Merge Patch ghi đè. |

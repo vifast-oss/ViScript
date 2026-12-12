@@ -9531,3 +9531,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Hạ tầng**: `patch.rs` `tach_pointer`/`dat_pointer`/`xoa_pointer` + 2 nhánh dispatch/registry/router; `Ty::ResultJsonErr` sẵn có.
 - **Test/cổng**: `st603_common` parity interp≡VM (khoá `.`/`/`/`~`, tạo Obj, root, `-`, removal dịch trái, thiếu/OOB/pointer sai/escape hỏng, gốc không đổi); `stdlib_it` **387→388**; `stdid`/`types_it` 396.
 - **Cổng**: `gate --fast` **PASS** (smoke 168/168); `vis-diff 100000` **lech=0**. API-STD **394→396**.
+
+### VD-672 — ST-605: trang hướng dẫn `docs/xu-ly-json.md` *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: cặp Iceman + Muse GO trang hướng dẫn JSON. Muse chỉ ra `docs/hoc-tap/` là **tuyến kể chuyện về trình kiểm kiểu** (bài 00..06) nên thêm bài JSON sẽ phá mạch + các bài cũ dùng fence ```vis (không được doc-smoke quét). A0 chốt đặt trang ở **`docs/xu-ly-json.md` cấp 1** — doc-smoke quét `docs/*.md`, fence ```python đúng quy ước hiện hành; hoc-tap giữ nguyên.
+- **Nội dung**: 7 mục — decode/encode; `get_path` + typed getters; `set_path`/`remove_path` (cây mới, không sửa gốc); **`set_pointer`/`remove_pointer`** cho khoá chứa `.`/`/`/`~`; `merge_patch`; NDJSON; bảng chọn nhanh + bẫy (`""` gốc, `arr.<len>` Err, `Null` đặt thật vs merge xoá).
+- **Ví dụ**: `vi-du/json-duong-dan.vis` (minh hoạ cả 4 hàm + gốc không đổi), `vi-du/README.md` + `test/vi-du-smoke.sh` (2 ca × 2 engine).
+- **Liên kết**: `docs/README.md` (bảng tệp), `thu-vien-chuan` §4.3 + bảng công thức §5.
+- **Cổng**: `doc-smoke` **40→46 khối OK**; `docs-check` **238 liên kết / 60 tệp**; `vi-du-smoke` **168→172**.

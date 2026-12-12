@@ -254,6 +254,8 @@ fn main():
     print(json.get_path_map(v, "a"))
 ```
 
+Xem thêm hướng dẫn thực hành: [`xu-ly-json.md`](xu-ly-json.md).
+
 - `json.set_path`/`remove_path` dùng **dot-path** (`a.b.0`) nên khoá chứa dấu chấm không
   sửa được; `json.set_pointer`/`remove_pointer` nhận **JSON Pointer** RFC 6901
   (`/a.b`, `/x~1y`, `/t~0u`), strict như bản dot-path: thiếu khoá/OOB/`-`/scalar ⇒ `Err`,
@@ -725,7 +727,7 @@ fn main():
 |---|---|---|
 | Đọc cấu hình JSON | `fs.read_json` + `json.get_path` + `??` | `vi-du/json-cau-hinh.vis` |
 | Ghi cấu hình an toàn | `fs.write_json` (compact, từ chối NaN) | `vi-du/json-cau-hinh.vis` |
-| Sửa JSON theo đường dẫn | `json.set_path` / `json.remove_path` | `vi-du/json-sua.vis` |
+| Sửa JSON theo đường dẫn | `json.set_path`/`remove_path`; khoá chứa `.` ⇒ `set_pointer`/`remove_pointer` | `vi-du/json-duong-dan.vis` |
 | Ghép đường dẫn | `path.join_all([...])` | `vi-du/duong-dan.vis` |
 | Nhóm và đếm | `list.group_by` / `list.frequency` / `map.get` | `vi-du/thong-ke.vis` |
 | Làm sạch/tách chuỗi | `str.trim` + `str.split_once` | `vi-du/chuoi-bao-cao.vis` |

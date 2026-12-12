@@ -920,6 +920,8 @@ ROUNDS[150] = {
         "ST-603a": [],
         "ST-604": [],
         "ST-604a": [],
+        "ST-605": [],
+        "ST-605a": [],
         "ST-586": [],
     },
     "overrides": {},
@@ -960,6 +962,8 @@ ROUNDS[150] = {
         "ST-603a": "DONE: json.set/remove_pointer; API 396; st603 parity; stdlib_it 388; gate PASS",
         "ST-604": "DONE: audit chẩn đoán map.a / if x =; 2 mục GO",
         "ST-604a": "DONE: gợi ý [\"a\"] + ==; types_it 225; syntax_it 78; gate PASS",
+        "ST-605": "DONE: audit trang JSON Iceman+Muse; A0 chọn docs/xu-ly-json.md",
+        "ST-605a": "DONE: docs/xu-ly-json.md + vi-du json-duong-dan; doc-smoke 46; smoke 172",
         "ST-586": "NO-GO: F12 borrow trim thử 2 unit xanh nhưng wall 100 mẫu −3,3%, fib_iter +3,2% ⇒ hoàn nguyên",
     },
     "blocked_q": {

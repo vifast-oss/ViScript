@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Sửa JSON theo đường dẫn: get_path_int, set_path/remove_path (dot-path),
+# set_pointer/remove_pointer (RFC 6901 — khoá chứa dấu chấm), không sửa giá trị gốc.
+# Chạy: ./vis run vi-du/json-duong-dan.vis
+use std.json
+
+fn enc(j: Json) -> str:
+    match json.encode(j):
+        Ok(s): s
+        Err(e): "encode loi: " + e.message
+
+fn num(n: int) -> Json:
+    match json.decode(str(n)):
+        Ok(v): v
+        Err(e): panic(e.message)
+
+fn main():
+    let goc = r"""{"server":{"host":"127.0.0.1","port":8080},"a.b":1}"""
+    let v = match json.decode(goc):
+        Ok(j): j
+        Err(e): panic("JSON hỏng: " + e.message)
+    match json.get_path_int(v, "server.port"):
+        Some(n): print("port: {n}")
+        None: print("port: ?")
+    let v2 = match json.set_path(v, "server.port", num(9090)):
+        Ok(j): j
+        Err(e): panic("set_path: " + e.message)
+    let v3 = match json.set_pointer(v2, "/a.b", num(7)):
+        Ok(j): j
+        Err(e): panic("set_pointer: " + e.message)
+    let v4 = match json.remove_pointer(v3, "/server/host"):
+        Ok(j): j
+        Err(e): panic("remove_pointer: " + e.message)
+    print(enc(v4))
+    print(enc(v))

@@ -168,6 +168,8 @@ for engine in interp vm; do
     expect_grep json-sua-bat "$engine" vi-du/json-sua.vis "bật: true"
     # ST-600: ví dụ dùng set_path/remove_path (JSON sửa theo đường dẫn), csv.column, fs.copy_all.
     expect_grep json-sua-set-path "$engine" vi-du/json-sua.vis "\"port\": 9091"
+    expect_grep json-duong-dan-port "$engine" vi-du/json-duong-dan.vis "port: 8080"
+    expect_grep json-duong-dan-ptr "$engine" vi-du/json-duong-dan.vis "{\"server\":{\"port\":9090},\"a.b\":7}"
     expect_grep csv-cot-ten "$engine" vi-du/csv-cot.vis "[ten, An, Binh]"
     expect_grep_nocap fs-copy-all-b "$engine" vi-du/fs-copy-all.vis "b=B"
     expect_grep_nocap fs-copy-all-chan "$engine" vi-du/fs-copy-all.vis "ghi đè bị chặn"

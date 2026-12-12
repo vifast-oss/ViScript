@@ -3011,3 +3011,5 @@ APPROVED 2026-11-14 Agent 0
 | ST-603a | **(ST-603a · `VD-671`) thi công pointer set/remove + parity + docs** | ST-603 / VD-671 | 0,4 ngày | DONE | DONE: API 396; st603 parity; stdlib_it 388; gate PASS, diff 100k lech=0 |
 | ST-604 | **(ST-604 · `VD-670`) rà chẩn đoán UX: map `.a`, `if x =`** | ST-603a / VD-670 | 0,2 ngày | DONE | DONE: Iceman+Muse GO 2 mục; không thêm mã lỗi |
 | ST-604a | **(ST-604a · `VD-670`) gợi ý `["a"]` + `==` + test dương/âm** | ST-604 / VD-670 | 0,3 ngày | DONE | DONE: types_it 225; syntax 78; gate PASS, diff 100k lech=0 |
+| ST-605 | **(ST-605 · `VD-672`) audit + thiết kế trang hướng dẫn JSON** | ST-604a / VD-672 | 0,2 ngày | DONE | DONE: Iceman+Muse GO; A0 đặt ở docs/xu-ly-json.md (hoc-tap là tuyến kể tyck) |
+| ST-605a | **(ST-605a · `VD-672`) viết docs/xu-ly-json.md + vi-du json-duong-dan + links** | ST-605 / VD-672 | 0,3 ngày | DONE | DONE: 6 khối chạy; doc-smoke 46; docs-check 238; vi-du-smoke 172 |

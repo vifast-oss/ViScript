@@ -196,3 +196,9 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - `m.a` trên `map[str, V]` ⇒ `VS0403` + gợi ý `["a"]` (không gợi ý cho `list`/`map[int, V]`).
 - `if`/`elif`/`while x = …` ⇒ `VS0201` + gợi ý `==` (né `if let`); 5 điểm dùng helper `expect_colon_dieu_kien`.
 - `types_it` **224→225**, `syntax_it` **77→78**; gate PASS, `vis-diff 100000` `lech=0`.
+
+## 27. Phụ lục — hướng dẫn JSON (`ST-605`, `VD-672`)
+
+- `docs/xu-ly-json.md`: decode/encode, dot-path + typed getters, `set_path`/`remove_path`, `set_pointer`/`remove_pointer` (khoá chứa `.`), `merge_patch`, NDJSON, bảng chọn nhanh + bẫy.
+- `vi-du/json-duong-dan.vis` + smoke (2 ca × 2 engine); doc-smoke **40→46**, docs-check **238 liên kết / 60 tệp**, vi-du-smoke **168→172**.
+- Không đổi API; hoc-tap giữ nguyên tuyến kể trình kiểm kiểu.
