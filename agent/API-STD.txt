@@ -114,12 +114,15 @@ json.get_path	(Json, str) -> Json?
 json.is_null	(Json) -> bool
 json.merge_patch	(Json, Json) -> Json
 json.pointer	(Json, str) -> Json?
+list.all	(list[T], fn(T) -> bool) -> bool
+list.any	(list[T], fn(T) -> bool) -> bool
 list.binary_search	(list[T], T) -> int?
 list.chunk	(list[T], int) -> list[list[T]]
 list.chunks_exact	(list[T], int) -> list[list[T]]
 list.concat	(list[T], list[T]) -> list[T]
 list.contains	(list[T], T) -> bool
 list.drop	(list[T], int) -> list[T]
+list.find	(list[T], fn(T) -> bool) -> T?
 list.first	(list[T]) -> T?
 list.flatten	(list[list[T]]) -> list[T]
 list.frequency	(list[T]) -> map[T, int]
@@ -135,6 +138,7 @@ list.median	(list[float]) -> float?
 list.min	(list[T]) -> T
 list.min_float	(list[float]) -> float?
 list.partition	(list[T], fn(T) -> bool) -> list[list[T]]
+list.position	(list[T], fn(T) -> bool) -> int?
 list.product	(list[int]) -> int
 list.reduce	(list[T], K, fn(U, T) -> U) -> K
 list.reverse	(list[T]) -> list[T]
@@ -162,6 +166,7 @@ map.insert	(map[K, V], K, V) -> map[K, V]
 map.invert	(map[T, K]) -> map[K, T]
 map.is_empty	(map[K, V]) -> bool
 map.keys	(map[K, V]) -> list[K]
+map.keys_sorted	(map[K, V]) -> list[K]
 map.merge	(map[K, V], map[K, V]) -> map[K, V]
 map.remove	(map[K, V], K) -> map[K, V]
 map.values	(map[K, V]) -> list[V]
@@ -314,6 +319,7 @@ str.replace	(str, str, str) -> str
 str.replace_first	(str, str, str) -> str
 str.replace_last	(str, str, str) -> str
 str.replace_n	(str, str, str, int) -> str
+str.reverse	(str) -> str
 str.rfind	(str, str) -> int?
 str.rsplit	(str, str) -> list[str]
 str.rsplit_once	(str, str) -> list[str]?

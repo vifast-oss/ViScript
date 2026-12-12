@@ -371,6 +371,48 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             Ok(acc)
         }
+        // **ST-560 (VD-641)**: `find`/`position`/`any`/`all` — callback `fn(T)->bool`.
+        // Gọi **đúng một lần** mỗi phần tử, dừng sớm khi kết quả đã chắc chắn; trap của
+        // callback lan truyền nguyên vẹn. `all` rỗng ⇒ `true` (vacuous truth).
+        StdId::ListFind | StdId::ListPosition => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            for (i, x) in xs.iter().enumerate() {
+                match host.call_1(&args[1], x.clone(), span)? {
+                    Value::Bool(true) => {
+                        return Ok(if id == StdId::ListFind {
+                            Value::some(x.clone())
+                        } else {
+                            Value::some(Value::Int(i as i64))
+                        });
+                    }
+                    Value::Bool(false) => {}
+                    other => {
+                        return Err(loi(
+                            format!("`{name}`: hàm lọc phải trả `bool`, được `{}`", other.show()),
+                            span,
+                        ))
+                    }
+                }
+            }
+            Ok(Value::none())
+        }
+        StdId::ListAny | StdId::ListAll => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let dung_moi = id == StdId::ListAll;
+            for x in xs.iter() {
+                match host.call_1(&args[1], x.clone(), span)? {
+                    Value::Bool(b) if b != dung_moi => return Ok(Value::Bool(b)),
+                    Value::Bool(_) => {}
+                    other => {
+                        return Err(loi(
+                            format!("`{name}`: hàm lọc phải trả `bool`, được `{}`", other.show()),
+                            span,
+                        ))
+                    }
+                }
+            }
+            Ok(Value::Bool(dung_moi))
+        }
         StdId::ListPartition => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let mut dung = Vec::new();

@@ -469,6 +469,13 @@ std_registry! {
     // ----- ST-557 (VD-637): xoá thư mục, append cuối giữ nguyên index cũ -----
     FsRemoveDir => "fs.remove_dir": [Ty::Str] -> Ty::ResultUnitStr,
     FsRemoveAll => "fs.remove_all": [Ty::Str] -> Ty::ResultUnitStr,
+    // ----- ST-560 (VD-641): 6 hàm tra cứu/tiện dụng thường gặp, append cuối giữ index cũ -----
+    ListFind => "list.find": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::Opt(&Ty::Var(0)),
+    ListPosition => "list.position": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::OptInt,
+    ListAny => "list.any": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::Bool,
+    ListAll => "list.all": [Ty::List(&Ty::Var(0)), Ty::FnBool] -> Ty::Bool,
+    MapKeysSorted => "map.keys_sorted": [Ty::Map(&Ty::Var(1), &Ty::Var(2))] -> Ty::List(&Ty::Var(1)),
+    StrReverse => "str.reverse": [Ty::Str] -> Ty::Str,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

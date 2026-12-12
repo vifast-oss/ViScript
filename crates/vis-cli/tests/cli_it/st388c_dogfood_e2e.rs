@@ -74,7 +74,10 @@ fn hai(tep: &str, prog: &[&str]) -> (Kq, Kq) {
 fn mau_vi_du_chay_ra_dung_byte_va_parity() {
     let ca: [(&str, &str); 4] = [
         ("xin-chao", "Xin chào, ViScript!\n"),
-        ("danh-sach", "[2, 4, 6, 8]\n[3, 4]\n10\n"),
+        (
+            "danh-sach",
+            "[2, 4, 6, 8]\n[3, 4]\n10\nSome(1)\nSome(4)\nNone\n",
+        ),
         ("don-vi", "2.02kb\n2h30m\n"),
         ("ham", "Chào Minh, hẹn gặp lại!\n49\n"),
     ];

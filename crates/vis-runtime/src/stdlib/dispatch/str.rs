@@ -130,6 +130,12 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let moc = chuoi(name, &args[1], 1, span)?;
             Ok(strstrip::goi(name, s, moc))
         }
+        // **ST-560 (VD-641)**: `str.reverse` — đảo **scalar** Unicode (không phải byte/grapheme),
+        // khớp `str.chars`; chuỗi rỗng ⇒ `""`, không trap.
+        StdId::StrReverse => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            Ok(Value::Str(s.chars().rev().collect()))
+        }
         StdId::StrRepeat => {
             let s = chuoi(name, &args[0], 0, span)?;
             let n = so(name, &args[1], 1, span)?;

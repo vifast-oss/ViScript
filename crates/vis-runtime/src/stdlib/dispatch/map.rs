@@ -22,6 +22,33 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             };
             Ok(Value::list(out))
         }
+        // **ST-560 (VD-641)**: `map.keys_sorted` — khoá sắp tăng theo `cmp_value` (cùng thứ
+        // tự `list.sort`); khoá không so được (NaN/kiểu lạ) ⇒ `Err` VS0501, không trả nửa vời.
+        StdId::MapKeysSorted => {
+            let kv = ban_do(name, &args[0], 0, span)?;
+            let mut ds: Vec<Value> = kv.iter().map(|(k, _)| k.clone()).collect();
+            if ds.iter().any(|x| x.cmp_value(x).is_none()) {
+                return Err(loi(
+                    format!("`{name}`: không so được các khoá (NaN hoặc kiểu chưa có thứ tự)"),
+                    span,
+                ));
+            }
+            let mut khong_so_duoc = false;
+            ds.sort_by(|a, b| match a.cmp_value(b) {
+                Some(o) => o,
+                None => {
+                    khong_so_duoc = true;
+                    std::cmp::Ordering::Equal
+                }
+            });
+            if khong_so_duoc {
+                return Err(loi(
+                    format!("`{name}`: không so được các khoá (NaN hoặc kiểu chưa có thứ tự)"),
+                    span,
+                ));
+            }
+            Ok(Value::list(ds))
+        }
         // **ST-553 (VD-632)**: `map.get(k) -> V?` — khoá vắng ⇒ `None`, không trap.
         StdId::MapGet => {
             let kv = ban_do(name, &args[0], 0, span)?;

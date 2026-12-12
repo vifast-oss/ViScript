@@ -91,6 +91,8 @@ mod str_parse_fixed;
 mod st553_common;
 #[path = "stdlib_it/st557_fs_remove.rs"]
 mod st557_fs_remove;
+#[path = "stdlib_it/st560_common.rs"]
+mod st560_common;
 #[path = "stdlib_it/stdlib.rs"]
 mod stdlib;
 #[path = "stdlib_it/time_io.rs"]

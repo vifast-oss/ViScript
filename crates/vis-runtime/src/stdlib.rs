@@ -157,7 +157,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrIsAsciiWhitespace | StdId::StrIsBlank
         | StdId::StrIsAlphabetic
         | StdId::StrParseBool | StdId::StrToFixed
-        | StdId::StrChars | StdId::StrFromChars => dispatch::str::goi(id, args, span),
+        | StdId::StrChars | StdId::StrFromChars | StdId::StrReverse => {
+            dispatch::str::goi(id, args, span)
+        }
         StdId::SemverIsValid | StdId::SemverCompare => dispatch::semver::goi(id, args, span),
         StdId::ListIsEmpty | StdId::ListSort | StdId::ListSortBy
         | StdId::ListReverse | StdId::ListUnique | StdId::ListConcat
@@ -169,12 +171,13 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListMedian | StdId::ListSumFloat | StdId::ListMinFloat
         | StdId::ListMaxFloat | StdId::ListFrequency | StdId::ListGroupBy
         | StdId::ListPartition | StdId::ListSortDesc | StdId::ListSortByDesc
-        | StdId::ListReduce | StdId::ListFirst | StdId::ListLast => {
+        | StdId::ListReduce | StdId::ListFirst | StdId::ListLast
+        | StdId::ListFind | StdId::ListPosition | StdId::ListAny | StdId::ListAll => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
         | StdId::MapValues | StdId::MapGetOr | StdId::MapInvert | StdId::MapFilter
-        | StdId::MapGet => {
+        | StdId::MapGet | StdId::MapKeysSorted => {
             dispatch::map::goi(host, id, args, span)
         }
         // `map.remove`/`merge`/`insert` cần sở hữu — không bao giờ tới đây (xem [`call_by_id`]).
