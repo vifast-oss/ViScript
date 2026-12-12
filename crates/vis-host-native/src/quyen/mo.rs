@@ -626,6 +626,20 @@ pub(crate) fn kt_thuoc(goc: &Path, rel: &Path) -> io::Result<i64> {
     Ok(st.st_size)
 }
 
+/// **ST-566 (VD-644)**: mốc sửa cuối (epoch mili-giây) dưới gốc cap, **không** theo symlink.
+pub(crate) fn kt_moc_sua(goc: &Path, rel: &Path) -> io::Result<i64> {
+    let st = stat_khong_theo(goc, rel)?;
+    let ft = fs::FileType::from_raw_mode(st.st_mode);
+    if ft.is_symlink() {
+        phan_giai(goc, rel)?;
+        return Err(loi_data("là symlink (không đi theo)"));
+    }
+    let ns = (st.st_mtime as i128) * 1_000_000_000 + st.st_mtime_nsec as i128;
+    Ok(ns
+        .div_euclid(1_000_000)
+        .clamp(i64::MIN as i128, i64::MAX as i128) as i64)
+}
+
 /// `is_file`: `true` ⇔ tệp thường; thiếu ⇒ `Ok(false)`.
 pub(crate) fn la_tep(goc: &Path, rel: &Path) -> io::Result<bool> {
     match stat_khong_theo(goc, rel) {

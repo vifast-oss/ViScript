@@ -179,6 +179,12 @@ pub trait FsHost {
         Err("chưa hỗ trợ".to_string())
     }
 
+    /// **ST-566 (VD-644)**: mốc sửa cuối (epoch **mili-giây**, UTC) của tệp/thư mục; theo
+    /// `symlink_metadata` (**không** đi theo symlink nên symlink ⇒ `Err`). Default: **chưa hỗ trợ**.
+    fn modified(&mut self, _p: &str) -> Result<i64, String> {
+        Err("chưa hỗ trợ".to_string())
+    }
+
     /// **VD-270**: `true` ⇔ `p` là **tệp thường**, theo `symlink_metadata` (**không** đi theo
     /// symlink nên symlink ⇒ `false`); thiếu `p` ⇒ `Ok(false)`, lỗi khác ⇒ `Err`.
     /// Default: **chưa hỗ trợ**.
@@ -241,13 +247,14 @@ pub trait FsHost {
     }
 }
 
-/// **VD-270 / ST-314a** — ba phép metadata **chỉ đọc**; enum thay chuỗi để dispatch
+/// **VD-270 / ST-314a / ST-566** — bốn phép metadata **chỉ đọc**; enum thay chuỗi để dispatch
 /// compile-time (thêm biến thể mà quên xử lý ⇒ lỗi biên dịch).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MetadataOp {
     Size,
     IsFile,
     IsDir,
+    Modified,
 }
 
 /// **VD-270** — gọi một trong ba helper metadata **chỉ đọc** của host. Giữ nhánh dispatch ở **một**
@@ -261,6 +268,7 @@ pub fn goi_metadata(
         MetadataOp::Size => host.size(p).map(crate::value::Value::Int),
         MetadataOp::IsFile => host.is_file(p).map(crate::value::Value::Bool),
         MetadataOp::IsDir => host.is_dir(p).map(crate::value::Value::Bool),
+        MetadataOp::Modified => host.modified(p).map(crate::value::Value::Int),
     }
 }
 

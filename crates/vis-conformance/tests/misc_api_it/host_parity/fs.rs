@@ -161,6 +161,9 @@ fn main():
         Ok(_): print("remove_all ok")
         Err(e): print("remove_all loi=" + e.message)
     print("exists-sau-remove_all=" + str(fs.exists(d + "/cay")))
+    match fs.modified(d + "/a.txt"):
+        Ok(ms): print("modified-khong-am=" + str(ms > 0))
+        Err(e): print("modified loi=" + e.message)
 "#;
 
 /// 17 hàm `fs` **nhánh lỗi** trên tệp/thư mục thiếu hoặc sai loại; in **nguyên văn**
@@ -284,7 +287,8 @@ fn fs_20_ham_parity_tren_tempdir() {
          mkdir_all-cay ok\n\
          write-cay ok\n\
          remove_all ok\n\
-         exists-sau-remove_all=false\n"
+         exists-sau-remove_all=false\n\
+         modified-khong-am=true\n"
     );
     assert_eq!(out, mong, "fs đường thành công: {out}\nstderr: {err}");
 }

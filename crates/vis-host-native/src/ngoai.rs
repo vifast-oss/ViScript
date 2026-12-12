@@ -680,6 +680,25 @@ impl vis_core::host::FsHost for Runner {
         i64::try_from(md.len()).map_err(|_| format!("không lấy được kích thước `{p}`: quá lớn"))
     }
 
+    /// **ST-566 (VD-644)**: mốc sửa cuối (epoch mili-giây) theo `symlink_metadata`; symlink ⇒
+    /// `Err` (không đi theo); chấp nhận tệp **và** thư mục thường.
+    fn modified(&mut self, p: &str) -> Result<i64, String> {
+        self.nhat_ky("modified", p);
+        let loi = |e: std::io::Error| format!("không lấy được mốc sửa `{p}`: {e}");
+        let md = std::fs::symlink_metadata(p).map_err(loi)?;
+        if md.file_type().is_symlink() {
+            return Err(format!(
+                "không lấy được mốc sửa `{p}`: là symlink (không đi theo)"
+            ));
+        }
+        let t = md.modified().map_err(loi)?;
+        let ms = match t.duration_since(std::time::UNIX_EPOCH) {
+            Ok(d) => d.as_millis() as i64,
+            Err(e) => -(e.duration().as_millis() as i64),
+        };
+        Ok(ms)
+    }
+
     /// **VD-270**: `true` ⇔ **tệp thường**, theo `symlink_metadata` (**không** đi theo symlink nên
     /// symlink ⇒ `false`). Thiếu `p` ⇒ `Ok(false)`; lỗi khác (vd không đủ quyền OS) ⇒ `Err`.
     fn is_file(&mut self, p: &str) -> Result<bool, String> {

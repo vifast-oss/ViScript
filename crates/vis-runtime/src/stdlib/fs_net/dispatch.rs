@@ -152,14 +152,15 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         }
         // **VD-270**: metadata **chỉ đọc** — `symlink_metadata` (không theo symlink); thiếu path ⇒
         // `size` `Err(Error)`, predicate `Ok(false)`; ngoài cap ⇒ `VS0604` qua `FsGuard`.
-        StdId::FsSize | StdId::FsIsFile | StdId::FsIsDir => {
+        StdId::FsSize | StdId::FsIsFile | StdId::FsIsDir | StdId::FsModified => {
             let p = chuoi(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             let op = match id {
                 StdId::FsSize => vis_core::host::MetadataOp::Size,
                 StdId::FsIsFile => vis_core::host::MetadataOp::IsFile,
                 StdId::FsIsDir => vis_core::host::MetadataOp::IsDir,
-                _ => unreachable!("nhóm metadata chỉ nhận 3 biến thể trên"),
+                StdId::FsModified => vis_core::host::MetadataOp::Modified,
+                _ => unreachable!("nhóm metadata chỉ nhận 4 biến thể trên"),
             };
             hop_nhat_fs(vis_core::host::goi_metadata(host, op, p), span)
         }

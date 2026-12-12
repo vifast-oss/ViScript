@@ -264,6 +264,16 @@ impl FsHost for FsGuard<'_> {
         self.quyen.kiem_fs(p, false)?;
         self.trong.size(p)
     }
+    /// **ST-566**: mốc sửa cuối là metadata **chỉ đọc** ⇒ cùng đường `openat`/quyền như `size`.
+    fn modified(&mut self, p: &str) -> Result<i64, String> {
+        #[cfg(unix)]
+        if let Some((goc, rel)) = self.goc_an_toan(p, false)? {
+            return crate::quyen_mo::kt_moc_sua(&goc, &rel)
+                .map_err(|e| Self::loi_meta(p, e, "không lấy được mốc sửa"));
+        }
+        self.quyen.kiem_fs(p, false)?;
+        self.trong.modified(p)
+    }
     /// **VD-270**: predicate **chỉ đọc** ⇒ cùng kiểm quyền như [`size`](Self::size).
     fn is_file(&mut self, p: &str) -> Result<bool, String> {
         #[cfg(unix)]

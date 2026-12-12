@@ -237,7 +237,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::FsReadLines | StdId::FsAppend | StdId::FsMkdir
         | StdId::FsMkdirAll | StdId::FsRemove | StdId::FsCopy
         | StdId::FsCurrentDir | StdId::FsRename | StdId::FsWalk
-        | StdId::FsGlob | StdId::FsSize | StdId::FsIsFile | StdId::FsIsDir
+        | StdId::FsGlob | StdId::FsSize | StdId::FsModified | StdId::FsIsFile | StdId::FsIsDir
         | StdId::FsIsSymlink | StdId::FsReadLink | StdId::FsCanonicalize
         | StdId::FsReadBytes | StdId::FsWriteBytes | StdId::FsRemoveDir
         | StdId::FsRemoveAll | StdId::FsReadJson

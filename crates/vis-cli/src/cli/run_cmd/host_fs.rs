@@ -78,6 +78,14 @@ impl vis_core::host::FsHost for HostFs {
             HostFs::Mock(m) => m.remove(p),
         }
     }
+    /// **ST-566**: host thật (OS) hoặc mock, cùng chữ ký.
+    fn modified(&mut self, p: &str) -> Result<i64, String> {
+        match self {
+            HostFs::That(r) => r.modified(p),
+            HostFs::Mock(m) => m.modified(p),
+        }
+    }
+
     /// **ST-557**: host thật (OS) hoặc mock, cùng chữ ký.
     fn remove_dir(&mut self, p: &str) -> Result<(), String> {
         match self {

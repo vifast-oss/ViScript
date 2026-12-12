@@ -480,6 +480,8 @@ std_registry! {
     ListStdev => "list.stdev": [Ty::List(&Ty::Float)] -> Ty::OptFloat,
     // ----- ST-565 (VD-643): định dạng UTC tuỳ biến -----
     TimeFormat => "time.format": [Ty::Int, Ty::Str] -> Ty::ResultStrErr,
+    // ----- ST-566 (VD-644): mốc sửa cuối -----
+    FsModified => "fs.modified": [Ty::Str] -> Ty::ResultIntErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

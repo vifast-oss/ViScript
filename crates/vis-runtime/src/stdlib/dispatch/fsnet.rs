@@ -16,6 +16,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::FsList
         | StdId::FsMkdir
         | StdId::FsMkdirAll
+        | StdId::FsModified
         | StdId::FsRead
         | StdId::FsReadBytes
         | StdId::FsReadJson
