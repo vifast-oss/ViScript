@@ -9367,3 +9367,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **A/B release `ps`** (`taskset -c 2`): `opt-bench` **8→7 ms (−12,5%; wall 10,15→8,95 ms −11,8%)**; `fib_iter` 2M wall 44,6→45,0 ms (**+1,0%**, nhiễu layout), 200k wall 8,10→8,06 (−0,5%); fib_rec/map_lookup/mapbench/trim 0,0%; stdout không đổi.
 - **Test/cổng**: `st575_common` 4 ca (2 parity + trap tràn + insert biên); 2 unit `fast_iter_next_*` (alias `s == i`, list bail không tiêu thụ); gate `--fast` **PASS** (smoke **160/160**); `vis-diff 100000` **lech=0** (seed `3523158054`, 73,5 s).
 - **Không đổi**: VBC1/ABI/`Value` 32 B; `API-CODES = 57`; không dep mới. API-STD **359→366** (26 module).
+
+### VD-651 — Sóng ST-579: API vòng 4 (5 hàm JSON/str) *(quyết thay Agent 0, 2026-12-12)*
+
+- **Bối cảnh**: audit vòng 4 (Iceman+Muse, ST-578). Giao nhau: tiện ích JSON có kiểu. Chốt 5 hàm: `json.get_path_str/int/bool/float` (Iceman) + `str.parse_float_or` (Iceman); **không** chọn `json.get_*_or` (Muse) vì `get_path_int(v,p) ?? d` tương đương và giữ phân biệt thiếu/sai kiểu; **hoãn** `env.temp_path` (đua, trùng `temp_dir`+`rand.uuid`) và `csv.group_sum` (cần `Ty` mới + ngữ nghĩa chặt hơn).
+- **Ngữ nghĩa**: `get_path_*` dùng đúng `lay_node` của `get_path`; thiếu khoá/đường dẫn hỏng/sai kiểu ⇒ `None`, không trap; `get_path_float` nhận `Num(Int)` và `Num(Float)` hữu hạn; `parse_float_or` cùng cú pháp/lọc non-finite như `parse_float`, sai ⇒ mặc định.
+- **Test/cổng**: `st579_common` 2 ca parity interp≡VM (thiếu, sai kiểu, `arr.0`, `inf`/`nan`); `stdlib_it` **371**, `types_it` 221, `stdid_tests` 371; gate `--fast` **PASS** (smoke **160/160**); `vis-diff 100000` **lech=0** (69,5 s).
+- **Không đổi**: VBC1/ABI/Value 32 B; `API-CODES = 57`; không dep mới. API-STD **366→371**.

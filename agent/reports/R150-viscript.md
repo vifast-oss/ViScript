@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# R150 — Báo cáo ViScript (API vòng 3 · F10 `IterNext;StoreLocal` · docs)
+# R150 — Báo cáo ViScript (API vòng 3–4 · F10 `IterNext;StoreLocal` · docs)
 
 - **Round:** R150
-- **HEAD:** `28124789` (ST-575a; ST-575 `VD-650`; sau R149 `2b04f607` + phụ lục)
+- **HEAD:** `ac4ad021` (ST-575a; ST-575 `VD-650`; sau R149 `2b04f607` + phụ lục)
 - **Ngày:** 2026-12-12
 - **Phạm vi:** audit vòng 3 (Iceman+Muse, ST-575/576) → thêm 7 hàm thư viện (API-STD 359→366), FastOp F10 `IterNext; StoreLocal` cho `opt-bench`, ví dụ + tài liệu đồng bộ.
-- Bất biến: 0 `unsafe`; `VBC1 VERSION = 2`; `size_of::<Value>() == 32`; `API-CODES = 57`; `API-STD = 366`; 1 dependency ngoài (`regex-lite`); tag/release **PAUSED**.
+- Bất biến: 0 `unsafe`; `VBC1 VERSION = 2`; `size_of::<Value>() == 32`; `API-CODES = 57`; `API-STD = 371`; 1 dependency ngoài (`regex-lite`); tag/release **PAUSED**.
 
 ## 1. Tóm tắt
 
@@ -35,7 +35,7 @@ Hai danh sách Iceman/Muse **rời nhau**; phiên chính chọn 7 hàm rủi ro 
 |---|---|
 | `gate --fast` trên `ps` | **PASS** (fmt + clippy + R1..R4 + self-test + build + doc-examples + smoke **160/160**) |
 | `VIS_DIFF_N=100000 ./bin/vis-diff` | **lech=0** — 100000 ca, 93640 chạy, seed `3523158054`, 73,5 s |
-| `stdlib_it` | **369 passed**, 0 failed (thêm 4 ca `st575_common`) |
+| `stdlib_it` | **371 passed**, 0 failed (thêm 4 ca `st575_common` + 2 ca `st579_common`) |
 | `lang_it` / `types_it` | **649** / **221** passed, 0 failed |
 | `doc-python-smoke` | 25/25 khối OK |
 | `vis-docs-check` | **221 liên kết** / 58 tệp, 0 lỗi |
@@ -63,3 +63,16 @@ stdout mọi bài không đổi. F10 là fusion **RAM-only**, 0 đổi VBC1.
 - Đo lại `opt-bench` sau F10 trên bộ 11 bài; rà `vi-du/` dùng `parse_int_or`/`sum_by` để giảm mẫu thủ công.
 - Chỉ mở FastOp mới nếu A/B **≥5%** và 0 hồi quy >2% (đo wall-clock khi `--time` chạm lượng tử 1 ms).
 - Tiếp tục API/tài liệu tới mốc 10h sáng thứ 2; `psvn`/3-OS hoãn theo `VD-618`.
+
+## 6. Ghi chú đo lường
+
+- A/B dùng release `ps`, `taskset -c 2`; `--time` phân giải 1 ms nên với bài nhỏ dùng thêm **wall-clock** (median 30–60 lần) và biến thể 2M vòng để vượt lượng tử.
+- Stdout hai bên A/B giống nhau từng byte; không đổi VBC1/API-CODES.
+- F10 bản 2 lệnh: `opt-bench` wall 10,1→9,0 ms (−11,0%); `fib_iter` 2M 44,0→45,0 ms (+1–2%, nhiễu layout, dưới ngưỡng 2%); các bài còn lại 0,0%.
+- Sau hardening review (insert 32-bit, `so()` cho math int, `track_dinh` F10): gate `--fast` PASS (smoke 160/160), `vis-diff 100000` `lech=0` (69,5 s).
+
+## 7. Phụ lục — API vòng 4 (`ST-579`, `VD-651`)
+
+- Thêm 5 hàm: `json.get_path_str/int/bool/float` (gộp `get_path` + `as_*`, thiếu khoá/sai kiểu ⇒ `None`) và `str.parse_float_or` (đối xứng `parse_int_or`, từ chối non-finite rồi lấy mặc định); API-STD **366→371**.
+- Chọn dạng **nullable** thay vì `*_or` của Muse: `json.get_path_int(v, p) ?? d` ngắn tương đương và giữ được phân biệt "thiếu" với "sai kiểu"; `env.temp_path`/`csv.group_sum` để vòng sau (đua/`Ty` mới).
+- Test `st579_common` 2 ca parity (thiếu khoá, sai kiểu, `arr.0`, float từ int, `inf`/`nan` ⇒ mặc định); `stdlib_it` **371**, `types_it` **221**, gate PASS, smoke 160/160, `vis-diff 100000` `lech=0` (69,5 s).

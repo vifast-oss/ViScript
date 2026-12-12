@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-650`, 2026-12-12). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-651`, 2026-12-12). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **639** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **640** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -653,3 +653,4 @@
 | VD-648 | Sóng ST-570 F8: gộp 4 lệnh rotate local `a = b; b = t` (fib_iter) | đã chốt | 9346 |
 | VD-649 | ST-573: vá 3 lỗi review API + alias F6, chặn fuse chết | đã chốt | 9354 |
 | VD-650 | Sóng ST-575: API vòng 3 (7 hàm) + F10 `IterNext; StoreLocal` | đã chốt | 9362 |
+| VD-651 | Sóng ST-579: API vòng 4 (5 hàm JSON/str) | đã chốt | 9371 |
