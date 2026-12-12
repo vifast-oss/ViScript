@@ -17,7 +17,7 @@ REAL_GREP="$(command -v grep)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..42"
+echo "1..43"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -405,5 +405,9 @@ chmod +x "$tmp/42/stubbin/ps"
 printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -F) exit 2;; esac; done\nexec "%s" "$@"\n' "$REAL_GREP" > "$tmp/42/stubbin/grep"
 chmod +x "$tmp/42/stubbin/grep"
 expect_fail_dev "A6: vis-gc-targets grep ps hỏng bị bắt" "grep lỗi" env PATH="$tmp/42/stubbin:$PATH" bash "$tmp/42/bin/vis-gc-targets" --force
+# 43) vis-soak: ghi log hỏng (LOG là thư mục) ⇒ dừng rõ, không mất bằng chứng lặng lẽ
+mkdir -p "$tmp/43/bin" "$tmp/43/logdir"
+cp "$VIS_ROOT/bin/vis-soak" "$tmp/43/bin/vis-soak"
+expect_fail_dev "A6: vis-soak tee hỏng bị bắt" "ghi log hỏng" bash "$tmp/43/bin/vis-soak" --append --log "$tmp/43/logdir"
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"
