@@ -179,9 +179,12 @@ Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure c�
 ## 7. Tag + GitHub Release (đủ 13, thành Latest)
 
 Chỉ tag khi đã đi trọn Bước 2→3 tại chính HEAD đích (ghi `FROZEN_SHA` → gate đủ
-cổng). Nếu vào giữa chừng: quay lại Bước 2 ghi lại `FROZEN_SHA` rồi Bước 3 gate
-lại — bộ ba file/HEAD/SHA-dán-tay nhất quán nhưng chưa từng qua cổng vẫn bị
-chặn bởi đối chiếu log cổng, không phải chỉ ba chiều của Bước 7.
+cổng) và **không commit xen giữa Bước 2→7**; asset lắp ở Bước 6 phải dựng từ
+chính `$FROZEN_EXPECTED` (stage build ở Bước 4 từ checkout đó — guard dưới chỉ
+bắt lệch file/HEAD/SHA, không chứng minh xuất xứ asset). Nếu vào giữa chừng
+hoặc HEAD đã tiến bằng commit mã sau Bước 4: quay lại Bước 2 ghi lại
+`FROZEN_SHA`, Bước 3 gate lại, Bước 4 build lại — bộ ba nhất quán nhưng chưa
+từng qua cổng vẫn bị chặn bởi đối chiếu log cổng.
 
 ```bash
 set -euo pipefail
