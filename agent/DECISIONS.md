@@ -10479,3 +10479,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `xu-ly-http.md` §8.3 "Log và đo độ trễ: bọc handler" — wrapper nhận `HttpReq`, đo `time.monotonic_ms`, in **một dòng** `method path -> status ms` ra stderr bằng `io.eprintln`, trả nguyên `HttpResp`; nêu 5 lưu ý (monotonic, trap không đi qua wrapper, không log body/header, một dòng/request, serve tuần tự). FAQ §14 trỏ tới §8.3.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block `vis check` xanh; chạy thật `curl /health` ⇒ stderr `GET /health -> 200 0ms`; docs-check PASS.
+
+### VD-793 — ST-759: `str.escape_html` (thoát HTML khi trả trang) (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: server `http.resp` trả được HTML nhưng thư viện thiếu hàm thoát; tài liệu HTTP/bảo mật chưa có mẫu chống XSS, người dùng dễ ghép chuỗi thô vào thẻ.
+- **Quyết định**: thêm `str.escape_html(str) -> str` (API-STD 414→**415**): thoát đúng 5 ký tự `&` `<` `>` `"` `'` (`&amp; &lt; &gt; &quot; &#39;`), giữ nguyên văn bản không có ký tự đặc biệt; **không** idempotent (thoát văn bản gốc một lần), **không** phải sanitizer, **không** dùng cho JSON/URL/`<script>`.
+- **Tài liệu**: `xu-ly-http.md` §8.4 (mẫu server + `curl` thật), `xu-ly-bao-mat.md` §5 (XSS), FAQ §14, `xu-ly-chuoi.md` bảng chọn; đồng bộ số API ở README/COMPATIBILITY/thu-vien-chuan/cli/webhook.
+- **Không đổi**: `API-CODES`, `VBC1`, `Value`, không thêm dependency.
+- **Bằng chứng**: 3 unit test `escape_html` PASS; `test/std/escape_html.vis` (88 ca) khớp interp+VM; `stdlib_it` 88 ca + differential PASS; `stdid_tests` 4 PASS; `stdlib_ty` 62 PASS; API freeze 437 PASS; mẫu §8.4 `curl /` trả `<h1>Chào</h1><p>Chào &lt;script&gt;alert(1)&lt;/script&gt;</p>`.

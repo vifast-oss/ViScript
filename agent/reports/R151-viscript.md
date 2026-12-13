@@ -536,3 +536,12 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `method path -> status ms` qua `io.eprintln`, trả nguyên `HttpResp`; 5 lưu ý
   (monotonic/trap/không log body/một dòng/serve tuần tự); FAQ §14 trỏ §8.3.
 - Code block `vis check` xanh; chạy thật `curl /health` ⇒ `GET /health -> 200 0ms`.
+
+## 44. `str.escape_html` + mẫu chống XSS (ST-759)
+
+- `VD-793`: `str.escape_html(str) -> str` thoát 5 ký tự `& < > " '`; API-STD 414→415.
+  Không idempotent, không phải sanitizer, không dùng cho JSON/URL/`<script>`.
+- Unit 3 ca + `test/std/escape_html.vis` (88 ca) khớp interp+VM; stdlib_it 88 ca + differential,
+  stdid_tests 4, stdlib_ty 62, API freeze 437 PASS.
+- `xu-ly-http.md` §8.4 chạy thật: `curl /` trả `<h1>Chào</h1><p>Chào &lt;script&gt;alert(1)&lt;/script&gt;</p>`;
+  bảo mật §5, FAQ §14, chuỗi bảng chọn; số API đồng bộ README/COMPATIBILITY/thu-vien/cli/webhook.
