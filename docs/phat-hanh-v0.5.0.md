@@ -413,10 +413,10 @@ $T cũ, không tái dùng nhà dở) tối đa 3 lần trước khi kết luận
   curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
   VISUP_HOME="$T" "$T/bin/visup" update stable
   VISUP_HOME="$T" "$T/bin/visup" default stable
-  out=$(VISUP_HOME="$T" "$T/bin/vis" --version) || exit 1; test "$out" = "vis 0.5.0"
-  out=$(VISUP_HOME="$T" "$T/bin/vis" run -e 'print(1)') || exit 1; test "$out" = "1"
-  out=$(VISUP_HOME="$T" "$T/bin/vis" run --vm -e 'print(2)') || exit 1; test "$out" = "2"
-  out=$(VISUP_HOME="$T" "$T/bin/visup" --version) || exit 1; test "$out" = "visup 0.5.0"
+  out=$(VISUP_HOME="$T" "$T/bin/vis" --version) || exit 1; test "$out" = "vis 0.5.0" || exit 1
+  out=$(VISUP_HOME="$T" "$T/bin/vis" run -e 'print(1)') || exit 1; test "$out" = "1" || exit 1
+  out=$(VISUP_HOME="$T" "$T/bin/vis" run --vm -e 'print(2)') || exit 1; test "$out" = "2" || exit 1
+  out=$(VISUP_HOME="$T" "$T/bin/visup" --version) || exit 1; test "$out" = "visup 0.5.0" || exit 1
   ```
   (gọi `visup update` trần ở nhà đã đặt default dạng số, hoặc `update 0.5.0` tường minh, đều 404 — xem `docs/VISUP.md`).
 - `psvn` (Windows, một phiên PowerShell — chạy nguyên khối):
@@ -450,10 +450,10 @@ $T cũ, không tái dùng nhà dở) tối đa 3 lần trước khi kết luận
   curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
   VISUP_HOME="$T" "$T/bin/visup" update stable
   VISUP_HOME="$T" "$T/bin/visup" default stable
-  out=$(VISUP_HOME="$T" "$T/bin/vis" --version) || exit 1; test "$out" = "vis 0.5.0"
-  out=$(VISUP_HOME="$T" "$T/bin/vis" run -e 'print(1)') || exit 1; test "$out" = "1"
-  out=$(VISUP_HOME="$T" "$T/bin/vis" run --vm -e 'print(2)') || exit 1; test "$out" = "2"
-  out=$(VISUP_HOME="$T" "$T/bin/visup" --version) || exit 1; test "$out" = "visup 0.5.0"
+  out=$(VISUP_HOME="$T" "$T/bin/vis" --version) || exit 1; test "$out" = "vis 0.5.0" || exit 1
+  out=$(VISUP_HOME="$T" "$T/bin/vis" run -e 'print(1)') || exit 1; test "$out" = "1" || exit 1
+  out=$(VISUP_HOME="$T" "$T/bin/vis" run --vm -e 'print(2)') || exit 1; test "$out" = "2" || exit 1
+  out=$(VISUP_HOME="$T" "$T/bin/visup" --version) || exit 1; test "$out" = "visup 0.5.0" || exit 1
   ```
   Bản `x86_64` phải có **nhà riêng** tạo+cài ngay trong fence dưới đây (dùng chung
   nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta; `update`/`default` cũng
@@ -469,10 +469,10 @@ $T cũ, không tái dùng nhà dở) tối đa 3 lần trước khi kết luận
   cd "$T64"
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" default stable
-  out=$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" --version) || exit 1; test "$out" = "vis 0.5.0"
-  out=$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" run -e 'print(1)') || exit 1; test "$out" = "1"
-  out=$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" run --vm -e 'print(2)') || exit 1; test "$out" = "2"
-  out=$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" --version) || exit 1; test "$out" = "visup 0.5.0"
+  out=$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" --version) || exit 1; test "$out" = "vis 0.5.0" || exit 1
+  out=$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" run -e 'print(1)') || exit 1; test "$out" = "1" || exit 1
+  out=$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" run --vm -e 'print(2)') || exit 1; test "$out" = "2" || exit 1
+  out=$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" --version) || exit 1; test "$out" = "visup 0.5.0" || exit 1
   ```
   Cả hai nhà đều là `mktemp` trống nên cache tải của visup rỗng — `update stable`
   qua HTTPS thật sự tải archive mới (bằng chứng `net-sig`).
