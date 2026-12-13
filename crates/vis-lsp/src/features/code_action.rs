@@ -675,6 +675,143 @@ fn quickfix_goi_y(kq: &KetQua, uri: &str) -> Vec<Value> {
     actions
 }
 
+/// **ST-826** — quick-fix `VS0402`: chèn các nhánh `match` còn thiếu ngay sau arm cuối.
+///
+/// Định vị theo `diag.span.start` (span chẩn đoán chỉ 1 ký tự tại `match`) và **văn bản**
+/// (thụt lề thật), không cần dữ liệu mới từ tyck. Pattern lấy arity từ `HItem::Enum` cùng tệp;
+/// enum từ gói/không tìm thấy ⇒ dùng tên trần (nếu sai arity, người dùng sửa tiếp).
+/// Message không có danh sách nhánh (bản ghi/`{error}`) ⇒ một action thêm `_`.
+fn quickfix_match(kq: &KetQua, uri: &str) -> Vec<Value> {
+    let mut actions = Vec::new();
+    for d in &kq.ds {
+        if d.ma != "VS0402" {
+            continue;
+        }
+        let ds_ten: Vec<String> = if let Some((_, sau)) = d.message.split_once("thiếu nhánh: ") {
+            let ds = sau.split(" —").next().unwrap_or(sau);
+            ds.split(',')
+                .map(|x| x.trim().to_string())
+                .filter(|x| !x.is_empty())
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let mut pats: Vec<String> = ds_ten.iter().map(|n| pattern_match(kq, n)).collect();
+        if pats.is_empty() {
+            pats.push("_".to_string());
+        }
+        let Some((chen, le)) = vi_tri_chen_match(&kq.text, d.span.start) else {
+            continue;
+        };
+        let than = than_arm_cuoi(&kq.text, d.span.start, &le);
+        let mut moi = String::new();
+        for p in &pats {
+            moi.push('\n');
+            moi.push_str(&le);
+            moi.push_str(p);
+            moi.push_str(": ");
+            moi.push_str(&than);
+        }
+        let Some(edit) = edit_goi_y(&kq.text, vis_syntax::Span::new(chen, chen), &moi) else {
+            continue;
+        };
+        let tieu_de = if pats.len() == 1 {
+            format!("Thêm nhánh `{}` cho `match`", pats[0])
+        } else {
+            format!("Thêm {} nhánh còn thiếu cho `match`", pats.len())
+        };
+        actions.push(m(vec![
+            ("title", s(&tieu_de)),
+            ("kind", s(LOAI_QUICKFIX)),
+            (
+                "edit",
+                m(vec![("changes", m(vec![(uri, Value::list(vec![edit]))]))]),
+            ),
+        ]));
+    }
+    actions
+}
+
+/// Pattern cho một tên biến thể: tra enum cùng tệp để biết arity; `Option`/`Result`/`bool`
+/// dùng bảng cứng; không rõ ⇒ tên trần.
+fn pattern_match(kq: &KetQua, ten: &str) -> String {
+    for it in &kq.hir.items {
+        if let HItem::Enum(e) = it {
+            if let Some(v) = e.variants.iter().find(|v| v.name == ten) {
+                return if v.fields.is_empty() {
+                    ten.to_string()
+                } else {
+                    let ds = vec!["_"; v.fields.len()].join(", ");
+                    format!("{ten}({ds})")
+                };
+            }
+        }
+    }
+    match ten {
+        "Some" => "Some(_)".to_string(),
+        "Ok" => "Ok(_)".to_string(),
+        "Err" => "Err(_)".to_string(),
+        "True" => "true".to_string(),
+        "False" => "false".to_string(),
+        _ => ten.to_string(),
+    }
+}
+
+/// Vị trí chèn (byte cuối dòng cuối của khối `match`) + chuỗi thụt lề arm.
+fn vi_tri_chen_match(text: &str, start: usize) -> Option<(usize, String)> {
+    if start > text.len() {
+        return None;
+    }
+    let dau_dong = text[..start].rfind('\n').map_or(0, |i| i + 1);
+    let het_dong = text[dau_dong..]
+        .find('\n')
+        .map_or(text.len(), |i| dau_dong + i);
+    let dong = &text[dau_dong..het_dong];
+    let le_match: String = dong
+        .chars()
+        .take_while(|c| *c == ' ' || *c == '\t')
+        .collect();
+    let le_arm = format!("{le_match}    ");
+    let mut vi_tri = het_dong;
+    let mut con = text[vi_tri..].starts_with('\n');
+    if con {
+        vi_tri += 1;
+    }
+    let mut cuoi = None;
+    while con && vi_tri <= text.len() {
+        let het = text[vi_tri..].find('\n').map_or(text.len(), |i| vi_tri + i);
+        let d = &text[vi_tri..het];
+        let le: String = d.chars().take_while(|c| *c == ' ' || *c == '\t').collect();
+        if d.trim().is_empty() {
+            vi_tri = het + 1;
+            continue;
+        }
+        if le.len() <= le_match.len() {
+            break;
+        }
+        cuoi = Some(het);
+        vi_tri = het + 1;
+    }
+    let chen = cuoi.unwrap_or_else(|| {
+        let d = &text[dau_dong..];
+        dau_dong + d.find('\n').unwrap_or(d.len())
+    });
+    Some((chen, le_arm))
+}
+
+/// Thân arm cuối (sau dấu `:` đầu tiên); không lấy được ⇒ `0`.
+fn than_arm_cuoi(text: &str, start: usize, _le_arm: &str) -> String {
+    let Some((chen, _)) = vi_tri_chen_match(text, start) else {
+        return "0".to_string();
+    };
+    let dau = text[..chen].rfind('\n').map_or(0, |i| i + 1);
+    let dong = &text[dau..chen];
+    match dong.split_once(':') {
+        Some((_, than)) if !than.trim().is_empty() => than.trim().to_string(),
+        _ => "0".to_string(),
+    }
+}
+
 /// Phản hồi `textDocument/codeAction`.
 pub fn tra_loi(
     kq: &KetQua,
@@ -703,6 +840,7 @@ pub fn tra_loi(
         actions.extend(quickfix_use_std(kq, uri, mode, ctx_diags));
         actions.extend(quickfix_cap(kq, uri, mode));
         actions.extend(quickfix_goi_y(kq, uri));
+        actions.extend(quickfix_match(kq, uri));
     }
 
     phan_hoi(id, Value::list(actions))

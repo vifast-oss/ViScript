@@ -803,3 +803,40 @@ fn lsp_code_action_goi_y_str_is_empty() {
         String::from_utf8_lossy(&o.stderr)
     );
 }
+
+/// **ST-826** — quick-fix `VS0402`: chèn nhánh `B` còn thiếu, đúng thụt lề arm.
+#[test]
+fn lsp_code_action_them_nhanh_match_thieu() {
+    let text =
+        "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A: print(1)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(
+            2,
+            URI,
+            khoang(5, 4, 6, 9),
+            m(vec![("diagnostics", Value::list(vec![]))])
+        ))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    let action = ds
+        .iter()
+        .find_map(|a| {
+            let Value::Map(kv) = a else { return None };
+            (truong_chuoi(kv, "title").contains("Thêm")).then_some(kv)
+        })
+        .unwrap_or_else(|| panic!("cần quick-fix VS0402, thật {ds:?}; stderr={err}"));
+    assert!(truong_chuoi(action, "title").contains("`B`"), "{action:?}");
+    assert_eq!(truong_chuoi(action, "kind"), "quickfix");
+    let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
+    let Value::Map(e) = &edits[0] else {
+        panic!("TextEdit phải là object")
+    };
+    let moi = truong_chuoi(e, "newText");
+    assert!(moi.contains("\n        B: print(1)"), "newText: {moi:?}");
+    assert!(ap_dung(text, &edits[0]).contains("        B: print(1)"));
+}
