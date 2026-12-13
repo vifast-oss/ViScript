@@ -116,8 +116,9 @@ cp <đường visup theo host bên dưới> "$S/visup-0.5.0-<triple><exe-suffix>
 
 Đường dẫn visup/archive theo host (mẫu `cp` chung ở trên chỉ đúng native Unix).
 `macos-x64` là cross: thêm `--target x86_64-apple-darwin` vào **cả** `vis-release`
-lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); `CARGO_TARGET_DIR`
-giữ mặc định từng máy — đường `target/…` trong bảng dưới đây là theo mặc định đó:
+lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); gỡ
+`CARGO_TARGET_DIR` kế thừa (`unset CARGO_TARGET_DIR` trước mọi lệnh build ở bước này)
+để đường `target/…` trong bảng dưới đây đúng là mặc định của cây:
 
 | Host | Archive | visup copy từ |
 |---|---|---|
@@ -170,6 +171,11 @@ Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure c�
 `.vsix`, date; **không** sửa `date` tay, không tự sinh/sửa `SHA256SUMS`.
 
 ## 7. Tag + GitHub Release (đủ 13, thành Latest)
+
+Chỉ tag khi đã đi trọn Bước 2→3 tại chính HEAD đích (ghi `FROZEN_SHA` → gate đủ
+cổng). Nếu vào giữa chừng: quay lại Bước 2 ghi lại `FROZEN_SHA` rồi Bước 3 gate
+lại — bộ ba file/HEAD/SHA-dán-tay nhất quán nhưng chưa từng qua cổng vẫn bị
+chặn bởi đối chiếu log cổng, không phải chỉ ba chiều của Bước 7.
 
 ```bash
 set -euo pipefail
