@@ -69,12 +69,13 @@ fn main():
     print(idh(Hop(v: 5)).lay())
 ```
 
-Còn hạn chế: `T` trần → `dyn Trait` (mục 9) và bound `T: Trait` chưa có.
+Còn hạn chế: **tự ép** `T` trần → `dyn Trait` (mục 9). Bound `T: Trait` đã hỗ trợ từ
+`ST-810` (kiểm tại điểm gọi, sai ⇒ `VS0412`/`VS0403`).
 
 ## 3. Chuỗi `"..."` có nội suy `{expr}` — JSON inline dễ lỗi
 
-`"{\"a\":1}"` báo `VS0412` (format spec `1` chưa hỗ trợ) vì `:` trong JSON bị hiểu là
-`{expr:spec}`; gợi ý của chẩn đoán đã nêu hai cách đúng:
+`"{\"a\":1}"` báo `VS0412` vì `:` trong JSON bị hiểu là `{expr:spec}`; spec `1` không
+hợp lệ cho `str` (số `{42:1}` thì chạy được từ `ST-819`). Gợi ý của chẩn đoán nêu hai cách đúng:
 
 ```python
 fn main():
@@ -156,8 +157,8 @@ fn main():
 
 ## 9. `T` trần → `dyn Trait`
 
-Chưa có bound (`T: Trait`) nên không ép `T` thành `dyn Trait` được. Workaround: trả `dyn`
-từ hàm cụ thể, hoặc ép tại call-site nơi kiểu đã cụ thể.
+Bound `T: Trait` đã có, nhưng **không tự ép** giá trị `T` trần thành `dyn Trait` (không có
+upcast ngầm). Workaround: trả `dyn` từ hàm cụ thể, hoặc ép tại call-site nơi kiểu đã cụ thể.
 
 ```python
 trait Hien:
@@ -196,9 +197,11 @@ lặp lại.
 ## 11. Đọc chẩn đoán
 
 - `vis check file.vis` in TAP; `vis run file.vis` in lỗi kèm mã `VSxxxx`.
+- `--lang vi|en|ja` đổi **câu chẩn đoán** của `check`/`run` (7 mã phổ biến + 5 mẫu mở rộng),
+  và `cause`/`fix` khi `check --json --with-help`; mặc định `vi` byte-identical. Thứ tự:
+  `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (`ST-825`).
 - `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja` đổi ngôn ngữ.
-- **Chẩn đoán runtime** không cấu hình bằng biến môi trường; riêng `vis explain` đọc
-  `VIS_LANG=vi|en|ja` làm mặc định (ST-680, `--lang` thắng env) — xem
+- **Trap runtime** (`VS05xx`) vẫn tiếng Việt (chưa có `MsgId`); xem
   [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
 Xem thêm: [`getting-started.md`](getting-started.md), [`cli.md`](cli.md),

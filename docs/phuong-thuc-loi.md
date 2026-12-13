@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay phương thức lõi
 
-ViScript có **62 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
-`stream`, `chan`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
+ViScript có **82 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
+`stream`, `chan`, `Option`, `Result`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
 `std.*` (gọi đầy đủ `module.hàm(...)` sau `use std.<module>`). Ngoài ra nhiều hàm `std.*` có
 đối số đầu cùng kiểu giá trị nhận cũng gọi được **dạng chấm** — sugar, **không cần** `use`
 (ví dụ `xs.sort()`, `s.trim()`, `m.get_or("k", 0)`); danh sách chuẩn vẫn ở
@@ -252,7 +252,21 @@ fn main():
 
 `show()` cũng là cách `print` và nội suy chuỗi hiển thị giá trị.
 
-## 8. Nhắc nhanh **ngoài lõi**: `?.`, `??`, `?`
+## 8. `Option[T]` và `Result[T, E]` (ST-814/815)
+
+| Phương thức | Kiểu nhận | Ghi chú |
+|---|---|---|
+| `is_some`, `is_none` | `Option[T]` | trả `bool` |
+| `unwrap_or`, `unwrap_or_else` | `Option[T]` | giá trị mặc định / hàm sinh mặc định |
+| `map`, `and_then`, `filter` | `Option[T]` | biến đổi/chuỗi hoá/lọc |
+| `ok_or`, `expect` | `Option[T]` | `ok_or` → `Result[T, E]`; `expect` trap `VS0501` khi `None` |
+| `is_ok`, `is_err` | `Result[T, E]` | trả `bool` |
+| `ok`, `err` | `Result[T, E]` | `Option[T]` / `Option[E]` |
+| `unwrap_or`, `unwrap_or_else` | `Result[T, E]` | giá trị mặc định / hàm sinh mặc định |
+| `map`, `map_err`, `and_then` | `Result[T, E]` | biến đổi nhánh thành công/lỗi |
+| `context`, `expect` | `Result[T, E]` | thêm ngữ cảnh; `expect` trap `VS0501` khi `Err` |
+
+## 9. Nhắc nhanh **ngoài lõi**: `?.`, `??`, `?`
 
 Ba dấu này là **toán tử/cú pháp**, không phải phương thức lõi; đặc tả đầy đủ ở
 [`SPEC.md`](SPEC.md) §4.4. Nhắc nhanh:
@@ -286,7 +300,7 @@ fn main():
         Err(e): print(e.message)
 ```
 
-## 9. Ghi chú
+## 10. Ghi chú
 
 - Phương thức lõi **không** cần `use`; hàm `std.*` cần `use std.<module>`.
 - Lambda viết trực tiếp trả sai kiểu (ví dụ `xs.filter(x => x + 1)`) bị **chối tĩnh**
