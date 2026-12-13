@@ -212,6 +212,11 @@ vis repl --format viterm    # giao diện Viterm
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
 `:doc <tên>` tra chữ ký std/builtin/method mà không cần rời phiên.
 
+> **Giới hạn hiện tại (`ST-824`, 2026-12-14)**: REPL phát lại prefix mỗi lượt nên đột biến
+> phát sinh **bên trong** biểu thức/lệnh (gọi hàm sửa `var`, `for` cộng dồn) chỉ có giá trị
+> trong lượt đó; gán cấp tệp (`x = ...`) và khai báo `let`/`var`/`fn` vẫn giữ. Giữ state bền
+> cần API mới ở `vis-interp` — xem `agent/QUEUE.md` (`ST-824`).
+
 ## 7. Gói và phụ thuộc
 
 ```sh
