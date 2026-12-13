@@ -20,7 +20,7 @@
 | **ST-812** | `4b0a15c1` | `const X: T? = value` nâng đúng **một** lớp `Option` như `let` (tyck/interp/frame/codegen) | test types/bytecode; parity |
 | **ST-813** | `225a0c98` | `vis-diff` sinh thêm nhóm generic, dyn dispatch, `Option`/`Result` | `vis-diff 100k` lech=0 |
 | **ST-814** | `0ffdcbaf` | 9 phương thức lõi `Option[T]` + `RecvKind::Option`; LSP completion | `types_it` 229; lang_it |
-| **ST-815** | `74a0c3ea` | Test/golden + LSP cho 11 phương thức lõi `Result[T, E]` (cài đặt ở `ST-814`) | `types_it`; `lang_it` |
+| **ST-815** | `74a0c3ea`, `dcf55035` | Test/golden + LSP cho 11 phương thức lõi `Result[T, E]` (cài đặt ở `ST-814`); `unwrap_or_else` buộc closure trả cùng `T` (Option/Result) | `types_it`; `lang_it` 748 |
 | **ST-816** | `80574f0e` | sugar R5c cho `bytes`: `hex()/to_str()/slice()` hai engine | golden bytes; parity |
 | **ST-817** | `7d4f3d84`, `01df8495`, `2464d9c0`, `807b1347` | pipe `|>` đa đối số + **một** `_`; `x |> f()` ≡ `f(x)`; pipe vào hàm 0 đối số báo `VS0401` tĩnh | `st783_pipe*`; docs sửa |
 | **ST-818** | `ba93b4f2` | `with` lồng đường dẫn `a with b.c.d: 1` | golden `with`; parity |
@@ -44,12 +44,12 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 ## 3. Cổng và kiểm chứng
 
 Đo trên `ps` (Linux x86_64, toolchain 1.100.1):
-- `./vis-dev gate --fast </dev/null`: **PASS** (fmt + clippy `--workspace --all-targets -D warnings`
+- `./vis-dev gate --fast </dev/null`: **PASS** (sau `dcf55035`: `gate-final-5.log`) (fmt + clippy `--workspace --all-targets -D warnings`
   + R1..R11 + state/docs/report/doc-examples + build + vi-du-smoke 256/256).
 - `VIS_DIFF_N=100000 ./bin/vis-diff </dev/null`: **10 passed**, `lech=0` (100.000 ca;
-  `/home/ps/vislogs/st826/vis-diff-final.log`).
+  `/home/ps/vislogs/st826/vis-diff-final2.log`).
 - `./bin/vis-parity-sem --with-conformance --jobs 8 </dev/null`: **1088 ca, lệch 0**
-  (`/home/ps/vislogs/st826/parity-final.log`).
+  (`/home/ps/vislogs/st826/parity-final2.log`).
 - `target/debug/vis fmt --check --stat test vi-du`: **1150 tệp, 0 cần sửa**.
 - `cargo test -p vis-host-linux`: **21/21** (Landlock trên kernel `ps`).
 - `cargo test -p vis-lsp`: **35 lib + 196 `lsp_it`**; `cargo test -p vis-types`: **229**;
@@ -73,8 +73,8 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 - **Tag/release vẫn PAUSED** (`VD-600`/`VD-640`/`VD-601`): chưa tạo `v0.5.0`, chưa push tag,
   chưa `gh release`; link tải/vsix trong README vẫn trỏ bản phát hành thật `v0.4.0`.
 - Pre-Freeze 3-OS: `ps` xanh; `psvn` (Windows) có SSH nhưng chưa chạy cổng 3-OS trong lượt này;
-  **macOS không chạy được** vì `mps` không có trong `~/.ssh/config`. Đây là điều kiện còn thiếu
-  của Pha Phát hành, không phải lỗi mã.
+  **macOS không chạy được** vì `mps` không có trong `~/.ssh/config`. `main` đang **ahead
+  `origin` ~45 commit (chưa push)**. Đây là điều kiện còn thiếu của Pha Phát hành, không phải lỗi mã.
 
 ## 5. Ghi nợ & giới hạn đã biết
 
