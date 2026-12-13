@@ -228,7 +228,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   Remove-Item Env:VISUP_CA_CERT -ErrorAction SilentlyContinue
   Remove-Item Env:VISUP_DIST_KEY -ErrorAction SilentlyContinue
   irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
-  powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -HomeDir $T -NoModifyPath -NoToolchain; if ($LASTEXITCODE -ne 0) { throw 'installer' }
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -HomeDir "$T" -NoModifyPath -NoToolchain; if ($LASTEXITCODE -ne 0) { throw 'installer' }
   $env:VISUP_HOME = $T
   & "$T\bin\visup.exe" update stable; if ($LASTEXITCODE -ne 0) { throw 'smoke update' }
   & "$T\bin\visup.exe" default stable; if ($LASTEXITCODE -ne 0) { throw 'smoke default' }
