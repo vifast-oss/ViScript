@@ -775,6 +775,35 @@ fn main():
     );
 }
 
+/// **ST-815** — `unwrap_or_else` chấp nhận **promotion một lớp** (`int → int?`) và nới
+/// cụ thể → `dyn Trait`, như `let`/`unwrap_or`; kết quả vẫn cùng `T`.
+#[test]
+fn st815_unwrap_or_else_promotion_va_dyn() {
+    let [a, b] = chay_ca_hai(
+        "unwrap_promotion_dyn",
+        r#"trait Hien:
+    fn ten(self) -> str
+
+type Hop:
+    v: int
+
+impl Hien for Hop:
+    fn ten(self) -> str:
+        "h"
+
+fn main():
+    let o: int?? = Some(Some(3))
+    print(o.unwrap_or_else(() => 9))
+    let d: dyn Hien? = Some(Hop(v: 6))
+    let x: dyn Hien = d.unwrap_or_else(() => Hop(v: 7))
+    print(x.ten())
+"#,
+    );
+    assert_eq!(a.0, 0, "interp: {}", a.2);
+    assert_eq!(a.1, "Some(3)\nh\n");
+    assert_eq!(b.1, a.1, "VM phải cùng byte stdout");
+}
+
 /// **VD-258** — VM phải bind or-pattern theo **alternative khớp**, không phải alternative đầu.
 #[test]
 fn or_pattern_bind_theo_alternative_khop() {

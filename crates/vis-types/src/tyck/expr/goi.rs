@@ -643,7 +643,7 @@ impl<'a> Checker<'a> {
                             }
                             // **ST-815**: closure phải trả **cùng `T`** với Option (nếu `None`
                             // trả kiểu khác thì kiểu kết quả không tĩnh được).
-                            if self.same(&ret, &t) || ret.is_error() || ret.is_unknown() {
+                            if self.ret_khop(&ret, &t) {
                                 *ret
                             } else {
                                 let (want, got) = (self.show(&t), self.show(&ret));
@@ -788,7 +788,7 @@ impl<'a> Checker<'a> {
                                 self.diag(MISMATCH, "`unwrap_or_else` cần hàm **0 tham số**", span);
                             }
                             // **ST-815**: closure phải trả **cùng `T`** (nhánh `Ok`).
-                            if self.same(&ret, &t) || ret.is_error() || ret.is_unknown() {
+                            if self.ret_khop(&ret, &t) {
                                 *ret
                             } else {
                                 let (want, got) = (self.show(&t), self.show(&ret));

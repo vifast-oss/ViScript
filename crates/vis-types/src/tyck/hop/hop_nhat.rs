@@ -631,6 +631,22 @@ impl<'a> Checker<'a> {
     }
 
     /// So khớp **cấu trúc**; `{error}` tương thích mọi kiểu (lan truyền im lặng).
+    /// **ST-815** — kiểu trả của closure `unwrap_or_else` có khớp `T` theo **luật ép của
+    /// ngôn ngữ** không: `same`, promotion **một lớp** `U → U?`, hoặc nới cụ thể → `dyn Trait`.
+    /// (`Error`/`Unknown` do `same` đã coi là tương thích.)
+    pub(crate) fn ret_khop(&self, ret: &Type, t: &Type) -> bool {
+        if self.same(ret, t) {
+            return true;
+        }
+        if matches!(t, Type::Opt(_)) && self.same(&Type::Opt(Box::new(ret.clone())), t) {
+            return true;
+        }
+        if let Type::DynTrait(tr) = t {
+            return self.thoa_dyn_trait(ret, tr);
+        }
+        false
+    }
+
     pub(crate) fn same(&self, a: &Type, b: &Type) -> bool {
         match (a, b) {
             (Type::Error, _) | (_, Type::Error) | (Type::Unknown, _) | (_, Type::Unknown) => true,
