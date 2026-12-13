@@ -48,7 +48,7 @@ không phải hồi quy mã; đã dọn vùng tạm và chạy lại xanh toàn 
   Kiểm giả lập với stage giả đạt PASS và mọi ca âm (thiếu/sai lệch) đều dừng đúng.
 - `.vsix` đóng bằng `bin/vis-vscode-pack --verify` (bắt buộc `npm install` trước:
   gói chứa dependency closure của `vscode-languageclient`).
-- Runbook ngày tag: [`docs/phat-hanh-v0.5.0.md`](../docs/phat-hanh-v0.5.0.md).
+- Runbook ngày tag: [`docs/phat-hanh-v0.5.0.md`](../../docs/phat-hanh-v0.5.0.md).
 - **Đã lắp và kiểm sống** (cập nhật sau khi báo cáo phát hành lần đầu):
   13 asset tại `/home/ps/vislogs/release-v0.5.0/assets/` (`sha256sum -c` 12/12 OK,
   channel `date=2026-12-13`, đủ 4 target). Kiểm sống cục bộ: `visup update stable`

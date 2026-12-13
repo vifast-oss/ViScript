@@ -228,7 +228,8 @@ try {
 
   # Tự tải toolchain và đặt mặc định để `vis` chạy ngay sau cài 1 dòng:
   # máy mới hay máy đã có bản cũ chạy lại installer này là đủ.
-  # `visup update` chỉ nhận tên kênh và không tự đặt mặc định, nên bản ghim
+  # `visup update` chỉ nhận tên kênh; nhà chưa có default thì nó tự đặt version
+  # vừa cài làm default, đã có default thì giữ nguyên — nên bản ghim
   # phải đi qua kênh stable trên dist của chính bản đó rồi mới `default <ver>`.
   if (-not $NoToolchain -and -not $FromDir -and -not $Url) {
     $isChannel = $Version -in @('stable', 'beta', 'nightly')

@@ -318,8 +318,9 @@ fi
 
 # Tự tải toolchain và đặt mặc định để `vis` chạy ngay sau cài 1 dòng:
 # máy mới hay máy đã có bản cũ chạy lại installer này là đủ.
-# `visup update` chỉ nhận tên kênh (nó tải channel-<kênh>.json) và không tự đặt
-# mặc định, nên bản ghim phải đi qua kênh stable trên dist của chính bản đó
+# `visup update` chỉ nhận tên kênh (nó tải channel-<kênh>.json); khi nhà chưa có
+# default nó tự đặt version vừa cài làm default, khi đã có default thì giữ nguyên —
+# nên bản ghim phải đi qua kênh stable trên dist của chính bản đó
 # rồi mới `default <version>`; lỗi mạng ở bước này chỉ cảnh báo kèm lệnh chạy
 # tay (visup/shim/PATH đã cài xong ở trên), không làm installer dừng.
 tc_done=0
