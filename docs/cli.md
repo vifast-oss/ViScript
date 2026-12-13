@@ -18,7 +18,9 @@ Ba quy ước dễ nhầm:
 
 - `vis <tệp.vis>` tương đương `vis run <tệp.vis>`.
 - Mọi thứ **sau `--`** là đối số của chương trình, không phải cờ của `vis`.
-- Mã thoát: `0` sạch, `1` có chẩn đoán/test đỏ, `2` dùng sai CLI, `101` trap runtime.
+- Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler) hoặc test đỏ/`fmt --check` cần sửa;
+  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu); `3` sandbox/cap từ chối; `101` trap
+  runtime; `130` Ctrl-C trong REPL.
 
 ## 1. Chạy chương trình
 
@@ -286,8 +288,8 @@ vis explain --list --json
   `check`/`run` (ST-825) và `cause`/`fix` của
   `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
-  (`explain`: ST-796; `check`: ST-792). Biến này **không** đổi `message` chẩn đoán (luôn tiếng
-  Việt) hay chẩn đoán của `vis run`.
+  (`explain`: ST-796; `check`: ST-792). Với các mẫu đã có `MsgId` (7 mã + 5 mẫu), `message`
+  của `check`/`run` cũng được dịch; biến thể chưa có mẫu và trap runtime vẫn tiếng Việt.
 - `--lang all` với một mã in 3 dòng; với `--list` chia 3 khối `# vi`/`# en`/`# ja`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;
@@ -297,8 +299,9 @@ vis explain --list --json
 - `--search <từ khoá>` lọc 57 mã theo **mã hoặc câu mô tả** cả ba ngôn ngữ (không phân biệt
   hoa/thường); không khớp ⇒ không in gì, exit **0** (riêng `--json` trả `{"codes":[]}`); `--lang
   all` chia ba khối. Không đi cùng mã/`--list`/`--long` (exit 2).
-- Chẩn đoán của chương trình (`vis check`/`vis run`) hiện in câu chi tiết tiếng Việt;
-  xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) trước khi mở `VIS_LANG` cho runtime.
+- Chẩn đoán của chương trình (`vis check`/`vis run`) đã đọc `--lang`/`VIS_LANG`/`[diagnostics]
+  lang` cho các mẫu có `MsgId`; phần chưa có mẫu fallback tiếng Việt. Xem
+  [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) để biết phạm vi. Trap runtime `VS05xx` vẫn tiếng Việt.
 
 ## 11. Mẫu CI tối thiểu
 

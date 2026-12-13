@@ -111,6 +111,11 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   arm nhiều dòng, comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách, hoặc `match`
   trong ngoặc; CRLF chỉ bị trộn EOL. Audit độc lập khuyến nghị chuyển sang CST + `eol` buffer,
   hoặc **tắt quick-fix** trước phát hành nếu không kịp vá (`lsp-quickfix-*.md`).
+- **`visup update` (docs vs code)**: tài liệu mời gọi `visup update [<spec>]` nhưng code tải
+  `channel-<spec>.json`; gọi trần lấy `default_toolchain` dạng **số version** ⇒
+  `channel-0.4.0.json` không tồn tại (404). Release hiện chỉ có `channel-stable.json` và 4 triple
+  `visup`; installer có nhánh `beta/nightly`/2 triple chưa có asset. A0 cần chốt sửa docs hay
+  code trước khi phát hành (`visup-docs-*.md`).
 - **Windows CSPRNG host**: `std.crypto.random_bytes` trap `VS0604` trên `psvn` (host Windows
   chưa có CSPRNG); test `stdlib` bỏ ca này trên Windows, cần A0 quyết định có triển khai host
   hay giữ là khoảng trống đã biết.

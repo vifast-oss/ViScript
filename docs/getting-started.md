@@ -99,9 +99,11 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 | Mã | Ý nghĩa |
 |---:|---|
 | `0` | chạy sạch |
-| `1` | `main` trả `Result.Err` |
-| `2` | lỗi dùng lệnh, lỗi cú pháp hoặc lỗi kiểu |
+| `1` | có chẩn đoán (`check`/compiler), test đỏ, `fmt --check` cần sửa |
+| `2` | dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu) |
+| `3` | sandbox/cap từ chối |
 | `101` | trap runtime (ví dụ `assert` thất bại, chia cho 0) |
+| `130` | Ctrl-C trong REPL |
 
 ## 4. Giới hạn thật cần biết
 
