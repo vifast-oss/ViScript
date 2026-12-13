@@ -20,7 +20,7 @@
 | **ST-812** | `4b0a15c1` | `const X: T? = value` nâng đúng **một** lớp `Option` như `let` (tyck/interp/frame/codegen) | test types/bytecode; parity |
 | **ST-813** | `225a0c98` | `vis-diff` sinh thêm nhóm generic, dyn dispatch, `Option`/`Result` | `vis-diff 100k` lech=0 |
 | **ST-814** | `0ffdcbaf` | 9 phương thức lõi `Option[T]` + `RecvKind::Option`; LSP completion | `types_it` 229; lang_it |
-| **ST-815** | `74a0c3ea`, `dcf55035` | Test/golden + LSP cho 11 phương thức lõi `Result[T, E]` (cài đặt ở `ST-814`); `unwrap_or_else` buộc closure trả cùng `T` (Option/Result) | `types_it`; `lang_it` 748 |
+| **ST-815** | `74a0c3ea`, `dcf55035`, `0f0a6527`, `be1f29ed` | Test/golden + LSP cho 11 phương thức lõi `Result[T, E]`; `unwrap_or_else` buộc closure trả cùng `T` + promotion/nới `dyn`; HOF kiểm **tham số** closure/hàm với phần tử (đóng lỗ hổng `and_then`/`map_err`, non-fn `filter`/`any`/`all`/`find`) | `types_it`; `lang_it` 750 |
 | **ST-816** | `80574f0e` | sugar R5c cho `bytes`: `hex()/to_str()/slice()` hai engine | golden bytes; parity |
 | **ST-817** | `7d4f3d84`, `01df8495`, `2464d9c0`, `807b1347` | pipe `|>` đa đối số + **một** `_`; `x |> f()` ≡ `f(x)`; pipe vào hàm 0 đối số báo `VS0401` tĩnh | `st783_pipe*`; docs sửa |
 | **ST-818** | `ba93b4f2` | `with` lồng đường dẫn `a with b.c.d: 1` | golden `with`; parity |
@@ -44,16 +44,16 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 ## 3. Cổng và kiểm chứng
 
 Đo trên `ps` (Linux x86_64, toolchain 1.100.1):
-- `./vis-dev gate --fast </dev/null`: **PASS** (sau `dcf55035`/`0f0a6527`: `gate-final-6.log`; `b5c81622` chỉ sửa script cổng) (fmt + clippy `--workspace --all-targets -D warnings`
+- `./vis-dev gate --fast </dev/null`: **PASS** (sau `be1f29ed`: `gate-hof2.log`; các commit `b5c81622`/`f0d97f95`/`5d6ef57d` chỉ sửa script/test cổng) (fmt + clippy `--workspace --all-targets -D warnings`
   + R1..R11 + state/docs/report/doc-examples + build + vi-du-smoke 256/256).
 - `VIS_DIFF_N=100000 ./bin/vis-diff </dev/null`: **10 passed**, `lech=0` (100.000 ca;
-  `/home/ps/vislogs/st826/vis-diff-final3.log`).
+  `/home/ps/vislogs/st826/vis-diff-hof2.log`).
 - `./bin/vis-parity-sem --with-conformance --jobs 8 </dev/null`: **1088 ca, lệch 0**
-  (`/home/ps/vislogs/st826/parity-final3.log`).
+  (`/home/ps/vislogs/st826/parity-hof2.log`).
 - `target/debug/vis fmt --check --stat test vi-du`: **1150 tệp, 0 cần sửa**.
 - `cargo test -p vis-host-linux`: **21/21** (Landlock trên kernel `ps`).
 - `cargo test -p vis-lsp`: **35 lib + 196 `lsp_it`**; `cargo test -p vis-types`: **229**;
-  `cargo test -p vis-diag`: **16**; `cli_it check`: **90** (`st826/cli-check.log`).
+  `cargo test -p vis-diag`: **16**; `cli_it check`: **90** (`st826/cli-check.log`); `lang_it` **750**.
 - `./bin/vis-targets --wasm`: ma trận check **core PASS=49/FAIL=0**, sqlite **PASS=47 +
   2 EXPECTED_RED/FAIL=0**; WASI runtime suite **30/30**, conformance **404×2 / 0 hỏng**,
   sem **385/390**; lệnh tổng **rc=1** vì 5 ca sem. 5 ca đó là **artifact harness/oracle**,
@@ -72,15 +72,32 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   gỡ hạn chế đã xong (bound `T: Trait`, `self`, Option/Result, `in`, slice, pipe, REPL, LSP).
 - **Tag/release vẫn PAUSED** (`VD-600`/`VD-640`/`VD-601`): chưa tạo `v0.5.0`, chưa push tag,
   chưa `gh release`; link tải/vsix trong README vẫn trỏ bản phát hành thật `v0.4.0`.
-- Pre-Freeze 3-OS: `ps` xanh; `psvn` (Windows) có SSH nhưng chưa chạy cổng 3-OS trong lượt này;
-  **macOS không chạy được** vì `mps` không có trong `~/.ssh/config`. `main` đang **ahead
-  `origin` ~45 commit (chưa push)**. Đây là điều kiện còn thiếu của Pha Phát hành, không phải lỗi mã.
+- Pre-Freeze 3-OS: `ps` xanh. **macOS `mps` chạy được** qua Tailscale (`mps@mps`/`root@mps`):
+  `vis-gate-macos --full` **PASS** (`gate-macos-full5.log`, `rc=0`, sha256 `bc833c30…`) —
+  `vis-dev check` + `gate --fast` + nextest **4875/4875** (3 skip) + doc-test + `vis-host-wasm`
+  (17+12) + WASI suite. Ba lỗi môi trường đã vá: script doc bỏ qua `CARGO_TARGET_DIR`
+  (`b5c81622`, `f0d97f95`), test `ulimit` abort trong dyld (`5d6ef57d`), thiếu target
+  `wasm32-wasip1` (cài trên `mps`, không đổi mã).
+- `psvn` (Windows): `--quick` **PASS**; `--full` lần đầu đỏ **8 ca portability** (tag tên tệp
+  chứa `(`/`"`/`:`, `path.join` trả `\`, CSPRNG host thiếu) — đã vá test `9ecec64a`; lượt
+  `--full` tại `007cb5ab` đang chạy. `main` đang **ahead `origin` ~50 commit (chưa push)**.
+  Đây là bằng chứng Pha Phát hành, không phải lỗi mã.
 
 ## 5. Ghi nợ & giới hạn đã biết
 
 - **REPL `ST-824`**: đột biến phát sinh **bên trong** biểu thức/lệnh (`inc()`, `for` cộng dồn,
   `:load` phụ thuộc) mất qua lượt do REPL phát lại prefix; gán cấp tệp + `let`/`var`/`fn` vẫn
   giữ. Cần API state bền ở `vis-interp` (`ST-824b-*.md`), đã ghi `docs/cli.md` + QUEUE.
+- **HOF soundness (`ST-815` `be1f29ed`)**: `map`/`and_then`/`map_err`/`filter`/`any`/`all`/`find`
+  nay kiểm tham số closure/hàm với phần tử; `and_then`/`map_err` chú thích sai không còn trả
+  payload sai kiểu, non-fn đỏ tĩnh `VS0412`. Còn hạn chế đã biết: `E`/elem `Unknown`
+  (`Ok(1).map_err((e:int)=>e)` nguyên văn) vẫn xanh vì chưa suy được kiểu; generic `T` trần
+  và `Unknown` lồng được carve (không kiểm lại lúc instantiation — nợ chung của tyck generic);
+  `[1].map((x: float) => x)` bị chối (coerce không ép `int` biến → `float`, nhất quán lời gọi
+  thường). Audit độc lập: `hof-review-muse.md`.
+- **Windows CSPRNG host**: `std.crypto.random_bytes` trap `VS0604` trên `psvn` (host Windows
+  chưa có CSPRNG); test `stdlib` bỏ ca này trên Windows, cần A0 quyết định có triển khai host
+  hay giữ là khoảng trống đã biết.
 - **WASI sem harness**: 5 ca artifact nêu trên; muốn dùng làm cổng xanh cần sửa nhánh `.err`
   trong `bin/vis-wasm-sem` và sinh lại oracle (`test/wasm/st300-sem-native-baseline.sh`) +
   cập nhật `ORACLE_SHA` theo quy trình QA — chưa làm trong lượt này.

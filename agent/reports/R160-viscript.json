@@ -1,7 +1,7 @@
 {
   "project": "viscript",
   "round": 160,
-  "head": "33a0d79a",
+  "head": "007cb5ab",
   "build_id": "R160-viscript-2026-12-14",
   "tasks": [
     {
@@ -12184,7 +12184,9 @@
       "status": "DONE",
       "commits": [
         "74a0c3ea",
-        "dcf55035"
+        "dcf55035",
+        "0f0a6527",
+        "be1f29ed"
       ],
       "gates": [
         "fast"
@@ -12335,7 +12337,8 @@
   "gates": {
     "fast": "PASS",
     "full": "—",
-    "nightly": "—"
+    "nightly": "—",
+    "note": "gate --fast PASS (gate-hof2.log); vis-diff 100k lech=0; parity 1088/0; macOS/Windows full đang đo lại tại 007cb5ab."
   },
   "sim": {
     "seeds": 0,
@@ -12349,7 +12352,7 @@
   "coverage": {
     "tokens": 0,
     "fixtures": 566,
-    "note": "test/sem 566 ca (516 .vis + 50 .vish); test/conformance 577 ca; fmt corpus 1150 tệp 0 sửa; vi-du-smoke 256/256."
+    "note": "test/sem 566 ca (516 .vis + 50 .vish); test/conformance 577 ca; fmt corpus 1150 tệp 0 sửa; vi-du-smoke 256/256; lang_it 750."
   },
   "mutants": {
     "measured": false,

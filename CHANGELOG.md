@@ -15,7 +15,9 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
   `Option`; `is_ok/is_err/ok/err/unwrap_or*/map/map_err/and_then/context/expect` cho
   `Result`), tyck contextual + LSP completion; runtime trap `VS0501` cho `expect`.
   `unwrap_or_else` buộc closure trả cùng `T` (`dcf55035`), chấp nhận promotion
-  `U → U?` và nới cụ thể → `dyn Trait` (`0f0a6527`).
+  `U → U?` và nới cụ thể → `dyn Trait` (`0f0a6527`); mọi HOF kiểm **tham số**
+  closure/hàm với phần tử (`be1f29ed`) — đóng lỗ hổng `and_then`/`map_err` và
+  non-fn `filter`/`any`/`all`/`find`.
 - **`bytes` sugar R5c** (`ST-816`): `b.hex()/to_str()/slice()` chạy hai engine.
 - **Pipe `|>` đa đối số + `_`** (`ST-817`, `VD-850`): `x |> f(a,b)`, `x |> f(a,_,b)`;
   pipe trần vào hàm **0 đối số** là lỗi tĩnh `VS0401` (`807b1347`), không trap runtime.
