@@ -239,3 +239,19 @@ Bẫy thường gặp:
 - **Symlink**: `exists` trên link gãy = `false`; `walk` bỏ symlink; `modified(link)` có thể `Err`.
 - **Đường dẫn tương đối theo cwd**, không theo tệp nguồn — chạy từ thư mục khác sẽ trỏ sai.
 - **`write_json` compact/không newline**, `read_json` strict; đừng dùng `write_json` cho log NDJSON.
+
+## 8. Mục lục `std.path` (17) và `std.fs` (30)
+
+`std.path` là hàm **chuỗi thuần**, không chạm hệ thống; `std.fs` chạm tệp và cần `cap[Dir]`/
+`cap[File]` dưới strict-caps.
+
+| Việc | Hàm |
+|---|---|
+| `std.path` (17) | `ancestors` `basename` `components` `dirname` `ext` `is_abs` `is_absolute` `is_relative` `join` `join_all` `normalize` `relative` `stem` `strip_prefix` `with_extension` `with_file_name` `with_stem` |
+| `fs` — đọc/ghi | `read` `read_lines` `read_bytes` `read_json` `write` `append` `write_lines` `write_bytes` `write_json` |
+| `fs` — kiểm/metadata | `exists` `size` `modified` `is_file` `is_dir` `is_symlink` |
+| `fs` — thư mục/liệt kê | `list` `walk` `glob` `mkdir` `mkdir_all` `current_dir` |
+| `fs` — di chuyển/xoá/link | `copy` `copy_all` `rename` `replace` `remove` `remove_dir` `remove_all` `read_link` `canonicalize` |
+
+Chi tiết và bẫy ở §1–§7; chuỗi/đường dẫn Windows (`r"…"`/`p"…"`) xem
+[`xu-ly-chuoi.md`](xu-ly-chuoi.md) §8.
