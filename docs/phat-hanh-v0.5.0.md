@@ -16,9 +16,12 @@ Nhánh `plan/v050-pre-release` đã được cherry-pick vào `main` tại chặ
 set -e
 cd /home/ps/ViScript
 git fetch origin
-git checkout main && git pull --ff-only origin main
+git checkout main
+git pull --ff-only origin main
 # Kiểm marker (đừng grep chuỗi trần — comment trong code_action.rs vẫn nhắc tên hàm cũ):
-! grep -q "fn quickfix_match" crates/vis-lsp/src/features/code_action.rs  # ST-827 đã vào main
+if grep -q "fn quickfix_match" crates/vis-lsp/src/features/code_action.rs; then
+  echo "ST-827 chưa vào main"; exit 1
+fi
 grep -q "7f3960be9f2669b5d4163b4882fee09789eab931648f7fde0331ff945e61a738" bin/vis-wasm-sem  # ST-828
 grep -q 'doc.get("date") == "1970-01-01"' bin/vis-release  # date fix đã vào main
 git diff --stat origin/main origin/plan/v050-pre-release -- crates bin test editors infra
@@ -135,10 +138,13 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
   `channel-stable.json` có version `0.5.0`, `date` = hôm nay UTC (không `1970-01-01`).
 - **Bẫy**: channel version khác sẽ bị reset `targets` khi pack lại — luôn pack vào
   thư mục mới, không chép channel cũ vào stage. Date 4 host được lắp vào cuối ngày
-  phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi: xoá
-  `channel-stable.json` cũ (và `$S/pack`) của host lệch rồi pack lại **cùng ngày
-  UTC** với các host còn lại — `vis-release` giữ nguyên `date` thật đã có của
-  channel cùng version nên chỉ pack lại bước ghi mà không xoá file cũ thì
+  phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh:
+  `rm -rf "$S/pack" "$S/channel-stable.json"` ở **từng host lệch** (xoá cả bản
+  trong pack lẫn bản đã chép lên stage root — chỉ xoá một bản thì assembler vẫn
+  đọc bản cũ), rồi pack lại **cùng ngày UTC** với các host còn lại (gồm cả bước
+  `cp` channel về `$S/`). Nếu hôm nay đã khác ngày chung của các host còn lại
+  thì pack lại **cả 4 host** trong cùng ngày UTC mới. `vis-release` giữ nguyên
+  `date` thật của channel cùng version nên không xoá file cũ thì pack lại
   không đổi được ngày. Không bao giờ sửa `date` bằng tay.
 
 ## 5. Pack VSIX (trên `mps` — máy có npm; bắt buộc `npm install` trước)
