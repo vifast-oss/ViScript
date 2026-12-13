@@ -275,6 +275,9 @@ test -z "$(find /home/ps/vislogs/release-v0.5.0/assets -mindepth 1 -type d -prin
 mkdir -p /home/ps/vislogs/release-v0.5.0
 git show "$FROZEN_EXPECTED:CHANGELOG.md" | sed -n '/^## v0.5.0/,/^## v0.4.0/p' | sed '$d' > /home/ps/vislogs/release-v0.5.0/notes.md
 test -s /home/ps/vislogs/release-v0.5.0/notes.md
+test "$(grep -c '^## v0.5.0' /home/ps/vislogs/release-v0.5.0/notes.md)" = 1
+test "$(grep -c '^## ' /home/ps/vislogs/release-v0.5.0/notes.md)" = 1
+test "$(grep -c '^- ' /home/ps/vislogs/release-v0.5.0/notes.md)" -ge 1
 test -s /home/ps/vislogs/release-v0.5.0/gate-macos-full.log
 tail -40 /home/ps/vislogs/release-v0.5.0/gate-macos-full.log | grep -q "\[exit=0\]" 
 test -s /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
