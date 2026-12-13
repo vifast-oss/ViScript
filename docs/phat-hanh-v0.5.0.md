@@ -445,8 +445,8 @@ khai hiện hành/latest (CHEAT/SPEC/getting-started/cli/go-loi/VISUP/STATE/ROAD
 (`fb-viscript-1080x1350.svg`, `fb-viscript-cai-dat-1080x1350.svg` ở cả
 `resources/brand/` và `web/brand/`) **và** 4 PNG cùng tên — sửa SVG xong xuất lại
 PNG bằng `rsvg-convert -w 2160 -h 2700 <file>.svg -o <file>.png` (kích thước PNG
-hiện tại) rồi soát thị giác; hai thư mục brand đã lệch số đếm (web 419/27 vs
-resources 318/26) nên sửa trực tiếp từng bản, cấm copy chéo mù.
+hiện tại) rồi soát thị giác; chữ trong artwork hai nơi đã lệch (resources ghi
+318 hàm/26 module, web ghi 419/27) nên sửa trực tiếp từng bản, cấm copy chéo mù.
 Danh sách file:line đầy đủ không nằm ở tệp
 checklist riêng — tự grep lại toàn repo `0.4.0`/`v0.4.0`, cụm "chờ tag"/"chưa tag"
 và nhãn `Conditional GO` lúc chạy pha T,
