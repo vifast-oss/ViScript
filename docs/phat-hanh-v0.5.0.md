@@ -79,7 +79,7 @@ Mỗi host (thay `<host>`/`<triple>` bằng giá trị cụ thể trong bảng �
 
 ```sh
 S=$HOME/vislogs/release-v0.5.0/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64 (trên ps: /home/ps/vislogs/…)
-./bin/vis-release --out-dir "$S/out" --pack-dir "$S/pack" --channel stable \
+./bin/vis-release [--target <triple>] --out-dir "$S/out" --pack-dir "$S/pack" --channel stable \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0 --force
 cargo build --release -p vis-up --bin visup --features net-sig [--target <triple>]
 cp "$S"/pack/vis-0.5.0-<triple>.<ext> "$S"/pack/channel-stable.json "$S/"
