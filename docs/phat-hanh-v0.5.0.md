@@ -301,8 +301,10 @@ hoặc HEAD đã tiến bằng commit mã sau Bước 4: quay lại Bước 2 gh
 Bước 6 lắp lại cả bộ 13 asset từ stage của SHA đích (đừng chỉ gate+build rồi
 tag trên asset cũ — guard SHA/log không chứng minh xuất xứ asset, xem trên).
 Nếu tag/release đã tạo dở giữa chừng (không chạy lại nguyên fence — `git tag` trùng sẽ
-dừng): tag đã tạo cục bộ nhưng chưa push → push tag + assert peel `ls-remote` rồi chạy
-riêng `gh release create` ở Bước 7 (vẫn `--verify-tag`); tag đã push → kiểm
+dừng): tag đã tạo cục bộ nhưng chưa push → kiểm peel cục bộ
+(`git rev-parse 'v0.5.0^{}'` phải bằng `$FROZEN_EXPECTED`, sai thì gỡ cục bộ
+`git tag -d v0.5.0` rồi quay chuỗi Bước 2→7) rồi mới push tag + assert peel `ls-remote`
+và chạy riêng `gh release create` ở Bước 7 (vẫn `--verify-tag`); tag đã push → kiểm
 assert peel `ls-remote` == `$FROZEN_EXPECTED` trước rồi mới chạy riêng `gh release create`
 (`--verify-tag` chỉ chứng minh tag tồn tại trên remote, không chứng minh đúng SHA);
 create đã xong nhưng hậu-kiểm đỏ → chạy lại riêng 4 dòng hậu-kiểm cuối fence, không tạo lại.
@@ -315,7 +317,7 @@ Release đã tồn tại nhưng sai/thiếu asset thì xoá bằng `gh release d
 rồi tạo lại từ đầu, **chỉ khi chưa thành Latest** và chưa ai tiêu thụ bản đó (trước khi xoá,
 kiểm `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` — nếu in `v0.5.0`
 thì Release đã là Latest, **không xoá**: bổ sung asset thiếu bằng
-`gh release upload v0.5.0 <file-thiếu> -R vifast-oss/ViScript` sau khi assert peel
+`gh release upload v0.5.0 <file-thiếu-hoặc-sai> --clobber -R vifast-oss/ViScript` sau khi assert peel
 khớp `$FROZEN_EXPECTED`, rồi chạy lại 4 dòng hậu-kiểm; nếu không rõ thì dừng, báo A0 xử lý tay).
 Tag đã push nhưng peel ≠ `$FROZEN_EXPECTED` (tag sai đích): chỉ khi **chưa có Release**
 (`gh release view v0.5.0 -R vifast-oss/ViScript` báo không tồn tại) mới xoá tag remote bằng
