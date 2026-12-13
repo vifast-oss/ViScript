@@ -7,6 +7,8 @@
 ## 0. Nhắc việc BẮT BUỘC mỗi vòng: subagent (`VD-511`, `AGENTS.md` §7)
 
 > **Tạm dừng fleet từ 2026-12-13 (ST-700..703)**: `opencode-go/iceman-contributor-free` trả `provider.rate-limit` (429, `retryAfterMs` ~9,5 giờ) và harness **tự retry** nên session con trông như treo; phiên chính đã hủy 18 session cũ và **không spawn thêm** cho tới khi provider hồi phục. Guard 0-token (`automation` 2 phút/lần) quét message `retry.error` của session con, `interrupt` + `DELETE` session lỗi; chạy 35 lần, 0 session kẹt. Trong thời gian này phiên chính tự làm, vẫn giữ luật tách commit/gate. Khi mở lại fleet, bật cặp Muse + đối chiếu theo §7.
+>
+> **Mở lại fleet 2026-12-14**: các model free `opencode-go` chạy bình thường; fleet đọc-only giữ ≥4 session (mỗi task có Muse Ember 1.1 + model free khác), dừng theo mốc 09:50 JST.
 
 ### 0.1 Trạng thái fleet (cập nhật mỗi sóng, không xoá dòng)
 
@@ -26,7 +28,7 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | tip **R160** (`ST-811..826`, `VD-846..849` + số 850..859 chờ A0) | **ỔN ĐỊNH** | Sóng E hoàn tất: tách R1-mềm `lower/expr/khoi.rs` & `vm_frame/vong_pt.rs` (`ST-806`), sửa chẩn đoán `xs.enumerate()` & `VS0303` kiểu thiếu tham số (`ST-807`), `self` thật mọi `impl` + kiểm kiểu gán trong phương thức (`ST-808`), đóng `#235` + vá `#225` xuyên module (`ST-809`), đóng `#249` generic trait bounds `[T: Trait + ...]` (`ST-810`). `1361` QUEUE, `SO-NO = 252 = 4/243/0/4/1`, `API-STD = 419/27`, `vis-parity-sem --with-conformance` 1088/0, `vis-diff 100k` lech=0. Kế hoạch bàn giao Agent 2 từ `ST-811`: [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md). Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**. |
+| **`main`** | tip **R160** (`ST-811..826`, `VD-846..849` + số 850..859 chờ A0) | **ỔN ĐỊNH** | Sóng E hoàn tất: `ST-811..826` (SO-NO, pipe/`in`/slice/format, REPL v2, `MsgId`/`--lang`, LSP) + hậu-kiểm `ST-815` (HOF kiểm tham số closure/hàm, đóng lỗ hổng `and_then`/`map_err`). `1361` QUEUE, `API-STD = 419/27`, `vis-parity-sem --with-conformance` 1088/0, `vis-diff 100k` lech=0; **3-OS đủ bằng chứng**: Linux `gate-final-r160`, macOS `gate-macos-full5` (4875/4875), Windows `gate-windows-full3` (rc=0). Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
