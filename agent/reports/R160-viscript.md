@@ -62,6 +62,8 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   3 fixture `.err` bị so raw rc/hash (wasm trả đúng `VS0412`/`VS0405`) và 2 fixture `Show`
   có oracle cũ (`{x: 1}`) trong khi wasm khớp byte `.out` hiện tại. Chi tiết:
   `ST-822b-*.md`, `wasi-triage-*.md`.
+- Khối mã tài liệu: **303 khối ViScript trong 62 tệp — 302 xanh**, 1 khối thiếu context
+  `thongke.vis` (`docs/xu-ly-du-an-mau.md:91`, đã có marker `# doc-smoke: skip`).
 - `./bin/vis-state-check`, `./bin/vis-docs-check`, `./bin/vis-vscode-check`,
   `./bin/vis-release --dry-run`: **OK** (release script không tag/push).
 
