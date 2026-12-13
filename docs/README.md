@@ -21,6 +21,7 @@
 | [`huong-dan-etl.md`](huong-dan-etl.md) | Hướng dẫn đầu-cuối ETL: `vis new --template etl`, CSV → nhóm/tổng/sắp xếp → JSON, `proc.exit`, kiểm thử shell, bẫy. |
 | [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) | Hướng dẫn đầu-cuối API JSON + SQLite: CRUD `/notes`, `http.json`, `sqlite` tham số hoá, curl, triển khai, bẫy. |
 | [`huong-dan-api-validate.md`](huong-dan-api-validate.md) | Hướng dẫn validate JSON đầu vào: `{error, field}`, 400/422/201, trim/độ dài/miền, curl, bẫy. |
+| [`huong-dan-http-router.md`](huong-dan-http-router.md) | Hướng dẫn HTTP server nhiều tuyến: khớp `method`/`path`, tham số `:id`, 405/`Allow`, 404 JSON, middleware log, bẫy. |
 | [`huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md) | Hướng dẫn đầu-cuối nhập CSV vào SQLite: upsert theo khoá, một transaction, rollback, kiểm thử shell, bẫy. |
 | [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md) | Hướng dẫn migration SQLite: bảng `migration`, transaction, idempotent, baseline DB cũ, bẫy. |
 | [`huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md) | Hướng dẫn chạy việc định kỳ: fixed-delay vs fixed-rate, khoá `fs.mkdir` chống chồng, systemd timer/cron, bẫy. |
