@@ -196,7 +196,6 @@ giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` +
 `--std` sinh trang tra cứu **từ bảng `FUNCS`** (tên + chữ ký, nhóm theo 27 module), không cần
 `<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `md`/`json`/`html` như trên,
 `--out` ghi `index.html`.
-(liên kết chéo `use ./`). Lỗi parse ⇒ exit 2.
 
 ## 6. REPL
 
