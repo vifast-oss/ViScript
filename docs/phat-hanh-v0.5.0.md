@@ -259,7 +259,7 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY G
 test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
 rsync -a --delete mps@mps:~/vislogs/release-v0.5.0/stage/macos-arm/    /home/ps/vislogs/release-v0.5.0/stage/macos-arm/
 rsync -a --delete mps@mps:~/vislogs/release-v0.5.0/stage/macos-x64/    /home/ps/vislogs/release-v0.5.0/stage/macos-x64/
-scp psvn:~/vislogs/release-v0.5.0/stage/windows-x64/vis-0.5.0-x86_64-pc-windows-msvc.zip psvn:vislogs/release-v0.5.0/stage/windows-x64/visup-0.5.0-x86_64-pc-windows-msvc.exe psvn:vislogs/release-v0.5.0/stage/windows-x64/channel-stable.json /home/ps/vislogs/release-v0.5.0/stage/windows-x64/  # Git Bash không bảo đảm có rsync server
+scp psvn:~/vislogs/release-v0.5.0/stage/windows-x64/vis-0.5.0-x86_64-pc-windows-msvc.zip psvn:~/vislogs/release-v0.5.0/stage/windows-x64/visup-0.5.0-x86_64-pc-windows-msvc.exe psvn:~/vislogs/release-v0.5.0/stage/windows-x64/channel-stable.json /home/ps/vislogs/release-v0.5.0/stage/windows-x64/  # Git Bash không bảo đảm có rsync server
 ./bin/vis-release-assets --stage /home/ps/vislogs/release-v0.5.0/stage \
   --vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix --out /home/ps/vislogs/release-v0.5.0/assets --force \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0
