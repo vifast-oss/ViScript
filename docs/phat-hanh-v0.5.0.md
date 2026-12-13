@@ -145,7 +145,7 @@ Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure c�
 
 ## 7. Tag + GitHub Release (đủ 13, thành Latest)
 
-```sh
+```bash
 set -euo pipefail
 # Chốt SHA đích bằng TAY: dán đầy đủ SHA của HEAD đã đóng băng vào FROZEN_EXPECTED
 # (đối chiếu với FROZEN_SHA + log cổng H_code; ghi file-không-đọc-lại như trước
@@ -183,7 +183,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   shim chỉ xác định nhà bằng `VISUP_HOME` rồi mới tới `~/.visup`, và toolchain còn bị
   `VIS_TOOLCHAIN`/file pin theo cwd chi phối, nên: `cd "$T"`, gỡ pin kế thừa, rồi
   **update + default trước**, assert bằng `test` cứng sau:
-  ```sh
+  ```bash
   set -eo pipefail
   T=$(mktemp -d); cd "$T"
   unset VIS_TOOLCHAIN VISUP_DIST_SERVER
