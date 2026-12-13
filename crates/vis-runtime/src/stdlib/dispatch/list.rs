@@ -94,6 +94,22 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             Ok(Value::list(out))
         }
+        // **ST-774 (VD-808)**: `list.dedup` bỏ phần tử trùng **liền kề**, giữ lần xuất hiện đầu;
+        // so bằng `Value::eq_value` (NaN != NaN nên giữ mọi bản, như `list.unique`).
+        StdId::ListDedup => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let mut out: Vec<Value> = Vec::with_capacity(xs.len());
+            for x in xs {
+                let trung = match out.last() {
+                    Some(cuoi) => cuoi.eq_value(x),
+                    None => false,
+                };
+                if !trung {
+                    out.push(x.clone());
+                }
+            }
+            Ok(Value::list(out))
+        }
         StdId::ListConcat => {
             let a = danh_sach(name, &args[0], 0, span)?.to_vec();
             let b = danh_sach(name, &args[1], 1, span)?;

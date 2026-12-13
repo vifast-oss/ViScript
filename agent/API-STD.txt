@@ -154,6 +154,7 @@ list.chunks_exact	(list[T], int) -> list[list[T]]
 list.concat	(list[T], list[T]) -> list[T]
 list.contains	(list[T], T) -> bool
 list.count	(list[T], fn(T) -> bool) -> int
+list.dedup	(list[T]) -> list[T]
 list.drop	(list[T], int) -> list[T]
 list.drop_last	(list[T], int) -> list[T]
 list.drop_while	(list[T], fn(T) -> bool) -> list[T]

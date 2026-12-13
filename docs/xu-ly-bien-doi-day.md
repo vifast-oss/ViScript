@@ -47,6 +47,8 @@ fn main():
 
 - `list.flatten(xss)` làm phẳng **đúng một mức**; phần tử không phải list là `VS0412`.
 - `list.unique(xs)` khử trùng, giữ **thứ tự xuất hiện đầu**.
+- `list.dedup(xs)` chỉ bỏ trùng **liền kề** (giữ thứ tự); khác `unique` khi bản trùng không
+  đứng cạnh nhau.
 - `list.frequency(xs)` đếm số lần, trả map theo thứ tự xuất hiện.
 - `list.concat(a, b)` nối hai list; `list.repeat(xs, n)` lặp cả list (`n = 0` ⇒ `[]`);
   `list.split_at(xs, i)` trả `[[đầu], [sau]]`, `i` ngoài miền là `VS0501`.
@@ -57,6 +59,7 @@ use std.list
 fn main():
     print(list.flatten([[[1], [2]], [[3]]]))
     print(list.unique([3, 1, 3, 2, 1]))
+    print(list.dedup([1, 1, 2, 2, 1]))
     print(list.frequency(["b", "a", "b"]))
     print(list.concat([1, 2], [3]))
     print(list.repeat([1, 2], 2))
@@ -135,6 +138,7 @@ xem [`xu-ly-hieu-nang.md`](xu-ly-hieu-nang.md) §6 và [`phuong-thuc-loi.md`](ph
 | Cửa sổ trượt | `list.windows(xs, n)` |
 | Phẳng một mức | `list.flatten(xss)` |
 | Khử trùng giữ thứ tự | `list.unique(xs)` |
+| Bỏ trùng liền kề | `list.dedup(xs)` |
 | Đếm tần suất | `list.frequency(xs)` |
 | Nhóm theo khoá `str` | `list.group_by(xs, f)` |
 | Chia đúng/sai | `list.partition(xs, f)` |

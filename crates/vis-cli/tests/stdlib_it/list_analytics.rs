@@ -130,3 +130,23 @@ fn main():
         "1000\n0\n999\n1000\n5\n4\n[[1], [2]]\n{3: 2, 1: 1, 2: 1}\n{\"b\": [b, b, b], \"a\": [a, a], \"c\": [c]}\n[1, 2]\n"
     );
 }
+
+/// **ST-774 (VD-808)** — `list.dedup` bỏ trùng **liền kề**, giữ thứ tự; so cấu trúc
+/// (list lồng), NaN không bằng chính nó nên không gộp; list rỗng ⇒ `[]`.
+#[test]
+fn list_dedup_bo_trung_lien_ke() {
+    let src = r#"use std.list
+
+fn main():
+    print(list.dedup([1, 1, 2, 2, 1, 3, 3]))
+    print(list.dedup(["a", "a", "b", "a"]))
+    print(list.dedup([]))
+    print(list.dedup([[1], [1], [2], [2]]))
+    print(list.dedup([1.0, 1.0, 2.0]))
+    let nan = 0.0 / 0.0
+    print(list.dedup([nan, nan, 1.0]).len())
+"#;
+    let (c, o, e) = hai_duong(src);
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    assert_eq!(o, "[1, 2, 1, 3]\n[a, b, a]\n[]\n[[1], [2]]\n[1, 2]\n3\n");
+}

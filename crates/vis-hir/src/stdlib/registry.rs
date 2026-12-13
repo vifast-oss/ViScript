@@ -129,6 +129,8 @@ std_registry! {
     ListSortBy => "list.sort_by": [Ty::List(&Ty::Var(0)), Ty::FnKhoa] -> Ty::List(&Ty::Var(0)),
     ListReverse => "list.reverse": [Ty::List(&Ty::Var(0))] -> Ty::List(&Ty::Var(0)),
     ListUnique => "list.unique": [Ty::List(&Ty::Var(0))] -> Ty::List(&Ty::Var(0)),
+    // **ST-774 (VD-808)**: bỏ trùng **liền kề** (khác `unique` bỏ mọi bản trùng).
+    ListDedup => "list.dedup": [Ty::List(&Ty::Var(0))] -> Ty::List(&Ty::Var(0)),
     ListConcat => "list.concat": [Ty::List(&Ty::Var(0)), Ty::List(&Ty::Var(0))] -> Ty::List(&Ty::Var(0)),
     ListFlatten => "list.flatten": [Ty::List(&Ty::List(&Ty::Var(0)))] -> Ty::List(&Ty::Var(0)),
     ListChunk => "list.chunk": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::List(&Ty::Var(0))),
