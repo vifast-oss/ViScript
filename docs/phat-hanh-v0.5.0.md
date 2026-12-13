@@ -398,8 +398,9 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
 ## 8. Smoke sống trên 3 máy
 
 Download qua `releases/latest/download/...` có thể trễ quán tính vài giây ngay sau Bước 7:
-smoke đỏ ở bước tải/`update` trong ~30 giây đầu thì chờ rồi chạy lại nguyên khối smoke
-(tối đa 3 lần) trước khi kết luận lỗi thật.
+smoke đỏ ở bước tải/`update` trong ~30 giây đầu thì chờ ~30 giây rồi chạy lại **nguyên
+khối smoke trên đúng máy/arch đó** (mỗi lần chạy lại tự tạo nhà `mktemp`/GUID mới — bỏ
+$T cũ, không tái dùng nhà dở) tối đa 3 lần trước khi kết luận lỗi thật.
 
 - `ps` (Linux) — chạy **cả khối trong một phiên shell** (`$T`/biến không bền qua phiên khác);
   shim chỉ xác định nhà bằng `VISUP_HOME` rồi mới tới `~/.visup`, và toolchain còn bị
