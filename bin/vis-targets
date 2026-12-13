@@ -227,19 +227,15 @@ else
   echo "=== wasm32-wasip1 (runtime) — CHƯA ĐO trong lượt này ==="
   printf '%-24s %-28s %s\n' hạng-mục target kết-quả
   # **MỐC HIỂN THỊ MỚI NHẤT** (docs-only; không thay logic cổng): lấy từ log THẬT
-  # `wasi-final-304cb610-20261127T032131Z.log` (HEAD `304cb610`, `--wasm` exit 0,
-  # 2026-11-27T03:21:31Z→03:23:36Z, sha256 `9222838801ef23b2bc6ed9b0a6aa4fa8c58b3fa769b1520c4ad9570f6dad962f`).
-  # Đây là số mới nhất; conformance **400×2 (373 .out + 27 .trap)** — tăng 2 `.out` hợp lệ từ ST-321a
-  # (`test/conformance/lang/main_sig/{argv_hop_le,default_tham_so}.out`), **không phải lỗi harness**.
-  # Lịch sử: 379×2 (354+25) trước `fbb0ae4f`; 393×2 (366+27) r072 (412 `.out`); ST-316a thêm
-  # 2 ca `stdlib/edge_map` ⇒ 395×2 (368+27) @`29a7b254`; Sóng 6 (ST-317a) thêm 3 ca
-  # `lang/st317a_value32/*` ⇒ 398×2 (371+27) @`8c883a16` (final2 `60064a5c…996bbb`, 2026-11-26).
-  printf '%-24s %-28s %s\n' vis-wasm-sem wasm32-wasip1 "chưa đo lượt này; lần cuối 2026-11-27: 390/390"
-  printf '%-24s %-28s %s\n' vis-wasm-suite wasm32-wasip1 "chưa đo lượt này; lần cuối 2026-11-27: 28/28"
-  printf '%-24s %-28s %s\n' vis-wasm-conformance wasm32-wasip1 "chưa đo lượt này; lần cuối 2026-11-27: 400×2 (373 .out + 27 .trap)"
-  printf '%-24s %-28s %s\n' nguồn-wasm wasm32-wasip1 "wasi-final-304cb610-20261127T032131Z.log:121-125 (HEAD 304cb610, exit 0)"
+  # `vis-targets-wasm-st828.log` (HEAD `0f5bd4f2` H_code, ST-828, `--wasm` exit 0, 2026-12-13/14).
+  # Đây là số mới nhất; conformance **404×2 (376 .out + 28 .trap)**.
+  # Lịch sử: 400×2 (373+27) @`304cb610` 2026-11-27; 379×2 (354+25) trước `fbb0ae4f`.
+  printf '%-24s %-28s %s\n' vis-wasm-sem wasm32-wasip1 "chưa đo lượt này; lần cuối H_code: 390/390"
+  printf '%-24s %-28s %s\n' vis-wasm-suite wasm32-wasip1 "chưa đo lượt này; lần cuối H_code: 30/30"
+  printf '%-24s %-28s %s\n' vis-wasm-conformance wasm32-wasip1 "chưa đo lượt này; lần cuối H_code: 404×2 (376 .out + 28 .trap)"
+  printf '%-24s %-28s %s\n' nguồn-wasm wasm32-wasip1 "vis-targets-wasm-st828.log (HEAD 0f5bd4f2, exit 0)"
   printf '%-24s %-28s %s\n' coverage-note wasm32-wasip1 "eligible only; KHÔNG tuyên bố full support"
-  echo "wasm32-wasip1: mốc lần cuối 2026-11-27 @304cb610 (400×2); chạy \`bin/vis-targets --wasm\` để đo lại"
+  echo "wasm32-wasip1: mốc lần cuối @H_code 0f5bd4f2 (404×2); chạy \`bin/vis-targets --wasm\` để đo lại"
 fi
 echo
 echo "=== aarch64-apple-darwin (native) ==="
