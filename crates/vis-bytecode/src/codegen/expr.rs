@@ -39,7 +39,7 @@ impl<'g> Emit<'g> {
                 }
                 // **ST-238 (VD-242, ca 4)**: `const` cấp tệp — inline giá trị như interp nạp lúc load.
                 if let Some(id) = sym {
-                    if let Some(v) = self.g.hconsts.get(id).cloned() {
+                    if let Some((v, ty)) = self.g.hconsts.get(id).cloned() {
                         // **ST-314a**: `const A = B + 1` / `const B = A + 1` từng đệ quy vô hạn
                         // (VM stack overflow). Theo dõi đường inline; gặp lại ⇒ lỗi codegen.
                         if !self.g.hconsts_dang.insert(*id) {
@@ -47,7 +47,11 @@ impl<'g> Emit<'g> {
                         }
                         let kq = self.expr(&v);
                         self.g.hconsts_dang.remove(id);
-                        return kq;
+                        kq?;
+                        // **ST-812**: lift `Option` **đúng lớp khai báo** (luật nâng 1 lớp chia
+                        // sẻ với `let`/tyck). `lift_opt` luỹ đẳng theo độ sâu đích nên hằng
+                        // lồng nhau không bị bọc chồng.
+                        return self.lift_to_annot(Some(&ty), *span);
                     }
                 }
                 match sym {

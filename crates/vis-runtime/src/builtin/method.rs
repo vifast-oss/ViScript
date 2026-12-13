@@ -503,7 +503,9 @@ fn list_method(
             other,
             args,
             span,
-            format!("`list.{other}()` chưa hỗ trợ (danh sách: len get first last push map filter each sum join to_set enumerate any all find)"),
+            // **ST-812**: danh sách phải khớp arm thật (thêm `is_empty/flat_map/filter_map/stream`;
+            // `$sum_float` là tên nội bộ, không liệt kê).
+            format!("`list.{other}()` chưa hỗ trợ (danh sách: len is_empty get first last push map flat_map filter_map filter each stream sum join to_set enumerate any all find)"),
         ),
     }
 }
@@ -549,7 +551,8 @@ fn str_method(
             args,
             span,
             format!(
-                "`str.{other}()` chưa hỗ trợ (danh sách: len upper lower split chars contains)"
+                // **ST-812**: `is_empty` có arm thật — bổ sung vào danh sách.
+                "`str.{other}()` chưa hỗ trợ (danh sách: len is_empty upper lower split chars contains)"
             ),
         ),
     }
@@ -594,7 +597,10 @@ fn map_method(
             other,
             args,
             span,
-            format!("`map.{other}()` chưa hỗ trợ (danh sách: len get has keys values entries)"),
+            // **ST-812**: `is_empty` có arm thật — bổ sung vào danh sách.
+            format!(
+                "`map.{other}()` chưa hỗ trợ (danh sách: len is_empty get has keys values entries)"
+            ),
         ),
     }
 }

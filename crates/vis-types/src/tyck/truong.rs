@@ -502,20 +502,9 @@ pub(super) fn kiem_khai_enum(c: &mut Checker<'_>, e: &vis_hir::hir::HEnum) {
 pub(super) fn kiem_const(c: &mut Checker<'_>, h: &vis_hir::hir::HConst) {
     let want = c.resolve_ann(&h.ty, h.span);
     let got = c.kiem_expr(&h.value);
-    // **VD-258**: `const` chưa có biên nâng Option ở runtime (interp/codegen inline nguyên
-    // giá trị). Từ chối plain → `T?`/`T??` thay vì để `const X: int? = 42` lưu `42` trần;
-    // `Some(...)`/`None` khớp đúng lớp vẫn hợp lệ.
-    if want.is_opt() && !c.same(&got, &want) {
-        c.diag(
-            super::MISMATCH,
-            format!(
-                "`const`: cần `{}`, được `{}` — không tự nâng `Option` tại `const`; dùng `Some(…)`/`None`",
-                c.show(&want),
-                c.show(&got)
-            ),
-            h.value.span(),
-        );
-        return;
-    }
+    // **ST-812**: `const` dùng **cùng** biên nâng `Option` 1 lớp như `let` (`coerce.rs`), vì
+    // runtime đã lift khi dựng giá trị hằng ở cả interp (thường + frame) lẫn codegen inline.
+    // `int → int?` ✓, `int? → int??` ✓, `int → int??` ✗ (nâng đúng **một** lớp), `None` trần
+    // vẫn hợp lệ qua `la_none_bare` — không còn câu "không tự nâng Option tại `const`".
     c.coerce_cuoi(&h.value, &got, &want, "hằng");
 }

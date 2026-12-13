@@ -38,7 +38,8 @@ type EnumTag = (Name, Name);
 
 pub(crate) struct Interp<'a> {
     pub(crate) fns: HashMap<u32, &'a HFn>,
-    consts: HashMap<u32, &'a HExpr>,
+    /// **ST-812**: lưu cả `HConst` (có `ty`) để lift `Option` khi dựng giá trị hằng.
+    consts: HashMap<u32, &'a HConst>,
     /// **ST-314a (hậu-kiểm 2026-11-26)**: thứ tự **khai báo** của `const` — nạp theo phụ thuộc,
     /// không theo thứ tự `HashMap` (trước đây tham chiếu `const` về phía trước lúc được lúc lỗi).
     const_order: Vec<(u32, Span)>,
@@ -140,7 +141,7 @@ impl<'a> Interp<'a> {
                     }
                 }
                 HItem::Const(c) => {
-                    consts.insert(c.sym, &c.value);
+                    consts.insert(c.sym, c);
                     const_order.push((c.sym, c.span));
                 }
                 HItem::Enum(e) => {

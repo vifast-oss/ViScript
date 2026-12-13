@@ -509,11 +509,22 @@ fn main():
     assert_eq!(a.1, "Some(2)\nSome(2)\nSome(Some(3))\n");
 }
 
+/// **SỬA KÈM LÝ DO (ST-812)**: `const` nay dùng **cùng** biên nâng `Option` 1 lớp như `let`
+/// (runtime đã lift ở interp + frame + codegen inline) ⇒ `const X: int? = 42` **hợp lệ**;
+/// nâng **hai** lớp thì vẫn bị chối (`VS0412`) như `let`.
 #[test]
-fn const_khong_tu_nang_option_bi_tu_choi() {
-    assert_reject(
-        "const_opt_no_lift",
+fn const_nang_option_mot_lop_nhung_choi_hai_lop() {
+    let [a, b] = chay_ca_hai(
+        "const_opt_lift",
         "const X: int? = 42\nfn main():\n    print(X)\n",
+    );
+    assert_eq!(a.0, 0, "interp: {}", a.2);
+    assert_eq!(b.0, 0, "VM: {}", b.2);
+    assert_eq!(a.1, "Some(42)\n");
+    assert_eq!(b.1, "Some(42)\n");
+    assert_reject(
+        "const_opt_no_lift_hai_lop",
+        "const X: int?? = 42\nfn main():\n    print(X)\n",
         "VS0412",
     );
 }

@@ -770,17 +770,18 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
             ),
         },
         "VS0705" => match lang {
+            // **ST-812**: không chép tay danh sách module (từng lệch 10/27) — trỏ nguồn sự thật.
             Lang::Vi => (
-                "`use std`/`use std.<m>` trỏ module `std` chưa có trong bản này (hoặc bị hoãn).",
-                "Ghi rõ module đang có: `str`/`list`/`map`/`path`/`time`/`json`/`fs`/`net`/`http`/`sqlite`.",
+                "`use std`/`use std.<m>` trỏ module `std` không tồn tại (hoặc bị hoãn).",
+                "Chọn một module có trong bảng `std.*` (`agent/API-STD.txt` / `vis doc --std`).",
             ),
             Lang::En => (
-                "`use std`/`use std.<m>` points to a `std` module missing in this build (or deferred).",
-                "Name a shipped module: `str`/`list`/`map`/`path`/`time`/`json`/`fs`/`net`/`http`/`sqlite`.",
+                "`use std`/`use std.<m>` points to a `std` module that does not exist (or is deferred).",
+                "Pick a module listed in `std.*` (`agent/API-STD.txt` / `vis doc --std`).",
             ),
             Lang::Ja => (
-                "`use std`/`use std.<m>` がこのビルドにない（または保留中の）`std` モジュールを指しています。",
-                "存在するモジュール（`str`/`list`/`map`/`path`/`time`/`json`/`fs`/`net`/`http`/`sqlite`）を指定します。",
+                "`use std`/`use std.<m>` が存在しない（または保留中の）`std` モジュールを指しています。",
+                "`std.*` の一覧（`agent/API-STD.txt` / `vis doc --std`）から選んでください。",
             ),
         },
         "VS0706" => match lang {

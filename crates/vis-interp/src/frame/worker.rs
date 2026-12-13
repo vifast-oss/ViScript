@@ -39,17 +39,23 @@ pub(crate) fn run_frame_driver<'a>(
     // (clone của globals) giữ ô cũ. Mọi lát `buoc_frame_dong_bo` nhả sổ này vào dirty.
     it.frame_ghi_ngoai = Some(Vec::new());
     let mutable: Rc<RefCell<HashSet<u32>>> = Rc::new(RefCell::new(HashSet::new()));
-    let consts: Vec<(u32, &'a HExpr)> = hir
+    let consts: Vec<(u32, &'a HExpr, &'a vis_hir::Type)> = hir
         .items
         .iter()
         .filter_map(|item| match item {
-            HItem::Const(c) => Some((c.sym, &c.value)),
+            HItem::Const(c) => Some((c.sym, &c.value, &c.ty)),
             _ => None,
         })
         .collect();
-    for (sym, e) in consts {
+    for (sym, e, ty) in consts {
         match eval_expr_in(it, e, &globals, &mutable) {
+            // **ST-812**: lift `Option` 1 lớp như `let` (tyck đã cho qua bằng luật dùng chung).
             Ok(v) => {
+                let v = if ty.is_opt() {
+                    crate::interp::goi::opt_lift_maybe(v, crate::interp::goi::opt_depth_ty(ty))
+                } else {
+                    v
+                };
                 globals.borrow_mut().insert(sym, v);
             }
             Err(Abort::Trap(t)) => return frame_output_early(it, text, None, Some(t)),

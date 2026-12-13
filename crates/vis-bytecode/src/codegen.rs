@@ -79,8 +79,9 @@ struct Gen {
     /// [`crate::format::GLOBAL_SLOT_BASE`]. Mọi hàm đọc/ghi qua vùng này dùng chung một kho ở VM.
     globals: HashMap<u32, u16>,
     /// **ST-238 (VD-242, ca 4)**: `sym` của `const` cấp tệp → biểu thức giá trị (inline tại
-    /// mỗi chỗ dùng, như interp nạp hằng lúc load).
-    hconsts: HashMap<u32, HExpr>,
+    /// mỗi chỗ dùng, như interp nạp hằng lúc load). **ST-812**: kèm kiểu khai báo để lift
+    /// `Option` 1 lớp tại điểm inline (cùng ngữ nghĩa `const` với interp).
+    hconsts: HashMap<u32, (HExpr, vis_hir::Type)>,
     /// **ST-314a**: các `const` đang inline — chặn chu trình (trước đây đệ quy vô hạn).
     hconsts_dang: std::collections::HashSet<u32>,
     /// **ST-319d (#208)**: `sym` khai `var` ở **bất kỳ thân nào** (+ tham số `var self`) —
@@ -277,7 +278,7 @@ pub fn compile_with_fee_voi_bang_va_ghi(
     for it in &hir.items {
         // **ST-238 (VD-242, ca 4)**: gom `const` cấp tệp để inline tại chỗ dùng.
         if let HItem::Const(c) = it {
-            g.hconsts.insert(c.sym, c.value.clone());
+            g.hconsts.insert(c.sym, (c.value.clone(), c.ty.clone()));
         }
         if let HItem::Enum(e) = it {
             g.enums.insert(e.sym, e.name.clone());

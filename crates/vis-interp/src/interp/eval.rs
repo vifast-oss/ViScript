@@ -19,13 +19,18 @@ impl<'a> Interp<'a> {
                 span,
             )));
         }
-        let Some(e) = self.consts.get(&sym).copied() else {
+        let Some(h) = self.consts.get(&sym).copied() else {
             self.const_dang.remove(&sym);
             return Err(Abort::Trap(Trap::new(RT, "hằng chưa có giá trị", span)));
         };
-        let kq = self.eval(e);
+        let kq = self.eval(&h.value);
         self.const_dang.remove(&sym);
-        let v = kq?;
+        // **ST-812**: cùng biên nâng `Option` 1 lớp như `let` (tyck đã cho qua bằng luật
+        // dùng chung); giá trị **memo** là bản đã lift nên dùng lại không bọc thêm.
+        let v = match kq {
+            Ok(v) if h.ty.is_opt() => opt_lift_maybe(v, opt_depth_ty(&h.ty)),
+            other => other?,
+        };
         self.env.borrow_mut().insert(sym, v.clone());
         Ok(v)
     }

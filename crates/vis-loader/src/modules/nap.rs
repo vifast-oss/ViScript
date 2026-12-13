@@ -282,8 +282,11 @@ impl Nap<'_> {
                     self.bao(
                         &rel,
                         &MODULE_CODES[4],
+                        // **ST-812**: danh sách sinh từ bảng thật (27 module), không chép tay 10
+                        // module cũ — chống tái phát thông điệp lỗi thời.
                         format!(
-                            "không có module `std.{m2}` (có: str/list/map/path/time/json/fs/net/http/sqlite)"
+                            "không có module `std.{m2}` (có: {})",
+                            vis_hir::stdlib::MODULES.join("/")
                         ),
                         span,
                     );
