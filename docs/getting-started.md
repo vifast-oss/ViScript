@@ -99,9 +99,9 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 | Mã | Ý nghĩa |
 |---:|---|
 | `0` | chạy sạch |
-| `1` | có chẩn đoán (`check`/compiler), test đỏ, `fmt --check` cần sửa |
+| `1` | có chẩn đoán (`check`/compiler), `main` trả `Result.Err`, test đỏ, `fmt --check` cần sửa |
 | `2` | dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu) |
-| `3` | sandbox/cap từ chối |
+| `3` | không cưỡng chế được sandbox kernel (cap bị từ chối là `2`/`VS0604`) |
 | `101` | trap runtime (ví dụ `assert` thất bại, chia cho 0) |
 | `130` | Ctrl-C trong REPL |
 
