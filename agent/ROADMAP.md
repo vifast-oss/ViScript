@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-14 (ST-557..828 ĐÃ ĐÓNG; `VD-601..862`; SO-NO `0 mở / 246 đóng / 0 VS3 / 5 không làm / 1 điều hướng`; `v0.5.0` đã phát hành theo `VD-862` (tag+Latest 2026-12-13); API-STD 419/27; cổng theo `VD-289`).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md), báo cáo mới nhất [`reports/R161-viscript.md`](reports/R161-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-850..862`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-14 (ST-557..828 ĐÃ ĐÓNG; `VD-601..863`; SO-NO `0 mở / 246 đóng / 0 VS3 / 5 không làm / 1 điều hướng`; `v0.5.0` ĐÃ PHÁT HÀNH Latest 2026-12-13; API-STD 419/27; cổng theo `VD-289`).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), [`CHI-THI-WEB-VA-DA-NGU-v0.5.md`](CHI-THI-WEB-VA-DA-NGU-v0.5.md), [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md), báo cáo mới nhất [`reports/R161-viscript.md`](reports/R161-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-850..863`) trước.
 
-> **KẾ HOẠCH BÀN GIAO AGENT 2 (`VD-862`, cập nhật 2026-12-13)**: [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) — Pha 1 (`ST-806..813`, `SO-NO` 0 mở) & Pha 2 Sóng E (`ST-814..826`) đã XONG; A0 đã chốt đủ 10/10 mục `R160 §6` (`VD-850..862`, `SPEC.md` 419/27 đồng bộ) → Chặng đóng băng & phát hành `v0.5.0` (`ST-827..828`, ~1 ngày) → Bảo trì `v0.5.1` (`ST-829..831`: CST `VS0402`, `visup` guard, REPL state bền, `BLOCKED-ENV`) → Pha 3 hiệu năng `v0.6.0` (`ST-832..837`) → Pha 4 thư viện sản xuất & `v1.0.0` (`ST-838..846`). Lộ trình Chặng 0–4 ở §2 giữ làm lịch sử.
+> **KẾ HOẠCH BÀN GIAO AGENT 2 (`VD-863`, cập nhật 2026-12-13)**: `v0.5.0` đã phát hành → **Ưu tiên 1: Sóng W (`ST-829..834`)** theo [`CHI-THI-WEB-VA-DA-NGU-v0.5.md`](CHI-THI-WEB-VA-DA-NGU-v0.5.md) (Web UI/UX ưu tiên Tải xuống & Chạy thử đầu trang + Web/README/Tài liệu `VI`/`EN`/`JA` + `VIS_LANG` WASM) → Bảo trì `v0.5.1` (`ST-835..837`: CST `VS0402`, `visup` guard, REPL state bền, `BLOCKED-ENV`) → Pha 3 hiệu năng `v0.6.0` (`ST-838..843`) → Pha 4 thư viện sản xuất & `v1.0.0` (`ST-844..852`) theo [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md). Lộ trình Chặng 0–4 ở §2 giữ làm lịch sử.
 
 ## 1. Mốc hiện hành
 

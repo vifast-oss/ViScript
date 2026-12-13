@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-862`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-863`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **851** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **852** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -865,3 +865,4 @@
 | VD-860 | Chốt 5 mục kỹ thuật A0 trước đóng băng `v0.5.0` (`R160 §6 #3, #5, #7, #8, #9` + `visup update`) (Agent 0, 2026-12-13) | đã chốt | 11244 |
 | VD-861 | Đồng bộ `docs/SPEC.md` và `docs/SPEC-lex.md` cho mốc chuẩn bị `v0.5.0` (`R160 §6 #4`) (Agent 0, 2026-12-13) | đã chốt | 11266 |
 | VD-862 | Mở khoá CÓ ĐIỀU KIỆN (Conditional GO) cho chặng đóng băng & phát hành `v0.5.0` (`R160 §6 #1, #10`) (Agent 0, 2026-12-13) | đã chốt | 11278 |
+| VD-863 | Ban hành chỉ thị Sóng W (`ST-829..ST-834`): cải thiện Web UI/UX ưu tiên Tải xuống & Chạy thử đầu trang + Web/README/Tài liệu đa ngữ `VI`/`EN`/`JA` (Agent 0, 2026-12-13) | đã chốt | 11295 |

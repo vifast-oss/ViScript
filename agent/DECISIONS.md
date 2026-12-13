@@ -11292,3 +11292,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      kiện trên xanh 100% và có xác nhận bấm nút từ chủ dự án (hoặc khi chủ dự án cho phép gắn tag
      ngay trong phiên bàn giao). Không sửa/xoá bất kỳ tag lịch sử `v0.1.0..v0.4.0` nào.
 
+### VD-863 — Ban hành chỉ thị Sóng W (`ST-829..ST-834`): cải thiện Web UI/UX ưu tiên Tải xuống & Chạy thử đầu trang + Web/README/Tài liệu đa ngữ `VI`/`EN`/`JA` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `ViScript v0.5.0` đã phát hành chính thức (`tag v0.5.0`, Latest, `30cc4b38`). Trên
+  `viscript.vifast.org`, mục tải xuống/cài đặt hiện nằm gần cuối trang (`web/index.html:186`), khung
+  chạy thử đầu trang còn quá đơn giản, còn câu chữ nội bộ dev, và toàn bộ web/README/tài liệu chỉ mới
+  có tiếng Việt dù compiler `v0.5.0` đã hỗ trợ chẩn đoán đa ngữ `vi`/`en`/`ja` (`ST-825`).
+- **Quyết định**: ban hành [`agent/CHI-THI-WEB-VA-DA-NGU-v0.5.md`](CHI-THI-WEB-VA-DA-NGU-v0.5.md)
+  giao Agent 2 thực thi **Sóng W (`ST-829..ST-834`)** ngay sau `v0.5.0` (dời `v0.5.1` bảo trì lõi
+  sang `ST-835..ST-837`, Pha 3 sang `ST-838..ST-843`, Pha 4 sang `ST-844..ST-852` trong
+  [`agent/KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md)):
+  1. **Ưu tiên Tải xuống & Chạy thử ngay đầu trang (above-the-fold)**: Hero 2 cột gồm hộp cài đặt/tải
+     nhanh 4 tab OS (`Linux/macOS`, `Windows`, `Tải trực tiếp`, `VS Code`) tự nhận OS + nút sao chép
+     1 chạm và khung chạy thử WASM 4 preset `v0.5.0`; dọn chữ nội bộ dev, gộp gọn phần thân lặp ý,
+     cải tiến `playground.html`.
+  2. **Đa ngữ chuẩn 3 thứ tiếng `VI` / `EN` / `JA`**: cây web tĩnh `/`, `/en/`, `/ja/` dùng chung
+     CSS/JS/WASM + `web/i18n.js` + `web/examples-i18n.json`, thêm `VIS_LANG` vào `vis-host-wasm` và
+     `web/worker.js` để sân chơi EN/JA trả lỗi tiếng Anh/Nhật thật; `:lang(ja)` typography riêng; giữ
+     nguyên CSP chặt (0 inline script/style, 0 CDN ngoài) và ngân sách wasm gzip ≤ 2 MiB.
+  3. **README & Tài liệu EN/JA**: bổ sung `README.en.md`, `README.ja.md` + thanh chuyển ngôn ngữ trên
+     `README.md`; bổ sung 5 tài liệu cốt lõi trong `docs/en/` và `docs/ja/` (đặt ở thư mục con để
+     không vỡ ngưỡng `BLOCK_COUNT = 31` của `doc-examples`, vẫn qua `vis-docs-check` và SPDX R3).
+- **Bằng chứng**: `vis-docs-check`, `vis-state-check`, `report-check`, `./vis-dev check </dev/null` PASS.
+
+
