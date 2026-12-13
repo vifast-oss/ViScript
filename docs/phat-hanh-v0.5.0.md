@@ -317,8 +317,9 @@ gỡ tag cũ **vô điều kiện** (remote `git push origin :refs/tags/v0.5.0` 
 tag cũ còn sót sẽ làm `git tag -a` của vòng mới dừng vì trùng tên).
 Release đã tồn tại nhưng sai/thiếu asset thì xoá bằng `gh release delete v0.5.0 -R vifast-oss/ViScript --yes`
 rồi tạo lại từ đầu, **chỉ khi chưa thành Latest** và chưa ai tiêu thụ bản đó (trước khi xoá,
-kiểm `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` — nếu in `v0.5.0`
-thì Release đã là Latest, **không xoá**: bổ sung/thay asset bằng
+chờ ~30 giây rồi kiểm `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name`
+hai lần liên tiếp cách nhau vài giây — endpoint `latest` có thể trễ nhất quán vài giây
+ngay sau khi tạo; nếu một lần in `v0.5.0` thì Release đã là Latest, **không xoá**: bổ sung/thay asset bằng
 `gh release upload v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/<tên-file> --clobber -R vifast-oss/ViScript`
 (sau khi `sha256sum -c` trong thư mục assets đạt 12/12) sau khi assert peel
 khớp `$FROZEN_EXPECTED`; asset **thừa** ngoài tập 13 thì xoá bằng
