@@ -229,7 +229,11 @@ Mỗi dòng in `=> <giá trị> : <kiểu>`; khối nhiều dòng nộp khi dòn
 stderr chữ thuần.
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
-`:doc <tên>` tra chữ ký std/builtin/method mà không cần rời phiên.
+`:doc <tên>` tra chữ ký std/method (builtin hiện chỉ có `panic`) mà không cần rời phiên.
+Chẩn đoán kiểu ngay trong REPL có thể in `0:0` thay vì dòng/cột như `vis check`.
+
+> initializer của `let`/`var` được phát lại mỗi lượt nên `let r = inc()` **không cộng dồn**
+> qua các lượt; chỉ gán trực tiếp cấp tệp mới giữ giá trị.
 
 > **Giới hạn hiện tại (`ST-824`, 2026-12-14)**: REPL phát lại prefix mỗi lượt nên đột biến
 > phát sinh **bên trong** biểu thức/lệnh trần (gọi hàm sửa `var`, `for` cộng dồn, `push` trần)
