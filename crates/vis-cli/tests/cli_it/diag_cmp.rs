@@ -83,13 +83,13 @@ use std::process::Command;
 // **SỬA KÈM LÝ DO (ST-811)**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒
 //   **451 xanh / 71 / 32 = 554** (core 516: **413/71/32**).
 #[cfg(feature = "sqlite")]
-const TONG: usize = 560;
+const TONG: usize = 561;
 #[cfg(feature = "sqlite")]
-const XANH: usize = 456;
+const XANH: usize = 457;
 #[cfg(not(feature = "sqlite"))]
-const TONG: usize = 522;
+const TONG: usize = 523;
 #[cfg(not(feature = "sqlite"))]
-const XANH: usize = 418;
+const XANH: usize = 419;
 const LOI_BIEN_DICH: usize = 71;
 const LOI_LUC_CHAY: usize = 33;
 

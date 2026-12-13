@@ -527,14 +527,23 @@ impl Cst {
                 out
             }
             NodeKind::WithField => {
-                let name = node
-                    .elems
-                    .iter()
-                    .find_map(|e| match e {
-                        Elem::Token(i) => Some(self.tokens[*i as usize].text.clone()),
-                        Elem::Node(_) => None,
-                    })
-                    .unwrap_or_default();
+                // **ST-818**: tên trường có thể là **đường dẫn chấm** `b.c.d` — nối mọi token
+                // Ident/Dot trực tiếp trước dấu `:` (giữ lossless cho sexp golden).
+                let mut name = String::new();
+                for e in &node.elems {
+                    match e {
+                        Elem::Token(i) => {
+                            let t = &self.tokens[*i as usize];
+                            if t.text == ":" {
+                                break;
+                            }
+                            if matches!(t.kind, crate::lex::Kind::Ident | crate::lex::Kind::Punct) {
+                                name.push_str(&t.text);
+                            }
+                        }
+                        Elem::Node(_) => {}
+                    }
+                }
                 let val = node
                     .children()
                     .next()

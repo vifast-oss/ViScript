@@ -435,6 +435,17 @@ impl<'a> Parser<'a> {
                 }
                 while self.tok().kind == Kind::Ident {
                     let mut f = vec![self.bump()];
+                    // **ST-818**: `a with b.c.d: expr` — đường dẫn chấm (chỉ Ident).
+                    while self.at_punct(".") {
+                        f.push(self.bump());
+                        if self.tok().kind == Kind::Ident {
+                            f.push(self.bump());
+                        } else {
+                            return Err(
+                                self.err_here("`with` cần tên trường sau dấu `.` (`b.c: giá_trị`)")
+                            );
+                        }
+                    }
                     f.push(self.expect_punct(":")?);
                     // `with` bám chặt hơn `|>` (golden #17): giá trị trường dừng trước `|>`.
                     let v = self.or_expr()?;

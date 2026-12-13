@@ -20,6 +20,13 @@ mod tien_ich;
 
 pub(super) use tien_ich::*;
 
+/// **ST-818** — cây gộp đường dẫn cho `with` (`b.x`, `b.y` → một nhánh `b`).
+#[derive(Default)]
+struct NutWith {
+    la: Vec<(String, Span, Node)>,
+    con: Vec<(String, Span, NutWith)>,
+}
+
 impl<'a> Lowerer<'a> {
     /// Hạ một biểu thức; không bao giờ panic — node lạ ⇒ [`HExpr::Error`].
     ///
@@ -551,27 +558,32 @@ impl<'a> Lowerer<'a> {
                     .unwrap_or(HExpr::Error { span });
                 // **VD-265**: kiểu trường của **bản nhận** là kiểu mong đợi của giá trị `with`.
                 let base_ty = self.static_ty(&base).or_else(|| self.kieu_item_ha(&base));
-                let mut fields = Vec::new();
+                // **ST-818**: gom theo tiền tố đường dẫn — `a with b.x: 1, b.y: 2` thành
+                // `a with b: (a.b with x: 1, y: 2)`; đường dẫn lặp/xung đột để tyck bắt
+                // `VS0412` qua `kiem_with_trung` (phát hai mục cùng tên).
+                let mut nut = NutWith::default();
                 for f in node.children().filter(|n| n.kind == NodeKind::WithField) {
-                    let name = self.decl_name(f).unwrap_or_default();
-                    let want = match &base_ty {
-                        Some(Type::Record(id)) => {
-                            self.tbl.field(*id, &name).map(|fd| fd.ty.clone())
-                        }
-                        _ => None,
+                    let path = self.with_path(f);
+                    let Some((value, _)) = f.children().next().cloned().map(|v| (v, ())) else {
+                        continue;
                     };
-                    let value = f
-                        .children()
-                        .next()
-                        .map(|c| self.lower_expr_as(c, want))
-                        .unwrap_or(HExpr::Error { span: f.span });
-                    fields.push((name, value));
+                    let Some((last, tien_to)) = path.split_last() else {
+                        continue;
+                    };
+                    let mut cur = &mut nut;
+                    for (name, sp) in tien_to {
+                        let i = match cur.con.iter().position(|(n, _, _)| n == name) {
+                            Some(i) => i,
+                            None => {
+                                cur.con.push((name.clone(), *sp, NutWith::default()));
+                                cur.con.len() - 1
+                            }
+                        };
+                        cur = &mut cur.con[i].2;
+                    }
+                    cur.la.push((last.0.clone(), last.1, value));
                 }
-                HExpr::With {
-                    base: Box::new(base),
-                    fields,
-                    span,
-                }
+                self.dung_with(base, base_ty, nut, span)
             }
             NodeKind::IfExpr => self.lower_if_expr(node, expect),
             NodeKind::MatchExpr => {
@@ -845,5 +857,52 @@ impl<'a> Lowerer<'a> {
             }
         };
         self.hoan_tat_goi(callee, args, named, expect, span)
+    }
+    /// **ST-818** — đường dẫn chấm của một `WithField` (`b.c.d`), trả kèm span từng đoạn.
+    fn with_path(&self, f: &Node) -> Vec<(String, Span)> {
+        let mut out = Vec::new();
+        for t in f.tokens(&self.cst.tokens) {
+            if t.text == ":" {
+                break;
+            }
+            if t.kind == vis_syntax::lex::Kind::Ident {
+                out.push((t.text.clone(), t.span));
+            }
+        }
+        out
+    }
+
+    /// **ST-818** — dựng `HExpr::With` lồng từ cây gộp. Nhánh con dùng `base.<tên>` làm nền
+    /// (đọc lại `base`; với `Var`/`Field` thuần là vô hình, với lời gọi có thể đánh giá lần
+    /// hai — giới hạn v1, ghi trong VD/docs).
+    fn dung_with(&mut self, base: HExpr, base_ty: Option<Type>, nut: NutWith, span: Span) -> HExpr {
+        let mut fields: Vec<(String, HExpr)> = Vec::new();
+        for (name, _sp, node) in nut.la {
+            let want = match &base_ty {
+                Some(Type::Record(id)) => self.tbl.field(*id, &name).map(|fd| fd.ty.clone()),
+                _ => None,
+            };
+            fields.push((name, self.lower_expr_as(&node, want)));
+        }
+        for (name, sp, con) in nut.con {
+            let fty = match &base_ty {
+                Some(Type::Record(id)) => self.tbl.field(*id, &name).map(|fd| fd.ty.clone()),
+                _ => None,
+            };
+            let inner_base = HExpr::Field {
+                base: Box::new(base.clone()),
+                name: name.clone(),
+                optional: false,
+                span: sp,
+                name_span: sp,
+            };
+            let inner = self.dung_with(inner_base, fty, con, sp);
+            fields.push((name, inner));
+        }
+        HExpr::With {
+            base: Box::new(base),
+            fields,
+            span,
+        }
     }
 }

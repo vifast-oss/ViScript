@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# **ST-818**: `with` lồng đường dẫn chấm — gộp tiền tố, không đột biến bản ghi gốc.
+type C:
+    d: int
+
+type B:
+    c: C
+
+type A:
+    b: B
+    n: int
+
+let a: A = {b: {c: {d: 1}}, n: 9}
+let q = a with b.c.d: 9
+print(q.b.c.d)
+print(a.b.c.d)
+let r = a with b.c: {d: 5}
+print(r.b.c.d)
+print(r.n)
+let s = a with b.c.d: 4, n: 3
+print(s.b.c.d)
+print(s.n)

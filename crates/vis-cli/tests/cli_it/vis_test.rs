@@ -59,11 +59,11 @@ use std::process::Command;
 /// **SỬA KÈM LÝ DO (ST-811)**: +2 ca `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **554**
 /// (504 `.vis`; core 516).
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 560;
+const SO_CA: usize = 561;
 /// **VD-258** — `--no-default-features` không có host `std.sqlite`; `vis test` bỏ nhóm
 /// `sqlite/` (38 ca) nên kế hoạch TAP là 514, không phải 552.
 #[cfg(not(feature = "sqlite"))]
-const SO_CA: usize = 522;
+const SO_CA: usize = 523;
 
 /// PATH có thêm thư mục chứa `test-child` — cho fixture `.vish` gọi `test-child` bare.
 fn path_voi_tc() -> std::ffi::OsString {

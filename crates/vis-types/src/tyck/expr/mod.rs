@@ -290,8 +290,10 @@ impl<'a> Checker<'a> {
                                     let want = f.ty.clone();
                                     self.coerce_cuoi_bat(v, &vt, &want, "`with` cập nhật trường");
                                 }
+                                // **ST-818**: trường lạ trong `with` dùng **cùng** mã với truy
+                                // cập trường bản ghi (`VS0405`), không phải `VS0403` của ctor.
                                 None => self.diag(
-                                    NO_FIELD,
+                                    vis_diag::ma_truong(),
                                     format!("bản ghi không có trường `{n}` (VD-43 #6)"),
                                     *span,
                                 ),

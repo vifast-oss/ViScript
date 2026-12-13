@@ -178,7 +178,7 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (ST-803)**: +2 ca range `match-nang-cao/range-{kieu,mo}` ⇒ **552 ca**.
     // **SỬA KÈM LÝ DO (ST-811)**: +2 ca `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **554 ca**.
     // **SỬA KÈM LÝ DO (ST-812)**: +1 ca `optional/const-nang-option` ⇒ **555 ca**.
-    assert_eq!(tat_ca.len(), 560, "phải đủ 560 ca");
+    assert_eq!(tat_ca.len(), 561, "phải đủ 561 ca");
     let mut khop = 0;
     let mut lech: Vec<String> = Vec::new();
     let mut bien_dich = 0;
@@ -270,8 +270,8 @@ fn than_chay() {
     );
     assert_eq!(
         khop + so_biet + bien_dich + bo_qua_sqlite,
-        560,
-        "560 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
+        561,
+        "561 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
     );
     // **SỬA KÈM LÝ DO (ST-72)**: +3 ca cap xanh, +3 ca cap lỗi biên dịch ⇒ (395,46) → (398,49).
     // **SỬA KÈM LÝ DO (R19b, VD-178)**: +`loi/doi-dau-tran` (VS0507, lỗi lúc chạy) ⇒ 465 ca.
@@ -301,8 +301,8 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (ST-811)**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **(445, 71)**.
     assert_eq!(
         (khop, bien_dich),
-        (451, 71),
-        "451 ca chạy được khớp + 71 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
+        (452, 71),
+        "452 ca chạy được khớp + 71 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
     );
 }
 
@@ -377,7 +377,7 @@ fn hai_duong_cung_so_chan_doan() {
             // **ST-811**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **445**.
             // **ST-814/815**: +3 ca (`expect` trap + 2 phương thức) ⇒ **449** ca chạy được,
             // **37** ca có chẩn đoán lúc chạy.
-            assert_eq!(so_ca, 451, "phải so đủ 451 ca chạy được");
+            assert_eq!(so_ca, 452, "phải so đủ 452 ca chạy được");
             // **SỬA KÈM LÝ DO (ST-60)**: 32 → **34** (+2 ca `VS0506` lúc chạy).
             // **SỬA KÈM LÝ DO (ST-61)**: 34 → **38** (+4 ca kênh: 3 `VS0505` + 1 `VS0504`).
             // **SỬA KÈM LÝ DO (R19b, VD-178)**: **38 → 39** (+`loi/doi-dau-tran` VS0507).

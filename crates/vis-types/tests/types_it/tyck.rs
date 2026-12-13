@@ -234,10 +234,11 @@ const KIEN_TRUC: &[(&str, &str)] = &[
         "type User:\n    name: str\nlet u: User = {name: 1}\nu",
         "!VS0412",
     ),
-    // kỳ vọng: !VS0403 — `with` cập nhật trường **không tồn tại**
+    // **ST-818**: `with` cập nhật trường **không tồn tại** dùng cùng mã truy cập trường
+    // (`VS0405`), không còn `VS0403` của ctor.
     (
         "type User:\n    name: str\nlet u: User = {name: \"An\"}\nu with age: 1",
-        "!VS0403",
+        "!VS0405",
     ),
     // kỳ vọng: !VS0412 — `with` sai kiểu trường
     (
