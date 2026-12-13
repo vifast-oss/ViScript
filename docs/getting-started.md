@@ -158,6 +158,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/huong-dan-cli-todo.md`](huong-dan-cli-todo.md).
 - Webhook idempotent với SQLite (`Idempotency-Key`, `INSERT OR IGNORE`, 201/200):
   [`docs/huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md).
+- Xác thực webhook bằng HMAC-SHA256 (timestamp, body thô, `ct_eq`):
+  [`docs/huong-dan-webhook-hmac.md`](huong-dan-webhook-hmac.md).
 - SQLite thực hành (in-memory, transaction, RowSet, metadata):
   [`docs/xu-ly-sqlite.md`](xu-ly-sqlite.md).
 - Regex thực hành (validate, nhóm bắt, thay thế, cờ inline):

@@ -111,7 +111,9 @@ fn main():
 - Không log/print secret; chỉ log **độ dài** hoặc `has=true/false`.
 - `crypto.ct_eq(a, b)` so sánh hằng thời gian cho MAC — dùng thay `==`. Nó vẫn **lộ độ dài**,
   nên đừng so sánh trực tiếp secret người dùng.
-- `crypto.hmac_sha256(key, msg)` với key **trước**; MAC sai trả `false`, không ném.
+- `crypto.hmac_sha256(key, msg)` với key **trước**; MAC sai trả `false`, không ném. Mẫu xác thực
+  webhook đầy đủ (timestamp + body thô + `ct_eq`):
+  [`huong-dan-webhook-hmac.md`](huong-dan-webhook-hmac.md).
 
 ```python
 use std.crypto
