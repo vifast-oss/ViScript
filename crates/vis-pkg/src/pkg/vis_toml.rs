@@ -41,6 +41,9 @@ pub struct VisToml {
     pub caps: BTreeMap<String, Vec<String>>,
     /// **ST-412a (ADR-013 Pha 3)**: `[trust].keys` — danh sách khoá công khai Ed25519 (64 hex).
     pub trust_keys: Vec<String>,
+    /// **ST-792**: `[diagnostics] lang = "vi"|"en"|"ja"` — ngôn ngữ mặc định cho `cause`/`fix`
+    /// của `vis check --json --with-help` (CLI/env thắng; xem `docs/chan-doan-da-ngu.md`).
+    pub diag_lang: Option<String>,
 }
 
 pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
@@ -54,6 +57,7 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
     let mut edition: Option<String> = None;
     let mut vis: Option<String> = None;
     let mut trust_keys: Vec<String> = Vec::new();
+    let mut diag_lang: Option<String> = None;
 
     for (i, raw) in src.lines().enumerate() {
         let line_no = i + 1;
@@ -64,7 +68,7 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         if line.starts_with('[') && line.ends_with(']') {
             section = line[1..line.len() - 1].trim().to_string();
             match section.as_str() {
-                "package" | "dependencies" | "caps" | "trust" => {}
+                "package" | "dependencies" | "caps" | "trust" | "diagnostics" => {}
                 _ => {
                     return Err(format!(
                         "vis.toml:{line_no}: bảng `[{section}]` không được hỗ trợ"
@@ -91,6 +95,26 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
                 )
             })?;
             caps.insert(key.to_string(), ds);
+            continue;
+        }
+        // **ST-792**: `[diagnostics] lang = "vi"|"en"|"ja"` — chỉ đổi `cause`/`fix` của
+        // `check --with-help`; `message` chẩn đoán vẫn tiếng Việt (xem `chan-doan-da-ngu.md`).
+        if section == "diagnostics" {
+            if key == "lang" {
+                let val = parse_string(v).ok_or_else(|| {
+                    format!("vis.toml:{line_no}: `diagnostics.lang` phải là chuỗi TOML")
+                })?;
+                if !matches!(val.as_str(), "vi" | "en" | "ja") {
+                    return Err(format!(
+                        "vis.toml:{line_no}: `diagnostics.lang` chỉ nhận \"vi\"|\"en\"|\"ja\""
+                    ));
+                }
+                diag_lang = Some(val);
+            } else {
+                return Err(format!(
+                    "vis.toml:{line_no}: khoá `diagnostics.{key}` không được hỗ trợ"
+                ));
+            }
             continue;
         }
         // `[trust]` (ST-412a): `keys = ["<64-hex>", ...]`
@@ -181,6 +205,7 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         dep_sources,
         caps,
         trust_keys,
+        diag_lang,
     })
 }
 

@@ -13,7 +13,7 @@ fn usage_check_text() -> String {
     s.push_str("  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)");
     s.push('\n');
     s.push_str(
-        "  --with-help (chỉ với --json): thêm cause/fix cho 30 mã hay gặp; --lang vi|en|ja chọn ngôn ngữ (mặc định vi)",
+        "  --with-help (chỉ với --json): thêm cause/fix cho 57 mã; --lang vi|en|ja chọn ngôn ngữ (mặc định vi, hoặc VIS_LANG/[diagnostics].lang trong vis.toml)",
     );
     s.push('\n');
     s.push_str("  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin");
@@ -700,17 +700,20 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     // `--with-help` (chẩn đoán `message` vẫn là sổ mã tiếng Việt).
     // **ST-785**: `VIS_LANG=vi|en|ja` là mặc định cho `cause`/`fix` (như `vis explain`,
     // VD-730); `--lang` thắng env; giá trị lạ bỏ qua, không làm hỏng CLI.
-    let mut lang = std::env::var("VIS_LANG")
-        .ok()
-        .and_then(|v| Lang::parse(&v))
-        .unwrap_or(Lang::Vi);
+    // **ST-792**: `[diagnostics] lang` trong `vis.toml` là mặc định cấp dự án (sau env).
+    let env_lang = std::env::var("VIS_LANG").ok().and_then(|v| Lang::parse(&v));
+    let mut lang = env_lang.unwrap_or(Lang::Vi);
+    let mut lang_cli = false;
     if let Some(i) = args.iter().position(|a| a == "--lang") {
         if !with_help {
             eprintln!("vis check: `--lang` chỉ dùng cùng `--with-help`");
             return usage_check();
         }
         match args.get(i + 1).and_then(|v| Lang::parse(v)) {
-            Some(l) => lang = l,
+            Some(l) => {
+                lang = l;
+                lang_cli = true;
+            }
             None => {
                 eprintln!("vis check: `--lang` cần vi|en|ja");
                 return usage_check();
@@ -742,6 +745,13 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         i += 1;
     }
     let args = loc;
+    // **ST-792**: `[diagnostics] lang` trong `vis.toml` chỉ là mặc định **cấp dự án**; CLI
+    // (`--lang`) và env (`VIS_LANG`) thắng. Chỉ đọc khi `--with-help` (nơi cause/fix được in).
+    if with_help && !lang_cli && env_lang.is_none() {
+        if let Some(l) = lang_tu_vis_toml(&args) {
+            lang = l;
+        }
+    }
     if stdin_ra {
         if fix {
             eprintln!("vis check: `--fix` không đi với `--stdin`");
@@ -797,6 +807,19 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     } else {
         ExitCode::SUCCESS
     }
+}
+
+/// **ST-792** — `[diagnostics] lang` của `vis.toml` gần tệp đầu tiên (parent-walk của
+/// `doc_vis_toml`); lỗi đọc/parse bị bỏ qua ⇒ rơi về mặc định (không làm hỏng `vis check`).
+fn lang_tu_vis_toml(files: &[&String]) -> Option<Lang> {
+    let p = std::path::Path::new(files.first().map(|f| f.as_str())?);
+    let dir = if p.is_dir() {
+        p
+    } else {
+        p.parent().unwrap_or_else(|| std::path::Path::new("."))
+    };
+    let (_, t) = vis_pkg::pkg::vis_toml::doc_vis_toml(dir).ok().flatten()?;
+    t.diag_lang.as_deref().and_then(Lang::parse)
 }
 
 #[cfg(test)]

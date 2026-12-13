@@ -57,6 +57,52 @@ fn lines(o: &Output) -> Vec<String> {
     stdout(o).lines().map(str::to_string).collect()
 }
 
+/// **ST-792** — `[diagnostics] lang` trong `vis.toml` là mặc định cấp dự án cho `cause`/`fix`;
+/// `VIS_LANG` và `--lang` thắng; giá trị lạ bị parser từ chối ⇒ check rơi về `vi`.
+#[test]
+fn check_with_help_vis_toml_lang() {
+    use std::process::Command;
+    let d = tmp_dir("withhelp-toml");
+    std::fs::write(
+        d.join("vis.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[diagnostics]\nlang = \"en\"\n",
+    )
+    .expect("ghi vis.toml");
+    let p = d.join("a.vis");
+    std::fs::write(&p, "const A = 1\n").expect("ghi");
+    let chay = |extra: &[&str], env_lang: Option<&str>| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+        c.env_remove("VIS_LANG")
+            .args(["check", "--json", "--with-help"])
+            .args(extra)
+            .arg(&p);
+        if let Some(e) = env_lang {
+            c.env("VIS_LANG", e);
+        }
+        c.output().expect("chạy vis")
+    };
+    let en = chay(&[], None);
+    assert_eq!(en.status.code(), Some(1), "{}", stderr(&en));
+    assert!(
+        stdout(&en).contains("omits the type"),
+        "vis.toml [diagnostics] lang=en phải có cause tiếng Anh: {}",
+        stdout(&en)
+    );
+    let ja = chay(&[], Some("ja"));
+    assert!(
+        stdout(&ja).contains("型"),
+        "VIS_LANG=ja phải thắng vis.toml: {}",
+        stdout(&ja)
+    );
+    let vi = chay(&["--lang", "vi"], None);
+    assert!(
+        stdout(&vi).contains("thiếu kiểu"),
+        "`--lang vi` phải thắng vis.toml: {}",
+        stdout(&vi)
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 /// Kiểm một dòng chẩn đoán TAP: `# VSxxxx <dòng>:<cột> <thông điệp>`.
 fn assert_chan_doan(line: &str) {
     assert!(

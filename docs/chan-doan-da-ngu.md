@@ -93,8 +93,10 @@ renderer in rõ `[chưa dịch: vi]` thay vì lặng lẽ trộn.
   `--lang` của `vis check`/`vis run` thắng env/tệp.
 - Chỉ bật khi **đã phủ đủ** nhóm mã người dùng; mã còn thiếu phải báo rõ.
 - `vis explain` giữ `--lang` như hiện tại; có thể dùng chung bảng mẫu.
-- **Đã làm một phần (ST-680/VD-730)**: `VIS_LANG=vi|en|ja` đặt mặc định cho `vis explain`
-  (cờ `--lang` thắng env, giá trị lạ bỏ qua). Chẩn đoán runtime **vẫn** tiếng Việt.
+- **Đã làm một phần (ST-680/VD-730, ST-785/VD-819, ST-792/VD-826)**: `VIS_LANG=vi|en|ja`
+  đặt mặc định cho `vis explain` và `cause`/`fix` của `check --with-help`; `[diagnostics] lang`
+  trong `vis.toml` là mặc định cấp dự án (sau env); `--lang` thắng cả hai, giá trị lạ bỏ qua.
+  Chẩn đoán `message`/`vis run` **vẫn** tiếng Việt (chờ `MsgId` + tham số).
 
 ## 5. Ước lượng và rủi ro
 
@@ -137,6 +139,10 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 > **Cập nhật 2026-12-13 (ST-785/VD-819):** `VIS_LANG=vi|en|ja` cũng là **mặc định** cho
 > `cause`/`fix` của `vis check --json --with-help` (cùng nội dung `vis explain --long`);
 > `--lang` thắng env, env lạ fallback `vi`; `message` vẫn tiếng Việt, `vis run` không đổi.
+
+> **Cập nhật 2026-12-13 (ST-792/VD-826):** `[diagnostics] lang = "vi"|"en"|"ja"` trong `vis.toml`
+> là mặc định **cấp dự án** cho `cause`/`fix` của `check --json --with-help`; thứ tự
+> `--lang` > `VIS_LANG` > `vis.toml` > `vi`. `message` vẫn tiếng Việt và `vis run` không đổi.
 
 ## 7. Lỗi **ứng dụng** của bạn: mẫu đa ngữ (khác chẩn đoán biên dịch)
 

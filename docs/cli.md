@@ -46,7 +46,7 @@ vis check app.vis
 vis check --syntax app.vis          # chỉ lex/parse, bỏ kiểm kiểu
 vis check --no-extern app.vis       # tắt chương trình ngoài
 vis check --json app.vis            # một object JSON nén cho CI
-vis check --json --with-help app.vis  # thêm cause/fix cho 30 mã hay gặp
+vis check --json --with-help app.vis  # thêm cause/fix cho cả 57 mã
 vis check --json --with-help --lang en app.vis  # cause/fix tiếng Anh
 vis check --fix app.vis             # áp gợi ý sửa máy đọc được (suggestion)
 vis check --fix --dry-run app.vis   # chỉ liệt kê; exit 1 nếu còn gợi ý
@@ -70,10 +70,10 @@ Mặc định `vis check` in TAP (`ok 1 - <tệp>` / `not ok 1 - <tệp>` + ch�
 Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra cũ giữ nguyên byte).
 
 `--json --with-help` (ST-777, mở rộng ST-780) thêm `cause`/`fix` — **Nguyên nhân**/**Cách sửa**
-của sổ mã cho **30 mã hay gặp** (`VS0101`…`VS0702`, cùng nội dung `vis explain --long`).
-`--lang vi|en|ja` chọn ngôn ngữ cho `cause`/`fix` (mặc định `vi`, hoặc `VIS_LANG` — ST-785;
-`message` vẫn là câu ngắn tiếng Việt, mã `VSxxxx` không đổi). Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu
-ra giữ nguyên byte:
+cho **cả 57 mã** (cùng nội dung `vis explain --long`).
+`--lang vi|en|ja` chọn ngôn ngữ cho `cause`/`fix`; thứ tự ưu tiên **`--lang` > `VIS_LANG` >
+`[diagnostics] lang` trong `vis.toml` > `vi`** (`message` vẫn là câu ngắn tiếng Việt, mã `VSxxxx`
+không đổi). Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu ra giữ nguyên byte:
 
 ```json
 {"code":"VS0204","line":1,"col":9,"severity":"error","message":"…",

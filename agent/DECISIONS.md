@@ -10827,3 +10827,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: danh sách `BUILTIN_VALUE_NAMES` 15 tên, API/`VBC1`/`Value`, `Show` của builtin.
 - **Bằng chứng**: `st791_builtin_int_float_hai_engine`, `st791_truong_tren_gia_tri_dung_san_bi_chan`
   (hai engine); `gate --fast` PASS.
+
+### VD-826 — ST-792: `[diagnostics] lang` trong `vis.toml` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `VIS_LANG`/`--lang` đã điều khiển `cause`/`fix` của `check --with-help`, nhưng
+  không có cách **chốt theo dự án** (mỗi máy/mỗi CI phải đặt env); roadmap Pha 3 của
+  `chan-doan-da-ngu.md` nêu `[diagnostics] lang` trong `vis.toml`.
+- **Quyết định**: parser `vis.toml` nhận bảng `[diagnostics]` với đúng một khoá `lang`
+  (`vi|en|ja`; giá trị/khoá khác ⇒ lỗi parse). `vis check --json --with-help` đọc manifest gần
+  **tệp đầu tiên** (parent-walk 8 bậc của `doc_vis_toml`, lỗi bỏ qua) làm mặc định; thứ tự
+  **`--lang` > `VIS_LANG` > `vis.toml` > `vi`**. Phạm vi vẫn chỉ `cause`/`fix` (sổ mã); `message`
+  và `vis run` giữ tiếng Việt.
+- **Không đổi**: schema JSON diagnostics, `explain`, `vis pkg` lock/hash (raw manifest vẫn băm
+  nguyên văn), API/`VBC1`.
+- **Bằng chứng**: `cli_it::check::check_with_help_vis_toml_lang` (en từ toml, env ja thắng,
+  `--lang vi` thắng, giá trị lạ fallback vi); `net_pkg_it::pkg_v20_migrate::vis_toml_diagnostics_lang`;
+  `gate --fast` PASS.

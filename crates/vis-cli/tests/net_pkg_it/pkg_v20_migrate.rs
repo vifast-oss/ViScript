@@ -793,3 +793,19 @@ fn st412e_abs_tarball_http_khong_bi_kiem_path() {
         "phải lỗi ở bước tải/hạ cấp, không phải kiem_path: {err}"
     );
 }
+
+/// **ST-792** — `[diagnostics] lang` chỉ nhận `vi|en|ja`; khoá lạ trong bảng bị từ chối.
+#[test]
+fn vis_toml_diagnostics_lang() {
+    let ok = "[package]\nname=\"a\"\nversion=\"1.0.0\"\n[diagnostics]\nlang=\"ja\"\n";
+    let t = vis_pkg::pkg::vis_toml::parse_vis_toml(ok).expect("parse diagnostics");
+    assert_eq!(t.diag_lang.as_deref(), Some("ja"));
+    let bad = "[package]\nname=\"a\"\nversion=\"1.0.0\"\n[diagnostics]\nlang=\"fr\"\n";
+    let err = vis_pkg::pkg::vis_toml::parse_vis_toml(bad).expect_err("phải từ chối fr");
+    assert!(
+        err.contains("vi") && err.contains("en") && err.contains("ja"),
+        "{err}"
+    );
+    let bad_key = "[package]\nname=\"a\"\nversion=\"1.0.0\"\n[diagnostics]\nfoo=\"x\"\n";
+    assert!(vis_pkg::pkg::vis_toml::parse_vis_toml(bad_key).is_err());
+}

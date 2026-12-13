@@ -181,4 +181,5 @@ Bẫy thường gặp:
   biến thật (cần host).
 - **Đọc tệp cần `cap[Dir]`** và `fs.read` lỗi UTF-8 ⇒ `Err`; đừng lẫn với `env.parse`.
 - **`vis.toml` của dự án** là manifest của `vis pkg`, không phải `std.toml` — xem
-  [`xu-ly-du-an.md`](xu-ly-du-an.md).
+  [`xu-ly-du-an.md`](xu-ly-du-an.md). Riêng `[diagnostics] lang = "vi"|"en"|"ja"` chọn ngôn ngữ
+  `cause`/`fix` của `vis check --with-help` (CLI/env thắng; ST-792).
