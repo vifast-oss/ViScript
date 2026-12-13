@@ -525,6 +525,52 @@ fn st783_literal_tran_vs0501_exit_101() {
     }
 }
 
+/// **ST-784** — range **mở** `18..` (thiết kế `{name, age: 18..}`) khớp đúng hai engine.
+#[test]
+fn st784_range_mo_hai_engine() {
+    chay_duoc(
+        "range_open",
+        r#"fn main():
+    match 20:
+        18..: print("open")
+        _: print("no")
+    match 5:
+        18..: print("no")
+        _: print("small")
+    match 'm':
+        'a'..: print("char open")
+        _: print("char no")
+"#,
+        "open\nsmall\nchar open\n",
+    );
+}
+
+/// **ST-784** — lambda trả **record** `(x: int) -> {a: int} => …` (trước đây `VS0201`).
+#[test]
+fn st784_lambda_tra_record() {
+    chay_duoc(
+        "lambda_record",
+        "fn main():\n    let f = (x: int) -> {a: int} => {a: x}\n    print(f(1))\n",
+        "{a: 1}\n",
+    );
+}
+
+/// **ST-784** — nội suy chứa lời gọi có chuỗi escape `\"…\"` và `:` trong chuỗi.
+#[test]
+fn st784_noi_suy_chuoi_escape() {
+    chay_duoc(
+        "interp_escape",
+        r#"fn f(s: str) -> str:
+    s + "!"
+
+fn main():
+    print("x{f(\"abc\")}y")
+    print("x{f(\"a:b\")}y")
+"#,
+        "xabc!y\nxa:b!y\n",
+    );
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {

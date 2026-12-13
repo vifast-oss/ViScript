@@ -54,10 +54,25 @@ pub(crate) fn giai_escape(sau: &str) -> Result<(char, usize), u16> {
 }
 
 /// **R6c (VD-178)**: tách `expr` và `:spec` ở **độ sâu ngoặc 0** của một chỗ nội suy.
+/// **ST-784**: bỏ qua `:` nằm trong literal chuỗi/ký tự (`{f("a:b")}`), nếu không sẽ cắt sai
+/// thành `spec = "b…"`.
 pub(crate) fn tach_spec(inner: &str) -> (&str, Option<String>) {
     let mut depth = 0usize;
+    let mut quote: Option<char> = None;
+    let mut esc = false;
     for (idx, ch) in inner.char_indices() {
+        if let Some(q) = quote {
+            if esc {
+                esc = false;
+            } else if ch == '\\' {
+                esc = true;
+            } else if ch == q {
+                quote = None;
+            }
+            continue;
+        }
         match ch {
+            '"' | '\'' => quote = Some(ch),
             '(' | '[' | '{' => depth += 1,
             ')' | ']' | '}' => depth = depth.saturating_sub(1),
             ':' if depth == 0 => {
@@ -67,6 +82,64 @@ pub(crate) fn tach_spec(inner: &str) -> (&str, Option<String>) {
         }
     }
     (inner, None)
+}
+
+/// **ST-784**: giải mã escape của **chuỗi ngoài** trong một mảnh nội suy `{…}`. Lexer ngoài chỉ
+/// quét `{…}` mà không giải mã (và không hiểu string bên trong), nên `"x{f(\"abc\")}y"` từng
+/// `VS0101` khi parse lại mảnh. Bộ escape **cùng bảng** với chuỗi thường (`SPEC-lex` §3).
+pub(crate) fn giai_escape_noi_suy(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut it = s.chars().peekable();
+    while let Some(c) = it.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        let Some(e) = it.next() else {
+            out.push('\\');
+            break;
+        };
+        match e {
+            'n' => out.push('\n'),
+            't' => out.push('\t'),
+            'r' => out.push('\r'),
+            '0' => out.push('\0'),
+            '\\' => out.push('\\'),
+            '"' => out.push('"'),
+            '\'' => out.push('\''),
+            '{' => out.push('{'),
+            '}' => out.push('}'),
+            'u' => {
+                let mut hex = String::new();
+                if it.peek() == Some(&'{') {
+                    it.next();
+                    while let Some(&d) = it.peek() {
+                        if d == '}' {
+                            it.next();
+                            break;
+                        }
+                        hex.push(d);
+                        it.next();
+                    }
+                    if let Ok(v) = u32::from_str_radix(&hex, 16) {
+                        if let Some(ch) = char::from_u32(v) {
+                            out.push(ch);
+                            continue;
+                        }
+                    }
+                }
+                // Không hợp lệ: giữ nguyên để tầng parse báo đúng mã.
+                out.push_str("\\u");
+                out.push_str(&hex);
+            }
+            other => {
+                // Giữ nguyên escape lạ (`\xNN`…) cho parser chẩn đoán.
+                out.push('\\');
+                out.push(other);
+            }
+        }
+    }
+    out
 }
 
 /// **VD-263** — bỏ mọi lớp `Option` ngoài cùng của **kiểu mong đợi**: constructor dựng kiểu lõi

@@ -687,11 +687,20 @@ impl<'m> Th<'m> {
                 }
                 Instr::TestRange(a, b, incl) => {
                     let sp = span_at(f, pc);
-                    let lo = vm.lit(a, sp)?;
-                    let hi = vm.lit(b, sp)?;
+                    // **ST-784**: `u32::MAX` = đầu mút **mở** (`18..`) — không nạp const.
+                    let lo = if a == u32::MAX {
+                        None
+                    } else {
+                        Some(vm.lit(a, sp)?)
+                    };
+                    let hi = if b == u32::MAX {
+                        None
+                    } else {
+                        Some(vm.lit(b, sp)?)
+                    };
                     let v = self.pop(vm, sp)?;
-                    let ok = match (&v, &lo, &hi) {
-                        (Value::Int(x), Value::Int(l), Value::Int(h)) => {
+                    let ok = match (&v, lo.as_ref(), hi.as_ref()) {
+                        (Value::Int(x), Some(Value::Int(l)), Some(Value::Int(h))) => {
                             if incl != 0 {
                                 x >= l && x <= h
                             } else {
@@ -701,17 +710,24 @@ impl<'m> Th<'m> {
                         // **ST-783**: range pattern không chỉ `int` — dùng **cùng** `cmp_value`
                         // với interp (char/str/float/size/duration/percent). Trước đây VM trả
                         // `false` mọi kiểu khác ⇒ hai engine lệch kết quả im lặng.
-                        _ => match (v.cmp_value(&lo), v.cmp_value(&hi)) {
-                            (Some(o1), Some(o2)) => {
-                                o1 != std::cmp::Ordering::Less
-                                    && if incl != 0 {
-                                        o2 != std::cmp::Ordering::Greater
-                                    } else {
-                                        o2 == std::cmp::Ordering::Less
-                                    }
-                            }
-                            _ => false,
-                        },
+                        _ => {
+                            let duoi = match (lo.as_ref(), &v) {
+                                (None, _) => true,
+                                (Some(l), _) => {
+                                    matches!(v.cmp_value(l),
+                                        Some(o) if o != std::cmp::Ordering::Less)
+                                }
+                            };
+                            let tren = match (hi.as_ref(), &v) {
+                                (None, _) => true,
+                                (Some(h), _) => match v.cmp_value(h) {
+                                    Some(o) if incl != 0 => o != std::cmp::Ordering::Greater,
+                                    Some(o) => o == std::cmp::Ordering::Less,
+                                    None => false,
+                                },
+                            };
+                            duoi && tren
+                        }
                     };
                     self.st.push(Value::Bool(ok));
                 }

@@ -820,3 +820,4 @@
 | VD-815 | ST-781: mở `explain --long` lên 40 mã (Agent 0, 2026-12-13) | đã chốt | 10661 |
 | VD-816 | ST-782: hướng dẫn log có cấu trúc (Agent 0, 2026-12-13) | đã chốt | 10669 |
 | VD-817 | ST-783: đợt ổn định ngôn ngữ (Agent 0, 2026-12-13) | đã chốt | 10676 |
+| VD-818 | ST-784: range mở, lambda trả record, nội suy escape, nhãn bench (Agent 0, 2026-12-13) | đã chốt | 10706 |

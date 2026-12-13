@@ -101,20 +101,36 @@ pub(crate) fn khop_pat(pat: &HPat, v: &Value, env: &Env) -> bool {
                     None
                 }
             };
-            let (Some(a0), Some(b0)) = (
-                lo.as_ref().and_then(|p| lit_of(p)),
-                hi.as_ref().and_then(|p| lit_of(p)),
-            ) else {
-                return false;
+            // **ST-784**: `18..` — đầu mút trên **mở** (None). Đầu dưới luôn có theo văn phạm,
+            // nhưng xử lý đối xứng để không phụ thuộc chi tiết parser.
+            let a0 = match lo {
+                None => None,
+                Some(p) => match lit_of(p) {
+                    Some(v) => Some(v),
+                    None => return false,
+                },
             };
-            let (Some(a), Some(b)) = (v.cmp_value(&a0), v.cmp_value(&b0)) else {
-                return false;
+            let b0 = match hi {
+                None => None,
+                Some(p) => match lit_of(p) {
+                    Some(v) => Some(v),
+                    None => return false,
+                },
             };
-            let ok_lo = a != std::cmp::Ordering::Less;
-            let ok_hi = if *inclusive {
-                b != std::cmp::Ordering::Greater
-            } else {
-                b == std::cmp::Ordering::Less
+            let ok_lo = match &a0 {
+                None => true,
+                Some(a0) => match v.cmp_value(a0) {
+                    Some(o) => o != std::cmp::Ordering::Less,
+                    None => return false,
+                },
+            };
+            let ok_hi = match &b0 {
+                None => true,
+                Some(b0) => match v.cmp_value(b0) {
+                    Some(o) if *inclusive => o != std::cmp::Ordering::Greater,
+                    Some(o) => o == std::cmp::Ordering::Less,
+                    None => return false,
+                },
             };
             ok_lo && ok_hi
         }

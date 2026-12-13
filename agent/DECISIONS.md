@@ -10702,3 +10702,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   (93.640 ca chạy); `vis fmt --check --stat test vi-du` = 1135 tệp, 0 cần sửa; các ca hồi quy mới ở
   `vd258_checker`, `vd260_rest_pattern`, `vd260_semantics3`, `p0_newtype`, `fmt_doc_v13`, `crlf`,
   `bundle`, `syntax_it::regress`, `vis-fmt` unit; báo cáo `R152-viscript.{md,json}`.
+
+### VD-818 — ST-784: range mở, lambda trả record, nội suy escape, nhãn bench (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: sau `VD-817`, ba lỗi cú pháp/ngữ nghĩa còn lại có bằng chứng hồi quy rõ và không cần
+  đổi đặc tả: range **mở** `18..` (thiết kế `{name, age: 18..}`) luôn `false` ở cả hai engine; lambda
+  trả **record** `(x) -> {a: int} => …` bị `VS0201`; nội suy chứa lời gọi có chuỗi escape
+  `{f(\"abc\")}` bị `VS0101`. Ngoài ra `bin/vis-bench` ghi cột “interp” nhưng chạy VM (mặc định từ
+  `v0.1.1`).
+- **Quyết định**:
+  1. `TestRange` giữ nguyên **định dạng** (3 toán hạng); `u32::MAX` là **sentinel** “đầu mút mở”:
+     codegen phát sentinel khi `hi=None`, verifier bỏ kiểm const cho sentinel, VM chỉ so phía có
+     mặt, interp xử lý `Option` đối xứng. Không đổi `VBC1 VERSION`/số thẻ.
+  2. `at_lambda` quét type sau `->` theo **độ sâu ngoặc**, chỉ bỏ cuộc ở `:`/`;` mức 0 ⇒ nhận
+     `{a: int}` làm kiểu trả; lower/2 engine đã có sẵn.
+  3. Nội suy: `split_spec`/`tach_spec` bỏ qua `:` trong literal chuỗi/ký tự; lowerer giải mã escape
+     của chuỗi ngoài trên mảnh trước khi parse (`\"`→`"`, `\u{…}`, …). Không hỗ trợ `}` **bên trong**
+     chuỗi lồng (cần scanner nội suy hiểu string — ghi nợ).
+  4. `bin/vis-bench`: cột `interp` truyền `--interp` thật; số liệu interp–VM từ nay có nghĩa.
+- **Không đổi**: SPEC, `API-STD` 417/27, `API-CODES` 57, `VBC1 VERSION` 2, `Value` 32 B, dependency.
+- **Bằng chứng**: 3 ca `st784_*` chạy **cả hai** engine (`range_mo`, `lambda_tra_record`,
+  `noi_suy_chuoi_escape`); `gate --fast` PASS; `VIS_DIFF_N=100000` **lech=0**; `vis fmt --check`
+  test+vi-du 0 tệp cần sửa; `vis-state-check` OK; `test/report/check_report.py` PASS.

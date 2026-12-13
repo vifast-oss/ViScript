@@ -64,14 +64,25 @@ impl<'a> Parser<'a> {
                             return true;
                         }
                         if self.peek_punct(k + 1, "->") {
-                            // Bỏ qua type tới `=>` (type ngắn: IDENT/`?`/`[`/`]`/`,`/`.`).
+                            // Bỏ qua type tới `=>`. **ST-784**: type có thể chứa ngoặc nhọn
+                            // (`{a: int}`) nên `:`/`;` chỉ chặn ở **độ sâu 0**; trước đây gặp
+                            // `:` của trường bản ghi là bỏ cuộc ⇒ lambda trả record bị `VS0201`.
                             let mut j = k + 2;
+                            let mut sau = 0usize;
                             while self.tok_at(j).kind != Kind::Eof {
-                                if self.peek_punct(j, "=>") {
-                                    return true;
+                                let tj = self.tok_at(j);
+                                if tj.is_punct("(") || tj.is_punct("[") || tj.is_punct("{") {
+                                    sau += 1;
+                                } else if tj.is_punct(")") || tj.is_punct("]") || tj.is_punct("}") {
+                                    sau = sau.saturating_sub(1);
                                 }
-                                if self.peek_punct(j, ":") || self.peek_punct(j, ";") {
-                                    return false;
+                                if sau == 0 {
+                                    if self.peek_punct(j, "=>") {
+                                        return true;
+                                    }
+                                    if self.peek_punct(j, ":") || self.peek_punct(j, ";") {
+                                        return false;
+                                    }
                                 }
                                 j += 1;
                             }

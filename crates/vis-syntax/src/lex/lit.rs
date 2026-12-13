@@ -386,8 +386,22 @@ fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usiz
 /// Tách `expr` và `:spec` ở **độ sâu ngoặc 0** của một chỗ nội suy.
 fn split_spec(inner: &str) -> (String, Option<String>) {
     let mut depth = 0usize;
+    // **ST-784**: `:` trong literal chuỗi/ký tự không phải `:spec` (`{f("a:b")}`).
+    let mut quote: Option<char> = None;
+    let mut esc = false;
     for (idx, ch) in inner.char_indices() {
+        if let Some(q) = quote {
+            if esc {
+                esc = false;
+            } else if ch == '\\' {
+                esc = true;
+            } else if ch == q {
+                quote = None;
+            }
+            continue;
+        }
         match ch {
+            '"' | '\'' => quote = Some(ch),
             '(' | '[' | '{' => depth += 1,
             ')' | ']' | '}' => depth = depth.saturating_sub(1),
             ':' if depth == 0 => {

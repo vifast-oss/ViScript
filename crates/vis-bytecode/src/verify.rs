@@ -416,10 +416,11 @@ pub(crate) fn verify_for_version(m: &Module, expected: u16) -> Result<(), Verify
                     }
                 }
                 Instr::TestRange(a, b, _) => {
-                    if a >= nc {
+                    // **ST-784**: `u32::MAX` là sentinel "đầu mút mở" (`18..`), không chỉ const.
+                    if a >= nc && a != u32::MAX {
                         return Err(VerifyError::BadConstIdx { func, pc, idx: a });
                     }
-                    if b >= nc {
+                    if b >= nc && b != u32::MAX {
                         return Err(VerifyError::BadConstIdx { func, pc, idx: b });
                     }
                 }

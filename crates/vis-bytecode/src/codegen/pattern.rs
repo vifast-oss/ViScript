@@ -21,6 +21,9 @@ impl Emit<'_> {
     pub(super) fn cst_pat(&mut self, p: Option<&HPat>) -> u32 {
         match p {
             Some(HPat::Lit { lit, .. }) => self.g.cst(lit.kind, &lit.text),
+            // **ST-784**: đầu mút **mở** (`18..`) — `u32::MAX` là **sentinel** "vô cực" trong
+            // `TestRange`; verifier bỏ kiểm const cho sentinel, VM chỉ so một phía.
+            None => u32::MAX,
             _ => self.g.cst(LitKind::Int, "0"),
         }
     }

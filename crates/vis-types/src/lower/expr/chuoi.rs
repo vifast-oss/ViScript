@@ -153,8 +153,10 @@ impl<'a> Lowerer<'a> {
                     }
                     let off = span.start + ngoac + start;
                     // **R6c (VD-178)**: tách `:spec` ở độ sâu ngoặc 0 (`.N` = N chữ số thập phân).
-                    let manh = &trong[start..end];
-                    let (src, spec) = tach_spec(manh);
+                    // **ST-784**: `"…{f(\"abc\")}…"` — giải mã escape của chuỗi ngoài trước khi
+                    // parse mảnh; nếu không, `\"` thành backslash lạ trong mã nguồn mảnh.
+                    let manh = giai_escape_noi_suy(&trong[start..end]);
+                    let (src, spec) = tach_spec(&manh);
                     match self.ha_manh(src, off) {
                         Some(e) => match spec {
                             Some(sp) => parts.push(InterpPart::ExprSpec {
