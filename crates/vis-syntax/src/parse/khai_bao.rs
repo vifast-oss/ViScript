@@ -566,7 +566,8 @@ impl<'a> Parser<'a> {
         let mut elems = vec![self.expect_punct("[")?];
         loop {
             let mut g = vec![self.expect_ident()?];
-            if self.eat_punct(":").is_some() {
+            if let Some(colon) = self.eat_punct(":") {
+                g.push(colon);
                 if self.at_kw("has") {
                     g.push(self.bump());
                     let rt = self.record_type()?;
@@ -574,10 +575,17 @@ impl<'a> Parser<'a> {
                 } else {
                     let p = self.dotted_path()?;
                     Self::push_node(&mut g, p);
+                    while let Some(plus) = self.eat_punct("+") {
+                        g.push(plus);
+                        let p = self.dotted_path()?;
+                        Self::push_node(&mut g, p);
+                    }
                 }
             }
             Self::push_node(&mut elems, self.node(NodeKind::Generic, g));
-            if self.eat_punct(",").is_none() {
+            if let Some(comma) = self.eat_punct(",") {
+                elems.push(comma);
+            } else {
                 break;
             }
         }

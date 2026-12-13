@@ -50,6 +50,7 @@ fn hir_main(body: Vec<HStmt>) -> Hir {
             is_pub: true,
             is_async: false,
             generics: Vec::new(),
+            generic_bounds: Vec::new(),
             params: Vec::new(),
             ret: Type::Unit,
             body,
@@ -316,7 +317,8 @@ fn moi_ca_loi_bien_dich_khong_panic_va_bi_tu_choi() {
     // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +2 ca — `generic/prov-none-vao-list-opt` + `generic/prov-lambda-chua-chu-thich` (`VS0412` kiểu-cuối) ⇒ **61**.
     // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: +8 ca — 6 `ham/lambda-*` + 2 `list/map-sai-than`/`filter-khong-bool` (`VS0414`/`VS0412` sau khi điền Fn-expect) ⇒ **69**.
     // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: +1 ca `generic/prov-list-t-tra-list-int` (`VS0412` return `list[T]` vào `list[int]`) ⇒ **70**.
-    assert_eq!(ds.len(), 70, "phải đúng 70 ca lỗi biên dịch");
+    // **SỬA KÈM LÝ DO (ST-806)**: +1 ca `ban-ghi/self-amp-thieu-truong` chuyển từ runtime `VS0501` sang tĩnh `VS0405` (định kiểu `self` thật cho mọi `impl`) ⇒ **71**.
+    assert_eq!(ds.len(), 71, "phải đúng 71 ca lỗi biên dịch");
     for (src, ma) in ds {
         let (hir, syms, text, chan_doan) = phan_tich(&src);
         let kq = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

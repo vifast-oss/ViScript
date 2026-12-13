@@ -117,9 +117,12 @@ impl<'a> Checker<'a> {
     /// (đã kiểm tĩnh ở ST-516 S5) không báo oan.
     pub(crate) fn kiem_impl_than(&mut self, im: &HImpl) {
         for m in &im.methods {
+            self.kiem_khai_bounds(&m.generic_bounds, m.span);
             let luu = std::mem::take(&mut self.generic_scope);
             self.generic_scope = m.generics.clone();
             let luu_gens = std::mem::replace(&mut self.gens_than, m.generics.clone());
+            let bounds = self.bounds_cho_impl(Some(&im.ty), &m.generic_bounds);
+            let luu_bounds = std::mem::replace(&mut self.bounds_than, bounds);
             for p in &m.params {
                 let raw =
                     if p.is_self && p.ty.is_error() && m.kind == vis_hir::hir::FnKind::ImplMethod {
@@ -168,6 +171,7 @@ impl<'a> Checker<'a> {
             self.loop_depth = saved_loop;
             self.cur_ret = saved_ret;
             self.cur_ret_raw = saved_raw;
+            self.bounds_than = luu_bounds;
             self.gens_than = luu_gens;
             self.generic_scope = luu;
         }

@@ -403,6 +403,7 @@ impl<'a> Checker<'a> {
 /// **VD-260**: trùng tên trường trong cùng khai báo ⇒ `VS0412` (trước đây `field()` lấy trường
 /// đầu, runtime/interp lại lấy trường cuối).
 pub(super) fn kiem_khai_rec(c: &mut Checker<'_>, r: &vis_hir::hir::HRec) {
+    c.kiem_khai_bounds(&r.generic_bounds, r.span);
     let mut da_thay: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
     for f in &r.fields {
         if !da_thay.insert(f.name.as_str()) {
@@ -426,6 +427,7 @@ pub(super) fn kiem_default_rec(c: &mut Checker<'_>, r: &vis_hir::hir::HRec) {
     // (mẫu E-lat ở biên hàm/method) — mặc-định cho trường tham-số-kiểu được kiểm
     // như thân generic thay vì bị `erase_gen` xoá thành `{error}`.
     let luu_gens = std::mem::replace(&mut c.gens_than, r.generics.clone());
+    let luu_bounds = std::mem::replace(&mut c.bounds_than, r.generic_bounds.clone());
     for (i, f) in r.fields.iter().enumerate() {
         if let Some(d) = &f.default {
             let mut raw = c.resolve_ann(&f.ty, f.span);
@@ -459,6 +461,7 @@ pub(super) fn kiem_default_rec(c: &mut Checker<'_>, r: &vis_hir::hir::HRec) {
             c.coerce_cuoi(d, &got, &want, "giá trị mặc định của trường");
         }
     }
+    c.bounds_than = luu_bounds;
     c.generic_scope = luu;
     c.gens_than = luu_gens;
 }
@@ -466,6 +469,7 @@ pub(super) fn kiem_default_rec(c: &mut Checker<'_>, r: &vis_hir::hir::HRec) {
 /// **VD-260** — khai báo enum: trùng **biến thể** hoặc trùng **tên trường** trong một biến thể
 /// ⇒ `VS0412`. Không chạy thêm kiểm thân (enum không có default).
 pub(super) fn kiem_khai_enum(c: &mut Checker<'_>, e: &vis_hir::hir::HEnum) {
+    c.kiem_khai_bounds(&e.generic_bounds, e.span);
     let mut da_thay: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
     for v in &e.variants {
         if !da_thay.insert(v.name.as_str()) {

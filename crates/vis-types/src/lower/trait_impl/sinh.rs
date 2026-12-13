@@ -263,6 +263,7 @@ impl<'a> Lowerer<'a> {
             is_pub: false,
             is_async: false,
             generics: Vec::new(),
+            generic_bounds: Vec::new(),
             params,
             ret: m.ret,
             body,

@@ -17,6 +17,8 @@ pub(crate) struct FnSig {
     pub variadic: bool,
     /// Tham số kiểu của hàm (`fn f[T]`) — ST-28.
     pub generics: Vec<String>,
+    /// **ST-808 (đóng #249)**: ràng buộc trait cho tham số kiểu (`[T: Show + Eq]`).
+    pub generic_bounds: Vec<(String, Vec<String>)>,
     /// Kiểu tham số **nguyên bản** (còn `TypeRef{"T"}`) để **hợp nhất** ở call-site.
     pub raw_params: Vec<Type>,
     /// Kiểu trả **nguyên bản** (còn `T`) — thay bằng kiểu đã suy sau khi hợp nhất.

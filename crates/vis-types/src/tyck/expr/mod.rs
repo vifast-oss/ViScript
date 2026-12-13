@@ -250,11 +250,16 @@ impl<'a> Checker<'a> {
                 }
                 Type::Map(Box::new(kt), Box::new(vt))
             }
-            HExpr::Record { fields, ty, .. } => {
+            HExpr::Record { fields, ty, span } => {
                 // **VD-258**: `U(age: "hello")` / `U(age: None)` / `U(age: 1, bogus: 2)` từng
                 // lọt checker vì chỉ kiểm biểu thức mà không so với trường của `Type::Record(id)`.
                 // Helper kiểm **từng trường theo tên** + default (xem `expr/phu.rs`).
                 phu::kiem_truong_ban_ghi(self, fields, ty);
+                if let Type::Record(id) = ty {
+                    if let Some((ten, inst_args)) = self.types.rec_inst_of(*id).cloned() {
+                        self.kiem_bounds_kieu(&ten, &inst_args, *span);
+                    }
+                }
                 ty.clone()
             }
             HExpr::EnumLit {
@@ -765,6 +770,9 @@ impl<'a> Checker<'a> {
                     super::hop::truc_tiep_mo_rong(a),
                 );
             }
+        }
+        if let Some((ten, inst_args)) = self.types.enum_inst_of(id).cloned() {
+            self.kiem_bounds_kieu(&ten, &inst_args, span);
         }
         Type::Enum(id)
     }

@@ -111,6 +111,28 @@ impl<'a> Lowerer<'a> {
                 ..
             } => match self.static_ty(base)? {
                 Type::Record(id) => self.tbl.field(id, name).map(|f| f.ty.clone()),
+                // **ST-808**: trường của `TypeRef{Box, [T]}` (như `self.val` trong `impl Box[T]`
+                // hoặc `b.val` trong `fn f[T: Greet](b: Box[T])`) — tra `rec_tmpl` và thay theo
+                // vị trí để `dispatch_tinh` thấy `TypeRef{T}` (đi đường CallMethod động + tyck)
+                // thay vì báo oan VS0403 "kiểu không tĩnh".
+                Type::TypeRef {
+                    name: rname,
+                    args: rargs,
+                } if !rargs.is_empty() => {
+                    let base_id = self.tbl.find_rec_base(&rname)?;
+                    let rec = self.tbl.rec(base_id)?;
+                    let idx = rec.fields.iter().position(|f| f.name == *name)?;
+                    let (_, params, tmpl) = self
+                        .rec_tmpl
+                        .iter()
+                        .find(|(n, _, _)| n == &rname)
+                        .or_else(|| self.symbols.rec_tmpl.iter().find(|(n, _, _)| n == &rname))?;
+                    if params.len() != rargs.len() || tmpl.len() != rec.fields.len() {
+                        return None;
+                    }
+                    let bang: Vec<(String, Type)> = params.iter().cloned().zip(rargs).collect();
+                    Some(crate::tyck::thay_gen(tmpl.get(idx)?, &bang))
+                }
                 _ => None,
             },
             // **VD-265**: đích `xs[i]` — phần tử `list`/`map` biết kiểu từ annot của `xs`.

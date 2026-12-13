@@ -561,8 +561,10 @@ pub(super) fn kiem_truong_ban_ghi(
         }
         return;
     };
+    let mut field_tys: Vec<(&str, Type, vis_syntax::Span)> = Vec::with_capacity(fields.len());
     for (n, v) in fields {
         let vt = c.kiem_expr(v);
+        field_tys.push((n.as_str(), vt.clone(), v.span()));
         match c.types.field(*id, n) {
             Some(f) => {
                 let want = f.ty.clone();
@@ -587,6 +589,35 @@ pub(super) fn kiem_truong_ban_ghi(
                     ),
                     f.span,
                 );
+            }
+        }
+        // **ST-808**: nếu khởi tạo bản ghi generic không có annot (lower để nguyên `base_id`),
+        // tự hợp nhất trường với `rec_tmpl` để kiểm `type_bounds` của bản ghi.
+        if c.types.rec_inst_of(*id).is_none() {
+            if let Some(ten) = def.name.as_deref() {
+                if let Some((params, bounds)) = c.type_bounds.get(ten).cloned() {
+                    if let Some((_, _, tmpl_tys)) = c
+                        .symbols
+                        .rec_tmpl
+                        .iter()
+                        .find(|(n, _, _)| n == ten)
+                        .cloned()
+                    {
+                        if tmpl_tys.len() == def.fields.len() {
+                            let mut bang: Vec<(String, Type)> = Vec::new();
+                            let span = fields.first().map(|(_, v)| v.span()).unwrap_or(def.span);
+                            for (fname, fty, fsp) in &field_tys {
+                                if let Some(idx) = def.fields.iter().position(|f| f.name == *fname)
+                                {
+                                    if let Some(raw) = tmpl_tys.get(idx) {
+                                        c.hop_nhat(raw, fty, &params, &mut bang, ten, *fsp);
+                                    }
+                                }
+                            }
+                            c.kiem_bounds_goi(&bounds, &bang, ten, span);
+                        }
+                    }
+                }
             }
         }
     }

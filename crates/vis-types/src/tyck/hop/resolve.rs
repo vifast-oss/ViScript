@@ -182,6 +182,9 @@ impl<'a> Checker<'a> {
             .iter()
             .any(|t| matches!(t, Type::TypeRef { args, .. } if args.is_empty()))
         {
+            if self.quiet == 0 {
+                self.kiem_bounds_kieu(name, &resolved, span);
+            }
             return Type::TypeRef {
                 name: name.to_string(),
                 args: resolved,
@@ -189,9 +192,15 @@ impl<'a> Checker<'a> {
         }
         // ST-35: kiểu **người dùng generic** — instantiation đã dựng trong bảng, hoặc bản gốc.
         if let Some(id) = self.types.find_rec_inst(name, &resolved) {
+            if self.quiet == 0 {
+                self.kiem_bounds_kieu(name, &resolved, span);
+            }
             return Type::Record(id);
         }
         if let Some(id) = self.types.find_enum_inst(name, &resolved) {
+            if self.quiet == 0 {
+                self.kiem_bounds_kieu(name, &resolved, span);
+            }
             return Type::Enum(id);
         }
         if resolved.is_empty() {
@@ -330,6 +339,7 @@ impl<'a> Checker<'a> {
         let ret = self.chuan(&erase_gen(&raw_ret, &f.generics));
         let ty = Type::Fn(params.clone().into_boxed_slice(), Box::new(ret.clone()));
         self.set_ty(f.sym, ty);
+        let generic_bounds = self.bounds_cho_impl(recv, &f.generic_bounds);
         if let Some(slot) = self.sigs.get_mut(f.sym as usize) {
             *slot = Some(FnSig {
                 name: f.name.clone(),
@@ -343,6 +353,7 @@ impl<'a> Checker<'a> {
                 ret,
                 variadic: f.params.last().map(|p| p.variadic).unwrap_or(false),
                 generics: f.generics.clone(),
+                generic_bounds,
                 raw_params,
                 raw_ret,
             });

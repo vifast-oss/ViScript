@@ -71,21 +71,22 @@ impl<'a> Checker<'a> {
         if let Some(sig) = sig {
             self.kiem_args(&sig, args, named, span);
             // **ST-60 (VD-90)**: gọi `async fn` ⇒ `Task[ret]`; `--tên` chưa hỗ trợ cho async.
-            if sig.is_async {
-                if !named.is_empty() {
-                    self.diag(
-                        MISMATCH,
-                        "gọi `async fn` chỉ nhận đối số **vị trí** (không `--tên`) — nợ R10",
-                        span,
-                    );
-                }
-                return Type::TypeRef {
-                    name: "Task".into(),
-                    args: vec![sig.ret],
-                };
+            if sig.is_async && !named.is_empty() {
+                self.diag(
+                    MISMATCH,
+                    "gọi `async fn` chỉ nhận đối số **vị trí** (không `--tên`) — nợ R10",
+                    span,
+                );
             }
             if sig.generics.is_empty() {
-                return sig.ret;
+                return if sig.is_async {
+                    Type::TypeRef {
+                        name: "Task".into(),
+                        args: vec![sig.ret],
+                    }
+                } else {
+                    sig.ret
+                };
             }
             // ST-28: **hợp nhất** kiểu khai báo (còn `T`) với kiểu đối số thật ⇒ suy `T`; mâu thuẫn
             // ⇒ `VS0412`. Kiểu trả sau khi thay `T` ⇒ giữ được kiểm tĩnh ở ngữ cảnh
@@ -98,6 +99,16 @@ impl<'a> Checker<'a> {
                     self.hop_nhat(&raw, t, &sig.generics, &mut bang, &sig.name, args[i].span());
                 }
             }
+            for (n, a) in named {
+                if let Some(idx) = sig.params.iter().position(|p| &p.0 == n) {
+                    if let Some(raw) = sig.raw_params.get(idx).cloned() {
+                        let t = self.kiem_expr(a);
+                        self.hop_nhat(&raw, &t, &sig.generics, &mut bang, &sig.name, a.span());
+                    }
+                }
+            }
+            // **ST-808 (đóng #249)**: kiểm mọi ràng buộc trait `[T: A + B]` sau hợp nhất.
+            self.kiem_bounds_goi(&sig.generic_bounds, &bang, &sig.name, span);
             // B′: đối số là record literal ẩn danh mà đích đã chốt cụ thể sau khi
             // thay tham số kiểu thì ghi ngược id (instantiation nếu có trong bảng,
             // không thì id gốc cùng tên). Bỏ qua khi trường nào mang {error}.
@@ -136,7 +147,15 @@ impl<'a> Checker<'a> {
                     }
                 }
             }
-            return crate::tyck::thay_gen(&sig.ret_raw(), &bang);
+            let ret = crate::tyck::thay_gen(&sig.ret_raw(), &bang);
+            return if sig.is_async {
+                Type::TypeRef {
+                    name: "Task".into(),
+                    args: vec![ret],
+                }
+            } else {
+                ret
+            };
         }
         let ct = self.kiem_expr(callee);
         let arg_tys: Vec<Type> = args.iter().map(|a| self.kiem_expr(a)).collect();
@@ -836,6 +855,80 @@ impl<'a> Checker<'a> {
                     }
                     _ => Type::Error,
                 }
+            }
+            // **ST-808 (đóng #249)**: gọi phương thức trên tham số kiểu `T` có ràng buộc trait
+            // (`fn f[T: Greet](x: T)` hoặc `impl Box[T]` với `type Box[T: Greet]`). `T` không có
+            // ràng buộc trả `None` để giữ nguyên hành vi cũ cho generic không ràng buộc.
+            Type::TypeRef {
+                name: gname,
+                args: gargs,
+            } if gargs.is_empty() && self.la_than(recv) => {
+                let bounds = self.bounds_cua(gname);
+                if bounds.is_empty() {
+                    return None;
+                }
+                if name == "show" && bounds.iter().any(|b| self.trait_ke_thua(b, "Show")) {
+                    self.arity(args, 0, name, span);
+                    return Some(Type::Str);
+                }
+                if name == "eq" && bounds.iter().any(|b| self.trait_ke_thua(b, "Eq")) {
+                    self.arity(args, 1, name, span);
+                    if let (Some(a0), Some(t0)) = (args.first(), arg_tys.first()) {
+                        self.coerce_cuoi(a0, t0, recv, "đối số");
+                    }
+                    return Some(Type::Bool);
+                }
+                if name == "to_json" && bounds.iter().any(|b| self.trait_ke_thua(b, "Json")) {
+                    self.arity(args, 0, name, span);
+                    return Some(Type::Enum(vis_hir::ty::EnumId(0)));
+                }
+                let mut khop: Option<vis_hir::TraitMethodSig> = None;
+                let mut mo_ho = false;
+                for (t, m, sig) in &self.types.trait_methods {
+                    if m == name && bounds.iter().any(|b| self.trait_ke_thua(b, t)) {
+                        match &khop {
+                            Some(truoc) if truoc.origin != sig.origin => {
+                                mo_ho = true;
+                                break;
+                            }
+                            None => khop = Some(sig.clone()),
+                            _ => {}
+                        }
+                    }
+                }
+                if mo_ho {
+                    self.diag(
+                        super::super::NO_FIELD,
+                        format!(
+                            "phương thức `{name}` trên `{gname}` mơ hồ giữa nhiều ràng buộc ({})",
+                            bounds.join(" + ")
+                        ),
+                        span,
+                    );
+                    return Some(Type::Error);
+                }
+                if let Some(sig) = khop {
+                    self.arity(args, sig.params.len(), name, span);
+                    let ret = sig.ret.clone();
+                    for (i, a) in args.iter().enumerate() {
+                        if let (Some(want), Some(t)) = (sig.params.get(i), arg_tys.get(i)) {
+                            let want = want.clone();
+                            self.coerce_cuoi(a, t, &want, "đối số");
+                        }
+                    }
+                    return Some(ret);
+                }
+                if bounds.iter().all(|b| self.trait_ton_tai(b)) {
+                    self.diag(
+                        super::super::NO_FIELD,
+                        format!(
+                            "tham số kiểu `{gname}` (ràng buộc `{}`) không có phương thức `{name}`",
+                            bounds.join(" + ")
+                        ),
+                        span,
+                    );
+                }
+                return Some(Type::Error);
             }
             _ => return None,
         };

@@ -267,6 +267,13 @@ impl<'a> Checker<'a> {
         if matches!(from, Type::Error | Type::Unknown | Type::Never) {
             return true;
         }
+        // **ST-808 (đóng #249)**: tham số kiểu `T` có ràng buộc `T: Trait` (hoặc `T: Sub` kế thừa
+        // `Base`) thoả `dyn Trait`/`dyn Base` ngay trong thân hàm/method generic.
+        if let Type::TypeRef { name, args } = from {
+            if args.is_empty() && self.gens_than.iter().any(|g| g == name) {
+                return self.than_co_bound(name, tr);
+            }
+        }
         if let Type::DynTrait(b) = from {
             if b == tr {
                 return true;
@@ -277,16 +284,248 @@ impl<'a> Checker<'a> {
             // tyck mà không cần đồ thị siêu-trait riêng. Giá trị dyn không bọc
             // `VisDyn`: chiều trait là tĩnh tại điểm gọi, runtime tra tên kiểu
             // như cũ (VD-600 Q-E) nên 0 dòng lower/runtime.
-            return self
-                .types
-                .trait_methods
-                .iter()
-                .any(|(t, _, sig)| t == b && sig.origin == tr);
+            return self.trait_ke_thua(b, tr);
         }
         if tr == "Show" {
             return self.co_show(from);
         }
         self.co_impl_trait(from, tr)
+    }
+
+    /// **ST-808**: trait `tr` có tồn tại trong chương trình (dựng sẵn `Show`/`Eq`/`Json` hoặc
+    /// khai báo `trait`) không.
+    pub(crate) fn trait_ton_tai(&self, tr: &str) -> bool {
+        matches!(tr, "Show" | "Eq" | "Json")
+            || self.declared_traits.contains(tr)
+            || self.types.trait_methods.iter().any(|(t, _, _)| t == tr)
+    }
+
+    /// **ST-808**: kiểm mọi tên trait khai báo trong `[T: A + B]` đều tồn tại, thiếu ⇒ `VS0303`.
+    pub(crate) fn kiem_khai_bounds(&mut self, bounds: &[(String, Vec<String>)], span: Span) {
+        for (param, traits) in bounds {
+            for tr in traits {
+                if !self.trait_ton_tai(tr) {
+                    self.diag(
+                        NO_TYPE_NAME,
+                        format!("ràng buộc generic `{param}: {tr}`: không tìm thấy trait `{tr}`"),
+                        span,
+                    );
+                }
+            }
+        }
+    }
+
+    /// **ST-808**: `sub` có là `sup` hoặc kế thừa (trực tiếp/bắc cầu) từ `sup` không.
+    pub(crate) fn trait_ke_thua(&self, sub: &str, sup: &str) -> bool {
+        if sub == sup {
+            return true;
+        }
+        if self
+            .types
+            .trait_methods
+            .iter()
+            .any(|(t, _, sig)| t == sub && sig.origin == sup)
+        {
+            return true;
+        }
+        let mut stack: Vec<&str> = vec![sub];
+        let mut seen: Vec<&str> = Vec::new();
+        while let Some(cur) = stack.pop() {
+            if seen.contains(&cur) {
+                continue;
+            }
+            seen.push(cur);
+            if let Some(supers) = self.trait_supers.get(cur) {
+                for s in supers {
+                    if s == sup {
+                        return true;
+                    }
+                    stack.push(s.as_str());
+                }
+            }
+        }
+        false
+    }
+
+    /// **ST-808**: danh sách ràng buộc trait khai báo trực tiếp cho tham số kiểu `gname` trong thân.
+    pub(crate) fn bounds_cua(&self, gname: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        for (p, trs) in &self.bounds_than {
+            if p == gname {
+                for tr in trs {
+                    if !out.contains(tr) {
+                        out.push(tr.clone());
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// **ST-808**: tham số kiểu `gname` trong thân đang kiểm có thoả trait `tr` (kể cả qua siêu-trait) không.
+    pub(crate) fn than_co_bound(&self, gname: &str, tr: &str) -> bool {
+        self.bounds_than
+            .iter()
+            .filter(|(p, _)| p == gname)
+            .flat_map(|(_, trs)| trs.iter())
+            .any(|b| self.trait_ke_thua(b, tr))
+    }
+
+    /// **ST-808**: ghép ràng buộc kế thừa từ kiểu nhận của `impl Box[T]:` (ánh xạ theo vị trí
+    /// tham số kiểu của `type Box[T: Greet]`) với ràng buộc riêng của phương thức.
+    pub(crate) fn bounds_cho_impl(
+        &self,
+        recv: Option<&Type>,
+        own: &[(String, Vec<String>)],
+    ) -> Vec<(String, Vec<String>)> {
+        let mut out = own.to_vec();
+        let Some(Type::TypeRef { name, args }) = recv else {
+            return out;
+        };
+        let Some((params, tbounds)) = self.type_bounds.get(name) else {
+            return out;
+        };
+        for (i, arg) in args.iter().enumerate() {
+            let Type::TypeRef {
+                name: aname,
+                args: aargs,
+            } = arg
+            else {
+                continue;
+            };
+            if !aargs.is_empty() {
+                continue;
+            }
+            let Some(pname) = params.get(i) else {
+                continue;
+            };
+            for (bp, btrs) in tbounds {
+                if bp == pname {
+                    out.push((aname.clone(), btrs.clone()));
+                }
+            }
+        }
+        out
+    }
+
+    /// **ST-808**: kiểm `ty` có hỗ trợ `Eq` (nguyên thuỷ cấu trúc, container đệ quy, hoặc
+    /// `derives Eq` / `impl Eq`) không. `float` không có `Eq` toàn phần (khớp `derives Eq`).
+    fn co_eq(&self, ty: &Type) -> bool {
+        if self.co_impl_trait(ty, "Eq") {
+            return true;
+        }
+        match ty {
+            Type::Error
+            | Type::Unknown
+            | Type::Never
+            | Type::Int
+            | Type::Str
+            | Type::Bool
+            | Type::Char
+            | Type::Bytes
+            | Type::Path
+            | Type::Size
+            | Type::Duration
+            | Type::Percent
+            | Type::Unit => true,
+            Type::List(a) | Type::Set(a) | Type::Opt(a) => self.co_eq(a),
+            Type::Map(k, v) | Type::Result(k, v) => self.co_eq(k) && self.co_eq(v),
+            Type::TypeRef { name, args } if name == "tuple" => args.iter().all(|a| self.co_eq(a)),
+            _ => false,
+        }
+    }
+
+    /// **ST-808**: kiểm kiểu `ty` có thoả ràng buộc trait `tr` không.
+    pub(crate) fn thoa_bound(&self, ty: &Type, tr: &str) -> bool {
+        if matches!(ty, Type::Error | Type::Unknown | Type::Never) {
+            return true;
+        }
+        // Trait không tồn tại đã báo `VS0303` ở khai báo — không phát thêm `VS0412` dây chuyền.
+        if !self.trait_ton_tai(tr) {
+            return true;
+        }
+        if let Type::TypeRef { name, args } = ty {
+            if args.is_empty() && self.gens_than.iter().any(|g| g == name) {
+                return self.than_co_bound(name, tr);
+            }
+        }
+        if tr == "Show" {
+            if self.co_show(ty) {
+                return true;
+            }
+            if let Type::TypeRef { name, args } = ty {
+                return !args.is_empty()
+                    && (name == "tuple"
+                        || self.types.find_rec_base(name).is_some()
+                        || self.types.find_enum_base(name).is_some());
+            }
+            return false;
+        }
+        if tr == "Eq" {
+            return self.co_eq(ty);
+        }
+        if let Type::TypeRef { name, args } = ty {
+            if !args.is_empty()
+                && (self.types.find_rec_base(name).is_some()
+                    || self.types.find_enum_base(name).is_some())
+            {
+                if self.impl_traits.contains(&(name.clone(), tr.to_string())) {
+                    return true;
+                }
+                if let Some(id) = self.types.find_rec_inst(name, args) {
+                    return self.thoa_dyn_trait(&Type::Record(id), tr);
+                }
+                if let Some(id) = self.types.find_enum_inst(name, args) {
+                    return self.thoa_dyn_trait(&Type::Enum(id), tr);
+                }
+                if let Some(id) = self.types.find_rec_base(name) {
+                    return self.thoa_dyn_trait(&Type::Record(id), tr);
+                }
+                if let Some(id) = self.types.find_enum_base(name) {
+                    return self.thoa_dyn_trait(&Type::Enum(id), tr);
+                }
+            }
+        }
+        self.thoa_dyn_trait(ty, tr)
+    }
+
+    /// **ST-808**: kiểm mọi ràng buộc trait của hàm/method/kiểu tại điểm gọi với bảng `bang`.
+    pub(crate) fn kiem_bounds_goi(
+        &mut self,
+        bounds: &[(String, Vec<String>)],
+        bang: &[(String, Type)],
+        ten: &str,
+        span: Span,
+    ) {
+        for (param, traits) in bounds {
+            let Some((_, ty)) = bang.iter().find(|(n, _)| n == param) else {
+                continue;
+            };
+            for tr in traits {
+                if !self.thoa_bound(ty, tr) {
+                    self.diag(
+                        MISMATCH,
+                        format!(
+                            "`{ten}`: kiểu `{}` cho `{param}` không cài đặt trait `{tr}`",
+                            self.show(ty)
+                        ),
+                        span,
+                    );
+                }
+            }
+        }
+    }
+
+    /// **ST-808**: kiểm ràng buộc của `type`/`enum` generic tại điểm khởi tạo `Ten[args...]`.
+    pub(crate) fn kiem_bounds_kieu(&mut self, ten: &str, args: &[Type], span: Span) {
+        let Some((params, bounds)) = self.type_bounds.get(ten).cloned() else {
+            return;
+        };
+        if params.len() != args.len() {
+            return;
+        }
+        let bang: Vec<(String, Type)> = params.into_iter().zip(args.iter().cloned()).collect();
+        self.kiem_bounds_goi(&bounds, &bang, ten, span);
     }
 
     /// **ST-516 (#238)**: chiều `dyn → dyn` tổ tiên đệ quy qua container.

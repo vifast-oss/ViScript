@@ -150,6 +150,31 @@ impl<'a> Lowerer<'a> {
             .unwrap_or_default()
     }
 
+    /// **ST-808 (đóng #249)** — trích ràng buộc trait của tham số kiểu (`[T: Show]`,
+    /// `[T: A + B]`). Nhánh `has { ... }` không có `DottedPath` con nên được bỏ qua an toàn.
+    pub(crate) fn generic_bounds_of(&self, node: &Node) -> Vec<(String, Vec<String>)> {
+        node.child(NodeKind::Generics)
+            .map(|g| {
+                g.children()
+                    .filter(|n| n.kind == NodeKind::Generic)
+                    .filter_map(|gen| {
+                        let name = self.decl_name(gen)?;
+                        let traits: Vec<String> = gen
+                            .children()
+                            .filter(|c| c.kind == NodeKind::DottedPath)
+                            .map(|p| self.dotted_text(p))
+                            .collect();
+                        if traits.is_empty() {
+                            None
+                        } else {
+                            Some((name, traits))
+                        }
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
     /// **VD-270** — tham số kiểu của `impl` (`impl Hop[T]:`).
     ///
     /// Parser hạ `[T]` **bên trong** node `Type` của kiểu nhận (không phải `Generics` anh em như
@@ -363,6 +388,7 @@ impl<'a> Lowerer<'a> {
             is_pub,
             is_async,
             generics,
+            generic_bounds: self.generic_bounds_of(node),
             params,
             ret,
             body,
@@ -532,6 +558,7 @@ impl<'a> Lowerer<'a> {
             // **ST-316b (`#48`)**: giữ cờ `pub` để LSP lọc item công khai của module.
             is_pub: self.has_token(node, "pub"),
             generics: self.generics_of(node),
+            generic_bounds: self.generic_bounds_of(node),
             fields,
             derives,
         })
@@ -602,6 +629,7 @@ impl<'a> Lowerer<'a> {
             // **ST-316b (`#48`)**: giữ cờ `pub` để LSP lọc item công khai của module.
             is_pub: self.has_token(node, "pub"),
             generics: self.generics_of(node),
+            generic_bounds: self.generic_bounds_of(node),
             variants,
             derives,
         })

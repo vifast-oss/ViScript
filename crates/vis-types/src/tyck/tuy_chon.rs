@@ -143,40 +143,58 @@ impl<'a> Checker<'a> {
             .sym(recv, name, self.types)
             .and_then(|sym| self.sigs.get(sym as usize).and_then(|s| s.clone()))?;
         // Chữ ký phương thức có `self` đầu; call-site **không** truyền `self`.
-        if sig
+        let self_raw = if sig
             .params
             .first()
             .is_some_and(|p| p.0 == "self" || p.0 == "dt")
         {
             sig.params.remove(0);
             if !sig.raw_params.is_empty() {
-                sig.raw_params.remove(0);
+                Some(sig.raw_params.remove(0))
+            } else {
+                None
             }
-        }
+        } else {
+            None
+        };
         // Phương thức `impl`: chữ ký đầy đủ như gọi hàm cấp tệp (`kiem_args` kiểm **một**
         // lần), kể cả hợp nhất generic để kiểu trả không còn `T`.
         let arg_tys = self.kiem_args(&sig, args, named, span);
-        if sig.is_async {
-            // **VD-284/ST-302 (#13)**: gọi method async trả `Task[ret]` (không chạy thân).
-            return Some((
-                Type::TypeRef {
-                    name: "Task".into(),
-                    args: vec![sig.ret],
-                },
-                true,
-            ));
-        }
         if sig.generics.is_empty() {
+            if sig.is_async {
+                return Some((
+                    Type::TypeRef {
+                        name: "Task".into(),
+                        args: vec![sig.ret],
+                    },
+                    true,
+                ));
+            }
             Some((sig.ret, false))
         } else {
             let mut bang: Vec<(String, Type)> = Vec::new();
+            if let Some(raw_self) = self_raw {
+                self.hop_nhat(&raw_self, recv, &sig.generics, &mut bang, &sig.name, span);
+            }
             for (i, t) in arg_tys.iter().enumerate() {
                 if let Some(raw) = sig.raw_params.get(i) {
                     let raw = raw.clone();
                     self.hop_nhat(&raw, t, &sig.generics, &mut bang, &sig.name, args[i].span());
                 }
             }
-            Some((super::thay_gen(&sig.ret_raw(), &bang), false))
+            self.kiem_bounds_goi(&sig.generic_bounds, &bang, &sig.name, span);
+            let ret = super::thay_gen(&sig.ret_raw(), &bang);
+            if sig.is_async {
+                Some((
+                    Type::TypeRef {
+                        name: "Task".into(),
+                        args: vec![ret],
+                    },
+                    true,
+                ))
+            } else {
+                Some((ret, false))
+            }
         }
     }
 

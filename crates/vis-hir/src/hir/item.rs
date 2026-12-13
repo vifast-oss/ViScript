@@ -110,8 +110,10 @@ pub struct HFn {
     pub kind: FnKind,
     pub is_pub: bool,
     pub is_async: bool,
-    /// Tên tham số kiểu (`fn first[T](…)`); **chưa** kiểm (generic là VS1).
+    /// Tên tham số kiểu (`fn first[T](…)`).
     pub generics: Vec<String>,
+    /// **ST-808 (đóng #249)**: ràng buộc trait cho tham số kiểu (`[T: Show + Eq]`).
+    pub generic_bounds: Vec<(String, Vec<String>)>,
     pub params: Vec<HParam>,
     /// Kiểu trả về; không ghi ⇒ `()`.
     pub ret: Type,
@@ -179,8 +181,10 @@ pub struct HRec {
     pub sym: u32,
     /// **ST-316b (`#48`)** — có `pub` không (LSP chỉ gợi ý item `pub` của module khác).
     pub is_pub: bool,
-    /// Tham số kiểu (`type Hop[T]`) — **xoá kiểu** ở VS0 (ST-28), chưa instantiation thật.
+    /// Tham số kiểu (`type Hop[T]`).
     pub generics: Vec<String>,
+    /// **ST-808 (đóng #249)**: ràng buộc trait cho tham số kiểu (`type Hop[T: Show]`).
+    pub generic_bounds: Vec<(String, Vec<String>)>,
     pub fields: Vec<HField>,
     pub derives: Vec<String>,
 }
@@ -194,8 +198,10 @@ pub struct HEnum {
     pub sym: u32,
     /// **ST-316b (`#48`)** — có `pub` không (LSP chỉ gợi ý item `pub` của module khác).
     pub is_pub: bool,
-    /// Tham số kiểu (`enum Or[A, B]`) — xoá kiểu ở VS0 (ST-28).
+    /// Tham số kiểu (`enum Or[A, B]`).
     pub generics: Vec<String>,
+    /// **ST-808 (đóng #249)**: ràng buộc trait cho tham số kiểu (`enum Wrap[T: Show]`).
+    pub generic_bounds: Vec<(String, Vec<String>)>,
     pub variants: Vec<HVariant>,
     pub derives: Vec<String>,
 }

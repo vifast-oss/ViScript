@@ -200,6 +200,9 @@ pub fn check(hir: &Hir, symbols: &Symbols, types: &TypeTable) -> CheckOutput {
     c.finish()
 }
 
+pub(crate) type GenericBounds = Vec<(String, Vec<String>)>;
+pub(crate) type TypeBoundsMap = HashMap<String, (Vec<String>, GenericBounds)>;
+
 pub(crate) struct Checker<'a> {
     symbols: &'a Symbols,
     types: &'a TypeTable,
@@ -255,6 +258,16 @@ pub(crate) struct Checker<'a> {
     /// `TypeRef{T}` trần; **không** vào `EnvSnap`, không cho `resolve_ann` đọc (annot `T`
     /// trong thân vẫn `VS0303`). Đặt/khôi phục tại biên `kiem_item`/`kiem_impl_than`.
     gens_than: Vec<String>,
+    /// **ST-808 (đóng #249)** — ràng buộc trait hiệu lực trong thân hàm/method đang kiểm
+    /// (`fn f[T: Show + A]` hoặc `impl Box[T]` kế thừa từ `type Box[T: Greet]`).
+    bounds_than: GenericBounds,
+    /// **ST-808** — ràng buộc trait khai báo trên `type`/`enum` generic:
+    /// `tên_kiểu → (ds_tham_số_kiểu, ds_ràng_buộc)`.
+    type_bounds: TypeBoundsMap,
+    /// **ST-808** — tập tên `trait` đã khai báo trong chương trình (kể cả trait rỗng).
+    declared_traits: HashSet<String>,
+    /// **ST-808** — đồ thị siêu-trait trực tiếp (`trait Sub: Base` → `Sub -> [Base]`).
+    trait_supers: HashMap<String, Vec<String>>,
     /// **ST-530a (#251)** — contextual typing cho lambda: chồng kiểu tham số kỳ
     /// vọng do HOF (`map`/`filter`/`any`/`all`/`find`/`each` trên `list`/`stream`)
     /// đẩy vào trước khi kiểm đối số; nhánh `HExpr::Lambda` lấy ra cho tham số
@@ -288,6 +301,10 @@ impl<'a> Checker<'a> {
         Self {
             generic_scope: Vec::new(),
             gens_than: Vec::new(),
+            bounds_than: Vec::new(),
+            type_bounds: HashMap::new(),
+            declared_traits: HashSet::new(),
+            trait_supers: HashMap::new(),
             muc_tieu_lambda: Vec::new(),
             symbols,
             types,
@@ -321,37 +338,69 @@ impl<'a> Checker<'a> {
 
     fn nap_impl_traits(&mut self, hir: &Hir) {
         for it in &hir.items {
-            if let HItem::Impl(im) = it {
-                let Some(tr) = im.trait_name.as_ref() else {
-                    continue;
-                };
-                let tn = match &im.ty {
-                    Type::Int => "int".to_string(),
-                    Type::Float => "float".to_string(),
-                    Type::Str => "str".to_string(),
-                    Type::Bool => "bool".to_string(),
-                    Type::Unit => "()".to_string(),
-                    // **ST-517b (S3b/#250)**: đăng ký impl trên container theo tên trần.
-                    Type::List(_) => "list".to_string(),
-                    Type::Map(..) => "map".to_string(),
-                    Type::Set(_) => "set".to_string(),
-                    Type::Stream(_) => "stream".to_string(),
-                    Type::Record(id) => self
-                        .types
-                        .rec(*id)
-                        .and_then(|r| r.name.clone())
-                        .unwrap_or_default(),
-                    Type::Enum(id) => self
-                        .types
-                        .enum_def(*id)
-                        .map(|e| e.name.clone())
-                        .unwrap_or_default(),
-                    Type::TypeRef { name, .. } => name.clone(),
-                    _ => continue,
-                };
-                if !tn.is_empty() {
-                    self.impl_traits.insert((tn, tr.clone()));
+            match it {
+                HItem::Trait(t) => {
+                    self.declared_traits.insert(t.name.clone());
+                    if !t.supertraits.is_empty() {
+                        self.trait_supers
+                            .insert(t.name.clone(), t.supertraits.clone());
+                    }
                 }
+                HItem::Rec(r) => {
+                    for d in &r.derives {
+                        self.impl_traits.insert((r.name.clone(), d.clone()));
+                    }
+                    if !r.generic_bounds.is_empty() {
+                        self.type_bounds.insert(
+                            r.name.clone(),
+                            (r.generics.clone(), r.generic_bounds.clone()),
+                        );
+                    }
+                }
+                HItem::Enum(e) => {
+                    for d in &e.derives {
+                        self.impl_traits.insert((e.name.clone(), d.clone()));
+                    }
+                    if !e.generic_bounds.is_empty() {
+                        self.type_bounds.insert(
+                            e.name.clone(),
+                            (e.generics.clone(), e.generic_bounds.clone()),
+                        );
+                    }
+                }
+                HItem::Impl(im) => {
+                    let Some(tr) = im.trait_name.as_ref() else {
+                        continue;
+                    };
+                    let tn = match &im.ty {
+                        Type::Int => "int".to_string(),
+                        Type::Float => "float".to_string(),
+                        Type::Str => "str".to_string(),
+                        Type::Bool => "bool".to_string(),
+                        Type::Unit => "()".to_string(),
+                        // **ST-517b (S3b/#250)**: đăng ký impl trên container theo tên trần.
+                        Type::List(_) => "list".to_string(),
+                        Type::Map(..) => "map".to_string(),
+                        Type::Set(_) => "set".to_string(),
+                        Type::Stream(_) => "stream".to_string(),
+                        Type::Record(id) => self
+                            .types
+                            .rec(*id)
+                            .and_then(|r| r.name.clone())
+                            .unwrap_or_default(),
+                        Type::Enum(id) => self
+                            .types
+                            .enum_def(*id)
+                            .map(|e| e.name.clone())
+                            .unwrap_or_default(),
+                        Type::TypeRef { name, .. } => name.clone(),
+                        _ => continue,
+                    };
+                    if !tn.is_empty() {
+                        self.impl_traits.insert((tn, tr.clone()));
+                    }
+                }
+                _ => {}
             }
         }
     }
@@ -602,6 +651,7 @@ impl<'a> Checker<'a> {
                             ret,
                             variadic: f.params.last().map(|p| p.variadic).unwrap_or(false),
                             generics: f.generics.clone(),
+                            generic_bounds: f.generic_bounds.clone(),
                             raw_params,
                             raw_ret,
                         });
@@ -670,6 +720,7 @@ impl<'a> Checker<'a> {
                         f.span,
                     );
                 }
+                self.kiem_khai_bounds(&f.generic_bounds, f.span);
                 // **ST-515 lát E (E-b)**: trong thân hàm, tham số kiểu `T` **giữ nguyên**
                 // `TypeRef{T}` (không xoá thành `{error}`) — return/gán `T` vào kiểu cụ thể
                 // bị chối tĩnh; phép toán/method chạm `T` đi qua carve của E-a và runtime
@@ -678,6 +729,7 @@ impl<'a> Checker<'a> {
                 let luu = std::mem::take(&mut self.generic_scope);
                 self.generic_scope = f.generics.clone();
                 let luu_gens = std::mem::replace(&mut self.gens_than, f.generics.clone());
+                let luu_bounds = std::mem::replace(&mut self.bounds_than, f.generic_bounds.clone());
                 for p in &f.params {
                     let raw = self.resolve_ann(&p.ty, p.span);
                     let co = ty_chua_gen(&raw, &f.generics);
@@ -717,6 +769,7 @@ impl<'a> Checker<'a> {
                 self.loop_depth = saved_loop;
                 self.cur_ret = saved;
                 self.cur_ret_raw = saved_raw;
+                self.bounds_than = luu_bounds;
                 self.gens_than = luu_gens;
                 self.generic_scope = luu;
             }
