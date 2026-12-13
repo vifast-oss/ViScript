@@ -114,8 +114,8 @@ bin/vis-remote mps -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
 bin/vis-remote psvn -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
 test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" \
   || { echo "ps lệch FROZEN_SHA — checkout tay về SHA trong FROZEN_SHA rồi chạy lại fence"; exit 1; }
-scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:vislogs/release-v0.5.0/FROZEN_SHA
-scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:vislogs/release-v0.5.0/FROZEN_SHA
+scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:~/vislogs/release-v0.5.0/FROZEN_SHA
+scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:~/vislogs/release-v0.5.0/FROZEN_SHA
 # checkout trên từng máy (dòng git fetch/checkout chạy trên ps chỉ đồng bộ ps):
 cd /home/ps/ViScript
 git fetch origin
