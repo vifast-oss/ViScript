@@ -341,7 +341,7 @@ grep -q "^# head_full: $FROZEN_EXPECTED\$" /home/ps/vislogs/release-v0.5.0/gate-
 grep -q "^vis-gate-windows: HEAD khớp $(printf %s "$FROZEN_EXPECTED" | cut -c1-12)\$" /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 python3 -c "import json,datetime;d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'));assert d['version']=='0.5.0' and d['date']!='1970-01-01' and d['date']<=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'), d"
 # Heading notes = ngày tag UTC hôm nay; channel theo ngày UTC pack: heading−channel đúng 0 hoặc +1 ngày
-# (H==hôm nay UTC chốt ca cặp ngày cũ tự nhất quán khi tag trễ — trễ ngày thì quay Bước 2 sửa heading rồi chốt lại FROZEN)
+# (H==hôm nay UTC chốt ca cặp ngày cũ tự nhất quán khi tag trễ — trễ ≥1 ngày: quay Bước 2 sửa heading + chốt lại FROZEN rồi chạy lại Bước 3→6; trễ ≥2 ngày thì sửa heading một mình vẫn diff=2, phải pack lại cùng ngày tag ở Bước 4)
 python3 -c "import json,re,datetime;h=re.search(r'^## v0\.5\.0 — (\d{4}-\d{2}-\d{2})',open('/home/ps/vislogs/release-v0.5.0/notes.md').read(),re.M).group(1);d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'))['date'];t=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d');diff=(datetime.date.fromisoformat(h)-datetime.date.fromisoformat(d)).days;assert diff in (0,1) and h==t,(h,d,t)"
 if grep -qE "chờ tag|chưa tạo tag" /home/ps/vislogs/release-v0.5.0/notes.md; then echo "notes còn chữ 'chờ tag'/'chưa tạo tag' — quay Bước 2 bỏ ngoặc heading"; exit 1; fi
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS >/dev/null)
