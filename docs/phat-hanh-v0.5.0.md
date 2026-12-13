@@ -365,14 +365,14 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   set -euo pipefail
   DL=$(mktemp -d)
   gh release download v0.5.0 -R vifast-oss/ViScript -D "$DL"
-  test "$(wc -l < "$DL/SHA256SUMS")" = 12
+  test "$(grep -c '' "$DL/SHA256SUMS")" = 12
   (cd "$DL" && sha256sum -c SHA256SUMS)   # trên macOS thay bằng: shasum -a 256 -c SHA256SUMS
   ```
   Trên Windows (`psvn`, một phiên PowerShell):
   ```powershell
   $ErrorActionPreference = 'Stop'
   $DL = Join-Path $env:TEMP ('vis-dl-' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $DL | Out-Null
-  gh release download v0.5.0 -R vifast-oss/ViScript -D $DL
+  gh release download v0.5.0 -R vifast-oss/ViScript -D $DL; if ($LASTEXITCODE -ne 0) { throw 'gh download' }
   if (!(Test-Path "$DL\SHA256SUMS")) { throw 'thiếu SHA256SUMS trong thư mục tải' }
   $lines = Get-Content "$DL\SHA256SUMS"; if ($lines.Count -ne 12) { throw 'SHA256SUMS không đủ 12 dòng' }
   foreach ($l in $lines) { $h, $f = $l -split '\s+', 2; if ((Get-FileHash "$DL\$f").Hash.ToLower() -ne $h.Trim().ToLower()) { throw "lệch: $f" } }
