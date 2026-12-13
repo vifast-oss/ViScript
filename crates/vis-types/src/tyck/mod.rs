@@ -422,11 +422,27 @@ impl<'a> Checker<'a> {
     /// **VD-266**: literal `int` phải biểu diễn được trong `i64` **sau khi gộp dấu**. Lexer cho
     /// qua độ lớn `2^63` để `-2^63` thành `i64::MIN`; literal **dương** `2^63` (không dấu, hoặc
     /// bị `--` đảo lại) vẫn là `VS0104` **tĩnh** — cả `vis check` lẫn hai engine dừng trước runtime.
+    ///
+    /// **ST-790**: literal `float` tràn (`1e999`) cũng là `VS0104` **tĩnh** — SPEC-lex §2 nói
+    /// NaN/inf **không có literal**; hằng đặc biệt duy nhất là `float.nan`/`float.inf` (lower
+    /// sinh literal `"NaN"`/`"inf"` nên hai chuỗi này được miễn).
     pub(crate) fn kiem_int_lit(&mut self, lit: &vis_hir::hir::Lit, span: Span) {
         if lit.kind == vis_hir::hir::LitKind::Int
             && vis_syntax::lit::decode_signed_int(&lit.text).is_err()
         {
             self.diag(INT_LIT, vis_diag::CODES[3].message_vi, span);
+            return;
+        }
+        if lit.kind == vis_hir::hir::LitKind::Float {
+            let t = lit.text.replace('_', "");
+            let hang_dac_biet = matches!(t.as_str(), "inf" | "NaN");
+            if !hang_dac_biet && t.parse::<f64>().is_ok_and(|f| !f.is_finite()) {
+                self.diag(
+                    INT_LIT,
+                    "literal float tràn thành `inf` — không có literal NaN/inf; dùng `float.inf`/`float.nan`",
+                    span,
+                );
+            }
         }
     }
 

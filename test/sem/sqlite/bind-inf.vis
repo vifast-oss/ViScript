@@ -7,8 +7,8 @@ fn main():
         Err(e): print("loi {e.message}")
         Ok(h):
             let _ = sqlite.execute(h, "CREATE TABLE t (r REAL)", [])
-            let _ = sqlite.execute(h, "INSERT INTO t VALUES (?)", [SqlValue.Real(1.0e999)])
-            let _ = sqlite.execute(h, "INSERT INTO t VALUES (?)", [SqlValue.Real(-1.0e999)])
+            let _ = sqlite.execute(h, "INSERT INTO t VALUES (?)", [SqlValue.Real(float.inf)])
+            let _ = sqlite.execute(h, "INSERT INTO t VALUES (?)", [SqlValue.Real(-float.inf)])
             match sqlite.execute(h, "INSERT INTO t VALUES (?)", [SqlValue.Real(0.0 / 0.0)]):
                 Ok(_): print("nan: khong duoc phu")
                 Err(e): print("chan nan {e.message}")

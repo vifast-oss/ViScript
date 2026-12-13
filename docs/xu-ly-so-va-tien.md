@@ -81,6 +81,9 @@ fn main():
     print(math.pow(2.0, 10.0))
 ```
 
+**NaN/inf không có literal**: `1e999` là `VS0104` (tràn, không lặng lẽ thành `inf`); dùng hằng
+`float.nan`/`float.inf`, hoặc sinh qua `math.sqrt(-1.0)`/`math.pow(10.0, 400.0)` (không trap).
+
 ## 5. Thống kê: `list.mean`, `list.stdev`
 
 `list.mean`/`median`/`stdev`/`sum_float` nhận **`list[float]`** và trả `Option[float]`

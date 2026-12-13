@@ -659,6 +659,32 @@ fn st789_json_encode_handle_tra_err() {
     );
 }
 
+/// **ST-790** — `float.nan`/`float.inf` là hằng đặc biệt (SPEC-lex §2), cả hai engine.
+#[test]
+fn st790_float_hang_dac_biet_hai_engine() {
+    chay_duoc(
+        "float_hang",
+        "fn main():\n    print(float.inf)\n    print(-float.inf)\n    print(float.nan)\n    print(float.nan == float.nan)\n    print(float.inf > 1.0e308)\n",
+        "inf\n-inf\nNaN\nfalse\ntrue\n",
+    );
+}
+
+/// **ST-790** — literal float tràn (`1e999`) là `VS0104` tĩnh, không lặng lẽ thành `inf`.
+#[test]
+fn st790_float_literal_tran_vs0104() {
+    let (c, out, err) = check_src("float_tran", "fn main():\n    print(1e999)\n");
+    assert_ne!(c, 0, "phải đỏ: {out} {err}");
+    assert!(
+        out.contains("VS0104") || err.contains("VS0104"),
+        "{out} {err}"
+    );
+    assert!(
+        out.contains("float.inf") || err.contains("float.inf"),
+        "cần gợi ý float.inf: {out} {err}"
+    );
+    tu_choi("float_tran_run", "fn main():\n    print(1e999)\n", "VS0104");
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {

@@ -151,3 +151,39 @@ pub(crate) fn bo_opt(t: &Type) -> &Type {
     }
     cur
 }
+
+impl<'a> Lowerer<'a> {
+    /// **ST-790** — `float.nan`/`float.inf` (SPEC-lex §2: NaN/inf **không có literal**).
+    /// Chỉ nhận khi `float` là tên dựng sẵn (không bị biến người dùng che) và đây là truy cập
+    /// trường thường (không phải `?.`); trả `None` để hạ thành `HExpr::Field` như thường.
+    pub(super) fn hang_float_dac_biet(
+        &self,
+        node: &Node,
+        base: &HExpr,
+        name: &str,
+        span: Span,
+    ) -> Option<HExpr> {
+        if node.kind != NodeKind::Field || !matches!(name, "nan" | "inf") {
+            return None;
+        }
+        let HExpr::Var { name: b, sym, .. } = base else {
+            return None;
+        };
+        if b != "float" {
+            return None;
+        }
+        let dung_san = sym
+            .is_none_or(|id| self.symbols.kind_of(id) == Some(vis_hir::symbols::SymKind::Builtin));
+        if !dung_san {
+            return None;
+        }
+        Some(HExpr::Lit {
+            lit: Lit {
+                kind: LitKind::Float,
+                text: if name == "nan" { "NaN" } else { "inf" }.to_string(),
+            },
+            ty: Type::Float,
+            span,
+        })
+    }
+}

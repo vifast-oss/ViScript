@@ -5,6 +5,6 @@ fn main():
     print(0.0 / 0.0)
     print(1.0 / 0)
     print(-1.0 / 0.0)
-    print(1e400)
-    print(-1e400)
+    print(float.inf)
+    print(-float.inf)
     print(1e-400)

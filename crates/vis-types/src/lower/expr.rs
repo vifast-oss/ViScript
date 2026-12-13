@@ -403,6 +403,9 @@ impl<'a> Lowerer<'a> {
                         Elem::Node(_) => None,
                     })
                     .unwrap_or_default();
+                if let Some(e) = self.hang_float_dac_biet(node, &base, &name, span) {
+                    return e;
+                }
                 HExpr::Field {
                     base: Box::new(base),
                     name,

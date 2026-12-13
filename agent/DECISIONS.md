@@ -10797,3 +10797,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: `VBC1`/`Value`, `Show` của handle (`<kênh>`…), API JSON schema.
 - **Bằng chứng**: `st789_optional_show_hai_engine`, `st789_json_encode_handle_tra_err`
   (hai engine); `security_it::cap_khong_lo`; `gate --fast` PASS.
+
+### VD-824 — ST-790: hằng `float.nan`/`float.inf` và chặn literal tràn (Agent 0, 2026-12-13)
+
+- **Bối cảnh** (audit A #6/#13): SPEC-lex §2 chỉ định `float.nan`/`float.inf` cho NaN/inf, nhưng
+  hiện thực không có — `vis check` xanh rồi VM/interp trap khác nhau; ngược lại literal `1e999`
+  lặng lẽ thành `inf` dù đặc tả nói NaN/inf **không có literal** (và `str.parse_float("1e400")`
+  lại từ chối).
+- **Quyết định**:
+  1. `float.nan`/`float.inf` (chỉ khi `float` là tên dựng sẵn, không bị biến che) hạ thành
+     `HExpr::Lit` `"NaN"`/`"inf"` — cả hai engine dùng chung đường literal, không thêm `Value`.
+  2. Literal `float` parse ra non-finite (`1e999`) ⇒ `VS0104` **tĩnh** kèm gợi ý
+     `float.inf`/`float.nan`; hai chuỗi tổng hợp `"NaN"`/`"inf"` được miễn.
+  3. Migrate fixture dùng literal tràn (`test/conformance/.../float-inf-nan.vis`,
+     `test/sem/sqlite/bind-inf.vis`) sang `float.inf`/`-float.inf`; golden `.out` không đổi.
+- **Không đổi**: SPEC-lex (câu cũ nay đúng), `VBC1`/`Value`/API; số học tràn (`1e300*1e300`)
+  vẫn ra `inf` **không trap** — chỉ **literal** bị chặn.
+- **Bằng chứng**: `st790_float_hang_dac_biet_hai_engine`, `st790_float_literal_tran_vs0104`;
+  golden `float-inf-nan` VM/interp khớp; `gate --fast` PASS.
