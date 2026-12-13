@@ -80,35 +80,36 @@ fn main():
 
 ## 3. Bản đồ 27 module
 
-| Module | Nhóm | Hàm tiêu biểu |
-|---|---|---|
-| `std.str` | Chuỗi Unicode | `split`, `split_once`, `trim`, `reverse`, `remove_prefix`, `remove_suffix`, `replace`, `pad_left`, `parse_int`, `parse_float`, `chars`, `slice`, `to_fixed`, `is_alphabetic`, `escape_html` |
-| `std.list` | Danh sách | `sort`, `sort_by`, `min_by`/`max_by`, `remove_at`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `flatten`, `unique`, `dedup`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
-| `std.map` | Ánh xạ | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key`, `from_entries` |
-| `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
-| `std.fs` | Tệp/thư mục | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `replace`, `modified` |
-| `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `get_path_list`, `get_path_map`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
-| `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records` |
-| `std.toml` | TOML subset | `decode`, `encode` |
-| `std.ini` | INI phẳng | `parse`, `encode` |
-| `std.time` | Thời gian UTC | `now_ms`, `monotonic_ms`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
-| `std.url` | URL/query | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
-| `std.regex` | Regex (`regex-lite`) | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
-| `std.math` | Toán | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `exp2`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
-| `std.bytes` | Byte thô | `from_str`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
-| `std.crypto` | Băm/HMAC + CSPRNG | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode`, `random_bytes`, `random_token`, `uuid_v4` |
-| `std.hash` | Checksum (không mật mã) | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
-| `std.base64` | Base64 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |
-| `std.env` | Môi trường | `get`, `get_or`, `require`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
-| `std.io` | Vào/ra | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
-| `std.args` | Tham số CLI | `parse`, `help` |
-| `std.log` | Log stderr | `debug`, `info`, `warn`, `error`, `with_fields` |
-| `std.proc` | Tiến trình ngoài | `run`, `run_with`, `pid`, `exit` |
-| `std.net` | TCP | `listen`, `accept`, `connect`, `read`, `write`, `close` |
-| `std.http` | HTTP client + server | `get`, `get_json`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp`, `json` |
-| `std.sqlite` | SQLite | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `as_int`, `as_str`, `as_float`, `row_maps` |
-| `std.rand` | Ngẫu nhiên | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
-| `std.semver` | SemVer 2.0.0 | `is_valid`, `compare` |
+| Module | Nhóm | Số hàm | Hàm tiêu biểu |
+|---|---|---|---|
+| `std.str` | Chuỗi Unicode | 61 | `split`, `split_once`, `trim`, `reverse`, `remove_prefix`, `remove_suffix`, `replace`, `pad_left`, `parse_int`, `parse_float`, `chars`, `slice`, `to_fixed`, `is_alphabetic`, `escape_html` |
+| `std.list` | Danh sách | 54 | `sort`, `sort_by`, `min_by`/`max_by`, `remove_at`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `flatten`, `unique`, `dedup`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
+| `std.map` | Ánh xạ | 14 | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key`, `from_entries` |
+| `std.path` | Đường dẫn thuần chuỗi | 17 | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
+| `std.fs` | Tệp/thư mục | 30 | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `replace`, `modified` |
+| `std.json` | JSON | 29 | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `get_path_list`, `get_path_map`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
+| `std.csv` | CSV RFC 4180 | 8 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records` |
+| `std.toml` | TOML subset | 2 | `decode`, `encode` |
+| `std.ini` | INI phẳng | 2 | `parse`, `encode` |
+| `std.time` | Thời gian UTC | 13 | `now_ms`, `monotonic_ms`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
+| `std.url` | URL/query | 6 | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
+| `std.regex` | Regex (`regex-lite`) | 11 | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
+| `std.math` | Toán | 44 | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `exp2`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
+| `std.bytes` | Byte thô | 12 | `from_str`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of` |
+| `std.crypto` | Băm/HMAC + CSPRNG | 12 | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode`, `random_bytes`, `random_token`, `uuid_v4` |
+| `std.hash` | Checksum (không mật mã) | 1 | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
+| `std.base64` | Base64 | 6 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |
+| `std.env` | Môi trường | 10 | `get`, `get_or`, `require`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
+| `std.io` | Vào/ra | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
+| `std.args` | Tham số CLI | 2 | `parse`, `help` |
+| `std.log` | Log stderr | 5 | `debug`, `info`, `warn`, `error`, `with_fields` |
+| `std.proc` | Tiến trình ngoài | 4 | `run`, `run_with`, `pid`, `exit` |
+| `std.net` | TCP | 10 | `listen`, `accept`, `connect`, `read`, `write`, `close` |
+| `std.http` | HTTP client + server | 19 | `get`, `get_json`, `get_resp`, `post`, `post_json`, `request`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp`, `json` |
+| `std.sqlite` | SQLite | 32 | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `as_int`, `as_str`, `as_float`, `row_maps` |
+| `std.rand` | Ngẫu nhiên | 8 | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
+| `std.semver` | SemVer 2.0.0 | 2 | `is_valid`, `compare` |
+| **Tổng** | **27 module** | **419** | `vis doc --std` in toàn bộ chữ ký |
 
 Tra cứu nhanh toàn bộ chữ ký: `vis doc --std` (hoặc `--format html --out api/` để có trang
 tĩnh). Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng `std.*` trong
