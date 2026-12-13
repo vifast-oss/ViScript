@@ -345,7 +345,7 @@ python3 -c "import json,datetime;d=json.load(open('/home/ps/vislogs/release-v0.5
 # quay Bước 2 sửa heading cho khớp ngày tag mới + chốt lại FROZEN rồi chạy lại Bước 3→6;
 # lệch ≥2 ngày phải làm cả sửa heading lẫn pack lại cùng ngày tag ở Bước 4)
 python3 -c "import json,re,datetime;h=datetime.date.fromisoformat(re.search(r'^## v0\.5\.0 — (\d{4}-\d{2}-\d{2})',open('/home/ps/vislogs/release-v0.5.0/notes.md').read(),re.M).group(1));d=datetime.date.fromisoformat(json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'))['date']);t=datetime.datetime.now(datetime.timezone.utc).date();assert (h-d).days in (0,1) and (t-h).days in (0,1) and (t-d).days in (0,1),(str(h),str(d),str(t))"
-if grep -qiE "chờ tag|chưa (tạo )?tag" /home/ps/vislogs/release-v0.5.0/notes.md; then echo "notes còn chữ 'chờ tag'/'chưa tạo tag' — quay Bước 2 bỏ ngoặc heading"; exit 1; fi
+if LC_ALL=C.UTF-8 grep -qiE "chờ tag|chưa (tạo )?tag" /home/ps/vislogs/release-v0.5.0/notes.md; then echo "notes còn chữ 'chờ tag'/'chưa tạo tag' — quay Bước 2 bỏ ngoặc heading"; exit 1; fi
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS >/dev/null)
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
 git push origin v0.5.0
