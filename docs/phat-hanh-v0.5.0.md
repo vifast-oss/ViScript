@@ -143,7 +143,7 @@ git ls-remote origin 'refs/tags/v0.5.0^{}'   # phải in đúng $FROZEN
 git show "$FROZEN:CHANGELOG.md" | sed -n '/^## v0.5.0/,/^## v0.4.0/p' | sed '$d' > /tmp/opencode/v050/notes.md
 test -s /tmp/opencode/v050/notes.md
 gh release create v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/* \
-  --verify-tag -R vifast-oss/ViScript \
+  --verify-tag --latest -R vifast-oss/ViScript \
   --title "ViScript v0.5.0" --notes-file /tmp/opencode/v050/notes.md
 gh release view v0.5.0 -R vifast-oss/ViScript --json tagName,isDraft,isPrerelease,assets  # 13 asset; không draft/prerelease
 gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name   # phải in v0.5.0
