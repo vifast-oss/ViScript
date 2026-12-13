@@ -276,3 +276,25 @@ fn explain_long_co_nguyen_nhan_va_cach_sua() {
     let (code, _) = vis(&["explain", "--long", "--list"]);
     assert_eq!(code, 2);
 }
+
+/// **ST-771 (VD-805)** — `--long` phủ 10 mã: mọi mã trong bảng phải in được
+/// `Nguyên nhân`/`Cách sửa`; JSON có `cause`/`fix`; mã ngoài bảng vẫn chỉ câu ngắn.
+#[test]
+fn explain_long_phu_du_10_ma() {
+    for ma in [
+        "VS0101", "VS0201", "VS0204", "VS0301", "VS0401", "VS0402", "VS0412", "VS0414", "VS0502",
+        "VS0604",
+    ] {
+        let (code, text) = vis(&["explain", "--long", ma]);
+        assert_eq!(code, 0, "{ma}: {text}");
+        assert!(text.contains("Nguyên nhân:"), "{ma}: {text}");
+        assert!(text.contains("Cách sửa:"), "{ma}: {text}");
+        let (code, js) = vis(&["explain", "--long", "--json", ma]);
+        assert_eq!(code, 0, "{ma}: {js}");
+        assert!(js.contains("\"cause\""), "{ma}: {js}");
+        assert!(js.contains("\"fix\""), "{ma}: {js}");
+    }
+    let (code, text) = vis(&["explain", "--long", "VS0110"]);
+    assert_eq!(code, 0, "{text}");
+    assert!(!text.contains("Nguyên nhân:"), "{text}");
+}

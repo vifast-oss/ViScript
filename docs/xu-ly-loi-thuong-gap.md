@@ -7,6 +7,9 @@ Trang này là **mục lục theo mã `VSxxxx`**: thông điệp thật (rút g�
 trang chi tiết. Bảng đầy đủ hơn ở [`thu-vien-chuan.md`](thu-vien-chuan.md) §6; hướng dẫn
 `vis explain`/đa ngữ ở [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
+10 mã hay gặp có thêm `vis explain --long <mã>` — **Nguyên nhân** + **Cách sửa** theo
+`--lang vi|en|ja` (xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) và `docs/cli.md` §10).
+
 ## 1. Đọc chẩn đoán
 
 - `vis check file.vis` in TAP: `not ok` + dòng `# VSxxxx L:C thông_điệp`; exit **1**.

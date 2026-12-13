@@ -109,6 +109,62 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "正しい cap を宣言して `main` に渡し、ネイティブホストで実行します。`--no-strict-caps` は実験時のみ使います。",
             ),
         },
+        "VS0201" => match lang {
+            Lang::Vi => (
+                "Token không mong đợi hoặc thiếu vế: thiếu `:`, ngoặc, `else`, hoặc thụt lề sai.",
+                "Đọc dòng/cột và khối ngay trước; kiểm cặp ngoặc/thụt lề; `vis fmt --check` chỉ ra chỗ lệch.",
+            ),
+            Lang::En => (
+                "Unexpected token or missing clause: missing `:`, bracket, `else`, or wrong indentation.",
+                "Read the line/column and the preceding block; check brackets/indentation; `vis fmt --check` shows the mismatch.",
+            ),
+            Lang::Ja => (
+                "予期しないトークン、または節の欠落（`:`、括弧、`else`、インデントの誤り）。",
+                "行/列と直前のブロックを確認し、括弧とインデントを合わせます。`vis fmt --check` がずれを示します。",
+            ),
+        },
+        "VS0401" => match lang {
+            Lang::Vi => (
+                "Gọi hàm/`std.*` sai số lượng hoặc thứ tự đối số.",
+                "So chữ ký trong `vis doc --std --module <module>` (hoặc API-STD); kiểm đối số có tên/thứ tự.",
+            ),
+            Lang::En => (
+                "A function/`std.*` call has the wrong number or order of arguments.",
+                "Compare the signature in `vis doc --std --module <module>` (or API-STD); check named/positional order.",
+            ),
+            Lang::Ja => (
+                "関数/`std.*` の引数の数または順序が違います。",
+                "`vis doc --std --module <module>`（または API-STD）でシグネチャを確認し、引数の順序を見直します。",
+            ),
+        },
+        "VS0402" => match lang {
+            Lang::Vi => (
+                "`match` không phủ hết biến thể/giá trị của kiểu.",
+                "Thêm nhánh cho biến thể còn thiếu; nếu phù hợp, thêm `_` làm nhánh mặc định.",
+            ),
+            Lang::En => (
+                "A `match` does not cover every variant/value of the type.",
+                "Add the missing variant arm; use `_` as the default arm when appropriate.",
+            ),
+            Lang::Ja => (
+                "`match` が型のすべてのバリアント/値を網羅していません。",
+                "不足しているバリアントの分岐を追加します。必要なら `_` を既定の分岐にします。",
+            ),
+        },
+        "VS0502" => match lang {
+            Lang::Vi => (
+                "Chia hoặc lấy dư cho 0 (`int`). Chia `float` cho 0 cho `inf`/`NaN`, không trap.",
+                "Kiểm mẫu số trước; trả `Err`/`None` thay vì để trap; dùng float nếu cần inf/NaN có chủ đích.",
+            ),
+            Lang::En => (
+                "Integer division or remainder by zero. Float division by zero yields `inf`/`NaN` instead of trapping.",
+                "Check the divisor first; return `Err`/`None` instead of trapping; use float when inf/NaN is intended.",
+            ),
+            Lang::Ja => (
+                "整数の除算または剰余で 0 を使っています。浮動小数点の 0 除算は `inf`/`NaN` になり、trap しません。",
+                "除数を先に確認し、trap ではなく `Err`/`None` を返します。意図的に inf/NaN が必要なら浮動小数点を使います。",
+            ),
+        },
         _ => return None,
     };
     Some(LongHelp { cause, fix })

@@ -189,6 +189,7 @@ Quy tắc:
   cho tới khi có `MsgId` + tham số (xem §3–§4); đừng hứa “đổi `VIS_LANG` là đổi hết”.
 
 > **Cập nhật 2026-12-13 (ST-770/VD-804):** `vis explain --long <mã>` in thêm **Nguyên nhân** +
-> **Cách sửa** cho 6 mã hay gặp (`VS0101`, `VS0204`, `VS0301`, `VS0412`, `VS0414`, `VS0604`) theo
+> **Cách sửa** cho 10 mã hay gặp (`VS0101`, `VS0201`, `VS0204`, `VS0301`, `VS0401`, `VS0402`,
+> `VS0412`, `VS0414`, `VS0502`, `VS0604`) theo
 > `--lang` vi/en/ja; `--json` thêm `cause`/`fix`; `--lang all` in cả ba khối. Mặc định **không đổi**
 > byte, và đây vẫn là sổ mã — chẩn đoán `check`/`run` tiếp tục tiếng Việt cho tới pha `MsgId`.

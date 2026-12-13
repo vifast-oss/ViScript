@@ -262,8 +262,8 @@ vis explain --list --json
 - `--lang all` với một mã in 3 dòng; với `--list` chia 3 khối `# vi`/`# en`/`# ja`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;
-  `--json` thêm `cause`/`fix`. Hiện có 6 mã: `VS0101`, `VS0204`, `VS0301`, `VS0412`, `VS0414`,
-  `VS0604`; mã khác giữ câu ngắn. Đây vẫn là **sổ mã**, không dịch chẩn đoán của chương trình.
+  `--json` thêm `cause`/`fix`. Hiện có 10 mã: `VS0101`, `VS0201`, `VS0204`, `VS0301`, `VS0401`,
+  `VS0402`, `VS0412`, `VS0414`, `VS0502`, `VS0604`; mã khác giữ câu ngắn. Đây vẫn là **sổ mã**, không dịch chẩn đoán của chương trình.
 - Chẩn đoán của chương trình (`vis check`/`vis run`) hiện in câu chi tiết tiếng Việt;
   xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) trước khi mở `VIS_LANG` cho runtime.
 
