@@ -10520,3 +10520,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-csv-sqlite.md`: bảng `diem(ten, lop, diem, PRIMARY KEY(ten, lop))`, `ON CONFLICT ... DO UPDATE`, `csv.records` + `str.parse_float ?? -1.0`, `begin/commit` cả lô, `rollback` + `proc.exit(1)` khi dòng hỏng; 8 bẫy (header/BOM/CRLF, locale, lô lớn, khoá nghiệp vụ, strict-caps, busy, SQL injection) + test shell + 4 bài tập.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block trùng byte chương trình đã chạy: CSV 4 dòng ⇒ `nhap=4`, `hang=3`, `An=9` (upsert 8.5→9); thêm dòng `abc` ⇒ exit 1, `rows 0` (rollback sạch).
+
+
+### VD-798 — ST-764: hướng dẫn gọi API phân trang an toàn (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: tài liệu HTTP có get_json/timeout/retry nhưng chưa có mẫu phân trang — người dùng dễ lặp vô hạn khi `next` trỏ lại, cộng dồn trùng, hoặc theo `next` sang host lạ.
+- **Quyết định**: thêm `docs/huong-dan-phan-trang-api.md`: server 3 trang `{items, next}` + client `get_json_timeout` lặp tới `next == ""`, trần 10 trang, `get_path_list`/`as_int`, dừng và báo lỗi khi một trang lỗi; 8 bẫy (`next: null`, URL tương đối với `url.join`, SSRF/host lạ, next trùng URL, cursor mờ, retry không nhân đôi, rate limit, phần tử trùng biên); test shell + 4 bài tập.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block server/client `vis check` xanh và trùng byte chương trình đã chạy: `[1, 2, 3, 4, 5]`, `15`.

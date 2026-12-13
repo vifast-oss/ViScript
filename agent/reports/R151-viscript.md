@@ -576,3 +576,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `ON CONFLICT ... DO UPDATE`, `csv.records` + `parse_float ?? -1.0`, `begin/commit` cả lô,
   `rollback` + `proc.exit(1)` khi dòng hỏng; 8 bẫy + test shell + 4 bài tập.
 - Chạy thật: 4 dòng ⇒ `nhap=4`, `hang=3`, `An=9`; dòng `abc` ⇒ exit 1, DB 0 hàng.
+
+## 49. Gọi API phân trang an toàn (ST-764)
+
+- `VD-798`: `docs/huong-dan-phan-trang-api.md` — server 3 trang + client `get_json_timeout`
+  lặp tới `next == ""`, trần 10 trang, `get_path_list`/`as_int`, dừng và báo lỗi khi một trang lỗi;
+  8 bẫy (`next: null`, URL tương đối, SSRF, next trùng, cursor, retry, rate limit, trùng biên).
+- Chạy thật: `[1, 2, 3, 4, 5]`, `15`; code block trùng byte chương trình.
