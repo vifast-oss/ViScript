@@ -85,14 +85,21 @@ impl<'a> Lexer<'a> {
             let b = self.byte();
             if let Some(q) = quote {
                 if b == Some(b'\\') {
-                    // **ST-795**: trong `{…}`, `\"` (đã escape cho chuỗi ngoài) là **dấu đóng**
-                    // của chuỗi lồng; `\x` khác chỉ bỏ qua.
-                    let dong = self.peek(1) == Some(q);
-                    self.bump_ascii();
+                    // **ST-797**: đếm **cả cụm** `\` để quyết định dấu nháy sau cụm có đóng
+                    // chuỗi lồng hay không: `\\` giải mã thành một `\`; số `\` giải mã lẻ ⇒
+                    // dấu nháy bị escape (nội dung), chẵn ⇒ đóng chuỗi.
+                    let mut n = 0usize;
+                    while self.peek(n) == Some(b'\\') {
+                        n += 1;
+                    }
+                    let sau = self.peek(n);
+                    for _ in 0..n {
+                        self.bump_ascii();
+                    }
                     if self.i < self.src.len() {
                         self.bump_char();
                     }
-                    if dong {
+                    if sau == Some(q) && (n / 2).is_multiple_of(2) {
                         quote = None;
                     }
                     continue;

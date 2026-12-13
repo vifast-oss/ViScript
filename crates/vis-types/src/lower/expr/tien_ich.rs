@@ -87,7 +87,11 @@ pub(crate) fn tach_spec(inner: &str) -> (&str, Option<String>) {
 /// **ST-784**: giải mã escape của **chuỗi ngoài** trong một mảnh nội suy `{…}`. Lexer ngoài chỉ
 /// quét `{…}` mà không giải mã (và không hiểu string bên trong), nên `"x{f(\"abc\")}y"` từng
 /// `VS0101` khi parse lại mảnh. Bộ escape **cùng bảng** với chuỗi thường (`SPEC-lex` §3).
-pub(crate) fn giai_escape_noi_suy(s: &str) -> String {
+/// **ST-797** — giải **escape mức ngoài** của một fragment nội suy: chỉ `\\`, `\"`, `\'`
+/// (những escape cần thiết để nhúng fragment vào chuỗi ngoài). Các escape khác (`\n`, `\t`,
+/// `\u{…}`, `\xNN`) **giữ nguyên** cho tầng parse của biểu thức/nested string xử lý — trước đây
+/// giải hết khiến `"x{f(\"a\nb\")}y"` thành newline thô trong chuỗi một dòng (VS0101).
+pub(crate) fn giai_escape_ngoai(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut it = s.chars().peekable();
     while let Some(c) = it.next() {
@@ -95,48 +99,16 @@ pub(crate) fn giai_escape_noi_suy(s: &str) -> String {
             out.push(c);
             continue;
         }
-        let Some(e) = it.next() else {
-            out.push('\\');
-            break;
-        };
-        match e {
-            'n' => out.push('\n'),
-            't' => out.push('\t'),
-            'r' => out.push('\r'),
-            '0' => out.push('\0'),
-            '\\' => out.push('\\'),
-            '"' => out.push('"'),
-            '\'' => out.push('\''),
-            '{' => out.push('{'),
-            '}' => out.push('}'),
-            'u' => {
-                let mut hex = String::new();
-                if it.peek() == Some(&'{') {
-                    it.next();
-                    while let Some(&d) = it.peek() {
-                        if d == '}' {
-                            it.next();
-                            break;
-                        }
-                        hex.push(d);
-                        it.next();
-                    }
-                    if let Ok(v) = u32::from_str_radix(&hex, 16) {
-                        if let Some(ch) = char::from_u32(v) {
-                            out.push(ch);
-                            continue;
-                        }
-                    }
-                }
-                // Không hợp lệ: giữ nguyên để tầng parse báo đúng mã.
-                out.push_str("\\u");
-                out.push_str(&hex);
-            }
-            other => {
-                // Giữ nguyên escape lạ (`\xNN`…) cho parser chẩn đoán.
+        match it.next() {
+            Some('\\') => out.push('\\'),
+            Some('"') => out.push('"'),
+            Some('\'') => out.push('\''),
+            // Giữ nguyên escape khác cho parser/nested-string báo đúng mã.
+            Some(other) => {
                 out.push('\\');
                 out.push(other);
             }
+            None => out.push('\\'),
         }
     }
     out

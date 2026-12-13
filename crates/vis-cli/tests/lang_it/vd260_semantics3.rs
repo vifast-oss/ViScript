@@ -713,13 +713,24 @@ fn st791_truong_tren_gia_tri_dung_san_bi_chan() {
 }
 
 /// **ST-795** — nội suy dạng **escape** `\"…\"` trong `{…}`: `}` bên trong không đóng sớm.
-/// (Escape *lồng* như `f(\"a\\\"b\")` vẫn là nợ: lowerer giải mã trước khi parse fragment.)
+/// (Escape lồng sâu hơn — `f(\"a\\\"b\")` — đã xử lý ở ST-797.)
 #[test]
 fn st795_noi_suy_chuoi_escape_trong_ngoac() {
     chay_duoc(
         "interp_esc_quote",
         "fn f(s: str) -> str:\n    s + \"!\"\n\nfn main():\n    print(\"x{f(\\\"a}b\\\")}y\")\n    print(\"x{\\\"lit}eral\\\"}y\")\n",
         "xa}b!y\nxlit}eraly\n",
+    );
+}
+
+/// **ST-797** — nội suy escape **lồng**: `\"…\n…\"`, `\\\"` (nháy trong chuỗi), `\\\\` (backslash);
+/// chỉ giải escape **mức ngoài** trước khi parse fragment.
+#[test]
+fn st797_noi_suy_escape_long() {
+    chay_duoc(
+        "interp_esc_long",
+        "fn f(s: str) -> str:\n    s + \"!\"\n\nfn main():\n    print(\"1:{f(\\\"a}b\\\")}\")\n    print(\"3:{f(\\\"a\\nb\\\")}\")\n    print(\"4:{f(\\\"a\\\\\\\"b\\\")}\")\n    print(\"5:{f(\\\"a\\\\\\\\b\\\")}\")\n    print(\"6:{\\\"a}b\\\"}\")\n",
+        "1:a}b!\n3:a\nb!\n4:a\"b!\n5:a\\b!\n6:a}b\n",
     );
 }
 

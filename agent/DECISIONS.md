@@ -10896,3 +10896,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: nội dung sổ mã/`API-CODES`, schema JSON, `check --with-help`, `message` runtime.
 - **Bằng chứng**: `cli_it::explain::explain_doc_toml_lang` (toml en, env ja thắng, `--lang vi`
   thắng); `gate --fast` PASS.
+
+### VD-831 — ST-797: nội suy escape lồng đúng ngữ cảnh (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: ST-795 mới xử lý `\"…\"` đơn giản; `f(\"a\\\"b\")` vẫn đóng nội suy sớm vì bộ
+  quét coi mọi `\` + nháy là đóng/cuối, và lowerer giải **toàn bộ** escape trước khi parse
+  fragment (nên `\n` trong chuỗi lồng thành newline thô ⇒ VS0101).
+- **Quyết định**:
+  1. Ba bộ quét (`lex/quoted.rs`, `lex/lit.rs`, lowerer `chuoi.rs`) đếm **cả cụm** backslash
+     trước một nháy: số `\` sau khi giải mã (n/2) **lẻ** ⇒ nháy là **nội dung** (escape),
+     **chẵn** ⇒ nháy **đóng/mở** chuỗi lồng. Nhờ đó `a\\\"b` (3 `\`) giữ nháy trong chuỗi.
+  2. `giai_escape_ngoai` chỉ giải escape **mức ngoài** (`\\`, `\"`, `\'`); `\n`/`\t`/`\u{…}`/
+     `\xNN` **giữ nguyên** cho parser fragment/nested string xử lý.
+- **Không đổi**: cú pháp/SPEC, `VBC1`, `Value`, dạng trần (ST-786) và escape đơn (ST-795).
+- **Bằng chứng**: `st797_noi_suy_escape_long` (6 dạng, hai engine), các ca `st78x_*`/`st795_*`
+  vẫn xanh; `gate --fast` PASS; `vis-diff 100k` **lech=0**.

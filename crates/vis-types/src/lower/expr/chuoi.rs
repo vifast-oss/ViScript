@@ -129,13 +129,20 @@ impl<'a> Lowerer<'a> {
                         let d = trong[j..].chars().next().unwrap();
                         if let Some(q) = quote {
                             if d == '\\' {
-                                // **ST-795**: `\"` đóng chuỗi lồng (dạng escape của chuỗi ngoài).
-                                let dong = trong[j + d.len_utf8()..].starts_with(q);
-                                j += d.len_utf8();
-                                if let Some(n) = trong[j..].chars().next() {
-                                    j += n.len_utf8();
+                                // **ST-797**: đếm cụm `\` — lẻ ⇒ nháy escape (nội dung),
+                                // chẵn ⇒ nháy đóng chuỗi lồng.
+                                let mut n = 0usize;
+                                let mut k = j;
+                                while trong[k..].starts_with('\\') {
+                                    n += 1;
+                                    k += 1;
                                 }
-                                if dong {
+                                let sau = trong[k..].chars().next();
+                                j = k;
+                                if let Some(c) = sau {
+                                    j += c.len_utf8();
+                                }
+                                if sau == Some(q) && (n / 2).is_multiple_of(2) {
                                     quote = None;
                                 }
                                 continue;
@@ -192,7 +199,7 @@ impl<'a> Lowerer<'a> {
                     // **R6c (VD-178)**: tách `:spec` ở độ sâu ngoặc 0 (`.N` = N chữ số thập phân).
                     // **ST-784**: `"…{f(\"abc\")}…"` — giải mã escape của chuỗi ngoài trước khi
                     // parse mảnh; nếu không, `\"` thành backslash lạ trong mã nguồn mảnh.
-                    let manh = giai_escape_noi_suy(&trong[start..end]);
+                    let manh = giai_escape_ngoai(&trong[start..end]);
                     // **ST-786**: `:` của `if`/`match` **không** phải `:spec`. Thử parse **cả**
                     // mảnh trước; parse sạch ⇒ không tách spec. Chỉ tách khi cả mảnh không parse
                     // được (khi đó `:N` mới là spec).

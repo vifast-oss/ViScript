@@ -372,13 +372,20 @@ fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usiz
         let ch = body[i..].chars().next().unwrap_or('\u{0}');
         if let Some(q) = quote {
             if ch == '\\' {
-                // **ST-795**: `\"` đóng chuỗi lồng (dạng escape của chuỗi ngoài); `\x` khác bỏ.
-                let dong = body[i + ch.len_utf8()..].starts_with(q);
-                i += ch.len_utf8();
-                if let Some(n) = body[i..].chars().next() {
-                    i += n.len_utf8();
+                // **ST-797**: đếm cụm `\` — số `\` giải mã lẻ ⇒ nháy bị escape (nội dung),
+                // chẵn ⇒ nháy đóng chuỗi lồng.
+                let mut n = 0usize;
+                let mut k = i;
+                while body[k..].starts_with('\\') {
+                    n += 1;
+                    k += 1;
                 }
-                if dong {
+                let sau = body[k..].chars().next();
+                i = k;
+                if let Some(c) = sau {
+                    i += c.len_utf8();
+                }
+                if sau == Some(q) && (n / 2).is_multiple_of(2) {
                     quote = None;
                 }
                 continue;
