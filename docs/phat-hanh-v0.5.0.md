@@ -171,6 +171,7 @@ test "$CARGO_TARGET_DIR" = "$PWD/target"
 test -z "${CARGO_BUILD_TARGET:-}"
 test -z "${RUSTFLAGS:-}"
 test -z "${RUSTUP_TOOLCHAIN:-}"
+test -n "$HOME"
 S=$HOME/vislogs/release-v0.5.0/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64 (trên ps: /home/ps/vislogs/…)
 case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/linux-x64|"$HOME"/vislogs/release-v0.5.0/stage/macos-arm|"$HOME"/vislogs/release-v0.5.0/stage/macos-x64|"$HOME"/vislogs/release-v0.5.0/stage/windows-x64) ;; *) echo "S sai mẫu — dừng"; exit 1;; esac
 test "$(cd "$S" && pwd -P)" = "$S"
@@ -218,6 +219,7 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
   ```sh
   set -e
   unset S
+  test -n "$HOME"
   S=$HOME/vislogs/release-v0.5.0/stage/<host-lệch>   # THAY placeholder bằng host lệch cụ thể trước khi chạy
   case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/linux-x64|"$HOME"/vislogs/release-v0.5.0/stage/macos-arm|"$HOME"/vislogs/release-v0.5.0/stage/macos-x64|"$HOME"/vislogs/release-v0.5.0/stage/windows-x64) ;; *) echo "S sai mẫu — dừng"; exit 1;; esac
   test "$(cd "$S" && pwd -P)" = "$S"
