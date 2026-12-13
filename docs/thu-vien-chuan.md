@@ -318,6 +318,10 @@ Bảng bóc kiểu còn lại (đều **không trap**, sai kiểu/thiếu ⇒ `N
   sửa được; `json.set_pointer`/`remove_pointer` nhận **JSON Pointer** RFC 6901
   (`/a.b`, `/x~1y`, `/t~0u`), strict như bản dot-path: thiếu khoá/OOB/`-`/scalar ⇒ `Err`,
   `Arr` xoá dịch trái, `""` set thay gốc còn remove là `Err`.
+- `json.encode`/`encode_pretty` là **nghiêm**: NaN/±inf và **handle** (`chan`/`stream`/
+  `task`) ⇒ `Err` nêu rõ, không ghi `null` im lặng. Bản **không nghiêm** dùng cho LSP/CLI
+  vẫn best-effort ghi `null`; `cap` **luôn** `null` có chủ đích (không lộ kind/root); hàm/closure
+  vẫn `null` ở cả hai (không phải dữ liệu).
 - NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, **bỏ dòng trắng nhưng vẫn đếm dòng vật lý** (`"\n\n{...}\nbad"` báo dòng `3`), trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`. `json.encode_lines` là chiều ngược: nhận **`list[Json]`** (giá trị đã qua `json.decode`/`decode_lines` — map/float literal không tự thành `Json`), mỗi phần tử compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; lỗi phần tử (NaN/±inf) ⇒ `Err` toàn bộ nêu **chỉ số phần tử**.
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.

@@ -92,6 +92,12 @@ impl<'a> Interp<'a> {
                 self.mret.sym_theo_ten(ten, name)
             });
         let Some(sym) = sym else {
+            // **ST-789 (VD-823)**: `show` là phương thức **phổ quát** (`Show`, §3.5) — VM đã
+            // làm vậy sau khi tra `impl`; interp phải khớp cho `recv?.show()` (trước đây trap
+            // `VS0501 không có phương thức show` trong khi VM chạy).
+            if name == "show" && pos.is_empty() && nm.is_empty() {
+                return Ok(nang_ket_qua(Value::Str(v.show())));
+            }
             return Err(Abort::Trap(crate::interp::Trap::new(
                 RT,
                 format!("không có phương thức `{name}` cho `{}` (VD-269)", v.show()),

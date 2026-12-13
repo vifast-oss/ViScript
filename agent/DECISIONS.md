@@ -10781,3 +10781,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: SPEC/parser CST cho chương trình đúng, `VBC1`/`Value`/API.
 - **Bằng chứng**: `st788_rest_hai_cham_bao_loi`, `st788_variadic_ba_cham_chay`,
   `st788_spawn_literal_bao_loi_ro` (hai engine); `gate --fast` PASS.
+
+### VD-823 — ST-789: `?.show()` parity và `json.encode` handle (Agent 0, 2026-12-13)
+
+- **Bối cảnh** (audit B, F3/F5): (1) `recv?.show()` chạy trên VM nhưng interp trap
+  `VS0501 không có phương thức show` — vì VM có fallback `Show` phổ quát sau khi tra `impl`,
+  interp thiếu; (2) `json.encode` ghi `null` cho `chan`/`stream`/`task`/`cap` — mất dữ liệu
+  im lặng, không phân biệt với `()`.
+- **Quyết định**:
+  1. `goi_tuy_chon` (interp) fallback `show` phổ quát khi không có phương thức `impl`/lõi —
+     đúng thứ tự VM; kết quả vẫn lift một lớp như mọi `?.`.
+  2. `json.encode`/`encode_pretty` (nghiêm) trả `Err` cho `chan`/`stream`/`task`; `cap` **vẫn
+     `null`** có chủ đích (không lộ kind/root — `security_it::cap_khong_lo` là hợp đồng), hàm/
+     closure vẫn `null`. `json` không nghiêm (LSP/CLI) giữ `null` best-effort.
+- **Không đổi**: `VBC1`/`Value`, `Show` của handle (`<kênh>`…), API JSON schema.
+- **Bằng chứng**: `st789_optional_show_hai_engine`, `st789_json_encode_handle_tra_err`
+  (hai engine); `security_it::cap_khong_lo`; `gate --fast` PASS.

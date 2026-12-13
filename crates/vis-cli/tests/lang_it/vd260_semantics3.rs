@@ -639,6 +639,26 @@ fn st788_spawn_literal_bao_loi_ro() {
     );
 }
 
+/// **ST-789** — `recv?.show()` (`Show` phổ quát) chạy cả hai engine; `None` đoản mạch.
+#[test]
+fn st789_optional_show_hai_engine() {
+    chay_duoc(
+        "opt_show",
+        "fn f(o: int?) -> str?:\n    o?.show()\n\nfn main():\n    print(f(Some(3)))\n    print(f(None))\n    let c: char? = Some('x')\n    print(c?.show())\n",
+        "Some(3)\nNone\nSome('x')\n",
+    );
+}
+
+/// **ST-789** — `json.encode` nghiêm từ chối handle (`chan`/`stream`) thay vì `null` im lặng.
+#[test]
+fn st789_json_encode_handle_tra_err() {
+    chay_duoc(
+        "json_handle",
+        "use std.json\n\nfn main():\n    let c = chan[int](1)\n    match json.encode(c):\n        Ok(s): print(\"unexpected \" + s)\n        Err(e): print(e.message)\n    let xs = [1, 2].stream()\n    match json.encode(xs):\n        Ok(s): print(\"unexpected \" + s)\n        Err(e): print(e.message)\n",
+        "json.encode: không mã hoá được giá trị handle (chan/stream/task)\njson.encode: không mã hoá được giá trị handle (chan/stream/task)\n",
+    );
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {

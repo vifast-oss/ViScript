@@ -12,6 +12,12 @@ use crate::value::Value;
 pub(super) const MSG_NAN: &str =
     "json.encode: giá trị số không hữu hạn (NaN/inf) không được mã hoá";
 
+/// **ST-789** — `json.encode` nghiêm từ chối **handle** `chan`/`stream`/`task` thay vì lặng lẽ
+/// ghi `null` (`json` không nghiêm cho LSP/CLI vẫn best-effort `null`; `cap` giữ `null` có chủ
+/// đích để không lộ kind/root — xem `security_it::cap_khong_lo`).
+pub(super) const MSG_HANDLE: &str =
+    "json.encode: không mã hoá được giá trị handle (chan/stream/task)";
+
 /// Mã hoá `v` vào `out`. `strict` bật kiểm NaN/Inf trong **cùng lượt ghi** (trả `Err(MSG_NAN)`).
 pub(super) fn json_impl(
     v: &Value,
@@ -336,6 +342,17 @@ impl Enc<'_> {
                 self.dong(depth);
                 self.out.push('}');
             }
+            // **ST-789**: handle không phải dữ liệu JSON. `json.encode` (strict) từ chối
+            // `chan`/`stream`/`task` để không mất dữ liệu im lặng; `cap` vẫn `null` có chủ đích
+            // (không lộ kind/root — xem `security_it::cap_khong_lo`). `json` không nghiêm
+            // (LSP/CLI) giữ `null` best-effort cho mọi handle.
+            Value::Chan(_) | Value::Stream(_) | Value::Task(_) => {
+                if self.strict {
+                    return Err(MSG_HANDLE);
+                }
+                self.out.push_str("null");
+            }
+            Value::Cap(_) => self.out.push_str("null"),
             // Hàm/closure không mã hoá được ⇒ `null` (không panic).
             _ => self.out.push_str("null"),
         }
