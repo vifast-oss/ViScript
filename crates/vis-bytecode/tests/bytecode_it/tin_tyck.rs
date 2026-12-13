@@ -37,6 +37,8 @@ fn chan(code: &'static vis_diag::Code, line: u32, col: u32, msg: &str) -> Diagno
         line,
         col,
         suggestion: None,
+        msg_id: None,
+        args: Vec::new(),
     }
 }
 
