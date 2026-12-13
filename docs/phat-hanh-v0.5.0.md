@@ -329,7 +329,7 @@ rồi tạo lại từ đầu, **chỉ khi chưa thành Latest** và chưa ai ti
 chờ ~30 giây rồi kiểm `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name`
 hai lần liên tiếp cách nhau vài giây — endpoint `latest` có thể trễ nhất quán vài giây
 ngay sau khi tạo; nếu một lần in `v0.5.0` thì Release đã là Latest, **không xoá**: bổ sung/thay asset bằng
-`gh release upload v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/<tên-file-thật> --clobber -R vifast-oss/ViScript` (thay `<tên-file-thật>` bằng tên asset cụ thể trong thư mục assets trước khi chạy — dán nguyên sẽ thành redirect tạo file rác)
+`gh release upload v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/<tên-file-thật> --clobber -R vifast-oss/ViScript` (thay `<tên-file-thật>` bằng tên asset cụ thể trong thư mục assets trước khi chạy — dán nguyên sẽ thành redirect tạo file rác và làm mất cờ `--clobber`)
 (sau khi `sha256sum -c` trong thư mục assets đạt 12/12) sau khi assert peel
 khớp `$FROZEN_EXPECTED`; asset **thừa** ngoài tập 13 thì xoá bằng
 `gh release delete-asset v0.5.0 <tên-asset-thừa-thật> -R vifast-oss/ViScript --yes` (thay `<tên-asset-thừa-thật>` bằng tên ngoài tập 13 trong danh sách asset của Release trước khi chạy — dán nguyên sẽ thành redirect tạo file rác và làm mất cờ `-R`);
@@ -528,7 +528,7 @@ khai hiện hành/latest (CHEAT/SPEC/getting-started/cli/go-loi/VISUP/STATE/ROAD
 (`fb-viscript-1080x1350.svg`, `fb-viscript-cai-dat-1080x1350.svg` ở cả
 `resources/brand/` và `web/brand/`) **và** 4 PNG cùng tên — sửa SVG xong xuất lại
 PNG bằng `rsvg-convert -w 2160 -h 2700 <file-thật>.svg -o <file-thật>.png` (thay `<file-thật>` bằng từng
-cặp tên thật trong hai thư mục brand; kích thước PNG
+cặp tên thật trong hai thư mục brand trước khi chạy, đủ 4 lần cho 4 cặp SVG — dán nguyên sẽ thành redirect tạo file rác; kích thước PNG
 hiện tại) rồi soát thị giác; chữ trong artwork hai nơi đã lệch (resources ghi
 318 hàm/26 module, web ghi 419/27) nên sửa trực tiếp từng bản, cấm copy chéo mù.
 Riêng các ví dụ cơ chế trong `docs/VISUP.md` điền `0.4.0` vào chỗ `<version/spec>`
