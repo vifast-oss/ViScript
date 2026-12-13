@@ -13,6 +13,7 @@ Nhánh `plan/v050-pre-release` đã được cherry-pick vào `main` tại chặ
 **không** còn merge/ff nào ở đây nữa:
 
 ```sh
+set -e
 cd /home/ps/ViScript
 git fetch origin
 git checkout main && git pull --ff-only origin main
