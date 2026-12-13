@@ -69,7 +69,7 @@ chỉ còn giá trị khoanh lịch sử tham khảo, các tệp checklist nó t
   đối chiếu file). Mọi build/gate/tag từ đây dùng đúng SHA trong file đó
   (thiếu bước này, tag có thể thiếu commit nhãn hoặc lệch HEAD đã gate).
 - **Không** bump lại version: workspace/`package.json` đã là `0.5.0`.
-- Cập nhật heading `CHANGELOG.md` mục v0.5.0 trong **chính commit nhãn này** (trước khi chốt `FROZEN` ở mục trên): đổi ngày thành ngày tag thật theo UTC (`date -u +%F` lúc chạy Bước 2; chạy sát nửa đêm UTC mà tag dự kiến sau 0h thì đặt thẳng ngày tag dự kiến đó) và bỏ ngoặc "(đã đóng băng, chờ tag; …)" — nếu không, `notes.md` sinh ở Bước 7 sẽ mang nguyên nhãn chờ-tag vào Release. Nếu ngày tag thật vẫn đúng ngày heading hiện tại thì chỉ bỏ ngoặc. Tag trễ sang ngày UTC khác ngày heading ⇒ assert ngày ở Bước 7 chặn (heading phải bằng hôm nay UTC): quay lại Bước 2 sửa heading cho khớp ngày tag mới (theo `date -u +%F` lúc chạy lại) **và** chốt lại `FROZEN`, rồi chạy lại Bước 3→6 — lệch heading−channel ≥2 ngày thì phải làm **cả hai** (sửa heading và pack lại cùng ngày tag ở Bước 4), một mình pack lại không gỡ diff âm/dương sai chiều.
+- Cập nhật heading `CHANGELOG.md` mục v0.5.0 trong **chính commit nhãn này** (trước khi chốt `FROZEN` ở mục trên): đổi ngày thành ngày tag thật theo UTC (`date -u +%F` lúc chạy Bước 2; chạy sát nửa đêm UTC mà tag dự kiến sau 0h thì đặt thẳng ngày tag dự kiến đó) và bỏ ngoặc "(đã đóng băng, chờ tag; …)" — nếu không, `notes.md` sinh ở Bước 7 sẽ mang nguyên nhãn chờ-tag vào Release. Nếu ngày tag thật vẫn đúng ngày heading hiện tại thì chỉ bỏ ngoặc. Tag trễ sang ngày UTC khác ngày heading ⇒ assert ngày ở Bước 7 chặn (heading phải bằng hôm nay UTC): quay lại Bước 2 sửa heading cho khớp ngày tag mới (theo `date -u +%F` lúc chạy lại) **và** chốt lại `FROZEN`, rồi chạy lại Bước 3→7 — lệch heading−channel ≥2 ngày thì phải làm **cả hai** (sửa heading và pack lại cùng ngày tag ở Bước 4), một mình pack lại không gỡ diff âm/dương sai chiều.
 - Giữ nguyên mọi link `releases/latest/download/…` (tự đúng khi Release thành Latest)
   và toàn bộ lịch sử `0.4.0`.
 
@@ -321,7 +321,8 @@ Các fragment gh-only/push-only trên chỉ áp dụng **cùng ngày UTC** với
 ngày UTC mới, heading/`notes.md` sinh lại từ `CHANGELOG.md` tại `$FROZEN_EXPECTED` vẫn
 mang ngày cũ nên assert ngày sẽ chặn: phải quay Bước 2 sửa heading cho khớp ngày tag mới,
 gỡ tag cũ **vô điều kiện** (remote `git push origin :refs/tags/v0.5.0` + cục bộ
-`git tag -d v0.5.0`, chỉ khi chưa có Release như cổng ở mục dưới) trước khi chốt
+`git tag -d v0.5.0`, chỉ khi chưa có Release như cổng ở mục dưới; hậu-kiểm xoá sạch bằng
+hai mẫu chính xác + exit 0 như mục dưới) trước khi chốt
 `FROZEN` mới rồi chạy lại chuỗi Bước 3→7 từ đầu (không bắt đầu từ assert peel giữa chừng;
 tag cũ còn sót sẽ làm `git tag -a` của vòng mới dừng vì trùng tên).
 Release đã tồn tại nhưng sai/thiếu asset thì xoá bằng `gh release delete v0.5.0 -R vifast-oss/ViScript --yes`
@@ -334,6 +335,8 @@ ngay sau khi tạo; nếu một lần in `v0.5.0` thì Release đã là Latest, 
 khớp `$FROZEN_EXPECTED`; asset **thừa** ngoài tập 13 thì xoá bằng
 `gh release delete-asset v0.5.0 <tên-asset-thừa-thật> -R vifast-oss/ViScript --yes` (thay `<tên-asset-thừa-thật>` bằng tên ngoài tập 13 trong danh sách asset của Release trước khi chạy — dán nguyên sẽ thành redirect tạo file rác và làm mất cờ `-R`);
 rồi chạy lại 4 dòng hậu-kiểm; nếu không rõ thì dừng, báo A0 xử lý tay).
+Release đã tồn tại đúng asset nhưng notes mang heading ngày cũ (tạo dở qua ngày): dừng,
+báo A0 xử lý tay — không tự sửa notes của Release đã tạo.
 Tag đã push nhưng peel ≠ `$FROZEN_EXPECTED` (tag sai đích): chỉ khi **chưa có Release**
 (`gh release view v0.5.0 -R vifast-oss/ViScript` báo không tồn tại) mới xoá tag remote bằng
 `git push origin :refs/tags/v0.5.0` và cục bộ `git tag -d v0.5.0`, hậu-kiểm
@@ -378,7 +381,7 @@ python3 -c "import json,datetime;d=json.load(open('/home/ps/vislogs/release-v0.5
 # Heading notes = ngày tag UTC hôm nay (T); channel theo ngày UTC pack: heading−channel đúng 0 hoặc +1 ngày.
 # Heading đi trước hôm nay UTC (đặt dự kiến sát nửa đêm rồi tag chưa tới ngày) ⇒ chờ qua 0h UTC rồi chạy lại riêng từ đầu Bước 7.
 # Chạy sát nửa đêm UTC: Bước 2 đặt heading = ngày tag DỰ KIẾN (có thể là ngày mai UTC) để qua assert này;
-# bị chặn vì trễ ngày ⇒ quay Bước 2 sửa heading cho khớp ngày tag mới + chốt lại FROZEN rồi chạy lại Bước 3→6
+# bị chặn vì trễ ngày ⇒ quay Bước 2 sửa heading cho khớp ngày tag mới + chốt lại FROZEN rồi chạy lại Bước 3→7
 # (lệch ≥2 ngày phải làm cả sửa heading lẫn pack lại cùng ngày tag ở Bước 4)
 python3 -c "import json,re,datetime;m=re.search(r'^## v0\.5\.0 — (\d{4}-\d{2}-\d{2})\s*$',open('/home/ps/vislogs/release-v0.5.0/notes.md').read(),re.M);assert m,'heading sai định dạng (cần dạng ## v0.5.0 — YYYY-MM-DD không ngoặc)';h=datetime.date.fromisoformat(m.group(1));d=datetime.date.fromisoformat(json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'))['date']);t=datetime.datetime.now(datetime.timezone.utc).date();assert (h-d).days in (0,1) and h==t,(str(h),str(d),str(t))"
 if LC_ALL=C.UTF-8 grep -qiE "chờ tag|chưa (tạo )?tag" /home/ps/vislogs/release-v0.5.0/notes.md; then echo "notes còn chữ 'chờ tag'/'chưa tạo tag' — quay Bước 2 bỏ ngoặc heading"; exit 1; fi
