@@ -347,7 +347,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   test "$(VISUP_HOME="$T" "$T/bin/vis" run --vm -e 'print(2)')" = "2"
   test "$(VISUP_HOME="$T" "$T/bin/visup" --version)" = "visup 0.5.0"
   ```
-  (gọi `visup update` trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
+  (gọi `visup update` trần/`update 0.5.0` sẽ 404 ở nhà đã đặt default — xem `docs/VISUP.md`).
 - `psvn` (Windows, một phiên PowerShell — chạy nguyên khối):
   ```powershell
   $ErrorActionPreference = 'Stop'

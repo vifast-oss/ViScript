@@ -57,7 +57,8 @@ khi chạy qua pipe phải chuyển cờ sau `-s --`, ví dụ
 `curl -fsSL …/install.sh | sh -s -- --version 0.4.0`;
 muốn chỉ cài `visup` mà chưa tải toolchain: thêm `--no-toolchain` / `-NoToolchain` rồi tự
 chạy `visup update stable` và `visup default stable` (hai lệnh này không gộp làm một:
-`update` chỉ tải toolchain, `default` mới đặt bản đang dùng).
+`update` tải toolchain; `default` đặt bản đang dùng — ngoại lệ: nhà chưa có default nào
+thì `update` tự đặt version vừa cài làm default).
 
 > Chế độ mạng bắt buộc xác thực SHA-256 trước khi cài (`SHA256SUMS` từ dist hoặc `--sha256`/`-Sha256`). Nếu không có hash tin cậy, trình cài sẽ từ chối.
 
