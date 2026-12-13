@@ -52,7 +52,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 `CHANGELOG.md`, `docs/README.md`, `docs/go-loi-viscript.md`,
 `docs/han-che-ngon-ngu.md`, `docs/thu-vien-chuan.md`, `docs/SPEC.md`, `agent/ACTIVE.md`, `agent/ROADMAP.md`,
 `agent/STATE.md` (danh sách 18 tệp này là hàng rào phạm vi; vị trí `file:line` cụ thể
-tự grep lại `0.4.0`/`v0.4.0` + "(PAUSED)"/"chờ tag" trong các tệp đó — `R160` §6 mục 10
+tự grep lại `0.4.0`/`v0.4.0` + `PAUSED`/"chờ tag" trong các tệp đó — `R160` §6 mục 10
 chỉ còn giá trị khoanh lịch sử tham khảo, các tệp checklist nó trỏ tới không tồn tại).
 
 - (Từ `/home/ps/ViScript`; gỡ `GIT_*` kế thừa trước: `unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES`.) Commit nhãn bằng `[ST-00]` rồi `git push origin main` (nếu nhãn đóng băng đã có sẵn trên `main` như hiện tại thì phần đổi nhãn là no-op — không commit rỗng, đi thẳng xuống chốt `FROZEN`); **sau đó** chốt ứng viên đóng băng:
@@ -347,7 +347,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   test "$(VISUP_HOME="$T" "$T/bin/vis" run --vm -e 'print(2)')" = "2"
   test "$(VISUP_HOME="$T" "$T/bin/visup" --version)" = "visup 0.5.0"
   ```
-  (gọi `visup update` trần/`update 0.5.0` sẽ 404 ở nhà đã đặt default — xem `docs/VISUP.md`).
+  (gọi `visup update` trần ở nhà đã đặt default dạng số, hoặc `update 0.5.0` tường minh, đều 404 — xem `docs/VISUP.md`).
 - `psvn` (Windows, một phiên PowerShell — chạy nguyên khối):
   ```powershell
   $ErrorActionPreference = 'Stop'

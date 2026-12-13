@@ -142,7 +142,8 @@ channel = "stable"
 
 > **Lưu ý `update`**: hiện chỉ kênh `stable` có `channel-stable.json`;
 > `beta`/`nightly` chưa có asset. Luôn gọi `visup update stable` rồi `visup default stable`;
-> gọi trần có thể lấy default dạng **số phiên bản** ⇒ tìm `channel-0.4.0.json` và 404. Code
+> gọi trần khi nhà **chưa có** default thì lấy `stable` (chạy được), khi default đã là
+> **số phiên bản** thì tìm `channel-0.4.0.json`-dạng-số và 404. Code
 > chưa whitelist tên kênh — chỉ chặn đường dẫn, nên tên kênh sai cũng lỗi tải.
 
 ## Bảo mật & xác thực
