@@ -235,7 +235,9 @@ fn explain_lang_all_ba_ngon_ngu() {
     assert!(text.contains("tên không tồn tại"), "{text}");
     assert!(text.contains("name does not exist"), "{text}");
     assert!(text.contains("名前が見つかりません"), "{text}");
-    assert_eq!(text.trim_end().lines().count(), 3, "{text:?}");
+    assert!(text.contains("名称不存在"), "{text}");
+    assert!(text.contains("이름이 존재하지 않습니다"), "{text}");
+    assert_eq!(text.trim_end().lines().count(), 5, "{text:?}");
 
     let (code, vi) = vis(&["explain", "VS0301"]);
     assert_eq!(code, 0, "{vi}");
@@ -244,7 +246,7 @@ fn explain_lang_all_ba_ngon_ngu() {
 
     let (code, list) = vis(&["explain", "--list", "--lang", "all"]);
     assert_eq!(code, 0, "{list}");
-    assert_eq!(list.trim_end().lines().count(), 3 * 57 + 3 + 2, "{list}");
+    assert_eq!(list.trim_end().lines().count(), 5 * 57 + 5 + 4, "{list}");
 
     let (code, err) = vis(&["explain", "VS0301", "--lang", "all", "--json"]);
     assert_eq!(code, 2, "{err}");
@@ -334,12 +336,12 @@ fn explain_search_theo_tu_khoa() {
     let (code, all) = vis(&["explain", "--search", "chia", "--lang", "all"]);
     assert_eq!(code, 0, "{all}");
     assert!(
-        all.contains("# vi") && all.contains("# en") && all.contains("# ja"),
+        all.contains("# vi") && all.contains("# en") && all.contains("# ja") && all.contains("# zh") && all.contains("# ko"),
         "{all}"
     );
     assert_eq!(
         all.matches("VS0502").count(),
-        3,
+        5,
         "mỗi ngôn ngữ đúng một dòng VS0502: {all}"
     );
     let (code, none_all) = vis(&["explain", "--search", "zzzz-khong-co", "--lang", "all"]);

@@ -8,12 +8,12 @@ use vis_diag::{long_help, Lang};
 
 fn usage_check_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja]");
+    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko]");
     s.push('\n');
     s.push_str("  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)");
     s.push('\n');
     s.push_str(
-        "  --with-help (chỉ với --json): thêm cause/fix cho 57 mã; --lang vi|en|ja chọn ngôn ngữ (mặc định vi, hoặc VIS_LANG/[diagnostics].lang trong vis.toml)",
+        "  --with-help (chỉ với --json): thêm cause/fix cho 57 mã; --lang vi|en|ja|zh|ko chọn ngôn ngữ (mặc định vi, hoặc VIS_LANG/[diagnostics].lang trong vis.toml)",
     );
     s.push('\n');
     s.push_str("  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin");
@@ -732,7 +732,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         eprintln!("vis check: `--with-help` chỉ dùng cùng `--json`");
         return usage_check();
     }
-    // **ST-780a (VD-814) / ST-825**: `--lang vi|en|ja` chọn ngôn ngữ cho **câu chẩn đoán**
+    // **ST-780a (VD-814) / ST-825**: `--lang vi|en|ja|zh|ko` chọn ngôn ngữ cho **câu chẩn đoán**
     // (khi có `MsgId`) và `cause`/`fix`; dùng **độc lập**, không bắt buộc `--with-help`.
     // **ST-785**: `VIS_LANG=vi|en|ja` là mặc định cho `cause`/`fix` (như `vis explain`,
     // VD-730); `--lang` thắng env; giá trị lạ bỏ qua, không làm hỏng CLI.
@@ -747,7 +747,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
                 lang_cli = true;
             }
             None => {
-                eprintln!("vis check: `--lang` cần vi|en|ja");
+                eprintln!("vis check: `--lang` cần vi|en|ja|zh|ko");
                 return usage_check();
             }
         }

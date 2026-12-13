@@ -24,7 +24,7 @@ use vis_diag::{
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja] | vis explain --search <từ khoá> | vis run [--tap] [--stdin|-e <mã>] [--lang vi|en|ja] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] [--lang vi|en|ja] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] [--lang vi|en|ja] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
+    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja|zh|ko] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja|zh|ko] | vis explain --search <từ khoá> | vis run [--tap] [--stdin|-e <mã>] [--lang vi|en|ja|zh|ko] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
     s.push('\n');
     s.push_str("  vis test --timeout <ms>: áp mọi ca — `test fn` và fixture `.out/.err`; quá hạn ⇒ kill + `not ok` (`quá hạn <ms> ms`), mặc định không giới hạn");
     s.push('\n');
@@ -181,7 +181,7 @@ fn main() -> ExitCode {
             // `explain` nếu không có `--lang`/`VIS_LANG` (CLI > env > tệp > vi).
             let mut lang_cli = false;
             // **ST-631 (VD-697)**: `--lang all` in cùng một mã (hoặc toàn sổ) bằng cả
-            // vi/en/ja; mặc định và `--lang vi|en|ja` giữ nguyên từng byte.
+            // vi/en/ja; mặc định và `--lang vi|en|ja|zh|ko` giữ nguyên từng byte.
             let mut all_lang = false;
             let mut list = false;
             // **VD-270**: đầu ra máy đọc — một dòng JSON nén; không trộn văn bản người đọc.
@@ -259,7 +259,7 @@ fn main() -> ExitCode {
                 let khop: Vec<&Code> = all_codes()
                     .filter(|c| {
                         c.short.to_lowercase().contains(&ql)
-                            || [Lang::Vi, Lang::En, Lang::Ja]
+                            || [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko]
                                 .iter()
                                 .any(|&l| c.message(l).to_lowercase().contains(&ql))
                     })
@@ -269,7 +269,7 @@ fn main() -> ExitCode {
                     return ExitCode::SUCCESS;
                 }
                 if all_lang {
-                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja].into_iter().enumerate() {
+                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko].into_iter().enumerate() {
                         if k > 0 {
                             println!();
                         }
@@ -277,6 +277,8 @@ fn main() -> ExitCode {
                             Lang::Vi => "vi",
                             Lang::En => "en",
                             Lang::Ja => "ja",
+                            Lang::Zh => "zh",
+                            Lang::Ko => "ko",
                         };
                         println!("# {tag}");
                         for c in &khop {
@@ -321,7 +323,7 @@ fn main() -> ExitCode {
                 }
                 // `explain --list` phủ **cả ba** sổ đã cấp (01xx + 02xx + 03xx, VD-44 #7).
                 if all_lang {
-                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja].into_iter().enumerate() {
+                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko].into_iter().enumerate() {
                         if k > 0 {
                             println!();
                         }
@@ -329,6 +331,8 @@ fn main() -> ExitCode {
                             Lang::Vi => "vi",
                             Lang::En => "en",
                             Lang::Ja => "ja",
+                            Lang::Zh => "zh",
+                            Lang::Ko => "ko",
                         };
                         println!("# {tag}");
                         for c in all_codes() {
@@ -376,7 +380,7 @@ fn main() -> ExitCode {
                             println!("{}", explain_json_mot(c, lang, long));
                         } else if all_lang {
                             // **ST-631 (VD-697)**: cùng một mã, ba ngôn ngữ liền nhau.
-                            for (k, l) in [Lang::Vi, Lang::En, Lang::Ja].into_iter().enumerate() {
+                            for (k, l) in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko].into_iter().enumerate() {
                                 if k > 0 && long {
                                     println!();
                                 }

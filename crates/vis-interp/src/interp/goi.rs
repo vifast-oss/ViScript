@@ -33,6 +33,8 @@ static CTRL_BREAK: vis_diag::Code = vis_diag::Code {
     message_vi: "tín hiệu nội bộ `break` (VD-263)",
     message_en: "internal `break` signal (VD-263)",
     message_ja: "内部 `break` シグナル（VD-263）",
+    message_zh: "内部 `break` 信号 (VD-263)",
+    message_ko: "내부 `break` 신호 (VD-263)",
     severity: vis_diag::Severity::Error,
 };
 /// **VD-263** — như `CTRL_BREAK`, cho `continue`.
@@ -42,6 +44,8 @@ static CTRL_CONTINUE: vis_diag::Code = vis_diag::Code {
     message_vi: "tín hiệu nội bộ `continue` (VD-263)",
     message_en: "internal `continue` signal (VD-263)",
     message_ja: "内部 `continue` シグナル（VD-263）",
+    message_zh: "内部 `continue` 信号 (VD-263)",
+    message_ko: "내부 `continue` 신호 (VD-263)",
     severity: vis_diag::Severity::Error,
 };
 

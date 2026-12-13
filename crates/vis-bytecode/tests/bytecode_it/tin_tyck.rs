@@ -17,6 +17,8 @@ const SAI_KIEU: vis_diag::Code = vis_diag::Code {
     message_vi: "kiểu không khớp",
     message_en: "type mismatch",
     message_ja: "型が一致しません",
+    message_zh: "类型不匹配",
+    message_ko: "타입 불일치",
     severity: vis_diag::Severity::Error,
 };
 
@@ -26,6 +28,8 @@ const CANH_BAO: vis_diag::Code = vis_diag::Code {
     message_vi: "cảnh báo thử",
     message_en: "test warning",
     message_ja: "テスト警告",
+    message_zh: "测试警告",
+    message_ko: "테스트 경고",
     severity: vis_diag::Severity::Warning,
 };
 

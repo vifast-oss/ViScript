@@ -29,6 +29,10 @@ pub struct Code {
     pub message_en: &'static str,
     /// Thông điệp tiếng Nhật (ST-03).
     pub message_ja: &'static str,
+    /// Tiếng Trung giản thể (ST-836).
+    pub message_zh: &'static str,
+    /// Tiếng Hàn (ST-836).
+    pub message_ko: &'static str,
     pub severity: Severity,
 }
 
@@ -38,6 +42,10 @@ pub enum Lang {
     Vi,
     En,
     Ja,
+    /// Tiếng Trung giản thể (ST-836): trường message_zh riêng ở codes.rs khi có bản dịch đủ 57 mã.
+    Zh,
+    /// Tiếng Hàn (ST-836): tương tự Zh.
+    Ko,
 }
 
 impl Lang {
@@ -47,6 +55,8 @@ impl Lang {
             "vi" => Some(Self::Vi),
             "en" => Some(Self::En),
             "ja" => Some(Self::Ja),
+            "zh" => Some(Self::Zh),
+            "ko" => Some(Self::Ko),
             _ => None,
         }
     }
@@ -59,6 +69,8 @@ impl Code {
             Lang::Vi => self.message_vi,
             Lang::En => self.message_en,
             Lang::Ja => self.message_ja,
+            Lang::Zh => self.message_zh,
+            Lang::Ko => self.message_ko,
         }
     }
 }

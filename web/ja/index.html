@@ -116,24 +116,24 @@ print(2h + 30m)
 let opt: int? = None
 print(opt ?? 0)
 </template>
-        <template class="pg-source" data-title="Pipe &amp; Option">fn nhan_doi(x: int) -&gt; int:
+        <template class="pg-source" data-title="Pipe &amp; Option">fn double(x: int) -&gt; int:
     x * 2
 let dl = [12, 5, 20, 8]
-print(21 |&gt; nhan_doi)
-print(dl.filter(x =&gt; x &gt; 10).map(nhan_doi))
+print(21 |&gt; double)
+print(dl.filter(x =&gt; x &gt; 10).map(double))
 </template>
-        <template class="pg-source" data-title="spawn/chan">async fn tinh_buoc(n: int) -&gt; int:
+        <template class="pg-source" data-title="spawn/chan">async fn compute_step(n: int) -&gt; int:
     n * 10
 fn main():
-    let t1 = spawn tinh_buoc(1)
-    let t2 = spawn tinh_buoc(2)
+    let t1 = spawn compute_step(1)
+    let t2 = spawn compute_step(2)
     print(await t1 + await t2)
 </template>
       </div>
       <p class="hero-vi-note">コードを編集して ▶ または Ctrl+Enter · <a href="./playground.html">フルプレイグラウンドで開く ↗</a></p>
     </div>
   </section>
-  <!-- 4 điểm mạnh cốt lõi -->
+  <!-- 4 core strengths -->
   <section class="why-vi" aria-labelledby="whyTitle">
     <h2 id="whyTitle" class="section-title">ViScriptを選ぶ理由</h2>
     <div class="why-vi-grid">
@@ -156,7 +156,7 @@ fn main():
     </div>
   </section>
 
-  <!-- Điểm mới v0.5.0 -->
+  <!-- What's new in v0.5.0 -->
   <section class="features-vi" aria-labelledby="featuresTitle">
     <h2 id="featuresTitle" class="section-title">v0.5.0の新機能</h2>
     <div class="features-vi-grid">

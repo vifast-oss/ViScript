@@ -17,8 +17,8 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 
 // **SỬA KÈM LÝ DO (ST-825)**: `--lang` dùng độc lập (không bắt buộc `--with-help`) ⇒ usage
-// đổi thành `[--json [--with-help]] [--lang vi|en|ja]`.
-const DUNG: &str = "dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja]\n  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)\n  --with-help (chỉ với --json): thêm cause/fix cho 57 mã; --lang vi|en|ja chọn ngôn ngữ (mặc định vi, hoặc VIS_LANG/[diagnostics].lang trong vis.toml)\n  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin\n";
+// đổi thành `[--json [--with-help]] [--lang vi|en|ja|zh|ko]`.
+const DUNG: &str = "dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko]\n  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)\n  --with-help (chỉ với --json): thêm cause/fix cho 57 mã; --lang vi|en|ja|zh|ko chọn ngôn ngữ (mặc định vi, hoặc VIS_LANG/[diagnostics].lang trong vis.toml)\n  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin\n";
 
 /// Chạy `vis <args…>` với stdin cho trước (byte thô — để thử cả UTF-8 không hợp lệ).
 fn chay(args: &[&str], stdin: &[u8]) -> (i32, String, String) {

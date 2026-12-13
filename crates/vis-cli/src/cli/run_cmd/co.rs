@@ -212,7 +212,7 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
                         lang_cli = true;
                     }
                     None => {
-                        eprintln!("vis run: `--lang` cần vi|en|ja");
+                        eprintln!("vis run: `--lang` cần vi|en|ja|zh|ko");
                         return Err(ExitCode::from(2));
                     }
                 }

@@ -57,6 +57,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("type mismatch{ctx}: expected `{want}`, got `{got}`")
+            } else if lang == Lang::Zh {
+                format!("类型不匹配：期望 `{want}`，得到 `{got}`")
+            } else if lang == Lang::Ko {
+                format!("타입 불일치: `{want}`을(를) 기대했지만 `{got}`을(를) 받았습니다")
             } else {
                 format!("型の不一致{ctx}: `{want}` が必要、`{got}` が渡された")
             }
@@ -68,6 +72,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("`{name}` expects {want} argument(s), got {got}")
+            } else if lang == Lang::Zh {
+                format!("`{name}` 需要 {want} 个参数，得到 {got} 个")
+            } else if lang == Lang::Ko {
+                format!("`{name}`은(는) 인수 {want}개가 필요하지만 {got}개를 받았습니다")
             } else {
                 format!("`{name}` は引数 {want} 個が必要、{got} 個が渡された")
             }
@@ -78,6 +86,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("`match` is missing arm(s): {ds} — add them or a wildcard `_`")
+            } else if lang == Lang::Zh {
+                format!("`match` 缺少分支：{ds} — 请添加这些分支或通配符 `_`")
+            } else if lang == Lang::Ko {
+                format!("`match`에 누락된 분기가 있습니다: {ds} — 해당 분기나 와일드카드 `_`를 추가하세요")
             } else {
                 format!("`match` に足りない分岐: {ds} — 各分岐かワイルドカード `_` を追加")
             }
@@ -89,6 +101,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("`{ty}` has no method `{name}`")
+            } else if lang == Lang::Zh {
+                format!("`{ty}` 没有方法 `{name}`")
+            } else if lang == Lang::Ko {
+                format!("`{ty}`에 메서드 `{name}`이(가) 없습니다")
             } else {
                 format!("`{ty}` にメソッド `{name}` はない")
             }
@@ -97,11 +113,16 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             let Some(name) = a(0) else {
                 return fallback.to_string();
             };
-            match (en, a(1)) {
-                (true, Some(ty)) => format!("`{ty}` has no field `{name}`"),
-                (false, Some(ty)) => format!("`{ty}` にフィールド `{name}` はない"),
-                (true, None) => format!("record has no field `{name}`"),
-                (false, None) => format!("レコードにフィールド `{name}` はない"),
+            match (lang, a(1)) {
+                (Lang::En, Some(ty)) => format!("`{ty}` has no field `{name}`"),
+                (Lang::Zh, Some(ty)) => format!("`{ty}` 没有字段 `{name}`"),
+                (Lang::Ko, Some(ty)) => format!("`{ty}`에 필드 `{name}`이(가) 없습니다"),
+                (Lang::Ja, Some(ty)) => format!("`{ty}` にフィールド `{name}` はない"),
+                (Lang::En, None) => format!("record has no field `{name}`"),
+                (Lang::Zh, None) => format!("record 没有字段 `{name}`"),
+                (Lang::Ko, None) => format!("레코드에 필드 `{name}`이(가) 없습니다"),
+                (Lang::Ja, None) => format!("レコードにフィールド `{name}` はない"),
+                (Lang::Vi, _) => return fallback.to_string(),
             }
         }
         MsgId::NameNotExist => {
@@ -110,6 +131,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("name not found: `{name}`")
+            } else if lang == Lang::Zh {
+                format!("找不到名称：`{name}`")
+            } else if lang == Lang::Ko {
+                format!("이름을 찾을 수 없습니다: `{name}`")
             } else {
                 format!("名前が見つからない: `{name}`")
             }
@@ -120,6 +145,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("type not found: `{name}`")
+            } else if lang == Lang::Zh {
+                format!("找不到类型：`{name}`")
+            } else if lang == Lang::Ko {
+                format!("타입을 찾을 수 없습니다: `{name}`")
             } else {
                 format!("型が見つからない: `{name}`")
             }
@@ -131,6 +160,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("branches have different types: `{x}` and `{y}`")
+            } else if lang == Lang::Zh {
+                format!("分支类型不同：`{x}` 和 `{y}`")
+            } else if lang == Lang::Ko {
+                format!("분기들의 타입이 다릅니다: `{x}`과(와) `{y}`")
             } else {
                 format!("分岐の型が異なる: `{x}` と `{y}`")
             }
@@ -142,6 +175,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("cannot compare types: `{x}` and `{y}`")
+            } else if lang == Lang::Zh {
+                format!("无法比较类型：`{x}` 和 `{y}`")
+            } else if lang == Lang::Ko {
+                format!("타입을 비교할 수 없습니다: `{x}`과(와) `{y}`")
             } else {
                 format!("比較できない型: `{x}` と `{y}`")
             }
@@ -153,6 +190,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("type `{ty}` for `{param}` does not implement trait `{tr}`")
+            } else if lang == Lang::Zh {
+                format!("`{param}` 的类型 `{ty}` 未实现 trait `{tr}`")
+            } else if lang == Lang::Ko {
+                format!("`{param}`용 타입 `{ty}`은(는) trait `{tr}`을(를) 구현하지 않습니다")
             } else {
                 format!("型 `{ty}`（`{param}` 用）は trait `{tr}` を実装していない")
             }
@@ -160,6 +201,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
         MsgId::MatchUndetermined => {
             if en {
                 "`match` on an undetermined type (`{error}`) requires a `_` arm or an unguarded bare-name arm — add a `_` arm or annotate the scrutinee type".to_string()
+            } else if lang == Lang::Zh {
+                "对未确定类型（`{error}`）使用 `match` 时，需要 `_` 分支或无守卫的裸名称分支 — 请添加 `_` 分支或为 scrutinee 标注类型".to_string()
+            } else if lang == Lang::Ko {
+                "확정되지 않은 타입(`{error}`)에 대한 `match`에는 `_` 분기나 가드가 없는 이름 분기가 필요합니다 — `_` 분기를 추가하거나 검사 대상 식에 타입을 주석하세요".to_string()
             } else {
                 "未確定の型 (`{error}`) に対する `match` には `_` 分岐かガードなしの名前分岐が必要です — `_` 分岐を追加するか、対象式に型を注釈してください".to_string()
             }
@@ -170,6 +215,10 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             };
             if en {
                 format!("`match` on undetermined type parameter `{name}` requires a `_` arm or an unguarded bare-name arm — add a `_` arm")
+            } else if lang == Lang::Zh {
+                format!("对未确定的类型参数 `{name}` 使用 `match` 时，需要 `_` 分支或无守卫的裸名称分支 — 请添加 `_` 分支")
+            } else if lang == Lang::Ko {
+                format!("확정되지 않은 타입 매개변수 `{name}`에 대한 `match`에는 `_` 분기나 가드가 없는 이름 분기가 필요합니다 — `_` 분기를 추가하세요")
             } else {
                 format!("未確定の型パラメータ `{name}` に対する `match` には `_` 分岐かガードなしの名前分岐が必要です — `_` 分岐を追加してください")
             }

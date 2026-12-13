@@ -19,6 +19,8 @@ pub fn long_labels(lang: Lang) -> (&'static str, &'static str) {
         Lang::Vi => ("Nguyên nhân", "Cách sửa"),
         Lang::En => ("Cause", "Fix"),
         Lang::Ja => ("原因", "修正"),
+        Lang::Zh => ("原因", "修复"),
+        Lang::Ko => ("원인", "수정"),
     }
 }
 
@@ -31,6 +33,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Thêm `\"` đóng đúng chỗ; cần nhiều dòng thì nối chuỗi hoặc dùng escape `\\n`.",
             ),
             Lang::En => (
+                "A string opens with `\"` but no closing quote appears before end of line/file; ordinary ViScript strings do not span lines.",
+                "Add the closing `\"`; for multi-line text, concatenate strings or use `\\n` escapes.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "A string opens with `\"` but no closing quote appears before end of line/file; ordinary ViScript strings do not span lines.",
                 "Add the closing `\"`; for multi-line text, concatenate strings or use `\\n` escapes.",
             ),
@@ -48,6 +54,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "`const A = 1` omits the type; `const` does not infer it from the value.",
                 "Write the type explicitly: `const A: int = 1` (same for `str`, `bool`, `float`).",
             ),
+            Lang::Zh | Lang::Ko => (
+                "`const A = 1` omits the type; `const` does not infer it from the value.",
+                "Write the type explicitly: `const A: int = 1` (same for `str`, `bool`, `float`).",
+            ),
             Lang::Ja => (
                 "`const A = 1` に型がありません。`const` は値から型を推論しません。",
                 "`const A: int = 1` のように型を明示します（`str`/`bool`/`float` も同様）。",
@@ -59,6 +69,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Kiểm chính tả; thêm `use std.<module>` (hoặc `vis check --fix`); đánh dấu `pub` cho mục dùng từ module khác.",
             ),
             Lang::En => (
+                "The name is not in scope: typo, missing `use std.<module>`, or the item is not `pub`.",
+                "Check spelling; add `use std.<module>` (or run `vis check --fix`); mark the item `pub` when used across modules.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "The name is not in scope: typo, missing `use std.<module>`, or the item is not `pub`.",
                 "Check spelling; add `use std.<module>` (or run `vis check --fix`); mark the item `pub` when used across modules.",
             ),
@@ -76,6 +90,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "A value does not match the expected type: annotation, list element, or two `if`/`match` branches with different types.",
                 "Align the value or annotation; convert explicitly (parse numbers, `str(x)`); make both branches the same type.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "A value does not match the expected type: annotation, list element, or two `if`/`match` branches with different types.",
+                "Align the value or annotation; convert explicitly (parse numbers, `str(x)`); make both branches the same type.",
+            ),
             Lang::Ja => (
                 "値が期待する型と一致しません（注釈、`list` の要素、`if`/`match` の分岐の型違い）。",
                 "値か注釈を合わせます。数値は parse、文字列は `str(x)` などで明示的に変換し、分岐は同じ型にします。",
@@ -87,6 +105,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Dùng nội suy `\"…{x}\"` hoặc `str(x)`; `cap` là giá trị quyền, không phải chuỗi — truyền nó riêng.",
             ),
             Lang::En => (
+                "An operator receives operands of different types/units, e.g. `cap[Dir]` + `str` or `int` + `str`.",
+                "Use interpolation `\"…{x}\"` or `str(x)`; a `cap` is a capability value, not a string — pass it separately.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "An operator receives operands of different types/units, e.g. `cap[Dir]` + `str` or `int` + `str`.",
                 "Use interpolation `\"…{x}\"` or `str(x)`; a `cap` is a capability value, not a string — pass it separately.",
             ),
@@ -104,6 +126,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "A `cap[...]` is missing for the path/host/process, or the current environment does not support the feature (e.g. WASI).",
                 "Declare the right cap and pass it into `main`; run on a native host; use `--no-strict-caps` only for experiments.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "A `cap[...]` is missing for the path/host/process, or the current environment does not support the feature (e.g. WASI).",
+                "Declare the right cap and pass it into `main`; run on a native host; use `--no-strict-caps` only for experiments.",
+            ),
             Lang::Ja => (
                 "パス/ホスト/プロセスの `cap[...]` が不足しているか、現在の環境が機能をサポートしていません（例: WASI）。",
                 "正しい cap を宣言して `main` に渡し、ネイティブホストで実行します。`--no-strict-caps` は実験時のみ使います。",
@@ -115,6 +141,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Đọc dòng/cột và khối ngay trước; kiểm cặp ngoặc/thụt lề; `vis fmt --check` chỉ ra chỗ lệch.",
             ),
             Lang::En => (
+                "Unexpected token or missing clause: missing `:`, bracket, `else`, or wrong indentation.",
+                "Read the line/column and the preceding block; check brackets/indentation; `vis fmt --check` shows the mismatch.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "Unexpected token or missing clause: missing `:`, bracket, `else`, or wrong indentation.",
                 "Read the line/column and the preceding block; check brackets/indentation; `vis fmt --check` shows the mismatch.",
             ),
@@ -132,6 +162,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "A function/`std.*` call has the wrong number or order of arguments.",
                 "Compare the signature in `vis doc --std --module <module>` (or API-STD); check named/positional order.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "A function/`std.*` call has the wrong number or order of arguments.",
+                "Compare the signature in `vis doc --std --module <module>` (or API-STD); check named/positional order.",
+            ),
             Lang::Ja => (
                 "関数/`std.*` の引数の数または順序が違います。",
                 "`vis doc --std --module <module>`（または API-STD）でシグネチャを確認し、引数の順序を見直します。",
@@ -143,6 +177,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Thêm nhánh cho biến thể còn thiếu; nếu phù hợp, thêm `_` làm nhánh mặc định.",
             ),
             Lang::En => (
+                "A `match` does not cover every variant/value of the type.",
+                "Add the missing variant arm; use `_` as the default arm when appropriate.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "A `match` does not cover every variant/value of the type.",
                 "Add the missing variant arm; use `_` as the default arm when appropriate.",
             ),
@@ -160,6 +198,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Integer division or remainder by zero. Float division by zero yields `inf`/`NaN` instead of trapping.",
                 "Check the divisor first; return `Err`/`None` instead of trapping; use float when inf/NaN is intended.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Integer division or remainder by zero. Float division by zero yields `inf`/`NaN` instead of trapping.",
+                "Check the divisor first; return `Err`/`None` instead of trapping; use float when inf/NaN is intended.",
+            ),
             Lang::Ja => (
                 "整数の除算または剰余で 0 を使っています。浮動小数点の 0 除算は `inf`/`NaN` になり、trap しません。",
                 "除数を先に確認し、trap ではなく `Err`/`None` を返します。意図的に inf/NaN が必要なら浮動小数点を使います。",
@@ -171,6 +213,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Kiểm lại chữ số; vượt `i64` thì dùng `float` hoặc chuỗi và parse tường minh.",
             ),
             Lang::En => (
+                "Malformed numeric literal (`_`, `0x`/`0b`) or a value outside `i64`.",
+                "Check the digits; for values beyond `i64`, use `float` or a string and parse explicitly.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "Malformed numeric literal (`_`, `0x`/`0b`) or a value outside `i64`.",
                 "Check the digits; for values beyond `i64`, use `float` or a string and parse explicitly.",
             ),
@@ -188,6 +234,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Indentation is inconsistent (tabs/spaces) or a DEDENT does not match an outer block level.",
                 "Use a consistent 4 spaces; run `vis fmt --write`; check nested blocks.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Indentation is inconsistent (tabs/spaces) or a DEDENT does not match an outer block level.",
+                "Use a consistent 4 spaces; run `vis fmt --write`; check nested blocks.",
+            ),
             Lang::Ja => (
                 "インデント（タブ/空白）が不統一、または DEDENT が外側のブロック階層と一致しません。",
                 "4 つの空白で統一し、`vis fmt --write` を実行してから入れ子ブロックを確認します。",
@@ -199,6 +249,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Đổi tên hoặc gộp; tệp có `main` không được có `test fn` (cũng là trùng phạm vi).",
             ),
             Lang::En => (
+                "Two declarations share a name in the same scope (function, variable, record, module…).",
+                "Rename or merge them; a file with `main` cannot also contain `test fn` (same scope).",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "Two declarations share a name in the same scope (function, variable, record, module…).",
                 "Rename or merge them; a file with `main` cannot also contain `test fn` (same scope).",
             ),
@@ -216,6 +270,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "The type name is not in scope: typo, missing `use`, or no `type` declaration.",
                 "Declare `type Name …` or add the right `use`; built-ins include `int`/`float`/`str`/`bool`/`bytes`/`list`/`map`/`set`/`Option`/`Result`/`Json`.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "The type name is not in scope: typo, missing `use`, or no `type` declaration.",
+                "Declare `type Name …` or add the right `use`; built-ins include `int`/`float`/`str`/`bool`/`bytes`/`list`/`map`/`set`/`Option`/`Result`/`Json`.",
+            ),
             Lang::Ja => (
                 "型名がスコープにありません。綴り間違い、`use` の不足、または `type` 宣言なしです。",
                 "`type 名前 …` を宣言するか正しい `use` を追加します。組込み型は `int`/`float`/`str`/`bool`/`bytes`/`list`/`map`/`set`/`Option`/`Result`/`Json` です。",
@@ -227,6 +285,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Kiểm tên; phân biệt `m[\"k\"]` (map) với `r.k` (record); tra `vis doc --std` cho phương thức.",
             ),
             Lang::En => (
+                "A field, method or type does not exist on the value.",
+                "Check the name; use `m[\"k\"]` for maps and `r.k` for records; see `vis doc --std` for methods.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "A field, method or type does not exist on the value.",
                 "Check the name; use `m[\"k\"]` for maps and `r.k` for records; see `vis doc --std` for methods.",
             ),
@@ -244,6 +306,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Assignment to a binding declared with `let` (immutable).",
                 "Declare it as `var x = …` when it must change; `let` binds once.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Assignment to a binding declared with `let` (immutable).",
+                "Declare it as `var x = …` when it must change; `let` binds once.",
+            ),
             Lang::Ja => (
                 "`let` で宣言した不変束縛への代入です。",
                 "再代入が必要なら `var x = …` で宣言します。`let` は一度だけ束縛します。",
@@ -255,6 +321,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Đọc câu lỗi; viết cách tương đương; chạy `vis check`; với std, dùng đúng method/đối số.",
             ),
             Lang::En => (
+                "An operation or feature is unsupported at runtime, or a type error slipped past `vis check`.",
+                "Read the message; rewrite equivalently; run `vis check`; for std calls, use the documented method/arguments.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "An operation or feature is unsupported at runtime, or a type error slipped past `vis check`.",
                 "Read the message; rewrite equivalently; run `vis check`; for std calls, use the documented method/arguments.",
             ),
@@ -272,6 +342,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Index out of range for a list/str/bytes (negative or ≥ `len`).",
                 "Check `len` first; use `xs.get(i)` (returns `Option`) or `str.slice`; do not assume the last index.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Index out of range for a list/str/bytes (negative or ≥ `len`).",
+                "Check `len` first; use `xs.get(i)` (returns `Option`) or `str.slice`; do not assume the last index.",
+            ),
             Lang::Ja => (
                 "list/str/bytes のインデックスが範囲外です（負数または `len` 以上）。",
                 "先に `len` を確認し、`xs.get(i)`（`Option`）や `str.slice` を使います。末尾の添字を仮定しないでください。",
@@ -283,6 +357,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Dùng `float` nếu chấp nhận sai số; kiểm trước khi cộng; `list.sum` báo tràn thay vì wrap.",
             ),
             Lang::En => (
+                "Addition/multiplication/parse overflowed `i64`; ViScript does not wrap.",
+                "Use `float` if precision loss is acceptable; check before adding; `list.sum` reports overflow instead of wrapping.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "Addition/multiplication/parse overflowed `i64`; ViScript does not wrap.",
                 "Use `float` if precision loss is acceptable; check before adding; `list.sum` reports overflow instead of wrapping.",
             ),
@@ -300,6 +378,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "The command name is not in the signature table (`cmd`/`builtin`/`extern`).",
                 "Declare the command, `use` the module that provides it, or fix the spelling; see `vis doc` for signatures.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "The command name is not in the signature table (`cmd`/`builtin`/`extern`).",
+                "Declare the command, `use` the module that provides it, or fix the spelling; see `vis doc` for signatures.",
+            ),
             Lang::Ja => (
                 "コマンド名がシグネチャ表（`cmd`/`builtin`/`extern`）にありません。",
                 "コマンドを宣言するか、提供するモジュールを `use` するか、綴りを直します。シグネチャは `vis doc` で確認できます。",
@@ -311,6 +393,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Viết `50pct` (hoặc `0.5`); `%` chỉ là phép lấy dư nguyên.",
             ),
             Lang::En => (
+                "Used `%` for percent (`50%`); ViScript uses the `pct` suffix.",
+                "Write `50pct` (or `0.5`); `%` is only integer remainder.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "Used `%` for percent (`50%`); ViScript uses the `pct` suffix.",
                 "Write `50pct` (or `0.5`); `%` is only integer remainder.",
             ),
@@ -328,6 +414,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "A removed keyword (syntax changed in a newer version).",
                 "Follow the hint in the diagnostic and switch to the new syntax.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "A removed keyword (syntax changed in a newer version).",
+                "Follow the hint in the diagnostic and switch to the new syntax.",
+            ),
             Lang::Ja => (
                 "廃止されたキーワードです（新しい版で構文が変わりました）。",
                 "診断のヒントに従い、新しい構文に直します。",
@@ -339,6 +429,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Phá vòng: đổi một hằng thành hàm/biến, hoặc sắp theo thứ tự phụ thuộc.",
             ),
             Lang::En => (
+                "Two `const` values reference each other (A uses B, B uses A).",
+                "Break the cycle: make one a function/variable, or order them by dependency.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "Two `const` values reference each other (A uses B, B uses A).",
                 "Break the cycle: make one a function/variable, or order them by dependency.",
             ),
@@ -356,6 +450,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Reading a field not declared on the record (maps use `m[\"k\"]`).",
                 "Declare the field in `type`, fix the name; use maps/`json.get_path_*` for dynamic data.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Reading a field not declared on the record (maps use `m[\"k\"]`).",
+                "Declare the field in `type`, fix the name; use maps/`json.get_path_*` for dynamic data.",
+            ),
             Lang::Ja => (
                 "record に宣言されていないフィールドを読んでいます（map は `m[\"k\"]`）。",
                 "`type` にフィールドを宣言して名前を直します。動的データは map/`json.get_path_*` を使います。",
@@ -367,6 +465,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Khai `async fn ten():` ở cấp tệp; gọi `ten().await`.",
             ),
             Lang::En => (
+                "`async` in the wrong place: only top-level `async fn` (not closures/bindings).",
+                "Declare `async fn name():` at file level; call `name().await`.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "`async` in the wrong place: only top-level `async fn` (not closures/bindings).",
                 "Declare `async fn name():` at file level; call `name().await`.",
             ),
@@ -384,6 +486,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "A range over `float`/`size`/another type; `for` only accepts `int` ranges.",
                 "Use `int` bounds (`1..3`); `1mb..2mb` cannot drive `for`.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "A range over `float`/`size`/another type; `for` only accepts `int` ranges.",
+                "Use `int` bounds (`1..3`); `1mb..2mb` cannot drive `for`.",
+            ),
             Lang::Ja => (
                 "range が `float`/`size` などです。`for` は `int` の range のみです。",
                 "`int` の範囲（`1..3`）を使います。`1mb..2mb` は `for` に使えません。",
@@ -395,6 +501,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "So chữ ký lệnh; truyền đủ và đúng kiểu; xem `vis doc` hoặc khai báo `cmd`.",
             ),
             Lang::En => (
+                "A command/`cmd` call has the wrong number or types of arguments (functions use `VS0401`).",
+                "Check the command signature; pass all args with the right types; see `vis doc` or the `cmd` declaration.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "A command/`cmd` call has the wrong number or types of arguments (functions use `VS0401`).",
                 "Check the command signature; pass all args with the right types; see `vis doc` or the `cmd` declaration.",
             ),
@@ -412,6 +522,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "The previous stage output type ≠ the next stage input type in a `|` pipeline.",
                 "Insert a conversion (`str(x)`/parse) or fix the signature; `vis check` points at the stage.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "The previous stage output type ≠ the next stage input type in a `|` pipeline.",
+                "Insert a conversion (`str(x)`/parse) or fix the signature; `vis check` points at the stage.",
+            ),
             Lang::Ja => (
                 "パイプ `|` で前段の出力型と次段の入力型が一致しません。",
                 "変換（`str(x)`/parse）を挟むか、シグネチャを直します。`vis check` が該当段を示します。",
@@ -423,6 +537,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Kiểm đường dẫn so với tệp hiện tại; tạo module; `use` không cần đuôi `.vis`.",
             ),
             Lang::En => (
+                "`use ./x` points to a missing file or a wrong relative path.",
+                "Check the path relative to the current file; create the module; omit `.vis` in `use`.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "`use ./x` points to a missing file or a wrong relative path.",
                 "Check the path relative to the current file; create the module; omit `.vis` in `use`.",
             ),
@@ -440,6 +558,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Module files `use` each other in a cycle (A→B→A).",
                 "Break the cycle: extract shared parts into a third module, or reverse the dependency.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Module files `use` each other in a cycle (A→B→A).",
+                "Break the cycle: extract shared parts into a third module, or reverse the dependency.",
+            ),
             Lang::Ja => (
                 "モジュールファイルが循環して `use` しています（A→B→A）。",
                 "循環を断ちます。共通部分を第三のモジュールに分けるか、依存の向きを変えます。",
@@ -451,6 +573,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Xoá/thay ký tự lạ; kiểm cặp nháy/backtick; dùng escape hợp lệ trong chuỗi.",
             ),
             Lang::En => (
+                "A character is not in the token table (decorative Unicode, bad escape, mismatched quote).",
+                "Remove/replace the character; check quote/backtick pairs; use valid string escapes.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "A character is not in the token table (decorative Unicode, bad escape, mismatched quote).",
                 "Remove/replace the character; check quote/backtick pairs; use valid string escapes.",
             ),
@@ -468,6 +594,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "An interpolation `{` is opened but never closed in the string.",
                 "Add the closing `}`; to print literal braces use `{{`/`}}`.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "An interpolation `{` is opened but never closed in the string.",
+                "Add the closing `}`; to print literal braces use `{{`/`}}`.",
+            ),
             Lang::Ja => (
                 "文字列内で補間 `{` が開いたまま閉じられていません。",
                 "閉じる `}` を追加します。リテラルの波括弧は `{{`/`}}` と書きます。",
@@ -479,6 +609,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Kết thúc else bằng `return`/`break`/`continue`/`panic`, hoặc dùng `match`/`if`.",
             ),
             Lang::En => (
+                "The `else` block of `let … else` does not diverge (return/break/continue/panic).",
+                "End the else with `return`/`break`/`continue`/`panic`, or use `match`/`if`.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "The `else` block of `let … else` does not diverge (return/break/continue/panic).",
                 "End the else with `return`/`break`/`continue`/`panic`, or use `match`/`if`.",
             ),
@@ -496,6 +630,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Mixed record keys (`k: v`) and map keys (`\"k\": v`/`[k]: v`) in one `{…}`.",
                 "Use one form: record literal (`k: v`) or map literal (`\"k\": v`); do not mix.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Mixed record keys (`k: v`) and map keys (`\"k\": v`/`[k]: v`) in one `{…}`.",
+                "Use one form: record literal (`k: v`) or map literal (`\"k\": v`); do not mix.",
+            ),
             Lang::Ja => (
                 "同じ `{…}` でレコードキー（`k: v`）とマップキー（`\"k\": v`/`[k]: v`）が混在しています。",
                 "レコードリテラル（`k: v`）かマップリテラル（`\"k\": v`）の一方に統一します。",
@@ -507,6 +645,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Chỉ gửi trước `close`; kiểm trạng thái/ownership; nhiều producer dùng `select`/cờ dừng.",
             ),
             Lang::En => (
+                "Send on a channel already `close`d (or the receiver closed).",
+                "Send before `close`; check ownership/state; use `select`/a stop flag with multiple producers.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "Send on a channel already `close`d (or the receiver closed).",
                 "Send before `close`; check ownership/state; use `select`/a stop flag with multiple producers.",
             ),
@@ -524,6 +666,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "All tasks are blocked on channels and none can run (deadlock).",
                 "Ensure a producer/consumer; use `recv_timeout`/`send_timeout`; check `close` and await order.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "All tasks are blocked on channels and none can run (deadlock).",
+                "Ensure a producer/consumer; use `recv_timeout`/`send_timeout`; check `close` and await order.",
+            ),
             Lang::Ja => (
                 "全タスクがチャネルでブロックされ、実行可能なタスクがありません（デッドロック）。",
                 "producer/consumer を確保し、`recv_timeout`/`send_timeout` を使い、`close` と await の順序を確認します。",
@@ -535,6 +681,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Đọc mã gốc; xử lý bằng `match`/`Result` trong task; tránh trap nếu nơi await muốn xử lý.",
             ),
             Lang::En => (
+                "The body of an `async fn` failed; the original error is included.",
+                "Read the original code; handle it with `match`/`Result` inside the task; avoid trapping when the caller handles it.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "The body of an `async fn` failed; the original error is included.",
                 "Read the original code; handle it with `match`/`Result` inside the task; avoid trapping when the caller handles it.",
             ),
@@ -552,6 +702,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "A non-`Sendable` value (a handle/resource that cannot be shared) was sent to another task.",
                 "Send plain data (str/int/list/map/record) instead of handles; create the handle inside the receiving task.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "A non-`Sendable` value (a handle/resource that cannot be shared) was sent to another task.",
+                "Send plain data (str/int/list/map/record) instead of handles; create the handle inside the receiving task.",
+            ),
             Lang::Ja => (
                 "`Sendable` でない値（共有できないハンドル/リソース）を別タスクへ送っています。",
                 "ハンドルではなく純粋なデータ（str/int/list/map/record）を送り、受信側タスクでハンドルを作ります。",
@@ -566,6 +720,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "The program exceeded the semantic step budget (default or `--max-budget`).",
                 "Optimize loops/recursion; raise `--max-budget` deliberately; check for infinite loops.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "The program exceeded the semantic step budget (default or `--max-budget`).",
+                "Optimize loops/recursion; raise `--max-budget` deliberately; check for infinite loops.",
+            ),
             Lang::Ja => (
                 "プログラムが意味実行の予算（既定または `--max-budget`）を超えました。",
                 "ループ/再帰を最適化し、意図的に `--max-budget` を上げ、無限ループを確認します。",
@@ -577,6 +735,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Chạy tuần tự hoặc dùng `async fn`/`spawn`; xem docs chế độ lệnh.",
             ),
             Lang::En => (
+                "Background `&` in command mode is not supported yet.",
+                "Run sequentially or use `async fn`/`spawn`; see the command-mode docs.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "Background `&` in command mode is not supported yet.",
                 "Run sequentially or use `async fn`/`spawn`; see the command-mode docs.",
             ),
@@ -596,6 +758,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "A string/char uses `\\` with a character not in the escape table (`\\n`, `\\t`, `\\\\`, `\\\"`, `\\0`; `\\xNN` only inside `b\"…\"`).",
                 "Use a valid escape, or write `\\\\` for a literal backslash; the table is in SPEC §3.2.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "A string/char uses `\\` with a character not in the escape table (`\\n`, `\\t`, `\\\\`, `\\\"`, `\\0`; `\\xNN` only inside `b\"…\"`).",
+                "Use a valid escape, or write `\\\\` for a literal backslash; the table is in SPEC §3.2.",
+            ),
             Lang::Ja => (
                 "文字列/文字で `\\` の後にエスケープ表にない文字が続いています（`\\n`、`\\t`、`\\\\`、`\\\"`、`\\0`、`\\xNN` は `b\"…\"` のみ）。",
                 "有効なエスケープを使うか、リテラルのバックスラッシュは `\\\\` と書きます。表は SPEC §3.2 を参照。",
@@ -607,6 +773,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Viết `'a'`, `'🦀'`; ký tự điều khiển dùng escape (`'\\n'`); nhiều ký tự thì dùng `\"…\"`.",
             ),
             Lang::En => (
+                "`'…'` takes exactly one Unicode scalar; empty, multi-character, or escapes producing several scalars are invalid.",
+                "Write `'a'` or `'🦀'`; use escapes for control characters (`'\\n'`); use `\"…\"` for more than one character.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "`'…'` takes exactly one Unicode scalar; empty, multi-character, or escapes producing several scalars are invalid.",
                 "Write `'a'` or `'🦀'`; use escapes for control characters (`'\\n'`); use `\"…\"` for more than one character.",
             ),
@@ -624,6 +794,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "`b\"…\"` holds ASCII bytes 0x00–0x7F only; Unicode characters or bytes > 0x7F cannot appear directly.",
                 "Use `\\xNN` for bytes ≥ 0x80; use a normal `str` (`\"…\"`) for Unicode text.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "`b\"…\"` holds ASCII bytes 0x00–0x7F only; Unicode characters or bytes > 0x7F cannot appear directly.",
+                "Use `\\xNN` for bytes ≥ 0x80; use a normal `str` (`\"…\"`) for Unicode text.",
+            ),
             Lang::Ja => (
                 "`b\"…\"` は ASCII バイト 0x00–0x7F のみです。Unicode 文字や 0x7F 超のバイトは直接書けません。",
                 "0x80 以上のバイトは `\\xNN`、Unicode テキストは通常の `str`（`\"…\"`）を使います。",
@@ -635,6 +809,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Chạy `vis fmt` để đổi tab thành dấu cách; đầu ra `vis fmt` luôn 4 dấu cách.",
             ),
             Lang::En => (
+                "The file uses tabs for indentation; the lexer counts a tab as 4 columns, reports a warning-error but **keeps lexing**.",
+                "Run `vis fmt` to rewrite tabs as spaces; formatted output always uses 4 spaces.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "The file uses tabs for indentation; the lexer counts a tab as 4 columns, reports a warning-error but **keeps lexing**.",
                 "Run `vis fmt` to rewrite tabs as spaces; formatted output always uses 4 spaces.",
             ),
@@ -652,6 +830,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "`^` (external program) is only valid at a **stage start** in command mode; the normal lexer rejects it.",
                 "Put `^cmd` right after `|` or at the start of a command line; in scripts use `cmd(…)`/`std.process` (see VS0606).",
             ),
+            Lang::Zh | Lang::Ko => (
+                "`^` (external program) is only valid at a **stage start** in command mode; the normal lexer rejects it.",
+                "Put `^cmd` right after `|` or at the start of a command line; in scripts use `cmd(…)`/`std.process` (see VS0606).",
+            ),
             Lang::Ja => (
                 "`^`（外部プログラム）はコマンドモードの **stage 先頭** でのみ有効で、通常の字句解析器は受け付けません。",
                 "`|` の直後かコマンド行の先頭に `^コマンド` を置きます。スクリプトでは `cmd(…)`/`std.process` を使います（VS0606 参照）。",
@@ -663,6 +845,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Khoá tuple viết `{(k): v}`; muốn giữ danh sách làm khoá thì bọc `{([k]): v}`.",
             ),
             Lang::En => (
+                "A map literal writes `{[k]: v}` — `[k]` is parsed as a **list** key, not a tuple key.",
+                "Write `{(k): v}` for a tuple key; to keep a list key wrap it as `{([k]): v}`.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "A map literal writes `{[k]: v}` — `[k]` is parsed as a **list** key, not a tuple key.",
                 "Write `{(k): v}` for a tuple key; to keep a list key wrap it as `{([k]): v}`.",
             ),
@@ -680,6 +866,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "A variable/parameter shadows an imported std module name; `X.xxx(…)` is read as a member of the **value**, not the module.",
                 "Rename the variable/parameter away from std module names; call the module by name (e.g. `str.…`, `list.…`).",
             ),
+            Lang::Zh | Lang::Ko => (
+                "A variable/parameter shadows an imported std module name; `X.xxx(…)` is read as a member of the **value**, not the module.",
+                "Rename the variable/parameter away from std module names; call the module by name (e.g. `str.…`, `list.…`).",
+            ),
             Lang::Ja => (
                 "変数/引数名が import 済みの std モジュール名と重複しています。`X.xxx(…)` はモジュールではなく **値** のメンバーとして解釈されます。",
                 "変数/引数名を std モジュール名以外に変更し、モジュールは正しい名前（`str.…`、`list.…` など）で呼び出します。",
@@ -691,6 +881,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Chỉ **đọc** biến cấp tệp trong worker; ghi qua `chan`/giá trị trả về; hoặc chạy `--workers 1`.",
             ),
             Lang::En => (
+                "In parallel mode (`--workers`/`VIS_WORKERS` > 1) a worker writes a file-level variable — unordered, so the result is non-deterministic.",
+                "Only **read** file-level variables in workers; write through `chan`/return values; or run with `--workers 1`.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "In parallel mode (`--workers`/`VIS_WORKERS` > 1) a worker writes a file-level variable — unordered, so the result is non-deterministic.",
                 "Only **read** file-level variables in workers; write through `chan`/return values; or run with `--workers 1`.",
             ),
@@ -708,6 +902,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Bytecode hit the VM **safety fuel** barrier (100M steps), distinct from the semantic budget `--max-budget` (VS0510).",
                 "Check for infinite loops/deep recursion; `--unlimited-budget` does **not** raise this fuel; report a valid program that hits it.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Bytecode hit the VM **safety fuel** barrier (100M steps), distinct from the semantic budget `--max-budget` (VS0510).",
+                "Check for infinite loops/deep recursion; `--unlimited-budget` does **not** raise this fuel; report a valid program that hits it.",
+            ),
             Lang::Ja => (
                 "バイトコードが VM の **安全フェイル**（1 億ステップ）に達しました。意味予算 `--max-budget`（VS0510）とは別です。",
                 "無限ループや深い再帰を確認します。`--unlimited-budget` はこのフェイルを上げません。正当なプログラムで達する場合は報告してください。",
@@ -719,6 +917,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Tối ưu phần chậm, bỏ chờ vô hạn (`chan.recv`); `--max-budget` không tác động tới hạn này.",
             ),
             Lang::En => (
+                "The VM passed a host-set **wall-clock deadline** (safety barrier, not a logic error or a budget).",
+                "Optimize the slow part, remove unbounded waits (`chan.recv`); `--max-budget` does not affect this deadline.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "The VM passed a host-set **wall-clock deadline** (safety barrier, not a logic error or a budget).",
                 "Optimize the slow part, remove unbounded waits (`chan.recv`); `--max-budget` does not affect this deadline.",
             ),
@@ -736,6 +938,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Command mode met `^cmd` (external program) but the feature is not supported yet.",
                 "Use `cmd(…)` or `std.process` to run a process; see the command-mode docs.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Command mode met `^cmd` (external program) but the feature is not supported yet.",
+                "Use `cmd(…)` or `std.process` to run a process; see the command-mode docs.",
+            ),
             Lang::Ja => (
                 "コマンドモードで `^コマンド`（外部プログラム）に遭遇しましたが、未対応です。",
                 "プロセス実行には `cmd(…)` か `std.process` を使います。コマンドモードの docs を参照。",
@@ -750,6 +956,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Two `use`s reach the same module (directly and via re-export), so the name is duplicate/ambiguous.",
                 "Drop the duplicate `use`, keep one module path; check `pub use` re-exports inside the module.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "Two `use`s reach the same module (directly and via re-export), so the name is duplicate/ambiguous.",
+                "Drop the duplicate `use`, keep one module path; check `pub use` re-exports inside the module.",
+            ),
             Lang::Ja => (
                 "2 つの `use` が同じモジュールに到達しています（直接と再エクスポート）。名前が重複/曖昧です。",
                 "重複する `use` を削除して 1 つの経路にし、モジュール内の `pub use` 再エクスポートを確認します。",
@@ -761,6 +971,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Nới ràng buộc (`^1.2` → `>=1.2 <2`), cập nhật gói, hoặc `vis pkg tree` xem chuỗi xung đột.",
             ),
             Lang::En => (
+                "No version satisfies **all** constraints in the dependency chain at once (the chain is included).",
+                "Relax constraints (`^1.2` → `>=1.2 <2`), update packages, or run `vis pkg tree` to see the conflict chain.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "No version satisfies **all** constraints in the dependency chain at once (the chain is included).",
                 "Relax constraints (`^1.2` → `>=1.2 <2`), update packages, or run `vis pkg tree` to see the conflict chain.",
             ),
@@ -779,6 +993,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "`use std`/`use std.<m>` points to a `std` module that does not exist (or is deferred).",
                 "Pick a module listed in `std.*` (`agent/API-STD.txt` / `vis doc --std`).",
             ),
+            Lang::Zh | Lang::Ko => (
+                "`use std`/`use std.<m>` points to a `std` module that does not exist (or is deferred).",
+                "Pick a module listed in `std.*` (`agent/API-STD.txt` / `vis doc --std`).",
+            ),
             Lang::Ja => (
                 "`use std`/`use std.<m>` が存在しない（または保留中の）`std` モジュールを指しています。",
                 "`std.*` の一覧（`agent/API-STD.txt` / `vis doc --std`）から選んでください。",
@@ -790,6 +1008,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Chạy `vis pkg install`/`vis pkg add …`, kiểm `vis.lock`, rồi chạy lại; lỗi chi tiết in kèm.",
             ),
             Lang::En => (
+                "`use pkg.<name>` cannot load the package: not installed, wrong name/version, or a `vis.lock` error.",
+                "Run `vis pkg install`/`vis pkg add …`, check `vis.lock`, then retry; the detailed error is printed with it.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "`use pkg.<name>` cannot load the package: not installed, wrong name/version, or a `vis.lock` error.",
                 "Run `vis pkg install`/`vis pkg add …`, check `vis.lock`, then retry; the detailed error is printed with it.",
             ),
@@ -807,6 +1029,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "The package content hash does not match `vis.lock`/Checksum DB (sumdb) — the package changed or the cache is corrupt.",
                 "Run `vis pkg verify`; update the lock deliberately (`vis pkg lock`); clear the package cache; keep fail-closed.",
             ),
+            Lang::Zh | Lang::Ko => (
+                "The package content hash does not match `vis.lock`/Checksum DB (sumdb) — the package changed or the cache is corrupt.",
+                "Run `vis pkg verify`; update the lock deliberately (`vis pkg lock`); clear the package cache; keep fail-closed.",
+            ),
             Lang::Ja => (
                 "パッケージ内容のハッシュが `vis.lock`/Checksum DB（sumdb）と一致しません。パッケージ変更かキャッシュ破損です。",
                 "`vis pkg verify` を実行し、意図的に lock を更新（`vis pkg lock`）し、キャッシュを消します。fail-closed は維持します。",
@@ -818,6 +1044,10 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "Kiểm `[trust] keys`/`VIS_SUMDB_URL`, cập nhật registry; xác minh fail-closed nên **không** tắt — báo nhà cung cấp gói.",
             ),
             Lang::En => (
+                "The registry/package signature or trusted key could not be verified (`[trust] keys`/sumdb).",
+                "Check `[trust] keys`/`VIS_SUMDB_URL`, refresh the registry; verification is fail-closed so **never** disable it — report the package source.",
+            ),
+            Lang::Zh | Lang::Ko => (
                 "The registry/package signature or trusted key could not be verified (`[trust] keys`/sumdb).",
                 "Check `[trust] keys`/`VIS_SUMDB_URL`, refresh the registry; verification is fail-closed so **never** disable it — report the package source.",
             ),
@@ -858,6 +1088,14 @@ pub fn explain_help(lang: Lang) -> ExplainHelp {
                 "code book: {khoi} blocks, {ma} codes — `vis explain --list` prints all (code + short text); `--json` prints one machine-readable line; `--lang all` prints vi/en/ja together"
             ),
         ),
+        Lang::Zh => (
+            "用法: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|zh|ko|all] | vis explain --list [--json] [--lang vi|en|ja|zh|ko|all] | vis explain --search <关键词>".to_string(),
+            format!("代码簿: {khoi} 个区段, {ma} 个代码 — `vis explain --list` 打印全部（代码 + 短文本）; `--json` 输出机器可读的一行; `--lang all` 同时打印 vi/en/ja/zh/ko")
+        ),
+        Lang::Ko => (
+            "사용법: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|zh|ko|all] | vis explain --list [--json] [--lang vi|en|ja|zh|ko|all] | vis explain --search <키워드>".to_string(),
+            format!("코드북: {khoi}개 블록, {ma}개 코드 — `vis explain --list`는 전체를 출력합니다 (코드 + 짧은 설명); `--json`은 기계가 읽을 수 있는 한 줄을 출력합니다; `--lang all`은 vi/en/ja/zh/ko를 함께 출력합니다")
+        ),
         Lang::Ja => (
             "使い方: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all] | vis explain --search <キーワード>".to_string(),
             format!(
@@ -877,6 +1115,10 @@ pub fn severity_label(sev: Severity, lang: Lang) -> &'static str {
         (Severity::Warning, Lang::En) => "warning",
         (Severity::Error, Lang::Ja) => "エラー",
         (Severity::Warning, Lang::Ja) => "警告",
+        (Severity::Error, Lang::Zh) => "错误",
+        (Severity::Warning, Lang::Zh) => "警告",
+        (Severity::Error, Lang::Ko) => "오류",
+        (Severity::Warning, Lang::Ko) => "경고",
     }
 }
 
