@@ -147,7 +147,9 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
 - **Bẫy**: channel version khác sẽ bị reset `targets` khi pack lại — luôn pack vào
   thư mục mới, không chép channel cũ vào stage. Date 4 host được lắp vào cuối ngày
   phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh:
-  `test -n "$S" && test -d "$S" && rm -rf "$S/pack" "$S/channel-stable.json"` ở **từng host lệch** (xoá cả bản
+  gán lại `S=$HOME/vislogs/release-v0.5.0/stage/<host-lệch>` cho đúng máy của host đó,
+  khẳng định `test -n "$S" && test -d "$S"`, rồi
+  `rm -rf "$S/pack" "$S/channel-stable.json"` ở **từng host lệch** (xoá cả bản
   trong pack lẫn bản đã chép lên stage root — chỉ xoá một bản thì assembler vẫn
   đọc bản cũ), rồi pack lại **cùng ngày UTC** với các host còn lại (gồm cả bước
   `cp` channel về `$S/`). Nếu hôm nay đã khác ngày chung của các host còn lại
