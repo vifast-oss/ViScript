@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP bàn giao — dòng ViScript
 
-> **TRẠNG THÁI HIỆN HÀNH — 2026-12-13 (ST-557..810 ĐÃ ĐÓNG; `VD-601..845`; SO-NO `4 mở / 243 đóng`; tag/release giữ PAUSED; API-STD 419/27; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md), báo cáo mới nhất [`reports/R159-viscript.md`](reports/R159-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-840..845`) trước.
+> **TRẠNG THÁI HIỆN HÀNH — 2026-12-14 (ST-557..826 ĐÃ ĐÓNG; `VD-601..845`; SO-NO `4 mở / 243 đóng`; tag/release giữ PAUSED; API-STD 419/27; cổng theo `VD-289` phát triển kiến trúc).** Đọc khối này, [`ACTIVE.md`](ACTIVE.md), [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md), báo cáo mới nhất [`reports/R160-viscript.md`](reports/R160-viscript.md) và [`DECISIONS.md`](DECISIONS.md) (`VD-840..845`) trước.
 
 > **KẾ HOẠCH BÀN GIAO AGENT 2 (`VD-845`, 2026-12-13)**: [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) (nối tiếp [`KE-HOACH-v0.5-v1.0.md`](KE-HOACH-v0.5-v1.0.md), `VD-764`) — Pha 1 Core Soundness (`ST-806..810`, đóng `#235`/`#249`) đã xong → Đợt 1 đóng 4 nợ mở còn lại (`ST-811..ST-813`: `#237`, `#250`, `#234`/`#225` → 0 mở) → Đợt 2 tối ưu cú pháp & công thái học (`ST-814..ST-822`) → Đợt 3 phát hành `v0.5.0` (`ST-823..ST-826` + Pre-Freeze 3-OS) → Hậu-`v0.5.0` hiệu năng & stdlib (`ST-827..ST-840`). Lộ trình Chặng 0–4 ở §2 giữ làm lịch sử.
 
