@@ -130,7 +130,7 @@ channel = "stable"
 | `visup which vis` | In đường dẫn `vis` đang được chọn |
 | `visup run <spec> [--] <args...>` | Chạy tạm với toolchain chỉ định |
 | `visup verify [<spec>]` | Kiểm tra SHA256SUMS toolchain |
-| `visup update [<kênh>] [--dist-server <url>] [--key <64-hex>]...` | Cập nhật từ kênh phân phối; `<kênh>` là **tên kênh** (`stable`/`beta`/`nightly`), không phải số phiên bản — `visup update 0.4.0` sẽ tìm `channel-0.4.0.json` và lỗi; gọi trần dùng kênh mặc định |
+| `visup update [<kênh>] [--dist-server <url>] [--key <64-hex>]...` | Cập nhật từ kênh phân phối; `<kênh>` là **tên kênh** (`stable`/`beta`/`nightly`), không phải số phiên bản — `visup update 0.4.0` sẽ tìm `channel-0.4.0.json` và lỗi; gọi trần dùng `default_toolchain` (có thể là số phiên bản ⇒ 404); hiện chỉ stable có asset |
 | `visup self update [--from-file <path> \| --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]...` | Tự cập nhật binary visup |
 | `visup self uninstall --yes` | Gỡ visup khỏi `$VISUP_HOME` (cần xác nhận) |
 | `visup cache clean` | Dọn `downloads/` và `tmp/` |
