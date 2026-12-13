@@ -10536,3 +10536,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-webhook-hmac.md`: ký `HMAC-SHA256(secret, X-Timestamp + "." + body_thô)`, kiểm đủ header → lệch ≤ 300 s → `ct_eq`, mọi nhánh trả cùng `401` + `không xác thực được`; secret qua `env.require`; 8 bẫy (proxy đổi body, re-encode JSON, lệch đồng hồ, replay, xoay secret, hex hoa/thường, log, 8 MiB) + test shell + 4 bài tập.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block `vis check` xanh; chạy thật `WEBHOOK_SECRET=abc`: chữ ký đúng ⇒ `200`, sai/ts cũ/thiếu header ⇒ `401`.
+
+
+### VD-800 — ST-766: playbook gỡ lỗi chương trình ViScript (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: tài liệu có từ điển mã lỗi và từng trang công cụ, nhưng thiếu **quy trình** từ triệu chứng → thu nhỏ → chẩn đoán có cấu trúc → sửa → xác nhận; người dùng dễ bỏ qua `check --json`/`explain`/`--fix` hoặc so sánh sai engine.
+- **Quyết định**: thêm `docs/go-loi-viscript.md`: bảng phân loại 30 giây; thu nhỏ; `check --json` + `explain` + `--fix`; so `--interp`/`--vm` + `--time`; `--dump-deps`; quyền (`--audit-caps` ghi nhận không chặn, strict-caps); `watch`/`repl`; `doctor --json`; checklist 6 bước + 7 bẫy.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: mọi output trong bài lấy từ lệnh chạy thật (`VS0412` JSON, `explain`, `--fix --dry-run`, `--time` 207/204 ms, `--dump-deps`, `[audit-caps]` + `3`, `doctor` JSON, `repl` → `2`); docs-check PASS.

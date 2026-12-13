@@ -589,3 +589,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - `VD-799`: `docs/huong-dan-webhook-hmac.md` — ký `HMAC-SHA256(secret, ts + "." + body_thô)`,
   cửa sổ 300 s, `ct_eq`, mọi nhánh `401` cùng câu, secret qua `env.require`; 8 bẫy + test shell.
 - Chạy thật: chữ ký đúng `200`; sai/ts cũ/thiếu header `401`.
+
+## 51. Playbook gỡ lỗi chương trình ViScript (ST-766)
+
+- `VD-800`: `docs/go-loi-viscript.md` — phân loại 30 giây, thu nhỏ, `check --json` + `explain` +
+  `--fix`, so `--interp`/`--vm` + `--time`, `--dump-deps`, quyền (`--audit-caps` không chặn),
+  `watch`/`repl`, `doctor --json`; checklist 6 bước + 7 bẫy.
+- Mọi output trong bài lấy từ lệnh chạy thật (VS0412 JSON, 207/204 ms, `[audit-caps]`, repl `2`).
