@@ -167,6 +167,7 @@ mod tests {
     fn option_result_module_va_goi_y() {
         assert_eq!(module_cua_kieu("int?"), Some("Option"));
         assert_eq!(module_cua_kieu("list[int]?"), Some("Option"));
+        assert_eq!(module_cua_kieu("Result[int, str]"), Some("Result"));
         let opt = goi_y_loi("Option", "");
         let labels: Vec<_> = opt.iter().map(|(l, _)| l.as_str()).collect();
         for m in [
@@ -181,6 +182,23 @@ mod tests {
             "expect",
         ] {
             assert!(labels.contains(&m), "Option thiếu {m}: {labels:?}");
+        }
+        let res = goi_y_loi("Result", "");
+        let labels: Vec<_> = res.iter().map(|(l, _)| l.as_str()).collect();
+        for m in [
+            "is_ok",
+            "is_err",
+            "ok",
+            "err",
+            "unwrap_or",
+            "unwrap_or_else",
+            "map",
+            "map_err",
+            "and_then",
+            "context",
+            "expect",
+        ] {
+            assert!(labels.contains(&m), "Result thiếu {m}: {labels:?}");
         }
         assert_eq!(
             chu_ky_loi("Option", "map").as_deref(),

@@ -1,0 +1,20 @@
+true
+false
+false
+true
+Some(3)
+None
+None
+Some(hong)
+3
+0
+3
+7
+Ok(4)
+Err(hong)
+Ok(3)
+Err(HONG)
+Ok(6)
+Err(hong)
+Err(đọc cấu hình: hong)
+3
