@@ -93,13 +93,16 @@ chạy nguyên văn trên `ps`:
 cd /home/ps/ViScript
 set -eo pipefail
 unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH VIS_GATE_WINDOWS_LOG VIS_GATE_MACOS_LOG VIS_REMOTE_MPS_SSH VIS_REMOTE_PSVN_SSH VIS_REMOTE_PSVN_BASH VIS_REMOTE_MPS_REPO VIS_REMOTE_PSVN_REPO VIS_REMOTE_LOCAL_REPO VIS_REMOTE_MPS_HOME VIS_REMOTE_PSVN_HOME VIS_REMOTE_LOCAL_HOME VIS_REMOTE_MPS_CARGO VIS_REMOTE_PSVN_CARGO VIS_REMOTE_LOCAL_CARGO VIS_REMOTE_PS_SSH VIS_REMOTE_PS_REPO VIS_REMOTE_PS_HOME VIS_REMOTE_PS_CARGO VIS_REMOTE_TAG VIS_GATE_WINDOWS_REMOTE VIS_GATE_WINDOWS_REPO VIS_GATE_WINDOWS_TMPDIR VIS_GATE_MACOS_REMOTE VIS_GATE_MACOS_TARGET VIS_GATE_MACOS_LOCK_TIMEOUT VIS_GATE_MACOS_REPO VIS_REMOTE_MPS_SSH VIS_REMOTE_PSVN_SSH VIS_REMOTE_PSVN_BASH VIS_REMOTE_MPS_REPO VIS_REMOTE_PSVN_REPO VIS_REMOTE_LOCAL_REPO GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES
-rm -f /home/ps/vislogs/release-v0.5.0/gate-macos-full.log   # log macOS bị append qua các lần chạy — bắt đầu từ rỗng
+test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" \
+  || { echo "ps lệch FROZEN_SHA — cổng này phải chạy tại SHA đóng băng"; exit 1; }
+rm -f /home/ps/vislogs/release-v0.5.0/gate-macos-full.log /home/ps/vislogs/release-v0.5.0/gate-windows-full.log   # log macOS bị append qua các lần chạy — bắt đầu từ rỗng
 VIS_GATE_MACOS_LOG=/home/ps/vislogs/release-v0.5.0/gate-macos-full.log ./bin/vis-gate-macos --full
 ./bin/vis-gate-windows --full 2>&1 | tee /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 ```
 
-(Log remote nằm tại `~/vislogs/` của từng máy theo mặc định của script; hai file
-trên là bản sao/log tại `ps` để Bước 7 đối chiếu.)
+(Hai file trên là log tại `ps` để Bước 7 đối chiếu — macOS qua `VIS_GATE_MACOS_LOG`
+chỉ định tường minh, Windows qua `tee`; script cổng còn ghi log phụ theo mặc định riêng
+(`/tmp/vis-gate-windows-…` phía `ps` với cổng Windows) không dùng ở Bước 7.)
 
 ## 4. Build từng host (cùng ngày UTC)
 
