@@ -2,8 +2,8 @@
 # Chẩn đoán đa ngữ — hiện trạng và lộ trình
 
 > Trả lời câu hỏi: *“Mã lỗi có thể cấu hình để ra ngôn ngữ lỗi không?”*
-> Kết luận ngắn: **mục tiêu ổn và nên làm, nhưng chưa nên mở `VIS_LANG` ngay** —
-> cần cấu trúc hoá chẩn đoán trước, nếu không sẽ ra bản dịch nửa Việt nửa Anh.
+> Kết luận ngắn: **đã mở một phần từ `ST-825`** — 7 mã + 5 mẫu qua `MsgId`; phần chưa có
+> mẫu vẫn tiếng Việt (không trộn trong cùng một câu).
 >
 > **Cập nhật 2026-12-14 (`ST-825`)**: đã triển khai Pha 1 + Pha 3 ở mức (a) —
 > `Diagnostic.msg_id/args`, renderer `vis-diag::msg` cho **7 + 5 mẫu** (VS0412/0401/0402/
@@ -20,10 +20,11 @@
   trong `crates/vis-diag/src/books.rs`.
 - `vis explain VS0412 --lang en` và `--list --lang ja` đã chạy; đây là **tra cứu sổ mã**,
   không phải chẩn đoán của một chương trình cụ thể.
-- Chẩn đoán biên dịch (`vis check`, `vis run`) mang **câu chi tiết ghép tại chỗ** bằng
-  tiếng Việt; `Diagnostic.message` là `String`, không phải `mã + tham số`.
-- `vis check` in nguyên `d.message`; thêm cờ đổi ngôn ngữ chỉ đổi được nhãn mức, không
-  đổi được câu chi tiết — kết quả là **trộn ngôn ngữ**.
+- Từ `ST-825`, `Diagnostic` có `msg_id`/`args`; renderer dịch **mẫu** đã biết cho `check`/`run`
+  (TAP + JSON). Biến thể chưa có mẫu vẫn in câu tiếng Việt ghép tại chỗ — fallback theo
+  *điểm phát*, không theo mã.
+- `vis check --json --with-help` khi fallback có thể trộn `message` tiếng Việt với
+  `cause`/`fix` en/ja; đây là giới hạn đã biết, không phải lỗi renderer.
 
 ## 2. Bằng chứng tái lập
 
@@ -63,7 +64,7 @@ Ba cách “nhanh” đều có hại:
 | Cách | Vấn đề |
 |---|---|
 | Dịch chuỗi tiếng Việt bằng bảng thay thế | Câu có tham số (`int ≠ str`, tên biến, số dòng) không dịch máy móc được; dễ sai ngữ pháp/ngữ nghĩa |
-| Thêm `VIS_LANG` cho **chẩn đoán runtime** (chỉ đổi nhãn `lỗi/error` + câu sổ mã) | Người dùng thấy `error VS0412: kiểu không khớp…` — nửa Anh nửa Việt, tệ hơn để nguyên. Từ ST-680, `VIS_LANG` **chỉ** đặt mặc định cho `vis explain` (sổ mã đã dịch đủ), không chạm chẩn đoán runtime |
+| Thêm `VIS_LANG` cho **chẩn đoán runtime** (chỉ đổi nhãn `lỗi/error` + câu sổ mã) | *(Trước ST-825)* Người dùng thấy `error VS0412: kiểu không khớp…` — nửa Anh nửa Việt, tệ hơn để nguyên. Từ ST-680, `VIS_LANG` chỉ đặt mặc định cho `vis explain`; từ ST-825 mở cho mẫu có `MsgId` |
 | Dịch tay 290 điểm `self.diag` | 290 câu × 2 ngôn ngữ, phân tán khắp 20 tệp; test đang khoá nguyên văn tiếng Việt sẽ vỡ; khó giữ đồng bộ khi thêm mã mới |
 
 Nguyên tắc: **không dịch chuỗi đã ghép; dịch mẫu có tham số**. Mã lỗi ổn định, câu chữ
@@ -144,17 +145,19 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 > **Cập nhật 2026-12-12 (ST-631/VD-697):** thêm `vis explain <mã> --lang all` (và
 > `--list --lang all`) in **cùng lúc vi/en/ja** để người soát bản dịch/người đọc quốc tế
 > tra một lượt; mặc định và `--lang vi|en` giữ nguyên từng byte, `--json` vẫn một dòng.
-> Vẫn **không mở `VIS_LANG`** cho chẩn đoán runtime: câu chi tiết ghép tại chỗ chưa có
-> `MsgId` + tham số, mở sớm sẽ ra bản dịch nửa Việt nửa Anh (xem §3–§4).
+> *Trước `ST-825`* chưa mở `VIS_LANG` cho chẩn đoán runtime vì câu ghép tại chỗ chưa có
+> `MsgId` + tham số. Từ `ST-825`, các mẫu đã có `MsgId` được dịch; biến thể chưa mẫu vẫn
+> tiếng Việt (xem §1).
 
 > **Cập nhật 2026-12-13 (ST-785/VD-819):** `VIS_LANG=vi|en|ja` cũng là **mặc định** cho
 > `cause`/`fix` của `vis check --json --with-help` (cùng nội dung `vis explain --long`);
-> `--lang` thắng env, env lạ fallback `vi`; `message` vẫn tiếng Việt, `vis run` không đổi.
+> `--lang` thắng env, env lạ fallback `vi`; khi đó `message` vẫn tiếng Việt (trước ST-825),
+> `vis run` không đổi.
 
 > **Cập nhật 2026-12-13 (ST-792/VD-826, ST-796/VD-830):** `[diagnostics] lang = "vi"|"en"|"ja"`
 > trong `vis.toml` là mặc định **cấp dự án** cho `cause`/`fix` của `check --json --with-help`
-> và cho `explain`; thứ tự `--lang` > `VIS_LANG` > `vis.toml` > `vi`. `message` vẫn tiếng Việt
-> và `vis run` không đổi.
+> và cho `explain`; thứ tự `--lang` > `VIS_LANG` > `vis.toml` > `vi`. Giai đoạn đó `message`
+> vẫn tiếng Việt; `vis run` chỉ đọc `--lang`/`VIS_LANG` từ `ST-825`.
 
 ### Cấu hình theo dự án (ví dụ)
 

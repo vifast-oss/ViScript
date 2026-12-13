@@ -316,8 +316,7 @@ vis explain --list --json
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;
   `--json` thêm `cause`/`fix`. Hiện **cả 57 mã** trong sổ đều có mô tả dài (đếm động theo
-  `vis explain --list`); mã **ngoài sổ** là lỗi dùng (exit 2). Đây vẫn là **sổ mã**, không dịch
-  chẩn đoán của chương trình.
+  `vis explain --list`); mã **ngoài sổ** là lỗi dùng (exit 2). Đây là **sổ mã**; không thay thế chẩn đoán của chương trình.
 - `--search <từ khoá>` lọc 57 mã theo **mã hoặc câu mô tả** cả ba ngôn ngữ (không phân biệt
   hoa/thường); không khớp ⇒ không in gì, exit **0** (riêng `--json` trả `{"codes":[]}`); `--lang
   all` chia ba khối. Không đi cùng mã/`--list`/`--long` (exit 2).
