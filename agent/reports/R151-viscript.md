@@ -695,3 +695,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   lạ ⇒ exit 2; usage + DUNG cập nhật.
 - Test thêm ca `--lang en` ("omits the type") và `--lang` thiếu `--with-help` exit 2; chạy tay
   en/ja JSON; docs `cli.md` §2.
+
+## 66. `explain --long` 40 mã (ST-781)
+
+- `VD-815`: thêm Nguyên nhân/Cách sửa vi/en/ja cho `VS0103` (ký tự lạ), `VS0108` (nội suy),
+  `VS0206` (`let…else`), `VS0207` (khoá trộn), `VS0504` (kênh đóng), `VS0505` (deadlock),
+  `VS0506` (task lỗi), `VS0508` (Sendable), `VS0510` (budget), `VS0605` (chạy nền); tổng 40.
+- `cli_it` quét đủ 40 mã; docs cli/chan-doan/FAQ/lỗi-thường-gặp.

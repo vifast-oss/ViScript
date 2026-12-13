@@ -10656,3 +10656,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `--lang vi|en|ja` (chỉ đi với `--with-help`, mặc định `vi`) cho `vis check --json`; `cause`/`fix` lấy từ `long_help(code, lang)` (30 mã); `message`/`code` giữ nguyên. `--lang` thiếu `--with-help` hoặc giá trị lạ ⇒ exit 2. Usage + DUNG cập nhật.
 - **Không đổi**: schema bắt buộc diagnostics; API/`VBC1`/`Value`; đầu ra không cờ.
 - **Bằng chứng**: test thêm ca `--lang en` (chứa "omits the type") + `--lang` thiếu `--with-help` exit 2; chạy tay en/ja JSON; docs `cli.md` §2.
+
+
+### VD-815 — ST-781: mở `explain --long` lên 40 mã (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: 30 mã sau ST-779; còn nhóm lỗi từ vựng/nội suy, `let…else`/khoá trộn, kênh/tác vụ (deadlock/Sendable/budget), chạy nền — hay gặp khi viết async và chế độ lệnh.
+- **Quyết định**: thêm Nguyên nhân/Cách sửa vi/en/ja cho `VS0103`, `VS0108`, `VS0206`, `VS0207`, `VS0504`, `VS0505`, `VS0506`, `VS0508`, `VS0510`, `VS0605`; tổng **40 mã**. Giữ `--json` cause/fix, `--lang all`, mã khác câu ngắn.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra mặc định.
+- **Bằng chứng**: `cli_it` quét đủ 40 mã; chạy tay VS0103/0207/0506/0510/0508; docs cli/chan-doan/FAQ/lỗi-thường-gặp.
