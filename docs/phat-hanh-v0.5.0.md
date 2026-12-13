@@ -56,6 +56,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 ## 3. Gate tại HEAD đóng băng
 
 ```sh
+cd /home/ps/ViScript
 set -eo pipefail
 unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH VIS_GATE_WINDOWS_REMOTE VIS_GATE_WINDOWS_REPO VIS_GATE_WINDOWS_TMPDIR VIS_GATE_WINDOWS_LOG VIS_GATE_MACOS_REMOTE VIS_GATE_MACOS_TARGET VIS_GATE_MACOS_LOCK_TIMEOUT VIS_GATE_MACOS_REPO VIS_GATE_MACOS_LOG VIS_RELEASE_CLI_MANIFEST GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER RUSTUP_TOOLCHAIN RUSTC
 test "$(git rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" \
@@ -75,7 +76,7 @@ chạy nguyên văn trên `ps`:
 
 ```sh
 set -eo pipefail
-unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH VIS_GATE_WINDOWS_LOG VIS_GATE_MACOS_LOG VIS_GATE_WINDOWS_REMOTE VIS_GATE_WINDOWS_REPO VIS_GATE_WINDOWS_TMPDIR VIS_GATE_MACOS_REMOTE VIS_GATE_MACOS_TARGET VIS_GATE_MACOS_LOCK_TIMEOUT VIS_GATE_MACOS_REPO VIS_REMOTE_MPS_SSH VIS_REMOTE_PSVN_SSH VIS_REMOTE_PSVN_BASH VIS_REMOTE_MPS_REPO VIS_REMOTE_PSVN_REPO VIS_REMOTE_LOCAL_REPO
+unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH VIS_GATE_WINDOWS_LOG VIS_GATE_MACOS_LOG VIS_REMOTE_MPS_SSH VIS_REMOTE_PSVN_SSH VIS_REMOTE_PSVN_BASH VIS_REMOTE_MPS_REPO VIS_REMOTE_PSVN_REPO VIS_REMOTE_LOCAL_REPO VIS_REMOTE_MPS_HOME VIS_REMOTE_PSVN_HOME VIS_REMOTE_LOCAL_HOME VIS_REMOTE_MPS_CARGO VIS_REMOTE_PSVN_CARGO VIS_REMOTE_LOCAL_CARGO VIS_REMOTE_PS_SSH VIS_REMOTE_PS_REPO VIS_REMOTE_PS_HOME VIS_REMOTE_PS_CARGO VIS_REMOTE_TAG VIS_GATE_WINDOWS_REMOTE VIS_GATE_WINDOWS_REPO VIS_GATE_WINDOWS_TMPDIR VIS_GATE_MACOS_REMOTE VIS_GATE_MACOS_TARGET VIS_GATE_MACOS_LOCK_TIMEOUT VIS_GATE_MACOS_REPO VIS_REMOTE_MPS_SSH VIS_REMOTE_PSVN_SSH VIS_REMOTE_PSVN_BASH VIS_REMOTE_MPS_REPO VIS_REMOTE_PSVN_REPO VIS_REMOTE_LOCAL_REPO
 rm -f /home/ps/vislogs/release-v0.5.0/gate-macos-full.log   # log macOS bị append qua các lần chạy — bắt đầu từ rỗng
 VIS_GATE_MACOS_LOG=/home/ps/vislogs/release-v0.5.0/gate-macos-full.log ./bin/vis-gate-macos --full
 ./bin/vis-gate-windows --full 2>&1 | tee /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
@@ -186,8 +187,9 @@ test "$(git -C ~/dvchd/ViScript rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5
 # trên mps:
 (cd ~/dvchd/ViScript/editors/vscode && npm install)
 cd ~/dvchd/ViScript && ./bin/vis-vscode-pack --out ~/vislogs/release-v0.5.0/viscript-0.5.0.vsix --verify
-scp mps@mps:~/vislogs/release-v0.5.0/viscript-0.5.0.vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix  # về ps
 ```
+
+Trên `ps`: `scp mps@mps:~/vislogs/release-v0.5.0/viscript-0.5.0.vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix`.
 
 Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed).
 `git status` tracked phải sạch (`node_modules/` + `package-lock.json` là untracked sau
