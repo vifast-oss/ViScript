@@ -186,8 +186,11 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   và assert thêm `& "$T\bin\vis.exe" run -e 'print(1)'` → `1`, `run --vm -e 'print(2)'` → `2`).
 - `mps` (macOS): khối native như Linux; bản `x86_64` phải có **nhà riêng** (`T64=$(mktemp -d)`)
   cài dưới Rosetta (`arch -x86_64 bash -c 'curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
-  rồi `cd "$T64"`, gỡ `VIS_TOOLCHAIN`/`VISUP_DIST_SERVER`, và đủ bốn assert qua
-  `arch -x86_64` với `VISUP_HOME="$T64"`: `--version` = `vis 0.5.0`, `run -e 'print(1)'` = `1`,
+  rồi `cd "$T64"`, gỡ `VIS_TOOLCHAIN`/`VISUP_DIST_SERVER`, chạy
+  `arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable` và
+  `... default stable` (cũng qua `arch`, nếu không sẽ tạo toolchain aarch64 trong
+  nhà x86_64), và đủ bốn assert qua `arch -x86_64` với `VISUP_HOME="$T64"`:
+  `--version` = `vis 0.5.0`, `run -e 'print(1)'` = `1`,
   `run --vm -e 'print(2)'` = `2`, `visup --version` = `visup 0.5.0`
   (dùng chung nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta).
   Cả hai nhà đều là `mktemp` trống nên cache tải của visup rỗng — `update stable`
