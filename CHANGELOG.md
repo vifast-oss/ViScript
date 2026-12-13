@@ -3,9 +3,9 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## v0.5.0 — 2026-12-14 (chưa phát hành; tag/release PAUSED theo `VD-600`/`VD-640`; API-STD 419/27; dự kiến 13 asset khi mở khoá)
+## v0.5.0 — 2026-12-14 (chuẩn bị phát hành; mở khoá có điều kiện `VD-862` — chưa tạo tag; API-STD 419/27; 13 asset khi đóng gói)
 
-> Số `VD-850..857` dưới đây **dự kiến**, chờ Agent 0 ghi chính thức vào `agent/DECISIONS.md`.
+> Các quyết định `VD-850..862` đã được Agent 0 ghi chính thức vào `agent/DECISIONS.md` (đồng bộ `docs/SPEC.md` và `docs/SPEC-lex.md`).
 
 - **`list[float]` rỗng `.sum()`** (`ST-811`): trả `0.0` qua remap nội bộ `$sum_float`;
   ghi ngược `push` chỉ ở câu lệnh độc lập (K3); `VBC1` giữ `VERSION = 2`.
@@ -34,14 +34,15 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 - **`Config()` toàn mặc định + unit variant theo kiểu đích** (`ST-823`, `VD-856`).
 - **REPL v2** (`ST-824`, `VD-857`): nhập đa dòng, tự in `=> v : T`, `print` không lặp,
   `:env`/`:load`.
-- **Chẩn đoán đa ngữ `MsgId`** (`ST-825`, Pha C5): 7 mã phổ biến + 5 mẫu mở rộng
+- **Chẩn đoán đa ngữ `MsgId`** (`ST-825`, `VD-858`, Pha C5): 7 mã phổ biến + 5 mẫu mở rộng
   (`BranchMismatch`/`CompareMismatch`/`TraitBoundMissing`/`MatchUndetermined`/
   `MatchGenericUndetermined`) phủ thêm 20 điểm phát; `ctx_en` 15 ngữ cảnh; ja không
   trộn cụm tiếng Anh; `--lang` trên `check` (TAP + JSON) và `run`; mặc định `vi`
-  byte-identical.
-- **LSP quick-fix + inlay + goto xuyên gói** (`ST-826`): chèn nhánh `match` còn thiếu;
-  inlay kiểu tham số lambda chưa chú thích (tyck điền từ expect); goto khai báo module đã
-  nạp (`use ./lib`) **không cần `rootUri`**; hover xuyên gói đã có sẵn.
+  byte-identical; fallback im lặng tiếng Việt cho biến thể còn lại.
+- **LSP inlay + goto xuyên gói + VSIX** (`ST-826`, `VD-859`): inlay kiểu tham số lambda chưa chú
+  thích (tyck điền từ expect); goto khai báo module đã nạp (`use ./lib`) **không cần `rootUri`**;
+  hover xuyên gói; VSCode extension đủ dependency closure, 40 từ khoá và CodeLens `vis.test.run`
+  (quick-fix `VS0402` dời sang bản CST ở `v0.5.1`).
 
 ### Chi tiết bổ sung trong v0.5.0
 

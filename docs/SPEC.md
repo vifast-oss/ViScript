@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # SPEC — Đặc tả ngôn ngữ ViScript
 
-**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.4.0`** (hiện hành, 2026-12-10; `v0.3.0` trước đó cùng ngày; `v0.2.0` trước đó nữa 2026-12-09; `v0.1.0` là bản phát hành công khai đầu tiên, 2026-12-08; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
+**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.4.0`** (bản công khai hiện hành, 2026-12-10; `v0.3.0`, `v0.2.0`, `v0.1.0` trước đó; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) đồng bộ tới **mốc `main` chuẩn bị `v0.5.0`** (`VD-861`, tag `v0.5.0` đang PAUSED cho tới khi hoàn tất đóng gói). Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
 
 **Thứ tự nguồn sự thật** (khi tệp này lệch): (1) mã + test trong repo; (2) [`SPEC-lex.md`](SPEC-lex.md)
 cho từ vựng; (3) tệp này; (4) [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) (đích thiết kế).
 Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện thực" nghĩa là hành vi của
-`crates/` tại mốc `v0.4.0`, không phải ý định thiết kế.
+`crates/` trên `main` (chuẩn bị `v0.5.0`), không phải ý định thiết kế.
 
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `v0.4.0`:** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (7 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool` (`VIS_WORKERS`) + `SendValue`/`SharedChan` + `Rc + CycleTracker` 0 `unsafe`, `--strict-caps` & `NamePolicy::Strict` bật mặc định, `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2` (tương thích ngược `V1 = 1`), `API-STD = 401` trên `main` (bản phát hành `v0.4.0` đóng băng 318), `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `main` (chuẩn bị `v0.5.0`):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v3 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 419` / 27 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 57`, `visup`.
 
 ---
 
@@ -123,7 +123,8 @@ Quy tắc maximal munch:
 - **`char`**: đúng một Unicode scalar sau NFC.
 - **Chuỗi**: năm dạng `"…"`, `r"…"`, `"""…"""`, `r"""…"""`, `b"…"`, cộng literal `p"…"` cho `path`.
   Escape hợp lệ: `\n \t \r \0 \\ \" \' \{ \} \u{X..X}` (1–6 hex, ≤ `0x10FFFF`, không surrogate).
-  `\xNN` **chỉ** trong `b"…"`. Nội suy `{expr}` hoặc `{expr:spec}`; `{{`/`}}` cho ngoặc thật.
+  `\xNN` **chỉ** trong `b"…"`. Nội suy `{expr}` hoặc `{expr:spec}` (với `spec` dạng
+  `[fill][<|>|^][0][width][,][.prec][x|X|b|o]`, `ST-819`/`VD-852`); `{{`/`}}` cho ngoặc thật.
   `r"…"`/`r"""…"""` không escape, không nội suy.
 - **`bytes`**: `b"…"` chỉ ASCII + `\xNN`; ký tự > `0x7F` là `VS0106`.
 - **`size`**: byte; hậu tố `b kb mb gb tb kib mib gib tib`; `kb`=1000, `kib`=1024.
@@ -282,12 +283,12 @@ lambda      := 'fn' '(' [lambda_param (',' lambda_param)*] ')' ['->' type] ':' s
              | IDENT '=>' expr
 lambda_param := IDENT [':' type]
 
-pipe_expr   := or_expr ('|>' or_expr)*
+pipe_expr   := or_expr ('|>' or_expr)*                    (* ST-817: x |> f(a, b) / x |> f(a, _, b) *)
 or_expr     := and_expr ('or' and_expr)*
 and_expr    := not_expr ('and' not_expr)*
 not_expr    := 'not' not_expr | cmp_expr
 cmp_expr    := coalesce [cmp_op coalesce]                 (* không kết hợp *)
-cmp_op      := '==' | '!=' | '<' | '<=' | '>' | '>='
+cmp_op      := '==' | '!=' | '<' | '<=' | '>' | '>=' | 'in' | 'not' 'in'
 coalesce    := range_expr ['??' coalesce]                 (* kết hợp phải *)
 range_expr  := add_expr [('..' | '..=') add_expr]         (* không kết hợp *)
 add_expr    := mul_expr (('+' | '-') mul_expr)*
@@ -298,9 +299,10 @@ power_expr  := postfix ['**' unary_expr]                  (* kết hợp phải 
 postfix     := primary postfix_op*
 postfix_op  := '.' (IDENT | KW) | '?.' (IDENT | KW)
              | '[' type (',' type)* ']' args              (* gọi generic *)
-             | args | '[' expr ']' | '?'
+             | args | '[' slice_or_expr ']' | '?'
              | 'with' with_field (',' with_field)*
-with_field  := IDENT ':' or_expr
+slice_or_expr := [expr] ('..' | '..=') [expr] | expr      (* ST-822: cắt lát list/str/bytes *)
+with_field  := IDENT ('.' IDENT)* ':' or_expr             (* ST-818: lồng đường dẫn chấm *)
 
 literal     := INT | FLOAT | CHAR | 'true' | 'false'
              | STRING | RAW_STRING | MULTI_STRING | RAW_MULTI
@@ -434,15 +436,18 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
 | Quyền | `cap[Dir]`, `cap[File]`, `cap[Net]`, `cap[Proc]`, `cap[Env]`, `cap[Term]` |
 | Hàm | `fn(A, B) -> C` |
 
-- `Option[T]` tương đương `T?`; `Result[T, E]` là enum thật; `Span` là bản ghi dựng sẵn
+- `Option[T]` tương đương `T?` (9 phương thức lõi: `is_some`, `is_none`, `unwrap_or`,
+  `unwrap_or_else`, `map`, `and_then`, `filter`, `ok_or`, `expect`); `Result[T, E]` là enum thật
+  (11 phương thức lõi: `is_ok`, `is_err`, `ok`, `err`, `unwrap_or`, `unwrap_or_else`, `map`,
+  `map_err`, `and_then`, `context`, `expect`); `Span` là bản ghi dựng sẵn
   (`{file: str, line: int, col: int, end_line: int, end_col: int}`, có `.to_str() -> str`);
   `Error` là bản ghi dựng sẵn `{message: str, source: Error?, span: Span?}`; `AnyError` là **alias**
   của `Error`.
 - `set[T]` là kiểu tập hợp tách biệt (literal `set{…}`, 13 phương thức nội tại: `len`, `is_empty`,
   `has`, `add`, `remove`, `union`, `intersect`, `diff`, `symmetric_diff`, `is_subset`,
   `is_superset`, `to_list`, `stream`).
-- `stream[T]` là kiểu luồng kéo lười (khởi tạo từ `.stream()`, 7 phương thức nội tại: `map`,
-  `filter`, `take`, `skip`, `collect`, `count`, `first`, hỗ trợ vòng lặp `for` lười).
+- `stream[T]` là kiểu luồng kéo lười (khởi tạo từ `.stream()`, **8** phương thức nội tại: `map`,
+  `filter`, `filter_map`, `take`, `skip`, `collect`, `count`, `first`, hỗ trợ vòng lặp `for` lười).
 - `Json` là enum dựng sẵn `Null | Bool(bool) | Num(int|float) | Str(str) | Arr(list[Json]) | Obj(map[str, Json])`.
 - `SqlValue`/`RowSet` chỉ hiện khi `use std.sqlite`.
 - `never` là kiểu của `panic(...)` và biểu thức phân kỳ (`return`, `break`, `continue`).
@@ -875,24 +880,24 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
   lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 401`)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 419`)
 
-Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**401 hàm**
+Gọi `module.hàm(...)` sau `use std.module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**419 hàm**
 trên **27 module**):
 
 | Module | Hàm |
 |---|---|
-| `std.fs` | `append canonicalize copy current_dir exists glob is_dir is_file is_symlink list mkdir mkdir_all read read_bytes read_json read_lines read_link modified remove remove_dir remove_all rename size walk write write_bytes write_json write_lines copy_all` (`list`/`walk` **không** gồm `.`/`..`; `walk` bỏ symlink, DFS + sắp byte; `remove_dir` chỉ thư mục **rỗng**, `remove_all` **đệ quy** (gốc phải thư mục thật; symlink bên trong bị xoá chính nó, không đi theo); `read_json`/`write_json`: JSON **strict**/compact, không newline; lỗi cú pháp/mã hoá/IO ⇒ `Err` dữ liệu; `write_json` từ chối NaN/inf) |
+| `std.fs` | `append canonicalize copy current_dir exists glob is_dir is_file is_symlink list mkdir mkdir_all read read_bytes read_json read_lines read_link modified remove remove_dir remove_all rename replace size walk write write_bytes write_json write_lines copy_all` (`list`/`walk` **không** gồm `.`/`..`; `walk` bỏ symlink, DFS + sắp byte; `remove_dir` chỉ thư mục **rỗng**, `remove_all` **đệ quy** (gốc phải thư mục thật; symlink bên trong bị xoá chính nó, không đi theo); `replace` ghi/đổi tên nguyên tử đích đã tồn tại; `read_json`/`write_json`: JSON **strict**/compact, không newline; lỗi cú pháp/mã hoá/IO ⇒ `Err` dữ liệu; `write_json` từ chối NaN/inf) |
 | `std.path` | `ancestors basename components dirname ext is_abs is_absolute is_relative join join_all normalize relative stem strip_prefix with_extension with_file_name with_stem` |
-| `std.str` | `split rsplit splitn split_once rsplit_once split_inclusive split_terminator join upper lower title trim trim_start trim_end trim_matches trim_start_matches trim_end_matches replace remove_prefix remove_suffix replace_first replace_last replace_n reverse parse_int parse_int_or parse_float parse_float_or parse_bool_or repeat starts_with ends_with contains strip_prefix strip_suffix find rfind count matches lines split_whitespace pad_left pad_right center byte_len char_at char_count slice is_empty is_ascii is_ascii_digit is_ascii_alphabetic is_ascii_alphanumeric is_ascii_whitespace is_alphabetic is_blank parse_bool to_fixed chars from_chars` (`parse_bool` chỉ đúng `true`/`false`; `to_fixed(f, n)` với `n` trong `0..=17`, `Err` dữ liệu ngoài miền, làm tròn nhị phân, `NaN`/`±inf` in `NaN`/`inf`/`-inf`; `chars` tách **scalar Unicode** (không grapheme), `from_chars` ghép và đòi đúng 1 scalar/phần tử, sai ⇒ `Err` nêu chỉ số; **ST-518a**: `slice(s, start, end)` nửa mở theo **scalar Unicode**, âm tính từ cuối, clamp `0..=char_count`, `start >= end` ⇒ `""` — **không trap**) |
-| `std.list` | `sort sort_by take drop min_by max_by remove_at drop_last repeat split_at insert sum_by take_last first last all any find position stdev count take_while drop_while slice chunk chunks_exact windows concat flatten reverse unique zip min max sum product mean median sum_float min_float max_float is_empty index_of last_index_of contains binary_search frequency group_by partition sort_desc sort_by_desc reduce` ( `frequency` đếm theo `==` cấu trúc, giữ thứ tự xuất hiện đầu; `group_by(xs, f)` gọi `f` một lần/phần tử, khoá **phải `str`**, giữ thứ tự khoá xuất hiện đầu; `partition(xs, f)` với `f` trả `bool`, trả `[đúng, sai]` giữ thứ tự; `sort_desc`/`sort_by_desc` là bản **giảm dần ổn định** của `sort`/`sort_by`, cùng phép so và cùng trap phần tử không so được; `reduce(xs, init, f)` fold **trái**, gọi `f(acc, x)` một lần/phần tử, rỗng ⇒ `init`; `f` phải trả **cùng kiểu** với `init` — lambda chú thích lệch kiểu ⇒ `VS0412`, lambda chưa chú thích bị trap `VS0501` tại runtime; `sum`/`product` rỗng ⇒ `0`/`1`, tràn (kể cả trung gian) ⇒ trap `VS0507`; `sum_float` rỗng ⇒ `0`, NaN lan truyền; `min`/`max` rỗng hoặc gặp NaN ⇒ trap `VS0501`; `mean` rỗng ⇒ `None` (NaN lan truyền), `median`/`min_float`/`max_float` rỗng-NaN ⇒ `None`; `take`/`drop` với `n` âm ⇒ trap `VS0501`, `n=0` ⇒ rỗng; **ST-518a**: `slice(xs, start, end)` nửa mở theo **phần tử**, âm tính từ cuối, clamp `0..=len`, `start >= end` ⇒ `[]` — **không trap**, khác `take`/`drop`) |
-| `std.map` | `keys keys_sorted values merge remove insert get get_or is_empty contains_key invert filter from_entries` (`get` vắng khoá ⇒ `None` (không trap); `insert(m, k, v)`: upsert — khoá cũ giữ vị trí + cập nhật giá trị, khoá mới nối cuối; map gốc không đổi; gán lại đúng ô (`m = m.insert(k, v)` / `m = map.insert(m, k, v)`) tách ô nên upsert **tại chỗ O(1)** (alias khác vẫn giữ bản cũ); `invert`: giá trị → khoá; giá trị trùng ⇒ **khoá cuối thắng**, giữ vị trí xuất hiện đầu; khoá/giá trị bất kỳ; `filter(m, f)`: giữ cặp khi `f(k, v)` trả `true`, giữ thứ tự; lambda phải đủ 2 tham số (sai ⇒ `VS0401`), tham số chú thích sai kiểu ⇒ `VS0412`, `f` trả không phải `bool` ⇒ trap `VS0501`) |
+| `std.str` | `split rsplit splitn split_once rsplit_once split_inclusive split_terminator join upper lower title trim trim_start trim_end trim_matches trim_start_matches trim_end_matches replace remove_prefix remove_suffix replace_first replace_last replace_n reverse escape_html parse_int parse_int_or parse_float parse_float_or parse_bool_or repeat starts_with ends_with contains strip_prefix strip_suffix find rfind count matches lines split_whitespace pad_left pad_right center byte_len char_at char_count slice is_empty is_ascii is_ascii_digit is_ascii_alphabetic is_ascii_alphanumeric is_ascii_whitespace is_alphabetic is_blank parse_bool to_fixed chars from_chars` (`parse_bool` chỉ đúng `true`/`false`; `to_fixed(f, n)` với `n` trong `0..=17`, `Err` dữ liệu ngoài miền, làm tròn nhị phân, `NaN`/`±inf` in `NaN`/`inf`/`-inf`; `chars` tách **scalar Unicode** (không grapheme), `from_chars` ghép và đòi đúng 1 scalar/phần tử, sai ⇒ `Err` nêu chỉ số; **ST-518a**: `slice(s, start, end)` nửa mở theo **scalar Unicode**, âm tính từ cuối, clamp `0..=char_count`, `start >= end` ⇒ `""` — **không trap**) |
+| `std.list` | `sort sort_by take drop min_by max_by remove_at drop_last repeat split_at insert sum_by take_last first last all any find position stdev count take_while drop_while slice chunk chunks_exact windows concat flatten reverse unique dedup zip min max min_max sum product mean median sum_float min_float max_float is_empty index_of last_index_of contains binary_search frequency group_by partition sort_desc sort_by_desc reduce` (`dedup` khử trùng phần tử kề nhau; `min_max` trả `(min, max)?`, rỗng ⇒ `None`; `frequency` đếm theo `==` cấu trúc, giữ thứ tự xuất hiện đầu; `group_by(xs, f)` gọi `f` một lần/phần tử, khoá **phải `str`**, giữ thứ tự khoá xuất hiện đầu; `partition(xs, f)` với `f` trả `bool`, trả `[đúng, sai]` giữ thứ tự; `sort_desc`/`sort_by_desc` là bản **giảm dần ổn định** của `sort`/`sort_by`, cùng phép so và cùng trap phần tử không so được; `reduce(xs, init, f)` fold **trái**, gọi `f(acc, x)` một lần/phần tử, rỗng ⇒ `init`; `f` phải trả **cùng kiểu** với `init` — lambda chú thích lệch kiểu ⇒ `VS0412`, lambda chưa chú thích bị trap `VS0501` tại runtime; `sum`/`product` rỗng ⇒ `0`/`1`, tràn (kể cả trung gian) ⇒ trap `VS0507`; `sum_float` rỗng ⇒ `0.0`, NaN lan truyền; `min`/`max` rỗng hoặc gặp NaN ⇒ trap `VS0501`; `mean` rỗng ⇒ `None` (NaN lan truyền), `median`/`min_float`/`max_float` rỗng-NaN ⇒ `None`; `take`/`drop` với `n` âm ⇒ trap `VS0501`, `n=0` ⇒ rỗng; **ST-518a**: `slice(xs, start, end)` nửa mở theo **phần tử**, âm tính từ cuối, clamp `0..=len`, `start >= end` ⇒ `[]` — **không trap**, khác `take`/`drop`) |
+| `std.map` | `keys keys_sorted values values_sorted merge remove insert get get_or is_empty contains_key invert filter from_entries` (`get` vắng khoá ⇒ `None` (không trap); `insert(m, k, v)`: upsert — khoá cũ giữ vị trí + cập nhật giá trị, khoá mới nối cuối; map gốc không đổi; gán lại đúng ô (`m = m.insert(k, v)` / `m = map.insert(m, k, v)`) tách ô nên upsert **tại chỗ O(1)** (alias khác vẫn giữ bản cũ); `invert`: giá trị → khoá; giá trị trùng ⇒ **khoá cuối thắng**, giữ vị trí xuất hiện đầu; khoá/giá trị bất kỳ; `filter(m, f)`: giữ cặp khi `f(k, v)` trả `true`, giữ thứ tự; lambda phải đủ 2 tham số (sai ⇒ `VS0401`), tham số chú thích sai kiểu ⇒ `VS0412`, `f` trả không phải `bool` ⇒ trap `VS0501`) |
 | `std.json` | `encode encode_lines decode decode_lines encode_pretty get_path get_path_str get_path_list get_path_map set_path remove_path set_pointer remove_pointer get_path_int get_path_bool get_path_float pointer_str pointer_int pointer_bool pointer_float as_str as_int as_float as_bool as_list as_map is_null pointer merge_patch` (helper trên `Json`; `get_path` dot-path `a.b.0`, gốc rỗng, sai/thiếu ⇒ `None`; `as_int` chỉ `Num(Int)`, `as_float` nhận cả `Num(Int)`/`Num(Float)` hữu hạn; `as_list`/`as_map` trả `Option`; `pointer` RFC 6901 (`~0`/`~1`, `""` gốc, chỉ số chính tắc), `merge_patch` RFC 7386 (`Null` trong patch ⇒ xoá khoá); `decode_lines` NDJSON: bỏ dòng trắng, parse strict từng dòng, lỗi nêu **dòng vật lý 1-based**, all-or-nothing, BOM bị từ chối) |
-| `std.time` | `now_ms monotonic_ms format format_utc parse_utc from_utc sleep_ms parse_duration format_duration` (thuần UTC, lịch Gregory dải `0000..=9999`, ISO-8601 + offset `±HH:MM`; `sleep_ms` **sync-only**, validate âm/trần 24 h, frame async ⇒ `Err` dữ liệu — không block scheduler; `parse_duration` nhận `1h30m`/`500ms` (d/h/m/s/ms, số nguyên không âm), `format_duration` dạng gọn tất định) |
-| `std.crypto` | `sha256 sha256_bytes sha512 sha512_bytes hmac_sha256 hmac_sha512 ct_eq hex_encode hex_decode` (SHA-256/SHA-512, RFC 2104 HMAC, so sánh thời gian hằng; hex thường) |
+| `std.time` | `now_ms monotonic_ms format format_utc parse_utc parse_with from_utc sleep_ms parse_duration format_duration weekday add_days parts` (thuần UTC, lịch Gregory dải `0000..=9999`, ISO-8601 + offset `±HH:MM`; `weekday`/`add_days`/`parts` theo `ADR-017`/`VD-765`, không cần tzdb; `sleep_ms` **sync-only**, validate âm/trần 24 h, frame async ⇒ `Err` dữ liệu — không block scheduler; `parse_duration` nhận `1h30m`/`500ms` (d/h/m/s/ms, số nguyên không âm), `format_duration` dạng gọn tất định) |
+| `std.crypto` | `sha256 sha256_bytes sha512 sha512_bytes hmac_sha256 hmac_sha512 ct_eq hex_encode hex_decode random_bytes random_token uuid_v4` (SHA-256/SHA-512, RFC 2104 HMAC, so sánh thời gian hằng, hex thường; CSPRNG `random_bytes`/`random_token`/`uuid_v4` đọc `/dev/urandom` trên Unix (`ADR-015`/`VD-765`), Windows/WASI trả `VS0604`) |
 | `std.hash` | `crc32` (CRC-32/ISO-HDLC IEEE, cùng giá trị Python `zlib.crc32`; không dùng cho bảo mật) |
 | `std.net` | `listen connect read write accept close close_listen local_addr accept_timeout connect_timeout` (TCP **chỉ loopback** `localhost`/`127.0.0.0/8`/`::1` qua `cap[Net]`, thiếu host/cap ⇒ `VS0604`; tay cầm mờ `C<n>`/`L<n>`; `connect` mặc định **1000 ms** (`connect_timeout(addr, ms)`), `accept` mặc định **chặn vô hạn** (`accept_timeout(h, ms)`), `read(h, max_bytes, timeout_ms)` trả `str` UTF-8 lossy, `max_bytes` ≤ **8 MiB** nếu không `Err`, **EOF ⇒ `Ok("")`**; `write(h, str)` ghi UTF-8; `close` đóng cả kết nối lẫn listener; mọi lỗi mạng ⇒ `Err(Error)` dữ liệu) |
-| `std.http` | `get get_json get_json_timeout head get_timeout head_timeout get_resp get_resp_timeout request request_timeout post post_json put patch delete` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; giải nén `Content-Encoding: gzip` có trần chống zip-bomb `MAX_HTTP` trên cả sync H1, async H1 & H2 + HTTP/1.1 keep-alive pool theo phiên; `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô; **v2**: `HttpResp = {status: int, headers: map[str,str], body: str}`, `request`/`get_resp` trả `Ok` cho **mọi** mã HTTP và **không tự theo redirect** (an toàn cho POST/PUT/PATCH/DELETE), `post_json` đặt `Content-Type: application/json`, thân request ≤ 8 MiB, header chống CR/LF; method mới trên đường async trả `Err` rõ, không fallback blocking) |
+| `std.http` | `get get_json get_json_timeout head get_timeout head_timeout get_resp get_resp_timeout request request_timeout post post_json put patch delete serve serve_once resp json` (HTTP/1.1 & HTTP/2; `http://` chỉ loopback, `https://` qua TLS; giải nén `Content-Encoding: gzip` có trần chống zip-bomb `MAX_HTTP` trên cả sync H1, async H1 & H2 + HTTP/1.1 keep-alive pool theo phiên; `res.headers` kiểu `map[str, str]` áp **last-wins** cho header trùng tên, cookie jar nội bộ vẫn xử lý đủ toàn bộ `Set-Cookie` thô; **v2**: `HttpResp = {status: int, headers: map[str,str], body: str}`, `request`/`get_resp` trả `Ok` cho **mọi** mã HTTP và **không tự theo redirect** (an toàn cho POST/PUT/PATCH/DELETE), `post_json` đặt `Content-Type: application/json`, thân request ≤ 8 MiB, header chống CR/LF; server `serve`/`serve_once`/`resp`/`json` theo `ADR-018`/`VD-766`/`VD-779`; method mới trên đường async trả `Err` rõ, không fallback blocking) |
 | `std.sqlite` | `open open_with close execute execute_batch query query_one row_maps as_int as_str as_float explain tables table_exists index_exists columns indexes index_columns primary_keys schema_sql data_version schema_version user_version application_id journal_mode database_list last_insert_rowid changes begin commit rollback in_transaction` |
 | `std.math` | `abs abs_int min_int max_int clamp_int signum_int min max clamp floor ceil round signum trunc sqrt pow exp ln log10 log2 sin cos tan tanh sinh cosh asinh acosh atanh exp2 asin acos atan atan2 cbrt hypot is_nan is_inf is_finite pi e gcd lcm is_prime` (thuần `f64`/`i64`, 0 host; `abs_int(i64::MIN)` trap `VS0507`, `clamp` không panic; `gcd`/`lcm` nhận `i64::MIN` qua `unsigned_abs`, `gcd`/`lcm` tràn ⇒ trap `VS0507`; `min`/`max` theo minNum (một đối số `NaN` ⇒ đối số còn lại), `clamp`/`abs` lan truyền `NaN`; `is_prime` Miller–Rabin **tất định** 12 cơ số, đúng mọi `u64`, âm/0/1 ⇒ `false`) |
 | `std.base64` | `encode encode_url decode decode_url encode_str decode_str` (bảng chuẩn có padding + URL-safe không padding; decode sai trả `Err`, encode/encode_url trả `Result` (byte ngoài 0..=255 là `Err`)) |
@@ -902,7 +907,7 @@ trên **27 module**):
 | `std.semver` | `is_valid compare` (SemVer 2.0.0: `major.minor.patch` không leading zero, prerelease `-`, build `+`; `is_valid` chỉ kiểm cú pháp; `compare` trả `Result[int, Error]` với `-1/0/1` theo **thứ tự ưu tiên**, bỏ qua build metadata; chuỗi không hợp lệ ⇒ `Err` dữ liệu) |
 | `std.log` | `debug info warn error with_fields` (ghi **stderr** qua `IoHost`; lọc `VIS_LOG_LEVEL` debug<info<warn<error/off, mặc định info, sai ⇒ `Err`; `VIS_LOG_FORMAT=text|json`, mặc định text, sai ⇒ `Err`; text `[level] msg k=v` fields sắp khoá, json `{"level","msg","fields"}` một dòng; **không timestamp**; thiếu host ⇒ `VS0604`) |
 | `std.args` | `parse help` (`parse(argv, spec) -> Result[Json, Error]`: spec `"long|short:kind=default"` với `kind ∈ flag/str/int/float`; trả `Json.Obj {positionals: Arr[Json.Str], flags: Obj{bool}, values: Obj{Json}}`; `--` dừng, `--k=v`/`--k v`/`-sV`/`-s V`/gộp `-abc`; lỗi unknown/thiếu giá trị/sai kiểu ⇒ `Err(Error)`; `help(program, spec) -> str` tất định theo thứ tự spec) |
-| `std.proc` | `run`, `run_with` (chạy chương trình ngoài **không qua shell** qua `Host::ngoai_day_du`; `run(cmd, args, stdin)` trả `Result[map[str,str], Error]` với `stdout/stderr/code/ok`, `code`/`ok` dạng chuỗi; `run_with(cmd, args, stdin, cwd, env)` đặt thêm thư mục làm việc và biến môi trường, `cwd=""` ⇒ giữ nguyên; exit ≠ 0 vẫn `Ok`; timeout/allowlist/cap stdin do host; thiếu host/`cap[Proc]` từ chối ⇒ `VS0604`; frame async ⇒ `Err` dữ liệu (không block scheduler); `--no-extern` tắt) |
+| `std.proc` | `run`, `run_with`, `pid`, `exit` (chạy chương trình ngoài **không qua shell** qua `Host::ngoai_day_du`; `run(cmd, args, stdin)` trả `Result[map[str,str], Error]` với `stdout/stderr/code/ok`, `code`/`ok` dạng chuỗi; `run_with(cmd, args, stdin, cwd, env)` đặt thêm thư mục làm việc và biến môi trường, `cwd=""` ⇒ giữ nguyên; `pid()`/`exit(code)` theo `ADR-016`/`VD-765`; exit ≠ 0 vẫn `Ok`; timeout/allowlist/cap stdin do host; thiếu host/`cap[Proc]` từ chối ⇒ `VS0604`; frame async ⇒ `Err` dữ liệu (không block scheduler); `--no-extern` tắt) |
 | `std.regex` | `is_valid is_match find find_all group replace_first replace_all split captures captures_all escape` (qua `regex-lite` 0.1.9 — ngoại lệ dependency đã duyệt `VD-521`; mẫu hỏng ⇒ `Err` dữ liệu trừ `is_valid` trả `false`; `replace_*` hỗ trợ `$1`/`${name}`; `split` giữ đoạn rỗng ở biên; `captures`/`captures_all` trả nhóm bắt (nhóm 0 = toàn khớp, nhóm không tham gia ⇒ `None`, không khớp ⇒ list rỗng); `escape` escape 19 ký tự meta của `regex-lite` để dùng literal) |
 | `std.csv` | `parse encode parse_with encode_with column column_index records encode_records` (RFC 4180 dấu phẩy; quote kép `""`, field chứa `,`/`"`/CR/LF; CRLF hoặc LF; BOM UTF-8 bỏ qua; `parse` lỗi quote/UTF-8 ⇒ `Err` dữ liệu; `encode` dùng CRLF, không thêm CRLF cuối; `parse_with`/`encode_with` nhận delimiter một ký tự (không `"`/CR/LF/NUL), sai ⇒ `Err`) |
 | `std.url` | `encode decode parse parse_query build_query join` (percent-encode giữ unreserved RFC 3986 `A-Z a-z 0-9 - . _ ~`, byte khác ⇒ `%XX` chữ hoa; `decode` không đổi `+`, lỗi `%`/UTF-8 ⇒ `Err`; query dùng `+` = space, last-wins, `build_query` sắp khoá tất định; `parse` trả map 7 thành phần `scheme/userinfo/host/port/path/query/fragment` (thiếu ⇒ chuỗi rỗng, port sai ⇒ `Err`); `join` theo RFC 3986 §5.2, base phải tuyệt đối) |
@@ -910,9 +915,10 @@ trên **27 module**):
 | `std.env` | `get has vars os arch home_dir temp_dir get_or require parse` (native qua `EnvHost`; `get`/`home_dir` trả `str?` — thiếu biến **hoặc** giá trị non-UTF-8 ⇒ `None`; `vars` sắp theo tên; `temp_dir` trả `Result[str, Error]`; `get_or` mặc định khi thiếu; `require` thiếu ⇒ `Err`; `parse` đọc `.env` (comment `#`, `export`, quote đơn/kép, escape, trùng khoá last-wins) ⇒ `Result[map[str,str], Error]`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.io` | `eprint eprintln is_tty read_line read_stdin` (native qua `IoHost`; ghi **stderr thật**, không đụng buffer `stdout`; `is_tty` xét **stdout** — pipe/tệp ⇒ `false`; `read_line` đọc một dòng (bỏ `\n` rồi `\r` cuối; EOF trả `Ok("")`; trên WASM đọc từ hàng đợi nhập do host truyền vào); `read_stdin` đọc tới EOF, cap 8 MiB, UTF-8 lossy, frame async ⇒ `Err` dữ liệu cho cả hai hàm đọc; thiếu IoHost ⇒ `VS0604`) |
 
-Method sugar (`s.f(args)` ≡ `str.f(s, args)` cho hàm nhận `str` đầu) có cho `str`, `list`, `map`;
-`std.*` chỉ nhận đối số **vị trí**, không nhận `--named`. Riêng `set[T]` (13 phương thức) và `stream[T]`
-(7 phương thức) là phương thức nội tại của kiểu, không thuộc bảng `std.*`.
+Method sugar (`s.f(args)` ≡ `str.f(s, args)` cho hàm nhận kiểu đó đầu) có cho `str`, `list`, `map`,
+`bytes` (`ST-816`); `std.*` chỉ nhận đối số **vị trí**, không nhận `--named`. Riêng `set[T]` (13
+phương thức), `stream[T]` (**8** phương thức), `Option[T]` (9 phương thức) và `Result[T, E]` (11
+phương thức) là phương thức nội tại của kiểu, không thuộc bảng `std.*`.
 
 ---
 
@@ -1039,7 +1045,7 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 - `vis cache --path` in thư mục cache (`$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`).
 - `vis cache --clear` xoá tệp cache; in số tệp đã xoá ra stderr.
 - Cache khoá theo **hash closure**: nội dung tệp chính + phụ thuộc + phiên bản compiler
-  (`PHIEN_BAN` = `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-2026-12-11`) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
+  (`PHIEN_BAN` = `0.5.0+v050-2026-12-14-optresult-pipe-in-slice-ctor-enum-repl2-msgid-lspmatch`) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
   `load_verified` **và** đối chiếu `source_hash` của VBC1 với nguồn hiện hành để chặn tráo artifact
   `.vbc` — bytecode hỏng/lệch tự biên dịch lại, không bao giờ chạy chưa xác minh.
 
@@ -1190,9 +1196,9 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký thư viện chuẩn trên `main` (**401** hàm / 27 module; bản phát hành `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn trên `main` (**419** hàm / 27 module; bản phát hành `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
-- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.4.0`, SemVer `0.x`).
+- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.4.0` công khai, chuẩn bị `v0.5.0`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
 
 ---
@@ -1201,16 +1207,16 @@ Bản này **không** thay thế:
 
 Mục này **không** mô tả tính năng như đã có. Đây là các hạng mục thiết kế **chưa** được triển khai
 tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **rà soát lại tại mốc `v0.4.0`
-(2026-12-11)**: hai ứng viên lệch tiềm năng đã kiểm và khớp đặc tả — `path(x)` đúng là chưa hỗ trợ
+(2026-12-11) và mốc chuẩn bị `v0.5.0` (2026-12-13)**: hai ứng viên lệch tiềm năng đã kiểm và khớp đặc tả — `path(x)` đúng là chưa hỗ trợ
 (`VS0501` khi đã `use std.path`); literal `150` là `int`, không phải `percent` (percent cần dạng
 `150pct`), và tràn biểu diễn lúc chạy báo `VS0507` (exit `101`). Cột trạng thái dưới đây giữ mốc
-`v0.1.0` gốc; các hàng đã có ở `v0.4.0` được ghi rõ trong cột ghi chú.
+`v0.1.0` gốc; các hàng đã có ở `v0.4.0`/`v0.5.0` được ghi rõ trong cột ghi chú.
 
 | Hạng mục | Trạng thái thực tế (`v0.1.0`) | Ghi chú |
 |---|---|---|
 | `ref[T]`, `weak[T]` | Parser nhận cú pháp; tyck báo `VS0303` “chưa hỗ trợ” | `ref(expr)` được chấp nhận và **hạ như chính expr**; không có tham chiếu/ô nhớ |
-| `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (7 phương thức lõi) và `for` lười trên range **đã có**; không có kiểu `Future`/`Iterator` tổng quát |
-| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`from_utc` bên cạnh `now_ms`/`monotonic_ms` (biểu diễn epoch `int` ms) |
+| `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (**8** phương thức lõi) và `for` lười trên range **đã có**; không có kiểu `Future`/`Iterator` tổng quát |
+| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`parse_with`/`from_utc`/`weekday`/`add_days`/`parts` bên cạnh `now_ms`/`monotonic_ms` (biểu diễn epoch `int` ms) |
 | `scope` structured concurrency | `scope` chỉ là khối có nhãn; task không bị huỷ theo scope | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát / cancel cây |
 | `spawn` biểu thức phức tạp | Chỉ nhận lời gọi hàm/phương thức `async` | `spawn f` không gọi là lỗi cú pháp/kiểu |
 | `async` trait method | Bị từ chối `VS0201` tại parser (chưa tới kiểm kiểu) | Chỉ hỗ trợ `async` cho `fn` cấp tệp, `impl`, và `cmd` |
@@ -1218,7 +1224,7 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 | `std.text`, `std.coll`, `std.stream`, `std.fmt`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi; `stream[T]` dùng phương thức nội tại, không phải module `std.stream` |
 | `std.fs`/`std.path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh và chú thích `cap` |
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi `std.*` |
-| `if let v = x` irrefutable | Được chấp nhận (không báo lỗi) | Khác thiết kế “phải là pattern” |
+| `if let v = x` irrefutable | Được chấp nhận (không báo lỗi) | Khác thiết kế “phải là pattern” (dự kiến cấp cảnh báo `VS0418` ở `v0.6.0`) |
 | `let xs = []`/`let m = {}` | Chấp nhận khi có chú thích đích, rỗng-sinh-từ-rỗng, hoặc suy từ generic; phần tử `{error}` không nguồn generic tới kiểu cuối bị chối `VS0412` | Gợi ý chú thích kiểu tại điểm khai báo (cổng kiểu-cuối ST-514i/m/n; xem §4.3) |
 | `vis plugin` liên kết tĩnh | ABI V2 (`vis-plugin-abi`) + macro có sẵn, nhưng bản `vis` phát hành không đăng ký sẵn plugin tĩnh | Cần bản build tuỳ biến |
 | `vis lsp` đặc tả giao thức đầy đủ | Mô tả tính năng ở mức CLI; chưa có tài liệu JSON-RPC độc lập | Dùng nguồn `crates/vis-lsp` làm tham chiếu |
@@ -1228,24 +1234,30 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Mọi thay đổi ngữ nghĩa hoặc mở rộng
 từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md`).
 
-### 12.1 Phạm vi phát hành `v0.4.0` & định hướng `0.x`
+### 12.1 Phạm vi phát hành `v0.4.0` (công khai) → chuẩn bị `v0.5.0` & định hướng `0.x`
 
-**`ViScript v0.4.0`** là bản phát hành hiện hành (SemVer `0.x`, xem hợp đồng chi tiết tại
-[`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
+**`ViScript v0.4.0`** là bản phát hành công khai hiện hành; nhánh `main` đang chuẩn bị **`v0.5.0`**
+(SemVer `0.x`, xem hợp đồng chi tiết tại [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
 
-- **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (7 phương
-  thức lõi), `dyn Trait` / `list[dyn Trait]` (dispatch tra tên kiểu + method, 0 `unsafe`),
-  `Error.span: Span?` (`e.span?.to_str()`),
-  `int(x)`/`float(x)`, pattern enum tiền tố `Shape.Circle(r)`, `cmd` tự sinh `--help`/`-h`,
-  `NamePolicy::Strict` mặc định.
+- **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương
+  thức lõi gồm `filter_map`), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi
+  `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`),
+  `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()`
+  (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]` (`ST-822`), `Config()` mặc định + unit
+  variant theo `expect` (`ST-823`), `dyn Trait` / `list[dyn Trait]` (dispatch tra tên kiểu + method,
+  0 `unsafe`), `Error.span: Span?` (`e.span?.to_str()`), `int(x)`/`float(x)`, pattern enum tiền tố
+  `Shape.Circle(r)`, `cmd` tự sinh `--help`/`-h`, `NamePolicy::Strict` mặc định.
 - **Đồng thời & Bộ nhớ**: `chan[T](0)` rendezvous + wait-set drain, bộ lập lịch M:N `StealPool`
   (`VIS_WORKERS`), `SendValue`/`SharedChan`, `Rc + CycleTracker` thu hồi chu trình cục bộ (0 `unsafe`),
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
   `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 401` (gồm `std.time` UTC, `std.crypto`, `std.hash`, `std.math`, `std.base64`,
-  `std.env`, `std.io`, `std.bytes`), `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
-  `vis doc` thư mục/`--public-only`, LSP + VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 419` / 27 module (gồm
+  `std.time` UTC/dân dụng, `std.crypto` + CSPRNG Unix, `std.http` client & server, `std.proc` +
+  `pid`/`exit`, `std.hash`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.bytes`),
+  `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
+  `vis doc` thư mục/`--public-only`/`--std`, REPL v2, chẩn đoán đa ngữ `MsgId` (`--lang`), LSP +
+  VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 
 Các hạng mục chưa làm ở bảng §12 sẽ được đánh giá và bổ sung dần qua các mốc `0.x` kèm ghi chú rõ
 trong `CHANGELOG.md`.

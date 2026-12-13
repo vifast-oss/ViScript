@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-845` · **Pha A xong · Pha 1 Core Soundness ST-806..810 ĐÃ ĐÓNG · Sóng E ST-811..826 ĐÃ XONG · tag/release PAUSED · API-STD 419/27 module · `1361` QUEUE (cuối `ST-826` DONE) · cổng `VD-289` phát triển kiến trúc**)
+# Trạng thái hiện hành ViScript (`VD-862` · **Pha A xong · Pha 1 Core Soundness ST-806..810 ĐÃ ĐÓNG · Sóng E ST-811..826 ĐÃ XONG · A0 chốt `VD-850..862` (Conditional GO `v0.5.0`, chưa tag) · API-STD 419/27 module · `1361` QUEUE (cuối `ST-826` DONE) · cổng `VD-289` phát triển kiến trúc**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,7 +28,7 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | tip **R160** (`ST-811..826`, `VD-846..849` + số 850..859 chờ A0) | **ỔN ĐỊNH** | Sóng E hoàn tất: `ST-811..826` (SO-NO, pipe/`in`/slice/format, REPL v2, `MsgId`/`--lang`, LSP) + hậu-kiểm `ST-815` (HOF kiểm tham số closure/hàm, đóng lỗ hổng `and_then`/`map_err`). `1361` QUEUE, `API-STD = 419/27`, `vis-parity-sem --with-conformance` 1088/0, `vis-diff 100k` lech=0; **3-OS đủ bằng chứng**: Linux `gate-final-r160`; macOS `gate-macos-full5` 4875/4875 tại `007cb5ab`; Windows `gate-windows-full3` rc=0 tại `cb4c6b62` (lượt này **chưa đo** WASI runtime; sem 385/390 do 5 oracle cũ). Code `cb4c6b62..tip` chỉ đổi md/html/json; test mục tiêu cần chạy lại khi có mã mới. Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**. |
+| **`main`** | tip **R160 + A0 `VD-850..862`** (`ST-811..826` DONE) | **ỔN ĐỊNH · CONDITIONAL GO `v0.5.0`** | Sóng E hoàn tất (`SO-NO = 0/246`, `1361` QUEUE, `API-STD = 419/27`, `vis-parity-sem --with-conformance` 1088/0, `vis-diff 100k` lech=0); A0 đã chốt đủ 10/10 mục `R160 §6` (`VD-850..862`, `SPEC.md` 419/27 & `SPEC-lex.md` đồng bộ). Agent 2 thực thi chặng đóng băng `ST-827..828` (tắt quick-fix `VS0402`, vá `vis-release` date, áp 5 dòng WASI oracle, tái kiểm 3-OS trên `H_code`, đóng gói 13 asset) theo [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md). Release công khai vẫn `v0.4.0`; tag `v0.5.0` chờ xác nhận cuối sau khi 13 asset kiểm sống xong. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |

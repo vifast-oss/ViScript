@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-845`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-862`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **838** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **851** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -852,3 +852,16 @@
 | VD-847 | ST-812: `const` nâng `Option` một lớp như `let` + dọn thông điệp lỗi thời (Agent 2, 2026-12-13) | đã chốt | 11097 |
 | VD-848 | ST-813: đóng `#225`/`#237`/`#250` và `#234` “không làm có lý do” (Agent 2, 2026-12-13) | đã chốt | 11110 |
 | VD-849 | ST-813b: mở rộng bộ sinh `vis-diff` cho generic / `dyn` / `Option`-`Result` (Agent 2, 2026-12-13) | đã chốt | 11126 |
+| VD-850 | ST-817: pipe `|>` đa đối số và placeholder `_` (Agent 0, 2026-12-13) | đã chốt | 11136 |
+| VD-851 | ST-818: `with` lồng đường dẫn chấm `a with b.c.d: 1` (Agent 0, 2026-12-13) | đã chốt | 11147 |
+| VD-852 | ST-819: format spec nội suy mở rộng (Agent 0, 2026-12-13) | đã chốt | 11156 |
+| VD-853 | ST-820: nối dòng chuỗi `.method()` / `?.method()` ở chế độ script (Agent 0, 2026-12-13) | đã chốt | 11166 |
+| VD-854 | ST-821: toán tử `in` / `not in` (Agent 0, 2026-12-13) | đã chốt | 11175 |
+| VD-855 | ST-822: cắt lát `xs[a..b]` / `xs[..b]` / `xs[a..]` / `xs[a..=b]` (Agent 0, 2026-12-13) | đã chốt | 11185 |
+| VD-856 | ST-823: `Config()` toàn mặc định và unit variant trần theo kiểu đích (Agent 0, 2026-12-13) | đã chốt | 11195 |
+| VD-857 | ST-824: REPL thế hệ 2 (Agent 0, 2026-12-13) | đã chốt | 11205 |
+| VD-858 | ST-825: chẩn đoán đa ngữ `MsgId` và chốt chính sách fallback cho `v0.5.0` (Agent 0, 2026-12-13) | đã chốt | 11215 |
+| VD-859 | ST-826: LSP nâng cao, VSIX closure và quyết định TẮT quick-fix `VS0402` cho `v0.5.0` (Agent 0, 2026-12-13) | đã chốt | 11229 |
+| VD-860 | Chốt 5 mục kỹ thuật A0 trước đóng băng `v0.5.0` (`R160 §6 #3, #5, #7, #8, #9` + `visup update`) (Agent 0, 2026-12-13) | đã chốt | 11244 |
+| VD-861 | Đồng bộ `docs/SPEC.md` và `docs/SPEC-lex.md` cho mốc chuẩn bị `v0.5.0` (`R160 §6 #4`) (Agent 0, 2026-12-13) | đã chốt | 11266 |
+| VD-862 | Mở khoá CÓ ĐIỀU KIỆN (Conditional GO) cho chặng đóng băng & phát hành `v0.5.0` (`R160 §6 #1, #10`) (Agent 0, 2026-12-13) | đã chốt | 11278 |

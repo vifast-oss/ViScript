@@ -1,168 +1,139 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Tối ưu & Thực thi Phát hành ViScript (`ST-811 → v0.5.0 → v0.6.0 → v1.0.0`)
+# Kế hoạch Tối ưu & Thực thi Phát hành ViScript (`ST-827 → v0.5.0 → v0.5.1 → v0.6.0 → v1.0.0`)
 
-> **Vai trò tệp**: Bản bàn giao thực thi trực tiếp cho **Agent 2** (tiếp nối [`KE-HOACH-v0.5-v1.0.md`](KE-HOACH-v0.5-v1.0.md) sau khi Pha A, Pha B, ổn định fuzz `ST-804..805` và nửa đầu Pha 1 Core Soundness `ST-806..810` đã hoàn tất).
-> **Ngày lập**: 2026-12-13 · **Báo cáo mốc**: [`reports/R159-viscript.md`](reports/R159-viscript.md) · **Uỷ quyền kiến trúc**: Chủ dự án duyệt lộ trình 4 pha (*Core → Cú pháp & Công thái học → Hiệu năng → Thư viện & Ứng dụng*) và uỷ quyền tự chốt giải pháp tối ưu (kể cả thay thế/nâng cấp `VBC1` nếu thật sự cần).
-> **Luật bất biến**: 0 `unsafe` (R2) · 1 dep ngoài duy nhất `regex-lite` (`VD-521`) · `size_of::<Value>() == 32` · `R8 ≤ 40` (hiện `37/40`, **cấm thêm tệp `.rs` cấp 1** dưới `crates/*/tests/`, mọi test mới đặt trong thư mục con `tests/<domain>/`) · `R1-mềm ≤ 1.000` (chỉ allowlist `fast_exec.rs` 1.130) / `R1-cứng ≤ 1.500` · commit tiếng Việt có dấu UTF-8 (`VD-453`) · tách `[ST-###]` mã khỏi `[ST-00]` sổ (`VD-279`) · **tag/release giữ PAUSED** (`VD-600`/`VD-640`) tới khi chủ dự án bật khoá.
-
----
-
-## 0. Mốc bàn giao hiện tại (đã hoàn tất & kiểm chứng xanh)
-
-| Task | Commit | Nội dung chính | Kết quả kiểm chứng |
-|---|---|---|---|
-| **ST-806** | `37900f9d` | Tách dự phòng R1-mềm: `lower/expr.rs` (999→786) → `lower/expr/khoi.rs`; `vm_frame.rs` (985→766) → `vm_frame/vong_pt.rs` | 0 đổi hành vi, `vis-dev check` PASS |
-| **ST-807** | `d384866c` | Sửa chẩn đoán lỗi thời (`enumerate` → gợi ý `xs.enumerate()`); gỡ `cap`/`set`/`stream` khỏi danh sách "ngoài VS0"; báo `VS0303` rõ khi kiểu tham số thiếu đối số | `vi-du-smoke` 256/256, `vis-diff 100k` lech=0 |
-| **ST-808** | `8a7d2ef3` | Định kiểu `self` thật cho mọi `impl` không-generic + kiểm kiểu đầy đủ phép gán trong phương thức + `match self` xét hết (`VS0402`) | `lang_it` 731/731, `vm_it` 57/57, `parity-sem` 514/0 |
-| **ST-809** | `a94bf335` | **Đóng `#235`**: tra `sym` phương thức `impl` O(1) theo `Span` (bỏ `.find()`); vá phòng thủ `#225` bịt khe `VS0302` xuyên module khi `diff_type_same_name` | `types_it` 229/229, `lang_it` 733/733, `parity-sem` 514/0 |
-| **ST-810** | `c3c988a0` | **Đóng `#249`**: ràng buộc generic `[T: Trait + ...]` (parser, HIR, lower, tyck); kiểm call-site + `type`/`enum` instantiation; gọi method trên `T` có bound; upcast `T → dyn Trait`; `impl Box[T]` kế thừa bound; `static_ty` cho trường `TypeRef` | `lang_it` 739/739, `bytecode_it` 110/110, `vm_it` 57/57, `vi-du-smoke` 256/256, `vis-diff 100k` `lech=0`, `parity-sem` 0 lệch |
-
-**Sổ nợ `SO-NO.md` sau `ST-810`**: `252 = 4 mở (#225, #234, #237, #250) / 243 đóng / 0 VS3 / 4 không làm / 1 điều hướng`.
+> **Vai trò tệp**: Bản kế hoạch thực thi cập nhật cho **Agent 2** sau khi hoàn tất trọn vẹn **Pha 1 Core Soundness (`ST-806..813`, `SO-NO = 0/246`)** và **Pha 2 Cú pháp & Công thái học Sóng E (`ST-814..826`)**, cùng gói duyệt đầy đủ của Agent 0 tại **`VD-850..VD-862`** (`R160 §6` đã giải quyết **10/10** mục — **0 chặn A0 còn lại**).
+> **Ngày cập nhật**: 2026-12-13 · **Báo cáo mốc**: [`reports/R160-viscript.md`](reports/R160-viscript.md) · **Chế độ phát hành**: **Mở khoá CÓ ĐIỀU KIỆN (`VD-862`)** cho chặng đóng băng `v0.5.0` (~1 ngày).
+> **Luật bất biến**: 0 `unsafe` (R2) · 1 dep ngoài duy nhất `regex-lite` (`VD-521`) · `size_of::<Value>() == 32` · `VBC1 VERSION = 2` · `API-STD = 419/27` · `API-CODES = 57` · `R8 ≤ 40` (hiện `37/40`, **cấm thêm tệp `.rs` cấp 1** dưới `crates/*/tests/`) · `R1-mềm ≤ 1.000` (allowlist duy nhất `fast_exec.rs` 1.130) · commit tiếng Việt có dấu UTF-8 (`VD-453`) · tách `[ST-###]` mã khỏi `[ST-00]` sổ (`VD-279`).
 
 ---
 
-## 1. Các quyết định kiến trúc đã chốt (Agent 2 thực thi thẳng, không chờ hỏi)
+## 0. Tổng kết đã hoàn thành & Gói quyết định A0 (`VD-850..VD-862`)
 
-1. **Ngữ nghĩa `push` / `add` / `insert` (K3)**:
-   - Giữ mô hình **giá trị CoW** nhất quán, đồng thời bảo toàn tương thích mã cũ: `var xs; xs.push(v)` chỉ tự ghi ngược (auto-writeback) khi nằm ở **vị trí câu lệnh độc lập (`HStmt::Expr`)**. Khi dùng làm **biểu thức** (`let ys = xs.push(v)`), trả danh sách mới và **không** làm đổi ngầm `xs`!
-   - Bổ sung cảnh báo tĩnh **`must_use`** (không chặn biên dịch) khi gọi các phương thức thuần trả về giá trị mới (`set.add`, `set.remove`, `map.insert`, `map.remove`, `str.trim`, `list.push` trên biến `let` bất biến…) ở vị trí câu lệnh mà bỏ kết quả.
-2. **Biểu diễn bytecode `VBC1`**:
-   - Toàn bộ **Pha 1 (`ST-811..813`)** và **Pha 2 (`ST-814..826`)** giữ **`VBC1 VERSION = 2` (0 đổi bytecode)** bằng cách desugar ở Lowerer (`|>`, `with b.c`, `in`, slicing) và tận dụng `CallMethod` sẵn có (`Option`/`Result` methods, `Bytes` sugar).
-   - **Chỉ** nâng `VBC1 VERSION = 2 → 3` (hoặc thay thế cấu trúc bytecode) ở **Pha 3** nếu đo A/B thực tế ≥ 10% (ví dụ opcode chuyên biệt/Inline Cache không thể làm thuần RAM).
-3. **Hợp đồng `main() -> Result[(), Error]` (`VD-241 §3/T5`)**:
-   - **BẪY QUAN TRỌNG**: test `crates/vis-cli/tests/cli_it/vis_run_stdin.rs:309-321` đang khẳng định `main() -> Result::Err` thoát mã `1` với **stderr rỗng** (`assert_eq!(err, "")`).
-   - Do đó ở Sóng E-1 **không** tự ý đổi stderr mặc định của `main() -> Err` (tránh vỡ hợp đồng `VD-241`); thay vào đó cung cấp `.context(msg)` trên `Result` để chuỗi lỗi gọn sạch, và chỉ đổi hành vi in lỗi của `main()` nếu chốt rõ VD thay `VD-241 §3/T5` kèm cập nhật test đồng bộ.
-4. **Cột mốc phát hành**:
-   - **`v0.5.0` ("Core Soundness + Ergonomics")**: Hoàn tất **Sóng C-4 (`ST-811..813`) + Sóng E-1..E-4 (`ST-814..826`)** → chạy checklist §3 → chờ chủ dự án bật khoá tag.
-   - **`v0.6.0` ("Performance + Stdlib Production")**: Hoàn tất **Pha 3 (`ST-827..832`) + Pha 4 (`ST-833..840`)**.
-   - **`v1.0.0`**: Freeze `COMPATIBILITY.md` 1.0 + Pre-Freeze 3-OS + soak 24h + fuzz 8h.
+### 0.1 Đã hoàn tất & kiểm chứng xanh trên `main` (`ST-806..ST-826`)
+- **Pha 1 Core Soundness (`ST-806..ST-813`)**: tách dự phòng R1-mềm (`ST-806`), chẩn đoán `enumerate` & kiểu dựng sẵn (`ST-807`), `self` thật mọi `impl` + kiểm gán phương thức (`ST-808`), đóng `#235` O(1) + vá `#225` (`ST-809`), đóng `#249` generic trait bounds `[T: Trait + ...]` (`ST-810`), vá `list[float]` rỗng `.sum()` + K3 ghi ngược `push` (`ST-811`), `const` nâng `Option` 1 lớp (`ST-812`), khép **`SO-NO = 0 mở / 246 đóng`** + mở rộng `vis-diff` (`ST-813`).
+- **Pha 2 Cú pháp & Công thái học — Sóng E (`ST-814..ST-826`)**: 20 phương thức lõi `Option`/`Result` + vá soundness HOF (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn chấm (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` toàn mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` + `--lang` (`ST-825`), LSP inlay lambda + goto xuyên gói + VSIX dependency closure + grammar 40 từ khoá + CodeLens `vis.test.run` (`ST-826`).
+- **Bằng chứng 3-OS mốc R160**: Linux `ps` (`gate --fast` PASS, `vis-host-linux` 21/21 Landlock, `vis-diff 100k` lech=0, `parity-sem --with-conformance` 1088/0), macOS `mps` (`4875/4875` nextest PASS tại `007cb5ab`), Windows `psvn` (`gate-windows-full3` rc=0 tại `cb4c6b62`).
+- **Lưu ý kiểm toán quan trọng**: sau mốc `cb4c6b62`, đã có 4 commit mã VSCode (`6ee91c59..8f6669a7`) và sắp có thêm `ST-827` (`vis-lsp` + `bin/vis-release`) + `ST-828` (`bin/vis-wasm-sem`). Vì vậy **bắt buộc tái kiểm nhanh trên `H_code` đóng băng cuối cùng** ở cả 3 OS trước khi tạo tag `v0.5.0`.
 
----
+### 0.2 Toàn bộ 10 mục A0 (`R160 §6`) đã chốt chính thức (`VD-850..VD-862`)
 
-## 2. Lộ trình thực thi từng lát cho Agent 2 → Ứng viên `v0.5.0` (`ST-811..ST-826`)
-
-### 2.1 Sóng C-4 — Khép Pha 1 Core Soundness (`ST-811..813`, ~2–3 ngày)
-
-| Task | Mục tiêu & Chỗ sửa chính xác (`file:line`) | Test & Tiêu chí xong |
+| Mục `R160 §6` | Quyết định A0 đã ghi (`DECISIONS.md`) | Hành động cho Agent 2 |
 |---|---|---|
-| **ST-811** | **(1) Vá bug `list[float]` rỗng `.sum()`**: [`crates/vis-runtime/src/builtin/method.rs`](../crates/vis-runtime/src/builtin/method.rs) (vùng `sum` ~dòng 458) đang trả `Value::Int(0)` khi rỗng dù `tyck` định kiểu `Type::Float` ⇒ `Int` trá hình trong ô `float`! Xử lý đồng bộ interp≡VM và cho `list.sum` nhận cả `list[float]` (đồng nhất `xs.sum()` với `list.sum(xs)`).<br>**(2) Chốt K3 (`push`/`add`/`insert`)**: chỉ cho phép `push` auto-writeback ở `HStmt::Expr` (kiểm [`crates/vis-interp/src/interp/goi_ham.rs`](../crates/vis-interp/src/interp/goi_ham.rs), [`crates/vis-interp/src/frame/proc.rs`](../crates/vis-interp/src/frame/proc.rs), [`crates/vis-bytecode/src/codegen/expr.rs`](../crates/vis-bytecode/src/codegen/expr.rs)); thêm cảnh báo tĩnh `must_use` ở `tyck/stmt.rs` cho `set.add`/`set.remove`/`map.insert`/`map.remove`/`list.push` trên `let` khi bỏ kết quả. | Test 2 engine interp≡VM: `let ys = xs.push(4)` không đổi `xs`, `var xs; xs.push(4)` vẫn đổi `xs`; `let xs: list[float] = []; json.encode(xs.sum())` ra `"0.0"`; cảnh báo `must_use` xuất hiện đúng chỗ không phá chương trình xanh; `vis-diff 100k lech=0`. |
-| **ST-812** | **Dọn "nút giả" & vết nứt Core**:<br>(a) `const X: int? = 1`: bổ sung nâng `Option` 1 lớp ở lower + [`crates/vis-types/src/tyck/truong.rs`](../crates/vis-types/src/tyck/truong.rs) (~dòng 501) khớp `let` (`VD-258`).<br>(b) `if let v = x` irrefutable: phát cảnh báo tĩnh gợi ý dùng `let v = x`.<br>(c) Rà soát toàn bộ `crates/` chuỗi `"chưa có"`/`"chưa hỗ trợ"` để không còn thông điệp lỗi thời.<br>(d) Kiểm tra `http.head` (`agent/API-STD.txt:101-102`): ghi ADR/chuẩn hoá kiểu trả về hết rò `{error}` (nếu đổi `API-STD` nhớ cập nhật `vis-state-check` + `COMPATIBILITY.md`). | Test đỏ-trước + 2 engine cho `const X: int? = 1` và `if let` cảnh báo; `vis-dev check` + `vis-parity-sem --with-conformance` 0 lệch. |
-| **ST-813** | **Khép sổ nợ `SO-NO` (4→0 mở chưa quyết) + mở rộng `vis-diff`**:<br>(a) **`#237`**: kiểm xét-hết `match` tại instantiation cho thân generic/lambda (hoặc chốt rõ giới hạn nếu chỉ còn ca không khả thi).<br>(b) Chốt VD chính thức cho `#225` (giữ phòng thủ hoặc đóng theo `VD-600/Q-F` sau khi `ST-809` bịt khe), `#250` (`Box[N]→Box[dyn]` nghịch biến ⇒ "không làm có lý do"), `#234` (gắn lát variadic trait).<br>(c) Mở rộng bộ sinh [`crates/vis-vm/tests/diff_100k.rs`](../crates/vis-vm/tests/diff_100k.rs) (của `bin/vis-diff`) sinh thêm biểu thức `impl`/`generic`/`Option`/`Result`/`match`. | `SO-NO.md` 0 nợ mở P0/P1; `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`; tách `[ST-00]` cập nhật `SO-NO` + báo cáo `R160`. |
+| `#1` Mở khoá `PAUSED` | **`VD-862` — Mở khoá CÓ ĐIỀU KIỆN (Conditional GO)** cho `v0.5.0` | Làm trọn `ST-827..ST-828` + đóng gói 13 asset + đẩy `origin/main`; chỉ gắn tag `v0.5.0` khi 5 điều kiện §1 xanh 100% và có xác nhận cuối của chủ dự án |
+| `#2` `MsgId` fallback | **`VD-858`** — **Fallback im lặng** câu tiếng Việt gốc (KHÔNG thêm `[chưa dịch: vi]`); giữ 7+5 mẫu cho `v0.5.0` | Không sửa code `vis-diag` cho `v0.5.0`; dời phủ 100% sang `v0.6.0` (`ST-838`) |
+| `#3` Mã Warning `must_use`/`if let` | **`VD-860`** — **HOÃN sang `v0.6.0`** (giữ `API-CODES = 57` ổn định; dự kiến `VS0417`/`VS0418`) | Không chạm `API-CODES` trong `v0.5.0` |
+| `#4` `SPEC.md` & `SPEC-lex.md` | **`VD-861`** — **ĐÃ ĐỒNG BỘ XONG** (419/27 đủ 18 tên hàm, `stream` 8, `PHIEN_BAN`, EBNF, `SPEC-lex` §3/§4) | Không cần chờ A0 nữa |
+| `#5` WASI sem oracle | **`VD-860`** — **DUYỆT** áp đúng 5 dòng TSV (`:29,37,317,472,473`) + `ORACLE_SHA` `7f3960be…a738` | Áp ở `ST-828`, **CẤM** regen toàn TSV, kiểm `./bin/vis-targets --wasm` **390/390, rc=0** |
+| `#6` `VD-850..859` + Index | **ĐÃ GHI XONG** `VD-850..VD-862` & `DECISIONS-INDEX.md` (851 mục) | Đã sạch |
+| `#7` CSPRNG Windows | **`VD-860`** — **GIỮ KNOWN-LIMITATION (`VS0604`)** theo `ADR-015` PA-A cho `v0.5.0` | Giữ skip test `crypto_random` trên `psvn`; dời ADR host Windows sang `v0.6.0` (`ST-839`) |
+| `#8` Preflight `BLOCKED-ENV` | **`VD-860`** — **DUYỆT thiết kế**, không chặn `v0.5.0` | Triển khai ở `v0.5.1` (`ST-830`) |
+| `#9` `tree-sitter` version | **`VD-860`** — **GIỮ `0.1.0`** (scaffold chưa sinh parser) | Không bump |
+| `#10` Đổi nhãn 11 tệp | **`VD-862`** — **DUYỆT** đổi nhãn `0.4.0 → 0.5.0` ở 11 tệp khi sẵn sàng đóng băng | Làm ở Bước 3 (§1), giữ nguyên link `releases/latest/download` và mốc lịch sử |
+| Blocker LSP `VS0402` | **`VD-859`** — **TẮT quick-fix `VS0402`** cho `v0.5.0` (giữ `msg_args`, dời CST sang `v0.5.1`) | Làm ngay ở `ST-827` |
+| `visup update` docs/code | **`VD-860`** — **GIỮ CODE + DOCS hiện tại** cho `v0.5.0` | Dời guard báo lỗi thân thiện sang `v0.5.1` (`ST-829`) |
 
 ---
 
-### 2.2 Sóng E-1 — Bộ phương thức `Option`/`Result` + `Bytes` sugar (`ST-814..816`, ~2–3 ngày)
+## 1. Chặng Đóng băng & Phát hành `v0.5.0` (`ST-827..ST-828`, ~1 ngày)
 
-> **Kiến trúc 0-VBC1**: `Option` và `Result` được biểu diễn là `Value::Enum(e)` với `e.enum_name == "Option" | "Result"` ([`crates/vis-core/src/value/mod.rs`](../crates/vis-core/src/value/mod.rs)). Cả interp lẫn VM đều gọi qua `CallMethod` → [`crates/vis-runtime/src/builtin/method.rs`](../crates/vis-runtime/src/builtin/method.rs)!
+### Bước 1 — `[ST-827]` Vá 2 chặn kỹ thuật cuối (`crates/vis-lsp` + `bin/vis-release`)
 
-| Task | Mục tiêu & Chỗ sửa chính xác | Test & Tiêu chí xong |
+| Hạng mục | Chỗ sửa chính xác | Test & Tiêu chí đạt |
 |---|---|---|
-| **ST-814** | **Phương thức lõi `Option[T]`**: thêm `RecvKind::Option` vào [`crates/vis-hir/src/builtin_method.rs`](../crates/vis-hir/src/builtin_method.rs), xử lý tyck ở [`crates/vis-types/src/tyck/expr/goi.rs`](../crates/vis-types/src/tyck/expr/goi.rs) (đẩy contextual typing `muc_tieu_lambda` cho `map`/`and_then`/`filter` giống `list`!), cài runtime ở [`crates/vis-runtime/src/builtin/method.rs`](../crates/vis-runtime/src/builtin/method.rs) (+ callback runner chung của interp & VM):<br>`is_some() -> bool`, `is_none() -> bool`, `unwrap_or(d: T) -> T`, `unwrap_or_else(f: fn() -> T) -> T`, `map(f: fn(T) -> U) -> U?`, `and_then(f: fn(T) -> U?) -> U?`, `filter(f: fn(T) -> bool) -> T?`, `ok_or(err: E) -> Result[T, E]`, `expect(msg: str) -> T`. | Test 2 engine interp≡VM cho cả 9 phương thức (kể cả `Some`/`None`, closure bắt biến, `unwrap_or_else` lười không gọi closure khi `Some`, `expect` trap `VS0501` kèm `msg`); LSP completion gợi ý đủ 9 method trên `T?`; `vis-diff 100k lech=0`. |
-| **ST-815** | **Phương thức lõi `Result[T, E]`**: thêm `RecvKind::Result` vào `builtin_method.rs`, `tyck/expr/goi.rs` (kèm contextual typing lambda), `vis-runtime/src/builtin/method.rs`:<br>`is_ok() -> bool`, `is_err() -> bool`, `ok() -> T?`, `err() -> E?`, `unwrap_or(d: T) -> T`, `unwrap_or_else(f: fn(E) -> T) -> T`, `map(f: fn(T) -> U) -> Result[U, E]`, `map_err(f: fn(E) -> F) -> Result[T, F]`, `and_then(f: fn(T) -> Result[U, E]) -> Result[U, E]`, `context(msg: str) -> Result[T, Error]`, `expect(msg: str) -> T`. | Test 2 engine interp≡VM cho cả 11 phương thức; `.context("lỗi đọc cấu hình")` bọc `Error` giữ nguyên `source`/`cause`; LSP completion & hover khớp 100%; `parity-sem --with-conformance` 0 lệch. |
-| **ST-816** | **Sugar R5c cho `Bytes` + cập nhật ví dụ thực tế**:<br>(1) Bật `"bytes"` trong [`crates/vis-types/src/tyck/expr/phu.rs`](../crates/vis-types/src/tyck/expr/phu.rs) (~dòng 274 `kiem_std_method`) và [`crates/vis-runtime/src/builtin/method.rs`](../crates/vis-runtime/src/builtin/method.rs) (~dòng 31 `Value::Bytes(_) => ("bytes", false)`).<br>(2) Rà soát & tinh gọn [`vi-du/args-log.vis`](../vi-du/args-log.vis) và [`vi-du/etl-sqlite.vis`](../vi-du/etl-sqlite.vis) dùng `Option`/`Result` methods mới (giữ nguyên hành vi & `vi-du-smoke.sh` 256/256 PASS); cập nhật `docs/phuong-thuc-loi.md`. | Test `b.hex()`, `b.to_str()`, `b.slice(0, 4)` 2 engine; `vi-du-smoke.sh </dev/null` 256/256 PASS; `vis-dev check` PASS. |
+| **(1) Tắt LSP quick-fix `VS0402` (`VD-859`)** | [`crates/vis-lsp/src/features/code_action.rs`](../crates/vis-lsp/src/features/code_action.rs) (~dòng 850): gỡ lời gọi `quickfix_match(kq, uri)` (và xoá/comment sạch hoặc `#[cfg(test)]` các helper chỉ phục vụ nó để **0 warning clippy `-D warnings`**). **Giữ nguyên** `ChanDoan.msg_args` (`ebc7437e`), `quickfix_use_std`, `quickfix_cap`, `quickfix_goi_y`, inlay lambda, và goto xuyên gói. | Cập nhật [`crates/vis-lsp/tests/lsp_it/lsp_code_action.rs`](../crates/vis-lsp/tests/lsp_it/lsp_code_action.rs): khẳng định `VS0402` (gồm arm nhiều dòng / comment chứa `:` / 2-space / CRLF) **không** trả về quick-fix `match` lỗi; mọi ca quick-fix khác + `lsp_it` xanh 100%. |
+| **(2) Sửa bug `date=1970-01-01` ở `bin/vis-release`** | [`bin/vis-release`](../bin/vis-release) (dòng 570–580): thay `"date": "1970-01-01"` khởi tạo cứng bằng ngày UTC hiện tại `datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")` (và nếu `doc.get("date")` là `None`/`""`/`"1970-01-01"` thì điền lại ngày UTC thật). | Bổ sung kiểm tra trong [`test/release/run.sh`](../test/release/run.sh) (~dòng 256): `assert d.get('date') and d['date'] != '1970-01-01'` và khớp dạng `YYYY-MM-DD`; giữ kiểm tra tái lập `sha256` archive xanh 100%. |
+
+### Bước 2 — `[ST-828]` Áp patch 5 dòng WASI oracle + Tái kiểm 3-OS trên `H_code`
+
+1. Áp **đúng 5 dòng** đã xác minh trong `/home/ps/vislogs/sem-native-baseline.tsv:29,37,317,472,473` (tuyệt đối **không** regen toàn TSV — giữ mẫu số `390/390`).
+2. Cập nhật `ORACLE_SHA` tại [`bin/vis-wasm-sem`](../bin/vis-wasm-sem) (dòng 46) sang hash mới đã đối chiếu (`7f3960be…a738`).
+3. Xác nhận `H_code = $(git rev-parse --short HEAD)` vượt qua toàn bộ cổng:
+   - **Linux `ps`**:
+     ```bash
+     ./vis-dev gate --fast </dev/null
+     VIS_DIFF_N=100000 ./bin/vis-diff </dev/null                 # lech=0
+     ./bin/vis-parity-sem --with-conformance --jobs 8 </dev/null # 0 lệch
+     ./bin/vis-targets --wasm </dev/null                         # 390/390, rc=0
+     ./bin/vis-vscode-check                                      # PASS
+     cargo test -p vis-lsp                                       # 0 failed
+     cargo test -p vis-host-linux                                # 21/21 Landlock
+     ```
+   - **macOS `mps`** & **Windows `psvn`**: chạy lại gate trên đúng `H_code` (vì sau `cb4c6b62` đã sửa `editors/vscode`, `vis-lsp`, `bin/vis-release`, `bin/vis-wasm-sem`) và lưu log + `sha256sum` ngoài repo (`/home/ps/vislogs/`).
+
+### Bước 3 — `[ST-00]` Đổi nhãn `0.4.0 → 0.5.0` ở 11 tệp + Chốt `R161` + Push `origin/main`
+
+1. Đổi nhãn phiên bản hiện hành `0.4.0 → 0.5.0` ở đúng 11 tệp tài liệu (`README.md`, `web/index.html`, `editors/vscode/README.md`, `docs/getting-started.md`, `docs/cli.md`, `docs/COMPATIBILITY.md`, `docs/CHEAT-SHEET.md`, `docs/VISUP.md`, `docs/SPEC.md` dòng trạng thái, v.v. — giữ nguyên mọi link `releases/latest/download` và các mốc lịch sử `v0.1.0..v0.4.0`).
+2. Tách 2 commit `[ST-00]` chuẩn (`QUEUE.md` `ST-827..828` + `VD` nếu phát sinh → `R161-viscript.{md,json,json.license}` + `ACTIVE.md`/`STATE.md`/`ROADMAP.md`).
+3. Chạy `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all`, `./vis-dev check </dev/null` → **100% PASS**, rồi `git push origin main` (**chưa tạo tag**).
+
+### Bước 4 — Đóng gói & kiểm sống đủ 13 asset `v0.5.0` (tại `H_release`)
+
+Đóng gói đầy đủ **13 asset** (cùng chuẩn `v0.4.0`, lưu ngoài repo tại `/home/ps/vislogs/release-v0.5.0/`):
+- **4 archive `vis`**: Linux x86_64, macOS aarch64, macOS x86_64 (nếu có) / Windows x86_64 (đúng 4 triple chuẩn, **0 có `test-child`**).
+- **4 archive `visup`**: **BẮT BUỘC build `--features net-sig`** (tránh lỗi HTTPS fail-closed mặc định).
+- **1 gói `.vsix`**: đóng từ `editors/vscode/` đã có dependency closure của `vscode-languageclient` + `vis.test.run` + 40 từ khoá; kiểm `unzip -l` có closure và không lọt file rác.
+- **2 script cài đặt**: `install.sh` và `install.ps1`.
+- **1 `channel-stable.json`**: xác nhận `"version": "0.5.0"`, **`"date"` là ngày UTC thật (≠ `"1970-01-01"`)**, đủ targets và sha256 khớp từng archive.
+- **1 `SHA256SUMS`**: đúng **12 dòng** (băm 12 tệp kia, không tự băm chính nó).
+
+**Kiểm sống bắt buộc trước khi bấm nút tag**:
+- `sha256sum -c SHA256SUMS` → **12/12 OK**.
+- Dựng HTTP server cục bộ trỏ vào thư mục 13 asset: chạy `visup update stable --dist-server http://127.0.0.1:<port>` và kiểm `vis --version` ra `0.5.0`.
+- Chạy `install.sh` dry-run / thư mục tạm.
+
+### Bước 5 — Điểm bấm nút phát hành `v0.5.0`
+
+Khi Bước 1–4 xanh 100%, báo cáo chủ dự án (kèm `H_release`, kết quả 3-OS, bảng 13 asset + `SHA256SUMS`) để xác nhận lệnh cuối:
+```bash
+git tag -a v0.5.0 -m "ViScript v0.5.0 — Core Soundness + Ergonomics"
+git push origin v0.5.0
+gh release create v0.5.0 ...
+```
 
 ---
 
-### 2.3 Sóng E-2 — Pipe `|>` đa đối số, Nested `with`, Format Spec (`ST-817..819`, ~2–3 ngày)
+## 2. Sóng Hậu-`v0.5.0` — `v0.5.1` Dọn nợ thực chiến từ audit R160 (`ST-829..ST-831`, ~3–4 ngày)
 
-| Task | Mục tiêu & Chỗ sửa chính xác | Test & Tiêu chí xong |
+*Gom gọn các điểm chưa hoàn hảo mà audit R160 phát hiện vào 1 bản bảo trì nhanh `v0.5.1` trước khi sang Pha 3 Hiệu năng, giúp trải nghiệm IDE/REPL/CLI không còn vết gợn:*
+
+| Task | Mục tiêu & Giải pháp chuẩn | Tiêu chí xong |
 |---|---|---|
-| **ST-817** | **Pipe `|>` đa đối số & placeholder `_`**:<br>Gỡ hạn chế 1 đối số tại [`crates/vis-types/src/tyck/expr/mod.rs`](../crates/vis-types/src/tyck/expr/mod.rs) (~dòng 96) và desugar trong [`crates/vis-types/src/lower/expr.rs`](../crates/vis-types/src/lower/expr.rs):<br>• `x |> f(a, b)` → `f(x, a, b)` (chèn `x` vào vị trí đối số đầu).<br>• `x |> f(a, _, b)` → `f(a, x, b)` (thay đúng 1 placeholder `_`; nhiều hơn 1 `_` ⇒ báo lỗi tĩnh rõ ràng).<br>• Giữ nguyên `x |> f` → `f(x)` và chuỗi nhiều tầng xuống dòng `x\n|> f(a)\n|> g(b)`. | Test 2 engine interp≡VM (kể cả pipe với `std.list.filter`, `sort_by(..., --desc)`, closure, placeholder `_`, báo lỗi khi > 1 `_`); cập nhật test cũ `st783_pipe_vao_loi_goi_bi_tu_choi_tinh` (ghi rõ VD thay đổi); `vis fmt --check` lossless; `vis-diff 100k lech=0`. |
-| **ST-818** | **Cập nhật lồng `a with b.c: 1`**:<br>Mở rộng `WithField` ở [`crates/vis-syntax/src/parse/expr.rs`](../crates/vis-syntax/src/parse/expr.rs) (~dòng 436) cho phép đường dẫn chấm `b.c.d: expr`; desugar trong [`crates/vis-types/src/lower/expr.rs`](../crates/vis-types/src/lower/expr.rs) (~dòng 658) thành `HExpr::With` lồng nhau (gom đường dẫn chung tiền tố như `a with b.x: 1, b.y: 2` → `a with b: (a.b with x: 1, y: 2)` và kiểm trùng đường dẫn như `VD-260`). | Test 2 engine: 2 cấp `a with b.c: 1`, 3 cấp `a with b.c.d: 2`, cùng tiền tố `a with b.x: 1, b.y: 2`, không đột biến bản ghi gốc, sai kiểu/trường lạ ⇒ `VS0412`/`VS0405`, trùng đường dẫn ⇒ `VS0412`; `vis fmt` roundtrip xanh. |
-| **ST-819** | **Format spec nội suy mở rộng**:<br>Tạo module dùng chung `crates/vis-core/src/fmt_spec.rs` (parse + format) và nối vào [`crates/vis-types/src/tyck/expr/phu.rs`](../crates/vis-types/src/tyck/expr/phu.rs) (~dòng 113) + interp + VM:<br>Hỗ trợ `[fill][<|>|^][0][width][,][.prec][x|X|b|o]` (vd `{n:04}`, `{s:>10}`, `{s:^8}`, `{n:x}`, `{n:X}`, `{n:b}`, `{n:,}`, `{f:.2}`, `{f:>8.2}`). Kiểm tĩnh kiểu hợp lệ cho spec số/hex/float (vd `{s:x}` trên `str` ⇒ `VS0412`). | Test 2 engine interp≡VM cho mọi tổ hợp căn lề Unicode (đếm ký tự scalar, không đếm byte), đệm 0 với số âm (`{-5:04}` → `"-005"`), hex/bin/oct, phân tách nghìn, và ca âm spec sai cú pháp/sai kiểu. |
+| **ST-829** | **(1) Viết lại LSP quick-fix `VS0402` trên CST**: định vị `NodeKind::MatchExpr` / `MatchArm` từ cây CST thay vì quét chuỗi; phát hiện đúng EOL (`\r\n`/`\n`) của buffer và đơn vị thụt lề thật (2 hay 4 dấu cách); chèn an toàn với arm nhiều dòng, comment chứa `:`, guard `if`, record pattern và `match` trong ngoặc (`VD-859`).<br>**(2) Guard thân thiện cho `visup update`**: trong [`crates/vis-up/src/self_cmd.rs`](../crates/vis-up/src/self_cmd.rs), nếu `spec` không thuộc `stable|beta|nightly` (kể cả khi `default_toolchain` đang là số version `"0.5.0"`), in thông báo rõ *"chỉ nhận tên kênh (`stable`), không nhận số phiên bản"* (exit 2) thay vì gọi HTTP nhận 404 khó hiểu (`VD-860`). | Test âm tính đủ 5 ca biên (`VS0402` nhiều dòng, comment `:`, 2-space, CRLF, trong ngoặc) + kiểm mã sau edit parse & `vis check` sạch; unit test `visup update 0.5.0` trả exit 2 kèm hướng dẫn. |
+| **ST-830** | **(1) REPL v2 state bền (`ST-824b`)**: thêm API duy trì môi trường biến sống giữa các lượt trong `vis-interp` để đột biến sinh trong hàm/vòng lặp (`inc()`, `for` cộng dồn) và `:load` phụ thuộc không bị mất qua lượt.<br>**(2) Preflight `BLOCKED-ENV` (exit 3)**: thêm bước kiểm tra công cụ/target (`wasm32-wasip1`, `wasm32-unknown-unknown`, `wasmtime`/`node`) trả **exit 3** kèm `BLOCKED-ENV:` cho `bin/vis-gate-macos`, `bin/vis-gate-windows`, `bin/vis-targets`, `bin/vis-wasm-suite` (`VD-860`). | Test `repl_term`: `var c = 0; fn inc(): c = c + 1` → gọi `inc()` 2 lần in `2`; fixture âm tính `A6` xác nhận thiếu target trả exit 3 thay vì FAIL giả. |
+| **ST-831** | **Khép nốt soundness biên HOF + `ADR-019` (`http.head`)**: rà soát lại carve `Unknown`/generic `T` từ `hof-review-muse.md` (kiểm tham số closure khi suy được từ bối cảnh gọi hoặc instantiation đơn giản) và chốt danh nghĩa kiểu trả về `http.head` (`ADR-019`) tránh rò `{error}` trên hover/docs. | Test đỏ-trước ở `types_it` + `lang_it`; `vis-diff 100k lech=0`; `parity-sem` 0 lệch. |
 
 ---
 
-### 2.4 Sóng E-3 — Mài phẳng các gai cú pháp (`ST-820..823`, ~2–3 ngày)
+## 3. Pha 3 — Hiệu năng VM & Runtime → `v0.6.0` (`ST-832..ST-837`)
 
-| Task | Mục tiêu & Chỗ sửa chính xác | Test & Tiêu chí xong |
-|---|---|---|
-| **ST-820** | **Nối dòng chuỗi `.method()` / `?.method()`**:<br>Mở rộng `peek_join_next` tại [`crates/vis-syntax/src/lex/scan.rs`](../crates/vis-syntax/src/lex/scan.rs) (~dòng 313, ngay cạnh luật `|>`): nếu dòng tiếp theo (bỏ khoảng trắng/comment) bắt đầu bằng `.` hoặc `?.` (không phải `..`), tự nối dòng trước (chú ý **không** áp cho chế độ lệnh `.vish` nơi `./script` là đường dẫn tương đối!). | Test lexer + parser + `vis fmt --check` + 2 engine cho chuỗi nhiều dòng `xs\n    .filter(x => x > 0)\n    .map(x => x * 2)`; đảm bảo `./util` ở `use` và `.vish` không bị ảnh hưởng; chạy fuzz parser. |
-| **ST-821** | **Toán tử `in` / `not in`**:<br>Mở rộng parser biểu thức so sánh (`parse/expr.rs`) nhận `a in b` và `a not in b` (cùng độ ưu tiên `==`/`<`, không gộp liên tiếp `a in b in c`); hạ trong Lowerer + kiểm kiểu `tyck` cho 5 kiểu: `list[T]` (kiểm `a: T`), `set[T]` (kiểm `a: T`), `map[K, V]` (kiểm `a: K`), `str` (kiểm `a: str`), và `range` (`a in lo..hi` / `lo..=hi`, kiểm `a: int`). Cập nhật gợi ý cũ `st592_chan_doan::toan_tu_python_in_is_duoc_goi_y` (chỉ còn gợi ý cho `is`). | Test 2 engine interp≡VM đủ 5 kiểu + `not in` + sai kiểu (`1 in "abc"` ⇒ `VS0412`); `vis fmt` roundtrip; `vis-diff 100k lech=0`. |
-| **ST-822** | **Cắt lát `xs[a..b]` / `xs[..b]` / `xs[a..]` / `xs[a..=b]`**:<br>Mở rộng `Index` trong `parse/expr.rs` nhận biểu thức range (đóng/mở/nửa mở) bên trong `[...]`; hạ trong Lowerer sang gọi helper/method `slice` cho `list[T]`, `str` (theo scalar UTF-8 như `str.slice`), `bytes`. Chốt quy tắc chỉ số biên nhất quán giữa 2 engine (khớp `list.slice`/`str.slice` hiện có). | Test 2 engine interp≡VM cho `list`, `str` (có Unicode tiếng Việt/emoji), `bytes`, cả 4 dạng `a..b`, `..b`, `a..`, `a..=b`; `vis fmt` roundtrip. |
-| **ST-823** | **(1) Record literal mặc định**: ở [`crates/vis-types/src/tyck/expr/phu.rs`](../crates/vis-types/src/tyck/expr/phu.rs) (~dòng 670 `kiem_goi_ban_ghi`) cho phép `Config()` khi mọi trường của `Config` đều có `has_default`, và ở [`crates/vis-types/src/lower/expr.rs`](../crates/vis-types/src/lower/expr.rs) (~dòng 341) tự điền default cho record literal ẩn danh `{host: "x"}` có kiểu đích `Config`.<br>**(2) Enum unit variant theo kiểu đích**: khi `expect` là `Type::Enum(eid)` và ident chưa bind trong scope khớp đúng 1 unit variant của `eid` (vd `let m: Mau = Do`, `f(Do)`), phân giải thành `HExpr::EnumLit`. Nếu thiếu kiểu đích vẫn báo `VS0301` gợi ý `Mau.Do`. | Test 2 engine interp≡VM: `Config()`, `let c: Config = {host: "a"}`, `let m: Mau = Do`, `f(Do)`; biến cục bộ cùng tên (`let Do = 1`) vẫn thắng (không phá scoping); cập nhật `record_ctor_rong_bi_tu_choi` cho record có trường bắt buộc vẫn bị chối! |
+*Mục tiêu: thắng Python ≥ 9/11 bài benchmark runtime. Luật cứng (`VD-511`): mỗi tối ưu phải đo A/B thực tế ≥ 5%, hồi quy bài khác ≤ 2%, stdout sha256 12/12 không đổi, `vis-diff 100k lech=0`.*
 
----
-
-### 2.5 Sóng E-4 — DX: REPL v2, `MsgId` đa ngữ, LSP (`ST-824..826`, ~4–5 ngày)
-
-| Task | Mục tiêu & Chỗ sửa chính xác | Test & Tiêu chí xong |
-|---|---|---|
-| **ST-824** | **REPL thế hệ 2** ([`crates/vis-cli/src/repl.rs`](../crates/vis-cli/src/repl.rs)):<br>(1) Nhập đa dòng tự động khi dòng kết thúc bằng `:` hoặc còn ngoặc `( [ {` chưa đóng → prompt `... `, kết thúc bằng dòng trống.<br>(2) Tự in giá trị biểu thức khác `()` theo dạng `=> <val> : <type>`.<br>(3) Tách khai báo (`fn`/`type`/`enum`/`trait`/`impl`/`use`/`const`/`let`/`var`) khỏi câu lệnh biểu thức dùng 1 lần để lệnh `print(...)`/I/O cũ **không** chạy lặp lại ở lượt sau.<br>(4) Thêm lệnh `:env` và `:load <file>`. | Test `cli_it::repl_term` cho nhập đa dòng (`fn f(x: int) -> int:\n    x + 1\n\nf(4)`), auto-print `1 + 2`, không lặp `print` cũ, `:env`, `:load`. |
-| **ST-825** | **Chẩn đoán đa ngữ `MsgId` (Pha C5 theo [`docs/chan-doan-da-ngu.md`](../docs/chan-doan-da-ngu.md))**:<br>Thêm `msg_id: Option<MsgId>` + `args: Vec<String>` vào `Diagnostic`; triển khai bảng mẫu `vi`/`en`/`ja` cho nhóm lỗi phổ biến nhất (`VS04xx`, `VS03xx`); mặc định `vi` giữ **byte-identical** với toàn bộ golden/test hiện có; kích hoạt `--lang`/`VIS_LANG`/`[diagnostics] lang` trên `vis check` và `vis run`. | Test golden `vi` 0 đổi byte; test `check --lang en` và `--lang ja` không trộn tiếng Việt cho các lỗi `VS0412`/`VS0401`/`VS0402`/`VS0403`/`VS0405`/`VS0301`/`VS0303`. |
-| **ST-826** | **LSP nâng cao** ([`crates/vis-lsp`](../crates/vis-lsp)):<br>(1) Quick-fix tự sinh các nhánh `match` còn thiếu từ chẩn đoán `VS0402`.<br>(2) Goto-definition & hover xuyên gói `vis.toml` (đọc mã trong `.vis/pkg/`).<br>(3) Inlay hints cho biến `let` suy kiểu và tham số lambda. | Test unit + integration trong `vis-lsp` (không tạo thêm binary cấp 1, tôn trọng `R8 ≤ 40`). |
+- **ST-832**: Tối ưu `str_transform` (2,23× Python) — ASCII fast-path cho `split`/`trim`/`replace`/`upper`/`lower`, xác minh `+=` trên `str` khớp `StrAppendLocal`, tái dùng scratch buffer.
+- **ST-833**: **Direct `derives Json`** (`to_json_str` / `from_json_str`) + tối ưu single-pass JSON parser/serializer trong `vis-core/src/json` (tăng tốc `json_roundtrip` và workload REST/ETL thật).
+- **ST-834**: `VisMap::from_entries_sized` cấp phát `HashIndex` 1 lần + tối ưu đường nóng khoá `str`/`int` tránh `Value::clone` (`map_build` & `set_ops`).
+- **ST-835**: Fused `stream.map + filter` giảm đóng gói frame + nhận diện key-extractor đơn giản (`r => r.field`) cho `sort_by`/`group_by`/`min_by`/`max_by` (`stream_pipeline` & `sort_records`).
+- **ST-836**: Tách [`crates/vis-vm/src/vm/fast_exec.rs`](../crates/vis-vm/src/vm/fast_exec.rs) (1.130 dòng → ≤ 950 dòng, giữ hot-loop `#[inline(always)]`, tách cold fallback, đo A/B hồi quy ≤ 2%) → đưa allowlist `R1-mềm` về **0 mục**.
+- **ST-837**: Nghiên cứu & thử nghiệm **Monomorphic Inline Cache (IC)** trong RAM (hoặc đề xuất ADR `VBC1 VERSION = 3` **chỉ khi** A/B ≥ 10%) cho `GetField`/`CallMethod` trên record và `dyn Trait`.
 
 ---
 
-## 3. Checklist chuẩn bị bản phát hành `v0.5.0` (Agent 2 làm sau `ST-826`)
+## 4. Pha 4 — Thư viện chuẩn sản xuất, Warning, Đa ngữ 100% → `v0.6.0 / v1.0.0` (`ST-838..ST-846`)
 
-1. **Cổng Pre-Freeze (`VD-288`)**:
-   - `./vis-dev gate --fast </dev/null` → **PASS** (100% rules R1..R11, `vis-state-check`, `vis-docs-check`, `report-check`, `doc-examples`, `doc-python-smoke`, `readme-examples`).
-   - `cargo clippy --workspace --all-targets -- -D warnings` → **0 warning**.
-   - `VIS=target/debug/vis bash test/vi-du-smoke.sh </dev/null` → **100% PASS**.
-   - `VIS_DIFF_N=100000 ./bin/vis-diff </dev/null` → **`lech=0`**.
-   - `./bin/vis-parity-sem --with-conformance --jobs 8 </dev/null` → **0 lệch**.
-   - `target/debug/vis fmt --check --stat test vi-du` → **0 cần sửa**.
-   - `./bin/vis-targets` (gồm WASI smoke) → **PASS**.
-2. **Đồng bộ tài liệu & phiên bản**:
-   - Nâng version workspace `Cargo.toml` từ `0.4.0` → `0.5.0` và cập nhật khoá cache `PHIEN_BAN`.
-   - Cập nhật `CHANGELOG.md` mục `[0.5.0]` tổng hợp toàn bộ Pha A + Pha B + Pha 1 (`ST-806..813`) + Pha 2 (`ST-814..826`).
-   - Cập nhật `docs/COMPATIBILITY.md`, `docs/SPEC.md`, `docs/han-che-ngon-ngu.md` (gỡ mục generic bounds/`self`/Option methods đã xong!), `docs/phuong-thuc-loi.md`, `README.md`.
-   - Chạy `bin/vis-release --dry-run` (và staging kiểm `SHA256SUMS`, xác nhận **không có `test-child`**).
-3. **Điểm dừng bắt buộc (`VD-600`/`VD-640`)**:
-   - Commit `[ST-00]` chốt báo cáo `R<n>`, cập nhật `ACTIVE.md`/`STATE.md`/`ROADMAP.md`, chạy `./vis-dev check </dev/null`.
-   - **KHÔNG** tự tạo git tag `v0.5.0` hay đăng GitHub Release — báo cáo cho chủ dự án duyệt và mở khoá phát hành.
+- **ST-838**: **Warning K3/`if let` + Đa ngữ `MsgId` 100%** — ADR cấp mã **`VS0417`** (`must_use` bỏ kết quả phương thức thuần) & **`VS0418`** (`if let` irrefutable), đồng bộ `API-CODES.txt` (57→59) ↔ `SPEC.md §7.2` (R10) ↔ `explain` vi/en/ja; mở rộng `MsgId` phủ toàn bộ `VS01xx..VS07xx` (kể cả trap runtime `VS05xx`).
+- **ST-839**: **CSPRNG Windows + Chuẩn hoá API di sản** — ADR riêng cho host CSPRNG Windows (gỡ known-limitation `VS0604` của `v0.5.0`); bổ sung `fs.read_raw`/`fs.write_raw` dùng `bytes` thật (thay `list[int]` 32B/byte) và `ProcOut{code: int, stdout: str, stderr: str}` cho `std.proc`.
+- **ST-840**: **Streaming I/O O(1) RAM** — `fs.read_lines_stream(p) -> stream[str]`, `csv.stream`, `json.decode_lines_stream`.
+- **ST-841**: **`std.bit`** (7 phép bit từ `SPEC.md §12`) + đọc/ghi số nhị phân `u16/u32/u64` LE/BE trên `std.bytes`.
+- **ST-842**: **`sqlite.transaction(h, fn(): ...)`** (tự `COMMIT`/`ROLLBACK`) + helper `as_bool` / decode record gọn.
+- **ST-843**: **HTTP server sản xuất** — router param `/users/:id`, query parser, body size limit, CORS, graceful shutdown (`SIGINT`/`SIGTERM`).
+- **ST-844**: **CLI / DevOps** — `fs.temp_file` / `fs.temp_dir` (`0700`), `proc.spawn` streaming, `std.term` (bảng/màu tôn trọng `NO_COLOR`, tái dùng `vish-term`).
+- **ST-845**: **Kiểm thử & Benchmark người dùng** — `assert_eq(a, b)` / `assert_ne` / `assert_err` in diff rõ, `vis test --filter`, `bench fn`.
+- **ST-846**: **Hệ sinh thái & `v1.0.0` readiness** — registry mẫu `vis pkg`, gỡ legacy `--vm` theo chính sách deprecate, chốt `COMPATIBILITY.md` 1.0 + Pre-Freeze 3-OS + soak 24h + fuzz 8h.
 
 ---
 
-## 4. Lộ trình hậu `v0.5.0` → `v0.6.0` → `v1.0.0` (Pha 3 & Pha 4)
+## 5. Nhắc việc vận hành & Bẫy kỹ thuật cho Agent 2
 
-### 4.1 Pha 3 — Hiệu năng VM & Runtime (`ST-827..832`, mục tiêu thắng Python ≥ 9/11 runtime)
-*Luật bắt buộc (`VD-511`): A/B ≥ 5%, hồi quy ≤ 2%, stdout sha256 12/12 không đổi, `vis-diff 100k lech=0`.*
-
-- **ST-827**: Tối ưu `str_transform` (2,23× Python) — ASCII fast-path cho `split`/`trim`/`replace`/`upper`/`lower`, xác minh `+=` trên `str` khớp `StrAppendLocal`, tái dùng scratch buffer.
-- **ST-828**: **Direct `derives Json`** (`to_json_str` / `from_json_str`) + tối ưu single-pass JSON parser/serializer trong `vis-core/src/json` (đánh `json_roundtrip` 1,54× Python và tăng tốc 2–4× cho REST/ETL thật).
-- **ST-829**: `VisMap::from_entries_sized` cấp phát `HashIndex` 1 lần + tối ưu đường nóng khoá `str`/`int` tránh `Value::clone` (`map_build` 2,22× và `set_ops` 1,80× Python).
-- **ST-830**: Fused `stream.map + filter` giảm đóng gói frame + nhận diện key-extractor đơn giản (`r => r.field`) cho `sort_by`/`group_by`/`min_by`/`max_by` (`stream_pipeline` 1,28×, `sort_records` 1,17×).
-- **ST-831**: Tách `crates/vis-vm/src/vm/fast_exec.rs` (1.130 dòng → ≤ 950 dòng, giữ hot-loop `#[inline(always)]`, cold fallback sang tệp riêng, đo A/B ≤ 2%) → đưa allowlist `R1-mềm` về **0 mục**!
-- **ST-832**: Nghiên cứu & thử nghiệm **Monomorphic Inline Cache (IC)** trong RAM (hoặc đề xuất ADR `VBC1 VERSION = 3` nếu đo A/B ≥ 10%) cho `GetField`/`CallMethod` trên record và `dyn Trait`.
-
-### 4.2 Pha 4 — Thư viện chuẩn & Trường hợp sử dụng sản xuất (`ST-833..840`)
-*Ưu tiên khắc phục API di sản và 4 trụ cột ứng dụng thực tế thay vì thêm hàm lẻ:*
-
-- **ST-833**: Chuẩn hoá API di sản trước `1.0` — `fs.read_raw` / `fs.write_raw` dùng kiểu `bytes` thật (thay vì `list[int]` 32B/byte), `ProcOut{code: int, stdout: str, stderr: str}` cho `std.proc`.
-- **ST-834**: **Streaming I/O O(1) RAM** — `fs.read_lines_stream(p) -> stream[str]`, `csv.stream`, `json.decode_lines_stream`.
-- **ST-835**: **`std.bit`** (7 phép bit từ `SPEC.md` §12) + đọc/ghi số nhị phân `u16/u32/u64` LE/BE trên `std.bytes`.
-- **ST-836**: **`sqlite.transaction(h, fn(): ...)`** (tự `COMMIT`/`ROLLBACK`) + helper `as_bool` / decode record gọn.
-- **ST-837**: **HTTP server sản xuất** — router param `/users/:id`, query parser, body size limit, CORS, graceful shutdown (`SIGINT`/`SIGTERM`).
-- **ST-838**: **CLI / DevOps** — `fs.temp_file` / `fs.temp_dir` (`0700`), `proc.spawn` streaming, `std.term` (bảng/màu tôn trọng `NO_COLOR`, tái dùng `vish-term`).
-- **ST-839**: **Kiểm thử & Benchmark người dùng** — `assert_eq(a, b)` / `assert_ne` / `assert_err` in diff rõ, `vis test --filter`, `bench fn`.
-- **ST-840**: **Hệ sinh thái & `v1.0.0` readiness** — registry mẫu `vis pkg`, gỡ legacy `--vm` theo chính sách deprecate, chốt `COMPATIBILITY.md` 1.0 + soak 24h + fuzz 8h khi mở khoá phát hành.
-
----
-
-## 5. Hướng dẫn khởi động nhanh & Bẫy kỹ thuật cho Agent 2
-
-### 5.1 Quy trình chuẩn mỗi lát (`ST-###`)
-1. Đọc [`ACTIVE.md`](ACTIVE.md), tệp này (§2), và phần đuôi [`QUEUE.md`](QUEUE.md) / [`DECISIONS.md`](DECISIONS.md).
-2. Thực thi **1 lát nhỏ gọn** (`ST-###`), viết test đỏ-trước (đặt trong `tests/<domain>/`, **không** thêm tệp `.rs` cấp 1 để giữ `R8 ≤ 40`).
-3. Chạy cổng bắt buộc:
-   ```bash
-   cargo fmt
-   ./vis-dev check </dev/null
-   cargo test -p vis-types -p vis-bytecode -p vis-vm --test vm_it -p vis-cli --test lang_it
-   VIS=target/debug/vis bash test/vi-du-smoke.sh </dev/null
-   VIS_DIFF_N=100000 ./bin/vis-diff </dev/null       # khi chạm compiler/runtime/VM
-   ./bin/vis-parity-sem --with-conformance --jobs 8 </dev/null
-   ```
-4. Commit mã `[ST-###] ...` (tiếng Việt có dấu UTF-8).
-5. Cập nhật sổ `[ST-00]` theo 2 commit tách bạch (để `check_report.py` khớp `head:agent/QUEUE.md`):
-   - Commit `[ST-00]` sổ: `DECISIONS.md` → `python3 test/report/gen_decisions_index.py --write-missing` (cập nhật tổng dòng header) → `QUEUE.md` → `SO-NO.md` (nếu đổi nợ).
-   - Commit `[ST-00]` báo cáo `R<n>`: tạo `agent/reports/R<n>-viscript.{md,json,json.license}` với `"head"` trỏ vào commit sổ vừa tạo + `## 1.`..`## 6.` → đồng bộ `ACTIVE.md` / `STATE.md` / `ROADMAP.md` → xác minh `./bin/vis-state-check` + `./vis-dev check </dev/null` đều **PASS**.
-
-### 5.2 Các bẫy môi trường & kho cần tránh
-- **LUÔN truyền `</dev/null`** khi chạy `test/vi-du-smoke.sh` và `./vis-dev check` (vì `vi-du/nhap-ban-phim.vis` đọc stdin; để stdin mở sẽ treo vô hạn).
-- **Môi trường container thiếu Landlock LSM**: nếu host không bật Landlock (`LSM: lockdown,capability`), 25 test Landlock ở `vis-host-linux`, `vis-host-native`, và `v12_e2e_sandbox_check_strict_va_dry_tuyet_doi` sẽ đỏ do kernel — **tuyệt đối không sửa hay nới lỏng các test này**.
-- **Đếm fixture cứng**: nếu một sửa đổi chuyển fixture `.err` từ runtime (`VS0501`) sang compile-time (`VS04xx`), cập nhật đồng bộ **hai chỗ**: `crates/vis-vm/tests/vm_it/vs_interp.rs` và `crates/vis-bytecode/tests/bytecode_it/tin_tyck.rs`.
-- **Trần dòng `SO-NO.md`**: `vis-docs-check` cấm mọi dòng > 2.000 ký tự trong `agent/SO-NO.md` và kiểm tra phép cộng ở §8.
-- **Chuỗi nội suy ViScript**: viết trực tiếp `"{expr}"`, **không** có tiền tố `f"..."`.
+- **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/vi-du-smoke.sh` (tránh treo đọc stdin).
+- **2 commit `[ST-00]` tách bạch**: commit 1 ghi `QUEUE.md`/`DECISIONS.md`/`DECISIONS-INDEX.md`/`SO-NO.md` → lấy `H_SO`; commit 2 ghi `R<n>-viscript.{md,json,json.license}` với `"head": H_SO` + đồng bộ `ACTIVE.md`/`STATE.md`/`ROADMAP.md`.
+- **Không tự tạo tag hay đăng GitHub Release** khi chưa xanh đủ Bước 1–4 §1 và chưa có xác nhận bấm nút từ chủ dự án.
+- **Quy tắc fleet (`AGENTS.md` §7)**: mọi việc giao model khác `opencode-go/muse-ember-1.1-free` bắt buộc có bản đối chiếu Muse Ember 1.1; luôn xác minh lại bằng công cụ chạy thật trên `ps`/`mps`/`psvn`.

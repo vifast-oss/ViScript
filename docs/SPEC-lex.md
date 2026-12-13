@@ -56,8 +56,7 @@ Quy ước: "scalar" = Unicode scalar value; mọi offset tính bằng byte, c�
 
 Escape hợp lệ: `\n \t \r \0 \\ \" \' \{ \} \u{X..X}` (X là 1–6 hex, ≤ 0x10FFFF, không surrogate).
 Nội suy: `{expr}` hoặc `{expr:spec}`; `{{` → `{`, `}}` → `}`. `{` không đóng = `VS0108`.
-`spec` hiện chỉ nhận `.N` (0..17 chữ số thập phân, vd `{x:.2}`); spec căn lề kiểu Rust
-(`>4`/`<4`/`^4`/`04`) chưa hỗ trợ ⇒ `VS0412`.
+`spec` có cú pháp `[fill][<|>|^][0][width][,][.prec][x|X|b|o]` (`ST-819`/`VD-852`: `.N` trong `0..=17`, căn lề/đệm ký tự theo scalar Unicode, đệm `0`, phân tách nghìn `,`, cơ số `x`/`X`/`b`/`o` chỉ cho `int`); `spec` rỗng hoặc sai cú pháp/sai kiểu ⇒ `VS0412`.
 Trong `r"..."`/`r"""..."""` không có escape/nội suy, nên `{` là ký tự thường.
 Chuỗi chưa đóng = `VS0101`; escape sai = `VS0102`; `\x` ngoài `b""` = `VS0102`.
 
@@ -68,7 +67,7 @@ Thuật toán (chuẩn, QD §7.1):
 2. Dòng trống hoặc chỉ có chú thích: **không** sinh NEWLINE/INDENT/DEDENT.
 3. Trong `() [] {}`: bỏ qua NEWLINE/INDENT/DEDENT (xuống dòng tự do); đóng ngoặc trả lại trạng thái ngoài.
 4. Chuỗi nhiều dòng (`"""`, `r"""`) nuốt newline bên trong trước khi tính cột.
-5. Dòng bắt đầu bằng `|>` được nối với dòng trước (không sinh NEWLINE); áp dụng cả trong ngoặc và ngoài.
+5. Dòng bắt đầu bằng `|>` được nối với dòng trước (không sinh NEWLINE) cả trong và ngoài ngoặc; ở **chế độ script**, dòng bắt đầu bằng `.` hoặc `?.` theo sau là định danh/từ khoá (trừ `..`, `./`, `.5`) cũng tự nối dòng trước (`ST-820`/`VD-853`, không áp cho chế độ lệnh `.vish`).
 6. `DEDENT` ngầm ở EOF và ở cuối mỗi input REPL; `INDENT`/`DEDENT` không khớp = `VS0109`.
 7. Tab: `VS0107`, tab = 4 cột (chỉ để tính cột), **vẫn lex tiếp**.
 

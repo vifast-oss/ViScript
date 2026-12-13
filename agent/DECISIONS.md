@@ -11132,3 +11132,163 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   theo seed, không cần host, ≤ 200 token); toàn bộ mẫu đã probe interp ≡ VM trước khi đưa vào.
 - **Bằng chứng**: commit `225a0c98`; `cargo test -p vis-vm --test diff_100k` 10/10 với
   `VIS_DIFF_N=2000`; `vis-diff 100k` `lech=0`.
+
+### VD-850 — ST-817: pipe `|>` đa đối số và placeholder `_` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: trước `ST-817`, `x |> f` chỉ nhận lời gọi 1 đối số trần; gọi `x |> f(a, b)` hoặc
+  chèn `x` vào vị trí giữa `x |> f(a, _, b)` bị từ chối tĩnh.
+- **Quyết định**: chuẩn hoá desugar ở Lowerer (`hoan_tat_goi`, `lower_pipe_call`/`lower_args_chen_lhs`):
+  (a) `x |> f` và `x |> f()` tương đương `f(x)`; (b) `x |> f(a, b)` chèn `x` vào vị trí đối số đầu
+  `f(x, a, b)`; (c) `x |> f(a, _, b)` thay đúng **một** placeholder `_` bằng `x`; (d) dùng `> 1` dấu
+  `_` hoặc đặt `_` trong đối số có tên `--ten` ⇒ lỗi tĩnh `VS0401`; (e) pipe trần vào hàm **0 đối
+  số** bị từ chối tĩnh `VS0401` (`807b1347`), không để lọt sang trap runtime. **0 đổi `VBC1`**.
+- **Bằng chứng**: commits `7d4f3d84`, `01df8495`, `2464d9c0`, `807b1347`; `st783_pipe*`; `vis-diff 100k` lech=0.
+
+### VD-851 — ST-818: `with` lồng đường dẫn chấm `a with b.c.d: 1` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: cập nhật bản ghi lồng nhiều tầng buộc viết `a with b: (a.b with c: 1)`, rườm rà và
+  khó đọc.
+- **Quyết định**: mở rộng `WithField` nhận chuỗi `IDENT ('.' IDENT)* ':' or_expr`; Lowerer gom các
+  đường dẫn chung tiền tố thành cây `NutWith` hạ về `HExpr::With` lồng nhau; trùng đường dẫn/tiền tố
+  chồng nhau báo `VS0412` (`VD-260`), trường lạ báo `VS0405`, giữ bất biến bản ghi gốc. **0 đổi `VBC1`**.
+- **Bằng chứng**: commit `ba93b4f2`; golden 3 cấp; `vis fmt` roundtrip xanh; `parity-sem` 0 lệch.
+
+### VD-852 — ST-819: format spec nội suy mở rộng (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `SPEC-lex` trước đây chỉ hỗ trợ `.N` (0..17 chữ số thập phân), thiếu căn lề, đệm `0`,
+  phân tách nghìn `,` và cơ số `x`/`X`/`b`/`o`.
+- **Quyết định**: một nguồn parse `vis_hir::fmt_spec` dùng chung cho tyck + interp + VM với cú pháp
+  `[fill][<|>|^][0][width][,][.prec][x|X|b|o]`; căn lề đếm theo **Unicode scalar**; spec rỗng/sai
+  cú pháp và `x`/`X`/`b`/`o`/`,` ngoài `int` báo `VS0412` tĩnh (giữ gợi ý JSON `ST-784`). Đồng bộ
+  `docs/SPEC-lex.md:59-60` theo `VD-861`. **0 đổi `VBC1`**.
+- **Bằng chứng**: commits `d5542b48`, `26468478`; golden format + fmt roundtrip; `parity-sem` 0 lệch.
+
+### VD-853 — ST-820: nối dòng chuỗi `.method()` / `?.method()` ở chế độ script (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: chuỗi gọi nhiều dòng `xs\n    .filter(...)\n    .map(...)` phải bọc ngoặc `(...)` vì
+  lexer cắt câu lệnh ở `NEWLINE`.
+- **Quyết định**: mở rộng `peek_join_next` nối dòng kế khi bắt đầu bằng `.` hoặc `?.` theo sau là
+  định danh/từ khoá ở **chế độ script** (bỏ qua `..`, `./`, `.5`); **không** áp cho chế độ lệnh
+  `.vish` (nơi `./script` là đường dẫn tương đối). `vis fmt` giữ thụt lề tự nhiên.
+- **Bằng chứng**: commit `063c87fb`; corpus + golden; `vis-fmt --check` 0 lỗi; fuzz parser 0 vi phạm.
+
+### VD-854 — ST-821: toán tử `in` / `not in` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: kiểm tra phần tử thuộc tập/dãy phải gọi `.contains(...)`/`.has(...)`/`.contains_key(...)`
+  khác nhau theo từng kiểu.
+- **Quyết định**: bổ sung `in` và `not in` vào `cmp_op` (cùng mức ưu tiên `==`/`<`, không kết hợp);
+  Lowerer hạ sang `$in(a, b)` / `not $in(a, b)`; tyck kiểm tĩnh cho 5 kiểu (`list[T]`, `set[T]`,
+  `map[K, V]`, `str`, `range`), sai kiểu báo `VS0412`/`VS0414`/`VS0416`; `ha_sugar` bỏ qua từ khoá
+  `in` khi quét `it` (`e3fb52ae`). **0 đổi `VBC1`**.
+- **Bằng chứng**: commits `895141b6`, `e3fb52ae`; `st821_toantu_in`; `vis-diff 100k` lech=0.
+
+### VD-855 — ST-822: cắt lát `xs[a..b]` / `xs[..b]` / `xs[a..]` / `xs[a..=b]` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: cắt lát phải gọi `.slice(a, b)`, không có cú pháp gọn cho cắt mở đầu/cuối hoặc bao
+  gồm cận trên.
+- **Quyết định**: mở rộng `index_expr` trong `[...]` nhận 4 dạng range (`a..b`, `..b`, `a..`, `a..=b`)
+  và hạ sang `.slice` / `$slice_incl` cho `list[T]`, `str` (scalar Unicode), `bytes`; `map` từ chối
+  tĩnh `VS0412`; chỉ số âm tính từ cuối và clamp; cận trên `..=` âm quá sâu (`< -len`) trả rỗng
+  (`34c88d8a`); sexp in `_` cho vế thiếu (`129933e1`). **0 đổi `VBC1`**.
+- **Bằng chứng**: commits `4ca14113`, `129933e1`, `34c88d8a`; `st822_slice` 11 ca + `cat_lat_incl_am_sau`.
+
+### VD-856 — ST-823: `Config()` toàn mặc định và unit variant trần theo kiểu đích (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: bản ghi có mọi trường đều mang giá trị mặc định vẫn bị cấm gọi `Config()`, và enum
+  unit variant buộc luôn viết `Enum.BienThe` kể cả khi ngữ cảnh đã biết rõ kiểu đích `Enum`.
+- **Quyết định**: (a) cho phép `Config()` khi mọi trường có `has_default` (bản ghi có trường bắt
+  buộc vẫn bị từ chối); (b) khi `expect` là `Type::Enum(eid)` và định danh chưa bind trong scope
+  khớp đúng 1 unit variant của `eid`, phân giải thành `HExpr::EnumLit` (biến cục bộ cùng tên vẫn
+  thắng để không phá scoping; thiếu `expect` giữ `VS0301` gợi ý `Enum.BienThe`).
+- **Bằng chứng**: commit `c9823f03`; `types_it` + `parity-sem` 0 lệch.
+
+### VD-857 — ST-824: REPL thế hệ 2 (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: REPL v1 chạy lại toàn bộ lịch sử (lặp I/O), không gom khối đa dòng và không tự in
+  giá trị biểu thức.
+- **Quyết định**: nâng cấp REPL dùng lexer gom buffer đa dòng, tách khai báo/ràng buộc cấp tệp khỏi
+  biểu thức dùng một lần (tránh lặp `print`), tự in `=> <val> : <type>` cho biểu thức khác `()`, bổ
+  sung `:env` và `:load` nguyên tử. Ghi nhận giới hạn đột biến phát sinh trong thân hàm/vòng lặp
+  (cần state bền ở `vis-interp`, chuyển sang `ST-829` hậu `v0.5.0`).
+- **Bằng chứng**: commits `5589731c`, `dcdc5d4e`, `6e74622e`, `69d45d01`; `cli_it::repl_term` 4 ca.
+
+### VD-858 — ST-825: chẩn đoán đa ngữ `MsgId` và chốt chính sách fallback cho `v0.5.0` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `ST-825` đã bổ sung `Diagnostic.msg_id`/`args`, renderer `vi`/`en`/`ja` cho 7 mã
+  chính + 5 mẫu mở rộng (20 điểm phát, `ctx_en` 15 ngữ cảnh), `--lang` cho `check`/`run` và
+  `[diagnostics] lang`; còn câu hỏi A0 ở `R160 §6 #2` về marker `[chưa dịch: vi]` và phạm vi phủ.
+- **Quyết định (A0 chốt cho `v0.5.0`)**:
+  1. **Fallback im lặng (KHÔNG gắn tiền tố `[chưa dịch: vi]`)**: giữ nguyên câu tiếng Việt gốc khi
+     chưa có `MsgId` để tránh làm bẩn log CI/grep và JSON `message` (khi chưa có trường schema riêng).
+  2. **Phạm vi `v0.5.0`**: giữ nguyên 7 mã + 5 mẫu đã kiểm chứng (`vi` byte-identical 100%, `en`/`ja`
+     không trộn cụm); ghi minh bạch phạm vi này trong `docs/chan-doan-da-ngu.md` & `docs/han-che-ngon-ngu.md`.
+  3. **Hậu `v0.5.0` (`v0.6.0`)**: mở rộng phủ 100% emitter (`VS01xx..VS07xx` + trap `VS05xx`) và cân
+     nhắc trường JSON tùy chọn (hoặc không cần fallback khi đã phủ đủ).
+- **Bằng chứng**: commits `8d43c79e`, `5739f371`, `5c31204e`, `d60ead78`, `87050aba`, `ebc7437e`; `cli_it::st825_*` 5 ca.
+
+### VD-859 — ST-826: LSP nâng cao, VSIX closure và quyết định TẮT quick-fix `VS0402` cho `v0.5.0` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `ST-826` đã hoàn thành inlay kiểu tham số lambda (`b89e0942`), goto xuyên gói không
+  cần `rootUri` (`830df923`), khôi phục grammar VSCode + CodeLens `vis.test.run` + dependency closure
+  cho `.vsix` (`6ee91c59`..`8f6669a7`). Tuy nhiên audit độc lập (`5199ee60`) phát hiện quick-fix
+  `VS0402` (`48911fce`) dò chuỗi thuần nên có thể sinh mã hỏng trên arm nhiều dòng, comment chứa `:`,
+  thụt lề 2 dấu cách hoặc CRLF.
+- **Quyết định (A0 chốt đường tắt an toàn cho `v0.5.0`)**:
+  1. **TẮT đường gọi `quickfix_match` (`VS0402`) trong `crates/vis-lsp/src/features/code_action.rs`**
+     trước khi đóng băng `v0.5.0` (lát `ST-827`) kèm test hồi quy xác nhận không trả quick-fix hỏng.
+  2. **Giữ hạ tầng `ChanDoan.msg_args`** (`ebc7437e`) và giữ nguyên toàn bộ inlay lambda + goto xuyên
+     gói + VSIX mới.
+  3. **Dời viết lại quick-fix `VS0402` dựa trên CST + `eol` buffer** sang **`v0.5.1` (`ST-829`)**.
+- **Bằng chứng**: commits `48911fce`, `c4baea72`, `b89e0942`, `830df923`, `6ee91c59`, `b573faeb`, `e6ea14ac`, `8f6669a7`; `lsp_it` 196 ca.
+
+### VD-860 — Chốt 5 mục kỹ thuật A0 trước đóng băng `v0.5.0` (`R160 §6 #3, #5, #7, #8, #9` + `visup update`) (Agent 0, 2026-12-13)
+
+- **Quyết định**:
+  1. **Mã Warning `must_use` & `if let` irrefutable (`#3`)**: **HOÃN sang `v0.6.0`**; giữ nguyên
+     `API-CODES = 57` cho `v0.5.0` để không chạm `R10`/`SPEC §7.2`/`explain` vi-en-ja sát mốc phát
+     hành. Dự kiến cấp `VS0417` (`must_use`) và `VS0418` (`if let` irrefutable) ở đầu chu kỳ `v0.6.0`.
+  2. **WASI sem oracle (`#5`)**: **DUYỆT** cho Agent 2 áp đúng bản vá **5 dòng** đã đối chiếu
+     (`/home/ps/vislogs/sem-native-baseline.tsv:29,37,317,472,473`) và cập nhật `ORACLE_SHA` tại
+     `bin/vis-wasm-sem:46` thành hash chốt (`7f3960be…a738`); **CẤM** regenerate toàn bộ TSV (giữ
+     mẫu số `390/390`), bắt buộc `./bin/vis-targets --wasm` ra **390/390, rc=0**.
+  3. **CSPRNG trên Windows (`#7`)**: **GIỮ KNOWN-LIMITATION (`VS0604`) cho `v0.5.0`** đúng theo
+     `ADR-015` PA-A (`VD-765`), bảo toàn `0 unsafe` và `1 dep ngoài (regex-lite)`; giữ skip test
+     `crypto_random` trên Windows (`psvn`); dời host CSPRNG Windows sang ADR riêng ở `v0.6.0`.
+  4. **`visup update` (docs vs code)**: **GIỮ CODE + DOCS hiện tại cho `v0.5.0`** (`update` chỉ nhận
+     tên kênh `stable|beta|nightly` đúng `ADR-011`, phát hành chỉ có `channel-stable.json`); dời
+     guard báo lỗi thân thiện khi truyền số version / `default_toolchain` dạng số (tránh HTTP 404 khó
+     hiểu) sang `v0.5.1` (`ST-829`).
+  5. **Preflight `BLOCKED-ENV` exit 3 (`#8`)**: **DUYỆT thiết kế**, nhưng **KHÔNG chặn `v0.5.0`**
+     (vì cả 3 máy `ps`/`mps`/`psvn` đã đủ target và xanh); triển khai ở đầu `v0.5.1` (`ST-830`).
+  6. **`infra/linguist/tree-sitter-viscript/package.json` (`#9`)**: **GIỮ `0.1.0`** (vì vẫn là
+     scaffold chưa sinh parser; không bump giả lên `0.5.0`).
+
+### VD-861 — Đồng bộ `docs/SPEC.md` và `docs/SPEC-lex.md` cho mốc chuẩn bị `v0.5.0` (`R160 §6 #4`) (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `docs/SPEC.md` vẫn ghi `API-STD = 401`, `stream` 7 phương thức, `PHIEN_BAN` cũ và
+  thiếu 18 tên hàm mới + văn phạm Sóng E; `docs/SPEC-lex.md:59-60` ghi ngược format spec của `ST-819`.
+- **Quyết định**: Agent 0 cập nhật trực tiếp `docs/SPEC.md` (API-STD `401→419/27` đủ 18 tên hàm §8.3,
+  `stream[T]` `7→8` thêm `filter_map`, `Option`/`Result`/`bytes` method sugar, văn phạm EBNF
+  `in`/`not in`, `with` đường dẫn chấm, cắt lát `xs[a..b]`, format spec §2.5, `PHIEN_BAN` mới) và
+  `docs/SPEC-lex.md` (§3 format spec `ST-819`, §4 nối dòng `.method()`/`?.method()` `ST-820`), giữ
+  tuyên bố `v0.4.0` là bản phát hành công khai cho tới khi tag `v0.5.0` được tạo.
+- **Bằng chứng**: đối chiếu máy `agent/API-STD.txt` ↔ `SPEC.md §8.3` (419/419, 0 thiếu, 0 thừa);
+  `./vis-dev check </dev/null` PASS (gồm `R10`, `doc-examples` 31/31, `vis-docs-check`, `vis-state-check`).
+
+### VD-862 — Mở khoá CÓ ĐIỀU KIỆN (Conditional GO) cho chặng đóng băng & phát hành `v0.5.0` (`R160 §6 #1, #10`) (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: Sóng E (`ST-811..826`) đã xong, `SO-NO = 0 mở / 246 đóng`, bằng chứng 3-OS tại
+  `cb4c6b62`/`007cb5ab` xanh, và toàn bộ 10 mục A0 ở `R160 §6` đã được chốt tại `VD-850..VD-861`.
+  Tuy nhiên `HEAD` (`8f6669a7`) có thêm 4 commit mã VSCode sau `cb4c6b62` và còn 3 việc kỹ thuật nhỏ
+  cần khép trước khi gắn tag `v0.5.0`.
+- **Quyết định**:
+  1. **Mở khoá thực thi chặng đóng băng `v0.5.0` (`ST-827..ST-828`)** theo [`agent/KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) (bản cập nhật 2026-12-13):
+     - **`ST-827`**: tắt LSP quick-fix `VS0402` (`VD-859`) + sửa bug `date=1970-01-01` ở `bin/vis-release:575-580` kèm test.
+     - **`ST-828`**: áp patch 5 dòng WASI oracle + `ORACLE_SHA` (`VD-860`), kiểm `./bin/vis-targets --wasm` **390/390, rc=0**.
+     - **Tái kiểm 3-OS trên `H_code` cuối** (Linux `gate --fast` + `vis-diff 100k` + `parity-sem` + `vis-targets --wasm` + `vis-vscode-check`; macOS `mps` & Windows `psvn` chạy lại gate trên `H_code` mới sau các commit VSCode/LSP/vis-release).
+     - **Đổi nhãn `0.4.0 → 0.5.0` ở 11 tệp tài liệu** (`R160 §6 #10`) + chốt `R161` + đẩy `origin/main`.
+     - **Đóng gói & kiểm sống đủ 13 asset** (4 `vis`, 4 `visup --features net-sig`, `.vsix`, `install.sh/.ps1`, `channel-stable.json` có `date` thật, `SHA256SUMS` 12 dòng) + `sha256sum -c` + `visup update stable` / install dry-run.
+  2. **Điểm chốt tag cuối**: chỉ gắn `git tag -a v0.5.0` & tạo GitHub Release `v0.5.0` khi đủ 5 điều
+     kiện trên xanh 100% và có xác nhận bấm nút từ chủ dự án (hoặc khi chủ dự án cho phép gắn tag
+     ngay trong phiên bàn giao). Không sửa/xoá bất kỳ tag lịch sử `v0.1.0..v0.4.0` nào.
+
