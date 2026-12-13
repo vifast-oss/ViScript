@@ -21,9 +21,10 @@ Nhánh `plan/v050-pre-release` đã được cherry-pick vào `main` tại chặ
 set -e
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES
 cd /home/ps/ViScript
-git fetch origin
+git fetch --prune origin
 git checkout main
 git pull --ff-only origin main
+s=$(git status --porcelain) || exit 1; test -z "$s"
 # Kiểm marker (đừng grep chuỗi trần — comment trong code_action.rs vẫn nhắc tên hàm cũ):
 test -f crates/vis-lsp/src/features/code_action.rs
 test -r crates/vis-lsp/src/features/code_action.rs
@@ -33,6 +34,8 @@ fi
 grep -q "7f3960be9f2669b5d4163b4882fee09789eab931648f7fde0331ff945e61a738" bin/vis-wasm-sem  # ST-828
 grep -q 'doc.get("date") == "1970-01-01"' bin/vis-release  # date fix đã vào main
 git diff --stat origin/main origin/plan/v050-pre-release -- crates bin test editors infra
+test "$(git diff --name-only origin/main origin/plan/v050-pre-release -- crates bin test editors infra | wc -l)" = 5 \
+  || { echo "diff lệch kỳ vọng 5 file — dừng, xin A0 xử lý"; exit 1; }
 # Kỳ vọng đúng 5 file phía main đã tiến hoá sau cherry-pick: bin/vis-wasm-sem (ST-828),
 # crates/vis-lsp/tests/lsp_it/lsp_code_action.rs (test 5 ca), editors/vscode/README.md (nhãn),
 # crates/vis-lsp/src/features/code_action.rs + analysis/phan_tich.rs (comment-only ST-829/VD-859 — cargo check rc=0).
