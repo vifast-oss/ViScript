@@ -1,0 +1,4 @@
+0102ff
+0102
+Ok(hi)
+Err(`bytes.to_str`: dãy byte không phải UTF-8 hợp lệ (invalid utf-8 sequence of 1 bytes from index 0))
