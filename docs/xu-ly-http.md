@@ -146,6 +146,59 @@ fn main(net: cap[Net] @ "127.0.0.1"):
         Err(e): print(e.message)
 ```
 
+### 6.1 Thử lại (retry) và backoff cho GET
+
+Chỉ thử lại khi **an toàn**: `GET`/`HEAD` là idempotent; thử lại lỗi mạng/timeout, `429`, và
+`502`/`503`/`504`. **Không** thử lại `400`/`401`/`403`/`404`/`422` (lỗi phía gọi, gọi lại vô ích) và
+không thử lại `POST`/`PATCH` khi chưa có khoá idempotency — có thể tạo bản ghi hai lần. Gặp
+`Retry-After` (giây) ở `429`/`503` thì ưu tiên giá trị đó; ví dụ dưới dùng backoff
+`[0, 200, 500, 1000, 2000]` ms.
+
+```python
+use std.http
+use std.map
+use std.time
+
+fn thu_lai(url: str) -> Result[str, str]:
+    let cho = [0, 200, 500, 1000, 2000]
+    var i = 0
+    var loi = ""
+    while i < cho.len():
+        if i > 0:
+            match time.sleep_ms(cho[i]):
+                Ok(_): ()
+                Err(e): loi = e.message
+        match http.get_resp_timeout(url, 3000):
+            Ok(r):
+                let st = map.get_or(r, "status", 0)
+                if st >= 200 and st < 300:
+                    return Ok(map.get_or(r, "body", ""))
+                if st < 500 and st != 429:
+                    return Err("HTTP " + str(st) + ": lỗi 4xx, không thử lại")
+                loi = "HTTP " + str(st)
+            Err(e):
+                loi = e.message
+        i = i + 1
+    Err("hết " + str(cho.len()) + " lần: " + loi)
+
+fn main():
+    match thu_lai("http://127.0.0.1:18082/"):
+        Ok(s): print("OK " + s)
+        Err(e): print("ERR " + e)
+```
+
+Với server luôn `503` (hoặc cổng chưa mở), chương trình in `ERR hết 5 lần: HTTP 503` sau 5 lượt;
+server trả `200` thì in `OK <body>`. Lưu ý:
+
+- **`get_resp_timeout` trả `Ok` cho cả 4xx/5xx**, nên phải tự xét `status`; `get`/`get_timeout`
+  thì coi mọi mã ngoài 2xx là `Err` và **không** cho biết mã.
+- **Timeout là deadline của từng lượt**, không phải tổng; tổng xấu nhất ≈ `số lượt × timeout +
+  backoff`. Đặt trần riêng nếu API chậm.
+- **Frame async**: `get_resp`/`request` chưa hỗ trợ (trả `Err`), nên retry kiểu này chỉ dùng ngoài
+  async hoặc dùng `get_timeout`; đừng `sleep_ms` để chờ trong worker (nó trả `Err`).
+- **Không retry mù** khi handler có side effect (thanh toán, gửi mail); idempotency key ở header
+  `Idempotency-Key` phải do phía server hỗ trợ, không tự suy ra từ URL.
+
 ## 7. Bảng chọn nhanh & bẫy
 
 | Nhu cầu | Dùng |
