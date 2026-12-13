@@ -6,18 +6,24 @@
 > SPEC-lex, WASI oracle, MsgId, preflight…). Chưa có `[ST-00]` thì **dừng ở bước 0**.
 > Mọi lệnh dưới đây chạy trên checkout **đã đóng băng**; đổi mã sau bước 3 = đóng băng lại.
 
-## 1. Merge nhánh pre-release + push `main`
+## 1. Xác minh `main` đã chứa nhánh pre-release (trên `ps`: `cd /home/ps/ViScript`, một phiên shell)
+
+Nhánh `plan/v050-pre-release` đã được cherry-pick vào `main` tại chặng đóng băng
+(16 commit, gồm `ST-827`/`ST-828`) — **không** còn merge/ff nào ở đây nữa:
 
 ```sh
+cd /home/ps/ViScript
 git fetch origin
-git checkout main
-git rev-list --left-right --count origin/main...plan/v050-pre-release   # kỳ vọng: 0 <số commit nhánh>
-git merge --ff-only plan/v050-pre-release
-git push origin main
-# CHƯA chốt FROZEN ở đây — commit nhãn ở bước 2 nằm sau; FROZEN chốt ở cuối bước 2.
+git checkout main && git pull --ff-only origin main
+! grep -q "quickfix_match" crates/vis-lsp/src/features/code_action.rs  # ST-827 đã vào main
+grep -q "7f3960be9f2669b5d4163b4882fee09789eab931648f7fde0331ff945e61a738" bin/vis-wasm-sem  # ST-828
+test -z "$(git diff origin/main...plan/v050-pre-release -- crates bin test editors infra --exit-code >/dev/null 2>&1; echo $?)" || true
+git diff --stat origin/main...plan/v050-pre-release   # còn khác biệt chỉ nên là tài liệu được tiến hoá trên main sau cherry-pick
 ```
 
-`origin/main` đã tiến (số trái > 0) ⇒ **dừng**, xin A0 xử lý; cấm force-push.
+Thấy diff mã nguồn thật chưa vào `main` (hoặc `pull --ff-only` không được) ⇒
+**dừng**, xin A0 xử lý; cấm force-push. CHƯA chốt FROZEN ở đây — commit nhãn ở
+bước 2 nằm sau; FROZEN chốt ở cuối bước 2.
 
 ## 2. Đổi nhãn `0.4.0` → `0.5.0` (commit `[ST-00]`)
 
@@ -51,7 +57,13 @@ VIS_DIFF_N=100000 ./bin/vis-diff </dev/null   # lech=0
 Bằng chứng 3-OS cũ không phủ HEAD đóng băng ⇒ chạy lại macOS `--full` và
 Windows `--full` tại đúng SHA này trước khi tag. Trước hai cổng remote đó, đồng bộ
 checkout trên `mps`/`psvn` về đúng `$FROZEN` bằng khối lệnh đầu Bước 4
-(`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD).
+(`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD), rồi
+chạy nguyên văn trên `ps`:
+
+```sh
+./bin/vis-gate-macos --full
+./bin/vis-gate-windows --full
+```
 
 ## 4. Build từng host (cùng ngày UTC)
 
@@ -67,6 +79,10 @@ scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:vislogs/release-v0.5.0/FROZE
 cd /home/ps/ViScript && git fetch origin && git checkout "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
 bin/vis-remote mps -- bash -lc 'cd ~/dvchd/ViScript && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 bin/vis-remote psvn -- bash -lc 'cd /c/Users/ps/viscript-moi && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
+# Cây sạch đúng HEAD trên từng máy trước khi build (HEAD khớp chưa đủ — cây bẩn vẫn build ra 0.5.0):
+test -z "$(git -C /home/ps/ViScript status --porcelain)"
+bin/vis-remote mps -- bash -lc 'test -z "$(git -C ~/dvchd/ViScript status --porcelain)"'
+bin/vis-remote psvn -- bash -lc 'test -z "$(git -C /c/Users/ps/viscript-moi status --porcelain)"'
 ```
 
 Chạy các lệnh build từ thư mục repo của từng máy: `ps` → `/home/ps/ViScript`,
@@ -219,10 +235,16 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   rồi `cd "$T64"`, gỡ `VIS_TOOLCHAIN`/`VISUP_DIST_SERVER`, chạy
   `arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable` và
   `... default stable` (cũng qua `arch`, nếu không sẽ tạo toolchain aarch64 trong
-  nhà x86_64), và đủ bốn assert qua `arch -x86_64` với `VISUP_HOME="$T64"`:
-  `--version` = `vis 0.5.0`, `run -e 'print(1)'` = `1`,
-  `run --vm -e 'print(2)'` = `2`, `visup --version` = `visup 0.5.0`
-  (dùng chung nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta).
+  nhà x86_64), và đủ bốn assert qua `arch -x86_64` với `VISUP_HOME="$T64"`
+  (dùng chung nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta):
+  ```sh
+  arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable
+  arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" default stable
+  test "$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" --version)" = "vis 0.5.0"
+  test "$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" run -e 'print(1)')" = "1"
+  test "$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" run --vm -e 'print(2)')" = "2"
+  test "$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" --version)" = "visup 0.5.0"
+  ```
   Cả hai nhà đều là `mktemp` trống nên cache tải của visup rỗng — `update stable`
   qua HTTPS thật sự tải archive mới (bằng chứng `net-sig`).
 - Tải lại từ Release và tự kiểm (thư mục tải độc lập, không phụ thuộc `$T` ở trên):
@@ -232,6 +254,17 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   Windows tải riêng rồi đối chiếu: `$DL = Join-Path $env:TEMP ('vis-dl-' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $DL | Out-Null; gh release download v0.5.0 -R vifast-oss/ViScript -D $DL; if (!(Test-Path "$DL\SHA256SUMS")) { throw 'thiếu SHA256SUMS trong thư mục tải' }; $lines = Get-Content "$DL\SHA256SUMS"; if ($lines.Count -ne 12) { throw 'SHA256SUMS không đủ 12 dòng' }; foreach ($l in $lines) { $h, $f = $l -split '\s+', 2; if ((Get-FileHash "$DL\$f").Hash.ToLower() -ne $h.Trim().ToLower()) { throw "lệch: $f" } }` (12/12 khớp).
   `update stable` qua HTTPS thành công là bằng chứng `net-sig` thật.
 
-Chỉ tuyên bố phát hành xong sau khi smoke 3 máy đều đạt. Dừng ngay nếu: không
-ff-merge được, gate đỏ mới, date 4 host lệch nhau, assembler fail bất kỳ kiểm
-nào, hoặc release thiếu asset.
+Chỉ tuyên bố phát hành xong sau khi smoke 3 máy đều đạt. Dừng ngay nếu:
+gate đỏ mới, date 4 host lệch nhau, assembler fail bất kỳ kiểm nào, hoặc
+release thiếu asset.
+
+## 9. Hậu-Latest: commit nhãn pha T `[ST-00]` (sau khi Release có thật)
+
+Chỉ khi `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` in
+`v0.5.0` và tải lại từ Release đạt 12/12: đổi nốt các nhãn đang giữ ở pha đóng
+băng — README/web/COMPATIBILITY/editor-README sang "hiện hành `v0.5.0`",
+link `tag/v0.4.0` → `tag/v0.5.0`, tên `viscript-0.4.0.vsix` →
+`viscript-0.5.0.vsix`, output mẫu `vis 0.4.0` → `vis 0.5.0` (danh sách file:line
+đầy đủ: `R161` §6 mục 2 và `posttag-checklist-*` trong nhật ký audit).
+Giữ nguyên mốc lịch sử "đóng băng 318" và mọi link `releases/latest/download`.
+Commit docs-only này **không** retag; chạy lại `./bin/vis-docs-check` rồi push.
