@@ -57,7 +57,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 
 ```sh
 set -eo pipefail
-unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH VIS_GATE_WINDOWS_REMOTE VIS_GATE_WINDOWS_REPO VIS_GATE_WINDOWS_TMPDIR VIS_GATE_MACOS_REMOTE VIS_GATE_MACOS_TARGET VIS_GATE_MACOS_LOCK_TIMEOUT VIS_GATE_MACOS_REPO CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
+unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH VIS_GATE_WINDOWS_REMOTE VIS_GATE_WINDOWS_REPO VIS_GATE_WINDOWS_TMPDIR VIS_GATE_WINDOWS_LOG VIS_GATE_MACOS_REMOTE VIS_GATE_MACOS_TARGET VIS_GATE_MACOS_LOCK_TIMEOUT VIS_GATE_MACOS_REPO VIS_GATE_MACOS_LOG CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
 test "$(git rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" \
   || { echo "HEAD lệch FROZEN_SHA — dừng"; exit 1; }
 ./vis-dev gate --fast </dev/null
@@ -74,6 +74,7 @@ checkout trên `mps`/`psvn` về đúng `$FROZEN` bằng khối lệnh đầu B�
 chạy nguyên văn trên `ps`:
 
 ```sh
+set -eo pipefail
 rm -f /home/ps/vislogs/release-v0.5.0/gate-macos-full.log   # log macOS bị append qua các lần chạy — bắt đầu từ rỗng
 VIS_GATE_MACOS_LOG=/home/ps/vislogs/release-v0.5.0/gate-macos-full.log ./bin/vis-gate-macos --full
 ./bin/vis-gate-windows --full 2>&1 | tee /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
