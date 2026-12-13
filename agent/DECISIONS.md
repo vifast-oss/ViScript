@@ -10560,3 +10560,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `chan-doan-da-ngu.md` §7: giữ mã `E_CFG`/`E_AUTH` trong log/CI, catalog `thong_diep(ma, lang)` vi/en/ja, fallback `vi`; dịch **mẫu** không dịch chuỗi đã ghép; nêu rõ không áp cho chẩn đoán biên dịch; link từ `xu-ly-loi.md` §8.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; `VIS_LANG` vẫn chỉ cho `vis explain`.
 - **Bằng chứng**: code block `vis check` xanh, chạy thật in `cần đăng nhập`/`authentication required`/`認証が必要です`/`cần đăng nhập` (fallback fr→vi).
+
+
+### VD-803 — ST-769: hướng dẫn validate JSON đầu vào cho API (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: guide API CRUD chỉ kiểm `text` rỗng; chưa có mẫu phân biệt `400` (JSON hỏng) với `422` (sai ngữ nghĩa), lỗi theo `field`, và thứ tự kiểm trước khi ghi DB.
+- **Quyết định**: thêm `docs/huong-dan-api-validate.md`: `type Loi {error, field}`, `POST /users` kiểm `ten` (trim/rỗng/≤100 ký tự) + `tuoi` (1..150), trả `201`/`422`/`400`/`404`; 8 bẫy (`20.0` với `get_path_int`, trường lạ, gom nhiều lỗi, không lộ schema, content-type/415, body 8 MiB, đa ngữ qua mã, thứ tự kiểm) + test shell + 4 bài tập.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block `vis check` xanh, chạy thật: `201` `{ten,tuoi}`, `422` `field=ten`, `422` `field=tuoi`, `400` body không JSON, `404` tuyến lạ.

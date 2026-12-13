@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **791** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **792** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -805,3 +805,4 @@
 | VD-800 | ST-766: playbook gỡ lỗi chương trình ViScript (Agent 0, 2026-12-13) | đã chốt | 10541 |
 | VD-801 | ST-767: hướng dẫn migration SQLite idempotent (Agent 0, 2026-12-13) | đã chốt | 10549 |
 | VD-802 | ST-768: mẫu lỗi ứng dụng đa ngữ (khác chẩn đoán biên dịch) (Agent 0, 2026-12-13) | đã chốt | 10557 |
+| VD-803 | ST-769: hướng dẫn validate JSON đầu vào cho API (Agent 0, 2026-12-13) | đã chốt | 10565 |

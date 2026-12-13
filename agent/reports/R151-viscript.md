@@ -611,3 +611,9 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `thong_diep(ma, lang)` vi/en/ja, fallback `vi`; dịch mẫu, không dịch chuỗi ghép; link từ
   `xu-ly-loi.md` §8.
 - Chạy thật: 4 ngôn ngữ in đúng, `fr` fallback `vi`.
+
+## 54. Validate JSON đầu vào cho API (ST-769)
+
+- `VD-803`: `docs/huong-dan-api-validate.md` — `type Loi{error, field}`, `POST /users` kiểm
+  `ten`/`tuoi`, trả `201`/`422`/`400`/`404`; 8 bẫy + test shell + 4 bài tập.
+- Chạy thật: `201` hợp lệ, `422 field=ten`, `422 field=tuoi`, `400` body không JSON, `404` tuyến lạ.
