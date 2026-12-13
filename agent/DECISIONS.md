@@ -10487,3 +10487,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Tài liệu**: `xu-ly-http.md` §8.4 (mẫu server + `curl` thật), `xu-ly-bao-mat.md` §5 (XSS), FAQ §14, `xu-ly-chuoi.md` bảng chọn; đồng bộ số API ở README/COMPATIBILITY/thu-vien-chuan/cli/webhook.
 - **Không đổi**: `API-CODES`, `VBC1`, `Value`, không thêm dependency.
 - **Bằng chứng**: 3 unit test `escape_html` PASS; `test/std/escape_html.vis` (88 ca) khớp interp+VM; `stdlib_it` 88 ca + differential PASS; `stdid_tests` 4 PASS; `stdlib_ty` 62 PASS; API freeze 437 PASS; mẫu §8.4 `curl /` trả `<h1>Chào</h1><p>Chào &lt;script&gt;alert(1)&lt;/script&gt;</p>`.
+
+
+### VD-794 — ST-760: retry + backoff cho HTTP GET (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `xu-ly-http.md` dạy timeout/status nhưng chưa có mẫu thử lại; người dùng dễ retry cả 4xx/POST hoặc retry không backoff, gây tải và tạo bản ghi trùng.
+- **Quyết định**: thêm §6.1 "Thử lại (retry) và backoff cho GET" — chỉ retry GET/HEAD, lỗi mạng/timeout, `429`, `502/503/504`; không retry `4xx` khác và POST/PATCH thiếu idempotency; backoff `[0, 200, 500, 1000, 2000]` ms; mẫu `get_resp_timeout` tự xét `status`, tôn trọng `Retry-After`; 4 lưu ý (timeout từng lượt, async chưa hỗ trợ `get_resp`, idempotency key, không retry mù).
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block `vis check` xanh; chạy thật với server luôn 503 ⇒ `ERR hết 5 lần: HTTP 503` sau 5 lượt; server 200 ⇒ `OK <body>`; docs-check PASS.

@@ -545,3 +545,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   stdid_tests 4, stdlib_ty 62, API freeze 437 PASS.
 - `xu-ly-http.md` §8.4 chạy thật: `curl /` trả `<h1>Chào</h1><p>Chào &lt;script&gt;alert(1)&lt;/script&gt;</p>`;
   bảo mật §5, FAQ §14, chuỗi bảng chọn; số API đồng bộ README/COMPATIBILITY/thu-vien/cli/webhook.
+
+## 45. Retry + backoff cho HTTP GET (ST-760)
+
+- `VD-794`: `xu-ly-http.md` §6.1 — retry GET/HEAD, lỗi mạng/timeout, `429`, `502/503/504`;
+  backoff `[0, 200, 500, 1000, 2000]` ms; `get_resp_timeout` tự xét status, tôn trọng
+  `Retry-After`; không retry 4xx khác/POST thiếu idempotency.
+- Code block `vis check` xanh; chạy thật server 503 ⇒ `ERR hết 5 lần: HTTP 503`; server 200 ⇒ `OK`.
