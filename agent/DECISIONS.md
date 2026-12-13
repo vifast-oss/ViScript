@@ -10664,3 +10664,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm Nguyên nhân/Cách sửa vi/en/ja cho `VS0103`, `VS0108`, `VS0206`, `VS0207`, `VS0504`, `VS0505`, `VS0506`, `VS0508`, `VS0510`, `VS0605`; tổng **40 mã**. Giữ `--json` cause/fix, `--lang all`, mã khác câu ngắn.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra mặc định.
 - **Bằng chứng**: `cli_it` quét đủ 40 mã; chạy tay VS0103/0207/0506/0510/0508; docs cli/chan-doan/FAQ/lỗi-thường-gặp.
+
+
+### VD-816 — ST-782: hướng dẫn log có cấu trúc (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `std.log` mới được mô tả ngắn; người dùng thiếu mẫu timestamp/`request_id`, đọc bằng `jq`, log trong job/systemd và các bẫy PII/log injection.
+- **Quyết định**: thêm `docs/huong-dan-log-cau-truc.md`: bốn mức + `VIS_LOG_LEVEL`/`VIS_LOG_FORMAT`, text vs JSON một dòng, helper `luc()` + `request_id` (`rand.uuid`), `jq` lọc/parse, systemd/cron/rotation, 8 bẫy (stdout, timestamp, `\n`, PII, kiểu chuỗi, test, log lỗi chính nó, thứ tự khoá) + 4 bài tập.
+- **Không đổi**: API/`API-STD`/`VBC1`/`Value`; hành vi `log.*`.
+- **Bằng chứng**: 2 khối `python` qua doc smoke (328 khối OK); chạy thật text/json/warn/off: `[info] đơn hàng id=A1` và JSON `fields` có `luc`/`request_id`; link README/getting-started/CLI.

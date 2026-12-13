@@ -702,3 +702,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `VS0206` (`let…else`), `VS0207` (khoá trộn), `VS0504` (kênh đóng), `VS0505` (deadlock),
   `VS0506` (task lỗi), `VS0508` (Sendable), `VS0510` (budget), `VS0605` (chạy nền); tổng 40.
 - `cli_it` quét đủ 40 mã; docs cli/chan-doan/FAQ/lỗi-thường-gặp.
+
+## 67. Log có cấu trúc (ST-782)
+
+- `VD-816`: `docs/huong-dan-log-cau-truc.md` — `log.*` bốn mức + env, text/JSON một dòng, helper
+  `luc()` + `request_id` (`rand.uuid`), `jq`, systemd/cron/rotation, 8 bẫy.
+- Chạy thật: text `[info] đơn hàng id=A1 so_luong=3`; JSON `fields` có `luc`/`request_id`;
+  `VIS_LOG_LEVEL=warn` chỉ warn/error; doc smoke 328 khối OK.

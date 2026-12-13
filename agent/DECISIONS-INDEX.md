@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **804** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **805** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -818,3 +818,4 @@
 | VD-813 | ST-779: mở `explain --long` lên 30 mã (Agent 0, 2026-12-13) | đã chốt | 10645 |
 | VD-814 | ST-780: `--lang` cho `check --json --with-help` (Agent 0, 2026-12-13) | đã chốt | 10653 |
 | VD-815 | ST-781: mở `explain --long` lên 40 mã (Agent 0, 2026-12-13) | đã chốt | 10661 |
+| VD-816 | ST-782: hướng dẫn log có cấu trúc (Agent 0, 2026-12-13) | đã chốt | 10669 |
