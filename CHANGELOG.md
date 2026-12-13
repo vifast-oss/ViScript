@@ -13,7 +13,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
   frame/codegen như `let`.
 - **`vis-diff` mở rộng** (`ST-813`): sinh ca nhóm generic, dyn dispatch, `Option`/`Result`;
   đóng #225/#237/#250 và #234 "không làm có lý do" (`252 = 0/246/0/5/1`).
-- **Phương thức lõi `Option`/`Result`** (`ST-814`/`ST-815`, `VD-846`): 20 hàm
+- **Phương thức lõi `Option`/`Result`** (`ST-814`/`ST-815`): 20 hàm
   (`is_some/is_none/unwrap_or/unwrap_or_else/map/and_then/filter/ok_or/expect` cho
   `Option`; `is_ok/is_err/ok/err/unwrap_or*/map/map_err/and_then/context/expect` cho
   `Result`), tyck contextual + LSP completion; runtime trap `VS0501` cho `expect`.
@@ -88,6 +88,11 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 - **`regex.escape` / `json.decode_lines`** (`ST-519a`, `VD-612`): escape 19 ký tự meta của `regex-lite` để dùng literal; đọc NDJSON strict từng dòng, bỏ dòng trắng, lỗi nêu **dòng vật lý 1-based**, all-or-nothing, BOM bị từ chối. API-STD `320 → 322`.
 
 - **`std.str.slice` / `std.list.slice`** (`ST-518a`, `VD-611`): cắt chuỗi theo **scalar Unicode** và cắt danh sách theo phần tử; nửa mở `[start, end)`, chỉ số âm tính từ cuối, clamp `0..=len`, `start >= end` ⇒ rỗng/`""`, **không trap**. Đồng bộ chính sách với `bytes.slice`; API-STD `318 → 320`, vẫn 26 module.
+
+- **Đóng băng nội bộ trước phát hành** (`ST-827`/`ST-828`): tắt quick-fix `VS0402`
+  (xem giới hạn dưới), sửa `bin/vis-release` điền ngày UTC thật thay `1970-01-01`, áp đúng
+  patch 5 dòng WASI oracle + `ORACLE_SHA` mới (`bin/vis-targets --wasm` 390/390, rc=0);
+  parity `vis-parity-sem --with-conformance` 1088/0 tại mốc mã đóng băng `H_code`.
 
 - **Giới hạn đã biết của `v0.5.0`** (ghi minh bạch tại đóng băng, không chặn phát hành):
   chẩn đoán đa ngữ `MsgId` mới phủ 7 mã + 5 mẫu — biến thể chưa có mẫu fallback **im lặng**
