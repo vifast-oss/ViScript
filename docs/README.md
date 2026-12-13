@@ -20,6 +20,7 @@
 | [`xu-ly-csv.md`](xu-ly-csv.md) | Hướng dẫn thực hành CSV: parse/encode, header → records, chọn cột, tổng hợp nhóm, delimiter, ghi theo schema, bẫy. |
 | [`huong-dan-etl.md`](huong-dan-etl.md) | Hướng dẫn đầu-cuối ETL: `vis new --template etl`, CSV → nhóm/tổng/sắp xếp → JSON, `proc.exit`, kiểm thử shell, bẫy. |
 | [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) | Hướng dẫn đầu-cuối API JSON + SQLite: CRUD `/notes`, `http.json`, `sqlite` tham số hoá, curl, triển khai, bẫy. |
+| [`huong-dan-api-validate.md`](huong-dan-api-validate.md) | Hướng dẫn validate JSON đầu vào: `{error, field}`, 400/422/201, trim/độ dài/miền, curl, bẫy. |
 | [`huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md) | Hướng dẫn đầu-cuối nhập CSV vào SQLite: upsert theo khoá, một transaction, rollback, kiểm thử shell, bẫy. |
 | [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md) | Hướng dẫn migration SQLite: bảng `migration`, transaction, idempotent, baseline DB cũ, bẫy. |
 | [`huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md) | Hướng dẫn gọi API phân trang: `next`/cursor, trần trang, `url.join`, lỗi giữa chừng, SSRF, kiểm thử shell. |

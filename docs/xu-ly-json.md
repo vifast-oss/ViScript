@@ -1,5 +1,7 @@
 # Xử lý JSON — đọc, sửa, ghi
 
+Validate payload + lỗi theo trường: [`huong-dan-api-validate.md`](huong-dan-api-validate.md).
+
 **Mục tiêu:** dùng `std.json` đúng cách cho bốn việc thường gặp — đọc cấu hình, đọc theo
 đường dẫn, sửa theo đường dẫn, và ghi/đọc NDJSON — kèm các bẫy hay gặp.
 

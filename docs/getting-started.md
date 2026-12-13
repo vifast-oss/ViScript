@@ -150,6 +150,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/huong-dan-etl.md`](huong-dan-etl.md).
 - API JSON + SQLite (CRUD `/notes`, `http.json`, `SqlValue`):
   [`docs/huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
+- Validate JSON đầu vào cho API (`400`/`422`, lỗi theo `field`):
+  [`docs/huong-dan-api-validate.md`](huong-dan-api-validate.md).
 - Nhập CSV vào SQLite (upsert theo khoá, một transaction, rollback):
   [`docs/huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md).
 - Migration SQLite (bảng `migration`, transaction, idempotent):
