@@ -225,3 +225,20 @@ Bẫy thường gặp:
 - `b"..."` chỉ nhận byte 0x00–0x7F và `\xNN`; ký tự Unicode/byte > 0x7F là `VS0106` — văn bản
   Unicode dùng `"..."`.
 - `r"..."`/`r"""..."""` không nội suy, nên `{` là ký tự thường — hợp cho template JSON.
+
+## 9. Mục lục 61 hàm `std.str` theo việc
+
+| Việc | Hàm |
+|---|---|
+| Đo và kiểm | `byte_len` `char_count` `char_at` `chars` `is_empty` `is_blank` `is_ascii` `is_ascii_alphabetic` `is_ascii_alphanumeric` `is_ascii_digit` `is_ascii_whitespace` `is_alphabetic` |
+| Cắt, đảo, ghép | `slice` `reverse` `repeat` `from_chars` `join` `lines` |
+| Tách | `split` `split_terminator` `split_inclusive` `splitn` `split_once` `rsplit` `rsplit_once` `split_whitespace` |
+| Trim và tiền/hậu tố | `trim` `trim_start` `trim_end` `trim_matches` `trim_start_matches` `trim_end_matches` `strip_prefix` `strip_suffix` `remove_prefix` `remove_suffix` |
+| Tìm và đếm | `contains` `starts_with` `ends_with` `find` `rfind` `count` `matches` |
+| Thay và mã hoá | `replace` `replace_first` `replace_last` `replace_n` `escape_html` |
+| Parse và định dạng | `parse_int` `parse_int_or` `parse_float` `parse_float_or` `parse_bool` `parse_bool_or` `to_fixed` |
+| Hoa/thường và đệm | `upper` `lower` `title` `pad_left` `pad_right` `center` |
+
+Chi tiết ngữ nghĩa + ví dụ ở §1–§6; hàm chỉ có dạng **method** (không nằm trong `API-STD`) xem
+[`phuong-thuc-loi.md`](phuong-thuc-loi.md). Nhắc nhanh: `find`/`rfind` trả **offset scalar**
+(`int?`), `matches`/`count` khớp **không chồng** và pattern là **chuỗi con literal** (không regex).
