@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Lỗi thường gặp — tra theo mã
 
+Quy trình gỡ lỗi tổng quát (không chỉ tra mã): [`go-loi-viscript.md`](go-loi-viscript.md).
+
 Trang này là **mục lục theo mã `VSxxxx`**: thông điệp thật (rút gọn), cách sửa một dòng, và
 trang chi tiết. Bảng đầy đủ hơn ở [`thu-vien-chuan.md`](thu-vien-chuan.md) §6; hướng dẫn
 `vis explain`/đa ngữ ở [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).

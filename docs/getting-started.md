@@ -160,6 +160,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md).
 - Xác thực webhook bằng HMAC-SHA256 (timestamp, body thô, `ct_eq`):
   [`docs/huong-dan-webhook-hmac.md`](huong-dan-webhook-hmac.md).
+- Gỡ lỗi theo quy trình (`check --json`, `explain`, `--fix`, interp/VM, quyền):
+  [`docs/go-loi-viscript.md`](go-loi-viscript.md).
 - SQLite thực hành (in-memory, transaction, RowSet, metadata):
   [`docs/xu-ly-sqlite.md`](xu-ly-sqlite.md).
 - Regex thực hành (validate, nhóm bắt, thay thế, cờ inline):
