@@ -146,10 +146,11 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 1. Mở khoá tag/release `v0.5.0` theo `VD-601` (điều kiện 3-OS/soak) hay giữ PAUSED thêm.
 2. Chốt dạng fallback `MsgId` (`[chưa dịch: vi]` hay im lặng) và phạm vi phủ (7+5 mẫu hay toàn bộ).
 3. Cấp mã Warning cho `must_use`/`if let` + đồng bộ SPEC/API-CODES.
-4. Đồng bộ `docs/SPEC.md` API-STD 401 → 419 và tuyên bố phiên bản hiện hành; §8.3 còn thiếu
-   18 tên (fs.replace, str.escape_html, list.dedup/min_max, map.values_sorted,
+4. Đồng bộ `docs/SPEC.md` API-STD 401 → 419/27 và tuyên bố phiên bản hiện hành (v0.4.0 vẫn
+   là bản công khai, v0.5.0 "chuẩn bị"); §8.3 còn thiếu (fs.replace, str.escape_html, list.dedup/min_max, map.values_sorted,
    time.parse_with/weekday/add_days/parts, crypto.random_bytes/random_token/uuid_v4,
-   http.serve/serve_once/resp/json, proc.pid/exit).
+   http.serve/serve_once/resp/json, proc.pid/exit). `stream` là **8** (thiếu `filter_map`);
+   `PHIEN_BAN` tại SPEC:1042 thay bằng `0.5.0+v050-2026-12-14-optresult-pipe-in-slice-ctor-enum-repl2-msgid-lspmatch`.
 5. Quyết định sửa harness/oracle WASI (mục 5) để `vis-targets --wasm` dùng được làm cổng xanh.
 6. Ghi `VD-846..859` vào `agent/DECISIONS.md` (hiện tệp mới tới `VD-849`, trong khi QUEUE/CHANGELOG
    đã dẫn chiếu `VD-850..859`); sửa `DECISIONS-INDEX` header và 10 hàng mới.
