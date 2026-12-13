@@ -328,4 +328,59 @@ impl<'a> Checker<'a> {
         }
         Some(elem)
     }
+
+    /// **ST-815b** — tham số của closure/hàm HOF (`map`, `and_then`, `map_err`,
+    /// `filter`, `any`, `all`, `find`, …) phải nhận được phần tử. `muc_tieu_lambda`
+    /// chỉ điền khi tham số **chưa chú thích**, nên trước đây `Some(1).and_then((x:
+    /// str) => Some(x))` qua tyck và trả `Some(1)` dưới kiểu `str?`.
+    ///
+    /// Chỉ chạy khi `ky_vong = Some(elem)` (đã carve `Error`/`Unknown`/`T` trần);
+    /// bỏ qua tham số generic lồng (`list[T]`) và ca hai kiểu đã `same` để không
+    /// sinh chẩn đoán trùng. Dùng `coerce_cuoi_thang` (elem → param) nên giữ đúng
+    /// promotion `U → U?`, nới `dyn Trait` và luật literal như lời gọi hàm thường.
+    pub(super) fn kiem_hof_param(
+        &mut self,
+        elem: &Type,
+        name: &str,
+        args: &[HExpr],
+        arg_tys: &[Type],
+        _span: vis_syntax::Span,
+    ) {
+        let Some(Type::Fn(params, _)) = arg_tys.first() else {
+            return;
+        };
+        if params.len() != 1 {
+            return;
+        }
+        let Some(a0) = args.first() else {
+            return;
+        };
+        let p0 = &params[0];
+        if elem.is_error_or_unknown() || p0.is_error_or_unknown() {
+            return;
+        }
+        if self.la_than(elem) || self.la_than(p0) {
+            return;
+        }
+        if super::super::ty_chua_gen(elem, &self.generic_scope)
+            || super::super::ty_chua_gen(p0, &self.generic_scope)
+        {
+            return;
+        }
+        if self.same(elem, p0) {
+            return;
+        }
+        let (cg, cr) = (self.expr_co_gen(a0), self.expr_rong_sym(a0));
+        let truc = super::super::hop::truc_tiep_mo_rong(a0);
+        self.coerce_cuoi_thang(
+            elem,
+            p0,
+            Some(a0),
+            a0.span(),
+            &format!("tham số `{name}`"),
+            cg,
+            cr,
+            truc,
+        );
+    }
 }

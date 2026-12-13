@@ -804,6 +804,52 @@ fn main():
     assert_eq!(b.1, a.1, "VM phải cùng byte stdout");
 }
 
+/// **ST-815b** — tham số closure/hàm HOF phải nhận đúng phần tử; non-fn phải đỏ tĩnh
+/// (trước đây `and_then`/`map_err` chú thích sai lọt và trả payload sai kiểu, còn
+/// `filter`/`any`/`all`/`find(9)` chỉ trap runtime).
+#[test]
+fn st815b_hof_tham_so_phai_nhan_phan_tu() {
+    for (tag, src) in [
+        (
+            "hof_and_then_param",
+            "fn main():\n    let y: str? = Some(1).and_then((x: str) => Some(x))\n    print(y)\n",
+        ),
+        (
+            "hof_map_param",
+            "fn main():\n    print(Some(1).map((s: str) => s.upper()))\n",
+        ),
+        (
+            "hof_map_err_param",
+            "fn main():\n    let r: Result[int, str] = Err(\"x\")\n    let z: Result[int, int] = r.map_err((e: int) => e)\n    print(z)\n",
+        ),
+        (
+            "hof_find_param",
+            "fn main():\n    print([1].find((s: str) => true))\n",
+        ),
+        (
+            "hof_named_fn",
+            "fn up(s: str) -> str:\n    s.upper()\nfn main():\n    print([1].map(up))\n",
+        ),
+        (
+            "hof_filter_nonfn",
+            "fn main():\n    print(Some(1).filter(9))\n",
+        ),
+        ("hof_any_nonfn", "fn main():\n    print([1].any(9))\n"),
+        ("hof_all_nonfn", "fn main():\n    print([1].all(9))\n"),
+        ("hof_find_nonfn", "fn main():\n    print([1].find(9))\n"),
+    ] {
+        assert_reject(tag, src, "VS0412");
+    }
+    // Dương: promotion một lớp vẫn qua và runtime đúng byte.
+    let [a, b] = chay_ca_hai(
+        "hof_promotion",
+        "fn main():\n    print(Some(1).map((x: int?) => x))\n    print([1].map((x: int?) => x))\n",
+    );
+    assert_eq!(a.0, 0, "interp: {}", a.2);
+    assert_eq!(a.1, "Some(Some(1))\n[Some(1)]\n");
+    assert_eq!(b.1, a.1, "VM phải cùng byte stdout");
+}
+
 /// **VD-258** — VM phải bind or-pattern theo **alternative khớp**, không phải alternative đầu.
 #[test]
 fn or_pattern_bind_theo_alternative_khop() {

@@ -947,14 +947,20 @@ fn loi_method_loi_nguyen_van_s2_3a() {
             a.2
         );
     }
-    // Quirk HamLocLong: `any(1)` không bị tyck chặn (check xanh), trap runtime.
+    // **ST-815b**: `any(1)` giờ đỏ **tĩnh** như `filter`/`map` — trước đây là quirk
+    // `HamLocLong` (check xanh, trap runtime `VS0501`).
     let [a, b] = chay_ca_hai(
         "s23a-any-1",
         "fn main():\n    let xs = [1, 2]\n    print(xs.any(1))\n",
     );
     assert_eq!(a, b, "any(1): interp ≠ vm\n{a:?}\n{b:?}");
-    assert_ne!(a.0, 0, "any(1) phải trap runtime: {a:?}");
-    assert!(a.2.contains("không phải hàm"), "any(1): {}", a.2);
+    assert_eq!(a.0, 2, "any(1) phải đỏ tĩnh: {a:?}");
+    assert!(a.2.contains("VS0412"), "any(1): {}", a.2);
+    assert!(
+        a.2.contains("`any` cần **hàm**, được `int`"),
+        "any(1): {}",
+        a.2
+    );
     // Đường `?.` trên method lõi vẫn chạy (opt_get) và sugar sort vẫn sống.
     let [a, b] = chay_ca_hai(
         "s23a-opt-get",

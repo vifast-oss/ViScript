@@ -55,6 +55,11 @@ impl<'a> Checker<'a> {
                 self.muc_tieu_lambda.truncate(saved_muc_tieu);
             }
         }
+        // **ST-815b**: kiểm **tham số** của closure/hàm HOF với phần tử — contextual
+        // typing chỉ điền khi tham số chưa chú thích; chú thích sai trước đây lọt.
+        if let Some(kv) = &ky_vong {
+            self.kiem_hof_param(kv, name, args, &arg_tys, span);
+        }
         let elem = |t: &Type| match t {
             Type::List(e) => (**e).clone(),
             _ => Type::Error,
@@ -270,18 +275,29 @@ impl<'a> Checker<'a> {
                             Type::List(Box::new(e))
                         }
                         BuiltinMethodId::ListAny | BuiltinMethodId::ListAll => {
-                            if let Some(Type::Fn(params, ret)) = arg_tys.first() {
-                                if params.len() != 1 {
-                                    self.diag(
-                                        MISMATCH,
-                                        format!("`{name}` cần hàm **1 tham số**"),
-                                        span,
-                                    );
+                            match arg_tys.first() {
+                                Some(Type::Fn(params, ret)) => {
+                                    if params.len() != 1 {
+                                        self.diag(
+                                            MISMATCH,
+                                            format!("`{name}` cần hàm **1 tham số**"),
+                                            span,
+                                        );
+                                    }
+                                    if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
+                                        self.diag(
+                                            MISMATCH,
+                                            format!("`{name}` cần hàm trả `bool`"),
+                                            span,
+                                        );
+                                    }
                                 }
-                                if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
+                                Some(Type::Error) | None => {}
+                                Some(other) => {
+                                    let o = other.clone();
                                     self.diag(
                                         MISMATCH,
-                                        format!("`{name}` cần hàm trả `bool`"),
+                                        format!("`{name}` cần **hàm**, được `{}`", self.show(&o)),
                                         span,
                                     );
                                 }
@@ -289,12 +305,23 @@ impl<'a> Checker<'a> {
                             Type::Bool
                         }
                         BuiltinMethodId::ListFind => {
-                            if let Some(Type::Fn(params, ret)) = arg_tys.first() {
-                                if params.len() != 1 {
-                                    self.diag(MISMATCH, "`find` cần hàm **1 tham số**", span);
+                            match arg_tys.first() {
+                                Some(Type::Fn(params, ret)) => {
+                                    if params.len() != 1 {
+                                        self.diag(MISMATCH, "`find` cần hàm **1 tham số**", span);
+                                    }
+                                    if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
+                                        self.diag(MISMATCH, "`find` cần hàm trả `bool`", span);
+                                    }
                                 }
-                                if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
-                                    self.diag(MISMATCH, "`find` cần hàm trả `bool`", span);
+                                Some(Type::Error) | None => {}
+                                Some(other) => {
+                                    let o = other.clone();
+                                    self.diag(
+                                        MISMATCH,
+                                        format!("`find` cần **hàm**, được `{}`", self.show(&o)),
+                                        span,
+                                    );
                                 }
                             }
                             Type::Opt(Box::new(e))
@@ -626,12 +653,23 @@ impl<'a> Checker<'a> {
                         }
                     },
                     BuiltinMethodId::OptionFilter => {
-                        if let Some(Type::Fn(params, ret)) = arg_tys.first() {
-                            if params.len() != 1 {
-                                self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
+                        match arg_tys.first() {
+                            Some(Type::Fn(params, ret)) => {
+                                if params.len() != 1 {
+                                    self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
+                                }
+                                if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
+                                    self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
+                                }
                             }
-                            if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
-                                self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
+                            Some(Type::Error) | None => {}
+                            Some(other) => {
+                                let o = other.clone();
+                                self.diag(
+                                    MISMATCH,
+                                    format!("`filter` cần **hàm**, được `{}`", self.show(&o)),
+                                    span,
+                                );
                             }
                         }
                         Type::Opt(inner.clone())
