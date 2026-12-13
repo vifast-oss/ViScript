@@ -2,7 +2,7 @@
 # R160 — Báo cáo ViScript (Sóng E `ST-811..826`, chuẩn bị `v0.5.0`, tag/release PAUSED)
 
 - **Round:** R160 (nối R159; `VD-846..849` đã có trong DECISIONS; các số `VD-850..859` đang chờ A0 ghi)
-- **HEAD:** `cb4c6b62` (mã 3-OS đo tại `007cb5ab`; các commit sau chỉ sửa docs/test)
+- **Mốc mã 3-OS:** Linux/Windows `cb4c6b62`, macOS `007cb5ab`; commit sau chỉ sửa docs/test
 - **Ngày:** 2026-12-14
 - **Phạm vi:** Sóng E — đóng 4 nợ SO-NO qua `ST-811..813`, cú pháp/công thái học `ST-814..823`,
   REPL v2 `ST-824`, chẩn đoán đa ngữ `MsgId` `ST-825`, LSP nâng cao `ST-826`; chuẩn bị
@@ -123,7 +123,8 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   hay giữ là khoảng trống đã biết.
 - **WASI sem harness**: 5 ca artifact nêu trên; hai audit độc lập chốt **chỉ 5 dòng TSV**
   `/home/ps/vislogs/sem-native-baseline.tsv:29,37,317,472,473` (rc/hash) và `ORACLE_SHA` mới
-  `7f3960be…a738`; hash `.out`/`.err` đã đối chiếu `sha256sum`, không phải bug WASI (golden đổi
+  `7f3960be…a738`; repo hiện vẫn ghim `482b35c2…` (TSV hiện tại) và **chưa áp** patch. Hash
+  `.out`/`.err` đã đối chiếu `sha256sum`, không phải bug WASI (golden đổi
   ở ST-513f/808/513h). Không regenerate toàn bộ (41 ca thiếu sẽ đổi mẫu số 390→431). Oracle
   QA-owned — chờ QA/A0 duyệt rồi áp 5 dòng + cập nhật `bin/vis-wasm-sem:46`.`
 - **`MsgId` phủ rộng**: 7 mã + 5 mẫu phủ ca chuẩn; biến thể emitter còn lại fallback tiếng Việt.
@@ -134,7 +135,7 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 
 - **Go/no-go độc lập (2026-12-14)**: **NO-GO** nếu A0 mở khoá hôm nay. Ba điều kiện tối thiểu:
   (1) A0 chốt mở khoá + `VD-850..859` + `SPEC.md` 401→419 + known-limitations một lượt;
-  (2) tắt hoặc vá CST quick-fix `VS0402`, `gate --fast` PASS tại HEAD đóng băng và push 80 commit;
+  (2) tắt hoặc vá CST quick-fix `VS0402`, `gate --fast` PASS tại HEAD đóng băng và push toàn bộ commit ahead;
   (3) đủ 13 asset đã kiểm sống (`visup update stable`, install dry-run). Ước 1,5–3 ngày theo
   đường tắt tắt quick-fix (`gonogo-*.md`).
 

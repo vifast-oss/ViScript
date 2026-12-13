@@ -144,7 +144,7 @@
 1. `./vis-dev gate --fast` (`ps`, gồm `doc-examples` + L0).
 2. `cargo clippy --workspace --all-targets -- -D warnings`.
 3. `cargo test --workspace` + `./vis-dev rules` + `./bin/vis-dag-check` + `./bin/vis-vscode-check` + xác nhận `R8 ≤ 40` và 0 tệp `src/` > 1.000 dòng.
-4. `./bin/vis-targets --wasm` (WASI sem 385/390 (5 ca artifact harness/oracle, rc=1), suite 30/30, conformance 404×2 = 0 hỏng).
+4. `./bin/vis-targets --wasm` (WASI sem 385/390 — 5 ca oracle cũ, patch 5 dòng chờ QA/A0; suite 30/30, conformance 404×2 = 0 hỏng; `rc=1`).
 5. `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`, khi chạm compiler/runtime/VM).
 6. `cargo test -p vis-vm --test fuzz_mutate` + `cargo test -p vis-conformance --test worker_leak_it -- stress_dai_5x10k_cancel_budget_print_cross` (khi chạm VM/runtime/GC/async).
 7. Kiểm thử đặc thù sóng (benchmark chính thức `ps` cho sóng perf; E2E thật cho stdlib/CLI; `readme-examples` + `check_report.py --all`).
