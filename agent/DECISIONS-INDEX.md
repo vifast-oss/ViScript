@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-826`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-827`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **815** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **816** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -829,3 +829,4 @@
 | VD-824 | ST-790: `float.nan`/`float.inf` + chặn literal tràn (Agent 0, 2026-12-13) | đã chốt | 10801 |
 | VD-825 | ST-791: `int`/`float` builtin + chặn trường trên builtin (Agent 0, 2026-12-13) | đã chốt | 10819 |
 | VD-826 | ST-792: `[diagnostics] lang` trong `vis.toml` (Agent 0, 2026-12-13) | đã chốt | 10831 |
+| VD-827 | ST-793: `list.min_max` + `map.values_sorted` (Agent 0, 2026-12-13) | đã chốt | 10847 |

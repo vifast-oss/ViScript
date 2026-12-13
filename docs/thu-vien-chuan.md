@@ -5,7 +5,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **417 hàm / 27 module** (`API-STD = 417`, sau `ST-774/VD-808`
+Mốc hiện tại trên `main`: **419 hàm / 27 module** (`API-STD = 419`, sau `ST-774/VD-808`
 thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -209,6 +209,8 @@ fn main():
     print(dem.get("a"))                          # Some(2)
     print(dem.get("z"))                          # None (không trap)
     print(map.keys_sorted(dem))                  # ["a", "b"]
+    print(map.values_sorted(dem))                # [2, 1] — giá trị xếp theo khoá
+    print(list.min_max(xs))                      # Some([1, 4]) — rỗng ⇒ None
     print(dem.entries())                         # [["a", 2], ["b", 1]] — method, thứ tự chèn
     for (k, v) in dem.entries():
         print(k, v)                              # a 2 / b 1

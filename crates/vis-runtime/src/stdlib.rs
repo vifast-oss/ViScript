@@ -181,12 +181,12 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListStdev | StdId::ListCount | StdId::ListTakeWhile
         | StdId::ListDropWhile | StdId::ListMinBy | StdId::ListMaxBy
         | StdId::ListRemoveAt | StdId::ListSumBy | StdId::ListInsert | StdId::ListTakeLast
-        | StdId::ListDropLast | StdId::ListSplitAt | StdId::ListRepeat => {
+        | StdId::ListDropLast | StdId::ListSplitAt | StdId::ListRepeat | StdId::ListMinMax => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
         | StdId::MapValues | StdId::MapGetOr | StdId::MapInvert | StdId::MapFilter
-        | StdId::MapGet | StdId::MapKeysSorted | StdId::MapFromEntries => {
+        | StdId::MapGet | StdId::MapKeysSorted | StdId::MapFromEntries | StdId::MapValuesSorted => {
             dispatch::map::goi(host, id, args, span)
         }
         // `map.remove`/`merge`/`insert` cần sở hữu — không bao giờ tới đây (xem [`call_by_id`]).

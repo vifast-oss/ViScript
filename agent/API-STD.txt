@@ -176,6 +176,7 @@ list.median	(list[float]) -> float?
 list.min	(list[T]) -> T
 list.min_by	(list[T], fn(T) -> int | str) -> T?
 list.min_float	(list[float]) -> float?
+list.min_max	(list[T]) -> tuple[T, T]?
 list.partition	(list[T], fn(T) -> bool) -> list[list[T]]
 list.position	(list[T], fn(T) -> bool) -> int?
 list.product	(list[int]) -> int
@@ -217,6 +218,7 @@ map.keys_sorted	(map[K, V]) -> list[K]
 map.merge	(map[K, V], map[K, V]) -> map[K, V]
 map.remove	(map[K, V], K) -> map[K, V]
 map.values	(map[K, V]) -> list[V]
+map.values_sorted	(map[K, V]) -> list[V]
 math.abs	(float) -> float
 math.abs_int	(int) -> int
 math.acos	(float) -> float

@@ -571,6 +571,9 @@ std_registry! {
     HttpGetJsonTimeout => "http.get_json_timeout": [Ty::Str, Ty::Int] -> Ty::ResultJsonErr,
     // ----- ST-702 (VD-753): checksum CRC-32 (IEEE) -----
     HashCrc32 => "hash.crc32": [Ty::Bytes] -> Ty::Int,
+    // ----- ST-793: 2 hàm tiện dụng thường gặp (append cuối giữ nguyên index cũ) -----
+    ListMinMax => "list.min_max": [Ty::List(&Ty::Var(0))] -> Ty::Opt(&Ty::Tuple(&[Ty::Var(0), Ty::Var(0)])),
+    MapValuesSorted => "map.values_sorted": [Ty::Map(&Ty::Var(1), &Ty::Var(2))] -> Ty::List(&Ty::Var(2)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

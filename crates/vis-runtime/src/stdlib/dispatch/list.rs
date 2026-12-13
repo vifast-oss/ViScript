@@ -275,6 +275,48 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             Ok(acc)
         }
+        // **ST-793**: `list.min_max` — cặp `(min, max)` theo cùng `cmp_value`; danh sách **rỗng**
+        // trả `None` (khác `min`/`max` trap); phần tử không so được ⇒ `Err` như `min`/`max`.
+        StdId::ListMinMax => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let Some(dau) = xs.first() else {
+                return Ok(Value::none());
+            };
+            if xs.iter().any(|x| x.cmp_value(x).is_none()) {
+                return Err(loi(
+                    format!("`{name}`: không so được các phần tử (NaN hoặc kiểu chưa có thứ tự)"),
+                    span,
+                ));
+            }
+            let (mut nho, mut lon) = (dau, dau);
+            for x in &xs[1..] {
+                match x.cmp_value(nho) {
+                    Some(std::cmp::Ordering::Less) => nho = x,
+                    Some(_) => {}
+                    None => {
+                        return Err(loi(
+                            format!(
+                                "`{name}`: không so được các phần tử (NaN hoặc kiểu chưa có thứ tự)"
+                            ),
+                            span,
+                        ))
+                    }
+                }
+                match x.cmp_value(lon) {
+                    Some(std::cmp::Ordering::Greater) => lon = x,
+                    Some(_) => {}
+                    None => {
+                        return Err(loi(
+                            format!(
+                                "`{name}`: không so được các phần tử (NaN hoặc kiểu chưa có thứ tự)"
+                            ),
+                            span,
+                        ))
+                    }
+                }
+            }
+            Ok(Value::some(Value::list(vec![nho.clone(), lon.clone()])))
+        }
         // **VD-270 (list-sum-product)**: gộp `list[int]` **trái → phải** bằng `+`/`*` checked;
         // rỗng ⇒ `0`/`1`; tràn ở bất kỳ bước nào ⇒ `VS0507` (không wrap). Lõi ở
         // `stdlib/listmath.rs` — **một** hiện thực cho interp + VM. `xs.sum()` vẫn đi phương

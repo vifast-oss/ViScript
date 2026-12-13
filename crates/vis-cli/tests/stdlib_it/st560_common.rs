@@ -109,3 +109,31 @@ fn main():
     assert_eq!(oi, mong, "[interp] stdout khác kỳ vọng");
     assert_eq!(oi, ov, "VM khác byte stdout");
 }
+
+/// **ST-793** — `list.min_max` + `map.values_sorted`: parity interp ≡ VM, rỗng ⇒ `None`/`[]`.
+#[test]
+fn st793_min_max_values_sorted_parity() {
+    let src = r#"use std.list
+use std.map
+
+fn main():
+    print(list.min_max([3, 1, 4]))
+    match list.min_max([3, 1, 4]):
+        Some((a, b)): print("{a}-{b}")
+        None: print("none")
+    print(list.min_max(["b", "a"]))
+    let rong: list[int] = []
+    print(list.min_max(rong))
+    let m = {"b": 2, "a": 1, "c": 3}
+    print(map.values_sorted(m))
+    let e: map[str, int] = {}
+    print(map.values_sorted(e))
+"#;
+    let (ci, oi, ei) = chay("st793-interp", src, false);
+    let (cv, ov, ev) = chay("st793-vm", src, true);
+    assert_eq!(ci, 0, "[interp] exit {ci}, stderr: {ei}");
+    assert_eq!(cv, 0, "[vm] exit {cv}, stderr: {ev}");
+    let mong = "Some([1, 4])\n1-4\nSome([a, b])\nNone\n[1, 2, 3]\n[]\n";
+    assert_eq!(oi, mong, "[interp] stdout khác kỳ vọng");
+    assert_eq!(oi, ov, "VM khác byte stdout");
+}

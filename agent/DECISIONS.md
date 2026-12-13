@@ -10843,3 +10843,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bằng chứng**: `cli_it::check::check_with_help_vis_toml_lang` (en từ toml, env ja thắng,
   `--lang vi` thắng, giá trị lạ fallback vi); `net_pkg_it::pkg_v20_migrate::vis_toml_diagnostics_lang`;
   `gate --fast` PASS.
+
+### VD-827 — ST-793: thêm `list.min_max` và `map.values_sorted` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `list.min`/`list.max` buộc gọi hai lần; `map.keys_sorted` có nhưng thiếu hàm
+  lấy **giá trị theo thứ tự khoá** cho báo cáo tất định.
+- **Quyết định** (nêu đích danh theo cam kết `VD-129`):
+  1. `list.min_max(list[T]) -> tuple[T, T]?` — cùng `cmp_value` với `min`/`max`; danh sách
+     rỗng trả `None` (khác `min`/`max` trap), phần tử không so được (NaN/kiểu lạ) ⇒ `Err`.
+  2. `map.values_sorted(map[K, V]) -> list[V]` — sắp theo **khoá** như `keys_sorted`; khoá
+     không so được ⇒ `Err`; map rỗng ⇒ `[]`.
+  Hai biến thể **append cuối** bảng registry để giữ nguyên `StdId::index`/VBC1 cũ; dispatcher
+  nhóm list/map cập nhật (match vét cạn).
+- **Không đổi**: `VBC1`, `Value`, chữ ký hàm cũ, thứ tự `FUNCS` cũ; `API-STD` 417→**419**.
+- **Bằng chứng**: `stdlib_it::st560_common::st793_min_max_values_sorted_parity` (interp ≡ VM,
+  rỗng/None/[]), `vis-conformance::api_std_khop_code`, `stdlib_ty`, `stdid_tests`; `gate --fast` PASS.
