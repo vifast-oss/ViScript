@@ -192,3 +192,30 @@ Bẫy thường gặp:
 - **`with` gọi method cần chú thích kiểu** (`let b: Ten = …`), thiếu là `VS0403`.
 - **`Eq` cấm `float`** (kể cả trong list/record); `.to_json()`/`.eq()` không derive là `VS0403`.
 - **Trường trùng tên** ⇒ `VS0412`; đệ quy dùng `next: Node?` hoặc enum mang chính nó.
+
+## 8. Pattern range: `a..b`, `a..=b`, `a..`
+
+Range pattern khớp kiểu **sắp được**: `int`, `char`, `str`, `float`, `percent`, `duration`,
+`size`. Viết `lo..hi` là **nửa mở** (không gồm `hi`), `lo..=hi` gồm cả `hi`, còn `lo..` là
+**mở phía trên** (gồm `lo`). Chỉ mở được phía trên — `..hi` không phải cú pháp pattern
+(`VS0201`); `a..b` vẫn là range biểu thức bình thường ở chỗ khác.
+
+```python
+fn main():
+    match 10:
+        0..10: print("nửa mở: 10 trong")
+        _: print("nửa mở: 10 ngoài")
+    match 10:
+        0..=10: print("đóng: 10 trong")
+        _: print("đóng: 10 ngoài")
+    match 'm':
+        'a'..='z': print("chữ thường")
+        _: print("khác")
+    match 20:
+        18..: print("từ 18 trở lên")
+        _: print("dưới 18")
+```
+
+Bẫy: pattern `str`/`char` so theo **codepoint**, không theo collation ngôn ngữ; `float` có
+`NaN` không khớp range nào (dùng `_` hoặc nhánh `NaN` riêng nếu cần); pattern lồng trong đầu
+nhánh vẫn là `VS0201` — tách `match` như §4.
