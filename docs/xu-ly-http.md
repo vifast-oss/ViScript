@@ -197,7 +197,8 @@ server trả `200` thì in `OK <body>`. Lưu ý:
 - **Frame async**: `get_resp`/`request` chưa hỗ trợ (trả `Err`), nên retry kiểu này chỉ dùng ngoài
   async hoặc dùng `get_timeout`; đừng `sleep_ms` để chờ trong worker (nó trả `Err`).
 - **Không retry mù** khi handler có side effect (thanh toán, gửi mail); idempotency key ở header
-  `Idempotency-Key` phải do phía server hỗ trợ, không tự suy ra từ URL.
+  `Idempotency-Key` phải do phía server hỗ trợ, không tự suy ra từ URL. Mẫu đầy đủ:
+  [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md).
 
 ## 7. Bảng chọn nhanh & bẫy
 

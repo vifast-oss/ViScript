@@ -20,6 +20,7 @@
 | [`huong-dan-etl.md`](huong-dan-etl.md) | Hướng dẫn đầu-cuối ETL: `vis new --template etl`, CSV → nhóm/tổng/sắp xếp → JSON, `proc.exit`, kiểm thử shell, bẫy. |
 | [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) | Hướng dẫn đầu-cuối API JSON + SQLite: CRUD `/notes`, `http.json`, `sqlite` tham số hoá, curl, triển khai, bẫy. |
 | [`huong-dan-cli-todo.md`](huong-dan-cli-todo.md) | Hướng dẫn đầu-cuối CLI: `add/list/done/rm`, JSON `derives`, `proc.exit`, kiểm thử shell, bẫy `push`. |
+| [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) | Hướng dẫn đầu-cuối webhook idempotent: `Idempotency-Key` + SQLite `INSERT OR IGNORE`, 201/200/400, kiểm thử shell, bẫy. |
 | [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) | Hướng dẫn thực hành thời gian UTC: from_utc/format/parse_utc, duration, đo monotonic, chia ngày, bẫy. |
 | [`xu-ly-chuoi.md`](xu-ly-chuoi.md) | Hướng dẫn thực hành chuỗi: scalar/byte/grapheme, slice, 7 hàm tách, trim/tìm/thay, parse số, đệm, bẫy. |
 | [`xu-ly-loi.md`](xu-ly-loi.md) | Hướng dẫn thực hành lỗi: `Option`/`Result`, `?`, `else`, `??`/`?.`, trap vs `Err`, `Error` nominal, bẫy. |

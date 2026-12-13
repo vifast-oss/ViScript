@@ -7,6 +7,7 @@ một yêu cầu (PA-A, `VD-766`).
 
 Liên quan: [`xu-ly-http.md`](xu-ly-http.md) §8 (server + trần), [`xu-ly-sqlite.md`](xu-ly-sqlite.md)
 (open/execute/query/RowSet), [`huong-dan-webhook.md`](huong-dan-webhook.md) (JSON + `time`),
+[`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) (dedupe bằng khoá duy nhất),
 [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.
 
 ## 1. Tạo dự án

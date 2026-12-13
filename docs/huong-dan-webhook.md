@@ -6,7 +6,8 @@ có trường `ts` dạng `YYYY-MM-DD HH:MM:SS` (UTC), trả JSON kèm mili-giâ
 `http.serve_once` để chạy một kết nối rồi thoát (dễ thử); đổi sang `http.serve` khi triển khai.
 
 Liên quan: [`xu-ly-http.md`](xu-ly-http.md) §8 (server + trần), [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md)
-§2 (`time.parse_with`), [`xu-ly-du-an.md`](xu-ly-du-an.md) (`vis new`), [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md).
+§2 (`time.parse_with`), [`xu-ly-du-an.md`](xu-ly-du-an.md) (`vis new`), [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md),
+[`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) (chống xử lý trùng khi retry).
 
 ## 1. Tạo dự án
 
