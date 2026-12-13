@@ -8,6 +8,7 @@
 | `vis-docs-check` | cổng tài liệu: liên kết tương đối, index archive/DECISIONS, trần `STATE`/`ROADMAP`/`HOST`/`SO-NO` (`--self-test`) | người đóng góp |
 | `vis-state-check` | đối chiếu số liệu sống (`API-STD`, `API-CODES`, QUEUE, R8, tệp `src/` lớn nhất) với `ACTIVE`/`STATE`/`ROADMAP`; là R11 của `vis-dev rules` (`--root`, `--quiet`) | người đóng góp |
 | `vis-release` | build + stage artifact phát hành `vis` + đóng gói `channel-*.json`/`SHA256SUMS` (không kèm `test-child`); **`visup` build riêng** `cargo build --release -p vis-up --bin visup --features net-sig` | phát hành |
+| `vis-release-assets` | lắp 13 asset từ stage 4 host + `.vsix` có sẵn (kiểm sha/size–channel, Identity vsix, `date`, `SHA256SUMS` 12 dòng; fail-closed); không build/tag/push | phát hành |
 | `vis-diff` | so sánh kết quả hai lần chạy (differential) | kiểm thử |
 | `vis-parity-sem` | chạy toàn bộ `test/sem` (`.out`/`.err`) trên **cả interp và VM**, so exit/stdout/mã lỗi; lệch ⇒ exit 1 (`--filter`, `--jobs`, `--with-conformance`) | kiểm thử |
 | `vis-bench` | đo `test/bench/*.vis` trên binary release: interp + `--vm`, median/p90 + sha256, `--json` | đo hiệu năng |

@@ -1,0 +1,284 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Lắp 13 asset phát hành từ stage 4 host + .vsix có sẵn; fail-closed, không build/tag/push.
+#   bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stable]
+#                          [--url-base URL] [--force]
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+
+usage() {
+  cat >&2 <<'EOF'
+dùng: bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stable]
+                             [--url-base URL] [--force]
+  --stage DIR   thư mục chứa linux-x64/ macos-arm/ macos-x64/ windows-x64/,
+                mỗi nơi: 1 archive vis-<ver>-<triple> + 1 visup-<ver>-<triple>
+                (+ channel-stable.json của host đó)
+  --vsix FILE   viscript-<ver>.vsix có sẵn (đã pack --verify ở máy khác)
+  --out DIR     thư mục đích (đúng 13 file); đã tồn tại cần --force
+  --channel     kênh phân phối (mặc định stable)
+  --url-base    nếu đặt: url trong channel phải là <url-base>/<archive>
+  --force       cho ghi đè thư mục đích chỉ chứa tên thuộc tập 13 asset
+Script không build cargo/npm, không tag/push/gh, không mạng. visup phải được
+build tay từng host với --features net-sig trước khi đưa vào stage.
+EOF
+  exit 2
+}
+
+STAGE="" VSIX="" OUT="" CHANNEL="stable" URL_BASE="" FORCE=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --stage) [ $# -ge 2 ] || usage; STAGE="$2"; shift 2 ;;
+    --vsix) [ $# -ge 2 ] || usage; VSIX="$2"; shift 2 ;;
+    --out) [ $# -ge 2 ] || usage; OUT="$2"; shift 2 ;;
+    --channel) [ $# -ge 2 ] || usage; CHANNEL="$2"; shift 2 ;;
+    --url-base) [ $# -ge 2 ] || usage; URL_BASE="$2"; shift 2 ;;
+    --force) FORCE=1; shift ;;
+    -h|--help) usage ;;
+    *) echo "vis-release-assets: cờ/tham số không hỗ trợ: $1" >&2; usage ;;
+  esac
+done
+[ -n "$STAGE" ] && [ -n "$VSIX" ] && [ -n "$OUT" ] || usage
+
+PYTHON="${PYTHON:-}"
+if [ -z "$PYTHON" ]; then
+  for c in python3.12 python3.11 python3 python; do
+    if command -v "$c" >/dev/null 2>&1; then PYTHON="$c"; break; fi
+  done
+fi
+[ -n "$PYTHON" ] || { echo "vis-release-assets: không thấy python3/python" >&2; exit 2; }
+
+"$PYTHON" - "$root" "$STAGE" "$VSIX" "$OUT" "$CHANNEL" "$URL_BASE" "$FORCE" <<'PY'
+import datetime, hashlib, io, json, os, re, shutil, sys, tarfile, zipfile
+
+root, stage, vsix_file, out, channel, url_base, force = sys.argv[1:8]
+force = force == '1'
+
+def fail(msg):
+    print(f'vis-release-assets: {msg}', file=sys.stderr)
+    raise SystemExit(1)
+
+cargo = open(os.path.join(root, 'Cargo.toml'), encoding='utf-8').read()
+m = re.search(r'(?ms)^\[workspace\.package\].*?^version\s*=\s*"([^"]+)"', cargo)
+if not m:
+    fail('không tìm thấy [workspace.package].version trong Cargo.toml')
+ver = m.group(1)
+
+HOSTS = [
+    # (thư mục stage, triple, đuôi archive, đuôi visup)
+    ('linux-x64', 'x86_64-unknown-linux-gnu', 'tar.gz', ''),
+    ('macos-arm', 'aarch64-apple-darwin', 'tar.gz', ''),
+    ('macos-x64', 'x86_64-apple-darwin', 'tar.gz', ''),
+    ('windows-x64', 'x86_64-pc-windows-msvc', 'zip', '.exe'),
+]
+EXPECTED = []
+for _h, triple, ext, exe in HOSTS:
+    EXPECTED.append(f'vis-{ver}-{triple}.{ext}')
+    EXPECTED.append(f'visup-{ver}-{triple}{exe}')
+EXPECTED += [f'viscript-{ver}.vsix', 'install.sh', 'install.ps1', 'channel-stable.json']
+
+def sha256_file(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+def norm(name):
+    return name[2:] if name.startswith('./') else name
+
+def check_archive_inner(path, triple):
+    members = {}
+    if path.endswith('.zip'):
+        with zipfile.ZipFile(path) as z:
+            for n in z.namelist():
+                members[norm(n)] = z.read(n)
+        bin_name = 'bin/vis.exe'
+    else:
+        with tarfile.open(path, 'r:gz') as t:
+            for mem in t.getmembers():
+                if mem.isfile():
+                    members[norm(mem.name)] = t.extractfile(mem).read()
+        bin_name = 'bin/vis'
+    if bin_name not in members:
+        fail(f'{os.path.basename(path)}: thiếu {bin_name} trong ruột')
+    sums_name = next((n for n in members if n.endswith('SHA256SUMS')), None)
+    if not sums_name:
+        fail(f'{os.path.basename(path)}: thiếu SHA256SUMS nội bộ')
+    for line in members[sums_name].decode('utf-8', 'replace').splitlines():
+        hm = re.match(r'^([0-9a-f]{64})\s+(.+)$', line.strip())
+        if not hm:
+            continue
+        target = norm(hm.group(2).lstrip('*'))
+        if target not in members:
+            fail(f'{os.path.basename(path)}: SHA256SUMS nội bộ trỏ tới {target} không có trong ruột')
+        if hashlib.sha256(members[target]).hexdigest() != hm.group(1):
+            fail(f'{os.path.basename(path)}: ruột {target} lệch SHA256SUMS nội bộ')
+
+# --- Guard thư mục đích
+out_abs = os.path.abspath(out)
+root_abs = os.path.abspath(root)
+if out_abs in ('/', os.path.abspath(os.path.expanduser('~')), root_abs) \
+        or out_abs.startswith(root_abs + os.sep):
+    fail(f'--out không được là gốc repo/gốc nhà/hệ thống: {out_abs}')
+if os.path.exists(out_abs):
+    if not force:
+        fail(f'--out đã tồn tại (cần --force): {out_abs}')
+    existing = set(os.listdir(out_abs))
+    extra = existing - set(EXPECTED) - {'SHA256SUMS'}
+    if extra:
+        fail(f'--out chứa tệp ngoài tập 13 asset, từ chối ghi đè: {sorted(extra)}')
+
+stage_abs = os.path.abspath(stage)
+if not os.path.isdir(stage_abs):
+    fail(f'--stage không tồn tại: {stage_abs}')
+if not os.path.isfile(os.path.abspath(vsix_file)):
+    fail(f'--vsix không tồn tại: {vsix_file}')
+if os.path.basename(vsix_file) != f'viscript-{ver}.vsix':
+    fail(f'tên .vsix phải là viscript-{ver}.vsix, thật: {os.path.basename(vsix_file)}')
+
+# --- Kiểm stage từng host + gộp channel
+targets = {}
+staged = []  # (triple, archive_path, visup_path)
+dates = []
+for host, triple, ext, exe in HOSTS:
+    hdir = os.path.join(stage_abs, host)
+    arc_name = f'vis-{ver}-{triple}.{ext}'
+    vis_name = f'visup-{ver}-{triple}{exe}'
+    arc = os.path.join(hdir, arc_name)
+    vis = os.path.join(hdir, vis_name)
+    ch_path = os.path.join(hdir, f'channel-{channel}.json')
+    for p, label in [(arc, 'archive'), (vis, 'visup'), (ch_path, 'channel')]:
+        if not os.path.isfile(p):
+            fail(f'thiếu {label} cho {triple}: {p}')
+    if os.path.getsize(vis) == 0:
+        fail(f'visup rỗng: {vis}')
+    if not exe and not os.access(vis, os.X_OK):
+        fail(f'visup chưa có quyền chạy (chmod +x): {vis}')
+    try:
+        ch = json.load(open(ch_path, encoding='utf-8'))
+    except Exception as e:
+        fail(f'channel của {host} không parse được: {e}')
+    if ch.get('format') != 'visup-channel1' or ch.get('channel') != channel \
+            or ch.get('version') != ver:
+        fail(f'channel của {host} lệch format/channel/version (ver={ver})')
+    entry = (ch.get('targets') or {}).get(triple)
+    if not isinstance(entry, dict):
+        fail(f'channel của {host} thiếu target {triple}')
+    if entry.get('archive') != arc_name:
+        fail(f'channel {triple}: archive={entry.get("archive")} lệch kỳ vọng {arc_name}')
+    real_sha, real_size = sha256_file(arc), os.path.getsize(arc)
+    if entry.get('sha256') != real_sha or entry.get('size') != real_size:
+        fail(f'channel {triple}: sha256/size lệch file thật '
+             f'(channel {entry.get("sha256")}/{entry.get("size")} vs thật {real_sha}/{real_size})')
+    if url_base and entry.get('url') != url_base.rstrip('/') + '/' + arc_name:
+        fail(f'channel {triple}: url lệch <url-base>/<archive>: {entry.get("url")}')
+    check_archive_inner(arc, triple)
+    targets[triple] = {
+        'url': entry.get('url', ''),
+        'archive': arc_name,
+        'sha256': real_sha,
+        'size': real_size,
+    }
+    if isinstance(ch.get('date'), str):
+        dates.append(ch['date'])
+    staged.append((triple, arc, vis))
+
+# --- Kiểm .vsix read-only: Identity + closure
+pkg = json.load(open(os.path.join(root, 'editors/vscode/package.json'), encoding='utf-8'))
+try:
+    zf = zipfile.ZipFile(os.path.abspath(vsix_file))
+except Exception as e:
+    fail(f'.vsix không mở được: {e}')
+znames = set(zf.namelist())
+for req in ['extension/package.json', 'extension/extension.js',
+            'extension/language-configuration.json',
+            'extension/syntaxes/viscript.tmLanguage.json',
+            'extension/node_modules/vscode-languageclient/package.json']:
+    if req not in znames:
+        fail(f'.vsix thiếu entry bắt buộc: {req}')
+manifest_txt = zf.read('extension.vsixmanifest').decode('utf-8') \
+    if 'extension.vsixmanifest' in znames else ''
+id_tag_m = re.search(r'<Identity[^>]*>', manifest_txt)
+id_tag = id_tag_m.group(0) if id_tag_m else ''
+for attr, expect in [('Id', pkg['name']), ('Version', pkg['version']),
+                     ('Publisher', pkg['publisher'])]:
+    mm = re.search(attr + r'="([^"]*)"', id_tag)
+    if not mm or mm.group(1) != expect:
+        fail(f'.vsix Identity {attr} lệch (kỳ vọng {expect})')
+closure = set()
+queue = ['vscode-languageclient']
+while queue:
+    dep = queue.pop(0)
+    if dep in closure:
+        continue
+    closure.add(dep)
+    pj_name = f'extension/node_modules/{dep}/package.json'
+    if pj_name not in znames:
+        fail(f'.vsix thiếu dependency {dep}')
+    for sub in json.loads(zf.read(pj_name).decode('utf-8')).get('dependencies', {}):
+        if sub not in closure:
+            queue.append(sub)
+for entry in znames:
+    if entry.startswith('extension/node_modules/'):
+        rest = entry[len('extension/node_modules/'):]
+        pkg_name = '/'.join(rest.split('/')[:2]) if rest.startswith('@') else rest.split('/')[0]
+        if pkg_name not in closure:
+            fail(f'.vsix chứa package ngoài closure: {pkg_name}')
+zf.close()
+
+# --- Installer từ gốc repo
+for inst in ['install.sh', 'install.ps1']:
+    if not os.path.isfile(os.path.join(root, inst)):
+        fail(f'thiếu {inst} ở gốc repo')
+
+# --- Gộp channel cuối
+today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
+date_final = dates[0] if len(set(dates)) == 1 and dates else today
+if date_final == '1970-01-01' or not re.match(r'^\d{4}-\d{2}-\d{2}$', date_final or ''):
+    date_final = today
+assert date_final != '1970-01-01' and len(targets) == 4
+channel_doc = {
+    'format': 'visup-channel1',
+    'channel': channel,
+    'version': ver,
+    'date': date_final,
+    'targets': {k: targets[k] for k in sorted(targets)},
+}
+
+# --- Lắp vào thư mục tạm nguyên tử, hỏng thì không xuất PASS
+tmp = out_abs + f'.tmp.{os.getpid()}'
+if os.path.exists(tmp):
+    shutil.rmtree(tmp)
+os.makedirs(tmp)
+try:
+    for _triple, arc, vis in staged:
+        shutil.copy2(arc, os.path.join(tmp, os.path.basename(arc)))
+        shutil.copy2(vis, os.path.join(tmp, os.path.basename(vis)))
+    shutil.copy2(os.path.abspath(vsix_file), os.path.join(tmp, os.path.basename(vsix_file)))
+    for inst in ['install.sh', 'install.ps1']:
+        shutil.copy2(os.path.join(root, inst), os.path.join(tmp, inst))
+    with open(os.path.join(tmp, f'channel-{channel}.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(channel_doc, f, ensure_ascii=False, indent=2, sort_keys=False)
+        f.write('\n')
+    twelve = sorted(f for f in os.listdir(tmp))
+    sums = ''.join(f'{sha256_file(os.path.join(tmp, f))}  {f}\n' for f in twelve)
+    with open(os.path.join(tmp, 'SHA256SUMS'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(sums)
+    # Kiểm cuối trong tmp: -c 12/12 + đúng 13 file
+    if sorted(os.listdir(tmp)) != sorted(EXPECTED + ['SHA256SUMS']):
+        fail('thư mục lắp không đúng 13 asset')
+    for line in sums.splitlines():
+        h, fn = line.split(None, 1)
+        if sha256_file(os.path.join(tmp, fn)) != h:
+            fail(f'SHA256SUMS tự kiểm lệch: {fn}')
+except BaseException:
+    shutil.rmtree(tmp, ignore_errors=True)
+    raise
+
+if os.path.exists(out_abs):
+    shutil.rmtree(out_abs)
+os.rename(tmp, out_abs)
+print(f'vis-release-assets: OK {out_abs} (13 asset, channel date={date_final})')
+for f in sorted(os.listdir(out_abs)):
+    print(f'{sha256_file(os.path.join(out_abs, f))}  {f}')
+PY
