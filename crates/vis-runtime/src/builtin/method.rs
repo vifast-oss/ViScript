@@ -9,6 +9,8 @@ use crate::codes::{OVERFLOW, RT};
 use vis_core::trap::Abort;
 use vis_core::value::{Value, VisMap};
 
+use crate::stdlib::helper::chuan_hoa_chi_so;
+
 use super::{bin, call, trap, Host};
 
 pub fn method(
@@ -46,6 +48,32 @@ pub fn method(
         Value::Bytes(_) => ("bytes", false),
         _ => ("", false),
     };
+    // **ST-822**: `xs[a..=b]` — cận trên **bao gồm**; chuẩn hoá âm/kẹp dài như `slice` rồi gọi
+    // lại đường `std.<mod>.slice` sẵn có (list phần tử, str scalar UTF-8, bytes theo byte).
+    if name == "$slice_incl" {
+        let [Value::Int(a), Value::Int(b)] = args.as_slice() else {
+            return Err(trap(RT, "`$slice_incl` cần hai `int`", span));
+        };
+        let len = match &recv {
+            Value::List(xs) => xs.len(),
+            Value::Str(s) => s.chars().count(),
+            Value::Bytes(b) => b.len(),
+            _ => return Err(trap(RT, "`..=` chỉ cắt được list/str/bytes", span)),
+        };
+        let start = chuan_hoa_chi_so(*a, len);
+        let end_norm = chuan_hoa_chi_so(*b, len);
+        let end = if end_norm >= start {
+            (end_norm + 1).min(len)
+        } else {
+            start
+        };
+        return call(
+            host,
+            &format!("std.{m}.slice"),
+            vec![recv, Value::Int(start as i64), Value::Int(end as i64)],
+            span,
+        );
+    }
     if !m.is_empty() && !la_loi {
         // **VD-270 (path.normalize)**: `s.normalize()` là sugar của `path.normalize`.
         let m = vis_hir::stdlib::module_sugar(m, name).unwrap_or(m);

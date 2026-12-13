@@ -28,11 +28,13 @@
 // **SỬA KÈM LÝ DO (VD-241 đợt coercion Option, 2026-11-19)**: §4.4 tài liệu thiết kế được cập
 // nhật ngữ nghĩa chốt (bảng giá trị `T??`) ⇒ mọi khối sau đó dịch dòng; toạ độ 6 khối loại trừ
 // dịch: 318→325, 447→470, 460→483, 638→661, 690→713, 769→792. Tổng số khối vẫn đúng 22.
+// **ST-820 (2026-12-13)**: ngoại lệ nối dòng `.method()` thêm 2 dòng vào §4.5 ⇒ dịch +2:
+// 325→327, 470→472, 483→485, 661→663, 713→715, 792→794. Nội dung 6 khối không đổi.
 //
 // `#[allow(dead_code)]`: mỗi tệp test chỉ dùng **một phần** danh sách (vis-syntax dùng bản 6 khối,
 // ba tệp còn lại dùng bản 7 khối) nên mục không dùng ở tệp này là mục dùng ở tệp khác.
 #[allow(dead_code)]
-const DOC_EXCLUDED: [usize; 6] = [325, 470, 483, 661, 713, 792];
+const DOC_EXCLUDED: [usize; 6] = [327, 472, 485, 663, 715, 794];
 
 /// Vị trí khối `713` (`extern cmd git(…, ...rest: str)`) trong `DOC_EXCLUDED` — khối **duy nhất** không bị vis-syntax loại trừ.
 #[allow(dead_code)]

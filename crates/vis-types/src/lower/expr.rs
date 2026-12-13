@@ -540,10 +540,80 @@ impl<'a> Lowerer<'a> {
                     .next()
                     .map(|c| self.lower_expr(c))
                     .unwrap_or(HExpr::Error { span });
-                let index = it
-                    .next()
-                    .map(|c| self.lower_expr(c))
-                    .unwrap_or(HExpr::Error { span });
+                let Some(idx_node) = it.next() else {
+                    return HExpr::Index {
+                        base: Box::new(base),
+                        index: Box::new(HExpr::Error { span }),
+                        span,
+                    };
+                };
+                // **ST-822** — `xs[a..b]` / `..b` / `a..` / `a..=b`: bóc ngoặc rồi desugar
+                // thành `.slice(a, b)` (hoặc `$slice_incl` cho `..=`) — dùng lại toàn bộ đường
+                // R5c sẵn có, **0 đổi VBC1**. Base đánh giá đúng một lần, thứ tự base→start→end.
+                let mut idx = idx_node;
+                while idx.kind == NodeKind::Paren {
+                    match idx.children().next() {
+                        Some(c) => idx = c,
+                        None => break,
+                    }
+                }
+                if idx.kind == NodeKind::BinOp {
+                    let mut op_txt = String::new();
+                    for e in &idx.elems {
+                        if let Elem::Token(i) = e {
+                            if let Some(t) = self.tok(*i) {
+                                op_txt.push_str(&t.text);
+                            }
+                        }
+                    }
+                    if op_txt == ".." || op_txt == "..=" {
+                        // Giữ chẩn đoán `VS0412` cho khoá map (không desugar khi base tĩnh là map).
+                        let la_map = matches!(self.static_ty(&base), Some(Type::Map(..)));
+                        if !la_map {
+                            let mut con = idx.children();
+                            let (start_n, end_n) =
+                                if matches!(idx.elems.first(), Some(Elem::Token(_))) {
+                                    (None, con.next())
+                                } else {
+                                    let a = con.next();
+                                    (a, con.next())
+                                };
+                            let so = |n: i64, v: Span| HExpr::Lit {
+                                lit: vis_hir::hir::Lit {
+                                    kind: vis_hir::hir::LitKind::Int,
+                                    text: n.to_string(),
+                                },
+                                ty: Type::Int,
+                                span: v,
+                            };
+                            let start = start_n
+                                .map(|c| self.lower_expr(c))
+                                .unwrap_or_else(|| so(0, span));
+                            let end = end_n
+                                .map(|c| self.lower_expr(c))
+                                .unwrap_or_else(|| so(i64::MAX, span));
+                            let ten = if op_txt == "..=" {
+                                "$slice_incl"
+                            } else {
+                                "slice"
+                            };
+                            let callee = HExpr::Field {
+                                base: Box::new(base),
+                                name: ten.to_string(),
+                                optional: false,
+                                span,
+                                name_span: span,
+                            };
+                            return HExpr::Call {
+                                callee: Box::new(callee),
+                                args: vec![start, end],
+                                named: Vec::new(),
+                                span,
+                            };
+                        }
+                    }
+                }
+                let index = self.lower_expr(idx);
                 HExpr::Index {
                     base: Box::new(base),
                     index: Box::new(index),

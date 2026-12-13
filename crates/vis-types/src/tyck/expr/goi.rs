@@ -344,6 +344,22 @@ impl<'a> Checker<'a> {
         // **ST-530a (#251)**: đẩy kiểu phần tử kỳ vọng trước khi kiểm đối số để
         // lambda chưa chú thích nhận `elem` thật; truncate sau để cân bằng kể cả
         // khi đối số không phải lambda.
+        // **ST-822**: `m[a..b]` hạ thành `.slice(a, b)` nhưng map không cắt lát — giữ chẩn
+        // đoán khoá map (`VS0412`) thay vì "không có trường slice" (kể cả map suy luận, khi
+        // Lowerer không biết kiểu tĩnh của base).
+        if let Type::Map(k, _) = recv {
+            if name == "slice" || name == "$slice_incl" {
+                self.diag(
+                    MISMATCH,
+                    format!(
+                        "không cắt lát được `map` — khoá map: cần `{}`, được `range`",
+                        self.show(k)
+                    ),
+                    span,
+                );
+                return Some(Type::Error);
+            }
+        }
         let ky_vong = self.hof_elem_ky_vong(recv, name);
         let saved_muc_tieu = self.muc_tieu_lambda.len();
         let mut arg_tys: Vec<Type> = Vec::with_capacity(args.len());

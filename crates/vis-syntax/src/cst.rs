@@ -420,11 +420,42 @@ impl Cst {
                 txt
             }
             NodeKind::BinOp => {
-                let mut it = node.elems.iter();
-                let lhs = next_node(&mut it, self);
-                let op = next_token(&mut it, self);
-                let rhs = next_node(&mut it, self);
-                format!("({op} {lhs} {rhs})")
+                // **ST-822**: BinOp có thể **thiếu vế** trong `[..b]`/`[a..]`; dựng theo vị trí
+                // token toán tử thay vì giả định đủ `lhs op rhs`.
+                let mut lhs = String::new();
+                let mut op = String::new();
+                let mut rhs = String::new();
+                for e in &node.elems {
+                    match e {
+                        Elem::Token(i) => {
+                            let t = &self.tokens[*i as usize];
+                            if op.is_empty() {
+                                op = t.text.clone();
+                            } else {
+                                op.push(' ');
+                                op.push_str(&t.text);
+                            }
+                        }
+                        Elem::Node(n) => {
+                            if op.is_empty() {
+                                lhs = self.sexp(n);
+                            } else {
+                                rhs = self.sexp(n);
+                            }
+                        }
+                    }
+                }
+                let mut out = format!("({op}");
+                if !lhs.is_empty() {
+                    out.push(' ');
+                    out.push_str(&lhs);
+                }
+                if !rhs.is_empty() {
+                    out.push(' ');
+                    out.push_str(&rhs);
+                }
+                out.push(')');
+                out
             }
             NodeKind::UnOp => {
                 let mut it = node.elems.iter();

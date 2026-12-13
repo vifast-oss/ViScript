@@ -58,6 +58,9 @@ fn main():
 
 - `list.slice(xs, start, end)` nửa mở `[start, end)`, chỉ số âm tính từ cuối, **clamp** vào
   `0..=len` — không trap.
+- **Cú pháp cắt lát** (`ST-822`): `xs[a..b]`, `xs[..b]`, `xs[a..]`, `xs[a..=b]` (bao gồm `b`)
+  cùng quy tắc biên như `slice`; chạy cho `list`, `str` (theo scalar UTF-8) và `bytes`. Map
+  **không** cắt lát được (dùng khoá); `xs[i]` giữ nguyên nghĩa (âm/ngoài biên trap `VS0503`).
 - `take`/`drop`/`take_last`/`drop_last`/`split_at`/`insert`/`remove_at` **trap `VS0501`** khi
   ngoài miền (kể cả `n < 0`).
 - `chunk(n)`/`windows(n)` cần `n > 0` (nếu không trap); `chunks_exact` bỏ phần dư;
@@ -70,6 +73,9 @@ fn main():
     print(list.partition([1, 2, 3, 4], n => n % 2 == 0))
     print(list.zip([1, 2], [10, 20, 30]))
     print(list.slice([10, 20, 30, 40], -2, 99))
+    print([10, 20, 30, 40][1..3])
+    print([10, 20, 30, 40][-2..])
+    print("aốb😀c"[1..=2])
     print(list.insert([1, 2], 2, 9))
 ```
 
@@ -127,7 +133,7 @@ fn main():
 | Biến đổi/lọc | `.map`/`.filter` (eager), `list.reduce` |
 | Sắp xếp | `list.sort`/`sort_desc`, `list.sort_by` (hàm khoá) |
 | Nhóm/đếm | `list.group_by` (khoá `str`), `list.frequency` |
-| Cắt an toàn | `list.slice` (clamp), `.get`/`first`/`last` (Option) |
+| Cắt an toàn | `xs[a..b]`, `list.slice` (clamp), `.get`/`first`/`last` (Option) |
 | Cắt nghiêm | `take`/`drop`/`split_at` (trap ngoài miền) |
 | Map | `map.insert/get/get_or/merge/filter/invert/keys_sorted/values_sorted` |
 | Set | `.to_set()` + method |

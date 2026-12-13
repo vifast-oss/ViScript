@@ -21,7 +21,7 @@ use vis_hir::stdlib::StdId;
 
 mod dispatch;
 mod fs_net;
-mod helper;
+pub(crate) mod helper;
 mod http_server;
 mod list;
 mod path;

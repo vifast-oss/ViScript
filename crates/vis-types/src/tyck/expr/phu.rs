@@ -306,9 +306,12 @@ pub(crate) fn kiem_std_method(
         Type::Bytes => "bytes",
         _ => return None,
     };
+    // **ST-822**: `[a..=b]` hạ thành Field nội bộ `$slice_incl` — tra **cùng** chữ ký `slice`
+    // (runtime tự chuẩn hoá cận trên bao gồm). Người dùng không gõ được tên `$…`.
+    let ten_tra = if name == "$slice_incl" { "slice" } else { name };
     // **VD-270 (path.normalize)**: `s.normalize()` là sugar của `path.normalize`, không phải `str`.
-    let m = vis_hir::stdlib::module_sugar(m, name).unwrap_or(m);
-    let full = format!("{m}.{name}");
+    let m = vis_hir::stdlib::module_sugar(m, ten_tra).unwrap_or(m);
+    let full = format!("{m}.{ten_tra}");
     let f = vis_types_stdlib_sig(&full)?;
     let gens: Vec<String> = (0..3)
         .map(|i| vis_hir::stdlib::ten_bien(i as u8).to_string())
