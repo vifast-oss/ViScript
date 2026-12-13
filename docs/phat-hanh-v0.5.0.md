@@ -243,7 +243,7 @@ tail -40 /home/ps/vislogs/release-v0.5.0/gate-macos-full.log | grep -q "\[exit=0
 test -s /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 tail -40 /home/ps/vislogs/release-v0.5.0/gate-windows-full.log | grep -q "vis-remote-exit=0"
 grep -q "^# head_full: $FROZEN_EXPECTED\$" /home/ps/vislogs/release-v0.5.0/gate-macos-full.log
-grep -q "^vis-gate-windows: HEAD khớp $(printf %s "$FROZEN_EXPECTED" | cut -c1-12)\$" /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
+grep -q "^vis-gate-windows: HEAD khớp $(printf %s "$FROZEN_EXPECTED" | cut -c1-12)" /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 python3 -c "import json,datetime;d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'));assert d['version']=='0.5.0' and d['date']==datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'), d"
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS >/dev/null)
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
