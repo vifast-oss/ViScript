@@ -4,12 +4,17 @@
 
 use crate::*;
 use std::process::ExitCode;
+use vis_diag::{long_help, Lang};
 
 fn usage_check_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json]");
+    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]]");
     s.push('\n');
     s.push_str("  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)");
+    s.push('\n');
+    s.push_str(
+        "  --with-help (chỉ với --json): thêm cause/fix cho 20 mã hay gặp (sổ mã, tiếng Việt)",
+    );
     s.push('\n');
     s.push_str("  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin");
     s.push('\n');
@@ -388,19 +393,24 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
 /// **ST-101**: `vis check --json` — **một** object nén trên stdout; `line`/`col` **1-based**; thứ tự
 /// `files` = thứ tự đối số (**ST-326b/#96**: mỗi `rel` chỉ một lần), `diagnostics` = thứ tự phát
 /// hiện; exit y hệt không cờ.
-pub(crate) fn run_check_json(args: &[&String], cho_ngoai: bool, kiem_kieu: bool) -> ExitCode {
+pub(crate) fn run_check_json(
+    args: &[&String],
+    cho_ngoai: bool,
+    kiem_kieu: bool,
+    with_help: bool,
+) -> ExitCode {
     let kqs: Vec<KetQuaCheck> = args
         .iter()
         .map(|path| check_all(path.as_str(), cho_ngoai, kiem_kieu))
         .collect();
-    xuat_check_json(&kqs)
+    xuat_check_json(&kqs, with_help)
 }
 
 /// **VD-269**: phần in JSON dùng chung cho đường tệp và `--stdin` (một kết quả ⇒ một tệp `-`).
 /// **ST-326b / #96**: module được `use` ở nhiều đối số chỉ in **một** mục `files` (dedup theo
 /// `rel`, giữ lần gặp đầu); chẩn đoán vẫn lấy từ kết quả đã giới thiệu `rel` đó ⇒ gán đúng `phu`
 /// và không nhân đôi. `ok`/exit (0/1/2) giữ nguyên.
-fn xuat_check_json(kqs: &[KetQuaCheck]) -> ExitCode {
+fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool) -> ExitCode {
     let mut ok = true;
     for kq in kqs {
         // **ST-240 / VD-242 §4 (nợ #180)**: khớp TAP — warning mềm vẫn được phát ra nhưng **không**
@@ -461,6 +471,17 @@ fn xuat_check_json(kqs: &[KetQuaCheck]) -> ExitCode {
                     g.end_col
                 ));
             }
+            // **ST-777a (VD-811)**: khoá **tuỳ chọn** khi có `--with-help` — vắng mặt ở
+            // chẩn đoán không có mô tả dài, nên đầu ra cũ (không cờ) **byte-identical**.
+            if with_help {
+                if let Some(h) = long_help(x.ma, Lang::Vi) {
+                    files.push_str(&format!(
+                        ",\"cause\":\"{}\",\"fix\":\"{}\"",
+                        json_esc::esc(h.cause),
+                        json_esc::esc(h.fix)
+                    ));
+                }
+            }
             files.push('}');
         }
         files.push_str("]}");
@@ -503,6 +524,7 @@ fn run_check_stdin(
     cho_ngoai: bool,
     kiem_kieu: bool,
     json_ra: bool,
+    with_help: bool,
 ) -> ExitCode {
     if let Some(bad) = con_lai.iter().find(|a| a.starts_with('-')) {
         eprintln!("vis check: không hỗ trợ cờ `{bad}` khi dùng --stdin");
@@ -527,7 +549,7 @@ fn run_check_stdin(
     };
     if json_ra {
         let kq = check_all_stdin(&src, cho_ngoai, kiem_kieu);
-        return xuat_check_json(&[kq]);
+        return xuat_check_json(&[kq], with_help);
     }
     let mut tap = String::from("TAP version 13\n1..1\n");
     let (dong, failed) = match check_stdin(&src, cho_ngoai, kiem_kieu) {
@@ -666,6 +688,12 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     let kiem_kieu = !args.iter().any(|a| a == "--syntax");
     // **ST-101**: `--json` — đầu ra máy đọc, một dòng, stderr rỗng.
     let json_ra = args.iter().any(|a| a == "--json");
+    // **ST-777a (VD-811)**: `--with-help` chỉ đi với `--json`, thêm `cause`/`fix` (sổ mã).
+    let with_help = args.iter().any(|a| a == "--with-help");
+    if with_help && !json_ra {
+        eprintln!("vis check: `--with-help` chỉ dùng cùng `--json`");
+        return usage_check();
+    }
     // **ST-751a (VD-785)**: `--fix` áp `suggestion`; `--dry-run` chỉ liệt kê.
     let fix = args.iter().any(|a| a == "--fix");
     let dry_run = args.iter().any(|a| a == "--dry-run");
@@ -684,7 +712,13 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         .filter(|a| {
             !matches!(
                 a.as_str(),
-                "--no-extern" | "--syntax" | "--json" | "--stdin" | "--fix" | "--dry-run"
+                "--no-extern"
+                    | "--syntax"
+                    | "--json"
+                    | "--with-help"
+                    | "--stdin"
+                    | "--fix"
+                    | "--dry-run"
             )
         })
         .collect();
@@ -693,7 +727,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
             eprintln!("vis check: `--fix` không đi với `--stdin`");
             return usage_check();
         }
-        return run_check_stdin(&args, cho_ngoai, kiem_kieu, json_ra);
+        return run_check_stdin(&args, cho_ngoai, kiem_kieu, json_ra, with_help);
     }
     if fix {
         if args.is_empty() {
@@ -715,7 +749,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
             eprintln!("vis check: không hỗ trợ cờ `{bad}`");
             return usage_check();
         }
-        return run_check_json(&args, cho_ngoai, kiem_kieu);
+        return run_check_json(&args, cho_ngoai, kiem_kieu, with_help);
     }
     if let Some(bad) = args.iter().find(|a| a.starts_with('-')) {
         eprintln!("vis check: không hỗ trợ cờ `{bad}`");

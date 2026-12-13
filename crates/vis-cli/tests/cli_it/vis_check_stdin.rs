@@ -16,7 +16,9 @@ use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-const DUNG: &str = "dùng: vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json]\n  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)\n  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin\n";
+// **SỬA KÈM LÝ DO (ST-777a/VD-811)**: usage thêm `[--with-help]` (chỉ với `--json`) và dòng
+// `--with-help`.
+const DUNG: &str = "dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]]\n  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)\n  --with-help (chỉ với --json): thêm cause/fix cho 20 mã hay gặp (sổ mã, tiếng Việt)\n  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin\n";
 
 /// Chạy `vis <args…>` với stdin cho trước (byte thô — để thử cả UTF-8 không hợp lệ).
 fn chay(args: &[&str], stdin: &[u8]) -> (i32, String, String) {

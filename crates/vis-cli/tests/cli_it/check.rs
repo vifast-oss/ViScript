@@ -653,3 +653,26 @@ fn fix_tu_choi_module_crlf() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-777a (VD-811)** — `vis check --json --with-help` thêm `cause`/`fix` cho mã có mô tả dài;
+/// không cờ thì JSON **byte-identical**; `--with-help` một mình là lỗi dùng (exit 2).
+#[test]
+fn check_json_with_help_them_cause_fix() {
+    let d = tmp_dir("withhelp");
+    let p = d.join("a.vis");
+    std::fs::write(&p, "const A = 1\n").expect("ghi");
+    let f = p.to_str().unwrap();
+    let co = run_strs(&["--json", "--with-help", f]);
+    assert_eq!(co.status.code(), Some(1), "{}", stderr(&co));
+    let out = stdout(&co);
+    assert!(out.contains("\"code\":\"VS0204\""), "{out}");
+    assert!(out.contains("\"cause\":\""), "{out}");
+    assert!(out.contains("\"fix\":\""), "{out}");
+    let khong = run_strs(&["--json", f]);
+    assert_eq!(khong.status.code(), Some(1), "{}", stderr(&khong));
+    assert!(!stdout(&khong).contains("\"cause\""), "{}", stdout(&khong));
+    let sai = run_strs(&["--with-help", f]);
+    assert_eq!(sai.status.code(), Some(2), "{}", stderr(&sai));
+    assert!(stderr(&sai).contains("--json"), "{}", stderr(&sai));
+    let _ = std::fs::remove_dir_all(&d);
+}
