@@ -319,9 +319,9 @@ create đã xong nhưng hậu-kiểm đỏ → chạy lại riêng 4 dòng hậu
 Các fragment gh-only/push-only trên chỉ áp dụng **cùng ngày UTC** với lúc tạo tag — sang
 ngày UTC mới, heading/`notes.md` sinh lại từ `CHANGELOG.md` tại `$FROZEN_EXPECTED` vẫn
 mang ngày cũ nên assert ngày sẽ chặn: phải quay Bước 2 sửa heading cho khớp ngày tag mới,
-gỡ tag cũ **vô điều kiện** (remote `git push origin :refs/tags/v0.5.0` + cục bộ
-`git tag -d v0.5.0`, chỉ khi chưa có Release như cổng ở mục dưới; hậu-kiểm xoá sạch bằng
-hai mẫu chính xác + exit 0 như mục dưới) trước khi chốt
+gỡ tag cũ bắt buộc trước khi chốt — remote `git push origin :refs/tags/v0.5.0` + cục bộ
+`git tag -d v0.5.0`, chỉ thực hiện khi chưa có Release như cổng ở mục dưới; hậu-kiểm xoá
+sạch bằng hai mẫu chính xác + exit 0 và `git tag -l v0.5.0` rỗng như mục dưới — trước khi chốt
 `FROZEN` mới rồi chạy lại chuỗi Bước 3→7 từ đầu (không bắt đầu từ assert peel giữa chừng;
 tag cũ còn sót sẽ làm `git tag -a` của vòng mới dừng vì trùng tên).
 Release đã tồn tại nhưng sai/thiếu asset thì xoá bằng `gh release delete v0.5.0 -R vifast-oss/ViScript --yes`
