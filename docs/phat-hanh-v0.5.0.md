@@ -484,7 +484,7 @@ khi kết luận lỗi thật.
   set -euo pipefail
   DL=$(mktemp -d)
   gh release download v0.5.0 -R vifast-oss/ViScript -D "$DL"
-  test "$(ls -1 "$DL" | wc -l)" = 13
+  test "$(ls -A "$DL" | wc -l)" = 13   # -A: kể cả dotfile/thư mục con lạ (gh download không tạo chúng)
   test "$(grep -cE '^[0-9a-f]{64} [ *]' "$DL/SHA256SUMS")" = 12
   (cd "$DL" && sha256sum -c SHA256SUMS)   # trên macOS thay bằng: shasum -a 256 -c SHA256SUMS
   ```
