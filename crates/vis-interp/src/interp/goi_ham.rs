@@ -115,7 +115,12 @@ impl<'a> Interp<'a> {
         } = callee
         {
             if builtin_name(name).is_some() || name.starts_with("$json:") {
-                let (pos, _nm) = self.eval_args(args, named)?;
+                let (mut pos, nm) = self.eval_args(args, named)?;
+                // **ST-783 (VD-241 parity)**: hàm dựng sẵn không có bảng tên tham số — VM đẩy
+                // đối số có tên **sau** đối số vị trí (codegen `for (_, a) in named`), còn interp
+                // trước đây **vứt** chúng ⇒ `sort_by(xs, f, --desc: true)` ra hai kết quả khác
+                // nhau. Đẩy cùng thứ tự để hai máy byte-identical.
+                pos.extend(nm.into_iter().map(|(_, v)| v));
                 // **Sóng 163 (VD-561)** — dạng `m = map.insert(m, k, v)`: tách ô đích sau khi
                 // eval đối số; chỉ ba hàm `map.*` cần sở hữu mới đụng tới.
                 if let Some(id) = gan {

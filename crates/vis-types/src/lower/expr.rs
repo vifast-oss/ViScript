@@ -576,7 +576,7 @@ impl<'a> Lowerer<'a> {
                 }
                 // **R12a (VD-178)**: `Email("a@b")` — newtype **trong suốt** ⇒ hạ thẳng đối số.
                 if let HExpr::Var { name, .. } = &callee {
-                    if self.newtypes.iter().any(|n| n == name)
+                    if self.newtypes.iter().any(|(n, _)| n == name)
                         && args.len() == 1
                         && named.is_empty()
                     {
@@ -765,6 +765,8 @@ impl<'a> Lowerer<'a> {
                     span,
                 }
             }
+            // **ST-783**: khối `cmd` là VS1 — chẩn đoán **tĩnh** đặt ở tyck (`tyck/expr/mod.rs`)
+            // để `lower` vẫn hạ được khối tài liệu minh hoạ (VD-44 #1) trong khi `vis check` đỏ.
             NodeKind::CmdBlock => HExpr::CmdBlock {
                 raw: self.text_of(span).to_string(),
                 span,
@@ -833,7 +835,7 @@ impl<'a> Lowerer<'a> {
             "pass",
         ];
         self.variant_index.iter().any(|(n, _, _)| n == ten)
-            || self.newtypes.iter().any(|n| n == ten)
+            || self.newtypes.iter().any(|(n, _)| n == ten)
             || self.la_ten_kieu_dung_san(ten)
             || BUILTIN_GOI_DUOC.contains(&ten)
     }

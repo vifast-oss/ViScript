@@ -59,8 +59,10 @@ impl<'a> Lowerer<'a> {
             .map(|t| self.resolve_type(t))
             .unwrap_or(Type::Error);
         if node.kind == NodeKind::NewtypeDecl {
-            if !self.newtypes.iter().any(|n| n == &name) {
-                self.newtypes.push(name);
+            if let Some(e) = self.newtypes.iter_mut().find(|(n, _)| n == &name) {
+                e.1 = ty;
+            } else {
+                self.newtypes.push((name, ty));
             }
         } else if let Some(e) = self.aliases.iter_mut().find(|(n, _)| n == &name) {
             e.1 = ty;

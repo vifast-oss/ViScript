@@ -267,8 +267,12 @@ impl<'a> Parser<'a> {
             if self.aug_assign_ahead() {
                 return Ok(lhs);
             }
-            // Ca L3 `50%`: `%` không có vế phải ⇒ VS0202 kèm gợi ý `50pct`.
-            if self.at_punct("%") && matches!(self.tok_at(1).kind, Kind::Newline | Kind::Eof) {
+            // Ca L3 `50%`: `%` không có vế phải ⇒ VS0202 kèm gợi ý `50pct`. **ST-783**: nhận cả
+            // `print(50%)` / `[50%]` (token kết thúc biểu thức), không chỉ cuối dòng.
+            let sau = self.tok_at(1);
+            let ket_thuc = matches!(sau.kind, Kind::Newline | Kind::Eof)
+                || matches!(sau.text.as_str(), ")" | "]" | "}" | ",");
+            if self.at_punct("%") && ket_thuc {
                 return Err(self.err_code(
                     &vis_diag::SYNTAX_CODES[1],
                     "`%` chỉ là modulo; `50%` không phải phần trăm — dùng `50pct`",

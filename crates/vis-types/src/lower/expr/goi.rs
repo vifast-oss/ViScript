@@ -453,7 +453,16 @@ impl<'a> Lowerer<'a> {
                         .children()
                         .next()
                         .map(|c| self.lower_expr(c))
-                        .unwrap_or(HExpr::Error { span: e.span });
+                        // **ST-783**: `--desc` (cờ không giá trị) = `true` — trước đây hạ
+                        // `{error}` im lặng nên `check` xanh còn hai engine lỗi khác nhau.
+                        .unwrap_or_else(|| HExpr::Lit {
+                            lit: Lit {
+                                kind: LitKind::Bool,
+                                text: "true".to_string(),
+                            },
+                            ty: Type::Bool,
+                            span: e.span,
+                        });
                     named.push((name, value));
                 }
                 _ => positional.push(self.lower_expr(e)),
@@ -498,7 +507,15 @@ impl<'a> Lowerer<'a> {
                         .children()
                         .next()
                         .map(|c| self.lower_expr_as(c, want))
-                        .unwrap_or(HExpr::Error { span: e.span });
+                        // **ST-783**: cờ `--ten` không giá trị = `true` (xem `lower_args`).
+                        .unwrap_or_else(|| HExpr::Lit {
+                            lit: Lit {
+                                kind: LitKind::Bool,
+                                text: "true".to_string(),
+                            },
+                            ty: Type::Bool,
+                            span: e.span,
+                        });
                     named.push((name, value));
                 }
                 _ => {

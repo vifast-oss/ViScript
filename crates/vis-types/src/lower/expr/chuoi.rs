@@ -207,6 +207,12 @@ impl<'a> Lowerer<'a> {
 
     /// Hạ **một** mảnh `{…}` tại offset tuyệt đối `off` — đệm khoảng trắng để `span` tuyệt đối.
     pub(super) fn ha_manh(&mut self, manh: &str, off: usize) -> Option<HExpr> {
+        // **ST-783**: `"{ a }"` — khoảng trắng **đầu** mảnh từng nằm ở cột 1 dòng 2 nên lexer
+        // phát `INDENT` giả ⇒ `VS0201 … thật ' ' (INDENT)`. Cắt khoảng trắng đầu và dời `off`
+        // đúng số byte đã cắt: token trong mảnh vẫn giữ offset tuyệt đối.
+        let dem_dau = manh.len() - manh.trim_start().len();
+        let manh = &manh[dem_dau..];
+        let off = off + dem_dau;
         // Đệm **đúng `off` byte** nhưng chèn `\n` ở byte cuối: giữ offset tuyệt đối mà **không**
         // sinh `INDENT` giả ở đầu tệp (lexer coi dòng 1 là dòng trắng, mảnh bắt đầu ở cột 1).
         let dem = " ".repeat(off.saturating_sub(1));

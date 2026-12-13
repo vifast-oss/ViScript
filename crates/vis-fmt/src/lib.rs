@@ -21,7 +21,7 @@
 //! Formatter giữ nguyên gap **trong dòng**, chỉ **tái tạo** phần thụt lề ở đầu dòng theo độ sâu khối
 //! ⇒ không mất/đổi token nào (kể cả chú thích), khớp bất biến lossless của ST-05.
 
-use vis_syntax::{Kind, Mode, ParseOutput};
+use vis_syntax::{Elem, Kind, Mode, Node, NodeKind, ParseOutput};
 
 /// Lỗi cú pháp/từ vựng chặn định dạng (ST-07 (d)): `fmt` **không sửa** tệp lỗi.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -117,9 +117,43 @@ fn render_command(out: &ParseOutput) -> String {
 /// tab ở phần thụt lề): dòng nối là dòng nằm **trong ngoặc** (`() [] {}`, nơi SPEC-lex §4 bỏ NEWLINE)
 /// hoặc bắt đầu bằng `|>` (§4.5 nối với dòng trước). Mọi chỗ khác là dòng câu lệnh — kể cả dòng
 /// **chỉ có chú thích** (khi đó độ sâu lấy theo token thật kế tiếp, xem `dong_truoc` bên dưới).
+/// Đánh dấu mọi token nằm **trong** một node `Pattern` (kể cả node lồng) để `render` chỉ sửa
+/// hoa thường `some/ok/err` đúng ngữ cảnh pattern — không đụng tên hàm/phương thức.
+fn danh_dau_pattern(n: &Node, trong: &mut [bool]) {
+    if n.kind == NodeKind::Pattern {
+        for e in &n.elems {
+            danh_dau_subtree(e, trong);
+        }
+    }
+    for c in n.children() {
+        danh_dau_pattern(c, trong);
+    }
+}
+
+fn danh_dau_subtree(e: &Elem, trong: &mut [bool]) {
+    match e {
+        Elem::Token(i) => {
+            if let Some(o) = trong.get_mut(*i as usize) {
+                *o = true;
+            }
+        }
+        Elem::Node(n) => {
+            for c in &n.elems {
+                danh_dau_subtree(c, trong);
+            }
+        }
+    }
+}
+
 fn render(out: &ParseOutput, opts: FmtOptions) -> String {
     let src = &out.text; // đã NFC + CRLF→LF (SPEC-lex §1/§4)
     let toks = &out.cst.tokens;
+
+    // **ST-783**: chỉ trong **pattern** mới viết hoa `some(`/`ok(`/`err(` (VD-212). Trước đây
+    // fmt đổi cả tên hàm/phương thức hợp lệ (`fn some`, `impl … fn ok`) khiến chương trình chạy
+    // được thành `VS0302` sau khi format.
+    let mut trong_pattern = vec![false; toks.len()];
+    danh_dau_pattern(&out.cst.root, &mut trong_pattern);
 
     // Độ sâu khối **trước** mỗi token (INDENT/DEDENT là token rỗng, không in).
     let mut depth_truoc = Vec::with_capacity(toks.len());
@@ -181,11 +215,31 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
             continue;
         }
         let la_chu_thich = matches!(t.kind, Kind::Comment | Kind::DocComment);
-        // Dòng chỉ có chú thích đứng **trước** dòng mã đầu tiên của khối: INDENT chưa phát ⇒ lấy
-        // độ sâu của token thật kế tiếp (nếu sâu hơn) để chú thích nằm đúng cấp khối.
+        // Dòng chỉ có chú thích **không** phát INDENT/DEDENT, nên `depth_truoc[i]` có thể còn
+        // giữ độ sâu khối vừa đóng (DEDENT nằm **sau** chú thích) ⇒ chú thích bị đẩy sâu hơn.
+        // **ST-783**: lấy `min(depth_truoc[i], max(depth_truoc[next], cấp theo cột gốc))`:
+        // - chú thích cuối khối (cột gốc sâu) giữ nguyên cấp;
+        // - chú thích sau khối (cột gốc nông) hạ theo token thật kế tiếp;
+        // - chú thích cấp tệp ở EOF (cột 1) về cấp 0.
         let mut dong = depth_truoc[i];
-        if la_chu_thich && sau[i] != usize::MAX {
-            dong = dong.max(depth_truoc[sau[i]]);
+        if la_chu_thich {
+            let cot = (t.col.saturating_sub(1) / 4) as usize;
+            dong = match sau[i] {
+                // Cuối tệp: theo cột gốc (chú thích cấp tệp ở cột 1 ⇒ 0).
+                usize::MAX => cot,
+                j => {
+                    let k = depth_truoc[j];
+                    if k > dong {
+                        // Chú thích là **dòng đầu** của khối mới (INDENT phát sau chú thích).
+                        k
+                    } else if k < dong {
+                        // Khối vừa đóng: tôn trọng cột gốc để chú thích cuối khối không bị kéo ra.
+                        k.max(cot)
+                    } else {
+                        dong
+                    }
+                }
+            };
         }
         let n = gap.bytes().filter(|b| *b == b'\n').count();
         if n > 0 {
@@ -223,6 +277,7 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
             // Chú thích: giữ nguyên văn **thân** (kể cả tab bên trong), chỉ bỏ khoảng trắng cuối.
             dst.push_str(t.text.trim_end());
         } else if t.kind == Kind::Ident
+            && trong_pattern.get(i).copied().unwrap_or(false)
             && matches!(t.text.as_str(), "some" | "ok" | "err")
             && toks.get(i + 1).is_some_and(|n| n.is_punct("("))
         {
@@ -269,6 +324,12 @@ fn khoang_chuan(
     };
     let pt = prev.text.as_str();
     let ct = cur.text.as_str();
+    // **ST-783**: lexer tách `+=`/`-=`/`*=`/`/=`/`//=`/`%=` thành **hai token dính**. Khi
+    // `--normalize-space`, `OPS` thấy `=` nên chèn space ⇒ `x + = 1` (mã hỏng). Giữ dính khi
+    // gap rỗng; `x=1` không chạm nhánh này vì `pt` là tên/số/`)`.
+    if gap.is_empty() && ct == "=" && matches!(pt, "+" | "-" | "*" | "/" | "%" | "//") {
+        return "";
+    }
     // Sau mở ngoặc / trước đóng ngoặc, dấu phẩy, chấm phẩy, hai chấm
     if matches!(pt, "(" | "[" | "{") {
         return "";
@@ -344,6 +405,25 @@ mod tests {
     }
 
     #[test]
+    fn chu_thich_sau_khoi_khong_bi_day_sau() {
+        // **ST-783**: DEDENT nằm sau chú thích ⇒ trước đây chú thích cấp thân hàm bị đẩy vào
+        // trong khối `if` vừa đóng (8 dấu cách thay vì 4).
+        let src = "fn f(x: int) -> int:\n    if x > 0:\n        return 1\n\n    # cấp thân hàm\n    return 0\n";
+        let got = format(src).expect("format được");
+        assert!(
+            got.contains("\n    # cấp thân hàm\n"),
+            "chú thích phải ở cấp thân hàm:\n{got}"
+        );
+    }
+
+    #[test]
+    fn chu_thich_cap_tep_o_eof_giu_cot_1() {
+        // **ST-783**: chú thích cấp tệp ở EOF từng bị kéo vào thân hàm (4 dấu cách).
+        let src = "fn f() -> int:\n    return 1\n# cấp tệp\n";
+        assert_eq!(format(src).expect("format được"), src);
+    }
+
+    #[test]
     fn idempotent() {
         let f = format("fn f():\n\t1\n").expect("format được");
         assert_eq!(format(&f).expect("format lại được"), f);
@@ -375,6 +455,32 @@ mod tests {
         )
         .unwrap();
         assert_eq!(got, "let x = \"a   =   b\"  # c  =  d\n");
+    }
+
+    #[test]
+    fn normalize_space_giu_gan_ghep() {
+        // **ST-783**: `+=` là hai token dính (`+`, `=`); normalize không được chèn space giữa.
+        let src = "fn f():\n    var x = 1\n    x += 2\n    x -= 1\n    x *= 3\n    x /= 2\n    x //= 2\n    x %= 5\n    x\n";
+        let got = crate::format_mode_opts(
+            src,
+            vis_syntax::Mode::Script,
+            crate::FmtOptions {
+                normalize_space: true,
+            },
+        )
+        .unwrap();
+        for op in ["+=", "-=", "*=", "/=", "//=", "%="] {
+            assert!(got.contains(op), "mất `{op}` trong:\n{got}");
+        }
+        let lan2 = crate::format_mode_opts(
+            &got,
+            vis_syntax::Mode::Script,
+            crate::FmtOptions {
+                normalize_space: true,
+            },
+        )
+        .unwrap();
+        assert_eq!(lan2, got, "phải idempotent");
     }
 
     #[test]

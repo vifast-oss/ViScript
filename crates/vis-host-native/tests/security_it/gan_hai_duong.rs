@@ -201,27 +201,26 @@ fn gan_truong_tren_kieu_khong_ro_cung_chan_doan_giong_nhau() {
 }
 
 #[test]
-fn codegen_loi_vm_phai_exit_khac_0() {
-    // VD-97 (5): codegen không biểu diễn được ⇒ **exit ≠ 0** + chẩn đoán stderr (không im lặng).
-    // **SỬA KÈM LÝ DO (ST-60)**: `await` **đã** hạ thật (`$await`, VD-95) ⇒ ca này dùng khối
-    // `cmd { … }` (vẫn `Unsupported("cmd-block")` ở codegen, `check` vẫn sạch).
+fn cmd_block_bi_chan_tinh_khong_im_lang() {
+    // VD-97 (5): không được **im lặng** với cú pháp chưa hỗ trợ.
+    // **ST-783**: khối `cmd` là VS1 — trước đây `check` sạch rồi interp `VS0501`/exit 101 còn VM
+    // codegen/exit 1. Nay chặn **tĩnh** `VS0301` tại `lower`, cả hai đường cùng exit 2.
     let d = tam("codegen");
     let src = "fn main():\n    let x = cmd { ls . }\n    print(x)\n";
     let p = ghi(&d, "codegen", src);
-    // `check` **sạch** (`cmd { … }` là lỗi **động** ở VS0) ⇒ không đường nào bị tyck chặn trước.
-    let (cc, _, _) = check(&p);
-    assert_eq!(cc, 0, "`check` phải sạch (lỗi động)");
-    let (c, o, e) = chay(&p, true);
-    assert_ne!(c, 0, "codegen lỗi **không** được exit 0; stdout: {o:?}");
-    assert!(
-        e.contains("codegen lỗi"),
-        "stderr phải nêu lỗi codegen: {e}"
-    );
-    assert!(e.contains("cmd-block"), "stderr phải nêu biến thể: {e}");
-    // Interp: cùng chương trình ⇒ **lỗi động** `VS0501`, cũng exit ≠ 0.
-    let (ci, _, ei) = chay(&p, false);
-    assert_eq!(ci, 101, "interp (R9/C1): {ei}");
-    assert!(ei.contains("VS0501"), "interp stderr: {ei}");
+    let (cc, co, ce) = check(&p);
+    let all = format!("{co}{ce}");
+    assert_eq!(cc, 1, "`check` phải đỏ (TAP not ok): {all}");
+    assert!(all.contains("VS0301"), "check phải nêu VS0301: {all}");
+    for vm in [false, true] {
+        let (c, o, e) = chay(&p, vm);
+        let all = format!("{o}{e}");
+        assert_eq!(c, 2, "run (vm={vm}) phải exit 2: {all}");
+        assert!(
+            all.contains("VS0301"),
+            "run (vm={vm}) phải nêu VS0301: {all}"
+        );
+    }
     let _ = std::fs::remove_dir_all(&d);
 }
 

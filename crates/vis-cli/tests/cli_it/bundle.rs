@@ -392,6 +392,28 @@ fn bundle_chay_song_song_khong_dung_thu_muc_tam() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// **ST-783** — `use .util` là tiền tố **tương đối** (SPEC.md:174); trước đây split sinh segment
+/// rỗng ⇒ `seg.join("/")` = `/util` (tuyệt đối) ⇒ `VS0701` dù tệp bên cạnh tồn tại.
+#[test]
+fn use_dot_tuong_doi_chay_duoc() {
+    let d = tam("use-dot");
+    std::fs::write(
+        d.join("vis.lock"),
+        "{\"lock\":3,\"roots\":{},\"packages\":[]}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("app.vis"),
+        "use .util\n\nfn main():\n    print(ten())\n",
+    )
+    .unwrap();
+    std::fs::write(d.join("util.vis"), "pub fn ten() -> str:\n    \"ok\"\n").unwrap();
+    let (c, o, e) = chay(&d, &["run", "app.vis"]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(o.trim(), "ok");
+}
+
 #[test]
 fn bundle_tu_choi_dau_ra_trung_dau_vao() {
     let d = tam("trung");

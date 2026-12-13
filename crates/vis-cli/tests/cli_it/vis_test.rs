@@ -52,12 +52,14 @@ use std::process::Command;
 /// **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: 532 → **537** (+5 fixture `generic/prov-*`: 3 `.out` + 2 `.err`); **487 `.vis`** + 50 `.vish`, **94 `.err`**. Core 494 → **499**.
 /// **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: 537 → **549** (+12 ca lambda-expect: 8 `.err` + 4 `.out`); **499 `.vis`** + 50 `.vish`, **102 `.err`**. Core 499 → **511**.
 /// **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ 103 `.err`.
+/// **SỬA KÈM LÝ DO (ST-783)**: +1 ca `ham/show-va-noi-suy` (Show hàm `<fn>` hai máy, nội suy
+/// `char`, `{ a }` trắng đầu) ⇒ **550** (500 `.vis` + 50 `.vish`; core 512).
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 549;
+const SO_CA: usize = 550;
 /// **VD-258** — `--no-default-features` không có host `std.sqlite`; `vis test` bỏ nhóm
-/// `sqlite/` (38 ca) nên kế hoạch TAP là 511, không phải 549.
+/// `sqlite/` (38 ca) nên kế hoạch TAP là 512, không phải 550.
 #[cfg(not(feature = "sqlite"))]
-const SO_CA: usize = 511;
+const SO_CA: usize = 512;
 
 /// PATH có thêm thư mục chứa `test-child` — cho fixture `.vish` gọi `test-child` bare.
 fn path_voi_tc() -> std::ffi::OsString {

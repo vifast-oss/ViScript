@@ -90,6 +90,17 @@ impl<'a> Checker<'a> {
             HExpr::Bin { op, lhs, rhs, span } => {
                 let l = self.kiem_expr(lhs);
                 let r = self.kiem_expr(rhs);
+                // **ST-783 (docs `xu-ly-ham.md` §7)**: `|>` chỉ nhận **hàm một đối số**, không
+                // nhận lời gọi — `[3,1,2] |> sort_by(x => x)` từng check xanh rồi trap ở cả hai
+                // máy với hai mã khác nhau. Báo tĩnh `VS0401` kèm cách viết đúng.
+                if *op == vis_hir::hir::BinOp::Pipe && matches!(**rhs, HExpr::Call { .. }) {
+                    self.diag(
+                        ARG_COUNT,
+                        "`|>` nhận **hàm một đối số**, không nhận lời gọi — gọi hàm trước rồi pipe (`sort_by(xs, f)`) hoặc dùng lambda `(xs => sort_by(xs, f))`",
+                        *span,
+                    );
+                    return Type::Error;
+                }
                 let (l_lit, r_lit) = (super::vd238::is_int_lit(lhs), super::vd238::is_int_lit(rhs));
                 self.kiem_bin(
                     *op,
@@ -567,7 +578,18 @@ impl<'a> Checker<'a> {
                 super::expr::phu::kiem_interp(self, parts);
                 Type::Str
             }
-            HExpr::CmdBlock { .. } | HExpr::Error { .. } => Type::Error,
+            HExpr::CmdBlock { span, .. } => {
+                // **ST-783**: khối `cmd` là VS1 — trước đây check xanh rồi interp `VS0501`/
+                // exit 101 còn VM codegen/exit 1. Chặn **tĩnh** ở tyck (`lower` vẫn hạ được
+                // khối tài liệu minh hoạ, VD-44 #1).
+                self.diag(
+                    NO_TYPE,
+                    "khối `cmd` là VS1 — chưa hỗ trợ ở VS0 (chỉ dùng trong `.vish`/tương lai)",
+                    *span,
+                );
+                Type::Error
+            }
+            HExpr::Error { .. } => Type::Error,
         }
     }
 

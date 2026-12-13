@@ -86,6 +86,9 @@ pub fn normalize_nfc(src: &str) -> String {
 /// Ngoài ra `LexOutput::text` là mốc của **mọi** `span`, nên vị trí byte/dòng/cột đều tính trên
 /// văn bản đã chuẩn hoá — không phải trên byte gốc của tệp.
 pub fn normalize_source(src: &str) -> String {
+    // **ST-783**: BOM UTF-8 đầu tệp là hợp lệ (SPEC.md:46 "Tệp UTF-8"; ingest gói đã bỏ BOM) —
+    // trước đây lexer coi `\u{FEFF}` là ký tự lạ ⇒ `VS0103` oan. Bỏ **một** BOM đầu nguồn.
+    let src = src.strip_prefix('\u{FEFF}').unwrap_or(src);
     if src.contains("\r\n") {
         normalize_nfc(&src.replace("\r\n", "\n"))
     } else {

@@ -304,20 +304,28 @@ fn chan_cap1_day_va_rong_tu_choi_ro() {
 #[test]
 fn cmd_block_tu_choi_ro() {
     let src = "fn main():\n    print(\"truoc\")\n    let x = cmd { echo hi }\n    print(\"sau\")\n";
-    let (hir, syms, tys) = tien_trinh(src);
-    // Interp frame: trap VS1 rõ, trước khi in "sau".
-    let fi = run_i(src, &hir, &syms, &tys, &[], FrameConfig::default());
-    assert_eq!(fi.stdout, "truoc\n", "cmd: không chạy sau điểm từ chối");
-    let d = fi.diagnostics.first().expect("cmd: thiếu diagnostic");
-    assert_eq!(d.code.short, "VS0501");
+    // **ST-783**: khối `cmd` là VS1 — bị chặn **tĩnh** ở tyck (`VS0301`). Trước đây check
+    // xanh rồi interp `VS0501` (exit 101) và VM `Unsupported("cmd-block")` (exit 1).
+    let p = parse(src, Mode::Script);
+    assert!(p.diagnostics.is_empty(), "parse: {:?}", p.diagnostics);
+    let l = lex(src, Mode::Script);
+    let h = vis_types::lower_with(
+        &p.cst,
+        &l,
+        vis_types::LowerOptions {
+            std_mods: vec!["net".into()],
+            ..Default::default()
+        },
+    );
+    assert!(h.is_clean(), "lower: {:?}", h.diagnostics);
+    let t = vis_types::check(&h.hir, &h.symbols, &h.types);
+    assert!(!t.is_clean(), "cmd-block phải bị chặn tĩnh");
+    let d = t
+        .diags
+        .iter()
+        .find(|d| d.code.short == "VS0301")
+        .expect("cmd: thiếu diagnostic VS0301");
     assert!(d.message.contains("khối `cmd` là VS1"), "{:?}", d.message);
-    // VM compile từ chối cùng lý do — không fallback đồng bộ.
-    match vis_bytecode::compile(&hir, &syms, src) {
-        Err(vis_bytecode::CodegenError::Unsupported(what, _)) => {
-            assert_eq!(what, "cmd-block");
-        }
-        other => panic!("cmd: VM phải Unsupported(cmd-block), got {other:?}"),
-    }
 }
 
 // ---------------------------------------------------------------------------

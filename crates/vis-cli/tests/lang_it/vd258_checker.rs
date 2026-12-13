@@ -687,6 +687,36 @@ fn main():
     assert_eq!(a.1, "()\n()\ntrue\n");
 }
 
+/// **ST-783** — đối số có tên của hàm dựng sẵn phải **được đánh giá** (interp từng vứt bỏ ⇒
+/// `sort_by(xs, f, --desc: true)` ra hai kết quả khác nhau), và cờ `--desc` không giá trị = `true`.
+#[test]
+fn st783_doi_so_co_ten_builtin_hai_engine() {
+    let [a, b] = chay_ca_hai(
+        "sort_by_named",
+        "fn main():\n    print(sort_by([3, 1, 2], x => x, --desc: true))\n    print(sort_by([3, 1, 2], x => x, --desc))\n",
+    );
+    assert_eq!(a.0, 0, "interp: {}", a.2);
+    assert_eq!(a.1, "[3, 2, 1]\n[3, 2, 1]\n");
+    assert_eq!(b.1, a.1, "VM phải cùng byte stdout");
+    // Tên lạ trong đối số có tên bị bắt **tĩnh** (trước đây checker bỏ qua hoàn toàn).
+    assert_reject(
+        "sort_by_named_bad",
+        "fn main():\n    print(sort_by([3], x => x, --desc: khong_ton_tai))\n",
+        "VS0301",
+    );
+}
+
+/// **ST-783** — `|>` chỉ nhận hàm một đối số: `xs |> f(...)` là lời gọi ⇒ `VS0401` tĩnh (docs
+/// `xu-ly-ham.md` §7), không để check xanh rồi hai engine trap với hai mã khác nhau.
+#[test]
+fn st783_pipe_vao_loi_goi_bi_tu_choi_tinh() {
+    assert_reject(
+        "pipe_call",
+        "fn main():\n    let xs = [3, 1, 2] |> sort_by(x => x)\n    print(xs)\n",
+        "VS0401",
+    );
+}
+
 /// **VD-258** — VM phải bind or-pattern theo **alternative khớp**, không phải alternative đầu.
 #[test]
 fn or_pattern_bind_theo_alternative_khop() {

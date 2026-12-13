@@ -152,6 +152,20 @@ fn none_thanh_none_hoa() {
 }
 
 #[test]
+fn some_ok_err_ngoai_pattern_giu_nguyen_ten() {
+    // **ST-783**: `fn some` / `h.ok()` là tên hợp lệ — fmt chỉ viết hoa trong **pattern** (VD-212).
+    kiem(
+        "fn some(x: int) -> int:\n  x + 1\n\nfn main():\n  print(some(1))\n",
+        "fn some(x: int) -> int:\n    x + 1\n\nfn main():\n    print(some(1))\n",
+    );
+    // Trong pattern vẫn sửa `some(` → `Some(` như VD-212.
+    kiem(
+        "fn main():\n  let o: int? = Some(1)\n  match o:\n    some(v):\n      print(v)\n    None:\n      print(0)\n",
+        "fn main():\n    let o: int? = Some(1)\n    match o:\n        Some(v):\n            print(v)\n        None:\n            print(0)\n",
+    );
+}
+
+#[test]
 fn none_trong_pattern_thanh_none_hoa() {
     kiem(
         "fn main():\n  let x: int? = None\n  match x:\n    some(v):\n      print(v)\n    none:\n      print(0)\n",

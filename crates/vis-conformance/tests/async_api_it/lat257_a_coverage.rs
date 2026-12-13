@@ -280,23 +280,33 @@ fn c1_cmdblock_rejected_clearly_matches_default_runtime() {
     let x = cmd { echo hi }
     print("SAU")
 "#;
-    let (hir, syms, tys) = tien_trinh(src); // checker chấp nhận — không thu hẹp
-    let i = run_i(src, &hir, &syms, &tys, &[], cfg(&[], vec![]));
-    assert_eq!(i.exit, 1);
-    assert_eq!(i.stdout, "TRUOC\n", "không chạy câu sau cmd-block");
-    assert!(
-        i.diagnostics[0]
-            .message
-            .contains("khối `cmd` là VS1 — chưa hỗ trợ ở VS0"),
-        "{:?}",
-        i.diagnostics
+    // **ST-783**: khối `cmd` bị từ chối **tĩnh** ở **tyck** (`VS0301`); `lower` vẫn hạ được khối
+    // tài liệu minh hoạ (VD-44 #1), nhưng `check` đỏ — không còn hai engine lỗi khác nhau
+    // (interp `VS0501`/exit 101 vs VM codegen/exit 1).
+    let p = parse(src, Mode::Script);
+    assert!(p.diagnostics.is_empty(), "parse: {:?}", p.diagnostics);
+    let l = lex(src, Mode::Script);
+    let h = vis_types::lower_with(
+        &p.cst,
+        &l,
+        vis_types::LowerOptions {
+            std_mods: vec!["net".into()],
+            ..Default::default()
+        },
     );
-    // Runtime mặc định từ chối cùng thông điệp; compiler VM từ chối cùng structure.
-    let def = vis_interp::run(src, &hir, &syms, &tys, &[]);
-    assert_eq!(def.exit, 1);
-    assert_eq!(def.diagnostics[0].message, i.diagnostics[0].message);
-    let err = vis_bytecode::compile(&hir, &syms, src).unwrap_err();
-    assert!(format!("{err:?}").contains("cmd-block"), "{err:?}");
+    assert!(h.is_clean(), "lower: {:?}", h.diagnostics);
+    let t = vis_types::check(&h.hir, &h.symbols, &h.types);
+    assert!(!t.is_clean(), "cmd-block phải bị chặn tĩnh");
+    let d = t
+        .diags
+        .iter()
+        .find(|d| d.code.short == "VS0301")
+        .expect("cần VS0301 cho cmd-block");
+    assert!(
+        d.message.contains("khối `cmd` là VS1 — chưa hỗ trợ ở VS0"),
+        "{:?}",
+        d
+    );
 }
 
 // ===========================================================================

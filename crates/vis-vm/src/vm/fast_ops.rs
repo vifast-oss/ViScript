@@ -107,7 +107,9 @@ pub(super) fn fast_interp(st: &mut Vec<Value>, st_base: usize, n: usize) -> Opti
             Value::Str(x) => s.push_str(x),
             Value::Int(i) => push_i64(&mut s, *i),
             Value::Bool(b) => s.push_str(if *b { "true" } else { "false" }),
-            Value::Char(c) => s.push(*c),
+            // **ST-783**: cùng luật `show_char` với đường chậm — `"A{c}B"` in `A 'x' B` ở **cả**
+            // interp và VM (trước đây fast-path đẩy ký tự trần nên VM in `AxB`).
+            Value::Char(c) => s.push_str(&vis_core::value::show_char(*c)),
             Value::Path(x) => s.push_str(x),
             other => s.push_str(&other.show()),
         }

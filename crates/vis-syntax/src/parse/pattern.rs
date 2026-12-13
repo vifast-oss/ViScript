@@ -140,8 +140,11 @@ impl<'a> Parser<'a> {
                         break;
                     }
                     elems.push(self.expect_ident()?);
-                    if self.eat_punct(":").is_some() {
-                        elems.push(self.expect_punct(":")?);
+                    if let Some(hai_cham) = self.eat_punct(":") {
+                        // **ST-783**: `{ name: n, .. }` (SPEC.md §3.4) — `eat_punct` đã ăn dấu `:`
+                        // của chính nó; trước đây `expect_punct(":")` đòi **dấu thứ hai** nên
+                        // pattern hợp lệ bị `VS0201`. Đẩy lá vừa ăn vào CST rồi parse pattern.
+                        elems.push(hai_cham);
                         let p = self.parse_pattern()?;
                         Self::push_node(&mut elems, p);
                     }

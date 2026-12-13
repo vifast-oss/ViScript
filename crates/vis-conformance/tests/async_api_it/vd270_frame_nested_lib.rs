@@ -240,12 +240,13 @@ fn chi_so_ngoai_pham_vi_giua_duong_trap_truoc_ve_phai() {
 
 #[test]
 fn chi_so_ngoai_pham_vi_o_la_trap_sau_ve_phai() {
-    // Lá `xs[0][3]`: RHS chạy trước, rồi `Set` mới trap `VS0501`.
+    // Lá `xs[0][3]`: RHS chạy trước, rồi `Set` mới trap `VS0503` (ST-783 — ghi ngoài phạm vi
+    // dùng **cùng** mã với đọc, R9).
     let src = "fn rhs() -> int:\n    print(\"rhs\")\n    9\n\nfn main():\n    var xs: list[list[int]] = [[1]]\n    xs[0][3] = rhs()\n    print(\"khong\")\n";
     let (i, v) = frame_hai_duong(src);
     assert_eq!(i.exit, 1);
     assert_eq!(i.stdout, "rhs\n", "vế phải phải chạy trước khi ghi lá");
-    assert_eq!(i.diagnostics[0].code.short, "VS0501");
+    assert_eq!(i.diagnostics[0].code.short, "VS0503");
     assert!(
         i.diagnostics[0].message.contains("chỉ số 3 ngoài phạm vi"),
         "{:?}",

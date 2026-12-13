@@ -698,7 +698,20 @@ impl<'m> Th<'m> {
                                 x >= l && x < h
                             }
                         }
-                        _ => false,
+                        // **ST-783**: range pattern không chỉ `int` — dùng **cùng** `cmp_value`
+                        // với interp (char/str/float/size/duration/percent). Trước đây VM trả
+                        // `false` mọi kiểu khác ⇒ hai engine lệch kết quả im lặng.
+                        _ => match (v.cmp_value(&lo), v.cmp_value(&hi)) {
+                            (Some(o1), Some(o2)) => {
+                                o1 != std::cmp::Ordering::Less
+                                    && if incl != 0 {
+                                        o2 != std::cmp::Ordering::Greater
+                                    } else {
+                                        o2 == std::cmp::Ordering::Less
+                                    }
+                            }
+                            _ => false,
+                        },
                     };
                     self.st.push(Value::Bool(ok));
                 }

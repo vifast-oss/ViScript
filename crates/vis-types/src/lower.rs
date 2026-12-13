@@ -234,8 +234,10 @@ struct Lowerer<'a> {
     /// Tên biến thể trần → (enum, chỉ số biến thể).
     variant_index: Vec<(String, EnumId, usize)>,
     aliases: Vec<(String, Type)>,
-    /// **R12a (VD-178)**: tên `type Email(str)` — newtype **trong suốt** (dựng/mở = chính giá trị).
-    newtypes: Vec<String>,
+    /// **R12a (VD-178)**: `type Email(str)` — newtype **trong suốt** (dựng/mở = chính giá trị).
+    /// **ST-783**: giữ cả **kiểu nền** để `fn f(e: Email)` phân giải thành `str` (trước đây chỉ
+    /// giữ tên nên chỗ dùng kiểu bị `VS0303` "chưa hỗ trợ").
+    newtypes: Vec<(String, Type)>,
     /// Tên item cấp tệp → chỉ số ký hiệu (khai ở lượt 1).
     ///
     /// **ST-316b (`#199`)**: `HashMap` thay `Vec<(String, u32)>` + quét ngược — tra `item_sym`

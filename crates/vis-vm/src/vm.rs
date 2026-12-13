@@ -628,11 +628,9 @@ impl<'a> Vm<'a> {
         };
         match entry {
             Some(Ok(v)) => Ok(v.clone()),
-            Some(Err(e)) => Err(Abort::Trap(Trap::new(
-                &vis_diag::TYPE_CODES[0],
-                e.clone(),
-                span,
-            ))),
+            // **ST-783**: lỗi literal là **lỗi lúc chạy** (`VS0501`, exit 101) như interp và
+            // `SPEC.md:829`; trước đây dùng `VS0401` (mã "sai đối số") ⇒ VM exit 1, interp 101.
+            Some(Err(e)) => Err(Abort::Trap(Trap::new(RT, e.clone(), span))),
             None => Err(self.hong(VmError::BadIdx(i), span)),
         }
     }

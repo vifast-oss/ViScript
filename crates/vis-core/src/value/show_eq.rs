@@ -76,13 +76,10 @@ impl Value {
             // **VD-241 §7/8 (A0, 2026-11-19)** — closure Show đồng nhất một chuỗi: `<fn>` khắp
             // mọi máy (interp lẫn VM), kể cả anonymous. Trước đây interp `<fn>` còn VM `<hàm>`.
             Value::Builtin(name) => format!("<builtin {name}>"),
-            Value::Fn(c) => {
-                if c.name.is_empty() {
-                    "<fn>".into()
-                } else {
-                    format!("<fn {}>", c.name)
-                }
-            }
+            // **ST-783**: đúng bất biến ngay trên — `<fn>` cho **mọi** hàm, kể cả hàm có tên.
+            // Trước đây interp in `<fn tên>` còn VM in `<fn>` ⇒ cùng chương trình, hai kết quả.
+            // Tên hàm vẫn còn trong `Closure.name` cho thông điệp arity (đường riêng, không qua Show).
+            Value::Fn(_) => "<fn>".into(),
             Value::Vm(_) => "<fn>".to_string(),
             Value::Task(_) => "<tác vụ>".to_string(),
             Value::Chan(_) => "<kênh>".to_string(),

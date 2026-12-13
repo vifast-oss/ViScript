@@ -46,6 +46,11 @@ impl<'a> Checker<'a> {
                 "where" | "each" | "select" | "get" | "sort_by" | "assert"
             );
             if la_builtin || la_lenh {
+                // **ST-783**: đối số có tên vẫn phải được kiểm kiểu (trước đây bị bỏ qua hoàn
+                // toàn cho builtin/lenh ⇒ `sort_by(xs, f, --desc: khong_ton_tai)` check xanh).
+                for (_, a) in named {
+                    let _ = self.kiem_expr(a);
+                }
                 if let Some(t) = phu::kiem_builtin_sig(self, name, args, span) {
                     return t;
                 }

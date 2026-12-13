@@ -6,7 +6,7 @@
 //! | `R-01` | `vis-lex-fuzz --seed 7` ca 161 (2026-11-12) | dòng/cột sai sau newline **trong** chuỗi nhiều dòng hoặc trong nội suy |
 
 use vis_syntax::lex::verify;
-use vis_syntax::{lex, Kind, Mode};
+use vis_syntax::{lex, parse, Kind, Mode};
 
 fn token_text<'a>(out: &'a vis_syntax::LexOutput, text: &str) -> &'a vis_syntax::Token {
     out.tokens
@@ -32,6 +32,28 @@ fn r01_dong_dem_sau_newline_trong_chuoi_va_noi_suy() {
     assert_eq!(verify::violations(&out), Vec::<String>::new());
     let y = token_text(&out, "y");
     assert_eq!((y.line, y.col), (3, 1), "token sau nội suy có newline");
+}
+
+/// **ST-783 (R-02)** — record pattern `{ name: n, .. }` (SPEC.md §3.4) từng bị `VS0201` vì
+/// `parse_pattern` ăn **hai** dấu `:`; nguồn hợp lệ chỉ có một.
+#[test]
+fn r02_record_pattern_mot_hai_cham() {
+    let src = "type P:\n    name: str\n    tuoi: int\n\nfn f(p: P) -> str:\n    match p:\n        { name: n, .. }: n\n\nfn main():\n    print(f(P(name: \"An\", tuoi: 3)))\n";
+    let out = parse(src, Mode::Script);
+    assert!(
+        out.diagnostics.is_empty(),
+        "record pattern phải parse sạch, thật: {:?}",
+        out.diagnostics
+            .iter()
+            .map(|d| (d.code.short, d.line, d.col, d.message.clone()))
+            .collect::<Vec<_>>()
+    );
+    // Đúng **một** dấu `:` vẫn là lỗi (không nới lỏng cú pháp).
+    let hong = "type P:\n    name: str\n\nfn f(p: P) -> str:\n    match p:\n        { name:: n, .. }: n\n\nfn main():\n    print(f(P(name: \"An\")))\n";
+    assert!(
+        !parse(hong, Mode::Script).diagnostics.is_empty(),
+        "`name:: n` phải bị từ chối"
+    );
 }
 
 /// Cùng gốc lỗi nhưng qua chuỗi thô nhiều dòng `r"""…"""` (không escape, không nội suy).

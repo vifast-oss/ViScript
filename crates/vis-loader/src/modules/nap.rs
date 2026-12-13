@@ -227,8 +227,16 @@ impl Nap<'_> {
                 .unwrap_or("")
                 .trim()
                 .to_string();
-            let seg: Vec<String> = if raw.contains('/') {
-                vec![raw]
+            // **ST-783**: `use .util` — dấu `.` đầu là tiền tố **tương đối** (SPEC.md:174), không
+            // phải segment rỗng. Trước đây split sinh `["", "util"]` ⇒ `seg.join("/")` = `/util`
+            // (đường dẫn tuyệt đối) ⇒ `VS0701`. Bỏ tiền tố rồi mới tách.
+            // Giữ cờ "có `/`" **trước** khi bỏ tiền tố: `./util.vis` vẫn là đường dẫn tệp, không
+            // phải hai segment `util` + `vis`.
+            let co_slash = raw.contains('/');
+            let raw = raw.strip_prefix('.').unwrap_or(&raw);
+            let raw = raw.strip_prefix('/').unwrap_or(raw);
+            let seg: Vec<String> = if co_slash {
+                vec![raw.to_string()]
             } else {
                 raw.split('.').map(str::to_string).collect()
             };

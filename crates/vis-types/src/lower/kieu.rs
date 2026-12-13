@@ -304,6 +304,11 @@ impl<'a> Lowerer<'a> {
         if let Some((_, t)) = self.aliases.iter().find(|(n, _)| n == name) {
             return t.clone();
         }
+        // **ST-783**: `type Email(str)` — newtype **trong suốt**; chỗ dùng kiểu `Email` (tham số,
+        // trường, biến) phân giải thành kiểu nền thay vì `TypeRef` ⇒ `VS0303` oan.
+        if let Some((_, t)) = self.newtypes.iter().find(|(n, _)| n == name) {
+            return t.clone();
+        }
         Type::TypeRef {
             name: name.to_string(),
             args: Vec::new(),

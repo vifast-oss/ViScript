@@ -44,7 +44,9 @@ pub use stream::{StreamOp, StreamSrc, VisStream};
 pub use ten::Name;
 
 // `show_eq.rs` dùng các helper này qua glob `super::*` (ST-285) — giữ đường cũ.
-pub(crate) use lit::{show_bytes, show_char, show_duration, show_float, show_percent, show_size};
+/// **ST-783**: luật hiển thị `char` dùng chung cho mọi máy (kể cả fast-path nội suy của VM).
+pub use lit::show_char;
+pub(crate) use lit::{show_bytes, show_duration, show_float, show_percent, show_size};
 pub(crate) use ten::Fnv;
 use ten::{EMPTY_MAP, NONE_VALUE, TAGS};
 

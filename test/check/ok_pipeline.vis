@@ -17,7 +17,12 @@ fn load_cfg() -> str:
         return default()
     cfg
 
-let xs = [3, 1, 2] |> sort_by(x => x) |> collect
+fn sap_xep(xs: list[int]) -> list[int]:
+    sort_by(xs, x => x)
+
+# **ST-783**: `|>` chỉ nhận **hàm một đối số** (docs `xu-ly-ham.md` §7) — dạng
+# `|> sort_by(x => x)` là lời gọi nên bị `VS0401`; dùng hàm đã khai.
+let xs = [3, 1, 2] |> sap_xep
 let cfg = load_cfg()
 print(xs)
 print(cfg)

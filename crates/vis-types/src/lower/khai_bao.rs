@@ -205,7 +205,7 @@ impl<'a> Lowerer<'a> {
                 || self.rec_names.iter().any(|(n, _)| *n == name)
                 || self.enum_names.iter().any(|(n, _)| *n == name)
                 || self.aliases.iter().any(|(n, _)| *n == name)
-                || self.newtypes.contains(&name)
+                || self.newtypes.iter().any(|(n, _)| n == &name)
             {
                 continue;
             }
@@ -648,9 +648,12 @@ impl<'a> Lowerer<'a> {
                 self.aliases.push((name.clone(), ty.clone()));
             }
         } else {
-            // **R12a (VD-178)**: `type Email(str)` — newtype **trong suốt**.
-            if !self.newtypes.iter().any(|n| n == &name) {
-                self.newtypes.push(name.clone());
+            // **R12a (VD-178)**: `type Email(str)` — newtype **trong suốt**. **ST-783**: giữ
+            // kiểu nền để chỗ dùng `Email` phân giải thành `str`.
+            if let Some(e) = self.newtypes.iter_mut().find(|(n, _)| n == &name) {
+                e.1 = ty.clone();
+            } else {
+                self.newtypes.push((name.clone(), ty.clone()));
             }
         }
         Some(HItem::Alias(HAlias {

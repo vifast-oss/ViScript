@@ -72,6 +72,41 @@ fn type_newtype_cu_phap_moi_xanh() {
     );
 }
 
+/// **ST-783** — `type Email(str)` là newtype **trong suốt**: dùng được làm kiểu tham số/biến
+/// (trước đây `VS0303` "chưa hỗ trợ"), và chạy ra cùng byte trên hai engine.
+#[test]
+fn newtype_dung_lam_kieu_va_chay_hai_engine() {
+    let d = dir("dung-kieu");
+    let f = write(
+        &d,
+        "a.vis",
+        "type Email(str)\n\nfn chuan_hoa(e: Email) -> str:\n    let Email(s) = e\n    s.lower()\n\nfn main():\n    print(chuan_hoa(Email(\"A@B\")))\n",
+    );
+    let c = run(&["check", &f]);
+    assert_eq!(
+        c.status.code(),
+        Some(0),
+        "`check` phải xanh: {}",
+        stdout(&c)
+    );
+    let i = run(&["run", "--no-strict-caps", "--no-cache", "--interp", &f]);
+    let v = run(&["run", "--no-strict-caps", "--no-cache", "--vm", &f]);
+    assert_eq!(
+        i.status.code(),
+        Some(0),
+        "interp phải chạy: {}",
+        String::from_utf8_lossy(&i.stderr)
+    );
+    assert_eq!(stdout(&i), "a@b\n", "interp stdout");
+    assert_eq!(
+        v.status.code(),
+        Some(0),
+        "VM phải chạy: {}",
+        String::from_utf8_lossy(&v.stderr)
+    );
+    assert_eq!(stdout(&v), stdout(&i), "hai engine phải cùng byte stdout");
+}
+
 #[test]
 fn alias_tu_khoa_da_bo() {
     let d = dir("alias");

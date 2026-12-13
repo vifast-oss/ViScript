@@ -472,6 +472,59 @@ fn main():
     );
 }
 
+/// **ST-783** — range pattern không chỉ `int`: `char`/`str`/`float`/`size`/`percent` phải khớp
+/// **cùng kết quả** trên hai engine (trước đây VM chỉ hỗ trợ `int`, mọi kiểu khác luôn `false`).
+#[test]
+fn st783_range_pattern_phi_int_hai_engine() {
+    chay_duoc(
+        "range_phi_int",
+        r#"fn main():
+    match 'm':
+        'a'..='z': print("char in")
+        _: print("char out")
+    match "m":
+        "a".."z": print("str in")
+        _: print("str out")
+    match 1.5:
+        1.0..2.0: print("float in")
+        _: print("float out")
+    match 5kb:
+        1kb..10kb: print("size in")
+        _: print("size out")
+    match 50pct:
+        10pct..90pct: print("pct in")
+        _: print("pct out")
+    match 'M':
+        'a'..='z': print("bad")
+        _: print("char out ok")
+"#,
+        "char in\nstr in\nfloat in\nsize in\npct in\nchar out ok\n",
+    );
+}
+
+/// **ST-783** — `_` giữa chữ số hợp lệ trong literal `percent` (`1_0pct` ⇒ `10pct`).
+#[test]
+fn st783_percent_co_gach_duoi() {
+    chay_duoc(
+        "pct_underscore",
+        "fn main():\n    print(1_0pct)\n",
+        "10pct\n",
+    );
+}
+
+/// **ST-783** — literal tràn là **lỗi lúc chạy** `VS0501`, exit **101**, giống nhau hai engine.
+#[test]
+fn st783_literal_tran_vs0501_exit_101() {
+    let [a, b] = chay_ca_hai(
+        "lit_overflow",
+        "fn main():\n    print(9223372036854775807kb)\n",
+    );
+    for (name, o) in [("interp", &a), ("vm", &b)] {
+        assert_eq!(o.0, 101, "{name}: exit sai: {:?}\n{}", o.0, o.2);
+        assert!(o.2.contains("VS0501"), "{name}: thiếu VS0501:\n{}", o.2);
+    }
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {

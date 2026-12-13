@@ -63,6 +63,23 @@ fn fmt_mac_dinh_giu_nguyen_khoang_trang_trong_dong() {
     assert_eq!(o, src, "mặc định phải giữ byte-identical");
 }
 
+/// **ST-783** — `--normalize-space` không được tách gán ghép `+=`/`-=`/… (hai token dính).
+#[test]
+fn fmt_normalize_space_giu_gan_ghep() {
+    let d = tmp_dir("aug");
+    let src = "fn f():\n    var a = 1\n    a += 2\n    var b = 1\n    b -= 1\n    var c = 1\n    c *= 3\n    var d = 8.0\n    d /= 2.0\n    var e = 4\n    e //= 2\n    var g = 5\n    g %= 2\n    print(a + b + c + e + g)\n";
+    let (c, o, e) = vis_stdin(&d, &["fmt", "--stdin", "--normalize-space"], src);
+    assert_eq!(c, 0, "stderr: {e}");
+    for op in ["+=", "-=", "*=", "/=", "//=", "%="] {
+        assert!(o.contains(op), "mất `{op}` trong:\n{o}");
+    }
+    let f = d.join("b.vis");
+    std::fs::write(&f, &o).unwrap();
+    let (c2, o2, e2) = vis(&d, &["check", f.to_str().unwrap()]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c2, 0, "bản đã fmt phải check xanh:\n{o2}{e2}");
+}
+
 #[test]
 fn fmt_normalize_space_bieu_thuc_va_idempotent() {
     let d = tmp_dir("norm");

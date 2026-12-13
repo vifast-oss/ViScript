@@ -152,7 +152,8 @@ fn roundtrip_tren_toan_bo_323_ca() {
     // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +5 fixture `generic/prov-*` (3 `.out` + 2 `.err`) ⇒ **537** (**487** `.vis` + 50 `.vish`, **94** `.err`).
     // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: +12 ca `ham/`+`list/` lambda-expect (8 `.err` + 4 `.out`) ⇒ **549** (**499** `.vis` + 50 `.vish`, **102** `.err`).
     // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ 103 `.err`.
-    assert_eq!(tat_ca.len(), 549, "phải đủ 549 ca (499 .vis + 50 .vish)");
+    // **SỬA KÈM LÝ DO (ST-783)**: +1 ca `ham/show-va-noi-suy` ⇒ 550 ca (500 `.vis` + 50 `.vish`).
+    assert_eq!(tat_ca.len(), 550, "phải đủ 550 ca (500 .vis + 50 .vish)");
     // Ca **cố ý lỗi tĩnh** (có `.err`) không sinh mã — `sem.rs` kiểm chúng bằng chẩn đoán.
     let so_loi = so_ca_loi(&tat_ca);
     let ds: Vec<PathBuf> = tat_ca
@@ -160,7 +161,7 @@ fn roundtrip_tren_toan_bo_323_ca() {
         .filter(|p| !p.with_extension("err").exists())
         .cloned()
         .collect();
-    assert_eq!(ds.len() + so_loi, 549);
+    assert_eq!(ds.len() + so_loi, 550);
     let mut loi = Vec::new();
     let mut tong_lenh = 0usize;
     for p in &ds {

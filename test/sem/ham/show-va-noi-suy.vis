@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# **ST-783** — `Show` của hàm phải là `<fn>` ở **cả hai** máy (VD-241 §7/8), nội suy `char`
+# giữ đúng `'x'` (kể cả fast-path VM), và `{ a }` có khoảng trắng đầu vẫn là nội suy hợp lệ.
+fn cong(a: int, b: int) -> int:
+    a + b
+
+print(cong)
+print(str(cong))
+print([cong].join(","))
+
+let c = 'x'
+print("A{c}B")
+
+let a = 7
+print("{ a }")

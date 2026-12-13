@@ -4,7 +4,10 @@
 //! helper này qua glob `super::*` (mod.rs re-export nội bộ).
 
 /// `char` phải **escape** ký tự điều khiển (`'\n'` in ra `'\\n'`, không phải xuống dòng thật).
-pub(crate) fn show_char(c: char) -> String {
+///
+/// **ST-783**: `pub` để fast-path nội suy của VM (`fast_interp`) dùng **cùng** luật hiển thị với
+/// đường chậm — trước đây VM đẩy ký tự trần (`A x B`) còn interp in `A 'x' B`.
+pub fn show_char(c: char) -> String {
     let mut s = String::from("'");
     match c {
         '\n' => s.push_str("\\n"),
@@ -269,7 +272,9 @@ fn scale_duration(num: &str, unit: &str) -> Option<i64> {
 /// (`interp::lit_value`), nên lỗi xuất hiện trước khi giá trị sai đi vào tính toán/`show`.
 pub fn parse_percent(text: &str) -> Option<f64> {
     let t = text.trim().trim_end_matches("pct");
-    let v: f64 = t.parse().ok()?;
+    // **ST-783**: `INT`/`FLOAT` cho `_` giữa chữ số (`SPEC-lex` §1–§2) — `1_0pct` phải là `10pct`.
+    // `f64::from_str` không nhận `_`, nên bỏ trước khi parse (như `parse_int_lit`).
+    let v: f64 = t.replace('_', "").parse().ok()?;
     let ratio = v / 100.0;
     if !pct_hop_le(ratio) {
         return None;

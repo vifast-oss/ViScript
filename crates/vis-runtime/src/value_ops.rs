@@ -236,9 +236,11 @@ pub fn dat(base: &mut Value, idx: &Value, v: Value, span: Span) -> R<()> {
                 Rc::make_mut(xs)[*i as usize] = v;
                 Ok(())
             } else {
+                // **ST-783 / R9**: ghi ngoài phạm vi phải cùng mã `VS0503` với **đọc** (trước đây
+                // dùng `VS0501`, vi phạm R9 "cùng lỗi cùng mã") và kèm độ dài như đường đọc.
                 Err(Abort::Trap(Trap::new(
-                    RT,
-                    format!("chỉ số {i} ngoài phạm vi"),
+                    IDX,
+                    format!("chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
                     span,
                 )))
             }

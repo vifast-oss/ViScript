@@ -93,7 +93,7 @@ impl<'a> Lowerer<'a> {
                 if seg < toks.len() && toks[seg].is_punct("(") {
                     // **R12a (VD-178)**: `Email(s)` — newtype **trong suốt** ⇒ hạ thẳng pattern con.
                     if path.len() == 1
-                        && self.newtypes.iter().any(|n| n == &name)
+                        && self.newtypes.iter().any(|(n, _)| n == &name)
                         && kids.len() == 1
                     {
                         return self.lower_pat(kids[0]);

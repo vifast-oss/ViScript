@@ -181,6 +181,17 @@ fn vd260_rest_khong_o_cuoi_bi_tu_choi() {
     chay_loi_tinh("rest_mid_bare", mau);
 }
 
+/// (13) **ST-783** — record rest pattern `{ name: n, .. }` (SPEC.md §3.4) parse đúng **một** dấu
+/// `:`; trước đây parser đòi hai dấu nên nguồn hợp lệ bị `VS0201`.
+#[test]
+fn st783_record_rest_pattern_mot_hai_cham() {
+    let src = "type P:\n    name: str\n    tuoi: int\n\nfn main():\n    let p = P(name: \"An\", tuoi: 3)\n    match p:\n        { name: n, .. }: print(n)\n        _: print(\"?\")\n";
+    chay_ca_hai("rec_rest", src, "An\n");
+    // `name:: n` (hai dấu) vẫn phải là lỗi tĩnh.
+    let hong = "type P:\n    name: str\n\nfn main():\n    let p = P(name: \"An\")\n    match p:\n        { name:: n, .. }: print(n)\n        _: print(\"?\")\n";
+    chay_loi_tinh("rec_rest_hai_cham", hong);
+}
+
 /// (12) Hậu tố `[.., z]` + rest lặp `[.., ..]` — ngữ pháp hiện **không** hỗ trợ hậu tố sau
 /// `..`; phải là lỗi tĩnh `VS0201`, không được lặng lẽ bỏ phần hậu tố.
 #[test]

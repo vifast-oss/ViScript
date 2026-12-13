@@ -78,6 +78,15 @@ fn crlf_test_fn_va_main_bien_doi_dung() {
     );
 }
 
+/// **ST-783** — BOM UTF-8 đầu tệp là hợp lệ (SPEC.md:46), không được `VS0103 ký tự lạ`.
+#[test]
+fn bom_utf8_dau_tep_khong_bi_tu_choi() {
+    let body = "\u{FEFF}fn main():\n    print(1)\n";
+    let (c, o, e) = run("bom", body, &[]);
+    assert_eq!(c, 0, "BOM phải được bỏ qua:\n{o}{e}");
+    assert!(o.contains("ok 1"), "{o}");
+}
+
 #[test]
 fn crlf_record_thieu_truong_luon_bao_loi_vi_tri_dung() {
     // Vị trí lỗi phải nằm trong dòng chứa literal record (CRLF fixture, không chỉ đường LF)
