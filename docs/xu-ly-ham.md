@@ -121,9 +121,13 @@ Pipe đưa vế trái vào vế phải theo ba dạng (**`ST-817`**):
   Nhiều hơn một `_`, hoặc `_` trong `--tên`, là `VS0401` tĩnh.
 
 Đánh giá theo **thứ tự đối số sau khi chèn** (hệt lời gọi viết thẳng), và phí lời gọi cũng
-tính như gọi thẳng. `x |> f()` vẫn là `VS0401` (gọi 0 đối số rồi pipe không có nghĩa); pipe vào
-method ghi được (`7 |> xs.push(_)` ≡ `xs.push(7)`). Hàm trả closure: khai kiểu trả
+tính như gọi thẳng. `x |> f()` ≡ `f(x)` (chèn vào đối số đầu); sai arity mới là `VS0401`. Pipe
+vào method ghi được (`7 |> xs.push(_)` ≡ `xs.push(7)`). Hàm trả closure: khai kiểu trả
 `fn(int) -> int`.
+
+> **Giới hạn `ST-817`**: vế phải của `|>` phải là **lời gọi trần** (hoặc tên hàm). Viết
+> `x |> f(a) + 1` **không** có nghĩa `(x |> f(a)) + 1`; thêm ngoặc:
+> `(x |> f(a)) + 1` (hoặc `x |> (y => f(y, a) + 1)`).
 
 ```python
 fn double(x: int) -> int:
@@ -162,7 +166,7 @@ Bẫy thường gặp:
 - **Mặc định đánh giá lúc gọi**, không phải snapshot lúc khai báo.
 - **Generic `f[int](x)` không ép kiểu** — `id[int]("a")` vẫn chạy; muốn chặn phải kiểm thân hàm.
 - **Closure bắt theo giá trị lúc tạo** — sửa `var` sau đó không ảnh hưởng.
-- **Pipe vào lời gọi** — chèn vế trái vào đầu/`_`; `|> f()` trống đối số vẫn `VS0401`.
+- **Pipe vào lời gọi** — chèn vế trái vào đầu/`_`; `x |> f()` ≡ `f(x)`. Vế phải phải là lời gọi trần — thêm ngoặc nếu có toán tử.
 - **Đệ quy không điểm dừng** trap `VS0501` (quá sâu); trùng tên tham số là `VS0302`.
 - **`async fn` trả `Task[T]`** và không dùng làm giá trị — xem
   [`xu-ly-bat-dong-bo.md`](xu-ly-bat-dong-bo.md).
