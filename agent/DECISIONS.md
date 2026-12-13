@@ -10921,3 +10921,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   không mở tính năng VS1.
 - **Không đổi**: parser/CMD lowering, SPEC, `VBC1`.
 - **Bằng chứng**: `types_it::cmd_lower::vish_env_va_bien_phien_goi_y_vs1`; `gate --fast` PASS.
+
+### VD-833 — ST-799: thông điệp quyền `cap` đúng đường (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: rà soát langB P8 — `cap[Dir] … (read)` báo chung “quyền `read` không hỗ trợ cho
+  `cap` — chỉ `(write)`”, dễ khiến người viết đi tìm cú pháp `(read)` không tồn tại.
+- **Quyết định**: tách hai thông điệp (vẫn mã `VS0412`): `read` ⇒ “là **mặc định**, bỏ `(read)`;
+  chỉ khai `(write)` khi cần ghi”; quyền khác ⇒ nêu đúng tên + “chỉ có `(write)`; `read` là mặc định”.
+- **Không đổi**: parser/văn phạm `cap[...]`, tập quyền hợp lệ, SPEC, `VBC1`.
+- **Bằng chứng**: `types_it::names::cap_quyen_read_va_la_co_goi_y` (read + rw); `gate --fast` PASS.

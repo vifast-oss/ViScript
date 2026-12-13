@@ -530,3 +530,21 @@ fn builtin_phan_giai_duoc_o_moi_che_do() {
     let h = strict("send(1)\n");
     assert_eq!(h.codes(), ["VS0301"]);
 }
+
+/// **ST-799** — quyền `cap`: `(read)`/quyền lạ đều `VS0412` nhưng thông điệp chỉ đúng đường:
+/// `read` là mặc định (không khai được), chỉ `(write)` mới là quyền.
+#[test]
+fn cap_quyen_read_va_la_co_goi_y() {
+    let h = free("fn main(d: cap[Dir] @ p\"./x\" (read)):\n    print(1)\n");
+    assert_eq!(h.codes(), ["VS0412"], "{:?}", h.diagnostics);
+    assert!(
+        h.diagnostics[0].message.contains("mặc định"),
+        "`(read)` phải nói rõ là mặc định: {}",
+        h.diagnostics[0].message
+    );
+
+    let h = free("fn main(d: cap[Dir] @ p\"./x\" (rw)):\n    print(1)\n");
+    assert_eq!(h.codes(), ["VS0412"], "{:?}", h.diagnostics);
+    let m = &h.diagnostics[0].message;
+    assert!(m.contains("rw") && m.contains("(write)"), "{m}");
+}

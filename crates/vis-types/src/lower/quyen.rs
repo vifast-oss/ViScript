@@ -63,13 +63,22 @@ impl<'a> super::Lowerer<'a> {
             match cap_kind.as_deref() {
                 Some("Dir") | Some("File") => {
                     for g in &grants {
-                        if g != "write" {
-                            self.diag(
-                                LOAI,
-                                format!("quyền `{g}` không hỗ trợ cho `cap` — chỉ `(write)`"),
-                                p.span,
-                            );
+                        if g == "write" {
+                            continue;
                         }
+                        // **ST-799**: `read` vốn là **mặc định**, không phải quyền khai được; tách
+                        // thông điệp để người viết không đi tìm cú pháp `(read)` không tồn tại.
+                        let msg = if g == "read" {
+                            "`read` là mặc định của `cap[Dir]`/`cap[File]` — bỏ `(read)`; \
+                             chỉ khai `(write)` khi cần ghi"
+                                .to_string()
+                        } else {
+                            format!(
+                                "quyền `{g}` không hỗ trợ cho `cap` — chỉ có `(write)`; \
+                                 `read` là mặc định"
+                            )
+                        };
+                        self.diag(LOAI, msg, p.span);
                     }
                 }
                 _ => self.diag(

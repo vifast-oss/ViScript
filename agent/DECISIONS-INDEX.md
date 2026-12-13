@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-832`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-833`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **821** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **822** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -835,3 +835,4 @@
 | VD-830 | ST-796: `[diagnostics] lang` cho `vis explain` (Agent 0, 2026-12-13) | đã chốt | 10889 |
 | VD-831 | ST-797: nội suy escape lồng đúng ngữ cảnh (Agent 0, 2026-12-13) | đã chốt | 10900 |
 | VD-832 | ST-798: thông điệp `$x`/`$env.NAME` có đường thay thế (Agent 0, 2026-12-13) | đã chốt | 10915 |
+| VD-833 | ST-799: thông điệp quyền `cap` đúng đường (Agent 0, 2026-12-13) | đã chốt | 10925 |
