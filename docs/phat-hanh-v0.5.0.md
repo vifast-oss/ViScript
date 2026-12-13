@@ -198,9 +198,9 @@ chmod +x "$S/visup-0.5.0-<triple>"   # chỉ host Unix (linux-x64/macos-arm/maco
 Placeholder trong fence (`<host>`, `<triple>`, `<ext>`, `<exe-suffix>` (`.exe` cho
 `windows-x64`, rỗng cho 3 host Unix còn lại), `<đường visup theo host bên dưới>`,
 `[--target <triple>]`) phải thay đủ theo các chỉ dẫn
-kề bên/bảng host bên dưới trước khi chạy — dán nguyên văn hỏng cú pháp ở dòng chứa
-`<host>` (chạy nguyên khối như script thì dừng từ đầu, không ghi gì; sót placeholder ở
-các dòng `cp` cuối fence thì các lệnh build trước đó đã chạy rồi).
+kề bên/bảng host bên dưới trước khi chạy — dán nguyên văn hỏng cú pháp tại dòng chứa
+`<host>` (shell dừng tại dòng đó — trước đó không có lệnh ghi file nào trong fence;
+sót placeholder ở các dòng `cp` cuối fence thì các lệnh build trước đó đã chạy rồi).
 
 Trước lệnh build của host `macos-x64` trên `mps`, chạy thêm
 `rustup target add x86_64-apple-darwin`; sau `cp` visup trên các host Unix
