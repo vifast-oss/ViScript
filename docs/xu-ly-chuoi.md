@@ -133,6 +133,10 @@ fn main():
 - `upper`/`lower`/`title` theo Unicode; `title` viết hoa scalar đầu mỗi từ.
 - Nội suy `{expr}` trong chuỗi thường; `{{`/`}}` in ngoặc; chuỗi thô `r"..."`/`r"""..."""`
   không nội suy (hợp cho JSON/đường dẫn Windows).
+- Trong `{…}` nhận **biểu thức đầy đủ** (kể cả `if`, lời gọi hàm, `?.`) và literal chuỗi lồng:
+  `{f("a}b")}` — dấu `}` trong chuỗi không đóng nội suy. Khi chuỗi ngoài cần escape dấu nháy,
+  viết `{f(\"ab\")}`; escape **lồng** (`\"a\\\"b\"`, `\n`) cũng chạy đúng ở cả hai engine.
+- Định dạng `{expr:.N}` giữ nguyên nghĩa (N chữ số thập phân), không bị nhầm với `:` của `if`.
 
 ```python
 use std.str
@@ -144,6 +148,18 @@ fn main():
     print("[{str.center("ab", 5, "-")}]")
     let ten = "An"
     print("chào {ten} {{{ten}}} {{}}")
+```
+
+```python
+fn chao(s: str) -> str:
+    "chào " + s
+
+fn main():
+    let ten = "An"
+    print("một: {ten}")
+    print("hai: {chao(\"Bình\")}")
+    print("ba: {if ten.len() > 1: \"dài\" else: \"ngắn\"}")
+    print("bốn: {3.14159:.2} và {{ten}} vẫn là {ten}")
 ```
 
 ## 7. Chọn nhanh & bẫy
