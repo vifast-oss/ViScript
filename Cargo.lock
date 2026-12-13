@@ -37,9 +37,9 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "cc"
-version = "1.11.3"
+version = "1.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69"
+checksum = "e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9"
 dependencies = [
  "find-msvc-tools",
  "shlex",
@@ -171,9 +171,9 @@ checksum = "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a"
 
 [[package]]
 name = "find-msvc-tools"
-version = "0.1.15"
+version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
+checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
 name = "flate2"
@@ -285,9 +285,9 @@ dependencies = [
 
 [[package]]
 name = "indexmap"
-version = "2.14.2"
+version = "2.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
+checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.2",
@@ -335,9 +335,9 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "litrs"
-version = "1.0.1"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4744e383959f0db86ede514b809b1c53251889093803c05267acc7d4e7030d70"
+checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 
 [[package]]
 name = "lock_api"
@@ -400,9 +400,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.18"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkg-config"
@@ -649,12 +649,9 @@ dependencies = [
 
 [[package]]
 name = "tracing-core"
-version = "0.1.36"
+version = "0.1.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
-dependencies = [
- "once_cell",
-]
+checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "typenum"
@@ -697,7 +694,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vis-bytecode"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "sha2",
  "vis-diag",
@@ -708,7 +705,7 @@ dependencies = [
 
 [[package]]
 name = "vis-cli"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "mio",
  "ring",
@@ -736,7 +733,7 @@ dependencies = [
 
 [[package]]
 name = "vis-conformance"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "mio",
  "rustix",
@@ -754,7 +751,7 @@ dependencies = [
 
 [[package]]
 name = "vis-core"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-diag",
  "vis-hir",
@@ -763,18 +760,18 @@ dependencies = [
 
 [[package]]
 name = "vis-diag"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "vis-fmt"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-syntax",
 ]
 
 [[package]]
 name = "vis-hir"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-diag",
  "vis-syntax",
@@ -782,14 +779,14 @@ dependencies = [
 
 [[package]]
 name = "vis-host-linux"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "landlock",
 ]
 
 [[package]]
 name = "vis-host-native"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "bytes",
  "h2",
@@ -814,7 +811,7 @@ dependencies = [
 
 [[package]]
 name = "vis-http"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "flate2",
  "vis-core",
@@ -824,7 +821,7 @@ dependencies = [
 
 [[package]]
 name = "vis-interp"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-core",
  "vis-diag",
@@ -838,7 +835,7 @@ dependencies = [
 
 [[package]]
 name = "vis-loader"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-bytecode",
  "vis-core",
@@ -850,7 +847,7 @@ dependencies = [
 
 [[package]]
 name = "vis-lsp"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-core",
  "vis-diag",
@@ -863,7 +860,7 @@ dependencies = [
 
 [[package]]
 name = "vis-pkg"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "ring",
  "rustls",
@@ -876,11 +873,11 @@ dependencies = [
 
 [[package]]
 name = "vis-plugin-abi"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "vis-plugin-host"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-bytecode",
  "vis-core",
@@ -895,7 +892,7 @@ dependencies = [
 
 [[package]]
 name = "vis-plugin-macros"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -904,7 +901,7 @@ dependencies = [
 
 [[package]]
 name = "vis-runtime"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "regex-lite",
  "sha2",
@@ -918,7 +915,7 @@ dependencies = [
 
 [[package]]
 name = "vis-syntax"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "unicode-ident",
  "unicode-normalization",
@@ -927,7 +924,7 @@ dependencies = [
 
 [[package]]
 name = "vis-types"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-diag",
  "vis-hir",
@@ -936,7 +933,7 @@ dependencies = [
 
 [[package]]
 name = "vis-up"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "flate2",
  "ring",
@@ -947,7 +944,7 @@ dependencies = [
 
 [[package]]
 name = "vis-vm"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-bytecode",
  "vis-core",
@@ -961,7 +958,7 @@ dependencies = [
 
 [[package]]
 name = "vish-edit"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "vis-syntax",
  "vish-term",
@@ -969,7 +966,7 @@ dependencies = [
 
 [[package]]
 name = "vish-term"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crossterm",
  "rustix",

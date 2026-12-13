@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-289 / VD-272(3)** — đồng bộ phiên bản: workspace là **một nguồn** (`0.5.5`), CLI in đúng
+//! **ST-289 / VD-272(3)** — đồng bộ phiên bản: workspace là **một nguồn** (`0.5.0`), CLI in đúng
 //! bản phát hành, mọi crate thành viên dùng `version.workspace = true` (không chép số).
 //!
 //! Test này **cố ý ghim** số phiên bản: bump phát hành phải sửa đúng một chỗ ở
@@ -9,7 +9,7 @@
 use std::process::Command;
 
 /// Bản phát hành hiện hành — phải khớp `[workspace.package] version`.
-const BAN: &str = "0.4.0";
+const BAN: &str = "0.5.0";
 
 fn chay(args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))

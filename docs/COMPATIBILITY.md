@@ -5,11 +5,11 @@
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
 > **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.4.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
-## 1. Bất biến phát hành `v0.4.0`
+## 1. Bất biến phát hành `v0.5.0`
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 318` (bản phát hành `v0.4.0`; `main` hiện hành 419 — xem ghi chú dưới) (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 419` (bản phát hành `v0.5.0`; `main` hiện hành 419; 27 module) (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 
 > **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 419` do thêm

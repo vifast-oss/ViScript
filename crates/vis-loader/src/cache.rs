@@ -115,7 +115,7 @@ use std::path::PathBuf;
 // đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11-sumfloat-k3push"
+    "+v050-2026-12-14-optresult-pipe-in-slice-ctor-enum-repl2-msgid-lspmatch"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -405,8 +405,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.4.0+"),
-            "PHIEN_BAN phải bắt đầu 0.4.0+"
+            PHIEN_BAN.starts_with("0.5.0+"),
+            "PHIEN_BAN phải bắt đầu 0.5.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -433,15 +433,14 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains(
-                "v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11-sumfloat-k3push"
-            ),
-            "cache phải mang nhãn dynlit B′ + intfloat + unk1 + sumfloat/k3push 2026-12-13"
+            PHIEN_BAN
+                .contains("v050-2026-12-14-optresult-pipe-in-slice-ctor-enum-repl2-msgid-lspmatch"),
+            "cache phải mang nhãn v0.5.0 (ST-814..826) 2026-12-14"
         );
-        // **SỬA KÈM LÝ DO (ST-811, 2026-12-13)**: `sum`→`$sum_float` cho `list[float]` + K3 thu
-        // hẹp ghi ngược `push` ⇒ đổi khoá **có chủ ý** (VD-129) để cache cũ tự vô hiệu.
+        // **SỬA KÈM LÝ DO (ST-825/826, 2026-12-14)**: bump `0.5.0` + nhãn `v050…msgid-lspmatch`
+        // ⇒ đổi khoá **có chủ ý** (VD-129) để cache cũ tự vô hiệu.
         assert_eq!(
-            k, "aa78995903922005e1955669384a07b2eda74239320337538779f672f9115c0b",
+            k, "c67a1bcc4ad7c796f2d83c0e2d18fed2b635ad031df5430ccef694f22ed598e9",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
