@@ -561,6 +561,30 @@ impl<'a> Parser<'a> {
                 elems.push(Elem::Node(Box::new(goi)));
                 return Ok(self.node(NodeKind::SpawnExpr, elems));
             }
+            // **ST-788**: `spawn 1` — `spawn` là từ khoá mềm nên trước đây rơi vào nhánh định
+            // danh rồi báo “mong xuống dòng…, thật `1`” khó hiểu; báo đúng luật `spawn f(…)`.
+            Kind::Ident
+                if t.text == "spawn"
+                    && matches!(
+                        self.tok_at(1).kind,
+                        Kind::Int
+                            | Kind::Float
+                            | Kind::Char
+                            | Kind::Str
+                            | Kind::RawStr
+                            | Kind::MultiStr
+                            | Kind::RawMulti
+                            | Kind::Bytes
+                            | Kind::Path
+                            | Kind::Size
+                            | Kind::Duration
+                            | Kind::Percent
+                    ) =>
+            {
+                return Err(self.err_here(
+                    "`spawn` cần lời gọi hàm/phương thức: `spawn f(…)` hoặc `spawn obj.m(…)`",
+                ));
+            }
             // **ST-630 (VD-696)**: Python viết `f"chào {ten}"`; ViScript nội suy trực tiếp.
             Kind::Ident
                 if matches!(t.text.as_str(), "f" | "F") && self.tok_at(1).kind == Kind::Str =>

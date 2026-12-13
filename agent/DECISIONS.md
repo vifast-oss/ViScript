@@ -10769,3 +10769,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: sổ mã/`API-CODES` 57, câu ngắn `message`, schema JSON, hành vi `check`/`run`.
 - **Bằng chứng**: `cargo test -p vis-diag` + `cli_it::explain::explain_long_*`; docs `cli.md`,
   `faq.md`, `xu-ly-loi-thuong-gap.md`, `chan-doan-da-ngu.md`; `gate --fast` PASS.
+
+### VD-822 — ST-788: `..rest` và `spawn <literal>` báo lỗi rõ (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: (1) parser nhận `..rest` nhưng lowering chỉ coi `...rest` (ba chấm) là variadic,
+  nên `fn f(..xs: str)` **lặng lẽ** thành tham số thường `xs: str` — sai SPEC §3.4 mà không báo;
+  (2) `spawn 1` rơi vào nhánh định danh mềm rồi báo “mong xuống dòng sau câu lệnh, thật `1`”.
+- **Quyết định**: `..rest` (đúng hai chấm đầu tham số) ⇒ `VS0201` kèm gợi ý `...rest: T`;
+  `spawn` + literal ⇒ thông điệp `spawn` cần lời gọi hàm/phương thức (giữ `spawn(x)` là lời gọi
+  hàm tên `spawn` theo SPEC §2.2). Không đổi cú pháp hợp lệ nào.
+- **Không đổi**: SPEC/parser CST cho chương trình đúng, `VBC1`/`Value`/API.
+- **Bằng chứng**: `st788_rest_hai_cham_bao_loi`, `st788_variadic_ba_cham_chay`,
+  `st788_spawn_literal_bao_loi_ro` (hai engine); `gate --fast` PASS.

@@ -596,6 +596,49 @@ fn st786_noi_suy_if_va_spec() {
     );
 }
 
+/// **ST-788** — rest phải **ba** chấm: `..xs` là `VS0201` (không lặng lẽ thành tham số thường).
+#[test]
+fn st788_rest_hai_cham_bao_loi() {
+    let (c, out, err) = check_src("rest_dots", "fn f(..xs: str) -> int:\n    1\n");
+    assert_ne!(c, 0, "phải đỏ: {out} {err}");
+    assert!(
+        out.contains("VS0201") || err.contains("VS0201"),
+        "{out} {err}"
+    );
+    assert!(
+        out.contains("...rest") || err.contains("...rest"),
+        "cần gợi ý ba chấm: {out} {err}"
+    );
+    // Hai engine cũng từ chối tĩnh.
+    tu_choi(
+        "rest_dots_run",
+        "fn f(..xs: str) -> int:\n    1\n\nfn main():\n    print(f(\"a\"))\n",
+        "VS0201",
+    );
+}
+
+/// **ST-788** — `...rest: T` vẫn là variadic: tham số nhận `list[T]` trên cả hai engine.
+#[test]
+fn st788_variadic_ba_cham_chay() {
+    chay_duoc(
+        "variadic",
+        "fn f(...xs: str) -> int:\n    xs.len()\n\nfn main():\n    print(f(\"a\", \"b\"))\n",
+        "2\n",
+    );
+}
+
+/// **ST-788** — `spawn 1` báo đúng luật `spawn f(…)`, không phải “mong xuống dòng”.
+#[test]
+fn st788_spawn_literal_bao_loi_ro() {
+    let (c, out, err) = check_src("spawn_lit", "fn main():\n    let x = spawn 1\n");
+    assert_ne!(c, 0, "phải đỏ: {out} {err}");
+    let ca = format!("{out}{err}");
+    assert!(
+        ca.contains("`spawn` cần lời gọi hàm/phương thức"),
+        "cần thông điệp spawn rõ: {ca}"
+    );
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {

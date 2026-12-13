@@ -418,6 +418,15 @@ impl<'a> Lowerer<'a> {
                 .count()
                 >= 2
                 && p.tokens(&self.cst.tokens).any(|t| t.is_punct(".."));
+            // **ST-788**: parser nhận cả `..rest`, nhưng chỉ `...rest` (ba chấm) là variadic theo
+            // SPEC §3.4; hai chấm đầu tham số **không** được lặng lẽ thành tham số thường.
+            if !variadic && p.tokens(&self.cst.tokens).take(1).any(|t| t.is_punct("..")) {
+                self.diag(
+                    &vis_diag::SYNTAX_CODES[0],
+                    "tham số rest viết `...rest: T` (ba dấu chấm), không phải `..rest`",
+                    p.span,
+                );
+            }
             let ty = match p.child(NodeKind::Type) {
                 Some(t) => self.resolve_type(t),
                 None => Type::Error,
