@@ -21,8 +21,9 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
   `:env`/`:load`.
 - **Chẩn đoán đa ngữ `MsgId`** (`ST-825`, Pha C5): 7 mã phổ biến có mẫu en/ja,
   `--lang` trên `check` (TAP + JSON) và `run`; mặc định `vi` byte-identical.
-- **LSP quick-fix `VS0402`** (`ST-826` phần 1): chèn nhánh `match` còn thiếu; goto/hover
-  xuyên gói + inlay lambda hoãn (ghi trong `ST-826-*.md`).
+- **LSP quick-fix `VS0402` + inlay lambda** (`ST-826` phần 1–2): chèn nhánh `match` còn thiếu;
+  inlay kiểu tham số lambda chưa chú thích (tyck điền từ expect). Goto/hover xuyên gói hoãn
+  (ghi trong `ST-826-*.md`).
 
 ## Chưa phát hành — sau v0.4.0
 

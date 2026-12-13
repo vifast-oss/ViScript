@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270** — `textDocument/inlayHint`: gợi ý kiểu cho `let`/`var` **không có nhãn kiểu**.
+//! **VD-270 / ST-826** — `textDocument/inlayHint`: gợi ý kiểu cho `let`/`var` **không có nhãn
+//! kiểu** và **tham số lambda** chưa chú thích khi tyck đã điền từ expect.
 //!
 //! Phạm vi (cố ý hẹp, không đoán):
 //! - chỉ pattern **tên đơn** `let x = …` (`HPat::Bind`) và `var x = …` (bỏ `var self`);
@@ -75,6 +76,8 @@ pub(crate) struct Suy<'a> {
     out: Vec<Inlay>,
     /// `false` (mặc định) = chỉ nạp `env`/`fns`, **không** ghi hint (dùng cho typeDefinition).
     ghi_hint: bool,
+    /// **ST-826**: văn bản nguồn (nếu có) để phân biệt tham số lambda **đã** chú thích kiểu.
+    van_ban: Option<&'a str>,
 }
 
 impl<'a> Suy<'a> {
@@ -86,6 +89,7 @@ impl<'a> Suy<'a> {
             env: HashMap::new(),
             out: Vec::new(),
             ghi_hint: false,
+            van_ban: None,
         }
     }
 
@@ -114,6 +118,21 @@ impl<'a> Suy<'a> {
     /// **VD-270**: ghi đè kiểu của ký hiệu (vd `self` trong `impl` — lowering để `{error}`).
     pub(crate) fn dat_kieu(&mut self, sym: u32, kieu: Type) {
         self.env.insert(sym, kieu);
+    }
+
+    /// **ST-826**: nạp nguồn để nhận ra tham số lambda đã có `: T` (không phát hint trùng).
+    pub(crate) fn dat_van_ban(&mut self, text: &'a str) {
+        self.van_ban = Some(text);
+    }
+
+    /// `true` nếu ngay sau tên tham số (bỏ khoảng trắng) là `:` — người viết đã chú thích kiểu.
+    fn da_chu_thich(&self, span: vis_syntax::Span) -> bool {
+        let Some(text) = self.van_ban else {
+            return true; // không có nguồn ⇒ không đoán, tránh hint trùng
+        };
+        text.get(span.end..)
+            .map(|sau| sau.trim_start().starts_with(':'))
+            .unwrap_or(true)
     }
 
     /// Kiểu **rẻ** của biểu thức; `None` = không chắc (không đoán).
@@ -504,10 +523,26 @@ impl<'a> Suy<'a> {
                     self.stmts(&a.body);
                 }
             }
-            HExpr::Lambda { body, .. } => match body {
-                HBody::Expr(x) => self.duyet_expr(x),
-                HBody::Stmts(ds) => self.stmts(ds),
-            },
+            HExpr::Lambda { params, body, .. } => {
+                // **ST-826**: inlay kiểu tham số lambda khi tyck đã điền từ expect
+                // (`HParam.ty`), bỏ qua tham số đã chú thích `: T` trong nguồn.
+                for p in params {
+                    if !p.ty.is_error_or_unknown()
+                        && !matches!(p.ty, Type::Never)
+                        && !chua_loi(&p.ty)
+                        && !self.da_chu_thich(p.span)
+                    {
+                        self.them(p.span.end, &p.ty);
+                    }
+                    if !p.ty.is_error_or_unknown() {
+                        self.env.insert(p.sym, p.ty.clone());
+                    }
+                }
+                match body {
+                    HBody::Expr(x) => self.duyet_expr(x),
+                    HBody::Stmts(ds) => self.stmts(ds),
+                }
+            }
             HExpr::Bin { lhs, rhs, .. } => {
                 self.duyet_expr(lhs);
                 self.duyet_expr(rhs);
@@ -652,9 +687,11 @@ impl<'a> Suy<'a> {
     }
 }
 
-/// Gom inlay hint từ HIR: `let`/`var` không nhãn, theo thứ tự nguồn, cap [`CAP`].
-pub fn gom(hir: &Hir, syms: &Symbols, tbl: &TypeTable) -> Vec<Inlay> {
+/// Gom inlay hint từ HIR: `let`/`var` không nhãn + tham số lambda, theo thứ tự nguồn,
+/// cap [`CAP`].
+pub fn gom(hir: &Hir, syms: &Symbols, tbl: &TypeTable, text: &str) -> Vec<Inlay> {
     let mut s = Suy::moi(syms, tbl);
+    s.dat_van_ban(text);
     s.ghi_hint = true;
     s.nap(hir);
     let mut out = s.out;

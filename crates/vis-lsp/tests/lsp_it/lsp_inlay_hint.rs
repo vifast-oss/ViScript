@@ -367,3 +367,23 @@ fn inlay_set_va_stream() {
         "thiếu hint set[int]: {out}"
     );
 }
+
+/// **ST-826** — inlay kiểu cho tham số lambda **chưa** chú thích khi tyck điền từ expect;
+/// tham số đã ghi `: int` **không** phát hint trùng.
+#[test]
+fn inlay_lambda_tham_so_tu_expect() {
+    let nguon = "fn main():\n    let xs = [1, 2, 3].map((x) => x + 1)\n    let ys = [1, 2, 3].map((y: int) => y + 1)\n    print(xs)\n    print(ys)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, nguon)),
+        khung(&inlay(2, URI))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let tra = format!(
+        r#"{{"jsonrpc":"2.0","id":2,"result":[{}]}}"#,
+        hint(1, 29, ": int")
+    );
+    assert_eq!(frame_cuoi(&out), tra);
+}
