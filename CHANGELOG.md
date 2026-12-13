@@ -5,6 +5,27 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Chưa phát hành — sau v0.4.0
 
+- **Ngôn ngữ chẩn đoán cấu hình được** (`ST-785`/`ST-792`/`ST-796`, `VD-819`/`VD-826`/`VD-830`):
+  `VIS_LANG=vi|en|ja` chọn `cause`/`fix` của `vis check --json --with-help`; `[diagnostics] lang`
+  trong `vis.toml` là mặc định cấp dự án cho cả `check --with-help` và `vis explain`; thứ tự
+  **`--lang` > `VIS_LANG` > `vis.toml` > `vi`**. `message` chẩn đoán và trap runtime **vẫn tiếng
+  Việt** có chủ đích (lộ trình `MsgId` ở `docs/chan-doan-da-ngu.md`).
+
+- **Nội suy chuỗi chắc hơn** (`ST-786`/`ST-795`/`ST-797`, `VD-820`/`VD-829`/`VD-831`): `}` bên
+  trong literal lồng và `{if …}` không còn cắt nội suy/`{x:.2}`; nhận dạng escape `\"…\"` lẫn
+  escape lồng (`\"a\\\"b\"`, `\n`, `\\`) — bộ quét đếm cụm backslash để quyết định nháy đóng/mở,
+  lowerer chỉ giải escape **mức ngoài**; chạy giống nhau ở interp và VM.
+
+- **Chẩn đoán cú pháp/kiểu dễ hiểu hơn** (`ST-788`/`ST-789`/`ST-794`/`ST-798`/`ST-799`/`ST-800`):
+  `..rest` và `spawn 1` báo đúng chỗ; `50%` gợi ý `50pct`; `from … import …` gợi ý
+  `use std.<module>`; `$x`/`$env.NAME` nêu đường thay thế; `cap … (read)` nói rõ `read` là mặc
+  định; HOF lệnh (`sort_by`/`where`/…) thiếu đối số ở chế độ biểu thức bị `VS0401` tại `check`
+  thay vì xanh rồi trap `VS0501`.
+
+- **`float.nan` / `float.inf`** (`ST-790`, `VD-824`): hai hằng đặc biệt chạy cả hai engine (không
+  phải literal); literal tràn (`1e999`) là `VS0104` tĩnh. Thêm `list.min_max` (rỗng ⇒ `None`)
+  và `map.values_sorted` (`ST-793`, API-STD 419), kèm parity test.
+
 - **`vis bundle` + chạy `.visb`** (`ST-711`, `VD-762`): `vis bundle <tệp.vis> [-o ra.visb] [--force]` đóng gói cả đồ thị module (kèm `vis.lock` + `.vis/pkg/…` khi dùng gói) thành **một** tệp container `VISB` v1 kind = 1 (nguồn) có `sha256` toàn khối; `vis run <gói>.visb` (và `vis <gói>.visb`) kiểm toàn vẹn, giải nén vào thư mục tạm `0700` có sentinel `.git`, rồi chạy lại chính binary `vis` với **nguyên** cờ/argv/cwd/stdio; chẩn đoán hiện `<gói>!<rel>` thay vì đường tạm. Từ chối gói hỏng (magic/version/kind/sha), đường dẫn tuyệt đối/`..`/trùng tên/tên thiết bị Windows, và trần 8192 tệp/32 MiB mỗi tệp/128 MiB tổng. Thêm `vis bundle --verify` (kiểm toàn vẹn cho CI) và `--list` (liệt kê tệp trong gói). Không thêm dependency/`unsafe`, không đổi API-STD/VBC1.
 
 - **`vis repl :doc`** (`ST-710`, `VD-761`): tra chữ ký `std.*`/builtin/method ngay trong phiên (vd `:doc str.split`, `:doc map.entries`); dùng chung bộ in kiểu `vis_hir::stdlib::ten_ty` với test đóng băng `API-STD.txt`.

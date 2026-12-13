@@ -103,3 +103,18 @@ duan/
 
 `vis test --filter tinh` chỉ chạy các test trong `tinh.vis`; `vis test --list` in cả fixture và
 tên test để kiểm phạm vi trước khi chạy CI.
+
+## 8. Khoá parity hai engine trên toàn bộ `test/sem`
+
+`vis run` mặc định là VM; interp là đường tham chiếu. Khi sửa lowerer/codegen/runtime, chạy:
+
+```sh
+cargo build -p vis-cli            # tạo target/debug/vis
+./bin/vis-parity-sem --jobs 8     # ~512 ca: chạy cả --interp và --vm, so exit/stdout/mã lỗi
+```
+
+Script đọc mọi `<ca>.out`/`<ca>.err` dưới `test/sem` (bỏ `sqlite/` khi thiếu feature), chạy
+`vis run --no-cache --no-strict-caps --tap` hai lần và so **byte stdout** (ca `.out`) hoặc
+**exit + mã `VSxxxx` cuối** (ca `.err`). Lệch ⇒ in `not ok - <tệp>` và exit **1**; không có ca
+nào khớp `--filter` ⇒ exit **2** (chống PASS rỗng). Đây là bước rà soát rộng, **không** nằm
+trong `gate --fast` vì tốn ~500×2 tiến trình.
