@@ -253,8 +253,9 @@ cổng → build/lắp xong) và **không commit xen giữa Bước 2→7**; ass
 chính `$FROZEN_EXPECTED` (stage build ở Bước 4 từ checkout đó — guard dưới chỉ
 bắt lệch file/HEAD/SHA, không chứng minh xuất xứ asset). Nếu vào giữa chừng
 hoặc HEAD đã tiến bằng commit mã sau Bước 4: quay lại Bước 2 ghi lại
-`FROZEN_SHA`, Bước 3 gate lại, Bước 4 build lại — bộ ba nhất quán nhưng chưa
-từng qua cổng vẫn bị chặn bởi đối chiếu log cổng.
+`FROZEN_SHA`, Bước 3 gate lại, Bước 4 build lại, Bước 5 pack lại VSIX và
+Bước 6 lắp lại cả bộ 13 asset từ stage của SHA đích (đừng chỉ gate+build rồi
+tag trên asset cũ — guard SHA/log không chứng minh xuất xứ asset, xem trên).
 
 ```bash
 cd /home/ps/ViScript
