@@ -10672,3 +10672,33 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-log-cau-truc.md`: bốn mức + `VIS_LOG_LEVEL`/`VIS_LOG_FORMAT`, text vs JSON một dòng, helper `luc()` + `request_id` (`rand.uuid`), `jq` lọc/parse, systemd/cron/rotation, 8 bẫy (stdout, timestamp, `\n`, PII, kiểu chuỗi, test, log lỗi chính nó, thứ tự khoá) + 4 bài tập.
 - **Không đổi**: API/`API-STD`/`VBC1`/`Value`; hành vi `log.*`.
 - **Bằng chứng**: 2 khối `python` qua doc smoke (328 khối OK); chạy thật text/json/warn/off: `[info] đơn hàng id=A1` và JSON `fields` có `luc`/`request_id`; link README/getting-started/CLI.
+
+### VD-817 — ST-783: đợt ổn định ngôn ngữ (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: 4 báo cáo audit độc lập (2 cú pháp, 2 ngữ nghĩa/typeck/interp–VM; chỉ đọc, không
+  sửa repo) tìm ra các lỗi **sống** làm chương trình hợp lệ bị từ chối, `vis fmt` phá mã, hoặc hai
+  engine cho kết quả khác nhau. Ưu tiên của giai đoạn này là **ổn định ngôn ngữ**, chưa tối ưu hiệu
+  năng; mọi sửa đều **không đổi đặc tả/API/VBC1/`Value`**.
+- **Quyết định** (đều kèm test hồi quy):
+  1. `parse_pattern`: `{ name: n, .. }` chỉ ăn **một** dấu `:` (SPEC.md §3.4); `name:: n` vẫn đỏ.
+  2. `vis fmt`: chỉ đổi `some(`/`ok(`/`err(` trong **pattern** (VD-212), không đụng tên hàm/phương
+     thức; `--normalize-space` giữ dính `+= -= *= /= //= %=`; thụt lề chú thích ở biên DEDENT/EOF
+     theo cột gốc ⇒ `vis fmt --check --stat test vi-du` = **0 cần sửa**.
+  3. Nội suy `{…}`: bỏ khoảng trắng đầu (kể cả nhiều dòng) trước khi parse lại; `char` dùng chung
+     `show_char` ở fast-path VM; `Show` hàm thống nhất `<fn>` hai máy (VD-241 §7/8).
+  4. Newtype trong suốt: giữ **kiểu nền** ⇒ `fn f(e: Email)` dùng được (trước đây `VS0303` oan).
+  5. Range pattern `char/str/float/size/duration/percent` dùng `cmp_value` ở VM như interp.
+  6. Ghi chỉ số ngoài phạm vi dùng **`VS0503`** (R9, cùng mã với đọc); literal tràn là lỗi lúc chạy
+     `VS0501`/exit 101; `percent` có `_` giữa chữ số đọc được.
+  7. Khối `cmd` trong script là VS1: chặn **tĩnh ở tyck** (`VS0301`) — `lower` vẫn hạ khối tài liệu
+     minh hoạ (VD-44 #1), nhưng `check` đỏ thay vì xanh rồi interp/VM lỗi khác nhau.
+  8. `sort_by(..., --desc: true)` và cờ trơn `--desc` được đánh giá ở **interp** như VM; đối số có
+     tên của hàm dựng sẵn vẫn được kiểm kiểu (`VS0301` nếu tên lạ).
+  9. `|> f(...)` báo **`VS0401`** (docs `xu-ly-ham.md` §7: pipe chỉ nhận hàm một đối số).
+  10. `use .util` là tương đối (không thành `/util`); BOM UTF-8 đầu tệp được bỏ qua.
+- **Không đổi**: SPEC, `API-STD` 417/27, `API-CODES` 57, `VBC1 VERSION` 2, `size_of::<Value>()` 32,
+  không thêm dependency; `test/sem` +1 ca xanh (550; core 512).
+- **Bằng chứng**: `./vis-dev gate --fast` **PASS**; `VIS_DIFF_N=100000 ./bin/vis-diff` **lech=0**
+  (93.640 ca chạy); `vis fmt --check --stat test vi-du` = 1135 tệp, 0 cần sửa; các ca hồi quy mới ở
+  `vd258_checker`, `vd260_rest_pattern`, `vd260_semantics3`, `p0_newtype`, `fmt_doc_v13`, `crlf`,
+  `bundle`, `syntax_it::regress`, `vis-fmt` unit; báo cáo `R152-viscript.{md,json}`.

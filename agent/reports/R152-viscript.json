@@ -1,0 +1,44 @@
+{
+  "project": "viscript",
+  "round": 152,
+  "head": "88fc7404",
+  "build_id": "R152-viscript-2026-12-13",
+  "tasks": [
+    {
+      "id": "ST-783",
+      "status": "DONE",
+      "commits": ["88fc7404"],
+      "gates": ["fast"],
+      "note": "Ổn định ngôn ngữ theo 4 audit: pattern/fmt/nội suy/newtype/range/OOB/literal/cmd-block/named-arg/pipe/use/BOM; test/sem 550 (core 512)."
+    }
+  ],
+  "gates": {
+    "fast": "PASS",
+    "full": "—",
+    "nightly": "—",
+    "note": "Gate --fast PASS trên ps (VD-289); vi-du-smoke 256/256; psvn/3-OS hoãn theo VD-618."
+  },
+  "sim": {
+    "seeds": 0,
+    "failures": 0,
+    "diff_seeds": [3523158054],
+    "note": "VIS_DIFF_N=100000: tong=100000, loi_tinh=6360, chay=93640, lech=0, 72,6 s."
+  },
+  "coverage": {
+    "tokens": 0,
+    "fixtures": 550,
+    "note": "test/sem 550 ca (500 .vis + 50 .vish; core 512), thêm ham/show-va-noi-suy; fmt corpus test+vi-du 1135 tệp 0 cần sửa."
+  },
+  "mutants": {
+    "measured": false,
+    "killed": null,
+    "alive": null
+  },
+  "perf": {
+    "head_do": "88fc7404",
+    "baseline": "Không đo lại — lát này không tối ưu hiệu năng.",
+    "host": "ps (Linux x86_64), debug cho test/gate",
+    "linux_gate": "gate --fast PASS; vis-diff 100k lệch 0"
+  },
+  "blocked": []
+}

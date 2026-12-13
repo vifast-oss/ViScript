@@ -819,3 +819,4 @@
 | VD-814 | ST-780: `--lang` cho `check --json --with-help` (Agent 0, 2026-12-13) | đã chốt | 10653 |
 | VD-815 | ST-781: mở `explain --long` lên 40 mã (Agent 0, 2026-12-13) | đã chốt | 10661 |
 | VD-816 | ST-782: hướng dẫn log có cấu trúc (Agent 0, 2026-12-13) | đã chốt | 10669 |
+| VD-817 | ST-783: đợt ổn định ngôn ngữ (Agent 0, 2026-12-13) | đã chốt | 10676 |
