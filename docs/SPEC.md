@@ -152,7 +152,7 @@ Thuật toán lexer (chuẩn, `SPEC-lex` §4):
 
 - Metachar: khoảng trắng, `( ) [ ] { } ; & $ ' " |`; `#` khi đứng đầu từ; `^` ở đầu stage.
 - `word` là chuỗi không chứa metachar; `"…"` có nội suy; `'…'` thô; `\` chỉ có nghĩa trong chuỗi.
-- `$x` biến phiên; `$env.NAME` biến môi trường; `--` kết thúc cờ; `-5` là số nếu tham số kiểu số,
+- `$x` biến phiên; `$env.NAME` biến môi trường (cả hai hiện `VS0604` — VS1); `--` kết thúc cờ; `-5` là số nếu tham số kiểu số,
   ngược lại là cờ; `>` `<` là so sánh, **không** redirect.
 - `.vish` và REPL: `shell_item := use | let | fn | cmd | pipeline`.
 
@@ -407,6 +407,9 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
 - `|>` trong chế độ lệnh là **lỗi cú pháp**.
 - Tham số `--name`/`-n` bind vào tham số `--name` của `cmd`; `--` kết thúc cờ.
 - `$x` biến phiên; `$env.NAME` biến môi trường; biến chưa bind là lỗi.
+  **Hiện thực VS0**: `$x`/`$env.NAME` báo `VS0604` (tính năng VS1); khai báo (`use`/`let`/`fn`/
+  `cmd`/…) phải đứng **trước pipeline đầu tiên** (`VS0201`) — dù văn phạm dưới đây không ràng buộc
+  thứ tự.
 - `.vish`: dòng cột 1 bắt đầu bằng `use/fn/cmd/type/enum/trait/impl/const/...` là khai báo; `let`
   ở cột 1 là khai báo nếu RHS là biểu thức script và mọi tên đã bind, ngược lại là shell-let.
 - `fn main` trong `.vish` chỉ dùng để khai báo `cap`; nếu thân có câu lệnh ⇒ `VS0201` (ST-93b).
@@ -1267,6 +1270,7 @@ Bảng ưu tiên ở §4.6 là bản chuẩn. Các ghi chú tương thích:
 ```vis
 # Chương trình: đếm tần suất từ, in ra màn hình.
 use std.str
+use std.map
 
 fn main():
     let cau = "viết một lần, chạy nhiều nơi"

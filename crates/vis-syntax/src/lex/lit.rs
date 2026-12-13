@@ -32,7 +32,8 @@ impl fmt::Display for LitError {
 pub enum StrPart {
     Text(String),
     /// `{expr}` hoặc `{expr:spec}` — `src` là nguyên văn biểu thức, `spec` là phần sau `:` ở
-    /// độ sâu ngoặc 0 (cú pháp spec của Rust format, tài liệu thiết kế §2.4).
+    /// độ sâu ngoặc 0. **Hiện chỉ `.N`** (0..17 chữ số thập phân); spec căn lề của Rust
+    /// (`>4`, `<4`, `^4`, `04`…) chưa hỗ trợ ⇒ `VS0412` (SPEC-lex §3).
     Interp {
         src: String,
         spec: Option<String>,

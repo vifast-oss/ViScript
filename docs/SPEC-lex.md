@@ -56,6 +56,8 @@ Quy ước: "scalar" = Unicode scalar value; mọi offset tính bằng byte, c�
 
 Escape hợp lệ: `\n \t \r \0 \\ \" \' \{ \} \u{X..X}` (X là 1–6 hex, ≤ 0x10FFFF, không surrogate).
 Nội suy: `{expr}` hoặc `{expr:spec}`; `{{` → `{`, `}}` → `}`. `{` không đóng = `VS0108`.
+`spec` hiện chỉ nhận `.N` (0..17 chữ số thập phân, vd `{x:.2}`); spec căn lề kiểu Rust
+(`>4`/`<4`/`^4`/`04`) chưa hỗ trợ ⇒ `VS0412`.
 Trong `r"..."`/`r"""..."""` không có escape/nội suy, nên `{` là ký tự thường.
 Chuỗi chưa đóng = `VS0101`; escape sai = `VS0102`; `\x` ngoài `b""` = `VS0102`.
 
