@@ -20,7 +20,7 @@ Mở lại terminal mới (để nhận `PATH` mới), hoặc thêm `export PATH
 cho terminal hiện tại, rồi kiểm tra:
 
 ```sh
-vis --version     # vis 0.5.0
+vis --version     # vis 0.5.0 (khi phát hành; `latest` hiện vẫn là 0.4.0 — tag PAUSED)
 visup --version   # visup 0.5.0
 ```
 
