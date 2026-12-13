@@ -552,3 +552,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   backoff `[0, 200, 500, 1000, 2000]` ms; `get_resp_timeout` tự xét status, tôn trọng
   `Retry-After`; không retry 4xx khác/POST thiếu idempotency.
 - Code block `vis check` xanh; chạy thật server 503 ⇒ `ERR hết 5 lần: HTTP 503`; server 200 ⇒ `OK`.
+
+## 46. Hướng dẫn webhook idempotent với SQLite (ST-761)
+
+- `VD-795`: `docs/huong-dan-webhook-idempotency.md` — `su_kien(khoa PRIMARY KEY)`,
+  `INSERT OR IGNORE` + số hàng đổi ⇒ `201` lần đầu/`200` trùng; kiểm `Idempotency-Key`
+  (header hạ chữ thường), trần 128; 5 bẫy + script shell + 4 bài tập.
+- Code block trùng byte chương trình đã chạy thật: `evt-1` ⇒ 201 rồi 200, `evt-2` ⇒ 201,
+  thiếu khoá ⇒ 400; DB còn đúng 2 hàng.

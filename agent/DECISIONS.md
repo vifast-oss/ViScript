@@ -10495,3 +10495,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm §6.1 "Thử lại (retry) và backoff cho GET" — chỉ retry GET/HEAD, lỗi mạng/timeout, `429`, `502/503/504`; không retry `4xx` khác và POST/PATCH thiếu idempotency; backoff `[0, 200, 500, 1000, 2000]` ms; mẫu `get_resp_timeout` tự xét `status`, tôn trọng `Retry-After`; 4 lưu ý (timeout từng lượt, async chưa hỗ trợ `get_resp`, idempotency key, không retry mù).
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block `vis check` xanh; chạy thật với server luôn 503 ⇒ `ERR hết 5 lần: HTTP 503` sau 5 lượt; server 200 ⇒ `OK <body>`; docs-check PASS.
+
+
+### VD-795 — ST-761: hướng dẫn webhook idempotent với SQLite (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: webhook bị nhà cung cấp gửi lại khi timeout; các guide hiện có (webhook, API SQLite) chưa chỉ cách chống xử lý trùng bằng khoá duy nhất.
+- **Quyết định**: thêm `docs/huong-dan-webhook-idempotency.md`: bảng `su_kien(khoa TEXT PRIMARY KEY, nhan_luc, body)`, `INSERT OR IGNORE` + số hàng đổi ⇒ `201` lần đầu/`200` trùng; kiểm `Idempotency-Key` (header đã hạ chữ thường), trần 128 ký tự; trả JSON `KQ{ok, trung}`; 5 bẫy (khoá đổi mỗi retry, payload khác cùng khoá, không tin khoá để auth, SQLite một writer/NFS, dọn bản ghi + side effect/outbox); script kiểm thử shell + 4 bài tập.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block trùng byte chương trình đã chạy thật; `curl` cùng `evt-1` ⇒ `201` rồi `200`, `evt-2` ⇒ `201`, thiếu khoá ⇒ `400`; DB chỉ có 2 hàng (`evt-1`, `evt-2`).

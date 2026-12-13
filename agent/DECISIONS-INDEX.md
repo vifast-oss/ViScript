@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **783** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **784** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -797,3 +797,4 @@
 | VD-792 | ST-758: log + đo độ trễ khi bọc handler server (Agent 0, 2026-12-13) | đã chốt | 10476 |
 | VD-793 | ST-759: `str.escape_html` (thoát HTML khi trả trang) (Agent 0, 2026-12-13) | đã chốt | 10483 |
 | VD-794 | ST-760: retry + backoff cho HTTP GET (Agent 0, 2026-12-13) | đã chốt | 10492 |
+| VD-795 | ST-761: hướng dẫn webhook idempotent với SQLite (Agent 0, 2026-12-13) | đã chốt | 10500 |
