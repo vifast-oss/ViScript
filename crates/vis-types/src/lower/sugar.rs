@@ -259,7 +259,7 @@ impl<'a> super::Lowerer<'a> {
             {
                 continue;
             }
-            if matches!(txt.as_str(), "and" | "or" | "not" | "true" | "false") {
+            if matches!(txt.as_str(), "and" | "or" | "not" | "in" | "true" | "false") {
                 continue;
             }
             if toks
