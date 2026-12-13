@@ -732,8 +732,8 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         eprintln!("vis check: `--with-help` chỉ dùng cùng `--json`");
         return usage_check();
     }
-    // **ST-780a (VD-814)**: `--lang vi|en|ja` chọn ngôn ngữ cho `cause`/`fix`; chỉ đi với
-    // `--with-help` (chẩn đoán `message` vẫn là sổ mã tiếng Việt).
+    // **ST-780a (VD-814) / ST-825**: `--lang vi|en|ja` chọn ngôn ngữ cho **câu chẩn đoán**
+    // (khi có `MsgId`) và `cause`/`fix`; dùng **độc lập**, không bắt buộc `--with-help`.
     // **ST-785**: `VIS_LANG=vi|en|ja` là mặc định cho `cause`/`fix` (như `vis explain`,
     // VD-730); `--lang` thắng env; giá trị lạ bỏ qua, không làm hỏng CLI.
     // **ST-792**: `[diagnostics] lang` trong `vis.toml` là mặc định cấp dự án (sau env).
@@ -781,8 +781,8 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     if args.is_empty() && !stdin_ra {
         return usage_check();
     }
-    // **ST-792**: `[diagnostics] lang` trong `vis.toml` chỉ là mặc định **cấp dự án**; CLI
-    // (`--lang`) và env (`VIS_LANG`) thắng. Chỉ đọc khi `--with-help` (nơi cause/fix được in).
+    // **ST-792 / ST-825**: `[diagnostics] lang` trong `vis.toml` là mặc định **cấp dự án**;
+    // CLI (`--lang`) và env (`VIS_LANG`) thắng; áp cho cả `message` lẫn `cause`/`fix`.
     if !lang_cli && env_lang.is_none() {
         if let Some(l) = lang_tu_vis_toml(&args) {
             lang = l;
@@ -848,7 +848,12 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
 /// **ST-792** — `[diagnostics] lang` của `vis.toml` gần tệp đầu tiên (parent-walk của
 /// `doc_vis_toml`); lỗi đọc/parse bị bỏ qua ⇒ rơi về mặc định (không làm hỏng `vis check`).
 fn lang_tu_vis_toml(files: &[&String]) -> Option<Lang> {
-    let p = std::path::Path::new(files.first().map(|f| f.as_str())?);
+    lang_tu_duong(std::path::Path::new(files.first()?.as_str()))
+}
+
+/// **ST-825** — `[diagnostics] lang` gần một **đường dẫn tệp/thư mục** (parent-walk); dùng
+/// chung cho `vis check` và `vis run`.
+pub(crate) fn lang_tu_duong(p: &std::path::Path) -> Option<Lang> {
     let dir = if p.is_dir() {
         p
     } else {

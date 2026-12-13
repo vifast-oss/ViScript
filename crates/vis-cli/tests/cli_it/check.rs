@@ -1020,3 +1020,37 @@ fn st825_msgid_mo_rong_5_mau() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-825** — `vis run` đọc `[diagnostics] lang` gần tệp script (sau `--lang`/`VIS_LANG`);
+/// `--lang vi` thắng cấu hình dự án.
+#[test]
+fn st825_run_doc_vis_toml_lang() {
+    use std::process::Command;
+    let d = tmp_dir("st825-run-toml");
+    std::fs::write(
+        d.join("vis.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[diagnostics]\nlang = \"en\"\n",
+    )
+    .expect("ghi vis.toml");
+    std::fs::write(d.join("a.vis"), "fn main():\n    let x: int = \"a\"\n").expect("ghi a.vis");
+    let chay = |extra: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_vis"))
+            .current_dir(&d)
+            .env_remove("VIS_LANG")
+            .args(["run"])
+            .args(extra)
+            .arg("a.vis")
+            .output()
+            .expect("chạy vis")
+    };
+    let en = chay(&[]);
+    let en_err = String::from_utf8_lossy(&en.stderr);
+    assert!(
+        en_err.contains("type mismatch in let declaration"),
+        "{en_err}"
+    );
+    let vi = chay(&["--lang", "vi"]);
+    let vi_err = String::from_utf8_lossy(&vi.stderr);
+    assert!(vi_err.contains("khai báo `let`"), "{vi_err}");
+    let _ = std::fs::remove_dir_all(&d);
+}

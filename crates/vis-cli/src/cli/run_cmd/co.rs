@@ -39,10 +39,11 @@ pub(super) struct Co {
 /// Phân tích cờ + kiểm nguồn/tệp (phần đầu `run_run` cũ, **0 đổi thứ tự/không đổi câu lỗi**).
 /// Trả `Err(mã thoát)` đúng như các `return` cũ.
 pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
-    let mut lang = std::env::var("VIS_LANG")
+    let env_lang = std::env::var("VIS_LANG")
         .ok()
-        .and_then(|v| vis_diag::Lang::parse(&v))
-        .unwrap_or(vis_diag::Lang::Vi);
+        .and_then(|v| vis_diag::Lang::parse(&v));
+    let mut lang = env_lang.unwrap_or(vis_diag::Lang::Vi);
+    let mut lang_cli = false;
     let mut tap = false;
     let mut dung_vm = true;
     // **ST-292 (P4)**: số worker evaluator; mặc định 1 = đường cũ, không đổi default.
@@ -206,7 +207,10 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
             "--lang" => {
                 i += 1;
                 match rest.get(i).and_then(|v| vis_diag::Lang::parse(v)) {
-                    Some(l) => lang = l,
+                    Some(l) => {
+                        lang = l;
+                        lang_cli = true;
+                    }
                     None => {
                         eprintln!("vis run: `--lang` cần vi|en|ja");
                         return Err(ExitCode::from(2));
@@ -256,6 +260,13 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
         None if nguon_chuoi => "-".to_string(),
         None => return Err(usage_run()),
     };
+    // **ST-825**: `[diagnostics] lang` của `vis.toml` gần tệp script là mặc định cấp dự án
+    // (sau `--lang`/`VIS_LANG`); stdin/`-e` không có thư mục ổn định ⇒ bỏ qua.
+    if !lang_cli && env_lang.is_none() && !stdin_ra && !nguon_chuoi {
+        if let Some(l) = crate::cli::check::lang_tu_duong(std::path::Path::new(&tep)) {
+            lang = l;
+        }
+    }
     Ok(Co {
         tap,
         dung_vm,
