@@ -19,7 +19,7 @@ Ba quy ước dễ nhầm:
 - `vis <tệp.vis>` tương đương `vis run <tệp.vis>`.
 - Mọi thứ **sau `--`** là đối số của chương trình, không phải cờ của `vis`.
 - Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler) hoặc test đỏ/`fmt --check` cần sửa;
-  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu); `3` sandbox/cap từ chối; `101` trap
+  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`); `3` không cưỡng chế được sandbox kernel; `101` trap
   runtime; `130` Ctrl-C trong REPL.
 
 ## 1. Chạy chương trình
@@ -283,7 +283,7 @@ vis explain VS0412 --lang all    # vi + en + ja cùng lúc
 vis explain --list --json
 ```
 
-- 57 mã có câu vi/en/ja; `--lang` (kể cả `all`) chỉ áp cho `vis explain`.
+- 57 mã có câu vi/en/ja; `--lang vi|en|ja` áp cho `explain` **và** chẩn đoán `check`/`run`; riêng `--lang all` chỉ dùng cho `vis explain`.
 - `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680), câu chẩn đoán của
   `check`/`run` (ST-825) và `cause`/`fix` của
   `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
