@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Tài liệu ViScript
 
-**Tiếng Việt** · [English](en/README.md)
+**Tiếng Việt** · [English](en/README.md) · [日本語](ja/README.md)
 
 | Tệp | Nội dung |
 |---|---|

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Syntax tour
 
-[Tiếng Việt](../README.md) · **English**
+[Tiếng Việt](../README.md) · **English** · [日本語](../ja/tour.md)
 
 A whistle-stop tour of `v0.5.0`. Every snippet below type-checks with
 `vis check`.

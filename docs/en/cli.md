@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # CLI reference
 
-[Tiếng Việt](../cli.md) · **English**
+[Tiếng Việt](../cli.md) · **English** · [日本語](../ja/cli.md)
 
 | Command | Purpose |
 |---|---|

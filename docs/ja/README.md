@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# ViScriptドキュメント（日本語）
+
+[ベトナム語ドキュメント](../README.md) · [English](../en/README.md) · **日本語**
+
+初めての方はこの順序で：
+
+| 手順 | ドキュメント | 内容 |
+|---|---|---|
+| 1 | [はじめに](getting-started.md) | `visup`でインストール、最初のプログラム、終了コード表 |
+| 2 | [構文ツアー](tour.md) | 変数、型、単位、`Option`/`Result`、`enum`/`match`、trait、並行処理 |
+| 3 | [CLIリファレンス](cli.md) | 全`vis`コマンドと`--lang`／ケーパビリティフラグ |
+| 4 | [標準ライブラリ概要](stdlib-overview.md) | 27モジュール／419関数の地図 |
+
+インストールなしでブラウザでも試せます。[プレイグラウンド](https://viscript.vifast.org/ja/playground.html)は
+同じ言語をWebAssemblyで実行し、日本語の診断を表示します。
+
+規範的な仕様は[`../SPEC.md`](../SPEC.md)（および字句仕様[`../SPEC-lex.md`](../SPEC-lex.md)）です。
+これらのガイドは入門であり仕様ではありません。リリース`v0.5.0`で公開標準ライブラリAPIは
+27モジュール419関数に固定されました。

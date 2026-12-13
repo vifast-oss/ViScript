@@ -1,0 +1,119 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# 構文ツアー
+
+[Tiếng Việt](../README.md) · [English](../en/tour.md) · **日本語**
+
+`v0.5.0`の超特急ツアーです。以下のすべてのスニペットは`vis check`を通ります。
+
+## 変数と関数
+
+`let`は不変、`var`は可変です。関数本体の最後の式が戻り値になります:
+
+```vis
+fn square(x: int) -> int:
+    x * x
+
+print(square(7))
+```
+
+## OptionとResult
+
+欠如と失敗は値であり、`null`でも例外でもありません:
+
+```vis
+fn divide(a: int, b: int) -> Result[int, str]:
+    if b == 0:
+        Err("0で割れません")
+    else:
+        Ok(a / b)
+
+match divide(10, 2):
+    Ok(v): print(v)
+    Err(e): print("エラー: {e}")
+```
+
+## 型の中の単位
+
+容量と時間は型システムの一部です — 種類をまたぐ加算は型エラー、同じ種類の単位間は自動変換されます:
+
+```vis
+print(1kb + 1kib)
+print(2h + 30m)
+```
+
+## レコード、enum、match
+
+```vis
+enum Shape:
+    Circle(r: float)
+    Rect(w: float, h: float)
+    Empty
+
+fn area(s: Shape) -> float:
+    match s:
+        Circle(r): 3.14 * r * r
+        Rect(w, h): w * h
+        Empty: 0.0
+
+print(area(Circle(2.0)))
+print(area(Shape.Empty))
+```
+
+`match`は網羅的でなければなりません。条件付き分岐は網羅として数えられないため、必要なら`_`分岐を足してください。
+
+## Trait、impl、ジェネリック制約
+
+```vis
+trait Describe:
+    fn describe(self) -> str
+
+type Student:
+    name: str
+    score: int
+
+impl Describe for Student:
+    fn describe(self) -> str:
+        "{self.name} は {self.score} 点"
+
+let s: Student = {name: "An", score: 9}
+print(s.describe())
+fn first[T: Describe](items: list[T]) -> str:
+    items[0].describe()
+```
+
+## パイプ、メンバーシップ、スライス
+
+複数引数パイプは`_`で任意の引数位置に値を流し込みます:
+
+```vis
+let xs = [1, 2, 3, 4]
+print(xs.map(x => x * 2).filter(x => x > 4))
+print(3 in xs)
+print(xs[1..3])
+```
+
+## 並行処理: spawn / chan / async
+
+軽量な協調タスクは`async`関数と`spawn`で作り、結果を`await`します:
+
+```vis
+async fn step(n: int) -> int:
+    n * 10
+
+fn main():
+    let t1 = spawn step(1)
+    let t2 = spawn step(2)
+    print(await t1 + await t2)
+```
+
+チャンネル（容量を持つ`chan[T](n)`）も同じ協調モデルに従います。プログラムはネイティブではViScriptバイトコードVMに、
+ブラウザのプレイグラウンドではWebAssemblyにコンパイルされます（ファイル／ネットワーク／プロセスのケーパビリティなし）。
+
+## ダイアクリティカル付き識別子
+
+ViScriptの識別子にはベトナム語ダイアクリティクスを含められます。名前は考えた通りに読めます:
+
+```vis
+let tên = "Việt"
+print("Xin chào, {tên}!")
+```
