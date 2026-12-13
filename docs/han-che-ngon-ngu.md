@@ -73,7 +73,8 @@ Còn hạn chế: `T` trần → `dyn Trait` (mục 9) và bound `T: Trait` chư
 
 ## 3. Chuỗi `"..."` có nội suy `{expr}` — JSON inline dễ lỗi
 
-`"{\"a\":1}"` báo `VS0101` vì `{` mở nội suy. Hai cách đúng:
+`"{\"a\":1}"` báo `VS0412` (format spec `1` chưa hỗ trợ) vì `:` trong JSON bị hiểu là
+`{expr:spec}`; gợi ý của chẩn đoán đã nêu hai cách đúng:
 
 ```python
 fn main():
@@ -86,7 +87,7 @@ in ngoặc nhọn trong chuỗi có nội suy.
 
 ## 4. `path(x)` chưa hỗ trợ
 
-`std.path` cung cấp hàm trên chuỗi (`path.join`, `path.parent`, ...), **không** có
+`std.path` cung cấp hàm trên chuỗi (`path.join`, `path.dirname`, ...), **không** có
 constructor `path("a/b")`. Câu gọi dạng đó nay bị chặn sớm bằng `VS0301`.
 
 ```python
@@ -147,7 +148,7 @@ fn main():
 
 | Hạng mục | Hiện trạng | Workaround |
 |---|---|---|
-| `ref[T]`, `weak[T]` | Parser nhận, tyck `VS0303` | Dùng giá trị/`var` thông thường |
+| `ref[T]`, `weak[T]` | Kiểu `ref[T]`/`weak[T]` ⇒ `VS0303`; riêng `ref(expr)` được chấp nhận và **hạ như chính `expr`** (không có tham chiếu/ô nhớ) | Dùng giá trị/`var` thông thường |
 | `Future[T]`, `Iterator[T]` | Chưa có | `async`/`Task[T]`/`await`, `stream[T]`, vòng `for` |
 | `datetime`, `instant` | Chưa có kiểu | `std.time` với epoch `int` ms (`now_ms`, `format_utc`, `parse_utc`) |
 | `select` tổng quát | Chưa có | `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` |
