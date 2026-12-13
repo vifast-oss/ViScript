@@ -262,7 +262,9 @@ tag trên asset cũ — guard SHA/log không chứng minh xuất xứ asset, xem
 Nếu tag/release đã tạo dở giữa chừng: tag đã push thì **không** tag lại (tag trùng
 tự fail) — chạy lại riêng dòng `gh release create` (vẫn `--verify-tag`); Release đã
 tồn tại nhưng sai/thiếu asset thì xoá bằng `gh release delete v0.5.0 -R vifast-oss/ViScript --yes`
-rồi tạo lại từ đầu, **chỉ khi chưa thành Latest** và chưa ai tiêu thụ bản đó.
+rồi tạo lại từ đầu, **chỉ khi chưa thành Latest** và chưa ai tiêu thụ bản đó (trước khi xoá,
+kiểm `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` — nếu in `v0.5.0`
+thì Release đã là Latest, **không xoá**).
 
 ```bash
 cd /home/ps/ViScript
