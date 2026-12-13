@@ -361,7 +361,7 @@ git merge-base --is-ancestor 0f5bd4f2 "$FROZEN_EXPECTED" \
   || { echo "SHA đích không chứa H_code đã gate — dừng"; exit 1; }
 test -s /home/ps/vislogs/release-v0.5.0/assets-origin.sha
 test "$(cat /home/ps/vislogs/release-v0.5.0/assets-origin.sha)" = "$FROZEN_EXPECTED" \
-  || { echo "assets lắp từ SHA khác SHA đích — quay lại chuỗi Bước 2→6 (gate/build/pack/lắp lại từ SHA đích)"; exit 1; }
+  || { echo "assets lắp từ SHA khác SHA đích — quay lại chuỗi Bước 2→7 (gate/build/pack/lắp lại từ SHA đích)"; exit 1; }
 test "$(ls /home/ps/vislogs/release-v0.5.0/assets | wc -l)" = "13"
 test -z "$(find /home/ps/vislogs/release-v0.5.0/assets -mindepth 1 -type d -print -quit)"
 mkdir -p /home/ps/vislogs/release-v0.5.0
