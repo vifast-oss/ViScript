@@ -19,6 +19,7 @@ git fetch origin
 git checkout main
 git pull --ff-only origin main
 # Kiểm marker (đừng grep chuỗi trần — comment trong code_action.rs vẫn nhắc tên hàm cũ):
+test -f crates/vis-lsp/src/features/code_action.rs
 if grep -q "fn quickfix_match" crates/vis-lsp/src/features/code_action.rs; then
   echo "ST-827 chưa vào main"; exit 1
 fi
@@ -143,7 +144,7 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
 - **Bẫy**: channel version khác sẽ bị reset `targets` khi pack lại — luôn pack vào
   thư mục mới, không chép channel cũ vào stage. Date 4 host được lắp vào cuối ngày
   phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh:
-  `rm -rf "$S/pack" "$S/channel-stable.json"` ở **từng host lệch** (xoá cả bản
+  `test -n "$S" && test -d "$S" && rm -rf "$S/pack" "$S/channel-stable.json"` ở **từng host lệch** (xoá cả bản
   trong pack lẫn bản đã chép lên stage root — chỉ xoá một bản thì assembler vẫn
   đọc bản cũ), rồi pack lại **cùng ngày UTC** với các host còn lại (gồm cả bước
   `cp` channel về `$S/`). Nếu hôm nay đã khác ngày chung của các host còn lại
