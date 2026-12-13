@@ -332,7 +332,7 @@ ngay sau khi tạo; nếu một lần in `v0.5.0` thì Release đã là Latest, 
 `gh release upload v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/<tên-file-thật> --clobber -R vifast-oss/ViScript` (thay `<tên-file-thật>` bằng tên asset cụ thể trong thư mục assets trước khi chạy — dán nguyên sẽ thành redirect tạo file rác)
 (sau khi `sha256sum -c` trong thư mục assets đạt 12/12) sau khi assert peel
 khớp `$FROZEN_EXPECTED`; asset **thừa** ngoài tập 13 thì xoá bằng
-`gh release delete-asset v0.5.0 <tên-asset-thừa-thật> -R vifast-oss/ViScript --yes` (thay bằng tên asset thừa cụ thể trước khi chạy);
+`gh release delete-asset v0.5.0 <tên-asset-thừa-thật> -R vifast-oss/ViScript --yes` (thay bằng tên asset thừa cụ thể trước khi chạy — dán nguyên sẽ thành redirect tạo file rác và làm mất cờ `-R`);
 rồi chạy lại 4 dòng hậu-kiểm; nếu không rõ thì dừng, báo A0 xử lý tay).
 Tag đã push nhưng peel ≠ `$FROZEN_EXPECTED` (tag sai đích): chỉ khi **chưa có Release**
 (`gh release view v0.5.0 -R vifast-oss/ViScript` báo không tồn tại) mới xoá tag remote bằng
