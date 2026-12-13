@@ -305,6 +305,146 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "コマンドを宣言するか、提供するモジュールを `use` するか、綴りを直します。シグネチャは `vis doc` で確認できます。",
             ),
         },
+        "VS0202" => match lang {
+            Lang::Vi => (
+                "Dùng `%` như phần trăm (`50%`); ViScript dùng hậu tố `pct`.",
+                "Viết `50pct` (hoặc `0.5`); `%` chỉ là phép lấy dư nguyên.",
+            ),
+            Lang::En => (
+                "Used `%` for percent (`50%`); ViScript uses the `pct` suffix.",
+                "Write `50pct` (or `0.5`); `%` is only integer remainder.",
+            ),
+            Lang::Ja => (
+                "パーセントに `%` を使っています。ViScript は `pct` 接尾辞です。",
+                "`50pct`（または `0.5`）と書きます。`%` は整数の剰余だけです。",
+            ),
+        },
+        "VS0203" => match lang {
+            Lang::Vi => (
+                "Từ khoá cũ đã bỏ (cú pháp đổi ở phiên bản mới).",
+                "Đọc gợi ý trong chẩn đoán rồi đổi sang cú pháp mới.",
+            ),
+            Lang::En => (
+                "A removed keyword (syntax changed in a newer version).",
+                "Follow the hint in the diagnostic and switch to the new syntax.",
+            ),
+            Lang::Ja => (
+                "廃止されたキーワードです（新しい版で構文が変わりました）。",
+                "診断のヒントに従い、新しい構文に直します。",
+            ),
+        },
+        "VS0304" => match lang {
+            Lang::Vi => (
+                "Hai `const` tham chiếu vòng (A dùng B, B dùng A).",
+                "Phá vòng: đổi một hằng thành hàm/biến, hoặc sắp theo thứ tự phụ thuộc.",
+            ),
+            Lang::En => (
+                "Two `const` values reference each other (A uses B, B uses A).",
+                "Break the cycle: make one a function/variable, or order them by dependency.",
+            ),
+            Lang::Ja => (
+                "2 つの `const` が相互参照しています（A が B、B が A を使用）。",
+                "循環を断ちます。片方を関数/変数にするか、依存順に並べます。",
+            ),
+        },
+        "VS0405" => match lang {
+            Lang::Vi => (
+                "Đọc trường không khai trên record (map thì dùng `m[\"k\"]`).",
+                "Khai trường trong `type`, sửa tên; dữ liệu động dùng map/`json.get_path_*`.",
+            ),
+            Lang::En => (
+                "Reading a field not declared on the record (maps use `m[\"k\"]`).",
+                "Declare the field in `type`, fix the name; use maps/`json.get_path_*` for dynamic data.",
+            ),
+            Lang::Ja => (
+                "record に宣言されていないフィールドを読んでいます（map は `m[\"k\"]`）。",
+                "`type` にフィールドを宣言して名前を直します。動的データは map/`json.get_path_*` を使います。",
+            ),
+        },
+        "VS0415" => match lang {
+            Lang::Vi => (
+                "`async` sai chỗ: chỉ hàm cấp tệp `async fn` (không closure/biến).",
+                "Khai `async fn ten():` ở cấp tệp; gọi `ten().await`.",
+            ),
+            Lang::En => (
+                "`async` in the wrong place: only top-level `async fn` (not closures/bindings).",
+                "Declare `async fn name():` at file level; call `name().await`.",
+            ),
+            Lang::Ja => (
+                "`async` の位置が不正です。トップレベルの `async fn` のみです（クロージャ/変数不可）。",
+                "ファイル直下に `async fn 名前():` を宣言し、`名前().await` で呼びます。",
+            ),
+        },
+        "VS0416" => match lang {
+            Lang::Vi => (
+                "Range dùng `float`/`size`/kiểu khác; `for` chỉ nhận range `int`.",
+                "Đổi cận sang `int` (`1..3`); `1mb..2mb` không dùng được cho `for`.",
+            ),
+            Lang::En => (
+                "A range over `float`/`size`/another type; `for` only accepts `int` ranges.",
+                "Use `int` bounds (`1..3`); `1mb..2mb` cannot drive `for`.",
+            ),
+            Lang::Ja => (
+                "range が `float`/`size` などです。`for` は `int` の range のみです。",
+                "`int` の範囲（`1..3`）を使います。`1mb..2mb` は `for` に使えません。",
+            ),
+        },
+        "VS0602" => match lang {
+            Lang::Vi => (
+                "Gọi lệnh/`cmd` sai số đối số hoặc kiểu (hàm thường là `VS0401`).",
+                "So chữ ký lệnh; truyền đủ và đúng kiểu; xem `vis doc` hoặc khai báo `cmd`.",
+            ),
+            Lang::En => (
+                "A command/`cmd` call has the wrong number or types of arguments (functions use `VS0401`).",
+                "Check the command signature; pass all args with the right types; see `vis doc` or the `cmd` declaration.",
+            ),
+            Lang::Ja => (
+                "コマンド/`cmd` の引数の数または型が違います（通常の関数は `VS0401`）。",
+                "コマンドのシグネチャを確認し、正しい数と型で渡します。`vis doc` か `cmd` 宣言を見ます。",
+            ),
+        },
+        "VS0603" => match lang {
+            Lang::Vi => (
+                "Kiểu ra stage trước ≠ kiểu vào stage sau trong pipeline `|`.",
+                "Chèn bước chuyển đổi (`str(x)`/parse) hoặc sửa chữ ký; `vis check` chỉ đúng stage.",
+            ),
+            Lang::En => (
+                "The previous stage output type ≠ the next stage input type in a `|` pipeline.",
+                "Insert a conversion (`str(x)`/parse) or fix the signature; `vis check` points at the stage.",
+            ),
+            Lang::Ja => (
+                "パイプ `|` で前段の出力型と次段の入力型が一致しません。",
+                "変換（`str(x)`/parse）を挟むか、シグネチャを直します。`vis check` が該当段を示します。",
+            ),
+        },
+        "VS0701" => match lang {
+            Lang::Vi => (
+                "`use ./x` trỏ tệp không tồn tại hoặc sai đường dẫn tương đối.",
+                "Kiểm đường dẫn so với tệp hiện tại; tạo module; `use` không cần đuôi `.vis`.",
+            ),
+            Lang::En => (
+                "`use ./x` points to a missing file or a wrong relative path.",
+                "Check the path relative to the current file; create the module; omit `.vis` in `use`.",
+            ),
+            Lang::Ja => (
+                "`use ./x` のパス先にファイルがありません（相対パスの誤り）。",
+                "現在のファイルからの相対パスを確認し、モジュールを作成します。`use` では `.vis` を付けません。",
+            ),
+        },
+        "VS0702" => match lang {
+            Lang::Vi => (
+                "Các tệp module `use` vòng (A→B→A).",
+                "Phá vòng: tách phần dùng chung sang module thứ ba, hoặc đổi chiều phụ thuộc.",
+            ),
+            Lang::En => (
+                "Module files `use` each other in a cycle (A→B→A).",
+                "Break the cycle: extract shared parts into a third module, or reverse the dependency.",
+            ),
+            Lang::Ja => (
+                "モジュールファイルが循環して `use` しています（A→B→A）。",
+                "循環を断ちます。共通部分を第三のモジュールに分けるか、依存の向きを変えます。",
+            ),
+        },
         _ => return None,
     };
     Some(LongHelp { cause, fix })
