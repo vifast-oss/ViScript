@@ -165,6 +165,146 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "除数を先に確認し、trap ではなく `Err`/`None` を返します。意図的に inf/NaN が必要なら浮動小数点を使います。",
             ),
         },
+        "VS0104" => match lang {
+            Lang::Vi => (
+                "Literal số sai cú pháp (dấu `_`, `0x`/`0b`) hoặc vượt `i64`.",
+                "Kiểm lại chữ số; vượt `i64` thì dùng `float` hoặc chuỗi và parse tường minh.",
+            ),
+            Lang::En => (
+                "Malformed numeric literal (`_`, `0x`/`0b`) or a value outside `i64`.",
+                "Check the digits; for values beyond `i64`, use `float` or a string and parse explicitly.",
+            ),
+            Lang::Ja => (
+                "数値リテラルの書式（`_`、`0x`/`0b`）が不正、または `i64` の範囲外です。",
+                "桁を確認します。`i64` を超える場合は `float` か文字列にして明示的に parse します。",
+            ),
+        },
+        "VS0109" => match lang {
+            Lang::Vi => (
+                "Thụt lề không nhất quán (tab/khoảng trắng) hoặc DEDENT không khớp mức khối trước.",
+                "Dùng nhất quán 4 khoảng trắng; chạy `vis fmt --write`; kiểm khối lồng nhau.",
+            ),
+            Lang::En => (
+                "Indentation is inconsistent (tabs/spaces) or a DEDENT does not match an outer block level.",
+                "Use a consistent 4 spaces; run `vis fmt --write`; check nested blocks.",
+            ),
+            Lang::Ja => (
+                "インデント（タブ/空白）が不統一、または DEDENT が外側のブロック階層と一致しません。",
+                "4 つの空白で統一し、`vis fmt --write` を実行してから入れ子ブロックを確認します。",
+            ),
+        },
+        "VS0302" => match lang {
+            Lang::Vi => (
+                "Hai khai báo cùng tên trong một phạm vi (hàm, biến, record, module…).",
+                "Đổi tên hoặc gộp; tệp có `main` không được có `test fn` (cũng là trùng phạm vi).",
+            ),
+            Lang::En => (
+                "Two declarations share a name in the same scope (function, variable, record, module…).",
+                "Rename or merge them; a file with `main` cannot also contain `test fn` (same scope).",
+            ),
+            Lang::Ja => (
+                "同じスコープで同名の宣言が重複しています（関数・変数・レコード・モジュールなど）。",
+                "名前を変えるか統合します。`main` のあるファイルに `test fn` は置けません（同じスコープ）。",
+            ),
+        },
+        "VS0303" => match lang {
+            Lang::Vi => (
+                "Tên kiểu không có trong phạm vi: sai chính tả, thiếu `use`, hoặc chưa khai `type`.",
+                "Khai `type Ten …` hoặc `use` đúng; kiểu dựng sẵn: `int`/`float`/`str`/`bool`/`bytes`/`list`/`map`/`set`/`Option`/`Result`/`Json`.",
+            ),
+            Lang::En => (
+                "The type name is not in scope: typo, missing `use`, or no `type` declaration.",
+                "Declare `type Name …` or add the right `use`; built-ins include `int`/`float`/`str`/`bool`/`bytes`/`list`/`map`/`set`/`Option`/`Result`/`Json`.",
+            ),
+            Lang::Ja => (
+                "型名がスコープにありません。綴り間違い、`use` の不足、または `type` 宣言なしです。",
+                "`type 名前 …` を宣言するか正しい `use` を追加します。組込み型は `int`/`float`/`str`/`bool`/`bytes`/`list`/`map`/`set`/`Option`/`Result`/`Json` です。",
+            ),
+        },
+        "VS0403" => match lang {
+            Lang::Vi => (
+                "Truy cập trường/phương thức/kiểu không tồn tại trên giá trị.",
+                "Kiểm tên; phân biệt `m[\"k\"]` (map) với `r.k` (record); tra `vis doc --std` cho phương thức.",
+            ),
+            Lang::En => (
+                "A field, method or type does not exist on the value.",
+                "Check the name; use `m[\"k\"]` for maps and `r.k` for records; see `vis doc --std` for methods.",
+            ),
+            Lang::Ja => (
+                "値に存在しないフィールド・メソッド・型を参照しています。",
+                "名前を確認します。map は `m[\"k\"]`、record は `r.k` を使い分け、メソッドは `vis doc --std` で調べます。",
+            ),
+        },
+        "VS0413" => match lang {
+            Lang::Vi => (
+                "Gán lại vào biến khai `let` (bất biến).",
+                "Đổi khai báo đầu tiên sang `var x = …` nếu cần gán lại; `let` chỉ gán một lần.",
+            ),
+            Lang::En => (
+                "Assignment to a binding declared with `let` (immutable).",
+                "Declare it as `var x = …` when it must change; `let` binds once.",
+            ),
+            Lang::Ja => (
+                "`let` で宣言した不変束縛への代入です。",
+                "再代入が必要なら `var x = …` で宣言します。`let` は一度だけ束縛します。",
+            ),
+        },
+        "VS0501" => match lang {
+            Lang::Vi => (
+                "Phép toán/tính năng chưa hỗ trợ ở runtime, hoặc lỗi kiểu lọt qua `vis check`.",
+                "Đọc câu lỗi; viết cách tương đương; chạy `vis check`; với std, dùng đúng method/đối số.",
+            ),
+            Lang::En => (
+                "An operation or feature is unsupported at runtime, or a type error slipped past `vis check`.",
+                "Read the message; rewrite equivalently; run `vis check`; for std calls, use the documented method/arguments.",
+            ),
+            Lang::Ja => (
+                "実行時に未対応の演算・機能か、`vis check` を通過した型エラーです。",
+                "メッセージを読み、同等の書き方に変え、`vis check` を実行します。std は正しいメソッド/引数を使います。",
+            ),
+        },
+        "VS0503" => match lang {
+            Lang::Vi => (
+                "Chỉ số ngoài phạm vi list/str/bytes (âm hoặc ≥ `len`).",
+                "Kiểm `len` trước; dùng `xs.get(i)` (trả `Option`) hoặc `str.slice`; đừng dựa vào chỉ số cuối.",
+            ),
+            Lang::En => (
+                "Index out of range for a list/str/bytes (negative or ≥ `len`).",
+                "Check `len` first; use `xs.get(i)` (returns `Option`) or `str.slice`; do not assume the last index.",
+            ),
+            Lang::Ja => (
+                "list/str/bytes のインデックスが範囲外です（負数または `len` 以上）。",
+                "先に `len` を確認し、`xs.get(i)`（`Option`）や `str.slice` を使います。末尾の添字を仮定しないでください。",
+            ),
+        },
+        "VS0507" => match lang {
+            Lang::Vi => (
+                "Cộng/nhân/parse vượt `i64`; ViScript không wrap.",
+                "Dùng `float` nếu chấp nhận sai số; kiểm trước khi cộng; `list.sum` báo tràn thay vì wrap.",
+            ),
+            Lang::En => (
+                "Addition/multiplication/parse overflowed `i64`; ViScript does not wrap.",
+                "Use `float` if precision loss is acceptable; check before adding; `list.sum` reports overflow instead of wrapping.",
+            ),
+            Lang::Ja => (
+                "加算・乗算・parse が `i64` を超えました。ViScript はラップしません。",
+                "精度損失を許容できるなら `float` を使い、加算前に確認します。`list.sum` はラップせずオーバーフローを報告します。",
+            ),
+        },
+        "VS0601" => match lang {
+            Lang::Vi => (
+                "Tên lệnh không có trong bảng chữ ký (`cmd`/`builtin`/`extern`).",
+                "Khai báo lệnh đúng, `use` module chứa lệnh, hoặc kiểm chính tả; `vis doc` xem chữ ký.",
+            ),
+            Lang::En => (
+                "The command name is not in the signature table (`cmd`/`builtin`/`extern`).",
+                "Declare the command, `use` the module that provides it, or fix the spelling; see `vis doc` for signatures.",
+            ),
+            Lang::Ja => (
+                "コマンド名がシグネチャ表（`cmd`/`builtin`/`extern`）にありません。",
+                "コマンドを宣言するか、提供するモジュールを `use` するか、綴りを直します。シグネチャは `vis doc` で確認できます。",
+            ),
+        },
         _ => return None,
     };
     Some(LongHelp { cause, fix })
