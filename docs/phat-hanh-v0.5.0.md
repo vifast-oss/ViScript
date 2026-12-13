@@ -271,9 +271,10 @@ git rev-parse HEAD > /home/ps/vislogs/release-v0.5.0/assets-origin.sha   # marke
 ```
 
 Chạy lắp lại lên `--out` đã tồn tại cần xoá thư mục cũ hoặc thêm `--force` — lưu ý
-`--force` vẫn **từ chối** khi `--out` chứa thư mục con (kể cả `assets.tmp.*` sót cạnh
-bên của lần lắp đứt) hoặc tệp lạ ngoài tập 13 asset + `SHA256SUMS`: khi đó
-`rm -rf` thư mục `--out` cũ (và `assets.tmp.*` sót) bằng tay rồi lắp lại.
+`--force` vẫn **từ chối** khi `--out` chứa thư mục con bên trong hoặc tệp lạ ngoài tập
+12 asset + `SHA256SUMS` (= 13 mục): khi đó `rm -rf` thư mục `--out` cũ bằng tay rồi
+lắp lại (thư mục tạm anh em `assets.tmp.<pid>` sót cạnh `--out` không chặn lắp mới,
+chỉ cần dọn vệ sinh).
 Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure của
 `.vsix`, date; người chạy **không** sửa `date` tay, không tự sinh/sửa
 `SHA256SUMS` (assembler tự sinh file này rồi `sha256sum -c` ở trên tự đối chiếu).
