@@ -101,7 +101,7 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   `:load` phụ thuộc) mất qua lượt do REPL phát lại prefix; gán cấp tệp + `let`/`var`/`fn` vẫn
   giữ. Cần API state bền ở `vis-interp` (`ST-824b-*.md`), đã ghi `docs/cli.md` + QUEUE.
 - **HOF soundness (`ST-815` `be1f29ed`)**: `map`/`and_then`/`map_err`/`filter`/`any`/`all`/`find`
-  nay kiểm tham số closure/hàm với phần tử; `and_then`/`map_err` chú thích sai không còn trả
+  nay kiểm tham số closure/hàm với phần tử; `and_then`/`map_err` chú thích sai (với kiểu đã suy được) không còn trả
   payload sai kiểu, non-fn đỏ tĩnh `VS0412`. Còn hạn chế đã biết: `E`/elem `Unknown`
   (`Ok(1).map_err((e:int)=>e)` nguyên văn) vẫn xanh vì chưa suy được kiểu; generic `T` trần
   và `Unknown` lồng được carve (không kiểm lại lúc instantiation — nợ chung của tyck generic);

@@ -212,5 +212,21 @@ lặp lại.
 - **Trap runtime** (`VS05xx`) vẫn tiếng Việt (chưa có `MsgId`); xem
   [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
+## 12. Hạn chế công cụ/runtime đã biết (`v0.5.0`)
+
+- **REPL**: đột biến phát sinh bên trong biểu thức/lệnh trần (`inc()`, `for` cộng dồn) chỉ có
+  giá trị trong lượt; gán cấp tệp và `let`/`var`/`fn` vẫn giữ (xem `ST-824`, `docs/cli.md` §6).
+- **LSP quick-fix `VS0402`**: dò văn bản thuần nên có thể sinh mã hỏng với arm nhiều dòng,
+  comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách hoặc CRLF; kiểm lại mã sinh ra
+  trước khi nhận cho tới khi bản CST được vá (xem `R160` §5).
+- **CSPRNG trên Windows**: `crypto.random_bytes`/`random_token`/`uuid_v4` mới có host Unix;
+  trên host Windows trap `VS0604` — dùng `rand.*` (PRNG, không bảo mật) nếu chấp nhận được.
+- **`visup update`**: nhận **tên kênh** (`stable`/`beta`/`nightly`); gọi trần có thể lấy
+  `default_toolchain` dạng số phiên bản và 404 (`channel-0.4.0.json`), hiện chỉ `stable` có asset.
+- **WASI**: `vis-targets --wasm` còn 5 ca lệch oracle cũ (đã có patch 5 dòng chờ QA/A0);
+  không phải hồi quy runtime.
+- **Chẩn đoán đa ngữ**: chỉ 7 mã + 5 mẫu có `MsgId`; biến thể chưa có mẫu fallback tiếng Việt
+  (trap `VS05xx` cũng vậy).
+
 Xem thêm: [`getting-started.md`](getting-started.md), [`cli.md`](cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).
