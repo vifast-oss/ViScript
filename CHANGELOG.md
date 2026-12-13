@@ -60,7 +60,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 - **`vis repl :doc`** (`ST-710`, `VD-761`): tra chữ ký `std.*`/builtin/method ngay trong phiên (vd `:doc str.split`, `:doc map.entries`); dùng chung bộ in kiểu `vis_hir::stdlib::ten_ty` với test đóng băng `API-STD.txt`.
 
-- **`map.entries` / `map.from_entries`** (`ST-705`/`ST-706`, `VD-756`/`VD-757`): `m.entries()` trả `list[tuple[K, V]]` theo **thứ tự chèn** (method-only); `map.from_entries(pairs)` là **nghịch đảo**, khoá trùng **last-wins** giữ vị trí chèn đầu, dựng O(n) qua `VisMap::from_pairs`. Tyck buộc được biến kiểu trong `tuple` ở **vị trí tham số** (trước chỉ xử lý ở vị trí trả). Sổ phương thức `60 → 61` (docs **62** gồm `show()`), API-STD `400 → 401`, vẫn 27 module; test parity + chặn sai kiểu/sai độ dài.
+- **`map.entries` / `map.from_entries`** (`ST-705`/`ST-706`, `VD-756`/`VD-757`): `m.entries()` trả `list[tuple[K, V]]` theo **thứ tự chèn** (method-only); `map.from_entries(pairs)` là **nghịch đảo**, khoá trùng **last-wins** giữ vị trí chèn đầu, dựng O(n) qua `VisMap::from_pairs`. Tyck buộc được biến kiểu trong `tuple` ở **vị trí tham số** (trước chỉ xử lý ở vị trí trả). Sổ phương thức `60 → 61` (docs **82** gồm `show()` + Option/Result), API-STD `400 → 401`, vẫn 27 module; test parity + chặn sai kiểu/sai độ dài.
 
 - **`vis watch`** (`ST-704`, `VD-755`): `vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…]` — polling metadata + debounce, chạy lại **cùng binary `vis`**, thông báo watcher ra stderr; `--once` trả mã thoát lệnh con cho CI; `test` nhận thư mục còn `check`/`run` cần tệp (thư mục ⇒ exit 2 nêu rõ). Không thêm dependency/`unsafe`, không đổi API/VBC1.
 

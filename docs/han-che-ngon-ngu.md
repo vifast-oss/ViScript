@@ -74,8 +74,9 @@ Còn hạn chế: **tự ép** `T` trần → `dyn Trait` (mục 9). Bound `T: T
 
 ## 3. Chuỗi `"..."` có nội suy `{expr}` — JSON inline dễ lỗi
 
-`"{\"a\":1}"` báo `VS0412` vì `:` trong JSON bị hiểu là `{expr:spec}`; spec `1` không
-hợp lệ cho `str` (số `{42:1}` thì chạy được từ `ST-819`). Gợi ý của chẩn đoán nêu hai cách đúng:
+`"{\"a\":1}"` báo `VS0412` vì `:` trong JSON bị hiểu là `{expr:spec}` và heuristic `ST-784`
+coi spec **toàn chữ số** trên **literal chuỗi** là JSON (`{42:1}` thì chạy được từ `ST-819`).
+Gợi ý của chẩn đoán nêu hai cách đúng:
 
 ```python
 fn main():

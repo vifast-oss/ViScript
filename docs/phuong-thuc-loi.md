@@ -29,6 +29,8 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 | `set[T]` | 13 | `len` `is_empty` `has` `add` `remove` `union` `intersect` `diff` `symmetric_diff` `is_subset` `is_superset` `to_list` `stream` |
 | `stream[T]` | 8 | `map` `filter_map` `filter` `take` `skip` `collect` `count` `first` |
 | `Chan[T]` | 5 | `send` `recv` `recv_timeout` `send_timeout` `close` |
+| `Option[T]` | 9 | `is_some` `is_none` `unwrap_or` `unwrap_or_else` `map` `and_then` `filter` `ok_or` `expect` |
+| `Result[T, E]` | 11 | `is_ok` `is_err` `ok` `err` `unwrap_or` `unwrap_or_else` `map` `map_err` `and_then` `context` `expect` |
 | `Span` | 1 | `to_str` |
 | `Error` | 1 | `show` |
 | mọi giá trị | 1 | `show` |
