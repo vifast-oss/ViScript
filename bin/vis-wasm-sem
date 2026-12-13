@@ -43,7 +43,7 @@ SEM = ROOT / "test/sem"
 ORACLE = Path(
     os.environ.get("VIS_SEM_ORACLE") or "/home/ps/vislogs/sem-native-baseline.tsv"
 )
-ORACLE_SHA = "482b35c276d76fca9200770f78b3cba891535b09b65dbce0fc52bce6379a308d"
+ORACLE_SHA = "7f3960be9f2669b5d4163b4882fee09789eab931648f7fde0331ff945e61a738"
 
 EXCLUDE_GROUP = {
     "sqlite": "sqlite feature/host không có trên WASI",
