@@ -309,14 +309,50 @@ impl<'a> Lexer<'a> {
         });
     }
 
-    /// Dòng kế có bắt đầu bằng `|>` không (bỏ qua khoảng trắng/dòng trống) — §4.5.
+    /// Dòng kế có bắt đầu bằng `|>` (mọi chế độ) hoặc `.`/`?.` **chấm phương thức** (chỉ
+    /// `Mode::Script`) không — bỏ qua khoảng trắng, dòng trống và dòng chú thích — §4.5.
+    ///
+    /// **ST-820**: nối dòng cho chuỗi `.method()` / `?.method()`. Chỉ nối khi sau `.`/`?.` là
+    /// ký tự mở đầu định danh, nên `..`/`..=`/`...`, `./util` và `.5` **không** bị nối; chế độ
+    /// lệnh (`.vish`) giữ nguyên vì `./script`/`.hidden` là đường dẫn/tên tệp.
     pub(super) fn peek_join_next(&self) -> bool {
         let bytes = self.src.as_bytes();
         let mut j = self.i + 1;
         while j < bytes.len() && matches!(bytes[j], b' ' | b'\t' | b'\r' | b'\n') {
             j += 1;
         }
-        self.src[j..].starts_with("|>")
+        if self.src[j..].starts_with("|>") {
+            return true;
+        }
+        if self.mode != Mode::Script {
+            return false;
+        }
+        // Bỏ qua các dòng chỉ có chú thích (`#` tới hết dòng) để `.m()` ngay sau chú thích
+        // vẫn nối — chú thích không phát `NEWLINE` nên không tự đặt `joined`.
+        loop {
+            if j < bytes.len() && bytes[j] == b'#' {
+                while j < bytes.len() && bytes[j] != b'\n' {
+                    j += 1;
+                }
+                while j < bytes.len() && matches!(bytes[j], b' ' | b'\t' | b'\r' | b'\n') {
+                    j += 1;
+                }
+            } else {
+                break;
+            }
+        }
+        let rest = &self.src[j..];
+        let after = if let Some(r) = rest.strip_prefix("?.") {
+            r
+        } else if rest.starts_with('.') && !rest.starts_with("..") {
+            &rest[1..]
+        } else {
+            return false;
+        };
+        after
+            .chars()
+            .next()
+            .is_some_and(|c| c == '_' || unicode_ident::is_xid_start(c))
     }
 
     pub(super) fn finish(&mut self) {

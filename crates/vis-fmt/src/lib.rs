@@ -256,7 +256,7 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
             }
             // Dòng nối: trong ngoặc hoặc bắt đầu bằng `|>` ⇒ giữ thụt lề gốc (chỉ đổi tab ở
             // phần thụt lề, VD-39 không canh biểu thức ở vòng 1).
-            if bracket_depth > 0 || t.text == "|>" {
+            if bracket_depth > 0 || matches!(t.text.as_str(), "|>" | "." | "?.") {
                 let tail = &gap[gap.rfind('\n').map_or(0, |k| k + 1)..];
                 dst.push_str(&tail.replace('\t', "    "));
             } else {

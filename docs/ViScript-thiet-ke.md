@@ -142,7 +142,9 @@ Phụ lục B. Chương trình mẫu
   2. **Chuỗi nhiều dòng** (`"""..."""`, `r"""..."""`) được nuốt **trọn** thành một token **trước** khi tính cột, nên nội dung ở cột 0 không đóng khối và không sinh `DEDENT`.
   3. **Trong `()`, `[]`, `{}`** tắt `INDENT`/`DEDENT`: xuống dòng tự do, không sinh `NEWLINE` có nghĩa.
   4. **`DEDENT` ngầm** ở `EOF` và ở **cuối mỗi input REPL** (dán khối nhiều dòng vào shell rồi Enter là hết khối).
-- **Nối dòng bằng `|>`:** một dòng bắt đầu bằng `|>` ở **độ sâu ngoặc 0** được nối với dòng trước (không sinh `NEWLINE`). Đây là ngoại lệ **duy nhất** của luật "xuống dòng ngoài ngoặc chỉ sau dấu `:`" (QD §7.4).
+- **Nối dòng bằng `|>`:** một dòng bắt đầu bằng `|>` ở **độ sâu ngoặc 0** được nối với dòng trước (không sinh `NEWLINE`). Đây là **một** ngoại lệ của luật "xuống dòng ngoài ngoặc chỉ sau dấu `:`" (QD §7.4);
+**ST-820** thêm ngoại lệ thứ hai: dòng bắt đầu bằng `.`/`?.` + tên (chấm phương thức) ở chế độ
+script được nối, trừ `..`/`...`/`./` và chế độ lệnh `.vish`. SPEC-lex cần Agent 0 cập nhật.
 - CST giữ **độ rộng thụt lề gốc** (để `vis fmt` lossless); AST/HIR chỉ giữ cấu trúc khối.
 
 ### 2.3 Chú thích

@@ -1,0 +1,19 @@
+type User:
+    name: str
+    tags: list[str]
+
+fn main():
+    let xs = [1, -2, 3, -4]
+    let ys = xs
+        .filter(x => x > 0)
+        .map(x => x * 2)
+    print(ys)
+    let s = "abc"
+    print(s
+        .upper())
+    let u: User? = Some({name: "an", tags: ["x"]})
+    print(u
+        ?.name)
+    print(xs
+        # chú thích giữa chuỗi vẫn nối
+        .len())
