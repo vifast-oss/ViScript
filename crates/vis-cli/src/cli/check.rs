@@ -47,9 +47,10 @@ struct ChanDoanCheck {
     /// chẩn đoán** (span gợi ý thường hẹp hơn span chẩn đoán, vd tên phương thức).
     /// Box giữ `Err` nhỏ (clippy `result_large_err`) — cùng lý do `Diagnostic.suggestion`.
     suggestion: Option<Box<GoiYSua>>,
-    /// **ST-825**: mẫu câu đa ngữ (giữ nguyên khi `lang = vi`).
+    /// **ST-825**: mẫu câu đa ngữ (giữ nguyên khi `lang = vi`). `args` boxed để `Result`
+    /// không phình (`clippy::result_large_err`).
     msg_id: Option<vis_diag::MsgId>,
-    args: Vec<String>,
+    args: Option<Box<[String]>>,
 }
 
 /// **ST-741 (VD-775)** — gợi ý sửa đã quy về toạ độ dòng/cột để `check --json` phát ra.
@@ -175,7 +176,7 @@ fn check_mode(path: &str, cho_ngoai: bool, kiem_kieu: bool) -> Result<(), ChanDo
             severity: "error",
             suggestion: None,
             msg_id: None,
-            args: Vec::new(),
+            args: None,
         });
     }
     let loaded = modules::load_full(path, cho_ngoai, kiem_kieu).map_err(loi_nap)?;
@@ -200,7 +201,7 @@ fn loi_nap(e: modules::LoadError) -> ChanDoanCheck {
         severity: "error",
         suggestion: None,
         msg_id: None,
-        args: Vec::new(),
+        args: None,
     }
 }
 
@@ -257,7 +258,11 @@ fn check_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Result<
         severity: severity_cua(d.code.severity),
         suggestion: None,
         msg_id: d.msg_id,
-        args: d.args.clone(),
+        args: if d.args.is_empty() {
+            None
+        } else {
+            Some(d.args.clone().into_boxed_slice())
+        },
     })
 }
 
@@ -306,7 +311,7 @@ fn ket_qua_loi(path: &str, msg: String) -> KetQuaCheck {
             severity: "error",
             suggestion: None,
             msg_id: None,
-            args: Vec::new(),
+            args: None,
         }],
     }
 }
@@ -380,7 +385,11 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
             severity: severity_cua(d.code.severity),
             suggestion,
             msg_id: d.msg_id,
-            args: d.args.clone(),
+            args: if d.args.is_empty() {
+                None
+            } else {
+                Some(d.args.clone().into_boxed_slice())
+            },
         });
     }
     let files = thu_tu
@@ -471,7 +480,8 @@ fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool, lang: Lang) -> ExitCode
                 x.col,
                 x.severity,
                 json_esc::esc(&match x.msg_id {
-                    Some(id) => vis_diag::render_msg(id, &x.args, lang, &x.msg),
+                    Some(id) =>
+                        vis_diag::render_msg(id, x.args.as_deref().unwrap_or(&[]), lang, &x.msg),
                     None => x.msg.clone(),
                 })
             ));
@@ -525,7 +535,7 @@ fn dong_not_ok(n: usize, path: &str, d: &ChanDoanCheck, lang: vis_diag::Lang) ->
     };
     // Lỗi **đọc tệp** giữ nguyên định dạng cũ: `# không đọc được: …` (không mã).
     let msg = match d.msg_id {
-        Some(id) => vis_diag::render_msg(id, &d.args, lang, &d.msg),
+        Some(id) => vis_diag::render_msg(id, d.args.as_deref().unwrap_or(&[]), lang, &d.msg),
         None => d.msg.clone(),
     };
     let dong = if msg.starts_with("không đọc được") {
