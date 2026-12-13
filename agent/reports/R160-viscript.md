@@ -75,7 +75,7 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   sau khi bổ sung 19 tên còn thiếu (`051dfaaa`).
 - **Tag/release vẫn PAUSED** (`VD-600`/`VD-640`/`VD-601`): chưa tạo `v0.5.0`, chưa push tag,
   chưa `gh release`; link tải/vsix trong README vẫn trỏ bản phát hành thật `v0.4.0`.
-  `vis-release --dry-run` chỉ sinh `vis` + archive 3 triple + `channel-stable.json`; 14 asset
+  `vis-release --dry-run` chỉ sinh `vis` + archive 3 triple + `channel-stable.json`; 13 asset
   `v0.4.0` (visup 4 triple, `.vsix`, `install.sh/.ps1`, `SHA256SUMS`) vẫn phải đóng gói tay —
   rà `date` trong channel mới (mặc định `1970-01-01`) trước khi phát hành.
 - Pre-Freeze 3-OS: `ps` xanh. **macOS `mps` chạy được** qua Tailscale (`mps@mps`/`root@mps`):
@@ -92,7 +92,7 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   test 0 failed + `host_conformance` + `vis-targets` core 49/0, sqlite 48/1 EXPECTED_RED.
 - **3-OS đủ bằng chứng**: Linux `gate-final-r160.log`/`vis-diff-final-r160.log`/
   `parity-final-r160.log`; macOS `gate-macos-full5.log` (mã `007cb5ab`, docs sau chỉ đổi chữ);
-  Windows `gate-windows-full3.log` (`cb4c6b62`). `main` đang **ahead `origin` 61 commit
+  Windows `gate-windows-full3.log` (`cb4c6b62`). `main` đang **ahead `origin` hơn 60 commit
   (chưa push)**. Tag/release vẫn PAUSED; đây là bằng chứng Pha Phát hành, không phải lỗi mã.
 
 ## 5. Ghi nợ & giới hạn đã biết
