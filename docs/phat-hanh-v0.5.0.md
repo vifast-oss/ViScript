@@ -56,7 +56,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 
 ```sh
 set -eo pipefail
-unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
+unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH VIS_GATE_WINDOWS_REMOTE VIS_GATE_WINDOWS_REPO VIS_GATE_WINDOWS_TMPDIR VIS_GATE_MACOS_REMOTE VIS_GATE_MACOS_TARGET VIS_GATE_MACOS_LOCK_TIMEOUT VIS_GATE_MACOS_REPO CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
 test "$(git rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" \
   || { echo "HEAD lệch FROZEN_SHA — dừng"; exit 1; }
 ./vis-dev gate --fast </dev/null
@@ -93,6 +93,7 @@ scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:vislogs/release-v0.5.0/FR
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:vislogs/release-v0.5.0/FROZEN_SHA
 # checkout trên từng máy (dòng git fetch/checkout chạy trên ps chỉ đồng bộ ps):
 cd /home/ps/ViScript && git fetch origin && git checkout "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
+test "$(git rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
 bin/vis-remote mps -- bash -lc 'cd ~/dvchd/ViScript && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 bin/vis-remote psvn -- bash -lc 'cd /c/Users/ps/viscript-moi && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 # Cây sạch đúng HEAD trên từng máy trước khi build (HEAD khớp chưa đủ — cây bẩn vẫn build ra 0.5.0):
@@ -226,7 +227,7 @@ test -s /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 tail -20 /home/ps/vislogs/release-v0.5.0/gate-windows-full.log | grep -q "vis-remote-exit=0"
 grep -q "$FROZEN_EXPECTED" /home/ps/vislogs/release-v0.5.0/gate-macos-full.log
 grep -q "$(printf %s "$FROZEN_EXPECTED" | cut -c1-12)" /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
-python3 -c "import json;d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'));assert d['version']=='0.5.0' and d['date']!='1970-01-01', d"
+python3 -c "import json,datetime;d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'));assert d['version']=='0.5.0' and d['date']==datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'), d"
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS >/dev/null)
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
 git push origin v0.5.0
