@@ -152,6 +152,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
 - Validate JSON đầu vào cho API (`400`/`422`, lỗi theo `field`):
   [`docs/huong-dan-api-validate.md`](huong-dan-api-validate.md).
+- Chạy việc định kỳ (fixed-rate, khoá chống chồng, systemd timer/cron):
+  [`docs/huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md).
 - Nhập CSV vào SQLite (upsert theo khoá, một transaction, rollback):
   [`docs/huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md).
 - Migration SQLite (bảng `migration`, transaction, idempotent):

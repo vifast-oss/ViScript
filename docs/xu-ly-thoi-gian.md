@@ -5,6 +5,9 @@
 và **chỉ dùng UTC** — chưa có kiểu `datetime`, múi giờ địa phương hay DST. Trang này gom cách
 dựng mốc, định dạng, đọc lại, đo khoảng và các bẫy thường gặp.
 
+Chạy việc định kỳ (fixed-rate, khoá chống chồng, timer/cron):
+[`huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md).
+
 ## 1. Dựng mốc với `from_utc`
 
 `time.from_utc(năm, tháng, ngày, giờ, phút, giây, ms)` kiểm từng thành phần và trả

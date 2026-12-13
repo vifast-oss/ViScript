@@ -23,6 +23,7 @@
 | [`huong-dan-api-validate.md`](huong-dan-api-validate.md) | Hướng dẫn validate JSON đầu vào: `{error, field}`, 400/422/201, trim/độ dài/miền, curl, bẫy. |
 | [`huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md) | Hướng dẫn đầu-cuối nhập CSV vào SQLite: upsert theo khoá, một transaction, rollback, kiểm thử shell, bẫy. |
 | [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md) | Hướng dẫn migration SQLite: bảng `migration`, transaction, idempotent, baseline DB cũ, bẫy. |
+| [`huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md) | Hướng dẫn chạy việc định kỳ: fixed-delay vs fixed-rate, khoá `fs.mkdir` chống chồng, systemd timer/cron, bẫy. |
 | [`huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md) | Hướng dẫn gọi API phân trang: `next`/cursor, trần trang, `url.join`, lỗi giữa chừng, SSRF, kiểm thử shell. |
 | [`huong-dan-cli-todo.md`](huong-dan-cli-todo.md) | Hướng dẫn đầu-cuối CLI: `add/list/done/rm`, JSON `derives`, `proc.exit`, kiểm thử shell, bẫy `push`. |
 | [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) | Hướng dẫn đầu-cuối webhook idempotent: `Idempotency-Key` + SQLite `INSERT OR IGNORE`, 201/200/400, kiểm thử shell, bẫy. |
