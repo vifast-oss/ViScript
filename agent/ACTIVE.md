@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-863` · **`v0.5.0` ĐÃ PHÁT HÀNH LATEST (2026-12-13) · Sóng kế tiếp: Sóng W Web UI/UX & Đa ngữ VI/EN/JA (`ST-829..834`) · API-STD 419/27 module · `1363` QUEUE (cuối `ST-828` DONE) · cổng `VD-289` phát triển kiến trúc**)
+# Trạng thái hiện hành ViScript (`VD-863` · **`v0.5.0` ĐÃ PHÁT HÀNH LATEST (2026-12-13) · Sóng kế tiếp: Sóng W Web UI/UX & Đa ngữ VI/EN/JA (`ST-829..834`) · API-STD 419/27 module · `1369` QUEUE (cuối `ST-834` DONE) · cổng `VD-289` phát triển kiến trúc**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + [`CHI-THI-WEB-VA-DA-NGU-v0.5.md`](CHI-THI-WEB-VA-DA-NGU-v0.5.md) + [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,7 +28,7 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | tip **R161 + `VD-863`** (`ST-811..828` DONE, `v0.5.0` Latest 2026-12-13) | **ỔN ĐỊNH · `v0.5.0` LATEST** | **`v0.5.0` đã phát hành công khai** (tag + GitHub Release Latest + 13 asset kiểm sống, `30cc4b38`, [`R161-viscript.md`](reports/R161-viscript.md)); `SO-NO = 0/246`, `1363` QUEUE, `API-STD = 419/27`, WASI sem **390/390**. Ưu tiên kế tiếp (`VD-863`): Agent 2 triển khai **Sóng W (`ST-829..834`)** theo [`CHI-THI-WEB-VA-DA-NGU-v0.5.md`](CHI-THI-WEB-VA-DA-NGU-v0.5.md) (Web UI/UX ưu tiên Tải xuống & Chạy thử đầu trang + Web/README/Tài liệu `VI`/`EN`/`JA`), rồi sang `v0.5.1` (`ST-835..837`) theo [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md). |
+| **`main`** | tip **R161 + `VD-863`** (`ST-811..828` DONE, `v0.5.0` Latest 2026-12-13) | **ỔN ĐỊNH · `v0.5.0` LATEST** | **`v0.5.0` đã phát hành công khai** (tag + GitHub Release Latest + 13 asset kiểm sống, `30cc4b38`, [`R162-viscript.md`](reports/R162-viscript.md)); `SO-NO = 0/246`, `1369` QUEUE, `API-STD = 419/27`, WASI sem **390/390**. Ưu tiên kế tiếp (`VD-863`): Agent 2 triển khai **Sóng W (`ST-829..834`)** theo [`CHI-THI-WEB-VA-DA-NGU-v0.5.md`](CHI-THI-WEB-VA-DA-NGU-v0.5.md) (Web UI/UX ưu tiên Tải xuống & Chạy thử đầu trang + Web/README/Tài liệu `VI`/`EN`/`JA`), rồi sang `v0.5.1` (`ST-835..837`) theo [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md). |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
