@@ -366,7 +366,7 @@ impl<'a> Lowerer<'a> {
                     if target.is_none() && t.kind == Kind::Ident {
                         let span = t.span;
                         let name = t.text.clone();
-                        target = Some(self.lower_var_use(&name, span));
+                        target = Some(self.lower_var_use(&name, span, None));
                     } else if t.kind == Kind::Punct && t.text != "=" {
                         op_text.push_str(&t.text);
                     }

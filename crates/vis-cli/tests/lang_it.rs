@@ -146,6 +146,8 @@ mod st549_ctor_infer;
 mod st821_toantu_in;
 #[path = "lang_it/st822_slice.rs"]
 mod st822_slice;
+#[path = "lang_it/st823_ctor_enum.rs"]
+mod st823_ctor_enum;
 #[path = "lang_it/stream_v20.rs"]
 mod stream_v20;
 #[path = "lang_it/vd_208.rs"]

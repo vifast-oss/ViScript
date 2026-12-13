@@ -817,7 +817,10 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Hạ **một lần dùng tên giá trị**: phân giải + `VS0301` theo chính sách.
-    pub(crate) fn lower_var_use(&mut self, name: &str, span: Span) -> HExpr {
+    ///
+    /// **ST-823**: `expect` là `Enum` và tên khớp đúng một **unit variant** chưa bind ⇒
+    /// `HExpr::EnumLit` (`let m: Mau = Do`, `f(Do)`); `resolve` vẫn **thắng** trước.
+    pub(crate) fn lower_var_use(&mut self, name: &str, span: Span, expect: Option<&Type>) -> HExpr {
         match self.resolve(name) {
             Some(sym) => HExpr::Var {
                 name: name.to_string(),
@@ -825,6 +828,9 @@ impl<'a> Lowerer<'a> {
                 span,
             },
             None => {
+                if let Some(e) = self.unit_variant_theo_expect(name, span, expect) {
+                    return e;
+                }
                 // **ST-130 (VD-124)**: tên **module `std`** đã `use` (`fs`, `net`, …) không phải biến —
                 // nó là **tiền tố** của lời gọi `fs.exists(…)` nên phải **im lặng** cả dưới Strict.
                 // Trước ST-130, tệp vừa `use pkg.*` (⇒ Strict) vừa `use std.fs` bị `VS0301` ở `fs`,
@@ -878,7 +884,12 @@ impl<'a> Lowerer<'a> {
                             "True" => "tên không tồn tại: `True` — gợi ý: dùng `true` (chữ thường)".to_string(),
                             "False" => "tên không tồn tại: `False` — gợi ý: dùng `false` (chữ thường)".to_string(),
                             "nil" | "undefined" => format!("tên không tồn tại: `{name}` — gợi ý: dùng `None`"),
-                            _ => format!("tên không tồn tại: `{name}`"),
+                            _ => match self.goi_y_unit_variant(name) {
+                                Some(e) => format!(
+                                    "tên không tồn tại: `{name}` — gợi ý: dùng `{e}.{name}`"
+                                ),
+                                None => format!("tên không tồn tại: `{name}`"),
+                            },
                         },
                     };
                     self.diag(&NAME_CODES[0], msg, span);
@@ -890,6 +901,38 @@ impl<'a> Lowerer<'a> {
                 }
             }
         }
+    }
+
+    /// **ST-823** — gợi ý `Enum.BiếnThể` khi `name` là unit variant của **đúng một** enum
+    /// (dùng cho thông điệp `VS0301` khi thiếu kiểu đích). Trùng tên giữa nhiều enum ⇒ `None`.
+    fn goi_y_unit_variant(&self, name: &str) -> Option<String> {
+        let mut ens: Vec<EnumId> = Vec::new();
+        for (n, eid, idx) in &self.variant_index {
+            if n != name {
+                continue;
+            }
+            if !self
+                .tbl
+                .enum_def(*eid)
+                .and_then(|d| d.variants.get(*idx))
+                .is_some_and(|v| v.fields.is_empty())
+            {
+                continue;
+            }
+            if self.sqlvalue_id() == Some(*eid) && !self.sqlite_duoc_thay() {
+                continue;
+            }
+            if !ens.contains(eid) {
+                ens.push(*eid);
+            }
+        }
+        let [eid] = ens.as_slice() else {
+            return None;
+        };
+        self.enum_names
+            .iter()
+            .find(|(_, id)| id == eid)
+            .map(|(n, _)| n.clone())
     }
 
     pub(crate) fn item_sym(&self, name: &str) -> u32 {

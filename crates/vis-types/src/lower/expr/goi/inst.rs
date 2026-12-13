@@ -238,6 +238,55 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// **ST-823** — unit variant trần theo **kiểu đích**: `let m: Mau = Do`, `f(Do)`,
+    /// `return Do`. Chỉ phân giải khi tên chưa bind (caller đã thử `resolve`), `expect` là
+    /// `Enum` và khớp **đúng một** unit variant của họ enum đó (kể cả instantiation generic).
+    pub(crate) fn unit_variant_theo_expect(
+        &self,
+        name: &str,
+        span: Span,
+        expect: Option<&Type>,
+    ) -> Option<HExpr> {
+        let Some(Type::Enum(exp_id)) = expect.map(bo_opt) else {
+            return None;
+        };
+        let mut cands: Vec<(EnumId, usize)> = self
+            .variant_index
+            .iter()
+            .filter(|(n, eid, idx)| {
+                n == name
+                    && self.enum_inst_theo(*eid, expect) == *exp_id
+                    && self
+                        .tbl
+                        .enum_def(*eid)
+                        .and_then(|d| d.variants.get(*idx))
+                        .is_some_and(|v| v.fields.is_empty())
+            })
+            .map(|(_, eid, idx)| (*eid, *idx))
+            .collect();
+        cands.dedup();
+        let [(base_eid, _)] = cands.as_slice() else {
+            return None;
+        };
+        let base_eid = *base_eid;
+        if self.sqlvalue_id() == Some(base_eid) && !self.sqlite_duoc_thay() {
+            return None;
+        }
+        let e_path = self
+            .enum_names
+            .iter()
+            .find(|(_, id)| *id == base_eid)
+            .map(|(n, _)| n.clone())?;
+        Some(HExpr::EnumLit {
+            enum_id: Some(*exp_id),
+            path: vec![e_path],
+            variant: name.to_string(),
+            args: Vec::new(),
+            ty: Type::Enum(*exp_id),
+            span,
+        })
+    }
+
     /// `Circle(1.0)` / `Shape.Circle(1.0)` ⇒ [`HExpr::EnumLit`] khi biến thể **đã khai**.
     pub(crate) fn maybe_enum_lit(
         &mut self,
@@ -250,7 +299,25 @@ impl<'a> Lowerer<'a> {
         match &callee {
             HExpr::Var { name, .. } => {
                 // **R11 (VD-178)**: `U(n: 1)` — dựng bản ghi theo **tên kiểu**.
-                if !named.is_empty() {
+                // **ST-823**: `Config()` rỗng được phép khi **mọi** trường có default — tái dùng
+                // nguyên thân điền default bên dưới; thiếu trường bắt buộc vẫn rơi về `Call` để
+                // tyck giữ nguyên thông điệp VD-260.
+                let rec_item =
+                    self.rec_names
+                        .iter()
+                        .find(|(n, _)| n == name)
+                        .and_then(|(_, rid)| {
+                            self.items.iter().find_map(|it| match it {
+                                vis_hir::hir::HItem::Rec(r) if r.id == *rid => Some(r.clone()),
+                                _ => None,
+                            })
+                        });
+                let duoc_rong = args.is_empty()
+                    && named.is_empty()
+                    && rec_item.as_ref().is_some_and(|r| {
+                        !r.fields.is_empty() && r.fields.iter().all(|f| f.default.is_some())
+                    });
+                if !named.is_empty() || duoc_rong {
                     if name == "RowSet" && !self.sqlite_duoc_thay() {
                         // **VD-241**: `RowSet` thuộc module `std.sqlite` — dựng ngoài phạm vi ⇒
                         // lỗi biên dịch rõ ràng, không âm thầm thành tên lạ.

@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# **ST-823**: `Config()` toàn mặc định + unit variant trần theo kiểu đích.
+type Config:
+    host: str = "localhost"
+    port: int = 8080
+
+enum Mau:
+    Do
+    Xanh
+
+fn f(m: Mau) -> str:
+    match m:
+        Do: return "do"
+        Xanh: return "xanh"
+
+fn lay() -> Mau:
+    return Do
+
+fn main():
+    let c = Config()
+    print(c.host, c.port)
+    let m: Mau = Do
+    print(m)
+    print(f(Do))
+    print(lay())
+    let mo: Mau? = Do
+    print(mo)
+    let xs: list[Mau] = [Do, Xanh]
+    print(xs)

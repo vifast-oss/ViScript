@@ -9,6 +9,8 @@ generic tối giản và các bẫy dựng/pattern hay gặp.
 
 - `type Ten:` + `trường: Kiểu`, giá trị mặc định `= expr`; alias kiểu viết `type Id = int`.
 - Dựng bằng tên: `Ten(ten: "Áo", gia: 120)`; trường có mặc định được bỏ qua.
+- **`Ten()`** rỗng được khi **mọi** trường có mặc định (`ST-823`); còn trường bắt buộc thì vẫn
+  phải nêu tên. Literal ẩn danh `{…}` **không** tự điền mặc định (giữ quyết định VD-263).
 - `a with truong: giá_trị` tạo **bản sao** đổi trường, gốc nguyên; kết quả `with` cần chú thích
   kiểu khi gọi method (`let b: SanPham = a with …`).
 - **`with` lồng cần ngoặc**: `(u with a: 1) with b: 2`; viết `u with a: 1 with b: 2` thì `with`
@@ -37,8 +39,9 @@ fn main():
 
 ## 2. Enum và `match` vét cạn
 
-Variant có payload dựng **vị trí** `Dat(80)`; variant rỗng khi **dựng** phải viết
-`TrangThai.Cho` (trong pattern thì viết trần `Cho`). `match` phải phủ hết variant, nếu không là
+Variant có payload dựng **vị trí** `Dat(80)`; variant rỗng dựng bằng `TrangThai.Cho`, hoặc
+**trần** `Cho` khi vị trí đã có kiểu đích (`let s: TrangThai = Cho`, `f(Cho)`) — `ST-823`.
+Không có kiểu đích thì `VS0301` gợi ý `TrangThai.Cho`; trong pattern vẫn viết trần `Cho`. `match` phải phủ hết variant, nếu không là
 `VS0402`; guard `if` **không** tính là phủ nhánh. Or-pattern `A(x) | B(x)` gộp nhánh.
 
 ```python

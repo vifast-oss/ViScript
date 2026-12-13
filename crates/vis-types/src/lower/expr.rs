@@ -52,7 +52,7 @@ impl<'a> Lowerer<'a> {
             NodeKind::Literal => self.lower_literal(node, expect),
             NodeKind::Ident => {
                 let name = self.text_of(span).to_string();
-                self.lower_var_use(&name, span)
+                self.lower_var_use(&name, span, expect.as_ref())
             }
             NodeKind::BinOp => {
                 let mut lhs_node: Option<&Node> = None;
@@ -365,7 +365,7 @@ impl<'a> Lowerer<'a> {
                         // `{ ten }` — viết tắt `ten: ten`.
                         None => {
                             let n2 = name.clone();
-                            self.lower_var_use(&n2, fspan)
+                            self.lower_var_use(&n2, fspan, want.as_ref())
                         }
                     };
                     if !seen.insert(name.clone()) {

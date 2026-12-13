@@ -86,30 +86,31 @@ include!("../../../../test/doc_excluded.rs");
 // nhật ngữ nghĩa chốt ⇒ mọi khối dịch dòng; toạ độ 16 khối đủ thân dịch: 226→233, 251→258,
 // 303→310, 338→345, 355→362, 421→444, 437→460, 488→511, 512→535, 563→586, 577→600,
 // 599→622, 712→735, 726→749, 1491→1514, 1444→1467. Số kỳ vọng **không đổi** — chỉ toạ độ.
+// **ST-820**: thêm 2 dòng §4.5 (nối dòng `.method()`) ⇒ mọi khối dịch +2.
 const DOC_BLOCKS: [(usize, usize, usize, usize); FULL_BODIED] = [
     // **SỬA KÈM LÝ DO (ST-57)**: `derives Eq, Show` **sinh** `impl` ⇒ +1 item (`HImpl`) và +5
     // khai báo (`User.show` + `self`, `User.eq` + `self` + `other`).
     // **ST-60c**: `enum Shape derives Show` nay **sinh** `impl` thật ⇒ +1 item, +2 sym (show + self).
     // **ST-314a (VD-290)**: A0 đồng bộ bảng crate §14 gọn 1 dòng (net -1) ⇒ hai khối sau
     // dịch -1: 1481 → **1480**, 1528 → **1527**.
-    (233, 7, 0, 15), // type User derives Eq/Show + enum Shape derives Show + alias + newtype
+    (235, 7, 0, 15), // type User derives Eq/Show + enum Shape derives Show + alias + newtype
     // **VD-215 (2026-11-18)**: +12 dòng bảng quy tắc `{…}` sau bảng kiểu ⇒ mọi khối sau dịch +12.
-    (258, 1, 0, 3),  // fn total + rows + r (lambda)
-    (310, 0, 5, 6),  // x, count, a, b, name, age
-    (345, 0, 1, 4),  // r (arm1), r (arm2 = or-pattern dùng chung), w, h
-    (362, 0, 3, 3),  // e, domain, mail (if let)
-    (444, 1, 0, 5),  // greet + name + times + loud + s
-    (460, 0, 1, 3),  // f + x (lambda) + y
-    (511, 1, 0, 4),  // read_config + dir + text + cfg
-    (535, 0, 1, 1),  // cfg (else `return` — VD-263 bỏ binder `err`) — +9 dòng ghi chú VD-222 ở §6.1
-    (586, 0, 3, 2),  // a, b
-    (600, 0, 2, 2),  // counter, inc
-    (622, 0, 0, 0),  // chỉ có `#!` + `#|` (chú thích)
-    (735, 1, 0, 5),  // backup_big + ctx + dir + files + f
-    (749, 1, 0, 7),  // fetch_all + net + urls + s (scope) + tasks + u + t
-    (1527, 1, 0, 4), // tính_tổng + danh_sách + tổng + số
+    (260, 1, 0, 3),  // fn total + rows + r (lambda)
+    (312, 0, 5, 6),  // x, count, a, b, name, age
+    (347, 0, 1, 4),  // r (arm1), r (arm2 = or-pattern dùng chung), w, h
+    (364, 0, 3, 3),  // e, domain, mail (if let)
+    (446, 1, 0, 5),  // greet + name + times + loud + s
+    (462, 0, 1, 3),  // f + x (lambda) + y
+    (513, 1, 0, 4),  // read_config + dir + text + cfg
+    (537, 0, 1, 1),  // cfg (else `return` — VD-263 bỏ binder `err`) — +9 dòng ghi chú VD-222 ở §6.1
+    (588, 0, 3, 2),  // a, b
+    (602, 0, 2, 2),  // counter, inc
+    (624, 0, 0, 0),  // chỉ có `#!` + `#|` (chú thích)
+    (737, 1, 0, 5),  // backup_big + ctx + dir + files + f
+    (751, 1, 0, 7),  // fetch_all + net + urls + s (scope) + tasks + u + t
+    (1529, 1, 0, 4), // tính_tổng + danh_sách + tổng + số
     // **R11 (VD-178)**: khối 1435 (`Entry(path: …)`) nay parse sạch ⇒ thêm vào bảng.
-    (1480, 7, 0, 19), // use ×2 + type Entry + fn main + test fn + ... (đo thật) — moved with VD-222 note
+    (1482, 7, 0, 19), // use ×2 + type Entry + fn main + test fn + ... (đo thật) — moved with VD-222 note
                       // **ST-800**: mẫu Phụ lục B bỏ pipeline `|> sort_by(…)` (nay `VS0401`) ⇒ thêm `let moi`
                       // = +1 khai báo (18 → 19); toạ độ khối không đổi (giữ nguyên số dòng khối).
 ];
