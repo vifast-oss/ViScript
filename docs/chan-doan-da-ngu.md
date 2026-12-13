@@ -133,3 +133,57 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 > tra một lượt; mặc định và `--lang vi|en` giữ nguyên từng byte, `--json` vẫn một dòng.
 > Vẫn **không mở `VIS_LANG`** cho chẩn đoán runtime: câu chi tiết ghép tại chỗ chưa có
 > `MsgId` + tham số, mở sớm sẽ ra bản dịch nửa Việt nửa Anh (xem §3–§4).
+
+## 7. Lỗi **ứng dụng** của bạn: mẫu đa ngữ (khác chẩn đoán biên dịch)
+
+Câu hỏi “mã lỗi cấu hình được ngôn ngữ” thường áp cho **lỗi do ứng dụng của bạn sinh ra**
+(`Error`/`Result`), không chỉ chẩn đoán của trình biên dịch. Mẫu an toàn: giữ **mã ổn định**
+(`E_AUTH`, `E_CFG`) trong log/CI, chỉ dịch **câu thông điệp** theo ngôn ngữ; không dịch chuỗi đã
+ghép. Ví dụ chạy được:
+
+```python
+use std.env
+use std.io
+use std.map
+use std.proc
+use std.str
+
+fn thong_diep(ma: str, lang: str) -> str:
+    let vi = match ma:
+        "E_CFG": "cấu hình không hợp lệ"
+        "E_AUTH": "cần đăng nhập"
+        _: "lỗi không xác định: " + ma
+    let en = match ma:
+        "E_CFG": "invalid configuration"
+        "E_AUTH": "authentication required"
+        _: "unknown error: " + ma
+    let ja = match ma:
+        "E_CFG": "設定が不正です"
+        "E_AUTH": "認証が必要です"
+        _: "不明なエラー: " + ma
+    if lang == "en": en
+    elif lang == "ja": ja
+    else: vi
+
+fn main():
+    for lang in ["vi", "en", "ja", "fr"]:
+        print(thong_diep("E_AUTH", lang))
+```
+
+```text
+cần đăng nhập
+authentication required
+認証が必要です
+cần đăng nhập
+```
+
+Quy tắc:
+
+- **Mã không đổi theo ngôn ngữ**: log/alert/script so `E_AUTH`, không so câu tiếng Việt.
+- **Dịch mẫu, không dịch chuỗi đã ghép**: câu có tham số nên là
+  `"thiếu trường {ten}"` được chọn theo `lang`, rồi mới nội suy; đừng ghép trước rồi tìm cách dịch.
+- **Một nguồn**: catalog trên (hoặc `map[str, map[str, str]]`) là nơi duy nhất; đừng rải chuỗi
+  trong handler.
+- **Fallback rõ**: ngôn ngữ lạ ⇒ `vi` (như ví dụ), không lỗi — cùng chính sách `vis explain`.
+- **Không dùng mẫu này cho chẩn đoán biên dịch**: `vis check`/`vis run` vẫn tiếng Việt có chủ đích
+  cho tới khi có `MsgId` + tham số (xem §3–§4); đừng hứa “đổi `VIS_LANG` là đổi hết”.

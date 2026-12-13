@@ -206,3 +206,5 @@ Quy tắc thực dụng:
 - Mã lỗi **không** phụ thuộc locale; đổi ngôn ngữ không được đổi mã (test/script dựa vào mã).
 - `Result[T, str]` đủ cho mã đơn giản (`Err("E_CFG")`); cần ngữ cảnh/nguyên nhân lồng thì dùng
   `Error{message, source}` như trên.
+- Ứng dụng cần **nhiều ngôn ngữ**: giữ mã `E_...` ổn định, catalog câu theo `lang`, fallback `vi`
+  — mẫu chạy được ở [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) §7.
