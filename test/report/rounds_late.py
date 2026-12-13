@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Đăng ký cấu hình các vòng muộn (R154, R155, R156) cho `gen_report_json.py`.
+"""Đăng ký cấu hình các vòng muộn (R154..R157) cho `gen_report_json.py`.
 
 Tách khỏi `gen_report_json.py` để giữ trần R1 (≤1500 dòng/tệp Python); generator chỉ gọi
 `register(ROUNDS)` một lần.
@@ -81,8 +81,31 @@ ROUND_156.update(
 )
 
 
+ROUND_157 = dict(ROUND_156)
+ROUND_157.update(
+    head="0fdee20d",
+    build_id="R157-viscript-2026-12-13",
+    commits={**ROUND_156["commits"], "ST-804": ["0fdee20d"]},
+    notes={
+        **ROUND_156["notes"],
+        "ST-804": "DONE 0fdee20d: vis-parity-sem --with-conformance; 1074 ca, 0 lệch",
+    },
+    sim={
+        **ROUND_156["sim"],
+        "diff_seeds": [3523158054, 20261213, 42424242],
+        "note": "VIS_DIFF_N=100000 × 3 seed (3523158054/20261213/42424242): lech=0; parity-sem 514 ca (sem) và 1074 ca (kèm conformance), 0 lệch.",
+    },
+    coverage={
+        **ROUND_156["coverage"],
+        "note": "test/sem 552 ca (502 .vis + 50 .vish; core 514 parity); test/conformance 562 ca; fmt corpus 1135 tệp 0 cần sửa; doc-python-smoke 331 khối.",
+    },
+    license="# R157 — ViScript, vòng 157 (ST-795..804: nội suy escape lồng, đa ngữ, parity sem+conformance, sentinel range mở)\n",
+)
+
+
 def register(rounds: dict) -> None:
-    """Gắn R154/R155/R156 vào `ROUNDS` của generator (một lần gọi)."""
+    """Gắn R154..R157 vào `ROUNDS` của generator (một lần gọi)."""
     rounds[154] = ROUND_154
     rounds[155] = ROUND_155
     rounds[156] = ROUND_156
+    rounds[157] = ROUND_157
