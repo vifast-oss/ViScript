@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hợp đồng ổn định & tương thích — ViScript `v0.5.0` (đã đóng băng, chờ tag; SemVer `0.x`)
+# Hợp đồng ổn định & tương thích — ViScript `v0.5.0` (phát hành 2026-12-13; SemVer `0.x`)
 
-> **Trạng thái**: bản phát hành công khai hiện hành vẫn là `v0.4.0` (2026-12-10, `VD-596`); `v0.5.0` đã đóng băng, chờ tag (`VD-862`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
+> **Trạng thái**: bản phát hành công khai hiện hành là `v0.5.0` (2026-12-13, `VD-862`); trước đó `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
 > **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.5.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
@@ -9,10 +9,10 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 419` (bản `v0.5.0` đã đóng băng, chờ tag; `main` hiện hành 419; 27 module) (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 419` (bản `v0.5.0` phát hành 2026-12-13; `main` hiện hành 419; 27 module) (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 
-> **Trong `v0.5.0` (đã đóng băng, chờ tag)**: `API-STD = 419` do thêm
+> **Trong `v0.5.0` (phát hành 2026-12-13)**: `API-STD = 419` do thêm
 > `list.min_max`/`map.values_sorted` (`ST-793`, `VD-827`),
 > `list.dedup` (`ST-774`, `VD-808`), `fs.replace` (`ST-762`, `VD-796`), `str.escape_html` (`ST-759`, `VD-793`), `http.json` (`ST-745`, `VD-779`), `time.parse_with` (`ST-734`, `VD-768`), `http.serve`/`serve_once`/`resp` (`ST-732`, `VD-766`),
 > `crypto.random_bytes`/`random_token`/`uuid_v4`/`proc.pid`/`proc.exit`/`time.weekday`/`add_days`/`parts`
