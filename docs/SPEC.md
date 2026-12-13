@@ -852,7 +852,8 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 ### 8.2 Gói (`vis pkg`)
 
 - **Manifest `vis.toml`**: parser thuần Rust (0 phụ thuộc ngoài mới) khai báo `[package]` (`name`,
-  `version` SemVer chặt 3 thành phần), `[dependencies]` và `[trust]` (`keys`, `sumdb`).
+  `version` SemVer chặt 3 thành phần), `[dependencies]`, `[trust]` (`keys`, `sumdb`) và
+  `[diagnostics]` (`lang = "vi"|"en"|"ja"` — ngôn ngữ `cause`/`fix` của `check --with-help`).
 - **Registry**: hỗ trợ registry thư mục cục bộ (mặc định `./registry`) hoặc HTTP(S); mỗi gói có
   `manifest.json` khai `name`, `version`, `entry`, `deps`, `files[{path, sha256}]` và trường tuỳ
   chọn `"yanked": bool` (mặc định `false`, sai kiểu ⇒ lỗi).
