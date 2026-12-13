@@ -215,7 +215,8 @@ lặp lại.
 ## 12. Hạn chế công cụ/runtime đã biết (`v0.5.0`)
 
 - **REPL**: đột biến phát sinh bên trong biểu thức/lệnh trần (`inc()`, `for` cộng dồn) chỉ có
-  giá trị trong lượt; gán cấp tệp và `let`/`var`/`fn` vẫn giữ (xem `ST-824`, `docs/cli.md` §6).
+  giá trị trong lượt; gán **trực tiếp** ở cấp tệp và `let`/`var`/`fn` vẫn giữ; gán trong
+  `if`/`for` không giữ (xem `ST-824`, `docs/cli.md` §6).
 - **LSP quick-fix `VS0402`**: dò văn bản thuần nên có thể sinh mã hỏng với arm nhiều dòng,
   comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách hoặc CRLF; kiểm lại mã sinh ra
   trước khi nhận cho tới khi bản CST được vá (xem `R160` §5).

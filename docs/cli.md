@@ -217,17 +217,24 @@ vis repl --format viterm    # giao diện Viterm
 :doc map.entries           # cả method: map.entries(map[K, V]) -> list[tuple[K, V]]
 :env                       # liệt kê tên + kiểu tĩnh của phiên
 :load vd.vis               # nộp cả tệp như một khối nguyên tử
-:help
+:help        # alias :h
 :reset
-:quit
+:quit        # alias :q
 ```
+
+Alias ẩn: `:q`/`:h`/`:d`/`:t` (tương ứng `:quit`/`:help`/`:doc`/`:type`).
+Mỗi dòng in `=> <giá trị> : <kiểu>`; khối nhiều dòng nộp khi dòng trống (ST-824).
+`:load <tệp>` thiếu tệp chỉ báo stderr và giữ nguyên phiên (exit 0 khi thoát).
+`--format viterm` in khung `hello`/`text`/`diag`/`bye` trên stdout; lỗi `vis repl:` vẫn ra
+stderr chữ thuần.
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
 `:doc <tên>` tra chữ ký std/builtin/method mà không cần rời phiên.
 
 > **Giới hạn hiện tại (`ST-824`, 2026-12-14)**: REPL phát lại prefix mỗi lượt nên đột biến
 > phát sinh **bên trong** biểu thức/lệnh trần (gọi hàm sửa `var`, `for` cộng dồn, `push` trần)
-> chỉ có giá trị trong lượt đó; gán cấp tệp (`x = ...`) và khai báo `let`/`var`/`fn` vẫn giữ.
+> chỉ có giá trị trong lượt đó; gán **trực tiếp** ở cấp tệp (`x = ...`, không nằm trong `if`/`for`)
+  và khai báo `let`/`var`/`fn` vẫn giữ.
 > Lưu ý: initializer của `let`/`var` cũng được **phát lại** mỗi lượt, nên `let r = inc()` giữ
 > hiệu ứng của `inc()` qua các lượt (khác với `inc()` trần). Giữ state bền cần API mới ở
 > `vis-interp` — xem `agent/QUEUE.md` (`ST-824`).
