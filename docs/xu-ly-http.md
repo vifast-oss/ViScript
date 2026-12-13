@@ -283,7 +283,8 @@ tự chặn trần header/body, timeout đọc và một yêu cầu mỗi kết 
 
 `http.serve` chỉ nên nghe **loopback** (`127.0.0.1:8080`): nó không TLS, không chống DDoS và xử lý
 tuần tự. Bài đầu-cuối (webhook JSON + `time.parse_with` + sinh docs): [`huong-dan-webhook.md`](huong-dan-webhook.md). Đặt reverse proxy làm TLS/giới hạn phía trước, systemd giữ tiến trình sống. Router nhiều tuyến + middleware:
-[`huong-dan-http-router.md`](huong-dan-http-router.md). Ví dụ ngắn:
+[`huong-dan-http-router.md`](huong-dan-http-router.md). Cache ETag/304:
+[`huong-dan-http-cache.md`](huong-dan-http-cache.md). Ví dụ ngắn:
 [`../vi-du/webhook-don-gian.vis`](../vi-du/webhook-don-gian.vis).
 
 Caddy (tự động chứng chỉ):

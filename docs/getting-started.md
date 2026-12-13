@@ -154,6 +154,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/huong-dan-api-validate.md`](huong-dan-api-validate.md).
 - HTTP server nhiều tuyến (`:id`, 405/`Allow`, 404 JSON, middleware log):
   [`docs/huong-dan-http-router.md`](huong-dan-http-router.md).
+- Cache HTTP (`ETag`, `If-None-Match`, `304`, `Cache-Control`):
+  [`docs/huong-dan-http-cache.md`](huong-dan-http-cache.md).
 - Chạy việc định kỳ (fixed-rate, khoá chống chồng, systemd timer/cron):
   [`docs/huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md).
 - Nhập CSV vào SQLite (upsert theo khoá, một transaction, rollback):
