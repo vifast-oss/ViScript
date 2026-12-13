@@ -65,21 +65,21 @@ code --install-extension viscript-0.5.0.vsix
 
 ### Option 1 — Run a `.vis` file right away
 
-Create the file `chao.vis`:
+Create the file `hello.vis`:
 
 ```python title="ViScript"
-let ten = "ViScript"
-print("Xin chào, {ten}!")
+let name = "ViScript"
+print("Hello, {name}!")
 ```
 
 Run:
 
 ```sh
-vis run chao.vis
+vis run hello.vis
 ```
 
 ```text
-Xin chào, ViScript!
+Hello, ViScript!
 ```
 
 ### Option 2 — Try it directly in the REPL
@@ -100,7 +100,7 @@ WASM right inside the tab, with built-in lessons in [`web/examples.json`](web/ex
 vis new ung-dung
 cd ung-dung
 vis run main.vis      # chạy chương trình
-vis check main.vis    # kiểm tra cú pháp và kiểu mà không chạy
+vis check main.vis    # syntax + type check without running
 vis test              # chạy bộ kiểm thử
 vis fmt --write .     # chuẩn hoá định dạng mã nguồn
 ```
@@ -115,13 +115,13 @@ Pass arguments to the program after `--` and receive them via `main(args: list[s
 
 ```python title="ViScript"
 fn main(args: list[str]):
-    let ten = args.get(0) ?? "bạn"
-    print("Xin chào, {ten}!")
+    let name = args.get(0) ?? "friend"
+    print("Hello, {name}!")
 ```
 
 ```sh
-vis run chao.vis -- Minh
-vis chao.vis -- Minh            # tự định tuyến: tương đương `vis run chao.vis -- Minh`
+vis run hello.vis -- Minh
+vis hello.vis -- Minh            # auto-route: same as `vis run hello.vis -- Minh`
 ```
 
 ### Running a snippet of code quickly
@@ -129,8 +129,8 @@ vis chao.vis -- Minh            # tự định tuyến: tương đương `vis ru
 `vis run -e '<code>'` runs inline source code, with no need to create a file and no bytecode caching:
 
 ```sh
-vis run -e 'print("Xin chào, ViScript!")'
-vis run --interp -e 'print(1 + 2)'   # engine thông dịch HIR (tham chiếu/debug)
+vis run -e 'print("Hello, ViScript!")'
+vis run --interp -e 'print(1 + 2)'   # HIR interpreter engine (reference/debug)
 ```
 
 The first `#!...` line in a script file is ignored like a `#` comment, so you can use a shebang:
@@ -138,12 +138,12 @@ The first `#!...` line in a script file is ignored like a `#` comment, so you ca
 ```python title="ViScript"
 #!/usr/bin/env vis
 fn main():
-    print("chạy trực tiếp")
+    print("runs directly")
 ```
 
 ```sh
-chmod +x chao.vis
-./chao.vis
+chmod +x hello.vis
+./hello.vis
 ```
 
 ### Bytecode VM (default) and `--interp`
@@ -151,8 +151,8 @@ chmod +x chao.vis
 By default `vis run`/`vis test` run on the **bytecode VM** (4–19× faster than the interpreter engine, automatically caching bytecode for the next run). Add `--interp` to run with the HIR interpreter (the reference/debug engine); `--vm` is still accepted for compatibility with old scripts:
 
 ```sh
-vis run chao.vis
-vis run --interp chao.vis   # engine tham chiếu (chậm hơn)
+vis run hello.vis
+vis run --interp hello.vis   # reference engine (slower)
 ```
 
 ### Safe file read/write with `cap[...]` permissions
@@ -162,18 +162,18 @@ From `v0.1.0`, ViScript **enables permission protection by default (`--strict-ca
 ```python title="ViScript"
 use std.fs
 
-fn main(du_lieu: cap[Dir] @ p"./data") -> Result[(), Error]:
-    let noi_dung = fs.read("./data/ghi-chu.txt")?
-    print(noi_dung)
+fn main(data: cap[Dir] @ p"./data") -> Result[(), Error]:
+    let content = fs.read("./data/notes.txt")?
+    print(content)
     Ok(())
 ```
 
-Run it when `./data/ghi-chu.txt` already exists, or widen the permission root `du_lieu` with `--grant`
+Run it when `./data/notes.txt` already exists, or widen the permission root `data` with `--grant`
 (here `.`, so the path `./data/...` in the code still lies inside the cap):
 
 ```sh
-vis run doc.vis
-vis run doc.vis --grant du_lieu=.
+vis run read.vis
+vis run doc.vis --grant data=.
 ```
 
 - To check what permissions a program requires before running it: `vis run --dry doc.vis`.
@@ -185,10 +185,10 @@ vis run doc.vis --grant du_lieu=.
 Every compile-time or runtime error has a clear `VSxxxx` code:
 
 ```text
-bai.vis:3:7: error VS0414: toán tử `+`: `str` và `int` không cùng kiểu/đơn vị
+prog.vis:3:7: error VS0414: operator `+`: `str` and `int` have mismatched types/units
 ```
 
-Look up a detailed explanation (supports Vietnamese, English, 日本語):
+Look up a detailed explanation (supports Vietnamese, English, 日本語, 简体中文, 한국어):
 
 ```sh
 vis explain VS0412
@@ -199,14 +199,14 @@ vis explain --list
 ### Package management (`vis pkg`) & version management (`visup`)
 
 ```sh
-vis pkg add <ten>@<phien-ban>   # thêm gói vào dự án
-vis pkg lock                    # giải phụ thuộc MVS từ vis.toml và ghi vis.lock v3
-vis pkg install                 # cài lại đúng phiên bản từ vis.lock (ngoại tuyến)
-vis pkg tree                    # xem cây phụ thuộc
-vis pkg verify                  # kiểm tra toàn vẹn vis.lock ↔ store ↔ .vis/pkg
+vis pkg add <name>@<version>   # add a package to the project
+vis pkg lock                    # resolve MVS deps from vis.toml and write vis.lock v3
+vis pkg install                 # reinstall exactly the locked versions from vis.lock (offline)
+vis pkg tree                    # show the dependency tree
+vis pkg verify                  # verify integrity: vis.lock ↔ store ↔ .vis/pkg
 
-visup show                      # xem phiên bản vis đang dùng
-visup toolchain list            # liệt kê các phiên bản đã cài
+visup show                      # show the vis version in use
+visup toolchain list            # list installed versions
 ```
 
 ### Summary of commonly used commands
@@ -240,23 +240,23 @@ Every snippet below is a complete ViScript program (automatically checked by `te
 ### Variables (`let`, `var`), functions and conditionals
 
 ```python title="ViScript"
-let ten = "Minh"      # let: bất biến (không gán lại được)
-var tuoi = 17         # var: có thể thay đổi
-tuoi += 1
+let name = "Minh"     # let: immutable (cannot reassign)
+var age = 17          # var: mutable
+age += 1
 
-fn xep_loai(diem: float) -> str:
-    if diem >= 8.0:
-        "Giỏi"
-    elif diem >= 6.5:
-        "Khá"
+fn grade(score: float) -> str:
+    if score >= 8.0:
+        "Excellent"
+    elif score >= 6.5:
+        "Good"
     else:
-        "Cần cố gắng"
+        "Keep trying"
 
-print("Chào {ten} ({tuoi} tuổi) — {xep_loai(8.5)}")
+print("Hello {name} ({age} years old) — {grade(8.5)}")
 ```
 
 ```text
-Chào Minh (18 tuổi) — Giỏi
+Hello Minh (18 years old) — Excellent
 ```
 
 > The last line in a function body automatically is the return value (no `return` needed). Indent with 4 spaces.
@@ -265,21 +265,21 @@ Chào Minh (18 tuổi) — Giỏi
 
 ```python title="ViScript"
 for i in 0..3:
-    print("lần {i}")
+    print("round {i}")
 
-let ds = [1, 2, 3, 4]
-print(ds.map(x => x * 2))
-print(ds.filter(x => x > 2).sum())
+let xs = [1, 2, 3, 4]
+print(xs.map(x => x * 2))
+print(xs.filter(x => x > 2).sum())
 
-let tap = set{1, 2, 2, 3}
-print(tap.len(), tap.has(2))
+let seen = set{1, 2, 2, 3}
+print(seen.len(), seen.has(2))
 
-let diem = {"An": 8.5, "Bình": 7.0}
-print(diem["An"], diem.keys())
+let scores = {"An": 8.5, "Binh": 7.0}
+print(scores["An"], scores.keys())
 
-# stream[T] xử lý kéo lười (không tạo danh sách trung gian)
-let kq = ds.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
-print(kq)
+# stream[T]: lazy pull processing (no intermediate list)
+let result = xs.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
+print(result)
 ```
 
 ```text
@@ -298,32 +298,32 @@ lần 2
 ### Records (`type`), `enum`, `match` and `trait` / `dyn Trait`
 
 ```python title="ViScript"
-type HocSinh:
-    ten: str
-    diem: float = 0.0
+type Student:
+    name: str
+    score: float = 0.0
 
-enum Hinh:
-    Tron(r: float)
-    Vuong(canh: float)
+enum Shape:
+    Circle(r: float)
+    Square(side: float)
 
-fn dien_tich(h: Hinh) -> float:
-    match h:
-        Hinh.Tron(r): 3.14 * r * r
-        Hinh.Vuong(c): c * c
+fn area(s: Shape) -> float:
+    match s:
+        Shape.Circle(r): 3.14 * r * r
+        Shape.Square(c): c * c
 
-trait Hien:
-    fn hien(self) -> str
+trait Describe:
+    fn describe(self) -> str
 
-impl Hien for HocSinh:
-    fn hien(self) -> str:
-        "{self.ten}: {self.diem}"
+impl Describe for Student:
+    fn describe(self) -> str:
+        "{self.name}: {self.score}"
 
-let hs = HocSinh(ten: "An", diem: 8.5)
-let hs2 = hs with diem: 9.0
-let muc: list[dyn Hien] = [hs, hs2]
-for x in muc:
-    print(x.hien())
-print(dien_tich(Hinh.Tron(2.0)))
+let s1 = Student(name: "An", score: 8.5)
+let s2 = s1 with score: 9.0
+let group: list[dyn Describe] = [s1, s2]
+for x in group:
+    print(x.describe())
+print(area(Shape.Circle(2.0)))
 ```
 
 ```text
@@ -337,34 +337,34 @@ An: 9
 ### Optional values (`T?`) and error handling (`Result`)
 
 ```python title="ViScript"
-fn chia(a: int, b: int) -> Result[int, str]:
+fn divide(a: int, b: int) -> Result[int, str]:
     if b == 0:
-        return Err("chia cho 0")
+        return Err("division by zero")
     Ok(a // b)
 
 fn main():
-    let ds = [10, 20, 30]
-    let o = ds.get(1)            # Some(20)
+    let xs = [10, 20, 30]
+    let o = xs.get(1)            # Some(20)
     if let Some(v) = o:
-        print("có {v}")
-    print(ds[9]? ?? -1)          # chỉ số an toàn trả T?, mặc định -1
+        print("has {v}")
+    print(xs[9]? ?? -1)          # safe index returns T?, default -1
 
-    print(chia(10, 2))
-    print(chia(10, 0))
+    print(divide(10, 2))
+    print(divide(10, 0))
 
-    let r = chia(10, 0)
-    let kq = r else err:
-        print("lỗi: {err}")
+    let r = divide(10, 0)
+    let result = r else err:
+        print("error: {err}")
         return
-    print(kq)
+    print(result)
 ```
 
 ```text
-có 20
+has 20
 -1
 Ok(5)
-Err(chia cho 0)
-lỗi: chia cho 0
+Err(division by zero)
+error: division by zero
 ```
 
 > `/` always returns `float` (`7 / 2 == 3.5`); `//` is integer division (`7 // 2 == 3`). Use `int(x)` / `float(x)` to coerce numeric types, or `str.parse_int` / `str.parse_float` for strings.
@@ -374,40 +374,40 @@ lỗi: chia cho 0
 ```python title="ViScript"
 use std.json
 
-type Khoan:
-    ten: str
-    so_tien: int
+type Loan:
+    name: str
+    amount: int
 
-print(1kb + 1kib)     # dung lượng: cộng sai đơn vị (vd 1kb + 1h) là lỗi biên dịch
-print(2h + 30m)       # thời lượng
+print(1kb + 1kib)     # size: mixing units (e.g. 1kb + 1h) is a compile error
+print(2h + 30m)       # duration
 
-let k = Khoan(ten: "Sách", so_tien: 80000)
-let chuoi = json.encode(k) else err:
-    print("lỗi mã hoá: {err}")
+let k = Loan(name: "Book", amount: 80000)
+let text = json.encode(k) else err:
+    print("encoding error: {err}")
     return
-print(chuoi)
-print(json.decode(chuoi))
+print(text)
+print(json.decode(text))
 ```
 
 ```text
 2.02kb
 2h30m
-{"ten":"Sách","so_tien":80000}
-Ok(Obj({"ten": Str(Sách), "so_tien": Num(80000)}))
+{"name":"Book","amount":80000}
+Ok(Obj({"name": Str(Book), "amount": Num(80000)}))
 ```
 
 ### Concurrency with `async`, `spawn` and `chan` channels
 
 ```python title="ViScript"
-async fn gui(c: Chan[int], v: int) -> ():
-    let _ = c.send(v)
+async fn put(ch: Chan[int], v: int) -> ():
+    let _ = ch.send(v)
 
 fn main():
-    let c = chan[int](0)        # kênh rendezvous (không đệm)
-    let w = spawn gui(c, 42)
-    let nhan = c.recv() ?? 0
+    let ch = chan[int](0)       # rendezvous channel (unbuffered)
+    let w = spawn put(ch, 42)
+    let got = ch.recv() ?? 0
     let _ = await w
-    print(nhan)
+    print(got)
 ```
 
 ```text
@@ -417,23 +417,23 @@ fn main():
 ### Writing tests right in the file
 
 ```python title="ViScript"
-fn cong(a: int, b: int) -> int:
+fn add(a: int, b: int) -> int:
     a + b
 
-test fn cong_so_duong():
-    assert cong(1, 2) == 3
+test fn add_positive():
+    assert add(1, 2) == 3
 
-test fn cong_so_am():
-    assert cong(-1, -2) == -3
+test fn add_negative():
+    assert add(-1, -2) == -3
 ```
 
-Run `vis test cong.vis`:
+Run `vis test add.vis`:
 
 ```text
 TAP version 13
 1..2
-ok 1 - cong_so_duong
-ok 2 - cong_so_am
+ok 1 - add_positive
+ok 2 - add_negative
 ```
 
 ### Quick notes for newcomers
@@ -443,7 +443,7 @@ ok 2 - cong_so_am
 | Reassigning a `let` variable | `let` is immutable; to change the value, use `var` |
 | `1 < x < 10` | Write it explicitly: `1 < x and x < 10` |
 | `7 / 2` yields an integer | `/` always yields `float` (`3.5`); use `//` for integer division (`3`) |
-| `ds[9]` out of range | Use `ds[9]?` or `ds.get(9)`, which return `T?` instead of trapping |
+| `xs[9]` out of range | Use `xs[9]?` or `xs.get(9)`, which return `T?` instead of trapping |
 | A `match` missing a branch | You must list every branch, or add `_` |
 | File access reports `VS0604` | `--strict-caps` is on by default — declare `cap[Dir]` on `main`, or use `--no-strict-caps` for quick trials |
 
@@ -458,7 +458,7 @@ ok 2 - cong_so_am
 | Collections | `[1, 2]` / `set{1, 2}` / `{"a": 1}` | `[1, 2]` / `{1, 2}` / `{"a": 1}` | `vec![]` / `HashSet` / `HashMap` |
 | Data types | `type U:` / `enum S:` | `@dataclass` / `Enum` | `struct U` / `enum S` |
 | Missing value & error | `int?`, `None`, `??` / `Result[T, E]`, `?` | `int \| None` / `try/except` | `Option<i64>` / `Result<T, E>` |
-| String formatting | `"Chào {ten}, {x:.2}"` | `f"Chào {ten}, {x:.2f}"` | `format!("Chào {ten}, {x:.2}")` |
+| String formatting | `"Hello {name}, {x:.2}"` | `f"Hello {name}, {x:.2f}"` | `format!("Hello {name}, {x:.2}")` |
 
 ---
 
@@ -478,7 +478,7 @@ ok 2 - cong_so_am
 ## 6. Keep learning & Documentation
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — detailed lookup table ViScript ↔ Python ↔ Rust ↔ TS/JS.
-- [`vi-du/`](vi-du/) — runnable examples: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`vi-du/README.md`](vi-du/README.md).
+- [`vi-du/`](vi-du/) — runnable examples: `xin-hello.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`vi-du/README.md`](vi-du/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) — full guide to installation, switching versions, signature verification and offline use with `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — public stable contract for `v0.5.0` (released 2026-12-13; SemVer `0.x`).
@@ -494,7 +494,7 @@ If you want to build directly from the source repository (requires **Rust `1.100
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run vi-du/xin-chao.vis
+./vis run vi-du/xin-hello.vis
 ```
 
 On Windows, run the `sh` commands in this section in **Git Bash** or **WSL** (PowerShell does not

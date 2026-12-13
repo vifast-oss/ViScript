@@ -848,3 +848,18 @@ html[lang="vi"] .hero-vi h1 { line-height: 1.38; }
 h1, h2, .section-title { text-wrap: balance; }
 html[lang="ja"] body { line-break: strict; }
 html[lang="ja"] h1 { line-height: 1.35; }
+
+/* — Vá theo rà soát mobile (SubQ, VD-511): chống iOS zoom ô soạn, vùng chạm — */
+@media (max-width: 640px) {
+  .editor-stack textarea, .pg-embed .editor-stack textarea, .mg-editor .editor-stack textarea,
+  .editor-stack pre.highlight, .editor-shell .gutter, .repl-gutter, .repl-input { font-size: 1rem; }
+  .chip { font-size: 0.82rem; }
+  .dl-tabs { scroll-snap-type: x proximity; }
+  .dl-tabs [role="tab"] { scroll-snap-align: start; }
+}
+@media (max-width: 480px) {
+  .lang-switch a { min-width: 40px; min-height: 44px; }
+  .mainnav.nav-enhanced .ghost-btn, .mainnav.nav-enhanced .nav-toggle { width: 44px; height: 44px; }
+}
+.mg-details summary { min-height: 44px; display: flex; align-items: center; }
+.btn-copy-code::after { content: ""; position: absolute; inset: -6px; }
