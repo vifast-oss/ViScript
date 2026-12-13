@@ -401,7 +401,8 @@ khác (CHEAT/SPEC/getting-started/cli/go-loi/VISUP/STATE/ROADMAP...) sang
 `viscript-0.4.0.vsix` → `viscript-0.5.0.vsix`; output mẫu `vis 0.4.0` →
 `vis 0.5.0`; nhãn version trong brand SVG (`resources/brand/`, `web/brand/`:
 cặp fb/cai-dat và PNG phái sinh). Danh sách file:line đầy đủ không nằm ở tệp
-checklist riêng — tự grep lại toàn repo `0.4.0`/`v0.4.0` và cụm "chờ tag" lúc chạy pha T,
+checklist riêng — tự grep lại toàn repo `0.4.0`/`v0.4.0`, cụm "chờ tag"/"chưa tag"
+và nhãn `Conditional GO` lúc chạy pha T,
 giữ nguyên mốc lịch sử (CHANGELOG, sổ/báo cáo/archive, comment lịch sử trong
 code, `Cargo.lock`); riêng `SPEC.md` chỉ sửa qua Agent 0.
 Giữ nguyên mốc lịch sử "đóng băng 318" và mọi link `releases/latest/download`.
