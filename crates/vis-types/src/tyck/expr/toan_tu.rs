@@ -190,13 +190,15 @@ impl<'a> Checker<'a> {
                     Type::Unknown => return Type::Unknown,
                     other => {
                         // **ST-634 (VD-699)**: nêu cách sửa thay vì chỉ báo kiểu.
-                        self.diag(
+                        let other_s = self.show(other);
+                        self.diag_msg(
                             MISMATCH,
                             format!(
-                                "`??` cần vế trái kiểu `T?`, được `{}` — nếu vế trái không thể `None` thì bỏ `??`, nếu có thể thì bọc `Some(…)`",
-                                self.show(other)
+                                "`??` cần vế trái kiểu `T?`, được `{other_s}` — nếu vế trái không thể `None` thì bỏ `??`, nếu có thể thì bọc `Some(…)`"
                             ),
                             lspan,
+                            vis_diag::MsgId::TypeMismatch,
+                            vec![String::new(), "T?".to_string(), other_s],
                         );
                         return Type::Error;
                     }
@@ -233,14 +235,13 @@ impl<'a> Checker<'a> {
                 let (a, b) = num::promote(l, r, l_lit, r_lit);
                 if !self.same(&a, &b) {
                     let goi_y = self.goi_y_option(&a, &b, false);
-                    self.diag(
+                    let (l_s, r_s) = (self.show(l), self.show(r));
+                    self.diag_msg(
                         MISMATCH,
-                        format!(
-                            "so sánh khác kiểu: `{}` và `{}`{goi_y}",
-                            self.show(l),
-                            self.show(r)
-                        ),
+                        format!("so sánh khác kiểu: `{l_s}` và `{r_s}`{goi_y}"),
                         span,
+                        vis_diag::MsgId::CompareMismatch,
+                        vec![l_s, r_s],
                     );
                 }
                 Type::Bool

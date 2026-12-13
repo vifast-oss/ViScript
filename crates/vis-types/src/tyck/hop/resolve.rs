@@ -214,6 +214,26 @@ impl<'a> Checker<'a> {
         // VD-48(a): kiểu **ngoài VS0** (`ref`, `weak`, `Future`, …) vẫn là `VS0303`.
         // **ST-805**: các kiểu dựng sẵn đã hỗ trợ (`list`/`set`/`stream`/`map`/`Option`/`Result`/`Chan`/`Task`)
         // khi viết thiếu/sai số tham số kiểu không còn báo sai "chưa hỗ trợ".
+        // **ST-825**: các tên kiểu "viết hoa kiểu Rust/C#" có gợi ý `str`/`int`/… — dùng
+        // `TypeNotExist` cho cả nhánh này (vi giữ nguyên câu + gợi ý).
+        let la_ten_kieu = matches!(
+            name,
+            "String"
+                | "Int"
+                | "Integer"
+                | "Float"
+                | "Double"
+                | "Bool"
+                | "Boolean"
+                | "Char"
+                | "dict"
+                | "Dict"
+                | "Map"
+                | "List"
+                | "Array"
+                | "array"
+                | "Set"
+        );
         let msg = if name == "void" {
             "kiểu `void` chưa hỗ trợ — dùng `-> ()` hoặc bỏ hẳn `->` khi hàm không trả về"
                 .to_string()
@@ -257,10 +277,12 @@ impl<'a> Checker<'a> {
                 "tên không tồn tại: kiểu `{name}` chưa hỗ trợ (VD-43) và không được khai trong tệp"
             )
         };
-        if matches!(
-            msg.as_str(),
-            m if m.starts_with("tên không tồn tại: kiểu `")
-        ) {
+        if la_ten_kieu
+            || matches!(
+                msg.as_str(),
+                m if m.starts_with("tên không tồn tại: kiểu `")
+            )
+        {
             self.diag_msg(
                 NO_TYPE_NAME,
                 msg,

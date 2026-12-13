@@ -294,10 +294,12 @@ impl<'a> Checker<'a> {
                                 }
                                 // **ST-818**: trường lạ trong `with` dùng **cùng** mã với truy
                                 // cập trường bản ghi (`VS0405`), không phải `VS0403` của ctor.
-                                None => self.diag(
+                                None => self.diag_msg(
                                     vis_diag::ma_truong(),
                                     format!("bản ghi không có trường `{n}` (VD-43 #6)"),
                                     *span,
+                                    vis_diag::MsgId::NoField,
+                                    vec![n.clone()],
                                 ),
                             }
                         }
@@ -751,14 +753,13 @@ impl<'a> Checker<'a> {
             return Type::Error;
         };
         if args.len() != fields.len() {
-            self.diag(
+            let (want, got) = (fields.len().to_string(), args.len().to_string());
+            self.diag_msg(
                 ARG_COUNT,
-                format!(
-                    "biến thể `{variant}` cần {} đối số, được {}",
-                    fields.len(),
-                    args.len()
-                ),
+                format!("biến thể `{variant}` cần {want} đối số, được {got}"),
                 span,
+                vis_diag::MsgId::Arity,
+                vec![variant.to_string(), want, got],
             );
         }
         for (i, a) in args.iter().enumerate() {

@@ -102,11 +102,17 @@ impl<'a> Checker<'a> {
             };
             // **ST-686 (VD-738)**: nêu **cả hai** chiều — `if xs:` cần `not xs.is_empty()`,
             // còn `if not xs:` cần `xs.is_empty()`; trước đây gợi ý thiếu `not` nên sai nghĩa.
+            let got = self.show(t);
             let msg = format!(
-                "{what}: cần `bool`, được `{}` — gợi ý: `not {ten}.is_empty()` (khác rỗng) hoặc `{ten}.is_empty()` (rỗng)",
-                self.show(t)
+                "{what}: cần `bool`, được `{got}` — gợi ý: `not {ten}.is_empty()` (khác rỗng) hoặc `{ten}.is_empty()` (rỗng)"
             );
-            self.diag(MISMATCH, msg, e.span());
+            self.diag_msg(
+                MISMATCH,
+                msg,
+                e.span(),
+                vis_diag::MsgId::TypeMismatch,
+                vec![ctx_en(what), "bool".to_string(), got],
+            );
             return false;
         }
         self.coerce(t, &Type::Bool, e.span(), what)
@@ -371,13 +377,13 @@ impl<'a> Checker<'a> {
         }
         // **VD-238** (giữ) + **VD-241 §7**: `None` hợp lệ khi kiểu đích **ngoài cùng** là `Option`.
         if vd238::la_none_bare(e) && !vd238::la_none_dich_opt(to) {
-            self.diag(
+            let to_s = self.types.show(to);
+            self.diag_msg(
                 MISMATCH,
-                format!(
-                    "`{what}`: `None` chỉ gán được cho `T?`, được `{}` (VD-238)",
-                    self.types.show(to)
-                ),
+                format!("`{what}`: `None` chỉ gán được cho `T?`, được `{to_s}` (VD-238)"),
                 e.span(),
+                vis_diag::MsgId::TypeMismatch,
+                vec![ctx_en(what), to_s, "None".to_string()],
             );
             return false;
         }
@@ -646,6 +652,13 @@ fn ctx_en(what: &str) -> String {
         "hằng" | "khởi tạo hằng" => "constant",
         "trường" => "record field",
         "phần tử" => "element",
+        "giá trị trả về" => "return value",
+        "`return`" => "return",
+        "điều kiện `if`" => "if condition",
+        "guard `if`" => "if guard",
+        "trường bản ghi" => "record field",
+        "đối số biến thể" => "variant argument",
+        "đối số có tên" => "named argument",
         _ => "",
     }
     .to_string()

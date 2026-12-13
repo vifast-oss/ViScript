@@ -345,14 +345,13 @@ impl<'a> Checker<'a> {
         name: &str,
     ) {
         if args.len() != fields.len() {
-            self.diag(
+            let (want, got) = (fields.len().to_string(), args.len().to_string());
+            self.diag_msg(
                 ARG_COUNT,
-                format!(
-                    "biến thể `{name}` cần {} đối số, pattern có {}",
-                    fields.len(),
-                    args.len()
-                ),
+                format!("biến thể `{name}` cần {want} đối số, pattern có {got}"),
                 span,
+                vis_diag::MsgId::Arity,
+                vec![name.to_string(), want, got],
             );
         }
         for (i, a) in args.iter().enumerate() {

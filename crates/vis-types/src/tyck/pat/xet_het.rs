@@ -53,10 +53,12 @@ impl<'a> Checker<'a> {
                     goc(e)
                 });
                 if !goc_self {
-                    self.diag(
-                    NON_EXHAUSTIVE,
-                    "`match` trên kiểu chưa xác định (`{error}`) bắt buộc có nhánh `_`/tên trần không guard — thêm nhánh `_` hoặc chú thích kiểu của biểu thức bị thử",
-                    span,
+                    self.diag_msg(
+                        NON_EXHAUSTIVE,
+                        "`match` trên kiểu chưa xác định (`{error}`) bắt buộc có nhánh `_`/tên trần không guard — thêm nhánh `_` hoặc chú thích kiểu của biểu thức bị thử",
+                        span,
+                        vis_diag::MsgId::MatchUndetermined,
+                        Vec::new(),
                     );
                 }
             }
@@ -66,12 +68,14 @@ impl<'a> Checker<'a> {
             Type::TypeRef { name, args }
                 if args.is_empty() && self.gens_than.iter().any(|g| g == name) =>
             {
-                self.diag(
+                self.diag_msg(
                     NON_EXHAUSTIVE,
                     format!(
                         "`match` trên tham số kiểu `{name}` chưa xác định bắt buộc có nhánh `_`/tên trần không guard — thêm nhánh `_` (xét-hết theo instantiation là nợ P-C1 #237)"
                     ),
                     span,
+                    vis_diag::MsgId::MatchGenericUndetermined,
+                    vec![name.clone()],
                 );
             }
             Type::Enum(id) => {
@@ -180,13 +184,13 @@ impl<'a> Checker<'a> {
                     record_cov(p, &mut cov, &mut open);
                 }
                 let missing: Vec<String> = all.difference(&cov).cloned().collect();
-                self.diag(
+                let ds = missing.join(", ");
+                self.diag_msg(
                     NON_EXHAUSTIVE,
-                    format!(
-                        "`match` trên bản ghi phải có đủ mọi trường (không `..`), thiếu: {}",
-                        missing.join(", ")
-                    ),
+                    format!("`match` trên bản ghi phải có đủ mọi trường (không `..`), thiếu: {ds}"),
                     span,
+                    vis_diag::MsgId::MatchMissing,
+                    vec![ds],
                 );
             }
             // ST-12b MAJOR #7: `unit` và tuple là kiểu **hữu hạn** — không đòi `_` oan.

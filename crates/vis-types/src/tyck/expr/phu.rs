@@ -536,8 +536,15 @@ pub(super) fn unify_branch(
         *acc = hop;
         return;
     }
-    let msg = format!("hai nhánh khác kiểu: `{}` và `{}`", c.show(acc), c.show(t));
-    c.diag(super::super::MISMATCH, msg, span);
+    let (acc_s, t_s) = (c.show(acc), c.show(t));
+    let msg = format!("hai nhánh khác kiểu: `{acc_s}` và `{t_s}`");
+    c.diag_msg(
+        super::super::MISMATCH,
+        msg,
+        span,
+        vis_diag::MsgId::BranchMismatch,
+        vec![acc_s, t_s],
+    );
 }
 
 /// **VD-267** — chữ ký **builtin trần** (`stdlib::BUILTIN_FUNCS`): `panic(str|Error) -> never`.
@@ -602,11 +609,16 @@ pub(super) fn kiem_truong_ban_ghi(
                 let want = f.ty.clone();
                 c.coerce_cuoi(v, &vt, &want, "trường bản ghi");
             }
-            None => c.diag(
-                super::super::NO_FIELD,
-                format!("bản ghi `{}` không có trường `{n}` (VD-43 #6)", c.show(ty)),
-                v.span(),
-            ),
+            None => {
+                let ty_s = c.show(ty);
+                c.diag_msg(
+                    super::super::NO_FIELD,
+                    format!("bản ghi `{ty_s}` không có trường `{n}` (VD-43 #6)"),
+                    v.span(),
+                    vis_diag::MsgId::NoField,
+                    vec![n.clone(), ty_s],
+                )
+            }
         }
     }
     if let Some(def) = c.types.rec(*id).cloned() {

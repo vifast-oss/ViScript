@@ -777,6 +777,10 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         i += 1;
     }
     let args = loc;
+    // **ST-825**: chỉ còn cờ (vd `--lang en` mà không có tệp) ⇒ dùng sai, không in TAP `1..0`.
+    if args.is_empty() && !stdin_ra {
+        return usage_check();
+    }
     // **ST-792**: `[diagnostics] lang` trong `vis.toml` chỉ là mặc định **cấp dự án**; CLI
     // (`--lang`) và env (`VIS_LANG`) thắng. Chỉ đọc khi `--with-help` (nơi cause/fix được in).
     if !lang_cli && env_lang.is_none() {

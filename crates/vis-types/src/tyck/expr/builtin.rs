@@ -531,7 +531,13 @@ impl<'a> Checker<'a> {
             }
             "Some" => {
                 if !arity(1) {
-                    self.diag(ARG_COUNT, "`Some` cần 1 đối số", span);
+                    self.diag_msg(
+                        ARG_COUNT,
+                        "`Some` cần 1 đối số",
+                        span,
+                        vis_diag::MsgId::Arity,
+                        vec!["Some".to_string(), "1".to_string(), args.len().to_string()],
+                    );
                 }
                 Some(Type::Opt(Box::new(t0())))
             }

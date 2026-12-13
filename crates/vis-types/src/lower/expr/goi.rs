@@ -913,13 +913,22 @@ impl<'a> Lowerer<'a> {
                     .chain(self.traits_ngoai.iter())
                     .find(|t| t.methods.iter().any(|(mn, _, _, _, _)| mn == name))
                     .map(|t| t.name.clone());
-                let msg = match co_trait {
-                    Some(tn) => format!(
-                        "trait `{tn}` có phương thức `{name}` nhưng `{ten}` chưa cài (`impl {tn} for {ten}`)"
+                match co_trait {
+                    Some(tn) => self.diag(
+                        &TYPE_CODES[2],
+                        format!(
+                            "trait `{tn}` có phương thức `{name}` nhưng `{ten}` chưa cài (`impl {tn} for {ten}`)"
+                        ),
+                        span,
                     ),
-                    None => format!("không có phương thức `{name}` cho `{ten}` (VS0403)"),
-                };
-                self.diag(&TYPE_CODES[2], msg, span);
+                    None => self.diag_msg(
+                        &TYPE_CODES[2],
+                        format!("không có phương thức `{name}` cho `{ten}` (VS0403)"),
+                        span,
+                        vis_diag::MsgId::NoMethod,
+                        vec![ten.clone(), name.to_string()],
+                    ),
+                }
                 Some(HExpr::Error { span })
             }
             n => {

@@ -921,3 +921,102 @@ fn st825_run_lang_va_mac_dinh_vi() {
     assert!(!en_err.contains("khai báo"), "{en_err}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-825** — `--lang` một mình (không tệp) là dùng sai: exit 2, không in TAP `1..0`.
+#[test]
+fn st825_lang_khong_tep_la_dung_sai() {
+    let o = run_strs(&["--lang", "en"]);
+    assert_eq!(o.status.code(), Some(2), "{}", stderr(&o));
+    assert!(
+        !stdout(&o).contains("1..0"),
+        "không được in TAP rỗng: {}",
+        stdout(&o)
+    );
+}
+
+/// **ST-825** — 5 `MsgId` mới + 20 điểm phát mở rộng: en/ja không còn câu Việt ở ca chuẩn.
+#[test]
+fn st825_msgid_mo_rong_5_mau() {
+    let cases: &[(&str, &str, &str, &str)] = &[
+        (
+            "điều kiện if",
+            "fn main():\n    if [1, 2]:\n        print(1)\n",
+            "type mismatch in if condition: expected `bool`",
+            "型の不一致: `bool`",
+        ),
+        (
+            "None cho int",
+            "fn main():\n    let x: int = None\n    print(x)\n",
+            "expected `int`, got `None`",
+            "型の不一致: `int` が必要、`None`",
+        ),
+        (
+            "so sánh khác kiểu",
+            "fn main():\n    print(1 == \"a\")\n",
+            "cannot compare types: `int` and `str`",
+            "比較できない型: `int` と `str`",
+        ),
+        (
+            "hai nhánh",
+            "fn main():\n    let x = if true: 1 else: \"a\"\n    print(x)\n",
+            "branches have different types: `int` and `str`",
+            "分岐の型が異なる: `int` と `str`",
+        ),
+        (
+            "Some arity",
+            "fn main():\n    print(Some())\n",
+            "`Some` expects 1 argument(s), got 0",
+            "引数 1 個が必要、0 個",
+        ),
+        (
+            "trường trong with",
+            "type U:\n    x: int\nfn main():\n    let u: U = U(x: 1)\n    print(u with y: 2)\n",
+            "record has no field `y`",
+            "フィールド `y` はない",
+        ),
+        (
+            "String",
+            "fn main():\n    let x: String = \"a\"\n    print(x)\n",
+            "type not found: `String`",
+            "型が見つからない: `String`",
+        ),
+        (
+            "method",
+            "type U:\n    x: int\nfn main():\n    let u: U = U(x: 1)\n    print(u.zzz())\n",
+            "`U` has no method `zzz`",
+            "メソッド `zzz` はない",
+        ),
+    ];
+    let d = tmp_dir("st825f");
+    for (i, (nhan, src, en_sub, ja_sub)) in cases.iter().enumerate() {
+        let p = d.join(format!("c{i}.vis"));
+        std::fs::write(&p, src).expect("ghi");
+        let vi = run_strs(&[p.to_str().unwrap()]);
+        assert_eq!(vi.status.code(), Some(1), "[{nhan}] vi: {}", stderr(&vi));
+        let en = run_strs(&["--lang", "en", p.to_str().unwrap()]);
+        let en_out = format!("{}{}", stdout(&en), stderr(&en));
+        assert!(
+            en_out.contains(en_sub),
+            "[{nhan}] en thiếu `{en_sub}`: {en_out}"
+        );
+        assert!(
+            !en_out.contains("không có")
+                && !en_out.contains("khác kiểu")
+                && !en_out.contains("cần `"),
+            "[{nhan}] en còn câu Việt: {en_out}"
+        );
+        let ja = run_strs(&["--lang", "ja", p.to_str().unwrap()]);
+        let ja_out = format!("{}{}", stdout(&ja), stderr(&ja));
+        assert!(
+            ja_out.contains(ja_sub),
+            "[{nhan}] ja thiếu `{ja_sub}`: {ja_out}"
+        );
+        assert!(
+            !ja_out.contains("let declaration")
+                && !ja_out.contains("if condition")
+                && !ja_out.contains("argument"),
+            "[{nhan}] ja lẫn tiếng Anh: {ja_out}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -170,10 +170,12 @@ impl<'a> Checker<'a> {
                             Type::Opt(Box::new(t))
                         }
                         None => {
-                            self.diag(
+                            self.diag_msg(
                                 vis_diag::ma_truong(),
                                 format!("bản ghi không có trường `{name}`"),
                                 span,
+                                vis_diag::MsgId::NoField,
+                                vec![name.to_string()],
                             );
                             Type::Error
                         }

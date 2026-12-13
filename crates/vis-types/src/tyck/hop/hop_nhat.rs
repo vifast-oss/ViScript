@@ -208,12 +208,15 @@ impl<'a> Checker<'a> {
     }
 
     pub(super) fn hop_nhat_loi(&mut self, mau: &Type, that: &Type, ten: &str, span: Span) -> bool {
-        let msg = format!(
-            "`{ten}`: cần `{}`, được `{}`",
-            self.types.show(mau),
-            self.types.show(that)
+        let (mau_s, that_s) = (self.types.show(mau), self.types.show(that));
+        let msg = format!("`{ten}`: cần `{mau_s}`, được `{that_s}`");
+        self.diag_msg(
+            MISMATCH,
+            msg,
+            span,
+            vis_diag::MsgId::TypeMismatch,
+            vec![String::new(), mau_s, that_s],
         );
-        self.diag(MISMATCH, msg, span);
         false
     }
 
@@ -503,13 +506,13 @@ impl<'a> Checker<'a> {
             };
             for tr in traits {
                 if !self.thoa_bound(ty, tr) {
-                    self.diag(
+                    let ty_s = self.show(ty);
+                    self.diag_msg(
                         MISMATCH,
-                        format!(
-                            "`{ten}`: kiểu `{}` cho `{param}` không cài đặt trait `{tr}`",
-                            self.show(ty)
-                        ),
+                        format!("`{ten}`: kiểu `{ty_s}` cho `{param}` không cài đặt trait `{tr}`"),
                         span,
+                        vis_diag::MsgId::TraitBoundMissing,
+                        vec![ty_s, param.clone(), tr.clone()],
                     );
                 }
             }

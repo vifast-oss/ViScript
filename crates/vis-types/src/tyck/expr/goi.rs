@@ -872,13 +872,15 @@ impl<'a> Checker<'a> {
                     return Some(ret);
                 }
                 if bounds.iter().all(|b| self.trait_ton_tai(b)) {
-                    self.diag(
+                    self.diag_msg(
                         super::super::NO_FIELD,
                         format!(
                             "tham số kiểu `{gname}` (ràng buộc `{}`) không có phương thức `{name}`",
                             bounds.join(" + ")
                         ),
                         span,
+                        vis_diag::MsgId::NoMethod,
+                        vec![gname.clone(), name.to_string()],
                     );
                 }
                 return Some(Type::Error);

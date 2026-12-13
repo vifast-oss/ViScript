@@ -24,8 +24,11 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 - **`Config()` toàn mặc định + unit variant theo kiểu đích** (`ST-823`, `VD-856`).
 - **REPL v2** (`ST-824`, `VD-857`): nhập đa dòng, tự in `=> v : T`, `print` không lặp,
   `:env`/`:load`.
-- **Chẩn đoán đa ngữ `MsgId`** (`ST-825`, Pha C5): 7 mã phổ biến có mẫu en/ja,
-  `--lang` trên `check` (TAP + JSON) và `run`; mặc định `vi` byte-identical.
+- **Chẩn đoán đa ngữ `MsgId`** (`ST-825`, Pha C5): 7 mã phổ biến + 5 mẫu mở rộng
+  (`BranchMismatch`/`CompareMismatch`/`TraitBoundMissing`/`MatchUndetermined`/
+  `MatchGenericUndetermined`) phủ thêm 20 điểm phát; `ctx_en` 15 ngữ cảnh; ja không
+  trộn cụm tiếng Anh; `--lang` trên `check` (TAP + JSON) và `run`; mặc định `vi`
+  byte-identical.
 - **LSP quick-fix + inlay + goto xuyên gói** (`ST-826`): chèn nhánh `match` còn thiếu;
   inlay kiểu tham số lambda chưa chú thích (tyck điền từ expect); goto khai báo module đã
   nạp (`use ./lib`) **không cần `rootUri`**; hover xuyên gói đã có sẵn.
