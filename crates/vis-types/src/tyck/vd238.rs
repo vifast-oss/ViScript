@@ -42,8 +42,9 @@ pub(crate) fn is_int_lit(e: &HExpr) -> bool {
 pub(crate) fn la_kieu_ngoai_vs0(name: &str) -> bool {
     matches!(
         name,
-        // **VD-222**: `AnyError` và `Json` nay là dựng sẵn — bỏ khỏi danh sách "ngoài VS0".
-        "cap" | "ref" | "weak" | "set" | "stream" | "Future" | "datetime" | "bigint" | "decimal"
+        // **VD-222**: `AnyError` và `Json` nay là dựng sẵn; **ST-805**: `cap`/`set`/`stream` đã là
+        // kiểu dựng sẵn thật (nếu thiếu tham số `[T]` được báo rõ ở `resolve_named`).
+        "ref" | "weak" | "Future" | "datetime" | "bigint" | "decimal"
     )
 }
 

@@ -69,7 +69,7 @@ impl<'a> Checker<'a> {
                             "max" => " — gợi ý: dùng `math.max(a, b)` hoặc `list.max(xs)`",
                             "zip" => " — gợi ý: dùng `list.zip(xs, ys)`",
                             "enumerate" => {
-                                " — ViScript chưa có `enumerate`: dùng biến đếm `i` trong `for`, hoặc `list.zip` khi có hai list"
+                                " — gợi ý: dùng `xs.enumerate()` (phương thức của `list`, trả `list[tuple[int, T]]`)"
                             }
                             "True" => " — gợi ý: dùng `true` (chữ thường)",
                             "False" => " — gợi ý: dùng `false` (chữ thường)",

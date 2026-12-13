@@ -511,13 +511,39 @@ fn ham_dung_san_python_duoc_goi_y() {
         ("min", "`math.min(a, b)`"),
         ("max", "`math.max(a, b)`"),
         ("zip", "`list.zip(xs, ys)`"),
-        ("enumerate", "biến đếm `i`"),
+        ("enumerate", "`xs.enumerate()`"),
     ] {
         let src = format!("fn main():\n    print({ten}([1]))\n");
         let (c, out, err) = chay(ten, &src, &["check"]);
         let all = format!("{out}{err}");
         assert_eq!(c, 1, "[{ten}] phải đỏ: {all}");
         assert!(all.contains(goi_y), "[{ten}] cần gợi ý {goi_y}: {all}");
+    }
+}
+
+#[test]
+fn st805_kieu_tham_so_thieu_doi_so_bao_ro() {
+    for (tag, ann, goi_y) in [
+        ("list-0", "list", "`list[T]`"),
+        ("set-0", "set", "`set[T]`"),
+        ("stream-0", "stream", "`stream[T]`"),
+        ("map-0", "map", "`map[K, V]`"),
+        ("map-1", "map[str]", "`map[K, V]`"),
+        ("opt-0", "Option", "`Option[T]`"),
+        ("res-1", "Result[int]", "`Result[T, E]`"),
+        ("chan-0", "Chan", "`Chan[T]`"),
+        ("task-0", "Task", "`Task[T]`"),
+    ] {
+        let src = format!("fn f(x: {ann}):\n    print(x)\n");
+        let (c, out, err) = chay(tag, &src, &["check"]);
+        let all = format!("{out}{err}");
+        assert_eq!(c, 1, "[{tag}] phải đỏ: {all}");
+        assert!(all.contains("VS0303"), "[{tag}] cần VS0303: {all}");
+        assert!(all.contains(goi_y), "[{tag}] cần gợi ý {goi_y}: {all}");
+        assert!(
+            !all.contains("chưa hỗ trợ"),
+            "[{tag}] không được nói dối chưa hỗ trợ: {all}"
+        );
     }
 }
 

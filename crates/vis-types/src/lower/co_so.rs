@@ -874,7 +874,7 @@ impl<'a> Lowerer<'a> {
                             "min" => "tên không tồn tại: `min` — gợi ý: dùng `math.min(a, b)` hoặc `list.min(xs)`".to_string(),
                             "max" => "tên không tồn tại: `max` — gợi ý: dùng `math.max(a, b)` hoặc `list.max(xs)`".to_string(),
                             "zip" => "tên không tồn tại: `zip` — gợi ý: dùng `list.zip(xs, ys)`".to_string(),
-                            "enumerate" => "tên không tồn tại: `enumerate` — ViScript chưa có `enumerate`: dùng biến đếm `i` trong `for`, hoặc `list.zip` khi có hai list".to_string(),
+                            "enumerate" => "tên không tồn tại: `enumerate` — gợi ý: dùng `xs.enumerate()` (phương thức của `list`, trả `list[tuple[int, T]]`)".to_string(),
                             "True" => "tên không tồn tại: `True` — gợi ý: dùng `true` (chữ thường)".to_string(),
                             "False" => "tên không tồn tại: `False` — gợi ý: dùng `false` (chữ thường)".to_string(),
                             "nil" | "undefined" => format!("tên không tồn tại: `{name}` — gợi ý: dùng `None`"),

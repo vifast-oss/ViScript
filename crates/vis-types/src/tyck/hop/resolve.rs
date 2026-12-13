@@ -202,10 +202,29 @@ impl<'a> Checker<'a> {
                 return Type::Enum(id);
             }
         }
-        // VD-48(a): kiểu **ngoài VS0** (`ref`, `set`, `stream`, …) vẫn là `VS0301` (thông điệp nói rõ "chưa hỗ trợ (VD-43)").
+        // VD-48(a): kiểu **ngoài VS0** (`ref`, `weak`, `Future`, …) vẫn là `VS0303`.
+        // **ST-805**: các kiểu dựng sẵn đã hỗ trợ (`list`/`set`/`stream`/`map`/`Option`/`Result`/`Chan`/`Task`)
+        // khi viết thiếu/sai số tham số kiểu không còn báo sai "chưa hỗ trợ".
         let msg = if name == "void" {
             "kiểu `void` chưa hỗ trợ — dùng `-> ()` hoặc bỏ hẳn `->` khi hàm không trả về"
                 .to_string()
+        } else if let Some(mau) = match name {
+            "list" => Some("1 tham số kiểu — dùng `list[T]` (vd `list[int]`)"),
+            "set" => Some("1 tham số kiểu — dùng `set[T]` (vd `set[int]`)"),
+            "stream" => Some("1 tham số kiểu — dùng `stream[T]` (vd `stream[int]`)"),
+            "map" => Some("2 tham số kiểu — dùng `map[K, V]` (vd `map[str, int]`)"),
+            "Option" | "option" => Some("1 tham số kiểu — dùng `Option[T]` hoặc `T?`"),
+            "Result" | "result" => {
+                Some("2 tham số kiểu — dùng `Result[T, E]` (vd `Result[int, Error]`)")
+            }
+            "Chan" | "chan" => Some("1 tham số kiểu — dùng `Chan[T]`"),
+            "Task" | "task" => Some("1 tham số kiểu — dùng `Task[T]`"),
+            _ => None,
+        } {
+            format!(
+                "kiểu `{name}` cần đúng {mau} (nhận {} tham số)",
+                resolved.len()
+            )
         } else if let Some(goi_y) = match name {
             // **ST-642 (VD-703)**: tên kiểu viết hoa kiểu Rust/C# — ViScript dùng chữ thường.
             "String" => Some("str"),
