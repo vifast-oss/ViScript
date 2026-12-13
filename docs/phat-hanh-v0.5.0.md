@@ -110,12 +110,12 @@ cd /home/ps/ViScript
 git fetch origin
 git checkout "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
 test "$(git rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
-bin/vis-remote mps -- bash -lc 'cd ~/dvchd/ViScript && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
-bin/vis-remote psvn -- bash -lc 'cd /c/Users/ps/viscript-moi && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
+bin/vis-remote mps -- bash -lc 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY; cd ~/dvchd/ViScript && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
+bin/vis-remote psvn -- bash -lc 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY; cd /c/Users/ps/viscript-moi && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 # Cây sạch đúng HEAD trên từng máy trước khi build (HEAD khớp chưa đủ — cây bẩn vẫn build ra 0.5.0):
 s=$(git -C /home/ps/ViScript status --porcelain); test -z "$s"
-bin/vis-remote mps -- bash -lc 's=$(git -C ~/dvchd/ViScript status --porcelain) || exit 1; test -z "$s"'
-bin/vis-remote psvn -- bash -lc 's=$(git -C /c/Users/ps/viscript-moi status --porcelain) || exit 1; test -z "$s"'
+bin/vis-remote mps -- bash -lc 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY; s=$(git -C ~/dvchd/ViScript status --porcelain) || exit 1; test -z "$s"'
+bin/vis-remote psvn -- bash -lc 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY; s=$(git -C /c/Users/ps/viscript-moi status --porcelain) || exit 1; test -z "$s"'
 ```
 
 Chạy các lệnh build từ thư mục repo của từng máy: `ps` → `/home/ps/ViScript`,
