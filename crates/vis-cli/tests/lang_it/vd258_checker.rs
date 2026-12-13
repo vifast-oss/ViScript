@@ -717,13 +717,42 @@ fn st783_doi_so_co_ten_builtin_hai_engine() {
     );
 }
 
-/// **ST-783** — `|>` chỉ nhận hàm một đối số: `xs |> f(...)` là lời gọi ⇒ `VS0401` tĩnh (docs
-/// `xu-ly-ham.md` §7), không để check xanh rồi hai engine trap với hai mã khác nhau.
+/// **ST-817** — `|>` **nhận lời gọi** (đa đối số + placeholder `_`): chèn vế trái vào đối số
+/// đầu (hoặc đúng `_`), desugar ở Lowerer nên cả hai engine chạy cùng `Call`; `>1 _` vẫn
+/// `VS0401`. Ca ST-783 cũ (`xs |> sort_by(x => x)`) nay là **ca dương**.
 #[test]
-fn st783_pipe_vao_loi_goi_bi_tu_choi_tinh() {
-    assert_reject(
+fn st783_pipe_vao_loi_goi_va_placeholder() {
+    let [a, b] = chay_ca_hai(
         "pipe_call",
-        "fn main():\n    let xs = [3, 1, 2] |> sort_by(x => x)\n    print(xs)\n",
+        r#"fn cong3(a: int, b: int, c: int) -> int:
+    a * 100 + b * 10 + c
+
+fn tru(a: int, b: int) -> int:
+    a - b
+
+fn main():
+    let xs = [3, 1, 2] |> sort_by(x => x)
+    print(xs)
+    print(10 |> cong3(2, 3))
+    print(3 |> tru(_, 10))
+    print(3 |> tru(10, _))
+    let lam = (a: int, b: int) => a + b
+    print(10 |> lam(5))
+"#,
+    );
+    assert_eq!(a.0, 0, "interp: {}", a.2);
+    assert_eq!(a.1, "[1, 2, 3]\n1023\n-7\n7\n15\n");
+    assert_eq!(b.1, a.1, "VM phải cùng byte stdout");
+    // Nhiều hơn một placeholder ⇒ lỗi tĩnh ở Lowerer.
+    assert_reject(
+        "pipe_hai_placeholder",
+        "fn tru(a: int, b: int) -> int:\n    a - b\nfn main():\n    print(3 |> tru(_, _))\n",
+        "VS0401",
+    );
+    // Placeholder trong `--tên` bị chối.
+    assert_reject(
+        "pipe_placeholder_named",
+        "fn f(a: int, --b: int) -> int:\n    a + b\nfn main():\n    print(1 |> f(--b: _))\n",
         "VS0401",
     );
 }

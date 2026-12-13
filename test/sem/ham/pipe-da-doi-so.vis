@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# **ST-817**: `|>` nhận lời gọi đa đối số + placeholder `_` (desugar ở Lowerer).
+fn cong3(a: int, b: int, c: int) -> int:
+    a * 100 + b * 10 + c
+
+fn tru(a: int, b: int) -> int:
+    a - b
+
+fn main():
+    let xs = [3, 1, 2] |> sort_by(x => x)
+    print(xs)
+    print(10 |> cong3(2, 3))
+    print(3 |> tru(_, 10))
+    print(3 |> tru(10, _))
+    let lam = (a: int, b: int) => a + b
+    print(10 |> lam(5))

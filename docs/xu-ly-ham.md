@@ -113,9 +113,17 @@ fn main():
 
 ## 7. Pipe `|>` và hàm trả về
 
-Pipe đưa vế trái vào **hàm một đối số** ở vế phải: `21 |> double` chạy; `21 |> double()` là
-`VS0401`. Không có call-sugar `|> filter(...)`/`|> list.sort` — gọi method trước, rồi pipe vào
-lambda đã chú thích nếu cần. Hàm trả closure: khai kiểu trả `fn(int) -> int`.
+Pipe đưa vế trái vào vế phải theo ba dạng (**`ST-817`**):
+
+- `x |> f` — hàm **một đối số** (`21 |> double`).
+- `x |> f(a, b)` — lời gọi: chèn `x` vào **đối số đầu** (`10 |> cong3(2, 3)` ≡ `cong3(10, 2, 3)`).
+- `x |> f(a, _, b)` — đúng **một** placeholder `_`: chèn `x` vào vị trí đó (`3 |> tru(_, 10)`).
+  Nhiều hơn một `_`, hoặc `_` trong `--tên`, là `VS0401` tĩnh.
+
+Đánh giá theo **thứ tự đối số sau khi chèn** (hệt lời gọi viết thẳng), và phí lời gọi cũng
+tính như gọi thẳng. `x |> f()` vẫn là `VS0401` (gọi 0 đối số rồi pipe không có nghĩa); pipe vào
+method ghi được (`7 |> xs.push(_)` ≡ `xs.push(7)`). Hàm trả closure: khai kiểu trả
+`fn(int) -> int`.
 
 ```python
 fn double(x: int) -> int:
@@ -144,7 +152,7 @@ fn main():
 | Nhiều đối số cuối | `...rest: int` |
 | Hàm ngắn | `x => expr` / `(a,b) => expr` |
 | Nhiều câu lệnh | `fn(x): …` |
-| Ghép pipeline | `x |> f` (f một đối số) |
+| Ghép pipeline | `x |> f`, `x |> f(a, b)`, `x |> f(a, _, b)` |
 | Trả hàm | `-> fn(int) -> int` |
 
 Bẫy thường gặp:
@@ -154,7 +162,7 @@ Bẫy thường gặp:
 - **Mặc định đánh giá lúc gọi**, không phải snapshot lúc khai báo.
 - **Generic `f[int](x)` không ép kiểu** — `id[int]("a")` vẫn chạy; muốn chặn phải kiểm thân hàm.
 - **Closure bắt theo giá trị lúc tạo** — sửa `var` sau đó không ảnh hưởng.
-- **Pipe cần hàm 1 đối số dạng giá trị** — `|> f()`/`|> list.sort` không chạy.
+- **Pipe vào lời gọi** — chèn vế trái vào đầu/`_`; `|> f()` trống đối số vẫn `VS0401`.
 - **Đệ quy không điểm dừng** trap `VS0501` (quá sâu); trùng tên tham số là `VS0302`.
 - **`async fn` trả `Task[T]`** và không dùng làm giá trị — xem
   [`xu-ly-bat-dong-bo.md`](xu-ly-bat-dong-bo.md).
