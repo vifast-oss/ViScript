@@ -403,6 +403,6 @@ khác (CHEAT/SPEC/getting-started/cli/go-loi/VISUP/STATE/ROADMAP...) sang
 cặp fb/cai-dat và PNG phái sinh). Danh sách file:line đầy đủ không nằm ở tệp
 checklist riêng — tự grep lại toàn repo `0.4.0`/`v0.4.0` lúc chạy pha T,
 giữ nguyên mốc lịch sử (CHANGELOG, sổ/báo cáo/archive, comment lịch sử trong
-code, `Cargo.lock`).
+code, `Cargo.lock`); riêng `SPEC.md` chỉ sửa qua Agent 0.
 Giữ nguyên mốc lịch sử "đóng băng 318" và mọi link `releases/latest/download`.
 Commit docs-only này **không** retag; chạy lại `./bin/vis-docs-check` rồi push.
