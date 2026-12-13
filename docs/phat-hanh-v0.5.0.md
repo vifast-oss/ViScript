@@ -309,7 +309,9 @@ create đã xong nhưng hậu-kiểm đỏ → chạy lại riêng 4 dòng hậu
 Release đã tồn tại nhưng sai/thiếu asset thì xoá bằng `gh release delete v0.5.0 -R vifast-oss/ViScript --yes`
 rồi tạo lại từ đầu, **chỉ khi chưa thành Latest** và chưa ai tiêu thụ bản đó (trước khi xoá,
 kiểm `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` — nếu in `v0.5.0`
-thì Release đã là Latest, **không xoá**: dừng, báo A0 xử lý tay).
+thì Release đã là Latest, **không xoá**: bổ sung asset thiếu bằng
+`gh release upload v0.5.0 <file-thiếu> -R vifast-oss/ViScript` sau khi assert peel
+khớp `$FROZEN_EXPECTED`, rồi chạy lại 4 dòng hậu-kiểm; nếu không rõ thì dừng, báo A0 xử lý tay).
 
 ```bash
 cd /home/ps/ViScript
