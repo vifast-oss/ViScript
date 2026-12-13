@@ -560,3 +560,12 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   (header hạ chữ thường), trần 128; 5 bẫy + script shell + 4 bài tập.
 - Code block trùng byte chương trình đã chạy thật: `evt-1` ⇒ 201 rồi 200, `evt-2` ⇒ 201,
   thiếu khoá ⇒ 400; DB còn đúng 2 hàng.
+
+## 47. `fs.replace` — ghi đè đích (ST-762)
+
+- `VD-796`: `fs.replace(str, str) -> Result[(), Error]` như `rename` nhưng ghi đè tệp đích;
+  Unix `renameat` nguyên tử, Windows xoá-rồi-đổi-tên; API-STD 415→416.
+- `FsHost::replace` default + HostThat/FsGuard (`quyen_mo::thay_the`)/FsMock; host parity 104.
+- Test 2 engine: thay nội dung, nguồn biến mất, đích mới, thiếu nguồn `Err`, đích thư mục `Err`.
+- Sửa docs: `xu-ly-tep.md` §5 (mẫu `write(tmp)` → `replace(tmp, dst)`), bẫy CLI dùng
+  `fs.replace` thay `fs.rename`, cheat-sheet; số API đồng bộ.

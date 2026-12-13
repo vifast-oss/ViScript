@@ -10503,3 +10503,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-webhook-idempotency.md`: bảng `su_kien(khoa TEXT PRIMARY KEY, nhan_luc, body)`, `INSERT OR IGNORE` + số hàng đổi ⇒ `201` lần đầu/`200` trùng; kiểm `Idempotency-Key` (header đã hạ chữ thường), trần 128 ký tự; trả JSON `KQ{ok, trung}`; 5 bẫy (khoá đổi mỗi retry, payload khác cùng khoá, không tin khoá để auth, SQLite một writer/NFS, dọn bản ghi + side effect/outbox); script kiểm thử shell + 4 bài tập.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block trùng byte chương trình đã chạy thật; `curl` cùng `evt-1` ⇒ `201` rồi `200`, `evt-2` ⇒ `201`, thiếu khoá ⇒ `400`; DB chỉ có 2 hàng (`evt-1`, `evt-2`).
+
+
+### VD-796 — ST-762: `fs.replace` — đổi tên ghi đè đích (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `fs.rename` **từ chối đích đã tồn tại** (VD-269), nên mẹo "ghi tệp tạm rồi rename" trong hướng dẫn CLI **sai** khi lưu lần thứ hai; thiếu hàm thay tệp nguyên tử.
+- **Quyết định**: thêm `fs.replace(str, str) -> Result[(), Error]` (API-STD 415→**416**): như `rename` nhưng **ghi đè** tệp đích; nguồn/đích phải là tệp thường (symlink/thư mục ⇒ `Err`); Unix `renameat` nguyên tử, Windows xoá-rồi-đổi-tên (không nguyên tử — ghi rõ trong docs). Thêm `FsHost::replace` default `Err`, `HostThat`, `FsGuard` (kiểm quyền hai đầu + `quyen_mo::thay_the`), `FsMock`.
+- **Tài liệu**: `xu-ly-tep.md` §5 (bullet + mẫu `write(tmp)` → `replace(tmp, dst)`), sửa bẫy trong `huong-dan-cli-todo.md` (dùng `fs.replace`, không `rename`), cheat-sheet; đồng bộ số API README/COMPATIBILITY/thu-vien/cli/webhook.
+- **Không đổi**: `fs.rename` giữ semantics từ chối đích tồn tại; `API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: `fs_replace` test 2 engine PASS (thay nội dung, nguồn biến mất, đích mới, thiếu nguồn `Err`, đích thư mục `Err`); host parity 104 hàm; `stdid_tests`/`stdlib_ty` 416; API freeze; gate + vis-diff 100k `lech=0`.
