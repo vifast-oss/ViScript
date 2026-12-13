@@ -33,6 +33,17 @@ Chỉ gửi khi cổng **PASS**. Không sửa kỳ vọng/ngưỡng của test �
 Thay đổi chạm feature/dependency/nền tảng: chạy thêm `./vis-dev core-test` (cấu hình
 `--no-default-features`, target riêng nên không đua với gate default) và `./bin/vis-targets`.
 
+Thay đổi chạm **compiler/runtime/VM** (lowerer, codegen, VM, thư viện chuẩn): chạy thêm hai bước
+đối chiếu, cả hai phải **0 lệch**:
+
+```sh
+VIS_DIFF_N=100000 ./bin/vis-diff            # chương trình sinh tự động: interp ≡ VM
+./bin/vis-parity-sem --with-conformance --jobs 8   # test/sem + test/conformance: interp ≡ VM
+```
+
+Hai bước này **không** nằm trong `gate --fast` (tốn hàng trăm tiến trình); `vis-parity-sem` lệch
+in `not ok - <tệp>` và exit 1, còn 0 ca khớp `--filter` là exit 2 (chống PASS rỗng).
+
 ## 3. Quy ước
 
 - **Commit**: `[ST-###] <tóm tắt tiếng Việt có dấu UTF-8>` (hoặc `[ST-00]` cho thay đổi tài liệu/kiến trúc).
