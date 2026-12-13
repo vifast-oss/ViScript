@@ -63,6 +63,8 @@ visup update stable                # cài/quản lý đa phiên bản ViScript (
 | `0` | thành công | **[ĐÃ CÓ]** |
 | `1` | `main` trả `Err` (lỗi dự kiến) hoặc `vis check`/`vis fmt --check`/`vis test` thất bại | **[ĐÃ CÓ]** — hai engine interp ≡ VM đồng nhất |
 | `2` | lỗi cú pháp/kiểu trước khi chạy, dùng sai CLI, hoặc vi phạm quyền `[quyền]` (`VS0604`) | **[ĐÃ CÓ]** |
+| `3` | không cưỡng chế được sandbox kernel (khác `VS0604` = 2) | **[ĐÃ CÓ]** |
+| `130` | Ctrl-C trong REPL | **[ĐÃ CÓ]** |
 | `101` | panic / trap runtime (chia 0, index OOB, tràn `i64`, `assert`, `panic(...)`, kênh chết, vượt ngân sách) | **[ĐÃ CÓ]** — `VS05xx` trả mã `101` |
 
 > **`main -> int` không phải mã thoát**: `fn main() -> int` trả `3` vẫn exit **0** (VD-242 §7);
