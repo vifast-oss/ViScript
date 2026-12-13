@@ -531,6 +531,7 @@ impl<'a> Lowerer<'a> {
     /// placeholder `_`** (hoặc đầu danh sách nếu không có `_`). Quét placeholder trên **con
     /// trực tiếp** của `Args` nên `_` lồng trong `g(_)`/`(_)` không bị nhận nhầm. Trả `None`
     /// khi có lỗi tĩnh (đã phát chẩn đoán) để caller hạ thành `HExpr::Error`.
+    #[allow(clippy::type_complexity)]
     pub(super) fn lower_args_chen_lhs(
         &mut self,
         args: &Node,
