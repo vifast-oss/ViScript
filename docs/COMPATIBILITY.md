@@ -85,4 +85,5 @@
 
 - Kiểm bất biến: `./vis-dev rules`, `./bin/vis-dag-check`, `./bin/vis-vscode-check`.
 - Cổng nhanh: `./vis-dev gate --fast` (gồm doc-examples `BLOCK_COUNT = 31`, `ALLOW_COUNT = 5`).
-- Bằng chứng đa nền: `./bin/vis-targets --wasm`, `./bin/vis-gate-windows`, `./bin/vis-gate-macos`.
+- Bằng chứng đa nền: `./bin/vis-gate-windows`, `./bin/vis-gate-macos`. `./bin/vis-targets --wasm`
+  hiện `rc=1` do 5 ca oracle cũ (patch 5 dòng chờ QA/A0) nên **chưa** dùng làm cổng xanh.
