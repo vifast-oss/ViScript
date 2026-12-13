@@ -238,8 +238,9 @@ Quy tắc:
 - **Một nguồn**: catalog trên (hoặc `map[str, map[str, str]]`) là nơi duy nhất; đừng rải chuỗi
   trong handler.
 - **Fallback rõ**: ngôn ngữ lạ ⇒ `vi` (như ví dụ), không lỗi — cùng chính sách `vis explain`.
-- **Không dùng mẫu này cho chẩn đoán biên dịch**: `vis check`/`vis run` vẫn tiếng Việt có chủ đích
-  cho tới khi có `MsgId` + tham số (xem §3–§4); đừng hứa “đổi `VIS_LANG` là đổi hết”.
+- **Không dùng mẫu này cho chẩn đoán biên dịch**: `vis check`/`vis run` dịch các mẫu đã có
+  `MsgId` (từ ST-825); phần chưa mẫu fallback im lặng bằng tiếng Việt gốc theo `VD-858` —
+  đừng hứa “đổi `VIS_LANG` là đổi hết”.
 
 > **Cập nhật 2026-12-13 (ST-770/VD-804, mở rộng ST-775/VD-809, ST-779/VD-813 và ST-781/VD-815):** `vis explain --long <mã>` in
 > thêm **Nguyên nhân** + **Cách sửa** cho 40 mã hay gặp (> `VS0101`, `VS0103`, `VS0104`, `VS0108`, `VS0109`, `VS0201`, `VS0202`, `VS0203`,
@@ -248,7 +249,8 @@ Quy tắc:
 > `VS0501`, `VS0502`, `VS0503`, `VS0504`, `VS0505`, `VS0506`, `VS0507`, `VS0508`,
 > `VS0510`, `VS0601`, `VS0602`, `VS0603`, `VS0604`, `VS0605`, `VS0701`, `VS0702`) theo
 > `--lang` vi/en/ja; `--json` thêm `cause`/`fix`; `--lang all` in cả ba khối. Mặc định **không đổi**
-> byte, và đây vẫn là sổ mã — chẩn đoán `check`/`run` tiếp tục tiếng Việt cho tới pha `MsgId`.
+> byte, và đây vẫn là sổ mã — kể từ ST-825, `check`/`run` dịch các mẫu đã có `MsgId`
+> (fallback im lặng phần còn lại theo `VD-858`; trap `VS05xx` chưa phủ).
 
 > **Cập nhật 2026-12-13 (ST-787/VD-821):** `--long` nay phủ **cả 57 mã** (thêm `VS0102`,
 > `VS0105`–`VS0107`, `VS0110`, `VS0208`, `VS0211`, `VS0509`, `VS0511`, `VS0512`, `VS0606`,

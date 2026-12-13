@@ -238,6 +238,7 @@ scp psvn:vislogs/release-v0.5.0/stage/windows-x64/vis-0.5.0-x86_64-pc-windows-ms
 ./bin/vis-release-assets --stage /home/ps/vislogs/release-v0.5.0/stage \
   --vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix --out /home/ps/vislogs/release-v0.5.0/assets --force \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0
+git rev-parse HEAD > /home/ps/vislogs/release-v0.5.0/assets-origin.sha   # marker xuất xứ: Bước 7 đối chiếu với FROZEN_EXPECTED
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS) && test "$(ls -1 /home/ps/vislogs/release-v0.5.0/assets | wc -l)" = 13  # 12/12 OK, đúng 13 file
 ```
 
@@ -272,6 +273,9 @@ test "$(git rev-parse HEAD)" = "$FROZEN_EXPECTED" \
   || { echo "HEAD lệch SHA dán — dừng"; exit 1; }
 git merge-base --is-ancestor 0f5bd4f2 "$FROZEN_EXPECTED" \
   || { echo "SHA đích không chứa H_code đã gate — dừng"; exit 1; }
+test -s /home/ps/vislogs/release-v0.5.0/assets-origin.sha
+test "$(cat /home/ps/vislogs/release-v0.5.0/assets-origin.sha)" = "$FROZEN_EXPECTED" \
+  || { echo "assets lắp từ SHA khác SHA đích — quay lại Bước 6"; exit 1; }
 test "$(ls /home/ps/vislogs/release-v0.5.0/assets | wc -l)" = "13"
 test -z "$(find /home/ps/vislogs/release-v0.5.0/assets -mindepth 1 -type d -print -quit)"
 mkdir -p /home/ps/vislogs/release-v0.5.0
