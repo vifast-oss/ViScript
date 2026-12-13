@@ -10739,3 +10739,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bằng chứng**: `cli_it::check::check_with_help_vis_lang_env_va_co_flag` (en/ja, `--lang vi`
   thắng env, env lạ fallback vi, message vẫn Việt); docs `cli.md` §2 + `chan-doan-da-ngu.md`;
   `gate --fast` PASS.
+
+### VD-820 — ST-786: nội suy chứa `}` trong chuỗi và `if` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: hai khe còn lại của nội suy: (1) `}` **bên trong** literal chuỗi lồng
+  (`{f("a}b")}`) đóng nội suy sớm ở cả lexer `skip_interpolation` lẫn lowerer; (2) `{if …: …}`
+  bị `tach_spec` cắt tại `:` của `if` dù `if` là **biểu thức** (SPEC.md §3.3).
+- **Quyết định**:
+  1. `skip_interpolation`/`scan_interp` và vòng quét của lowerer bỏ qua literal chuỗi/ký tự
+     **trần** (kèm `\x`), nên `}` trong chuỗi không đóng nội suy; dạng escape `\"…\"` vẫn
+     **không** hỗ trợ (ghi nợ — cần bộ giải mã tích hợp scanner).
+  2. `ha_manh` thử `parse` **cả** mảnh trước: parse sạch ⇒ **không** tách `:spec`; chỉ tách khi
+     cả mảnh không parse được (`{x:.2}` vẫn tách và chạy như cũ). `IfStmt` trong mảnh được hạ
+     bằng `lower_if_expr` ⇒ `{if true: 1 else: 2}` in `1`.
+- **Không đổi**: SPEC, API/`VBC1`/`Value`, định dạng `:spec` hiện hành (`.N`), chẩn đoán `VS0108`.
+- **Bằng chứng**: `st786_noi_suy_ngoac_trong_chuoi`, `st786_noi_suy_if_va_spec` chạy **hai engine**;
+  `vis fmt --check test vi-du` 0 tệp cần sửa; `gate --fast` PASS; `vis-diff 100k` **lech=0**.

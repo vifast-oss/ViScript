@@ -79,8 +79,29 @@ impl<'a> Lexer<'a> {
     /// Quét `{expr}` của nội suy tới `}` khớp; `false` nếu hết tệp trước khi đóng (§3).
     pub(super) fn skip_interpolation(&mut self) -> bool {
         let mut depth = 0usize;
+        // **ST-786**: `}` trong literal chuỗi **trần** (`f("a}b")`) không đóng nội suy.
+        let mut quote: Option<u8> = None;
         while self.i < self.src.len() {
-            match self.byte() {
+            let b = self.byte();
+            if let Some(q) = quote {
+                if b == Some(b'\\') {
+                    self.bump_ascii();
+                    if self.i < self.src.len() {
+                        self.bump_char();
+                    }
+                    continue;
+                }
+                if b == Some(q) {
+                    quote = None;
+                }
+                self.bump_char();
+                continue;
+            }
+            match b {
+                Some(b'"') | Some(b'\'') => {
+                    quote = b;
+                    self.bump_ascii();
+                }
                 Some(b'{') => {
                     depth += 1;
                     self.bump_ascii();
@@ -93,6 +114,7 @@ impl<'a> Lexer<'a> {
                     }
                 }
                 Some(b'\\') => {
+                    // `\"` của chuỗi ngoài — bỏ qua để không mở chuỗi lồng.
                     self.bump_ascii();
                     if self.i < self.src.len() {
                         self.bump_char();

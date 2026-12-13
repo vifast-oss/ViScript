@@ -364,9 +364,27 @@ pub fn decode_str(kind: crate::lex::token::Kind, text: &str) -> Result<StrLit, L
 fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usize), LitError> {
     let mut depth = 0usize;
     let mut i = start;
+    // **ST-786**: bỏ qua literal chuỗi/ký tự **trần** trong `{…}` — `}` trong `f("a}b")`
+    // không được đóng nội suy. Dạng escape `\"…\"` vẫn do lowerer xử lý (ngoài phạm vi quét này).
+    let mut quote: Option<char> = None;
     while i < body.len() {
         let ch = body[i..].chars().next().unwrap_or('\u{0}');
+        if let Some(q) = quote {
+            if ch == q {
+                quote = None;
+            }
+            i += ch.len_utf8();
+            continue;
+        }
         match ch {
+            // `\"`/`\'` là dấu nháy **đã escape** — không mở chuỗi (lowerer giải mã sau).
+            '\\' => {
+                if let Some(n) = body[i + ch.len_utf8()..].chars().next() {
+                    i += ch.len_utf8() + n.len_utf8();
+                    continue;
+                }
+            }
+            '"' | '\'' => quote = Some(ch),
             '{' => depth += 1,
             '}' => {
                 depth -= 1;

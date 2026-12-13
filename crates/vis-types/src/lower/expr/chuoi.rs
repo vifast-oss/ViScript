@@ -122,16 +122,44 @@ impl<'a> Lowerer<'a> {
                     let mut depth = 1usize;
                     let mut j = start;
                     let mut end = None;
+                    // **ST-786**: `}` bên trong literal chuỗi **trần** (`f("a}b")`) không đóng
+                    // nội suy; `\x` trong chuỗi bỏ qua để `\"` không đóng sớm.
+                    let mut quote: Option<char> = None;
                     while j < trong.len() {
                         let d = trong[j..].chars().next().unwrap();
-                        if d == '{' {
-                            depth += 1;
-                        } else if d == '}' {
-                            depth -= 1;
-                            if depth == 0 {
-                                end = Some(j);
-                                break;
+                        if let Some(q) = quote {
+                            if d == '\\' {
+                                j += d.len_utf8();
+                                if let Some(n) = trong[j..].chars().next() {
+                                    j += n.len_utf8();
+                                }
+                                continue;
                             }
+                            if d == q {
+                                quote = None;
+                            }
+                            j += d.len_utf8();
+                            continue;
+                        }
+                        match d {
+                            // `\"` của chuỗi ngoài — không mở chuỗi lồng; lowerer giải mã sau.
+                            '\\' => {
+                                j += d.len_utf8();
+                                if let Some(n) = trong[j..].chars().next() {
+                                    j += n.len_utf8();
+                                }
+                                continue;
+                            }
+                            '"' | '\'' => quote = Some(d),
+                            '{' => depth += 1,
+                            '}' => {
+                                depth -= 1;
+                                if depth == 0 {
+                                    end = Some(j);
+                                    break;
+                                }
+                            }
+                            _ => {}
                         }
                         j += d.len_utf8();
                     }
@@ -156,7 +184,17 @@ impl<'a> Lowerer<'a> {
                     // **ST-784**: `"…{f(\"abc\")}…"` — giải mã escape của chuỗi ngoài trước khi
                     // parse mảnh; nếu không, `\"` thành backslash lạ trong mã nguồn mảnh.
                     let manh = giai_escape_noi_suy(&trong[start..end]);
-                    let (src, spec) = tach_spec(&manh);
+                    // **ST-786**: `:` của `if`/`match` **không** phải `:spec`. Thử parse **cả**
+                    // mảnh trước; parse sạch ⇒ không tách spec. Chỉ tách khi cả mảnh không parse
+                    // được (khi đó `:N` mới là spec).
+                    let ca_manh = vis_syntax::parse(&manh, vis_syntax::Mode::Script);
+                    let (src, spec) = if ca_manh.diagnostics.is_empty()
+                        && ca_manh.cst.root.children().count() == 1
+                    {
+                        (manh.as_str(), None)
+                    } else {
+                        tach_spec(&manh)
+                    };
                     match self.ha_manh(src, off) {
                         Some(e) => match spec {
                             Some(sp) => parts.push(InterpPart::ExprSpec {
@@ -253,6 +291,10 @@ impl<'a> Lowerer<'a> {
         let con: Vec<Node> = self.cst.root.children().cloned().collect();
         // Mảnh phải là **đúng một** câu lệnh biểu thức.
         match con.as_slice() {
+            // **ST-786**: `("{if true: 1 else: 2}")` — parser cho `IfStmt`; hạ theo **biểu thức**.
+            [child] if child.kind == NodeKind::IfStmt => {
+                ket_qua = Some(self.lower_if_expr(child, None))
+            }
             [child] => match self.lower_stmt(child) {
                 Some(vis_hir::hir::HStmt::Expr(expr)) => ket_qua = Some(expr),
                 _ => self.diag(

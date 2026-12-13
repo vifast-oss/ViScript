@@ -571,6 +571,31 @@ fn main():
     );
 }
 
+/// **ST-786** — `}` bên trong literal chuỗi lồng không đóng nội suy (`{f("a}b")}`).
+#[test]
+fn st786_noi_suy_ngoac_trong_chuoi() {
+    chay_duoc(
+        "interp_brace",
+        r#"fn f(s: str) -> str:
+    s + "!"
+
+fn main():
+    print("x{f("a}b")}y")
+"#,
+        "xa}b!y\n",
+    );
+}
+
+/// **ST-786** — `:` của `if` trong nội suy không bị cắt thành `:spec`; spec `.N` vẫn chạy.
+#[test]
+fn st786_noi_suy_if_va_spec() {
+    chay_duoc(
+        "interp_if",
+        "fn main():\n    print(\"{if true: 1 else: 2}\")\n    let x = 1.2345\n    print(\"{x:.2}\")\n",
+        "1\n1.23\n",
+    );
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {
