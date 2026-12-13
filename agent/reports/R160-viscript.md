@@ -71,6 +71,8 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   `vis-host-wasm` = `0.5.0`; `CHANGELOG` có mục `v0.5.0` gồm `ST-811..826`; `COMPATIBILITY`
   API-STD 419/27; README/CHEAT-SHEET/web guide đồng bộ 419/27; `docs/han-che-ngon-ngu.md`
   gỡ hạn chế đã xong (bound `T: Trait`, `self`, Option/Result, `in`, slice, pipe, REPL, LSP).
+- **CHEAT-SHEET đủ 419/27**: bảng hàm khớp máy với `agent/API-STD.txt` (0 thiếu/0 thừa),
+  sau khi bổ sung 19 tên còn thiếu (`051dfaaa`).
 - **Tag/release vẫn PAUSED** (`VD-600`/`VD-640`/`VD-601`): chưa tạo `v0.5.0`, chưa push tag,
   chưa `gh release`; link tải/vsix trong README vẫn trỏ bản phát hành thật `v0.4.0`.
   `vis-release --dry-run` chỉ sinh `vis` + archive 3 triple + `channel-stable.json`; 14 asset
@@ -90,7 +92,7 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   test 0 failed + `host_conformance` + `vis-targets` core 49/0, sqlite 48/1 EXPECTED_RED.
 - **3-OS đủ bằng chứng**: Linux `gate-final-r160.log`/`vis-diff-final-r160.log`/
   `parity-final-r160.log`; macOS `gate-macos-full5.log` (mã `007cb5ab`, docs sau chỉ đổi chữ);
-  Windows `gate-windows-full3.log` (`cb4c6b62`). `main` đang **ahead `origin` 59 commit
+  Windows `gate-windows-full3.log` (`cb4c6b62`). `main` đang **ahead `origin` 61 commit
   (chưa push)**. Tag/release vẫn PAUSED; đây là bằng chứng Pha Phát hành, không phải lỗi mã.
 
 ## 5. Ghi nợ & giới hạn đã biết
