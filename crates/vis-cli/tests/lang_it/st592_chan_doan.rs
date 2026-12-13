@@ -10,6 +10,18 @@ static DEM: AtomicU32 = AtomicU32::new(0);
 
 fn tam(tag: &str) -> PathBuf {
     let n = DEM.fetch_add(1, Ordering::Relaxed);
+    // **ST-00**: tag có `(`, `"`, `:` (vd `s.strip()`, `m.get("z", 0)`) — Windows từ chối
+    // tên tệp; thay ký tự lạ bằng `_` để test chạy được cả psvn.
+    let tag: String = tag
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
     let d = std::env::temp_dir().join(format!("vis-st592-{tag}-{}-{n}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).expect("tạo thư mục tạm");
@@ -50,7 +62,8 @@ fn path_join_van_chay() {
     let src = "use std.path\nfn main():\n    print(path.join(\"a\", \"b\"))\n";
     let (c, o, e) = chay("path-ok", src, &["run", "--no-cache"]);
     assert_eq!(c, 0, "path.join phải chạy: {o} {e}");
-    assert_eq!(o, "a/b\n");
+    // Windows dùng `\`; chuẩn hoá để cùng kỳ vọng.
+    assert_eq!(o.replace('\\', "/"), "a/b\n");
 }
 
 #[test]
