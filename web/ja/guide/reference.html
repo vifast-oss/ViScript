@@ -51,14 +51,14 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>クイックリファレンスと標準ライブラリ</h1>
-<p class="lede">For while you write code: concise syntax, error codes, and all <strong>419 functions across 27 modules</strong> of ViScript 0.5.0 (frozen). Type in the filter to search fast.</p>
+<p class="lede">コードを書きながら使うためのページです：凝縮した構文、エラーコード、そしてViScript 0.5.0の<strong>27モジュール419関数すべて</strong>（固定済み）。フィルターに入力すれば素早く検索できます。</p>
 <div class="api-tools"><label class="field-label" for="apiFilter">関数やモジュールを検索</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">419関数 / 27モジュール</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">2分で学ぶ構文</h2>
-<h3>Printing and variables</h3>
+<h3>表示と変数</h3>
 <pre class="code"><code>let name = &quot;friend&quot;
 print(&quot;Hello, {name}!&quot;)
 # → Hello, friend!</code></pre>
-<h3>Functions</h3>
+<h3>関数</h3>
 <pre class="code"><code>fn greet(name: str) -&gt; str:
     &quot;Hello {name}, goodbye for now!&quot;
 
@@ -67,7 +67,7 @@ fn square(x: int) -&gt; int:
 
 print(greet(&quot;Minh&quot;))
 print(square(7))</code></pre>
-<h3>Enums and match</h3>
+<h3>Enumとmatch</h3>
 <pre class="code"><code>enum Shape:
     Circle(r: float)
     Rect(width: float, height: float)
@@ -81,7 +81,7 @@ fn area(s: Shape) -&gt; float:
 
 print(area(Circle(2.0)))
 print(area(Shape.Empty))</code></pre>
-<h3>Result and <code>?</code></h3>
+<h3>Resultと<code>?</code></h3>
 <pre class="code"><code>fn safe_divide(a: int, b: int) -&gt; Result[int, str]:
     if b == 0:
         Err(&quot;cannot divide by 0&quot;)
@@ -109,12 +109,12 @@ impl Show2 for Student:
 
 let s: Student = {name: &quot;An&quot;, score: 9}
 print(s.show())</code></pre>
-<h3>Units in types</h3>
+<h3>型の中の単位</h3>
 <pre class="code"><code>let a = 1kb
 let b = 1kib
 print(a + b)      # 2.02kb
 print(2h + 30m)   # 2h30m</code></pre>
-<h3>Keyboard input</h3>
+<h3>キーボード入力</h3>
 <pre class="code"><code>use std.io
 
 fn main():
@@ -124,13 +124,13 @@ fn main():
         Err(e): &quot;friend&quot;
     print(&quot;Hello, {name}!&quot;)
 # On the web: type data into the Input box, then Run.</code></pre>
-<h3>Checking and error codes</h3>
+<h3>検査とエラーコード</h3>
 <pre class="code"><code>vis check x.vis      # prints VSxxxx error codes
 vis explain VS0412   # explains an error code
 vis run x.vis        # runs on the VM</code></pre>
 </section>
 <section id="thu-vien" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">標準ライブラリ — 27モジュール、419関数</h2>
-<p>The signatures below are generated from <code>agent/API-STD.txt</code> on <code>main</code> at <code>ST-793</code>/<code>VD-827</code> (page synced at <code>ST-826</code>; the <code>v0.4.0</code> release froze 318 functions). Click a module to expand it; type in the filter to show only matching functions. Full specifications and examples live in the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md">cheat sheet</a>.</p>
+<p>以下のシグネチャは<code>main</code>上の<code>agent/API-STD.txt</code>（<code>ST-793</code>/<code>VD-827</code>時点、ページ同期は<code>ST-826</code>；<code>v0.4.0</code>リリースは318関数を固定）から生成されています。モジュールをクリックして展開し、フィルターに入力すると一致する関数だけが表示されます。完全な仕様と例は<a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md">SPEC</a>と<a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md">チートシート</a>にあります。</p>
 <div class="api-groups">
 <details class="api-group" data-module="std.args" id="std-args">
 <summary><span>std.args</span><small>2関数</small></summary>
