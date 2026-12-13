@@ -1409,8 +1409,8 @@ def split_row(line: str) -> list[str]:
     out.append(cur.strip())
     return out
 
-from rounds_r154 import ROUND as _ROUND_R154
-ROUNDS[154] = _ROUND_R154
+from rounds_late import register as _dang_ky_muon
+_dang_ky_muon(ROUNDS)
 
 def queue_rows(head: str) -> dict[str, str]:
     text = subprocess.check_output(
