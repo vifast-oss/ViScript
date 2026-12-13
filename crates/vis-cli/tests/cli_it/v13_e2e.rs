@@ -300,6 +300,7 @@ fn vscode_pack_tai_lap_sha256() {
         );
         let lc = nm.join("vscode-languageclient");
         let fd = nm.join("fake-dep");
+        guard.active = true; // bật dọn ngay: panic giữa các write cũng không sót rác
         std::fs::create_dir_all(&lc).expect("tạo node_modules giả");
         std::fs::create_dir_all(&fd).expect("tạo node_modules giả");
         std::fs::write(
@@ -314,7 +315,6 @@ fn vscode_pack_tai_lap_sha256() {
         )
         .expect("ghi package.json giả");
         std::fs::write(fd.join("index.js"), "module.exports={};\n").expect("ghi index.js giả");
-        guard.active = true;
     }
     let o1 = run(&out1);
     let o2 = run(&out2);
