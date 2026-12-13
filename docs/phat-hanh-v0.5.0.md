@@ -200,6 +200,7 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
 
 ```sh
 set -e
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 test "$(git -C ~/dvchd/ViScript rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
 # trên mps:
 (cd ~/dvchd/ViScript/editors/vscode && npm install)
@@ -217,6 +218,7 @@ Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed
 ```sh
 cd /home/ps/ViScript
 set -e
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
 rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-arm/    /home/ps/vislogs/release-v0.5.0/stage/macos-arm/
 rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-x64/    /home/ps/vislogs/release-v0.5.0/stage/macos-x64/
