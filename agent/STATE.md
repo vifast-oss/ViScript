@@ -8,7 +8,7 @@
 **Đọc trạng thái hiện hành theo thứ tự**:
 1. [`ACTIVE.md`](ACTIVE.md) — bảng điều khiển nhanh (≤ 100 dòng), tag và luồng đang chạy.
 2. [`ROADMAP.md`](ROADMAP.md) — trạng thái hiện hành; lịch sử các sóng ở `archive/`.
-3. [`reports/`](reports/) — báo cáo vòng mới nhất đã chốt ([`R152-viscript.md`](reports/R152-viscript.md)); [`QUEUE.md`](QUEUE.md) — hàng việc (`1329` hàng, cuối `ST-794` DONE).
+3. [`reports/`](reports/) — báo cáo vòng mới nhất đã chốt ([`R153-viscript.md`](reports/R153-viscript.md)); [`QUEUE.md`](QUEUE.md) — hàng việc (`1329` hàng, cuối `ST-794` DONE).
 4. [`DECISIONS.md`](DECISIONS.md) / [`DECISIONS-INDEX.md`](DECISIONS-INDEX.md) — quyết định và chỉ mục.
 5. [`KE-HOACH-v0.5-v1.0.md`](KE-HOACH-v0.5-v1.0.md) — kế hoạch tương lai 4 pha (`VD-764`).
 
