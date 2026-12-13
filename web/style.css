@@ -737,3 +737,85 @@ html[lang="ja"] { --font-ui: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu G
   .hero-vi { grid-template-columns: minmax(0, 1fr); }
   .dl-tabs [role="tab"] { flex: 1 1 auto; }
 }
+
+/* — ST-835 tinh chỉnh responsive mobile-first (skill ui-ux-pro-max + frontend-design):
+   mặc định theo màn nhỏ, mở rộng dần ở ≥640/≥900/≥1200; khối này đứng cuối để
+   thắng cascade một cách có chủ ý mà không sửa các khối cũ ở trên. — */
+
+/* Chống tràn ngang + iOS tự phóng chữ khi xoay máy */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, svg, video { max-width: 100%; height: auto; }
+body { overflow-wrap: break-word; }
+main p, main li { overflow-wrap: break-word; }
+
+/* Thang chữ lỏng (fluid) thay vì nhảy bậc theo breakpoint */
+h1 { font-size: clamp(1.55rem, 1.2rem + 1.6vw, 2.2rem); }
+h2 { font-size: clamp(1.15rem, 1rem + 0.8vw, 1.45rem); }
+main.guide h1 { font-size: clamp(1.5rem, 1.15rem + 1.8vw, 2.1rem); }
+
+/* Vùng nội dung: chừa lề an toàn cho máy có tai thỏ, thở đủ trên desktop rộng */
+main, .mg-page { padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right)); padding-bottom: max(2.5rem, env(safe-area-inset-bottom)); }
+@media (min-width: 640px) {
+  main, .mg-page { padding-inline: 1.5rem; }
+  main { padding-top: 1.75rem; }
+}
+@media (min-width: 1200px) {
+  main { max-width: 80rem; }
+  .hero-vi { gap: 2.75rem; }
+  .why-vi-grid, .features-vi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Vùng chạm ≥44px + chữ nhập ≥16px trên mobile (chống iOS zoom khi focus ô nhập) */
+.btn { min-height: 48px; }
+select, input[type="search"], input[type="text"], .stdin-data, .lesson-search { min-height: 44px; }
+@media (max-width: 640px) {
+  select, input[type="search"], input[type="text"], .stdin-data, .lesson-search, .repl-input, .mg-mission-select { font-size: 16px; }
+  .mainnav a { min-height: 44px; display: inline-flex; align-items: center; }
+  .site-footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .ecosystem-vi li a { display: inline-block; padding-block: 0.35rem; }
+}
+
+/* Bảng: cuộn ngang trong khung thay vì tràn trang (trang không có guide.css cũng được bảo vệ) */
+table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+thead, tbody { min-width: 100%; }
+
+/* Hero + hàng chạy: CTA chính chiếm chiều ngang dễ chạm trên mobile */
+@media (max-width: 640px) {
+  .hero-vi-actions .btn { flex: 1 1 100%; }
+  .hero-facts-vi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .runrow .btn-run { flex: 1 1 auto; }
+  .dl-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 0.2rem; }
+  .dl-tabs::-webkit-scrollbar { display: none; }
+  .dl-tabs [role="tab"] { flex: 0 0 auto; }
+  .pg-presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 0.2rem; }
+  .pg-presets::-webkit-scrollbar { display: none; }
+  .pg-preset-tab { flex: 0 0 auto; }
+  .editor-stack textarea, .editor-stack pre.highlight, .editor-shell .gutter { font-size: 0.85rem; }
+  .pg-embed { padding: 0.6rem; }
+  pre.code, pre.out, .repl-log { font-size: 0.85rem; }
+}
+
+/* Tablet: lưới 2 cột thay vì 1 cột chật ở ≤960px như hiện tại */
+@media (min-width: 641px) and (max-width: 960px) {
+  .why-vi-grid, .features-vi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .origin-vi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Đa ngữ: tiếng Việt cần cao dòng thoáng cho dấu, tiếng Nhật cao dòng + giãn nhẹ */
+html[lang="vi"] body { line-height: 1.62; }
+html[lang="ja"] body { line-height: 1.72; letter-spacing: 0.01em; }
+html[lang="ja"] .hero-vi h1 { line-height: 1.35; }
+/* Dòng lệnh cài đặt dài không phá vỡ khung trên màn hẹp */
+.dl-cmd-row code { overflow-wrap: anywhere; white-space: normal; }
+@media (min-width: 641px) {
+  .dl-cmd-row code { white-space: nowrap; }
+}
+@media (max-width: 480px) {
+  .mainnav.nav-enhanced { gap: 0.3rem; padding-inline: 0.7rem; }
+  .mainnav.nav-enhanced .brand { font-size: 1rem; margin-right: 0.15rem; }
+  .mainnav.nav-enhanced .brand-icon { width: 1.45rem; height: 1.45rem; }
+  .lang-switch { margin-left: 0.1rem; gap: 0.05rem; }
+  .lang-switch a { min-width: 36px; min-height: 40px; padding: 0 0.3rem; font-size: 0.8rem; }
+  .mainnav.nav-enhanced .ghost-btn { width: 40px; height: 40px; }
+  .mainnav.nav-enhanced .nav-toggle { width: 40px; height: 40px; }
+}
