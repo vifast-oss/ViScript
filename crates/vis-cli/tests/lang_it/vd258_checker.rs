@@ -761,6 +761,18 @@ fn main():
         "fn z() -> int:\n    1\nfn main():\n    print(3 |> z)\n",
         "VS0401",
     );
+    // **ST-815**: `unwrap_or_else` phải trả cùng `T` — closure trả `str` không được
+    // âm thầm đổi kiểu kết quả của `Option[int]`/`Result[int, str]`.
+    assert_reject(
+        "option_unwrap_else_sai_kieu",
+        "fn main():\n    let o: int? = Some(1)\n    print(o.unwrap_or_else(() => \"s\"))\n",
+        "VS0412",
+    );
+    assert_reject(
+        "result_unwrap_else_sai_kieu",
+        "fn main():\n    let r: Result[int, str] = Ok(1)\n    print(r.unwrap_or_else(() => \"s\"))\n",
+        "VS0412",
+    );
 }
 
 /// **VD-258** — VM phải bind or-pattern theo **alternative khớp**, không phải alternative đầu.

@@ -641,7 +641,21 @@ impl<'a> Checker<'a> {
                             if !params.is_empty() {
                                 self.diag(MISMATCH, "`unwrap_or_else` cần hàm **0 tham số**", span);
                             }
-                            *ret
+                            // **ST-815**: closure phải trả **cùng `T`** với Option (nếu `None`
+                            // trả kiểu khác thì kiểu kết quả không tĩnh được).
+                            if self.same(&ret, &t) || ret.is_error() || ret.is_unknown() {
+                                *ret
+                            } else {
+                                let (want, got) = (self.show(&t), self.show(&ret));
+                                self.diag_msg(
+                                    MISMATCH,
+                                    format!("`unwrap_or_else` cần hàm trả `{want}`, được `{got}`"),
+                                    span,
+                                    vis_diag::MsgId::TypeMismatch,
+                                    vec![String::new(), want, got],
+                                );
+                                t.clone()
+                            }
                         }
                         Some(Type::Error) | None => t.clone(),
                         Some(other) => {
@@ -773,7 +787,20 @@ impl<'a> Checker<'a> {
                             if !params.is_empty() {
                                 self.diag(MISMATCH, "`unwrap_or_else` cần hàm **0 tham số**", span);
                             }
-                            *ret
+                            // **ST-815**: closure phải trả **cùng `T`** (nhánh `Ok`).
+                            if self.same(&ret, &t) || ret.is_error() || ret.is_unknown() {
+                                *ret
+                            } else {
+                                let (want, got) = (self.show(&t), self.show(&ret));
+                                self.diag_msg(
+                                    MISMATCH,
+                                    format!("`unwrap_or_else` cần hàm trả `{want}`, được `{got}`"),
+                                    span,
+                                    vis_diag::MsgId::TypeMismatch,
+                                    vec![String::new(), want, got],
+                                );
+                                t.clone()
+                            }
                         }
                         Some(Type::Error) | None => t.clone(),
                         Some(other) => {
