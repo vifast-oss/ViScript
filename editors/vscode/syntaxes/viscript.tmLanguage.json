@@ -18,8 +18,10 @@
     },
     "strings": {
       "patterns": [
-        { "name": "constant.character.escape.viscript", "match": "\\\\." },
-        { "name": "meta.interpolation.viscript", "match": "\\{[^}]*\\}" }
+        { "name": "string.quoted.double.viscript", "begin": "\"", "end": "\"", "patterns": [
+          { "name": "constant.character.escape.viscript", "match": "\\\\." },
+          { "name": "meta.interpolation.viscript", "match": "\\{[^}]*\\}" }
+        ] }
       ]
     },
     "numbers": {

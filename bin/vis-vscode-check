@@ -111,6 +111,35 @@ process.exit(0);
     if r2.returncode != 0:
         fail(f"smoke resolveVisCommand lỗi: {r2.stdout.strip()} {r2.stderr.strip()}")
 
+# CodeLens commands (server) phải có trong package.json + extension.js đăng ký handler
+cl_path = os.path.join(root, "crates", "vis-lsp", "src", "features", "codelens.rs")
+cl_txt = open(cl_path, encoding="utf-8").read()
+lens_cmds = sorted(set(re.findall(r's\("(vis\.[a-z.]+)"\)', cl_txt)))
+declared = {c.get("command") for c in contrib.get("commands", []) if isinstance(c, dict)}
+for cmd in lens_cmds:
+    if cmd not in declared:
+        fail(f"package.json thiếu contributes.commands cho lệnh CodeLens {cmd}")
+    if f"registerCommand('{cmd}'" not in txt and f'registerCommand("{cmd}"' not in txt:
+        fail(f"extension.js chưa đăng ký lệnh CodeLens {cmd}")
+
+# grammar phải phủ đủ KEYWORDS của lexer + chuỗi có begin/end
+tok = open(os.path.join(root, "crates", "vis-syntax", "src", "lex", "token.rs"), encoding="utf-8").read()
+mk = re.search(r"pub const KEYWORDS[^=]*=\s*\[(.*?)\];", tok, re.S)
+if not mk:
+    fail("không tìm thấy KEYWORDS trong token.rs")
+keywords = re.findall(r'"([a-z]+)"', mk.group(1))
+kw_pats = tm.get("repository", {}).get("keywords", {}).get("patterns", [])
+kw_words = set()
+for pat in kw_pats:
+    if isinstance(pat, dict) and "match" in pat:
+        kw_words.update(re.findall(r"[a-z]+", pat["match"]))
+missing_kw = [k for k in keywords if k not in kw_words]
+if missing_kw:
+    fail(f"grammar thiếu từ khoá của lexer: {', '.join(missing_kw)}")
+str_pats = tm.get("repository", {}).get("strings", {}).get("patterns", [])
+if not any(isinstance(p, dict) and p.get("begin") == '"' and p.get("end") == '"' for p in str_pats):
+    fail('grammar thiếu chuỗi begin/end `"` (tokenizer chuỗi sẽ vỡ)')
+
 # exact 3 .license files
 required_lics = [
     "package.json.license",
