@@ -157,6 +157,10 @@ cp "$S"/pack/vis-0.5.0-<triple>.<ext> "$S"/pack/channel-stable.json "$S/"
 cp <đường visup theo host bên dưới> "$S/visup-0.5.0-<triple><exe-suffix>"
 ```
 
+Trước lệnh build của host `macos-x64` trên `mps`, chạy thêm
+`rustup target add x86_64-apple-darwin`; sau `cp` visup trên các host Unix
+(`linux-x64`/`macos-arm`/`macos-x64`) chạy `chmod +x "$S/visup-0.5.0-<triple>"`.
+
 Đường dẫn visup/archive theo host (mẫu `cp` chung ở trên chỉ đúng native Unix).
 `macos-x64` là cross: thêm `--target x86_64-apple-darwin` vào **cả** `vis-release`
 lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); gỡ
