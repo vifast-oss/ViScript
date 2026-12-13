@@ -9,7 +9,8 @@
 ## 1. Xác minh `main` đã chứa nhánh pre-release (trên `ps`: `cd /home/ps/ViScript`, một phiên shell)
 
 Nhánh `plan/v050-pre-release` đã được cherry-pick vào `main` tại chặng đóng băng
-(16 commit, gồm `ST-827`/`ST-828`) — **không** còn merge/ff nào ở đây nữa:
+(16 commit của nhánh — ba commit lõi được gắn lại nhãn `ST-827` khi cherry-pick) —
+**không** còn merge/ff nào ở đây nữa:
 
 ```sh
 cd /home/ps/ViScript
@@ -81,8 +82,8 @@ scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:vislogs/release-v0.5.0/FR
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:vislogs/release-v0.5.0/FROZEN_SHA
 # checkout trên từng máy (dòng git fetch/checkout chạy trên ps chỉ đồng bộ ps):
 cd /home/ps/ViScript && git fetch origin && git checkout "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
-bin/vis-remote mps -- bash -lc 'cd ~/dvchd/ViScript && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
-bin/vis-remote psvn -- bash -lc 'cd /c/Users/ps/viscript-moi && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
+bin/vis-remote mps -- bash -lc 'cd ~/dvchd/ViScript && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
+bin/vis-remote psvn -- bash -lc 'cd /c/Users/ps/viscript-moi && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 # Cây sạch đúng HEAD trên từng máy trước khi build (HEAD khớp chưa đủ — cây bẩn vẫn build ra 0.5.0):
 test -z "$(git -C /home/ps/ViScript status --porcelain)"
 bin/vis-remote mps -- bash -lc 'test -z "$(git -C ~/dvchd/ViScript status --porcelain)"'
@@ -206,7 +207,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   ```bash
   set -eo pipefail
   T=$(mktemp -d); cd "$T"
-  unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY
+  unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH
   curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
   VISUP_HOME="$T" "$T/bin/visup" update stable
   VISUP_HOME="$T" "$T/bin/visup" default stable
@@ -227,6 +228,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   Remove-Item Env:VISUP_DIST_SERVER -ErrorAction SilentlyContinue
   Remove-Item Env:VISUP_CA_CERT -ErrorAction SilentlyContinue
   Remove-Item Env:VISUP_DIST_KEY -ErrorAction SilentlyContinue
+  Remove-Item Env:VISUP_RECURSION_DEPTH -ErrorAction SilentlyContinue
   irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
   powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -HomeDir "$T" -NoModifyPath -NoToolchain; if ($LASTEXITCODE -ne 0) { throw 'installer' }
   $env:VISUP_HOME = $T
@@ -238,13 +240,14 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   if ((& "$T\bin\visup.exe" --version) -ne 'visup 0.5.0') { throw 'smoke visup' }
   ```
 - `mps` (macOS): khối native như Linux; bản `x86_64` phải có **nhà riêng** (`T64=$(mktemp -d)`)
-  cài dưới Rosetta (`arch -x86_64 bash -c 'unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY; curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
+  cài dưới Rosetta (`arch -x86_64 bash -c 'unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH; curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
   rồi `cd "$T64"`, gỡ `VIS_TOOLCHAIN`/`VISUP_DIST_SERVER`/`VISUP_CA_CERT`/`VISUP_DIST_KEY`, chạy
   `arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable` và
   `... default stable` (cũng qua `arch`, nếu không sẽ tạo toolchain aarch64 trong
   nhà x86_64), và đủ bốn assert qua `arch -x86_64` với `VISUP_HOME="$T64"`
   (dùng chung nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta):
   ```sh
+  unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" default stable
   test "$(arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/vis" --version)" = "vis 0.5.0"
