@@ -4,6 +4,15 @@
 > Trả lời câu hỏi: *“Mã lỗi có thể cấu hình để ra ngôn ngữ lỗi không?”*
 > Kết luận ngắn: **mục tiêu ổn và nên làm, nhưng chưa nên mở `VIS_LANG` ngay** —
 > cần cấu trúc hoá chẩn đoán trước, nếu không sẽ ra bản dịch nửa Việt nửa Anh.
+>
+> **Cập nhật 2026-12-14 (`ST-825`)**: đã triển khai Pha 1 + Pha 3 ở mức (a) —
+> `Diagnostic.msg_id/args`, renderer `vis-diag::msg` cho **7 + 5 mẫu** (VS0412/0401/0402/
+> 0403/0405/0301/0303 + `BranchMismatch`/`CompareMismatch`/`TraitBoundMissing`/
+> `MatchUndetermined`/`MatchGenericUndetermined`), `ctx_en` 15 ngữ cảnh; `--lang`/
+> `VIS_LANG`/`[diagnostics] lang` áp cho `check` (TAP + JSON) và `run` (kể cả vis.toml).
+> Mặc định `vi` **byte-identical**. Chưa làm: biến thể emitter còn lại fallback tiếng Việt,
+> marker `[chưa dịch: vi]`, và trap runtime `VS05xx` — chờ A0 chốt. Các mục dưới giữ làm
+> lịch sử/lộ trình.
 
 ## 1. Hiện trạng trong 4 dòng
 
@@ -73,7 +82,8 @@ mới là thứ đổi theo ngôn ngữ.
   thêm test “mã + tham số” cho 10 câu mẫu.
 - **Đã làm một phần (ST-741/VD-775)**: `Diagnostic.suggestion` (B5c) nay được `vis check --json`
   phát ra thành `suggestion` có cấu trúc (`title`, `replacement`, `line/col/end_line/end_col`);
-  khoá **tuỳ chọn** nên chẩn đoán không có gợi ý giữ nguyên byte. Phần `msg_id` + `args` vẫn còn.
+  khoá **tuỳ chọn** nên chẩn đoán không có gợi ý giữ nguyên byte. **`ST-825` đã thêm
+  `msg_id` + `args`** và renderer vi/en/ja; xem cập nhật đầu tệp.
 
 ### Pha 2 — Dịch theo nhóm mã
 
@@ -96,7 +106,8 @@ renderer in rõ `[chưa dịch: vi]` thay vì lặng lẽ trộn.
 - **Đã làm một phần (ST-680/VD-730, ST-785/VD-819, ST-792/VD-826)**: `VIS_LANG=vi|en|ja`
   đặt mặc định cho `vis explain` và `cause`/`fix` của `check --with-help`; `[diagnostics] lang`
   trong `vis.toml` là mặc định cấp dự án (sau env); `--lang` thắng cả hai, giá trị lạ bỏ qua.
-  Chẩn đoán `message`/`vis run` **vẫn** tiếng Việt (chờ `MsgId` + tham số).
+  **`ST-825`**: `message` của 7+5 mẫu đã dịch qua `MsgId`; `vis run` đọc cả `[diagnostics] lang`;
+  biến thể chưa có mẫu và trap runtime vẫn tiếng Việt.
 
 ## 5. Ước lượng và rủi ro
 
