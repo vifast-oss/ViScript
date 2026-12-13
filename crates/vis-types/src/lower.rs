@@ -191,9 +191,10 @@ struct Lowerer<'a> {
     /// (dispatch `self.m()` và `self.f` **field** vẫn giữ `{error}` như VD-262 để không đổi
     /// chẩn đoán runtime hiện có).
     cur_impl_ty: Option<Type>,
-    /// **ST-593 (VD-658, nợ #235)** — trait của `impl` đang hạ (`None` = inherent); dùng để
-    /// tra `sym` theo đúng chiều trait. Derives/wrapper không đi qua `lower_impl`.
-    cur_impl_trait: Option<String>,
+    /// **ST-807 (đóng #235)**: ánh xạ O(1) từ `Span` của từng `FnDecl` trong `impl` (cấp ở
+    /// lượt 1b `collect_impl`) → `sym` duy nhất. Mọi lượt hạ chữ ký (`chuan_bi_impl`) và thân
+    /// (`lower_fn`) tra thẳng theo `Span`, tuyệt đối không còn `.find()` gây dùng chung `sym`.
+    impl_method_syms: std::collections::HashMap<Span, u32>,
     /// **VD-270** — tham số kiểu của `impl` đang hạ (`impl Hop[T]:`) để **hợp nhất** vào
     /// `generics` của từng phương thức: chữ ký giữ `Hop[T]`/`T` dạng ký hiệu, thân xoá như
     /// hàm generic. Rỗng với `impl` không generic.

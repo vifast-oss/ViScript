@@ -637,3 +637,96 @@ fn main():
         "dynShow=inherent-show\n",
     );
 }
+
+/// **ST-807 (#225 phòng thủ)**: module `a` có `impl HocSinh` inherent; module `b` có
+/// `impl Khac` cùng tên `m` (bật `diff_type_same_name`) RỒI `impl T for HocSinh` cũng có `m`
+/// ⇒ trước vá `suppress_dup` nuốt mất `VS0302`, cho hai thân đè bảng `dyn_methods`. Nay chặn tĩnh.
+#[test]
+fn st807_inherent_xuyen_module_gap_trait_bi_vs0302_du_co_kieu_khac() {
+    tu_choi(
+        "st807-inh-trait",
+        &[
+            (
+                "a.vis",
+                r#"pub type HocSinh:
+    ten: str
+
+impl HocSinh:
+    fn m(self) -> str:
+        "inherent"
+"#,
+            ),
+            (
+                "main.vis",
+                r#"use ./a
+
+pub type Khac:
+    n: int
+
+impl Khac:
+    fn m(self) -> str:
+        "khac"
+
+trait T:
+    fn m(self) -> str
+
+impl T for HocSinh:
+    fn m(self) -> str:
+        "trait"
+
+fn main():
+    let h: HocSinh = HocSinh(ten: "An")
+    print(h.m())
+"#,
+            ),
+        ],
+        "VS0302",
+        &["bản inherent", "trait `T`"],
+    );
+}
+
+/// **ST-807 (#225 phòng thủ, chiều ngược)**: module `a` có `impl T for HocSinh` (ghi đè thật);
+/// module `b` có `impl Khac` cùng tên `m` rồi `impl HocSinh` inherent ⇒ phải chặn `VS0302`.
+#[test]
+fn st807_trait_override_xuyen_module_gap_inherent_bi_vs0302_du_co_kieu_khac() {
+    tu_choi(
+        "st807-trait-inh",
+        &[
+            (
+                "a.vis",
+                r#"pub trait T:
+    fn m(self) -> str
+
+pub type HocSinh:
+    ten: str
+
+impl T for HocSinh:
+    fn m(self) -> str:
+        "trait"
+"#,
+            ),
+            (
+                "main.vis",
+                r#"use ./a
+
+type Khac:
+    n: int
+
+impl Khac:
+    fn m(self) -> str:
+        "khac"
+
+impl HocSinh:
+    fn m(self) -> str:
+        "inherent"
+
+fn main():
+    let h: HocSinh = HocSinh(ten: "An")
+    print(h.m())
+"#,
+            ),
+        ],
+        "VS0302",
+        &["trait `T`", "bản inherent"],
+    );
+}

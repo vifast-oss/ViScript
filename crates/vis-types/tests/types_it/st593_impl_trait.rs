@@ -111,3 +111,45 @@ fn main():
     assert_eq!(syms.len(), 1);
     assert_eq!(syms[0].0.as_deref(), Some("A"));
 }
+
+/// **ST-807 (đóng #235)**: `impl Hop[T]` + `impl Hop[int]` cùng tên phương thức vẫn có
+/// hai `sym` riêng nhờ bảng `Span -> sym` O(1) (không còn fallback `.find()` theo `ten_kieu`).
+#[test]
+fn st807_hop_t_va_hop_int_khac_sym() {
+    let h = ha(r#"type Hop[T]:
+    v: T
+impl Hop[T]:
+    fn m(self) -> int: 1
+impl Hop[int]:
+    fn m(self) -> int: 2
+"#);
+    let syms = sym_impl(&h);
+    assert_eq!(syms.len(), 2, "phải có 2 method impl: {syms:?}");
+    assert_ne!(
+        syms[0].1, syms[1].1,
+        "impl Hop[T] và impl Hop[int] không được dùng chung sym: {syms:?}"
+    );
+}
+
+/// **ST-807 (đóng #235)**: hai `impl P:` trùng tên trong cùng tệp vẫn tách `sym` ở tầng HIR.
+#[test]
+fn st807_hai_impl_trung_inherent_khac_sym() {
+    let h = ha(r#"type P:
+    v: int
+impl P:
+    fn m(self) -> int: 1
+impl P:
+    fn m(self) -> int: 2
+"#);
+    let syms = sym_impl(&h);
+    assert_eq!(syms.len(), 2, "phải có 2 method impl: {syms:?}");
+    assert_ne!(
+        syms[0].1, syms[1].1,
+        "hai impl P trùng tên không được dùng chung sym: {syms:?}"
+    );
+    assert!(
+        h.codes().contains(&"VS0302"),
+        "trùng tên vẫn phải báo VS0302: {:?}",
+        h.codes()
+    );
+}

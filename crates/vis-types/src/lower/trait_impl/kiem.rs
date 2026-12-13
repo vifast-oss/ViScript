@@ -88,52 +88,103 @@ impl<'a> Lowerer<'a> {
             let mut da_phat_b = false;
             if let Some(tb) = &trait_name {
                 if let Some(ten) = self.ten_chuan(&ty) {
-                    if let Some((Some(ta), mac, der, sym_cu, mod_cu)) = self.tim_cung_cap(&ten, &mn)
+                    if let Some((prior_tr, mac, der, sym_cu, mod_cu)) = self.tim_cung_cap(&ten, &mn)
                     {
-                        // **ST-529a (VD-623)**: bỏ điều kiện `(mac || der)` — prior
-                        // ghi-đè thật của trait khác cùng tên cũng phải `VS0302`,
-                        // không chỉ wrapper/derives.
-                        if ta.as_str() != tb.as_str() {
-                            let vt = self.vi_tri_khai(sym_cu, mod_cu);
-                            let msg = if der {
-                                format!(
-                                    "phương thức `{mn}` cho kiểu `{ten}` đã có bản `derives {ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
-                                )
-                            } else if mac {
-                                format!(
-                                    "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
-                                )
-                            } else {
-                                format!(
-                                    "phương thức `{mn}` cho kiểu `{ten}` đã có bản ghi đè của trait `{ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
-                                )
-                            };
-                            self.diag(&NAME_CODES[1], msg, m.span);
-                            da_phat_b = true;
+                        match prior_tr {
+                            Some(ta) if ta.as_str() != tb.as_str() => {
+                                // **ST-529a (VD-623)**: prior của trait khác (kể cả ghi-đè thật,
+                                // wrapper hay derives) đều phải `VS0302`.
+                                let vt = self.vi_tri_khai(sym_cu, mod_cu);
+                                let msg = if der {
+                                    format!(
+                                        "phương thức `{mn}` cho kiểu `{ten}` đã có bản `derives {ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
+                                    )
+                                } else if mac {
+                                    format!(
+                                        "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
+                                    )
+                                } else {
+                                    format!(
+                                        "phương thức `{mn}` cho kiểu `{ten}` đã có bản ghi đè của trait `{ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
+                                    )
+                                };
+                                self.diag(&NAME_CODES[1], msg, m.span);
+                                da_phat_b = true;
+                            }
+                            Some(ta) if diff_type_same_name || mod_cu != self.opts.mod_id => {
+                                // **ST-807 (#225)**: trùng cùng trait xuyên module hoặc bị
+                                // `diff_type_same_name` che `declare` ⇒ vẫn phải `VS0302`.
+                                let vt = self.vi_tri_khai(sym_cu, mod_cu);
+                                self.diag(
+                                    &NAME_CODES[1],
+                                    format!(
+                                        "phương thức `{mn}` cho kiểu `{ten}` đã có bản của trait `{ta}`{vt} — không khai trùng"
+                                    ),
+                                    m.span,
+                                );
+                                da_phat_b = true;
+                            }
+                            None if !der && (diff_type_same_name || mod_cu != self.opts.mod_id) => {
+                                // **ST-807 (#225)**: prior là inherent thật (không phải derives)
+                                // xuyên module hoặc có kiểu khác trùng tên `mn` làm `suppress_dup`
+                                // bật ⇒ phải chặn `VS0302`, không để ghi đè bảng `dyn_methods`.
+                                let vt = self.vi_tri_khai(sym_cu, mod_cu);
+                                self.diag(
+                                    &NAME_CODES[1],
+                                    format!(
+                                        "phương thức `{mn}` cho kiểu `{ten}` đã có bản inherent{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
+                                    ),
+                                    m.span,
+                                );
+                                da_phat_b = true;
+                            }
+                            _ => {}
                         }
                     }
                 }
             } else if let Some(ten) = self.ten_chuan(&ty) {
-                // **ST-516 (#236 hàng 19)**: phía mới inherent gặp prior là
-                // **wrapper thân mặc định** xuyên module (đối xứng điểm B ở
-                // trên; điểm A ở lượt 1d chỉ bắt chiều inherent-hạ-trước).
-                // prior derives bị loại (`der`) để giữ luật VD-93 "inherent
-                // thắng derives lặng"; prior inherent-thật bị mẫu `Some(ta)`
-                // loại vì E1 tên trần đã lo.
-                if let Some((Some(ta), mac, der, sym_cu, mod_cu)) = self.tim_cung_cap(&ten, &mn) {
-                    if mac && !der {
-                        let vt = self.vi_tri_khai(sym_cu, mod_cu);
-                        let msg = format!(
-                            "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{ta}`{vt} — không dùng chung tên với bản inherent"
-                        );
-                        self.diag(&NAME_CODES[1], msg, m.span);
-                        da_phat_b = true;
+                // **ST-516 (#236 hàng 19) + ST-807 (#225)**: phía mới inherent gặp prior của
+                // trait (wrapper mặc định hoặc ghi-đè thật khi xuyên module/`diff_type_same_name`)
+                // hoặc inherent trùng xuyên module ⇒ `VS0302`. Prior `derives` (`der`) luôn miễn
+                // để giữ luật VD-93 "inherent thắng derives lặng".
+                if let Some((prior_tr, mac, der, sym_cu, mod_cu)) = self.tim_cung_cap(&ten, &mn) {
+                    if !der {
+                        match prior_tr {
+                            Some(ta) if mac => {
+                                let vt = self.vi_tri_khai(sym_cu, mod_cu);
+                                let msg = format!(
+                                    "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{ta}`{vt} — không dùng chung tên với bản inherent"
+                                );
+                                self.diag(&NAME_CODES[1], msg, m.span);
+                                da_phat_b = true;
+                            }
+                            Some(ta) if diff_type_same_name || mod_cu != self.opts.mod_id => {
+                                let vt = self.vi_tri_khai(sym_cu, mod_cu);
+                                let msg = format!(
+                                    "phương thức `{mn}` cho kiểu `{ten}` đã có bản ghi đè của trait `{ta}`{vt} — không dùng chung tên với bản inherent"
+                                );
+                                self.diag(&NAME_CODES[1], msg, m.span);
+                                da_phat_b = true;
+                            }
+                            None if diff_type_same_name || mod_cu != self.opts.mod_id => {
+                                let vt = self.vi_tri_khai(sym_cu, mod_cu);
+                                let msg = format!(
+                                    "phương thức `{mn}` cho kiểu `{ten}` đã có bản inherent{vt} — không khai trùng"
+                                );
+                                self.diag(&NAME_CODES[1], msg, m.span);
+                                da_phat_b = true;
+                            }
+                            _ => {}
+                        }
                     }
                 }
             }
             self.suppress_dup = diff_type_same_name || da_phat_b;
             let sym = self.declare(&mn, SymKind::Item, m.span, None);
             self.suppress_dup = saved;
+            // **ST-807 (đóng #235)**: khoá cứng `FnDecl.span -> sym` để `chuan_bi_impl`/`lower_fn`
+            // tra O(1) không bao giờ dùng chung sym giữa hai `impl`.
+            self.impl_method_syms.insert(m.span, sym);
             // Đăng ký cả trường hợp trùng để dispatch còn báo "mơ hồ" (VD-270).
             self.dang_ky_impl(&ty, &mn, sym, trait_name.clone(), false, false);
         }

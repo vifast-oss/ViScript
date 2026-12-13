@@ -254,34 +254,13 @@ impl<'a> Lowerer<'a> {
         let sym = match kind {
             FnKind::Fn | FnKind::Cmd | FnKind::Test => self.item_sym(&name),
             FnKind::ImplMethod => {
-                // ST-29: sym đã khai ở **lượt 1b** (để call-site trỏ tới trước khi thân hạ).
-                // **ST-529a (VD-623)**: ưu tiên **full `Type`** (hai instantiation
-                // khác nhau không dùng chung sym); nếu pass 1b còn giữ RecId khai báo
-                // (chưa instantiation) thì fallback `ten_kieu` để không hồi quy ca sạch.
-                // #235 vẫn mở: fallback này chưa phải khoá bộ ba đầy đủ.
-                // **ST-593 (VD-658, nợ #235)**: lọc thêm **chiều trait** — hai `impl` cùng
-                // `(full Type, method)` khác trait không còn dùng chung sym.
-                let cur_trait = self.cur_impl_trait.clone();
-                let tim = self.cur_impl_ty.clone().and_then(|cur| {
-                    let ten_cur = self.ten_kieu(&cur);
-                    self.impls
-                        .iter()
-                        .find(|(ty, mn, sym)| {
-                            ty == &cur && mn == &name && self.impl_cung_trait(*sym, &cur_trait)
-                        })
-                        .or_else(|| {
-                            self.impls.iter().find(|(ty, mn, sym)| {
-                                mn == &name
-                                    && self.impl_cung_trait(*sym, &cur_trait)
-                                    && match (&ten_cur, self.ten_kieu(ty)) {
-                                        (Some(a), Some(b)) => a.as_str() == b.as_str(),
-                                        _ => false,
-                                    }
-                            })
-                        })
-                        .map(|(_, _, sym)| *sym)
-                });
-                tim.unwrap_or_else(|| self.declare(&name, SymKind::Item, node.span, None))
+                // **ST-807 (đóng #235)**: tra `sym` O(1) trực tiếp theo `node.span` của `FnDecl`
+                // đã cấp ở lượt 1b (`collect_impl`) — loại bỏ hoàn toàn `.find()` nên hai `impl`
+                // (kể cả trùng tên, khác trait hay `Hop[T]`/`Hop[int]`) không bao giờ dùng chung sym.
+                self.impl_method_syms
+                    .get(&node.span)
+                    .copied()
+                    .unwrap_or_else(|| self.declare(&name, SymKind::Item, node.span, None))
             }
             FnKind::TraitMethod => self.declare(&name, SymKind::Item, node.span, None),
         };
@@ -762,7 +741,6 @@ impl<'a> Lowerer<'a> {
         let truct = self.ten_kieu(&ty);
         self.cur_impl = truct.clone();
         self.cur_impl_ty = Some(ty.clone());
-        self.cur_impl_trait = trait_name.clone();
         // **VD-270**: `impl Hop[T]` — `T` có hiệu lực trong **mọi** phương thức (params/return).
         let luu_gen = std::mem::take(&mut self.cur_impl_generics);
         self.cur_impl_generics = self.impl_generics_of(node);
@@ -772,7 +750,6 @@ impl<'a> Lowerer<'a> {
         self.cur_impl_generics = luu_gen;
         self.cur_impl = None;
         self.cur_impl_ty = None;
-        self.cur_impl_trait = None;
         self.kiem_impl_khop(node, &trait_name, &ty, &methods);
         Some(HItem::Impl(HImpl {
             trait_name,
