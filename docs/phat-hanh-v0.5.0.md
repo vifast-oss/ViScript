@@ -69,6 +69,7 @@ chỉ còn giá trị khoanh lịch sử tham khảo, các tệp checklist nó t
   đối chiếu file). Mọi build/gate/tag từ đây dùng đúng SHA trong file đó
   (thiếu bước này, tag có thể thiếu commit nhãn hoặc lệch HEAD đã gate).
 - **Không** bump lại version: workspace/`package.json` đã là `0.5.0`.
+- Cập nhật heading `CHANGELOG.md` mục v0.5.0 trong **chính commit nhãn này** (trước khi chốt `FROZEN`): đổi ngày thành ngày tag thật (theo ngày tag dự kiến) và bỏ ngoặc "(đã đóng băng, chờ tag; …)" — nếu không, `notes.md` sinh ở Bước 7 sẽ mang nguyên nhãn chờ-tag vào Release. Nếu ngày tag thật vẫn đúng ngày heading hiện tại thì chỉ bỏ ngoặc.
 - Giữ nguyên mọi link `releases/latest/download/…` (tự đúng khi Release thành Latest)
   và toàn bộ lịch sử `0.4.0`.
 
