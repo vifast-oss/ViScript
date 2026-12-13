@@ -211,7 +211,8 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
 - **Bẫy**: channel version khác sẽ bị reset `targets` khi pack lại — luôn pack vào
   thư mục mới, không chép channel cũ vào stage. Sang ngày UTC mới phải xoá
   pack/channel cũ của cả 4 host trước khi pack (xem phục hồi lệch ngày) —
-  `--force` tái dùng pack cũ sẽ giữ `date` hôm qua dù version không đổi. Date 4 host được lắp vào cuối ngày
+  pack-dir tái dùng sẽ giữ `date` hôm qua dù version không đổi (cơ chế giữ-date khi
+  merge channel, độc lập với cờ `--force` vốn chỉ xoá `$S/out` cũ). Date 4 host được lắp vào cuối ngày
   phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh
   (chạy trên máy của host lệch, tự chứa guard `$S` — đừng dán riêng dòng `rm`):
   ```sh
