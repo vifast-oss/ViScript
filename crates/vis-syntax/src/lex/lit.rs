@@ -371,6 +371,18 @@ fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usiz
     while i < body.len() {
         let ch = body[i..].chars().next().unwrap_or('\u{0}');
         if let Some(q) = quote {
+            if ch == '\\' {
+                // **ST-795**: `\"` đóng chuỗi lồng (dạng escape của chuỗi ngoài); `\x` khác bỏ.
+                let dong = body[i + ch.len_utf8()..].starts_with(q);
+                i += ch.len_utf8();
+                if let Some(n) = body[i..].chars().next() {
+                    i += n.len_utf8();
+                }
+                if dong {
+                    quote = None;
+                }
+                continue;
+            }
             if ch == q {
                 quote = None;
             }
@@ -378,11 +390,16 @@ fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usiz
             continue;
         }
         match ch {
-            // `\"`/`\'` là dấu nháy **đã escape** — không mở chuỗi (lowerer giải mã sau).
+            // **ST-795**: `\"`/`\'` mở **chuỗi lồng** (lowerer giải mã escape sau khi tách);
+            // `\x` khác chỉ bỏ qua.
             '\\' => {
-                if let Some(n) = body[i + ch.len_utf8()..].chars().next() {
-                    i += ch.len_utf8() + n.len_utf8();
-                    continue;
+                let next = body[i + ch.len_utf8()..].chars().next();
+                i += ch.len_utf8();
+                if let Some(n) = next {
+                    i += n.len_utf8();
+                }
+                if matches!(next, Some('"') | Some('\'')) {
+                    quote = next;
                 }
             }
             '"' | '\'' => quote = Some(ch),

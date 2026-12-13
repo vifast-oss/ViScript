@@ -85,9 +85,15 @@ impl<'a> Lexer<'a> {
             let b = self.byte();
             if let Some(q) = quote {
                 if b == Some(b'\\') {
+                    // **ST-795**: trong `{…}`, `\"` (đã escape cho chuỗi ngoài) là **dấu đóng**
+                    // của chuỗi lồng; `\x` khác chỉ bỏ qua.
+                    let dong = self.peek(1) == Some(q);
                     self.bump_ascii();
                     if self.i < self.src.len() {
                         self.bump_char();
+                    }
+                    if dong {
+                        quote = None;
                     }
                     continue;
                 }
@@ -114,10 +120,15 @@ impl<'a> Lexer<'a> {
                     }
                 }
                 Some(b'\\') => {
-                    // `\"` của chuỗi ngoài — bỏ qua để không mở chuỗi lồng.
+                    // **ST-795**: `\"`/`\'` trong `{…}` mở **chuỗi lồng** (dạng escape của
+                    // chuỗi ngoài); `\x` khác bỏ qua. Trước đây `\"a}b\"` đóng nội suy sớm.
+                    let next = self.peek(1);
                     self.bump_ascii();
                     if self.i < self.src.len() {
                         self.bump_char();
+                    }
+                    if matches!(next, Some(b'"') | Some(b'\'')) {
+                        quote = next;
                     }
                 }
                 Some(_) => self.bump_char(),

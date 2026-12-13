@@ -129,9 +129,14 @@ impl<'a> Lowerer<'a> {
                         let d = trong[j..].chars().next().unwrap();
                         if let Some(q) = quote {
                             if d == '\\' {
+                                // **ST-795**: `\"` đóng chuỗi lồng (dạng escape của chuỗi ngoài).
+                                let dong = trong[j + d.len_utf8()..].starts_with(q);
                                 j += d.len_utf8();
                                 if let Some(n) = trong[j..].chars().next() {
                                     j += n.len_utf8();
+                                }
+                                if dong {
+                                    quote = None;
                                 }
                                 continue;
                             }
@@ -142,11 +147,15 @@ impl<'a> Lowerer<'a> {
                             continue;
                         }
                         match d {
-                            // `\"` của chuỗi ngoài — không mở chuỗi lồng; lowerer giải mã sau.
+                            // **ST-795**: `\"`/`\'` mở chuỗi lồng; `\x` khác bỏ qua.
                             '\\' => {
+                                let next = trong[j + d.len_utf8()..].chars().next();
                                 j += d.len_utf8();
-                                if let Some(n) = trong[j..].chars().next() {
+                                if let Some(n) = next {
                                     j += n.len_utf8();
+                                }
+                                if matches!(next, Some('"') | Some('\'')) {
+                                    quote = next;
                                 }
                                 continue;
                             }

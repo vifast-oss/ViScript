@@ -10871,3 +10871,17 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: mã/SPEC, AST/CST, engine.
 - **Bằng chứng**: `syntax_it::ba_ca_err_cua_golden...` (50% trong `print`/`[]`/so sánh),
   `syntax_it::goi_y_python_import_def_class_from`; `gate --fast` PASS.
+
+### VD-829 — ST-795: nội suy dạng escape `\"…\"` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: ST-786 mới hỗ trợ literal chuỗi **trần** trong `{…}`; dạng `\"…\"` (escape cho
+  chuỗi ngoài) vẫn bị coi là “bỏ qua escape” nên `}` trong chuỗi đóng nội suy sớm
+  (`{f(\"a}b\")}` ⇒ VS0108/VS0101).
+- **Quyết định**: cả ba bộ quét (`lex/quoted.rs::skip_interpolation`, `lex/lit.rs::scan_interp`,
+  lowerer `chuoi.rs`) coi `\"`/`\'` ở **mức ngoài** của fragment là **dấu mở/đóng chuỗi lồng**;
+  trong chuỗi lồng, `\<quote>` đóng, `\x` khác bỏ qua. Nhờ đó dạng escape đơn giản chạy hai engine.
+- **Nợ còn lại**: escape **lồng** (`f(\"a\\\"b\")`) vẫn sai vì lowerer giải mã escape trước khi
+  parse fragment (newline/quote lồng thành ký tự thô); cần bộ giải mã nhận biết ngữ cảnh — ghi nợ,
+  chưa mở.
+- **Không đổi**: cú pháp/SPEC, `VBC1`, `Value`; dạng trần (ST-786) giữ nguyên.
+- **Bằng chứng**: `st795_noi_suy_chuoi_escape_trong_ngoac` (hai engine); `gate --fast` PASS.

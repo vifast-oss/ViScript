@@ -712,6 +712,17 @@ fn st791_truong_tren_gia_tri_dung_san_bi_chan() {
     );
 }
 
+/// **ST-795** — nội suy dạng **escape** `\"…\"` trong `{…}`: `}` bên trong không đóng sớm.
+/// (Escape *lồng* như `f(\"a\\\"b\")` vẫn là nợ: lowerer giải mã trước khi parse fragment.)
+#[test]
+fn st795_noi_suy_chuoi_escape_trong_ngoac() {
+    chay_duoc(
+        "interp_esc_quote",
+        "fn f(s: str) -> str:\n    s + \"!\"\n\nfn main():\n    print(\"x{f(\\\"a}b\\\")}y\")\n    print(\"x{\\\"lit}eral\\\"}y\")\n",
+        "xa}b!y\nxlit}eraly\n",
+    );
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {
