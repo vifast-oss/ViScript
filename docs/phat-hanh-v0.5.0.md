@@ -527,7 +527,7 @@ khai hiện hành/latest (CHEAT/SPEC/getting-started/cli/go-loi/VISUP/STATE/ROAD
 `vis 0.5.0`; nhãn version trong đúng 4 SVG marketing
 (`fb-viscript-1080x1350.svg`, `fb-viscript-cai-dat-1080x1350.svg` ở cả
 `resources/brand/` và `web/brand/`) **và** 4 PNG cùng tên — sửa SVG xong xuất lại
-PNG bằng `rsvg-convert -w 2160 -h 2700 <file>.svg -o <file>.png` (thay `<file>` bằng từng
+PNG bằng `rsvg-convert -w 2160 -h 2700 <file-thật>.svg -o <file-thật>.png` (thay `<file-thật>` bằng từng
 cặp tên thật trong hai thư mục brand; kích thước PNG
 hiện tại) rồi soát thị giác; chữ trong artwork hai nơi đã lệch (resources ghi
 318 hàm/26 module, web ghi 419/27) nên sửa trực tiếp từng bản, cấm copy chéo mù.
