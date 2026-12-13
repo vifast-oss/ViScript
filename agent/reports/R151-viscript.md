@@ -630,3 +630,17 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - `VD-805`: thêm mô tả dài cho `VS0201` (token/thụt lề), `VS0401` (số/thứ tự đối số),
   `VS0402` (`match` không vét cạn), `VS0502` (chia/dư 0, float `inf`/`NaN`) — vi/en/ja.
 - Tổng 10 mã; `--json` thêm `cause`/`fix`; mặc định không đổi byte; docs cli/chan-doan/FAQ.
+
+## 57. Chạy việc định kỳ (ST-772)
+
+- `VD-806`: `docs/huong-dan-chay-dinh-ky.md` — fixed-delay vs fixed-rate, khoá `fs.mkdir` nguyên tử
+  (không tự phá theo mtime vì race), systemd timer (`Persistent=true`) / cron + `flock`.
+- Chạy thật: 3 lượt fixed-rate rồi mở khoá; giữ khoá trước ⇒ `bỏ lượt` exit 0; đã thử phá khoá cũ 2 giờ
+  nhưng loại khỏi khuyến nghị vì race; 7 bẫy + test shell + 4 bài tập.
+
+## 58. `vis explain --search` (ST-773)
+
+- `VD-807`: `vis explain --search <từ khoá>` lọc 57 mã theo **mã hoặc câu mô tả** vi/en/ja, không phân biệt
+  hoa/thường; `--json` trả `{"codes":[…]}`; `--lang all` ba khối; không khớp exit 0; xung đột
+  mã/`--list`/`--long` exit 2; usage 3 ngôn ngữ + test `security_it st83` cập nhật.
+- `cli_it explain`: thêm ca `explain_search_theo_tu_khoa`; docs `cli.md` §10 + FAQ §9.

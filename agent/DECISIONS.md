@@ -10584,3 +10584,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm mô tả dài vi/en/ja cho `VS0201` (token/thụt lề), `VS0401` (số/thứ tự đối số), `VS0402` (`match` không vét cạn), `VS0502` (chia/dư 0; float ⇒ `inf`/`NaN`). Tổng 10 mã; mã khác giữ câu ngắn; `--json`/`--lang all` giữ hợp đồng ST-770.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra mặc định.
 - **Bằng chứng**: `vis explain --long` cho 4 mã mới đủ vi/en/ja; `vis-diag` lib + `cli_it explain` PASS; docs cli/chan-doan/FAQ cập nhật 10 mã.
+
+
+### VD-806 — ST-772: hướng dẫn chạy việc định kỳ (scheduler) (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: chưa có tài liệu về chạy định kỳ; người dùng dễ viết `loop` + `sleep_ms` trôi nhịp, quay nóng khi trễ, hoặc chạy chồng hai tiến trình.
+- **Quyết định**: thêm `docs/huong-dan-chay-dinh-ky.md`: fixed-delay vs fixed-rate (đồng bộ mốc khi trễ), khoá chống chồng bằng `fs.mkdir` nguyên tử (không tự phá theo mtime vì race), `systemd` timer (`Persistent=true`) và `cron` + `flock`; 7 bẫy (monotonic vs now, UTC, sleep trần 24 h, TOCTOU, job không idempotent, DST) + test shell + 4 bài tập.
+- **Không đổi**: std/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: chương trình mẫu `vis check` xanh; chạy thật 3 lượt fixed-rate rồi mở khoá; giữ khoá trước ⇒ in `bỏ lượt` exit 0; đã thử phá khoá cũ 2 giờ nhưng **loại khỏi khuyến nghị** vì race (2 worker cùng chạy).
+
+
+### VD-807 — ST-773: `vis explain --search <từ khoá>` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: người dùng thường chỉ nhớ hiện tượng ("chia 0", "match thiếu nhánh") chứ không nhớ `VSxxxx`; `--list` in cả 57 mã, khó tra bằng mắt.
+- **Quyết định**: thêm `--search <từ khoá>` lọc 57 mã theo **mã hoặc câu mô tả** cả vi/en/ja, không phân biệt hoa/thường; in cùng định dạng `--list`; `--json` trả `{"codes":[…]}`; `--lang all` chia ba khối; không khớp ⇒ không in gì, exit 0; không đi cùng mã/`--list`/`--long` (exit 2). Usage thêm `| vis explain --search <từ khoá>`.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra các lệnh cũ.
+- **Bằng chứng**: `cli_it explain` thêm ca `explain_search_theo_tu_khoa` (chia/division/json/all/không khớp/thiếu giá trị/xung đột cờ); `vis-diag` + `security_it st83` cập nhật usage.
