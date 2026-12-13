@@ -3,7 +3,7 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## v0.5.0 — 2026-12-14 (đã đóng băng, chờ tag; mở khoá có điều kiện `VD-862` — chưa tạo tag; API-STD 419/27; 13 asset khi đóng gói)
+## v0.5.0 — 2026-12-13
 
 > Các quyết định `VD-850..862` đã được Agent 0 ghi chính thức vào `agent/DECISIONS.md` (đồng bộ `docs/SPEC.md` và `docs/SPEC-lex.md`).
 
