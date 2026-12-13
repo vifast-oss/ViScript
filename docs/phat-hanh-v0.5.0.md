@@ -59,7 +59,8 @@ Mỗi máy (`ps`/`mps`/`psvn`) trước khi build, đồng bộ SHA rồi checko
 (`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD):
 
 ```sh
-ssh mps@mps 'mkdir -p ~/vislogs/release-v0.5.0' && ssh psvn 'mkdir -p ~/vislogs/release-v0.5.0'
+bin/vis-remote mps -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
+bin/vis-remote psvn -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:vislogs/release-v0.5.0/FROZEN_SHA
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:vislogs/release-v0.5.0/FROZEN_SHA
 git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
@@ -212,7 +213,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   `DL=$(mktemp -d); gh release download v0.5.0 -R vifast-oss/ViScript -D "$DL"`,
   rồi đối chiếu đủ 12 dòng `SHA256SUMS` theo máy: Linux `(cd "$DL" && sha256sum -c SHA256SUMS)`,
   macOS `(cd "$DL" && shasum -a 256 -c SHA256SUMS)`, Windows đếm dòng + đối chiếu từng dòng:
-  `$lines = Get-Content "$T\dl\SHA256SUMS"; if ($lines.Count -ne 12) { throw 'SHA256SUMS không đủ 12 dòng' }; foreach ($l in $lines) { $h, $f = $l -split '\s+', 2; if ((Get-FileHash "$T\dl\$f").Hash.ToLower() -ne $h.Trim().ToLower()) { throw "lệch: $f" } }` (12/12 khớp; `$T` là thư mục smoke của phiên Windows này).
+  Windows tải riêng rồi đối chiếu: `$DL = Join-Path $env:TEMP ('vis-dl-' + [guid]::NewGuid().ToString('N')); gh release download v0.5.0 -R vifast-oss/ViScript -D $DL; $lines = Get-Content "$DL\SHA256SUMS"; if ($lines.Count -ne 12) { throw 'SHA256SUMS không đủ 12 dòng' }; foreach ($l in $lines) { $h, $f = $l -split '\s+', 2; if ((Get-FileHash "$DL\$f").Hash.ToLower() -ne $h.Trim().ToLower()) { throw "lệch: $f" } }` (12/12 khớp).
   `update stable` qua HTTPS thành công là bằng chứng `net-sig` thật.
 
 Chỉ tuyên bố phát hành xong sau khi smoke 3 máy đều đạt. Dừng ngay nếu: không
