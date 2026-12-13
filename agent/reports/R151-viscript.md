@@ -651,3 +651,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `Value::eq_value` (list lồng cấu trúc; `NaN != NaN` nên giữ mọi bản); list rỗng `[]`.
 - API-STD **416→417**; `test/std/list_dedup` (89 ca) khớp interp+VM; `stdlib_it` thêm 1 ca;
   docs `xu-ly-bien-doi-day` + bảng `thu-vien-chuan`.
+
+## 60. `explain --long` 20 mã (ST-775)
+
+- `VD-809`: thêm Nguyên nhân/Cách sửa vi/en/ja cho `VS0104` (literal/tràn), `VS0109` (thụt lề),
+  `VS0302` (trùng khai báo), `VS0303` (kiểu), `VS0403` (trường/phương thức), `VS0413` (`let`),
+  `VS0501` (runtime), `VS0503` (index), `VS0507` (tràn), `VS0601` (lệnh); tổng 20 mã.
+- `cli_it` quét đủ 20 mã (text + JSON); docs cli/chan-doan/FAQ/lỗi-thường-gặp.

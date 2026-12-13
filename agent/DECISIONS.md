@@ -10608,3 +10608,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `list.dedup(list[T]) -> list[T]`: duyệt một lượt, so phần tử với phần tử cuối `out` bằng `Value::eq_value`; giữ lần xuất hiện đầu, `NaN != NaN` nên giữ mọi bản NaN (như `unique`), list rỗng ⇒ `[]`. API-STD 416→417.
 - **Không đổi**: `VBC1`, `size_of::<Value>()`, `API-CODES`; 0 `unsafe`, 1 dep ngoài.
 - **Bằng chứng**: `test/std/list_dedup` (89 ca) khớp interp+VM; `stdlib_it` `list_dedup_bo_trung_lien_ke` (số, chuỗi, rỗng, list lồng, float, NaN); API-STD regen 417.
+
+
+### VD-809 — ST-775: mở `explain --long` lên 20 mã (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `--long` phủ 10 mã sau ST-771; người mới vẫn hay gặp literal/thụt lề/trùng khai báo/kiểu/trường/`let`/index/tràn/ lệnh — câu ngắn chưa đủ hành động.
+- **Quyết định**: thêm Nguyên nhân/Cách sửa vi/en/ja cho `VS0104`, `VS0109`, `VS0302`, `VS0303`, `VS0403`, `VS0413`, `VS0501`, `VS0503`, `VS0507`, `VS0601`; tổng **20 mã**. Giữ hợp đồng `--json` (`cause`/`fix`), `--lang all`, mã khác câu ngắn.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra mặc định.
+- **Bằng chứng**: `cli_it` quét đủ 20 mã (`explain_long_phu_du_20_ma`), chạy tay vi/en/ja/json; docs cli/chan-doan/FAQ/lỗi-thường-gặp cập nhật.
