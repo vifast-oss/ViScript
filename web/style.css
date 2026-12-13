@@ -819,3 +819,32 @@ html[lang="ja"] .hero-vi h1 { line-height: 1.35; }
   .mainnav.nav-enhanced .ghost-btn { width: 40px; height: 40px; }
   .mainnav.nav-enhanced .nav-toggle { width: 40px; height: 40px; }
 }
+
+/* — Vá theo rà soát desktop (Muse, VD-511): focus, cao dòng hero, trục shell — */
+:root { color-scheme: light; }
+input:focus-visible, select:focus-visible, .stdin-data:focus-visible, .lesson-search:focus-visible {
+  outline: 2px solid var(--accent-2); outline-offset: 2px; border-color: var(--accent);
+}
+.hero-vi h1 { line-height: 1.32; }
+html[lang="vi"] .hero-vi h1 { line-height: 1.38; }
+.site-footer-inner, .mg-page { max-width: 80rem; }
+@media (min-width: 1200px) {
+  .features-vi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 961px) {
+  .hero-vi-demo .pg-embed .editor-stack textarea { min-height: 10rem; }
+}
+@media (max-width: 960px) {
+  .btn-copy-code { width: 44px; height: 44px; }
+  pre.code.has-copy, .install-vi pre.has-copy { padding-right: 3.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .why-vi-grid article:hover, .features-vi-grid article:hover, .origin-vi-grid article:hover,
+  .btn--primary:hover, .btn-run:hover, .ghost-btn:hover { transform: none; }
+}
+@media (min-width: 641px) {
+  table { display: table; }
+}
+h1, h2, .section-title { text-wrap: balance; }
+html[lang="ja"] body { line-break: strict; }
+html[lang="ja"] h1 { line-height: 1.35; }
