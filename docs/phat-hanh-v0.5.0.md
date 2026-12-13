@@ -64,7 +64,7 @@ bin/vis-remote psvn -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:vislogs/release-v0.5.0/FROZEN_SHA
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:vislogs/release-v0.5.0/FROZEN_SHA
 # checkout trên từng máy (dòng git fetch/checkout chạy trên ps chỉ đồng bộ ps):
-git fetch origin && git checkout "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
+cd /home/ps/ViScript && git fetch origin && git checkout "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
 bin/vis-remote mps -- bash -lc 'cd ~/dvchd/ViScript && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 bin/vis-remote psvn -- bash -lc 'cd /c/Users/ps/viscript-moi && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 ```
@@ -79,7 +79,7 @@ Tạo stage trước:
 mkdir -p ~/vislogs/release-v0.5.0/stage/{linux-x64,macos-arm,macos-x64,windows-x64}  # trên từng máy build; trên ps là /home/ps/vislogs/release-v0.5.0/stage/
 ```
 
-Mỗi host (thay `<host>`/`<triple>` bằng giá trị cụ thể trong bảng ở dưới):
+Mỗi host (thay `<host>`/`<triple>`/`<ext>`/`<exe-suffix>` bằng giá trị cụ thể trong bảng ở dưới):
 `vis-release` đóng archive + channel từng host, rồi build `visup` riêng
 (**buộc** `--features net-sig`; thiếu ⇒ HTTPS fail-closed, chỉ lộ ở smoke bước 8):
 
