@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Runbook phát hành `v0.5.0` (ngày tag)
 
+> **Trạng thái hiện tại: `v0.5.0` đã đóng băng, chờ tag** — chưa tạo tag, chưa phải Latest;
+> `v0.4.0` vẫn là bản công khai hiện hành cho tới khi Bước 7 tạo Release và Bước 9 lật nhãn.
+
 > **Tiền đề bắt buộc**: Agent 0 đã ký `[ST-00]` mở khoá CÓ ĐIỀU KIỆN đóng băng (`VD-862`)
 > và chốt đủ các mục trong `agent/reports/R160-viscript.md` §5–6 (VD-850..862, SPEC,
 > SPEC-lex, WASI oracle, MsgId, preflight…). Chưa có `[ST-00]` thì **dừng trước Bước 1**.
