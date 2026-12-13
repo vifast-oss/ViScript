@@ -2,7 +2,7 @@
 # R160 — Báo cáo ViScript (Sóng E `ST-811..826`, chuẩn bị `v0.5.0`, tag/release PAUSED)
 
 - **Round:** R160 (nối R159; `VD-846..849` đã có trong DECISIONS; các số `VD-850..859` đang chờ A0 ghi)
-- **HEAD:** `33a0d79a` (báo cáo không ghim HEAD hiện tại)
+- **HEAD:** `cb4c6b62` (mã 3-OS đo tại `007cb5ab`; các commit sau chỉ sửa docs/test)
 - **Ngày:** 2026-12-14
 - **Phạm vi:** Sóng E — đóng 4 nợ SO-NO qua `ST-811..813`, cú pháp/công thái học `ST-814..823`,
   REPL v2 `ST-824`, chẩn đoán đa ngữ `MsgId` `ST-825`, LSP nâng cao `ST-826`; chuẩn bị
@@ -44,12 +44,12 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 ## 3. Cổng và kiểm chứng
 
 Đo trên `ps` (Linux x86_64, toolchain 1.100.1):
-- `./vis-dev gate --fast </dev/null`: **PASS** (sau `be1f29ed`: `gate-hof2.log`; các commit `b5c81622`/`f0d97f95`/`5d6ef57d` chỉ sửa script/test cổng) (fmt + clippy `--workspace --all-targets -D warnings`
+- `./vis-dev gate --fast </dev/null`: **PASS** (sau `be1f29ed`, HEAD `cb4c6b62`: `gate-final-r160.log`; `gate-hof2.log` là lượt giữa; các commit `b5c81622`/`f0d97f95`/`5d6ef57d` chỉ sửa script/test cổng) (fmt + clippy `--workspace --all-targets -D warnings`
   + R1..R11 + state/docs/report/doc-examples + build + vi-du-smoke 256/256).
 - `VIS_DIFF_N=100000 ./bin/vis-diff </dev/null`: **10 passed**, `lech=0` (100.000 ca;
-  `/home/ps/vislogs/st826/vis-diff-hof2.log`).
+  `/home/ps/vislogs/st826/vis-diff-final-r160.log`).
 - `./bin/vis-parity-sem --with-conformance --jobs 8 </dev/null`: **1088 ca, lệch 0**
-  (`/home/ps/vislogs/st826/parity-hof2.log`).
+  (`/home/ps/vislogs/st826/parity-final-r160.log`).
 - `target/debug/vis fmt --check --stat test vi-du`: **1150 tệp, 0 cần sửa**.
 - `cargo test -p vis-host-linux`: **21/21** (Landlock trên kernel `ps`).
 - `cargo test -p vis-lsp`: **35 lib + 196 `lsp_it`**; `cargo test -p vis-types`: **229**;
@@ -72,16 +72,25 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   gỡ hạn chế đã xong (bound `T: Trait`, `self`, Option/Result, `in`, slice, pipe, REPL, LSP).
 - **Tag/release vẫn PAUSED** (`VD-600`/`VD-640`/`VD-601`): chưa tạo `v0.5.0`, chưa push tag,
   chưa `gh release`; link tải/vsix trong README vẫn trỏ bản phát hành thật `v0.4.0`.
+  `vis-release --dry-run` chỉ sinh `vis` + archive 3 triple + `channel-stable.json`; 14 asset
+  `v0.4.0` (visup 4 triple, `.vsix`, `install.sh/.ps1`, `SHA256SUMS`) vẫn phải đóng gói tay —
+  rà `date` trong channel mới (mặc định `1970-01-01`) trước khi phát hành.
 - Pre-Freeze 3-OS: `ps` xanh. **macOS `mps` chạy được** qua Tailscale (`mps@mps`/`root@mps`):
   `vis-gate-macos --full` **PASS** (`gate-macos-full5.log`, `rc=0`, sha256 `bc833c30…`) —
   `vis-dev check` + `gate --fast` + nextest **4875/4875** (3 skip) + doc-test + `vis-host-wasm`
   (17+12) + WASI suite. Ba lỗi môi trường đã vá: script doc bỏ qua `CARGO_TARGET_DIR`
   (`b5c81622`, `f0d97f95`), test `ulimit` abort trong dyld (`5d6ef57d`), thiếu target
   `wasm32-wasip1` (cài trên `mps`, không đổi mã).
-- `psvn` (Windows): `--quick` **PASS**; `--full` lần đầu đỏ **8 ca portability** (tag tên tệp
-  chứa `(`/`"`/`:`, `path.join` trả `\`, CSPRNG host thiếu) — đã vá test `9ecec64a`; lượt
-  `--full` tại `007cb5ab` đang chạy. `main` đang **ahead `origin` ~50 commit (chưa push)**.
-  Đây là bằng chứng Pha Phát hành, không phải lỗi mã.
+- `psvn` (Windows): `--quick` **PASS**; `--full` lần đầu đỏ **7 ca portability** (tag tên tệp
+  chứa `(`/`"`/`:`, `path.join` trả `\`, CSPRNG host thiếu) — đã vá test `9ecec64a`. Lượt
+  `--full` tại `007cb5ab` còn đỏ `vis-targets` vì `psvn` thiếu `wasm32-unknown-unknown`
+  (0 ca test cargo đỏ); đã cài `wasm32-unknown-unknown` + `wasm32-wasip1` trên `psvn` và
+  chạy lại tại **`cb4c6b62`: PASS, `rc=0`** (`gate-windows-full3.log`) — clippy + workspace
+  test 0 failed + `host_conformance` + `vis-targets` core 49/0, sqlite 48/1 EXPECTED_RED.
+- **3-OS đủ bằng chứng**: Linux `gate-final-r160.log`/`vis-diff-final-r160.log`/
+  `parity-final-r160.log`; macOS `gate-macos-full5.log` (mã `007cb5ab`, docs sau chỉ đổi chữ);
+  Windows `gate-windows-full3.log` (`cb4c6b62`). `main` đang **ahead `origin` 57 commit
+  (chưa push)**. Tag/release vẫn PAUSED; đây là bằng chứng Pha Phát hành, không phải lỗi mã.
 
 ## 5. Ghi nợ & giới hạn đã biết
 
@@ -115,4 +124,8 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 4. Đồng bộ `docs/SPEC.md` API-STD 401 → 419 và tuyên bố phiên bản hiện hành.
 5. Quyết định sửa harness/oracle WASI (mục 5) để `vis-targets --wasm` dùng được làm cổng xanh.
 6. Ghi `VD-846..859` vào `agent/DECISIONS.md` (hiện tệp mới tới `VD-849`, trong khi QUEUE/CHANGELOG
-   đã dẫn chiếu `VD-850..859`).
+   đã dẫn chiếu `VD-850..859`); sửa `DECISIONS-INDEX` header và 10 hàng mới.
+7. Quyết định CSPRNG host trên Windows (`std.crypto.random_bytes` đang trap `VS0604`): triển khai
+   host hay giữ khoảng trống đã biết và skip test `crypto_random` trên `psvn`.
+8. Duyệt preflight `BLOCKED-ENV` (exit 3) cho `vis-gate-macos`/`vis-gate-windows`/`vis-targets`/
+   `vis-wasm-suite` để lỗi thiếu target/runtime không bị đọc thành hồi quy mã.

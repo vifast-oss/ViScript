@@ -12338,7 +12338,7 @@
     "fast": "PASS",
     "full": "—",
     "nightly": "—",
-    "note": "gate --fast PASS (gate-hof2.log); vis-diff 100k lech=0; parity 1088/0; macOS/Windows full đang đo lại tại 007cb5ab."
+    "note": "gate --fast PASS (gate-final-r160.log); vis-diff 100k lech=0; parity 1088/0; macOS full PASS (gate-macos-full5.log, 4875/4875); Windows full PASS (gate-windows-full3.log, rc=0, HEAD cb4c6b62)."
   },
   "sim": {
     "seeds": 0,
