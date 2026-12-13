@@ -166,11 +166,12 @@ fn main(du_lieu: cap[Dir] @ p"./data") -> Result[(), Error]:
     Ok(())
 ```
 
-Chạy khi đã có `./data/ghi-chu.txt`, hoặc đổi thư mục gốc của quyền `du_lieu` bằng `--grant`:
+Chạy khi đã có `./data/ghi-chu.txt`, hoặc mở rộng gốc quyền `du_lieu` bằng `--grant`
+(ở đây là `.` để đường dẫn `./data/...` trong mã vẫn nằm trong cap):
 
 ```sh
 vis run doc.vis
-vis run doc.vis --grant du_lieu=./du-lieu-khac
+vis run doc.vis --grant du_lieu=.
 ```
 
 - Muốn kiểm tra chương trình đòi những quyền gì trước khi chạy: `vis run --dry doc.vis`.
