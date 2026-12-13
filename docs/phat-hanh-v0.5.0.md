@@ -55,6 +55,8 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 ## 3. Gate tại HEAD đóng băng
 
 ```sh
+set -eo pipefail
+unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH
 test "$(git rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" \
   || { echo "HEAD lệch FROZEN_SHA — dừng"; exit 1; }
 ./vis-dev gate --fast </dev/null
@@ -113,7 +115,8 @@ Mỗi host (thay `<host>`/`<triple>`/`<ext>`/`<exe-suffix>` bằng giá trị c�
 (**buộc** `--features net-sig`; thiếu ⇒ HTTPS fail-closed, chỉ lộ ở smoke bước 8):
 
 ```sh
-unset CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
+unset CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER RUSTUP_TOOLCHAIN RUSTC VIS_RELEASE_CLI_MANIFEST
+test -z "${CARGO_TARGET_DIR:-}" && test -z "${CARGO_BUILD_TARGET:-}" && test -z "${RUSTFLAGS:-}" && test -z "${RUSTUP_TOOLCHAIN:-}"
 S=$HOME/vislogs/release-v0.5.0/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64 (trên ps: /home/ps/vislogs/…)
 ./bin/vis-release [--target <triple>] --out-dir "$S/out" --pack-dir "$S/pack" --channel stable \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0 --force
@@ -210,7 +213,9 @@ mkdir -p /home/ps/vislogs/release-v0.5.0
 git show "$FROZEN_EXPECTED:CHANGELOG.md" | sed -n '/^## v0.5.0/,/^## v0.4.0/p' | sed '$d' > /home/ps/vislogs/release-v0.5.0/notes.md
 test -s /home/ps/vislogs/release-v0.5.0/notes.md
 test -s /home/ps/vislogs/release-v0.5.0/gate-macos-full.log
+grep -q "\[exit=0\]" /home/ps/vislogs/release-v0.5.0/gate-macos-full.log
 test -s /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
+grep -q "vis-remote-exit=0" /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 python3 -c "import json;d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'));assert d['version']=='0.5.0' and d['date']!='1970-01-01', d"
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS >/dev/null)
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
