@@ -86,6 +86,9 @@ txt = open(ext, encoding="utf-8").read()
 if "lsp" not in txt or "--stdio" not in txt:
     fail("extension.js thiếu 'lsp' hoặc '--stdio'")
 node = shutil.which("node")
+if not node:
+    print("vis-vscode-check: cảnh báo không thấy node — bỏ qua node --check/smoke extension.js",
+          file=sys.stderr)
 if node:
     r = subprocess.run([node, "--check", ext], capture_output=True, text=True)
     if r.returncode != 0:
@@ -115,6 +118,8 @@ process.exit(0);
 cl_path = os.path.join(root, "crates", "vis-lsp", "src", "features", "codelens.rs")
 cl_txt = open(cl_path, encoding="utf-8").read()
 lens_cmds = sorted(set(re.findall(r's\("(vis\.[a-z.]+)"\)', cl_txt)))
+if not lens_cmds:
+    fail("không tìm thấy lệnh CodeLens nào trong codelens.rs (regex rỗng ⇒ kiểm vô nghĩa)")
 declared = {c.get("command") for c in contrib.get("commands", []) if isinstance(c, dict)}
 for cmd in lens_cmds:
     if cmd not in declared:
@@ -139,6 +144,12 @@ if missing_kw:
 str_pats = tm.get("repository", {}).get("strings", {}).get("patterns", [])
 if not any(isinstance(p, dict) and p.get("begin") == '"' and p.get("end") == '"' for p in str_pats):
     fail('grammar thiếu chuỗi begin/end `"` (tokenizer chuỗi sẽ vỡ)')
+top_includes = {p.get("include") for p in tm.get("patterns", []) if isinstance(p, dict)}
+for inc in ["#keywords", "#strings", "#numbers"]:
+    if inc not in top_includes:
+        fail(f"grammar thiếu include {inc} ở patterns cấp trên")
+if "|>" not in "".join(p.get("match", "") for p in kw_pats if isinstance(p, dict)):
+    fail("grammar thiếu toán tử pipe |>")
 
 # exact 3 .license files
 required_lics = [

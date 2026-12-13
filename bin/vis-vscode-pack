@@ -47,6 +47,7 @@ pkg = json.load(open(pkg_path, encoding='utf-8'))
 name = pkg['name']
 version = pkg['version']
 publisher = pkg['publisher']
+pkg_name, pkg_version, pkg_publisher = name, version, publisher
 display = pkg.get('displayName', name)
 desc = pkg.get('description', '')
 
@@ -64,13 +65,45 @@ def zinfo(name, data):
 
 files = []
 for base, dirs, fnames in os.walk(vscode):
-    dirs[:] = sorted([d for d in dirs if d != '.git' and d != '__pycache__'])
+    dirs[:] = sorted([d for d in dirs if d not in ('.git', '__pycache__', 'node_modules')])
     for fn in sorted(fnames):
         if fn == '.DS_Store':
             continue
         full = os.path.join(base, fn)
         rel = os.path.relpath(full, vscode).replace(os.sep, '/')
         files.append((rel, full))
+
+# Dependency closure của vscode-languageclient: .vsix phát hành PHẢI chứa client
+# (extension.js require nó lúc kích hoạt); thiếu node_modules thì fail-closed,
+# không sinh gói hỏng. Chỉ gói đúng các package trong closure, bỏ rác khác.
+nm = os.path.join(vscode, 'node_modules')
+if not os.path.isfile(os.path.join(nm, 'vscode-languageclient', 'package.json')):
+    print('vis-vscode-pack: thiếu node_modules/vscode-languageclient — chạy '
+          '`npm install` trong editors/vscode trước khi pack', file=sys.stderr)
+    sys.exit(2)
+seen = set()
+queue = ['vscode-languageclient']
+while queue:
+    dep = queue.pop(0)
+    if dep in seen:
+        continue
+    seen.add(dep)
+    depdir = os.path.join(nm, dep)
+    pj = os.path.join(depdir, 'package.json')
+    if not os.path.isfile(pj):
+        print(f'vis-vscode-pack: thiếu dependency {dep} trong node_modules', file=sys.stderr)
+        sys.exit(2)
+    for sub in json.load(open(pj, encoding='utf-8')).get('dependencies', {}):
+        if sub not in seen:
+            queue.append(sub)
+    for base, dirs, fnames in os.walk(depdir):
+        dirs[:] = sorted([d for d in dirs if d not in ('.git', '__pycache__')])
+        for fn in sorted(fnames):
+            if fn == '.DS_Store':
+                continue
+            full = os.path.join(base, fn)
+            rel = 'node_modules/' + dep + '/' + os.path.relpath(full, depdir).replace(os.sep, '/')
+            files.append((rel, full))
 files.sort(key=lambda x: x[0])
 
 content_types = """<?xml version="1.0" encoding="utf-8"?>
@@ -80,6 +113,8 @@ content_types = """<?xml version="1.0" encoding="utf-8"?>
   <Default Extension="md" ContentType="text/markdown"/>
   <Default Extension="txt" ContentType="text/plain"/>
   <Default Extension="license" ContentType="text/plain"/>
+  <Default Extension="ts" ContentType="application/typescript"/>
+  <Default Extension="map" ContentType="application/json"/>
   <Default Extension="vsixmanifest" ContentType="text/xml"/>
 </Types>
 """
@@ -127,13 +162,60 @@ if verify:
         'extension/package.json',
         'extension/extension.js',
         'extension/syntaxes/viscript.tmLanguage.json',
+        'extension/node_modules/vscode-languageclient/package.json',
     }
+    import re
     with zipfile.ZipFile(out, 'r') as z:
-        names = set(z.namelist())
+        all_names = z.namelist()
+        names = set(all_names)
+        if len(all_names) != len(names):
+            print('vis-vscode-pack: gói có entry trùng', file=sys.stderr)
+            sys.exit(2)
         missing = sorted(required - names)
         if missing:
             print('vis-vscode-pack: thiếu entry: ' + ', '.join(missing), file=sys.stderr)
             sys.exit(2)
+        # Identity trong vsixmanifest phải khớp package.json
+        manifest_txt = z.read('extension.vsixmanifest').decode('utf-8')
+        id_tag = re.search(r'<Identity[^>]*>', manifest_txt)
+        id_tag = id_tag.group(0) if id_tag else ''
+        for attr, expect in [('Id', pkg_name), ('Version', pkg_version), ('Publisher', pkg_publisher)]:
+            mm = re.search(attr + r'="([^"]*)"', id_tag)
+            if not mm or mm.group(1) != expect:
+                print(f'vis-vscode-pack: Identity {attr} lệch (kỳ vọng {expect})', file=sys.stderr)
+                sys.exit(2)
+        # Mọi entry phải nằm trong extension/ (trừ 2 tệp gốc) và node_modules
+        # chỉ được chứa đúng closure dependency của vscode-languageclient.
+        for entry in names:
+            if entry not in ('[Content_Types].xml', 'extension.vsixmanifest') \
+                    and not entry.startswith('extension/'):
+                print(f'vis-vscode-pack: entry lạ ngoài extension/: {entry}', file=sys.stderr)
+                sys.exit(2)
+        closure = set()
+        queue = ['vscode-languageclient']
+        while queue:
+            dep = queue.pop(0)
+            if dep in closure:
+                continue
+            closure.add(dep)
+            pj_name = f'extension/node_modules/{dep}/package.json'
+            if pj_name not in names:
+                print(f'vis-vscode-pack: gói thiếu dependency {dep}', file=sys.stderr)
+                sys.exit(2)
+            dep_pkg = json.loads(z.read(pj_name).decode('utf-8'))
+            for sub in dep_pkg.get('dependencies', {}):
+                if sub not in closure:
+                    queue.append(sub)
+        for entry in names:
+            if entry.startswith('extension/node_modules/'):
+                pkg_name = entry[len('extension/node_modules/'):].split('/')[0]
+                if entry[len('extension/node_modules/'):].startswith('@'):
+                    parts = entry[len('extension/node_modules/'):].split('/')
+                    pkg_name = parts[0] + '/' + parts[1]
+                if pkg_name not in closure:
+                    print(f'vis-vscode-pack: node_modules chứa package ngoài closure: {pkg_name}',
+                          file=sys.stderr)
+                    sys.exit(2)
         json.load(z.open('extension/package.json'))
         json.load(z.open('extension/syntaxes/viscript.tmLanguage.json'))
 
