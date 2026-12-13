@@ -19,6 +19,8 @@
   links[0].before(panel);
   for (const a of links) panel.append(a);
 
+  const pageLang = (document.documentElement.lang || "vi").split("-")[0].toLowerCase();
+
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "nav-toggle";
@@ -34,7 +36,6 @@
   github.setAttribute("aria-label", "GitHub");
 
   // ST-829: bộ chuyển VI|EN|JA từ <link rel="alternate" hreflang> (một nguồn sự thật duy nhất).
-  const pageLang = (document.documentElement.lang || "vi").split("-")[0].toLowerCase();
   const alternates = [...document.querySelectorAll('link[rel="alternate"][hreflang]')]
     .filter((a) => a.getAttribute("hreflang") !== "x-default");
   if (alternates.length > 1 && !nav.querySelector(".lang-switch")) {

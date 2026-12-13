@@ -3,6 +3,8 @@
 // Tự chọn tab theo hệ điều hành; nút sao chép 1 chạm với phản hồi aria-live.
 // Không có JS: tab đầu (Linux/macOS) hiện mặc định và mọi liên kết vẫn dùng được.
 
+import { t } from "./i18n.js";
+
 const box = document.querySelector("[data-install-tabs]");
 if (box) {
   const tabs = [...box.querySelectorAll('[role="tab"]')];

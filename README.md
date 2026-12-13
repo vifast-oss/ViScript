@@ -3,6 +3,8 @@
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
 
+<p align="center"><strong>Tiếng Việt</strong> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a></p>
+
 # ViScript
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay — cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
