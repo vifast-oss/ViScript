@@ -53,6 +53,8 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 ```
 
 Muốn ghim đúng một bản: thêm `--version <x.y.z>` (sh) hoặc `-Version <x.y.z>` (PowerShell);
+khi chạy qua pipe phải chuyển cờ sau `-s --`, ví dụ
+`curl -fsSL …/install.sh | sh -s -- --version 0.4.0`;
 muốn chỉ cài `visup` mà chưa tải toolchain: thêm `--no-toolchain` / `-NoToolchain` rồi tự
 chạy `visup update stable` và `visup default stable` (hai lệnh này không gộp làm một:
 `update` chỉ tải toolchain, `default` mới đặt bản đang dùng).
@@ -128,7 +130,7 @@ channel = "stable"
 | `visup which vis` | In đường dẫn `vis` đang được chọn |
 | `visup run <spec> [--] <args...>` | Chạy tạm với toolchain chỉ định |
 | `visup verify [<spec>]` | Kiểm tra SHA256SUMS toolchain |
-| `visup update [<spec>] [--dist-server <url>] [--key <64-hex>]...` | Cập nhật từ kênh phân phối |
+| `visup update [<kênh>] [--dist-server <url>] [--key <64-hex>]...` | Cập nhật từ kênh phân phối; `<kênh>` là **tên kênh** (`stable`/`beta`/`nightly`), không phải số phiên bản — `visup update 0.4.0` sẽ tìm `channel-0.4.0.json` và lỗi; gọi trần dùng kênh mặc định |
 | `visup self update [--from-file <path> \| --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]...` | Tự cập nhật binary visup |
 | `visup self uninstall --yes` | Gỡ visup khỏi `$VISUP_HOME` (cần xác nhận) |
 | `visup cache clean` | Dọn `downloads/` và `tmp/` |
