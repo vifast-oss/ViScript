@@ -2,9 +2,11 @@
 # Runbook phát hành `v0.5.0` (ngày tag)
 
 > **Tiền đề bắt buộc**: Agent 0 đã ký `[ST-00]` mở khoá CÓ ĐIỀU KIỆN đóng băng (`VD-862`)
-> và chốt đủ các mục trong `agent/reports/R160-viscript.md` §5–6 (VD-850..859, SPEC,
+> và chốt đủ các mục trong `agent/reports/R160-viscript.md` §5–6 (VD-850..862, SPEC,
 > SPEC-lex, WASI oracle, MsgId, preflight…). Chưa có `[ST-00]` thì **dừng ở bước 0**.
-> Mọi lệnh dưới đây chạy trên checkout **đã đóng băng**; đổi mã sau bước 3 = đóng băng lại.
+> Mọi lệnh dưới đây chạy trên checkout **đã đóng băng**; đổi mã sau bước 2 = quay lại Bước 2 (ghi lại `FROZEN_SHA`) rồi Bước 3.
+>
+> Thuật ngữ: `H_code` = `0f5bd4f2` (mốc mã đã gate 3-OS); `H_release` = HEAD đóng băng cuối (sau commit nhãn) ghi trong `FROZEN_SHA`.
 
 ## 1. Xác minh `main` đã chứa nhánh pre-release (trên `ps`: `cd /home/ps/ViScript`, một phiên shell)
 
@@ -43,12 +45,14 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 `docs/COMPATIBILITY.md`, `CHEAT-SHEET-ViScript.md`, `docs/VISUP.md`,
 `CHANGELOG.md`, `docs/README.md`, `docs/go-loi-viscript.md`,
 `docs/han-che-ngon-ngu.md`, `docs/thu-vien-chuan.md`, `docs/SPEC.md`, `agent/ACTIVE.md`, `agent/ROADMAP.md`,
-`agent/STATE.md` (danh sách `file:line` đầy đủ: `R160` §6 mục 10).
+`agent/STATE.md` (danh sách `file:line` đầy đủ: `R161` §6 mục 2).
 
 - Commit nhãn bằng `[ST-00]` rồi `git push origin main`; **sau đó** chốt ứng viên đóng băng:
   `FROZEN=$(git rev-parse HEAD)` và ghi bền `mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA`
-  (biến shell không sống qua các máy/phiên khác). Mọi build/gate/tag từ đây dùng đúng
-  `$FROZEN` đọc từ file đó (thiếu bước này, tag có thể thiếu commit nhãn hoặc lệch HEAD đã gate).
+  (biến shell không sống qua các máy/phiên khác). Ba tên cùng một SHA: `$FROZEN`
+  (biến tạm lúc ghi), `FROZEN_SHA` (file bền), `$FROZEN_EXPECTED` (biến Bước 7 dán tay
+  đối chiếu file). Mọi build/gate/tag từ đây dùng đúng SHA trong file đó
+  (thiếu bước này, tag có thể thiếu commit nhãn hoặc lệch HEAD đã gate).
 - **Không** bump lại version: workspace/`package.json` đã là `0.5.0`.
 - Giữ nguyên mọi link `releases/latest/download/…` (tự đúng khi Release thành Latest)
   và toàn bộ lịch sử `0.4.0`.
@@ -75,6 +79,7 @@ checkout trên `mps`/`psvn` về đúng `$FROZEN` bằng khối lệnh đầu B�
 chạy nguyên văn trên `ps`:
 
 ```sh
+cd /home/ps/ViScript
 set -eo pipefail
 unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH VIS_GATE_WINDOWS_LOG VIS_GATE_MACOS_LOG VIS_REMOTE_MPS_SSH VIS_REMOTE_PSVN_SSH VIS_REMOTE_PSVN_BASH VIS_REMOTE_MPS_REPO VIS_REMOTE_PSVN_REPO VIS_REMOTE_LOCAL_REPO VIS_REMOTE_MPS_HOME VIS_REMOTE_PSVN_HOME VIS_REMOTE_LOCAL_HOME VIS_REMOTE_MPS_CARGO VIS_REMOTE_PSVN_CARGO VIS_REMOTE_LOCAL_CARGO VIS_REMOTE_PS_SSH VIS_REMOTE_PS_REPO VIS_REMOTE_PS_HOME VIS_REMOTE_PS_CARGO VIS_REMOTE_TAG VIS_GATE_WINDOWS_REMOTE VIS_GATE_WINDOWS_REPO VIS_GATE_WINDOWS_TMPDIR VIS_GATE_MACOS_REMOTE VIS_GATE_MACOS_TARGET VIS_GATE_MACOS_LOCK_TIMEOUT VIS_GATE_MACOS_REPO VIS_REMOTE_MPS_SSH VIS_REMOTE_PSVN_SSH VIS_REMOTE_PSVN_BASH VIS_REMOTE_MPS_REPO VIS_REMOTE_PSVN_REPO VIS_REMOTE_LOCAL_REPO
 rm -f /home/ps/vislogs/release-v0.5.0/gate-macos-full.log   # log macOS bị append qua các lần chạy — bắt đầu từ rỗng
@@ -168,7 +173,9 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
 - Kiểm từng host: `vis --version` và `visup --version` cùng in `0.5.0`;
   `channel-stable.json` có version `0.5.0`, `date` = hôm nay UTC (không `1970-01-01`).
 - **Bẫy**: channel version khác sẽ bị reset `targets` khi pack lại — luôn pack vào
-  thư mục mới, không chép channel cũ vào stage. Date 4 host được lắp vào cuối ngày
+  thư mục mới, không chép channel cũ vào stage. Sang ngày UTC mới phải xoá
+  pack/channel cũ của cả 4 host trước khi pack (xem phục hồi lệch ngày) —
+  `--force` tái dùng pack cũ sẽ giữ `date` hôm qua dù version không đổi. Date 4 host được lắp vào cuối ngày
   phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh:
   gán lại `S=$HOME/vislogs/release-v0.5.0/stage/<host-lệch>` cho đúng máy của host đó,
   khẳng định nó đúng mẫu stage của chính host đó
@@ -220,8 +227,8 @@ Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure c�
 
 ## 7. Tag + GitHub Release (đủ 13, thành Latest)
 
-Chỉ tag khi đã đi trọn Bước 2→3 tại chính HEAD đích (ghi `FROZEN_SHA` → gate đủ
-cổng) và **không commit xen giữa Bước 2→7**; asset lắp ở Bước 6 phải dựng từ
+Chỉ tag khi đã đi trọn Bước 2→6 tại chính HEAD đích (ghi `FROZEN_SHA` → gate đủ
+cổng → build/lắp xong) và **không commit xen giữa Bước 2→7**; asset lắp ở Bước 6 phải dựng từ
 chính `$FROZEN_EXPECTED` (stage build ở Bước 4 từ checkout đó — guard dưới chỉ
 bắt lệch file/HEAD/SHA, không chứng minh xuất xứ asset). Nếu vào giữa chừng
 hoặc HEAD đã tiến bằng commit mã sau Bước 4: quay lại Bước 2 ghi lại
@@ -229,6 +236,7 @@ hoặc HEAD đã tiến bằng commit mã sau Bước 4: quay lại Bước 2 gh
 từng qua cổng vẫn bị chặn bởi đối chiếu log cổng.
 
 ```bash
+cd /home/ps/ViScript
 set -euo pipefail
 # Chốt SHA đích bằng TAY: dán đầy đủ SHA của HEAD đã đóng băng vào FROZEN_EXPECTED
 # (đối chiếu với FROZEN_SHA + log cổng H_code; ghi file-không-đọc-lại như trước
@@ -342,7 +350,8 @@ release thiếu asset.
 ## 9. Hậu-Latest: commit nhãn pha T `[ST-00]` (sau khi Release có thật)
 
 Trước hết quay về nhánh chính từ HEAD tách rời của bước tag:
-`git checkout main && git pull --ff-only origin main` (nơi làm việc là `main`, không phải `$FROZEN`).
+`cd /home/ps/ViScript && git checkout main && git pull --ff-only origin main`
+(nơi làm việc là `main`, không phải `$FROZEN`).
 Chỉ khi `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` in
 `v0.5.0` và tải lại từ Release đạt 12/12: đổi nốt các nhãn đang giữ ở pha đóng
 băng — README/web/COMPATIBILITY/editor-README sang "hiện hành `v0.5.0`",
