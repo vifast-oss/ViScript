@@ -277,12 +277,13 @@ vis explain --list --json
 - `--lang all` với một mã in 3 dòng; với `--list` chia 3 khối `# vi`/`# en`/`# ja`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;
-  `--json` thêm `cause`/`fix`. Hiện có 30 mã:
-  `VS0101`, `VS0104`, `VS0109`, `VS0201`, `VS0202`, `VS0203`, `VS0204`, `VS0301`,
-  `VS0302`, `VS0303`, `VS0304`, `VS0401`, `VS0402`, `VS0403`, `VS0405`, `VS0412`,
-  `VS0413`, `VS0414`, `VS0415`, `VS0416`, `VS0501`, `VS0502`, `VS0503`, `VS0507`,
-  `VS0601`, `VS0602`, `VS0603`, `VS0604`, `VS0701`, `VS0702`; mã khác giữ câu ngắn.
-  Đây vẫn là **sổ mã**, không dịch chẩn đoán của chương trình.
+  `--json` thêm `cause`/`fix`. Hiện có 40 mã:
+  `VS0101`, `VS0103`, `VS0104`, `VS0108`, `VS0109`, `VS0201`, `VS0202`, `VS0203`,
+  `VS0204`, `VS0206`, `VS0207`, `VS0301`, `VS0302`, `VS0303`, `VS0304`, `VS0401`,
+  `VS0402`, `VS0403`, `VS0405`, `VS0412`, `VS0413`, `VS0414`, `VS0415`, `VS0416`,
+  `VS0501`, `VS0502`, `VS0503`, `VS0504`, `VS0505`, `VS0506`, `VS0507`, `VS0508`,
+  `VS0510`, `VS0601`, `VS0602`, `VS0603`, `VS0604`, `VS0605`, `VS0701`, `VS0702`;
+  mã khác giữ câu ngắn. Đây vẫn là **sổ mã**, không dịch chẩn đoán của chương trình.
 - `--search <từ khoá>` lọc 57 mã theo **mã hoặc câu mô tả** cả ba ngôn ngữ (không phân biệt
   hoa/thường); không khớp ⇒ không in gì, exit **0** (riêng `--json` trả `{"codes":[]}`); `--lang
   all` chia ba khối. Không đi cùng mã/`--list`/`--long` (exit 2).

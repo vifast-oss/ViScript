@@ -445,6 +445,146 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "循環を断ちます。共通部分を第三のモジュールに分けるか、依存の向きを変えます。",
             ),
         },
+        "VS0103" => match lang {
+            Lang::Vi => (
+                "Ký tự không thuộc bảng token (ký tự trang trí, escape sai, nháy/backtick lệch).",
+                "Xoá/thay ký tự lạ; kiểm cặp nháy/backtick; dùng escape hợp lệ trong chuỗi.",
+            ),
+            Lang::En => (
+                "A character is not in the token table (decorative Unicode, bad escape, mismatched quote).",
+                "Remove/replace the character; check quote/backtick pairs; use valid string escapes.",
+            ),
+            Lang::Ja => (
+                "トークン表にない文字です（装飾 Unicode、誤ったエスケープ、引用符の不一致）。",
+                "不要な文字を削除/置換し、引用符/バッククォートの対応と正しいエスケープを確認します。",
+            ),
+        },
+        "VS0108" => match lang {
+            Lang::Vi => (
+                "Nội suy `{` mở mà thiếu `}` đóng trong chuỗi.",
+                "Thêm `}` đóng; muốn in ngoặc literal dùng `{{`/`}}`.",
+            ),
+            Lang::En => (
+                "An interpolation `{` is opened but never closed in the string.",
+                "Add the closing `}`; to print literal braces use `{{`/`}}`.",
+            ),
+            Lang::Ja => (
+                "文字列内で補間 `{` が開いたまま閉じられていません。",
+                "閉じる `}` を追加します。リテラルの波括弧は `{{`/`}}` と書きます。",
+            ),
+        },
+        "VS0206" => match lang {
+            Lang::Vi => (
+                "Khối `else` của `let … else` không thoát (return/break/continue/panic).",
+                "Kết thúc else bằng `return`/`break`/`continue`/`panic`, hoặc dùng `match`/`if`.",
+            ),
+            Lang::En => (
+                "The `else` block of `let … else` does not diverge (return/break/continue/panic).",
+                "End the else with `return`/`break`/`continue`/`panic`, or use `match`/`if`.",
+            ),
+            Lang::Ja => (
+                "`let … else` の `else` ブロックが脱出していません（return/break/continue/panic）。",
+                "else の最後に `return`/`break`/`continue`/`panic` を置くか、`match`/`if` を使います。",
+            ),
+        },
+        "VS0207" => match lang {
+            Lang::Vi => (
+                "Trộn khoá bản ghi (`k: v`) và khoá map (`\"k\": v`/`[k]: v`) trong cùng `{…}`.",
+                "Chọn một dạng: record literal (`k: v`) hoặc map literal (`\"k\": v`); không trộn.",
+            ),
+            Lang::En => (
+                "Mixed record keys (`k: v`) and map keys (`\"k\": v`/`[k]: v`) in one `{…}`.",
+                "Use one form: record literal (`k: v`) or map literal (`\"k\": v`); do not mix.",
+            ),
+            Lang::Ja => (
+                "同じ `{…}` でレコードキー（`k: v`）とマップキー（`\"k\": v`/`[k]: v`）が混在しています。",
+                "レコードリテラル（`k: v`）かマップリテラル（`\"k\": v`）の一方に統一します。",
+            ),
+        },
+        "VS0504" => match lang {
+            Lang::Vi => (
+                "Gửi vào `chan` đã `close` (hoặc đầu nhận đã đóng).",
+                "Chỉ gửi trước `close`; kiểm trạng thái/ownership; nhiều producer dùng `select`/cờ dừng.",
+            ),
+            Lang::En => (
+                "Send on a channel already `close`d (or the receiver closed).",
+                "Send before `close`; check ownership/state; use `select`/a stop flag with multiple producers.",
+            ),
+            Lang::Ja => (
+                "`close` 済みのチャネルへ送信しています（受信側が閉じた場合も）。",
+                "`close` の前に送信し、所有権/状態を確認します。複数 producer は `select` か停止フラグを使います。",
+            ),
+        },
+        "VS0505" => match lang {
+            Lang::Vi => (
+                "Mọi tác vụ bị chặn trên kênh và không còn task chạy được (deadlock).",
+                "Đảm bảo có producer/consumer; dùng `recv_timeout`/`send_timeout`; kiểm `close` và thứ tự `await`.",
+            ),
+            Lang::En => (
+                "All tasks are blocked on channels and none can run (deadlock).",
+                "Ensure a producer/consumer; use `recv_timeout`/`send_timeout`; check `close` and await order.",
+            ),
+            Lang::Ja => (
+                "全タスクがチャネルでブロックされ、実行可能なタスクがありません（デッドロック）。",
+                "producer/consumer を確保し、`recv_timeout`/`send_timeout` を使い、`close` と await の順序を確認します。",
+            ),
+        },
+        "VS0506" => match lang {
+            Lang::Vi => (
+                "Thân `async fn` phát sinh lỗi; lỗi gốc kèm trong thông điệp.",
+                "Đọc mã gốc; xử lý bằng `match`/`Result` trong task; tránh trap nếu nơi await muốn xử lý.",
+            ),
+            Lang::En => (
+                "The body of an `async fn` failed; the original error is included.",
+                "Read the original code; handle it with `match`/`Result` inside the task; avoid trapping when the caller handles it.",
+            ),
+            Lang::Ja => (
+                "`async fn` の本体でエラーが発生しました。元のエラーが含まれます。",
+                "元のコードを確認し、タスク内で `match`/`Result` により処理します。呼び出し側で扱う場合は trap を避けます。",
+            ),
+        },
+        "VS0508" => match lang {
+            Lang::Vi => (
+                "Giá trị không `Sendable` (handle/tài nguyên không chia sẻ được) bị gửi sang task khác.",
+                "Gửi dữ liệu thuần (str/int/list/map/record) thay vì handle; tạo handle trong task nhận.",
+            ),
+            Lang::En => (
+                "A non-`Sendable` value (a handle/resource that cannot be shared) was sent to another task.",
+                "Send plain data (str/int/list/map/record) instead of handles; create the handle inside the receiving task.",
+            ),
+            Lang::Ja => (
+                "`Sendable` でない値（共有できないハンドル/リソース）を別タスクへ送っています。",
+                "ハンドルではなく純粋なデータ（str/int/list/map/record）を送り、受信側タスクでハンドルを作ります。",
+            ),
+        },
+        "VS0510" => match lang {
+            Lang::Vi => (
+                "Chương trình vượt ngân sách bước chạy ngữ nghĩa (mặc định hoặc `--max-budget`).",
+                "Tối ưu vòng lặp/đệ quy; nâng `--max-budget` có chủ đích; kiểm vòng vô hạn.",
+            ),
+            Lang::En => (
+                "The program exceeded the semantic step budget (default or `--max-budget`).",
+                "Optimize loops/recursion; raise `--max-budget` deliberately; check for infinite loops.",
+            ),
+            Lang::Ja => (
+                "プログラムが意味実行の予算（既定または `--max-budget`）を超えました。",
+                "ループ/再帰を最適化し、意図的に `--max-budget` を上げ、無限ループを確認します。",
+            ),
+        },
+        "VS0605" => match lang {
+            Lang::Vi => (
+                "Dùng `&` chạy nền trong chế độ lệnh; chưa hỗ trợ.",
+                "Chạy tuần tự hoặc dùng `async fn`/`spawn`; xem docs chế độ lệnh.",
+            ),
+            Lang::En => (
+                "Background `&` in command mode is not supported yet.",
+                "Run sequentially or use `async fn`/`spawn`; see the command-mode docs.",
+            ),
+            Lang::Ja => (
+                "コマンドモードのバックグラウンド `&` は未対応です。",
+                "順次実行するか、`async fn`/`spawn` を使います。コマンドモードの docs を参照してください。",
+            ),
+        },
         _ => return None,
     };
     Some(LongHelp { cause, fix })
