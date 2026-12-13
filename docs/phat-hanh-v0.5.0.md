@@ -213,6 +213,8 @@ Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed
 ## 6. Đồng bộ stage + lắp 13 asset
 
 ```sh
+  set -eo pipefail
+  test -n "$T64" && test -d "$T64"
 cd /home/ps/ViScript
 set -e
 test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
