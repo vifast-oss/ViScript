@@ -196,13 +196,24 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   test "$(VISUP_HOME="$T" "$T/bin/visup" --version)" = "visup 0.5.0"
   ```
   (gọi `visup update` trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
-- `psvn` (Windows, một phiên PowerShell): `$T = Join-Path $env:TEMP ('vis-smoke-' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $T | Out-Null; Set-Location $T`, xoá
-  `VISUP_HOME`/`VIS_TOOLCHAIN`/`VISUP_DIST_SERVER` kế thừa, cài bằng `-HomeDir $T -NoModifyPath -NoToolchain`, rồi
-  `$env:VISUP_HOME = $T`, `update stable` + `default stable` tách riêng, và assert cứng
-  `if ((& "$T\bin\vis.exe" --version) -ne 'vis 0.5.0') { throw 'smoke vis' }`
-  (cùng mẫu cho `visup.exe` → `visup 0.5.0`;
-  sau mỗi lệnh tay `update`/`default` thêm `if ($LASTEXITCODE -ne 0) { throw 'smoke visup' }`,
-  và assert thêm `& "$T\bin\vis.exe" run -e 'print(1)'` → `1`, `run --vm -e 'print(2)'` → `2`).
+- `psvn` (Windows, một phiên PowerShell — chạy nguyên khối):
+  ```powershell
+  $T = Join-Path $env:TEMP ('vis-smoke-' + [guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Force $T | Out-Null
+  Set-Location $T
+  Remove-Item Env:VISUP_HOME -ErrorAction SilentlyContinue
+  Remove-Item Env:VIS_TOOLCHAIN -ErrorAction SilentlyContinue
+  Remove-Item Env:VISUP_DIST_SERVER -ErrorAction SilentlyContinue
+  irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -HomeDir $T -NoModifyPath -NoToolchain
+  $env:VISUP_HOME = $T
+  & "$T\bin\visup.exe" update stable; if ($LASTEXITCODE -ne 0) { throw 'smoke update' }
+  & "$T\bin\visup.exe" default stable; if ($LASTEXITCODE -ne 0) { throw 'smoke default' }
+  if ((& "$T\bin\vis.exe" --version) -ne 'vis 0.5.0') { throw 'smoke vis' }
+  if ((& "$T\bin\vis.exe" run -e 'print(1)') -ne '1') { throw 'smoke run' }
+  if ((& "$T\bin\vis.exe" run --vm -e 'print(2)') -ne '2') { throw 'smoke run vm' }
+  if ((& "$T\bin\visup.exe" --version) -ne 'visup 0.5.0') { throw 'smoke visup' }
+  ```
 - `mps` (macOS): khối native như Linux; bản `x86_64` phải có **nhà riêng** (`T64=$(mktemp -d)`)
   cài dưới Rosetta (`arch -x86_64 bash -c 'unset VISUP_DIST_SERVER; curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
   rồi `cd "$T64"`, gỡ `VIS_TOOLCHAIN`/`VISUP_DIST_SERVER`, chạy
