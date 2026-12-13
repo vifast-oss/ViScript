@@ -140,7 +140,7 @@ fn main():
 
 | Việc | Hiện trạng |
 |---|---|
-| `fn f[T: Trait](x: T)` | **Parse được, chưa enforce** — thiếu impl vẫn qua; gọi method của bound là `VS0403` |
+| `fn f[T: Trait](x: T)` | **Đã enforce tại điểm gọi** (`ST-810`): kiểu cụ thể không impl ⇒ `VS0412`; gọi method ngoài bound ⇒ `VS0403` |
 | `derives Json`/`Show` trên generic | Chưa hỗ trợ (`VS0403`); dùng record cụ thể hoặc impl tay |
 | Variadic generic `...xs: T` | Không có (`VS0412`); nhận `list[T]` |
 | Gọi tường minh `f[int](x)` | **Không ép** kiểu đối số; chú thích đích mới chặn |
