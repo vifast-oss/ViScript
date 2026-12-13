@@ -298,3 +298,62 @@ fn explain_long_phu_du_10_ma() {
     assert_eq!(code, 0, "{text}");
     assert!(!text.contains("Nguyên nhân:"), "{text}");
 }
+
+/// **ST-773a (VD-807)** — `--search <từ khoá>` tìm theo câu mô tả cả vi/en/ja;
+/// không khớp ⇒ exit 0 và không in gì; `--search` không đi với mã/`--list`/`--long`;
+/// `--json` trả `{"codes":[…]}`; `--lang all` chia ba khối.
+#[test]
+fn explain_search_theo_tu_khoa() {
+    let (code, text) = vis(&["explain", "--search", "chia"]);
+    assert_eq!(code, 0, "{text}");
+    assert!(text.contains("VS0502"), "{text}");
+    let (code, en) = vis(&["explain", "--search", "division", "--lang", "en"]);
+    assert_eq!(code, 0, "{en}");
+    assert!(
+        en.contains("VS0502") && en.contains("division or remainder"),
+        "{en}"
+    );
+    let (code, js) = vis(&["explain", "--search", "chia", "--json"]);
+    assert_eq!(code, 0, "{js}");
+    assert!(
+        js.starts_with("{\"codes\":[") && js.contains("VS0502"),
+        "{js}"
+    );
+    let (code, all) = vis(&["explain", "--search", "chia", "--lang", "all"]);
+    assert_eq!(code, 0, "{all}");
+    assert!(
+        all.contains("# vi") && all.contains("# en") && all.contains("# ja"),
+        "{all}"
+    );
+    assert_eq!(
+        all.matches("VS0502").count(),
+        3,
+        "mỗi ngôn ngữ đúng một dòng VS0502: {all}"
+    );
+    let (code, none_all) = vis(&["explain", "--search", "zzzz-khong-co", "--lang", "all"]);
+    assert_eq!(code, 0, "{none_all}");
+    assert!(
+        none_all.is_empty(),
+        "không khớp thì không in cả header: {none_all}"
+    );
+    let (code, ma) = vis(&["explain", "--search", "VS0502"]);
+    assert_eq!(code, 0, "tìm theo mã: {ma}");
+    assert!(ma.contains("VS0502"), "{ma}");
+    let (code, hoa) = vis(&["explain", "--search", "CHIA"]);
+    assert_eq!(code, 0, "không phân biệt hoa/thường: {hoa}");
+    assert!(hoa.contains("VS0502"), "{hoa}");
+    let (code, js0) = vis(&["explain", "--search", "zzzz-khong-co", "--json"]);
+    assert_eq!(code, 0, "{js0}");
+    assert_eq!(js0.trim(), "{\"codes\":[]}", "{js0}");
+    let (code, none) = vis(&["explain", "--search", "zzzz-khong-co"]);
+    assert_eq!(code, 0, "không khớp vẫn exit 0: {none}");
+    assert!(none.is_empty(), "{none}");
+    let (code, _) = vis(&["explain", "--search"]);
+    assert_eq!(code, 2);
+    let (code, _) = vis(&["explain", "--search", ""]);
+    assert_eq!(code, 2);
+    let (code, _) = vis(&["explain", "--search", "chia", "--list"]);
+    assert_eq!(code, 2);
+    let (code, _) = vis(&["explain", "--search", "chia", "VS0502"]);
+    assert_eq!(code, 2);
+}

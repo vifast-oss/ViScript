@@ -285,7 +285,8 @@ mod tests {
         let vi = explain_help(Lang::Vi);
         assert_eq!(
             vi.usage,
-            "dùng: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]"
+            // **SỬA KÈM LÝ DO (ST-773/VD-807)**: usage thêm `--search <từ khoá>`.
+            "dùng: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all] | vis explain --search <từ khoá>"
         );
         assert_eq!(
             vi.book,
@@ -296,7 +297,7 @@ mod tests {
         let en = explain_help(Lang::En);
         assert_eq!(
             en.usage,
-            "usage: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]"
+            "usage: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all] | vis explain --search <keyword>"
         );
         assert_eq!(
             en.book,
@@ -307,7 +308,7 @@ mod tests {
         let ja = explain_help(Lang::Ja);
         assert_eq!(
             ja.usage,
-            "使い方: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]"
+            "使い方: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all] | vis explain --search <キーワード>"
         );
         assert_eq!(
             ja.book,

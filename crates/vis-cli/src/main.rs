@@ -24,7 +24,7 @@ use vis_diag::{
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja] | vis run [--tap] [--stdin|-e <mã>] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
+    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja] | vis explain --search <từ khoá> | vis run [--tap] [--stdin|-e <mã>] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
     s.push('\n');
     s.push_str("  vis test --timeout <ms>: áp mọi ca — `test fn` và fixture `.out/.err`; quá hạn ⇒ kill + `not ok` (`quá hạn <ms> ms`), mặc định không giới hạn");
     s.push('\n');
@@ -187,6 +187,8 @@ fn main() -> ExitCode {
             let mut json_ra = false;
             // **ST-770a (VD-804)**: mô tả dài (nguyên nhân + cách sửa) cho mã hay gặp.
             let mut long = false;
+            // **ST-773a (VD-807)**: tìm mã theo từ khoá trong câu mô tả (vi/en/ja).
+            let mut tim: Option<String> = None;
             let mut ma: Option<String> = None;
             let mut i = 1;
             while i < args.len() {
@@ -194,6 +196,16 @@ fn main() -> ExitCode {
                     "--list" => list = true,
                     "--json" => json_ra = true,
                     "--long" => long = true,
+                    "--search" => match args.get(i + 1) {
+                        Some(v) if !v.trim().is_empty() && !v.starts_with('-') => {
+                            tim = Some(v.trim().to_string());
+                            i += 1;
+                        }
+                        _ => {
+                            eprintln!("vis explain: `--search` cần từ khoá không rỗng");
+                            return ExitCode::from(2);
+                        }
+                    },
                     "--lang" => match args.get(i + 1) {
                         Some(v) if v.eq_ignore_ascii_case("all") => {
                             all_lang = true;
@@ -223,6 +235,72 @@ fn main() -> ExitCode {
                     a => ma = Some(a.to_string()),
                 }
                 i += 1;
+            }
+            if let Some(q) = tim.as_ref() {
+                if list || long || ma.is_some() {
+                    eprintln!(
+                        "vis explain: `--search` chỉ đi một mình (không đi với mã/`--list`/`--long`)"
+                    );
+                    return ExitCode::from(2);
+                }
+                if all_lang && json_ra {
+                    eprintln!("vis explain: `--json` không hỗ trợ `--lang all` (chọn vi|en|ja)");
+                    return ExitCode::from(2);
+                }
+                let ql = q.to_lowercase();
+                let khop: Vec<&Code> = all_codes()
+                    .filter(|c| {
+                        c.short.to_lowercase().contains(&ql)
+                            || [Lang::Vi, Lang::En, Lang::Ja]
+                                .iter()
+                                .any(|&l| c.message(l).to_lowercase().contains(&ql))
+                    })
+                    .collect();
+                // **ST-773a (VD-807)**: không khớp ⇒ không in gì (kể cả header `--lang all`).
+                if khop.is_empty() && !json_ra {
+                    return ExitCode::SUCCESS;
+                }
+                if all_lang {
+                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja].into_iter().enumerate() {
+                        if k > 0 {
+                            println!();
+                        }
+                        let tag = match l {
+                            Lang::Vi => "vi",
+                            Lang::En => "en",
+                            Lang::Ja => "ja",
+                        };
+                        println!("# {tag}");
+                        for c in &khop {
+                            println!(
+                                "{}  {:<8} {}",
+                                c.short,
+                                severity_label(c.severity, l),
+                                c.message(l)
+                            );
+                        }
+                    }
+                } else if json_ra {
+                    let mut ra = String::from("{\"codes\":[");
+                    for (n, c) in khop.iter().enumerate() {
+                        if n > 0 {
+                            ra.push(',');
+                        }
+                        ra.push_str(&explain_json_ngan(c, lang));
+                    }
+                    ra.push_str("]}");
+                    println!("{ra}");
+                } else {
+                    for c in &khop {
+                        println!(
+                            "{}  {:<8} {}",
+                            c.short,
+                            severity_label(c.severity, lang),
+                            c.message(lang)
+                        );
+                    }
+                }
+                return ExitCode::SUCCESS;
             }
             if list {
                 if long {
