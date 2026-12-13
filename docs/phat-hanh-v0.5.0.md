@@ -195,9 +195,11 @@ cp <đường visup theo host bên dưới> "$S/visup-0.5.0-<triple><exe-suffix>
 chmod +x "$S/visup-0.5.0-<triple>"   # chỉ host Unix (linux-x64/macos-arm/macos-x64); trên windows-x64 XOÁ dòng này (để nguyên sẽ lỗi + set -e dừng fence)
 ```
 
-Placeholder trong fence (`<triple>`, `<ext>`, `<exe-suffix>`, `<đường visup...>`,
-`[<triple>]`) phải thay đủ theo bảng host bên dưới trước khi chạy — dán nguyên văn sẽ
-hỏng cú pháp (shell hiểu `<` là redirect) và dừng fence, không ghi gì.
+Placeholder trong fence (`<host>`, `<triple>`, `<ext>`, `<exe-suffix>`,
+`<đường visup theo host bên dưới>`, `[--target <triple>]`) phải thay đủ theo các chỉ dẫn
+kề bên/bảng host bên dưới trước khi chạy — dán nguyên văn hỏng cú pháp ở dòng chứa
+`<host>` (chạy nguyên khối như script thì dừng từ đầu, không ghi gì; sót placeholder ở
+các dòng `cp` cuối fence thì các lệnh build trước đó đã chạy rồi).
 
 Trước lệnh build của host `macos-x64` trên `mps`, chạy thêm
 `rustup target add x86_64-apple-darwin`; sau `cp` visup trên các host Unix
@@ -405,9 +407,10 @@ Download qua `releases/latest/download/...` có thể trễ quán tính vài gi�
 smoke đỏ ở bước tải/`update` trong ~30 giây đầu thì chờ ~30 giây rồi chạy lại **nguyên
 khối smoke trên đúng máy/arch đó, từ dòng tạo nhà (mktemp/GUID)** (mỗi lần chạy lại tự tạo nhà mới —
 bỏ `$T`/`$T64`/`$DL` cũ, dọn chúng sau khi xong; nếu buộc tái dùng nhà cũ thì phải bắt đầu lại từ
-`visup update stable`, đừng chạy riêng `default`/assert trên nhà dở) tối đa 3 lần trước
-khi kết luận lỗi thật. Riêng fence Rosetta: chạy lại từ dòng `T64=$(mktemp -d)` và giữ
-nguyên bọc `arch -x86_64 env VISUP_HOME="$T64"` cho mọi lệnh `visup`.
+`visup update stable`, đừng chạy riêng `default`/assert trên nhà dở) tối đa 3 lần chạy lại trước
+khi kết luận lỗi thật. Riêng fence Rosetta: chạy lại từ dòng `set -eo pipefail` (kèm
+`T64=$(mktemp -d)`) và giữ nguyên bọc `arch -x86_64 env VISUP_HOME="$T64"` cho mọi lệnh
+gọi `visup`/`vis` trong fence (kể cả installer qua `arch -x86_64 bash -c ...`).
 
 - `ps` (Linux) — chạy **cả khối trong một phiên shell** (`$T`/biến không bền qua phiên khác);
   shim chỉ xác định nhà bằng `VISUP_HOME` rồi mới tới `~/.visup`, và toolchain còn bị
