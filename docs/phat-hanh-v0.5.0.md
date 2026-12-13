@@ -3,7 +3,7 @@
 
 > **Tiền đề bắt buộc**: Agent 0 đã ký `[ST-00]` mở khoá CÓ ĐIỀU KIỆN đóng băng (`VD-862`)
 > và chốt đủ các mục trong `agent/reports/R160-viscript.md` §5–6 (VD-850..862, SPEC,
-> SPEC-lex, WASI oracle, MsgId, preflight…). Chưa có `[ST-00]` thì **dừng ở bước 0**.
+> SPEC-lex, WASI oracle, MsgId, preflight…). Chưa có `[ST-00]` thì **dừng trước Bước 1**.
 > Mọi lệnh dưới đây chạy trên checkout **đã đóng băng**; đổi mã sau bước 2 = quay lại Bước 2 (ghi lại `FROZEN_SHA`) rồi Bước 3.
 >
 > Thuật ngữ: `H_code` = `0f5bd4f2` (mốc mã đã gate 3-OS); `H_release` = HEAD đóng băng cuối (sau commit nhãn) ghi trong `FROZEN_SHA`.
@@ -38,7 +38,7 @@ Thấy diff mã nguồn thật chưa vào `main` (hoặc `pull --ff-only` không
 **dừng**, xin A0 xử lý; cấm force-push. CHƯA chốt FROZEN ở đây — commit nhãn ở
 bước 2 nằm sau; FROZEN chốt ở cuối bước 2.
 
-## 2. Đổi nhãn `0.4.0` → `0.5.0` (commit `[ST-00]`)
+## 2. Đổi nhãn `0.4.0` → `0.5.0` (commit `[ST-00]`) — trên `ps`, từ `/home/ps/ViScript`, một phiên shell
 
 Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`,
 `editors/vscode/README.md`, `docs/getting-started.md`, `docs/cli.md`,
