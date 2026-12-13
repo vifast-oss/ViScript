@@ -153,7 +153,9 @@ fn roundtrip_tren_toan_bo_323_ca() {
     // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: +12 ca `ham/`+`list/` lambda-expect (8 `.err` + 4 `.out`) ⇒ **549** (**499** `.vis` + 50 `.vish`, **102** `.err`).
     // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ 103 `.err`.
     // **SỬA KÈM LÝ DO (ST-783)**: +1 ca `ham/show-va-noi-suy` ⇒ 550 ca (500 `.vis` + 50 `.vish`).
-    assert_eq!(tat_ca.len(), 550, "phải đủ 550 ca (500 .vis + 50 .vish)");
+    // **SỬA KÈM LÝ DO (ST-803)**: +2 ca range `match-nang-cao/range-{kieu,mo}` ⇒ **552 ca**
+    // (502 `.vis` + 50 `.vish`).
+    assert_eq!(tat_ca.len(), 552, "phải đủ 552 ca (502 .vis + 50 .vish)");
     // Ca **cố ý lỗi tĩnh** (có `.err`) không sinh mã — `sem.rs` kiểm chúng bằng chẩn đoán.
     let so_loi = so_ca_loi(&tat_ca);
     let ds: Vec<PathBuf> = tat_ca
@@ -161,7 +163,7 @@ fn roundtrip_tren_toan_bo_323_ca() {
         .filter(|p| !p.with_extension("err").exists())
         .cloned()
         .collect();
-    assert_eq!(ds.len() + so_loi, 550);
+    assert_eq!(ds.len() + so_loi, 552);
     let mut loi = Vec::new();
     let mut tong_lenh = 0usize;
     for p in &ds {
@@ -296,4 +298,25 @@ fn span_file_id_song_sinh_qua_encode_decode() {
             4, 0, 0, 0, 5, 0, 0, 0, 1, 0, // span 1: module, cùng byte-span
         ]
     );
+}
+
+/// **ST-803** — sentinel đầu mút mở `18..` (`u32::MAX`) phải qua được `encode`/`decode`:
+/// decode từng chối nhầm sentinel là chỉ số const ngoài phạm vi, làm roundtrip fixture
+/// `match-nang-cao/range-mo.vis` đỏ dù `vis run` vẫn chạy.
+#[test]
+fn range_mo_sentinel_qua_encode_decode() {
+    let d = std::env::temp_dir().join(format!("vis-vbc-range-mo-{}", std::process::id()));
+    std::fs::create_dir_all(&d).expect("tạo thư mục tạm");
+    let f = d.join("r.vis");
+    std::fs::write(
+        &f,
+        "match 20:\n    18..: print(\"cao\")\n    _: print(\"thap\")\n",
+    )
+    .expect("ghi tệp");
+    let m = bien_dich(&f).expect("compile range mở");
+    let bytes = encode(&m);
+    let m2 = decode(&bytes).expect("decode range mở");
+    assert_eq!(m2, m, "decode(encode) ≠ module");
+    assert!(m.is_well_formed(), "module phải well-formed");
+    let _ = std::fs::remove_dir_all(&d);
 }

@@ -318,8 +318,12 @@ pub(crate) fn decode_for_version(b: &[u8], expected: u16) -> Result<Module, Deco
                     }
                 }
                 Instr::TestRange(a, bb, _) => {
-                    if *a as usize >= consts.len() || *bb as usize >= consts.len() {
-                        return Err(DecodeError::BadConstIdx(*a));
+                    // **ST-803**: `u32::MAX` là **sentinel đầu mút mở** (`18..`) — cùng luật với
+                    // `verify.rs`; trước đây decode chối nhầm nên roundtrip fixture open-range đỏ.
+                    for i in [*a, *bb] {
+                        if i != u32::MAX && i as usize >= consts.len() {
+                            return Err(DecodeError::BadConstIdx(i));
+                        }
                     }
                 }
                 Instr::Call(fi, _) | Instr::MakeClosure(fi, _) if *fi as usize >= funcs.len() => {

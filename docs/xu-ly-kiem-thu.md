@@ -110,7 +110,7 @@ tên test để kiểm phạm vi trước khi chạy CI.
 
 ```sh
 cargo build -p vis-cli            # tạo target/debug/vis
-./bin/vis-parity-sem --jobs 8     # ~512 ca: chạy cả --interp và --vm, so exit/stdout/mã lỗi
+./bin/vis-parity-sem --jobs 8     # ~514 ca: chạy cả --interp và --vm, so exit/stdout/mã lỗi
 ```
 
 Script đọc mọi `<ca>.out`/`<ca>.err` dưới `test/sem` (bỏ `sqlite/` khi thiếu feature), chạy

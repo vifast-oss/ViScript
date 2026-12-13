@@ -76,14 +76,16 @@ use std::process::Command;
 // **SỬA KÈM LÝ DO (ST-783)**: +1 ca xanh `ham/show-va-noi-suy` (Show hàm `<fn>` ở 2 máy, nội suy
 //   `char`, `{ a }` có khoảng trắng đầu) ⇒ **447 xanh / 70 lỗi biên dịch / 33 lỗi lúc chạy**. Tổng 550
 //   (core 512: **409/70/33**).
+// **SỬA KÈM LÝ DO (ST-803)**: +2 ca range `match-nang-cao/range-{kieu,mo}` (`.out` xanh) ⇒
+//   **449 xanh / 70 / 33 = 552** (core 514: **411/70/33**).
 #[cfg(feature = "sqlite")]
-const TONG: usize = 550;
+const TONG: usize = 552;
 #[cfg(feature = "sqlite")]
-const XANH: usize = 447;
+const XANH: usize = 449;
 #[cfg(not(feature = "sqlite"))]
-const TONG: usize = 512;
+const TONG: usize = 514;
 #[cfg(not(feature = "sqlite"))]
-const XANH: usize = 409;
+const XANH: usize = 411;
 const LOI_BIEN_DICH: usize = 70;
 const LOI_LUC_CHAY: usize = 33;
 

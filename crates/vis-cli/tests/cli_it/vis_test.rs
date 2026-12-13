@@ -54,12 +54,14 @@ use std::process::Command;
 /// **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ 103 `.err`.
 /// **SỬA KÈM LÝ DO (ST-783)**: +1 ca `ham/show-va-noi-suy` (Show hàm `<fn>` hai máy, nội suy
 /// `char`, `{ a }` trắng đầu) ⇒ **550** (500 `.vis` + 50 `.vish`; core 512).
+/// **SỬA KÈM LÝ DO (ST-803)**: +2 ca range `match-nang-cao/range-{kieu,mo}` ⇒ **552** (502 `.vis`;
+/// core 514).
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 550;
+const SO_CA: usize = 552;
 /// **VD-258** — `--no-default-features` không có host `std.sqlite`; `vis test` bỏ nhóm
-/// `sqlite/` (38 ca) nên kế hoạch TAP là 512, không phải 550.
+/// `sqlite/` (38 ca) nên kế hoạch TAP là 514, không phải 552.
 #[cfg(not(feature = "sqlite"))]
-const SO_CA: usize = 512;
+const SO_CA: usize = 514;
 
 /// PATH có thêm thư mục chứa `test-child` — cho fixture `.vish` gọi `test-child` bare.
 fn path_voi_tc() -> std::ffi::OsString {

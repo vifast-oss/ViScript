@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+let c = 'm'
+match c:
+    'a'..='z': print("chu-in")
+    _: print("chu-out")
+let s = "m"
+match s:
+    "a"..="z": print("str-in")
+    _: print("str-out")
+match 1.5:
+    1.0..2.0: print("float-in")
+    _: print("float-out")
+match 50pct:
+    10pct..90pct: print("pct-in")
+    _: print("pct-out")
+match 3d:
+    1d..7d: print("dur-in")
+    _: print("dur-out")
+match 5kb:
+    1kb..10kb: print("size-in")
+    _: print("size-out")

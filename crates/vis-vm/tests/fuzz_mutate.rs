@@ -205,10 +205,11 @@ fn than_fuzz() {
     // **SỬA KÈM LÝ DO (lambda-expect, VD-597 Q7, ST-514j)**: **447** (549 ca − 102 `.err`: +4 xanh `.out` lambda-expect; 8 `.err` mới không vào module nguồn).
     // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ **446** (549 ca − 103 `.err`).
     // **SỬA KÈM LÝ DO (ST-783)**: +1 ca xanh `ham/show-va-noi-suy` ⇒ **447** (550 ca − 103 `.err`).
+    // **SỬA KÈM LÝ DO (ST-803)**: +2 ca xanh range ⇒ **449** (552 ca − 103 `.err`).
     assert_eq!(
         goc.len(),
-        447,
-        "phải đủ 447 module nguồn (550 ca − 103 `.err`)"
+        449,
+        "phải đủ 449 module nguồn (552 ca − 103 `.err`)"
     );
     let phut = so_phut();
     // **ST-311a (#195)**: watchdog wall-clock cho mỗi ca đột biến (mặc định 300 s khớp R37 §4.2;

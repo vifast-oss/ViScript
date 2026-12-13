@@ -10968,3 +10968,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   **byte-identical**, idempotent, và bản in ra `check` xanh.
 - **Không đổi**: formatter/SPEC; chỉ thêm test hồi quy.
 - **Bằng chứng**: test PASS; `gate --fast` PASS.
+
+### VD-837 — ST-803: sentinel đầu mút mở qua `encode`/`decode` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: ST-784 dùng `u32::MAX` làm sentinel “đầu mút mở” (`18..`) trong `TestRange`;
+  `verify.rs` và VM đã bỏ qua sentinel, nhưng `decode.rs` vẫn coi mọi chỉ số `>= consts.len()`
+  là lỗi ⇒ module có range mở **chạy được** nhưng `decode(encode(m))` đỏ. Phát hiện khi thêm
+  fixture `match-nang-cao/range-mo.vis` vào roundtrip toàn bộ `test/sem`.
+- **Quyết định**: `decode` chấp `u32::MAX` cho hai đầu mút của `TestRange` (đúng ngữ nghĩa
+  sentinel); mọi chỉ số khác vẫn bị chối `BadConstIdx`. Thêm test đích và 2 fixture range
+  (kiểu `char/str/float/percent/duration/size` + mở `18..`); cập nhật mọi con số đếm fixture.
+- **Không đổi**: `VBC1 VERSION = 2`, encoding, VM, `verify.rs`, API.
+- **Bằng chứng**: `bytecode_it` 110/110; `gate --fast` PASS; `vis-diff 100k` **lech=0**;
+  `bin/vis-parity-sem` **514 ca, 0 lệch**.

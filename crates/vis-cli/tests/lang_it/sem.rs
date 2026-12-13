@@ -129,12 +129,12 @@ fn steps_cua(stderr: &str) -> usize {
     0
 }
 
-/// Tổng ca/nhóm theo cấu hình feature. Mặc định (`sqlite`) giữ nguyên 550/23; core bỏ nhóm
+/// Tổng ca/nhóm theo cấu hình feature. Mặc định (`sqlite`) giữ nguyên 552/23; core bỏ nhóm
 /// `sqlite/` (38 ca) ⇒ 512/22. Không nới bất kỳ nhóm nào khác.
 // **SỬA KÈM LÝ DO (ST-783)**: +1 ca `ham/show-va-noi-suy` (Show hàm `<fn>` hai máy + nội suy
-// `char` + `{ a }` trắng đầu) ⇒ 550/23 (core 512/22).
+// `char` + `{ a }` trắng đầu; **ST-803** thêm range-kieu/range-mo) ⇒ 552/23 (core 514/22).
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 550;
+const SO_CA: usize = 552;
 #[cfg(feature = "sqlite")]
 const SO_NHOM: usize = 23;
 #[cfg(not(feature = "sqlite"))]
