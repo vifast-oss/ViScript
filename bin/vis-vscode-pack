@@ -109,7 +109,7 @@ files.sort(key=lambda x: x[0])
 # Allowlist file nguồn — kiểm TRƯỚC khi ghi gói (không chỉ lúc --verify):
 # tệp lạc trong editors/vscode ⇒ dừng, không sinh .vsix rác.
 import re as _re2
-src_allow_pack = _re2.compile(r'^(package\.json(\.license)?|extension\.js|'
+src_allow_pack = _re2.compile(r'^(package\.json(\.license)?|package-lock\.json|extension\.js|'
                               r'language-configuration\.json(\.license)?|README\.md|'
                               r'syntaxes/viscript\.tmLanguage\.json(\.license)?)$')
 for rel, _full in files:
@@ -178,7 +178,7 @@ if verify:
         'extension/language-configuration.json',
     }
     import re as _re
-    src_allow = _re.compile(r'^extension/(package\.json(\.license)?|extension\.js|'
+    src_allow = _re.compile(r'^extension/(package\.json(\.license)?|package-lock\.json|extension\.js|'
                             r'language-configuration\.json(\.license)?|README\.md|'
                             r'syntaxes/viscript\.tmLanguage\.json(\.license)?)$')
     import re

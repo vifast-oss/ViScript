@@ -30,7 +30,7 @@
         { "name": "string.quoted.path.viscript", "begin": "p\"", "end": "\"", "patterns": [
           { "name": "meta.interpolation.viscript", "match": "\\{[^}]*\\}" }
         ] },
-        { "name": "constant.character.viscript", "match": "'(?:\\\\u\\{[0-9a-fA-F]+\\}|\\\\.|\\\\\\\\|[^'\\\\\n])'" },
+        { "name": "constant.character.viscript", "match": "'(?:\\\\u\\{[0-9a-fA-F]+\\}|\\\\.|\\\\|[^'\\\\\n])'" },
         { "name": "string.quoted.double.viscript", "begin": "\"", "end": "\"", "patterns": [
           { "name": "constant.character.escape.viscript", "match": "\\\\." },
           { "name": "meta.interpolation.viscript", "match": "\\{[^}]*\\}" }
