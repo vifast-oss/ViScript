@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Cheat sheet — ViScript ↔ Python ↔ Rust ↔ TS/JS
 
-> **Tài liệu học nhanh cho ViScript `v0.5.0`** (`main`; bản phát hành mới nhất vẫn `v0.4.0` — tag PAUSED; không thay thế đặc tả chuẩn tắc).
+> **Tài liệu học nhanh cho ViScript `v0.5.0`** (`main` đã đóng băng, chờ tag `v0.5.0`; bản công khai hiện hành vẫn `v0.4.0`; không thay thế đặc tả chuẩn tắc).
 > Nguồn sự thật của ngôn ngữ: mã nguồn + `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md) và [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 >
 > **Doc-test tự động**: ✔ = đã kiểm chạy thật bởi [`crates/vis-cli/tests/cli_it/cheatsheet.rs`](crates/vis-cli/tests/cli_it/cheatsheet.rs) (module trong aggregator `cli_it`, **11 ca** tại `test/cheatsheet/*.vis`).

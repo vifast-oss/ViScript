@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Runbook phát hành `v0.5.0` (ngày tag)
 
-> **Tiền đề bắt buộc**: Agent 0 đã ký `[ST-00]` mở khoá PAUSED (`VD-600`/`VD-640`/`VD-601`)
+> **Tiền đề bắt buộc**: Agent 0 đã ký `[ST-00]` mở khoá CÓ ĐIỀU KIỆN đóng băng (`VD-862`)
 > và chốt đủ các mục trong `agent/reports/R160-viscript.md` §5–6 (VD-850..859, SPEC,
 > SPEC-lex, WASI oracle, MsgId, preflight…). Chưa có `[ST-00]` thì **dừng ở bước 0**.
 > Mọi lệnh dưới đây chạy trên checkout **đã đóng băng**; đổi mã sau bước 3 = đóng băng lại.
@@ -25,7 +25,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 `editors/vscode/README.md`, `docs/getting-started.md`, `docs/cli.md`,
 `docs/COMPATIBILITY.md`, `CHEAT-SHEET-ViScript.md`, `docs/VISUP.md`,
 `CHANGELOG.md`, `docs/README.md`, `docs/go-loi-viscript.md`,
-`docs/han-che-ngon-ngu.md`, `docs/thu-vien-chuan.md`, `agent/ACTIVE.md`,
+`docs/han-che-ngon-ngu.md`, `docs/thu-vien-chuan.md`, `docs/SPEC.md`, `agent/ACTIVE.md`, `agent/ROADMAP.md`,
 `agent/STATE.md` (danh sách `file:line` đầy đủ: `R160` §6 mục 10).
 
 - Commit nhãn bằng `[ST-00]` rồi `git push origin main`; **sau đó** chốt ứng viên đóng băng:

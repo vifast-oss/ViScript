@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # SPEC — Đặc tả ngôn ngữ ViScript
 
-**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.4.0`** (bản công khai hiện hành, 2026-12-10; `v0.3.0`, `v0.2.0`, `v0.1.0` trước đó; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) đồng bộ tới **mốc `main` chuẩn bị `v0.5.0`** (`VD-861`, tag `v0.5.0` đang PAUSED cho tới khi hoàn tất đóng gói). Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
+**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.5.0` (đã đóng băng, chờ tag)** (`v0.4.0` là bản công khai hiện hành tới khi tag `v0.5.0`, 2026-12-10; `v0.3.0`, `v0.2.0`, `v0.1.0` trước đó; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) đồng bộ tới **mốc `main` `v0.5.0` (đã đóng băng, chờ tag)** (`VD-861`, tag `v0.5.0` đang PAUSED cho tới khi hoàn tất đóng gói). Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
 
 **Thứ tự nguồn sự thật** (khi tệp này lệch): (1) mã + test trong repo; (2) [`SPEC-lex.md`](SPEC-lex.md)
 cho từ vựng; (3) tệp này; (4) [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) (đích thiết kế).
 Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện thực" nghĩa là hành vi của
-`crates/` trên `main` (chuẩn bị `v0.5.0`), không phải ý định thiết kế.
+`crates/` trên `main` (`v0.5.0`, đã đóng băng, chờ tag), không phải ý định thiết kế.
 
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `main` (chuẩn bị `v0.5.0`):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v3 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 419` / 27 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 57`, `visup`.
+**Tóm tắt mốc `main` (`v0.5.0`, đã đóng băng, chờ tag):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v3 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 419` / 27 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 57`, `visup`.
 
 ---
 
@@ -1198,7 +1198,7 @@ Bản này **không** thay thế:
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
 - `agent/API-STD.txt` — chữ ký thư viện chuẩn trên `main` (**419** hàm / 27 module; bản phát hành `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
-- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.4.0` công khai, chuẩn bị `v0.5.0`, SemVer `0.x`).
+- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.5.0` đã đóng băng, chờ tag; `v0.4.0` công khai trước đó, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
 
 ---
@@ -1234,9 +1234,9 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Mọi thay đổi ngữ nghĩa hoặc mở rộng
 từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md`).
 
-### 12.1 Phạm vi phát hành `v0.4.0` (công khai) → chuẩn bị `v0.5.0` & định hướng `0.x`
+### 12.1 Phạm vi phát hành `v0.5.0` (đã đóng băng, chờ tag) & định hướng `0.x`
 
-**`ViScript v0.4.0`** là bản phát hành công khai hiện hành; nhánh `main` đang chuẩn bị **`v0.5.0`**
+**`ViScript v0.5.0` (đã đóng băng, chờ tag)**; `v0.4.0` là bản phát hành công khai hiện hành tới khi tag `v0.5.0`
 (SemVer `0.x`, xem hợp đồng chi tiết tại [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
 
 - **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương
@@ -1396,4 +1396,4 @@ fn main():
 
 ---
 
-*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.4.0`.*
+*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.5.0` (đã đóng băng, chờ tag).*

@@ -7,7 +7,7 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay — cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản hiện hành: **[`v0.4.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.4.0)** · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản: **`v0.5.0` (đã đóng băng, chờ tag)** · bản công khai hiện hành vẫn [`v0.4.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.4.0) · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
 Chạy thử ngay trên web (sân chơi, REPL, mini-game và tour 20 bài): <https://viscript.vifast.org/> · Tải bản phát hành mới nhất tại [GitHub Releases](https://github.com/vifast-oss/ViScript/releases/latest).
 
@@ -43,8 +43,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### Kiểm tra sau khi cài
 
 ```sh
-vis --version     # vis 0.5.0 (khi phát hành; `latest` hiện vẫn là 0.4.0 — tag PAUSED)
-visup --version   # visup 0.5.0 (bản chuẩn bị; `latest` vẫn 0.4.0)
+vis --version     # vis 0.5.0 (đã đóng băng, chờ tag; `latest` hiện vẫn là 0.4.0)
+visup --version   # visup 0.5.0 (đã đóng băng, chờ tag; `latest` vẫn 0.4.0)
 ```
 
 ### Tiện ích VS Code (tuỳ chọn)
@@ -479,7 +479,7 @@ ok 2 - cong_so_am
 - [`vi-du/`](vi-du/) — các ví dụ chạy được: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (tên tiếng Việt có dấu), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Mục lục theo tác vụ: [`vi-du/README.md`](vi-du/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) — hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.5.0` (chuẩn bị; SemVer `0.x`).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.5.0` (đã đóng băng, chờ tag; SemVer `0.x`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) — cài đặt và cấu hình extension VS Code.
 
@@ -506,7 +506,7 @@ hiểu `./` script sh trực tiếp).
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` — 24 crate Rust trong workspace chính (`0.5.0`, cây nguồn chưa phát hành), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `crates/` — 24 crate Rust trong workspace chính (`0.5.0` đã đóng băng, chờ tag), kiến trúc 5 tầng DAG, 0 `unsafe`.
 - `vis-host-wasm/` — workspace độc lập cho runner WASI (`wasm32-wasip1`).
 - `bin/` — bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `vi-du/`, `test/`, `editors/vscode/` — đặc tả, ví dụ, bộ kiểm thử và extension VS Code.

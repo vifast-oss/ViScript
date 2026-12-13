@@ -28,7 +28,7 @@
 | `#7` CSPRNG Windows | **`VD-860`** — **GIỮ KNOWN-LIMITATION (`VS0604`)** theo `ADR-015` PA-A cho `v0.5.0` | Giữ skip test `crypto_random` trên `psvn`; dời ADR host Windows sang `v0.6.0` (`ST-839`) |
 | `#8` Preflight `BLOCKED-ENV` | **`VD-860`** — **DUYỆT thiết kế**, không chặn `v0.5.0` | Triển khai ở `v0.5.1` (`ST-830`) |
 | `#9` `tree-sitter` version | **`VD-860`** — **GIỮ `0.1.0`** (scaffold chưa sinh parser) | Không bump |
-| `#10` Đổi nhãn 11 tệp | **`VD-862`** — **DUYỆT** đổi nhãn `0.4.0 → 0.5.0` ở 11 tệp khi sẵn sàng đóng băng | Làm ở Bước 3 (§1), giữ nguyên link `releases/latest/download` và mốc lịch sử |
+| `#10` Đổi nhãn đóng băng | **`VD-862`** — **DUYỆT** đổi nhãn `0.4.0 → 0.5.0` theo danh sách Bước 3 khi sẵn sàng đóng băng | Làm ở Bước 3 (§1), giữ nguyên link `releases/latest/download` và mốc lịch sử |
 | Blocker LSP `VS0402` | **`VD-859`** — **TẮT quick-fix `VS0402`** cho `v0.5.0` (giữ `msg_args`, dời CST sang `v0.5.1`) | Làm ngay ở `ST-827` |
 | `visup update` docs/code | **`VD-860`** — **GIỮ CODE + DOCS hiện tại** cho `v0.5.0` | Dời guard báo lỗi thân thiện sang `v0.5.1` (`ST-829`) |
 
@@ -62,7 +62,7 @@
 
 ### Bước 3 — `[ST-00]` Đổi nhãn `0.4.0 → 0.5.0` ở 11 tệp + Chốt `R161` + Push `origin/main`
 
-1. Đổi nhãn phiên bản hiện hành `0.4.0 → 0.5.0` ở đúng 11 tệp tài liệu (`README.md`, `web/index.html`, `editors/vscode/README.md`, `docs/getting-started.md`, `docs/cli.md`, `docs/COMPATIBILITY.md`, `docs/CHEAT-SHEET.md`, `docs/VISUP.md`, `docs/SPEC.md` dòng trạng thái, v.v. — giữ nguyên mọi link `releases/latest/download` và các mốc lịch sử `v0.1.0..v0.4.0`).
+1. Đổi nhãn phiên bản hiện hành `0.4.0 → 0.5.0` ở đúng danh sách tệp tài liệu (mục 2 runbook `docs/phat-hanh-v0.5.0.md`) (`README.md`, `web/index.html`, `editors/vscode/README.md`, `docs/getting-started.md`, `docs/cli.md`, `docs/COMPATIBILITY.md`, `CHEAT-SHEET-ViScript.md`, `docs/VISUP.md`, `docs/SPEC.md` dòng trạng thái, v.v. — giữ nguyên mọi link `releases/latest/download` và các mốc lịch sử `v0.1.0..v0.4.0`).
 2. Tách 2 commit `[ST-00]` chuẩn (`QUEUE.md` `ST-827..828` + `VD` nếu phát sinh → `R161-viscript.{md,json,json.license}` + `ACTIVE.md`/`STATE.md`/`ROADMAP.md`).
 3. Chạy `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all`, `./vis-dev check </dev/null` → **100% PASS**, rồi `git push origin main` (**chưa tạo tag**).
 
