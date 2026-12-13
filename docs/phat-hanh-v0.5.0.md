@@ -19,7 +19,10 @@ git checkout main && git pull --ff-only origin main
 ! grep -q "fn quickfix_match" crates/vis-lsp/src/features/code_action.rs  # ST-827 đã vào main
 grep -q "7f3960be9f2669b5d4163b4882fee09789eab931648f7fde0331ff945e61a738" bin/vis-wasm-sem  # ST-828
 grep -q 'doc.get("date") == "1970-01-01"' bin/vis-release  # date fix đã vào main
-git diff --stat main...plan/v050-pre-release   # chỉ để mắt: khác biệt còn lại phải là tài liệu tiến hoá trên main, không phải mã chưa vào
+git diff --stat main plan/v050-pre-release -- crates bin test editors infra
+# Kỳ vọng đúng 3 file phía main đã tiến hoá sau cherry-pick: bin/vis-wasm-sem (ST-828),
+# crates/vis-lsp/tests/lsp_it/lsp_code_action.rs (test 5 ca), editors/vscode/README.md (nhãn).
+# File mã nào khác ngoài danh sách này ⇒ dừng, xin A0 xử lý; cấm force-push.
 ```
 
 Thấy diff mã nguồn thật chưa vào `main` (hoặc `pull --ff-only` không được) ⇒
