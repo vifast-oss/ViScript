@@ -10958,3 +10958,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: `gate --fast` (script tốn ~500×2 tiến trình nên là bước rà soát rộng, không
   thuộc cổng bắt buộc); `VBC1`, `Value`, API-STD.
 - **Bằng chứng**: `./bin/vis-parity-sem --jobs 8` ⇒ **512 ca, lệch 0**; `gate --fast` PASS.
+
+### VD-836 — ST-802: `fmt` giữ nguyên nội suy lồng/escape lồng (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: ST-786/795/797 mở nội suy có chuỗi lồng và escape lồng, nhưng chưa có test khoá
+  `fmt` trên đúng các dạng đó — formatter từng phá `+=` trước đây nên cần chốt byte-identical.
+- **Quyết định**: thêm test CLI `fmt_giu_noi_suy_chuoi_long_va_escape_long` (default fmt):
+  `{f("x}y")}`, `{f(\"x}y\")}`, `{f(\"a\\\"b\")}`, `{if true: …}`, `{3.14159:.2}` phải
+  **byte-identical**, idempotent, và bản in ra `check` xanh.
+- **Không đổi**: formatter/SPEC; chỉ thêm test hồi quy.
+- **Bằng chứng**: test PASS; `gate --fast` PASS.

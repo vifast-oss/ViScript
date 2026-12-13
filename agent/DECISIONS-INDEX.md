@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-835`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-836`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **824** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **825** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -838,3 +838,4 @@
 | VD-833 | ST-799: thông điệp quyền `cap` đúng đường (Agent 0, 2026-12-13) | đã chốt | 10925 |
 | VD-834 | ST-800: HOF lệnh ở biểu thức thiếu đối số là lỗi tĩnh (Agent 0, 2026-12-13) | đã chốt | 10934 |
 | VD-835 | ST-801: khoá parity hai engine trên toàn bộ `test/sem` (Agent 0, 2026-12-13) | đã chốt | 10949 |
+| VD-836 | ST-802: `fmt` giữ nguyên nội suy lồng/escape lồng (Agent 0, 2026-12-13) | đã chốt | 10962 |

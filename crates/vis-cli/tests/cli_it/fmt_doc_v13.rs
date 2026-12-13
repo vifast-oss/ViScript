@@ -397,3 +397,31 @@ fn doc_std_module_loc_va_tu_choi() {
     assert_eq!(c3, 2, "`--module` không có `--std` phải exit 2");
     assert!(e3.contains("--std"), "stderr: {e3}");
 }
+
+/// **ST-802** — `fmt` không phá nội suy có chuỗi lồng/escape lồng: byte-identical, idempotent,
+/// bản in ra vẫn `check` xanh (khoá ST-786/795/797 ở tầng định dạng).
+#[test]
+fn fmt_giu_noi_suy_chuoi_long_va_escape_long() {
+    let d = tmp_dir("interp");
+    let src = r#"fn f(s: str) -> str:
+    s + "!"
+
+fn main():
+    print("a:{f("x}y")}")
+    print("b:{f(\"x}y\")}")
+    print("c:{f(\"a\\\"b\")}")
+    print("d:{if true: \"y\" else: \"n\"}")
+    print("e:{3.14159:.2}")
+"#;
+    let (c, o, e) = vis_stdin(&d, &["fmt", "--stdin"], src);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert_eq!(o, src, "fmt mặc định phải byte-identical");
+    let (c2, o2, e2) = vis_stdin(&d, &["fmt", "--stdin"], &o);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert_eq!(o2, o, "idempotent");
+    let f = d.join("interp.vis");
+    std::fs::write(&f, &o2).unwrap();
+    let (c3, o3, e3) = vis(&d, &["check", f.to_str().unwrap()]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c3, 0, "bản đã fmt phải check xanh:\n{o3}{e3}");
+}
