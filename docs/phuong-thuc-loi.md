@@ -309,5 +309,7 @@ fn main():
   `VS0412` (`filter` cần hàm trả `bool`); callback truyền qua biến/giá trị hàm chỉ còn
   trap `VS0501` lúc chạy.
 - `list.push`, `set.add`, `set.remove` không sửa tại chỗ — hãy gán lại: `xs = xs.push(4)`.
+- `bytes` có method-sugar như `str`/`list` (R5c): `b.hex()`/`b.to_str()`/`b.slice(i, j)`/
+  `b.len()` ≡ dạng module `bytes.hex(b)`…; xem [`xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md).
 - Bảng chữ ký đầy đủ của hàm `std.*`: [`thu-vien-chuan.md`](thu-vien-chuan.md) và `agent/API-STD.txt`.
 - Cú pháp ngôn ngữ và mã lỗi: [`SPEC.md`](SPEC.md), [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).

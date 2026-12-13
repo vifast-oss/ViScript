@@ -131,4 +131,6 @@ Bẫy thường gặp:
 - **Biến vòng là `let`** — gán lại `VS0413`; không dùng được ngoài vòng (`VS0301`).
 - **Không có `for … else`**; cú pháp một dòng `if c: a; b` là `VS0201` — viết khối nhiều dòng.
 - **`in`/`not in` có thật** (`ST-821`) cho `list`/`set`/`map`/`str`/`range`; riêng `is` kiểu
-  Python vẫn không có — so `None` bằng `==` hoặc `match`/`??`.
+  Python vẫn không có — so `None` bằng `==` hoặc `match`/`??`. `not x in xs` đọc là
+  `not (x in xs)`; không kết hợp chuỗi (`1 in xs in ys` ⇒ `VS0201`); mã lỗi theo phía sai:
+  vế trái sai kiểu `VS0412`, vế phải `int` `VS0414`, range float `VS0416`.

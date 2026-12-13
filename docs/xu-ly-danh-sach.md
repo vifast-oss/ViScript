@@ -58,9 +58,12 @@ fn main():
 
 - `list.slice(xs, start, end)` nửa mở `[start, end)`, chỉ số âm tính từ cuối, **clamp** vào
   `0..=len` — không trap.
-- **Cú pháp cắt lát** (`ST-822`): `xs[a..b]`, `xs[..b]`, `xs[a..]`, `xs[a..=b]` (bao gồm `b`)
+- **Cú pháp cắt lát** (`ST-822`): `xs[a..b]`, `xs[..b]`, `xs[a..]`, `xs[a..=b]` (bao gồm `b`),
+  `xs[..]` (toàn bộ); riêng `[..=b]`/`[a..=b]` với cận trên `< -len` trả **rỗng**,
+  `b = -len` gồm phần tử đầu (`ST-822b`)
   cùng quy tắc biên như `slice`; chạy cho `list`, `str` (theo scalar UTF-8) và `bytes`. Map
-  **không** cắt lát được (dùng khoá); `xs[i]` giữ nguyên nghĩa (âm/ngoài biên trap `VS0503`).
+  **không** cắt lát được (dùng khoá); `xs[i]` giữ nguyên nghĩa (âm/ngoài biên trap `VS0503`);
+  gán vào lát (`xs[0..1] = …`) và `s[i]` trên chuỗi bị chối tĩnh `VS0412`.
 - `take`/`drop`/`take_last`/`drop_last`/`split_at`/`insert`/`remove_at` **trap `VS0501`** khi
   ngoài miền (kể cả `n < 0`).
 - `chunk(n)`/`windows(n)` cần `n > 0` (nếu không trap); `chunks_exact` bỏ phần dư;

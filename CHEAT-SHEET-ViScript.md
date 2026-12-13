@@ -150,6 +150,9 @@ var while with`
 | `let u: U = {name: "An", age: 20}` ✔ | `U(name="An", age=20)` | `U { name: "An".into(), age: 20 }` | `const u: U = {name: "An", age: 20}` | record literal + **phải ghi kiểu** |
 | `User(name: "An")` ✔ | `User(name="An")` | `U { name: "An".into(), .. }` | `new User({name: "An"})` | dựng bản ghi theo **tên kiểu** + trường có tên (R5a/R11); **không** nhận đối số vị trí |
 | `u with age: 21` ✔ | `dataclasses.replace(u, age=21)` | `U { age: 21, ..u }` | `{...u, age: 21}` | trả bản ghi **mới** |
+| `a with b.c.d: 9` ✔ | — | — | — | `with` đường dẫn chấm (ST-818): bản sao sâu, gốc nguyên; trường lạ ⇒ `VS0405` |
+| `x \|> f(a, _)` ✔ | — | — | — | pipe đa đối số + đúng một `_` (ST-817); pipe trần vào hàm 0 đối số ⇒ `VS0401` tĩnh |
+| `1 in xs` / `s[0..2]` ✔ | `in` / slice | — | — | `in`/`not in` cho list/set/map/str/range; lát `[a..b]`/`[..=b]` (`b < -len` ⇒ rỗng) |
 | `var a: U = …`<br>`a.age = 21` ✔<br>`a.bs[0].name = "B"` ✔ | `a.age = 21` | `a.age = 21` | `a.age = 21` | **VD-268**: gán lồng `a.b.f`/`xs[i].f`/`m["k"].f` trên gốc `var`; gốc `let`/tham số ⇒ `VS0412` |
 | `enum Shape:`<br>`    Circle(float), Empty` ✔ | `Enum` không mang dữ liệu | `enum Shape { Circle(f64), Empty }` | `type Shape = {kind:'circle', r:number} \| {kind:'empty'}` | **R11**: biến thể mang dữ liệu **vị trí** `Circle(float)` (hoặc có tên `Circle(r: float)`); nhiều biến thể **cùng dòng** ngăn `,` |
 | `Circle(2.0)` ✔ | `Circle(2.0)` | `Shape::Circle(2.0)` | `{kind:'circle', r:2.0}` | dựng variant bằng `Tên(...)`; **R11**: `U(n: 1)` dựng bản ghi theo **tên kiểu** |
@@ -183,6 +186,7 @@ var while with`
 | `"ab".upper()` / `.lower()` / `.chars()` / `.contains("b")` / `.len()` ✔ | `.upper()` / `list(s)` / `"b" in s` / `len(s)` | `.to_uppercase()` / `.chars()` / `.contains('b')` / `.len()` | `.toUpperCase()` / `[...s]` / `.includes("b")` | **R5c**: `s.f(args)` ≡ `str.f(s, args)` cho mọi hàm `std.str` nhận `str` đầu; xem bảng phương thức §9 |
 | `"a" + "b"` ✔ | `"a" + "b"` | `format!` / `String + &str` | `"a" + "b"` | **R6**: `str+str` **nối** ⇒ `ab` |
 | `"{n:.2}"` ✔ | `f"{n:.2f}"` | `format!("{n:.2}")` | `n.toFixed(2)` | **R6**: `{expr:spec}` chạy ở runtime (`.N` = N chữ số thập phân) |
+| `"{x:>8}"` `"{n:06}"` `"{n:,}"` `"{n:x}"` ✔ | `f"{x:>8}"` | `format!("{:>8}")` | — | spec đủ căn/fill/`0`/`,`/cơ số (ST-819); `,`/cơ số chỉ `int`; spec rỗng/sai ⇒ `VS0412` tĩnh |
 
 **Literal đặc biệt** (không ngôn ngữ nào trong 3 cái kia có):
 
@@ -245,7 +249,7 @@ Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 | `std.rand` | `seeded` `int` `float` `bool` `bytes` `uuid` `choice` `shuffle` | `rand.seeded(42)` → `Ok(())`; `rand.int(1, 6)` → `[1,6]`; `rand.float()` → `[0,1)`; `rand.bytes(4)` → `list[int]` 0..255; `rand.uuid()` → UUID v4 hình thức; `rand.choice(["a","b"])`; `rand.shuffle([1,2,3])` (PRNG tất định, **không phải CSPRNG**; `choice([])` trap) |
 | `std.env` | `get` `has` `vars` `os` `arch` `home_dir` `temp_dir` `get_or` `require` `parse` | `env.get("HOME")` → `Some(/home/user)`; `env.has("HOME")` → `true`; `env.os()` → `linux`; `env.vars()` → `map[str, str]` sắp theo tên; `env.temp_dir()` → `Ok(/tmp)`; `env.get_or("X","m")` → `str`; `env.require("X")` → `Err` nếu thiếu; `env.parse("A=1\nB=\"x\"")` → `Ok(map)` (.env; `#` comment, `export`, quote đơn/kép, last-wins) (`get`/`home_dir` trả `str?`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.io` | `eprint` `eprintln` `is_tty` `read_line` `read_stdin` | `io.eprint("x")`/`io.eprintln("y")` ghi **stderr** (không vào stdout); `io.is_tty()` → `false` khi stdout bị pipe; `io.read_line()` đọc một dòng (bỏ xuống dòng cuối; EOF ⇒ `Ok("")`; trên web đọc từ ô dữ liệu đầu vào); `io.read_stdin()` → `Ok(str)` tới EOF (cap 8 MiB, UTF-8 lossy, frame async ⇒ `Err`); lỗi ghi ⇒ `Err`, không trap; thiếu host ⇒ `VS0604` |
-| `std.bytes` | `len` `slice` `concat` `from_str` `from_list` `from_hex` `to_str` `hex` `list` `starts_with` `ends_with` `index_of` | `bytes.hex(bytes.from_str("abc"))` → `"616263"`; `bytes.to_str(b"\xff")` → `Err`; `bytes.slice(b"abcd", -2, 99)` → `b"cd"`; `bytes.list(b"\x00\xff")` → `[0, 255]`; `bytes.from_hex("00ff")` → `Ok(b"\x00\xff")` |
+| `std.bytes` | `len` `slice` `concat` `from_str` `from_list` `from_hex` `to_str` `hex` `list` `starts_with` `ends_with` `index_of` | `bytes.hex(bytes.from_str("abc"))` → `"616263"` (sugar `b.hex()` ≡ `bytes.hex(b)`, R5c); `bytes.to_str(b"\xff")` → `Err`; `bytes.slice(b"abcd", -2, 99)` → `b"cd"`; `bytes.list(b"\x00\xff")` → `[0, 255]`; `bytes.from_hex("00ff")` → `Ok(b"\x00\xff")` |
 | `std.log` | `debug` `info` `warn` `error` `with_fields` | `log.info("xin chào")` → `[info] xin chào` (stderr); `log.with_fields("warn", "x", {"a": "1"})` → `[warn] x a=1`; `VIS_LOG_LEVEL=debug`, `VIS_LOG_FORMAT=json` |
 | `std.ini` | `parse` `encode` | `ini.parse("[a]\nx=1")` → `Ok({"a.x":"1"})`; `ini.encode({"a.x":"1"})` → `"[a]\nx=1\n"` (comment `;`/`#`, quote đơn/kép; section chứa `.`, khoá không) |
 | `std.semver` | `is_valid` `compare` | `semver.is_valid("1.2.3")` → `true`, `semver.is_valid("01.2.3")` → `false`; `semver.compare("1.0.0-alpha", "1.0.0")` → `Ok(-1)`, `semver.compare("1.0.0", "1.0.0+build")` → `Ok(0)` (SemVer 2.0.0; build không tham gia thứ tự; chuỗi sai ⇒ `Err` dữ liệu) |

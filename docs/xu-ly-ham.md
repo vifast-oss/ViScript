@@ -121,7 +121,8 @@ Pipe đưa vế trái vào vế phải theo ba dạng (**`ST-817`**):
   Nhiều hơn một `_`, hoặc `_` trong `--tên`, là `VS0401` tĩnh.
 
 Đánh giá theo **thứ tự đối số sau khi chèn** (hệt lời gọi viết thẳng), và phí lời gọi cũng
-tính như gọi thẳng. `x |> f()` ≡ `f(x)` (chèn vào đối số đầu); sai arity mới là `VS0401`. Pipe
+tính như gọi thẳng. `x |> f()` ≡ `f(x)` (chèn vào đối số đầu); sai arity mới là `VS0401`. Kể cả pipe trần vào hàm **0 đối số** (`3 |> z` với `z()`)
+đều là `VS0401` tĩnh (“cần hàm một đối số, hàm này nhận 0”), không phải trap lúc chạy. Pipe
 vào method ghi được (`7 |> xs.push(_)` ≡ `xs.push(7)`). Hàm trả closure: khai kiểu trả
 `fn(int) -> int`.
 

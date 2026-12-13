@@ -9,8 +9,9 @@ cắt, hex, base64, băm/HMAC và các bẫy nhị phân — phần băm/rand n�
 
 - Literal `b"Vi\x00\xff"` chỉ nhận ASCII + `\xNN`; ký tự > `0x7F` trong literal là `VS0106`.
 - `bytes.len` đếm **byte** (khác `str.len()` đếm scalar); in ra có tiền tố `b"…"`.
-- `bytes` **không có method-sugar**: `b.len()`, `b.hex()`, `b.slice(...)` đều `VS0403` —
-  dùng hàm `bytes.len(b)`, `bytes.hex(b)`, `bytes.slice(b, i, j)`.
+- `bytes` **có method-sugar như `str`/`list`** (R5c, `ST-816`): `b.len()`, `b.hex()`,
+  `b.slice(i, j)`, `b.to_str()` ≡ `bytes.len(b)`, `bytes.hex(b)`, `bytes.slice(b, i, j)`,
+  `bytes.to_str(b)`; dạng module vẫn dùng được.
 - So sánh `bytes == bytes` và `<` theo thứ tự từ điển; `bytes == "abc"` là `VS0412`.
 
 ```python
@@ -165,7 +166,7 @@ fn main():
 
 Bẫy thường gặp:
 
-- **`bytes` không phải `str`/`list[int]`** — không method-sugar, không `bytes == "abc"`.
+- **`bytes` không phải `str`/`list[int]`** — có sugar như trên nhưng không `bytes == "abc"`.
 - **`len` là byte**, còn `str.len()` là scalar — đừng lẫn khi cắt buffer.
 - **Hash trả hex str**, không phải bytes; `sha256(b)` là `VS0412` — phải `bytes.list(b)`.
 - **HMAC chỉ nhận `str`**, key đứng trước; đảo tham số ra MAC khác (không báo lỗi).
