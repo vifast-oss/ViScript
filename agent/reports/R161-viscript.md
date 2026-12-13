@@ -20,7 +20,8 @@
 Giữ nguyên toàn bộ bất biến phát hành: `VBC1 VERSION = 2`, `Value` 32B, `API-STD = 419/27`,
 `API-CODES = 57`, 0 `unsafe`, 1 dep ngoài duy nhất `regex-lite` (`VD-521`), `R8 ≤ 40`.
 Chặng này không đổi compiler/runtime/VM; thay đổi mã duy nhất là gỡ đường sinh
-quick-fix của LSP và logic `date` trong script phát hành.
+quick-fix của LSP, logic `date` trong script phát hành và hằng `ORACLE_SHA` trong
+`bin/vis-wasm-sem`.
 
 ## 3. Cổng và kiểm chứng (tại `H_code = 0f5bd4f2`)
 
@@ -48,9 +49,11 @@ không phải hồi quy mã; đã dọn vùng tạm và chạy lại xanh toàn 
 - `.vsix` đóng bằng `bin/vis-vscode-pack --verify` (bắt buộc `npm install` trước:
   gói chứa dependency closure của `vscode-languageclient`).
 - Runbook ngày tag: [`docs/phat-hanh-v0.5.0.md`](../docs/phat-hanh-v0.5.0.md).
-- **Chưa lắp asset thật** tại thời điểm báo cáo này: việc build 4 host + lắp +
-  kiểm sống thuộc Bước 4 của kế hoạch, thực hiện ngay sau báo cáo này và trước
-  khi chủ dự án bấm nút tag.
+- **Đã lắp và kiểm sống** (cập nhật sau khi báo cáo phát hành lần đầu):
+  13 asset tại `/home/ps/vislogs/release-v0.5.0/assets/` (`sha256sum -c` 12/12 OK,
+  channel `date=2026-12-13`, đủ 4 target). Kiểm sống cục bộ: `visup update stable`
+  qua HTTP localhost tải toolchain `0.5.0` và `install.sh` cài từ dist cục bộ đều
+  cho `vis 0.5.0` chạy thật. Tag/Release chờ xác nhận cuối của chủ dự án.
 
 ## 5. Nợ còn sau `v0.5.0` (không chặn đợt này)
 
