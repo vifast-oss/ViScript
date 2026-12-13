@@ -177,16 +177,18 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   ```
   (gọi `visup update` trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
 - `psvn` (Windows, một phiên PowerShell): `$T` GUID mới + `Set-Location $T`, xoá
-  `VISUP_HOME`/`VIS_TOOLCHAIN` kế thừa, cài bằng `-HomeDir $T -NoModifyPath`, rồi
+  `VISUP_HOME`/`VIS_TOOLCHAIN` kế thừa, cài bằng `-HomeDir $T -NoModifyPath -NoToolchain`, rồi
   `$env:VISUP_HOME = $T`, `update stable` + `default stable` tách riêng, và assert cứng
   `if ((& "$T\bin\vis.exe" --version) -ne 'vis 0.5.0') { throw 'smoke vis' }`
   (cùng mẫu cho `visup.exe` → `visup 0.5.0`).
 - `mps` (macOS): khối native như Linux; bản `x86_64` phải có **nhà riêng** cài dưới
-  Rosetta (`arch -x86_64 bash -c 'curl -fsSL …/install.sh | sh -s -- --home "$1" --no-modify-path' _ "$T64"`),
+  Rosetta (`arch -x86_64 bash -c 'curl -fsSL …/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
   rồi mọi lệnh vis/visup đều qua `arch -x86_64` với `VISUP_HOME="$T64"` + assert
   `vis 0.5.0` như trên (dùng chung nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta).
-- Tải lại từ Release và tự kiểm: `gh release download v0.5.0 -R vifast-oss/ViScript -D "$T/dl"`
-  rồi `(cd "$T/dl" && sha256sum -c SHA256SUMS)` (12/12).
+- Tải lại từ Release và tự kiểm: `gh release download v0.5.0 -R vifast-oss/ViScript -D "$T/dl"`,
+  rồi đối chiếu đủ 12 dòng `SHA256SUMS` theo máy: Linux `(cd "$T/dl" && sha256sum -c SHA256SUMS)`,
+  macOS `(cd "$T/dl" && shasum -a 256 -c SHA256SUMS)`, Windows duyệt từng dòng bằng
+  `Get-FileHash` so với `SHA256SUMS` (12/12 khớp).
   `update stable` qua HTTPS thành công là bằng chứng `net-sig` thật.
 
 Chỉ tuyên bố phát hành xong sau khi smoke 3 máy đều đạt. Dừng ngay nếu: không
