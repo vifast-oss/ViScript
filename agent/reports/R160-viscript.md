@@ -92,7 +92,9 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   test 0 failed + `host_conformance` + `vis-targets` core 49/0, sqlite 48/1 EXPECTED_RED.
 - **3-OS đủ bằng chứng**: Linux `gate-final-r160.log`/`vis-diff-final-r160.log`/
   `parity-final-r160.log`; macOS `gate-macos-full5.log` (mã `007cb5ab`, docs sau chỉ đổi chữ);
-  Windows `gate-windows-full3.log` (`cb4c6b62`). `main` đang **ahead `origin` hơn 60 commit
+  Windows `gate-windows-full3.log` (`cb4c6b62`). Code từ `cb4c6b62` tới tip R160 chỉ đổi tài liệu
+  (md/html/json), nên bằng chứng máy vẫn dùng được cho mã; mọi commit mã mới phải chạy lại cổng.
+  `main` đang **ahead `origin` hơn 80 commit
   (chưa push)**. Tag/release vẫn PAUSED; đây là bằng chứng Pha Phát hành, không phải lỗi mã.
 
 ## 5. Ghi nợ & giới hạn đã biết
