@@ -175,7 +175,7 @@ S=$HOME/vislogs/release-v0.5.0/stage/<host>   # linux-x64 | macos-arm | macos-x6
 case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/linux-x64|"$HOME"/vislogs/release-v0.5.0/stage/macos-arm|"$HOME"/vislogs/release-v0.5.0/stage/macos-x64|"$HOME"/vislogs/release-v0.5.0/stage/windows-x64) ;; *) echo "S sai mẫu — dừng"; exit 1;; esac
 test "$(cd "$S" && pwd -P)" = "$S"
 ./bin/vis-release [--target <triple>] --out-dir "$S/out" --pack-dir "$S/pack" --channel stable \
-  --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0 --force
+  --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0 --force   # --force CHỈ áp --out-dir (xoá out cũ đúng allowlist); pack-dir không đọc cờ này
 cargo build --release -p vis-up --bin visup --features net-sig [--target <triple>]
 cp "$S"/pack/vis-0.5.0-<triple>.<ext> "$S"/pack/channel-stable.json "$S/"
 cp <đường visup theo host bên dưới> "$S/visup-0.5.0-<triple><exe-suffix>"
@@ -268,7 +268,10 @@ git rev-parse HEAD > /home/ps/vislogs/release-v0.5.0/assets-origin.sha   # marke
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS) && test "$(ls -1 /home/ps/vislogs/release-v0.5.0/assets | wc -l)" = 13  # 12/12 OK, đúng 13 file
 ```
 
-Chạy lắp lại lên `--out` đã tồn tại cần xoá thư mục cũ hoặc thêm `--force`.
+Chạy lắp lại lên `--out` đã tồn tại cần xoá thư mục cũ hoặc thêm `--force` — lưu ý
+`--force` vẫn **từ chối** khi `--out` chứa thư mục con (kể cả `assets.tmp.*` sót cạnh
+bên của lần lắp đứt) hoặc tệp lạ ngoài tập 13 asset + `SHA256SUMS`: khi đó
+`rm -rf` thư mục `--out` cũ (và `assets.tmp.*` sót) bằng tay rồi lắp lại.
 Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure của
 `.vsix`, date; người chạy **không** sửa `date` tay, không tự sinh/sửa
 `SHA256SUMS` (assembler tự sinh file này rồi `sha256sum -c` ở trên tự đối chiếu).
