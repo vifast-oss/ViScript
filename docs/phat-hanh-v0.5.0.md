@@ -166,7 +166,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   **update + default trước**, assert bằng `test` cứng sau:
   ```sh
   T=$(mktemp -d); cd "$T"
-  curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path
+  curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
   unset VIS_TOOLCHAIN
   VISUP_HOME="$T" "$T/bin/visup" update stable
   VISUP_HOME="$T" "$T/bin/visup" default stable
