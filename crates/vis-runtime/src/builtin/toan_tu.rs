@@ -293,6 +293,53 @@ pub fn un(op: vis_hir::hir::UnOp, v: Value, span: Span) -> vis_core::trap::R<Val
     }
 }
 
+/// **ST-821** — `a in b` (đã hạ thành `$in(a, b)`): một helper dùng chung interp/VM, phân xử
+/// theo **kiểu động** của `b` (lowerer không biết kiểu suy luận). `str`/`range` giữ ngữ nghĩa
+/// Python: `"" in s == true`; range so cận **O(1)**, không vật chất hoá.
+pub fn thuoc(a: Value, b: Value, span: Span) -> vis_core::trap::R<Value> {
+    Ok(Value::Bool(match &b {
+        Value::List(xs) => xs.iter().any(|e| e.eq_value(&a)),
+        Value::Set(s) => s.contains(&a),
+        Value::Map(m) => m.contains_key(&a),
+        Value::Str(s) => match &a {
+            Value::Str(sub) => s.contains(sub.as_str()),
+            _ => {
+                return Err(trap(
+                    RT,
+                    format!("`in` trên `str` cần vế trái `str`, được `{}`", a.show()),
+                    span,
+                ))
+            }
+        },
+        Value::Range(lo, hi, incl) => match &a {
+            Value::Int(x) => {
+                if *incl {
+                    lo <= x && x <= hi
+                } else {
+                    lo <= x && x < hi
+                }
+            }
+            _ => {
+                return Err(trap(
+                    RT,
+                    format!("`in` trên range cần vế trái `int`, được `{}`", a.show()),
+                    span,
+                ))
+            }
+        },
+        other => {
+            return Err(trap(
+                RT,
+                format!(
+                    "`in` không hỗ trợ `{}` (cần list/set/map/str/range)",
+                    other.show()
+                ),
+                span,
+            ))
+        }
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

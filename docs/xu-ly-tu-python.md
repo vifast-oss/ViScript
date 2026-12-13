@@ -26,7 +26,8 @@ chi tiết: [`xu-ly-ham.md`](xu-ly-ham.md), [`xu-ly-danh-sach.md`](xu-ly-danh-sa
 | `sorted(xs)` | `list.sort(xs)` / `xs.sort()` |
 | `xs.append(v)` | `xs.push(v)`; `let` phải gán lại |
 | `"-".join(xs)` | `xs.join("-")` (**không** có `list.join`) |
-| `x in xs` / `x is None` | `xs.contains(x)` / `has(x)`; `==` hoặc `match` |
+| `x in xs` / `x not in xs` | Dùng thẳng `in`/`not in` (list/set/map/str/range — ST-821) |
+| `x is None` | `==` hoặc `match`/`??` cho `Option` |
 | `7 / 2`, `7 // 2` | `7.0 / 2.0` = `3.5`; `7 // 2` = `3` (tròn xuống) |
 | `with open(...)` | `use std.fs` + `fs.read` (cần `cap[Dir]`) |
 

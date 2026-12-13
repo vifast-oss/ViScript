@@ -198,21 +198,12 @@ impl<'a> Parser<'a> {
                 "phép `and` dùng `and` (không dùng `&&` hay `&`) — gợi ý: `a and b`".to_string(),
             ));
         }
-        // **ST-659 (VD-718)**: toán tử `in`/`is`/`not in` kiểu Python.
-        if self.at_kw("in") {
-            return Err(self.err_here(
-                "không có toán tử `in` — gợi ý: `contains(x)` (list/str), `has(x)` (set), `map.contains_key(k)`".to_string(),
-            ));
-        }
+        // **ST-659 (VD-718) / ST-821**: `in`/`not in` nay là toán tử thật; chỉ còn gợi ý `is`.
         if self.tok().kind == Kind::Ident && self.tok().text == "is" {
             return Err(self.err_here(
                 "không có toán tử `is` — gợi ý: dùng `==`/`!=`, hoặc `match`/`??` cho `Option`"
                     .to_string(),
             ));
-        }
-        if self.at_kw("not") && self.peek_kw(1, "in") {
-            return Err(self
-                .err_here("không có `not in` — gợi ý: dùng `!contains(x)`/`!has(x)`".to_string()));
         }
         if self.at_punct("|") {
             return Err(self

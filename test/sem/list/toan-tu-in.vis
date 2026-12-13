@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# **ST-821**: `in` / `not in` — list, set, map, str, range (parity interp/VM).
+fn main():
+    let xs = [1, 2, 3]
+    print(2 in xs)
+    print(9 not in xs)
+    let st = set{1, 2, 3}
+    print(2 in st)
+    let m = {"a": 1, "b": 2}
+    print("a" in m)
+    print("z" not in m)
+    print("bc" in "abcd")
+    print("zz" not in "abcd")
+    let r = 0..3
+    print(1 in r)
+    print(3 not in r)
+    print(3 in 0..=3)
+    print(not 1 in xs)
+    let lam = (x: int) => x * 2
+    print(2 in [lam(1), lam(2)])

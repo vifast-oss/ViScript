@@ -24,7 +24,7 @@ Cả 57 mã có `vis explain --long <mã>` — **Nguyên nhân** + **Cách sửa
 |---|---|---|
 | `if x = 1:` | ``mong `:`, thật `=` — so sánh dùng `==` `` | `==` |
 | `a && b` | phép `and` dùng `and` | `a and b` |
-| `if x in xs:` | không có toán tử `in` | `xs.contains(x)`/`st.has(x)` |
+| `if x is None:` | không có toán tử `is` | `==`/`match`/`??` (còn `x in xs` đã chạy — ST-821) |
 | `if x is None:` | không có toán tử `is` | `==`/`match`/`??` |
 | `!x` / `x++` | `mong biểu thức`/`mong xuống dòng` | `not x` / `x += 1` |
 | `let mut x` | `mong `=`, thật `mut`` | `var x` |

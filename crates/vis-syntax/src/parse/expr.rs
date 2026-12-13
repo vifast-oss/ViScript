@@ -198,21 +198,51 @@ impl<'a> Parser<'a> {
         self.cmp_expr()
     }
 
-    /// `cmp_expr := coalesce [cmp_op coalesce]` — **không kết hợp**: `1 < x < 10` là lỗi (A.5).
+    /// `cmp_expr := coalesce [ (cmp_op | 'in' | 'not' 'in') coalesce ]` — **không kết hợp**
+    /// (`1 < x < 10`, `a in b in c` là lỗi A.5). **ST-821**: `in`/`not in` cùng độ ưu tiên
+    /// `==`/`<`, siết hơn `and`/`or`, lỏng hơn `not` một ngôi ở đầu (`not a in b` = `not (a in b)`).
     fn cmp_expr(&mut self) -> PResult<Node> {
         let lhs = self.coalesce()?;
+        if self.at_kw("not") && self.peek_kw(1, "in") {
+            let n1 = self.bump();
+            let n2 = self.bump();
+            let rhs = self.coalesce()?;
+            let n = self.binop2(lhs, n1, n2, rhs);
+            if self.at_cmp_op() || self.at_in_op() {
+                return Err(self.err_chuoi_so_sanh());
+            }
+            return Ok(n);
+        }
+        if self.at_kw("in") {
+            let op = self.bump();
+            let rhs = self.coalesce()?;
+            let n = self.binop(lhs, op, rhs);
+            if self.at_cmp_op() || self.at_in_op() {
+                return Err(self.err_chuoi_so_sanh());
+            }
+            return Ok(n);
+        }
         if let Some(op) = self.eat_cmp_op() {
             let rhs = self.coalesce()?;
             let n = self.binop(lhs, op, rhs);
-            if self.at_cmp_op() {
-                return Err(self.err_here(format!(
-                    "toán tử so sánh không kết hợp — thêm ngoặc (A.5); thật `{}`",
-                    self.tok().text
-                )));
+            if self.at_cmp_op() || self.at_in_op() {
+                return Err(self.err_chuoi_so_sanh());
             }
             return Ok(n);
         }
         Ok(lhs)
+    }
+
+    fn err_chuoi_so_sanh(&mut self) -> super::PErr {
+        self.err_here(format!(
+            "toán tử so sánh không kết hợp — thêm ngoặc (A.5); thật `{}`",
+            self.tok().text
+        ))
+    }
+
+    /// `true` nếu vị trí hiện tại mở đầu `in`/`not in` (dùng bắt chuỗi so sánh).
+    fn at_in_op(&self) -> bool {
+        self.at_kw("in") || (self.at_kw("not") && self.peek_kw(1, "in"))
     }
 
     fn at_cmp_op(&self) -> bool {
@@ -336,6 +366,22 @@ impl<'a> Parser<'a> {
             return Ok(self.binop(base, op, rhs));
         }
         Ok(base)
+    }
+
+    /// **ST-821** — `BinOp` với **hai** token toán tử (`not in`); cây vẫn là
+    /// `[lhs, not, in, rhs]` để Lowerer ghép chữ bằng khoảng trắng.
+    fn binop2(&self, lhs: Node, op1: Elem, op2: Elem, rhs: Node) -> Node {
+        let span = crate::lex::token::Span::new(lhs.span.start, rhs.span.end);
+        Node::new(
+            NodeKind::BinOp,
+            span,
+            vec![
+                Elem::Node(Box::new(lhs)),
+                op1,
+                op2,
+                Elem::Node(Box::new(rhs)),
+            ],
+        )
     }
 
     fn binop(&self, lhs: Node, op: Elem, rhs: Node) -> Node {

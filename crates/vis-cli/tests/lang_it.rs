@@ -142,6 +142,8 @@ mod st590_kieu_hop;
 
 #[path = "lang_it/st549_ctor_infer.rs"]
 mod st549_ctor_infer;
+#[path = "lang_it/st821_toantu_in.rs"]
+mod st821_toantu_in;
 #[path = "lang_it/stream_v20.rs"]
 mod stream_v20;
 #[path = "lang_it/vd_208.rs"]

@@ -683,12 +683,11 @@ fn thuoc_tinh_quen_kieu_js_duoc_goi_y() {
     }
 }
 
+/// **ST-821**: `in`/`not in` nay là toán tử thật (ca dương ở `st821_toantu_in`); gợi ý Python
+/// chỉ còn cho `is`.
 #[test]
-fn toan_tu_python_in_is_duoc_goi_y() {
+fn toan_tu_python_is_duoc_goi_y() {
     for (body, goi_y) in [
-        ("if 2 in xs:", "`contains(x)`"),
-        ("if \"a\" in s:", "`contains(x)`"),
-        ("if 2 not in xs:", "`!contains(x)`"),
         ("if x is None:", "không có toán tử `is`"),
         ("if x is not None:", "không có toán tử `is`"),
     ] {

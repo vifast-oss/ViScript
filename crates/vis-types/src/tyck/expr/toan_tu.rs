@@ -5,10 +5,82 @@
 use vis_hir::hir::BinOp;
 use vis_hir::ty::Type;
 
-use super::super::{num, Checker, ARG_COUNT, MISMATCH, RANGE_KHONG_INT};
+use super::super::{num, Checker, ARG_COUNT, MISMATCH, RANGE_KHONG_INT, TOAN_TU};
 use super::phu::{is_percent_float, la_cap};
 
 impl<'a> Checker<'a> {
+    /// **ST-821** — kiểm `a in b` / `a not in b` (đã hạ thành `$in(a, b)`): vế phải phải là
+    /// `list[T]`, `set[T]`, `map[K, V]` (kiểm `a: K`), `str` (kiểm `a: str`) hoặc `range[int]`
+    /// (kiểm `a: int`). Mã: `VS0412` cho vế trái sai kiểu, `VS0414` cho vế phải ngoài 5 loại,
+    /// `VS0416` cho range không phải `int`.
+    pub(super) fn kiem_in(&mut self, args: &[vis_hir::hir::HExpr], span: vis_syntax::Span) -> Type {
+        if args.len() != 2 {
+            self.diag(ARG_COUNT, "toán tử `in` cần đúng hai vế", span);
+            return Type::Error;
+        }
+        let ta = self.kiem_expr(&args[0]);
+        let tb = self.kiem_expr(&args[1]);
+        if ta.is_error() || tb.is_error() {
+            return Type::Bool;
+        }
+        if ta.is_unknown() || tb.is_unknown() {
+            return Type::Unknown;
+        }
+        if self.la_than(&ta) || self.la_than(&tb) {
+            return Type::Bool;
+        }
+        let want = match &tb {
+            Type::List(e) | Type::Set(e) => (**e).clone(),
+            Type::Map(k, _) => (**k).clone(),
+            Type::Str => Type::Str,
+            Type::TypeRef { name, args } if name == "range" => match args.first() {
+                Some(Type::Int) | None => Type::Int,
+                Some(Type::Error) => return Type::Bool,
+                Some(other) => {
+                    self.diag(
+                        RANGE_KHONG_INT,
+                        format!(
+                            "`in` chỉ hỗ trợ range `int`, được range `{}`",
+                            self.show(other)
+                        ),
+                        span,
+                    );
+                    return Type::Bool;
+                }
+            },
+            // Giá trị động (`dyn`): runtime phân xử theo `Value` (gương `flow.rs`).
+            Type::DynTrait(_) => return Type::Bool,
+            other => {
+                self.diag(
+                    TOAN_TU,
+                    format!(
+                        "toán tử `in` không hỗ trợ kiểu vế phải `{}` — cần `list`/`set`/`map`/`str`/`range`",
+                        self.show(other)
+                    ),
+                    span,
+                );
+                return Type::Bool;
+            }
+        };
+        let l_lit = matches!(
+            &args[0],
+            vis_hir::hir::HExpr::Lit { lit, .. } if lit.kind == vis_hir::hir::LitKind::Int
+        );
+        let (pa, pw) = num::promote(&ta, &want, l_lit, false);
+        if !self.same(&pa, &pw) {
+            self.diag(
+                MISMATCH,
+                format!(
+                    "`in`: cần `{}` ở vế trái, được `{}`",
+                    self.show(&want),
+                    self.show(&ta)
+                ),
+                args[0].span(),
+            );
+        }
+        Type::Bool
+    }
+
     pub(super) fn kiem_bin(
         &mut self,
         op: BinOp,

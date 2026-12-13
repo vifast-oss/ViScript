@@ -986,7 +986,7 @@ fn main():
 | `VS0401` `s.split(sep, n)` | Kiểu Python (maxsplit) | Dùng `str.splitn(s, sep, n)` |
 | `VS0401` `s.find(sub, start)` | Kiểu Python (start) | Cắt trước bằng `str.slice(s, start, s.len())` rồi `find` |
 | `VS0401` `m.get(k, mặc_định)` | Kiểu Python (2 đối số) | Map dùng `get_or(k, mặc_định)`; list dùng `xs.get(i) ?? mặc_định` |
-| `VS0201` `if x in xs` | Toán tử `in` kiểu Python | Dùng `xs.contains(x)` (list/str), `st.has(x)` (set), `m.contains_key(k)` |
+| `VS0412` `1 in "abc"` | Vế trái sai kiểu cho `in` | `in` nhận `list`/`set`/`map`/`str`/`range`; so khớp kiểu phần tử/khoá (ST-821) |
 | `VS0201` `x is None` | Toán tử `is` kiểu Python | Dùng `==`/`!=`, hoặc `match`/`??` cho `Option` |
 | `VS0201` `for i, v in xs` | Thiếu ngoặc quanh mẫu | Viết `for (i, v) in ...`; thông điệp nhắc sẵn |
 | `VS0403` str/list/map `.length`/`.size` | Đọc thuộc tính kiểu JS/Java | Gọi `len()`; thông điệp gợi ý sẵn |

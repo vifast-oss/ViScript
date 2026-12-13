@@ -69,13 +69,44 @@ impl<'a> Lowerer<'a> {
                         }
                         Elem::Token(i) => {
                             if let Some(t) = self.tok(*i) {
+                                // **ST-821**: nối token toán tử bằng khoảng trắng để giữ
+                                // `not in` (hai token); trước đây `clear()` làm mất `not`.
                                 if !op_text.is_empty() {
-                                    op_text.clear();
+                                    op_text.push(' ');
                                 }
                                 op_text.push_str(&t.text);
                             }
                         }
                     }
+                }
+                // **ST-821**: `a in b` / `a not in b` — desugar thành builtin nội bộ `$in`
+                // (0 đổi VBC1); tyck kiểm 5 kiểu vế phải, runtime phân xử theo `Value`.
+                if op_text == "in" || op_text == "not in" {
+                    let a = lhs_node
+                        .map(|n| self.lower_expr(n))
+                        .unwrap_or(HExpr::Error { span });
+                    let b = rhs_node
+                        .map(|n| self.lower_expr(n))
+                        .unwrap_or(HExpr::Error { span });
+                    let call = HExpr::Call {
+                        callee: Box::new(HExpr::Var {
+                            name: "$in".to_string(),
+                            sym: None,
+                            span,
+                        }),
+                        args: vec![a, b],
+                        named: Vec::new(),
+                        span,
+                    };
+                    return if op_text == "not in" {
+                        HExpr::Un {
+                            op: vis_hir::hir::UnOp::Not,
+                            expr: Box::new(call),
+                            span,
+                        }
+                    } else {
+                        call
+                    };
                 }
                 // **ST-817**: `x |> f(a, b)` / `x |> f(a, _, b)` — desugar thành lời gọi
                 // **thật** (chèn `x` vào đầu/placeholder) để tyck/codegen/interp dùng chung

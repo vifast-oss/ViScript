@@ -27,6 +27,10 @@ impl<'a> Checker<'a> {
             if name.starts_with("$json:") {
                 return Type::Error;
             }
+            // **ST-821**: `in`/`not in` hạ thành `$in` — kiểm 5 kiểu vế phải, trả `bool`.
+            if name == "$in" {
+                return self.kiem_in(args, span);
+            }
         }
         // Hàm dựng sẵn: kiểm **chữ ký** (ST-12b BLOCKER #3) — cả khi `sym = None` lẫn khi `sym`
         // trỏ tới ký hiệu `SymKind::Builtin` (ST-11 khai 8 tên dựng sẵn).

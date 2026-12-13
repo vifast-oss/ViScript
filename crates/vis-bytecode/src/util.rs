@@ -60,6 +60,8 @@ pub fn la_builtin(name: &str) -> bool {
             | "ref"
             // **VD-267**: `panic` là builtin phân kỳ (`never`).
             | "panic"
+            // **ST-821**: `in`/`not in` hạ thành builtin nội bộ `$in` (phí khớp interp).
+            | "$in"
             // **ST-293 (VD-274/VD-280)**: select nhiều kênh.
             | "select_recv"
             | "select_recv_timeout"

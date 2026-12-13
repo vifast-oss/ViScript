@@ -110,6 +110,13 @@ pub fn call(
             .map(Value::Str)
             .map_err(|e| trap(RT, e, span));
     }
+    // **ST-821**: `in`/`not in` hạ thành `$in(a, b)` — builtin nội bộ, phân xử theo kiểu `b`.
+    if name == "$in" {
+        let [a, b] = args.as_slice() else {
+            return Err(trap(RT, "nội bộ `$in`: cần đúng 2 đối số", span));
+        };
+        return super::toan_tu::thuoc(a.clone(), b.clone(), span);
+    }
     // **ST-302 (#8)**: runtime `derives Json` — descriptor do lower sinh, người dùng không thấy.
     if name == "$json:to" || name == "$json:from" {
         if args.len() != 2 {
