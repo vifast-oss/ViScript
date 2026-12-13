@@ -29,7 +29,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 `agent/STATE.md` (danh sách `file:line` đầy đủ: `R160` §6 mục 10).
 
 - Commit nhãn bằng `[ST-00]` rồi `git push origin main`; **sau đó** chốt ứng viên đóng băng:
-  `FROZEN=$(git rev-parse HEAD)` và ghi bền `echo "$FROZEN" > /tmp/opencode/v050/FROZEN_SHA`
+  `FROZEN=$(git rev-parse HEAD)` và ghi bền `mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA`
   (biến shell không sống qua các máy/phiên khác). Mọi build/gate/tag từ đây dùng đúng
   `$FROZEN` đọc từ file đó (thiếu bước này, tag có thể thiếu commit nhãn hoặc lệch HEAD đã gate).
 - **Không** bump lại version: workspace/`package.json` đã là `0.5.0`.
@@ -39,6 +39,8 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 ## 3. Gate tại HEAD đóng băng
 
 ```sh
+test "$(git rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" \
+  || { echo "HEAD lệch FROZEN_SHA — dừng"; exit 1; }
 ./vis-dev gate --fast </dev/null
 cargo clippy -p vis-up --features net-sig --all-targets -- -D warnings
 VIS_DIFF_N=100000 ./bin/vis-diff </dev/null   # lech=0
@@ -55,21 +57,21 @@ Mỗi máy (`ps`/`mps`/`psvn`) trước khi build, đồng bộ SHA rồi checko
 (`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD):
 
 ```sh
-scp /tmp/opencode/v050/FROZEN_SHA <máy>:/tmp/opencode/v050/FROZEN_SHA  # mps, psvn
-git fetch origin && git checkout "$(cat /tmp/opencode/v050/FROZEN_SHA)"
+scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA <máy>:vislogs/release-v0.5.0/FROZEN_SHA  # mps, psvn (đích theo home từng máy)
+git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
 ```
 
 Tạo stage trước:
 
 ```sh
-mkdir -p /tmp/opencode/v050/stage/{linux-x64,macos-arm,macos-x64,windows-x64}
+mkdir -p ~/vislogs/release-v0.5.0/stage/{linux-x64,macos-arm,macos-x64,windows-x64}  # trên từng máy build; trên ps là /home/ps/vislogs/release-v0.5.0/stage/
 ```
 
 Mỗi host: `vis-release` đóng archive + channel từng host, rồi build `visup` riêng
 (**buộc** `--features net-sig`; thiếu ⇒ HTTPS fail-closed, chỉ lộ ở smoke bước 8):
 
 ```sh
-S=/tmp/opencode/v050/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64
+S=$HOME/vislogs/release-v0.5.0/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64 (trên ps: /home/ps/vislogs/…)
 ./bin/vis-release --out-dir "$S/out" --pack-dir "$S/pack" --channel stable \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0 --force
 cargo build --release -p vis-up --bin visup --features net-sig [--target <triple>]
@@ -99,11 +101,13 @@ giữ mặc định từng máy — đường `target/…` trong bảng dưới 
   thư mục mới, không chép channel cũ vào stage. Date 4 host được lắp vào cuối ngày
   phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng, làm lại cùng ngày.
 
-## 5. Pack VSIX (bắt buộc `npm install` trước)
+## 5. Pack VSIX (trên `mps` — máy có npm; bắt buộc `npm install` trước)
 
 ```sh
-(cd editors/vscode && npm install)
-./bin/vis-vscode-pack --out /tmp/opencode/v050/viscript-0.5.0.vsix --verify
+# trên mps:
+(cd ~/dvchd/ViScript/editors/vscode && npm install)
+cd ~/dvchd/ViScript && ./bin/vis-vscode-pack --out ~/vislogs/release-v0.5.0/viscript-0.5.0.vsix --verify
+scp mps:~/vislogs/release-v0.5.0/viscript-0.5.0.vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix  # về ps
 ```
 
 Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed).
@@ -113,13 +117,13 @@ Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed
 ## 6. Đồng bộ stage + lắp 13 asset
 
 ```sh
-rsync -a mps:/tmp/opencode/v050/stage/macos-arm/   /tmp/opencode/v050/stage/macos-arm/
-rsync -a mps:/tmp/opencode/v050/stage/macos-x64/   /tmp/opencode/v050/stage/macos-x64/
-rsync -a psvn:/tmp/opencode/v050/stage/windows-x64/ /tmp/opencode/v050/stage/windows-x64/
-./bin/vis-release-assets --stage /tmp/opencode/v050/stage \
-  --vsix /tmp/opencode/v050/viscript-0.5.0.vsix --out /tmp/opencode/v050/assets \
+rsync -a mps:~/vislogs/release-v0.5.0/stage/macos-arm/    /home/ps/vislogs/release-v0.5.0/stage/macos-arm/
+rsync -a mps:~/vislogs/release-v0.5.0/stage/macos-x64/    /home/ps/vislogs/release-v0.5.0/stage/macos-x64/
+rsync -a psvn:~/vislogs/release-v0.5.0/stage/windows-x64/ /home/ps/vislogs/release-v0.5.0/stage/windows-x64/
+./bin/vis-release-assets --stage /home/ps/vislogs/release-v0.5.0/stage \
+  --vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix --out /home/ps/vislogs/release-v0.5.0/assets \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0
-(cd /tmp/opencode/v050/assets && sha256sum -c SHA256SUMS && ls -1 | wc -l)  # 12/12 OK, đúng 13
+(cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS && ls -1 | wc -l)  # 12/12 OK, đúng 13
 ```
 
 Chạy lắp lại lên `--out` đã tồn tại cần xoá thư mục cũ hoặc thêm `--force`.
@@ -143,15 +147,15 @@ git merge-base --is-ancestor 0f5bd4f2 "$FROZEN_EXPECTED" \
   || { echo "SHA đích không chứa H_code đã gate — dừng"; exit 1; }
 test "$(ls /home/ps/vislogs/release-v0.5.0/assets | wc -l)" = "13"
 test -z "$(find /home/ps/vislogs/release-v0.5.0/assets -mindepth 1 -type d -print -quit)"
-mkdir -p /tmp/opencode/v050
-git show "$FROZEN_EXPECTED:CHANGELOG.md" | sed -n '/^## v0.5.0/,/^## v0.4.0/p' | sed '$d' > /tmp/opencode/v050/notes.md
-test -s /tmp/opencode/v050/notes.md
+mkdir -p /home/ps/vislogs/release-v0.5.0
+git show "$FROZEN_EXPECTED:CHANGELOG.md" | sed -n '/^## v0.5.0/,/^## v0.4.0/p' | sed '$d' > /home/ps/vislogs/release-v0.5.0/notes.md
+test -s /home/ps/vislogs/release-v0.5.0/notes.md
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
 git push origin v0.5.0
 test "$(git ls-remote origin 'refs/tags/v0.5.0^{}' | awk '{print $1}')" = "$FROZEN_EXPECTED"
 gh release create v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/* \
   --verify-tag --latest -R vifast-oss/ViScript \
-  --title "ViScript v0.5.0" --notes-file /tmp/opencode/v050/notes.md
+  --title "ViScript v0.5.0" --notes-file /home/ps/vislogs/release-v0.5.0/notes.md
 gh release view v0.5.0 -R vifast-oss/ViScript --json tagName,isDraft,isPrerelease,assets  # 13 asset; không draft/prerelease
 gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name   # phải in v0.5.0
 ```
@@ -165,7 +169,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   `VIS_TOOLCHAIN`/file pin theo cwd chi phối, nên: `cd "$T"`, gỡ pin kế thừa, rồi
   **update + default trước**, assert bằng `test` cứng sau:
   ```sh
-  set -e
+  set -eo pipefail
   T=$(mktemp -d); cd "$T"
   curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
   unset VIS_TOOLCHAIN VISUP_DIST_SERVER
