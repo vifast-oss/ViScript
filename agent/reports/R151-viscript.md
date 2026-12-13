@@ -680,3 +680,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   (danh sách + `*`), `304` không body nhưng giữ `ETag`/`Cache-Control`, `Cache-Control`/`Vary`.
 - Chạy thật: 200 + ETag + `public, max-age=60`; tag khớp ⇒ 304; `*` ⇒ 304; tag khác/path khác
   ⇒ 200; 9 bẫy + 4 bài tập; doc smoke 3 khối.
+
+## 64. `explain --long` 30 mã (ST-779)
+
+- `VD-813`: thêm Nguyên nhân/Cách sửa vi/en/ja cho `VS0202` (`%`/pct), `VS0203` (từ khoá bỏ),
+  `VS0304` (vòng const), `VS0405` (trường record), `VS0415` (`async` sai chỗ), `VS0416` (range
+  không int), `VS0602` (đối số lệnh), `VS0603` (pipeline), `VS0701`/`VS0702` (module); tổng 30.
+- `cli_it` quét đủ 30 mã (text + JSON); docs cli/chan-doan/FAQ/lỗi-thường-gặp.

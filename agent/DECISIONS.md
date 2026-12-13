@@ -10640,3 +10640,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-http-cache.md`: ETag mạnh `"sha256(body)"`, so `If-None-Match` (danh sách + `*`), `304` không body nhưng giữ `ETag`/`Cache-Control`, `Cache-Control`/`Vary`, 9 bẫy (băm nhầm bản, weak vs strong, POST, bảo mật, nhiều instance…) + 4 bài tập.
 - **Không đổi**: API/`API-STD`/`VBC1`/`Value`; hành vi `http.serve`.
 - **Bằng chứng**: 3 khối `python` qua doc smoke; chạy thật: 200 + ETag + Cache-Control, `If-None-Match: <tag>` ⇒ 304, `*` ⇒ 304, tag khác ⇒ 200, path khác ⇒ 200.
+
+
+### VD-813 — ST-779: mở `explain --long` lên 30 mã (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: 20 mã sau ST-775; nhóm cú pháp `%`/từ khoá bỏ, record/async/range, lệnh/pipeline, module là các lỗi hay gặp khi dựng dự án nhiều tệp.
+- **Quyết định**: thêm Nguyên nhân/Cách sửa vi/en/ja cho `VS0202`, `VS0203`, `VS0304`, `VS0405`, `VS0415`, `VS0416`, `VS0602`, `VS0603`, `VS0701`, `VS0702`; tổng **30 mã**. Giữ hợp đồng `--json` cause/fix, `--lang all`, mã khác câu ngắn.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra mặc định.
+- **Bằng chứng**: `cli_it` quét đủ 30 mã; chạy tay VS0701/VS0603 vi/en/ja/json; docs cli/chan-doan/FAQ/lỗi-thường-gặp cập nhật.
