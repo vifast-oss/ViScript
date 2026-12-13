@@ -188,7 +188,7 @@ test "$CARGO_TARGET_DIR" = "$(git rev-parse --show-toplevel)/target"
 cargo build --release -p vis-up --bin visup --features net-sig [--target <triple>]
 cp "$S"/pack/vis-0.5.0-<triple>.<ext> "$S"/pack/channel-stable.json "$S/"
 cp <đường visup theo host bên dưới> "$S/visup-0.5.0-<triple><exe-suffix>"
-chmod +x "$S/visup-0.5.0-<triple>"   # chỉ host Unix (linux-x64/macos-arm/macos-x64); windows-x64 bỏ qua (.exe)
+chmod +x "$S/visup-0.5.0-<triple>"   # chỉ host Unix (linux-x64/macos-arm/macos-x64); trên windows-x64 XOÁ dòng này (để nguyên sẽ lỗi + set -e dừng fence)
 ```
 
 Trước lệnh build của host `macos-x64` trên `mps`, chạy thêm
