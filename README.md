@@ -495,6 +495,9 @@ cd ViScript
 ./vis run vi-du/xin-chao.vis
 ```
 
+Trên Windows, chạy các lệnh `sh` ở mục này trong **Git Bash** hoặc **WSL** (PowerShell không
+hiểu `./` script sh trực tiếp).
+
 Đóng gói binary phát hành (không kèm binary test nội bộ):
 
 ```sh

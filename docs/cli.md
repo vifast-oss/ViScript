@@ -327,6 +327,9 @@ vis check --json app.vis > check.json || { cat check.json; exit 1; }
 vis test --json --fail-fast --jobs 4
 ```
 
+Khối trên dùng `sh` (Linux/macOS/Git Bash). Trên PowerShell, đặt
+`$ErrorActionPreference = "Stop"` rồi chạy ba lệnh `vis` tương tự.
+
 Với GitHub Actions, cài bằng `install.sh`/`install.ps1` (xem
 [`getting-started.md`](getting-started.md)) rồi chạy đúng ba lệnh trên; không cần
 `cargo` trên máy CI.

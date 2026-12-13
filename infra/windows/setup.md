@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # `infra/windows/` — tái lập máy kiểm chứng Windows (`psvn`)
 
-Windows `x86_64-pc-windows-msvc` là nền tảng **Tier 1** của ViScript `v0.1.0` (kiểm chứng trên máy
+Windows `x86_64-pc-windows-msvc` là nền tảng **Tier 1** của ViScript `v0.5.0` (bản chuẩn bị) (kiểm chứng trên máy
 thật `psvn` — Windows 11, truy cập qua ssh; lưu ý caveat `FsGuard` chỉ kiểm theo đường dẫn, không
 có Landlock). Thư mục này giữ **script tái lập** toolchain chuẩn để mỗi lần chạy cổng/đóng gói đều
 tái lập được.
@@ -27,6 +27,7 @@ $env:CARGO_TERM_COLOR = "never"
 ## 3. `setup.ps1` cài gì / không cài gì
 
 - **Cài:** toolchain `1.100.1-x86_64-pc-windows-msvc` **nếu thiếu** và **hai target std** (`wasm32-unknown-unknown`, `x86_64-unknown-linux-gnu`) phục vụ `bin/vis-targets`.
+Chạy WASI suite cần cài thêm `rustup target add wasm32-wasip1` (script chưa tự cài).
 - **Không:** `rustup update`, không đổi toolchain mặc định, không cài target khác, không `sudo`, không cài Build Tools/gói OS, không reboot. `-Check` chỉ kiểm, **không cài** (thiếu ⇒ exit 1).
 
 ## 4. Chạy
