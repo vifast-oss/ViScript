@@ -85,6 +85,7 @@ s=$(git status --porcelain) || exit 1; test -z "$s" || { echo "cây bẩn tại 
 ./vis-dev gate --fast </dev/null
 ~/.cargo/bin/cargo clippy -p vis-up --features net-sig --all-targets -- -D warnings   # shim rustup ghim 1.100.1; cargo trần đầu PATH trên ps là 1.93.1 < rust-version
 VIS_DIFF_N=100000 ./bin/vis-diff </dev/null   # lech=0
+./bin/vis-targets --wasm </dev/null   # WASI sem 390/390, rc=0
 ./bin/vis-vscode-check
 ./bin/vis-release --dry-run
 ```
