@@ -403,7 +403,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
 
 Download qua `releases/latest/download/...` có thể trễ quán tính vài giây ngay sau Bước 7:
 smoke đỏ ở bước tải/`update` trong ~30 giây đầu thì chờ ~30 giây rồi chạy lại **nguyên
-khối smoke trên đúng máy/arch đó, từ dòng tạo nhà (`mktemp`/GUID)`** (mỗi lần chạy lại tự tạo nhà mới —
+khối smoke trên đúng máy/arch đó, từ dòng tạo nhà (mktemp/GUID)** (mỗi lần chạy lại tự tạo nhà mới —
 bỏ `$T`/`$T64`/`$DL` cũ, dọn chúng sau khi xong; nếu buộc tái dùng nhà cũ thì phải bắt đầu lại từ
 `visup update stable`, đừng chạy riêng `default`/assert trên nhà dở) tối đa 3 lần trước
 khi kết luận lỗi thật. Riêng fence Rosetta: chạy lại từ dòng `T64=$(mktemp -d)` và giữ
