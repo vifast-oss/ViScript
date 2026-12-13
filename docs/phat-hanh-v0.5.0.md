@@ -147,7 +147,9 @@ cp <đường visup theo host bên dưới> "$S/visup-0.5.0-<triple><exe-suffix>
 `macos-x64` là cross: thêm `--target x86_64-apple-darwin` vào **cả** `vis-release`
 lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); gỡ
 `CARGO_TARGET_DIR` kế thừa (fence build tự `unset` rồi `export CARGO_TARGET_DIR="$PWD/target"` ghim tường minh trước mọi lệnh build ở bước này)
-để đường `target/…` trong bảng dưới đây đúng là mặc định của cây:
+để đường `target/…` trong bảng dưới đây đúng là mặc định của cây
+(đã đo trên `psvn`: Git Bash chuyển `CARGO_TARGET_DIR` POSIX thành
+`C:/Users/ps/viscript-moi/target` cho `cargo.exe`):
 
 | Host | Archive | visup copy từ |
 |---|---|---|
