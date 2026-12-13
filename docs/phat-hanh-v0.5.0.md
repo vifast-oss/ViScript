@@ -288,6 +288,7 @@ test "$(git ls-remote origin 'refs/tags/v0.5.0^{}' | awk '{print $1}')" = "$FROZ
 gh release create v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/* \
   --verify-tag --latest -R vifast-oss/ViScript \
   --title "ViScript v0.5.0" --notes-file /home/ps/vislogs/release-v0.5.0/notes.md
+# Preflight trước ngày tag (máy phát hành): gh release view v0.4.0 -R vifast-oss/ViScript --json isLatest
 test "$(gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name)" = "v0.5.0"
 test "$(gh api repos/vifast-oss/ViScript/releases/latest --jq '[.draft,.prerelease]|@csv')" = "false,false"
 test "$(gh api repos/vifast-oss/ViScript/releases/latest --jq '.assets|length')" = 13
