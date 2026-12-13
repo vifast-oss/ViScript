@@ -5,8 +5,7 @@
 Script hợp nhất `gen-r35-json.py` + `gen-r36-json.py` (ST-310f) — giữ nguyên cấu hình
 từng vòng, chỉ gom về một chỗ:
 
-    python3 test/report/gen_report_json.py --round 35
-    python3 test/report/gen_report_json.py --round 36 --head <sha>
+    python3 test/report/gen_report_json.py --round 35   # hoặc --round 36 --head <sha>
 
 Mặc định dùng `head` đã chốt trong `ROUNDS`; `--head` để chốt lại khi A0 đổi head.
 Script đọc `git show <head>:agent/QUEUE.md`, phủ **mọi** hàng `ST-*`/`KT-*`, lấy
@@ -15,9 +14,7 @@ ghi commit đã có thật. Không placeholder `[SOAK_*]` trong JSON.
 """
 from __future__ import annotations
 
-import argparse
-import json
-import subprocess
+import argparse, json, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1411,6 +1408,9 @@ def split_row(line: str) -> list[str]:
             cur += body[i]; i += 1
     out.append(cur.strip())
     return out
+
+from rounds_r154 import ROUND as _ROUND_R154
+ROUNDS[154] = _ROUND_R154
 
 def queue_rows(head: str) -> dict[str, str]:
     text = subprocess.check_output(
