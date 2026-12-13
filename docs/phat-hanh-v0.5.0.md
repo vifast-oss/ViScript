@@ -315,6 +315,9 @@ kiểm `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` — n�
 thì Release đã là Latest, **không xoá**: bổ sung asset thiếu bằng
 `gh release upload v0.5.0 <file-thiếu> -R vifast-oss/ViScript` sau khi assert peel
 khớp `$FROZEN_EXPECTED`, rồi chạy lại 4 dòng hậu-kiểm; nếu không rõ thì dừng, báo A0 xử lý tay).
+Tag đã push nhưng peel ≠ `$FROZEN_EXPECTED` (tag sai đích): xoá tag remote bằng
+`git push origin :refs/tags/v0.5.0` và cục bộ `git tag -d v0.5.0`, quay lại Bước 2 chốt lại
+`FROZEN` rồi chạy chuỗi Bước 3→7 từ đầu — tuyệt đối không sửa nội dung tag đã push.
 
 ```bash
 cd /home/ps/ViScript
