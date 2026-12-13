@@ -76,8 +76,10 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 - **Tag/release vẫn PAUSED** (`VD-600`/`VD-640`/`VD-601`): chưa tạo `v0.5.0`, chưa push tag,
   chưa `gh release`; link tải/vsix trong README vẫn trỏ bản phát hành thật `v0.4.0`.
   `vis-release --dry-run` chỉ sinh `vis` + archive 3 triple + `channel-stable.json`; 13 asset
-  `v0.4.0` (visup 4 triple, `.vsix`, `install.sh/.ps1`, `SHA256SUMS`) vẫn phải đóng gói tay —
-  rà `date` trong channel mới (mặc định `1970-01-01`) trước khi phát hành.
+  `v0.4.0` (4 `vis`, 4 `visup`, `.vsix`, `install.sh/.ps1`, `channel-stable.json`, `SHA256SUMS`)
+  vẫn phải đóng gói tay. Bốn `visup` phải build `--features net-sig` (mặc định HTTPS fail-closed);
+  `SHA256SUMS` có **12 dòng** (không tự hash); sửa `date` trong channel mới (mặc định
+  `1970-01-01` tại `bin/vis-release:575-580`) trước khi sinh hash.
 - Pre-Freeze 3-OS: `ps` xanh. **macOS `mps` chạy được** qua Tailscale (`mps@mps`/`root@mps`):
   `vis-gate-macos --full` **PASS** (`gate-macos-full5.log` sinh trên `mps`, `rc=0`, sha256 `bc833c30…`) —
   `vis-dev check` + `gate --fast` + nextest **4875/4875** (3 skip) + doc-test + `vis-host-wasm`
