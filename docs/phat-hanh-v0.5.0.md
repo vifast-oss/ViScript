@@ -63,7 +63,7 @@ tự grep lại `0.4.0`/`v0.4.0` + `PAUSED`/"chờ tag" trong các tệp đó �
 chỉ còn giá trị khoanh lịch sử tham khảo, các tệp checklist nó trỏ tới không tồn tại).
 
 - (Từ `/home/ps/ViScript`; gỡ `GIT_*` kế thừa trước: `unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES`.) Commit nhãn bằng `[ST-00]` rồi `git push origin main` (nếu nhãn đóng băng đã có sẵn trên `main` như hiện tại thì phần đổi nhãn là no-op — không commit rỗng, đi thẳng xuống chốt `FROZEN`); **sau đó** chốt ứng viên đóng băng:
-  `FROZEN=$(git rev-parse HEAD) && test -n "$FROZEN"` và ghi bền `mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" = "$FROZEN"`
+  `FROZEN=$(git rev-parse HEAD) && test -n "$FROZEN" && mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" = "$FROZEN"` (một chuỗi `&&` duy nhất — dán từng mảnh rời sẽ mất cổng `test -n`)
   (biến shell không sống qua các máy/phiên khác). Ba tên cùng một SHA: `$FROZEN`
   (biến tạm lúc ghi), `FROZEN_SHA` (file bền), `$FROZEN_EXPECTED` (biến Bước 7 dán tay
   đối chiếu file). Mọi build/gate/tag từ đây dùng đúng SHA trong file đó
@@ -459,6 +459,9 @@ khai hiện hành/latest (CHEAT/SPEC/getting-started/cli/go-loi/VISUP/STATE/ROAD
 PNG bằng `rsvg-convert -w 2160 -h 2700 <file>.svg -o <file>.png` (kích thước PNG
 hiện tại) rồi soát thị giác; chữ trong artwork hai nơi đã lệch (resources ghi
 318 hàm/26 module, web ghi 419/27) nên sửa trực tiếp từng bản, cấm copy chéo mù.
+Riêng các ví dụ cơ chế trong `docs/VISUP.md` điền `0.4.0` vào chỗ `<version/spec>`
+minh hoạ cú pháp (ghim bản, `+spec`, CI offline…) thì **giữ nguyên** — chỉ đoạn
+khẳng định bản hiện hành mới lật; bảng nền tảng ở `README.md` cũng lật theo Latest.
 Danh sách file:line đầy đủ không nằm ở tệp
 checklist riêng — tự grep lại toàn repo `0.4.0`/`v0.4.0`, cụm "chờ tag"/"chưa tag"
 và nhãn `Conditional GO` lúc chạy pha T,
