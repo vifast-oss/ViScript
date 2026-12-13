@@ -94,7 +94,10 @@ trên là bản sao/log tại `ps` để Bước 7 đối chiếu.)
 ## 4. Build từng host (cùng ngày UTC)
 
 Mỗi máy (`ps`/`mps`/`psvn`) trước khi build, đồng bộ SHA rồi checkout đúng HEAD đã gate
-(`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD):
+(`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD).
+Tiền-điều-kiện của fence dưới: `ps` đã ở đúng SHA trong `FROZEN_SHA` — assert đầu fence
+dừng **trước khi** `scp` ghi đè `FROZEN_SHA` lên máy đích; nếu `ps` lệch HEAD, checkout
+tay về SHA đó rồi chạy lại fence từ đầu.
 
 ```sh
 cd /home/ps/ViScript
@@ -104,7 +107,8 @@ unset VIS_REMOTE_MPS_SSH VIS_REMOTE_PSVN_SSH VIS_REMOTE_MPS_REPO VIS_REMOTE_PSVN
 test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA
 bin/vis-remote mps -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
 bin/vis-remote psvn -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
-test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
+test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" \
+  || { echo "ps lệch FROZEN_SHA — checkout tay về SHA trong FROZEN_SHA rồi chạy lại fence"; exit 1; }
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:vislogs/release-v0.5.0/FROZEN_SHA
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:vislogs/release-v0.5.0/FROZEN_SHA
 # checkout trên từng máy (dòng git fetch/checkout chạy trên ps chỉ đồng bộ ps):
