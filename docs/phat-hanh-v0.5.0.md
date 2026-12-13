@@ -34,11 +34,12 @@ fi
 grep -q "7f3960be9f2669b5d4163b4882fee09789eab931648f7fde0331ff945e61a738" bin/vis-wasm-sem  # ST-828
 grep -q 'doc.get("date") == "1970-01-01"' bin/vis-release  # date fix đã vào main
 git diff --stat origin/main origin/plan/v050-pre-release -- crates bin test editors infra install.sh install.ps1
-test "$(git diff --name-only origin/main origin/plan/v050-pre-release -- crates bin test editors infra install.sh install.ps1 | LC_ALL=C sort)" = "$(printf '%s\n' bin/vis-wasm-sem crates/vis-lsp/src/analysis/phan_tich.rs crates/vis-lsp/src/features/code_action.rs crates/vis-lsp/tests/lsp_it/lsp_code_action.rs editors/vscode/README.md install.ps1 install.sh | LC_ALL=C sort)" \
-  || { echo "diff lệch danh sách 7 file kỳ vọng — dừng, xin A0 xử lý"; exit 1; }
-# Kỳ vọng đúng 7 file phía main đã tiến hoá sau cherry-pick: bin/vis-wasm-sem (ST-828),
+test "$(git diff --name-only origin/main origin/plan/v050-pre-release -- crates bin test editors infra install.sh install.ps1 | LC_ALL=C sort)" = "$(printf '%s\n' bin/vis-targets bin/vis-wasm-sem crates/vis-lsp/src/analysis/phan_tich.rs crates/vis-lsp/src/features/code_action.rs crates/vis-lsp/tests/lsp_it/lsp_code_action.rs editors/vscode/README.md install.ps1 install.sh | LC_ALL=C sort)" \
+  || { echo "diff lệch danh sách 8 file kỳ vọng — dừng, xin A0 xử lý"; exit 1; }
+# Kỳ vọng đúng 8 file phía main đã tiến hoá sau cherry-pick: bin/vis-wasm-sem (ST-828),
 # crates/vis-lsp/tests/lsp_it/lsp_code_action.rs (test 5 ca), editors/vscode/README.md (nhãn),
-# comment-only: code_action.rs + phan_tich.rs (ST-829/VD-859) và install.sh/install.ps1 (điều kiện default).
+# comment/chuỗi-mốc-only: code_action.rs + phan_tich.rs (ST-829/VD-859), install.sh/install.ps1
+# (điều kiện default) và bin/vis-targets (chuỗi mốc hiển thị 30/30, 404×2).
 # File mã nào khác ngoài danh sách này ⇒ dừng, xin A0 xử lý; cấm force-push.
 ```
 
