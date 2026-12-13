@@ -18,6 +18,19 @@
     },
     "strings": {
       "patterns": [
+        { "name": "string.quoted.raw.multi.viscript", "begin": "r\"\"\"", "end": "\"\"\"" },
+        { "name": "string.quoted.multi.viscript", "begin": "\"\"\"", "end": "\"\"\"", "patterns": [
+          { "name": "constant.character.escape.viscript", "match": "\\\\." },
+          { "name": "meta.interpolation.viscript", "match": "\\{[^}]*\\}" }
+        ] },
+        { "name": "string.quoted.raw.viscript", "begin": "r\"", "end": "\"" },
+        { "name": "string.quoted.bytes.viscript", "begin": "b\"", "end": "\"", "patterns": [
+          { "name": "constant.character.escape.viscript", "match": "\\\\." }
+        ] },
+        { "name": "string.quoted.path.viscript", "begin": "p\"", "end": "\"", "patterns": [
+          { "name": "meta.interpolation.viscript", "match": "\\{[^}]*\\}" }
+        ] },
+        { "name": "constant.character.viscript", "match": "'(?:\\\\u\\{[0-9a-fA-F]+\\}|\\\\.|[^'\\\\\n])'" },
         { "name": "string.quoted.double.viscript", "begin": "\"", "end": "\"", "patterns": [
           { "name": "constant.character.escape.viscript", "match": "\\\\." },
           { "name": "meta.interpolation.viscript", "match": "\\{[^}]*\\}" }
@@ -26,7 +39,11 @@
     },
     "numbers": {
       "patterns": [
-        { "name": "constant.numeric.viscript", "match": "\\b[0-9]+(\\.[0-9]+)?(kb|mb|gb|tb|pb|kib|mib|gib|tib|pib|ms|s|m|h|d|pct)?\\b" }
+        { "name": "constant.numeric.hex.viscript", "match": "\\b0x[0-9a-fA-F][0-9a-fA-F_]*\\b" },
+        { "name": "constant.numeric.bin.viscript", "match": "\\b0b[01][01_]*\\b" },
+        { "name": "constant.numeric.float.viscript", "match": "\\b[0-9][0-9_]*\\.[0-9][0-9_]*([eE][+-]?[0-9][0-9_]*)?(pct)?\\b" },
+        { "name": "constant.numeric.float.viscript", "match": "\\b[0-9][0-9_]*[eE][+-]?[0-9][0-9_]*\\b" },
+        { "name": "constant.numeric.viscript", "match": "\\b[0-9][0-9_]*((kib|mib|gib|tib|kb|mb|gb|tb|b)|((ms|us|ns|s|m|h|d|w)[0-9][0-9_]*)*(ms|us|ns|s|m|h|d|w)|pct)?\\b" }
       ]
     },
     "keywords": {

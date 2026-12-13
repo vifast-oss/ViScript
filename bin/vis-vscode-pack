@@ -163,7 +163,12 @@ if verify:
         'extension/extension.js',
         'extension/syntaxes/viscript.tmLanguage.json',
         'extension/node_modules/vscode-languageclient/package.json',
+        'extension/language-configuration.json',
     }
+    import re as _re
+    src_allow = _re.compile(r'^extension/(package\.json(\.license)?|extension\.js|'
+                            r'language-configuration\.json(\.license)?|README\.md|'
+                            r'syntaxes/[^/]+(\.license)?)$')
     import re
     with zipfile.ZipFile(out, 'r') as z:
         all_names = z.namelist()
@@ -207,6 +212,11 @@ if verify:
                 if sub not in closure:
                     queue.append(sub)
         for entry in names:
+            if entry.startswith('extension/') and not entry.startswith('extension/node_modules/') \
+                    and not src_allow.match(entry):
+                print(f'vis-vscode-pack: tệp lạ trong extension/ (không thuộc allowlist): {entry}',
+                      file=sys.stderr)
+                sys.exit(2)
             if entry.startswith('extension/node_modules/'):
                 pkg_name = entry[len('extension/node_modules/'):].split('/')[0]
                 if entry[len('extension/node_modules/'):].startswith('@'):

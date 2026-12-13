@@ -144,6 +144,10 @@ if missing_kw:
 str_pats = tm.get("repository", {}).get("strings", {}).get("patterns", [])
 if not any(isinstance(p, dict) and p.get("begin") == '"' and p.get("end") == '"' for p in str_pats):
     fail('grammar thiếu chuỗi begin/end `"` (tokenizer chuỗi sẽ vỡ)')
+repo = tm.get("repository", {})
+for sec in ["comments", "strings", "numbers", "keywords", "types", "functions"]:
+    if not isinstance(repo.get(sec), dict) or not repo[sec].get("patterns"):
+        fail(f"grammar thiếu mục repository #{sec} (include sẽ treo)")
 top_includes = {p.get("include") for p in tm.get("patterns", []) if isinstance(p, dict)}
 for inc in ["#keywords", "#strings", "#numbers"]:
     if inc not in top_includes:
