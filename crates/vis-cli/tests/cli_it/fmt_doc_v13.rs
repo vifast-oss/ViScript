@@ -318,7 +318,7 @@ fn doc_html_out_ghi_bo_trang_tinh() {
     assert!(co_index, "tệp đơn phải ghi index.html");
 }
 
-/// **ST-737a (VD-771)** — `vis doc --std`: tra cứu 415 hàm từ `FUNCS` (md/json/html/out).
+/// **ST-737a (VD-771)** — `vis doc --std`: tra cứu 416 hàm từ `FUNCS` (md/json/html/out).
 #[test]
 fn doc_std_md_json_html_va_out() {
     let d = tmp_dir("docstd");

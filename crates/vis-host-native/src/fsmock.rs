@@ -366,6 +366,29 @@ impl FsHost for FsMock {
         Ok(())
     }
 
+    /// **ST-762a (VD-796)**: thay thế "tệp" trong kịch bản — **ghi đè** đích đã có (khác `rename`).
+    fn replace(&mut self, from: &str, to: &str) -> Result<(), String> {
+        if self.dirs.iter().any(|(k, _)| k == from) {
+            return Err(format!(
+                "không thay thế được `{from}`: là thư mục (chỉ thay thế tệp)"
+            ));
+        }
+        let Some(i) = self.files.iter().position(|(k, _)| k == from) else {
+            return Err(format!(
+                "không thay thế được tệp `{from}`: không có trong kịch bản `--fs-mock`"
+            ));
+        };
+        if self.dirs.iter().any(|(k, _)| k == to) {
+            return Err(format!(
+                "không thay thế được `{to}`: là thư mục (chỉ thay thế tệp)"
+            ));
+        }
+        let (_, noi_dung) = self.files.remove(i);
+        self.files.retain(|(k, _)| k != to);
+        self.files.push((to.to_string(), noi_dung));
+        Ok(())
+    }
+
     /// **VD-270**: số **byte** của "tệp" trong kịch bản (UTF-8, không phải số ký tự); thư mục và
     /// mục thiếu ⇒ `Err` (cùng chính sách với host thật).
     fn size(&mut self, p: &str) -> Result<i64, String> {

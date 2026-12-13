@@ -173,7 +173,8 @@ Muốn `vis test` phủ logic, tách `doc`/`ghi` sang `lib.vis` và cho `main.vi
 
 - **`xs.push(x)` trên `let` là no-op** — phải `var xs` và/hoặc `xs = xs.push(x)`.
 - **Ghi tệp không nguyên tử**: `fs.write_json` ghi trực tiếp; muốn an toàn, ghi `todo.json.tmp`
-  rồi `fs.rename` (cùng thư mục) để tránh tệp nửa vời khi mất điện.
+  rồi `fs.replace` (cùng thư mục) — **không** dùng `fs.rename` vì nó từ chối đích đã tồn tại.
+  `fs.replace` nguyên tử trên Unix, còn Windows là xoá-rồi-đổi-tên.
 - **Hai tiến trình cùng ghi**: không có lock; CLI cá nhân chấp nhận, đa người dùng cần SQLite
   (`huong-dan-api-sqlite.md`).
 - **File JSON hỏng**: `doc()` trả `[]` và lần ghi sau **ghi đè** — có thể mất dữ liệu; muốn giữ,

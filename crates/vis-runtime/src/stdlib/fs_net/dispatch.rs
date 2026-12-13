@@ -174,6 +174,14 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.rename(tu, den).map(|()| Value::Unit), span)
         }
+        // **ST-762a (VD-796)**: `fs.replace` — như `rename` nhưng **ghi đè** đích đã có
+        // (Unix nguyên tử; Windows xoá-rồi-đổi-tên). Đích là thư mục/symlink ⇒ `Err`.
+        StdId::FsReplace => {
+            let tu = chuoi(name, &args[0], 0, span)?;
+            let den = chuoi(name, &args[1], 1, span)?;
+            let host = host.fs().ok_or_else(|| khong_host(name, span))?;
+            hop_nhat_fs(host.replace(tu, den).map(|()| Value::Unit), span)
+        }
         // **VD-268**: duyệt đệ quy — đường dẫn tương đối, thư mục kèm `/`; thiếu host ⇒ `VS0604`,
         // lỗi dữ liệu ⇒ `Err(Error)` (cùng `hop_nhat_fs`).
         StdId::FsWalk => {

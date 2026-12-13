@@ -173,6 +173,15 @@ fn main():
                 Ok(s): print("write_lines=" + str(s == "x\ny\n"))
                 Err(e): print("write_lines-doc loi=" + e.message)
         Err(e): print("write_lines loi=" + e.message)
+    match fs.write(d + "/rep.txt", "moi"):
+        Ok(_):
+            match fs.replace(d + "/rep.txt", d + "/a.txt"):
+                Ok(_): print("replace ok")
+                Err(e): print("replace loi=" + e.message)
+            match fs.read(d + "/a.txt"):
+                Ok(s): print("replace-noi-dung=" + str(s == "moi"))
+                Err(e): print("replace-doc loi=" + e.message)
+        Err(e): print("replace-write loi=" + e.message)
     match fs.modified(d + "/a.txt"):
         Ok(ms): print("modified-khong-am=" + str(ms > 0))
         Err(e): print("modified loi=" + e.message)
@@ -205,6 +214,9 @@ fn main():
     match fs.rename(d + "/khong-co.txt", d + "/x"):
         Ok(_): print("rename=KHONG-DUOC-PHEP")
         Err(e): print("rename=" + e.message)
+    match fs.replace(d + "/khong-co.txt", d + "/x"):
+        Ok(_): print("replace=KHONG-DUOC-PHEP")
+        Err(e): print("replace=" + e.message)
     match fs.read_link(d + "/a.txt"):
         Ok(_): print("read_link=KHONG-DUOC-PHEP")
         Err(e): print("read_link=" + e.message)
@@ -303,6 +315,8 @@ fn fs_20_ham_parity_tren_tempdir() {
          remove_all ok\n\
          exists-sau-remove_all=false\n\
          write_lines=true\n\
+         replace ok\n\
+         replace-noi-dung=true\n\
          modified-khong-am=true\n"
     );
     assert_eq!(out, mong, "fs đường thành công: {out}\nstderr: {err}");
@@ -337,6 +351,7 @@ fn fs_loi_moi_ham_parity() {
             "mkdir_all",
             "copy",
             "rename",
+            "replace",
             "read_link",
             "canonicalize",
             "list",
@@ -364,6 +379,7 @@ fn fs_loi_moi_ham_parity() {
          mkdir_all=không tạo được thư mục `<W>/a.txt/x`: `<W>/a.txt` đã tồn tại và không phải thư mục\n\
          copy=không chép được `<W>/khong-co.txt`: No such file or directory (os error 2)\n\
          rename=không đổi tên được `<W>/khong-co.txt`: No such file or directory (os error 2)\n\
+         replace=không thay thế được `<W>/khong-co.txt`: No such file or directory (os error 2)\n\
          read_link=không đọc được liên kết `<W>/a.txt`: Invalid argument (os error 22)\n\
          canonicalize=không phân giải được đường dẫn `<W>/khong-co.txt`: No such file or directory (os error 2)\n\
          list=không đọc được thư mục `<W>/a.txt`: Not a directory (os error 20)\n\

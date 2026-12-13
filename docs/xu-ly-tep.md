@@ -150,6 +150,10 @@ fn main(goc: cap[Dir] @ p"." (write)):
 - `fs.copy` **không ghi đè**: đích đã tồn tại ⇒ `Err`; `fs.copy_all` chép đệ quy (đích tồn tại
   cũng `Err`).
 - `fs.rename` đổi tên/đường dẫn; lỗi nếu đích đã có hoặc khác ổ đĩa.
+- `fs.replace` đổi tên **ghi đè** đích đã có (khác `fs.rename`): nguồn biến mất, đích nhận nội
+  dung mới; trên Unix là `renameat` **nguyên tử**, còn Windows xoá-rồi-đổi-tên (không nguyên tử).
+  Nguồn phải là tệp thường; đích là thư mục/symlink ⇒ `Err`. Mẫu ghi an toàn:
+  `fs.write(x + ".tmp", du_lieu)` rồi `fs.replace(x + ".tmp", x)`.
 - Ba hàm xoá khác nhau: `fs.remove` xoá **tệp**; `fs.remove_dir` chỉ xoá thư mục **rỗng**;
   `fs.remove_all` xoá **đệ quy** (gốc phải là thư mục thật; symlink bên trong bị xoá chính nó,
   không đi theo).

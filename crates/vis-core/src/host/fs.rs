@@ -173,6 +173,14 @@ pub trait FsHost {
         Err("chưa hỗ trợ".to_string())
     }
 
+    /// **ST-762a (VD-796)**: đổi tên `from` → `to`, **ghi đè** đích đã có (khác
+    /// [`rename`](Self::rename) — từ chối đích tồn tại). Nguồn phải là tệp thường; đích đã có
+    /// phải là tệp thường (thư mục/symlink ⇒ `Err`). Unix: `renameat` nguyên tử; Windows:
+    /// xoá đích rồi đổi tên (không nguyên tử) — host tự quyết. Default: **chưa hỗ trợ**.
+    fn replace(&mut self, _from: &str, _to: &str) -> Result<(), String> {
+        Err("chưa hỗ trợ".to_string())
+    }
+
     /// **VD-270**: số **byte** của **tệp thường**; dùng `symlink_metadata` nên **không** đi theo
     /// symlink (symlink ⇒ `Err`), thư mục/thiếu/loại khác ⇒ `Err` dữ liệu. Default: **chưa hỗ trợ**.
     fn size(&mut self, _p: &str) -> Result<i64, String> {

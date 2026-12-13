@@ -446,6 +446,23 @@ pub(crate) fn doi_ten(goc_a: &Path, a: &Path, goc_b: &Path, b: &Path) -> io::Res
     }
 }
 
+/// **ST-762a (VD-796)**: như [`doi_ten`] nhưng **cho phép ghi đè** đích (không `NOREPLACE`):
+/// `renameat` nguyên tử thay thế tệp đích trên cùng hệ tệp. Vẫn mở **fd cha** từ gốc `cap`,
+/// nên không bị symlink ở thành phần cha dẫn ra ngoài.
+pub(crate) fn thay_the(goc_a: &Path, a: &Path, goc_b: &Path, b: &Path) -> io::Result<()> {
+    let (fd_a, ten_a) = mo_cha(goc_a, a)?;
+    let (fd_b, ten_b) = mo_cha(goc_b, b)?;
+    // Nguồn phải là tệp thường (không symlink/thư mục) — hợp đồng của `fs.replace`.
+    let st = fs::statat(&fd_a, &ten_a, AtFlags::SYMLINK_NOFOLLOW).map_err(io::Error::from)?;
+    if !fs::FileType::from_raw_mode(st.st_mode).is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "nguồn không phải tệp thường",
+        ));
+    }
+    fs::renameat(&fd_a, &ten_a, &fd_b, &ten_b).map_err(io::Error::from)
+}
+
 /// Chép tệp: nguồn mở **đọc** an toàn, đích `O_CREAT|O_EXCL` (không ghi đè) như host cũ.
 pub(crate) fn chep(goc_a: &Path, a: &Path, goc_b: &Path, b: &Path) -> io::Result<()> {
     let fd = mo_duoi_goc(goc_a, a, OFlags::RDONLY, Mode::empty())?;

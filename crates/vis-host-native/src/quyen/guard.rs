@@ -252,6 +252,20 @@ impl FsHost for FsGuard<'_> {
         self.quyen.kiem_fs(to, true)?;
         self.trong.rename(from, to)
     }
+
+    /// **ST-762a (VD-796)**: như `rename` nhưng ghi đè đích; quyền `(write)` ở **cả hai** đầu.
+    fn replace(&mut self, from: &str, to: &str) -> Result<(), String> {
+        #[cfg(unix)]
+        if let (Some((ga, ra)), Some((gb, rb))) =
+            (self.goc_an_toan(from, true)?, self.goc_an_toan(to, true)?)
+        {
+            return crate::quyen_mo::thay_the(&ga, &ra, &gb, &rb)
+                .map_err(|e| format!("không thay thế được `{from}` → `{to}`: {e}"));
+        }
+        self.quyen.kiem_fs(from, true)?;
+        self.quyen.kiem_fs(to, true)?;
+        self.trong.replace(from, to)
+    }
     /// **VD-270**: metadata **chỉ đọc** ⇒ kiểm `cap[Dir]`/`cap[File]` trên path như `exists`
     /// (`can_write=false`), không đòi `(write)`. Host dùng `symlink_metadata` (không đi theo
     /// symlink) cho **thao tác**; bước kiểm quyền vẫn canonicalize như mọi đường đọc khác.

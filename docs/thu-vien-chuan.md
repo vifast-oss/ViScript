@@ -5,8 +5,8 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **415 hàm / 27 module** (`API-STD = 415`, sau `ST-759/VD-793`
-thêm `str.escape_html`; trước đó `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
+Mốc hiện tại trên `main`: **416 hàm / 27 module** (`API-STD = 416`, sau `ST-762/VD-796`
+thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
 thêm `map.from_entries`; trước đó `ST-702/VD-753` thêm `hash.crc32`, `ST-594/VD-663`
@@ -86,7 +86,7 @@ fn main():
 | `std.list` | Danh sách | `sort`, `sort_by`, `min_by`/`max_by`, `remove_at`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `flatten`, `unique`, `zip`, `reduce`, `frequency`, `group_by`, `partition` |
 | `std.map` | Ánh xạ | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key`, `from_entries` |
 | `std.path` | Đường dẫn thuần chuỗi | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
-| `std.fs` | Tệp/thư mục | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `modified` |
+| `std.fs` | Tệp/thư mục | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `replace`, `modified` |
 | `std.json` | JSON | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `get_path_list`, `get_path_map`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
 | `std.csv` | CSV RFC 4180 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records` |
 | `std.toml` | TOML subset | `decode`, `encode` |

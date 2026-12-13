@@ -113,6 +113,13 @@ impl vis_core::host::FsHost for HostFs {
             HostFs::Mock(m) => m.rename(from, to),
         }
     }
+    /// **ST-762a (VD-796)**: thay thế tệp đích (ghi đè) — host thật hoặc mock, cùng chữ ký.
+    fn replace(&mut self, from: &str, to: &str) -> Result<(), String> {
+        match self {
+            HostFs::That(r) => r.replace(from, to),
+            HostFs::Mock(m) => m.replace(from, to),
+        }
+    }
     /// **VD-270**: metadata chỉ đọc — host thật (OS) hoặc mock, cùng chữ ký.
     fn size(&mut self, p: &str) -> Result<i64, String> {
         match self {

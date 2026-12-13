@@ -469,6 +469,31 @@ fn doi_ten_tep(from: &str, to: &str) -> Result<(), String> {
     std::fs::rename(from, to).map_err(|e| format!("không đổi tên được `{from}` → `{to}`: {e}"))
 }
 
+/// **ST-762a (VD-796)**: thay thế tệp đích (ghi đè). Nguồn phải là tệp thường; đích đã có phải
+/// là tệp thường (symlink/thư mục ⇒ `Err`). Unix: `rename` ghi đè **nguyên tử**; Windows:
+/// `std::fs::rename` từ chối đích tồn tại nên xoá trước (không nguyên tử — đã ghi trong docs).
+fn thay_the_tep(from: &str, to: &str) -> Result<(), String> {
+    metadata_tep_thuong(from, "thay thế")?;
+    match std::fs::symlink_metadata(to) {
+        Ok(md) if md.file_type().is_symlink() => {
+            return Err(format!(
+                "không thay thế được `{to}`: là symlink (không đi theo)"
+            ));
+        }
+        Ok(md) if !md.is_file() => {
+            return Err(format!("không thay thế được `{to}`: không phải tệp thường"));
+        }
+        Ok(_) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(format!("không thay thế được `{to}`: {e}")),
+    }
+    #[cfg(windows)]
+    if std::fs::symlink_metadata(to).is_ok() {
+        std::fs::remove_file(to).map_err(|e| format!("không thay thế được `{to}`: {e}"))?;
+    }
+    std::fs::rename(from, to).map_err(|e| format!("không thay thế được `{from}` → `{to}`: {e}"))
+}
+
 /// **VD-270 (mkdir-all)**: tạo **đệ quy** mọi thành phần còn thiếu của `p`, **không đi theo
 /// symlink** ở **bất kỳ** thành phần nào (kể cả đích cuối). Mỗi tiền tố được kiểm bằng
 /// `symlink_metadata`:
@@ -658,6 +683,13 @@ impl vis_core::host::FsHost for Runner {
         self.nhat_ky("rename", from);
         self.nhat_ky("rename →", to);
         doi_ten_tep(from, to)
+    }
+
+    /// **ST-762a (VD-796)**: thay thế tệp đích — xem `thay_the_tep` (ghi đè có kiểm loại).
+    fn replace(&mut self, from: &str, to: &str) -> Result<(), String> {
+        self.nhat_ky("replace", from);
+        self.nhat_ky("replace →", to);
+        thay_the_tep(from, to)
     }
 
     /// **VD-270**: số **byte** của **tệp thường**. `symlink_metadata` ⇒ **không** đi theo symlink

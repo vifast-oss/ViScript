@@ -102,6 +102,8 @@ mod str_chars;
 #[path = "stdlib_it/str_parse_fixed.rs"]
 mod str_parse_fixed;
 
+#[path = "stdlib_it/fs_replace.rs"]
+mod fs_replace;
 #[path = "stdlib_it/st553_common.rs"]
 mod st553_common;
 #[path = "stdlib_it/st557_fs_remove.rs"]

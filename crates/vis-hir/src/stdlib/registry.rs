@@ -111,6 +111,8 @@ std_registry! {
     FsCopy => "fs.copy": [Ty::Str, Ty::Str] -> Ty::ResultUnitStr,
     FsCurrentDir => "fs.current_dir": [] -> Ty::ResultStrErr,
     FsRename => "fs.rename": [Ty::Str, Ty::Str] -> Ty::ResultUnitStr,
+    // **ST-762a (VD-796)**: đổi tên **ghi đè** đích (khác `fs.rename`).
+    FsReplace => "fs.replace": [Ty::Str, Ty::Str] -> Ty::ResultUnitStr,
     FsWalk => "fs.walk": [Ty::Str] -> Ty::ResultListStrStr,
     FsGlob => "fs.glob": [Ty::Str, Ty::Str] -> Ty::ResultListStrStr,
     FsSize => "fs.size": [Ty::Str] -> Ty::ResultIntErr,
