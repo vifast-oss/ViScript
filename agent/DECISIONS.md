@@ -10648,3 +10648,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm Nguyên nhân/Cách sửa vi/en/ja cho `VS0202`, `VS0203`, `VS0304`, `VS0405`, `VS0415`, `VS0416`, `VS0602`, `VS0603`, `VS0701`, `VS0702`; tổng **30 mã**. Giữ hợp đồng `--json` cause/fix, `--lang all`, mã khác câu ngắn.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra mặc định.
 - **Bằng chứng**: `cli_it` quét đủ 30 mã; chạy tay VS0701/VS0603 vi/en/ja/json; docs cli/chan-doan/FAQ/lỗi-thường-gặp cập nhật.
+
+
+### VD-814 — ST-780: `--lang` cho `check --json --with-help` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `--with-help` (ST-777) trả `cause`/`fix` tiếng Việt; editor/CI đa ngữ cần cùng dữ liệu ở en/ja, trong khi `message` vẫn là sổ mã ổn định.
+- **Quyết định**: thêm `--lang vi|en|ja` (chỉ đi với `--with-help`, mặc định `vi`) cho `vis check --json`; `cause`/`fix` lấy từ `long_help(code, lang)` (30 mã); `message`/`code` giữ nguyên. `--lang` thiếu `--with-help` hoặc giá trị lạ ⇒ exit 2. Usage + DUNG cập nhật.
+- **Không đổi**: schema bắt buộc diagnostics; API/`VBC1`/`Value`; đầu ra không cờ.
+- **Bằng chứng**: test thêm ca `--lang en` (chứa "omits the type") + `--lang` thiếu `--with-help` exit 2; chạy tay en/ja JSON; docs `cli.md` §2.

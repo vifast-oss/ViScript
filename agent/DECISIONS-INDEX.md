@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **802** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **803** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -816,3 +816,4 @@
 | VD-811 | ST-777: `vis check --json --with-help` (Agent 0, 2026-12-13) | đã chốt | 10629 |
 | VD-812 | ST-778: hướng dẫn cache HTTP bằng ETag + 304 (Agent 0, 2026-12-13) | đã chốt | 10637 |
 | VD-813 | ST-779: mở `explain --long` lên 30 mã (Agent 0, 2026-12-13) | đã chốt | 10645 |
+| VD-814 | ST-780: `--lang` cho `check --json --with-help` (Agent 0, 2026-12-13) | đã chốt | 10653 |

@@ -687,3 +687,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `VS0304` (vòng const), `VS0405` (trường record), `VS0415` (`async` sai chỗ), `VS0416` (range
   không int), `VS0602` (đối số lệnh), `VS0603` (pipeline), `VS0701`/`VS0702` (module); tổng 30.
 - `cli_it` quét đủ 30 mã (text + JSON); docs cli/chan-doan/FAQ/lỗi-thường-gặp.
+
+## 65. `--lang` cho `check --with-help` (ST-780)
+
+- `VD-814`: `vis check --json --with-help --lang vi|en|ja` (mặc định vi) — `cause`/`fix` lấy từ
+  `long_help(code, lang)` cho 30 mã; `message`/`code` giữ nguyên; thiếu `--with-help` hoặc giá trị
+  lạ ⇒ exit 2; usage + DUNG cập nhật.
+- Test thêm ca `--lang en` ("omits the type") và `--lang` thiếu `--with-help` exit 2; chạy tay
+  en/ja JSON; docs `cli.md` §2.
