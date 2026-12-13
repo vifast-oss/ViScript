@@ -10568,3 +10568,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-api-validate.md`: `type Loi {error, field}`, `POST /users` kiểm `ten` (trim/rỗng/≤100 ký tự) + `tuoi` (1..150), trả `201`/`422`/`400`/`404`; 8 bẫy (`20.0` với `get_path_int`, trường lạ, gom nhiều lỗi, không lộ schema, content-type/415, body 8 MiB, đa ngữ qua mã, thứ tự kiểm) + test shell + 4 bài tập.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block `vis check` xanh, chạy thật: `201` `{ten,tuoi}`, `422` `field=ten`, `422` `field=tuoi`, `400` body không JSON, `404` tuyến lạ.
+
+
+### VD-804 — ST-770: `vis explain --long` — nguyên nhân + cách sửa 3 ngôn ngữ (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `vis explain` mới in câu ngắn; comment trong CLI đã dự phòng "khi sổ có thêm phần thân". Người dùng cần hành động cụ thể (nhất là khi câu ngắn như "kiểu không khớp"), nhưng chưa nên dịch toàn bộ chẩn đoán runtime.
+- **Quyết định**: thêm `--long` (một mã, không đi với `--list`): `vis-diag::long_help` + `long_labels` cho 6 mã hay gặp (`VS0101`, `VS0204`, `VS0301`, `VS0412`, `VS0414`, `VS0604`) với **Nguyên nhân**/**Cách sửa** vi/en/ja; CLI in thêm hai dòng, `--json` thêm `cause`/`fix`, `--lang all` in ba khối; mã chưa có bảng giữ nguyên câu ngắn.
+- **Không đổi**: đầu ra mặc định từng byte; `API-STD`/`API-CODES`/`VBC1`/`Value`; `VIS_LANG` vẫn chỉ cho `explain`.
+- **Bằng chứng**: `cli_it` 30 ca PASS (thêm `explain_long_co_nguyen_nhan_va_cach_sua`); chạy tay vi/en/ja/json/`--lang all`/mã không có bảng/`--long --list` exit 2.

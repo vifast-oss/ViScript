@@ -617,3 +617,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - `VD-803`: `docs/huong-dan-api-validate.md` — `type Loi{error, field}`, `POST /users` kiểm
   `ten`/`tuoi`, trả `201`/`422`/`400`/`404`; 8 bẫy + test shell + 4 bài tập.
 - Chạy thật: `201` hợp lệ, `422 field=ten`, `422 field=tuoi`, `400` body không JSON, `404` tuyến lạ.
+
+## 55. `vis explain --long` (ST-770)
+
+- `VD-804`: `vis-diag::long_help`/`long_labels` cho 6 mã hay gặp (`VS0101/0204/0301/0412/0414/0604`):
+  **Nguyên nhân** + **Cách sửa** vi/en/ja; `--json` thêm `cause`/`fix`; `--lang all` ba khối;
+  mã chưa có bảng giữ câu ngắn; `--long --list` exit 2.
+- `cli_it` 30 ca PASS; chạy tay đủ vi/en/ja/json/all; mặc định không đổi byte.
