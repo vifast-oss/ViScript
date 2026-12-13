@@ -240,6 +240,29 @@ if bad:
 print("# kiểm link nội bộ dist: đạt")
 PY
 
+# Phiên bản CSS chống cache: gắn ?v=<sha8 của chính tệp CSS> vào mọi href CSS trong dist,
+# trước khi niêm phong SHA256SUMS (ST-831). Nguồn giữ nguyên; chỉ bản dist mang khóa.
+python3 - "$DIST" <<'PY'
+import hashlib, pathlib, re, sys
+dist = pathlib.Path(sys.argv[1])
+def ver(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()[:8]
+targets = {}
+for name in ("style.css", "guide.css"):
+    cands = list(dist.rglob(name))
+    if cands:
+        targets[name] = ver(cands[0])
+for html in dist.rglob("*.html"):
+    text = html.read_text(encoding="utf-8")
+    orig = text
+    for name, v in targets.items():
+        text = re.sub(r'((?:href="[^"]*?)/?' + re.escape(name) + r')"', r'\1?v=' + v + '"', text)
+        text = re.sub(r'((?:href="[^"]*?)' + re.escape(name) + r')"', r'\1?v=' + v + '"', text)
+    if text != orig:
+        html.write_text(text, encoding="utf-8")
+print("# khóa phiên bản CSS:", ", ".join(f"{k}?v={v}" for k, v in sorted(targets.items())))
+PY
+
 GZ="$(gzip -9 -c "$DIST/assets/vis-wasm-run-$SHA8.wasm" | wc -c)"
 echo "# wasm gzip-9 đóng gói: $GZ B (ngân sách cổng: 2097152 B)"
 if [ "$GZ" -gt 2097152 ]; then
