@@ -89,6 +89,18 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 - **`std.str.slice` / `std.list.slice`** (`ST-518a`, `VD-611`): cắt chuỗi theo **scalar Unicode** và cắt danh sách theo phần tử; nửa mở `[start, end)`, chỉ số âm tính từ cuối, clamp `0..=len`, `start >= end` ⇒ rỗng/`""`, **không trap**. Đồng bộ chính sách với `bytes.slice`; API-STD `318 → 320`, vẫn 26 module.
 
+- **Giới hạn đã biết của `v0.5.0`** (ghi minh bạch tại đóng băng, không chặn phát hành):
+  chẩn đoán đa ngữ `MsgId` mới phủ 7 mã + 5 mẫu — biến thể chưa có mẫu fallback **im lặng**
+  bằng câu tiếng Việt gốc, không marker `[chưa dịch: vi]` (`VD-858`); mã Warning
+  `must_use`/`if let` irrefutable hoãn `v0.6.0`, `API-CODES` giữ `57` (`VD-860`);
+  CSPRNG trên Windows giữ known-limitation `VS0604` (test `crypto_random` bị skip trên
+  `psvn`, dời host CSPRNG sang `v0.6.0`); REPL đột biến phát sinh trong thân hàm/vòng lặp
+  chưa bền qua lượt (state bền dời `ST-829`, `VD-857`); `visup update` chỉ nhận tên kênh
+  `stable|beta|nightly` — truyền số version vẫn lỗi HTTP 404 khó hiểu (guard thân thiện
+  dời `ST-829`, `VD-860`); preflight `BLOCKED-ENV` exit 3 duyệt thiết kế nhưng triển khai
+  đầu `v0.5.1` (`ST-830`). Quick-fix `VS0402` đã **tắt** ở `v0.5.0` (viết lại theo CST ở
+  `v0.5.1`, `VD-859`).
+
 ## v0.4.0 — 2026-12-10
 
 Mốc **nhập từ bàn phím**: API thư viện chuẩn tăng `317 → 318` hàm trên 26 module (thêm `io.read_line`), khoá cache đổi theo nhãn phiên bản mới.
