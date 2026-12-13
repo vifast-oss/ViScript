@@ -3,6 +3,8 @@
 
 | Tệp | Nội dung |
 |---|---|
+| [`getting-started.md`](getting-started.md) | Bắt đầu nhanh: cài đặt rồi chạy chương trình ViScript đầu tiên. |
+| [`hoc-tap/README.md`](hoc-tap/README.md) | Tài liệu học kể chuyện trình kiểm kiểu theo ví dụ (không thay đặc tả `SPEC.md`). |
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ đầy đủ: cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định & tương thích công khai cho `v0.5.0` (đã đóng băng, chờ tag; SemVer `0.x`). |
