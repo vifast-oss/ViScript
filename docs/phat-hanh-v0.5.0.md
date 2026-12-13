@@ -33,8 +33,9 @@ fi
 grep -q "7f3960be9f2669b5d4163b4882fee09789eab931648f7fde0331ff945e61a738" bin/vis-wasm-sem  # ST-828
 grep -q 'doc.get("date") == "1970-01-01"' bin/vis-release  # date fix đã vào main
 git diff --stat origin/main origin/plan/v050-pre-release -- crates bin test editors infra
-# Kỳ vọng đúng 3 file phía main đã tiến hoá sau cherry-pick: bin/vis-wasm-sem (ST-828),
-# crates/vis-lsp/tests/lsp_it/lsp_code_action.rs (test 5 ca), editors/vscode/README.md (nhãn).
+# Kỳ vọng đúng 5 file phía main đã tiến hoá sau cherry-pick: bin/vis-wasm-sem (ST-828),
+# crates/vis-lsp/tests/lsp_it/lsp_code_action.rs (test 5 ca), editors/vscode/README.md (nhãn),
+# crates/vis-lsp/src/features/code_action.rs + analysis/phan_tich.rs (comment-only ST-829/VD-859 — cargo check rc=0).
 # File mã nào khác ngoài danh sách này ⇒ dừng, xin A0 xử lý; cấm force-push.
 ```
 
@@ -78,7 +79,7 @@ test "$(git rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA
   || { echo "HEAD lệch FROZEN_SHA — dừng"; exit 1; }
 s=$(git status --porcelain) || exit 1; test -z "$s"
 ./vis-dev gate --fast </dev/null
-cargo clippy -p vis-up --features net-sig --all-targets -- -D warnings
+~/.cargo/bin/cargo clippy -p vis-up --features net-sig --all-targets -- -D warnings   # shim rustup ghim 1.100.1; cargo trần đầu PATH trên ps là 1.93.1 < rust-version
 VIS_DIFF_N=100000 ./bin/vis-diff </dev/null   # lech=0
 ./bin/vis-vscode-check
 ./bin/vis-release --dry-run
