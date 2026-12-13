@@ -97,8 +97,11 @@ def check_archive_inner(path, triple):
             if len(norm_names) != len(set(norm_names)):
                 fail(f'{os.path.basename(path)}: ruột zip trùng entry sau chuẩn hoá')
             for n in raw_names:
-                if z.getinfo(n).is_dir():
+                _info = z.getinfo(n)
+                if _info.is_dir():
                     continue
+                if _info.create_system == 3 and ((_info.external_attr >> 16) & 0o170000) == 0o120000:
+                    fail(f'{os.path.basename(path)}: ruột zip chứa symlink: {n}')
                 members[norm(n)] = z.read(n)
         bin_name = 'bin/vis.exe'
         if len(z.namelist()) != len(set(z.namelist())):
@@ -225,6 +228,8 @@ for host, triple, ext, exe in HOSTS:
     if url_base and entry.get('url') != url_base.rstrip('/') + '/' + arc_name:
         fail(f'channel {triple}: url lệch <url-base>/<archive>: {entry.get("url")}')
     if not url_base:
+        if not isinstance(entry.get('url'), str):
+            fail(f'channel {triple}: url không phải chuỗi: {entry.get("url")!r}')
         u = entry.get('url') or ''
         if not u.endswith(f'/download/v{ver}/{arc_name}'):
             fail(f'channel {triple}: url phải dạng .../download/v{ver}/{arc_name} '
@@ -256,6 +261,10 @@ for req in ['extension/package.json', 'extension/extension.js',
         fail(f'.vsix thiếu entry bắt buộc: {req}')
 manifest_txt = zf.read('extension.vsixmanifest').decode('utf-8') \
     if 'extension.vsixmanifest' in znames else ''
+for _entry in znames:
+    if '..' in _entry.split('/') or _entry.startswith('/'):
+        fail(f'.vsix: entry traversal/xuyên thư mục: {_entry}')
+manifest_txt = re.sub(r'<!--.*?-->', '', manifest_txt, flags=re.S)
 id_tag_m = re.search(r'<Identity[^>]*>', manifest_txt)
 id_tag = id_tag_m.group(0) if id_tag_m else ''
 for attr, expect in [('Id', pkg['name']), ('Version', pkg['version']),
@@ -302,6 +311,8 @@ if len(dates) != 4:
 for d in dates:
     if not isinstance(d, str) or d == '1970-01-01':
         fail(f'date channel hỏng/placeholder: {d!r}')
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', d):
+        fail(f'date channel sai định dạng YYYY-MM-DD: {d!r}')
     try:
         parsed = datetime.datetime.strptime(d, '%Y-%m-%d').date()
     except ValueError:
