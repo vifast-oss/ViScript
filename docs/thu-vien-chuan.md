@@ -1036,7 +1036,8 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    pháp) sang mẫu có tham số; mỗi nhóm có test ba ngôn ngữ.
 3. **Pha 3** — khi đã phủ đủ, mới thêm cấu hình `VIS_LANG`/`vis.toml [diagnostics]` **cho
    chẩn đoán runtime** và ghi rõ mã nào đã dịch; mã chưa dịch phải báo rõ thay vì lặng lẽ
-   trộn ngôn ngữ. (Mặc định `VIS_LANG` cho `vis explain` đã có từ ST-680.)
+   trộn ngôn ngữ. Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain` và `cause`/`fix`
+   của `vis check --with-help` (ST-785/ST-792/ST-796), **chưa** dịch `message`/trap runtime.
 
 Trong lúc chờ, `vis explain --lang vi|en|ja` là đường tra cứu **đã có** cho 57 mã; dùng
 `vis explain --list --json` khi cần máy đọc. Số liệu tái lập và lộ trình 3 pha:

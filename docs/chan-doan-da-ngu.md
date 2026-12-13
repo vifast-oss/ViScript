@@ -145,6 +145,28 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 > và cho `explain`; thứ tự `--lang` > `VIS_LANG` > `vis.toml` > `vi`. `message` vẫn tiếng Việt
 > và `vis run` không đổi.
 
+### Cấu hình theo dự án (ví dụ)
+
+```toml
+# vis.toml
+[package]
+name = "demo"
+version = "0.1.0"
+
+[diagnostics]
+lang = "en"
+```
+
+```sh
+vis check --json --with-help src/main.vis   # cause/fix tiếng Anh
+vis explain --long VS0204                   # cùng ngôn ngữ dự án
+VIS_LANG=ja vis explain VS0204              # env thắng vis.toml
+vis explain --lang vi VS0204                # cờ thắng tất cả
+```
+
+`lang` chỉ nhận `vi`/`en`/`ja`; giá trị khác là lỗi parse `vis.toml` (khi dùng `vis pkg`),
+còn `vis check`/`vis explain` **bỏ qua** tệp hỏng và rơi về `vi` để không chặn CI.
+
 ## 7. Lỗi **ứng dụng** của bạn: mẫu đa ngữ (khác chẩn đoán biên dịch)
 
 Câu hỏi “mã lỗi cấu hình được ngôn ngữ” thường áp cho **lỗi do ứng dụng của bạn sinh ra**
