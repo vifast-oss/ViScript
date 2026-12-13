@@ -420,7 +420,7 @@ release thiếu asset.
 
 Trước hết quay về nhánh chính từ HEAD tách rời của bước tag (**chưa push** — push chỉ
 sau khi qua cổng Latest ở dưới):
-`unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES; cd /home/ps/ViScript && git checkout main && git pull --ff-only origin main && ./bin/vis-docs-check`
+`unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES; cd /home/ps/ViScript && git checkout main && git pull --ff-only origin main && test -z "$(git status --porcelain --untracked-files=no)" && ./bin/vis-docs-check`
 (nơi làm việc là `main`, không phải `$FROZEN`; cây tracked phải sạch trước khi sửa nhãn pha T).
 Chỉ khi `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` in
 `v0.5.0` và tải lại từ Release đạt 12/12: đổi nốt các nhãn đang giữ ở pha đóng
