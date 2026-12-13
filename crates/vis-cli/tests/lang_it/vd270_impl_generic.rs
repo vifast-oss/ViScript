@@ -396,8 +396,8 @@ fn main():
 
 #[test]
 fn self_impl_khong_generic_giu_vd265() {
-    // Khoá VD-265: impl không-generic `self.khong_ton_tai` vẫn lỗi **lúc chạy**
-    // (VS0501), không đổi thành VS0405 tĩnh.
+    // **SỬA KÈM LÝ DO (ST-806)**: `impl` không-generic nay cũng định kiểu `self` thật như
+    // `impl Hop[T]` ⇒ `self.khong_ton_tai` bị chặn **tĩnh** `VS0405` (exit 2) thay vì trap lúc chạy.
     let [a, _b] = hai_duong(
         "vd265-giu",
         r#"type Hop:
@@ -412,6 +412,6 @@ fn main():
     print(h.khong_co())
 "#,
     );
-    assert_eq!(a.0, 101, "phải trap lúc chạy: {a:?}");
-    assert!(a.2.contains("VS0501"), "phải giữ VS0501 runtime: {}", a.2);
+    assert_eq!(a.0, 2, "phải chặn tĩnh (ST-806): {a:?}");
+    assert!(a.2.contains("VS0405"), "phải báo VS0405 tĩnh: {}", a.2);
 }

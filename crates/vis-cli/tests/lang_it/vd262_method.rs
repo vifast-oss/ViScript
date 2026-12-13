@@ -170,3 +170,105 @@ fn vong_lap_trong_phuong_thuc_chay_hai_engine() {
         "16\n",
     );
 }
+
+// ===========================================================================
+// **ST-806** — định kiểu `self` thật cho mọi `impl` + kiểm kiểu phép gán trong thân `impl`
+// ===========================================================================
+
+#[test]
+fn st806_self_sai_toan_tu_truong_bi_chan_tinh() {
+    tu_choi(
+        "st806_op",
+        &format!(
+            "{P}impl P:\n    fn hong(self) -> int:\n        self.x + \"a\"\n\nfn main():\n    let p: P = {{x: 1}}\n    print(p.hong())\n"
+        ),
+        "VS0414",
+    );
+}
+
+#[test]
+fn st806_var_self_gan_sai_kieu_va_thieu_truong_bi_chan_tinh() {
+    tu_choi(
+        "st806_gan_sai",
+        &format!(
+            "{P}impl P:\n    fn doi(var self):\n        self.x = \"sai\"\n\nfn main():\n    var p: P = {{x: 1}}\n    p.doi()\n"
+        ),
+        "VS0412",
+    );
+    tu_choi(
+        "st806_gan_thieu",
+        &format!(
+            "{P}impl P:\n    fn doi(var self):\n        self.khong_co = 1\n\nfn main():\n    var p: P = {{x: 1}}\n    p.doi()\n"
+        ),
+        "VS0405",
+    );
+    tu_choi(
+        "st806_gan_ghep_sai",
+        &format!(
+            "{P}impl P:\n    fn doi(var self):\n        self.x += \"sai\"\n\nfn main():\n    var p: P = {{x: 1}}\n    p.doi()\n"
+        ),
+        "VS0412",
+    );
+    tu_choi(
+        "st806_var_cuc_bo_sai",
+        &format!(
+            "{P}impl P:\n    fn f(self) -> int:\n        var n = 1\n        n = \"sai\"\n        n\n\nfn main():\n    let p: P = {{x: 1}}\n    print(p.f())\n"
+        ),
+        "VS0412",
+    );
+}
+
+#[test]
+fn st806_impl_enum_match_self_thieu_nhanh_la_vs0402() {
+    tu_choi(
+        "st806_enum_thieu",
+        "enum Mau:\n    Do\n    Xanh\n    Vang\n\nimpl Mau:\n    fn ma(self) -> int:\n        match self:\n            Do: 1\n            Xanh: 2\n\nfn main():\n    let m: Mau = Mau.Do\n    print(m.ma())\n",
+        "VS0402",
+    );
+    chay_ca_hai(
+        "st806_enum_du",
+        "enum Mau:\n    Do\n    Xanh\n    Vang\n\nimpl Mau:\n    fn ma(self) -> int:\n        match self:\n            Do: 1\n            Xanh: 2\n            Vang: 3\n\nfn main():\n    let m: Mau = Mau.Vang\n    print(m.ma())\n",
+        "3\n",
+    );
+}
+
+#[test]
+fn st806_impl_nguyen_thuy_va_instantiation_dinh_kieu_self_that() {
+    tu_choi(
+        "st806_prim_sai",
+        "trait Tang:\n    fn tang(self) -> int\n\nimpl Tang for int:\n    fn tang(self) -> int:\n        self + \"sai\"\n\nfn main():\n    print(1.tang())\n",
+        "VS0414",
+    );
+    chay_ca_hai(
+        "st806_prim_dung",
+        "trait Tang:\n    fn tang(self) -> int\n\nimpl Tang for int:\n    fn tang(self) -> int:\n        self + 1\n\nfn main():\n    print(41.tang())\n",
+        "42\n",
+    );
+    tu_choi(
+        "st806_inst_sai",
+        "type Hop[T]:\n    v: T\n\nimpl Hop[int]:\n    fn cong(self) -> int:\n        self.v + \"sai\"\n\nfn main():\n    let h: Hop[int] = Hop(v: 1)\n    print(h.cong())\n",
+        "VS0414",
+    );
+    chay_ca_hai(
+        "st806_inst_dung",
+        "type Hop[T]:\n    v: T\n\nimpl Hop[int]:\n    fn cong(self) -> int:\n        self.v + 9\n\nfn main():\n    let h: Hop[int] = Hop(v: 1)\n    print(h.cong())\n",
+        "10\n",
+    );
+}
+
+#[test]
+fn st806_gan_self_bat_bien_khong_bao_trung_vs0413() {
+    let (c, out, err) = check_src(
+        "st806_khong_trung",
+        &format!(
+            "{P}impl P:\n    fn doi(self):\n        self.x = 2\n\nfn main():\n    let p: P = {{x: 1}}\n    p.doi()\n"
+        ),
+    );
+    assert_eq!(c, 1, "phải đỏ: {out}{err}");
+    let ca = format!("{out}{err}");
+    assert_eq!(
+        ca.matches("VS0413").count(),
+        1,
+        "chỉ phát đúng 1 VS0413 (không báo trùng): {ca}"
+    );
+}

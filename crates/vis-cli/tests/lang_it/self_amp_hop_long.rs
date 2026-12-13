@@ -92,16 +92,16 @@ fn self_thuong_van_nhu_cu() {
 
 #[test]
 fn self_amp_gan_ket_thuc_vao_receiver_that() {
-    // Ca âm: `&self` phải **buộc** đúng receiver (không phải một `self` rỗng) ⇒ đọc trường lạ là
-    // `VS0501` **giống hệt** đường `self`; hai đường **cùng byte** (mã + dòng:cột + thông điệp).
+    // **SỬA KÈM LÝ DO (ST-806)**: `self`/`&self` trong `impl` nay được định kiểu thật thay vì
+    // `{error}` ⇒ đọc trường lạ `self.khong_co` bị chặn **tĩnh** `VS0405` (exit 2) thay vì lọt
+    // xuống runtime `VS0501` (exit 101); hai đường vẫn **cùng byte**.
     let d = tam("thieu-truong");
     let src =
         "type P:\n    n: int\n\nimpl P:\n    fn doc(&self) -> int:\n        self.khong_co\n\n\
                fn main():\n    let p: P = {n: 1}\n    print(p.doc())\n";
     let (c, _, e) = hai_duong(&d, "thieu-truong", src);
-    // **R9 (VD-178, C1)**: lỗi chạy có mã ⇒ exit **101** (trước: 1).
-    assert_eq!(c, 101, "phải là lỗi **lúc chạy**, stderr: {e}");
-    assert!(e.contains("VS0501"), "stderr: {e}");
+    assert_eq!(c, 2, "phải là lỗi **tĩnh** (ST-806), stderr: {e}");
+    assert!(e.contains("VS0405"), "stderr: {e}");
     assert!(e.contains("khong_co"), "nêu tên trường: {e}");
     let _ = std::fs::remove_dir_all(&d);
 }

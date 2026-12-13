@@ -294,10 +294,12 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang lỗi tĩnh ⇒ **(441, 70)**.
     // **SỬA KÈM LÝ DO (ST-783)**: +1 ca xanh `ham/show-va-noi-suy` ⇒ **(442, 70)**.
     // **SỬA KÈM LÝ DO (ST-803)**: +2 ca range xanh ⇒ **(444, 70)**.
+    // **SỬA KÈM LÝ DO (ST-806)**: `ban-ghi/self-amp-thieu-truong` chuyển từ lỗi runtime `VS0501`
+    // sang lỗi tĩnh `VS0405` (định kiểu `self` thật cho mọi `impl`) ⇒ **(443, 71)**.
     assert_eq!(
         (khop, bien_dich),
-        (444, 70),
-        "444 ca chạy được khớp + 70 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
+        (443, 71),
+        "443 ca chạy được khớp + 71 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
     );
 }
 
@@ -368,14 +370,16 @@ fn hai_duong_cung_so_chan_doan() {
             // **SỬA KÈM LÝ DO (#222, VD-597 Q6, ST-514g)**: +3 ca `.out` xanh chạy được ⇒ **434**.
             // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +3 ca `.out` xanh chạy được ⇒ **438**.
             // **ST-783**: +1 ca xanh `ham/show-va-noi-suy` ⇒ 442; **ST-803**: +2 range ⇒ 444.
-            assert_eq!(so_ca, 444, "phải so đủ 444 ca chạy được");
+            // **ST-806**: `self-amp-thieu-truong` sang lỗi tĩnh `VS0405` ⇒ **443** chạy được, **36** runtime diag.
+            assert_eq!(so_ca, 443, "phải so đủ 443 ca chạy được");
             // **SỬA KÈM LÝ DO (ST-60)**: 32 → **34** (+2 ca `VS0506` lúc chạy).
             // **SỬA KÈM LÝ DO (ST-61)**: 34 → **38** (+4 ca kênh: 3 `VS0505` + 1 `VS0504`).
             // **SỬA KÈM LÝ DO (R19b, VD-178)**: **38 → 39** (+`loi/doi-dau-tran` VS0507).
             // **VD-260**: hai ca `ten-la` chuyển sang lỗi tĩnh ⇒ **37** ca chẩn đoán lúc chạy.
+            // **ST-806**: `self-amp-thieu-truong` sang lỗi tĩnh ⇒ **36** ca chẩn đoán lúc chạy.
             assert_eq!(
-                so_ca_co_chan_doan, 37,
-                "37 ca có chẩn đoán lúc chạy (hai đường cùng số)"
+                so_ca_co_chan_doan, 36,
+                "36 ca có chẩn đoán lúc chạy (hai đường cùng số)"
             );
         })
         .expect("tạo luồng")

@@ -108,20 +108,28 @@ impl<'a> Checker<'a> {
         }
     }
 
-    /// **VD-262**: kiểm **toàn thân** phương thức với ngữ cảnh hàm — tham số/`self`, kiểu trả,
+    /// **VD-262 + ST-806**: kiểm **toàn thân** phương thức với ngữ cảnh hàm — tham số/`self`, kiểu trả,
     /// phạm vi cục bộ (`EnvSnap`), `loop_depth = 0` (break không xuyên biên hàm) và use-set riêng.
-    /// Phép gán đã do [`Self::kiem_impl`] kiểm ở lượt khai báo; ở đây chỉ kiểm biểu thức để không
-    /// báo trùng (`bo_qua_gan_pt`). `self` giữ kiểu đã hạ (thường `{error}`) — định kiểu receiver
-    /// đầy đủ vẫn là nợ riêng, không mở rộng trong VD-262. **#249-A**: ngoại lệ generic-only —
-    /// `impl Hop[T]` đặt `HParam.ty` của `self` thành instantiation ký hiệu ở tầng hạ nên
-    /// `resolve_ann`/`chuan` ở đây giữ `Record` đó và trường mang `TypeRef{T}` thật.
+    /// Phép gán đã do [`Self::kiem_impl`] kiểm gốc bất biến ở lượt khai báo; lượt này lược báo trùng
+    /// bất biến (`bo_qua_gan_pt`) nhưng vẫn kiểm đủ kiểu đường đích và vế phải. Mọi `ImplMethod` nay
+    /// nhận kiểu `self` thật từ `im.ty` (kể cả record/enum/nguyên thuỷ/container không-generic); riêng
+    /// wrapper thân mặc định (`FnKind::TraitMethod`) giữ `{error}` để lời gọi nội bộ giữa các trait
+    /// (đã kiểm tĩnh ở ST-516 S5) không báo oan.
     pub(crate) fn kiem_impl_than(&mut self, im: &HImpl) {
         for m in &im.methods {
             let luu = std::mem::take(&mut self.generic_scope);
             self.generic_scope = m.generics.clone();
             let luu_gens = std::mem::replace(&mut self.gens_than, m.generics.clone());
             for p in &m.params {
-                let raw = self.resolve_ann(&p.ty, p.span);
+                let raw =
+                    if p.is_self && p.ty.is_error() && m.kind == vis_hir::hir::FnKind::ImplMethod {
+                        self.quiet += 1;
+                        let t = self.resolve_ann(&im.ty, p.span);
+                        self.quiet -= 1;
+                        t
+                    } else {
+                        self.resolve_ann(&p.ty, p.span)
+                    };
                 let co = super::ty_chua_gen(&raw, &m.generics);
                 let ty = if self.la_than(&raw) {
                     raw.clone()

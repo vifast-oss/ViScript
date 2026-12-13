@@ -39,10 +39,9 @@ impl<'a> Checker<'a> {
             // toàn khi có nhánh bắt-tất-cả (đã qua ở đầu hàm); thiếu thì lỗi tĩnh
             // `VS0402` có gợi ý đường thoát, thay vì xanh oan rồi trap lúc chạy.
             Type::Error | Type::Unknown => {
-                // **ST-514 #222 ngoại lệ self (VD-262)**: `self` trong thân impl mang
-                // kiểu `{error}` ở tyck; match trên gốc `self` giữ đường cũ (runtime
-                // vẫn trap lớn tiếng nếu thiếu nhánh) thay vì chặn oan toàn bộ mẫu
-                // impl-enum match-self đang chạy đúng.
+                // **ST-514 #222 + ST-806**: `ImplMethod` nay đã định kiểu thật cho `self` nên
+                // `match self:` đi thẳng nhánh `Type::Enum`/`Type::Record` và bắt thiếu nhánh tĩnh;
+                // ngoại lệ `goc_self` chỉ còn giữ cho wrapper thân mặc định (`FnKind::TraitMethod`).
                 let goc_self = subj_expr.is_some_and(|e| {
                     fn goc(e: &vis_hir::hir::HExpr) -> bool {
                         match e {

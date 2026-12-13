@@ -119,6 +119,40 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// **ST-806** — kiểm kiểu đích gán trong thân phương thức (`bo_qua_gan_pt`):
+    /// `kiem_impl` ở lượt khai báo đã phát chẩn đoán gốc bất biến (`VS0413`), biểu thức tạm
+    /// (`VS0412`) và `?.` trong đích (`VS0412`). Hàm này bỏ qua báo trùng các lỗi đó nhưng vẫn
+    /// kiểm đủ từng bước trường/chỉ số trên đích `var`/`var self` để `HStmt::Assign` bắt sai kiểu
+    /// vế phải (`self.x = "sai"`, `var n = 1; n = "sai"`, `self.x += "sai"`).
+    pub(crate) fn kiem_dich_trong_pt(&mut self, target: &HExpr) -> Type {
+        match target {
+            HExpr::Var { sym: Some(id), .. } => {
+                if self.is_mutable(*id) {
+                    self.ty_of(*id)
+                } else {
+                    Type::Error
+                }
+            }
+            HExpr::Var { sym: None, .. } | HExpr::Error { .. } => Type::Error,
+            HExpr::Field { .. } | HExpr::Index { .. } => {
+                let Some(id) = super::vd238::goc_dich(target) else {
+                    self.kiem_expr(target);
+                    return Type::Error;
+                };
+                if !self.is_mutable(id) || diem_optional(target).is_some() {
+                    self.kiem_expr(target);
+                    return Type::Error;
+                }
+                let goc_ty = self.ty_of(id);
+                self.kiem_duong(goc_ty, target)
+            }
+            _ => {
+                self.kiem_expr(target);
+                Type::Error
+            }
+        }
+    }
+
     /// Đi từ gốc ra lá: mỗi `Field`/`Index` thay kiểu hiện tại bằng kiểu trường/phần tử.
     fn kiem_duong(&mut self, ty: Type, t: &HExpr) -> Type {
         match t {

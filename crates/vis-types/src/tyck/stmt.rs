@@ -242,14 +242,14 @@ impl<'a> Checker<'a> {
                         self.set_pat_err(*id, pat);
                     }
                 }
-                // **VD-262**: thân phương thức — đích gán đã do `kiem_impl` (lượt khai báo) kiểm;
-                // ở đây chỉ kiểm biểu thức (bắt tên lạ) để không báo trùng.
-                if self.bo_qua_gan_pt {
-                    self.kiem_expr(target);
-                    self.kiem_expr(value);
-                    return Type::Unit;
-                }
-                let wanted = self.kiem_dich(target, *op);
+                // **VD-262 + ST-806**: thân phương thức — `kiem_impl` đã kiểm gốc bất biến/tạm/`?.`;
+                // dùng `kiem_dich_trong_pt` để không báo trùng bất biến nhưng vẫn kiểm đủ kiểu
+                // trường/chỉ số và ép kiểu vế phải (`=`/`+=`…).
+                let wanted = if self.bo_qua_gan_pt {
+                    self.kiem_dich_trong_pt(target)
+                } else {
+                    self.kiem_dich(target, *op)
+                };
                 let got = self.kiem_expr(value);
                 let _ = span;
                 match op {
