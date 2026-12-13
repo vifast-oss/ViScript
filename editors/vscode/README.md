@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript cho VS Code
 
-Extension VS Code cho **ViScript `v0.4.0`**: tô màu TextMate + client LSP nối tới `vis lsp --stdio` (xem [`docs/COMPATIBILITY.md`](../../docs/COMPATIBILITY.md), [`docs/SPEC.md`](../../docs/SPEC.md)).
+Extension VS Code cho **ViScript `v0.5.0`** (cây nguồn; bản phát hành mới nhất vẫn là `v0.4.0`): tô màu TextMate + client LSP nối tới `vis lsp --stdio` (xem [`docs/COMPATIBILITY.md`](../../docs/COMPATIBILITY.md), [`docs/SPEC.md`](../../docs/SPEC.md)).
 
-- `package.json`: khai báo language `viscript` (`.vis`, `.vish`), grammar, cấu hình `viscript.serverPath` (mặc định `vis`), version `0.4.0`.
+- `package.json`: khai báo language `viscript` (`.vis`, `.vish`), grammar, cấu hình `viscript.serverPath` (mặc định `vis`), version `0.5.0`.
 - `syntaxes/viscript.tmLanguage.json`: tô màu cú pháp (chú thích `#`, chuỗi/nội suy, số/đơn vị, từ khoá, kiểu dựng sẵn và `dyn`/`set`/`stream`/`bytes`/`Error`/`Span`/`Chan`/`Task`).
 - `extension.js`: `LanguageClient` nối JSON-RPC tới `vis lsp --stdio` (completion gồm `std.*` và sau dấu `.`, hover, definition, references, rename, codeAction, semantic tokens, inlay hint, type definition). Hàm `resolveVisCommand()` ưu tiên `viscript.serverPath` (khi khác `vis`) → `<VISUP_HOME>/bin/vis(.exe)` (mặc định `~/.visup/bin/vis`) → `vis` trên `PATH`.
 - **Cài đặt từ phát hành**: tải `viscript-0.4.0.vsix` từ [GitHub Release `v0.4.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.4.0) rồi chạy:

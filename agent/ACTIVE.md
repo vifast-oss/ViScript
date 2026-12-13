@@ -32,7 +32,7 @@
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
 - **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1130 dòng (`crates/vis-vm/src/vm/fast_exec.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 419`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 4/243/0/4/1 = 252`.
-- **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
+- **Khoá cache**: `0.5.0+v050-2026-12-14-optresult-pipe-in-slice-ctor-enum-repl2-msgid-lspmatch` (ghim `c67a1bcc…`); cache cũ tự vô hiệu.
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
 
@@ -44,7 +44,7 @@
 | **`ST-514l..n`** | **DONE** | Vá tiền-hợp-nhất: phantom đệ quy qua container/branch/trường (`hop_phantom.rs`), khử trùng `VS0302`, `ao_ctor` chỉ hoà-hợp ô ảo (lát n @ `42791b8b`). |
 | **`VD-599`/`VD-600`** | **DONE** | Đóng ST-514 + đảo Q2 (`VD-599`); Q-F/Q-A/Q-E + tag/release PAUSED (`VD-600`). |
 
-- **API-STD**: **401 hàm**, 27 module (`fs.remove_dir/remove_all/modified`, `list.find/position/any/all/count/take_while/drop_while/min_by/max_by/remove_at/stdev/insert/sum_by`, `map.keys_sorted`, `map.from_entries`, `str.reverse/remove_prefix/remove_suffix/parse_int_or/parse_float_or`, `json.get_path_str/int/bool/float`, `json.pointer_str/int/bool/float`, `str.parse_bool_or`, `fs.write_lines`, `csv.column_index`, `regex.group`, `sqlite.as_int`, `list.take_last`, `math.min_int/max_int/clamp_int/signum_int`, `time.format`, `list.drop_last/split_at/repeat`, `sqlite.as_str/as_float`, `json.get_path_list/map`, `csv.column`, `fs.copy_all`, `sqlite.row_maps`, `json.set_path`/`remove_path`, `http.get_json`, `json.set_pointer`/`remove_pointer`, `csv.records`/`encode_records`, `http.get_json_timeout`); `API-CODES` giữ 57.
+- **API-STD**: **419 hàm**, 27 module (`fs.remove_dir/remove_all/modified`, `list.find/position/any/all/count/take_while/drop_while/min_by/max_by/remove_at/stdev/insert/sum_by`, `map.keys_sorted`, `map.from_entries`, `str.reverse/remove_prefix/remove_suffix/parse_int_or/parse_float_or`, `json.get_path_str/int/bool/float`, `json.pointer_str/int/bool/float`, `str.parse_bool_or`, `fs.write_lines`, `csv.column_index`, `regex.group`, `sqlite.as_int`, `list.take_last`, `math.min_int/max_int/clamp_int/signum_int`, `time.format`, `list.drop_last/split_at/repeat`, `sqlite.as_str/as_float`, `json.get_path_list/map`, `csv.column`, `fs.copy_all`, `sqlite.row_maps`, `json.set_path`/`remove_path`, `http.get_json`, `json.set_pointer`/`remove_pointer`, `csv.records`/`encode_records`, `http.get_json_timeout`); `API-CODES` giữ 57.
 - **Cổng hiện hành (`VD-289`)**: `./vis-dev gate --fast` mỗi lát + `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) khi chạm compiler/runtime/VM; không soak dài/fuzz dài. (Số test cũ `4369/4369`, `577/577` là của đợt web `VD-589` — đã bỏ khỏi khối hiện hành, còn trong `R125`.)
 
 ## 3. Luật Cứng & Sóng kế tiếp
