@@ -104,7 +104,8 @@ theo `VD-858` renderer fallback **im lặng** bằng câu tiếng Việt gốc (
 
 - `VIS_LANG=vi|en|ja` (env) và `[diagnostics] lang = "en"` trong `vis.toml`; cờ
   `--lang` của `vis check`/`vis run` thắng env/tệp.
-- Chỉ bật khi **đã phủ đủ** nhóm mã người dùng; mã còn thiếu phải báo rõ.
+- Chỉ bật khi **đã phủ đủ** nhóm mã người dùng; mã còn thiếu fallback **im lặng** bằng
+  câu tiếng Việt gốc theo `VD-858` (không marker `[chưa dịch: vi]`).
 - `vis explain` giữ `--lang` như hiện tại; có thể dùng chung bảng mẫu.
 - **Đã làm một phần (ST-680/VD-730, ST-785/VD-819, ST-792/VD-826)**: `VIS_LANG=vi|en|ja`
   đặt mặc định cho `vis explain` và `cause`/`fix` của `check --with-help`; `[diagnostics] lang`
@@ -134,7 +135,7 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
   mẫu có `MsgId` dịch theo ngôn ngữ đã chọn; biến thể chưa có mẫu vẫn tiếng Việt
   (fallback theo điểm phát, không trộn trong cùng một câu).
 - **Khi nào mở rộng tiếp?** Khi phần chưa có mẫu được cấp `MsgId` kèm golden byte
-  trước/sau và tiêu chí phủ mã rõ ràng (vẫn chờ A0 chốt marker/phạm vi).
+  trước/sau và tiêu chí phủ mã rõ ràng (A0 chốt ở `VD-858`: fallback im lặng, phủ đủ 100% ở `v0.6.0`).
 
 > **Cập nhật 2026-12-12 (ST-552/VD-634):** phase 1 đã có trong sản phẩm — catalog 57 mã ×
 > `vi/en/ja` (Rust const, 0 dep), `vis explain <mã> --lang vi|en|ja`, `--list`, `--json`,

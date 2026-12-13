@@ -1026,7 +1026,8 @@ Hướng dẫn thực hành xử lý lỗi (`?`, `else`, `??`, trap vs `Err`): [
 - Vì vậy `VIS_LANG=en` cho **chẩn đoán runtime** chỉ đổi được nhãn mức/câu sổ mã, còn câu
   chi tiết vẫn tiếng Việt — **nửa Việt nửa Anh**, tệ hơn để nguyên. Từ ST-680, `VIS_LANG`
   **chỉ** đặt mặc định cho `vis explain` (sổ mã đã dịch đủ ba ngôn ngữ), không đổi
-  `vis check`/`vis run`.
+  `vis check`/`vis run`. Từ ST-825, `--lang`/`VIS_LANG`/`[diagnostics] lang` áp cho
+  `check`/`run` ở các mẫu đã có `MsgId`; phần chưa mẫu fallback im lặng (kiểu `VD-858`).
 
 **Kết luận:** mục tiêu đa ngữ là **ổn và nên làm**, nhưng **chưa nên** làm bằng cách dịch
 chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấu trúc hoá chẩn đoán:
@@ -1038,8 +1039,9 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
 3. **Pha 3** — khi đã phủ đủ, mới thêm cấu hình `VIS_LANG`/`vis.toml [diagnostics]` **cho
    chẩn đoán runtime** và ghi rõ mã nào đã dịch; theo `VD-858` mã chưa dịch fallback
    **im lặng** bằng câu tiếng Việt gốc (không marker `[chưa dịch: vi]`) cho `v0.5.0`.
-   Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain` và `cause`/`fix`
-   của `vis check --with-help` (ST-785/ST-792/ST-796), **chưa** dịch `message`/trap runtime.
+   Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain`, `cause`/`fix`
+   của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 7+5 mẫu `MsgId`
+   ở `check`/`run` (ST-825); **chưa** phủ trap runtime và emitter còn lại.
 
 Trong lúc chờ, `vis explain --lang vi|en|ja` là đường tra cứu **đã có** cho 57 mã; dùng
 `vis explain --list --json` khi cần máy đọc. Số liệu tái lập và lộ trình 3 pha:
