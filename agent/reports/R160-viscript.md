@@ -1,0 +1,98 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# R160 — Báo cáo ViScript (Sóng E `ST-811..826`, chuẩn bị `v0.5.0`, tag/release PAUSED)
+
+- **Round:** R160 (nối R159; `VD-846`..`VD-859`)
+- **HEAD:** `33a0d79a` (báo cáo không ghim HEAD hiện tại)
+- **Ngày:** 2026-12-14
+- **Phạm vi:** Sóng E — đóng 4 nợ SO-NO qua `ST-811..813`, cú pháp/công thái học `ST-814..823`,
+  REPL v2 `ST-824`, chẩn đoán đa ngữ `MsgId` `ST-825`, LSP nâng cao `ST-826`; chuẩn bị
+  `v0.5.0` (version/CHANGELOG/COMPATIBILITY) nhưng **không tạo tag**.
+- Bất biến: 0 `unsafe`; `VBC1 VERSION = 2`; `size_of::<Value>() == 32`; `API-STD = 419/27`;
+  `API-CODES = 57`; 1 dependency ngoài (`regex-lite`); `R8 = 37/40`; `PHIEN_BAN` =
+  `0.5.0+v050-2026-12-14-optresult-pipe-in-slice-ctor-enum-repl2-msgid-lspmatch`
+  (ghim `c67a1bcc…`).
+
+## 1. Việc đã xong
+
+| Task | Commit | Nội dung | Bằng chứng |
+|---|---|---|---|
+| **ST-811** | `029a2b8f` | `list[float]` rỗng `.sum()` → `0.0` (remap `$sum_float`); K3 chỉ ghi ngược `push` ở câu lệnh độc lập | golden `sum_float`; `vis-diff` lech=0 |
+| **ST-812** | `4b0a15c1` | `const X: T? = value` nâng đúng **một** lớp `Option` như `let` (tyck/interp/frame/codegen) | test types/bytecode; parity |
+| **ST-813** | `225a0c98` | `vis-diff` sinh thêm nhóm generic, dyn dispatch, `Option`/`Result` | `vis-diff 100k` lech=0 |
+| **ST-814** | `0ffdcbaf` | 9 phương thức lõi `Option[T]` + `RecvKind::Option`; LSP completion | `types_it` 229; lang_it |
+| **ST-815** | `74a0c3ea` | 11 phương thức lõi `Result[T, E]` + golden + LSP | `types_it`; `lang_it` |
+| **ST-816** | `80574f0e` | sugar R5c cho `bytes`: `hex()/to_str()/slice()` hai engine | golden bytes; parity |
+| **ST-817** | `7d4f3d84`, `2464d9c0`, `807b1347` | pipe `|>` đa đối số + **một** `_`; `x |> f()` ≡ `f(x)`; pipe vào hàm 0 đối số báo `VS0401` tĩnh | `st783_pipe*`; docs sửa |
+| **ST-818** | `ba93b4f2` | `with` lồng đường dẫn `a with b.c.d: 1` | golden `with`; parity |
+| **ST-819** | `d5542b48` | format spec: căn/fill, `0`, `,`, `x/X/b/o` | golden format; fmt roundtrip |
+| **ST-820** | `063c87fb` | nối dòng `.method()`/`?.method()` | golden; fmt |
+| **ST-821** | `895141b6`, `e3fb52ae` | `in`/`not in` list/set/map/str/range; `ha_sugar` bỏ qua từ khoá `in` | `st821_toantu_in`; parity |
+| **ST-822** | `4ca14113`, `129933e1`, `34c88d8a` | cắt lát `..b`/`a..`/`a..=b`; sexp in `_` cho vế thiếu; `..=` cận âm quá sâu → rỗng | `st822_slice` 11 ca + `cat_lat_incl_am_sau` |
+| **ST-823** | `c9823f03` | `Config()` khi mọi trường có mặc định; unit variant theo kiểu đích | `types_it`; parity |
+| **ST-824** | `5589731c`, `69d45d01` | REPL v2: nhập đa dòng, tự in `=> v : T`, tách khai báo, `:env`, `:load` nguyên tử | `cli_it::repl_term`; docs giới hạn |
+| **ST-825** | `8d43c79e`, `5739f371`, `5c31204e`, `d60ead78`, `87050aba`, `ebc7437e` | `Diagnostic.msg_id/args`; renderer vi/en/ja 7+5 mẫu; 20 điểm phát; `ctx_en` 15 ngữ cảnh; `--lang` trên `check`/`run` + `[diagnostics] lang`; JSON/TAP/LSP `msg_args` | `cli_it::st825_*` 5 ca; mặc định vi byte-identical |
+| **ST-826** | `48911fce`, `b89e0942`, `830df923` | LSP quick-fix `VS0402`; inlay kiểu tham số lambda; goto xuyên gói không cần `rootUri` | `lsp_it` 196; `lsp_code_action` 17; `lsp_inlay_hint` 12 |
+
+## 2. Bất biến & phạm vi
+
+Không đổi `VBC1 VERSION = 2`, `Value` 32 B, `API-STD = 419/27`, `API-CODES = 57`, ABI plugin
+hay schema JSON diagnostics. Bump phiên bản `0.4.0 → 0.5.0` là **chuẩn bị phát hành**: workspace
++ VS Code extension + `vis-host-wasm` (workspace riêng) + 2 lockfile; cache key đổi **có chủ ý**
+(VD-129), cache 0.4.0 tự vô hiệu. `ST-825` chỉ **thêm** `msg_id/args`, không sửa câu `message`
+tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/test cũ.
+
+## 3. Cổng và kiểm chứng
+
+Đo trên `ps` (Linux x86_64, toolchain 1.100.1):
+- `./vis-dev gate --fast </dev/null`: **PASS** (fmt + clippy `--workspace --all-targets -D warnings`
+  + R1..R11 + state/docs/report/doc-examples + build + vi-du-smoke 256/256).
+- `VIS_DIFF_N=100000 ./bin/vis-diff </dev/null`: **10 passed**, `lech=0` (100.000 ca;
+  `/home/ps/vislogs/st826/vis-diff-final.log`).
+- `./bin/vis-parity-sem --with-conformance --jobs 8 </dev/null`: **1088 ca, lệch 0**
+  (`/home/ps/vislogs/st826/parity-final.log`).
+- `target/debug/vis fmt --check --stat test vi-du`: **1150 tệp, 0 cần sửa**.
+- `cargo test -p vis-host-linux`: **21/21** (Landlock trên kernel `ps`).
+- `cargo test -p vis-lsp`: **35 lib + 196 `lsp_it`**; `cargo test -p vis-types`: **229**;
+  `cargo test -p vis-diag`: **16**; `cli_it check`: **89**.
+- `./bin/vis-targets --wasm`: ma trận check **core PASS=49/FAIL=0**, sqlite **PASS=47 +
+  2 EXPECTED_RED/FAIL=0**; WASI runtime suite **30/30**, conformance **404×2 / 0 hỏng**,
+  sem **385/390**. 5 ca sem còn đỏ là **artifact harness/oracle**, không phải hồi quy:
+  3 fixture `.err` bị so raw rc/hash (wasm trả đúng `VS0412`/`VS0405`) và 2 fixture `Show`
+  có oracle cũ (`{x: 1}`) trong khi wasm khớp byte `.out` hiện tại. Chi tiết:
+  `ST-822b-*.md`, `wasi-triage-*.md`.
+- `./bin/vis-state-check`, `./bin/vis-docs-check`, `./bin/vis-vscode-check`,
+  `./bin/vis-release --dry-run`: **OK** (release script không tag/push).
+
+## 4. Tài liệu & phát hành `v0.5.0`
+
+- `Cargo.toml` workspace + 24 crate = `0.5.0`; `editors/vscode/package.json` = `0.5.0`;
+  `vis-host-wasm` = `0.5.0`; `CHANGELOG` có mục `v0.5.0` gồm `ST-811..826`; `COMPATIBILITY`
+  API-STD 419/27; README/CHEAT-SHEET/web guide đồng bộ 419/27; `docs/han-che-ngon-ngu.md`
+  gỡ hạn chế đã xong (bound `T: Trait`, `self`, Option/Result, `in`, slice, pipe, REPL, LSP).
+- **Tag/release vẫn PAUSED** (`VD-600`/`VD-640`/`VD-601`): chưa tạo `v0.5.0`, chưa push tag,
+  chưa `gh release`; link tải/vsix trong README vẫn trỏ bản phát hành thật `v0.4.0`.
+- Pre-Freeze 3-OS: `ps` xanh; `psvn` (Windows) có SSH nhưng chưa chạy cổng 3-OS trong lượt này;
+  **macOS không chạy được** vì `mps` không có trong `~/.ssh/config`. Đây là điều kiện còn thiếu
+  của Pha Phát hành, không phải lỗi mã.
+
+## 5. Ghi nợ & giới hạn đã biết
+
+- **REPL `ST-824`**: đột biến phát sinh **bên trong** biểu thức/lệnh (`inc()`, `for` cộng dồn,
+  `:load` phụ thuộc) mất qua lượt do REPL phát lại prefix; gán cấp tệp + `let`/`var`/`fn` vẫn
+  giữ. Cần API state bền ở `vis-interp` (`ST-824b-*.md`), đã ghi `docs/cli.md` + QUEUE.
+- **WASI sem harness**: 5 ca artifact nêu trên; muốn dùng làm cổng xanh cần sửa nhánh `.err`
+  trong `bin/vis-wasm-sem` và sinh lại oracle (`test/wasm/st300-sem-native-baseline.sh`) +
+  cập nhật `ORACLE_SHA` theo quy trình QA — chưa làm trong lượt này.
+- **`MsgId` phủ rộng**: 7 mã + 5 mẫu phủ ca chuẩn; biến thể emitter còn lại fallback tiếng Việt.
+  Marker `[chưa dịch: vi]`, phạm vi phủ toàn bộ, và trap runtime `VS05xx` vẫn **chờ A0**.
+- **`must_use`/`if let` warning**: chờ A0 cấp mã Warning mới + đồng bộ `SPEC.md §7.2` ↔
+  `API-CODES.txt` (R10) trước khi triển khai.
+- `docs/SPEC.md` còn `API-STD = 401` và câu “v0.4.0 hiện hành” — **A0 sở hữu**, Agent 2 không sửa.
+
+## 6. Việc A0 cần chốt
+
+1. Mở khoá tag/release `v0.5.0` theo `VD-601` (điều kiện 3-OS/soak) hay giữ PAUSED thêm.
+2. Chốt dạng fallback `MsgId` (`[chưa dịch: vi]` hay im lặng) và phạm vi phủ (7+5 mẫu hay toàn bộ).
+3. Cấp mã Warning cho `must_use`/`if let` + đồng bộ SPEC/API-CODES.
+4. Đồng bộ `docs/SPEC.md` API-STD 401 → 419 và tuyên bố phiên bản hiện hành.
+5. Quyết định sửa harness/oracle WASI (mục 5) để `vis-targets --wasm` dùng được làm cổng xanh.
