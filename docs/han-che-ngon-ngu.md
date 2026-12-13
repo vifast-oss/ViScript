@@ -218,8 +218,8 @@ lặp lại.
   giá trị trong lượt; gán **trực tiếp** ở cấp tệp và `let`/`var`/`fn` vẫn giữ; gán trong
   `if`/`for` không giữ (xem `ST-824`, `docs/cli.md` §6).
 - **LSP quick-fix `VS0402`**: dò văn bản thuần nên có thể sinh mã hỏng với arm nhiều dòng,
-  comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách hoặc CRLF; kiểm lại mã sinh ra
-  trước khi nhận cho tới khi bản CST được vá (xem `R160` §5).
+  comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách hoặc CRLF; **đã tắt ở `v0.5.0`** —
+  bản CST sẽ quay lại ở bản sau (xem `R160` §5).
 - **CSPRNG trên Windows**: `crypto.random_bytes`/`random_token`/`uuid_v4` mới có host Unix;
   trên host Windows trap `VS0604` — dùng `rand.*` (PRNG, không bảo mật) nếu chấp nhận được.
 - **`visup update`**: nhận **tên kênh** (`stable`/`beta`/`nightly`); gọi trần có thể lấy

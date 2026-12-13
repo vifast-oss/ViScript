@@ -804,9 +804,11 @@ fn lsp_code_action_goi_y_str_is_empty() {
     );
 }
 
-/// **ST-826** — quick-fix `VS0402`: chèn nhánh `B` còn thiếu, đúng thụt lề arm.
+/// **A0 chốt 2026-12-14 (pre-release v0.5.0)** — quick-fix `VS0402` dò chuỗi thuần bị
+/// TẮT: diagnostic thiếu nhánh phải KHÔNG sinh action chèn nhánh nào (bản CST dời
+/// v0.5.1/v0.6.0). Test này khoá hành vi đó để không vô tình bật lại đường dò chuỗi.
 #[test]
-fn lsp_code_action_them_nhanh_match_thieu() {
+fn lsp_code_action_vs0402_khong_sinh_quickfix() {
     let text =
         "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A: print(1)\n";
     let vao = format!(
@@ -823,20 +825,9 @@ fn lsp_code_action_them_nhanh_match_thieu() {
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");
     let ds = ket_qua(body_id(&out, 2));
-    let action = ds
-        .iter()
-        .find_map(|a| {
-            let Value::Map(kv) = a else { return None };
-            (truong_chuoi(kv, "title").contains("Thêm")).then_some(kv)
-        })
-        .unwrap_or_else(|| panic!("cần quick-fix VS0402, thật {ds:?}; stderr={err}"));
-    assert!(truong_chuoi(action, "title").contains("`B`"), "{action:?}");
-    assert_eq!(truong_chuoi(action, "kind"), "quickfix");
-    let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
-    let Value::Map(e) = &edits[0] else {
-        panic!("TextEdit phải là object")
-    };
-    let moi = truong_chuoi(e, "newText");
-    assert!(moi.contains("\n        B: print(1)"), "newText: {moi:?}");
-    assert!(ap_dung(text, &edits[0]).contains("        B: print(1)"));
+    assert!(
+        !ds.iter().any(|a| matches!(a, Value::Map(kv)
+            if truong_chuoi(kv, "title").contains("nhánh"))),
+        "VS0402 không được sinh quick-fix chèn nhánh ở v0.5.0: {ds:?}"
+    );
 }

@@ -115,8 +115,9 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   thường). Audit độc lập: `hof-review-muse.md`.
 - **LSP quick-fix `VS0402` (ST-826)**: bản hiện tại dò chuỗi thuần nên có thể sinh mã hỏng với
   arm nhiều dòng, comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách, hoặc `match`
-  trong ngoặc; CRLF chỉ bị trộn EOL. Audit độc lập khuyến nghị chuyển sang CST + `eol` buffer,
-  hoặc **tắt quick-fix** trước phát hành nếu không kịp vá (`lsp-quickfix-*.md`).
+  trong ngoặc; CRLF chỉ bị trộn EOL. **A0 chốt 2026-12-14: TẮT quick-fix dò chuỗi cho
+  `v0.5.0`** (nhánh `plan/v050-pre-release`, test khoá `lsp_code_action_vs0402_khong_sinh_quickfix`);
+  bản CST + `eol` buffer dời sang `v0.5.1`/`v0.6.0` (`lsp-quickfix-*.md`).
 - **`visup update` (docs vs code)**: docs đã sửa còn **tên kênh** (`stable|beta|nightly`) và
   cảnh báo gọi trần/`update 0.4.0` ⇒ 404; code vẫn ghép `channel-<spec>.json` từ spec thô và
   bare update dùng `default_toolchain` dạng số version. Release hiện chỉ có `channel-stable.json`
