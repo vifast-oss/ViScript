@@ -69,7 +69,7 @@ chỉ còn giá trị khoanh lịch sử tham khảo, các tệp checklist nó t
   đối chiếu file). Mọi build/gate/tag từ đây dùng đúng SHA trong file đó
   (thiếu bước này, tag có thể thiếu commit nhãn hoặc lệch HEAD đã gate).
 - **Không** bump lại version: workspace/`package.json` đã là `0.5.0`.
-- Cập nhật heading `CHANGELOG.md` mục v0.5.0 trong **chính commit nhãn này** (trước khi chốt `FROZEN` ở mục trên): đổi ngày thành ngày tag thật theo UTC (`date -u +%F` lúc chạy Bước 2) và bỏ ngoặc "(đã đóng băng, chờ tag; …)" — nếu không, `notes.md` sinh ở Bước 7 sẽ mang nguyên nhãn chờ-tag vào Release. Nếu ngày tag thật vẫn đúng ngày heading hiện tại thì chỉ bỏ ngoặc. Tag trễ sang ngày UTC khác ngày heading/channel ⇒ assert ngày ở Bước 7 chặn: quay lại Bước 2 sửa heading cho khớp ngày tag mới (hoặc pack lại cùng ngày tag ở Bước 4→6) rồi chốt lại `FROZEN`.
+- Cập nhật heading `CHANGELOG.md` mục v0.5.0 trong **chính commit nhãn này** (trước khi chốt `FROZEN` ở mục trên): đổi ngày thành ngày tag thật theo UTC (`date -u +%F` lúc chạy Bước 2) và bỏ ngoặc "(đã đóng băng, chờ tag; …)" — nếu không, `notes.md` sinh ở Bước 7 sẽ mang nguyên nhãn chờ-tag vào Release. Nếu ngày tag thật vẫn đúng ngày heading hiện tại thì chỉ bỏ ngoặc. Tag trễ sang ngày UTC khác ngày heading/channel ⇒ assert ngày ở Bước 7 chặn: quay lại Bước 2 sửa heading cho khớp ngày tag mới (theo `date -u +%F` lúc chạy lại) **và** chốt lại `FROZEN`, rồi chạy lại Bước 3→6 — lệch heading−channel ≥2 ngày thì phải làm **cả hai** (sửa heading và pack lại cùng ngày tag ở Bước 4), một mình pack lại không gỡ diff âm/dương sai chiều.
 - Giữ nguyên mọi link `releases/latest/download/…` (tự đúng khi Release thành Latest)
   và toàn bộ lịch sử `0.4.0`.
 
