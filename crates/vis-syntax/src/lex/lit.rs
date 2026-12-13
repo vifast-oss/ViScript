@@ -408,6 +408,9 @@ fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usiz
                 if matches!(next, Some('"') | Some('\'')) {
                     quote = next;
                 }
+                // **ST-805**: đã nhảy qua `\` + ký tự escape; không rơi xuống `i += len` lần nữa
+                // (trước đây bỏ 1 ký tự và có thể dừng giữa ký tự UTF-8 ⇒ panic).
+                continue;
             }
             '"' | '\'' => quote = Some(ch),
             '{' => depth += 1,

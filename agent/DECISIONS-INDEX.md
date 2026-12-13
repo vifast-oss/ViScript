@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-838`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-839`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **827** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **828** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -841,3 +841,4 @@
 | VD-836 | ST-802: `fmt` giữ nguyên nội suy lồng/escape lồng (Agent 0, 2026-12-13) | đã chốt | 10962 |
 | VD-837 | ST-803: sentinel đầu mút mở qua `encode`/`decode` (Agent 0, 2026-12-13) | đã chốt | 10972 |
 | VD-838 | ST-804: parity phủ thêm `test/conformance` (Agent 0, 2026-12-13) | đã chốt | 10985 |
+| VD-839 | ST-805: sửa panic UTF-8 trong bộ quét nội suy (Agent 0, 2026-12-13) | đã chốt | 10995 |

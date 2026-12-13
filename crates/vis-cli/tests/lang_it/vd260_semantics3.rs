@@ -750,3 +750,15 @@ fn main():
         "U(a: 1, b: 7)\n",
     );
 }
+
+/// **ST-805** — fuzz parser bắt panic khi chuỗi lồng trong `{…}` có ký tự UTF-8 ngay sau
+/// escape `\"`: bộ quét nhảy qua escape rồi cộng thêm một bước, dừng giữa ký tự nhiều byte.
+/// `m[\"ưa\"]` phải chạy hai engine, không panic.
+#[test]
+fn st805_noi_suy_chuoi_long_unicode_sau_escape() {
+    chay_duoc(
+        "interp_unicode_escape",
+        "fn main():\n    let m = {\"ưa\": 7, \"ư\": 9}\n    print(\"a = {m[\\\"ưa\\\"]}\")\n    print(\"b = {m[\\\"ư\\\"]}\")\n",
+        "a = 7\nb = 9\n",
+    );
+}

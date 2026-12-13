@@ -10991,3 +10991,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: hành vi mặc định `test/sem`; gate --fast; API/ngôn ngữ.
 - **Bằng chứng**: `./bin/vis-parity-sem --with-conformance --jobs 8` ⇒ **1074 ca, 0 lệch**;
   `gate --fast` PASS.
+
+### VD-839 — ST-805: sửa panic UTF-8 trong bộ quét nội suy (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: fuzz parser (seed `20261213`, 3 phút) bắt 20 panic tại `lex/lit.rs::scan_interp`:
+  `print("a = {m[\"ưa\"]}")` — sau khi gặp `\` + `"` (escape của chuỗi ngoài), nhánh xử lý đã
+  nhảy qua 2 byte rồi **rơi xuống** `i += ch.len_utf8()` ở cuối vòng lặp, bỏ thêm 1 byte; với ký
+  tự ASCII lỗi bị che, với `ư` (2 byte) con trỏ dừng **giữa ký tự** ⇒ panic `char boundary`.
+- **Quyết định**: thêm `continue` sau nhánh `'\\'` ở `scan_interp` (đúng như bản trong lowerer
+  `chuoi.rs`); không đổi ngữ nghĩa quét.
+- **Bằng chứng**: `st805_noi_suy_chuoi_long_unicode_sau_escape` (hai engine, `ưa`/`ư`);
+  `vis-parse-fuzz --minutes 3` ⇒ **24.844.675 ca, 0 vi phạm** (trước vá 20 panic);
+  `gate --fast` PASS; vòng tròn fmt 502 tệp bất động.
