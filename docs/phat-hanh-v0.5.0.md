@@ -437,7 +437,8 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   set -euo pipefail
   DL=$(mktemp -d)
   gh release download v0.5.0 -R vifast-oss/ViScript -D "$DL"
-  test "$(grep -c '' "$DL/SHA256SUMS")" = 12
+  test "$(ls -1 "$DL" | wc -l)" = 13
+  test "$(grep -cE '^[0-9a-f]{64} [ *]' "$DL/SHA256SUMS")" = 12
   (cd "$DL" && sha256sum -c SHA256SUMS)   # trên macOS thay bằng: shasum -a 256 -c SHA256SUMS
   ```
   Trên Windows (`psvn`, một phiên PowerShell):
