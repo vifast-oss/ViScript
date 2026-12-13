@@ -342,10 +342,11 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   ```sh
   set -eo pipefail
   T64=$(mktemp -d)
-  unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH
-  arch -x86_64 bash -c 'curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"
   test -n "$T64"
   test -d "$T64"
+  unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH
+  arch -x86_64 bash -c 'curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"
+  test -x "$T64/bin/visup"
   cd "$T64"
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" default stable
@@ -356,11 +357,24 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   ```
   Cả hai nhà đều là `mktemp` trống nên cache tải của visup rỗng — `update stable`
   qua HTTPS thật sự tải archive mới (bằng chứng `net-sig`).
-- Tải lại từ Release và tự kiểm (thư mục tải độc lập, không phụ thuộc `$T` ở trên):
-  `DL=$(mktemp -d); gh release download v0.5.0 -R vifast-oss/ViScript -D "$DL"`,
-  rồi đối chiếu đủ 12 dòng `SHA256SUMS` theo máy: Linux `(cd "$DL" && sha256sum -c SHA256SUMS)`,
-  macOS `(cd "$DL" && shasum -a 256 -c SHA256SUMS)`, Windows đếm dòng + đối chiếu từng dòng:
-  Windows tải riêng rồi đối chiếu: `$DL = Join-Path $env:TEMP ('vis-dl-' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $DL | Out-Null; gh release download v0.5.0 -R vifast-oss/ViScript -D $DL; if (!(Test-Path "$DL\SHA256SUMS")) { throw 'thiếu SHA256SUMS trong thư mục tải' }; $lines = Get-Content "$DL\SHA256SUMS"; if ($lines.Count -ne 12) { throw 'SHA256SUMS không đủ 12 dòng' }; foreach ($l in $lines) { $h, $f = $l -split '\s+', 2; if ((Get-FileHash "$DL\$f").Hash.ToLower() -ne $h.Trim().ToLower()) { throw "lệch: $f" } }` (12/12 khớp).
+- Tải lại từ Release và tự kiểm (thư mục tải độc lập, tự tạo ngay trong fence,
+  không phụ thuộc `$T` ở trên). Trên Linux/macOS Unix:
+  ```sh
+  set -euo pipefail
+  DL=$(mktemp -d)
+  gh release download v0.5.0 -R vifast-oss/ViScript -D "$DL"
+  test "$(wc -l < "$DL/SHA256SUMS")" = 12
+  (cd "$DL" && sha256sum -c SHA256SUMS)   # trên macOS thay bằng: shasum -a 256 -c SHA256SUMS
+  ```
+  Trên Windows (`psvn`, một phiên PowerShell):
+  ```powershell
+  $ErrorActionPreference = 'Stop'
+  $DL = Join-Path $env:TEMP ('vis-dl-' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $DL | Out-Null
+  gh release download v0.5.0 -R vifast-oss/ViScript -D $DL
+  if (!(Test-Path "$DL\SHA256SUMS")) { throw 'thiếu SHA256SUMS trong thư mục tải' }
+  $lines = Get-Content "$DL\SHA256SUMS"; if ($lines.Count -ne 12) { throw 'SHA256SUMS không đủ 12 dòng' }
+  foreach ($l in $lines) { $h, $f = $l -split '\s+', 2; if ((Get-FileHash "$DL\$f").Hash.ToLower() -ne $h.Trim().ToLower()) { throw "lệch: $f" } }
+  ```
   `update stable` qua HTTPS thành công là bằng chứng `net-sig` thật.
 
 Chỉ tuyên bố phát hành xong sau khi smoke 3 máy đều đạt. Dừng ngay nếu:
