@@ -31,7 +31,7 @@
 | **ST-823** | `c9823f03` | `Config()` khi mọi trường có mặc định; unit variant theo kiểu đích | `types_it`; parity |
 | **ST-824** | `5589731c`, `dcdc5d4e`, `6e74622e`, `69d45d01` | REPL v2: nhập đa dòng, tự in `=> v : T`, tách khai báo, `:env`, `:load` nguyên tử | `cli_it::repl_term`; docs giới hạn |
 | **ST-825** | `8d43c79e`, `5739f371`, `5c31204e`, `d60ead78`, `87050aba`, `ebc7437e` | `Diagnostic.msg_id/args`; renderer vi/en/ja 7+5 mẫu; 20 điểm phát; `ctx_en` 15 ngữ cảnh; `--lang` trên `check`/`run` + `[diagnostics] lang`; JSON/TAP/LSP `msg_args` | `cli_it::st825_*` 5 ca; mặc định vi byte-identical |
-| **ST-826** | `48911fce`, `b89e0942`, `c4baea72`, `830df923` | LSP quick-fix `VS0402`; inlay kiểu tham số lambda; goto xuyên gói không cần `rootUri` | `lsp_it` 196; `lsp_code_action` 17; `lsp_inlay_hint` 12 |
+| **ST-826** | `48911fce`, `b89e0942`, `c4baea72`, `830df923` | LSP quick-fix `VS0402` (**đã tắt ở `v0.5.0`** theo chốt A0 2026-12-14, CST dời `v0.5.1`/`v0.6.0`); inlay kiểu tham số lambda; goto xuyên gói không cần `rootUri` | `lsp_it` 196; `lsp_code_action` 17; `lsp_inlay_hint` 12 |
 
 ## 2. Bất biến & phạm vi
 
@@ -160,7 +160,9 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
    `xs[a..b]`).
 5. Quyết định sửa harness/oracle WASI (mục 5) để `vis-targets --wasm` dùng được làm cổng xanh.
 6. Ghi `VD-846..859` vào `agent/DECISIONS.md` (hiện tệp mới tới `VD-849`, trong khi QUEUE/CHANGELOG
-   đã dẫn chiếu `VD-850..859`); sửa `DECISIONS-INDEX` header và 10 hàng mới.
+   đã dẫn chiếu `VD-850..859`); sửa `DECISIONS-INDEX` header và 10 hàng mới; khi ghi
+   `VD-859` phải ghi cả quyết định tắt quick-fix `VS0402` cho `v0.5.0` (CST dời
+   `v0.5.1`/`v0.6.0`).
 7. Quyết định CSPRNG host trên Windows (`std.crypto.random_bytes` đang trap `VS0604`): triển khai
    host hay giữ khoảng trống đã biết và skip test `crypto_random` trên `psvn`.
 8. Duyệt preflight `BLOCKED-ENV` (exit 3) cho `vis-gate-macos`/`vis-gate-windows`/`vis-targets`/

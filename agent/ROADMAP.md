@@ -136,7 +136,7 @@
 
 | Sóng | Nhánh | Nội dung | Phát hành |
 |---|---|---|---|
-| **125** | `plan/dx-watch-bundle-lsp` | `vis watch` **DONE** (ST-704/708, polling metadata + debounce); `vis bundle` **phase 1 DONE** — `.visb` container `VISB` v1 kind=1 (nguồn + `vis.lock/.vis/pkg`), `--verify/--list` (ST-711/712); **phase 2 (VBC1 module-level) CHƯA làm** — đo 2026-12-13: cache bytecode theo nội dung nên chạy `.visb` lần 2 đã nhanh bằng nguồn, phase 2 chỉ cứu lần đầu vài ms ⇒ chờ nhu cầu giấu nguồn; LSP quick-fix `use std.<mod>`/`cap[...]` DONE từ `ST-399c`/`ST-728a`; quick-fix `VS0402`, inlay kiểu lambda và goto-def xuyên gói **DONE ở `ST-826`** (2026-12-14); quick-fix `VS0402` còn blocker arm nhiều dòng/CRLF — xem `R160` §5 | — |
+| **125** | `plan/dx-watch-bundle-lsp` | `vis watch` **DONE** (ST-704/708, polling metadata + debounce); `vis bundle` **phase 1 DONE** — `.visb` container `VISB` v1 kind=1 (nguồn + `vis.lock/.vis/pkg`), `--verify/--list` (ST-711/712); **phase 2 (VBC1 module-level) CHƯA làm** — đo 2026-12-13: cache bytecode theo nội dung nên chạy `.visb` lần 2 đã nhanh bằng nguồn, phase 2 chỉ cứu lần đầu vài ms ⇒ chờ nhu cầu giấu nguồn; LSP quick-fix `use std.<mod>`/`cap[...]` DONE từ `ST-399c`/`ST-728a`; inlay kiểu lambda và goto-def xuyên gói **DONE ở `ST-826`** (2026-12-14); quick-fix `VS0402` (dò chuỗi thuần) **đã TẮT ở `v0.5.0`** theo chốt A0 2026-12-14 — bản CST dời `v0.5.1`/`v0.6.0`, xem `R160` §5 | — |
 | **126** | `plan/examples-v050` | `examples/` chạy thật (CLI args+env, REST client json+http, ETL csv→sqlite, log analyzer regex, microservice http.serve+log), `docs/COOKBOOK.md`, test tự động | **`v0.5.0`** |
 
 ## 3. Cổng nghiệm thu bắt buộc mỗi sóng
