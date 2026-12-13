@@ -119,3 +119,26 @@ fn chan_doan_co_dong_cot_that() {
     assert_eq!(d.line, 1, "chẩn đoán phải ở dòng 1, được {}", d.line);
     assert!(d.col >= 1, "cột phải ≥ 1, được {}", d.col);
 }
+
+/// **ST-798** — `$env.NAME`/`$x` vẫn VS1 (`VS0604`) nhưng thông điệp nêu **đường thay thế**.
+#[test]
+fn vish_env_va_bien_phien_goi_y_vs1() {
+    for (src, goi_y) in [
+        ("echo $env.HOME\n", "env.get_or"),
+        ("echo $x\n", "dùng `x` trực tiếp"),
+    ] {
+        let lexed = lex(src, Mode::Command);
+        let out = parse(src, Mode::Command);
+        let h = lower(&out.cst, &lexed);
+        assert!(
+            h.diagnostics
+                .iter()
+                .any(|d| d.code.short == "VS0604" && d.message.contains(goi_y)),
+            "{src:?}: cần VS0604 + {goi_y:?}, được {:?}",
+            h.diagnostics
+                .iter()
+                .map(|d| (d.code.short, d.message.clone()))
+                .collect::<Vec<_>>()
+        );
+    }
+}

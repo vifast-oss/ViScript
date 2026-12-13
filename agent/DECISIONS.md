@@ -10911,3 +10911,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: cú pháp/SPEC, `VBC1`, `Value`, dạng trần (ST-786) và escape đơn (ST-795).
 - **Bằng chứng**: `st797_noi_suy_escape_long` (6 dạng, hai engine), các ca `st78x_*`/`st795_*`
   vẫn xanh; `gate --fast` PASS; `vis-diff 100k` **lech=0**.
+
+### VD-832 — ST-798: thông điệp `$x`/`$env.NAME` có đường thay thế (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `.vish` dùng `$x`/`$env.NAME` báo `VS0604` chung “chưa hỗ trợ”, người viết
+  không biết chuyển sang gì; SPEC đã ghi rõ đây là VS1.
+- **Quyết định**: tách nhánh `CmdVar`/`CmdEnv` — `$x` gợi ý dùng `x` trực tiếp (`let x = …` trước
+  pipeline); `$env.NAME` gợi ý `env.get_or("NAME", "")` (cần `use std.env`). Vẫn giữ mã `VS0604`,
+  không mở tính năng VS1.
+- **Không đổi**: parser/CMD lowering, SPEC, `VBC1`.
+- **Bằng chứng**: `types_it::cmd_lower::vish_env_va_bien_phien_goi_y_vs1`; `gate --fast` PASS.

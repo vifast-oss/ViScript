@@ -486,8 +486,20 @@ impl<'a> Lowerer<'a> {
                     NodeKind::CmdGroup | NodeKind::CmdClosure => {
                         (false, String::new(), n.span, Some((**n).clone()))
                     }
-                    NodeKind::CmdVar | NodeKind::CmdEnv => {
-                        self.diag(&COMMAND_CODES[3], "biến `$x`/`$env.X` chưa hỗ trợ", n.span);
+                    NodeKind::CmdVar => {
+                        self.diag(
+                            &COMMAND_CODES[3],
+                            "`$x` chưa hỗ trợ (VS1) — dùng `x` trực tiếp (khai báo `let x = …` trước pipeline)",
+                            n.span,
+                        );
+                        return None;
+                    }
+                    NodeKind::CmdEnv => {
+                        self.diag(
+                            &COMMAND_CODES[3],
+                            "`$env.NAME` chưa hỗ trợ (VS1) — dùng `env.get_or(\"NAME\", \"\")` (cần `use std.env`)",
+                            n.span,
+                        );
                         return None;
                     }
                     _ => (
