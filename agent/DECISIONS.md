@@ -10981,3 +10981,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: `VBC1 VERSION = 2`, encoding, VM, `verify.rs`, API.
 - **Bằng chứng**: `bytecode_it` 110/110; `gate --fast` PASS; `vis-diff 100k` **lech=0**;
   `bin/vis-parity-sem` **514 ca, 0 lệch**.
+
+### VD-838 — ST-804: parity phủ thêm `test/conformance` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `vis-parity-sem` mới phủ `test/sem`; `test/conformance` có thêm 562 ca
+  `.out`/`.err` chưa được so hai engine trong một lượt.
+- **Quyết định**: thêm cờ `--with-conformance` (mặc định tắt để giữ tốc độ) — quét thêm
+  `test/conformance`, cùng luật so exit/stdout hoặc exit + mã `VSxxxx`; 0 ca khớp vẫn exit 2.
+- **Không đổi**: hành vi mặc định `test/sem`; gate --fast; API/ngôn ngữ.
+- **Bằng chứng**: `./bin/vis-parity-sem --with-conformance --jobs 8` ⇒ **1074 ca, 0 lệch**;
+  `gate --fast` PASS.

@@ -110,10 +110,12 @@ tên test để kiểm phạm vi trước khi chạy CI.
 
 ```sh
 cargo build -p vis-cli            # tạo target/debug/vis
-./bin/vis-parity-sem --jobs 8     # ~514 ca: chạy cả --interp và --vm, so exit/stdout/mã lỗi
+./bin/vis-parity-sem --jobs 8     # 514 ca test/sem: chạy cả --interp và --vm
+./bin/vis-parity-sem --with-conformance --jobs 8   # thêm test/conformance (tổng 1074 ca)
 ```
 
-Script đọc mọi `<ca>.out`/`<ca>.err` dưới `test/sem` (bỏ `sqlite/` khi thiếu feature), chạy
+Script đọc mọi `<ca>.out`/`<ca>.err` dưới `test/sem` (bỏ `sqlite/` khi thiếu feature); thêm
+`--with-conformance` để phủ cả `test/conformance` (chỉ ca có `.out`/`.err`, tổng 1074 ca). Chạy
 `vis run --no-cache --no-strict-caps --tap` hai lần và so **byte stdout** (ca `.out`) hoặc
 **exit + mã `VSxxxx` cuối** (ca `.err`). Lệch ⇒ in `not ok - <tệp>` và exit **1**; không có ca
 nào khớp `--filter` ⇒ exit **2** (chống PASS rỗng). Đây là bước rà soát rộng, **không** nằm

@@ -9,6 +9,7 @@ Mỗi ca có `<ca>.out` (stdout kỳ vọng) hoặc `<ca>.err` (mã lỗi kỳ v
 Dùng khi rà soát ổn định ngôn ngữ (không thuộc `gate --fast` vì chạy ~500×2 tiến trình):
 
     ./bin/vis-parity-sem                 # toàn bộ test/sem
+    ./bin/vis-parity-sem --with-conformance  # thêm test/conformance (chỉ ca có .out)
     ./bin/vis-parity-sem --filter list   # chỉ đường dẫn chứa "list"
     ./bin/vis-parity-sem --jobs 8        # chạy song song (mặc định 1)
 """
@@ -25,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SEM = ROOT / "test" / "sem"
+CONF = ROOT / "test" / "conformance"
 CODE = re.compile(r"VS\d{4}")
 TIMEOUT_S = 120
 
@@ -77,21 +79,25 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=1, help="số tiến trình song song (mặc định 1)")
     ap.add_argument("--skip-sqlite", action="store_true", default=True,
                     help="bỏ nhóm sqlite/ (cần feature sqlite; mặc định bật)")
+    ap.add_argument("--with-conformance", action="store_true",
+                    help="thêm test/conformance (chỉ ca có .out)")
     args = ap.parse_args()
 
     vis = bin_vis()
     env = moi_truong()
     ca: list[Path] = []
-    for f in sorted(SEM.rglob("*")):
-        if f.suffix not in (".vis", ".vish"):
-            continue
-        if args.skip_sqlite and "sqlite" in f.parts:
-            continue
-        if args.filter and args.filter not in str(f):
-            continue
-        if not (f.with_suffix(".out").exists() or f.with_suffix(".err").exists()):
-            continue
-        ca.append(f)
+    goc = [SEM] + ([CONF] if args.with_conformance else [])
+    for root in goc:
+        for f in sorted(root.rglob("*")):
+            if f.suffix not in (".vis", ".vish"):
+                continue
+            if args.skip_sqlite and "sqlite" in f.parts:
+                continue
+            if args.filter and args.filter not in str(f):
+                continue
+            if not (f.with_suffix(".out").exists() or f.with_suffix(".err").exists()):
+                continue
+            ca.append(f)
 
     if not ca:
         print("vis-parity-sem: không có ca nào khớp", file=sys.stderr)
