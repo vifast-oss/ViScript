@@ -11,9 +11,9 @@ type Entry derives Json, Show:
 fn main(src: cap[Dir] @ p".", out: cap[Dir] @ p"./reports" (write)) -> Result[(), AnyError]:
     ## Tìm 20 tệp lớn nhất đã sửa trong 7 ngày, ghi báo cáo JSON
     let since = time.now() - 7d
-    let files = src.walk()
-        |> filter(e => e.is_file() and e.modified >= since)
-        |> sort_by(e => e.size, --desc)
+    let moi = filter(
+        src.walk(), e => e.is_file() and e.modified >= since)
+    let files = sort_by(moi, e => e.size, --desc)
         |> take(20)
         |> map(e => Entry(path: str(e.path), size: e.size, modified: e.modified))
         |> collect()
@@ -23,5 +23,5 @@ fn main(src: cap[Dir] @ p".", out: cap[Dir] @ p"./reports" (write)) -> Result[()
     Ok(())
 
 test fn sort_desc_works():
-    let xs = [3, 1, 2] |> sort_by(x => x, --desc) |> collect()
+    let xs = sort_by([3, 1, 2], x => x, --desc)
     assert xs == [3, 2, 1]

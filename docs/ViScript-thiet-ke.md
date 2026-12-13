@@ -1490,9 +1490,9 @@ type Entry derives Json, Show:
 fn main(src: cap[Dir] @ p".", out: cap[Dir] @ p"./reports" (write)) -> Result[(), AnyError]:
     ## Tìm 20 tệp lớn nhất đã sửa trong 7 ngày, ghi báo cáo JSON
     let since = time.now() - 7d
-    let files = src.walk()
-        |> filter(e => e.is_file() and e.modified >= since)
-        |> sort_by(e => e.size, --desc)
+    let moi = filter(
+        src.walk(), e => e.is_file() and e.modified >= since)
+    let files = sort_by(moi, e => e.size, --desc)
         |> take(20)
         |> map(e => Entry(path: str(e.path), size: e.size, modified: e.modified))
         |> collect()
@@ -1502,13 +1502,13 @@ fn main(src: cap[Dir] @ p".", out: cap[Dir] @ p"./reports" (write)) -> Result[()
     Ok(())
 
 test fn sort_desc_works():
-    let xs = [3, 1, 2] |> sort_by(x => x, --desc) |> collect()
+    let xs = sort_by([3, 1, 2], x => x, --desc)
     assert xs == [3, 2, 1]
 ```
 
 Ghi chú cho ví dụ trên (đều là sửa sau review):
 
-- Dòng bắt đầu bằng `|>` **nối với dòng trước** (2.2, A.6) — không cần ngoặc.
+- Dòng bắt đầu bằng `|>` **nối với dòng trước** (2.2, A.6) — không cần ngoặc; `|>` chỉ nhận **hàm một đối số**, nên `sort_by` viết đủ `sort_by(xs, khoá, --desc)`.
 - `str(e.path)` hợp lệ vì `str(x) = x.show()` (3.5).
 - `time.now()` thay `now` trần; `is_file()` nhất quán ở cả hai chế độ (gọi phương thức, có `()`).
 - `@ p"."` là literal `path` tường minh (3.5, 11.2).

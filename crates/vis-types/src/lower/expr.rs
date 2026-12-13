@@ -491,6 +491,11 @@ impl<'a> Lowerer<'a> {
                     .child(NodeKind::Args)
                     .map(|a| self.lower_args_expect(a, &callee, expect.as_ref()))
                     .unwrap_or_default();
+                // **ST-800**: HOF lệnh (`sort_by`/`where`/…) ở chế độ biểu thức thiếu đối số ⇒
+                // `VS0401` sớm thay vì lọt `check` rồi trap `VS0501` (xem `goi.rs`).
+                if let Some(e) = self.hof_lenh_bieu_thuc(&callee, args.len(), span) {
+                    return e;
+                }
                 // ST-26: `str.split(…)`, `list.sort(…)` — **tên đầy đủ** `std.<module>.<fn>` khi tệp đã
                 // `use std.<module>`; gọi vào tên đã biết nhưng hoãn ⇒ `VS0301` "chưa hỗ trợ (VS1b)".
                 // **ST-302 (#8)**: `Type.from_json(j)` — gọi **tĩnh** phương thức sinh trên

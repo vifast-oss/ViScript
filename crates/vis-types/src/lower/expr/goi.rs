@@ -935,4 +935,41 @@ impl<'a> Lowerer<'a> {
             }
         }
     }
+
+    /// **ST-800** — HOF "chế độ lệnh" (`sort_by`/`where`/`each`/`select`/`get`) gọi ở **chế độ
+    /// biểu thức** với 0–1 đối số: trước đây lọt `check` (tyck chỉ kiểm chữ ký khi ≥ 2 để giữ
+    /// pipeline `.vis` cũ) rồi trap `VS0501` lúc chạy. Nay báo `VS0401` tại chỗ, trả `{error}`.
+    pub(super) fn hof_lenh_bieu_thuc(
+        &mut self,
+        callee: &HExpr,
+        so_args: usize,
+        span: Span,
+    ) -> Option<HExpr> {
+        if self.opts.che_do_lenh || so_args >= 2 {
+            return None;
+        }
+        let HExpr::Var {
+            name,
+            sym: None,
+            span: sp_c,
+        } = callee
+        else {
+            return None;
+        };
+        if !matches!(
+            name.as_str(),
+            "where" | "each" | "select" | "get" | "sort_by"
+        ) {
+            return None;
+        }
+        self.diag(
+            &TYPE_CODES[0],
+            format!(
+                "`{name}` cần ít nhất 2 đối số ở chế độ biểu thức (nguồn + hàm/khoá) — dạng \
+                 rút gọn chỉ có ở `.vish`; xem `docs/xu-ly-ham.md` §7"
+            ),
+            *sp_c,
+        );
+        Some(HExpr::Error { span })
+    }
 }

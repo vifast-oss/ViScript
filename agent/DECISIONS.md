@@ -10930,3 +10930,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   chỉ khai `(write)` khi cần ghi”; quyền khác ⇒ nêu đúng tên + “chỉ có `(write)`; `read` là mặc định”.
 - **Không đổi**: parser/văn phạm `cap[...]`, tập quyền hợp lệ, SPEC, `VBC1`.
 - **Bằng chứng**: `types_it::names::cap_quyen_read_va_la_co_goi_y` (read + rw); `gate --fast` PASS.
+
+### VD-834 — ST-800: HOF lệnh ở biểu thức thiếu đối số là lỗi tĩnh (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: rà soát langB P3 — `let f: str = sort_by()` qua `check` rồi trap `VS0501` lúc
+  chạy (cả hai engine). Nguyên nhân: tyck chỉ kiểm chữ ký `sort_by`/`where` khi **≥ 2** đối số
+  (giữ pipeline `.vis` cũ dùng tên lệnh như chương trình ngoài).
+- **Quyết định**: tại **Lowerer** (`lower/expr/goi.rs::hof_lenh_bieu_thuc`), khi **không** phải
+  chế độ lệnh và callee là tên chưa phân giải thuộc {`where`,`each`,`select`,`get`,`sort_by`}
+  với **0–1** đối số ⇒ `VS0401` + trả `{error}`. Chế độ lệnh (`.vish`/`cmd {}`) giữ nguyên.
+- **Không đổi**: bảng chữ ký tyck, văn phạm, `VBC1`; dạng đủ đối số vẫn chạy hai engine.
+- **Kèm theo**: mẫu Phụ lục B (`docs/ViScript-thiet-ke.md`) bỏ `|> sort_by(…)` (nay `VS0401`)
+  sang `sort_by(xs, khoá, --desc)`; fixture doc-example regen; `DOC_BLOCKS` dòng 1480 khai báo
+  18 → 19, toạ độ khối không đổi.
+- **Bằng chứng**: `cli_it::check::check_hof_lenh_thieu_doi_so_do`; `types_it` 227/227;
+  `gate --fast` PASS; `vis-diff 100k` **lech=0**.

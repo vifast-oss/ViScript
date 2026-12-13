@@ -782,3 +782,39 @@ fn check_with_help_vis_lang_env_va_co_flag() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-800** — HOF lệnh ở chế độ biểu thức thiếu đối số: `check` phải **đỏ** `VS0401` thay vì
+/// xanh rồi trap `VS0501` lúc chạy (rà soát langB P3).
+#[test]
+fn check_hof_lenh_thieu_doi_so_do() {
+    let d = tmp_dir("hof-arity");
+    for (ten, src) in [
+        (
+            "sort_by",
+            "fn main():\n    let f: str = sort_by()\n    print(f)\n",
+        ),
+        (
+            "where",
+            "fn main():\n    let f: str = where(x => x > 1)\n    print(f)\n",
+        ),
+    ] {
+        let p = d.join(format!("{ten}.vis"));
+        std::fs::write(&p, src).expect("ghi tệp tạm");
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("check")
+            .arg(&p)
+            .output()
+            .expect("chạy vis check");
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert_eq!(o.status.code(), Some(1), "{ten}: phải check đỏ: {text}");
+        assert!(
+            text.contains("VS0401") && text.contains(ten),
+            "{ten}: cần VS0401 nêu tên: {text}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

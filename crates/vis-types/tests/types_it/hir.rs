@@ -109,7 +109,9 @@ const DOC_BLOCKS: [(usize, usize, usize, usize); FULL_BODIED] = [
     (749, 1, 0, 7),  // fetch_all + net + urls + s (scope) + tasks + u + t
     (1527, 1, 0, 4), // tính_tổng + danh_sách + tổng + số
     // **R11 (VD-178)**: khối 1435 (`Entry(path: …)`) nay parse sạch ⇒ thêm vào bảng.
-    (1480, 7, 0, 18), // use ×2 + type Entry + fn main + test fn + ... (đo thật) — moved with VD-222 note
+    (1480, 7, 0, 19), // use ×2 + type Entry + fn main + test fn + ... (đo thật) — moved with VD-222 note
+                      // **ST-800**: mẫu Phụ lục B bỏ pipeline `|> sort_by(…)` (nay `VS0401`) ⇒ thêm `let moi`
+                      // = +1 khai báo (18 → 19); toạ độ khối không đổi (giữ nguyên số dòng khối).
 ];
 
 fn doc_path() -> PathBuf {
