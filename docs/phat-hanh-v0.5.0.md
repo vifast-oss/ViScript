@@ -45,7 +45,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 `docs/COMPATIBILITY.md`, `CHEAT-SHEET-ViScript.md`, `docs/VISUP.md`,
 `CHANGELOG.md`, `docs/README.md`, `docs/go-loi-viscript.md`,
 `docs/han-che-ngon-ngu.md`, `docs/thu-vien-chuan.md`, `docs/SPEC.md`, `agent/ACTIVE.md`, `agent/ROADMAP.md`,
-`agent/STATE.md` (danh sách `file:line` đầy đủ: `R161` §6 mục 2).
+`agent/STATE.md` (danh sách `file:line` đầy đủ: `R160` §6 mục 10).
 
 - (Từ `/home/ps/ViScript`.) Commit nhãn bằng `[ST-00]` rồi `git push origin main`; **sau đó** chốt ứng viên đóng băng:
   `FROZEN=$(git rev-parse HEAD)` và ghi bền `mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA`
@@ -220,7 +220,7 @@ rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-arm/    /home/ps/vislogs/r
 rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-x64/    /home/ps/vislogs/release-v0.5.0/stage/macos-x64/
 scp psvn:vislogs/release-v0.5.0/stage/windows-x64/vis-0.5.0-x86_64-pc-windows-msvc.zip psvn:vislogs/release-v0.5.0/stage/windows-x64/visup-0.5.0-x86_64-pc-windows-msvc.exe psvn:vislogs/release-v0.5.0/stage/windows-x64/channel-stable.json /home/ps/vislogs/release-v0.5.0/stage/windows-x64/  # Git Bash không bảo đảm có rsync server
 ./bin/vis-release-assets --stage /home/ps/vislogs/release-v0.5.0/stage \
-  --vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix --out /home/ps/vislogs/release-v0.5.0/assets \
+  --vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix --out /home/ps/vislogs/release-v0.5.0/assets --force \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS && ls -1 | wc -l)  # 12/12 OK, đúng 13
 ```
@@ -243,7 +243,7 @@ từng qua cổng vẫn bị chặn bởi đối chiếu log cổng.
 cd /home/ps/ViScript
 set -euo pipefail
 # Chốt SHA đích bằng TAY: dán đầy đủ SHA của HEAD đã đóng băng vào FROZEN_EXPECTED
-# (đối chiếu với FROZEN_SHA + log cổng H_code; ghi file-không-đọc-lại như trước
+# (đối chiếu với FROZEN_SHA + log cổng tại $FROZEN_EXPECTED ở Bước 3; ghi file-không-đọc-lại như trước
 # chỉ tự tham chiếu, không chống tag nhầm HEAD):
 FROZEN_EXPECTED='<DÁN SHA ĐẦY ĐỦ CỦA HEAD ĐÃ ĐÓNG BĂNG>'
 test -n "$FROZEN_EXPECTED"
