@@ -755,6 +755,12 @@ fn main():
         "fn f(a: int, --b: int) -> int:\n    a + b\nfn main():\n    print(1 |> f(--b: _))\n",
         "VS0401",
     );
+    // **ST-817b**: pipe trần vào hàm **0 đối số** phải đỏ tĩnh, không trap runtime.
+    assert_reject(
+        "pipe_bare_zero_arg",
+        "fn z() -> int:\n    1\nfn main():\n    print(3 |> z)\n",
+        "VS0401",
+    );
 }
 
 /// **VD-258** — VM phải bind or-pattern theo **alternative khớp**, không phải alternative đầu.

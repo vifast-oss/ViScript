@@ -315,9 +315,9 @@ impl<'a> Checker<'a> {
                     if params.len() == 1 {
                         let p = params[0].clone();
                         self.coerce(l, &p, lspan, "`|>`");
-                    } else if params.is_empty() {
-                        // hàm không đối số: `x |> f()` — không kiểm thêm
                     } else {
+                        // **ST-817b**: pipe luôn chèn 1 đối số ⇒ hàm 0 đối số cũng là
+                        // `VS0401` tĩnh (trước đây lọt rồi trap `VS0501` lúc chạy).
                         self.diag(
                             ARG_COUNT,
                             format!("`|>` cần hàm **một** đối số, hàm này nhận {}", params.len()),
