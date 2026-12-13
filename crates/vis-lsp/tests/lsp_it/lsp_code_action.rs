@@ -804,30 +804,57 @@ fn lsp_code_action_goi_y_str_is_empty() {
     );
 }
 
-/// **A0 chốt 2026-12-14 (pre-release v0.5.0)** — quick-fix `VS0402` dò chuỗi thuần bị
-/// TẮT: diagnostic thiếu nhánh phải KHÔNG sinh action chèn nhánh nào (bản CST dời
-/// v0.5.1/v0.6.0). Test này khoá hành vi đó để không vô tình bật lại đường dò chuỗi.
+/// **A0 chốt 2026-12-14 (pre-release v0.5.0, `VD-859`)** — quick-fix `VS0402` dò chuỗi
+/// thuần bị TẮT: diagnostic thiếu nhánh phải KHÔNG sinh action chèn nhánh nào (bản CST
+/// dời v0.5.1 qua `ST-829`). Khoá cả 5 biến thể từng làm bản dò chuỗi sinh mã hỏng:
+/// arm nhiều dòng, comment chứa `:`, thụt lề 2 dấu cách, CRLF và dạng cơ bản.
 #[test]
 fn lsp_code_action_vs0402_khong_sinh_quickfix() {
-    let text =
-        "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A: print(1)\n";
-    let vao = format!(
-        "{}{}{}",
-        khung(&init()),
-        khung(&did_open(URI, text)),
-        khung(&code_action(
-            2,
-            URI,
-            khoang(5, 4, 6, 9),
-            m(vec![("diagnostics", Value::list(vec![]))])
-        ))
-    );
-    let (code, out, err) = chay(&vao);
-    assert_eq!(code, 0, "stderr: {err}");
-    let ds = ket_qua(body_id(&out, 2));
-    assert!(
-        !ds.iter().any(|a| matches!(a, Value::Map(kv)
-            if truong_chuoi(kv, "title").contains("nhánh"))),
-        "VS0402 không được sinh quick-fix chèn nhánh ở v0.5.0: {ds:?}"
-    );
+    let cac_ca: &[(&str, &str)] = &[
+        (
+            "cơ bản",
+            "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A: print(1)\n",
+        ),
+        (
+            "arm nhiều dòng",
+            "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A:\n            print(1)\n            print(2)\n",
+        ),
+        (
+            "comment chứa dấu hai chấm",
+            "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A: print(1)  # nhánh: mặc định\n",
+        ),
+        (
+            "thụt lề 2 dấu cách",
+            "enum S:\n  A\n  B\nfn main():\n  let s: S = A\n  match s:\n    A: print(1)\n",
+        ),
+        (
+            "CRLF",
+            "enum S:\r\n    A\r\n    B\r\nfn main():\r\n    let s: S = A\r\n    match s:\r\n        A: print(1)\r\n",
+        ),
+    ];
+    for (ten_ca, text) in cac_ca {
+        let vao = format!(
+            "{}{}{}",
+            khung(&init()),
+            khung(&did_open(URI, text)),
+            khung(&code_action(
+                2,
+                URI,
+                khoang(5, 4, 6, 9),
+                m(vec![("diagnostics", Value::list(vec![]))])
+            ))
+        );
+        let (code, out, err) = chay(&vao);
+        assert_eq!(code, 0, "ca {ten_ca} stderr: {err}");
+        assert!(
+            out.contains("VS0402"),
+            "ca {ten_ca} phải có diagnostic VS0402 thật: {out}"
+        );
+        let ds = ket_qua(body_id(&out, 2));
+        assert!(
+            !ds.iter().any(|a| matches!(a, Value::Map(kv)
+                if truong_chuoi(kv, "title").contains("nhánh"))),
+            "ca {ten_ca}: VS0402 không được sinh quick-fix chèn nhánh ở v0.5.0: {ds:?}"
+        );
+    }
 }
