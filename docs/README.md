@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Tài liệu ViScript
 
+**Tiếng Việt** · [English](en/README.md)
+
 | Tệp | Nội dung |
 |---|---|
 | [`getting-started.md`](getting-started.md) | Bắt đầu nhanh: cài đặt rồi chạy chương trình ViScript đầu tiên. |
