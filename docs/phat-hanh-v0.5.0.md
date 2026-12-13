@@ -129,13 +129,23 @@ Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure c�
 ## 7. Tag + GitHub Release (đủ 13, thành Latest)
 
 ```sh
+# $FROZEN sống trong file (biến shell không qua phiên/máy khác). Trước khi tag,
+# ghi lại HEAD hiện tại vào file rồi mới đọc — commit runbook này cũng là thay đổi
+# cuối, nên file phải trỏ tới commit chứa nó:
+git rev-parse HEAD > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA
+FROZEN=$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)
+test -n "$FROZEN" && test "$(git rev-parse HEAD)" = "$FROZEN" || { echo "HEAD lệch FROZEN — dừng"; exit 1; }
+test "$(ls /home/ps/vislogs/release-v0.5.0/assets | wc -l)" = "13"
+test -z "$(find /home/ps/vislogs/release-v0.5.0/assets -mindepth 1 -type d -print -quit)"
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN"
 git push origin v0.5.0
+git ls-remote origin 'refs/tags/v0.5.0^{}'   # phải in đúng $FROZEN
 git show "$FROZEN:CHANGELOG.md" | sed -n '/^## v0.5.0/,/^## v0.4.0/p' | sed '$d' > /tmp/opencode/v050/notes.md
 test -s /tmp/opencode/v050/notes.md
-gh release create v0.5.0 /tmp/opencode/v050/assets/* \
+gh release create v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/* \
+  --verify-tag -R vifast-oss/ViScript \
   --title "ViScript v0.5.0" --notes-file /tmp/opencode/v050/notes.md
-gh release view v0.5.0 --json tagName,isDraft,isPrerelease,assets  # 13 asset; không draft/prerelease
+gh release view v0.5.0 -R vifast-oss/ViScript --json tagName,isDraft,isPrerelease,assets  # 13 asset; không draft/prerelease
 gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name   # phải in v0.5.0
 ```
 
