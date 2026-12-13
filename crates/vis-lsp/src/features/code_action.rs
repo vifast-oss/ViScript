@@ -773,7 +773,7 @@ fn vi_tri_chen_match(text: &str, start: usize) -> Option<(usize, String)> {
         .collect();
     let le_arm = format!("{le_match}    ");
     let mut vi_tri = het_dong;
-    let mut con = text[vi_tri..].starts_with('\n');
+    let con = text[vi_tri..].starts_with('\n');
     if con {
         vi_tri += 1;
     }
