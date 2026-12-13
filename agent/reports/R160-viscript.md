@@ -79,7 +79,7 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   `v0.4.0` (visup 4 triple, `.vsix`, `install.sh/.ps1`, `SHA256SUMS`) vẫn phải đóng gói tay —
   rà `date` trong channel mới (mặc định `1970-01-01`) trước khi phát hành.
 - Pre-Freeze 3-OS: `ps` xanh. **macOS `mps` chạy được** qua Tailscale (`mps@mps`/`root@mps`):
-  `vis-gate-macos --full` **PASS** (`gate-macos-full5.log`, `rc=0`, sha256 `bc833c30…`) —
+  `vis-gate-macos --full` **PASS** (`gate-macos-full5.log` sinh trên `mps`, `rc=0`, sha256 `bc833c30…`) —
   `vis-dev check` + `gate --fast` + nextest **4875/4875** (3 skip) + doc-test + `vis-host-wasm`
   (17+12) + WASI suite. Ba lỗi môi trường đã vá: script doc bỏ qua `CARGO_TARGET_DIR`
   (`b5c81622`, `f0d97f95`), test `ulimit` abort trong dyld (`5d6ef57d`), thiếu target
@@ -113,11 +113,11 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   arm nhiều dòng, comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách, hoặc `match`
   trong ngoặc; CRLF chỉ bị trộn EOL. Audit độc lập khuyến nghị chuyển sang CST + `eol` buffer,
   hoặc **tắt quick-fix** trước phát hành nếu không kịp vá (`lsp-quickfix-*.md`).
-- **`visup update` (docs vs code)**: tài liệu mời gọi `visup update [<spec>]` nhưng code tải
-  `channel-<spec>.json`; gọi trần lấy `default_toolchain` dạng **số version** ⇒
-  `channel-0.4.0.json` không tồn tại (404). Release hiện chỉ có `channel-stable.json` và 4 triple
-  `visup`; installer có nhánh `beta/nightly`/2 triple chưa có asset. A0 cần chốt sửa docs hay
-  code trước khi phát hành (`visup-docs-*.md`).
+- **`visup update` (docs vs code)**: docs đã sửa còn **tên kênh** (`stable|beta|nightly`) và
+  cảnh báo gọi trần/`update 0.4.0` ⇒ 404; code vẫn ghép `channel-<spec>.json` từ spec thô và
+  bare update dùng `default_toolchain` dạng số version. Release hiện chỉ có `channel-stable.json`
+  và 4 triple `visup`; installer có nhánh `beta/nightly`/2 triple chưa có asset. A0 cần chốt
+  code có nhận version hay không trước khi phát hành (`visup-docs-*.md`).
 - **Windows CSPRNG host**: `std.crypto.random_bytes` trap `VS0604` trên `psvn` (host Windows
   chưa có CSPRNG); test `stdlib` bỏ ca này trên Windows, cần A0 quyết định có triển khai host
   hay giữ là khoảng trống đã biết.
