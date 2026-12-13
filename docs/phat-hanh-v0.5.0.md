@@ -402,7 +402,8 @@ smoke đỏ ở bước tải/`update` trong ~30 giây đầu thì chờ ~30 gi�
 khối smoke trên đúng máy/arch đó, từ dòng `mktemp`** (mỗi lần chạy lại tự tạo nhà mới —
 bỏ `$T` cũ, dọn nó sau khi xong; nếu buộc tái dùng nhà cũ thì phải bắt đầu lại từ
 `visup update stable`, đừng chạy riêng `default`/assert trên nhà dở) tối đa 3 lần trước
-khi kết luận lỗi thật.
+khi kết luận lỗi thật. Riêng fence Rosetta: chạy lại từ dòng `T64=$(mktemp -d)` và giữ
+nguyên bọc `arch -x86_64 env VISUP_HOME="$T64"` cho mọi lệnh `visup`.
 
 - `ps` (Linux) — chạy **cả khối trong một phiên shell** (`$T`/biến không bền qua phiên khác);
   shim chỉ xác định nhà bằng `VISUP_HOME` rồi mới tới `~/.visup`, và toolchain còn bị
