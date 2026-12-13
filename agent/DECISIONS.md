@@ -10552,3 +10552,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-sqlite-migration.md`: bảng `migration(version PRIMARY KEY, ap_luc)`, `MAX(version)`, transaction cho cả lần áp, ghi version trong cùng transaction, `CREATE TABLE IF NOT EXISTS migration`; migration 1 tạo `note`, migration 2 `ALTER TABLE … ADD COLUMN done`; 8 bẫy (baseline DB cũ, sửa migration đã phát hành, ALTER hạn chế, backfill lô, nhiều writer, backup, kiểu lỏng, PRAGMA bị chặn) + test shell + 4 bài tập.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block trùng byte chương trình đã chạy: lần 1 `truoc=0/sau=2/note=0`, lần 2 `truoc=2/note=1` (dữ liệu giữ); `PRAGMA user_version` ghi bị từ chối (mã SQLite 23) nên dùng bảng.
+
+
+### VD-802 — ST-768: mẫu lỗi ứng dụng đa ngữ (khác chẩn đoán biên dịch) (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: câu hỏi "mã lỗi cấu hình được ngôn ngữ" còn áp cho lỗi **ứng dụng** (`Error`/`Result`), không chỉ chẩn đoán compiler; tài liệu chưa có mẫu tách mã ổn định khỏi câu dịch.
+- **Quyết định**: thêm `chan-doan-da-ngu.md` §7: giữ mã `E_CFG`/`E_AUTH` trong log/CI, catalog `thong_diep(ma, lang)` vi/en/ja, fallback `vi`; dịch **mẫu** không dịch chuỗi đã ghép; nêu rõ không áp cho chẩn đoán biên dịch; link từ `xu-ly-loi.md` §8.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; `VIS_LANG` vẫn chỉ cho `vis explain`.
+- **Bằng chứng**: code block `vis check` xanh, chạy thật in `cần đăng nhập`/`authentication required`/`認証が必要です`/`cần đăng nhập` (fallback fr→vi).

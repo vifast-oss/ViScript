@@ -604,3 +604,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   migration 2 `ALTER TABLE ... ADD COLUMN done`; 8 bẫy + test shell + 4 bài tập.
 - Chạy thật: lần 1 `truoc=0/sau=2/note=0`, lần 2 `truoc=2/note=1`; `PRAGMA user_version` ghi bị
   authorizer từ chối nên dùng bảng.
+
+## 53. Lỗi ứng dụng đa ngữ (ST-768)
+
+- `VD-802`: `chan-doan-da-ngu.md` §7 — mã `E_CFG`/`E_AUTH` ổn định trong log/CI; catalog
+  `thong_diep(ma, lang)` vi/en/ja, fallback `vi`; dịch mẫu, không dịch chuỗi ghép; link từ
+  `xu-ly-loi.md` §8.
+- Chạy thật: 4 ngôn ngữ in đúng, `fr` fallback `vi`.
