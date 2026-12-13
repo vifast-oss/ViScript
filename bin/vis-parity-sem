@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+"""`bin/vis-parity-sem` — kiểm **parity interp ↔ VM** trên toàn bộ fixture `test/sem`.
+
+Mỗi ca có `<ca>.out` (stdout kỳ vọng) hoặc `<ca>.err` (mã lỗi kỳ vọng) được chạy **hai lần**:
+`vis run --no-cache --no-strict-caps --tap --interp` và `… --vm`. Script so **exit code** và
+**stdout** (ca `.out`) hoặc **exit code + mã `VSxxxx` cuối** (ca `.err`); lệch là FAIL, exit 1.
+
+Dùng khi rà soát ổn định ngôn ngữ (không thuộc `gate --fast` vì chạy ~500×2 tiến trình):
+
+    ./bin/vis-parity-sem                 # toàn bộ test/sem
+    ./bin/vis-parity-sem --filter list   # chỉ đường dẫn chứa "list"
+    ./bin/vis-parity-sem --jobs 8        # chạy song song (mặc định 1)
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SEM = ROOT / "test" / "sem"
+CODE = re.compile(r"VS\d{4}")
+TIMEOUT_S = 120
+
+
+def bin_vis() -> Path:
+    p = ROOT / "target" / "debug" / "vis"
+    if not p.exists():
+        sys.exit("vis-parity-sem: chưa có target/debug/vis — chạy `cargo build -p vis-cli` trước")
+    return p
+
+
+def moi_truong() -> dict[str, str]:
+    env = dict(os.environ)
+    # `test/sem` gọi `test-child` trần (xem `lang_it/sem.rs`).
+    env["PATH"] = str(ROOT / "target" / "debug") + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def chay(vis: Path, engine: str, f: Path, env: dict[str, str]) -> tuple[int, str, str]:
+    o = subprocess.run(
+        [str(vis), "run", "--no-cache", "--no-strict-caps", "--tap", engine, str(f)],
+        capture_output=True,
+        text=True,
+        timeout=TIMEOUT_S,
+        env=env,
+    )
+    return o.returncode, o.stdout, o.stderr
+
+
+def kiem(f: Path, vis: Path, env: dict[str, str]) -> str | None:
+    """`None` = parity; ngược lại là mô tả lệch."""
+    la_loi = f.with_suffix(".err").exists()
+    a = chay(vis, "--interp", f, env)
+    b = chay(vis, "--vm", f, env)
+    if la_loi:
+        ma = lambda r: (CODE.findall(r[1] + r[2]) or [None])[-1]  # noqa: E731
+        if (a[0], ma(a)) != (b[0], ma(b)):
+            return f"exit/mã lệch: interp={a[0]}/{ma(a)} vm={b[0]}/{ma(b)}"
+        return None
+    if (a[0], a[1]) != (b[0], b[1]):
+        if a[0] != b[0]:
+            return f"exit lệch: interp={a[0]} vm={b[0]}"
+        return f"stdout lệch:\n  interp={a[1][:200]!r}\n  vm    ={b[1][:200]!r}"
+    return None
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--filter", default="", help="chỉ chạy tệp có đường dẫn chứa chuỗi này")
+    ap.add_argument("--jobs", type=int, default=1, help="số tiến trình song song (mặc định 1)")
+    ap.add_argument("--skip-sqlite", action="store_true", default=True,
+                    help="bỏ nhóm sqlite/ (cần feature sqlite; mặc định bật)")
+    args = ap.parse_args()
+
+    vis = bin_vis()
+    env = moi_truong()
+    ca: list[Path] = []
+    for f in sorted(SEM.rglob("*")):
+        if f.suffix not in (".vis", ".vish"):
+            continue
+        if args.skip_sqlite and "sqlite" in f.parts:
+            continue
+        if args.filter and args.filter not in str(f):
+            continue
+        if not (f.with_suffix(".out").exists() or f.with_suffix(".err").exists()):
+            continue
+        ca.append(f)
+
+    if not ca:
+        print("vis-parity-sem: không có ca nào khớp", file=sys.stderr)
+        return 2
+
+    lech: list[tuple[Path, str]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
+        futs = {ex.submit(kiem, f, vis, env): f for f in ca}
+        for fut in concurrent.futures.as_completed(futs):
+            f = futs[fut]
+            try:
+                loi = fut.result()
+            except subprocess.TimeoutExpired:
+                loi = f"quá {TIMEOUT_S}s"
+            if loi:
+                lech.append((f, loi))
+
+    print(f"parity-sem: {len(ca)} ca, lệch {len(lech)}")
+    for f, loi in lech[:30]:
+        print(f"not ok - {f.relative_to(ROOT)}: {loi}")
+    if lech:
+        print(f"# {len(lech)} ca lệch interp↔VM")
+        return 1
+    print("ok - mọi ca khớp interp↔VM")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

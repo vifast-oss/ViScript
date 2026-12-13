@@ -10945,3 +10945,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   18 → 19, toạ độ khối không đổi.
 - **Bằng chứng**: `cli_it::check::check_hof_lenh_thieu_doi_so_do`; `types_it` 227/227;
   `gate --fast` PASS; `vis-diff 100k` **lech=0**.
+
+### VD-835 — ST-801: khoá parity hai engine trên toàn bộ `test/sem` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: parity interp ↔ VM trước đây chỉ được khoá bằng `vis-diff` (chương trình sinh
+  ngẫu nhiên) và các test lẻ; ~511 fixture `test/sem` chỉ chạy **một** engine (mặc định VM), nên
+  lệch ngữ nghĩa trên fixture thật có thể lọt.
+- **Quyết định**: thêm `bin/vis-parity-sem` — chạy mỗi ca `.out`/`.err` dưới `test/sem` hai lần
+  (`--interp`, `--vm`) với `--no-cache --no-strict-caps --tap`, so **byte stdout** (ca `.out`)
+  hoặc **exit + mã `VSxxxx` cuối** (ca `.err`). Bỏ nhóm `sqlite/` khi thiếu feature; `--filter`
+  và `--jobs` cho rà hẹp/song song; 0 ca khớp ⇒ exit **2** (chống PASS rỗng).
+- **Không đổi**: `gate --fast` (script tốn ~500×2 tiến trình nên là bước rà soát rộng, không
+  thuộc cổng bắt buộc); `VBC1`, `Value`, API-STD.
+- **Bằng chứng**: `./bin/vis-parity-sem --jobs 8` ⇒ **512 ca, lệch 0**; `gate --fast` PASS.
