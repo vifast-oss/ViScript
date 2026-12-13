@@ -76,7 +76,7 @@ Chạy các lệnh build từ thư mục repo của từng máy: `ps` → `/home
 Tạo stage trước:
 
 ```sh
-mkdir -p ~/vislogs/release-v0.5.0/stage/{linux-x64,macos-arm,macos-x64,windows-x64}  # trên từng máy build; trên ps là /home/ps/vislogs/release-v0.5.0/stage/
+mkdir -p ~/vislogs/release-v0.5.0/stage/linux-x64 ~/vislogs/release-v0.5.0/stage/macos-arm ~/vislogs/release-v0.5.0/stage/macos-x64 ~/vislogs/release-v0.5.0/stage/windows-x64  # trên từng máy build; trên ps là /home/ps/vislogs/release-v0.5.0/stage/
 ```
 
 Mỗi host (thay `<host>`/`<triple>`/`<ext>`/`<exe-suffix>` bằng giá trị cụ thể trong bảng ở dưới):
