@@ -1036,8 +1036,9 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
 2. **Pha 2** — chuyển từng nhóm mã (ưu tiên `VS04xx` kiểu, `VS03xx` tên, `VS02xx` cú
    pháp) sang mẫu có tham số; mỗi nhóm có test ba ngôn ngữ.
 3. **Pha 3** — khi đã phủ đủ, mới thêm cấu hình `VIS_LANG`/`vis.toml [diagnostics]` **cho
-   chẩn đoán runtime** và ghi rõ mã nào đã dịch; mã chưa dịch phải báo rõ thay vì lặng lẽ
-   trộn ngôn ngữ. Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain` và `cause`/`fix`
+   chẩn đoán runtime** và ghi rõ mã nào đã dịch; theo `VD-858` mã chưa dịch fallback
+   **im lặng** bằng câu tiếng Việt gốc (không marker `[chưa dịch: vi]`) cho `v0.5.0`.
+   Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain` và `cause`/`fix`
    của `vis check --with-help` (ST-785/ST-792/ST-796), **chưa** dịch `message`/trap runtime.
 
 Trong lúc chờ, `vis explain --lang vi|en|ja` là đường tra cứu **đã có** cho 57 mã; dùng

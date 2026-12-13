@@ -10,9 +10,10 @@
 > 0403/0405/0301/0303 + `BranchMismatch`/`CompareMismatch`/`TraitBoundMissing`/
 > `MatchUndetermined`/`MatchGenericUndetermined`), `ctx_en` 15 ngữ cảnh; `--lang`/
 > `VIS_LANG`/`[diagnostics] lang` áp cho `check` (TAP + JSON) và `run` (kể cả vis.toml).
-> Mặc định `vi` **byte-identical**. Chưa làm: biến thể emitter còn lại fallback tiếng Việt,
-> marker `[chưa dịch: vi]`, và trap runtime `VS05xx` — chờ A0 chốt. Các mục dưới giữ làm
-> lịch sử/lộ trình.
+> Mặc định `vi` **byte-identical**. Chưa làm: biến thể emitter còn lại fallback tiếng Việt
+> và trap runtime `VS05xx` chưa phủ. A0 đã chốt (`VD-858`): fallback **im lặng** — giữ
+> nguyên câu tiếng Việt gốc, **không** gắn marker `[chưa dịch: vi]` cho `v0.5.0`. Các mục
+> dưới giữ làm lịch sử/lộ trình.
 
 ## 1. Hiện trạng trong 4 dòng
 
@@ -96,7 +97,8 @@ Thứ tự ưu tiên (theo tần suất người dùng gặp):
 4. `VS05xx` runtime/trap và `VS06xx` quyền, `VS07xx` gói — sau cùng.
 
 Mỗi nhóm: mẫu vi/en/ja + test ba ngôn ngữ + test fallback. Không dịch mã chưa có mẫu;
-renderer in rõ `[chưa dịch: vi]` thay vì lặng lẽ trộn.
+theo `VD-858` renderer fallback **im lặng** bằng câu tiếng Việt gốc (không marker
+`[chưa dịch: vi]`) cho tới khi phủ đủ `v0.6.0`.
 
 ### Pha 3 — Cấu hình ngôn ngữ
 
