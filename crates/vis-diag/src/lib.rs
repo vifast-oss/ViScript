@@ -20,7 +20,7 @@ pub use books::{
     RUNTIME_CODES, SYNTAX_CODES, TYPE_CODES,
 };
 pub use codes::{code, Code, Lang, Severity};
-pub use explain::{explain_help, severity_label, ExplainHelp};
+pub use explain::{explain_help, long_help, long_labels, severity_label, ExplainHelp, LongHelp};
 pub use render::{render, Diag, DiagLine};
 pub use tra_cuu::{lookup, lookup_str, next_block, next_code_in_block};
 
@@ -285,7 +285,7 @@ mod tests {
         let vi = explain_help(Lang::Vi);
         assert_eq!(
             vi.usage,
-            "dùng: vis explain [--json] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]"
+            "dùng: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]"
         );
         assert_eq!(
             vi.book,
@@ -296,7 +296,7 @@ mod tests {
         let en = explain_help(Lang::En);
         assert_eq!(
             en.usage,
-            "usage: vis explain [--json] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]"
+            "usage: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]"
         );
         assert_eq!(
             en.book,
@@ -307,7 +307,7 @@ mod tests {
         let ja = explain_help(Lang::Ja);
         assert_eq!(
             ja.usage,
-            "使い方: vis explain [--json] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]"
+            "使い方: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]"
         );
         assert_eq!(
             ja.book,

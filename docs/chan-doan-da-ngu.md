@@ -187,3 +187,8 @@ Quy tắc:
 - **Fallback rõ**: ngôn ngữ lạ ⇒ `vi` (như ví dụ), không lỗi — cùng chính sách `vis explain`.
 - **Không dùng mẫu này cho chẩn đoán biên dịch**: `vis check`/`vis run` vẫn tiếng Việt có chủ đích
   cho tới khi có `MsgId` + tham số (xem §3–§4); đừng hứa “đổi `VIS_LANG` là đổi hết”.
+
+> **Cập nhật 2026-12-13 (ST-770/VD-804):** `vis explain --long <mã>` in thêm **Nguyên nhân** +
+> **Cách sửa** cho 6 mã hay gặp (`VS0101`, `VS0204`, `VS0301`, `VS0412`, `VS0414`, `VS0604`) theo
+> `--lang` vi/en/ja; `--json` thêm `cause`/`fix`; `--lang all` in cả ba khối. Mặc định **không đổi**
+> byte, và đây vẫn là sổ mã — chẩn đoán `check`/`run` tiếp tục tiếng Việt cho tới pha `MsgId`.

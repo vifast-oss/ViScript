@@ -181,21 +181,22 @@ fn explain_help_theo_lang() {
     // **ST-315d (VD-291)**: +VS0304 ⇒ 57 mã — chỉ đổi số đếm.
     // **ST-631 (VD-697)**: help nêu thêm `--lang all`.
     // **SỬA KÈM LÝ DO (ST-631/VD-697)**: `--lang all` in vi+en+ja; usage thêm `|all`.
+    // **SỬA KÈM LÝ DO (ST-770/VD-804)**: thêm cờ `--long` (nguyên nhân + cách sửa) vào usage.
     assert_eq!(
         vi,
-        "dùng: vis explain [--json] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]\n\
+        "dùng: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]\n\
          sổ mã: 7 khối, 57 mã — `vis explain --list` in toàn bộ (mã + câu ngắn); `--json` in một dòng máy đọc; `--lang all` in cùng lúc vi/en/ja\n"
     );
     let en = ki(&["explain", "--lang", "en"]);
     assert_eq!(
         en,
-        "usage: vis explain [--json] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]\n\
+        "usage: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]\n\
          code book: 7 blocks, 57 codes — `vis explain --list` prints all (code + short text); `--json` prints one machine-readable line; `--lang all` prints vi/en/ja together\n"
     );
     let ja = ki(&["explain", "--lang", "ja"]);
     assert_eq!(
         ja,
-        "使い方: vis explain [--json] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]\n\
+        "使い方: vis explain [--json] [--long] <VSxxxx> [--lang vi|en|ja|all] | vis explain --list [--json] [--lang vi|en|ja|all]\n\
          コード帳: 7 ブロック、57 コード — `vis explain --list` で全件表示（コード + 短い説明）、`--json` は機械可読な1行、`--lang all` は vi/en/ja を同時に表示\n"
     );
 }

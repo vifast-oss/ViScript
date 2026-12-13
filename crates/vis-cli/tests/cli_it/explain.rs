@@ -250,3 +250,29 @@ fn explain_lang_all_ba_ngon_ngu() {
     assert_eq!(code, 2, "{err}");
     assert!(err.contains("--lang all"), "{err}");
 }
+
+/// **ST-770a (VD-804)** — `--long`: nguyên nhân + cách sửa 3 ngôn ngữ; JSON thêm
+/// `cause`/`fix`; mã chưa có mô tả dài thì chỉ có câu ngắn; `--long --list` là lỗi dùng.
+#[test]
+fn explain_long_co_nguyen_nhan_va_cach_sua() {
+    let (code, text) = vis(&["explain", "--long", "VS0301"]);
+    assert_eq!(code, 0, "{text}");
+    assert!(
+        text.contains("Nguyên nhân:") && text.contains("Cách sửa:"),
+        "{text}"
+    );
+    let (code, en) = vis(&["explain", "--long", "--lang", "en", "VS0301"]);
+    assert_eq!(code, 0, "{en}");
+    assert!(en.contains("Cause:") && en.contains("Fix:"), "{en}");
+    let (code, ja) = vis(&["explain", "--long", "--lang", "ja", "VS0301"]);
+    assert_eq!(code, 0, "{ja}");
+    assert!(ja.contains("原因:") && ja.contains("修正:"), "{ja}");
+    let (code, js) = vis(&["explain", "--long", "--json", "VS0301"]);
+    assert_eq!(code, 0, "{js}");
+    assert!(js.contains("\"cause\"") && js.contains("\"fix\""), "{js}");
+    let (code, js2) = vis(&["explain", "--long", "--json", "VS0110"]);
+    assert_eq!(code, 0, "{js2}");
+    assert!(!js2.contains("\"cause\""), "{js2}");
+    let (code, _) = vis(&["explain", "--long", "--list"]);
+    assert_eq!(code, 2);
+}

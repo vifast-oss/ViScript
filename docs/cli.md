@@ -250,6 +250,7 @@ vis lsp --stdio                   # Language Server cho trình soạn thảo
 
 ```sh
 vis explain VS0412
+vis explain --long VS0301         # thêm Nguyên nhân + Cách sửa (mã hay gặp)
 vis explain VS0412 --lang en
 vis explain VS0412 --lang all    # vi + en + ja cùng lúc
 vis explain --list --json
@@ -260,6 +261,9 @@ vis explain --list --json
   env, giá trị lạ bỏ qua. Biến này **không** đổi chẩn đoán của `vis check`/`vis run`.
 - `--lang all` với một mã in 3 dòng; với `--list` chia 3 khối `# vi`/`# en`/`# ja`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
+- `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;
+  `--json` thêm `cause`/`fix`. Hiện có 6 mã: `VS0101`, `VS0204`, `VS0301`, `VS0412`, `VS0414`,
+  `VS0604`; mã khác giữ câu ngắn. Đây vẫn là **sổ mã**, không dịch chẩn đoán của chương trình.
 - Chẩn đoán của chương trình (`vis check`/`vis run`) hiện in câu chi tiết tiếng Việt;
   xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) trước khi mở `VIS_LANG` cho runtime.
 
