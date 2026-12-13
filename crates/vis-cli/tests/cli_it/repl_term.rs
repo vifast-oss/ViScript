@@ -111,10 +111,7 @@ fn st824_print_khong_lap_va_env() {
     let dong: Vec<&str> = out.lines().collect();
     assert_eq!(dong[0], "5", "print(x) một lần: {out:?}");
     assert_eq!(dong[1], "=> 6 : int", "{out:?}");
-    assert!(
-        dong.iter().any(|l| *l == "x: int"),
-        "env phải có `x: int`: {out:?}"
-    );
+    assert!(dong.contains(&"x: int"), "env phải có `x: int`: {out:?}");
 }
 
 #[test]
