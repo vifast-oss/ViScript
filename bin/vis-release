@@ -575,9 +575,10 @@ if channel:
             "date": "1970-01-01",
             "targets": {},
         }
-    if not (doc.get("version") == ver and isinstance(doc.get("date"), str)):
+    # Placeholder 1970-01-01 (doc mới ở trên) hoặc date hỏng ⇒ đặt hôm nay UTC.
+    if doc.get("date") == "1970-01-01" or not isinstance(doc.get("date"), str):
         import datetime
-        doc["date"] = datetime.datetime.utcnow().strftime("%Y-%m-%d")
+        doc["date"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     if not isinstance(doc.get("targets"), dict):
         doc["targets"] = {}
     url = urlbase.rstrip("/") + "/" + archive

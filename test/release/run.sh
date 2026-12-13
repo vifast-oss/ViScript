@@ -254,6 +254,7 @@ d=json.load(open(sys.argv[1],encoding='utf-8'))
 assert d.get('format')=='visup-channel1'
 assert d.get('channel')=='stable'
 assert isinstance(d.get('version'), str) and d['version']
+assert isinstance(d.get('date'), str) and d['date'] != '1970-01-01' and len(d['date']) == 10, d.get('date')
 tg=d.get('targets')
 assert isinstance(tg, dict) and tg
 for k,v in tg.items():
