@@ -446,13 +446,22 @@ impl Cst {
                     }
                 }
                 let mut out = format!("({op}");
-                if !lhs.is_empty() {
+                if op == ".." || op == "..=" {
+                    // **ST-822/826**: `[..b]` vs `[a..]` phải khác nhau trong sexp ⇒ vế thiếu
+                    // in `_` (CST elems vẫn lossless, chỉ đổi cách hiển thị).
                     out.push(' ');
-                    out.push_str(&lhs);
-                }
-                if !rhs.is_empty() {
+                    out.push_str(if lhs.is_empty() { "_" } else { &lhs });
                     out.push(' ');
-                    out.push_str(&rhs);
+                    out.push_str(if rhs.is_empty() { "_" } else { &rhs });
+                } else {
+                    if !lhs.is_empty() {
+                        out.push(' ');
+                        out.push_str(&lhs);
+                    }
+                    if !rhs.is_empty() {
+                        out.push(' ');
+                        out.push_str(&rhs);
+                    }
                 }
                 out.push(')');
                 out

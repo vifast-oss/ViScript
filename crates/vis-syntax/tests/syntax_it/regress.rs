@@ -68,3 +68,20 @@ fn r01b_chuoi_tho_nhieu_dong() {
         (3, 1)
     );
 }
+
+/// **ST-822/ST-826** — sexp của range thiếu vế trong `[]` phải **phân biệt** `[..2]` với `[2..]`
+/// (trước đây cả hai in `(.. 2)`).
+#[test]
+fn r03_sexp_range_thieu_ve_trong_index() {
+    for (src, mong) in [
+        ("xs[..2]\n", "(index xs (.. _ 2))"),
+        ("xs[2..]\n", "(index xs (.. 2 _))"),
+        ("xs[..]\n", "(index xs (.. _ _))"),
+        ("xs[1..2]\n", "(index xs (.. 1 2))"),
+        ("xs[1..=2]\n", "(index xs (..= 1 2))"),
+    ] {
+        let out = parse(src, Mode::Script);
+        assert!(out.diagnostics.is_empty(), "{src:?}: {:?}", out.diagnostics);
+        assert_eq!(out.cst.sexp_expr().as_deref(), Some(mong), "{src:?}");
+    }
+}
