@@ -3,7 +3,15 @@
 //!
 //! Mỗi dòng nhập được thử trên **bản nháp** gồm các dòng đã commit; chỉ commit khi nạp +
 //! kiểm kiểu + chạy sạch. Lượt lỗi in chẩn đoán ra stderr và **không** làm mất trạng thái trước.
-//! Lệnh phiên: `:help`, `:type <expr>`, `:reset`, `:quit`.
+//! Lệnh phiên: `:help`, `:type <expr>`, `:doc`, `:env`, `:load <tệp>`, `:reset`, `:quit`.
+//!
+//! **ST-824 (REPL v2)**:
+//! - Nhập **đa dòng** tự động: dòng kết thúc `:` hoặc còn ngoặc chưa đóng (lexer quyết,
+//!   bỏ qua chuỗi/comment) ⇒ chờ tới dòng trống; `do_sau > 0` chờ tới khi đóng ngoặc.
+//! - Biểu thức trần in `=> <giá trị> : <kiểu>` (không in `()`).
+//! - Prefix phiên chỉ giữ **khai báo + `let`/`var`/gán**; câu lệnh biểu thức (`print`, I/O)
+//!   chạy **một lần**, không lặp lại ở lượt sau.
+//! - `:env` liệt kê tên/kiểu tĩnh; `:load <tệp>` nộp cả tệp như một khối nguyên tử.
 //!
 //! **ST-310b (VD-285)**:
 //! - TTY thật ⇒ mặc định dùng `vish-edit` (`read_line_from`) để soạn dòng; Ctrl-C thoát **130**.
@@ -68,8 +76,12 @@ enum SuKien {
 
 #[derive(Default)]
 struct Phien {
-    committed: String,
-    committed_out: String,
+    /// Chỉ khai báo + ràng buộc (`let`/`var`/gán) — **không** chứa câu lệnh dùng một lần.
+    prefix: String,
+    /// stdout của việc chạy riêng `prefix` (để trừ khỏi stdout candidate).
+    prefix_out: String,
+    /// `(Loaded, CheckOutput)` của `prefix` cho `:env` (không chạy lại mỗi lượt).
+    cache: Option<(modules::Loaded, vis_types::CheckOutput)>,
 }
 
 fn help() -> Vec<&'static str> {
@@ -77,6 +89,8 @@ fn help() -> Vec<&'static str> {
         ":help          trợ giúp",
         ":type <expr>   in kiểu tĩnh của biểu thức",
         ":doc <tên>     in chữ ký std/builtin/method (vd :doc str.split, :doc map.entries)",
+        ":env           liệt kê tên + kiểu tĩnh của phiên",
+        ":load <tệp>    nộp cả tệp như một khối (không in giá trị cuối)",
         ":reset         xoá trạng thái phiên",
         ":quit          thoát",
     ]
@@ -132,8 +146,190 @@ fn su_kien_loi_runtime(d: &Diagnostic) -> SuKien {
     })
 }
 
+/// **ST-824** — trạng thái gom khối từ buffer chờ (lexer quyết, không tự đếm tay).
+struct TrangThaiKhoi {
+    /// Độ sâu ngoặc `([{` còn mở (`set{` tính là `{`).
+    do_sau: i32,
+    /// Còn chuỗi ba nháy (`"""`/`r"""`) chưa đóng.
+    chuoi_nhieu_dong: bool,
+    /// Dòng vừa đọc mở/đang trong khối thụt (`fn …:` …) — chờ dòng trống.
+    trong_khoi: bool,
+}
+
+fn phan_tich_khoi(pending: &str, dang_trong_khoi: bool) -> TrangThaiKhoi {
+    let out = vis_syntax::lex(pending, vis_syntax::Mode::Script);
+    let mut do_sau: i32 = 0;
+    let mut cuoi: Option<&vis_syntax::Token> = None;
+    for t in &out.tokens {
+        if t.kind == vis_syntax::Kind::SetLbrace
+            || t.is_punct("(")
+            || t.is_punct("[")
+            || t.is_punct("{")
+        {
+            do_sau += 1;
+        } else if t.is_punct(")") || t.is_punct("]") || t.is_punct("}") {
+            do_sau -= 1;
+        }
+        if !matches!(
+            t.kind,
+            vis_syntax::Kind::Comment
+                | vis_syntax::Kind::DocComment
+                | vis_syntax::Kind::Newline
+                | vis_syntax::Kind::Indent
+                | vis_syntax::Kind::Dedent
+                | vis_syntax::Kind::Eof
+        ) {
+            cuoi = Some(t);
+        }
+    }
+    // Chuỗi ba nháy chưa đóng ⇒ lexer báo VS0101/VS0108 tại chỗ mở.
+    let chuoi_nhieu_dong = out
+        .diagnostics
+        .iter()
+        .any(|d| matches!(d.code.short, "VS0101" | "VS0108"));
+    // Latch khối thụt bằng `:` cuối ở độ sâu 0 (không dựa Indent/Dedent: lexer tự đóng ở EOF).
+    let trong_khoi = dang_trong_khoi || (do_sau == 0 && cuoi.is_some_and(|t| t.is_punct(":")));
+    TrangThaiKhoi {
+        do_sau,
+        chuoi_nhieu_dong,
+        trong_khoi,
+    }
+}
+
+/// **ST-824** — in giá trị biểu thức: chuỗi bọc nháy kép, còn lại `Value::show()`.
+fn hien_gia_tri(v: &vis_core::Value) -> String {
+    match v {
+        vis_core::Value::Str(s) => format!("{s:?}"),
+        other => other.show(),
+    }
+}
+
 impl Phien {
-    /// Xử lý một dòng. Trả `(sự kiện, còn tiếp?)`.
+    /// Xử lý **một khối mã** đã gom xong (một dòng đủ, đa dòng, hoặc `:load`).
+    fn xu_ly_khoi(&mut self, khoi: &str, in_gia_tri: bool) -> Vec<SuKien> {
+        let khoi = vis_syntax::lex::normalize_source(khoi);
+        if khoi.trim().is_empty() {
+            return Vec::new();
+        }
+        let moc = self.prefix.len();
+        let mut candidate = self.prefix.clone();
+        candidate.push_str(&khoi);
+        if !candidate.ends_with('\n') {
+            candidate.push('\n');
+        }
+        let (loaded, checked) = match nap_va_kiem(&candidate) {
+            Ok(x) => x,
+            Err(ev) => return ev,
+        };
+        let out = vis_interp::run(&candidate, &loaded.hir, &loaded.symbols, &loaded.types, &[]);
+        if !out.is_clean() || out.exit != 0 {
+            if out.is_clean() {
+                return vec![SuKien::Loi(format!(
+                    "vis repl: chương trình thoát {}",
+                    out.exit
+                ))];
+            }
+            return out.diagnostics.iter().map(su_kien_loi_runtime).collect();
+        }
+        let extra = out
+            .stdout
+            .strip_prefix(self.prefix_out.as_str())
+            .unwrap_or(out.stdout.as_str());
+        let mut ev = Vec::new();
+        if !extra.is_empty() {
+            ev.push(SuKien::Ra(extra.to_string()));
+        }
+        // **ST-824**: tự in biểu thức cấp tệp **cuối của khối này** (không phải của prefix).
+        let cuoi_la_expr =
+            loaded.hir.stmts.last().is_some_and(|st| {
+                st.span().start >= moc && matches!(st, vis_hir::hir::HStmt::Expr(_))
+            });
+        if in_gia_tri && cuoi_la_expr {
+            if let Some(v) = &out.value {
+                if !matches!(v, vis_core::Value::Unit) {
+                    let ty = checked
+                        .file_expr_types
+                        .last()
+                        .cloned()
+                        .unwrap_or(Type::Unit);
+                    ev.push(SuKien::RaDong(format!(
+                        "=> {} : {}",
+                        hien_gia_tri(v),
+                        loaded.types.show(&ty)
+                    )));
+                }
+            }
+        }
+        // Cắt lát **bền**: item tệp chính + `let`/`var`/gán của khối này.
+        let mut lat: Vec<(usize, usize)> = Vec::new();
+        for (i, it) in loaded.hir.items.iter().enumerate() {
+            if loaded.item_rel.get(i).map(|r| r.as_str()) != Some("-") {
+                continue;
+            }
+            let sp = it.span();
+            if sp.start >= moc {
+                lat.push((sp.start, sp.end));
+            }
+        }
+        for st in &loaded.hir.stmts {
+            let sp = st.span();
+            if sp.start >= moc
+                && matches!(
+                    st,
+                    vis_hir::hir::HStmt::Let { .. }
+                        | vis_hir::hir::HStmt::Var { .. }
+                        | vis_hir::hir::HStmt::Assign { .. }
+                )
+            {
+                lat.push((sp.start, sp.end));
+            }
+        }
+        lat.sort();
+        if lat.is_empty() {
+            if self.cache.is_none() {
+                self.cache = Some((loaded, checked));
+            }
+            return ev;
+        }
+        let mut prefix_moi = self.prefix.clone();
+        for (a, b) in &lat {
+            if let Some(t) = candidate.get(*a..*b) {
+                prefix_moi.push_str(t);
+                if !t.ends_with('\n') {
+                    prefix_moi.push('\n');
+                }
+            }
+        }
+        if prefix_moi == self.prefix {
+            if self.cache.is_none() {
+                self.cache = Some((loaded, checked));
+            }
+            return ev;
+        }
+        // **Chốt độc**: prefix mới phải chạy sạch **riêng**; nếu không, giữ prefix cũ.
+        match nap_va_kiem(&prefix_moi) {
+            Ok((l2, c2)) => {
+                let o2 = vis_interp::run(&prefix_moi, &l2.hir, &l2.symbols, &l2.types, &[]);
+                if o2.is_clean() && o2.exit == 0 {
+                    self.prefix = prefix_moi;
+                    self.prefix_out = o2.stdout;
+                    self.cache = Some((l2, c2));
+                } else {
+                    ev.push(SuKien::Loi(
+                        "vis repl: khai báo của lượt này phụ thuộc câu lệnh dùng một lần — không giữ được trạng thái; phần trước giữ nguyên"
+                            .to_string(),
+                    ));
+                }
+            }
+            Err(_) => ev.push(SuKien::Loi(
+                "vis repl: khai báo của lượt này không chạy độc lập được — giữ trạng thái trước"
+                    .to_string(),
+            )),
+        }
+        ev
+    }
+
+    /// Lệnh `:` hoặc một dòng đủ (tương thích đường cũ).
     fn xu_ly(&mut self, line: &str) -> (Vec<SuKien>, bool) {
         if let Some(cmd) = line.trim().strip_prefix(':') {
             let (ten, rest) = cmd.split_once(char::is_whitespace).unwrap_or((cmd, ""));
@@ -149,8 +345,9 @@ impl Phien {
                     )
                 }
                 "reset" => {
-                    self.committed.clear();
-                    self.committed_out.clear();
+                    self.prefix.clear();
+                    self.prefix_out.clear();
+                    self.cache = None;
                     return (
                         vec![SuKien::RaDong("(đã xoá trạng thái)".to_string())],
                         true,
@@ -177,6 +374,82 @@ impl Phien {
                         ),
                     };
                 }
+                // **ST-824**: liệt kê tên + kiểu tĩnh (không chạy, không hiệu ứng).
+                "env" => {
+                    let Some((l, c)) = &self.cache else {
+                        return (vec![SuKien::RaDong("(phiên trống)".to_string())], true);
+                    };
+                    let mut dong: Vec<String> = Vec::new();
+                    for (n, ty) in &c.item_types {
+                        dong.push(format!("{n}: {}", l.types.show(ty)));
+                    }
+                    // Ràng buộc chưa chú thích kiểu: một lượt thăm dò **không chạy** — ghép
+                    // tên thành biểu thức trần cuối prefix, lấy `file_expr_types` cuối.
+                    let mut can_suy: Vec<(String, String)> = Vec::new(); // (nhãn, tên)
+                    for st in &l.hir.stmts {
+                        match st {
+                            vis_hir::hir::HStmt::Let { pat, ty, .. } => {
+                                for n in ten_trong_pat(pat) {
+                                    match ty {
+                                        Some(t) => dong.push(format!("{n}: {}", l.types.show(t))),
+                                        None => can_suy.push((n.clone(), n)),
+                                    }
+                                }
+                            }
+                            vis_hir::hir::HStmt::Var { name, ty, .. } => match ty {
+                                Some(t) => dong.push(format!("var {name}: {}", l.types.show(t))),
+                                None => can_suy.push((format!("var {name}"), name.clone())),
+                            },
+                            _ => {}
+                        }
+                    }
+                    if !can_suy.is_empty() {
+                        let mut probe = self.prefix.clone();
+                        for (_, n) in &can_suy {
+                            probe.push_str(n);
+                            probe.push('\n');
+                        }
+                        if let Ok((l3, c3)) = nap_va_kiem(&probe) {
+                            let k = can_suy.len();
+                            let tys = &c3.file_expr_types;
+                            let bat_dau = tys.len().saturating_sub(k);
+                            for (i, (nhan, _)) in can_suy.iter().enumerate() {
+                                let t = tys
+                                    .get(bat_dau + i)
+                                    .map(|t| l3.types.show(t))
+                                    .unwrap_or_else(|| "_".to_string());
+                                dong.push(format!("{nhan}: {t}"));
+                            }
+                        } else {
+                            for (nhan, _) in &can_suy {
+                                dong.push(format!("{nhan}: _"));
+                            }
+                        }
+                    }
+                    if dong.is_empty() {
+                        dong.push("(phiên trống)".to_string());
+                    }
+                    return (dong.into_iter().map(SuKien::RaDong).collect(), true);
+                }
+                // **ST-824**: nộp cả tệp như **một** khối nguyên tử; không in giá trị cuối.
+                "load" => {
+                    let path = rest.trim();
+                    if path.is_empty() {
+                        return (
+                            vec![SuKien::Loi("vis repl: :load cần đường dẫn tệp".to_string())],
+                            true,
+                        );
+                    }
+                    return match std::fs::read_to_string(path) {
+                        Err(e) => (
+                            vec![SuKien::Loi(format!(
+                                "vis repl: không đọc được `{path}`: {e}"
+                            ))],
+                            true,
+                        ),
+                        Ok(text) => (self.xu_ly_khoi(&text, false), true),
+                    };
+                }
                 "type" | "t" => {
                     let expr = rest.trim();
                     if expr.is_empty() {
@@ -185,11 +458,11 @@ impl Phien {
                             true,
                         );
                     }
-                    let src = format!("{}let __repl_type = {expr}\n", self.committed);
+                    let src = format!("{}let __repl_type = {expr}\n", self.prefix);
                     return match nap_va_kiem(&src) {
-                        Ok((_l, c)) => {
+                        Ok((l, c)) => {
                             let ty = c.types_of_expr.last().cloned().unwrap_or(Type::Unit);
-                            (vec![SuKien::RaDong(ty.to_string())], true)
+                            (vec![SuKien::RaDong(l.types.show(&ty))], true)
                         }
                         Err(ev) => (ev, true),
                     };
@@ -207,39 +480,44 @@ impl Phien {
         if line.trim().is_empty() {
             return (Vec::new(), true);
         }
-        let candidate = format!("{}{line}\n", self.committed);
-        let (loaded, _checked) = match nap_va_kiem(&candidate) {
-            Ok(x) => x,
-            Err(ev) => return (ev, true),
-        };
-        let out = vis_interp::run(&candidate, &loaded.hir, &loaded.symbols, &loaded.types, &[]);
-        if !out.is_clean() || out.exit != 0 {
-            if out.is_clean() {
-                return (
-                    vec![SuKien::Loi(format!(
-                        "vis repl: chương trình thoát {}",
-                        out.exit
-                    ))],
-                    true,
-                );
-            }
-            return (
-                out.diagnostics.iter().map(su_kien_loi_runtime).collect(),
-                true,
-            );
-        }
-        let extra = out
-            .stdout
-            .strip_prefix(self.committed_out.as_str())
-            .unwrap_or(out.stdout.as_str());
-        let mut ev = Vec::new();
-        if !extra.is_empty() {
-            ev.push(SuKien::Ra(extra.to_string()));
-        }
-        self.committed = candidate;
-        self.committed_out = out.stdout;
-        (ev, true)
+        (self.xu_ly_khoi(line, true), true)
     }
+}
+
+/// Tên ràng buộc của một pattern ở mức đơn giản (`Bind` + duyệt con); `_` bị bỏ.
+fn ten_trong_pat(p: &vis_hir::hir::HPat) -> Vec<String> {
+    use vis_hir::hir::HPat::*;
+    let mut out = Vec::new();
+    match p {
+        Wild { .. } | Lit { .. } | Range { .. } | Rest { .. } => {}
+        Bind { name, .. } => out.push(name.clone()),
+        Tuple { items, .. } | List { items, .. } => {
+            for it in items {
+                out.extend(ten_trong_pat(it));
+            }
+            if let List { rest: Some(r), .. } = p {
+                out.extend(ten_trong_pat(r));
+            }
+        }
+        Record { fields, .. } => {
+            for (_, v) in fields {
+                if let Some(v) = v {
+                    out.extend(ten_trong_pat(v));
+                }
+            }
+        }
+        Or { alts, .. } => {
+            if let Some(a) = alts.first() {
+                out.extend(ten_trong_pat(a));
+            }
+        }
+        Ctor { args, .. } => {
+            for a in args {
+                out.extend(ten_trong_pat(a));
+            }
+        }
+    }
+    out
 }
 
 /// Đầu ra có thể chuyển giữa văn bản và khung ViTerm mà **không** rải nhánh ở nơi gọi.
@@ -345,14 +623,23 @@ pub fn run_with<R: BufRead, W: Write, E: Write>(
         writeln!(err, "vis repl — gõ :help để xem lệnh")?;
     }
     let mut phien = Phien::default();
+    let mut pending = String::new();
+    let mut trong_khoi = false;
     let mut ma = 0;
     loop {
         let line = if interactive {
-            match read_line_from(input, err, "vis> ", &mut history)? {
+            let prompt = if pending.is_empty() { "vis> " } else { "... " };
+            match read_line_from(input, err, prompt, &mut history)? {
                 Outcome::Line(l) => l,
                 Outcome::Interrupted => {
-                    ma = 130;
-                    break;
+                    if pending.is_empty() {
+                        ma = 130;
+                        break;
+                    }
+                    // **ST-824**: Ctrl-C giữa khối ⇒ xoá buffer, tiếp tục phiên.
+                    pending.clear();
+                    trong_khoi = false;
+                    continue;
                 }
                 Outcome::Eof => break,
             }
@@ -363,12 +650,50 @@ pub fn run_with<R: BufRead, W: Write, E: Write>(
             }
             buf.trim_end_matches(['\r', '\n']).to_string()
         };
-        let (su_kien, tiep) = phien.xu_ly(&line);
+        if pending.is_empty() {
+            let t = line.trim();
+            if t.starts_with(':') {
+                let (su_kien, tiep) = phien.xu_ly(t);
+                for ev in su_kien {
+                    ghi_su_kien(&mut ra, err, format, ev)?;
+                }
+                if !tiep {
+                    break;
+                }
+                continue;
+            }
+            if t.is_empty() {
+                continue;
+            }
+        }
+        pending.push_str(&line);
+        pending.push('\n');
+        let tt = phan_tich_khoi(&pending, trong_khoi);
+        if line.trim().is_empty() && trong_khoi && tt.do_sau <= 0 && !tt.chuoi_nhieu_dong {
+            let su_kien = phien.xu_ly_khoi(&pending, true);
+            for ev in su_kien {
+                ghi_su_kien(&mut ra, err, format, ev)?;
+            }
+            pending.clear();
+            trong_khoi = false;
+            continue;
+        }
+        if tt.do_sau > 0 || tt.chuoi_nhieu_dong || tt.trong_khoi {
+            trong_khoi = tt.trong_khoi;
+            continue;
+        }
+        let su_kien = phien.xu_ly_khoi(&pending, true);
         for ev in su_kien {
             ghi_su_kien(&mut ra, err, format, ev)?;
         }
-        if !tiep {
-            break;
+        pending.clear();
+        trong_khoi = false;
+    }
+    // **ST-824**: pipe/TTY đóng khi buffer còn ⇒ nộp nốt (pipe thường không có dòng trống cuối).
+    if !pending.trim().is_empty() {
+        let su_kien = phien.xu_ly_khoi(&pending, true);
+        for ev in su_kien {
+            ghi_su_kien(&mut ra, err, format, ev)?;
         }
     }
     ra.ket_thuc()?;

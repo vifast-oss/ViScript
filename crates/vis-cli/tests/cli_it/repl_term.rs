@@ -76,3 +76,61 @@ fn format_la_la_loi_dung_exit_2() {
     assert!(err.contains("--format"), "{err:?}");
     assert!(err.contains("text|viterm"), "{err:?}");
 }
+
+// ---------------------------------------------------------------------------
+// **ST-824** — REPL v2: nhập đa dòng, tự in giá trị, `:env`/`:load`.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn st824_da_dong_va_tu_in_gia_tri() {
+    let (ma, out, err) = chay_vis(
+        &["repl"],
+        "fn f(x: int) -> int:\n    x + 1\n\nprint(f(4))\nf(5)\n1 + 2\n\"hi\"\n:quit\n",
+    );
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(
+        out, "5\n=> 6 : int\n=> 3 : int\n=> \"hi\" : str\n",
+        "stdout: {out:?} stderr: {err:?}"
+    );
+}
+
+#[test]
+fn st824_ngoac_mo_va_khoi_khong_loi() {
+    let (ma, out, err) = chay_vis(
+        &["repl"],
+        "print(1 +\n2)\nif true:\n    print(9)\n\n:quit\n",
+    );
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(out, "3\n9\n", "stdout: {out:?}");
+}
+
+#[test]
+fn st824_print_khong_lap_va_env() {
+    let (ma, out, err) = chay_vis(&["repl"], "let x = 5\nprint(x)\nx + 1\n:env\n:quit\n");
+    assert_eq!(ma, 0, "stderr: {err}");
+    let dong: Vec<&str> = out.lines().collect();
+    assert_eq!(dong[0], "5", "print(x) một lần: {out:?}");
+    assert_eq!(dong[1], "=> 6 : int", "{out:?}");
+    assert!(
+        dong.iter().any(|l| *l == "x: int"),
+        "env phải có `x: int`: {out:?}"
+    );
+}
+
+#[test]
+fn st824_load_tep_nguyen_tu() {
+    let d = std::env::temp_dir().join(format!("vis-repl-load-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tạo thư mục");
+    let f = d.join("nap.vis");
+    std::fs::write(
+        &f,
+        "fn double(n: int) -> int:\n    n * 2\n\nlet y = 7\nprint(double(y))\n",
+    )
+    .expect("ghi tệp");
+    let input = format!(":load {}\ny\ndouble(3)\n:quit\n", f.display());
+    let (ma, out, err) = chay_vis(&["repl"], &input);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(out, "14\n=> 7 : int\n=> 6 : int\n", "stdout: {out:?}");
+    let _ = std::fs::remove_dir_all(&d);
+}
