@@ -10528,3 +10528,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-phan-trang-api.md`: server 3 trang `{items, next}` + client `get_json_timeout` lặp tới `next == ""`, trần 10 trang, `get_path_list`/`as_int`, dừng và báo lỗi khi một trang lỗi; 8 bẫy (`next: null`, URL tương đối với `url.join`, SSRF/host lạ, next trùng URL, cursor mờ, retry không nhân đôi, rate limit, phần tử trùng biên); test shell + 4 bài tập.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: code block server/client `vis check` xanh và trùng byte chương trình đã chạy: `[1, 2, 3, 4, 5]`, `15`.
+
+
+### VD-799 — ST-765: hướng dẫn xác thực webhook bằng HMAC-SHA256 (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: webhook công khai có thể bị giả mạo/phát lại; tài liệu bảo mật chỉ nêu `hmac_sha256`/`ct_eq` mà chưa có mẫu đầu-cuối.
+- **Quyết định**: thêm `docs/huong-dan-webhook-hmac.md`: ký `HMAC-SHA256(secret, X-Timestamp + "." + body_thô)`, kiểm đủ header → lệch ≤ 300 s → `ct_eq`, mọi nhánh trả cùng `401` + `không xác thực được`; secret qua `env.require`; 8 bẫy (proxy đổi body, re-encode JSON, lệch đồng hồ, replay, xoay secret, hex hoa/thường, log, 8 MiB) + test shell + 4 bài tập.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block `vis check` xanh; chạy thật `WEBHOOK_SECRET=abc`: chữ ký đúng ⇒ `200`, sai/ts cũ/thiếu header ⇒ `401`.

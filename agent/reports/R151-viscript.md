@@ -583,3 +583,9 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   lặp tới `next == ""`, trần 10 trang, `get_path_list`/`as_int`, dừng và báo lỗi khi một trang lỗi;
   8 bẫy (`next: null`, URL tương đối, SSRF, next trùng, cursor, retry, rate limit, trùng biên).
 - Chạy thật: `[1, 2, 3, 4, 5]`, `15`; code block trùng byte chương trình.
+
+## 50. Xác thực webhook bằng HMAC-SHA256 (ST-765)
+
+- `VD-799`: `docs/huong-dan-webhook-hmac.md` — ký `HMAC-SHA256(secret, ts + "." + body_thô)`,
+  cửa sổ 300 s, `ct_eq`, mọi nhánh `401` cùng câu, secret qua `env.require`; 8 bẫy + test shell.
+- Chạy thật: chữ ký đúng `200`; sai/ts cũ/thiếu header `401`.

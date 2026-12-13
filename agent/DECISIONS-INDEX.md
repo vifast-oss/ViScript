@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-763`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **787** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **788** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -801,3 +801,4 @@
 | VD-796 | ST-762: `fs.replace` — đổi tên ghi đè đích (Agent 0, 2026-12-13) | đã chốt | 10508 |
 | VD-797 | ST-763: hướng dẫn nhập CSV vào SQLite bằng một transaction (Agent 0, 2026-12-13) | đã chốt | 10517 |
 | VD-798 | ST-764: hướng dẫn gọi API phân trang an toàn (Agent 0, 2026-12-13) | đã chốt | 10525 |
+| VD-799 | ST-765: hướng dẫn xác thực webhook bằng HMAC-SHA256 (Agent 0, 2026-12-13) | đã chốt | 10533 |
