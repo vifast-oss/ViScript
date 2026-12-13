@@ -107,6 +107,10 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   và `Unknown` lồng được carve (không kiểm lại lúc instantiation — nợ chung của tyck generic);
   `[1].map((x: float) => x)` bị chối (coerce không ép `int` biến → `float`, nhất quán lời gọi
   thường). Audit độc lập: `hof-review-muse.md`.
+- **LSP quick-fix `VS0402` (ST-826)**: bản hiện tại dò chuỗi thuần nên có thể sinh mã hỏng với
+  arm nhiều dòng, comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách, hoặc `match`
+  trong ngoặc; CRLF chỉ bị trộn EOL. Audit độc lập khuyến nghị chuyển sang CST + `eol` buffer,
+  hoặc **tắt quick-fix** trước phát hành nếu không kịp vá (`lsp-quickfix-*.md`).
 - **Windows CSPRNG host**: `std.crypto.random_bytes` trap `VS0604` trên `psvn` (host Windows
   chưa có CSPRNG); test `stdlib` bỏ ca này trên Windows, cần A0 quyết định có triển khai host
   hay giữ là khoảng trống đã biết.
