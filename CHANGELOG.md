@@ -3,29 +3,32 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## v0.5.0 — 2026-12-14 (chưa phát hành; tag/release PAUSED theo `VD-600`/`VD-640`)
+## v0.5.0 — 2026-12-14 (chưa phát hành; tag/release PAUSED theo `VD-600`/`VD-640`; API-STD 419/27; dự kiến 13 asset khi mở khoá)
 
 - **`list[float]` rỗng `.sum()`** (`ST-811`): trả `0.0` qua remap nội bộ `$sum_float`;
   ghi ngược `push` chỉ ở câu lệnh độc lập (K3); `VBC1` giữ `VERSION = 2`.
 - **`const` nâng `Option` một lớp** (`ST-812`): `const X: T? = value` chạy tyck/interp/
   frame/codegen như `let`.
-- **`vis-diff` mở rộng** (`ST-813`): sinh ca nhóm generic, dyn dispatch, `Option`/`Result`.
+- **`vis-diff` mở rộng** (`ST-813`): sinh ca nhóm generic, dyn dispatch, `Option`/`Result`;
+  đóng 4 nợ SO-NO (`252 = 0/246/0/5/1`).
 - **Phương thức lõi `Option`/`Result`** (`ST-814`/`ST-815`, `VD-846`): 20 hàm
   (`is_some/is_none/unwrap_or/unwrap_or_else/map/and_then/filter/ok_or/expect` cho
   `Option`; `is_ok/is_err/ok/err/unwrap_or*/map/map_err/and_then/context/expect` cho
   `Result`), tyck contextual + LSP completion; runtime trap `VS0501` cho `expect`.
   `unwrap_or_else` buộc closure trả cùng `T` (`dcf55035`), chấp nhận promotion
-  `U → U?` và nới cụ thể → `dyn Trait` (`0f0a6527`); mọi HOF kiểm **tham số**
-  closure/hàm với phần tử (`be1f29ed`) — đóng lỗ hổng `and_then`/`map_err` và
-  non-fn `filter`/`any`/`all`/`find`.
+  `U → U?` và nới cụ thể → `dyn Trait` (`0f0a6527`); các HOF phổ biến (`map`/`and_then`/`map_err`/`filter`/`any`/`all`/`find`)
+  kiểm **tham số** closure/hàm với phần tử (`be1f29ed`) — đóng lỗ hổng `and_then`/`map_err`
+  và non-fn; còn carve generic/`Unknown` (không kiểm lại lúc instantiation).
 - **`bytes` sugar R5c** (`ST-816`): `b.hex()/to_str()/slice()` chạy hai engine.
 - **Pipe `|>` đa đối số + `_`** (`ST-817`, `VD-850`): `x |> f(a,b)`, `x |> f(a,_,b)`;
   pipe trần vào hàm **0 đối số** là lỗi tĩnh `VS0401` (`807b1347`), không trap runtime.
 - **`with` lồng đường dẫn** (`ST-818`, `VD-851`): `a with b.c.d: 1`.
-- **Format spec mở rộng** (`ST-819`, `VD-852`): căn/fill, `0`, `,`, `x/X/b/o`.
+- **Format spec mở rộng** (`ST-819`, `VD-852`): căn/fill, `0`, `,`, `x/X/b/o`; spec rỗng/sai
+  bị chối + allowlist (`26468478`).
 - **Nối dòng `.method()`** (`ST-820`, `VD-853`): `xs\n    .filter(...)`.
 - **`in`/`not in`** (`ST-821`, `VD-854`): list/set/map/str/range, `VS0412/0414/0416`.
-- **Cắt lát `xs[a..b]`** (`ST-822`, `VD-855`): `..b`/`a..`/`a..=b`, list/str/bytes.
+- **Cắt lát `xs[a..b]`** (`ST-822`, `VD-855`): `..b`/`a..`/`a..=b`, list/str/bytes; `[..=b]`
+  với `b < -len` trả rỗng (`34c88d8a`), sexp `_` (`129933e1`).
 - **`Config()` toàn mặc định + unit variant theo kiểu đích** (`ST-823`, `VD-856`).
 - **REPL v2** (`ST-824`, `VD-857`): nhập đa dòng, tự in `=> v : T`, `print` không lặp,
   `:env`/`:load`.
