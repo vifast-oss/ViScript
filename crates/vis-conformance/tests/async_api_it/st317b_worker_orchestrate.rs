@@ -722,7 +722,8 @@ fn w18_frame_w1_main_ghi_nhieu_var_roi_await() {
 // Oracle = interp (`VD-51`: `var` ghi ô, `let`/tạm trả list mới).
 // ---------------------------------------------------------------------------
 
-/// (a)+(b) `#208`: push là **biểu thức cuối** của `async fn` ⇒ có `Assign` ô global.
+/// (a)+(b) `#208`: push là **biểu thức cuối** của `async fn` ⇒ vẫn là **câu lệnh** (`HStmt::Expr`)
+/// nên ghi ô — **ST-811 (K3)** giữ ngữ nghĩa này ở cả 3 engine (`cau` + `tra_gia_tri`).
 /// W=1 cả 2 engine + **frame** (đường production `vis run --workers 1`).
 const PUSH_VAR_DUOI: &str = r#"var xs = [1]
 
@@ -750,7 +751,7 @@ fn w19_push_var_bieu_thuc_cuoi() {
     so_khop(&fi, &fv, "push var frame W=1");
 }
 
-/// (c) hàm **sync** — loại trừ task/frame khỏi phương trình.
+/// (c) hàm **sync** — loại trừ task/frame khỏi phương trình (push vẫn là câu lệnh, K3 giữ ghi ô).
 const PUSH_VAR_SYNC: &str = r#"var xs = [1]
 fn them(): xs.push(2)
 fn main():
@@ -783,7 +784,8 @@ fn w21_push_let_khong_ghi_lai() {
     so_khop(&i, &v, "push let");
 }
 
-/// (e) `let y = xs.push(2)` trên `var xs` ⇒ **cả hai** `[1, 2]`.
+/// (e) `let y = xs.push(2)` trên `var xs` ⇒ **ST-811 (K3)**: `xs` **không** đổi (`[1]`),
+/// `y` là list mới `[1, 2]`.
 const PUSH_VAR_GAN: &str = r#"fn main():
     var xs = [1]
     let y = xs.push(2)
@@ -795,8 +797,8 @@ fn w22_push_var_trong_let() {
     let a = anh(PUSH_VAR_GAN);
     let i = interp(PUSH_VAR_GAN, &a, 1);
     let v = vm(PUSH_VAR_GAN, &a, 1);
-    assert_eq!(i.stdout, "[1, 2]\n[1, 2]\n");
-    assert_eq!(v.stdout, "[1, 2]\n[1, 2]\n", "VM: {:?}", v.diagnostics);
+    assert_eq!(i.stdout, "[1]\n[1, 2]\n");
+    assert_eq!(v.stdout, "[1]\n[1, 2]\n", "VM: {:?}", v.diagnostics);
     so_khop(&i, &v, "push var trong let");
 }
 
@@ -1157,7 +1159,8 @@ fn st320a_var_self_gan_truong_cuc_bo() {
 /// tham số `var self` (codegen `expr.rs` nhánh `(Var, "push")`). Đây là dạng **duy nhất** chạm
 /// nhánh đó: method `impl` có `self` kiểu record nên `self.push` không hợp lệ, còn tham số
 /// `var self` tự do **không nhận chú thích kiểu** (VS1b — `{error}`) và được phép gọi `push`.
-/// Kỳ vọng: `self` **ghi ô** trong thân (`[1, 2]`, `len = 2`), người gọi vẫn `[1]` (giá trị).
+/// Kỳ vọng **ST-811 (K3)**: `let y = self.push(2)` là vị trí **giá trị** ⇒ `self` **không** đổi
+/// (`[1]`, `len = 1`); `y` là list mới `[1, 2]`; người gọi vẫn `[1]` (giá trị).
 const VAR_SELF_LA_LIST: &str = r#"fn keo(var self) -> int:
     let y = self.push(2)
     print(self)
@@ -1179,7 +1182,7 @@ fn main():
 fn st320a_var_self_la_list_push_ghi_o() {
     sau_duong_st320a(
         VAR_SELF_LA_LIST,
-        "[1, 2]\n[1, 2]\n2\n[1]\n",
+        "[1]\n[1, 2]\n1\n[1]\n",
         "var self list push",
     );
 }

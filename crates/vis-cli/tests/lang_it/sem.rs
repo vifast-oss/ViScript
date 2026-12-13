@@ -133,12 +133,13 @@ fn steps_cua(stderr: &str) -> usize {
 /// `sqlite/` (38 ca) ⇒ 512/22. Không nới bất kỳ nhóm nào khác.
 // **SỬA KÈM LÝ DO (ST-783)**: +1 ca `ham/show-va-noi-suy` (Show hàm `<fn>` hai máy + nội suy
 // `char` + `{ a }` trắng đầu; **ST-803** thêm range-kieu/range-mo) ⇒ 552/23 (core 514/22).
+// **SỬA KÈM LÝ DO (ST-811)**: +2 ca `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ 554/23.
 #[cfg(feature = "sqlite")]
-const SO_CA: usize = 552;
+const SO_CA: usize = 554;
 #[cfg(feature = "sqlite")]
 const SO_NHOM: usize = 23;
 #[cfg(not(feature = "sqlite"))]
-const SO_CA: usize = 512;
+const SO_CA: usize = 514;
 #[cfg(not(feature = "sqlite"))]
 const SO_NHOM: usize = 22;
 

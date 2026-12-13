@@ -176,7 +176,8 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (ST-515 lát E, VD-602)**: `prov-list-t-tra-list-int` sang `.err` ⇒ 103 `.err`.
     // **SỬA KÈM LÝ DO (ST-783)**: +1 ca `ham/show-va-noi-suy` ⇒ **550 ca** (500 `.vis`).
     // **SỬA KÈM LÝ DO (ST-803)**: +2 ca range `match-nang-cao/range-{kieu,mo}` ⇒ **552 ca**.
-    assert_eq!(tat_ca.len(), 552, "phải đủ 552 ca");
+    // **SỬA KÈM LÝ DO (ST-811)**: +2 ca `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **554 ca**.
+    assert_eq!(tat_ca.len(), 554, "phải đủ 554 ca");
     let mut khop = 0;
     let mut lech: Vec<String> = Vec::new();
     let mut bien_dich = 0;
@@ -268,8 +269,8 @@ fn than_chay() {
     );
     assert_eq!(
         khop + so_biet + bien_dich + bo_qua_sqlite,
-        552,
-        "552 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
+        554,
+        "554 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
     );
     // **SỬA KÈM LÝ DO (ST-72)**: +3 ca cap xanh, +3 ca cap lỗi biên dịch ⇒ (395,46) → (398,49).
     // **SỬA KÈM LÝ DO (R19b, VD-178)**: +`loi/doi-dau-tran` (VS0507, lỗi lúc chạy) ⇒ 465 ca.
@@ -296,10 +297,11 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (ST-803)**: +2 ca range xanh ⇒ **(444, 70)**.
     // **SỬA KÈM LÝ DO (ST-806)**: `ban-ghi/self-amp-thieu-truong` chuyển từ lỗi runtime `VS0501`
     // sang lỗi tĩnh `VS0405` (định kiểu `self` thật cho mọi `impl`) ⇒ **(443, 71)**.
+    // **SỬA KÈM LÝ DO (ST-811)**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **(445, 71)**.
     assert_eq!(
         (khop, bien_dich),
-        (443, 71),
-        "443 ca chạy được khớp + 71 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
+        (445, 71),
+        "445 ca chạy được khớp + 71 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
     );
 }
 
@@ -371,7 +373,8 @@ fn hai_duong_cung_so_chan_doan() {
             // **SỬA KÈM LÝ DO (#223, VD-597 Q6, ST-514i)**: +3 ca `.out` xanh chạy được ⇒ **438**.
             // **ST-783**: +1 ca xanh `ham/show-va-noi-suy` ⇒ 442; **ST-803**: +2 range ⇒ 444.
             // **ST-806**: `self-amp-thieu-truong` sang lỗi tĩnh `VS0405` ⇒ **443** chạy được, **36** runtime diag.
-            assert_eq!(so_ca, 443, "phải so đủ 443 ca chạy được");
+            // **ST-811**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **445**.
+            assert_eq!(so_ca, 445, "phải so đủ 445 ca chạy được");
             // **SỬA KÈM LÝ DO (ST-60)**: 32 → **34** (+2 ca `VS0506` lúc chạy).
             // **SỬA KÈM LÝ DO (ST-61)**: 34 → **38** (+4 ca kênh: 3 `VS0505` + 1 `VS0504`).
             // **SỬA KÈM LÝ DO (R19b, VD-178)**: **38 → 39** (+`loi/doi-dau-tran` VS0507).

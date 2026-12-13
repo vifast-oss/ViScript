@@ -75,6 +75,9 @@ impl<'a> Interp<'a> {
     }
 
     pub(crate) fn eval(&mut self, e: &HExpr) -> R<Value> {
+        // **ST-811 (K3)**: cờ `push` chỉ dành cho **nút gốc** của `HStmt::Expr`; `take` ở đây
+        // khiến mọi `eval` lồng (đối số, nhánh `if`, phần tử list…) thấy `None`.
+        let push_cau_lenh = self.push_cau_lenh.take();
         if let Some(a) = self.vao_expr(e) {
             return Err(a);
         }
@@ -211,7 +214,7 @@ impl<'a> Interp<'a> {
                 if let Some(a) = self.charge(kind, *span) {
                     return Err(a);
                 }
-                self.eval_call(callee, args, named, *span)
+                self.eval_call(callee, args, named, *span, push_cau_lenh)
             }
             HExpr::Field {
                 base,

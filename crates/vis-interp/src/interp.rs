@@ -82,6 +82,10 @@ pub(crate) struct Interp<'a> {
     /// **Sóng 163 (VD-561)** — ô đích của `m = <call>` đang được đánh giá: cho `eval_call`
     /// tách ô **sau khi** eval đối số (khi RHS là `map.insert/remove/merge` sở hữu).
     gan_tai_cho: Option<u32>,
+    /// **ST-811 (K3)** — ô của `var` khi câu lệnh hiện tại là `xs.push(v)` **đứng độc lập**
+    /// (`HStmt::Expr`): chỉ vị trí này mới ghi ngược; `let y = xs.push(v)`/`print(xs.push(v))`
+    /// trả list mới mà không đổi `xs`. `eval` **take** ở nút gốc nên lời gọi lồng thấy `None`.
+    push_cau_lenh: Option<u32>,
     /// Độ sâu vòng lặp đang chạy (ST-13b mục 8: `break`/`continue` ngoài vòng ⇒ `VS0501`).
     loop_depth: u32,
     /// Độ sâu hàm đang chạy (ST-13b mục 8: `?` ngoài hàm ⇒ `VS0501`).
@@ -182,6 +186,7 @@ impl<'a> Interp<'a> {
             worker_budget: None,
             last: None,
             gan_tai_cho: None,
+            push_cau_lenh: None,
             loop_depth: 0,
             fn_depth: 0,
             depth: 0,

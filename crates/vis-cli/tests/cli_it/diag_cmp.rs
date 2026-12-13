@@ -78,16 +78,20 @@ use std::process::Command;
 //   (core 512: **409/70/33**).
 // **SỬA KÈM LÝ DO (ST-803)**: +2 ca range `match-nang-cao/range-{kieu,mo}` (`.out` xanh) ⇒
 //   **449 xanh / 70 / 33 = 552** (core 514: **411/70/33**).
+// **SỬA KÈM LÝ DO (ST-808, R159)**: `ban-ghi/self-amp-thieu-truong` chuyển lỗi lúc chạy `VS0501`
+// sang lỗi tĩnh `VS0405` (định kiểu `self` thật) ⇒ **70 lỗi biên dịch / 32 lỗi lúc chạy**.
+// **SỬA KÈM LÝ DO (ST-811)**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒
+//   **451 xanh / 71 / 32 = 554** (core 516: **413/71/32**).
 #[cfg(feature = "sqlite")]
-const TONG: usize = 552;
+const TONG: usize = 554;
 #[cfg(feature = "sqlite")]
-const XANH: usize = 449;
+const XANH: usize = 451;
 #[cfg(not(feature = "sqlite"))]
-const TONG: usize = 514;
+const TONG: usize = 516;
 #[cfg(not(feature = "sqlite"))]
-const XANH: usize = 411;
-const LOI_BIEN_DICH: usize = 70;
-const LOI_LUC_CHAY: usize = 33;
+const XANH: usize = 413;
+const LOI_BIEN_DICH: usize = 71;
+const LOI_LUC_CHAY: usize = 32;
 
 /// **VD-258** — nhóm `sqlite/` chỉ có nghĩa khi feature `sqlite` bật; cấu hình core bỏ qua.
 fn bo_qua_nhom(nhom: &str) -> bool {

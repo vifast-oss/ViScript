@@ -425,17 +425,32 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                     | Value::Record(_)
                     | Value::Enum(_)
             ) {
+                // **ST-811 (K3)**: chỉ ghi ngược `push` khi câu lệnh **độc lập** — cờ chỉ được
+                // đặt ở `HStmt::Expr`, và `take` ở đây nên call lồng thấy `None`.
+                let push_stmt = frame.cur().push_stmt.take();
                 let base_var = if let HExpr::Var { sym: Some(id), .. } = base {
-                    Some(*id)
+                    (push_stmt == Some(*id)).then_some(*id)
                 } else {
                     None
+                };
+                // **ST-811 (sum-float)**: receiver tĩnh `list[float]` ⇒ tên nội bộ để rỗng
+                // trả `0.0`. Đóng băng vào work-item nên `Pending`/`Redispatch` không suy lại.
+                let ten_goi = if name == "sum"
+                    && matches!(
+                        it.expr_ty(base, &recv),
+                        Some(vis_hir::Type::List(e)) if *e == vis_hir::Type::Float
+                    )
+                {
+                    "$sum_float".to_string()
+                } else {
+                    name
                 };
                 frame.cur().work.push(args_works(
                     args,
                     &[],
                     span,
                     vec![Work::ApplyMethod {
-                        name,
+                        name: ten_goi,
                         recv,
                         nargs: args.len(),
                         base_var,

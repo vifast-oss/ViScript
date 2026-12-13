@@ -187,6 +187,11 @@ pub(super) fn infer_ty(
                     Type::List(e) if matches!(name.as_str(), "get" | "first" | "last" | "find") => {
                         Type::Opt(e.clone())
                     }
+                    // **ST-811 (sum-float)**: `xs.push(v).sum()`/`xs.filter(p).sum()` giữ kiểu
+                    // phần tử (tyck trả `list[T]` cho cả hai) ⇒ remap `sum`→`$sum_float` đúng.
+                    Type::List(e) if matches!(name.as_str(), "push" | "filter") => {
+                        Type::List(e.clone())
+                    }
                     Type::Map(_, v) if name == "get" => Type::Opt(v.clone()),
                     // **VD-265**: bảng cần `TypeTable`; `compile` không kèm bảng vẫn chạy như cũ
                     // (`None` ⇒ không nâng), còn `compile_*_voi_bang` (đường `vis run`) tra được.

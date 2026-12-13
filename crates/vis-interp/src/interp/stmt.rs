@@ -376,6 +376,24 @@ impl<'a> Interp<'a> {
                 Ok(Ctrl::Normal)
             }
             HStmt::Expr(e) => {
+                // **ST-811 (K3)**: chỉ câu lệnh **độc lập** `xs.push(v)` mới ghi ngược `xs`;
+                // cờ tiêu thụ ở nút gốc của `eval` nên `let y = xs.push(v)`/`print(xs.push(v))`
+                // (call lồng) không bị đổi ngầm.
+                if let HExpr::Call { callee, .. } = e {
+                    if let HExpr::Field {
+                        base,
+                        name,
+                        optional: false,
+                        ..
+                    } = &**callee
+                    {
+                        if name == "push" {
+                            if let HExpr::Var { sym: Some(id), .. } = &**base {
+                                self.push_cau_lenh = Some(*id);
+                            }
+                        }
+                    }
+                }
                 let v = self.eval(e)?;
                 self.last = Some(v);
                 Ok(Ctrl::Normal)

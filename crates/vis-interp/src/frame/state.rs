@@ -46,6 +46,10 @@ pub(super) struct CallFrame<'a> {
     /// lệnh ghi trong thân closure **không** được xuyên ra ngoài. Khung hàm tên giữ `false`
     /// (ghi `var` cấp tệp phải xuyên như F2/F3 — `#203`).
     pub(super) by_value: bool,
+    /// **ST-811 (K3)** — ô của `var` khi câu lệnh hiện tại là `xs.push(v)` **đứng độc lập**
+    /// (`HStmt::Expr`). `ApplyMethodOrField` **take** nên `let y = xs.push(v)` (call lồng)
+    /// không ghi ngược.
+    pub(super) push_stmt: Option<u32>,
 }
 
 /// **Frame thật của interp trên heap** (đối trọng với `Th` của VM).
@@ -75,6 +79,7 @@ impl<'a> IFrame<'a> {
                 restore: Vec::new(),
                 merge: None,
                 by_value: false,
+                push_stmt: None,
             }],
             vals: Vec::new(),
             mutable,
@@ -94,6 +99,7 @@ impl<'a> IFrame<'a> {
                 restore: Vec::new(),
                 merge: None,
                 by_value: false,
+                push_stmt: None,
             }],
             vals: Vec::new(),
             mutable,

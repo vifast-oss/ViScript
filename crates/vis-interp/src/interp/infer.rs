@@ -205,6 +205,11 @@ pub(crate) fn infer_ty(
                     Type::List(e) if matches!(name.as_str(), "get" | "first" | "last" | "find") => {
                         Type::Opt(e.clone())
                     }
+                    // **ST-811 (sum-float)**: `xs.push(v).sum()`/`xs.filter(p).sum()` giữ kiểu
+                    // phần tử (tyck trả `list[T]` cho cả hai) ⇒ remap `sum`→`$sum_float` đúng.
+                    Type::List(e) if matches!(name.as_str(), "push" | "filter") => {
+                        Type::List(e.clone())
+                    }
                     Type::Map(_, v) if name == "get" => Type::Opt(v.clone()),
                     _ => mret.ret(&bt, name, types)?,
                 };

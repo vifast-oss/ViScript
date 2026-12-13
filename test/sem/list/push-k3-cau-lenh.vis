@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# **ST-811 (K3)**: `var xs; xs.push(v)` ở **câu lệnh độc lập** ghi ngược `xs`;
+# `let ys = xs.push(v)`/`print(xs.push(v))` trả list mới mà **không** đổi ngầm `xs`.
+use std.json
+var xs = [1]
+xs.push(2)
+print(json.encode(xs))
+let ys = xs.push(3)
+print(json.encode(xs))
+print(json.encode(ys))
+print(json.encode(xs.push(4)))
+print(json.encode(xs))
+var zs: list[float] = []
+zs.push(1.5)
+print(json.encode(zs.sum()))
+let ts = zs.push(2.5)
+print(json.encode(zs))
+print(json.encode(ts))

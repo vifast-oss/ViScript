@@ -25,7 +25,10 @@ impl Emit<'_> {
                 // **VD-257 (stream B)** — "câu cuối có giá trị" vẫn LÀ một câu nguồn; interp charge
                 // `E_STMT` ở `exec_stmt`. VD-256 vá top-level nhưng sót `tra_gia_tri` (thân hàm,
                 // nhánh `if` có giá trị) ⇒ parity lệch đúng 1 sự kiện mỗi lần. Không đổi opcode.
+                // **ST-811 (K3)**: đây vẫn là `HStmt::Expr` (câu lệnh), không phải biểu thức lồng
+                // ⇒ cờ ghi ngược `push` giống `cau` để interp ≡ VM.
                 self.f.charge(FeeKind::Stmt, s.span());
+                self.dat_push_cau_lenh(e);
                 self.expr(e)
             }
             HStmt::If {

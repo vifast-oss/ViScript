@@ -8,6 +8,9 @@ impl<'g> Emit<'g> {
     // ----- biểu thức -----
 
     pub(super) fn expr(&mut self, e: &HExpr) -> Result<(), CodegenError> {
+        // **ST-811 (K3)**: cờ `push` chỉ dành cho **nút gốc** của `HStmt::Expr`; `take` ở đây
+        // khiến mọi `expr` lồng (đối số, nhánh `if`, phần tử list…) thấy `None`.
+        let push_stmt = self.push_stmt.take();
         // **ST-276 (VD-256)**: E_EXPR cho nút nguồn thực sự đánh giá. Nút đã có sự kiện riêng
         // (call/spawn/await) không cộng E_EXPR — các nhánh đó tự charge.
         if !matches!(
@@ -309,9 +312,21 @@ impl<'g> Emit<'g> {
                         // **ST-319d (#208)**: `push` trên **`var`** phải ghi lại ô ở **mọi** ngữ
                         // cảnh (biểu thức cuối, đối số, `let y = …`), không chỉ câu lệnh; và đọc
                         // **thẳng ô** như `lay_o` của interp (không charge `E_EXPR` cho receiver).
+                        // **ST-811 (sum-float)**: receiver tĩnh `list[float]` ⇒ tên **nội bộ** để
+                        // list rỗng trả `0.0` đúng kiểu tyck đã định (không đổi VBC1 — chỉ đổi
+                        // chuỗi hằng của `CallMethod`).
+                        let ten_goi: &str = if name == "sum"
+                            && matches!(
+                                self.base_ty(base),
+                                Some(vis_hir::Type::List(e)) if *e == vis_hir::Type::Float
+                            ) {
+                            "$sum_float"
+                        } else {
+                            name
+                        };
                         let dich = match (&**base, name.as_str()) {
                             (HExpr::Var { sym: Some(id), .. }, "push")
-                                if self.g.mutables.contains(id) =>
+                                if self.g.mutables.contains(id) && push_stmt == Some(*id) =>
                             {
                                 Some(self.slot_cua(*id)?)
                             }
@@ -327,7 +342,7 @@ impl<'g> Emit<'g> {
                                 self.lift_opt(push_depth, *span)?;
                             }
                         }
-                        let c = self.g.cst_str(name);
+                        let c = self.g.cst_str(ten_goi);
                         self.f.push(Instr::CallMethod(c, n), *span, -i32::from(n));
                         // **Assign NGAY sau `CallMethod`** để `tach_dich` (vm.rs:580-604) tách
                         // đúng ô ⇒ `push` **tại chỗ O(1)** (ST-316a/VD-292); `LoadLocal` giữ hợp

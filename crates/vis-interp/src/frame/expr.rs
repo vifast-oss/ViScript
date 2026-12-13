@@ -500,6 +500,23 @@ pub(super) fn exec_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, s: &'a 
             }
         }
         HStmt::Expr(e) => {
+            // **ST-811 (K3)**: chỉ câu lệnh **độc lập** `xs.push(v)` mới ghi ngược `xs`; cờ
+            // được `ApplyMethodOrField` **take** nên call lồng (`let y = …`, `print(…)`) không.
+            if let HExpr::Call { callee, .. } = e {
+                if let HExpr::Field {
+                    base,
+                    name,
+                    optional: false,
+                    ..
+                } = &**callee
+                {
+                    if name == "push" {
+                        if let HExpr::Var { sym: Some(id), .. } = &**base {
+                            frame.cur().push_stmt = Some(*id);
+                        }
+                    }
+                }
+            }
             frame.cur().work.push(Work::SetLast);
             frame.cur().work.push(Work::Eval(e));
             Ok(())
@@ -753,6 +770,7 @@ pub(super) fn call_value<'a>(
                 // `globals`. Giá trị hàm của **hàm tên** (`let f = tang`) chạy trên env module
                 // như interp/VM ⇒ `false`.
                 by_value: la_closure,
+                push_stmt: None,
             });
             Ok(())
         }
@@ -903,6 +921,7 @@ pub(super) fn dispatch<'a>(
                 restore: Vec::new(),
                 merge: None,
                 by_value: false,
+                push_stmt: None,
             });
             Ok(())
         }

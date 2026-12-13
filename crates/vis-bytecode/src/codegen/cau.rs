@@ -156,6 +156,9 @@ impl Emit<'_> {
                 // `expr()` (một đường cho mọi ngữ cảnh). Nhờ vậy: `var` ghi lại ô ở cả biểu thức
                 // cuối; `let` **không** ghi (trước đây ghi sai); `E_BUILTIN` của lời gọi phương
                 // thức được charge đúng như interp (ST-276).
+                // **ST-811 (K3)**: từ nay chỉ **câu lệnh độc lập** `xs.push(v)` mới ghi ngược;
+                // cờ tiêu thụ ở nút gốc `expr()` nên `let y = xs.push(v)` không đổi ngầm `xs`.
+                self.dat_push_cau_lenh(e);
                 self.expr(e)?;
                 self.f.push(Instr::Pop, e.span(), -1);
                 self.net_stack(e.span())
@@ -409,6 +412,27 @@ impl Emit<'_> {
             self.f.push(Instr::Pop, span, -1);
         }
         Ok(())
+    }
+
+    /// **ST-811 (K3)** — đánh dấu ô đích khi `e` là **nút gốc** của một `HStmt::Expr` dạng
+    /// `xs.push(v)` độc lập. Dùng chung cho `cau` (câu lệnh thường) và `tra_gia_tri` (câu cuối
+    /// của khối có giá trị) để interp ≡ VM: cả hai coi vị trí câu lệnh là nơi ghi ngược.
+    pub(super) fn dat_push_cau_lenh(&mut self, e: &HExpr) {
+        if let HExpr::Call { callee, .. } = e {
+            if let HExpr::Field {
+                base,
+                name,
+                optional: false,
+                ..
+            } = &**callee
+            {
+                if name == "push" {
+                    if let HExpr::Var { sym: Some(id), .. } = &**base {
+                        self.push_stmt = Some(*id);
+                    }
+                }
+            }
+        }
     }
 
     /// Khối câu lệnh: giá trị của `HStmt::Expr` cuối **vẫn** nằm trên ngăn xếp (nếu khối "có giá trị").

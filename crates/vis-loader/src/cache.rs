@@ -110,9 +110,12 @@ use std::path::PathBuf;
 // `Float` thật tại các biên coerce_e đang nhận (thay `Int` trá hình) + post-pass
 // list/map + cầu expect qua dyn ⇒ bytecode cũ chứa `Const(Int)` ở các biên đó
 // không được tái dùng; nhãn thêm hậu tố `intfloat`. `VERSION` VBC1 giữ 2.
+// **SỬA KÈM LÝ DO (ST-811, 2026-12-13)**: codegen remap `sum`→`$sum_float` khi receiver tĩnh là
+// `list[float]` và **thu hẹp** ghi ngược `push` về câu lệnh độc lập (K3) ⇒ cùng nguồn, bytecode
+// đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11"
+    "+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11-sumfloat-k3push"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -431,12 +434,14 @@ mod tests {
         );
         assert!(
             PHIEN_BAN.contains(
-                "v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11"
+                "v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11-sumfloat-k3push"
             ),
-            "cache phải mang nhãn dynlit B′ + intfloat + unk1 2026-12-11"
+            "cache phải mang nhãn dynlit B′ + intfloat + unk1 + sumfloat/k3push 2026-12-13"
         );
+        // **SỬA KÈM LÝ DO (ST-811, 2026-12-13)**: `sum`→`$sum_float` cho `list[float]` + K3 thu
+        // hẹp ghi ngược `push` ⇒ đổi khoá **có chủ ý** (VD-129) để cache cũ tự vô hiệu.
         assert_eq!(
-            k, "c4fd90cf2c6bd89b1ffca7dc882013e3d1c8eb8410c9ea367e3f4dbda39eb774",
+            k, "aa78995903922005e1955669384a07b2eda74239320337538779f672f9115c0b",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

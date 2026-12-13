@@ -15,6 +15,7 @@ impl<'a> Interp<'a> {
         args: &[HExpr],
         named: &[(String, HExpr)],
         span: Span,
+        push_cau_lenh: Option<u32>,
     ) -> R<Value> {
         // **Sóng 163 (VD-561)** — tiêu thụ cờ "ô đích" ngay đầu lời gọi: lời gọi lồng trong
         // `k`/`v` thấy `None`, nên chỉ lời gọi ngoài cùng của `m = <call>` được tách ô.
@@ -43,8 +44,11 @@ impl<'a> Interp<'a> {
         {
             // **ST-316a**: `xs.push(v)` trên `var` — lấy hẳn giá trị ra khỏi ô để `push` nối
             // **tại chỗ** (không `Rc::make_mut` chép cả list); kết quả được ghi lại bên dưới.
+            // **ST-811 (K3)**: chỉ khi lời gọi **đứng độc lập** ở `HStmt::Expr` (`push_cau_lenh`).
             let recv = match (&**base, name.as_str()) {
-                (HExpr::Var { sym: Some(id), .. }, "push") if self.mutable.contains(id) => {
+                (HExpr::Var { sym: Some(id), .. }, "push")
+                    if self.mutable.contains(id) && push_cau_lenh == Some(*id) =>
+                {
                     self.lay_o(*id, span)?
                 }
                 _ => self.eval(base)?,
@@ -83,13 +87,27 @@ impl<'a> Interp<'a> {
                     self.tach_o(id, &recv);
                 }
             }
-            let kq = crate::builtin::method(self, recv, name, vs, span)?;
+            // **ST-811 (sum-float, K3)**: receiver tĩnh `list[float]` ⇒ gọi tên **nội bộ**
+            // để list rỗng trả `0.0` (tyck đã định kiểu `float`). Không đổi VBC1: chỉ đổi
+            // chuỗi tên phương thức ở call-site.
+            let ten_hieu_luc: &str = if name == "sum"
+                && matches!(
+                    self.expr_ty(base, &recv),
+                    Some(vis_hir::Type::List(e)) if *e == vis_hir::Type::Float
+                ) {
+                "$sum_float"
+            } else {
+                name.as_str()
+            };
+            let kq = crate::builtin::method(self, recv, ten_hieu_luc, vs, span)?;
             // ST-15b (mục 1, §7.1 ngữ nghĩa giá trị + CoW): `push` trên **`var`** phải **ghi lại**
             // biến (bản thân list đổi), không chỉ trả list mới. `push` trên `let`/biểu thức tạm
             // vẫn "trả list mới" (không có lvalue để ghi) — ghi rõ trong JOURNAL.
-            if name == "push" {
+            // **ST-811 (K3)**: chỉ ghi ngược khi câu lệnh độc lập; `let y = xs.push(v)` **không**.
+            // Chú ý truyền `ten_hieu_luc` không ảnh hưởng nhánh này: chỉ `"push"` mới ghi.
+            if name == "push" && push_cau_lenh.is_some() {
                 if let HExpr::Var { sym: Some(id), .. } = &**base {
-                    if self.mutable.contains(id) {
+                    if self.mutable.contains(id) && push_cau_lenh == Some(*id) {
                         self.env.borrow_mut().insert(*id, kq.clone());
                     }
                 }

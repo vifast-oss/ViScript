@@ -457,6 +457,24 @@ fn list_method(
             }
             Ok(acc.unwrap_or(Value::Int(0)))
         }
+        // **ST-811 (K3/sum-float)**: tên **nội bộ** do engine phát khi receiver suy được là
+        // `list[float]` (tyck đã định kiểu `float`) — rỗng phải là `0.0`, không phải
+        // `Int(0)` trá hình trong ô `float`. Giữ **hạt = phần tử đầu** như `sum` để
+        // `[-0.0].sum()` vẫn `-0.0`; không gọi `listsumfloat` (hạt `+0.0` khác ngữ nghĩa).
+        // Người dùng không gõ được tên này: `xs.sum_float()` vẫn là sugar R5c → `list.sum_float`.
+        "$sum_float" => {
+            if !args.is_empty() {
+                return Err(trap(RT, "`sum` nhận 0 đối số", span));
+            }
+            let mut acc: Option<Value> = None;
+            for x in xs {
+                acc = Some(match acc {
+                    None => x,
+                    Some(a) => bin(BinOp::Add, a, x, span)?,
+                });
+            }
+            Ok(acc.unwrap_or(Value::Float(0.0)))
+        }
         "join" => {
             let sep = match args.first() {
                 Some(Value::Str(s)) => s.clone(),
