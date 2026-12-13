@@ -56,7 +56,8 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   `cargo test -p vis-diag`: **16**; `cli_it check`: **90** (`st826/cli-check.log`); `lang_it` **750**.
 - `./bin/vis-targets --wasm`: ma trận check **core PASS=49/FAIL=0**, sqlite **PASS=47 +
   2 EXPECTED_RED/FAIL=0**; WASI runtime suite **30/30**, conformance **404×2 / 0 hỏng**,
-  sem **385/390**; lệnh tổng **rc=1** vì 5 ca sem. 5 ca đó là **artifact harness/oracle**,
+  sem **385/390**; lệnh tổng **rc=1** vì 5 ca sem (`vis-targets-final-r160.log`). 5 ca đó là
+  **artifact harness/oracle**,
   không phải hồi quy:
   3 fixture `.err` bị so raw rc/hash (wasm trả đúng `VS0412`/`VS0405`) và 2 fixture `Show`
   có oracle cũ (`{x: 1}`) trong khi wasm khớp byte `.out` hiện tại. Chi tiết:
@@ -89,7 +90,7 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   test 0 failed + `host_conformance` + `vis-targets` core 49/0, sqlite 48/1 EXPECTED_RED.
 - **3-OS đủ bằng chứng**: Linux `gate-final-r160.log`/`vis-diff-final-r160.log`/
   `parity-final-r160.log`; macOS `gate-macos-full5.log` (mã `007cb5ab`, docs sau chỉ đổi chữ);
-  Windows `gate-windows-full3.log` (`cb4c6b62`). `main` đang **ahead `origin` 57 commit
+  Windows `gate-windows-full3.log` (`cb4c6b62`). `main` đang **ahead `origin` 59 commit
   (chưa push)**. Tag/release vẫn PAUSED; đây là bằng chứng Pha Phát hành, không phải lỗi mã.
 
 ## 5. Ghi nợ & giới hạn đã biết

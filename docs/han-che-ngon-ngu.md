@@ -72,6 +72,13 @@ fn main():
 Còn hạn chế: **tự ép** `T` trần → `dyn Trait` (mục 9). Bound `T: Trait` đã hỗ trợ từ
 `ST-810` (kiểm tại điểm gọi, sai ⇒ `VS0412`/`VS0403`).
 
+**HOF trong thân generic** (`ST-815`, `be1f29ed`): chú thích tham số closure/hàm được carve
+khi phần tử còn là `T` trần (để không chối oan nhiều instantiation hợp lệ), và **không được
+kiểm lại** khi `T` thành kiểu cụ thể. Ví dụ `fn f[T](xs: list[T]) -> list[int]: xs.map((x: int) => 1)`
+với `f(["a"])` vẫn qua `check` và trả `[1]`; tương tự `Option[T]`/`Result[T,E]`. Hãy để closure
+**không chú thích** (suy luận theo `T`) hoặc kiểm kiểu ở điểm gọi; đây là nợ chung của tyck
+generic (SO-NO #237, `docs/xu-ly-generic.md`).
+
 ## 3. Chuỗi `"..."` có nội suy `{expr}` — JSON inline dễ lỗi
 
 `"{\"a\":1}"` báo `VS0412` vì `:` trong JSON bị hiểu là `{expr:spec}` và heuristic `ST-784`
