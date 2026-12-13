@@ -210,6 +210,7 @@ Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed
 ## 6. Đồng bộ stage + lắp 13 asset
 
 ```sh
+cd /home/ps/ViScript
 set -e
 test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
 rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-arm/    /home/ps/vislogs/release-v0.5.0/stage/macos-arm/
@@ -350,7 +351,7 @@ release thiếu asset.
 ## 9. Hậu-Latest: commit nhãn pha T `[ST-00]` (sau khi Release có thật)
 
 Trước hết quay về nhánh chính từ HEAD tách rời của bước tag:
-`cd /home/ps/ViScript && git checkout main && git pull --ff-only origin main`
+`cd /home/ps/ViScript && git checkout main && git pull --ff-only origin main && ./bin/vis-docs-check && git push origin main`
 (nơi làm việc là `main`, không phải `$FROZEN`).
 Chỉ khi `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` in
 `v0.5.0` và tải lại từ Release đạt 12/12: đổi nốt các nhãn đang giữ ở pha đóng
