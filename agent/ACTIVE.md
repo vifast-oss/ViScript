@@ -12,13 +12,13 @@
 
 ### 0.1 Trạng thái fleet (cập nhật mỗi sóng, không xoá dòng)
 
-> **Bảng fleet cũ** (2026-12-10..13) đã chuyển vào [`archive/state/ACTIVE-fleet-2026-12-13.md`](archive/state/ACTIVE-fleet-2026-12-13.md). Fleet **tạm dừng** từ 2026-12-13 (`iceman` 429) — phiên chính tự làm, vẫn tách commit/gate.
+> **Bảng fleet cũ** (2026-12-10..13) đã chuyển vào [`archive/state/ACTIVE-fleet-2026-12-13.md`](archive/state/ACTIVE-fleet-2026-12-13.md). Fleet **đang chạy lại từ 2026-12-14** (các model free `opencode-go`), giữ ≥4 session đọc-only tới 09:50 JST; nhật ký chi tiết ở `/tmp/opencode/audit-fleet/FLEET.md`.
 
 ### 0.2 Checklist mỗi vòng
 
-- [ ] **Chỉ dùng model free `opencode-go`**: `opencode-go/subq-savant-1.4-free` + `opencode-go/iceman-contributor-free`; **không** dùng `opencode/*`, Beam hay model trả phí.
-- [ ] **Trước khi viết mã**: mở **cặp đối chiếu** (**subq + Iceman**) chạy **song song**, chỉ đọc; prompt phải có repo/nhánh/HEAD, baseline đo được, danh sách tệp, bất biến repo, định dạng đầu ra.
-- [ ] **Fleet nền**: luôn giữ **≥2 session/model free**; session xong ⇒ mở task khác cùng model ngay; báo cáo đầy đủ ở `/tmp/opencode/audit-fleet/`, chỉ trả summary **≤20 dòng**.
+- [ ] **Chỉ dùng model free `opencode-go`**: `opencode-go/muse-ember-1.1-free` (bắt buộc 1 bản/task) + `opencode-go/subq-savant-1.4-free`/`opencode-go/iceman-contributor-free`; **không** dùng `opencode/*`, Beam hay model trả phí.
+- [ ] **Trước khi viết mã**: mở **cặp đối chiếu** (**Muse + SubQ/Iceman**) chạy **song song**, chỉ đọc; prompt phải có repo/nhánh/HEAD, baseline đo được, danh sách tệp, bất biến repo, định dạng đầu ra.
+- [ ] **Fleet nền**: luôn giữ **≥4 session free** (2 task × 2 model); session xong ⇒ mở task khác cùng model ngay; báo cáo đầy đủ ở `/tmp/opencode/audit-fleet/`, chỉ trả summary **≤20 dòng**.
 - [ ] **Trước khi chọn sóng**: chạy **recon API gap** (1 subagent) để không lặp hàm đã có; ghi ứng viên + `file:line` + ước tính %/rủi ro.
 - [ ] **Trước khi merge**: đối chiếu Beam ↔ Iceman; mâu thuẫn ⇒ phiên chính tự A/B bằng `target/debug/vis` + test đích; **không tin báo cáo suông**.
 - [ ] **Khi tạo `R<n>`/`VD`**: ghi session ID + kết luận subagent vào báo cáo để vòng sau không quên.
