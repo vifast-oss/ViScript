@@ -195,6 +195,10 @@ cp <đường visup theo host bên dưới> "$S/visup-0.5.0-<triple><exe-suffix>
 chmod +x "$S/visup-0.5.0-<triple>"   # chỉ host Unix (linux-x64/macos-arm/macos-x64); trên windows-x64 XOÁ dòng này (để nguyên sẽ lỗi + set -e dừng fence)
 ```
 
+Placeholder trong fence (`<triple>`, `<ext>`, `<exe-suffix>`, `<đường visup...>`,
+`[<triple>]`) phải thay đủ theo bảng host bên dưới trước khi chạy — dán nguyên văn sẽ
+hỏng cú pháp (shell hiểu `<` là redirect) và dừng fence, không ghi gì.
+
 Trước lệnh build của host `macos-x64` trên `mps`, chạy thêm
 `rustup target add x86_64-apple-darwin`; sau `cp` visup trên các host Unix
 (`linux-x64`/`macos-arm`/`macos-x64`) chạy `chmod +x "$S/visup-0.5.0-<triple>"`.
