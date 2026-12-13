@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript cho VS Code
 
-Extension VS Code cho **ViScript `v0.5.0`** (cây nguồn; bản phát hành mới nhất vẫn là `v0.4.0`): tô màu TextMate + client LSP nối tới `vis lsp --stdio` (xem [`docs/COMPATIBILITY.md`](../../docs/COMPATIBILITY.md), [`docs/SPEC.md`](../../docs/SPEC.md)).
+Extension VS Code cho **ViScript `v0.5.0`** (cây nguồn, **chưa phát hành**; bản phát hành mới nhất vẫn là `v0.4.0`): tô màu TextMate + client LSP nối tới `vis lsp --stdio` (xem [`docs/COMPATIBILITY.md`](../../docs/COMPATIBILITY.md), [`docs/SPEC.md`](../../docs/SPEC.md)).
 
 - `package.json`: khai báo language `viscript` (`.vis`, `.vish`), grammar, cấu hình `viscript.serverPath` (mặc định `vis`), version `0.5.0`.
 - `syntaxes/viscript.tmLanguage.json`: tô màu cú pháp (chú thích `#`, chuỗi/nội suy, số/đơn vị, từ khoá, kiểu dựng sẵn và `dyn`/`set`/`stream`/`bytes`/`Error`/`Span`/`Chan`/`Task`).

@@ -21,7 +21,7 @@ cho terminal hiện tại, rồi kiểm tra:
 
 ```sh
 vis --version     # vis 0.5.0 (khi phát hành; `latest` hiện vẫn là 0.4.0 — tag PAUSED)
-visup --version   # visup 0.5.0
+visup --version   # visup 0.5.0 (bản chuẩn bị; `latest` vẫn 0.4.0)
 ```
 
 Cập nhật lên bản mới nhất bất cứ lúc nào: chạy lại một dòng cài đặt ở trên (installer

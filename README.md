@@ -44,7 +44,7 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 
 ```sh
 vis --version     # vis 0.5.0 (khi phát hành; `latest` hiện vẫn là 0.4.0 — tag PAUSED)
-visup --version   # visup 0.5.0
+visup --version   # visup 0.5.0 (bản chuẩn bị; `latest` vẫn 0.4.0)
 ```
 
 ### Tiện ích VS Code (tuỳ chọn)
@@ -502,7 +502,7 @@ cd ViScript
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` — 24 crate Rust trong workspace chính (`0.5.0`), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `crates/` — 24 crate Rust trong workspace chính (`0.5.0`, cây nguồn chưa phát hành), kiến trúc 5 tầng DAG, 0 `unsafe`.
 - `vis-host-wasm/` — workspace độc lập cho runner WASI (`wasm32-wasip1`).
 - `bin/` — bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `vi-du/`, `test/`, `editors/vscode/` — đặc tả, ví dụ, bộ kiểm thử và extension VS Code.
