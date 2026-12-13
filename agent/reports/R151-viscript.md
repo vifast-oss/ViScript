@@ -644,3 +644,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   hoa/thường; `--json` trả `{"codes":[…]}`; `--lang all` ba khối; không khớp exit 0; xung đột
   mã/`--list`/`--long` exit 2; usage 3 ngôn ngữ + test `security_it st83` cập nhật.
 - `cli_it explain`: thêm ca `explain_search_theo_tu_khoa`; docs `cli.md` §10 + FAQ §9.
+
+## 59. `list.dedup` (ST-774)
+
+- `VD-808`: `list.dedup(list[T]) -> list[T]` bỏ trùng **liền kề**, giữ lần xuất hiện đầu, so
+  `Value::eq_value` (list lồng cấu trúc; `NaN != NaN` nên giữ mọi bản); list rỗng `[]`.
+- API-STD **416→417**; `test/std/list_dedup` (89 ca) khớp interp+VM; `stdlib_it` thêm 1 ca;
+  docs `xu-ly-bien-doi-day` + bảng `thu-vien-chuan`.

@@ -10600,3 +10600,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `--search <từ khoá>` lọc 57 mã theo **mã hoặc câu mô tả** cả vi/en/ja, không phân biệt hoa/thường; in cùng định dạng `--list`; `--json` trả `{"codes":[…]}`; `--lang all` chia ba khối; không khớp ⇒ không in gì, exit 0; không đi cùng mã/`--list`/`--long` (exit 2). Usage thêm `| vis explain --search <từ khoá>`.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra các lệnh cũ.
 - **Bằng chứng**: `cli_it explain` thêm ca `explain_search_theo_tu_khoa` (chia/division/json/all/không khớp/thiếu giá trị/xung đột cờ); `vis-diag` + `security_it st83` cập nhật usage.
+
+
+### VD-808 — ST-774: `list.dedup` — bỏ trùng liền kề (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `list.unique` bỏ **mọi** bản trùng (giữ lần đầu); thiếu hàm bỏ trùng **liền kề** hay dùng sau khi đã sắp/gom log.
+- **Quyết định**: thêm `list.dedup(list[T]) -> list[T]`: duyệt một lượt, so phần tử với phần tử cuối `out` bằng `Value::eq_value`; giữ lần xuất hiện đầu, `NaN != NaN` nên giữ mọi bản NaN (như `unique`), list rỗng ⇒ `[]`. API-STD 416→417.
+- **Không đổi**: `VBC1`, `size_of::<Value>()`, `API-CODES`; 0 `unsafe`, 1 dep ngoài.
+- **Bằng chứng**: `test/std/list_dedup` (89 ca) khớp interp+VM; `stdlib_it` `list_dedup_bo_trung_lien_ke` (số, chuỗi, rỗng, list lồng, float, NaN); API-STD regen 417.
