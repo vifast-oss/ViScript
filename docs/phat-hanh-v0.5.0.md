@@ -384,10 +384,10 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   $env:VISUP_HOME = $T
   & "$T\bin\visup.exe" update stable; if ($LASTEXITCODE -ne 0) { throw 'smoke update' }
   & "$T\bin\visup.exe" default stable; if ($LASTEXITCODE -ne 0) { throw 'smoke default' }
-  if ((& "$T\bin\vis.exe" --version) -ne 'vis 0.5.0') { throw 'smoke vis' }
-  if ((& "$T\bin\vis.exe" run -e 'print(1)') -ne '1') { throw 'smoke run' }
-  if ((& "$T\bin\vis.exe" run --vm -e 'print(2)') -ne '2') { throw 'smoke run vm' }
-  if ((& "$T\bin\visup.exe" --version) -ne 'visup 0.5.0') { throw 'smoke visup' }
+  if ((& "$T\bin\vis.exe" --version) -ne 'vis 0.5.0') { throw 'smoke vis' }; if ($LASTEXITCODE -ne 0) { throw 'smoke vis exit' }
+  if ((& "$T\bin\vis.exe" run -e 'print(1)') -ne '1') { throw 'smoke run' }; if ($LASTEXITCODE -ne 0) { throw 'smoke run exit' }
+  if ((& "$T\bin\vis.exe" run --vm -e 'print(2)') -ne '2') { throw 'smoke run vm' }; if ($LASTEXITCODE -ne 0) { throw 'smoke run vm exit' }
+  if ((& "$T\bin\visup.exe" --version) -ne 'visup 0.5.0') { throw 'smoke visup' }; if ($LASTEXITCODE -ne 0) { throw 'smoke visup exit' }
   ```
 - `mps` (macOS) native (arm64 — chạy nguyên khối trong một phiên shell, y hệt khối `ps`):
   ```sh
