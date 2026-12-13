@@ -163,7 +163,6 @@ Mỗi host (thay `<host>`/`<triple>`/`<ext>`/`<exe-suffix>` bằng giá trị c�
 set -e
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES
 export PATH="$HOME/.cargo/bin:$PATH"   # shim rustup ghim 1.100.1 lên đầu PATH (cargo trần đầu PATH trên ps là 1.93.1 < rust-version)
-cargo --version | grep -q "1.100.1" || { echo "cargo không đúng toolchain ghim 1.100.1 — dừng"; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
 test -s ~/vislogs/release-v0.5.0/FROZEN_SHA
 test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
@@ -179,6 +178,7 @@ test -z "${RUSTC_WORKSPACE_WRAPPER:-}"
 test -z "${RUSTC:-}"
 test -z "${VIS_RELEASE_CLI_MANIFEST:-}"
 test -z "${RUSTUP_TOOLCHAIN:-}"
+cargo --version | grep -q "^cargo 1.100.1 " || { echo "cargo không đúng toolchain ghim 1.100.1 — dừng"; exit 1; }
 unset S
 test -n "$HOME"
 S=$HOME/vislogs/release-v0.5.0/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64 (trên ps: /home/ps/vislogs/…)
