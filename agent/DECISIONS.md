@@ -10544,3 +10544,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/go-loi-viscript.md`: bảng phân loại 30 giây; thu nhỏ; `check --json` + `explain` + `--fix`; so `--interp`/`--vm` + `--time`; `--dump-deps`; quyền (`--audit-caps` ghi nhận không chặn, strict-caps); `watch`/`repl`; `doctor --json`; checklist 6 bước + 7 bẫy.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: mọi output trong bài lấy từ lệnh chạy thật (`VS0412` JSON, `explain`, `--fix --dry-run`, `--time` 207/204 ms, `--dump-deps`, `[audit-caps]` + `3`, `doctor` JSON, `repl` → `2`); docs-check PASS.
+
+
+### VD-801 — ST-767: hướng dẫn migration SQLite idempotent (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: các guide SQLite dùng `CREATE TABLE IF NOT EXISTS` nhưng chưa có quy trình nâng schema theo phiên bản; thử `PRAGMA user_version` bị authorizer của runtime từ chối.
+- **Quyết định**: thêm `docs/huong-dan-sqlite-migration.md`: bảng `migration(version PRIMARY KEY, ap_luc)`, `MAX(version)`, transaction cho cả lần áp, ghi version trong cùng transaction, `CREATE TABLE IF NOT EXISTS migration`; migration 1 tạo `note`, migration 2 `ALTER TABLE … ADD COLUMN done`; 8 bẫy (baseline DB cũ, sửa migration đã phát hành, ALTER hạn chế, backfill lô, nhiều writer, backup, kiểu lỏng, PRAGMA bị chặn) + test shell + 4 bài tập.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block trùng byte chương trình đã chạy: lần 1 `truoc=0/sau=2/note=0`, lần 2 `truoc=2/note=1` (dữ liệu giữ); `PRAGMA user_version` ghi bị từ chối (mã SQLite 23) nên dùng bảng.

@@ -596,3 +596,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `--fix`, so `--interp`/`--vm` + `--time`, `--dump-deps`, quyền (`--audit-caps` không chặn),
   `watch`/`repl`, `doctor --json`; checklist 6 bước + 7 bẫy.
 - Mọi output trong bài lấy từ lệnh chạy thật (VS0412 JSON, 207/204 ms, `[audit-caps]`, repl `2`).
+
+## 52. Migration SQLite idempotent (ST-767)
+
+- `VD-801`: `docs/huong-dan-sqlite-migration.md` — bảng `migration(version PRIMARY KEY, ap_luc)`,
+  `MAX(version)`, transaction cả lần áp, ghi version cùng transaction; migration 1 tạo `note`,
+  migration 2 `ALTER TABLE ... ADD COLUMN done`; 8 bẫy + test shell + 4 bài tập.
+- Chạy thật: lần 1 `truoc=0/sau=2/note=0`, lần 2 `truoc=2/note=1`; `PRAGMA user_version` ghi bị
+  authorizer từ chối nên dùng bảng.
