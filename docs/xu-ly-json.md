@@ -207,3 +207,19 @@ Bẫy: `set_path(v, "", x)` thay **gốc**; `remove_path(v, "")` là `Err`; `arr
 
 Xem thêm: [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md),
 [`getting-started.md`](getting-started.md).
+
+## 10. Mục lục 29 hàm `std.json`
+
+| Việc | Hàm |
+|---|---|
+| Mã hoá/giải mã | `encode` `encode_pretty` `encode_lines` `decode` `decode_lines` |
+| Bóc kiểu từ `Json` | `as_int` `as_float` `as_bool` `as_str` `as_list` `as_map` `is_null` |
+| Dot-path — đọc | `get_path` `get_path_int` `get_path_float` `get_path_bool` `get_path_str` `get_path_list` `get_path_map` |
+| Dot-path — ghi/xoá | `set_path` `remove_path` |
+| JSON Pointer — đọc | `pointer` `pointer_int` `pointer_float` `pointer_bool` `pointer_str` |
+| JSON Pointer — ghi/xoá | `set_pointer` `remove_pointer` |
+| Gộp | `merge_patch` |
+
+Nhắc nhanh: `encode` **nghiêm** (từ chối `NaN`/`±inf`; `chan`/`stream`/`task` ⇒ `Err`, `cap`
+thành `null`); `decode` trả `Json` phải bóc bằng `as_*`; `get_path`/`pointer` không append mảng.
+Chi tiết ở §1–§9.
