@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lang-detect.vis — logic đoán ngôn ngữ mặc định cho trang web ViScript (ST-838).
+# Nguồn sự thật của quy tắc; bản chạy trên web là web/lang-detect.js (bản sao tay,
+# có test đối chiếu ở cuối tệp này qua `vis run tools/lang-detect.vis`).
+# Thứ tự ưu tiên: lựa chọn đã lưu (cookie) > IP (quốc gia từ edge) > ngôn ngữ trình duyệt > "vi".
+# IP thắng trình duyệt khi hai tín hiệu lệch nhau (chủ dự án chốt 2026-12-14); nút
+# "ngôn ngữ trình duyệt" trên web cho phép đổi tay về ngôn ngữ của trình duyệt.
+
+# Ánh xạ một thẻ ngôn ngữ BCP47 về mã trang web ("vi"|"en"|"ja"|"zh"|"ko"), rỗng nếu không hỗ trợ.
+# Chấp nhận dạng thô của trình duyệt: "zh-Hans-CN", "ko-KR", "en-US", "vi-VN", "ja-JP"...
+fn lang_from_tag(tag: str) -> str:
+    let t = tag.lower()
+    if t.starts_with("vi"):
+        "vi"
+    elif t.starts_with("en"):
+        "en"
+    elif t.starts_with("ja"):
+        "ja"
+    elif t.starts_with("zh"):
+        "zh"
+    elif t.starts_with("ko"):
+        "ko"
+    else:
+        ""
+
+# Ánh xạ mã quốc gia ISO (từ GeoIP/header của edge, vd CF-IPCountry) về mã trang.
+fn lang_from_country(code: str) -> str:
+    let c = code.upper()
+    if c in ["VN"]:
+        "vi"
+    elif c in ["CN", "TW", "HK", "SG", "MO"]:
+        "zh"
+    elif c in ["KR", "KP"]:
+        "ko"
+    elif c in ["JP"]:
+        "ja"
+    elif c in ["US", "GB", "AU", "CA", "NZ", "IE", "ZA"]:
+        "en"
+    else:
+        ""
+
+# Đoán ngôn ngữ: IP (quốc gia) thắng trình duyệt khi lệch nhau; trình duyệt là
+# dự phòng khi không có tín hiệu IP; cuối cùng mặc định tiếng Việt.
+fn detect_lang(languages: list[str], country: str) -> str:
+    let by_country = lang_from_country(country)
+    if by_country != "":
+        return by_country
+    for tag in languages:
+        let found = lang_from_tag(tag)
+        if found != "":
+            return found
+    "vi"
+
+fn main():
+    # IP thắng trình duyệt khi lệch nhau (chốt chủ dự án 2026-12-14)
+    assert detect_lang(["ko-KR", "en"], "CN") == "zh"
+    assert detect_lang(["en-US"], "JP") == "ja"
+    assert detect_lang(["fr-FR", "de-DE"], "KR") == "ko"
+    assert detect_lang(["vi-VN"], "US") == "en"
+    # Trình duyệt làm dự phòng khi không có IP
+    assert detect_lang(["zh-Hans-CN"], "") == "zh"
+    assert detect_lang(["en-GB"], "") == "en"
+    assert detect_lang([], "JP") == "ja"
+    # Không tín hiệu nào -> mặc định tiếng Việt
+    assert detect_lang([], "") == "vi"
+    assert detect_lang(["fr-FR"], "BR") == "vi"
+    print("lang-detect: 9/9 đạt")

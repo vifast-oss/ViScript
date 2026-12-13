@@ -44,6 +44,17 @@ async function compileGuest(wasmUrl) {
   const resp = await fetch(wasmUrl);
   if (!resp.ok) throw new Error("HTTP " + resp.status + " khi tải wasm: " + wasmUrl);
   const type = resp.headers.get("content-type") || "";
+  // Máy chủ ViScript thuần (web/server): thân wasm đi qua base64 dạng text "b64:<...>"
+  // vì http.serve của ViScript chỉ trả thân str — xem web/server/README.md.
+  if (type.includes("text/plain")) {
+    const text = await resp.text();
+    if (text.startsWith("b64:")) {
+      const bin = atob(text.slice(4));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return WebAssembly.compile(bytes);
+    }
+  }
   if (typeof WebAssembly.compileStreaming === "function" && type.includes("wasm")) {
     return WebAssembly.compileStreaming(resp);
   }
@@ -85,7 +96,7 @@ self.onmessage = async (ev) => {
       if (new TextEncoder().encode(inputText).length > 65536) {
         throw new Error("dữ liệu đầu vào vượt trần 64 KiB, hãy rút gọn ô nhập");
       }
-      const diagLang = ["vi", "en", "ja"].includes(msg.lang) ? msg.lang : "vi";
+      const diagLang = ["vi", "en", "ja", "zh", "ko"].includes(msg.lang) ? msg.lang : "vi";
       const wasi = new WASI(
         ["vis-wasm-run", msg.engine === "vm" ? "--vm" : "--interp", "--stdin"],
         [...(inputText ? [`VIS_INPUT=${inputText}`] : []), `VIS_LANG=${diagLang}`],

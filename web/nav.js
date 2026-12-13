@@ -54,6 +54,15 @@
     toggle.before(sw);
   }
 
+  // ST-838: chốt lựa chọn ngôn ngữ của người dùng vào cookie (thắng mọi đoán tự động).
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest ? ev.target.closest(".lang-switch a") : null;
+    if (a) {
+      const code = (a.getAttribute("hreflang") || "").split("-")[0];
+      if (code) document.cookie = "vis-lang=" + code + "; Path=/; Max-Age=31536000; SameSite=Lax";
+    }
+  });
+
   nav.classList.add("nav-enhanced");
   nav.dataset.navEnhanced = "1";
 

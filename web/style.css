@@ -863,3 +863,15 @@ html[lang="ja"] h1 { line-height: 1.35; }
 }
 .mg-details summary { min-height: 44px; display: flex; align-items: center; }
 .btn-copy-code::after { content: ""; position: absolute; inset: -6px; }
+
+/* — ST-838: banner chuyển sang ngôn ngữ trình duyệt (lang-detect.js) — */
+.lang-banner {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: max(0.9rem, env(safe-area-inset-bottom)); z-index: 60;
+  display: flex; gap: 0.5rem; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.35rem 0.5rem 0.35rem 0.9rem; box-shadow: 0 14px 34px -16px rgba(59, 42, 34, 0.5);
+  max-width: calc(100vw - 2rem);
+}
+.lang-banner-btn { border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lang-banner-close { border-radius: 50%; min-width: 44px; padding: 0.2rem 0.6rem; flex: none; }
