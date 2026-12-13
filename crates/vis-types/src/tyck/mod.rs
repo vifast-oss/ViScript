@@ -451,6 +451,35 @@ impl<'a> Checker<'a> {
     }
 
     /// **B5c (VD-764)** — như [`Self::diag`] nhưng kèm gợi ý sửa máy đọc được cho LSP.
+    /// **ST-825** — như [`Self::diag`] nhưng gắn `MsgId` + `args` cho renderer đa ngữ.
+    pub(crate) fn diag_msg(
+        &mut self,
+        code: &'static vis_diag::Code,
+        msg: impl Into<String>,
+        span: Span,
+        id: vis_diag::MsgId,
+        args: Vec<String>,
+    ) {
+        self.diags.push(Diagnostic {
+            code,
+            message: msg.into(),
+            span,
+            line: 0,
+            col: 0,
+            suggestion: None,
+            msg_id: Some(id),
+            args,
+        });
+    }
+
+    /// **ST-825** — gắn `MsgId`/`args` cho chẩn đoán **vừa phát** (dùng sau `diag_goi_y`).
+    pub(crate) fn gan_msg(&mut self, id: vis_diag::MsgId, args: Vec<String>) {
+        if let Some(d) = self.diags.last_mut() {
+            d.msg_id = Some(id);
+            d.args = args;
+        }
+    }
+
     pub(crate) fn diag_goi_y(
         &mut self,
         code: &'static vis_diag::Code,
@@ -465,6 +494,8 @@ impl<'a> Checker<'a> {
             line: 0,
             col: 0,
             suggestion,
+            msg_id: None,
+            args: Vec::new(),
         });
     }
 

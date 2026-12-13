@@ -719,13 +719,10 @@ fn check_json_with_help_them_cause_fix() {
     let en_out = stdout(&en);
     assert!(en_out.contains("omits the type"), "{en_out}");
     assert!(en_out.contains("\"cause\":\""), "{en_out}");
-    let lang_sai = run_strs(&["--json", "--lang", "en", f]);
-    assert_eq!(lang_sai.status.code(), Some(2), "{}", stderr(&lang_sai));
-    assert!(
-        stderr(&lang_sai).contains("--with-help"),
-        "{}",
-        stderr(&lang_sai)
-    );
+    // **ST-825**: `--lang` nay dùng **độc lập** (không cần `--with-help`) — dịch `message`
+    // theo mẫu khi có `MsgId`, còn mã chưa có mẫu giữ tiếng Việt (fallback).
+    let lang_ok = run_strs(&["--json", "--lang", "en", f]);
+    assert_eq!(lang_ok.status.code(), Some(1), "{}", stderr(&lang_ok));
     let khong = run_strs(&["--json", f]);
     assert_eq!(khong.status.code(), Some(1), "{}", stderr(&khong));
     assert!(!stdout(&khong).contains("\"cause\""), "{}", stdout(&khong));
@@ -816,5 +813,111 @@ fn check_hof_lenh_thieu_doi_so_do() {
             "{ten}: cần VS0401 nêu tên: {text}"
         );
     }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-825** — `MsgId` đa ngữ: 7 mã có mẫu `en`/`ja`; mặc định `vi` giữ nguyên câu Việt.
+#[test]
+fn st825_msgid_en_ja_bay_ma() {
+    let cases: &[(&str, &str, &str, &str)] = &[
+        (
+            "VS0412",
+            "fn main():\n    let x: int = \"a\"\n",
+            "type mismatch",
+            "型の不一致",
+        ),
+        (
+            "VS0401",
+            "fn f(a: int, b: int) -> int:\n    a + b\nfn main():\n    print(f(1))\n",
+            "expects 2 argument",
+            "引数 2 個",
+        ),
+        (
+            "VS0402",
+            "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A: print(1)\n",
+            "is missing arm",
+            "足りない分岐",
+        ),
+        (
+            "VS0403",
+            "fn main():\n    print(\"a\".zzz())\n",
+            "has no field",
+            "にフィールド",
+        ),
+        (
+            "VS0405",
+            "type U:\n    x: int\nfn main():\n    let u: U = {x: 1}\n    print(u.y)\n",
+            "record has no field",
+            "レコードにフィールド",
+        ),
+        (
+            "VS0301",
+            "fn main():\n    print(foo)\n",
+            "name not found",
+            "名前が見つからない",
+        ),
+        (
+            "VS0303",
+            "fn main():\n    let x: Foo = 1\n    print(x)\n",
+            "type not found",
+            "型が見つからない",
+        ),
+    ];
+    let d = tmp_dir("st825-lang");
+    for (i, (ma, src, en_sub, ja_sub)) in cases.iter().enumerate() {
+        let p = d.join(format!("c{i}.vis"));
+        std::fs::write(&p, src).expect("ghi");
+        let vi = run_strs(&[p.to_str().unwrap()]);
+        assert_eq!(vi.status.code(), Some(1), "[{ma}] vi: {}", stderr(&vi));
+        let vi_out = stdout(&vi);
+        assert!(vi_out.contains(ma), "[{ma}] vi thiếu mã: {vi_out}");
+        let en = run_strs(&["--lang", "en", p.to_str().unwrap()]);
+        let en_out = format!("{}{}", stdout(&en), stderr(&en));
+        assert!(
+            en_out.contains(en_sub),
+            "[{ma}] en thiếu `{en_sub}`: {en_out}"
+        );
+        assert!(
+            !en_out.contains("không có")
+                && !en_out.contains("cần `")
+                && !en_out.contains("tên không tồn tại"),
+            "[{ma}] en còn câu Việt: {en_out}"
+        );
+        let ja = run_strs(&["--lang", "ja", p.to_str().unwrap()]);
+        let ja_out = format!("{}{}", stdout(&ja), stderr(&ja));
+        assert!(
+            ja_out.contains(ja_sub),
+            "[{ma}] ja thiếu `{ja_sub}`: {ja_out}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-825** — `vis run --lang` dịch chẩn đoán tĩnh; mặc định `vi` byte-identical.
+#[test]
+fn st825_run_lang_va_mac_dinh_vi() {
+    use std::process::Command;
+    let d = tmp_dir("st825-run");
+    let p = d.join("a.vis");
+    std::fs::write(&p, "fn main():\n    let x: int = \"a\"\n").expect("ghi");
+    let vi = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .args(["run", p.to_str().unwrap()])
+        .output()
+        .expect("chạy vi");
+    let vi_err = String::from_utf8_lossy(&vi.stderr);
+    assert!(
+        vi_err.contains("khai báo `let`: cần `int`, được `str`"),
+        "{vi_err}"
+    );
+    let en = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .args(["run", "--lang", "en", p.to_str().unwrap()])
+        .output()
+        .expect("chạy en");
+    let en_err = String::from_utf8_lossy(&en.stderr);
+    assert!(
+        en_err.contains("type mismatch in let declaration"),
+        "{en_err}"
+    );
+    assert!(!en_err.contains("khai báo"), "{en_err}");
     let _ = std::fs::remove_dir_all(&d);
 }

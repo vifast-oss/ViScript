@@ -257,7 +257,20 @@ impl<'a> Checker<'a> {
                 "tên không tồn tại: kiểu `{name}` chưa hỗ trợ (VD-43) và không được khai trong tệp"
             )
         };
-        self.diag(NO_TYPE_NAME, msg, span);
+        if matches!(
+            msg.as_str(),
+            m if m.starts_with("tên không tồn tại: kiểu `")
+        ) {
+            self.diag_msg(
+                NO_TYPE_NAME,
+                msg,
+                span,
+                vis_diag::MsgId::TypeNotExist,
+                vec![name.to_string()],
+            );
+        } else {
+            self.diag(NO_TYPE_NAME, msg, span);
+        }
         Type::Error
     }
 

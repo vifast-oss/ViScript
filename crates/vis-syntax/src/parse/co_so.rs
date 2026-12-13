@@ -311,6 +311,8 @@ impl<'a> Parser<'a> {
             line: t.line,
             col: t.col,
             suggestion: None,
+            msg_id: None,
+            args: Vec::new(),
         })
     }
 

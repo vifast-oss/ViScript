@@ -52,6 +52,10 @@ pub struct Diagnostic {
     /// **B5c (VD-764)**: gợi ý sửa máy đọc được; `None` = chỉ có thông điệp.
     /// Box để `Result<_, Diagnostic>` không phình (clippy `result_large_err`).
     pub suggestion: Option<Box<Suggestion>>,
+    /// **ST-825**: khoá mẫu câu đa ngữ; `None` ⇒ chỉ có `message` (tiếng Việt).
+    pub msg_id: Option<vis_diag::MsgId>,
+    /// Tham số của mẫu, theo đúng thứ tự của [`vis_diag::MsgId`].
+    pub args: Vec<String>,
 }
 
 impl Diagnostic {

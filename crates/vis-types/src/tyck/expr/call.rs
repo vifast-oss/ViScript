@@ -241,7 +241,7 @@ impl<'a> Checker<'a> {
             }
             chu_ky.push_str(") -> ");
             chu_ky.push_str(&self.show(&sig.ret));
-            self.diag(
+            self.diag_msg(
                 ARG_COUNT,
                 format!(
                     "hàm `{}` cần {} đối số (tối thiểu {required}), được {total} — chữ ký: `{chu_ky}`",
@@ -249,6 +249,8 @@ impl<'a> Checker<'a> {
                     sig.params.len()
                 ),
                 span,
+                vis_diag::MsgId::Arity,
+                vec![sig.name.clone(), sig.params.len().to_string(), total.to_string()],
             );
         }
         let arg_tys: Vec<Type> = args.iter().map(|a| self.kiem_expr(a)).collect();

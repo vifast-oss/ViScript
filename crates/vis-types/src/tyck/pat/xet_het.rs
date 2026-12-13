@@ -89,13 +89,15 @@ impl<'a> Checker<'a> {
                     .map(|v| v.name.clone())
                     .collect();
                 if !missing.is_empty() {
-                    self.diag(
+                    self.diag_msg(
                         NON_EXHAUSTIVE,
                         format!(
                             "`match` thiếu nhánh: {} — thêm nhánh cho từng giá trị còn thiếu, hoặc nhánh bắt-tất-cả `_: …`",
                             missing.join(", ")
                         ),
                         span,
+                        vis_diag::MsgId::MatchMissing,
+                        vec![missing.join(", ")],
                     );
                 }
             }
@@ -126,10 +128,12 @@ impl<'a> Checker<'a> {
                         Type::Opt(_) => " — thêm nhánh `Some(v): …`/`None: …` (hoặc `_: …`)",
                         _ => " — thêm nhánh `Ok(v): …`/`Err(e): …` (hoặc `_: …`)",
                     };
-                    self.diag(
+                    self.diag_msg(
                         NON_EXHAUSTIVE,
                         format!("`match` thiếu nhánh: {}{goi_y}", missing.join(", ")),
                         span,
+                        vis_diag::MsgId::MatchMissing,
+                        vec![missing.join(", ")],
                     );
                 }
             }
@@ -143,13 +147,15 @@ impl<'a> Checker<'a> {
                     .filter(|n| !cov.contains(*n))
                     .collect();
                 if !missing.is_empty() {
-                    self.diag(
+                    self.diag_msg(
                         NON_EXHAUSTIVE,
                         format!(
                             "`match` thiếu nhánh: {} — thêm `true: …`/`false: …` (hoặc `_: …`)",
                             missing.join(", ")
                         ),
                         span,
+                        vis_diag::MsgId::MatchMissing,
+                        vec![missing.join(", ")],
                     );
                 }
             }

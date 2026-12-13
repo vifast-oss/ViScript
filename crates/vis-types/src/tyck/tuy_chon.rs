@@ -312,13 +312,15 @@ impl<'a> Checker<'a> {
                     Type::Record(_) | Type::Enum(_) => (vis_diag::ma_truong(), "phương thức"),
                     _ => (NO_FIELD, "phương thức"),
                 };
-                self.diag(
+                self.diag_msg(
                     code,
                     format!(
                         "`{}` không có {what} `{name}` (VD-269 — kiểm tra `impl`/tên)",
                         self.show(&inner)
                     ),
                     span,
+                    vis_diag::MsgId::NoMethod,
+                    vec![self.show(&inner), name.to_string()],
                 );
                 return Type::Error;
             }

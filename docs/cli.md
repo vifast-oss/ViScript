@@ -48,6 +48,8 @@ vis check --no-extern app.vis       # tắt chương trình ngoài
 vis check --json app.vis            # một object JSON nén cho CI
 vis check --json --with-help app.vis  # thêm cause/fix cho cả 57 mã
 vis check --json --with-help --lang en app.vis  # cause/fix tiếng Anh
+vis check --lang en app.vis                     # câu chẩn đoán tiếng Anh (ST-825)
+vis run --lang ja app.vis                       # câu chẩn đoán tĩnh tiếng Nhật
 vis check --fix app.vis             # áp gợi ý sửa máy đọc được (suggestion)
 vis check --fix --dry-run app.vis   # chỉ liệt kê; exit 1 nếu còn gợi ý
 vis check --stdin < app.vis
@@ -71,7 +73,8 @@ Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra c�
 
 `--json --with-help` (ST-777, mở rộng ST-780) thêm `cause`/`fix` — **Nguyên nhân**/**Cách sửa**
 cho **cả 57 mã** (cùng nội dung `vis explain --long`).
-`--lang vi|en|ja` chọn ngôn ngữ cho `cause`/`fix`; thứ tự ưu tiên **`--lang` > `VIS_LANG` >
+`--lang vi|en|ja` chọn ngôn ngữ cho **câu chẩn đoán** (`ST-825`, 7 mã phổ biến) và
+`cause`/`fix`; thứ tự ưu tiên **`--lang` > `VIS_LANG` >
 `[diagnostics] lang` trong `vis.toml` > `vi`** (`message` vẫn là câu ngắn tiếng Việt, mã `VSxxxx`
 không đổi). Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu ra giữ nguyên byte:
 
@@ -272,7 +275,8 @@ vis explain --list --json
 ```
 
 - 57 mã có câu vi/en/ja; `--lang` (kể cả `all`) chỉ áp cho `vis explain`.
-- `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680) và `cause`/`fix` của
+- `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680), câu chẩn đoán của
+  `check`/`run` (ST-825) và `cause`/`fix` của
   `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
   (`explain`: ST-796; `check`: ST-792). Biến này **không** đổi `message` chẩn đoán (luôn tiếng

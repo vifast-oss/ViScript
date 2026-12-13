@@ -8,7 +8,7 @@ use vis_diag::{long_help, Lang};
 
 fn usage_check_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json [--with-help [--lang vi|en|ja]]] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help [--lang vi|en|ja]]]");
+    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja]");
     s.push('\n');
     s.push_str("  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)");
     s.push('\n');
@@ -47,6 +47,9 @@ struct ChanDoanCheck {
     /// chẩn đoán** (span gợi ý thường hẹp hơn span chẩn đoán, vd tên phương thức).
     /// Box giữ `Err` nhỏ (clippy `result_large_err`) — cùng lý do `Diagnostic.suggestion`.
     suggestion: Option<Box<GoiYSua>>,
+    /// **ST-825**: mẫu câu đa ngữ (giữ nguyên khi `lang = vi`).
+    msg_id: Option<vis_diag::MsgId>,
+    args: Vec<String>,
 }
 
 /// **ST-741 (VD-775)** — gợi ý sửa đã quy về toạ độ dòng/cột để `check --json` phát ra.
@@ -171,6 +174,8 @@ fn check_mode(path: &str, cho_ngoai: bool, kiem_kieu: bool) -> Result<(), ChanDo
             phu: String::new(),
             severity: "error",
             suggestion: None,
+            msg_id: None,
+            args: Vec::new(),
         });
     }
     let loaded = modules::load_full(path, cho_ngoai, kiem_kieu).map_err(loi_nap)?;
@@ -194,6 +199,8 @@ fn loi_nap(e: modules::LoadError) -> ChanDoanCheck {
         phu: String::new(),
         severity: "error",
         suggestion: None,
+        msg_id: None,
+        args: Vec::new(),
     }
 }
 
@@ -249,6 +256,8 @@ fn check_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Result<
         phu,
         severity: severity_cua(d.code.severity),
         suggestion: None,
+        msg_id: d.msg_id,
+        args: d.args.clone(),
     })
 }
 
@@ -296,6 +305,8 @@ fn ket_qua_loi(path: &str, msg: String) -> KetQuaCheck {
             phu: String::new(),
             severity: "error",
             suggestion: None,
+            msg_id: None,
+            args: Vec::new(),
         }],
     }
 }
@@ -368,6 +379,8 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
             phu,
             severity: severity_cua(d.code.severity),
             suggestion,
+            msg_id: d.msg_id,
+            args: d.args.clone(),
         });
     }
     let files = thu_tu
@@ -457,7 +470,10 @@ fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool, lang: Lang) -> ExitCode
                 x.line,
                 x.col,
                 x.severity,
-                json_esc::esc(&x.msg)
+                json_esc::esc(&match x.msg_id {
+                    Some(id) => vis_diag::render_msg(id, &x.args, lang, &x.msg),
+                    None => x.msg.clone(),
+                })
             ));
             // **ST-741 (VD-775)**: khoá **tuỳ chọn** — vắng mặt khi chẩn đoán không có gợi ý,
             // nên đầu ra của chẩn đoán cũ **byte-identical**.
@@ -500,7 +516,7 @@ fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool, lang: Lang) -> ExitCode
 
 /// Dòng TAP `not ok` + **đúng một** dòng chẩn đoán — dùng chung cho đường tệp và `--stdin`
 /// (nhờ vậy `-` in y hệt một tệp, chỉ khác tên).
-fn dong_not_ok(n: usize, path: &str, d: &ChanDoanCheck) -> String {
+fn dong_not_ok(n: usize, path: &str, d: &ChanDoanCheck, lang: vis_diag::Lang) -> String {
     // ST-25: chẩn đoán ở tệp phụ ⇒ dòng `not ok` nêu `tệp:dòng:cột` (TAP đúng tệp).
     let them = if d.phu.is_empty() {
         String::new()
@@ -508,10 +524,14 @@ fn dong_not_ok(n: usize, path: &str, d: &ChanDoanCheck) -> String {
         format!(" ({}:{}:{})", d.phu, d.line, d.col)
     };
     // Lỗi **đọc tệp** giữ nguyên định dạng cũ: `# không đọc được: …` (không mã).
-    let dong = if d.msg.starts_with("không đọc được") {
-        d.msg.clone()
+    let msg = match d.msg_id {
+        Some(id) => vis_diag::render_msg(id, &d.args, lang, &d.msg),
+        None => d.msg.clone(),
+    };
+    let dong = if msg.starts_with("không đọc được") {
+        msg
     } else {
-        dong_chan_doan(d.ma, d.line, d.col, &d.msg)
+        dong_chan_doan(d.ma, d.line, d.col, &msg)
     };
     format!("not ok {n} - {path}{them}\n# {dong}\n")
 }
@@ -556,7 +576,7 @@ fn run_check_stdin(
     let mut tap = String::from("TAP version 13\n1..1\n");
     let (dong, failed) = match check_stdin(&src, cho_ngoai, kiem_kieu) {
         Ok(()) => ("ok 1 - -\n".to_string(), false),
-        Err(d) => (dong_not_ok(1, "-", &d), true),
+        Err(d) => (dong_not_ok(1, "-", &d, lang), true),
     };
     tap.push_str(&dong);
     if !xuat_stdout(&tap) {
@@ -615,7 +635,13 @@ fn sua_mot_tep(
     Ok(giu.len())
 }
 
-fn run_check_fix(args: &[&String], cho_ngoai: bool, kiem_kieu: bool, dry_run: bool) -> ExitCode {
+fn run_check_fix_voi_lang(
+    args: &[&String],
+    cho_ngoai: bool,
+    kiem_kieu: bool,
+    dry_run: bool,
+    lang: vis_diag::Lang,
+) -> ExitCode {
     let mut tap = String::from("TAP version 13\n");
     tap.push_str(&format!("1..{}\n", args.len()));
     let mut failed = false;
@@ -660,7 +686,7 @@ fn run_check_fix(args: &[&String], cho_ngoai: bool, kiem_kieu: bool, dry_run: bo
         } else {
             let (dong, f) = match check_mode(path.as_str(), cho_ngoai, kiem_kieu) {
                 Ok(()) => (format!("ok {} - {path}\n", i + 1), false),
-                Err(d) => (dong_not_ok(i + 1, path, &d), true),
+                Err(d) => (dong_not_ok(i + 1, path, &d, lang), true),
             };
             tap.push_str(&dong);
             failed |= f;
@@ -705,10 +731,6 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     let mut lang = env_lang.unwrap_or(Lang::Vi);
     let mut lang_cli = false;
     if let Some(i) = args.iter().position(|a| a == "--lang") {
-        if !with_help {
-            eprintln!("vis check: `--lang` chỉ dùng cùng `--with-help`");
-            return usage_check();
-        }
         match args.get(i + 1).and_then(|v| Lang::parse(v)) {
             Some(l) => {
                 lang = l;
@@ -747,7 +769,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     let args = loc;
     // **ST-792**: `[diagnostics] lang` trong `vis.toml` chỉ là mặc định **cấp dự án**; CLI
     // (`--lang`) và env (`VIS_LANG`) thắng. Chỉ đọc khi `--with-help` (nơi cause/fix được in).
-    if with_help && !lang_cli && env_lang.is_none() {
+    if !lang_cli && env_lang.is_none() {
         if let Some(l) = lang_tu_vis_toml(&args) {
             lang = l;
         }
@@ -767,7 +789,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
             eprintln!("vis check: không hỗ trợ cờ `{bad}`");
             return usage_check();
         }
-        return run_check_fix(&args, cho_ngoai, kiem_kieu, dry_run);
+        return run_check_fix_voi_lang(&args, cho_ngoai, kiem_kieu, dry_run, lang);
     }
     if json_ra {
         if args.is_empty() {
@@ -795,7 +817,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
             Ok(()) => tap.push_str(&format!("ok {n} - {path}\n")),
             Err(d) => {
                 failed = true;
-                tap.push_str(&dong_not_ok(n, path.as_str(), &d));
+                tap.push_str(&dong_not_ok(n, path.as_str(), &d, lang));
             }
         }
     }

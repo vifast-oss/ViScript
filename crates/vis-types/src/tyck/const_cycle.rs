@@ -63,6 +63,8 @@ pub(super) fn kiem(hir: &Hir, diags: &mut Vec<Diagnostic>) {
                     line: 0,
                     col: 0,
                     suggestion: None,
+                    msg_id: None,
+                    args: Vec::new(),
                 });
             }
         } else {
@@ -79,6 +81,8 @@ pub(super) fn kiem(hir: &Hir, diags: &mut Vec<Diagnostic>) {
                 line: 0,
                 col: 0,
                 suggestion: None,
+                msg_id: None,
+                args: Vec::new(),
             });
         }
     }

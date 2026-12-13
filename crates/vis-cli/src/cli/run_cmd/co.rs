@@ -32,11 +32,17 @@ pub(super) struct Co {
     pub(super) tep_i: Option<usize>,
     pub(super) prog_args: Vec<String>,
     pub(super) mock_tep: Option<String>,
+    /// **ST-825**: ngôn ngữ câu chẩn đoán (`--lang` > `VIS_LANG` > `vi`).
+    pub(super) lang: vis_diag::Lang,
 }
 
 /// Phân tích cờ + kiểm nguồn/tệp (phần đầu `run_run` cũ, **0 đổi thứ tự/không đổi câu lỗi**).
 /// Trả `Err(mã thoát)` đúng như các `return` cũ.
 pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
+    let mut lang = std::env::var("VIS_LANG")
+        .ok()
+        .and_then(|v| vis_diag::Lang::parse(&v))
+        .unwrap_or(vis_diag::Lang::Vi);
     let mut tap = false;
     let mut dung_vm = true;
     // **ST-292 (P4)**: số worker evaluator; mặc định 1 = đường cũ, không đổi default.
@@ -197,6 +203,16 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
                 prog_args = rest[i + 1..].to_vec();
                 break;
             }
+            "--lang" => {
+                i += 1;
+                match rest.get(i).and_then(|v| vis_diag::Lang::parse(v)) {
+                    Some(l) => lang = l,
+                    None => {
+                        eprintln!("vis run: `--lang` cần vi|en|ja");
+                        return Err(ExitCode::from(2));
+                    }
+                }
+            }
             a if a.starts_with('-') => {
                 eprintln!("vis run: không hỗ trợ cờ `{a}`");
                 return Err(ExitCode::from(2));
@@ -267,5 +283,6 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
         tep_i,
         prog_args,
         mock_tep,
+        lang,
     })
 }

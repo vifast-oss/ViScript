@@ -53,6 +53,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         tep_i,
         prog_args,
         mock_tep,
+        lang,
     } = match doc_co(rest) {
         Ok(c) => c,
         Err(e) => return e,
@@ -216,9 +217,13 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             } else {
                 "error"
             };
+            let msg = match d.msg_id {
+                Some(id) => vis_diag::render_msg(id, &d.args, lang, &d.message),
+                None => d.message.clone(),
+            };
             eprintln!(
                 "{rel}:{}:{}: {nhan} {}: {}",
-                d.line, d.col, d.code.short, d.message
+                d.line, d.col, d.code.short, msg
             );
         }
         if !loi.is_empty() {

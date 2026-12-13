@@ -37,6 +37,8 @@ impl Trap {
             line,
             col,
             suggestion: None,
+            msg_id: None,
+            args: Vec::new(),
         }
     }
 }

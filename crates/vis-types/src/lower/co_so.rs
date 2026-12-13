@@ -255,6 +255,30 @@ impl<'a> Lowerer<'a> {
             line,
             col,
             suggestion: None,
+            msg_id: None,
+            args: Vec::new(),
+        });
+    }
+
+    /// **ST-825** — chẩn đoán tầng hạ có `MsgId`/`args` cho renderer đa ngữ.
+    pub(crate) fn diag_msg(
+        &mut self,
+        code: &'static vis_diag::Code,
+        msg: impl Into<String>,
+        span: Span,
+        id: vis_diag::MsgId,
+        args: Vec<String>,
+    ) {
+        let (line, col) = self.pos(span);
+        self.diags.push(Diagnostic {
+            code,
+            message: msg.into(),
+            span,
+            line,
+            col,
+            suggestion: None,
+            msg_id: Some(id),
+            args,
         });
     }
 
@@ -892,7 +916,17 @@ impl<'a> Lowerer<'a> {
                             },
                         },
                     };
-                    self.diag(&NAME_CODES[0], msg, span);
+                    if msg == format!("tên không tồn tại: `{name}`") {
+                        self.diag_msg(
+                            &NAME_CODES[0],
+                            msg,
+                            span,
+                            vis_diag::MsgId::NameNotExist,
+                            vec![name.to_string()],
+                        );
+                    } else {
+                        self.diag(&NAME_CODES[0], msg, span);
+                    }
                 }
                 HExpr::Var {
                     name: name.to_string(),

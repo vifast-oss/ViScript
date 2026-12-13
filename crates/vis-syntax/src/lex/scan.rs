@@ -143,6 +143,8 @@ impl<'a> Lexer<'a> {
             line,
             col,
             suggestion: None,
+            msg_id: None,
+            args: Vec::new(),
         });
     }
 

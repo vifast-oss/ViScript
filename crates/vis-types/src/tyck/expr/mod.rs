@@ -659,10 +659,12 @@ impl<'a> Checker<'a> {
         span: vis_syntax::Span,
     ) {
         if args.len() != want {
-            self.diag(
+            self.diag_msg(
                 ARG_COUNT,
                 format!("`{name}` cần {want} đối số, được {}", args.len()),
                 span,
+                vis_diag::MsgId::Arity,
+                vec![name.to_string(), want.to_string(), args.len().to_string()],
             );
         }
     }

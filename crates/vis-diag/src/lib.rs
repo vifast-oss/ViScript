@@ -12,6 +12,7 @@
 mod books;
 mod codes;
 mod explain;
+mod msg;
 mod render;
 mod tra_cuu;
 
@@ -21,6 +22,7 @@ pub use books::{
 };
 pub use codes::{code, Code, Lang, Severity};
 pub use explain::{explain_help, long_help, long_labels, severity_label, ExplainHelp, LongHelp};
+pub use msg::{render as render_msg, MsgId};
 pub use render::{render, Diag, DiagLine};
 pub use tra_cuu::{lookup, lookup_str, next_block, next_code_in_block};
 

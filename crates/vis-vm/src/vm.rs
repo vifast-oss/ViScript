@@ -404,6 +404,8 @@ impl<'a> Vm<'a> {
                     line: 1,
                     col: 1,
                     suggestion: None,
+                    msg_id: None,
+                    args: Vec::new(),
                 }],
                 value: None,
                 exit: 1,

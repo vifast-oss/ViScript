@@ -88,10 +88,12 @@ impl<'a> Checker<'a> {
             Type::Record(id) => match self.types.field(*id, name) {
                 Some(f) => f.ty.clone(),
                 None => {
-                    self.diag(
+                    self.diag_msg(
                         vis_diag::ma_truong(),
                         format!("bản ghi không có trường `{name}` (VD-43 #6)"),
                         span,
+                        vis_diag::MsgId::NoField,
+                        vec![name.to_string()],
                     );
                     Type::Error
                 }
@@ -118,17 +120,21 @@ impl<'a> Checker<'a> {
                 if let Some(t) = self.truong_typeref(ten, args, name) {
                     t
                 } else if self.types.find_rec_base(ten).is_some() {
-                    self.diag(
+                    self.diag_msg(
                         vis_diag::ma_truong(),
                         format!("bản ghi không có trường `{name}` (VD-43 #6)"),
                         span,
+                        vis_diag::MsgId::NoField,
+                        vec![name.to_string()],
                     );
                     Type::Error
                 } else {
-                    self.diag(
+                    self.diag_msg(
                         NO_FIELD,
                         format!("`{}` không có trường `{name}`", self.show(&bt)),
                         span,
+                        vis_diag::MsgId::NoField,
+                        vec![name.to_string(), self.show(&bt)],
                     );
                     Type::Error
                 }
@@ -234,6 +240,10 @@ impl<'a> Checker<'a> {
                             span,
                             goi_y,
                         );
+                        self.gan_msg(
+                            vis_diag::MsgId::NoField,
+                            vec![name.to_string(), self.show(other)],
+                        );
                         Type::Error
                     }
                 }
@@ -256,6 +266,10 @@ impl<'a> Checker<'a> {
                     ),
                     span,
                     goi_y,
+                );
+                self.gan_msg(
+                    vis_diag::MsgId::NoField,
+                    vec![name.to_string(), self.show(other)],
                 );
                 Type::Error
             }

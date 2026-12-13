@@ -83,6 +83,8 @@ impl Nap<'_> {
                 line,
                 col,
                 suggestion: None,
+                msg_id: None,
+                args: Vec::new(),
             },
         ));
     }
@@ -171,6 +173,8 @@ impl Nap<'_> {
                             line: 1,
                             col: 1,
                             suggestion: None,
+                            msg_id: None,
+                            args: Vec::new(),
                         },
                     ));
                     return;
@@ -392,6 +396,8 @@ impl Nap<'_> {
                             line,
                             col,
                             suggestion: None,
+            msg_id: None,
+            args: Vec::new(),
                         },
                     ));
                 }

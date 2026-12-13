@@ -27,7 +27,13 @@ impl<'a> Checker<'a> {
                 self.types.show(to),
                 self.types.show(from)
             );
-            self.diag(MISMATCH, msg, span);
+            self.diag_msg(
+                MISMATCH,
+                msg,
+                span,
+                vis_diag::MsgId::TypeMismatch,
+                vec![ctx_en(what), self.types.show(to), self.types.show(from)],
+            );
             return false;
         }
         let (from, to) = (&self.chuan(from), &self.chuan(to));
@@ -77,7 +83,13 @@ impl<'a> Checker<'a> {
             self.types.show(to),
             self.types.show(from)
         );
-        self.diag(MISMATCH, msg, span);
+        self.diag_msg(
+            MISMATCH,
+            msg,
+            span,
+            vis_diag::MsgId::TypeMismatch,
+            vec![ctx_en(what), self.types.show(to), self.types.show(from)],
+        );
         false
     }
 
@@ -620,4 +632,21 @@ impl<'a> Checker<'a> {
             self.diag(MISMATCH, msg, span);
         }
     }
+}
+
+/// **ST-825** — ngữ cảnh `what` (tiếng Việt) → cụm tiếng Anh ổn định cho mẫu `TypeMismatch`.
+/// Khoá lạ ⇒ rỗng (không dịch nửa vời); `message` tiếng Việt vẫn là fallback.
+fn ctx_en(what: &str) -> String {
+    match what {
+        "khai báo `let`" => "let declaration",
+        "khai báo `var`" => "var declaration",
+        "gán" => "assignment",
+        "đối số" => "argument",
+        "trả về" => "return",
+        "hằng" | "khởi tạo hằng" => "constant",
+        "trường" => "record field",
+        "phần tử" => "element",
+        _ => "",
+    }
+    .to_string()
 }
