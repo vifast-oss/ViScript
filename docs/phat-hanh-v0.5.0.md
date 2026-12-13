@@ -126,6 +126,7 @@ Mỗi host (thay `<host>`/`<triple>`/`<ext>`/`<exe-suffix>` bằng giá trị c�
 
 ```sh
 set -e
+case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/*) ;; *) echo "S sai mẫu — dừng"; exit 1;; esac
 unset CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER RUSTUP_TOOLCHAIN RUSTC VIS_RELEASE_CLI_MANIFEST
 export CARGO_TARGET_DIR="$PWD/target"   # ghim tường minh: đè cả build.target-dir trong ~/.cargo/config.toml
 test "$CARGO_TARGET_DIR" = "$PWD/target"
@@ -180,6 +181,7 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
 
 ```sh
 set -e
+test "$(git -C ~/dvchd/ViScript rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
 # trên mps:
 (cd ~/dvchd/ViScript/editors/vscode && npm install)
 cd ~/dvchd/ViScript && ./bin/vis-vscode-pack --out ~/vislogs/release-v0.5.0/viscript-0.5.0.vsix --verify
@@ -194,6 +196,7 @@ Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed
 
 ```sh
 set -e
+test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
 rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-arm/    /home/ps/vislogs/release-v0.5.0/stage/macos-arm/
 rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-x64/    /home/ps/vislogs/release-v0.5.0/stage/macos-x64/
 scp psvn:vislogs/release-v0.5.0/stage/windows-x64/vis-0.5.0-x86_64-pc-windows-msvc.zip psvn:vislogs/release-v0.5.0/stage/windows-x64/visup-0.5.0-x86_64-pc-windows-msvc.exe psvn:vislogs/release-v0.5.0/stage/windows-x64/channel-stable.json /home/ps/vislogs/release-v0.5.0/stage/windows-x64/  # Git Bash không bảo đảm có rsync server
