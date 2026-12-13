@@ -183,8 +183,12 @@ fn ulimit_thap_khong_panic_async_net() {
     std::fs::create_dir_all(&dir).expect("tạo thư mục tạm");
     let p = dir.join("ulimit.vis");
     std::fs::write(&p, "print(\"ok\")\n").expect("ghi tệp");
+    // **ST-00 (macOS)**: giữ **một** fd phụ (3) mở rồi hạ trần xuống 5 — `exec` còn
+    // đúng một fd trống, nạp được binary, nhưng `mio` không đủ 2 fd ⇒ ra đúng lỗi
+    // user-facing. Dùng `4` thì macOS abort trong `dyld` khi fd 3 bị harness giữ
+    // (stderr rỗng, exit 134); Linux cũng nhất quán với cách này.
     let script = format!(
-        "ulimit -n 4; exec {} run --no-cache --no-strict-caps {}",
+        "exec 3>/dev/null; ulimit -n 5; exec {} run --no-cache --no-strict-caps {}",
         vis(),
         p.display()
     );
