@@ -213,8 +213,6 @@ Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed
 ## 6. Đồng bộ stage + lắp 13 asset
 
 ```sh
-  set -eo pipefail
-  test -n "$T64" && test -d "$T64"
 cd /home/ps/ViScript
 set -e
 test "$(git -C /home/ps/ViScript rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
@@ -329,9 +327,9 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   nhà x86_64), và đủ bốn assert qua `arch -x86_64` với `VISUP_HOME="$T64"`
   (dùng chung nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta):
   ```sh
-  set -e
   set -eo pipefail
   unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH
+  test -n "$T64" && test -d "$T64"
   cd "$T64"
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" default stable
