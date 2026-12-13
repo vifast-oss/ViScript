@@ -58,8 +58,13 @@ fn json_inline_co_goi_y() {
     let src = "fn main():\n    print(\"{\\\"a\\\":1}\")\n";
     let (c, o, e) = chay("json-bad", src, &["check"]);
     assert_eq!(c, 1, "phải là TAP not ok: {o} {e}");
-    assert!(o.contains("VS0101"), "cần VS0101: {o}");
-    assert!(o.contains("gợi ý:"), "cần gợi ý: {o}");
+    // **ST-784**: nội suy giải mã escape trước khi parse ⇒ `"a":1` thành expr-spec; mã là VS0412
+    // nhưng **giữ nguyên** gợi ý JSON (`{{`/`}}` hoặc chuỗi thô).
+    assert!(
+        o.contains("VS0412") || o.contains("VS0101"),
+        "cần VS0412/VS0101: {o}"
+    );
+    assert!(o.contains("nếu muốn in JSON"), "cần gợi ý JSON: {o}");
     assert!(o.contains("{{"), "cần gợi ý `{{`/`}}`: {o}");
     assert!(o.contains("r\"\"\""), "cần gợi ý chuỗi thô: {o}");
 }

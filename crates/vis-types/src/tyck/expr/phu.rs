@@ -96,9 +96,21 @@ pub(super) fn kiem_expr_spec(
         );
     }
     if !spec_hop_le(spec) {
+        // **ST-784**: `"{\"a\":1}"` (JSON inline) nay được giải mã thành `"a":1` ⇒ spec `1`.
+        // Giữ **gợi ý JSON** thay vì chỉ nói “spec chưa hỗ trợ”.
+        let goi_y = if spec.chars().all(|c| c.is_ascii_digit())
+            && matches!(
+                expr,
+                vis_hir::hir::HExpr::Lit { lit, .. }
+                    if lit.kind == vis_hir::hir::LitKind::Str
+            ) {
+            " — nếu muốn in JSON, dùng `{{`/`}}` cho ngoặc nhọn hoặc chuỗi thô r\"\"\"…\"\"\""
+        } else {
+            ""
+        };
         c.diag(
             super::super::MISMATCH,
-            format!("format spec `{spec}` chưa hỗ trợ — dùng `.N` (N chữ số thập phân)"),
+            format!("format spec `{spec}` chưa hỗ trợ — dùng `.N` (N chữ số thập phân){goi_y}"),
             expr.span(),
         );
     }
