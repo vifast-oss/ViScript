@@ -217,9 +217,9 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
 
 | Host | Archive | visup copy từ |
 |---|---|---|
-| `linux-x64` | `vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz` | `target/release/visup` (+`chmod +x` đầu ra) |
-| `macos-arm` | `vis-0.5.0-aarch64-apple-darwin.tar.gz` | `target/release/visup` (+`chmod +x`) |
-| `macos-x64` | `vis-0.5.0-x86_64-apple-darwin.tar.gz` | `target/x86_64-apple-darwin/release/visup` (+`chmod +x`) |
+| `linux-x64` | `vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz` | `target/release/visup` |
+| `macos-arm` | `vis-0.5.0-aarch64-apple-darwin.tar.gz` | `target/release/visup` |
+| `macos-x64` | `vis-0.5.0-x86_64-apple-darwin.tar.gz` | `target/x86_64-apple-darwin/release/visup` |
 | `windows-x64` | `vis-0.5.0-x86_64-pc-windows-msvc.zip` | `target/release/visup.exe` → `visup-0.5.0-x86_64-pc-windows-msvc.exe` |
 
 - `ps` → `linux-x64` (`x86_64-unknown-linux-gnu`); `mps` native → `macos-arm`
