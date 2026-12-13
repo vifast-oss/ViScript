@@ -12,6 +12,10 @@ pub(crate) fn value_builtin(ten: &str) -> Option<Value> {
         "print" => Some(Value::Builtin("print")),
         "len" => Some(Value::Builtin("len")),
         "str" => Some(Value::Builtin("str")),
+        // **ST-791**: `int`/`float` là tên dựng sẵn (ép kiểu lõi) — VM phải dựng được như
+        // interp để `print(int)`/`print(float)` không lệch engine.
+        "int" => Some(Value::Builtin("int")),
+        "float" => Some(Value::Builtin("float")),
         "echo" => Some(Value::Builtin("echo")),
         "lines" => Some(Value::Builtin("lines")),
         "take" => Some(Value::Builtin("take")),

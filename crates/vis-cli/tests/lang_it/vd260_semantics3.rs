@@ -685,6 +685,33 @@ fn st790_float_literal_tran_vs0104() {
     tu_choi("float_tran_run", "fn main():\n    print(1e999)\n", "VS0104");
 }
 
+/// **ST-791** — `int`/`float` là giá trị dựng sẵn trên **cả hai** engine (trước đây VM trap).
+#[test]
+fn st791_builtin_int_float_hai_engine() {
+    chay_duoc(
+        "builtin_int_float",
+        "fn main():\n    print(int)\n    print(float)\n",
+        "<builtin int>\n<builtin float>\n",
+    );
+}
+
+/// **ST-791** — trường trên giá trị dựng sẵn (`int.xyz`, `str.xyz`) bị chặn tĩnh `VS0405`.
+#[test]
+fn st791_truong_tren_gia_tri_dung_san_bi_chan() {
+    for (tag, src) in [
+        ("int_field", "fn main():\n    print(int.xyz)\n"),
+        ("str_field", "fn main():\n    print(str.xyz)\n"),
+    ] {
+        tu_choi(tag, src, "VS0405");
+    }
+    // Sugar `<module>.<hàm>(…)` vẫn chạy.
+    chay_duoc(
+        "str_sugar",
+        "use std.str\n\nfn main():\n    print(str.upper(\"ab\"))\n    print(\"ab\".upper())\n",
+        "AB\nAB\n",
+    );
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {

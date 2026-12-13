@@ -10815,3 +10815,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   vẫn ra `inf` **không trap** — chỉ **literal** bị chặn.
 - **Bằng chứng**: `st790_float_hang_dac_biet_hai_engine`, `st790_float_literal_tran_vs0104`;
   golden `float-inf-nan` VM/interp khớp; `gate --fast` PASS.
+
+### VD-825 — ST-791: `int`/`float` là builtin và chặn trường trên builtin (Agent 0, 2026-12-13)
+
+- **Bối cảnh** (audit A #6): `print(int)`/`print(float)` check xanh nhưng VM trap “giá trị dựng sẵn
+  không xác định” trong khi interp in `<builtin …>`; `int.xyz`/`str.xyz` lọt check rồi trap runtime.
+- **Quyết định**:
+  1. `vis_runtime::builtin::value_builtin` thêm `int`/`float` ⇒ VM dựng `<builtin int>` như interp.
+  2. `kiem_field` từ chối trường trên tên dựng sẵn bằng `VS0405` **trừ** dạng sugar
+     `<module>.<hàm>(…)` có chữ ký std (vd `str.upper(s)`); `float.nan`/`float.inf` đã hạ literal.
+- **Không đổi**: danh sách `BUILTIN_VALUE_NAMES` 15 tên, API/`VBC1`/`Value`, `Show` của builtin.
+- **Bằng chứng**: `st791_builtin_int_float_hai_engine`, `st791_truong_tren_gia_tri_dung_san_bi_chan`
+  (hai engine); `gate --fast` PASS.

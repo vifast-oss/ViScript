@@ -47,6 +47,24 @@ impl<'a> Checker<'a> {
         name_span: vis_syntax::Span,
     ) -> Type {
         let bt = self.kiem_expr(base);
+        // **ST-791**: trường trên **giá trị dựng sẵn** (`int.xyz`, `str.xyz`, …) không tồn tại;
+        // trước đây check xanh rồi trap runtime. Cho qua đúng dạng sugar `<module>.<hàm>(…)`
+        // (vd `str.upper(s)`) — nhận diện bằng chữ ký std; `float.nan`/`float.inf` đã hạ thành
+        // literal trước khi tới đây.
+        if let HExpr::Var { name: b, sym, .. } = base {
+            let la_builtin = match sym {
+                Some(id) => self.symbols.kind_of(*id) == Some(crate::lower::SymKind::Builtin),
+                None => crate::lower::BUILTIN_VALUE_NAMES.contains(&b.as_str()),
+            };
+            if la_builtin && vis_hir::stdlib::sig_of(&format!("{b}.{name}")).is_none() {
+                self.diag(
+                    vis_diag::ma_truong(),
+                    format!("`{b}` là giá trị dựng sẵn, không có trường `{name}`"),
+                    span,
+                );
+                return Type::Error;
+            }
+        }
         // **ST-239 (VD-242 Q2=A + §3.2, ca 6)**: `?.` chỉ có nghĩa trên base `Option[U]`.
         // Base thường `U` phải dùng `.`; cả hai engine từng chấp nhận chương trình sai
         // (interp trả trường thô, VM bọc `Some` rồi trap) ⇒ từ chối tĩnh `VS0412`.
