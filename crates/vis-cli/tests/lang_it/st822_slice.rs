@@ -100,3 +100,18 @@ fn cat_lat_ca_am() {
         assert!(all.contains(ma), "[{tag}] cần {ma}: {all}");
     }
 }
+
+/// **ST-822b** — cận trên âm **quá sâu** của `..=` phải rỗng; `b = -len` vẫn gồm phần tử đầu.
+#[test]
+fn cat_lat_incl_am_sau() {
+    let src = "fn main():\n    let xs = [0, 1, 2, 3, 4]\n    print(xs[..=-100])\n    print(xs[..=-5])\n    print(xs[..=-1])\n    print(xs[2..=-100])\n    print(xs[-100..=-1])\n    print(\"aốb\"[..=-100])\n";
+    let (ca, oa, ea) = chay("incl-am", src, &["run", "--no-cache"]);
+    assert_eq!(ca, 0, "interp: {oa} {ea}");
+    let (cb, ob, eb) = chay("incl-am-vm", src, &["run", "--vm", "--no-cache"]);
+    assert_eq!(cb, 0, "VM: {ob} {eb}");
+    assert_eq!(ob, oa, "VM phải cùng byte stdout");
+    assert_eq!(
+        oa, "[]\n[0]\n[0, 1, 2, 3, 4]\n[]\n[0, 1, 2, 3, 4]\n\n",
+        "interp sai: {oa} {ea}"
+    );
+}

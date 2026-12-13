@@ -65,10 +65,12 @@ pub fn method(
         };
         let start = chuan_hoa_chi_so(*a, len);
         let end_norm = chuan_hoa_chi_so(*b, len);
-        let end = if end_norm >= start {
-            (end_norm + 1).min(len)
-        } else {
+        // **ST-822b**: `b < -len` phải **rỗng**, không được clamp về 0 rồi `+1` (từng trả
+        // nhầm phần tử đầu); `b = -len` vẫn là chỉ số 0 (bao gồm phần tử đầu).
+        let end = if *b < -(len as i64) || end_norm < start {
             start
+        } else {
+            (end_norm + 1).min(len)
         };
         return call(
             host,
