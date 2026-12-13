@@ -342,3 +342,35 @@ GET /health -> 200 0ms
 - **Một dòng một request** giữ log dễ parse (`awk '{print $NF}'`); log nhiều dòng làm hỏng các bộ
   đếm đơn giản.
 - **`io.eprintln` khoá ghi theo tiến trình**, nhưng `serve` vốn tuần tự nên không có chen dòng.
+
+### 8.4 Trả HTML: thoát dữ liệu bằng `str.escape_html`
+
+`http.resp` trả được HTML (`Content-Type: text/html; charset=utf-8`), nhưng mọi chuỗi do người
+dùng gửi lên phải được **thoát** trước khi ghép vào thẻ, nếu không sẽ dính XSS.
+`str.escape_html` thoát đúng 5 ký tự `& < > " '` — dùng được cho cả nội dung lẫn giá trị thuộc tính:
+
+```python
+use std.http
+use std.str
+
+fn trang(tieu_de: str, ten: str) -> str:
+    let d = "<h1>" + str.escape_html(tieu_de) + "</h1>"
+    d + "<p>Chào " + str.escape_html(ten) + "</p>"
+
+fn main():
+    let xu_ly = fn(req):
+        let ten = "<script>alert(1)</script>"
+        http.resp(200, {"Content-Type": "text/html; charset=utf-8"}, trang("Chào", ten))
+    match http.serve_once("127.0.0.1:18081", xu_ly):
+        Ok(_): print("xong")
+        Err(e): print("lỗi: " + e.message)
+```
+
+`curl -sS http://127.0.0.1:18081/` nhận
+`<h1>Chào</h1><p>Chào &lt;script&gt;alert(1)&lt;/script&gt;</p>` — thẻ `script` thành chữ.
+
+- Gọi **một lần trên văn bản gốc**: `escape_html("&amp;")` là `&amp;amp;` (hiển thị đúng chữ
+  `&amp;`), nên đừng thoát lại HTML đã ghép.
+- **Không** dùng cho JSON (`json.encode`), URL (`url.encode`) hay trong `<script>`/`<style>` —
+  ngữ cảnh JS/CSS cần quy tắc riêng; hãy trả JSON rồi gán bằng `textContent`.
+- Đây **không** phải sanitizer: muốn cho phép một số thẻ thì dùng bộ render Markdown/allow-list.

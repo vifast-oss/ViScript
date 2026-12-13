@@ -1,0 +1,3 @@
+&lt;script&gt;alert(&#39;x&#39;) &amp; &quot;y&quot;&lt;/script&gt;
+bình thường
+a&amp;amp;b

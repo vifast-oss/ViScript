@@ -303,6 +303,12 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let fill = chuoi(name, &args[2], 2, span)?;
             Ok(Value::Str(strpad::dem(name, s, rong, fill, span)?))
         }
+        // **ST-759a (VD-793)**: `str.escape_html` — thoát 5 ký tự `& < > " '` khi ghép HTML;
+        // không phải sanitizer, không idempotent; văn bản không có ký tự đặc biệt ⇒ bản sao.
+        StdId::StrEscapeHtml => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            Ok(Value::Str(stresc::escape_html(s)))
+        }
         // **VD-270 (strlen)**: độ dài **byte UTF-8** (`str::len`), số **scalar Unicode**
         // (`chars().count()` — không phải grapheme), và rỗng. Không cấp phát.
         StdId::StrByteLen | StdId::StrCharCount | StdId::StrIsEmpty => {

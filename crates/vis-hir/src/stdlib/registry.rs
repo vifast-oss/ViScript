@@ -289,6 +289,8 @@ std_registry! {
     StrPadLeft => "str.pad_left": [Ty::Str, Ty::Int, Ty::Str] -> Ty::Str,
     StrPadRight => "str.pad_right": [Ty::Str, Ty::Int, Ty::Str] -> Ty::Str,
     StrCenter => "str.center": [Ty::Str, Ty::Int, Ty::Str] -> Ty::Str,
+    // **ST-759a (VD-793)**: thoát HTML/XML (`& < > " '`) — ghép trang an toàn.
+    StrEscapeHtml => "str.escape_html": [Ty::Str] -> Ty::Str,
     StrParseInt => "str.parse_int": [Ty::Str] -> Ty::OptInt,
     StrParseFloat => "str.parse_float": [Ty::Str] -> Ty::OptFloat,
     StrByteLen => "str.byte_len": [Ty::Str] -> Ty::Int,

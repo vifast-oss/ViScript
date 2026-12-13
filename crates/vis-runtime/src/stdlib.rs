@@ -40,6 +40,7 @@ pub(crate) use sqlite::introspect::{sqlitedblist, sqliteexists, sqliteidx};
 pub(crate) use sqlite::pragma::{sqliteappid, sqlitecols, sqlitedataver};
 pub(crate) use sqlite::schema::{sqliteidxexists, sqlitejournal, sqlitepk, sqliteschema};
 pub(crate) use str::chars::{ghep as strfromchars, tach as strchars};
+pub(crate) use str::escape as stresc;
 pub(crate) use str::parse::{
     parsebool as strparsebool, strlen, strmatches, strpad, strparse, strparsefloat,
     tofixed as strtofixed,
@@ -160,7 +161,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::StrParseBool | StdId::StrToFixed
         | StdId::StrChars | StdId::StrFromChars | StdId::StrReverse
         | StdId::StrRemovePrefix | StdId::StrRemoveSuffix | StdId::StrParseIntOr
-        | StdId::StrParseFloatOr | StdId::StrParseBoolOr => {
+        | StdId::StrParseFloatOr | StdId::StrParseBoolOr | StdId::StrEscapeHtml => {
             dispatch::str::goi(id, args, span)
         }
         StdId::SemverIsValid | StdId::SemverCompare => dispatch::semver::goi(id, args, span),

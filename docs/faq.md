@@ -223,7 +223,8 @@ fn main():
 Nhiều trường khác kiểu (`bool` + `int`) thì dựng bản ghi `type KQ derives Json` rồi truyền vào —
 map literal của ViScript phải đồng nhất kiểu. Hướng dẫn đầu-cuối:
 [`huong-dan-webhook.md`](huong-dan-webhook.md); chi tiết trần/kết nối:
-[`xu-ly-http.md`](xu-ly-http.md) §8 — §8.3 có mẫu bọc handler để log `method path -> status ms`.
+[`xu-ly-http.md`](xu-ly-http.md) §8 — §8.3 có mẫu bọc handler để log `method path -> status ms`;
+trả **HTML** thì thoát mọi dữ liệu người dùng bằng `str.escape_html` (§8.4).
 
 ## 15. Nên đọc gì tiếp?
 

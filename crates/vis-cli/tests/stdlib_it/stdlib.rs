@@ -78,7 +78,8 @@ fn std_70_ca_qua_binary() {
     // **SỬA KÈM LÝ DO (ST-731a/VD-765)**: 80 → **85** (+`time_weekday`, `time_add_days`,
     // `time_parts`, `crypto_random`, `proc_pid` — API CSPRNG/thời gian dân dụng/tiến trình).
     // **SỬA KÈM LÝ DO (ST-734a/VD-768)**: 85 → **86** (+`time_parse_with` — nghịch đảo `time.format`).
-    assert_eq!(ds.len(), 87, "phải đủ 87 ca `test/std`");
+    // **SỬA KÈM LÝ DO (ST-759a/VD-793)**: 87 → **88** (+`escape_html` — thoát 5 ký tự HTML).
+    assert_eq!(ds.len(), 88, "phải đủ 88 ca `test/std`");
     let mut sai = Vec::new();
     for p in &ds {
         let k = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);

@@ -115,7 +115,7 @@ Các trần đã được runtime chặn sẵn (không cần tự viết): heade
 ```bash
 vis doc .                                  # Markdown từ chú thích ##
 vis doc . --format html --out site/        # bộ trang tĩnh: index.html + mỗi tệp
-vis doc --std --format html --out api/     # tra cứu 414 hàm std.*
+vis doc --std --format html --out api/     # tra cứu 415 hàm std.*
 ```
 
 Mở `site/index.html` hoặc `api/index.html` bằng trình duyệt; cả hai tự chứa CSS, không cần mạng.

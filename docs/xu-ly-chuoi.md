@@ -157,6 +157,7 @@ fn main():
 | Tìm chuỗi con | `find`/`rfind`/`contains`/`matches` (literal) |
 | Parse số an toàn | `parse_int`/`parse_float` + `match` |
 | Đệm cột báo cáo | `pad_left`/`pad_right`/`center` |
+| Ghép HTML an toàn | `str.escape_html(s)` (thoát `& < > " '`) |
 
 Bẫy thường gặp:
 

@@ -98,6 +98,10 @@ fn main():
   trong handler; coi `path/query/headers/body` là **không tin cậy** (kiểm độ dài/kiểu trước khi dùng).
 - Trần fail-closed của runtime: header + dòng yêu cầu 64 KiB, body 8 MiB, tối đa 100 header,
   5 s mỗi lần đọc (chống Slowloris); đừng nới trần khi chưa có lý do.
+- **XSS**: trả HTML thì thoát mọi dữ liệu người dùng bằng `str.escape_html(s)` (`& < > " '`)
+  **một lần** trên văn bản gốc trước khi ghép thẻ; không dùng cho JSON/URL hay trong
+  `<script>`/`<style>`. Mẫu chạy được: [`xu-ly-http.md`](xu-ly-http.md) §8.4; đây không phải
+  sanitizer — cần cho phép thẻ thì dùng allow-list/Markdown.
 
 ## 6. Secret: không log giá trị, MAC dùng `ct_eq`
 

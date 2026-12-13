@@ -351,6 +351,7 @@ str.chars	(str) -> list[str]
 str.contains	(str, str) -> bool
 str.count	(str, str) -> int
 str.ends_with	(str, str) -> bool
+str.escape_html	(str) -> str
 str.find	(str, str) -> int?
 str.from_chars	(list[str]) -> Result[str, Error]
 str.is_alphabetic	(str) -> bool
