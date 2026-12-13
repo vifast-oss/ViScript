@@ -168,7 +168,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   set -e
   T=$(mktemp -d); cd "$T"
   curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
-  unset VIS_TOOLCHAIN
+  unset VIS_TOOLCHAIN VISUP_DIST_SERVER
   VISUP_HOME="$T" "$T/bin/visup" update stable
   VISUP_HOME="$T" "$T/bin/visup" default stable
   test "$(VISUP_HOME="$T" "$T/bin/vis" --version)" = "vis 0.5.0"
@@ -178,7 +178,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   ```
   (gọi `visup update` trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
 - `psvn` (Windows, một phiên PowerShell): `$T` GUID mới + `Set-Location $T`, xoá
-  `VISUP_HOME`/`VIS_TOOLCHAIN` kế thừa, cài bằng `-HomeDir $T -NoModifyPath -NoToolchain`, rồi
+  `VISUP_HOME`/`VIS_TOOLCHAIN`/`VISUP_DIST_SERVER` kế thừa, cài bằng `-HomeDir $T -NoModifyPath -NoToolchain`, rồi
   `$env:VISUP_HOME = $T`, `update stable` + `default stable` tách riêng, và assert cứng
   `if ((& "$T\bin\vis.exe" --version) -ne 'vis 0.5.0') { throw 'smoke vis' }`
   (cùng mẫu cho `visup.exe` → `visup 0.5.0`;
