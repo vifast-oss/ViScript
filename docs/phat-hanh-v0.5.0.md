@@ -135,7 +135,7 @@ test "$(git rev-parse HEAD)" = "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA
 bin/vis-remote mps -- bash -lc 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES; cd ~/dvchd/ViScript && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 bin/vis-remote psvn -- bash -lc 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES; cd /c/Users/ps/viscript-moi && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)" && test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 # Cây sạch đúng HEAD trên từng máy trước khi build (HEAD khớp chưa đủ — cây bẩn vẫn build ra 0.5.0):
-s=$(git -C /home/ps/ViScript status --porcelain); test -z "$s"
+s=$(git -C /home/ps/ViScript status --porcelain) || exit 1; test -z "$s"
 bin/vis-remote mps -- bash -lc 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES; s=$(git -C ~/dvchd/ViScript status --porcelain) || exit 1; test -z "$s"'
 bin/vis-remote psvn -- bash -lc 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES; s=$(git -C /c/Users/ps/viscript-moi status --porcelain) || exit 1; test -z "$s"'
 ```
