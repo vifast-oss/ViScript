@@ -93,9 +93,15 @@ def check_archive_inner(path, triple):
             for n in z.namelist():
                 members[norm(n)] = z.read(n)
         bin_name = 'bin/vis.exe'
+        if len(z.namelist()) != len(set(z.namelist())):
+            fail(f'{os.path.basename(path)}: ruột zip có entry trùng')
     else:
         with tarfile.open(path, 'r:gz') as t:
+            seen_names = set()
             for mem in t.getmembers():
+                if norm(mem.name) in seen_names:
+                    fail(f'{os.path.basename(path)}: ruột tar có entry trùng: {mem.name}')
+                seen_names.add(norm(mem.name))
                 if mem.isfile():
                     members[norm(mem.name)] = t.extractfile(mem).read()
         bin_name = 'bin/vis'
@@ -106,6 +112,8 @@ def check_archive_inner(path, triple):
     if set(members) != expected_members:
         fail(f'{os.path.basename(path)}: ruột lệch mẫu phát hành '
              f'(thiếu {sorted(expected_members - set(members))}, thừa {sorted(set(members) - expected_members)})')
+    if not members[bin_name]:
+        fail(f'{os.path.basename(path)}: {bin_name} rỗng 0 byte')
     sums_name = next((n for n in members if n.endswith('SHA256SUMS')), None)
     if not sums_name:
         fail(f'{os.path.basename(path)}: thiếu SHA256SUMS nội bộ')
@@ -125,8 +133,8 @@ def check_archive_inner(path, triple):
              f'(liệt kê {sorted(listed)})')
 
 # --- Guard thư mục đích
-out_abs = os.path.abspath(out)
-root_abs = os.path.abspath(root)
+out_abs = os.path.realpath(out)
+root_abs = os.path.realpath(root)
 if out_abs in ('/', os.path.abspath(os.path.expanduser('~')), root_abs) \
         or out_abs.startswith(root_abs + os.sep):
     fail(f'--out không được là gốc repo/gốc nhà/hệ thống: {out_abs}')
@@ -206,8 +214,9 @@ for host, triple, ext, exe in HOSTS:
         fail(f'channel {triple}: url lệch <url-base>/<archive>: {entry.get("url")}')
     if not url_base:
         u = entry.get('url') or ''
-        if not u.endswith('/' + arc_name) or f'/v{ver}/' not in u:
-            fail(f'channel {triple}: url không kết thúc bằng /v{ver}/{arc_name}: {u}')
+        if not u.endswith('/' + arc_name) or f'/download/v{ver}/' not in u:
+            fail(f'channel {triple}: url phải dạng .../download/v{ver}/{arc_name} '
+                 f'(hoặc truyền --url-base): {u}')
     check_archive_inner(arc, triple)
     targets[triple] = {
         'url': entry.get('url', ''),
@@ -282,9 +291,11 @@ for d in dates:
     if not isinstance(d, str) or d == '1970-01-01':
         fail(f'date channel hỏng/placeholder: {d!r}')
     try:
-        datetime.datetime.strptime(d, '%Y-%m-%d')
+        parsed = datetime.datetime.strptime(d, '%Y-%m-%d').date()
     except ValueError:
         fail(f'date channel không phải ngày thật: {d!r}')
+    if parsed > datetime.datetime.now(datetime.timezone.utc).date():
+        fail(f'date channel ở tương lai: {d!r}')
 if len(set(dates)) != 1:
     fail(f'date 4 host lệch nhau: {dates}')
 date_final = dates[0]
