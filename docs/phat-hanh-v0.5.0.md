@@ -14,7 +14,7 @@ git checkout main
 git rev-list --left-right --count origin/main...plan/v050-pre-release   # kỳ vọng: 0 <số commit nhánh>
 git merge --ff-only plan/v050-pre-release
 git push origin main
-git rev-parse HEAD   # đây là FROZEN SHA cho toàn bộ các bước sau
+# CHƯA chốt FROZEN ở đây — commit nhãn ở bước 2 nằm sau; FROZEN chốt ở cuối bước 2.
 ```
 
 `origin/main` đã tiến (số trái > 0) ⇒ **dừng**, xin A0 xử lý; cấm force-push.
@@ -28,6 +28,9 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 `docs/han-che-ngon-ngu.md`, `docs/thu-vien-chuan.md`, `agent/ACTIVE.md`,
 `agent/STATE.md` (danh sách `file:line` đầy đủ: `R160` §6 mục 10).
 
+- Commit nhãn bằng `[ST-00]` rồi `git push origin main`; **sau đó** chốt ứng viên đóng băng:
+  `FROZEN=$(git rev-parse HEAD)`. Mọi build/gate/tag từ đây dùng đúng `$FROZEN`
+  (thiếu bước này, tag có thể thiếu commit nhãn hoặc lệch HEAD đã gate).
 - **Không** bump lại version: workspace/`package.json` đã là `0.5.0`.
 - Giữ nguyên mọi link `releases/latest/download/…` (tự đúng khi Release thành Latest)
   và toàn bộ lịch sử `0.4.0`.
@@ -55,9 +58,18 @@ S=/tmp/opencode/v050/stage/<host>   # linux-x64 | macos-arm | macos-x64 | window
 ./bin/vis-release --out-dir "$S/out" --pack-dir "$S/pack" --channel stable \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0 --force
 cargo build --release -p vis-up --bin visup --features net-sig [--target <triple>]
-cp "$S"/pack/vis-0.5.0-<triple>.tar.gz "$S"/pack/channel-stable.json "$S/"
-cp target/release/visup "$S/visup-0.5.0-<triple>" && chmod +x "$S/visup-0.5.0-<triple>"
+cp "$S"/pack/vis-0.5.0-<triple>.<ext> "$S"/pack/channel-stable.json "$S/"
+cp <đường visup theo host bên dưới> "$S/visup-0.5.0-<triple><exe-suffix>"
 ```
+
+Đường dẫn visup/archive theo host (mẫu `cp` chung ở trên chỉ đúng native Unix):
+
+| Host | Archive | visup copy từ |
+|---|---|---|
+| `linux-x64` | `vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz` | `target/release/visup` (+`chmod +x` đầu ra) |
+| `macos-arm` | `vis-0.5.0-aarch64-apple-darwin.tar.gz` | `target/release/visup` (+`chmod +x`) |
+| `macos-x64` | `vis-0.5.0-x86_64-apple-darwin.tar.gz` | `target/x86_64-apple-darwin/release/visup` (+`chmod +x`) |
+| `windows-x64` | `vis-0.5.0-x86_64-pc-windows-msvc.zip` | `target/release/visup.exe` → `visup-0.5.0-x86_64-pc-windows-msvc.exe` |
 
 - `ps` → `linux-x64` (`x86_64-unknown-linux-gnu`); `mps` native → `macos-arm`
   (`aarch64-apple-darwin`); `mps` cross (`rustup target add x86_64-apple-darwin`,
@@ -97,8 +109,10 @@ Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure c�
 ## 7. Tag + GitHub Release (đủ 13, thành Latest)
 
 ```sh
-git tag -a v0.5.0 -m "ViScript v0.5.0" <FROZEN>
+git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN"
 git push origin v0.5.0
+sed -n '/^## v0.5.0/,/^## v0.4.0/p' CHANGELOG.md | sed '$d' > /tmp/opencode/v050/notes.md
+test -s /tmp/opencode/v050/notes.md
 gh release create v0.5.0 /tmp/opencode/v050/assets/* \
   --title "ViScript v0.5.0" --notes-file /tmp/opencode/v050/notes.md
 gh release view v0.5.0 --json tagName,isDraft,isPrerelease,assets  # 13 asset, Latest
@@ -109,7 +123,8 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
 ## 8. Smoke sống trên 3 máy
 
 - `ps` (Linux): cài one-line (`curl …/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path`),
-  `vis --version`, mẫu mặc định + `--vm`, rồi **tách riêng** `visup update stable`
+  rồi gọi bằng đường dẫn đầy đủ `"$T/bin/vis" --version`, `"$T/bin/vis" run -e 'print(1)'`
+  (mặc định + `--vm`; `--no-modify-path` nên `vis` trần không có trên PATH), rồi **tách riêng** `"$T/bin/visup" update stable`
   và `visup default stable` (gọi trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
 - `psvn` (Windows): `irm …/install.ps1` + `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 …`,
   `visup.exe --version` + shim.
