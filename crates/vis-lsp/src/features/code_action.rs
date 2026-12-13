@@ -687,7 +687,14 @@ fn quickfix_match(kq: &KetQua, uri: &str) -> Vec<Value> {
         if d.ma != "VS0402" {
             continue;
         }
-        let ds_ten: Vec<String> = if let Some((_, sau)) = d.message.split_once("thiếu nhánh: ") {
+        // **ST-825**: ưu tiên `msg_args` (danh sách nhánh/trường do tầng kiểm sinh), không
+        // bóc chuỗi tiếng Việt (message có thể dịch hoặc đổi câu).
+        let ds_ten: Vec<String> = if let Some(csv) = d.msg_args.first() {
+            csv.split(',')
+                .map(|x| x.trim().to_string())
+                .filter(|x| !x.is_empty())
+                .collect()
+        } else if let Some((_, sau)) = d.message.split_once("thiếu nhánh: ") {
             let ds = sau.split(" —").next().unwrap_or(sau);
             ds.split(',')
                 .map(|x| x.trim().to_string())

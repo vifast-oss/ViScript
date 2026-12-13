@@ -264,6 +264,7 @@ pub(crate) fn phan_tich_module(
                 .replace('\n', "\\n")
                 .replace('\r', "\\r")
                 .replace('\t', "\\t"),
+            msg_args: d.args.clone(),
             suggestion: d.suggestion.clone(),
         });
     }
