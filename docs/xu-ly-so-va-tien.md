@@ -187,3 +187,61 @@ fn main():
 
 > Bẫy hiển thị: `999995b` in `1000kb` (không tự nhảy lên `1mb`); con số trên màn hình đã
 > làm tròn, còn giá trị trong biến vẫn nguyên từng byte.
+
+## 9. Bảng tra 44 hàm `std.math`
+
+Hàm **float** nhận/trả `float` (dùng `2.0`, không dùng `2`), **không trap** với NaN/inf; bản
+`*_int` nhận/trả `int`. Muốn luỹ thừa `int` dùng toán tử `2**10`, không dùng `math.pow`.
+
+**Cơ bản / luỹ thừa / log:**
+
+| Hàm | Nghĩa | Ghi chú |
+|---|---|---|
+| `abs(x)` | trị tuyệt đối | `abs(NaN)=NaN` |
+| `sqrt(x)` | căn bậc hai | `x<0` ⇒ `NaN` |
+| `cbrt(x)` | căn bậc ba | nhận số âm; `cbrt(-0.0)=-0.0` |
+| `pow(x, y)` | `x^y` | chỉ float; `pow(10.0,400.0)=inf` |
+| `exp(x)` / `exp2(x)` | `e^x` / `2^x` | `exp2(1024)=inf` |
+| `ln(x)` / `log2(x)` / `log10(x)` | log tự nhiên / 2 / 10 | `x<0` ⇒ `NaN`, `x=0` ⇒ `-inf` |
+| `hypot(x, y)` | `sqrt(x²+y²)` | chống tràn/underflow |
+
+**Lượng giác / hyperbolic:**
+
+| Hàm | Nghĩa | Ghi chú |
+|---|---|---|
+| `sin` `cos` `tan` | lượng giác | nhận radian |
+| `asin` `acos` `atan` | ngược lượng giác | miền `[-1,1]`; ngoài miền ⇒ `NaN` |
+| `atan2(y, x)` | góc theo góc phần tư | **y trước**, như C/Rust |
+| `sinh` `cosh` `tanh` | hyperbolic | `tanh(±inf)=±1` |
+| `asinh` `acosh` `atanh` | hyperbolic ngược | `acosh(x<1)=NaN`; `atanh(±1)=±inf` |
+
+**Làm tròn / so sánh / kẹp:**
+
+| Hàm | Nghĩa | Ghi chú |
+|---|---|---|
+| `floor(x)` / `ceil(x)` | sàn / trần | trả `float` |
+| `trunc(x)` | bỏ phần lẻ về 0 | `trunc(-1.9)=-1.0` |
+| `round(x)` | làm tròn | nửa ra **xa 0**: `2.5→3`, `-2.5→-3` |
+| `min(x,y)` / `max(x,y)` | nhỏ/lớn hơn | float |
+| `clamp(x, lo, hi)` | kẹp vào `[lo,hi]` | `lo>hi` ⇒ kẹp theo `lo` trước, không panic |
+| `signum(x)` | dấu | giữ `±0.0`; `NaN→NaN` |
+
+**Int / số học rời rạc:**
+
+| Hàm | Nghĩa | Ghi chú |
+|---|---|---|
+| `abs_int(n)` | trị tuyệt đối | `i64::MIN` ⇒ trap `VS0501` |
+| `min_int` / `max_int` | nhỏ/lớn hơn | int |
+| `clamp_int(n, lo, hi)` | kẹp | cùng chính sách `clamp` |
+| `signum_int(n)` | dấu | `-1/0/1` |
+| `gcd(a,b)` / `lcm(a,b)` | ước/bội chung | không âm; `lcm(0,x)=0`; tràn ⇒ `VS0507` |
+| `is_prime(n)` | nguyên tố | `n<2` ⇒ `false` |
+
+**Hằng và kiểm IEEE:**
+
+| Hàm | Nghĩa |
+|---|---|
+| `pi()` / `e()` | hằng số π / e |
+| `is_nan(x)` | `x` là NaN |
+| `is_inf(x)` | `x` là `±inf` |
+| `is_finite(x)` | hữu hạn (không NaN/inf) |
