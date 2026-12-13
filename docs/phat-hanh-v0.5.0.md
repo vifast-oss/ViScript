@@ -126,7 +126,7 @@ Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed
 ```sh
 rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-arm/    /home/ps/vislogs/release-v0.5.0/stage/macos-arm/
 rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-x64/    /home/ps/vislogs/release-v0.5.0/stage/macos-x64/
-rsync -a psvn:~/vislogs/release-v0.5.0/stage/windows-x64/ /home/ps/vislogs/release-v0.5.0/stage/windows-x64/
+scp psvn:vislogs/release-v0.5.0/stage/windows-x64/vis-0.5.0-x86_64-pc-windows-msvc.zip psvn:vislogs/release-v0.5.0/stage/windows-x64/visup-0.5.0-x86_64-pc-windows-msvc.exe psvn:vislogs/release-v0.5.0/stage/windows-x64/channel-stable.json /home/ps/vislogs/release-v0.5.0/stage/windows-x64/  # Git Bash không bảo đảm có rsync server
 ./bin/vis-release-assets --stage /home/ps/vislogs/release-v0.5.0/stage \
   --vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix --out /home/ps/vislogs/release-v0.5.0/assets \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0
@@ -188,7 +188,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   test "$(VISUP_HOME="$T" "$T/bin/visup" --version)" = "visup 0.5.0"
   ```
   (gọi `visup update` trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
-- `psvn` (Windows, một phiên PowerShell): `$T` GUID mới + `Set-Location $T`, xoá
+- `psvn` (Windows, một phiên PowerShell): `$T = Join-Path $env:TEMP ('vis-smoke-' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $T | Out-Null; Set-Location $T`, xoá
   `VISUP_HOME`/`VIS_TOOLCHAIN`/`VISUP_DIST_SERVER` kế thừa, cài bằng `-HomeDir $T -NoModifyPath -NoToolchain`, rồi
   `$env:VISUP_HOME = $T`, `update stable` + `default stable` tách riêng, và assert cứng
   `if ((& "$T\bin\vis.exe" --version) -ne 'vis 0.5.0') { throw 'smoke vis' }`
@@ -210,7 +210,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   `DL=$(mktemp -d); gh release download v0.5.0 -R vifast-oss/ViScript -D "$DL"`,
   rồi đối chiếu đủ 12 dòng `SHA256SUMS` theo máy: Linux `(cd "$DL" && sha256sum -c SHA256SUMS)`,
   macOS `(cd "$DL" && shasum -a 256 -c SHA256SUMS)`, Windows đếm dòng + đối chiếu từng dòng:
-  `$lines = Get-Content "$DL\SHA256SUMS"; if ($lines.Count -ne 12) { throw 'SHA256SUMS không đủ 12 dòng' }; foreach ($l in $lines) { $h, $f = $l -split '\s+', 2; if ((Get-FileHash "$DL\$f").Hash.ToLower() -ne $h.Trim().ToLower()) { throw "lệch: $f" } }` (12/12 khớp).
+  `$lines = Get-Content "$T\dl\SHA256SUMS"; if ($lines.Count -ne 12) { throw 'SHA256SUMS không đủ 12 dòng' }; foreach ($l in $lines) { $h, $f = $l -split '\s+', 2; if ((Get-FileHash "$T\dl\$f").Hash.ToLower() -ne $h.Trim().ToLower()) { throw "lệch: $f" } }` (12/12 khớp; `$T` là thư mục smoke của phiên Windows này).
   `update stable` qua HTTPS thành công là bằng chứng `net-sig` thật.
 
 Chỉ tuyên bố phát hành xong sau khi smoke 3 máy đều đạt. Dừng ngay nếu: không
