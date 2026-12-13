@@ -40,6 +40,8 @@ fn main():
   kiểu khoá cho cả lần gọi, trộn `int`/`str` ⇒ trap. Lambda nhiều ca cần chú thích kiểu.
 - `list.group_by(xs, f)` trả `map[str, list[T]]`, khoá **bắt buộc `str`**, giữ thứ tự xuất
   hiện đầu. `list.frequency` trả `map[T, int]` (khoá bất kỳ).
+- `list.min_max(xs)` trả `Some((min, max))` theo cùng thứ tự `sort`; rỗng ⇒ `None`, phần tử
+  không so được (NaN) ⇒ trap như `min`/`max`.
 
 ```python
 use std.list
@@ -49,6 +51,7 @@ fn main():
     print(list.sort_by(["bb", "a", "ccc"], (s: str) => len(s)))
     print(list.group_by(["an", "bo", "an"], s => s))
     print(list.frequency(["a", "b", "a"]))
+    print(list.min_max([3, 1, 4]))
 ```
 
 ## 3. Cắt, ghép, chia lô
@@ -88,8 +91,8 @@ fn main():
 ## 5. Map: thứ tự chèn và COW
 
 `map` giữ **thứ tự chèn** (không tự sắp). `insert` upsert (khoá cũ giữ vị trí), `remove`/`merge`/
-`filter`/`invert` trả map mới — phải gán lại. `keys_sorted` sắp theo khoá; `invert` với giá trị
-trùng thì **khoá cuối thắng**.
+`filter`/`invert` trả map mới — phải gán lại. `keys_sorted` sắp theo khoá; `values_sorted` lấy
+**giá trị theo thứ tự khoá**; `invert` với giá trị trùng thì **khoá cuối thắng**.
 
 ```python
 use std.map
@@ -98,6 +101,7 @@ fn main():
     print(map.insert({"a": 1, "b": 2}, "a", 9))
     print(map.get({"a": 1}, "a"))
     print(map.keys_sorted({"b": 1, "a": 2}))
+    print(map.values_sorted({"b": 1, "a": 2}))
     print(map.invert({"x": 1, "y": 1}))
 ```
 
@@ -125,7 +129,7 @@ fn main():
 | Nhóm/đếm | `list.group_by` (khoá `str`), `list.frequency` |
 | Cắt an toàn | `list.slice` (clamp), `.get`/`first`/`last` (Option) |
 | Cắt nghiêm | `take`/`drop`/`split_at` (trap ngoài miền) |
-| Map | `map.insert/get/get_or/merge/filter/invert/keys_sorted` |
+| Map | `map.insert/get/get_or/merge/filter/invert/keys_sorted/values_sorted` |
 | Set | `.to_set()` + method |
 
 Bẫy thường gặp:
