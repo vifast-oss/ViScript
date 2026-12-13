@@ -67,16 +67,18 @@ fn ba_ca_err_cua_golden_dung_ma_va_vi_tri() {
         assert_eq!(d[0].0, "VS0201");
         assert!(d[0].1 > 0, "{src:?}: lỗi không được báo ở token đầu");
     }
-    // `50%`: VS0202 + gợi ý `50pct` (L3, golden #30).
-    let d = diags("50%");
-    assert!(!d.is_empty());
-    assert_eq!(d[0].0, "VS0202");
-    assert!(
-        d[0].2.contains("50pct"),
-        "thông điệp phải gợi ý `50pct`: {:?}",
-        d[0].2
-    );
-    assert!(d[0].1 > 0, "lỗi phải tại `%`, không phải đầu tệp");
+    // `50%`: VS0202 + gợi ý `50pct` (L3, golden #30) — kể cả trong đối số/so sánh (ST-794).
+    for src in ["50%", "print(50%)", "[50%]", "if 50% > 0"] {
+        let d = diags(src);
+        assert!(!d.is_empty(), "{src:?}: phải có lỗi");
+        assert_eq!(d[0].0, "VS0202", "{src:?}: {:?}", d[0]);
+        assert!(
+            d[0].2.contains("50pct"),
+            "{src:?}: thông điệp phải gợi ý `50pct`: {:?}",
+            d[0].2
+        );
+        assert!(d[0].1 > 0, "{src:?}: lỗi phải tại `%`, không phải đầu tệp");
+    }
 }
 
 fn has_kind(n: &vis_syntax::Node, kind: vis_syntax::NodeKind) -> bool {
@@ -303,6 +305,26 @@ fn gan_trong_dieu_kien_if_while_goi_y_so_sanh() {
         assert!(
             ds.iter().all(|(_, _, m)| !m.contains("so sánh dùng `==`")),
             "không được gợi ý sai cho {src:?}: {ds:?}"
+        );
+    }
+}
+
+/// **ST-794** — gợi ý Python-ism ở đầu câu: `import`/`from … import`/`def`/`class`.
+#[test]
+fn goi_y_python_import_def_class_from() {
+    for (src, goi_y) in [
+        ("import std.str\n", "use std.<module>"),
+        ("from std.str import upper\n", "from … import …"),
+        ("def f():\n    1\n", "`fn tên"),
+        ("class A:\n    1\n", "`type`/`enum`"),
+    ] {
+        let d = diags(src);
+        assert!(!d.is_empty(), "{src:?}: phải có lỗi");
+        assert_eq!(d[0].0, "VS0201", "{src:?}: {:?}", d[0]);
+        assert!(
+            d[0].2.contains(goi_y),
+            "{src:?}: cần gợi ý {goi_y:?}: {:?}",
+            d[0].2
         );
     }
 }

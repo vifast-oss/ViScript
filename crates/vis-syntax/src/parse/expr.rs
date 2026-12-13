@@ -281,8 +281,27 @@ impl<'a> Parser<'a> {
             // Ca L3 `50%`: `%` không có vế phải ⇒ VS0202 kèm gợi ý `50pct`. **ST-783**: nhận cả
             // `print(50%)` / `[50%]` (token kết thúc biểu thức), không chỉ cuối dòng.
             let sau = self.tok_at(1);
+            // **ST-794**: gộp cả toán tử so sánh/logic ngay sau `%` (`if 50% > 0`) — `%`
+            // không có vế phải nên đây là ý định phần trăm, không phải modulo.
             let ket_thuc = matches!(sau.kind, Kind::Newline | Kind::Eof)
-                || matches!(sau.text.as_str(), ")" | "]" | "}" | ",");
+                || matches!(
+                    sau.text.as_str(),
+                    ")" | "]"
+                        | "}"
+                        | ","
+                        | ">"
+                        | "<"
+                        | ">="
+                        | "<="
+                        | "=="
+                        | "!="
+                        | "="
+                        | "|"
+                        | "|>"
+                        | "??"
+                        | "&&"
+                        | "||"
+                );
             if self.at_punct("%") && ket_thuc {
                 return Err(self.err_code(
                     &vis_diag::SYNTAX_CODES[1],

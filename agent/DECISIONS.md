@@ -10858,3 +10858,16 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: `VBC1`, `Value`, chữ ký hàm cũ, thứ tự `FUNCS` cũ; `API-STD` 417→**419**.
 - **Bằng chứng**: `stdlib_it::st560_common::st793_min_max_values_sorted_parity` (interp ≡ VM,
   rỗng/None/[]), `vis-conformance::api_std_khop_code`, `stdlib_ty`, `stdid_tests`; `gate --fast` PASS.
+
+### VD-828 — ST-794: `50%` trước so sánh và gợi ý `from … import` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: audit A #5 — `if 50% > 0` vẫn ra `VS0201` chung vì `%` chỉ được nhận diện là
+  phần trăm khi token kế là kết thúc biểu thức; người quen Python viết `from std.str import upper`
+  nhận thông điệp “mong xuống dòng”, không gợi ý cú pháp đúng.
+- **Quyết định**: mở rộng `ket_thuc` của ca `50%` sang toán tử so sánh/logic (`> < >= <= == != = |
+  |> ?? && ||`) — `%` không có vế phải ⇒ `VS0202` + `50pct`; thêm nhánh `from` ở gợi ý Python-ism
+  đầu câu (`use std.<module>`), cạnh `import`/`def`/`class`. Không đổi cú pháp hợp lệ (`5 % 2`,
+  `5 % -2` vẫn là modulo).
+- **Không đổi**: mã/SPEC, AST/CST, engine.
+- **Bằng chứng**: `syntax_it::ba_ca_err_cua_golden...` (50% trong `print`/`[]`/so sánh),
+  `syntax_it::goi_y_python_import_def_class_from`; `gate --fast` PASS.

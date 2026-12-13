@@ -166,6 +166,12 @@ impl<'a> Parser<'a> {
                         self.err_here("ViScript dùng `use std.<module>` (không dùng `import`)")
                     )
                 }
+                // **ST-794**: `from std.str import upper` — cùng gợi ý `use`.
+                "from" => {
+                    return Err(self.err_here(
+                        "ViScript dùng `use std.<module>` (không dùng `from … import …`)",
+                    ))
+                }
                 "def" => {
                     return Err(self.err_here("ViScript dùng `fn tên(...):` (không dùng `def`)"))
                 }
