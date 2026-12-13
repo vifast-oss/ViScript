@@ -62,7 +62,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 tự grep lại `0.4.0`/`v0.4.0` + `PAUSED`/"chờ tag" trong các tệp đó — `R160` §6 mục 10
 chỉ còn giá trị khoanh lịch sử tham khảo, các tệp checklist nó trỏ tới không tồn tại).
 
-- (Từ `/home/ps/ViScript`; gỡ `GIT_*` kế thừa trước: `unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES`.) Commit nhãn bằng `[ST-00]` rồi `git push origin main` (nếu nhãn đóng băng đã có sẵn trên `main` như hiện tại thì phần đổi nhãn là no-op — không commit rỗng, đi thẳng xuống chốt `FROZEN`); **sau đó** chốt ứng viên đóng băng:
+- (Từ `/home/ps/ViScript`; gỡ `GIT_*` kế thừa trước: `unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES`.) Commit nhãn bằng `[ST-00]` rồi `git push origin main` (nếu nhãn đóng băng đã có sẵn trên `main` như hiện tại thì phần đổi nhãn là no-op — không commit rỗng, đi thẳng xuống chốt `FROZEN`; riêng heading CHANGELOG vẫn sửa ở mục dưới **trước khi** chốt); **sau đó** chốt ứng viên đóng băng:
   `FROZEN=$(git rev-parse HEAD) && test -n "$FROZEN" && mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" = "$FROZEN"` (một chuỗi `&&` duy nhất — dán từng mảnh rời sẽ mất cổng `test -n`)
   (biến shell không sống qua các máy/phiên khác). Ba tên cùng một SHA: `$FROZEN`
   (biến tạm lúc ghi), `FROZEN_SHA` (file bền), `$FROZEN_EXPECTED` (biến Bước 7 dán tay
