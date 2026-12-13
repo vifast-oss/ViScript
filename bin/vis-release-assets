@@ -90,7 +90,15 @@ def check_archive_inner(path, triple):
     members = {}
     if path.endswith('.zip'):
         with zipfile.ZipFile(path) as z:
-            for n in z.namelist():
+            raw_names = z.namelist()
+            if len(raw_names) != len(set(z.namelist())):
+                fail(f'{os.path.basename(path)}: ruột zip có entry trùng')
+            norm_names = [norm(n) for n in raw_names if not n.endswith('/')]
+            if len(norm_names) != len(set(norm_names)):
+                fail(f'{os.path.basename(path)}: ruột zip trùng entry sau chuẩn hoá')
+            for n in raw_names:
+                if z.getinfo(n).is_dir():
+                    continue
                 members[norm(n)] = z.read(n)
         bin_name = 'bin/vis.exe'
         if len(z.namelist()) != len(set(z.namelist())):
@@ -99,6 +107,8 @@ def check_archive_inner(path, triple):
         with tarfile.open(path, 'r:gz') as t:
             seen_names = set()
             for mem in t.getmembers():
+                if mem.issym() or mem.islnk():
+                    fail(f'{os.path.basename(path)}: ruột tar chứa symlink/hardlink: {mem.name}')
                 if norm(mem.name) in seen_names:
                     fail(f'{os.path.basename(path)}: ruột tar có entry trùng: {mem.name}')
                 seen_names.add(norm(mem.name))
@@ -121,7 +131,7 @@ def check_archive_inner(path, triple):
     for line in members[sums_name].decode('utf-8', 'replace').splitlines():
         hm = re.match(r'^([0-9a-f]{64})\s+(.+)$', line.strip())
         if not hm:
-            continue
+            fail(f'{os.path.basename(path)}: dòng hỏng trong SHA256SUMS nội bộ: {line!r}')
         target = norm(hm.group(2).lstrip('*'))
         listed.add(target)
         if target not in members:
@@ -142,6 +152,8 @@ if os.path.exists(out_abs):
     if not force:
         fail(f'--out đã tồn tại (cần --force): {out_abs}')
     existing = set(os.listdir(out_abs))
+    if any(os.path.isdir(os.path.join(out_abs, e)) for e in existing):
+        fail('--out chứa thư mục con — từ chối ghi đè kể cả với --force')
     extra = existing - set(EXPECTED) - {'SHA256SUMS'}
     if extra:
         fail(f'--out chứa tệp ngoài tập 13 asset, từ chối ghi đè: {sorted(extra)}')
@@ -214,7 +226,7 @@ for host, triple, ext, exe in HOSTS:
         fail(f'channel {triple}: url lệch <url-base>/<archive>: {entry.get("url")}')
     if not url_base:
         u = entry.get('url') or ''
-        if not u.endswith('/' + arc_name) or f'/download/v{ver}/' not in u:
+        if not u.endswith(f'/download/v{ver}/{arc_name}'):
             fail(f'channel {triple}: url phải dạng .../download/v{ver}/{arc_name} '
                  f'(hoặc truyền --url-base): {u}')
     check_archive_inner(arc, triple)

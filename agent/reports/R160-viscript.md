@@ -172,6 +172,8 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
     (kể cả hero `:63`), VS Code README, getting-started, `cli.md`, COMPATIBILITY,
     CHEAT-SHEET, VISUP, `CHANGELOG.md:6`, `docs/README.md:8`, `web/guide/tra-cuu.html`
     (`:6,47,126`), `docs/go-loi-viscript.md` (`:7,119`), `han-che-ngon-ngu.md:226`,
-    `thu-vien-chuan.md:18`, `VISUP.md:142` (“(PAUSED)”) — danh sách `file:line` đầy đủ ở
+    `thu-vien-chuan.md:18`, `VISUP.md:142` (“(PAUSED)”), brand SVG (`og-viscript`,
+    `fb-viscript-1080x1350` — hiện ghi 419/27 không nhãn version, giữ nguyên nếu không
+    đổi thông điệp), `agent/ACTIVE.md`/`STATE.md` (dòng PAUSED) — danh sách `file:line` đầy đủ ở
     `version-switch-*.md` + `version-labels-final-*.md`; giữ nguyên mọi link
     `releases/latest/download` và lịch sử.
