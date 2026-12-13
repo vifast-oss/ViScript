@@ -8,7 +8,7 @@ Mọi lỗi SQL/dữ liệu trả `Err`; **mở tệp DB** bị strict-caps ch�
 
 ## 1. Mở, tạo bảng, ghi
 
-Bài đầu-cuối API CRUD (server + SQLite + JSON): [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
+Bài đầu-cuối API CRUD (server + SQLite + JSON): [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md). Nhập CSV hàng loạt (upsert + một transaction): [`huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md).
 
 - `sqlite.open(":memory:")` trả handle `str` (`db:…`); `sqlite.close(h)` đóng.
 - `sqlite.execute(h, sql, [tham_số])` trả `Result[int, Error]` — số hàng bị ảnh hưởng.

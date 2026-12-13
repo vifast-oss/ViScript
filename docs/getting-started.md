@@ -150,6 +150,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/huong-dan-etl.md`](huong-dan-etl.md).
 - API JSON + SQLite (CRUD `/notes`, `http.json`, `SqlValue`):
   [`docs/huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
+- Nhập CSV vào SQLite (upsert theo khoá, một transaction, rollback):
+  [`docs/huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md).
 - CLI quản lý việc bằng JSON (subcommand, `proc.exit`, kiểm thử shell):
   [`docs/huong-dan-cli-todo.md`](huong-dan-cli-todo.md).
 - Webhook idempotent với SQLite (`Idempotency-Key`, `INSERT OR IGNORE`, 201/200):
