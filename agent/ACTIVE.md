@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-764` · **Pha A xong · ST-557..805 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 419/27 module · `1340` QUEUE (cuối `ST-805` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-845` · **Pha A xong · Pha 1 Core Soundness ST-806..810 ĐÃ ĐÓNG (đóng #235/#249) · tag/release PAUSED · API-STD 419/27 module · `1345` QUEUE (cuối `ST-810` DONE) · cổng `VD-289` phát triển kiến trúc**)
 
-> **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
+> **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
 
 ## 0. Nhắc việc BẮT BUỘC mỗi vòng: subagent (`VD-511`, `AGENTS.md` §7)
@@ -26,12 +26,12 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | tip **R150** (ST-583 API vòng 6, ST-585 API vòng 7) | **ỔN ĐỊNH** | API 401 (`fs.remove_dir/remove_all/modified/write_lines` + 39 hàm list/map/str/math/json/csv/regex/sqlite + `time.format` + `list.drop_last/split_at/repeat`, `sqlite.as_str/as_float`); các FastOp RAM + `get_str`: trim −63,6%, `?? const` −15%, mapbench −68,8% rồi −5,2% (F11), map_lookup −61,9%, opt-bench −60,0% rồi −12,5% (F10, wall −11,8%), fib_iter −28,6%; F13 HOF `call_1`: map −50%, filter −42% (1e6, VM); smoke 176/176. `1255` QUEUE, SO-NO `252 = 6/241/0/4/1`. Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**; `v0.2.0`/`v0.1.x` giữ nguyên. |
+| **`main`** | tip **R159** (`ST-806..810`, `VD-840..845`) | **ỔN ĐỊNH** | Pha 1 Core Soundness hoàn tất: tách R1-mềm `lower/expr/khoi.rs` & `vm_frame/vong_pt.rs` (`ST-806`), sửa chẩn đoán `xs.enumerate()` & `VS0303` kiểu thiếu tham số (`ST-807`), `self` thật mọi `impl` + kiểm kiểu gán trong phương thức (`ST-808`), đóng `#235` + vá `#225` xuyên module (`ST-809`), đóng `#249` generic trait bounds `[T: Trait + ...]` (`ST-810`). `1345` QUEUE, `SO-NO = 252 = 4/243/0/4/1`, `API-STD = 419/27`, `vis-parity-sem --with-conformance` 1074/0, `vis-diff 100k` lech=0. Kế hoạch bàn giao Agent 2 từ `ST-811`: [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md). Release `v0.4.0` Latest; **tag/release PAUSED theo `VD-640`**. |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1130 dòng (`crates/vis-vm/src/vm/fast_exec.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 419`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 6/241/0/4/1 = 252`.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 1130 dòng (`crates/vis-vm/src/vm/fast_exec.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 419`, `API-CODES = 57`, `VBC1 VERSION = 2`, `SO-NO = 4/243/0/4/1 = 252`.
 - **Khoá cache**: `0.4.0+v040-2026-12-10-dynlit-2026-12-11-lata-dispatch-traitdefault-vd241-show-bprime-intfloat-unk1-2026-12-11` (ghim `6ff4ad08…`); cache cũ tự vô hiệu.
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
