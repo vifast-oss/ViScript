@@ -203,8 +203,7 @@ kề bên/bảng host bên dưới trước khi chạy — dán nguyên văn h�
 sót placeholder ở các dòng `cp` cuối fence thì các lệnh build trước đó đã chạy rồi).
 
 Trước lệnh build của host `macos-x64` trên `mps`, chạy thêm
-`rustup target add x86_64-apple-darwin`; sau `cp` visup trên các host Unix
-(`linux-x64`/`macos-arm`/`macos-x64`) chạy `chmod +x "$S/visup-0.5.0-<triple>"`.
+`rustup target add x86_64-apple-darwin`.
 
 Đường dẫn visup/archive theo host (mẫu `cp` chung ở trên chỉ đúng native Unix).
 `macos-x64` là cross: thêm `--target x86_64-apple-darwin` vào **cả** `vis-release`
