@@ -10616,3 +10616,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm Nguyên nhân/Cách sửa vi/en/ja cho `VS0104`, `VS0109`, `VS0302`, `VS0303`, `VS0403`, `VS0413`, `VS0501`, `VS0503`, `VS0507`, `VS0601`; tổng **20 mã**. Giữ hợp đồng `--json` (`cause`/`fix`), `--lang all`, mã khác câu ngắn.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra mặc định.
 - **Bằng chứng**: `cli_it` quét đủ 20 mã (`explain_long_phu_du_20_ma`), chạy tay vi/en/ja/json; docs cli/chan-doan/FAQ/lỗi-thường-gặp cập nhật.
+
+
+### VD-810 — ST-776: hướng dẫn HTTP server nhiều tuyến + middleware (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `http.serve` nhận một handler; guide hiện có chỉ một/tuyến webhook; người dùng phải tự viết định tuyến, dễ thiếu 405/`Allow`, lộ bảng tuyến, hoặc decode path hai lần.
+- **Quyết định**: thêm `docs/huong-dan-http-router.md`: tách path (trim `/`), khớp mẫu `:id` trả `map[str,str]?`, handler lambda với `HttpResp`, 405 kèm `Allow` cho path đã biết + 404 JSON cho path lạ, middleware `monotonic_ms` + `io.eprintln` một dòng, `POST /users` validate qua `json`/`str.trim`; 10 bẫy + 4 bài tập.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; hành vi `http.serve`/`serve_once`.
+- **Bằng chứng**: 4 khối `python` qua doc smoke (323 khối OK); chạy thật `serve`: `/health` 200, `/users/42` 200 `id=42`, `POST /users/42` 405 `Allow: GET`, path lạ 404; `POST /users` 201/422/400; middleware log `GET /health -> 200 0ms`.

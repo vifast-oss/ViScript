@@ -658,3 +658,11 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   `VS0302` (trùng khai báo), `VS0303` (kiểu), `VS0403` (trường/phương thức), `VS0413` (`let`),
   `VS0501` (runtime), `VS0503` (index), `VS0507` (tràn), `VS0601` (lệnh); tổng 20 mã.
 - `cli_it` quét đủ 20 mã (text + JSON); docs cli/chan-doan/FAQ/lỗi-thường-gặp.
+
+## 61. HTTP server nhiều tuyến + middleware (ST-776)
+
+- `VD-810`: `docs/huong-dan-http-router.md` — tách path/khớp `:id`, 405 kèm `Allow` cho path đã biết,
+  404 JSON, middleware đo ms + một dòng log, `POST /users` validate `ten`.
+- Chạy thật: `/health` 200, `/users/42` 200 `{"ok":true,"id":"42"}`, `POST /users/42` 405
+  `Allow: GET`, path lạ 404; `POST /users` 201/422/400; log `GET /health -> 200 0ms`;
+  doc smoke 323 khối OK.
