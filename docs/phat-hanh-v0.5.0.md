@@ -330,7 +330,8 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   ```sh
   set -eo pipefail
   unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH
-  test -n "$T64" && test -d "$T64"
+  test -n "$T64"
+  test -d "$T64"
   cd "$T64"
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" default stable
