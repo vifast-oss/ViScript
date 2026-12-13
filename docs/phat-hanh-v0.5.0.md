@@ -70,9 +70,12 @@ checkout trên `mps`/`psvn` về đúng `$FROZEN` bằng khối lệnh đầu B�
 chạy nguyên văn trên `ps`:
 
 ```sh
-./bin/vis-gate-macos --full
-./bin/vis-gate-windows --full
+VIS_GATE_MACOS_LOG=/home/ps/vislogs/release-v0.5.0/gate-macos-full.log ./bin/vis-gate-macos --full
+./bin/vis-gate-windows --full 2>&1 | tee /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 ```
+
+(Log remote nằm tại `~/vislogs/` của từng máy theo mặc định của script; hai file
+trên là bản sao/log tại `ps` để Bước 7 đối chiếu.)
 
 ## 4. Build từng host (cùng ngày UTC)
 
@@ -109,6 +112,7 @@ Mỗi host (thay `<host>`/`<triple>`/`<ext>`/`<exe-suffix>` bằng giá trị c�
 (**buộc** `--features net-sig`; thiếu ⇒ HTTPS fail-closed, chỉ lộ ở smoke bước 8):
 
 ```sh
+unset CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
 S=$HOME/vislogs/release-v0.5.0/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64 (trên ps: /home/ps/vislogs/…)
 ./bin/vis-release [--target <triple>] --out-dir "$S/out" --pack-dir "$S/pack" --channel stable \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0 --force
@@ -204,6 +208,8 @@ test -z "$(find /home/ps/vislogs/release-v0.5.0/assets -mindepth 1 -type d -prin
 mkdir -p /home/ps/vislogs/release-v0.5.0
 git show "$FROZEN_EXPECTED:CHANGELOG.md" | sed -n '/^## v0.5.0/,/^## v0.4.0/p' | sed '$d' > /home/ps/vislogs/release-v0.5.0/notes.md
 test -s /home/ps/vislogs/release-v0.5.0/notes.md
+test -s /home/ps/vislogs/release-v0.5.0/gate-macos-full.log
+test -s /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 python3 -c "import json;d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'));assert d['version']=='0.5.0' and d['date']!='1970-01-01', d"
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS >/dev/null)
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
