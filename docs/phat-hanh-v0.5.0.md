@@ -185,7 +185,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   sau mỗi lệnh tay `update`/`default` thêm `if ($LASTEXITCODE -ne 0) { throw 'smoke visup' }`,
   và assert thêm `& "$T\bin\vis.exe" run -e 'print(1)'` → `1`, `run --vm -e 'print(2)'` → `2`).
 - `mps` (macOS): khối native như Linux; bản `x86_64` phải có **nhà riêng** (`T64=$(mktemp -d)`)
-  cài dưới Rosetta (`arch -x86_64 bash -c 'curl -fsSL …/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
+  cài dưới Rosetta (`arch -x86_64 bash -c 'curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
   rồi `cd "$T64"`, gỡ `VIS_TOOLCHAIN`, mọi lệnh vis/visup đều qua `arch -x86_64` với
   `VISUP_HOME="$T64"` + assert `vis 0.5.0` như trên (dùng chung nhà arm64 sẽ trỏ nhầm
   toolchain theo tiến trình Rosetta).
