@@ -10755,3 +10755,17 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Không đổi**: SPEC, API/`VBC1`/`Value`, định dạng `:spec` hiện hành (`.N`), chẩn đoán `VS0108`.
 - **Bằng chứng**: `st786_noi_suy_ngoac_trong_chuoi`, `st786_noi_suy_if_va_spec` chạy **hai engine**;
   `vis fmt --check test vi-du` 0 tệp cần sửa; `gate --fast` PASS; `vis-diff 100k` **lech=0**.
+
+### VD-821 — ST-787: `vis explain --long` phủ cả 57 mã (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `--long` chỉ có cause/fix cho 40/57 mã; 17 mã còn lại (escape, char/byte,
+  tab, `^`, map-khoá danh sách, che tên module std, `VS0509`/`VS0511`/`VS0512`, `^…`,
+  `use` trùng, giải ràng buộc gói, `std`/`pkg`, hash/chữ ký) chỉ có câu ngắn — người dùng
+  gặp lỗi hiếm lại nhận ít trợ giúp nhất.
+- **Quyết định**: bổ sung `cause`/`fix` **vi/en/ja** cho 17 mã thiếu ⇒ **57/57**. Bất biến
+  được giữ bằng unit test **đếm động** theo `all_codes()` (`long_help_phu_du_moi_ma_ba_ngon_ngu`):
+  thêm mã mới mà quên mô tả dài sẽ đỏ. Mã **ngoài sổ** vẫn fail-closed exit 2 (không có
+  “mô tả dài rỗng”).
+- **Không đổi**: sổ mã/`API-CODES` 57, câu ngắn `message`, schema JSON, hành vi `check`/`run`.
+- **Bằng chứng**: `cargo test -p vis-diag` + `cli_it::explain::explain_long_*`; docs `cli.md`,
+  `faq.md`, `xu-ly-loi-thuong-gap.md`, `chan-doan-da-ngu.md`; `gate --fast` PASS.

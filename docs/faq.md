@@ -123,7 +123,7 @@ khoá sang số/`str`/`char`, hoặc lọc bỏ `NaN` trước khi sort. Chi ti�
 
 ## 9. Mã lỗi có đổi được sang tiếng Anh/Nhật không?
 
-`vis explain <mã> --lang vi|en|ja` đổi **câu ngắn**; thêm `--long` để xem **Nguyên nhân + Cách sửa** (40 mã hay gặp, cả 3 ngôn ngữ). Không nhớ mã
+`vis explain <mã> --lang vi|en|ja` đổi **câu ngắn**; thêm `--long` để xem **Nguyên nhân + Cách sửa** (cả 57 mã, cả 3 ngôn ngữ). Không nhớ mã
 thì `vis explain --search <từ khoá>` tìm theo câu mô tả (vi/en/ja).
 
 Có, nhưng **chỉ cho sổ mã**: `vis explain VS0412 --lang en|ja|all` (hoặc đặt `VIS_LANG=en`).

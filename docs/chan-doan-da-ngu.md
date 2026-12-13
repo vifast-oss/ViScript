@@ -200,3 +200,8 @@ Quy tắc:
 > `VS0510`, `VS0601`, `VS0602`, `VS0603`, `VS0604`, `VS0605`, `VS0701`, `VS0702`) theo
 > `--lang` vi/en/ja; `--json` thêm `cause`/`fix`; `--lang all` in cả ba khối. Mặc định **không đổi**
 > byte, và đây vẫn là sổ mã — chẩn đoán `check`/`run` tiếp tục tiếng Việt cho tới pha `MsgId`.
+
+> **Cập nhật 2026-12-13 (ST-787/VD-821):** `--long` nay phủ **cả 57 mã** (thêm `VS0102`,
+> `VS0105`–`VS0107`, `VS0110`, `VS0208`, `VS0211`, `VS0509`, `VS0511`, `VS0512`, `VS0606`,
+> `VS0703`–`VS0708`), đủ **vi/en/ja**; unit test `long_help_phu_du_moi_ma_ba_ngon_ngu` đếm động
+> theo sổ nên mã mới thiếu mô tả dài sẽ đỏ. Mã ngoài sổ vẫn là lỗi dùng (exit 2, fail-closed).

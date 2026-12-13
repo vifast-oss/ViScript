@@ -270,23 +270,26 @@ fn explain_long_co_nguyen_nhan_va_cach_sua() {
     let (code, js) = vis(&["explain", "--long", "--json", "VS0301"]);
     assert_eq!(code, 0, "{js}");
     assert!(js.contains("\"cause\"") && js.contains("\"fix\""), "{js}");
-    let (code, js2) = vis(&["explain", "--long", "--json", "VS0110"]);
-    assert_eq!(code, 0, "{js2}");
-    assert!(!js2.contains("\"cause\""), "{js2}");
+    // **ST-787**: mọi mã trong sổ đều có mô tả dài; mã **ngoài sổ** bị từ chối (exit 2).
+    let (code, err) = vis(&["explain", "--long", "--json", "VS9999"]);
+    assert_eq!(code, 2, "{err}");
+    assert!(err.contains("VS9999"), "{err}");
     let (code, _) = vis(&["explain", "--long", "--list"]);
     assert_eq!(code, 2);
 }
 
-/// **ST-771 (VD-805)** — `--long` phủ 40 mã: mọi mã trong bảng phải in được
-/// `Nguyên nhân`/`Cách sửa`; JSON có `cause`/`fix`; mã ngoài bảng vẫn chỉ câu ngắn.
+/// **ST-771 (VD-805) / ST-787** — `--long` phủ **57 mã**: mọi mã trong sổ phải in được
+/// `Nguyên nhân`/`Cách sửa`; JSON có `cause`/`fix`; mã ngoài sổ vẫn chỉ câu ngắn.
 #[test]
-fn explain_long_phu_du_40_ma() {
+fn explain_long_phu_du_57_ma() {
     for ma in [
-        "VS0101", "VS0103", "VS0104", "VS0108", "VS0109", "VS0201", "VS0202", "VS0203", "VS0204",
-        "VS0206", "VS0207", "VS0301", "VS0302", "VS0303", "VS0304", "VS0401", "VS0402", "VS0403",
-        "VS0405", "VS0412", "VS0413", "VS0414", "VS0415", "VS0416", "VS0501", "VS0502", "VS0503",
-        "VS0504", "VS0505", "VS0506", "VS0507", "VS0508", "VS0510", "VS0601", "VS0602", "VS0603",
-        "VS0604", "VS0605", "VS0701", "VS0702",
+        "VS0101", "VS0102", "VS0103", "VS0104", "VS0105", "VS0106", "VS0107", "VS0108", "VS0109",
+        "VS0110", "VS0201", "VS0202", "VS0203", "VS0204", "VS0206", "VS0207", "VS0208", "VS0211",
+        "VS0301", "VS0302", "VS0303", "VS0304", "VS0401", "VS0402", "VS0403", "VS0405", "VS0412",
+        "VS0413", "VS0414", "VS0415", "VS0416", "VS0501", "VS0502", "VS0503", "VS0504", "VS0505",
+        "VS0506", "VS0507", "VS0508", "VS0509", "VS0510", "VS0511", "VS0512", "VS0601", "VS0602",
+        "VS0603", "VS0604", "VS0605", "VS0606", "VS0701", "VS0702", "VS0703", "VS0704", "VS0705",
+        "VS0706", "VS0707", "VS0708",
     ] {
         let (code, text) = vis(&["explain", "--long", ma]);
         assert_eq!(code, 0, "{ma}: {text}");
@@ -296,10 +299,16 @@ fn explain_long_phu_du_40_ma() {
         assert_eq!(code, 0, "{ma}: {js}");
         assert!(js.contains("\"cause\""), "{ma}: {js}");
         assert!(js.contains("\"fix\""), "{ma}: {js}");
+        // Ba ngôn ngữ đều có cause/fix (cùng độ phủ).
+        for (lang, label) in [("vi", "Nguyên nhân:"), ("en", "Cause:"), ("ja", "原因:")] {
+            let (code, t) = vis(&["explain", "--long", "--lang", lang, ma]);
+            assert_eq!(code, 0, "{ma}/{lang}: {t}");
+            assert!(t.contains(label), "{ma}/{lang}: {t}");
+        }
     }
-    let (code, text) = vis(&["explain", "--long", "VS0110"]);
-    assert_eq!(code, 0, "{text}");
-    assert!(!text.contains("Nguyên nhân:"), "{text}");
+    let (code, err) = vis(&["explain", "--long", "VS9999"]);
+    assert_eq!(code, 2, "{err}");
+    assert!(err.contains("VS9999"), "{err}");
 }
 
 /// **ST-773a (VD-807)** — `--search <từ khoá>` tìm theo câu mô tả cả vi/en/ja;

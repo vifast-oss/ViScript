@@ -585,6 +585,246 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
                 "順次実行するか、`async fn`/`spawn` を使います。コマンドモードの docs を参照してください。",
             ),
         },
+        // **ST-787**: phủ nốt 17 mã còn thiếu ⇒ `--long` có mặt cho **cả 57** mã
+        // (`vis explain --list` là nguồn đếm; test `explain_long_phu_du_57_ma`).
+        "VS0102" => match lang {
+            Lang::Vi => (
+                "Chuỗi/ký tự dùng `\\` với ký tự không có trong bảng escape (`\\n`, `\\t`, `\\\\`, `\\\"`, `\\0`; `\\xNN` chỉ trong `b\"…\"`).",
+                "Dùng escape hợp lệ hoặc viết `\\\\` cho dấu gạch chéo; bảng escape ở SPEC §3.2.",
+            ),
+            Lang::En => (
+                "A string/char uses `\\` with a character not in the escape table (`\\n`, `\\t`, `\\\\`, `\\\"`, `\\0`; `\\xNN` only inside `b\"…\"`).",
+                "Use a valid escape, or write `\\\\` for a literal backslash; the table is in SPEC §3.2.",
+            ),
+            Lang::Ja => (
+                "文字列/文字で `\\` の後にエスケープ表にない文字が続いています（`\\n`、`\\t`、`\\\\`、`\\\"`、`\\0`、`\\xNN` は `b\"…\"` のみ）。",
+                "有効なエスケープを使うか、リテラルのバックスラッシュは `\\\\` と書きます。表は SPEC §3.2 を参照。",
+            ),
+        },
+        "VS0105" => match lang {
+            Lang::Vi => (
+                "`'…'` chỉ nhận đúng **một** scalar Unicode; rỗng, nhiều ký tự, hoặc escape tạo nhiều scalar đều sai.",
+                "Viết `'a'`, `'🦀'`; ký tự điều khiển dùng escape (`'\\n'`); nhiều ký tự thì dùng `\"…\"`.",
+            ),
+            Lang::En => (
+                "`'…'` takes exactly one Unicode scalar; empty, multi-character, or escapes producing several scalars are invalid.",
+                "Write `'a'` or `'🦀'`; use escapes for control characters (`'\\n'`); use `\"…\"` for more than one character.",
+            ),
+            Lang::Ja => (
+                "`'…'` は Unicode スカラーをちょうど 1 つ取ります。空・複数文字・複数スカラーになるエスケープは不正です。",
+                "`'a'` や `'🦀'` と書きます。制御文字はエスケープ（`'\\n'`）、複数文字は `\"…\"` を使います。",
+            ),
+        },
+        "VS0106" => match lang {
+            Lang::Vi => (
+                "`b\"…\"` chỉ chứa byte ASCII 0x00–0x7F; ký tự Unicode hoặc byte > 0x7F không biểu diễn trực tiếp.",
+                "Dùng `\\xNN` cho byte ≥ 0x80; văn bản Unicode dùng `str` thường (`\"…\"`).",
+            ),
+            Lang::En => (
+                "`b\"…\"` holds ASCII bytes 0x00–0x7F only; Unicode characters or bytes > 0x7F cannot appear directly.",
+                "Use `\\xNN` for bytes ≥ 0x80; use a normal `str` (`\"…\"`) for Unicode text.",
+            ),
+            Lang::Ja => (
+                "`b\"…\"` は ASCII バイト 0x00–0x7F のみです。Unicode 文字や 0x7F 超のバイトは直接書けません。",
+                "0x80 以上のバイトは `\\xNN`、Unicode テキストは通常の `str`（`\"…\"`）を使います。",
+            ),
+        },
+        "VS0107" => match lang {
+            Lang::Vi => (
+                "Tệp dùng tab để thụt lề; lexer coi tab = 4 cột, báo cảnh báo-lỗi nhưng **vẫn lex tiếp**.",
+                "Chạy `vis fmt` để đổi tab thành dấu cách; đầu ra `vis fmt` luôn 4 dấu cách.",
+            ),
+            Lang::En => (
+                "The file uses tabs for indentation; the lexer counts a tab as 4 columns, reports a warning-error but **keeps lexing**.",
+                "Run `vis fmt` to rewrite tabs as spaces; formatted output always uses 4 spaces.",
+            ),
+            Lang::Ja => (
+                "ファイルがインデントにタブを使っています。字句解析器はタブを 4 カラムとして扱い、警告エラーを出しつつ **解析を続けます**。",
+                "`vis fmt` でタブをスペースに置き換えます。整形後の出力は常に 4 スペースです。",
+            ),
+        },
+        "VS0110" => match lang {
+            Lang::Vi => (
+                "`^` (chương trình ngoài) chỉ hợp lệ ở **đầu stage** của chế độ lệnh; lexer thường không nhận.",
+                "Đặt `^lệnh` ngay sau `|`/đầu dòng lệnh; trong mã dùng `cmd(…)`/`std.process` (hiện `^…` còn VS0606).",
+            ),
+            Lang::En => (
+                "`^` (external program) is only valid at a **stage start** in command mode; the normal lexer rejects it.",
+                "Put `^cmd` right after `|` or at the start of a command line; in scripts use `cmd(…)`/`std.process` (see VS0606).",
+            ),
+            Lang::Ja => (
+                "`^`（外部プログラム）はコマンドモードの **stage 先頭** でのみ有効で、通常の字句解析器は受け付けません。",
+                "`|` の直後かコマンド行の先頭に `^コマンド` を置きます。スクリプトでは `cmd(…)`/`std.process` を使います（VS0606 参照）。",
+            ),
+        },
+        "VS0208" => match lang {
+            Lang::Vi => (
+                "Literal map viết `{[k]: v}` — `[k]` bị hiểu là **danh sách** khoá, không phải khoá tuple.",
+                "Khoá tuple viết `{(k): v}`; muốn giữ danh sách làm khoá thì bọc `{([k]): v}`.",
+            ),
+            Lang::En => (
+                "A map literal writes `{[k]: v}` — `[k]` is parsed as a **list** key, not a tuple key.",
+                "Write `{(k): v}` for a tuple key; to keep a list key wrap it as `{([k]): v}`.",
+            ),
+            Lang::Ja => (
+                "マップリテラルで `{[k]: v}` と書くと、`[k]` はタプルではなく **リスト** キーとして解釈されます。",
+                "タプルキーは `{(k): v}` と書き、リストキーを保つには `{([k]): v}` と包みます。",
+            ),
+        },
+        "VS0211" => match lang {
+            Lang::Vi => (
+                "Tên biến/tham số trùng tên module std đã import; `X.xxx(…)` bị hiểu là thành viên của **giá trị**, không phải module.",
+                "Đổi tên biến/tham số khỏi tên module std; gọi module đúng tên (vd `str.…`, `list.…`).",
+            ),
+            Lang::En => (
+                "A variable/parameter shadows an imported std module name; `X.xxx(…)` is read as a member of the **value**, not the module.",
+                "Rename the variable/parameter away from std module names; call the module by name (e.g. `str.…`, `list.…`).",
+            ),
+            Lang::Ja => (
+                "変数/引数名が import 済みの std モジュール名と重複しています。`X.xxx(…)` はモジュールではなく **値** のメンバーとして解釈されます。",
+                "変数/引数名を std モジュール名以外に変更し、モジュールは正しい名前（`str.…`、`list.…` など）で呼び出します。",
+            ),
+        },
+        "VS0509" => match lang {
+            Lang::Vi => (
+                "Ở chế độ song song (`--workers`/`VIS_WORKERS` > 1), worker ghi biến cấp tệp — không có thứ tự nên kết quả không tất định.",
+                "Chỉ **đọc** biến cấp tệp trong worker; ghi qua `chan`/giá trị trả về; hoặc chạy `--workers 1`.",
+            ),
+            Lang::En => (
+                "In parallel mode (`--workers`/`VIS_WORKERS` > 1) a worker writes a file-level variable — unordered, so the result is non-deterministic.",
+                "Only **read** file-level variables in workers; write through `chan`/return values; or run with `--workers 1`.",
+            ),
+            Lang::Ja => (
+                "並列モード（`--workers`/`VIS_WORKERS` > 1）でワーカーがファイルレベル変数へ書き込んでいます。順序がなく結果は非決定的です。",
+                "ワーカーではファイルレベル変数を **読む** だけにし、書き込みは `chan`/戻り値を使うか、`--workers 1` で実行します。",
+            ),
+        },
+        "VS0511" => match lang {
+            Lang::Vi => (
+                "Bytecode chạm hàng rào **fuel an toàn** của VM (100 triệu bước), khác ngân sách ngữ nghĩa `--max-budget` (VS0510).",
+                "Kiểm vòng lặp vô hạn/đệ quy sâu; `--unlimited-budget` **không** nâng fuel này; chương trình hợp lệ chạm trần thì báo lỗi.",
+            ),
+            Lang::En => (
+                "Bytecode hit the VM **safety fuel** barrier (100M steps), distinct from the semantic budget `--max-budget` (VS0510).",
+                "Check for infinite loops/deep recursion; `--unlimited-budget` does **not** raise this fuel; report a valid program that hits it.",
+            ),
+            Lang::Ja => (
+                "バイトコードが VM の **安全フェイル**（1 億ステップ）に達しました。意味予算 `--max-budget`（VS0510）とは別です。",
+                "無限ループや深い再帰を確認します。`--unlimited-budget` はこのフェイルを上げません。正当なプログラムで達する場合は報告してください。",
+            ),
+        },
+        "VS0512" => match lang {
+            Lang::Vi => (
+                "VM vượt **hạn chót wall-clock** do host đặt (hàng rào an toàn, không phải lỗi logic hay ngân sách).",
+                "Tối ưu phần chậm, bỏ chờ vô hạn (`chan.recv`); `--max-budget` không tác động tới hạn này.",
+            ),
+            Lang::En => (
+                "The VM passed a host-set **wall-clock deadline** (safety barrier, not a logic error or a budget).",
+                "Optimize the slow part, remove unbounded waits (`chan.recv`); `--max-budget` does not affect this deadline.",
+            ),
+            Lang::Ja => (
+                "VM がホスト設定の **ウォールクロック期限** を超えました（安全装置であり、論理エラーや予算ではありません）。",
+                "遅い部分を最適化し、無制限の待機（`chan.recv`）を避けます。`--max-budget` はこの期限に影響しません。",
+            ),
+        },
+        "VS0606" => match lang {
+            Lang::Vi => (
+                "Chế độ lệnh gặp `^lệnh` (chương trình ngoài) nhưng tính năng chưa hỗ trợ.",
+                "Dùng `cmd(…)` hoặc `std.process` để chạy tiến trình; xem docs chế độ lệnh.",
+            ),
+            Lang::En => (
+                "Command mode met `^cmd` (external program) but the feature is not supported yet.",
+                "Use `cmd(…)` or `std.process` to run a process; see the command-mode docs.",
+            ),
+            Lang::Ja => (
+                "コマンドモードで `^コマンド`（外部プログラム）に遭遇しましたが、未対応です。",
+                "プロセス実行には `cmd(…)` か `std.process` を使います。コマンドモードの docs を参照。",
+            ),
+        },
+        "VS0703" => match lang {
+            Lang::Vi => (
+                "Hai `use` trỏ cùng một module (trực tiếp và qua re-export) ⇒ tên trùng/mơ hồ.",
+                "Bỏ `use` trùng, chỉ giữ một đường dẫn module; kiểm `pub use` re-export trong module.",
+            ),
+            Lang::En => (
+                "Two `use`s reach the same module (directly and via re-export), so the name is duplicate/ambiguous.",
+                "Drop the duplicate `use`, keep one module path; check `pub use` re-exports inside the module.",
+            ),
+            Lang::Ja => (
+                "2 つの `use` が同じモジュールに到達しています（直接と再エクスポート）。名前が重複/曖昧です。",
+                "重複する `use` を削除して 1 つの経路にし、モジュール内の `pub use` 再エクスポートを確認します。",
+            ),
+        },
+        "VS0704" => match lang {
+            Lang::Vi => (
+                "Không phiên bản nào thoả **đồng thời** mọi ràng buộc trong chuỗi phụ thuộc (kèm chuỗi ràng buộc).",
+                "Nới ràng buộc (`^1.2` → `>=1.2 <2`), cập nhật gói, hoặc `vis pkg tree` xem chuỗi xung đột.",
+            ),
+            Lang::En => (
+                "No version satisfies **all** constraints in the dependency chain at once (the chain is included).",
+                "Relax constraints (`^1.2` → `>=1.2 <2`), update packages, or run `vis pkg tree` to see the conflict chain.",
+            ),
+            Lang::Ja => (
+                "依存チェーン内の **すべて** の制約を同時に満たすバージョンがありません（制約チェーン付き）。",
+                "制約を緩め（`^1.2` → `>=1.2 <2`）、パッケージを更新するか、`vis pkg tree` で競合チェーンを確認します。",
+            ),
+        },
+        "VS0705" => match lang {
+            Lang::Vi => (
+                "`use std`/`use std.<m>` trỏ module `std` chưa có trong bản này (hoặc bị hoãn).",
+                "Ghi rõ module đang có: `str`/`list`/`map`/`path`/`time`/`json`/`fs`/`net`/`http`/`sqlite`.",
+            ),
+            Lang::En => (
+                "`use std`/`use std.<m>` points to a `std` module missing in this build (or deferred).",
+                "Name a shipped module: `str`/`list`/`map`/`path`/`time`/`json`/`fs`/`net`/`http`/`sqlite`.",
+            ),
+            Lang::Ja => (
+                "`use std`/`use std.<m>` がこのビルドにない（または保留中の）`std` モジュールを指しています。",
+                "存在するモジュール（`str`/`list`/`map`/`path`/`time`/`json`/`fs`/`net`/`http`/`sqlite`）を指定します。",
+            ),
+        },
+        "VS0706" => match lang {
+            Lang::Vi => (
+                "`use pkg.<tên>` không nạp được gói: chưa cài, sai tên/phiên bản, hoặc lỗi `vis.lock`.",
+                "Chạy `vis pkg install`/`vis pkg add …`, kiểm `vis.lock`, rồi chạy lại; lỗi chi tiết in kèm.",
+            ),
+            Lang::En => (
+                "`use pkg.<name>` cannot load the package: not installed, wrong name/version, or a `vis.lock` error.",
+                "Run `vis pkg install`/`vis pkg add …`, check `vis.lock`, then retry; the detailed error is printed with it.",
+            ),
+            Lang::Ja => (
+                "`use pkg.<名前>` がパッケージを読み込めません。未インストール、名前/バージョンの誤り、または `vis.lock` のエラーです。",
+                "`vis pkg install`/`vis pkg add …` を実行し、`vis.lock` を確認してから再実行します。詳細エラーも併記されます。",
+            ),
+        },
+        "VS0707" => match lang {
+            Lang::Vi => (
+                "Băm nội dung gói không khớp `vis.lock`/Checksum DB (sumdb) — gói bị đổi hoặc cache hỏng.",
+                "Chạy `vis pkg verify`; cập nhật lock có chủ đích (`vis pkg lock`); xoá cache gói; giữ fail-closed.",
+            ),
+            Lang::En => (
+                "The package content hash does not match `vis.lock`/Checksum DB (sumdb) — the package changed or the cache is corrupt.",
+                "Run `vis pkg verify`; update the lock deliberately (`vis pkg lock`); clear the package cache; keep fail-closed.",
+            ),
+            Lang::Ja => (
+                "パッケージ内容のハッシュが `vis.lock`/Checksum DB（sumdb）と一致しません。パッケージ変更かキャッシュ破損です。",
+                "`vis pkg verify` を実行し、意図的に lock を更新（`vis pkg lock`）し、キャッシュを消します。fail-closed は維持します。",
+            ),
+        },
+        "VS0708" => match lang {
+            Lang::Vi => (
+                "Chữ ký số của registry/gói hoặc khoá tin cậy không xác minh được (`[trust] keys`/sumdb).",
+                "Kiểm `[trust] keys`/`VIS_SUMDB_URL`, cập nhật registry; xác minh fail-closed nên **không** tắt — báo nhà cung cấp gói.",
+            ),
+            Lang::En => (
+                "The registry/package signature or trusted key could not be verified (`[trust] keys`/sumdb).",
+                "Check `[trust] keys`/`VIS_SUMDB_URL`, refresh the registry; verification is fail-closed so **never** disable it — report the package source.",
+            ),
+            Lang::Ja => (
+                "レジストリ/パッケージの署名または信頼キーを検証できません（`[trust] keys`/sumdb）。",
+                "`[trust] keys`/`VIS_SUMDB_URL` を確認し、レジストリを更新します。fail-closed のため **無効化せず**、配布元に報告します。",
+            ),
+        },
         _ => return None,
     };
     Some(LongHelp { cause, fix })
@@ -636,5 +876,27 @@ pub fn severity_label(sev: Severity, lang: Lang) -> &'static str {
         (Severity::Warning, Lang::En) => "warning",
         (Severity::Error, Lang::Ja) => "エラー",
         (Severity::Warning, Lang::Ja) => "警告",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::books::all_codes;
+
+    /// **ST-787** — mọi mã trong sổ có **đủ** `cause`/`fix` ở cả ba ngôn ngữ; thêm mã mới mà
+    /// quên mô tả dài sẽ đỏ ở đây (đếm động theo `all_codes`, không viết cứng số).
+    #[test]
+    fn long_help_phu_du_moi_ma_ba_ngon_ngu() {
+        let ma: Vec<_> = all_codes().collect();
+        assert!(!ma.is_empty());
+        for c in ma {
+            for lang in [Lang::Vi, Lang::En, Lang::Ja] {
+                let h = long_help(c.short, lang)
+                    .unwrap_or_else(|| panic!("{} thiếu long_help {lang:?}", c.short));
+                assert!(!h.cause.is_empty(), "{} {lang:?}", c.short);
+                assert!(!h.fix.is_empty(), "{} {lang:?}", c.short);
+            }
+        }
     }
 }
