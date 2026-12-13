@@ -275,6 +275,8 @@ pub(crate) fn kiem_std_method(
         Type::Str => "str",
         Type::List(_) => "list",
         Type::Map(..) => "map",
+        // **ST-816**: sugar R5c cho `bytes` — `b.hex()/to_str()/slice(…)` như `std.bytes.*`.
+        Type::Bytes => "bytes",
         _ => return None,
     };
     // **VD-270 (path.normalize)**: `s.normalize()` là sugar của `path.normalize`, không phải `str`.

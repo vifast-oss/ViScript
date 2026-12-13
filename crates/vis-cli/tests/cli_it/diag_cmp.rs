@@ -83,15 +83,15 @@ use std::process::Command;
 // **SỬA KÈM LÝ DO (ST-811)**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒
 //   **451 xanh / 71 / 32 = 554** (core 516: **413/71/32**).
 #[cfg(feature = "sqlite")]
-const TONG: usize = 555;
+const TONG: usize = 557;
 #[cfg(feature = "sqlite")]
-const XANH: usize = 452;
+const XANH: usize = 453;
 #[cfg(not(feature = "sqlite"))]
-const TONG: usize = 517;
+const TONG: usize = 519;
 #[cfg(not(feature = "sqlite"))]
-const XANH: usize = 414;
+const XANH: usize = 415;
 const LOI_BIEN_DICH: usize = 71;
-const LOI_LUC_CHAY: usize = 32;
+const LOI_LUC_CHAY: usize = 33;
 
 /// **VD-258** — nhóm `sqlite/` chỉ có nghĩa khi feature `sqlite` bật; cấu hình core bỏ qua.
 fn bo_qua_nhom(nhom: &str) -> bool {

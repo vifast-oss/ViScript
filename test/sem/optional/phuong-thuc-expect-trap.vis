@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# **ST-814**: `expect` trên `None` ⇒ trap `VS0501` (cả hai engine).
+let a: int? = None
+print(a.expect("phải có"))

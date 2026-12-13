@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# **ST-814**: 9 phương thức lõi `Option[T]` — interp ≡ VM; `unwrap_or_else` lười.
+let a: int? = Some(5)
+let b: int? = None
+print(a.is_some())
+print(b.is_some())
+print(a.is_none())
+print(b.is_none())
+print(a.unwrap_or(0))
+print(b.unwrap_or(0))
+print(a.unwrap_or_else(() => 9))
+print(b.unwrap_or_else(() => 9))
+print(a.map(x => x * 2))
+print(b.map(x => x * 2))
+print(a.and_then(x => Some(x + 1)))
+print(b.and_then(x => Some(x + 1)))
+print(a.filter(x => x > 3))
+print(a.filter(x => x > 9))
+print(a.ok_or("loi"))
+print(b.ok_or("loi"))
+print(a.expect("phải có"))

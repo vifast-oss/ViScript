@@ -18,6 +18,12 @@ use vis_hir::stdlib::Ty;
 /// (kể cả `??`/generic chưa chốt) ⇒ `None`, caller trả `null` chứ không đoán.
 pub(super) fn module_cua_kieu(kieu: &str) -> Option<&'static str> {
     let k = kieu.trim();
+    // **ST-814**: `T?` là `Option` **trước** mọi nhánh khác (`list[int]?` không phải `list`).
+    // Caller đã thử `kieu_con` (bóc một lớp `?`) trước khi gọi, nên `Option[P]` vẫn hiện
+    // thành viên của `P`.
+    if k.ends_with('?') {
+        return Some("Option");
+    }
     if k == "str" {
         Some("str")
     } else if k == "list" || k.starts_with("list[") {
@@ -32,6 +38,11 @@ pub(super) fn module_cua_kieu(kieu: &str) -> Option<&'static str> {
         // **ST-516 S2-5**: chỉ mở hover chan (completion giữ nguyên phạm vi
         // set/stream ở `goi_y`).
         Some("chan")
+    } else if k == "Option" {
+        Some("Option")
+    } else if k == "Result" || k.starts_with("Result[") {
+        // **ST-815**.
+        Some("Result")
     } else {
         None
     }
@@ -148,6 +159,32 @@ mod tests {
         assert_eq!(
             chu_ky_loi("chan", "send").as_deref(),
             Some("chan.send(Chan[T], T) -> ()")
+        );
+    }
+
+    /// **ST-814/815** — `Option`/`Result` có bảng phương thức riêng cho hover + completion.
+    #[test]
+    fn option_result_module_va_goi_y() {
+        assert_eq!(module_cua_kieu("int?"), Some("Option"));
+        assert_eq!(module_cua_kieu("list[int]?"), Some("Option"));
+        let opt = goi_y_loi("Option", "");
+        let labels: Vec<_> = opt.iter().map(|(l, _)| l.as_str()).collect();
+        for m in [
+            "is_some",
+            "is_none",
+            "unwrap_or",
+            "unwrap_or_else",
+            "map",
+            "and_then",
+            "filter",
+            "ok_or",
+            "expect",
+        ] {
+            assert!(labels.contains(&m), "Option thiếu {m}: {labels:?}");
+        }
+        assert_eq!(
+            chu_ky_loi("Option", "map").as_deref(),
+            Some("Option.map(Option[T], fn(T) -> U) -> U?")
         );
     }
 }

@@ -1,0 +1,17 @@
+true
+false
+false
+true
+5
+0
+5
+9
+Some(10)
+None
+Some(6)
+None
+Some(5)
+None
+Ok(5)
+Err(loi)
+5

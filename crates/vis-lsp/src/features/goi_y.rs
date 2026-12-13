@@ -340,7 +340,10 @@ fn goi_y_phuong_loi(module: &str, tien_to: &str) -> Vec<GoiY> {
     // (vd `list.get`, `list.push`, `map.entries`, `str.len`): trước đây chỉ set/stream được
     // ghép, nên `xs.` thiếu các phương thức lõi không có hàm `std.*` tương ứng. Khử trùng theo
     // label; giữ detail từ `FUNCS` (đường sugar `std.*`) khi cả hai nguồn đều có.
-    if matches!(module, "str" | "list" | "map" | "set" | "stream") {
+    if matches!(
+        module,
+        "str" | "list" | "map" | "set" | "stream" | "Option" | "Result"
+    ) {
         for (label, detail) in super::phuong_loi::goi_y_loi(module, tien_to) {
             if !ds.iter().any(|x| x.label == label) {
                 ds.push(GoiY {

@@ -178,7 +178,7 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (ST-803)**: +2 ca range `match-nang-cao/range-{kieu,mo}` ⇒ **552 ca**.
     // **SỬA KÈM LÝ DO (ST-811)**: +2 ca `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **554 ca**.
     // **SỬA KÈM LÝ DO (ST-812)**: +1 ca `optional/const-nang-option` ⇒ **555 ca**.
-    assert_eq!(tat_ca.len(), 555, "phải đủ 555 ca");
+    assert_eq!(tat_ca.len(), 557, "phải đủ 557 ca");
     let mut khop = 0;
     let mut lech: Vec<String> = Vec::new();
     let mut bien_dich = 0;
@@ -270,8 +270,8 @@ fn than_chay() {
     );
     assert_eq!(
         khop + so_biet + bien_dich + bo_qua_sqlite,
-        555,
-        "555 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
+        557,
+        "557 ca (khớp {khop} + lệch {so_biet} + lỗi biên dịch {bien_dich} + sqlite bỏ qua {bo_qua_sqlite})"
     );
     // **SỬA KÈM LÝ DO (ST-72)**: +3 ca cap xanh, +3 ca cap lỗi biên dịch ⇒ (395,46) → (398,49).
     // **SỬA KÈM LÝ DO (R19b, VD-178)**: +`loi/doi-dau-tran` (VS0507, lỗi lúc chạy) ⇒ 465 ca.
@@ -301,8 +301,8 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (ST-811)**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **(445, 71)**.
     assert_eq!(
         (khop, bien_dich),
-        (446, 71),
-        "446 ca chạy được khớp + 71 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
+        (448, 71),
+        "448 ca chạy được khớp + 71 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
     );
 }
 
@@ -375,15 +375,17 @@ fn hai_duong_cung_so_chan_doan() {
             // **ST-783**: +1 ca xanh `ham/show-va-noi-suy` ⇒ 442; **ST-803**: +2 range ⇒ 444.
             // **ST-806**: `self-amp-thieu-truong` sang lỗi tĩnh `VS0405` ⇒ **443** chạy được, **36** runtime diag.
             // **ST-811**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **445**.
-            assert_eq!(so_ca, 446, "phải so đủ 446 ca chạy được");
+            // **ST-814/815**: +3 ca (`expect` trap + 2 phương thức) ⇒ **449** ca chạy được,
+            // **37** ca có chẩn đoán lúc chạy.
+            assert_eq!(so_ca, 448, "phải so đủ 448 ca chạy được");
             // **SỬA KÈM LÝ DO (ST-60)**: 32 → **34** (+2 ca `VS0506` lúc chạy).
             // **SỬA KÈM LÝ DO (ST-61)**: 34 → **38** (+4 ca kênh: 3 `VS0505` + 1 `VS0504`).
             // **SỬA KÈM LÝ DO (R19b, VD-178)**: **38 → 39** (+`loi/doi-dau-tran` VS0507).
             // **VD-260**: hai ca `ten-la` chuyển sang lỗi tĩnh ⇒ **37** ca chẩn đoán lúc chạy.
             // **ST-806**: `self-amp-thieu-truong` sang lỗi tĩnh ⇒ **36** ca chẩn đoán lúc chạy.
             assert_eq!(
-                so_ca_co_chan_doan, 36,
-                "36 ca có chẩn đoán lúc chạy (hai đường cùng số)"
+                so_ca_co_chan_doan, 37,
+                "37 ca có chẩn đoán lúc chạy (hai đường cùng số)"
             );
         })
         .expect("tạo luồng")

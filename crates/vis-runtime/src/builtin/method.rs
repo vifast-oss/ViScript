@@ -42,6 +42,8 @@ pub fn method(
             "map",
             vis_hir::builtin_method::tra_id(vis_hir::builtin_method::RecvKind::Map, name).is_some(),
         ),
+        // **ST-816**: `bytes` không có phương thức lõi ⇒ đi R5c tới `std.bytes.<name>`.
+        Value::Bytes(_) => ("bytes", false),
         _ => ("", false),
     };
     if !m.is_empty() && !la_loi {
@@ -73,6 +75,28 @@ pub fn method(
         // **ST-61 (VD-96)**: `send`/`recv`/`close` — **một** hiện thực cho cả interp lẫn VM.
         Value::Chan(c) => chan_method(host, c, name, args, span),
         Value::Set(xs) => set_method(host, xs, name, args, span),
+        // **ST-814/815**: phương thức lõi `Option[T]`/`Result[T, E]` — receiver là enum dựng
+        // sẵn. Tên lạ rơi về nhánh `other` (dyn dispatch/trap) như trước.
+        Value::Enum(e)
+            if e.enum_name == "Option"
+                && vis_hir::builtin_method::tra_id(
+                    vis_hir::builtin_method::RecvKind::Option,
+                    name,
+                )
+                .is_some() =>
+        {
+            option_method(host, e, name, args, span)
+        }
+        Value::Enum(e)
+            if e.enum_name == "Result"
+                && vis_hir::builtin_method::tra_id(
+                    vis_hir::builtin_method::RecvKind::Result,
+                    name,
+                )
+                .is_some() =>
+        {
+            result_method(host, e, name, args, span)
+        }
         Value::Record(r) if r.name == "Span" => span_method(host, &r, name, args, span),
         Value::Stream(s) => stream_method(host, s, name, args, span),
         other => {
@@ -508,6 +532,238 @@ fn list_method(
             format!("`list.{other}()` chưa hỗ trợ (danh sách: len is_empty get first last push map flat_map filter_map filter each stream sum join to_set enumerate any all find)"),
         ),
     }
+}
+
+/// **ST-814** — phương thức lõi `Option[T]` (`Some`/`None` là `Value::Enum`).
+/// Lười đúng chỗ: closure chỉ được gọi khi `Some` (`unwrap_or_else` khi `None`).
+fn option_method(
+    host: &mut dyn Host,
+    e: std::rc::Rc<vis_core::value::VisEnum>,
+    name: &str,
+    args: Vec<Value>,
+    span: Span,
+) -> vis_core::trap::R<Value> {
+    let co = e.variant == "Some" && e.args.len() == 1;
+    let payload = e.args.get(0).cloned();
+    match name {
+        "is_some" => Ok(Value::Bool(co)),
+        "is_none" => Ok(Value::Bool(!co)),
+        "unwrap_or" => {
+            let Some(d) = args.into_iter().next() else {
+                return Err(trap(RT, "`unwrap_or` cần 1 đối số", span));
+            };
+            Ok(match payload {
+                Some(v) if co => v,
+                _ => d,
+            })
+        }
+        "unwrap_or_else" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`unwrap_or_else` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if co => Ok(v),
+                _ => host.call(&f, Vec::new(), span),
+            }
+        }
+        "map" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`map` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if co => Ok(Value::some(host.call_1(&f, v, span)?)),
+                _ => Ok(Value::none()),
+            }
+        }
+        "and_then" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`and_then` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if co => {
+                    let k = host.call_1(&f, v, span)?;
+                    if k.is_some() || k.is_none() {
+                        Ok(k)
+                    } else {
+                        Err(trap(RT, "`and_then` cần hàm trả `Option`", span))
+                    }
+                }
+                _ => Ok(Value::none()),
+            }
+        }
+        "filter" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`filter` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if co => {
+                    let keep = host.call_1(&f, v.clone(), span)?;
+                    if keep.truthy(span)? {
+                        Ok(Value::some(v))
+                    } else {
+                        Ok(Value::none())
+                    }
+                }
+                _ => Ok(Value::none()),
+            }
+        }
+        "ok_or" => {
+            let Some(err) = args.into_iter().next() else {
+                return Err(trap(RT, "`ok_or` cần 1 đối số", span));
+            };
+            Ok(match payload {
+                Some(v) if co => Value::ok(v),
+                _ => Value::err(err),
+            })
+        }
+        "expect" => {
+            let msg = match args.into_iter().next() {
+                Some(Value::Str(m)) => m,
+                _ => return Err(trap(RT, "`expect` cần thông điệp `str`", span)),
+            };
+            match payload {
+                Some(v) if co => Ok(v),
+                _ => Err(trap(RT, msg, span)),
+            }
+        }
+        other => Err(trap(
+            RT,
+            format!("`Option` không có phương thức `{other}`"),
+            span,
+        )),
+    }
+}
+
+/// **ST-815** — phương thức lõi `Result[T, E]` (`Ok`/`Err` là `Value::Enum`).
+/// `context` giữ nguyên nhân dạng `Error{message, source: None, span: None}` (anyhow-style).
+fn result_method(
+    host: &mut dyn Host,
+    e: std::rc::Rc<vis_core::value::VisEnum>,
+    name: &str,
+    args: Vec<Value>,
+    span: Span,
+) -> vis_core::trap::R<Value> {
+    let oker = e.variant == "Ok" && e.args.len() == 1;
+    let co_loi = e.variant == "Err" && e.args.len() == 1;
+    let payload = e.args.get(0).cloned();
+    match name {
+        "is_ok" => Ok(Value::Bool(oker)),
+        "is_err" => Ok(Value::Bool(co_loi)),
+        "ok" => Ok(match payload {
+            Some(v) if oker => Value::some(v),
+            _ => Value::none(),
+        }),
+        "err" => Ok(match payload {
+            Some(x) if co_loi => Value::some(x),
+            _ => Value::none(),
+        }),
+        "unwrap_or" => {
+            let Some(d) = args.into_iter().next() else {
+                return Err(trap(RT, "`unwrap_or` cần 1 đối số", span));
+            };
+            Ok(match payload {
+                Some(v) if oker => v,
+                _ => d,
+            })
+        }
+        "unwrap_or_else" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`unwrap_or_else` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if oker => Ok(v),
+                _ => host.call(&f, Vec::new(), span),
+            }
+        }
+        "map" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`map` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if oker => Ok(Value::ok(host.call_1(&f, v, span)?)),
+                Some(x) => Ok(Value::err(x)),
+                None => Ok(Value::err(Value::Unit)),
+            }
+        }
+        "map_err" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`map_err` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if oker => Ok(Value::ok(v)),
+                Some(x) => Ok(Value::err(host.call_1(&f, x, span)?)),
+                None => Ok(Value::err(Value::Unit)),
+            }
+        }
+        "and_then" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`and_then` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if oker => {
+                    let k = host.call_1(&f, v, span)?;
+                    let la_result = matches!(&k, Value::Enum(en) if en.enum_name == "Result");
+                    if la_result {
+                        Ok(k)
+                    } else {
+                        Err(trap(RT, "`and_then` cần hàm trả `Result`", span))
+                    }
+                }
+                Some(x) => Ok(Value::err(x)),
+                None => Ok(Value::err(Value::Unit)),
+            }
+        }
+        "context" => {
+            let msg = match args.into_iter().next() {
+                Some(Value::Str(m)) => m,
+                _ => return Err(trap(RT, "`context` cần thông điệp `str`", span)),
+            };
+            match payload {
+                Some(v) if oker => Ok(Value::ok(v)),
+                Some(x) => {
+                    let goc = nguyen_nhan(&x);
+                    Ok(Value::err(Value::ban_ghi_error(
+                        format!("{msg}: {goc}"),
+                        None,
+                    )))
+                }
+                None => Ok(Value::err(Value::ban_ghi_error(msg, None))),
+            }
+        }
+        "expect" => {
+            let msg = match args.into_iter().next() {
+                Some(Value::Str(m)) => m,
+                _ => return Err(trap(RT, "`expect` cần thông điệp `str`", span)),
+            };
+            match payload {
+                Some(v) if oker => Ok(v),
+                Some(x) => Err(trap(RT, format!("{msg}: {}", x.show()), span)),
+                None => Err(trap(RT, msg, span)),
+            }
+        }
+        other => Err(trap(
+            RT,
+            format!("`Result` không có phương thức `{other}`"),
+            span,
+        )),
+    }
+}
+
+/// **ST-815** — chuỗi nguyên nhân của `Err(e)` cho `.context(msg)`: lấy `message` nếu `e` là
+/// bản ghi `Error`, ngược lại dùng `show()`.
+fn nguyen_nhan(v: &Value) -> String {
+    if let Value::Record(r) = v {
+        if r.name == "Error" {
+            for (k, f) in &r.fields {
+                if k == "message" {
+                    if let Value::Str(m) = f {
+                        return m.clone();
+                    }
+                }
+            }
+        }
+    }
+    v.show()
 }
 
 fn str_method(
