@@ -172,3 +172,35 @@ Bẫy thường gặp:
 - **`keys()` là list**, không stream; đừng gọi `.take()` trên đó.
 - **`==` map/set không xét thứ tự** dù in ra có thứ tự.
 - **Map lồng phải đồng kiểu**; `json.as_map` trả `Json`, phải bóc bằng `as_int`/`as_str`.
+
+## 8. Bảng tra hàm `std.map` (kèm method)
+
+| Hàm / method | Việc | Ghi chú |
+|---|---|---|
+| `m[k]` | đọc khoá | thiếu khoá ⇒ **trap `VS0503`** |
+| `m.len()` / `m.is_empty()` | số cặp / rỗng | |
+| `m.get(k)` | đọc an toàn | `V?` |
+| `m.get_or(k, d)` | đọc kèm mặc định | trả `V` trần |
+| `m.contains_key(k)` | kiểm khoá | `bool` |
+| `m.keys()` / `m.values()` | list khoá/giá trị | thứ tự chèn |
+| `m.entries()` | list cặp `(k, v)` | method-only; dùng `.map`/`.filter` |
+| `map.keys_sorted(m)` | khoá sắp tăng | khoá không so được ⇒ trap |
+| `map.values_sorted(m)` | giá trị **theo thứ tự khoá** | khoá không so được ⇒ trap |
+| `map.insert(m, k, v)` | upsert | COW; khoá cũ giữ vị trí |
+| `map.remove(m, k)` | xoá khoá | COW; khoá đó rời khỏi map |
+| `map.merge(a, b)` | ghép nông | trùng khoá ⇒ giá trị `b`, vị trí đầu |
+| `map.filter(m, f)` | lọc theo cặp | `f(k, v) -> bool`; sai kiểu ⇒ trap |
+| `map.invert(m)` | đảo khoá↔giá trị | giá trị trùng ⇒ khoá **cuối** thắng |
+| `map.from_entries(pairs)` | dựng từ list cặp | last-wins, O(n) |
+
+```python
+use std.map
+
+fn main():
+    let diem = {"An": 9, "Bình": 4, "Chi": 7}
+    print(map.filter(diem, (k, v) => v >= 5))
+    print(map.invert({"x": 1, "y": 2}))
+    print(map.values_sorted({"b": 2, "a": 1}))
+    print(map.get_or(diem, "Dũng", 0))
+    print(map.merge({"a": 1}, {"a": 2, "b": 3}))
+```
