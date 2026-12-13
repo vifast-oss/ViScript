@@ -84,6 +84,9 @@ fn main(net: cap[Net] @ "127.0.0.1"):
         Err(e): print("lỗi timeout: " + e.message)
 ```
 
+Bài phân trang (`next`/cursor, trần trang, lỗi giữa chừng):
+[`huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md).
+
 ## 5. Gửi dữ liệu: `post_json`, `request`
 
 - `post_json(url, body)` gửi body JSON (chuỗi) và tự đặt `Content-Type: application/json`.
