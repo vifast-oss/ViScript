@@ -16,7 +16,7 @@ vis test                 # chạy bộ test gần nhất (mặc định test/sem
 
 Ba quy ước dễ nhầm:
 
-- `vis <tệp.vis>` tương đương `vis run <tệp.vis>`.
+- `vis <tệp.vis|.vish|.visb>` tương đương `vis run <tệp…>`.
 - Mọi thứ **sau `--`** là đối số của chương trình, không phải cờ của `vis`.
 - Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler), `main` trả `Result.Err`, test đỏ hoặc `fmt --check` cần sửa;
   `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`, là `2`); `3` không cưỡng chế được sandbox kernel; `101` trap
@@ -39,7 +39,11 @@ vis run --time app.vis                  # thêm "# time: …" ra stderr
 - `--explain-perms` in giải thích quyền đã cấp/bị chặn khi chạy.
 - `--sqlite-debug` in banner phiên bản SQLite + thông điệp thô từ SQLite (không lẫn với `--explain-perms`).
 - `--tap` xuất TAP 13 cho một lần chạy.
-- `VIS_WORKERS`/`--workers` chọn số worker; `--max-budget` đặt ngân sách bước chạy.
+- `VIS_WORKERS`/`--workers` chọn số worker; `--max-budget` đặt ngân sách bước chạy
+  (mặc định **40.000.000**; vượt ⇒ `VS0510` exit 101); `--unlimited-budget` tắt giới hạn ngữ nghĩa.
+- `--dump-bytecode` in bytecode; `--dump-deps` in đồ thị phụ thuộc; `--dry` in cap rồi thoát.
+- `--sandbox` chạy trong sandbox; `--audit-caps` ghi truy cập thiếu cap mà không chặn;
+  `--grant <tên>=<path>` cấp thêm `cap[Dir]`/`cap[Net]`/`cap[Proc]`.
 
 ## 2. Kiểm tra trước khi chạy
 
@@ -150,7 +154,7 @@ vis test --repeat 3 --shuffle --seed 7
 vis test --shard 1/4             # chia đều cho 4 máy
 vis test --jobs 4                # chạy song song
 vis test --slowest 5             # in 5 ca chậm nhất ra stderr
-vis test --json-out kq.json      # ghi TAP/JSON ra tệp
+vis test --json-out kq.json      # ghi JSON chẩn đoán ra tệp (stdout vẫn TAP)
 vis test --timeout 2000          # mỗi ca ≤ 2000 ms
 ```
 
@@ -158,6 +162,8 @@ vis test --timeout 2000          # mỗi ca ≤ 2000 ms
 - Fixture `<tên>.vis` + `.out` so byte stdout (bỏ dòng SPDX đầu của `.out`);
   `.err` yêu cầu đỏ đúng mã (`VS05xx` ⇒ exit 101, còn lại 2).
 - `--timeout <ms>` áp cho cả `test fn` và fixture.
+- `--vm`/`--interp` chọn engine; `--strict-caps`/`--no-strict-caps` như `vis run`.
+- `--json-out <tệp>` ghi **JSON** (không phải TAP); thêm `--json` để stdout cũng là JSON.
 
 ## 4. Định dạng mã
 
@@ -167,6 +173,8 @@ vis fmt --write app.vis          # ghi đè
 vis fmt --check app.vis          # CI: 0 đúng, 1 cần sửa, 2 lỗi cú pháp
 vis fmt --check --stat src/      # tóm tắt số tệp
 vis fmt --check --diff app.vis   # xem diff (--diff chỉ đi với --check)
+vis fmt --check --json src/      # máy đọc: {ok, files:[…]}
+vis fmt --check --list src/      # chỉ in tệp cần sửa
 vis fmt --indent-report src/     # báo cáo thụt lề từng tệp
 vis fmt --stdin --mode command < app.vish
 ```
@@ -205,6 +213,8 @@ vis repl --format viterm    # giao diện Viterm
 :type 1 + 2
 :doc str.split             # in chữ ký: str.split(str, str) -> list[str]
 :doc map.entries           # cả method: map.entries(map[K, V]) -> list[tuple[K, V]]
+:env                       # liệt kê tên + kiểu tĩnh của phiên
+:load vd.vis               # nộp cả tệp như một khối nguyên tử
 :help
 :reset
 :quit
@@ -231,11 +241,15 @@ vis pkg remove mypkg
 vis pkg list --json
 vis pkg tree --json
 vis pkg verify
-vis pkg gc --dry-run
+vis pkg add mypkg --entry src/lib.vis --registry ./registry
+vis pkg install --locked
+vis pkg gc --dry-run --lock vis.lock --root .vis
 vis pkg migrate
 ```
 
 - `vis.toml` khai phụ thuộc; `vis.lock` v3 ghim MVS + hash.
+- `pkg add --entry <path>` chọn điểm vào; `--registry <dir|url>` và `--registry-key` chọn nguồn;
+  `pkg install --locked` đòi lock khớp; `pkg gc --lock/--root` giới hạn phạm vi dọn.
 - Mọi lỗi gói in `vis pkg: …` và exit 2 (trừ `VS07xx` khi nạp).
 - Registry HTTPS cần khoá Ed25519 (`--registry-key`, `VIS_PKG_KEYS`, `VIS_REGISTRY_KEY`
   hoặc `[trust].keys`); nguồn cục bộ không HTTPS dùng `--allow-unsigned-local`.
