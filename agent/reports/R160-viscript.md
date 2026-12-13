@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # R160 — Báo cáo ViScript (Sóng E `ST-811..826`, chuẩn bị `v0.5.0`, tag/release PAUSED)
 
-- **Round:** R160 (nối R159; `VD-846`..`VD-859`)
+- **Round:** R160 (nối R159; `VD-846..849` đã có trong DECISIONS; các số `VD-850..859` đang chờ A0 ghi)
 - **HEAD:** `33a0d79a` (báo cáo không ghim HEAD hiện tại)
 - **Ngày:** 2026-12-14
 - **Phạm vi:** Sóng E — đóng 4 nợ SO-NO qua `ST-811..813`, cú pháp/công thái học `ST-814..823`,
@@ -20,18 +20,18 @@
 | **ST-812** | `4b0a15c1` | `const X: T? = value` nâng đúng **một** lớp `Option` như `let` (tyck/interp/frame/codegen) | test types/bytecode; parity |
 | **ST-813** | `225a0c98` | `vis-diff` sinh thêm nhóm generic, dyn dispatch, `Option`/`Result` | `vis-diff 100k` lech=0 |
 | **ST-814** | `0ffdcbaf` | 9 phương thức lõi `Option[T]` + `RecvKind::Option`; LSP completion | `types_it` 229; lang_it |
-| **ST-815** | `74a0c3ea` | 11 phương thức lõi `Result[T, E]` + golden + LSP | `types_it`; `lang_it` |
+| **ST-815** | `74a0c3ea` | Test/golden + LSP cho 11 phương thức lõi `Result[T, E]` (cài đặt ở `ST-814`) | `types_it`; `lang_it` |
 | **ST-816** | `80574f0e` | sugar R5c cho `bytes`: `hex()/to_str()/slice()` hai engine | golden bytes; parity |
-| **ST-817** | `7d4f3d84`, `2464d9c0`, `807b1347` | pipe `|>` đa đối số + **một** `_`; `x |> f()` ≡ `f(x)`; pipe vào hàm 0 đối số báo `VS0401` tĩnh | `st783_pipe*`; docs sửa |
+| **ST-817** | `7d4f3d84`, `01df8495`, `2464d9c0`, `807b1347` | pipe `|>` đa đối số + **một** `_`; `x |> f()` ≡ `f(x)`; pipe vào hàm 0 đối số báo `VS0401` tĩnh | `st783_pipe*`; docs sửa |
 | **ST-818** | `ba93b4f2` | `with` lồng đường dẫn `a with b.c.d: 1` | golden `with`; parity |
-| **ST-819** | `d5542b48` | format spec: căn/fill, `0`, `,`, `x/X/b/o` | golden format; fmt roundtrip |
+| **ST-819** | `d5542b48`, `26468478` | format spec: căn/fill, `0`, `,`, `x/X/b/o` | golden format; fmt roundtrip |
 | **ST-820** | `063c87fb` | nối dòng `.method()`/`?.method()` | golden; fmt |
 | **ST-821** | `895141b6`, `e3fb52ae` | `in`/`not in` list/set/map/str/range; `ha_sugar` bỏ qua từ khoá `in` | `st821_toantu_in`; parity |
 | **ST-822** | `4ca14113`, `129933e1`, `34c88d8a` | cắt lát `..b`/`a..`/`a..=b`; sexp in `_` cho vế thiếu; `..=` cận âm quá sâu → rỗng | `st822_slice` 11 ca + `cat_lat_incl_am_sau` |
 | **ST-823** | `c9823f03` | `Config()` khi mọi trường có mặc định; unit variant theo kiểu đích | `types_it`; parity |
-| **ST-824** | `5589731c`, `69d45d01` | REPL v2: nhập đa dòng, tự in `=> v : T`, tách khai báo, `:env`, `:load` nguyên tử | `cli_it::repl_term`; docs giới hạn |
+| **ST-824** | `5589731c`, `dcdc5d4e`, `6e74622e`, `69d45d01` | REPL v2: nhập đa dòng, tự in `=> v : T`, tách khai báo, `:env`, `:load` nguyên tử | `cli_it::repl_term`; docs giới hạn |
 | **ST-825** | `8d43c79e`, `5739f371`, `5c31204e`, `d60ead78`, `87050aba`, `ebc7437e` | `Diagnostic.msg_id/args`; renderer vi/en/ja 7+5 mẫu; 20 điểm phát; `ctx_en` 15 ngữ cảnh; `--lang` trên `check`/`run` + `[diagnostics] lang`; JSON/TAP/LSP `msg_args` | `cli_it::st825_*` 5 ca; mặc định vi byte-identical |
-| **ST-826** | `48911fce`, `b89e0942`, `830df923` | LSP quick-fix `VS0402`; inlay kiểu tham số lambda; goto xuyên gói không cần `rootUri` | `lsp_it` 196; `lsp_code_action` 17; `lsp_inlay_hint` 12 |
+| **ST-826** | `48911fce`, `b89e0942`, `c4baea72`, `830df923` | LSP quick-fix `VS0402`; inlay kiểu tham số lambda; goto xuyên gói không cần `rootUri` | `lsp_it` 196; `lsp_code_action` 17; `lsp_inlay_hint` 12 |
 
 ## 2. Bất biến & phạm vi
 
@@ -56,7 +56,8 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
   `cargo test -p vis-diag`: **16**; `cli_it check`: **89**.
 - `./bin/vis-targets --wasm`: ma trận check **core PASS=49/FAIL=0**, sqlite **PASS=47 +
   2 EXPECTED_RED/FAIL=0**; WASI runtime suite **30/30**, conformance **404×2 / 0 hỏng**,
-  sem **385/390**. 5 ca sem còn đỏ là **artifact harness/oracle**, không phải hồi quy:
+  sem **385/390**; lệnh tổng **rc=1** vì 5 ca sem. 5 ca đó là **artifact harness/oracle**,
+  không phải hồi quy:
   3 fixture `.err` bị so raw rc/hash (wasm trả đúng `VS0412`/`VS0405`) và 2 fixture `Show`
   có oracle cũ (`{x: 1}`) trong khi wasm khớp byte `.out` hiện tại. Chi tiết:
   `ST-822b-*.md`, `wasi-triage-*.md`.
@@ -96,3 +97,5 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 3. Cấp mã Warning cho `must_use`/`if let` + đồng bộ SPEC/API-CODES.
 4. Đồng bộ `docs/SPEC.md` API-STD 401 → 419 và tuyên bố phiên bản hiện hành.
 5. Quyết định sửa harness/oracle WASI (mục 5) để `vis-targets --wasm` dùng được làm cổng xanh.
+6. Ghi `VD-846..859` vào `agent/DECISIONS.md` (hiện tệp mới tới `VD-849`, trong khi QUEUE/CHANGELOG
+   đã dẫn chiếu `VD-850..859`).
