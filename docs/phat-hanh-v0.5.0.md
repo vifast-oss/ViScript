@@ -153,25 +153,31 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
 
 ## 8. Smoke sống trên 3 máy
 
-- `ps` (Linux): `T=$(mktemp -d)`; cài one-line (`curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path`),
-  rồi **mọi** lệnh `vis`/`visup` đều phải gắn `VISUP_HOME="$T"` — shim chỉ xác định
-  nhà bằng `VISUP_HOME` rồi mới tới `~/.visup`; thiếu tiền tố thì nó rơi về toolchain
-  cũ trên máy và smoke xanh giả:
-  `VISUP_HOME="$T" "$T/bin/vis" --version` **bắt buộc in `vis 0.5.0`**,
-  `VISUP_HOME="$T" "$T/bin/vis" run -e 'print(1)'` in `1`,
-  `VISUP_HOME="$T" "$T/bin/vis" run --vm -e 'print(2)'` in `2`,
-  rồi **tách riêng** `VISUP_HOME="$T" "$T/bin/visup" update stable` và
-  `VISUP_HOME="$T" "$T/bin/visup" default stable`
-  (gọi trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
-- `psvn` (Windows): `$T = Join-Path $env:TEMP ('vis-smoke-' + [guid]::NewGuid().ToString('N'))`;
-  xoá `VISUP_HOME` kế thừa (`Remove-Item Env:VISUP_HOME -ErrorAction SilentlyContinue`);
-  `irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1`;
-  `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -HomeDir $T -NoModifyPath`;
-  rồi `$env:VISUP_HOME = $T; & "$T\bin\vis.exe" --version` **bắt buộc in `vis 0.5.0`**,
-  `& "$T\bin\visup.exe" --version` in `visup 0.5.0`.
-- `mps` (macOS): như Linux với `T=$(mktemp -d)` và `VISUP_HOME="$T"` trên mọi lệnh
-  `vis`/`visup`, assert `vis 0.5.0`/`visup 0.5.0`; bản `x86_64` qua Rosetta:
-  `arch -x86_64 env VISUP_HOME="$T" "$T/bin/vis" --version` cũng phải in `vis 0.5.0`.
+- `ps` (Linux) — chạy **cả khối trong một phiên shell** (`$T`/biến không bền qua phiên khác);
+  shim chỉ xác định nhà bằng `VISUP_HOME` rồi mới tới `~/.visup`, và toolchain còn bị
+  `VIS_TOOLCHAIN`/file pin theo cwd chi phối, nên: `cd "$T"`, gỡ pin kế thừa, rồi
+  **update + default trước**, assert bằng `test` cứng sau:
+  ```sh
+  T=$(mktemp -d); cd "$T"
+  curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path
+  unset VIS_TOOLCHAIN
+  VISUP_HOME="$T" "$T/bin/visup" update stable
+  VISUP_HOME="$T" "$T/bin/visup" default stable
+  test "$(VISUP_HOME="$T" "$T/bin/vis" --version)" = "vis 0.5.0"
+  test "$(VISUP_HOME="$T" "$T/bin/vis" run -e 'print(1)')" = "1"
+  test "$(VISUP_HOME="$T" "$T/bin/vis" run --vm -e 'print(2)')" = "2"
+  test "$(VISUP_HOME="$T" "$T/bin/visup" --version)" = "visup 0.5.0"
+  ```
+  (gọi `visup update` trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
+- `psvn` (Windows, một phiên PowerShell): `$T` GUID mới + `Set-Location $T`, xoá
+  `VISUP_HOME`/`VIS_TOOLCHAIN` kế thừa, cài bằng `-HomeDir $T -NoModifyPath`, rồi
+  `$env:VISUP_HOME = $T`, `update stable` + `default stable` tách riêng, và assert cứng
+  `if ((& "$T\bin\vis.exe" --version) -ne 'vis 0.5.0') { throw 'smoke vis' }`
+  (cùng mẫu cho `visup.exe` → `visup 0.5.0`).
+- `mps` (macOS): khối native như Linux; bản `x86_64` phải có **nhà riêng** cài dưới
+  Rosetta (`arch -x86_64 bash -c 'curl -fsSL …/install.sh | sh -s -- --home "$1" --no-modify-path' _ "$T64"`),
+  rồi mọi lệnh vis/visup đều qua `arch -x86_64` với `VISUP_HOME="$T64"` + assert
+  `vis 0.5.0` như trên (dùng chung nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta).
 - Tải lại từ Release và tự kiểm: `gh release download v0.5.0 -R vifast-oss/ViScript -D "$T/dl"`
   rồi `(cd "$T/dl" && sha256sum -c SHA256SUMS)` (12/12).
   `update stable` qua HTTPS thành công là bằng chứng `net-sig` thật.
