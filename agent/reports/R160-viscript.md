@@ -157,3 +157,7 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
    host hay giữ khoảng trống đã biết và skip test `crypto_random` trên `psvn`.
 8. Duyệt preflight `BLOCKED-ENV` (exit 3) cho `vis-gate-macos`/`vis-gate-windows`/`vis-targets`/
    `vis-wasm-suite` để lỗi thiếu target/runtime không bị đọc thành hồi quy mã.
+9. Chốt bump `infra/linguist/tree-sitter-viscript/package.json` (đang `0.1.0`) lên `0.5.0` hay giữ.
+10. Khi mở khoá tag: đổi nhãn `0.4.0` → `0.5.0` ở 11 tệp (README, web/index, VS Code README,
+    getting-started, cli, COMPATIBILITY, CHEAT-SHEET, VISUP) — danh sách `file:line` ở
+    `version-switch-*.md`; giữ nguyên mọi link `releases/latest/download` và lịch sử.
