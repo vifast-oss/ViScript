@@ -129,19 +129,26 @@ Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure c�
 ## 7. Tag + GitHub Release (đủ 13, thành Latest)
 
 ```sh
-# $FROZEN sống trong file (biến shell không qua phiên/máy khác). Trước khi tag,
-# ghi lại HEAD hiện tại vào file rồi mới đọc — commit runbook này cũng là thay đổi
-# cuối, nên file phải trỏ tới commit chứa nó:
-git rev-parse HEAD > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA
-FROZEN=$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)
-test -n "$FROZEN" && test "$(git rev-parse HEAD)" = "$FROZEN" || { echo "HEAD lệch FROZEN — dừng"; exit 1; }
+set -euo pipefail
+# Chốt SHA đích bằng TAY: dán đầy đủ SHA của HEAD đã đóng băng vào FROZEN_EXPECTED
+# (đối chiếu với FROZEN_SHA + log cổng H_code; ghi file-không-đọc-lại như trước
+# chỉ tự tham chiếu, không chống tag nhầm HEAD):
+FROZEN_EXPECTED='<DÁN SHA ĐẦY ĐỦ CỦA HEAD ĐÃ ĐÓNG BĂNG>'
+test -n "$FROZEN_EXPECTED"
+test "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)" = "$FROZEN_EXPECTED" \
+  || { echo "FROZEN_SHA lệch SHA dán — dừng"; exit 1; }
+test "$(git rev-parse HEAD)" = "$FROZEN_EXPECTED" \
+  || { echo "HEAD lệch SHA dán — dừng"; exit 1; }
+git merge-base --is-ancestor 0f5bd4f2 "$FROZEN_EXPECTED" \
+  || { echo "SHA đích không chứa H_code đã gate — dừng"; exit 1; }
 test "$(ls /home/ps/vislogs/release-v0.5.0/assets | wc -l)" = "13"
 test -z "$(find /home/ps/vislogs/release-v0.5.0/assets -mindepth 1 -type d -print -quit)"
-git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN"
-git push origin v0.5.0
-git ls-remote origin 'refs/tags/v0.5.0^{}'   # phải in đúng $FROZEN
-git show "$FROZEN:CHANGELOG.md" | sed -n '/^## v0.5.0/,/^## v0.4.0/p' | sed '$d' > /tmp/opencode/v050/notes.md
+mkdir -p /tmp/opencode/v050
+git show "$FROZEN_EXPECTED:CHANGELOG.md" | sed -n '/^## v0.5.0/,/^## v0.4.0/p' | sed '$d' > /tmp/opencode/v050/notes.md
 test -s /tmp/opencode/v050/notes.md
+git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
+git push origin v0.5.0
+test "$(git ls-remote origin 'refs/tags/v0.5.0^{}' | awk '{print $1}')" = "$FROZEN_EXPECTED"
 gh release create v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/* \
   --verify-tag --latest -R vifast-oss/ViScript \
   --title "ViScript v0.5.0" --notes-file /tmp/opencode/v050/notes.md
