@@ -330,16 +330,15 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   if ((& "$T\bin\vis.exe" run --vm -e 'print(2)') -ne '2') { throw 'smoke run vm' }
   if ((& "$T\bin\visup.exe" --version) -ne 'visup 0.5.0') { throw 'smoke visup' }
   ```
-- `mps` (macOS): khối native như Linux; bản `x86_64` phải có **nhà riêng** (`T64=$(mktemp -d)`)
-  cài dưới Rosetta (`arch -x86_64 bash -c 'unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH; curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
-  rồi `cd "$T64"`, gỡ `VIS_TOOLCHAIN`/`VISUP_DIST_SERVER`/`VISUP_CA_CERT`/`VISUP_DIST_KEY`/`VISUP_RECURSION_DEPTH`, chạy
-  `arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable` và
-  `... default stable` (cũng qua `arch`, nếu không sẽ tạo toolchain aarch64 trong
-  nhà x86_64), và đủ bốn assert qua `arch -x86_64` với `VISUP_HOME="$T64"`
-  (dùng chung nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta):
+- `mps` (macOS): khối native như Linux (chạy nguyên khối trong một phiên shell);
+  bản `x86_64` phải có **nhà riêng** tạo+cài ngay trong fence dưới đây (dùng chung
+  nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta; `update`/`default` cũng
+  qua `arch` để không tạo toolchain aarch64 trong nhà x86_64):
   ```sh
   set -eo pipefail
+  T64=$(mktemp -d)
   unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH
+  arch -x86_64 bash -c 'curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"
   test -n "$T64"
   test -d "$T64"
   cd "$T64"
@@ -366,7 +365,7 @@ release thiếu asset.
 ## 9. Hậu-Latest: commit nhãn pha T `[ST-00]` (sau khi Release có thật)
 
 Trước hết quay về nhánh chính từ HEAD tách rời của bước tag:
-`unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES; cd /home/ps/ViScript && git checkout main && git pull --ff-only origin main && ./bin/vis-docs-check && git push origin main`
+`unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES; cd /home/ps/ViScript && git checkout main && git pull --ff-only origin main && ./bin/vis-docs-check && git push origin main`
 (nơi làm việc là `main`, không phải `$FROZEN`).
 Chỉ khi `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` in
 `v0.5.0` và tải lại từ Release đạt 12/12: đổi nốt các nhãn đang giữ ở pha đóng
