@@ -336,7 +336,11 @@ fn explain_search_theo_tu_khoa() {
     let (code, all) = vis(&["explain", "--search", "chia", "--lang", "all"]);
     assert_eq!(code, 0, "{all}");
     assert!(
-        all.contains("# vi") && all.contains("# en") && all.contains("# ja") && all.contains("# zh") && all.contains("# ko"),
+        all.contains("# vi")
+            && all.contains("# en")
+            && all.contains("# ja")
+            && all.contains("# zh")
+            && all.contains("# ko"),
         "{all}"
     );
     assert_eq!(

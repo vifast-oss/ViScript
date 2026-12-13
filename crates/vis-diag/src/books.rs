@@ -356,7 +356,8 @@ pub const TYPE_CODES: [Code; 9] = [
         message_en: "`async` in the wrong place — only for top-level functions (`async fn`)",
         message_ja: "`async` の位置が不正です — トップレベル関数 (`async fn`) のみ",
         message_zh: "async` 位置错误 — 仅限顶层函数（`async fn`）",
-        message_ko: "async`의 위치가 잘못되었습니다 — 최상위 함수(`async fn`)에서만 사용할 수 있습니다",
+        message_ko:
+            "async`의 위치가 잘못되었습니다 — 최상위 함수(`async fn`)에서만 사용할 수 있습니다",
         severity: Severity::Error,
     },
     Code {
@@ -392,7 +393,8 @@ pub const COMMAND_CODES: [Code; 6] = [
         message_en: "no such command: name not found in the signature table (cmd/builtin/extern)",
         message_ja: "そのコマンドはありません: シグネチャ表（cmd/builtin/extern）にありません",
         message_zh: "无此命令：签名表中找不到该名称（cmd/builtin/extern）",
-        message_ko: "해당 명령이 없습니다: 시그니처 테이블(cmd/builtin/extern)에서 이름을 찾을 수 없습니다",
+        message_ko:
+            "해당 명령이 없습니다: 시그니처 테이블(cmd/builtin/extern)에서 이름을 찾을 수 없습니다",
         severity: Severity::Error,
     },
     Code {
@@ -412,7 +414,8 @@ pub const COMMAND_CODES: [Code; 6] = [
         message_en: "pipeline not connectable: previous stage output type ≠ next stage input type",
         message_ja: "パイプが接続できません: 前段の出力型と次段の入力型が異なります",
         message_zh: "pipeline 无法连接：前一 stage 的输出类型 ≠ 后一 stage 的输入类型",
-        message_ko: "파이프라인을 연결할 수 없습니다: 이전 스테이지의 출력 타입 ≠ 다음 스테이지의 입력 타입",
+        message_ko:
+            "파이프라인을 연결할 수 없습니다: 이전 스테이지의 출력 타입 ≠ 다음 스테이지의 입력 타입",
         severity: Severity::Error,
     },
     Code {

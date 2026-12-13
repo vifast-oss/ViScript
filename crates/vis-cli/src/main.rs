@@ -269,7 +269,10 @@ fn main() -> ExitCode {
                     return ExitCode::SUCCESS;
                 }
                 if all_lang {
-                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko].into_iter().enumerate() {
+                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko]
+                        .into_iter()
+                        .enumerate()
+                    {
                         if k > 0 {
                             println!();
                         }
@@ -323,7 +326,10 @@ fn main() -> ExitCode {
                 }
                 // `explain --list` phủ **cả ba** sổ đã cấp (01xx + 02xx + 03xx, VD-44 #7).
                 if all_lang {
-                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko].into_iter().enumerate() {
+                    for (k, l) in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko]
+                        .into_iter()
+                        .enumerate()
+                    {
                         if k > 0 {
                             println!();
                         }
@@ -380,7 +386,10 @@ fn main() -> ExitCode {
                             println!("{}", explain_json_mot(c, lang, long));
                         } else if all_lang {
                             // **ST-631 (VD-697)**: cùng một mã, ba ngôn ngữ liền nhau.
-                            for (k, l) in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko].into_iter().enumerate() {
+                            for (k, l) in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko]
+                                .into_iter()
+                                .enumerate()
+                            {
                                 if k > 0 && long {
                                     println!();
                                 }
