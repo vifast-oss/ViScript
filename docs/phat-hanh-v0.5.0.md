@@ -134,9 +134,10 @@ Mỗi host (thay `<host>`/`<triple>`/`<ext>`/`<exe-suffix>` bằng giá trị c�
 
 ```sh
 set -e
+test -s ~/vislogs/release-v0.5.0/FROZEN_SHA
 test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
 s=$(git status --porcelain) || exit 1; test -z "$s"
-unset CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER RUSTUP_TOOLCHAIN RUSTC VIS_RELEASE_CLI_MANIFEST
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER RUSTUP_TOOLCHAIN RUSTC VIS_RELEASE_CLI_MANIFEST
 export CARGO_TARGET_DIR="$PWD/target"   # ghim tường minh: đè cả build.target-dir trong ~/.cargo/config.toml
 test "$CARGO_TARGET_DIR" = "$PWD/target"
 test -z "${CARGO_BUILD_TARGET:-}"
