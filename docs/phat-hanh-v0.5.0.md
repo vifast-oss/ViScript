@@ -15,10 +15,11 @@ Nhánh `plan/v050-pre-release` đã được cherry-pick vào `main` tại chặ
 cd /home/ps/ViScript
 git fetch origin
 git checkout main && git pull --ff-only origin main
-! grep -q "quickfix_match" crates/vis-lsp/src/features/code_action.rs  # ST-827 đã vào main
+# Kiểm marker (đừng grep chuỗi trần — comment trong code_action.rs vẫn nhắc tên hàm cũ):
+! grep -q "fn quickfix_match" crates/vis-lsp/src/features/code_action.rs  # ST-827 đã vào main
 grep -q "7f3960be9f2669b5d4163b4882fee09789eab931648f7fde0331ff945e61a738" bin/vis-wasm-sem  # ST-828
-test -z "$(git diff origin/main...plan/v050-pre-release -- crates bin test editors infra --exit-code >/dev/null 2>&1; echo $?)" || true
-git diff --stat origin/main...plan/v050-pre-release   # còn khác biệt chỉ nên là tài liệu được tiến hoá trên main sau cherry-pick
+grep -q 'doc.get("date") == "1970-01-01"' bin/vis-release  # date fix đã vào main
+git diff --stat main...plan/v050-pre-release   # chỉ để mắt: khác biệt còn lại phải là tài liệu tiến hoá trên main, không phải mã chưa vào
 ```
 
 Thấy diff mã nguồn thật chưa vào `main` (hoặc `pull --ff-only` không được) ⇒
@@ -261,6 +262,8 @@ release thiếu asset.
 
 ## 9. Hậu-Latest: commit nhãn pha T `[ST-00]` (sau khi Release có thật)
 
+Trước hết quay về nhánh chính từ HEAD tách rời của bước tag:
+`git checkout main && git pull --ff-only origin main` (nơi làm việc là `main`, không phải `$FROZEN`).
 Chỉ khi `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` in
 `v0.5.0` và tải lại từ Release đạt 12/12: đổi nốt các nhãn đang giữ ở pha đóng
 băng — README/web/COMPATIBILITY/editor-README sang "hiện hành `v0.5.0`",
