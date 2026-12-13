@@ -19,7 +19,8 @@ git fetch origin
 git checkout main
 git pull --ff-only origin main
 # Kiểm marker (đừng grep chuỗi trần — comment trong code_action.rs vẫn nhắc tên hàm cũ):
-test -f crates/vis-lsp/src/features/code_action.rs && test -r crates/vis-lsp/src/features/code_action.rs
+test -f crates/vis-lsp/src/features/code_action.rs
+test -r crates/vis-lsp/src/features/code_action.rs
 if grep -q "fn quickfix_match" crates/vis-lsp/src/features/code_action.rs; then
   echo "ST-827 chưa vào main"; exit 1
 fi
@@ -153,7 +154,8 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
   phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh:
   gán lại `S=$HOME/vislogs/release-v0.5.0/stage/<host-lệch>` cho đúng máy của host đó,
   khẳng định nó đúng mẫu stage của chính host đó
-  (`case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/*) ;; *) exit 1;; esac`),
+  (`case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/linux-x64|"$HOME"/vislogs/release-v0.5.0/stage/macos-arm|"$HOME"/vislogs/release-v0.5.0/stage/macos-x64|"$HOME"/vislogs/release-v0.5.0/stage/windows-x64) ;; *) exit 1;; esac`
+  và `test "$(cd "$S" && pwd -P)" = "$S"` — mẫu `*` trần khớp cả `..`/symlink nên không dùng),
   rồi `rm -rf "$S/pack" "$S/channel-stable.json"` ở **từng host lệch** (xoá cả bản
   trong pack lẫn bản đã chép lên stage root — chỉ xoá một bản thì assembler vẫn
   đọc bản cũ), rồi pack lại **cùng ngày UTC** với các host còn lại (gồm cả bước
