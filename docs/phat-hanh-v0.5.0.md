@@ -328,10 +328,10 @@ rồi tạo lại từ đầu, **chỉ khi chưa thành Latest** và chưa ai ti
 chờ ~30 giây rồi kiểm `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name`
 hai lần liên tiếp cách nhau vài giây — endpoint `latest` có thể trễ nhất quán vài giây
 ngay sau khi tạo; nếu một lần in `v0.5.0` thì Release đã là Latest, **không xoá**: bổ sung/thay asset bằng
-`gh release upload v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/<tên-file> --clobber -R vifast-oss/ViScript`
+`gh release upload v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/<tên-file-thật> --clobber -R vifast-oss/ViScript` (thay `<tên-file-thật>` bằng tên asset cụ thể trong thư mục assets trước khi chạy — dán nguyên sẽ thành redirect tạo file rác)
 (sau khi `sha256sum -c` trong thư mục assets đạt 12/12) sau khi assert peel
 khớp `$FROZEN_EXPECTED`; asset **thừa** ngoài tập 13 thì xoá bằng
-`gh release delete-asset v0.5.0 <tên-asset-thừa> -R vifast-oss/ViScript --yes`;
+`gh release delete-asset v0.5.0 <tên-asset-thừa-thật> -R vifast-oss/ViScript --yes` (thay bằng tên asset thừa cụ thể trước khi chạy);
 rồi chạy lại 4 dòng hậu-kiểm; nếu không rõ thì dừng, báo A0 xử lý tay).
 Tag đã push nhưng peel ≠ `$FROZEN_EXPECTED` (tag sai đích): chỉ khi **chưa có Release**
 (`gh release view v0.5.0 -R vifast-oss/ViScript` báo không tồn tại) mới xoá tag remote bằng
@@ -526,7 +526,8 @@ khai hiện hành/latest (CHEAT/SPEC/getting-started/cli/go-loi/VISUP/STATE/ROAD
 `vis 0.5.0`; nhãn version trong đúng 4 SVG marketing
 (`fb-viscript-1080x1350.svg`, `fb-viscript-cai-dat-1080x1350.svg` ở cả
 `resources/brand/` và `web/brand/`) **và** 4 PNG cùng tên — sửa SVG xong xuất lại
-PNG bằng `rsvg-convert -w 2160 -h 2700 <file>.svg -o <file>.png` (kích thước PNG
+PNG bằng `rsvg-convert -w 2160 -h 2700 <file>.svg -o <file>.png` (thay `<file>` bằng từng
+cặp tên thật trong hai thư mục brand; kích thước PNG
 hiện tại) rồi soát thị giác; chữ trong artwork hai nơi đã lệch (resources ghi
 318 hàm/26 module, web ghi 419/27) nên sửa trực tiếp từng bản, cấm copy chéo mù.
 Riêng các ví dụ cơ chế trong `docs/VISUP.md` điền `0.4.0` vào chỗ `<version/spec>`
