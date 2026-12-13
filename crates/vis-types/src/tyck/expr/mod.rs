@@ -20,6 +20,8 @@ mod provenance;
 mod toan_tu;
 use phu::{builtin_value_ty, static_key};
 
+mod call;
+
 impl<'a> Checker<'a> {
     /// Kiểu một biểu thức (ghi vào `types_of_expr`).
     pub(crate) fn kiem_expr(&mut self, e: &HExpr) -> Type {

@@ -238,6 +238,105 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// **ST-817** — như [`Lowerer::lower_args_expect`] nhưng chèn `lhs` của pipe vào **vị trí
+    /// placeholder `_`** (hoặc đầu danh sách nếu không có `_`). Quét placeholder trên **con
+    /// trực tiếp** của `Args` nên `_` lồng trong `g(_)`/`(_)` không bị nhận nhầm. Trả `None`
+    /// khi có lỗi tĩnh (đã phát chẩn đoán) để caller hạ thành `HExpr::Error`.
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn lower_args_chen_lhs(
+        &mut self,
+        args: &Node,
+        callee: &HExpr,
+        expect: Option<&Type>,
+        lhs: &Node,
+        span: Span,
+    ) -> Option<(Vec<HExpr>, Vec<(String, HExpr)>)> {
+        let (pos_expect, named_expect) = self.expect_call_args(callee, expect);
+        let mut positional = Vec::new();
+        let mut named: Vec<(String, HExpr)> = Vec::new();
+        let mut named_idx = 0usize;
+        let mut da_chen = false;
+        let mut loi = false;
+        for e in args.children() {
+            match e.kind {
+                NodeKind::NamedArg => {
+                    let name = self.decl_name(e).unwrap_or_default();
+                    if e.children().next().is_some_and(|c| {
+                        c.kind == NodeKind::Ident && self.decl_name(c).as_deref() == Some("_")
+                    }) {
+                        self.diag(
+                            &vis_diag::TYPE_CODES[0],
+                            "placeholder `_` chỉ dùng ở đối số vị trí, không ở `--tên`",
+                            e.span,
+                        );
+                        loi = true;
+                        continue;
+                    }
+                    let want = named_expect
+                        .iter()
+                        .find(|(n, _)| n == &name)
+                        .map(|(_, t)| t.clone())
+                        .or_else(|| {
+                            if named_expect.is_empty() {
+                                pos_expect.get(named_idx).cloned()
+                            } else {
+                                None
+                            }
+                        });
+                    named_idx += 1;
+                    let value = e
+                        .children()
+                        .next()
+                        .map(|c| self.lower_expr_as(c, want))
+                        .unwrap_or_else(|| HExpr::Lit {
+                            lit: Lit {
+                                kind: LitKind::Bool,
+                                text: "true".to_string(),
+                            },
+                            ty: Type::Bool,
+                            span: e.span,
+                        });
+                    named.push((name, value));
+                }
+                _ => {
+                    let la_placeholder =
+                        e.kind == NodeKind::Ident && self.decl_name(e).as_deref() == Some("_");
+                    if la_placeholder {
+                        if da_chen {
+                            self.diag(
+                                &vis_diag::TYPE_CODES[0],
+                                "`|>` chỉ nhận **đúng một** placeholder `_` — bỏ bớt hoặc gọi thẳng hàm",
+                                e.span,
+                            );
+                            loi = true;
+                            continue;
+                        }
+                        let want = pos_expect.get(positional.len()).cloned();
+                        positional.push(self.lower_expr_as(lhs, want));
+                        da_chen = true;
+                    } else {
+                        let want = pos_expect.get(positional.len()).cloned();
+                        positional.push(self.lower_expr_as(e, want));
+                    }
+                }
+            }
+        }
+        if loi {
+            return None;
+        }
+        if !da_chen {
+            // Không có `_`: chèn vào **đối số đầu** (giữ thứ tự eval của lời gọi thẳng).
+            let want = pos_expect.first().cloned();
+            let v = self.lower_expr_as(lhs, want);
+            positional.insert(0, v);
+        }
+        let _ = span;
+        Some((positional, named))
+    }
+
+    /// **VD-263** — kiểu mong đợi của từng đối số theo **hình dạng lời gọi**:
+    /// `Some(x)` dưới `T?`, `Ok(x)`/`Err(e)` dưới `Result`, đối số biến thể/trường của
+    /// `EnumId`/`RecId` **instantiation**. Không khớp ⇒ rỗng (hạ như cũ).
     /// **ST-823** — unit variant trần theo **kiểu đích**: `let m: Mau = Do`, `f(Do)`,
     /// `return Do`. Chỉ phân giải khi tên chưa bind (caller đã thử `resolve`), `expect` là
     /// `Enum` và khớp **đúng một** unit variant của họ enum đó (kể cả instantiation generic).

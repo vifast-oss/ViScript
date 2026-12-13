@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-814/815** — phương thức lõi `Option`/`Result`, tách khỏi `method.rs` (R1-mềm).
+
+use super::*;
+
+pub(super) fn option_method(
+    host: &mut dyn Host,
+    e: std::rc::Rc<vis_core::value::VisEnum>,
+    name: &str,
+    args: Vec<Value>,
+    span: Span,
+) -> vis_core::trap::R<Value> {
+    let co = e.variant == "Some" && e.args.len() == 1;
+    let payload = e.args.get(0).cloned();
+    match name {
+        "is_some" => Ok(Value::Bool(co)),
+        "is_none" => Ok(Value::Bool(!co)),
+        "unwrap_or" => {
+            let Some(d) = args.into_iter().next() else {
+                return Err(trap(RT, "`unwrap_or` cần 1 đối số", span));
+            };
+            Ok(match payload {
+                Some(v) if co => v,
+                _ => d,
+            })
+        }
+        "unwrap_or_else" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`unwrap_or_else` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if co => Ok(v),
+                _ => host.call(&f, Vec::new(), span),
+            }
+        }
+        "map" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`map` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if co => Ok(Value::some(host.call_1(&f, v, span)?)),
+                _ => Ok(Value::none()),
+            }
+        }
+        "and_then" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`and_then` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if co => {
+                    let k = host.call_1(&f, v, span)?;
+                    if k.is_some() || k.is_none() {
+                        Ok(k)
+                    } else {
+                        Err(trap(RT, "`and_then` cần hàm trả `Option`", span))
+                    }
+                }
+                _ => Ok(Value::none()),
+            }
+        }
+        "filter" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`filter` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if co => {
+                    let keep = host.call_1(&f, v.clone(), span)?;
+                    if keep.truthy(span)? {
+                        Ok(Value::some(v))
+                    } else {
+                        Ok(Value::none())
+                    }
+                }
+                _ => Ok(Value::none()),
+            }
+        }
+        "ok_or" => {
+            let Some(err) = args.into_iter().next() else {
+                return Err(trap(RT, "`ok_or` cần 1 đối số", span));
+            };
+            Ok(match payload {
+                Some(v) if co => Value::ok(v),
+                _ => Value::err(err),
+            })
+        }
+        "expect" => {
+            let msg = match args.into_iter().next() {
+                Some(Value::Str(m)) => m,
+                _ => return Err(trap(RT, "`expect` cần thông điệp `str`", span)),
+            };
+            match payload {
+                Some(v) if co => Ok(v),
+                _ => Err(trap(RT, msg, span)),
+            }
+        }
+        other => Err(trap(
+            RT,
+            format!("`Option` không có phương thức `{other}`"),
+            span,
+        )),
+    }
+}
+
+/// **ST-815** — phương thức lõi `Result[T, E]` (`Ok`/`Err` là `Value::Enum`).
+/// `context` giữ nguyên nhân dạng `Error{message, source: None, span: None}` (anyhow-style).
+pub(super) fn result_method(
+    host: &mut dyn Host,
+    e: std::rc::Rc<vis_core::value::VisEnum>,
+    name: &str,
+    args: Vec<Value>,
+    span: Span,
+) -> vis_core::trap::R<Value> {
+    let oker = e.variant == "Ok" && e.args.len() == 1;
+    let co_loi = e.variant == "Err" && e.args.len() == 1;
+    let payload = e.args.get(0).cloned();
+    match name {
+        "is_ok" => Ok(Value::Bool(oker)),
+        "is_err" => Ok(Value::Bool(co_loi)),
+        "ok" => Ok(match payload {
+            Some(v) if oker => Value::some(v),
+            _ => Value::none(),
+        }),
+        "err" => Ok(match payload {
+            Some(x) if co_loi => Value::some(x),
+            _ => Value::none(),
+        }),
+        "unwrap_or" => {
+            let Some(d) = args.into_iter().next() else {
+                return Err(trap(RT, "`unwrap_or` cần 1 đối số", span));
+            };
+            Ok(match payload {
+                Some(v) if oker => v,
+                _ => d,
+            })
+        }
+        "unwrap_or_else" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`unwrap_or_else` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if oker => Ok(v),
+                _ => host.call(&f, Vec::new(), span),
+            }
+        }
+        "map" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`map` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if oker => Ok(Value::ok(host.call_1(&f, v, span)?)),
+                Some(x) => Ok(Value::err(x)),
+                None => Ok(Value::err(Value::Unit)),
+            }
+        }
+        "map_err" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`map_err` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if oker => Ok(Value::ok(v)),
+                Some(x) => Ok(Value::err(host.call_1(&f, x, span)?)),
+                None => Ok(Value::err(Value::Unit)),
+            }
+        }
+        "and_then" => {
+            let Some(f) = args.into_iter().next() else {
+                return Err(trap(RT, "`and_then` cần 1 đối số", span));
+            };
+            match payload {
+                Some(v) if oker => {
+                    let k = host.call_1(&f, v, span)?;
+                    let la_result = matches!(&k, Value::Enum(en) if en.enum_name == "Result");
+                    if la_result {
+                        Ok(k)
+                    } else {
+                        Err(trap(RT, "`and_then` cần hàm trả `Result`", span))
+                    }
+                }
+                Some(x) => Ok(Value::err(x)),
+                None => Ok(Value::err(Value::Unit)),
+            }
+        }
+        "context" => {
+            let msg = match args.into_iter().next() {
+                Some(Value::Str(m)) => m,
+                _ => return Err(trap(RT, "`context` cần thông điệp `str`", span)),
+            };
+            match payload {
+                Some(v) if oker => Ok(Value::ok(v)),
+                Some(x) => {
+                    let goc = nguyen_nhan(&x);
+                    Ok(Value::err(Value::ban_ghi_error(
+                        format!("{msg}: {goc}"),
+                        None,
+                    )))
+                }
+                None => Ok(Value::err(Value::ban_ghi_error(msg, None))),
+            }
+        }
+        "expect" => {
+            let msg = match args.into_iter().next() {
+                Some(Value::Str(m)) => m,
+                _ => return Err(trap(RT, "`expect` cần thông điệp `str`", span)),
+            };
+            match payload {
+                Some(v) if oker => Ok(v),
+                Some(x) => Err(trap(RT, format!("{msg}: {}", x.show()), span)),
+                None => Err(trap(RT, msg, span)),
+            }
+        }
+        other => Err(trap(
+            RT,
+            format!("`Result` không có phương thức `{other}`"),
+            span,
+        )),
+    }
+}
