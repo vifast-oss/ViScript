@@ -181,12 +181,15 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
   thư mục mới, không chép channel cũ vào stage. Sang ngày UTC mới phải xoá
   pack/channel cũ của cả 4 host trước khi pack (xem phục hồi lệch ngày) —
   `--force` tái dùng pack cũ sẽ giữ `date` hôm qua dù version không đổi. Date 4 host được lắp vào cuối ngày
-  phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh:
-  gán lại `S=$HOME/vislogs/release-v0.5.0/stage/<host-lệch>` cho đúng máy của host đó,
-  khẳng định nó đúng mẫu stage của chính host đó
-  (`case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/linux-x64|"$HOME"/vislogs/release-v0.5.0/stage/macos-arm|"$HOME"/vislogs/release-v0.5.0/stage/macos-x64|"$HOME"/vislogs/release-v0.5.0/stage/windows-x64) ;; *) exit 1;; esac`
-  và `test "$(cd "$S" && pwd -P)" = "$S"` — mẫu `*` trần khớp cả `..`/symlink nên không dùng),
-  rồi `rm -rf "$S/pack" "$S/channel-stable.json"` ở **từng host lệch** (xoá cả bản
+  phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh
+  (chạy trên máy của host lệch, tự chứa guard `$S` — đừng dán riêng dòng `rm`):
+  ```sh
+  S=$HOME/vislogs/release-v0.5.0/stage/<host-lệch>   # thay bằng host lệch cụ thể
+  case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/linux-x64|"$HOME"/vislogs/release-v0.5.0/stage/macos-arm|"$HOME"/vislogs/release-v0.5.0/stage/macos-x64|"$HOME"/vislogs/release-v0.5.0/stage/windows-x64) ;; *) echo "S sai mẫu — dừng"; exit 1;; esac
+  test "$(cd "$S" && pwd -P)" = "$S"
+  rm -rf "$S/pack" "$S/channel-stable.json"
+  ```
+  Lặp lại ở **từng host lệch** (xoá cả bản
   trong pack lẫn bản đã chép lên stage root — chỉ xoá một bản thì assembler vẫn
   đọc bản cũ), rồi pack lại **cùng ngày UTC** với các host còn lại (gồm cả bước
   `cp` channel về `$S/`). Nếu hôm nay đã khác ngày chung của các host còn lại
