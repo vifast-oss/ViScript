@@ -673,3 +673,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   20 mã có mô tả dài; mã khác vắng khoá; không cờ giữ nguyên byte; thiếu `--json` ⇒ exit 2.
 - Test `check_json_with_help_them_cause_fix` (VS0204); docs `cli.md` §2; chạy tay JSON thấy
   `cause`/`fix` đúng sổ mã.
+
+## 63. Cache HTTP ETag/304 (ST-778)
+
+- `VD-812`: `docs/huong-dan-http-cache.md` — ETag mạnh `"sha256(body)"`, so `If-None-Match`
+  (danh sách + `*`), `304` không body nhưng giữ `ETag`/`Cache-Control`, `Cache-Control`/`Vary`.
+- Chạy thật: 200 + ETag + `public, max-age=60`; tag khớp ⇒ 304; `*` ⇒ 304; tag khác/path khác
+  ⇒ 200; 9 bẫy + 4 bài tập; doc smoke 3 khối.

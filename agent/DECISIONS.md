@@ -10632,3 +10632,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm cờ tuỳ chọn `--with-help` (chỉ với `--json`, áp cả `--stdin`): chẩn đoán có mô tả dài được thêm `cause`/`fix` (sổ mã tiếng Việt); mã chưa có thì khoá vắng mặt. Không cờ ⇒ đầu ra cũ **byte-identical**; `--with-help` một mình là lỗi dùng (exit 2).
 - **Không đổi**: schema bắt buộc `code/line/col/severity/message/suggestion`; API/`VBC1`/`Value`.
 - **Bằng chứng**: test `check_json_with_help_them_cause_fix` (VS0204 có cause/fix; không cờ không có; thiếu `--json` exit 2); chạy tay `VIS0204` JSON đúng; docs `cli.md` §2.
+
+
+### VD-812 — ST-778: hướng dẫn cache HTTP bằng ETag + 304 (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: server guide chưa nói cách trả `304`; người dùng dễ băm bản nháp, quên trim danh sách `If-None-Match`, hoặc gửi body kèm 304.
+- **Quyết định**: thêm `docs/huong-dan-http-cache.md`: ETag mạnh `"sha256(body)"`, so `If-None-Match` (danh sách + `*`), `304` không body nhưng giữ `ETag`/`Cache-Control`, `Cache-Control`/`Vary`, 9 bẫy (băm nhầm bản, weak vs strong, POST, bảo mật, nhiều instance…) + 4 bài tập.
+- **Không đổi**: API/`API-STD`/`VBC1`/`Value`; hành vi `http.serve`.
+- **Bằng chứng**: 3 khối `python` qua doc smoke; chạy thật: 200 + ETag + Cache-Control, `If-None-Match: <tag>` ⇒ 304, `*` ⇒ 304, tag khác ⇒ 200, path khác ⇒ 200.
