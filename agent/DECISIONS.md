@@ -10512,3 +10512,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Tài liệu**: `xu-ly-tep.md` §5 (bullet + mẫu `write(tmp)` → `replace(tmp, dst)`), sửa bẫy trong `huong-dan-cli-todo.md` (dùng `fs.replace`, không `rename`), cheat-sheet; đồng bộ số API README/COMPATIBILITY/thu-vien/cli/webhook.
 - **Không đổi**: `fs.rename` giữ semantics từ chối đích tồn tại; `API-CODES`/`VBC1`/`Value`.
 - **Bằng chứng**: `fs_replace` test 2 engine PASS (thay nội dung, nguồn biến mất, đích mới, thiếu nguồn `Err`, đích thư mục `Err`); host parity 104 hàm; `stdid_tests`/`stdlib_ty` 416; API freeze; gate + vis-diff 100k `lech=0`.
+
+
+### VD-797 — ST-763: hướng dẫn nhập CSV vào SQLite bằng một transaction (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: ETL (CSV → JSON) và API SQLite đã có, nhưng thiếu bài **nhập hàng loạt** đúng: upsert theo khoá, một transaction, rollback khi gặp dòng hỏng.
+- **Quyết định**: thêm `docs/huong-dan-csv-sqlite.md`: bảng `diem(ten, lop, diem, PRIMARY KEY(ten, lop))`, `ON CONFLICT ... DO UPDATE`, `csv.records` + `str.parse_float ?? -1.0`, `begin/commit` cả lô, `rollback` + `proc.exit(1)` khi dòng hỏng; 8 bẫy (header/BOM/CRLF, locale, lô lớn, khoá nghiệp vụ, strict-caps, busy, SQL injection) + test shell + 4 bài tập.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`.
+- **Bằng chứng**: code block trùng byte chương trình đã chạy: CSV 4 dòng ⇒ `nhap=4`, `hang=3`, `An=9` (upsert 8.5→9); thêm dòng `abc` ⇒ exit 1, `rows 0` (rollback sạch).

@@ -569,3 +569,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - Test 2 engine: thay nội dung, nguồn biến mất, đích mới, thiếu nguồn `Err`, đích thư mục `Err`.
 - Sửa docs: `xu-ly-tep.md` §5 (mẫu `write(tmp)` → `replace(tmp, dst)`), bẫy CLI dùng
   `fs.replace` thay `fs.rename`, cheat-sheet; số API đồng bộ.
+
+## 48. Nhập CSV vào SQLite bằng một transaction (ST-763)
+
+- `VD-797`: `docs/huong-dan-csv-sqlite.md` — `diem(ten, lop, diem, PRIMARY KEY(ten, lop))`,
+  `ON CONFLICT ... DO UPDATE`, `csv.records` + `parse_float ?? -1.0`, `begin/commit` cả lô,
+  `rollback` + `proc.exit(1)` khi dòng hỏng; 8 bẫy + test shell + 4 bài tập.
+- Chạy thật: 4 dòng ⇒ `nhap=4`, `hang=3`, `An=9`; dòng `abc` ⇒ exit 1, DB 0 hàng.
