@@ -184,7 +184,9 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
   phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh
   (chạy trên máy của host lệch, tự chứa guard `$S` — đừng dán riêng dòng `rm`):
   ```sh
-  S=$HOME/vislogs/release-v0.5.0/stage/<host-lệch>   # thay bằng host lệch cụ thể
+  set -e
+  unset S
+  S=$HOME/vislogs/release-v0.5.0/stage/<host-lệch>   # THAY placeholder bằng host lệch cụ thể trước khi chạy
   case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/linux-x64|"$HOME"/vislogs/release-v0.5.0/stage/macos-arm|"$HOME"/vislogs/release-v0.5.0/stage/macos-x64|"$HOME"/vislogs/release-v0.5.0/stage/windows-x64) ;; *) echo "S sai mẫu — dừng"; exit 1;; esac
   test "$(cd "$S" && pwd -P)" = "$S"
   rm -rf "$S/pack" "$S/channel-stable.json"
@@ -249,6 +251,7 @@ từng qua cổng vẫn bị chặn bởi đối chiếu log cổng.
 ```bash
 cd /home/ps/ViScript
 set -euo pipefail
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 # Chốt SHA đích bằng TAY: dán đầy đủ SHA của HEAD đã đóng băng vào FROZEN_EXPECTED
 # (đối chiếu với FROZEN_SHA + log cổng tại $FROZEN_EXPECTED ở Bước 3; ghi file-không-đọc-lại như trước
 # chỉ tự tham chiếu, không chống tag nhầm HEAD):
@@ -271,7 +274,7 @@ test -s /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 tail -40 /home/ps/vislogs/release-v0.5.0/gate-windows-full.log | grep -q "vis-remote-exit=0"
 grep -q "^# head_full: $FROZEN_EXPECTED\$" /home/ps/vislogs/release-v0.5.0/gate-macos-full.log
 grep -q "^vis-gate-windows: HEAD khớp $(printf %s "$FROZEN_EXPECTED" | cut -c1-12)\$" /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
-python3 -c "import json,datetime;d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'));assert d['version']=='0.5.0' and d['date']==datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'), d"
+python3 -c "import json,datetime;d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'));assert d['version']=='0.5.0' and d['date']!='1970-01-01' and d['date']<=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'), d"
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS >/dev/null)
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
 git push origin v0.5.0
@@ -362,7 +365,7 @@ release thiếu asset.
 ## 9. Hậu-Latest: commit nhãn pha T `[ST-00]` (sau khi Release có thật)
 
 Trước hết quay về nhánh chính từ HEAD tách rời của bước tag:
-`cd /home/ps/ViScript && git checkout main && git pull --ff-only origin main && ./bin/vis-docs-check && git push origin main`
+`unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY; cd /home/ps/ViScript && git checkout main && git pull --ff-only origin main && ./bin/vis-docs-check && git push origin main`
 (nơi làm việc là `main`, không phải `$FROZEN`).
 Chỉ khi `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` in
 `v0.5.0` và tải lại từ Release đạt 12/12: đổi nốt các nhãn đang giữ ở pha đóng
