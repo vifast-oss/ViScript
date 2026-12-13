@@ -12,7 +12,7 @@ use std::time::SystemTime;
 use vis_hir::{HItem, TypeTable};
 use vis_syntax::Mode;
 
-use super::phan_tich::{self, GoiY, KetQua};
+use super::phan_tich::{self, DinhNghiaNgoai, GoiY, KetQua};
 
 /// **ST-100**: cache **item do module phụ sinh ra** (không cache tệp chính — tệp chính luôn phân tích
 /// lại từ buffer LSP). Khoá theo `(đường dẫn main, danh sách use địa phương)` + `(mtime,size)` từng tệp
@@ -27,6 +27,8 @@ pub(super) struct MucModule {
     pub(super) use_dp: Vec<PathBuf>,
     phu: Vec<MucPhu>,
     pub(super) items: Vec<GoiY>,
+    /// **ST-826**: khai báo cấp tệp của module phụ cho goto xuyên gói.
+    pub(super) ngoai: Vec<DinhNghiaNgoai>,
 }
 
 /// Các `use ./x` **địa phương** trong buffer (đủ để phát hiện đổi cấu trúc module mà không nạp lại).
@@ -70,11 +72,8 @@ fn ten_ty(t: vis_hir::stdlib::Ty) -> &'static str {
 }
 
 /// Gợi ý cho một item **không** thuộc tệp chính; `None` nếu không phải item công khai/không hỗ trợ.
-fn goi_y_module(it: &HItem, tbl: &TypeTable, nguon: &str) -> Option<GoiY> {
-    // **ST-316b (`#48`)**: HIR nay giữ `is_pub` cho **mọi** item cấp tệp (fn/type/enum/alias/
-    // const/trait) ⇒ chỉ gợi ý item `pub` của module khác, đúng mô hình "chỉ `pub`" (§7.10).
-    // `extern`/`impl`/`use` chưa có cờ (ngoài phạm vi `#48`) — giữ như trước.
-    let la_pub = match it {
+fn la_pub(it: &HItem) -> bool {
+    match it {
         HItem::Fn(f) => f.is_pub,
         HItem::Rec(r) => r.is_pub,
         HItem::Enum(e) => e.is_pub,
@@ -82,8 +81,14 @@ fn goi_y_module(it: &HItem, tbl: &TypeTable, nguon: &str) -> Option<GoiY> {
         HItem::Const(c) => c.is_pub,
         HItem::Trait(t) => t.is_pub,
         HItem::Extern(_) | HItem::Impl(_) | HItem::Use(_) => true,
-    };
-    if !la_pub {
+    }
+}
+
+fn goi_y_module(it: &HItem, tbl: &TypeTable, nguon: &str) -> Option<GoiY> {
+    // **ST-316b (`#48`)**: HIR nay giữ `is_pub` cho **mọi** item cấp tệp (fn/type/enum/alias/
+    // const/trait) ⇒ chỉ gợi ý item `pub` của module khác, đúng mô hình "chỉ `pub`" (§7.10).
+    // `extern`/`impl`/`use` chưa có cờ (ngoài phạm vi `#48`) — giữ như trước.
+    if !la_pub(it) {
         return None;
     }
     phan_tich::goi_y_item(it, tbl).map(|mut g| {
@@ -131,17 +136,17 @@ pub(crate) fn phan_tich_module(
     let dir = path.parent().unwrap_or_else(|| Path::new("."));
     let use_now = use_dia_phuong(text, dir);
     let khoa = path.to_path_buf();
-    if let Some(m) = cache
-        .get(&khoa)
-        .and_then(|m| (m.use_dp == use_now && phu_con_nguyen(&m.phu)).then(|| m.items.clone()))
-    {
+    if let Some((items, ngoai)) = cache.get(&khoa).and_then(|m| {
+        (m.use_dp == use_now && phu_con_nguyen(&m.phu)).then(|| (m.items.clone(), m.ngoai.clone()))
+    }) {
         let mut kq = phan_tich::phan_tich(text, mode);
         let mut da: HashSet<String> = kq.items.iter().map(|g| g.label.clone()).collect();
-        for g in m {
+        for g in items {
             if da.insert(g.label.clone()) {
                 kq.items.push(g);
             }
         }
+        kq.dinh_nghia_ngoai = ngoai;
         return Some(kq);
     }
     let l =
@@ -188,6 +193,36 @@ pub(crate) fn phan_tich_module(
     for g in &phu_items {
         kq.items.push(g.clone());
     }
+    // 3) **ST-826**: khai báo cấp tệp của module phụ (goto xuyên gói) — kèm URI + khoảng
+    //    trên văn bản **tệp đích** (không dùng span của tệp chính).
+    let mut ngoai: Vec<DinhNghiaNgoai> = Vec::new();
+    for (i, it) in l.hir.items.iter().enumerate() {
+        let rel = l.item_rel.get(i).cloned().unwrap_or_default();
+        if rel == ten_chinh || !la_pub(it) {
+            continue;
+        }
+        let Some(ten) = it.name() else {
+            continue;
+        };
+        let Some(f) = l.files.iter().find(|f| f.rel == rel) else {
+            continue;
+        };
+        let goc = it.span();
+        if goc.start >= goc.end || goc.end > f.text.len() {
+            continue;
+        }
+        let span = super::dinh_nghia::thu_hep_ten(&f.text, ten, goc);
+        if span.start >= span.end || span.end > f.text.len() {
+            continue;
+        }
+        let ((l0, c0), (l1, c1)) = super::vi_tri::khoang(&f.text, span);
+        ngoai.push(DinhNghiaNgoai {
+            ten: ten.to_string(),
+            uri: crate::duong_thanh_uri(&f.path, cfg!(windows)),
+            range: (l0, c0, l1, c1),
+        });
+    }
+    kq.dinh_nghia_ngoai = ngoai.clone();
     // Chỉ giữ tệp phụ (tệp chính lấy từ buffer) + mtime/size hiện tại.
     let mut phu = Vec::new();
     for f in &l.files {
@@ -241,6 +276,7 @@ pub(crate) fn phan_tich_module(
             use_dp: use_now,
             phu,
             items: phu_items,
+            ngoai,
         },
     );
     Some(kq)

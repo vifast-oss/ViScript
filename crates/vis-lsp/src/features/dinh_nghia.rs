@@ -382,6 +382,35 @@ pub fn tra_loi_definition(
     let ten = &kq.text[start..end];
     let mut ds: Vec<&DinhNghia> = kq.dinh_nghia.iter().filter(|d| d.ten == ten).collect();
     if ds.is_empty() {
+        // **ST-826**: khai báo cấp tệp của module đã nạp — không cần quét cả workspace.
+        let ngoai: Vec<_> = kq
+            .dinh_nghia_ngoai
+            .iter()
+            .filter(|d| d.ten == ten)
+            .take(20)
+            .collect();
+        if !ngoai.is_empty() {
+            let pos = |line: u32, character: u32| {
+                m(vec![
+                    ("line", Value::Int(line as i64)),
+                    ("character", Value::Int(character as i64)),
+                ])
+            };
+            let locs: Vec<Value> = ngoai
+                .iter()
+                .map(|d| {
+                    let (l0, c0, l1, c1) = d.range;
+                    m(vec![
+                        ("uri", s(&d.uri)),
+                        (
+                            "range",
+                            m(vec![("start", pos(l0, c0)), ("end", pos(l1, c1))]),
+                        ),
+                    ])
+                })
+                .collect();
+            return phan_hoi(id, Value::list(locs));
+        }
         return super::workspace::tra_loi_definition(root, ten, id);
     }
     // Gần con trỏ trước; cùng khoảng cách thì theo vị trí khai báo.

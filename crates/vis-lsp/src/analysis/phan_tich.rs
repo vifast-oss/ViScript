@@ -50,6 +50,15 @@ pub struct Phuong {
     pub impl_span: Option<Span>,
 }
 
+/// **ST-826** — khai báo cấp tệp trong **module khác** (goto xuyên gói): tên, URI đích và
+/// khoảng 0-based UTF-16 đã tính sẵn trên văn bản tệp đích.
+#[derive(Clone)]
+pub struct DinhNghiaNgoai {
+    pub ten: String,
+    pub uri: String,
+    pub range: (u32, u32, u32, u32),
+}
+
 /// Kết quả: văn bản **đã chuẩn hoá** (mốc của span) + chẩn đoán **đã sắp** + dữ liệu hover/completion.
 pub struct KetQua {
     pub text: String,
@@ -65,6 +74,8 @@ pub struct KetQua {
     pub phuong: Vec<Phuong>,
     /// **ST-269**: khai báo để `textDocument/definition` nhảy tới.
     pub dinh_nghia: Vec<super::dinh_nghia::DinhNghia>,
+    /// **ST-826**: khai báo cấp tệp của module đã nạp (goto xuyên gói, kể cả khi không `rootUri`).
+    pub dinh_nghia_ngoai: Vec<DinhNghiaNgoai>,
     /// **ST-270**: cây ký hiệu cho `textDocument/documentSymbol`.
     pub ky_hieu: Vec<super::ky_hieu::KyHieu>,
     /// **VD-270**: `test fn` cấp tệp cho `textDocument/codeLens` (thứ tự khai).
@@ -236,6 +247,7 @@ pub fn phan_tich(text: &str, mode: Mode) -> KetQua {
         truong,
         phuong,
         dinh_nghia,
+        dinh_nghia_ngoai: Vec::new(),
         ky_hieu,
         test_fn,
         inlay,
