@@ -90,6 +90,7 @@ Mỗi máy (`ps`/`mps`/`psvn`) trước khi build, đồng bộ SHA rồi checko
 (`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD):
 
 ```sh
+set -e
 bin/vis-remote mps -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
 bin/vis-remote psvn -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:vislogs/release-v0.5.0/FROZEN_SHA
