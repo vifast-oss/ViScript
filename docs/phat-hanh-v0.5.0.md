@@ -15,7 +15,6 @@ Nhánh `plan/v050-pre-release` đã được cherry-pick vào `main` tại chặ
 **không** còn merge/ff nào ở đây nữa:
 
 ```sh
-cd /home/ps/ViScript
 set -e
 cd /home/ps/ViScript
 git fetch origin
@@ -97,6 +96,7 @@ Mỗi máy (`ps`/`mps`/`psvn`) trước khi build, đồng bộ SHA rồi checko
 (`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD):
 
 ```sh
+cd /home/ps/ViScript
 set -e
 test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA
 bin/vis-remote mps -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
