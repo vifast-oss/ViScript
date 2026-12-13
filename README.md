@@ -43,7 +43,7 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 ### Kiểm tra sau khi cài
 
 ```sh
-vis --version     # vis 0.5.0
+vis --version     # vis 0.5.0 (khi phát hành; `latest` hiện vẫn là 0.4.0 — tag PAUSED)
 visup --version   # visup 0.5.0
 ```
 
