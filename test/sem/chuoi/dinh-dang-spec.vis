@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# **ST-819**: format spec mở rộng — căn/fill, 0, nghìn, cơ số, cũ `.N`.
+fn main():
+    let x = 42
+    let s = "ab"
+    print("{x:>6}|")
+    print("{x:<6}|")
+    print("{x:^6}|")
+    print("{x:06}")
+    print("{-5:04}")
+    print("{x:,}")
+    print("{-1234567:,}")
+    print("{x:x}")
+    print("{255:X}")
+    print("{5:b}")
+    print("{8:o}")
+    print("{3.14159:.2}")
+    print("{x:.2}")
+    print("{3.14159:>10.3}|")
+    print("{x:*^8}|")
+    print("{s:>5}|")
+    print("{s:*^6}|")
+    print("{1234567:>12,}")

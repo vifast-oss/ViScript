@@ -71,27 +71,109 @@ pub fn builtin_name(name: &str) -> Option<&'static str> {
     // `` `select_recv` cần đường frame test/async … `` — lệch **thông điệp** giữa hai engine.
     crate::builtin::builtin_name(name)
 }
-/// **R6c (VD-178)**: định dạng `{expr:spec}` — hiện hỗ trợ `.N` (N chữ số thập phân).
+/// **R6c (VD-178) / ST-819**: định dạng `{expr:spec}` — ngữ pháp đầy đủ ở
+/// [`vis_hir::fmt_spec`]: `.N` (tương thích cũ), width/căn/fill, `0`, `,`, `x/X/b/o`.
 pub fn dinh_dang(v: &Value, spec: &str, span: Span) -> Result<String, Abort> {
-    let Some(n) = spec.strip_prefix('.') else {
-        return Err(Abort::Trap(Trap::new(
-            RT,
-            format!("format spec `{spec}` chưa hỗ trợ — dùng `.N`"),
-            span,
-        )));
-    };
-    let n: usize = n.parse().map_err(|_| {
+    let sp = vis_hir::fmt_spec::parse(spec).map_err(|e| {
         Abort::Trap(Trap::new(
             RT,
-            format!("format spec `{spec}` chưa hỗ trợ — dùng `.N`"),
+            format!("format spec `{spec}` chưa hỗ trợ — {e}"),
             span,
         ))
     })?;
-    Ok(match v {
-        Value::Float(f) => format!("{f:.n$}"),
-        Value::Int(i) => format!("{:.n$}", *i as f64),
+    use vis_hir::fmt_spec::{Align, Radix};
+    let mut la_so = false;
+    let mut body = match v {
+        Value::Int(i) => {
+            la_so = true;
+            match sp.radix {
+                Some(r) => {
+                    let am = *i < 0;
+                    let mag = i.unsigned_abs();
+                    let so = match r {
+                        Radix::LowerHex => format!("{mag:x}"),
+                        Radix::UpperHex => format!("{mag:X}"),
+                        Radix::Bin => format!("{mag:b}"),
+                        Radix::Oct => format!("{mag:o}"),
+                    };
+                    if am {
+                        format!("-{so}")
+                    } else {
+                        so
+                    }
+                }
+                None => match sp.prec {
+                    Some(n) => format!("{:.n$}", *i as f64),
+                    None => i.to_string(),
+                },
+            }
+        }
+        Value::Float(f) => {
+            la_so = true;
+            match sp.prec {
+                Some(n) => format!("{f:.n$}"),
+                None => Value::Float(*f).show(),
+            }
+        }
         Value::Str(s) => s.clone(),
         other => other.show(),
+    };
+    // Dấu phân tách nghìn cho **phần nguyên** (số âm giữ dấu trước).
+    if sp.comma {
+        let (dau, than) = match body.strip_prefix('-') {
+            Some(t) => ("-", t),
+            None => ("", body.as_str()),
+        };
+        let (nguyen, le) = match than.split_once('.') {
+            Some((a, b)) => (a, Some(b)),
+            None => (than, None),
+        };
+        let mut g = String::new();
+        for (i, ch) in nguyen.chars().rev().enumerate() {
+            if i > 0 && i % 3 == 0 {
+                g.push(',');
+            }
+            g.push(ch);
+        }
+        let nguyen: String = g.chars().rev().collect();
+        body = match le {
+            Some(le) => format!("{dau}{nguyen}.{le}"),
+            None => format!("{dau}{nguyen}"),
+        };
+    }
+    // Căn lề trong ô `width`.
+    let Some(w) = sp.width else {
+        return Ok(body);
+    };
+    let dai = body.chars().count();
+    if dai >= w {
+        return Ok(body);
+    }
+    let thieu = w - dai;
+    let align = sp
+        .align
+        .unwrap_or(if la_so { Align::Right } else { Align::Left });
+    // `0` không đi với căn tường minh: đệm 0 ngay sau dấu (chuẩn hoá như Rust).
+    if sp.zero && sp.align.is_none() && la_so {
+        let (dau, than) = match body.strip_prefix('-') {
+            Some(t) => ("-", t),
+            None => ("", body.as_str()),
+        };
+        return Ok(format!("{dau}{}{than}", "0".repeat(thieu)));
+    }
+    let fill = sp.fill;
+    Ok(match align {
+        Align::Left => format!("{body}{}", fill.to_string().repeat(thieu)),
+        Align::Right => format!("{}{body}", fill.to_string().repeat(thieu)),
+        Align::Center => {
+            let trai = thieu / 2;
+            let phai = thieu - trai;
+            format!(
+                "{}{body}{}",
+                fill.to_string().repeat(trai),
+                fill.to_string().repeat(phai)
+            )
+        }
     })
 }
 

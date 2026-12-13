@@ -157,7 +157,7 @@ fn roundtrip_tren_toan_bo_323_ca() {
     // (502 `.vis` + 50 `.vish`).
     // **SỬA KÈM LÝ DO (ST-811)**: +2 ca `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **554 ca**
     // (504 `.vis` + 50 `.vish`).
-    assert_eq!(tat_ca.len(), 561, "phải đủ 561 ca (511 .vis + 50 .vish)");
+    assert_eq!(tat_ca.len(), 562, "phải đủ 562 ca (512 .vis + 50 .vish)");
     // Ca **cố ý lỗi tĩnh** (có `.err`) không sinh mã — `sem.rs` kiểm chúng bằng chẩn đoán.
     let so_loi = so_ca_loi(&tat_ca);
     let ds: Vec<PathBuf> = tat_ca
@@ -165,7 +165,7 @@ fn roundtrip_tren_toan_bo_323_ca() {
         .filter(|p| !p.with_extension("err").exists())
         .cloned()
         .collect();
-    assert_eq!(ds.len() + so_loi, 561);
+    assert_eq!(ds.len() + so_loi, 562);
     let mut loi = Vec::new();
     let mut tong_lenh = 0usize;
     for p in &ds {

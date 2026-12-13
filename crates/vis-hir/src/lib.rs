@@ -14,6 +14,7 @@
 
 pub mod builtin_method;
 pub mod cmdsig;
+pub mod fmt_spec;
 pub mod hir;
 pub mod method_ret;
 pub mod prelude;

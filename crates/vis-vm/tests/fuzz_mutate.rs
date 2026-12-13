@@ -211,8 +211,8 @@ fn than_fuzz() {
     // **SỬA KÈM LÝ DO (ST-812)**: +1 ca xanh `optional/const-nang-option` ⇒ **452** (555 ca − 103 `.err`).
     assert_eq!(
         goc.len(),
-        457,
-        "phải đủ 457 module nguồn (561 ca − 104 `.err`)"
+        458,
+        "phải đủ 458 module nguồn (562 ca − 104 `.err`)"
     );
     let phut = so_phut();
     // **ST-311a (#195)**: watchdog wall-clock cho mỗi ca đột biến (mặc định 300 s khớp R37 §4.2;

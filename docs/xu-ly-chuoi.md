@@ -136,7 +136,11 @@ fn main():
 - Trong `{…}` nhận **biểu thức đầy đủ** (kể cả `if`, lời gọi hàm, `?.`) và literal chuỗi lồng:
   `{f("a}b")}` — dấu `}` trong chuỗi không đóng nội suy. Khi chuỗi ngoài cần escape dấu nháy,
   viết `{f(\"ab\")}`; escape **lồng** (`\"a\\\"b\"`, `\n`) cũng chạy đúng ở cả hai engine.
-- Định dạng `{expr:.N}` giữ nguyên nghĩa (N chữ số thập phân), không bị nhầm với `:` của `if`.
+- Định dạng `{expr:spec}` (`ST-819`): ngữ pháp `[fill][<|>|^][0][width][,][.prec][x|X|b|o]`.
+  `.N` giữ nguyên nghĩa (N chữ số thập phân, không nhầm với `:` của `if`); thêm căn lề
+  (`{x:>8}`, `{x:*^9}`), đệm 0 (`{n:06}` → `000042`, `{-5:04}` → `-005`), phân tách nghìn
+  `{n:,}` (chỉ `int`), cơ số `x/X/b/o` (chỉ `int`), `width` trần: số căn phải, chuỗi căn trái.
+  `width` ≤ 4096, `prec` ≤ 17; sai kiểu/sai spec báo tĩnh `VS0412` trước khi chạy.
 
 ```python
 use std.str

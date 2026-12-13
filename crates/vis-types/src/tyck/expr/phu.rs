@@ -78,7 +78,8 @@ pub(super) fn builtin_value_ty(name: &str) -> Type {
     }
 }
 
-/// **R6c (VD-178)**: kiểm `{expr:spec}` — kiểu biểu thức + spec (`.N`, N ≤ 17).
+/// **R6c (VD-178) / ST-819**: kiểm `{expr:spec}` — kiểu biểu thức + spec
+/// ([`vis_hir::fmt_spec`]: `.N`, width/căn/fill, `0`, `,`, `x/X/b/o`).
 pub(super) fn kiem_expr_spec(
     c: &mut super::super::Checker,
     expr: &vis_hir::hir::HExpr,
@@ -95,36 +96,62 @@ pub(super) fn kiem_expr_spec(
             expr.span(),
         );
     }
-    if !spec_hop_le(spec) {
-        // **ST-784**: `"{\"a\":1}"` (JSON inline) nay được giải mã thành `"a":1` ⇒ spec `1`.
-        // Giữ **gợi ý JSON** thay vì chỉ nói “spec chưa hỗ trợ”.
-        let goi_y = if spec.chars().all(|c| c.is_ascii_digit())
-            && matches!(
-                expr,
-                vis_hir::hir::HExpr::Lit { lit, .. }
-                    if lit.kind == vis_hir::hir::LitKind::Str
-            ) {
-            " — nếu muốn in JSON, dùng `{{`/`}}` cho ngoặc nhọn hoặc chuỗi thô r\"\"\"…\"\"\""
-        } else {
-            ""
-        };
+    // **ST-784 giữ nguyên**: spec chỉ toàn chữ số trên **literal chuỗi** gần như chắc chắn là
+    // JSON viết trong chuỗi thường (`"{\"a\":1}"`) chứ không phải width 1 — báo kèm gợi ý.
+    if spec.chars().all(|c| c.is_ascii_digit())
+        && matches!(
+            expr,
+            vis_hir::hir::HExpr::Lit { lit, .. } if lit.kind == vis_hir::hir::LitKind::Str
+        )
+    {
         c.diag(
             super::super::MISMATCH,
-            format!("format spec `{spec}` chưa hỗ trợ — dùng `.N` (N chữ số thập phân){goi_y}"),
+            format!(
+                "format spec `{spec}` chưa hỗ trợ — nếu muốn in JSON, dùng `{{{{`/`}}}}` cho ngoặc nhọn hoặc chuỗi thô r\"\"\"…\"\"\""
+            ),
             expr.span(),
         );
+        return;
     }
-}
-
-/// Spec hợp lệ — `.N` với `N` 0..=17 (chữ số thập phân).
-fn spec_hop_le(spec: &str) -> bool {
-    let Some(n) = spec.strip_prefix('.') else {
-        return false;
-    };
-    !n.is_empty()
-        && n.len() <= 2
-        && n.chars().all(|c| c.is_ascii_digit())
-        && n.parse::<u8>().map(|v| v <= 17).unwrap_or(false)
+    match vis_hir::fmt_spec::parse(spec) {
+        Ok(sp) => {
+            if sp.radix.is_some() && !matches!(t, Type::Int | Type::Error) {
+                c.diag(
+                    super::super::MISMATCH,
+                    format!("format spec `{spec}`: cơ số `x/X/b/o` chỉ dùng cho `int`"),
+                    expr.span(),
+                );
+            }
+            if sp.comma && !matches!(t, Type::Int | Type::Error) {
+                c.diag(
+                    super::super::MISMATCH,
+                    format!("format spec `{spec}`: dấu `,` (phân tách nghìn) chỉ dùng cho `int`"),
+                    expr.span(),
+                );
+            }
+        }
+        Err(e) => {
+            // **ST-784**: `"{\"a\":1}"` (JSON inline) nay được giải mã thành `"a":1` ⇒ spec `1`.
+            // Giữ **gợi ý JSON** thay vì chỉ nói “spec chưa hỗ trợ”.
+            let goi_y = if spec.chars().all(|c| c.is_ascii_digit())
+                && matches!(
+                    expr,
+                    vis_hir::hir::HExpr::Lit { lit, .. }
+                        if lit.kind == vis_hir::hir::LitKind::Str
+                ) {
+                " — nếu muốn in JSON, dùng `{{`/`}}` cho ngoặc nhọn hoặc chuỗi thô r\"\"\"…\"\"\""
+            } else {
+                ""
+            };
+            c.diag(
+                super::super::MISMATCH,
+                format!(
+                    "format spec `{spec}` chưa hỗ trợ — {e}; dùng `.N`, `width`/căn (`>8`, `^8`), `0`, `,`, `x/X/b/o`{goi_y}"
+                ),
+                expr.span(),
+            );
+        }
+    }
 }
 
 /// **R6c (VD-178)**: kiểm **từng** mảnh của chuỗi nội suy (ST-14 + `{expr:spec}`).
