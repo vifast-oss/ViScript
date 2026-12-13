@@ -147,3 +147,56 @@ Bẫy thường gặp:
   `min/max` rỗng hoặc gặp `NaN` trap.
 - **`binary_search` chỉ đúng trên list đã sắp tăng** và không kiểm thứ tự hộ bạn.
 - **Set chứa `NaN`**: `NaN != NaN` nên `has`/`is_subset` có thể lệch trực giác.
+
+## 8. Bảng tra 54 hàm `std.list` (kèm method cùng chức năng)
+
+Mọi hàm dưới đây **thuần** (trả list mới, không sửa đầu vào) và nhận `list[T]` ở đối số đầu.
+Method tương đương viết `xs.ten(…)`; `.map`/`.filter`/`.flat_map`/`.filter_map`/`.each` là
+method lõi (không nằm trong `API-STD`).
+
+| Hàm | Việc | Ghi chú |
+|---|---|---|
+| `all(xs, f)` | mọi phần tử thoả `f` | list rỗng ⇒ `true` |
+| `any(xs, f)` | có phần tử thoả `f` | list rỗng ⇒ `false` |
+| `binary_search(xs, x)` | chỉ số của `x` trên list **đã sắp tăng** | `int?`; không kiểm thứ tự hộ |
+| `chunk(xs, n)` | chia lô `n` | lô cuối ngắn; `n ≤ 0` trap |
+| `chunks_exact(xs, n)` | chia lô, bỏ phần dư | `n ≤ 0` trap |
+| `concat(a, b)` | nối hai list | cùng kiểu phần tử |
+| `contains(xs, x)` | có phần tử bằng `x` | so cấu trúc |
+| `count(xs, f)` | đếm phần tử thoả `f` | |
+| `dedup(xs)` | bỏ trùng **liền kề** | khác `unique` |
+| `drop(xs, n)` / `take(xs, n)` | bỏ/lấy `n` đầu | ngoài miền ⇒ trap |
+| `drop_last(xs, n)` / `take_last(xs, n)` | bỏ/lấy `n` cuối | ngoài miền ⇒ trap |
+| `drop_while(xs, f)` / `take_while(xs, f)` | bỏ/lấy đến khi `f` sai | |
+| `find(xs, f)` | phần tử đầu thoả `f` | `T?` |
+| `first(xs)` / `last(xs)` | phần tử đầu/cuối | `T?`, rỗng ⇒ `None` |
+| `flatten(xs)` | nối phẳng **một** mức | `list[list[T]]` |
+| `frequency(xs)` | đếm số lần từng giá trị | `map[T, int]`, giữ thứ tự xuất hiện |
+| `group_by(xs, f)` | nhóm theo khoá | khoá **`str`**; sai ⇒ `VS0412` |
+| `index_of(xs, x)` / `last_index_of(xs, x)` | chỉ số đầu/cuối | `int?` |
+| `insert(xs, i, x)` | chèn tại `i` | `i = len` hợp lệ |
+| `is_empty(xs)` | list rỗng | |
+| `max(xs)` / `min(xs)` | lớn/nhỏ nhất | rỗng/NaN ⇒ trap |
+| `max_by(xs, f)` / `min_by(xs, f)` | theo khoá | `T?`; khoá `int`/`str` |
+| `max_float`/`min_float`/`mean`/`median`/`stdev` | thống kê `list[float]` | rỗng ⇒ `None` (riêng `max_float`/`min_float` cũng `None`) |
+| `min_max(xs)` | `(min, max)` | `tuple[T, T]?`, rỗng ⇒ `None`, NaN ⇒ trap |
+| `partition(xs, f)` | `[thoả, không thoả]` | giữ thứ tự |
+| `position(xs, f)` | chỉ số phần tử đầu thoả | `int?` |
+| `product(xs)` | tích `list[int]` | tràn ⇒ `VS0507` |
+| `reduce(xs, init, f)` | fold trái | list rỗng ⇒ `init` |
+| `remove_at(xs, i)` | bỏ phần tử tại `i` | ngoài miền ⇒ trap |
+| `repeat(xs, n)` | lặp cả list `n` lần | `n ≤ 0` ⇒ `[]` |
+| `reverse(xs)` | đảo thứ tự | |
+| `slice(xs, start, end)` | cắt nửa mở `[start, end)` | âm từ cuối, **clamp**, không trap |
+| `sort(xs)` / `sort_desc(xs)` | sắp tăng/giảm | ổn định; phần tử không so được ⇒ trap |
+| `sort_by(xs, f)` / `sort_by_desc(xs, f)` | sắp theo khoá | khoá `int`/`str`, không trộn |
+| `split_at(xs, i)` | `[trước, sau]` | `0 ≤ i ≤ len` |
+| `sum(xs)` / `sum_by(xs, f)` | tổng `int` | tràn ⇒ `VS0507` |
+| `sum_float(xs)` | tổng `float` | rỗng ⇒ `0` |
+| `unique(xs)` | bỏ mọi bản trùng, giữ lần đầu | khác `dedup` |
+| `windows(xs, n)` | cửa sổ trượt `n` | `n ≤ 0` trap |
+| `zip(a, b)` | ghép cặp theo vị trí | dừng ở list ngắn hơn; cặp là list 2 phần tử |
+
+Chọn nhanh: **cắt an toàn** dùng `slice`; **cắt nghiêm** dùng `take`/`drop`/`split_at`;
+**đọc có thể thiếu** dùng `first`/`last`/`find`/`get`; **sắp xếp** dùng `sort`/`sort_by`;
+**nhóm/đếm** dùng `group_by`/`frequency`; **thống kê** dùng `mean`/`median`/`stdev`/`min_max`.
