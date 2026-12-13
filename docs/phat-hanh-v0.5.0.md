@@ -354,7 +354,7 @@ if LC_ALL=C.UTF-8 grep -qiE "chờ tag|chưa (tạo )?tag" /home/ps/vislogs/rele
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS >/dev/null)
 grep -q "^## v0.5.0 — $(date -u +%F)$" /home/ps/vislogs/release-v0.5.0/notes.md || { echo "heading lệch hôm nay UTC tại thời điểm tag — chờ qua 0h chạy lại từ đầu Bước 7, hoặc quay Bước 2 sửa heading + chốt lại FROZEN rồi chạy lại Bước 3→7"; exit 1; }
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
-test "$(git cat-file -t v0.5.0)" = "tag" || { echo "tag không phải annotated — xoá tag cục bộ rồi tạo lại bằng -a"; exit 1; }
+test "$(git cat-file -t v0.5.0)" = "tag" || { echo "tag không phải annotated — git tag -d v0.5.0 rồi tạo lại bằng -a (nếu đã push sai: xem đoạn phục hồi đầu Bước 7)"; exit 1; }
 git push origin v0.5.0
 test "$(git ls-remote origin 'refs/tags/v0.5.0^{}' | awk '{print $1}')" = "$FROZEN_EXPECTED"
 # Preflight trước ngày tag (máy phát hành): gh release view v0.4.0 -R vifast-oss/ViScript --json isDraft,isPrerelease,tagName
