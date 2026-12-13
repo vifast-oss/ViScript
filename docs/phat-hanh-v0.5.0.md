@@ -385,8 +385,8 @@ test "$(git ls-remote origin 'refs/tags/v0.5.0^{}' | awk '{print $1}')" = "$FROZ
 gh release create v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/* \
   --verify-tag --latest -R vifast-oss/ViScript \
   --title "ViScript v0.5.0" --notes-file /home/ps/vislogs/release-v0.5.0/notes.md
-# Ba dòng hậu-kiểm qua releases/latest có thể đỏ giả trong vài giây đầu (con trỏ Latest
-# chưa hội tụ): đỏ thì chờ ~30 giây rồi chạy lại riêng các dòng này (tối đa 3 lần) trước khi kết luận lỗi thật.
+# Các dòng hậu-kiểm qua releases/latest có thể đỏ giả trong vài giây đầu (con trỏ Latest
+# chưa hội tụ): đỏ thì chờ ~30 giây rồi chạy lại riêng các dòng hậu-kiểm (tối đa 3 lần) trước khi kết luận lỗi thật.
 test "$(gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name)" = "v0.5.0"
 test "$(gh api repos/vifast-oss/ViScript/releases/latest --jq '[.draft,.prerelease]|@csv')" = "false,false"
 test "$(gh api repos/vifast-oss/ViScript/releases/latest --jq '.assets|length')" = 13
