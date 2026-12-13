@@ -258,9 +258,15 @@ enum Nhom {
     EpKieu,
     /// **ST-386b**: pattern enum tiền tố `Shape.Circle(r)` trong `match`/`if let`/`while let`.
     ShapeCircle,
+    /// **ST-813**: generic có ràng buộc trait `[T: Hien]` + khởi tạo `Hop2[int]` (ST-810).
+    Generic,
+    /// **ST-813**: `dyn Trait` — upcast `P → dyn A` và dispatch phương thức (ST-516a/ST-517h).
+    DynImpl,
+    /// **ST-813**: `Option`/`Result` qua `match` + `??` (nền cho phương thức lõi ST-814/815).
+    OptResult,
 }
 
-const DS_NHOM: [Nhom; 11] = [
+const DS_NHOM: [Nhom; 14] = [
     Nhom::Async,
     Nhom::Chan,
     Nhom::Cap,
@@ -272,6 +278,9 @@ const DS_NHOM: [Nhom; 11] = [
     Nhom::ClosureCapTep,
     Nhom::EpKieu,
     Nhom::ShapeCircle,
+    Nhom::Generic,
+    Nhom::DynImpl,
+    Nhom::OptResult,
 ];
 
 impl Gen {
@@ -287,6 +296,36 @@ impl Gen {
          fn main():\n    let c = chan[int](1)\n    let _ = c.send(7)\n    print(c.recv())\n    \
          let d = chan[str](0)\n    d.close()\n    print(d.recv())\n    \
          let e = chan[int](1)\n    let _ = spawn gui(e)\n    print(e.recv())\n"
+            .to_string()
+    }
+
+    /// **ST-813** — generic có ràng buộc trait + khởi tạo kiểu generic (ST-810).
+    fn nhom_generic(&self) -> String {
+        "trait Hien:\n    fn ten(self) -> str\n\n\
+         type Hop:\n    x: int\n\n\
+         impl Hien for Hop:\n    fn ten(self) -> str:\n        \"hop\"\n\n\
+         fn lay[T: Hien](x: T) -> str:\n    x.ten()\n\n\
+         type Hop2[T]:\n    v: T\n\n\
+         let h: Hop = {x: 3}\nprint(lay(h))\nlet q: Hop2[int] = {v: 4}\nprint(q.v)\n"
+            .to_string()
+    }
+
+    /// **ST-813** — `dyn Trait`: upcast `P → dyn A` + dispatch (ST-516a/ST-517h).
+    fn nhom_dyn_impl(&self) -> String {
+        "trait A:\n    fn mo(self) -> int\n\n\
+         type P:\n    x: int\n\n\
+         impl A for P:\n    fn mo(self) -> int:\n        self.x\n\n\
+         fn f(x: dyn A) -> int:\n    x.mo()\n\n\
+         let p: P = {x: 7}\nlet d: dyn A = p\nprint(f(d))\nprint(d.mo())\n"
+            .to_string()
+    }
+
+    /// **ST-813** — `Option`/`Result` qua `match` + `??` (nền cho phương thức lõi ST-814/815).
+    fn nhom_opt_result(&self) -> String {
+        "fn lay(o: int?) -> int:\n    match o:\n        Some(v):\n            v\n        None:\n            0\n\n\
+         let o: int? = Some(5)\nprint(lay(o))\nprint(o ?? 9)\n\
+         let r: Result[int, str] = Ok(3)\nmatch r:\n    Ok(v):\n        print(v)\n    Err(e):\n        print(e)\n\
+         let r2: Result[int, str] = Err(\"loi\")\nmatch r2:\n    Ok(v):\n        print(v)\n    Err(e):\n        print(e)\n"
             .to_string()
     }
 
@@ -488,6 +527,9 @@ fn main():
             Nhom::ClosureCapTep => self.nhom_closure_cap_tep(),
             Nhom::EpKieu => self.nhom_ep_kieu(),
             Nhom::ShapeCircle => self.nhom_shape_circle(),
+            Nhom::Generic => self.nhom_generic(),
+            Nhom::DynImpl => self.nhom_dyn_impl(),
+            Nhom::OptResult => self.nhom_opt_result(),
         }
     }
 
