@@ -164,6 +164,28 @@ for host, triple, ext, exe in HOSTS:
         fail(f'visup rỗng: {vis}')
     if not exe and not os.access(vis, os.X_OK):
         fail(f'visup chưa có quyền chạy (chmod +x): {vis}')
+    # visup của chính host đang lắp + là binary thật (ELF/Mach-O/PE): chạy --version
+    # phải in đúng <ver>. Binary giả lập/khác host chỉ kiểm tồn tại ở trên.
+    import platform, subprocess
+    _sys = platform.system().lower()
+    _mach = platform.machine().lower()
+    _host_triple = {'linux': {'x86_64': 'x86_64-unknown-linux-gnu', 'amd64': 'x86_64-unknown-linux-gnu',
+                              'aarch64': 'aarch64-unknown-linux-gnu', 'arm64': 'aarch64-unknown-linux-gnu'},
+                    'darwin': {'arm64': 'aarch64-apple-darwin', 'x86_64': 'x86_64-apple-darwin'},
+                    'windows': {'amd64': 'x86_64-pc-windows-msvc', 'x86_64': 'x86_64-pc-windows-msvc'}
+                    }.get(_sys, {}).get(_mach, '')
+    with open(vis, 'rb') as _f:
+        _magic = _f.read(4)
+    _real_bin = _magic[:4] == b'\x7fELF' or _magic in (b'\xfe\xed\xfa\xce', b'\xfe\xed\xfa\xcf',
+                                                        b'\xce\xfa\xed\xfe', b'\xcf\xfa\xed\xfe',
+                                                        b'\xca\xfe\xba\xbe') or _magic[:2] == b'MZ'
+    if _real_bin and triple == _host_triple:
+        try:
+            _o = subprocess.run([vis, '--version'], capture_output=True, text=True, timeout=15)
+        except Exception as e:
+            fail(f'visup {triple} không chạy được --version: {e}')
+        if _o.returncode != 0 or ver not in (_o.stdout + _o.stderr):
+            fail(f'visup {triple} --version lệch (cần chứa {ver}): rc={_o.returncode} out={_o.stdout.strip()!r}')
     try:
         ch = json.load(open(ch_path, encoding='utf-8'))
     except Exception as e:
@@ -239,6 +261,12 @@ for entry in znames:
         pkg_name = '/'.join(rest.split('/')[:2]) if rest.startswith('@') else rest.split('/')[0]
         if pkg_name not in closure:
             fail(f'.vsix chứa package ngoài closure: {pkg_name}')
+inner_pkg = json.loads(zf.read('extension/package.json').decode('utf-8'))
+for _k in ['name', 'version', 'publisher']:
+    if inner_pkg.get(_k) != pkg.get(_k):
+        fail(f".vsix: extension/package.json {_k}={inner_pkg.get(_k)!r} lệch repo {pkg.get(_k)!r}")
+if inner_pkg.get('main') != './extension.js':
+    fail(f".vsix: extension/package.json main lệch mẫu: {inner_pkg.get('main')!r}")
 zf.close()
 
 # --- Installer từ gốc repo
