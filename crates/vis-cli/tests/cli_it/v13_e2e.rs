@@ -265,8 +265,44 @@ fn vscode_pack_tai_lap_sha256() {
             .output()
             .expect("chạy vis-vscode-pack")
     };
+    // Pack fail-closed khi thiếu client (bài học .vsix cũ không có vscode-languageclient):
+    // chưa có node_modules thật ⇒ kiểm exit 2, rồi tạo closure giả tối thiểu + dọn sạch.
+    let nm = root.join("editors/vscode/node_modules");
+    let client_pkg = nm.join("vscode-languageclient/package.json");
+    let mut created_nm = false;
+    if !client_pkg.is_file() {
+        let o0 = run(&d.join("fail.vsix"));
+        assert_eq!(
+            o0.status.code(),
+            Some(2),
+            "pack thiếu vscode-languageclient phải fail-closed: {}",
+            String::from_utf8_lossy(&o0.stderr)
+        );
+        let lc = nm.join("vscode-languageclient");
+        let fd = nm.join("fake-dep");
+        std::fs::create_dir_all(&lc).expect("tạo node_modules giả");
+        std::fs::create_dir_all(&fd).expect("tạo node_modules giả");
+        std::fs::write(
+            lc.join("package.json"),
+            r#"{"name":"vscode-languageclient","version":"9.0.1","dependencies":{"fake-dep":"1.0.0"}}"#,
+        )
+        .expect("ghi package.json giả");
+        std::fs::write(lc.join("index.js"), "module.exports={};\n").expect("ghi index.js giả");
+        std::fs::write(
+            fd.join("package.json"),
+            r#"{"name":"fake-dep","version":"1.0.0"}"#,
+        )
+        .expect("ghi package.json giả");
+        std::fs::write(fd.join("index.js"), "module.exports={};\n").expect("ghi index.js giả");
+        created_nm = true;
+    }
     let o1 = run(&out1);
     let o2 = run(&out2);
+    if created_nm {
+        let _ = std::fs::remove_dir_all(nm.join("vscode-languageclient"));
+        let _ = std::fs::remove_dir_all(nm.join("fake-dep"));
+        let _ = std::fs::remove_dir(&nm);
+    }
     let s1 = String::from_utf8_lossy(&o1.stdout).to_string();
     let s2 = String::from_utf8_lossy(&o2.stdout).to_string();
     let e1 = String::from_utf8_lossy(&o1.stderr).to_string();
