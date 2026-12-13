@@ -210,10 +210,11 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
 
 ```sh
 set -e
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES
 test "$(git -C ~/dvchd/ViScript rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
 # trên mps:
 (cd ~/dvchd/ViScript/editors/vscode && npm install)
+s=$(git -C ~/dvchd/ViScript status --porcelain --untracked-files=no) || exit 1; test -z "$s"
 cd ~/dvchd/ViScript && ./bin/vis-vscode-pack --out ~/vislogs/release-v0.5.0/viscript-0.5.0.vsix --verify
 ```
 
