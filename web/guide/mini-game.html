@@ -122,14 +122,11 @@
     <ol>
       <li><strong>Thu xu đầu tiên</strong>: thêm hai bước <code>"phai"</code> để ăn chiếc xu ở hàng đầu, rồi Chạy thật. Điểm hiện trong dòng <code>end:</code> là 1 dù chưa thắng.</li>
       <li><strong>Về đích</strong>: xem lời giải mẫu 20 bước chạy tới <code>D</code>, rồi tự rút ngắn danh sách bước mà vẫn thắng.</li>
-      <li><strong>Đâm tường phải đứng yên</strong>: bản khởi đầu của nhiệm vụ này cố ý không có khối kiểm tra tường. Thêm lại khối dưới đây vào vòng lặp (đặt trước khi gán <code>x = x_moi</code>), rồi cho nhân vật đi tiếp tới đích:</li>
+      <li><strong>Đâm tường phải đứng yên</strong>: bản khởi đầu của nhiệm vụ này cố ý không có khối kiểm tra tường. Trong <code>impl NhanVat</code> / <code>fn buoc</code>, thêm lại kiểm tra tường ngay trước đoạn xử lý ô đích: ô đích là <code>"#"</code> thì đứng yên, chỉ tăng số bước đã đi:</li>
     </ol>
-    <pre class="code"><code># Kiểm tra tường trước khi đi: ô đích là "#" thì không di chuyển.
-if luoi[y_moi][x_moi] == "#":
-    ()
-else:
-    x = x_moi
-    y = y_moi</code></pre>
+    <pre class="code"><code>if luoi[y_moi][x_moi] == "#":
+    self with buoc_da_di: self.buoc_da_di + 1</code></pre>
+    <p>Đặt hai dòng này vào đầu nhánh kiểm tra trong <code>fn buoc</code> (trước đoạn <code>var o_duoi_moi = …</code>), phần <code>else</code> giữ nguyên như mã khởi đầu.</p>
     <p>Xem trước bằng mô phỏng JS chỉ đúng khi bạn chỉ sửa danh sách <code>cac_buoc</code>. Ngay khi sửa phần ngoài
     danh sách đó, trang sẽ tắt xem trước và nhắc bấm <strong>Chạy thật</strong> để xem kết quả WASM thật.</p>
   </section>

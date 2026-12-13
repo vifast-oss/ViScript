@@ -118,29 +118,32 @@ renderer in rõ `[chưa dịch: vi]` thay vì lặng lẽ trộn.
 | 2 | Dịch nhóm `VS04xx` + `VS03xx` trước | 3–5 ngày | Câu tiếng Nhật cần người soát; thuật ngữ kiểu |
 | 3 | `VIS_LANG` + `vis.toml`, fallback | 1–2 ngày | Người dùng tưởng đã dịch 100% |
 
-Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát ngôn ngữ. Vì vậy sóng ST-518
-**không** mở code i18n; chỉ chốt hướng và giữ `vis explain` làm đường tra cứu.
+Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát ngôn ngữ. Vì vậy sóng ST-518 **không** mở code i18n; chỉ chốt hướng và giữ `vis explain` làm
+đường tra cứu. *(Từ `ST-825`, `MsgId` runtime đã mở một phần — xem đầu tệp.)*
 
 ## 6. Trả lời trực tiếp
 
 - **Có ổn không?** Ổn về mục tiêu: đặc tả đã hứa vi/en/ja, người dùng quốc tế cần.
-- **Có nên làm ngay bằng cách thêm biến môi trường?** Không. Cần Pha 1 trước; nếu không
-  sẽ tạo “bản dịch giả” chỉ ở nhãn mức.
+- **Có nên làm ngay bằng cách thêm biến môi trường?** Trước `ST-825` thì không — cần
+  Pha 1 trước, nếu không sẽ tạo “bản dịch giả” chỉ ở nhãn mức. Từ `ST-825` đã mở một
+  phần: `--lang`/`VIS_LANG`/`[diagnostics] lang` cho `check`/`run` ở 12 mẫu `MsgId`.
 - **Bây giờ dùng gì?** `vis explain <mã> --lang vi|en|ja`, hoặc đặt một lần
-  `VIS_LANG=en` cho cả phiên; `--json` cho công cụ; câu chi tiết của chương trình vẫn
-  tiếng Việt **có chủ đích**, không trộn.
-- **Khi nào mở lại?** Khi có sóng i18n riêng với `VD` mở đầu, golden byte trước/sau và
-  tiêu chí phủ mã rõ ràng.
+  `VIS_LANG=en` cho cả phiên; `--json` cho công cụ. Câu chẩn đoán của chương trình ở các
+  mẫu có `MsgId` dịch theo ngôn ngữ đã chọn; biến thể chưa có mẫu vẫn tiếng Việt
+  (fallback theo điểm phát, không trộn trong cùng một câu).
+- **Khi nào mở rộng tiếp?** Khi phần chưa có mẫu được cấp `MsgId` kèm golden byte
+  trước/sau và tiêu chí phủ mã rõ ràng (vẫn chờ A0 chốt marker/phạm vi).
 
 > **Cập nhật 2026-12-12 (ST-552/VD-634):** phase 1 đã có trong sản phẩm — catalog 57 mã ×
 > `vi/en/ja` (Rust const, 0 dep), `vis explain <mã> --lang vi|en|ja`, `--list`, `--json`,
-> fail-closed exit 2; test vét cạn 57×3 ở `cli_it/explain_moi.rs`. **Không mở `VIS_LANG`**
-> và không dịch thông điệp runtime cho tới khi có sóng i18n riêng.
+> fail-closed exit 2; test vét cạn 57×3 ở `cli_it/explain_moi.rs`. *(Tại thời điểm đó)*
+> **không mở `VIS_LANG`** và không dịch thông điệp runtime cho tới khi có sóng i18n riêng —
+> nay đã thay đổi một phần từ `ST-825` (xem đầu tệp).
 
 > **Cập nhật 2026-12-12 (ST-680/VD-730):** `VIS_LANG=vi|en|ja` nay là **mặc định của
 > `vis explain`** (env → mặc định; `--lang` thắng; giá trị lạ fallback `vi`, không lỗi).
-> Phạm vi **chỉ sổ mã** — `vis check`/`vis run` vẫn in câu chi tiết tiếng Việt; lộ trình
-> `MsgId` cho runtime giữ nguyên. Test: `cli_it/explain.rs::vis_lang_lam_mac_dinh_cho_explain`.
+> Phạm vi **lúc đó chỉ sổ mã** — `vis check`/`vis run` vẫn in câu chi tiết tiếng Việt; từ
+> `ST-825`, `MsgId` cho runtime đã triển khai một phần (xem đầu tệp). Test: `cli_it/explain.rs::vis_lang_lam_mac_dinh_cho_explain`.
 
 > **Cập nhật 2026-12-12 (ST-631/VD-697):** thêm `vis explain <mã> --lang all` (và
 > `--list --lang all`) in **cùng lúc vi/en/ja** để người soát bản dịch/người đọc quốc tế

@@ -79,14 +79,14 @@ print(binh_phuong(7))
 <p>Ở đây bạn đang học bằng một bản thu hẹp của ViScript, chạy trong tab trình duyệt:</p>
 <ul><li><strong>Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu</strong>: <code>std.fs</code>, <code>std.net</code>,</li></ul>
 <p><code>std.proc</code>, <code>std.sqlite</code> bị từ chối (thường là <code>VS0604</code>). Dữ liệu của mọi bài tour đều nằm sẵn trong bộ nhớ.</p>
-<ul><li><strong>Không có tham số dòng lệnh và nhập liệu tương tác</strong>: thân nguồn gửi cho máy ảo</li></ul>
-<p>chính là chương trình của bạn; không có ô nào để truyền <code>args</code> hay gõ stdin.</p>
+<ul><li><strong>Widget nhúng không có tham số dòng lệnh</strong>: thân nguồn gửi cho máy ảo</li></ul>
+<p>chính là chương trình của bạn; widget trên tour/guide này không có ô truyền <code>args</code>. Sân chơi đầy đủ (<code>playground.html</code>) có ô <code>stdin</code> để gõ dữ liệu đầu vào.</p>
 <ul><li><strong>Mỗi lượt chạy có trần thời gian</strong> (mặc định 10 giây): vòng lặp vô hạn sẽ bị dừng</li></ul>
 <p>và Worker được tạo lại, hãy sửa điều kiện lặp rồi chạy lại.</p>
 <ul><li><strong>Đầu ra rất dài bị cắt</strong>: mỗi luồng (stdout/stderr) chỉ hiển thị tối đa 256 KiB đầu</li></ul>
 <p>và trang sẽ ghi &quot;bị cắt&quot; khi vượt.</p>
-<ul><li><strong>Chỉ một lỗi được báo trước</strong>: parser báo lỗi đầu tiên; sửa xong lỗi đó rồi chạy</li></ul>
-<p>lại để xem lỗi kế tiếp (nếu có).</p>
+<ul><li><strong>Nhiều lỗi độc lập được báo cùng lúc</strong>: parser thu hồi theo câu lệnh;</li></ul>
+<p>sửa các lỗi được báo rồi chạy lại để xem lỗi còn sót (nếu có).</p>
 <p>Khi muốn chạy tệp thật, dùng thư viện chuẩn đầy đủ hoặc tạo dự án, hãy cài <code>visup</code> ở máy thật theo tài liệu gốc. Phần cài đặt máy được lược bỏ ở trang web này có chủ ý.</p>
 <h2>5. Học tiếp</h2>
 <ul><li><strong>Học theo tour</strong>: 20 bài có thứ tự, mỗi bài bấm một nút là chạy ngay.</li><li><strong>Tra cứu</strong>: cú pháp rút gọn để đối chiếu nhanh khi đang viết.</li><li><strong>Lỗi thường gặp</strong>: bảng mã thoát và cách sửa các lỗi phổ biến nhất.</li></ul>

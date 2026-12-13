@@ -81,8 +81,8 @@ Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra c�
 
 `--json --with-help` (ST-777, mở rộng ST-780) thêm `cause`/`fix` — **Nguyên nhân**/**Cách sửa**
 cho **cả 57 mã** (cùng nội dung `vis explain --long`).
-`--lang vi|en|ja` chọn ngôn ngữ cho **câu chẩn đoán** (`ST-825`: 7 mã phổ biến + 5 mẫu mở rộng)
-và `cause`/`fix`; thứ tự ưu tiên **`--lang` > `VIS_LANG` >
+`--lang vi|en|ja` chọn ngôn ngữ cho **câu chẩn đoán** (`ST-825`: 12 mẫu `MsgId` phủ 7 mã VS)
+và `cause`/`fix` (phủ đủ 57 mã); thứ tự ưu tiên **`--lang` > `VIS_LANG` >
 `[diagnostics] lang` trong `vis.toml` > `vi`**. Mặc định `vi` giữ **nguyên văn byte-identical**;
 mã `VSxxxx` không đổi. `vis run` cũng đọc `[diagnostics] lang` gần tệp script. Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu ra giữ nguyên byte:
 

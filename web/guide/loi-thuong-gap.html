@@ -85,11 +85,11 @@ match s:
 </template></div>
 <p><code>match</code> phải xét hết mọi trường hợp. Nhánh có điều kiện kèm theo (<code>Circle(r) if r &gt; 100</code>) <strong>không</strong> được tính là đã xét, vẫn phải có nhánh phủ phần còn lại, thêm <code>_</code> nếu cần:</p>
 <pre class="code"><code>_ : &quot;khác&quot;</code></pre>
-<h3>6. Viết thường <code>some</code>/<code>none</code>, hoặc dùng <code>alias</code>/<code>newtype</code> — <code>VS0203</code></h3>
+<h3>6. Viết thường <code>some</code>/<code>none</code> — <code>VS0301</code>; <code>alias</code>/<code>newtype</code> đã bỏ — <code>VS0203</code></h3>
 <div class="pg-embed" data-title="Thử lỗi some viết thường"><template class="pg-source">let x = some(5)     # sai: Some/None/Ok/Err viết hoa
 let x = Some(5)     # đúng, cả khi dựng giá trị lẫn khi match
 </template></div>
-<p><code>alias</code> và <code>newtype</code> là từ khoá đã bỏ: dùng <code>type Id = int</code> thay <code>alias</code>, và <code>type Email(str)</code> thay <code>newtype</code>. Từ khoá cũ khác bị bỏ thì dùng <code>None</code>.</p>
+<p>Viết thường <code>some(5)</code> báo không tồn tại (<code>VS0301</code>): dùng <code>Some</code>/<code>None</code>/<code>Ok</code>/<code>Err</code> viết hoa. <code>alias</code> và <code>newtype</code> là từ khoá đã bỏ (<code>VS0203</code>): dùng <code>type Id = int</code> thay <code>alias</code>, và <code>type Email(str)</code> thay <code>newtype</code>.</p>
 <h3>7. Chỉ số ngoài phạm vi — <code>VS0503</code>, thoát 101</h3>
 <div class="pg-embed" data-title="Thử lỗi chỉ số ngoài phạm vi"><template class="pg-source">let ds = [1, 2, 3]
 print(ds[9])        # trap VS0503 vì 9 ngoài phạm vi
@@ -114,8 +114,11 @@ s[1]           # không đánh chỉ số trực tiếp vào chuỗi:
 <h3>12. Dấu <code>%</code> không phải phần trăm — <code>VS0202</code></h3>
 <p><code>%</code> là phép lấy dư. Phần trăm viết liền đơn vị: <code>50pct</code> (cộng được với <code>10pct</code>; <code>50pct + 1kb</code> là lỗi kiểu).</p>
 <h3>13. Khối <code>else</code> của <code>let … else</code> không thoát — <code>VS0206</code></h3>
-<pre class="code"><code>let v = f() else:
-    print(e)        # VS0206: rơi xuống cuối khối else</code></pre>
+<p>Đoạn rút gọn sau cần đặt trong hàm có <code>f</code> trả <code>Result[T, E]</code> và biến <code>e</code> trong phạm vi; thiếu ngữ cảnh sẽ báo tên chưa khai báo che mất <code>VS0206</code>:</p>
+<pre class="code"><code>fn lay() -&gt; int:
+    let v = f() else:
+        print(e)        # VS0206: rơi xuống cuối khối else
+    return v</code></pre>
 <p>Khối <code>else</code> khi gặp <code>Err</code>/<code>None</code> phải thoát mọi nhánh (<code>return</code>, <code>break</code>, <code>continue</code>, hoặc <code>panic(...)</code>), in ra rồi rơi tiếp xuống dưới là sai.</p>
 <h2>Riêng bản web: tính năng bị từ chối và trần lượt chạy</h2>
 <ul><li><strong><code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code> trên web</strong> → thường là <code>VS0604</code>,</li></ul>
