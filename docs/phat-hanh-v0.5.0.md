@@ -311,7 +311,8 @@ tag trên asset cũ — guard SHA/log không chứng minh xuất xứ asset, xem
 Nếu tag/release đã tạo dở giữa chừng (không chạy lại nguyên fence — `git tag` trùng sẽ
 dừng): tag đã tạo cục bộ nhưng chưa push → kiểm peel cục bộ
 (`git rev-parse 'v0.5.0^{}'` phải bằng `$FROZEN_EXPECTED`, sai thì gỡ cục bộ
-`git tag -d v0.5.0` rồi quay chuỗi Bước 2→7) rồi mới push tag + assert peel `ls-remote`
+`git tag -d v0.5.0` rồi quay chuỗi Bước 2→7) kèm `git cat-file -t v0.5.0` phải bằng `tag`
+(annotated; sai thì gỡ cục bộ rồi quay chuỗi như trên) rồi mới push tag + assert peel `ls-remote`
 và chạy riêng `gh release create` ở Bước 7 (vẫn `--verify-tag`); tag đã push → kiểm
 assert peel `ls-remote` == `$FROZEN_EXPECTED` trước rồi mới chạy riêng `gh release create`
 (`--verify-tag` chỉ chứng minh tag tồn tại trên remote, không chứng minh đúng SHA);
