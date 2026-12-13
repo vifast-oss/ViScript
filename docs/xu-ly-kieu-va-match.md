@@ -11,6 +11,8 @@ generic tối giản và các bẫy dựng/pattern hay gặp.
 - Dựng bằng tên: `Ten(ten: "Áo", gia: 120)`; trường có mặc định được bỏ qua.
 - `a with truong: giá_trị` tạo **bản sao** đổi trường, gốc nguyên; kết quả `with` cần chú thích
   kiểu khi gọi method (`let b: SanPham = a with …`).
+- **`with` lồng cần ngoặc**: `(u with a: 1) with b: 2`; viết `u with a: 1 with b: 2` thì `with`
+  sau bị nuốt vào giá trị `1` (`VS0412: with cần bản ghi, được str/int`).
 - Phương thức khai trong `impl Ten:` với `fn m(self, …)` — **không** phải `fn self.m`.
 
 ```python
