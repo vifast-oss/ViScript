@@ -324,7 +324,8 @@ khớp `$FROZEN_EXPECTED`, rồi chạy lại 4 dòng hậu-kiểm; nếu không
 Tag đã push nhưng peel ≠ `$FROZEN_EXPECTED` (tag sai đích): chỉ khi **chưa có Release**
 (`gh release view v0.5.0 -R vifast-oss/ViScript` báo không tồn tại) mới xoá tag remote bằng
 `git push origin :refs/tags/v0.5.0` và cục bộ `git tag -d v0.5.0`, hậu-kiểm
-`git ls-remote origin 'refs/tags/v0.5.0*'` rỗng và `git tag -l v0.5.0` rỗng, rồi quay lại
+`git ls-remote origin 'refs/tags/v0.5.0*'` rỗng **và** lệnh thoát 0 (lỗi mạng/đăng nhập
+thì stdout rỗng giả — dừng, không coi là đã xoá sạch) cùng `git tag -l v0.5.0` rỗng, rồi quay lại
 Bước 2 chốt lại `FROZEN` và chạy chuỗi Bước 3→7 từ đầu — tuyệt đối không sửa nội dung
 tag đã push; đã có Release gắn với tag sai thì dừng, báo A0 xử lý tay.
 
