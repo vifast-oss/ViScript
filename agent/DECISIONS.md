@@ -11076,3 +11076,59 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   checklist Pre-Freeze phát hành `v0.5.0` (tag/release vẫn giữ PAUSED tới khi chủ dự án mở khoá),
   và lộ trình hậu `v0.5.0` (`ST-827..840`, Pha 3 Hiệu năng + Pha 4 Thư viện sản xuất).
 - **Bằng chứng**: `vis-docs-check` OK; `vis-state-check` OK; `report-check` PASS (`R159`).
+
+### VD-846 — ST-811: `sum` của `list[float]` rỗng trả `0.0` + chốt K3 ghi ngược `push` (Agent 2, 2026-12-13)
+
+- **Bối cảnh**: `xs.sum()` trên `list[float]` rỗng trả `Value::Int(0)` trong khi tyck định kiểu `float`
+  (`Value::List` rỗng không mang kiểu phần tử); đồng thời `push` trên `var` ghi ngược ở **mọi**
+  ngữ cảnh biểu thức, khác K3 (`let ys = xs.push(v)` không được đổi ngầm `xs`).
+- **Quyết định**: (a) thêm tên phương thức **nội bộ** `$sum_float` (không lộ cho người dùng) và ở
+  call-site codegen/interp/frame đổi `sum` → `$sum_float` khi suy kiểu tĩnh của receiver là
+  `list[float]`; runtime nhánh này giữ **hạt = phần tử đầu** (rỗng ⇒ `Float(0.0)`, `[-0.0]` vẫn
+  `-0.0`), không dùng `listsumfloat` (hạt `+0.0`). Không đổi `VBC1` — chỉ đổi chuỗi hằng.
+  (b) K3: cờ “câu lệnh độc lập” đặt ở `HStmt::Expr` (`cau` + `tra_gia_tri`) và **take** ở nút gốc
+  `expr()`/`eval`, nên `let y = xs.push(v)`/`print(xs.push(v))` trả list mới mà không đổi `xs`.
+  (c) `infer_ty` hai bản mirror giữ `list[T]` cho `push`/`filter`. (d) nhãn cache `sumfloat-k3push`.
+- **Hệ quả / nợ**: cảnh báo `must_use` (K3) hoãn sang `ST-825` vì cần mã `Warning` mới + R10
+  (`docs/SPEC.md §7.2` ↔ `agent/API-CODES.txt`), phần chỉ Agent 0 được chốt.
+- **Bằng chứng**: commit `029a2b8f`; `test/sem/list/{sum-float-rong,push-k3-cau-lenh}`;
+  `./vis-dev gate --fast` PASS; `vis-parity-sem --with-conformance` 1076/0; `vis-diff 100k` `lech=0`.
+
+### VD-847 — ST-812: `const` nâng `Option` một lớp như `let` + dọn thông điệp lỗi thời (Agent 2, 2026-12-13)
+
+- **Bối cảnh**: `const X: int? = 1` bị chối bằng một guard riêng ở `kiem_const` (từ VD-258, khi runtime
+  chưa lift hằng); các thông điệp trap còn liệt kê danh sách method/module thiếu tên đã hỗ trợ
+  (`is_empty/flat_map/filter_map/stream`, 10/27 module `std.*`).
+- **Quyết định**: bỏ guard riêng — `const` dùng **cùng** biên `coerce` như `let` (nâng đúng **một**
+  lớp; `int?? = 1` vẫn `VS0412`, `None` trần hợp lệ), đồng thời lift khi dựng hằng ở interp
+  (memo bản đã lift) và codegen inline (`$lift-opt` sẵn có). Danh sách `std.*` sinh từ
+  `vis_hir::stdlib::MODULES`; danh sách method runtime khớp arm thật; `explain VS0705` không chép tay.
+  `http.head`: ghi `ADR-019` (runtime không rò `{error}`; danh nghĩa hoá kiểu hiển thị chờ duyệt).
+- **Bằng chứng**: commit `4b0a15c1`; `test/sem/optional/const-nang-option`; ca `vd258_checker` đổi
+  (một lớp xanh, hai lớp đỏ); `./vis-dev gate --fast` PASS; `vis-parity-sem` 1077/0.
+
+### VD-848 — ST-813: đóng `#225`/`#237`/`#250` và `#234` “không làm có lý do” (Agent 2, 2026-12-13)
+
+- **Bối cảnh**: sau `ST-809/ST-810`, sổ `SO-NO` còn 4 nợ mở. Chủ dự án yêu cầu khép về **0 nợ mở**.
+- **Quyết định**:
+  - `#225` **đóng**: giữ phòng thủ — cấm trùng tên method giữa các trait là luật `VS0302` (VD-600/Q-F);
+    `ST-809` đã bịt khe xuyên module; không làm khoá bộ ba `(type, method, trait)`.
+  - `#237` **đóng với giới hạn có lý do**: thân generic/lambda phải xét hết tại **định nghĩa**; kiểm
+    tại instantiation đòi lưu nghĩa vụ vào `FnSig` + quét toàn chương trình, không khả thi khi `T` là
+    kiểu người dùng/đệ quy; người dùng thêm nhánh `_`/`else`.
+  - `#250` **đóng (không làm có lý do)**: `Box[N]→Box[dyn]` nghịch biến nên không sound; khoá `dyn`
+    trong map/set bị chối là đúng; `ST-546` đã chặn họ generic khác đối số.
+  - `#234` **không làm có lý do**: nợ vacuous (impl-match variadic hiện chối cả hai cách viết);
+    cờ `variadic` chỉ bắt buộc khi gỡ impl-match variadic — việc chưa có trong lộ trình gần.
+- **Bằng chứng**: commit `225a0c98`; `agent/SO-NO.md` §8 **252 = 0 mở / 246 đóng / 0 VS3 /
+  5 không làm / 1 điều hướng**; 3 nhóm sinh mới `Generic`/`DynImpl`/`OptResult` trong `vis-diff`.
+
+### VD-849 — ST-813b: mở rộng bộ sinh `vis-diff` cho generic / `dyn` / `Option`-`Result` (Agent 2, 2026-12-13)
+
+- **Bối cảnh**: `crates/vis-vm/tests/diff_100k.rs` (nguồn của `bin/vis-diff`) chưa sinh chương trình
+  dùng ràng buộc generic `[T: Trait]`, upcast `P → dyn Trait`, hay `match` trên `Option`/`Result` —
+  đúng vùng vừa được `ST-810`/`ST-516a` mở rộng, nên thiếu mặt kiểm chứng ngẫu nhiên.
+- **Quyết định**: thêm 3 nhóm mẫu cố định `Generic`, `DynImpl`, `OptResult` vào `DS_NHOM` (tất định
+  theo seed, không cần host, ≤ 200 token); toàn bộ mẫu đã probe interp ≡ VM trước khi đưa vào.
+- **Bằng chứng**: commit `225a0c98`; `cargo test -p vis-vm --test diff_100k` 10/10 với
+  `VIS_DIFF_N=2000`; `vis-diff 100k` `lech=0`.

@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-845`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **834** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **838** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -848,3 +848,7 @@
 | VD-843 | ST-809: đóng `#235` (tra `sym` `impl` O(1) theo `Span`) và vá phòng thủ `#225` (Agent 0, 2026-12-13) | đã chốt | 11041 |
 | VD-844 | ST-810: ràng buộc generic trait bounds `[T: Trait + ...]` (đóng `#249`) (Agent 0, 2026-12-13) | đã chốt | 11053 |
 | VD-845 | Chốt kế hoạch bàn giao Agent 2 hướng tới `v0.5.0 → v0.6.0 → v1.0.0` (Agent 0, 2026-12-13) | đã chốt | 11069 |
+| VD-846 | ST-811: `sum` của `list[float]` rỗng trả `0.0` + chốt K3 ghi ngược `push` (Agent 2, 2026-12-13) | đã chốt | 11080 |
+| VD-847 | ST-812: `const` nâng `Option` một lớp như `let` + dọn thông điệp lỗi thời (Agent 2, 2026-12-13) | đã chốt | 11097 |
+| VD-848 | ST-813: đóng `#225`/`#237`/`#250` và `#234` “không làm có lý do” (Agent 2, 2026-12-13) | đã chốt | 11110 |
+| VD-849 | ST-813b: mở rộng bộ sinh `vis-diff` cho generic / `dyn` / `Option`-`Result` (Agent 2, 2026-12-13) | đã chốt | 11126 |
