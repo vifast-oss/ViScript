@@ -298,6 +298,7 @@ grep -q "^# head_full: $FROZEN_EXPECTED\$" /home/ps/vislogs/release-v0.5.0/gate-
 grep -q "^vis-gate-windows: HEAD khớp $(printf %s "$FROZEN_EXPECTED" | cut -c1-12)\$" /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
 python3 -c "import json,datetime;d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'));assert d['version']=='0.5.0' and d['date']!='1970-01-01' and d['date']<=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'), d"
 # Heading notes theo ngày JST đóng băng, channel theo ngày UTC pack: chênh đúng 0 hoặc +1 ngày
+# (cặp ngày cũ tự nhất quán vẫn qua assert này — tuổi asset khoá bởi HEAD==FROZEN_EXPECTED + log cổng tại SHA đích ở Bước 3)
 python3 -c "import json,re,datetime;h=re.search(r'^## v0\.5\.0 — (\d{4}-\d{2}-\d{2})',open('/home/ps/vislogs/release-v0.5.0/notes.md').read(),re.M).group(1);d=json.load(open('/home/ps/vislogs/release-v0.5.0/assets/channel-stable.json'))['date'];diff=(datetime.date.fromisoformat(h)-datetime.date.fromisoformat(d)).days;assert diff in (0,1),(h,d)"
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS >/dev/null)
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
@@ -359,6 +360,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
 - `mps` (macOS) native (arm64 — chạy nguyên khối trong một phiên shell, y hệt khối `ps`):
   ```sh
   set -eo pipefail
+  test "$(uname -m)" = "arm64"
   T=$(mktemp -d); cd "$T"
   unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH
   curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
