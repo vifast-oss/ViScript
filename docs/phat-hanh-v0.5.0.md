@@ -203,7 +203,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   ```bash
   set -eo pipefail
   T=$(mktemp -d); cd "$T"
-  unset VIS_TOOLCHAIN VISUP_DIST_SERVER
+  unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY
   curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
   VISUP_HOME="$T" "$T/bin/visup" update stable
   VISUP_HOME="$T" "$T/bin/visup" default stable
@@ -222,6 +222,8 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   Remove-Item Env:VISUP_HOME -ErrorAction SilentlyContinue
   Remove-Item Env:VIS_TOOLCHAIN -ErrorAction SilentlyContinue
   Remove-Item Env:VISUP_DIST_SERVER -ErrorAction SilentlyContinue
+  Remove-Item Env:VISUP_CA_CERT -ErrorAction SilentlyContinue
+  Remove-Item Env:VISUP_DIST_KEY -ErrorAction SilentlyContinue
   irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
   powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -HomeDir $T -NoModifyPath -NoToolchain; if ($LASTEXITCODE -ne 0) { throw 'installer' }
   $env:VISUP_HOME = $T
@@ -233,7 +235,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   if ((& "$T\bin\visup.exe" --version) -ne 'visup 0.5.0') { throw 'smoke visup' }
   ```
 - `mps` (macOS): khối native như Linux; bản `x86_64` phải có **nhà riêng** (`T64=$(mktemp -d)`)
-  cài dưới Rosetta (`arch -x86_64 bash -c 'unset VISUP_DIST_SERVER; curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
+  cài dưới Rosetta (`arch -x86_64 bash -c 'unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY; curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
   rồi `cd "$T64"`, gỡ `VIS_TOOLCHAIN`/`VISUP_DIST_SERVER`, chạy
   `arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable` và
   `... default stable` (cũng qua `arch`, nếu không sẽ tạo toolchain aarch64 trong
