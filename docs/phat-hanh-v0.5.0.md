@@ -291,10 +291,10 @@ python3 -c "import json,datetime;d=json.load(open('/home/ps/vislogs/release-v0.5
 git tag -a v0.5.0 -m "ViScript v0.5.0" "$FROZEN_EXPECTED"
 git push origin v0.5.0
 test "$(git ls-remote origin 'refs/tags/v0.5.0^{}' | awk '{print $1}')" = "$FROZEN_EXPECTED"
+# Preflight trước ngày tag (máy phát hành): gh release view v0.4.0 -R vifast-oss/ViScript --json isDraft,isPrerelease,tagName
 gh release create v0.5.0 /home/ps/vislogs/release-v0.5.0/assets/* \
   --verify-tag --latest -R vifast-oss/ViScript \
   --title "ViScript v0.5.0" --notes-file /home/ps/vislogs/release-v0.5.0/notes.md
-# Preflight trước ngày tag (máy phát hành): gh release view v0.4.0 -R vifast-oss/ViScript --json isDraft,isPrerelease,tagName
 test "$(gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name)" = "v0.5.0"
 test "$(gh api repos/vifast-oss/ViScript/releases/latest --jq '[.draft,.prerelease]|@csv')" = "false,false"
 test "$(gh api repos/vifast-oss/ViScript/releases/latest --jq '.assets|length')" = 13
