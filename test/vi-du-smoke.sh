@@ -12,14 +12,15 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 VIS="${VIS:-}"
 if [ -z "$VIS" ]; then
-    if [ -x target/debug/vis ]; then
-        VIS=target/debug/vis
+    _tgt="${CARGO_TARGET_DIR:-target}"
+    if [ -x "$_tgt/debug/vis" ]; then
+        VIS="$_tgt/debug/vis"
     elif command -v vis >/dev/null 2>&1; then
         VIS=vis
     else
         echo "vis chưa build — chạy: cargo build --bin vis" >&2
         cargo build --bin vis || exit 2
-        VIS=target/debug/vis
+        VIS="$_tgt/debug/vis"
     fi
 fi
 echo "vis: $VIS"

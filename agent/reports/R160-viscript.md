@@ -44,16 +44,16 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 ## 3. Cổng và kiểm chứng
 
 Đo trên `ps` (Linux x86_64, toolchain 1.100.1):
-- `./vis-dev gate --fast </dev/null`: **PASS** (sau `dcf55035`: `gate-final-5.log`) (fmt + clippy `--workspace --all-targets -D warnings`
+- `./vis-dev gate --fast </dev/null`: **PASS** (sau `dcf55035`/`0f0a6527`: `gate-final-6.log`; `b5c81622` chỉ sửa script cổng) (fmt + clippy `--workspace --all-targets -D warnings`
   + R1..R11 + state/docs/report/doc-examples + build + vi-du-smoke 256/256).
 - `VIS_DIFF_N=100000 ./bin/vis-diff </dev/null`: **10 passed**, `lech=0` (100.000 ca;
-  `/home/ps/vislogs/st826/vis-diff-final2.log`).
+  `/home/ps/vislogs/st826/vis-diff-final3.log`).
 - `./bin/vis-parity-sem --with-conformance --jobs 8 </dev/null`: **1088 ca, lệch 0**
-  (`/home/ps/vislogs/st826/parity-final2.log`).
+  (`/home/ps/vislogs/st826/parity-final3.log`).
 - `target/debug/vis fmt --check --stat test vi-du`: **1150 tệp, 0 cần sửa**.
 - `cargo test -p vis-host-linux`: **21/21** (Landlock trên kernel `ps`).
 - `cargo test -p vis-lsp`: **35 lib + 196 `lsp_it`**; `cargo test -p vis-types`: **229**;
-  `cargo test -p vis-diag`: **16**; `cli_it check`: **89**.
+  `cargo test -p vis-diag`: **16**; `cli_it check`: **90** (`st826/cli-check.log`).
 - `./bin/vis-targets --wasm`: ma trận check **core PASS=49/FAIL=0**, sqlite **PASS=47 +
   2 EXPECTED_RED/FAIL=0**; WASI runtime suite **30/30**, conformance **404×2 / 0 hỏng**,
   sem **385/390**; lệnh tổng **rc=1** vì 5 ca sem. 5 ca đó là **artifact harness/oracle**,
