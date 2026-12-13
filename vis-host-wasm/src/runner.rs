@@ -38,6 +38,8 @@ pub struct YeuCau {
     pub engine: Engine,
     /// Preopen cấp cho `std.fs`.
     pub preopens: Vec<Preopen>,
+    /// **ST-829**: ngôn ngữ chẩn đoán (`Vi` mặc định giữ byte-identical cũ).
+    pub lang: vis_diag::Lang,
 }
 
 /// Kết quả một lần chạy (stdout/stderr đã tách để test tất định).
@@ -62,7 +64,15 @@ impl KetQua {
     }
 }
 
-fn in_chan_doan(ra: &mut String, ten: &str, ds: &[Diagnostic]) -> bool {
+/// **ST-829**: nội dung chẩn đoán theo ngôn ngữ qua `MsgId` (thiếu mẫu/args ⇒ fallback nguyên văn).
+fn noi_dung(d: &Diagnostic, lang: vis_diag::Lang) -> String {
+    match d.msg_id {
+        Some(id) => vis_diag::render_msg(id, &d.args, lang, &d.message),
+        None => d.message.clone(),
+    }
+}
+
+fn in_chan_doan(ra: &mut String, ten: &str, ds: &[Diagnostic], lang: vis_diag::Lang) -> bool {
     let mut co_loi = false;
     for d in ds {
         let nhan = match d.code.severity {
@@ -74,7 +84,10 @@ fn in_chan_doan(ra: &mut String, ten: &str, ds: &[Diagnostic]) -> bool {
         };
         ra.push_str(&format!(
             "{ten}:{}:{}: {nhan} {}: {}\n",
-            d.line, d.col, d.code.short, d.message
+            d.line,
+            d.col,
+            d.code.short,
+            noi_dung(d, lang)
         ));
     }
     co_loi
@@ -156,6 +169,7 @@ fn loc_main(hir: &mut vis_hir::Hir, mode: vis_syntax::Mode) {
 
 /// Chạy HIR đã frontend + tyck với host WASI.
 #[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments)]
 fn chay_hir(
     ten: &str,
     nguon: &str,
@@ -165,6 +179,7 @@ fn chay_hir(
     args: &[String],
     engine: Engine,
     preopens: &[Preopen],
+    lang: vis_diag::Lang,
 ) -> KetQua {
     let mut stderr = String::new();
     let mut host = match WasiHost::moi(preopens) {
@@ -263,7 +278,7 @@ fn chay_hir(
     for d in &out.diagnostics {
         stderr.push_str(&format!(
             "{ten}:{}:{}: error {}: {}\n",
-            d.line, d.col, d.code.short, d.message
+            d.line, d.col, d.code.short, noi_dung(d, lang)
         ));
     }
     let exit = ma_thoat(&out);
@@ -280,7 +295,7 @@ fn chay_hir(
 pub fn chay(yc: &YeuCau) -> KetQua {
     let mut stderr = String::new();
     let parsed = vis_syntax::parse(&yc.nguon, yc.mode);
-    if in_chan_doan(&mut stderr, &yc.ten, &parsed.diagnostics) {
+    if in_chan_doan(&mut stderr, &yc.ten, &parsed.diagnostics, yc.lang) {
         return KetQua {
             stdout: String::new(),
             stderr,
@@ -295,7 +310,7 @@ pub fn chay(yc: &YeuCau) -> KetQua {
         ..Default::default()
     };
     let mut h = vis_types::lower_with(&parsed.cst, &lexed, opts);
-    if in_chan_doan(&mut stderr, &yc.ten, &h.diagnostics) {
+    if in_chan_doan(&mut stderr, &yc.ten, &h.diagnostics, yc.lang) {
         return KetQua {
             stdout: String::new(),
             stderr,
@@ -316,7 +331,7 @@ pub fn chay(yc: &YeuCau) -> KetQua {
     }
     loc_main(&mut h.hir, yc.mode);
     let t = vis_types::check(&h.hir, &h.symbols, &h.types);
-    if in_chan_doan(&mut stderr, &yc.ten, &t.diags) {
+    if in_chan_doan(&mut stderr, &yc.ten, &t.diags, yc.lang) {
         return KetQua {
             stdout: String::new(),
             stderr,
@@ -334,6 +349,7 @@ pub fn chay(yc: &YeuCau) -> KetQua {
         &yc.args,
         yc.engine,
         &yc.preopens,
+        yc.lang,
     )
 }
 
@@ -341,7 +357,13 @@ pub fn chay(yc: &YeuCau) -> KetQua {
 ///
 /// `use ./x` được nạp theo thư mục tệp chính; lỗi thiếu tệp/vòng/kiểu trả `exit=2` kèm tên
 /// tệp. Mọi đọc tệp đi qua `std::fs` (trên WASI: preopen của runtime), không cache/thread.
-pub fn chay_tep(tep: &str, engine: Engine, args: &[String], preopens: &[Preopen]) -> KetQua {
+pub fn chay_tep(
+    tep: &str,
+    engine: Engine,
+    args: &[String],
+    preopens: &[Preopen],
+    lang: vis_diag::Lang,
+) -> KetQua {
     let mode = if tep.ends_with(".vish") {
         vis_syntax::Mode::Command
     } else {
@@ -371,7 +393,7 @@ pub fn chay_tep(tep: &str, engine: Engine, args: &[String], preopens: &[Preopen]
         };
         stderr.push_str(&format!(
             "{rel}:{}:{}: {nhan} {}: {}\n",
-            d.line, d.col, d.code.short, d.message
+            d.line, d.col, d.code.short, noi_dung(d, lang)
         ));
     }
     if co_loi {
@@ -398,6 +420,7 @@ pub fn chay_tep(tep: &str, engine: Engine, args: &[String], preopens: &[Preopen]
         args,
         engine,
         preopens,
+        lang,
     );
     if !kq.stderr.is_empty() {
         kq.stderr = format!("{stderr}{}", kq.stderr);
@@ -419,6 +442,7 @@ mod tests {
             args: Vec::new(),
             engine,
             preopens: Vec::new(),
+            lang: vis_diag::Lang::Vi,
         })
     }
 
@@ -438,6 +462,32 @@ mod tests {
         let kq = chay_nguon("fn main(:\n", Engine::Interp);
         assert_eq!(kq.exit, 2, "{}", kq.stderr);
         assert!(kq.stderr.contains("error"), "{}", kq.stderr);
+    }
+
+    /// **ST-829**: chẩn đoán qua MsgId theo `lang` (en/ja dịch, vi giữ nguyên fallback).
+    #[test]
+    fn chan_doan_da_ngu_theo_lang() {
+        let src = "let x: int = \"s\"\nprint(x)\n";
+        let chay_lang = |lang: vis_diag::Lang| {
+            chay(&YeuCau {
+                nguon: src.to_string(),
+                ten: "test.vis".to_string(),
+                mode: vis_syntax::Mode::Script,
+                args: Vec::new(),
+                engine: Engine::Interp,
+                preopens: Vec::new(),
+                lang,
+            })
+        };
+        let en = chay_lang(vis_diag::Lang::En);
+        assert_eq!(en.exit, 2, "{}", en.stderr);
+        assert!(en.stderr.contains("type mismatch"), "{}", en.stderr);
+        let ja = chay_lang(vis_diag::Lang::Ja);
+        assert_eq!(ja.exit, 2, "{}", ja.stderr);
+        assert!(ja.stderr.contains("型の不一致"), "{}", ja.stderr);
+        let vi = chay_lang(vis_diag::Lang::Vi);
+        assert_eq!(vi.exit, 2, "{}", vi.stderr);
+        assert!(!vi.stderr.contains("type mismatch"), "{}", vi.stderr);
     }
 
     #[test]

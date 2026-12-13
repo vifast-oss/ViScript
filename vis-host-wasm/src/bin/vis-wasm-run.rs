@@ -22,6 +22,7 @@ Dùng: vis-wasm-run [--interp|--vm] [--preopen <guest>[=<host>][@ro]]... [--stdi
 \n\
   --interp            chạy thông dịch (mặc định)\n\
   --vm                biên dịch VBC1 rồi chạy máy ảo\n\
+  --lang <vi|en|ja>   ngôn ngữ chẩn đoán (mặc định: VIS_LANG môi trường, rồi vi)\n\
   --preopen SPEC      cấp thư mục cho std.fs; lặp lại được; hậu tố @ro = chỉ đọc\n\
   --stdin             đọc nguồn từ stdin (chế độ script)\n\
   -h, --help          in trợ giúp\n\
@@ -33,6 +34,11 @@ do wasmtime chèn cho --dir. Không có preopen nào ⇒ std.fs bị từ chối
 fn main() -> ExitCode {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     let mut engine = Engine::Interp;
+    // ST-829: --lang (flag thắng) > VIS_LANG (env, sai/thiếu ⇒ vi) > vi mặc định.
+    let mut lang = std::env::var("VIS_LANG")
+        .ok()
+        .and_then(|v| vis_diag::Lang::parse(&v))
+        .unwrap_or(vis_diag::Lang::Vi);
     let mut preopens: Vec<Preopen> = Vec::new();
     let mut co_preopen_cli = false;
     let mut stdin_ra = false;
@@ -53,6 +59,30 @@ fn main() -> ExitCode {
             }
             "--interp" => engine = Engine::Interp,
             "--vm" => engine = Engine::Vm,
+            "--lang" => {
+                i += 1;
+                let Some(v) = raw.get(i) else {
+                    eprintln!("vis-wasm-run: `--lang` cần giá trị (vi|en|ja)");
+                    return ExitCode::from(2);
+                };
+                match vis_diag::Lang::parse(v) {
+                    Some(l) => lang = l,
+                    None => {
+                        eprintln!("vis-wasm-run: ngôn ngữ không rõ `{v}` (vi|en|ja)");
+                        return ExitCode::from(2);
+                    }
+                }
+            }
+            x if x.starts_with("--lang=") => {
+                let v = &x["--lang=".len()..];
+                match vis_diag::Lang::parse(v) {
+                    Some(l) => lang = l,
+                    None => {
+                        eprintln!("vis-wasm-run: ngôn ngữ không rõ `{v}` (vi|en|ja)");
+                        return ExitCode::from(2);
+                    }
+                }
+            }
             "--stdin" => stdin_ra = true,
             "-h" | "--help" => {
                 print!("{DUNG}");
@@ -154,10 +184,11 @@ fn main() -> ExitCode {
             args: prog_args,
             engine,
             preopens,
+            lang,
         })
     } else {
         // **ST-299b** — tệp chính đi qua `vis-loader`: `use ./x` đa tệp, chẩn đoán mang tên tệp.
-        chay_tep(&ten, engine, &prog_args, &preopens)
+        chay_tep(&ten, engine, &prog_args, &preopens, lang)
     };
     if !kq.stdout.is_empty() {
         let mut w = std::io::stdout().lock();

@@ -6,9 +6,15 @@
 <title>ViScript trên web — Chạy thử ngay, không cần cài đặt</title>
 <meta name="description" content="ViScript — ngôn ngữ lập trình tiếng Việt: cú pháp gọn như Python, kiểm tra kiểu tĩnh như Rust, đơn vị đo trong kiểu, spawn/chan/async. Chạy thử ngay trên trình duyệt, không cần cài.">
 <link rel="canonical" href="https://viscript.vifast.org/">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/">
+<link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/en/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ViScript">
 <meta property="og:locale" content="vi_VN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
 <meta property="og:url" content="https://viscript.vifast.org/">
 <meta property="og:title" content="ViScript — chạy ngay trong trình duyệt, gọn như Python, chặt như Rust">
 <meta property="og:description" content="Ngôn ngữ lập trình tiếng Việt: tên biến có dấu, lỗi tiếng Việt, kiểu tĩnh, đơn vị đo trong kiểu, WASM chạy local. 20 bài tour, không cần cài.">
@@ -30,6 +36,7 @@
 <link rel="modulepreload" href="playground.js">
 <link rel="stylesheet" href="style.css">
 <script src="./nav.js" defer></script>
+<script type="module" src="./install-tabs.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Bỏ qua điều hướng, tới nội dung</a>
@@ -41,137 +48,145 @@
   <a href="./guide/loi-thuong-gap.html">Lỗi thường gặp</a>
   <a href="./guide/mini-game.html">Trò chơi</a>
   <a href="./guide/tra-cuu.html">Tra cứu</a>
+<span class="lang-switch" aria-label="Ngôn ngữ"><a href="./index.html" hreflang="vi" aria-current="true">VI</a><a href="./en/index.html" hreflang="en">EN</a><a href="./ja/index.html" hreflang="ja">JA</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 
 <main id="main" tabindex="-1">
-  <!-- Hero: giới thiệu ViScript + khung chạy mẫu ngay trong trang (khuôn các site anh em) -->
+  <!-- Hero (ST-829): Tải xuống + Chạy thử ngay above-the-fold -->
   <section class="hero-vi" aria-labelledby="heroTitle">
     <div class="hero-vi-copy">
-      <p class="eyebrow">★ Ngôn ngữ lập trình · mã nguồn mở · chạy ngay trên web</p>
-      <h1 id="heroTitle">Chạy ViScript ngay trong trình duyệt — gọn như Python, chặt như Rust.</h1>
-      <p class="hero-vi-lead">ViScript là ngôn ngữ lập trình được viết bằng Rust: cú pháp
-        thụt lề gọn như Python, kiểm tra kiểu tĩnh như Rust, đặt tên biến và đọc lỗi đều
-        bằng tiếng Việt. Chương trình biên dịch và chạy ngay trong trình duyệt bằng WASM,
-        không cần cài đặt, không gửi mã đi đâu.</p>
+      <p class="eyebrow">★ v0.5.0 · Mới nhất · Mã nguồn mở · Không unsafe</p>
+      <h1 id="heroTitle">Ngôn ngữ gọn như Python, chặt như Rust — chạy ngay trong 1 lệnh.</h1>
+      <p class="hero-vi-lead">Kiểu tĩnh, đơn vị đo trong kiểu, đa ngữ vi/en/ja, biên dịch WASM
+        chạy local trong trình duyệt — không cần cài đặt, không gửi mã đi đâu.</p>
+      <div class="dl-card" data-install-tabs>
+        <div class="dl-tabs" role="tablist" aria-label="Cách cài đặt">
+          <button type="button" role="tab" id="dl-tab-unix" data-os="unix" aria-controls="dl-panel-unix" aria-selected="true">Linux / macOS</button>
+          <button type="button" role="tab" id="dl-tab-windows" data-os="windows" aria-controls="dl-panel-windows" aria-selected="false" tabindex="-1">Windows</button>
+          <button type="button" role="tab" id="dl-tab-direct" aria-controls="dl-panel-direct" aria-selected="false" tabindex="-1">Tải trực tiếp</button>
+          <button type="button" role="tab" id="dl-tab-vsix" aria-controls="dl-panel-vsix" aria-selected="false" tabindex="-1">VS Code</button>
+        </div>
+        <div role="tabpanel" id="dl-panel-unix" aria-labelledby="dl-tab-unix">
+          <p class="dl-cmd-row"><code id="cmd-unix">curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code>
+          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-unix"><span data-copy-label>Sao chép</span></button></p>
+          <p class="dl-note">macOS bị Gatekeeper chặn? Gỡ cách ly: <code>xattr -d com.apple.quarantine ~/.visup/bin/vis</code></p>
+        </div>
+        <div role="tabpanel" id="dl-panel-windows" aria-labelledby="dl-tab-windows" hidden>
+          <p class="dl-cmd-row"><code id="cmd-win">irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
+          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-win"><span data-copy-label>Sao chép</span></button></p>
+          <p class="dl-cmd-row"><code id="cmd-win2">.\install.ps1</code>
+          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-win2"><span data-copy-label>Sao chép</span></button></p>
+        </div>
+        <div role="tabpanel" id="dl-panel-direct" aria-labelledby="dl-tab-direct" hidden>
+          <ul class="dl-links">
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz">Linux x64</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-apple-darwin.tar.gz">macOS Intel</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-pc-windows-msvc.zip">Windows x64</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a></li>
+          </ul>
+        </div>
+        <div role="tabpanel" id="dl-panel-vsix" aria-labelledby="dl-tab-vsix" hidden>
+          <p><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/viscript-0.5.0.vsix">Tải viscript-0.5.0.vsix</a></p>
+          <p class="dl-cmd-row"><code id="cmd-vsix">code --install-extension viscript-0.5.0.vsix</code>
+          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-vsix"><span data-copy-label>Sao chép</span></button></p>
+        </div>
+        <p class="dl-live" data-copy-live aria-live="polite"></p>
+      </div>
       <div class="hero-vi-actions">
-        <a class="btn btn--primary" href="./playground.html">Chạy thử ngay</a>
-        <a class="btn btn--ghost" href="./guide/tour.html">Học theo tour</a>
+        <a class="btn btn--primary" href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0">⬇ Tải ViScript v0.5.0</a>
+        <a class="btn btn--ghost" href="./playground.html">▶ Mở Sân chơi đầy đủ</a>
+        <a class="btn btn--ghost" href="./guide/tour.html">Học theo Tour 20 bài</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>419 hàm</dt><dd>trên <code>main</code> (v0.5.0 phát hành 2026-12-13)</dd></div>
-        <div><dt>27 module</dt><dd>API công khai (v0.5.0 phát hành 2026-12-13)</dd></div>
+        <div><dt>419 hàm</dt><dd>thư viện chuẩn</dd></div>
+        <div><dt>27 module</dt><dd>API công khai</dd></div>
         <div><dt>0 unsafe</dt><dd>trong mã lõi</dd></div>
-        <div><dt>20 bài</dt><dd>tour chạy trên web</dd></div>
+        <div><dt>v0.5.0</dt><dd>3 hệ điều hành</dd></div>
       </dl>
     </div>
     <div class="hero-vi-demo">
-      <div class="pg-embed" data-title="Xin chào"><template class="pg-source">let tên = "Việt"
+      <div class="pg-embed" data-title="Chạy thử ngay">
+        <template class="pg-source" data-title="Xin chào">let tên = "Việt"
 print("Xin chào, {tên}!")
-</template></div>
-      <p class="hero-vi-note">Sửa mã rồi bấm ▶ để chạy lại ngay tại chỗ.</p>
+</template>
+        <template class="pg-source" data-title="Đơn vị">print(1kb + 1kib)
+print(2h + 30m)
+let opt: int? = None
+print(opt ?? 0)
+</template>
+        <template class="pg-source" data-title="Pipe &amp; Option">fn nhan_doi(x: int) -&gt; int:
+    x * 2
+let dl = [12, 5, 20, 8]
+print(21 |&gt; nhan_doi)
+print(dl.filter(x =&gt; x &gt; 10).map(nhan_doi))
+</template>
+        <template class="pg-source" data-title="spawn/chan">async fn tinh_buoc(n: int) -&gt; int:
+    n * 10
+fn main():
+    let t1 = spawn tinh_buoc(1)
+    let t2 = spawn tinh_buoc(2)
+    print(await t1 + await t2)
+</template>
+      </div>
+      <p class="hero-vi-note">Sửa mã rồi bấm ▶ hoặc Ctrl+Enter · <a href="./playground.html">Mở lớn trong Sân chơi ↗</a></p>
     </div>
   </section>
-
-  <!-- Vì sao ViScript + đặc điểm độc đáo -->
+  <!-- 4 điểm mạnh cốt lõi -->
   <section class="why-vi" aria-labelledby="whyTitle">
     <h2 id="whyTitle" class="section-title">Vì sao ViScript</h2>
     <div class="why-vi-grid">
       <article>
-        <h3>Gọn như Python, chặt như Rust</h3>
-        <p>Thụt lề và cú pháp ít dấu câu giúp viết nhanh, còn kiểm tra kiểu tĩnh
-           bắt được nhiều lỗi ngay trước khi chương trình chạy.</p>
+        <h3>Gọn như Python</h3>
+        <p>Thụt lề và cú pháp ít dấu câu giúp viết nhanh, mã đọc gần như giả mã,
+           học cú pháp trong một buổi.</p>
       </article>
       <article>
-        <h3>Tiếng Việt từ tên biến tới thông báo lỗi</h3>
-        <p>Đặt tên biến và hàm bằng tiếng Việt có dấu, đọc chẩn đoán cũng bằng
-           tiếng Việt kèm mã VSxxxx để tra cứu khi cần.</p>
-      </article>
-      <article>
-        <h3>Nhỏ, nhanh và chạy local — không unsafe</h3>
-        <p>Chạy trên máy của bạn, kể cả ngay trong trình duyệt, không qua một
-           máy chủ trung gian nào; mã Rust sản phẩm bị cấm unsafe bằng luật cổng.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="origin-vi" aria-labelledby="originTitle">
-    <h2 id="originTitle" class="section-title">Gom ưu điểm của những ngôn ngữ bạn đã quen</h2>
-    <div class="origin-vi-grid">
-      <article>
-        <h3>Như Python ở cách viết</h3>
-        <p>Thụt lề thay dấu ngoặc, mã đọc gần như giả mã và học cú pháp trong một buổi.</p>
-      </article>
-      <article>
-        <h3>Như Rust ở cách tổ chức</h3>
+        <h3>Chặt như Rust</h3>
         <p>Kiểm tra kiểu tĩnh, bản ghi khai bằng <code>type</code> với hành vi qua <code>impl</code>,
-           lỗi và giá trị vắng mặt nằm trong hệ kiểu, không có <code>unsafe</code>.</p>
+           lỗi và giá trị vắng mặt nằm trong hệ kiểu — <strong>0 unsafe</strong>, không <code>null</code> ngầm.</p>
       </article>
       <article>
-        <h3>Như Go ở đồng thời</h3>
-        <p>Tạo tác vụ bằng <code>spawn</code>, truyền giá trị qua kênh <code>chan</code>
-           theo mô hình hợp tác FIFO, còn cú pháp <code>async fn</code> với <code>await</code>
-           đọc như trong JavaScript.</p>
+        <h3>Số có đơn vị đo + thư viện chuẩn lớn</h3>
+        <p>Dung lượng và thời lượng là một phần của kiểu: <code>1kb + 1kib</code> ra
+           <code>2.02kb</code>. Thư viện chuẩn <strong>419 hàm trên 27 module</strong> đóng băng thành API công khai.</p>
       </article>
       <article>
-        <h3>Như JavaScript ở môi trường chạy</h3>
-        <p>Chạy ngay trên web bằng WASM với REPL và widget nhúng, mở trang là viết và chạy
-           được ngay, không cần cài đặt gì trước.</p>
+        <h3>Đồng thời gọn + chạy WASM cục bộ</h3>
+        <p>Tạo tác vụ bằng <code>spawn</code>/<code>chan</code> hợp tác FIFO và chương trình biên dịch
+           chạy ngay trong trình duyệt — mã của bạn không rời khỏi máy.</p>
       </article>
     </div>
   </section>
 
+  <!-- Điểm mới v0.5.0 -->
   <section class="features-vi" aria-labelledby="featuresTitle">
-    <h2 id="featuresTitle" class="section-title">Những điều làm ViScript khác biệt</h2>
+    <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.5.0</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>Không con trỏ, không unsafe</h3>
-        <p>Không phải quản lý bộ nhớ thủ công và không có unsafe lọt vào mã
-           sản phẩm; bộ nhớ và vòng đời giá trị do ngôn ngữ lo.</p>
+        <h3>Ràng buộc generic <code>[T: Trait]</code></h3>
+        <p>Hàm generic giới hạn theo trait ngay tại chữ ký, bắt lỗi kiểu trước khi chạy.</p>
       </article>
       <article>
-        <h3>Không hướng đối tượng, dùng type và impl như Rust</h3>
-        <p>Không có lớp và cây kế thừa phải học trước khi viết chương trình đầu
-           tiên. Dữ liệu khai bằng <code>type</code> bản ghi, hành vi gắn bằng
-           <code>impl Trait for Type</code>, gần với cách Rust tổ chức chương trình.</p>
+        <h3>20 phương thức lõi <code>Option</code>/<code>Result</code></h3>
+        <p><code>map</code>, <code>and_then</code>, <code>unwrap_or</code>, <code>ok_or</code>, <code>context</code>… xử lý vắng mặt/lỗi không cần <code>null</code>.</p>
       </article>
       <article>
-        <h3>Số có đơn vị đo</h3>
-        <p>Dung lượng và thời lượng là một phần của kiểu: <code>1kb + 1kib</code> ra
-           <code>2.02kb</code>, cộng khác loại là lỗi kiểu thay vì cho một số sai.</p>
+        <h3>Pipe <code>|&gt;</code> đa đối số + <code>_</code></h3>
+        <p>Đưa giá trị vào hàm theo từng vị trí, kể cả chèn vào giữa danh sách đối số.</p>
       </article>
       <article>
-        <h3>Không có null ngầm</h3>
-        <p>Giá trị có thể vắng mặt phải khai kiểu tuỳ chọn như <code>int?</code>
-           rồi xử lý <code>Some</code>/<code>None</code> tường minh bằng <code>match</code>
-           hoặc toán tử <code>??</code>, thay vì để null âm thầm gây lỗi khi chạy.</p>
+        <h3><code>in</code>/<code>not in</code>, cắt lát, format spec</h3>
+        <p>Kiểm thành viên, cắt lát <code>xs[a..b]</code>, <code>with</code> lồng đường dẫn chấm và format spec mở rộng căn lề/phân tách nghìn.</p>
       </article>
       <article>
-        <h3>Thư viện chuẩn 419 hàm trên 27 module (<code>main</code>, v0.5.0 released 2026-12-13; v0.4.0 đóng băng 318)</h3>
-        <p>Toàn bộ hàm <code>std.*</code> được đóng băng thành API công khai,
-           thêm hàm mới phải có quyết định riêng, không đổi tên hay nghĩa hàm cũ.</p>
-      </article>
-      <article>
-        <h3>Lỗi tra cứu được theo mã VSxxxx</h3>
-        <p>Mỗi chẩn đoán kèm mã VSxxxx và dòng, cột; trang lỗi thường gặp liệt kê
-           từng mã kèm ví dụ sai và cách sửa đúng.</p>
-      </article>
-      <article>
-        <h3>Kênh chan như Go, async/await như JavaScript</h3>
-        <p>Tạo tác vụ bằng <code>spawn</code> rồi chờ kết quả bằng <code>await</code> theo
-           cú pháp quen thuộc của JavaScript, truyền giá trị giữa các tác vụ qua kênh
-           <code>chan[int](1)</code> với <code>send</code> và <code>recv</code> theo mô hình
-           của Go. Tác vụ chạy hợp tác FIFO, không cần luồng hệ điều hành.</p>
-      </article>
-      <article>
-        <h3>Chạy local, không qua máy chủ</h3>
-        <p>Trên web, chương trình biên dịch và chạy bằng WASM ngay trong trình
-           duyệt; mã nguồn của bạn không rời khỏi máy.</p>
+        <h3>REPL v2 + chẩn đoán đa ngữ</h3>
+        <p>REPL đa dòng tự in kết quả; chẩn đoán theo mã <code>VSxxxx</code> với <code>--lang vi|en|ja</code>.</p>
       </article>
       <article>
         <h3>ViShell cùng một hệ</h3>
-        <p>Shell viết bằng chính ViScript với tệp <code>.vish</code> và khối lệnh
-           <code>cmd { … }</code>, học một ngôn ngữ dùng cho cả chương trình lẫn kịch bản shell.</p>
+        <p>Shell viết bằng chính ViScript với tệp <code>.vish</code> và khối lệnh <code>cmd { … }</code>.</p>
       </article>
     </div>
   </section>

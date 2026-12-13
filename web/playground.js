@@ -5,6 +5,7 @@
 // <template class="pg-source"> trong khối, rồi rỗng.
 // Web luôn chạy bằng VM (không có bộ chọn engine trong widget).
 import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard, stripLicenseHeader } from "./highlight.js";
+import { pageLang, t } from "./i18n.js";
 
 const CONFIG = await (async () => {
   try {
@@ -18,6 +19,7 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 const ENGINE = "vm";
+const PAGE_LANG = pageLang();
 
 let lessonsPromise = null;
 function loadLessons() {
@@ -103,7 +105,7 @@ function runSource(source) {
           resolve({ timeout: true });
         }
       }, TIMEOUT_MS);
-      worker.postMessage({ type: "run", id, source, engine: ENGINE });
+      worker.postMessage({ type: "run", id, source, engine: ENGINE, lang: PAGE_LANG });
     });
   };
   const p = queueTail.then(task, task);
@@ -126,6 +128,7 @@ const COPY_ICON_SVG =
 async function mountEmbed(box) {
   const lessonId = box.dataset.lesson || "";
   const tpl = box.querySelector("template.pg-source");
+  const presetTpls = [...box.querySelectorAll("template.pg-source")];
   const title = box.dataset.title || "";
 
   const head = el("div", "pg-title");
@@ -177,7 +180,27 @@ async function mountEmbed(box) {
   const out = el("pre", "out");
   out.hidden = true;
 
-  box.replaceChildren(head, shell, row, out);
+  // Nhiều preset trong một embed: hàng tab chuyển mã mẫu tức thì (hero trang chủ).
+  let presetRow = null;
+  if (!lessonId && presetTpls.length > 1) {
+    presetRow = el("div", "pg-presets");
+    presetRow.setAttribute("role", "tablist");
+    presetRow.setAttribute("aria-label", "Mã mẫu");
+    for (const pt of presetTpls) {
+      const b = el("button", "pg-preset-tab", pt.dataset.title || box.dataset.title || "");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.addEventListener("click", () => {
+        ta.value = stripLicenseHeader(pt.content.textContent.replace(/^\n/, ""));
+        ta.rows = Math.min(Math.max(ta.value.split("\n").length, 4), 14);
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        presetRow.querySelectorAll(".pg-preset-tab").forEach((x) => x.classList.toggle("active", x === b));
+      });
+      presetRow.appendChild(b);
+    }
+    presetRow.firstChild?.classList.add("active");
+  }
+  box.replaceChildren(head, ...(presetRow ? [presetRow] : []), shell, row, out);
 
   let initial = "";
   if (tpl) initial = tpl.content.textContent.replace(/^\n/, "");

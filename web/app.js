@@ -16,6 +16,8 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 const ENGINE = "vm";
+import { pageLang, t } from "./i18n.js";
+let diagLang = pageLang();
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -190,13 +192,13 @@ async function runNow() {
   const id = ++runSeq;
   currentId = id;
   setRunEnabled(false);
-  setStatus("đang chạy…");
+  setStatus(t("running", diagLang));
   els.stdout.textContent = "";
   els.stderr.textContent = "";
   els.stderr.classList.remove("has-error");
   els.exit.textContent = "";
   worker.postMessage({
-    type: "run", id, source, engine: ENGINE, input,
+    type: "run", id, source, engine: ENGINE, input, lang: diagLang,
   });
   timer = setTimeout(() => {
     els.stdout.textContent = "";
@@ -302,6 +304,7 @@ async function loadLessons() {
       });
       if (found) {
         const code = stripLicenseHeader(found.code);
+        pgResetSource = code;
         els.source.value = code;
         renderHighlight(code);
         syncEditorChrome();
@@ -334,7 +337,30 @@ async function loadLessons() {
 }
 
 loadLessons();
-setStatus("sẵn sàng", "ready");
+setStatus(t("ready", diagLang), "ready");
+
+// ST-829: bộ chọn ngôn ngữ chẩn đoán trên thanh sân chơi (mặc định theo ngôn ngữ trang).
+const pgLangSel = document.getElementById("pgLang");
+if (pgLangSel) {
+  pgLangSel.value = diagLang;
+  pgLangSel.addEventListener("change", () => {
+    diagLang = ["vi", "en", "ja"].includes(pgLangSel.value) ? pgLangSel.value : "vi";
+    setStatus(t("ready", diagLang), "ready");
+  });
+}
+// ST-829: nút đặt lại mã gốc (mã khởi đầu của trang hoặc bài đang chọn).
+let pgResetSource = els.source.value;
+document.getElementById("resetCode")?.addEventListener("click", () => {
+  els.source.value = pgResetSource;
+  renderHighlight(els.source.value);
+  syncEditorChrome();
+  setStatus(t("resetDone", diagLang), "ready");
+});
+// ST-829: hộp stdin thu gọn bằng <details>; tự mở khi bài học dùng io.read_line/read_stdin.
+const stdinDetails = document.getElementById("stdinDetails");
+els.lesson?.addEventListener("change", () => {
+  if (stdinDetails) stdinDetails.open = /read_line|read_stdin/.test(els.source.value);
+});
 
 // Mobile-first: không tải WASM (~1,5 MB) ngay khi mở trang. Worker chỉ được tạo
 // khi người dùng chạm/focus vào ô soạn hoặc nút Chạy (prewarm), rồi lượt Chạy

@@ -24,12 +24,34 @@
   toggle.className = "nav-toggle";
   toggle.setAttribute("aria-controls", "nav-links");
   toggle.setAttribute("aria-expanded", "false");
-  toggle.setAttribute("aria-label", "Mở menu");
+  const menuLabels = { vi: ["Mở menu", "Đóng menu"], en: ["Open menu", "Close menu"], ja: ["メニューを開く", "メニューを閉じる"] };
+  const menuLabel = (open) => (menuLabels[pageLang] || menuLabels.vi)[open ? 1 : 0];
+  toggle.setAttribute("aria-label", menuLabel(false));
   toggle.innerHTML =
     '<svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
     '<svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   github.after(toggle);
   github.setAttribute("aria-label", "GitHub");
+
+  // ST-829: bộ chuyển VI|EN|JA từ <link rel="alternate" hreflang> (một nguồn sự thật duy nhất).
+  const pageLang = (document.documentElement.lang || "vi").split("-")[0].toLowerCase();
+  const alternates = [...document.querySelectorAll('link[rel="alternate"][hreflang]')]
+    .filter((a) => a.getAttribute("hreflang") !== "x-default");
+  if (alternates.length > 1 && !nav.querySelector(".lang-switch")) {
+    const sw = document.createElement("span");
+    sw.className = "lang-switch";
+    sw.setAttribute("aria-label", "Ngôn ngữ / Language / 言語");
+    for (const link of alternates) {
+      const code = link.getAttribute("hreflang");
+      const a = document.createElement("a");
+      a.href = link.href;
+      a.setAttribute("hreflang", code);
+      a.textContent = code.toUpperCase();
+      if (code === pageLang) a.setAttribute("aria-current", "true");
+      sw.appendChild(a);
+    }
+    toggle.before(sw);
+  }
 
   nav.classList.add("nav-enhanced");
   nav.dataset.navEnhanced = "1";
@@ -37,7 +59,7 @@
   const setOpen = (open, focusToggle = false) => {
     nav.classList.toggle("nav-open", open);
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+    toggle.setAttribute("aria-label", menuLabel(open));
     if (open) {
       panel.querySelector("a")?.focus();
     } else if (focusToggle) {

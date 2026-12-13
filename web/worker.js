@@ -85,9 +85,10 @@ self.onmessage = async (ev) => {
       if (new TextEncoder().encode(inputText).length > 65536) {
         throw new Error("dữ liệu đầu vào vượt trần 64 KiB, hãy rút gọn ô nhập");
       }
+      const diagLang = ["vi", "en", "ja"].includes(msg.lang) ? msg.lang : "vi";
       const wasi = new WASI(
         ["vis-wasm-run", msg.engine === "vm" ? "--vm" : "--interp", "--stdin"],
-        inputText ? [`VIS_INPUT=${inputText}`] : [],
+        [...(inputText ? [`VIS_INPUT=${inputText}`] : []), `VIS_LANG=${diagLang}`],
         [
           new OpenFile(new File(srcBytes, { readonly: true })),
           new ConsoleStdout((chunk) => out.write(chunk)),

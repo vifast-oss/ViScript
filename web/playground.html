@@ -6,6 +6,10 @@
 <title>Sân chơi ViScript — Chạy code ngay trên web</title>
 <meta name="description" content="Sân chơi ViScript: viết và chạy code ngay trong trình duyệt, 20 bài tour, REPL từng dòng, không gửi mã đi đâu.">
 <link rel="canonical" href="https://viscript.vifast.org/playground.html">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/playground.html">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/playground.html">
+<link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/playground.html">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/en/playground.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ViScript">
 <meta property="og:locale" content="vi_VN">
@@ -95,13 +99,22 @@
 
         <div class="runrow">
           <button id="run" class="btn-run" type="button">▶ Chạy</button>
+          <button id="resetCode" class="btn-ghost" type="button">Đặt lại mã gốc</button>
           <button id="downloadCode" class="btn-ghost" type="button">Tải .vis</button>
+          <label class="pg-lang-label" for="pgLang">Chẩn đoán</label>
+          <select id="pgLang" class="pg-lang-select" aria-label="Ngôn ngữ chẩn đoán">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+          </select>
           <span id="status" class="status-pill" role="status">đang khởi tạo worker…</span>
-          <span class="kbd-hint">Chạy nhanh: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+          <span class="kbd-hint">Chạy nhanh: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
         </div>
 
-        <label class="field-label" for="stdinData">Dữ liệu đầu vào cho chương trình (stdin)</label>
-        <textarea id="stdinData" class="stdin-data" rows="3" spellcheck="false" placeholder="Mỗi dòng ở đây là một lần đọc bằng io.read_line() trong chương trình. Để trống nếu chương trình không đọc đầu vào."></textarea>
+        <details id="stdinDetails" class="stdin-details">
+          <summary>Dữ liệu đầu vào cho chương trình (stdin)</summary>
+          <textarea id="stdinData" class="stdin-data" rows="3" spellcheck="false" aria-label="Dữ liệu đầu vào cho chương trình" placeholder="Mỗi dòng ở đây là một lần đọc bằng io.read_line() trong chương trình. Để trống nếu chương trình không đọc đầu vào."></textarea>
+        </details>
 
         <div class="out-head">
           <h3 id="stdoutLabel">Kết quả (stdout)</h3>

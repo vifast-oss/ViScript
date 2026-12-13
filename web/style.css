@@ -688,3 +688,52 @@ main:focus { outline: none; }
 
 /* Khi tự cuộn tới kết quả, chừa chỗ cho thanh nav dính trên desktop. */
 .out-head { scroll-margin-top: 5rem; }
+
+/* — ST-829 (VD-863): hero tải xuống/chạy thử đầu trang + đa ngữ — */
+html[lang="ja"] { --font-ui: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif; }
+.lang-switch { display: inline-flex; gap: 0.15rem; align-items: center; margin-left: 0.4rem; }
+.lang-switch a {
+  min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 0.45rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
+}
+.lang-switch a[aria-current="true"] { background: var(--accent-soft); color: var(--accent-ink); border-bottom: none; }
+.dl-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 0.9rem 1rem 0.7rem; margin: 0 0 1.2rem; box-shadow: 0 14px 34px -26px rgba(59, 42, 34, 0.45);
+}
+.dl-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.7rem; }
+.dl-tabs [role="tab"] {
+  min-height: 44px; padding: 0.45rem 0.8rem; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--ink-soft); font-weight: 700; font-size: 0.88rem; cursor: pointer;
+}
+.dl-tabs [role="tab"][aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dl-card [role="tabpanel"] { margin: 0; }
+.dl-cmd-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.35rem 0; }
+.dl-cmd-row code {
+  font-family: var(--font-mono); font-size: 0.82rem; background: var(--editor-bg); color: var(--editor-ink);
+  border-radius: 8px; padding: 0.45rem 0.6rem; overflow-x: auto; white-space: nowrap; max-width: 100%;
+}
+.btn-copy-cmd {
+  min-height: 44px; padding: 0.4rem 0.75rem; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: pointer; flex: none;
+}
+.dl-note { color: var(--muted); font-size: 0.82rem; margin: 0.45rem 0 0.2rem; }
+.dl-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: 0.2rem 0; padding-left: 1.1rem; }
+.dl-live { min-height: 1.1em; margin: 0.3rem 0 0; color: var(--ok); font-size: 0.82rem; font-weight: 700; }
+.pg-presets { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.55rem; }
+.pg-preset-tab {
+  min-height: 44px; padding: 0.4rem 0.75rem; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-soft); font-weight: 700; font-size: 0.85rem; cursor: pointer;
+}
+.pg-preset-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pg-lang-label { font-weight: 700; color: var(--ink-soft); font-size: 0.88rem; }
+.pg-lang-select {
+  min-height: 44px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); padding: 0.35rem 0.5rem; font-weight: 600;
+}
+.stdin-details { margin: 0.7rem 0; }
+.stdin-details summary { cursor: pointer; font-weight: 700; color: var(--ink-soft); padding: 0.4rem 0; min-height: 44px; }
+@media (max-width: 900px) {
+  .hero-vi { grid-template-columns: minmax(0, 1fr); }
+  .dl-tabs [role="tab"] { flex: 1 1 auto; }
+}

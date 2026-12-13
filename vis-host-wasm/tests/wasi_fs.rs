@@ -208,6 +208,7 @@ fn chay_voi_preopen(src: &str, engine: Engine, root: &Path) -> vis_host_wasm::ru
         args: Vec::new(),
         engine,
         preopens: vec![Preopen::moi("/data", root)],
+        lang: vis_diag::Lang::Vi,
     })
 }
 
@@ -281,6 +282,7 @@ fn da_tep_relative_use_ca_hai_engine() {
             engine,
             &[],
             std::slice::from_ref(&pre),
+            vis_diag::Lang::Vi,
         );
         assert_eq!(kq.stdout, "5\n", "{engine:?}: {}", kq.stderr);
         assert_eq!(kq.exit, 0, "{engine:?}: {}", kq.stderr);
@@ -303,6 +305,7 @@ fn da_tep_thieu_tep_bao_ro() {
         Engine::Interp,
         &[],
         &[pre],
+        vis_diag::Lang::Vi,
     );
     assert_eq!(kq.exit, 2, "stderr={}", kq.stderr);
     assert!(kq.stdout.is_empty());

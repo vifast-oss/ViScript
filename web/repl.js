@@ -162,7 +162,7 @@ async function runSource(source) {
         }
       }, TIMEOUT_MS),
     };
-    worker.postMessage({ type: "run", id, source, engine: "vm" });
+    worker.postMessage({ type: "run", id, source, engine: "vm", lang: (window.__pgLang || document.documentElement.lang || "vi").split("-")[0] });
   });
 }
 
