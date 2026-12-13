@@ -1,0 +1,122 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Runbook phát hành `v0.5.0` (ngày tag)
+
+> **Tiền đề bắt buộc**: Agent 0 đã ký `[ST-00]` mở khoá PAUSED (`VD-600`/`VD-640`/`VD-601`)
+> và chốt đủ các mục trong `agent/reports/R160-viscript.md` §5–6 (VD-850..859, SPEC,
+> SPEC-lex, WASI oracle, MsgId, preflight…). Chưa có `[ST-00]` thì **dừng ở bước 0**.
+> Mọi lệnh dưới đây chạy trên checkout **đã đóng băng**; đổi mã sau bước 3 = đóng băng lại.
+
+## 1. Merge nhánh pre-release + push `main`
+
+```sh
+git fetch origin
+git checkout main
+git rev-list --left-right --count origin/main...plan/v050-pre-release   # kỳ vọng: 0 <số commit nhánh>
+git merge --ff-only plan/v050-pre-release
+git push origin main
+git rev-parse HEAD   # đây là FROZEN SHA cho toàn bộ các bước sau
+```
+
+`origin/main` đã tiến (số trái > 0) ⇒ **dừng**, xin A0 xử lý; cấm force-push.
+
+## 2. Đổi nhãn `0.4.0` → `0.5.0` (commit `[ST-00]`)
+
+Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`,
+`editors/vscode/README.md`, `docs/getting-started.md`, `docs/cli.md`,
+`docs/COMPATIBILITY.md`, `CHEAT-SHEET-ViScript.md`, `docs/VISUP.md`,
+`CHANGELOG.md`, `docs/README.md`, `docs/go-loi-viscript.md`,
+`docs/han-che-ngon-ngu.md`, `docs/thu-vien-chuan.md`, `agent/ACTIVE.md`,
+`agent/STATE.md` (danh sách `file:line` đầy đủ: `R160` §6 mục 10).
+
+- **Không** bump lại version: workspace/`package.json` đã là `0.5.0`.
+- Giữ nguyên mọi link `releases/latest/download/…` (tự đúng khi Release thành Latest)
+  và toàn bộ lịch sử `0.4.0`.
+
+## 3. Gate tại HEAD đóng băng
+
+```sh
+./vis-dev gate --fast </dev/null
+cargo clippy -p vis-up --features net-sig --all-targets -- -D warnings
+VIS_DIFF_N=100000 ./bin/vis-diff </dev/null   # lech=0
+./bin/vis-vscode-check
+./bin/vis-release --dry-run
+```
+
+Bằng chứng 3-OS cũ không phủ HEAD đóng băng ⇒ chạy lại macOS `--full` và
+Windows `--full` tại đúng SHA này trước khi tag.
+
+## 4. Build từng host (cùng ngày UTC)
+
+Mỗi host: `vis-release` đóng archive + channel từng host, rồi build `visup` riêng
+(**buộc** `--features net-sig`; thiếu ⇒ HTTPS fail-closed, chỉ lộ ở smoke bước 8):
+
+```sh
+S=/tmp/opencode/v050/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64
+./bin/vis-release --out-dir "$S/out" --pack-dir "$S/pack" --channel stable \
+  --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0 --force
+cargo build --release -p vis-up --bin visup --features net-sig [--target <triple>]
+cp "$S"/pack/vis-0.5.0-<triple>.tar.gz "$S"/pack/channel-stable.json "$S/"
+cp target/release/visup "$S/visup-0.5.0-<triple>" && chmod +x "$S/visup-0.5.0-<triple>"
+```
+
+- `ps` → `linux-x64` (`x86_64-unknown-linux-gnu`); `mps` native → `macos-arm`
+  (`aarch64-apple-darwin`); `mps` cross (`rustup target add x86_64-apple-darwin`,
+  thêm `--target` cho cả hai lệnh) → `macos-x64` (smoke Rosetta, không tuyên bố Intel native);
+  `psvn` → `windows-x64` (`x86_64-pc-windows-msvc.zip`, `visup-….exe`, bỏ `chmod`).
+- Kiểm từng host: `vis --version` và `visup --version` cùng in `0.5.0`;
+  `channel-stable.json` có version `0.5.0`, `date` = hôm nay UTC (không `1970-01-01`).
+- **Bẫy**: channel version khác sẽ bị reset `targets` khi pack lại — luôn pack vào
+  thư mục mới, không chép channel cũ vào stage. Date 4 host được lắp vào cuối ngày
+  phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng, làm lại cùng ngày.
+
+## 5. Pack VSIX (bắt buộc `npm install` trước)
+
+```sh
+(cd editors/vscode && npm install)
+./bin/vis-vscode-pack --out /tmp/opencode/v050/viscript-0.5.0.vsix --verify
+```
+
+Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed).
+`git status` phải sạch sau bước này (`node_modules` không commit).
+
+## 6. Đồng bộ stage + lắp 13 asset
+
+```sh
+rsync -a mps:/tmp/opencode/v050/stage/macos-arm/   /tmp/opencode/v050/stage/macos-arm/
+rsync -a mps:/tmp/opencode/v050/stage/macos-x64/   /tmp/opencode/v050/stage/macos-x64/
+rsync -a psvn:/tmp/opencode/v050/stage/windows-x64/ /tmp/opencode/v050/stage/windows-x64/
+./bin/vis-release-assets --stage /tmp/opencode/v050/stage \
+  --vsix /tmp/opencode/v050/viscript-0.5.0.vsix --out /tmp/opencode/v050/assets \
+  --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0
+(cd /tmp/opencode/v050/assets && sha256sum -c SHA256SUMS && ls -1 | wc -l)  # 12/12 OK, đúng 13
+```
+
+Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure của
+`.vsix`, date; **không** sửa `date` tay, không tự sinh/sửa `SHA256SUMS`.
+
+## 7. Tag + GitHub Release (đủ 13, thành Latest)
+
+```sh
+git tag -a v0.5.0 -m "ViScript v0.5.0" <FROZEN>
+git push origin v0.5.0
+gh release create v0.5.0 /tmp/opencode/v050/assets/* \
+  --title "ViScript v0.5.0" --notes-file /tmp/opencode/v050/notes.md
+gh release view v0.5.0 --json tagName,isDraft,isPrerelease,assets  # 13 asset, Latest
+```
+
+Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--draft`/`--prerelease`.
+
+## 8. Smoke sống trên 3 máy
+
+- `ps` (Linux): cài one-line (`curl …/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path`),
+  `vis --version`, mẫu mặc định + `--vm`, rồi **tách riêng** `visup update stable`
+  và `visup default stable` (gọi trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
+- `psvn` (Windows): `irm …/install.ps1` + `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 …`,
+  `visup.exe --version` + shim.
+- `mps` (macOS): one-line native; `x86_64` qua `arch -x86_64` (bằng chứng Rosetta).
+- Tải lại từ Release và tự kiểm: `gh release download v0.5.0` rồi `sha256sum -c SHA256SUMS` (12/12).
+  `update stable` qua HTTPS thành công là bằng chứng `net-sig` thật.
+
+Chỉ tuyên bố phát hành xong sau khi smoke 3 máy đều đạt. Dừng ngay nếu: không
+ff-merge được, gate đỏ mới, date 4 host lệch nhau, assembler fail bất kỳ kiểm
+nào, hoặc release thiếu asset.

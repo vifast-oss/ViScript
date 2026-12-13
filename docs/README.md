@@ -6,6 +6,7 @@
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ đầy đủ: cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định & tương thích công khai cho `v0.5.0` (chuẩn bị, tag/release PAUSED; SemVer `0.x`). |
+| [`phat-hanh-v0.5.0.md`](phat-hanh-v0.5.0.md) | Runbook ngày tag `v0.5.0`: thứ tự merge/đổi nhãn/gate/build 4 host/lắp 13 asset/tag/smoke sống (chỉ chạy sau khi A0 mở khoá PAUSED). |
 | [`BENCHMARKS.md`](BENCHMARKS.md) | Kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 micro-benchmark. |
 | [`VISUP.md`](VISUP.md) | Hướng dẫn `visup` (trình quản lý toolchain): cài đặt, lệnh, xác thực, tích hợp. |
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, hàm, module, lỗi, thư viện chuẩn, kiến trúc. |
