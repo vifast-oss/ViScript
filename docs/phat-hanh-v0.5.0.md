@@ -133,7 +133,11 @@ giữ mặc định từng máy — đường `target/…` trong bảng dưới 
   `channel-stable.json` có version `0.5.0`, `date` = hôm nay UTC (không `1970-01-01`).
 - **Bẫy**: channel version khác sẽ bị reset `targets` khi pack lại — luôn pack vào
   thư mục mới, không chép channel cũ vào stage. Date 4 host được lắp vào cuối ngày
-  phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng, làm lại cùng ngày.
+  phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi: xoá
+  `channel-stable.json` cũ (và `$S/pack`) của host lệch rồi pack lại **cùng ngày
+  UTC** với các host còn lại — `vis-release` giữ nguyên `date` thật đã có của
+  channel cùng version nên chỉ pack lại bước ghi mà không xoá file cũ thì
+  không đổi được ngày. Không bao giờ sửa `date` bằng tay.
 
 ## 5. Pack VSIX (trên `mps` — máy có npm; bắt buộc `npm install` trước)
 
@@ -247,6 +251,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   nhà x86_64), và đủ bốn assert qua `arch -x86_64` với `VISUP_HOME="$T64"`
   (dùng chung nhà arm64 sẽ trỏ nhầm toolchain theo tiến trình Rosetta):
   ```sh
+  set -e
   unset VIS_TOOLCHAIN VISUP_DIST_SERVER VISUP_CA_CERT VISUP_DIST_KEY VISUP_RECURSION_DEPTH
   cd "$T64"
   arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable
