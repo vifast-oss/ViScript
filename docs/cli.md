@@ -18,8 +18,8 @@ Ba quy ước dễ nhầm:
 
 - `vis <tệp.vis>` tương đương `vis run <tệp.vis>`.
 - Mọi thứ **sau `--`** là đối số của chương trình, không phải cờ của `vis`.
-- Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler) hoặc test đỏ/`fmt --check` cần sửa;
-  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`); `3` không cưỡng chế được sandbox kernel; `101` trap
+- Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler), `main` trả `Result.Err`, test đỏ hoặc `fmt --check` cần sửa;
+  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`, thường là `2`); `3` không cưỡng chế được sandbox kernel; `101` trap
   runtime; `130` Ctrl-C trong REPL.
 
 ## 1. Chạy chương trình
