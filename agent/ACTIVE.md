@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-845` · **Pha A xong · Pha 1 Core Soundness ST-806..810 ĐÃ ĐÓNG · Sóng E ST-811..824 ĐÃ XONG (ST-825 DONE · ST-826 phần 1/3) · tag/release PAUSED · API-STD 419/27 module · `1361` QUEUE (cuối `ST-826` DONE) · cổng `VD-289` phát triển kiến trúc**)
+# Trạng thái hiện hành ViScript (`VD-845` · **Pha A xong · Pha 1 Core Soundness ST-806..810 ĐÃ ĐÓNG · Sóng E ST-811..826 ĐÃ XONG · tag/release PAUSED · API-STD 419/27 module · `1361` QUEUE (cuối `ST-826` DONE) · cổng `VD-289` phát triển kiến trúc**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
