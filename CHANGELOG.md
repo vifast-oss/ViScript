@@ -12,7 +12,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 - **`const` nâng `Option` một lớp** (`ST-812`): `const X: T? = value` chạy tyck/interp/
   frame/codegen như `let`.
 - **`vis-diff` mở rộng** (`ST-813`): sinh ca nhóm generic, dyn dispatch, `Option`/`Result`;
-  đóng 4 nợ SO-NO (`252 = 0/246/0/5/1`).
+  đóng #225/#237/#250 và #234 "không làm có lý do" (`252 = 0/246/0/5/1`).
 - **Phương thức lõi `Option`/`Result`** (`ST-814`/`ST-815`, `VD-846`): 20 hàm
   (`is_some/is_none/unwrap_or/unwrap_or_else/map/and_then/filter/ok_or/expect` cho
   `Option`; `is_ok/is_err/ok/err/unwrap_or*/map/map_err/and_then/context/expect` cho

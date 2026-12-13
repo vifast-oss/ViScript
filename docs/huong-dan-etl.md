@@ -101,7 +101,7 @@ Vì sao viết như vậy:
 
 ```bash
 vis check main.vis
-vis run main.vis -- don-hang.csv
+vis run --no-strict-caps main.vis -- don-hang.csv
 ```
 
 Kết quả:
@@ -140,7 +140,7 @@ thông điệp ra stderr và thoát `2`.
 Dùng `jq` để kiểm nhanh:
 
 ```bash
-vis run main.vis -- don-hang.csv | jq -r '.[] | "\(.khu_vuc) \(.doanh_thu)"'
+vis run --no-strict-caps main.vis -- don-hang.csv | jq -r '.[] | "\(.khu_vuc) \(.doanh_thu)"'
 ```
 
 ## 6. Kiểm thử tự động
@@ -148,9 +148,9 @@ vis run main.vis -- don-hang.csv | jq -r '.[] | "\(.khu_vuc) \(.doanh_thu)"'
 `vis test` chỉ chạy `test/sem/**` (không có đối số dòng lệnh), nên với ETL hãy kiểm bằng shell:
 
 ```bash
-vis run main.vis -- don-hang.csv > /tmp/kq.json
+vis run --no-strict-caps main.vis -- don-hang.csv > /tmp/kq.json
 jq -e '.[0].khu_vuc == "Bac" and .[0].doanh_thu == 802000' /tmp/kq.json
-vis run main.vis -- khong_ton_tai.csv; test $? -eq 2
+vis run --no-strict-caps main.vis -- khong_ton_tai.csv; test $? -eq 2
 ```
 
 Nếu muốn `vis test` phủ phần tính toán, tách `tong_hop(van_ban: str) -> Result[list[DongKQ], Error]`
