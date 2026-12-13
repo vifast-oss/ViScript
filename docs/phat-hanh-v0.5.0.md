@@ -238,7 +238,7 @@ scp psvn:vislogs/release-v0.5.0/stage/windows-x64/vis-0.5.0-x86_64-pc-windows-ms
 ./bin/vis-release-assets --stage /home/ps/vislogs/release-v0.5.0/stage \
   --vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix --out /home/ps/vislogs/release-v0.5.0/assets --force \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0
-git rev-parse HEAD > /home/ps/vislogs/release-v0.5.0/assets-origin.sha   # marker xuất xứ: Bước 7 đối chiếu với FROZEN_EXPECTED
+git rev-parse HEAD > /home/ps/vislogs/release-v0.5.0/assets-origin.sha   # marker HEAD-lúc-lắp trên ps (Bước 7 đối chiếu FROZEN_EXPECTED); KHÔNG chứng minh stage xuất xứ — Bước 4→5→6 phải chạy trọn, cấm chạy riêng fence này hậu đổi FROZEN_SHA
 (cd /home/ps/vislogs/release-v0.5.0/assets && sha256sum -c SHA256SUMS) && test "$(ls -1 /home/ps/vislogs/release-v0.5.0/assets | wc -l)" = 13  # 12/12 OK, đúng 13 file
 ```
 
