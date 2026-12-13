@@ -24,7 +24,7 @@ pub struct ChanDoan {
     pub message: String,
     /// **ST-825**: tham số mẫu câu (`MsgId`) — giữ để quick-fix không phải bóc chuỗi Việt.
     /// Quick-fix `VS0402` dò chuỗi đã tắt ở v0.5.0 (A0 chốt 2026-12-14) nên tạm không
-    /// đọc; bản CST v0.5.1/v0.6.0 sẽ dùng lại.
+    /// đọc; bản CST `v0.5.1` (`ST-829`, `VD-859`#3) sẽ dùng lại.
     #[allow(dead_code)]
     pub msg_args: Vec<String>,
     /// **B5c (VD-764)**: gợi ý sửa có cấu trúc (nếu tầng kiểm sinh ra).

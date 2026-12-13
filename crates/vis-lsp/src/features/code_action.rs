@@ -678,7 +678,7 @@ fn quickfix_goi_y(kq: &KetQua, uri: &str) -> Vec<Value> {
 // **A0 chốt 2026-12-14 (pre-release v0.5.0)**: quick-fix `VS0402` dò chuỗi thuần đã TẮT —
 // nó có thể sinh mã hỏng với arm nhiều dòng, comment/guard chứa `:`, record pattern,
 // thụt lề 2 dấu cách hoặc CRLF. Bản CST (đi qua cây cú pháp + `eol` của buffer) dời
-// sang v0.5.1/v0.6.0; xem test `lsp_code_action_vs0402_khong_sinh_quickfix`.
+// sang `v0.5.1` (`ST-829`, `VD-859`#3); xem test `lsp_code_action_vs0402_khong_sinh_quickfix`.
 
 /// Phản hồi `textDocument/codeAction`.
 pub fn tra_loi(
