@@ -219,6 +219,23 @@ fn dogfood_lsp_tren_du_an_v13() {
     assert!(out.contains("ky_moi"), "rename phải có ky_moi: {out}");
 }
 
+/// Dọn `node_modules` giả lập khi test kết thúc kể cả panic (drop) — sót lại sẽ
+/// khiến các lần pack sau PASS giả vì tưởng đã có client thật.
+struct FakeNmGuard {
+    nm: std::path::PathBuf,
+    active: bool,
+}
+
+impl Drop for FakeNmGuard {
+    fn drop(&mut self) {
+        if self.active {
+            let _ = std::fs::remove_dir_all(self.nm.join("vscode-languageclient"));
+            let _ = std::fs::remove_dir_all(self.nm.join("fake-dep"));
+            let _ = std::fs::remove_dir(&self.nm);
+        }
+    }
+}
+
 #[test]
 fn vscode_pack_tai_lap_sha256() {
     let bash = {
@@ -269,7 +286,10 @@ fn vscode_pack_tai_lap_sha256() {
     // chưa có node_modules thật ⇒ kiểm exit 2, rồi tạo closure giả tối thiểu + dọn sạch.
     let nm = root.join("editors/vscode/node_modules");
     let client_pkg = nm.join("vscode-languageclient/package.json");
-    let mut created_nm = false;
+    let mut guard = FakeNmGuard {
+        nm: nm.clone(),
+        active: false,
+    };
     if !client_pkg.is_file() {
         let o0 = run(&d.join("fail.vsix"));
         assert_eq!(
@@ -294,15 +314,11 @@ fn vscode_pack_tai_lap_sha256() {
         )
         .expect("ghi package.json giả");
         std::fs::write(fd.join("index.js"), "module.exports={};\n").expect("ghi index.js giả");
-        created_nm = true;
+        guard.active = true;
     }
     let o1 = run(&out1);
     let o2 = run(&out2);
-    if created_nm {
-        let _ = std::fs::remove_dir_all(nm.join("vscode-languageclient"));
-        let _ = std::fs::remove_dir_all(nm.join("fake-dep"));
-        let _ = std::fs::remove_dir(&nm);
-    }
+    // guard.active=true tự dọn khi hàm thoát (kể cả assert bên dưới panic).
     let s1 = String::from_utf8_lossy(&o1.stdout).to_string();
     let s2 = String::from_utf8_lossy(&o2.stdout).to_string();
     let e1 = String::from_utf8_lossy(&o1.stderr).to_string();

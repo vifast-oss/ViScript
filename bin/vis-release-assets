@@ -198,6 +198,8 @@ for host, triple, ext, exe in HOSTS:
 
 # --- Kiểm .vsix read-only: Identity + closure
 pkg = json.load(open(os.path.join(root, 'editors/vscode/package.json'), encoding='utf-8'))
+if pkg.get('version') != ver:
+    fail(f"package.json của extension lệch version workspace: {pkg.get('version')} != {ver}")
 try:
     zf = zipfile.ZipFile(os.path.abspath(vsix_file))
 except Exception as e:
