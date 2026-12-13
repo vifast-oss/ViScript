@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-839`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-845`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **828** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **834** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -842,3 +842,9 @@
 | VD-837 | ST-803: sentinel đầu mút mở qua `encode`/`decode` (Agent 0, 2026-12-13) | đã chốt | 10972 |
 | VD-838 | ST-804: parity phủ thêm `test/conformance` (Agent 0, 2026-12-13) | đã chốt | 10985 |
 | VD-839 | ST-805: sửa panic UTF-8 trong bộ quét nội suy (Agent 0, 2026-12-13) | đã chốt | 10995 |
+| VD-840 | ST-806: tách dự phòng R1-mềm `lower/expr.rs` và `vm_frame.rs` (Agent 0, 2026-12-13) | đã chốt | 11007 |
+| VD-841 | ST-807: chẩn đoán chính xác cho `enumerate` và kiểu dựng sẵn thiếu tham số (Agent 0, 2026-12-13) | đã chốt | 11017 |
+| VD-842 | ST-808: định kiểu `self` thật cho mọi `impl` và kiểm kiểu phép gán trong phương thức (Agent 0, 2026-12-13) | đã chốt | 11028 |
+| VD-843 | ST-809: đóng `#235` (tra `sym` `impl` O(1) theo `Span`) và vá phòng thủ `#225` (Agent 0, 2026-12-13) | đã chốt | 11041 |
+| VD-844 | ST-810: ràng buộc generic trait bounds `[T: Trait + ...]` (đóng `#249`) (Agent 0, 2026-12-13) | đã chốt | 11053 |
+| VD-845 | Chốt kế hoạch bàn giao Agent 2 hướng tới `v0.5.0 → v0.6.0 → v1.0.0` (Agent 0, 2026-12-13) | đã chốt | 11069 |

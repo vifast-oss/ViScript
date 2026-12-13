@@ -11003,3 +11003,76 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bằng chứng**: `st805_noi_suy_chuoi_long_unicode_sau_escape` (hai engine, `ưa`/`ư`);
   `vis-parse-fuzz --minutes 3` ⇒ **24.844.675 ca, 0 vi phạm** (trước vá 20 panic);
   `gate --fast` PASS; vòng tròn fmt 502 tệp bất động.
+
+### VD-840 — ST-806: tách dự phòng R1-mềm `lower/expr.rs` và `vm_frame.rs` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: hai tệp lõi `crates/vis-types/src/lower/expr.rs` (999 dòng) và
+  `crates/vis-vm/src/vm_frame.rs` (985 dòng) sát trần R1-mềm 1.000 dòng, có nguy cơ đỏ ratchet
+  ngay khi bắt đầu Pha 1 tối ưu Core.
+- **Quyết định**: tách cơ học thuần (0 đổi hành vi): `lower/expr.rs` → `lower/expr/khoi.rs` (227
+  dòng, còn 786 dòng) và `vm_frame.rs` → `vm_frame/vong_pt.rs` (235 dòng, còn 766 dòng). Miễn cặp
+  subagent (`VD-511`, tác vụ cơ học thuần).
+- **Bằng chứng**: commit `37900f9d`; `./vis-dev check` PASS; không đổi bất biến.
+
+### VD-841 — ST-807: chẩn đoán chính xác cho `enumerate` và kiểu dựng sẵn thiếu tham số (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: thông điệp tại `lower/co_so.rs` và `tyck/expr/mod.rs` vẫn báo *"ViScript chưa có
+  `enumerate`"* dù `xs.enumerate()` đã tồn tại; `cap`/`set`/`stream` vẫn nằm trong
+  `la_kieu_ngoai_vs0` khiến `list`/`map`/`set`/`Option`/`Result`/`Chan`/`Task` viết thiếu tham số
+  kiểu bị báo sai *"chưa hỗ trợ"*.
+- **Quyết định**: đổi gợi ý `enumerate` sang `xs.enumerate()`, gỡ `cap`/`set`/`stream` khỏi
+  `la_kieu_ngoai_vs0`, thêm chẩn đoán `VS0303` nêu rõ số tham số kiểu cần thiết và cú pháp mẫu.
+- **Bằng chứng**: commit `d384866c`; `st592_chan_doan`; `vi-du-smoke` 256/256; `vis-diff 100k`
+  **lech=0**; `vis-parity-sem` **514 ca, 0 lệch**.
+
+### VD-842 — ST-808: định kiểu `self` thật cho mọi `impl` và kiểm kiểu phép gán trong phương thức (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: trong `impl` không-generic, `self` trước đây mang `{error}` ở `tyck` và
+  `HStmt::Assign` bỏ qua sớm khi `bo_qua_gan_pt = true`, khiến `self.truong_sai`, `self.x + "a"`,
+  `var self; self.x = "sai"`, `match self:` thiếu nhánh xanh `vis check` rồi trap `VS0501` lúc chạy.
+- **Quyết định**: trong `kiem_impl_than`, mọi `FnKind::ImplMethod` có `p.is_self && p.ty.is_error()`
+  phân giải kiểu `self` thật từ `im.ty` (giữ wrapper thân mặc định `FnKind::TraitMethod` là
+  `{error}` để không báo oan lời gọi chéo giữa trait); thay nhánh bỏ qua sớm ở `HStmt::Assign` bằng
+  `kiem_dich_trong_pt` (lược trùng `VS0413` bất biến đã báo ở pass 1 nhưng kiểm đủ kiểu đích và vế
+  phải). Cập nhật 3 test cũ kỳ vọng `VS0501` và mốc đếm fixture tĩnh `70→71` (`444→443`).
+- **Bằng chứng**: commit `8a7d2ef3`; 5 ca mới `st806_*` trong `vd262_method.rs`; `vm_it` 57/57;
+  `vis-parity-sem` **514 ca, 0 lệch**.
+
+### VD-843 — ST-809: đóng `#235` (tra `sym` `impl` O(1) theo `Span`) và vá phòng thủ `#225` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `lower_fn` và `chuan_bi_impl` từng tra `sym` phương thức `impl` bằng `.find()` trên
+  `self.impls` (`#235`), dễ dùng chung `sym` giữa hai `impl` khác nhau; đồng thời khi module B khai
+  `impl Other: fn m(self)` (`diff_type_same_name = true`), nhánh xung đột `impl Foo` / `impl Trait
+  for Foo` xuyên module bị lọt `VS0302` rồi ghi đè lẫn nhau trong `dyn_methods`.
+- **Quyết định**: cấp map `impl_method_syms: HashMap<Span, u32>` ở `collect_impl` và tra O(1) theo
+  `node.span` (loại bỏ hoàn toàn `.find()`, **đóng `#235`**); kiểm `tim_cung_cap` cho mọi xung đột
+  không-derives (`!der`, giữ luật `VD-93` inherent thắng derives) bất kể `diff_type_same_name`.
+- **Bằng chứng**: commit `a94bf335`; 4 ca mới `st807_*` trong `st593_impl_trait.rs` và
+  `vd270_impl_module.rs`; `types_it` 229/229; `vis-parity-sem` **514 ca, 0 lệch**.
+
+### VD-844 — ST-810: ràng buộc generic trait bounds `[T: Trait + ...]` (đóng `#249`) (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: cú pháp `[T: Show]` trước đây chỉ parse đơn lẻ rồi bị `generics_of` vứt bỏ im lặng;
+  không kiểm trait tồn tại, không kiểm bound tại call-site/type instantiation, không gọi được method
+  của bound trên `T` và không upcast `T → dyn Trait` (`#249`).
+- **Quyết định**: mở rộng parser `generics()` hỗ trợ đa ràng buộc `[T: A + B]` (giữ nguyên lossless
+  CST & `vis fmt`); thêm `generic_bounds` vào `HFn`/`HRec`/`HEnum` và `FnSig`; kiểm trait tồn tại
+  (`VS0303`), kiểm bound tại call-site/method/`type`/`enum` instantiation (`VS0412`, hỗ trợ `Show`,
+  `Eq`, `Json`, `derives`, trait người dùng và siêu-trait bắc cầu); phân giải method trên `T` có
+  bound (chặn method ngoài bound `VS0403`, sai arity `VS0401`); cho phép `T: Trait → dyn Trait`
+  (kể cả siêu-trait); `impl Box[T]` kế thừa bound từ `type Box[T: Trait]` + `Lowerer::static_ty`
+  tra trường `TypeRef` qua `rec_tmpl`. **0 đổi `VBC1`/runtime** — đóng dứt điểm `#249`.
+- **Bằng chứng**: commit `c3c988a0`; 6 ca mới `st808_*` trong `generic_cli.rs`; `lang_it` 739/739;
+  `bytecode_it` 110/110; `vm_it` 57/57; `vi-du-smoke` 256/256; `vis-diff 100k` **lech=0**;
+  `vis-parity-sem --with-conformance` **0 lệch**.
+
+### VD-845 — Chốt kế hoạch bàn giao Agent 2 hướng tới `v0.5.0 → v0.6.0 → v1.0.0` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: hoàn tất nửa đầu Pha 1 (`ST-806..810`); chủ dự án duyệt lộ trình 4 pha (*Core →
+  Cú pháp & Công thái học → Hiệu năng → Thư viện & Ứng dụng*) và yêu cầu đóng gói kế hoạch thực thi
+  chi tiết cho Agent 2 tiếp tục tới bản phát hành tiếp theo.
+- **Quyết định**: ban hành [`agent/KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md)
+  quy định cụ thể từng lát `ST-811..826` cho ứng viên `v0.5.0` (Sóng C-4 + E-1..E-4 trên `VBC1 v2`),
+  checklist Pre-Freeze phát hành `v0.5.0` (tag/release vẫn giữ PAUSED tới khi chủ dự án mở khoá),
+  và lộ trình hậu `v0.5.0` (`ST-827..840`, Pha 3 Hiệu năng + Pha 4 Thư viện sản xuất).
+- **Bằng chứng**: `vis-docs-check` OK; `vis-state-check` OK; `report-check` PASS (`R159`).
