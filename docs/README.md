@@ -23,6 +23,7 @@
 | [`huong-dan-api-validate.md`](huong-dan-api-validate.md) | Hướng dẫn validate JSON đầu vào: `{error, field}`, 400/422/201, trim/độ dài/miền, curl, bẫy. |
 | [`huong-dan-http-router.md`](huong-dan-http-router.md) | Hướng dẫn HTTP server nhiều tuyến: khớp `method`/`path`, tham số `:id`, 405/`Allow`, 404 JSON, middleware log, bẫy. |
 | [`huong-dan-http-cache.md`](huong-dan-http-cache.md) | Hướng dẫn cache HTTP: ETag SHA-256, `If-None-Match`/`*`, 304, `Cache-Control`/`Vary`, bẫy. |
+| [`huong-dan-log-cau-truc.md`](huong-dan-log-cau-truc.md) | Hướng dẫn log có cấu trúc: mức/env, text/JSON, timestamp + `request_id`, `jq`, job/systemd, bẫy. |
 | [`huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md) | Hướng dẫn đầu-cuối nhập CSV vào SQLite: upsert theo khoá, một transaction, rollback, kiểm thử shell, bẫy. |
 | [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md) | Hướng dẫn migration SQLite: bảng `migration`, transaction, idempotent, baseline DB cũ, bẫy. |
 | [`huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md) | Hướng dẫn chạy việc định kỳ: fixed-delay vs fixed-rate, khoá `fs.mkdir` chống chồng, systemd timer/cron, bẫy. |

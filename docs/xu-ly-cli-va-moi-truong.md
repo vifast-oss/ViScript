@@ -96,6 +96,9 @@ Bốn mức `debug/info/warn/error` + `log.with_fields(mức, thông điệp, ma
 **stderr** và trả `Result[(), Error]`. Mặc định mức `info` (ẩn `debug`); đổi bằng
 `VIS_LOG_LEVEL=debug|off`, đổi định dạng bằng `VIS_LOG_FORMAT=text|json`. Không có timestamp.
 
+Log có cấu trúc (timestamp + `request_id`, `jq`, job/systemd):
+[`huong-dan-log-cau-truc.md`](huong-dan-log-cau-truc.md).
+
 ```python
 use std.log
 
