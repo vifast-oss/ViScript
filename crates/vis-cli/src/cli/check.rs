@@ -698,7 +698,12 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     }
     // **ST-780a (VD-814)**: `--lang vi|en|ja` chọn ngôn ngữ cho `cause`/`fix`; chỉ đi với
     // `--with-help` (chẩn đoán `message` vẫn là sổ mã tiếng Việt).
-    let mut lang = Lang::Vi;
+    // **ST-785**: `VIS_LANG=vi|en|ja` là mặc định cho `cause`/`fix` (như `vis explain`,
+    // VD-730); `--lang` thắng env; giá trị lạ bỏ qua, không làm hỏng CLI.
+    let mut lang = std::env::var("VIS_LANG")
+        .ok()
+        .and_then(|v| Lang::parse(&v))
+        .unwrap_or(Lang::Vi);
     if let Some(i) = args.iter().position(|a| a == "--lang") {
         if !with_help {
             eprintln!("vis check: `--lang` chỉ dùng cùng `--with-help`");

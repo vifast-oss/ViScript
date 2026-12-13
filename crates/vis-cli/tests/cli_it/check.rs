@@ -688,3 +688,51 @@ fn check_json_with_help_them_cause_fix() {
     assert!(stderr(&sai).contains("--json"), "{}", stderr(&sai));
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-785** — `VIS_LANG=vi|en|ja` là mặc định cho cause/fix của `check --with-help` (như
+/// `vis explain`); `--lang` thắng env; env lạ rơi về vi.
+#[test]
+fn check_with_help_vis_lang_env_va_co_flag() {
+    use std::process::Command;
+    let d = tmp_dir("withhelp-env");
+    let p = d.join("a.vis");
+    std::fs::write(&p, "const A = 1\n").expect("ghi");
+    let chay = |env_lang: &str, extra: &[&str]| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+        c.env("VIS_LANG", env_lang)
+            .args(["check", "--json", "--with-help"])
+            .args(extra)
+            .arg(&p);
+        c.output().expect("chạy vis")
+    };
+    let en = chay("en", &[]);
+    assert_eq!(en.status.code(), Some(1), "{}", stderr(&en));
+    let en_out = stdout(&en);
+    assert!(en_out.contains("omits the type"), "{en_out}");
+    assert!(
+        en_out.contains("`const` cần ghi kiểu"),
+        "message vẫn tiếng Việt: {en_out}"
+    );
+    let ja = chay("ja", &[]);
+    assert_eq!(ja.status.code(), Some(1), "{}", stderr(&ja));
+    assert!(
+        stdout(&ja).contains("型"),
+        "VIS_LANG=ja phải có cause tiếng Nhật: {}",
+        stdout(&ja)
+    );
+    let vi = chay("en", &["--lang", "vi"]);
+    assert_eq!(vi.status.code(), Some(1), "{}", stderr(&vi));
+    assert!(
+        stdout(&vi).contains("thiếu kiểu"),
+        "`--lang vi` phải thắng VIS_LANG=en: {}",
+        stdout(&vi)
+    );
+    let la = chay("xx", &[]);
+    assert_eq!(la.status.code(), Some(1), "{}", stderr(&la));
+    assert!(
+        stdout(&la).contains("thiếu kiểu"),
+        "VIS_LANG lạ phải rơi về vi: {}",
+        stdout(&la)
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}

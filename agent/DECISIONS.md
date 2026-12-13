@@ -10724,3 +10724,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bằng chứng**: 3 ca `st784_*` chạy **cả hai** engine (`range_mo`, `lambda_tra_record`,
   `noi_suy_chuoi_escape`); `gate --fast` PASS; `VIS_DIFF_N=100000` **lech=0**; `vis fmt --check`
   test+vi-du 0 tệp cần sửa; `vis-state-check` OK; `test/report/check_report.py` PASS.
+
+### VD-819 — ST-785: `VIS_LANG` cho `check --with-help` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `vis explain` đã nhận `VIS_LANG` từ VD-730, nhưng `vis check --json --with-help`
+  (nguồn cause/fix cho editor/CI) vẫn mặc định `vi` trừ khi truyền `--lang`. Cùng một bộ mã, hai
+  cách cấu hình ngôn ngữ khác nhau.
+- **Quyết định**: `VIS_LANG=vi|en|ja` là **mặc định** cho `cause`/`fix` của `check --with-help`;
+  `--lang` thắng env; giá trị lạ **fallback** `vi` (không làm hỏng CLI). `message` vẫn tiếng Việt
+  (không dịch câu chi tiết runtime) và `vis run` không đổi — đúng phạm vi đã chốt ở
+  `chan-doan-da-ngu.md` §3–§4.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; schema JSON `diagnostics[]`; đầu ra khi
+  không có cờ/env.
+- **Bằng chứng**: `cli_it::check::check_with_help_vis_lang_env_va_co_flag` (en/ja, `--lang vi`
+  thắng env, env lạ fallback vi, message vẫn Việt); docs `cli.md` §2 + `chan-doan-da-ngu.md`;
+  `gate --fast` PASS.

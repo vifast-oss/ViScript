@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-764` · **Pha A xong · ST-557..784 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 417/27 module · `1319` QUEUE (cuối `ST-784` DONE) · cổng `VD-289` phát triển kiến trúc)**
+# Trạng thái hiện hành ViScript (`VD-764` · **Pha A xong · ST-557..785 ĐÃ ĐÓNG · tag/release PAUSED · API-STD 417/27 module · `1320` QUEUE (cuối `ST-785` DONE) · cổng `VD-289` phát triển kiến trúc)**
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.

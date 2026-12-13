@@ -134,6 +134,10 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 > Vẫn **không mở `VIS_LANG`** cho chẩn đoán runtime: câu chi tiết ghép tại chỗ chưa có
 > `MsgId` + tham số, mở sớm sẽ ra bản dịch nửa Việt nửa Anh (xem §3–§4).
 
+> **Cập nhật 2026-12-13 (ST-785/VD-819):** `VIS_LANG=vi|en|ja` cũng là **mặc định** cho
+> `cause`/`fix` của `vis check --json --with-help` (cùng nội dung `vis explain --long`);
+> `--lang` thắng env, env lạ fallback `vi`; `message` vẫn tiếng Việt, `vis run` không đổi.
+
 ## 7. Lỗi **ứng dụng** của bạn: mẫu đa ngữ (khác chẩn đoán biên dịch)
 
 Câu hỏi “mã lỗi cấu hình được ngôn ngữ” thường áp cho **lỗi do ứng dụng của bạn sinh ra**

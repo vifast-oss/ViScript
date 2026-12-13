@@ -71,8 +71,8 @@ Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra c�
 
 `--json --with-help` (ST-777, mở rộng ST-780) thêm `cause`/`fix` — **Nguyên nhân**/**Cách sửa**
 của sổ mã cho **30 mã hay gặp** (`VS0101`…`VS0702`, cùng nội dung `vis explain --long`).
-`--lang vi|en|ja` chọn ngôn ngữ cho `cause`/`fix` (mặc định `vi`; `message` vẫn là câu ngắn
-tiếng Việt, mã `VSxxxx` không đổi). Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu
+`--lang vi|en|ja` chọn ngôn ngữ cho `cause`/`fix` (mặc định `vi`, hoặc `VIS_LANG` — ST-785;
+`message` vẫn là câu ngắn tiếng Việt, mã `VSxxxx` không đổi). Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu
 ra giữ nguyên byte:
 
 ```json
@@ -272,8 +272,9 @@ vis explain --list --json
 ```
 
 - 57 mã có câu vi/en/ja; `--lang` (kể cả `all`) chỉ áp cho `vis explain`.
-- `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680); `--lang` thắng
-  env, giá trị lạ bỏ qua. Biến này **không** đổi chẩn đoán của `vis check`/`vis run`.
+- `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680) và `cause`/`fix` của
+  `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Biến này
+  **không** đổi `message` chẩn đoán (luôn tiếng Việt) hay chẩn đoán của `vis run`.
 - `--lang all` với một mã in 3 dòng; với `--list` chia 3 khối `# vi`/`# en`/`# ja`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;

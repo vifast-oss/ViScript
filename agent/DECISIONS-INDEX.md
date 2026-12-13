@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-818`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-819`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **807** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **808** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -821,3 +821,4 @@
 | VD-816 | ST-782: hướng dẫn log có cấu trúc (Agent 0, 2026-12-13) | đã chốt | 10669 |
 | VD-817 | ST-783: đợt ổn định ngôn ngữ (Agent 0, 2026-12-13) | đã chốt | 10676 |
 | VD-818 | ST-784: range mở, lambda trả record, nội suy escape, nhãn bench (Agent 0, 2026-12-13) | đã chốt | 10706 |
+| VD-819 | ST-785: `VIS_LANG` cho `check --with-help` (Agent 0, 2026-12-13) | đã chốt | 10728 |
