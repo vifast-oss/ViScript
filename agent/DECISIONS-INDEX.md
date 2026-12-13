@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-829`, 2026-12-13). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-830`, 2026-12-13). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **818** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **819** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -832,3 +832,4 @@
 | VD-827 | ST-793: `list.min_max` + `map.values_sorted` (Agent 0, 2026-12-13) | đã chốt | 10847 |
 | VD-828 | ST-794: `50%` trước so sánh + gợi ý `from … import` (Agent 0, 2026-12-13) | đã chốt | 10862 |
 | VD-829 | ST-795: nội suy dạng escape `\"…\"` (Agent 0, 2026-12-13) | đã chốt | 10875 |
+| VD-830 | ST-796: `[diagnostics] lang` cho `vis explain` (Agent 0, 2026-12-13) | đã chốt | 10889 |

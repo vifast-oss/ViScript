@@ -175,10 +175,11 @@ fn main() -> ExitCode {
             // `vis explain`; `--lang` thắng env; giá trị lạ **bỏ qua** (không làm hỏng CLI).
             // Chỉ ảnh hưởng `explain` — chẩn đoán runtime vẫn tiếng Việt (xem
             // `docs/chan-doan-da-ngu.md`).
-            let mut lang = std::env::var("VIS_LANG")
-                .ok()
-                .and_then(|v| Lang::parse(&v))
-                .unwrap_or(Lang::Vi);
+            let env_lang = std::env::var("VIS_LANG").ok().and_then(|v| Lang::parse(&v));
+            let mut lang = env_lang.unwrap_or(Lang::Vi);
+            // **ST-796**: `[diagnostics] lang` trong `vis.toml` là mặc định cấp dự án cho
+            // `explain` nếu không có `--lang`/`VIS_LANG` (CLI > env > tệp > vi).
+            let mut lang_cli = false;
             // **ST-631 (VD-697)**: `--lang all` in cùng một mã (hoặc toàn sổ) bằng cả
             // vi/en/ja; mặc định và `--lang vi|en|ja` giữ nguyên từng byte.
             let mut all_lang = false;
@@ -214,6 +215,7 @@ fn main() -> ExitCode {
                         Some(v) => match Lang::parse(v) {
                             Some(l) => {
                                 lang = l;
+                                lang_cli = true;
                                 i += 1; // bỏ qua giá trị ngôn ngữ
                             }
                             None => {
@@ -235,6 +237,12 @@ fn main() -> ExitCode {
                     a => ma = Some(a.to_string()),
                 }
                 i += 1;
+            }
+            // **ST-796**: chưa có `--lang`/`VIS_LANG` ⇒ thử `[diagnostics] lang` của dự án.
+            if !lang_cli && !all_lang && env_lang.is_none() {
+                if let Some(l) = lang_tu_vis_toml() {
+                    lang = l;
+                }
             }
             if let Some(q) = tim.as_ref() {
                 if list || long || ma.is_some() {
@@ -445,4 +453,13 @@ fn main() -> ExitCode {
         }
         _ => usage(),
     }
+}
+
+/// **ST-796** — `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại (parent-walk của
+/// `doc_vis_toml`); lỗi đọc/parse bị bỏ qua để không làm hỏng `vis explain`.
+fn lang_tu_vis_toml() -> Option<Lang> {
+    let (_, t) = vis_pkg::pkg::vis_toml::doc_vis_toml(std::path::Path::new("."))
+        .ok()
+        .flatten()?;
+    t.diag_lang.as_deref().and_then(Lang::parse)
 }

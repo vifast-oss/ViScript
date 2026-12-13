@@ -140,9 +140,10 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 > `cause`/`fix` của `vis check --json --with-help` (cùng nội dung `vis explain --long`);
 > `--lang` thắng env, env lạ fallback `vi`; `message` vẫn tiếng Việt, `vis run` không đổi.
 
-> **Cập nhật 2026-12-13 (ST-792/VD-826):** `[diagnostics] lang = "vi"|"en"|"ja"` trong `vis.toml`
-> là mặc định **cấp dự án** cho `cause`/`fix` của `check --json --with-help`; thứ tự
-> `--lang` > `VIS_LANG` > `vis.toml` > `vi`. `message` vẫn tiếng Việt và `vis run` không đổi.
+> **Cập nhật 2026-12-13 (ST-792/VD-826, ST-796/VD-830):** `[diagnostics] lang = "vi"|"en"|"ja"`
+> trong `vis.toml` là mặc định **cấp dự án** cho `cause`/`fix` của `check --json --with-help`
+> và cho `explain`; thứ tự `--lang` > `VIS_LANG` > `vis.toml` > `vi`. `message` vẫn tiếng Việt
+> và `vis run` không đổi.
 
 ## 7. Lỗi **ứng dụng** của bạn: mẫu đa ngữ (khác chẩn đoán biên dịch)
 

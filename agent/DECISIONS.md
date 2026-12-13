@@ -10885,3 +10885,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   chưa mở.
 - **Không đổi**: cú pháp/SPEC, `VBC1`, `Value`; dạng trần (ST-786) giữ nguyên.
 - **Bằng chứng**: `st795_noi_suy_chuoi_escape_trong_ngoac` (hai engine); `gate --fast` PASS.
+
+### VD-830 — ST-796: `[diagnostics] lang` cho `vis explain` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: ST-792 mới áp `[diagnostics] lang` cho `check --with-help`; `vis explain` (đường
+  tra mã hay dùng) vẫn chỉ nhận `--lang`/`VIS_LANG`, nên dự án chốt ngôn ngữ vẫn phải đặt env.
+- **Quyết định**: khi `--lang` vắng và `VIS_LANG` không đặt/không hợp lệ, `explain` đọc
+  `[diagnostics] lang` từ `vis.toml` gần **thư mục hiện tại** (parent-walk `doc_vis_toml`, lỗi bỏ
+  qua); thứ tự **`--lang` > `VIS_LANG` > `vis.toml` > `vi`**. `--lang all` không bị ảnh hưởng.
+- **Không đổi**: nội dung sổ mã/`API-CODES`, schema JSON, `check --with-help`, `message` runtime.
+- **Bằng chứng**: `cli_it::explain::explain_doc_toml_lang` (toml en, env ja thắng, `--lang vi`
+  thắng); `gate --fast` PASS.

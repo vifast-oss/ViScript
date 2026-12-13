@@ -273,8 +273,10 @@ vis explain --list --json
 
 - 57 mã có câu vi/en/ja; `--lang` (kể cả `all`) chỉ áp cho `vis explain`.
 - `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680) và `cause`/`fix` của
-  `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Biến này
-  **không** đổi `message` chẩn đoán (luôn tiếng Việt) hay chẩn đoán của `vis run`.
+  `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
+  env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
+  (`explain`: ST-796; `check`: ST-792). Biến này **không** đổi `message` chẩn đoán (luôn tiếng
+  Việt) hay chẩn đoán của `vis run`.
 - `--lang all` với một mã in 3 dòng; với `--list` chia 3 khối `# vi`/`# en`/`# ja`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;

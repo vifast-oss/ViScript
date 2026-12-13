@@ -369,3 +369,53 @@ fn explain_search_theo_tu_khoa() {
     let (code, _) = vis(&["explain", "--search", "chia", "VS0502"]);
     assert_eq!(code, 2);
 }
+
+/// **ST-796** — `[diagnostics] lang` trong `vis.toml` là mặc định của `explain`; `VIS_LANG`
+/// và `--lang` thắng; tệp lạ/không có ⇒ `vi`.
+#[test]
+fn explain_doc_toml_lang() {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    let d = std::env::temp_dir().join(format!(
+        "vis-explain-toml-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|x| x.as_nanos())
+            .unwrap_or(0)
+    ));
+    std::fs::create_dir_all(&d).expect("tạo thư mục tạm");
+    std::fs::write(
+        d.join("vis.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[diagnostics]\nlang = \"en\"\n",
+    )
+    .expect("ghi vis.toml");
+    let chay = |extra: &[&str], env_lang: Option<&str>| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+        c.current_dir(&d)
+            .env_remove("VIS_LANG")
+            .args(["explain", "--long"])
+            .args(extra)
+            .arg("VS0204");
+        if let Some(e) = env_lang {
+            c.env("VIS_LANG", e);
+        }
+        let o = c.output().expect("chạy vis explain");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+        )
+    };
+    let (c, en) = chay(&[], None);
+    assert_eq!(c, 0, "{en}");
+    assert!(en.contains("omits the type"), "vis.toml lang=en: {en}");
+    let (c, ja) = chay(&[], Some("ja"));
+    assert_eq!(c, 0, "{ja}");
+    assert!(ja.contains("型"), "VIS_LANG=ja phải thắng vis.toml: {ja}");
+    let (c, vi) = chay(&["--lang", "vi"], None);
+    assert_eq!(c, 0, "{vi}");
+    assert!(
+        vi.contains("thiếu kiểu"),
+        "--lang vi phải thắng vis.toml: {vi}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
