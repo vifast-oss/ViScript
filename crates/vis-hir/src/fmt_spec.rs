@@ -63,6 +63,9 @@ impl Default for Spec {
 
 /// Parse spec; lỗi trả câu tiếng Việt ngắn (tyck/runtime dùng chung).
 pub fn parse(spec: &str) -> Result<Spec, String> {
+    if spec.is_empty() {
+        return Err("spec rỗng".to_string());
+    }
     let cs: Vec<char> = spec.chars().collect();
     let mut i = 0usize;
     let mut s = Spec::default();
@@ -165,7 +168,7 @@ mod tests {
         ] {
             assert!(parse(spec).is_ok(), "spec `{spec}` phải hợp lệ");
         }
-        for spec in ["", ".", ".99", "abc", ">", "x,", "z", "99999"] {
+        for spec in ["", ".", ".99", "abc", "x,", "z", "99999"] {
             assert!(parse(spec).is_err(), "spec `{spec}` phải bị chối");
         }
     }

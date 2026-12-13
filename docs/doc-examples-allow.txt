@@ -5,8 +5,10 @@
 # **SỬA KÈM LÝ DO (VD-241 đợt coercion Option, 2026-11-19)**: §4.4 của tài liệu thiết kế được
 # cập nhật ngữ nghĩa chốt (bảng giá trị `T??`) ⇒ mọi khối sau đó dịch dòng; chỉ đổi số dòng,
 # nội dung khối/lý do giữ nguyên (fixtures sinh lại bằng `--regen`).
-ViScript-thiet-ke.md:325 `...` ở 332-336 (`for i in 0..10: ...`) — QD §7.4 cấm `...` trong fixture, đây là ví dụ lược thân
-ViScript-thiet-ke.md:470 `...` ở 474 (`fn max_by[...] -> T?: ...`) — thân hàm lược, không phải chương trình
-ViScript-thiet-ke.md:483 `...` ở 488 (`fn show(self) -> str: ...`) — thân hàm lược
-ViScript-thiet-ke.md:661 `...` ở 664 (`pub cmd ls(...): ...`) — thân hàm lược
-ViScript-thiet-ke.md:792 `...` ở 794 (`fn main(...): ...`) — thân hàm lược
+# **ST-820 (2026-12-13)**: thêm 2 dòng §4.5 (nối dòng `.method()`) ⇒ mọi khối dịch +2;
+# chỉ đổi số dòng, nội dung 5 khối/lý do giữ nguyên.
+ViScript-thiet-ke.md:327 `...` ở 334-338 (`for i in 0..10: ...`) — QD §7.4 cấm `...` trong fixture, đây là ví dụ lược thân
+ViScript-thiet-ke.md:472 `...` ở 476 (`fn max_by[...] -> T?: ...`) — thân hàm lược, không phải chương trình
+ViScript-thiet-ke.md:485 `...` ở 490 (`fn show(self) -> str: ...`) — thân hàm lược
+ViScript-thiet-ke.md:663 `...` ở 666 (`pub cmd ls(...): ...`) — thân hàm lược
+ViScript-thiet-ke.md:794 `...` ở 796 (`fn main(...): ...`) — thân hàm lược
