@@ -241,7 +241,8 @@ scp psvn:vislogs/release-v0.5.0/stage/windows-x64/vis-0.5.0-x86_64-pc-windows-ms
 
 Chạy lắp lại lên `--out` đã tồn tại cần xoá thư mục cũ hoặc thêm `--force`.
 Assembler kiểm sha/size khớp channel, ruột archive, Identity + closure của
-`.vsix`, date; **không** sửa `date` tay, không tự sinh/sửa `SHA256SUMS`.
+`.vsix`, date; người chạy **không** sửa `date` tay, không tự sinh/sửa
+`SHA256SUMS` (assembler tự sinh file này rồi `sha256sum -c` ở trên tự đối chiếu).
 
 ## 7. Tag + GitHub Release (đủ 13, thành Latest)
 
