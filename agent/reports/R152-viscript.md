@@ -45,6 +45,14 @@
 - `use .util` là đường dẫn **tương đối** (không thành `/util`); `./util.vis` vẫn là tệp.
 - BOM UTF-8 đầu tệp được bỏ qua (không còn `VS0103`).
 
+### 2.4. Lát nối `ST-784` (`VD-818`)
+- Range **mở** `18..`: `TestRange` giữ định dạng, `u32::MAX` = sentinel “vô cực”; codegen/verifier/
+  VM/interp xử lý đối xứng ⇒ `match 20: 18..` khớp ở **cả hai** engine.
+- Lambda trả record `(x: int) -> {a: int} => {a: x}`: `at_lambda` quét type theo độ sâu ngoặc.
+- Nội suy `{f(\"abc\")}` và `:` trong chuỗi: `split_spec`/`tach_spec` bỏ qua literal, lowerer giải
+  mã escape của chuỗi ngoài trên mảnh.
+- `bin/vis-bench`: cột `interp` truyền `--interp` thật (trước đây VM-vs-VM).
+
 ## 3. Bằng chứng
 
 - `./vis-dev gate --fast`: **PASS** (check + L0; `vi-du-smoke 256/256`).
@@ -60,11 +68,33 @@
   `vs_interp.rs`, `fuzz_mutate.rs`).
 - Không đổi: `API-STD 417/27`, `API-CODES 57`, `VBC1 VERSION 2`, `Value` 32 B, 0 dependency mới.
 
+## 5. Cổng và kiểm chứng
+
+- `./vis-dev gate --fast` **PASS** sau mỗi lát; `vis-state-check` OK.
+- `VIS_DIFF_N=100000 ./bin/vis-diff`: `lech=0` (93.640 ca chạy).
+- `vis fmt --check --stat test vi-du`: 0 tệp cần sửa.
+- Báo cáo JSON phủ **đủ** mọi hàng `agent/QUEUE.md` (1319 hàng; ST-783/784 DONE) theo
+  `test/report/check_report.py`.
+
 ## 4. Chưa làm trong lát này (ghi nợ, không hạ chuẩn)
 
-- Range mở `18..`/`..x` (interp + mã hoá `TestRange` cần sentinel — đổi VBC1 hoặc mã hoá riêng).
-- `p"…"` tài liệu nói có escape nhưng mã không — **chỉ Agent 0 sửa SPEC-lex/SPEC**.
-- Nội suy chứa chuỗi escape `{f(\"abc\")}` và `{if …: …}` (tách `:spec` tại `:` của `if`) — cần
-  scanner nội suy hiểu string/escape, vá trung bình.
-- Lambda trả record `(x) -> {a: int} => …`; `spawn 1`; `..xs` varargs; `1.2_3`; `use .util` mở rộng
-  nhiều tầng — ưu tiên thấp, ghi ở audit.
+- Range **mở phía dưới** `..x` (văn phạm hiện chỉ có `lo..`), `p"…"` tài liệu nói có escape nhưng mã
+  không — **chỉ Agent 0 sửa SPEC-lex/SPEC**.
+- Nội suy chứa `}` **bên trong** chuỗi lồng (`{f("a}b")}`) vẫn cần scanner nội suy hiểu string;
+  `{if …: …}` bị `tach_spec` cắt tại `:` của `if` (phần lớn ca đã có test).
+- `spawn 1` (SPEC ghi `'spawn' postfix` nhưng parser đòi call), `..xs` varargs, `1.2_3`; generic bound
+  `[T: Show]` được nhận rồi bỏ im lặng — ưu tiên thấp, ghi ở audit.
+
+## 5. Cổng và kiểm chứng
+
+- `./vis-dev gate --fast` **PASS** sau mỗi lát; `vis-state-check` OK.
+- `VIS_DIFF_N=100000 ./bin/vis-diff`: `lech=0` (93.640 ca chạy).
+- `vis fmt --check --stat test vi-du`: 0 tệp cần sửa.
+- Báo cáo JSON phủ **đủ** mọi hàng `agent/QUEUE.md` (1319 hàng; ST-783/784 DONE) theo
+  `test/report/check_report.py`.
+
+## 6. Kế tiếp
+
+- Tiếp tục vá các mục audit còn lại (nội suy chứa `}` trong chuỗi, `..x`, generic bound, `spawn`)
+  khi có bằng chứng hồi quy rõ; không đổi đặc tả nếu chưa có quyết định A0.
+- Ưu tiên thư viện thường dùng + tài liệu sử dụng chi tiết sau khi danh sách lỗi ngôn ngữ cạn.
