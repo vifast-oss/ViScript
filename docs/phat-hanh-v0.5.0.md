@@ -75,6 +75,7 @@ chạy nguyên văn trên `ps`:
 
 ```sh
 set -eo pipefail
+unset VIS_GATE_WINDOWS_ALLOW_HEAD_MISMATCH VIS_GATE_WINDOWS_LOG VIS_GATE_MACOS_LOG
 rm -f /home/ps/vislogs/release-v0.5.0/gate-macos-full.log   # log macOS bị append qua các lần chạy — bắt đầu từ rỗng
 VIS_GATE_MACOS_LOG=/home/ps/vislogs/release-v0.5.0/gate-macos-full.log ./bin/vis-gate-macos --full
 ./bin/vis-gate-windows --full 2>&1 | tee /home/ps/vislogs/release-v0.5.0/gate-windows-full.log
