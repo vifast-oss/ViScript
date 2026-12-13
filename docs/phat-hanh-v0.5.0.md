@@ -19,7 +19,7 @@ git fetch origin
 git checkout main
 git pull --ff-only origin main
 # Kiểm marker (đừng grep chuỗi trần — comment trong code_action.rs vẫn nhắc tên hàm cũ):
-test -f crates/vis-lsp/src/features/code_action.rs
+test -f crates/vis-lsp/src/features/code_action.rs && test -r crates/vis-lsp/src/features/code_action.rs
 if grep -q "fn quickfix_match" crates/vis-lsp/src/features/code_action.rs; then
   echo "ST-827 chưa vào main"; exit 1
 fi
@@ -45,7 +45,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 `agent/STATE.md` (danh sách `file:line` đầy đủ: `R160` §6 mục 10).
 
 - Commit nhãn bằng `[ST-00]` rồi `git push origin main`; **sau đó** chốt ứng viên đóng băng:
-  `FROZEN=$(git rev-parse HEAD)` và ghi bền `mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA`
+  `FROZEN=$(git rev-parse HEAD)` và ghi bền `mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA`
   (biến shell không sống qua các máy/phiên khác). Mọi build/gate/tag từ đây dùng đúng
   `$FROZEN` đọc từ file đó (thiếu bước này, tag có thể thiếu commit nhãn hoặc lệch HEAD đã gate).
 - **Không** bump lại version: workspace/`package.json` đã là `0.5.0`.
@@ -115,6 +115,7 @@ Mỗi host (thay `<host>`/`<triple>`/`<ext>`/`<exe-suffix>` bằng giá trị c�
 (**buộc** `--features net-sig`; thiếu ⇒ HTTPS fail-closed, chỉ lộ ở smoke bước 8):
 
 ```sh
+set -e
 unset CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER RUSTUP_TOOLCHAIN RUSTC VIS_RELEASE_CLI_MANIFEST
 test -z "${CARGO_TARGET_DIR:-}" && test -z "${CARGO_BUILD_TARGET:-}" && test -z "${RUSTFLAGS:-}" && test -z "${RUSTUP_TOOLCHAIN:-}"
 S=$HOME/vislogs/release-v0.5.0/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64 (trên ps: /home/ps/vislogs/…)
@@ -148,14 +149,17 @@ lẫn `cargo build` (trước đó `rustup target add x86_64-apple-darwin`); g�
   thư mục mới, không chép channel cũ vào stage. Date 4 host được lắp vào cuối ngày
   phải thống nhất một ngày UTC; lệch ngày ⇒ assembler dừng. Phục hồi tường minh:
   gán lại `S=$HOME/vislogs/release-v0.5.0/stage/<host-lệch>` cho đúng máy của host đó,
-  khẳng định `test -n "$S" && test -d "$S"`, rồi
-  `rm -rf "$S/pack" "$S/channel-stable.json"` ở **từng host lệch** (xoá cả bản
+  khẳng định nó đúng mẫu stage của chính host đó
+  (`case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/*) ;; *) exit 1;; esac`),
+  rồi `rm -rf "$S/pack" "$S/channel-stable.json"` ở **từng host lệch** (xoá cả bản
   trong pack lẫn bản đã chép lên stage root — chỉ xoá một bản thì assembler vẫn
   đọc bản cũ), rồi pack lại **cùng ngày UTC** với các host còn lại (gồm cả bước
   `cp` channel về `$S/`). Nếu hôm nay đã khác ngày chung của các host còn lại
   thì pack lại **cả 4 host** trong cùng ngày UTC mới. `vis-release` giữ nguyên
   `date` thật của channel cùng version nên không xoá file cũ thì pack lại
-  không đổi được ngày. Không bao giờ sửa `date` bằng tay.
+  không đổi được ngày. Không bao giờ sửa `date` bằng tay. Host `windows-x64`
+  phục hồi trên `psvn` (xoá trong Git Bash) rồi chép lại channel mới về `ps`
+  như Bước 6.
 
 ## 5. Pack VSIX (trên `mps` — máy có npm; bắt buộc `npm install` trước)
 
