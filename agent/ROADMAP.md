@@ -7,7 +7,7 @@
 
 ## 1. Mốc hiện hành
 
-- **`main`**: **R160** — Sóng E `ST-811..826` DONE; `1361` hàng QUEUE (cuối `ST-826` DONE); API-STD 419/27; tag/release PAUSED. Mốc R147 trước đó: **`fs.remove_dir`/`fs.remove_all`** (API-STD 340→342, ST-557, openat + symlink test); **bốn FastOp RAM**: trim bitmap (22→8 ms, F3), `?? const` (opt-bench −15%, F4), gộp 10 lệnh mapbench (16→5 ms, F5), gộp 18 lệnh map_lookup (21→12 ms, F6), gộp 13 lệnh opt-bench (17→9 ms, F7); parity `first/last/get` + docs 342.
+- **`main`**: **R160** — Sóng E `ST-811..826` DONE; `1361` hàng QUEUE (cuối `ST-826` DONE); API-STD 419/27; tag/release PAUSED. Mốc R147 trước đó: **`fs.remove_dir`/`fs.remove_all`** (API-STD 340→342, ST-557, openat + symlink test); **năm FastOp RAM (F3–F7)**: trim bitmap (22→8 ms, F3), `?? const` (opt-bench −15%, F4), gộp 10 lệnh mapbench (16→5 ms, F5), gộp 18 lệnh map_lookup (21→12 ms, F6), gộp 13 lệnh opt-bench (17→9 ms, F7); parity `first/last/get` + docs 342.
 - **Sóng 113 (`ST-425..427`)**: mặc định `vis run`/`vis test` dùng VM (+cache); `--interp` escape hatch; `vis run -e`; tự định tuyến tệp; shebang; phát hành `v0.1.1`.
 - **Sóng 114 (`VD-509`, `plan/perf-v5`)**: `str.replace` scalar, `json` bọc tại chỗ, `sort_by` `KhoaVec`; geomean 4 bài −4,1%.
 - **Sóng 115 (`VD-510`, `plan/perf-v6`)**: `sieve` −33,9%, `set_ops` −13,1%, `json` −0,8…−2,4%, `str` không vá; 10 bài geomean −6,2%; `gate --fast` PASS + `vis-diff 100k lech=0`.

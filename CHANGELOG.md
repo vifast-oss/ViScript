@@ -5,6 +5,8 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## v0.5.0 — 2026-12-14 (chưa phát hành; tag/release PAUSED theo `VD-600`/`VD-640`; API-STD 419/27; dự kiến 13 asset khi mở khoá)
 
+> Số `VD-850..857` dưới đây **dự kiến**, chờ Agent 0 ghi chính thức vào `agent/DECISIONS.md`.
+
 - **`list[float]` rỗng `.sum()`** (`ST-811`): trả `0.0` qua remap nội bộ `$sum_float`;
   ghi ngược `push` chỉ ở câu lệnh độc lập (K3); `VBC1` giữ `VERSION = 2`.
 - **`const` nâng `Option` một lớp** (`ST-812`): `const X: T? = value` chạy tyck/interp/

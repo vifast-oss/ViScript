@@ -19,7 +19,7 @@ Ba quy ước dễ nhầm:
 - `vis <tệp.vis>` tương đương `vis run <tệp.vis>`.
 - Mọi thứ **sau `--`** là đối số của chương trình, không phải cờ của `vis`.
 - Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler), `main` trả `Result.Err`, test đỏ hoặc `fmt --check` cần sửa;
-  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`, thường là `2`); `3` không cưỡng chế được sandbox kernel; `101` trap
+  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`, là `2`); `3` không cưỡng chế được sandbox kernel; `101` trap
   runtime; `130` Ctrl-C trong REPL.
 
 ## 1. Chạy chương trình
@@ -300,7 +300,7 @@ vis explain --list --json
   all` chia ba khối. Không đi cùng mã/`--list`/`--long` (exit 2).
 - Chẩn đoán của chương trình (`vis check`/`vis run`) đã đọc `--lang`/`VIS_LANG`/`[diagnostics]
   lang` cho các mẫu có `MsgId`; phần chưa có mẫu fallback tiếng Việt. Xem
-  [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) để biết phạm vi. Trap runtime `VS05xx` vẫn tiếng Việt.
+  [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) để biết phạm vi.
 
 ## 11. Mẫu CI tối thiểu
 
