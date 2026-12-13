@@ -144,16 +144,26 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
 ## 8. Smoke sống trên 3 máy
 
 - `ps` (Linux): `T=$(mktemp -d)`; cài one-line (`curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path`),
-  rồi gọi bằng đường dẫn đầy đủ `"$T/bin/vis" --version`, `"$T/bin/vis" run -e 'print(1)'`,
-  `"$T/bin/vis" run --vm -e 'print(2)'` (`--no-modify-path` nên `vis` trần không có trên PATH),
-  rồi **tách riêng** `VISUP_HOME="$T" "$T/bin/visup" update stable` và `VISUP_HOME="$T" "$T/bin/visup" default stable`
-  (visup lấy home từ `VISUP_HOME`, không từ `--home` của installer)
+  rồi **mọi** lệnh `vis`/`visup` đều phải gắn `VISUP_HOME="$T"` — shim chỉ xác định
+  nhà bằng `VISUP_HOME` rồi mới tới `~/.visup`; thiếu tiền tố thì nó rơi về toolchain
+  cũ trên máy và smoke xanh giả:
+  `VISUP_HOME="$T" "$T/bin/vis" --version` **bắt buộc in `vis 0.5.0`**,
+  `VISUP_HOME="$T" "$T/bin/vis" run -e 'print(1)'` in `1`,
+  `VISUP_HOME="$T" "$T/bin/vis" run --vm -e 'print(2)'` in `2`,
+  rồi **tách riêng** `VISUP_HOME="$T" "$T/bin/visup" update stable` và
+  `VISUP_HOME="$T" "$T/bin/visup" default stable`
   (gọi trần/`update 0.5.0` sẽ 404 — xem `docs/VISUP.md`).
-- `psvn` (Windows): `$T = Join-Path $env:TEMP 'vis-smoke'`; `irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1`;
+- `psvn` (Windows): `$T = Join-Path $env:TEMP ('vis-smoke-' + [guid]::NewGuid().ToString('N'))`;
+  xoá `VISUP_HOME` kế thừa (`Remove-Item Env:VISUP_HOME -ErrorAction SilentlyContinue`);
+  `irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1`;
   `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -HomeDir $T -NoModifyPath`;
-  `& "$T\bin\visup.exe" --version` + shim `vis`. 
-- `mps` (macOS): one-line native; `x86_64` qua `arch -x86_64` (bằng chứng Rosetta).
-- Tải lại từ Release và tự kiểm: `gh release download v0.5.0 -D "$T/dl"` rồi `(cd "$T/dl" && sha256sum -c SHA256SUMS)` (12/12).
+  rồi `$env:VISUP_HOME = $T; & "$T\bin\vis.exe" --version` **bắt buộc in `vis 0.5.0`**,
+  `& "$T\bin\visup.exe" --version` in `visup 0.5.0`.
+- `mps` (macOS): như Linux với `T=$(mktemp -d)` và `VISUP_HOME="$T"` trên mọi lệnh
+  `vis`/`visup`, assert `vis 0.5.0`/`visup 0.5.0`; bản `x86_64` qua Rosetta:
+  `arch -x86_64 env VISUP_HOME="$T" "$T/bin/vis" --version` cũng phải in `vis 0.5.0`.
+- Tải lại từ Release và tự kiểm: `gh release download v0.5.0 -R vifast-oss/ViScript -D "$T/dl"`
+  rồi `(cd "$T/dl" && sha256sum -c SHA256SUMS)` (12/12).
   `update stable` qua HTTPS thành công là bằng chứng `net-sig` thật.
 
 Chỉ tuyên bố phát hành xong sau khi smoke 3 máy đều đạt. Dừng ngay nếu: không
