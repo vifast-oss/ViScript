@@ -8,12 +8,12 @@ use vis_diag::{long_help, Lang};
 
 fn usage_check_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json [--with-help]] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]]");
+    s.push_str("dùng: vis check [--syntax] [--no-extern] [--json [--with-help [--lang vi|en|ja]]] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help [--lang vi|en|ja]]]");
     s.push('\n');
     s.push_str("  --stdin: đọc UTF-8 từ stdin, kiểm như một tệp script tên `-`; không nhận tệp; thoát 0 (sạch) / 1 (có chẩn đoán) / 2 (dùng sai, không đọc được hoặc không phải UTF-8)");
     s.push('\n');
     s.push_str(
-        "  --with-help (chỉ với --json): thêm cause/fix cho 20 mã hay gặp (sổ mã, tiếng Việt)",
+        "  --with-help (chỉ với --json): thêm cause/fix cho 30 mã hay gặp; --lang vi|en|ja chọn ngôn ngữ (mặc định vi)",
     );
     s.push('\n');
     s.push_str("  --fix [--dry-run]: áp gợi ý sửa của chương trình (tệp chính + module; cần NFC/LF); --dry-run chỉ liệt kê, thoát 1 nếu còn gợi ý; không đi với --json/--stdin");
@@ -398,19 +398,20 @@ pub(crate) fn run_check_json(
     cho_ngoai: bool,
     kiem_kieu: bool,
     with_help: bool,
+    lang: Lang,
 ) -> ExitCode {
     let kqs: Vec<KetQuaCheck> = args
         .iter()
         .map(|path| check_all(path.as_str(), cho_ngoai, kiem_kieu))
         .collect();
-    xuat_check_json(&kqs, with_help)
+    xuat_check_json(&kqs, with_help, lang)
 }
 
 /// **VD-269**: phần in JSON dùng chung cho đường tệp và `--stdin` (một kết quả ⇒ một tệp `-`).
 /// **ST-326b / #96**: module được `use` ở nhiều đối số chỉ in **một** mục `files` (dedup theo
 /// `rel`, giữ lần gặp đầu); chẩn đoán vẫn lấy từ kết quả đã giới thiệu `rel` đó ⇒ gán đúng `phu`
 /// và không nhân đôi. `ok`/exit (0/1/2) giữ nguyên.
-fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool) -> ExitCode {
+fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool, lang: Lang) -> ExitCode {
     let mut ok = true;
     for kq in kqs {
         // **ST-240 / VD-242 §4 (nợ #180)**: khớp TAP — warning mềm vẫn được phát ra nhưng **không**
@@ -474,7 +475,7 @@ fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool) -> ExitCode {
             // **ST-777a (VD-811)**: khoá **tuỳ chọn** khi có `--with-help` — vắng mặt ở
             // chẩn đoán không có mô tả dài, nên đầu ra cũ (không cờ) **byte-identical**.
             if with_help {
-                if let Some(h) = long_help(x.ma, Lang::Vi) {
+                if let Some(h) = long_help(x.ma, lang) {
                     files.push_str(&format!(
                         ",\"cause\":\"{}\",\"fix\":\"{}\"",
                         json_esc::esc(h.cause),
@@ -525,6 +526,7 @@ fn run_check_stdin(
     kiem_kieu: bool,
     json_ra: bool,
     with_help: bool,
+    lang: Lang,
 ) -> ExitCode {
     if let Some(bad) = con_lai.iter().find(|a| a.starts_with('-')) {
         eprintln!("vis check: không hỗ trợ cờ `{bad}` khi dùng --stdin");
@@ -549,7 +551,7 @@ fn run_check_stdin(
     };
     if json_ra {
         let kq = check_all_stdin(&src, cho_ngoai, kiem_kieu);
-        return xuat_check_json(&[kq], with_help);
+        return xuat_check_json(&[kq], with_help, lang);
     }
     let mut tap = String::from("TAP version 13\n1..1\n");
     let (dong, failed) = match check_stdin(&src, cho_ngoai, kiem_kieu) {
@@ -694,6 +696,22 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
         eprintln!("vis check: `--with-help` chỉ dùng cùng `--json`");
         return usage_check();
     }
+    // **ST-780a (VD-814)**: `--lang vi|en|ja` chọn ngôn ngữ cho `cause`/`fix`; chỉ đi với
+    // `--with-help` (chẩn đoán `message` vẫn là sổ mã tiếng Việt).
+    let mut lang = Lang::Vi;
+    if let Some(i) = args.iter().position(|a| a == "--lang") {
+        if !with_help {
+            eprintln!("vis check: `--lang` chỉ dùng cùng `--with-help`");
+            return usage_check();
+        }
+        match args.get(i + 1).and_then(|v| Lang::parse(v)) {
+            Some(l) => lang = l,
+            None => {
+                eprintln!("vis check: `--lang` cần vi|en|ja");
+                return usage_check();
+            }
+        }
+    }
     // **ST-751a (VD-785)**: `--fix` áp `suggestion`; `--dry-run` chỉ liệt kê.
     let fix = args.iter().any(|a| a == "--fix");
     let dry_run = args.iter().any(|a| a == "--dry-run");
@@ -707,27 +725,24 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     }
     // **VD-269**: `--stdin` là chế độ riêng — không lẫn với đường tệp.
     let stdin_ra = args.iter().any(|a| a == "--stdin");
-    let args: Vec<&String> = args
-        .iter()
-        .filter(|a| {
-            !matches!(
-                a.as_str(),
-                "--no-extern"
-                    | "--syntax"
-                    | "--json"
-                    | "--with-help"
-                    | "--stdin"
-                    | "--fix"
-                    | "--dry-run"
-            )
-        })
-        .collect();
+    let mut loc: Vec<&String> = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--no-extern" | "--syntax" | "--json" | "--with-help" | "--stdin" | "--fix"
+            | "--dry-run" => {}
+            "--lang" => i += 1, // bỏ giá trị ngôn ngữ
+            _ => loc.push(&args[i]),
+        }
+        i += 1;
+    }
+    let args = loc;
     if stdin_ra {
         if fix {
             eprintln!("vis check: `--fix` không đi với `--stdin`");
             return usage_check();
         }
-        return run_check_stdin(&args, cho_ngoai, kiem_kieu, json_ra, with_help);
+        return run_check_stdin(&args, cho_ngoai, kiem_kieu, json_ra, with_help, lang);
     }
     if fix {
         if args.is_empty() {
@@ -749,7 +764,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
             eprintln!("vis check: không hỗ trợ cờ `{bad}`");
             return usage_check();
         }
-        return run_check_json(&args, cho_ngoai, kiem_kieu, with_help);
+        return run_check_json(&args, cho_ngoai, kiem_kieu, with_help, lang);
     }
     if let Some(bad) = args.iter().find(|a| a.starts_with('-')) {
         eprintln!("vis check: không hỗ trợ cờ `{bad}`");

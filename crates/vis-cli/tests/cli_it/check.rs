@@ -654,7 +654,7 @@ fn fix_tu_choi_module_crlf() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// **ST-777a (VD-811)** — `vis check --json --with-help` thêm `cause`/`fix` cho mã có mô tả dài;
+/// **ST-777a (VD-811) / ST-780a (VD-814)** — `--with-help` thêm `cause`/`fix`; `--lang` chọn ngôn ngữ;
 /// không cờ thì JSON **byte-identical**; `--with-help` một mình là lỗi dùng (exit 2).
 #[test]
 fn check_json_with_help_them_cause_fix() {
@@ -668,6 +668,18 @@ fn check_json_with_help_them_cause_fix() {
     assert!(out.contains("\"code\":\"VS0204\""), "{out}");
     assert!(out.contains("\"cause\":\""), "{out}");
     assert!(out.contains("\"fix\":\""), "{out}");
+    let en = run_strs(&["--json", "--with-help", "--lang", "en", f]);
+    assert_eq!(en.status.code(), Some(1), "{}", stderr(&en));
+    let en_out = stdout(&en);
+    assert!(en_out.contains("omits the type"), "{en_out}");
+    assert!(en_out.contains("\"cause\":\""), "{en_out}");
+    let lang_sai = run_strs(&["--json", "--lang", "en", f]);
+    assert_eq!(lang_sai.status.code(), Some(2), "{}", stderr(&lang_sai));
+    assert!(
+        stderr(&lang_sai).contains("--with-help"),
+        "{}",
+        stderr(&lang_sai)
+    );
     let khong = run_strs(&["--json", f]);
     assert_eq!(khong.status.code(), Some(1), "{}", stderr(&khong));
     assert!(!stdout(&khong).contains("\"cause\""), "{}", stdout(&khong));
