@@ -10576,3 +10576,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `--long` (một mã, không đi với `--list`): `vis-diag::long_help` + `long_labels` cho 6 mã hay gặp (`VS0101`, `VS0204`, `VS0301`, `VS0412`, `VS0414`, `VS0604`) với **Nguyên nhân**/**Cách sửa** vi/en/ja; CLI in thêm hai dòng, `--json` thêm `cause`/`fix`, `--lang all` in ba khối; mã chưa có bảng giữ nguyên câu ngắn.
 - **Không đổi**: đầu ra mặc định từng byte; `API-STD`/`API-CODES`/`VBC1`/`Value`; `VIS_LANG` vẫn chỉ cho `explain`.
 - **Bằng chứng**: `cli_it` 30 ca PASS (thêm `explain_long_co_nguyen_nhan_va_cach_sua`); chạy tay vi/en/ja/json/`--lang all`/mã không có bảng/`--long --list` exit 2.
+
+
+### VD-805 — ST-771: mở `explain --long` lên 10 mã (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `--long` (ST-770) phủ 6 mã; các mã cú pháp/gọi hàm/`match`/chia 0 là nhóm hay gặp nhất khi mới viết ViScript và câu ngắn chưa đủ hành động.
+- **Quyết định**: thêm mô tả dài vi/en/ja cho `VS0201` (token/thụt lề), `VS0401` (số/thứ tự đối số), `VS0402` (`match` không vét cạn), `VS0502` (chia/dư 0; float ⇒ `inf`/`NaN`). Tổng 10 mã; mã khác giữ câu ngắn; `--json`/`--lang all` giữ hợp đồng ST-770.
+- **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; đầu ra mặc định.
+- **Bằng chứng**: `vis explain --long` cho 4 mã mới đủ vi/en/ja; `vis-diag` lib + `cli_it explain` PASS; docs cli/chan-doan/FAQ cập nhật 10 mã.

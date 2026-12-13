@@ -624,3 +624,9 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
   **Nguyên nhân** + **Cách sửa** vi/en/ja; `--json` thêm `cause`/`fix`; `--lang all` ba khối;
   mã chưa có bảng giữ câu ngắn; `--long --list` exit 2.
 - `cli_it` 30 ca PASS; chạy tay đủ vi/en/ja/json/all; mặc định không đổi byte.
+
+## 56. `explain --long` phủ 10 mã (ST-771)
+
+- `VD-805`: thêm mô tả dài cho `VS0201` (token/thụt lề), `VS0401` (số/thứ tự đối số),
+  `VS0402` (`match` không vét cạn), `VS0502` (chia/dư 0, float `inf`/`NaN`) — vi/en/ja.
+- Tổng 10 mã; `--json` thêm `cause`/`fix`; mặc định không đổi byte; docs cli/chan-doan/FAQ.
