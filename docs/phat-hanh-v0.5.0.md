@@ -49,7 +49,9 @@ VIS_DIFF_N=100000 ./bin/vis-diff </dev/null   # lech=0
 ```
 
 Bằng chứng 3-OS cũ không phủ HEAD đóng băng ⇒ chạy lại macOS `--full` và
-Windows `--full` tại đúng SHA này trước khi tag.
+Windows `--full` tại đúng SHA này trước khi tag. Trước hai cổng remote đó, đồng bộ
+checkout trên `mps`/`psvn` về đúng `$FROZEN` bằng khối lệnh đầu Bước 4
+(`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD).
 
 ## 4. Build từng host (cùng ngày UTC)
 
@@ -178,8 +180,8 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   ```sh
   set -eo pipefail
   T=$(mktemp -d); cd "$T"
-  curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
   unset VIS_TOOLCHAIN VISUP_DIST_SERVER
+  curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$T" --no-modify-path --no-toolchain
   VISUP_HOME="$T" "$T/bin/visup" update stable
   VISUP_HOME="$T" "$T/bin/visup" default stable
   test "$(VISUP_HOME="$T" "$T/bin/vis" --version)" = "vis 0.5.0"
