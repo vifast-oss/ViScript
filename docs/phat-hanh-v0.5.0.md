@@ -39,7 +39,12 @@ Thấy diff mã nguồn thật chưa vào `main` (hoặc `pull --ff-only` không
 **dừng**, xin A0 xử lý; cấm force-push. CHƯA chốt FROZEN ở đây — commit nhãn ở
 bước 2 nằm sau; FROZEN chốt ở cuối bước 2.
 
-## 2. Đổi nhãn `0.4.0` → `0.5.0` (commit `[ST-00]`) — trên `ps`, từ `/home/ps/ViScript`, một phiên shell
+## 2. Đổi nhãn đóng băng `0.4.0` → `v0.5.0` (đã đóng băng, chờ tag) (commit `[ST-00]`) — trên `ps`, từ `/home/ps/ViScript`, một phiên shell
+
+Bước này **chỉ** đưa các tệp dưới đây sang trạng thái đóng băng chờ tag (như commit nhãn
+đã làm trên `main`): ghi `v0.5.0` là ứng viên đã đóng băng, **không** tuyên bố hiện hành
+`v0.5.0` là bản phát hành công khai, **không** đổi link `tag/v0.4.0` và **không** đổi tên
+`viscript-0.4.0.vsix` — phần lật "hiện hành" thuộc Bước 9 (pha T) sau khi Release có thật.
 
 Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`,
 `editors/vscode/README.md`, `docs/getting-started.md`, `docs/cli.md`,
