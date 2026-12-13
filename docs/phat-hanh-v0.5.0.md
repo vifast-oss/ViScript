@@ -169,7 +169,7 @@ test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
 s=$(git status --porcelain) || exit 1; test -z "$s"
 unset CARGO_TARGET_DIR CARGO_BUILD_TARGET RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER RUSTUP_TOOLCHAIN RUSTC VIS_RELEASE_CLI_MANIFEST
 export CARGO_TARGET_DIR="$PWD/target"   # ghim tường minh: đè cả build.target-dir trong ~/.cargo/config.toml
-test "$CARGO_TARGET_DIR" = "$(git rev-parse --show-toplevel)/target"
+test "${CARGO_TARGET_DIR##*/}" = "target" && test "$(cd "$(dirname "$CARGO_TARGET_DIR")" && pwd -P)" = "$(pwd -P)"
 test -z "${CARGO_BUILD_TARGET:-}"
 test -z "${RUSTFLAGS:-}"
 test -z "${CARGO_ENCODED_RUSTFLAGS:-}"
@@ -184,7 +184,7 @@ test -n "$HOME"
 S=$HOME/vislogs/release-v0.5.0/stage/<host>   # linux-x64 | macos-arm | macos-x64 | windows-x64 (trên ps: /home/ps/vislogs/…)
 case "$S" in "$HOME"/vislogs/release-v0.5.0/stage/linux-x64|"$HOME"/vislogs/release-v0.5.0/stage/macos-arm|"$HOME"/vislogs/release-v0.5.0/stage/macos-x64|"$HOME"/vislogs/release-v0.5.0/stage/windows-x64) ;; *) echo "S sai mẫu — dừng"; exit 1;; esac
 test "$(cd "$S" && pwd -P)" = "$S"
-test "$CARGO_TARGET_DIR" = "$(git rev-parse --show-toplevel)/target"
+test "${CARGO_TARGET_DIR##*/}" = "target" && test "$(cd "$(dirname "$CARGO_TARGET_DIR")" && pwd -P)" = "$(pwd -P)"
 ./bin/vis-release [--target <triple>] --out-dir "$S/out" --pack-dir "$S/pack" --channel stable \
   --url-base https://github.com/vifast-oss/ViScript/releases/download/v0.5.0 --force   # --force CHỈ áp --out-dir (xoá out cũ đúng allowlist); pack-dir không đọc cờ này
 cargo build --release -p vis-up --bin visup --features net-sig [--target <triple>]
