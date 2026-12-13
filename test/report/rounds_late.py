@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Đăng ký cấu hình các vòng muộn (R154, R155…) cho `gen_report_json.py`.
+"""Đăng ký cấu hình các vòng muộn (R154, R155, R156) cho `gen_report_json.py`.
 
 Tách khỏi `gen_report_json.py` để giữ trần R1 (≤1500 dòng/tệp Python); generator chỉ gọi
 `register(ROUNDS)` một lần.
@@ -59,7 +59,30 @@ ROUND_155 = {
 }
 
 
+ROUND_156 = dict(ROUND_155)
+ROUND_156.update(
+    head="5b83e8a1",
+    build_id="R156-viscript-2026-12-13",
+    commits={**ROUND_155["commits"], "ST-803": ["5b83e8a1"]},
+    notes={
+        **ROUND_155["notes"],
+        "ST-803": "DONE 5b83e8a1: decode chấp sentinel 18..; 2 fixture range; roundtrip xanh",
+    },
+    sim={
+        **ROUND_155["sim"],
+        "note": "VIS_DIFF_N=100000: tong=100000, loi_tinh=6360, chay=93640, lech=0 sau ST-803; parity-sem 514 ca, 0 lệch.",
+    },
+    coverage={
+        **ROUND_155["coverage"],
+        "fixtures": 552,
+        "note": "test/sem 552 ca (502 .vis + 50 .vish; core 514 parity); fmt corpus 1135 tệp 0 cần sửa; doc-python-smoke 331 khối.",
+    },
+    license="# R156 — ViScript, vòng 156 (ST-795..803: nội suy escape lồng, đa ngữ, parity-sem, sentinel range mở)\n",
+)
+
+
 def register(rounds: dict) -> None:
-    """Gắn R154/R155 vào `ROUNDS` của generator (một lần gọi)."""
+    """Gắn R154/R155/R156 vào `ROUNDS` của generator (một lần gọi)."""
     rounds[154] = ROUND_154
     rounds[155] = ROUND_155
+    rounds[156] = ROUND_156
