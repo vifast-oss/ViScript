@@ -139,6 +139,11 @@ channel = "stable"
 | `visup component remove <name> [--toolchain <spec>]` | Gỡ thành phần |
 | `visup shim sync` | Đồng bộ shim `bin/vis` |
 
+> **Lưu ý `update` (PAUSED)**: hiện chỉ kênh `stable` có `channel-stable.json`. Luôn gọi
+> `visup update stable` rồi `visup default stable`; gọi trần có thể lấy default dạng **số
+> phiên bản** ⇒ tìm `channel-0.4.0.json` và 404. Code chưa whitelist tên kênh — chỉ chặn
+> đường dẫn, nên tên kênh sai cũng lỗi tải.
+
 ## Bảo mật & xác thực
 
 - Archive/toolchain có `SHA256SUMS`; `visup verify` và luồng cài đặt kiểm tra hash.
