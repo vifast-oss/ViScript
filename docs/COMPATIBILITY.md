@@ -87,3 +87,5 @@
 - Cổng nhanh: `./vis-dev gate --fast` (gồm doc-examples `BLOCK_COUNT = 31`, `ALLOW_COUNT = 5`).
 - Bằng chứng đa nền: `./bin/vis-gate-windows`, `./bin/vis-gate-macos`. `./bin/vis-targets --wasm`
   hiện `rc=1` do 5 ca oracle cũ (patch 5 dòng chờ QA/A0) nên **chưa** dùng làm cổng xanh.
+- Windows host: `crypto.random_bytes/random_token/uuid_v4` chưa có host (trap `VS0604`);
+  WASI runtime chưa được đo trên Windows trong bằng chứng 3-OS hiện hành.

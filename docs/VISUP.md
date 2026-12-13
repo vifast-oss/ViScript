@@ -49,7 +49,7 @@ curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/insta
 
 ```powershell
 irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
-.\install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 Muốn ghim đúng một bản: thêm `--version <x.y.z>` (sh) hoặc `-Version <x.y.z>` (PowerShell);

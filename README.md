@@ -32,10 +32,10 @@ trên bất cứ lúc nào để cập nhật cả `visup` lẫn toolchain.
 
 ```powershell
 irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
-.\install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-*(Mở lại PowerShell sau khi chạy `install.ps1` để nhận `PATH` mới, hoặc thêm `%USERPROFILE%\.visup\bin` vào `PATH`. Chạy lại hai dòng trên để cập nhật.)*
+*(Mở lại PowerShell sau khi chạy `install.ps1` để nhận `PATH` mới, hoặc thêm `$env:USERPROFILE\.visup\bin` vào `PATH`. Chạy lại hai dòng trên để cập nhật.)*
 
 > **Mới dùng ViScript?** Đọc [Bắt đầu nhanh](docs/getting-started.md) — 5 phút từ cài đặt
 > tới chương trình đầu tiên, kèm bảng mã thoát và giới hạn thật cần biết.

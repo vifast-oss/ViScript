@@ -31,10 +31,12 @@ tự cập nhật cả `visup` lẫn toolchain), hoặc `visup update stable` k�
 
 ```powershell
 irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
-.\install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 Mở lại PowerShell để nhận `PATH` mới, rồi kiểm tra như trên (`vis --version`).
+Trên Windows, `crypto.random_bytes/random_token/uuid_v4` chưa có host — trap `VS0604`;
+WASI runtime chưa được đo trên Windows.
 
 > **macOS:** bản phát hành có sẵn asset `arm64` và `x86_64` dùng chung một dòng cài đặt ở trên.
 > Binary chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt,

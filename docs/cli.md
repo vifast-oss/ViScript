@@ -18,6 +18,8 @@ Ba quy ước dễ nhầm:
 
 - `vis <tệp.vis|.vish|.visb>` tương đương `vis run <tệp…>`.
 - Mọi thứ **sau `--`** là đối số của chương trình, không phải cờ của `vis`.
+- Ví dụ dùng `sh`; trên PowerShell thay `< tệp` bằng `Get-Content tệp |`, `VAR=…` bằng
+  `$env:VAR=…`, và `jq`/`sort` bằng lệnh PowerShell tương đương.
 - Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler), `main` trả `Result.Err`, test đỏ hoặc `fmt --check` cần sửa;
   `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`, là `2`); `3` không cưỡng chế được sandbox kernel; `101` trap
   runtime; `130` Ctrl-C trong REPL.
