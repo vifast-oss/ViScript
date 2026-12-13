@@ -306,6 +306,9 @@ riêng `gh release create` ở Bước 7 (vẫn `--verify-tag`); tag đã push �
 assert peel `ls-remote` == `$FROZEN_EXPECTED` trước rồi mới chạy riêng `gh release create`
 (`--verify-tag` chỉ chứng minh tag tồn tại trên remote, không chứng minh đúng SHA);
 create đã xong nhưng hậu-kiểm đỏ → chạy lại riêng 4 dòng hậu-kiểm cuối fence, không tạo lại.
+Các fragment gh-only/push-only trên chỉ áp dụng **cùng ngày UTC** với lúc tạo tag — sang
+ngày UTC mới phải chạy lại từ đầu Bước 7 (sinh lại `notes.md` + đủ assert ngày), bỏ qua
+hai dòng `git tag`/`git push` đã làm rồi mà bắt đầu từ assert peel.
 Release đã tồn tại nhưng sai/thiếu asset thì xoá bằng `gh release delete v0.5.0 -R vifast-oss/ViScript --yes`
 rồi tạo lại từ đầu, **chỉ khi chưa thành Latest** và chưa ai tiêu thụ bản đó (trước khi xoá,
 kiểm `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` — nếu in `v0.5.0`
