@@ -21,6 +21,7 @@
 | [`huong-dan-etl.md`](huong-dan-etl.md) | Hướng dẫn đầu-cuối ETL: `vis new --template etl`, CSV → nhóm/tổng/sắp xếp → JSON, `proc.exit`, kiểm thử shell, bẫy. |
 | [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) | Hướng dẫn đầu-cuối API JSON + SQLite: CRUD `/notes`, `http.json`, `sqlite` tham số hoá, curl, triển khai, bẫy. |
 | [`huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md) | Hướng dẫn đầu-cuối nhập CSV vào SQLite: upsert theo khoá, một transaction, rollback, kiểm thử shell, bẫy. |
+| [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md) | Hướng dẫn migration SQLite: bảng `migration`, transaction, idempotent, baseline DB cũ, bẫy. |
 | [`huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md) | Hướng dẫn gọi API phân trang: `next`/cursor, trần trang, `url.join`, lỗi giữa chừng, SSRF, kiểm thử shell. |
 | [`huong-dan-cli-todo.md`](huong-dan-cli-todo.md) | Hướng dẫn đầu-cuối CLI: `add/list/done/rm`, JSON `derives`, `proc.exit`, kiểm thử shell, bẫy `push`. |
 | [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) | Hướng dẫn đầu-cuối webhook idempotent: `Idempotency-Key` + SQLite `INSERT OR IGNORE`, 201/200/400, kiểm thử shell, bẫy. |

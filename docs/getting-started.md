@@ -152,6 +152,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
   [`docs/huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
 - Nhập CSV vào SQLite (upsert theo khoá, một transaction, rollback):
   [`docs/huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md).
+- Migration SQLite (bảng `migration`, transaction, idempotent):
+  [`docs/huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md).
 - Gọi API phân trang (`next`/cursor, trần trang, lỗi giữa chừng):
   [`docs/huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md).
 - CLI quản lý việc bằng JSON (subcommand, `proc.exit`, kiểm thử shell):

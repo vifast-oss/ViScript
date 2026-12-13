@@ -9,7 +9,7 @@ transaction**: gặp dòng hỏng thì `rollback`, không để dữ liệu nử
 Liên quan: [`xu-ly-csv.md`](xu-ly-csv.md) (parse/records), [`xu-ly-sqlite.md`](xu-ly-sqlite.md)
 (open/execute/transaction), [`huong-dan-etl.md`](huong-dan-etl.md) (CSV → JSON),
 [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) (CRUD + `http.json`),
-[`thu-vien-chuan.md`](thu-vien-chuan.md) §4.
+[`thu-vien-chuan.md`](thu-vien-chuan.md) §4; nâng schema: [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md).
 
 ## 1. Dữ liệu đầu vào
 
