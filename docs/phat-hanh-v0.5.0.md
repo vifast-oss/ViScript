@@ -55,7 +55,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 tự grep lại `0.4.0`/`v0.4.0` + "(PAUSED)"/"chờ tag" trong các tệp đó — `R160` §6 mục 10
 chỉ còn giá trị khoanh lịch sử tham khảo, các tệp checklist nó trỏ tới không tồn tại).
 
-- (Từ `/home/ps/ViScript`; gỡ `GIT_*` kế thừa trước: `unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES`.) Commit nhãn bằng `[ST-00]` rồi `git push origin main`; **sau đó** chốt ứng viên đóng băng:
+- (Từ `/home/ps/ViScript`; gỡ `GIT_*` kế thừa trước: `unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE GIT_CEILING_DIRECTORIES`.) Commit nhãn bằng `[ST-00]` rồi `git push origin main` (nếu nhãn đóng băng đã có sẵn trên `main` như hiện tại thì phần đổi nhãn là no-op — không commit rỗng, đi thẳng xuống chốt `FROZEN`); **sau đó** chốt ứng viên đóng băng:
   `FROZEN=$(git rev-parse HEAD)` và ghi bền `mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA`
   (biến shell không sống qua các máy/phiên khác). Ba tên cùng một SHA: `$FROZEN`
   (biến tạm lúc ghi), `FROZEN_SHA` (file bền), `$FROZEN_EXPECTED` (biến Bước 7 dán tay
@@ -437,12 +437,17 @@ sau khi qua cổng Latest ở dưới):
 (nơi làm việc là `main`, không phải `$FROZEN`; cây tracked phải sạch trước khi sửa nhãn pha T).
 Chỉ khi `gh api repos/vifast-oss/ViScript/releases/latest --jq .tag_name` in
 `v0.5.0` và tải lại từ Release đạt 12/12: đổi nốt các nhãn đang giữ ở pha đóng
-băng — README/web/COMPATIBILITY/editor-README và các câu "hiện hành `0.4.0`"
-khác (CHEAT/SPEC/getting-started/cli/go-loi/VISUP/STATE/ROADMAP...) sang
+băng — README/web/COMPATIBILITY/editor-README và các câu còn ghi `v0.4.0` là bản công
+khai hiện hành/latest (CHEAT/SPEC/getting-started/cli/go-loi/VISUP/STATE/ROADMAP...) sang
 "hiện hành `v0.5.0`"; link `tag/v0.4.0` → `tag/v0.5.0`; tên
 `viscript-0.4.0.vsix` → `viscript-0.5.0.vsix`; output mẫu `vis 0.4.0` →
-`vis 0.5.0`; nhãn version trong brand SVG (`resources/brand/`, `web/brand/`:
-cặp fb/cai-dat và PNG phái sinh). Danh sách file:line đầy đủ không nằm ở tệp
+`vis 0.5.0`; nhãn version trong đúng 4 SVG marketing
+(`fb-viscript-1080x1350.svg`, `fb-viscript-cai-dat-1080x1350.svg` ở cả
+`resources/brand/` và `web/brand/`) **và** 4 PNG cùng tên — sửa SVG xong xuất lại
+PNG bằng `rsvg-convert -w 2160 -h 2700 <file>.svg -o <file>.png` (kích thước PNG
+hiện tại) rồi soát thị giác; hai thư mục brand đã lệch số đếm (web 419/27 vs
+resources 318/26) nên sửa trực tiếp từng bản, cấm copy chéo mù.
+Danh sách file:line đầy đủ không nằm ở tệp
 checklist riêng — tự grep lại toàn repo `0.4.0`/`v0.4.0`, cụm "chờ tag"/"chưa tag"
 và nhãn `Conditional GO` lúc chạy pha T,
 giữ nguyên mốc lịch sử (CHANGELOG, sổ/báo cáo/archive, comment lịch sử trong
