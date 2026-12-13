@@ -65,7 +65,10 @@ def resolve_bin(explicit: str | None) -> str:
             raise SystemExit(f"doc-python-smoke: không thấy binary {p}")
         return str(p)
     ten = "vis.exe" if os.name == "nt" else "vis"
-    built = REPO / "target" / "debug" / ten
+    # **ST-00 (gate macOS)**: `bin/vis-gate-macos --full` build vào `CARGO_TARGET_DIR`
+    # riêng; hardcode `REPO/target` sẽ chạy binary cũ (0.2.0) và đỏ oan.
+    target = Path(os.environ.get("CARGO_TARGET_DIR") or (REPO / "target"))
+    built = target / "debug" / ten
     if built.is_file():
         return str(built)
     if os.name != "nt":

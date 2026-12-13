@@ -25,6 +25,7 @@ không khai báo đều làm cổng **đỏ**.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -151,7 +152,10 @@ def find_cargo() -> str | None:
 
 def resolve_bin(vis_bin: str | None) -> Path | None:
     """Binary `vis` phải **mới hơn mọi .rs** trong `crates/` (không dùng bản cũ)."""
-    path = Path(vis_bin) if vis_bin else REPO / "target" / "debug" / "vis"
+    # **ST-00 (gate macOS)**: cổng từ xa build vào `CARGO_TARGET_DIR` riêng, không phải
+    # `REPO/target` — đọc env để không chạy binary cũ.
+    target = Path(os.environ.get("CARGO_TARGET_DIR") or (REPO / "target"))
+    path = Path(vis_bin) if vis_bin else target / "debug" / "vis"
     newer = [p.stat().st_mtime for p in (REPO / "crates").rglob("*.rs")]
     newest = max(newer) if newer else 0.0
     if not path.is_file():

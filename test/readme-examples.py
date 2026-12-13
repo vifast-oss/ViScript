@@ -61,7 +61,9 @@ def resolve_bin(explicit: str | None) -> str:
     # Windows: binary là `vis.exe`. Nếu chỉ thử `target/debug/vis` sẽ rơi xuống shim bash ở gốc
     # (`REPO/vis`) và `CreateProcess` báo WinError 193 (không phải PE) — đúng lỗi gặp trên psvn.
     ten = "vis.exe" if os.name == "nt" else "vis"
-    built = REPO / "target" / "debug" / ten
+    # **ST-00 (gate macOS)**: tôn trọng `CARGO_TARGET_DIR` của cổng từ xa.
+    target = Path(os.environ.get("CARGO_TARGET_DIR") or (REPO / "target"))
+    built = target / "debug" / ten
     if built.is_file():
         return str(built)
     if os.name != "nt":
