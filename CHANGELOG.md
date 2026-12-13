@@ -5,6 +5,11 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## v0.5.0 — 2026-12-14 (chưa phát hành; tag/release PAUSED theo `VD-600`/`VD-640`)
 
+- **`list[float]` rỗng `.sum()`** (`ST-811`): trả `0.0` qua remap nội bộ `$sum_float`;
+  ghi ngược `push` chỉ ở câu lệnh độc lập (K3); `VBC1` giữ `VERSION = 2`.
+- **`const` nâng `Option` một lớp** (`ST-812`): `const X: T? = value` chạy tyck/interp/
+  frame/codegen như `let`.
+- **`vis-diff` mở rộng** (`ST-813`): sinh ca nhóm generic, dyn dispatch, `Option`/`Result`.
 - **Phương thức lõi `Option`/`Result`** (`ST-814`/`ST-815`, `VD-846`): 20 hàm
   (`is_some/is_none/unwrap_or/unwrap_or_else/map/and_then/filter/ok_or/expect` cho
   `Option`; `is_ok/is_err/ok/err/unwrap_or*/map/map_err/and_then/context/expect` cho
@@ -25,13 +30,13 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
   inlay kiểu tham số lambda chưa chú thích (tyck điền từ expect). Goto/hover xuyên gói hoãn
   (ghi trong `ST-826-*.md`).
 
-## Chưa phát hành — sau v0.4.0
+### Chi tiết bổ sung trong v0.5.0
 
 - **Ngôn ngữ chẩn đoán cấu hình được** (`ST-785`/`ST-792`/`ST-796`, `VD-819`/`VD-826`/`VD-830`):
   `VIS_LANG=vi|en|ja` chọn `cause`/`fix` của `vis check --json --with-help`; `[diagnostics] lang`
   trong `vis.toml` là mặc định cấp dự án cho cả `check --with-help` và `vis explain`; thứ tự
-  **`--lang` > `VIS_LANG` > `vis.toml` > `vi`**. `message` chẩn đoán và trap runtime **vẫn tiếng
-  Việt** có chủ đích (lộ trình `MsgId` ở `docs/chan-doan-da-ngu.md`).
+  **`--lang` > `VIS_LANG` > `vis.toml` > `vi`**. Từ `ST-825`, `message` của 7 mã phổ biến có
+  bản `en`/`ja`; mặc định `vi` vẫn byte-identical (lộ trình `docs/chan-doan-da-ngu.md`).
 
 - **Nội suy chuỗi chắc hơn** (`ST-786`/`ST-795`/`ST-797`, `VD-820`/`VD-829`/`VD-831`): `}` bên
   trong literal lồng và `{if …}` không còn cắt nội suy/`{x:.2}`; nhận dạng escape `\"…\"` lẫn

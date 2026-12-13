@@ -12,7 +12,7 @@
 | API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 419` (bản phát hành `v0.5.0`; `main` hiện hành 419; 27 module) (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
 
-> **Sau `v0.4.0` trên `main` (chưa phát hành, tag/release PAUSED)**: `API-STD = 419` do thêm
+> **Trong `v0.5.0` (chưa phát hành, tag/release PAUSED)**: `API-STD = 419` do thêm
 > `list.min_max`/`map.values_sorted` (`ST-793`, `VD-827`),
 > `list.dedup` (`ST-774`, `VD-808`), `fs.replace` (`ST-762`, `VD-796`), `str.escape_html` (`ST-759`, `VD-793`), `http.json` (`ST-745`, `VD-779`), `time.parse_with` (`ST-734`, `VD-768`), `http.serve`/`serve_once`/`resp` (`ST-732`, `VD-766`),
 > `crypto.random_bytes`/`random_token`/`uuid_v4`/`proc.pid`/`proc.exit`/`time.weekday`/`add_days`/`parts`
