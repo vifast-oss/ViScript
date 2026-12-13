@@ -5,7 +5,7 @@
 // <template class="pg-source"> trong khối, rồi rỗng.
 // Web luôn chạy bằng VM (không có bộ chọn engine trong widget).
 import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard, stripLicenseHeader } from "./highlight.js";
-import { pageLang, t } from "./i18n.js";
+import { pageLang, t, tf } from "./i18n.js";
 
 const CONFIG = await (async () => {
   try {
@@ -27,7 +27,21 @@ function loadLessons() {
     lessonsPromise = (async () => {
       try {
         const r = await fetch(new URL("./examples.json", import.meta.url));
-        return r.ok ? await r.json() : [];
+        if (!r.ok) return [];
+        const lessons = await r.json();
+        if (PAGE_LANG !== "vi") {
+          try {
+            const ri = await fetch(new URL("./examples-i18n.json", import.meta.url));
+            if (ri.ok) {
+              const ov = await ri.json();
+              for (const l of lessons) {
+                const o = ov[l.id]?.[PAGE_LANG];
+                if (o) { if (o.title) l.title = o.title; if (o.description) l.description = o.description; }
+              }
+            }
+          } catch { /* giữ nguyên bản vi */ }
+        }
+        return lessons;
       } catch { return []; }
     })();
   }
@@ -132,32 +146,32 @@ async function mountEmbed(box) {
   const title = box.dataset.title || "";
 
   const head = el("div", "pg-title");
-  head.append(document.createTextNode((title || "Chạy thử ngay trên trang này") + " "));
+  head.append(document.createTextNode((title || t("tryHere")) + " "));
   const small = el("small");
-  small.textContent = "WASM · không cần cài đặt";
+  small.textContent = t("wasmNoInstall");
   head.appendChild(small);
 
   const stack = el("div", "editor-stack");
   const ta = document.createElement("textarea");
   ta.spellcheck = false;
-  ta.setAttribute("aria-label", "Mã nguồn ViScript");
+  ta.setAttribute("aria-label", t("sourceLabel"));
   const pre = el("pre", "highlight");
   pre.setAttribute("aria-hidden", "true");
   stack.append(pre, ta);
   const playBtn = el("button", "btn-play-overlay", "▶");
   playBtn.type = "button";
-  playBtn.title = "Chạy (Ctrl+Enter)";
-  playBtn.setAttribute("aria-label", "Chạy mã nguồn");
+  playBtn.title = t("runTitle");
+  playBtn.setAttribute("aria-label", t("runSource"));
   const copyBtn = el("button", "btn-copy-icon");
   copyBtn.type = "button";
-  copyBtn.title = "Sao chép mã";
-  copyBtn.setAttribute("aria-label", "Sao chép mã");
+  copyBtn.title = t("copyCode");
+  copyBtn.setAttribute("aria-label", t("copyCode"));
   copyBtn.innerHTML = COPY_ICON_SVG;
   copyBtn.addEventListener("click", async () => {
     const ok = await copyToClipboard(ta.value);
     copyBtn.classList.toggle("copied", ok);
-    copyBtn.title = ok ? "Đã chép mã" : "Lỗi chép mã";
-    setTimeout(() => { copyBtn.classList.remove("copied"); copyBtn.title = "Sao chép mã"; }, 1200);
+    copyBtn.title = ok ? t("copiedCode") : t("copyFailed");
+    setTimeout(() => { copyBtn.classList.remove("copied"); copyBtn.title = t("copyCode"); }, 1200);
   });
   const tools = el("span", "editor-tools");
   tools.append(copyBtn, playBtn);
@@ -172,7 +186,7 @@ async function mountEmbed(box) {
   shell.append(toolbar, body);
 
   const row = el("div", "runrow");
-  const status = el("span", "status-pill", "sẵn sàng");
+  const status = el("span", "status-pill", t("ready"));
   status.setAttribute("role", "status");
   status.dataset.state = "ready";
   row.append(status);
@@ -249,13 +263,13 @@ async function mountEmbed(box) {
     const source = ta.value;
     if (new TextEncoder().encode(source).length > SOURCE_MAX_BYTES) {
       out.hidden = false;
-      out.textContent = "source vượt " + SOURCE_MAX_BYTES + " byte, không gửi lên worker";
+      out.textContent = tf("sourceTooLarge", SOURCE_MAX_BYTES);
       out.classList.add("has-error");
       requestAnimationFrame(scrollToOut);
       return;
     }
     playBtn.disabled = true;
-    status.textContent = "đang chạy…";
+    status.textContent = t("running");
     delete status.dataset.state;
     out.hidden = false;
     out.classList.remove("has-error");
@@ -268,13 +282,13 @@ async function mountEmbed(box) {
       playBtn.disabled = false;
     }
     if (r.timeout) {
-      out.textContent = "Quá " + TIMEOUT_MS / 1000 + " giây, lượt chạy đã bị dừng. Hãy thử lại.";
+      out.textContent = t("timeoutText").replace("%s", TIMEOUT_MS / 1000);
       out.classList.add("has-error");
       status.textContent = "timeout"; status.dataset.state = "error";
     } else if (r.error) {
       out.textContent = r.error;
       out.classList.add("has-error");
-      status.textContent = "lượt chạy lỗi"; status.dataset.state = "error";
+      status.textContent = t("runError"); status.dataset.state = "error";
     } else {
       out.textContent = (r.stdout || "") + (r.stderr ? "\n" + r.stderr : "");
       if (r.stderr && r.exit !== 0) out.classList.add("has-error");

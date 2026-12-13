@@ -1,0 +1,202 @@
+{
+  "xin-chao": {
+    "en": {
+      "title": "Hello",
+      "description": "Print your first line of text with print."
+    },
+    "ja": {
+      "title": "こんにちは",
+      "description": "printで最初の1行を表示します。"
+    }
+  },
+  "don-vi": {
+    "en": {
+      "title": "Numbers with units",
+      "description": "Explore numbers with units: adding sizes and durations across units still gives the right answer."
+    },
+    "ja": {
+      "title": "単位付き数値",
+      "description": "単位付き数値を探ります：容量と時間の加算でも正しい結果が得られます。"
+    }
+  },
+  "ten-tieng-viet": {
+    "en": {
+      "title": "Diacritic identifiers",
+      "description": "ViScript lets you name variables, parameters, and functions with Vietnamese diacritics: write ten, so_luong, and read them back."
+    },
+    "ja": {
+      "title": "ダイアクリティカル付き識別子",
+      "description": "ViScriptはベトナム語ダイアクリティカル付きの変数・パラメータ・関数名を許します。"
+    }
+  },
+  "nhap-ban-phim": {
+    "en": {
+      "title": "Reading keyboard input",
+      "description": "Read user input with io.eprint for prompts and io.read_line for one line of input."
+    },
+    "ja": {
+      "title": "キーボード入力を読む",
+      "description": "io.eprintでプロンプトを出し、io.read_lineで1行を読みます。"
+    }
+  },
+  "ham": {
+    "en": {
+      "title": "Your first function",
+      "description": "Define a clearly typed function and use it to greet someone and square a number."
+    },
+    "ja": {
+      "title": "最初の関数",
+      "description": "型が明確な関数を定義し、挨拶や二乗に使います。"
+    }
+  },
+  "danh-sach": {
+    "en": {
+      "title": "Lists and transforms",
+      "description": "Use map, filter, and sum to transform and reduce a list of numbers."
+    },
+    "ja": {
+      "title": "リストと変換",
+      "description": "map、filter、sumで数値リストを変換して畳み込みます。"
+    }
+  },
+  "chuoi-unicode": {
+    "en": {
+      "title": "Unicode strings",
+      "description": "Split a string into Unicode characters, reverse it, and test for a palindrome."
+    },
+    "ja": {
+      "title": "Unicode文字列",
+      "description": "文字列をUnicode文字に分割し、逆転させて回文か判定します。"
+    }
+  },
+  "tong-hop": {
+    "en": {
+      "title": "Aggregating lists and maps",
+      "description": "Total with reduce, sort descending, and reverse a region-code map."
+    },
+    "ja": {
+      "title": "リストとmapの集計",
+      "description": "reduceで合計し、降順に並べ、地域コードmapを反転します。"
+    }
+  },
+  "version-gate": {
+    "en": {
+      "title": "Version checks",
+      "description": "Compare versions against a minimum and classify pass, older, or invalid."
+    },
+    "ja": {
+      "title": "バージョン検証",
+      "description": "最小バージョンと比較し、合格・旧い・不正に分類します。"
+    }
+  },
+  "bao-cao-so": {
+    "en": {
+      "title": "Sales report",
+      "description": "Group sales by region, count frequencies, and use gcd, lcm, and primality checks."
+    },
+    "ja": {
+      "title": "売上レポート",
+      "description": "地域ごとに売上を集計し、頻度を数え、gcd・lcm・素数判定を使います。"
+    }
+  },
+  "tsv-report": {
+    "en": {
+      "title": "In-memory TSV reports",
+      "description": "Read TSV data from a string, sum revenue by region, and write it back as TSV."
+    },
+    "ja": {
+      "title": "メモリ内TSVレポート",
+      "description": "文字列からTSVを読み、地域別に収益を合計してTSVで書き戻します。"
+    }
+  },
+  "log-analyzer": {
+    "en": {
+      "title": "Log analysis",
+      "description": "Parse log lines with regex, count log levels, and total durations and errors."
+    },
+    "ja": {
+      "title": "ログ解析",
+      "description": "正規表現でログ行を解析し、レベルを数え、時間とエラーを合計します。"
+    }
+  },
+  "toml-config": {
+    "en": {
+      "title": "TOML and JSON config",
+      "description": "Read a base TOML config, overlay a JSON merge patch, and print the merged config."
+    },
+    "ja": {
+      "title": "TOMLとJSONの設定",
+      "description": "ベースのTOML設定を読み、JSONマージ・パッチを重ね、統合済み設定を表示します。"
+    }
+  },
+  "bao-cao-lop": {
+    "en": {
+      "title": "Class report (capstone)",
+      "description": "Combine the SinhVien record, optional scores, and error results into a graded report."
+    },
+    "ja": {
+      "title": "学級レポート（総合）",
+      "description": "SinhVienレコード、オプショナルな点数、エラー結果を総合して成績付きレポートを作ります。"
+    }
+  },
+  "ban-ghi-with": {
+    "en": {
+      "title": "Records and with-updates",
+      "description": "Define a three-field record, build values with {...}, total prices with a function, and update with with."
+    },
+    "ja": {
+      "title": "レコードとwith更新",
+      "description": "3フィールドのレコードを定義し、{...}で値を作り、関数で合計し、withで更新します。"
+    }
+  },
+  "ket-qua-result": {
+    "en": {
+      "title": "Controlled errors with Result",
+      "description": "Use Result[T, E] to return Ok or Err instead of crashing. This lesson shows match-driven handling."
+    },
+    "ja": {
+      "title": "Resultによる制御されたエラー",
+      "description": "Result[T, E]でOk/Errを返し、プログラムを落とさずに処理します。"
+    }
+  },
+  "enum-match": {
+    "en": {
+      "title": "Enums and conditional match",
+      "description": "Define a shape enum with data-carrying variants (one variant, two fields) and compute area with match."
+    },
+    "ja": {
+      "title": "Enumと条件分岐match",
+      "description": "データを持つvariantを持つenumを定義し、matchで面積を計算します。"
+    }
+  },
+  "closure-ham-bac-cao": {
+    "en": {
+      "title": "Closures and higher-order functions",
+      "description": "Lambdas capture outer variables and pass into map/filter/reduce as function values. This example totals a list and deduplicates with a set."
+    },
+    "ja": {
+      "title": "クロージャと高階関数",
+      "description": "ラムダは外側の変数を捕捉し、map/filter/reduceに関数値として渡せます。"
+    }
+  },
+  "bat-dong-bo-async": {
+    "en": {
+      "title": "Async with spawn/await",
+      "description": "Create tasks with spawn and wait with await to see values flow through tasks. The example file itself explains each step."
+    },
+    "ja": {
+      "title": "spawn/awaitによる非同期",
+      "description": "spawnでタスクを作りawaitで待つと、値がタスクを流れます。"
+    }
+  },
+  "trait-impl": {
+    "en": {
+      "title": "Traits and impl",
+      "description": "Declare a one-method trait; two different types implement it via impl Trait for Type and both derive Show."
+    },
+    "ja": {
+      "title": "Traitとimpl",
+      "description": "1メソッドのtraitを宣言し、2つの型がimpl Trait for Typeで実装し、Showをderiveします。"
+    }
+  }
+}

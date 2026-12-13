@@ -18,6 +18,7 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 
+import { t, tf } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
 const els = { log: $("replLog"), input: $("replInput"), gutter: $("replGutter"), send: $("replSend"), reset: $("replReset"), status: $("replStatus") };
 
@@ -184,11 +185,11 @@ function handleCommand(block) {
   } else if (cmd === "reset") {
     committed = ""; committedOut = ""; closed = false;
     appendLog("(đã xoá trạng thái)", "repl-note");
-    setStatus("sẵn sàng", "ready");
+    setStatus(t("ready"), "ready");
   } else if (cmd === "quit" || cmd === "q") {
     committed = ""; committedOut = ""; closed = true;
     appendLog("(đã thoát phiên, bấm Xoá phiên hoặc tải lại trang để mở phiên mới)", "repl-note");
-    setStatus("đã đóng", "");
+    setStatus(t("closed"), "");
   } else if (cmd === "type" || cmd === "t") {
     appendLog("vis repl: :type chưa hỗ trợ trên bản web, dùng vis repl ở máy thật", "repl-err");
   } else {
@@ -215,7 +216,7 @@ async function sendBlock() {
   const reason = chuaXong(block);
   if (reason && forceNextSendFor !== block) {
     forceNextSendFor = block;
-    setStatus("chưa xong, gõ tiếp", "");
+    setStatus(t("incomplete"), "");
     appendLog(`(chưa xong: ${reason}. Bản nháp vẫn trong ô nhập, bấm Gửi lần hai để chạy thử.)`, "repl-note");
     scrollToReplLog();
     return;
@@ -227,7 +228,7 @@ async function sendBlock() {
   if (new TextEncoder().encode(candidate).length > SOURCE_MAX_BYTES) {
     appendLog("vis> " + block.replace(/\n/g, "\n     "), "repl-in");
     appendLog(`source vượt ${SOURCE_MAX_BYTES} byte, không gửi lên worker`, "repl-err");
-    setStatus("quá dài", "error");
+    setStatus(t("tooLong"), "error");
     scrollToReplLog();
     return;
   }
@@ -238,7 +239,7 @@ async function sendBlock() {
   busy = true;
   els.send.disabled = true;
   els.reset.disabled = true;
-  setStatus("đang chạy…", "");
+  setStatus(t("running"), "");
   let r;
   try {
     r = await runSource(candidate);
@@ -253,13 +254,13 @@ async function sendBlock() {
 
   if (r.timeout) {
     appendLog(`Quá ${TIMEOUT_MS / 1000} giây, lượt chạy chưa hoàn tất (không chốt phiên).`, "repl-err");
-    setStatus("timeout, chưa chốt", "error");
+    setStatus(t("timeoutNotCommitted"), "error");
     scrollToReplLog();
     return;
   }
   if (r.error) {
     appendLog(r.error, "repl-err");
-    setStatus("lượt chạy lỗi, chưa chốt", "error");
+    setStatus(t("runErrorNotCommitted"), "error");
     scrollToReplLog();
     return;
   }
@@ -267,7 +268,7 @@ async function sendBlock() {
   if (r.exit !== 0 || stderr.trim() !== "") {
     // Lỗi: hiện nguyên văn chẩn đoán, KHÔNG chốt; giữ nguyên văn trong ô nhập.
     appendLog(stderr.trim() !== "" ? stderr.replace(/\n$/, "") : `vis repl: chương trình thoát ${r.exit}`, "repl-err");
-    setStatus(`lỗi (exit ${r.exit}), chưa chốt`, "error");
+    setStatus(tf("errorNotCommitted", r.exit), "error");
     scrollToReplLog();
     return;
   }
@@ -278,7 +279,7 @@ async function sendBlock() {
   els.input.value = "";
   syncReplGutter();
   if (extra) appendLog(extra.replace(/\n$/, ""));
-  setStatus("sẵn sàng", "ready");
+  setStatus(t("ready"), "ready");
   scrollToReplLog();
 }
 
@@ -309,13 +310,13 @@ els.reset.addEventListener("click", () => {
   els.input.value = "";
   syncReplGutter();
   appendLog("(đã xoá trạng thái)", "repl-note");
-  setStatus("sẵn sàng", "ready");
+  setStatus(t("ready"), "ready");
 });
 
 // ---------- Khởi tạo ----------
 syncReplGutter();
 appendLog("(phiên mới: gõ khối mã rồi bấm Gửi, Ctrl+Enter cũng gửi được)", "repl-note");
-setStatus("sẵn sàng", "ready");
+setStatus(t("ready"), "ready");
 
 // Không tải WASM ngay khi mở trang: worker chỉ được tạo khi người dùng thật sự
 // chạm/focus vào ô REPL hoặc bấm Gửi. Trên desktop, rê chuột vào ô nhập là đủ
@@ -324,10 +325,10 @@ let prewarmStarted = false;
 function prewarmRepl() {
   if (prewarmStarted) return;
   prewarmStarted = true;
-  if (!busy) setStatus("đang tải worker…", "");
+  if (!busy) setStatus(t("loadingWorker"), "");
   ensureWorker().then((ok) => {
     if (busy) return; // lượt Gửi đang tự quản lý trạng thái
-    setStatus(ok ? "sẵn sàng" : "worker khởi tạo lỗi", ok ? "ready" : "error");
+    setStatus(ok ? t("ready") : t("workerInitError"), ok ? "ready" : "error");
   });
 }
 for (const t of [els.input, els.send]) {

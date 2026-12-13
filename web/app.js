@@ -16,7 +16,7 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 const ENGINE = "vm";
-import { pageLang, t } from "./i18n.js";
+import { pageLang, t, tf } from "./i18n.js";
 let diagLang = pageLang();
 
 const $ = (id) => document.getElementById(id);
@@ -67,7 +67,7 @@ function spawnWorker() {
   ready = false;
   // Không disable nút Chạy ở đây: prewarm xảy ra ngay trước click, disable lúc
   // pointerdown sẽ nuốt mất click đầu tiên. runNow tự disable khi thật sự chạy.
-  setStatus("đang khởi tạo worker…");
+  setStatus(t("startingWorker"));
   initPromise = new Promise((resolve) => { initResolve = resolve; });
   worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   worker.onmessage = onWorkerMessage;
@@ -121,7 +121,7 @@ function onWorkerMessage(ev) {
   if (msg.type === "ready") {
     ready = true;
     settleInit(true);
-    setStatus("sẵn sàng (compile wasm " + msg.compileMs + " ms)", "ready");
+    setStatus(tf("compileReady", msg.compileMs), "ready");
     setRunEnabled(!busy);
     return;
   }
@@ -144,7 +144,7 @@ function onWorkerMessage(ev) {
       badge.className = "badge " + (msg.exit === 0 ? "ok" : "bad");
       badge.textContent = "exit: " + msg.exit;
       els.exit.replaceChildren(badge, document.createTextNode(" · " + msg.runMs + " ms" + note));
-      setStatus(msg.exit === 0 ? "Chạy xong" : "Chạy lỗi (exit " + msg.exit + "), xem stderr",
+      setStatus(msg.exit === 0 ? t("runDone") : tf("runFailed", msg.exit),
                 msg.exit === 0 ? "ready" : "error");
     });
     return;
@@ -155,7 +155,7 @@ function onWorkerMessage(ev) {
       els.stderr.textContent = msg.message;
       els.stderr.classList.add("has-error");
       els.exit.textContent = "";
-      setStatus("lượt chạy lỗi (worker vẫn sống)", "error");
+      setStatus(t("runErrorWorkerAlive"), "error");
     });
   }
 }
@@ -169,23 +169,23 @@ async function runNow() {
       try {
         ok = await ensureWorker();
       } catch (e) {
-        setStatus("không tạo được worker: " + (e.message || e), "error");
+        setStatus(tf("workerCreateError", e.message || e), "error");
         return;
       }
       if (!ok || !ready) {
-        setStatus("không khởi tạo được worker", "error");
+        setStatus(t("workerInitError"), "error");
         return;
       }
     }
     if (busy) return;
     const source = els.source.value;
     if (new TextEncoder().encode(source).length > SOURCE_MAX_BYTES) {
-      setStatus("source vượt " + SOURCE_MAX_BYTES + " byte, không gửi lên worker", "error");
+      setStatus(tf("sourceTooLarge", SOURCE_MAX_BYTES), "error");
       return;
     }
     const input = els.stdinData ? els.stdinData.value : "";
     if (new TextEncoder().encode(input).length > 65536) {
-      setStatus("dữ liệu đầu vào vượt trần 64 KiB, hãy rút gọn ô nhập", "error");
+      setStatus(t("inputTooLarge"), "error");
       return;
     }
     busy = true;
@@ -207,7 +207,7 @@ async function runNow() {
       "chưa kịp chặn). Worker được tạo lại; hãy thử lại.";
     els.stderr.classList.add("has-error");
     els.exit.textContent = "timeout";
-    setStatus("timeout, đang tạo worker mới…", "error");
+    setStatus(t("timeout"), "error");
     respawn();
   }, TIMEOUT_MS);
   } finally {
@@ -253,10 +253,10 @@ const copyCodeBtn = $("copyCode");
 copyCodeBtn.addEventListener("click", async () => {
   const ok = await copyToClipboard(els.source.value);
   copyCodeBtn.classList.toggle("copied", ok);
-  copyCodeBtn.title = ok ? "Đã chép mã" : "Lỗi chép mã";
-  setTimeout(() => { copyCodeBtn.classList.remove("copied"); copyCodeBtn.title = "Sao chép mã"; }, 1200);
+  copyCodeBtn.title = ok ? t("copiedCode") : t("copyFailed");
+  setTimeout(() => { copyCodeBtn.classList.remove("copied"); copyCodeBtn.title = t("copyCode"); }, 1200);
 });
-$("copyOut").addEventListener("click", (ev) => copyText(els.stdout.textContent, ev.currentTarget, "Đã chép"));
+$("copyOut").addEventListener("click", (ev) => copyText(els.stdout.textContent, ev.currentTarget, t("copied")));
 $("downloadCode").addEventListener("click", () => {
   const id = els.lesson.value || "main";
   const blob = new Blob([els.source.value], { type: "text/plain;charset=utf-8" });
@@ -273,6 +273,19 @@ async function loadLessons() {
     const r = await fetch(new URL("./examples.json", import.meta.url));
     if (!r.ok) return;
     const lessons = await r.json();
+    // ST-830/831: ghi đè tiêu đề/mô tả bài học theo ngôn ngữ trang (examples-i18n.json).
+    if (pageLang() !== "vi") {
+      try {
+        const ri = await fetch(new URL("./examples-i18n.json", import.meta.url));
+        if (ri.ok) {
+          const ov = await ri.json();
+          for (const l of lessons) {
+            const o = ov[l.id]?.[pageLang()];
+            if (o) { if (o.title) l.title = o.title; if (o.description) l.description = o.description; }
+          }
+        }
+      } catch { /* giữ nguyên bản vi */ }
+    }
     for (const lsn of lessons) {
       const opt = document.createElement("option");
       opt.value = lsn.id;

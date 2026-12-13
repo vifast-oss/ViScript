@@ -211,6 +211,35 @@ else
   echo "# cảnh báo: không có node trên máy này — bỏ qua node --check (chạy cổng riêng ở ./vis-dev gate)" >&2
 fi
 
+# Kiểm link nội bộ trong dist: mọi href/src cục bộ trong *.html phải trỏ tới file tồn tại (ST-830).
+python3 - "$DIST" <<'PY'
+import pathlib, re, sys
+dist = pathlib.Path(sys.argv[1])
+bad = []
+for html in dist.rglob("*.html"):
+    text = html.read_text(encoding="utf-8")
+    for m in re.finditer(r'(?:href|src)="([^"#]+)(?:#[^"]*)?"', text):
+        u = m.group(1)
+        if re.match(r'^(https?:|//|mailto:|data:)', u):
+            continue
+        p = u.split("?")[0]
+        if not p:
+            continue
+        target = (dist / p.lstrip("/")) if p.startswith("/") else (html.parent / p)
+        try:
+            ok = target.resolve().is_file() or (target.is_dir() and (target / "index.html").is_file())
+        except OSError:
+            ok = False
+        if not ok:
+            bad.append(f"{html.relative_to(dist)} -> {u}")
+if bad:
+    print("link nội bộ gãy trong dist:", file=sys.stderr)
+    for b in bad:
+        print("  " + b, file=sys.stderr)
+    sys.exit(9)
+print("# kiểm link nội bộ dist: đạt")
+PY
+
 GZ="$(gzip -9 -c "$DIST/assets/vis-wasm-run-$SHA8.wasm" | wc -c)"
 echo "# wasm gzip-9 đóng gói: $GZ B (ngân sách cổng: 2097152 B)"
 if [ "$GZ" -gt 2097152 ]; then

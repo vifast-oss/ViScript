@@ -59,10 +59,10 @@ if (box) {
       const label = btn.querySelector("[data-copy-label]");
       if (label) {
         const old = label.textContent;
-        label.textContent = ok ? "✓ Đã chép" : "Lỗi chép";
+        label.textContent = ok ? "✓ " + t("copied") : t("copyFailedShort");
         setTimeout(() => { label.textContent = old; }, 1500);
       }
-      if (live) live.textContent = ok ? "✓ Đã chép" : "";
+      if (live) live.textContent = ok ? "✓ " + t("copied") : "";
     });
   });
 }
