@@ -119,14 +119,22 @@ tiếng Việt, nên mặc định `vi` byte-identical với toàn bộ golden/t
 - **Windows CSPRNG host**: `std.crypto.random_bytes` trap `VS0604` trên `psvn` (host Windows
   chưa có CSPRNG); test `stdlib` bỏ ca này trên Windows, cần A0 quyết định có triển khai host
   hay giữ là khoảng trống đã biết.
-- **WASI sem harness**: 5 ca artifact nêu trên; muốn dùng làm cổng xanh cần sửa nhánh `.err`
-  trong `bin/vis-wasm-sem` và sinh lại oracle (`test/wasm/st300-sem-native-baseline.sh`) +
-  cập nhật `ORACLE_SHA` theo quy trình QA — chưa làm trong lượt này.
+- **WASI sem harness**: 5 ca artifact nêu trên; hai audit độc lập chốt **chỉ 5 dòng TSV**
+  `/home/ps/vislogs/sem-native-baseline.tsv:29,37,317,472,473` (rc/hash) và `ORACLE_SHA` mới
+  `7f3960be…a738`; hash `.out`/`.err` đã đối chiếu `sha256sum`, không phải bug WASI (golden đổi
+  ở ST-513f/808/513h). Không regenerate toàn bộ (41 ca thiếu sẽ đổi mẫu số 390→431). Oracle
+  QA-owned — chờ QA/A0 duyệt rồi áp 5 dòng + cập nhật `bin/vis-wasm-sem:46`.`
 - **`MsgId` phủ rộng**: 7 mã + 5 mẫu phủ ca chuẩn; biến thể emitter còn lại fallback tiếng Việt.
   Marker `[chưa dịch: vi]`, phạm vi phủ toàn bộ, và trap runtime `VS05xx` vẫn **chờ A0**.
 - **`must_use`/`if let` warning**: chờ A0 cấp mã Warning mới + đồng bộ `SPEC.md §7.2` ↔
   `API-CODES.txt` (R10) trước khi triển khai.
 - `docs/SPEC.md` còn `API-STD = 401` và câu “v0.4.0 hiện hành” — **A0 sở hữu**, Agent 2 không sửa.
+
+- **Go/no-go độc lập (2026-12-14)**: **NO-GO** nếu A0 mở khoá hôm nay. Ba điều kiện tối thiểu:
+  (1) A0 chốt mở khoá + `VD-850..859` + `SPEC.md` 401→419 + known-limitations một lượt;
+  (2) tắt hoặc vá CST quick-fix `VS0402`, `gate --fast` PASS tại HEAD đóng băng và push 80 commit;
+  (3) đủ 13 asset đã kiểm sống (`visup update stable`, install dry-run). Ước 1,5–3 ngày theo
+  đường tắt tắt quick-fix (`gonogo-*.md`).
 
 ## 6. Việc A0 cần chốt
 
