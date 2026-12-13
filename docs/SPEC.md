@@ -83,7 +83,7 @@ Quy tắc đặc biệt:
 | `MULTI_STRING` | `"""…"""` có escape/nội suy | `"""a\nb"""` |
 | `RAW_MULTI` | `r"""…"""` thô | |
 | `BYTES` | `b"…"` ASCII + `\xNN` | `b"\x00"` |
-| `PATH` | `p"…"` có escape/nội suy; kiểu `path` | `p"./a.txt"` |
+| `PATH` | `p"…"` **không** escape (giữ `\` cho đường dẫn Windows), **có** nội suy; kiểu `path` | `p"./a.txt"`, `p"C:\tmp"` |
 | `SIZE` | `INT` + `b\|kb\|mb\|gb\|tb\|kib\|mib\|gib\|tib`, không cách | `5kb`, `5kib` |
 | `DURATION` | `INT` + `ns\|us\|ms\|s\|m\|h\|d\|w`, ghép giảm dần, không cách | `250ms`, `2h30m` |
 | `PERCENT` | `(INT\|FLOAT)` + `pct` | `50pct`, `12.5pct` |
@@ -587,8 +587,8 @@ Ngữ nghĩa số:
 - Tham số bất biến; chỉ `var self` được gán. `&self` được chấp nhận và hạ như `self`.
 - Closure: `x => expr`, `(a, b) => expr`, `(x: T) -> U => expr`, `fn(x: T) -> U: suite`.
   Closure bắt biến theo giá trị; không có closure đa hình.
-- Generic: `fn f[T](x: T) -> T`; ràng buộc `[T: Show]`, `[R: has {size: size}]`; gọi tường minh
-  `f[int](x)`.
+- Generic: `fn f[T](x: T) -> T`; ràng buộc `[T: Show]`, `[R: has {size: size}]` **mới parse,
+  chưa enforce** (dùng `dyn Trait` cho đa hình động); gọi tường minh `f[int](x)`.
 - Trait: `trait T:` + method chữ ký (có thể có thân mặc định); `impl T for X:`; `impl X:` method
   nội tại. Hỗ trợ đa hình động **`dyn Trait`** / **`list[dyn Trait]`** bằng dispatch tra theo tên
   kiểu runtime + tên method (0 `unsafe`) cho trait đối tượng an toàn (phương thức nhận `self`,

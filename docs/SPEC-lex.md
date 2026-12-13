@@ -19,14 +19,14 @@ Quy ước: "scalar" = Unicode scalar value; mọi offset tính bằng byte, c�
 | `IDENT` | UAX #31 + `_`; chữ số không đứng đầu; NFC | `số_lượng`, `_tmp` | từ khoá tra sau |
 | `KW` | danh sách §2.1 tài liệu | `let`, `fn`, `const` | `test` theo ngữ cảnh |
 | `INT` | `[0-9](_?[0-9])*` hoặc `0x[0-9a-fA-F](_?..)*` hoặc `0b[01](_?..)*` | `42`, `1_000`, `0xff` | `_` chỉ **giữa** hai chữ số; tràn i64 = `VS0104`. `0b`/`0x` là tiền tố cơ số **chỉ khi** theo sau là chữ số hợp lệ; `0b` đơn lẻ là `SIZE(0,b)` |
-| `FLOAT` | `INT '.' [0-9]+ ([eE][+-]?[0-9]+)?` hoặc `INT [eE][+-]?[0-9]+` | `3.14`, `1e-9` | `1.` sai (`VS0104`); `1..2` là `INT RANGE INT` |
+| `FLOAT` | `INT '.' [0-9](_?[0-9])* ([eE][+-]?[0-9]+)?` hoặc `INT [eE][+-]?[0-9]+` | `3.14`, `1.2_3`, `1e-9` | `1.` sai (`VS0104`); `1..2` là `INT RANGE INT` |
 | `CHAR` | `'` scalar `'` | `'a'`, `'ố'` | đúng 1 scalar sau NFC; nhiều scalar = `VS0105` |
 | `STRING` | `"..."` có escape + nội suy | `"xin {name}"` | xem §3 |
 | `RAW_STRING` | `r"..."` không escape, không nội suy | `r"C:\raw"` | |
 | `MULTI_STRING` | `"""..."""` có escape + nội suy | `"""a\nb"""` | |
 | `RAW_MULTI` | `r"""..."""` | | thô |
 | `BYTES` | `b"..."` ASCII + `\xNN` | `b"\x00"` | ký tự > 0x7F = `VS0106` |
-| `PATH` | `p"..."` | `p"./a.txt"` | có escape, **có nội suy** (như STRING); là literal `path` |
+| `PATH` | `p"..."` | `p"./a.txt"`, `p"C:\tmp"` | **không** escape (giữ `\` cho đường dẫn Windows), **có nội suy** (như STRING); là literal `path` |
 | `SIZE` | `INT` + `b\|kb\|mb\|gb\|tb\|kib\|mib\|gib\|tib` **không cách** | `5kb` | `kb`=1000, `kib`=1024 |
 | `DURATION` | `INT` + `ns\|us\|ms\|s\|m\|h\|d\|w`, ghép **giảm dần** không cách | `250ms`, `2h30m` | `2h30m` = **một** token |
 | `PERCENT` | `(INT | FLOAT)` + `pct` | `50pct`, `12.5pct` | **không còn** `50%` |
@@ -52,7 +52,7 @@ Quy ước: "scalar" = Unicode scalar value; mọi offset tính bằng byte, c�
 | `"""..."""` | có | có | nhiều dòng, giữ newline |
 | `r"""..."""` | không | không | |
 | `b"..."` | chỉ `\xNN` | không | ASCII |
-| `p"..."` | có | có | path literal |
+| `p"..."` | không | có | path literal (giữ `\` cho Windows) |
 
 Escape hợp lệ: `\n \t \r \0 \\ \" \' \{ \} \u{X..X}` (X là 1–6 hex, ≤ 0x10FFFF, không surrogate).
 Nội suy: `{expr}` hoặc `{expr:spec}`; `{{` → `{`, `}}` → `}`. `{` không đóng = `VS0108`.

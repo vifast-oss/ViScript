@@ -174,3 +174,38 @@ Bẫy thường gặp:
   `split_whitespace` với `s == ""` và `sep != ""` trả `[]`.
 - **`replace_n` với `n < 0`** trap `VS0501`; `repeat` âm cũng trap.
 - **`to_fixed` làm tròn nhị phân**: `2.675` với `n = 2` có thể ra `2.67`, không phải `2.68`.
+
+## 8. Chuỗi thô, bytes và đường dẫn
+
+Năm dạng chuỗi + literal `path` khác nhau ở **escape** và **nội suy**:
+
+| Dạng | Escape | Nội suy | Dùng cho |
+|---|---|---|---|
+| `"..."` | có | có | chuỗi thường |
+| `r"..."` | **không** | **không** | JSON, regex, `C:\path\to` |
+| `"""..."""` | có | có | văn bản nhiều dòng |
+| `r"""..."""` | **không** | **không** | khối thô nhiều dòng |
+| `b"..."` | chỉ `\xNN` | **không** | byte ASCII |
+| `p"..."` | **không** (giữ `\`) | **có** | literal `path` |
+
+```python
+use std.fs
+
+fn main():
+    let ten = "bao"
+    print(p"./{ten}.txt")        # ./bao.txt — path, giữ nguyên dấu \
+    print(r"C:\tmp\a")           # C:\tmp\a — thô, không hiểu \t
+    print("C:\tmp")              # C:<TAB>mp — "\t" là tab, không phải đường dẫn!
+    print(b"\x41\x42")           # b"AB" — byte ASCII, không nội suy
+    print("""dong1
+dong2""")
+```
+
+Bẫy thường gặp:
+
+- Đường dẫn Windows viết `"C:\temp\x"` sẽ bị hiểu escape (`\t`, `\x…`); dùng `r"C:\temp\x"`
+  hoặc `p"C:\temp\x"`.
+- `p"..."` **không** escape nhưng **có** nội suy: `p"./{ten}.txt"` chèn biến, còn `\` giữ nguyên.
+- `b"..."` chỉ nhận byte 0x00–0x7F và `\xNN`; ký tự Unicode/byte > 0x7F là `VS0106` — văn bản
+  Unicode dùng `"..."`.
+- `r"..."`/`r"""..."""` không nội suy, nên `{` là ký tự thường — hợp cho template JSON.
