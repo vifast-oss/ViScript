@@ -47,7 +47,7 @@ Các tệp: `README.md`, `web/index.html` (gồm hero), `web/guide/tra-cuu.html`
 `docs/han-che-ngon-ngu.md`, `docs/thu-vien-chuan.md`, `docs/SPEC.md`, `agent/ACTIVE.md`, `agent/ROADMAP.md`,
 `agent/STATE.md` (danh sách `file:line` đầy đủ: `R161` §6 mục 2).
 
-- Commit nhãn bằng `[ST-00]` rồi `git push origin main`; **sau đó** chốt ứng viên đóng băng:
+- (Từ `/home/ps/ViScript`.) Commit nhãn bằng `[ST-00]` rồi `git push origin main`; **sau đó** chốt ứng viên đóng băng:
   `FROZEN=$(git rev-parse HEAD)` và ghi bền `mkdir -p /home/ps/vislogs/release-v0.5.0 && echo "$FROZEN" > /home/ps/vislogs/release-v0.5.0/FROZEN_SHA && test -s /home/ps/vislogs/release-v0.5.0/FROZEN_SHA`
   (biến shell không sống qua các máy/phiên khác). Ba tên cùng một SHA: `$FROZEN`
   (biến tạm lúc ghi), `FROZEN_SHA` (file bền), `$FROZEN_EXPECTED` (biến Bước 7 dán tay
@@ -74,7 +74,7 @@ VIS_DIFF_N=100000 ./bin/vis-diff </dev/null   # lech=0
 
 Bằng chứng 3-OS cũ không phủ HEAD đóng băng ⇒ chạy lại macOS `--full` và
 Windows `--full` tại đúng SHA này trước khi tag. Trước hai cổng remote đó, đồng bộ
-checkout trên `mps`/`psvn` về đúng `$FROZEN` bằng khối lệnh đầu Bước 4
+checkout trên `mps`/`psvn` về đúng SHA trong `FROZEN_SHA` bằng khối lệnh đầu Bước 4
 (`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD), rồi
 chạy nguyên văn trên `ps`:
 
@@ -134,6 +134,7 @@ Mỗi host (thay `<host>`/`<triple>`/`<ext>`/`<exe-suffix>` bằng giá trị c�
 
 ```sh
 set -e
+cd "$(git rev-parse --show-toplevel)"
 test -s ~/vislogs/release-v0.5.0/FROZEN_SHA
 test "$(git rev-parse HEAD)" = "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
 s=$(git status --porcelain) || exit 1; test -z "$s"
