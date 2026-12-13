@@ -82,16 +82,16 @@ function boChuoiVaChuThich(src) {
 
 function chuaXong(src) {
   const { text, inStr } = boChuoiVaChuThich(src);
-  if (inStr) return "chuỗi chưa đóng";
+  if (inStr) return t("unclosedString");
   let depth = 0;
   for (const ch of text) {
     if (ch === "(" || ch === "[" || ch === "{") depth++;
     else if (ch === ")" || ch === "]" || ch === "}") depth--;
   }
-  if (depth > 0) return "ngoặc chưa đóng";
+  if (depth > 0) return t("unclosedBracket");
   const lines = src.split("\n").filter((l) => l.trim() !== "");
   const last = lines.length ? lines[lines.length - 1].trim() : "";
-  if (last.endsWith(":")) return "dòng cuối kết thúc bằng ':' (khối thụt lề)";
+  if (last.endsWith(":")) return t("lastLineIndent");
   return null;
 }
 
@@ -105,7 +105,7 @@ function onWorkerMessage(ev) {
   currentJob = null;
   clearTimeout(job.timer);
   if (msg.type === "run-done") job.resolve(msg);
-  else job.resolve({ error: msg.message || "lượt chạy lỗi" });
+  else job.resolve({ error: msg.message || t("runError") });
 }
 
 function spawnWorker() {
@@ -128,7 +128,7 @@ function spawnWorker() {
     worker.addEventListener("message", onMsg);
     worker.onerror = () => {
       worker.removeEventListener("message", onMsg);
-      if (currentJob) { clearTimeout(currentJob.timer); currentJob.resolve({ error: "worker lỗi" }); currentJob = null; }
+      if (currentJob) { clearTimeout(currentJob.timer); currentJob.resolve({ error: t("workerError") }); currentJob = null; }
       worker = null; workerReady = false;
       resolve(false);
     };
@@ -148,7 +148,7 @@ function ensureWorker() {
 async function runSource(source) {
   if (!worker || !workerReady) {
     const ok = await ensureWorker();
-    if (!ok || !workerReady) return { error: "không khởi tạo được worker" };
+    if (!ok || !workerReady) return { error: t("workerInitError") };
   }
   const id = ++jobSeq;
   return await new Promise((resolve) => {
@@ -168,13 +168,7 @@ async function runSource(source) {
 }
 
 // ---------- Lệnh : của phiên ----------
-const REPL_HELP = [
-  ":help          trợ giúp",
-  ":type <expr>   in kiểu tĩnh của biểu thức (bản web chưa hỗ trợ)",
-  ":reset         xoá trạng thái phiên",
-  ":quit          thoát",
-  "Nút Gửi và Xoá phiên trên trang này làm cùng việc của :reset.",
-];
+const REPL_HELP = [t("replHelp")];
 
 function handleCommand(block) {
   const trimmed = block.trim();
@@ -184,16 +178,16 @@ function handleCommand(block) {
     appendLog(REPL_HELP.join("\n"), "repl-note");
   } else if (cmd === "reset") {
     committed = ""; committedOut = ""; closed = false;
-    appendLog("(đã xoá trạng thái)", "repl-note");
+    appendLog(t("replResetDone"), "repl-note");
     setStatus(t("ready"), "ready");
   } else if (cmd === "quit" || cmd === "q") {
     committed = ""; committedOut = ""; closed = true;
-    appendLog("(đã thoát phiên, bấm Xoá phiên hoặc tải lại trang để mở phiên mới)", "repl-note");
+    appendLog(t("replQuitDone"), "repl-note");
     setStatus(t("closed"), "");
   } else if (cmd === "type" || cmd === "t") {
-    appendLog("vis repl: :type chưa hỗ trợ trên bản web, dùng vis repl ở máy thật", "repl-err");
+    appendLog(t("replTypeUnsupported"), "repl-err");
   } else {
-    appendLog("vis repl: lệnh lạ `:" + cmd + "` (dùng :help)", "repl-err");
+    appendLog(t("replUnknownCmd") + " `:" + cmd + "` (:help)", "repl-err");
   }
   els.input.value = "";
   syncReplGutter();
@@ -206,7 +200,7 @@ async function sendBlock() {
   const block = els.input.value;
   if (block.trim() === "") return;
   if (closed) {
-    appendLog("(phiên đã đóng, bấm Xoá phiên để mở phiên mới)", "repl-note");
+    appendLog(t("replClosedNote"), "repl-note");
     return;
   }
   if (block.trimStart().startsWith(":")) { handleCommand(block); return; }
@@ -217,7 +211,7 @@ async function sendBlock() {
   if (reason && forceNextSendFor !== block) {
     forceNextSendFor = block;
     setStatus(t("incomplete"), "");
-    appendLog(`(chưa xong: ${reason}. Bản nháp vẫn trong ô nhập, bấm Gửi lần hai để chạy thử.)`, "repl-note");
+    appendLog(tf("replIncomplete", reason), "repl-note");
     scrollToReplLog();
     return;
   }
@@ -227,7 +221,7 @@ async function sendBlock() {
     + block + (block.endsWith("\n") ? "" : "\n");
   if (new TextEncoder().encode(candidate).length > SOURCE_MAX_BYTES) {
     appendLog("vis> " + block.replace(/\n/g, "\n     "), "repl-in");
-    appendLog(`source vượt ${SOURCE_MAX_BYTES} byte, không gửi lên worker`, "repl-err");
+    appendLog(tf("sourceTooLarge", SOURCE_MAX_BYTES), "repl-err");
     setStatus(t("tooLong"), "error");
     scrollToReplLog();
     return;
@@ -253,7 +247,7 @@ async function sendBlock() {
   appendLog("vis> " + block.replace(/\n/g, "\n     "), "repl-in");
 
   if (r.timeout) {
-    appendLog(`Quá ${TIMEOUT_MS / 1000} giây, lượt chạy chưa hoàn tất (không chốt phiên).`, "repl-err");
+    appendLog(tf("replTimeoutText", TIMEOUT_MS / 1000), "repl-err");
     setStatus(t("timeoutNotCommitted"), "error");
     scrollToReplLog();
     return;
@@ -267,7 +261,7 @@ async function sendBlock() {
   const stderr = r.stderr || "";
   if (r.exit !== 0 || stderr.trim() !== "") {
     // Lỗi: hiện nguyên văn chẩn đoán, KHÔNG chốt; giữ nguyên văn trong ô nhập.
-    appendLog(stderr.trim() !== "" ? stderr.replace(/\n$/, "") : `vis repl: chương trình thoát ${r.exit}`, "repl-err");
+    appendLog(stderr.trim() !== "" ? stderr.replace(/\n$/, "") : tf("replExited", r.exit), "repl-err");
     setStatus(tf("errorNotCommitted", r.exit), "error");
     scrollToReplLog();
     return;
@@ -309,13 +303,13 @@ els.reset.addEventListener("click", () => {
   forceNextSendFor = null;
   els.input.value = "";
   syncReplGutter();
-  appendLog("(đã xoá trạng thái)", "repl-note");
+  appendLog(t("replResetDone"), "repl-note");
   setStatus(t("ready"), "ready");
 });
 
 // ---------- Khởi tạo ----------
 syncReplGutter();
-appendLog("(phiên mới: gõ khối mã rồi bấm Gửi, Ctrl+Enter cũng gửi được)", "repl-note");
+appendLog(t("replNewSession"), "repl-note");
 setStatus(t("ready"), "ready");
 
 // Không tải WASM ngay khi mở trang: worker chỉ được tạo khi người dùng thật sự

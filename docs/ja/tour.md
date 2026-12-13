@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # 構文ツアー
 
-[Tiếng Việt](../README.md) · [English](../en/tour.md) · **日本語**
+[Tiếng Việt](../README.md) · [English](../en/tour.md) · **日本語** · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
 
 `v0.5.0`の超特急ツアーです。以下のすべてのスニペットは`vis check`を通ります。
 

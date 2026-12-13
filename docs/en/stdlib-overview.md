@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Standard library overview
 
-[Tiếng Việt](../README.md) · **English** · [日本語](../ja/stdlib-overview.md)
+[Tiếng Việt](../README.md) · **English** · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
 Release `v0.5.0` froze the public standard-library API at **419 functions in
 27 modules**. The full signature list is generated into `agent/API-STD.txt`

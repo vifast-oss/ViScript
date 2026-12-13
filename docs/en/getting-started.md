@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Getting started
 
-[Tiếng Việt](../getting-started.md) · **English** · [日本語](../ja/getting-started.md)
+[Tiếng Việt](../getting-started.md) · **English** · [日本語](../ja/getting-started.md) · [简体中文](../zh/getting-started.md) · [한국어](../ko/getting-started.md)
 
 ## Install with `visup`
 

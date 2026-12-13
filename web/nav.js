@@ -41,14 +41,14 @@
   if (alternates.length > 1 && !nav.querySelector(".lang-switch")) {
     const sw = document.createElement("span");
     sw.className = "lang-switch";
-    sw.setAttribute("aria-label", "Ngôn ngữ / Language / 言語");
+    sw.setAttribute("aria-label", "Ngôn ngữ / Language / 言語 / 语言 / 언어");
     for (const link of alternates) {
       const code = link.getAttribute("hreflang");
       const a = document.createElement("a");
       a.href = link.href;
       a.setAttribute("hreflang", code);
-      a.textContent = code.toUpperCase();
-      if (code === pageLang) a.setAttribute("aria-current", "true");
+      a.textContent = ({ vi: "VI", en: "EN", ja: "JA", "zh-Hans": "中文", ko: "한국어" })[code] || code.toUpperCase();
+      if (code.split("-")[0] === pageLang) a.setAttribute("aria-current", "true");
       sw.appendChild(a);
     }
     toggle.before(sw);

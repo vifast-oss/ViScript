@@ -75,7 +75,7 @@ function spawnWorker() {
     worker.addEventListener("message", onMsg);
     worker.onerror = () => {
       worker.removeEventListener("message", onMsg);
-      if (currentJob) { clearTimeout(currentJob.timer); currentJob.resolve({ error: "worker lỗi" }); currentJob = null; }
+      if (currentJob) { clearTimeout(currentJob.timer); currentJob.resolve({ error: t("workerError") }); currentJob = null; }
       // Không spawn lại ngay (tránh vòng lặp spawn khi init hỏng liên tục) —
       // lượt chạy kế tiếp tự spawn lười ở đầu task.
       worker = null;
@@ -94,7 +94,7 @@ function onWorkerMessage(ev) {
   currentJob = null;
   clearTimeout(job.timer);
   if (msg.type === "run-done") job.resolve(msg);
-  else job.resolve({ error: msg.message || "lỗi lượt chạy" });
+  else job.resolve({ error: msg.message || t("runError") });
 }
 
 let queueTail = Promise.resolve();
@@ -102,7 +102,7 @@ function runSource(source) {
   const task = async () => {
     if (!worker || !workerReady) {
       const ok = await spawnWorker();
-      if (!ok || !workerReady) return { error: "không khởi tạo được worker" };
+      if (!ok || !workerReady) return { error: t("workerInitError") };
     }
     const id = ++seq;
     return await new Promise((resolve) => {
@@ -199,7 +199,7 @@ async function mountEmbed(box) {
   if (!lessonId && presetTpls.length > 1) {
     presetRow = el("div", "pg-presets");
     presetRow.setAttribute("role", "tablist");
-    presetRow.setAttribute("aria-label", "Mã mẫu");
+    presetRow.setAttribute("aria-label", t("sampleCodes"));
     for (const pt of presetTpls) {
       const b = el("button", "pg-preset-tab", pt.dataset.title || box.dataset.title || "");
       b.type = "button";

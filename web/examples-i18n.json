@@ -7,6 +7,14 @@
     "ja": {
       "title": "こんにちは",
       "description": "printで最初の1行を表示します。"
+    },
+    "zh": {
+      "title": "你好",
+      "description": "用 print 打印你的第一行文字。"
+    },
+    "ko": {
+      "title": "안녕하세요",
+      "description": "print로 첫 줄을 출력합니다."
     }
   },
   "don-vi": {
@@ -17,6 +25,14 @@
     "ja": {
       "title": "単位付き数値",
       "description": "単位付き数値を探ります：容量と時間の加算でも正しい結果が得られます。"
+    },
+    "zh": {
+      "title": "带单位的数字",
+      "description": "探索带单位的数字：容量与时长的跨单位加法依然得到正确结果。"
+    },
+    "ko": {
+      "title": "단위 있는 숫자",
+      "description": "단위 있는 숫자를 탐험합니다: 단위가 다른 용량과 지속 시간을 더해도 올바른 결과가 나옵니다."
     }
   },
   "ten-tieng-viet": {
@@ -27,6 +43,14 @@
     "ja": {
       "title": "ダイアクリティカル付き識別子",
       "description": "ViScriptはベトナム語ダイアクリティカル付きの変数・パラメータ・関数名を許します。"
+    },
+    "zh": {
+      "title": "带声调符号的标识符",
+      "description": "ViScript 允许用越南语声调符号命名变量、参数和函数：写 ten、so_luong 并读回。"
+    },
+    "ko": {
+      "title": "성조 부호 식별자",
+      "description": "ViScript는 베트남어 성조 부호가 든 변수·매개변수·함수 이름을 허용합니다."
     }
   },
   "nhap-ban-phim": {
@@ -37,6 +61,14 @@
     "ja": {
       "title": "キーボード入力を読む",
       "description": "io.eprintでプロンプトを出し、io.read_lineで1行を読みます。"
+    },
+    "zh": {
+      "title": "读取键盘输入",
+      "description": "用 io.eprint 提示、用 io.read_line 读取一行输入。"
+    },
+    "ko": {
+      "title": "키보드 입력 읽기",
+      "description": "io.eprint로 프롬프트를 내고 io.read_line으로 한 줄을 읽습니다."
     }
   },
   "ham": {
@@ -47,6 +79,14 @@
     "ja": {
       "title": "最初の関数",
       "description": "型が明確な関数を定義し、挨拶や二乗に使います。"
+    },
+    "zh": {
+      "title": "你的第一个函数",
+      "description": "定义一个类型明确的函数，用它向某人问好并求平方。"
+    },
+    "ko": {
+      "title": "첫 번째 함수",
+      "description": "타입이 명확한 함수를 정의하고 인사와 제곱에 사용합니다."
     }
   },
   "danh-sach": {
@@ -57,6 +97,14 @@
     "ja": {
       "title": "リストと変換",
       "description": "map、filter、sumで数値リストを変換して畳み込みます。"
+    },
+    "zh": {
+      "title": "列表与变换",
+      "description": "用 map、filter 和 sum 变换并归约一列数字。"
+    },
+    "ko": {
+      "title": "리스트와 변환",
+      "description": "map, filter, sum으로 숫자 리스트를 변환하고 축소합니다."
     }
   },
   "chuoi-unicode": {
@@ -67,6 +115,14 @@
     "ja": {
       "title": "Unicode文字列",
       "description": "文字列をUnicode文字に分割し、逆転させて回文か判定します。"
+    },
+    "zh": {
+      "title": "Unicode 字符串",
+      "description": "把字符串拆成 Unicode 字符、反转，并判断是否为回文。"
+    },
+    "ko": {
+      "title": "유니코드 문자열",
+      "description": "문자열을 유니코드 문자로 나누고 뒤집어 회문인지 판정합니다."
     }
   },
   "tong-hop": {
@@ -77,6 +133,14 @@
     "ja": {
       "title": "リストとmapの集計",
       "description": "reduceで合計し、降順に並べ、地域コードmapを反転します。"
+    },
+    "zh": {
+      "title": "列表与 map 的聚合",
+      "description": "用 reduce 求和、降序排序，并反转地区代码 map。"
+    },
+    "ko": {
+      "title": "리스트와 map 집계",
+      "description": "reduce로 합산하고 내림차순 정렬하며 지역 코드 map을 뒤집습니다."
     }
   },
   "version-gate": {
@@ -87,6 +151,14 @@
     "ja": {
       "title": "バージョン検証",
       "description": "最小バージョンと比較し、合格・旧い・不正に分類します。"
+    },
+    "zh": {
+      "title": "版本校验",
+      "description": "与最低版本比较，并判定为通过、过旧或无效。"
+    },
+    "ko": {
+      "title": "버전 검증",
+      "description": "최소 버전과 비교해 통과·오래됨·잘못됨으로 분류합니다."
     }
   },
   "bao-cao-so": {
@@ -97,6 +169,14 @@
     "ja": {
       "title": "売上レポート",
       "description": "地域ごとに売上を集計し、頻度を数え、gcd・lcm・素数判定を使います。"
+    },
+    "zh": {
+      "title": "销售报告",
+      "description": "按地区分组统计销售额、计数频率，并使用 gcd、lcm 与素数判定。"
+    },
+    "ko": {
+      "title": "매출 보고서",
+      "description": "지역별로 매출을 집계하고 빈도를 세며 gcd, lcm, 소수 판정을 사용합니다."
     }
   },
   "tsv-report": {
@@ -107,6 +187,14 @@
     "ja": {
       "title": "メモリ内TSVレポート",
       "description": "文字列からTSVを読み、地域別に収益を合計してTSVで書き戻します。"
+    },
+    "zh": {
+      "title": "内存 TSV 报告",
+      "description": "从字符串读取 TSV、按地区汇总收入，再写回 TSV。"
+    },
+    "ko": {
+      "title": "메모리 내 TSV 보고서",
+      "description": "문자열에서 TSV를 읽고 지역별 수익을 합산한 뒤 TSV로 다시 씁니다."
     }
   },
   "log-analyzer": {
@@ -117,6 +205,14 @@
     "ja": {
       "title": "ログ解析",
       "description": "正規表現でログ行を解析し、レベルを数え、時間とエラーを合計します。"
+    },
+    "zh": {
+      "title": "日志分析",
+      "description": "用正则解析日志行，统计日志级别，汇总时长与错误。"
+    },
+    "ko": {
+      "title": "로그 분석",
+      "description": "정규식으로 로그 줄을 파싱하고 레벨을 세며 시간과 오류를 합산합니다."
     }
   },
   "toml-config": {
@@ -127,6 +223,14 @@
     "ja": {
       "title": "TOMLとJSONの設定",
       "description": "ベースのTOML設定を読み、JSONマージ・パッチを重ね、統合済み設定を表示します。"
+    },
+    "zh": {
+      "title": "TOML 与 JSON 配置",
+      "description": "读取基础 TOML 配置，叠加 JSON 合并补丁，打印合并后的配置。"
+    },
+    "ko": {
+      "title": "TOML과 JSON 설정",
+      "description": "기본 TOML 설정을 읽고 JSON 병합 패치를 겹친 뒤 병합된 설정을 출력합니다."
     }
   },
   "bao-cao-lop": {
@@ -137,6 +241,14 @@
     "ja": {
       "title": "学級レポート（総合）",
       "description": "SinhVienレコード、オプショナルな点数、エラー結果を総合して成績付きレポートを作ります。"
+    },
+    "zh": {
+      "title": "班级报告（综合）",
+      "description": "综合 SinhVien 记录、可选成绩与错误结果，生成带等级的报告。"
+    },
+    "ko": {
+      "title": "학급 보고서 (종합)",
+      "description": "SinhVien 레코드, 선택적 점수, 오류 결과를 종합해 등급 보고서를 만듭니다."
     }
   },
   "ban-ghi-with": {
@@ -147,6 +259,14 @@
     "ja": {
       "title": "レコードとwith更新",
       "description": "3フィールドのレコードを定義し、{...}で値を作り、関数で合計し、withで更新します。"
+    },
+    "zh": {
+      "title": "记录与 with 更新",
+      "description": "定义三字段记录、用 {...} 构造值、用函数合计价格，并用 with 更新。"
+    },
+    "ko": {
+      "title": "레코드와 with 업데이트",
+      "description": "세 필드 레코드를 정의하고 {...}로 값을 만들고 함수로 가격을 합산하며 with로 갱신합니다."
     }
   },
   "ket-qua-result": {
@@ -157,6 +277,14 @@
     "ja": {
       "title": "Resultによる制御されたエラー",
       "description": "Result[T, E]でOk/Errを返し、プログラムを落とさずに処理します。"
+    },
+    "zh": {
+      "title": "用 Result 受控报错",
+      "description": "用 Result[T, E] 返回 Ok 或 Err 而不崩溃。本课演示 match 驱动的处理。"
+    },
+    "ko": {
+      "title": "Result로 제어되는 오류",
+      "description": "Result[T, E]로 Ok/Err를 반환해 충돌 없이 처리합니다. 이 레슨은 match 기반 처리를 보여줍니다."
     }
   },
   "enum-match": {
@@ -167,6 +295,14 @@
     "ja": {
       "title": "Enumと条件分岐match",
       "description": "データを持つvariantを持つenumを定義し、matchで面積を計算します。"
+    },
+    "zh": {
+      "title": "枚举与条件 match",
+      "description": "定义带数据变体的 enum（一个变体含两个字段），用 match 计算面积。"
+    },
+    "ko": {
+      "title": "enum과 조건부 match",
+      "description": "데이터를 실은 variant를 가진 enum을 정의하고 match로 면적을 계산합니다."
     }
   },
   "closure-ham-bac-cao": {
@@ -177,6 +313,14 @@
     "ja": {
       "title": "クロージャと高階関数",
       "description": "ラムダは外側の変数を捕捉し、map/filter/reduceに関数値として渡せます。"
+    },
+    "zh": {
+      "title": "闭包与高阶函数",
+      "description": "Lambda 捕获外层变量，并可作为函数值传入 map/filter/reduce。本例对列表求和、用集合去重。"
+    },
+    "ko": {
+      "title": "클로저와 고차 함수",
+      "description": "람다는 바깥 변수를 캡처하고 map/filter/reduce에 함수 값으로 전달됩니다. 이 예제는 리스트를 합산하고 집합으로 중복을 제거합니다."
     }
   },
   "bat-dong-bo-async": {
@@ -187,6 +331,14 @@
     "ja": {
       "title": "spawn/awaitによる非同期",
       "description": "spawnでタスクを作りawaitで待つと、値がタスクを流れます。"
+    },
+    "zh": {
+      "title": "用 spawn/await 异步",
+      "description": "用 spawn 创建任务、用 await 等待，值在任务间流动。本例文件本身逐步讲解。"
+    },
+    "ko": {
+      "title": "spawn/await 비동기",
+      "description": "spawn으로 태스크를 만들고 await로 기다리면 값이 태스크를 흐릅니다. 예제 파일 자체가 각 단계를 설명합니다."
     }
   },
   "trait-impl": {
@@ -197,6 +349,14 @@
     "ja": {
       "title": "Traitとimpl",
       "description": "1メソッドのtraitを宣言し、2つの型がimpl Trait for Typeで実装し、Showをderiveします。"
+    },
+    "zh": {
+      "title": "Trait 与 impl",
+      "description": "声明一个单方法 trait；两个不同类型通过 impl Trait for Type 实现它，并都派生 Show。"
+    },
+    "ko": {
+      "title": "trait와 impl",
+      "description": "메서드 하나짜리 trait를 선언합니다. 두 타입이 impl Trait for Type으로 구현하고 둘 다 Show를 파생합니다."
     }
   }
 }

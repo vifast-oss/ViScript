@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript documentation (English)
 
-[Full Vietnamese docs](../README.md) · **English** · [日本語](../ja/README.md)
+[Full Vietnamese docs](../README.md) · **English** · [日本語](../ja/README.md) · [简体中文](../zh/README.md) · [한국어](../ko/README.md)
 
 New here? Follow this order:
 

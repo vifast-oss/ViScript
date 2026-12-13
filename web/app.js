@@ -72,7 +72,7 @@ function spawnWorker() {
   worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   worker.onmessage = onWorkerMessage;
   worker.onerror = (ev) => {
-    setStatus("worker lỗi: " + (ev.message || "không rõ"), "error");
+    setStatus(tf("workerErrorDetail", ev.message || t("unknownWord")), "error");
     settleInit(false);
     if (busy) finishTo(null);
     respawn();
@@ -127,19 +127,19 @@ function onWorkerMessage(ev) {
   }
   if (msg.type === "init-error") {
     settleInit(false);
-    setStatus("không khởi tạo được worker: " + msg.message, "error");
+    setStatus(tf("workerCreateError", msg.message), "error");
     setRunEnabled(true); // cho phép bấm Chạy thử lại (ensureWorker sẽ tạo worker mới)
     return;
   }
   if (msg.id !== currentId) return; // lượt cũ đã bị thay thế sau timeout — bỏ qua
   if (msg.type === "run-done") {
     finishTo(() => {
-      els.stdout.textContent = msg.stdout || "(không có stdout)";
-      els.stderr.textContent = msg.stderr || "(không có stderr)";
+      els.stdout.textContent = msg.stdout || t("noStdout");
+      els.stderr.textContent = msg.stderr || t("noStderr");
       els.stderr.classList.toggle("has-error", !!(msg.stderr && msg.exit !== 0));
       let note = "";
-      if (msg.truncatedOut) note += " stdout bị cắt ở " + OUT_CAP_BYTES + " byte đầu;";
-      if (msg.truncatedErr) note += " stderr bị cắt ở " + OUT_CAP_BYTES + " byte đầu;";
+      if (msg.truncatedOut) note += " " + tf("truncatedAt", "stdout", OUT_CAP_BYTES) + ";";
+      if (msg.truncatedErr) note += " " + tf("truncatedAt", "stderr", OUT_CAP_BYTES) + ";";
       const badge = document.createElement("span");
       badge.className = "badge " + (msg.exit === 0 ? "ok" : "bad");
       badge.textContent = "exit: " + msg.exit;
@@ -202,9 +202,7 @@ async function runNow() {
   });
   timer = setTimeout(() => {
     els.stdout.textContent = "";
-    els.stderr.textContent =
-      "Quá " + (TIMEOUT_MS / 1000) + " giây, lượt chạy đã bị dừng (budget/fuel của khách " +
-      "chưa kịp chặn). Worker được tạo lại; hãy thử lại.";
+    els.stderr.textContent = tf("timeoutLongText", TIMEOUT_MS / 1000);
     els.stderr.classList.add("has-error");
     els.exit.textContent = "timeout";
     setStatus(t("timeout"), "error");
@@ -384,7 +382,7 @@ function prewarm() {
   prewarmStarted = true;
   ensureWorker().then((ok) => {
     if (busy) return;
-    if (!ok) setStatus("worker khởi tạo lỗi", "error");
+    if (!ok) setStatus(t("workerInitError"), "error");
   }).catch(() => {});
 }
 for (const t of [els.source, els.run, document.getElementById("runOverlay")]) {

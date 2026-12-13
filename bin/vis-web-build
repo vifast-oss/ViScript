@@ -101,7 +101,7 @@ rm -rf "$DIST"
 mkdir -p "$DIST/assets"
 
 cp web/index.html web/playground.html web/style.css web/app.js web/worker.js web/playground.js web/mini-game.js web/repl.js web/highlight.js web/nav.js web/i18n.js web/install-tabs.js web/robots.txt web/sitemap.xml "$DIST/"
-for d in en ja; do if [ -d "web/$d" ]; then cp -r "web/$d" "$DIST/$d"; fi; done
+for d in en ja zh ko; do if [ -d "web/$d" ]; then cp -r "web/$d" "$DIST/$d"; fi; done
 if [ -f web/examples-i18n.json ]; then cp web/examples-i18n.json "$DIST/"; fi
 cp -r web/vendor web/brand "$DIST/"
 if [ -d web/guide ]; then cp -r web/guide "$DIST/guide"; fi

@@ -1,0 +1,86 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# 시작하기
+
+[Tiếng Việt](../getting-started.md) | [English](../en/getting-started.md) | [日本語](../ja/getting-started.md) | [简体中文](../zh/getting-started.md) | **한국어**
+
+## `visup`으로 설치
+
+Linux / macOS:
+
+```sh
+curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1
+.\install.ps1
+```
+
+`visup`은 공식 릴리스를 다운로드하여 SHA-256으로 검증하고, `vis`와 `visup`을 설치하여
+`PATH`에 넣습니다. Rust를 설치할 필요가 없습니다.
+같은 한 줄 명령을 다시 실행하면 두 도구가 모두 업데이트됩니다.
+
+## 첫 프로그램
+
+`hello.vis`를 만드세요:
+
+```vis
+let name = "ViScript"
+print("Hello, {name}!")
+```
+
+실행하세요:
+
+```sh
+vis run hello.vis
+```
+
+출력: `Hello, ViScript!`
+
+## 일상적인 명령
+
+```sh
+vis check hello.vis   # type-check without running
+vis fmt hello.vis     # format in place
+vis test              # run tests in the current project
+vis new myapp         # scaffold a new project
+```
+
+대화형 REPL(v2)은 여러 줄 블록을 받아들이고 식의 결과를 출력합니다:
+
+```sh
+vis repl
+```
+
+## 종료 코드
+
+| 코드 | 의미 |
+|---|---|
+| 0 | 깔끔하게 실행됨 |
+| 1 | `main`이 `Err`를 반환했거나, 검사 명령이 실패함 |
+| 2 | 실행 전 문법/타입 오류, 잘못된 명령 사용, 또는 기능 거부(`VS0604`) |
+| 3 | 예약됨(`vis --help` 참조) |
+| 101 | 런타임 트랩(`VS05xx`): `assert` 실패, 0으로 나누기, 범위 초과 인덱스, 예산 초과 |
+
+참고: `fn main() -> int`가 `3`을 반환해도 종료 코드는 여전히 `0`입니다 — 반환된 정수는
+종료 코드가 아닙니다. `main`에서 `Result::Err`를 반환할 때만 종료 코드 `1`이 나옵니다.
+
+## 진단 언어
+
+진단 메시지는 기본적으로 베트남어로 표시됩니다. `--lang en`으로 전환하세요(`VIS_LANG=en`도 가능하고,
+`vis.toml`에 `[diagnostics] lang = "en"`을 적는 방법도 있습니다):
+
+```sh
+vis run --lang en hello.vis
+vis explain VS0412   # explain an error code
+```
+
+## v0.5.0의 알려진 제한
+
+- macOS 바이너리는 아직 Apple의 공증(notarization)을 받지 않았습니다. Gatekeeper가
+  브라우저 다운로드를 차단하면,
+  `xattr -d com.apple.quarantine <path-to-vis>`로 격리를 해제하세요.
+- Windows의 CSPRNG는 제한된 환경에서 `VS0604`로 거부를 반환할 수 있습니다.
+- `visup update`는 설정된 채널(기본값 stable)을 따릅니다.

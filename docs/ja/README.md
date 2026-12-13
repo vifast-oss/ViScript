@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScriptドキュメント（日本語）
 
-[ベトナム語ドキュメント](../README.md) · [English](../en/README.md) · **日本語**
+[ベトナム語ドキュメント](../README.md) · [English](../en/README.md) · **日本語** · [简体中文](../zh/README.md) · [한국어](../ko/README.md)
 
 初めての方はこの順序で：
 
