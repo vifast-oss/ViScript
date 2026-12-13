@@ -10624,3 +10624,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: thêm `docs/huong-dan-http-router.md`: tách path (trim `/`), khớp mẫu `:id` trả `map[str,str]?`, handler lambda với `HttpResp`, 405 kèm `Allow` cho path đã biết + 404 JSON cho path lạ, middleware `monotonic_ms` + `io.eprintln` một dòng, `POST /users` validate qua `json`/`str.trim`; 10 bẫy + 4 bài tập.
 - **Không đổi**: API/`API-STD`/`API-CODES`/`VBC1`/`Value`; hành vi `http.serve`/`serve_once`.
 - **Bằng chứng**: 4 khối `python` qua doc smoke (323 khối OK); chạy thật `serve`: `/health` 200, `/users/42` 200 `id=42`, `POST /users/42` 405 `Allow: GET`, path lạ 404; `POST /users` 201/422/400; middleware log `GET /health -> 200 0ms`.
+
+
+### VD-811 — ST-777: `vis check --json --with-help` (Agent 0, 2026-12-13)
+
+- **Bối cảnh**: `vis explain --long` có cause/fix cho 20 mã nhưng đầu ra máy đọc của `vis check --json` chỉ có câu ngắn; editor/CI muốn gợi ý hành động mà không phải tra thêm.
+- **Quyết định**: thêm cờ tuỳ chọn `--with-help` (chỉ với `--json`, áp cả `--stdin`): chẩn đoán có mô tả dài được thêm `cause`/`fix` (sổ mã tiếng Việt); mã chưa có thì khoá vắng mặt. Không cờ ⇒ đầu ra cũ **byte-identical**; `--with-help` một mình là lỗi dùng (exit 2).
+- **Không đổi**: schema bắt buộc `code/line/col/severity/message/suggestion`; API/`VBC1`/`Value`.
+- **Bằng chứng**: test `check_json_with_help_them_cause_fix` (VS0204 có cause/fix; không cờ không có; thiếu `--json` exit 2); chạy tay `VIS0204` JSON đúng; docs `cli.md` §2.

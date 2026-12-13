@@ -666,3 +666,10 @@ Mục tiêu: một con số sai trong sổ điều khiển ⇒ cổng đỏ; d�
 - Chạy thật: `/health` 200, `/users/42` 200 `{"ok":true,"id":"42"}`, `POST /users/42` 405
   `Allow: GET`, path lạ 404; `POST /users` 201/422/400; log `GET /health -> 200 0ms`;
   doc smoke 323 khối OK.
+
+## 62. `vis check --json --with-help` (ST-777)
+
+- `VD-811`: cờ tuỳ chọn `--with-help` (chỉ với `--json`, áp cả `--stdin`) thêm `cause`/`fix` cho
+  20 mã có mô tả dài; mã khác vắng khoá; không cờ giữ nguyên byte; thiếu `--json` ⇒ exit 2.
+- Test `check_json_with_help_them_cause_fix` (VS0204); docs `cli.md` §2; chạy tay JSON thấy
+  `cause`/`fix` đúng sổ mã.
