@@ -57,9 +57,15 @@ Mỗi máy (`ps`/`mps`/`psvn`) trước khi build, đồng bộ SHA rồi checko
 (`bin/vis-gate-macos`/`bin/vis-gate-windows` từ chối chạy khi lệch HEAD):
 
 ```sh
-scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA <máy>:vislogs/release-v0.5.0/FROZEN_SHA  # mps, psvn (đích theo home từng máy)
+ssh mps@mps 'mkdir -p ~/vislogs/release-v0.5.0' && ssh psvn 'mkdir -p ~/vislogs/release-v0.5.0'
+scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:vislogs/release-v0.5.0/FROZEN_SHA
+scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:vislogs/release-v0.5.0/FROZEN_SHA
 git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
 ```
+
+Chạy các lệnh build từ thư mục repo của từng máy: `ps` → `/home/ps/ViScript`,
+`mps` → `/Users/mps/dvchd/ViScript`, `psvn` → `/c/Users/ps/viscript-moi`
+(Git Bash qua `bin/vis-remote psvn -- bash -lc 'cd … && …'`).
 
 Tạo stage trước:
 
@@ -67,7 +73,8 @@ Tạo stage trước:
 mkdir -p ~/vislogs/release-v0.5.0/stage/{linux-x64,macos-arm,macos-x64,windows-x64}  # trên từng máy build; trên ps là /home/ps/vislogs/release-v0.5.0/stage/
 ```
 
-Mỗi host: `vis-release` đóng archive + channel từng host, rồi build `visup` riêng
+Mỗi host (thay `<host>`/`<triple>` bằng giá trị cụ thể trong bảng ở dưới):
+`vis-release` đóng archive + channel từng host, rồi build `visup` riêng
 (**buộc** `--features net-sig`; thiếu ⇒ HTTPS fail-closed, chỉ lộ ở smoke bước 8):
 
 ```sh
@@ -107,7 +114,7 @@ giữ mặc định từng máy — đường `target/…` trong bảng dưới 
 # trên mps:
 (cd ~/dvchd/ViScript/editors/vscode && npm install)
 cd ~/dvchd/ViScript && ./bin/vis-vscode-pack --out ~/vislogs/release-v0.5.0/viscript-0.5.0.vsix --verify
-scp mps:~/vislogs/release-v0.5.0/viscript-0.5.0.vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix  # về ps
+scp mps@mps:~/vislogs/release-v0.5.0/viscript-0.5.0.vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix  # về ps
 ```
 
 Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed).
@@ -117,8 +124,8 @@ Thiếu `node_modules/vscode-languageclient` ⇒ pack dừng exit 2 (fail-closed
 ## 6. Đồng bộ stage + lắp 13 asset
 
 ```sh
-rsync -a mps:~/vislogs/release-v0.5.0/stage/macos-arm/    /home/ps/vislogs/release-v0.5.0/stage/macos-arm/
-rsync -a mps:~/vislogs/release-v0.5.0/stage/macos-x64/    /home/ps/vislogs/release-v0.5.0/stage/macos-x64/
+rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-arm/    /home/ps/vislogs/release-v0.5.0/stage/macos-arm/
+rsync -a mps@mps:~/vislogs/release-v0.5.0/stage/macos-x64/    /home/ps/vislogs/release-v0.5.0/stage/macos-x64/
 rsync -a psvn:~/vislogs/release-v0.5.0/stage/windows-x64/ /home/ps/vislogs/release-v0.5.0/stage/windows-x64/
 ./bin/vis-release-assets --stage /home/ps/vislogs/release-v0.5.0/stage \
   --vsix /home/ps/vislogs/release-v0.5.0/viscript-0.5.0.vsix --out /home/ps/vislogs/release-v0.5.0/assets \
