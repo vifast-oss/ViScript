@@ -63,7 +63,10 @@ bin/vis-remote mps -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
 bin/vis-remote psvn -- bash -lc 'mkdir -p ~/vislogs/release-v0.5.0'
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA mps@mps:vislogs/release-v0.5.0/FROZEN_SHA
 scp /home/ps/vislogs/release-v0.5.0/FROZEN_SHA psvn:vislogs/release-v0.5.0/FROZEN_SHA
-git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"
+# checkout trên từng máy (dòng git fetch/checkout chạy trên ps chỉ đồng bộ ps):
+git fetch origin && git checkout "$(cat /home/ps/vislogs/release-v0.5.0/FROZEN_SHA)"
+bin/vis-remote mps -- bash -lc 'cd ~/dvchd/ViScript && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
+bin/vis-remote psvn -- bash -lc 'cd /c/Users/ps/viscript-moi && git fetch origin && git checkout "$(cat ~/vislogs/release-v0.5.0/FROZEN_SHA)"'
 ```
 
 Chạy các lệnh build từ thư mục repo của từng máy: `ps` → `/home/ps/ViScript`,
@@ -199,7 +202,7 @@ Thiếu 1 asset ⇒ Latest trỏ bản hỏng cho install one-line. Cấm `--dra
   sau mỗi lệnh tay `update`/`default` thêm `if ($LASTEXITCODE -ne 0) { throw 'smoke visup' }`,
   và assert thêm `& "$T\bin\vis.exe" run -e 'print(1)'` → `1`, `run --vm -e 'print(2)'` → `2`).
 - `mps` (macOS): khối native như Linux; bản `x86_64` phải có **nhà riêng** (`T64=$(mktemp -d)`)
-  cài dưới Rosetta (`arch -x86_64 bash -c 'curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
+  cài dưới Rosetta (`arch -x86_64 bash -c 'unset VISUP_DIST_SERVER; curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh -s -- --home "$1" --no-modify-path --no-toolchain' _ "$T64"`),
   rồi `cd "$T64"`, gỡ `VIS_TOOLCHAIN`/`VISUP_DIST_SERVER`, chạy
   `arch -x86_64 env VISUP_HOME="$T64" "$T64/bin/visup" update stable` và
   `... default stable` (cũng qua `arch`, nếu không sẽ tạo toolchain aarch64 trong
