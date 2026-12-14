@@ -101,8 +101,8 @@ fn main(argv: list[str], goc: cap[Dir] @ p"." (write)) -> Result[(), Error]:
     let vao = json.get_path_str(opts, "values.input") ?? "diem.csv"
     let ra = json.get_path_str(opts, "values.output") ?? "ket-qua.json"
     let s = fs.read(vao)?
-    let ds = doc_luc(s)
-    let v = tinh(ds)
+    let ds = thongke.doc_luc(s)
+    let v = thongke.tinh(ds)
     let chu = json.encode(v)?
     fs.write(ra, chu)?
     print("đã ghi {ra}: {chu}")

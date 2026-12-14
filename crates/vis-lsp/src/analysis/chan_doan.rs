@@ -75,7 +75,12 @@ fn phu_thuoc(
         }
     }
     let dir = Path::new(&main).parent().unwrap_or_else(|| Path::new("."));
-    super::module::use_dia_phuong(text, dir)
+    let mode = if main.ends_with(".vish") {
+        Mode::Command
+    } else {
+        Mode::Script
+    };
+    super::module::use_dia_phuong(text, dir, mode)
         .iter()
         .any(|p| chuan(p) == *target)
 }

@@ -106,7 +106,7 @@ fn v12_e2e_pkg_yanked_tree_verify_va_run_vm_cache() {
     let script = d.join("app.vis");
     std::fs::write(
         &script,
-        "use pkg.http\n\nfn main():\n    print(http_version())\n",
+        "from pkg.http use http_version\n\nfn main():\n    print(http_version())\n",
     )
     .expect("write script");
     let (c, o, e) = vis_env(

@@ -16,34 +16,11 @@ use std::path::PathBuf;
 
 use vis_bytecode::{decode, encode, need_stack, verify, Module};
 
-/// **VD-241 Gate 1** — hạ một tệp với `std_mods` quét từ chính nguồn (`use std.<tên>`), đúng
-/// cách `vis-cli/src/modules.rs` làm: nhờ vậy test/sem chạy được ca `use std.*` (trước Gate 1
-/// không có ca nào). Chỉ nhận module std hợp lệ (`vis_hir::stdlib::module_ho_tro`).
-fn pha_std(text: &str) -> Vec<String> {
-    let mut ds = Vec::new();
-    for line in text.lines() {
-        let t = line.trim();
-        let Some(rest) = t.strip_prefix("use ") else {
-            continue;
-        };
-        let mut seg = rest.split('.').map(str::trim);
-        if seg.next() != Some("std") {
-            continue;
-        }
-        let m = seg.next().unwrap_or_default();
-        if vis_hir::stdlib::module_ho_tro(m) && !ds.contains(&m.to_string()) {
-            ds.push(m.to_string());
-        }
-    }
-    ds
-}
-
-/// Như [`vis_types::lower`] nhưng nạp `std_mods` quét được (mặc định Permissive giữ nguyên).
+/// **ST-868 (VD-894)** — hạ một tệp với các ràng buộc `use std.*` / `from std.* use …` đọc
+/// từ CST (không có loader trong test đơn tệp).
 fn ha_std(cst: &vis_syntax::Cst, lex: &vis_syntax::LexOutput, text: &str) -> vis_types::HirOutput {
-    let opts = vis_types::LowerOptions {
-        std_mods: pha_std(text),
-        ..vis_types::LowerOptions::default()
-    };
+    let _ = text;
+    let opts = vis_types::LowerOptions::default().nap_std_use(cst, &lex.text);
     vis_types::lower_with(cst, lex, opts)
 }
 

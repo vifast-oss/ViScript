@@ -203,7 +203,7 @@ fn percent_vuot_mien_loi_khong_bao_hoa_hai_engine() {
 #[test]
 fn trap_trong_module_bao_dung_tep_hai_engine() {
     let d = tam("module");
-    viet(&d, "rt/a.vis", "# main\nuse ./b\n\nboom()\n");
+    viet(&d, "rt/a.vis", "# main\nfrom ./b use boom\n\nboom()\n");
     viet(
         &d,
         "rt/b.vis",

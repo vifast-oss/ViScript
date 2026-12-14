@@ -124,7 +124,7 @@ Phụ lục B. Chương trình mẫu
 - **Từ khoá tiếng Anh** (giống Python, Rust, JS/TS). Danh sách:
   `alias and async await break cmd const continue derives dyn elif else enum extern false fn for has if impl in let loop match newtype not or pub ref return scope self trait true type use var while with` (39 mục + dạng viết thường của `None` trong `KEYWORDS` 40 mục; `test` theo ngữ cảnh; `alias`/`newtype`/dạng viết thường của `None` báo `VS0203`)
   - **Thêm `const`** (dùng cho `const_decl`, Phụ lục A).
-  - **Bỏ `as`**: bản này không có cú pháp alias trong `use`; `as` là định danh bình thường.
+  - **Bỏ `as`**: `as` là định danh bình thường, nay theo ngữ cảnh đặt bí danh `use ... as m`.
   - **`test` là từ khoá theo ngữ cảnh**: chỉ là từ khoá khi đứng đầu item và ngay sau là `fn` (`test fn name():`). Ở vị trí khác `test` là định danh, nên `test.run()` hợp lệ.
   - Module kiểm thử đổi tên `test` → **`std.testing`** (xem 13), nhờ vậy `use std.testing` lex được.
 - **Định danh Unicode** theo UAX #31: được viết tiếng Việt, tiếng Nhật (`số_lượng`, `tính_tổng`). So sánh sau chuẩn hoá NFC, nên `ố` gõ bằng tổ hợp hay dựng sẵn đều là một tên.
@@ -614,9 +614,9 @@ Giá trị có ngữ nghĩa giá trị là `Send`. Khi gửi, nếu chỉ có m�
 
 ## 8. Module và gói
 
-- Mỗi tệp là một module. `use std.fs`, `use ./util`, `use pkg.http`.
+- Mỗi tệp là một module. `use std.fs`, `use ./util` (`util.fn()`), `use pkg.http`; `from m use x` gọi trần.
 - `pub` để xuất; mặc định riêng tư.
-- **Không có `as`** (đã bỏ khỏi từ khoá, 2.1): muốn tên ngắn thì `use` đúng mục cụ thể.
+- `as` là định danh theo ngữ cảnh: `use ./math as m` ràng namespace `m`; `from m use x as y` nhập chọn lọc.
 - Cấm vòng phụ thuộc giữa module.
 - Gói: **mô hình phi tập trung kiểu Go** — tên gói = **đường dẫn**, phiên bản = **tag git semver**, chọn bằng **MVS**, `vis.lock` = **sha256 của cây tệp chuẩn hoá**, sổ hash `sum.vifast.org`; **`[thiết kế VS3-6, chưa triển khai]`** — chi tiết ở **Phụ lục C**, trạng thái mã đang chạy ở **C.2**.
 - Script một tệp khai phụ thuộc ở đầu tệp:

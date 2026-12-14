@@ -44,7 +44,7 @@ fn viet_du_an_v13(d: &std::path::Path) {
     // Khoảng trắng lộn xộn để fmt --normalize-space sửa.
     std::fs::write(
         d.join("main.vis"),
-        "use ./lib/auth\nuse ./lib/clock\n\n## Ký payload\ncmd sign(--msg: str = \"hi\"):\n    let  m  =  moc_chuan()\n    print(m)\n\nfn main():\n    let  m  =  moc_chuan()\n    let sig = ky(\"khoa\", \"hi\")\n    print(sig)\n    print(khop(sig, sig))\n    print(m)\n",
+        "from ./lib/auth use ky, khop\nfrom ./lib/clock use moc_chuan\n\n## Ký payload\ncmd sign(--msg: str = \"hi\"):\n    let  m  =  moc_chuan()\n    print(m)\n\nfn main():\n    let  m  =  moc_chuan()\n    let sig = ky(\"khoa\", \"hi\")\n    print(sig)\n    print(khop(sig, sig))\n    print(m)\n",
     )
     .unwrap();
 }

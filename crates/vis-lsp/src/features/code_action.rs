@@ -41,18 +41,36 @@ fn cho_phep(only: Option<&[String]>, kind: &str) -> bool {
     })
 }
 
-fn da_co_use(text: &str, module: &str) -> bool {
-    let needle = format!("use std.{module}");
-    for line in text.lines() {
-        let t = line.trim();
-        if t == needle
-            || t.starts_with(&format!("{needle} "))
-            || t.starts_with(&format!("{needle}\t"))
-        {
-            return true;
+/// **ST-868 (VD-894)**: đã có namespace `std.<module>` chưa (kể cả `use std: a, b`,
+/// `use std.a, std.b`, `as` hay khối thụt lề) — đọc từ `HItem::Use` thay vì quét dòng.
+fn da_co_use(kq: &KetQua, module: &str) -> bool {
+    kq.hir.items.iter().any(|it| {
+        matches!(
+            it,
+            HItem::Use(u)
+                if u.mode == vis_hir::hir::UseMode::Namespace
+                    && u.path.first().map(String::as_str) == Some("std")
+                    && u.path.get(1).map(String::as_str) == Some(module)
+        )
+    })
+}
+
+/// Ánh xạ bí danh namespace → module `std.<m>` (`use std.fs as f` ⇒ `f -> fs`).
+fn std_ns_map(kq: &KetQua) -> std::collections::HashMap<String, String> {
+    let mut out = std::collections::HashMap::new();
+    for it in &kq.hir.items {
+        if let HItem::Use(u) = it {
+            if u.mode == vis_hir::hir::UseMode::Namespace
+                && u.path.first().map(String::as_str) == Some("std")
+            {
+                if let Some(m) = u.path.get(1) {
+                    let alias = u.alias.clone().unwrap_or_else(|| m.clone());
+                    out.insert(alias, m.clone());
+                }
+            }
         }
     }
-    false
+    out
 }
 
 /// Vị trí chèn `use std.<mod>`: ngay sau các dòng `#` đầu tệp.
@@ -370,7 +388,7 @@ fn quet_hir_modules(kq: &KetQua, mode: Mode) -> BTreeSet<String> {
     for s in &kq.hir.stmts {
         quet_stmt(s, &mut out);
     }
-    out.retain(|m| !da_co_use(&kq.text, m));
+    out.retain(|m| !da_co_use(kq, m));
     out
 }
 
@@ -410,7 +428,7 @@ fn quickfix_use_std(kq: &KetQua, uri: &str, mode: Mode, ctx_diags: &[Value]) -> 
             if !msg.contains(&pat) {
                 continue;
             }
-            if da_co_use(&kq.text, module) {
+            if da_co_use(kq, module) {
                 continue;
             }
             seen.insert(module.to_string());
@@ -482,6 +500,7 @@ fn cap_con_thieu(kq: &KetQua, mode: Mode) -> Option<(usize, bool, Vec<&'static s
     }
     let parsed = vis_syntax::parse(&kq.text, mode);
     let toks = &parsed.cst.tokens;
+    let ns_map = std_ns_map(kq);
     let mut thay_main = false;
     let mut chen: Option<usize> = None;
     let mut sau_chen = 0usize;
@@ -512,10 +531,10 @@ fn cap_con_thieu(kq: &KetQua, mode: Mode) -> Option<(usize, bool, Vec<&'static s
         if i > 0 && toks[i - 1].is_punct(".") {
             continue;
         }
-        if !da_co_use(&kq.text, &t.text) {
+        let Some(module) = ns_map.get(&t.text) else {
             continue;
-        }
-        match t.text.as_str() {
+        };
+        match module.as_str() {
             "fs" => {
                 can.insert("Dir");
             }

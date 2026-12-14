@@ -74,3 +74,20 @@ fn fmt_check_toan_bo_test() {
     assert_eq!(ma, 0, "stdout: {out}\nstderr: {err}");
     assert_eq!(out, "", "không được còn tệp lệch");
 }
+
+/// **ST-868b (VD-894)**: `.vish` vùng khai báo có `use` nhóm `:` + `from ... use ... as` — giữ
+/// được thụt lề khối nhóm và idempotent.
+#[test]
+fn fmt_vish_vung_khai_bao_use_nhom_va_from() {
+    let d = tam("vish-use-v2");
+    let p = d.join("a.vish");
+    let src = "use std:\n    fs, math\nfrom ./lib use abc as inc\n\nprint(1)\n";
+    std::fs::write(&p, src).expect("ghi");
+    let (ma, _, err) = vis(&["fmt", p.to_str().unwrap()]);
+    assert_eq!(ma, 0, "stderr: {err}");
+    let ra = std::fs::read_to_string(&p).expect("đọc");
+    assert_eq!(ra, src, "fmt không được đổi nội dung đã chuẩn");
+    let (ma, out, err) = vis(&["fmt", "--check", p.to_str().unwrap()]);
+    assert_eq!(ma, 0, "stderr: {err}; stdout: {out}");
+    let _ = std::fs::remove_dir_all(&d);
+}

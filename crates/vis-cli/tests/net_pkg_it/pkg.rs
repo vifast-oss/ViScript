@@ -331,7 +331,7 @@ fn use_pkg_chay_that() {
     cai_http(&d, "1.0.0");
     ghi(
         &d.join("app.vis"),
-        "use pkg.http\n\nprint(http_version())\n",
+        "from pkg.http use http_version\n\nprint(http_version())\n",
     );
     for args in [
         vec!["run", "--no-strict-caps", "app.vis"],
@@ -351,7 +351,7 @@ fn pkg_bi_sua_bao_vs0707() {
     cai_http(&d, "1.0.0");
     ghi(
         &d.join("app.vis"),
-        "use pkg.http\n\nprint(http_version())\n",
+        "from pkg.http use http_version\n\nprint(http_version())\n",
     );
     let tep = d.join(".vis/pkg/http/1.0.0/src/main.vis");
     let cu = doc(&tep);
@@ -405,7 +405,7 @@ fn hai_goi_cung_ten_tep() {
     assert_eq!(c, 0, "cài util: {e}");
     ghi(
         &d.join("app.vis"),
-        "use pkg.http\nuse pkg.util\n\nprint(http_version() + util_version())\n",
+        "from pkg.http use http_version\nfrom pkg.util use util_version\n\nprint(http_version() + util_version())\n",
     );
     let (code, out, err) = vis(&d, &["run", "--no-strict-caps", "--dump-deps", "app.vis"]);
     assert_eq!(code, 0, "stderr: {err}");
@@ -433,7 +433,7 @@ fn pkg_vong_lap() {
         &["pkg", "add", "a@1.0.0", "--registry", reg.to_str().unwrap()],
     );
     assert_eq!(code, 0, "cài a: {err}");
-    ghi(&d.join("app.vis"), "use pkg.a\n\nprint(fa())\n");
+    ghi(&d.join("app.vis"), "from pkg.a use fa\n\nprint(fa())\n");
     let (code2, _out, err2) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code2, 2, "stderr: {err2}");
     assert!(err2.contains("VS0702"), "stderr: {err2}");

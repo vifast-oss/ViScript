@@ -172,3 +172,68 @@ fn none_trong_pattern_thanh_none_hoa() {
         "fn main():\n    let x: int? = None\n    match x:\n        Some(v):\n            print(v)\n        None:\n            print(0)\n",
     );
 }
+
+// ---------------------------------------------------------------------------
+// **ST-868b (VD-894)** — định dạng idempotent Module v2: 3 dạng `use` + `from ... use` + `as`.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn use_danh_sach_phang_as_va_tuong_doi() {
+    kiem(
+        "use std.fs, std.str as s, ./math, ../lib/auth as a\nfn main():\n  print(1)\n",
+        "use std.fs, std.str as s, ./math, ../lib/auth as a\nfn main():\n    print(1)\n",
+    );
+}
+
+#[test]
+fn use_nhom_colon_mot_dong() {
+    kiem(
+        "use std: bytes, crypto as c, env, fs, http, io\nuse ./lib: db as database, i18n, headers, util\nuse ../lib: auth, cfg\nfn main():\n  print(1)\n",
+        "use std: bytes, crypto as c, env, fs, http, io\nuse ./lib: db as database, i18n, headers, util\nuse ../lib: auth, cfg\nfn main():\n    print(1)\n",
+    );
+}
+
+#[test]
+fn use_nhom_khoi_thut_le_va_comment() {
+    kiem(
+        "use ./lib:\n  db as database, i18n\n  headers, util\nuse std:\n    bytes, crypto as c, env  # c\n    fs, http, io\nfn main():\n  print(1)\n",
+        "use ./lib:\n    db as database, i18n\n    headers, util\nuse std:\n    bytes, crypto as c, env  # c\n    fs, http, io\nfn main():\n    print(1)\n",
+    );
+}
+
+#[test]
+fn from_use_phang_va_khoi_indent() {
+    kiem(
+        "from std.math use sin, cos, sqrt, PI\nfrom ./math use abc, Vector, PI as MATH_PI\nfrom ../lib/shapes use:\n  Point, Shape\n  Area, area\nfn main():\n  print(1)\n",
+        "from std.math use sin, cos, sqrt, PI\nfrom ./math use abc, Vector, PI as MATH_PI\nfrom ../lib/shapes use:\n    Point, Shape\n    Area, area\nfn main():\n    print(1)\n",
+    );
+}
+
+#[test]
+fn use_from_cam_ngoac_va_wildcard() {
+    for src in [
+        "from ./m use {a}\n",
+        "use std.{a, b}\n",
+        "use std.*\n",
+        "from ./m use *\n",
+        "use std:\n",
+    ] {
+        assert!(format(src).is_err(), "phải từ chối cú pháp cấm: {src:?}");
+    }
+}
+
+#[test]
+fn normalize_space_from_use_as_colon() {
+    let src = "use std:  fs , math\nfrom  ./m use  a  as  b\nfn main():\n    print(1)\n";
+    let opts = vis_fmt::FmtOptions {
+        normalize_space: true,
+    };
+    let ra = vis_fmt::format_mode_opts(src, Mode::Script, opts).expect("format");
+    assert!(ra.contains("use std: fs, math"), "colon normalize: {ra:?}");
+    assert!(
+        ra.contains("from ./m use a as b"),
+        "from/as normalize: {ra:?}"
+    );
+    let lan2 = vis_fmt::format_mode_opts(&ra, Mode::Script, opts).expect("format lại");
+    assert_eq!(lan2, ra, "phải idempotent");
+}

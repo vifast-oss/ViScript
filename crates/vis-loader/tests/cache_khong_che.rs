@@ -201,7 +201,7 @@ fn module_doi_cache_khong_dung_lai() {
     let x = d.join("x.vis");
     let main = d.join("main.vis");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    1\n").expect("ghi x");
-    std::fs::write(&main, "use ./x\nprint(gia_tri())\n").expect("ghi main");
+    std::fs::write(&main, "from ./x use gia_tri\nprint(gia_tri())\n").expect("ghi main");
     let r1 = chay(&cache, main.to_str().unwrap(), &["--vm"]);
     assert_eq!(r1.1, b"1\n", "lần 1: {r1:?}");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    2\n").expect("sửa x");

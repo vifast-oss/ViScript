@@ -4,7 +4,7 @@ use ./a
 type P:
     x: int
 
-impl Hien for P:
+impl a.Hien for P:
     fn hien(self) -> int:
         self.x + 1
 

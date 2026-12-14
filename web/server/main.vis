@@ -29,14 +29,14 @@ use std.sqlite
 use std.str
 use std.time
 use std.url
-use ./lib/db
-use ./lib/i18n
-use ./lib/headers
-use ./lib/util
-use ./lib/tracking
-use ./lib/auth
-use ./lib/admin
-use ./lib/ssr
+from ./lib/db use mo
+from ./lib/i18n use tai_i18n
+from ./lib/headers use bao_mat
+from ./lib/util use admin_trang_thai, chuan_hoa_duong, client_ip, cookie_gia_tri, co_the_chuyen_ngon_ngu, duong_dich, hdr, kieu_noi_dung, la_nhi_phan, la_tap_tin, la_thu_muc, next_an_toan, phan_tich_form
+from ./lib/tracking use doan_ngon_ngu, ghi_luot
+from ./lib/auth use cookie_phien, gioi_han_login, ghi_lan_login, phien_hop_le, PORTAL_CSS, trang_login
+from ./lib/admin use csv_export, csv_stats, trang_admin
+from ./lib/ssr use render_trang, tai_ma
 
 fn main():
     let site = env.get_or("SITE_HOST", "viscript.vifast.org")

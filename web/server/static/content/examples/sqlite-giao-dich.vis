@@ -2,6 +2,7 @@
 # Giao dịch SQLite trong bộ nhớ: begin → chèn 2 hàng (một điểm NULL) → commit,
 # rồi đọc RowSet và phân biệt NULL với số thực bằng match trên SqlValue.
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):

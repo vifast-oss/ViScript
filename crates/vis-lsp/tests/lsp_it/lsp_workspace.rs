@@ -185,7 +185,7 @@ fn definition_xuyen_tep_qua_root() {
     let lib = d.join("lib.vis");
     let main = d.join("main.vis");
     std::fs::write(&lib, "pub fn alpha():\n    print(1)\n").expect("lib");
-    let text = "use ./lib\n\nfn main():\n    alpha()\n";
+    let text = "from ./lib use alpha\n\nfn main():\n    alpha()\n";
     std::fs::write(&main, text).expect("main");
     let root_uri = format!("file://{}", d.display());
     let main_uri = format!("file://{}", main.display());
@@ -217,7 +217,7 @@ fn definition_xuyen_tep_khong_can_root() {
     let lib = d.join("lib.vis");
     let main = d.join("main.vis");
     std::fs::write(&lib, "pub fn alpha():\n    print(1)\n").expect("lib");
-    let text = "use ./lib\n\nfn main():\n    alpha()\n";
+    let text = "from ./lib use alpha\n\nfn main():\n    alpha()\n";
     std::fs::write(&main, text).expect("main");
     let main_uri = format!("file://{}", main.display());
     let init = so(&m(vec![

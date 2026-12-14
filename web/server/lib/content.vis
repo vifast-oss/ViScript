@@ -6,9 +6,9 @@
 
 use std.fs
 use std.str
-use ./i18n
-use ./markdown
-use ./util
+from ./i18n use ngon_ngu_trang
+from ./markdown use render_markdown
+from ./util use tim, tim_tu, la_tap_tin
 
 pub fn duong_md(static_dir: str, p: str) -> str:
     if not p.contains("/guide/"):

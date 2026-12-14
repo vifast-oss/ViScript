@@ -46,15 +46,17 @@ fn quet(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// Tệp **không** thể nạp nhiều tệp nếu văn bản không có `use ./`/`use pkg.` — lọc rẻ trước khi nạp.
+/// Tệp **không** thể nạp nhiều tệp nếu không có `use`/`from` trỏ tới đường dẫn cục bộ (`./`, `../`,
+/// tên tương đối trần) hoặc `pkg.`. **ST-868**: đọc CST qua `use_spec` để hiểu `use` nhóm/`,`/`as`
+/// và `from` (kể cả `.vish` vùng khai báo đầu tệp).
 fn co_the_da_tep(text: &str) -> bool {
-    text.lines().any(|l| {
-        let t = l.trim_start();
-        let Some(rest) = t.strip_prefix("use ") else {
-            return false;
-        };
-        rest.trim_start().starts_with("./") || rest.trim_start().starts_with("pkg.")
-    })
+    let parsed = vis_syntax::parse(text, vis_syntax::Mode::Script);
+    vis_syntax::use_spec::doc_use(&parsed.cst.root, &parsed.cst.tokens, &parsed.text)
+        .iter()
+        .any(|b| {
+            let root = b.path.first().map(String::as_str).unwrap_or("");
+            !root.is_empty() && root != "std"
+        })
 }
 
 // ----- thu span của mọi node HIR -----

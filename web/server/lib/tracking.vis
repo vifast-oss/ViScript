@@ -7,7 +7,8 @@ use std.map
 use std.sqlite
 use std.str
 use std.time
-use ./util
+from std.sqlite use SqlValue
+from ./util use hdr, tim, cookie_gia_tri, ua_nho, client_ip
 
 fn la_bot(ua: str) -> bool:
     let tokens = ["bot", "crawl", "spider", "slurp", "scrape", "preview", "monitor",

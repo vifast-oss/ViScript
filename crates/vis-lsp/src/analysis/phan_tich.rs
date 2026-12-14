@@ -70,6 +70,9 @@ pub struct KetQua {
     pub ds: Vec<ChanDoan>,
     /// Item cấp tệp (fn/record/enum/alias/const/trait) — thứ tự khai.
     pub items: Vec<GoiY>,
+    /// **ST-868 (VD-894)**: namespace module đã `use` trong tệp chính — `(alias, thành viên)` cho
+    /// completion sau `alias.` (`use ./util as u` ⇒ `u.`; `from` không nằm ở đây).
+    pub ns_goi_y: Vec<(String, Vec<GoiY>)>,
     /// Biến/tham số có kiểu suy ra: `(tên, kiểu đã `show`)`.
     pub bien: Vec<(String, String)>,
     /// **ST-100**: trường của `type` — `(tên kiểu, gợi ý)` để hover `p.x` / khai báo `x: int`.
@@ -253,6 +256,7 @@ pub fn phan_tich(text: &str, mode: Mode) -> KetQua {
         text: lexed.text.clone(),
         ds,
         items,
+        ns_goi_y: Vec::new(),
         bien,
         truong,
         phuong,

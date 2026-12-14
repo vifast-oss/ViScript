@@ -72,7 +72,7 @@ fn symlink(tu: &Path, den: &Path) {
 }
 
 /// Nội dung chương trình mẫu: in `http_version()` của gói `http@1.0.0` ⇒ `100`.
-const APP: &str = "use pkg.http\n\nprint(http_version())\n";
+const APP: &str = "from pkg.http use http_version\n\nprint(http_version())\n";
 
 /// (a) Lock ngay tại `main_dir` — hành vi **đồng nhất từng byte** với v1.0.0 (interp + VM).
 #[test]

@@ -343,8 +343,8 @@ fn check_json_khong_co_tap_khong_doi() {
 fn check_json_dedup_module_dung_chung() {
     let d = tam("dedup");
     ghi(&d, "common.vis", "pub fn f() -> int:\n    1\n");
-    let a = ghi(&d, "a.vis", "use ./common\nprint(f())\n");
-    let b = ghi(&d, "b.vis", "use ./common\nprint(f())\n");
+    let a = ghi(&d, "a.vis", "from ./common use f\nprint(f())\n");
+    let b = ghi(&d, "b.vis", "from ./common use f\nprint(f())\n");
     let (ca, cb) = (ps(&a), ps(&b));
     let (c, o, e) = vis(&["check", "--json", &ca, &cb]);
     assert_eq!(c, 0, "{e}");
@@ -368,8 +368,8 @@ print(d["ok"])"#;
 fn check_json_dedup_giu_chan_doan_phu() {
     let d = tam("dedup-loi");
     ghi(&d, "common.vis", "pub fn f() -> int:\n    return \"s\"\n");
-    let a = ghi(&d, "a.vis", "use ./common\nprint(f())\n");
-    let b = ghi(&d, "b.vis", "use ./common\nprint(f())\n");
+    let a = ghi(&d, "a.vis", "from ./common use f\nprint(f())\n");
+    let b = ghi(&d, "b.vis", "from ./common use f\nprint(f())\n");
     let (ca, cb) = (ps(&a), ps(&b));
     let (c, o, e) = vis(&["check", "--json", &ca, &cb]);
     assert_eq!(c, 1, "{e}");
@@ -395,8 +395,8 @@ print(d["ok"])"#;
 fn check_json_dedup_tap_khong_doi() {
     let d = tam("dedup-tap");
     ghi(&d, "common.vis", "pub fn f() -> int:\n    return \"s\"\n");
-    let a = ghi(&d, "a.vis", "use ./common\nprint(f())\n");
-    let b = ghi(&d, "b.vis", "use ./common\nprint(f())\n");
+    let a = ghi(&d, "a.vis", "from ./common use f\nprint(f())\n");
+    let b = ghi(&d, "b.vis", "from ./common use f\nprint(f())\n");
     let (ca, cb) = (ps(&a), ps(&b));
     let (c, o, e) = vis(&["check", &ca, &cb]);
     assert_eq!(c, 1, "{e}");

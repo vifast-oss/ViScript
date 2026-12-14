@@ -9,7 +9,7 @@ dự án và bẫy.
 
 ```bash
 vis new duan-demo                 # template bin (mặc định)
-vis new thu-vien --template lib   # thêm lib.vis + use ./lib
+vis new thu-vien --template lib   # thêm lib.vis + use ./lib + lib.greeting()
 vis new webhook --template http   # http.serve_once + http.resp (cổng từ argv)
 vis new cong-cu --template cli    # std.args + proc.exit (mã thoát thật)
 vis new bao-cao --template etl    # đọc stdin, tổng/trung bình
@@ -59,10 +59,16 @@ edition = "2026"
 
 ## 3. Tách module, `use` và `pub`
 
-`use` giải **tương đối theo thư mục của tệp đang nhập**, thử `.vis` rồi `.vish`; hỗ trợ
-`use ./lib`, `use lib`, `use ./sub/tien`, `use pkg.util`. Không lên cấp cha (`use ../x`), không
-có index thư mục. Mặc định **private**; `pub` đặt trước `fn`/`cmd`/`type`/`enum`/`trait`/`const`,
-gọi mục không `pub` ⇒ `VS0301`.
+`use` giải **tương đối theo thư mục của tệp đang nhập**, thử `.vis` rồi `.vish`; mọi `use` ràng
+**đúng một namespace** (đoạn cuối đường dẫn hoặc tên sau `as`): `use ./lib` ⇒ `lib.greeting()`,
+`use ./lib as l` ⇒ `l.greeting()`, `use ./lib/sub` ⇒ `sub.greeting()`, `use ../lib/auth as a` ⇒
+`a.verify()`, `use pkg.util` ⇒ `util.*`, `use std.fs` ⇒ `fs.*`. Muốn gọi tên trần thì
+`from ./lib use greeting` hoặc `from std.math use sin, cos as c`; gom nhóm bằng `:` hoặc dấu phẩy
+(`use std: fs, str as s`, `use ./lib: db as d, util`). Cấm `{}`/wildcard `*`, cấm `use ../` thoát
+gốc dự án/symlink (`VS0701`); không có index thư mục. Mặc định **private**; `pub` đặt trước
+`fn`/`cmd`/`type`/`enum`/`trait`/`const`, gọi mục không `pub` ⇒ `VS0301`. Mỗi tệp là một module
+cô lập: hai tệp được phép trùng tên hàm/kiểu riêng tư hay `pub`, trùng namespace trong cùng tệp
+⇒ `VS0703` (dùng `as`).
 
 ```text
 # lib.vis
@@ -73,11 +79,12 @@ pub fn greeting() -> str:
 use ./lib
 
 fn main():
-    print(greeting())
+    print(lib.greeting())
 ```
 
 Hai tệp cùng có `main` (module được nhập) ⇒ `VS0302`. Tệp `./json` sống chung `std.json`;
-`use json` trần lấy tệp cục bộ trước.
+`use ./json` ràng namespace `json` trỏ tệp cục bộ. `SqlValue`/`RowSet` của `std.sqlite` chỉ hiện
+khi `from std.sqlite use SqlValue, RowSet` (`use std.sqlite` chỉ ràng namespace `sqlite`).
 
 ## 4. Test: fixture và `test fn`
 
@@ -169,7 +176,10 @@ fn main(goc: cap[Dir] @ p"."):
 
 Bẫy thường gặp:
 
-- **`use ../x` / `use ./sub/`** không hợp lệ — `use` chỉ đi xuống, không có index thư mục.
+- **`use ./sub/`** không hợp lệ — `use` không có index thư mục; cấm `use ./m.vis`/`use ./m.vish`
+  (bỏ đuôi), cấm `use std.*`/`use ./lib/*`/`{}`/`pub use`.
+- **`use ../x`** hợp lệ khi vẫn nằm trong gốc dự án (chứa `.git`/`vis.lock`); thoát biên hoặc
+  symlink ra ngoài là `VS0701`.
 - **Mặc định private** — quên `pub` là `VS0301` khi tệp khác gọi.
 - **Hai `main`** (tệp chính + module nhập) ⇒ `VS0302`.
 - **Test xanh rỗng** — thiếu `test/sem` là exit 2; bộ chọn rỗng (`1..0`) mới exit 0 — luôn kiểm số test.

@@ -635,7 +635,7 @@ fn fix_ap_dung_cho_module() {
     )
     .expect("ghi module");
     let m = d.join("main.vis");
-    std::fs::write(&m, "use ./phu\n\nfn main():\n    print(f([1, 2]))\n").expect("ghi main");
+    std::fs::write(&m, "from ./phu use f\n\nfn main():\n    print(f([1, 2]))\n").expect("ghi main");
     let o = run_strs(&["--fix", m.to_str().unwrap()]);
     assert_eq!(o.status.code(), Some(0), "{}{}", stdout(&o), stderr(&o));
     let sau = std::fs::read_to_string(&phu).unwrap();
@@ -689,7 +689,7 @@ fn fix_tu_choi_module_crlf() {
     )
     .expect("ghi module");
     let m = d.join("main.vis");
-    std::fs::write(&m, "use ./phu\n\nfn main():\n    print(f([1]))\n").expect("ghi main");
+    std::fs::write(&m, "from ./phu use f\n\nfn main():\n    print(f([1]))\n").expect("ghi main");
     let o = run_strs(&["--fix", m.to_str().unwrap()]);
     assert_eq!(o.status.code(), Some(2), "{}", stderr(&o));
     assert!(stderr(&o).contains("NFC/LF"), "{}", stderr(&o));

@@ -167,7 +167,7 @@ fn module_cache_hit_khong_hoi_quy() {
     let x = d.join("x.vis");
     let main = d.join("main.vis");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    1\n").expect("ghi x");
-    std::fs::write(&main, "use ./x\nprint(gia_tri())\n").expect("ghi main");
+    std::fs::write(&main, "from ./x use gia_tri\nprint(gia_tri())\n").expect("ghi main");
     let (_, o1, e1, t1) = chay(&cache, &main, &["--vm"]);
     assert_eq!(o1, b"1\n", "{e1:?}");
     assert_eq!(dem_vbc(&cache), 1, "một khoá multi");
@@ -214,7 +214,7 @@ fn sua_tep_phu_cache_miss() {
     let x = d.join("x.vis");
     let main = d.join("main.vis");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    1\n").expect("ghi x");
-    std::fs::write(&main, "use ./x\nprint(gia_tri())\n").expect("ghi main");
+    std::fs::write(&main, "from ./x use gia_tri\nprint(gia_tri())\n").expect("ghi main");
     assert_eq!(chay(&cache, &main, &["--vm"]).1, b"1\n");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    3\n").expect("sửa x");
     assert_eq!(chay(&cache, &main, &["--vm"]).1, b"3\n");

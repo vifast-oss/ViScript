@@ -187,7 +187,7 @@ journalctl --user -u vis-bao-cao.service -n 50
 
 Với vòng lặp, tách **phần việc** thành hàm thuần trả `Result[(), str]` (đừng dựng `Error` nominal:
 nó cần `message`/`source`/`span`) và đặt trong **module riêng** (`lib.vis`, `pub fn`); tệp test
-`use ./lib` và chỉ có `test fn` — tệp có `main` không được có `test fn` (`VS0302`). Đừng test
+`use ./lib` (gọi `lib.fn()`, hoặc `from ./lib use fn`) và chỉ có `test fn` — tệp có `main` không được có `test fn` (`VS0302`). Đừng test
 `loop` vô hạn. Với khoá:
 
 ```bash

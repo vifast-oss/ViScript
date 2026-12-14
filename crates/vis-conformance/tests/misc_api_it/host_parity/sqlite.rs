@@ -22,6 +22,7 @@ fn dat_sqlite(work: &Path) {
 /// `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`.
 /// Mọi lỗi SQL/params/handle là `Result.Err` **dữ liệu** (exit 0), in cả thông điệp để so parity.
 pub(super) const SRC_SQLITE_DML: &str = r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn hien(v: SqlValue) -> str:
     match v:
@@ -184,6 +185,7 @@ fn sqlite_dml_va_giao_dich_parity() {
 /// `tables`, `table_exists`, `columns`, `indexes`, `index_exists`, `index_columns`,
 /// `primary_keys`, `schema_sql`, `database_list`; ca lỗi: mọi hàm sau `close` ⇒ `Err` dữ liệu.
 pub(super) const SRC_SQLITE_META: &str = r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     match sqlite.open(":memory:"):

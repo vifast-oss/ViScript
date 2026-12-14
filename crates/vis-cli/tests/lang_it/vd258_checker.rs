@@ -612,7 +612,7 @@ fn da_tep_impl_show_o_module_thu_hai() {
                 "util.vis",
                 "use ./base\n\npub type Hop:\n    x: int\n\nimpl Show for Hop:\n    fn show(self) -> str:\n        \"hop\"\n\npub fn lam() -> str:\n    let h: Hop = {x: 1}\n    h.show()\n",
             ),
-            ("main.vis", "use ./util\n\nfn main():\n    print(lam())\n"),
+            ("main.vis", "from ./util use lam\n\nfn main():\n    print(lam())\n"),
         ],
         "main.vis",
     );
@@ -630,7 +630,10 @@ fn da_tep_json_ctor_duoi_strict() {
                 "util.vis",
                 "use ./base\n\npub fn lam() -> Json:\n    Json.Arr([Json.Num(1)])\n",
             ),
-            ("main.vis", "use ./util\n\nfn main():\n    print(lam())\n"),
+            (
+                "main.vis",
+                "from ./util use lam\n\nfn main():\n    print(lam())\n",
+            ),
         ],
         "main.vis",
     );
@@ -648,7 +651,10 @@ fn da_tep_json_variant_tran_duoi_strict() {
                 "util.vis",
                 "use ./base\n\npub fn lam() -> Json:\n    Arr([Num(1)])\n",
             ),
-            ("main.vis", "use ./util\n\nfn main():\n    print(lam())\n"),
+            (
+                "main.vis",
+                "from ./util use lam\n\nfn main():\n    print(lam())\n",
+            ),
         ],
         "main.vis",
     );
@@ -664,9 +670,9 @@ fn da_tep_sqlvalue_ctor_duoi_strict() {
             ("base.vis", "pub type Base:\n    n: int\n"),
             (
                 "util.vis",
-                "use ./base\nuse std.sqlite\n\npub fn lam() -> SqlValue:\n    SqlValue.Integer(3)\n",
+                "use ./base\nfrom std.sqlite use SqlValue\n\npub fn lam() -> SqlValue:\n    SqlValue.Integer(3)\n",
             ),
-            ("main.vis", "use ./util\n\nfn main():\n    print(lam())\n"),
+            ("main.vis", "from ./util use lam\n\nfn main():\n    print(lam())\n"),
         ],
         "main.vis",
     );

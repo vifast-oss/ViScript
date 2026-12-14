@@ -8,7 +8,7 @@
 use std.list
 use std.map
 use std.str
-use ./util
+from ./util use tim, tim_tu
 
 fn heading_level(t: str) -> int:
     var n = 0

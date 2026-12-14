@@ -168,12 +168,26 @@ HOA do lexer sinh; phần còn lại là terminal.
 
 ```ebnf
 file        := NEWLINE* (item | stmt)* EOF
-item        := use_decl | fn_decl | cmd_decl | extern_decl | type_item
+item        := use_decl | from_use_decl | fn_decl | cmd_decl | extern_decl | type_item
              | enum_decl | trait_decl | impl_decl | const_decl | test_decl
 
-use_decl    := 'use' use_path
-use_path    := ['.' ['/']] IDENT (('.' | '/') IDENT)*
-dotted_path := IDENT ('.' IDENT)*
+use_decl      := 'use' (use_prefix ':' use_group | use_path_list)
+use_path_list := use_target (',' use_target)*
+use_target    := use_path ['as' IDENT]
+use_prefix    := '..' ('/' '..')* ['/' (IDENT ('/' IDENT)*)?]
+               | './' (IDENT ('/' IDENT)*)?
+               | IDENT ('.' IDENT)*
+use_group     := use_entry (',' use_entry)*
+               | NEWLINE INDENT use_line+ DEDENT
+use_line      := use_entry (',' use_entry)* [','] NEWLINE
+use_entry     := IDENT (('/' | '.') IDENT)* ['as' IDENT]
+from_use_decl := 'from' use_path 'use' from_group
+from_group    := from_item (',' from_item)*
+               | NEWLINE INDENT from_line+ DEDENT
+from_line     := from_item (',' from_item)* [','] NEWLINE
+from_item     := IDENT ['as' IDENT]
+use_path      := ['.' ['/'] | '../' ('../')*] IDENT (('.' | '/') IDENT)*
+dotted_path   := IDENT ('.' IDENT)*
 
 fn_decl     := ['pub'] ['async'] 'fn' IDENT generics? '(' params? ')' ['->' type] ':' suite
 cmd_decl    := ['pub'] ['async'] 'cmd' IDENT '(' params? ')' ['->' type] ':' suite
@@ -232,8 +246,11 @@ Ghi chú cú pháp:
 - `impl` chỉ nhận `type` đã khai trong tệp/đơn vị nạp (record/enum); `impl Trait for Type` và
   `impl Type` (phương thức nội tại) đều hợp lệ. Phương thức trong `impl` không nhận `pub`; chỉ
   `async` được đặt trước `fn`.
-- `use std.fs` dùng module chuẩn; `use ./util` nạp `util.vis` tương đối; `use pkg.tên[.module]`
-  nạp gói đã cài (xem §8).
+- **Module v2**: mọi `use` ràng **một namespace mặc định** (đoạn cuối đường dẫn hoặc tên sau
+  `as`): `use std.fs` ⇒ `fs.*`; `use ./util` ⇒ `util.*`; `use ./lib/math as m` ⇒ `m.*`;
+  `use pkg.tên[.module]` ⇒ namespace đoạn cuối. Có thể gọi nhóm `use std: fs, str as s` / khối
+  thụt lề; `from <module> use <item> [as <local>]` nhập chọn lọc để gọi tên trần. Cấm `{}`/`*`,
+  `pub use`/`pub from`, hậu tố `.vis`/`.vish`; `use ../` hợp lệ trong gốc dự án (xem §8).
 
 ### 3.2 Khối và câu lệnh
 
@@ -392,7 +409,7 @@ record_type := IDENT ':' type (',' IDENT ':' type)*
 
 ```ebnf
 shell_file  := shell_item*
-shell_item  := use_decl | fn_decl | cmd_decl | shell_let | pipeline NEWLINE
+shell_item  := use_decl | from_use_decl | fn_decl | cmd_decl | shell_let | pipeline NEWLINE
 shell_let   := 'let' IDENT [':' type] '=' pipeline
 
 pipeline    := stage ('|' stage)* ['&']
@@ -435,7 +452,7 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
 | Rỗng/lỗi | `()`, `never`, `T?`, `Result[T, E]`, `Error`, `AnyError` |
 | Bất đồng bộ | `Task[T]`, `Chan[T]` |
 | Đa hình động | `dyn Trait` (và `list[dyn Trait]`) |
-| Động | `Json`, `SqlValue`, `RowSet` (chỉ khi `use std.sqlite`) |
+| Động | `Json`, `SqlValue`, `RowSet` (chỉ khi `from std.sqlite use SqlValue, RowSet`) |
 | Quyền | `cap[Dir]`, `cap[File]`, `cap[Net]`, `cap[Proc]`, `cap[Env]`, `cap[Term]` |
 | Hàm | `fn(A, B) -> C` |
 
@@ -452,7 +469,7 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
 - `stream[T]` là kiểu luồng kéo lười (khởi tạo từ `.stream()`, **8** phương thức nội tại: `map`,
   `filter`, `filter_map`, `take`, `skip`, `collect`, `count`, `first`, hỗ trợ vòng lặp `for` lười).
 - `Json` là enum dựng sẵn `Null | Bool(bool) | Num(int|float) | Str(str) | Arr(list[Json]) | Obj(map[str, Json])`.
-- `SqlValue`/`RowSet` chỉ hiện khi `use std.sqlite`.
+- `SqlValue`/`RowSet` chỉ hiện khi `from std.sqlite use SqlValue` / `from std.sqlite use RowSet` (hoặc qua namespace `sqlite`; `use std.sqlite` một mình không đổ tên trần).
 - `never` là kiểu của `panic(...)` và biểu thức phân kỳ (`return`, `break`, `continue`).
 - **Không** có trong mã `v0.2.0`: `ref[T]`, `weak[T]`, `Future[T]`, `Iterator[T]`, `datetime`,
   `instant`, `Service[P]`, `decimal`, `bigint` (xem §12).
@@ -852,10 +869,29 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 
 ## 8. Module, gói, thư viện chuẩn
 
-### 8.1 Module
+### 8.1 Module (Module System v2)
 
-- Mỗi tệp là một module; `pub` xuất item, mặc định riêng tư.
-- `use std.fs`, `use ./util`, `use pkg.tên[.module]`.
+- Mỗi tệp là một **module cô lập** (`mod_id` riêng): hai module được phép cùng có `fn helper()` /
+  `pub fn parse()` / `type Config` / `enum Status` mà không `VS0302`; import không truyền bắc cầu.
+  `pub` xuất item (`Private` mặc định, `Public` khi `pub`); gọi mục không `pub` ⇒ `VS0301`.
+- **Namespace-by-default**: `use std.fs`, `use ./util`, `use ../lib/auth as a`,
+  `use pkg.tên[.module]` đều ràng **đúng một namespace** (đoạn cuối hoặc sau `as`) — gọi
+  `fs.exists(...)`, `util.fn()`, `a.verify()`, `math.Vector(...)`, `math.Shape.Circle(...)`,
+  `dyn math.Area`, `impl math.Area for ...`. Gọi trần khi chưa nhập ⇒ `VS0301`; che namespace đã
+  `use` bằng biến/let ⇒ `VS0211`.
+- **Gom nhóm & bí danh theo ngữ cảnh**: `use std: fs, math` / khối thụt lề INDENT/DEDENT;
+  `use ./lib: db as d, util`; `as` giữ 40 từ khoá. Trùng namespace trong cùng tệp hoặc trùng đích
+  `use` ⇒ `VS0703` (gợi ý `as`); hợp lệ khi kết hợp `use ./math` với `from ./math use PI`.
+- **Nhập chọn lọc**: `from <module> use item [as local], ...` (1 dòng hoặc khối thụt lề) đưa
+  `fn`/`const`/`type`/`enum`/`trait` (và chức năng biến thể enum) vào tầm nhìn trần. Trùng tên
+  tệp cục bộ/giữa hai `from` ⇒ `VS0302` (gợi ý `as`/namespace); mục thiếu hoặc không `pub` ⇒
+  `VS0301`. `from std.sqlite use SqlValue, RowSet` mới mở tên trần `SqlValue`/`RowSet` (kèm hàm
+  `from std.math use sin as s`).
+- **Đường dẫn & cấm**: `use` giải tương đối theo thư mục tệp đang nhập, thử `.vis` rồi `.vish`;
+  `use ../` hợp lệ khi nằm trong gốc dự án (`.git`/`vis.lock`), ghi `rel` theo tương đối để không
+  va chạm (`../a/auth` ≠ `../b/auth`); thoát biên/symlink ra ngoài ⇒ `VS0701`. Cấm `{}` ,
+  wildcard `*`, `pub use`/`pub from`, hậu tố `.vis`/`.vish`, trộn `,` với `:`, mục con tương đối
+  sau `:` ⇒ `VS0201`.
 - Nạp đa tệp: DFS hậu duyệt theo thứ tự `use`, mỗi tệp một lần; cấm vòng (`VS0702`), `use` trùng
   (`VS0703`), thiếu tệp (`VS0701`).
 - `std.*` chỉ là các module chuẩn có trong §8.3; module khác là `VS0705`.
@@ -1083,7 +1119,7 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 
 - `vis lsp --stdio`: JSON-RPC, incremental sync UTF-16; completion (gồm `std.*` và phương thức sau
   `.` cho `str`/`list`/`map`/`set`/`stream`/`dyn`), hover, definition, references (cục bộ + xuyên
-  workspace), rename (cục bộ + đa tệp), codeAction `quickfix` chèn `use std.*`, signatureHelp,
+  workspace), rename (cục bộ + đa tệp), codeAction `quickfix` chèn `use std.<module>`, signatureHelp,
   foldingRange, workspace symbol, highlight, selectionRange, formatting, inlayHint, typeDefinition,
   implementation, semanticTokens (kèm `bin/vis-vscode-check` và `bin/vis-vscode-pack` đóng gói
   `.vsix` ngoại tuyến tái lập SHA-256).

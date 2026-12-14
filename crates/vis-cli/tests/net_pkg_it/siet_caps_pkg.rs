@@ -90,7 +90,7 @@ fn co_pkg_thieu_cap_bao_vs0604() {
     ghi(&d.join("a.txt"), "x");
     ghi(
         &d.join("f.vis"),
-        "use std.fs\nuse pkg.http\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n    print(http_version())\n",
+        "use std.fs\nfrom pkg.http use http_version\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n    print(http_version())\n",
     );
     let (c, out, err) = ca(&d, &[], "f.vis");
     assert_eq!(c, 2, "stderr: {err}");
@@ -108,7 +108,7 @@ fn thoat_bang_no_strict_caps_chay_va_canh_bao_mot_dong() {
     ghi(&d.join("a.txt"), "x");
     ghi(
         &d.join("f.vis"),
-        "use std.fs\nuse pkg.http\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n    print(http_version())\n",
+        "use std.fs\nfrom pkg.http use http_version\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n    print(http_version())\n",
     );
     let (c, out, err) = ca(&d, &["--no-strict-caps"], "f.vis");
     assert_eq!(c, 0, "stderr: {err}");
@@ -169,7 +169,7 @@ fn co_pkg_khong_cham_cap_ma_van_thoat_thi_canh_bao() {
     cai_http(&d);
     ghi(
         &d.join("f.vis"),
-        "use pkg.http\n\nfn main():\n    print(http_version())\n",
+        "from pkg.http use http_version\n\nfn main():\n    print(http_version())\n",
     );
     let (c, out, err) = ca(&d, &[], "f.vis");
     assert_eq!(c, 0, "không chạm fs/net ⇒ chạy được: {err}");
@@ -201,7 +201,7 @@ fn co_pkg_va_khai_du_cap_thi_chay() {
     ghi(
         &d.join("f.vis"),
         &format!(
-            "use std.fs\nuse pkg.http\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    print(fs.exists(\"{}/a.txt\"))\n    print(http_version())\n",
+            "use std.fs\nfrom pkg.http use http_version\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    print(fs.exists(\"{}/a.txt\"))\n    print(http_version())\n",
             r.display().to_string().replace('\\', "/"),
             r.display().to_string().replace('\\', "/")
         ),
@@ -246,7 +246,7 @@ fn use_module_noi_bo_va_std_nhung_khong_pkg_giu_hanh_vi_cu() {
     ghi(&d.join("util.vis"), "pub fn g() -> int:\n    7\n");
     ghi(
         &d.join("f.vis"),
-        "use ./util\nuse std.fs\n\nfn main():\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n            print(g())\n        Err(e):\n            print(\"err\")\n",
+        "from ./util use g\nuse std.fs\n\nfn main():\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n            print(g())\n        Err(e):\n            print(\"err\")\n",
     );
     // `track/v2.0` (`ADR-014` #33): **không** cần `pkg.*` cũng siết ⇒ `VS0604` khi thiếu `cap[Dir]`.
     let (c, _out, err) = ca(&d, &[], "f.vis");

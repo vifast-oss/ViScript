@@ -268,8 +268,21 @@ fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>
 /// **ST-276**: gợi ý hàm `std.<module>` khi con trỏ sau `module.` (vd `fs.`, `sqlite.`).
 /// Chỉ dùng tiền tố module từ bảng `FUNCS`; biến cùng tên có kiểu đã được `goi_y_thanh_vien`
 /// xử lý trước nên không bị ghi đè.
-fn goi_y_module(byte: usize, tien_to: &str, text: &str) -> Option<Vec<GoiY>> {
+fn goi_y_module(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
+    let text = &kq.text;
     let ten = ten_cuoi_sau_cham(text, byte)?;
+    // **ST-868 (VD-894)**: namespace đã `use` (kể cả `as` / `../` / thư mục con) ⇒ gợi ý thành
+    // viên của đúng module đích (`use ./util as u` ⇒ `u.`; `use std.fs as f` ⇒ `f.`).
+    if let Some((_, members)) = kq.ns_goi_y.iter().find(|(a, _)| a == &ten) {
+        let mut ds: Vec<GoiY> = members
+            .iter()
+            .filter(|g| g.label.starts_with(tien_to))
+            .cloned()
+            .collect();
+        ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
+        ds.truncate(200);
+        return Some(ds);
+    }
     // **ST-305**: `std.` ⇒ gợi ý **module** (`fs`, `str`, `list`, …), không chỉ hàm sau `fs.`.
     if ten == "std" {
         let mut ds: Vec<GoiY> = Vec::new();
@@ -365,7 +378,7 @@ pub fn ds_goi_y(kq: &KetQua, byte: usize) -> Vec<GoiY> {
     if let Some(ds) = goi_y_thanh_vien(kq, byte, &tien_to) {
         return ds;
     }
-    if let Some(ds) = goi_y_module(byte, &tien_to, &kq.text) {
+    if let Some(ds) = goi_y_module(kq, byte, &tien_to) {
         return ds;
     }
     let mut ds: Vec<GoiY> = Vec::new();

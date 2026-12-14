@@ -89,6 +89,7 @@ fn thay_db(src: &str, db: &Path) -> String {
 #[test]
 fn plan_select_tham_so_va_with() {
     const SRC: &str = r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     match sqlite.open_with("__DB__", true, 5000):
@@ -132,6 +133,7 @@ fn main():
 #[test]
 fn chi_select_hoac_with_va_comment_dau() {
     const SRC: &str = r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     match sqlite.open(":memory:"):
@@ -197,6 +199,7 @@ fn main():
 #[test]
 fn authorizer_tran_va_handle_giu_nguyen() {
     const SRC: &str = r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     match sqlite.open(":memory:"):

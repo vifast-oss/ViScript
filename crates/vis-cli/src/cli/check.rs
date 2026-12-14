@@ -90,18 +90,31 @@ fn goi_y_use_std(
     {
         return None;
     }
-    let text = loaded.files.iter().find(|f| f.rel == rel)?.text.as_str();
-    let needle = format!("use std.{m}");
-    if text
-        .lines()
-        .any(|l| l.trim() == needle || l.trim().starts_with(&(needle.clone() + " ")))
-    {
+    // **ST-868 (VD-894)**: dùng HIR (`HItem::Use`) thay vì so chuỗi dòng — nhận đúng
+    // `use std: fs, ...`, danh sách `,`, khối thụt lề và `as`.
+    let da_co = loaded
+        .hir
+        .items
+        .iter()
+        .zip(loaded.item_rel.iter())
+        .any(|(it, r)| {
+            r == rel
+                && matches!(
+                    it,
+                    vis_hir::HItem::Use(u)
+                        if u.mode == vis_hir::hir::UseMode::Namespace
+                            && u.path.first().map(String::as_str) == Some("std")
+                            && u.path.get(1).map(String::as_str) == Some(m)
+                )
+        });
+    if da_co {
         return None;
     }
+    let text = loaded.files.iter().find(|f| f.rel == rel)?.text.as_str();
     let mut off = 0usize;
     for line in text.split_inclusive('\n') {
         let t = line.trim();
-        if t.is_empty() || t.starts_with('#') || t.starts_with("use ") {
+        if t.is_empty() || t.starts_with('#') || t.starts_with("use ") || t.starts_with("from ") {
             off += line.len();
         } else {
             break;

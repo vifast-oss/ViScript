@@ -74,6 +74,7 @@ where
 fn nguon_chinh(db: &Path) -> String {
     format!(
         r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn hien(v: SqlValue) -> str:
     match v:
@@ -205,6 +206,7 @@ fn query_one_kiem_tra_kieu_tinh() {
         &d,
         "sai-kieu",
         r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     match sqlite.open(":memory:"):
@@ -229,6 +231,7 @@ fn main():
         &d,
         "sai-arity",
         r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     match sqlite.open(":memory:"):
@@ -254,7 +257,7 @@ fn main():
 /// Thiếu host DB ⇒ `VS0604` (trap), **không** `Err` dữ liệu; hai engine cùng byte.
 #[test]
 fn query_one_khong_host_la_vs0604() {
-    let src = "use std.sqlite\n\
+    let src = "use std.sqlite\nfrom std.sqlite use SqlValue\n\
                fn main():\n\
                \x20   match sqlite.query_one(\"db:00000000000000000000000000000000\", \"SELECT 1\", []):\n\
                \x20       Ok(_): print(\"khong duoc phep\")\n\

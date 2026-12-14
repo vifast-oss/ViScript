@@ -12,7 +12,7 @@ không phải cặp `(T, error)`. Trang chi tiết: [`xu-ly-kieu-va-match.md`](x
 
 | Go | ViScript |
 |---|---|
-| `package` + `import` | tệp = module; `use ./lib` (gọi **tên trần**), `use std.*` |
+| `package` + `import` | tệp = module; `use ./lib` (gọi `lib.fn()`), `from ./lib use fn` (gọi trần), `use std.<module>` |
 | `func f()` | `fn f()`; method trong `impl Ten:` |
 | `:=` / `var` | `let` / `var` (gán lại `let` ⇒ `VS0413`) |
 | `struct` + receiver | `type S:` + `impl S:` (`self`) |
@@ -29,7 +29,7 @@ không phải cặp `(T, error)`. Trang chi tiết: [`xu-ly-kieu-va-match.md`](x
 
 ## 2. Module, biến, vòng lặp
 
-- `use ./lib` nhập **tên phẳng** — gọi `gap(...)`, không phải `lib.gap(...)` (`VS0301`).
+- `use ./lib` ràng **namespace mặc định** — gọi `lib.gap(...)` (gọi trần `gap(...)` là `VS0301`); muốn gọi trần thì `from ./lib use gap`. `as` đặt bí danh (`use ./lib as l` ⇒ `l.gap()`).
 - Không có `:=`; `let` bất biến, `var` gán lại. Không có khối `{}` trần để giới hạn scope.
 - `for` ba dạng; `range` hai biến không tồn tại — viết `for (k, v) in m`.
 
@@ -155,4 +155,4 @@ fn main():
   không ai đọc kết quả.
 - **`:=`** — `VS0201`, đổi thành `let`; gán lại `let` là `VS0413`.
 - **Chia số** — `7 / 2` là `3.5`; tràn `int` trap `VS0507`; `int(float)` cắt về 0.
-- **Module** — `use ./lib` gọi tên trần `gap("Go")`; `lib.gap()` là `VS0301`.
+- **Module** — `use ./lib` gọi `lib.gap("Go")`; gọi trần `gap("Go")` là `VS0301` (hoặc `from ./lib use gap`).

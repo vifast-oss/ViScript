@@ -11,7 +11,7 @@ Trang chi tiết: [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md),
 
 | C/C++ | ViScript |
 |---|---|
-| `#include` / `using` | `use std.bytes`, `use std.str`; `use ./lib` (tên trần) |
+| `#include` / `using` | `use std.bytes`, `use std.str`; `use ./lib` (`lib.fn()`), `from ./lib use fn` (tên trần) |
 | `struct` / `class` + method | `type D:` + `impl D:` (`self`); **không kế thừa** |
 | `enum` / `enum class` | `enum` payload `Xanh(int)`; dựng `Mau.Do`, pattern `Do` |
 | con trỏ / `&` / `new` / `delete` / `malloc` | **không có**; COW, `list`, `bytes` |

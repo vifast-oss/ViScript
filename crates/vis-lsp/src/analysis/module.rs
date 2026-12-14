@@ -25,31 +25,171 @@ struct MucPhu {
 
 pub(super) struct MucModule {
     pub(super) use_dp: Vec<PathBuf>,
+    binds: Vec<vis_syntax::use_spec::UseBinding>,
     phu: Vec<MucPhu>,
     pub(super) items: Vec<GoiY>,
+    ns_goi_y: Vec<(String, Vec<GoiY>)>,
     /// **ST-826**: khai báo cấp tệp của module phụ cho goto xuyên gói.
     pub(super) ngoai: Vec<DinhNghiaNgoai>,
 }
 
-/// Các `use ./x` **địa phương** trong buffer (đủ để phát hiện đổi cấu trúc module mà không nạp lại).
+/// **ST-868 (VD-894)**: đọc toàn bộ ràng buộc `use`/`from ... use` trong buffer theo mode
+/// (`.vish` chỉ đọc vùng khai báo đầu tệp như loader, `.vis` đọc CST đầy đủ).
+pub(super) fn use_trong_tep(text: &str, mode: Mode) -> Vec<vis_syntax::use_spec::UseBinding> {
+    let parsed = vis_syntax::parse(text, mode);
+    if mode == Mode::Command {
+        let norm = vis_syntax::lex::normalize_source(text);
+        let mut end = 0usize;
+        let mut da_gap = false;
+        for n in parsed.cst.root.children() {
+            match n.kind {
+                vis_syntax::NodeKind::CmdKhai => {
+                    end = end.max(n.span.end);
+                    da_gap = true;
+                }
+                _ if !da_gap => {}
+                _ => break,
+            }
+        }
+        let prefix = norm.get(..end.min(norm.len())).unwrap_or("");
+        let po = vis_syntax::parse(prefix, Mode::Script);
+        vis_syntax::use_spec::doc_use(&po.cst.root, &po.cst.tokens, &po.text)
+    } else {
+        vis_syntax::use_spec::doc_use(&parsed.cst.root, &parsed.cst.tokens, &parsed.text)
+    }
+}
+
+/// Các module **địa phương** được nhập trong buffer (`./`, `../`, tên tương đối trần) — đủ để
+/// phát hiện đổi cấu trúc module mà không nạp lại.
 ///
 /// **VS3-7**: `pub(super)` để `chan_doan` dùng làm đường dự phòng khi không nạp được cả cây module
 /// (vẫn nhận ra tài liệu phụ trực tiếp đang mở).
-pub(super) fn use_dia_phuong(text: &str, dir: &Path) -> Vec<PathBuf> {
+pub(super) fn use_dia_phuong(text: &str, dir: &Path, mode: Mode) -> Vec<PathBuf> {
     let mut out = Vec::new();
-    for l in text.lines() {
-        let Some(rest) = l.trim().strip_prefix("use ") else {
+    for b in use_trong_tep(text, mode) {
+        let first = b.path.first().map(String::as_str).unwrap_or("");
+        if first == "std" || first == "pkg" || first.is_empty() {
             continue;
+        }
+        let mut path = dir.to_path_buf();
+        for seg in &b.path {
+            match seg.as_str() {
+                "." => {}
+                s => path.push(s),
+            }
+        }
+        let p_vis = path.with_extension("vis");
+        let p_vish = path.with_extension("vish");
+        let chon = if mode == Mode::Command {
+            if p_vish.is_file() || !p_vis.is_file() {
+                p_vish
+            } else {
+                p_vis
+            }
+        } else if p_vis.is_file() || !p_vish.is_file() {
+            p_vis
+        } else {
+            p_vish
         };
-        let Some(rel) = rest.trim().strip_prefix("./") else {
-            continue;
-        };
-        let rel = rel.split_whitespace().next().unwrap_or(rel);
-        out.push(dir.join(rel).with_extension("vis"));
+        if !out.contains(&chon) {
+            out.push(chon);
+        }
     }
     out.sort();
     out.dedup();
     out
+}
+
+/// Thành viên `pub` của một tệp module phụ (từ HIR hợp nhất + `item_rel`).
+fn thanh_vien_module(l: &vis_loader::modules::Loaded, rel: &str) -> Vec<GoiY> {
+    let nguon = ten_nguon(rel);
+    l.hir
+        .items
+        .iter()
+        .enumerate()
+        .filter_map(|(i, it)| {
+            (l.item_rel.get(i).map(String::as_str) == Some(rel))
+                .then(|| goi_y_module(it, &l.types, &nguon))
+                .flatten()
+        })
+        .collect()
+}
+
+/// Đường dẫn tệp đích của một `use` cục bộ (theo tương đối từ thư mục của tệp chính).
+fn duong_dich_cua_use(main_path: &Path, path: &[String]) -> Option<PathBuf> {
+    let mut p = main_path
+        .parent()
+        .filter(|d| !d.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."))
+        .to_path_buf();
+    for seg in path {
+        match seg.as_str() {
+            "" | "." => {}
+            ".." => p.push(".."),
+            s => p.push(s),
+        }
+    }
+    let mut cands = Vec::new();
+    let co_duoi = p
+        .extension()
+        .and_then(|x| x.to_str())
+        .is_some_and(|x| x == "vis" || x == "vish");
+    if co_duoi {
+        cands.push(p.clone());
+    } else {
+        let mut a = p.clone();
+        a.set_extension("vis");
+        let mut b = p.clone();
+        b.set_extension("vish");
+        cands.push(a);
+        cands.push(b);
+        cands.push(p);
+    }
+    for c in cands {
+        if c.is_file() {
+            return Some(std::fs::canonicalize(&c).unwrap_or(c));
+        }
+    }
+    None
+}
+
+/// Item `pub` của một tệp module — dùng HIR hợp nhất nếu có, ngược lại hạ riêng tệp đó (đường
+/// chính đang gõ dở như `util.` khiến loader không sinh HIR tổng).
+fn thanh_vien_tep(p: &Path, l: &vis_loader::modules::Loaded) -> Vec<GoiY> {
+    if let Some(f) = l.files.iter().find(|f| f.path == p) {
+        return thanh_vien_module(l, &f.rel);
+    }
+    let Ok(text) = std::fs::read_to_string(p) else {
+        return Vec::new();
+    };
+    let mode = if p.extension().and_then(|x| x.to_str()) == Some("vish") {
+        Mode::Command
+    } else {
+        Mode::Script
+    };
+    let parsed = vis_syntax::parse(&text, mode);
+    if !parsed.diagnostics.is_empty() {
+        return Vec::new();
+    }
+    let lexed = vis_syntax::lex(&text, mode);
+    let mut syms = vis_hir::Symbols::default();
+    let mut tbl = TypeTable::new();
+    let out = vis_types::lower_into(
+        &mut syms,
+        &mut tbl,
+        &parsed.cst,
+        &lexed,
+        vis_types::LowerOptions::default(),
+    );
+    let nguon = p
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    out.hir
+        .items
+        .iter()
+        .filter_map(|it| goi_y_module(it, &tbl, &nguon))
+        .collect()
 }
 
 fn phu_con_nguyen(phu: &[MucPhu]) -> bool {
@@ -134,10 +274,12 @@ pub(crate) fn phan_tich_module(
     load: &mut vis_loader::modules::LoadState,
 ) -> Option<KetQua> {
     let dir = path.parent().unwrap_or_else(|| Path::new("."));
-    let use_now = use_dia_phuong(text, dir);
+    let use_now = use_dia_phuong(text, dir, mode);
+    let binds = use_trong_tep(text, mode);
     let khoa = path.to_path_buf();
-    if let Some((items, ngoai)) = cache.get(&khoa).and_then(|m| {
-        (m.use_dp == use_now && phu_con_nguyen(&m.phu)).then(|| (m.items.clone(), m.ngoai.clone()))
+    if let Some((items, ngoai, ns_goi_y)) = cache.get(&khoa).and_then(|m| {
+        (m.use_dp == use_now && m.binds == binds && phu_con_nguyen(&m.phu))
+            .then(|| (m.items.clone(), m.ngoai.clone(), m.ns_goi_y.clone()))
     }) {
         let mut kq = phan_tich::phan_tich(text, mode);
         let mut da: HashSet<String> = kq.items.iter().map(|g| g.label.clone()).collect();
@@ -147,6 +289,7 @@ pub(crate) fn phan_tich_module(
             }
         }
         kq.dinh_nghia_ngoai = ngoai;
+        kq.ns_goi_y = ns_goi_y;
         return Some(kq);
     }
     let l =
@@ -156,36 +299,71 @@ pub(crate) fn phan_tich_module(
     let ten_chinh = path.file_name()?.to_string_lossy().to_string();
     let mut da: HashSet<String> = kq.items.iter().map(|g| g.label.clone()).collect();
     let mut phu_items: Vec<GoiY> = Vec::new();
-    // 1) Item của module (không thuộc tệp chính), ưu tiên sau item tệp chính.
-    for (i, it) in l.hir.items.iter().enumerate() {
-        let rel = l.item_rel.get(i).cloned().unwrap_or_default();
-        if rel == ten_chinh {
-            continue;
-        }
-        let nguon = ten_nguon(&rel);
-        if let Some(g) = goi_y_module(it, &l.types, &nguon) {
-            if da.insert(g.label.clone()) {
-                phu_items.push(g);
+    let mut ns_goi_y: Vec<(String, Vec<GoiY>)> = Vec::new();
+    // 1) **ST-868 (VD-894)**: chỉ `from <module> use ...` mới đưa tên trần vào completion; `use`
+    //    thường ràng namespace (`alias.` — thành viên lưu ở `ns_goi_y`), không rò item module phụ.
+    for b in &binds {
+        let root = b.path.first().map(String::as_str).unwrap_or("");
+        let alias = b.local_name();
+        match b.mode {
+            vis_syntax::use_spec::UseMode::Namespace => {
+                let (members, detail) = if root == "std" {
+                    let m = b.path.get(1).cloned().unwrap_or_default();
+                    let mut ds = Vec::new();
+                    for f in vis_hir::stdlib::FUNCS.iter() {
+                        if f.name.starts_with(&format!("{m}.")) {
+                            if let Some(g) = goi_y_std(&m, f) {
+                                ds.push(g);
+                            }
+                        }
+                    }
+                    (ds, format!("std.{m}"))
+                } else if root == "pkg" {
+                    continue;
+                } else {
+                    let Some(f) = duong_dich_cua_use(path, &b.path) else {
+                        continue;
+                    };
+                    let members = thanh_vien_tep(&f, &l);
+                    let nguon = f
+                        .file_stem()
+                        .map(|s| s.to_string_lossy().to_string())
+                        .unwrap_or_default();
+                    (members, format!("./{nguon}"))
+                };
+                if da.insert(alias.clone()) {
+                    phu_items.push(GoiY {
+                        label: alias.clone(),
+                        kind: 9,
+                        detail: Some(detail),
+                    });
+                }
+                if !ns_goi_y.iter().any(|(a, _)| a == &alias) {
+                    ns_goi_y.push((alias, members));
+                }
             }
-        }
-    }
-    // 2) Hàm `std.*` của các `use std.<m>` (kể cả `use` trong module phụ? chỉ HIR có `Use`).
-    let mut mod_std: Vec<String> = Vec::new();
-    for it in &l.hir.items {
-        if let HItem::Use(u) = it {
-            if u.path.len() >= 2 && u.path[0] == "std" && !mod_std.contains(&u.path[1]) {
-                mod_std.push(u.path[1].clone());
-            }
-        }
-    }
-    for m in mod_std {
-        for f in vis_hir::stdlib::FUNCS.iter() {
-            if !f.name.starts_with(&format!("{m}.")) {
-                continue;
-            }
-            if let Some(g) = goi_y_std(&m, f) {
-                if da.insert(g.label.clone()) {
-                    phu_items.push(g);
+            vis_syntax::use_spec::UseMode::From => {
+                let item = b.item.clone().unwrap_or_default();
+                let muc = if root == "std" {
+                    let m = b.path.get(1).cloned().unwrap_or_default();
+                    let full = format!("{m}.{item}");
+                    vis_hir::stdlib::FUNCS
+                        .iter()
+                        .find(|f| f.name == full)
+                        .and_then(|f| goi_y_std(&m, f))
+                } else if root == "pkg" {
+                    None
+                } else {
+                    let Some(f) = duong_dich_cua_use(path, &b.path) else {
+                        continue;
+                    };
+                    thanh_vien_tep(&f, &l).into_iter().find(|g| g.label == item)
+                };
+                if let Some(mut g) = muc {
+                    g.label = alias;
+                    if da.insert(g.label.clone()) {
+                        phu_items.push(g);
+                    }
                 }
             }
         }
@@ -193,6 +371,7 @@ pub(crate) fn phan_tich_module(
     for g in &phu_items {
         kq.items.push(g.clone());
     }
+    kq.ns_goi_y = ns_goi_y.clone();
     // 3) **ST-826**: khai báo cấp tệp của module phụ (goto xuyên gói) — kèm URI + khoảng
     //    trên văn bản **tệp đích** (không dùng span của tệp chính).
     let mut ngoai: Vec<DinhNghiaNgoai> = Vec::new();
@@ -276,8 +455,10 @@ pub(crate) fn phan_tich_module(
         khoa,
         MucModule {
             use_dp: use_now,
+            binds,
             phu,
             items: phu_items,
+            ns_goi_y,
             ngoai,
         },
     );
@@ -324,7 +505,7 @@ mod tests {
             "pub fn tinh(x: int) -> int:\n    return x + 1\n",
         )
         .expect("ghi util");
-        let src = "use ./util\n\nfn main():\n    print(tinh(1))\n";
+        let src = "from ./util use tinh\n\nfn main():\n    print(tinh(1))\n";
         let tep: Vec<std::path::PathBuf> = (0..5)
             .map(|i| {
                 let p = d.join(format!("t{i}.vis"));
@@ -380,7 +561,7 @@ mod tests {
             .expect("ghi phụ");
         }
         let src =
-            "use ./u0\nuse ./u1\nuse ./u2\nuse ./u3\nuse ./u4\n\nfn main():\n    print(f0(1))\n";
+            "use ./u0\nuse ./u1\nuse ./u2\nuse ./u3\nuse ./u4\n\nfn main():\n    print(u0.f0(1))\n";
         let p = d.join("m.vis");
         std::fs::write(&p, src).expect("ghi chính");
         // 2 lượt warmup: nạp module + cache `(mtime,size)` ổn định trước khi đo.
@@ -394,7 +575,7 @@ mod tests {
             let t = std::time::Instant::now();
             let kq =
                 phan_tich_module(&p, src, Mode::Script, &mut cache, &mut load).expect("nạp module");
-            assert!(kq.items.iter().any(|g| g.label == "f0"));
+            assert!(kq.items.iter().any(|g| g.label == "u0"));
             ds.push(t.elapsed().as_secs_f64() * 1000.0);
         }
         ds.sort_by(|a, b| a.partial_cmp(b).expect("không NaN"));

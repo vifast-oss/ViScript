@@ -23,6 +23,7 @@ hơn.
 use std.io
 use std.proc
 use std.sqlite
+from std.sqlite use SqlValue
 use std.time
 
 const DB: str = "mig.db"

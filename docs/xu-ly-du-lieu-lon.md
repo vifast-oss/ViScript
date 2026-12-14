@@ -141,6 +141,7 @@ fn main():
 
 ```python
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):

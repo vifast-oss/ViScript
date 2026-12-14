@@ -261,7 +261,7 @@ fn a_sach_rong_b_co_loi() {
 #[test]
 fn sua_b_cap_nhat_chan_doan_a_va_cache() {
     let d = tam("sua-b");
-    let a_text = "use ./b\nlet x: int = f()\n";
+    let a_text = "from ./b use f\nlet x: int = f()\n";
     let b_str = "pub fn f() -> str:\n    return \"s\"\n";
     let b_int = "pub fn f() -> int:\n    return 1\n";
     ghi(&d, "a.vis", a_text);
@@ -319,7 +319,7 @@ fn sua_b_cap_nhat_chan_doan_a_va_cache() {
 #[test]
 fn dong_b_cap_nhat_a() {
     let d = tam("dong-b");
-    let a_text = "use ./b\nlet x: int = f()\n";
+    let a_text = "from ./b use f\nlet x: int = f()\n";
     let b_str = "pub fn f() -> str:\n    return \"s\"\n";
     let b_int = "pub fn f() -> int:\n    return 1\n";
     ghi(&d, "a.vis", a_text);

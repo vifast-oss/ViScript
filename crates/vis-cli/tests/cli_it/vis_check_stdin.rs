@@ -203,7 +203,11 @@ fn use_tuong_doi_theo_cwd_va_khong_doc_tep_gach_ngang() {
     // Tệp tên `-` có nội dung hỏng: nếu bị đọc nhầm thì TAP sẽ `not ok`.
     std::fs::write(d.join("-"), "not a program\n").expect("ghi tệp `-`");
 
-    let (ma, out, err) = chay_tai(&d, &["check", "--stdin"], b"use ./b\nlet x: int = f()\n");
+    let (ma, out, err) = chay_tai(
+        &d,
+        &["check", "--stdin"],
+        b"from ./b use f\nlet x: int = f()\n",
+    );
     assert_eq!(ma, 0, "dùng module theo cwd; stderr: {err}");
     assert_eq!(out, "TAP version 13\n1..1\nok 1 - -\n");
     assert_eq!(err, "");

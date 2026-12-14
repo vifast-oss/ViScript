@@ -154,7 +154,7 @@ impl DoLuong for Hinh:
         self.canh * self.canh
 "#;
 
-const MAIN_GEOMETRY: &str = r#"use ./geometry
+const MAIN_GEOMETRY: &str = r#"from ./geometry use Hinh, DoLuong
 
 fn main():
     let h: Hinh = Hinh(canh: 3)
@@ -198,7 +198,7 @@ impl Hop[T]:
             ),
             (
                 "main.vis",
-                r#"use ./hop
+                r#"from ./hop use Hop
 
 fn main():
     let a: Hop[int] = Hop(v: 1)
@@ -232,7 +232,7 @@ impl Hop[T]:
             ),
             (
                 "main.vis",
-                r#"use ./hop
+                r#"from ./hop use Hop
 
 fn main():
     let a: Hop[int] = Hop(v: 1)
@@ -263,7 +263,7 @@ fn impl_o_module_khai_trait_ba_tep() {
             ),
             (
                 "do.vis",
-                r#"use ./hinh
+                r#"from ./hinh use P
 
 pub trait Hien:
     fn hien(self) -> int
@@ -276,7 +276,7 @@ impl Hien for P:
             (
                 "main.vis",
                 r#"use ./do
-use ./hinh
+from ./hinh use P
 
 fn main():
     let p: P = P(x: 2)
@@ -311,8 +311,8 @@ fn mo_coi_that_van_bao_vs0403() {
             ),
             (
                 "main.vis",
-                r#"use ./a
-use ./b
+                r#"from ./a use Hien
+from ./b use P
 
 impl Hien for P:
     fn hien(self) -> int:
@@ -379,7 +379,7 @@ impl Hinh:
             ),
             (
                 "main.vis",
-                r#"use ./hinh
+                r#"from ./hinh use Hinh
 
 fn main():
     let h: Hinh = Hinh(canh: 4)
@@ -409,7 +409,7 @@ fn derives_impl_xuyen_module() {
             ),
             (
                 "main.vis",
-                r#"use ./san_pham
+                r#"from ./san_pham use SanPham
 
 fn main():
     let a: SanPham = SanPham(ten: "banh", gia: 3)
@@ -480,7 +480,7 @@ impl Hop[T]:
             ),
             (
                 "main.vis",
-                r#"use ./hop
+                r#"from ./hop use Hop
 
 fn main():
     let h: Hop[int] = Hop.Co(5)
@@ -508,7 +508,7 @@ fn derives_lib_gap_trait_b_mot_vs0302() {
             ),
             (
                 "main.vis",
-                "use ./lib\ntrait B:\n    fn show(self) -> str:\n        \"d\"\nimpl B for P:\n    fn show(self) -> str:\n        \"b\"\nfn main():\n    print(1)\n",
+                "from ./lib use P\ntrait B:\n    fn show(self) -> str:\n        \"d\"\nimpl B for P:\n    fn show(self) -> str:\n        \"b\"\nfn main():\n    print(1)\n",
             ),
         ],
     );
@@ -551,7 +551,7 @@ impl A for HocSinh:
             ),
             (
                 "b.vis",
-                r#"use ./a
+                r#"from ./a use HocSinh
 
 impl HocSinh:
     fn m(self) -> str:
@@ -560,7 +560,7 @@ impl HocSinh:
             ),
             (
                 "main.vis",
-                r#"use ./a
+                r#"from ./a use A, HocSinh
 use ./b
 
 fn qua_a(x: dyn A) -> str:
@@ -613,7 +613,7 @@ fn hang19_derives_show_inherent_van_thang_vd93() {
             ),
             (
                 "b.vis",
-                r#"use ./a
+                r#"from ./a use HocSinh
 
 impl HocSinh:
     fn show(self) -> str:
@@ -622,7 +622,7 @@ impl HocSinh:
             ),
             (
                 "main.vis",
-                r#"use ./a
+                r#"from ./a use HocSinh
 use ./b
 
 fn qua(x: dyn Show) -> str:
@@ -658,7 +658,7 @@ impl HocSinh:
             ),
             (
                 "main.vis",
-                r#"use ./a
+                r#"from ./a use HocSinh
 
 pub type Khac:
     n: int
@@ -707,7 +707,7 @@ impl T for HocSinh:
             ),
             (
                 "main.vis",
-                r#"use ./a
+                r#"from ./a use HocSinh
 
 type Khac:
     n: int

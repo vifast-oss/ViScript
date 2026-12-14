@@ -163,14 +163,6 @@ fn sinh_duoc(t: Ty) -> bool {
     }
 }
 
-fn std_mods(src: &str) -> Vec<String> {
-    src.lines()
-        .filter_map(|l| l.trim().strip_prefix("use std."))
-        .map(|m| m.trim().trim_end_matches(';').to_string())
-        .filter(|m| vis_hir::stdlib::module_ho_tro(m))
-        .collect()
-}
-
 /// Chạy một nguồn trên cả hai engine; `None` nếu frontend không sạch (chương trình sinh bị bỏ).
 fn chay_hai(src: &str) -> Option<(RunOutput, RunOutput)> {
     let lex = vis_syntax::lex(src, vis_syntax::Mode::Script);
@@ -181,10 +173,7 @@ fn chay_hai(src: &str) -> Option<(RunOutput, RunOutput)> {
     let h = vis_types::lower_with(
         &p.cst,
         &lex,
-        vis_types::LowerOptions {
-            std_mods: std_mods(src),
-            ..Default::default()
-        },
+        vis_types::LowerOptions::default().nap_std_use(&p.cst, &p.text),
     );
     if !h.is_clean() {
         return None;

@@ -75,7 +75,7 @@ fn thieu_tep_la_vs0701() {
     assert_eq!(k.code, 2);
     assert!(k.err.contains("VS0701"), "stderr: {}", k.err);
     assert!(
-        k.err.contains("main.vis:2:1"),
+        k.err.contains("main.vis:2:5"),
         "phải nêu đúng vị trí: {}",
         k.err
     );
@@ -199,7 +199,7 @@ fn cache_doi_khi_sua_phu_thuoc() {
     let _ = std::fs::create_dir_all(&tmp);
     let main = tmp.join("main.vis");
     let util = tmp.join("util.vis");
-    std::fs::write(&main, "use ./util\nprint(g())\n").expect("ghi main");
+    std::fs::write(&main, "use ./util\nprint(util.g())\n").expect("ghi main");
     std::fs::write(&util, "pub fn g() -> int:\n    10\n").expect("ghi util");
     let cache = tmp.join("cache");
     let env = [("XDG_CACHE_HOME", cache.to_str().unwrap())];
@@ -304,11 +304,11 @@ fn mo_coi_that_bao_vs0403() {
 #[test]
 fn vm_trap_module_trung_byte_span_bao_dung_tep() {
     const MAIN_HAI: &str =
-        "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse ./util\nuse ./khac\nprint(snap())\n";
+        "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse ./util\nuse ./khac\nprint(util.snap())\n";
     const UTIL_HAI: &str =
         "# SPDX-License-Identifier: MIT OR Apache-2.0\npub fn snap() -> int:\n    5 % 0\n";
     const KHAC_HAI: &str = "# SPDX-License-Identifier: MIT OR Apache-2.0\npub fn khac() -> int:\n    # du 40+ byte de che cung khoang byte voi util.vis\n    let x: int = 123456789\n    x + 1\n";
-    const MAIN_COVER: &str = "# SPDX-License-Identifier: MIT OR Apache-2.0\n# day comment de main.vis du dai che khoang byte cua trap trong util.vis\n# 0123456789 0123456789 0123456789 0123456789 0123456789\nuse ./util\nprint(snap())\n";
+    const MAIN_COVER: &str = "# SPDX-License-Identifier: MIT OR Apache-2.0\n# day comment de main.vis du dai che khoang byte cua trap trong util.vis\n# 0123456789 0123456789 0123456789 0123456789 0123456789\nuse ./util\nprint(util.snap())\n";
     const UTIL_COVER: &str = "pub fn snap() -> int: 5 % 0\n";
 
     fn mot_case(ten: &str, files: &[(&str, &str)], mong: &str) {
@@ -353,4 +353,229 @@ fn vm_trap_module_trung_byte_span_bao_dung_tep() {
         &[("main.vis", MAIN_COVER), ("util.vis", UTIL_COVER)],
         "util.vis:1:23",
     );
+}
+
+// ---------------------------------------------------------------------------
+// ST-868 (VD-894) — Hệ thống Module v2
+// ---------------------------------------------------------------------------
+
+fn thu_muc_v2(tag: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("vis-m2-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tạo thư mục tạm v2");
+    d
+}
+
+fn viet_v2(d: &Path, rel: &str, text: &str) -> PathBuf {
+    let p = d.join(rel);
+    if let Some(par) = p.parent() {
+        let _ = std::fs::create_dir_all(par);
+    }
+    std::fs::write(&p, text).expect("ghi tệp v2");
+    p
+}
+
+fn chay_v2(p: &Path, interp: bool, no_cache: bool) -> Kq {
+    let s = p.to_string_lossy().to_string();
+    let mut args = vec!["run", "--no-strict-caps"];
+    if interp {
+        args.push("--interp");
+    } else {
+        args.push("--vm");
+    }
+    if no_cache {
+        args.push("--no-cache");
+    }
+    args.push(&s);
+    chay(&args, &[])
+}
+
+#[test]
+fn module_v2_namespace_mac_dinh_va_bare_call_bi_chan() {
+    let d = thu_muc_v2("ns");
+    viet_v2(
+        &d,
+        "math.vis",
+        "pub fn abc(x: int) -> int:\n    x + 1\npub const PI: float = 3.14\npub type Vector:\n    x: int\n    y: int\npub enum Shape:\n    Circle(r: int)\n    Empty\npub trait Area:\n    fn area(self) -> int\nimpl Area for Vector:\n    fn area(self) -> int:\n        self.x + self.y\n",
+    );
+    let main = viet_v2(
+        &d,
+        "main.vis",
+        "use ./math\nfn main():\n    let v: math.Vector = math.Vector(x: 1, y: 2)\n    let s: math.Shape = math.Shape.Circle(r: 3)\n    print(math.abc(v.x))\n    print(math.PI)\n    print(v.area())\n    match s:\n        math.Shape.Circle(r): print(r)\n        math.Shape.Empty: print(0)\n    let d: dyn math.Area = v\n    print(d.area())\n",
+    );
+    let v = chay_v2(&main, false, true);
+    let i = chay_v2(&main, true, true);
+    assert_eq!(v.code, 0, "vm: {}\n{}", v.out, v.err);
+    assert_eq!(i.code, 0, "interp: {}\n{}", i.out, i.err);
+    assert_eq!(v.out, "2\n3.14\n3\n3\n3\n");
+    assert_eq!(v.out, i.out);
+
+    // Gọi trần khi chưa `from ./math use abc` ⇒ VS0301.
+    let xau = viet_v2(&d, "bare.vis", "use ./math\nfn main():\n    print(abc())\n");
+    let k = chay(&["check", xau.to_str().unwrap()], &[]);
+    assert_ne!(k.code, 0);
+    assert!(k.out.contains("VS0301"), "out={}\nerr={}", k.out, k.err);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn module_v2_from_use_nhom_as_va_vish() {
+    let d = thu_muc_v2("group");
+    viet_v2(
+        &d,
+        "lib/math.vis",
+        "pub fn abc(x: int) -> int:\n    x + 1\npub const PI: float = 3.14\npub type Vector:\n    x: int\n    y: int\npub enum Shape:\n    Circle(r: int)\n    Empty\npub trait Area:\n    fn area(self) -> int\nimpl Area for Vector:\n    fn area(self) -> int:\n        self.x + self.y\n",
+    );
+    viet_v2(&d, "lib/db.vis", "pub fn connect() -> str:\n    \"db\"\n");
+    let main = viet_v2(
+        &d,
+        "main.vis",
+        "use ./lib/math as m, ./lib/db as d\nfrom ./lib/math use:\n    abc as my_abc, Vector, Shape, Area, PI as P\nfn main():\n    let v: Vector = Vector(x: 2, y: 3)\n    print(my_abc(v.x))\n    print(P)\n    print(d.connect())\n    print(m.abc(4))\n    let s: Shape = Shape.Circle(r: 9)\n    match s:\n        Shape.Circle(r): print(r)\n        Shape.Empty: print(0)\n    let dy: dyn Area = v\n    print(dy.area())\n",
+    );
+    let v = chay_v2(&main, false, true);
+    let i = chay_v2(&main, true, true);
+    assert_eq!(v.code, 0, "vm: {}\n{}", v.out, v.err);
+    assert_eq!(i.code, 0, "interp: {}\n{}", i.out, i.err);
+    assert_eq!(v.out, "3\n3.14\ndb\n5\n9\n5\n");
+    assert_eq!(v.out, i.out);
+
+    // Dạng nhóm `:` một dòng + khối INDENT + `from std` ở `.vish`.
+    let vsh = viet_v2(
+        &d,
+        "run.vish",
+        "use std:\n    fs, math\n    env\nuse ./lib:\n    db as database\nfrom std.math use sin as ss\nfrom ./lib/math use abc as inc\nprint(ss(0.0))\nprint(math.floor(2.9))\nprint(database.connect())\nprint(inc(1))\n",
+    );
+    let k = chay(
+        &[
+            "run",
+            "--no-strict-caps",
+            "--vm",
+            "--no-cache",
+            vsh.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(k.code, 0, "vish vm: {}\n{}", k.out, k.err);
+    assert_eq!(k.out, "0\n2\ndb\n2\n");
+    let ki = chay(
+        &[
+            "run",
+            "--no-strict-caps",
+            "--interp",
+            "--no-cache",
+            vsh.to_str().unwrap(),
+        ],
+        &[],
+    );
+    assert_eq!(ki.out, k.out);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn module_v2_co_lap_trung_ten_va_dyn_parity() {
+    let d = thu_muc_v2("iso");
+    let mau = |ten: &str, gt: &str, cfg: &str, st: &str, lim: &str| {
+        format!(
+            "fn helper() -> int:\n    {gt}\npub fn parse() -> int:\n    helper()\npub type Config:\n    x: int\nimpl Show for Config:\n    fn show(self) -> str:\n        \"{ten}.config\"\npub enum Status:\n    Ok\n    Bad\npub const LIMIT: int = {lim}\npub fn main():\n    print(\"{st} {cfg}\")\n"
+        )
+    };
+    viet_v2(&d, "a.vis", &mau("A", "1", "", "SAI-MAIN-A", "10"));
+    viet_v2(&d, "b.vis", &mau("B", "2", "", "SAI-MAIN-B", "20"));
+    let main = viet_v2(
+        &d,
+        "main.vis",
+        "use ./a\nuse ./b\nfn main():\n    let ca: a.Config = a.Config(x: 3)\n    let cb: b.Config = b.Config(x: 4)\n    let sa: a.Status = a.Status.Ok\n    let sb: b.Status = b.Status.Bad\n    print(a.parse())\n    print(b.parse())\n    let da: dyn Show = ca\n    let db: dyn Show = cb\n    print(da.show())\n    print(db.show())\n    print(ca.show())\n    print(cb.show())\n    print(ca)\n    print(cb)\n    print(a.LIMIT + b.LIMIT)\n    print(sa)\n    print(sb)\n",
+    );
+    let v = chay_v2(&main, false, true);
+    let i = chay_v2(&main, true, true);
+    assert_eq!(v.code, 0, "vm: {}\n{}", v.out, v.err);
+    assert_eq!(i.code, 0, "interp: {}\n{}", i.out, i.err);
+    assert_eq!(
+        v.out,
+        "1\n2\nA.config\nB.config\nA.config\nB.config\nConfig(x: 3)\nConfig(x: 4)\n30\nOk\nBad\n"
+    );
+    assert_eq!(v.out, i.out, "interp ≡ VM phải khớp 100%");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn module_v2_cha_va_thu_muc_co_dau_cham() {
+    let d = thu_muc_v2("parent");
+    viet_v2(&d, "a/auth.vis", "pub fn verify() -> str:\n    \"a\"\n");
+    viet_v2(&d, "b/auth.vis", "pub fn verify() -> str:\n    \"b\"\n");
+    viet_v2(&d, "v1.2/util.vis", "pub fn id() -> int:\n    7\n");
+    let tests = viet_v2(
+        &d,
+        "tests/main.vis",
+        "use ../a/auth as aa\nuse ../b/auth as bb\nuse ../v1.2/util\nfrom ../a/auth use verify as va\nfrom ../b/auth use verify as vb\nprint(aa.verify() + bb.verify() + va() + vb() + str(util.id()))\n",
+    );
+    let k = chay_v2(&tests, false, true);
+    assert_eq!(k.code, 0, "{}\n{}", k.out, k.err);
+    assert_eq!(k.out, "abab7\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn module_v2_am_tinh_ma_chan_doan() {
+    let d = thu_muc_v2("neg");
+    viet_v2(
+        &d,
+        "sub/a.vis",
+        "pub fn x() -> int:\n    1\nfn rieng() -> int:\n    2\n",
+    );
+    viet_v2(&d, "sub/b.vis", "pub fn x() -> int:\n    3\n");
+    viet_v2(&d, "m.vis", "pub fn abc() -> int:\n    1\n");
+    let ca: &[(&str, &str, &str)] = &[
+        ("w1", "use std.*\nfn main(): print(1)\n", "VS0201"),
+        ("w2", "use ./m/*\nfn main(): print(1)\n", "VS0201"),
+        ("w3", "from ./m use *\nfn main(): print(1)\n", "VS0201"),
+        ("w4", "use std.{fs, math}\nfn main(): print(1)\n", "VS0201"),
+        ("w5", "from ./m use {abc}\nfn main(): print(1)\n", "VS0201"),
+        ("w6", "use std:\nfn main(): print(1)\n", "VS0201"),
+        ("w7", "use std: ./u\nfn main(): print(1)\n", "VS0201"),
+        ("w8", "use ./m, std: fs\nfn main(): print(1)\n", "VS0201"),
+        ("w9", "pub use ./m\nfn main(): print(1)\n", "VS0201"),
+        (
+            "w10",
+            "use ./sub/a\nuse ./sub/b as b\nuse ./sub/b\nfn main(): print(1)\n",
+            "VS0703",
+        ),
+        (
+            "w11",
+            "from ./sub/a use x\nfrom ./sub/b use x\nfn main(): print(1)\n",
+            "VS0302",
+        ),
+        (
+            "w12",
+            "from ./sub/a use rieng\nfn main(): print(1)\n",
+            "VS0301",
+        ),
+        (
+            "w13",
+            "use ./m\nfn main():\n    let m = 1\n    print(m)\n",
+            "VS0211",
+        ),
+        (
+            "w14",
+            "use ../../../../../../etc/passwd\nfn main(): print(1)\n",
+            "VS0701",
+        ),
+        ("w15", "use ./m\nfn main(): print(abc())\n", "VS0301"),
+        ("w16", "use ./m.vis\nfn main(): print(1)\n", "VS0201"),
+        (
+            "w17",
+            "from ./sub/a import x\nfn main(): print(1)\n",
+            "VS0201",
+        ),
+    ];
+    for (ten, src, ma) in ca {
+        let p = viet_v2(&d, &format!("{ten}.vis"), src);
+        let k = chay(&["check", p.to_str().unwrap()], &[]);
+        let all = format!("{}\n{}", k.out, k.err);
+        assert!(all.contains(ma), "{ten}: mong {ma}, thuc: {all}");
+        if *ma != "VS0211" {
+            assert_ne!(k.code, 0, "{ten}: phải lỗi, out={all}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&d);
 }

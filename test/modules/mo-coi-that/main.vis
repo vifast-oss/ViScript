@@ -2,7 +2,7 @@
 use ./a
 use ./b
 
-impl Hien for P:
+impl a.Hien for b.P:
     fn hien(self) -> int:
         self.x
 

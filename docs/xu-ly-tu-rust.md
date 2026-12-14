@@ -25,8 +25,8 @@ move**, gán là **copy-on-write**, và không có `unsafe`/macro. Các trang ch
 | `trait` / `dyn Trait` | `trait` / `dyn Trait` |
 | `#[derive(...)]` | `derives Show/Eq/Json` (chỉ 3) |
 | `async fn` / `await` | `async fn` trả `Task[T]` / `await` |
-| `std::` | `use std.*` |
-| `mod` + `pub` | tệp riêng + `use ./lib` + `pub fn` |
+| `std::` | `use std.<module>` hoặc `from std.<module> use ...` |
+| `mod` + `pub` | tệp riêng + `use ./lib` (`lib.fn()`) hoặc `from ./lib use fn` + `pub fn` |
 | `unsafe` / lifetime / macro | **không có** |
 
 ## 2. Biến, chuỗi, copy-on-write
@@ -158,7 +158,7 @@ fn main():
 
 ## 7. Module và bẫy
 
-- Không có `mod` nội tuyến: module là **tệp riêng**, dùng `use ./lib` + `pub fn`.
+- Không có `mod` nội tuyến: module là **tệp riêng**, dùng `use ./lib` (`lib.fn()`) hoặc `from ./lib use fn` + `pub fn`; `as` đặt bí danh namespace.
 - `forbid(unsafe_code)` toàn workspace; không có `unsafe`, lifetime, macro.
 - `std.vec`/`std.set`/`std.task` không tồn tại (`VS0705`).
 

@@ -17,6 +17,7 @@ Bài đầu-cuối API CRUD (server + SQLite + JSON): [`huong-dan-api-sqlite.md`
 
 ```python
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):
@@ -48,6 +49,7 @@ fn main():
 
 ```python
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):
@@ -76,6 +78,7 @@ chương trình phải gọi `rollback` (hoặc đóng handle) theo ý mình.
 
 ```python
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn dem(h: str) -> int:
     match sqlite.query_one(h, "SELECT COUNT(*) AS n FROM t", []):
@@ -117,6 +120,7 @@ Mọi lỗi dưới đây là `Err`, không trap:
 
 ```python
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):

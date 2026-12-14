@@ -19,7 +19,7 @@ const STD_OK: &str =
     "use std.str\n\nfn main():\n    let xs = str.split(\"a,b\", \",\")\n    print(xs)\n";
 const STD_SAI: &str =
     "use std.str\n\nfn main():\n    let xs = str.khong_co(\"a,b\")\n    print(xs)\n";
-const UTIL_OK: &str = "use ./util\n\nfn main():\n    print(f())\n";
+const UTIL_OK: &str = "from ./util use f\n\nfn main():\n    print(f())\n";
 const UTIL_THIEU: &str = "use ./khong_co\n\nfn main():\n    print(1)\n";
 
 /// (a) `use std.str` + `str.split` hợp lệ ⇒ **không** chẩn đoán giả.
@@ -101,7 +101,11 @@ fn lsp_ba_tep_bang_vis_check() {
     let d = thu_muc("so");
     ghi(&d, "util.vis", "pub fn f() -> int:\n    return 1\n");
     let a = ghi(&d, "a.vis", STD_SAI);
-    let b = ghi(&d, "b.vis", "use ./util\n\nfn main():\n    print(f())\n");
+    let b = ghi(
+        &d,
+        "b.vis",
+        "from ./util use f\n\nfn main():\n    print(f())\n",
+    );
     let c = ghi(&d, "c.vis", UTIL_THIEU);
     for f in [&a, &b, &c] {
         let ds = mo_va_lay(&d, f);
@@ -139,14 +143,14 @@ fn lsp_nam_tep_module_hoat_dong() {
 // ---------------------------------------------------------------------------
 
 const UTIL: &str = "pub fn tinh(x: int) -> int:\n    return x + 1\n";
-const MAIN_USE: &str = "use ./util\n\nfn main():\n    ti\n";
+const MAIN_USE: &str = "from ./util use tinh\n\nfn main():\n    ti\n";
 
 fn mo_uri(f: &Path, text: &str) -> String {
     let uri = uri_f(f);
     format!("{}{}", khung(&init()), khung(&did_open(&uri, text)))
 }
 
-/// (a) Completion thấy `tinh` từ `./util` — đúng 1 item, kind 3, detail có `util`.
+/// (a) Completion thấy `tinh` từ `from ./util use tinh` — đúng 1 item, kind 3, detail có `util`.
 #[test]
 fn lsp_completion_thay_ham_module() {
     let d = thu_muc("mod-completion");
@@ -174,7 +178,7 @@ fn lsp_completion_thay_ham_module() {
 fn lsp_hover_ham_module() {
     let d = thu_muc("mod-hover");
     ghi(&d, "util.vis", UTIL);
-    let src = "use ./util\n\nfn main():\n    print(tinh(1))\n";
+    let src = "from ./util use tinh\n\nfn main():\n    print(tinh(1))\n";
     let f = ghi(&d, "main.vis", src);
     let uri = uri_f(&f);
     let vao = format!("{}{}", mo_uri(&f, src), khung(&hover(2, &uri, 3, 10)));
@@ -186,11 +190,11 @@ fn lsp_hover_ham_module() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// (c) `use std.str` ⇒ completion tiền tố `sp` thấy `split` (detail `std.str:`).
+/// (c) `from std.str use split` ⇒ completion tiền tố `sp` thấy `split` (detail `std.str:`).
 #[test]
 fn lsp_completion_thay_std_da_use() {
     let d = thu_muc("mod-std");
-    let src = "use std.str\n\nfn main():\n    sp\n";
+    let src = "from std.str use split\n\nfn main():\n    sp\n";
     let f = ghi(&d, "main.vis", src);
     let uri = uri_f(&f);
     let vao = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 3, 6)));
@@ -219,7 +223,8 @@ fn lsp_completion_khong_co_dia_khong_bia_module() {
 fn lsp_completion_khu_trung_uu_tien_tep_chinh() {
     let d = thu_muc("mod-dedup");
     ghi(&d, "util.vis", UTIL);
-    let src = "use ./util\n\nfn tinh(x: int) -> int:\n    return x + 2\n\nfn main():\n    ti\n";
+    let src =
+        "from ./util use tinh\n\nfn tinh(x: int) -> int:\n    return x + 2\n\nfn main():\n    ti\n";
     let f = ghi(&d, "main.vis", src);
     let uri = uri_f(&f);
     let vao = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 6, 6)));
@@ -932,15 +937,49 @@ pub type TAPUB = int
 type TAKIN = int
 ";
 
-/// Chỉ item `pub` của `./util` xuất hiện trong completion; item không `pub` **không** lọt.
+/// **ST-868 (VD-894)**: completion sau namespace `use ... as` (`u.`) và tên trần `from ... use ... as`
+/// (`f`) theo Module v2; item private của module đích không lọt.
+#[test]
+fn lsp_completion_alias_va_from_as_module_v2() {
+    let d = thu_muc("mod-v2-alias");
+    std::fs::create_dir_all(d.join("sub")).expect("tạo thư mục con");
+    ghi(
+        &d,
+        "sub/util.vis",
+        "pub fn tinh(x: int) -> int:\n    return x + 1\n\nfn rieng() -> int:\n    return 0\n",
+    );
+    let src = "use ./sub/util as u\nfrom ./sub/util use tinh as f\n\nfn main():\n    let a = u.tinh(1)\n    let b = f(2)\n    u.\n";
+    let f = ghi(&d, "main.vis", src);
+    let uri = uri_f(&f);
+    let vao = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 6, 6)));
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "{err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains("\"label\":\"tinh\""), "{body}");
+    assert!(body.contains("util: fn tinh(x: int) -> int"), "{body}");
+    assert!(!body.contains("\"label\":\"rieng\""), "private lọt: {body}");
+
+    let vao2 = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 5, 13)));
+    let (code, out, err) = chay(&vao2);
+    assert_eq!(code, 0, "{err}");
+    let body2 = frame_cuoi(&out);
+    assert!(
+        body2.contains("\"label\":\"f\""),
+        "thiếu alias from: {body2}"
+    );
+    assert!(body2.contains("util: fn tinh"), "{body2}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Chỉ item `pub` của `./util` xuất hiện sau `util.`; item không `pub` **không** lọt.
 #[test]
 fn lsp_completion_module_chi_item_pub() {
     let d = thu_muc("mod-pub");
     ghi(&d, "util.vis", UTIL_PUB);
-    let src = "use ./util\n\nfn main():\n    print(1)\n";
+    let src = "use ./util\n\nfn main():\n    util.\n";
     let f = ghi(&d, "main.vis", src);
     let uri = uri_f(&f);
-    let vao = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 3, 4)));
+    let vao = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 3, 9)));
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "{err}");
     let body = frame_cuoi(&out);

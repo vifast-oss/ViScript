@@ -207,17 +207,15 @@ mod tests {
     fn hai_host_khong_ro_overlay_va_cache() {
         let d = temp_dir("cach-ly");
         std::fs::write(d.join("util.vis"), "pub fn goc():\n    return 0\n").expect("ghi util");
-        std::fs::write(
-            d.join("main.vis"),
-            "use ./util\n\nfn main():\n    print(1)\n",
-        )
-        .expect("ghi main");
+        let main_a = "from ./util use cua_a\n\nfn main():\n    print(1)\n";
+        let main_b = "from ./util use cua_b\n\nfn main():\n    print(1)\n";
+        std::fs::write(d.join("main.vis"), main_a).expect("ghi main");
         let main_uri = super::super::duong_thanh_uri(&d.join("main.vis"), false);
         let util_uri = super::super::duong_thanh_uri(&d.join("util.vis"), false);
 
         let mut a = AnalysisHost::new();
         a.mo(&util_uri, "pub fn cua_a():\n    return 1\n");
-        a.mo(&main_uri, "use ./util\n\nfn main():\n    print(1)\n");
+        a.mo(&main_uri, main_a);
         let kq_a = a.phan_tich(&main_uri).expect("phân tích A");
         let nhan_a: Vec<&str> = kq_a.items.iter().map(|g| g.label.as_str()).collect();
         assert!(
@@ -232,7 +230,7 @@ mod tests {
 
         let mut b = AnalysisHost::new();
         b.mo(&util_uri, "pub fn cua_b():\n    return 2\n");
-        b.mo(&main_uri, "use ./util\n\nfn main():\n    print(1)\n");
+        b.mo(&main_uri, main_b);
         let kq_b = b.phan_tich(&main_uri).expect("phân tích B");
         let nhan_b: Vec<&str> = kq_b.items.iter().map(|g| g.label.as_str()).collect();
         assert!(

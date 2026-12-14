@@ -761,6 +761,7 @@ Metadata/chẩn đoán chạy được: [`../web/server/static/content/examples/
 
 ```python
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     match sqlite.open(":memory:"):
@@ -804,6 +805,7 @@ hàng ngắn được pad `SqlValue.Null()`. Dùng `sqlite.as_int/as_str/as_floa
 
 ```python
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):

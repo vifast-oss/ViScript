@@ -70,6 +70,7 @@ Chạy tay: `ln -s ../outside/secret.txt data/link_out.txt` rồi chạy — k�
 
 ```python
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):

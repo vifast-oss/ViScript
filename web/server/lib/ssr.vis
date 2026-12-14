@@ -11,8 +11,8 @@ use std.json
 use std.list
 use std.map
 use std.str
-use ./i18n
-use ./content
+from ./i18n use ngon_ngu_trang
+from ./content use tai_noi_dung, thay_main
 
 # Dấu phân cách khoá trong map phẳng: `<id>` + US + `<lang>`.
 const SEP: str = "\u{1f}"

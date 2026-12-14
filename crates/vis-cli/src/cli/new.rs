@@ -23,7 +23,7 @@ const LIB_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 use ./lib
 
 fn main():
-    print(greeting())
+    print(lib.greeting())
 "#;
 
 const CLI_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0

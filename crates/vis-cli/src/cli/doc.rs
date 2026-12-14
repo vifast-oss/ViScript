@@ -19,6 +19,7 @@ fn la_item(k: NodeKind) -> bool {
     matches!(
         k,
         NodeKind::UseDecl
+            | NodeKind::FromUseDecl
             | NodeKind::FnDecl
             | NodeKind::CmdDecl
             | NodeKind::ExternDecl
@@ -168,15 +169,7 @@ fn html_uses(f: &TaiLieuTep, files: &[TaiLieuTep]) -> Option<String> {
     }
     let mut links: Vec<String> = Vec::new();
     for u in &f.uses {
-        let name = u.trim_start_matches("./");
-        let mut found = None;
-        for g in files {
-            let stem = g.path.trim_end_matches(".vis").trim_end_matches(".vish");
-            if stem == name || g.path == format!("{name}.vis") || g.path == format!("{name}.vish") {
-                found = Some(anchor_tep(&g.path));
-                break;
-            }
-        }
+        let found = tim_tep_use(u, &f.path, files).map(|g| anchor_tep(&g.path));
         links.push(match found {
             Some(a) => format!("<a href=\"#{a}\">{}</a>", esc_html(u)),
             None => esc_html(u),
@@ -258,15 +251,7 @@ fn html_uses_trang(f: &TaiLieuTep, files: &[TaiLieuTep]) -> Option<String> {
     }
     let mut links: Vec<String> = Vec::new();
     for u in &f.uses {
-        let name = u.trim_start_matches("./");
-        let mut found = None;
-        for g in files {
-            let stem = g.path.trim_end_matches(".vis").trim_end_matches(".vish");
-            if stem == name || g.path == format!("{name}.vis") || g.path == format!("{name}.vish") {
-                found = Some(ten_trang(&g.path));
-                break;
-            }
-        }
+        let found = tim_tep_use(u, &f.path, files).map(|g| ten_trang(&g.path));
         links.push(match found {
             Some(h) => format!("<a href=\"{h}\">{}</a>", esc_html(u)),
             None => esc_html(u),
@@ -462,32 +447,72 @@ fn anchor_slug(s: &str) -> String {
     }
 }
 
-fn trich_uses(text: &str, root: &vis_syntax::Node) -> Vec<String> {
+fn trich_uses(text: &str, cst: &vis_syntax::Cst) -> Vec<String> {
     let mut uses = Vec::new();
-    for e in &root.elems {
-        let Elem::Node(n) = e else { continue };
-        if n.kind != NodeKind::UseDecl {
+    for b in vis_syntax::use_spec::doc_use(&cst.root, &cst.tokens, text) {
+        let root = b.path.first().map(String::as_str).unwrap_or("");
+        if root == "std" || root == "pkg" || root.is_empty() {
             continue;
         }
-        let seg = text.get(n.span.start..n.span.end).unwrap_or("");
-        // tìm `./` module
-        for line in seg.lines() {
-            let t = line.trim();
-            if let Some(pos) = t.find("./") {
-                let rest = &t[pos + 2..];
-                let name: String = rest
-                    .chars()
-                    .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '/')
-                    .collect();
-                if !name.is_empty() {
-                    uses.push(format!("./{name}"));
-                }
-            }
+        let mut out = String::new();
+        let mut i = 0;
+        while b.path.get(i).map(String::as_str) == Some("..") {
+            out.push_str("../");
+            i += 1;
+        }
+        if b.path.get(i).map(String::as_str) == Some(".") {
+            out.push_str("./");
+            i += 1;
+        }
+        out.push_str(&b.path[i..].join("/"));
+        if !out.is_empty() {
+            uses.push(out);
         }
     }
     uses.sort();
     uses.dedup();
     uses
+}
+
+/// Chuẩn hoá đường dẫn `use` tương đối theo thư mục của tệp đang chứa nó (`path_tep`), trả
+/// đường dẫn tương đối từ gốc tài liệu (không dẫn đầu `./`). Dùng cho link chéo `../` & thư mục con.
+fn giai_use_duong(use_duong: &str, path_tep: &str) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    for seg in Path::new(path_tep)
+        .parent()
+        .unwrap_or_else(|| Path::new(""))
+        .components()
+    {
+        if let std::path::Component::Normal(x) = seg {
+            parts.push(x.to_string_lossy().to_string());
+        }
+    }
+    let mut s = use_duong.trim();
+    while let Some(r) = s.strip_prefix("./") {
+        s = r;
+    }
+    for seg in s.split('/') {
+        match seg {
+            "" | "." => {}
+            ".." => {
+                parts.pop();
+            }
+            x => parts.push(x.to_string()),
+        }
+    }
+    parts.join("/")
+}
+
+fn tim_tep_use<'a>(
+    use_duong: &str,
+    path_tep: &str,
+    files: &'a [TaiLieuTep],
+) -> Option<&'a TaiLieuTep> {
+    let name = giai_use_duong(use_duong, path_tep);
+    files.iter().find(|g| {
+        let stem = g.path.trim_end_matches(".vis").trim_end_matches(".vish");
+        stem == name || g.path == format!("{name}.vis") || g.path == format!("{name}.vish")
+    })
 }
 
 fn chu_ky_cmd(text: &str, n: &vis_syntax::Node) -> String {
@@ -534,7 +559,7 @@ fn trich_tep(path: &str, text: &str, mode: Mode, public_only: bool) -> Result<Ta
         msg.push_str(&format!("vis doc: `{path}` không parse được"));
         return Err(msg);
     }
-    let uses = trich_uses(&parsed.text, &parsed.cst.root);
+    let uses = trich_uses(&parsed.text, &parsed.cst);
     let mut ds: Vec<(u32, u32, String, NodeKind)> = Vec::new();
     for e in &parsed.cst.root.elems {
         let Elem::Node(n) = e else { continue };
@@ -769,19 +794,8 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
                     if !f.uses.is_empty() {
                         let mut links: Vec<String> = Vec::new();
                         for u in &f.uses {
-                            let name = u.trim_start_matches("./");
-                            let mut found = None;
-                            for g in &files {
-                                let stem =
-                                    g.path.trim_end_matches(".vis").trim_end_matches(".vish");
-                                if stem == name
-                                    || g.path == format!("{name}.vis")
-                                    || g.path == format!("{name}.vish")
-                                {
-                                    found = Some(anchor_tep(&g.path));
-                                    break;
-                                }
-                            }
+                            let found =
+                                tim_tep_use(u, &f.path, &files).map(|g| anchor_tep(&g.path));
                             if let Some(a) = found {
                                 links.push(format!("[{}](#{})", u, a));
                             } else {

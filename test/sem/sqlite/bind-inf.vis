@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 use std.sqlite
+from std.sqlite use SqlValue
 
 # ±Inf bind/lưu/đọc lại được; NaN bị từ chối với thông điệp rõ (không NULL trá hình).
 fn main():

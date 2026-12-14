@@ -61,7 +61,7 @@ fn dem_tam(dir: &Path) -> usize {
 }
 
 const MAIN: &str =
-    "use ./util\n\nfn main(xs: list[str]):\n    print(\"hi \" + ten())\n    print(len(xs))\n";
+    "from ./util use ten\n\nfn main(xs: list[str]):\n    print(\"hi \" + ten())\n    print(len(xs))\n";
 const UTIL: &str = "pub fn ten() -> str:\n    \"vis\"\n";
 
 #[test]
@@ -90,7 +90,11 @@ fn bundle_roi_chay_lai_cung_stdout_va_ma_thoat() {
 #[test]
 fn bundle_trap_trong_module_hien_thi_ten_goi_khong_lo_duong_tam() {
     let d = tam("trap");
-    std::fs::write(d.join("app.vis"), "use ./util\n\nfn main():\n    no()\n").unwrap();
+    std::fs::write(
+        d.join("app.vis"),
+        "from ./util use no\n\nfn main():\n    no()\n",
+    )
+    .unwrap();
     std::fs::write(d.join("util.vis"), "pub fn no():\n    panic(\"bom\")\n").unwrap();
     let (c, _o, e) = chay(&d, &["bundle", "app.vis"]);
     assert_eq!(c, 0, "{e}");
@@ -199,7 +203,7 @@ fn bundle_giu_goi_va_chan_lock_gia_o_thu_muc_cha() {
     .unwrap();
     std::fs::write(
         d.join("app.vis"),
-        "use pkg.demo\n\nfn main():\n    print(chao())\n",
+        "from pkg.demo use chao\n\nfn main():\n    print(chao())\n",
     )
     .unwrap();
 
@@ -287,7 +291,7 @@ fn bundle_giu_rel_thu_muc_con_va_lock_o_goc() {
     .unwrap();
     std::fs::write(
         d.join("sub/app.vis"),
-        "use ./util\n\nfn main():\n    print(\"sub \" + ten())\n",
+        "from ./util use ten\n\nfn main():\n    print(\"sub \" + ten())\n",
     )
     .unwrap();
     std::fs::write(d.join("sub/util.vis"), "pub fn ten() -> str:\n    \"ok\"\n").unwrap();
@@ -353,7 +357,7 @@ fn bundle_ten_tep_utf8_giu_nguyen() {
     let d = tam("utf8");
     std::fs::write(
         d.join("app.vis"),
-        "use ./mô_đun\n\nfn main():\n    print(chao())\n",
+        "from ./mô_đun use chao\n\nfn main():\n    print(chao())\n",
     )
     .unwrap();
     std::fs::write(
@@ -404,7 +408,7 @@ fn use_dot_tuong_doi_chay_duoc() {
     .unwrap();
     std::fs::write(
         d.join("app.vis"),
-        "use .util\n\nfn main():\n    print(ten())\n",
+        "use .util\n\nfn main():\n    print(util.ten())\n",
     )
     .unwrap();
     std::fs::write(d.join("util.vis"), "pub fn ten() -> str:\n    \"ok\"\n").unwrap();

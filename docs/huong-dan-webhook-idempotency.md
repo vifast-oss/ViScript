@@ -26,6 +26,7 @@ use std.http
 use std.json
 use std.map
 use std.sqlite
+from std.sqlite use SqlValue
 use std.time
 
 type KQ derives Json:

@@ -135,16 +135,7 @@ pub fn chay_hai_engine(src: &str) -> (RunOutput, RunOutput) {
     let p = vis_syntax::parse(src, vis_syntax::Mode::Script);
     assert!(p.diagnostics.is_empty(), "parse lỗi: {:?}", p.diagnostics);
     // `use std.<mod>` là module Rust (không phải tệp) — nạp như loader CLI.
-    let std_mods: Vec<String> = src
-        .lines()
-        .filter_map(|l| l.trim().strip_prefix("use std."))
-        .map(|m| m.trim().trim_end_matches(';').to_string())
-        .filter(|m| vis_hir::stdlib::module_ho_tro(m))
-        .collect();
-    let opts = vis_types::LowerOptions {
-        std_mods,
-        ..Default::default()
-    };
+    let opts = vis_types::LowerOptions::default().nap_std_use(&p.cst, &p.text);
     let h = vis_types::lower_with(&p.cst, &lex, opts);
     assert!(h.is_clean(), "lower lỗi: {:?}", h.diagnostics);
     let t = vis_types::check(&h.hir, &h.symbols, &h.types);
@@ -217,20 +208,10 @@ fn khang_dinh_loi_tinh(case: &Case) {
     let lex = vis_syntax::lex(&case.src, vis_syntax::Mode::Script);
     let p = vis_syntax::parse(&case.src, vis_syntax::Mode::Script);
     let mut ma: Vec<&str> = p.diagnostics.iter().map(|d| d.code.short).collect();
-    let std_mods: Vec<String> = case
-        .src
-        .lines()
-        .filter_map(|l| l.trim().strip_prefix("use std."))
-        .map(|m| m.trim().trim_end_matches(';').to_string())
-        .filter(|m| vis_hir::stdlib::module_ho_tro(m))
-        .collect();
     let h = vis_types::lower_with(
         &p.cst,
         &lex,
-        vis_types::LowerOptions {
-            std_mods,
-            ..Default::default()
-        },
+        vis_types::LowerOptions::default().nap_std_use(&p.cst, &p.text),
     );
     ma.extend(h.diagnostics.iter().map(|d| d.code.short));
     let t = vis_types::check(&h.hir, &h.symbols, &h.types);

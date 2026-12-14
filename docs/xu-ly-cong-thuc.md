@@ -74,6 +74,7 @@ fn main(net: cap[Net] @ "127.0.0.1"):
 
 ```python
 use std.sqlite
+from std.sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):

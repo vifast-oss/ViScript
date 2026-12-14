@@ -2,6 +2,7 @@
 # ETL mẫu: CSV → SQLite in-memory → báo cáo tổng hợp.
 use std.csv
 use std.sqlite
+from std.sqlite use SqlValue
 use std.str
 
 fn main():

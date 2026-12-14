@@ -75,6 +75,7 @@ where
 fn nguon(db: &Path) -> String {
     format!(
         r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn hien(v: SqlValue) -> str:
     match v:
@@ -244,6 +245,7 @@ fn cache_query_one_va_changes_lap_lai() {
     let (code, out, err) = hai_engine("qone", |db| {
         format!(
             r#"use std.sqlite
+from std.sqlite use SqlValue
 
 fn hien(v: SqlValue) -> str:
     match v:

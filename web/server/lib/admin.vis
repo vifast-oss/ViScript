@@ -6,8 +6,9 @@ use std.map
 use std.sqlite
 use std.str
 use std.time
-use ./auth
-use ./tracking
+from std.sqlite use SqlValue
+from ./tracking use ngay_gio
+from ./auth use thanh_admin
 
 fn dem(db: str, sql: str, params: list[SqlValue]) -> int:
     match sqlite.query(db, sql, params):

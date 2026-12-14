@@ -210,7 +210,11 @@ fn references_xuyen_hai_tep_workspace() {
     let util = d.join("util.vis");
     let main = d.join("main.vis");
     std::fs::write(&util, "pub fn cong(a: int) -> int:\n    tra a\n").unwrap();
-    std::fs::write(&main, "use ./util\n\nfn main():\n    print(cong(1))\n").unwrap();
+    std::fs::write(
+        &main,
+        "from ./util use cong\n\nfn main():\n    print(cong(1))\n",
+    )
+    .unwrap();
     let util_uri = uri_file(&util);
     let main_uri = uri_file(&main);
     let root_uri = uri_file(&d);
@@ -334,7 +338,11 @@ fn rename_ky_hieu_cap_tep_da_tep_workspace() {
     let util = d.join("util.vis");
     let main = d.join("main.vis");
     std::fs::write(&util, "pub fn tinh(n: int) -> int:\n    tra n\n").unwrap();
-    std::fs::write(&main, "use ./util\n\nfn main():\n    print(tinh(3))\n").unwrap();
+    std::fs::write(
+        &main,
+        "from ./util use tinh\n\nfn main():\n    print(tinh(3))\n",
+    )
+    .unwrap();
     let util_uri = uri_file(&util);
     let main_uri = uri_file(&main);
     let root_uri = uri_file(&d);
@@ -600,7 +608,11 @@ fn references_va_rename_ten_ham_trung_tham_so() {
     let util = d.join("util.vis");
     let main = d.join("main.vis");
     std::fs::write(&util, "pub fn dem(dem: int) -> int:\n    dem\n").unwrap();
-    std::fs::write(&main, "use ./util\n\nfn main():\n    print(dem(1))\n").unwrap();
+    std::fs::write(
+        &main,
+        "from ./util use dem\n\nfn main():\n    print(dem(1))\n",
+    )
+    .unwrap();
     let util_uri = uri_file(&util);
     let main_uri = uri_file(&main);
     let root_uri = uri_file(&d);
@@ -676,7 +688,11 @@ fn rename_tham_so_trung_ten_ham_khong_cham_ten_ham() {
     let util = d.join("util.vis");
     let main = d.join("main.vis");
     std::fs::write(&util, "pub fn dem(dem: int) -> int:\n    dem\n").unwrap();
-    std::fs::write(&main, "use ./util\n\nfn main():\n    print(dem(1))\n").unwrap();
+    std::fs::write(
+        &main,
+        "from ./util use dem\n\nfn main():\n    print(dem(1))\n",
+    )
+    .unwrap();
     let util_uri = uri_file(&util);
     let main_uri = uri_file(&main);
     let root_uri = uri_file(&d);

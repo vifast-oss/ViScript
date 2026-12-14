@@ -75,7 +75,7 @@ fn sqlvalue_null_ctor_chay() {
     let (rc, out, err) = ca(
         &d,
         "sqlvalue_null_ctor",
-        "use std.sqlite\nfn main() -> ():\n    let v = SqlValue.Null()\n    match v:\n        Null: print(\"null-ctor\")\n        _: print(\"other\")\n",
+        "use std.sqlite\nfrom std.sqlite use SqlValue\nfn main() -> ():\n    let v = SqlValue.Null()\n    match v:\n        Null: print(\"null-ctor\")\n        _: print(\"other\")\n",
     );
     assert_eq!(rc, 0, "interp rc khác 0; stderr: {err}");
     assert_eq!(out, "null-ctor\n", "interp phải in null-ctor");
@@ -101,6 +101,7 @@ fn ca_song_song(d: &Path, ten: &str, src: &str) -> (i32, String, String) {
 }
 
 const MO_DONG: &str = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Err(e): print("loi {e.message}")
@@ -123,6 +124,7 @@ fn ro_canh_bao_chi_diagnostics() {
     let d = tam("leak");
     // Program mở 2 connection, không close — rò phải được đếm khi phiên kết thúc.
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Ok(_): print("mo 1")
@@ -158,6 +160,7 @@ fn main():
 fn nhieu_lan_chay_trong_cung_mot_process() {
     let d = tam("leak2");
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Ok(_): print("ok")
@@ -183,6 +186,7 @@ fn hai_ket_noi_tranh_khoa_busy_timeout() {
     let db = d.join("app.db");
     let src = format!(
         r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open_with({:?}, true, 150):
         Err(e): print("loi mo 1 {{e.message}}")
@@ -221,6 +225,7 @@ fn strict_caps_tu_choi_file_backed() {
     let db = d.join("app.db");
     let src_file = format!(
         r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open({:?}):
         Ok(_): print("khong duoc phu")
@@ -261,6 +266,7 @@ fn main():
 fn uri_va_ten_rong_bi_tu_choi() {
     let d = tam("uri");
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open("file:/tmp/khong-duoc.db"):
         Ok(_): print("URI: khong duoc phu")
@@ -270,6 +276,7 @@ fn main():
     assert_eq!(code, 0, "{err}");
     assert!(out.starts_with("URI: "), "phải là lỗi dữ liệu, được: {out}");
     let src2 = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(""):
         Ok(_): print("ten rong: khong duoc phu")
@@ -290,6 +297,7 @@ fn create_false_thieu_tep_la_err_du_lieu() {
     let db = d.join("khong-ton-tai.db");
     let src = format!(
         r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open_with({:?}, false, 5000):
         Ok(_): print("khong duoc phu")
@@ -307,6 +315,7 @@ fn main():
 fn bind_thieu_hai_duong_cung_stderr() {
     let d = tam("bind");
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Err(e): print("loi {e.message}")
@@ -330,6 +339,7 @@ fn attach_bi_chan_va_khong_tao_tep() {
     let path_for_sql = db.to_string_lossy().replace('\\', "/");
     let src = format!(
         r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Err(e): print("loi {{e.message}}")
@@ -384,6 +394,7 @@ fn phien_ban_sqlite_duoc_log_o_sqlite_debug() {
 fn explain_perms_khong_in_banner_sqlite() {
     let d = tam("perms");
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Ok(_): print("mo")
@@ -419,6 +430,7 @@ fn db_da_co_wal_van_mo_duoc() {
     }
     let src = format!(
         r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open({:?}):
         Err(e): print("loi {{e.message}}")
@@ -444,6 +456,7 @@ fn main():
 fn gioi_han_thoi_gian_5s_bi_ngat() {
     let d = tam("wallclock");
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Err(e): print("loi {e.message}")
@@ -473,6 +486,7 @@ fn main():
 fn thong_diep_mac_dinh_khong_lo_fragment() {
     let d = tam("sqlite-debug");
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Err(e): print("loi {e.message}")
@@ -518,6 +532,7 @@ fn main():
 fn query_chi_doc_va_dbstat_bi_chan() {
     let d = tam("readonly-dbstat");
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Err(e): print("loi {e.message}")
@@ -555,6 +570,7 @@ fn main():
 fn zeroblob_512m_tra_loi_du_lieu_khong_oom() {
     let d = tam("zeroblob-oom");
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Err(e): print("loi {e.message}")
@@ -579,6 +595,7 @@ fn main():
 fn workload_50k_rows_sum_avg_ca_hai_duong() {
     let d = tam("workload-50k");
     let src = r#"use std.sqlite
+from std.sqlite use SqlValue
 fn main():
     match sqlite.open(":memory:"):
         Err(e): print("loi {e.message}")
