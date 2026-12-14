@@ -11666,3 +11666,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   4. **Không tạo tag/Release** trong sóng này; kết thúc bằng báo cáo `R168` chờ chủ dự án duyệt.
 - **Bằng chứng mở sóng**: nhánh `plan/async-v2-phase-b` từ `3dc4e745`; 4 subagent recon chỉ đọc;
   gate/vis-diff chạy lại cuối sóng.
+
+### VD-878 — Nghiệm thu sóng Async v2 phase B/C: `scope:`, `spawn d.m()`, h2 có thân, `spawn` closure (Agent 0, 2026-12-14)
+
+- **Bối cảnh**: tiếp `VD-877`, chủ dự án giao Agent 0 làm tới 10:00 JST 2026-12-15. Sóng B/C thi công
+  tuần tự `ST-845b` → `ST-843b` → `ST-844b` → `ST-844c`, mỗi lát có test đích + `gate --fast`.
+- **Kết quả**:
+  1. `ST-845b` DONE: `spawn d.m()` trên `dyn Trait` (tyck `Field`, `$spawn_dyn`, host interp/VM,
+     frame `SpawnDyn`); test parity interp ≡ VM + method sync `VS0412`; `vd284` 12/12.
+  2. `ST-843b` DONE: h2 async nhận thân (`h2_send`/`H2Core::gui` + DATA + `content-length`, header
+     người dùng); test unit + EchoThan 3 B/200 KiB + production parity; HTTP/1.1 không đổi.
+  3. `ST-844b` DONE (W=1/Off/Local): `scope:` join/huỷ anh em qua `Scheduler.scopes/scope_stack`
+     và builtin nội bộ `$scope_enter/$scope_exit/$scope_abort_one`; interp recursive + frame, VM
+     `Frame.scope_base`/`Return`/`Try`; test `trait_cli` 2 ca.
+  4. `ST-844c` DONE (core): `Task.ham` + `spawn_fn` + `$spawnfn`; `VS0508` khi `--workers > 1`
+     (interp/VM, frame/phẳng); frame interp `IFrame::new_than`, frame VM `task_th_ham`; test
+     `st844c_spawn_closure` 3 ca.
+  5. **Tách nợ, không giả DONE**: `ST-844b2` (`scope` + `--workers > 1`) và `ST-844c2` (kiểm tĩnh
+     capture chỉ đọc `VS0413`, lambda inline, `--tên` closure) là hàng READY mới; `ST-844` giữ REVIEW.
+  6. Giữ bất biến: 0 `unsafe`, 0 dep mới, `Value = 32B`, `VBC1 = 2`, `API-STD = 420/27`,
+     `API-CODES = 57`, `R8 = 37/40`; R1-mềm hạ trần `fast_exec.rs` 1130 → 1127.
+  7. **Không tag/Release** trong sóng; không mở Pha 4 trước khi chủ dự án duyệt `R168`.
+- **Bằng chứng**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` lệch **0**
+  (100.000 ca, 78,0 s); `clippy --workspace --all-targets -- -D warnings` PASS;
+  `vis-web-build --apply` PASS (5 ngữ × 108 khóa); test đích `trait_cli::spawn_dyn` 2/2,
+  `trait_cli::scope_*` 2/2, `st844c_spawn_closure` 3/3, `vd284_spawn_method` 12/12,
+  `http2_it` 16 ca async; HEAD `4897b356` trên `plan/async-v2-phase-b`.

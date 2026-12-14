@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-877` · **`v0.5.1` LATEST (2026-12-14) · Async v2 phase B ĐANG MỞ (`ST-845b`/`843b`/`844b`/`844c`) · API-STD 420/27 module · `1388` QUEUE (cuối `ST-845` DONE) · cổng `VD-289` phát triển kiến trúc**)
+# Trạng thái hiện hành ViScript (`VD-878` · **`v0.5.1` LATEST (2026-12-14) · Async v2 phase B/C XONG (`ST-843b`/`844b`/`844c`/`845b` DONE; `ST-844` REVIEW; `R168` chờ duyệt) · API-STD 420/27 module · `1388` QUEUE (cuối `ST-845` DONE) · cổng `VD-289` phát triển kiến trúc**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -29,6 +29,7 @@
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
 | **`main`** | tip **R167 + `VD-876`** (`ST-835`, `ST-839`, `ST-840`, `ST-841`, `ST-841b`, `ST-841c`, `ST-841d`, `ST-842`, `ST-843`, `ST-845` DONE; `ST-844` REVIEW phase A, `v0.5.1` Latest) | **ỔN ĐỊNH · `v0.5.1` LATEST** | **`v0.5.1` đã phát hành công khai** (tag + GitHub Release Latest + 13 asset, `c48c9904`, [`R166-viscript.md`](reports/R166-viscript.md)); `SO-NO = 0/246`, `1379` QUEUE, `API-STD = 420/27`, WASI sem **390/390**. Bản vá web/máy chủ: markdown runtime 15 trang 5 ngữ, i18n JSON 108 khóa, admin/favicon/CSV, gom `web/server/static`, slug VI tiếng Anh + URL sạch 301; sửa fixture `CARGO=true` cho macOS (`ST-839`). Ưu tiên kế tiếp (`VD-867`): **Pha 3 hiệu năng `ST-842..846`** → Pha 4 (`ST-847..855`) theo [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md). |
+| **`plan/async-v2-phase-b`** | tip **`4897b356`** (`[ST-844c]`; nền `c8543911` `[ST-00]` `VD-877`) | **`R168` CHỜ DUYỆT** | `ST-845b` (`spawn d.m()` dyn), `ST-843b` (h2 async có thân), `ST-844b` (`scope:` W=1/Off/Local), `ST-844c` (`spawn` closure + `VS0508`) **DONE**; `ST-844` **REVIEW** vì nợ tách `ST-844b2`/`ST-844c2`; không tag `v0.6.0`. Báo cáo [`R168-viscript.md`](reports/R168-viscript.md). |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
