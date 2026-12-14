@@ -110,12 +110,15 @@ use std::path::PathBuf;
 // `Float` thật tại các biên coerce_e đang nhận (thay `Int` trá hình) + post-pass
 // list/map + cầu expect qua dyn ⇒ bytecode cũ chứa `Const(Int)` ở các biên đó
 // không được tái dùng; nhãn thêm hậu tố `intfloat`. `VERSION` VBC1 giữ 2.
+// **v0.5.1 (2026-12-14)**: bump `CARGO_PKG_VERSION` 0.5.0 → 0.5.1 + nhãn
+// `v051-2026-12-14-web-admin-cleanurls` ⇒ cache 0.5.0 tự vô hiệu; `VERSION` VBC1/ABI/định
+// dạng và API-STD/API-CODES **không đổi**.
 // **SỬA KÈM LÝ DO (ST-811, 2026-12-13)**: codegen remap `sum`→`$sum_float` khi receiver tĩnh là
 // `list[float]` và **thu hẹp** ghi ngược `push` về câu lệnh độc lập (K3) ⇒ cùng nguồn, bytecode
 // đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v050-2026-12-14-optresult-pipe-in-slice-ctor-enum-repl2-msgid-lspmatch"
+    "+v051-2026-12-14-web-admin-cleanurls"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -405,8 +408,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.5.0+"),
-            "PHIEN_BAN phải bắt đầu 0.5.0+"
+            PHIEN_BAN.starts_with("0.5.1+"),
+            "PHIEN_BAN phải bắt đầu 0.5.1+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -434,13 +437,13 @@ mod tests {
         );
         assert!(
             PHIEN_BAN
-                .contains("v050-2026-12-14-optresult-pipe-in-slice-ctor-enum-repl2-msgid-lspmatch"),
-            "cache phải mang nhãn v0.5.0 (ST-814..826) 2026-12-14"
+                .contains("v051-2026-12-14-web-admin-cleanurls"),
+            "cache phải mang nhãn v0.5.1 (web/admin/clean-url) 2026-12-14"
         );
         // **SỬA KÈM LÝ DO (ST-825/826, 2026-12-14)**: bump `0.5.0` + nhãn `v050…msgid-lspmatch`
         // ⇒ đổi khoá **có chủ ý** (VD-129) để cache cũ tự vô hiệu.
         assert_eq!(
-            k, "c67a1bcc4ad7c796f2d83c0e2d18fed2b635ad031df5430ccef694f22ed598e9",
+            k, "6928b3b64780acede31276c925415bc6e360c9d11560bc4b1a75209aa2db8cb8",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

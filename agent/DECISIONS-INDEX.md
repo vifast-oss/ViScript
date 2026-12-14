@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-871`, 2026-12-14). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **862** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **863** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -876,3 +876,4 @@
 | VD-871 | Renderer markdown runtime + pilot nội dung VI/EN trong web server (Agent 2, 2026-12-14) | đã chốt | 11492 |
 | VD-872 | Hoàn tất markdown runtime 15 trang guide 5 ngữ, bỏ `vi-du/`, deploy live (Agent 2, 2026-12-14) | đã chốt | 11518 |
 | VD-873 | Gom web vào `web/server/static`, slug VI tiếng Anh, URL sạch (Agent 2, 2026-12-14) | đã chốt | 11549 |
+| VD-874 | Phát hành `v0.5.1`: bản vá web/máy chủ, giữ nguyên ngôn ngữ và API (Agent 2, 2026-12-14) | đã chốt | 11572 |

@@ -11568,3 +11568,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   slug cũ, 97 link nội bộ 0 gãy và 0 `.html`, 0 link ngoài thiếu `target`/`noopener`,
   editor tour + mini-game + reference filter chạy, admin 200.
 - **Tiếp theo**: giữ redirect 301 vĩnh viễn; khi thêm trang mới chỉ dùng URL sạch.
+
+### VD-874 — Phát hành `v0.5.1`: bản vá web/máy chủ, giữ nguyên ngôn ngữ và API (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: sau `v0.5.0` (2026-12-13), web được làm lại lớn: markdown runtime 15 trang
+  5 ngữ, i18n JSON, admin/favicon/CSV, gom `web/server/static`, slug VI tiếng Anh và URL
+  sạch. Chủ dự án xác nhận tạo tag `v0.5.1` + Release mới.
+- **Quyết định**:
+  1. Bump workspace/`vis-host-wasm`/VSIX `0.5.0 -> 0.5.1`; **không** đổi ngôn ngữ,
+     `VBC1 = 2`, `Value = 32B`, `API-STD = 419/27`, `API-CODES = 57`, không thêm dependency.
+  2. Nhãn cache `0.5.1+v051-2026-12-14-web-admin-cleanurls`: cache 0.5.0 tự vô hiệu.
+  3. Giữ nguyên tag/Release `v0.5.0` và lịch sử; tag mới annotated `v0.5.1` tại HEAD đã
+     gate, Release Latest đủ 13 asset (4 host + VSIX + install + channel + SHA256SUMS).
+  4. Web 5 ngữ và README trỏ `v0.5.1`; runbook cũ `docs/phat-hanh-v0.5.0.md` giữ lịch sử.
+- **Bằng chứng**: gate `--fast` tại HEAD đóng băng; `vis-targets --wasm` 390/390;
+  `VIS_DIFF_N=100000` lệch 0; clippy 3 OS; build `vis`/`visup` 4 host; `vis --version`
+  và `visup --version` in `0.5.1`; 13 asset khớp `SHA256SUMS`; live smoke 5 ngữ + admin.
+- **Tiếp theo**: không rewrite/xoá `v0.5.0`; sau Release cập nhật nhãn `ACTIVE/STATE` và
+  mở lại Pha 3 hiệu năng (`ST-842..846`).

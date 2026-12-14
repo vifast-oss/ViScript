@@ -3,6 +3,27 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.5.1 — 2026-12-14
+
+> Bản vá web/máy chủ: **không đổi ngôn ngữ, `VBC1 = 2`, `API-STD = 419/27`, `API-CODES = 57`**.
+> Toàn bộ thay đổi lớn là nội dung web, i18n, máy chủ admin và cấu trúc tệp.
+
+- **Markdown runtime cho guide** (`VD-871`/`VD-872`): `web/server/lib/markdown.vis` +
+  `content.vis`; 15 trang tour/getting-started/common-errors 5 ngữ đọc markdown runtime,
+  fallback HTML; code chạy được giữ trong `content/examples/` và nhúng bằng directive.
+- **Gom nguồn tĩnh vào `web/server/static/`** (`VD-873`): HTML/CSS/JS, brand, vendor,
+  guide, 4 thư mục ngữ, content + examples; `web/` còn `server/` + `dist/`.
+- **Slug tiếng Anh cho cả 5 ngữ + URL sạch**: `getting-started`, `common-errors`,
+  `reference`; bỏ `.html`/`/index.html` khỏi link/canonical/hreflang/sitemap, server
+  trả `301` cho URL cũ; `/en` -> `/en/`.
+- **Admin**: favicon; sửa form percent-decode (mật khẩu có `!`); chặn `next` open-redirect;
+  CSV bọc RFC 4180 + chống formula injection; rate-limit 6 lần/600 giây.
+- **i18n JSON 5 ngữ** (108 khóa/ngữ), SSR nhúng bảng đúng trang; footer tra cứu đã bỏ ở
+  các guide, mini-game giữ link về playground.
+- **Ví dụ**: chuyển `vi-du/` -> `web/server/static/content/examples/` (77 tệp), giữ
+  `examples-smoke` 256 ca và `csv-join-smoke` 22 ca; sửa `csv-join.vis` trả đúng mã thoát.
+- **Cache**: nhãn `0.5.1+v051-2026-12-14-web-admin-cleanurls` (cache 0.5.0 tự vô hiệu).
+
 ## v0.5.0 — 2026-12-13
 
 > Các quyết định `VD-850..862` đã được Agent 0 ghi chính thức vào `agent/DECISIONS.md` (đồng bộ `docs/SPEC.md` và `docs/SPEC-lex.md`).

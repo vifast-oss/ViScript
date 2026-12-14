@@ -1040,7 +1040,7 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    pháp) sang mẫu có tham số; mỗi nhóm có test ba ngôn ngữ.
 3. **Pha 3** — khi đã phủ đủ, mới thêm cấu hình `VIS_LANG`/`vis.toml [diagnostics]` **cho
    chẩn đoán runtime** và ghi rõ mã nào đã dịch; theo `VD-858` mã chưa dịch fallback
-   **im lặng** bằng câu tiếng Việt gốc (không marker `[chưa dịch: vi]`) cho `v0.5.0`.
+   **im lặng** bằng câu tiếng Việt gốc (không marker `[chưa dịch: vi]`) cho `v0.5.1`.
    Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain`, `cause`/`fix`
    của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 7+5 mẫu `MsgId`
    ở `check`/`run` (ST-825); **chưa** phủ trap runtime và emitter còn lại.

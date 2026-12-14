@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../thu-vien-chuan.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-发行版 `v0.5.0` 已冻结公开标准库 API，为 **27 个模块中的 419 个函数**。
+发行版 `v0.5.1` 已冻结公开标准库 API，为 **27 个模块中的 419 个函数**。
 完整签名列表在仓库中生成到 `agent/API-STD.txt`，Web
 [参考页面](https://viscript.vifast.org/en/guide/reference)
 带有过滤框呈现该列表。

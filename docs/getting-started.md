@@ -22,8 +22,8 @@ Mở lại terminal mới (để nhận `PATH` mới), hoặc thêm `export PATH
 cho terminal hiện tại, rồi kiểm tra:
 
 ```sh
-vis --version     # vis 0.5.0
-visup --version   # visup 0.5.0
+vis --version     # vis 0.5.1
+visup --version   # visup 0.5.1
 ```
 
 Cập nhật lên bản mới nhất bất cứ lúc nào: chạy lại một dòng cài đặt ở trên (installer
