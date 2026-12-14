@@ -6,6 +6,7 @@ use std.map
 use std.sqlite
 use std.str
 use std.time
+use ./auth
 use ./tracking
 
 fn dem(db: str, sql: str, params: list[SqlValue]) -> int:
@@ -253,6 +254,7 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
     out = out + "<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"/brand/viscript-icon-192.png\">"
     out = out + "<link rel=\"apple-touch-icon\" href=\"/brand/viscript-icon-192.png\">"
     out = out + "<link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
+    out = out + thanh_admin(true)
     out = out + "<h1>Thống kê truy cập - " + str.escape_html(site) + "</h1>"
     out = out + "<p class=\"muted\">Dữ liệu từ " + str.escape_html(tu_ngay) + " đến " + str.escape_html(den_ngay) + " (" + tz_txt + ") · Lượt gần nhất: " + str.escape_html(gan_nhat) + "</p>"
     out = out + "<div class=\"cards\">"
@@ -274,8 +276,7 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
     out = out + bang_co_dau("Trình duyệt (7 ngày)", ["Trình duyệt", "Lượt", "%"], dong_td)
     out = out + bang_co_dau("Ngôn ngữ trình duyệt (7 ngày)", ["Ngôn ngữ", "Lượt", "%"], dong_nn)
     out = out + bang_co_dau("Lượt gần nhất", ["Thời điểm (UTC)", "Đường dẫn", "Mã", "Thiết bị", "Referer"], dong_gan)
-    out = out + "<p><a href=\"/\">Trang chủ</a> · <a href=\"/admin/stats.csv\">stats.csv (30 ngày)</a> · "
-    out = out + "<a href=\"/admin/export.csv\">export.csv (toàn bộ)</a> · <a href=\"/logout\">Đăng xuất</a></p>"
+    out = out + "<p class=\"muted\">stats.csv là số liệu theo ngày (30 ngày); export.csv là toàn bộ lượt đã ghi.</p>"
     out + "</body></html>"
 
 pub fn csv_stats(db: str, site: str, tz_gio: int) -> str:

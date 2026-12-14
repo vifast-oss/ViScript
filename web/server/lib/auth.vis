@@ -59,6 +59,13 @@ pub fn cookie_phien(xfp: str, site: str, password: str, salt_env: str, gio_han: 
 
 # ---------- Truy vấn dashboard ----------
 
+# Thanh điều hướng portal quản trị dùng chung cho /login và /admin:
+# về trang chủ kèm icon nhà, thống kê, hai CSV và đăng xuất.
+pub fn thanh_admin(la_trang_thong_ke: bool) -> str:
+    let icon_nha = "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M9.5 21v-6h5v6\"/></svg>"
+    let hien_tai = if la_trang_thong_ke: " aria-current=\"page\"" else: ""
+    "<nav class=\"topnav\" aria-label=\"Điều hướng quản trị\"><a href=\"/\">" + icon_nha + "Trang chủ</a><a href=\"/admin\"" + hien_tai + ">Thống kê</a><a href=\"/admin/stats.csv\">stats.csv</a><a href=\"/admin/export.csv\">export.csv</a><a href=\"/logout\" class=\"danger\">Đăng xuất</a></nav>"
+
 pub fn trang_login(next_url: str, loi: str) -> str:
     var thong_bao = ""
     if loi != "":
@@ -70,13 +77,14 @@ pub fn trang_login(next_url: str, loi: str) -> str:
     out = out + "<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"/brand/viscript-icon-192.png\">"
     out = out + "<link rel=\"apple-touch-icon\" href=\"/brand/viscript-icon-192.png\">"
     out = out + "<link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
+    out = out + thanh_admin(false)
     out = out + "<h1>Đăng nhập quản trị</h1>" + thong_bao
     out = out + "<form method=\"post\" action=\"/login\">"
     out = out + "<input type=\"hidden\" name=\"next\" value=\"" + str.escape_html(next_url) + "\">"
     out = out + "<label>Mật khẩu <input type=\"password\" name=\"password\" autocomplete=\"current-password\" required></label> "
     out = out + "<button type=\"submit\">Đăng nhập</button></form>"
-    out + "<p><a href=\"/\">Trang chủ</a></p></body></html>"
+    out + "</body></html>"
 
 # ---------- Phục vụ tệp tĩnh ----------
 
-pub const PORTAL_CSS: str = "body {{ font-family: -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif; background: #fff8ec; color: #3b2a22; margin: 0 auto; max-width: 56rem; padding: 1.25rem 1rem 3rem; line-height: 1.55; }} h1 {{ font-size: 1.4rem; }} h2 {{ font-size: 1.05rem; margin-top: 1.6rem; }} table {{ border-collapse: collapse; width: 100%; margin: 0.4rem 0 1rem; }} th, td {{ border: 1px solid #eadbcc; padding: 0.35rem 0.6rem; text-align: left; font-size: 0.92rem; }} .chart {{ font-size: 1.4rem; letter-spacing: 1px; background: #2a1d16; color: #f5ebdd; padding: 0.7rem 0.9rem; border-radius: 10px; overflow-x: auto; }} input {{ min-height: 44px; padding: 0.4rem 0.6rem; font: inherit; }} button {{ min-height: 44px; padding: 0.4rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer; }} a {{ color: #a93226; }} .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin: 0.6rem 0 1rem; }} .card {{ border: 1px solid #eadbcc; border-radius: 10px; padding: 0.7rem 0.8rem; background: #fffcf7; }} .card .n {{ font-size: 1.5rem; font-weight: 700; line-height: 1.2; }} .card .l {{ color: #6b5546; font-size: 0.85rem; }} .card .d {{ font-size: 0.85rem; }} .muted {{ color: #6b5546; font-size: 0.88rem; }} .up {{ color: #15803d; font-weight: 700; }} .down {{ color: #b3261e; font-weight: 700; }} td.num {{ text-align: right; font-variant-numeric: tabular-nums; }} .bfill, .btrack {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 1px; white-space: nowrap; }} .bfill {{ color: #c0392b; }} .btrack {{ color: #e0cda8; }}"
+pub const PORTAL_CSS: str = "body {{ font-family: -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif; background: #fff8ec; color: #3b2a22; margin: 0 auto; max-width: 56rem; padding: 1.25rem 1rem 3rem; line-height: 1.55; }} h1 {{ font-size: 1.4rem; }} h2 {{ font-size: 1.05rem; margin-top: 1.6rem; }} table {{ border-collapse: collapse; width: 100%; margin: 0.4rem 0 1rem; }} th, td {{ border: 1px solid #eadbcc; padding: 0.35rem 0.6rem; text-align: left; font-size: 0.92rem; }} .chart {{ font-size: 1.4rem; letter-spacing: 1px; background: #2a1d16; color: #f5ebdd; padding: 0.7rem 0.9rem; border-radius: 10px; overflow-x: auto; }} input {{ min-height: 44px; padding: 0.4rem 0.6rem; font: inherit; }} button {{ min-height: 44px; padding: 0.4rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer; }} a {{ color: #a93226; }} .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin: 0.6rem 0 1rem; }} .card {{ border: 1px solid #eadbcc; border-radius: 10px; padding: 0.7rem 0.8rem; background: #fffcf7; }} .card .n {{ font-size: 1.5rem; font-weight: 700; line-height: 1.2; }} .card .l {{ color: #6b5546; font-size: 0.85rem; }} .card .d {{ font-size: 0.85rem; }} .muted {{ color: #6b5546; font-size: 0.88rem; }} .up {{ color: #15803d; font-weight: 700; }} .down {{ color: #b3261e; font-weight: 700; }} td.num {{ text-align: right; font-variant-numeric: tabular-nums; }} .bfill, .btrack {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 1px; white-space: nowrap; }} .bfill {{ color: #c0392b; }} .btrack {{ color: #e0cda8; }} .topnav {{ display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.1rem; }} .topnav a {{ display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid #eadbcc; background: #fffcf7; border-radius: 999px; padding: 0.4rem 0.8rem; text-decoration: none; font-size: 0.9rem; min-height: 44px; }} .topnav a:hover {{ border-color: #c0392b; }} .topnav a.danger {{ color: #b3261e; }}"
