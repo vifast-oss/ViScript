@@ -133,7 +133,12 @@ fn lenh_run_vm_literal_khong_can_no_cache() {
     // Đúng câu người dùng gõ trong README/COMPATIBILITY: `vis run --vm <tệp>`.
     let o = Command::new(vis())
         .current_dir(root())
-        .args(["run", "--no-strict-caps", "--vm", "web/content/examples/xin-chao.vis"])
+        .args([
+            "run",
+            "--no-strict-caps",
+            "--vm",
+            "web/content/examples/xin-chao.vis",
+        ])
         .output()
         .expect("chạy vis run --vm");
     let k = kq(o);
@@ -211,7 +216,10 @@ fn so_csv(d: &Path, ten: &str, args: &[&str], grep: &str, want: Option<&str>) {
         let got = std::fs::read(&out).unwrap_or_else(|e| panic!("đọc {}: {e}", out.display()));
         let expect = std::fs::read(root().join("web/content/examples").join(w))
             .unwrap_or_else(|e| panic!("đọc web/content/examples/{w}: {e}"));
-        assert_eq!(got, expect, "{ten}: tệp kết quả khác web/content/examples/{w}");
+        assert_eq!(
+            got, expect,
+            "{ten}: tệp kết quả khác web/content/examples/{w}"
+        );
     }
 }
 
@@ -222,7 +230,11 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
     so_csv(
         &d,
         "ok",
-        &["web/content/examples/csv-ok-a.csv", "web/content/examples/csv-ok-b.csv", "@OUT"],
+        &[
+            "web/content/examples/csv-ok-a.csv",
+            "web/content/examples/csv-ok-b.csv",
+            "@OUT",
+        ],
         "# dòng kết quả: 3",
         Some("csv-ok.out"),
     );
@@ -230,28 +242,44 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
     so_csv(
         &d,
         "join",
-        &["web/content/examples/csv-a.csv", "web/content/examples/csv-b.csv", "@OUT"],
+        &[
+            "web/content/examples/csv-a.csv",
+            "web/content/examples/csv-b.csv",
+            "@OUT",
+        ],
         "# thiếu ID: 0015",
         Some("csv-join.out"),
     );
     so_csv(
         &d,
         "dup",
-        &["web/content/examples/csv-dup-a.csv", "web/content/examples/csv-dup-b.csv", "@OUT"],
+        &[
+            "web/content/examples/csv-dup-a.csv",
+            "web/content/examples/csv-dup-b.csv",
+            "@OUT",
+        ],
         "# ID trùng: 0021",
         Some("csv-dup.out"),
     );
     so_csv(
         &d,
         "miss",
-        &["web/content/examples/csv-miss-a.csv", "web/content/examples/csv-miss-b.csv", "@OUT"],
+        &[
+            "web/content/examples/csv-miss-a.csv",
+            "web/content/examples/csv-miss-b.csv",
+            "@OUT",
+        ],
         "# thiếu ID: 0032",
         Some("csv-miss.out"),
     );
     so_csv(
         &d,
         "crlf",
-        &["web/content/examples/csv-crlf-a.csv", "web/content/examples/csv-crlf-b.csv", "@OUT"],
+        &[
+            "web/content/examples/csv-crlf-a.csv",
+            "web/content/examples/csv-crlf-b.csv",
+            "@OUT",
+        ],
         "# dòng kết quả: 2",
         Some("csv-crlf.out"),
     );
@@ -259,7 +287,11 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
     so_csv(
         &d,
         "no-id",
-        &["web/content/examples/csv-no-id.csv", "web/content/examples/csv-ok-b.csv", "@OUT"],
+        &[
+            "web/content/examples/csv-no-id.csv",
+            "web/content/examples/csv-ok-b.csv",
+            "@OUT",
+        ],
         "không tìm thấy cột id trong header",
         None,
     );
@@ -307,7 +339,13 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
         Some("csv-ok.out"),
     );
     // Không đối số ⇒ usage.
-    so_csv(&d, "no-args", &[], "dùng: vis run web/content/examples/csv-join.vis", None);
+    so_csv(
+        &d,
+        "no-args",
+        &[],
+        "dùng: vis run web/content/examples/csv-join.vis",
+        None,
+    );
 
     let _ = std::fs::remove_dir_all(&d);
 }
