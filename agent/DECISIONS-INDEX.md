@@ -871,3 +871,5 @@
 | VD-866 | Web 5 ngữ: cài đặt full-width, cờ emoji, sans-serif, bỏ em dash; chẩn đoán runtime đa ngữ; mini-game 5 ngữ (`ST-841`, 2026-12-14) | đã chốt | 11363 |
 | VD-867 | Máy chủ ViScript bind `0.0.0.0`/IP LAN; web production bỏ nginx, chạy trực tiếp ViScript (Agent 2, 2026-12-14) | đã chốt | 11376 |
 | VD-868 | Tên biến ví dụ web dùng tiếng Anh (trừ bài tên tiếng Việt có dấu), mini-game phản hồi tức thì, nút tải mở trang release (Agent 2, 2026-12-14) | đã chốt | 11402 |
+| VD-869 | Sửa hộp cài đặt trang chủ VI, căn chỉnh cuộn editor, bỏ footer tra cứu, i18n JSON và gom web server/deploy (Agent 2, 2026-12-14) | đã chốt | 11434 |
+| VD-870 | Hướng tài liệu markdown theo ngữ + renderer runtime trong web server (Agent 2, 2026-12-14) | đã chốt (pha 0) | 11464 |

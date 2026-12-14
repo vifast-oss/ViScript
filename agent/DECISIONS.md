@@ -11430,3 +11430,61 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `Student`/`students`/`factor`...; nút tải 5 ngữ trỏ `releases/tag/v0.5.0`; browser playground
   `pre.highlight` có `overflow: hidden` và `scrollLeft` 500 khớp textarea; `/en` trả
   `inLanguage: en`; manifest PWA `ViScript Web`.
+
+### VD-869 — Sửa khung cài đặt trang chủ, căn chỉnh cuộn editor, bỏ footer tra cứu, chuyển i18n sang JSON và gom web server (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: trang chủ tiếng Việt dùng lớp `items-*` không có CSS nên hộp cài đặt vỡ;
+  editor khi có cuộn ngang sinh thêm thanh cuộn dọc giả và caret lệch so với lớp tô sáng.
+  Đồng thời chủ dự án yêu cầu bỏ liên kết "Tra cứu & Thư viện chuẩn" ở footer các trang
+  guide, gom phần web server/deploy về một chỗ và đổi i18n JS sang JSON.
+- **Quyết định**:
+  1. Trang chủ VI dùng đúng bộ lớp `dl-*` như 4 ngữ còn lại; hộp lệnh là một khối tối,
+     nút sao chép nằm bên trong, lệnh luôn một dòng và cuộn ngang trong khung nếu hẹp.
+  2. Editor cao cố định theo ngữ cảnh (playground 22rem, embed 13rem, hero 10rem,
+     mini-game 28rem; mobile thấp hơn). `textarea` và `pre.highlight` đều là scroll
+     container cùng `scrollbar-gutter: stable`; thanh cuộn của `pre` được tô trong suốt
+     nhưng vẫn chiếm đúng chỗ, nên vùng nội dung hai lớp khớp nhau. Bỏ các `min-height`
+     cũ của textarea để chiều cao do `.editor-body` quyết định.
+  3. Bỏ `<footer>` chỉ chứa link "Tra cứu & Thư viện chuẩn" ở 20 trang guide (5 ngữ);
+     trang mini-game chỉ giữ link quay lại playground; footer của trang reference giữ
+     nguyên vì là bộ link điều hướng khác.
+  4. Nguồn chuỗi i18n chuyển từ `web/i18n/<lang>.js` sang `web/server/i18n/<lang>.json`;
+     `vis-web-build` đọc JSON, kiểm cùng tập khóa và số `%s`, rồi vẫn sinh `dist/i18n.json`
+     và nhúng đúng bảng của trang. `web/i18n.js` chỉ còn là bộ nạp phía client.
+  5. Tách `web/server/lib/db.vis` (mở SQLite/PRAGMA/bảng), `lib/i18n.vis` (nạp bảng ngữ +
+     ánh xạ path), `lib/headers.vis` (header bảo mật); `main.vis` chỉ còn env, router và
+     ghép module. Chuyển `web/deploy/` vào `web/server/deploy/`, đổi image dev thành
+     `Dockerfile.dev`, cập nhật `vis-web-deploy.sh` và README.
+- **Bằng chứng**: `vis check web/server/main.vis` PASS; `vis-web-build --apply` PASS
+  (`i18n: 5 ngôn ngữ × 108 khóa`); server cục bộ trả 200 cho 5 ngữ, `/guide/tour.html`,
+  `/healthz`, wasm `b64:`; `/admin` 303; footer target còn 0; editor `pre`/`textarea` cùng
+  `clientHeight`/`clientWidth`, `scrollLeft`/`scrollTop` khớp, caret lệch ngang 0,01 px;
+  chỉ cuộn ngang thì `scrollHeight == clientHeight`; nút sao chép thật hiện `Copied`.
+
+### VD-870 — Hướng tài liệu markdown theo ngữ + renderer runtime trong web server (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: chủ dự án muốn mỗi ngữ có thư mục tài liệu markdown riêng, bỏ `vi-du/`,
+  và để máy chủ ViScript đọc markdown lúc chạy rồi render code + hướng dẫn tương ứng.
+- **Quyết định**:
+  1. Thêm renderer markdown **runtime** trong `web/server/lib/markdown.vis` (subset có
+     kiểm soát: heading, paragraph, list, fenced code, inline code, bold/italic, link,
+     table, blockquote, hr, directive ví dụ). Không viết full CommonMark; không cho HTML
+     thô đi qua; link chỉ nhận `http/https/mailto` và đường dẫn nội bộ, chặn
+     `javascript:`/`data:`; mọi text escape bằng `str.escape_html`.
+  2. Nội dung theo ngữ đặt dưới `web/content/<lang>/...` (hoặc thư mục docs theo ngữ đã
+     chốt), route mirror URL hiện tại; server đọc và render **một lần lúc khởi động**,
+     cache fragment + HTML theo URL như SSR hiện tại. Không parse lại mỗi request.
+  3. Giữ code chạy được ở kho riêng (`web/content/examples/` hoặc `vi-du/` trong giai đoạn
+     chuyển tiếp) và nhúng vào markdown bằng directive `:::example{id="..."}`; không nhân
+     bản code 5 lần trong markdown. Với snippet ngắn trong guide có thể dùng fenced code.
+  4. **Không xóa `vi-du/` ngay**: hiện có 77 tệp và 256 ca smoke; phải chuyển sang
+     `web/content/examples/` + manifest, cập nhật `test/vi-du-smoke.sh` (hoặc runner mới)
+     và `bin/vis-web-build` trước, rồi mới bỏ thư mục cũ. Trích code fence từ markdown chỉ
+     dùng cho bài tour thuần; case có args/stdin/caps/exit phải giữ manifest riêng.
+  5. Chia pha: (0) renderer + test; (1) pilot `getting-started`/`tour` VI+EN; (2) đủ 5 ngữ;
+     (3) chuyển examples + smoke; (4) xóa `vi-du/`, dọn HTML tĩnh. `mini-game` và
+     `reference` chuyển sau vì có UI/bảng lớn, dễ hồi quy.
+- **Hệ quả**: nội dung web dễ soát/dịch hơn, SSR vẫn trả HTML đầy đủ cho bot; không đổi
+  URL, i18n UI và CSP. Phần chưa làm: renderer/migration thực tế (đang ở pha 0).
+- **Bằng chứng dự kiến**: golden markdown -> HTML, test XSS/link độc hại, `curl` 5 ngữ,
+  `vi-du-smoke` vẫn đủ ca trước khi xóa thư mục cũ.
