@@ -1263,6 +1263,39 @@ fn sqlite_table_exists_kieu_str_str_va_result_bool() {
 /// **VD-270 (sqlite-index-exists)**: chữ ký `(str, str) -> Result[bool, Error]` — tái dùng
 /// `Ty::ResultBoolErr` (cùng biến thể của `sqlite.in_transaction`/`sqlite.table_exists`, không
 /// thêm biến thể `Ty`), hạ ra `Result` với lỗi là bản ghi `Error`.
+/// **ST-840 (ADR-019 H1)** — `http.head` hết rò `{error}` trong tên hiển thị, nhưng vẫn hạ
+/// về `Result[map[str, {error}], Error]` (runtime/`Value` không đổi).
+#[test]
+fn st840_http_head_danh_nghia_httpheadresp() {
+    for ten in ["http.head", "http.head_timeout"] {
+        let f = sig_of(ten).expect(ten);
+        assert_eq!(f.ret, Ty::ResultHead, "{ten}: kiểu khai báo giữ ResultHead");
+        assert_eq!(
+            f.ret.ten(),
+            "Result[HttpHeadResp, Error]",
+            "{ten}: tên hiển thị"
+        );
+        assert_eq!(
+            vis_hir::stdlib::ten_ty(&f.ret),
+            "Result[HttpHeadResp, Error]",
+            "{ten}: tên kiểu đầy đủ"
+        );
+        assert!(
+            !f.ret.ten().contains("{error}"),
+            "{ten}: không rò {{error}}"
+        );
+        assert_eq!(
+            f.ret.sang_type(),
+            Type::Result(
+                Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Error))),
+                Box::new(Ty::Error.sang_type())
+            ),
+            "{ten}: hạ kiểu giữ nguyên hình dạng runtime"
+        );
+    }
+    assert_eq!(Ty::HttpHeadResp.ten(), "HttpHeadResp");
+}
+
 #[test]
 fn sqlite_index_exists_kieu_str_str_va_result_bool() {
     let f = sig_of("sqlite.index_exists").expect("sqlite.index_exists");

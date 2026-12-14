@@ -27,6 +27,26 @@ curl -s http://127.0.0.1:8090/healthz
 curl -s -H "CF-IPCountry: KR" -o /dev/null -w "%{redirect_url}\n" http://127.0.0.1:8090/
 ```
 
+## Quyền tối thiểu khi sản xuất (`--grant`)
+
+`main.vis` hiện phải chạy `--no-strict-caps` vì `std.sqlite` file-backed **từ chối** khi có
+`cap` khai báo (VD-241 §8: chưa có bằng chứng kiểm soát journal/WAL/temp). Đừng bù bằng cách
+mở rộng quyền OS; thay vào đó giữ đúng ba lớp:
+
+- chạy dưới user riêng (`visweb`), `DATA_DIR` quyền `0700`, `STATIC_DIR` chỉ đọc;
+- nginx phục vụ tĩnh và proxy động, không expose cổng ViScript ra ngoài;
+- `--no-strict-caps` chỉ cho tiến trình server đã tin cậy này, không dùng cho mã người dùng.
+
+Khi `std.sqlite` mở cap (ST-849), lệnh sản xuất tối thiểu sẽ là:
+
+```sh
+DATA_DIR=/srv/visdata STATIC_DIR=/srv/web \
+  vis run --grant data=/srv/visdata --grant static=/srv/web web/server/main.vis
+```
+
+`--grant` **thay** root của cap đã khai, không thêm quyền mới; `DATA_DIR`/`STATIC_DIR` phải
+trùng đúng root được grant.
+
 ## Giới hạn đã biết (thân phản hồi là `str`)
 
 `http.serve` của ViScript chỉ trả thân dạng chuỗi UTF-8:

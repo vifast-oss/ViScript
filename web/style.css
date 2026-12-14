@@ -81,6 +81,13 @@ a:hover { color: var(--accent); }
   padding: 0.45rem 1rem; min-height: 2.5rem; line-height: 1.2;
   font-size: 0.95rem;
 }
+/* Desktop rộng: logo bên trái, toàn bộ điều hướng + ngôn ngữ + GitHub dồn phải.
+   Phải tắt `margin-left:auto` của .ghost-btn, nếu không flex chia đôi khoảng trống
+   thành hai lỗ (sau logo và trước GitHub) và cụm link bị lơ lửng ở giữa. */
+@media (min-width: 1201px) {
+  .mainnav .brand { margin-right: auto; }
+  .mainnav a.ghost-btn { margin-left: 0; }
+}
 
 main { max-width: 76rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
 

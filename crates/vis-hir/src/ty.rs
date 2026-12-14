@@ -418,6 +418,17 @@ impl TypeTable {
             Type::List(t) => format!("list[{}]", self.show(t)),
             Type::Map(k, v) => format!("map[{}, {}]", self.show(k), self.show(v)),
             Type::Opt(t) => format!("{}?", self.show(t)),
+            // **ST-840 (ADR-019 H1)** — `http.head`/`http.head_timeout` trả
+            // `map[str, {error}]` bọc `Result`; tyck chưa có kiểu map danh nghĩa nên in
+            // tên hiển thị `HttpHeadResp` thay vì rò `{error}` nội bộ. Hình dạng này cũng
+            // là `Result[HttpResp, Error]` của `http.get_resp`; ADR-019 chấp nhận tên head
+            // cho cả hai (chỉ đổi **hiển thị**, runtime/`Value`/`VBC1` không đổi).
+            Type::Result(a, _)
+                if matches!(&**a, Type::Map(k, v)
+                    if **k == Type::Str && **v == Type::Error) =>
+            {
+                "Result[HttpHeadResp, Error]".to_string()
+            }
             Type::Result(a, b) => format!("Result[{}, {}]", self.show(a), self.show(b)),
             Type::Fn(args, ret) => {
                 let inner: Vec<String> = args.iter().map(|a| self.show(a)).collect();

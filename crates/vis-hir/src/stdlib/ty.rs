@@ -54,6 +54,10 @@ pub enum Ty {
     /// **Sóng 119 (VD-516)** — `HttpResp`: map `{status:int, headers:map[str,str], body:str}`.
     /// Biểu diễn dưới là map (không thêm `RecId`) để không đụng `Value` 32 B / bảng record dựng sẵn.
     HttpResp,
+    /// **ST-840 (ADR-019 H1)** — `HttpHeadResp`: danh nghĩa cho map `{status:int, headers:map[str,str]}`
+    /// của `http.head`/`http.head_timeout`; hạ về `Type::Map(Str, Error)` như `HttpResp`,
+    /// chỉ đổi **kiểu hiển thị** để hết rò `{error}`.
+    HttpHeadResp,
     /// `Result[HttpResp, Error]` — kiểu trả `std.http.request`/`get_resp`/`post`/…
     ResultHttpRespErr,
     /// **ST-732a (ADR-018/VD-765)** — yêu cầu HTTP server:
@@ -284,10 +288,12 @@ impl Ty {
                 Box::new(Self::Error.sang_type()),
             ),
             Ty::ResultHead => Type::Result(
-                Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Error))),
+                Box::new(Self::HttpHeadResp.sang_type()),
                 Box::new(Self::Error.sang_type()),
             ),
-            Ty::HttpResp => Type::Map(Box::new(Type::Str), Box::new(Type::Error)),
+            Ty::HttpResp | Ty::HttpHeadResp => {
+                Type::Map(Box::new(Type::Str), Box::new(Type::Error))
+            }
             Ty::HttpReq => Type::Map(Box::new(Type::Str), Box::new(Type::Error)),
             Ty::ResultHttpRespErr => Type::Result(
                 Box::new(Type::Map(Box::new(Type::Str), Box::new(Type::Error))),
@@ -377,8 +383,9 @@ impl Ty {
             Ty::ResultStrStr => "Result[str, Error]",
             Ty::ResultUnitStr => "Result[(), Error]",
             Ty::ResultListStrStr => "Result[list[str], Error]",
-            Ty::ResultHead => "Result[map[str, {error}], Error]",
+            Ty::ResultHead => "Result[HttpHeadResp, Error]",
             Ty::HttpResp => "HttpResp",
+            Ty::HttpHeadResp => "HttpHeadResp",
             Ty::ResultHttpRespErr => "Result[HttpResp, Error]",
             Ty::HttpReq => "HttpReq",
             Ty::FnHttpReqResp => "fn(HttpReq) -> HttpResp",
@@ -411,6 +418,8 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::OptMapStrJson => "map[str, Json]?".to_string(),
         Ty::Float => "float".to_string(),
         Ty::HttpResp => "HttpResp".to_string(),
+        Ty::HttpHeadResp => "HttpHeadResp".to_string(),
+        Ty::ResultHead => "Result[HttpHeadResp, Error]".to_string(),
         Ty::ResultHttpRespErr => "Result[HttpResp, Error]".to_string(),
         Ty::HttpReq => "HttpReq".to_string(),
         Ty::FnHttpReqResp => "fn(HttpReq) -> HttpResp".to_string(),
@@ -432,7 +441,6 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultStrStr => "Result[str, Error]".to_string(),
         Ty::ResultUnitStr => "Result[(), Error]".to_string(),
         Ty::ResultListStrStr => "Result[list[str], Error]".to_string(),
-        Ty::ResultHead => "Result[map[str, {error}], Error]".to_string(),
         Ty::Error => "Error".to_string(),
         Ty::Json => "Json".to_string(),
         Ty::ResultJsonErr => "Result[Json, Error]".to_string(),

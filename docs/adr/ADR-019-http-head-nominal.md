@@ -3,7 +3,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`PROPOSED`** — ghi nhận vết nứt, chờ chủ dự án duyệt mốc `v0.5.0`; **chưa** đổi `API-STD` ở `ST-812` |
+| **Trạng thái** | **`ACCEPTED` (ST-840, v0.5.1)** — đã chọn H1: thêm `HttpHeadResp`, `ResultHead` hiển thị `Result[HttpHeadResp, Error]`, không đổi runtime/`VBC1`/`API-STD` số hàm |
 | **Căn cứ** | `agent/KE-HOACH-PHAT-HANH-VA-TOI-UU.md` §2.1 `ST-812(d)`; `agent/API-STD.txt:101-102`; `VD-222` (lỗi `http.*` → bản ghi `Error`) |
 | **Phạm vi** | **Chỉ kiểu hiển thị/đặc tả**: runtime đã trả `map{status:int, headers:map[str,str]}` bọc `Result`; **0** đổi bytecode/`Value`/`VBC1` |
 

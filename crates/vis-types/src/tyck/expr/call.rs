@@ -359,12 +359,12 @@ impl<'a> Checker<'a> {
         if elem.is_error_or_unknown() || p0.is_error_or_unknown() {
             return;
         }
-        if self.la_than(elem) || self.la_than(p0) {
-            return;
-        }
-        if super::super::ty_chua_gen(elem, &self.generic_scope)
-            || super::super::ty_chua_gen(p0, &self.generic_scope)
-        {
+        // **ST-840 (nối `ST-815b`)** — chỉ carve khi **cả hai** phía còn tham số kiểu:
+        // `T` với `T` (hoặc `list[T]` với `list[T]`) chưa suy được nên hoãn; còn `T` với
+        // `str`/`int` cụ thể là lệch thật và phải báo (`FN-1` trong `hof-review-muse.md`).
+        let elem_gen = super::super::ty_chua_gen(elem, &self.generic_scope);
+        let p0_gen = super::super::ty_chua_gen(p0, &self.generic_scope);
+        if (self.la_than(elem) && self.la_than(p0)) || (elem_gen && p0_gen) {
             return;
         }
         if self.same(elem, p0) {

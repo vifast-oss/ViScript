@@ -269,6 +269,7 @@ pub(crate) mod chung {
             | Ty::ResultListStrStr
             | Ty::ResultHead
             | Ty::HttpResp
+            | Ty::HttpHeadResp
             | Ty::ResultHttpRespErr
             | Ty::ResultJsonErr
             | Ty::ResultListJsonErr

@@ -850,6 +850,39 @@ fn st815b_hof_tham_so_phai_nhan_phan_tu() {
     assert_eq!(b.1, a.1, "VM phải cùng byte stdout");
 }
 
+/// **ST-840** — `http.head` hiển thị `Result[HttpHeadResp, Error]` (hết rò `{error}`) và
+/// carve generic một phía của HOF (`FN-1` trong `hof-review-muse.md`) phải đỏ tĩnh.
+#[test]
+fn st840_http_head_va_hof_generic_mot_phia() {
+    let (c, out, err) = check_src(
+        "st840_http_head",
+        "use std.http\nfn main():\n    let x: int = http.head(\"http://127.0.0.1:1/\")\n    print(x)\n",
+    );
+    assert_ne!(c, 0, "http.head gán vào int phải đỏ: {out}{err}");
+    assert!(out.contains("VS0412"), "phải là VS0412: {out}");
+    assert!(
+        out.contains("HttpHeadResp"),
+        "chẩn đoán phải dùng tên danh nghĩa: {out}"
+    );
+    assert!(!out.contains("{error}"), "không được rò `{{error}}`: {out}");
+
+    assert_reject(
+        "st840_fn1a",
+        "fn f[T](xs: list[T]) -> list[T]:\n    xs.map((x: str) => x)\nfn main():\n    print(f([1]))\n",
+        "VS0412",
+    );
+    assert_reject(
+        "st840_fn1b",
+        "fn f[T](xs: list[int]) -> list[int]:\n    xs.map((x: T) => x)\nfn main():\n    print(f([1]))\n",
+        "VS0412",
+    );
+    let (c, out, err) = check_src(
+        "st840_hof_generic_hop_le",
+        "fn f[T](xs: list[T]) -> list[T]:\n    xs.map((x: T) => x)\nfn main():\n    print(f([1]))\n",
+    );
+    assert_eq!(c, 0, "generic T→T phải qua: {out}{err}");
+}
+
 /// **VD-258** — VM phải bind or-pattern theo **alternative khớp**, không phải alternative đầu.
 #[test]
 fn or_pattern_bind_theo_alternative_khop() {
