@@ -191,6 +191,21 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
                 return Err(a);
             }
             match &**callee {
+                // **ST-845b (ADR-023 §5)**: `spawn obj.m(args)` — receiver + method động.
+                HExpr::Field {
+                    base,
+                    name,
+                    optional: false,
+                    ..
+                } => {
+                    frame.cur().work.push(Work::SpawnDyn {
+                        base,
+                        name,
+                        args,
+                        named,
+                        span: *span,
+                    });
+                }
                 HExpr::Var { sym: Some(id), .. } => {
                     let f = it.fns.get(id).copied().ok_or_else(|| {
                         Abort::Trap(Trap::new(
@@ -564,7 +579,15 @@ pub(super) fn exec_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, s: &'a 
             });
             Ok(())
         }
-        HStmt::Scope { body, .. } | HStmt::Block { body, .. } => {
+        // **ST-844b (ADR-022 §3)**: `scope:` có cấu trúc, không phải block thường.
+        HStmt::Scope { body, span, .. } => {
+            frame
+                .cur()
+                .work
+                .push(Work::ScopeEnter { body, span: *span });
+            Ok(())
+        }
+        HStmt::Block { body, .. } => {
             frame.cur().work.push(Work::ExecBlock(body));
             Ok(())
         }
@@ -771,6 +794,7 @@ pub(super) fn call_value<'a>(
                 // như interp/VM ⇒ `false`.
                 by_value: la_closure,
                 push_stmt: None,
+                scopes: Vec::new(),
             });
             Ok(())
         }
@@ -928,6 +952,7 @@ pub(super) fn dispatch<'a>(
                 merge: None,
                 by_value: false,
                 push_stmt: None,
+                scopes: Vec::new(),
             });
             Ok(())
         }

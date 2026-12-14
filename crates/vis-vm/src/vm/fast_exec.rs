@@ -11,7 +11,8 @@ use vis_bytecode::GLOBAL_SLOT_BASE;
 use vis_core::value::Value;
 
 use super::fast_code::FastOp;
-use super::{Frame, Th, Vm, MAX_FRAMES};
+use super::fast_ops::push_frame_goi;
+use super::{Th, Vm, MAX_FRAMES};
 
 /// Kiểm tra nhanh `safety_fuel`, `deadline` và `budget_remaining` trước khi chạy `FastOp`.
 /// Trả `false` ⇒ đồng bộ `fr.pc` và rơi về đường chuẩn `Th::exec`.
@@ -556,15 +557,11 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 }
                 let new_st_base = th.st.len();
                 let iter_base = th.iters.len();
-                th.frames.push(Frame {
-                    fi: callee,
-                    pc: 0,
-                    st_base: new_st_base,
-                    local_base: new_lb,
-                    local_len: nl,
-                    iter_base,
-                    extras: None,
-                });
+                let scope_base = {
+                    let sch = vm.sched.borrow();
+                    sch.scope_depth(sch.scope_owner())
+                };
+                push_frame_goi(th, callee, new_lb, nl, new_st_base, iter_base, scope_base);
                 fi = callee as usize;
                 pc = 0;
                 lb = new_lb;

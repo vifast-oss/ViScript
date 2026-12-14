@@ -14,7 +14,7 @@ use vis_core::value::Value;
 use vis_hir::hir::BinOp;
 use vis_syntax::Span;
 
-use super::{Th, Vm};
+use super::{Frame, Th, Vm};
 
 /// Dựng `Span` **lười** trên nhánh lạnh (trap/call/builtin) — loại bỏ dựng `Span` ở mọi lệnh.
 #[cold]
@@ -289,4 +289,28 @@ pub(super) fn try_fast_call_method(
         }
         _ => None,
     }
+}
+
+/// **ST-844b (ADR-022 §3)** — đẩy khung gọi trong đường nhanh, kèm độ sâu scope hiện tại
+/// để `return`/`?` của khung không huỷ nhầm scope của caller.
+#[inline]
+pub(super) fn push_frame_goi(
+    th: &mut Th<'_>,
+    callee: u32,
+    new_lb: usize,
+    nl: usize,
+    new_st_base: usize,
+    iter_base: usize,
+    scope_base: usize,
+) {
+    th.frames.push(Frame {
+        fi: callee,
+        pc: 0,
+        st_base: new_st_base,
+        local_base: new_lb,
+        local_len: nl,
+        iter_base,
+        extras: None,
+        scope_base,
+    });
 }

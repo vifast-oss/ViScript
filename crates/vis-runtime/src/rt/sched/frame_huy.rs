@@ -75,6 +75,8 @@ impl Scheduler {
             self.frame.log.push(format!("cancelagain:{}", id));
             return false;
         }
+        // **ST-844b (ADR-022 §3)**: huỷ task cha ⇒ huỷ cây scope con của nó trước.
+        crate::rt::scope_abort_all_sched(self, id);
         let t = match self.tasks.iter().find(|t| t.id == id).cloned() {
             Some(t) => t,
             None => {

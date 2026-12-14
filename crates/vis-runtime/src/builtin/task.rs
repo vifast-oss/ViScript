@@ -108,7 +108,7 @@ pub(crate) fn method(
 
 /// Huỷ hợp tác: `Moi` ⇒ gỡ ready + đánh `Huy`; `Pending/DangChay` trong frame ⇒ ghi request
 /// tại safe point; `Xong`/`Huy` ⇒ `false`.
-fn huy(s: &mut Scheduler, t: &Rc<Task>) -> bool {
+pub(crate) fn huy(s: &mut Scheduler, t: &Rc<Task>) -> bool {
     match t.trang_thai.get() {
         TrangThai::Xong | TrangThai::Huy => false,
         TrangThai::Moi => {

@@ -11,6 +11,7 @@ use vis_syntax::Span;
 
 use crate::rt::exec_state::ExecState;
 use crate::rt::frame_test::{DiagSnapshot, FrameTest};
+use crate::rt::sched::scope::ScopeMap;
 
 /// Slot kênh yếu + metadata để chẩn đoán deadlock khi Rc đã bị nhả.
 #[derive(Debug, Clone)]
@@ -39,6 +40,12 @@ pub struct Scheduler {
     pub frame: FrameTest,
     /// **VS3-3b/W5 (P1)**: chế độ evaluator (`Off` mặc định, `Local` = W=1 caller).
     pub exec: ExecState,
+    /// **ST-844b (ADR-022 §3)**: scope `HStmt::Scope` đang mở, handle → instance.
+    pub scopes: ScopeMap,
+    /// `owner` (frame/task id, 0 = không frame) → ngăn xếp handle scope đang mở.
+    pub scope_stack: std::collections::HashMap<u32, Vec<u32>>,
+    /// Handle scope kế tiếp (tăng đơn điệu).
+    pub next_scope: u32,
 }
 impl Default for Scheduler {
     fn default() -> Self {
@@ -51,6 +58,9 @@ impl Default for Scheduler {
             next_chan_id: 1,
             frame: FrameTest::default(),
             exec: ExecState::default(),
+            scopes: ScopeMap::new(),
+            scope_stack: std::collections::HashMap::new(),
+            next_scope: 0,
         }
     }
 }
@@ -74,6 +84,8 @@ impl Scheduler {
             kq: RefCell::new(None),
         });
         self.tasks.push(Rc::clone(&t));
+        // **ST-844b**: mọi task tạo trong scope (spawn/$spawn/$tac_vu/await fn) là task con.
+        self.scope_ghi_con(&t);
         if self.frame.enabled {
             // `await f()` cũng tạo task qua `tao` — nhận diện nguồn giả như `spawn`.
             let src = self

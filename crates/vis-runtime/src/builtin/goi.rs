@@ -180,6 +180,36 @@ pub fn call(
                 _ => Err(trap(crate::codes::RT, "`await` cần một `Task[T]`", span)),
             };
         }
+        // **ST-844b (ADR-022 §3)**: ba builtin nội bộ của `scope:` — không có trong `API-STD`.
+        if kieu == "scope_enter" {
+            let h = host.sched().borrow_mut().scope_enter();
+            return Ok(Value::Int(i64::from(h)));
+        }
+        if kieu == "scope_exit" {
+            crate::rt::scope_exit(host, span)?;
+            return Ok(Value::Unit);
+        }
+        if kieu == "scope_abort_one" {
+            crate::rt::scope_abort_one(host, span);
+            return Ok(Value::Unit);
+        }
+        // **ST-845b (ADR-023 §5)**: `$spawn_dyn(recv, "method", args…)` — spawn method động
+        // (`d.m()` trên `dyn Trait`). Không có handle `int` đứng đầu như `$spawn`/`$tac_vu`.
+        if kieu == "spawn_dyn" {
+            let mut it = args.into_iter();
+            let Some(recv) = it.next() else {
+                return Err(trap(crate::codes::RT, "`$spawn_dyn` thiếu receiver", span));
+            };
+            let Some(Value::Str(method)) = it.next() else {
+                return Err(trap(
+                    crate::codes::RT,
+                    "`$spawn_dyn` thiếu tên phương thức",
+                    span,
+                ));
+            };
+            let con: Vec<Value> = it.collect();
+            return host.spawn_dyn_method(recv, &method, con, span);
+        }
         let fi = match args.first() {
             Some(Value::Int(i)) if *i >= 0 && *i <= u32::MAX as i64 => *i as u32,
             _ => {

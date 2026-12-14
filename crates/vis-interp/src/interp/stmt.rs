@@ -505,7 +505,31 @@ impl<'a> Interp<'a> {
                     s.span(),
                 )))
             }
-            HStmt::Scope { body, .. } => self.exec_block(body),
+            // **ST-844b (ADR-022 §3)**: `scope:` join con khi ra bình thường; huỷ anh em khi
+            // `return`/`break`/`continue`/trap xuyên khối. Giá trị khối giữ qua `self.last`.
+            HStmt::Scope { body, span, .. } => {
+                self.sched.borrow_mut().scope_enter();
+                let luu = self.last.take();
+                let r = self.exec_block(body);
+                let gia_tri = self.last.take();
+                match r {
+                    Ok(Ctrl::Normal) => {
+                        crate::rt::scope_exit(self, *span)?;
+                        self.last = gia_tri;
+                        Ok(Ctrl::Normal)
+                    }
+                    Ok(c) => {
+                        crate::rt::scope_abort_one(self, *span);
+                        self.last = gia_tri;
+                        Ok(c)
+                    }
+                    Err(e) => {
+                        crate::rt::scope_abort_one(self, *span);
+                        self.last = luu;
+                        Err(e)
+                    }
+                }
+            }
             HStmt::Return { value, .. } => {
                 let v = match value {
                     Some(e) => self.eval(e)?,

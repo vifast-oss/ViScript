@@ -112,6 +112,24 @@ pub trait Host {
         span: Span,
     ) -> vis_core::trap::R<Value>;
 
+    /// **ST-845b (ADR-023 §5)** — `spawn d.m(args)` trên `dyn Trait`/method động: host phân giải
+    /// `(kiểu runtime của recv, method)` sang handle task rồi xếp hàng sẵn sàng. Mặc định báo
+    /// trap rõ cho host không hỗ trợ.
+    fn spawn_dyn_method(
+        &mut self,
+        recv: Value,
+        method: &str,
+        args: Vec<Value>,
+        span: Span,
+    ) -> vis_core::trap::R<Value> {
+        let _ = (recv, method, args);
+        Err(crate::builtin::trap(
+            crate::codes::RT,
+            "`spawn` phương thức động chưa được host hỗ trợ",
+            span,
+        ))
+    }
+
     /// **VS3-3b/W5 (P3)** — await tác vụ qua host (mặc định Off: `rt::await_task`).
     fn await_task(
         &mut self,

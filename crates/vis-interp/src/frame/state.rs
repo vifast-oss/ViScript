@@ -11,6 +11,9 @@ pub(super) struct LoopState<'a> {
     pub(super) kind: LoopKindState<'a>,
     pub(super) body: &'a [HStmt],
     pub(super) span: Span,
+    /// **ST-844b**: số scope của call-frame khi vào vòng — `break`/`continue` huỷ mọi
+    /// scope mở **bên trong** vòng.
+    pub(super) scope_base: usize,
 }
 
 pub(super) enum LoopKindState<'a> {
@@ -50,6 +53,8 @@ pub(super) struct CallFrame<'a> {
     /// (`HStmt::Expr`). `ApplyMethodOrField` **take** nên `let y = xs.push(v)` (call lồng)
     /// không ghi ngược.
     pub(super) push_stmt: Option<u32>,
+    /// **ST-844b (ADR-022 §3)**: handle `scope:` đang mở trong call-frame này (dưới → trên).
+    pub(super) scopes: Vec<u32>,
 }
 
 /// **Frame thật của interp trên heap** (đối trọng với `Th` của VM).
@@ -80,6 +85,7 @@ impl<'a> IFrame<'a> {
                 merge: None,
                 by_value: false,
                 push_stmt: None,
+                scopes: Vec::new(),
             }],
             vals: Vec::new(),
             mutable,
@@ -100,6 +106,7 @@ impl<'a> IFrame<'a> {
                 merge: None,
                 by_value: false,
                 push_stmt: None,
+                scopes: Vec::new(),
             }],
             vals: Vec::new(),
             mutable,
@@ -113,6 +120,17 @@ impl<'a> IFrame<'a> {
 
     pub(super) fn cur(&mut self) -> &mut CallFrame<'a> {
         self.calls.last_mut().expect("khung hiện tại")
+    }
+
+    /// **ST-844b (ADR-022 §3)**: huỷ mọi `scope:` còn mở khi frame kết thúc bất thường
+    /// (trap/`return`/`?`) — từ khung trong ra ngoài, scope trên xuống dưới.
+    pub(super) fn abort_all_scopes(&mut self, host: &mut dyn crate::builtin::Host) {
+        for cf in self.calls.iter_mut().rev() {
+            let hs: Vec<u32> = std::mem::take(&mut cf.scopes);
+            for h in hs.into_iter().rev() {
+                crate::rt::scope_abort_handle(host, h, Span::new(0, 0));
+            }
+        }
     }
 
     pub(super) fn push_val(&mut self, v: Value) {

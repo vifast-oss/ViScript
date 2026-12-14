@@ -227,6 +227,7 @@ impl Emit<'_> {
                 self.loops.push(Vong {
                     breaks: Vec::new(),
                     continue_t: start,
+                    scope_depth: self.scope_depth,
                 });
                 self.khoi(body)?;
                 self.f.push(Instr::Jump(0), *span, 0);
@@ -250,6 +251,7 @@ impl Emit<'_> {
                 self.loops.push(Vong {
                     breaks: Vec::new(),
                     continue_t: start,
+                    scope_depth: self.scope_depth,
                 });
                 self.khoi(body)?;
                 self.f.push(Instr::Jump(0), *span, 0);
@@ -285,6 +287,7 @@ impl Emit<'_> {
                 self.loops.push(Vong {
                     breaks: Vec::new(),
                     continue_t: start,
+                    scope_depth: self.scope_depth,
                 });
                 self.khoi(body)?;
                 self.f.push(Instr::Jump(0), *span, 0);
@@ -298,7 +301,16 @@ impl Emit<'_> {
                 }
                 Ok(())
             }
-            HStmt::Scope { body, span, .. } | HStmt::Block { body, span } => {
+            // **ST-844b (ADR-022 §3)**: `scope:` có cấu trúc — vào/ra bằng builtin nội bộ;
+            // task con được `Scheduler::tao` ghi nhận tự động (0 đổi ABI/VBC1).
+            HStmt::Scope { body, span, .. } => {
+                self.scope_vao(*span)?;
+                self.nhanh_gia_tri(body)?;
+                self.f.push(Instr::Pop, *span, -1);
+                self.scope_ra(*span);
+                self.net_stack(*span)
+            }
+            HStmt::Block { body, span } => {
                 // Khối **có giá trị**: câu lệnh cuối là biểu thức ⇒ giữ lại rồi `Pop`.
                 self.nhanh_gia_tri(body)?;
                 self.f.push(Instr::Pop, *span, -1);
@@ -311,13 +323,19 @@ impl Emit<'_> {
                     None => self.f.push(Instr::PushUnit, *span, 1),
                 }
                 self.lift_ret_opt(*span)?; // VD-228: nâng ở biên return sớm
+                                           // **ST-844b**: `return` xuyên scope ⇒ huỷ anh em còn sống trước khi thoát.
+                let n = self.scope_depth;
+                self.scope_huy_mo(*span, n);
                 self.f.push(Instr::Return, *span, -1);
                 self.net_stack(*span)
             }
             HStmt::Break { span } => {
-                let Some(_) = self.loops.last() else {
+                let Some(base) = self.loops.last().map(|v| v.scope_depth) else {
                     return Err(CodegenError::Unsupported("break", *span));
                 };
+                // **ST-844b**: `break` xuyên scope ⇒ huỷ scope mở bên trong vòng.
+                let n = self.scope_depth.saturating_sub(base);
+                self.scope_huy_mo(*span, n);
                 let at = self.f.here();
                 self.f.push(Instr::Jump(0), *span, 0);
                 if let Some(v) = self.loops.last_mut() {
@@ -326,10 +344,13 @@ impl Emit<'_> {
                 Ok(())
             }
             HStmt::Continue { span } => {
-                let Some(v) = self.loops.last() else {
+                let Some((base, t)) = self.loops.last().map(|v| (v.scope_depth, v.continue_t))
+                else {
                     return Err(CodegenError::Unsupported("continue", *span));
                 };
-                let t = v.continue_t;
+                // **ST-844b**: `continue` xuyên scope ⇒ huỷ scope mở trong thân vòng.
+                let n = self.scope_depth.saturating_sub(base);
+                self.scope_huy_mo(*span, n);
                 self.f.push(Instr::Jump(0), *span, 0);
                 let at = self.f.code.len() - 1;
                 self.f.patch(at, t);
@@ -463,6 +484,34 @@ impl Emit<'_> {
                 self.f.push(Instr::Pop, *span, -1);
                 Ok(Some(at))
             }
+        }
+    }
+}
+
+impl Emit<'_> {
+    /// **ST-844b**: vào `scope:` — builtin nội bộ trả handle (bỏ ngay), tăng độ sâu.
+    pub(super) fn scope_vao(&mut self, span: Span) -> Result<(), CodegenError> {
+        let c = self.g.cst_str("$scope_enter");
+        self.f.push(Instr::CallBuiltin(c, 0), span, 1);
+        self.f.push(Instr::Pop, span, -1);
+        self.scope_depth += 1;
+        Ok(())
+    }
+
+    /// **ST-844b**: ra `scope:` — join con (builtin có thể `Pending`; VM tự chạy lại lệnh).
+    pub(super) fn scope_ra(&mut self, span: Span) {
+        self.scope_depth -= 1;
+        let c = self.g.cst_str("$scope_exit");
+        self.f.push(Instr::CallBuiltin(c, 0), span, 1);
+        self.f.push(Instr::Pop, span, -1);
+    }
+
+    /// **ST-844b**: huỷ `n` scope trên cùng (thoát bất thường: `return`/`break`/`continue`).
+    pub(super) fn scope_huy_mo(&mut self, span: Span, n: usize) {
+        for _ in 0..n {
+            let c = self.g.cst_str("$scope_abort_one");
+            self.f.push(Instr::CallBuiltin(c, 0), span, 1);
+            self.f.push(Instr::Pop, span, -1);
         }
     }
 }

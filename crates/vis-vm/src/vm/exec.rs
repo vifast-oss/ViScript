@@ -220,6 +220,10 @@ impl<'m> Th<'m> {
                     }
                     let st_base = self.st.len();
                     let iter_base = self.iters.len();
+                    let scope_base = {
+                        let sch = vm.sched.borrow();
+                        sch.scope_depth(sch.scope_owner())
+                    };
                     self.frames.push(Frame {
                         fi: callee,
                         pc: 0,
@@ -228,6 +232,7 @@ impl<'m> Th<'m> {
                         local_len: nlocals,
                         iter_base,
                         extras: None,
+                        scope_base,
                     });
                 }
                 Instr::CallBuiltin(i, n) => {
@@ -426,13 +431,21 @@ impl<'m> Th<'m> {
                     }
                 }
                 Instr::Return | Instr::Halt => {
+                    let sp = span_at(f, pc);
                     let base = self.st_base();
                     let v = if self.st.len() > base {
                         self.st.pop().unwrap_or(Value::Unit)
                     } else {
                         Value::Unit
                     };
-                    self.pop_frame(span_at(f, pc))?;
+                    // **ST-844b**: `return` xuyên scope ⇒ huỷ mọi scope mở trong khung.
+                    let sb = self.frames.last().map(|f| f.scope_base).unwrap_or(0);
+                    let owner = {
+                        let sch = vm.sched.borrow();
+                        sch.scope_owner()
+                    };
+                    vis_runtime::rt::scope_abort_to(vm, owner, sb, sp);
+                    self.pop_frame(sp)?;
                     if self.frames.is_empty() {
                         return Ok(v);
                     }
@@ -800,6 +813,13 @@ impl<'m> Th<'m> {
                             if ((e.enum_name == "Option" && e.variant == "None")
                                 || (e.enum_name == "Result" && e.variant == "Err")) =>
                         {
+                            // **ST-844b**: `?` xuyên scope ⇒ huỷ như `return`.
+                            let sb = self.frames.last().map(|f| f.scope_base).unwrap_or(0);
+                            let owner = {
+                                let sch = vm.sched.borrow();
+                                sch.scope_owner()
+                            };
+                            vis_runtime::rt::scope_abort_to(vm, owner, sb, sp);
                             self.pop_frame(sp)?;
                             if self.frames.is_empty() {
                                 return Ok(v);

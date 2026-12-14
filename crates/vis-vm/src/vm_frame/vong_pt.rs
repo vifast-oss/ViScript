@@ -68,6 +68,10 @@ impl<'m> Th<'m> {
         }
         let st_base = self.st.len();
         let iter_base = self.iters.len();
+        let scope_base = {
+            let sch = vm.sched.borrow();
+            sch.scope_depth(sch.scope_owner())
+        };
         self.frames.push(Frame {
             fi,
             pc: 0,
@@ -75,6 +79,7 @@ impl<'m> Th<'m> {
             local_base,
             local_len: nlocals,
             iter_base,
+            scope_base,
             extras: Some(Box::new(FrameExtras {
                 captured,
                 writeback,

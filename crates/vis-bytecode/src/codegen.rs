@@ -403,6 +403,7 @@ pub fn compile_with_fee_voi_bang_va_ghi(
                 captured: HashMap::new(),
                 ret_depth: than::opt_depth(&f.ret),
                 push_stmt: None,
+                scope_depth: 0,
             };
             st.f.arity = f.params.iter().filter(|p| !p.named).count() as u16;
             st.f.nparams = f.params.len() as u16;
@@ -445,6 +446,7 @@ pub fn compile_with_fee_voi_bang_va_ghi(
             captured: HashMap::new(),
             ret_depth: 0,
             push_stmt: None,
+            scope_depth: 0,
         };
         // ST-28: **cùng** ngữ nghĩa với interp — nếu tệp khai `fn main` thì chạy **hàm đó**
         // (trước đây VM bỏ qua `main` ⇒ lệch interp; phát hiện khi làm generic).
@@ -487,6 +489,7 @@ pub fn compile_with_fee_voi_bang_va_ghi(
             captured: HashMap::new(),
             ret_depth: c.ret_depth,
             push_stmt: None,
+            scope_depth: 0,
         };
         st.f.arity = c.params.iter().filter(|p| !p.named).count() as u16;
         st.f.nparams = c.params.len() as u16;
@@ -547,6 +550,8 @@ struct Emit<'g> {
     /// **ST-811 (K3)** — ô của `var` khi câu lệnh hiện tại là `xs.push(v)` **đứng độc lập**
     /// (`HStmt::Expr`). `expr()` **take** ở nút gốc nên call lồng không ghi ngược.
     push_stmt: Option<u32>,
+    /// **ST-844b (ADR-022 §3)**: số `scope:` đang mở trong **hàm hiện tại** (reset mỗi hàm).
+    scope_depth: usize,
 }
 
 /// `binop_tag` của lệnh `Bin` — tiện cho test.

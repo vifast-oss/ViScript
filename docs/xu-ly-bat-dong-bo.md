@@ -24,9 +24,10 @@ fn main():
 
 ## 2. `spawn`: chạy song song hợp tác, FIFO
 
-`spawn` chỉ nhận **tên hàm `async`** (không lambda/biểu thức); các task chạy hợp tác theo thứ
-tự spawn. Không `await` vẫn chạy nốt ở cuối chương trình (final-join) nhưng **mất kết quả** và
-lỗi vẫn nổ — luôn `await` khi cần giá trị.
+`spawn` nhận **tên hàm `async`** hoặc **phương thức `async`** (`spawn obj.m()`, kể cả gọi trên
+`dyn Trait` — ST-845b); lambda/biểu thức là nợ `ST-844c`. Các task chạy hợp tác theo thứ tự
+spawn. Không `await` vẫn chạy nốt ở cuối chương trình (final-join) nhưng **mất kết quả** và lỗi
+vẫn nổ — luôn `await` khi cần giá trị.
 
 ```python
 async fn viec(n: int) -> int:
@@ -125,7 +126,31 @@ fn main():
     print(dem)
 ```
 
-## 7. Giới hạn và bẫy
+## 7. `scope:` — structured concurrency
+
+`scope:` gom các task con vào một phạm vi: ra khối **bình thường** ⇒ join lần lượt theo thứ tự
+tạo; thoát **bất thường** (`return`/`break`/`continue`/trap xuyên khối) ⇒ huỷ các task con còn
+sống rồi mới thoát. Task con không sống quá scope.
+
+```python
+async fn noi(n: int) -> int:
+    print(n)
+    n
+
+fn main():
+    scope:
+        spawn noi(1)
+        spawn noi(2)
+        print("trong")
+    print("sau")   # in sau khi 1, 2 xong
+```
+
+Bên trong scope vẫn dùng `await`, `chan`, HTTP async như thường. `scope:` cũng là **biểu thức
+khối** (giá trị của câu cuối), ví dụ `fn f() -> int: scope: 41`. Hiện scope chạy đúng ở frame
+async mặc định (W=1); huỷ cây con khi task cha bị `cancel()` đã có, còn tương tác scope với
+`--workers > 1` là nợ `ST-844b2`.
+
+## 8. Giới hạn và bẫy
 
 | Nhu cầu | Hiện có |
 |---|---|
@@ -133,20 +158,24 @@ fn main():
 | Gửi dữ liệu giữa task | `chan[T](n)` + `send`/`recv`/`close` |
 | Chờ có giới hạn | `recv_timeout(ms)`/`send_timeout(ms)` trong `async fn` |
 | Nhiều kênh | `select_recv*/select_send*` (chỉ frame async) |
+| Gom task con | `scope:` — join khi ra, huỷ anh em khi thoát bất thường |
+| Huỷ/chờ task | `t.cancel()`, `t.await_timeout(ms)`, `task_all`, `task_race` |
 | Duyệt lười | `list.stream()` (đồng bộ) |
 | Mạng có timeout | `http.*_timeout` + `cap[Net]` (xem [`xu-ly-http.md`](xu-ly-http.md)) |
 
 Bẫy và giới hạn:
 
 - **Quên `await` ≠ không chạy**: thân chạy muộn ở final-join, kết quả mất, lỗi vẫn `VS0506`.
-- **`spawn` chỉ nhận tên hàm `async`** — lambda/biểu thức/`--named` là `VS0412`.
+- **`spawn`** nhận tên hàm/method `async` (kể cả `spawn d.m()` trên `dyn`); lambda/biểu thức là
+  `VS0412` cho tới `ST-844c`, `--named` cho `spawn d.m()` cũng `VS0412`.
 - **Quên `close()`** ⇒ `recv` chờ mãi tới `VS0505`; **gửi sau close** ⇒ `VS0504`;
   `chan(0)` không receiver cũng deadlock.
 - **In trong task chỉ ổn định ở 1 worker** (mặc định); chạy `--workers > 1` thì `await` rồi in
   tổng kết, đừng dựa vào thứ tự in.
-- **Không có** `Future`, cú pháp `select`, cancel/timeout task, `for await` (ST-844 đang mở).
+- **Không có** `Future`, cú pháp `select`, `for await`; đã có `t.cancel()`, `t.await_timeout(ms)`,
+  `task_all`, `task_race` và `scope:` (ADR-022).
 - **Có** `async fn` trong trait + gọi qua `dyn` (ST-845/ADR-023): `trait Kho: async fn lay(self) -> int`;
-  `await k.lay()` trả đúng kiểu; `spawn d.m()` vẫn là nợ `ST-845b`.
+  `await k.lay()` trả đúng kiểu; `spawn k.lay()` tạo task đúng (ST-845b).
 - **`recv_timeout`/`select_*` ở `main` đồng bộ** ⇒ `VS0501`; bọc trong `async fn`.
 - **`sleep_ms` trong frame** trả `Err`; đừng minh hoạ timeout bằng sleep.
 - **Ngân sách** 40.000.000 (`VS0510`) và trần 200.000 turn scheduler — vòng lặp task vô hạn sẽ trap.

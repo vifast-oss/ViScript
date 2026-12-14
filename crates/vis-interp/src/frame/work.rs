@@ -19,6 +19,28 @@ pub(super) enum Work<'a> {
         op: BinOp,
         span: Span,
     },
+    /// **ST-845b**: `spawn obj.m(args)` — đánh giá receiver rồi đối số và tạo task động.
+    SpawnDyn {
+        base: &'a HExpr,
+        name: &'a str,
+        args: &'a [HExpr],
+        named: &'a [(String, HExpr)],
+        span: Span,
+    },
+    /// Sau khi receiver của `SpawnDyn` đã trên `vals`, đánh giá đối số.
+    SpawnDynAfterBase {
+        name: &'a str,
+        args: &'a [HExpr],
+        named: &'a [(String, HExpr)],
+        span: Span,
+    },
+    /// `SpawnDyn` đã có receiver + đối số trên `vals`; gọi host tạo task.
+    ApplySpawnDyn {
+        name: &'a str,
+        npos: usize,
+        names: Vec<String>,
+        span: Span,
+    },
     /// Đánh giá tuần tự đối số (vị trí + tên) rồi chạy `cont`.
     EvalArgsCont {
         args: &'a [HExpr],
@@ -32,6 +54,15 @@ pub(super) enum Work<'a> {
         pat: &'a HPat,
         opt_depth: usize,
         /// VD-257/D: span của câu `let` — dùng làm `site` cho E_ASSIGN.
+        span: Span,
+    },
+    /// **ST-844b**: vào `scope:` — mở scope rồi chạy thân, kết thúc bằng `ScopeExit`.
+    ScopeEnter {
+        body: &'a [HStmt],
+        span: Span,
+    },
+    /// **ST-844b**: ra `scope:` — join con; `Pending` ⇒ đẩy lại chính work-item này.
+    ScopeExit {
         span: Span,
     },
     /// `let … else:` — tên trần bóc `Ok`/`Some`; pattern bác được khớp trên toàn giá trị;

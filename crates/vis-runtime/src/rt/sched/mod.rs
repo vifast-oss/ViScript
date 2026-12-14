@@ -16,7 +16,12 @@ mod frame_next;
 mod frame_reactor;
 mod frame_su_kien;
 mod scheduler;
+mod scope;
 mod trigger;
 
 pub use scheduler::{KenhSlot, Scheduler};
+pub use scope::{
+    scope_abort_all, scope_abort_all_sched, scope_abort_handle, scope_abort_one, scope_abort_to,
+    scope_exit, ScopeInst,
+};
 pub(crate) use trigger::{FRAME_CANCEL_BYTES, FRAME_CANCEL_TEST, FRAME_CANCEL_TURNS};

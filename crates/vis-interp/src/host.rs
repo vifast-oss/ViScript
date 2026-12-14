@@ -48,28 +48,7 @@ impl crate::builtin::Host for Interp<'_> {
         args: Vec<Value>,
         span: Span,
     ) -> R<Value> {
-        let tn = match &recv {
-            Value::Record(r) => r.name.clone(),
-            Value::Enum(e) => e.enum_name.to_string(),
-            Value::Int(_) => "int".into(),
-            Value::Float(_) => "float".into(),
-            Value::Bool(_) => "bool".into(),
-            Value::Str(_) => "str".into(),
-            Value::List(_) => "list".into(),
-            Value::Map(_) => "map".into(),
-            Value::Set(_) => "set".into(),
-            Value::Bytes(_) => "bytes".into(),
-            Value::Char(_) => "char".into(),
-            Value::Path(_) => "path".into(),
-            Value::Unit => "()".into(),
-            // **ST-516 S4 hậu-audit**: tên host cho stream/số-đơn-vị để impl người dùng
-            // trên các kiểu này tra trúng thay vì rơi "<unknown>".
-            Value::Stream(_) => "stream".into(),
-            Value::Size(_) => "size".into(),
-            Value::Duration(_) => "duration".into(),
-            Value::Percent(_) => "percent".into(),
-            _ => "<unknown>".into(),
-        };
+        let tn = ten_kieu_value(&recv);
         if let Some(sym) = self.mret.sym_theo_ten(&tn, method) {
             let mut all = Vec::with_capacity(args.len() + 1);
             all.push(recv);
@@ -95,6 +74,51 @@ impl crate::builtin::Host for Interp<'_> {
     fn spawn_task(&mut self, than: u32, args: Vec<Value>, ten: String, span: Span) -> R<Value> {
         let t = self.sched.borrow_mut().spawn(than, args, ten, span);
         Ok(Value::Task(t))
+    }
+    fn spawn_dyn_method(
+        &mut self,
+        recv: Value,
+        method: &str,
+        args: Vec<Value>,
+        span: Span,
+    ) -> R<Value> {
+        let tn = ten_kieu_value(&recv);
+        let Some(sym) = self.mret.sym_theo_ten(&tn, method) else {
+            return Err(Abort::Trap(Trap::new(
+                RT,
+                format!("`{tn}` không có phương thức `{method}`"),
+                span,
+            )));
+        };
+        if !self.fns.get(&sym).map(|f| f.is_async).unwrap_or(false) {
+            return Err(Abort::Trap(Trap::new(
+                RT,
+                format!("`spawn {tn}.{method}()` cần phương thức `async`"),
+                span,
+            )));
+        }
+        let Some(f) = self.fns.get(&sym).copied() else {
+            return Err(Abort::Trap(Trap::new(
+                RT,
+                format!("`{tn}.{method}` không có thân hàm"),
+                span,
+            )));
+        };
+        let mut all = Vec::with_capacity(args.len() + 1);
+        all.push(recv);
+        all.extend(args);
+        all = crate::interp::goi::gop_tham_so(&f.params, all, Vec::new());
+        // Cùng chọn đường như `spawn` tĩnh: Off/Local/Parallel.
+        let mode = self.sched.borrow().exec.mode;
+        match mode {
+            crate::rt::exec::WorkerMode::Off => self.spawn_task(sym, all, f.name.clone(), span),
+            crate::rt::exec::WorkerMode::Local => {
+                crate::rt::exec::spawn_local(self, sym, all, f.name.clone(), span)
+            }
+            crate::rt::exec::WorkerMode::Parallel(_) => {
+                crate::rt::exec::spawn_parallel(self, sym, all, f.name.clone(), span)
+            }
+        }
     }
 
     fn await_task(&mut self, t: &std::rc::Rc<crate::rt::Task>, span: Span) -> R<Value> {
@@ -205,5 +229,30 @@ impl crate::builtin::Host for Interp<'_> {
 
     fn flush_pending_workers(&mut self) -> R<()> {
         crate::rt::exec::flush_jobs(self)
+    }
+}
+
+/// **ST-845b**: tên kiểu runtime của `Value` — một nguồn cho `call_dyn_method` và
+/// `spawn_dyn_method` (impl người dùng tra theo tên kiểu).
+fn ten_kieu_value(v: &Value) -> String {
+    match v {
+        Value::Record(r) => r.name.clone(),
+        Value::Enum(e) => e.enum_name.to_string(),
+        Value::Int(_) => "int".into(),
+        Value::Float(_) => "float".into(),
+        Value::Bool(_) => "bool".into(),
+        Value::Str(_) => "str".into(),
+        Value::List(_) => "list".into(),
+        Value::Map(_) => "map".into(),
+        Value::Set(_) => "set".into(),
+        Value::Bytes(_) => "bytes".into(),
+        Value::Char(_) => "char".into(),
+        Value::Path(_) => "path".into(),
+        Value::Unit => "()".into(),
+        Value::Stream(_) => "stream".into(),
+        Value::Size(_) => "size".into(),
+        Value::Duration(_) => "duration".into(),
+        Value::Percent(_) => "percent".into(),
+        _ => "<unknown>".into(),
     }
 }

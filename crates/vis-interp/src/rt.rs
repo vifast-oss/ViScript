@@ -18,4 +18,8 @@ pub use vis_runtime::rt::{tao_kenh, wrap_task_error};
 
 pub use ops::{await_task, join_all};
 pub use vis_runtime::rt::ops::{await_task_off, chay_mot, join_all_off, wrap_task_error_for_test};
+pub use vis_runtime::rt::{
+    scope_abort_all, scope_abort_all_sched, scope_abort_handle, scope_abort_one, scope_abort_to,
+    scope_exit,
+};
 pub use vis_runtime::rt::{Scheduler, MAX_TASK_NEST};

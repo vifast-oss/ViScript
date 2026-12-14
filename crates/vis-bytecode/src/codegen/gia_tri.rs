@@ -159,7 +159,14 @@ impl Emit<'_> {
                 }
                 Ok(())
             }
-            HStmt::Scope { body, .. } | HStmt::Block { body, .. } => self.nhanh_gia_tri(body),
+            // **ST-844b**: khối giá trị `scope:` — join trước khi trả giá trị của khối.
+            HStmt::Scope { body, span, .. } => {
+                self.scope_vao(*span)?;
+                self.nhanh_gia_tri(body)?;
+                self.scope_ra(*span);
+                Ok(())
+            }
+            HStmt::Block { body, .. } => self.nhanh_gia_tri(body),
             other => {
                 // **ST-60b**: câu lệnh cuối **không** cho giá trị (vd `x = 5`) ⇒ `()` **thật** —
                 // trước đây mã hoá `()` thành `Const(str "")` nên VM in chuỗi rỗng còn interp in `()`.

@@ -189,6 +189,10 @@ pub(crate) fn run_frame_driver<'a>(
         let outcome = step_frame(it, current, &mut frames, &mut dong_bo);
         match outcome {
             Ok(v) => {
+                // **ST-844b**: phòng thủ — scope còn mở khi frame xong ⇒ huỷ anh em.
+                if let Some(fr) = frames.get_mut(&current) {
+                    fr.abort_all_scopes(it);
+                }
                 // **VD-259**: frame đã terminal ⇒ bỏ khỏi map ngay (không giữ `IFrame`/env
                 // của nó tới cuối chương trình).
                 frames.remove(&current);
@@ -207,6 +211,9 @@ pub(crate) fn run_frame_driver<'a>(
                 }
             }
             Err(Abort::Trap(t)) => {
+                if let Some(fr) = frames.get_mut(&current) {
+                    fr.abort_all_scopes(it);
+                }
                 if current == 0 {
                     frames.remove(&current);
                     dong_bo.xoa(0);
@@ -240,6 +247,9 @@ pub(crate) fn run_frame_driver<'a>(
                 it.sched.borrow_mut().frame_task_done(id, Err(wrapped));
             }
             Err(Abort::Ret(v)) => {
+                if let Some(fr) = frames.get_mut(&current) {
+                    fr.abort_all_scopes(it);
+                }
                 frames.remove(&current);
                 dong_bo.xoa(current);
                 if current == 0 {

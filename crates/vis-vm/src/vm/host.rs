@@ -483,28 +483,7 @@ impl Host for Vm<'_> {
         args: Vec<Value>,
         span: Span,
     ) -> R<Value> {
-        let tn = match &recv {
-            Value::Record(r) => r.name.clone(),
-            Value::Enum(e) => e.enum_name.to_string(),
-            Value::Int(_) => "int".into(),
-            Value::Float(_) => "float".into(),
-            Value::Bool(_) => "bool".into(),
-            Value::Str(_) => "str".into(),
-            Value::List(_) => "list".into(),
-            Value::Map(_) => "map".into(),
-            Value::Set(_) => "set".into(),
-            Value::Bytes(_) => "bytes".into(),
-            Value::Char(_) => "char".into(),
-            Value::Path(_) => "path".into(),
-            Value::Unit => "()".into(),
-            // **ST-516 S4 hậu-audit**: tên host cho stream/số-đơn-vị để impl người dùng
-            // trên các kiểu này tra trúng thay vì rơi "<unknown>".
-            Value::Stream(_) => "stream".into(),
-            Value::Size(_) => "size".into(),
-            Value::Duration(_) => "duration".into(),
-            Value::Percent(_) => "percent".into(),
-            _ => "<unknown>".into(),
-        };
+        let tn = ten_kieu_value(&recv);
         if let Some(&fi) = self.dyn_methods.get(&(tn.clone(), method.to_string())) {
             let mut all = Vec::with_capacity(args.len() + 1);
             all.push(recv);
@@ -599,6 +578,35 @@ impl Host for Vm<'_> {
     fn spawn_task(&mut self, fi: u32, args: Vec<Value>, ten: String, span: Span) -> R<Value> {
         crate::vm::worker::spawn_task(self, fi, args, ten, span)
     }
+    fn spawn_dyn_method(
+        &mut self,
+        recv: Value,
+        method: &str,
+        args: Vec<Value>,
+        span: Span,
+    ) -> R<Value> {
+        let tn = ten_kieu_value(&recv);
+        let key = (tn.clone(), method.to_string());
+        let Some(&fi) = self.dyn_methods.get(&key) else {
+            return Err(Abort::Trap(Trap::new(
+                RT,
+                format!("`{tn}` không có phương thức `{method}`"),
+                span,
+            )));
+        };
+        if !self.dyn_async.contains(&key) {
+            return Err(Abort::Trap(Trap::new(
+                RT,
+                format!("`spawn {tn}.{method}()` cần phương thức `async`"),
+                span,
+            )));
+        }
+        let mut all = Vec::with_capacity(args.len() + 1);
+        all.push(recv);
+        all.extend(args);
+        let ten = self.ten_than(fi);
+        crate::vm::worker::spawn_task(self, fi, all, ten, span)
+    }
 
     fn await_task(&mut self, t: &std::rc::Rc<vis_core::value::Task>, span: Span) -> R<Value> {
         crate::vm::worker::await_task(self, t, span)
@@ -627,5 +635,30 @@ impl Host for Vm<'_> {
 
     fn worker_cancel(&mut self, id: u32) {
         crate::vm::worker::cancel_worker(self, id);
+    }
+}
+
+/// **ST-845b**: tên kiểu runtime của `Value` — dùng chung cho `call_dyn_method` và
+/// `spawn_dyn_method`.
+fn ten_kieu_value(v: &Value) -> String {
+    match v {
+        Value::Record(r) => r.name.clone(),
+        Value::Enum(e) => e.enum_name.to_string(),
+        Value::Int(_) => "int".into(),
+        Value::Float(_) => "float".into(),
+        Value::Bool(_) => "bool".into(),
+        Value::Str(_) => "str".into(),
+        Value::List(_) => "list".into(),
+        Value::Map(_) => "map".into(),
+        Value::Set(_) => "set".into(),
+        Value::Bytes(_) => "bytes".into(),
+        Value::Char(_) => "char".into(),
+        Value::Path(_) => "path".into(),
+        Value::Unit => "()".into(),
+        Value::Stream(_) => "stream".into(),
+        Value::Size(_) => "size".into(),
+        Value::Duration(_) => "duration".into(),
+        Value::Percent(_) => "percent".into(),
+        _ => "<unknown>".into(),
     }
 }

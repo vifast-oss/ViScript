@@ -100,6 +100,8 @@ pub(crate) struct Vong {
     pub(crate) breaks: Vec<usize>,
     /// Đích nhảy của `continue` (về đầu vòng).
     pub(crate) continue_t: usize,
+    /// **ST-844b**: số `scope:` đang mở khi vào vòng — `break`/`continue` huỷ phần mở thêm.
+    pub(crate) scope_depth: usize,
 }
 
 /// **ST-238 (VD-242, ca 3)** — gom mọi `sym` được bind bởi một pattern (đăng ký biến cấp tệp).

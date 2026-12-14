@@ -534,46 +534,37 @@ impl<'a> Checker<'a> {
                 named,
                 span,
             } => {
-                let sig = match &**callee {
-                    HExpr::Var { sym: Some(id), .. } => self.sig_of(*id).cloned(),
-                    _ => None,
-                };
-                match sig {
-                    Some(sig) if sig.is_async => {
-                        // **ST-844 (ADR-022)**: `spawn` nhận `--tên`; runtime xếp lại theo `FnSig`.
-                        self.kiem_args(&sig, args, named, *span);
-                        Type::TypeRef {
-                            name: "Task".into(),
-                            args: vec![sig.ret],
-                        }
+                // **ST-845b (ADR-023 §5)**: `spawn f(...)` và `spawn obj.m(...)` dùng chung
+                // `kiem_call` — nó đã bọc `Task[ret]` cho hàm/phương thức `async` (kể cả `dyn`).
+                // Chỉ nhận kết quả đúng `Task[T]`; đồng bộ/không phải hàm ⇒ VS0412.
+                if matches!(&**callee, HExpr::Field { .. }) && !named.is_empty() {
+                    self.diag(
+                        MISMATCH,
+                        "`spawn obj.m()` chưa nhận đối số `--tên` — dùng đối số vị trí",
+                        *span,
+                    );
+                    for a in args {
+                        self.kiem_expr(a);
                     }
-                    Some(_) => {
-                        for a in args {
-                            self.kiem_expr(a);
-                        }
-                        // **ST-302b**: phân biệt phương thức `impl` (tên hạ `Ten.m`) với hàm
-                        // cấp tệp để thông điệp đúng chỗ.
-                        let la_phuong_thuc = matches!(
-                            &**callee,
-                            HExpr::Var { name, .. } if name.contains('.')
-                        );
+                    return Type::Error;
+                }
+                let t = self.kiem_call(callee, args, named, *span);
+                match &t {
+                    Type::TypeRef { name, args } if name == "Task" && args.len() == 1 => t,
+                    Type::Error => Type::Error,
+                    _ => {
+                        let la_phuong_thuc = match &**callee {
+                            HExpr::Field { .. } => true,
+                            // Method tĩnh hạ thành `Var` tên `Type.method` — vẫn là phương thức.
+                            HExpr::Var { name, .. } => name.contains('.'),
+                            _ => false,
+                        };
                         let msg = if la_phuong_thuc {
                             "`spawn` chỉ nhận hàm/phương thức `async` (phương thức này không `async`)"
                         } else {
                             "`spawn` chỉ nhận hàm `async` (hàm này không `async`)"
                         };
                         self.diag(MISMATCH, msg, *span);
-                        Type::Error
-                    }
-                    None => {
-                        for a in args {
-                            self.kiem_expr(a);
-                        }
-                        self.diag(
-                            MISMATCH,
-                            "`spawn` cần **tên** hàm `async` cấp tệp (không nhận biểu thức)",
-                            *span,
-                        );
                         Type::Error
                     }
                 }

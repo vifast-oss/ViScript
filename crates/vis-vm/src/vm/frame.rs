@@ -86,6 +86,9 @@ pub(crate) struct Frame {
     pub(crate) iter_base: usize,
     /// **ST-420c (VD-503)**: dữ liệu hiếm (capture/writeback/loop_ends); `None` cho khung thường.
     pub(crate) extras: Option<Box<FrameExtras>>,
+    /// **ST-844b (ADR-022 §3)**: độ sâu scope của owner lúc vào khung — `return`/`?`
+    /// huỷ mọi scope mở thêm bên trong khung này.
+    pub(crate) scope_base: usize,
 }
 
 impl Frame {

@@ -711,6 +711,7 @@ impl<'m> Th<'m> {
                 local_len,
                 iter_base: 0,
                 extras: frame_extras(captured, None),
+                scope_base: 0,
             }],
             st: Vec::with_capacity(16),
             locals,
@@ -746,6 +747,7 @@ impl<'m> Th<'m> {
             local_len: nlocals,
             iter_base: 0,
             extras: frame_extras(captured, writeback),
+            scope_base: 0,
         });
     }
 
@@ -775,6 +777,7 @@ impl<'m> Th<'m> {
             local_len: nlocals,
             iter_base: 0,
             extras: frame_extras(captured, writeback),
+            scope_base: 0,
         });
     }
 

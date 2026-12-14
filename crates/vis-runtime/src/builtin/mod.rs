@@ -27,7 +27,7 @@ pub mod list;
 pub(crate) mod ls;
 pub mod panic;
 pub(crate) mod sig;
-mod task;
+pub(crate) mod task;
 pub(crate) mod value;
 pub(crate) use method::{overflow, pct_moi, pct_nhan_f64};
 

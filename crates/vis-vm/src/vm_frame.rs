@@ -401,8 +401,14 @@ fn run_frame_vm_driver<'m>(
         vm.quota_reset_for_test();
         let mut th = frames.remove(&current).expect("frame hiện tại");
         let outcome = th.exec(vm);
+        // **ST-844b (ADR-022 §3)**: phòng thủ — frame terminal còn scope mở ⇒ huỷ anh em.
+        let owner = {
+            let s = vm.sched.borrow();
+            s.scope_owner()
+        };
         match outcome {
             Ok(v) => {
+                vis_runtime::rt::scope_abort_all(vm, owner, vis_syntax::Span::new(0, 0));
                 if current == 0 {
                     final_value = Some(v);
                     // Không `break`: main xong ⇒ final join các task không ai await.
@@ -416,6 +422,7 @@ fn run_frame_vm_driver<'m>(
                 }
             }
             Err(Abort::Trap(t)) => {
+                vis_runtime::rt::scope_abort_all(vm, owner, vis_syntax::Span::new(0, 0));
                 if current == 0 {
                     trap = Some(t);
                     break;
@@ -437,6 +444,7 @@ fn run_frame_vm_driver<'m>(
                 vm.sched.borrow_mut().frame_task_done(id, Err(wrapped));
             }
             Err(Abort::Ret(v)) => {
+                vis_runtime::rt::scope_abort_all(vm, owner, vis_syntax::Span::new(0, 0));
                 if current == 0 {
                     // `return`/`?` ở `main` vẫn phải final-join các task còn lại (không bỏ).
                     final_value = Some(v);

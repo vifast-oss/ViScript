@@ -441,3 +441,174 @@ fn main() -> ():
         );
     }
 }
+
+/// **ST-845b (ADR-023 §5)** — `spawn d.m()` trên `dyn Trait` (method async) và `spawn h.m()`
+/// static: parity interp ≡ VM, kể cả default async và supertrait.
+#[test]
+fn spawn_dyn_method_parity_hai_duong() {
+    let body = r#"trait Kho:
+    async fn lay(self, n: int) -> int
+
+trait Goc:
+    fn goc(self) -> int
+
+trait Ke: Goc:
+    fn ten(self) -> str
+    async fn cong(self, n: int) -> int:
+        self.goc() + n
+
+type Hop:
+    n: int
+
+impl Kho for Hop:
+    async fn lay(self, n: int) -> int:
+        self.n + n
+
+impl Goc for Hop:
+    fn goc(self) -> int:
+        self.n
+
+impl Ke for Hop:
+    fn ten(self) -> str:
+        "hop"
+
+fn main():
+    let h = Hop(n: 7)
+    let k: dyn Kho = h
+    print(await spawn k.lay(3))
+    print(await spawn h.lay(4))
+    let e: dyn Ke = h
+    print(await spawn e.cong(5))
+"#;
+    let p = tam("st845b-spawn-dyn", body);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, ev) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
+    assert_eq!(ci, 0, "interp: {ei}");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, "10\n11\n12\n");
+    assert_eq!(ov, oi, "hai đường phải khớp");
+}
+
+/// **ST-845b** — `spawn d.m()` với method đồng bộ hoặc method lạ vẫn lỗi tĩnh rõ.
+#[test]
+fn spawn_dyn_method_dong_bo_bao_vs0412() {
+    let body = r#"trait Kho:
+    fn lay(self) -> int
+
+type Hop:
+    n: int
+
+impl Kho for Hop:
+    fn lay(self) -> int:
+        self.n
+
+fn main():
+    let h = Hop(n: 7)
+    let k: dyn Kho = h
+    let t = spawn k.lay()
+    print(await t)
+"#;
+    let p = tam("st845b-sync-err", body);
+    let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+    let tap = format!("{o}{e}");
+    assert_ne!(c, 0, "phải đỏ; TAP: {tap}");
+    assert!(tap.contains("VS0412"), "{tap}");
+}
+
+/// **ST-844b (ADR-022 §3)** — `scope:` join theo thứ tự tạo khi ra bình thường, huỷ anh em
+/// khi `return`/`break` xuyên khối, và giữ giá trị khối; parity interp ≡ VM.
+#[test]
+fn scope_join_huy_parity_hai_duong() {
+    let body = r#"async fn noi(n: int) -> int:
+    print(n)
+    n
+
+fn tra() -> int:
+    scope:
+        spawn noi(9)
+        return 5
+
+fn main():
+    scope:
+        spawn noi(1)
+        spawn noi(2)
+        print("trong")
+    print(tra())
+    for i in 0..2:
+        scope:
+            spawn noi(7)
+            break
+    print("xong")
+"#;
+    let p = tam("st844b-scope", body);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, ev) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
+    assert_eq!(ci, 0, "interp: {ei}");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, "trong\n1\n2\n5\nxong\n");
+    assert_eq!(ov, oi, "hai đường phải khớp");
+}
+
+/// **ST-844b** — khối giá trị `scope:`; con trap ⇒ trap `VS0506`, anh em còn sống bị huỷ,
+/// không chạy tiếp phần sau scope; parity stdout/mã.
+#[test]
+fn scope_gia_tri_va_trap_parity() {
+    let gia_tri = "fn f() -> int:\n    scope:\n        41\n\nfn main():\n    print(f() + 1)\n";
+    let p = tam("st844b-scope-value", gia_tri);
+    let (ci, oi, _) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, _) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
+    assert_eq!((ci, cv), (0, 0));
+    assert_eq!(oi, "42\n");
+    assert_eq!(ov, oi);
+
+    let body = r#"async fn noi(n: int) -> int:
+    print(n)
+    n
+
+async fn hong() -> int:
+    let z = 0
+    1 // z
+
+fn main():
+    scope:
+        spawn noi(1)
+        spawn hong()
+    print("sau")
+"#;
+    let p = tam("st844b-scope-trap", body);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, ev) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
+    assert_ne!(ci, 0, "interp phải trap: {ei}");
+    assert_ne!(cv, 0, "vm phải trap: {ev}");
+    assert!(format!("{oi}{ei}").contains("VS0506"), "{oi}{ei}");
+    assert!(format!("{ov}{ev}").contains("VS0506"), "{ov}{ev}");
+    assert!(
+        !oi.contains("sau"),
+        "phần sau scope không được chạy: {oi:?}"
+    );
+    assert_eq!(oi, ov, "stdout hai đường phải khớp");
+}

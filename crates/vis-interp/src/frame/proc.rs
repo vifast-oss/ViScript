@@ -2,6 +2,7 @@
 //! **ST-274 / VD-255** — continuation stack (`process_work`) của frame evaluator.
 //! Tách từ `frame.rs` cho luật R1 (≤1500 dòng/file). Mọi item dùng chung lấy qua `super`.
 use super::*;
+use crate::builtin::Host;
 use crate::rt::fee::FeeKind;
 
 #[path = "proc_expr.rs"]
@@ -43,6 +44,61 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             let r = frame.pop_val()?;
             let l = frame.pop_val()?;
             let v = crate::ops::bin(op, l, r, span)?;
+            frame.push_val(v);
+            Ok(())
+        }
+        Work::SpawnDyn {
+            base,
+            name,
+            args,
+            named,
+            span,
+        } => {
+            frame.cur().work.push(Work::SpawnDynAfterBase {
+                name,
+                args,
+                named,
+                span,
+            });
+            frame.cur().work.push(Work::Eval(base));
+            Ok(())
+        }
+        Work::SpawnDynAfterBase {
+            name,
+            args,
+            named,
+            span,
+        } => {
+            let names: Vec<String> = named.iter().map(|(n, _)| n.clone()).collect();
+            frame.cur().work.push(args_works(
+                args,
+                named,
+                span,
+                vec![Work::ApplySpawnDyn {
+                    name,
+                    npos: args.len(),
+                    names,
+                    span,
+                }],
+            ));
+            Ok(())
+        }
+        Work::ApplySpawnDyn {
+            name,
+            npos,
+            names,
+            span,
+        } => {
+            if !names.is_empty() {
+                return Err(Abort::Trap(Trap::new(
+                    RT,
+                    "`spawn obj.m()` chưa nhận đối số `--tên`",
+                    span,
+                )));
+            }
+            let (pos, _named_vals) = take_call_args_names(frame, npos, &names)?;
+            let recv = frame.pop_val()?;
+            let v = it.spawn_dyn_method(recv, name, pos, span)?;
             frame.push_val(v);
             Ok(())
         }
@@ -181,11 +237,16 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
         }
         Work::DoReturn => {
             let v = frame.pop_val()?;
-            {
+            // **ST-844b**: `return` xuyên scope ⇒ huỷ mọi scope còn mở của call-frame này.
+            let hs: Vec<u32> = {
                 let cf = frame.cur();
                 cf.last = Some(v);
                 cf.work.clear();
                 cf.loops.clear();
+                cf.scopes.split_off(0)
+            };
+            for h in hs.into_iter().rev() {
+                crate::rt::scope_abort_handle(it, h, Span::new(0, 0));
             }
             Ok(())
         }
@@ -215,6 +276,30 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
         }
 
         // ================= Group A: điều khiển =================
+        // **ST-844b (ADR-022 §3)**: vào `scope:` — mở scope, chạy thân, rồi `ScopeExit`.
+        Work::ScopeEnter { body, span } => {
+            let h = it.sched.borrow_mut().scope_enter();
+            frame.cur().scopes.push(h);
+            append_work(
+                frame.cur(),
+                vec![Work::ExecBlock(body), Work::ScopeExit { span }],
+            );
+            Ok(())
+        }
+        Work::ScopeExit { span } => match crate::rt::scope_exit(it, span) {
+            Ok(()) => {
+                frame.cur().scopes.pop();
+                Ok(())
+            }
+            Err(Abort::Pending(p)) => {
+                frame.cur().work.push(Work::ScopeExit { span });
+                Err(Abort::Pending(p))
+            }
+            Err(e) => {
+                frame.cur().scopes.pop();
+                Err(e)
+            }
+        },
         Work::ExecBlock(body) => {
             append_work(frame.cur(), block_works(body));
             Ok(())
@@ -302,10 +387,12 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
                 LoopKindInit::Loop => LoopKindState::Loop,
             };
             let id = frame.cur().loops.len();
+            let scope_base = frame.cur().scopes.len();
             frame.cur().loops.push(LoopState {
                 kind: k,
                 body,
                 span,
+                scope_base,
             });
             frame.cur().work.push(Work::LoopStep { id });
             Ok(())
@@ -415,12 +502,17 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
                 )));
             }
             let id = cf.loops.len() - 1;
+            let scope_base = cf.loops[id].scope_base;
+            let hs: Vec<u32> = cf.scopes.split_off(scope_base);
             while let Some(w) = cf.work.pop() {
                 if matches!(w, Work::LoopMark { id: m } if m == id) {
                     break;
                 }
             }
             cf.work.push(Work::LoopExit { id });
+            for h in hs.into_iter().rev() {
+                crate::rt::scope_abort_handle(it, h, span);
+            }
             Ok(())
         }
         Work::DoContinue { span } => {
@@ -433,6 +525,8 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
                 )));
             }
             let id = cf.loops.len() - 1;
+            let scope_base = cf.loops[id].scope_base;
+            let hs: Vec<u32> = cf.scopes.split_off(scope_base);
             loop {
                 match cf.work.last() {
                     Some(Work::LoopMark { id: m }) if *m == id => break,
@@ -441,6 +535,9 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
                     }
                     None => break,
                 }
+            }
+            for h in hs.into_iter().rev() {
+                crate::rt::scope_abort_handle(it, h, span);
             }
             Ok(())
         }

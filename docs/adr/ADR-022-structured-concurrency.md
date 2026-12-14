@@ -74,6 +74,27 @@ Không đánh dấu DONE cho đến khi cả ba lát xanh; ST-844 giữ `REVIEW`
 6. Named async args: parity interp ≡ VM; sai tên/thiếu đối số ⇒ lỗi tĩnh như hàm sync.
 7. `scope`: join/huỷ anh em (ST-844b), spawn closure + `VS0508` (ST-844c).
 
+## 6b. Triển khai phase B (`ST-844b`)
+
+- **Sổ scope tập trung** ở `Scheduler`: `scopes` (handle → task con theo thứ tự tạo + `progress`)
+  và `scope_stack` (`owner` → ngăn xếp handle). `owner = frame.current` khi chạy frame, ngược
+  lại `0`. Mọi task tạo qua `Scheduler::tao` được ghi nhận làm con của scope trên cùng ⇒ không
+  sửa từng call-site `spawn`/`$tac_vu`/`$spawn`.
+- **Builtin nội bộ** (không thuộc `API-STD`, cùng khuôn `$kenh`/`$spawn`): `$scope_enter`,
+  `$scope_exit`, `$scope_abort_one`. Không thêm opcode ⇒ giữ `VBC1 = 2`.
+- **Interp recursive**: nhánh `HStmt::Scope` mở scope, chạy khối, `scope_exit` khi `Ctrl::Normal`,
+  `scope_abort_one` khi `Break`/`Continue`/`Abort`.
+- **Interp frame**: `Work::ScopeEnter/ScopeExit`; mỗi `CallFrame` giữ `scopes`, mỗi `LoopState`
+  giữ `scope_base`; `DoReturn`/`DoBreak`/`DoContinue` huỷ scope mở thêm trước khi thoát; frame
+  terminal huỷ mọi scope còn mở.
+- **VM**: codegen `HStmt::Scope` phát `$scope_enter`/`$scope_exit`; `return`/`break`/`continue`
+  phát `$scope_abort_one` đúng số scope từ vị trí nhảy; `Frame.scope_base` + `Return`/`Try` huỷ
+  theo độ sâu; terminal `vm_frame` huỷ phần còn lại.
+- **Huỷ cascade**: `frame_cancel_one(id)` gọi `scope_abort_all_sched(id)` trước khi huỷ task cha.
+- **Nợ tách riêng `ST-844b2`**: tương tác `--workers > 1` (gỡ `exec.pending`, tránh
+  `ap_dung_outcome` đè `Huy`), huỷ scope trong thân worker, và bảo đảm task con của scope trong
+  task con (transitive) đồng nhất giữa hai engine. Không đánh dấu `ST-844` DONE tới khi b2 xong.
+
 ## 7. Rủi ro
 
 | Rủi ro | Giảm thiểu |

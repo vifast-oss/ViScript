@@ -17,6 +17,10 @@ pub mod select;
 pub use frame_test::*;
 pub use ops::*;
 pub use sched::Scheduler;
+pub use sched::{
+    scope_abort_all, scope_abort_all_sched, scope_abort_handle, scope_abort_one, scope_abort_to,
+    scope_exit,
+};
 pub(crate) use sched::{FRAME_CANCEL_BYTES, FRAME_CANCEL_TEST, FRAME_CANCEL_TURNS};
 
 pub use vis_core::reactor::{

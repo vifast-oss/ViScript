@@ -3,6 +3,7 @@
 //! Chuyển **nguyên văn**, không đổi ngữ nghĩa.
 
 use super::*;
+use crate::builtin::Host;
 impl<'a> Interp<'a> {
     /// **ST-314a (hậu-kiểm 2026-11-26)** — giá trị một `const` cấp tệp, **lazy + memo**:
     /// đánh giá phụ thuộc trước, chèn vào `env`, và bắt **chu trình** (`const A = B`, `const B = A`)
@@ -487,6 +488,28 @@ impl<'a> Interp<'a> {
                 // **ST-276**: $spawn nội bộ chỉ mang E_SPAWN, không cộng E_BUILTIN.
                 if let Some(a) = self.charge(crate::rt::fee::FeeKind::Spawn, *span) {
                     return Err(a);
+                }
+                // **ST-845b (ADR-023 §5)**: `spawn obj.m(args)` — receiver + method động.
+                if let HExpr::Field {
+                    base,
+                    name,
+                    optional: false,
+                    ..
+                } = &**callee
+                {
+                    if !named.is_empty() {
+                        return Err(Abort::Trap(Trap::new(
+                            RT,
+                            "`spawn obj.m()` chưa nhận đối số `--tên`",
+                            *span,
+                        )));
+                    }
+                    let recv = self.eval(base)?;
+                    let mut pos = Vec::with_capacity(args.len());
+                    for a in args {
+                        pos.push(self.eval(a)?);
+                    }
+                    return self.spawn_dyn_method(recv, name, pos, *span);
                 }
                 let id = match &**callee {
                     HExpr::Var { sym: Some(id), .. } => Some(*id),

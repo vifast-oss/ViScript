@@ -725,6 +725,30 @@ impl<'g> Emit<'g> {
             } => {
                 // **ST-276**: $spawn nội bộ chỉ mang E_SPAWN (không cộng E_BUILTIN).
                 self.f.charge(FeeKind::Spawn, *span);
+                // **ST-845b (ADR-023 §5)**: `spawn obj.m(args)` — receiver + tên method;
+                // `$spawn_dyn` phân giải `dyn_methods` ở host (interp/VM), không đổi VBC1.
+                if let HExpr::Field {
+                    base,
+                    name,
+                    optional: false,
+                    ..
+                } = &**callee
+                {
+                    if !named.is_empty() {
+                        return Err(CodegenError::Unsupported("spawn-dyn-ten", *span));
+                    }
+                    self.expr(base)?;
+                    let c = self.g.cst_str(name);
+                    self.f.push(Instr::Const(c), *span, 1);
+                    for a in args {
+                        self.expr(a)?;
+                    }
+                    let n = (args.len() + 2) as u16;
+                    let b = self.g.cst_str("$spawn_dyn");
+                    self.f
+                        .push(Instr::CallBuiltin(b, n), *span, 1 - i32::from(n));
+                    return self.net_stack(*span);
+                }
                 let fi = match &**callee {
                     HExpr::Var { name, sym, .. } => match sym {
                         Some(id) if self.g.fmap.contains_key(id) => Some(self.g.fmap[id]),
