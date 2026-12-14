@@ -11315,4 +11315,37 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      không vỡ ngưỡng `BLOCK_COUNT = 31` của `doc-examples`, vẫn qua `vis-docs-check` và SPDX R3).
 - **Bằng chứng**: `vis-docs-check`, `vis-state-check`, `report-check`, `./vis-dev check </dev/null` PASS.
 
+### VD-864 — Công nhận Sóng W2 5 ngôn ngữ (`ST-836..838`, `R163`), đồng bộ `SPEC.md` và cập nhật lộ trình `ST-835` + `ST-839..ST-855` (Agent 0, 2026-12-14)
+
+- **Bối cảnh**: Agent 2 đã hoàn tất trọn Sóng W (`ST-829..834`, `R162`) và chủ động mở rộng tiếp
+  **Sóng W2 (`ST-836..838`, `R163`)** lên **5 ngôn ngữ (`vi`/`en`/`ja`/`zh`/`ko`)** cho chẩn đoán
+  (`Lang::Zh`/`Lang::Ko`, 57 mã + 12 mẫu `MsgId`, `--lang zh|ko`), web (`/zh/`, `/ko/`, tách bạch
+  `web/i18n/<lang>.js` 61 khoá × 5 tệp + cổng build chống hồi quy), `README.{zh,ko}.md`,
+  `docs/{zh,ko}/`, cùng máy chủ dogfood ViScript + SQLite (`web/server/main.vis`). Do `ST-836..838`
+  đã được cấp cho đợt 5 ngôn ngữ, lộ trình `v0.5.1`/Pha 3/Pha 4 cần đánh số lại sạch và bổ sung
+  bài học dogfood thực tế từ `web/server/main.vis`.
+- **Quyết định**:
+  1. **Phê duyệt chính thức Sóng W + W2 (`ST-829..834`, `ST-836..838`)** và đồng bộ `docs/SPEC.md`
+     (§7.1/§9.1 `--lang vi|en|ja|zh|ko`); ghi nhận 2 nợ nhẹ hậu `R163` (`long_help` dịch riêng cho
+     `zh`/`ko` đưa vào `ST-847`; vá `str.escape_html` + hướng dẫn `--grant` trên `web/server/main.vis`
+     và deploy `jp` bản cuối `ff59ca30` đưa vào `ST-840`).
+  2. **Đánh số lại lộ trình trong [`agent/KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md)**
+     không trùng số:
+     - **Sóng B — `v0.5.1` bảo trì lõi (`ST-835`, `ST-839`, `ST-840`)**: CST quick-fix `VS0402` +
+       guard `visup update` (`ST-835`), REPL v2 state bền + preflight `BLOCKED-ENV` (`ST-839`),
+       soundness biên HOF + `ADR-019` + hardening `web/server/main.vis` & deploy `jp` (`ST-840`).
+     - **Pha 3 — Hiệu năng VM & Runtime → `v0.6.0` (`ST-841..ST-846`)**: `str_transform`, direct
+       `derives Json`, `VisMap` sized/hot-path, fused `stream` + key-extractor, tách `fast_exec.rs`
+       đưa R1-mềm về 0 mục, Monomorphic IC / ADR `VBC1 v3` nếu A/B ≥ 10%.
+     - **Pha 4 — Thư viện sản xuất & `v1.0.0` (`ST-847..ST-855`)**: Warning `VS0417`/`VS0418` +
+       `MsgId` 100% + `long_help` `zh`/`ko` (`ST-847`), **HTTP server sản xuất + `http.resp_bytes`
+       phục vụ nhị phân `.wasm`/ảnh trực tiếp từ bài học dogfood `web/server/main.vis`** (`ST-848`),
+       CSPRNG Windows + API di sản (`ST-849`), Streaming I/O (`ST-850`), `std.bit` (`ST-851`),
+       `sqlite.transaction` (`ST-852`), CLI/DevOps (`ST-853`), Testing/Bench (`ST-854`), `v1.0.0`
+       readiness (`ST-855`).
+  3. **Sửa 4 lệch `vis-state-check`** ở `agent/ACTIVE.md:2` và `agent/STATE.md:11` (`1369/ST-834` →
+     `1372/ST-838`, `R162` → `R163`) cùng `agent/ROADMAP.md`.
+- **Bằng chứng**: `vis-state-check` OK, `vis-docs-check` OK, `report-check` PASS (160 báo cáo, 1372 hàng), `./vis-dev check </dev/null` PASS.
+
+
 

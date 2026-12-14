@@ -758,7 +758,7 @@ tệp.vis:dòng:cột: error VS0412: kiểu không khớp
 
 - `dòng`/`cột` 1-based; cột theo scalar; `vis check --json` phát một object JSON nén.
 - Mỗi tệp lỗi cú pháp chỉ báo **một** lỗi đầu (không dồn).
-- `vis explain VSxxxx` giải thích mã; `--lang vi|en|ja`; `--list` in toàn bộ sổ; `--json`.
+- `vis explain VSxxxx` giải thích mã; `--lang vi|en|ja|zh|ko|all`; `--list` in toàn bộ sổ; `--json`.
 
 ### 7.2 Sổ mã
 
@@ -928,7 +928,7 @@ phương thức) là phương thức nội tại của kiểu, không thuộc b�
 
 ```text
 vis --version | vis -V
-vis explain [--json] [--lang vi|en|ja] <VSxxxx> | vis explain --list [--json]
+vis explain [--json] [--lang vi|en|ja|zh|ko|all] <VSxxxx> | vis explain --list [--json]
 vis run -e '<mã>'
 vis run [cờ] <tệp.vis> [-- args…]
 vis <tệp.vis|.vish|.visb> [-- args…]
