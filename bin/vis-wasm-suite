@@ -191,7 +191,7 @@ khong-co-lenh x
 DA_TEP = """\
 use ./util
 fn main():
-    print(cong(4, 6))
+    print(util.cong(4, 6))
 """
 
 CASES = [
