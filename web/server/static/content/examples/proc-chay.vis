@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Tiến trình con trực tiếp (không qua shell): proc.run + proc.run_with (cwd + env).
+# Chạy: ./vis run --no-strict-caps web/server/static/content/examples/proc-chay.vis   (cần cap[Proc])
+use std.map
+use std.proc
+
+fn main(p: cap[Proc]):
+    match proc.run("echo", ["xin chào"], ""):
+        Ok(m):
+            print("code=" + map.get_or(m, "code", "?"))
+            print("ok=" + map.get_or(m, "ok", "?"))
+            print("stdout=" + map.get_or(m, "stdout", "?"))
+        Err(e): print("lỗi run: " + e.message)
+    match proc.run_with("sh", ["-c", "printf '%s:%s' \"$VIS_DEMO\" \"$(pwd)\""], "", ".", {"VIS_DEMO": "42"}):
+        Ok(m):
+            print("code=" + map.get_or(m, "code", "?"))
+            print("stdout=" + map.get_or(m, "stdout", "?"))
+        Err(e): print("lỗi run_with: " + e.message)
+    match proc.run_with("sh", ["-c", "exit 7"], "", ".", {}):
+        Ok(m): print("exit 7 -> code=" + map.get_or(m, "code", "?") + ", ok=" + map.get_or(m, "ok", "?"))
+        Err(e): print("lỗi exit: " + e.message)

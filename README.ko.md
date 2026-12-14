@@ -90,7 +90,7 @@ vis repl
 
 식을 입력해 바로 실행하고, `:type <식>`으로 타입을 보고, `:help`로 명령을 확인하며, `:quit`으로 종료하세요.
 
-**설치 없이 브라우저에서 시도**: `bin/vis-web-build --apply`로 플레이그라운드를 빌드한 뒤 브라우저에서 `web/dist/`를 여세요(플레이그라운드가 탭 안에서 WASM으로 실행되며 [`web/examples.json`](web/examples.json)의 수업이 포함됩니다).
+**설치 없이 브라우저에서 시도**: `bin/vis-web-build --apply`로 플레이그라운드를 빌드한 뒤 브라우저에서 `web/dist/`를 여세요(플레이그라운드가 탭 안에서 WASM으로 실행되며 [`web/server/static/examples.json`](web/server/static/examples.json)의 수업이 포함됩니다).
 
 ### 방법 3 - 완성된 프로젝트 만들기
 
@@ -474,7 +474,7 @@ ok 2 - add_negative
 ## 6. 더 배우기와 문서
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) - ViScript ↔ Python ↔ Rust ↔ TS/JS 상세 참조표.
-- [`web/content/examples/`](web/content/examples/) - 실행 가능한 예제들: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`web/content/examples/README.md`](web/content/examples/README.md).
+- [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제들: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup` 설치, 버전 전환, 서명 검증, 오프라인 사용 전체 안내.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM)와 Python 3, Rust 비교 측정 결과와 재현 방법.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - 공개 안정성 계약 `v0.5.0`(2026-12-13 릴리스; SemVer `0.x`).
@@ -490,7 +490,7 @@ ok 2 - add_negative
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run web/content/examples/xin-chao.vis
+./vis run web/server/static/content/examples/xin-chao.vis
 ```
 
 Windows에서는 이 항목의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 실행하세요(PowerShell은 `./` sh 스크립트를 직접 이해하지 못합니다).
@@ -506,7 +506,7 @@ Windows에서는 이 항목의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 
 - `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.5.0`, 2026-12-13 릴리스), 5계층 DAG 아키텍처, `unsafe` 0개.
 - `vis-host-wasm/` - WASI 러너(`wasm32-wasip1`)용 독립 워크스페이스.
 - `bin/` - 개발 및 릴리스 도구 모음(`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
-- `docs/`, `web/content/examples/`, `test/`, `editors/vscode/` - 사양, 예제, 테스트 모음, VS Code 확장.
+- `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - 사양, 예제, 테스트 모음, VS Code 확장.
 
 PR을 보내기 전에 필수 게이트 `./vis-dev gate --fast`를 실행하고 [`CONTRIBUTING.md`](CONTRIBUTING.md)와 [`AGENTS.md`](AGENTS.md)를 읽으세요. README의 ViScript 블록은 GitHub 임시 강조를 위해 ``python title="ViScript"`` fence를 사용하며([`infra/linguist/`](infra/linguist/) 참조), `python3 test/readme-examples.py`로 자동 검사됩니다.
 

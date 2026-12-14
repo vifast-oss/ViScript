@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Băm/HMAC/hex: so sánh MAC bằng ct_eq, hex round-trip; không thay CSPRNG cho bí mật.
+# Chạy: ./vis run web/server/static/content/examples/crypto-hmac.vis
+use std.crypto
+
+fn main():
+    let rong = crypto.sha256("")
+    print("sha256 rỗng: {rong}")
+    let mac = crypto.hmac_sha256("key", "The quick brown fox jumps over the lazy dog")
+    print("hmac_sha256: {mac}")
+    let cung = crypto.ct_eq(mac, mac)
+    let khac = crypto.ct_eq(mac, "x")
+    print("ct_eq cùng: {cung}")
+    print("ct_eq khác: {khac}")
+    match crypto.hex_encode([0, 16, 255]):
+        Ok(hx):
+            print("hex_encode: {hx}")
+            match crypto.hex_decode(hx):
+                Ok(bs): print("hex_decode: {bs}")
+                Err(e): print("lỗi decode: " + e.message)
+        Err(e): print("lỗi encode: " + e.message)
+    match crypto.sha256_bytes([86, 105]):
+        Ok(h): print("sha256_bytes: {h}")
+        Err(e): print("lỗi sha256_bytes: " + e.message)
+    match crypto.sha512_bytes([86, 105]):
+        Ok(h): print("sha512_bytes dài: {h.len()}")
+        Err(e): print("lỗi sha512_bytes: " + e.message)
+    let h512 = crypto.hmac_sha512("key", "msg")
+    print("hmac_sha512 dài: {h512.len()}")

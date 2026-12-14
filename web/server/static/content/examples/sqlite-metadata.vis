@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Metadata & chẩn đoán SQLite: primary_keys, index_columns, tables, explain,
+# schema_version/user_version/application_id/data_version, database_list.
+# Chạy: ./vis run web/server/static/content/examples/sqlite-metadata.vis
+use std.sqlite
+
+fn hien_thi(nhan: str, xs: list[str]):
+    print("{nhan}: {xs}")
+
+fn main():
+    let h = match sqlite.open_with(":memory:", true, 1000):
+        Ok(h): h
+        Err(e):
+            print("lỗi mở: " + e.message)
+            return
+    match sqlite.execute(h, "CREATE TABLE t (id INTEGER PRIMARY KEY, ten TEXT, diem REAL)", []):
+        Ok(_): ()
+        Err(e): print("lỗi tạo bảng: " + e.message)
+    match sqlite.execute(h, "CREATE INDEX idx_diem ON t(diem)", []):
+        Ok(_): ()
+        Err(e): print("lỗi tạo index: " + e.message)
+    match sqlite.execute(h, "INSERT INTO t VALUES (1, 'An', 8.5)", []):
+        Ok(_): ()
+        Err(e): print("lỗi insert: " + e.message)
+    match sqlite.tables(h):
+        Ok(xs): hien_thi("tables", xs)
+        Err(e): print("lỗi tables: " + e.message)
+    match sqlite.primary_keys(h, "t"):
+        Ok(xs): hien_thi("primary_keys", xs)
+        Err(e): print("lỗi primary_keys: " + e.message)
+    match sqlite.index_columns(h, "idx_diem"):
+        Ok(xs): hien_thi("index_columns", xs)
+        Err(e): print("lỗi index_columns: " + e.message)
+    match sqlite.explain(h, "SELECT * FROM t WHERE diem > ?", [SqlValue.Real(5.0)]):
+        Ok(rs): print("explain rows >= 1: {rs.rows.len() >= 1}, cols >= 1: {rs.columns.len() >= 1}")
+        Err(e): print("lỗi explain: " + e.message)
+    match sqlite.schema_version(h):
+        Ok(v): print("schema_version > 0: {v > 0}")
+        Err(e): print("lỗi schema_version: " + e.message)
+    match sqlite.user_version(h):
+        Ok(v): print("user_version: {v}")
+        Err(e): print("lỗi user_version: " + e.message)
+    match sqlite.application_id(h):
+        Ok(v): print("application_id: {v}")
+        Err(e): print("lỗi application_id: " + e.message)
+    match sqlite.data_version(h):
+        Ok(v): print("data_version >= 0: {v >= 0}")
+        Err(e): print("lỗi data_version: " + e.message)
+    match sqlite.database_list(h):
+        Ok(ds): print("database_list >= 1: {ds.len() >= 1}")
+        Err(e): print("lỗi database_list: " + e.message)
+    match sqlite.close(h):
+        Ok(_): ()
+        Err(e): print("lỗi đóng: " + e.message)

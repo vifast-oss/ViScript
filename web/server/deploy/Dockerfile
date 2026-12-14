@@ -4,7 +4,7 @@
 #
 # Build context do vis-web-deploy.sh chuẩn bị:
 #   vis       - binary release đã build từ repo này
-#   server/   - web/server (main.vis + lib/*.vis)
+#   server/   - web/server (main.vis + lib/*.vis + i18n/*.json; static/ đã có trong dist/)
 #   dist/     - web/dist đã qua vis-web-build
 #
 # Base Ubuntu 24.04 khớp glibc 2.39 của binary build trên host Ubuntu 26.04;

@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Toán bổ sung: abs_int, atan2, ceil/trunc/round, hypot, ln/log2/log10, pi, is_inf.
+# Chạy: ./vis run web/server/static/content/examples/math-bo-sung.vis
+use std.math
+
+fn main():
+    print("abs_int(-7): {math.abs_int(-7)}")
+    let goc = math.atan2(1.0, 1.0)
+    print("atan2(1,1): {goc}")
+    print("ceil(1.2): {math.ceil(1.2)}")
+    print("trunc(-1.8): {math.trunc(-1.8)}")
+    print("round(2.5): {math.round(2.5)}")
+    print("hypot(3,4): {math.hypot(3.0, 4.0)}")
+    print("ln(1): {math.ln(1.0)}")
+    print("log2(8): {math.log2(8.0)}")
+    print("log10(100): {math.log10(100.0)}")
+    let pi = math.pi()
+    print("pi > 3.14: {pi > 3.14}")
+    let vo_cuc = 1.0 / 0.0
+    print("is_inf(1/0): {math.is_inf(vo_cuc)}")
+    print("is_inf(1.0): {math.is_inf(1.0)}")

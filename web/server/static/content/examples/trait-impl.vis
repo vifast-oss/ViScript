@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Trait và impl: trait mô tả năng lực chung; mỗi type tự cài năng lực đó bằng một khối impl Trait for Type.
+# derives Show sinh sẵn cách in bản ghi, không cần viết tay.
+# Chạy: ./vis run web/server/static/content/examples/trait-impl.vis
+
+trait Showable:
+    fn render(self) -> str
+
+type Student derives Show:
+    name: str
+    score: int
+
+type Teacher derives Show:
+    name: str
+    subject: str
+
+impl Showable for Student:
+    fn render(self) -> str:
+        "{self.name} được {self.score} điểm"
+
+impl Showable for Teacher:
+    fn render(self) -> str:
+        "{self.name} dạy môn {self.subject}"
+
+let student: Student = {name: "An", score: 9}
+let teacher: Teacher = {name: "Lan", subject: "Toán"}
+
+# Gọi phương thức qua từng biến.
+print(student.render())
+print(teacher.render())
+
+# In bản ghi nhờ derives Show.
+print(student)
+print(teacher)
+
+# Hàm nhận một giá trị cụ thể rồi gọi phương thức trên đó.
+fn intro_student(h: Student) -> str:
+    "Học sinh: " + h.render()
+
+fn intro_teacher(g: Teacher) -> str:
+    "Giáo viên: " + g.render()
+
+print(intro_student(student))
+print(intro_teacher(teacher))

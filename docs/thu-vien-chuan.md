@@ -18,7 +18,7 @@ thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `ST-525a/VD-619` (`math.signum`/`math.is_finite`/`bytes.from_hex`), `bytes.from_list` ở
 `ST-521c/VD-614`, `regex.escape`/`json.decode_lines` ở `ST-519a` và `str.slice`/`list.slice`
 ở `ST-518a`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
-có test trong `test/std`/`test/conformance` và case smoke ở `test/web/content/examples-smoke.sh`.
+có test trong `test/std`/`test/conformance` và case smoke ở `test/web/server/static/content/examples-smoke.sh`.
 
 ## 1. Dùng thư viện trong 30 giây
 
@@ -165,8 +165,8 @@ Các hàm cùng họ (không trap trừ khi ghi rõ):
 | `str.trim_matches(s, p)` | bỏ lặp `p` ở **cả hai** phía (`"xxabcxx"` ⇒ `"abc"`). |
 | `str.trim_start_matches`/`str.trim_end_matches(s, p)` | như trên, một phía. |
 
-Mẫu đầy đủ: [`../web/content/examples/chuoi-bao-cao.vis`](../web/content/examples/chuoi-bao-cao.vis),
-[`../web/content/examples/chuoi-unicode.vis`](../web/content/examples/chuoi-unicode.vis). Hướng dẫn thực hành: [`xu-ly-chuoi.md`](xu-ly-chuoi.md).
+Mẫu đầy đủ: [`../web/server/static/content/examples/chuoi-bao-cao.vis`](../web/server/static/content/examples/chuoi-bao-cao.vis),
+[`../web/server/static/content/examples/chuoi-unicode.vis`](../web/server/static/content/examples/chuoi-unicode.vis). Hướng dẫn thực hành: [`xu-ly-chuoi.md`](xu-ly-chuoi.md).
 
 ### 4.2. Danh sách, map, set
 
@@ -231,8 +231,8 @@ Bảng bổ sung (cùng họ, đều trả list/map **mới**, không sửa tạ
 | `list.min_float(xs)` / `list.max_float(xs)` | `float?`; rỗng ⇒ `None`; có `NaN` ở **bất kỳ** vị trí ⇒ `None`; bằng nhau giữ phần tử **đầu**. |
 | `map.filter(m, f)` | giữ cặp khi `f(k, v) == true`; trả map mới **giữ thứ tự chèn**; predicate trả không phải `bool` ⇒ trap. |
 
-Mẫu đầy đủ: [`../web/content/examples/danh-sach-nang-cao.vis`](../web/content/examples/danh-sach-nang-cao.vis),
-[`../web/content/examples/thong-ke.vis`](../web/content/examples/thong-ke.vis), [`../web/content/examples/danh-sach.vis`](../web/content/examples/danh-sach.vis).
+Mẫu đầy đủ: [`../web/server/static/content/examples/danh-sach-nang-cao.vis`](../web/server/static/content/examples/danh-sach-nang-cao.vis),
+[`../web/server/static/content/examples/thong-ke.vis`](../web/server/static/content/examples/thong-ke.vis), [`../web/server/static/content/examples/danh-sach.vis`](../web/server/static/content/examples/danh-sach.vis).
 Hướng dẫn thực hành list/map/set (pipeline, sort_by, group_by/frequency, biên, COW, set): [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
 
 ### 4.3. JSON, TOML, CSV, INI
@@ -377,11 +377,11 @@ fn main():
 - TOML: subset bảng/mảng bảng/dotted key/inline table; **date/time chưa hỗ trợ**.
 - INI: biểu diễn phẳng `section.key`, trùng khoá last-wins.
 
-Ví dụ INI parse/encode: [`../web/content/examples/ini-cau-hinh.vis`](../web/content/examples/ini-cau-hinh.vis).
+Ví dụ INI parse/encode: [`../web/server/static/content/examples/ini-cau-hinh.vis`](../web/server/static/content/examples/ini-cau-hinh.vis).
 
-Mẫu: [`../web/content/examples/json-sua.vis`](../web/content/examples/json-sua.vis),
-[`../web/content/examples/csv-tong-hop.vis`](../web/content/examples/csv-tong-hop.vis),
-[`../web/content/examples/toml-config.vis`](../web/content/examples/toml-config.vis).
+Mẫu: [`../web/server/static/content/examples/json-sua.vis`](../web/server/static/content/examples/json-sua.vis),
+[`../web/server/static/content/examples/csv-tong-hop.vis`](../web/server/static/content/examples/csv-tong-hop.vis),
+[`../web/server/static/content/examples/toml-config.vis`](../web/server/static/content/examples/toml-config.vis).
 
 Hướng dẫn thực hành cấu hình (TOML/INI/dotenv, merge, precedence, validate): [`xu-ly-cau-hinh.md`](xu-ly-cau-hinh.md).
 
@@ -425,8 +425,8 @@ fn main():
 ```
 
 Cần `use std.json` khi dùng `json.get_path`. Mẫu chạy thật cho walk/glob/copy/size/write_bytes:
-[`../web/content/examples/tep-walk.vis`](../web/content/examples/tep-walk.vis). Ví dụ JSON:
-[`../web/content/examples/json-cau-hinh.vis`](../web/content/examples/json-cau-hinh.vis) (chạy `--no-strict-caps`).
+[`../web/server/static/content/examples/tep-walk.vis`](../web/server/static/content/examples/tep-walk.vis). Ví dụ JSON:
+[`../web/server/static/content/examples/json-cau-hinh.vis`](../web/server/static/content/examples/json-cau-hinh.vis) (chạy `--no-strict-caps`).
 
 `fs.modified(p)` trả mốc sửa **epoch ms** cho tệp/thư mục thường (symlink/FIFO ⇒ `Err`; trước 1970 trả số âm). `fs.*` trả `Result` — in thẳng để thấy `Ok`/`Err` (chương trình thật match như đoạn trên): `fs.walk(root)` duyệt đệ quy tương đối so root (thư mục kèm `/`, DFS, mỗi cấp sắp theo byte, mục ẩn vẫn gồm), **bỏ symlink bên trong** nhưng **chính root thì theo** (`walk("link")` với `link -> dir` vẫn liệt kê nội dung đích); `fs.glob(root, mau)` lọc danh sách `walk`, sắp theo byte, mẫu không `/` khớp **basename** mọi tầng (`**/` gồm 0 thư mục; `"sub/"` chỉ chọn thư mục; `"sub/**"` gồm cả `sub/`; `"a**b"` ⇒ `Err`). Ví dụ tự tạo cây `demo-fs/`:
 
@@ -519,7 +519,7 @@ fn main():
         Err(e): print(e.message)
 ```
 
-Mẫu: [`../web/content/examples/thoi-gian.vis`](../web/content/examples/thoi-gian.vis). Hướng dẫn thực hành: [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
+Mẫu: [`../web/server/static/content/examples/thoi-gian.vis`](../web/server/static/content/examples/thoi-gian.vis). Hướng dẫn thực hành: [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
 
 ### 4.6. URL, regex, semver
 
@@ -549,9 +549,9 @@ fn main():
 giữ `A-Z a-z 0-9 - . _ ~`; `url.decode(s)` giải mã `%XX` (**không** đổi `+` thành space) và
 `Err` khi `%` hỏng; `url.join(base, rel)` theo RFC 3986 (base không tuyệt đối ⇒ `Err`).
 
-Mẫu: [`../web/content/examples/url-truy-van.vis`](../web/content/examples/url-truy-van.vis),
-[`../web/content/examples/log-analyzer.vis`](../web/content/examples/log-analyzer.vis).
-Ví dụ chạy được: [`../web/content/examples/regex-thuc-te.vis`](../web/content/examples/regex-thuc-te.vis). Hướng dẫn thực hành regex (validate, nhóm bắt, thay `$1`, cờ inline, bẫy ASCII): [`xu-ly-regex.md`](xu-ly-regex.md).
+Mẫu: [`../web/server/static/content/examples/url-truy-van.vis`](../web/server/static/content/examples/url-truy-van.vis),
+[`../web/server/static/content/examples/log-analyzer.vis`](../web/server/static/content/examples/log-analyzer.vis).
+Ví dụ chạy được: [`../web/server/static/content/examples/regex-thuc-te.vis`](../web/server/static/content/examples/regex-thuc-te.vis). Hướng dẫn thực hành regex (validate, nhóm bắt, thay `$1`, cờ inline, bẫy ASCII): [`xu-ly-regex.md`](xu-ly-regex.md).
 
 Hướng dẫn thực hành URL/query + TCP loopback (parse/join, query, echo, timeout): [`xu-ly-url-va-tcp.md`](xu-ly-url-va-tcp.md).
 
@@ -598,16 +598,16 @@ chữ thường**; khác `crypto.sha256/sha512` nhận `str`. `rand.bool()` tr�
 `rand.float()` trả `[0.0, 1.0)` (53 bit mantissa, **không bao giờ** `1.0`) — cả hai vẫn là PRNG
 phi mã hoá, xem cảnh báo ở [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
 
-Mẫu: [`../web/content/examples/bytes-bam.vis`](../web/content/examples/bytes-bam.vis).
-CRC-32 chạy được: [`../web/content/examples/hash-crc32.vis`](../web/content/examples/hash-crc32.vis).
-Ví dụ chạy được: [`../web/content/examples/crypto-hmac.vis`](../web/content/examples/crypto-hmac.vis) (MAC đúng RFC) và [`../web/content/examples/rand-mo-phong.vis`](../web/content/examples/rand-mo-phong.vis). Hướng dẫn thực hành ngẫu nhiên/băm/base64 (seed tất định, HMAC, `ct_eq`, URL-safe): [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
+Mẫu: [`../web/server/static/content/examples/bytes-bam.vis`](../web/server/static/content/examples/bytes-bam.vis).
+CRC-32 chạy được: [`../web/server/static/content/examples/hash-crc32.vis`](../web/server/static/content/examples/hash-crc32.vis).
+Ví dụ chạy được: [`../web/server/static/content/examples/crypto-hmac.vis`](../web/server/static/content/examples/crypto-hmac.vis) (MAC đúng RFC) và [`../web/server/static/content/examples/rand-mo-phong.vis`](../web/server/static/content/examples/rand-mo-phong.vis). Hướng dẫn thực hành ngẫu nhiên/băm/base64 (seed tất định, HMAC, `ct_eq`, URL-safe): [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md).
 
 **CSPRNG** (ADR-015, `VD-765`): `crypto.random_bytes(n)` → `Result[bytes, Error]`,
 `crypto.random_token(n)` → `Result[str, Error]` (base64url không padding, `n` byte ngẫu nhiên),
 `crypto.uuid_v4()` → `Result[str, Error]`; `n` phải trong `1..=65536`, ngoài miền là `Err`
 **dữ liệu**. Nguồn là `/dev/urandom` (Unix, 0 dep, 0 `unsafe`); Windows/WASI trả trap `VS0604`
 trong sóng này. Khác `rand.*` (PRNG tất định, hợp mô phỏng/test): **không** dùng `rand.*` cho
-token/khoá/nonce. Ví dụ: [`../web/content/examples/crypto-ngau-nhien.vis`](../web/content/examples/crypto-ngau-nhien.vis).
+token/khoá/nonce. Ví dụ: [`../web/server/static/content/examples/crypto-ngau-nhien.vis`](../web/server/static/content/examples/crypto-ngau-nhien.vis).
 
 ### 4.8. CLI, môi trường, log, tiến trình
 
@@ -665,10 +665,10 @@ UTF-8 ⇒ `None`), `env.temp_dir()` ⇒ `Result[str, Error]` (đường dẫn t�
 trường tiến trình. `io.eprintln(s)` như `io.eprint` nhưng thêm `\n` và xả stderr.
 
 Cần `use std.json` cho `json.get_path`. Mẫu đầy đủ:
-[`../web/content/examples/args-log.vis`](../web/content/examples/args-log.vis), [`../web/content/examples/cli-chao.vis`](../web/content/examples/cli-chao.vis).
-Ví dụ tiến trình con (cwd/env, exit ≠ 0): [`../web/content/examples/proc-chay.vis`](../web/content/examples/proc-chay.vis).
+[`../web/server/static/content/examples/args-log.vis`](../web/server/static/content/examples/args-log.vis), [`../web/server/static/content/examples/cli-chao.vis`](../web/server/static/content/examples/cli-chao.vis).
+Ví dụ tiến trình con (cwd/env, exit ≠ 0): [`../web/server/static/content/examples/proc-chay.vis`](../web/server/static/content/examples/proc-chay.vis).
 
-Ví dụ môi trường: [`../web/content/examples/env-moi-truong.vis`](../web/content/examples/env-moi-truong.vis). Hướng dẫn thực hành CLI/môi trường/log (`main(argv)`, `args.parse`, `env`, `io`, `proc.run`): [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md).
+Ví dụ môi trường: [`../web/server/static/content/examples/env-moi-truong.vis`](../web/server/static/content/examples/env-moi-truong.vis). Hướng dẫn thực hành CLI/môi trường/log (`main(argv)`, `args.parse`, `env`, `io`, `proc.run`): [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md).
 
 ### 4.9. Toán, hyperbolic và NDJSON tròn vòng
 
@@ -735,15 +735,15 @@ fn main():
     print("Việt".is_alphabetic())
 ```
 
-Ví dụ toán bổ sung: [`../web/content/examples/math-bo-sung.vis`](../web/content/examples/math-bo-sung.vis). Hướng dẫn thực hành số/tiền (chọn int đồng, làm tròn, %, parse, thống kê, tràn): [`xu-ly-so-va-tien.md`](xu-ly-so-va-tien.md).
+Ví dụ toán bổ sung: [`../web/server/static/content/examples/math-bo-sung.vis`](../web/server/static/content/examples/math-bo-sung.vis). Hướng dẫn thực hành số/tiền (chọn int đồng, làm tròn, %, parse, thống kê, tràn): [`xu-ly-so-va-tien.md`](xu-ly-so-va-tien.md).
 
 ### 4.10. SQLite
 
 `sqlite.open(path)` trả `Result[str, Error]` gồm một handle chuỗi; `":memory:"` cho database riêng theo từng connection, còn `open_with(path, tạo_mới, thời_gian_chờ_ms)` chỉnh hai mặc định của `open` (tạo tệp mới và chờ khoá 5 giây).
 `execute(h, sql, params)` chạy DDL/DML và trả **số hàng bị thay đổi** (`CREATE` ⇒ `0`, `INSERT`/`UPDATE`/`DELETE` ⇒ số hàng khớp, không khớp ⇒ `0`); `query(h, sql, params)` trả `RowSet` với `columns` và `rows`, mỗi ô là một `SqlValue` (`Integer`/`Real`/`Text`/`Blob`/`Null`).
 Tham số đặt bằng dấu `?` và truyền theo đúng thứ tự trong `list[SqlValue]` — thiếu hoặc thừa tham số đều là `Err(Error)`; đừng nối chuỗi SQL bằng tay.
-Mẫu đầy đủ (transaction + NULL): [`../web/content/examples/sqlite-giao-dich.vis`](../web/content/examples/sqlite-giao-dich.vis).
-Metadata/chẩn đoán chạy được: [`../web/content/examples/sqlite-metadata.vis`](../web/content/examples/sqlite-metadata.vis).
+Mẫu đầy đủ (transaction + NULL): [`../web/server/static/content/examples/sqlite-giao-dich.vis`](../web/server/static/content/examples/sqlite-giao-dich.vis).
+Metadata/chẩn đoán chạy được: [`../web/server/static/content/examples/sqlite-metadata.vis`](../web/server/static/content/examples/sqlite-metadata.vis).
 `journal_mode(h)` **chỉ đọc** chế độ hiện tại của connection (`memory` với `:memory:`, `delete` với tệp mới) — hàm này không đặt được mode, và ghi `PRAGMA journal_mode = …` cũng bị chặn.
 **Bảng metadata & chẩn đoán** (đều chỉ **đọc**, trả `Result`, không trap):
 
@@ -831,8 +831,8 @@ Hướng dẫn thực hành SQLite (in-memory, transaction, RowSet, metadata, t�
 
 ### 4.11. Net & HTTP — TCP loopback và HTTP client
 
-Mẫu đầy đủ: [`../web/content/examples/mang-echo.vis`](../web/content/examples/mang-echo.vis) (echo) và
-[`../web/content/examples/http-get.vis`](../web/content/examples/http-get.vis) + [`../web/content/examples/http-mock.py`](../web/content/examples/http-mock.py) (HTTP + mock). Hướng dẫn thực hành HTTP client: [`xu-ly-http.md`](xu-ly-http.md).
+Mẫu đầy đủ: [`../web/server/static/content/examples/mang-echo.vis`](../web/server/static/content/examples/mang-echo.vis) (echo) và
+[`../web/server/static/content/examples/http-get.vis`](../web/server/static/content/examples/http-get.vis) + [`../web/server/static/content/examples/http-mock.py`](../web/server/static/content/examples/http-mock.py) (HTTP + mock). Hướng dẫn thực hành HTTP client: [`xu-ly-http.md`](xu-ly-http.md).
 
 `std.net` là TCP thô **chỉ loopback** (`localhost`, `127.0.0.0/8`, `::1`) qua `cap[Net]`; thiếu
 host/cap ⇒ trap `VS0604`, lỗi mạng ⇒ `Err(Error)`. Tay cầm là chuỗi mờ `"C<n>"` (kết nối) /
@@ -895,7 +895,7 @@ Tên đầy đủ của các biến thể timeout/ghi đè:
 percent-decode, header khoá thường) và trả `HttpResp` dựng bằng `http.resp(status, headers, body)`.
 Một yêu cầu một kết nối, không TLS/keep-alive/chunked; trần header 64 KiB (431), body 8 MiB (413),
 timeout đọc 5 s (408), handler trap ⇒ 500 rồi tiếp tục. Cần `cap[Net]`; WASI ⇒ `VS0604`. Ví dụ:
-[`../web/content/examples/http-server.vis`](../web/content/examples/http-server.vis); hướng dẫn:
+[`../web/server/static/content/examples/http-server.vis`](../web/server/static/content/examples/http-server.vis); hướng dẫn:
 [`xu-ly-http.md`](xu-ly-http.md) §8.
 
 `http.get_json(url)` ghép `http.get` + `json.decode` một bước: 2xx ⇒ decode **strict** ⇒
@@ -935,19 +935,19 @@ fn main():
 
 | Việc | Công thức | Ví dụ |
 |---|---|---|
-| Đọc cấu hình JSON | `fs.read_json` + `json.get_path` + `??` | `web/content/examples/json-cau-hinh.vis` |
-| Ghi cấu hình an toàn | `fs.write_json` (compact, từ chối NaN) | `web/content/examples/json-cau-hinh.vis` |
-| Sửa JSON theo đường dẫn | `json.set_path`/`remove_path`; khoá chứa `.` ⇒ `set_pointer`/`remove_pointer` | `web/content/examples/json-duong-dan.vis` |
-| Ghép đường dẫn | `path.join_all([...])` | `web/content/examples/duong-dan.vis` |
-| Nhóm và đếm | `list.group_by` / `list.frequency` / `map.get` | `web/content/examples/thong-ke.vis` |
-| Làm sạch/tách chuỗi | `str.trim` + `str.split_once` | `web/content/examples/chuoi-bao-cao.vis` |
-| Chia theo điều kiện | `list.partition(xs, p)` | `web/content/examples/thong-ke.vis` |
-| CSV có ngoặc kép | `csv.parse` / `csv.encode` | `web/content/examples/csv-tong-hop.vis` |
-| URL + query | `url.parse_query` / `url.build_query` | `web/content/examples/url-truy-van.vis` |
-| Băm/mã hoá | `crypto.sha256` / `base64.encode_str` | `web/content/examples/bytes-bam.vis` |
-| Mốc UTC + khoảng | `time.from_utc` / `format_duration` | `web/content/examples/thoi-gian.vis` |
-| Đọc map an toàn | `map.get(m, k)` → `V?` (vắng ⇒ `None`), hoặc `?? mặc-định` | `web/content/examples/thong-ke.vis` |
-| Dọn thư mục tạm | `fs.mkdir_all` + `fs.remove_dir` (rỗng) / `fs.remove_all` (đệ quy) | `web/content/examples/don-thu-muc.vis` |
+| Đọc cấu hình JSON | `fs.read_json` + `json.get_path` + `??` | `web/server/static/content/examples/json-cau-hinh.vis` |
+| Ghi cấu hình an toàn | `fs.write_json` (compact, từ chối NaN) | `web/server/static/content/examples/json-cau-hinh.vis` |
+| Sửa JSON theo đường dẫn | `json.set_path`/`remove_path`; khoá chứa `.` ⇒ `set_pointer`/`remove_pointer` | `web/server/static/content/examples/json-duong-dan.vis` |
+| Ghép đường dẫn | `path.join_all([...])` | `web/server/static/content/examples/duong-dan.vis` |
+| Nhóm và đếm | `list.group_by` / `list.frequency` / `map.get` | `web/server/static/content/examples/thong-ke.vis` |
+| Làm sạch/tách chuỗi | `str.trim` + `str.split_once` | `web/server/static/content/examples/chuoi-bao-cao.vis` |
+| Chia theo điều kiện | `list.partition(xs, p)` | `web/server/static/content/examples/thong-ke.vis` |
+| CSV có ngoặc kép | `csv.parse` / `csv.encode` | `web/server/static/content/examples/csv-tong-hop.vis` |
+| URL + query | `url.parse_query` / `url.build_query` | `web/server/static/content/examples/url-truy-van.vis` |
+| Băm/mã hoá | `crypto.sha256` / `base64.encode_str` | `web/server/static/content/examples/bytes-bam.vis` |
+| Mốc UTC + khoảng | `time.from_utc` / `format_duration` | `web/server/static/content/examples/thoi-gian.vis` |
+| Đọc map an toàn | `map.get(m, k)` → `V?` (vắng ⇒ `None`), hoặc `?? mặc-định` | `web/server/static/content/examples/thong-ke.vis` |
+| Dọn thư mục tạm | `fs.mkdir_all` + `fs.remove_dir` (rỗng) / `fs.remove_all` (đệ quy) | `web/server/static/content/examples/don-thu-muc.vis` |
 
 ## 6. Lỗi thường gặp
 
@@ -1053,6 +1053,6 @@ Trong lúc chờ, `vis explain --lang vi|en|ja` là đường tra cứu **đã c
 
 - Chữ ký đầy đủ: [`../agent/API-STD.txt`](../agent/API-STD.txt) (một dòng `tên<TAB>chữ ký`).
 - Bảng biên/ngữ nghĩa: [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
-- Ví dụ chạy thật: [`../web/content/examples/README.md`](../web/content/examples/README.md).
+- Ví dụ chạy thật: [`../web/server/static/content/examples/README.md`](../web/server/static/content/examples/README.md).
 - Đặc tả ngôn ngữ: [`SPEC.md`](SPEC.md); từ vựng/mã lỗi: [`SPEC-lex.md`](SPEC-lex.md).
 - Giải thích mã: `vis explain VSxxxx [--lang vi|en|ja]`.

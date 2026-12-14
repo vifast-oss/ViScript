@@ -87,7 +87,7 @@ fn main():
 
 Biên: `n` ngoài `1..=65536` là `Err` **dữ liệu** (không trap). Windows/WASI chưa có nguồn trong
 sóng này ⇒ trap `VS0604`; đừng hạ cấp về `rand.*`. Ví dụ chạy được:
-[`../web/content/examples/crypto-ngau-nhien.vis`](../web/content/examples/crypto-ngau-nhien.vis).
+[`../web/server/static/content/examples/crypto-ngau-nhien.vis`](../web/server/static/content/examples/crypto-ngau-nhien.vis).
 
 ## 4. Băm dữ liệu: `crypto.sha256`, `sha512`
 

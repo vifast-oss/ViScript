@@ -12,7 +12,7 @@
 | 3 | [CLIリファレンス](cli.md) | 全`vis`コマンドと`--lang`／ケーパビリティフラグ |
 | 4 | [標準ライブラリ概要](stdlib-overview.md) | 27モジュール／419関数の地図 |
 
-インストールなしでブラウザでも試せます。[プレイグラウンド](https://viscript.vifast.org/ja/playground.html)は
+インストールなしでブラウザでも試せます。[プレイグラウンド](https://viscript.vifast.org/ja/playground)は
 同じ言語をWebAssemblyで実行し、日本語の診断を表示します。
 
 規範的な仕様は[`../SPEC.md`](../SPEC.md)（および字句仕様[`../SPEC-lex.md`](../SPEC-lex.md)）です。

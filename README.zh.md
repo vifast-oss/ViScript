@@ -88,7 +88,7 @@ vis repl
 
 输入表达式即可立即运行；用 `:type <表达式>` 查看类型，`:help` 查看命令，`:quit` 退出。
 
-**无需安装，在浏览器中试用**：用 `bin/vis-web-build --apply` 打包 playground，然后在浏览器打开 `web/dist/`（playground 在标签页内运行 WASM，并内置 [`web/examples.json`](web/examples.json) 中的课程）。
+**无需安装，在浏览器中试用**：用 `bin/vis-web-build --apply` 打包 playground，然后在浏览器打开 `web/dist/`（playground 在标签页内运行 WASM，并内置 [`web/server/static/examples.json`](web/server/static/examples.json) 中的课程）。
 
 ### 方式 3--创建一个完整项目
 
@@ -409,7 +409,7 @@ ok 2 - add_negative
 
 各模块要点（凝缩）：`std.fs` 含 read_json/write_json、remove_dir/remove_all 等文件与目录操作；`std.str` 在 Unicode 标量上做 `slice` 并提供 `parse_*_or` 回退解析；`std.list`/`std.map` 提供 `insert`、`dedup`、`sum_by`、`reduce`、`slice`、`invert`、`from_entries` 等集合操作；`std.json` 提供 NDJSON 与 `get_path`/`set_path`/`merge_patch` 等助手；`std.http` 支持 HTTP/1.1 keep-alive 与 HTTP/2、TLS、`gzip` 及 `serve`；`std.time` 输出 UTC ISO-8601 并支持自定义 `format` 与 `parse_duration`；`std.crypto` 提供 SHA-256/SHA-512、HMAC、恒时比较与随机令牌（随机函数仅 Unix 宿主可用，Windows 以 `VS0604` 拒绝）；`std.regex` 经 `regex-lite` 提供查找、捕获组与替换；`std.proc` 仅以 argv 方式运行外部程序。完整函数签名见仓库 `agent/API-STD.txt`（共 419 个函数、27 个模块）。
 
-延伸阅读：[`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md)、[`web/content/examples/`](web/content/examples/) 与 [`web/content/examples/README.md`](web/content/examples/README.md)、[`docs/VISUP.md`](docs/VISUP.md)、[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)、[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)（`v0.5.0` 公开稳定契约，2026-12-13 发行）、[`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)、[`editors/vscode/README.md`](editors/vscode/README.md)。
+延伸阅读：[`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md)、[`web/server/static/content/examples/`](web/server/static/content/examples/) 与 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)、[`docs/VISUP.md`](docs/VISUP.md)、[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)、[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)（`v0.5.0` 公开稳定契约，2026-12-13 发行）、[`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)、[`editors/vscode/README.md`](editors/vscode/README.md)。
 
 ---
 
@@ -420,7 +420,7 @@ ok 2 - add_negative
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run web/content/examples/xin-chao.vis
+./vis run web/server/static/content/examples/xin-chao.vis
 ```
 
 在 Windows 上，本节的 `sh` 命令请在 **Git Bash** 或 **WSL** 中运行（PowerShell 无法直接执行 `./` 形式的 sh 脚本）。
@@ -436,7 +436,7 @@ cd ViScript
 - `crates/`--主工作区中的 24 个 Rust crate（`0.5.0`，2026-12-13 发行），五层 DAG 架构，0 个 `unsafe`。
 - `vis-host-wasm/`--WASI 运行器（`wasm32-wasip1`）的独立工作区。
 - `bin/`--开发与发行工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
-- `docs/`、`web/content/examples/`、`test/`、`editors/vscode/`--规范、示例、测试集与 VS Code 扩展。
+- `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/`--规范、示例、测试集与 VS Code 扩展。
 
 提交 PR 前，请运行必过门禁 `./vis-dev gate --fast`，并阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`AGENTS.md`](AGENTS.md)。README 中的 ViScript 代码块使用带标题的围栏 `python title="ViScript"` 以便 GitHub 临时高亮，并由 `python3 test/readme-examples.py` 自动检查。
 

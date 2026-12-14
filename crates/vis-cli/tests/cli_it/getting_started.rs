@@ -17,7 +17,7 @@ fn getting_started_du_lieu_dung_duoc_ngay() {
         "install.ps1",
         "vis run chao.vis",
         "Xin chào, ViScript!",
-        "web/content/examples/xin-chao.vis",
+        "web/server/static/content/examples/xin-chao.vis",
         "Mã thoát",
         "--no-strict-caps",
     ] {

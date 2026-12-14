@@ -175,7 +175,7 @@ fn main():
 - `--sqlite-debug` in banner phiên bản SQLite + thông điệp thô; `--explain-perms` báo rò
   connection khi kết thúc phiên.
 - Sandbox/authorizer chặn `ATTACH`/`VACUUM INTO` ra ngoài phạm vi; xem
-  [`../web/content/examples/etl-sqlite.vis`](../web/content/examples/etl-sqlite.vis) cho luồng CSV → SQLite.
+  [`../web/server/static/content/examples/etl-sqlite.vis`](../web/server/static/content/examples/etl-sqlite.vis) cho luồng CSV → SQLite.
 
 ```bash
 vis run --no-strict-caps etl.vis     # học/ETL với tệp DB cục bộ

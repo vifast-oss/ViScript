@@ -11,7 +11,7 @@ use ./markdown
 use ./util
 
 pub fn duong_md(static_dir: str, p: str) -> str:
-    if not p.ends_with(".html") or not p.contains("/guide/"):
+    if not p.contains("/guide/"):
         return ""
     let lang = ngon_ngu_trang(p)
     var rel = p
@@ -20,7 +20,9 @@ pub fn duong_md(static_dir: str, p: str) -> str:
     let dau = tim(rel, "/guide/")
     if dau < 0:
         return ""
-    let slug = str.slice(rel, dau + 7, rel.len() - 5)
+    var slug = str.slice(rel, dau + 7, rel.len())
+    if slug.ends_with(".html"):
+        slug = str.slice(slug, 0, slug.len() - 5)
     if slug == "" or slug.contains("/"):
         return ""
     static_dir + "/content/" + lang + "/guide/" + slug + ".md"

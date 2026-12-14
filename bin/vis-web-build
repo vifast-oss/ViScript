@@ -19,12 +19,13 @@
 #      (w1-spike-design.md chưa quyết strip hay giữ). Khi chốt, thêm đúng một bước
 #      tùy chọn tại đây (ví dụ wasm-tools strip) kèm đo lại gzip trước/sau và ghi vào
 #      nhật ký; ở bản nháp này KHÔNG thực hiện strip.
-#   6. Kiểm + sinh examples.json (lessons-design.md §3.3 bước 2–3): đọc web/examples.json,
-#      kiểm cứng (id duy nhất/kebab, source = web/content/examples/<id>.vis tồn tại, code bằng từng byte
-#      với tệp nguồn, use nằm trong allowlist thuần bộ nhớ, code ≤ 64 KiB, topic đúng enum,
-#      level 1..5, title/description không rỗng) rồi sinh dist/examples.json từ web/content/examples/.
-#   7. Lắp web/dist/: tĩnh của web/ + vendor/ + guide/ (trang hướng dẫn tĩnh nếu có)
-#      + content/ (markdown theo ngữ nếu có) + wasm <sha8> + playground.json của dist
+#   6. Kiểm + sinh examples.json (lessons-design.md §3.3 bước 2–3): đọc
+#      web/server/static/examples.json, kiểm cứng (id duy nhất/kebab, source =
+#      web/server/static/content/examples/<id>.vis tồn tại, code bằng từng byte với tệp nguồn,
+#      use nằm trong allowlist thuần bộ nhớ, code ≤ 64 KiB, topic đúng enum, level 1..5,
+#      title/description không rỗng) rồi sinh dist/examples.json.
+#   7. Lắp web/dist/: toàn bộ web/server/static/ (HTML/CSS/JS, brand, vendor, guide, ngữ,
+#      content, examples*.json) + wasm <sha8> + playground.json của dist
 #      (ghi thêm wasmUrl trỏ tới assets/vis-wasm-run-<sha8>.wasm).
 #   8. node --check mọi JS trong dist (app.js, worker.js, vendor/wasi-shim/*.js) qua bản
 #      chép tạm .mjs; thiếu node thì cảnh báo và bỏ qua chứ không dừng đóng gói.
@@ -57,8 +58,8 @@ if [ "$MODE" = dry-run ]; then
   plan "cargo build --release --target wasm32-wasip1 --manifest-path vis-host-wasm/Cargo.toml"
   plan "SHA8=\$(sha256sum $WASM_SRC | cut -c1-8)  # đặt tên assets/vis-wasm-run-<sha8>.wasm"
   plan "# TODO strip name section: chưa chốt — xem chú thích đầu file, bước này bị bỏ qua"
-  plan "python3: kiểm web/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ web/content/examples/"
-  plan "lắp web/dist/: index.html playground.html style.css app.js worker.js playground.js mini-game.js repl.js highlight.js vendor/ brand/ + guide/ nếu có + content/ nếu có + wasm <sha8> + playground.json (ghi thêm wasmUrl)"
+  plan "python3: kiểm web/server/static/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ web/server/static/content/examples/"
+  plan "lắp web/dist/: toàn bộ web/server/static/ + wasm <sha8> + playground.json (ghi thêm wasmUrl)"
   plan "node --check (qua bản chép .mjs tạm): dist/app.js dist/worker.js dist/playground.js dist/mini-game.js dist/repl.js dist/highlight.js dist/vendor/wasi-shim/*.js"
   plan "cổng ngân sách: gzip -9 của wasm đích <= 2097152 B"
   plan "unset CARGO_TARGET_DIR  # artifact đích là đường canonical của workspace"
@@ -100,12 +101,9 @@ esac
 rm -rf "$DIST"
 mkdir -p "$DIST/assets"
 
-cp web/index.html web/playground.html web/style.css web/app.js web/worker.js web/playground.js web/mini-game.js web/repl.js web/highlight.js web/nav.js web/i18n.js web/install-tabs.js web/lang-detect.js web/robots.txt web/sitemap.xml "$DIST/"
-for d in en ja zh ko; do if [ -d "web/$d" ]; then cp -r "web/$d" "$DIST/$d"; fi; done
-if [ -f web/examples-i18n.json ]; then cp web/examples-i18n.json "$DIST/"; fi
-cp -r web/vendor web/brand "$DIST/"
-if [ -d web/guide ]; then cp -r web/guide "$DIST/guide"; fi
-if [ -d web/content ]; then cp -r web/content "$DIST/content"; fi
+SRC="$ROOT/web/server/static"
+test -d "$SRC" || { echo "thiếu $SRC" >&2; exit 3; }
+cp -r "$SRC/." "$DIST/"
 cp "$WASM_SRC" "$DIST/assets/vis-wasm-run-$SHA8.wasm"
 # **VD-588**: đích không được là symlink và sha bản chép phải khớp bản vừa build —
 # chặn đường đóng băng artifact cũ qua symlink trong cây nguồn.
@@ -146,13 +144,13 @@ for html in dist.rglob("*.html"):
 print(f"# i18n: {len(data)} ngôn ngữ × {len(base)} khóa, nhúng vào HTML")
 PY
 
-# Kiểm + sinh dist/examples.json từ web/content/examples/ (fail cứng khi nguồn lệch, xem lessons-design §3.3).
+# Kiểm + sinh dist/examples.json từ web/server/static/content/examples/ (fail cứng khi nguồn lệch, xem lessons-design §3.3).
 python3 - "$ROOT" "$DIST/examples.json" <<'PY'
 import json, pathlib, re, sys
 
 root = pathlib.Path(sys.argv[1])
 out_path = sys.argv[2]
-src_path = root / "web" / "examples.json"
+src_path = root / "web" / "server" / "static" / "examples.json"
 entries = json.loads(src_path.read_text(encoding="utf-8"))
 
 TOPICS = {"in", "bien", "ham", "list", "chuoi", "dieu-kien", "du-lieu", "map", "cau-hinh", "tong-hop"}
@@ -171,14 +169,14 @@ for e in entries:
     if lid in seen:
         fail("id trùng")
     seen.add(lid)
-    if e.get("source") != f"web/content/examples/{lid}.vis":
-        fail("source phải là web/content/examples/<id>.vis")
+    if e.get("source") != f"web/server/static/content/examples/{lid}.vis":
+        fail("source phải là web/server/static/content/examples/<id>.vis")
     src_file = root / e["source"]
     if not src_file.is_file():
         fail(f"thiếu tệp nguồn {e['source']}")
     code = src_file.read_text(encoding="utf-8")
     if e.get("code") is not None and e["code"] != code:
-        fail("code trong web/examples.json lệch từng byte với web/content/examples/ — sửa lại nguồn")
+        fail("code trong web/server/static/examples.json lệch từng byte với content/examples/ — sửa lại nguồn")
     if len(code.encode("utf-8")) > 64 * 1024:
         fail("code vượt 64 KiB UTF-8")
     if e.get("topic") not in TOPICS:
@@ -211,11 +209,11 @@ for e in entries:
 pathlib.Path(out_path).write_text(
     json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
 )
-print(f"# examples.json: {len(result)} bài, đã kiểm và sinh từ web/content/examples/")
+print(f"# examples.json: {len(result)} bài, đã kiểm và sinh từ web/server/static/content/examples/")
 PY
 
 # playground.json của dist: bản cấu hình của repo + wasmUrl do build ghi.
-python3 - "$ROOT/web/playground.json" "$DIST/playground.json" "assets/vis-wasm-run-$SHA8.wasm" <<'PY'
+python3 - "$ROOT/web/server/static/playground.json" "$DIST/playground.json" "assets/vis-wasm-run-$SHA8.wasm" <<'PY'
 import json, pathlib, sys
 cfg = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
 cfg["wasmUrl"] = sys.argv[3]
@@ -234,7 +232,7 @@ find "$DIST" -type f \( -name '*.json' -o -name '*.txt' \) -exec sh -c '
 
 # Kiểm cú pháp JS trong dist (node --check qua bản chép .mjs; thiếu node thì cảnh báo bỏ qua).
 if command -v node >/dev/null 2>&1; then
-  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/install-tabs.js" "$DIST/lang-detect.js" "$DIST/guide/tra-cuu.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/en/*.js "$DIST"/ja/*.js; do
+  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/install-tabs.js" "$DIST/lang-detect.js" "$DIST/guide/reference.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/en/*.js "$DIST"/ja/*.js; do
     [ -e "$f" ] || continue
     tmp="$(mktemp "${TMPDIR:-/tmp}/vis-web-check-XXXXXX.mjs")"
     cp "$f" "$tmp"
@@ -262,7 +260,9 @@ for html in dist.rglob("*.html"):
             continue
         target = (dist / p.lstrip("/")) if p.startswith("/") else (html.parent / p)
         try:
-            ok = target.resolve().is_file() or (target.is_dir() and (target / "index.html").is_file())
+            ok = (target.resolve().is_file()
+                  or pathlib.Path(str(target) + ".html").is_file()
+                  or (target.is_dir() and (target / "index.html").is_file()))
         except OSError:
             ok = False
         if not ok:
@@ -375,7 +375,7 @@ EN_STOP = re.compile(
     re.I,
 )
 for lang in ("ja", "zh", "ko"):
-    for html in (root / "web" / lang).rglob("*.html"):
+    for html in (root / "web" / "server" / "static" / lang).rglob("*.html"):
         text = html.read_text(encoding="utf-8")
         for lab in LABELS:
             for m in re.finditer(r">" + re.escape(lab) + r"</button>", text):
@@ -418,7 +418,7 @@ ALLOW = ("Tiếng Việt", "Xin chào", "không chia", "tổng", "tròn", "vuôn
          "nhân", "tần suất", "kết quả", "đã tạo", "tác vụ", "bản gốc", "SinhVien",
          "Bắc", "Nam", "giỏi", "khá", "điểm", "lỗi", "Thành tiền", "Thành")
 for lang in ("en", "ja", "zh", "ko"):
-    for html in (root / "web" / lang).rglob("*.html"):
+    for html in (root / "web" / "server" / "static" / lang).rglob("*.html"):
         text = html.read_text(encoding="utf-8")
         text = re.sub(r"<script.*?</script>", "", text, flags=re.S)
         text = re.sub(r"<pre.*?</pre>", "", text, flags=re.S)

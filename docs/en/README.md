@@ -13,7 +13,7 @@ New here? Follow this order:
 | 4 | [Standard library overview](stdlib-overview.md) | Map of the 27 modules / 419 functions |
 
 You can also try everything in the browser without installing anything:
-the [playground](https://viscript.vifast.org/en/playground.html) runs the
+the [playground](https://viscript.vifast.org/en/playground) runs the
 same language in WebAssembly, with diagnostics in English.
 
 The normative specification is [`../SPEC.md`](../SPEC.md) (and the lexical

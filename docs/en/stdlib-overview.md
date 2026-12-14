@@ -5,7 +5,7 @@
 
 Release `v0.5.0` froze the public standard-library API at **419 functions in
 27 modules**. The full signature list is generated into `agent/API-STD.txt`
-in the repository, and the web [reference page](https://viscript.vifast.org/en/guide/reference.html)
+in the repository, and the web [reference page](https://viscript.vifast.org/en/guide/reference)
 renders it with a filter box.
 
 Modules group the `std.*` namespace: arguments, collections, strings,

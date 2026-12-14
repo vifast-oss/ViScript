@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Báo cáo lớp học - filter + map + ?? + match + ? trong một pipeline có nghĩa.
+# Chạy: ./vis run web/server/static/content/examples/bao-cao-lop.vis  (hoặc thêm --vm --no-cache để so hai engine).
+use std.list
+use std.str
+
+type Student:
+    name: str
+    score: int?
+
+fn grade(d: int) -> str:
+    if d >= 9:
+        "giỏi"
+    elif d >= 7:
+        "khá"
+    elif d >= 5:
+        "trung bình"
+    else:
+        "yếu"
+
+fn check_score(d: int, name: str) -> Result[int, str]:
+    if d < 0 or d > 10:
+        Err("điểm ngoài 0..10 cho {name}: {d}")
+    else:
+        Ok(d)
+
+fn passed(student: Student) -> bool:
+    match student.score:
+        Some(d):
+            d >= 5
+        None:
+            false
+
+fn describe(student: Student) -> str:
+    match student.score:
+        Some(d):
+            let fallback = student.score ?? -1
+            "{student.name}: {d} điểm ({grade(d)}) [?? thay cho giá trị: {fallback}]"
+        None:
+            "{student.name}: vắng mặt"
+
+fn report(students: list[Student]) -> Result[str, str]:
+    if students.len() == 0:
+        return Err("danh sách trống")
+
+    # Kiểm tra mọi điểm trước, dùng `?` để thoát sớm khi có lỗi.
+    for student in students:
+        match student.score:
+            Some(d):
+                let checked = check_score(d, student.name)?
+                ()
+            None:
+                ()
+
+    var total = 0
+    var with_score = 0
+    var absent = 0
+    var passed_students = students.filter(passed)
+    let details = students.map(describe)
+
+    var scores: list[int] = []
+    for student in students:
+        match student.score:
+            Some(d):
+                scores.push(d)
+                total += d
+                with_score += 1
+            None:
+                absent += 1
+
+    let average = if with_score == 0: 0 else: total // with_score
+    let lowest = if scores.len() == 0: 0 - 1 else: list.sort(scores)[0]
+    let highest = if scores.len() == 0: 0 - 1 else: list.sort(scores)[scores.len() - 1]
+
+    var lines: list[str] = details
+    lines.push("----------------------------")
+    lines.push("sĩ số: {students.len()}, có điểm: {with_score}, vắng: {absent}")
+    lines.push("đạt (>=5): {passed_students.len()}")
+    lines.push("điểm trung bình: {average} | thấp nhất: {lowest} | cao nhất: {highest}")
+    Ok(str.join(lines, "\n"))
+
+fn main():
+    let a: Student = {name: "An", score: Some(9)}
+    let b: Student = {name: "Bình", score: None}
+    let c: Student = {name: "Chi", score: Some(6)}
+    let d: Student = {name: "Dũng", score: Some(4)}
+    let e: Student = {name: "Em", score: Some(8)}
+    let students: list[Student] = [a, b, c, d, e]
+
+    match report(students):
+        Ok(r):
+            print(r)
+        Err(error):
+            print("lỗi báo cáo: {error}")

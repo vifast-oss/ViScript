@@ -87,7 +87,7 @@ fn la_trang_chu(p: str) -> bool:
      "/ko", "/ko/", "/ko/index.html"].contains(p)
 
 fn la_trang_tour(p: str) -> bool:
-    p.ends_with("/guide/tour.html") or p == "/guide/tour.html"
+    p.ends_with("/guide/tour") or p.ends_with("/guide/tour.html")
 
 # Chèn code vào placeholder rỗng. Chỉ thay đúng chuỗi placeholder để không đụng
 # widget đã có template riêng (hero trang chủ dùng `<template class="pg-source">`).

@@ -5,7 +5,7 @@
 
 릴리스 `v0.5.0`은 공개 표준 라이브러리 API를 **27개 모듈의 419개 함수**로
 동결했습니다. 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며,
-웹 [참조 페이지](https://viscript.vifast.org/en/guide/reference.html)는
+웹 [참조 페이지](https://viscript.vifast.org/en/guide/reference)는
 필터 상자와 함께 이를 렌더링합니다.
 
 모듈들은 `std.*` 네임스페이스를 그룹화합니다: 인수, 컬렉션, 문자열,

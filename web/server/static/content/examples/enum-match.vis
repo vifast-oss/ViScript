@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Enum và match có điều kiện: mỗi hình là một variant; match chọn nhánh theo variant, có cả guard `if` và nhánh mặc định.
+# Điểm dễ sai: dựng variant không dữ liệu phải viết Shape.Empty (viết bare Empty khi dựng sẽ lỗi lúc chạy),
+# còn trong pattern thì viết bare: Empty.
+# Chạy: ./vis run web/server/static/content/examples/enum-match.vis
+
+enum Shape:
+    Circle(r: float)
+    Rect(length: float, width: float)
+    Empty
+
+fn area(s: Shape) -> float:
+    match s:
+        Circle(r): 3.14 * r * r
+        Rect(length, width): length * width
+        Empty: 0.0
+
+print(area(Circle(2.0)))
+print(area(Rect(3.0, 2.0)))
+print(area(Shape.Empty))
+
+fn describe(s: Shape) -> str:
+    match s:
+        Circle(r) if r > 10.0: "tròn lớn (r={r})"
+        Circle(r): "tròn nhỏ (r={r})"
+        Rect(length, width) if length == width: "vuông {length} x {width}"
+        Rect(length, width): "chữ nhật {length} x {width}"
+        Empty: "rỗng"
+
+print(describe(Circle(20.0)))
+print(describe(Circle(2.0)))
+print(describe(Rect(4.0, 4.0)))
+print(describe(Rect(5.0, 2.0)))
+print(describe(Shape.Empty))
+
+# Hai variant cùng mang một số điểm: or-pattern gộp hai nhánh thành một.
+enum Outcome:
+    Pass(score: int)
+    Fail(score: int)
+
+fn score_of(k: Outcome) -> int:
+    match k:
+        Pass(d) | Fail(d): d
+
+print(score_of(Pass(9)))
+print(score_of(Fail(4)))
+
+# match trên số nguyên: nhánh _ là nhánh mặc định, bắt mọi giá trị còn lại.
+fn classify(n: int) -> str:
+    match n:
+        0: "số không"
+        1: "một"
+        _: "khác"
+
+print(classify(0))
+print(classify(1))
+print(classify(5))

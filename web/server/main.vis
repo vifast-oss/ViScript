@@ -28,6 +28,7 @@ use std.map
 use std.sqlite
 use std.str
 use std.time
+use std.url
 use ./lib/db
 use ./lib/i18n
 use ./lib/headers
@@ -64,6 +65,10 @@ fn main():
             duong = duong + "index.html"
         if la_thu_muc(duong):
             duong = duong + "/index.html"
+        if not la_tap_tin(duong) and not p.ends_with("/"):
+            let thu = duong + ".html"
+            if la_tap_tin(thu):
+                duong = thu
         if not la_tap_tin(duong):
             return http.resp(404, {"Content-Type": "text/plain; charset=utf-8"}, "không thấy: " + p)
         if la_nhi_phan(duong):
@@ -158,15 +163,22 @@ fn main():
             ghi_luot(db, site, salt_env, tz_gio, hs, 200, "beacon", duong_beacon)
             dap = http.resp(204, {}, "")
         elif m == "GET":
-            # Đoán ngôn ngữ mặc định (IP > trình duyệt > vi): chỉ chuyển khi trang đích tồn tại
-            # và người dùng chưa chốt lựa chọn bằng cookie vis-lang.
-            let lang = doan_ngon_ngu(hs)
-            let can_chuyen = lang != "vi" and cookie_gia_tri(hdr(hs, "cookie"), "vis-lang") == ""
-            let khac_prefix = not p.starts_with("/" + lang + "/")
-            if can_chuyen and khac_prefix and co_the_chuyen_ngon_ngu(static_dir, lang, p):
-                dap = http.resp(302, {"Location": duong_dich(lang, p)}, "")
+            let chuan = chuan_hoa_duong(p)
+            if chuan != p:
+                var dich = chuan
+                if q.len() > 0:
+                    dich = dich + "?" + url.build_query(q)
+                dap = http.resp(301, {"Location": dich}, "")
             else:
-                dap = phuc_vu_tinh(p)
+                # Đoán ngôn ngữ mặc định (IP > trình duyệt > vi): chỉ chuyển khi trang đích tồn tại
+                # và người dùng chưa chốt lựa chọn bằng cookie vis-lang.
+                let lang = doan_ngon_ngu(hs)
+                let can_chuyen = lang != "vi" and cookie_gia_tri(hdr(hs, "cookie"), "vis-lang") == ""
+                let khac_prefix = not p.starts_with("/" + lang + "/")
+                if can_chuyen and khac_prefix and co_the_chuyen_ngon_ngu(static_dir, lang, p):
+                    dap = http.resp(302, {"Location": duong_dich(lang, p)}, "")
+                else:
+                    dap = phuc_vu_tinh(p)
         else:
             dap = http.resp(405, {"Allow": "GET, POST"}, "method không hỗ trợ")
         # Ghi nhật ký truy cập (bỏ qua bot/tĩnh/admin/error 5xx) + header bảo mật
@@ -174,7 +186,7 @@ fn main():
         if p == "/api/track":
             ()
         else:
-            let da_ghi = ghi_luot(db, site, salt_env, tz_gio, hs, st, "server", p)
+            let da_ghi = ghi_luot(db, site, salt_env, tz_gio, hs, st, "server", chuan_hoa_duong(p))
             ()
         let hs0 = map.get_or(dap, "headers", {})
         map.insert(dap, "headers", bao_mat(hs0))

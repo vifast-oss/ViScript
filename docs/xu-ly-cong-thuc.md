@@ -53,7 +53,7 @@ fn main():
 
 ## 4. HTTP GET JSON → [`xu-ly-http.md`](xu-ly-http.md)
 
-Chạy tay với mock (`python3 web/content/examples/http-mock.py`); `get_json` là `Err` khi ≠ 2xx hoặc JSON hỏng.
+Chạy tay với mock (`python3 web/server/static/content/examples/http-mock.py`); `get_json` là `Err` khi ≠ 2xx hoặc JSON hỏng.
 
 ```python
 use std.http

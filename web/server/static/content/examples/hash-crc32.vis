@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# CRC-32/ISO-HDLC cho checksum tải file/cache key (không phải MAC - xem docs/xu-ly-rand-va-bam.md).
+# Chạy: ./vis run web/server/static/content/examples/hash-crc32.vis
+use std.bytes
+use std.hash
+
+fn main():
+    let rong = hash.crc32(bytes.from_str(""))
+    let so = hash.crc32(bytes.from_str("123456789"))
+    print("rỗng: {rong}")
+    print("123456789: {so} (khớp zlib: {so == 3421780262})")
+    let khoa = "cache:v1:" + "123456789"
+    print("cache key: {khoa} -> {hash.crc32(bytes.from_str(khoa))}")

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Bản ghi và cập nhật with: type mô tả dữ liệu có tên trường; with tạo bản sao đã sửa mà bản gốc giữ nguyên.
+# Chạy: ./vis run web/server/static/content/examples/ban-ghi-with.vis
+
+# Alias kiểu: Id là tên khác của int, dùng cho dễ đọc.
+type Id = int
+
+# Bản ghi 3 trường: mỗi sản phẩm có tên, giá và số lượng.
+type Product:
+    name: str
+    price: int
+    quantity: int
+
+fn total_price(product: Product) -> int:
+    product.price * product.quantity
+
+fn describe(product: Product) -> str:
+    "{product.name}: {product.price} x {product.quantity} = {total_price(product)}"
+
+let shirt: Product = {name: "Áo thun", price: 120, quantity: 3}
+print(shirt)
+print(describe(shirt))
+
+# with tạo bản sao mới đã đổi một trường; shirt không bị sửa.
+let shirt_more = shirt with quantity: 5
+print(shirt_more)
+print(describe(shirt_more))
+print("bản gốc còn {shirt.quantity} chiếc")
+
+# Hai bản ghi bằng nhau khi mọi trường bằng nhau.
+let shirt_same: Product = {name: "Áo thun", price: 120, quantity: 3}
+print(shirt == shirt_same)
+print(shirt == shirt_more)
+
+let id: Id = 7
+print(id)

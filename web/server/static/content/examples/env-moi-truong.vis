@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Môi trường: os/arch, home/temp, get/get_or/has/require, vars, parse dotenv.
+# Chạy: ./vis run web/server/static/content/examples/env-moi-truong.vis
+use std.env
+use std.map
+
+fn main():
+    print("os: " + env.os())
+    print("arch: " + env.arch())
+    match env.home_dir():
+        Some(h): print("home có: {h.len() > 0}")
+        None: print("home: không có")
+    match env.temp_dir():
+        Ok(t): print("temp có: {t.len() > 0}")
+        Err(e): print("lỗi temp: " + e.message)
+    let co_path = env.has("PATH")
+    print("PATH có: {co_path}")
+    let path = env.get_or("PATH", "")
+    print("PATH không rỗng: {path.len() > 0}")
+    let thieu = env.get("VIS_KHONG_CO_BIEN_NAY")
+    print("thiếu get là None: {thieu == None}")
+    match env.parse("APP_MUC=debug\nAPP_SO=3\n"):
+        Ok(cfg):
+            print("APP_MUC: " + map.get_or(cfg, "APP_MUC", "?"))
+            print("APP_SO: " + map.get_or(cfg, "APP_SO", "?"))
+        Err(e): print("lỗi parse: " + e.message)
+    match env.require("VIS_KHONG_CO_BIEN_NAY"):
+        Ok(v): print("require: {v}")
+        Err(e): print("require thiếu: " + e.message)
+    let vars = env.vars()
+    let vars_path = map.contains_key(vars, "PATH")
+    print("vars có PATH: {vars_path}")

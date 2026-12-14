@@ -7,3 +7,6 @@ dist.bad-*/
 staging-*/
 data/
 .env
+
+# static/ là nguồn build; dist/ đã có bản đã đóng gói.
+server/static/

@@ -4,7 +4,7 @@
 [Tiếng Việt](../thu-vien-chuan.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
 リリース`v0.5.0`で公開標準ライブラリAPIは**27モジュール419関数**に固定されました。完全なシグネチャ一覧は
-リポジトリの`agent/API-STD.txt`に生成され、Webの[リファレンスページ](https://viscript.vifast.org/ja/guide/reference.html)が
+リポジトリの`agent/API-STD.txt`に生成され、Webの[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)が
 フィルター付きで表示します。
 
 モジュールは`std.*`名前空間をグループ化します：引数、コレクション、文字列、数値、時間、IO、ファイルシステム、

@@ -136,8 +136,8 @@ fn main():
 
 Luồng tệp thực tế: `fs.read(path_str)` → `csv.parse` → xử lý → `csv.encode`/`encode_records` →
 `fs.write`. Hiện **chưa có streaming**: cả tệp nằm trong bộ nhớ, nên chia lô nếu tệp rất lớn.
-Xem mẫu chạy được [`../web/content/examples/csv-tong-hop.vis`](../web/content/examples/csv-tong-hop.vis) và
-[`../web/content/examples/csv-join.vis`](../web/content/examples/csv-join.vis) (file sau có parser mini cũ, **không** dùng
+Xem mẫu chạy được [`../web/server/static/content/examples/csv-tong-hop.vis`](../web/server/static/content/examples/csv-tong-hop.vis) và
+[`../web/server/static/content/examples/csv-join.vis`](../web/server/static/content/examples/csv-join.vis) (file sau có parser mini cũ, **không** dùng
 làm chuẩn — chỉ minh hoạ luồng đọc/ghi).
 
 ## 7. Chọn nhanh & bẫy

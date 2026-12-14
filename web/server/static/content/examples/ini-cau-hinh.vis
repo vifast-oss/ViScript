@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# INI: parse phẳng `section.key` (trùng khoá last-wins) rồi encode lại.
+# Chạy: ./vis run web/server/static/content/examples/ini-cau-hinh.vis
+use std.ini
+use std.map
+
+fn main():
+    let raw = "[server]\nhost = 127.0.0.1\nport = 8080\n\n[database]\nname = demo\n"
+    match ini.parse(raw):
+        Ok(m):
+            print("server.host: " + map.get_or(m, "server.host", "?"))
+            print("server.port: " + map.get_or(m, "server.port", "?"))
+            print("database.name: " + map.get_or(m, "database.name", "?"))
+            match ini.encode({"server.host": "0.0.0.0", "debug": "true"}):
+                Ok(out): print("encode:\n" + out)
+                Err(e): print("lỗi encode: " + e.message)
+        Err(e): print("lỗi parse: " + e.message)
+    match ini.parse("[a]\nx=1\nx=2\n"):
+        Ok(m): print("last-wins: " + map.get_or(m, "a.x", "?"))
+        Err(e): print("lỗi parse 2: " + e.message)

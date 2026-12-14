@@ -5,7 +5,7 @@
 
 发行版 `v0.5.0` 已冻结公开标准库 API，为 **27 个模块中的 419 个函数**。
 完整签名列表在仓库中生成到 `agent/API-STD.txt`，Web
-[参考页面](https://viscript.vifast.org/en/guide/reference.html)
+[参考页面](https://viscript.vifast.org/en/guide/reference)
 带有过滤框呈现该列表。
 
 模块将 `std.*` 命名空间分组：参数、集合、字符串、

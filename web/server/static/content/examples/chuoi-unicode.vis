@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Tách/ghép scalar Unicode và kiểm palindrome.
+# Chạy: ./vis run web/server/static/content/examples/chuoi-unicode.vis
+use std.list
+use std.str
+
+fn main():
+    let s = "ViScript đ😀"
+    let chars = str.chars(s)
+    print("scalar={len(chars)}")
+    print(chars)
+    print("ngược: " + str.reverse(s))
+    print("bỏ tiền tố: " + str.remove_prefix(s, "Vi"))
+    print("bỏ hậu tố: " + str.remove_suffix(s, "😀"))
+    let ok1 = list.reverse(str.chars("madam")) == str.chars("madam")
+    let ok2 = list.reverse(str.chars("abc")) == str.chars("abc")
+    print("madam palindrome={ok1}")
+    print("abc palindrome={ok2}")

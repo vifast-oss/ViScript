@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# csv-join-smoke.sh — smoke test cho web/content/examples/csv-join.vis trên cả hai engine (interp + VM).
+# csv-join-smoke.sh — smoke test cho web/server/static/content/examples/csv-join.vis trên cả hai engine (interp + VM).
 #
 #   test/csv-join-smoke.sh           # dùng target/debug/vis (build nếu chưa có)
 #   VIS=/đường/dẫn/vis test/csv-join-smoke.sh
 #
-# Kiểm: mã thoát + nội dung tệp kết quả (so với web/content/examples/*.out) + một số dòng báo cáo.
-# Không cần mạng; fixtures nằm trong web/content/examples/.
+# Kiểm: mã thoát + nội dung tệp kết quả (so với web/server/static/content/examples/*.out) + một số dòng báo cáo.
+# Không cần mạng; fixtures nằm trong web/server/static/content/examples/.
 #
 # Hợp đồng mã thoát (theo usage của ví dụ): 0 = OK · 1 = dữ liệu/I-O lỗi · 2 = tham số sai.
 # Ví dụ dùng `proc.exit(1/2)` tường minh nên mã thoát hệ điều hành đúng như tài liệu; smoke
@@ -40,9 +40,9 @@ bad_case()  { printf 'FAIL %s\n' "$1"; FAIL=$((FAIL + 1)); TOTAL=$((TOTAL + 1));
 run_engine() {   # <engine> <args...> — luôn kèm `--` trước tham số chương trình
     local engine="$1"; shift
     if [ "$engine" = vm ]; then
-        "$VIS" run --vm --no-strict-caps web/content/examples/csv-join.vis -- "$@"
+        "$VIS" run --vm --no-strict-caps web/server/static/content/examples/csv-join.vis -- "$@"
     else
-        "$VIS" run --no-strict-caps web/content/examples/csv-join.vis -- "$@"
+        "$VIS" run --no-strict-caps web/server/static/content/examples/csv-join.vis -- "$@"
     fi
 }
 
@@ -77,21 +77,21 @@ expect() {
 }
 
 for engine in interp vm; do
-    expect csv-ok    "$engine" 0 web/content/examples/csv-ok.out   '# dòng kết quả: 3' web/content/examples/csv-ok-a.csv web/content/examples/csv-ok-b.csv
-    expect csv-join  "$engine" 1 web/content/examples/csv-join.out 'thiếu ID: 0015'   web/content/examples/csv-a.csv web/content/examples/csv-b.csv
-    expect csv-dup   "$engine" 1 web/content/examples/csv-dup.out  'ID trùng: 0021'   web/content/examples/csv-dup-a.csv web/content/examples/csv-dup-b.csv
-    expect csv-miss  "$engine" 1 web/content/examples/csv-miss.out 'thiếu ID: 0032'   web/content/examples/csv-miss-a.csv web/content/examples/csv-miss-b.csv
-    expect csv-crlf  "$engine" 0 web/content/examples/csv-crlf.out '-'                web/content/examples/csv-crlf-a.csv web/content/examples/csv-crlf-b.csv
-    expect csv-no-id "$engine" 1 -                  'cột id'           web/content/examples/csv-no-id.csv web/content/examples/csv-ok-b.csv "$TMP/no-id.$engine.csv"
-    expect csv-overwrite "$engine" 2 -              'trùng tệp đầu vào' web/content/examples/csv-ok-a.csv web/content/examples/csv-ok-b.csv web/content/examples/csv-ok-a.csv
-    expect csv-argc-2 "$engine" 2 -                 'cần đúng 3 tham số' web/content/examples/csv-ok-a.csv
-    expect csv-argc-4 "$engine" 2 -                 'cần đúng 3 tham số' web/content/examples/csv-ok-a.csv web/content/examples/csv-ok-b.csv web/content/examples/csv-ok-a.csv web/content/examples/csv-ok-b.csv
+    expect csv-ok    "$engine" 0 web/server/static/content/examples/csv-ok.out   '# dòng kết quả: 3' web/server/static/content/examples/csv-ok-a.csv web/server/static/content/examples/csv-ok-b.csv
+    expect csv-join  "$engine" 1 web/server/static/content/examples/csv-join.out 'thiếu ID: 0015'   web/server/static/content/examples/csv-a.csv web/server/static/content/examples/csv-b.csv
+    expect csv-dup   "$engine" 1 web/server/static/content/examples/csv-dup.out  'ID trùng: 0021'   web/server/static/content/examples/csv-dup-a.csv web/server/static/content/examples/csv-dup-b.csv
+    expect csv-miss  "$engine" 1 web/server/static/content/examples/csv-miss.out 'thiếu ID: 0032'   web/server/static/content/examples/csv-miss-a.csv web/server/static/content/examples/csv-miss-b.csv
+    expect csv-crlf  "$engine" 0 web/server/static/content/examples/csv-crlf.out '-'                web/server/static/content/examples/csv-crlf-a.csv web/server/static/content/examples/csv-crlf-b.csv
+    expect csv-no-id "$engine" 1 -                  'cột id'           web/server/static/content/examples/csv-no-id.csv web/server/static/content/examples/csv-ok-b.csv "$TMP/no-id.$engine.csv"
+    expect csv-overwrite "$engine" 2 -              'trùng tệp đầu vào' web/server/static/content/examples/csv-ok-a.csv web/server/static/content/examples/csv-ok-b.csv web/server/static/content/examples/csv-ok-a.csv
+    expect csv-argc-2 "$engine" 2 -                 'cần đúng 3 tham số' web/server/static/content/examples/csv-ok-a.csv
+    expect csv-argc-4 "$engine" 2 -                 'cần đúng 3 tham số' web/server/static/content/examples/csv-ok-a.csv web/server/static/content/examples/csv-ok-b.csv web/server/static/content/examples/csv-ok-a.csv web/server/static/content/examples/csv-ok-b.csv
 
     # --output <p> (tham số cờ, không phải vị trí)
     out="$TMP/csv-output-flag.$engine.csv"
-    run_engine "$engine" --output "$out" web/content/examples/csv-ok-a.csv web/content/examples/csv-ok-b.csv >"$TMP/stdout" 2>"$TMP/stderr"
+    run_engine "$engine" --output "$out" web/server/static/content/examples/csv-ok-a.csv web/server/static/content/examples/csv-ok-b.csv >"$TMP/stdout" 2>"$TMP/stderr"
     code=$?
-    if [ "$code" -eq 0 ] && cmp -s web/content/examples/csv-ok.out "$out"; then
+    if [ "$code" -eq 0 ] && cmp -s web/server/static/content/examples/csv-ok.out "$out"; then
         ok_case "csv-output-flag#$engine"
     else
         bad_case "csv-output-flag#$engine (exit $code)"
@@ -99,12 +99,12 @@ for engine in interp vm; do
 
     # không tham số nào ⇒ usage trên stdout, mã thoát 2
     if [ "$engine" = vm ]; then
-        "$VIS" run --vm --no-strict-caps web/content/examples/csv-join.vis >"$TMP/stdout" 2>"$TMP/stderr"
+        "$VIS" run --vm --no-strict-caps web/server/static/content/examples/csv-join.vis >"$TMP/stdout" 2>"$TMP/stderr"
     else
-        "$VIS" run --no-strict-caps web/content/examples/csv-join.vis >"$TMP/stdout" 2>"$TMP/stderr"
+        "$VIS" run --no-strict-caps web/server/static/content/examples/csv-join.vis >"$TMP/stdout" 2>"$TMP/stderr"
     fi
     code=$?
-    if [ "$code" -eq 2 ] && grep -qF 'dùng: vis run web/content/examples/csv-join.vis' "$TMP/stdout"; then
+    if [ "$code" -eq 2 ] && grep -qF 'dùng: vis run web/server/static/content/examples/csv-join.vis' "$TMP/stdout"; then
         ok_case "csv-no-args#$engine"
     else
         bad_case "csv-no-args#$engine (exit $code)"

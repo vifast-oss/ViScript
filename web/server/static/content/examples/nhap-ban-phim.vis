@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Nhập từ bàn phím: io.eprint in câu hỏi không xuống dòng, io.read_line đọc một dòng.
+# Trên sân chơi web, gõ dữ liệu vào ô "Dữ liệu đầu vào" rồi bấm Chạy.
+# Chạy: ./vis run web/server/static/content/examples/nhap-ban-phim.vis
+
+use std.io
+
+fn main():
+    io.eprint("Tên bạn là gì? ")
+    let raw_name = match io.read_line():
+        Ok(s): s
+        Err(e): ""
+    let name = if raw_name == "": "bạn" else: raw_name
+    print("Xin chào, {name}!")
+
+    io.eprint("Bạn bao nhiêu tuổi? ")
+    let age = match io.read_line():
+        Ok(s): s
+        Err(e): "?"
+    print("Tuổi: {age}")

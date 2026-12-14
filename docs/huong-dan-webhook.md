@@ -94,7 +94,7 @@ curl -i -X POST --data 'khong phai json' http://127.0.0.1:8080/hook
 ```
 
 `serve_once` phục vụ **một** kết nối rồi thoát; muốn thử nhiều lần, đổi `serve_once` thành
-`serve` (Ctrl-C để dừng) — xem [`../web/content/examples/webhook-don-gian.vis`](../web/content/examples/webhook-don-gian.vis).
+`serve` (Ctrl-C để dừng) — xem [`../web/server/static/content/examples/webhook-don-gian.vis`](../web/server/static/content/examples/webhook-don-gian.vis).
 
 ## 4. Kiểm thử tự động
 

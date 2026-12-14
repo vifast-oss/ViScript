@@ -52,7 +52,7 @@ Không làm tzdb/`datetime`: múi giờ IANA cần dữ liệu ngoài, cần ADR
 4. **Cộng ngày**: `add_days(0, 0) == 0`; `add_days(0, 1) == 86_400_000`; `add_days(0, -1) == -86_400_000`; `add_days(MAX, 1) ⇒ Err`; `add_days(i64::MAX, i64::MAX) ⇒ Err` (tràn).
 5. **Khoá map**: đúng tập 8 khoá, không thừa/thiếu; `weekday` khớp `time.weekday(ms)`.
 6. **Parity interp ≡ VM**: chương trình in toàn bộ kết quả trên; cùng stdout hai engine.
-7. **Docs**: `docs/xu-ly-thoi-gian.md` mục mới + `docs/thu-vien-chuan.md`; ví dụ `web/content/examples/thoi-gian.vis`.
+7. **Docs**: `docs/xu-ly-thoi-gian.md` mục mới + `docs/thu-vien-chuan.md`; ví dụ `web/server/static/content/examples/thoi-gian.vis`.
 
 ## 6. Phương án và khuyến nghị
 
@@ -76,5 +76,5 @@ Không làm tzdb/`datetime`: múi giờ IANA cần dữ liệu ngoài, cần ADR
 ## 8. Việc Agent 2 làm ngay sau khi A0 duyệt
 
 1. `[ST-725a]` `Ty::ResultMapStrIntErr` + registry + dispatch `time_json.rs` + `stdid_tests` + 7 ca.
-2. `[ST-725b]` docs (`xu-ly-thoi-gian`, `thu-vien-chuan`) + `web/content/examples/thoi-gian.vis` + `doc-examples`.
+2. `[ST-725b]` docs (`xu-ly-thoi-gian`, `thu-vien-chuan`) + `web/server/static/content/examples/thoi-gian.vis` + `doc-examples`.
 3. `[ST-00]` API-STD regen (A0), QUEUE/R151, `gate --fast` + `vis-diff lech=0`.

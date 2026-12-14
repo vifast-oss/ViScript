@@ -13,7 +13,7 @@
 
 `std.http` có **15 hàm client** (`get`, `get_resp`, `request`, `post_json`, …) nhưng **không có server**:
 người dùng muốn webhook/healthcheck/serve JSON phải dựng bằng `std.net.listen/accept/read/write`
-(tự parse HTTP — dễ sai, xem [`web/content/examples/http-server-thu-cong.vis`](../../web/content/examples/http-server-thu-cong.vis))
+(tự parse HTTP — dễ sai, xem [`web/server/static/content/examples/http-server-thu-cong.vis`](../../web/server/static/content/examples/http-server-thu-cong.vis))
 hoặc gọi tiến trình ngoài. `KE-HOACH` B1 đã chốt nhu cầu này.
 
 Không làm TLS/HTTP/2/keep-alive ở bản này: TLS cần dep ngoài/ADR riêng; HTTP/1.1 một-yêu-cầu-một-kết-nối
@@ -78,7 +78,7 @@ nếu cần, ADR riêng sau khi PA-A ổn định. (Backlog của `listen` vẫn
 
 ### PA-C — chỉ tài liệu mẫu
 
-Giữ `web/content/examples/http-server-thu-cong.vis`, không thêm API. Rẻ nhưng không đáp ứng B1 và người dùng vẫn
+Giữ `web/server/static/content/examples/http-server-thu-cong.vis`, không thêm API. Rẻ nhưng không đáp ứng B1 và người dùng vẫn
 phải tự parse/sinh lỗi.
 
 **Đề xuất**: **PA-A** cho `v0.5.0`; PA-B để sóng sau.
@@ -95,7 +95,7 @@ phải tự parse/sinh lỗi.
 
 1. **E2E loopback**: `spawn http.serve_once(...)` + client `net.connect` gửi `GET /a?x=1`; assert
    method/path/query/header/body trong handler; client đọc đúng status + body; đóng sạch.
-2. **Parity interp ≡ VM**: cùng chương trình, cùng stdout trên hai engine (`web/content/examples/http-server.vis`).
+2. **Parity interp ≡ VM**: cùng chương trình, cùng stdout trên hai engine (`web/server/static/content/examples/http-server.vis`).
 3. **Giới hạn**: header 64 KiB + 1 ⇒ `431`; `Content-Length: 8388609` ⇒ `413` (không đọc thân);
    thiếu dòng trống quá 5 s ⇒ `408`; `Transfer-Encoding: chunked` ⇒ `501`;
    `Content-Length` + `Transfer-Encoding` cùng lúc ⇒ `400`.
@@ -104,7 +104,7 @@ phải tự parse/sinh lỗi.
 5. **Handler trap** ⇒ `500`, server còn sống (gọi request thứ hai vẫn `200`).
 6. **Response splitting**: handler đặt `Content-Length: 999`/`Transfer-Encoding` ⇒ runtime ghi đè/bỏ.
 7. **Nền thiếu**: WASI ⇒ `VS0604`; thiếu `cap[Net]` ⇒ lỗi quyền như `net.listen`.
-8. **Docs**: `docs/xu-ly-http.md` §8 server; `web/content/examples/http-server.vis` + smoke 2 engine;
+8. **Docs**: `docs/xu-ly-http.md` §8 server; `web/server/static/content/examples/http-server.vis` + smoke 2 engine;
    `docs/thu-vien-chuan.md` bảng http.
 
 ## 8. Rủi ro
@@ -122,5 +122,5 @@ phải tự parse/sinh lỗi.
 
 1. `[ST-726a]` `Ty::HttpReq`/`FnHttpReqResp` + registry + parse/limit trong dispatch + `stdid_tests`.
 2. `[ST-726b]` E2E loopback + 7 ca giới hạn/trap/response-splitting + parity hai engine.
-3. `[ST-726c]` `web/content/examples/http-server.vis` + `docs/xu-ly-http.md` §8 + `thu-vien-chuan`; smoke 2 engine.
+3. `[ST-726c]` `web/server/static/content/examples/http-server.vis` + `docs/xu-ly-http.md` §8 + `thu-vien-chuan`; smoke 2 engine.
 4. `[ST-00]` API-STD regen (A0), QUEUE/R151, `gate --fast` + `vis-diff lech=0`.

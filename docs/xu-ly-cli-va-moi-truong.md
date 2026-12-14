@@ -161,4 +161,4 @@ Bẫy thường gặp:
 - **`env.vars`/`os`/`arch`/`temp_dir` phụ thuộc máy** — đừng in thô trong tài liệu/test.
 
 Hướng dẫn CLI đầy đủ: [`cli.md`](cli.md); mẫu chạy được:
-[`../web/content/examples/args-log.vis`](../web/content/examples/args-log.vis).
+[`../web/server/static/content/examples/args-log.vis`](../web/server/static/content/examples/args-log.vis).

@@ -11,13 +11,13 @@
 
 ## 1. Bất biến & Hàng rào kỹ thuật (KHÔNG được phá)
 
-1. **CSP chặt tuyệt đối** ([`web/index.html`](../web/index.html), [`web/server/main.vis`](../web/server/main.vis)):
+1. **CSP chặt tuyệt đối** ([`web/index.html`](../web/server/static/index.html), [`web/server/main.vis`](../web/server/main.vis)):
    - `script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none';`
    - **CẤM** inline `<script>`, **CẤM** inline `style="..."` hoặc `onclick="..."`, **CẤM** CDN font/CSS/JS ngoài. Mọi logic nằm trong tệp `.js` ngoài, mọi style trong `.css` ngoài.
 2. **Bản sắc giao diện hệ sinh thái ViFast (`VD-589`/`VD-590`)**:
    - Giữ bảng màu nền ấm + điểm nhấn đỏ đặc trưng: giấy kem `--paper: #fff8ec`, bề mặt `--surface: #fffcf7`, mực nâu đậm `--ink: #3b2a22`, đỏ điểm nhấn `--accent: #c0392b`, ô code tối `--editor-bg: #2a1d16`.
    - **Typography tách theo ngôn ngữ (`:lang`)**:
-     - `html[lang="vi"]` và `html[lang="en"]`: giữ font hệ thống hiện tại trong [`web/style.css`](../web/style.css) (KHÔNG đưa `system-ui` CJK lên đầu để không tách dấu tiếng Việt).
+     - `html[lang="vi"]` và `html[lang="en"]`: giữ font hệ thống hiện tại trong [`web/style.css`](../web/server/static/style.css) (KHÔNG đưa `system-ui` CJK lên đầu để không tách dấu tiếng Việt).
      - `html[lang="ja"]`: thêm block `:lang(ja)` dùng stack Nhật sắc nét (`"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif`) để Kanji/Kana không bị chữ mỏng xấu trên macOS/Windows/Linux.
 3. **Ngân sách & Cổng kho bắt buộc**:
    - `bin/vis-web-build --apply`: wasm gzip-9 **≤ 2 MiB** (`2097152 B`), `node --check` mọi `.js`, sidecar `.license` (R3) cho mọi `.json`/`.txt`, `SHA256SUMS` nguyên tử + tự verify.
@@ -32,7 +32,7 @@
 
 ### 2.1 Kiến trúc màn hình đầu tiên (Above-the-Fold — Desktop 1440×900 & Mobile 390×844)
 
-Hiện tại trong [`web/index.html`](../web/index.html), mục **Cài đặt / Tải xuống** đang bị chôn tận dòng 186 (mục thứ 6, gần chân trang) và ô chạy thử đầu trang chỉ có 2 dòng `print("Xin chào, {tên}!")`. Cần tổ chức lại **Hero 2 cột cân đối** (xếp dọc gọn trên mobile):
+Hiện tại trong [`web/index.html`](../web/server/static/index.html), mục **Cài đặt / Tải xuống** đang bị chôn tận dòng 186 (mục thứ 6, gần chân trang) và ô chạy thử đầu trang chỉ có 2 dòng `print("Xin chào, {tên}!")`. Cần tổ chức lại **Hero 2 cột cân đối** (xếp dọc gọn trên mobile):
 
 ```text
 +------------------------------------------------------------------------------+
@@ -107,7 +107,7 @@ Giữ tiếng Việt làm gốc (`/`) để **không vỡ bất kỳ liên kết
   - Nhãn nút: `Run` / `Chạy` / `実行`, `Copy` / `Sao chép` / `コピー`, `Copied` / `Đã chép` / `コピー済み`, `Reset` / `Khôi phục` / `リセット`, `Download .vis`, trạng thái worker (`ready` / `running` / `timeout` / `error`), `aria-label` của `nav.js` (`Mở menu` / `Open menu` / `メニューを開く`), câu chú thích REPL và hộp cài đặt.
   - Tự đọc `document.documentElement.lang` (`"vi"` | `"en"` | `"ja"`).
 - **Bài học Sân chơi đa ngữ**:
-  - Giữ `web/examples.json` nguyên schema và kiểm cứng bởi `bin/vis-web-build` (nguồn sự thật `vi-du/*.vis`).
+  - Giữ `web/server/static/examples.json` nguyên schema và kiểm cứng bởi `bin/vis-web-build` (nguồn sự thật `vi-du/*.vis`).
   - Thêm bảng dịch tiêu đề & mô tả nhẹ `web/examples-i18n.json` (`+ .license`) ánh xạ `id -> { en: { title, description }, ja: { title, description } }` để không phải nhân bản 20 tệp code (hoặc giữ nguyên code mẫu từ `vi-du/*.vis`, còn 4 preset trên Hero dùng bản comment/output tương ứng từng ngôn ngữ VI/EN/JA!).
 
 ### 3.3 Bộ chuyển ngôn ngữ (`Language Switcher`) & SEO
@@ -120,7 +120,7 @@ Giữ tiếng Việt làm gốc (`/`) để **không vỡ bất kỳ liên kết
   - `<link rel="canonical" href="https://viscript.vifast.org/...">`
   - `<link rel="alternate" hreflang="vi" href="...">`, `hreflang="en"`, `hreflang="ja"`, `hreflang="x-default"` (trỏ về `/en/` hoặc `/` — chốt `x-default` trỏ `/en/` cho tìm kiếm quốc tế, `vi` trỏ `/`, `ja` trỏ `/ja/`).
   - `og:locale` (`vi_VN` / `en_US` / `ja_JP`) + `og:locale:alternate`, `<title>` và `<meta name="description">` viết tự nhiên theo từng ngôn ngữ.
-  - Cập nhật [`web/sitemap.xml`](../web/sitemap.xml) liệt kê đủ mọi URL `/`, `/en/*`, `/ja/*`.
+  - Cập nhật [`web/sitemap.xml`](../web/server/static/sitemap.xml) liệt kê đủ mọi URL `/`, `/en/*`, `/ja/*`.
 
 ### 3.4 Chẩn đoán WASM đa ngữ ngay trong trình duyệt (`ST-829` — mở rộng nhỏ ở `vis-host-wasm`)
 

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Server HTTP/1.1 một yêu cầu (webhook/healthcheck) bằng http.serve_once.
+#
+# Chạy:  ./vis run --no-strict-caps web/server/static/content/examples/http-server.vis
+# Rồi ở terminal khác:
+#   curl -i http://127.0.0.1:8080/health
+#   curl -i http://127.0.0.1:8080/khac
+#
+# Cần cap[Net] khi bật strict-caps (thêm `p: cap[Net]` vào `main`).
+# Không TLS, không keep-alive, một yêu cầu một kết nối (ADR-018, VD-766).
+use std.http
+use std.map
+
+fn main():
+    let xu_ly = fn(req):
+        let p = map.get_or(req, "path", "/")
+        if p == "/health":
+            http.json(200, {"ok": true})
+        else:
+            http.resp(404, {}, "không thấy: " + p)
+    match http.serve_once("127.0.0.1:8080", xu_ly):
+        Ok(_): print("đã phục vụ 1 yêu cầu")
+        Err(e): print("lỗi: " + e.message)

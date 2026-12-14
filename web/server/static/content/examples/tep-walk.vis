@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Cây tệp tạm dưới env.temp_dir(): walk/glob, copy, size, write_bytes; cuối cùng
+# remove_all dọn cả cây (symlink bên trong bị xoá chính nó, không đi theo).
+# Chạy: ./vis run --no-strict-caps web/server/static/content/examples/tep-walk.vis  (cần std.fs)
+use std.env
+use std.fs
+use std.path
+use std.rand
+
+fn main():
+    let base = match env.temp_dir():
+        Ok(s): s
+        Err(e): panic("temp_dir: " + e.message)
+    let goc = path.join(base, "vis-fs-" + rand.uuid())
+    let sub = path.join(goc, "sub")
+    let a = path.join(goc, "a.txt")
+    let raw = path.join(goc, "raw.bin")
+    fs.mkdir_all(sub)
+    fs.write(a, "hello\n")
+    fs.write(path.join(sub, "c.txt"), "x\n")
+    fs.write(path.join(sub, "d.md"), "md\n")
+    match fs.walk(goc):
+        Ok(xs): print("walk: {xs}")
+        Err(e): print("lỗi walk: " + e.message)
+    match fs.glob(goc, "**/*.txt"):
+        Ok(xs): print("glob txt: {xs}")
+        Err(e): print("lỗi glob: " + e.message)
+    match fs.copy(a, path.join(goc, "b.txt")):
+        Ok(_): print("đã copy sang b.txt")
+        Err(e): print("lỗi copy: " + e.message)
+    match fs.size(a):
+        Ok(n): print("size a.txt: {n}")
+        Err(e): print("lỗi size: " + e.message)
+    match fs.write_bytes(raw, [0, 255]):
+        Ok(_): print("đã ghi raw.bin")
+        Err(e): print("lỗi write_bytes: " + e.message)
+    match fs.size(raw):
+        Ok(n): print("size raw.bin: {n}")
+        Err(e): print("lỗi size raw: " + e.message)
+    match fs.modified(a):
+        Ok(ms): print("mốc sửa dương: " + str(ms > 0))
+        Err(e): print("lỗi mốc sửa: " + e.message)
+    match fs.remove_all(goc):
+        Ok(_): print("đã dọn cây tạm")
+        Err(e): print("lỗi dọn: " + e.message)

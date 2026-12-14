@@ -65,7 +65,7 @@ bảo mật. Tài liệu phải ghi rõ: **`rand.*` không dùng cho bí mật**
 4. **Nền thiếu hỗ trợ**: unit test gọi thẳng dispatch trên nền giả lập? Không có; thay bằng test
    `cfg(windows)`/`cfg(target_arch="wasm32")` chạy trong CI tương ứng (ghi rõ "chưa đo" nếu không có máy).
 5. **Docs**: `docs/xu-ly-rand-va-bam.md` thêm mục CSPRNG + cảnh báo `rand.*`; `docs/thu-vien-chuan.md`
-   bảng crypto; ví dụ `web/content/examples/` nếu có.
+   bảng crypto; ví dụ `web/server/static/content/examples/` nếu có.
 
 ## 7. Phương án và khuyến nghị
 

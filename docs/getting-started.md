@@ -4,7 +4,7 @@
 **Tiếng Việt** · [English](en/getting-started.md) · [日本語](ja/getting-started.md) · [简体中文](zh/getting-started.md) · [한국어](ko/getting-started.md)
 
 Từ cài đặt tới chương trình đầu tiên trong khoảng 5 phút. Mọi lệnh dưới đây đã được kiểm
-chứng chạy thật (bộ kiểm `test/web/content/examples-smoke.sh` trong cổng `gate --fast`).
+chứng chạy thật (bộ kiểm `test/web/server/static/content/examples-smoke.sh` trong cổng `gate --fast`).
 
 ## 1. Cài đặt
 
@@ -70,7 +70,7 @@ Ba điểm khác với thói quen từ ngôn ngữ khác: không có null ngầm
 `int?` rồi xử lý `Some`/`None`; dữ liệu khai bằng `type` và hành vi gắn bằng `impl` thay cho
 lớp và kế thừa; đồng thời dùng `spawn`/`await` với kênh `chan`. Tên biến và hàm đặt bằng
 tiếng Việt có dấu được luôn. Tour trên web có bài riêng cho từng điểm này
-(<https://viscript.vifast.org/guide/tour.html>).
+(<https://viscript.vifast.org/guide/tour>).
 
 Thử ngay không cần tạo tệp bằng REPL: `vis repl` (gõ `:type <biểu-thức>` để xem kiểu,
 `:quit` để thoát) — hoặc không cần cài đặt gì: đóng gói playground bằng
@@ -80,8 +80,8 @@ Thử ngay không cần tạo tệp bằng REPL: `vis repl` (gõ `:type <biểu-
 Chạy ví dụ có sẵn trong repo (cần đã clone mã nguồn):
 
 ```sh
-vis run web/content/examples/xin-chao.vis   # Xin chào, ViScript!
-vis run web/content/examples/ham.vis        # Chào Minh, hẹn gặp lại! + 49
+vis run web/server/static/content/examples/xin-chao.vis   # Xin chào, ViScript!
+vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 ```
 
 ## 3. Lệnh thường gặp
@@ -129,8 +129,8 @@ vis run web/content/examples/ham.vis        # Chào Minh, hẹn gặp lại! + 4
 
 ## 5. Học tiếp
 
-- Tour ví dụ chạy được ngay: thư mục [`web/content/examples/`](../web/content/examples/) — mục lục theo tác vụ ở
-  [`web/content/examples/README.md`](../web/content/examples/README.md).
+- Tour ví dụ chạy được ngay: thư mục [`web/server/static/content/examples/`](../web/server/static/content/examples/) — mục lục theo tác vụ ở
+  [`web/server/static/content/examples/README.md`](../web/server/static/content/examples/README.md).
 - Hướng dẫn thư viện chuẩn (JSON, CSV, HTTP, SQLite, thời gian, regex…):
   [`docs/thu-vien-chuan.md`](thu-vien-chuan.md).
 - Xử lý JSON thực hành (dot-path, JSON Pointer, `derives Json`, NDJSON):

@@ -13,7 +13,7 @@
 | 4 | [표준 라이브러리 개요](stdlib-overview.md) | 27개 모듈 / 419개 함수 지도 |
 
 설치하지 않고 브라우저에서 모두 시도할 수도 있습니다:
-[플레이그라운드](https://viscript.vifast.org/en/playground.html)는
+[플레이그라운드](https://viscript.vifast.org/en/playground)는
 진단 메시지가 영어로 표시되는 상태로, WebAssembly에서 같은 언어를 실행합니다.
 
 규범 사양은 [`../SPEC.md`](../SPEC.md)(및 어휘 사양 [`../SPEC-lex.md`](../SPEC-lex.md))입니다.

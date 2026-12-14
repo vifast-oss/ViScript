@@ -20,13 +20,20 @@ Kiến trúc tách tệp:
 | `lib/admin.vis` | dashboard `/admin` không JS + CSV |
 | `lib/ssr.vis` | render HTML động: chèn code tour, JSON-LD, fallback code cho bot |
 | `lib/markdown.vis` | renderer Markdown subset runtime (heading, list, code, table, link an toàn) |
-| `lib/content.vis` | đọc `content/<lang>/guide/*.md` và thay ruột `<main>` của HTML shell |
+| `lib/content.vis` | đọc `static/content/<lang>/guide/*.md` và thay ruột `<main>` của HTML shell |
 
-Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ), `deploy/` (Dockerfile dev/production,
-compose và `vis-web-deploy.sh`), `../content/` (nội dung markdown theo ngữ).
+Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ), `static/` (HTML/CSS/JS, brand, vendor,
+guide, 4 thư mục ngữ, `content/` markdown + examples), `deploy/` (Dockerfile dev/production,
+compose và `vis-web-deploy.sh`). `vis-web-build` đọc từ `static/` rồi ghi `web/dist/`;
+production chỉ đọc `dist/`.
+
+**URL sạch**: file vẫn là `.html` trong `dist/`, nhưng URL công khai bỏ `.html` và
+`index.html` (`/guide/tour`, `/en/`, `/playground`). Server trả `301` từ URL cũ
+(`.html`, `/index.html`, slug VI cũ) sang URL sạch; `sitemap.xml`, canonical, hreflang
+và mọi link nội bộ đều dùng URL sạch.
 
 **Nội dung markdown (VD-870/871)**: mỗi trang có thể có bản markdown tại
-`web/content/<lang>/guide/<slug>.md`; `vis-web-build` copy sang `dist/content/`, SSR render
+`web/server/static/content/<lang>/guide/<slug>.md`; `vis-web-build` copy sang `dist/content/`, SSR render
 rồi thay phần `<main>` của HTML shell. Trang chưa có markdown vẫn dùng HTML tĩnh (fallback
 từng trang). Renderer chỉ hỗ trợ subset có kiểm soát, escape toàn bộ text và lọc link;
 fenced code thường dùng `<pre class="code">`, còn `vis embed` mount editor như cũ.
@@ -40,7 +47,7 @@ HTML đã render được cache trong bộ nhớ theo URL cho tới lần restar
 **i18n server-side**: nguồn chuỗi là `web/server/i18n/<lang>.json` (108 khóa/ngữ).
 `vis-web-build` sinh `dist/i18n.json` và nhúng **đúng bảng của trang** vào
 `<script type="application/json" id="vis-i18n">` trong `<head>`; `lib/ssr.vis` chèn
-tương tự nếu template chưa có. `web/i18n.js` chỉ đọc bảng do server chọn, không còn
+tương tự nếu template chưa có. `web/server/static/i18n.js` chỉ đọc bảng do server chọn, không còn
 import 5 tệp JS ngôn ngữ. Vì vậy HTML đầu tiên đã có dữ liệu ngôn ngữ của trang, bot
 không phải chạy JS để đổi ngữ; client cũng nhẹ hơn.
 
@@ -52,7 +59,9 @@ Các tính năng quản trị:
 | Khách duy nhất theo ngày | `visitor = sha256(sha256(site\|day\|salt) + ip + "\|" + ua)[:20]` - không lưu IP thô |
 | Lọc bot | Bảng token BOT_RE (bot/crawl/headless/curl/…); bỏ qua tài nguyên tĩnh, `/admin`, `/login`, lỗi 5xx |
 | IP khách | `X-Forwarded-For` → `X-Real-IP` → `unknown` (HttpReq không có peer addr) |
-| Đăng nhập `/login` | Cookie phiên `vf_admin` ký HMAC-SHA256 (không bảng session), đổi mật khẩu vô hiệu mọi phiên; rate-limit 6 lần/600s/IP vào bảng `login_attempts` |
+| Đăng nhập `/login` | Cookie phiên `vf_admin` ký HMAC-SHA256 (không bảng session), đổi mật khẩu vô hiệu mọi phiên; rate-limit 6 lần/600s/IP vào bảng `login_attempts`; form percent-decode đúng (`!` -> `%21`), chặn `next` mở redirect |
+| Favicon admin | `/login` và `/admin` trỏ `/brand/viscript-icon.svg` + PNG 192 + apple-touch-icon |
+| CSV an toàn | Bọc RFC 4180 và chặn formula injection (`= + - @`, tab/CR) để mở bằng Excel/LibreOffice |
 | Dashboard `/admin` | Không JS: hôm nay/7n/30n + khách, biểu đồ 24 giờ & 14 ngày (ký tự khối), top trang/referrer/thiết bị/trình duyệt/ngôn ngữ, lượt gần nhất |
 | Xuất CSV | `/admin/stats.csv` (30 ngày), `/admin/export.csv` (toàn bộ hits) |
 | Đoán ngôn ngữ mặc định khi vào `/` | Cookie đã chọn > IP (header `CF-IPCountry`/`X-Country-Code`) > trình duyệt > `vi`; bản tĩnh dùng `web/lang-detect.js` (logic nguồn: `tools/lang-detect.vis`) |
@@ -121,4 +130,15 @@ docker run -d --name viscript-web-vis \
   -e ADMIN_PASSWORD=đổi-mật-khẩu-thật -e STATS_SALT=$RANDOM-$RANDOM \
   -v $PWD/web/dist:/app/web/dist:ro -v $PWD/data:/app/data \
   -p 127.0.0.1:8090:8090 viscript-web-vis
+```
+
+## Kiểm nhanh
+
+```sh
+# unit test form decode (không cần DB)
+./target/debug/vis test --no-strict-caps web/server/lib/util.vis
+
+# từ build dist đã có:
+VIS=./target/debug/vis bash test/examples-smoke.sh
+VIS=./target/debug/vis bash test/csv-join-smoke.sh
 ```
