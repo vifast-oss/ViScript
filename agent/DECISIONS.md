@@ -11587,3 +11587,39 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   Latest 13 asset; smoke Linux + macOS arm64/Rosetta + Windows PASS.
 - **Tiếp theo**: không rewrite/xoá `v0.5.0`; sau Release cập nhật nhãn `ACTIVE/STATE` và
   mở lại Pha 3 hiệu năng (`ST-842..846`).
+
+### VD-875 — Mở Pha 3 mới: Async v2, HTTP Server Sản xuất & `async trait` (`ST-842..845`); dời hiệu năng sang Pha 7 (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: sau `v0.5.1`, dogfood `web/server/main.vis` lộ ba nợ lớn: (a) `http.serve` tuần tự
+  một kết nối và `HttpResp.body` chỉ `str` nên ảnh/font/wasm phải base64; (b) trong frame async chỉ
+  `http.get/head` đi reactor, các method còn lại chặn hoặc trả `Err`, `time.sleep_ms` chưa có timer;
+  (c) `async fn` trong `trait` bị chặn `VS0415`, `dyn Trait` chạy thân async đồng bộ. Chủ dự án
+  giao Pha 3 mới gồm `ST-842..845`, **không** đụng ID Pha Hiệu năng (đã dời).
+- **Quyết định**:
+  1. **`ST-842`** (`ADR-020`): thêm `http.resp_bytes(status, headers, body: bytes) -> HttpResp`
+     (`API-STD` `419 → 420`, module giữ 27); máy chủ phục vụ nhiều kết nối bằng event loop hợp tác
+     một luồng (`NetHost::thu_accept/thu_doc/thu_ghi`, `MAX_CONN = 64`, hạn tuyệt đối 5 s header/
+     5 s thân/30 s ghi, handler tuần tự); router `:id`/CORS ở tầng ViScript; graceful shutdown
+     `SIGINT`/`SIGTERM` **không khả thi** dưới 0 unsafe/0 dep — ghi nợ rõ, dùng `serve_once` để
+     dừng có kiểm soát. Chuyển `web/server/main.vis` ảnh/font/wasm sang `resp_bytes`.
+  2. **`ST-843`** (`ADR-021`): `HinhDang::DayDu` cho `get_resp`/`request`/`post`/`post_json`/`put`/
+     `patch`/`delete` qua `AsyncHttpEnv`, thêm `http_request_async`, validate/byte trên dây khớp
+     sync, không redirect với `DayDu`; timer hợp tác `frame_reactor_sleep` dùng timer tổng hợp
+     (không thêm `ReactorOp::Timer`), `time.sleep_ms` trong frame trả `Ok` hợp tác.
+  3. **`ST-844`** (`ADR-022`): phase A `Task.cancel()`, `Task.await_timeout(ms)`, `task_all`,
+     `task_race`, named args cho `async fn`; phase B `scope:` (`ST-844b`) và phase C `spawn`
+     closure (`ST-844c`) tách riêng, không giả vờ DONE.
+  4. **`ST-845`** (`ADR-023`): parser `trait_item` ăn `async`; `TraitMethodSig.is_async`; bỏ
+     `VS0415` cho `FnKind::TraitMethod`; lệch async trait↔impl ⇒ `VS0412`; interp tạo `Task` từ
+     `HFn.is_async`; VM dùng hậu tố `$async` trong `Func.name` + bảng RAM `dyn_async`, **giữ
+     `VBC1 VERSION = 2`**; `spawn d.m()` tách `ST-845b`; `async trait T:` vẫn `VS0415`.
+  5. **Dời hiệu năng**: toàn bộ khối `str_transform`/JSON/`VisMap`/stream/`fast_exec`/IC cũ
+     chuyển sang **Pha 7 `ST-857..861`**, sau Async v2; không dùng các ID `ST-842..845` cho hiệu năng.
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value = 32B`, `VBC1 = 2`, `API-CODES = 57`, `R8 ≤ 40`
+  (test mới trong aggregator sẵn có). `API-STD` chỉ `+1` (`http.resp_bytes`) và regen trong
+  commit `[ST-00]` tách khỏi `[ST-###]`.
+- **Bằng chứng thi công**: điền khi đóng sóng — `gate --fast`, `VIS_DIFF_N=100000` lệch 0,
+  `vis-targets --wasm`, `vis-web-build --apply`, `clippy --workspace --all-targets -D warnings`,
+  test đỏ-trước từng lát (interp ≡ VM), báo cáo `R167`.
+- **Tiếp theo**: thi công tuần tự `ST-842 → ST-843 → ST-844 → ST-845`; không tạo tag `v0.6.0`
+  khi chưa có xác nhận của chủ dự án; sau Async v2 mới mở Pha 4 (`ST-846..856`) rồi Pha 7.
