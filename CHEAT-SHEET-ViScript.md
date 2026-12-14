@@ -226,7 +226,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn — 419 hàm / 27 module trên `main` (bản phát hành `v0.4.0`: 318)
+## 9. Thư viện chuẩn — 420 hàm / 27 module trên `main` (bản phát hành `v0.4.0`: 318)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
 
@@ -330,9 +330,9 @@ Method trên giá trị (không cần `use`):
   - `User(name: "An")` dựng bản ghi theo **tên kiểu** + trường có tên (không nhận đối số vị trí); `Error` là bản ghi dựng sẵn `{message: str, source: Error?, span: Span?}` (`e.span?.to_str()`); `AnyError` là alias của `Error`; `print(e)` in `message`.
   - `json.decode(s) -> Result[Json, Error]` trả enum thật (`Null`/`Bool`/`Num`/`Str`/`Arr`/`Obj`) trên cả interp và VM.
   - Tự nâng `T → T?` đúng 1 lớp ở `let`/`var`/gán lại/đối số/biên trả hàm/closure; `T??` là `Option[Option[T]]` lồng thật, không làm phẳng.
-  - `Chan[T]` trả một giá trị `<kênh>` duy nhất (`c.send`/`c.recv`/`c.close`); `chan[T](0)` hỗ trợ **rendezvous** + wait-set drain mặc định; `spawn f(args)` và `spawn obj.m(args)` chạy trên bộ lập lịch M:N `StealPool` (`--workers N` / `VIS_WORKERS`), hai engine interp ≡ VM nhất quán.
+  - `Chan[T]` trả một giá trị `<kênh>` duy nhất (`c.send`/`c.recv`/`c.close`); `chan[T](0)` hỗ trợ **rendezvous** + wait-set drain mặc định; `spawn f(args)`, `spawn obj.m(args)` và `spawn <closure>` (kể cả lambda inline) chạy trên bộ lập lịch M:N `StealPool` (`--workers N` / `VIS_WORKERS`), hai engine interp ≡ VM nhất quán.
   - `dyn Trait` / `list[dyn Trait]`, `set[T]` (`set{...}`), và `stream[T]` kéo lười đều **đã có**; từ khoá cũ `newtype`/`alias` báo `VS0203` (dùng `type Email(str)` / `type UserId = int`).
-  - Các mục chỉ mới ở mức thiết kế (`ref[T]`/`weak[T]`, `Future[T]`/`Iterator[T]`, `datetime`/`instant`, `path(x)`, `scope` cancel cây) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
+  - Các mục chỉ mới ở mức thiết kế (`ref[T]`/`weak[T]`, `Future[T]`/`Iterator[T]`, `datetime`/`instant`, `path(x)`) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
 - **Nguồn đọc thêm**: [`docs/han-che-ngon-ngu.md`](docs/han-che-ngon-ngu.md) (hạn chế + workaround), `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), và mục "Mức hiện thực hiện hành" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
 ## Tính năng cốt lõi trong `v0.5.1`

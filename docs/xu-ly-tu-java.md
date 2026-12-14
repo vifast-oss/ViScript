@@ -127,7 +127,7 @@ fn main():
 
 - `Result` thay checked exception; `?` lan truyền `Err`; `Option` thay `Optional`.
 - `?.` và `??` **chỉ** dùng cho `Option`; `Result` phải `match`/`else`.
-- `spawn` chỉ nhận **tên hàm `async`**, `await` lấy giá trị; lambda/stream chạy eager.
+- `spawn` nhận hàm/method `async` hoặc closure/lambda inline, `await` lấy giá trị; closure chỉ đọc capture (`VS0413`).
 
 ```python
 fn nua(x: int) -> Result[int, str]:

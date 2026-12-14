@@ -138,7 +138,7 @@ fn main():
 
 ## 9. Async gọi hai việc → [`xu-ly-bat-dong-bo.md`](xu-ly-bat-dong-bo.md)
 
-`spawn` chỉ nhận tên hàm `async`; chưa `await` thì thân chưa chạy.
+`spawn` nhận hàm/method `async` và closure (kể cả lambda inline); chưa `await` thì thân chưa chạy.
 
 ```python
 async fn viec(n: int) -> int:

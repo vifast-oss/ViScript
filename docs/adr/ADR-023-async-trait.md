@@ -35,8 +35,7 @@ trait Kho:
 - Lệch `async` giữa trait và impl ⇒ **`VS0412`** (lệch chữ ký), không thêm mã:
   - trait async, impl sync ⇒ "thiếu `async` như trait `T`";
   - trait sync, impl async ⇒ "thừa `async` — trait khai `fn` đồng bộ".
-- `--tên` trên lời gọi async vẫn bị chặn `VS0412` như hàm async cấp tệp (trừ khi `ST-844` mở,
-  khi đó áp dụng cùng luật).
+- `--tên` trên lời gọi async dùng **cùng luật** hàm async cấp tệp (ST-844 đã mở).
 
 ## 3. Runtime `call_dyn_method`
 
@@ -61,12 +60,12 @@ trait Kho:
 - Flatten supertrait sao `TraitMethodSig` (đã có `is_async`) — không thêm cơ chế.
 - Gọi `d.m()` tĩnh trên `dyn Trait` trả `Task[ret]`; `await d.m()` chạy thân đúng.
 
-## 5. `spawn d.m()` — tách `ST-845b`
+## 5. `spawn d.m()` — `ST-845b` (đã xong)
 
-`spawn` hiện chỉ nhận `Call` có callee `Var` (tên hàm async). `spawn d.m()` cần đường mới
+`spawn` trước đây chỉ nhận `Call` có callee `Var` (tên hàm async). `spawn d.m()` đã có đường
 `$spawn_dyn` + `Host::spawn_dyn_method` + nhánh frame evaluator, xuyên parser/tyck/lower/codegen/
-interp/VM. Đây là thay đổi ngữ nghĩa lớn, tách `ST-845b`; `ST-845` chốt ADR và làm async trait +
-dyn await, chưa nhận `spawn d.m()` (vẫn báo `VS0412` rõ).
+interp/VM. `ST-845` chốt ADR và làm async trait + dyn await; `ST-845b` hoàn tất `spawn d.m()`.
+Đối số `--tên` cho `spawn d.m()` vẫn báo `VS0412` rõ (closure đã nhận ở `ST-844c2`).
 
 ## 6. Test đỏ-trước
 
@@ -77,7 +76,7 @@ dyn await, chưa nhận `spawn d.m()` (vẫn báo `VS0412` rõ).
 5. `async trait T:` vẫn `VS0415`.
 6. Cache-hit: chạy `--vm` hai lần không `--no-cache`, lần hai vẫn tạo `Task` (hậu tố `$async`
    sống qua encode/decode).
-7. `spawn d.m()` hiện báo `VS0412` rõ (đỏ-trước cho `ST-845b`).
+7. `spawn d.m()` chạy đúng, parity interp ≡ VM (đã xanh ở `ST-845b`).
 
 ## 7. Rủi ro
 
@@ -87,4 +86,4 @@ dyn await, chưa nhận `spawn d.m()` (vẫn báo `VS0412` rõ).
 | Artifact cũ đọc bởi binary mới | `PHIEN_BAN` mới; method async không có hậu tố sẽ được coi là sync — nhưng tyck mới từ chối trait async trước khi sinh artifact cũ; ghi nợ |
 | Quên bọc `Task` ở bound `T: Trait` | test riêng `let t: Task[int] = x.m()` |
 | Default async gọi `self.m` | test default + dyn |
-| `spawn d.m()` chưa có | tách `ST-845b`, không giả vờ DONE |
+| `spawn d.m()` đã có | `ST-845b` DONE, test parity interp ≡ VM + `VS0508` workers > 1 |

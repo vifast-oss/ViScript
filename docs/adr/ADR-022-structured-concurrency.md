@@ -51,7 +51,7 @@ Cả ba lát A/B/C đã xanh (kể cả `ST-844b2`/`ST-844c2`); `ST-844` chốt 
 
 ## 4. `spawn` closure — giới hạn
 
-- Phase C mới mở; phase A giữ nguyên lỗi `VS0412` cho `spawn` không phải lời gọi tên hàm.
+- Phase C đã xong (`ST-844c`/`ST-844c2`); phase A giữ nguyên lỗi `VS0412` cho `spawn` không phải lời gọi hàm/closure.
 - Khi mở: capture chỉ đọc; ghi vào capture là lỗi tĩnh (tránh writeback xuyên frame).
 - `--workers > 1`: closure `Value::Fn`/`Value::Vm` không `Sendable` ⇒ trap `VS0508` (mã sẵn có).
 - Không đổi `VBC1`; dùng builtin nội bộ `$spawnfn` (cùng khuôn `$tac_vu`) nếu cần.

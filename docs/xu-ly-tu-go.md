@@ -118,7 +118,7 @@ fn main():
 
 ## 6. Goroutine, kênh, `defer`
 
-- `spawn` chỉ nhận **lời gọi** hàm `async` (`spawn f(…)`, không phải tên trần); `await` là điểm chờ (thay `WaitGroup`). Không `await` thì kết quả không được quan sát.
+- `spawn` nhận **lời gọi** hàm/method `async` hoặc closure/lambda inline (`spawn f(…)`, `spawn (fn…)(…)`); `await` là điểm chờ (thay `WaitGroup`). Không `await` thì kết quả không được quan sát.
 - `chan[T](n)` có sức chứa; `send`/`recv`/`close` là method; quên `close` có thể deadlock
   `VS0505`; không có `select` — dùng `select_recv*`/`select_send*` khi cần.
 - `defer` không có: đóng tệp/DB tường minh, hoặc gom vào hàm dọn dẹp.

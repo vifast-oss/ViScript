@@ -10,7 +10,7 @@
 >    bytes/raw I/O, streaming, bit, sqlite transaction, CLI/DevOps, test/bench, `v1.0.0` readiness.
 > 3. **Pha 7 — Hiệu năng VM & Runtime (`ST-857..861`)** — dời nguyên khối hiệu năng cũ sang sau
 >    Async v2; mục tiêu thắng Python ≥ 9/11 bài benchmark runtime và allowlist `R1-mềm` về 0.
-> **Luật bất biến**: 0 `unsafe` (R2) · 1 dep ngoài duy nhất `regex-lite` (`VD-521`) · `size_of::<Value>() == 32` · `VBC1 VERSION = 2` · `API-STD = 420/27` (sau `http.resp_bytes`) · `API-CODES = 57` · `R8 ≤ 40` (hiện `37/40`, **cấm thêm tệp `.rs` cấp 1** dưới `crates/*/tests/`) · `R1-mềm ≤ 1.000` (allowlist duy nhất `fast_exec.rs` 1.130) · commit tiếng Việt có dấu UTF-8 (`VD-453`) · tách `[ST-###]` mã khỏi `[ST-00]` sổ (`VD-279`).
+> **Luật bất biến**: 0 `unsafe` (R2) · 1 dep ngoài duy nhất `regex-lite` (`VD-521`) · `size_of::<Value>() == 32` · `VBC1 VERSION = 2` · `API-STD = 420/27` (sau `http.resp_bytes`) · `API-CODES = 57` · `R8 ≤ 40` (hiện `37/40`, **cấm thêm tệp `.rs` cấp 1** dưới `crates/*/tests/`) · `R1-mềm ≤ 1.000` (allowlist duy nhất `fast_exec.rs` 1.127) · commit tiếng Việt có dấu UTF-8 (`VD-453`) · tách `[ST-###]` mã khỏi `[ST-00]` sổ (`VD-279`).
 
 ---
 
@@ -73,7 +73,7 @@
 | **ST-858** | Direct `derives Json` + single-pass JSON; tối ưu vòng nóng `vis-core/src/json`. | `json_roundtrip` < 1,1× Python; parity 100% RFC 8259. |
 | **ST-859** | `VisMap`/`VisSet`: `from_entries_sized`, đường nóng khoá `str`/`int` tránh `Value::clone` thừa. | `map_build`/`set_ops` giảm ≥ 15%; `Value` 32B. |
 | **ST-860** | Fused `stream.map + filter`; key-extractor nhanh cho `sort_by`/`group_by`/`min_by`/`max_by`. | `stream_pipeline`/`sort_records` thắng Python; thứ tự ổn định & trap callback 100%. |
-| **ST-861** | Tách `crates/vis-vm/src/vm/fast_exec.rs` (1.130 → ≤ 950 dòng) + Monomorphic IC trong RAM cho `GetField`/`CallMethod`; chỉ đề xuất `VBC1 v3` nếu A/B chứng minh ≥ 10% không đạt thuần RAM. | Allowlist `R1-mềm` rỗng; A/B ≤ 2%; báo cáo 12 bài benchmark; chuẩn bị `v0.6.0`. |
+| **ST-861** | Tách `crates/vis-vm/src/vm/fast_exec.rs` (1.127 → ≤ 950 dòng) + Monomorphic IC trong RAM cho `GetField`/`CallMethod`; chỉ đề xuất `VBC1 v3` nếu A/B chứng minh ≥ 10% không đạt thuần RAM. | Allowlist `R1-mềm` rỗng; A/B ≤ 2%; báo cáo 12 bài benchmark; chuẩn bị `v0.6.0`. |
 
 ---
 
