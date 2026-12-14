@@ -12110,3 +12110,23 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   additive qua ADR từng sóng), `API-CODES` `57` (chốt lên `59` ở `ST-870`/`ADR-025`).
 - **Tiếp theo**: Agent 2 kéo `main`, tạo nhánh `plan/pha4a-ngon-ngu-dx` và bắt đầu `ST-868`
   theo [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md).
+
+### VD-893 — Sửa đổi `ADR-024` §2 (`ST-868`): cú pháp `use a, b` & `use prefix:` (bỏ `{}`), ghi rõ vì sao không có `use std.*` (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: sau `VD-892`, chủ dự án rà lại công thái học của `use std.{a, b}` và thống nhất
+  loại bỏ `{}` khỏi `use` để đồng bộ phong cách dấu `,` / `:` + thụt lề của ViScript.
+- **Quyết định**:
+  1. Cập nhật [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) §2 & bảng [`QUEUE.md`](QUEUE.md) (`ST-868`):
+     - Dạng danh sách `,` (1 dòng, trộn gốc): `use std.fs, std.str, ./util`.
+     - Dạng rút tiền tố 1 dòng với `:`: `use std: bytes, crypto, env, fs`, `use ./lib: db, util`,
+       `use ./: i18n, content`, `use pkg.web: router, auth`.
+     - Dạng khối thụt lề `INDENT`/`DEDENT` chuẩn ViScript: `use std:\n    bytes, crypto\n    fs, io`
+       (trong khối cho phép dấu `,` tuỳ chọn cuối dòng và chú thích/dòng trống).
+     - Chặn nhập nhằng: cấm `use std: ./util`, cấm trộn `:` sau `,`, cấm `{}` trên `use` (`VS0201`
+       kèm gợi ý dùng `:`), bảo toàn `Span` từng mục con cho `VS0701`/`VS0703`/`VS0705`, đồng bộ
+       `.vis`/`.vish`, `vis-fmt`, `vis-doc` (`trich_uses`), `vis-lsp`, `SPEC.md`.
+  2. Ghi rõ căn cứ **không mở `use std.*`**: `ong.rs:88-95` cho mọi tên trong `std_mods` chiếm
+     quyền tiền tố `m.fn(...)` trước biến cục bộ (27 tên phổ biến như `url`/`path`/`log`/`hash`/
+     `map`/`list`/`env`/`args`/`json`) kèm `VS0211`, kéo ngầm `SqlValue`/`RowSet` từ `std.sqlite`,
+     và làm mờ phụ thuộc/LSP autocomplete. (`.vish` vẫn tự bật sẵn `std.*` như cũ.)
+- **Tiếp theo**: Agent 2 thực thi `ST-868..880` theo [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) bản cập nhật.
