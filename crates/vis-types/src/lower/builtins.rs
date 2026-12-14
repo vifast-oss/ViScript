@@ -26,6 +26,8 @@ impl<'a> Lowerer<'a> {
                 supertraits: Vec::new(),
                 methods: vec![("show".into(), 1, Type::Str, vec![Type::Error], false, false)],
                 bodies: Vec::new(),
+                test_only: false,
+                from_pkg: false,
             });
         }
         if !self.traits.iter().any(|t| t.name == "Error") {
@@ -59,6 +61,8 @@ impl<'a> Lowerer<'a> {
                     ),
                 ],
                 bodies: Vec::new(),
+                test_only: false,
+                from_pkg: false,
             });
         } else {
             // ST-410d: cập nhật id khi Error/Span đã được dựng (trường hợp .vish/prelude).

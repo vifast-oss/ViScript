@@ -58,6 +58,8 @@ impl<'a> Lowerer<'a> {
             supertraits,
             methods,
             bodies: Vec::new(),
+            test_only: false,
+            from_pkg: false,
         });
     }
 
@@ -400,6 +402,20 @@ impl<'a> Lowerer<'a> {
                 // **ST-57 (VD-98 (1))**: trait nội tệp **hoặc** trait `pub` nhập từ module khác.
                 let noi_tep = self.traits.iter().find(|t| &t.name == tn).cloned();
                 let nhap = self.traits_ngoai.iter().find(|t| &t.name == tn).cloned();
+                if noi_tep.is_none()
+                    && nhap
+                        .as_ref()
+                        .is_some_and(|t| t.test_only && !self.test_only_duoc_thay(t.from_pkg))
+                {
+                    self.diag(
+                        &vis_diag::NAME_CODES[0],
+                        format!(
+                            "trait `{tn}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
+                        ),
+                        node.span,
+                    );
+                    return;
+                }
                 let Some(sig) = noi_tep.clone().or(nhap) else {
                     self.diag(
                         &TYPE_CODES[2],

@@ -47,6 +47,7 @@ impl<'a> Lowerer<'a> {
             if let Some(tr) = ex.traits.iter().find(|t| t.name == fi.item) {
                 let mut tr2 = tr.clone();
                 tr2.name = fi.local.clone();
+                tr2.from_pkg = fi.from_pkg;
                 trait_ngoai.push(tr2);
             }
         }
@@ -57,6 +58,7 @@ impl<'a> Lowerer<'a> {
                     for tr in &ex.traits {
                         let mut tr2 = tr.clone();
                         tr2.name = format!("{}.{}", ns.alias, tr.name);
+                        tr2.from_pkg = ns.from_pkg;
                         trait_ngoai.push(tr2);
                     }
                     for (tn, _) in &ex.types {
@@ -143,6 +145,7 @@ impl<'a> Lowerer<'a> {
             suppress_name_diag: false,
             expect: None,
             cur_ret: None,
+            trong_test: false,
             fn_params: std::collections::HashMap::new(),
             fn_ret: std::collections::HashMap::new(),
         }
@@ -308,9 +311,29 @@ impl<'a> Lowerer<'a> {
 
     /// Tên khai báo = token `Ident` đầu tiên của node (bỏ qua `pub`/`async`/từ khoá).
     pub(crate) fn decl_name(&self, node: &Node) -> Option<String> {
-        node.tokens(&self.cst.tokens)
-            .find(|t| t.kind == Kind::Ident)
-            .map(|t| t.text.clone())
+        // **ST-869 (VD-894)**: bỏ modifier `pub(test)` trước khi lấy định danh tên — `test`
+        // bên trong ngoặc là định danh theo ngữ cảnh, không phải tên khai báo.
+        let toks: Vec<&vis_syntax::Token> = node.tokens(&self.cst.tokens).collect();
+        let mut i = 0;
+        while i < toks.len() {
+            let t = toks[i];
+            if t.kind == Kind::Kw
+                && t.text == "pub"
+                && toks.get(i + 1).is_some_and(|x| x.is_punct("("))
+            {
+                i += 2;
+                while i < toks.len() && !toks[i].is_punct(")") {
+                    i += 1;
+                }
+                i += 1;
+                continue;
+            }
+            if t.kind == Kind::Ident {
+                return Some(t.text.clone());
+            }
+            i += 1;
+        }
+        None
     }
 
     /// Token `Ident` đầu tiên + vị trí (dùng cho `var`/`scope`/pattern).
@@ -619,9 +642,27 @@ impl<'a> Lowerer<'a> {
             },
             None => {
                 // **ST-868 (VD-894)**: tên nhập chọn lọc `from ... use`.
-                if self.nhap_from(name).is_some() {
+                if let Some(fi) = self.nhap_from(name).cloned() {
                     if let Some(e) = self.expr_nhap_from(name, span) {
                         return e;
+                    }
+                    // **ST-869 (VD-894)**: `pub(test)` nhập bằng `from` nhưng dùng ngoài
+                    // `test fn`/`vis test` ⇒ `VS0301` nêu rõ lý do.
+                    if let ImportTarget::Mod(m) = fi.target {
+                        if let Some(sym) = self.symbols.find_in_mod(m, &fi.item) {
+                            if self.symbols.visibility_of(sym as usize) == Visibility::TestOnly
+                                && !self.test_only_duoc_thay(fi.from_pkg)
+                            {
+                                self.diag(
+                                    &NAME_CODES[0],
+                                    format!(
+                                        "mục `{}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm",
+                                        fi.local
+                                    ),
+                                    span,
+                                );
+                            }
+                        }
                     }
                     // Loader đã báo `VS0301` đúng mục `from` nếu thiếu/không visible.
                     return HExpr::Var {

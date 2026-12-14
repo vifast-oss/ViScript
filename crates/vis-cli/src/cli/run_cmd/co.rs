@@ -34,6 +34,8 @@ pub(super) struct Co {
     pub(super) mock_tep: Option<String>,
     /// **ST-825**: ngôn ngữ câu chẩn đoán (`--lang` > `VIS_LANG` > `vi`).
     pub(super) lang: vis_diag::Lang,
+    /// **ST-869 (VD-894)**: cờ nội bộ `vis test` — chọn `test fn` trên đường dẫn tệp gốc.
+    pub(super) test_entry: Option<String>,
 }
 
 /// Phân tích cờ + kiểm nguồn/tệp (phần đầu `run_run` cũ, **0 đổi thứ tự/không đổi câu lỗi**).
@@ -87,6 +89,7 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
     let mut tep_i: Option<usize> = None;
     let mut prog_args: Vec<String> = Vec::new();
     let mut mock_tep: Option<String> = None;
+    let mut test_entry: Option<String> = None;
     let mut i = 0;
     while i < rest.len() {
         match rest[i].as_str() {
@@ -116,6 +119,16 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
                         return Err(ExitCode::from(2));
                     }
                 }
+            }
+            // **ST-869 (VD-894)**: nội bộ `vis test` — biến `test fn <tên>` thành `fn main` trong
+            // bộ đệm, giữ nguyên đường dẫn tệp gốc khi nạp module. Không ghi vào usage công khai.
+            "--test-entry" => {
+                i += 1;
+                let Some(v) = rest.get(i) else {
+                    eprintln!("vis run: `--test-entry` cần tên `test fn`");
+                    return Err(ExitCode::from(2));
+                };
+                test_entry = Some(v.clone());
             }
             "--dump-bytecode" => dump = true,
             // ST-23: cache bytecode bật **mặc định** cho đường VM; `--no-cache` để tắt.
@@ -295,5 +308,6 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
         prog_args,
         mock_tep,
         lang,
+        test_entry,
     })
 }

@@ -46,6 +46,19 @@ pub fn load_full_voi_text(
     state::voi_trang_thai(|t| nap::load_full_voi(main, Some(text), cho_ngoai, kiem_kieu, false, t))
 }
 
+/// **ST-869 (VD-894)**: như [`load_full_voi_text`] nhưng nạp cho `vis test` — module cục bộ
+/// được thấy mục `pub(test)` (không bao giờ qua `pkg.*`).
+pub fn load_full_voi_text_test(
+    main: &str,
+    text: &str,
+    cho_ngoai: bool,
+    kiem_kieu: bool,
+) -> Result<Loaded, LoadError> {
+    state::voi_trang_thai(|t| {
+        nap::load_full_voi_tuy_chon(main, Some(text), cho_ngoai, kiem_kieu, false, true, t)
+    })
+}
+
 /// **ST-317c (#81/#66)** — như [`load_full_voi_text`] nhưng dùng **trạng thái nạp tiêm được**
 /// (overlay + cache) thay cho `thread_local!` toàn cục. LSP giữ một `LoadState` trong
 /// `AnalysisHost` để hai phiên/test song song không rò trạng thái.

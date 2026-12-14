@@ -161,15 +161,54 @@ fn ds_test(text: &str) -> Vec<(String, Span, Span)> {
     ds
 }
 
-/// Đổi `test fn <tên>` thành `fn main` (chỉ tên đang chọn); giữ nguyên phần còn lại.
-fn thanh_main(text: &str, test_span: Span, name_span: Span) -> String {
-    // **VD-241 § fix(Windows/CRLF #psvn-A1)**: span trỏ vào văn bản chuẩn hoá CRLF→LF, slice theo đó.
+/// **ST-869 (VD-894)**: biến `test fn <tên_chon>` thành `fn main` trong **bộ đệm**, đổi tên
+/// `fn main` sẵn có thành `__vis_test_main_goc` để không trùng `VS0302`; giữ nguyên đường dẫn
+/// tệp gốc khi nạp (`use ./`, `use ../`, `vis.lock`).
+pub(crate) fn bien_doi_test_thanh_main(text: &str, ten_chon: &str) -> Option<String> {
     let norm = vis_syntax::lex::normalize_source(text);
+    let parsed = vis_syntax::parse(&norm, Mode::Script);
+    let cst = &parsed.cst;
+    let mut chon: Option<(Span, Span)> = None;
+    let mut main_span: Option<Span> = None;
+    for n in cst.root.children() {
+        if n.kind == NodeKind::TestDecl && chon.is_none() {
+            let toks: Vec<&vis_syntax::Token> = n.tokens(&cst.tokens).collect();
+            let mut idents = toks.iter().filter(|t| t.kind == Kind::Ident);
+            if let (Some(test_tok), Some(name_tok)) = (idents.next(), idents.next()) {
+                if name_tok.text == ten_chon {
+                    chon = Some((test_tok.span, name_tok.span));
+                }
+            }
+        } else if n.kind == NodeKind::FnDecl && main_span.is_none() {
+            let mut sau_fn = false;
+            for t in n.tokens(&cst.tokens) {
+                if t.kind == Kind::Kw && t.text == "fn" {
+                    sau_fn = true;
+                } else if sau_fn && t.kind == Kind::Ident && t.text == "main" {
+                    main_span = Some(t.span);
+                    break;
+                }
+            }
+        }
+    }
+    let (test_span, name_span) = chon?;
+    let mut edits: Vec<(usize, usize, &str)> = vec![(test_span.start, name_span.end, "fn main")];
+    if let Some(sp) = main_span {
+        edits.push((sp.start, sp.end, "__vis_test_main_goc"));
+    }
+    edits.sort_by_key(|e| e.0);
     let mut s = String::with_capacity(norm.len());
-    s.push_str(&norm[..test_span.start]);
-    s.push_str("fn main");
-    s.push_str(&norm[name_span.end..]);
-    s
+    let mut pos = 0usize;
+    for (start, end, rep) in edits {
+        if start < pos || end > norm.len() {
+            continue;
+        }
+        s.push_str(&norm[pos..start]);
+        s.push_str(rep);
+        pos = end;
+    }
+    s.push_str(&norm[pos..]);
+    Some(s)
 }
 
 /// **VD-270**: object JSON của `--json`/`--json-out` (một dòng + `\n`).

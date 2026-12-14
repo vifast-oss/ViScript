@@ -108,6 +108,7 @@ var while with`
 | `fn id[T](x: T) -> T:` ✔ | `def id[T](x: T) -> T:` (3.12) | `fn id<T>(x: T) -> T` | `function id<T>(x: T): T` | generic dùng **`[]`**, không `<>` |
 | `fn fact(n: int) -> int:`<br>`    if n <= 1: 1 else: n * fact(n - 1)` ✔ | đệ quy | đệ quy | đệ quy | `if` là **biểu thức** |
 | `test fn cong():` ✔ | `def test_cong():` | `#[test] fn cong()` | `test("cong", ...)` | chạy bằng `vis test` → `ok 1 - cong` |
+| `pub(test) fn noi_bo()` ✔ | `def _noi_bo()` | `pub(crate)` (khác nghĩa) | test nội bộ | chỉ thấy trong `test fn`/`vis test` cục bộ; ẩn khỏi mã sản phẩm, `pkg.*`, `vis doc --public-only` |
 
 ## 3. Điều khiển
 

@@ -7,6 +7,27 @@ use super::*;
 impl<'a> Lowerer<'a> {
     // ----- lượt 1: khai báo trước -----
 
+    /// **ST-869 (VD-894)**: quyền thấy từ modifier của node: `pub(test)` ⇒ `TestOnly`, `pub` ⇒
+    /// `Public`, còn lại ⇒ `Private`.
+    /// **ST-869 (VD-894)**: HIR `is_pub` chỉ `true` với `pub` công khai; `pub(test)` ẩn khỏi
+    /// bề mặt tài liệu/LSP sản phẩm (vẫn giữ `Visibility::TestOnly` trong bảng ký hiệu).
+    fn la_cong_khai_node(&self, node: &Node) -> bool {
+        self.visibility_cua_node(node) == Visibility::Public
+    }
+
+    fn visibility_cua_node(&self, node: &Node) -> Visibility {
+        let toks: Vec<&vis_syntax::Token> = node.tokens(&self.cst.tokens).collect();
+        for (i, t) in toks.iter().enumerate() {
+            if t.kind == Kind::Kw && t.text == "pub" {
+                if toks.get(i + 1).is_some_and(|x| x.is_punct("(")) {
+                    return Visibility::TestOnly;
+                }
+                return Visibility::Public;
+            }
+        }
+        Visibility::Private
+    }
+
     pub(crate) fn predeclare_item(&mut self, node: &Node) {
         match node.kind {
             NodeKind::TypeDecl => {
@@ -14,9 +35,10 @@ impl<'a> Lowerer<'a> {
                     return;
                 };
                 let id = self.declare(&name, SymKind::Item, node.span, None);
-                if self.has_token(node, "pub") {
+                let vis = self.visibility_cua_node(node);
+                if vis != Visibility::Private {
                     if let Some(p) = self.symbols.pub_of.get_mut(id as usize) {
-                        *p = Visibility::Public;
+                        *p = vis;
                     }
                 }
                 self.item_syms.insert(name.clone(), id);
@@ -34,9 +56,10 @@ impl<'a> Lowerer<'a> {
                     return;
                 };
                 let id = self.declare(&name, SymKind::Item, node.span, None);
-                if self.has_token(node, "pub") {
+                let vis = self.visibility_cua_node(node);
+                if vis != Visibility::Private {
                     if let Some(p) = self.symbols.pub_of.get_mut(id as usize) {
-                        *p = Visibility::Public;
+                        *p = vis;
                     }
                 }
                 self.item_syms.insert(name.clone(), id);
@@ -74,11 +97,12 @@ impl<'a> Lowerer<'a> {
                 };
                 if let Some(name) = ten {
                     let id = self.declare(&name, SymKind::Item, node.span, None);
-                    // ST-25: `pub` quyết định tầm nhìn ra module khác (`let`/`const` **chưa** hỗ trợ
-                    // `pub` — nợ VS1b, ghi JOURNAL).
-                    if self.has_token(node, "pub") {
+                    // **ST-869 (VD-894)**: `pub` ⇒ `Public`; `pub(test)` ⇒ `TestOnly` (chỉ
+                    // `test fn`/`vis test` cục bộ thấy, không bao giờ qua `pkg.*`).
+                    let vis = self.visibility_cua_node(node);
+                    if vis != Visibility::Private {
                         if let Some(p) = self.symbols.pub_of.get_mut(id as usize) {
-                            *p = Visibility::Public;
+                            *p = vis;
                         }
                     }
                     self.item_syms.insert(name, id);
@@ -276,7 +300,7 @@ impl<'a> Lowerer<'a> {
         } else {
             self.generics_of(node)
         };
-        let is_pub = self.has_token(node, "pub");
+        let is_pub = self.la_cong_khai_node(node);
         let is_async = self.has_token(node, "async");
         self.push_frame(FrameKind::Fn, node.span);
         let sym = match kind {
@@ -377,10 +401,12 @@ impl<'a> Lowerer<'a> {
             }
         }
         let luu_ret = self.cur_ret.replace(ret.clone());
+        let luu_test = std::mem::replace(&mut self.trong_test, kind == FnKind::Test);
         let body = node
             .child(NodeKind::Suite)
             .map(|s| self.lower_suite_ret(s, Some(ret.clone())))
             .unwrap_or_default();
+        self.trong_test = luu_test;
         self.cur_ret = luu_ret;
         self.pop_frame();
         HFn {
@@ -559,7 +585,7 @@ impl<'a> Lowerer<'a> {
             span: node.span,
             sym,
             // **ST-316b (`#48`)**: giữ cờ `pub` để LSP lọc item công khai của module.
-            is_pub: self.has_token(node, "pub"),
+            is_pub: self.la_cong_khai_node(node),
             generics: self.generics_of(node),
             generic_bounds: self.generic_bounds_of(node),
             fields,
@@ -630,7 +656,7 @@ impl<'a> Lowerer<'a> {
             span: node.span,
             sym,
             // **ST-316b (`#48`)**: giữ cờ `pub` để LSP lọc item công khai của module.
-            is_pub: self.has_token(node, "pub"),
+            is_pub: self.la_cong_khai_node(node),
             generics: self.generics_of(node),
             generic_bounds: self.generic_bounds_of(node),
             variants,
@@ -680,7 +706,7 @@ impl<'a> Lowerer<'a> {
             span: node.span,
             sym,
             // **ST-316b (`#48`)**: giữ cờ `pub` để LSP lọc item công khai của module.
-            is_pub: self.has_token(node, "pub"),
+            is_pub: self.la_cong_khai_node(node),
             ty,
             is_newtype,
         }))
@@ -704,7 +730,7 @@ impl<'a> Lowerer<'a> {
             span: node.span,
             sym,
             // **ST-316b (`#48`)**: giữ cờ `pub` để LSP lọc item công khai của module.
-            is_pub: self.has_token(node, "pub"),
+            is_pub: self.la_cong_khai_node(node),
             ty,
             value,
         }))
@@ -755,7 +781,7 @@ impl<'a> Lowerer<'a> {
             span: node.span,
             sym,
             // **ST-316b (`#48`)**: giữ cờ `pub` để LSP lọc item công khai của module.
-            is_pub: self.has_token(node, "pub"),
+            is_pub: self.la_cong_khai_node(node),
             supertraits,
             methods,
         }))

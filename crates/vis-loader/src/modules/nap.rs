@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 
 use vis_diag::{MODULE_CODES, NAME_CODES, SYNTAX_CODES};
+use vis_hir::symbols::Visibility;
 use vis_hir::{HExpr, HItem, HStmt, Hir, ModInfo, Symbols, Type, TypeTable};
 use vis_syntax::{Diagnostic, Mode, Span};
 use vis_types::{
@@ -64,6 +65,8 @@ struct Nap<'a> {
     file_rel: Vec<String>,
     /// **ST-317c**: trạng thái nạp (overlay + cache) **tiêm từ ngoài** — không dùng `thread_local`.
     trang_thai: &'a mut LoadState,
+    /// **ST-869 (VD-894)**: đang nạp cho `vis test` — cho phép module cục bộ thấy `pub(test)`.
+    cho_pub_test: bool,
 }
 
 impl Nap<'_> {
@@ -440,15 +443,28 @@ impl Nap<'_> {
                         }
                         ImportTarget::Mod(mid) => {
                             let sym = self.symbols.find_in_mod(*mid, &item);
-                            let ok = sym
-                                .is_some_and(|id| self.symbols.visibility_of(id as usize).is_pub());
+                            let vis = sym.map(|id| self.symbols.visibility_of(id as usize));
+                            let file_co_test = parsed
+                                .cst
+                                .root
+                                .children()
+                                .any(|n| n.kind == vis_syntax::NodeKind::TestDecl);
+                            let ok = match vis {
+                                Some(vis) if vis.is_pub() => true,
+                                Some(vis_hir::symbols::Visibility::TestOnly) => {
+                                    !from_pkg && (self.cho_pub_test || file_co_test)
+                                }
+                                _ => false,
+                            };
                             if !ok {
-                                let msg = if sym.is_some() {
-                                    format!(
+                                let msg = match vis {
+                                    Some(vis_hir::symbols::Visibility::TestOnly) => format!(
+                                        "mục `{item}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
+                                    ),
+                                    Some(_) => format!(
                                         "mục `{item}` trong module đích không `pub` — không nhập được bằng `from`"
-                                    )
-                                } else {
-                                    format!("module đích không có mục `{item}`")
+                                    ),
+                                    None => format!("module đích không có mục `{item}`"),
                                 };
                                 self.bao(&rel, &NAME_CODES[0], msg, b.span);
                             }
@@ -490,7 +506,7 @@ impl Nap<'_> {
             ns_imports,
             from_imports,
             exports,
-            cho_pub_test: false,
+            cho_pub_test: self.cho_pub_test,
         };
         let out = lower_into(
             &mut self.symbols,
@@ -540,9 +556,14 @@ impl Nap<'_> {
         let mut pubt: Vec<(String, Type)> = Vec::new();
         let mut pubt_trait: Vec<TraitSig> = Vec::new();
         for it in &out.hir.items {
-            let la_pub = |sym: u32, s: &Symbols| s.visibility_of(sym as usize).is_pub();
+            // **ST-869 (VD-894)**: giữ cả mục `pub(test)` trong bảng xuất để module cục bộ
+            // phân giải trong `test fn`/`vis test`; phép kiểm visibility nằm ở tầng hạ.
+            let la_xuat =
+                |sym: u32, s: &Symbols| s.visibility_of(sym as usize) != Visibility::Private;
             if let HItem::Trait(t) = it {
-                if la_pub(t.sym, &self.symbols) {
+                if la_xuat(t.sym, &self.symbols) {
+                    let test_only =
+                        self.symbols.visibility_of(t.sym as usize) == Visibility::TestOnly;
                     pubt_trait.push(TraitSig {
                         name: t.name.clone(),
                         supertraits: t.supertraits.clone(),
@@ -566,17 +587,19 @@ impl Nap<'_> {
                             .filter(|m| !m.body.is_empty())
                             .cloned()
                             .collect(),
+                        test_only,
+                        from_pkg: false,
                     });
                 }
             }
             match it {
-                HItem::Rec(r) if la_pub(r.sym, &self.symbols) => {
+                HItem::Rec(r) if la_xuat(r.sym, &self.symbols) => {
                     pubt.push((r.name.clone(), Type::Record(r.id)));
                 }
-                HItem::Enum(e) if la_pub(e.sym, &self.symbols) => {
+                HItem::Enum(e) if la_xuat(e.sym, &self.symbols) => {
                     pubt.push((e.name.clone(), Type::Enum(e.id)));
                 }
-                HItem::Alias(a) if la_pub(a.sym, &self.symbols) => {
+                HItem::Alias(a) if la_xuat(a.sym, &self.symbols) => {
                     pubt.push((a.name.clone(), a.ty.clone()));
                 }
                 _ => {}
@@ -607,6 +630,20 @@ pub(super) fn load_full_voi(
     cho_ngoai: bool,
     kiem_kieu: bool,
     main_ao: bool,
+    trang_thai: &mut LoadState,
+) -> Result<Loaded, LoadError> {
+    load_full_voi_tuy_chon(
+        main, text_chinh, cho_ngoai, kiem_kieu, main_ao, false, trang_thai,
+    )
+}
+
+pub(super) fn load_full_voi_tuy_chon(
+    main: &str,
+    text_chinh: Option<&str>,
+    cho_ngoai: bool,
+    kiem_kieu: bool,
+    main_ao: bool,
+    cho_pub_test: bool,
     trang_thai: &mut LoadState,
 ) -> Result<Loaded, LoadError> {
     let main_path = PathBuf::from(main);
@@ -650,6 +687,7 @@ pub(super) fn load_full_voi(
         file_id: 0,
         file_rel: Vec::new(),
         trang_thai,
+        cho_pub_test,
     };
     n.tham(&main_path);
     let rel_chinh = rel_cua(&main_dir, &n.goc_khoa, &n.main);

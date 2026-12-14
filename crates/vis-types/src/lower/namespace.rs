@@ -30,6 +30,19 @@ impl<'a> Lowerer<'a> {
         self.ns_target(name).is_some()
     }
 
+    /// **ST-869 (VD-894)**: `pub(test)` chỉ thấy trong `test fn` / `vis test` cục bộ, không
+    /// bao giờ qua `pkg.*`.
+    pub(crate) fn test_only_duoc_thay(&self, from_pkg: bool) -> bool {
+        !from_pkg && (self.trong_test || self.opts.cho_pub_test)
+    }
+
+    /// **ST-869 (VD-894)**: trait nhập từ module khác là `pub(test)` và bị ẩn ở ngữ cảnh hiện tại.
+    pub(crate) fn trait_bi_an(&self, name: &str) -> bool {
+        self.traits_ngoai
+            .iter()
+            .any(|t| t.name == name && t.test_only && !self.test_only_duoc_thay(t.from_pkg))
+    }
+
     /// Quyền thấy ký hiệu `sym` của module đích từ tệp hiện tại.
     pub(crate) fn thay_sym_module(&self, target: &ImportTarget, sym: u32, from_pkg: bool) -> bool {
         let ImportTarget::Mod(m) = target else {
@@ -37,13 +50,24 @@ impl<'a> Lowerer<'a> {
         };
         let i = sym as usize;
         let mh = self.symbols.mod_of.get(i).copied().unwrap_or(u16::MAX);
-        if mh == u16::MAX || mh == *m && *m == self.opts.mod_id {
+        if mh == u16::MAX || mh == self.opts.mod_id || *m == self.opts.mod_id {
             return true;
         }
         match self.symbols.visibility_of(i) {
             Visibility::Public => true,
-            Visibility::TestOnly => !from_pkg && self.opts.cho_pub_test && *m != self.opts.mod_id,
+            Visibility::TestOnly => self.test_only_duoc_thay(from_pkg),
             Visibility::Private => false,
+        }
+    }
+
+    /// **ST-869 (VD-894)**: kiểu/trait xuất `name` của `target` có được thấy không.
+    fn xuat_duoc_thay(&self, target: &ImportTarget, name: &str, from_pkg: bool) -> bool {
+        let ImportTarget::Mod(m) = target else {
+            return true;
+        };
+        match self.symbols.find_in_mod(*m, name) {
+            Some(sym) => self.thay_sym_module(target, sym, from_pkg),
+            None => true,
         }
     }
 
@@ -96,7 +120,23 @@ impl<'a> Lowerer<'a> {
         span: Span,
     ) -> Option<Type> {
         let (alias, member) = name.split_once('.')?;
-        let target = self.ns_target(alias)?.clone();
+        let ns = self
+            .opts
+            .ns_imports
+            .iter()
+            .find(|n| n.alias == alias)?
+            .clone();
+        let target = ns.target.clone();
+        if !self.xuat_duoc_thay(&target, member, ns.from_pkg) {
+            self.diag(
+                &NAME_CODES[0],
+                format!(
+                    "mục `{member}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
+                ),
+                span,
+            );
+            return Some(Type::Error);
+        }
         let t = self.kieu_xuat(&target, member)?;
         let kq = match t {
             Type::Record(id) => {
@@ -129,8 +169,11 @@ impl<'a> Lowerer<'a> {
             return Some(*id);
         }
         let (alias, member) = name.split_once('.')?;
-        let target = self.ns_target(alias)?;
-        match self.kieu_xuat(target, member)? {
+        let ns = self.opts.ns_imports.iter().find(|n| n.alias == alias)?;
+        if !self.xuat_duoc_thay(&ns.target, member, ns.from_pkg) {
+            return None;
+        }
+        match self.kieu_xuat(&ns.target, member)? {
             Type::Record(id) => Some(id),
             _ => None,
         }
@@ -141,8 +184,11 @@ impl<'a> Lowerer<'a> {
             return Some(*id);
         }
         let (alias, member) = name.split_once('.')?;
-        let target = self.ns_target(alias)?;
-        match self.kieu_xuat(target, member)? {
+        let ns = self.opts.ns_imports.iter().find(|n| n.alias == alias)?;
+        if !self.xuat_duoc_thay(&ns.target, member, ns.from_pkg) {
+            return None;
+        }
+        match self.kieu_xuat(&ns.target, member)? {
             Type::Enum(id) => Some(id),
             _ => None,
         }
@@ -199,7 +245,8 @@ impl<'a> Lowerer<'a> {
             ImportTarget::Mod(m) => {
                 let xuat_type = self
                     .exports_cua(*m)
-                    .is_some_and(|e| e.types.iter().any(|(n, _)| n == member));
+                    .is_some_and(|e| e.types.iter().any(|(n, _)| n == member))
+                    && self.xuat_duoc_thay(&ns.target, member, ns.from_pkg);
                 if xuat_type {
                     let sym = self.symbols.find_in_mod(*m, member);
                     return Some(HExpr::Var {
@@ -216,14 +263,16 @@ impl<'a> Lowerer<'a> {
                         span: name_span,
                     });
                 }
-                if let Some(t) = self.kieu_xuat(&ns.target, member) {
-                    if matches!(t, Type::Record(_) | Type::Enum(_)) {
-                        let sym = self.symbols.find_in_mod(*m, member);
-                        return Some(HExpr::Var {
-                            name: format!("{alias}.{member}"),
-                            sym,
-                            span: name_span,
-                        });
+                if self.xuat_duoc_thay(&ns.target, member, ns.from_pkg) {
+                    if let Some(t) = self.kieu_xuat(&ns.target, member) {
+                        if matches!(t, Type::Record(_) | Type::Enum(_)) {
+                            let sym = self.symbols.find_in_mod(*m, member);
+                            return Some(HExpr::Var {
+                                name: format!("{alias}.{member}"),
+                                sym,
+                                span: name_span,
+                            });
+                        }
                     }
                 }
                 let duong = self
@@ -232,13 +281,20 @@ impl<'a> Lowerer<'a> {
                     .get(*m as usize)
                     .map(|x| x.path.clone())
                     .unwrap_or_default();
-                self.diag(
-                    &NAME_CODES[0],
+                let chi_test = self.symbols.find_in_mod(*m, member).is_some_and(|sym| {
+                    self.symbols.visibility_of(sym as usize) == Visibility::TestOnly
+                        && !self.test_only_duoc_thay(ns.from_pkg)
+                });
+                let msg = if chi_test {
+                    format!(
+                        "mục `{member}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
+                    )
+                } else {
                     format!(
                         "module `{alias}` ({duong}) không có mục `{member}` hoặc mục không `pub`"
-                    ),
-                    name_span,
-                );
+                    )
+                };
+                self.diag(&NAME_CODES[0], msg, name_span);
                 Some(HExpr::Error { span })
             }
             ImportTarget::Std(sm) => {

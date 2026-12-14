@@ -45,33 +45,14 @@ impl Kq {
 fn chay_mot_lan(
     don_vi: usize,
     p: &Path,
-    bai_test: Option<&(String, String)>,
+    bai_test: Option<&str>,
     ten: &str,
     cfg: &CauHinhChay<'_>,
 ) -> Kq {
-    if let Some((_, src)) = bai_test {
-        // Ghi bản sao tạm, chạy `vis run` (interp hoặc VM), TAP theo **tên test**.
-        let _ = don_vi; // chỉ số đơn vị không còn dùng đặt tên (helper tự bảo đảm duy nhất)
-        let d = match vis_plugin_host::wasi::tao_thu_muc_tam_rieng("vis-test") {
-            Ok(d) => d,
-            Err(e) => {
-                let m = format!("không tạo được thư mục tạm: {e}");
-                return Kq::hong(m.clone(), m);
-            }
-        };
-        let tep = d.join("t.vis");
-        let ghi = (|| -> std::io::Result<()> {
-            use std::io::Write;
-            let mut f = std::fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&tep)?;
-            f.write_all(src.as_bytes())
-        })();
-        if let Err(e) = ghi {
-            let m = format!("không ghi được bản sao: {e}");
-            return Kq::hong(m.clone(), m);
-        }
+    if let Some(ten_test) = bai_test {
+        // **ST-869 (VD-894)**: chạy `vis run` trên **chính đường dẫn tệp gốc**, chọn `test fn`
+        // bằng cờ nội bộ `--test-entry` (giữ ngữ cảnh `use ./`, `use ../`, `vis.lock`).
+        let _ = don_vi; // chỉ số đơn vị không còn dùng đặt tên
         let mut c = Command::new(std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vis")));
         dat_path_tro_giup(&mut c);
         c.arg("run");
@@ -86,9 +67,9 @@ fn chay_mot_lan(
         if cfg.vm {
             c.arg("--vm").arg("--no-cache");
         }
-        c.arg(&tep);
+        c.arg("--test-entry").arg(ten_test);
+        c.arg(p);
         let (code, _out, stderr, qua_han) = chay_theo_han(&mut c, cfg.timeout_han);
-        let _ = std::fs::remove_dir_all(&d);
         if qua_han {
             let ms = cfg.timeout_han.unwrap_or(0);
             let m = format!("quá hạn {ms} ms");
@@ -217,16 +198,13 @@ pub(super) struct CauHinhChay<'a> {
 
 /// **VD-270**: chạy **tuần tự** mọi đơn vị (hành vi cũ, `--jobs 1`) — `--fail-fast` dừng **trước**
 /// đơn vị kế tiếp ngay sau lần đỏ đầu; đuôi chưa chạy để `None`.
-pub(super) fn chay_tuan_tu(
-    ca: &[(PathBuf, Option<(String, String)>)],
-    cfg: &CauHinhChay<'_>,
-) -> KetQuaDonVi {
+pub(super) fn chay_tuan_tu(ca: &[(PathBuf, Option<String>)], cfg: &CauHinhChay<'_>) -> KetQuaDonVi {
     let so_don_vi = ca.len().saturating_mul(cfg.repeat);
     let mut ra: KetQuaDonVi = (0..so_don_vi).map(|_| None).collect();
     let mut hong = 0usize;
     let mut don_vi = 0usize;
     'ca: for (p, bai_test) in ca {
-        let ten_goc = ten_goc_cua(cfg.goc, p, bai_test.as_ref());
+        let ten_goc = ten_goc_cua(cfg.goc, p, bai_test.as_deref());
         for k in 1..=cfg.repeat {
             // **VD-267/VD-270**: `--fail-fast` dừng **trước** lần lặp kế tiếp ngay sau lần đỏ đầu.
             if cfg.fail_fast && hong > 0 {
@@ -235,7 +213,7 @@ pub(super) fn chay_tuan_tu(
             let ten = ten_don_vi(&ten_goc, k, cfg.repeat);
             // **VD-270** (`--slowest`): chỉ đo **lần chạy** của đơn vị, không tính lúc in.
             let bat = std::time::Instant::now();
-            let kq = chay_mot_lan(don_vi, p, bai_test.as_ref(), &ten_goc, cfg);
+            let kq = chay_mot_lan(don_vi, p, bai_test.as_deref(), &ten_goc, cfg);
             let thoi_gian = bat.elapsed();
             if !kq.ok {
                 hong += 1;
@@ -254,7 +232,7 @@ pub(super) fn chay_tuan_tu(
 /// rồi mới gửi kết quả. Vì chỉ số phát bằng `fetch_add` nên tập đã nhận luôn là **tiền tố** của
 /// thứ tự gốc; đơn vị sau ca đỏ có thể đã kịp chạy (khác bản tuần tự), plan đếm đúng số đã chạy.
 pub(super) fn chay_song_song(
-    ca: &[(PathBuf, Option<(String, String)>)],
+    ca: &[(PathBuf, Option<String>)],
     cfg: &CauHinhChay<'_>,
 ) -> KetQuaDonVi {
     let so_don_vi = ca.len().saturating_mul(cfg.repeat);
@@ -282,11 +260,11 @@ pub(super) fn chay_song_song(
                 let i_ca = don_vi / cfg.repeat;
                 let k = don_vi % cfg.repeat + 1;
                 let (p, bai_test) = &ca[i_ca];
-                let ten_goc = ten_goc_cua(cfg.goc, p, bai_test.as_ref());
+                let ten_goc = ten_goc_cua(cfg.goc, p, bai_test.as_deref());
                 let ten = ten_don_vi(&ten_goc, k, cfg.repeat);
                 // **VD-270** (`--slowest`): thời gian tường của **đơn vị** (chỉ lúc chạy).
                 let bat = std::time::Instant::now();
-                let kq = chay_mot_lan(don_vi, p, bai_test.as_ref(), &ten_goc, &cfg);
+                let kq = chay_mot_lan(don_vi, p, bai_test.as_deref(), &ten_goc, &cfg);
                 let thoi_gian = bat.elapsed();
                 if cfg.fail_fast && !kq.ok {
                     dung.store(true, Ordering::Release);

@@ -79,10 +79,13 @@ impl<'a> Parser<'a> {
         while self.at_kw("pub") || self.at_kw("async") {
             // **Sóng 169 (VD-567)**: `async` trên item không phải fn/cmd/type/enum/trait/const
             // (`use`/`impl`/`extern`/…) là `VS0415` (SPEC §"async sai chỗ"), không phải VS0201.
-            if self.at_kw("async") {
+            if self.at_kw("pub") {
+                mods.push(self.bump());
+                self.pub_test_opt(&mut mods)?;
+            } else {
                 co_async = true;
+                mods.push(self.bump());
             }
-            mods.push(self.bump());
         }
         if self.at_kw("fn") {
             return self.fn_decl(mods);
@@ -417,7 +420,12 @@ impl<'a> Parser<'a> {
         let mut elems = Vec::new();
         // **ST-845 (ADR-023/VD-875)**: `async fn` trong trait; cùng mẫu modifier cấp tệp.
         while self.at_kw("pub") || self.at_kw("async") {
-            elems.push(self.bump());
+            if self.at_kw("pub") {
+                elems.push(self.bump());
+                self.pub_test_opt(&mut elems)?;
+            } else {
+                elems.push(self.bump());
+            }
         }
         elems.push(self.expect_kw("fn")?);
         elems.push(self.expect_ident()?);
@@ -436,6 +444,24 @@ impl<'a> Parser<'a> {
             Self::push_node(&mut elems, s);
         }
         Ok(self.node(NodeKind::TraitItem, elems))
+    }
+
+    /// **ST-869 (VD-894)**: hậu tố `(test)` của `pub(test)` — `test` là định danh theo ngữ cảnh;
+    /// nội dung khác trong `pub(...)` ⇒ `VS0201`.
+    fn pub_test_opt(&mut self, elems: &mut Vec<Elem>) -> PResult<()> {
+        if self.at_punct("(") {
+            elems.push(self.bump());
+            if self.tok().kind == Kind::Ident && self.tok().text == "test" {
+                elems.push(self.bump());
+                elems.push(self.expect_punct(")")?);
+                return Ok(());
+            }
+            return Err(self.err_code(
+                &vis_diag::SYNTAX_CODES[0],
+                "chỉ hỗ trợ `pub` hoặc `pub(test)` — nội dung khác trong `pub(...)` không hợp lệ",
+            ));
+        }
+        Ok(())
     }
 
     fn looks_like_trait_for(&self) -> bool {

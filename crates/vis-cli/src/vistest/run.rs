@@ -357,7 +357,7 @@ pub fn run(args: &[String]) -> ExitCode {
         // Quy ước VD-267: chuỗi rỗng ⇒ chọn 0 ca (tài liệu ở `usage`).
         Some(f) => !f.is_empty() && ten.contains(f),
     };
-    let mut ca: Vec<(PathBuf, Option<(String, String)>)> = Vec::new();
+    let mut ca: Vec<(PathBuf, Option<String>)> = Vec::new();
     for p in files {
         let text = std::fs::read_to_string(&p).unwrap_or_default();
         let tests = ds_test(&text);
@@ -374,12 +374,11 @@ pub fn run(args: &[String]) -> ExitCode {
                 ca.push((p, None));
             }
         } else {
-            for (ten, test_span, name_span) in tests {
+            for (ten, _test_span, _name_span) in tests {
                 if !chon(&ten) {
                     continue;
                 }
-                let src = thanh_main(&text, test_span, name_span);
-                ca.push((p.clone(), Some((ten, src))));
+                ca.push((p.clone(), Some(ten)));
             }
         }
     }
@@ -402,7 +401,7 @@ pub fn run(args: &[String]) -> ExitCode {
         let mut tens: Vec<String> = Vec::new();
         for (p, bai) in &ca {
             let ten = match bai {
-                Some((ten, _)) => ten.clone(),
+                Some(ten) => ten.clone(),
                 None => {
                     let rel = p.strip_prefix(&goc).unwrap_or(p);
                     if rel.as_os_str().is_empty() {

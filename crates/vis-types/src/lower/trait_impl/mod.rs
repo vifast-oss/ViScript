@@ -34,6 +34,10 @@ pub struct TraitSig {
     pub methods: Vec<PhuongThucTrait>,
     /// Thân mặc định đã hạ của trait nhập (chỉ method có thân), theo thứ tự khai báo.
     pub bodies: Vec<HFn>,
+    /// **ST-869 (VD-894)**: trait `pub(test)` — chỉ thấy trong `test fn`/`vis test` cục bộ.
+    pub test_only: bool,
+    /// **ST-869 (VD-894)**: trait nhập xuyên `pkg.*` — `pub(test)` vĩnh viễn ẩn.
+    pub from_pkg: bool,
 }
 
 impl<'a> Lowerer<'a> {

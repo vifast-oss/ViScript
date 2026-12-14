@@ -54,6 +54,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         prog_args,
         mock_tep,
         lang,
+        test_entry,
     } = match doc_co(rest) {
         Ok(c) => c,
         Err(e) => return e,
@@ -135,7 +136,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     } else {
         vis_syntax::Mode::Script
     };
-    let text = if let Some(c) = &ma_nguon {
+    let mut text = if let Some(c) = &ma_nguon {
         c.clone()
     } else if stdin_ra {
         match doc_stdin() {
@@ -151,6 +152,18 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             }
         }
     };
+    // **ST-869 (VD-894)**: `vis test` chọn `test fn` bằng cờ nội bộ, biến nó thành `fn main`
+    // trong bộ đệm nhưng vẫn nạp với **đường dẫn tệp gốc** ⇒ `use ./`, `use ../`, `vis.lock`
+    // và thư mục dự án giữ nguyên. `fn main` sẵn có được đổi tên để tránh `VS0302`.
+    if let Some(ten_test) = &test_entry {
+        match crate::vistest::bien_doi_test_thanh_main(&text, ten_test) {
+            Some(t) => text = t,
+            None => {
+                eprintln!("vis run: không tìm thấy `test fn {ten_test}` trong `{tep}`");
+                return ExitCode::from(2);
+            }
+        }
+    }
     // **ST-73 (VD-107)**: `--sandbox-check` — probe Landlock **chỉ đọc** + mức cưỡng chế runtime;
     // in **stdout**, exit 0/3/4, **không** chạy chương trình.
     if sandbox_check {
@@ -181,7 +194,11 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // nhánh chết. Đường duy nhất: nạp module → frontend → `khoa_multi` (cache hit bỏ codegen). Đo:
     // tệp nhỏ lần 2 **~12 ms** (frontend ~1 ms), không hồi quy.
     // 1–3) nạp **module** (ST-25): đa tệp, `use`, cấm vòng, chẩn đoán đúng tên tệp.
-    let nap = if nguon_chuoi {
+    let nap = if test_entry.is_some() {
+        // **ST-869 (VD-894)**: nạp văn bản đã biến đổi nhưng giữ đường dẫn gốc; cho phép thấy
+        // `pub(test)` cục bộ trong ngữ cảnh test.
+        modules::load_full_voi_text_test(&tep, &text, !co_no_extern, true)
+    } else if nguon_chuoi {
         // **VD-270**: cùng pipeline tệp (lex → parse → hạ → tyck) với tệp chính ảo `-`.
         modules::load_full_stdin(&text, !co_no_extern, true)
     } else {

@@ -189,11 +189,12 @@ from_item     := IDENT ['as' IDENT]
 use_path      := ['.' ['/'] | '../' ('../')*] IDENT (('.' | '/') IDENT)*
 dotted_path   := IDENT ('.' IDENT)*
 
-fn_decl     := ['pub'] ['async'] 'fn' IDENT generics? '(' params? ')' ['->' type] ':' suite
-cmd_decl    := ['pub'] ['async'] 'cmd' IDENT '(' params? ')' ['->' type] ':' suite
+visibility  := 'pub' | 'pub' '(' 'test' ')'
+fn_decl     := [visibility] ['async'] 'fn' IDENT generics? '(' params? ')' ['->' type] ':' suite
+cmd_decl    := [visibility] ['async'] 'cmd' IDENT '(' params? ')' ['->' type] ':' suite
 extern_decl := 'extern' 'cmd' IDENT '(' params? ')'
 test_decl   := 'test' 'fn' IDENT '(' ')' ':' suite
-const_decl  := ['pub'] 'const' IDENT ':' type '=' expr
+const_decl  := [visibility] 'const' IDENT ':' type '=' expr
 
 params      := param (',' param)*
 param       := ['...'] IDENT ':' type ['@' path_lit] ['(' grant_list ')'] ['=' expr]
@@ -204,7 +205,7 @@ grant_list  := IDENT (',' IDENT)*
 generics    := '[' generic (',' generic)* ']'
 generic     := IDENT [':' (dotted_path | 'has' record_type)]
 
-type_item   := ['pub'] 'type' IDENT generics? derives? (
+type_item   := [visibility] 'type' IDENT generics? derives? (
                  '=' type
                | '(' type ')'
                | ':' NEWLINE INDENT field+ DEDENT
@@ -212,7 +213,7 @@ type_item   := ['pub'] 'type' IDENT generics? derives? (
 field       := IDENT ':' type ['=' expr] NEWLINE
 derives     := 'derives' dotted_path (',' dotted_path)*
 
-enum_decl   := ['pub'] 'enum' IDENT generics? derives? (
+enum_decl   := [visibility] 'enum' IDENT generics? derives? (
                  '=' type
                | '(' type ')'
                | ':' NEWLINE INDENT variant+ DEDENT
@@ -220,7 +221,7 @@ enum_decl   := ['pub'] 'enum' IDENT generics? derives? (
 variant     := IDENT ['(' variant_field (',' variant_field)* ')'] [','] NEWLINE
 variant_field := [IDENT ':'] type
 
-trait_decl  := ['pub'] 'trait' IDENT generics? ':' [supertraits ':'] NEWLINE INDENT trait_item+ DEDENT
+trait_decl  := [visibility] 'trait' IDENT generics? ':' [supertraits ':'] NEWLINE INDENT trait_item+ DEDENT
 supertraits := dotted_path (',' dotted_path)*
 trait_item  := ['pub'] 'fn' IDENT '(' params? ')' ['->' type] [':' suite] NEWLINE
 
@@ -234,9 +235,10 @@ Ghi chú cú pháp:
   `alias` và `newtype` (hai từ khoá cũ) bị từ chối bằng `VS0203` kèm gợi ý.
 - `enum X = T` / `enum X(T)` được parser chấp nhận như alias/newtype (cùng node), nhưng cách viết
   chuẩn là `type`.
-- `pub`/`async` đứng trước `fn/cmd/type/enum/trait/const`; `async` trên `type`/`enum`/`trait`/
-  `const` bị kiểm kiểu từ chối (`VS0415`). `async` được hỗ trợ cho `fn` cấp tệp, `fn` trong `impl`
-  và `cmd`.
+- `pub`/`pub(test)`/`async` đứng trước `fn/cmd/type/enum/trait/const`; `pub(test)` là tầm nhìn
+  trung gian chỉ mở cho `test fn`/`vis test` cục bộ (xem §8.1), nội dung khác trong `pub(...)`
+  ⇒ `VS0201`. `async` trên `type`/`enum`/`trait`/`const` bị kiểm kiểu từ chối (`VS0415`).
+  `async` được hỗ trợ cho `fn` cấp tệp, `fn` trong `impl` và `cmd`.
 - `const` **bắt buộc** ghi kiểu (`const N = 1` là `VS0204`, chốt ở `VD-291`); chu trình phụ thuộc
   giữa các `const` bị bắt tĩnh bằng **`VS0304`** (`ST-315d`, Tarjan lặp; runtime vẫn giữ hàng rào sâu).
 - `test fn` không nhận tham số, không có kiểu trả; thân là `suite`.
@@ -873,7 +875,10 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 
 - Mỗi tệp là một **module cô lập** (`mod_id` riêng): hai module được phép cùng có `fn helper()` /
   `pub fn parse()` / `type Config` / `enum Status` mà không `VS0302`; import không truyền bắc cầu.
-  `pub` xuất item (`Private` mặc định, `Public` khi `pub`); gọi mục không `pub` ⇒ `VS0301`.
+  `pub` xuất item (`Private` mặc định, `Public` khi `pub`, `TestOnly` khi `pub(test)`); gọi mục
+  không visible ⇒ `VS0301`. `pub(test)` thấy qua module cục bộ (`./`/`../`) chỉ trong `test fn`
+  hoặc `vis test`; mã sản phẩm và mọi đường `pkg.*` (kể cả `vis test`) bị `VS0301` nêu rõ
+  `pub(test)`; `vis doc --public-only` ẩn mục `pub(test)`.
 - **Namespace-by-default**: `use std.fs`, `use ./util`, `use ../lib/auth as a`,
   `use pkg.tên[.module]` đều ràng **đúng một namespace** (đoạn cuối hoặc sau `as`) — gọi
   `fs.exists(...)`, `util.fn()`, `a.verify()`, `math.Vector(...)`, `math.Shape.Circle(...)`,
@@ -1052,6 +1057,9 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
 ### 9.4 `vis test`
 
 - Chạy `test fn` trong tệp/thư mục và fixture `<tên>.vis|.vish` + `.out`/`.err`.
+- `test fn` chạy trên **đường dẫn tệp gốc** (không chép ra thư mục tạm) nên giữ nguyên `use ./`,
+  `use ../`, `vis.lock`/`pkg.*`; tệp có đồng thời `fn main()` vẫn chạy test mà không trùng `VS0302`.
+  `pub(test)` cục bộ mở trong ngữ cảnh này (`vis test`), trừ đường `pkg.*`.
 - Fixture không có `.err`: exit 0 và stdout byte-khớp `.out` (bỏ dòng SPDX đầu của `.out`).
 - Có `.err`: phải đỏ đúng mã; `VS05xx` ⇒ exit `101`, còn lại `2`.
 - Cờ: `--vm` (mặc định), `--interp`, `--strict-caps`, `--no-strict-caps`, `--timeout <ms>` (≥50), `--json`,

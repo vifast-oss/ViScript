@@ -80,6 +80,16 @@ impl<'a> Lowerer<'a> {
                 .find(|n| n.kind == NodeKind::DottedPath)
             {
                 let name = self.dotted_text(p);
+                if self.trait_bi_an(&name) {
+                    self.diag(
+                        &NAME_CODES[0],
+                        format!(
+                            "trait `{name}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
+                        ),
+                        p.span,
+                    );
+                    return Type::Error;
+                }
                 return Type::DynTrait(name);
             }
             return Type::Error;
@@ -178,6 +188,26 @@ impl<'a> Lowerer<'a> {
     }
 
     pub(crate) fn named_type(&mut self, name: &str, args: Vec<Type>, span: Span) -> Type {
+        // **ST-869 (VD-894)**: kiểu `pub(test)` nhập bằng `from` chỉ thấy trong `test fn`/`vis test`.
+        if let Some(fi) = self.nhap_from(name).cloned() {
+            if let ImportTarget::Mod(m) = fi.target {
+                if let Some(sym) = self.symbols.find_in_mod(m, &fi.item) {
+                    if self.symbols.visibility_of(sym as usize) == Visibility::TestOnly
+                        && !self.test_only_duoc_thay(fi.from_pkg)
+                    {
+                        self.diag(
+                            &NAME_CODES[0],
+                            format!(
+                                "mục `{}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm",
+                                fi.local
+                            ),
+                            span,
+                        );
+                        return Type::Error;
+                    }
+                }
+            }
+        }
         // **ST-868 (VD-894)**: tên có namespace (`math.Vector`, `shapes.Shape`) hoặc bí danh
         // nhập từ `std.sqlite`.
         if name.contains('.') {

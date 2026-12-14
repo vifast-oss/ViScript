@@ -45,9 +45,9 @@ pub(super) type KetQuaDonVi = Vec<Option<(String, Kq, std::time::Duration)>>;
 
 /// **VD-270**: tên gốc của ca (không hậu tố `[k/N]`) — `test fn` dùng **tên test**, fixture dùng
 /// đường dẫn hiển thị như trước.
-pub(super) fn ten_goc_cua(goc: &Path, p: &Path, bai_test: Option<&(String, String)>) -> String {
+pub(super) fn ten_goc_cua(goc: &Path, p: &Path, bai_test: Option<&str>) -> String {
     match bai_test {
-        Some((ten_test, _)) => ten_test.clone(),
+        Some(ten_test) => ten_test.to_string(),
         None => p
             .strip_prefix(goc)
             .unwrap_or(p)
