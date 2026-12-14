@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Sửa JSON theo đường dẫn: get_path_int, set_path/remove_path (dot-path),
 # set_pointer/remove_pointer (RFC 6901 - khoá chứa dấu chấm), không sửa giá trị gốc.
-# Chạy: ./vis run web/server/static/content/examples/json-duong-dan.vis
 use std.json
 
 fn enc(j: Json) -> str:

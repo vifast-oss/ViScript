@@ -16,6 +16,7 @@
   "tryHere": "Chạy thử ngay trên trang này",
   "wasmNoInstall": "WASM · không cần cài đặt",
   "sourceLabel": "Mã nguồn ViScript",
+  "resizeEditorHeight": "Kéo để đổi chiều cao khung mã",
   "runTitle": "Chạy (Ctrl+Enter)",
   "runSource": "Chạy mã nguồn",
   "sourceTooLarge": "source vượt %s byte, không gửi lên worker",

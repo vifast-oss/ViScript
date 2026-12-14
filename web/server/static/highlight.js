@@ -344,6 +344,74 @@ export function highlightHtml(src) {
   return highlightCode(src);
 }
 
+/** Gắn tay kéo đổi chiều cao cho khung soạn: dải kéo ở đáy `.editor-shell`
+ *  (role=separator, kéo chuột/cảm ứng hoặc phím mũi tên; nhấp đúp để về cao
+ *  mặc định của CSS). Chiều cao áp thẳng lên `.editor-body`; gutter và lớp
+ *  tô sáng cao 100% theo nó nên không cần đồng bộ thêm. Gọi nhiều lần trên
+ *  cùng một khung chỉ gắn một tay kéo. */
+function ganTayKeoChieuCao(textarea) {
+  const body = textarea.closest(".editor-body");
+  const shell = textarea.closest(".editor-shell");
+  if (!body || !shell || body.dataset.resizeGan === "1") return;
+  body.dataset.resizeGan = "1";
+  const MIN = 96;
+  const maxH = () => Math.max(MIN + 48, Math.floor(window.innerHeight * 0.8));
+  const clamp = (v) => Math.min(maxH(), Math.max(MIN, Math.round(v)));
+  const handle = document.createElement("div");
+  handle.className = "editor-resize-handle";
+  handle.setAttribute("role", "separator");
+  handle.setAttribute("aria-orientation", "horizontal");
+  handle.setAttribute("aria-label", t("resizeEditorHeight"));
+  handle.tabIndex = 0;
+  shell.appendChild(handle);
+  const apply = (v) => {
+    const h = clamp(v);
+    body.style.height = h + "px";
+    handle.setAttribute("aria-valuemin", String(MIN));
+    handle.setAttribute("aria-valuemax", String(maxH()));
+    handle.setAttribute("aria-valuenow", String(h));
+    return h;
+  };
+  const current = () => body.getBoundingClientRect().height;
+  let dragging = null;
+  handle.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0) return;
+    dragging = { y: ev.clientY, h: current() };
+    try { handle.setPointerCapture(ev.pointerId); } catch { /* trình duyệt cũ */ }
+    shell.classList.add("editor-dragging");
+    ev.preventDefault();
+  });
+  handle.addEventListener("pointermove", (ev) => {
+    if (!dragging) return;
+    apply(dragging.h + (ev.clientY - dragging.y));
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = null;
+    shell.classList.remove("editor-dragging");
+  };
+  handle.addEventListener("pointerup", endDrag);
+  handle.addEventListener("pointercancel", endDrag);
+  handle.addEventListener("keydown", (ev) => {
+    let step = 0;
+    if (ev.key === "ArrowDown") step = 16;
+    else if (ev.key === "ArrowUp") step = -16;
+    else if (ev.key === "PageDown") step = 80;
+    else if (ev.key === "PageUp") step = -80;
+    else if (ev.key === "Home") { apply(MIN); ev.preventDefault(); return; }
+    else if (ev.key === "End") { apply(maxH()); ev.preventDefault(); return; }
+    else return;
+    apply(current() + step);
+    ev.preventDefault();
+  });
+  handle.addEventListener("dblclick", () => {
+    body.style.height = "";
+    handle.removeAttribute("aria-valuemin");
+    handle.removeAttribute("aria-valuemax");
+    handle.removeAttribute("aria-valuenow");
+  });
+}
+
 /** Gắn lớp tô cú pháp overlay cho một textarea: pre ở sau, đồng bộ cuộn + nhập liệu. */
 export function mountTextareaHighlight(textarea, pre) {
   const render = () => { pre.innerHTML = highlightHtml(textarea.value) + "\n"; };
@@ -352,6 +420,7 @@ export function mountTextareaHighlight(textarea, pre) {
     pre.scrollTop = textarea.scrollTop;
     pre.scrollLeft = textarea.scrollLeft;
   });
+  ganTayKeoChieuCao(textarea);
   render();
   return render;
 }

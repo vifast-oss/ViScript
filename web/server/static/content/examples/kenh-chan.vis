@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Kênh chan: task sản xuất gửi giá trị qua kênh, chương trình chính nhận theo FIFO;
+# close() báo đã gửi hết để recv() trả None và vòng lặp kết thúc.
+
+async fn produce(c: chan[int]):
+    # Gửi lần lượt ba giá trị rồi đóng kênh.
+    c.send(10)
+    c.send(20)
+    c.send(30)
+    c.close()
+
+fn main():
+    # Kênh đệm 4 chỗ: phía gửi không phải chờ phía nhận ngay.
+    let c = chan[int](4)
+    let worker = spawn produce(c)
+
+    var total = 0
+    var received = 0
+    while true:
+        match c.recv():
+            Some(v):
+                total += v
+                received += 1
+                print("nhận {v}")
+            None: break
+    let _ = await worker
+    print("đã nhận {received} giá trị, tổng = {total}")

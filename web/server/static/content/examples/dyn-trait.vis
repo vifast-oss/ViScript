@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# dyn Trait: một danh sách chứa nhiều kiểu khác nhau cùng cài một trait;
+# gọi phương thức trên phần tử mà không cần biết kiểu cụ thể.
+
+trait Showable:
+    fn render(self) -> str
+
+type Student derives Show:
+    name: str
+    score: int
+
+type Teacher derives Show:
+    name: str
+    subject: str
+
+impl Showable for Student:
+    fn render(self) -> str:
+        "{self.name} được {self.score} điểm"
+
+impl Showable for Teacher:
+    fn render(self) -> str:
+        "{self.name} dạy môn {self.subject}"
+
+let student: Student = {name: "An", score: 9}
+let teacher: Teacher = {name: "Lan", subject: "Toán"}
+
+# list[dyn Showable] trộn được Student và Teacher trong cùng một danh sách.
+let group: list[dyn Showable] = [student, teacher]
+
+# Vòng lặp chỉ cần trait, không cần phân biệt Student hay Teacher.
+for member in group:
+    print(member.render())
+
+# Một hàm nhận dyn Showable thay cho hai hàm riêng cho từng kiểu cụ thể.
+fn intro(member: dyn Showable) -> str:
+    "Giới thiệu: " + member.render()
+
+print(intro(student))
+print(intro(teacher))
+print("sĩ số nhóm: {len(group)}")

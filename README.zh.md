@@ -13,7 +13,7 @@
 
 版本：**`v0.5.1`** · 当前公开版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer"><code>v0.5.1</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
-立即在网页上试用（playground、REPL、迷你游戏与 20 课导览）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 从 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
+立即在网页上试用（playground、REPL、迷你游戏与 22 课导览）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 从 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
 ---
 

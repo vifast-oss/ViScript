@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # INI: parse phẳng `section.key` (trùng khoá last-wins) rồi encode lại.
-# Chạy: ./vis run web/server/static/content/examples/ini-cau-hinh.vis
 use std.ini
 use std.map
 

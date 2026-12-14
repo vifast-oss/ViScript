@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Học theo tour - 20 bài chạy được ngay
+# Học theo từng bài - 22 bài chạy được ngay
 
-Tour gồm 20 bài theo đúng thứ tự học: mỗi bài thêm một hoặc hai khái niệm mới, tái dùng khái niệm của các bài trước. Bấm **Chạy bài này trên playground** để nạp mã nguồn nguyên văn của bài vào ô soạn thảo rồi Chạy ngay tại chỗ, không cần cài đặt gì. Nếu gặp lỗi, xem trang **Lỗi thường gặp**.
+Lộ trình gồm 22 bài theo đúng thứ tự học: mỗi bài thêm một hoặc hai khái niệm mới, tái dùng khái niệm của các bài trước. Bấm **Chạy bài này trên playground** để nạp mã nguồn nguyên văn của bài vào ô soạn thảo rồi Chạy ngay tại chỗ, không cần cài đặt gì. Nếu gặp lỗi, xem trang **Lỗi thường gặp**.
 
 Kết quả mong đợi ghi dưới mỗi bài là các chuỗi mà bài đó phải in ra; chỉ cần thấy các chuỗi đó trong khung stdout là bài đã chạy đúng.
 
@@ -117,7 +117,7 @@ Bạn sẽ thấy: `Bắc	150`, `Nam	95`.
 
 ## Bài 12 - Phân tích nhật ký (cấp độ 4/5)
 
-Bóc tách từng dòng log bằng regex, đếm mức log và tính tổng thời gian cùng số lỗi. Mỗi dòng log được bóc bằng regex rồi đếm theo mức độ; đây là bài tách dữ liệu dài nhất tour.
+Bóc tách từng dòng log bằng regex, đếm mức log và tính tổng thời gian cùng số lỗi. Mỗi dòng log được bóc bằng regex rồi đếm theo mức độ; đây là bài tách dữ liệu dài nhất trong lộ trình.
 
 :::example{id="log-analyzer"}
 
@@ -204,5 +204,25 @@ Khai báo trait một phương thức, hai kiểu khác nhau cùng cài trait b�
 Bạn sẽ thấy: `An được 9 điểm`, `Lan dạy môn Toán`, `Học sinh: An được 9 điểm`.
 
 [Chạy bài này trên playground](../playground?lesson=trait-impl)
+
+## Bài 21 - Đa hình động với dyn Trait (cấp độ 5/5)
+
+Một danh sách `list[dyn Showable]` chứa cả học sinh lẫn giáo viên: vòng lặp gọi chung `render()` mà không cần phân biệt kiểu cụ thể, và một hàm nhận `dyn Showable` thay cho hai hàm riêng cho từng kiểu.
+
+:::example{id="dyn-trait"}
+
+Bạn sẽ thấy: `An được 9 điểm`, `Lan dạy môn Toán`, `Giới thiệu: An được 9 điểm`, `sĩ số nhóm: 2`.
+
+[Chạy bài này trên playground](../playground?lesson=dyn-trait)
+
+## Bài 22 - Kênh chan giữa các tác vụ (cấp độ 5/5)
+
+Task `produce` gửi ba giá trị qua kênh `chan[int](4)` rồi `close()`; chương trình chính nhận theo FIFO bằng `recv()`, cộng dồn cho tới khi nhận `None`.
+
+:::example{id="kenh-chan"}
+
+Bạn sẽ thấy: `nhận 10`, `đã nhận 3 giá trị, tổng = 60`.
+
+[Chạy bài này trên playground](../playground?lesson=kenh-chan)
 
 ---

@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Sửa cấu hình JSON: đọc, ghi đè bằng merge patch, đọc lại theo JSON Pointer.
-# Chạy: ./vis run web/server/static/content/examples/json-cau-hinh.vis
 use std.json
 
 fn main():

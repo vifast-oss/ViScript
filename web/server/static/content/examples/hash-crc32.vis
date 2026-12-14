@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # CRC-32/ISO-HDLC cho checksum tải file/cache key (không phải MAC - xem docs/xu-ly-rand-va-bam.md).
-# Chạy: ./vis run web/server/static/content/examples/hash-crc32.vis
 use std.bytes
 use std.hash
 

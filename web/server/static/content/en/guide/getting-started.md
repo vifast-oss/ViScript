@@ -44,7 +44,7 @@ Result:
 49
 ```
 
-To continue in order, open the **tour**: 20 lessons that run instantly, from your first `print` to traits and impl in the last lesson.
+To continue in order, open the **tour**: 22 lessons that run instantly, from your first `print` to dyn Trait and chan in the last lesson.
 
 ## 3. Reading run output
 

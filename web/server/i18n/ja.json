@@ -16,6 +16,7 @@
   "tryHere": "このページで今すぐ試す",
   "wasmNoInstall": "WASM · インストール不要",
   "sourceLabel": "ViScriptソース",
+  "resizeEditorHeight": "ドラッグしてコードエディタの高さを変更",
   "runTitle": "実行（Ctrl+Enter）",
   "runSource": "ソースを実行",
   "sourceTooLarge": "ソースが%sバイトを超えたためworkerに送信しません",

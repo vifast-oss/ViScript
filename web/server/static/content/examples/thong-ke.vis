@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Thống kê nhanh: đếm, nhóm, trung bình, trung vị.
-# Chạy: ./vis run web/server/static/content/examples/thong-ke.vis
 use std.list
 use std.map
 

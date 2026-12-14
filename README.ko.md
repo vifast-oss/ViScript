@@ -13,7 +13,7 @@
 
 버전: **`v0.5.1`** · 현재 공개 릴리스 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer"><code>v0.5.1</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 한 명령으로 실행.
 
-웹에서 바로 시도(플레이그라운드, REPL, 미니 게임, 20개 강의 투어): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스 다운로드: <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
+웹에서 바로 시도(플레이그라운드, REPL, 미니 게임, 22개 강의 투어): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스 다운로드: <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
 ---
 
@@ -474,7 +474,7 @@ ok 2 - add_negative
 ## 6. 더 배우기와 문서
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) - ViScript ↔ Python ↔ Rust ↔ TS/JS 상세 참조표.
-- [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제들: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
+- [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제들: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `dyn-trait.vis`, `kenh-chan.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup` 설치, 버전 전환, 서명 검증, 오프라인 사용 전체 안내.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM)와 Python 3, Rust 비교 측정 결과와 재현 방법.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - 공개 안정성 계약 `v0.5.1`(2026-12-14 릴리스; SemVer `0.x`).

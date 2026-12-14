@@ -2,7 +2,6 @@
 # Enum và match có điều kiện: mỗi hình là một variant; match chọn nhánh theo variant, có cả guard `if` và nhánh mặc định.
 # Điểm dễ sai: dựng variant không dữ liệu phải viết Shape.Empty (viết bare Empty khi dựng sẽ lỗi lúc chạy),
 # còn trong pattern thì viết bare: Empty.
-# Chạy: ./vis run web/server/static/content/examples/enum-match.vis
 
 enum Shape:
     Circle(r: float)

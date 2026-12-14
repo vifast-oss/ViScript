@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Phân tích log mẫu: `regex.captures` + `std.map` + `std.str`.
-# Chạy: ./vis run web/server/static/content/examples/log-analyzer.vis
 use std.map
 use std.regex
 use std.str

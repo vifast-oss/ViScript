@@ -16,6 +16,7 @@
   "tryHere": "이 페이지에서 바로 시도",
   "wasmNoInstall": "WASM · 설치 불필요",
   "sourceLabel": "ViScript 소스",
+  "resizeEditorHeight": "드래그하여 코드 편집기 높이 조절",
   "runTitle": "실행 (Ctrl+Enter)",
   "runSource": "소스 실행",
   "sourceTooLarge": "소스가 %s바이트를 넘어 worker에 보내지 않음",

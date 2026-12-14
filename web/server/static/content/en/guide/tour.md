@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Learn with the tour - 20 lessons that run instantly
+# Learn with the tour - 22 lessons that run instantly
 
-The tour has 20 lessons in learning order: each adds one or two new concepts and reuses earlier ones. Press **Run this lesson in the playground** to load the lesson’s exact source into the editor and run it right there - no install needed. If you hit an error, see **Common errors**.
+The tour has 22 lessons in learning order: each adds one or two new concepts and reuses earlier ones. Press **Run this lesson in the playground** to load the lesson’s exact source into the editor and run it right there - no install needed. If you hit an error, see **Common errors**.
 
 The expected output under each lesson lists the strings that lesson must print; seeing them in the stdout pane means the lesson ran correctly.
 
@@ -204,5 +204,25 @@ Declare a one-method trait; two different types implement it via impl Trait for 
 You’ll see: `Alice scored 9 points`, `Sarah teaches Math`, `Student: Alice scored 9 points`.
 
 [Run this lesson in the playground](../playground?lesson=trait-impl)
+
+## Lesson 21 - Dynamic dispatch with dyn Trait (level 5/5)
+
+A `list[dyn Showable]` holds both a student and a teacher: the loop calls `render()` without caring about the concrete type, and one function taking `dyn Showable` replaces two per-type functions.
+
+:::example{id="dyn-trait"}
+
+You’ll see: `Alice scored 9 points`, `Sarah teaches Math`, `Intro: Alice scored 9 points`, `group size: 2`.
+
+[Run this lesson in the playground](../playground?lesson=dyn-trait)
+
+## Lesson 22 - Channels with chan (level 5/5)
+
+The `produce` task sends three values through a `chan[int](4)` channel then calls `close()`; main receives them FIFO with `recv()`, accumulating until it gets `None`.
+
+:::example{id="kenh-chan"}
+
+You’ll see: `received 10`, `received 3 values, total = 60`.
+
+[Run this lesson in the playground](../playground?lesson=kenh-chan)
 
 ---

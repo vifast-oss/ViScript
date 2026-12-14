@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Băm/HMAC/hex: so sánh MAC bằng ct_eq, hex round-trip; không thay CSPRNG cho bí mật.
-# Chạy: ./vis run web/server/static/content/examples/crypto-hmac.vis
 use std.crypto
 
 fn main():

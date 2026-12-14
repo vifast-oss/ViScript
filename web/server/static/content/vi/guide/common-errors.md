@@ -148,7 +148,7 @@ Khối `else` khi gặp `Err`/`None` phải thoát mọi nhánh (`return`, `brea
 
 - **`std.fs` / `std.net` / `std.proc` / `std.sqlite` trên web** → thường là `VS0604`,
 
-thoát **2**. Bản web không cấp thư mục, mạng, tiến trình ngoài hay SQLite: dữ liệu phải nằm trong bộ nhớ như các bài tour. Ở máy thật, lỗi quyền cũng cho `VS0604` + thoát 2 nhưng nguyên nhân khác (chưa khai `cap[...]`), trên web không có cờ `--no-strict-caps` để tắt, vì giới hạn nằm ở tầng host của trình duyệt.
+thoát **2**. Bản web không cấp thư mục, mạng, tiến trình ngoài hay SQLite: dữ liệu phải nằm trong bộ nhớ như các bài trong lộ trình học. Ở máy thật, lỗi quyền cũng cho `VS0604` + thoát 2 nhưng nguyên nhân khác (chưa khai `cap[...]`), trên web không có cờ `--no-strict-caps` để tắt, vì giới hạn nằm ở tầng host của trình duyệt.
 
 - **Vòng lặp vô hạn** → chương trình dừng bằng ngân sách thực thi ngữ nghĩa (`VS0510`, thoát 101);
 

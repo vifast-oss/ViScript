@@ -175,6 +175,10 @@ for engine in interp vm; do
     expect_grep closure-tan-suat "$engine" web/server/static/content/examples/closure-ham-bac-cao.vis "tần suất An=3, Bình=2, Chi=1"
     expect_grep async-tong "$engine" web/server/static/content/examples/bat-dong-bo-async.vis "tổng = 30"
     expect_grep trait-impl "$engine" web/server/static/content/examples/trait-impl.vis "Học sinh: An được 9 điểm"
+    expect_grep dyn-trait "$engine" web/server/static/content/examples/dyn-trait.vis "Giới thiệu: Lan dạy môn Toán"
+    expect_grep dyn-trait-nhom "$engine" web/server/static/content/examples/dyn-trait.vis "sĩ số nhóm: 2"
+    expect_grep kenh-chan-nhan "$engine" web/server/static/content/examples/kenh-chan.vis "nhận 10"
+    expect_grep kenh-chan-tong "$engine" web/server/static/content/examples/kenh-chan.vis "đã nhận 3 giá trị, tổng = 60"
     # Sóng ST-518b (VD-611) — 8 ví dụ thư viện thực dụng, không host/mạng.
     expect_grep duong-dan-ghep "$engine" web/server/static/content/examples/duong-dan.vis "ghép: du-an"
     expect_grep duong-dan-chuan "$engine" web/server/static/content/examples/duong-dan.vis "chuẩn hoá: a/b/d"

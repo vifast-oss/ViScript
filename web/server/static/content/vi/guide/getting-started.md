@@ -44,7 +44,7 @@ Kết quả:
 49
 ```
 
-Muốn đi tiếp theo thứ tự có sẵn, hãy mở **Học theo tour**: 20 bài chạy được ngay, từ `print` đầu tiên tới trait và impl ở bài cuối.
+Muốn đi tiếp theo thứ tự có sẵn, hãy mở **Học từng bài**: 22 bài chạy được ngay, từ `print` đầu tiên tới dyn Trait và kênh chan ở bài cuối.
 
 ## 3. Đọc kết quả chạy
 
@@ -71,8 +71,8 @@ Bảng đầy đủ và cách sửa từng lỗi hay gặp nằm ở trang **L�
 
 Ở đây bạn đang học bằng một bản thu hẹp của ViScript, chạy trong tab trình duyệt:
 
-- **Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu**: `std.fs`, `std.net`, `std.proc`, `std.sqlite` bị từ chối (thường là `VS0604`). Dữ liệu của mọi bài tour đều nằm sẵn trong bộ nhớ.
-- **Widget nhúng không có tham số dòng lệnh**: thân nguồn gửi cho máy ảo chính là chương trình của bạn; widget trên tour/guide này không có ô truyền `args`. Sân chơi đầy đủ (`playground`) có ô `stdin` để gõ dữ liệu đầu vào.
+- **Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu**: `std.fs`, `std.net`, `std.proc`, `std.sqlite` bị từ chối (thường là `VS0604`). Dữ liệu của mọi bài học đều nằm sẵn trong bộ nhớ.
+- **Widget nhúng không có tham số dòng lệnh**: thân nguồn gửi cho máy ảo chính là chương trình của bạn; widget trên các trang học này không có ô truyền `args`. Sân chơi đầy đủ (`playground`) có ô `stdin` để gõ dữ liệu đầu vào.
 - **Mỗi lượt chạy có trần thời gian** (mặc định 10 giây): vòng lặp vô hạn sẽ bị dừng và Worker được tạo lại, hãy sửa điều kiện lặp rồi chạy lại.
 - **Đầu ra rất dài bị cắt**: mỗi luồng (stdout/stderr) chỉ hiển thị tối đa 256 KiB đầu và trang sẽ ghi "bị cắt" khi vượt.
 - **Nhiều lỗi độc lập được báo cùng lúc**: parser thu hồi theo câu lệnh; sửa các lỗi được báo rồi chạy lại để xem lỗi còn sót (nếu có).
@@ -81,7 +81,7 @@ Khi muốn chạy tệp thật, dùng thư viện chuẩn đầy đủ hoặc t�
 
 ## 5. Học tiếp
 
-- **Học theo tour**: 20 bài có thứ tự, mỗi bài bấm một nút là chạy ngay.
+- **Học từng bài**: 22 bài có thứ tự, mỗi bài bấm một nút là chạy ngay.
 - **Tra cứu**: cú pháp rút gọn để đối chiếu nhanh khi đang viết.
 - **Lỗi thường gặp**: bảng mã thoát và cách sửa các lỗi phổ biến nhất.
 

@@ -16,6 +16,7 @@
   "tryHere": "直接在本页试试",
   "wasmNoInstall": "WASM · 无需安装",
   "sourceLabel": "ViScript 源码",
+  "resizeEditorHeight": "拖动以调整代码编辑器高度",
   "runTitle": "运行 (Ctrl+Enter)",
   "runSource": "运行源码",
   "sourceTooLarge": "源码超过 %s 字节，未发送到 worker",

@@ -28,6 +28,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`ban-ghi-with.vis`](ban-ghi-with.vis) | Bản ghi + `with` tạo bản sao đã sửa. |
 | [`enum-match.vis`](enum-match.vis) | Enum, `match` có guard và nhánh mặc định. |
 | [`trait-impl.vis`](trait-impl.vis) | `trait` + `impl` cho nhiều kiểu. |
+| [`dyn-trait.vis`](dyn-trait.vis) | `list[dyn Trait]` + hàm nhận `dyn Trait`: đa hình động. |
 | [`don-vi.vis`](don-vi.vis) | Đơn vị đo nằm trong kiểu (`2.02kb`, `2h30m`). |
 | [`closure-ham-bac-cao.vis`](closure-ham-bac-cao.vis) | Lambda bắt biến ngoài, truyền hàm. |
 | [`ten-tieng-viet.vis`](ten-tieng-viet.vis) | Định danh tiếng Việt có dấu. |
@@ -86,6 +87,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`env-moi-truong.vis`](env-moi-truong.vis) | `env.os/arch`, home/temp, `get/get_or/has/require`, `vars`, `parse` dotenv. |
 | [`nhap-ban-phim.vis`](nhap-ban-phim.vis) | `io.eprint` hỏi + `io.read_line` đọc một dòng. |
 | [`bat-dong-bo-async.vis`](bat-dong-bo-async.vis) | `spawn` / `await`, tổng kết quả. |
+| [`kenh-chan.vis`](kenh-chan.vis) | Kênh `chan[int](4)`: `send` / `recv` / `close` giữa các tác vụ. |
 | [`version-gate.vis`](version-gate.vis) | So sánh SemVer với mốc tối thiểu. |
 | [`proc-chay.vis`](proc-chay.vis) | `proc.run` + `proc.run_with` (cwd/env), exit ≠ 0 vẫn `Ok`; cần `cap[Proc]`. |
 

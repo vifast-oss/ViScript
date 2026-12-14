@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # CSV → cột: csv.parse rồi csv.column; hàng ngắn trả "" (không trap), idx âm trap.
-# Chạy: ./vis run web/server/static/content/examples/csv-cot.vis
 use std.csv
 
 fn main():

@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Xử lý chuỗi: tách dòng, phân tích số, canh cột.
-# Chạy: ./vis run web/server/static/content/examples/chuoi-bao-cao.vis
 use std.list
 use std.str
 

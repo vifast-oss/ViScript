@@ -50,7 +50,7 @@ fn main():
     let (db, db_duong) = mo(data_dir)
     io.eprintln("viscript-web: sqlite " + db_duong + " | static " + static_dir + " | admin " + admin_trang_thai(password))
 
-    # SSR: nạp code 20 bài một lần; cache HTML đã render theo URL (container restart khi deploy).
+    # SSR: nạp code 22 bài một lần; cache HTML đã render theo URL (container restart khi deploy).
     let (ma_ssr, ids_ssr) = tai_ma(static_dir)
     let i18n_ssr = tai_i18n(static_dir)
     var ssr_cache: map[str, str] = {}

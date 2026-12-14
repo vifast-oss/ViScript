@@ -16,6 +16,7 @@
   "tryHere": "Try it right on this page",
   "wasmNoInstall": "WASM · no install",
   "sourceLabel": "ViScript source",
+  "resizeEditorHeight": "Drag to resize the code editor height",
   "runTitle": "Run (Ctrl+Enter)",
   "runSource": "Run source code",
   "sourceTooLarge": "source exceeds %s bytes, not sent to the worker",

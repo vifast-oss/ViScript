@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Bytes, băm và mã hoá: UTF-8 → bytes → hex/SHA-256/base64.
-# Chạy: ./vis run web/server/static/content/examples/bytes-bam.vis
 use std.base64
 use std.bytes
 use std.crypto

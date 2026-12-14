@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Toán bổ sung: abs_int, atan2, ceil/trunc/round, hypot, ln/log2/log10, pi, is_inf.
-# Chạy: ./vis run web/server/static/content/examples/math-bo-sung.vis
 use std.math
 
 fn main():

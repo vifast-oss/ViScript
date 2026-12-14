@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Dọn thư mục tạm: mkdir_all → write → remove_dir (chỉ thư mục rỗng) → remove_all (đệ quy).
-# Chạy: ./vis run --no-strict-caps web/server/static/content/examples/don-thu-muc.vis
 use std.env
 use std.fs
 use std.path
