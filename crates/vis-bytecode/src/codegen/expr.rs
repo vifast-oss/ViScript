@@ -165,9 +165,12 @@ impl<'g> Emit<'g> {
                     }
                     HExpr::Var { name, sym, .. } => {
                         // Xác định **cách gọi trước** khi đẩy đối số (thứ tự ngăn xếp: hàm ⇒ đối số).
+                        // **ST-844c3**: `sym` có mặt nghĩa là binding **cục bộ** (closure/param);
+                        // chỉ fallback theo tên khi không có sym, tránh gọi nhầm hàm cấp tệp
+                        // trùng tên (shadowing).
                         let fi = match sym {
-                            Some(id) if self.g.fmap.contains_key(id) => Some(self.g.fmap[id]),
-                            _ => self.g.fmap_ten.get(name).copied(),
+                            Some(id) => self.g.fmap.get(id).copied(),
+                            None => self.g.fmap_ten.get(name).copied(),
                         };
                         let dong = fi.is_none() && !la_builtin(name);
                         // Gọi bằng **`--tên`**: xếp lại đối số theo **thứ tự tham số** của hàm.
@@ -302,6 +305,42 @@ impl<'g> Emit<'g> {
                                     let tong = (so_co_dinh + 1) as u16;
                                     self.f
                                         .push(Instr::Call(fi, tong), *span, 1 - i32::from(tong));
+                                    return self.net_stack(*span);
+                                }
+                            }
+                        }
+                        // **ST-844c3**: gọi closure trực tiếp bằng `--tên` — cùng bảng tĩnh
+                        // `lam_params`; đánh giá theo thứ tự nguồn rồi hoán vị sang tham số.
+                        if !named.is_empty() && fi.is_none() && dong {
+                            if let Some(id) = sym {
+                                if let Some(ps) = self.g.lam_params.get(id).cloned() {
+                                    let perm = vis_hir::lambda_params::xep_nguon(&ps, args, named)
+                                        .map_err(|_| {
+                                            CodegenError::Unsupported("callfn-ten", *span)
+                                        })?;
+                                    let total = args.len() + named.len();
+                                    let mut slots = Vec::with_capacity(total);
+                                    for _ in 0..total {
+                                        let sl = self.f.nlocals;
+                                        self.f.nlocals += 1;
+                                        slots.push(sl);
+                                    }
+                                    let mut k = 0usize;
+                                    for a in args {
+                                        self.expr(a)?;
+                                        self.f.push(Instr::StoreLocal(slots[k]), *span, -1);
+                                        k += 1;
+                                    }
+                                    for (_, a) in named {
+                                        self.expr(a)?;
+                                        self.f.push(Instr::StoreLocal(slots[k]), *span, -1);
+                                        k += 1;
+                                    }
+                                    for idx in &perm {
+                                        self.f.push(Instr::LoadLocal(slots[*idx]), *span, 1);
+                                    }
+                                    let n = perm.len() as u16;
+                                    self.f.push(Instr::CallValue(n), *span, -i32::from(n));
                                     return self.net_stack(*span);
                                 }
                             }
@@ -751,8 +790,8 @@ impl<'g> Emit<'g> {
                 }
                 let fi = match &**callee {
                     HExpr::Var { name, sym, .. } => match sym {
-                        Some(id) if self.g.fmap.contains_key(id) => Some(self.g.fmap[id]),
-                        _ => self.g.fmap_ten.get(name).copied(),
+                        Some(id) => self.g.fmap.get(id).copied(),
+                        None => self.g.fmap_ten.get(name).copied(),
                     },
                     _ => None,
                 };
@@ -766,22 +805,42 @@ impl<'g> Emit<'g> {
                             HExpr::Var { sym: Some(id), .. } => self.g.lam_params.get(id).cloned(),
                             _ => None,
                         };
-                        let xep = if named.is_empty() {
+                        let perm = if named.is_empty() {
                             None
                         } else {
                             let ps = ps
                                 .as_deref()
                                 .ok_or(CodegenError::Unsupported("spawnfn-ten", *span))?;
                             Some(
-                                vis_hir::lambda_params::xep_tham_so(ps, args, named)
+                                vis_hir::lambda_params::xep_nguon(ps, args, named)
                                     .map_err(|_| CodegenError::Unsupported("spawnfn-ten", *span))?,
                             )
                         };
                         self.expr(callee)?;
-                        match &xep {
-                            Some(v) => {
-                                for a in v {
+                        match &perm {
+                            Some(perm) => {
+                                // **ST-844c3**: đánh giá **theo thứ tự nguồn** (SPEC §4.6) rồi
+                                // hoán vị giá trị sang thứ tự tham số bằng ô tạm.
+                                let total = args.len() + named.len();
+                                let mut slots = Vec::with_capacity(total);
+                                for _ in 0..total {
+                                    let sl = self.f.nlocals;
+                                    self.f.nlocals += 1;
+                                    slots.push(sl);
+                                }
+                                let mut k = 0usize;
+                                for a in args {
                                     self.expr(a)?;
+                                    self.f.push(Instr::StoreLocal(slots[k]), *span, -1);
+                                    k += 1;
+                                }
+                                for (_, a) in named {
+                                    self.expr(a)?;
+                                    self.f.push(Instr::StoreLocal(slots[k]), *span, -1);
+                                    k += 1;
+                                }
+                                for idx in perm {
+                                    self.f.push(Instr::LoadLocal(slots[*idx]), *span, 1);
                                 }
                             }
                             None => {
@@ -790,7 +849,7 @@ impl<'g> Emit<'g> {
                                 }
                             }
                         }
-                        let so = xep.as_ref().map_or(args.len(), |v| v.len());
+                        let so = perm.as_ref().map_or(args.len(), |v| v.len());
                         let n = (so + 1) as u16;
                         let b = self.g.cst_str("$spawnfn");
                         self.f

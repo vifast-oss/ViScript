@@ -106,8 +106,12 @@ impl Scheduler {
         // **VD-259**: ghi cache nếu engine chưa ghi (hợp đồng của doc). Khi engine đã ghi
         // `t.kq` trước đó thì giữ nguyên giá trị thật (không bị `Unit` ghi đè).
         if let Some(t) = self.tasks.iter().find(|t| t.id == id) {
+            // **ST-844c3 (audit B4)**: task bị scope huỷ không có kết quả; đừng cache
+            // `Ok(Unit)` giả — `await` handle thoát ra phải trap `VS0506`, không trả `()`.
+            let la_huy_scope =
+                t.trang_thai.get() == TrangThai::Huy && matches!(kq, Ok(Value::Unit));
             let mut slot = t.kq.borrow_mut();
-            if slot.is_none() {
+            if slot.is_none() && !la_huy_scope {
                 *slot = Some(kq);
             }
         }
@@ -192,6 +196,8 @@ impl Scheduler {
         }
         for id in &dead {
             self.frame.log.push(format!("reclaim:{}", id));
+            // **ST-844c3 (audit M2)**: task đã thu hồi thì không cần giữ dấu scope-huỷ.
+            self.scope_huy.remove(id);
         }
         self.tasks.retain(|t| !dead.contains(&t.id));
         self.frame.waiters.retain(|w| !dead.contains(&w.frame));

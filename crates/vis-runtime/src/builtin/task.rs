@@ -26,6 +26,9 @@ pub(crate) fn goi(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span)
                 let mut s = host.sched().borrow_mut();
                 huy(&mut s, &t)
             };
+            if ok {
+                host.worker_cancel(t.id);
+            }
             Ok(Value::Bool(ok))
         }
         "task_await_timeout" => {
@@ -89,6 +92,9 @@ pub(crate) fn method(
                 let mut s = host.sched().borrow_mut();
                 huy(&mut s, &t)
             };
+            if ok {
+                host.worker_cancel(t.id);
+            }
             Ok(Value::Bool(ok))
         }
         "await_timeout" => {

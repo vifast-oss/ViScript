@@ -185,7 +185,17 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> R<Value> {
         match f {
-            Value::Fn(c) => self.call_closure(&c, pos, span),
+            Value::Fn(c) => {
+                // **ST-844c3**: gọi closure trực tiếp bằng `--tên` — đối số đã eval theo thứ
+                // tự nguồn, hoán vị theo tham số khai báo (frame/VM đã làm; non-frame trước
+                // đây nuốt `named` ⇒ VS0501 arity).
+                let pos = if named.is_empty() {
+                    pos
+                } else {
+                    self.xep_named_closure(&c, pos, named, span)?
+                };
+                self.call_closure(&c, pos, span)
+            }
             Value::Builtin(name) => crate::builtin::call(self, name, pos, span),
             Value::Record(r) if r.fields.is_empty() => {
                 // `User(name: "An", age: 20)` — khởi tạo bản ghi theo tên kiểu.
@@ -197,6 +207,59 @@ impl<'a> Interp<'a> {
                 Err(Abort::Trap(loi_khong_phai_ham(&other, span)))
             }
         }
+    }
+
+    /// **ST-844c3**: xếp `pos` + `named` của closure theo tên tham số khai báo.
+    pub(crate) fn xep_named_closure(
+        &self,
+        c: &Closure,
+        pos: Vec<Value>,
+        named: Vec<(String, Value)>,
+        span: Span,
+    ) -> R<Vec<Value>> {
+        let mut tens = Vec::with_capacity(c.params.len());
+        for sym in &c.params {
+            tens.push(
+                self.symbols
+                    .name_of(*sym)
+                    .ok_or_else(|| Abort::Trap(Trap::new(RT, "tham số closure không tên", span)))?
+                    .to_string(),
+            );
+        }
+        if pos.len() > tens.len() {
+            return Err(Abort::Trap(loi_arity(&c.name, tens.len(), pos.len(), span)));
+        }
+        for (n, _) in &named {
+            if !tens.iter().any(|t| t == n) {
+                return Err(Abort::Trap(Trap::new(
+                    RT,
+                    format!("closure không có tham số `{n}`"),
+                    span,
+                )));
+            }
+            if tens.iter().take(pos.len()).any(|t| t == n) {
+                return Err(Abort::Trap(Trap::new(
+                    RT,
+                    format!("tham số `{n}` vừa truyền vị trí vừa truyền tên"),
+                    span,
+                )));
+            }
+        }
+        let mut out = Vec::with_capacity(tens.len());
+        for (i, ten) in tens.iter().enumerate() {
+            if let Some(v) = pos.get(i) {
+                out.push(v.clone());
+            } else if let Some((_, v)) = named.iter().find(|(n, _)| n == ten) {
+                out.push(v.clone());
+            } else {
+                return Err(Abort::Trap(Trap::new(
+                    RT,
+                    format!("thiếu đối số `{ten}` của closure"),
+                    span,
+                )));
+            }
+        }
+        Ok(out)
     }
 
     pub(crate) fn call_closure(&mut self, c: &Closure, pos: Vec<Value>, span: Span) -> R<Value> {

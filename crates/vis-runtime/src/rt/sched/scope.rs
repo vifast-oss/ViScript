@@ -204,7 +204,11 @@ pub fn scope_exit(host: &mut dyn Host, span: Span) -> R<()> {
             }
             (h, Rc::clone(&inst.con[inst.progress]))
         };
-        if child.trang_thai.get() == TrangThai::Huy {
+        // **ST-844c3 (audit L1)**: chỉ bỏ qua task do **scope** huỷ; task người dùng
+        // `cancel()` tường minh vẫn phải đi qua `await_task` để surface `VS0506`.
+        if child.trang_thai.get() == TrangThai::Huy
+            && host.sched().borrow().scope_huy.contains(&child.id)
+        {
             let mut s = host.sched().borrow_mut();
             if let Some(inst) = s.scopes.get_mut(&h) {
                 inst.progress += 1;

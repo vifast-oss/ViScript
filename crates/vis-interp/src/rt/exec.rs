@@ -181,6 +181,19 @@ fn apply_outcome(s: &mut crate::rt::Scheduler, o: vis_runtime::worker::TaskOutco
     let Some(main_id) = s.exec.pool_order.get(o.id.as_u64() as usize).copied() else {
         return;
     };
+    // **ST-844c3 (audit B3/B4/M1)**: chỉ nuốt outcome **thực sự bị huỷ** của scope; lỗi
+    // thật của sibling vẫn surface; task user-cancel (Huy ngoài scope) không cache `Ok`.
+    let scope_huy = s.scope_huy.contains(&main_id);
+    let status_huy = s
+        .exec
+        .proxy
+        .get(main_id as usize)
+        .and_then(|p| p.as_ref())
+        .is_some_and(|p| p.task.trang_thai.get() == vis_core::value::TrangThai::Huy);
+    let surface_err = scope_huy && !o.cancelled && o.result.is_err();
+    if surface_err {
+        s.scope_huy.remove(&main_id);
+    }
     let Some(p) = s
         .exec
         .proxy
@@ -189,10 +202,10 @@ fn apply_outcome(s: &mut crate::rt::Scheduler, o: vis_runtime::worker::TaskOutco
     else {
         return;
     };
-    // **ST-844b2**: task do scope huỷ — nuốt outcome huỷ, không ghi kq lỗi.
-    let huy = s.scope_huy.contains(&main_id);
-    let (id, ket) = if huy {
+    let (id, ket) = if scope_huy && !surface_err {
         vis_runtime::worker::ap_dung_huy(p, o)
+    } else if status_huy && !surface_err {
+        vis_runtime::worker::ap_dung_user_cancel(p, o)
     } else {
         vis_runtime::worker::ap_dung_outcome(p, o)
     };

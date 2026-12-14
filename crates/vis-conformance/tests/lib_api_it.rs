@@ -102,6 +102,10 @@ mod st317b_worker_orchestrate;
 mod st844b2_scope_worker;
 #[path = "async_api_it/st844c2_spawn_closure_ten.rs"]
 mod st844c2_spawn_closure_ten;
+#[path = "async_api_it/st844c3_closure_fix.rs"]
+mod st844c3_closure_fix;
+#[path = "async_api_it/st844c3_scope_fix.rs"]
+mod st844c3_scope_fix;
 #[path = "async_api_it/st844c_spawn_closure.rs"]
 mod st844c_spawn_closure;
 

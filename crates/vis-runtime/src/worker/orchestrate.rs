@@ -97,6 +97,25 @@ pub fn ap_dung_huy(p: &mut TaskProxy, o: TaskOutcome) -> (u32, Result<Value, Tra
     (p.task.id, Ok(Value::Unit))
 }
 
+/// **ST-844c3 (audit B3/B4)** — outcome của task bị người dùng `cancel()`/trigger huỷ:
+/// giữ cờ `cancelled` (final join surface `VS0506`) và **không** ghi cache `Ok`, để `await`
+/// task `Huy` trap thay vì trả `()`.
+pub fn ap_dung_user_cancel(p: &mut TaskProxy, o: TaskOutcome) -> (u32, Result<Value, Trap>) {
+    p.done = true;
+    p.output = o.output;
+    p.dirty.clear();
+    p.cancelled = true;
+    p.task.trang_thai.set(TrangThai::Huy);
+    (
+        p.task.id,
+        Err(Trap::new(
+            TASK_ERR,
+            "tác vụ bị huỷ".to_string(),
+            p.task.span,
+        )),
+    )
+}
+
 /// Lấy (và đánh dấu đã lấy) output của proxy **đúng một lần**.
 ///
 /// `None` nếu proxy đã flush trước đó. `Some((output, None))` khi sạch; `Some((output, Some(trap)))`

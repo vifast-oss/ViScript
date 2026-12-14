@@ -519,7 +519,7 @@ impl<'a> Interp<'a> {
                 let Some(f) = f_opt else {
                     // **ST-844c2**: đối số `--tên` cho closure/lambda inline — xếp theo tham số
                     // khai báo (cùng luật hàm thường) trước khi tạo task.
-                    let xep = if named.is_empty() {
+                    let perm = if named.is_empty() {
                         None
                     } else {
                         let ps: Option<Vec<vis_hir::HParam>> = match &**callee {
@@ -535,24 +535,28 @@ impl<'a> Interp<'a> {
                             )));
                         };
                         Some(
-                            vis_hir::lambda_params::xep_tham_so(&ps, args, named)
+                            vis_hir::lambda_params::xep_nguon(&ps, args, named)
                                 .map_err(|msg| Abort::Trap(Trap::new(RT, msg, *span)))?,
                         )
                     };
                     let callee_v = self.eval(callee)?;
+                    // **ST-844c3**: đánh giá theo thứ tự nguồn rồi hoán vị theo tham số.
+                    let mut src = Vec::with_capacity(args.len() + named.len());
+                    for a in args {
+                        src.push(self.eval(a)?);
+                    }
+                    for (_, a) in named {
+                        src.push(self.eval(a)?);
+                    }
                     let mut all = Vec::with_capacity(args.len() + 1);
                     all.push(callee_v);
-                    match &xep {
-                        Some(v) => {
-                            for a in v {
-                                all.push(self.eval(a)?);
+                    match &perm {
+                        Some(perm) => {
+                            for idx in perm {
+                                all.push(src[*idx].clone());
                             }
                         }
-                        None => {
-                            for a in args {
-                                all.push(self.eval(a)?);
-                            }
-                        }
+                        None => all.extend(src),
                     }
                     return crate::builtin::call(self, "$spawnfn", all, *span);
                 };

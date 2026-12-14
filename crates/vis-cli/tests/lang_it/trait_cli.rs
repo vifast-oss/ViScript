@@ -671,3 +671,48 @@ fn spawn_closure_ten_va_lambda_inline() {
         assert!(tap.contains("VS0412"), "{tap}");
     }
 }
+
+/// **ST-844c3 (ADR-022 §4)** — parser: `spawn(...)` vẫn là lời gọi hàm tên `spawn`;
+/// chỉ `spawn (…)(…)` mới là spawn lambda inline.
+#[test]
+fn spawn_call_khong_bi_nham_lambda_inline() {
+    let src = "fn spawn(x: int) -> int:\n    x + 1\n\nfn main():\n    print(spawn(1))\n    print(spawn (2))\n    let f = spawn\n    print(f(3))\n";
+    let p = tam("st844c3-spawn-call", src);
+    for eng in [None, Some("--interp"), Some("--vm")] {
+        let mut a = vec!["run", "--no-strict-caps"];
+        if let Some(e) = eng {
+            a.push(e);
+        }
+        a.push(p.to_str().unwrap());
+        let (c, o, e) = chay(&a);
+        assert_eq!(c, 0, "engine {eng:?}: {e}");
+        assert_eq!(o, "2\n3\n4\n", "engine {eng:?}");
+    }
+}
+
+/// **ST-844c3** — `VS0413` phải quét lambda inline dù không có `let f = fn`, closure cấp tệp
+/// spawn trong hàm khác, và khối `let … else:`.
+#[test]
+fn spawn_closure_vs0413_traversal_day_du() {
+    let cases = [
+        (
+            "st844c3-cap-inline",
+            "fn main():\n    var x = 0\n    let t = spawn (fn(): x = 1)()\n    await t\n    print(x)\n",
+        ),
+        (
+            "st844c3-cap-toplevel",
+            "var x = 0\nlet f = fn() -> int:\n    x = 1\n    0\n\nfn main():\n    await spawn f()\n    print(x)\n",
+        ),
+        (
+            "st844c3-cap-letelse",
+            "fn main():\n    var x = 0\n    let f = fn() -> int:\n        let o: int? = None\n        let Some(v) = o else:\n            x = 1\n            return 0\n        v\n    await spawn f()\n    print(x)\n",
+        ),
+    ];
+    for (ten, src) in cases {
+        let p = tam(ten, src);
+        let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+        let tap = format!("{o}{e}");
+        assert_ne!(c, 0, "{ten}: phải đỏ; TAP: {tap}");
+        assert!(tap.contains("VS0413"), "{ten}: {tap}");
+    }
+}

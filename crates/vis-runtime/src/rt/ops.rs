@@ -231,6 +231,11 @@ pub fn wrap_task_error(ten: &str, goc: Trap, span: Span) -> Trap {
 pub fn join_all_off(host: &mut dyn Host) -> R<()> {
     let ds: Vec<Rc<Task>> = host.sched().borrow().tasks.clone();
     for t in ds {
+        // **ST-844c3 (audit B1)**: thân worker task join con của `scope:` sau khi scope đã
+        // huỷ anh em — task `scope_huy` không được surface `VS0506` giả.
+        if host.sched().borrow().scope_huy.contains(&t.id) {
+            continue;
+        }
         let span = t.span;
         host.await_task(&t, span)?;
     }

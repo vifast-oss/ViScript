@@ -753,6 +753,13 @@ pub(super) fn call_value<'a>(
 ) -> R<()> {
     match f {
         Value::Fn(c) => {
+            // **ST-844c3**: `--tên` closure — hoán vị theo tham số khai báo (giá trị đã eval
+            // theo thứ tự nguồn ở `ApplyCall`); trước đây frame bỏ qua `named` ⇒ VS0501 arity.
+            let pos = if named.is_empty() {
+                pos
+            } else {
+                it.xep_named_closure(&c, pos, named, span)?
+            };
             if pos.len() != c.params.len() {
                 return Err(Abort::Trap(crate::interp::goi::loi_arity(
                     &c.name,

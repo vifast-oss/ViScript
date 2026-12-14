@@ -212,13 +212,24 @@ fn apply_outcome(vm: &mut Vm<'_>, o: vis_runtime::worker::TaskOutcome) {
     let Some(main_id) = w.pool_to_task.get(&o.id).copied() else {
         return;
     };
+    // **ST-844c3 (audit B3/B4/M1)**: như interp — chỉ nuốt huỷ scope, lỗi thật surface,
+    // task user-cancel không cache `Ok`.
+    let scope_huy = vm.sched.borrow().scope_huy.contains(&main_id);
+    let status_huy = w
+        .proxy
+        .get(&main_id)
+        .is_some_and(|p| p.task.trang_thai.get() == vis_core::value::TrangThai::Huy);
+    let surface_err = scope_huy && !o.cancelled && o.result.is_err();
+    if surface_err {
+        vm.sched.borrow_mut().scope_huy.remove(&main_id);
+    }
     let Some(p) = w.proxy.get_mut(&main_id) else {
         return;
     };
-    // **ST-844b2**: task do scope huỷ — nuốt outcome huỷ (không surface VS0506).
-    let huy = vm.sched.borrow().scope_huy.contains(&main_id);
-    let (id, ket) = if huy {
+    let (id, ket) = if scope_huy && !surface_err {
         vis_runtime::worker::ap_dung_huy(p, o)
+    } else if status_huy && !surface_err {
+        vis_runtime::worker::ap_dung_user_cancel(p, o)
     } else {
         vis_runtime::worker::ap_dung_outcome(p, o)
     };
@@ -328,6 +339,19 @@ pub(crate) fn await_task(vm: &mut Vm<'_>, t: &Rc<Task>, span: Span) -> vis_core:
     flush_proxy(vm, t.id, span)?;
     if let Some(kq) = t.kq.borrow().clone() {
         return kq.map_err(Abort::Trap);
+    }
+    // **ST-844c3 (audit B4)**: task `Huy` không có kq (scope huỷ) — trap `VS0506` như
+    // đường Off, không trả lỗi nội bộ "thiếu kết quả sau pump".
+    if t.trang_thai.get() == vis_core::value::TrangThai::Huy {
+        return Err(Abort::Trap(vis_runtime::rt::ops::wrap_task_error(
+            &t.ten,
+            Trap::new(
+                vis_runtime::codes::RT,
+                "tác vụ đã bị huỷ trước khi có kết quả",
+                t.span,
+            ),
+            t.span,
+        )));
     }
     Err(loi_abort("task worker thiếu kết quả sau pump", span))
 }

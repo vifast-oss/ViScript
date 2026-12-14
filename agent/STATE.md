@@ -8,7 +8,7 @@
 **Đọc trạng thái hiện hành theo thứ tự**:
 1. [`ACTIVE.md`](ACTIVE.md) — bảng điều khiển nhanh (≤ 100 dòng), tag và luồng đang chạy.
 2. [`ROADMAP.md`](ROADMAP.md) — trạng thái hiện hành; lịch sử các sóng ở `archive/`.
-3. [`reports/`](reports/) — báo cáo vòng mới nhất đã chốt ([`R169-viscript.md`](reports/R169-viscript.md)); [`QUEUE.md`](QUEUE.md) — hàng việc (`1389` hàng, cuối `ST-845` DONE).
+3. [`reports/`](reports/) — báo cáo vòng mới nhất đã chốt ([`R169-viscript.md`](reports/R169-viscript.md)); [`QUEUE.md`](QUEUE.md) — hàng việc (`1390` hàng, cuối `ST-845` DONE).
 4. [`DECISIONS.md`](DECISIONS.md) / [`DECISIONS-INDEX.md`](DECISIONS-INDEX.md) — quyết định (`VD-01..VD-880`, 869 mục) và chỉ mục.
 5. [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) — lộ trình hậu-`v0.5.1` (đã phát hành 2026-12-14) đã đánh số lại (`VD-864`: Sóng B `v0.5.1` `ST-835`/`ST-839`/`ST-840` **DONE** → Pha 3 `ST-841..846` → Pha 4 `ST-847..855`); chỉ thị Sóng W đã xong ở [`CHI-THI-WEB-VA-DA-NGU-v0.5.md`](CHI-THI-WEB-VA-DA-NGU-v0.5.md).
 

@@ -388,6 +388,31 @@ impl<'a> Parser<'a> {
     }
 
     /// `postfix := primary postfix_op*` (A.3) — `. ?. () [] ? with`, cộng gọi generic.
+    /// **ST-844c3**: `spawn (…)` chỉ là spawn khi ngoặc cân bằng được **gọi** ngay sau đó
+    /// (`spawn (f)(1)`/`spawn (fn…)(…)`); ngược lại `spawn(...)` là lời gọi hàm tên `spawn`.
+    fn spawn_lambda_ngoac(&self) -> bool {
+        if !self.peek_punct(1, "(") {
+            return false;
+        }
+        let mut depth = 0usize;
+        let mut k = 1usize;
+        loop {
+            let t = self.tok_at(k);
+            if t.kind == Kind::Eof {
+                return false;
+            }
+            if t.is_punct("(") {
+                depth += 1;
+            } else if t.is_punct(")") {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    return self.peek_punct(k + 1, "(");
+                }
+            }
+            k += 1;
+        }
+    }
+
     fn postfix(&mut self) -> PResult<Node> {
         let mut base = self.primary()?;
         loop {
@@ -614,8 +639,8 @@ impl<'a> Parser<'a> {
             Kind::Ident
                 if t.text == "spawn"
                     && (self.tok_at(1).kind == Kind::Ident
-                        || self.tok_at(1).is_punct("(")
-                        || (self.tok_at(1).kind == Kind::Kw && self.tok_at(1).text == "self")) =>
+                        || (self.tok_at(1).kind == Kind::Kw && self.tok_at(1).text == "self")
+                        || self.spawn_lambda_ngoac()) =>
             {
                 let mut elems = vec![self.bump()];
                 let goi = self.postfix()?;

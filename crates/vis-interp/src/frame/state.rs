@@ -81,7 +81,7 @@ impl<'a> IFrame<'a> {
         globals: &Env,
         mutable: Rc<RefCell<HashSet<u32>>>,
     ) -> Self {
-        Self::new_than(ThanBody::Stmts(body), 0, env, globals, mutable)
+        Self::new_than(ThanBody::Stmts(body), 0, env, globals, mutable, false)
     }
 
     /// **ST-844c**: dựng frame từ [`ThanBody`] (closure task), kèm `ret_depth` của closure.
@@ -91,6 +91,7 @@ impl<'a> IFrame<'a> {
         env: Env,
         globals: &Env,
         mutable: Rc<RefCell<HashSet<u32>>>,
+        by_value: bool,
     ) -> Self {
         let work = match body {
             ThanBody::Stmts(st) => initial_work(st),
@@ -105,7 +106,7 @@ impl<'a> IFrame<'a> {
                 loops: Vec::new(),
                 restore: Vec::new(),
                 merge: None,
-                by_value: false,
+                by_value,
                 push_stmt: None,
                 scopes: Vec::new(),
             }],

@@ -37,13 +37,14 @@ pub(crate) fn kiem(hir: &Hir, symbols: &Symbols, diags: &mut Vec<Diagnostic>) {
             _ => {}
         }
     }
-    for body in bodies {
-        let mut lams: HashMap<u32, Lam<'_>> = HashMap::new();
+    // **ST-844c3**: gom **một lần toàn chương trình** — closure cấp tệp spawn trong hàm khác
+    // vẫn thấy được; sau đó quét mọi thân (kể cả lambda inline) bằng cùng bảng.
+    let mut lams: HashMap<u32, Lam<'_>> = HashMap::new();
+    for body in &bodies {
         gom_lambda(body, &mut lams);
-        if lams.is_empty() {
-            continue;
-        }
-        let mut seen: HashSet<(u32, u32)> = HashSet::new();
+    }
+    let mut seen: HashSet<(u32, u32)> = HashSet::new();
+    for body in bodies {
         quet_spawn(body, &lams, symbols, diags, &mut seen);
     }
 }
@@ -52,7 +53,9 @@ pub(crate) fn kiem(hir: &Hir, symbols: &Symbols, diags: &mut Vec<Diagnostic>) {
 fn gom_lambda<'a>(body: &'a [HStmt], out: &mut HashMap<u32, Lam<'a>>) {
     for st in body {
         match st {
-            HStmt::Let { pat, init, .. } => {
+            HStmt::Let {
+                pat, init, else_, ..
+            } => {
                 if let HExpr::Lambda {
                     params, body: b, ..
                 } = init
@@ -70,6 +73,9 @@ fn gom_lambda<'a>(body: &'a [HStmt], out: &mut HashMap<u32, Lam<'a>>) {
                     }
                 }
                 gom_lambda_expr(init, out);
+                if let Some(e) = else_ {
+                    gom_lambda(&e.body, out);
+                }
             }
             HStmt::Var { sym, init, .. } => {
                 if let HExpr::Lambda {
@@ -82,7 +88,23 @@ fn gom_lambda<'a>(body: &'a [HStmt], out: &mut HashMap<u32, Lam<'a>>) {
                 }
                 gom_lambda_expr(init, out);
             }
-            HStmt::Assign { value, .. } | HStmt::Expr(value) => gom_lambda_expr(value, out),
+            // **ST-844c3**: closure bị gán lại — cập nhật bảng theo lần gán cuối (tuần tự),
+            // tránh dùng thân/param cũ gây `VS0413`/`VS0412` sai.
+            HStmt::Assign { target, value, .. } => {
+                if let (
+                    HExpr::Var { sym: Some(sym), .. },
+                    HExpr::Lambda {
+                        params, body: b, ..
+                    },
+                ) = (target, value)
+                {
+                    let mut declared = collect_declared_body(b);
+                    declared.extend(params.iter().map(|p| p.sym));
+                    out.insert(*sym, Lam { declared, body: b });
+                }
+                gom_lambda_expr(value, out);
+            }
+            HStmt::Expr(value) => gom_lambda_expr(value, out),
             HStmt::If {
                 then,
                 elifs,
@@ -135,7 +157,10 @@ fn gom_lambda_cond<'a>(c: &'a HCond, out: &mut HashMap<u32, Lam<'a>>) {
 
 fn gom_lambda_expr<'a>(e: &'a HExpr, out: &mut HashMap<u32, Lam<'a>>) {
     match e {
-        HExpr::Lambda { .. } => {}
+        HExpr::Lambda { body, .. } => match body {
+            HBody::Expr(e) => gom_lambda_expr(e, out),
+            HBody::Stmts(st) => gom_lambda(st, out),
+        },
         HExpr::Bin { lhs, rhs, .. } => {
             gom_lambda_expr(lhs, out);
             gom_lambda_expr(rhs, out);
@@ -247,10 +272,16 @@ fn quet_spawn(
 ) {
     for st in body {
         match st {
-            HStmt::Let { init, .. }
-            | HStmt::Var { init, .. }
-            | HStmt::Assign { value: init, .. }
-            | HStmt::Expr(init) => quet_spawn_expr(init, lams, symbols, diags, seen),
+            // **ST-844c3**: quét cả khối `let … else:` — closure/spawn trong else cũng phải kiểm.
+            HStmt::Let { init, else_, .. } => {
+                quet_spawn_expr(init, lams, symbols, diags, seen);
+                if let Some(e) = else_ {
+                    quet_spawn(&e.body, lams, symbols, diags, seen);
+                }
+            }
+            HStmt::Var { init, .. } | HStmt::Assign { value: init, .. } | HStmt::Expr(init) => {
+                quet_spawn_expr(init, lams, symbols, diags, seen)
+            }
             HStmt::If {
                 cond,
                 then,
@@ -315,6 +346,19 @@ fn bao_ghi(symbols: &Symbols, tsym: u32, span: Span, diags: &mut Vec<Diagnostic>
     });
 }
 
+fn quet_spawn_body(
+    body: &HBody,
+    lams: &HashMap<u32, Lam<'_>>,
+    symbols: &Symbols,
+    diags: &mut Vec<Diagnostic>,
+    seen: &mut HashSet<(u32, u32)>,
+) {
+    match body {
+        HBody::Expr(e) => quet_spawn_expr(e, lams, symbols, diags, seen),
+        HBody::Stmts(st) => quet_spawn(st, lams, symbols, diags, seen),
+    }
+}
+
 fn quet_spawn_cond(
     c: &HCond,
     lams: &HashMap<u32, Lam<'_>>,
@@ -354,6 +398,8 @@ fn quet_spawn_expr(
                     for (tsym, span) in ghi_trong_than(body, &declared) {
                         bao_ghi(symbols, tsym, span, diags);
                     }
+                    // **ST-844c3**: spawn lồng trong thân lambda inline vẫn phải quét.
+                    quet_spawn_body(body, lams, symbols, diags, seen);
                 }
                 _ => {}
             }
@@ -361,7 +407,9 @@ fn quet_spawn_expr(
                 quet_spawn_expr(a, lams, symbols, diags, seen);
             }
         }
-        HExpr::Lambda { .. } => {}
+        HExpr::Lambda { body, .. } => {
+            quet_spawn_body(body, lams, symbols, diags, seen);
+        }
         HExpr::Bin { lhs, rhs, .. } => {
             quet_spawn_expr(lhs, lams, symbols, diags, seen);
             quet_spawn_expr(rhs, lams, symbols, diags, seen);
@@ -469,9 +517,13 @@ fn quet_assign(body: &[HStmt], declared: &Declared, out: &mut Vec<(u32, Span)>) 
                 }
                 quet_assign_expr(value, declared, out);
             }
-            HStmt::Let { init, .. } | HStmt::Var { init, .. } | HStmt::Expr(init) => {
-                quet_assign_expr(init, declared, out)
+            HStmt::Let { init, else_, .. } => {
+                quet_assign_expr(init, declared, out);
+                if let Some(e) = else_ {
+                    quet_assign(&e.body, declared, out);
+                }
             }
+            HStmt::Var { init, .. } | HStmt::Expr(init) => quet_assign_expr(init, declared, out),
             HStmt::If {
                 cond,
                 then,
@@ -648,9 +700,17 @@ fn quet_assign_body(body: &HBody, declared: &Declared, out: &mut Vec<(u32, Span)
 fn collect_declared_stmt(body: &[HStmt], set: &mut Declared) {
     for st in body {
         match st {
-            HStmt::Let { pat, init, .. } => {
+            HStmt::Let {
+                pat, init, else_, ..
+            } => {
                 set.extend(pat_binds(pat));
                 collect_declared_expr(init, set);
+                if let Some(e) = else_ {
+                    if let Some(s) = e.bind_sym {
+                        set.insert(s);
+                    }
+                    collect_declared_stmt(&e.body, set);
+                }
             }
             HStmt::Var { sym, init, .. } => {
                 set.insert(*sym);

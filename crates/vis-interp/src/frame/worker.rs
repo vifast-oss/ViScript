@@ -385,13 +385,14 @@ pub(crate) fn run_frame_driver<'a>(
                     std::collections::hash_map::Entry::Occupied(_) => {}
                     std::collections::hash_map::Entry::Vacant(e) => {
                         match build_task_frame(it, n, &globals, &mutable) {
-                            Ok(Some((body, env, ret_depth))) => {
+                            Ok(Some((body, env, ret_depth, by_value))) => {
                                 e.insert(IFrame::new_than(
                                     body,
                                     ret_depth,
                                     env,
                                     &globals,
                                     mutable.clone(),
+                                    by_value,
                                 ));
                                 dong_bo.tao(n);
                             }
@@ -522,7 +523,7 @@ fn build_task_frame<'a>(
     id: u32,
     globals: &Env,
     mutable: &Rc<RefCell<HashSet<u32>>>,
-) -> R<Option<(ThanBody<'a>, Env, usize)>> {
+) -> R<Option<(ThanBody<'a>, Env, usize, bool)>> {
     let (than, ham, args, span, ten) = {
         let s = it.sched.borrow();
         let Some(t) = s.tasks.iter().find(|t| t.id == id) else {
@@ -553,7 +554,9 @@ fn build_task_frame<'a>(
             HBody::Stmts(st) => ThanBody::Stmts(st),
             HBody::Expr(e) => ThanBody::Expr(e),
         };
-        return Ok(Some((body, env, c.ret_depth)));
+        // **ST-844c3**: thân closure bắt biến **theo giá trị** như lời gọi closure trực tiếp;
+        // nếu để `false`, frame interp ghi xuyên `globals` còn VM thì không (lệch quan sát được).
+        return Ok(Some((body, env, c.ret_depth, true)));
     }
     let Some(f) = it.fns.get(&than).copied() else {
         return Ok(None);
@@ -561,7 +564,7 @@ fn build_task_frame<'a>(
     // **VD-259**: cùng helper tham số/default với `dispatch` — task `async` có default không
     // còn nhận `Unit` khi gọi thiếu đối số.
     let env = env_for_params(it, &f.params, &args, &[], globals, mutable, &ten, span)?;
-    Ok(Some((ThanBody::Stmts(&f.body), env, 0)))
+    Ok(Some((ThanBody::Stmts(&f.body), env, 0, false)))
 }
 
 /// Một bước chạy frame: tiêu thụ work cho tới khi frame xong, treo (`Pending`), hoặc lỗi.
