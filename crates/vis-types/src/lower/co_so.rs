@@ -15,6 +15,7 @@ impl<'a> Lowerer<'a> {
         let mut rec_names: Vec<(String, RecId)> = Vec::new();
         let mut enum_names: Vec<(String, EnumId)> = Vec::new();
         let mut aliases: Vec<(String, Type)> = Vec::new();
+        let mut newtypes: Vec<(String, Type)> = Vec::new();
         for (n, t) in &opts.imported_types {
             match t {
                 Type::Record(id) => rec_names.push((n.clone(), *id)),
@@ -40,6 +41,10 @@ impl<'a> Lowerer<'a> {
                     Type::Enum(id) => enum_names.push((fi.local.clone(), *id)),
                     other => aliases.push((fi.local.clone(), other.clone())),
                 }
+                // **ST-872**: giữ ctor/pattern newtype `from ... use Email`.
+                if ex.newtypes.iter().any(|n| n == &fi.item) {
+                    newtypes.push((fi.local.clone(), t.clone()));
+                }
                 if !kieu_ngoai.contains(&fi.local) {
                     kieu_ngoai.push(fi.local.clone());
                 }
@@ -61,9 +66,13 @@ impl<'a> Lowerer<'a> {
                         tr2.from_pkg = ns.from_pkg;
                         trait_ngoai.push(tr2);
                     }
-                    for (tn, _) in &ex.types {
+                    for (tn, t) in &ex.types {
                         if !kieu_ngoai.contains(tn) {
                             kieu_ngoai.push(tn.clone());
+                        }
+                        // **ST-872**: ctor/pattern newtype qua namespace `u.Email("a")`.
+                        if ex.newtypes.iter().any(|n| n == tn) {
+                            newtypes.push((format!("{}.{}", ns.alias, tn), t.clone()));
                         }
                     }
                 }
@@ -141,7 +150,7 @@ impl<'a> Lowerer<'a> {
             enum_names,
             variant_index: Vec::new(),
             aliases,
-            newtypes: Vec::new(),
+            newtypes,
             item_syms: std::collections::HashMap::new(),
             suppress_dup: false,
             suppress_name_diag: false,

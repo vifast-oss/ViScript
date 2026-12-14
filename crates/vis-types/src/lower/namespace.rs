@@ -36,6 +36,25 @@ impl<'a> Lowerer<'a> {
         !from_pkg && (self.trong_test || self.opts.cho_pub_test)
     }
 
+    /// **ST-872**: đường dẫn pattern newtype (`Email` hoặc `u.Email`) có phải newtype nhập
+    /// được thấy trong ngữ cảnh hiện tại không (tôn trọng `pub(test)` của namespace).
+    pub(crate) fn la_newtype_pattern(&self, path: &[String]) -> bool {
+        match path {
+            [n] => self.newtypes.iter().any(|(x, _)| x == n),
+            [alias, member] => {
+                let Some(ns) = self.opts.ns_imports.iter().find(|n| &n.alias == alias) else {
+                    return false;
+                };
+                if !self.xuat_duoc_thay(&ns.target, member, ns.from_pkg) {
+                    return false;
+                }
+                let ten = format!("{alias}.{member}");
+                self.newtypes.iter().any(|(x, _)| x == &ten)
+            }
+            _ => false,
+        }
+    }
+
     /// **ST-869 (VD-894)**: trait nhập từ module khác là `pub(test)` và bị ẩn ở ngữ cảnh hiện tại.
     pub(crate) fn trait_bi_an(&self, name: &str) -> bool {
         self.traits_ngoai

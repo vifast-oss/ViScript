@@ -119,7 +119,7 @@ fn main():
 
 ## 6. Trait, generic, `dyn` và async
 
-- `impl Trait for Kieu:`; `dyn Trait` chạy thật; bound `[T: Trait]` **chưa enforce**.
+- `impl Trait for Kieu:`; `dyn Trait` chạy thật; bound `[T: Trait]` **đã enforce** tại điểm gọi (`ST-810`); upcast `T` cụ thể/bound → `dyn Trait` (`ST-872`).
 - `async fn` trả `Task[T]`; quên `await` chỉ in `<tác vụ>`, không lỗi.
 - Không có `async fn` trong trait.
 
@@ -169,7 +169,7 @@ Bẫy thường gặp:
 - **`String`/`Vec<T>`/`&str`** — `VS0303`/`VS0201`; dùng `str`/`list[T]`.
 - **`#[derive(...)]`** — bị bỏ qua; dùng `derives Show/Eq/Json`.
 - **`.collect()` trên list trần** — `VS0403`; dùng `.stream().collect()`.
-- **Trait bound** — chỉ parse, chưa chặn kiểu; tự kiểm hoặc dùng `dyn`.
+- **Trait bound** đã kiểm tại điểm gọi (`VS0412`/`VS0403`), không còn chỉ parse; upcast `T` có bound sang `dyn Trait` dùng được.
 - **Quên `await`** — chỉ in `<tác vụ>`; luôn `await`/`spawn`.
 - **`match` thiếu nhánh** — `VS0402`; thêm `_` hoặc nhánh còn lại.
 - **`println!`/macro** — `VS0201`; dùng `print`.

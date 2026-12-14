@@ -69,8 +69,9 @@ fn main():
     print(idh(Hop(v: 5)).lay())
 ```
 
-Còn hạn chế: **tự ép** `T` trần → `dyn Trait` (mục 9). Bound `T: Trait` đã hỗ trợ từ
-`ST-810` (kiểm tại điểm gọi, sai ⇒ `VS0412`/`VS0403`).
+Bound `T: Trait` đã hỗ trợ từ `ST-810` (kiểm tại điểm gọi, sai ⇒ `VS0412`/`VS0403`);
+upcast giá trị cụ thể hoặc `T` có bound sang `dyn Trait` (kể cả qua container/hàm generic) chạy
+sạch từ `ST-872` (xem mục 9).
 
 **HOF trong thân generic** (`ST-815`, `be1f29ed`): chú thích tham số closure/hàm được carve
 khi phần tử còn là `T` trần (để không chối oan nhiều instantiation hợp lệ), và **không được
@@ -165,10 +166,13 @@ fn main():
 | `select` tổng quát | Chưa có | `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` |
 | `async` trait method | Bị từ chối | Hàm `async` cấp tệp hoặc trong `impl` |
 
-## 9. `T` trần → `dyn Trait`
+## 9. `T` → `dyn Trait`
 
-Bound `T: Trait` đã có, nhưng **không tự ép** giá trị `T` trần thành `dyn Trait` (không có
-upcast ngầm). Workaround: trả `dyn` từ hàm cụ thể, hoặc ép tại call-site nơi kiểu đã cụ thể.
+Upcast ngầm **chạy sạch** (`ST-872`) cho: (a) giá trị kiểu **cụ thể** có `impl Trait`; (b) tham
+số kiểu `T` có **bound** `[T: Trait]` (hoặc `T: Sub` kế thừa `Trait`); (c) đi qua container
+`list`/`set`/`map`/`Option`/`Result`/tuple và tham số/return của hàm generic (kể cả `T:
+Show` → `dyn Show`). Riêng `T` **không có bound** ép sang `dyn Trait` vẫn bị `VS0412` vì không
+chứng minh được `impl` — thêm bound hoặc dùng `dyn` tại điểm gọi.
 
 ```python
 trait Hien:
@@ -180,9 +184,16 @@ type Diem:
 impl Hien for Diem:
     fn hien(self) -> str: "Diem(" + str(self.x) + ")"
 
+fn boc[T: Hien](x: T) -> dyn Hien:
+    x
+
 fn main():
     let d: dyn Hien = Diem(x: 3)
     print(d.hien())
+    print(boc(Diem(x: 4)).hien())
+    let ds: list[dyn Hien] = [Diem(x: 1), Diem(x: 2)]
+    for x in ds:
+        print(x.hien())
 ```
 
 ## 10. Nối chuỗi trong vòng lặp

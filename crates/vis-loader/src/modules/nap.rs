@@ -54,6 +54,8 @@ struct Nap<'a> {
     deps: Vec<(String, Vec<String>)>,
     mau: BTreeMap<String, Mau>,
     pub_types: BTreeMap<String, Vec<(String, Type)>>,
+    /// **ST-872**: tên newtype xuất của từng tệp (kèm trong `ModExports`).
+    pub_newtypes: BTreeMap<String, Vec<String>>,
     /// **ST-57 (VD-98 (1))**: `trait` `pub` của từng tệp — để tệp `use` nó kiểm `impl`/siêu trait.
     pub_traits: BTreeMap<String, Vec<TraitSig>>,
     cho_ngoai: bool,
@@ -487,6 +489,7 @@ impl Nap<'_> {
                     mod_id: id,
                     types: self.pub_types.get(r).cloned().unwrap_or_default(),
                     traits: self.pub_traits.get(r).cloned().unwrap_or_default(),
+                    newtypes: self.pub_newtypes.get(r).cloned().unwrap_or_default(),
                 });
             }
         }
@@ -554,6 +557,7 @@ impl Nap<'_> {
             }
         }
         let mut pubt: Vec<(String, Type)> = Vec::new();
+        let mut pubt_newtype: Vec<String> = Vec::new();
         let mut pubt_trait: Vec<TraitSig> = Vec::new();
         for it in &out.hir.items {
             // **ST-869 (VD-894)**: giữ cả mục `pub(test)` trong bảng xuất để module cục bộ
@@ -601,11 +605,15 @@ impl Nap<'_> {
                 }
                 HItem::Alias(a) if la_xuat(a.sym, &self.symbols) => {
                     pubt.push((a.name.clone(), a.ty.clone()));
+                    if a.is_newtype {
+                        pubt_newtype.push(a.name.clone());
+                    }
                 }
                 _ => {}
             }
         }
         self.pub_types.insert(rel.clone(), pubt);
+        self.pub_newtypes.insert(rel.clone(), pubt_newtype);
         self.pub_traits.insert(rel.clone(), pubt_trait);
         for it in out.hir.items {
             self.item_rel.push(rel.clone());
@@ -681,6 +689,7 @@ pub(super) fn load_full_voi_tuy_chon(
         deps: Vec::new(),
         mau: BTreeMap::new(),
         pub_types: BTreeMap::new(),
+        pub_newtypes: BTreeMap::new(),
         pub_traits: BTreeMap::new(),
         cho_ngoai,
         main_text: text_chinh.map(str::to_string),

@@ -624,7 +624,9 @@ Ngữ nghĩa số:
   Closure bắt biến theo giá trị; không có closure đa hình.
 - Generic: `fn f[T](x: T) -> T`; ràng buộc `[T: Show]`, `[R: has {size: size}]` được kiểm tại
   điểm gọi (`ST-810`: kiểu cụ thể không impl ⇒ `VS0412`, gọi method ngoài bound ⇒ `VS0403`);
-  dùng `dyn Trait` cho đa hình động; gọi tường minh `f[int](x)`.
+  dùng `dyn Trait` cho đa hình động; gọi tường minh `f[int](x)`. Upcast `kiểu cụ thể → dyn Trait`
+  và `T → dyn Trait` khi `T` có bound (kể cả qua `list`/`set`/`map`/`Option`/`Result`/tuple và
+  tham số/return hàm generic) được kiểm tĩnh (`ST-872`); `T` không bound ép sang `dyn` ⇒ `VS0412`.
 - Trait: `trait T:` + method chữ ký (có thể có thân mặc định); `impl T for X:`; `impl X:` method
   nội tại. Hỗ trợ đa hình động **`dyn Trait`** / **`list[dyn Trait]`** bằng dispatch tra theo tên
   kiểu runtime + tên method (0 `unsafe`) cho trait đối tượng an toàn (phương thức nhận `self`,
@@ -887,7 +889,9 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   `pub` xuất item (`Private` mặc định, `Public` khi `pub`, `TestOnly` khi `pub(test)`); gọi mục
   không visible ⇒ `VS0301`. `pub(test)` thấy qua module cục bộ (`./`/`../`) chỉ trong `test fn`
   hoặc `vis test`; mã sản phẩm và mọi đường `pkg.*` (kể cả `vis test`) bị `VS0301` nêu rõ
-  `pub(test)`; `vis doc --public-only` ẩn mục `pub(test)`.
+  `pub(test)`; `vis doc --public-only` ẩn mục `pub(test)`. Tầm nhìn áp cho cả `fn`/`const`/`type`
+  alias/`type X(T)` newtype (gồm constructor và pattern `X(x)`/`ns.X(x)`)/`enum` và biến thể
+  (`ns.Enum.Variant`) xuyên `use ./` (`ST-872`).
 - **Namespace-by-default**: `use std.fs`, `use ./util`, `use ../lib/auth as a`,
   `use pkg.tên[.module]` đều ràng **đúng một namespace** (đoạn cuối hoặc sau `as`) — gọi
   `fs.exists(...)`, `util.fn()`, `a.verify()`, `math.Vector(...)`, `math.Shape.Circle(...)`,

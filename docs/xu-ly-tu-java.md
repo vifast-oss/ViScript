@@ -23,7 +23,7 @@ Trang chi tiết: [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md),
 | exception | `Result[T, E]` + `?`/`match`; `panic` = trap, không bắt bằng `match` |
 | `Optional` | `T?`/`Some`/`None`; `?.`/`??` **chỉ** `Option` |
 | `StringBuilder` | `var s = ""; s += x`; nhiều phần tử: `xs.join(sep)` |
-| `<T extends X>` | `f[T]`; `[T: Trait]` **chỉ parse, chưa enforce** — dùng `dyn` |
+| `<T extends X>` | `f[T]`; `[T: Trait]` đã enforce tại điểm gọi (`ST-810`), upcast `T` có bound → `dyn Trait` (`ST-872`) |
 | lambda / stream / `CompletableFuture` | `x => ...`; `map/filter` eager; `async fn` + `spawn`/`await` |
 
 ## 2. `main`, kiểu nguyên thuỷ, vòng lặp
@@ -174,5 +174,5 @@ fn main():
 - **Trap không bắt bằng `match`**: `panic`, `xs[9]`, `m["thiếu"]` thoát exit 101.
 - **`Map.get` trả `Option`**, không trả `null`; `get_or` khi cần mặc định.
 - **`let.push` trả list mới** (COW); muốn sửa tại chỗ phải `var`.
-- **`[T: Trait]` chỉ parse, chưa enforce**: gọi method của bound vẫn `VS0403`; đa hình dùng
-  `dyn Trait` (xem [`xu-ly-generic.md`](xu-ly-generic.md)).
+- **`[T: Trait]`** kiểm tại điểm gọi (`VS0412`/`VS0403`): gọi method của bound hợp lệ và upcast
+  `T` có bound sang `dyn Trait` chạy sạch (`ST-872`; xem [`xu-ly-generic.md`](xu-ly-generic.md)).

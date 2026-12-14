@@ -2,9 +2,10 @@
 # Xử lý trait và impl thực hành
 
 `trait` khai giao diện method, `impl Trait for Kieu:` cài đặt, `impl Kieu:` thêm method nội tại.
-Đa hình chạy được dùng **`dyn Trait`**; ràng buộc `[T: Trait]` mới chỉ parse, **chưa enforce**
-(xem §7). Trang này đi từ trait + impl, method mặc định, `derives`, `dyn`, trait cho enum tới
-supertrait và bẫy.
+Đa hình chạy được dùng **`dyn Trait`**; ràng buộc `[T: Trait]` được **kiểm tại điểm gọi** từ
+`ST-810` (sai ⇒ `VS0412`/`VS0403`), và `ST-872` mở upcast sạch kiểu cụ thể/bound `T` sang
+`dyn Trait` kể cả qua container/hàm generic. Trang này đi từ trait + impl, method mặc định,
+`derives`, `dyn`, trait cho enum tới supertrait và bẫy.
 
 ## 1. Trait và impl cho hai kiểu
 
@@ -95,7 +96,9 @@ fn main():
 ## 4. `dyn Trait`: đa hình chạy được
 
 `dyn Trait` dispatch theo kiểu runtime; dùng được trong `list[dyn Trait]` và tham số hàm.
-Ép `dyn` một kiểu chưa impl ⇒ `VS0412`; `dyn Eq`/`dyn Error` trực tiếp ⇒ `VS0301`.
+Ép `dyn` một kiểu chưa impl ⇒ `VS0412`; `dyn Eq`/`dyn Error` trực tiếp ⇒ `VS0301`. Upcast ngầm
+chạy cho kiểu cụ thể hoặc `T` có bound `[T: Trait]`, kể cả qua `list/set/map/Option/Result/tuple`
+và tham số/return generic (`ST-810`/`ST-872`); `T` không bound ⇒ `VS0412`.
 
 ```python
 trait Hien:
@@ -200,7 +203,7 @@ fn main():
 | Đa hình nhiều kiểu | `list[dyn Trait]` / `dyn Trait` |
 | In/so sánh/JSON chuẩn | `derives Show`/`Eq`/`Json` |
 | Kế thừa giao diện | `trait B: A` |
-| Ràng buộc generic | **chưa enforce** — dùng `dyn` (xem dưới) |
+| Ràng buộc generic | `[T: Trait]` kiểm tại điểm gọi (`ST-810`); upcast `T` có bound → `dyn Trait` (`ST-872`) |
 
 Bẫy thường gặp:
 
@@ -212,7 +215,8 @@ Bẫy thường gặp:
   `async trait T:` (async trên **khai báo trait**) vẫn là `VS0415`.
 - **`derives Eq` có `float`** (kể cả generic instantiate với `float`) ⇒ `VS0403`; derive `Json` cấm
   `cap`/`Chan`/`Task`/hàm.
-- **Ràng buộc `[T: Trait]` chỉ parse, chưa enforce** — kiểu thiếu impl vẫn qua và gọi
-  `x.show()` trong thân generic là `VS0403`; dùng `dyn Trait` cho đa hình thật.
+- **Bound `[T: Trait]`** — `ST-810` kiểm tại điểm gọi: kiểu thiếu impl ⇒ `VS0412`, gọi method
+  ngoài bound ⇒ `VS0403`. `T` có bound upcast được sang `dyn Trait` (`ST-872`); `T` không bound
+  thì không — thêm bound hoặc truyền `dyn` từ ngoài.
 - **`var self`** sửa bản sao giá trị, không đổi biến gốc; `&self` hạ như `self`.
 - **Thân mặc định tự gọi `self.m`** mà không ghi đè ⇒ đệ quy vô hạn; đừng viết default tự quy chiếu.

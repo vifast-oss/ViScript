@@ -92,10 +92,8 @@ impl<'a> Lowerer<'a> {
                 // `Ten(...)` / `Shape.Ten(...)` — ctor có đối số (Kids = các pattern đối số).
                 if seg < toks.len() && toks[seg].is_punct("(") {
                     // **R12a (VD-178)**: `Email(s)` — newtype **trong suốt** ⇒ hạ thẳng pattern con.
-                    if path.len() == 1
-                        && self.newtypes.iter().any(|(n, _)| n == &name)
-                        && kids.len() == 1
-                    {
+                    // **ST-872**: cũng nhận newtype nhập qua namespace `u.Email(s)`.
+                    if kids.len() == 1 && self.la_newtype_pattern(&path) {
                         return self.lower_pat(kids[0]);
                     }
                     let args = kids.iter().map(|a| self.lower_pat(a)).collect();

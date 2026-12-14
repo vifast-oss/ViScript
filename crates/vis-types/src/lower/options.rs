@@ -57,6 +57,8 @@ pub struct ModExports {
     pub mod_id: u16,
     pub types: Vec<(String, Type)>,
     pub traits: Vec<TraitSig>,
+    /// **ST-872**: tên các `type X(T)` newtype trong `types` (để module khác giữ constructor/pattern).
+    pub newtypes: Vec<String>,
 }
 
 /// Tuỳ chọn hạ.
