@@ -38,6 +38,7 @@ let starting = false;
 let runSeq = 0;
 let timer = null;
 let currentId = null;
+let pgBeaconLesson = ""; // bài đã gửi beacon gần nhất (chống gửi trùng khi chọn lại)
 let initPromise = null;
 let initResolve = null;
 
@@ -336,6 +337,19 @@ async function loadLessons() {
         els.source.value = code;
         renderHighlight(code);
         syncEditorChrome();
+        // Beacon lượt mở bài cho trang admin (chỉ đường dẫn bài, không gửi mã
+        // nguồn; máy chủ băm khách theo ngày như các lượt xem trang khác).
+        if (pgBeaconLesson !== found.id) {
+          pgBeaconLesson = found.id;
+          try {
+            fetch("./api/track", {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: "p=" + encodeURIComponent("/playground?lesson=" + found.id),
+              keepalive: true,
+            }).catch(() => {});
+          } catch { /* beacon là tùy chọn */ }
+        }
         if (els.lessonDesc) {
           els.lessonDesc.hidden = false;
           els.lessonTitle.textContent = found.level + ". " + found.title;
