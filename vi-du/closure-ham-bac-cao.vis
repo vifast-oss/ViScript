@@ -6,42 +6,42 @@ use std.list
 use std.map
 
 # Hàm đặt tên: có thể truyền như một giá trị hàm.
-fn la_chan(x: int) -> bool:
+fn is_even(x: int) -> bool:
     x % 2 == 0
 
 fn main():
-    let ds = [1, 2, 3, 4, 5, 6]
+    let items = [1, 2, 3, 4, 5, 6]
 
-    # Closure (lambda) bắt biến `he_so` từ phạm vi ngoài.
-    let he_so = 3
-    let ds_nhan = ds.map(x => x * he_so)
-    print("nhân với he_so={he_so}: {ds_nhan}")
+    # Closure (lambda) bắt biến `factor` từ phạm vi ngoài.
+    let factor = 3
+    let scaled = items.map(x => x * factor)
+    print("nhân với factor={factor}: {scaled}")
 
     # Truyền hàm đặt tên vào filter; truyền lambda vào map/reduce.
-    let ds_chan = ds.filter(la_chan)
-    print("số chẵn (hàm đặt tên): {ds_chan}")
+    let evens = items.filter(is_even)
+    print("số chẵn (hàm đặt tên): {evens}")
 
-    let tong = list.reduce(ds, 0, (acc, x) => acc + x)
-    print("tổng (reduce + lambda): {tong}")
+    let total = list.reduce(items, 0, (acc, x) => acc + x)
+    print("tổng (reduce + lambda): {total}")
 
-    let tong_chan = list.reduce(ds_chan, 0, (acc, x) => acc + x)
-    print("tổng số chẵn: {tong_chan}")
+    let even_total = list.reduce(evens, 0, (acc, x) => acc + x)
+    print("tổng số chẵn: {even_total}")
 
     # Set loại phần tử trùng. Không in raw set vì thứ tự có thể không ổn định;
     # ta chuyển sang list rồi sắp xếp để in ra kết quả xác định.
-    let co_trung = [3, 1, 2, 3, 2, 1, 4]
-    let tap = set{3, 1, 2, 3, 2, 1, 4}
-    var ds_khong_trung: list[int] = []
-    for x in tap:
-        ds_khong_trung.push(x)
-    let da_sap = list.sort(ds_khong_trung)
-    print("ban đầu: {co_trung}")
-    print("sau khi loại trùng (đã sắp xếp): {da_sap}")
+    let with_dupes = [3, 1, 2, 3, 2, 1, 4]
+    let unique_set = set{3, 1, 2, 3, 2, 1, 4}
+    var unique_list: list[int] = []
+    for x in unique_set:
+        unique_list.push(x)
+    let sorted_unique = list.sort(unique_list)
+    print("ban đầu: {with_dupes}")
+    print("sau khi loại trùng (đã sắp xếp): {sorted_unique}")
 
     # Gom tần suất bằng list.frequency, rồi đọc theo khóa đã biết để in ổn định.
-    let ten = ["An", "Bình", "An", "Chi", "Bình", "An"]
-    let dem = list.frequency(ten)
-    let so_an = map.get_or(dem, "An", 0)
-    let so_binh = map.get_or(dem, "Bình", 0)
-    let so_chi = map.get_or(dem, "Chi", 0)
-    print("tần suất An={so_an}, Bình={so_binh}, Chi={so_chi}")
+    let names = ["An", "Bình", "An", "Chi", "Bình", "An"]
+    let frequency = list.frequency(names)
+    let count_a = map.get_or(frequency, "An", 0)
+    let count_b = map.get_or(frequency, "Bình", 0)
+    let count_c = map.get_or(frequency, "Chi", 0)
+    print("tần suất An={count_a}, Bình={count_b}, Chi={count_c}")

@@ -1,14 +1,24 @@
 // mini-game.js - trang mini-game mê cung (VD-592): người học sửa danh sách
-// `cac_buoc` trong mã ViScript, chương trình in từng khung hình theo giao thức
+// `steps` trong mã ViScript, chương trình in từng khung hình theo giao thức
 // `frame:<buoc>:<diem>` + lưới + dòng cuối `end:<THANG|CHUA_XONG>:<diem>:<buoc>`,
 // trang này vẽ canvas và phát lại. Thắng/điểm chỉ công nhận từ dòng `end:` của
 // lượt WASM thật; mô phỏng JS xem trước luôn gắn nhãn và tự tắt khi mã ngoài
-// `cac_buoc` thay đổi. Worker: client riêng theo khuôn web/playground.js, giao
+// `steps` thay đổi. Worker: client riêng theo khuôn web/playground.js, giao
 // thức với web/worker.js giữ nguyên (engine luôn vm), không sửa worker.js.
 import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard } from "./highlight.js";
 import { pageLang, t, tf, workerErrorText } from "./i18n.js";
 
 const LANG = pageLang();
+
+// Mã mẫu dùng tên biến tiếng Anh cho mọi ngôn ngữ (trừ bài đặt tên tiếng Việt
+// có dấu ở tour). Chú thích trong mã mẫu được dịch theo ngôn ngữ trang.
+const STEP_VAR = "steps";
+const STEP_UP = "up";
+const STEP_DOWN = "down";
+const STEP_LEFT = "left";
+const STEP_RIGHT = "right";
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const DEFAULT_FACING = STEP_RIGHT;
 
 const CONFIG = await (async () => {
   try {
@@ -23,23 +33,23 @@ const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 
 // ---------- Mã mẫu ViScript (đã chạy thật bằng vis, VD-592) ----------
-const STARTER = `# SPDX-License-Identifier: MIT OR Apache-2.0
-# Mini-game mê cung - sửa danh sách cac_buoc rồi bấm Chạy.
-# Ký tự: # tường · . trống · o xu · D đích · @ người chơi (chỉ hiện khi in khung).
+const STARTER_EN = `# SPDX-License-Identifier: MIT OR Apache-2.0
+# Maze mini-game - edit the steps list, then click Run.
+# Characters: # wall · . empty · o coin · D goal · @ player (shown only when a frame is printed).
 
-# === SỬA Ở ĐÂY: mỗi bước là "len", "xuong", "trai" hoặc "phai" ===
-# Đây là chỗ duy nhất người học cần sửa: thêm/bớt/chỉnh thứ tự các bước rồi bấm Chạy.
-var cac_buoc: list[str] = [
-    "phai", "phai", "phai", "xuong", "xuong",
-    "trai", "trai", "trai", "xuong", "xuong",
-    "phai", "phai", "phai", "phai", "phai",
-    "len", "len", "len", "phai", "xuong",
+# === EDIT HERE: each step is "up", "down", "left" or "right" ===
+# This is the only place you need to edit: add, remove or reorder steps, then click Run.
+var steps: list[str] = [
+    "right", "right", "right", "down", "down",
+    "left", "left", "left", "down", "down",
+    "right", "right", "right", "right", "right",
+    "up", "up", "up", "right", "down",
 ]
 
-# === Phần dưới đây là máy chơi của trò chơi, thường không cần sửa ===
+# === Everything below is the game engine; you usually do not need to edit it ===
 
-# Lưới mê cung: mỗi hàng là một danh sách ký tự (9 cột x 7 hàng).
-var luoi: list[list[str]] = [
+# Maze grid: each row is a list of characters (9 columns x 7 rows).
+var grid: list[list[str]] = [
     ["#", "#", "#", "#", "#", "#", "#", "#", "#"],
     ["#", ".", ".", "o", ".", "#", ".", ".", "#"],
     ["#", ".", "#", "#", ".", "#", ".", ".", "#"],
@@ -49,115 +59,115 @@ var luoi: list[list[str]] = [
     ["#", "#", "#", "#", "#", "#", "#", "#", "#"],
 ]
 
-# Nhân vật là một bản ghi: vị trí, ô đang đứng, điểm, cờ thắng và số bước đã đi.
-type NhanVat:
+# The character is a record: position, cell underneath, score, win flag and steps taken.
+type Player:
     x: int
     y: int
-    o_duoi: str
-    diem: int
-    thang: bool
-    buoc_da_di: int
+    under: str
+    score: int
+    won: bool
+    steps_taken: int
 
-# Hành động đi một bước nằm trong impl: đâm tường thì đứng yên, ăn xu thì tăng điểm,
-# chạm đích thì thắng. Hàm trả về nhân vật mới thay vì sửa nhân vật cũ.
-impl NhanVat:
-    fn buoc(self, huong: str) -> NhanVat:
-        var x_moi = self.x
-        var y_moi = self.y
-        if huong == "len":
-            y_moi = self.y - 1
-        elif huong == "xuong":
-            y_moi = self.y + 1
-        elif huong == "trai":
-            x_moi = self.x - 1
-        elif huong == "phai":
-            x_moi = self.x + 1
-        if luoi[y_moi][x_moi] == "#":
-            self with buoc_da_di: self.buoc_da_di + 1
+# Moving one step lives in impl: hitting a wall stays put, eating a coin adds a point,
+# reaching the goal wins. The function returns a new character instead of mutating the old one.
+impl Player:
+    fn move(self, direction: str) -> Player:
+        var next_x = self.x
+        var next_y = self.y
+        if direction == "up":
+            next_y = self.y - 1
+        elif direction == "down":
+            next_y = self.y + 1
+        elif direction == "left":
+            next_x = self.x - 1
+        elif direction == "right":
+            next_x = self.x + 1
+        if grid[next_y][next_x] == "#":
+            self with steps_taken: self.steps_taken + 1
         else:
-            var o_duoi_moi = luoi[y_moi][x_moi]
-            var diem_moi = self.diem
-            if o_duoi_moi == "o":
-                diem_moi += 1
-                o_duoi_moi = "."
-            self with x: x_moi, y: y_moi, o_duoi: o_duoi_moi, diem: diem_moi, thang: self.thang or o_duoi_moi == "D", buoc_da_di: self.buoc_da_di + 1
+            var next_under = grid[next_y][next_x]
+            var next_score = self.score
+            if next_under == "o":
+                next_score += 1
+                next_under = "."
+            self with x: next_x, y: next_y, under: next_under, score: next_score, won: self.won or next_under == "D", steps_taken: self.steps_taken + 1
 
-# In một khung hình: copy hàng của người chơi, đặt @ vào bản sao, in rồi trả lại.
-fn in_khung(nv: NhanVat):
-    print("frame:{nv.buoc_da_di}:{nv.diem}")
-    var hang = 0
-    for dong in luoi:
-        if hang == nv.y:
-            var dong_moi = dong
-            dong_moi[nv.x] = "@"
-            print(dong_moi.join(""))
-            dong_moi[nv.x] = nv.o_duoi
+# Print one frame: copy the player's row, put @ in the copy, print it, then restore it.
+fn print_frame(player: Player):
+    print("frame:{player.steps_taken}:{player.score}")
+    var row_index = 0
+    for row in grid:
+        if row_index == player.y:
+            var new_row = row
+            new_row[player.x] = "@"
+            print(new_row.join(""))
+            new_row[player.x] = player.under
         else:
-            print(dong.join(""))
-        hang += 1
+            print(row.join(""))
+        row_index += 1
 
-var nhan_vat: NhanVat = {x: 1, y: 1, o_duoi: ".", diem: 0, thang: false, buoc_da_di: 0}
-in_khung(nhan_vat)
-for huong in cac_buoc:
-    nhan_vat = nhan_vat.buoc(huong)
-    # Ghi ô dưới chân trở lại lưới để xu đã ăn không xuất hiện lại khi quay đầu.
-    luoi[nhan_vat.y][nhan_vat.x] = nhan_vat.o_duoi
-    in_khung(nhan_vat)
-    if nhan_vat.thang:
+var player: Player = {x: 1, y: 1, under: ".", score: 0, won: false, steps_taken: 0}
+print_frame(player)
+for direction in steps:
+    player = player.move(direction)
+    # Write the cell under the player back into the grid so an eaten coin does not reappear when turning back.
+    grid[player.y][player.x] = player.under
+    print_frame(player)
+    if player.won:
         break
 
-if nhan_vat.thang:
-    print("end:THANG:{nhan_vat.diem}:{nhan_vat.buoc_da_di}")
+if player.won:
+    print("end:WIN:{player.score}:{player.steps_taken}")
 else:
-    print("end:CHUAXONG:{nhan_vat.diem}:{nhan_vat.buoc_da_di}")
+    print("end:INCOMPLETE:{player.score}:{player.steps_taken}")
 `;
 
-const WALL_BLOCK = `        if luoi[y_moi][x_moi] == "#":
-            self with buoc_da_di: self.buoc_da_di + 1
+const WALL_BLOCK = `        if grid[next_y][next_x] == "#":
+            self with steps_taken: self.steps_taken + 1
         else:
-            var o_duoi_moi = luoi[y_moi][x_moi]
-            var diem_moi = self.diem
-            if o_duoi_moi == "o":
-                diem_moi += 1
-                o_duoi_moi = "."
-            self with x: x_moi, y: y_moi, o_duoi: o_duoi_moi, diem: diem_moi, thang: self.thang or o_duoi_moi == "D", buoc_da_di: self.buoc_da_di + 1`;
+            var next_under = grid[next_y][next_x]
+            var next_score = self.score
+            if next_under == "o":
+                next_score += 1
+                next_under = "."
+            self with x: next_x, y: next_y, under: next_under, score: next_score, won: self.won or next_under == "D", steps_taken: self.steps_taken + 1`;
 
-const NO_WALL_BLOCK = `        var o_duoi_moi = luoi[y_moi][x_moi]
-        var diem_moi = self.diem
-        if o_duoi_moi == "o":
-            diem_moi += 1
-            o_duoi_moi = "."
-        self with x: x_moi, y: y_moi, o_duoi: o_duoi_moi, diem: diem_moi, thang: self.thang or o_duoi_moi == "D", buoc_da_di: self.buoc_da_di + 1`;
+const NO_WALL_BLOCK = `        var next_under = grid[next_y][next_x]
+        var next_score = self.score
+        if next_under == "o":
+            next_score += 1
+            next_under = "."
+        self with x: next_x, y: next_y, under: next_under, score: next_score, won: self.won or next_under == "D", steps_taken: self.steps_taken + 1`;
 
-const CAC_BUOC_RE = /var\s+cac_buoc\s*:\s*list\[str\]\s*=\s*\[/;
 
-function replaceCacBuoc(src, inner) {
-  const m = CAC_BUOC_RE.exec(src);
+const STEP_LIST_RE = new RegExp("var\\s+" + STEP_VAR + "\\s*:\\s*list\\[str\\]\\s*=\\s*\\[");
+
+function replaceStepList(src, inner) {
+  const m = STEP_LIST_RE.exec(src);
   if (!m) return src;
-  const open = m.index + m[0].length; // sau dấu '[' của danh sách (không phải của list[str])
+  const open = m.index + m[0].length; // ngay sau '[' mở danh sách (không phải của list[str])
   const close = src.indexOf("]", open);
   if (close < 0) return src;
-  return src.slice(0, m.index) + "var cac_buoc: list[str] = [" + inner + "]" + src.slice(close + 1);
+  return src.slice(0, m.index) + "var " + STEP_VAR + ": list[str] = [" + inner + "]" + src.slice(close + 1);
 }
 
-// Chú thích trong mã mẫu đổi theo ngôn ngữ trang; phần mã chạy được giữ nguyên
-// từng byte (WALL_BLOCK/NO_WALL_BLOCK và mọi phép so sánh chuỗi vẫn khớp).
+// Comment lines in the English starter map to the same i18n keys as the
+// Vietnamese starter; en values are the English text, ja/zh/ko are translations.
 const STARTER_COMMENTS = {
-  "# Mini-game mê cung - sửa danh sách cac_buoc rồi bấm Chạy.": "mgStarterIntro",
-  "# Ký tự: # tường · . trống · o xu · D đích · @ người chơi (chỉ hiện khi in khung).": "mgStarterChars",
-  "# === SỬA Ở ĐÂY: mỗi bước là \"len\", \"xuong\", \"trai\" hoặc \"phai\" ===": "mgStarterEdit",
-  "# Đây là chỗ duy nhất người học cần sửa: thêm/bớt/chỉnh thứ tự các bước rồi bấm Chạy.": "mgStarterOnly",
-  "# === Phần dưới đây là máy chơi của trò chơi, thường không cần sửa ===": "mgStarterEngine",
-  "# Lưới mê cung: mỗi hàng là một danh sách ký tự (9 cột x 7 hàng).": "mgStarterGrid",
-  "# Nhân vật là một bản ghi: vị trí, ô đang đứng, điểm, cờ thắng và số bước đã đi.": "mgStarterRecord",
-  "# Hành động đi một bước nằm trong impl: đâm tường thì đứng yên, ăn xu thì tăng điểm,": "mgStarterMove1",
-  "# chạm đích thì thắng. Hàm trả về nhân vật mới thay vì sửa nhân vật cũ.": "mgStarterMove2",
-  "# In một khung hình: copy hàng của người chơi, đặt @ vào bản sao, in rồi trả lại.": "mgStarterPrint",
-  "# Ghi ô dưới chân trở lại lưới để xu đã ăn không xuất hiện lại khi quay đầu.": "mgStarterRestore",
+  "# Maze mini-game - edit the steps list, then click Run.": "mgStarterIntro",
+  "# Characters: # wall · . empty · o coin · D goal · @ player (shown only when a frame is printed).": "mgStarterChars",
+  "# === EDIT HERE: each step is \"up\", \"down\", \"left\" or \"right\" ===": "mgStarterEdit",
+  "# This is the only place you need to edit: add, remove or reorder steps, then click Run.": "mgStarterOnly",
+  "# === Everything below is the game engine; you usually do not need to edit it ===": "mgStarterEngine",
+  "# Maze grid: each row is a list of characters (9 columns x 7 rows).": "mgStarterGrid",
+  "# The character is a record: position, cell underneath, score, win flag and steps taken.": "mgStarterRecord",
+  "# Moving one step lives in impl: hitting a wall stays put, eating a coin adds a point,": "mgStarterMove1",
+  "# reaching the goal wins. The function returns a new character instead of mutating the old one.": "mgStarterMove2",
+  "# Print one frame: copy the player's row, put @ in the copy, print it, then restore it.": "mgStarterPrint",
+  "# Write the cell under the player back into the grid so an eaten coin does not reappear when turning back.": "mgStarterRestore",
 };
 
 function localizeStarter(src) {
-  if (LANG === "vi") return src;
   return src.split("\n").map((line) => {
     const m = /^(\s*)(.*)$/.exec(line);
     const key = m && STARTER_COMMENTS[m[2]];
@@ -165,20 +175,21 @@ function localizeStarter(src) {
   }).join("\n");
 }
 
+const STARTER = STARTER_EN;
 const STARTER_LOCAL = localizeStarter(STARTER);
 
-const NV3_CODE = replaceCacBuoc(
+const NV3_CODE = replaceStepList(
   STARTER_LOCAL.includes(WALL_BLOCK)
     ? STARTER_LOCAL.replace(WALL_BLOCK, NO_WALL_BLOCK)
     : STARTER_LOCAL,
-  '"len", "xuong"',
+  `"${STEP_UP}", "${STEP_DOWN}"`,
 );
 
 const MISSIONS = [
   {
     id: "nv1", wallCheck: true,
     goal: t("mgGoal1"),
-    code: replaceCacBuoc(STARTER_LOCAL, '"phai", "phai"'),
+    code: replaceStepList(STARTER_LOCAL, `"${STEP_RIGHT}", "${STEP_RIGHT}"`),
   },
   {
     id: "nv2", wallCheck: true,
@@ -202,7 +213,6 @@ const MAZE = [
   ["#", ".", ".", ".", ".", ".", ".", "#", "#"],
   ["#", "#", "#", "#", "#", "#", "#", "#", "#"],
 ];
-const DIRS = { len: [0, -1], xuong: [0, 1], trai: [-1, 0], phai: [1, 0] };
 
 // ---------- Phần tử trang ----------
 const $ = (id) => document.getElementById(id);
@@ -219,7 +229,7 @@ const els = {
 const ctx = els.canvas.getContext("2d");
 
 let mission = MISSIONS[0];
-let facing = "phai";
+let facing = DEFAULT_FACING;
 let playFrames = [];
 let playIndex = -1;
 let playTimer = null;
@@ -229,8 +239,8 @@ let playbackIsReal = false; // true chỉ trong lần phát lại từ lượt W
 let busy = false;
 
 // ---------- Trích bước + mô phỏng xem trước ----------
-function cacBuocBlock(src) {
-  const m = CAC_BUOC_RE.exec(src);
+function stepListBlock(src) {
+  const m = STEP_LIST_RE.exec(src);
   if (!m) return null;
   const open = m.index + m[0].length; // ngay sau '[' mở danh sách
   const close = src.indexOf("]", open);
@@ -238,15 +248,15 @@ function cacBuocBlock(src) {
   return { start: m.index, open, close };
 }
 
-function khungNgoaiCacBuoc(src) {
-  const b = cacBuocBlock(src);
+function outsideStepList(src) {
+  const b = stepListBlock(src);
   if (!b) return null;
-  const transformed = src.slice(0, b.start) + "var cac_buoc=[<CAC_BUOC>]" + src.slice(b.close + 1);
+  const transformed = src.slice(0, b.start) + "var " + STEP_VAR + "=[<CAC_BUOC>]" + src.slice(b.close + 1);
   return transformed.split("\n").map((s) => s.replace(/\s+$/, "")).join("\n").trim();
 }
 
 function parseSteps(src) {
-  const b = cacBuocBlock(src);
+  const b = stepListBlock(src);
   if (!b) return { ok: false, tokens: [], invalid: [] };
   const inner = src.slice(b.open, b.close);
   const tokens = [...inner.matchAll(/"([^"]*)"/g)].map((m) => m[1]);
@@ -314,8 +324,8 @@ function parseFrames(stdout) {
       }
       continue;
     }
-    const em = /^end:(THANG|CHUAXONG):(\d+):(\d+)$/.exec(lines[i]);
-    if (em) end = { win: em[1] === "THANG", score: Number(em[2]), buoc: Number(em[3]) };
+    const em = /^end:(THANG|CHUAXONG|WIN|INCOMPLETE):(\d+):(\d+)$/.exec(lines[i]);
+    if (em) end = { win: em[1] === "THANG" || em[1] === "WIN", score: Number(em[2]), buoc: Number(em[3]) };
     i++;
   }
   return { frames, end, truncated };
@@ -410,8 +420,8 @@ function showFrame(idx) {
     const a = findPlayer(playFrames[playIndex - 1].grid);
     const b = findPlayer(frame.grid);
     if (a && b && (a.x !== b.x || a.y !== b.y)) {
-      if (b.x > a.x) facing = "phai"; else if (b.x < a.x) facing = "trai";
-      else if (b.y > a.y) facing = "xuong"; else facing = "len";
+      if (b.x > a.x) facing = STEP_RIGHT; else if (b.x < a.x) facing = STEP_LEFT;
+      else if (b.y > a.y) facing = STEP_DOWN; else facing = STEP_UP;
     }
   }
   drawFrame(frame);
@@ -476,13 +486,12 @@ function startPlayback(fromStart = false) {
 }
 
 // ---------- Xem trước JS ----------
-function updatePreview(animate = false) {
-  const prevIdx = playIndex;
+function updatePreview() {
   stopPlayback();
   endInfo = null;
   playbackIsReal = false;
-  const outside = khungNgoaiCacBuoc(els.source.value);
-  const templateOutside = khungNgoaiCacBuoc(mission.code);
+  const outside = outsideStepList(els.source.value);
+  const templateOutside = outsideStepList(mission.code);
   if (outside === null || templateOutside === null || outside !== templateOutside) {
     els.mode.textContent = t("mgPreviewOffMode");
     delete els.mode.dataset.state;
@@ -499,14 +508,9 @@ function updatePreview(animate = false) {
   playFrames = sim.frames;
   els.mode.textContent = t("mgModePreview");
   delete els.mode.dataset.state;
-  if (animate && sim.frames.length > 1) {
-    // Chèn bước bằng D-pad/phím: phát lại ngắn từ khung đang xem tới khung mới
-    // thay vì nhảy thẳng tới đích, để người chơi thấy nhân vật đi từng bước.
-    showFrame(Math.min(Math.max(prevIdx, 0), sim.frames.length - 2));
-    startPlayback();
-  } else {
-    showFrame(sim.frames.length - 1);
-  }
+  // Chèn bước bằng D-pad/phím: nhảy thẳng tới khung mới để nhân vật di chuyển
+  // ngay, không chờ hoạt ảnh 450 ms (người dùng phản hồi bị delay).
+  showFrame(sim.frames.length - 1);
   if (sim.outOfBounds) {
     els.state.textContent = tf("mgOutOfBounds", sim.buoc + 1);
   } else if (parsed.invalid.length > 0) {
@@ -533,7 +537,7 @@ function refreshEditor() {
 function insertStep(dir) {
   facing = dir;
   const src = els.source.value;
-  const b = cacBuocBlock(src);
+  const b = stepListBlock(src);
   let pos;
   if (b) {
     // Chèn ngay sau token cuối (bỏ qua khoảng trắng cuối khối): khối rỗng thì
@@ -576,7 +580,7 @@ function insertStep(dir) {
   }
   els.source.setSelectionRange(pos, pos);
   refreshEditor();
-  updatePreview(true);
+  updatePreview();
 }
 
 document.querySelectorAll(".mg-dir").forEach((btn) => {
@@ -589,14 +593,14 @@ document.addEventListener("keydown", (ev) => {
   const tag = el && el.tagName;
   if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || (el && el.isContentEditable)) return;
   const dir = {
-    ArrowUp: "len", ArrowDown: "xuong", ArrowLeft: "trai", ArrowRight: "phai",
-    KeyW: "len", KeyS: "xuong", KeyA: "trai", KeyD: "phai",
+    ArrowUp: STEP_UP, ArrowDown: STEP_DOWN, ArrowLeft: STEP_LEFT, ArrowRight: STEP_RIGHT,
+    KeyW: STEP_UP, KeyS: STEP_DOWN, KeyA: STEP_LEFT, KeyD: STEP_RIGHT,
   }[ev.code];
   if (dir) { ev.preventDefault(); insertStep(dir); }
 });
 
 els.resetSteps.addEventListener("click", () => {
-  const b = cacBuocBlock(els.source.value);
+  const b = stepListBlock(els.source.value);
   if (!b) { els.state.textContent = t("mgNoListToClear"); return; }
   els.source.value = els.source.value.slice(0, b.open) + els.source.value.slice(b.close);
   refreshEditor();

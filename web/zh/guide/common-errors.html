@@ -105,13 +105,13 @@ let x = Some(5)     # 正确，构造与匹配时都如此
 </template></div>
 <p>小写 <code>some(5)</code> 会报告“未找到”（<code>VS0301</code>）：请使用首字母大写的 <code>Some</code>/<code>None</code>/<code>Ok</code>/<code>Err</code>。<code>alias</code> 与 <code>newtype</code> 是已移除的关键字（<code>VS0203</code>）：用 <code>type Id = int</code> 代替 <code>alias</code>，用 <code>type Email(str)</code> 代替 <code>newtype</code>。</p>
 <h3>7. 索引越界 - <code>VS0503</code>，退出 101</h3>
-<div class="pg-embed" data-title="试试越界索引"><template class="pg-source">let ds = [1, 2, 3]
-print(ds[9])        # 触发 VS0503，因为 9 越界
+<div class="pg-embed" data-title="试试越界索引"><template class="pg-source">let items = [1, 2, 3]
+print(items[9])        # 触发 VS0503，因为 9 越界
 </template></div>
 <p>使用安全索引（返回 <code>T?</code>，永不触发陷阱）并给出默认值：</p>
-<div class="pg-embed" data-title="试试安全索引"><template class="pg-source">let ds = [1, 2, 3]
-print(ds[9]? ?? -1)     # -1
-print(ds.get(9))        # None
+<div class="pg-embed" data-title="试试安全索引"><template class="pg-source">let items = [1, 2, 3]
+print(items[9]? ?? -1)     # -1
+print(items.get(9))        # None
 </template></div>
 <h3>8. 除零与 <code>assert</code> 失败 - 退出 101</h3>
 <p>整数除法/取模除以零会触发 <code>VS0502</code>；<code>assert false</code> 与 <code>panic(&quot;…&quot;)</code> 触发 <code>VS0501</code>。两者都以 <strong>101</strong> 退出，并在该行停下；之前已经打印的 stdout 会保留在窗格中。相除前请先检查除数，避免触发陷阱。</p>
@@ -122,7 +122,7 @@ s[1]           # 不能直接用字符串下标：
                # 请用 s.chars()、s.char_at(i)、s.byte_len()、s.char_count()</code></pre>
 <p>另外：<code>/</code> 总是得到 <code>float</code>（<code>7 / 2</code> 是 <code>3.5</code>）；整数除法请用 <code>//</code>（<code>7 // 2</code> 是 <code>3</code>）。自增请写 <code>x += 1</code>（没有 <code>++</code>/<code>--</code>）。</p>
 <h3>10. 记录 <code>{…}</code> 混用键类型 - <code>VS0207</code>，以及缺少字段</h3>
-<p>在 <code>{…}</code> 中，要么每个键都是裸标识符（记录），要么每个键都是字符串/带括号的表达式（映射）。混用会报 <code>VS0207</code>。<code>type</code> 记录字面量还必须在 <code>{name: …}</code> 中列出每个字段；字段默认值只在按类型名构造时生效：<code>User(name: &quot;An&quot;)</code>。</p>
+<p>在 <code>{…}</code> 中，要么每个键都是裸标识符（记录），要么每个键都是字符串/带括号的表达式（映射）。混用会报 <code>VS0207</code>。<code>type</code> 记录字面量还必须在 <code>{name: …}</code> 中列出每个字段；字段默认值只在按类型名构造时生效：<code>User(name: &quot;小明&quot;)</code>。</p>
 <h3>11. 缩进与制表符 - <code>VS0107</code> / <code>VS0109</code></h3>
 <p>缩进单位由文件中的第一层缩进决定；混用 2 个和 4 个空格是错误。制表符会报 <code>VS0107</code>（在真机上 <code>vis fmt</code> 可以自动修复）；在网页版中请把制表符替换为空格。</p>
 <h3>12. <code>%</code> 不是百分号 - <code>VS0202</code></h3>

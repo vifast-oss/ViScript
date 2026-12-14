@@ -58,7 +58,7 @@
 </nav>
 <main id="main" class="mg-page" tabindex="-1">
   <h1>迷宫小游戏 - 用代码控制角色</h1>
-  <p class="mg-lede">迷宫中的角色会按照 ViScript 代码中的步骤列表 <code>cac_buoc</code> 行走。点击方向按钮（或在游戏区域选中时按方向键/WASD）可将步骤插入代码，可自由修改代码，然后点击 <strong>真实运行</strong>，程序会在浏览器中通过 WASM 运行并逐帧回放。是否获胜由程序的 <code>end:</code> 结果行决定。</p>
+  <p class="mg-lede">迷宫中的角色会按照 ViScript 代码中的步骤列表 <code>steps</code> 行走。点击方向按钮（或在游戏区域选中时按方向键/WASD）可将步骤插入代码，可自由修改代码，然后点击 <strong>真实运行</strong>，程序会在浏览器中通过 WASM 运行并逐帧回放。是否获胜由程序的 <code>end:</code> 结果行决定。</p>
 
   <div class="mg-mission-row">
     <label for="mgMission"><strong>任务</strong></label>
@@ -80,10 +80,10 @@
         <span id="mgState" aria-live="polite"></span>
       </div>
       <div class="mg-dpad" role="group" aria-label="角色移动按钮">
-        <button type="button" class="mg-dir mg-dir-len" data-dir="len" aria-label="向上移动：将 len 步骤插入列表">▲</button>
-        <button type="button" class="mg-dir mg-dir-trai" data-dir="trai" aria-label="向左移动：将 trai 步骤插入列表">◀</button>
-        <button type="button" class="mg-dir mg-dir-phai" data-dir="phai" aria-label="向右移动：将 phai 步骤插入列表">▶</button>
-        <button type="button" class="mg-dir mg-dir-xuong" data-dir="xuong" aria-label="向下移动：将 xuong 步骤插入列表">▼</button>
+        <button type="button" class="mg-dir mg-dir-len" data-dir="up" aria-label="向上移动：将 up 步骤插入列表">▲</button>
+        <button type="button" class="mg-dir mg-dir-trai" data-dir="left" aria-label="向左移动：将 left 步骤插入列表">◀</button>
+        <button type="button" class="mg-dir mg-dir-phai" data-dir="right" aria-label="向右移动：将 right 步骤插入列表">▶</button>
+        <button type="button" class="mg-dir mg-dir-xuong" data-dir="down" aria-label="向下移动：将 down 步骤插入列表">▼</button>
       </div>
       <div class="mg-controls">
         <button type="button" id="mgPrev" class="btn-ghost" aria-label="上一帧">◀</button>
@@ -115,7 +115,7 @@
           </div>
         </div>
       </div>
-      <p class="mg-hint">提示：点击游戏区域，然后使用方向键或 WASD；方向按钮只会将步骤插入 <code>cac_buoc</code> 列表中，在代码框中输入时，方向键仍会像平常一样移动编辑光标。想查看真实结果，请点击 <strong>真实运行</strong>。</p>
+      <p class="mg-hint">提示：点击游戏区域，然后使用方向键或 WASD；方向按钮只会将步骤插入 <code>steps</code> 列表中，在代码框中输入时，方向键仍会像平常一样移动编辑光标。想查看真实结果，请点击 <strong>真实运行</strong>。</p>
       <details id="mgDetails" class="mg-details">
         <summary>真实运行的原始输出（stdout / stderr）</summary>
         <div class="out-head"><h3>stdout</h3></div>
@@ -129,14 +129,14 @@
   <section class="mg-how">
     <h2>玩法与三个任务</h2>
     <ol>
-      <li><strong>收集第一枚金币</strong>：添加两个 <code>"phai"</code> 步骤吃掉最上面一行的金币，然后真实运行。即使还没获胜，<code>end:</code> 行中的分数也是 1。</li>
+      <li><strong>收集第一枚金币</strong>：添加两个 <code>"right"</code> 步骤吃掉最上面一行的金币，然后真实运行。即使还没获胜，<code>end:</code> 行中的分数也是 1。</li>
       <li><strong>到达终点</strong>：观看走到 <code>D</code> 的 20 步示例解法，然后自己缩短步骤列表，同时仍要获胜。</li>
-      <li><strong>撞墙时原地不动</strong>：本任务的起始代码故意没有墙体检查块。在 <code>impl NhanVat</code> / <code>fn buoc</code> 中，在目标单元格处理之前重新加入墙体检查：若目标单元格是 <code>"#"</code>，则原地不动，只增加已走步数：</li>
+      <li><strong>撞墙时原地不动</strong>：本任务的起始代码故意没有墙体检查块。在 <code>impl Player</code> / <code>fn move</code> 中，在目标单元格处理之前重新加入墙体检查：若目标单元格是 <code>"#"</code>，则原地不动，只增加已走步数：</li>
     </ol>
-    <pre class="code"><code>if luoi[y_moi][x_moi] == "#":
-    self with buoc_da_di: self.buoc_da_di + 1</code></pre>
-    <p>将这两行放在 <code>fn buoc</code> 检查分支的开头（在 <code>var o_duoi_moi = …</code> 之前），<code>else</code> 部分保持初始代码不变。</p>
-    <p>只有在修改 <code>cac_buoc</code> 列表时，JS 模拟预览才是准确的。一旦修改该列表以外的内容，页面就会关闭预览，并提示点击 <strong>真实运行</strong> 查看真实的 WASM 结果。</p>
+    <pre class="code"><code>if grid[next_y][next_x] == "#":
+    self with steps_taken: self.steps_taken + 1</code></pre>
+    <p>将这两行放在 <code>fn move</code> 检查分支的开头（在 <code>var next_under = …</code> 之前），<code>else</code> 部分保持初始代码不变。</p>
+    <p>只有在修改 <code>steps</code> 列表时，JS 模拟预览才是准确的。一旦修改该列表以外的内容，页面就会关闭预览，并提示点击 <strong>真实运行</strong> 查看真实的 WASM 结果。</p>
   </section>
 </main>
 <footer class="guide-foot mg-foot"><a href="../playground.html">返回 ViScript 练习场</a> · <a href="./reference.html">参考与标准库</a></footer>

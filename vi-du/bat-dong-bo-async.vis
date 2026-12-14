@@ -4,26 +4,26 @@
 # Khi await, bộ lập lịch chạy các tác vụ đang chờ theo hàng đợi.
 # Chạy: ./vis run vi-du/bat-dong-bo-async.vis
 
-async fn tinh_buoc(n: int) -> int:
+async fn compute(n: int) -> int:
     # Công việc bên trong async fn (thuần tính toán, không I/O).
     print("  tác vụ {n} đang chạy")
     n * 10
 
 fn main():
     # await trực tiếp: chạy và chờ ngay tại chỗ, tuần tự, không cần spawn.
-    let truc_tiep = await tinh_buoc(1)
-    print("trực tiếp = {truc_tiep}")
+    let direct = await compute(1)
+    print("trực tiếp = {direct}")
 
     # spawn tạo tác vụ và đưa vào hàng đợi (chưa chạy ngay tại dòng spawn).
-    let t1 = spawn tinh_buoc(1)
-    let t2 = spawn tinh_buoc(2)
+    let t1 = spawn compute(1)
+    let t2 = spawn compute(2)
     print("đã tạo 2 tác vụ")
 
     # await chờ tác vụ hoàn thành rồi trả về giá trị.
-    let kq1 = await t1
-    print("kết quả t1 = {kq1}")
+    let result1 = await t1
+    print("kết quả t1 = {result1}")
 
-    let kq2 = await t2
-    print("kết quả t2 = {kq2}")
+    let result2 = await t2
+    print("kết quả t2 = {result2}")
 
-    print("tổng = {kq1 + kq2}")
+    print("tổng = {result1 + result2}")

@@ -99,13 +99,13 @@ let x = Some(5)     # đúng, cả khi dựng giá trị lẫn khi match
 </template></div>
 <p>Viết thường <code>some(5)</code> báo không tồn tại (<code>VS0301</code>): dùng <code>Some</code>/<code>None</code>/<code>Ok</code>/<code>Err</code> viết hoa. <code>alias</code> và <code>newtype</code> là từ khoá đã bỏ (<code>VS0203</code>): dùng <code>type Id = int</code> thay <code>alias</code>, và <code>type Email(str)</code> thay <code>newtype</code>.</p>
 <h3>7. Chỉ số ngoài phạm vi - <code>VS0503</code>, thoát 101</h3>
-<div class="pg-embed" data-title="Thử lỗi chỉ số ngoài phạm vi"><template class="pg-source">let ds = [1, 2, 3]
-print(ds[9])        # trap VS0503 vì 9 ngoài phạm vi
+<div class="pg-embed" data-title="Thử lỗi chỉ số ngoài phạm vi"><template class="pg-source">let items = [1, 2, 3]
+print(items[9])        # trap VS0503 vì 9 ngoài phạm vi
 </template></div>
 <p>Lấy chỉ số an toàn (trả <code>T?</code>, không trap) rồi đặt giá trị mặc định:</p>
-<div class="pg-embed" data-title="Thử lấy chỉ số an toàn"><template class="pg-source">let ds = [1, 2, 3]
-print(ds[9]? ?? -1)     # -1
-print(ds.get(9))        # None
+<div class="pg-embed" data-title="Thử lấy chỉ số an toàn"><template class="pg-source">let items = [1, 2, 3]
+print(items[9]? ?? -1)     # -1
+print(items.get(9))        # None
 </template></div>
 <h3>8. Chia cho 0 và <code>assert</code> sai - thoát 101</h3>
 <p>Chia nguyên/lấy dư cho 0 là trap <code>VS0502</code>; <code>assert false</code> và <code>panic(&quot;…&quot;)</code> là trap <code>VS0501</code>. Cả hai đều thoát <strong>101</strong>, chương trình dừng ngay tại dòng đó, stdout đã in trước đó vẫn còn ở khung stdout. Kiểm tra điều kiện trước khi chia thay vì để trap.</p>
@@ -123,7 +123,7 @@ s[1]           # không đánh chỉ số trực tiếp vào chuỗi:
 <p><code>%</code> là phép lấy dư. Phần trăm viết liền đơn vị: <code>50pct</code> (cộng được với <code>10pct</code>; <code>50pct + 1kb</code> là lỗi kiểu).</p>
 <h3>13. Khối <code>else</code> của <code>let … else</code> không thoát - <code>VS0206</code></h3>
 <p>Đoạn rút gọn sau cần đặt trong hàm có <code>f</code> trả <code>Result[T, E]</code> và biến <code>e</code> trong phạm vi; thiếu ngữ cảnh sẽ báo tên chưa khai báo che mất <code>VS0206</code>:</p>
-<pre class="code"><code>fn lay() -&gt; int:
+<pre class="code"><code>fn get() -&gt; int:
     let v = f() else:
         print(e)        # VS0206: rơi xuống cuối khối else
     return v</code></pre>

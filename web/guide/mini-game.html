@@ -57,7 +57,7 @@
 </nav>
 <main id="main" class="mg-page" tabindex="-1">
   <h1>Mini-game mê cung - điều khiển nhân vật bằng code</h1>
-  <p class="mg-lede">Nhân vật trong mê cung đi theo danh sách bước <code>cac_buoc</code> trong mã ViScript.
+  <p class="mg-lede">Nhân vật trong mê cung đi theo danh sách bước <code>steps</code> trong mã ViScript.
   Bấm các nút mũi tên (hoặc phím mũi tên/WASD khi khung trò chơi đang được chọn) để chèn bước vào mã,
   sửa mã tuỳ ý, rồi bấm <strong>Chạy thật</strong>, chương trình chạy bằng WASM ngay trong trình duyệt
   và phát lại từng khung hình. Thắng hay chưa là do dòng kết quả <code>end:</code> của chương trình quyết định.</p>
@@ -82,10 +82,10 @@
         <span id="mgState" aria-live="polite"></span>
       </div>
       <div class="mg-dpad" role="group" aria-label="Nút điều hướng nhân vật">
-        <button type="button" class="mg-dir mg-dir-len" data-dir="len" aria-label="Đi lên: chèn bước len vào danh sách">▲</button>
-        <button type="button" class="mg-dir mg-dir-trai" data-dir="trai" aria-label="Đi trái: chèn bước trai vào danh sách">◀</button>
-        <button type="button" class="mg-dir mg-dir-phai" data-dir="phai" aria-label="Đi phải: chèn bước phai vào danh sách">▶</button>
-        <button type="button" class="mg-dir mg-dir-xuong" data-dir="xuong" aria-label="Đi xuống: chèn bước xuong vào danh sách">▼</button>
+        <button type="button" class="mg-dir mg-dir-len" data-dir="up" aria-label="Đi lên: chèn bước up vào danh sách">▲</button>
+        <button type="button" class="mg-dir mg-dir-trai" data-dir="left" aria-label="Đi trái: chèn bước left vào danh sách">◀</button>
+        <button type="button" class="mg-dir mg-dir-phai" data-dir="right" aria-label="Đi phải: chèn bước right vào danh sách">▶</button>
+        <button type="button" class="mg-dir mg-dir-xuong" data-dir="down" aria-label="Đi xuống: chèn bước down vào danh sách">▼</button>
       </div>
       <div class="mg-controls">
         <button type="button" id="mgPrev" class="btn-ghost" aria-label="Khung trước">◀</button>
@@ -118,7 +118,7 @@
         </div>
       </div>
       <p class="mg-hint">Mẹo: bấm vào khung trò chơi rồi dùng phím mũi tên hoặc WASD; các nút mũi tên chỉ chèn bước
-      vào danh sách <code>cac_buoc</code>, khi đang gõ trong ô mã, phím mũi tên vẫn di chuyển con trỏ soạn thảo như thường.
+      vào danh sách <code>steps</code>, khi đang gõ trong ô mã, phím mũi tên vẫn di chuyển con trỏ soạn thảo như thường.
       Muốn biết kết quả thật, bấm <strong>Chạy thật</strong>.</p>
       <details id="mgDetails" class="mg-details">
         <summary>Đầu ra thô của lượt chạy thật (stdout / stderr)</summary>
@@ -133,14 +133,14 @@
   <section class="mg-how">
     <h2>Cách chơi và ba nhiệm vụ</h2>
     <ol>
-      <li><strong>Thu xu đầu tiên</strong>: thêm hai bước <code>"phai"</code> để ăn chiếc xu ở hàng đầu, rồi Chạy thật. Điểm hiện trong dòng <code>end:</code> là 1 dù chưa thắng.</li>
+      <li><strong>Thu xu đầu tiên</strong>: thêm hai bước <code>"right"</code> để ăn chiếc xu ở hàng đầu, rồi Chạy thật. Điểm hiện trong dòng <code>end:</code> là 1 dù chưa thắng.</li>
       <li><strong>Về đích</strong>: xem lời giải mẫu 20 bước chạy tới <code>D</code>, rồi tự rút ngắn danh sách bước mà vẫn thắng.</li>
-      <li><strong>Đâm tường phải đứng yên</strong>: bản khởi đầu của nhiệm vụ này cố ý không có khối kiểm tra tường. Trong <code>impl NhanVat</code> / <code>fn buoc</code>, thêm lại kiểm tra tường ngay trước đoạn xử lý ô đích: ô đích là <code>"#"</code> thì đứng yên, chỉ tăng số bước đã đi:</li>
+      <li><strong>Đâm tường phải đứng yên</strong>: bản khởi đầu của nhiệm vụ này cố ý không có khối kiểm tra tường. Trong <code>impl Player</code> / <code>fn move</code>, thêm lại kiểm tra tường ngay trước đoạn xử lý ô đích: ô đích là <code>"#"</code> thì đứng yên, chỉ tăng số bước đã đi:</li>
     </ol>
-    <pre class="code"><code>if luoi[y_moi][x_moi] == "#":
-    self with buoc_da_di: self.buoc_da_di + 1</code></pre>
-    <p>Đặt hai dòng này vào đầu nhánh kiểm tra trong <code>fn buoc</code> (trước đoạn <code>var o_duoi_moi = …</code>), phần <code>else</code> giữ nguyên như mã khởi đầu.</p>
-    <p>Xem trước bằng mô phỏng JS chỉ đúng khi bạn chỉ sửa danh sách <code>cac_buoc</code>. Ngay khi sửa phần ngoài
+    <pre class="code"><code>if grid[next_y][next_x] == "#":
+    self with steps_taken: self.steps_taken + 1</code></pre>
+    <p>Đặt hai dòng này vào đầu nhánh kiểm tra trong <code>fn move</code> (trước đoạn <code>var next_under = …</code>), phần <code>else</code> giữ nguyên như mã khởi đầu.</p>
+    <p>Xem trước bằng mô phỏng JS chỉ đúng khi bạn chỉ sửa danh sách <code>steps</code>. Ngay khi sửa phần ngoài
     danh sách đó, trang sẽ tắt xem trước và nhắc bấm <strong>Chạy thật</strong> để xem kết quả WASM thật.</p>
   </section>
 </main>

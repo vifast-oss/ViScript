@@ -4,11 +4,11 @@
 use std.list
 use std.str
 
-type SinhVien:
-    ten: str
-    diem: int?
+type Student:
+    name: str
+    score: int?
 
-fn xep_loai(d: int) -> str:
+fn grade(d: int) -> str:
     if d >= 9:
         "giỏi"
     elif d >= 7:
@@ -18,77 +18,77 @@ fn xep_loai(d: int) -> str:
     else:
         "yếu"
 
-fn kiem_tra_diem(d: int, ten: str) -> Result[int, str]:
+fn check_score(d: int, name: str) -> Result[int, str]:
     if d < 0 or d > 10:
-        Err("điểm ngoài 0..10 cho {ten}: {d}")
+        Err("điểm ngoài 0..10 cho {name}: {d}")
     else:
         Ok(d)
 
-fn dat(sv: SinhVien) -> bool:
-    match sv.diem:
+fn passed(student: Student) -> bool:
+    match student.score:
         Some(d):
             d >= 5
         None:
             false
 
-fn mo_ta(sv: SinhVien) -> str:
-    match sv.diem:
+fn describe(student: Student) -> str:
+    match student.score:
         Some(d):
-            let hien = sv.diem ?? -1
-            "{sv.ten}: {d} điểm ({xep_loai(d)}) [?? thay cho giá trị: {hien}]"
+            let fallback = student.score ?? -1
+            "{student.name}: {d} điểm ({grade(d)}) [?? thay cho giá trị: {fallback}]"
         None:
-            "{sv.ten}: vắng mặt"
+            "{student.name}: vắng mặt"
 
-fn bao_cao(ds: list[SinhVien]) -> Result[str, str]:
-    if ds.len() == 0:
+fn report(students: list[Student]) -> Result[str, str]:
+    if students.len() == 0:
         return Err("danh sách trống")
 
     # Kiểm tra mọi điểm trước, dùng `?` để thoát sớm khi có lỗi.
-    for sv in ds:
-        match sv.diem:
+    for student in students:
+        match student.score:
             Some(d):
-                let ok_d = kiem_tra_diem(d, sv.ten)?
+                let checked = check_score(d, student.name)?
                 ()
             None:
                 ()
 
-    var tong = 0
-    var co_diem = 0
-    var vang = 0
-    var dat_ds = ds.filter(dat)
-    let chi_tiet = ds.map(mo_ta)
+    var total = 0
+    var with_score = 0
+    var absent = 0
+    var passed_students = students.filter(passed)
+    let details = students.map(describe)
 
-    var cac_diem: list[int] = []
-    for sv in ds:
-        match sv.diem:
+    var scores: list[int] = []
+    for student in students:
+        match student.score:
             Some(d):
-                cac_diem.push(d)
-                tong += d
-                co_diem += 1
+                scores.push(d)
+                total += d
+                with_score += 1
             None:
-                vang += 1
+                absent += 1
 
-    let tb = if co_diem == 0: 0 else: tong // co_diem
-    let thap_nhat = if cac_diem.len() == 0: 0 - 1 else: list.sort(cac_diem)[0]
-    let cao_nhat = if cac_diem.len() == 0: 0 - 1 else: list.sort(cac_diem)[cac_diem.len() - 1]
+    let average = if with_score == 0: 0 else: total // with_score
+    let lowest = if scores.len() == 0: 0 - 1 else: list.sort(scores)[0]
+    let highest = if scores.len() == 0: 0 - 1 else: list.sort(scores)[scores.len() - 1]
 
-    var lines: list[str] = chi_tiet
+    var lines: list[str] = details
     lines.push("----------------------------")
-    lines.push("sĩ số: {ds.len()}, có điểm: {co_diem}, vắng: {vang}")
-    lines.push("đạt (>=5): {dat_ds.len()}")
-    lines.push("điểm trung bình: {tb} | thấp nhất: {thap_nhat} | cao nhất: {cao_nhat}")
+    lines.push("sĩ số: {students.len()}, có điểm: {with_score}, vắng: {absent}")
+    lines.push("đạt (>=5): {passed_students.len()}")
+    lines.push("điểm trung bình: {average} | thấp nhất: {lowest} | cao nhất: {highest}")
     Ok(str.join(lines, "\n"))
 
 fn main():
-    let a: SinhVien = {ten: "An", diem: Some(9)}
-    let b: SinhVien = {ten: "Bình", diem: None}
-    let c: SinhVien = {ten: "Chi", diem: Some(6)}
-    let d: SinhVien = {ten: "Dũng", diem: Some(4)}
-    let e: SinhVien = {ten: "Em", diem: Some(8)}
-    let ds: list[SinhVien] = [a, b, c, d, e]
+    let a: Student = {name: "An", score: Some(9)}
+    let b: Student = {name: "Bình", score: None}
+    let c: Student = {name: "Chi", score: Some(6)}
+    let d: Student = {name: "Dũng", score: Some(4)}
+    let e: Student = {name: "Em", score: Some(8)}
+    let students: list[Student] = [a, b, c, d, e]
 
-    match bao_cao(ds):
+    match report(students):
         Ok(r):
             print(r)
-        Err(loi):
-            print("lỗi báo cáo: {loi}")
+        Err(error):
+            print("lỗi báo cáo: {error}")

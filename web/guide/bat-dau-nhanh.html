@@ -55,24 +55,24 @@
 <p>Trang này là bản web của tài liệu &quot;Bắt đầu nhanh với ViScript&quot;: khác biệt duy nhất là <strong>không cần cài đặt máy</strong>. Bạn viết mã ngay trong ô soạn thảo của trang Chơi/Chạy code và bấm <strong>Chạy</strong>, chương trình chạy trong trình duyệt của chính bạn, không gửi lên máy chủ.</p>
 <h2>1. Chương trình đầu tiên (30 giây)</h2>
 <p>Đọc đoạn mã trong khung dưới đây rồi bấm nút <strong>▶</strong> trong khung mã:</p>
-<div class="pg-embed" data-title="Thử ngay trên trang này"><template class="pg-source">let ten = "ViScript"
-print("Xin chào, {ten}!")
+<div class="pg-embed" data-title="Thử ngay trên trang này"><template class="pg-source">let name = "ViScript"
+print("Xin chào, {name}!")
 </template></div>
 <p>Kết quả mong đợi ở khung <strong>stdout</strong>:</p>
 <pre class="code"><code>Xin chào, ViScript!</code></pre>
 <p>Hai điều cần để ý ngay từ chương trình đầu tiên:</p>
-<ul><li><code>{ten}</code> trong chuỗi là <strong>nội suy</strong>: giá trị của biến <code>ten</code> được chèn thẳng vào trong</li></ul>
+<ul><li><code>{name}</code> trong chuỗi là <strong>nội suy</strong>: giá trị của biến <code>name</code> được chèn thẳng vào trong</li></ul>
 <p>dấu ngoặc kép, không cần tiền tố <code>f</code> như Python.</p>
 <ul><li><code>print(...)</code> in ra một dòng; muốn in nhiều giá trị thì truyền nhiều đối số cách nhau</li></ul>
 <p>bằng dấu cách, ví dụ <code>print(&quot;n=&quot;, 42)</code>.</p>
-<p>Thử ngay: đổi chữ <code>ViScript</code> trong dòng <code>let ten = ...</code> thành tên của bạn rồi chạy lại.</p>
+<p>Thử ngay: đổi chữ <code>ViScript</code> trong dòng <code>let name = ...</code> thành tên của bạn rồi chạy lại.</p>
 <blockquote><p>Trang này chỉ có các ví dụ ngắn. Muốn gõ từng dòng và giữ trạng thái giữa các lượt, mở <a href="../playground.html#repl">REPL ở cuối Sân chơi</a> - bản web của <code>vis repl</code> trên máy thật. Muốn sửa cả chương trình rồi chạy, dùng ô soạn thảo ở <a href="../playground.html">Sân chơi</a>.</p></blockquote>
 <h2>2. Thêm một hàm nhỏ</h2>
 <p>Biểu thức cuối cùng trong thân hàm là giá trị trả về, không cần <code>return</code>:</p>
-<div class="pg-embed" data-title="Hàm đầu tiên của bạn"><template class="pg-source">fn binh_phuong(x: int) -> int:
+<div class="pg-embed" data-title="Hàm đầu tiên của bạn"><template class="pg-source">fn square(x: int) -> int:
     x * x
 
-print(binh_phuong(7))
+print(square(7))
 </template></div>
 <p>Kết quả:</p>
 <pre class="code"><code>49</code></pre>

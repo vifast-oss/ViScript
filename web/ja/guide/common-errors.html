@@ -102,13 +102,13 @@ let x = Some(5)     # 正しい（構築時もマッチ時も）
 </template></div>
 <p>小文字の<code>some(5)</code>は「見つからない」（<code>VS0301</code>）と報告されます。大文字の<code>Some</code>/<code>None</code>/<code>Ok</code>/<code>Err</code>を使ってください。<code>alias</code>と<code>newtype</code>は削除されたキーワードです（<code>VS0203</code>）：<code>alias</code>の代わりに<code>type Id = int</code>、<code>newtype</code>の代わりに<code>type Email(str)</code>を使います。</p>
 <h3>7. 範囲外インデックス - <code>VS0503</code>、終了コード101</h3>
-<div class="pg-embed" data-title="範囲外インデックスを試す"><template class="pg-source">let ds = [1, 2, 3]
-print(ds[9])        # 9 が範囲外のため VS0503 トラップ
+<div class="pg-embed" data-title="範囲外インデックスを試す"><template class="pg-source">let items = [1, 2, 3]
+print(items[9])        # 9 が範囲外のため VS0503 トラップ
 </template></div>
 <p>安全なインデックス（<code>T?</code>を返し、トラップしない）を使い、既定値を置きます：</p>
-<div class="pg-embed" data-title="安全なインデックスを試す"><template class="pg-source">let ds = [1, 2, 3]
-print(ds[9]? ?? -1)     # -1
-print(ds.get(9))        # None
+<div class="pg-embed" data-title="安全なインデックスを試す"><template class="pg-source">let items = [1, 2, 3]
+print(items[9]? ?? -1)     # -1
+print(items.get(9))        # None
 </template></div>
 <h3>8. ゼロ除算と<code>assert</code>失敗 - 終了コード101</h3>
 <p>整数除算／剰余のゼロ除算は<code>VS0502</code>をトラップします。<code>assert false</code>と<code>panic(&quot;…&quot;)</code>は<code>VS0501</code>をトラップします。どちらも<strong>101</strong>で終了し、その行で停止します。それ以前のstdoutはペインに残ります。トラップさせず、割る前に条件をチェックしてください。</p>
@@ -119,7 +119,7 @@ s[1]           # 文字列の直接添字は不可:
                # s.chars()、s.char_at(i)、s.byte_len()、s.char_count() を使う</code></pre>
 <p>その他：<code>/</code>は常に<code>float</code>を返します（<code>7 / 2</code>は<code>3.5</code>）。整数除算には<code>//</code>を使います（<code>7 // 2</code>は<code>3</code>）。変数を増やすには<code>x += 1</code>を使います（<code>++</code>/<code>--</code>はありません）。</p>
 <h3>10. レコード<code>{…}</code>のキー種類混在 - <code>VS0207</code>、およびフィールド不足</h3>
-<p><code>{…}</code>の中では、すべてのキーが素の識別子（レコード）か、すべてのキーが文字列／括弧付き式（map）です。混ぜると<code>VS0207</code>になります。<code>type</code>レコードのリテラルはすべてのフィールドを<code>{name: …}</code>に列挙しなければなりません。フィールドの既定値は型名で構築するときにだけ自動適用されます：<code>User(name: &quot;An&quot;)</code>。</p>
+<p><code>{…}</code>の中では、すべてのキーが素の識別子（レコード）か、すべてのキーが文字列／括弧付き式（map）です。混ぜると<code>VS0207</code>になります。<code>type</code>レコードのリテラルはすべてのフィールドを<code>{name: …}</code>に列挙しなければなりません。フィールドの既定値は型名で構築するときにだけ自動適用されます：<code>User(name: &quot;さくら&quot;)</code>。</p>
 <h3>11. インデントとタブ - <code>VS0107</code> / <code>VS0109</code></h3>
 <p>インデント単位はファイル最初のレベルで決まります。2スペースと4スペースの混在はエラーです。タブは<code>VS0107</code>と報告されます（実機では<code>vis fmt</code>で自動修正できます）。Webではタブをスペースに置き換えてください。</p>
 <h3>12. <code>%</code>はパーセントではない - <code>VS0202</code></h3>

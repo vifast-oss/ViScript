@@ -58,7 +58,7 @@
 </nav>
 <main id="main" class="mg-page" tabindex="-1">
   <h1>Maze mini-game - control the character with code</h1>
-  <p class="mg-lede">The character in the maze follows the step list <code>cac_buoc</code> in the ViScript code. Click the arrow buttons (or the arrow keys/WASD while the game frame is selected) to insert a step into the code, edit the code freely, then click <strong>Run for real</strong>: the program runs with WASM right in your browser and replays frame by frame. Whether you win is decided by the program's <code>end:</code> result line.</p>
+  <p class="mg-lede">The character in the maze follows the step list <code>steps</code> in the ViScript code. Click the arrow buttons (or the arrow keys/WASD while the game frame is selected) to insert a step into the code, edit the code freely, then click <strong>Run for real</strong>: the program runs with WASM right in your browser and replays frame by frame. Whether you win is decided by the program's <code>end:</code> result line.</p>
 
   <div class="mg-mission-row">
     <label for="mgMission"><strong>Mission</strong></label>
@@ -80,10 +80,10 @@
         <span id="mgState" aria-live="polite"></span>
       </div>
       <div class="mg-dpad" role="group" aria-label="Character movement buttons">
-        <button type="button" class="mg-dir mg-dir-len" data-dir="len" aria-label="Move up: insert a len step into the list">▲</button>
-        <button type="button" class="mg-dir mg-dir-trai" data-dir="trai" aria-label="Move left: insert a trai step into the list">◀</button>
-        <button type="button" class="mg-dir mg-dir-phai" data-dir="phai" aria-label="Move right: insert a phai step into the list">▶</button>
-        <button type="button" class="mg-dir mg-dir-xuong" data-dir="xuong" aria-label="Move down: insert a xuong step into the list">▼</button>
+        <button type="button" class="mg-dir mg-dir-len" data-dir="up" aria-label="Move up: insert an up step into the list">▲</button>
+        <button type="button" class="mg-dir mg-dir-trai" data-dir="left" aria-label="Move left: insert a left step into the list">◀</button>
+        <button type="button" class="mg-dir mg-dir-phai" data-dir="right" aria-label="Move right: insert a right step into the list">▶</button>
+        <button type="button" class="mg-dir mg-dir-xuong" data-dir="down" aria-label="Move down: insert a down step into the list">▼</button>
       </div>
       <div class="mg-controls">
         <button type="button" id="mgPrev" class="btn-ghost" aria-label="Previous frame">◀</button>
@@ -115,7 +115,7 @@
           </div>
         </div>
       </div>
-      <p class="mg-hint">Tip: click the game frame, then use the arrow keys or WASD; the arrow buttons only insert steps into the <code>cac_buoc</code> list, and while you type in the code box the arrow keys still move the editor caret as usual. To see the real result, click <strong>Run for real</strong>.</p>
+      <p class="mg-hint">Tip: click the game frame, then use the arrow keys or WASD; the arrow buttons only insert steps into the <code>steps</code> list, and while you type in the code box the arrow keys still move the editor caret as usual. To see the real result, click <strong>Run for real</strong>.</p>
       <details id="mgDetails" class="mg-details">
         <summary>Raw output of the real run (stdout / stderr)</summary>
         <div class="out-head"><h3>stdout</h3></div>
@@ -129,14 +129,14 @@
   <section class="mg-how">
     <h2>How to play and the three missions</h2>
     <ol>
-      <li><strong>Collect the first coin</strong>: add two <code>"phai"</code> steps to eat the coin on the top row, then Run for real. The score in the <code>end:</code> line is 1 even though you have not won yet.</li>
+      <li><strong>Collect the first coin</strong>: add two <code>"right"</code> steps to eat the coin on the top row, then Run for real. The score in the <code>end:</code> line is 1 even though you have not won yet.</li>
       <li><strong>Reach the goal</strong>: watch the sample solution of 20 steps reach <code>D</code>, then shorten the list yourself while still winning.</li>
-      <li><strong>Hit a wall and stay put</strong>: this mission's starter deliberately has no wall-check block. In <code>impl NhanVat</code> / <code>fn buoc</code>, add the wall check back right before the destination-cell handling: if the destination cell is <code>"#"</code>, stay put and only increase the steps taken:</li>
+      <li><strong>Hit a wall and stay put</strong>: this mission's starter deliberately has no wall-check block. In <code>impl Player</code> / <code>fn move</code>, add the wall check back right before the destination-cell handling: if the destination cell is <code>"#"</code>, stay put and only increase the steps taken:</li>
     </ol>
-    <pre class="code"><code>if luoi[y_moi][x_moi] == "#":
-    self with buoc_da_di: self.buoc_da_di + 1</code></pre>
-    <p>Put these two lines at the start of the check branch in <code>fn buoc</code> (before the <code>var o_duoi_moi = …</code> part), and keep the <code>else</code> part as in the starter code.</p>
-    <p>The JS simulation preview is only correct when you only edit the <code>cac_buoc</code> list. As soon as you edit anything outside that list, the page turns the preview off and tells you to click <strong>Run for real</strong> to see the real WASM result.</p>
+    <pre class="code"><code>if grid[next_y][next_x] == "#":
+    self with steps_taken: self.steps_taken + 1</code></pre>
+    <p>Put these two lines at the start of the check branch in <code>fn move</code> (before the <code>var next_under = …</code> part), and keep the <code>else</code> part as in the starter code.</p>
+    <p>The JS simulation preview is only correct when you only edit the <code>steps</code> list. As soon as you edit anything outside that list, the page turns the preview off and tells you to click <strong>Run for real</strong> to see the real WASM result.</p>
   </section>
 </main>
 <footer class="guide-foot mg-foot"><a href="../playground.html">Back to the ViScript playground</a> · <a href="./reference.html">Reference &amp; standard library</a></footer>

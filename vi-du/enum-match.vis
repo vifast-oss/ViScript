@@ -6,52 +6,52 @@
 
 enum Shape:
     Circle(r: float)
-    Rect(dai: float, rong: float)
+    Rect(length: float, width: float)
     Empty
 
-fn dien_tich(s: Shape) -> float:
+fn area(s: Shape) -> float:
     match s:
         Circle(r): 3.14 * r * r
-        Rect(dai, rong): dai * rong
+        Rect(length, width): length * width
         Empty: 0.0
 
-print(dien_tich(Circle(2.0)))
-print(dien_tich(Rect(3.0, 2.0)))
-print(dien_tich(Shape.Empty))
+print(area(Circle(2.0)))
+print(area(Rect(3.0, 2.0)))
+print(area(Shape.Empty))
 
-fn mo_ta(s: Shape) -> str:
+fn describe(s: Shape) -> str:
     match s:
         Circle(r) if r > 10.0: "tròn lớn (r={r})"
         Circle(r): "tròn nhỏ (r={r})"
-        Rect(dai, rong) if dai == rong: "vuông {dai} x {rong}"
-        Rect(dai, rong): "chữ nhật {dai} x {rong}"
+        Rect(length, width) if length == width: "vuông {length} x {width}"
+        Rect(length, width): "chữ nhật {length} x {width}"
         Empty: "rỗng"
 
-print(mo_ta(Circle(20.0)))
-print(mo_ta(Circle(2.0)))
-print(mo_ta(Rect(4.0, 4.0)))
-print(mo_ta(Rect(5.0, 2.0)))
-print(mo_ta(Shape.Empty))
+print(describe(Circle(20.0)))
+print(describe(Circle(2.0)))
+print(describe(Rect(4.0, 4.0)))
+print(describe(Rect(5.0, 2.0)))
+print(describe(Shape.Empty))
 
 # Hai variant cùng mang một số điểm: or-pattern gộp hai nhánh thành một.
-enum KetQua:
-    Dat(diem: int)
-    Rot(diem: int)
+enum Outcome:
+    Pass(score: int)
+    Fail(score: int)
 
-fn lay_diem(k: KetQua) -> int:
+fn score_of(k: Outcome) -> int:
     match k:
-        Dat(d) | Rot(d): d
+        Pass(d) | Fail(d): d
 
-print(lay_diem(Dat(9)))
-print(lay_diem(Rot(4)))
+print(score_of(Pass(9)))
+print(score_of(Fail(4)))
 
 # match trên số nguyên: nhánh _ là nhánh mặc định, bắt mọi giá trị còn lại.
-fn phan_loai(n: int) -> str:
+fn classify(n: int) -> str:
     match n:
         0: "số không"
         1: "một"
         _: "khác"
 
-print(phan_loai(0))
-print(phan_loai(1))
-print(phan_loai(5))
+print(classify(0))
+print(classify(1))
+print(classify(5))

@@ -104,13 +104,13 @@ let x = Some(5)     # correct, both when constructing and when matching
 </template></div>
 <p>Lowercase <code>some(5)</code> reports “not found” (<code>VS0301</code>): use capitalized <code>Some</code>/<code>None</code>/<code>Ok</code>/<code>Err</code>. <code>alias</code> and <code>newtype</code> are removed keywords (<code>VS0203</code>): use <code>type Id = int</code> instead of <code>alias</code>, and <code>type Email(str)</code> instead of <code>newtype</code>.</p>
 <h3>7. Index out of range - <code>VS0503</code>, exit 101</h3>
-<div class="pg-embed" data-title="Try the out-of-range index"><template class="pg-source">let ds = [1, 2, 3]
-print(ds[9])        # trap VS0503 because 9 is out of range
+<div class="pg-embed" data-title="Try the out-of-range index"><template class="pg-source">let items = [1, 2, 3]
+print(items[9])        # trap VS0503 because 9 is out of range
 </template></div>
 <p>Use the safe index (returns <code>T?</code>, never traps) with a default:</p>
-<div class="pg-embed" data-title="Try safe indexing"><template class="pg-source">let ds = [1, 2, 3]
-print(ds[9]? ?? -1)     # -1
-print(ds.get(9))        # None
+<div class="pg-embed" data-title="Try safe indexing"><template class="pg-source">let items = [1, 2, 3]
+print(items[9]? ?? -1)     # -1
+print(items.get(9))        # None
 </template></div>
 <h3>8. Division by zero and failed <code>assert</code> - exit 101</h3>
 <p>Integer division/modulo by zero traps <code>VS0502</code>; <code>assert false</code> and <code>panic(&quot;…&quot;)</code> trap <code>VS0501</code>. Both exit <strong>101</strong>, stopping at that line; earlier stdout remains in the pane. Check the divisor before dividing instead of trapping.</p>
@@ -121,7 +121,7 @@ s[1]           # no direct string indexing:
                # use s.chars(), s.char_at(i), s.byte_len(), s.char_count()</code></pre>
 <p>Also: <code>/</code> always yields <code>float</code> (<code>7 / 2</code> is <code>3.5</code>); use <code>//</code> for integer division (<code>7 // 2</code> is <code>3</code>). Increment with <code>x += 1</code> (there is no <code>++</code>/<code>--</code>).</p>
 <h3>10. Record <code>{…}</code> mixing key kinds - <code>VS0207</code>, and missing fields</h3>
-<p>Inside <code>{…}</code>, either every key is a bare identifier (a record) or every key is a string/parenthesized expression (a map). Mixing them is <code>VS0207</code>. A <code>type</code> record literal must also list every field in <code>{name: …}</code>; field defaults apply only when constructing by type name: <code>User(name: &quot;An&quot;)</code>.</p>
+<p>Inside <code>{…}</code>, either every key is a bare identifier (a record) or every key is a string/parenthesized expression (a map). Mixing them is <code>VS0207</code>. A <code>type</code> record literal must also list every field in <code>{name: …}</code>; field defaults apply only when constructing by type name: <code>User(name: &quot;Alex&quot;)</code>.</p>
 <h3>11. Indentation and tabs - <code>VS0107</code> / <code>VS0109</code></h3>
 <p>The indent unit is set by the first level in the file; mixing 2 and 4 spaces is an error. Tabs report <code>VS0107</code> (on a real machine <code>vis fmt</code> can auto-fix); on the web, replace tabs with spaces.</p>
 <h3>12. <code>%</code> is not percent - <code>VS0202</code></h3>

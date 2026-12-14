@@ -5,7 +5,7 @@ use std.json
 use std.toml
 
 fn main():
-    let nen = r"""
+    let base_toml = r"""
 title = "ViScript demo"
 [server]
 host = "127.0.0.1"
@@ -17,17 +17,17 @@ name = "alpha"
 [[plugin]]
 name = "beta"
 """
-    let cfg = match toml.decode(nen):
+    let config = match toml.decode(base_toml):
         Ok(v): v
         Err(e): panic("TOML: " + e.message)
-    let ghi_de = match json.decode(r"""{"server":{"port":9090,"tls":{"enabled":true}},"debug":true}"""):
+    let override = match json.decode(r"""{"server":{"port":9090,"tls":{"enabled":true}},"debug":true}"""):
         Ok(v): v
         Err(e): panic("JSON: " + e.message)
-    let hop = json.merge_patch(cfg, ghi_de)
-    match json.get_path_int(hop, "server.port"):
+    let merged = json.merge_patch(config, override)
+    match json.get_path_int(merged, "server.port"):
         Some(n): print("port={n}")
         None: print("port=?")
-    match json.get_path_bool(hop, "server.tls.enabled"):
+    match json.get_path_bool(merged, "server.tls.enabled"):
         Some(b): print("tls={b}")
         None: print("tls=?")
-    print(json.encode_pretty(hop))
+    print(json.encode_pretty(merged))

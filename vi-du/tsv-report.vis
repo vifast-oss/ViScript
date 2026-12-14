@@ -6,25 +6,25 @@ use std.map
 use std.str
 
 fn main():
-    let du_lieu = "khu vực\tdoanh thu\nBắc\t120\nNam\t95\nBắc\t30\n"
-    let rows = match csv.parse_with(du_lieu, "\t"):
+    let data = "khu vực\tdoanh thu\nBắc\t120\nNam\t95\nBắc\t30\n"
+    let rows = match csv.parse_with(data, "\t"):
         Ok(v): v
         Err(e): panic("TSV: " + e.message)
-    var tong: map[str, int] = {}
+    var totals: map[str, int] = {}
     var i = 1
     while i < len(rows):
-        let ten = rows[i][0]
-        let so = match str.parse_int(rows[i][1]):
+        let region = rows[i][0]
+        let amount = match str.parse_int(rows[i][1]):
             Some(n): n
             None: 0
-        tong[ten] = tong.get_or(ten, 0) + so
+        totals[region] = totals.get_or(region, 0) + amount
         i += 1
-    var ra: list[list[str]] = [["khu vực", "doanh thu"]]
-    let khoa = map.keys_sorted(tong)   # thứ tự byte, ổn định
+    var out: list[list[str]] = [["khu vực", "doanh thu"]]
+    let keys = map.keys_sorted(totals)   # thứ tự byte, ổn định
     var j = 0
-    while j < len(khoa):
-        ra.push([khoa[j], "{tong[khoa[j]]}"])
+    while j < len(keys):
+        out.push([keys[j], "{totals[keys[j]]}"])
         j += 1
-    match csv.encode_with(ra, "\t"):
+    match csv.encode_with(out, "\t"):
         Ok(s): print(s)
         Err(e): panic("encode: " + e.message)

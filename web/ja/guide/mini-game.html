@@ -58,7 +58,7 @@
 </nav>
 <main id="main" class="mg-page" tabindex="-1">
   <h1>迷路ミニゲーム - コードでキャラクターを動かそう</h1>
-  <p class="mg-lede">迷路のキャラクターは、ViScriptコード内のステップ一覧 <code>cac_buoc</code> に従って進みます。矢印ボタン（またはゲーム枠を選択中は矢印キー/WASD）を押すとコードにステップを挿入できます。コードを自由に編集したら <strong>実際に実行</strong> を押してください。プログラムはブラウザ内でWASMにより実行され、フレームごとに再生されます。勝敗はプログラムの <code>end:</code> 結果行で決まります。</p>
+  <p class="mg-lede">迷路のキャラクターは、ViScriptコード内のステップ一覧 <code>steps</code> に従って進みます。矢印ボタン（またはゲーム枠を選択中は矢印キー/WASD）を押すとコードにステップを挿入できます。コードを自由に編集したら <strong>実際に実行</strong> を押してください。プログラムはブラウザ内でWASMにより実行され、フレームごとに再生されます。勝敗はプログラムの <code>end:</code> 結果行で決まります。</p>
 
   <div class="mg-mission-row">
     <label for="mgMission"><strong>ミッション</strong></label>
@@ -80,10 +80,10 @@
         <span id="mgState" aria-live="polite"></span>
       </div>
       <div class="mg-dpad" role="group" aria-label="キャラクター移動ボタン">
-        <button type="button" class="mg-dir mg-dir-len" data-dir="len" aria-label="上に移動：lenステップを一覧に挿入">▲</button>
-        <button type="button" class="mg-dir mg-dir-trai" data-dir="trai" aria-label="左に移動：traiステップを一覧に挿入">◀</button>
-        <button type="button" class="mg-dir mg-dir-phai" data-dir="phai" aria-label="右に移動：phaiステップを一覧に挿入">▶</button>
-        <button type="button" class="mg-dir mg-dir-xuong" data-dir="xuong" aria-label="下に移動：xuongステップを一覧に挿入">▼</button>
+        <button type="button" class="mg-dir mg-dir-len" data-dir="up" aria-label="上に移動：upステップを一覧に挿入">▲</button>
+        <button type="button" class="mg-dir mg-dir-trai" data-dir="left" aria-label="左に移動：leftステップを一覧に挿入">◀</button>
+        <button type="button" class="mg-dir mg-dir-phai" data-dir="right" aria-label="右に移動：rightステップを一覧に挿入">▶</button>
+        <button type="button" class="mg-dir mg-dir-xuong" data-dir="down" aria-label="下に移動：downステップを一覧に挿入">▼</button>
       </div>
       <div class="mg-controls">
         <button type="button" id="mgPrev" class="btn-ghost" aria-label="前のフレーム">◀</button>
@@ -115,7 +115,7 @@
           </div>
         </div>
       </div>
-      <p class="mg-hint">ヒント：ゲーム枠をクリックしてから矢印キーまたはWASDを使います。矢印ボタンは <code>cac_buoc</code> 一覧にステップを挿入するだけです。コード欄で入力中は、矢印キーは通常どおり編集カーソルを移動します。実際の結果を知りたいときは <strong>実際に実行</strong> を押してください。</p>
+      <p class="mg-hint">ヒント：ゲーム枠をクリックしてから矢印キーまたはWASDを使います。矢印ボタンは <code>steps</code> 一覧にステップを挿入するだけです。コード欄で入力中は、矢印キーは通常どおり編集カーソルを移動します。実際の結果を知りたいときは <strong>実際に実行</strong> を押してください。</p>
       <details id="mgDetails" class="mg-details">
         <summary>実際に実行した出力（stdout / stderr）</summary>
         <div class="out-head"><h3>stdout</h3></div>
@@ -129,14 +129,14 @@
   <section class="mg-how">
     <h2>遊び方と3つのミッション</h2>
     <ol>
-      <li><strong>最初のコインを集める</strong>：一番上の行のコインを取るために <code>"phai"</code> ステップを2つ追加してから実際に実行します。まだ勝っていなくても <code>end:</code> 行のスコアは1です。</li>
+      <li><strong>最初のコインを集める</strong>：一番上の行のコインを取るために <code>"right"</code> ステップを2つ追加してから実際に実行します。まだ勝っていなくても <code>end:</code> 行のスコアは1です。</li>
       <li><strong>ゴールへ到達</strong>：<code>D</code> まで進む20ステップのサンプル解を見てから、勝ちながらステップ一覧を自分で短くしてみましょう。</li>
-      <li><strong>壁にぶつかっても止まる</strong>：このミッションの開始コードには意図的に壁チェックのブロックがありません。 <code>impl NhanVat</code> / <code>fn buoc</code> で、移動先セルの処理の直前に壁チェックを戻してください。移動先セルが <code>"#"</code> なら止まり、進んだステップ数だけを増やします。</li>
+      <li><strong>壁にぶつかっても止まる</strong>：このミッションの開始コードには意図的に壁チェックのブロックがありません。 <code>impl Player</code> / <code>fn move</code> で、移動先セルの処理の直前に壁チェックを戻してください。移動先セルが <code>"#"</code> なら止まり、進んだステップ数だけを増やします。</li>
     </ol>
-    <pre class="code"><code>if luoi[y_moi][x_moi] == "#":
-    self with buoc_da_di: self.buoc_da_di + 1</code></pre>
-    <p>この2行を <code>fn buoc</code> のチェック分岐の先頭（<code>var o_duoi_moi = …</code> の前）に置き、<code>else</code> 部分は開始コードのままにしてください。</p>
-    <p>JSシミュレーションのプレビューが正確なのは <code>cac_buoc</code> 一覧だけを編集したときだけです。その一覧以外を変更すると、ページはプレビューをオフにして、本物のWASM結果を見るには <strong>実際に実行</strong> を押すよう促します。</p>
+    <pre class="code"><code>if grid[next_y][next_x] == "#":
+    self with steps_taken: self.steps_taken + 1</code></pre>
+    <p>この2行を <code>fn move</code> のチェック分岐の先頭（<code>var next_under = …</code> の前）に置き、<code>else</code> 部分は開始コードのままにしてください。</p>
+    <p>JSシミュレーションのプレビューが正確なのは <code>steps</code> 一覧だけを編集したときだけです。その一覧以外を変更すると、ページはプレビューをオフにして、本物のWASM結果を見るには <strong>実際に実行</strong> を押すよう促します。</p>
   </section>
 </main>
 <footer class="guide-foot mg-foot"><a href="../playground.html">ViScriptプレイグラウンドへ戻る</a> · <a href="./reference.html">リファレンスと標準ライブラリ</a></footer>

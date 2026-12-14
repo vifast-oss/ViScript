@@ -7,18 +7,18 @@ use std.math
 use std.str
 
 fn main():
-    let doanh_so = [120, 95, 30, 95, 120, 60]
-    let vung = ["Bắc", "Nam", "Trung", "Nam", "Bắc", "Trung"]
-    let nhom = list.group_by([0, 1, 2, 3, 4, 5], i => vung[i])
-    let khoa = map.keys_sorted(nhom)   # khoá theo thứ tự byte, ổn định
+    let revenue = [120, 95, 30, 95, 120, 60]
+    let regions = ["Bắc", "Nam", "Trung", "Nam", "Bắc", "Trung"]
+    let groups = list.group_by([0, 1, 2, 3, 4, 5], i => regions[i])
+    let keys = map.keys_sorted(groups)   # khoá theo thứ tự byte, ổn định
     var i = 0
-    while i < len(khoa):
-        let k = khoa[i]
-        let tong = list.sum(nhom[k].map(j => doanh_so[j]))
-        print("{k}: {tong}")
+    while i < len(keys):
+        let k = keys[i]
+        let total = list.sum(groups[k].map(j => revenue[j]))
+        print("{k}: {total}")
         i += 1
-    print("tổng: {list.sum(doanh_so)}")
-    print("số lần: {list.frequency(vung)}")
+    print("tổng: {list.sum(revenue)}")
+    print("số lần: {list.frequency(regions)}")
     print("gcd(84,30)={math.gcd(84, 30)} lcm(4,6)={math.lcm(4, 6)}")
     print("97 nguyên tố? {math.is_prime(97)}")
     print("kẹp 130 vào 0..120: {math.clamp_int(130, 0, 120)} (min {math.min_int(95, 120)}, max {math.max_int(95, 120)})")
