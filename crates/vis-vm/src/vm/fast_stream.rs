@@ -12,8 +12,9 @@ use std::rc::Rc;
 
 use vis_bytecode::Instr;
 use vis_core::trap::Abort;
-use vis_core::value::{Value, VisStream};
+use vis_core::value::{StreamOp, StreamSrc, Value, VisStream};
 
+use super::fast_code::TinyLambda;
 use super::fast_exec::{commit, preflight, track_dinh};
 use super::fast_ops::span_at;
 use super::{Th, Vm};
@@ -97,7 +98,12 @@ fn stream_step(
         (0, 0)
     };
     commit(vm, 1, w1);
-    match vis_runtime::stream_next_rc(vm, rc, sp) {
+    let next = match try_stream_fast(vm, rc) {
+        StreamFast::Got(v) => Ok(Some(v)),
+        StreamFast::Exhausted => Ok(None),
+        StreamFast::Bail => vis_runtime::stream_next_rc(vm, rc, sp),
+    };
+    match next {
         Ok(Some(v)) => {
             if vm.budget_fast_ok && (w2 as i64) > vm.budget_remaining {
                 let sp2 = span_at(&th.m.funcs[fi], pc + 1);
@@ -146,5 +152,134 @@ fn stream_step(
             }
             IterNext::Trap(a)
         }
+    }
+}
+
+/// Kết quả đường nhanh cho `stream.filter(lambda_rem_eq).map(lambda_mul).take(n)` trên `List`.
+enum StreamFast {
+    /// Đã lấy một phần tử ra (đã charge Filter/Map + giảm Take đúng thứ tự).
+    Got(Value),
+    /// Hết nguồn: đã đánh dấu `done` và commit chi phí các Filter đã chạy.
+    Exhausted,
+    /// Không đúng mẫu / hết ngân sách / sai kiểu / tràn: không đổi trạng thái, đi đường cũ.
+    Bail,
+}
+
+/// **ST-861** — hợp nhất một bước của chuỗi stream `List.filter(Tiny RemEq).map(Tiny Mul).take(k)`
+/// (mẫu nóng của `stream_pipeline`), tránh 2 lần `host.call_1` dyn mỗi phần tử.
+///
+/// Toàn bộ vòng lọc/phép tính chạy trên biến cục bộ (`idx`/`steps`/`budget`/`dinh`); chỉ khi
+/// chắc chắn thành công mới ghi lại vào `vm`/`stream`. Mọi ca bất thường (sai kiểu, tràn, thiếu
+/// ngân sách, hết `safety_fuel`, có deadline, không có budget-fast) trả `Bail` với trạng thái
+/// **nguyên vẹn** để đường `stream_next_rc` chuẩn sinh kết quả/trap/thông điệp/Span byte-exact.
+fn try_stream_fast(vm: &mut Vm<'_>, rc: &Rc<RefCell<VisStream>>) -> StreamFast {
+    if vm.deadline.is_some() || !vm.budget_fast_ok {
+        return StreamFast::Bail;
+    }
+    let Ok(mut st) = rc.try_borrow_mut() else {
+        return StreamFast::Bail;
+    };
+    let VisStream { src, ops, done } = &mut *st;
+    if *done {
+        return StreamFast::Exhausted;
+    }
+    let StreamSrc::List { items, idx } = src else {
+        return StreamFast::Bail;
+    };
+    let (f1, f2, left) = match ops.as_mut_slice() {
+        [StreamOp::Filter(f1), StreamOp::Map(f2), StreamOp::Take { left }] if *left > 0 => {
+            (f1, f2, left)
+        }
+        _ => return StreamFast::Bail,
+    };
+    let (i1, i2) = match (f1, f2) {
+        (Value::Vm(a), Value::Vm(b)) => (a.idx, b.idx),
+        _ => return StreamFast::Bail,
+    };
+    let Some(t1 @ TinyLambda::RemEq { .. }) = vm.tiny.get(i1 as usize).copied().flatten() else {
+        return StreamFast::Bail;
+    };
+    let Some(t2 @ TinyLambda::Mul { .. }) = vm.tiny.get(i2 as usize).copied().flatten() else {
+        return StreamFast::Bail;
+    };
+    let (Some(w1), Some(w2)) = (
+        vm.tiny_w.get(i1 as usize).copied().flatten(),
+        vm.tiny_w.get(i2 as usize).copied().flatten(),
+    ) else {
+        return StreamFast::Bail;
+    };
+    let (len1, len2) = (t1.len(), t2.len());
+    let (dinh1, dinh2) = (t1.dinh(), t2.dinh());
+    let TinyLambda::RemEq { mod_c, eq_c, .. } = t1 else {
+        return StreamFast::Bail;
+    };
+    let mut steps = vm.steps;
+    let mut rem = vm.budget_remaining;
+    let mut used = vm.budget_used;
+    let mut dinh = vm.dinh;
+    let mut i = *idx;
+    let mut con_lai = *left;
+    let mut hit_zero = false;
+    loop {
+        if i >= items.len() {
+            // Hết nguồn: commit các lần Filter đã chạy (nếu có) rồi đánh dấu done.
+            vm.steps = steps;
+            vm.budget_remaining = rem;
+            vm.budget_used = used;
+            vm.dinh = dinh;
+            *idx = i;
+            *done = true;
+            return StreamFast::Exhausted;
+        }
+        let Value::Int(x) = &items[i] else {
+            return StreamFast::Bail;
+        };
+        let x = *x;
+        if x < 0 {
+            return StreamFast::Bail;
+        }
+        if steps + len1 > vm.safety_fuel || (w1 as i64) > rem {
+            return StreamFast::Bail;
+        }
+        let keep = x % mod_c == eq_c;
+        steps += len1;
+        rem -= w1 as i64;
+        used += w1 as i64;
+        if dinh < dinh1 {
+            dinh = dinh1;
+        }
+        i += 1;
+        if !keep {
+            continue;
+        }
+        let Some(y) = x.checked_mul(x) else {
+            return StreamFast::Bail;
+        };
+        if steps + len2 > vm.safety_fuel || (w2 as i64) > rem {
+            return StreamFast::Bail;
+        }
+        steps += len2;
+        rem -= w2 as i64;
+        used += w2 as i64;
+        if dinh < dinh2 {
+            dinh = dinh2;
+        }
+        if con_lai == 0 {
+            return StreamFast::Bail;
+        }
+        con_lai -= 1;
+        if con_lai == 0 {
+            hit_zero = true;
+        }
+        vm.steps = steps;
+        vm.budget_remaining = rem;
+        vm.budget_used = used;
+        vm.dinh = dinh;
+        *idx = i;
+        *left = con_lai;
+        if hit_zero {
+            *done = true;
+        }
+        return StreamFast::Got(Value::Int(y));
     }
 }

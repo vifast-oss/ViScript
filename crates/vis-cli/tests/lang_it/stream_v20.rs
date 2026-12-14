@@ -249,3 +249,62 @@ fn main():
     );
     assert!(!ov.contains("khong-chay"));
 }
+
+/// **ST-861**: hợp nhất stream `filter(Tiny RemEq).map(Tiny Mul).take(k)` trong vòng fast —
+/// kiểm parity interp ≡ VM cho: cắt `take`, lọc hết, nguồn hết, số âm (bail về đường chuẩn),
+/// phần tử không phải `int`, và tràn `x*x` giữa chừng (trap đúng sau các phần tử trước đó).
+#[test]
+fn st861_stream_fuse_filter_map_take_parity() {
+    let ok_src = r#"
+fn main():
+    let n = 30
+    var xs: list[int] = []
+    var i = 0
+    while i < n:
+        xs.push(i)
+        i = i + 1
+    var s = 0
+    for v in xs.stream().filter(x => x % 3 == 0).map(x => x * x).take(5):
+        s = s + v
+    print(s)
+    var c = 0
+    for v in xs.stream().filter(x => x % 7 == 0).map(x => x * x).take(100):
+        c = c + 1
+        print(v)
+    print(c)
+    var z = 0
+    for v in xs.stream().filter(x => x % 100 == 0).map(x => x * x).take(3):
+        z = z + v
+    print(z)
+    let neg = [-4, -3, 0, 3, 6]
+    var out: list[int] = []
+    for v in neg.stream().filter(x => x % 3 == 0).map(x => x * x).take(4):
+        out = out.push(v)
+    print(out)
+    let mixed: list[int] = [1, 2, 3, 4, 5]
+    var m = 0
+    for v in mixed.stream().filter(x => x % 2 == 1).map(x => x * x).take(10):
+        m = m + v
+    print(m)
+"#;
+    let (ci, oi, ei) = chay_engine(ok_src, "--interp", "st861-ok-i");
+    let (cv, ov, ev) = chay_engine(ok_src, "--vm", "st861-ok-v");
+    assert_eq!((ci, cv), (0, 0), "interp: {ei}\nvm: {ev}");
+    assert_eq!(oi, ov, "stdout lệch interp/VM");
+    assert_eq!(oi, "270\n0\n49\n196\n441\n784\n5\n0\n[9, 0, 9, 36]\n35\n");
+
+    let trap_src = r#"
+fn main():
+    let big: list[int] = [1, 2, 3037000501]
+    for v in big.stream().filter(x => x % 2 == 1).map(x => x * x).take(2):
+        print(v)
+    print("khong-chay")
+"#;
+    let (ci, oi, ei) = chay_engine(trap_src, "--interp", "st861-trap-i");
+    let (cv, ov, ev) = chay_engine(trap_src, "--vm", "st861-trap-v");
+    assert_ne!(ci, 0, "interp phải trap: {ei}");
+    assert_ne!(cv, 0, "vm phải trap: {ev}");
+    assert_eq!(oi, ov, "stdout trước trap lệch interp/VM");
+    assert_eq!(oi, "1\n", "chỉ in phần tử 1 trước tràn: {oi:?}");
+    assert!(!ov.contains("khong-chay"));
+}

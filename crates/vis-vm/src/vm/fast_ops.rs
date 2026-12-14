@@ -8,12 +8,14 @@
 
 use std::rc::Rc;
 
-use vis_bytecode::Func;
+use vis_bytecode::{Func, GLOBAL_SLOT_BASE};
 use vis_core::trap::R;
 use vis_core::value::Value;
 use vis_hir::hir::BinOp;
 use vis_syntax::Span;
 
+use super::fast_exec::{commit, preflight};
+use super::fast_op::FastOp;
 use super::{Frame, Th, Vm};
 
 /// Dựng `Span` **lười** trên nhánh lạnh (trap/call/builtin) — loại bỏ dựng `Span` ở mọi lệnh.
@@ -313,4 +315,353 @@ pub(super) fn push_frame_goi(
         extras: None,
         scope_base,
     });
+}
+
+/// **ST-861a** — arm lạnh `SetListStrideConstBool` tách khỏi `fast_exec.rs` (giữ
+/// `#[inline(never)]` như Sóng 115: thân vòng không được nhúng vào vòng dispatch).
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+pub(super) fn stride_const_bool(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_loop_ends: bool,
+    has_writeback: bool,
+    list: u16,
+    idx: u16,
+    limit: u16,
+    step: u16,
+    val: bool,
+    w: u32,
+    w_exit: u32,
+) -> bool {
+    if (list as usize) >= ll
+        || (idx as usize) >= ll
+        || (limit as usize) >= ll
+        || (step as usize) >= ll
+        || has_loop_ends
+        || has_writeback
+    {
+        return false;
+    }
+    let (j, n, p) = match (
+        &th.locals[lb + idx as usize],
+        &th.locals[lb + limit as usize],
+        &th.locals[lb + step as usize],
+    ) {
+        (Value::Int(j), Value::Int(n), Value::Int(p)) => (*j, *n, *p),
+        _ => return false,
+    };
+    let mut j = j;
+    // `p <= 0` giữ nguyên ngữ nghĩa đường chuẩn (vòng while có thể chạy tới fuel);
+    // `j < 0` để đường chuẩn báo trap chỉ số âm đúng thông điệp.
+    if p <= 0 || j < 0 {
+        return false;
+    }
+    while j <= n {
+        if !preflight(vm, 14, w) {
+            return false;
+        }
+        let ok = match &mut th.locals[lb + list as usize] {
+            Value::List(rc) if (j as usize) < rc.len() => {
+                Rc::make_mut(rc)[j as usize] = Value::Bool(val);
+                true
+            }
+            _ => false,
+        };
+        if !ok {
+            return false;
+        }
+        let Some(next) = j.checked_add(p) else {
+            return false;
+        };
+        th.locals[lb + idx as usize] = Value::Int(next);
+        commit(vm, 14, w);
+        j = next;
+    }
+    if !preflight(vm, 4, w_exit) {
+        return false;
+    }
+    commit(vm, 4, w_exit);
+    true
+}
+
+/// **ST-861a** — arm lạnh `IncGlobalListIndexLocalConst` tách khỏi vòng dispatch.
+/// Ngữ nghĩa/Control-flow giữ nguyên từng dòng: kiểm trước mọi ghi, CoW `take`/`make_mut`.
+#[inline(never)]
+pub(super) fn inc_global_list_index(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_writeback: bool,
+    op: FastOp,
+) -> bool {
+    let FastOp::IncGlobalListIndexLocalConst { list, idx, c, w } = op else {
+        return false;
+    };
+    if has_writeback || (idx as usize) >= ll || !preflight(vm, 9, w) {
+        return false;
+    }
+    let i = match th.locals[lb + idx as usize] {
+        Value::Int(i) if i >= 0 => i as usize,
+        _ => return false,
+    };
+    let gi = match (list as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
+        Some(g) if g < vm.globals.len() => g,
+        _ => return false,
+    };
+    // Kiểm **trước** mọi ghi: sai ⇒ rơi về 9 lệnh gốc giữ nguyên trap/span.
+    let cu = match vm.globals[gi].as_ref() {
+        Some(Value::List(rc)) if i < rc.len() => match &rc[i] {
+            Value::Int(x) => *x,
+            _ => return false,
+        },
+        _ => return false,
+    };
+    let Some(moi) = cu.checked_add(c) else {
+        return false;
+    };
+    // take() tách Rc khỏi ô global ⇒ `make_mut` thấy unique khi không alias (O(1));
+    // có alias thì clone đúng ngữ nghĩa giá trị (bản cũ giữ nguyên).
+    let mut slot = vm.globals[gi].take();
+    if let Some(Value::List(rc)) = slot.as_mut() {
+        Rc::make_mut(rc)[i] = Value::Int(moi);
+    } else {
+        vm.globals[gi] = slot;
+        return false;
+    }
+    vm.globals[gi] = slot;
+    commit(vm, 9, w);
+    true
+}
+
+/// **ST-861a** — arm lạnh `AddMapIndexInterpRemAssignToSlot` (F5) tách khỏi vòng dispatch.
+/// Dùng lại `scratch_khoa` của vòng ngoài (`clear()` trước mỗi lần dùng), không cấp mới.
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+pub(super) fn add_map_index_interp_rem(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_writeback: bool,
+    scratch_khoa: &mut String,
+    op: FastOp,
+) -> bool {
+    let FastOp::AddMapIndexInterpRemAssignToSlot {
+        map,
+        idx,
+        acc,
+        ci,
+        c,
+        w,
+    } = op
+    else {
+        return false;
+    };
+    if has_writeback
+        || (map as usize) >= ll
+        || (idx as usize) >= ll
+        || (acc as usize) >= ll
+        || !preflight(vm, 10, w)
+    {
+        return false;
+    }
+    let (j, c) = match (&th.locals[lb + idx as usize], c) {
+        (Value::Int(j), c) if *j >= 0 && c > 0 => (*j, c),
+        _ => return false,
+    };
+    let Some(Some(Ok(Value::Str(prefix)))) = vm.decoded_consts.get(ci as usize) else {
+        return false;
+    };
+    let phan_tu = {
+        let Value::Map(m) = &th.locals[lb + map as usize] else {
+            return false;
+        };
+        scratch_khoa.clear();
+        scratch_khoa.push_str(prefix);
+        push_i64(scratch_khoa, j % c);
+        // **ST-582 (VD-653)**: tra thẳng `&str` (như F6/F7), không dựng `Value::Str`.
+        match m.get_str(scratch_khoa.as_str()) {
+            Some(Value::Int(x)) => *x,
+            _ => return false,
+        }
+    };
+    let Value::Int(cur) = th.locals[lb + acc as usize] else {
+        return false;
+    };
+    let Some(moi) = cur.checked_add(phan_tu) else {
+        return false;
+    };
+    th.locals[lb + acc as usize] = Value::Int(moi);
+    commit(vm, 10, w);
+    true
+}
+
+/// **ST-861a** — arm lạnh `MapGetInterpAddAssignToSlot` (F7) tách khỏi vòng dispatch.
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+pub(super) fn map_get_interp_add(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_writeback: bool,
+    scratch_khoa: &mut String,
+    op: FastOp,
+) -> bool {
+    let FastOp::MapGetInterpAddAssignToSlot {
+        map,
+        key,
+        acc,
+        map_global,
+        acc_global,
+        def,
+        w_hit,
+        w_miss,
+    } = op
+    else {
+        return false;
+    };
+    if has_writeback || (key as usize) >= ll {
+        return false;
+    }
+    let Value::Int(k) = th.locals[lb + key as usize] else {
+        return false;
+    };
+    scratch_khoa.clear();
+    push_i64(scratch_khoa, k);
+    let found = {
+        let mv = if map_global {
+            let gi = match (map as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
+                Some(g) if g < vm.globals.len() => g,
+                _ => return false,
+            };
+            match vm.globals[gi].as_ref() {
+                Some(v) => v,
+                None => return false,
+            }
+        } else {
+            if (map as usize) >= ll {
+                return false;
+            }
+            &th.locals[lb + map as usize]
+        };
+        let Value::Map(ref m) = mv else {
+            return false;
+        };
+        // **ST-568 (VD-645)**: tra thẳng khoá `&str`, không dựng `Value::Str` mỗi vòng.
+        m.get_str(scratch_khoa.as_str()).cloned()
+    };
+    let phan_tu = match found.as_ref() {
+        Some(Value::Int(v)) => *v,
+        Some(_) => return false,
+        None => def,
+    };
+    let w = if found.is_some() { w_hit } else { w_miss };
+    if !preflight(vm, 11, w) {
+        return false;
+    }
+    let cur = if acc_global {
+        let gi = match (acc as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
+            Some(g) if g < vm.globals.len() => g,
+            _ => return false,
+        };
+        match vm.globals[gi].as_ref() {
+            Some(Value::Int(x)) => *x,
+            _ => return false,
+        }
+    } else {
+        if (acc as usize) >= ll {
+            return false;
+        }
+        match &th.locals[lb + acc as usize] {
+            Value::Int(x) => *x,
+            _ => return false,
+        }
+    };
+    let Some(moi) = cur.checked_add(phan_tu) else {
+        return false;
+    };
+    if acc_global {
+        let gi = (acc - GLOBAL_SLOT_BASE) as usize;
+        vm.globals[gi] = Some(Value::Int(moi));
+    } else {
+        th.locals[lb + acc as usize] = Value::Int(moi);
+    }
+    commit(vm, 11, w);
+    true
+}
+
+/// **ST-861a** — arm lạnh `MapGetInterpRemAddAssignToSlot` (F6) tách khỏi vòng dispatch.
+#[inline(never)]
+pub(super) fn map_get_interp_rem_add(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_writeback: bool,
+    op: FastOp,
+) -> bool {
+    let FastOp::MapGetInterpRemAddAssignToSlot {
+        x,
+        n,
+        key: key_slot,
+        map,
+        acc,
+        ci,
+        def,
+        w_hit,
+        w_miss,
+    } = op
+    else {
+        return false;
+    };
+    if has_writeback
+        || (x as usize) >= ll
+        || (n as usize) >= ll
+        || (key_slot as usize) >= ll
+        || (map as usize) >= ll
+        || (acc as usize) >= ll
+    {
+        return false;
+    }
+    let (xv, nv) = match (&th.locals[lb + x as usize], &th.locals[lb + n as usize]) {
+        (Value::Int(x), Value::Int(n)) if *x >= 0 && *n > 0 => (*x, *n),
+        _ => return false,
+    };
+    let Some(Some(Ok(Value::Str(prefix)))) = vm.decoded_consts.get(ci as usize) else {
+        return false;
+    };
+    let mut khoa = String::with_capacity(prefix.len() + 20);
+    khoa.push_str(prefix);
+    push_i64(&mut khoa, xv % nv);
+    let found = {
+        let Value::Map(ref m) = th.locals[lb + map as usize] else {
+            return false;
+        };
+        // **ST-568 (VD-645)**: tra thẳng khoá `&str`, không dựng `Value::Str` mỗi vòng.
+        m.get_str(&khoa).cloned()
+    };
+    let phan_tu = match found.as_ref() {
+        Some(Value::Int(v)) => *v,
+        Some(_) => return false,
+        None => def,
+    };
+    let w = if found.is_some() { w_hit } else { w_miss };
+    if !preflight(vm, 16, w) {
+        return false;
+    }
+    let Value::Int(cur) = th.locals[lb + acc as usize] else {
+        return false;
+    };
+    let Some(moi) = cur.checked_add(phan_tu) else {
+        return false;
+    };
+    th.locals[lb + key_slot as usize] = Value::Str(khoa);
+    th.locals[lb + acc as usize] = Value::Int(moi);
+    commit(vm, 16, w);
+    true
 }
