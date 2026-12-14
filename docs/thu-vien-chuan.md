@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **419 hàm / 27 module** (`API-STD = 419`, sau `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
+Mốc hiện tại trên `main`: **420 hàm / 27 module** (`API-STD = 420`, sau `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
 `ST-774/VD-808` thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -892,7 +892,7 @@ Tên đầy đủ của các biến thể timeout/ghi đè:
 **Server HTTP/1.1** (`VD-766`, ADR-018): `http.serve(addr, xu_ly)` lặp vô hạn, `http.serve_once`
 (như trên, đúng một kết nối), `http.json(status, value)` cho đáp JSON compact (`VD-779`); `http.serve_once`
 đúng một kết nối rồi `Ok(())`; `xu_ly` nhận map `{method, path, query, headers, body}` (path đã
-percent-decode, header khoá thường) và trả `HttpResp` dựng bằng `http.resp(status, headers, body)`.
+percent-decode, header khoá thường) và trả `HttpResp` dựng bằng `http.resp`/`http.resp_bytes(status, headers, body)`.
 Một yêu cầu một kết nối, không TLS/keep-alive/chunked; trần header 64 KiB (431), body 8 MiB (413),
 timeout đọc 5 s (408), handler trap ⇒ 500 rồi tiếp tục. Cần `cap[Net]`; WASI ⇒ `VS0604`. Ví dụ:
 [`../web/server/static/content/examples/http-server.vis`](../web/server/static/content/examples/http-server.vis); hướng dẫn:

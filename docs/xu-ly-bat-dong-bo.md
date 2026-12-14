@@ -144,7 +144,9 @@ Bẫy và giới hạn:
   `chan(0)` không receiver cũng deadlock.
 - **In trong task chỉ ổn định ở 1 worker** (mặc định); chạy `--workers > 1` thì `await` rồi in
   tổng kết, đừng dựa vào thứ tự in.
-- **Không có** `Future`, cú pháp `select`, cancel/timeout task, `for await`, async trait method.
+- **Không có** `Future`, cú pháp `select`, cancel/timeout task, `for await` (ST-844 đang mở).
+- **Có** `async fn` trong trait + gọi qua `dyn` (ST-845/ADR-023): `trait Kho: async fn lay(self) -> int`;
+  `await k.lay()` trả đúng kiểu; `spawn d.m()` vẫn là nợ `ST-845b`.
 - **`recv_timeout`/`select_*` ở `main` đồng bộ** ⇒ `VS0501`; bọc trong `async fn`.
 - **`sleep_ms` trong frame** trả `Err`; đừng minh hoạ timeout bằng sleep.
 - **Ngân sách** 40.000.000 (`VS0510`) và trần 200.000 turn scheduler — vòng lặp task vô hạn sẽ trap.

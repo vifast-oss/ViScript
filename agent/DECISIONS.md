@@ -11623,3 +11623,31 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   test đỏ-trước từng lát (interp ≡ VM), báo cáo `R167`.
 - **Tiếp theo**: thi công tuần tự `ST-842 → ST-843 → ST-844 → ST-845`; không tạo tag `v0.6.0`
   khi chưa có xác nhận của chủ dự án; sau Async v2 mới mở Pha 4 (`ST-846..856`) rồi Pha 7.
+
+### VD-876 — Nghiệm thu Pha 3 mới phase A: `ST-842`, `ST-843`, `ST-845` DONE; `ST-844` REVIEW (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: `VD-875` mở bốn lát `ST-842..845`; thi công trên nhánh `plan/phase3-async-v2`.
+- **Quyết định**:
+  1. **`ST-842` DONE**: `http.resp_bytes` + event loop nhiều kết nối (`MAX_CONN=64`, hạn tuyệt đối
+     5 s header/5 s thân/30 s ghi); `web/server/main.vis` trả ảnh/font/wasm byte gốc; `API-STD`
+     regen `419 → 420` (module giữ 27). Graceful shutdown signal vẫn là nợ có ghi (0 unsafe/0 dep).
+  2. **`ST-843` DONE**: 7 method HTTP async (`get_resp`/`request`/`post`/`post_json`/`put`/`patch`/
+     `delete`) qua `HinhDang::DayDu`; timer hợp tác `frame_reactor_sleep`; `time.sleep_ms` trong
+     frame trả `Ok` và không chặn task khác. Nợ h2 có thân mở `ST-843b`.
+  3. **`ST-844` REVIEW (phase A xong)**: `t.cancel()` idempotent (Moi/Pending, dọn waiter/timer/
+     ready), `t.await_timeout(ms)` giữ hạn gốc (0 thăm dò; >0 chỉ trong frame), `task_all` giữ
+     thứ tự/fail-fast, `task_race` first-wins không huỷ loser, named args cho `async fn` và
+     `spawn`. Phase B `scope:` (`ST-844b`) và phase C `spawn` closure (`ST-844c`) **chưa làm** —
+     không đánh dấu DONE theo `ADR-022` §3.
+  4. **`ST-845` DONE**: `async fn` trong trait + `dyn` await; lệch async trait↔impl `VS0412`;
+     `async trait T:` vẫn `VS0415`; VM hậu tố `$async` + `dyn_async`, `VBC1 VERSION = 2` không đổi;
+     `spawn d.m()` mở `ST-845b`.
+  5. **Bất biến giữ**: 0 `unsafe`, 0 dep mới, `Value = 32B`, `API-CODES = 57`, `R8 = 37/40`,
+     R1-mềm còn 1 tệp >1.000 dòng (`fast_exec.rs` 1130; `async_http.rs` đã tách còn 927).
+- **Bằng chứng**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` lệch **0**
+  (100.000 ca, 77,8 s); `clippy --workspace --all-targets -- -D warnings` PASS;
+  `vis-targets --wasm` WASI sem **390/390**, suite 30/30, conformance 404×2; `vis-web-build --apply`
+  PASS; `worker_leak_it stress_dai_5x10k` PASS (50.000 task, 9,45 s, thread 2→2); `http_server`
+  7/7, `st843_async_http` 2/2, `trait_cli` 16/16, `dyn_v20` 31/31; log `/home/ps/vislogs/st842-845/`.
+- **Tiếp theo**: chủ dự án duyệt trước khi tag `v0.6.0`; sau duyệt mới mở `ST-844b/c`, `ST-845b`,
+  `ST-843b` và Pha 4 (`ST-846..856`).

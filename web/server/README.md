@@ -101,14 +101,21 @@ trùng đúng root được grant.
 
 ## Thân nhị phân (ảnh, font, wasm)
 
-`HttpResp.body` vẫn là `str` (giữ nguyên kiểu công khai), nhưng handler có thể đặt header
-nội bộ `X-Vis-Body-Encoding: base64`: runtime giải mã thân thành byte thô rồi **bỏ header**
-trước khi ghi ra socket. `main.vis` dùng cơ chế này cho `.png`, `.jpg`, `.ico`, `.woff2`,
-`.zip`, `.gz`; nhờ vậy trang chạy trực tiếp bằng ViScript vẫn có favicon và `og:image`.
+`http.resp_bytes(status, headers, body: bytes)` (ST-842/ADR-020) gửi **byte thô** trực tiếp:
+runtime tự tính `Content-Length`, bỏ header khung do handler đặt và ghi nguyên byte. `main.vis`
+dùng `fs.read_bytes` + `bytes.from_list` cho `.png`, `.jpg`, `.ico`, `.woff2`, `.zip`, `.gz` và
+`.wasm` (`Content-Type: application/wasm`); nhờ vậy favicon/`og:image`/WASM chạy trực tiếp bằng
+ViScript, không tăng 33% base64.
 
-- `.wasm` giữ đường cũ: text `b64:<base64>` để `web/worker.js` tự giải mã, không đổi
-  giao thức đang có.
-- Header này là chi tiết hạ tầng, không phải API người dùng; đừng đặt nó cho HTML/CSS/JS.
+- `X-Vis-Body-Encoding: base64` là **legacy**, chỉ còn cho handler cũ trả `str`; handler mới
+  dùng `http.resp_bytes`. Đừng đặt header này cho HTML/CSS/JS.
+- `http.resp` (`str`) giữ nguyên; `web/worker.js` đọc wasm bằng `arrayBuffer`/`compileStreaming`,
+  không còn nhánh `b64:`.
+
+`http.serve` (ST-842) phục vụ **nhiều kết nối** bằng event loop một luồng: client chậm gửi
+header không chặn client khác; handler vẫn chạy tuần tự nên handler CPU-heavy chặn cả server
+(giới hạn kiến trúc, xem ADR-020 §3.3). Signal `SIGINT`/`SIGTERM` không drain được dưới bất biến
+0 unsafe/0 dep; process manager dừng ngay, test dùng `http.serve_once`.
 
 ## Docker
 

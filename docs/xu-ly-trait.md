@@ -207,7 +207,9 @@ Bẫy thường gặp:
 - **Thiếu/thừa method** so với trait ⇒ `VS0403`; sai arity/kiểu ⇒ `VS0401`/`VS0412`.
 - **Đảo thứ tự** `impl Kieu for Trait:` ⇒ `VS0403` (đúng: `impl Trait for Kieu:`).
 - **Hai trait trùng tên method cùng kiểu** ⇒ `VS0302` (mơ hồ khi gọi).
-- **`async fn` trong trait** chưa hỗ trợ ⇒ `VS0201`.
+- **`async fn` trong trait** đã hỗ trợ (ST-845/ADR-023): `trait Kho: async fn lay(self) -> int`;
+  gọi `await k.lay()` (kể cả qua `dyn`) trả `Task[int]`. Lệch `async` giữa trait và impl ⇒ `VS0412`.
+  `async trait T:` (async trên **khai báo trait**) vẫn là `VS0415`.
 - **`derives Eq` có `float`** hoặc derive trên generic ⇒ `VS0403`; derive `Json` cấm
   `cap`/`Chan`/`Task`/hàm.
 - **Ràng buộc `[T: Trait]` chỉ parse, chưa enforce** — kiểu thiếu impl vẫn qua và gọi

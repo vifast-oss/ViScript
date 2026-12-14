@@ -21,6 +21,7 @@ các bẫy về status/header/cap. Ví dụ dùng mock loopback
 | Nhận một yêu cầu | `http.serve_once` | — | — |
 | Nhận yêu cầu liên tục | `http.serve` | — | — |
 | Dựng đáp cho handler | `http.resp(status, headers, body)` | — | — |
+| Dựng đáp nhị phân | `http.resp_bytes(status, headers, body: bytes)` | — | — |
 
 Mọi hàm nhận URL `str` và trả `Result[_, Error]`; timeout tính bằng **ms** (mặc định 5000).
 
@@ -229,7 +230,7 @@ Bẫy thường gặp:
 ## 8. Server: `http.serve` / `http.serve_once`
 
 Từ `VD-766` (ADR-018), `std.http` có server HTTP/1.1 PA-A: **một yêu cầu một kết nối**, không TLS,
-không keep-alive, không chunked; chạy tuần tự (một client một lúc). Cần `cap[Net]` như `net.listen`;
+không keep-alive, không chunked; nhiều kết nối bằng event loop một luồng (ST-842/ADR-020: client chậm gửi header không chặn client khác; handler vẫn chạy tuần tự). Cần `cap[Net]` như `net.listen`;
 WASI/không host ⇒ trap `VS0604`; lỗi bind ⇒ `Err` dữ liệu.
 
 | Hàm | Việc |
@@ -237,11 +238,13 @@ WASI/không host ⇒ trap `VS0604`; lỗi bind ⇒ `Err` dữ liệu.
 | `http.serve(addr, xu_ly)` | `net.listen(addr)` rồi vòng lặp vô hạn; mỗi kết nối một yêu cầu |
 | `http.serve_once(addr, xu_ly)` | như `serve` nhưng đúng một kết nối rồi `Ok(())` (test/E2E) |
 | `http.resp(status, headers, body)` | dựng `HttpResp` — map literal trộn `int`/map/str không viết trực tiếp được |
+| `http.resp_bytes(status, headers, body)` | như `resp` nhưng thân `bytes` ghi trực tiếp (ảnh/font/wasm; ST-842) |
 | `http.json(status, value)` | như `resp` nhưng `body = json.encode` compact + `Content-Type: application/json` |
 
 Handler nhận map `{method, path, query, headers, body}`: `path` đã tách query + percent-decode,
 `query`/`headers` là `map[str, str]` (header khoá **chữ thường**, trùng thì nối `", "`), `body`
-UTF-8 lossy. Handler trả `HttpResp` (`http.resp`/`http.json`); status ngoài `100..=599` ⇒ 500.
+UTF-8 lossy. Handler trả `HttpResp` (`http.resp`/`http.resp_bytes`/`http.json`); status ngoài `100..=599` ⇒ 500.
+`http.resp_bytes` (ST-842) nhận `bytes` (từ `fs.read_bytes` + `bytes.from_list`) và ghi nguyên byte, không base64; header `X-Vis-Body-Encoding: base64` chỉ còn là legacy cho `http.resp` cũ.
 `http.json(status, value)` (`VD-779`) mã hoá **compact**, tự đặt `Content-Type: application/json`;
 muốn nhiều trường khác kiểu (`bool` + `int`), dựng bản ghi `type KQ derives Json` rồi truyền vào —
 map literal của ViScript phải đồng nhất kiểu.
