@@ -1,0 +1,71 @@
+{
+  "project": "viscript",
+  "round": 166,
+  "head": "c48c9904",
+  "build_id": "R166-viscript-2026-12-14",
+  "tasks": [
+    {
+      "id": "ST-841",
+      "status": "DONE",
+      "commits": ["706549cb"],
+      "gates": ["fast", "vis-diff-100k", "web-build"],
+      "note": "Web 5 ngu: hero cai dat full-width, co emoji, sans-serif, 0 em dash; chan doan runtime da ngu; mini-game en/ja/zh/ko; i18n 108 khoa x 5."
+    },
+    {
+      "id": "ST-841b",
+      "status": "DONE",
+      "commits": ["4c277fef", "bd4c72d6", "4d011ef2"],
+      "gates": ["fast", "web-build"],
+      "note": "Markdown runtime 15 trang guide 5 ngu; chuyen 77 tep vi-du -> content/examples; examples-smoke 256/256; csv-join-smoke 22/22; admin favicon/CSV/rate-limit."
+    },
+    {
+      "id": "ST-841c",
+      "status": "DONE",
+      "commits": ["8e610a39", "d7638e4f"],
+      "gates": ["fast", "web-build"],
+      "note": "Gom nguon tinh vao web/server/static; slug VI tieng Anh; URL sach 301; live 25 trang 200, 97 link noi bo 0 gay/0 .html."
+    },
+    {
+      "id": "ST-841d",
+      "status": "DONE",
+      "commits": ["c48c9904"],
+      "gates": ["fast", "full", "vis-diff-100k", "wasm-390"],
+      "note": "Phat hanh v0.5.1: bump 0.5.0 -> 0.5.1 + cache label v051; tag annotated c48c9904; Release Latest 13 asset; build 4 host + VSIX; smoke Linux/macOS arm64+Rosetta/Windows PASS."
+    }
+  ],
+  "gates": {
+    "fast": "PASS",
+    "full": "PASS (macOS --full + Windows --full tai c48c9904)",
+    "nightly": "—",
+    "note": "gate --fast PASS; macOS --full PASS (nextest 4885 + wasm suite); Windows --full PASS; vis-diff 100k lech 0; vis-targets --wasm 390/390; clippy vis-up net-sig PASS; web-build PASS 5 ngu x 108 khoa."
+  },
+  "sim": {
+    "seeds": 0,
+    "failures": 0,
+    "diff_seeds": [3523158054, 20261115],
+    "note": "VIS_DIFF_N=100000 lech 0; smoke song Linux + macOS arm64 + Rosetta x86_64 + Windows deu vis/visup 0.5.1, interp/VM dung."
+  },
+  "coverage": {
+    "tokens": 0,
+    "fixtures": 566,
+    "note": "examples-smoke 256/256; csv-join-smoke 22/22; i18n web 108 khoa x 5 ngu; 13 asset khop SHA256SUMS 12/12."
+  },
+  "mutants": {
+    "measured": false,
+    "killed": null,
+    "alive": null
+  },
+  "perf": {
+    "baseline": "Khong toi uu hieu nang lat nay.",
+    "host": "Linux x86_64 (ps); macOS arm64/x64 (mps); Windows x64 (psvn)",
+    "note": "VBC1=2, Value 32B, API-STD 419/27, API-CODES 57 giu nguyen; cache label 0.5.1+v051-2026-12-14-web-admin-cleanurls."
+  },
+  "release": {
+    "tag": "v0.5.1",
+    "tag_sha": "c48c99040cfbb58036c894c3bf8e9787ff3ccb79",
+    "assets": 13,
+    "latest": true,
+    "channel_date": "2026-12-14"
+  },
+  "blocked": []
+}
