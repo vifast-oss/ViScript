@@ -11707,3 +11707,28 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   4. Nếu `ST-844c2` không xong trước hạn thì giữ READY, không giả DONE; `ST-844` vẫn REVIEW.
 - **Bằng chứng mở sóng**: branch `plan/async-v2-c2-b2` từ `0c99096d`; test tay hiện tại
   `scope` + `--workers 2` trả `VS0506: tác vụ bị huỷ` sau khi `main` in xong (xem `ST-844b2`).
+
+### VD-880 — Nghiệm thu sóng Async v2 phase B2/C2: `scope` + worker, async closure đầy đủ (Agent 0, 2026-12-14)
+
+- **Bối cảnh**: tiếp `VD-879`; chủ dự án giao Agent 0 làm tới 10:00 JST 2026-12-15. Hai hàng nợ
+  `ST-844b2` (scope + `--workers > 1`) và `ST-844c2` (capture tĩnh/lambda inline/`--tên`) đã xong
+  trên nhánh `plan/async-v2-c2-b2`, có test parity interp ≡ VM.
+- **Kết quả**:
+  1. `ST-844b2` DONE: `Scheduler.scope_huy` + `ap_dung_huy` nuốt outcome task do `scope:` huỷ;
+     `flush_jobs` bỏ job `Huy` chưa gửi; `frame_final_join`/`final_join` chỉ surface lỗi ngoài
+     scope; `Frame.scope_base` của lời gọi lồng giữ scope caller; interp frame dispatch
+     `Value::Task` cho `t.cancel()`. Test `st844b2_scope_worker` 4 ca W=1/2/4.
+  2. `ST-844c2` DONE: `capture_tinh` báo `VS0413` khi ghi capture (cả `spawn f` và lambda inline);
+     `vis_hir::lambda_params` dùng chung tyck/codegen/interp cho `spawn (fn…)(…)` và `--tên`
+     closure (sai/thiếu/thừa/trùng ⇒ `VS0412` tĩnh); closure trong task worker chạy W=1/2/4.
+     Test `st844c2_spawn_closure_ten` 2 ca + `trait_cli` capture/named.
+  3. `ST-844` chốt **DONE**: phase A/B/C đầy đủ, không còn hàng nợ đã biết. `SPEC` §3.2/§3.3/
+     §5.1/§12 và `ADR-022` cập nhật theo ngữ nghĩa đã thi công.
+  4. Giữ bất biến: 0 `unsafe`, 0 dep mới, `Value = 32B`, `VBC1 = 2`, `API-STD = 420/27`,
+     `API-CODES = 57`, `R8 = 37/40`, R1-mềm `fast_exec.rs` 1127.
+  5. **Không tag/Release** trong sóng; không mở Pha 4 trước khi chủ dự án duyệt `R169`.
+- **Bằng chứng**: `./vis-dev gate --fast` PASS tại `eea9c310`/`630d2a0a`; `VIS_DIFF_N=100000
+  ./bin/vis-diff` lệch **0** (100.000 ca, 79,0 s); `clippy --workspace --all-targets -D warnings`
+  PASS; WASI `sem 390/390`, suite 30/30, conformance 404×2; `vis-web-build --apply` PASS; test
+  đích `st844b2_scope_worker` 4/4, `st844c2_spawn_closure_ten` 2/2, `trait_cli` capture/named 2/2,
+  `vm_p4b_cancel_worker_qua_trigger_frame` 1/1. HEAD nghiệm thu `630d2a0a`.
