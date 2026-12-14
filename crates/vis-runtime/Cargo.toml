@@ -13,6 +13,9 @@ description = "Runtime ViScript: scheduler tác vụ, worker pool, builtin/stdli
 [features]
 # **VS3-3b/W5 prototype** (default off): mirror `Value` + `Task(TaskId)` trong worker.
 taskid-proto = []
+# **ST-873 (VD-896)**: CSPRNG Windows qua `ring::rand::SystemRandom` (ring đã có trong Cargo.lock;
+# chỉ bật qua vis-cli default để ma trận cross-check `vis-runtime` vẫn xanh khi không bật).
+windows-csprng = ["dep:ring"]
 
 [dependencies]
 vis-core = { path = "../vis-core" }
@@ -24,3 +27,6 @@ vish-term = { path = "../vish-term" }
 sha2 = { workspace = true }
 # **VD-521** — ngoại lệ dependency duy nhất đã duyệt: regex tuyến tính, 0 unsafe.
 regex-lite = "0.1.9"
+
+[target.'cfg(windows)'.dependencies]
+ring = { workspace = true, optional = true }

@@ -79,6 +79,30 @@ pub(crate) mod fsbytes {
                     span,
                 )
             }
+            // **ST-873 (VD-896)** — API byte thô mới dùng kiểu `bytes` thật thay `list[int]`.
+            StdId::FsReadRaw => {
+                let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+                let host = host
+                    .fs()
+                    .ok_or_else(|| super::super::super::khong_host(ten, span))?;
+                super::super::super::hop_nhat_fs(host.read_bytes(p).map(Value::Bytes), span)
+            }
+            StdId::FsWriteRaw => {
+                let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+                let Value::Bytes(ds) = &args[1] else {
+                    return Err(super::super::super::loi(
+                        format!("`{ten}`: đối số 2 cần `bytes`"),
+                        span,
+                    ));
+                };
+                let host = host
+                    .fs()
+                    .ok_or_else(|| super::super::super::khong_host(ten, span))?;
+                super::super::super::hop_nhat_fs(
+                    host.write_bytes(p, ds).map(|()| Value::Unit),
+                    span,
+                )
+            }
             _ => Err(super::super::super::loi(
                 format!("hàm byte thô không xác định: `{ten}`"),
                 span,

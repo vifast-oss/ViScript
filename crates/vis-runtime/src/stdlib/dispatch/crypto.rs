@@ -29,6 +29,12 @@ fn err_res(msg: String) -> R<Value> {
     Ok(Value::err(Value::ban_ghi_error(msg, None)))
 }
 
+/// **ST-873 (VD-896)** — nền có nguồn CSPRNG thật không: Unix `/dev/urandom`, hoặc Windows khi
+/// bản build bật feature `windows-csprng` (`ring::rand::SystemRandom`). WASI/khác ⇒ `VS0604`.
+fn co_csprng() -> bool {
+    cfg!(unix) || cfg!(all(windows, feature = "windows-csprng"))
+}
+
 /// **ST-731a (VD-765)** — nguồn CSPRNG của HĐH: `/dev/urandom` trên Unix (0 dep, 0 `unsafe`).
 #[cfg(unix)]
 fn doc_ngau_nhien(n: usize) -> std::io::Result<Vec<u8>> {
@@ -39,11 +45,27 @@ fn doc_ngau_nhien(n: usize) -> std::io::Result<Vec<u8>> {
     Ok(out)
 }
 
-#[cfg(not(unix))]
+/// **ST-873 (VD-896)** — Windows: `ring::rand::SystemRandom` (ring đã có trong workspace, 0 dep
+/// mới, 0 `unsafe` trong mã dự án). Feature bật qua `vis-cli` default features.
+#[cfg(all(windows, feature = "windows-csprng"))]
+fn doc_ngau_nhien(n: usize) -> std::io::Result<Vec<u8>> {
+    use ring::rand::SecureRandom;
+    let rng = ring::rand::SystemRandom::new();
+    let mut out = vec![0u8; n];
+    rng.fill(&mut out).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::Other,
+            "ring::rand::SystemRandom không lấy được entropy",
+        )
+    })?;
+    Ok(out)
+}
+
+#[cfg(not(any(unix, all(windows, feature = "windows-csprng"))))]
 fn doc_ngau_nhien(_n: usize) -> std::io::Result<Vec<u8>> {
     Err(std::io::Error::new(
         std::io::ErrorKind::Unsupported,
-        "không có /dev/urandom trên nền này",
+        "không có nguồn CSPRNG của HĐH trên nền này",
     ))
 }
 
@@ -260,7 +282,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             if !(1..=65536).contains(&n) {
                 return err_res(format!("{name}: n phải trong 1..=65536, được {n}"));
             }
-            if !cfg!(unix) {
+            if !co_csprng() {
                 return Err(khong_host(name, span));
             }
             match doc_ngau_nhien(n as usize) {
@@ -273,7 +295,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             if !(1..=65536).contains(&n) {
                 return err_res(format!("{name}: n phải trong 1..=65536, được {n}"));
             }
-            if !cfg!(unix) {
+            if !co_csprng() {
                 return Err(khong_host(name, span));
             }
             match doc_ngau_nhien(n as usize) {
@@ -282,7 +304,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
         }
         StdId::CryptoUuidV4 => {
-            if !cfg!(unix) {
+            if !co_csprng() {
                 return Err(khong_host(name, span));
             }
             match doc_ngau_nhien(16) {

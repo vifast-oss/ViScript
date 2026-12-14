@@ -197,6 +197,12 @@ impl<'a> Lowerer<'a> {
         }
         if self.command_mode() {
             // ST-18 (VD-22 pha 2): `.vish`/`cmd { … }` hạ xuống **cùng HIR** — `cmd_lower`.
+            // **ST-873 (VD-896)**: bản ghi dựng sẵn (`Error`/`RowSet`/`Span`/`ProcOut`) phải nằm
+            // **trước** prelude `.vish` (`FileEntry`/`FileEntryLong`/`ProcEntry`) để `RecId`
+            // 0..=3 ổn định khớp `Ty::sang_type()` (trước đây prelude chiếm 0..=2 rồi builtins
+            // thành 3..=5, làm `ProcOut`/`Error` lệch kiểu trên `.vish`).
+            self.declare_builtins();
+            self.declare_kieu_dung_san();
             // ST-40a: prelude bản ghi **chỉ** cho chế độ lệnh, đăng ký **trước** khi hạ item để
             // `type FileEntry` của người dùng trùng tên bị `VS0302`.
             let prelude = self.dang_ky_prelude();
@@ -493,6 +499,7 @@ impl<'a> Lowerer<'a> {
                     | "SqlValue"
                     | "RowSet"
                     | "Span"
+                    | "ProcOut"
             )
             && self
                 .symbols
@@ -609,7 +616,10 @@ impl<'a> Lowerer<'a> {
     /// làm **tiền tố ctor** (`Json.Arr(…)`, `SqlValue.Integer(…)`) dưới `NamePolicy::Strict` —
     /// `maybe_enum_lit` sẽ phân giải tiếp. Tên **trần** vẫn đi đường cũ.
     pub(crate) fn la_ten_kieu_dung_san(&self, name: &str) -> bool {
-        if !matches!(name, "Json" | "SqlValue" | "Error" | "RowSet" | "Span") {
+        if !matches!(
+            name,
+            "Json" | "SqlValue" | "Error" | "RowSet" | "Span" | "ProcOut"
+        ) {
             return false;
         }
         self.enum_names.iter().any(|(n, _)| n == name)

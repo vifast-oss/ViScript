@@ -286,6 +286,7 @@ pub(crate) mod chung {
             // là kiểu **trả** của `sqlite.database_list`.
             | Ty::ListRowSet
             | Ty::ResultListRowSetErr
+            | Ty::ResultProcOutErr
             // **VD-270 (fsbytes)**: `Result[list[int], Error]` là kiểu **trả** của `fs.read_bytes`.
             | Ty::ResultListIntErr
             // **Sóng 123 (VD-520)**: `Result[list[list[str]], Error]` là kiểu **trả** của `csv.parse`.
@@ -315,6 +316,7 @@ pub(crate) mod chung {
             // **VD-241**: `SqlValue` tham số (chưa dùng ở vị trí đối số)/`RowSet` — kiểm runtime nếu đi qua.
             Ty::SqlValue => matches!(a.as_enum(), Some((e, _, _)) if e == "SqlValue"),
             Ty::RowSet => matches!(a.as_record(), Some(r) if r.name == "RowSet"),
+            Ty::ProcOut => matches!(a.as_record(), Some(r) if r.name == "ProcOut"),
             // **VD-267**: `never` chỉ là kiểu **trả** của builtin trần — không kiểm đối số.
             Ty::Never => true,
             // **ST-516 S2**: biến thể mới chỉ dùng ở bảng method lõi (chưa vào

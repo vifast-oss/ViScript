@@ -102,6 +102,11 @@ pub enum Ty {
     /// (`std.sqlite.database_list`). Theo mẫu [`Ty::ResultRowSetErr`]: giữ đúng cả lớp `list` lẫn
     /// lớp `Result`.
     ResultListRowSetErr,
+    /// **ST-873 (VD-896)** — bản ghi dựng sẵn `ProcOut { code: int, stdout: str, stderr: str }`
+    /// (`RecId(3)` sau `Error`/`RowSet`/`Span`), trả bởi `proc.run_out`/`run_with_out`.
+    ProcOut,
+    /// **ST-873 (VD-896)** — `Result[ProcOut, Error]`.
+    ResultProcOutErr,
     /// **Sóng 123 (VD-520)** — `Result[list[list[str]], Error]` (`std.csv.parse`).
     /// Biểu diễn dưới là `list[list[str]]`; thêm biến riêng để tên hiển thị đúng lớp.
     ResultListListStrErr,
@@ -217,6 +222,12 @@ impl Ty {
             // **VD-270 (sqlite-database-list)** — `Result[list[RowSet], Error]`.
             Ty::ResultListRowSetErr => Type::Result(
                 Box::new(Ty::ListRowSet.sang_type()),
+                Box::new(Self::Error.sang_type()),
+            ),
+            // **ST-873 (VD-896)** — bản ghi dựng sẵn `ProcOut` (`RecId(3)` sau Error/RowSet/Span).
+            Ty::ProcOut => Type::Record(crate::ty::RecId(3)),
+            Ty::ResultProcOutErr => Type::Result(
+                Box::new(Ty::ProcOut.sang_type()),
                 Box::new(Self::Error.sang_type()),
             ),
             // **Sóng 123 (VD-520)** — `Result[list[list[str]], Error]` (`std.csv.parse`).
@@ -359,6 +370,9 @@ impl Ty {
             // **VD-270 (sqlite-database-list)**
             Ty::ListRowSet => "list[RowSet]",
             Ty::ResultListRowSetErr => "Result[list[RowSet], Error]",
+            // **ST-873 (VD-896)**
+            Ty::ProcOut => "ProcOut",
+            Ty::ResultProcOutErr => "Result[ProcOut, Error]",
             Ty::ResultListListStrErr => "Result[list[list[str]], Error]",
             Ty::ResultMapStrErr => "Result[map[str, str], Error]",
             Ty::ResultMapStrIntErr => "Result[map[str, int], Error]",
@@ -454,6 +468,8 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultRowSetErr => "Result[RowSet, Error]".to_string(),
         Ty::ListRowSet => "list[RowSet]".to_string(),
         Ty::ResultListRowSetErr => "Result[list[RowSet], Error]".to_string(),
+        Ty::ProcOut => "ProcOut".to_string(),
+        Ty::ResultProcOutErr => "Result[ProcOut, Error]".to_string(),
         Ty::ResultListListStrErr => "Result[list[list[str]], Error]".to_string(),
         Ty::ResultMapStrErr => "Result[map[str, str], Error]".to_string(),
         Ty::ResultMapStrIntErr => "Result[map[str, int], Error]".to_string(),

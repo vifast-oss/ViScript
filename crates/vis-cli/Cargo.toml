@@ -46,7 +46,7 @@ release-bins = ["vis"]
 # test tích hợp (`rusqlite`, `rustls`, `tokio`, `h2`, `mio`, `rustix`, `ring`, `http`,
 # `bytes`) nằm ở `[dev-dependencies]` bên dưới cho tới khi `ST-310e` chuyển suite về đúng crate.
 [features]
-default = ["sqlite", "tls", "pkg-sig", "http2", "async-h2"]
+default = ["sqlite", "tls", "pkg-sig", "http2", "async-h2", "vis-runtime/windows-csprng"]
 sqlite = ["vis-host-native/sqlite"]
 tls = ["vis-host-native/tls"]
 pkg-sig = ["vis-pkg/pkg-sig"]

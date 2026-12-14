@@ -94,7 +94,7 @@ impl<'a> Lowerer<'a> {
             // Error/RowSet ⇒ id ổn định. Tệp này phải **dựng lại bảng tên** của chính nó (mỗi tệp
             // một `Lowerer`), nếu không tên dựng sẵn chỉ tra được trong tệp đầu.
             const BUILTIN_ENUMS: [&str; 2] = ["Json", "SqlValue"];
-            const BUILTIN_RECS: [&str; 3] = ["Error", "RowSet", "Span"];
+            const BUILTIN_RECS: [&str; 4] = ["Error", "RowSet", "Span", "ProcOut"];
             for (i, e) in self.tbl.enums().iter().enumerate() {
                 if !BUILTIN_ENUMS.contains(&e.name.as_str()) {
                     continue;
@@ -353,6 +353,38 @@ impl<'a> Lowerer<'a> {
             anonymous: false,
         });
         self.rec_names.push(("Span".into(), span_rec_id));
+        // --- **ST-873 (VD-896)** — bản ghi dựng sẵn `ProcOut`: `code: int, stdout: str, stderr: str`.
+        // Đặt SAU `Span` để giữ nguyên `RecId(0..=2)` đã đóng băng; `Ty::ProcOut` = `RecId(3)`.
+        let procout_id = RecId(self.tbl.recs().len() as u32);
+        // Trên `.vis` (không prelude): RecId(3) ổn định sau Error/RowSet/Span. Trên `.vish`,
+        // `declare_kieu_dung_san` được gọi trước `dang_ky_prelude` nên cũng giữ RecId(3).
+        debug_assert_eq!(procout_id, RecId(3), "ProcOut phải có RecId 3 ổn định");
+        self.tbl.push_rec(RecDef {
+            name: Some("ProcOut".into()),
+            fields: vec![
+                FieldDef {
+                    name: "code".into(),
+                    ty: Type::Int,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "stdout".into(),
+                    ty: Type::Str,
+                    span: span0,
+                    has_default: false,
+                },
+                FieldDef {
+                    name: "stderr".into(),
+                    ty: Type::Str,
+                    span: span0,
+                    has_default: false,
+                },
+            ],
+            span: span0,
+            anonymous: false,
+        });
+        self.rec_names.push(("ProcOut".into(), procout_id));
         // ST-410d: trait Error đã được dựng trước khi biết id thật (trường hợp .vish).
         self.declare_builtin_traits();
     }

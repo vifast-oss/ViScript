@@ -20,6 +20,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::FsModified
         | StdId::FsRead
         | StdId::FsReadBytes
+        | StdId::FsReadRaw
         | StdId::FsReadJson
         | StdId::FsReadLines
         | StdId::FsReadLink
@@ -32,6 +33,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::FsWalk
         | StdId::FsWrite
         | StdId::FsWriteBytes
+        | StdId::FsWriteRaw
         | StdId::FsWriteJson
         | StdId::FsWriteLines
         | StdId::HttpGet

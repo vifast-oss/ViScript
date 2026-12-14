@@ -110,6 +110,14 @@ impl<'a> Checker<'a> {
                             .unwrap_or(vis_hir::ty::RecId(2)),
                     );
                 }
+                // **ST-873 (VD-896)** — bản ghi dựng sẵn `ProcOut` (`RecId(3)` sau Error/RowSet/Span).
+                "ProcOut" => {
+                    return Type::Record(
+                        self.types
+                            .rec_by_name("ProcOut")
+                            .unwrap_or(vis_hir::ty::RecId(3)),
+                    );
+                }
                 _ => {}
             }
         }

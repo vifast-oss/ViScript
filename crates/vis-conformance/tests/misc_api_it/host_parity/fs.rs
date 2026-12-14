@@ -65,6 +65,13 @@ fn main():
                 Ok(xs): print("write_bytes-noi-dung=" + str(xs == [68, 69]))
                 Err(e): print("write_bytes-doc loi=" + e.message)
         Err(e): print("write_bytes loi=" + e.message)
+    match fs.write_raw(d + "/raw.bin", b"hi"):
+        Ok(_):
+            print("write_raw ok")
+            match fs.read_raw(d + "/raw.bin"):
+                Ok(bs): print("read_raw=" + str(bs == b"hi"))
+                Err(e): print("read_raw-doc loi=" + e.message)
+        Err(e): print("write_raw loi=" + e.message)
     match fs.write_json(d + "/w.json", {"a": 1, "b": 2}):
         Ok(_):
             print("write_json ok")
@@ -260,8 +267,8 @@ fn fs_20_ham_parity_tren_tempdir() {
     // Không có `link.txt` trên Windows ⇒ `walk` ít hơn đúng 1 mục.
     // `fs.walk` bỏ symlink trên **mọi** nền tảng ⇒ `link.txt` không được đếm; fixture còn
     // đúng 10 mục ở cả Unix lẫn Windows (R-Win2 phát hiện kỳ vọng 9 cũ sai), cộng `w.json`
-    // do ca `write_json` tạo ⇒ 11.
-    let walk_n = 11;
+    // do ca `write_json` tạo và `raw.bin` do ca `write_raw` tạo ⇒ 12.
+    let walk_n = 12;
     let mong = format!(
         "exists-a=true\n\
          exists-x=false\n\
@@ -277,6 +284,8 @@ fn fs_20_ham_parity_tren_tempdir() {
          write-noi-dung=true\n\
          write_bytes ok\n\
          write_bytes-noi-dung=true\n\
+         write_raw ok\n\
+         read_raw=true\n\
          write_json ok\n\
          read_json=true\n\
          append ok\n\

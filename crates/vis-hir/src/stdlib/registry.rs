@@ -123,6 +123,9 @@ std_registry! {
     FsCanonicalize => "fs.canonicalize": [Ty::Str] -> Ty::ResultStrStr,
     FsReadBytes => "fs.read_bytes": [Ty::Str] -> Ty::ResultListIntErr,
     FsWriteBytes => "fs.write_bytes": [Ty::Str, Ty::List(&Ty::Int)] -> Ty::ResultUnitStr,
+    // ----- ST-873 (VD-896): API byte thô dùng `bytes` thật -----
+    FsReadRaw => "fs.read_raw": [Ty::Str] -> Ty::ResultBytesErr,
+    FsWriteRaw => "fs.write_raw": [Ty::Str, Ty::Bytes] -> Ty::ResultUnitStr,
     // ----- std.list -----
     ListIsEmpty => "list.is_empty": [Ty::List(&Ty::Var(0))] -> Ty::Bool,
     ListSort => "list.sort": [Ty::List(&Ty::Var(0))] -> Ty::List(&Ty::Var(0)),
@@ -402,6 +405,8 @@ std_registry! {
     // ----- std.proc (Sóng 126, VD-523) -----
     ProcRun => "proc.run": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultMapStrErr,
     ProcRunWith => "proc.run_with": [Ty::Str, Ty::ListStr, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultMapStrErr,
+    ProcRunOut => "proc.run_out": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultProcOutErr,
+    ProcRunWithOut => "proc.run_with_out": [Ty::Str, Ty::ListStr, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultProcOutErr,
     ProcPid => "proc.pid": [] -> Ty::Int,
     ProcExit => "proc.exit": [Ty::Int] -> Ty::Never,
     // ----- std.bytes (Sóng 131, VD-528) -----

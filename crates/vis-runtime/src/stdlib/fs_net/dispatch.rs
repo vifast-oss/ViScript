@@ -244,7 +244,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::FsCurrentDir => fscurrentdir::goi(host, name, args, span),
         // **VD-270 (fsbytes)**: byte thô `list[int]` — helper riêng (R1), cùng một ngữ nghĩa cho
         // interp ↔ VM; lỗi dữ liệu ⇒ `Err(Error)`, ngoài cap ⇒ `VS0604` qua `FsGuard`.
-        StdId::FsReadBytes | StdId::FsWriteBytes => fsbytes::goi(host, id, args, span),
+        StdId::FsReadBytes | StdId::FsWriteBytes | StdId::FsReadRaw | StdId::FsWriteRaw => {
+            fsbytes::goi(host, id, args, span)
+        }
         // ----- std.net (ST-63, VD-100/VD-105) — **chỉ qua `Host::net`**, không OS trong crate này.
         // Thiếu host ⇒ `VS0604`; lỗi mạng ⇒ `Err(str)` (dữ liệu, **không** trap). -----
         StdId::NetConnect | StdId::NetConnectTimeout => {

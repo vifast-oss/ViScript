@@ -904,6 +904,7 @@ name = "vis-runtime"
 version = "0.6.0"
 dependencies = [
  "regex-lite",
+ "ring",
  "sha2",
  "vis-core",
  "vis-diag",

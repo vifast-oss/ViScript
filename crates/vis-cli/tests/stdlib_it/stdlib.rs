@@ -83,11 +83,6 @@ fn std_70_ca_qua_binary() {
     assert_eq!(ds.len(), 89, "phải đủ 89 ca `test/std`");
     let mut sai = Vec::new();
     for p in &ds {
-        // **ST-00**: host Windows chưa có CSPRNG (`std.crypto.random_bytes` trap `VS0604`);
-        // đây là khoảng trống host đã biết, không phải hồi quy CLI — bỏ ca này trên Windows.
-        if cfg!(windows) && p.file_name().and_then(|n| n.to_str()) == Some("crypto_random.vis") {
-            continue;
-        }
         let k = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
         let want = std::fs::read_to_string(p.with_extension("out"))
             .unwrap_or_else(|e| panic!("thiếu .out cho {}: {e}", p.display()));

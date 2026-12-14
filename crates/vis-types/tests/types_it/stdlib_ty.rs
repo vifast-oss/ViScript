@@ -61,9 +61,10 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     assert_eq!(
         FUNCS.len(),
         // ST-793/VD-827: 417→419 (`list.min_max`, `map.values_sorted`); ST-842/VD-875: 419→420
-        // (`http.resp_bytes`).
-        420,
-        "bảng chữ ký phải đủ 420 hàm (ST-842: http.resp_bytes)"
+        // (`http.resp_bytes`); ST-873/VD-896: 420→424 (`fs.read_raw`, `fs.write_raw`,
+        // `proc.run_out`, `proc.run_with_out`).
+        424,
+        "bảng chữ ký phải đủ 424 hàm (ST-873/VD-896)"
     );
 }
 
@@ -1316,4 +1317,33 @@ fn sqlite_index_exists_kieu_str_str_va_result_bool() {
         "`sqlite.index_exists`: hạ kiểu trả"
     );
     assert_eq!(f.ret.ten(), "Result[bool, Error]");
+}
+
+#[test]
+fn fs_read_raw_write_raw_va_proc_out_kieu_dung() {
+    let r = sig_of("fs.read_raw").expect("fs.read_raw");
+    assert_eq!(r.params, &[Ty::Str]);
+    assert_eq!(r.ret, Ty::ResultBytesErr);
+    assert_eq!(
+        r.ret.sang_type(),
+        Type::Result(Box::new(Type::Bytes), Box::new(Ty::Error.sang_type()))
+    );
+    let w = sig_of("fs.write_raw").expect("fs.write_raw");
+    assert_eq!(w.params, &[Ty::Str, Ty::Bytes]);
+    assert_eq!(w.ret, Ty::ResultUnitStr);
+    let ro = sig_of("proc.run_out").expect("proc.run_out");
+    assert_eq!(ro.params, &[Ty::Str, Ty::ListStr, Ty::Str]);
+    assert_eq!(ro.ret, Ty::ResultProcOutErr);
+    assert_eq!(
+        ro.ret.sang_type(),
+        Type::Result(
+            Box::new(Type::Record(vis_hir::ty::RecId(3))),
+            Box::new(Ty::Error.sang_type())
+        )
+    );
+    assert_eq!(Ty::ProcOut.ten(), "ProcOut");
+    assert_eq!(Ty::ResultProcOutErr.ten(), "Result[ProcOut, Error]");
+    let rw = sig_of("proc.run_with_out").expect("proc.run_with_out");
+    assert_eq!(rw.params.len(), 5);
+    assert_eq!(rw.ret, Ty::ResultProcOutErr);
 }

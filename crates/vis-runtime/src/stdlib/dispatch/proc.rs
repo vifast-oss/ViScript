@@ -8,6 +8,7 @@
 //! hoặc bị `cap[Proc]` từ chối ⇒ trap `VS0604` theo mẫu `exec.complete`.
 
 use super::super::*;
+use vis_core::host::KetQua;
 
 pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
@@ -52,7 +53,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             host.exit_now(code as i32);
             Ok(Value::Unit)
         }
-        StdId::ProcRunWith => {
+        StdId::ProcRunWith | StdId::ProcRunWithOut => {
             if host.sched().borrow().frame.enabled {
                 return Ok(Value::err(Value::ban_ghi_error(
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
@@ -85,13 +86,57 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 env.push((k.clone(), v.clone()));
             }
             let cwd = if cwd.is_empty() { None } else { Some(cwd) };
-            ket_qua(
-                host.ngoai_day_du_with(cmd, &ds, stdin, cwd, &env, span),
-                name,
-                span,
-            )
+            let r = host.ngoai_day_du_with(cmd, &ds, stdin, cwd, &env, span);
+            if id == StdId::ProcRunWithOut {
+                ket_qua_out(r, name, span)
+            } else {
+                ket_qua(r, name, span)
+            }
+        }
+        // **ST-873 (VD-896)** — bản record `ProcOut { code: int, stdout: str, stderr: str }`.
+        StdId::ProcRunOut => {
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+                    None,
+                )));
+            }
+            let cmd = chuoi(name, &args[0], 0, span)?;
+            let argv = danh_sach(name, &args[1], 1, span)?;
+            let mut ds = Vec::with_capacity(argv.len());
+            for (i, v) in argv.iter().enumerate() {
+                let Value::Str(s) = v else {
+                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
+                };
+                ds.push(s.clone());
+            }
+            let stdin = chuoi(name, &args[2], 2, span)?;
+            ket_qua_out(host.ngoai_day_du(cmd, &ds, stdin, span), name, span)
         }
         _ => unreachable!("dispatch::proc::goi chỉ nhận StdId::ProcRun*"),
+    }
+}
+
+/// **ST-873 (VD-896)** — dựng record `ProcOut { code, stdout, stderr }` (kiểu tĩnh chặt hơn map
+/// chuỗi cũ: `code` là `int`, không còn `ok` chuỗi; `code == 0` tương đương `ok`).
+fn proc_out(kq: KetQua) -> Value {
+    Value::record(
+        "ProcOut",
+        vec![
+            ("code".into(), Value::Int(i64::from(kq.code))),
+            ("stdout".into(), Value::Str(kq.stdout)),
+            ("stderr".into(), Value::Str(kq.stderr)),
+        ],
+    )
+}
+
+fn ket_qua_out(r: Option<Result<KetQua, Abort>>, name: &str, span: Span) -> R<Value> {
+    match r {
+        None => Err(khong_host(name, span)),
+        Some(Ok(kq)) => Ok(Value::ok(proc_out(kq))),
+        Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
+        Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
+        Some(Err(other)) => Err(other),
     }
 }
 

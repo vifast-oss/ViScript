@@ -98,7 +98,8 @@ fn quet_dispatcher(src: &str, ten: &[&str]) -> Result<(usize, Vec<bool>), String
 /// việc xoá nhánh dispatch của một id.
 #[test]
 fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
-    // Số thật: **420** (ST-842/VD-875 thêm `http.resp_bytes`; ST-793/VD-827 thêm `list.min_max` + `map.values_sorted`;
+    // Số thật: **424** (ST-873/VD-896 thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`,
+    // `proc.run_with_out`; ST-842/VD-875 thêm `http.resp_bytes`; ST-793/VD-827 thêm `list.min_max` + `map.values_sorted`;
     // ST-774a/VD-808 thêm `list.dedup` lên 417; ST-762a/VD-796 lên 416 với
     // `fs.replace`; trước đó ST-759a/VD-793 lên 415 với
     // `str.escape_html`, ST-745a/VD-779 lên 414 với `http.json`, ST-734a/VD-768 lên 413 với
@@ -107,11 +108,11 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     // `agent/API-STD.txt`; không sửa lặng lẽ.
     assert_eq!(
         StdId::COUNT,
-        420,
-        "StdId::COUNT (số hàm std.* tại VD-875: http.resp_bytes)"
+        424,
+        "StdId::COUNT (số hàm std.* tại VD-896: fs.read_raw/write_raw + proc.run_out/run_with_out)"
     );
-    assert_eq!(FUNCS.len(), 420, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 420, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 424, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 424, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();

@@ -241,9 +241,12 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CsvColumn => {
             dispatch::csv::goi(id, args, span)
         }
-        id @ (StdId::ProcRun | StdId::ProcRunWith | StdId::ProcPid | StdId::ProcExit) => {
-            dispatch::proc::goi(host, id, args, span)
-        }
+        id @ (StdId::ProcRun
+        | StdId::ProcRunWith
+        | StdId::ProcRunOut
+        | StdId::ProcRunWithOut
+        | StdId::ProcPid
+        | StdId::ProcExit) => dispatch::proc::goi(host, id, args, span),
         StdId::RegexIsValid
         | StdId::RegexEscape
         | StdId::RegexIsMatch
@@ -260,7 +263,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::FsCurrentDir | StdId::FsRename | StdId::FsReplace | StdId::FsWalk
         | StdId::FsGlob | StdId::FsSize | StdId::FsModified | StdId::FsIsFile | StdId::FsIsDir
         | StdId::FsIsSymlink | StdId::FsReadLink | StdId::FsCanonicalize
-        | StdId::FsReadBytes | StdId::FsWriteBytes | StdId::FsRemoveDir
+        | StdId::FsReadBytes | StdId::FsWriteBytes | StdId::FsReadRaw | StdId::FsWriteRaw
+        | StdId::FsRemoveDir
         | StdId::FsRemoveAll | StdId::FsReadJson
         | StdId::FsWriteJson | StdId::FsWriteLines | StdId::FsCopyAll | StdId::NetConnect
         | StdId::NetConnectTimeout | StdId::NetRead | StdId::NetWrite
