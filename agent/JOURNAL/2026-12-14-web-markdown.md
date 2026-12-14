@@ -42,3 +42,18 @@
 - Admin/login có favicon SVG + PNG 192 + apple-touch-icon; CSV bọc RFC 4180 và chặn
   formula injection; live export 316 hàng.
 - Deploy `build-20261214154553`; gate --fast PASS.
+
+## Cấu trúc static + URL sạch (cuối ngày)
+
+- Gom nguồn tĩnh vào `web/server/static/` (HTML/CSS/JS, brand, vendor, guide, 4 ngữ,
+  `content/` markdown + examples, examples*.json, playground.json); `web/` còn
+  `server/` + `dist/`. `vis-web-build` đọc static, ghi dist; deploy không ship static.
+- VI dùng slug tiếng Anh như 4 ngữ: `getting-started`, `common-errors`, `reference`
+  (kèm `reference.js`); bỏ toàn bộ `bat-dau-nhanh`/`loi-thuong-gap`/`tra-cuu` khỏi web.
+- URL sạch: link/canonical/hreflang/sitemap bỏ `.html` và `/index.html`; server 301
+  URL cũ một lần (kể cả slug VI cũ), giữ query; `/en` -> `/en/`; resolver thử `.html`.
+- Deploy `build-20261214160401`: live 25 trang 5 ngữ 200, 301 đúng cho `.html`/
+  `/index`/slug cũ, 97 link nội bộ 0 gãy/0 `.html`, 0 link ngoài thiếu `target`,
+  editor tour + mini-game + reference filter + admin 200.
+- Cổng: `vis-web-build --apply` PASS; gate --fast PASS; examples-smoke 256/256;
+  csv-join 22/22; cli_it 7/7; `vis test util.vis` 3/3; vis-docs-check OK.

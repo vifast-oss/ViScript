@@ -11545,3 +11545,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   mini-game chạy WASM thật, manifest `application/manifest+json`.
 - **Tiếp theo**: chỉ chuyển `reference`/`mini-game` nếu thêm directive có kiểm soát; còn lại
   theo dõi live và không tag khi chưa có xác nhận của chủ dự án.
+
+### VD-873 — Gom web vào `web/server/static`, slug VI tiếng Anh, URL sạch (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: sau `VD-872`, nguồn tĩnh còn rải ở `web/{html,css,js,en,ja,...}` và
+  `web/content`; URL công khai còn `.html`/`/index.html`, slug VI khác slug 4 ngữ.
+- **Quyết định**:
+  1. Gom toàn bộ nguồn tĩnh vào `web/server/static/`: HTML/CSS/JS, `brand/`, `vendor/`,
+     `guide/`, `en/ja/zh/ko/`, `content/` (markdown + examples), `examples*.json`,
+     `playground.json`. `web/` chỉ còn `server/` và `dist/`. Build đọc static và ghi
+     `web/dist`; deploy không ship `server/static` vì `dist/` đã có bản build.
+  2. Thống nhất slug tiếng Anh cho cả 5 ngữ: `getting-started`, `common-errors`,
+     `reference` (VI đổi từ `bat-dau-nhanh`/`loi-thuong-gap`/`tra-cuu`; `reference.js`).
+  3. URL sạch: bỏ `.html` và `/index.html` khỏi link nội bộ, canonical, hreflang,
+     sitemap; server trả `301` một lần cho URL cũ (kể cả slug VI cũ), giữ query;
+     `/en` -> `/en/`; static resolver thử `<path>.html`.
+  4. `content.vis`, `ssr.vis`, `lang-detect.js` hiểu path sạch; build kiểm link sạch
+     bằng cách thử `.html`/`index.html`; mọi trang 5 ngữ dùng cùng slug.
+- **Bằng chứng**: `./vis-dev gate --fast` PASS; `vis-web-build --apply` PASS;
+  `examples-smoke` 256/256; `csv-join-smoke` 22/22; `cli_it` 7/7; `vis test util.vis`
+  3/3; live `build-20261214160401`: 25 trang 5 ngữ 200, 301 đúng cho `.html`/`/index`/
+  slug cũ, 97 link nội bộ 0 gãy và 0 `.html`, 0 link ngoài thiếu `target`/`noopener`,
+  editor tour + mini-game + reference filter chạy, admin 200.
+- **Tiếp theo**: giữ redirect 301 vĩnh viễn; khi thêm trang mới chỉ dùng URL sạch.
