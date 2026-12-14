@@ -11980,3 +11980,71 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 5. Bước kế: Pha 4 (`ST-846..856`) tiếp tục chờ chủ dự án duyệt; nếu còn thời gian trước mốc
    10:00 JST, cân nhắc tối ưu nhỏ tiếp theo qua cặp subagent (`VD-511`) với tiêu chí ≥5%,
    hồi quy ≤2%, stdout sha không đổi.
+
+### VD-890 — Sóng Pha 7 bổ sung `ST-866..867`: `set_ops` gộp vòng while + `fib_rec` guard/self-call (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: sau `R173`/`VD-889`, chủ dự án cho tiếp tục tối ưu tới 10:00 JST; mở nhánh
+  `plan/perf-st866` từ `5ed8a9dc` (`main`). Cặp đối chiếu bắt buộc (`VD-511`): `ST-866a` Muse
+  `ses_d8a2772c5ffeIfD8Pig6CdVITt` + Iceman `ses_d8a2772c4ffeLSM9t69ACBHLhn`
+  (`/tmp/opencode/perf-st866a-{muse,iceman}.md`); `ST-867a` Muse `ses_d8a2772c3ffeNq3g792v22c7wv`
+  + Iceman `ses_d8a2772c1ffebu64qdC68A1yLh` (`/tmp/opencode/perf-st867a-{muse,iceman}.md`).
+- **ST-866 (`48bd71af`) — `set_ops`**:
+  - `ST-866a`: Muse đề xuất P1 chuyên biệt Int trong `insert`/`contains` (2–5%) + P2a gộp vòng
+    add 13 lệnh + P2b gộp vòng has 18 lệnh (ước tính tổng 11–18%); Iceman đồng thuận hướng gộp
+    vòng add + chuyên biệt Int, NO-GO vòng has lúc đầu (rủi ro nhánh skip). Phiên chính thử P1
+    trước: A/B +0,5% (không đạt) ⇒ **bỏ P1** theo ngưỡng; làm P2a (`SetAddIncLoop`, limit
+    local/const) ⇒ đo −11,9% driver; sau đó thêm P2b (`SetHasIncCountLoop`, hit/miss
+    `w_hit`/`w_miss` riêng, nhánh miss không đọc `count`) ⇒ tổng −16..−20%.
+  - Phát hiện `FastOp` enum phình 32→40 B do `Option<i64>` của P2b làm `fib_rec` +4,65%,
+    `sieve` +2,4% (copy enum mỗi dispatch); nén `SetHasIncCountLoop` dùng `limit: u16` sentinel
+    `u16::MAX` + `limit_const: i64` (bỏ `Option`) ⇒ enum trở lại ≤32 B, hồi quy về nhiễu; thêm
+    test khoá `size_of::<FastOp>() <= 32`.
+  - Matcher trong `mau_vong_lap.rs` trước mẫu nhỏ; helper `#[inline(never)]` trong `fast_ops.rs`
+    commit từng vòng đúng steps/w (13+4; 18/13/4 hit/miss/exit), bail trước mọi ghi khi sai
+    kiểu/tràn `idx`/`count`/thiếu fuel-budget-deadline/`has_writeback`/`has_loop_ends` để đường
+    chuẩn giữ trap/Span byte-exact. Test 2 unit matcher/exec (local/const, sai kiểu, miss không
+    đọc count, tràn count) + 1 ca parity interp≡VM set lớn trong `stdlib_diff`.
+  - Kết quả driver 15 mẫu ×3 vòng: `set_ops` **0,336→0,270 ms (−19,6%)**; `fast_ops.rs` 994
+    dòng, `fast_exec.rs` 931 dòng; stdout sha `676cb2df…` không đổi.
+- **ST-867 (`2d2bd0b4`) — `fib_rec`**:
+  - `ST-867a`: Muse đề xuất Tier-1 gộp lá `Cmp+RetLocal` + chaining `BinAddRet` + truncate Frame;
+    Iceman đồng thuận Patch A rồi B entry `guard → ret OR self-call` (ước tính B 8–20%). Phiên
+    chính thử A (`CmpLocalConstJumpFalseRetLocal`, -3,5..4,4% driver) rồi thêm P2 chaining+P3
+    truncate ⇒ **hồi quy** (`fib_rec` -0,7% do `fast_exec` phình + icache) nên **bỏ P2/P3**
+    và thay A bằng B `CmpLocalConstRetLocalOrCallSub1` (shape 11 lệnh `if n < c { return n } else
+    ... f(n - 1) ...`, nhánh true 6 lệnh `w_true`, nhánh false 8 lệnh `w_false` = cmp+call sub 1,
+    `in_edges` thủ công 2 cạnh nội bộ vào pc+7, giữ nguyên semantics `CallLocalSubConst`).
+  - Test unit matcher + exec nhánh base/đệ quy (`fastop_so_hoc`) + ca parity interp≡VM `fib(10)`
+    trong `stdlib_diff`; `fast_exec.rs` 991 dòng (<995 `goi.rs`); `FastOp` vẫn ≤32 B.
+  - Kết quả driver 15 mẫu ×3 vòng: `fib_rec` **20,453→18,296 ms (−10,5%, 0,90× Python)**; đo
+    xen kẽ 41 lượt −12,8%; stdout sha `06ef84e1…` không đổi.
+- **Benchmark 12 bài cuối sóng** (2 vòng driver đảo chiều base/new, `/tmp/opencode/r174-{b1,b2,n1,n2}.json`,
+  baseline `vis-r173` vs `vis-st867b`): **9/12 bài thắng Python runtime** (thêm `fib_rec` 0,90×);
+  `fib_rec` −11,1%, `set_ops` −18,8%, `str_transform` −3,1%, `sieve` −2,4%, `map_lookup` −1,8%,
+  `sha256_hash` −1,7%, `str_concat` −0,8%, `stream_pipeline` −0,5%; `json_roundtrip` +0,2%,
+  `fib_iter` +0,3%, `sort_records` +1,5%, `map_build` 0% (lượng tử) — **không hồi quy >2%**
+  (xoay vòng 25 lượt xác nhận `sieve` +0,11%, `sort_records` −2,14%, `stream_pipeline` −0,52%,
+  `str_concat` −0,59%, `sha256_hash` −1,53%); stdout sha **12/12 không đổi**.
+- **Bằng chứng**: `./vis-dev gate --fast` PASS (`/tmp/opencode/st867-gate.log`);
+  `cargo clippy --workspace --all-targets -- -D warnings` PASS (`/tmp/opencode/r174-clippy.log`);
+  `VIS_DIFF_N=100000 ./bin/vis-diff` lệch **0** (seed `3523158054`, 79,5 s); WASI sem **390/390**,
+  suite 30/30, conformance 404×2; `bin/vis-web-build --apply` PASS (wasm gzip-9 1.755.945 B).
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, `VBC1 VERSION = 2`, `API-STD = 420/27`,
+  `API-CODES = 57`, `R8 = 37/40`, R1-mềm **0 mục**, max `src/` 995 dòng (`goi.rs`),
+  `fast_ops.rs` 994, `fast_exec.rs` 991.
+
+### VD-891 — Nghiệm thu `R174`: sóng Pha 7 bổ sung `ST-866..867` (Agent 0, 2026-12-15)
+
+1. Chốt `ST-866`, `ST-867` **DONE** trên nhánh `plan/perf-st866`; merge `--ff-only` vào `main`
+   sau cổng xanh và xoá nhánh theo `VD-288`; giữ nguyên tag/Release `v0.6.0` (không retag).
+2. Ghi nhận kết quả: `set_ops` **0,336→0,273 ms (−18,8%, 1,49× Python)**, `fib_rec`
+   **20,456→18,178 ms (−11,1%, 0,90× Python)**; **9/12 bài thắng Python runtime**; stdout sha
+   12/12 không đổi; không hồi quy >2%. Bài học kỹ thuật: `FastOp` enum phải giữ ≤32 B (test
+   khoá) vì phình lên 40 B làm chậm mọi dispatch (`fib_rec` +4,65%).
+3. Cổng nghiệm thu: `gate --fast` PASS, clippy workspace PASS, `vis-diff 100k` lệch 0, WASI
+   sem/suite/conformance PASS, `vis-web-build --apply` PASS, `check_report --n 174` PASS,
+   `vis-state-check` + `vis-docs-check` PASS.
+4. Bất biến giữ nguyên: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, `VBC1 = 2`, `API-STD =
+   420/27`, `API-CODES = 57`, `R8 = 37/40`, R1-mềm 0 mục, max src 995 (`goi.rs`).
+5. Bước kế: Pha 4 (`ST-846..856`) tiếp tục chờ chủ dự án duyệt; nếu còn thời gian trước 10:00
+   JST tiếp tục tối ưu nhỏ qua cặp subagent (`VD-511`).
