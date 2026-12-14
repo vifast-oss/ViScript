@@ -12048,3 +12048,65 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
    420/27`, `API-CODES = 57`, `R8 = 37/40`, R1-mềm 0 mục, max src 995 (`goi.rs`).
 5. Bước kế: Pha 4 (`ST-846..856`) tiếp tục chờ chủ dự án duyệt; nếu còn thời gian trước 10:00
    JST tiếp tục tối ưu nhỏ qua cặp subagent (`VD-511`).
+
+### VD-892 — Phê duyệt tổng thể Kế hoạch Hoàn thiện Ngôn ngữ, Module DX, Stdlib & Công cụ (`ST-868..882`, `ADR-024`/`ADR-025`); hoãn tối ưu hiệu năng thêm (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: sau `v0.6.0` (`VD-887`), Async v2 (`ST-842..845b`) và Pha 7 hiệu năng
+  (`ST-857..867`, **9/12** bài thắng Python runtime, R1-mềm **0 mục**) đã xong. Chủ dự án chỉ
+  đạo **tạm hoãn tối ưu hiệu năng thêm**, ưu tiên **hoàn thiện toàn bộ các phần còn thiếu** về
+  ngôn ngữ/DX (`use` nhóm, `pub(test)` bảo vệ đóng gói nhưng test được), hệ kiểu/generic,
+  cảnh báo & đa ngữ 5 ngữ đầy đủ, thư viện chuẩn sản xuất và công cụ người dùng; Agent 0 tự
+  chủ duyệt và đẩy trực tiếp lên `main` để Agent 2 thi công nối tiếp không cần chờ prompt.
+- **Quyết định**:
+  1. **Đánh số lại sạch `ST-868..882`** (thay dải dự kiến `ST-846..856` cũ vì `ST-857..867` đã
+     cấp cho Pha 7 & `v0.6.0`), gồm 3 sóng nối tiếp:
+     - **Pha 4A — Ngôn ngữ, Module DX, Generic & Đa ngữ (`ST-868..872`, `READY`)**:
+       - `ST-868` (`ADR-024` §2): nhập nhóm `use` (`use std.{fs, str}`, `use ./lib/{db, util}`,
+         `use pkg.x.{a, b}`, nhiều dòng + trailing comma), bảo toàn `Span` từng mục con, đồng
+         bộ `vis-fmt`, `vis-doc` (`trich_uses`), `vis-lsp` (`module`/`codeAction`) và `SPEC.md`.
+       - `ST-869` (`ADR-024` §3): vá `vis test` chạy `test fn` trong **ngữ cảnh tệp gốc** (sửa
+         gãy `use ./` khi ghi ra `/tmp` và trùng `fn main` ở `VS0302`) **kèm** tầm nhìn
+         **`pub(test)`** cho `fn`/`cmd`/`type`/`enum`/`trait`/`const` (`Visibility::TestOnly`:
+         100% private ngoài test & với `use pkg.*`, mở cho `test fn` cục bộ và `vis test` dự án).
+       - `ST-870` (`ADR-025`): Warning `VS0417` (`must_use` bỏ qua kết quả thuần) & `VS0418`
+         (`if let` irrefutable), mở rộng `MsgId` phủ 100% `VS01xx..VS07xx` (gồm trap `VS05xx`) và
+         dịch riêng `long_help` cho `zh`/`ko`. **Uỷ quyền Agent 2** chạy `VIS_FREEZE_REGEN=1` cho
+         `agent/API-CODES.txt` (`57 → 59`) + đồng bộ `SPEC.md §7.2` trong commit `[ST-00]` tách
+         riêng sau khi `[ST-870]` xanh cổng.
+       - `ST-871`: hoàn thiện Generic (`derives Eq/Show/Json` cho `type[T]`/`enum[T]`, đệ quy
+         kiểu `Node[T]?`, audit soundness HOF trong generic `#237`).
+       - `ST-872`: hoàn thiện tính nhất quán ngôn ngữ (`T → dyn Trait` upcast khi cụ thể/bound,
+         kiểm `pub`/`pub(test)` cho `const`/alias/enum variants xuyên module, đồng bộ
+         `docs/han-che-ngon-ngu.md`, `docs/xu-ly-generic.md`, `SPEC.md`).
+     - **Pha 4B — Thư viện chuẩn Sản xuất & Nền tảng (`ST-873..877`, `READY` sau 4A)**:
+       - `ST-873`: CSPRNG Windows (ưu tiên dùng `ring::rand::SystemRandom` đã có trong workspace
+         `Cargo.toml` dưới `cfg(windows)`, 0 `unsafe`/0 dep mới) + chuẩn hoá `fs.read_raw`/
+         `write_raw` (`bytes`) và `ProcOut{code, stdout, stderr}` cho `std.proc`.
+       - `ST-874`: Streaming I/O O(1) RAM (`fs.read_lines_stream`, `csv.stream`,
+         `json.decode_lines_stream`).
+       - `ST-875`: `std.bit` (7 phép bit từ `SPEC.md §12`) + đọc/ghi `u16/u32/u64` LE/BE trên
+         `std.bytes`.
+       - `ST-876`: `sqlite.transaction(h, fn(): ...)` + `as_bool` / decode record gọn.
+       - `ST-877`: `fs.temp_file`/`fs.temp_dir` (`0700`), `proc.spawn` streaming, `std.term`
+         (màu/bảng tôn trọng `NO_COLOR`, tái dùng `vish-term`).
+     - **Pha 5 — Kiểm thử người dùng, Công cụ & Chuẩn bị Phát hành (`ST-878..882`)**:
+       - `ST-878` (`READY`): `assert_eq`/`assert_ne`/`assert_err` diff rõ + `bench fn` / `vis bench`.
+       - `ST-879` (`READY`): hoàn thiện CLI/LSP/REPL/fmt (LSP & `vis fmt` cho `use` nhóm/`pub(test)`,
+         REPL đột biến `if`/`for` theo §12, `bin-hardening` đợt 3 `-e`).
+       - `ST-880` (`READY`): registry mẫu `vis pkg`, gỡ legacy `--vm` theo deprecate, áp dụng
+         `use` nhóm + `pub(test)` kiểm thử đầy đủ `web/server/lib/*.vis`.
+       - `ST-881` (`BLOCKED`): `COMPATIBILITY.md` + Pre-Freeze 3-OS (`ps`/`mps`/`psvn`) + soak
+         24h + fuzz 8h — chỉ mở khi có xác nhận bước vào Pha Phát hành (`VD-288`).
+       - `ST-882` (`BLOCKED`): đóng gói phát hành kế tiếp (`v0.7.0` / `v1.0.0`: VSIX/installer,
+         ghi chú, smoke 3 máy) — **chỉ tag/Release khi chủ dự án duyệt cuối**.
+  2. **Uỷ quyền thi công cho Agent 2**: Agent 2 thi công nối tiếp theo sóng (`4A → 4B → 5: ST-878..880`)
+     mà **không** phải chờ duyệt lại từng lát; với các lát `ST-873..878` cần thêm `API-STD`, Agent 2
+     soạn ADR ngắn + tách `[ST-00]` regen `API-STD.txt` sau khi chốt code; báo cáo `R175+` và ghép
+     `--ff-only` vào `main` sau mỗi sóng (xoá nhánh theo `VD-288`).
+  3. **Tạm hoãn Pha 7+ Hiệu năng**: không mở sóng tối ưu benchmark mới cho đến khi `ST-868..880`
+     hoàn tất; vẫn giữ ngưỡng không hồi quy > 2% khi chạm VM/runtime.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo ngoài mới, `VBC1 VERSION = 2`, `size_of::<Value>() == 32`,
+  `R8 ≤ 40` (hiện `37/40`), R1-mềm **0 mục** (>1.000 dòng), `API-STD` khởi điểm `420/27` (mở
+  additive qua ADR từng sóng), `API-CODES` `57` (chốt lên `59` ở `ST-870`/`ADR-025`).
+- **Tiếp theo**: Agent 2 kéo `main`, tạo nhánh `plan/pha4a-ngon-ngu-dx` và bắt đầu `ST-868`
+  theo [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md).

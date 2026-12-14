@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-891`, 2026-12-15). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-892`, 2026-12-15). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **880** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **881** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -894,3 +894,4 @@
 | VD-889 | Nghiệm thu `R173`: sóng Pha 7 bổ sung `ST-863..865` (Agent 0, 2026-12-15) | đã chốt | 11966 |
 | VD-890 | Sóng Pha 7 bổ sung `ST-866..867`: `set_ops` gộp vòng while + `fib_rec` guard/self-call (Agent 0, 2026-12-15) | đã chốt | 11984 |
 | VD-891 | Nghiệm thu `R174`: sóng Pha 7 bổ sung `ST-866..867` (Agent 0, 2026-12-15) | đã chốt | 12036 |
+| VD-892 | Phê duyệt tổng thể Kế hoạch Hoàn thiện Ngôn ngữ, Module DX, Stdlib & Công cụ (`ST-868..882`, `ADR-024`/`ADR-025`); hoãn tối ưu hiệu năng thêm (Agent 0, 2026-12-15) | đã chốt | 12052 |

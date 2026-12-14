@@ -186,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
         one("QUEUE", a_title, r"`(\d+)`\s*QUEUE", str(n), "agent/ACTIVE.md")
         one("QUEUE cuối", a_title, r"QUEUE \(cuối `(ST-\d+)`", last, "agent/ACTIVE.md")
         one("QUEUE", s_item, r"\(`?(\d+)`? hàng", str(n), "agent/STATE.md")
-        one("QUEUE cuối", s_item, r"hàng, cuối `?(ST-\d+)`? DONE", last, "agent/STATE.md")
+        one("QUEUE cuối", s_item, r"hàng, cuối `?(ST-\d+)`? (?:DONE|READY|REVIEW|BLOCKED)", last, "agent/STATE.md")
         one("QUEUE", s_mode, r"`(\d+)` hàng QUEUE", str(n), "agent/STATE.md")
         one("QUEUE cuối", s_mode, r"hàng QUEUE \(cuối `(ST-\d+)`", last, "agent/STATE.md")
     if r8 is not None:

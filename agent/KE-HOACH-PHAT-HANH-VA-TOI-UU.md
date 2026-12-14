@@ -1,95 +1,82 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Tối ưu & Thực thi Phát hành ViScript (`v0.5.1 DONE → Async v2 + Pha 7 DONE (`ST-857..861` + `ST-863..867`) → v0.6.0 ĐÃ PHÁT HÀNH → Pha 4/v1.0.0 chờ duyệt`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A/4B/5 Hoàn thiện phần còn thiếu ST-868..882 ĐÃ DUYỆT · Tạm hoãn Hiệu năng`)
 
-> **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau khi phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`, 2026-12-15).
-> **Ưu tiên hiện hành (`VD-891`, 2026-12-15)**:
-> 1. **ĐÃ XONG — Pha 3 Async v2, HTTP Server Sản xuất & `async trait` (`ST-842..845`, `ST-843b`/`844b`/`844c`/`844b2`/`844c2`/`844c3`/`845b`)** — `R167..R170`, `VD-876..882`.
-> 2. **ĐÃ XONG — Pha 7 Hiệu năng VM & Runtime (`ST-857..861` + bổ sung `ST-863..867`)** — `R171..R174`, `VD-883..886`, `VD-888..891`; **9/12 bài thắng Python runtime**, allowlist `R1-mềm` về **0 mục**, `fast_exec.rs` 991 dòng (`fast_ops.rs` 994).
-> 3. **ĐÃ PHÁT HÀNH — `v0.6.0`** (`ST-862`, `VD-887`): tag annotated `v0.6.0` tại `6bd68c8e`, Release Latest 13 asset, smoke 3 máy PASS, web deploy `build-20261215022302`.
-> 4. **CHỜ DUYỆT — Pha 4 Thư viện sản xuất, Warning, Đa ngữ 5 ngữ đầy đủ (`ST-846..856`)** — không tự mở trước khi chủ dự án duyệt.
-> **Luật bất biến**: 0 `unsafe` (R2) · 1 dep ngoài duy nhất `regex-lite` (`VD-521`) · `size_of::<Value>() == 32` · `VBC1 VERSION = 2` · `API-STD = 420/27` (sau `http.resp_bytes`) · `API-CODES = 57` · `R8 ≤ 40` (hiện `37/40`, **cấm thêm tệp `.rs` cấp 1** dưới `crates/*/tests/`) · `R1-mềm ≤ 1.000` (allowlist **0 mục**, max 995 dòng `goi.rs`) · commit tiếng Việt có dấu UTF-8 (`VD-453`) · tách `[ST-###]` mã khỏi `[ST-00]` sổ (`VD-279`).
+> **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
+> **Ưu tiên hiện hành (`VD-892`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
+> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)** và **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**.
+> 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới cho đến khi hoàn thiện toàn bộ các phần còn thiếu về ngôn ngữ, DX, đa ngữ, thư viện chuẩn và công cụ (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
+> 3. **MỞ NGAY & TỰ CHỦ NỐI TIẾP (`ST-868..880`)** — Agent 2 kéo `main` và thực thi lần lượt **Pha 4A (`ST-868..872`) → Pha 4B (`ST-873..877`) → Pha 5 (`ST-878..880`)**, tự đánh số báo cáo `R175+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
+> 4. **CHỜ CHỐT CUỐI (`ST-881..882`)** — Pre-Freeze 3-OS (`soak 24h` + `fuzz 8h`, `VD-288`) và tạo tag/Release công khai kế tiếp vẫn chờ xác nhận cuối của chủ dự án.
 
 ---
 
-## 0. Mốc đã hoàn thành (`R159..R174` + `v0.6.0`, `1401` hàng `QUEUE`, cuối `ST-867` DONE)
+## 0. Mốc đã hoàn thành (`R159..R174` + `v0.6.0`, `1401` hàng `DONE`, cuối `DONE` `ST-867`)
 
 - **Pha 1 Core Soundness (`ST-806..ST-813`)**: `SO-NO = 0 mở / 246 đóng`, `self` thật mọi `impl`, đóng `#235`/`#249`, `list[float]` rỗng `.sum()` = `0.0`, K3 `push`, `const` nâng `Option`.
 - **Pha 2 Cú pháp & Công thái học — Sóng E (`ST-814..ST-826`)**: 20 method `Option`/`Result` + vá soundness HOF, sugar `bytes`, pipe `|>` đa đối số + `_`, `with` lồng chấm, format spec mở rộng, nối dòng `.method()`, `in`/`not in`, cắt lát `xs[a..b]`, `Config()` mặc định + unit variant theo `expect`, REPL v2, chẩn đoán đa ngữ `MsgId`, LSP inlay + goto xuyên gói + VSIX closure.
-- **Phát hành `v0.5.0` (`ST-827..ST-828`, `VD-850..862`, `R161`)**: tắt quick-fix `VS0402` dò chuỗi, vá bug `date=1970-01-01` ở `bin/vis-release`, áp 5 dòng WASI oracle (`vis-targets --wasm` **390/390, rc=0**), gate 3-OS PASS (`ps`/`mps`/`psvn`), phát hành **13 asset** `v0.5.0` Latest (`30cc4b38`), đã dọn nhánh `plan/v050-pre-release`.
-- **Sóng W + W2 + `v0.5.1` (`ST-829..834`, `ST-836..841d`, `VD-863..874`, `R162..R166`)**:
-  - Hero ưu tiên Tải xuống (4 tab OS) + Chạy thử WASM 4 preset; mobile-first responsive CSS + font riêng `:lang(ja)`; logo ViScript gọn + cache bust `?v=sha8`.
-  - **5 ngôn ngữ (`vi`/`en`/`ja`/`zh`/`ko`)** đầy đủ ở chẩn đoán, Web, 5 `README`, 5 bộ `docs/{en,ja,zh,ko}/`.
-  - Máy chủ web dogfood bằng chính ViScript + SQLite ([`web/server/main.vis`](../web/server/main.vis)) + đoán ngôn ngữ IP > trình duyệt > `vi`; markdown runtime 15 trang guide; i18n JSON 108 khóa; admin/favicon/CSV; gom `web/server/static`; slug VI tiếng Anh + URL sạch 301.
-  - **`v0.5.1` Latest** (`2026-12-14`): tag annotated `v0.5.1` tại `c48c9904`, 13 asset, smoke Linux + macOS arm64/Rosetta + Windows PASS.
-- **Async v2 + Pha 7 + phát hành `v0.6.0` (`ST-842..862`, `VD-875..887`, `R167..R172`)**:
-  - Async v2: `http.resp_bytes` (API-STD 419→420/27), HTTP server đa kết nối, HTTP async đủ 7 method, timer hợp tác, `scope:` có cấu trúc, `spawn` closure, `async trait`, `spawn d.m()` trên `dyn`.
-  - Pha 7: `str.split` presize, JSON encode không `fmt`, `VisMap`/`VisSet` presize/index một probe, stream fast loop + fusion filter/map/take, scope cache; 12 bài benchmark thắng Python **7/12**; R1-mềm allowlist **0 mục**.
-  - **`v0.6.0` Latest** (`2026-12-14`): tag annotated `v0.6.0` tại `6bd68c8e`, 13 asset khớp `SHA256SUMS` 12/12, smoke Linux + macOS arm64/Rosetta + Windows PASS; web `build-20261215022302` 5 ngữ `v0.6.0`, reference 420 hàm + `http.resp_bytes`.
-  - **Pha 7 bổ sung sau `v0.6.0` (`ST-863..865`, `VD-888`/`VD-889`, `R173`, 2026-12-15)**: `str_transform` **−72,8%** (0,50× Python; 3 FastOp chuỗi), `json_roundtrip` −7,8% (`MakeMap` bốc thẳng stack + `VisMap::from_flat`), `set_ops` −6,9% (lõi union/intersect/diff một lượt + băm `Int` thẳng + 3 fast-arm VM); 8/12 bài thắng Python runtime; stdout sha 12/12 không đổi; không retag `v0.6.0`.
-  - **Pha 7 bổ sung sau `v0.6.0` (`ST-866..867`, `VD-890`/`VD-891`, `R174`, 2026-12-15)**: `set_ops` **−18,8%** (0,273 ms, 1,49× Python; gộp vòng while add/has thành `SetAddIncLoop`/`SetHasIncCountLoop`, `FastOp` giữ ≤32 B), `fib_rec` **−11,1%** (18,178 ms, 0,90× Python; `CmpLocalConstRetLocalOrCallSub1`); **9/12 bài thắng Python runtime**; stdout sha 12/12 không đổi; không hồi quy >2%; không retag `v0.6.0`.
+- **Phát hành `v0.5.0` & Sóng W/W2 (`ST-827..ST-841d`, `VD-850..874`)**: `v0.5.0` + `v0.5.1` Latest; WASI **390/390**; 5 ngôn ngữ (`vi`/`en`/`ja`/`zh`/`ko`) cho web/docs/chẩn đoán; máy chủ dogfood [`web/server/main.vis`](../web/server/main.vis) + URL sạch + markdown runtime.
+- **Async v2 + Pha 7 + `v0.6.0` (`ST-842..867`, `VD-875..891`, `R167..R174`)**:
+  - Async v2: `http.resp_bytes` (`API-STD 420/27`), HTTP server đa kết nối event loop, 7 HTTP client method async (kể cả h2 body), timer hợp tác `time.sleep_ms`, `scope:` có cấu trúc (W=1/2/4), `spawn` closure + capture tĩnh `VS0413`, `async fn` trong `trait` + `spawn d.m()`.
+  - **`v0.6.0` Latest** (`2026-12-14`, `6bd68c8e`): 13 asset, smoke 3 máy PASS, web `build-20261215022302`.
+  - Pha 7 (`ST-857..867`): **9/12 bài benchmark thắng Python runtime** (`str_transform` 0,48×, `fib_rec` 0,90×, `stream_pipeline` 0,97×, `sort_records` 0,96×); R1-mềm allowlist **0 mục** (`max src/` 995 `goi.rs`, `fast_exec.rs` 991, `fast_ops.rs` 994, `FastOp ≤ 32 B`).
 
 ---
 
-## 1. Ưu tiên 1 — Pha 3 Async v2, HTTP Server Sản xuất & `async trait` (`ST-842..845`, ~8–12 ngày)
+## 1. Ưu tiên 1 — Pha 4A: Hoàn thiện Ngôn ngữ, Module DX, Generic & Đa ngữ (`ST-868..872`, **`READY`**)
 
-> **Trạng thái 2026-12-15: DONE (`ST-842..845b`, `R167..R170`, `VD-876..882`), đã phát hành trong `v0.6.0`.** ADR đã chốt trước mã:
-> [`ADR-020`](../docs/adr/ADR-020-http-server-production.md), [`ADR-021`](../docs/adr/ADR-021-async-http-timer.md),
-> [`ADR-022`](../docs/adr/ADR-022-structured-concurrency.md), [`ADR-023`](../docs/adr/ADR-023-async-trait.md).
-> Giữ nguyên `VBC1 = 2`, `Value = 32B`, `API-CODES = 57`; chỉ `API-STD` `419 → 420` (`http.resp_bytes`).
+*Đánh số lại sạch `ST-868..` (thay dải dự kiến `ST-846..856` cũ vì `ST-857..867` đã cấp cho Pha 7). Thi công trên nhánh `plan/pha4a-ngon-ngu-dx`; `ADR-024` & `ADR-025` đã **ACCEPTED** bởi `VD-892`.*
 
 | Task | Mục tiêu & Chỗ sửa chính xác | Tiêu chí xong & Cổng bắt buộc |
 |---|---|---|
-| **ST-842** | **(HTTP server sản xuất · `ADR-020`)** thêm `http.resp_bytes(status, headers, body: bytes)`; máy chủ phục vụ nhiều kết nối bằng event loop hợp tác một luồng (`NetHost::thu_accept/thu_doc/thu_ghi`), `MAX_CONN = 64`, hạn tuyệt đối 5 s header/5 s thân/30 s ghi, handler tuần tự. Router `:id`, CORS để tầng ViScript; signal graceful ghi nợ (0 unsafe/0 dep). Chuyển `web/server/main.vis` ảnh/font/wasm sang `resp_bytes`, bỏ base64. | Test đỏ-trước: `resp_bytes` ảnh nhị phân parity interp ≡ VM; 2 client đồng thời (A chậm không chặn B); slowloris 408; trần 431/413/501 giữ; E2E `main.vis` png/wasm byte gốc. `gate --fast` + `vis-diff 100k lech=0` + `vis-web-build --apply`. |
-| **ST-843** | **(Async I/O đầy đủ · `ADR-021`)** đưa `get_resp`, `request`, `post`, `post_json`, `put`, `patch`, `delete` qua `AsyncHttpEnv` với `HinhDang::DayDu` (method/headers/body, không redirect, trả map mọi mã); thêm `http_request_async`. Timer hợp tác: `Scheduler::frame_reactor_sleep` dùng timer tổng hợp, `time.sleep_ms` trong frame không còn `Err`. | Test loopback interp ≡ VM cho đủ 7 hàm; `sleep_ms(10)` không chặn task khác; huỷ giữa sleep sạch waiter/reg; sync ngoài frame không đổi byte; `gate --fast` + `vis-diff 100k lech=0`. |
-| **ST-844** | **(Structured concurrency · `ADR-022`)** phase A: `Task.cancel()`, `Task.await_timeout(ms)`, `task_all`, `task_race`, named args cho `async fn`; phase B/C: `scope:` và `spawn` closure ghi rõ ở `ST-844b`/`ST-844c`. | Test cancel `Moi`/`Pending`/giữa `recv`/HTTP; timeout hit/miss/probe 0; all giữ thứ tự/fail-fast; race first-wins không huỷ loser; named args parity interp ≡ VM; `gate --fast` + `vis-diff 100k lech=0`. |
-| **ST-845** | **(`async trait` · `ADR-023`)** parser `trait_item` ăn `async`; `TraitMethodSig.is_async`; bỏ `VS0415` cho `TraitMethod`; lệch async trait↔impl ⇒ `VS0412`; interp `call_dyn_method` tạo `Task`; VM dùng hậu tố `$async` trong `Func.name` + bảng RAM `dyn_async`, giữ `VBC1 = 2`. `spawn d.m()` tách `ST-845b`. | Test async trait + impl async, lệch hai chiều, default async, supertrait, dyn await, cache-hit; `async trait T:` vẫn `VS0415`; `gate --fast` + `vis-diff 100k lech=0`; cập nhật `docs/xu-ly-trait.md` + `docs/xu-ly-bat-dong-bo.md`. |
+| **ST-868** | **(Nhập nhóm `use` · `ADR-024` §2)** Mở rộng `use_decl` nhận `use std.{fs, str}`, `use ./lib/{db, util}`, `use pkg.x.{a, b}`, hỗ trợ xuống dòng & trailing comma; giữ nguyên `use` đơn cũ. Bảo toàn `Span` từng mục con cho `VS0701`/`VS0703`/`VS0705`; đồng bộ `nap.rs`, `vis-types/lower`, `vis-doc` (`trich_uses`), `vis-lsp` (`module`/`code_action`), `vis-fmt`, `SPEC.md` §3.1/§8.1; gom thử `use` trong `web/server/*.vis`. | Test đỏ-trước: nhóm `std.*`/`./lib/*`/`pkg.*` 1 dòng + nhiều dòng parity interp≡VM; âm tính `use std.{}`/`VS0705` đúng span phần tử lỗi/`VS0703` trùng; `vis fmt` idempotent; `vis doc --format json`; `gate --fast` + `vis-diff 100k lech=0`. |
+| **ST-869** | **(Vá `vis test` + `pub(test)` · `ADR-024` §3)** (a) Sửa `vistest/ca.rs`: chạy `test fn` trong ngữ cảnh **đường dẫn tệp gốc** (không ghi sang `/tmp/t.vis` làm gãy `use ./` và `vis.lock`) + bỏ qua `fn main` sẵn có để không trùng `VS0302`. (b) Thêm modifier `pub(test)` (`fn`/`cmd`/`type`/`enum`/`trait`/`const`): ngoài test & mọi `use pkg.*` là **private** (`VS0301` nêu rõ `pub(test)`); mở cho `test fn` cục bộ (kể cả `vis check`) và `vis test` cục bộ; `vis doc --public-only` & LSP sản phẩm ẩn `pub(test)`. | Test đỏ-trước: `test fn` trong module có `use ./` & tệp có `fn main()` chạy xanh `--vm`/`--interp`; `tests/x_test.vis` (`use ../lib`) gọi `pub(test) fn/type/enum/const/trait` xanh, `main.vis` gọi ⇒ `VS0301`, `use pkg.*` chứa `pub(test)` ⇒ `VS0301`; `gate --fast` + `vis-diff 100k lech=0`. |
+| **ST-870** | **(Warning `VS0417`/`VS0418` + Đa ngữ 5 ngữ 100% · `ADR-025`)** Thêm Warning `VS0417` (`must_use` bỏ qua kết quả thuần/Result/Option ở statement, tắt bằng `let _ = …`) & `VS0418` (`if let`/`while let` irrefutable); mở rộng `MsgId` phủ 100% `VS01xx..VS07xx` (gồm trap `VS05xx`); dịch riêng `long_help` cho `zh`/`ko`. Tách `[ST-00]` chạy `VIS_FREEZE_REGEN=1` (`API-CODES 57→59`, uỷ quyền ở `VD-892`) + đồng bộ `SPEC.md §7.2` (R10) ↔ 5 ngôn ngữ. | Test đỏ-trước: `VS0417`/`VS0418` phát warning exit 0, 0 cảnh báo oan trên IO/ví dụ/test; `all_codes().count() == 59`; 5 ngôn ngữ `long_help` `zh`/`ko` tách biệt; `Lang::Vi` giữ byte cũ; `gate --fast` + `examples-smoke` + `vis-diff 100k lech=0`. |
+| **ST-871** | **(Hoàn thiện Generic · `docs/xu-ly-generic.md`)** (a) Hỗ trợ `derives Eq, Show, Json` trên `type[T]`/`enum[T]` (tổng hợp & kiểm ràng buộc theo kiểu instantiate thật, thay `VS0403` cũ). (b) Hỗ trợ đệ quy kiểu generic `type Node[T]: val: T; next: Node[T]?` (chống mở rộng vô hạn). (c) Khép soundness HOF carve trong thân generic (`#237`) khi an toàn không hồi quy test cũ. | Test đỏ-trước: `Box[int]` / `Either[int, str]` với `derives Eq, Show, Json` parity interp≡VM + JSON roundtrip; `Node[int]?` cây/danh sách liên kết chạy cả VM/interp; cập nhật `docs/xu-ly-generic.md` & `SPEC.md §4.2`; `gate --fast` + `vis-diff 100k lech=0`. |
+| **ST-872** | **(Hoàn thiện Nhất quán Ngôn ngữ · `docs/han-che-ngon-ngu.md`)** Hỗ trợ ép/gửi `T` (cụ thể hoặc `[T: Trait]`) → `dyn Trait` sạch qua container/hàm generic khi kiểu đã biết; rà soát kiểm `pub`/`pub(test)` cho `const`/alias/enum variant xuyên module; đồng bộ gỡ các mục đã đóng trong `docs/han-che-ngon-ngu.md` & `SPEC.md §12`. | Test đỏ-trước: `[T: Show]` chuyển `dyn Show`, `pub const` & `pub type` alias/variant xuyên `use ./` trên cả interp≡VM; `gate --fast` + `doc-examples` + `vis-targets --wasm` + `clippy --workspace --all-targets -D warnings`. |
 
-**Cổng cuối sóng (`VD-289`)**: `./vis-dev gate --fast`; `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`); `cargo clippy --workspace --all-targets -- -D warnings`; `./bin/vis-targets --wasm`; `./bin/vis-web-build --apply`; `worker_leak_it stress_dai_5x10k_cancel_budget_print_cross` + `fuzz_mutate` ở lát chạm scheduler/frame/VM.
-**Đã phát hành `v0.6.0` (`VD-887`, 2026-12-14)** — tag annotated `v0.6.0` tại `6bd68c8e`, 13 asset, smoke 3 máy PASS.
-
----
-
-## 2. Ưu tiên 2 — Pha 4: Thư viện sản xuất, Warning, Đa ngữ 5 ngữ đầy đủ & `v1.0.0` (`ST-846..856`)
-
-*Mỗi lát thay đổi `API-STD` hoặc `API-CODES` đều cần ADR ngắn và A0 ký trước khi regen freeze (`api_dong_bang`):*
-
-- **ST-846 — Warning K3/`if let` + Đa ngữ 5 ngôn ngữ đầy đủ**: ADR cấp mã Warning **`VS0417`** (`must_use` bỏ qua giá trị trả về của phương thức thuần) & **`VS0418`** (`if let` irrefutable), đồng bộ `API-CODES.txt` (57→59) ↔ `SPEC.md §7.2` (R10) ↔ `explain` 5 ngôn ngữ; mở rộng `MsgId` phủ 100% `VS01xx..VS07xx` (kể cả trap `VS05xx`) và dịch riêng `long_help` cho `zh`/`ko`.
-- **ST-847 — CSPRNG Windows + Chuẩn hoá API di sản**: ADR riêng bổ sung host CSPRNG cho Windows (gỡ known-limitation `VS0604` của `v0.5.0`); `fs.read_raw`/`fs.write_raw` dùng `bytes` thật; `ProcOut{code, stdout, stderr}` cho `std.proc`.
-- **ST-848 — Streaming I/O O(1) RAM**: `fs.read_lines_stream(p) -> stream[str]`, `csv.stream`, `json.decode_lines_stream`.
-- **ST-849 — `std.bit` & nhị phân**: 7 phép bit từ `SPEC.md §12` + đọc/ghi `u16/u32/u64` LE/BE trên `std.bytes`.
-- **ST-850 — `sqlite.transaction` & tiện ích DB**: `sqlite.transaction(h, fn(): ...)` tự `COMMIT`/`ROLLBACK` + helper `as_bool`/decode record gọn.
-- **ST-851 — CLI / DevOps**: `fs.temp_file`/`fs.temp_dir` (`0700`), `proc.spawn` streaming, `std.term` (bảng/màu tôn trọng `NO_COLOR`, tái dùng `vish-term`).
-- **ST-852 — Kiểm thử & Benchmark người dùng**: `assert_eq(a, b)`/`assert_ne`/`assert_err` in diff rõ, `vis test --filter`, `bench fn`.
-- **ST-853 — Hệ sinh thái**: registry mẫu `vis pkg`, gỡ legacy `--vm` theo chính sách deprecate.
-- **ST-854 — `COMPATIBILITY.md` 1.0 + Pre-Freeze 3-OS + soak 24h + fuzz 8h**.
-- **ST-855/856 — Dự phòng đóng gói `v1.0.0`**: VSIX/installer, ghi chú phát hành, smoke 3 máy.
+**Chốt Pha 4A (`R175`)**: ghép `--ff-only` về `main`, xoá nhánh `plan/pha4a-ngon-ngu-dx`, tự chuyển sang Pha 4B.
 
 ---
 
-## 3. ĐÃ XONG — Pha 7: Hiệu năng VM & Runtime (`ST-857..861` + `ST-863..867`, `R171..R174`, trong `v0.6.0` + bổ sung sau phát hành)
+## 2. Ưu tiên 2 — Pha 4B: Thư viện chuẩn Sản xuất & Nền tảng (`ST-873..877`, **`READY` nối tiếp sau 4A**)
 
-*Mục tiêu: thắng Python ≥ 9/11 bài benchmark runtime. Luật cứng (`VD-511`): mỗi tối ưu phải qua đối chiếu cặp Muse + SubQ/Iceman, đo A/B release thực tế trên `ps` (`taskset -c 2`, median ≥ 9 lượt) cải thiện ≥ 5%, hồi quy bài khác ≤ 2%, stdout sha256 12/12 không đổi, `vis-diff 100k lech=0`.*
+*Agent 2 soạn ADR ngắn cho từng sóng/lát thêm `API-STD` và tách `[ST-00]` regen `API-STD.txt` sau khi chốt code; đã được `VD-892` phê duyệt tổng thể.*
 
-| Task | Mục tiêu & Trọng tâm kỹ thuật | Tiêu chí đạt |
-|---|---|---|
-| **ST-857** | `str_transform` (2,23× Python): ASCII fast-path cho `split`/`trim`/`replace`/`upper`/`lower`; `StrAppendLocal` tránh cấp phát lặp; scratch buffer. | Giảm ≥ 20% wall-time; không hồi quy `str_concat`/Unicode. |
-| **ST-858** | Direct `derives Json` + single-pass JSON; tối ưu vòng nóng `vis-core/src/json`. | `json_roundtrip` < 1,1× Python; parity 100% RFC 8259. |
-| **ST-859** | `VisMap`/`VisSet`: `from_entries_sized`, đường nóng khoá `str`/`int` tránh `Value::clone` thừa. | `map_build`/`set_ops` giảm ≥ 15%; `Value` 32B. |
-| **ST-860** | Fused `stream.map + filter`; key-extractor nhanh cho `sort_by`/`group_by`/`min_by`/`max_by`. | `stream_pipeline`/`sort_records` thắng Python; thứ tự ổn định & trap callback 100%. |
-| **ST-861** | Tách `crates/vis-vm/src/vm/fast_exec.rs` (1.127 → ≤ 950 dòng) + Monomorphic IC trong RAM cho `GetField`/`CallMethod`; chỉ đề xuất `VBC1 v3` nếu A/B chứng minh ≥ 10% không đạt thuần RAM. | Allowlist `R1-mềm` rỗng; A/B ≤ 2%; báo cáo 12 bài benchmark; chuẩn bị `v0.6.0`. |
-| **ST-863** | `str_transform`: 3 FastOp RAM chuỗi (`StrUnaryLocalAssign`, `StrReplaceLocalConstAssign`, `StrSplitJoinLocalConstAssign` gộp `join(split(s,s1),s2)` khi `s1` khác rỗng, quét ô `parts` chết + chặn `MakeClosure`). | ≥5% (đạt −72,8%, 0,50× Python); stdout sha không đổi; parity interp≡VM. |
-| **ST-864** | `json_roundtrip`: `MakeMap` bốc cặp thẳng stack + `VisMap::from_flat`/`Value::map_flat` (bỏ `Vec<(K,V)>`), kiểm stack trước khi `span_at`. | ≥5% (đạt −7,8%); test `from_flat` khớp `from_pairs` + bulk. |
-| **ST-865** | `set_ops`: lõi `union_voi`/`loc_giu` một lượt + `dung_tu_bam` + băm `Int` thẳng `[-2^53, 2^53]` khớp `eq_value` + 3 fast-arm VM `union/intersect/diff`. | ≥5% (đạt −6,9%); test đối chiếu + parity interp≡VM set lớn. |
-| **ST-866** | `set_ops`: FastOp gộp vòng while `SetAddIncLoop` (13 lệnh, limit local/const) + `SetHasIncCountLoop` (18 lệnh, hit/miss, sentinel limit giữ `FastOp` ≤32 B). | ≥5% (đạt −18,8% driver; 1,49× Python); test matcher/exec + parity set lớn. |
-| **ST-867** | `fib_rec`: FastOp `CmpLocalConstRetLocalOrCallSub1` gộp guard+return-lá hoặc self-call sub 1 (shape 11 lệnh, `in_edges` thủ công, `w_true`/`w_false`). | ≥5% (đạt −11,1% driver; 0,90× Python); test matcher/exec + parity `fib(10)`. |
+- **ST-873 — CSPRNG Windows + Chuẩn hoá API di sản**: bật CSPRNG trên Windows (`ring::rand::SystemRandom` đã có sẵn trong `Cargo.toml` dưới `cfg(windows)`, giữ 0 `unsafe` và 0 dependency Cargo mới), gỡ hạn chế `VS0604` của `crypto.random_bytes`/`random_token`/`uuid_v4` trên Windows (`ADR-015` PA-B gọn); chuẩn hoá `fs.read_raw`/`fs.write_raw` dùng `bytes` thật; bổ sung `ProcOut{code, stdout, stderr}` cho `std.proc`.
+- **ST-874 — Streaming I/O O(1) RAM**: `fs.read_lines_stream(p) -> stream[str]`, `csv.stream`, `json.decode_lines_stream` cho tệp lớn không nạp toàn bộ vào bộ nhớ; giữ nguyên sandbox/capability và giới hạn symlink/`openat2`.
+- **ST-875 — `std.bit` & nhị phân**: 7 phép bit từ `SPEC.md §12` (`band`, `bor`, `bxor`, `bnot`, `shl`, `shr`, `ushr`) + đọc/ghi `u16`/`u32`/`u64` LE/BE trên `std.bytes`.
+- **ST-876 — `sqlite.transaction` & tiện ích DB**: `sqlite.transaction(h, fn(): ...)` tự `COMMIT`/`ROLLBACK` an toàn (kể cả khi callback trả `Err`/trap) + helper `as_bool`/decode record gọn.
+- **ST-877 — CLI / DevOps**: `fs.temp_file`/`fs.temp_dir` (`0700` dùng `tao_thu_muc_tam_rieng`/entropy OS), `proc.spawn` streaming, `std.term` (bảng/màu tôn trọng `NO_COLOR`, tái dùng `vish-term`).
 
 ---
 
-## 4. Nhắc việc vận hành cho Agent 2
+## 3. Ưu tiên 3 — Pha 5: Kiểm thử người dùng, Công cụ & Chuẩn bị Phát hành (`ST-878..882`)
 
-- **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/vi-du-smoke.sh`.
-- **Kiểm đồng bộ sổ bằng máy trước khi push `[ST-00]`**: `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all`.
-- **2 commit `[ST-00]` tách bạch**: commit 1 ghi `QUEUE.md`/`DECISIONS.md`/`DECISIONS-INDEX.md`/`SO-NO.md` → lấy `H_SO`; commit 2 ghi `R<n>-viscript.{md,json,json.license}` với `"head": H_SO` + đồng bộ `ACTIVE.md`/`STATE.md`/`ROADMAP.md`.
-- **Freeze API**: chỉ regen `API-STD.txt` sau khi ADR + dòng `VD` nêu đích danh mục thêm; regen trong commit `[ST-00]` riêng, không trộn `[ST-###]`.
-- **Subagent (`VD-511`)**: mỗi task cặp Muse + SubQ/Iceman, chỉ đọc; báo cáo ở `/tmp/opencode/audit-fleet/`, summary ≤ 20 dòng; phiên chính implement/merge.
-- **Không tự tạo tag/Release mới** khi chưa có xác nhận của chủ dự án; giữ mỗi lát gọn, tránh micro-commit lắt nhắt.
+- **ST-878 (`READY`) — Kiểm thử & Benchmark người dùng**: `assert_eq(a, b)`/`assert_ne`/`assert_err` in diff cấu trúc rõ nét khi thất bại; `bench fn` + `vis bench` đo micro-bench tất định cho người dùng ViScript.
+- **ST-879 (`READY`) — Hoàn thiện Công cụ (`REPL`/`fmt`/`LSP`/`bin`)**:
+  - `vis repl` hỗ trợ giữ trạng thái đột biến qua `if`/`for` (nợ §12 còn lại);
+  - `vis fmt` chuẩn hoá/gom sạch danh sách `use` & hỗ trợ `pub(test)`;
+  - `vis lsp` hoàn chỉnh completion/goto/references/highlight cho `use` nhóm và `pub(test)`;
+  - `bin-hardening` đợt 3 (`-e` an toàn cho script cổng theo `ROADMAP` #88).
+- **ST-880 (`READY`) — Hệ sinh thái & Dogfood Web**:
+  - Registry mẫu `vis pkg`, rà lộ trình gỡ legacy `--vm` theo chính sách deprecate;
+  - Tận dụng `use` nhóm & `pub(test)` viết bộ unit test đầy đủ cho `web/server/lib/*.vis` (`content.vis`, `ssr.vis`, `auth.vis`, `tracking.vis`, `db.vis`) bằng `vis test`.
+- **ST-881 (`BLOCKED` — chờ xác nhận Pha Phát hành `VD-288`)**: cập nhật `COMPATIBILITY.md` + Pre-Freeze 3-OS (`ps`/`mps`/`psvn`) + soak 24h + fuzz 8h + WASI parity.
+- **ST-882 (`BLOCKED` — chờ duyệt cuối trước tag/Release)**: đóng gói phát hành kế tiếp (`v0.7.0` hoặc `v1.0.0`): VSIX/installer, ghi chú phát hành, smoke 3 máy (**không tự tạo tag/Release công khai khi chưa có xác nhận cuối của chủ dự án**).
+
+---
+
+## 4. Pha 7+ Hiệu năng — **TẠM HOÃN** (`VD-892`)
+
+- Đã đạt **9/12** bài benchmark thắng Python runtime (`R174`, `ST-867`).
+- Giữ nguyên chuẩn bảo trì **không hồi quy > 2%** (`bench-compare` khi chạm VM/runtime), **chưa** mở tối ưu thêm cho `set_ops` / `json_roundtrip` / `map_build` cho đến khi hoàn thành Pha 4A, 4B và `ST-878..880`.
+
+---
+
+## 5. Nhắc việc vận hành cho Agent 2
+
+- **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.
+- **Kiểm đồng bộ sổ bằng máy trước khi push `[ST-00]`**: `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all` (hoặc `--file agent/reports/R<n>-viscript.md` trên shallow clone).
+- **Tách bạch `[ST-00]` & `[ST-###]` (`VD-279`)**: commit `[ST-00]` chỉ chứa sổ/ADR/`API-STD`/`API-CODES`/`R<n>`; commit `[ST-###]` chỉ chứa mã nguồn & test. Mọi commit viết **tiếng Việt có dấu đầy đủ** (`VD-453`).
+- **Tự chủ giữa các sóng (`VD-892`)**: Agent 2 **tự động chuyển tiếp** `4A (ST-868..872) → 4B (ST-873..877) → 5 (ST-878..880)` sau mỗi lần ghép `--ff-only` vào `main` và xoá nhánh `plan/*` theo `VD-288`; chỉ dừng tại `ST-881..882` chờ xác nhận phát hành.
+- **Không tự tạo tag/Release mới** khi chưa có xác nhận cuối của chủ dự án; giữ R1-mềm **0 tệp > 1.000 dòng** và `R8 ≤ 40`.
