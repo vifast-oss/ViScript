@@ -24,7 +24,7 @@
 
 ## 1. Ưu tiên 1 — Sóng B: `v0.5.1` Bảo trì lõi & Hoàn thiện sản phẩm (`ST-835`, `ST-839`, `ST-840`, ~3–4 ngày)
 
-> **Trạng thái 2026-12-14: DONE (`R164`, `VD-865`).** `ST-835`/`ST-839`/`ST-840` đã xong; chưa tạo tag `v0.5.1`, chờ chủ dự án quyết định cắt bản bảo trì hay đi thẳng Pha 3.
+> **Trạng thái 2026-12-14: DONE (`R166`, `VD-874`).** `ST-835`/`ST-839`/`ST-840` + web 5 ngữ `ST-841`/`ST-841b`/`ST-841c` đã xong; `v0.5.1` đã phát hành Latest (2026-12-14), chuyển sang **Pha 3 hiệu năng `ST-842..846`**.
 
 *Ghi chú đánh số (`VD-864`): `ST-836..838` đã dùng cho Sóng W2 (5 ngôn ngữ, `R163`); `ST-835` còn trống nên triển khai trước, nối tiếp bằng `ST-839` và `ST-840`. Toàn bộ Sóng B giữ nguyên `VBC1 = 2`, `API-STD = 419/27`, `API-CODES = 57`.*
 

@@ -11581,8 +11581,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   3. Giữ nguyên tag/Release `v0.5.0` và lịch sử; tag mới annotated `v0.5.1` tại HEAD đã
      gate, Release Latest đủ 13 asset (4 host + VSIX + install + channel + SHA256SUMS).
   4. Web 5 ngữ và README trỏ `v0.5.1`; runbook cũ `docs/phat-hanh-v0.5.0.md` giữ lịch sử.
-- **Bằng chứng**: gate `--fast` tại HEAD đóng băng; `vis-targets --wasm` 390/390;
-  `VIS_DIFF_N=100000` lệch 0; clippy 3 OS; build `vis`/`visup` 4 host; `vis --version`
-  và `visup --version` in `0.5.1`; 13 asset khớp `SHA256SUMS`; live smoke 5 ngữ + admin.
+- **Bằng chứng**: gate `--fast` tại `c48c9904` PASS; macOS/Windows `--full` PASS; `vis-targets --wasm`
+  390/390; `VIS_DIFF_N=100000` lệch 0; clippy 3 OS; build `vis`/`visup` 4 host; `vis --version`
+  và `visup --version` in `0.5.1`; 13 asset khớp `SHA256SUMS`; tag peel `c48c9904`; Release
+  Latest 13 asset; smoke Linux + macOS arm64/Rosetta + Windows PASS.
 - **Tiếp theo**: không rewrite/xoá `v0.5.0`; sau Release cập nhật nhãn `ACTIVE/STATE` và
   mở lại Pha 3 hiệu năng (`ST-842..846`).

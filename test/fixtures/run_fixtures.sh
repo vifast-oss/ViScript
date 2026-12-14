@@ -445,7 +445,7 @@ esac
 EOS
 chmod +x "$tmp/44/stubbin/rustc"
 expect_exit3 "A6: vis-targets thiếu target wasm" "BLOCKED-ENV: thiếu target" \
-    env RUSTC="$tmp/44/stubbin/rustc" CARGO=/bin/true bash "$tmp/44/bin/vis-targets" --preflight
+    env RUSTC="$tmp/44/stubbin/rustc" CARGO=true bash "$tmp/44/bin/vis-targets" --preflight
 # 45) **ST-839** vis-wasm-suite --preflight: thiếu runtime ⇒ BLOCKED-ENV exit 3
 mkdir -p "$tmp/45/bin" "$tmp/45/stubbin" "$tmp/45/sysroot/lib/rustlib/wasm32-wasip1/lib"
 cp "$VIS_ROOT/bin/vis-wasm-suite" "$tmp/45/bin/vis-wasm-suite"
@@ -458,7 +458,7 @@ esac
 EOS
 chmod +x "$tmp/45/stubbin/rustc"
 expect_exit3 "A6: vis-wasm-suite thiếu runtime" "BLOCKED-ENV: không có wasmtime" \
-    env PATH="$tmp/45/stubbin:$PATH" RUSTC="$tmp/45/stubbin/rustc" CARGO=/bin/true \
+    env PATH="$tmp/45/stubbin:$PATH" RUSTC="$tmp/45/stubbin/rustc" CARGO=true \
     python3 "$tmp/45/bin/vis-wasm-suite" --preflight --runtime wasmtime
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"
