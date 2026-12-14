@@ -227,7 +227,27 @@ impl VisSet {
             self.index = SetIndex::dung(&self.items);
         }
         // **ST-420b (VD-503)**: băm **một lần** cho cả bước tra lẫn bước nối bucket.
-        let h = bam_khoa(&v);
+        // **ST-859**: set nhỏ (chưa có chỉ mục) khỏi băm; chỉ mục sẵn + khoá vô hướng ⇒
+        // `tim_hoac_them` một probe thay cho `co` rồi `them_bam`.
+        let h = if self.index.is_some() {
+            bam_khoa(&v)
+        } else {
+            None
+        };
+        if let (Some(ix), Some(h)) = (self.index.as_mut(), h) {
+            if ix.ix.so_none == 0 {
+                let i = self.items.len();
+                let tim = {
+                    let items = &self.items;
+                    ix.ix.tim_hoac_them(h, i, |j| items[j].eq_value(&v))
+                };
+                if tim.is_some() {
+                    return false;
+                }
+                self.items.push(v);
+                return true;
+            }
+        }
         let da_co = match (&self.index, h) {
             (Some(ix), Some(h)) if ix.ix.so_none == 0 => ix.co(&self.items, h, &v),
             _ => self.items.iter().any(|x| x.eq_value(&v)),
@@ -266,6 +286,34 @@ impl VisSet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// **ST-859**: `insert` một probe (`tim_hoac_them`) giữ đúng thứ tự, trùng loại trừ,
+    /// NaN chèn mới, và chuyển ngưỡng chỉ mục ở phần tử thứ 8.
+    #[test]
+    fn insert_mot_probe_qua_nguong_va_lap_lai() {
+        let mut s = VisSet::new();
+        for i in 0..200 {
+            assert!(s.insert(Value::Int(i)));
+        }
+        for i in 0..200 {
+            assert!(!s.insert(Value::Int(i)), "trùng {i}");
+            if i % 17 == 0 {
+                assert!(s.contains(&Value::Float(i as f64)));
+            }
+        }
+        assert!(s.insert(Value::Float(f64::NAN)));
+        assert!(s.insert(Value::Float(f64::NAN)));
+        assert_eq!(s.len(), 202);
+        let ds: Vec<i64> = s
+            .as_slice()
+            .iter()
+            .filter_map(|v| match v {
+                Value::Int(n) => Some(*n),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(ds, (0..200).collect::<Vec<_>>());
+    }
 
     #[test]
     fn giu_thu_tu_va_khong_trung() {

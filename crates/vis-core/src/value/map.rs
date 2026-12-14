@@ -49,6 +49,11 @@ pub struct MapIndex {
 
 impl MapIndex {
     fn dung(entries: &[(Value, Value)]) -> Option<Box<MapIndex>> {
+        // **ST-858/859**: dưới ngưỡng thì khỏi băm lại toàn bộ khoá để đếm (đường nóng map
+        // nhỏ 1–7 khoá, vd JSON object 3 trường).
+        if entries.len() < NGUONG_CHI_MUC {
+            return None;
+        }
         let so_khoa_bam = entries
             .iter()
             .filter(|(k, _)| bam_khoa(k).is_some())
@@ -165,12 +170,39 @@ impl VisMap {
         }
     }
 
+    /// **ST-859**: map rỗng cấp sẵn `n` entry **và** chỉ mục băm `n` bucket khi bulk ≥ 64 —
+    /// chèn tuần tự khỏi rehash/tăng bảng; vẫn giữ nguyên `insert` (last-wins/NaN/eq).
+    pub fn with_capacity_indexed(n: usize) -> Self {
+        if n >= 64 {
+            VisMap {
+                entries: Vec::with_capacity(n),
+                index: Some(Box::new(MapIndex {
+                    ix: super::hash_index::HashIndex::with_capacity(n),
+                })),
+            }
+        } else {
+            VisMap::with_capacity(n)
+        }
+    }
+
     /// Dựng từ danh sách cặp, **last-wins** tại chỗ (giữ khoá gốc + vị trí đầu) — nguồn duy nhất
     /// cho literal `{}`, `Instr::MakeMap` của VM, `json.decode`, snapshot worker.
     pub fn from_pairs(pairs: impl IntoIterator<Item = (Value, Value)>) -> Self {
         let it = pairs.into_iter();
         let (lo, hi) = it.size_hint();
-        let mut m = VisMap::with_capacity(hi.unwrap_or(lo));
+        let cap = hi.unwrap_or(lo);
+        // **ST-859**: bulk lớn + mọi khoá băm được ⇒ dựng sẵn chỉ mục `cap` bucket + `Vec`
+        // `cap` entry rồi `insert` (tránh `HashMap` tăng dần/rehash từng chặng 8→…→n và
+        // tránh `MapIndex::dung` đếm lại toàn bộ); khoá không băm được (record trùng trường…)
+        // rơi về đường tuần tự cũ đúng ngữ nghĩa.
+        if cap >= 64 {
+            let mut m = VisMap::with_capacity_indexed(cap);
+            for (k, v) in it {
+                m.insert(k, v);
+            }
+            return m;
+        }
+        let mut m = VisMap::with_capacity(cap);
         for (k, v) in it {
             m.insert(k, v);
         }
@@ -282,7 +314,29 @@ impl VisMap {
         if self.index.is_none() && self.entries.len() >= NGUONG_CHI_MUC {
             self.index = MapIndex::dung(&self.entries);
         }
-        let h = bam_khoa(&k);
+        // **ST-858/859**: chưa có chỉ mục băm (map nhỏ) thì không cần băm khoá — đường quét
+        // tuyến tính quyết định trùng, `them_bam` bị bỏ qua vì `index` vẫn `None`.
+        let h = if self.index.is_some() {
+            bam_khoa(&k)
+        } else {
+            None
+        };
+        // **ST-859**: chỉ mục sẵn + khoá băm được + không có khoá `None` ⇒ một lần dò
+        // `HashMap` (`tim_hoac_them`) thay cho `tim` rồi `them_bam`.
+        if let (Some(ix), Some(h)) = (self.index.as_mut(), h) {
+            if ix.ix.so_none == 0 {
+                let i = self.entries.len();
+                let tim = {
+                    let entries = &self.entries;
+                    ix.ix.tim_hoac_them(h, i, |j| entries[j].0.eq_value(&k))
+                };
+                if let Some(j) = tim {
+                    return Some(std::mem::replace(&mut self.entries[j].1, v));
+                }
+                self.entries.push((k, v));
+                return None;
+            }
+        }
         let da_co = match (&self.index, h) {
             (Some(ix), Some(h)) if ix.ix.so_none == 0 => ix.tim(&self.entries, h, &k),
             _ => self.entries.iter().position(|(kk, _)| kk.eq_value(&k)),
@@ -360,6 +414,39 @@ mod tests {
 
     fn s(x: &str) -> Value {
         Value::Str(x.into())
+    }
+
+    /// **ST-859**: `from_pairs` bulk ≥ 64 dựng chỉ mục sẵn nhưng phải y hệt `insert` tuần tự
+    /// (last-wins giữ vị trí đầu, khoá trùng số học, NaN không khớp chính nó).
+    #[test]
+    fn from_pairs_bulk_khop_insert_tuan_tu() {
+        let mut pairs: Vec<(Value, Value)> = Vec::new();
+        for i in 0..150 {
+            pairs.push((s(&format!("k{}", i % 90)), Value::Int(i)));
+        }
+        pairs.push((Value::Int(1), Value::Int(1000)));
+        pairs.push((Value::Float(1.0), Value::Int(1001)));
+        pairs.push((Value::Float(f64::NAN), Value::Int(7)));
+        pairs.push((Value::Float(f64::NAN), Value::Int(8)));
+        let bulk = VisMap::from_pairs(pairs.clone());
+        let mut seq = VisMap::new();
+        for (k, v) in pairs {
+            seq.insert(k, v);
+        }
+        assert_eq!(bulk.len(), seq.len(), "cùng số entry");
+        assert!(bulk.co_chi_muc(), "bulk ≥64 phải có sẵn chỉ mục");
+        let bk: Vec<String> = bulk.keys().map(Value::show).collect();
+        let sk: Vec<String> = seq.keys().map(Value::show).collect();
+        assert_eq!(bk, sk, "cùng thứ tự chèn/giữ khoá gốc");
+        let bv: Vec<String> = bulk.values().map(Value::show).collect();
+        let sv: Vec<String> = seq.values().map(Value::show).collect();
+        assert_eq!(bv, sv, "cùng giá trị last-wins/NaN");
+        assert!(bulk
+            .get(&s("k0"))
+            .is_some_and(|v| v.eq_value(&Value::Int(90))));
+        assert!(bulk
+            .get(&Value::Int(1))
+            .is_some_and(|v| v.eq_value(&Value::Int(1001))));
     }
 
     #[test]

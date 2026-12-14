@@ -18,7 +18,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // `VisMap::from_pairs` last-wins tại chỗ (giữ khoá gốc + vị trí chèn đầu) ⇒ O(n).
         StdId::MapFromEntries => {
             let xs = danh_sach(name, &args[0], 0, span)?;
-            let mut pairs: Vec<(Value, Value)> = Vec::with_capacity(xs.len());
+            // **ST-859**: dựng thẳng `VisMap` có sẵn chỉ mục — bỏ `Vec<(Value, Value)>` trung
+            // gian (20k tuple) và clone-once thay vì clone rồi move; giữ nguyên thứ tự/lỗi.
+            let mut m = vis_core::value::VisMap::with_capacity_indexed(xs.len());
             for (i, v) in xs.iter().enumerate() {
                 let Value::List(kv) = v else {
                     return Err(loi(
@@ -38,11 +40,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                         span,
                     ));
                 }
-                pairs.push((kv[0].clone(), kv[1].clone()));
+                m.insert(kv[0].clone(), kv[1].clone());
             }
-            Ok(Value::Map(std::rc::Rc::new(
-                vis_core::value::VisMap::from_pairs(pairs),
-            )))
+            Ok(Value::map_tu(m))
         }
         StdId::MapKeys | StdId::MapValues => {
             let kv = ban_do(name, &args[0], 0, span)?;

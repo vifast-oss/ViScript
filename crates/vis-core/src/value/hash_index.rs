@@ -26,6 +26,16 @@ pub(super) struct HashIndex {
 }
 
 impl HashIndex {
+    /// **ST-859**: chỉ mục rỗng đã cấp sẵn sức chứa `n` bucket — dùng cho `from_pairs` bulk
+    /// để khỏi `HashMap` tăng dần/rehash khi chèn `n` khoá.
+    pub(super) fn with_capacity(n: usize) -> Self {
+        HashIndex {
+            dau: HashMap::with_capacity_and_hasher(n, BuildHasherDefault::default()),
+            sau: Vec::with_capacity(n),
+            so_none: 0,
+        }
+    }
+
     /// Dựng chỉ mục; `None` khi dưới ngưỡng **hoặc** toàn khoá không băm được (map/set nhỏ
     /// hoặc toàn khoá phức tạp ⇒ 0 cấp phát chỉ mục).
     pub(super) fn dung(
@@ -98,6 +108,41 @@ impl HashIndex {
                 if *s != usize::MAX && *s > i {
                     *s -= 1;
                 }
+            }
+        }
+    }
+
+    /// **ST-859**: tìm phần tử khớp **cũ nhất** trong bucket `h` (theo `khop`) **hoặc**
+    /// nối entry mới `i` vào đầu bucket — một lần dò `HashMap` bằng `entry` (thay vì
+    /// `get`/`co` rồi `insert` = 2 probe). Chỉ dùng khi `so_none == 0` và `h` băm được.
+    pub(super) fn tim_hoac_them(
+        &mut self,
+        h: u64,
+        i: usize,
+        mut khop: impl FnMut(usize) -> bool,
+    ) -> Option<usize> {
+        use std::collections::hash_map::Entry;
+        match self.dau.entry(h) {
+            Entry::Occupied(mut e) => {
+                let head = *e.get();
+                let mut cur = head;
+                let mut tim = None;
+                while cur != usize::MAX {
+                    if khop(cur) {
+                        tim = Some(cur);
+                    }
+                    cur = self.sau[cur];
+                }
+                if tim.is_none() {
+                    *e.get_mut() = i;
+                    self.sau.push(head);
+                }
+                tim
+            }
+            Entry::Vacant(e) => {
+                e.insert(i);
+                self.sau.push(usize::MAX);
+                None
             }
         }
     }
