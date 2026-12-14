@@ -11349,3 +11349,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 
 
 
+
+### VD-865: Chốt Sóng B `v0.5.1` (`ST-835`, `ST-839`, `ST-840`, `R164`) với CST quick-fix, REPL state bền, preflight exit 3 và `HttpHeadResp` (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: `VD-864` giao Sóng B gồm ba mục nợ hậu `R160`/`R163`: quick-fix `VS0402` dò chuỗi đã tắt ở `v0.5.0`, REPL phát lại prefix làm mất đột biến trong hàm/vòng lặp, cổng thiếu nhãn `BLOCKED-ENV` cho target/runtime, và `http.head` còn rò `{error}` trong chẩn đoán. Không đổi `VBC1`, `Value`, `API-STD` hay `API-CODES`.
+- **Quyết định**:
+  1. **`ST-835` (`VD-859`#3, `VD-860`)**: quick-fix `VS0402` chỉ dựng từ **CST** (`MatchExpr`/`MatchStmt` + `MatchArm`), đọc danh sách nhánh từ `ChanDoan.msg_id`/`msg_args`, dùng `KetQua.eol` và thụt lề nguyên văn. Không quay lại quét chuỗi. `visup update` chỉ nhận `stable|beta|nightly`; số phiên bản hoặc `default_toolchain` dạng số bị chặn exit 2 trước HTTP.
+  2. **`ST-839` (`ST-824b`, `VD-860`)**: `vis_interp::run_voi_env` giữ **env cấp tệp của phiên**, khoá theo tên rồi ánh xạ lại `sym` của HIR hiện tại; bỏ qua câu lệnh prefix trước mốc và đánh dấu lại `var` mutable. `--preflight` của `vis-targets`/`vis-wasm-suite` kiểm target wasm và runtime, thiếu thì `BLOCKED-ENV` exit 3; `vis-gate-macos`/`vis-gate-windows` gọi preflight trước khi chạy.
+  3. **`ST-840` (`ADR-019`)**: `kiem_hof_param` chỉ carve khi **cả hai** phía còn tham số kiểu; `T` với `str`/`int` cụ thể báo `VS0412` (FN-1). Thêm `Ty::HttpHeadResp`; `TypeTable::show` in `Result[HttpHeadResp, Error]` cho hình dạng `Result[map[str, {error}], Error]` nên hết rò `{error}` (chỉ đổi hiển thị). `web/server/main.vis` thay `esc()` tự viết bằng `str.escape_html`; README ghi rõ `std.sqlite` file-backed vẫn chặn `cap`/`--grant` theo VD-241 §8 nên sản xuất phải dùng `--no-strict-caps` + user/nginx tối thiểu.
+- **Hệ quả**: `API-STD` vẫn 419/27 (chỉ đổi chữ ký hiển thị `http.head`), `API-CODES` 57, R1-mềm trở lại đúng 1 tệp >1.000 dòng (`fast_exec.rs` 1130) nhờ tách `vis-interp/src/phien.rs`; nav desktop dồn cụm điều hướng sang phải, logo giữ trái.
+- **Bằng chứng**: `gate --fast` PASS; `vis-diff 100000` lệch 0; `vis-parity-sem --with-conformance` 1088 ca lệch 0; `vis-state-check`/`vis-docs-check`/`report-check` PASS; fixture âm tính BLOCKED-ENV exit 3 (ca 45/46).

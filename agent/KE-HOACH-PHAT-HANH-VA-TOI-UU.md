@@ -24,6 +24,8 @@
 
 ## 1. Ưu tiên 1 — Sóng B: `v0.5.1` Bảo trì lõi & Hoàn thiện sản phẩm (`ST-835`, `ST-839`, `ST-840`, ~3–4 ngày)
 
+> **Trạng thái 2026-12-14: DONE (`R164`, `VD-865`).** `ST-835`/`ST-839`/`ST-840` đã xong; chưa tạo tag `v0.5.1`, chờ chủ dự án quyết định cắt bản bảo trì hay đi thẳng Pha 3.
+
 *Ghi chú đánh số (`VD-864`): `ST-836..838` đã dùng cho Sóng W2 (5 ngôn ngữ, `R163`); `ST-835` còn trống nên triển khai trước, nối tiếp bằng `ST-839` và `ST-840`. Toàn bộ Sóng B giữ nguyên `VBC1 = 2`, `API-STD = 419/27`, `API-CODES = 57`.*
 
 | Task | Mục tiêu & Chỗ sửa chính xác | Tiêu chí xong & Cổng bắt buộc |

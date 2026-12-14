@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-864`, 2026-12-14). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-865`, 2026-12-14). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **853** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **854** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -867,3 +867,4 @@
 | VD-862 | Mở khoá CÓ ĐIỀU KIỆN (Conditional GO) cho chặng đóng băng & phát hành `v0.5.0` (`R160 §6 #1, #10`) (Agent 0, 2026-12-13) | đã chốt | 11278 |
 | VD-863 | Ban hành chỉ thị Sóng W (`ST-829..ST-834`): cải thiện Web UI/UX ưu tiên Tải xuống & Chạy thử đầu trang + Web/README/Tài liệu đa ngữ `VI`/`EN`/`JA` (Agent 0, 2026-12-13) | đã chốt | 11295 |
 | VD-864 | Công nhận Sóng W2 5 ngôn ngữ (`ST-836..838`, `R163`), đồng bộ `SPEC.md` và cập nhật lộ trình `ST-835` + `ST-839..ST-855` (Agent 0, 2026-12-14) | đã chốt | 11318 |
+| VD-865 | Sóng B `v0.5.1`: CST `VS0402`, REPL state bền, preflight exit 3, `HttpHeadResp`, web hardening (Agent 2, 2026-12-14) | đã chốt | 11353 |

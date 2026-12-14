@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-864` · **`v0.5.0` ĐÃ PHÁT HÀNH LATEST (2026-12-13) · Sóng W+W2 (Web/README/Docs/Chẩn đoán 5 ngôn ngữ) ĐÃ XONG · Kế tiếp: Sóng B `v0.5.1` (`ST-835`, `ST-839..840`) · API-STD 419/27 module · `1372` QUEUE (cuối `ST-838` DONE) · cổng `VD-289` phát triển kiến trúc**)
+# Trạng thái hiện hành ViScript (`VD-865` · **`v0.5.0` ĐÃ PHÁT HÀNH LATEST (2026-12-13) · Sóng B `v0.5.1` (`ST-835`, `ST-839`, `ST-840`) ĐÃ XONG (`R164`) · API-STD 419/27 module · `1375` QUEUE (cuối `ST-840` DONE) · Kế tiếp: Pha 3 hiệu năng `ST-841..846` · cổng `VD-289` phát triển kiến trúc**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,7 +28,7 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | tip **R163 + `VD-864`** (`ST-811..834`, `ST-836..838` DONE, `v0.5.0` Latest) | **ỔN ĐỊNH · `v0.5.0` LATEST** | **`v0.5.0` đã phát hành công khai** (tag + GitHub Release Latest + 13 asset, `30cc4b38`, [`R161-viscript.md`](reports/R161-viscript.md)); `SO-NO = 0/246`, `1372` QUEUE, `API-STD = 419/27`, WASI sem **390/390**. Sóng W (`ST-829..834`, [`R162-viscript.md`](reports/R162-viscript.md)) + Sóng W2 (`ST-836..838`, [`R163-viscript.md`](reports/R163-viscript.md): 5 ngôn ngữ `vi/en/ja/zh/ko`, `web/i18n/<lang>.js`, `web/server/main.vis`) **DONE**. Ưu tiên kế tiếp (`VD-864`): **Sóng B `v0.5.1`** (`ST-835`, `ST-839`, `ST-840`) → Pha 3 hiệu năng (`ST-841..846`) → Pha 4 (`ST-847..855`) theo [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md). |
+| **`main`** | tip **R164 + `VD-865`** (`ST-835`, `ST-839`, `ST-840` DONE, `v0.5.0` Latest) | **ỔN ĐỊNH · `v0.5.0` LATEST** | **`v0.5.0` đã phát hành công khai** (tag + GitHub Release Latest + 13 asset, `30cc4b38`, [`R161-viscript.md`](reports/R161-viscript.md)); `SO-NO = 0/246`, `1375` QUEUE, `API-STD = 419/27`, WASI sem **390/390**. Sóng B (`ST-835` CST quick-fix `VS0402` + `visup` guard, `ST-839` REPL state bền + `BLOCKED-ENV`, `ST-840` HOF/ADR-019 + web hardening, [`R164-viscript.md`](reports/R164-viscript.md)) **DONE**; chưa tạo tag `v0.5.1`. Ưu tiên kế tiếp (`VD-865`): **Pha 3 hiệu năng `ST-841..846`** → Pha 4 (`ST-847..855`) theo [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md). |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
