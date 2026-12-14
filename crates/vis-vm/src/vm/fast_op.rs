@@ -352,4 +352,34 @@ pub(crate) enum FastOp {
         s_dst: u16,
         w: u32,
     },
+    /// `LoadLocal(src); CallBuiltin(std.str.trim|char_count, 1); StoreLocal|Assign(dst)`
+    /// (3 lệnh) — **ST-863a**: gọi thẳng trên mượn local, 0 clone `String`/0 thoát vòng fast.
+    /// Sai kiểu/ngoài biên/ngân sách ⇒ `false` trước mọi ghi để đường chuẩn giữ trap/span.
+    StrUnaryLocalAssign {
+        src: u16,
+        dst: u16,
+        char_count: bool,
+        w: u32,
+    },
+    /// `LoadLocal(src); Const(from_ci); Const(to_ci); CallBuiltin(std.str.replace, 3);
+    /// StoreLocal|Assign(dst)` (5 lệnh) — **ST-863b**: thay chuỗi thẳng trên mượn local.
+    /// Hằng `from`/`to` phải là `Str` đã giải mã; sai kiểu/slot/ngân sách ⇒ bail trước ghi.
+    StrReplaceLocalConstAssign {
+        src: u16,
+        dst: u16,
+        from_ci: u32,
+        to_ci: u32,
+        w: u32,
+    },
+    /// 8 lệnh `LoadLocal(src); Const(sep1); CallBuiltin(std.str.split,2); StoreLocal(parts);
+    /// LoadLocal(parts); Const(sep2); CallBuiltin(std.str.join,2); StoreLocal|Assign(dst)`
+    /// — **ST-863c**: `join(split(s, sep1), sep2) ≡ s.replace(sep1, sep2)` khi `sep1` không rỗng
+    /// (sep1 rỗng ⇒ bail về 8 lệnh gốc vì split theo scalar khác replace). `parts` chết sau mẫu.
+    StrSplitJoinLocalConstAssign {
+        src: u16,
+        dst: u16,
+        sep1_ci: u32,
+        sep2_ci: u32,
+        w: u32,
+    },
 }

@@ -378,7 +378,7 @@ fn stdlib_thuan_dang_phuong_thuc_khop_interp_vm() {
 /// So byte-by-byte interp ↔ VM như các differential khác trong aggregator này.
 #[test]
 fn goi_builtin_da_resolve_khop_interp_vm() {
-    const NGUON: [&str; 4] = [
+    const NGUON: [&str; 7] = [
         // `std.*` đi `call_std_checked`; `str`/`len` đi nguyên đường `builtin::call`.
         "use std.str\nuse std.list\n\nfn main():\n    print(str.upper(\"abç\"))\n    print(str.join([\"a\", \"b\"], \"-\"))\n    print(list.sum([1, 2, 3]))\n    print(str(42))\n    print(len([1, 2]))\n",
         // Tag `MatchNoArm` — trap `VS0501` y hệt interp.
@@ -387,6 +387,16 @@ fn goi_builtin_da_resolve_khop_interp_vm() {
         "fn main():\n    for xs in [[], [7], [1, 2], [1, 2, 3]]:\n        match xs:\n            []: print(\"empty\")\n            [a, ..r]: print(\"{a}|{r}\")\n            _: print(\"other\")\n    let ys = [1, 2]\n    if let [a, ..] = ys:\n        print(\"head {a}\")\n    let zs = []\n    if let [a, ..r] = zs:\n        print(\"bad\")\n    else:\n        print(\"no-empty\")\n",
         // Gọi lặp cùng tên: resolve 1 lần không đổi kết quả qua 20 lượt.
         "use std.str\n\nfn main():\n    var i = 0\n    var s = \"\"\n    while i < 20:\n        s = s + str.upper(\"ab\")\n        i += 1\n    print(str.char_count(s))\n",
+        // **ST-863a**: FastOp `StrUnaryLocalAssign` (trim/char_count) trong vòng lặp, gồm ASCII,
+        // Unicode, rỗng và `Assign` đích khác nguồn; parity interp ≡ VM.
+        "use std.str\n\nfn main():\n    var i = 0\n    var s = \"  Xin chào  \"\n    var n = 0\n    while i < 3:\n        s = str.trim(s)\n        n = str.char_count(s)\n        i += 1\n    let e = str.char_count(\"\")\n    let a = str.char_count(\"abc\")\n    let u = str.char_count(\"ế 😀 đ\")\n    print(s)\n    print(n)\n    print(e)\n    print(a)\n    print(u)\n",
+        // **ST-863b**: FastOp `StrReplaceLocalConstAssign` (replace với hằng Str), gồm Unicode,
+        // from 1 scalar, from nhiều scalar, from rỗng, to rỗng và chuỗi không khớp.
+        "use std.str\n\nfn main():\n    var s = \"ế ă ế\"\n    var i = 0\n    while i < 2:\n        s = str.replace(s, \"ế\", \"e\")\n        s = str.replace(s, \"ă\", \"a\")\n        i += 1\n    let x = str.replace(\"banana\", \"na\", \"X\")\n    let y = str.replace(\"abc\", \"\", \"-\")\n    let z = str.replace(\"abc\", \"b\", \"\")\n    let w = str.replace(\"đ😀x😀\", \"😀\", \"Z\")\n    print(s)\n    print(x)\n    print(y)\n    print(z)\n    print(w)\n",
+        // **ST-863c**: FastOp `StrSplitJoinLocalConstAssign` — mẫu `join(split(s, sep1), sep2)`
+        // với sep1 không rỗng (1 scalar, nhiều scalar), sep2 rỗng, chuỗi rỗng/đầu/cuối/chồng lấn,
+        // pristine `parts` chết; cộng ca `sep1` rỗng phải bail về đường chuẩn và khớp interp ≡ VM.
+        "use std.str\n\nfn main():\n    let base = \"  Xin chào,  thế giới!  \"\n    var i = 0\n    var acc = \"\"\n    while i < 2:\n        let t = str.trim(base)\n        let parts = str.split(t, \" \")\n        let joined = str.join(parts, \"-\")\n        acc = acc + joined + \"|\"\n        i += 1\n    let a = str.join(str.split(\"a--b--\", \"--\"), \"+\")\n    let b = str.join(str.split(\"abc\", \"\"), \"\")\n    let c = str.join(str.split(\"\", \" \"), \"-\")\n    let d = str.join(str.split(\"aaaaa\", \"aa\"), \"X\")\n    let e = str.join(str.split(\"đ😀đ\", \"😀\"), \"\")\n    let s0 = \"abc\"\n    let p0 = str.split(s0, \"\")\n    let j0 = str.join(p0, \"-\")\n    print(acc)\n    print(a)\n    print(b)\n    print(c)\n    print(d)\n    print(e)\n    print(j0)\n",
     ];
     for (k, src) in NGUON.iter().enumerate() {
         let Some((a, b)) = chay_hai(src) else {

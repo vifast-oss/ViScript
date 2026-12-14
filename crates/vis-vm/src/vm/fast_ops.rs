@@ -387,6 +387,152 @@ pub(super) fn stride_const_bool(
     true
 }
 
+/// **ST-863a** — arm lạnh `StrUnaryLocalAssign` (`LoadLocal; CallBuiltin(trim|char_count,1); StoreLocal|Assign`).
+/// Ngữ nghĩa sao từ `vis-runtime`: `str.trim` = `s.trim().to_string()` (`dispatch/str.rs:97`),
+/// `str.char_count` = `if is_ascii { len } else { chars().count() }` (`str/parse.rs:31-36`).
+/// Kiểm đủ + `preflight` trước mọi ghi; sai kiểu/slot/ngân sách ⇒ `false` để đường chuẩn giữ trap/span.
+#[inline(never)]
+pub(super) fn str_unary_assign(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_writeback: bool,
+    op: FastOp,
+) -> bool {
+    let FastOp::StrUnaryLocalAssign {
+        src,
+        dst,
+        char_count,
+        w,
+    } = op
+    else {
+        return false;
+    };
+    if has_writeback || (src as usize) >= ll || (dst as usize) >= ll || !preflight(vm, 3, w) {
+        return false;
+    }
+    let out = match &th.locals[lb + src as usize] {
+        Value::Str(s) => {
+            if char_count {
+                let n = if s.is_ascii() {
+                    s.len() as i64
+                } else {
+                    s.chars().count() as i64
+                };
+                Value::Int(n)
+            } else {
+                Value::Str(s.trim().to_string())
+            }
+        }
+        _ => return false,
+    };
+    th.locals[lb + dst as usize] = out;
+    commit(vm, 3, w);
+    true
+}
+
+/// **ST-863b** — arm lạnh `StrReplaceLocalConstAssign`
+/// (`LoadLocal; Const; Const; CallBuiltin(std.str.replace,3); StoreLocal|Assign`).
+/// Ngữ nghĩa sao từ `vis-runtime`: `strreplace::replace` (`stdlib/str/replace.rs:22-29`) —
+/// needlen 1 scalar dùng pattern `char`, còn lại `s.replace(from, to)`.
+/// Hằng phải sống trong `decoded_consts`; sai kiểu/slot/ngân sách ⇒ `false` trước mọi ghi.
+#[inline(never)]
+pub(super) fn str_replace_assign(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_writeback: bool,
+    op: FastOp,
+) -> bool {
+    let FastOp::StrReplaceLocalConstAssign {
+        src,
+        dst,
+        from_ci,
+        to_ci,
+        w,
+    } = op
+    else {
+        return false;
+    };
+    if has_writeback || (src as usize) >= ll || (dst as usize) >= ll || !preflight(vm, 5, w) {
+        return false;
+    }
+    let out = {
+        let (Some(Some(Ok(Value::Str(from)))), Some(Some(Ok(Value::Str(to))))) = (
+            vm.decoded_consts.get(from_ci as usize),
+            vm.decoded_consts.get(to_ci as usize),
+        ) else {
+            return false;
+        };
+        let Value::Str(s) = &th.locals[lb + src as usize] else {
+            return false;
+        };
+        let mut chars = from.chars();
+        let res = match (chars.next(), chars.next()) {
+            (Some(c), None) => s.replace(c, to),
+            _ => s.replace(from.as_str(), to.as_str()),
+        };
+        Value::Str(res)
+    };
+    th.locals[lb + dst as usize] = out;
+    commit(vm, 5, w);
+    true
+}
+
+/// **ST-863c** — arm lạnh `StrSplitJoinLocalConstAssign`:
+/// `join(split(s, sep1), sep2)` với `sep1` không rỗng ≡ `s.replace(sep1, sep2)` (cả hai thay
+/// các lần khớp không chồng trái→phải). `sep1` rỗng **phải bail** vì split theo scalar còn
+/// replace rỗng chèn tại mọi biên scalar (`"abc"`: `a-b-c` ≠ `-a-b-c-`).
+/// Ngữ nghĩa replace sao từ `stdlib/str/replace.rs:22-29`; sai kiểu/slot/ngân sách ⇒ false.
+#[inline(never)]
+pub(super) fn str_split_join_assign(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_writeback: bool,
+    op: FastOp,
+) -> bool {
+    let FastOp::StrSplitJoinLocalConstAssign {
+        src,
+        dst,
+        sep1_ci,
+        sep2_ci,
+        w,
+    } = op
+    else {
+        return false;
+    };
+    if has_writeback || (src as usize) >= ll || (dst as usize) >= ll || !preflight(vm, 8, w) {
+        return false;
+    }
+    let out = {
+        let (Some(Some(Ok(Value::Str(sep1)))), Some(Some(Ok(Value::Str(sep2))))) = (
+            vm.decoded_consts.get(sep1_ci as usize),
+            vm.decoded_consts.get(sep2_ci as usize),
+        ) else {
+            return false;
+        };
+        if sep1.is_empty() {
+            return false;
+        }
+        let Value::Str(s) = &th.locals[lb + src as usize] else {
+            return false;
+        };
+        let mut chars = sep1.chars();
+        let res = match (chars.next(), chars.next()) {
+            (Some(c), None) => s.replace(c, sep2),
+            _ => s.replace(sep1.as_str(), sep2.as_str()),
+        };
+        Value::Str(res)
+    };
+    th.locals[lb + dst as usize] = out;
+    commit(vm, 8, w);
+    true
+}
+
 /// **ST-861a** — arm lạnh `IncGlobalListIndexLocalConst` tách khỏi vòng dispatch.
 /// Ngữ nghĩa/Control-flow giữ nguyên từng dòng: kiểm trước mọi ghi, CoW `take`/`make_mut`.
 #[inline(never)]

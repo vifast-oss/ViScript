@@ -14,6 +14,81 @@ macro_rules! thu_mau_ds_so_hoc {
         let no_inner_target = $ni;
         let m = $m;
         let _ = (&code, &decoded, &bw, &in_edges, &no_inner_target, m, n, pc);
+        // 8-lệnh: **ST-863c** — `join(split(s, sep1), sep2)` khi sep1 const không rỗng.
+        // Ô `parts` không bao giờ được đọc ở nơi khác (hoặc bị ghi đè trước lần đọc kế,
+        // và không MakeClosure chen giữa) ⇒ tránh vật chất hoá `list[str]` 17 phần tử.
+        if pc + 8 <= n && no_inner_target(pc, 8) {
+            if let (
+                Instr::LoadLocal(src),
+                Instr::Const(sep1_ci),
+                Instr::CallBuiltin(split_ci, 2),
+                parts_store,
+                Instr::LoadLocal(parts_load),
+                Instr::Const(sep2_ci),
+                Instr::CallBuiltin(join_ci, 2),
+                dst_store,
+            ) = (
+                code[pc],
+                code[pc + 1],
+                code[pc + 2],
+                code[pc + 3],
+                code[pc + 4],
+                code[pc + 5],
+                code[pc + 6],
+                code[pc + 7],
+            ) {
+                if is_local(src)
+                    && const_str(m, split_ci) == Some("std.str.split")
+                    && const_str(m, join_ci) == Some("std.str.join")
+                    && const_text(decoded, sep1_ci).is_some()
+                    && const_text(decoded, sep2_ci).is_some()
+                    && is_store_local(parts_store).is_some()
+                    && parts_load == is_store_local(parts_store).unwrap_or(u16::MAX)
+                    && is_local(parts_load)
+                {
+                    let parts = parts_load;
+                    if let Some(dst) = is_store_local(dst_store) {
+                        let mut ok = dst == parts || src != parts;
+                        if ok && dst != parts {
+                            // Quét sau mẫu: gặp đọc `parts` ⇒ không gộp; gặp ghi đè ⇒ an toàn;
+                            // gặp MakeClosure trước khi ghi đè ⇒ closure có thể snapshots list ⇒ bail.
+                            let mut j = pc + 8;
+                            while j < n {
+                                match code[j] {
+                                    Instr::LoadLocal(s) if s == parts => {
+                                        ok = false;
+                                        break;
+                                    }
+                                    Instr::StoreLocal(s)
+                                    | Instr::Assign(s)
+                                    | Instr::BindLocal(s)
+                                        if s == parts =>
+                                    {
+                                        break;
+                                    }
+                                    Instr::MakeClosure(..) => {
+                                        ok = false;
+                                        break;
+                                    }
+                                    _ => {}
+                                }
+                                j += 1;
+                            }
+                        }
+                        if ok {
+                            ops[pc] = FastOp::StrSplitJoinLocalConstAssign {
+                                src,
+                                dst,
+                                sep1_ci,
+                                sep2_ci,
+                                w: sum_w(bw, pc, 8),
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
         // 6-lệnh
         if pc + 6 <= n && no_inner_target(pc, 6) {
             if let (
@@ -272,6 +347,38 @@ macro_rules! thu_mau_ds_so_hoc {
         }
         // 5-lệnh: `SetListLocalConstBool`
         if pc + 5 <= n && no_inner_target(pc, 5) {
+            // **ST-863b**: `s = str.replace(s, from_const, to_const)` — gộp CallBuiltin std
+            // với hai hằng Str đã giải mã, chạy thẳng trên mượn local (0 clone đối số).
+            if let (
+                Instr::LoadLocal(src),
+                Instr::Const(from_ci),
+                Instr::Const(to_ci),
+                Instr::CallBuiltin(ci, 3),
+                store,
+            ) = (
+                code[pc],
+                code[pc + 1],
+                code[pc + 2],
+                code[pc + 3],
+                code[pc + 4],
+            ) {
+                if is_local(src)
+                    && const_str(m, ci) == Some("std.str.replace")
+                    && const_text(decoded, from_ci).is_some()
+                    && const_text(decoded, to_ci).is_some()
+                {
+                    if let Some(dst) = is_store_local(store) {
+                        ops[pc] = FastOp::StrReplaceLocalConstAssign {
+                            src,
+                            dst,
+                            from_ci,
+                            to_ci,
+                            w: sum_w(bw, pc, 5),
+                        };
+                        continue;
+                    }
+                }
+            }
             if let (
                 Instr::LoadLocal(list),
                 Instr::LoadLocal(idx),
@@ -534,6 +641,30 @@ macro_rules! thu_mau_ds_so_hoc {
         }
         // 3-lệnh
         if pc + 3 <= n && no_inner_target(pc, 3) {
+            // **ST-863a**: `s = str.trim(s)` / `s = str.char_count(s)` — gộp `CallBuiltin` std
+            // chỉ-đọc 1 đối số thành FastOp (mượn local, không clone đối số/không thoát vòng fast).
+            if let (Instr::LoadLocal(src), Instr::CallBuiltin(ci, 1), store) =
+                (code[pc], code[pc + 1], code[pc + 2])
+            {
+                if is_local(src) {
+                    if let Some(dst) = is_store_local(store) {
+                        let char_count = match const_str(m, ci) {
+                            Some("std.str.trim") => Some(false),
+                            Some("std.str.char_count") => Some(true),
+                            _ => None,
+                        };
+                        if let Some(char_count) = char_count {
+                            ops[pc] = FastOp::StrUnaryLocalAssign {
+                                src,
+                                dst,
+                                char_count,
+                                w: sum_w(bw, pc, 3),
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
             if let (Instr::LoadLocal(a), Instr::Const(ci), Instr::Bin(BinOp::Sub)) =
                 (code[pc], code[pc + 1], code[pc + 2])
             {

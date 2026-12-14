@@ -857,6 +857,24 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 th.st.push(found.unwrap_or(Value::Int(def)));
                 track_dinh(vm, th.st.len(), st_base);
             }
+            o @ FastOp::StrUnaryLocalAssign { .. } => {
+                if !super::fast_ops::str_unary_assign(th, vm, lb, ll, has_writeback, o) {
+                    break;
+                }
+                pc += 3;
+            }
+            o @ FastOp::StrReplaceLocalConstAssign { .. } => {
+                if !super::fast_ops::str_replace_assign(th, vm, lb, ll, has_writeback, o) {
+                    break;
+                }
+                pc += 5;
+            }
+            o @ FastOp::StrSplitJoinLocalConstAssign { .. } => {
+                if !super::fast_ops::str_split_join_assign(th, vm, lb, ll, has_writeback, o) {
+                    break;
+                }
+                pc += 8;
+            }
             FastOp::IterNextStoreLocal { s_dst, w } => {
                 use super::fast_stream::IterNext;
                 let ctx = (fi, pc, s_dst, w, lb, ll, st_base, has_loop_ends);

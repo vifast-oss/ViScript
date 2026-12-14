@@ -90,6 +90,349 @@ fn fast_skip_dead_capture_prologue_fallback_budget_va_captured_ngan() {
 }
 
 #[test]
+fn fast_str_unary_matcher_exec_va_bail() {
+    let consts = vec![vis_bytecode::Const {
+        kind: 5,
+        text: "\"std.str.trim\"".into(),
+    }];
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::CallBuiltin(0, 1),
+        Instr::StoreLocal(1),
+        Instr::LoadLocal(1),
+        Instr::Return,
+    ];
+    let mut vm = vm_with_funcs(vec![f("main", 2, code.clone())], consts);
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            crate::vm::fast_code::FastOp::StrUnaryLocalAssign {
+                src: 0,
+                dst: 1,
+                char_count: false,
+                ..
+            }
+        ),
+        "matcher phải nhận StrUnaryLocalAssign trim"
+    );
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Str("  hi  ".into()), Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let out = crate::vm::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(
+        matches!(out, crate::vm::fast_exec::FastLoopExit::ReturnRoot(v) if v.show() == "hi"),
+        "trim phải trả hi"
+    );
+    assert_eq!(vm.steps, 5, "charge đúng 3 lệnh gộp + RetLocal 2 lệnh");
+
+    // Sai kiểu: bail trước mọi ghi, đường chuẩn mới trap.
+    let consts2 = vec![vis_bytecode::Const {
+        kind: 5,
+        text: "\"std.str.char_count\"".into(),
+    }];
+    let code2 = vec![
+        Instr::LoadLocal(0),
+        Instr::CallBuiltin(0, 1),
+        Instr::Assign(1),
+        Instr::LoadLocal(1),
+        Instr::Return,
+    ];
+    let mut vm2 = vm_with_funcs(vec![f("main", 2, code2)], consts2);
+    assert!(matches!(
+        vm2.fast_code[0][0],
+        crate::vm::fast_code::FastOp::StrUnaryLocalAssign {
+            char_count: true,
+            ..
+        }
+    ));
+    let mut th2 = Th::new(
+        vm2.m,
+        0,
+        vec![Value::Int(7), Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let out2 = crate::vm::fast_exec::exec_fast_loop(&mut th2, &mut vm2);
+    assert!(matches!(out2, crate::vm::fast_exec::FastLoopExit::Fallback));
+    assert_eq!(vm2.steps, 0);
+    assert_eq!(th2.frames[0].pc, 0);
+    assert!(matches!(th2.locals[1], Value::Unit));
+
+    // Ngân sách cạn: preflight false ⇒ fallback không commit.
+    let mut vm3 = vm_with_funcs(
+        vec![f("main", 2, code.clone())],
+        vec![vis_bytecode::Const {
+            kind: 5,
+            text: "\"std.str.trim\"".into(),
+        }],
+    );
+    vm3.safety_fuel = 2;
+    let mut th3 = Th::new(
+        vm3.m,
+        0,
+        vec![Value::Str(" x ".into()), Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let out3 = crate::vm::fast_exec::exec_fast_loop(&mut th3, &mut vm3);
+    assert!(matches!(out3, crate::vm::fast_exec::FastLoopExit::Fallback));
+    assert_eq!(vm3.steps, 0);
+}
+
+#[test]
+fn fast_str_replace_matcher_exec_va_bail() {
+    let consts = vec![
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"std.str.replace\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"ế\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"e\"".into(),
+        },
+    ];
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::Const(1),
+        Instr::Const(2),
+        Instr::CallBuiltin(0, 3),
+        Instr::StoreLocal(1),
+        Instr::LoadLocal(1),
+        Instr::Return,
+    ];
+    let mut vm = vm_with_funcs(vec![f("main", 2, code)], consts);
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            crate::vm::fast_code::FastOp::StrReplaceLocalConstAssign {
+                src: 0,
+                dst: 1,
+                from_ci: 1,
+                to_ci: 2,
+                ..
+            }
+        ),
+        "matcher phải nhận StrReplaceLocalConstAssign"
+    );
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Str("ế ă".into()), Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let out = crate::vm::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(
+        matches!(out, crate::vm::fast_exec::FastLoopExit::ReturnRoot(v) if v.show() == "e ă"),
+        "replace phải trả e ă"
+    );
+    assert_eq!(vm.steps, 7, "charge đúng 5 lệnh gộp + RetLocal 2 lệnh");
+
+    // Sai kiểu nguồn: bail trước mọi ghi, đường chuẩn mới trap.
+    let consts2 = vec![
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"std.str.replace\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"a\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"b\"".into(),
+        },
+    ];
+    let code2 = vec![
+        Instr::LoadLocal(0),
+        Instr::Const(1),
+        Instr::Const(2),
+        Instr::CallBuiltin(0, 3),
+        Instr::StoreLocal(1),
+        Instr::LoadLocal(1),
+        Instr::Return,
+    ];
+    let mut vm2 = vm_with_funcs(vec![f("main", 2, code2)], consts2);
+    let mut th2 = Th::new(
+        vm2.m,
+        0,
+        vec![Value::Int(3), Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let out2 = crate::vm::fast_exec::exec_fast_loop(&mut th2, &mut vm2);
+    assert!(matches!(out2, crate::vm::fast_exec::FastLoopExit::Fallback));
+    assert_eq!(vm2.steps, 0);
+    assert_eq!(th2.frames[0].pc, 0);
+    assert!(matches!(th2.locals[1], Value::Unit));
+}
+
+#[test]
+fn fast_str_split_join_matcher_exec_va_bail() {
+    let consts = || {
+        vec![
+            vis_bytecode::Const {
+                kind: 5,
+                text: "\"std.str.split\"".into(),
+            },
+            vis_bytecode::Const {
+                kind: 5,
+                text: "\" \"".into(),
+            },
+            vis_bytecode::Const {
+                kind: 5,
+                text: "\"std.str.join\"".into(),
+            },
+            vis_bytecode::Const {
+                kind: 5,
+                text: "\"-\"".into(),
+            },
+        ]
+    };
+    let code = |dst: u16, tail: Vec<Instr>| {
+        let mut v = vec![
+            Instr::LoadLocal(0),
+            Instr::Const(1),
+            Instr::CallBuiltin(0, 2),
+            Instr::StoreLocal(1),
+            Instr::LoadLocal(1),
+            Instr::Const(3),
+            Instr::CallBuiltin(2, 2),
+            Instr::StoreLocal(dst),
+        ];
+        v.extend(tail);
+        v
+    };
+    let mut vm = vm_with_funcs(
+        vec![f(
+            "main",
+            3,
+            code(2, vec![Instr::LoadLocal(2), Instr::Return]),
+        )],
+        consts(),
+    );
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            crate::vm::fast_code::FastOp::StrSplitJoinLocalConstAssign {
+                src: 0,
+                dst: 2,
+                sep1_ci: 1,
+                sep2_ci: 3,
+                ..
+            }
+        ),
+        "matcher phải nhận StrSplitJoinLocalConstAssign"
+    );
+    let mut th = Th::new(
+        vm.m,
+        0,
+        vec![Value::Str("a b".into()), Value::Unit, Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let out = crate::vm::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    assert!(
+        matches!(out, crate::vm::fast_exec::FastLoopExit::ReturnRoot(v) if v.show() == "a-b"),
+        "split/join phải trả a-b"
+    );
+    assert_eq!(vm.steps, 10, "charge đúng 8 lệnh gộp + RetLocal 2 lệnh");
+
+    // `parts` còn được đọc sau mẫu ⇒ matcher phải từ chối gộp.
+    let code_read = vec![
+        Instr::LoadLocal(0),
+        Instr::Const(1),
+        Instr::CallBuiltin(0, 2),
+        Instr::StoreLocal(1),
+        Instr::LoadLocal(1),
+        Instr::Const(3),
+        Instr::CallBuiltin(2, 2),
+        Instr::StoreLocal(2),
+        Instr::LoadLocal(1),
+        Instr::Return,
+    ];
+    let vm_read = vm_with_funcs(vec![f("main", 3, code_read)], consts());
+    assert!(
+        matches!(vm_read.fast_code[0][0], crate::vm::fast_code::FastOp::None),
+        "đọc parts sau mẫu ⇒ không fuse"
+    );
+
+    // `dst == parts` ⇒ cho phép gộp (parts bị ghi đè ngay cuối mẫu).
+    let vm_same = vm_with_funcs(
+        vec![f(
+            "main",
+            3,
+            code(1, vec![Instr::LoadLocal(1), Instr::Return]),
+        )],
+        consts(),
+    );
+    assert!(
+        matches!(
+            vm_same.fast_code[0][0],
+            crate::vm::fast_code::FastOp::StrSplitJoinLocalConstAssign { dst: 1, .. }
+        ),
+        "dst == parts phải fuse"
+    );
+
+    // MakeClosure sau mẫu trước khi ghi đè parts ⇒ không fuse (closure snapshot list).
+    let mut code_cl = code(2, vec![]);
+    code_cl.push(Instr::MakeClosure(0, 0));
+    code_cl.push(Instr::Return);
+    let vm_cl = vm_with_funcs(vec![f("main", 3, code_cl)], consts());
+    assert!(
+        matches!(vm_cl.fast_code[0][0], crate::vm::fast_code::FastOp::None),
+        "MakeClosure sau mẫu ⇒ không fuse"
+    );
+
+    // sep1 rỗng: matcher vẫn fuse nhưng runtime phải bail trước ghi (split scalar ≠ replace).
+    let consts_empty = vec![
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"std.str.split\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"std.str.join\"".into(),
+        },
+        vis_bytecode::Const {
+            kind: 5,
+            text: "\"-\"".into(),
+        },
+    ];
+    let mut vm_empty = vm_with_funcs(
+        vec![f(
+            "main",
+            3,
+            code(2, vec![Instr::LoadLocal(2), Instr::Return]),
+        )],
+        consts_empty,
+    );
+    assert!(matches!(
+        vm_empty.fast_code[0][0],
+        crate::vm::fast_code::FastOp::StrSplitJoinLocalConstAssign { .. }
+    ));
+    let mut th_empty = Th::new(
+        vm_empty.m,
+        0,
+        vec![Value::Str("abc".into()), Value::Unit, Value::Unit],
+        CapturedEnv::Empty,
+    );
+    let out_empty = crate::vm::fast_exec::exec_fast_loop(&mut th_empty, &mut vm_empty);
+    assert!(matches!(
+        out_empty,
+        crate::vm::fast_exec::FastLoopExit::Fallback
+    ));
+    assert_eq!(vm_empty.steps, 0);
+    assert!(matches!(th_empty.locals[2], Value::Unit));
+}
+
+#[test]
 fn tiny_lambda_call_1_khop_va_tran_so() {
     // Có **prologue capture** (2 cặp) như codegen thật của `<closure>` — phải bỏ đúng cụm này.
     let lam_code = vec![
