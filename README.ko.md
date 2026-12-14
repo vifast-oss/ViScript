@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-🇻🇳 [Tiếng Việt](README.md) · 🇬🇧 [English](README.en.md) · 🇯🇵 [日本語](README.ja.md) · 🇨🇳 [简体中文](README.zh.md) · 🇰🇷 **한국어**
+  🇻🇳 <a href="README.md">Tiếng Việt</a> · 🇬🇧 <a href="README.en.md">English</a> · 🇯🇵 <a href="README.ja.md">日本語</a> · 🇨🇳 <a href="README.zh.md">简体中文</a> · 🇰🇷 <strong>한국어</strong>
 </p>
 
 # ViScript
