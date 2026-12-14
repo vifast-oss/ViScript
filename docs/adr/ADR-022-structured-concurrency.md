@@ -47,7 +47,7 @@ Parser/HIR/tyck đã có nợ `scope:` trong `SPEC.md`; nhưng ngữ nghĩa đú
 
 Đây là thay đổi xuyên 4 tầng, không thể gộp an toàn vào lát cancel. `ST-844` chốt hợp đồng và
 làm phase A (cancel/timeout/all/race/named); `ST-844b` làm `scope`; `ST-844c` làm `spawn` closure.
-Không đánh dấu DONE cho đến khi cả ba lát xanh; ST-844 giữ `REVIEW` nếu phase B/C chưa xong.
+Cả ba lát A/B/C đã xanh (kể cả `ST-844b2`/`ST-844c2`); `ST-844` chốt **DONE** ở `VD-880`.
 
 ## 4. `spawn` closure — giới hạn
 

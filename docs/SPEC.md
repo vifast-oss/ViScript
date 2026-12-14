@@ -272,7 +272,9 @@ match_arm   := pattern ['if' expr] ':' suite
 - Gán: vế trái là **đường** (`x`, `a.b`, `xs[i].f`) trên gốc `var`; gán vào `let`/tham số là `VS0413`.
 - `assert` nhận 1–2 biểu thức; `assert cond, "msg"`; sai ⇒ trap `VS0501` (exit `101`).
 - `match` phải có ít nhất một nhánh; guard `if` **không** tính vào phủ.
-- `scope` hiện là **khối có nhãn tuỳ chọn**; không phải cơ chế structured-concurrency (xem §12).
+- `scope` (nhãn tuỳ chọn) là **structured concurrency**: task tạo trong khối là con của scope;
+  ra khối bình thường thì join theo thứ tự tạo, `return`/`break`/trap xuyên khối thì huỷ anh em
+  (không surface `VS0506` cho task bị scope huỷ). Xem §5.1.
 
 ### 3.3 Biểu thức
 
@@ -336,7 +338,8 @@ Quy tắc phân biệt (lookahead):
 - `'(' … ')' '=>'` (hoặc `-> type =>`) là lambda; ngược lại là nhóm/tuple.
 - `set{` dính liền là set literal; `set {` là định danh + khối/map.
 - `cmd` + `{` là khối lệnh; `cmd` khác là định danh.
-- `spawn` chỉ là spawn khi token kế là định danh hoặc `self`; `spawn(...)` là lời gọi hàm.
+- `spawn` chỉ là spawn khi token kế là định danh, `self`, hoặc `(` (lambda inline
+  `spawn (fn…)(…)`); `spawn(...)` với định danh hàm tên `spawn` vẫn là lời gọi hàm.
 - `if`/`match` dùng như biểu thức **phải có `else`/đủ nhánh**; dạng câu lệnh thì `else` tuỳ chọn.
 - `|` **không** là toán tử nhị phân trong biểu thức; chỉ có trong `or_pattern` và pipeline lệnh.
 
@@ -650,15 +653,21 @@ Ngữ nghĩa số:
 
 ### 5.1 `async`, `Task`, `await`, `spawn`
 
-- `async fn` cấp tệp, `async fn` trong `impl`, và `async cmd` được hỗ trợ. `async` trên trait
-  method bị từ chối; `async` trên biến/thân hàm khác là `VS0415`.
+- `async fn` cấp tệp, `async fn` trong `impl`/`trait`, và `async cmd` được hỗ trợ; `async` trên
+  biến/thân hàm khác là `VS0415`.
 - Gọi `async fn` **không chạy thân**; trả `Task[T]`. `await t` chạy/hoàn tất task và trả `T`.
-- `spawn f(args)` / `spawn obj.m(args)` tạo task đã đăng ký; chỉ nhận hàm/phương thức `async`.
-  `async fn` không dùng làm **giá trị** (không có `Future`).
+- `spawn f(args)` / `spawn obj.m(args)` / `spawn <closure>` (kể cả lambda inline
+  `spawn (fn…)(…)`) tạo task đã đăng ký. Closure chỉ đọc capture: ghi vào biến ngoài closure là
+  `VS0413` tĩnh; đối số `--tên` của closure xếp theo tham số khai báo (sai/thiếu ⇒ `VS0412`).
+  Closure không `Sendable` ⇒ `VS0508` khi `--workers > 1` (closure cục bộ trong thân task worker
+  vẫn chạy).
+- `Task[T]` có `cancel()` (idempotent), `await_timeout(ms)`; hàm lõi `task_all`/`task_race`.
+- `scope:` là structured concurrency: con join khi ra khối; `return`/`break`/trap huỷ anh em;
+  chạy đúng với `--workers > 1`.
 - Chương trình có `async` hoặc kênh chạy trên **runtime frame suspend/resume + reactor/timer**
   (cả interp và VM); thứ tự khởi tạo/enqueue tất định, kênh FIFO.
-- `Task` không huỷ được từ ngôn ngữ; chưa có cú pháp `select` tổng quát (kênh có `recv_timeout`/
-  `send_timeout` + `select_recv*`/`select_send*`); `scope` chưa phải structured concurrency (§12).
+- Chưa có cú pháp `select` tổng quát (kênh có `recv_timeout`/`send_timeout` +
+  `select_recv*`/`select_send*`).
 - Lỗi trong thân task bọc `VS0506` (kèm mã gốc); `await`/join ném lại.
 
 ### 5.2 Kênh
@@ -1217,9 +1226,9 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 | `ref[T]`, `weak[T]` | Parser nhận cú pháp; tyck báo `VS0303` “chưa hỗ trợ” | `ref(expr)` được chấp nhận và **hạ như chính expr**; không có tham chiếu/ô nhớ |
 | `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (**8** phương thức lõi) và `for` lười trên range **đã có**; không có kiểu `Future`/`Iterator` tổng quát |
 | `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`parse_with`/`from_utc`/`weekday`/`add_days`/`parts` bên cạnh `now_ms`/`monotonic_ms` (biểu diễn epoch `int` ms) |
-| `scope` structured concurrency | `scope` chỉ là khối có nhãn; task không bị huỷ theo scope | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát / cancel cây |
-| `spawn` biểu thức phức tạp | Chỉ nhận lời gọi hàm/phương thức `async` | `spawn f` không gọi là lỗi cú pháp/kiểu |
-| `async` trait method | Bị từ chối `VS0201` tại parser (chưa tới kiểm kiểu) | Chỉ hỗ trợ `async` cho `fn` cấp tệp, `impl`, và `cmd` |
+| `scope` structured concurrency | **Đã có** (ST-844b/b2): join con khi ra khối, huỷ anh em khi `return`/`break`/trap, đúng ở `--workers > 1` | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát |
+| `spawn` closure/lambda inline | **Đã có** (ST-844c/c2): `spawn f(…)`, `spawn (fn…)(…)`, `spawn obj.m(…)`; `--tên` cho closure; capture chỉ đọc `VS0413`; `VS0508` khi `--workers > 1` | `spawn f` không gọi vẫn là lỗi cú pháp/kiểu |
+| `async` trait method | **Đã có** (ST-845/845b): khai báo `async` trong trait + `await` trên `dyn`; `spawn d.m()` | `async` chỉ hỗ trợ trên `fn`/method, không trên biến |
 | `path(x)` | Chưa có; `VS0501` “chưa hỗ trợ” | `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`) đã có; chuỗi sang số dùng `str.parse_int`/`str.parse_float` |
 | `std.text`, `std.coll`, `std.stream`, `std.fmt`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi; `stream[T]` dùng phương thức nội tại, không phải module `std.stream` |
 | `std.fs`/`std.path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh và chú thích `cap` |
