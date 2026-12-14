@@ -395,7 +395,21 @@ pub(crate) mod strsplit {
         } else {
             // **Sóng 114**: đo A/B cho thấy `&str` pattern (memchr cho sep 1 byte) nhanh hơn
             // pattern `char` trên chuỗi ngắn — giữ nguyên đường cũ, không đổi ngữ nghĩa.
-            s.split(sep).map(|x| Value::Str(x.to_string())).collect()
+            // **ST-857**: sep 1 byte ASCII ⇒ đếm sẵn số phần để cấp đúng sức chứa `Vec`
+            // (tránh 1→4→8→16 realloc + chép `Value` 32B); byte ASCII không thể nằm giữa
+            // scalar UTF-8 nên đếm theo byte an toàn tuyệt đối.
+            let ds: Vec<Value> = if sep.len() == 1 && sep.as_bytes()[0].is_ascii() {
+                let c = sep.as_bytes()[0];
+                let n = s.as_bytes().iter().filter(|&&b| b == c).count() + 1;
+                let mut v = Vec::with_capacity(n);
+                for x in s.split(sep) {
+                    v.push(Value::Str(x.to_string()));
+                }
+                v
+            } else {
+                s.split(sep).map(|x| Value::Str(x.to_string())).collect()
+            };
+            ds
         };
         Ok(Value::list(ds))
     }
