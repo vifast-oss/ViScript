@@ -11387,8 +11387,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   3. Ảnh/font nhị phân được phục vụ bằng header nội bộ `X-Vis-Body-Encoding: base64` +
      `dung_dap_bytes`; `.wasm` giữ đường text `b64:` cho `worker.js`. Khi `ST-848` mở
      `http.resp_bytes`, thay cơ chế header bằng API chính thức.
+  4. **i18n server-side**: `web/i18n/<lang>.js` vẫn là nguồn dịch; `vis-web-build` sinh
+     `dist/i18n.json` và nhúng đúng bảng ngôn ngữ của trang vào
+     `<script type="application/json" id="vis-i18n">`; `web/i18n.js` chỉ đọc bảng server
+     chọn, không import 5 tệp JS ngôn ngữ. `lib/ssr.vis` chèn tương tự nếu template thiếu.
 - **Hệ quả**: `vis run web/server/main.vis` truy cập được từ LAN/container; `http://` client và
   `API-STD`/`API-CODES` không đổi; CSP/headers của web giữ nguyên.
 - **Bằng chứng**: `cargo test -p vis-host-native --lib net::tests` PASS (bind `0.0.0.0:0` +
   `local_addr`); `curl` qua LAN `192.168.2.171:8091` trả 200 cho `/`, `/healthz`, PNG; image
-  production chạy `/`, 5 ngữ, PNG `image/png`, `/login` 200, `/admin` 303, `/healthz` 200.
+  production chạy `/`, 5 ngữ, PNG `image/png`, `/login` 200, `/admin` 303, `/healthz` 200;
+  `vis-web-build` báo `i18n: 5 ngôn ngữ × 108 khóa, nhúng vào HTML`; browser EN/JA đọc đúng
+  `ready`/`準備完了` từ bảng server và chạy code.
