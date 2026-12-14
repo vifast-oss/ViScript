@@ -11514,3 +11514,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   không lộ comment SPDX; code tĩnh có nền tối + nút sao chép; URL vẫn 200.
 - **Tiếp theo**: chuyển tour/guide còn lại, đưa ví dụ vào kho content/examples và cập nhật
   smoke trước khi xóa `vi-du/`; chưa xóa ở bước này.
+
+### VD-872 — Hoàn tất markdown runtime 15 trang guide 5 ngữ, bỏ `vi-du/`, deploy live (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: VD-871 mới chạy pilot 2 trang; còn 13 trang tài liệu, thư mục `vi-du/` 77 tệp
+  và bản live cũ chưa có nội dung markdown/footer mới.
+- **Quyết định**:
+  1. Chuyển `tour`, `getting-started`/`bat-dau-nhanh`, `common-errors`/`loi-thuong-gap` của
+     cả 5 ngữ sang `web/content/<lang>/guide/*.md` (15 trang); server đọc markdown runtime,
+     fallback HTML tĩnh khi thiếu tệp. `reference`/`tra-cuu` và `mini-game` **giữ HTML**:
+     trang tra cứu cần `data-module`/`data-search` cho bộ lọc 419 hàm, mini-game cần canvas,
+     select nhiệm vụ và editor WASM; chưa có directive markdown tương đương.
+  2. Chuyển kho ví dụ `vi-du/` -> `web/content/examples/` (77 tệp), đổi `examples.json`
+     `source`, runner `test/examples-smoke.sh` (256 ca) và nhãn gate; xóa thư mục cũ.
+     Cập nhật mọi ghi chú `vi-du/...` trong nội dung web sang đường dẫn mới.
+  3. `csv-join.vis`: thêm `return 0` sau nhánh chạy thành công (trước đây rơi xuống `usage()`
+     và thoát 2 dù đã ghi tệp). Hợp đồng mã thoát 0/1/2 giữ nguyên; `csv-join-smoke.sh`
+     kỳ vọng đúng 1 (dữ liệu) / 2 (tham số) trên cả interp và VM, 22/22 PASS.
+  4. Không tạo tag `v0.5.1`; web deploy bằng `web/server/deploy/vis-web-deploy.sh --apply`
+     (build `build-20261214152133`), giữ rollback một dòng.
+- **Bằng chứng**: `./vis-dev gate --fast` PASS; `examples-smoke` 256/256; `csv-join-smoke`
+  22/22; `vis-web-build --apply` PASS; live 24 URL 5 ngữ trả 200, 15 trang markdown render
+  (tour 20 embed, common-errors 9, getting-started 2), footer tra cứu đã bỏ, i18n 108 khóa
+  × 5 ngữ, 91 link nội bộ 0 gãy, 109 link ngoài đều `target="_blank" rel="noopener"`,
+  mini-game chạy WASM thật, manifest `application/manifest+json`.
+- **Tiếp theo**: chỉ chuyển `reference`/`mini-game` nếu thêm directive có kiểm soát; còn lại
+  theo dõi live và không tag khi chưa có xác nhận của chủ dự án.
