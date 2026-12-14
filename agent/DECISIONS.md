@@ -11398,3 +11398,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   production chạy `/`, 5 ngữ, PNG `image/png`, `/login` 200, `/admin` 303, `/healthz` 200;
   `vis-web-build` báo `i18n: 5 ngôn ngữ × 108 khóa, nhúng vào HTML`; browser EN/JA đọc đúng
   `ready`/`準備完了` từ bảng server và chạy code.
+
+### VD-868 — Tên biến ví dụ web dùng tiếng Anh (trừ bài tên tiếng Việt có dấu), mini-game phản hồi tức thì, nút tải mở trang release (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: chủ dự án yêu cầu các ví dụ tiếng Việt cũng dùng tên biến/hàm/kiểu tiếng Anh cho
+  thống nhất với 4 ngữ còn lại, chỉ giữ tên tiếng Việt có dấu ở đúng bài dạy tính năng đó. Đồng
+  thời mini-game bị trễ khi bấm phím di chuyển và nút tải chính tải nhầm gói Linux trên Windows.
+- **Quyết định**:
+  1. Toàn bộ 20 bài tour web dùng định danh tiếng Anh; **ngoại lệ duy nhất** là bài
+     `ten-tieng-viet` (tên biến/tham số/hàm tiếng Việt có dấu). Chú thích, chuỗi thông báo và
+     tên người vẫn theo ngôn ngữ trang.
+  2. Đổi định danh trong 17 tệp `vi-du/*.vis` của tour (trừ `xin-chao`, `don-vi`,
+     `ten-tieng-viet`), đồng bộ `web/examples.json`, `web/guide/tour.html`, các trang
+     `bat-dau-nhanh`/`loi-thuong-gap`/`tra-cuu`/`index` và smoke pattern tương ứng.
+  3. Mini-game dùng **một** mã mẫu tiếng Anh cho cả 5 ngữ; chú thích dịch qua i18n. Bỏ hoạt ảnh
+     450 ms khi chèn bước bằng D-pad/phím: cập nhật thẳng khung cuối để nhân vật đi ngay.
+  4. Nút tải chính (`btn--primary`) mở `https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0`
+     trong tab mới, không tải thẳng gói Linux; các link tải trực tiếp theo OS và `.vsix` vẫn giữ.
+- **Hệ quả**: người đọc thấy cùng một quy ước định danh ở cả 5 ngữ; bài dạy tên tiếng Việt vẫn
+  chứng minh được tính năng định danh có dấu; mini-game không còn cảm giác delay.
+- **Bằng chứng**: `./vis-dev gate --fast` PASS (`vi-du-smoke: 256/256`); `vis-web-build` báo
+  `i18n: 5 ngôn ngữ × 108 khóa`; browser 5 ngữ mini-game đọc `var steps` + bấm phải cập nhật
+  trong 6,8–10,7 ms; tour/playground vi bài 3 giữ `xin_chao`/`tên`, 19 bài còn lại dùng
+  `Student`/`students`/`factor`...; nút tải 5 ngữ trỏ `releases/tag/v0.5.0`.
