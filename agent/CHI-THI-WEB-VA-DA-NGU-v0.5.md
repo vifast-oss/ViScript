@@ -11,7 +11,7 @@
 
 ## 1. Bất biến & Hàng rào kỹ thuật (KHÔNG được phá)
 
-1. **CSP chặt tuyệt đối** ([`web/index.html`](../web/index.html), [`web/deploy/nginx.conf`](../web/deploy/nginx.conf)):
+1. **CSP chặt tuyệt đối** ([`web/index.html`](../web/index.html), [`web/server/main.vis`](../web/server/main.vis)):
    - `script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none';`
    - **CẤM** inline `<script>`, **CẤM** inline `style="..."` hoặc `onclick="..."`, **CẤM** CDN font/CSS/JS ngoài. Mọi logic nằm trong tệp `.js` ngoài, mọi style trong `.css` ngoài.
 2. **Bản sắc giao diện hệ sinh thái ViFast (`VD-589`/`VD-590`)**:
@@ -137,7 +137,7 @@ Giữ tiếng Việt làm gốc (`/`) để **không vỡ bất kỳ liên kết
   - Mở rộng bước `node --check` phủ mọi tệp `.js` mới trong `$DIST/`.
   - Kiểm tự động không có liên kết nội bộ bị gãy trong `web/dist` (kiểm nhanh bằng python3 trong `vis-web-build` hoặc script test riêng: mọi `href`/`src` cục bộ trong `*.html` đều trỏ tới file tồn tại trong `$DIST/`!).
   - Đảm bảo mọi `.json`/`.txt` trong `web/` có sidecar `.license` (R3) và `SHA256SUMS` tự verify PASS.
-- [`web/deploy/nginx.conf`](../web/deploy/nginx.conf):
+- [`web/server/main.vis`](../web/server/main.vis):
   - Đảm bảo `/en/` và `/ja/` (và `/en/guide/`, `/ja/guide/`) phục vụ `index.html` với đầy đủ header bảo mật (CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Cache-Control: no-cache`) giống `/` và `\.html$`.
 
 ---

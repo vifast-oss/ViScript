@@ -11370,3 +11370,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   4. **Mini-game 5 ngữ**: giữ **một** `web/mini-game.js`; thêm 4 vỏ HTML tĩnh `web/{en,ja,zh,ko}/guide/mini-game.html`; 46 khóa `mg*` mới trong 5 tệp `web/i18n/*.js` (61 → 108 khóa); chú thích `STARTER` đổi theo ngữ nhưng phần mã chạy được giữ nguyên từng byte; worker nhận `lang: pageLang()`; bỏ `viOnly` ở `lang-detect.js`; nav 24 tệp trỏ bản cùng ngữ, bỏ nhãn `(VI)`; sitemap thêm 4 URL. Worker trả mã lỗi `wasmLoadError` + `status`/`url`, frontend dịch qua `workerErrorText`.
 - **Hệ quả**: không đổi `VBC1`, `Value`, `API-STD`, `API-CODES`; wasm web tăng nhẹ do bảng dịch (gzip 1.683.166 B, ngân sách 2.097.152 B); `vis-web-build` kiểm 5 ngôn ngữ × 108 khóa và `node --check` cả `dist/i18n/*.js`.
 - **Bằng chứng**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` lệch 0; `cargo test -p vis-diag`, `vis-runtime`, `vis-types`, `vis-cli`, `vis-host-wasm` PASS; `./bin/vis-web-build --apply` PASS; browser 1440/390 chạy NV1 cả 5 ngữ đều ra `end:CHUAXONG:1:2`, không tràn ngang; lỗi `VS0502`/`VS0503`/`VS0301`/`VS0204` hiện đúng ko/ja/en, `VS0201` dùng câu sổ mã đúng ngữ.
+
+### VD-867 — Máy chủ ViScript bind `0.0.0.0`/IP LAN; web production bỏ nginx, chạy trực tiếp ViScript (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: `http.serve`/`net.listen` chỉ cho bind loopback (VD-100/105), nên container web
+  không nhận được traffic từ Traefik và người dùng không truy cập được từ LAN. Chủ dự án yêu cầu
+  mở bind `0.0.0.0` vì nhu cầu LAN là thực tế; đồng thời deploy `viscript.vifast.org` chuyển hẳn
+  sang máy chủ ViScript, không còn nginx.
+- **Quyết định**:
+  1. Tách `dia_chi_nghe` khỏi `chi_loopback`: `listen`/`http.serve` phân giải và thử lần lượt mọi
+     địa chỉ (`0.0.0.0`, `[::]`, IP LAN, `localhost`); `connect`/`http://` client **vẫn** chỉ
+     loopback nên không mở đường ra ngoài cho client.
+  2. `web/deploy` bỏ nginx: image Ubuntu 24.04 + binary `vis` release + `main.vis` + `dist`,
+     `BIND_HOST=0.0.0.0`, `PORT=8080`, Traefik của Coolify lo TLS/HTTP2; SQLite nằm trong named
+     volume. Binary build trên host Ubuntu 26.04 cần glibc 2.39 nên base bookworm (2.36) không dùng.
+  3. Ảnh/font nhị phân được phục vụ bằng header nội bộ `X-Vis-Body-Encoding: base64` +
+     `dung_dap_bytes`; `.wasm` giữ đường text `b64:` cho `worker.js`. Khi `ST-848` mở
+     `http.resp_bytes`, thay cơ chế header bằng API chính thức.
+- **Hệ quả**: `vis run web/server/main.vis` truy cập được từ LAN/container; `http://` client và
+  `API-STD`/`API-CODES` không đổi; CSP/headers của web giữ nguyên.
+- **Bằng chứng**: `cargo test -p vis-host-native --lib net::tests` PASS (bind `0.0.0.0:0` +
+  `local_addr`); `curl` qua LAN `192.168.2.171:8091` trả 200 cho `/`, `/healthz`, PNG; image
+  production chạy `/`, 5 ngữ, PNG `image/png`, `/login` 200, `/admin` 303, `/healthz` 200.
