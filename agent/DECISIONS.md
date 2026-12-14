@@ -11350,7 +11350,7 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 
 
 
-### VD-865: Chốt Sóng B `v0.5.1` (`ST-835`, `ST-839`, `ST-840`, `R164`) với CST quick-fix, REPL state bền, preflight exit 3 và `HttpHeadResp` (Agent 2, 2026-12-14)
+### VD-865 — Chốt Sóng B `v0.5.1` (`ST-835`, `ST-839`, `ST-840`, `R164`) với CST quick-fix, REPL state bền, preflight exit 3 và `HttpHeadResp` (Agent 2, 2026-12-14)
 
 - **Bối cảnh**: `VD-864` giao Sóng B gồm ba mục nợ hậu `R160`/`R163`: quick-fix `VS0402` dò chuỗi đã tắt ở `v0.5.0`, REPL phát lại prefix làm mất đột biến trong hàm/vòng lặp, cổng thiếu nhãn `BLOCKED-ENV` cho target/runtime, và `http.head` còn rò `{error}` trong chẩn đoán. Không đổi `VBC1`, `Value`, `API-STD` hay `API-CODES`.
 - **Quyết định**:
