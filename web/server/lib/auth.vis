@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# lib/auth.vis — Phiên đăng nhập HMAC, rate-limit và trang `/login`.
+# lib/auth.vis - Phiên đăng nhập HMAC, rate-limit và trang `/login`.
 
 use std.crypto
 use std.map
@@ -65,7 +65,7 @@ pub fn trang_login(next_url: str, loi: str) -> str:
         thong_bao = "<p class=\"err\">" + str.escape_html(loi) + "</p>"
     var out = "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
     out = out + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-    out = out + "<title>Đăng nhập quản trị — ViScript</title><link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
+    out = out + "<title>Đăng nhập quản trị - ViScript</title><link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
     out = out + "<h1>Đăng nhập quản trị</h1>" + thong_bao
     out = out + "<form method=\"post\" action=\"/login\">"
     out = out + "<input type=\"hidden\" name=\"next\" value=\"" + str.escape_html(next_url) + "\">"

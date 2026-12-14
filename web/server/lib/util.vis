@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# lib/util.vis — Tiện ích chuỗi, header, form, MIME và đường dẫn ngôn ngữ.
+# lib/util.vis - Tiện ích chuỗi, header, form, MIME và đường dẫn ngôn ngữ.
 
 use std.fs
 use std.map
@@ -122,7 +122,7 @@ pub fn la_tap_tin(duong: str) -> bool:
         Ok(v): v
         Err(e): false
 
-# Tên tệp guide khác nhau giữa bản VI và bản dịch — cùng bảng ánh xạ với web/lang-detect.js.
+# Tên tệp guide khác nhau giữa bản VI và bản dịch - cùng bảng ánh xạ với web/lang-detect.js.
 
 pub fn duong_dich(lang: str, p: str) -> str:
     var q = p

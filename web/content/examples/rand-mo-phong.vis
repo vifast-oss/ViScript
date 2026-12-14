@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # PRNG tất định cho test/giáo trình: seeded + int/float/bool/bytes/choice/shuffle/uuid.
-# KHÔNG phải CSPRNG — không dùng cho token/khoá (xem docs/xu-ly-rand-va-bam.md).
+# KHÔNG phải CSPRNG - không dùng cho token/khoá (xem docs/xu-ly-rand-va-bam.md).
 # Chạy: ./vis run web/content/examples/rand-mo-phong.vis
 use std.list
 use std.rand

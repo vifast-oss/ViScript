@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# lib/markdown.vis — renderer Markdown subset cho nội dung web (VD-870).
+# lib/markdown.vis - renderer Markdown subset cho nội dung web (VD-870).
 #
 # Chỉ hỗ trợ đúng những khối cần cho guide: heading, paragraph, list phẳng,
 # fenced code, blockquote, table, hr, directive ví dụ. Không phải CommonMark;

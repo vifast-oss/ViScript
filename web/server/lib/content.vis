@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# lib/content.vis — đọc markdown theo ngữ và thay phần <main> của HTML shell.
+# lib/content.vis - đọc markdown theo ngữ và thay phần <main> của HTML shell.
 #
 # Nguồn: STATIC_DIR/content/<lang>/guide/<slug>.md. Chỉ đọc dưới content root;
 # route không khớp hoặc thiếu tệp thì trả "" để SSR dùng HTML tĩnh cũ.

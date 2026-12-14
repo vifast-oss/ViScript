@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# test/markdown-smoke.vis — smoke test cho renderer Markdown subset của web server.
+# test/markdown-smoke.vis - smoke test cho renderer Markdown subset của web server.
 
 use ./lib/markdown
 

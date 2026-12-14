@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-labelledby="fbtitle">
-  <title id="fbtitle">ViScript — viết code bằng tiếng Việt, chạy ngay trên trình duyệt</title>
+  <title id="fbtitle">ViScript - viết code bằng tiếng Việt, chạy ngay trên trình duyệt</title>
   <defs>
     <linearGradient id="paper" x1="0" y1="0" x2="0.6" y2="1">
       <stop offset="0" stop-color="#FBF7EF"/>
@@ -45,7 +45,7 @@
   <text x="70" y="428" font-family="Noto Sans, sans-serif" font-size="91" font-weight="700" fill="#C0392B">bằng tiếng Việt.</text>
 
   <text x="70" y="511" font-family="Noto Sans, sans-serif" font-size="27" fill="#3B4A54">Gọn như <tspan font-weight="700" fill="#1F2933">Python</tspan>. Chặt như <tspan font-weight="700" fill="#1F2933">Rust</tspan>. Tên biến, lỗi và</text>
-  <text x="70" y="551" font-family="Noto Sans, sans-serif" font-size="27" fill="#3B4A54">tài liệu đều là <tspan font-weight="700" fill="#C0392B">tiếng Việt</tspan> — chạy ngay trên trình duyệt.</text>
+  <text x="70" y="551" font-family="Noto Sans, sans-serif" font-size="27" fill="#3B4A54">tài liệu đều là <tspan font-weight="700" fill="#C0392B">tiếng Việt</tspan> - chạy ngay trên trình duyệt.</text>
 
   <rect x="70" y="594" width="940" height="316" rx="22" fill="#FFFDF8" stroke="#EADBC8" stroke-width="1.5" filter="url(#cardShadow)"/>
   <path d="M70 616a22 22 0 0 1 22-22h896a22 22 0 0 1 22 22v32H70z" fill="#F6ECDD"/>

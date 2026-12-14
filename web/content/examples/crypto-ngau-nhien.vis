@@ -3,7 +3,7 @@
 #
 # Chạy: ./vis run web/content/examples/crypto-ngau-nhien.vis
 # Khác `rand.*` (PRNG tất định, hợp mô phỏng): `crypto.random_*` đọc nguồn ngẫu nhiên của
-# HĐH (`/dev/urandom`) nên **không** tái lập được — dùng cho token/khoá/nonce.
+# HĐH (`/dev/urandom`) nên **không** tái lập được - dùng cho token/khoá/nonce.
 use std.bytes
 use std.crypto
 use std.proc

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# lib/headers.vis — header bảo mật dùng chung cho mọi đáp của máy chủ web.
+# lib/headers.vis - header bảo mật dùng chung cho mọi đáp của máy chủ web.
 
 use std.map
 

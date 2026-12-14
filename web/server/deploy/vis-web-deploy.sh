@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# vis-web-deploy.sh — triển khai viscript.vifast.org bằng máy chủ ViScript TRỰC TIẾP.
+# vis-web-deploy.sh - triển khai viscript.vifast.org bằng máy chủ ViScript TRỰC TIẾP.
 #
 # Không dùng nginx: image chạy `vis run web/server/main.vis`; Traefik của Coolify
 # trên cùng host lo TLS/HTTP2. Mỗi lần deploy tạo build-<ts>/ gồm:
@@ -48,8 +48,8 @@ if [ "$BUILD" = 1 ]; then
 fi
 
 # Tiền kiểm cục bộ (chạy thật cả ở dry-run).
-test -f "$DIST/SHA256SUMS" || { echo "thiếu $DIST/SHA256SUMS — chạy bin/vis-web-build --apply trước" >&2; exit 3; }
-test -x "$VIS_BIN" || { echo "thiếu binary $VIS_BIN — chạy cargo build --release -p vis-cli (hoặc thêm --build)" >&2; exit 3; }
+test -f "$DIST/SHA256SUMS" || { echo "thiếu $DIST/SHA256SUMS - chạy bin/vis-web-build --apply trước" >&2; exit 3; }
+test -x "$VIS_BIN" || { echo "thiếu binary $VIS_BIN - chạy cargo build --release -p vis-cli (hoặc thêm --build)" >&2; exit 3; }
 test -f "$ROOT/web/server/main.vis" || { echo "thiếu web/server/main.vis" >&2; exit 3; }
 test -d "$ROOT/web/server/lib" || { echo "thiếu web/server/lib" >&2; exit 3; }
 for f in Dockerfile docker-compose.yml .dockerignore; do

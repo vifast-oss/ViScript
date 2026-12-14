@@ -4,7 +4,7 @@ let items = [1, 2, 3, 4]
 print(items.map(x => x * 2))        # [2, 4, 6, 8]
 print(items.filter(x => x > 2))     # [3, 4]
 print(items.sum())                  # 10
-print(items.first())                # Some(1) — rỗng ⇒ None, không trap
+print(items.first())                # Some(1) - rỗng ⇒ None, không trap
 print(items.last())                 # Some(4)
 let empty: list[int] = []
 print(empty.first())              # None

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# csv-join.vis — Ghép hai tệp CSV theo cột `id` (bản demo nghiệp vụ — A0 duyệt 2026-11-19).
+# csv-join.vis - Ghép hai tệp CSV theo cột `id` (bản demo nghiệp vụ - A0 duyệt 2026-11-19).
 #
 #   vis run web/content/examples/csv-join.vis -- <trái.csv> <phải.csv> <kết-quả.csv>
 #   vis run web/content/examples/csv-join.vis -- --output <kết-quả.csv> <trái.csv> <phải.csv>
@@ -10,7 +10,7 @@
 # Quy tắc (theo quyết định A0):
 #   * Cột `id` tìm theo tên **không phân biệt hoa thường** (`id` / `ID` / `Id`…) ở cả hai tệp;
 #     không thấy ⇒ báo lỗi, exit 1.
-#   * Ghép theo ID **dạng chuỗi** — `0012` giữ nguyên số 0 đầu.
+#   * Ghép theo ID **dạng chuỗi** - `0012` giữ nguyên số 0 đầu.
 #   * Field thiếu trong một dòng ⇒ ô rỗng; ô thừa ⇒ cắt bớt.
 #   * CSV mini tự làm (§ bên dưới): ngoặc kép bao trường, dấu phẩy/xuống dòng trong ngoặc kép,
 #     dấu ngoặc kép nhân đôi `""` = một dấu ngoặc kép; BOM/CRLF của đầu vào được chấp nhận;
@@ -190,7 +190,7 @@ fn usage():
 
 # Chuẩn hoá đường dẫn văn bản: bỏ `./` đầu, gộp `//`, phân giải `.` và `..` theo từng phần
 # đường (giữ nguyên dạng tuyệt đối/không). Chỉ dùng cho so khớp ghi-đè, **không** thay thế
-# hệ thống tệp (symlink/hard link/case-insensitive không được phát hiện — đã nêu trong giới hạn).
+# hệ thống tệp (symlink/hard link/case-insensitive không được phát hiện - đã nêu trong giới hạn).
 fn chuan_hoa_duong_dan(s: str) -> str:
     let sku = str.starts_with(s, "/")
     let parts = str.split(s, "/")
@@ -266,7 +266,7 @@ fn chay(left: str, right: str, out: str) -> int:
     if let Err(_) = ghi:
         print("lỗi: không ghi được tệp kết quả: {out}")
         return 1
-        # Thông báo lỗi dữ liệu + thống kê (stdout; ViScript chưa có stderr — xem chú thích đầu tệp).
+        # Thông báo lỗi dữ liệu + thống kê (stdout; ViScript chưa có stderr - xem chú thích đầu tệp).
     for idv in bang_trai.trung:
         print("# ID trùng: {idv}")
     for idv in bang_phai.trung:
@@ -332,6 +332,6 @@ fn main(argv: list[str]) -> int:
         if ma != 0:
             proc.exit(ma)
         return 0
-    print("lỗi: cần đúng 3 tham số (trái, phải, kết quả) — hoặc dùng --output")
+    print("lỗi: cần đúng 3 tham số (trái, phải, kết quả) - hoặc dùng --output")
     usage()
     proc.exit(2)

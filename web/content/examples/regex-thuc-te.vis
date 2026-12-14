@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# Regex thực dụng: kiểm, tìm, nhóm bắt, thay, tách — đều trả Result (mẫu sai ⇒ Err).
+# Regex thực dụng: kiểm, tìm, nhóm bắt, thay, tách - đều trả Result (mẫu sai ⇒ Err).
 # Chạy: ./vis run web/content/examples/regex-thuc-te.vis
 use std.regex
 

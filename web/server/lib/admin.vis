@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# lib/admin.vis — Dashboard `/admin` không JS và xuất CSV.
+# lib/admin.vis - Dashboard `/admin` không JS và xuất CSV.
 
 use std.list
 use std.map
@@ -87,23 +87,23 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
     var dong_top = []
     let sql_top = "SELECT path, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY path ORDER BY c DESC LIMIT 8"
     for dong in cac_dong(db, sql_top, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_top = list.concat(dong_top, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+        dong_top = list.concat(dong_top, [str.escape_html(cot_chu(dong, 0)) + " - " + str(cot_so(dong, 1))])
     var dong_ref = []
     let sql_ref = "SELECT referer, COUNT(*) c FROM hits WHERE site = ? AND day >= ? AND referer != '' GROUP BY referer ORDER BY c DESC LIMIT 6"
     for dong in cac_dong(db, sql_ref, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_ref = list.concat(dong_ref, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+        dong_ref = list.concat(dong_ref, [str.escape_html(cot_chu(dong, 0)) + " - " + str(cot_so(dong, 1))])
     var dong_tb = []
     let sql_tb = "SELECT device, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY device ORDER BY c DESC LIMIT 5"
     for dong in cac_dong(db, sql_tb, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_tb = list.concat(dong_tb, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+        dong_tb = list.concat(dong_tb, [str.escape_html(cot_chu(dong, 0)) + " - " + str(cot_so(dong, 1))])
     var dong_td = []
     let sql_td = "SELECT browser, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY browser ORDER BY c DESC LIMIT 5"
     for dong in cac_dong(db, sql_td, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_td = list.concat(dong_td, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+        dong_td = list.concat(dong_td, [str.escape_html(cot_chu(dong, 0)) + " - " + str(cot_so(dong, 1))])
     var dong_nn = []
     let sql_nn = "SELECT lang, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY lang ORDER BY c DESC LIMIT 5"
     for dong in cac_dong(db, sql_nn, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_nn = list.concat(dong_nn, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+        dong_nn = list.concat(dong_nn, [str.escape_html(cot_chu(dong, 0)) + " - " + str(cot_so(dong, 1))])
     var dong_gan = []
     let sql_gan = "SELECT ts, path, status, device, referer FROM hits WHERE site = ? ORDER BY id DESC LIMIT 12"
     for dong in cac_dong(db, sql_gan, [SqlValue.Text(site)]):
@@ -112,8 +112,8 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
         dong_gan = list.concat(dong_gan, [dg])
     var out = "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
     out = out + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-    out = out + "<title>Thống kê — ViScript</title><link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
-    out = out + "<h1>Thống kê truy cập — " + str.escape_html(site) + "</h1>"
+    out = out + "<title>Thống kê - ViScript</title><link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
+    out = out + "<h1>Thống kê truy cập - " + str.escape_html(site) + "</h1>"
     out = out + "<p>Hôm nay: <strong>" + str(hn) + "</strong> lượt · " + str(hn_khach) + " khách &nbsp;|&nbsp; "
     out = out + "7 ngày: <strong>" + str(n7) + "</strong> · " + str(n7_khach) + " khách &nbsp;|&nbsp; "
     out = out + "30 ngày: <strong>" + str(n30) + "</strong> · " + str(n30_khach) + " khách &nbsp;|&nbsp; Tổng đã ghi: <strong>" + str(tong) + "</strong></p>"

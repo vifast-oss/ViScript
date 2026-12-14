@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Ví dụ ViScript — mục lục theo tác vụ
+# Ví dụ ViScript - mục lục theo tác vụ
 
 Mỗi tệp `.vis` chạy được ngay, không cần cấu hình:
 
@@ -58,7 +58,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`json-cau-hinh.vis`](json-cau-hinh.vis) | Ghi/đọc cấu hình JSON qua tệp tạm, dọn sạch. (cần `--no-strict-caps`) |
 | [`toml-config.vis`](toml-config.vis) | TOML nền + JSON Merge Patch ghi đè. |
 | [`ini-cau-hinh.vis`](ini-cau-hinh.vis) | INI: `ini.parse` phẳng `section.key`, `ini.encode`, trùng khoá last-wins. |
-| [`csv-ban-ghi.vis`](csv-ban-ghi.vis) | `csv.records` (header → map) rồi `csv.encode_records` (schema `cols`) — round-trip. |
+| [`csv-ban-ghi.vis`](csv-ban-ghi.vis) | `csv.records` (header → map) rồi `csv.encode_records` (schema `cols`) - round-trip. |
 | [`csv-cot.vis`](csv-cot.vis) | `csv.parse` + `csv.column`: trích cột, hàng ngắn ⇒ `""`. |
 | [`csv-tong-hop.vis`](csv-tong-hop.vis) | CSV có dấu phẩy trong ngoặc kép, cộng theo nhóm. |
 | [`tsv-report.vis`](tsv-report.vis) | TSV: `csv.parse_with` / `csv.encode_with`. |
