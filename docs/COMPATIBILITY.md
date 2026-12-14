@@ -10,7 +10,7 @@
 | Hạng mục | Giá trị |
 |---|---|
 | API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 420` (`main` hiện hành 420; bản `v0.6.0` phát hành 2026-12-14 có 420 sau `ST-842/VD-875` thêm `http.resp_bytes`; `v0.5.1` trước đó có 419; 27 module) (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
-| Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 57` |
+| Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 59` |
 
 > **Trong `v0.6.0` (2026-12-14)**: `API-STD = 420` do thêm `http.resp_bytes` (`ST-842`, `VD-875`),
 > kèm Async v2: HTTP server sản xuất nhiều kết nối, HTTP async đủ method, timer hợp tác,

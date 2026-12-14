@@ -139,8 +139,9 @@ fn main():
 
 ## 7. `if let` với bind trần
 
-`if let v = x` (pattern bất khả bác) được chấp nhận, nhưng với `Option`/`Result` phải dùng
-pattern thật (`Some(v)`, `Ok(v)`, ...). Khi chỉ cần đổi tên, dùng `let`.
+`if let v = x` (pattern bất khả bác) được chấp nhận nhưng phát **cảnh báo `VS0418`** (exit 0);
+với `Option`/`Result` phải dùng pattern thật (`Some(v)`, `Ok(v)`, ...) — pattern đó không cảnh báo.
+Khi chỉ cần đổi tên hoặc luôn khớp, dùng `let`.
 
 ```python
 fn main():

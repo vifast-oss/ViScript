@@ -1022,7 +1022,7 @@ Hướng dẫn thực hành xử lý lỗi (`?`, `else`, `??`, trap vs `Err`): [
 
 **Hiện trạng:**
 
-- 57 mã `VSxxxx` trong `vis-diag` đã có **ba ngôn ngữ** vi/en/ja cho câu mô tả ngắn.
+- 59 mã `VSxxxx` trong `vis-diag` đã có **năm ngôn ngữ** vi/en/ja/zh/ko cho câu mô tả ngắn.
   `vis explain VS0412 --lang en` in `error: type mismatch`; `--list` in cả sổ.
 - Chẩn đoán của trình biên dịch (`vis check`, `vis run`) lại mang **câu chi tiết ghép
   tại chỗ** bằng tiếng Việt: `Diagnostic.message` là `String` được tạo ở ~290 điểm
@@ -1047,7 +1047,7 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 7+5 mẫu `MsgId`
    ở `check`/`run` (ST-825); **chưa** phủ trap runtime và emitter còn lại.
 
-Trong lúc chờ, `vis explain --lang vi|en|ja` là đường tra cứu **đã có** cho 57 mã; dùng
+Trong lúc chờ, `vis explain --lang vi|en|ja|zh|ko` là đường tra cứu **đã có** cho 59 mã; dùng
 `vis explain --list --json` khi cần máy đọc. Số liệu tái lập và lộ trình 3 pha:
 [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 

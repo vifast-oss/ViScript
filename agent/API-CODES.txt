@@ -3,6 +3,7 @@
 # VD-585 (2026-12-10): huỷ **VS0111**/**VS0205** (0 emitter), thêm **VS0511**/**VS0512** (hàng rào VM) — giữ 57 mã.
 # VD-224 (2026-11-19, uỷ quyền A0-proxy): +**VS0211** (tên trùng module std đã import; cảnh báo);
 # VD-223 (proxy A0): +**VS0209** (proxy — **huỷ ở VD-224**, `--b` hợp lệ mọi hàm); huỷ VS0111 (VD-212).
+# ST-870 (VD-892/ADR-025): thêm **VS0417** (must_use) và **VS0418** (if let irrefutable) ⇒ 59 mã.
 #
 # CAM KẾT TƯƠNG THÍCH (VD-129): KHÔNG xoá, KHÔNG đổi tên, KHÔNG đổi nghĩa,
 # KHÔNG tái dùng số mã/số thẻ. Thêm mới CHỈ khi có VD nêu đích danh tên được thêm.
@@ -38,6 +39,8 @@ VS0413	error: gán vào ràng buộc bất biến (`let`) — dùng `var` nếu 
 VS0414	error: toán tử không hỗ trợ cho kiểu này
 VS0415	error: `async` sai chỗ — chỉ dùng cho hàm cấp tệp (`async fn`)
 VS0416	error: range chỉ nhận `int`
+VS0417	warning: bỏ qua giá trị trả về của lời gọi/phương thức thuần (must_use)
+VS0418	warning: biểu thức mẫu của `if let` luôn khớp (irrefutable)
 VS0501	error: lỗi runtime: phép toán hoặc tính năng chưa hỗ trợ
 VS0502	error: chia hoặc lấy dư cho 0
 VS0503	error: chỉ số ngoài phạm vi

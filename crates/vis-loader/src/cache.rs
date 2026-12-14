@@ -115,7 +115,7 @@ use std::path::PathBuf;
 // dạng và API-STD/API-CODES **không đổi**.
 // **v0.6.0 (2026-12-14)**: bump `CARGO_PKG_VERSION` 0.5.1 → 0.6.0 + nhãn
 // `v060-2026-12-14-asyncv2-perf-pha7-st861` ⇒ cache 0.5.1 tự vô hiệu; `VERSION` VBC1/ABI/định
-// dạng giữ nguyên (`API-STD = 420/27` thêm `http.resp_bytes`; API-CODES = 57).
+// dạng giữ nguyên (`API-STD = 420/27` thêm `http.resp_bytes`; API-CODES = 59).
 // **SỬA KÈM LÝ DO (ST-845/ADR-023, 2026-12-14)**: codegen thêm hậu tố `$async` vào
 // `Func.name` cho hàm/trait method async để VM dựng `dyn_async`; cùng nguồn, bytecode đổi tên
 // nội bộ nhưng `VERSION` VBC1 giữ 2 ⇒ nhãn buộc cache cũ tự vô hiệu (`asyncv2-st845`).

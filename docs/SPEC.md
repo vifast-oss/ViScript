@@ -11,7 +11,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `main` (`v0.6.0`; ngôn ngữ như `v0.5.0`, thêm Async v2 & hiệu năng Pha 7):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v3 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 420` / 27 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 57`, `http.resp_bytes` + HTTP server nhiều kết nối + HTTP async đủ method + timer hợp tác + `scope:` có cấu trúc + `spawn` closure + `async trait` + `spawn d.m()`, 7/12 bài benchmark thắng Python runtime, `visup`.
+**Tóm tắt mốc `main` (`v0.6.0`; ngôn ngữ như `v0.5.0`, thêm Async v2 & hiệu năng Pha 7):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v3 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 420` / 27 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 59`, `http.resp_bytes` + HTTP server nhiều kết nối + HTTP async đủ method + timer hợp tác + `scope:` có cấu trúc + `spawn` closure + `async trait` + `spawn d.m()`, 7/12 bài benchmark thắng Python runtime, `visup`.
 
 ---
 
@@ -790,7 +790,7 @@ tệp.vis:dòng:cột: error VS0412: kiểu không khớp
 
 ### 7.2 Sổ mã
 
-Sổ đóng băng **57 mã** đồng bộ theo `VD-292` (nguồn máy đọc: `agent/API-CODES.txt`; luật `R10`
+Sổ đóng băng **59 mã** đồng bộ theo `VD-292` (nguồn máy đọc: `agent/API-CODES.txt`; luật `R10`
 của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lượng — `ST-317c`/`#75`):
 
 | Mã | Mức | Nghĩa ngắn |
@@ -826,6 +826,8 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 | `VS0414` | error | toán tử không hỗ trợ cho kiểu này |
 | `VS0415` | error | `async` sai chỗ |
 | `VS0416` | error | range chỉ nhận `int` (cho `for`) |
+| `VS0417` | warning | bỏ qua giá trị trả về của lời gọi/phương thức thuần (must_use) |
+| `VS0418` | warning | biểu thức mẫu của `if let` luôn khớp (irrefutable) |
 | `VS0501` | error | lỗi runtime: phép toán/tính năng chưa hỗ trợ (gồm `panic`/`assert`) |
 | `VS0502` | error | chia hoặc lấy dư cho 0 |
 | `VS0503` | error | chỉ số ngoài phạm vi |
@@ -1277,7 +1279,7 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 | `std.text`, `std.coll`, `std.stream`, `std.fmt`, `std.term`, `std.testing`, `std.sync`, `std.shell` | Không có; `VS0705` | `test fn` là cú pháp lõi; `stream[T]` dùng phương thức nội tại, không phải module `std.stream` |
 | `std.fs`/`std.path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh và chú thích `cap` |
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi `std.*` |
-| `if let v = x` irrefutable | Được chấp nhận (không báo lỗi) | Khác thiết kế “phải là pattern” (dự kiến cấp cảnh báo `VS0418` ở `v0.6.0`) |
+| `if let v = x` irrefutable | Được chấp nhận, phát cảnh báo `VS0418` (exit 0) | Khác thiết kế “phải là pattern”; pattern `Some(v)`/`Ok(v)`/`Err(e)` không cảnh báo; dùng `let` khi luôn khớp |
 | `let xs = []`/`let m = {}` | Chấp nhận khi có chú thích đích, rỗng-sinh-từ-rỗng, hoặc suy từ generic; phần tử `{error}` không nguồn generic tới kiểu cuối bị chối `VS0412` | Gợi ý chú thích kiểu tại điểm khai báo (cổng kiểu-cuối ST-514i/m/n; xem §4.3) |
 | `vis plugin` liên kết tĩnh | ABI V2 (`vis-plugin-abi`) + macro có sẵn, nhưng bản `vis` phát hành không đăng ký sẵn plugin tĩnh | Cần bản build tuỳ biến |
 | `vis lsp` đặc tả giao thức đầy đủ | Mô tả tính năng ở mức CLI; chưa có tài liệu JSON-RPC độc lập | Dùng nguồn `crates/vis-lsp` làm tham chiếu |
@@ -1308,7 +1310,7 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 420` / 27 module (gồm
   `std.time` UTC/dân dụng, `std.crypto` + CSPRNG Unix, `std.http` client & server, `std.proc` +
   `pid`/`exit`, `std.hash`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.bytes`),
-  `API-CODES = 57`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
+  `API-CODES = 59`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
   `vis doc` thư mục/`--public-only`/`--std`, REPL v2, chẩn đoán đa ngữ `MsgId` (`--lang`), LSP +
   VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 
