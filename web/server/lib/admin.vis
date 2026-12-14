@@ -58,6 +58,16 @@ fn bang_html(tieu_de: str, dong: list[str]) -> str:
         s = s + "<tr><td>" + d + "</td></tr>"
     s + "</table>"
 
+# Ô CSV an toàn: bọc theo RFC 4180 (nháy kép nhân đôi) và chặn formula injection
+# khi mở bằng Excel/LibreOffice. Chỉ dùng cho cột chuỗi; cột số giữ nguyên.
+pub fn o_csv(v: str) -> str:
+    var s = str.replace(v, "\"", "\"\"")
+    if s.starts_with("=") or s.starts_with("+") or s.starts_with("-") or s.starts_with("@") or s.starts_with("\t") or s.starts_with("\r"):
+        s = "'" + s
+    if s.contains(",") or s.contains("\"") or s.contains("\n") or s.contains("\r"):
+        s = "\"" + s + "\""
+    s
+
 pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
     let hom_nay = ngay_gio(time.now_ms(), tz_gio)[0]
     let moc7 = ngay_gio(time.now_ms() - 6 * 86400000, tz_gio)[0]
@@ -112,7 +122,11 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
         dong_gan = list.concat(dong_gan, [dg])
     var out = "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
     out = out + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-    out = out + "<title>Thống kê - ViScript</title><link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
+    out = out + "<title>Thống kê - ViScript</title>"
+    out = out + "<link rel=\"icon\" href=\"/brand/viscript-icon.svg\" type=\"image/svg+xml\">"
+    out = out + "<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"/brand/viscript-icon-192.png\">"
+    out = out + "<link rel=\"apple-touch-icon\" href=\"/brand/viscript-icon-192.png\">"
+    out = out + "<link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
     out = out + "<h1>Thống kê truy cập - " + str.escape_html(site) + "</h1>"
     out = out + "<p>Hôm nay: <strong>" + str(hn) + "</strong> lượt · " + str(hn_khach) + " khách &nbsp;|&nbsp; "
     out = out + "7 ngày: <strong>" + str(n7) + "</strong> · " + str(n7_khach) + " khách &nbsp;|&nbsp; "
@@ -134,11 +148,8 @@ pub fn csv_stats(db: str, site: str, tz_gio: int) -> str:
     var out = "ngay,duong_dan,luot_xem,khach\n"
     let sql_csv = "SELECT day, path, COUNT(*), COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ? GROUP BY day, path ORDER BY day, 3 DESC"
     for dong in cac_dong(db, sql_csv, [SqlValue.Text(site), SqlValue.Text(moc30)]):
-        let p = str.replace(cot_chu(dong, 1), "\"", "'")
-        var duong = p
-        if p.contains(","):
-            duong = "\"" + p + "\""
-        out = out + cot_chu(dong, 0) + "," + duong + "," + str(cot_so(dong, 2)) + "," + str(cot_so(dong, 3)) + "\n"
+        let duong = o_csv(cot_chu(dong, 1))
+        out = out + o_csv(cot_chu(dong, 0)) + "," + duong + "," + str(cot_so(dong, 2)) + "," + str(cot_so(dong, 3)) + "\n"
     out
 
 pub fn csv_export(db: str, site: str) -> str:
@@ -150,10 +161,7 @@ pub fn csv_export(db: str, site: str) -> str:
             if i == 2:
                 vals = list.concat(vals, [str(cot_so(dong, i))])
             else:
-                let v = str.replace(cot_chu(dong, i), "\"", "'")
-                if v.contains(","):
-                    vals = list.concat(vals, ["\"" + v + "\""])
-                else:
-                    vals = list.concat(vals, [v])
+                vals = list.concat(vals, [o_csv(cot_chu(dong, i))])
         out = out + str.join(vals, ",") + "\n"
     out
+

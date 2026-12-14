@@ -6,6 +6,7 @@ use std.map
 use std.str
 use std.crypto
 use std.list
+use std.url
 
 pub fn tim(s: str, sub: str) -> int:
     match str.find(s, sub):
@@ -47,19 +48,11 @@ pub fn ua_nho(hs: map[str, str]) -> str:
     str.lower(hdr(hs, "user-agent"))
 
 pub fn phan_tich_form(body: str) -> map[str, str]:
-    var out = {}
     if body == "":
-        return out
-    for cap in str.split(body, "&"):
-        let eq = tim(cap, "=")
-        if eq > 0:
-            var khoa = str.slice(cap, 0, eq)
-            var gia_tri = str.slice(cap, eq + 1, cap.len())
-            gia_tri = str.replace(gia_tri, "+", " ")
-            out = map.insert(out, khoa, gia_tri)
-        else:
-            out = map.insert(out, cap, "")
-    out
+        return {}
+    # `application/x-www-form-urlencoded`: percent-decode + `+` -> space. Trước đây
+    # parse tay không giải mã `%21` nên mật khẩu có `!` (và mọi ký tự bị escape) sai.
+    url.parse_query(body)
 
 pub fn next_an_toan(q: map[str, str]) -> str:
     let n = map.get_or(q, "next", "/admin")
@@ -155,5 +148,19 @@ pub fn admin_trang_thai(password: str) -> str:
 
 pub fn ip_hash(salt_env: str, ip: str) -> str:
     crypto.sha256(ip + salt_env)
+
+# ---------- Test (vis test web/server/lib/util.vis) ----------
+
+test fn form_giai_ma_percent_va_cong():
+    let f = phan_tich_form("password=12345678%21Qq&next=%2Fadmin&x=a+b")
+    assert f["password"] == "12345678!Qq"
+    assert f["next"] == "/admin"
+    assert f["x"] == "a b"
+
+test fn form_body_rong_va_khoa_khong_gia_tri():
+    assert phan_tich_form("").len() == 0
+    let f = phan_tich_form("flag&a=1&a=2")
+    assert f["flag"] == ""
+    assert f["a"] == "2"
 
 # ---------- Ghi lượt truy cập ----------

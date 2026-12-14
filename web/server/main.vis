@@ -126,10 +126,7 @@ fn main():
                 let given = map.get_or(form, "password", "")
                 let hop_le = crypto.ct_eq(crypto.sha256(given), crypto.sha256(password))
                 if hop_le:
-                    let nxt = map.get_or(form, "next", "/admin")
-                    var dich = "/admin"
-                    if nxt.starts_with("/") and not nxt.starts_with("//"):
-                        dich = nxt
+                    let dich = next_an_toan(form)
                     dap = http.resp(303, {"Location": dich,
                         "Set-Cookie": cookie_phien(hdr(hs, "x-forwarded-proto"), site, password, salt_env, gio_han)}, "")
                 else:
