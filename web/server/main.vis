@@ -2,6 +2,9 @@
 # main.vis — Máy chủ web ViScript cho viscript.vifast.org (ST-838, VD-867).
 #
 # Kiến trúc tách tệp:
+#   lib/db.vis        mở SQLite, PRAGMA, bảng/index
+#   lib/i18n.vis      nạp bảng ngôn ngữ build sinh + ánh xạ path -> ngữ
+#   lib/headers.vis   header bảo mật dùng chung
 #   lib/util.vis      tiện ích chuỗi/header/form/MIME/đường dẫn
 #   lib/tracking.vis  đoán ngôn ngữ, lọc bot, hash khách, ghi hits
 #   lib/auth.vis      phiên HMAC, rate-limit, trang /login
@@ -25,6 +28,9 @@ use std.map
 use std.sqlite
 use std.str
 use std.time
+use ./lib/db
+use ./lib/i18n
+use ./lib/headers
 use ./lib/util
 use ./lib/tracking
 use ./lib/auth
@@ -40,21 +46,7 @@ fn main():
     let port = str.parse_int_or(env.get_or("PORT", "8090"), 8090)
     let gio_han = str.parse_int_or(env.get_or("ADMIN_SESSION_HOURS", "12"), 12)
     let tz_gio = str.parse_int_or(env.get_or("ADMIN_TZ_OFFSET", "7"), 7)
-    fs.mkdir_all(data_dir)
-    let db_duong = data_dir + "/viscript-web.sqlite3"
-    let db = match sqlite.open(db_duong):
-        Ok(v): v
-        Err(e): panic("sqlite: " + e.message)
-    sqlite.execute(db, "PRAGMA journal_mode=WAL", [])
-    sqlite.execute(db, "PRAGMA busy_timeout=4000", [])
-    sqlite.execute(db, """CREATE TABLE IF NOT EXISTS hits (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, site TEXT, ts TEXT, day TEXT, hour INTEGER,
-        path TEXT, status INTEGER, visitor TEXT, referer TEXT DEFAULT '', device TEXT DEFAULT '',
-        browser TEXT DEFAULT '', lang TEXT DEFAULT '', source TEXT DEFAULT 'server')""", [])
-    sqlite.execute(db, "CREATE INDEX IF NOT EXISTS hits_site_day ON hits (site, day)", [])
-    sqlite.execute(db, "CREATE INDEX IF NOT EXISTS hits_site_ts ON hits (site, ts)", [])
-    sqlite.execute(db, "CREATE INDEX IF NOT EXISTS hits_site_visitor ON hits (site, visitor)", [])
-    sqlite.execute(db, "CREATE TABLE IF NOT EXISTS login_attempts (ip_hash TEXT, ts INTEGER)", [])
+    let (db, db_duong) = mo(data_dir)
     io.eprintln("viscript-web: sqlite " + db_duong + " | static " + static_dir + " | admin " + admin_trang_thai(password))
 
     # SSR: nạp code 20 bài một lần; cache HTML đã render theo URL (container restart khi deploy).
@@ -188,13 +180,7 @@ fn main():
             let da_ghi = ghi_luot(db, site, salt_env, tz_gio, hs, st, "server", p)
             ()
         let hs0 = map.get_or(dap, "headers", {})
-        var hs2 = map.insert(hs0, "X-Content-Type-Options", "nosniff")
-        hs2 = map.insert(hs2, "Referrer-Policy", "strict-origin-when-cross-origin")
-        hs2 = map.insert(hs2, "X-Frame-Options", "DENY")
-        hs2 = map.insert(hs2, "Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-        let csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'"
-        hs2 = map.insert(hs2, "Content-Security-Policy", csp)
-        map.insert(dap, "headers", hs2)
+        map.insert(dap, "headers", bao_mat(hs0))
 
     let bind_host = env.get_or("BIND_HOST", "127.0.0.1")
     match http.serve(bind_host + ":" + str(port), xu_ly):

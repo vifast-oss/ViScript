@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // i18n.js - bộ nạp chuỗi giao diện từ dữ liệu do SERVER chọn (ST-838, VD-867).
 //
-// **Nguồn sự thật** vẫn là `web/i18n/<lang>.js` (mỗi ngôn ngữ một tệp) để soát/dịch.
-// Khi build, `vis-web-build` chuyển các tệp đó thành `dist/i18n.json` và nhúng **đúng
+// **Nguồn sự thật** là `web/server/i18n/<lang>.json` (mỗi ngôn ngữ một tệp) để soát/dịch.
+// Khi build, `vis-web-build` đọc các tệp đó, sinh `dist/i18n.json` và nhúng **đúng
 // một** bảng ngôn ngữ của trang vào HTML:
 //
 //   <script type="application/json" id="vis-i18n">{...}</script>
@@ -11,7 +11,7 @@
 // cùng bảng nếu trang chưa có. `t()` chỉ đọc bảng đã được server chọn.
 //
 // **Thêm ngôn ngữ mới**:
-//   1. Tạo `web/i18n/<lang>.js` (copy một tệp có sẵn, dịch toàn bộ giá trị).
+//   1. Tạo `web/server/i18n/<lang>.json` (copy một tệp có sẵn, dịch toàn bộ giá trị).
 //   2. Thêm mã vào `LANGS` bên dưới.
 //   3. Trang mới phải có `<html lang="<lang>">` và đặt trong `web/<lang>/`.
 //   4. Chạy `./bin/vis-web-build --apply` - bước kiểm sẽ báo khóa thiếu/lệch.

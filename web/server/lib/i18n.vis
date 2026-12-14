@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/i18n.vis — nạp bảng ngôn ngữ do build sinh và ánh xạ path -> ngữ.
+
+use std.fs
+use std.json
+use std.map
+
+# Tải `dist/i18n.json` do vis-web-build sinh từ web/server/i18n/*.json. Trả map
+# lang -> JSON compact của đúng bảng ngôn ngữ; server nhúng vào HTML để client
+# không import tệp JS ngôn ngữ.
+pub fn tai_i18n(static_dir: str) -> map[str, str]:
+    var out: map[str, str] = {}
+    match fs.read(static_dir + "/i18n.json"):
+        Ok(s):
+            match json.decode(s):
+                Ok(v):
+                    match json.as_map(v):
+                        Some(goc):
+                            for (lang, bang) in goc.entries():
+                                match json.encode(bang):
+                                    Ok(chu): out = map.insert(out, lang, chu)
+                                    Err(e): ()
+                        None: ()
+                Err(e): ()
+        Err(e): ()
+    out
+
+pub fn ngon_ngu_trang(p: str) -> str:
+    if p == "/en" or p.starts_with("/en/"):
+        "en"
+    elif p == "/ja" or p.starts_with("/ja/"):
+        "ja"
+    elif p == "/zh" or p.starts_with("/zh/"):
+        "zh"
+    elif p == "/ko" or p.starts_with("/ko/"):
+        "ko"
+    else:
+        "vi"

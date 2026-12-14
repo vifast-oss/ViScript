@@ -5,7 +5,7 @@
 # Không dùng nginx: image chạy `vis run web/server/main.vis`; Traefik của Coolify
 # trên cùng host lo TLS/HTTP2. Mỗi lần deploy tạo build-<ts>/ gồm:
 #   vis           binary release của repo này
-#   server/       web/server (main.vis + lib/*.vis)
+#   server/       web/server (main.vis + lib/*.vis + i18n/*.json)
 #   dist/         web/dist (đã qua vis-web-build)
 #   Dockerfile, .dockerignore
 # docker-compose.yml ở remote dùng ${VIS_BUILD_DIR} trong .env để chọn build-<ts>.
@@ -25,11 +25,11 @@ for a in "$@"; do
   esac
 done
 
-ROOT="${VIS_WEB_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
+ROOT="${VIS_WEB_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)}"
 SSH_TARGET="${VIS_WEB_SSH:-root@100.104.111.17}"
 REMOTE_DIR="${VIS_WEB_REMOTE_DIR:-/opt/viscript-web}"
 DIST="$ROOT/web/dist"
-DEPLOY_SRC="$ROOT/web/deploy"
+DEPLOY_SRC="$ROOT/web/server/deploy"
 VIS_BIN="${VIS_BIN:-$ROOT/target/release/vis}"
 TS="$(date +%Y%m%d%H%M%S)"
 BUILD_DIR="build-$TS"
@@ -40,7 +40,7 @@ run() {  # in lệnh; chỉ thực thi khi MODE=apply
 }
 
 if [ "$BUILD" = 1 ]; then
-  # shellcheck source=../../bin/_vis-toolchain.sh
+  # shellcheck source=../../../bin/_vis-toolchain.sh
   source "$ROOT/bin/_vis-toolchain.sh"
   CARGO_BIN="$(vis_find_cargo vis-web-deploy)"
   run "\"$ROOT/bin/vis-web-build\" --apply"

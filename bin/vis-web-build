@@ -110,25 +110,21 @@ cp "$WASM_SRC" "$DIST/assets/vis-wasm-run-$SHA8.wasm"
 # chặn đường đóng băng artifact cũ qua symlink trong cây nguồn.
 test ! -L "$DIST/assets/vis-wasm-run-$SHA8.wasm" || { echo "wasm đích là symlink — dừng" >&2; exit 7; }
 [ "$(sha256sum "$DIST/assets/vis-wasm-run-$SHA8.wasm" | awk '{print $1}')" = "$SHA_FULL" ] || { echo "wasm chép lệch sha — dừng" >&2; exit 7; }
-# **VD-867 (i18n server-side)**: chuyển web/i18n/*.js -> dist/i18n.json và nhúng
-# đúng bảng ngôn ngữ của trang vào HTML. Client không còn import 5 tệp JS ngôn ngữ.
+# **VD-867/869 (i18n server-side)**: đọc web/server/i18n/*.json -> dist/i18n.json
+# và nhúng đúng bảng ngôn ngữ của trang vào HTML. Client không còn import tệp JS ngôn ngữ.
 python3 - "$ROOT" "$DIST" <<'PY'
 import json, pathlib, re, sys
 root, dist = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 langs = ["vi", "en", "ja", "zh", "ko"]
 data = {}
 for lang in langs:
-    s = (root / "web" / "i18n" / f"{lang}.js").read_text(encoding="utf-8")
-    body = s.split("export default {", 1)[1].rsplit("};", 1)[0]
-    table = {}
-    for line in body.splitlines():
-        line = line.strip()
-        if not line or line.startswith("//"):
-            continue
-        m = re.match(r'^([A-Za-z_]\w*)\s*:\s*"(.*)"\s*,?$', line)
-        if not m:
-            raise SystemExit(f"i18n: không đọc được dòng trong {lang}: {line!r}")
-        table[m.group(1)] = json.loads('"' + m.group(2) + '"')
+    p = root / "web" / "server" / "i18n" / f"{lang}.json"
+    table = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(table, dict):
+        raise SystemExit(f"i18n: {lang}.json phải là object")
+    for k, v in table.items():
+        if not isinstance(v, str):
+            raise SystemExit(f"i18n: {lang}.{k} phải là chuỗi")
     data[lang] = table
 base = set(data["vi"])
 for lang in langs:
@@ -323,23 +319,28 @@ for js in dist.rglob("*.js"):
 print("# khóa phiên bản tài nguyên:", len(hashes), "tệp css/js")
 PY
 
-# Kiểm đa ngôn ngữ tách bạch (ST-838): mỗi ngôn ngữ một tệp web/i18n/<lang>.js,
+# Kiểm đa ngôn ngữ tách bạch (ST-838): mỗi ngôn ngữ một tệp web/server/i18n/<lang>.json,
 # cùng tập khóa, cùng số placeholder %s; và trang en/ja/zh/ko không được chứa
 # câu tiếng Việt có dấu trong văn xuôi (ngoại lệ: code/pre/template, nhãn ngôn ngữ
 # tự thân, đầu ra mẫu của bài học). Vi phạm ⇒ dừng build, không đóng gói.
 python3 - "$ROOT" <<'PY'
-import pathlib, re, sys
+import json, pathlib, re, sys
 root = pathlib.Path(sys.argv[1])
 langs = ["vi", "en", "ja", "zh", "ko"]
 tables, errors = {}, []
 for lang in langs:
-    p = root / "web" / "i18n" / f"{lang}.js"
+    p = root / "web" / "server" / "i18n" / f"{lang}.json"
     if not p.is_file():
-        errors.append(f"thiếu tệp chuỗi web/i18n/{lang}.js")
+        errors.append(f"thiếu tệp chuỗi web/server/i18n/{lang}.json")
         continue
-    text = p.read_text(encoding="utf-8")
-    body = text.split("export default", 1)[-1]
-    keys = dict(re.findall(r'^\s+(\w+):\s*"((?:[^"\\]|\\.)*)"', body, re.M))
+    try:
+        keys = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as e:
+        errors.append(f"i18n: không đọc được {lang}.json: {e}")
+        continue
+    if not isinstance(keys, dict) or not all(isinstance(v, str) for v in keys.values()):
+        errors.append(f"i18n: {lang}.json phải là object chuỗi")
+        continue
     tables[lang] = keys
 if tables:
     base = set(tables.get("vi", {}))

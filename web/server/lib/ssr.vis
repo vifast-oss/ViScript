@@ -11,36 +11,18 @@ use std.json
 use std.list
 use std.map
 use std.str
+use ./i18n
 
 # Dấu phân cách khoá trong map phẳng: `<id>` + US + `<lang>`.
 const SEP: str = "\u{1f}"
 
-# Tải `dist/i18n.json` do vis-web-build sinh từ web/i18n/*.js. Trả map lang -> JSON
-# compact của đúng bảng ngôn ngữ; server nhúng vào HTML để client không import 5 tệp JS.
-pub fn tai_i18n(static_dir: str) -> map[str, str]:
-    var out: map[str, str] = {}
-    match fs.read(static_dir + "/i18n.json"):
-        Ok(s):
-            match json.decode(s):
-                Ok(v):
-                    match json.as_map(v):
-                        Some(goc):
-                            for (lang, bang) in goc.entries():
-                                match json.encode(bang):
-                                    Ok(chu): out = map.insert(out, lang, chu)
-                                    Err(e): ()
-                        None: ()
-                Err(e): ()
-        Err(e): ()
-    out
-
 # Chèn bảng i18n của trang vào <head> nếu template chưa có (build tĩnh đã chèn).
-fn chen_i18n(html: str, p: str, i18n: map[str, str]) -> str:
+fn chen_i18n(html: str, p: str, bang_ngu: map[str, str]) -> str:
     if html.contains("id=\"vis-i18n\"") or not html.contains("</head>"):
         return html
     let lang = ngon_ngu_trang(p)
-    var blob = map.get_or(i18n, lang, r"{}")
-    blob = map.get_or(i18n, "vi", blob)
+    var blob = map.get_or(bang_ngu, lang, r"{}")
+    blob = map.get_or(bang_ngu, "vi", blob)
     blob = str.replace(blob, "</", "<\\/")
     str.replace(html, "</head>", "<script type=\"application/json\" id=\"vis-i18n\">" + blob + "</script></head>")
 
@@ -95,18 +77,6 @@ fn bo_header(code: str) -> str:
     while i < lines.len() and str.trim(lines[i]) == "":
         i = i + 1
     str.join(list.slice(lines, i, lines.len()), "\n")
-
-pub fn ngon_ngu_trang(p: str) -> str:
-    if p == "/en" or p.starts_with("/en/"):
-        "en"
-    elif p == "/ja" or p.starts_with("/ja/"):
-        "ja"
-    elif p == "/zh" or p.starts_with("/zh/"):
-        "zh"
-    elif p == "/ko" or p.starts_with("/ko/"):
-        "ko"
-    else:
-        "vi"
 
 fn la_trang_chu(p: str) -> bool:
     ["/", "/index.html",
@@ -202,8 +172,8 @@ fn chen_template_fallback(html: str) -> str:
         None: html
 
 # Render một trang HTML: template đọc từ `duong` (đường dẫn file thật), `p` là URL path.
-pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str], i18n: map[str, str]) -> Result[str, Error]:
+pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str]) -> Result[str, Error]:
     let html = fs.read(duong)?
     let lang = ngon_ngu_trang(p)
     let co_code = chen_code(html, lang, ma, ids)
-    Ok(chen_jsonld(chen_i18n(chen_template_fallback(co_code), p, i18n), p, lang))
+    Ok(chen_jsonld(chen_i18n(chen_template_fallback(co_code), p, bang_ngu), p, lang))

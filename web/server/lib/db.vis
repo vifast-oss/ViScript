@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/db.vis — mở SQLite, đặt PRAGMA và tạo bảng/index cho máy chủ web.
+
+use std.fs
+use std.sqlite
+
+pub fn mo(data_dir: str) -> (str, str):
+    fs.mkdir_all(data_dir)
+    let duong = data_dir + "/viscript-web.sqlite3"
+    let db = match sqlite.open(duong):
+        Ok(v): v
+        Err(e): panic("sqlite: " + e.message)
+    sqlite.execute(db, "PRAGMA journal_mode=WAL", [])
+    sqlite.execute(db, "PRAGMA busy_timeout=4000", [])
+    sqlite.execute(db, """CREATE TABLE IF NOT EXISTS hits (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, site TEXT, ts TEXT, day TEXT, hour INTEGER,
+        path TEXT, status INTEGER, visitor TEXT, referer TEXT DEFAULT '', device TEXT DEFAULT '',
+        browser TEXT DEFAULT '', lang TEXT DEFAULT '', source TEXT DEFAULT 'server')""", [])
+    sqlite.execute(db, "CREATE INDEX IF NOT EXISTS hits_site_day ON hits (site, day)", [])
+    sqlite.execute(db, "CREATE INDEX IF NOT EXISTS hits_site_ts ON hits (site, ts)", [])
+    sqlite.execute(db, "CREATE INDEX IF NOT EXISTS hits_site_visitor ON hits (site, visitor)", [])
+    sqlite.execute(db, "CREATE TABLE IF NOT EXISTS login_attempts (ip_hash TEXT, ts INTEGER)", [])
+    (db, duong)

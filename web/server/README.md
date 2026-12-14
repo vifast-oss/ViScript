@@ -10,12 +10,18 @@ Kiến trúc tách tệp:
 
 | Tệp | Vai trò |
 |---|---|
-| `main.vis` | env, SQLite schema, router, vòng `http.serve`, header bảo mật |
+| `main.vis` | env, router, vòng `http.serve`, ghép các module |
+| `lib/db.vis` | mở SQLite, PRAGMA, bảng/index |
+| `lib/i18n.vis` | nạp `dist/i18n.json`, ánh xạ path -> ngữ |
+| `lib/headers.vis` | header bảo mật dùng chung |
 | `lib/util.vis` | chuỗi/header/form, MIME, kiểm tệp, ánh xạ đường dẫn ngôn ngữ |
 | `lib/tracking.vis` | đoán ngôn ngữ, lọc bot, hash khách, ghi bảng `hits` |
 | `lib/auth.vis` | cookie phiên HMAC, rate-limit, trang `/login` |
 | `lib/admin.vis` | dashboard `/admin` không JS + CSV |
 | `lib/ssr.vis` | render HTML động: chèn code tour, JSON-LD, fallback code cho bot |
+
+Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ), `deploy/` (Dockerfile dev/production,
+compose và `vis-web-deploy.sh`).
 
 **SSR động (VD-867)**: mọi trang `.html` đi qua `lib/ssr.vis` trước khi trả. Server chèn
 code 20 bài tour (đúng ngữ theo path) vào placeholder `.pg-embed`, thêm JSON-LD
@@ -23,7 +29,7 @@ code 20 bài tour (đúng ngữ theo path) vào placeholder `.pg-embed`, thêm J
 hero. `playground.js` thay fallback bằng editor khi JS chạy; không JS thì vẫn đọc được code.
 HTML đã render được cache trong bộ nhớ theo URL cho tới lần restart/deploy.
 
-**i18n server-side**: nguồn chuỗi là `web/i18n/<lang>.js` (108 khóa/ngữ).
+**i18n server-side**: nguồn chuỗi là `web/server/i18n/<lang>.json` (108 khóa/ngữ).
 `vis-web-build` sinh `dist/i18n.json` và nhúng **đúng bảng của trang** vào
 `<script type="application/json" id="vis-i18n">` trong `<head>`; `lib/ssr.vis` chèn
 tương tự nếu template chưa có. `web/i18n.js` chỉ đọc bảng do server chọn, không còn
@@ -89,20 +95,20 @@ trước khi ghi ra socket. `main.vis` dùng cơ chế này cho `.png`, `.jpg`, 
 
 ## Docker
 
-- `web/server/Dockerfile` là image **dev**: tự cài Rust 1.100.1 bằng rustup và biên dịch
-  `vis`; tiện cho máy sạch nhưng chậm.
-- `web/deploy/Dockerfile` là image **production**: nhận `vis` release đã build sẵn, `main.vis`
-  và `web/dist` từ `vis-web-deploy.sh`, chạy với người dùng `visweb` (uid 10001). Dữ liệu
-  SQLite nằm trong named volume `/app/data`.
-- `web/deploy/docker-compose.yml` chỉ có một service ViScript; Traefik của Coolify trên cùng
-  host lo TLS/HTTP2. Không còn nginx. ViScript bind `0.0.0.0:8080` trực tiếp (VD-867) nên
-  không cần socat/relay TCP.
+- `web/server/deploy/Dockerfile.dev` là image **dev**: tự cài Rust 1.100.1 bằng rustup và
+  biên dịch `vis`; tiện cho máy sạch nhưng chậm.
+- `web/server/deploy/Dockerfile` là image **production**: nhận `vis` release đã build sẵn,
+  `main.vis`, `lib/`, `i18n/` và `web/dist` từ `vis-web-deploy.sh`, chạy với người dùng
+  `visweb` (uid 10001). Dữ liệu SQLite nằm trong named volume `/app/data`.
+- `web/server/deploy/docker-compose.yml` chỉ có một service ViScript; Traefik của Coolify
+  trên cùng host lo TLS/HTTP2. Không còn nginx. ViScript bind `0.0.0.0:8080` trực tiếp
+  (VD-867) nên không cần socat/relay TCP.
 
-Chạy thử image production tại máy:
+Chạy thử image dev tại máy:
 
 ```sh
 ./bin/vis-web-build --apply
-docker build -f web/server/Dockerfile -t viscript-web-vis .
+docker build -f web/server/deploy/Dockerfile.dev -t viscript-web-vis .
 docker run -d --name viscript-web-vis \
   -e ADMIN_PASSWORD=đổi-mật-khẩu-thật -e STATS_SALT=$RANDOM-$RANDOM \
   -v $PWD/web/dist:/app/web/dist:ro -v $PWD/data:/app/data \

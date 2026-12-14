@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/headers.vis — header bảo mật dùng chung cho mọi đáp của máy chủ web.
+
+use std.map
+
+pub fn bao_mat(hs: map[str, str]) -> map[str, str]:
+    var out = map.insert(hs, "X-Content-Type-Options", "nosniff")
+    out = map.insert(out, "Referrer-Policy", "strict-origin-when-cross-origin")
+    out = map.insert(out, "X-Frame-Options", "DENY")
+    out = map.insert(out, "Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    let csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'"
+    map.insert(out, "Content-Security-Policy", csp)
