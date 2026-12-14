@@ -575,6 +575,13 @@ impl Host for Vm<'_> {
         }
     }
 
+    fn worker_parallel(&self) -> bool {
+        matches!(
+            self.worker.borrow().mode,
+            crate::vm::worker::Mode::Parallel(_)
+        )
+    }
+
     fn spawn_task(&mut self, fi: u32, args: Vec<Value>, ten: String, span: Span) -> R<Value> {
         crate::vm::worker::spawn_task(self, fi, args, ten, span)
     }

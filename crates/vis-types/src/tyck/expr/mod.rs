@@ -534,13 +534,19 @@ impl<'a> Checker<'a> {
                 named,
                 span,
             } => {
-                // **ST-845b (ADR-023 §5)**: `spawn f(...)` và `spawn obj.m(...)` dùng chung
-                // `kiem_call` — nó đã bọc `Task[ret]` cho hàm/phương thức `async` (kể cả `dyn`).
-                // Chỉ nhận kết quả đúng `Task[T]`; đồng bộ/không phải hàm ⇒ VS0412.
-                if matches!(&**callee, HExpr::Field { .. }) && !named.is_empty() {
+                // **ST-845b (ADR-023 §5)** + **ST-844c (ADR-022 §4)**: `spawn f(...)` gọi chung
+                // `kiem_call` (hàm async ⇒ `Task[T]`, closure ⇒ `T` rồi bọc `Task`).
+                // `spawn obj.m()` và `spawn <closure>` chưa nhận đối số `--tên` (VS0412).
+                let la_ham_gia_tri = match &**callee {
+                    HExpr::Var { sym, .. } => sym.is_none_or(|id| self.sig_of(id).is_none()),
+                    HExpr::Lambda { .. } => true,
+                    _ => false,
+                };
+                if (matches!(&**callee, HExpr::Field { .. }) || la_ham_gia_tri) && !named.is_empty()
+                {
                     self.diag(
                         MISMATCH,
-                        "`spawn obj.m()` chưa nhận đối số `--tên` — dùng đối số vị trí",
+                        "`spawn` trên phương thức/closure chưa nhận đối số `--tên` — dùng đối số vị trí",
                         *span,
                     );
                     for a in args {
@@ -552,6 +558,11 @@ impl<'a> Checker<'a> {
                 match &t {
                     Type::TypeRef { name, args } if name == "Task" && args.len() == 1 => t,
                     Type::Error => Type::Error,
+                    // **ST-844c**: giá trị hàm (closure/`let f = fn…`) gọi sync ⇒ bọc `Task`.
+                    _ if la_ham_gia_tri => Type::TypeRef {
+                        name: "Task".into(),
+                        args: vec![t.clone()],
+                    },
                     _ => {
                         let la_phuong_thuc = match &**callee {
                             HExpr::Field { .. } => true,

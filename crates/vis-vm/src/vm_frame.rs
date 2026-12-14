@@ -579,7 +579,20 @@ fn run_frame_vm_driver<'m>(
                     if let Some(t) = t {
                         // VD-252/ST-268: task cần capture bị từ chối RÕ (không âm thầm dựng
                         // `captured = Vec::new()`/`writeback = None` — kết quả sai mà vẫn pass).
-                        match task_th(vm, t.than, t.args.clone()) {
+                        // **ST-844c (ADR-022 §4)**: task closure dùng `Value::Vm` + env snapshot.
+                        let th = match &t.ham {
+                            Some(Value::Vm(vf)) => {
+                                let vf = std::rc::Rc::clone(vf);
+                                task_th_ham(vm, &vf, t.args.clone())
+                            }
+                            Some(_) => Err(Abort::Trap(Trap::new(
+                                vis_runtime::codes::RT,
+                                "frame test: task closure không phải `Value::Vm`",
+                                Span::new(0, 0),
+                            ))),
+                            None => task_th(vm, t.than, t.args.clone()),
+                        };
+                        match th {
                             Ok(th) => {
                                 e.insert(th);
                             }
@@ -736,6 +749,25 @@ fn task_th<'m>(vm: &Vm<'m>, fi: u32, args: Vec<Value>) -> vis_core::R<Th<'m>> {
         }
     }
     Ok(Th::new(vm.m, fi, locals, CapturedEnv::Empty))
+}
+
+/// **ST-844c (ADR-022 §4)**: dựng `Th` cho task closure — `CapturedEnv` từ snapshot
+/// của `VmFunc` (chỉ đọc), `locals` là đối số như task thường.
+fn task_th_ham<'m>(
+    vm: &mut Vm<'m>,
+    vf: &std::rc::Rc<vis_core::value::VmFunc>,
+    args: Vec<Value>,
+) -> vis_core::R<Th<'m>> {
+    let fi = vf.idx;
+    let nlocals = vm.func(fi)?.nlocals.max(1) as usize;
+    let mut locals = vec![Value::Unit; nlocals];
+    for (i, a) in args.into_iter().enumerate() {
+        if i < locals.len() {
+            locals[i] = a;
+        }
+    }
+    let (captured, _writeback) = vm.prepare_closure_env(vf);
+    Ok(Th::new(vm.m, fi, locals, captured))
 }
 
 /// Dựng `Th` cho `main` — cùng logic chọn entry với `Vm::chay_chuong_trinh` (VD-156).

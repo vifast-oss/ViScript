@@ -276,6 +276,49 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
         }
 
         // ================= Group A: điều khiển =================
+        Work::SpawnFn {
+            callee,
+            args,
+            named,
+            span,
+        } => {
+            frame
+                .cur()
+                .work
+                .push(Work::SpawnFnAfterCallee { args, named, span });
+            frame.cur().work.push(Work::Eval(callee));
+            Ok(())
+        }
+        Work::SpawnFnAfterCallee { args, named, span } => {
+            if !named.is_empty() {
+                return Err(Abort::Trap(Trap::new(
+                    RT,
+                    "`spawn` closure chưa nhận đối số `--tên`",
+                    span,
+                )));
+            }
+            frame.cur().work.push(args_works(
+                args,
+                named,
+                span,
+                vec![Work::ApplySpawnFn {
+                    npos: args.len(),
+                    names: Vec::new(),
+                    span,
+                }],
+            ));
+            Ok(())
+        }
+        Work::ApplySpawnFn { npos, names, span } => {
+            let (pos, _) = take_call_args_names(frame, npos, &names)?;
+            let fv = frame.pop_val()?;
+            let mut all = Vec::with_capacity(pos.len() + 1);
+            all.push(fv);
+            all.extend(pos);
+            let v = crate::builtin::call(it, "$spawnfn", all, span)?;
+            frame.push_val(v);
+            Ok(())
+        }
         // **ST-844b (ADR-022 §3)**: vào `scope:` — mở scope, chạy thân, rồi `ScopeExit`.
         Work::ScopeEnter { body, span } => {
             let h = it.sched.borrow_mut().scope_enter();

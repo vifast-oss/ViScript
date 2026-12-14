@@ -67,6 +67,13 @@ pub struct IFrame<'a> {
     pub(super) globals: Env,
 }
 
+/// **ST-844c (ADR-022 §4)**: thân frame của task — thân hàm (`Stmts`) hoặc thân closure
+/// dạng biểu thức (`Expr`).
+pub(super) enum ThanBody<'a> {
+    Stmts(&'a [HStmt]),
+    Expr(&'a HExpr),
+}
+
 impl<'a> IFrame<'a> {
     pub(super) fn new(
         body: &'a [HStmt],
@@ -74,11 +81,26 @@ impl<'a> IFrame<'a> {
         globals: &Env,
         mutable: Rc<RefCell<HashSet<u32>>>,
     ) -> Self {
+        Self::new_than(ThanBody::Stmts(body), 0, env, globals, mutable)
+    }
+
+    /// **ST-844c**: dựng frame từ [`ThanBody`] (closure task), kèm `ret_depth` của closure.
+    pub(super) fn new_than(
+        body: ThanBody<'a>,
+        ret_depth: usize,
+        env: Env,
+        globals: &Env,
+        mutable: Rc<RefCell<HashSet<u32>>>,
+    ) -> Self {
+        let work = match body {
+            ThanBody::Stmts(st) => initial_work(st),
+            ThanBody::Expr(e) => vec![Work::SetLast, Work::Eval(e)],
+        };
         Self {
             calls: vec![CallFrame {
                 env,
-                ret_depth: 0,
-                work: initial_work(body),
+                ret_depth,
+                work,
                 last: None,
                 loops: Vec::new(),
                 restore: Vec::new(),

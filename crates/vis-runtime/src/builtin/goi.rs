@@ -174,6 +174,28 @@ pub fn call(
         if kieu == "lift-opt" {
             return Ok(crate::lift::lift_opt_args(args));
         }
+        // **ST-844c (ADR-022 §4)**: `$spawnfn(callee, args…)` — spawn closure/giá trị hàm.
+        // Không Sendable qua pool ⇒ `VS0508` trước khi tạo task.
+        if kieu == "spawnfn" {
+            let mut it = args.into_iter();
+            let Some(callee) = it.next() else {
+                return Err(trap(crate::codes::RT, "`$spawnfn` thiếu giá trị hàm", span));
+            };
+            let con: Vec<Value> = it.collect();
+            if host.worker_parallel() {
+                return Err(trap(
+                    crate::codes::NOT_SENDABLE,
+                    "`spawn` closure không Sendable khi `--workers > 1`",
+                    span,
+                ));
+            }
+            let ten = match &callee {
+                Value::Fn(c) if !c.name.is_empty() => c.name.clone(),
+                _ => "<closure>".to_string(),
+            };
+            let t = host.sched().borrow_mut().spawn_fn(callee, con, ten, span);
+            return Ok(Value::Task(t));
+        }
         if kieu == "await" {
             return match args.into_iter().next() {
                 Some(Value::Task(t)) => host.await_task(&t, span),

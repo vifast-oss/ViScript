@@ -71,6 +71,13 @@ impl crate::builtin::Host for Interp<'_> {
         )))
     }
 
+    fn worker_parallel(&self) -> bool {
+        matches!(
+            self.sched.borrow().exec.mode,
+            crate::rt::exec::WorkerMode::Parallel(_)
+        )
+    }
+
     fn spawn_task(&mut self, than: u32, args: Vec<Value>, ten: String, span: Span) -> R<Value> {
         let t = self.sched.borrow_mut().spawn(than, args, ten, span);
         Ok(Value::Task(t))

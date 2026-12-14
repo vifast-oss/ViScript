@@ -24,8 +24,10 @@ fn main():
 
 ## 2. `spawn`: chạy song song hợp tác, FIFO
 
-`spawn` nhận **tên hàm `async`** hoặc **phương thức `async`** (`spawn obj.m()`, kể cả gọi trên
-`dyn Trait` — ST-845b); lambda/biểu thức là nợ `ST-844c`. Các task chạy hợp tác theo thứ tự
+`spawn` nhận **tên hàm `async`**, **phương thức `async`** (`spawn obj.m()`, kể cả trên `dyn
+Trait` — ST-845b) hoặc **giá trị hàm/closure** (`let f = fn…; spawn f(…)` — ST-844c). Closure
+chụp **snapshot** môi trường lúc tạo; ghi vào biến bắt không xuyên ra ngoài. Chạy
+`--workers > 1` với closure ⇒ trap `VS0508` (không Sendable). Các task chạy hợp tác theo thứ tự
 spawn. Không `await` vẫn chạy nốt ở cuối chương trình (final-join) nhưng **mất kết quả** và lỗi
 vẫn nổ — luôn `await` khi cần giá trị.
 
@@ -145,7 +147,8 @@ fn main():
     print("sau")   # in sau khi 1, 2 xong
 ```
 
-Bên trong scope vẫn dùng `await`, `chan`, HTTP async như thường. `scope:` cũng là **biểu thức
+Task tạo bằng `spawn <closure>` cũng là con của scope. Bên trong scope vẫn dùng `await`, `chan`,
+HTTP async như thường. `scope:` cũng là **biểu thức
 khối** (giá trị của câu cuối), ví dụ `fn f() -> int: scope: 41`. Hiện scope chạy đúng ở frame
 async mặc định (W=1); huỷ cây con khi task cha bị `cancel()` đã có, còn tương tác scope với
 `--workers > 1` là nợ `ST-844b2`.
@@ -166,8 +169,10 @@ async mặc định (W=1); huỷ cây con khi task cha bị `cancel()` đã có,
 Bẫy và giới hạn:
 
 - **Quên `await` ≠ không chạy**: thân chạy muộn ở final-join, kết quả mất, lỗi vẫn `VS0506`.
-- **`spawn`** nhận tên hàm/method `async` (kể cả `spawn d.m()` trên `dyn`); lambda/biểu thức là
-  `VS0412` cho tới `ST-844c`, `--named` cho `spawn d.m()` cũng `VS0412`.
+- **`spawn`** nhận tên hàm/method `async` (kể cả `spawn d.m()` trên `dyn`) và closure giá trị
+  hàm (`spawn f(…)`); `--tên` cho `spawn d.m()`/closure là `VS0412`. Closure chụp snapshot —
+  ghi trong task không đổi biến ngoài; `--workers > 1` ⇒ `VS0508`. Kiểm tĩnh "capture chỉ đọc"
+  và lambda inline là nợ `ST-844c2`.
 - **Quên `close()`** ⇒ `recv` chờ mãi tới `VS0505`; **gửi sau close** ⇒ `VS0504`;
   `chan(0)` không receiver cũng deadlock.
 - **In trong task chỉ ổn định ở 1 worker** (mặc định); chạy `--workers > 1` thì `await` rồi in

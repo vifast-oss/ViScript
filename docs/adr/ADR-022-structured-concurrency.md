@@ -56,6 +56,20 @@ Không đánh dấu DONE cho đến khi cả ba lát xanh; ST-844 giữ `REVIEW`
 - `--workers > 1`: closure `Value::Fn`/`Value::Vm` không `Sendable` ⇒ trap `VS0508` (mã sẵn có).
 - Không đổi `VBC1`; dùng builtin nội bộ `$spawnfn` (cùng khuôn `$tac_vu`) nếu cần.
 
+## 4b. Triển khai phase C (`ST-844c`)
+
+- `Task` thêm `ham: Option<Value>` (doc-hidden); `than = u32::MAX` khi thân là giá trị hàm.
+  `Value`/ABI 32 B không đổi, `VBC1 = 2` không đổi.
+- `Scheduler::spawn_fn` tạo task + đăng ký con scope như `spawn`; builtin nội bộ
+  `$spawnfn(callee, args…)` (0 opcode) chặn `--workers > 1` bằng `Host::worker_parallel()`
+  ⇒ `VS0508` trước khi tạo task.
+- Thực thi: đường phẳng/Local chạy `Host::call` trong `await_task_off`; frame interp dựng
+  `IFrame` từ `frame_body_static()` + env snapshot của closure; frame VM dựng `Th` từ
+  `prepare_closure_env` (capture chỉ đọc).
+- **Nợ `ST-844c2`**: kiểm tĩnh "ghi vào capture của `spawn` là lỗi" (`VS0413`), lambda inline
+  `spawn (fn…)(…)`, đối số `--tên` cho closure, closure lồng trong worker task. Runtime hiện
+  cách ly bằng snapshot nên ghi trong task **không** xuyên ra ngoài.
+
 ## 5. Named args async
 
 - Gỡ hai chỗ chặn tyck (`tyck/expr/call.rs`, `tyck/expr/mod.rs`) **kèm** sửa mọi điểm vứt

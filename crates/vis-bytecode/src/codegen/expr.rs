@@ -757,6 +757,21 @@ impl<'g> Emit<'g> {
                     _ => None,
                 };
                 let Some(fi) = fi else {
+                    // **ST-844c (ADR-022 §4)**: `spawn <closure>` — callee là giá trị hàm.
+                    if matches!(&**callee, HExpr::Var { .. }) {
+                        if !named.is_empty() {
+                            return Err(CodegenError::Unsupported("spawnfn-ten", *span));
+                        }
+                        self.expr(callee)?;
+                        for a in args {
+                            self.expr(a)?;
+                        }
+                        let n = (args.len() + 1) as u16;
+                        let b = self.g.cst_str("$spawnfn");
+                        self.f
+                            .push(Instr::CallBuiltin(b, n), *span, 1 - i32::from(n));
+                        return self.net_stack(*span);
+                    }
                     return Err(CodegenError::Unsupported("spawn-khong-ten", *span));
                 };
                 let c = self.g.cst(LitKind::Int, &fi.to_string());

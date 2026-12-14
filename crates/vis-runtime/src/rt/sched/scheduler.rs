@@ -72,11 +72,24 @@ impl Scheduler {
 
     /// Tạo tác vụ (chưa chạy) — trả `Task` cho chương trình.
     pub fn tao(&mut self, than: u32, args: Vec<Value>, ten: String, span: Span) -> Rc<Task> {
+        self.tao_voi(than, None, args, ten, span)
+    }
+
+    /// Như [`Scheduler::tao`] nhưng thân có thể là giá trị hàm (`ST-844c`).
+    fn tao_voi(
+        &mut self,
+        than: u32,
+        ham: Option<Value>,
+        args: Vec<Value>,
+        ten: String,
+        span: Span,
+    ) -> Rc<Task> {
         self.tiep += 1;
         let id = self.tiep;
         let t = Rc::new(Task {
             id,
             than,
+            ham,
             args,
             ten,
             span,
@@ -108,6 +121,19 @@ impl Scheduler {
     /// Tạo + đưa vào **hàng đợi sẵn sàng** (`spawn`: chạy ở `await`/join đầu tiên gặp).
     pub fn spawn(&mut self, than: u32, args: Vec<Value>, ten: String, span: Span) -> Rc<Task> {
         let t = self.tao(than, args, ten, span);
+        self.dat_ready(&t);
+        t
+    }
+
+    /// **ST-844c (ADR-022 §4)**: `spawn <closure>` — task có thân là giá trị hàm.
+    pub fn spawn_fn(&mut self, ham: Value, args: Vec<Value>, ten: String, span: Span) -> Rc<Task> {
+        let t = self.tao_voi(u32::MAX, Some(ham), args, ten, span);
+        self.dat_ready(&t);
+        t
+    }
+
+    /// Đưa task vừa tạo vào hàng đợi sẵn sàng của đường frame hoặc đường phẳng.
+    fn dat_ready(&mut self, t: &Rc<Task>) {
         let idx = self.tasks.len() - 1;
         if self.frame.enabled {
             // Đường frame: nhận diện nguồn giả theo **tên hàm** (không dùng địa chỉ).
@@ -130,7 +156,6 @@ impl Scheduler {
         } else {
             self.ready.push_back(idx);
         }
-        t
     }
 }
 

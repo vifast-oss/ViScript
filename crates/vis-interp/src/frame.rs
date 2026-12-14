@@ -48,7 +48,7 @@ use helper::{
 use params::{env_for_params, khoi_tao_bien_cap_tep_frame, opt_depth_ty};
 use proc::process_work;
 pub use state::IFrame;
-use state::{CallFrame, LoopKindState, LoopState};
+use state::{CallFrame, LoopKindState, LoopState, ThanBody};
 use step::eval_expr_in;
 pub use step::run_frame_for_test;
 #[cfg(test)]

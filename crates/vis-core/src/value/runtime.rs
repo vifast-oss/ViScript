@@ -41,7 +41,11 @@ pub struct Task {
     /// Số thứ tự **tạo** (1, 2, …) — cũng là thứ tự join cuối.
     pub id: u32,
     /// **Handle của host**: interp = `sym` của `HFn`; VM = chỉ số hàm bytecode.
+    /// `u32::MAX` khi thân là `ham` (closure, `ST-844c`).
     pub than: u32,
+    /// **ST-844c (ADR-022 §4)**: thân là **giá trị hàm** (`Value::Fn` interp / `Value::Vm` VM)
+    /// thay vì handle — dùng cho `spawn <closure>`; `None` cho `spawn async_fn`.
+    pub ham: Option<Value>,
     pub args: Vec<Value>,
     /// Tên hàm — chỉ dùng cho thông điệp `VS0506`.
     pub ten: String,

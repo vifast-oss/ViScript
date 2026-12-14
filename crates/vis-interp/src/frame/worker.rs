@@ -385,8 +385,14 @@ pub(crate) fn run_frame_driver<'a>(
                     std::collections::hash_map::Entry::Occupied(_) => {}
                     std::collections::hash_map::Entry::Vacant(e) => {
                         match build_task_frame(it, n, &globals, &mutable) {
-                            Ok(Some((body, env))) => {
-                                e.insert(IFrame::new(body, env, &globals, mutable.clone()));
+                            Ok(Some((body, env, ret_depth))) => {
+                                e.insert(IFrame::new_than(
+                                    body,
+                                    ret_depth,
+                                    env,
+                                    &globals,
+                                    mutable.clone(),
+                                ));
                                 dong_bo.tao(n);
                             }
                             Ok(None) => {
@@ -516,8 +522,8 @@ fn build_task_frame<'a>(
     id: u32,
     globals: &Env,
     mutable: &Rc<RefCell<HashSet<u32>>>,
-) -> R<Option<(&'a [HStmt], Env)>> {
-    let (f, args, span, ten) = {
+) -> R<Option<(ThanBody<'a>, Env, usize)>> {
+    let (than, ham, args, span, ten) = {
         let s = it.sched.borrow();
         let Some(t) = s.tasks.iter().find(|t| t.id == id) else {
             return Ok(None);
@@ -525,15 +531,37 @@ fn build_task_frame<'a>(
         if s.frame.external.contains_key(&id) {
             return Ok(None);
         }
-        let Some(f) = it.fns.get(&t.than).copied() else {
-            return Ok(None);
+        (t.than, t.ham.clone(), t.args.clone(), t.span, t.ten.clone())
+    };
+    // **ST-844c (ADR-022 §4)**: task closure — env snapshot của closure + bind tham số.
+    if let Some(ham) = ham {
+        let Value::Fn(c) = ham else {
+            return Err(Abort::Trap(Trap::new(
+                RT,
+                "frame test: task closure không phải `Value::Fn`",
+                span,
+            )));
         };
-        (f, t.args.clone(), t.span, t.ten.clone())
+        let env = c.env.clone();
+        for (i, p) in c.params.iter().enumerate() {
+            let v = args.get(i).cloned().unwrap_or(Value::Unit);
+            let d = c.param_depths.get(i).copied().unwrap_or(0);
+            env.borrow_mut()
+                .insert(*p, crate::interp::goi::opt_lift_maybe(v, d));
+        }
+        let body = match c.frame_body_static() {
+            HBody::Stmts(st) => ThanBody::Stmts(st),
+            HBody::Expr(e) => ThanBody::Expr(e),
+        };
+        return Ok(Some((body, env, c.ret_depth)));
+    }
+    let Some(f) = it.fns.get(&than).copied() else {
+        return Ok(None);
     };
     // **VD-259**: cùng helper tham số/default với `dispatch` — task `async` có default không
     // còn nhận `Unit` khi gọi thiếu đối số.
     let env = env_for_params(it, &f.params, &args, &[], globals, mutable, &ten, span)?;
-    Ok(Some((&f.body, env)))
+    Ok(Some((ThanBody::Stmts(&f.body), env, 0)))
 }
 
 /// Một bước chạy frame: tiêu thụ work cho tới khi frame xong, treo (`Pending`), hoặc lỗi.

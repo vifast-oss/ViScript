@@ -237,6 +237,7 @@ fn value_task_show_va_taskid_khong_doi_abi() {
     let task = Task {
         id: 1,
         than: 0,
+        ham: None,
         args: vec![],
         ten: "f".into(),
         span: Span::default(),
@@ -383,6 +384,7 @@ fn taskid_proto_value_show_eq_roundtrip() {
     let task = Task {
         id: 1,
         than: 0,
+        ham: None,
         args: vec![],
         ten: "f".into(),
         span: Span::default(),

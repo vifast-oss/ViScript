@@ -206,14 +206,8 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
                         span: *span,
                     });
                 }
-                HExpr::Var { sym: Some(id), .. } => {
-                    let f = it.fns.get(id).copied().ok_or_else(|| {
-                        Abort::Trap(Trap::new(
-                            RT,
-                            "frame test: spawn hàm không tồn tại",
-                            e.span(),
-                        ))
-                    })?;
+                HExpr::Var { sym: Some(id), .. } if it.fns.contains_key(id) => {
+                    let f = it.fns.get(id).copied().expect("vừa kiểm contains_key");
                     let c = Callee::Spawn(*id, &f.name);
                     frame.cur().work.push(args_works(
                         args,
@@ -227,12 +221,14 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
                         }],
                     ));
                 }
+                // **ST-844c (ADR-022 §4)**: callee là giá trị hàm (closure/`let f = fn…`).
                 _ => {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "frame test: spawn cần tên hàm async cấp tệp",
-                        e.span(),
-                    )))
+                    frame.cur().work.push(Work::SpawnFn {
+                        callee,
+                        args,
+                        named,
+                        span: *span,
+                    });
                 }
             }
         }

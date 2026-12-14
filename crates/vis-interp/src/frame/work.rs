@@ -56,6 +56,25 @@ pub(super) enum Work<'a> {
         /// VD-257/D: span của câu `let` — dùng làm `site` cho E_ASSIGN.
         span: Span,
     },
+    /// **ST-844c**: `spawn <closure>` — đánh giá callee (giá trị hàm) rồi đối số.
+    SpawnFn {
+        callee: &'a HExpr,
+        args: &'a [HExpr],
+        named: &'a [(String, HExpr)],
+        span: Span,
+    },
+    /// Sau khi callee của `SpawnFn` đã trên `vals`, đánh giá đối số.
+    SpawnFnAfterCallee {
+        args: &'a [HExpr],
+        named: &'a [(String, HExpr)],
+        span: Span,
+    },
+    /// Đã có callee + đối số trên `vals`; gọi `$spawnfn`.
+    ApplySpawnFn {
+        npos: usize,
+        names: Vec<String>,
+        span: Span,
+    },
     /// **ST-844b**: vào `scope:` — mở scope rồi chạy thân, kết thúc bằng `ScopeExit`.
     ScopeEnter {
         body: &'a [HStmt],

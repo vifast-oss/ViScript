@@ -511,23 +511,26 @@ impl<'a> Interp<'a> {
                     }
                     return self.spawn_dyn_method(recv, name, pos, *span);
                 }
-                let id = match &**callee {
-                    HExpr::Var { sym: Some(id), .. } => Some(*id),
+                let f_opt = match &**callee {
+                    HExpr::Var { sym: Some(id), .. } => self.fns.get(id).copied(),
                     _ => None,
                 };
-                let Some(id) = id else {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "`spawn` cần **tên** hàm `async` cấp tệp",
-                        *span,
-                    )));
-                };
-                let Some(f) = self.fns.get(&id).copied() else {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "`spawn` cần **tên** hàm `async` cấp tệp",
-                        *span,
-                    )));
+                // **ST-844c (ADR-022 §4)**: callee không phải hàm cấp tệp ⇒ closure/giá trị hàm.
+                let Some(f) = f_opt else {
+                    if !named.is_empty() {
+                        return Err(Abort::Trap(Trap::new(
+                            RT,
+                            "`spawn` closure chưa nhận đối số `--tên`",
+                            *span,
+                        )));
+                    }
+                    let callee_v = self.eval(callee)?;
+                    let mut all = Vec::with_capacity(args.len() + 1);
+                    all.push(callee_v);
+                    for a in args {
+                        all.push(self.eval(a)?);
+                    }
+                    return crate::builtin::call(self, "$spawnfn", all, *span);
                 };
                 let mut pos = Vec::with_capacity(args.len());
                 for a in args {

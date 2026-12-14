@@ -193,6 +193,12 @@ pub trait Host {
     /// Huỷ hợp tác task worker (idempotent); không preempt task đang chờ host/chan.
     fn worker_cancel(&mut self, _id: u32) {}
 
+    /// **ST-844c (ADR-022 §4)** — engine đang chạy `--workers > 1` (closure không Sendable).
+    /// Interp đọc `exec.mode`, VM đọc worker mode riêng.
+    fn worker_parallel(&self) -> bool {
+        false
+    }
+
     /// Đẩy mọi worker job đang chờ lô xuống pool trước khi khoá trên `SharedChan` (VD-489).
     fn flush_pending_workers(&mut self) -> vis_core::trap::R<()> {
         Ok(())

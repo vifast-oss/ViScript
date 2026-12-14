@@ -174,7 +174,12 @@ pub fn await_task_off(host: &mut dyn Host, t: &Rc<Task>, span: Span) -> R<Value>
     }
     t.trang_thai.set(TrangThai::DangChay);
     // Runner W=1 (P1): chạy thân trên caller, shared env; đã bọc `VS0506` đúng một lần.
-    let kq = chay_than_local(host, t.than, t.args.clone(), &t.ten, t.span);
+    // **ST-844c (ADR-022 §4)**: thân closure chạy qua `Host::call` thay vì handle `than`.
+    let ham = t.ham.clone();
+    let kq = match &ham {
+        Some(h) => chay_ham_local(host, h, t.args.clone(), &t.ten, t.span),
+        None => chay_than_local(host, t.than, t.args.clone(), &t.ten, t.span),
+    };
     t.trang_thai.set(TrangThai::Xong);
     let kq: Result<Value, Trap> = match kq {
         Ok(v) => Ok(v),
@@ -191,6 +196,26 @@ pub fn await_task_off(host: &mut dyn Host, t: &Rc<Task>, span: Span) -> R<Value>
     *t.kq.borrow_mut() = Some(kq.clone());
     host.sched().borrow_mut().sau -= 1;
     kq.map_err(Abort::Trap)
+}
+
+/// **ST-844c**: chạy thân **closure** của task, bọc lỗi `VS0506` như [`chay_than_local`].
+pub fn chay_ham_local(
+    host: &mut dyn Host,
+    ham: &Value,
+    args: Vec<Value>,
+    ten: &str,
+    span: Span,
+) -> R<Value> {
+    match host.call(ham, args, span) {
+        Ok(v) => Ok(v),
+        Err(Abort::Ret(v)) => Ok(v),
+        Err(Abort::Trap(goc)) => Err(Abort::Trap(crate::rt::ops::wrap_task_error(ten, goc, span))),
+        Err(Abort::Pending(_)) => Err(Abort::Trap(crate::rt::ops::wrap_task_error(
+            ten,
+            Trap::new(RT, "pending trong thân tác vụ", span),
+            span,
+        ))),
+    }
 }
 
 /// Bọc lỗi thân tác vụ thành **`VS0506`** — giữ **mã gốc** + message gốc, `span` = **lúc tạo**.

@@ -18,14 +18,14 @@ use vis_core::RunOutput;
 use vis_runtime::worker::{SendValue, ToSend, WorkerPool};
 use vis_syntax::{lex, parse, Mode};
 
-type Anh = (
+pub(crate) type Anh = (
     vis_hir::Hir,
     vis_hir::Symbols,
     vis_hir::TypeTable,
     vis_bytecode::Module,
 );
 
-fn anh(src: &str) -> Anh {
+pub(crate) fn anh(src: &str) -> Anh {
     let p = parse(src, Mode::Script);
     assert!(p.diagnostics.is_empty(), "parse: {:?}", p.diagnostics);
     let l = lex(src, Mode::Script);
@@ -44,7 +44,7 @@ fn anh(src: &str) -> Anh {
     (h.hir, h.symbols, h.types, m)
 }
 
-fn interp(src: &str, a: &Anh, w: usize) -> RunOutput {
+pub(crate) fn interp(src: &str, a: &Anh, w: usize) -> RunOutput {
     if w == 1 {
         vis_interp::run_workers_local(src, &a.0, &a.1, &a.2, &[])
     } else {
@@ -52,7 +52,7 @@ fn interp(src: &str, a: &Anh, w: usize) -> RunOutput {
     }
 }
 
-fn vm(src: &str, a: &Anh, w: usize) -> RunOutput {
+pub(crate) fn vm(src: &str, a: &Anh, w: usize) -> RunOutput {
     if w == 1 {
         vis_vm::run_workers_local_vm(&a.3, src, &[])
     } else {
@@ -60,11 +60,11 @@ fn vm(src: &str, a: &Anh, w: usize) -> RunOutput {
     }
 }
 
-fn frame_1(src: &str, a: &Anh) -> RunOutput {
+pub(crate) fn frame_1(src: &str, a: &Anh) -> RunOutput {
     vis_interp::run_async_with_hosts_caps(src, &a.0, &a.1, &a.2, &[], None, None, None, None, &[])
 }
 
-fn frame_w(src: &str, a: &Anh, w: usize) -> RunOutput {
+pub(crate) fn frame_w(src: &str, a: &Anh, w: usize) -> RunOutput {
     vis_interp::run_async_workers_with_hosts_caps(
         src,
         &a.0,
@@ -83,12 +83,12 @@ fn frame_w(src: &str, a: &Anh, w: usize) -> RunOutput {
 }
 
 /// Frame W=1 của **VM** (production `vis run --vm` cho chương trình async).
-fn frame_vm_1(src: &str, a: &Anh) -> RunOutput {
+pub(crate) fn frame_vm_1(src: &str, a: &Anh) -> RunOutput {
     vis_vm::run_async_with_full_hosts_caps(&a.3, src, &[], None, None, None, None, &[])
 }
 
 /// Frame W=2/4 của **VM** (production `vis run --vm --workers N` cho chương trình async).
-fn frame_vm_w(src: &str, a: &Anh, w: usize) -> RunOutput {
+pub(crate) fn frame_vm_w(src: &str, a: &Anh, w: usize) -> RunOutput {
     vis_vm::run_async_workers_with_full_hosts_caps(
         &a.3,
         src,
@@ -104,7 +104,7 @@ fn frame_vm_w(src: &str, a: &Anh, w: usize) -> RunOutput {
     )
 }
 
-fn so_khop(a: &RunOutput, b: &RunOutput, nhan: &str) {
+pub(crate) fn so_khop(a: &RunOutput, b: &RunOutput, nhan: &str) {
     assert_eq!(a.stdout, b.stdout, "{nhan}: stdout");
     assert_eq!(a.exit, b.exit, "{nhan}: exit");
     assert_eq!(a.codes(), b.codes(), "{nhan}: codes");
