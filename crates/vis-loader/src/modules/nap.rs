@@ -2,18 +2,21 @@
 //! Bộ nạp **đệ quy** (hậu duyệt DFS) và hạ HIR hợp nhất — phần lõi của [`super`].
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
-use vis_diag::{MODULE_CODES, SYNTAX_CODES};
+use vis_diag::{MODULE_CODES, NAME_CODES, SYNTAX_CODES};
 use vis_hir::{HExpr, HItem, HStmt, Hir, ModInfo, Symbols, Type, TypeTable};
-use vis_syntax::{Diagnostic, Mode, NodeKind, Span};
-use vis_types::{check, lower_into, LowerOptions, NamePolicy, TraitSig};
+use vis_syntax::{Diagnostic, Mode, Span};
+use vis_types::{
+    check, lower_into, FromImport, ImportTarget, LowerOptions, ModExports, NamePolicy, NsImport,
+    TraitSig,
+};
 
 use crate::lock_meta::doc_khoa_cua;
 
 use super::duong_dan::{
     chon_tep_pkg, chua_cai, chuan_hoa, co_khoa_hop_le, doc_tep_goi, rel_cua, span_cua, tach_pkg,
-    tim_goc_khoa, ung_vien, vi_tri,
+    tim_goc_du_an, tim_goc_khoa, ung_vien, vi_tri,
 };
 use super::kieu::{FileUnit, LoadError, Loaded};
 use super::state::LoadState;
@@ -24,6 +27,11 @@ enum Mau {
     Xong,
 }
 
+enum DichUse {
+    Std(String),
+    Mod(PathBuf, String),
+}
+
 struct Nap<'a> {
     mode: Mode,
     main: PathBuf,
@@ -31,6 +39,8 @@ struct Nap<'a> {
     /// **ST-391b (VD-447 §2 / ADR-001)**: thư mục chứa `vis.lock` — có thể là cha của `main_dir`.
     /// Bằng `main_dir` khi lock nằm ngay tại gốc nạp (tương thích ngược v1.0).
     goc_khoa: PathBuf,
+    /// **ST-868 (VD-894)**: gốc dự án cho biên `use ../` — chặn thoát gốc/symlink (`VS0701`).
+    goc_du_an: PathBuf,
     symbols: Symbols,
     types: TypeTable,
     files: Vec<FileUnit>,
@@ -89,31 +99,6 @@ impl Nap<'_> {
         ));
     }
 
-    /// Giải một `use` thành đường dẫn tệp (hoặc lỗi `07xx`).
-    fn giai_use(
-        &self,
-        seg: &[String],
-        tu_dir: &Path,
-    ) -> Result<PathBuf, (&'static vis_diag::Code, String)> {
-        let dau = seg.first().map(String::as_str).unwrap_or("");
-        if dau == "std" {
-            return Err((&MODULE_CODES[4], "`std` chưa có — ST-26".to_string()));
-        }
-        if dau == "pkg" {
-            return self.giai_pkg(seg);
-        }
-        let ten = seg.join("/");
-        for c in ung_vien(tu_dir, &ten, self.mode) {
-            if c.is_file() {
-                return Ok(chuan_hoa(&c));
-            }
-        }
-        Err((
-            &MODULE_CODES[0],
-            format!("không thấy tệp module `{ten}` (đã thử .vis/.vish)"),
-        ))
-    }
-
     /// **ST-71 (VD-101 (5))**: `use pkg.<tên>[.<module>]` — đọc `vis.lock` + chọn tệp trong gói.
     fn giai_pkg(&self, seg: &[String]) -> Result<PathBuf, (&'static vis_diag::Code, String)> {
         let Some(ten) = seg.get(1).filter(|s| !s.is_empty()) else {
@@ -139,6 +124,78 @@ impl Nap<'_> {
             .join(&goi.name)
             .join(&goi.version)
             .join(relpath))
+    }
+
+    /// **ST-868 (VD-894)** — đích của một `use`/`from` sau khi giải đường dẫn.
+    fn giai_use_moi(
+        &self,
+        path: &[String],
+        tu_dir: &Path,
+    ) -> Result<DichUse, (&'static vis_diag::Code, String)> {
+        let dau = path.first().map(String::as_str).unwrap_or("");
+        if dau == "std" {
+            let m2 = path.get(1).cloned().unwrap_or_default();
+            return Ok(DichUse::Std(m2));
+        }
+        if dau == "pkg" {
+            let p = self.giai_pkg(path)?;
+            return Ok(DichUse::Mod(
+                p.clone(),
+                rel_cua(&self.main_dir, &self.goc_khoa, &p),
+            ));
+        }
+        let mut ten_parts: Vec<&str> = Vec::new();
+        for s in path {
+            match s.as_str() {
+                "." => {}
+                ".." => ten_parts.push(".."),
+                other => ten_parts.push(other),
+            }
+        }
+        if ten_parts.is_empty() {
+            return Err((&MODULE_CODES[0], "đường dẫn module rỗng".to_string()));
+        }
+        let ten = ten_parts.join("/");
+        let base = chuan_hoa(tu_dir);
+        // Kiểm biên **lexical** trước khi chạm đĩa (bắt `../../../../etc/passwd` kể cả khi
+        // tệp không tồn tại ⇒ vẫn là VS07001 biên dự án).
+        let root = chuan_hoa(&self.goc_du_an);
+        let mut norm = base.clone();
+        for comp in Path::new(&ten).components() {
+            match comp {
+                Component::CurDir => {}
+                Component::ParentDir => {
+                    norm.pop();
+                }
+                Component::Normal(x) => norm.push(x),
+                _ => {}
+            }
+        }
+        if !norm.starts_with(&root) {
+            return Err((
+                &MODULE_CODES[0],
+                format!("đường dẫn module `{ten}` thoát khỏi gốc dự án — bị chặn (VS0701)"),
+            ));
+        }
+        for c in ung_vien(&base, &ten, self.mode) {
+            if c.is_file() {
+                let can = chuan_hoa(&c);
+                if !can.starts_with(&root) {
+                    return Err((
+                        &MODULE_CODES[0],
+                        format!(
+                            "module `{ten}` là symlink thoát khỏi gốc dự án — bị chặn (VS0701)"
+                        ),
+                    ));
+                }
+                let r = rel_cua(&self.main_dir, &self.goc_khoa, &c);
+                return Ok(DichUse::Mod(c, r));
+            }
+        }
+        Err((
+            &MODULE_CODES[0],
+            format!("không thấy tệp module `{ten}` (đã thử .vis/.vish)"),
+        ))
     }
 
     fn tham(&mut self, path: &Path) {
@@ -181,10 +238,13 @@ impl Nap<'_> {
                 }
             },
         };
-        let mode = if path.extension().map(|x| x == "vish").unwrap_or(false) {
-            Mode::Command
-        } else {
-            self.mode
+        // **ST-868 (VD-894)**: chế độ parse theo **đuôi của chính tệp** — `.vish` là Command,
+        // `.vis` là Script (trước đây module `.vis` nhập từ `.vish` bị parse nhầm Command);
+        // tệp không đuôi (stdin ảo `-`) giữ chế độ tệp chính.
+        let mode = match path.extension().and_then(|x| x.to_str()) {
+            Some("vish") => Mode::Command,
+            Some("vis") => Mode::Script,
+            _ => self.mode,
         };
         // **ST-114a**: cấp chỉ số tệp theo **thứ tự nạp** (chính 0, module theo `use`).
         let file_id = self.file_id;
@@ -214,149 +274,223 @@ impl Nap<'_> {
             }
         };
         self.mau.insert(rel.clone(), Mau::DangTham);
-        // 1) Giải `use` từ CST (chưa cần hạ).
-        let mut ds: Vec<(Vec<String>, Span)> = Vec::new();
-        for n in parsed.cst.root.children() {
-            if n.kind != NodeKind::UseDecl {
-                continue;
+        // 1) Giải `use`/`from ... use` từ CST bằng bộ đọc Module v2 dùng chung.
+        // **ST-868 (VD-894)**: `.vish` (Mode::Command) giữ CST lệnh thô; vùng khai báo đầu tệp
+        // được parse lại bằng Mode::Script (như `ha_tien_to_khai`) để đọc đủ `use`/`from`.
+        let norm_text = vis_syntax::lex::normalize_source(&text);
+        let binds = if mode == Mode::Command {
+            let mut end = 0usize;
+            let mut da_gap = false;
+            for n in parsed.cst.root.children() {
+                match n.kind {
+                    vis_syntax::NodeKind::CmdKhai => {
+                        end = end.max(n.span.end);
+                        da_gap = true;
+                    }
+                    _ if !da_gap => {}
+                    _ => break,
+                }
             }
-            let Some(dp) = n.child(NodeKind::DottedPath) else {
-                continue;
-            };
-            // **VD-241 § fix(Windows/CRLF #psvn-A1)**: span của CST/Lex trỏ vào văn bản đã chuẩn hoá
-            // CRLF→LF (normalize_source). Dùng bản chuẩn hoá (cùng text đã đi qua parser) để slice —
-            // không lệch byte khi tệp CRLF (trên Linux cũng bị nếu file có CRLF).
-            let raw = vis_syntax::lex::normalize_source(&text)
-                .get(dp.span.start..dp.span.end)
-                .unwrap_or("")
-                .trim()
-                .to_string();
-            // **ST-783**: `use .util` — dấu `.` đầu là tiền tố **tương đối** (SPEC.md:174), không
-            // phải segment rỗng. Trước đây split sinh `["", "util"]` ⇒ `seg.join("/")` = `/util`
-            // (đường dẫn tuyệt đối) ⇒ `VS0701`. Bỏ tiền tố rồi mới tách.
-            // Giữ cờ "có `/`" **trước** khi bỏ tiền tố: `./util.vis` vẫn là đường dẫn tệp, không
-            // phải hai segment `util` + `vis`.
-            let co_slash = raw.contains('/');
-            let raw = raw.strip_prefix('.').unwrap_or(&raw);
-            let raw = raw.strip_prefix('/').unwrap_or(raw);
-            let seg: Vec<String> = if co_slash {
-                vec![raw.to_string()]
-            } else {
-                raw.split('.').map(str::to_string).collect()
-            };
-            ds.push((seg, n.span));
-        }
+            let prefix = norm_text.get(..end.min(norm_text.len())).unwrap_or("");
+            let po = vis_syntax::parse_file(prefix, Mode::Script, file_id);
+            vis_syntax::use_spec::doc_use(&po.cst.root, &po.cst.tokens, &po.text)
+        } else {
+            vis_syntax::use_spec::doc_use(&parsed.cst.root, &parsed.cst.tokens, &norm_text)
+        };
         let tu_dir = path
             .parent()
+            .filter(|p| !p.as_os_str().is_empty())
             .map(|p| p.to_path_buf())
             .unwrap_or_else(|| self.main_dir.clone());
+        let mut dichs: Vec<Option<DichUse>> = Vec::with_capacity(binds.len());
         let mut con: Vec<String> = Vec::new();
-        let mut da_co: Vec<String> = Vec::new();
-        let mut std_mods: Vec<String> = Vec::new();
-        for (seg, span) in ds {
-            // ST-26: `use std.<module>` — module **trong Rust**, không phải tệp.
-            if seg.first().map(String::as_str) == Some("std") {
-                let m2 = seg.get(1).cloned().unwrap_or_default();
-                if vis_hir::stdlib::module_ho_tro(&m2) {
-                    if std_mods.contains(&m2) {
+        for b in &binds {
+            let dich = match self.giai_use_moi(&b.path, &tu_dir) {
+                Ok(DichUse::Std(m2)) => {
+                    if vis_hir::stdlib::module_ho_tro(&m2) {
+                        Some(DichUse::Std(m2))
+                    } else if vis_hir::stdlib::MODULES_HOAN.contains(&m2.as_str()) {
                         self.bao(
                             &rel,
-                            &MODULE_CODES[2],
-                            format!("`use std.{m2}` trùng"),
-                            span,
+                            &MODULE_CODES[4],
+                            format!("`std.{m2}` chưa hỗ trợ (VS1b)"),
+                            b.span,
                         );
+                        None
                     } else {
-                        std_mods.push(m2);
-                    }
-                } else if m2 == "fs" {
-                    self.bao(
-                        &rel,
-                        &MODULE_CODES[4],
-                        "`std.fs` chưa có — ST-27 (cần host)".to_string(),
-                        span,
-                    );
-                } else if vis_hir::stdlib::MODULES_HOAN.contains(&m2.as_str()) {
-                    self.bao(
-                        &rel,
-                        &MODULE_CODES[4],
-                        format!("`std.{m2}` chưa hỗ trợ (VS1b)"),
-                        span,
-                    );
-                } else {
-                    self.bao(
-                        &rel,
-                        &MODULE_CODES[4],
-                        // **ST-812**: danh sách sinh từ bảng thật (27 module), không chép tay 10
-                        // module cũ — chống tái phát thông điệp lỗi thời.
-                        format!(
-                            "không có module `std.{m2}` (có: {})",
-                            vis_hir::stdlib::MODULES.join("/")
-                        ),
-                        span,
-                    );
-                }
-                continue;
-            }
-            match self.giai_use(&seg, &tu_dir) {
-                Ok(dich) => {
-                    let d_rel = rel_cua(&self.main_dir, &self.goc_khoa, &dich);
-                    if da_co.contains(&d_rel) {
                         self.bao(
                             &rel,
-                            &MODULE_CODES[2],
-                            format!("`use` trùng module `{d_rel}` (một module, nhiều mục `use`)"),
-                            span,
+                            &MODULE_CODES[4],
+                            format!(
+                                "không có module `std.{m2}` (có: {})",
+                                vis_hir::stdlib::MODULES.join("/")
+                            ),
+                            b.span,
                         );
-                        continue;
+                        None
                     }
-                    da_co.push(d_rel.clone());
-                    if self.mau.get(&d_rel) == Some(&Mau::DangTham) {
-                        self.bao(
-                            &rel,
-                            &MODULE_CODES[1],
-                            format!("vòng phụ thuộc: `{rel}` → `{d_rel}`"),
-                            span,
-                        );
-                        continue;
-                    }
-                    con.push(d_rel.clone());
-                    self.tham(&dich);
                 }
-                Err((code, msg)) => self.bao(&rel, code, msg, span),
-            }
+                Ok(d) => {
+                    if let DichUse::Mod(p, d_rel) = &d {
+                        if d_rel == &rel || self.mau.get(d_rel) == Some(&Mau::DangTham) {
+                            self.bao(
+                                &rel,
+                                &MODULE_CODES[1],
+                                format!("vòng phụ thuộc: `{rel}` → `{d_rel}`"),
+                                b.span,
+                            );
+                            None
+                        } else {
+                            if !con.contains(d_rel) {
+                                con.push(d_rel.clone());
+                            }
+                            if self.mau.get(d_rel) != Some(&Mau::Xong) {
+                                self.tham(p);
+                            }
+                            Some(DichUse::Mod(p.clone(), d_rel.clone()))
+                        }
+                    } else {
+                        Some(d)
+                    }
+                }
+                Err((code, msg)) => {
+                    self.bao(&rel, code, msg, b.span);
+                    None
+                }
+            };
+            dichs.push(dich);
         }
         self.deps.push((rel.clone(), con.clone()));
-        // 2) Hạ tệp **vào bảng chung** (phụ thuộc đã hạ xong ⇒ kiểu `pub` sẵn sàng).
-        let imports: Vec<u16> = con
-            .iter()
-            .filter_map(|r| self.mod_cua_rel.get(r).copied())
-            .collect();
-        let mut imported_types: Vec<(String, Type)> = Vec::new();
-        let mut imported_traits: Vec<TraitSig> = Vec::new();
-        for r in &con {
-            if let Some(ds) = self.pub_types.get(r) {
-                imported_types.extend(ds.iter().cloned());
+        // 2b) Dựng bảng namespace / from-use + kiểm visibility & trùng.
+        let mut ns_imports: Vec<NsImport> = Vec::new();
+        let mut from_imports: Vec<FromImport> = Vec::new();
+        let mut std_mods: Vec<String> = Vec::new();
+        let mut ns_ten: Vec<(String, Span)> = Vec::new();
+        let mut ns_dich: Vec<(String, Span)> = Vec::new();
+        for (b, dich) in binds.iter().zip(dichs.iter()) {
+            let Some(dich) = dich else { continue };
+            let from_pkg = b.path.first().map(String::as_str) == Some("pkg");
+            let target = match dich {
+                DichUse::Std(m) => ImportTarget::Std(m.clone()),
+                DichUse::Mod(_, r) => match self.mod_cua_rel.get(r).copied() {
+                    Some(id) => ImportTarget::Mod(id),
+                    None => continue,
+                },
+            };
+            match b.mode {
+                vis_syntax::use_spec::UseMode::Namespace => {
+                    let alias = b.local_name();
+                    if let Some((_, prev)) = ns_ten.iter().find(|(n, _)| n == &alias) {
+                        let _ = prev;
+                        self.bao(
+                            &rel,
+                            &MODULE_CODES[2],
+                            format!(
+                                "trùng namespace `{alias}` — dùng `as`: `use ... as {alias}_2`"
+                            ),
+                            b.span,
+                        );
+                        continue;
+                    }
+                    let key = match dich {
+                        DichUse::Std(m) => format!("std:{m}"),
+                        DichUse::Mod(_, r) => r.clone(),
+                    };
+                    if ns_dich.iter().any(|(k, _)| k == &key) {
+                        self.bao(
+                            &rel,
+                            &MODULE_CODES[2],
+                            "module đã được ràng namespace ở câu `use` trước — dùng một lần hoặc `as`"
+                                .to_string(),
+                            b.span,
+                        );
+                        continue;
+                    }
+                    ns_ten.push((alias.clone(), b.span));
+                    ns_dich.push((key, b.span));
+                    if let ImportTarget::Std(m) = &target {
+                        if !std_mods.contains(m) {
+                            std_mods.push(m.clone());
+                        }
+                    }
+                    ns_imports.push(NsImport {
+                        alias,
+                        target,
+                        from_pkg,
+                    });
+                }
+                vis_syntax::use_spec::UseMode::From => {
+                    let item = b.item.clone().unwrap_or_default();
+                    let local = b.alias.clone().unwrap_or_else(|| item.clone());
+                    match &target {
+                        ImportTarget::Std(m) => {
+                            let full = format!("{m}.{item}");
+                            let hop_le = vis_hir::stdlib::la_std(&full)
+                                || vis_hir::stdlib::hoan(&full)
+                                || (m == "sqlite"
+                                    && matches!(item.as_str(), "SqlValue" | "RowSet"));
+                            if !hop_le {
+                                self.bao(
+                                    &rel,
+                                    &NAME_CODES[0],
+                                    format!("module `std.{m}` không có mục `{item}`"),
+                                    b.span,
+                                );
+                            }
+                        }
+                        ImportTarget::Mod(mid) => {
+                            let sym = self.symbols.find_in_mod(*mid, &item);
+                            let ok = sym
+                                .is_some_and(|id| self.symbols.visibility_of(id as usize).is_pub());
+                            if !ok {
+                                let msg = if sym.is_some() {
+                                    format!(
+                                        "mục `{item}` trong module đích không `pub` — không nhập được bằng `from`"
+                                    )
+                                } else {
+                                    format!("module đích không có mục `{item}`")
+                                };
+                                self.bao(&rel, &NAME_CODES[0], msg, b.span);
+                            }
+                        }
+                    }
+                    from_imports.push(FromImport {
+                        local,
+                        item,
+                        target,
+                        from_pkg,
+                        span: b.span,
+                    });
+                }
             }
-            if let Some(ts) = self.pub_traits.get(r) {
-                imported_traits.extend(ts.iter().cloned());
+        }
+        let mut exports: Vec<ModExports> = Vec::new();
+        for r in &con {
+            if let Some(id) = self.mod_cua_rel.get(r).copied() {
+                exports.push(ModExports {
+                    mod_id: id,
+                    types: self.pub_types.get(r).cloned().unwrap_or_default(),
+                    traits: self.pub_traits.get(r).cloned().unwrap_or_default(),
+                });
             }
         }
         // Chính sách tên: **`Strict` đồng nhất** cho mọi tệp nguồn (tệp đơn lẫn module) —
-        // `ADR-014` #143, khép ở `ST-409e`. Tên tự do không còn rơi xuống lỗi runtime `VS0501` mà
-        // bắt tĩnh `VS0301` (exit 2). Các tên **hợp lệ** không bị báo oan nhờ bảng tên dựng sẵn
-        // (`BUILTIN_VALUE_NAMES = 14`), soft keyword `chan`, `newtype`, kiểu dựng sẵn và nhóm
-        // builtin chỉ gọi được (xem `Lowerer::lower_callee`).
+        // `ADR-014` #143, khép ở `ST-409e`.
         let opts = LowerOptions {
             names: NamePolicy::Strict,
             mod_id,
-            imports,
-            imported_types,
-            trait_ngoai: imported_traits,
+            imports: Vec::new(),
+            imported_types: Vec::new(),
+            trait_ngoai: Vec::new(),
             std_mods,
             cho_ngoai: self.cho_ngoai,
             file: file_id,
             che_do_lenh: mode == vis_syntax::Mode::Command,
             kiem_tra_use_std: true,
+            ns_imports,
+            from_imports,
+            exports,
+            cho_pub_test: false,
         };
         let out = lower_into(
             &mut self.symbols,
@@ -406,8 +540,7 @@ impl Nap<'_> {
         let mut pubt: Vec<(String, Type)> = Vec::new();
         let mut pubt_trait: Vec<TraitSig> = Vec::new();
         for it in &out.hir.items {
-            let la_pub =
-                |sym: u32, s: &Symbols| s.pub_of.get(sym as usize).copied().unwrap_or(false);
+            let la_pub = |sym: u32, s: &Symbols| s.visibility_of(sym as usize).is_pub();
             if let HItem::Trait(t) = it {
                 if la_pub(t.sym, &self.symbols) {
                     pubt_trait.push(TraitSig {
@@ -492,11 +625,13 @@ pub(super) fn load_full_voi(
         .unwrap_or_else(|| PathBuf::from("."));
     // **ST-391b (VD-447 §2 / ADR-001)**: đi ngược cha tìm `vis.lock` (có biên).
     let goc_khoa = tim_goc_khoa(&main_dir);
+    let goc_du_an = tim_goc_du_an(&main_dir);
     let mut n = Nap {
         mode,
         main: chuan_hoa(&main_path),
         main_dir: main_dir.clone(),
         goc_khoa: goc_khoa.clone(),
+        goc_du_an,
         symbols: Symbols::default(),
         types: TypeTable::new(),
         files: Vec::new(),

@@ -532,7 +532,10 @@ impl<'g> Emit<'g> {
                     self.lift_enum_arg(*enum_id, variant, i, *span)?;
                 }
                 // Giữ **cả** tên enum (nếu biết) để `MakeEnum` dựng đúng `Value::Enum`.
-                let mut ten = path.join(".");
+                // **ST-868 (VD-894)**: ưu tiên tên nội bộ theo `EnumId` khi trùng tên module.
+                let mut ten = enum_id
+                    .and_then(|eid| self.g.enum_ids.get(&eid.0).cloned())
+                    .unwrap_or_else(|| path.join("."));
                 if ten.is_empty() {
                     ten = variant.clone();
                 } else {

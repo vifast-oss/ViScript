@@ -44,6 +44,22 @@ pub enum SymKind {
     ScopeBind,
 }
 
+/// **ST-868/869 (VD-894)** — mức nhìn thấy của item cấp tệp.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Visibility {
+    #[default]
+    Private,
+    Public,
+    /// `pub(test)`: chỉ module cục bộ thấy khi hạ `test fn` / `vis test`, và không bao giờ qua `pkg.*`.
+    TestOnly,
+}
+
+impl Visibility {
+    pub fn is_pub(self) -> bool {
+        matches!(self, Visibility::Public)
+    }
+}
+
 /// Một ký hiệu: tên + loại + khung + vị trí (+ kiểu nếu biết).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HSym {
@@ -138,10 +154,12 @@ pub struct Symbols {
     pub chi_muc: ChiMuc,
     /// Module sở hữu từng ký hiệu; `u16::MAX` = dựng sẵn (luôn thấy).
     pub mod_of: Vec<u16>,
-    /// Ký hiệu có `pub` hay không (chỉ có nghĩa với item cấp tệp).
-    pub pub_of: Vec<bool>,
+    /// Mức nhìn thấy của từng ký hiệu (chỉ có nghĩa với item cấp tệp).
+    pub pub_of: Vec<Visibility>,
     /// Các module của đơn vị biên dịch (chỉ số = `mod_of`).
     pub mods: Vec<ModInfo>,
+    /// **ST-868**: khung tệp riêng của từng module (chỉ số = `mod_id`), `u32::MAX` = chưa cấp.
+    pub mod_frames: Vec<u32>,
     /// **VD-270** — `impl` của mọi module đã hạ trong đơn vị (dùng cho dispatch xuyên module).
     pub impls: Vec<ImplDangKy>,
     /// **VD-270** — template trường của `type T[..]` đã hạ (để module khác instantiation được).
@@ -155,7 +173,43 @@ impl Symbols {
     pub fn add_mod(&mut self, m: ModInfo) -> u16 {
         let id = self.mods.len() as u16;
         self.mods.push(m);
+        self.mod_frames.push(u32::MAX);
         id
+    }
+
+    /// Mức nhìn thấy của ký hiệu `i`.
+    pub fn visibility_of(&self, i: usize) -> Visibility {
+        self.pub_of.get(i).copied().unwrap_or(Visibility::Private)
+    }
+
+    /// Tìm ký hiệu cấp tệp (khung File) tên `name` thuộc module `mod_id`, trả chỉ số **cuối**.
+    pub fn find_in_mod(&self, mod_id: u16, name: &str) -> Option<u32> {
+        let frame = self
+            .mod_frames
+            .get(mod_id as usize)
+            .copied()
+            .unwrap_or(u32::MAX);
+        if frame != u32::MAX {
+            if let Some(id) = self.last_id_in_frame(frame, name) {
+                if self.mod_of.get(id as usize).copied() == Some(mod_id) {
+                    return Some(id);
+                }
+            }
+        }
+        self.syms
+            .iter()
+            .enumerate()
+            .rev()
+            .find(|(i, s)| {
+                s.name == name
+                    && s.kind == SymKind::Item
+                    && self.mod_of.get(*i).copied() == Some(mod_id)
+                    && self
+                        .frames
+                        .get(s.frame as usize)
+                        .is_some_and(|f| f.kind == FrameKind::File)
+            })
+            .map(|(i, _)| i as u32)
     }
 }
 

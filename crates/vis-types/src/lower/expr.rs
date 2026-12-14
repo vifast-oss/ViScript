@@ -438,12 +438,39 @@ impl<'a> Lowerer<'a> {
                 HExpr::Record { fields, ty, span }
             }
             NodeKind::Field | NodeKind::OptField => {
+                let (name, name_span) = node
+                    .elems
+                    .iter()
+                    .rev()
+                    .find_map(|e| match e {
+                        Elem::Token(i) => self.tok(*i).map(|t| (t.text.clone(), t.span)),
+                        Elem::Node(_) => None,
+                    })
+                    .unwrap_or_default();
+                // **ST-868 (VD-894)**: `ns.member` — namespace mặc định cho mọi `use`.
+                if node.kind == NodeKind::Field {
+                    if let Some(c) = node.children().next() {
+                        if c.kind == NodeKind::Ident {
+                            let alias = self.text_of(c.span).to_string();
+                            if self.la_ns_alias(&alias) {
+                                if let Some(e) =
+                                    self.ns_member_expr(&alias, &name, c.span, name_span, span)
+                                {
+                                    return e;
+                                }
+                            }
+                        }
+                    }
+                }
                 let base = match node.children().next() {
                     // **VD-258**: `Json.Arr(…)` / `SqlValue.Integer(…)` dưới `Strict` — tên kiểu
                     // dựng sẵn không có ký hiệu giá trị; đừng báo `VS0301` trước `maybe_enum_lit`.
                     Some(c) if c.kind == NodeKind::Ident => {
                         let ten = self.text_of(c.span).to_string();
-                        if self.resolve(&ten).is_none() && self.ten_duoc_lam_tien_to(&ten) {
+                        if self.resolve(&ten).is_none()
+                            && self.nhap_from(&ten).is_none()
+                            && self.ten_duoc_lam_tien_to(&ten)
+                        {
                             HExpr::Var {
                                 name: ten,
                                 sym: None,
@@ -456,15 +483,6 @@ impl<'a> Lowerer<'a> {
                     Some(c) => self.lower_expr(c),
                     None => HExpr::Error { span },
                 };
-                let (name, name_span) = node
-                    .elems
-                    .iter()
-                    .rev()
-                    .find_map(|e| match e {
-                        Elem::Token(i) => self.tok(*i).map(|t| (t.text.clone(), t.span)),
-                        Elem::Node(_) => None,
-                    })
-                    .unwrap_or_default();
                 if let Some(e) = self.hang_float_dac_biet(node, &base, &name, span) {
                     return e;
                 }

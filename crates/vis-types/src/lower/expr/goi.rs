@@ -881,7 +881,7 @@ impl<'a> Lowerer<'a> {
             return None;
         }
         let ten = self.ten_kieu(&ty)?;
-        let khop = self.khop_impl(&ten, name);
+        let khop = self.khop_impl_ty(&ty, name);
         match khop.len() {
             1 => {
                 // Đối số đầu = chính biểu thức nhận (`self`/`dt` theo giá trị).

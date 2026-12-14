@@ -165,7 +165,8 @@ impl<'a> Lowerer<'a> {
             })
             .map(|(_, p, v)| (p, v))?;
         // **VD-270**: tái dùng instantiation đã dựng ở module khác (id ổn định toàn chương trình).
-        if let Some(id) = self.tbl.find_rec_inst(name, &args) {
+        // **ST-868**: khoá theo cả `base` id để hai kiểu cùng tên ở hai module không dùng chung.
+        if let Some(id) = self.tbl.find_rec_inst_of(base, name, &args) {
             self.inst_cache.push(((name.to_string(), args), id.0));
             return Some(id);
         }
@@ -180,7 +181,9 @@ impl<'a> Lowerer<'a> {
         }
         def.name = Some(name.to_string());
         def.anonymous = false;
-        let id = self.tbl.push_rec_inst(name.to_string(), args.clone(), def);
+        let id = self
+            .tbl
+            .push_rec_inst(base, name.to_string(), args.clone(), def);
         self.inst_cache.push(((name.to_string(), args), id.0));
         Some(id)
     }
@@ -213,7 +216,8 @@ impl<'a> Lowerer<'a> {
             })
             .map(|(_, p, v)| (p, v))?;
         // **VD-270**: tái dùng instantiation đã dựng ở module khác (id ổn định toàn chương trình).
-        if let Some(id) = self.tbl.find_enum_inst(name, &args) {
+        // **ST-868**: khoá theo cả `base` id để hai kiểu cùng tên ở hai module không dùng chung.
+        if let Some(id) = self.tbl.find_enum_inst_of(base, name, &args) {
             self.inst_cache.push(((name.to_string(), args), id.0));
             return Some(id);
         }
@@ -228,7 +232,7 @@ impl<'a> Lowerer<'a> {
         }
         let id = self
             .tbl
-            .push_enum_inst(name.to_string(), args.clone(), base_def);
+            .push_enum_inst(base, name.to_string(), args.clone(), base_def);
         self.inst_cache.push(((name.to_string(), args), id.0));
         Some(id)
     }

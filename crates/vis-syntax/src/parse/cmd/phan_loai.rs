@@ -14,9 +14,9 @@ pub(super) enum KieuThan {
 }
 
 /// Từ khoá **khai báo** ở cột 1 trong `.vish` (ST-44) — phần còn lại là stage.
-pub(crate) const KHAI: [&str; 13] = [
-    "type", "enum", "cmd", "fn", "use", "const", "trait", "impl", "alias", "newtype", "extern",
-    "pub", "async",
+pub(crate) const KHAI: [&str; 14] = [
+    "type", "enum", "cmd", "fn", "use", "from", "const", "trait", "impl", "alias", "newtype",
+    "extern", "pub", "async",
 ];
 
 /// **ST-59** — `let` ở dòng cột 1 là **khai báo** (vùng item `.vish`) hay **shell-let** (stage)?

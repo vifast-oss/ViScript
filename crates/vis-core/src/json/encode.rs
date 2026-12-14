@@ -176,7 +176,7 @@ impl Enc<'_> {
                 self.out.push('}');
             }
             // Bản ghi `Error` dựng sẵn (VD-222 điểm 4): in JSON `{"message": …, …}`.
-            Value::Record(r) if r.name == "Error" => {
+            Value::Record(r) if crate::value::ten_hien_thi(&r.name) == "Error" => {
                 let fs = &r.fields;
                 let trong: std::collections::BTreeMap<&str, &Value> =
                     fs.iter().map(|(n, v)| (n.as_str(), v)).collect();

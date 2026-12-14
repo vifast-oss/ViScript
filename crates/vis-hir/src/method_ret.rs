@@ -60,6 +60,8 @@ pub struct MethodRet {
     /// để đường bytecode **không kèm bảng** vẫn thay được generic.
     rec_inst: HashMap<u32, (String, Vec<Type>)>,
     enum_inst: HashMap<u32, (String, Vec<Type>)>,
+    /// **ST-868**: tên runtime nội bộ cho kiểu trùng tên giữa các module.
+    noi_bo: crate::ten_noi_bo::TenNoiBo,
 }
 
 impl MethodRet {
@@ -79,7 +81,10 @@ impl MethodRet {
     }
 
     fn dung(hir: &crate::hir::Hir, types: Option<&TypeTable>) -> Self {
-        let mut b = Self::default();
+        let mut b = Self {
+            noi_bo: crate::ten_noi_bo::TenNoiBo::tu_hir(hir),
+            ..Self::default()
+        };
         for it in &hir.items {
             match it {
                 HItem::Rec(r) => {
@@ -224,8 +229,15 @@ impl MethodRet {
         if ten.is_empty() {
             return;
         }
+        // **ST-868 (VD-894)**: khoá theo tên dùng tên nội bộ (`Config#R1`) khi trùng tên
+        // giữa các module; `Muc.ten` vẫn giữ tên hiển thị cho thay generic.
+        let ten_khoa = match &im.ty {
+            Type::Record(id) => self.noi_bo.rec(id.0, &ten),
+            Type::Enum(id) => self.noi_bo.enum_(id.0, &ten),
+            _ => ten.clone(),
+        };
         // Khoá cụ thể (khi `impl` trỏ thẳng Rec/Enum) **và** khoá theo tên (cho instantiation).
-        let mut khoa = vec![Khoa::Ten(ten.clone())];
+        let mut khoa = vec![Khoa::Ten(ten_khoa)];
         match &im.ty {
             Type::Record(id) => khoa.push(Khoa::Rec(id.0)),
             Type::Enum(id) => khoa.push(Khoa::Enum(id.0)),

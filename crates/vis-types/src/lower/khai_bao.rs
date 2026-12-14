@@ -16,7 +16,7 @@ impl<'a> Lowerer<'a> {
                 let id = self.declare(&name, SymKind::Item, node.span, None);
                 if self.has_token(node, "pub") {
                     if let Some(p) = self.symbols.pub_of.get_mut(id as usize) {
-                        *p = true;
+                        *p = Visibility::Public;
                     }
                 }
                 self.item_syms.insert(name.clone(), id);
@@ -36,7 +36,7 @@ impl<'a> Lowerer<'a> {
                 let id = self.declare(&name, SymKind::Item, node.span, None);
                 if self.has_token(node, "pub") {
                     if let Some(p) = self.symbols.pub_of.get_mut(id as usize) {
-                        *p = true;
+                        *p = Visibility::Public;
                     }
                 }
                 self.item_syms.insert(name.clone(), id);
@@ -78,7 +78,7 @@ impl<'a> Lowerer<'a> {
                     // `pub` — nợ VS1b, ghi JOURNAL).
                     if self.has_token(node, "pub") {
                         if let Some(p) = self.symbols.pub_of.get_mut(id as usize) {
-                            *p = true;
+                            *p = Visibility::Public;
                         }
                     }
                     self.item_syms.insert(name, id);
@@ -90,7 +90,7 @@ impl<'a> Lowerer<'a> {
 
     // ----- lượt 2: dựng item -----
 
-    pub(crate) fn build_item(&mut self, node: &Node) -> Option<HItem> {
+    pub(crate) fn build_item(&mut self, node: &Node) -> Vec<HItem> {
         // **Sóng 161 (VD-559)**: `async` chỉ hợp lệ cho hàm (`fn` cấp tệp, `impl`, `cmd`) —
         // SPEC §"async sai chỗ" đòi `VS0415` cho `type`/`enum`/`trait`/`const`; trước đây parser
         // nhận modifier rồi lowering bỏ qua ⇒ chương trình sai vẫn exit 0.
@@ -106,36 +106,39 @@ impl<'a> Lowerer<'a> {
             );
         }
         match node.kind {
-            NodeKind::FnDecl => Some(HItem::Fn(self.lower_fn(node, FnKind::Fn))),
-            NodeKind::CmdDecl => Some(HItem::Fn(self.lower_fn(node, FnKind::Cmd))),
-            NodeKind::TestDecl => Some(HItem::Fn(self.lower_fn(node, FnKind::Test))),
-            NodeKind::ExternDecl => Some(HItem::Extern(self.lower_extern(node))),
-            NodeKind::TypeDecl => self.lower_rec(node).map(HItem::Rec),
-            NodeKind::EnumDecl => self.lower_enum(node).map(HItem::Enum),
-            NodeKind::AliasDecl | NodeKind::NewtypeDecl => self.lower_alias(node),
-            NodeKind::ConstDecl => self.lower_const(node),
-            NodeKind::UseDecl => {
-                // ST-25: đường dẫn **tệp tương đối** (`./util`, `./a/b`) giữ nguyên trong **một**
-                // đoạn (có `/`); đường dẫn chấm (`std.fs`, `pkg.http`) tách theo `.`.
-                let path = node
-                    .child(NodeKind::DottedPath)
-                    .map(|p| self.text_of(p.span).trim().to_string())
-                    .map(|raw| {
-                        if raw.contains('/') {
-                            vec![raw]
-                        } else {
-                            raw.split('.').map(str::to_string).collect()
-                        }
-                    })
-                    .unwrap_or_default();
-                Some(HItem::Use(HUse {
-                    path,
-                    span: node.span,
-                }))
+            NodeKind::FnDecl => vec![HItem::Fn(self.lower_fn(node, FnKind::Fn))],
+            NodeKind::CmdDecl => vec![HItem::Fn(self.lower_fn(node, FnKind::Cmd))],
+            NodeKind::TestDecl => vec![HItem::Fn(self.lower_fn(node, FnKind::Test))],
+            NodeKind::ExternDecl => vec![HItem::Extern(self.lower_extern(node))],
+            NodeKind::TypeDecl => self.lower_rec(node).into_iter().map(HItem::Rec).collect(),
+            NodeKind::EnumDecl => self.lower_enum(node).into_iter().map(HItem::Enum).collect(),
+            NodeKind::AliasDecl | NodeKind::NewtypeDecl => {
+                self.lower_alias(node).into_iter().collect()
             }
-            NodeKind::TraitDecl => self.lower_trait(node),
-            NodeKind::ImplDecl => self.lower_impl(node),
-            _ => None,
+            NodeKind::ConstDecl => self.lower_const(node).into_iter().collect(),
+            NodeKind::UseDecl | NodeKind::FromUseDecl => {
+                // **ST-868 (VD-894)**: mỗi mục con một `HUse` (giữ span riêng + alias).
+                vis_syntax::use_spec::doc_use_node(node, &self.cst.tokens, self.text)
+                    .into_iter()
+                    .map(|b| {
+                        HItem::Use(HUse {
+                            path: b.path,
+                            mode: match b.mode {
+                                vis_syntax::use_spec::UseMode::Namespace => {
+                                    vis_hir::hir::UseMode::Namespace
+                                }
+                                vis_syntax::use_spec::UseMode::From => vis_hir::hir::UseMode::From,
+                            },
+                            item: b.item,
+                            alias: b.alias,
+                            span: b.span,
+                        })
+                    })
+                    .collect()
+            }
+            NodeKind::TraitDecl => self.lower_trait(node).into_iter().collect(),
+            NodeKind::ImplDecl => self.lower_impl(node).into_iter().collect(),
+            _ => Vec::new(),
         }
     }
 

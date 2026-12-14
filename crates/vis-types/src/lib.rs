@@ -52,7 +52,7 @@ pub mod lower;
 pub mod tyck;
 
 pub use lower::{
-    is_builtin_value, lower, lower_into, lower_with, HirOutput, LowerError, LowerOptions,
-    NamePolicy, TraitSig, BUILTIN_VALUE_NAMES,
+    is_builtin_value, lower, lower_into, lower_with, FromImport, HirOutput, ImportTarget,
+    LowerError, LowerOptions, ModExports, NamePolicy, NsImport, TraitSig, BUILTIN_VALUE_NAMES,
 };
 pub use tyck::{check, CheckOutput};

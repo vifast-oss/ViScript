@@ -204,7 +204,7 @@ impl<'a> Lowerer<'a> {
         // chạm prior `Some(tp)≠td` trong sổ toàn cục ⇒ VS0302 + không sinh bản trùng.
         // Json (`None`) rơi thẳng xuống dedup VD-93 — guard `Some(..)` là chốt.
         if let Some(td) = trait_sinh {
-            if let Some((Some(tp), _mac, _der, sym_cu, mod_cu)) = self.tim_cung_cap(ten, ten_pt) {
+            if let Some((Some(tp), _mac, _der, sym_cu, mod_cu)) = self.tim_cung_cap_ty(ty, ten_pt) {
                 if tp.as_str() != td {
                     let vt = self.vi_tri_khai(sym_cu, mod_cu);
                     self.diag(
@@ -221,7 +221,7 @@ impl<'a> Lowerer<'a> {
         if self
             .impls
             .iter()
-            .any(|(t, n, _)| n == ten_pt && self.ten_kieu(t).as_deref() == Some(ten))
+            .any(|(t, n, _)| n == ten_pt && self.cung_kieu_impl(t, ty))
         {
             return None;
         }

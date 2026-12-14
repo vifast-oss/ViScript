@@ -2,6 +2,7 @@
 //! **Tuỳ chọn hạ** — tách khỏi `lower.rs` cho luật R1 (≤ 1.500 dòng/tệp) ở **ST-57**.
 
 use vis_hir::ty::Type;
+use vis_syntax::Span;
 
 use super::TraitSig;
 
@@ -14,6 +15,48 @@ pub enum NamePolicy {
     Permissive,
     /// Báo `VS0301` cho **mọi** tên giá trị chưa phân giải (mặc định từ ST-13/14 khi có prelude).
     Strict,
+}
+
+/// **ST-868 (VD-894)** — đích của một ràng buộc `use` / `from ... use`.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ImportTarget {
+    /// Module nguồn trong cùng đơn vị biên dịch.
+    Mod(u16),
+    /// Module `std.<tên>` dựng sẵn.
+    Std(String),
+}
+
+impl ImportTarget {
+    pub fn is_std(&self) -> bool {
+        matches!(self, ImportTarget::Std(_))
+    }
+}
+
+/// Một namespace được ràng buộc bởi `use ... [as alias]` (mặc định alias là đoạn cuối đường dẫn).
+#[derive(Debug, Clone, PartialEq)]
+pub struct NsImport {
+    pub alias: String,
+    pub target: ImportTarget,
+    /// Nhập qua `pkg.*` — không bao giờ thấy `pub(test)`.
+    pub from_pkg: bool,
+}
+
+/// Một tên được nhập chọn lọc bởi `from <module> use <item> [as alias]`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FromImport {
+    pub local: String,
+    pub item: String,
+    pub target: ImportTarget,
+    pub from_pkg: bool,
+    pub span: Span,
+}
+
+/// Bảng **xuất** của một module khác: kiểu + trait `pub` (đã hạ).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ModExports {
+    pub mod_id: u16,
+    pub types: Vec<(String, Type)>,
+    pub traits: Vec<TraitSig>,
 }
 
 /// Tuỳ chọn hạ.
@@ -44,6 +87,14 @@ pub struct LowerOptions {
     /// **không** `use std.<module>`. Chỉ đường nạp CLI (`vis check`/`vis run`) bật; gọi thư
     /// viện `lower()` trực tiếp giữ **0 chẩn đoán** với khối tài liệu (VD-44 #1).
     pub kiem_tra_use_std: bool,
+    /// **ST-868**: namespace được `use` (std / ./ / ../ / pkg) — namespace-by-default.
+    pub ns_imports: Vec<NsImport>,
+    /// **ST-868**: tên nhập chọn lọc `from ... use`.
+    pub from_imports: Vec<FromImport>,
+    /// **ST-868**: bảng xuất của các module đích (kiểu + trait `pub`) để phân giải `ns.Type`/`ns.Trait`.
+    pub exports: Vec<ModExports>,
+    /// **ST-869**: đang hạ trong `vis test`/test fn — cho phép thấy `pub(test)` cục bộ.
+    pub cho_pub_test: bool,
 }
 
 impl Default for LowerOptions {
@@ -59,6 +110,10 @@ impl Default for LowerOptions {
             file: 0,
             che_do_lenh: false,
             kiem_tra_use_std: false,
+            ns_imports: Vec::new(),
+            from_imports: Vec::new(),
+            exports: Vec::new(),
+            cho_pub_test: false,
         }
     }
 }
@@ -70,5 +125,48 @@ impl LowerOptions {
             names: NamePolicy::Strict,
             ..Self::default()
         }
+    }
+
+    /// **ST-868 (VD-894)**: nạp ràng buộc `use std.*` / `from std.* use …` từ CST cho các
+    /// harness hạ một tệp (không đi qua loader): điền `ns_imports`, `from_imports` và `std_mods`.
+    pub fn nap_std_use(mut self, cst: &vis_syntax::Cst, text: &str) -> Self {
+        for b in vis_syntax::use_spec::doc_use(&cst.root, &cst.tokens, text) {
+            if b.path.first().map(String::as_str) != Some("std") {
+                continue;
+            }
+            let Some(m) = b.path.get(1) else { continue };
+            if !vis_hir::stdlib::module_ho_tro(m) {
+                continue;
+            }
+            match b.mode {
+                vis_syntax::use_spec::UseMode::Namespace => {
+                    let alias = b.local_name();
+                    if !self.ns_imports.iter().any(|n| n.alias == alias) {
+                        self.ns_imports.push(NsImport {
+                            alias,
+                            target: ImportTarget::Std(m.clone()),
+                            from_pkg: false,
+                        });
+                    }
+                    if !self.std_mods.contains(m) {
+                        self.std_mods.push(m.clone());
+                    }
+                }
+                vis_syntax::use_spec::UseMode::From => {
+                    let item = b.item.unwrap_or_default();
+                    let local = b.alias.unwrap_or_else(|| item.clone());
+                    if !self.from_imports.iter().any(|f| f.local == local) {
+                        self.from_imports.push(FromImport {
+                            local,
+                            item,
+                            target: ImportTarget::Std(m.clone()),
+                            from_pkg: false,
+                            span: b.span,
+                        });
+                    }
+                }
+            }
+        }
+        self
     }
 }

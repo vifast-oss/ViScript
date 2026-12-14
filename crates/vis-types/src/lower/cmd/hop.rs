@@ -19,7 +19,7 @@ impl<'a> Lowerer<'a> {
         }
         for child in &kids {
             if is_item(child.kind) && child.span.start >= tu {
-                if let Some(it) = self.build_item(child) {
+                for it in self.build_item(child) {
                     self.items.push(it);
                 }
             }

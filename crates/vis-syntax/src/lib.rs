@@ -30,6 +30,7 @@
 pub mod cst;
 pub mod lex;
 pub mod parse;
+pub mod use_spec;
 
 pub use cst::{Cst, Elem, Node, NodeKind};
 pub use lex::lit;

@@ -26,6 +26,7 @@ pub mod cmd;
 mod co_so;
 pub mod expr;
 mod khai_bao;
+mod khai_bao_use;
 mod kieu;
 mod lenh;
 mod pattern;

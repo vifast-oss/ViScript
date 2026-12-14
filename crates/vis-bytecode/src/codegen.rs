@@ -51,6 +51,8 @@ struct Gen {
     enum_ids: HashMap<u32, String>,
     /// **B′**: `(file, start, end)` của span literal → `RecId` đích do tyck ghi ngược.
     rec_ghi: HashMap<(u16, usize, usize), u32>,
+    /// **ST-868 (VD-894)**: tên runtime nội bộ cho kiểu trùng tên giữa các module.
+    noi_bo: vis_hir::TenNoiBo,
     /// **R11 (VD-178)**: `RecId` → tên bản ghi (để `U(n: 1)` in `U(...)`).
     recs: HashMap<u32, String>,
     /// Tên hàm → chỉ số (dự phòng khi `sym` của lời gọi là `None`).
@@ -246,6 +248,7 @@ pub fn compile_with_fee_voi_bang_va_ghi(
         enums: HashMap::new(),
         enum_ids: HashMap::new(),
         rec_ghi: rec_ghi.iter().map(|(k, v)| (*k, v.0)).collect(),
+        noi_bo: vis_hir::TenNoiBo::tu_hir(hir),
         recs: HashMap::new(),
         fmap_ten: HashMap::new(),
         fparams: HashMap::new(),
@@ -279,17 +282,21 @@ pub fn compile_with_fee_voi_bang_va_ghi(
         }
     }
     // Lượt 1: cấp chỉ số cho mọi hàm cấp tệp + ghi tên enum.
+    let mut main_fi: Option<u32> = None;
     for it in &hir.items {
         // **ST-238 (VD-242, ca 4)**: gom `const` cấp tệp để inline tại chỗ dùng.
         if let HItem::Const(c) = it {
             g.hconsts.insert(c.sym, (c.value.clone(), c.ty.clone()));
         }
         if let HItem::Enum(e) = it {
-            g.enums.insert(e.sym, e.name.clone());
+            let ten = g.noi_bo.enum_(e.id.0, &e.name);
+            g.enum_ids.insert(e.id.0, ten.clone());
+            g.enums.insert(e.sym, ten);
         }
         // **R11 (VD-178)**: ghi tên bản ghi để `MakeRecord` in đúng `U(...)`.
         if let HItem::Rec(r) = it {
-            g.recs.insert(r.id.0, r.name.clone());
+            let ten = g.noi_bo.rec(r.id.0, &r.name);
+            g.recs.insert(r.id.0, ten);
         }
         // ST-29: hàm `impl` cũng là hàm thường (dispatch tĩnh trỏ thẳng `sym`).
         let ham: Vec<(String, &HFn)> = match it {
@@ -317,6 +324,11 @@ pub fn compile_with_fee_voi_bang_va_ghi(
         for (fname, f) in ham {
             let idx = g.funcs.len() as u32;
             g.fmap.insert(f.sym, idx);
+            if matches!(it, HItem::Fn(f0) if f0.sym == f.sym && f0.name == "main")
+                && symbols.mod_of.get(f.sym as usize).copied().unwrap_or(0) == 0
+            {
+                main_fi = Some(idx);
+            }
             g.fmap_ten.insert(fname.clone(), idx);
             if f.is_async {
                 g.async_fns.insert(idx);
@@ -454,7 +466,7 @@ pub fn compile_with_fee_voi_bang_va_ghi(
         };
         // ST-28: **cùng** ngữ nghĩa với interp — nếu tệp khai `fn main` thì chạy **hàm đó**
         // (trước đây VM bỏ qua `main` ⇒ lệch interp; phát hiện khi làm generic).
-        if let Some(fi) = st.g.fmap_ten.get("main").copied() {
+        if let Some(fi) = main_fi {
             // **VD-262**: khai báo cấp tệp thành global, phát trước `Call(main)`.
             st.khai_bao_cap_tep(hir)?;
             st.f.push(Instr::Call(fi, 0), hir.span, 1);

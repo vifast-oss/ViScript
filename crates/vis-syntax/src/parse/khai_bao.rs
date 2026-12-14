@@ -59,6 +59,9 @@ impl<'a> Parser<'a> {
         if self.at_ident("test") && self.peek_kw(1, "fn") {
             return true;
         }
+        if self.at_ident("from") && (self.looks_like_from_use() || self.looks_like_from_import()) {
+            return true;
+        }
         [
             "use", "fn", "cmd", "type", "enum", "trait", "impl", "alias", "newtype", "const",
             "extern", "pub", "async",
@@ -106,6 +109,15 @@ impl<'a> Parser<'a> {
                     "`async` chỉ dùng cho hàm (`fn` cấp tệp, `impl`, `cmd`)",
                 ));
             }
+            if self.at_kw("use")
+                || (self.at_ident("from")
+                    && (self.looks_like_from_use() || self.looks_like_from_import()))
+            {
+                return Err(self.err_code(
+                    &vis_diag::SYNTAX_CODES[0],
+                    "chưa hỗ trợ re-export `pub use` / `pub from` — bỏ `pub` hoặc khai lại item trong tệp này",
+                ));
+            }
             return Err(self.err_here(format!(
                 "`pub`/`async` phải đứng trước fn/cmd/type/enum/trait/const, thật `{}`",
                 self.tok().text
@@ -113,6 +125,17 @@ impl<'a> Parser<'a> {
         }
         if self.at_kw("use") {
             return self.use_decl();
+        }
+        if self.at_ident("from") {
+            if self.looks_like_from_use() {
+                return self.use_from_decl();
+            }
+            if self.looks_like_from_import() {
+                return Err(self.err_code(
+                    &vis_diag::SYNTAX_CODES[0],
+                    "cú pháp nhập chọn lọc là `from <module> use <tên>` (ViScript không dùng `from … import …`) — bỏ `import`",
+                ));
+            }
         }
         if self.at_kw("impl") {
             return self.impl_decl();
@@ -137,13 +160,6 @@ impl<'a> Parser<'a> {
             "mong khai báo (use/fn/cmd/type/enum/trait/impl/alias/newtype/const/test/extern), thật `{}`",
             self.tok().text
         )))
-    }
-
-    fn use_decl(&mut self) -> PResult<Node> {
-        let mut elems = vec![self.expect_kw("use")?];
-        let p = self.dotted_path()?;
-        Self::push_node(&mut elems, p);
-        Ok(self.node(NodeKind::UseDecl, elems))
     }
 
     /// Đường dẫn `use`: `std.fs` (chấm) **hoặc** `./util`, `./a/b` (tương đối — ST-25).
@@ -422,9 +438,25 @@ impl<'a> Parser<'a> {
         Ok(self.node(NodeKind::TraitItem, elems))
     }
 
+    fn looks_like_trait_for(&self) -> bool {
+        if self.tok().kind != Kind::Ident {
+            return false;
+        }
+        let mut k = 1usize;
+        while self.peek_punct(k, ".") || self.peek_punct(k, "/") {
+            k += 1;
+            if self.tok_at(k).kind != Kind::Ident {
+                return false;
+            }
+            k += 1;
+        }
+        self.peek_kw(k, "for")
+    }
+
     pub(super) fn impl_decl(&mut self) -> PResult<Node> {
         let mut elems = vec![self.expect_kw("impl")?];
-        if self.at_kind(Kind::Ident) && self.peek_kw(1, "for") {
+        // **ST-868 (VD-894)**: trait có namespace (`impl math.Area for P:`) — nhận chuỗi chấm.
+        if self.looks_like_trait_for() {
             let p = self.dotted_path()?;
             Self::push_node(&mut elems, p);
             elems.push(self.expect_kw("for")?);

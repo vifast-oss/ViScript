@@ -99,6 +99,8 @@ pub(crate) struct Interp<'a> {
     /// Độ sâu **khung gọi** đang mở (ST-15): vượt [`MAX_CALL_DEPTH`] ⇒ `VS0501`, không tràn stack.
     depth: u32,
     pub(crate) types: &'a TypeTable,
+    /// **ST-868 (VD-894)**: tên runtime nội bộ cho kiểu trùng tên giữa các module.
+    pub(crate) ten_noi_bo: vis_hir::TenNoiBo,
     /// **VD-267** — nhớ `(tên enum, tên biến thể)` theo **vị trí nguồn** của `EnumLit`
     /// (`file,start,end`). Một literal trong vòng lặp chỉ nội bộ hoá tên **một lần**; các lần
     /// sau chỉ clone `Name` (refcount). Khoá theo vị trí nguồn nên không phình khi HIR bị clone
@@ -137,11 +139,14 @@ impl<'a> Interp<'a> {
         let mut const_order = Vec::new();
         let mut tags = HashMap::new();
         let mut main = None;
+        let ten_noi_bo = vis_hir::TenNoiBo::tu_hir(hir);
         for item in &hir.items {
             match item {
                 HItem::Fn(f) => {
                     fns.insert(f.sym, f);
-                    if f.name == "main" {
+                    if f.name == "main"
+                        && symbols.mod_of.get(f.sym as usize).copied().unwrap_or(0) == 0
+                    {
                         main = Some(f);
                     }
                 }
@@ -150,7 +155,7 @@ impl<'a> Interp<'a> {
                     const_order.push((c.sym, c.span));
                 }
                 HItem::Enum(e) => {
-                    tags.insert(e.sym, (e.name.clone(), true));
+                    tags.insert(e.sym, (ten_noi_bo.enum_(e.id.0, &e.name), true));
                 }
                 // ST-29: phương thức `impl` là hàm thường (dispatch tĩnh trỏ thẳng `sym`).
                 HItem::Impl(i) => {
@@ -159,7 +164,7 @@ impl<'a> Interp<'a> {
                     }
                 }
                 HItem::Rec(r) => {
-                    tags.insert(r.sym, (r.name.clone(), false));
+                    tags.insert(r.sym, (ten_noi_bo.rec(r.id.0, &r.name), false));
                 }
                 _ => {}
             }
@@ -199,6 +204,7 @@ impl<'a> Interp<'a> {
             fn_depth: 0,
             depth: 0,
             types,
+            ten_noi_bo,
             enum_tags: RefCell::new(HashMap::new()),
             rec_ghi: HashMap::new(),
             symbols,
@@ -442,31 +448,42 @@ impl<'a> Interp<'a> {
                     .rec(vis_hir::ty::RecId(rid))
                     .and_then(|r| r.name.clone());
                 let hop_le = match (&ten_bang, &name_cur) {
-                    (Some(a), b) if b.is_empty() => true,
+                    (Some(_), b) if b.is_empty() => true,
                     (Some(a), b) => a == b,
                     _ => false,
                 };
                 if hop_le {
-                    return (ten_bang.unwrap_or_default(), Some(vis_hir::ty::RecId(rid)));
+                    let rid = vis_hir::ty::RecId(rid);
+                    let ten = self
+                        .ten_noi_bo
+                        .rec(rid.0, ten_bang.as_deref().unwrap_or(&name_cur));
+                    return (ten, Some(rid));
                 }
             }
-            return (name_cur, Some(id));
+            let ten = self.ten_noi_bo.rec(id.0, &name_cur);
+            return (ten, Some(id));
         }
         (name_cur, None)
     }
 
     fn type_name(&self, ty: &vis_hir::Type) -> String {
         match ty {
-            vis_hir::Type::Record(id) => self
-                .types
-                .rec(*id)
-                .and_then(|r| r.name.clone())
-                .unwrap_or_default(),
-            vis_hir::Type::Enum(id) => self
-                .types
-                .enum_def(*id)
-                .map(|e| e.name.clone())
-                .unwrap_or_default(),
+            vis_hir::Type::Record(id) => {
+                let ten = self
+                    .types
+                    .rec(*id)
+                    .and_then(|r| r.name.clone())
+                    .unwrap_or_default();
+                self.ten_noi_bo.rec(id.0, &ten)
+            }
+            vis_hir::Type::Enum(id) => {
+                let ten = self
+                    .types
+                    .enum_def(*id)
+                    .map(|e| e.name.clone())
+                    .unwrap_or_default();
+                self.ten_noi_bo.enum_(id.0, &ten)
+            }
             _ => String::new(),
         }
     }

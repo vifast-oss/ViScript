@@ -95,7 +95,8 @@ impl<'a> Lowerer<'a> {
             let mut da_phat_b = false;
             if let Some(tb) = &trait_name {
                 if let Some(ten) = self.ten_chuan(&ty) {
-                    if let Some((prior_tr, mac, der, sym_cu, mod_cu)) = self.tim_cung_cap(&ten, &mn)
+                    if let Some((prior_tr, mac, der, sym_cu, mod_cu)) =
+                        self.tim_cung_cap_ty(&ty, &mn)
                     {
                         match prior_tr {
                             Some(ta) if ta.as_str() != tb.as_str() => {
@@ -154,7 +155,7 @@ impl<'a> Lowerer<'a> {
                 // trait (wrapper mặc định hoặc ghi-đè thật khi xuyên module/`diff_type_same_name`)
                 // hoặc inherent trùng xuyên module ⇒ `VS0302`. Prior `derives` (`der`) luôn miễn
                 // để giữ luật VD-93 "inherent thắng derives lặng".
-                if let Some((prior_tr, mac, der, sym_cu, mod_cu)) = self.tim_cung_cap(&ten, &mn) {
+                if let Some((prior_tr, mac, der, sym_cu, mod_cu)) = self.tim_cung_cap_ty(&ty, &mn) {
                     if !der {
                         match prior_tr {
                             Some(ta) if mac => {
@@ -241,7 +242,7 @@ impl<'a> Lowerer<'a> {
                 // trait, rồi `continue` (không đăng ký wrapper thứ hai). Prior derives Json
                 // `(None, la_derives=true)` và cùng-trait ⇒ không chấm, rơi xuống lặng.
                 if let Some((prior_trait, prior_mac, prior_der, prior_sym, prior_mod)) =
-                    self.tim_cung_cap(&ten, mn)
+                    self.tim_cung_cap_ty(ty, mn)
                 {
                     let cham = match &prior_trait {
                         Some(tb) => tb != tn,

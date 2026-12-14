@@ -88,7 +88,18 @@ impl HItem {
             HItem::Alias(a) => format!("(alias {} = {})", a.name, a.ty),
             HItem::Extern(x) => format!("(extern {})", x.name),
             HItem::Const(c) => format!("(const {} = {})", c.name, c.value.sexp()),
-            HItem::Use(u) => format!("(use {})", u.path.join(".")),
+            HItem::Use(u) => match u.mode {
+                UseMode::Namespace => format!("(use {})", u.path.join(".")),
+                UseMode::From => format!(
+                    "(from {} use {}{})",
+                    u.path.join("."),
+                    u.item.clone().unwrap_or_default(),
+                    u.alias
+                        .as_deref()
+                        .map(|a| format!(" as {a}"))
+                        .unwrap_or_default()
+                ),
+            },
             HItem::Trait(t) => format!("(trait {})", t.name),
             HItem::Impl(i) => {
                 let head = match &i.trait_name {
@@ -238,10 +249,25 @@ pub struct HConst {
     pub value: HExpr,
 }
 
-/// `use a.b.c` (module là VS1 — ST-11 chỉ ghi lại đường dẫn).
+/// **ST-868 (VD-894)** — kiểu ràng buộc của một `HUse`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UseMode {
+    /// `use ./math [as m]` — namespace mặc định.
+    Namespace,
+    /// `from ./math use abc [as x]` — nhập chọn lọc gọi trần.
+    From,
+}
+
+/// Một ràng buộc `use` / `from ... use` (mỗi mục con một `HUse`, giữ span riêng).
 #[derive(Debug, Clone, PartialEq)]
 pub struct HUse {
+    /// Đường dẫn module chuẩn hoá: `["std","math"]`, `[".","lib","db"]`, `["..","lib","auth"]`.
     pub path: Vec<String>,
+    pub mode: UseMode,
+    /// Tên mục với `From`.
+    pub item: Option<String>,
+    /// Bí danh `as`.
+    pub alias: Option<String>,
     pub span: Span,
 }
 

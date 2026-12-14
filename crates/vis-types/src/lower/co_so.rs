@@ -22,14 +22,88 @@ impl<'a> Lowerer<'a> {
                 other => aliases.push((n.clone(), other.clone())),
             }
         }
+        // **ST-868 (VD-894)**: nạp kiểu từ `from <mod> use <item>` vào bảng tên cục bộ.
+        let mut trait_ngoai = opts.trait_ngoai.clone();
+        let mut kieu_ngoai: Vec<String> =
+            opts.imported_types.iter().map(|(n, _)| n.clone()).collect();
+        for fi in &opts.from_imports {
+            let Some(ex) = opts
+                .exports
+                .iter()
+                .find(|e| matches!(&fi.target, ImportTarget::Mod(m) if *m == e.mod_id))
+            else {
+                continue;
+            };
+            if let Some((_, t)) = ex.types.iter().find(|(n, _)| n == &fi.item) {
+                match t {
+                    Type::Record(id) => rec_names.push((fi.local.clone(), *id)),
+                    Type::Enum(id) => enum_names.push((fi.local.clone(), *id)),
+                    other => aliases.push((fi.local.clone(), other.clone())),
+                }
+                if !kieu_ngoai.contains(&fi.local) {
+                    kieu_ngoai.push(fi.local.clone());
+                }
+            }
+            if let Some(tr) = ex.traits.iter().find(|t| t.name == fi.item) {
+                let mut tr2 = tr.clone();
+                tr2.name = fi.local.clone();
+                trait_ngoai.push(tr2);
+            }
+        }
+        // Namespace local `use ./a` — trait/kiểu nhìn thấy dưới tên `a.Trait` / `a.Type`.
+        for ns in &opts.ns_imports {
+            if let ImportTarget::Mod(m) = &ns.target {
+                if let Some(ex) = opts.exports.iter().find(|e| e.mod_id == *m) {
+                    for tr in &ex.traits {
+                        let mut tr2 = tr.clone();
+                        tr2.name = format!("{}.{}", ns.alias, tr.name);
+                        trait_ngoai.push(tr2);
+                    }
+                    for (tn, _) in &ex.types {
+                        if !kieu_ngoai.contains(tn) {
+                            kieu_ngoai.push(tn.clone());
+                        }
+                    }
+                }
+            }
+        }
+        // **ST-868 (VD-894)**: trait nhập qua namespace / `from ... use` (có thể đổi bí danh)
+        // phải có hàng chữ ký trong `TypeTable.trait_methods` dưới đúng tên cục bộ để
+        // `dyn m.Trait` / ràng buộc generic / tyck gọi phương thức thấy được.
+        for tr in &trait_ngoai {
+            for (mn, _arity, ret, params, co_than, is_async) in &tr.methods {
+                let da_co = tbl
+                    .trait_methods
+                    .iter()
+                    .any(|(t, m, _)| t == &tr.name && m == mn);
+                if !da_co {
+                    tbl.trait_methods.push((
+                        tr.name.clone(),
+                        mn.clone(),
+                        vis_hir::TraitMethodSig {
+                            // `TraitSig.methods` giữ cả `self` ở đầu (mirror `pub_traits`);
+                            // `TraitMethodSig.params` chỉ chứa tham số sau `self` như bảng gốc.
+                            params: params
+                                .get(1..)
+                                .map(|p| p.to_vec())
+                                .unwrap_or_else(|| params.clone()),
+                            origin: tr.name.clone(),
+                            ret: ret.clone(),
+                            co_than: *co_than,
+                            is_async: *is_async,
+                        },
+                    ));
+                }
+            }
+        }
         Self {
             file: opts.file,
             generic_scope: Vec::new(),
             impls: Vec::new(),
             traits: Vec::new(),
-            traits_ngoai: opts.trait_ngoai.clone(),
+            traits_ngoai: trait_ngoai,
             impl_pairs: Vec::new(),
-            kieu_ngoai: opts.imported_types.iter().map(|(n, _)| n.clone()).collect(),
+            kieu_ngoai,
             derived: Vec::new(),
             rec_tmpl: Vec::new(),
             enum_tmpl: Vec::new(),
@@ -74,9 +148,9 @@ impl<'a> Lowerer<'a> {
         }
     }
 
-    pub(crate) fn run(&mut self) {
-        // ST-25: đơn vị biên dịch **dùng chung** khung gốc `0` và bảng ký hiệu — tệp thứ hai trở đi
-        // **không** tạo khung mới, để mọi item cấp tệp nằm cùng một phạm vi (tầm nhìn lọc bằng `use`).
+    /// **ST-868 (VD-894)** — bảo đảm khung tệp riêng cho module đang hạ (cô lập `mod_id`).
+    /// Khung `0` là khung dựng sẵn + module gốc; module khác nhận khung File riêng.
+    pub(crate) fn ensure_mod_frame(&mut self) -> u32 {
         if self.symbols.frames.is_empty() {
             self.symbols.frames.push(HFrame {
                 parent: None,
@@ -84,7 +158,35 @@ impl<'a> Lowerer<'a> {
                 kind: FrameKind::File,
             });
         }
+        let m = self.opts.mod_id as usize;
+        while self.symbols.mod_frames.len() <= m {
+            self.symbols.mod_frames.push(u32::MAX);
+        }
+        if m == 0 {
+            if self.symbols.mod_frames[0] == u32::MAX {
+                self.symbols.mod_frames[0] = 0;
+            }
+            return 0;
+        }
+        if self.symbols.mod_frames[m] == u32::MAX {
+            let id = self.symbols.frames.len() as u32;
+            self.symbols.frames.push(HFrame {
+                parent: Some(0),
+                span: self.cst.root.span,
+                kind: FrameKind::File,
+            });
+            self.symbols.mod_frames[m] = id;
+        }
+        self.symbols.mod_frames[m]
+    }
+
+    pub(crate) fn run(&mut self) {
+        // **ST-868 (VD-894)**: mỗi module có khung File riêng (khung 0 giữ dựng sẵn + module gốc).
+        let file_frame = self.ensure_mod_frame();
         self.scope.push(0);
+        if file_frame != 0 {
+            self.scope.push(file_frame);
+        }
         if self.command_mode() {
             // ST-18 (VD-22 pha 2): `.vish`/`cmd { … }` hạ xuống **cùng HIR** — `cmd_lower`.
             // ST-40a: prelude bản ghi **chỉ** cho chế độ lệnh, đăng ký **trước** khi hạ item để
@@ -135,6 +237,7 @@ impl<'a> Lowerer<'a> {
                 self.predeclare_item(child);
             }
         }
+        self.check_from_conflicts();
         // ST-29: **lượt 1b** — thu thập `trait`/`impl` + sym phương thức (sau khi mọi `type`/`enum`
         // đã khai ⇒ `impl Show for Hop` phân giải được kể cả khi `type Hop` viết sau).
         for child in self.cst.root.children() {
@@ -160,7 +263,7 @@ impl<'a> Lowerer<'a> {
         // Lượt 2 — thân item + câu lệnh cấp tệp, **theo đúng thứ tự nguồn**.
         for child in self.cst.root.children() {
             if is_item(child.kind) {
-                if let Some(it) = self.build_item(child) {
+                for it in self.build_item(child) {
                     self.items.push(it);
                 }
             } else if let Some(s) = self.lower_stmt(child) {
@@ -324,356 +427,8 @@ impl<'a> Lowerer<'a> {
             });
             // Dựng sẵn **luôn** thấy, không phụ thuộc module.
             self.symbols.mod_of.push(u16::MAX);
-            self.symbols.pub_of.push(true);
+            self.symbols.pub_of.push(Visibility::Public);
         }
-    }
-
-    /// **VD-258** — trait `Show`/`Error` dựng sẵn, có ở **mọi** tệp (kể cả đơn vị đa tệp đã
-    /// dựng bảng kiểu ở tệp trước). Chỉ thêm một lần cho mỗi `Lowerer`.
-    pub(crate) fn declare_builtin_traits(&mut self) {
-        let error_id = self
-            .rec_names
-            .iter()
-            .find(|(n, _)| n == "Error")
-            .map(|(_, id)| *id)
-            .unwrap_or(RecId(0));
-        let span_id = self
-            .rec_names
-            .iter()
-            .find(|(n, _)| n == "Span")
-            .map(|(_, id)| *id)
-            .unwrap_or(RecId(2));
-        if !self.traits.iter().any(|t| t.name == "Show") {
-            self.traits.push(TraitSig {
-                name: "Show".into(),
-                supertraits: Vec::new(),
-                methods: vec![("show".into(), 1, Type::Str, vec![Type::Error], false, false)],
-                bodies: Vec::new(),
-            });
-        }
-        if !self.traits.iter().any(|t| t.name == "Error") {
-            self.traits.push(TraitSig {
-                name: "Error".into(),
-                supertraits: vec!["Show".into()],
-                methods: vec![
-                    (
-                        "message".into(),
-                        1,
-                        Type::Str,
-                        vec![Type::Error],
-                        false,
-                        false,
-                    ),
-                    (
-                        "source".into(),
-                        1,
-                        Type::Opt(Box::new(Type::Record(error_id))),
-                        vec![Type::Error],
-                        false,
-                        false,
-                    ),
-                    (
-                        "span".into(),
-                        1,
-                        Type::Opt(Box::new(Type::Record(span_id))),
-                        vec![Type::Error],
-                        false,
-                        false,
-                    ),
-                ],
-                bodies: Vec::new(),
-            });
-        } else {
-            // ST-410d: cập nhật id khi Error/Span đã được dựng (trường hợp .vish/prelude).
-            for t in &mut self.traits {
-                if t.name == "Error" {
-                    for (name, _, ty, _, _, _) in &mut t.methods {
-                        if name == "source" {
-                            *ty = Type::Opt(Box::new(Type::Record(error_id)));
-                        } else if name == "span" {
-                            *ty = Type::Opt(Box::new(Type::Record(span_id)));
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /// **VD-222 (điểm 1–4; uỷ quyền A0-proxy)** — dựng sẵn kiểu dựng trước item người dùng:
-    /// trait `Show`/`Error`, enum `Json`, bản ghi `Error`. Id ổn định: `EnumId(0) = Json`,
-    /// `RecId(0) = Error` (bảng được dựng mới ở mỗi đơn vị biên dịch & được chèn trong cùng lượt).
-    /// Người dùng khai trùng tên ⇒ `VS0302` (khai báo trước — VD-204 mở rộng).
-    pub(crate) fn declare_kieu_dung_san(&mut self) {
-        // **VD-258**: trait dựng sẵn phải có ở **mọi** tệp, kể cả tệp thứ 2+ (bảng kiểu dùng
-        // chung đã có `Json`). Trước đây nhánh early-return bỏ qua `Show`/`Error` ⇒ `impl Show`
-        // trong module thứ hai báo `VS0403` oan.
-        self.declare_builtin_traits();
-        if self.tbl.enums().iter().any(|e| e.name == "Json") {
-            // **Đơn vị đa tệp** (ST-25): bảng kiểu **dùng chung** — tệp đầu đã dựng Json/SqlValue/
-            // Error/RowSet ⇒ id ổn định. Tệp này phải **dựng lại bảng tên** của chính nó (mỗi tệp
-            // một `Lowerer`), nếu không tên dựng sẵn chỉ tra được trong tệp đầu.
-            const BUILTIN_ENUMS: [&str; 2] = ["Json", "SqlValue"];
-            const BUILTIN_RECS: [&str; 3] = ["Error", "RowSet", "Span"];
-            for (i, e) in self.tbl.enums().iter().enumerate() {
-                if !BUILTIN_ENUMS.contains(&e.name.as_str()) {
-                    continue;
-                }
-                if self.enum_names.iter().any(|(n, _)| *n == e.name) {
-                    continue;
-                }
-                let id = EnumId(i as u32);
-                self.enum_names.push((e.name.clone(), id));
-                for (j, v) in e.variants.iter().enumerate() {
-                    self.variant_index.push((v.name.clone(), id, j));
-                }
-            }
-            for (i, r) in self.tbl.recs().iter().enumerate() {
-                if let Some(n) = r.name.as_deref() {
-                    if BUILTIN_RECS.contains(&n) && !self.rec_names.iter().any(|(rn, _)| rn == n) {
-                        self.rec_names.push((n.to_string(), RecId(i as u32)));
-                    }
-                }
-            }
-            // ST-410d: đồng bộ lại id Error/Span cho trait Error trên đường đa-tệp.
-            self.declare_builtin_traits();
-            return;
-        }
-        let span0 = Span::new(0, 0);
-        // --- enum `Json` (VD-222 điểm 4): Null/Bool/Num/Str/Arr/Obj ---
-        let json_id = EnumId(self.tbl.enums().len() as u32);
-        self.tbl.push_enum(EnumDef {
-            name: "Json".into(),
-            variants: vec![
-                VariantDef {
-                    name: "Null".into(),
-                    fields: vec![],
-                    span: span0,
-                },
-                VariantDef {
-                    name: "Bool".into(),
-                    fields: vec![FieldDef {
-                        name: "v".into(),
-                        ty: Type::Bool,
-                        span: span0,
-                        has_default: false,
-                    }],
-                    span: span0,
-                },
-                // **`{error}`** — `Num` giữ cả `int` và `float` (VD-204: "Num payload {error}";
-                // dữ liệu thô ở runtime là `Value::Int`/`Value::Float` bóc bởi `stdlib`).
-                VariantDef {
-                    name: "Num".into(),
-                    fields: vec![FieldDef {
-                        name: "v".into(),
-                        ty: Type::Error,
-                        span: span0,
-                        has_default: false,
-                    }],
-                    span: span0,
-                },
-                VariantDef {
-                    name: "Str".into(),
-                    fields: vec![FieldDef {
-                        name: "v".into(),
-                        ty: Type::Str,
-                        span: span0,
-                        has_default: false,
-                    }],
-                    span: span0,
-                },
-                VariantDef {
-                    name: "Arr".into(),
-                    fields: vec![FieldDef {
-                        name: "v".into(),
-                        ty: Type::List(Box::new(Type::Enum(json_id))),
-                        span: span0,
-                        has_default: false,
-                    }],
-                    span: span0,
-                },
-                VariantDef {
-                    name: "Obj".into(),
-                    fields: vec![FieldDef {
-                        name: "v".into(),
-                        ty: Type::Map(Box::new(Type::Str), Box::new(Type::Enum(json_id))),
-                        span: span0,
-                        has_default: false,
-                    }],
-                    span: span0,
-                },
-            ],
-            span: span0,
-        });
-        self.enum_names.push(("Json".into(), json_id));
-        // ctor trần `Null`/`Num`… (như `Some`/`Ok`)
-        for (i, n) in ["Null", "Bool", "Num", "Str", "Arr", "Obj"]
-            .iter()
-            .enumerate()
-        {
-            self.variant_index.push(((*n).to_string(), json_id, i));
-        }
-        // --- bản ghi `Error` (VD-222/410b): `source: Error?` đệ quy; `span: Span?` ---
-        // ST-410d: trên .vish có thể có prelude record trước, nên Span không cố định = 2.
-        let error_id = RecId(self.tbl.recs().len() as u32);
-        let span_id = RecId(error_id.0 + 2);
-        self.tbl.push_rec(RecDef {
-            name: Some("Error".into()),
-            fields: vec![
-                FieldDef {
-                    name: "message".into(),
-                    ty: Type::Str,
-                    span: span0,
-                    has_default: false,
-                },
-                FieldDef {
-                    name: "source".into(),
-                    ty: Type::Opt(Box::new(Type::Record(error_id))),
-                    span: span0,
-                    has_default: false,
-                },
-                FieldDef {
-                    name: "span".into(),
-                    ty: Type::Opt(Box::new(Type::Record(span_id))),
-                    span: span0,
-                    has_default: false,
-                },
-            ],
-            span: span0,
-            anonymous: false,
-        });
-        self.rec_names.push(("Error".into(), error_id));
-        // **VD-241 (Gate 1, 2026-11-19)** — `std.sqlite` MVP: enum `SqlValue` (`EnumId(1)`) và
-        // bản ghi `RowSet` (`RecId(1)`). **Không** vào prelude toàn cục theo nghĩa API: tên chỉ
-        // **hiện ra** khi tệp `use std.sqlite` (hạ gate ở `named_type`/`ctor`; pattern **không**
-        // gate — xem §2 hợp đồng VD-241, pattern là theo scrutinee). `Value::Enum`/`Value::Record`
-        // sẵn có — **không** thêm variant ABI, không thêm opcode.
-        let sqlvalue_id = EnumId(self.tbl.enums().len() as u32);
-        self.tbl.push_enum(EnumDef {
-            name: "SqlValue".into(),
-            variants: vec![
-                VariantDef {
-                    name: "Null".into(),
-                    fields: vec![],
-                    span: span0,
-                },
-                VariantDef {
-                    name: "Integer".into(),
-                    fields: vec![FieldDef {
-                        name: "v".into(),
-                        ty: Type::Int,
-                        span: span0,
-                        has_default: false,
-                    }],
-                    span: span0,
-                },
-                VariantDef {
-                    name: "Real".into(),
-                    fields: vec![FieldDef {
-                        name: "v".into(),
-                        ty: Type::Float,
-                        span: span0,
-                        has_default: false,
-                    }],
-                    span: span0,
-                },
-                VariantDef {
-                    name: "Text".into(),
-                    fields: vec![FieldDef {
-                        name: "v".into(),
-                        ty: Type::Str,
-                        span: span0,
-                        has_default: false,
-                    }],
-                    span: span0,
-                },
-                VariantDef {
-                    name: "Blob".into(),
-                    fields: vec![FieldDef {
-                        name: "v".into(),
-                        ty: Type::Bytes,
-                        span: span0,
-                        has_default: false,
-                    }],
-                    span: span0,
-                },
-            ],
-            span: span0,
-        });
-        self.enum_names.push(("SqlValue".into(), sqlvalue_id));
-        // **`Null` lặp với `Json.Null`**: `find` trả về khớp **đầu** (Json) ở mọi chỗ tìm theo
-        // tên trần ⇒ constructor trần `Null` giữ nghĩa `Json.Null`; dựng `SqlValue.Null` qua
-        // đường ctor **có tiền tố enum** (`SqlValue.Null`, `SqlValue.Integer(1)`…).
-        for (i, n) in ["Null", "Integer", "Real", "Text", "Blob"]
-            .iter()
-            .enumerate()
-        {
-            self.variant_index.push(((*n).to_string(), sqlvalue_id, i));
-        }
-        // --- bản ghi `RowSet`: `columns` theo thứ tự chọn (trùng tên giữ nguyên), `rows` theo cùng thứ tự cột ---
-        let rowset_id = RecId(self.tbl.recs().len() as u32);
-        self.tbl.push_rec(RecDef {
-            name: Some("RowSet".into()),
-            fields: vec![
-                FieldDef {
-                    name: "columns".into(),
-                    ty: Type::List(Box::new(Type::Str)),
-                    span: span0,
-                    has_default: false,
-                },
-                FieldDef {
-                    name: "rows".into(),
-                    ty: Type::List(Box::new(Type::List(Box::new(Type::Enum(sqlvalue_id))))),
-                    span: span0,
-                    has_default: false,
-                },
-            ],
-            span: span0,
-            anonymous: false,
-        });
-        self.rec_names.push(("RowSet".into(), rowset_id));
-        // --- bản ghi `Span` (ST-410b, ADR-014 Pha 2A): SAU RowSet => RecId(error_id+2) ổn định ---
-        let span_rec_id = RecId(self.tbl.recs().len() as u32);
-        debug_assert_eq!(span_rec_id, span_id, "Span phải ngay sau RowSet");
-        self.tbl.push_rec(RecDef {
-            name: Some("Span".into()),
-            fields: vec![
-                FieldDef {
-                    name: "file".into(),
-                    ty: Type::Str,
-                    span: span0,
-                    has_default: false,
-                },
-                FieldDef {
-                    name: "line".into(),
-                    ty: Type::Int,
-                    span: span0,
-                    has_default: false,
-                },
-                FieldDef {
-                    name: "col".into(),
-                    ty: Type::Int,
-                    span: span0,
-                    has_default: false,
-                },
-                FieldDef {
-                    name: "end_line".into(),
-                    ty: Type::Int,
-                    span: span0,
-                    has_default: false,
-                },
-                FieldDef {
-                    name: "end_col".into(),
-                    ty: Type::Int,
-                    span: span0,
-                    has_default: false,
-                },
-            ],
-            span: span0,
-            anonymous: false,
-        });
-        self.rec_names.push(("Span".into(), span_rec_id));
-        // ST-410d: trait Error đã được dựng trước khi biết id thật (trường hợp .vish).
-        self.declare_builtin_traits();
     }
 
     /// Khai một tên trong khung hiện tại; khai lại **cùng khung** ⇒ `VS0302` (VD-44 #2).
@@ -725,14 +480,14 @@ impl<'a> Lowerer<'a> {
                 span,
             );
         }
-        // **VD-223 (điểm 2)** — tên biến/tham số trùng tên module std đã import ⇒ cảnh báo `VS0211`.
-        if matches!(kind, SymKind::Var | SymKind::Param | SymKind::PatBind)
-            && self.opts.std_mods.iter().any(|m| m == name)
-        {
+        // **VD-223 / ST-868 (VD-894)** — tên biến/tham số trùng namespace đã `use` ⇒ cảnh báo `VS0211`.
+        let la_ns_import = self.opts.ns_imports.iter().any(|n| n.alias == name)
+            || (self.opts.ns_imports.is_empty() && self.opts.std_mods.iter().any(|m| m == name));
+        if matches!(kind, SymKind::Var | SymKind::Param | SymKind::PatBind) && la_ns_import {
             self.diag(
                 &vis_diag::SYNTAX_CODES[7], // VD-585: VS0211 sau huỷ VS0205
                 format!(
-                    "tên `{name}` là module std đã import — `{name}.xxx(...)` được hiểu là thành viên của giá trị, không phải module"
+                    "tên `{name}` là namespace module đã import — `{name}.xxx(...)` được hiểu là thành viên của giá trị, không phải module"
                 ),
                 span,
             );
@@ -758,7 +513,7 @@ impl<'a> Lowerer<'a> {
             ty,
         });
         self.symbols.mod_of.push(self.opts.mod_id);
-        self.symbols.pub_of.push(false);
+        self.symbols.pub_of.push(Visibility::Private);
         id
     }
 
@@ -809,14 +564,16 @@ impl<'a> Lowerer<'a> {
         if m == u16::MAX || m == self.opts.mod_id {
             return true;
         }
-        self.opts.imports.contains(&m) && self.symbols.pub_of.get(i).copied().unwrap_or(false)
+        self.opts.imports.contains(&m) && self.symbols.visibility_of(i).is_pub()
     }
 
-    /// **VD-241 (Gate 1)**: `use std.sqlite` đã có trong tệp đang hạ (tiền tố `sqlite` của lời gọi
-    /// `sqlite.open(…)`). Dùng để gate tên kiểu dựng sẵn `SqlValue`/`RowSet` — **thuộc module**,
-    /// không thấy ở tệp ngoài (tên dựng sẵn khác luôn thấy).
-    pub(crate) fn sqlite_duoc_thay(&self) -> bool {
-        self.opts.std_mods.iter().any(|m| m == "sqlite")
+    /// **ST-868 (VD-894)**: `SqlValue`/`RowSet` chỉ thấy bằng tên trần khi đã `from std.sqlite
+    /// use <item>` — `use std.sqlite` chỉ ràng namespace `sqlite`, không đổ tên kiểu ra tệp.
+    pub(crate) fn sqlite_item_duoc_nhap(&self, item: &str) -> bool {
+        self.opts
+            .from_imports
+            .iter()
+            .any(|f| matches!(&f.target, ImportTarget::Std(m) if m == "sqlite") && f.item == item)
     }
 
     /// **VD-258** — `true` nếu tên là kiểu dựng sẵn đã có trong bảng tên của lượt hạ này
@@ -861,6 +618,33 @@ impl<'a> Lowerer<'a> {
                 span,
             },
             None => {
+                // **ST-868 (VD-894)**: tên nhập chọn lọc `from ... use`.
+                if self.nhap_from(name).is_some() {
+                    if let Some(e) = self.expr_nhap_from(name, span) {
+                        return e;
+                    }
+                    // Loader đã báo `VS0301` đúng mục `from` nếu thiếu/không visible.
+                    return HExpr::Var {
+                        name: name.to_string(),
+                        sym: None,
+                        span,
+                    };
+                }
+                // Gọi/dùng trần namespace module ⇒ VS0301 nêu rõ cách gọi đúng.
+                if self.la_ns_alias(name) {
+                    self.diag(
+                        &NAME_CODES[0],
+                        format!(
+                            "`{name}` là namespace module (không phải hàm) — dùng `{name}.<tên>` để gọi thành viên"
+                        ),
+                        span,
+                    );
+                    return HExpr::Var {
+                        name: name.to_string(),
+                        sym: None,
+                        span,
+                    };
+                }
                 if let Some(e) = self.unit_variant_theo_expect(name, span, expect) {
                     return e;
                 }
@@ -871,7 +655,8 @@ impl<'a> Lowerer<'a> {
                 // **ST-409e (`ADR-014` #143)**: chế độ **lệnh** (`.vish`) tự phân giải module
                 // `std.*` (`time.now()`, `fs.exists(…)`) nên không áp luật `use std.<m>` ở đây —
                 // nếu không, mọi dòng ViShell hợp lệ sẽ bị `VS0301` oan dưới `Strict`.
-                let la_module_std = self.opts.std_mods.iter().any(|m| m == name)
+                let la_module_std = (self.opts.ns_imports.is_empty()
+                    && self.opts.std_mods.iter().any(|m| m == name))
                     || (self.opts.che_do_lenh && vis_hir::stdlib::module_ho_tro(name));
                 // **ST-409e (`ADR-014` #143)**: chế độ **lệnh** (`.vish`) coi tên trần ở **vị trí
                 // câu lệnh** là *chương trình ngoài* (chạy lúc runtime, `VS0501` nếu không có) —
@@ -962,7 +747,7 @@ impl<'a> Lowerer<'a> {
             {
                 continue;
             }
-            if self.sqlvalue_id() == Some(*eid) && !self.sqlite_duoc_thay() {
+            if self.sqlvalue_id() == Some(*eid) && !self.sqlite_item_duoc_nhap("SqlValue") {
                 continue;
             }
             if !ens.contains(eid) {

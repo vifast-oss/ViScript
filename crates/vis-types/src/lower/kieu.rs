@@ -178,16 +178,62 @@ impl<'a> Lowerer<'a> {
     }
 
     pub(crate) fn named_type(&mut self, name: &str, args: Vec<Type>, span: Span) -> Type {
-        // **VD-241 (Gate 1)**: `SqlValue`/`RowSet` thuộc **module `std.sqlite`** — chỉ thấy khi
-        // tệp đã `use std.sqlite`. Ngoài phạm vi đó ⇒ kiểu không tồn tại (`VS0301`), **không**
-        // âm thầm thành tên lạ. Pattern trên giá trị `SqlValue` **không** gate (theo scrutinee).
-        if (name == "SqlValue" || name == "RowSet") && !self.sqlite_duoc_thay() {
-            self.diag(
-                &NAME_CODES[0],
-                format!("không thấy tên `{name}`: module `std.sqlite` chưa được `use`"),
-                span,
-            );
-            return Type::Error;
+        // **ST-868 (VD-894)**: tên có namespace (`math.Vector`, `shapes.Shape`) hoặc bí danh
+        // nhập từ `std.sqlite`.
+        if name.contains('.') {
+            if let Some(t) = self.ns_qualified_type(name, args.clone(), span) {
+                return t;
+            }
+        }
+        if let Some(fi) = self.nhap_from(name).cloned() {
+            if let ImportTarget::Std(sm) = &fi.target {
+                if sm == "sqlite"
+                    && matches!(fi.item.as_str(), "SqlValue" | "RowSet")
+                    && fi.item != name
+                {
+                    // Bí danh `from std.sqlite use SqlValue as V`: đã hợp lệ bởi chính import.
+                    if fi.item == "SqlValue" {
+                        let id = self.sqlvalue_id().unwrap_or(vis_hir::ty::EnumId(0));
+                        if args.is_empty() {
+                            return Type::Enum(id);
+                        }
+                        return self
+                            .inst_enum("SqlValue", id, args)
+                            .map(Type::Enum)
+                            .unwrap_or(Type::Enum(id));
+                    }
+                    let id = self
+                        .rec_names
+                        .iter()
+                        .find(|(n, _)| n == "RowSet")
+                        .map(|(_, id)| *id)
+                        .unwrap_or(vis_hir::ty::RecId(1));
+                    if args.is_empty() {
+                        return Type::Record(id);
+                    }
+                    return self
+                        .inst_rec("RowSet", id, args)
+                        .map(Type::Record)
+                        .unwrap_or(Type::Record(id));
+                }
+            }
+        }
+        // **ST-868 (VD-894)**: `SqlValue`/`RowSet` thuộc module `std.sqlite`; `use std.sqlite`
+        // chỉ ràng namespace, muốn dùng tên trần phải `from std.sqlite use <tên>`.
+        if name == "SqlValue" || name == "RowSet" {
+            let imported = self.nhap_from(name).is_some_and(|fi| {
+                matches!(&fi.target, ImportTarget::Std(sm) if sm == "sqlite") && fi.item == name
+            });
+            if !imported {
+                self.diag(
+                    &NAME_CODES[0],
+                    format!(
+                        "không thấy tên `{name}`: module `std.sqlite` chưa được `use` — dùng `from std.sqlite use {name}`"
+                    ),
+                    span,
+                );
+                return Type::Error;
+            }
         }
         // ST-28: tham số kiểu của `type`/`enum` đang khai ⇒ **xoá kiểu** (`{error}`) —
         // chưa có instantiation thật (nợ VS1b), nhờ vậy trường/biến thể generic không bị `VS0301`.

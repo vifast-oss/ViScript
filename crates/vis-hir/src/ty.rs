@@ -233,6 +233,10 @@ pub struct TypeTable {
     /// `Hop[int] ≠ Hop[str]` (hai id khác nhau).
     rec_inst: Vec<Option<(String, Vec<Type>)>>,
     enum_inst: Vec<Option<(String, Vec<Type>)>>,
+    /// **ST-868** — id kiểu gốc của từng instantiation (để `impl` cùng family generic khớp nhau
+    /// mà hai kiểu trùng tên ở hai module vẫn tách biệt).
+    rec_inst_base: Vec<Option<RecId>>,
+    enum_inst_base: Vec<Option<EnumId>>,
     /// ST-35: với mỗi bản ghi, **vị trí tham số kiểu** của từng trường (`None` = kiểu cụ thể).
     rec_pos: Vec<Vec<Option<usize>>>,
     /// ST-35: như `rec_pos` nhưng cho enum — `[biến thể][trường]`.
@@ -289,22 +293,84 @@ impl TypeTable {
     }
 
     /// Ghi một **instantiation** của bản ghi (`Hop[int]`) — id mới, cùng tên gốc.
-    pub fn push_rec_inst(&mut self, base: String, args: Vec<Type>, mut def: RecDef) -> RecId {
+    pub fn push_rec_inst(
+        &mut self,
+        base_id: RecId,
+        base: String,
+        args: Vec<Type>,
+        mut def: RecDef,
+    ) -> RecId {
         let id = RecId(self.recs.len() as u32);
         def.anonymous = false;
         self.recs.push(def);
         self.rec_inst.push(Some((base, args)));
+        self.rec_inst_base.push(Some(base_id));
         self.rec_pos.push(Vec::new());
         id
     }
 
     /// Ghi một **instantiation** của enum (`Or[int, str]`).
-    pub fn push_enum_inst(&mut self, base: String, args: Vec<Type>, def: EnumDef) -> EnumId {
+    pub fn push_enum_inst(
+        &mut self,
+        base_id: EnumId,
+        base: String,
+        args: Vec<Type>,
+        def: EnumDef,
+    ) -> EnumId {
         let id = EnumId(self.enums.len() as u32);
         self.enums.push(def);
         self.enum_inst.push(Some((base, args)));
+        self.enum_inst_base.push(Some(base_id));
         self.enum_pos.push(Vec::new());
         id
+    }
+
+    /// Id kiểu **gốc** của bản ghi/enum (chính nó nếu không phải instantiation).
+    pub fn rec_base_id(&self, id: RecId) -> RecId {
+        self.rec_inst_base
+            .get(id.0 as usize)
+            .and_then(|x| *x)
+            .unwrap_or(id)
+    }
+
+    /// Như [`TypeTable::rec_base_id`] cho enum.
+    pub fn enum_base_id(&self, id: EnumId) -> EnumId {
+        self.enum_inst_base
+            .get(id.0 as usize)
+            .and_then(|x| *x)
+            .unwrap_or(id)
+    }
+
+    /// Tìm instantiation **cùng kiểu gốc** theo `(base_id, tên, đối số)` — không lẫn kiểu trùng
+    /// tên ở module khác.
+    pub fn find_rec_inst_of(&self, base_id: RecId, name: &str, args: &[Type]) -> Option<RecId> {
+        self.rec_inst.iter().enumerate().find_map(|(i, x)| match x {
+            Some((n, a))
+                if n == name
+                    && a.as_slice() == args
+                    && self.rec_base_id(RecId(i as u32)) == base_id =>
+            {
+                Some(RecId(i as u32))
+            }
+            _ => None,
+        })
+    }
+
+    /// Như [`TypeTable::find_rec_inst_of`] cho enum.
+    pub fn find_enum_inst_of(&self, base_id: EnumId, name: &str, args: &[Type]) -> Option<EnumId> {
+        self.enum_inst
+            .iter()
+            .enumerate()
+            .find_map(|(i, x)| match x {
+                Some((n, a))
+                    if n == name
+                        && a.as_slice() == args
+                        && self.enum_base_id(EnumId(i as u32)) == base_id =>
+                {
+                    Some(EnumId(i as u32))
+                }
+                _ => None,
+            })
     }
 
     /// `(tên gốc, đối số)` nếu `id` là một instantiation (ST-35).
@@ -373,6 +439,7 @@ impl TypeTable {
         let id = RecId(self.recs.len() as u32);
         self.recs.push(rec);
         self.rec_inst.push(None);
+        self.rec_inst_base.push(None);
         self.rec_pos.push(Vec::new());
         id
     }
@@ -382,6 +449,7 @@ impl TypeTable {
         let id = EnumId(self.enums.len() as u32);
         self.enums.push(e);
         self.enum_inst.push(None);
+        self.enum_inst_base.push(None);
         self.enum_pos.push(Vec::new());
         id
     }

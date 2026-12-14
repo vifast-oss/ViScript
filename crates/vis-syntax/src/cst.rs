@@ -27,6 +27,10 @@ pub enum NodeKind {
     // Khung tệp / item (A.1)
     Program,
     UseDecl,
+    /// **ST-868 (VD-894)**: `from <mod> use <items>` — nhập chọn lọc gọi trần.
+    FromUseDecl,
+    /// Một mục con trong `use` / `from ... use` (giữ span riêng + `as`).
+    UseItem,
     FnDecl,
     CmdDecl,
     ExternDecl,
@@ -129,6 +133,8 @@ impl NodeKind {
         match self {
             NodeKind::Program => "Program",
             NodeKind::UseDecl => "use",
+            NodeKind::FromUseDecl => "from_use",
+            NodeKind::UseItem => "use_item",
             NodeKind::FnDecl => "fn",
             NodeKind::CmdDecl => "cmd",
             NodeKind::ExternDecl => "extern",

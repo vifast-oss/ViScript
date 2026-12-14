@@ -290,15 +290,16 @@ impl<'a> Interp<'a> {
                 if let vis_hir::Type::Enum(id) = ty {
                     if let Some(e) = self.types.enum_def(*id) {
                         if !e.name.is_empty() {
+                            let ten_rt = self.ten_noi_bo.enum_(id.0, &e.name);
                             let key = (span.file, span.start, span.end);
                             let hit = self.enum_tags.borrow().get(&key).cloned();
                             if let Some((n, v)) = hit {
                                 // Hai `EnumLit` khác nhau lỡ trùng span ⇒ xác minh nội dung.
-                                if n.as_str() == e.name && v.as_str() == variant.as_str() {
+                                if n.as_str() == ten_rt && v.as_str() == variant.as_str() {
                                     return Ok(Value::enum_val(n, v, vs));
                                 }
                             }
-                            let ten = Name::new(&e.name);
+                            let ten = Name::new(&ten_rt);
                             let bien_the = Name::new(variant);
                             self.enum_tags
                                 .borrow_mut()
@@ -386,7 +387,9 @@ impl<'a> Interp<'a> {
                             .into_record()
                             .expect("vừa khớp Value::Record");
                         // **VD-258**: `with` nâng trường `T?` như biên dựng bản ghi.
-                        let rec_id = rec_id_tinh.or_else(|| self.types.rec_by_name(&name));
+                        let rec_id = rec_id_tinh
+                            .or_else(|| self.ten_noi_bo.rec_id(&name).map(vis_hir::RecId))
+                            .or_else(|| self.types.rec_by_name(&name));
                         for (n, v) in fields {
                             let nv = self.eval(v)?;
                             let nv = self.lift_truong_ban_ghi(rec_id, n, nv);

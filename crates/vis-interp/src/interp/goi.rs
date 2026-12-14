@@ -261,7 +261,12 @@ impl<'a> Interp<'a> {
         }
         match e {
             HExpr::Var { sym: Some(_), .. } => match root {
-                Value::Record(r) => self.types.rec_by_name(&r.name).map(Type::Record),
+                Value::Record(r) => self
+                    .ten_noi_bo
+                    .rec_id(&r.name)
+                    .map(vis_hir::RecId)
+                    .or_else(|| self.types.rec_by_name(&r.name))
+                    .map(Type::Record),
                 _ => None,
             },
             HExpr::Field { base, name, .. } => {

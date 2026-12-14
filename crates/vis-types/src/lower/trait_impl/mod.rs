@@ -229,14 +229,60 @@ impl<'a> Lowerer<'a> {
     /// **VD-265** — sym phương thức `impl` khi kiểu bên nhận là `ty` và tên khớp **đúng một**
     /// impl (giống bộ lọc của [`Lowerer::dispatch_tinh`]).
     pub(crate) fn method_sym(&self, ty: &Type, name: &str) -> Option<u32> {
-        let ten = self.ten_kieu(ty)?;
-        let mut khop = self.khop_impl(&ten, name).into_iter();
+        let mut khop = self.khop_impl_ty(ty, name).into_iter();
         let first = khop.next()?;
         if khop.next().is_some() {
             None
         } else {
             Some(first)
         }
+    }
+
+    /// **ST-868 (VD-894)** — hai kiểu `impl` có cùng đích không: `Record`/`Enum` so **id**
+    /// (cùng tên `Config` ở hai module là hai kiểu khác nhau); `TypeRef` generic so tên.
+    pub(crate) fn cung_kieu_impl(&self, a: &Type, b: &Type) -> bool {
+        match (a, b) {
+            (Type::Record(x), Type::Record(y)) => {
+                self.tbl.rec_base_id(*x) == self.tbl.rec_base_id(*y)
+            }
+            (Type::Enum(x), Type::Enum(y)) => {
+                self.tbl.enum_base_id(*x) == self.tbl.enum_base_id(*y)
+            }
+            (Type::TypeRef { name: n1, .. }, Type::TypeRef { name: n2, .. }) => n1 == n2,
+            (Type::Record(_) | Type::Enum(_), Type::TypeRef { name, .. })
+            | (Type::TypeRef { name, .. }, Type::Record(_) | Type::Enum(_)) => {
+                self.ten_kieu(a).as_deref() == Some(name.as_str())
+                    || self.ten_kieu(b).as_deref() == Some(name.as_str())
+            }
+            _ => {
+                if a == b {
+                    return true;
+                }
+                match (self.ten_kieu(a), self.ten_kieu(b)) {
+                    (Some(x), Some(y)) => x == y,
+                    _ => false,
+                }
+            }
+        }
+    }
+
+    /// Như [`Self::khop_impl`] nhưng khóa theo **kiểu đích** (id `Record`/`Enum`) thay vì tên.
+    pub(crate) fn khop_impl_ty(&self, ty: &Type, name: &str) -> Vec<u32> {
+        let mut ra: Vec<u32> = self
+            .impls
+            .iter()
+            .filter(|(t, n, _)| n == name && self.cung_kieu_impl(t, ty))
+            .map(|(_, _, sym)| *sym)
+            .collect();
+        for r in &self.symbols.impls {
+            if r.mod_id == self.opts.mod_id || r.method != name {
+                continue;
+            }
+            if self.cung_kieu_impl(&r.ty, ty) {
+                ra.push(r.sym);
+            }
+        }
+        ra
     }
 
     /// **VD-270** — đăng ký một phương thức `impl` vào bảng **cục bộ** của tệp và bảng **chung**
@@ -271,38 +317,18 @@ impl<'a> Lowerer<'a> {
         });
     }
 
-    /// **VD-270** — các `sym` phương thức `name` cho kiểu tên `ten`: bảng **cục bộ** + bảng
-    /// **chung** của module khác. Giữ **cả** trùng lặp để `dispatch_tinh` còn báo mơ hồ.
-    pub(crate) fn khop_impl(&self, ten: &str, name: &str) -> Vec<u32> {
-        let mut ra: Vec<u32> = self
-            .impls
-            .iter()
-            .filter(|(t, n, _)| n == name && self.ten_kieu(t).as_deref() == Some(ten))
-            .map(|(_, _, sym)| *sym)
-            .collect();
-        for r in &self.symbols.impls {
-            if r.mod_id == self.opts.mod_id || r.method != name {
-                continue;
-            }
-            if self.ten_kieu(&r.ty).as_deref() == Some(ten) {
-                ra.push(r.sym);
-            }
-        }
-        ra
-    }
-
     /// Bản ghi **đầu** khớp `(ten, method)` trong sổ toàn cục `symbols.impls` (theo thứ tự
     /// đăng ký), trả bản **sở hữu** kèm `mod_id` — caller lấy dữ liệu ra rồi mới gọi
     /// `diag` (không giữ borrow vào sổ). Caveat first-match (xem checklist lát 3 §2.2).
-    pub(crate) fn tim_cung_cap(
+    pub(crate) fn tim_cung_cap_ty(
         &self,
-        ten: &str,
+        ty: &Type,
         method: &str,
     ) -> Option<(Option<String>, bool, bool, u32, u16)> {
         self.symbols
             .impls
             .iter()
-            .find(|r| r.method == method && self.ten_chuan(&r.ty).as_deref() == Some(ten))
+            .find(|r| r.method == method && self.cung_kieu_impl(&r.ty, ty))
             .map(|r| {
                 (
                     r.trait_name.clone(),

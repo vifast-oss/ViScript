@@ -13,9 +13,9 @@
 use vis_syntax::{Cst, NodeKind, Span};
 
 /// Từ khoá mở đầu **item** ở cột 1 trong `.vish`.
-pub(crate) const TU_KHOA_ITEM: [&str; 13] = [
-    "type", "enum", "cmd", "fn", "use", "const", "trait", "impl", "alias", "newtype", "extern",
-    "pub", "async",
+pub(crate) const TU_KHOA_ITEM: [&str; 14] = [
+    "type", "enum", "cmd", "fn", "use", "from", "const", "trait", "impl", "alias", "newtype",
+    "extern", "pub", "async",
 ];
 
 /// **ST-60b**: dòng cột 1 có phải **khai báo** không — `let out = ls -l` (`l` chưa bind)
@@ -140,7 +140,17 @@ pub(crate) fn dong_thut_sai(text: &str) -> Vec<(u32, u32)> {
             .unwrap_or("");
         matches!(
             tu,
-            "cmd" | "fn" | "impl" | "type" | "enum" | "trait" | "extern" | "alias" | "newtype"
+            "cmd"
+                | "fn"
+                | "impl"
+                | "type"
+                | "enum"
+                | "trait"
+                | "extern"
+                | "alias"
+                | "newtype"
+                | "use"
+                | "from"
         )
     }
     let mut out = Vec::new();

@@ -21,15 +21,17 @@ pub mod method_ret;
 pub mod prelude;
 pub mod stdlib;
 pub mod symbols;
+pub mod ten_noi_bo;
 pub mod ty;
 
 pub use hir::{
     AssignOp, BinOp, FnKind, HAlias, HArm, HBody, HCond, HConst, HElse, HEnum, HExpr, HField, HFn,
     HImpl, HItem, HParam, HPat, HRec, HSig, HStmt, HTrait, HUse, HVariant, Hir, InterpPart, Lit,
-    LitKind, UnOp,
+    LitKind, UnOp, UseMode,
 };
 pub use method_ret::MethodRet;
 pub use symbols::{EnumTmpl, FrameKind, HFrame, HSym, ImplDangKy, ModInfo, SymKind, Symbols};
+pub use ten_noi_bo::TenNoiBo;
 pub use ty::{
     nang_optional, EnumDef, EnumId, FieldDef, RecDef, RecId, TraitMethodSig, Type, TypeTable,
     VariantDef,

@@ -41,10 +41,11 @@ impl Value {
             }
             Value::Record(r) => {
                 let (name, fields) = (&r.name, &r.fields);
+                let name_hien = crate::value::ten_hien_thi(name);
                 // **VD-222 (điểm 4)** — bản ghi `Error` dựng sẵn in **thanh gọn** = chỉ `{message}`
                 // để các ca `Err(e): print(e)` byte-identical với thời `err(str)`; `source`/`span`
                 // vẫn hiện khi in đủ (`{e.message}`) hoặc in bằng `{e}` khi cần đầy đủ.
-                if name == "Error" {
+                if name_hien == "Error" {
                     return fields
                         .iter()
                         .find(|(n, _)| n == "message")
@@ -55,10 +56,10 @@ impl Value {
                     .iter()
                     .map(|(n, v)| format!("{n}: {}", v.show()))
                     .collect();
-                if name.is_empty() {
+                if name_hien.is_empty() {
                     format!("{{{}}}", body.join(", "))
                 } else {
-                    format!("{name}({})", body.join(", "))
+                    format!("{name_hien}({})", body.join(", "))
                 }
             }
             Value::Enum(e) => {

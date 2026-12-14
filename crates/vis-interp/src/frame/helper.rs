@@ -55,16 +55,22 @@ pub(super) fn index_of(b: Value, i: Value, span: Span) -> R<Value> {
 /// Tên kiểu record/enum từ `TypeTable` (mirror `Interp::type_name`).
 pub(super) fn type_name(it: &Interp<'_>, ty: &vis_hir::Type) -> String {
     match ty {
-        vis_hir::Type::Record(id) => it
-            .types
-            .rec(*id)
-            .and_then(|r| r.name.clone())
-            .unwrap_or_default(),
-        vis_hir::Type::Enum(id) => it
-            .types
-            .enum_def(*id)
-            .map(|e| e.name.clone())
-            .unwrap_or_default(),
+        vis_hir::Type::Record(id) => {
+            let ten = it
+                .types
+                .rec(*id)
+                .and_then(|r| r.name.clone())
+                .unwrap_or_default();
+            it.ten_noi_bo.rec(id.0, &ten)
+        }
+        vis_hir::Type::Enum(id) => {
+            let ten = it
+                .types
+                .enum_def(*id)
+                .map(|e| e.name.clone())
+                .unwrap_or_default();
+            it.ten_noi_bo.enum_(id.0, &ten)
+        }
         _ => String::new(),
     }
 }

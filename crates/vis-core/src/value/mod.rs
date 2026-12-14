@@ -191,6 +191,20 @@ pub enum Value {
     Cap(Box<CapVal>),
 }
 
+/// **ST-868 (VD-894)** — tên hiển thị sạch của tên kiểu runtime nội bộ (`Config#R3` → `Config`).
+/// Tên không có hậu tố `#R<id>`/`#E<id>` giữ nguyên.
+pub fn ten_hien_thi(name: &str) -> &str {
+    match name.split_once('#') {
+        Some((base, tag))
+            if (tag.starts_with('R') || tag.starts_with('E'))
+                && tag[1..].chars().all(|c| c.is_ascii_digit()) =>
+        {
+            base
+        }
+        _ => name,
+    }
+}
+
 /// **ST-317a** — payload `Value::Record`: tên kiểu (rỗng nếu ẩn danh) + trường theo thứ tự khai.
 #[derive(Debug, Clone)]
 pub struct VisRecord {

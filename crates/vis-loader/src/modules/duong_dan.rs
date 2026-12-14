@@ -101,20 +101,68 @@ pub(super) fn tim_goc_khoa(main_dir: &Path) -> PathBuf {
 /// Đường dẫn tương đối của `p` so với `main_dir` (gốc nạp). `goc_khoa` là nơi chứa `vis.lock`
 /// (ST-391b: có thể là **cha** của `main_dir`) ⇒ tệp gói `.vis/pkg/<tên>/<ver>/…` vẫn có rel
 /// tổng hợp `pkg/<tên>/<ver>/…`, không va chạm giữa các gói cùng tên tệp.
+///
+/// **ST-868 (VD-894)**: tệp ngoài `main_dir` (vd `tests/main.vis` nhập `../a/auth.vis` và
+/// `../b/auth.vis`) dùng đường tương đối có `..` thay vì `file_name()` — hết va chạm `rel`.
 pub(super) fn rel_cua(main_dir: &Path, goc_khoa: &Path, p: &Path) -> String {
     let c = chuan_hoa(p);
+    // **ST-868 (VD-894)**: tệp ảo/đường dẫn tương đối chưa canonicalize được (vd `-` của
+    // stdin/REPL) giữ nguyên chuỗi tương đối — không ghép `..` theo gốc tuyệt đối.
+    if !c.is_absolute() {
+        return c.to_string_lossy().replace('\\', "/");
+    }
     let goc = chuan_hoa(main_dir);
     let goc_pkg = chuan_hoa(goc_khoa).join(".vis").join("pkg");
     if let Ok(r) = c.strip_prefix(&goc_pkg) {
         return format!("pkg/{}", r.to_string_lossy().replace('\\', "/"));
     }
-    match c.strip_prefix(&goc) {
-        Ok(r) => r.to_string_lossy().replace('\\', "/"),
-        Err(_) => c
-            .file_name()
-            .map(|s| s.to_string_lossy().to_string())
-            .unwrap_or_default(),
+    if let Ok(r) = c.strip_prefix(&goc) {
+        return r.to_string_lossy().replace('\\', "/");
     }
+    let bc: Vec<_> = goc.components().collect();
+    let bp: Vec<_> = c.components().collect();
+    let mut chung = 0usize;
+    while chung < bc.len() && chung < bp.len() && bc[chung] == bp[chung] {
+        chung += 1;
+    }
+    let mut out = PathBuf::new();
+    for _ in chung..bc.len() {
+        out.push("..");
+    }
+    for comp in &bp[chung..] {
+        out.push(comp.as_os_str());
+    }
+    if out.as_os_str().is_empty() {
+        c.file_name()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default()
+    } else {
+        out.to_string_lossy().replace('\\', "/")
+    }
+}
+
+/// **ST-868 (VD-894)**: gốc dự án cho biên `use ../` — tổ tiên gần nhất có `.git`/`vis.lock`;
+/// không có thì cha của `main_dir` (hoặc chính `main_dir` nếu là gốc hệ tệp).
+pub(super) fn tim_goc_du_an(main_dir: &Path) -> PathBuf {
+    let goc = match std::fs::canonicalize(main_dir) {
+        Ok(p) => p,
+        Err(_) => main_dir.to_path_buf(),
+    };
+    let home = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(|h| chuan_hoa(Path::new(&h)));
+    for (bac, anc) in goc.ancestors().enumerate() {
+        if anc.join(".git").symlink_metadata().is_ok() || anc.join("vis.lock").is_file() {
+            return anc.to_path_buf();
+        }
+        if la_bien(anc, home.as_deref()) || bac >= TOI_DA_BAC_CHA {
+            break;
+        }
+    }
+    goc.parent()
+        .map(Path::to_path_buf)
+        .filter(|p| p.parent().is_some())
+        .unwrap_or(goc)
 }
 
 /// Thông điệp "chưa cài gói" (ST-71) — nêu **tên** + gợi ý lệnh.
@@ -249,9 +297,12 @@ pub(super) fn doc_tep_goi(
 }
 
 /// Ứng viên tệp theo chế độ: `.vish` trước ở chế độ lệnh, `.vis` trước ở chế độ script.
+///
+/// **ST-868 (VD-894)**: chỉ coi là đã có đuôi khi kết thúc đúng `.vis`/`.vish` — tên thư mục
+/// có dấu chấm như `./v1.2/util` vẫn được thêm đuôi.
 pub(super) fn ung_vien(goc: &Path, ten: &str, mode: Mode) -> Vec<PathBuf> {
     let base = goc.join(ten);
-    if base.extension().is_some() {
+    if ten.ends_with(".vis") || ten.ends_with(".vish") {
         return vec![base];
     }
     let (a, b) = if mode == Mode::Command {

@@ -32,10 +32,13 @@ use vis_hir::hir::{
 mod generic;
 mod trait_impl;
 pub use trait_impl::TraitSig;
-pub(crate) use vis_hir::symbols::{EnumTmpl, HFrame, HSym, ImplDangKy, SymKind, Symbols};
+pub(crate) use vis_hir::symbols::{
+    EnumTmpl, HFrame, HSym, ImplDangKy, SymKind, Symbols, Visibility,
+};
 use vis_hir::ty::{EnumDef, EnumId, FieldDef, RecDef, RecId, Type, TypeTable, VariantDef};
 pub(crate) use vis_hir::FrameKind;
 
+mod builtins;
 mod chieu;
 mod cmd;
 mod co_so;
@@ -43,6 +46,7 @@ mod expr;
 mod khai;
 mod khai_bao;
 mod kieu;
+mod namespace;
 mod pat;
 mod quyen;
 mod sig;
@@ -64,7 +68,7 @@ pub const BUILTIN_VALUE_NAMES: [&str; 15] = [
 ];
 
 mod options;
-pub use options::{LowerOptions, NamePolicy};
+pub use options::{FromImport, ImportTarget, LowerOptions, ModExports, NamePolicy, NsImport};
 
 /// Lỗi **cấp API** (không phải chẩn đoán ngôn ngữ): đầu vào ngoài phạm vi `lower`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -267,6 +271,7 @@ fn is_item(kind: NodeKind) -> bool {
     matches!(
         kind,
         NodeKind::UseDecl
+            | NodeKind::FromUseDecl
             | NodeKind::FnDecl
             | NodeKind::CmdDecl
             | NodeKind::ExternDecl

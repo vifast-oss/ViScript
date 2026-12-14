@@ -368,7 +368,7 @@ impl<'a> Lowerer<'a> {
             return None;
         };
         let base_eid = *base_eid;
-        if self.sqlvalue_id() == Some(base_eid) && !self.sqlite_duoc_thay() {
+        if self.sqlvalue_id() == Some(base_eid) && !self.sqlite_item_duoc_nhap("SqlValue") {
             return None;
         }
         let e_path = self
@@ -386,6 +386,58 @@ impl<'a> Lowerer<'a> {
         })
     }
 
+    /// **ST-868 (VD-894)** — đổi đối số `--tên` của biến thể enum sang thứ tự trường khai báo
+    /// (`Shape.Circle(r: 2.0)` như ADR-024). Trả `None` nếu thiếu/thừa/trùng trường.
+    fn enum_args_tu_named(
+        &mut self,
+        eid: EnumId,
+        variant: &str,
+        args: Vec<HExpr>,
+        named: Vec<(String, HExpr)>,
+        span: Span,
+    ) -> Option<Vec<HExpr>> {
+        if named.is_empty() {
+            return Some(args);
+        }
+        let fields = self
+            .tbl
+            .enum_def(eid)
+            .and_then(|d| d.variants.iter().find(|v| v.name == variant))
+            .map(|v| v.fields.iter().map(|f| f.name.clone()).collect::<Vec<_>>())?;
+        let mut seen = std::collections::HashSet::new();
+        for (n, _) in &named {
+            if !fields.iter().any(|f| f == n) {
+                self.diag(
+                    &vis_diag::TYPE_CODES[4],
+                    format!("biến thể `{variant}` không có trường `{n}`"),
+                    span,
+                );
+                return None;
+            }
+            if !seen.insert(n.clone()) {
+                self.diag(
+                    &vis_diag::TYPE_CODES[4],
+                    format!("trường `{n}` xuất hiện nhiều lần trên biến thể `{variant}`"),
+                    span,
+                );
+                return None;
+            }
+        }
+        let mut out = Vec::with_capacity(fields.len());
+        for f in &fields {
+            let Some((_, e)) = named.iter().find(|(n, _)| n == f) else {
+                self.diag(
+                    &vis_diag::TYPE_CODES[4],
+                    format!("thiếu trường bắt buộc `{f}` của biến thể `{variant}`"),
+                    span,
+                );
+                return None;
+            };
+            out.push(e.clone());
+        }
+        Some(out)
+    }
+
     /// `Circle(1.0)` / `Shape.Circle(1.0)` ⇒ [`HExpr::EnumLit`] khi biến thể **đã khai**.
     pub(crate) fn maybe_enum_lit(
         &mut self,
@@ -401,23 +453,20 @@ impl<'a> Lowerer<'a> {
                 // **ST-823**: `Config()` rỗng được phép khi **mọi** trường có default — tái dùng
                 // nguyên thân điền default bên dưới; thiếu trường bắt buộc vẫn rơi về `Call` để
                 // tyck giữ nguyên thông điệp VD-260.
-                let rec_item =
-                    self.rec_names
-                        .iter()
-                        .find(|(n, _)| n == name)
-                        .and_then(|(_, rid)| {
-                            self.items.iter().find_map(|it| match it {
-                                vis_hir::hir::HItem::Rec(r) if r.id == *rid => Some(r.clone()),
-                                _ => None,
-                            })
-                        });
+                let rec_rid = self.rec_ten(name);
+                let rec_item = rec_rid.and_then(|rid| {
+                    self.items.iter().find_map(|it| match it {
+                        vis_hir::hir::HItem::Rec(r) if r.id == rid => Some(r.clone()),
+                        _ => None,
+                    })
+                });
                 let duoc_rong = args.is_empty()
                     && named.is_empty()
                     && rec_item.as_ref().is_some_and(|r| {
                         !r.fields.is_empty() && r.fields.iter().all(|f| f.default.is_some())
                     });
                 if !named.is_empty() || duoc_rong {
-                    if name == "RowSet" && !self.sqlite_duoc_thay() {
+                    if name == "RowSet" && !self.sqlite_item_duoc_nhap("RowSet") {
                         // **VD-241**: `RowSet` thuộc module `std.sqlite` — dựng ngoài phạm vi ⇒
                         // lỗi biên dịch rõ ràng, không âm thầm thành tên lạ.
                         self.diag(
@@ -428,9 +477,7 @@ impl<'a> Lowerer<'a> {
                         );
                         return HExpr::Error { span };
                     }
-                    if let Some((_, base_rid)) =
-                        self.rec_names.iter().find(|(n, _)| n == name).cloned()
-                    {
+                    if let Some(base_rid) = self.rec_ten(name) {
                         // **VD-263**: annot `Box[int?]` ⇒ dựng bằng **id instantiation** (trường
                         // `T?` đã thay) để biên dựng nâng đúng lớp.
                         let rid = self.rec_inst_theo(base_rid, expect);
@@ -473,6 +520,20 @@ impl<'a> Lowerer<'a> {
                                     }
                                 }
                             }
+                        } else if let Some(def) = self.tbl.rec(base_rid).cloned() {
+                            for f in &def.fields {
+                                if !fields.iter().any(|(n, _)| n == &f.name) && !f.has_default {
+                                    self.diag(
+                                        &vis_diag::TYPE_CODES[4],
+                                        format!(
+                                            "thiếu trường bắt buộc `{}` của bản ghi `{}`",
+                                            f.name, name
+                                        ),
+                                        span,
+                                    );
+                                    return HExpr::Error { span };
+                                }
+                            }
                         }
                         // **ST-549 (#252)**: không có `expect` ⇒ suy instantiation từ
                         // kiểu các field đã hạ; `None` thì giữ base như cũ.
@@ -499,17 +560,23 @@ impl<'a> Lowerer<'a> {
                     // ngoài phạm vi `use std.sqlite` ⇒ **không** phân giải thành biến thể — rơi
                     // qua đường gọi hàm (báo lỗi tên), tránh âm thầm tạo `SqlValue` "miễn phí".
                     let la_sqlvalue = self.sqlvalue_id() == Some(eid);
-                    if la_sqlvalue && !self.sqlite_duoc_thay() {
+                    if la_sqlvalue && !self.sqlite_item_duoc_nhap("SqlValue") {
                         // rơi xuống nhánh gọi hàm thường
                     } else {
                         // **VD-241 §3/T3 (A0, 2026-11-19)**: giữ **tên enum** cho `MakeEnum` — VM dựng
                         // `Value::Enum` đúng tên (ví dụ `Arr`/`Str` ⇒ `Json`), không còn tạo biệt danh
                         // `Arr.Arr` (trước đây json.encode của VM rơi vào fallback `{"variant":…}`).
+                        let Some(new_args) = self.enum_args_tu_named(eid, name, args, named, span)
+                        else {
+                            return HExpr::Error { span };
+                        };
+                        args = new_args;
                         let e_path = self
                             .enum_names
                             .iter()
                             .find(|(_, id)| id == &eid)
                             .map(|(n, _)| n.clone())
+                            .or_else(|| self.tbl.enum_def(eid).map(|d| d.name.clone()))
                             .unwrap_or_else(|| name.clone());
                         let mut eid = self.enum_inst_theo(eid, expect);
                         if self.tbl.enum_inst_of(eid).is_none() {
@@ -538,14 +605,11 @@ impl<'a> Lowerer<'a> {
                     name: enum_name, ..
                 } = &**base
                 {
-                    if let Some((_, eid)) = self
-                        .enum_names
-                        .iter()
-                        .find(|(n, _)| n == enum_name)
-                        .cloned()
-                    {
+                    if let Some(eid) = self.enum_ten(enum_name) {
                         // **VD-241**: ctor có tiền tố `SqlValue.` ngoài `use std.sqlite` ⇒ từ chối.
-                        if enum_name == "SqlValue" && !self.sqlite_duoc_thay() {
+                        if self.sqlvalue_id() == Some(eid)
+                            && !self.sqlite_item_duoc_nhap("SqlValue")
+                        {
                             self.diag(
                                 &NAME_CODES[0],
                                 "không thấy tên `SqlValue`: module `std.sqlite` chưa được `use`"
@@ -554,6 +618,16 @@ impl<'a> Lowerer<'a> {
                             );
                             return HExpr::Error { span };
                         }
+                        let e_ten = self
+                            .tbl
+                            .enum_def(eid)
+                            .map(|d| d.name.clone())
+                            .unwrap_or_else(|| enum_name.clone());
+                        let Some(new_args) = self.enum_args_tu_named(eid, name, args, named, span)
+                        else {
+                            return HExpr::Error { span };
+                        };
+                        args = new_args;
                         let mut eid = self.enum_inst_theo(eid, expect);
                         if self.tbl.enum_inst_of(eid).is_none() {
                             if let Some(id) = self.suy_inst_enum_tu_bien(eid, name, &mut args) {
@@ -562,7 +636,7 @@ impl<'a> Lowerer<'a> {
                         }
                         return HExpr::EnumLit {
                             enum_id: Some(eid),
-                            path: vec![enum_name.clone()],
+                            path: vec![e_ten],
                             variant: name.clone(),
                             args,
                             ty: Type::Enum(eid),

@@ -26,7 +26,10 @@ impl<'a> Lowerer<'a> {
             span: sp_c,
         } = &callee
         {
-            if !self.opts.che_do_lenh && self.opts.std_mods.iter().any(|m| m == name) {
+            if !self.opts.che_do_lenh
+                && self.ns_target(name).is_none()
+                && self.opts.std_mods.iter().any(|m| m == name)
+            {
                 self.diag(
                     &NAME_CODES[0],
                     format!("tên module `std.{name}` không phải hàm — gọi `{name}.<tên>(...)`"),

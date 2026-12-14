@@ -29,7 +29,7 @@ use vis_syntax::Span;
 pub use expr::{BinOp, HBody, HExpr, InterpPart, UnOp};
 pub use item::{
     FnKind, HAlias, HConst, HEnum, HField, HFn, HImpl, HItem, HParam, HRec, HSig, HTrait, HUse,
-    HVariant, Hir,
+    HVariant, Hir, UseMode,
 };
 pub use lit::{Lit, LitKind};
 pub use pat::HPat;
