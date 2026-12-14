@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-878`, 2026-12-14). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-879`, 2026-12-14). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **867** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **868** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -881,3 +881,4 @@
 | VD-876 | Nghiệm thu Pha 3 mới phase A: ST-842/843/845 DONE, ST-844 REVIEW (Agent 2, 2026-12-14) | đã chốt | 11627 |
 | VD-877 | Mở sóng Async v2 phase B: ST-845b/843b/844b/844c, tối đa 4 subagent, không tag (Agent 0, 2026-12-14) | đã chốt | 11655 |
 | VD-878 | Nghiệm thu sóng Async v2 phase B/C: `scope:`, `spawn d.m()`, h2 có thân, `spawn` closure (Agent 0, 2026-12-14) | đã chốt | 11670 |
+| VD-879 | Mở sóng Async v2 phase B2/C2: `scope` + `--workers > 1`, capture tĩnh của closure (Agent 0, 2026-12-14) | đã chốt | 11696 |

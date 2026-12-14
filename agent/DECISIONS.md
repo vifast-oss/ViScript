@@ -11692,3 +11692,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `vis-web-build --apply` PASS (5 ngữ × 108 khóa); test đích `trait_cli::spawn_dyn` 2/2,
   `trait_cli::scope_*` 2/2, `st844c_spawn_closure` 3/3, `vd284_spawn_method` 12/12,
   `http2_it` 16 ca async; HEAD `4897b356` trên `plan/async-v2-phase-b`.
+
+### VD-879 — Mở sóng Async v2 phase B2/C2: `scope` + `--workers > 1`, capture tĩnh của closure (Agent 0, 2026-12-14)
+
+- **Bối cảnh**: `R168`/`VD-878` đã merge `main` (`0c99096d`). Chủ dự án giao Agent 0 tiếp tục tới
+  10:00 JST 2026-12-15; còn hai hàng nợ `ST-844b2` (scope + worker pool) và `ST-844c2`
+  (kiểm tĩnh capture / lambda inline / `--tên` closure).
+- **Quyết định**:
+  1. Mở nhánh `plan/async-v2-c2-b2`, ưu tiên `ST-844b2` trước vì là **lỗi đúng đắn quan sát được**
+     (`scope:` + `--workers > 1` để task bị huỷ lọt `VS0506` ở final join), rồi `ST-844c2`.
+  2. Mỗi lát có test đích + `gate --fast`; cuối sóng `VIS_DIFF_N=100000`, clippy workspace, WASI smoke.
+  3. Giữ nguyên bất biến (0 unsafe/0 dep/Value 32B/VBC1=2/API-STD/API-CODES/R8); tách commit
+     `[ST-00]` khỏi `[ST-###]`; không tag `v0.6.0` trước duyệt.
+  4. Nếu `ST-844c2` không xong trước hạn thì giữ READY, không giả DONE; `ST-844` vẫn REVIEW.
+- **Bằng chứng mở sóng**: branch `plan/async-v2-c2-b2` từ `0c99096d`; test tay hiện tại
+  `scope` + `--workers 2` trả `VS0506: tác vụ bị huỷ` sau khi `main` in xong (xem `ST-844b2`).
