@@ -11893,10 +11893,23 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   3. Web 5 ngữ, README 5 ngữ, CHEAT-SHEET, `docs/SPEC.md` (Agent 0), `docs/COMPATIBILITY.md`,
      `docs/README.md`, guides trỏ `v0.6.0` (API 420/27); web reference thêm `http.resp_bytes`;
      CHANGELOG thêm mục `v0.6.0`; runbook cũ `docs/phat-hanh-v0.5.0.md` giữ lịch sử.
-  4. Chưa tag trong commit chuẩn bị; bước tiếp theo là gate tại HEAD đóng băng, build 4 host,
-     lắp 13 asset, tạo tag/Release, deploy web 5 ngữ và smoke 3 máy.
-- **Bằng chứng**: gate `--fast` tại HEAD đóng băng; macOS/Windows `--full`; `vis-targets --wasm`
-  390/390; `VIS_DIFF_N=100000` lệch 0; clippy 3 OS; build `vis`/`visup` 4 host; `vis --version`
-  và `visup --version` in `0.6.0`; 13 asset khớp `SHA256SUMS`; live smoke 3 máy.
-- **Tiếp theo**: không rewrite/xoá tag cũ; sau Release cập nhật nhãn `ACTIVE/STATE/ROADMAP` và
-  báo cáo hậu phát hành; chưa mở Pha 4 (`ST-847..855`) khi chưa duyệt.
+  4. Commit chuẩn bị `6bd68c8e` đóng băng `FROZEN_SHA`; sau gate 3-OS đã tạo tag annotated
+     `v0.6.0` tại đúng commit này, GitHub Release Latest 13 asset, deploy web và smoke 3 máy
+     (`ST-862`).
+- **Bằng chứng** (log `/home/ps/vislogs/release-v0.6.0/`):
+  - Gate: `./vis-dev gate --fast` PASS tại `6bd68c8e`; `bin/vis-gate-macos --full` PASS;
+    `bin/vis-gate-windows --full` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` lệch 0 (seed
+    `3523158054`, 100000 ca); WASI sem 390/390, suite 30/30, conformance 404×2; clippy
+    `vis-up --features net-sig` + workspace 3 OS PASS; `vis-vscode-check: OK (viscript v0.6.0)`;
+    `vis-release --dry-run` PASS.
+  - Build: Linux x64, macOS arm64, macOS x64 (cross), Windows x64 + VSIX `viscript-0.6.0.vsix`;
+    mọi `vis --version`/`visup --version` in `0.6.0`; `channel-stable.json` version `0.6.0`,
+    date `2026-12-14`, đủ 4 target; 13 asset khớp `SHA256SUMS` 12/12.
+  - Tag/Release: tag annotated `v0.6.0` peel `6bd68c8e`; GitHub Release Latest `v0.6.0` 13 asset.
+  - Smoke sống: Linux (installer Latest + `visup update/default stable`, `vis 0.6.0`, interp/VM,
+    tải lại 13 asset hash 12/12), macOS arm64 + Rosetta x86_64 (`visup 0.6.0`, hash 12/12),
+    Windows x64 (`visup 0.6.0`, hash 12/12) đều PASS.
+  - Web: deploy `build-20261215022302` healthy; 5 trang chủ (`/`, `/en/`, `/ja/`, `/zh/`, `/ko/`)
+    hiển thị `v0.6.0`; 5 `guide/reference` 420 hàm có `http.resp_bytes`; `/healthz` ok.
+- **Tiếp theo**: không rewrite/xoá tag cũ; giữ `v0.6.0` Latest; Pha 4 (`ST-846..856`) chờ chủ
+  dự án duyệt trước khi mở.
