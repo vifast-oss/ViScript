@@ -18,6 +18,8 @@
 <meta property="og:locale:alternate" content="vi_VN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/ko/playground.html">
 <meta property="og:title" content="ViScript Playground — run code right in your browser">
 <meta property="og:description" content="The ViScript playground: write and run code in your browser, 20 tour lessons, a line-by-line REPL — your code never leaves the machine.">
@@ -128,7 +130,7 @@
         <div class="out-head">
           <h3 id="stdoutLabel">출력 (stdout)</h3>
           <span class="spacer"></span>
-          <button id="copyOut" class="btn-ghost" type="button">Copy</button>
+          <button id="copyOut" class="btn-ghost" type="button">복사</button>
         </div>
         <pre id="stdout" class="out" aria-labelledby="stdoutLabel"></pre>
 
@@ -142,7 +144,7 @@
     </div>
   </section>
 
-  <!-- REPL từng dòng: cộng dồn mã đã chốt như `vis repl` ở máy thật -->
+  <!-- Line-by-line REPL: accumulates committed code like the real vis repl -->
   <section id="repl" class="repl-vi" aria-labelledby="replTitle">
     <h2 id="replTitle" class="section-title">Line-by-line REPL</h2>
     <p class="section-lede">코드 블록을 입력하고 <strong>전송</strong>을 누르세요: 세션은 전송된 블록을 하나의 프로그램으로 유지합니다.

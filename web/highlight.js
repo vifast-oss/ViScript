@@ -7,6 +7,12 @@
 // nguyên khối (kể cả tiếng Việt có dấu và dạng NFD). Mọi đoạn đều qua escHtml
 // trước khi vào innerHTML; class là cố định theo loại token.
 
+// Chuỗi nút "sao chép khối mã" lấy từ bộ nạp đa ngôn ngữ chung (web/i18n/<lang>.js);
+// không khai báo bảng riêng ở đây để tránh trộn ngôn ngữ.
+const COPY_BLOCK = ["copyBlock", "copiedBlock", "copyFailedBlock"].map((k) => t(k));
+
+import { t } from "./i18n.js";
+
 const escHtml = (s) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -403,16 +409,16 @@ function ganNutCopy(pre) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "btn-copy-code";
-  btn.title = "Sao chép khối mã";
-  btn.setAttribute("aria-label", "Sao chép khối mã");
+  btn.title = COPY_BLOCK[0];
+  btn.setAttribute("aria-label", COPY_BLOCK[0]);
   btn.innerHTML = COPY_ICON_SVG;
   btn.addEventListener("click", async () => {
     const ok = await copyToClipboard(codeEl ? codeEl.textContent : pre.textContent);
     btn.classList.toggle("copied", ok);
-    btn.title = ok ? "Đã chép khối mã" : "Lỗi chép khối mã";
+    btn.title = ok ? COPY_BLOCK[1] : COPY_BLOCK[2];
     setTimeout(() => {
       btn.classList.remove("copied");
-      btn.title = "Sao chép khối mã";
+      btn.title = COPY_BLOCK[0];
     }, 1200);
   });
   host.appendChild(btn);

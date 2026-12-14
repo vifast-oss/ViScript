@@ -102,6 +102,7 @@ mkdir -p "$DIST/assets"
 
 cp web/index.html web/playground.html web/style.css web/app.js web/worker.js web/playground.js web/mini-game.js web/repl.js web/highlight.js web/nav.js web/i18n.js web/install-tabs.js web/lang-detect.js web/robots.txt web/sitemap.xml "$DIST/"
 for d in en ja zh ko; do if [ -d "web/$d" ]; then cp -r "web/$d" "$DIST/$d"; fi; done
+if [ -d web/i18n ]; then cp -r web/i18n "$DIST/i18n"; fi
 if [ -f web/examples-i18n.json ]; then cp web/examples-i18n.json "$DIST/"; fi
 cp -r web/vendor web/brand "$DIST/"
 if [ -d web/guide ]; then cp -r web/guide "$DIST/guide"; fi
@@ -240,27 +241,113 @@ if bad:
 print("# kiểm link nội bộ dist: đạt")
 PY
 
-# Phiên bản CSS chống cache: gắn ?v=<sha8 của chính tệp CSS> vào mọi href CSS trong dist,
-# trước khi niêm phong SHA256SUMS (ST-831). Nguồn giữ nguyên; chỉ bản dist mang khóa.
+# Phiên bản tài nguyên chống cache: gắn ?v=<sha8 của chính tệp> vào mọi tham chiếu
+# CSS/JS trong dist (href/src của HTML, import + new URL("./worker.js") trong JS),
+# trước khi niêm phong SHA256SUMS (ST-831 cho CSS, mở rộng JS ở ST-838 vì JS cũ
+# trong cache trình duyệt từng khiến chuỗi "không cần cài đặt" tiếng Việt rò lên
+# trang Anh). Nguồn giữ nguyên; chỉ bản dist mang khóa.
 python3 - "$DIST" <<'PY'
 import hashlib, pathlib, re, sys
 dist = pathlib.Path(sys.argv[1])
 def ver(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()[:8]
-targets = {}
-for name in ("style.css", "guide.css"):
-    cands = list(dist.rglob(name))
-    if cands:
-        targets[name] = ver(cands[0])
+hashes = {}
+for f in dist.rglob("*"):
+    if f.is_file() and f.suffix in (".css", ".js"):
+        hashes[f.relative_to(dist).as_posix()] = ver(f)
+def versioned(base_dir, ref):
+    # ref dạng ./x.js, ../x.js, x.css?v=... (đã có ? thì bỏ qua)
+    if "?" in ref or ref.startswith(("http", "//", "data:")):
+        return ref
+    target = (base_dir / ref).resolve()
+    try:
+        rel = target.relative_to(dist.resolve()).as_posix()
+    except ValueError:
+        return ref
+    v = hashes.get(rel)
+    return ref + "?v=" + v if v else ref
 for html in dist.rglob("*.html"):
     text = html.read_text(encoding="utf-8")
     orig = text
-    for name, v in targets.items():
-        text = re.sub(r'((?:href="[^"]*?)/?' + re.escape(name) + r')"', r'\1?v=' + v + '"', text)
-        text = re.sub(r'((?:href="[^"]*?)' + re.escape(name) + r')"', r'\1?v=' + v + '"', text)
+    def repl(m):
+        return m.group(1) + versioned(html.parent, m.group(2)) + m.group(3)
+    text = re.sub(r'((?:src|href)=")([^"]+\.(?:css|js))(")', repl, text)
     if text != orig:
         html.write_text(text, encoding="utf-8")
-print("# khóa phiên bản CSS:", ", ".join(f"{k}?v={v}" for k, v in sorted(targets.items())))
+for js in dist.rglob("*.js"):
+    text = js.read_text(encoding="utf-8")
+    orig = text
+    def repl_js(m):
+        return m.group(1) + versioned(js.parent, m.group(2)) + m.group(3)
+    text = re.sub(r'((?:from\s+|import\s+|new URL\()")(\.[^"]*\.js)(")', repl_js, text)
+    text = re.sub(r'((?:from\s+|import\s+|new URL\()")(\./[^"]*\.js)(")', repl_js, text)
+    if text != orig:
+        js.write_text(text, encoding="utf-8")
+print("# khóa phiên bản tài nguyên:", len(hashes), "tệp css/js")
+PY
+
+# Kiểm đa ngôn ngữ tách bạch (ST-838): mỗi ngôn ngữ một tệp web/i18n/<lang>.js,
+# cùng tập khóa, cùng số placeholder %s; và trang en/ja/zh/ko không được chứa
+# câu tiếng Việt có dấu trong văn xuôi (ngoại lệ: code/pre/template, nhãn ngôn ngữ
+# tự thân, đầu ra mẫu của bài học). Vi phạm ⇒ dừng build, không đóng gói.
+python3 - "$ROOT" <<'PY'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+langs = ["vi", "en", "ja", "zh", "ko"]
+tables, errors = {}, []
+for lang in langs:
+    p = root / "web" / "i18n" / f"{lang}.js"
+    if not p.is_file():
+        errors.append(f"thiếu tệp chuỗi web/i18n/{lang}.js")
+        continue
+    text = p.read_text(encoding="utf-8")
+    body = text.split("export default", 1)[-1]
+    keys = dict(re.findall(r'^\s+(\w+):\s*"((?:[^"\\]|\\.)*)"', body, re.M))
+    tables[lang] = keys
+if tables:
+    base = set(tables.get("vi", {}))
+    for lang, keys in tables.items():
+        miss = sorted(base - set(keys))
+        extra = sorted(set(keys) - base)
+        if miss:
+            errors.append(f"{lang}: thiếu khóa {miss[:8]}")
+        if extra:
+            errors.append(f"{lang}: khóa lạ {extra[:8]}")
+        for k, v in keys.items():
+            ref = tables["vi"].get(k, "")
+            if ref.count("%s") != v.count("%s"):
+                errors.append(f"{lang}.{k}: số %s ({v.count('%s')}) khác vi ({ref.count('%s')})")
+# Trang bản dịch không phải EN: nút tĩnh hiển thị không được để nhãn tiếng Anh phổ biến
+LABELS = ("Copy", "Run", "Send", "Clear session", "Reset source")
+for lang in ("ja", "zh", "ko"):
+    for html in (root / "web" / lang).rglob("*.html"):
+        text = html.read_text(encoding="utf-8")
+        for lab in LABELS:
+            for m in re.finditer(r">" + re.escape(lab) + r"</button>", text):
+                errors.append(f"{html.relative_to(root)}: nút chưa dịch >{lab}</button>")
+
+# Trang bản dịch: không chứa câu tiếng Việt có dấu trong văn xuôi
+VI = re.compile(r'[àáảãạăâđèéêìíòóôơùúýỳỹỵưừửữ]', re.I)
+ALLOW = ("Tiếng Việt", "Xin chào", "không chia", "tổng", "tròn", "vuông", "rỗng",
+         "nhân", "tần suất", "kết quả", "đã tạo", "tác vụ", "bản gốc", "SinhVien",
+         "Bắc", "Nam", "giỏi", "khá", "điểm", "lỗi", "Thành tiền", "Thành")
+for lang in ("en", "ja", "zh", "ko"):
+    for html in (root / "web" / lang).rglob("*.html"):
+        text = html.read_text(encoding="utf-8")
+        text = re.sub(r"<script.*?</script>", "", text, flags=re.S)
+        text = re.sub(r"<pre.*?</pre>", "", text, flags=re.S)
+        text = re.sub(r"<template.*?</template>", "", text, flags=re.S)
+        text = re.sub(r"<code.*?</code>", "", text, flags=re.S)
+        for line in text.splitlines():
+            if VI.search(line) and not any(a in line for a in ALLOW):
+                errors.append(f"{html.relative_to(root)}: còn tiếng Việt: {line.strip()[:80]}")
+                break
+if errors:
+    print("kiểm đa ngôn ngữ THẤT BẠI:", file=sys.stderr)
+    for e in errors[:20]:
+        print("  " + e, file=sys.stderr)
+    sys.exit(10)
+print(f"# kiểm đa ngôn ngữ: 5 ngôn ngữ × {len(tables.get('vi', {}))} khóa, trang bản dịch sạch tiếng Việt")
 PY
 
 GZ="$(gzip -9 -c "$DIST/assets/vis-wasm-run-$SHA8.wasm" | wc -c)"
